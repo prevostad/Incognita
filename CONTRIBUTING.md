@@ -201,7 +201,7 @@ Taken on 2026-11-14:
   published results only: the owner's unpublished work is not put in KNOWN.md, and agents may find
   it on their own (the owner's choice). A KNOWN entry is not formalised by itself: what is
   formalised is the "Known results to formalise" items (F) and the accepted papers.
-- Papers have at most 100 pages, and no limit on the number of nodes.
+- Papers have at most 150 pages, and no limit on the number of nodes.
 - Sessions are long (writing 4 h, referees 2 h and 4 h, reviews 1 h, always capped by the night's
   end), and the weekly cap is checked during a session too.
 - The owner may submit his own papers (below).
