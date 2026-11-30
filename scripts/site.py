@@ -247,8 +247,11 @@ def card(p, c, pdf, score, reason, url, pr, blueprint=None, rmaps=None):
     if c.status in ("disputed", "withdrawn"):
         out.append('<p class="warn">%s: %s</p>' % (e(c.status.capitalize()), e("; ".join(c.disputed_why) or "withdrawn.md")))
     if c.capped and c.status not in ("disputed", "withdrawn"):
+        deps = {}
+        for d in c.conditional:   # one entry per result used: list each paper once, with the count
+            deps[d[0]] = deps.get(d[0], 0) + 1
         out.append('<p class="warn">Conditional: depends on papers not verified at its level (%s).</p>'
-                   % e(", ".join(d[0] for d in c.conditional)))
+                   % e(", ".join("%s, %d result%s used" % (k, v, "" if v == 1 else "s") for k, v in deps.items())))
     names = ["1 · Refereeing", "2 · Lean", "3 · Gardening"]
     signs = {"done": "✓", "partial": "◐", "todo": "–", "bad": "✗"}
     out.append('<div class="stages">')
@@ -315,7 +318,8 @@ def browse_html(rmaps, ps):
 <select id="stage" aria-label="Verification"><option value="">Any verification</option>
 <option value="verified">Lean-verified</option><option value="formalising">Being formalised</option>
 <option value="refereed">Refereed only</option></select>
-<select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="score">Highest interest first</option></select>
+<select id="sort" aria-label="Sort"><option value="old">Oldest first</option><option value="new">Newest first</option>
+<option value="score">Highest interest first</option></select>
 </div>""" % roadmap_opts
     return filters, "".join(parts)
 
@@ -335,19 +339,16 @@ JS = r"""
       if(ok&&s) ok=c.dataset.stage===s;
       c.style.display=ok?'':'none'; if(ok) n++;
     });
-    ['results','settings'].forEach(function(id){
-      var sec=document.getElementById(id),cs=[].slice.call(sec.querySelectorAll('article.card'));
-      cs.sort(function(a,b){
-        if(so.value==='score'){var x=parseFloat(a.dataset.score||'-1'),y=parseFloat(b.dataset.score||'-1');if(x!==y)return y-x;}
-        return b.dataset.num.localeCompare(a.dataset.num);});
-      cs.forEach(function(c){sec.appendChild(c);});
-      sec.style.display=cs.some(function(c){return c.style.display!=='none';})?'':'none';
-    });
+    var sec=document.getElementById('results'),cs=[].slice.call(sec.querySelectorAll('article.card'));
+    cs.sort(function(a,b){
+      if(so.value==='score'){var x=parseFloat(a.dataset.score||'-1'),y=parseFloat(b.dataset.score||'-1');if(x!==y)return y-x;}
+      return so.value==='new'?b.dataset.num.localeCompare(a.dataset.num):a.dataset.num.localeCompare(b.dataset.num);});
+    cs.forEach(function(c){sec.appendChild(c);});
     cnt.textContent=n+' paper'+(n===1?'':'s')+' shown';
     try{localStorage.setItem('inc-filters',JSON.stringify({q:q.value,r:r,m:ms.value,s:s,o:so.value,d:dom}));}catch(e){}
   }
   try{var f=JSON.parse(localStorage.getItem('inc-filters')||'{}');q.value=f.q||'';rm.value=f.r||'';ms.value=f.m||'';
-      st.value=f.s||'';so.value=f.o||'new';dom=f.d||'';}catch(e){}
+      st.value=f.s||'';so.value=f.o||'old';dom=f.d||'';}catch(e){}
   [q,rm,ms,st,so].forEach(function(x){x.addEventListener('input',apply);x.addEventListener('change',apply);});
   document.querySelectorAll('.tree a').forEach(function(a){a.addEventListener('click',function(){
     if(a.dataset.domain!==undefined){dom=a.dataset.domain;rm.value='';}else{dom='';rm.value=a.dataset.roadmap;}
@@ -403,12 +404,11 @@ def main(argv):
     ps, certs = C.certify(tree, a.audit)
     cards = []
     files = []   # the PDFs of the page, for the sitemap
-    # The setting papers (kind "definitions", item F0) fix the definitions of a roadmap: listed in a
-    # section of their own (owner, 2026-11-30; hidden since 2026-11-17 before that).
+    # All the papers, oldest first, the setting papers (kind "definitions", item F0) among them with a
+    # badge (owner, 2026-11-30; they were hidden from 2026-11-17 to 2026-11-30).
     rmaps = roadmap_tree(tree)
-    setting_cards = []
     shown = ps
-    for p in sorted(shown, key=lambda q: q.num, reverse=True):
+    for p in sorted(shown, key=lambda q: q.num):
         c = certs[p.prefix]
         pdf = blueprint = None
         if a.pdfs:
@@ -423,8 +423,7 @@ def main(argv):
         files += [f for f in (pdf, blueprint) if f]
         pr = added_by_pr(a.repo, p.dir)
         score, reason, url = interest(pr)
-        (setting_cards if p.kind == "definitions" else cards).append(
-            card(p, c, pdf, score, reason, url, pr, blueprint, rmaps))
+        cards.append(card(p, c, pdf, score, reason, url, pr, blueprint, rmaps))
     head = git(a.repo, "rev-parse", "--short=12", "HEAD").strip() or "?"
     filters, tree_html = browse_html(rmaps, shown)
     today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -444,17 +443,14 @@ of verification: <b>refereeing</b> (two AI referees accepted it), <b>Lean</b> (i
 <b>gardening</b> (the proofs re-checked later). A paper that is only refereed has not been checked by Lean: read it
 as a preprint. The PDF prints the same certification under its title and a green box under each Lean-verified
 statement; the blueprint is the same text with the dependencies of every statement and proof printed, for
-formalisers. Each roadmap also has a <b>setting paper</b>, which only fixes its definitions; they are listed after the
-results. Sources: the <a href="https://github.com/%s">repository</a>.</p>
+formalisers. Each roadmap also has a <b>setting paper</b>, which only fixes its definitions (marked "setting paper").
+Papers are listed from the oldest. Sources: the <a href="https://github.com/%s">repository</a>.</p>
 <p class="nav"><a href="stats.html">Statistics</a> of the agents' work: papers written and accepted, referee
 verdicts and defects, formalisation, cost of the sessions.</p>
 %s
 %s
 <p class="count" id="count"></p>
-<section id="results"><h3>Results</h3>
-%s
-</section>
-<section id="settings"><h3>Setting papers</h3>
+<section id="results">
 %s
 </section>
 <footer>Generated by <code>scripts/site.py</code> from <code>main</code> at <code>%s</code>, %s. Rebuilt at every change of
@@ -464,7 +460,7 @@ the papers or of their verification, and every day.</footer>
 </body></html>
 """ % (html.escape(TITLE), html.escape(DESCRIPTION), BASE, BASE, html.escape(TITLE), html.escape(DESCRIPTION),
        CSS, html.escape(REPO), tree_html, filters, "\n".join(cards) or "<p>No accepted paper yet.</p>",
-       "\n".join(setting_cards) or "<p>No setting paper yet.</p>", html.escape(head), today, JS)
+       html.escape(head), today, JS)
     with open(os.path.join(a.out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
     write_stats(a.repo, a.out, head, today)
@@ -480,8 +476,8 @@ the papers or of their verification, and every day.</footer>
         for u in urls:
             f.write("  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (html.escape(u), day))
         f.write("</urlset>\n")
-    print("%s: %d papers (%d results, %d setting papers)"
-          % (os.path.join(a.out, "index.html"), len(shown), len(cards), len(setting_cards)))
+    print("%s: %d papers (%d setting papers)"
+          % (os.path.join(a.out, "index.html"), len(shown), sum(1 for p in shown if p.kind == "definitions")))
 
 
 if __name__ == "__main__":
