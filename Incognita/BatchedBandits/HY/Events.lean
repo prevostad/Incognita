@@ -316,6 +316,63 @@ lemma sum_log_rewardByCount_le_of_pseudoKinf_lt {μ B l : ℝ} {s : ℕ} {a : α
   linarith
 
 omit [Fintype α] in
+/-- [INC-P000, Lemma `lem:probasA`(c), the event `ℒ`, for its trace on the run over a set of
+cutoffs] For every learner on an instance `ν` of `𝒫`, every set `T` of cutoffs, every arm `a`, a
+level `μ ∈ [0, 1)`, `ε' > 0`, `λ ∈ [0, 1/(1-μ))` with `A = E_(ν_a)[log (1 - λ (Y - μ))]` (for `λ`
+`ε'/4`-optimal in the dual formula, `A - 3ε'/4 ≥ 𝒦_inf(ν_a, μ) - ε'`), and `u > 0`: the
+probability that some cutoff `s ∈ T` has `N_a(s) ≥ u` and `𝒦_inf(ν̂_a(s), μ) < A - 3ε'/4` is at
+most `e^(-ρ' u) / (1 - e^(-ρ'))`, with `ρ' = ε'² / (2 (κ(μ) - log (1 - e^(-ε'/4)))²)`. On the
+stacks, the run's event is in the union over `N ≥ u` of the events of Lemma `lem:lowerdev`,
+independently of `T`, and the bounds `e^(-ρ' N)` sum to the geometric tail. -/
+lemma measure_exists_mem_le_pullCount_pseudoKinf_lt_le [Countable α] {alg : Algorithm Unit α ℝ}
+    {ν : Kernel α ℝ}
+    [IsMarkovKernel ν] (hν : ν ∈ unitBandits α) (T : Set ℕ) (a : α) {μ ε' lam u : ℝ} (hμ0 : 0 ≤ μ)
+    (hμ : μ < 1) (hε' : 0 < ε') (hlam0 : 0 ≤ lam) (hlam1 : lam * (1 - μ) < 1) (hu : 0 < u) :
+    trajMeasure alg (Environment.bandit ν) {ω | ∃ s ∈ T, u ≤ pullCount IT.action a s ω ∧
+      HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback s ω) s a μ <
+        ENNReal.ofReal (∫ y, Real.log (1 - lam * (y - μ)) ∂(ν a) - 3 * ε' / 4)} ≤
+    ENNReal.ofReal (Real.exp (-(ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
+        Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2) * u)) /
+      (1 - Real.exp (-(ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
+        Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2))))) := by
+  set P := trajMeasure alg (Environment.bandit ν) with hP
+  have hseq := IT.isAlgEnvSeq_trajMeasure alg (Environment.bandit ν)
+  set B := ∫ y, Real.log (1 - lam * (y - μ)) ∂(ν a) - 3 * ε' / 4 with hB
+  set ρ := ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) - Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2)
+    with hρ
+  set E := {ω | ∃ s ∈ T, u ≤ pullCount IT.action a s ω ∧
+    HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback s ω) s a μ < ENNReal.ofReal B}
+  set G := {ω : ℕ → Round Unit α ℝ | ∀ n, IT.feedback n ω ∈ Set.Icc (0 : ℝ) 1}
+  have hG : ∀ᵐ ω ∂P, ω ∈ G := ae_feedback_mem_Icc (alg := alg) hν
+  -- the stack of `a`
+  set Z : ℕ → (ℕ → Round Unit α ℝ) × (ℕ → α → ℝ) → ℝ :=
+    fun i ω' ↦ rewardByCount IT.action IT.feedback a (i + 1) ω' with hZ
+  set N₀ := ⌈u⌉₊ with hN₀
+  have hN₀1 : 1 ≤ N₀ := Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr hu).ne'
+  set H : ℕ → Set ((ℕ → Round Unit α ℝ) × (ℕ → α → ℝ)) := fun k ↦
+    {ω' | ∀ l, 0 ≤ l → l * (1 - μ) < 1 →
+      ∑ i ∈ range (N₀ + k), Real.log (1 - l * (Z i ω' - μ)) ≤ (N₀ + k : ℕ) * B} with hH
+  have hsub : (E ∩ G) ×ˢ (Set.univ : Set (ℕ → α → ℝ)) ⊆ ⋃ k, H k := by
+    rintro ⟨ω, z⟩ ⟨⟨⟨s, -, huN, hlt⟩, hfb⟩, -⟩
+    set N := pullCount IT.action a s ω with hN
+    have hNN₀ : N₀ ≤ N := Nat.ceil_le.mpr huN
+    refine Set.mem_iUnion.mpr ⟨N - N₀, fun l hl0 hl1 ↦ ?_⟩
+    rw [show N₀ + (N - N₀) = N by omega]
+    exact sum_log_rewardByCount_le_of_pseudoKinf_lt z hμ0 hμ hfb hlt hl0 hl1
+  have hE : P E ≤ (P.prod (streamMeasure ν)) ((E ∩ G) ×ˢ Set.univ) := by
+    rw [← measure_eq_prod_univ P (streamMeasure ν)]
+    exact measure_mono_ae (hG.mono fun ω hω hωE ↦ ⟨hωE, hω⟩)
+  refine hE.trans ((measure_mono hsub).trans ?_)
+  -- each event of the union, by Lemma `lem:lowerdev`, then the geometric tail
+  have hlaw := fun i ↦ hasLaw_rewardByCount_add_one hseq a i
+  refine (measure_iUnion_le_geometric (P := P.prod (streamMeasure ν)) (H := H) (C := 1) (ρ := ρ)
+    (u := u) zero_le_one (deviation_rate_pos hμ0 hμ hε') fun k ↦ ?_).trans_eq (by rw [one_mul])
+  rw [one_mul]
+  exact measure_forall_sum_log_le_le (Y := Z) (iIndepFun_rewardByCount_add_one_action hseq a)
+    (fun i ↦ measurable_rewardByCount IT.measurable_action IT.measurable_feedback a (i + 1))
+    (fun i ↦ (hlaw i).map_eq) (hν.1 a).2 hμ0 hμ hε' hlam0 hlam1 (N := N₀ + k) (by omega)
+
+omit [Fintype α] in
 /-- [INC-P000, Lemma `lem:probasA`(c), the event `ℒ`, for its trace on the run] For every learner
 on an instance `ν` of `𝒫`, every cutoff `t`, every arm `a`, a level `μ ∈ [0, 1)`, `ε' > 0`,
 `λ ∈ [0, 1/(1-μ))` with `A = E_(ν_a)[log (1 - λ (Y - μ))]` (for `λ` `ε'/4`-optimal in the dual
@@ -335,42 +392,79 @@ lemma measure_le_pullCount_pseudoKinf_lt_le [Countable α] {alg : Algorithm Unit
         Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2) * u)) /
       (1 - Real.exp (-(ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
         Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2))))) := by
+  refine (measure_mono ?_).trans
+    (measure_exists_mem_le_pullCount_pseudoKinf_lt_le hν {t} a hμ0 hμ hε' hlam0 hlam1 hu)
+  exact fun _ hω ↦ ⟨t, Set.mem_singleton t, hω⟩
+
+omit [Fintype α] in
+/-- [INC-P000, Lemma `lem:probasA`(c), the event `𝒰`, for its trace on the run over a set of
+cutoffs] For every learner on an instance `ν` of `𝒫`, every set `T` of cutoffs, every arm `a`, a
+level `μ ∈ [0, 1)`, `ε' > 0`, an upper bound `K⁺` of the dual formula of `𝒦_inf(ν_a, μ)`
+(`E_(ν_a)[log (1 - λ (Y - μ))] ≤ K⁺` for every `λ ∈ [0, 1/(1-μ))`) and `u > 0`: the probability
+that some cutoff `s ∈ T` has `N_a(s) ≥ u` and `𝒦_inf(ν̂_a(s), μ) > K⁺ + ε'` is at most
+`n_g e^(-ρ' u) / (1 - e^(-ρ'))`, with `n_g` and `ρ'` of Lemma `lem:upperdev`. On the stacks, the
+run's event is in the union over `N ≥ u` of the events of Lemma `lem:upperdev`, independently of
+`T`. -/
+lemma measure_exists_mem_le_pullCount_lt_pseudoKinf_le [Countable α] {alg : Algorithm Unit α ℝ}
+    {ν : Kernel α ℝ} [IsMarkovKernel ν] (hν : ν ∈ unitBandits α) (T : Set ℕ) (a : α)
+    {μ ε' Kp u : ℝ} (hμ0 : 0 ≤ μ) (hμ : μ < 1) (hε' : 0 < ε')
+    (hK : ∀ l, 0 ≤ l → l * (1 - μ) < 1 → ∫ y, Real.log (1 - l * (y - μ)) ∂(ν a) ≤ Kp)
+    (hu : 0 < u) :
+    trajMeasure alg (Environment.bandit ν) {ω | ∃ s ∈ T, u ≤ pullCount IT.action a s ω ∧
+      ENNReal.ofReal (Kp + ε') <
+        HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback s ω) s a μ} ≤
+    ENNReal.ofReal ((⌈8 / (ε' * (1 - Real.exp (-(ε' / 4))) * (1 - μ))⌉₊ + 1 : ℕ) *
+      Real.exp (-(ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
+        Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2) * u)) /
+      (1 - Real.exp (-(ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
+        Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2))))) := by
   set P := trajMeasure alg (Environment.bandit ν) with hP
   have hseq := IT.isAlgEnvSeq_trajMeasure alg (Environment.bandit ν)
-  set B := ∫ y, Real.log (1 - lam * (y - μ)) ∂(ν a) - 3 * ε' / 4 with hB
   set ρ := ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) - Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2)
     with hρ
-  set E := {ω | u ≤ pullCount IT.action a t ω ∧
-    HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback t ω) t a μ < ENNReal.ofReal B}
-  set G := {ω : ℕ → Round Unit α ℝ | ∀ n, IT.feedback n ω ∈ Set.Icc (0 : ℝ) 1}
-  have hG : ∀ᵐ ω ∂P, ω ∈ G := ae_feedback_mem_Icc (alg := alg) hν
+  set ng : ℕ := ⌈8 / (ε' * (1 - Real.exp (-(ε' / 4))) * (1 - μ))⌉₊ + 1 with hng
+  set E := {ω | ∃ s ∈ T, u ≤ pullCount IT.action a s ω ∧
+    ENNReal.ofReal (Kp + ε') < HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback s ω) s a μ}
   -- the stack of `a`
   set Z : ℕ → (ℕ → Round Unit α ℝ) × (ℕ → α → ℝ) → ℝ :=
     fun i ω' ↦ rewardByCount IT.action IT.feedback a (i + 1) ω' with hZ
   set N₀ := ⌈u⌉₊ with hN₀
   have hN₀1 : 1 ≤ N₀ := Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr hu).ne'
   set H : ℕ → Set ((ℕ → Round Unit α ℝ) × (ℕ → α → ℝ)) := fun k ↦
-    {ω' | ∀ l, 0 ≤ l → l * (1 - μ) < 1 →
-      ∑ i ∈ range (N₀ + k), Real.log (1 - l * (Z i ω' - μ)) ≤ (N₀ + k : ℕ) * B} with hH
-  have hsub : (E ∩ G) ×ˢ (Set.univ : Set (ℕ → α → ℝ)) ⊆ ⋃ k, H k := by
-    rintro ⟨ω, z⟩ ⟨⟨⟨huN, hlt⟩, hfb⟩, -⟩
-    set N := pullCount IT.action a t ω with hN
+    {ω' | ∃ l, 0 ≤ l ∧ l * (1 - μ) < 1 ∧
+      (N₀ + k : ℕ) * (Kp + 7 * ε' / 8) ≤ ∑ i ∈ range (N₀ + k), Real.log (1 - l * (Z i ω' - μ))}
+    with hH
+  have hsub : E ×ˢ (Set.univ : Set (ℕ → α → ℝ)) ⊆ ⋃ k, H k := by
+    rintro ⟨ω, z⟩ ⟨⟨s, -, huN, hlt⟩, -⟩
+    set N := pullCount IT.action a s ω with hN
     have hNN₀ : N₀ ≤ N := Nat.ceil_le.mpr huN
-    refine Set.mem_iUnion.mpr ⟨N - N₀, fun l hl0 hl1 ↦ ?_⟩
+    rw [HY.pseudoKinf, ite_eq_left hμ] at hlt
+    obtain ⟨q, hq⟩ := lt_iSup_iff.mp hlt
+    split_ifs at hq with hcond
+    swap
+    · exact absurd hq not_lt_zero
+    refine Set.mem_iUnion.mpr ⟨N - N₀, q, hcond.1, hcond.2, ?_⟩
     rw [show N₀ + (N - N₀) = N by omega]
-    exact sum_log_rewardByCount_le_of_pseudoKinf_lt z hμ0 hμ hfb hlt hl0 hl1
-  have hE : P E ≤ (P.prod (streamMeasure ν)) ((E ∩ G) ×ˢ Set.univ) := by
-    rw [← measure_eq_prod_univ P (streamMeasure ν)]
-    exact measure_mono_ae (hG.mono fun ω hω hωE ↦ ⟨hωE, hω⟩)
-  refine hE.trans ((measure_mono hsub).trans ?_)
-  -- each event of the union, by Lemma `lem:lowerdev`, then the geometric tail
+    have h2 : Kp + ε' < HY.pseudoLogMean 0 (history IT.obs IT.action IT.feedback s ω) s a q μ := by
+      by_contra hge
+      exact (lt_irrefl _) (hq.trans_le (ENNReal.ofReal_le_ofReal (not_lt.mp hge)))
+    have h3 := HY.pseudoLogMean_zero_history_eq (O := IT.obs) (A := IT.action) (R := IT.feedback)
+      s a q μ (ω, z)
+    simp only at h3
+    rw [h3, ← hN] at h2
+    have hNpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+    rw [lt_div_iff₀ hNpos] at h2
+    have : (N : ℝ) * (Kp + 7 * ε' / 8) ≤ (Kp + ε') * N := by nlinarith
+    linarith
+  rw [measure_eq_prod_univ P (streamMeasure ν) E]
+  refine (measure_mono hsub).trans ?_
+  -- each event of the union, by Lemma `lem:upperdev`, then the geometric tail
   have hlaw := fun i ↦ hasLaw_rewardByCount_add_one hseq a i
-  refine (measure_iUnion_le_geometric (P := P.prod (streamMeasure ν)) (H := H) (C := 1) (ρ := ρ)
-    (u := u) zero_le_one (deviation_rate_pos hμ0 hμ hε') fun k ↦ ?_).trans_eq (by rw [one_mul])
-  rw [one_mul]
-  exact measure_forall_sum_log_le_le (Y := Z) (iIndepFun_rewardByCount_add_one_action hseq a)
+  refine measure_iUnion_le_geometric (P := P.prod (streamMeasure ν)) (H := H) (C := ng) (ρ := ρ)
+    (u := u) (Nat.cast_nonneg _) (deviation_rate_pos hμ0 hμ hε') fun k ↦ ?_
+  exact measure_exists_add_le_sum_log_le (Y := Z) (iIndepFun_rewardByCount_add_one_action hseq a)
     (fun i ↦ measurable_rewardByCount IT.measurable_action IT.measurable_feedback a (i + 1))
-    (fun i ↦ (hlaw i).map_eq) (hν.1 a).2 hμ0 hμ hε' hlam0 hlam1 (N := N₀ + k) (by omega)
+    (fun i ↦ (hlaw i).map_eq) (hν.1 a).2 hμ0 hμ hε' hK (n := N₀ + k) (by omega)
 
 omit [Fintype α] in
 /-- [INC-P000, Lemma `lem:probasA`(c), the event `𝒰`, for its trace on the run] For every learner
@@ -393,53 +487,9 @@ lemma measure_le_pullCount_lt_pseudoKinf_le [Countable α] {alg : Algorithm Unit
         Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2) * u)) /
       (1 - Real.exp (-(ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
         Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2))))) := by
-  set P := trajMeasure alg (Environment.bandit ν) with hP
-  have hseq := IT.isAlgEnvSeq_trajMeasure alg (Environment.bandit ν)
-  set ρ := ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) - Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2)
-    with hρ
-  set ng : ℕ := ⌈8 / (ε' * (1 - Real.exp (-(ε' / 4))) * (1 - μ))⌉₊ + 1 with hng
-  set E := {ω | u ≤ pullCount IT.action a t ω ∧
-    ENNReal.ofReal (Kp + ε') < HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback t ω) t a μ}
-  -- the stack of `a`
-  set Z : ℕ → (ℕ → Round Unit α ℝ) × (ℕ → α → ℝ) → ℝ :=
-    fun i ω' ↦ rewardByCount IT.action IT.feedback a (i + 1) ω' with hZ
-  set N₀ := ⌈u⌉₊ with hN₀
-  have hN₀1 : 1 ≤ N₀ := Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr hu).ne'
-  set H : ℕ → Set ((ℕ → Round Unit α ℝ) × (ℕ → α → ℝ)) := fun k ↦
-    {ω' | ∃ l, 0 ≤ l ∧ l * (1 - μ) < 1 ∧
-      (N₀ + k : ℕ) * (Kp + 7 * ε' / 8) ≤ ∑ i ∈ range (N₀ + k), Real.log (1 - l * (Z i ω' - μ))}
-    with hH
-  have hsub : E ×ˢ (Set.univ : Set (ℕ → α → ℝ)) ⊆ ⋃ k, H k := by
-    rintro ⟨ω, z⟩ ⟨⟨huN, hlt⟩, -⟩
-    set N := pullCount IT.action a t ω with hN
-    have hNN₀ : N₀ ≤ N := Nat.ceil_le.mpr huN
-    rw [HY.pseudoKinf, ite_eq_left hμ] at hlt
-    obtain ⟨q, hq⟩ := lt_iSup_iff.mp hlt
-    split_ifs at hq with hcond
-    swap
-    · exact absurd hq not_lt_zero
-    refine Set.mem_iUnion.mpr ⟨N - N₀, q, hcond.1, hcond.2, ?_⟩
-    rw [show N₀ + (N - N₀) = N by omega]
-    have h2 : Kp + ε' < HY.pseudoLogMean 0 (history IT.obs IT.action IT.feedback t ω) t a q μ := by
-      by_contra hge
-      exact (lt_irrefl _) (hq.trans_le (ENNReal.ofReal_le_ofReal (not_lt.mp hge)))
-    have h3 := HY.pseudoLogMean_zero_history_eq (O := IT.obs) (A := IT.action) (R := IT.feedback)
-      t a q μ (ω, z)
-    simp only at h3
-    rw [h3, ← hN] at h2
-    have hNpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
-    rw [lt_div_iff₀ hNpos] at h2
-    have : (N : ℝ) * (Kp + 7 * ε' / 8) ≤ (Kp + ε') * N := by nlinarith
-    linarith
-  rw [measure_eq_prod_univ P (streamMeasure ν) E]
-  refine (measure_mono hsub).trans ?_
-  -- each event of the union, by Lemma `lem:upperdev`, then the geometric tail
-  have hlaw := fun i ↦ hasLaw_rewardByCount_add_one hseq a i
-  refine measure_iUnion_le_geometric (P := P.prod (streamMeasure ν)) (H := H) (C := ng) (ρ := ρ)
-    (u := u) (Nat.cast_nonneg _) (deviation_rate_pos hμ0 hμ hε') fun k ↦ ?_
-  exact measure_exists_add_le_sum_log_le (Y := Z) (iIndepFun_rewardByCount_add_one_action hseq a)
-    (fun i ↦ measurable_rewardByCount IT.measurable_action IT.measurable_feedback a (i + 1))
-    (fun i ↦ (hlaw i).map_eq) (hν.1 a).2 hμ0 hμ hε' hK (n := N₀ + k) (by omega)
+  refine (measure_mono ?_).trans
+    (measure_exists_mem_le_pullCount_lt_pseudoKinf_le hν {t} a hμ0 hμ hε' hK hu)
+  exact fun _ hω ↦ ⟨t, Set.mem_singleton t, hω⟩
 
 omit [Fintype α] in
 /-- [INC-P000, Lemma `lem:controlC`(b), for the trace of `𝒱⋆_j` on the run] For every learner on an

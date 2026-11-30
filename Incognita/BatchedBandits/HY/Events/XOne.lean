@@ -170,6 +170,33 @@ lemma lintegral_sum_ite_pseudoKinf_lt_le [Countable α] {alg : Algorithm Unit α
   rw [← ENNReal.ofReal_sum_of_nonneg (fun n _ ↦ by positivity)]
   exact ENNReal.ofReal_le_ofReal (sum_Icc_mul_exp_neg_le hρ0 M)
 
+/-- [INC-P000, Lemma `lem:probasA`(c), the event `ℒ`, at the primal level over a set of cutoffs]
+For every learner on an instance `ν` of `𝒫`, every set `T` of cutoffs, an arm `a`, `μ ∈ [0, 1)`,
+`ε' > 0` and `u > 0`: the probability that some `s ∈ T` has `N_a(s) ≥ u` and
+`𝒦_inf(ν̂_a(s), μ) < 𝒦_inf(ν_a, μ) - ε'` is at most `e^(-ρ' u) / (1 - e^(-ρ'))`, `ρ'` of
+Lemma `lem:lowerdev`, independently of `T`. -/
+lemma measure_exists_mem_le_pullCount_pseudoKinf_lt_dInf_sub_le [Countable α]
+    {alg : Algorithm Unit α ℝ} {ν : Kernel α ℝ} [IsMarkovKernel ν] (hν : ν ∈ unitBandits α)
+    (T : Set ℕ) (a : α) {μ ε' u : ℝ} (hμ0 : 0 ≤ μ) (hμ : μ < 1) (hε' : 0 < ε') (hu : 0 < u) :
+    trajMeasure alg (Environment.bandit ν) {ω | ∃ s ∈ T, u ≤ pullCount IT.action a s ω ∧
+      HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback s ω) s a μ <
+        ENNReal.ofReal ((dInf unitLaws (ν a) μ).toReal - ε')} ≤
+    ENNReal.ofReal (Real.exp (-(ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
+        Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2) * u)) /
+      (1 - Real.exp (-(ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
+        Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2))))) := by
+  obtain ⟨lam, hl0, hl1, hlam⟩ := exists_dInf_sub_lt_dual (hν.1 a) hμ0 hμ (ε := ε' / 4)
+    (by positivity)
+  have hsub : {ω | ∃ s ∈ T, u ≤ pullCount IT.action a s ω ∧
+      HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback s ω) s a μ <
+        ENNReal.ofReal ((dInf unitLaws (ν a) μ).toReal - ε')} ⊆
+      {ω | ∃ s ∈ T, u ≤ pullCount IT.action a s ω ∧
+        HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback s ω) s a μ <
+          ENNReal.ofReal (∫ y, Real.log (1 - lam * (y - μ)) ∂(ν a) - 3 * ε' / 4)} :=
+    fun ω ⟨s, hs, hu', hlt⟩ ↦ ⟨s, hs, hu', hlt.trans_le (ENNReal.ofReal_le_ofReal (by linarith))⟩
+  exact (measure_mono hsub).trans
+    (measure_exists_mem_le_pullCount_pseudoKinf_lt_le hν T a hμ0 hμ hε' hl0 hl1 hu)
+
 /-- [INC-P000, Lemma `lem:probasA`(c), the event `ℒ`, at the primal level] For every learner on an
 instance `ν` of `𝒫`, every cutoff `t`, an arm `a`, `μ ∈ [0, 1)`, `ε' > 0` and `u > 0`: the
 probability that `N_a(t) ≥ u` and `𝒦_inf(ν̂_a(t), μ) < 𝒦_inf(ν_a, μ) - ε'` (the primal
@@ -187,17 +214,30 @@ lemma measure_le_pullCount_pseudoKinf_lt_dInf_sub_le [Countable α] {alg : Algor
         Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2) * u)) /
       (1 - Real.exp (-(ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
         Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2))))) := by
-  obtain ⟨lam, hl0, hl1, hlam⟩ := exists_dInf_sub_lt_dual (hν.1 a) hμ0 hμ (ε := ε' / 4)
-    (by positivity)
-  have hsub : {ω | u ≤ pullCount IT.action a t ω ∧
-      HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback t ω) t a μ <
-        ENNReal.ofReal ((dInf unitLaws (ν a) μ).toReal - ε')} ⊆
-      {ω | u ≤ pullCount IT.action a t ω ∧
-        HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback t ω) t a μ <
-          ENNReal.ofReal (∫ y, Real.log (1 - lam * (y - μ)) ∂(ν a) - 3 * ε' / 4)} :=
-    fun ω hω ↦ ⟨hω.1, hω.2.trans_le (ENNReal.ofReal_le_ofReal (by linarith))⟩
-  exact (measure_mono hsub).trans
-    (measure_le_pullCount_pseudoKinf_lt_le hν t a hμ0 hμ hε' hl0 hl1 hu)
+  refine (measure_mono ?_).trans
+    (measure_exists_mem_le_pullCount_pseudoKinf_lt_dInf_sub_le hν {t} a hμ0 hμ hε' hu)
+  exact fun _ hω ↦ ⟨t, Set.mem_singleton t, hω⟩
+
+/-- [INC-P000, Lemma `lem:probasA`(c), the event `𝒰`, at the primal level over a set of cutoffs]
+For every learner on an instance `ν` of `𝒫`, every set `T` of cutoffs, an arm `a`, `μ ∈ [0, 1)`,
+`ε' > 0` and `u > 0`: the probability that some `s ∈ T` has `N_a(s) ≥ u` and
+`𝒦_inf(ν̂_a(s), μ) > 𝒦_inf(ν_a, μ) + ε'` is at most `n_g e^(-ρ' u) / (1 - e^(-ρ'))`,
+independently of `T`. -/
+lemma measure_exists_mem_le_pullCount_dInf_add_lt_pseudoKinf_le [Countable α]
+    {alg : Algorithm Unit α ℝ} {ν : Kernel α ℝ} [IsMarkovKernel ν] (hν : ν ∈ unitBandits α)
+    (T : Set ℕ) (a : α) {μ ε' u : ℝ} (hμ0 : 0 ≤ μ) (hμ : μ < 1) (hε' : 0 < ε') (hu : 0 < u) :
+    trajMeasure alg (Environment.bandit ν) {ω | ∃ s ∈ T, u ≤ pullCount IT.action a s ω ∧
+      ENNReal.ofReal ((dInf unitLaws (ν a) μ).toReal + ε') <
+        HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback s ω) s a μ} ≤
+    ENNReal.ofReal ((⌈8 / (ε' * (1 - Real.exp (-(ε' / 4))) * (1 - μ))⌉₊ + 1 : ℕ) *
+      Real.exp (-(ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
+        Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2) * u)) /
+      (1 - Real.exp (-(ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
+        Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2))))) := by
+  refine measure_exists_mem_le_pullCount_lt_pseudoKinf_le hν T a hμ0 hμ hε' (fun l hl0 hl1 ↦ ?_) hu
+  have h := ofReal_dual_le_dInf (hν.1 a) (μ := μ) hl0 hl1
+  rw [← ENNReal.ofReal_toReal (dInf_unitLaws_ne_top (hν.1 a) hμ)] at h
+  exact (ENNReal.ofReal_le_ofReal_iff ENNReal.toReal_nonneg).mp h
 
 /-- [INC-P000, Lemma `lem:probasA`(c), the event `𝒰`, at the primal level] For every learner on an
 instance `ν` of `𝒫`, every cutoff `t`, an arm `a`, `μ ∈ [0, 1)`, `ε' > 0` and `u > 0`: the
@@ -217,10 +257,9 @@ lemma measure_le_pullCount_dInf_add_lt_pseudoKinf_le [Countable α] {alg : Algor
         Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2) * u)) /
       (1 - Real.exp (-(ε' ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
         Real.log (1 - Real.exp (-(ε' / 4)))) ^ 2))))) := by
-  refine measure_le_pullCount_lt_pseudoKinf_le hν t a hμ0 hμ hε' (fun l hl0 hl1 ↦ ?_) hu
-  have h := ofReal_dual_le_dInf (hν.1 a) (μ := μ) hl0 hl1
-  rw [← ENNReal.ofReal_toReal (dInf_unitLaws_ne_top (hν.1 a) hμ)] at h
-  exact (ENNReal.ofReal_le_ofReal_iff ENNReal.toReal_nonneg).mp h
+  refine (measure_mono ?_).trans
+    (measure_exists_mem_le_pullCount_dInf_add_lt_pseudoKinf_le hν {t} a hμ0 hμ hε' hu)
+  exact fun _ hω ↦ ⟨t, Set.mem_singleton t, hω⟩
 
 /-- [INC-P000, proof of Lemma `lem:amb`, Step 5, the event `KC_ℓ^c`, for its trace on the run] For
 every learner on an instance `ν` of `𝒫`, a finite set `T` of cutoffs, an arm `a`, `μ ∈ [0, 1)`,
