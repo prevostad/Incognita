@@ -1,0 +1,2 @@
+[w0] start mc_K10_T100000_ADA-UCB (estimated 206 s)
+[w0] done mc_K10_T100000_ADA-UCB in 477 s

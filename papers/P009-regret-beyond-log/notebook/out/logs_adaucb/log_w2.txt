@@ -1,0 +1,8 @@
+[w2] start mc_K2_T31623_ADA-UCB (estimated 80 s)
+[w2] done mc_K2_T31623_ADA-UCB in 152 s
+[w2] start curve_minimax10_ADA-UCB (estimated 57 s)
+[w2] done curve_minimax10_ADA-UCB in 39 s
+[w2] start curve_hard2_ADA-UCB (estimated 38 s)
+[w2] done curve_hard2_ADA-UCB in 54 s
+[w2] start mc_K2_T1000_ADA-UCB (estimated 16 s)
+[w2] done mc_K2_T1000_ADA-UCB in 29 s

@@ -1,0 +1,11 @@
+Path-by-path check of eq:exact-two, T = 300, 3000 runs per (algorithm, gap)
+MA-3           Delta = 0.2: mismatches 0 / 3000   (mean count 58.22)
+MA-3           Delta = 0.5: mismatches 0 / 3000   (mean count 15.78)
+MA-3           Delta = 1.0: mismatches 0 / 3000   (mean count 5.94)
+KL-UCB-switch  Delta = 0.2: mismatches 0 / 3000   (mean count 66.10)
+KL-UCB-switch  Delta = 0.5: mismatches 0 / 3000   (mean count 20.92)
+KL-UCB-switch  Delta = 1.0: mismatches 0 / 3000   (mean count 7.70)
+MOSS           Delta = 0.2: mismatches 0 / 3000   (mean count 82.07)
+MOSS           Delta = 0.5: mismatches 0 / 3000   (mean count 31.32)
+MOSS           Delta = 1.0: mismatches 0 / 3000   (mean count 12.10)
+total runs 27000

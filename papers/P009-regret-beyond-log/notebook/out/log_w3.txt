@@ -1,0 +1,44 @@
+[w3] start mc_K2_T100000_UCB-R (estimated 168 s)
+[w3] done mc_K2_T100000_UCB-R in 156 s
+[w3] start mc_K2_T100000_IMED (estimated 168 s)
+[w3] done mc_K2_T100000_IMED in 243 s
+[w3] start mc_K2_T31623_IMED (estimated 80 s)
+[w3] done mc_K2_T31623_IMED in 112 s
+[w3] start mc_K10_T100000_MOSS (estimated 68 s)
+[w3] done mc_K10_T100000_MOSS in 32 s
+[w3] start ts_K2_T3162 (estimated 53 s)
+  T=3162 batch 1/6 done
+  T=3162 batch 2/6 done
+  T=3162 batch 3/6 done
+  T=3162 batch 4/6 done
+  T=3162 batch 5/6 done
+  T=3162 batch 6/6 done
+[w3] done ts_K2_T3162 in 71 s
+[w3] start mc_K2_T10000_UCB-R (estimated 48 s)
+[w3] done mc_K2_T10000_UCB-R in 43 s
+[w3] start curve_hard2_KL-UCB-switch (estimated 38 s)
+[w3] done curve_hard2_KL-UCB-switch in 26 s
+[w3] start curve_hard2_IMED (estimated 38 s)
+[w3] done curve_hard2_IMED in 43 s
+[w3] start ts_K2_T1000 (estimated 25 s)
+  T=1000 batch 1/6 done
+  T=1000 batch 2/6 done
+  T=1000 batch 3/6 done
+  T=1000 batch 4/6 done
+  T=1000 batch 5/6 done
+  T=1000 batch 6/6 done
+[w3] done ts_K2_T1000 in 47 s
+[w3] start mc_K10_T10000_UCB-R (estimated 21 s)
+[w3] done mc_K10_T10000_UCB-R in 16 s
+[w3] start curve_geo10_KL-UCB-switch (estimated 19 s)
+[w3] done curve_geo10_KL-UCB-switch in 7 s
+[w3] start curve_geo10_IMED (estimated 19 s)
+[w3] done curve_geo10_IMED in 11 s
+[w3] start curve_minimax10_UCB-R (estimated 19 s)
+[w3] done curve_minimax10_UCB-R in 10 s
+[w3] start mc_K2_T1000_KL-UCB-switch (estimated 16 s)
+[w3] done mc_K2_T1000_KL-UCB-switch in 13 s
+[w3] start mc_K2_T1000_IMED (estimated 16 s)
+[w3] done mc_K2_T1000_IMED in 22 s
+[w3] start mc_K10_T1000_IMED (estimated 7 s)
+[w3] done mc_K10_T1000_IMED in 8 s

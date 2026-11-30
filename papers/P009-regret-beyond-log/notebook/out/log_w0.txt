@@ -1,0 +1,34 @@
+[w0] start ts_K2_T100000 (estimated 416 s)
+  T=100000 batch 1/6 done
+  T=100000 batch 2/6 done
+  T=100000 batch 3/6 done
+  T=100000 batch 4/6 done
+  T=100000 batch 5/6 done
+  T=100000 batch 6/6 done
+[w0] done ts_K2_T100000 in 391 s
+[w0] start mc_K10_T100000_UCB-R (estimated 68 s)
+[w0] done mc_K10_T100000_UCB-R in 47 s
+[w0] start mc_K2_T10000_MA-3 (estimated 48 s)
+[w0] done mc_K2_T10000_MA-3 in 40 s
+[w0] start mc_K2_T10000_MOSS (estimated 48 s)
+[w0] done mc_K2_T10000_MOSS in 40 s
+[w0] start curve_hard2_MA-3 (estimated 38 s)
+[w0] done curve_hard2_MA-3 in 26 s
+[w0] start curve_hard2_TS (estimated 38 s)
+[w0] done curve_hard2_TS in 33 s
+[w0] start mc_K2_T3162_IMED (estimated 27 s)
+[w0] done mc_K2_T3162_IMED in 38 s
+[w0] start mc_K10_T10000_MOSS (estimated 21 s)
+[w0] done mc_K10_T10000_MOSS in 11 s
+[w0] start curve_geo10_MA-3 (estimated 19 s)
+[w0] done curve_geo10_MA-3 in 8 s
+[w0] start curve_geo10_TS (estimated 19 s)
+[w0] done curve_geo10_TS in 15 s
+[w0] start curve_minimax10_MOSS (estimated 19 s)
+[w0] done curve_minimax10_MOSS in 8 s
+[w0] start mc_K2_T1000_MA-3 (estimated 16 s)
+[w0] done mc_K2_T1000_MA-3 in 14 s
+[w0] start mc_K2_T1000_UCB-R (estimated 16 s)
+[w0] done mc_K2_T1000_UCB-R in 15 s
+[w0] start mc_K10_T1000_MOSS (estimated 7 s)
+[w0] done mc_K10_T1000_MOSS in 4 s

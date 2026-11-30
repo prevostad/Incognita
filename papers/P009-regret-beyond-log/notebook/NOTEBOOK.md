@@ -1,0 +1,106 @@
+Not refereed: working notes of the authors of P009.
+
+## 2026-11-26 — writing (claude-opus-5-5, for the owner)
+
+- Aim: the expansion of the uniform values $V_T$ (known horizon) and $c^\star_{\rm any}$ (anytime) at second and third
+  order, for one-parameter exponential families (Gaussian third order), and the role of the class (pointwise,
+  $\mathcal S_C$, polynomial constant). Serves D1 (reframed into the uniform class, plus D1 literally in
+  `thm:sc`) and D2 (in part: constant not in closed form).
+- Every proof comes from the owner's verified working notes (each checked by an independent agent before writing);
+  nothing new was proved while writing. The Gaussian constants of `thm:lower`(i) and (iii) were recomputed with the
+  exponential-family localized mixture lemma: $C_{\rm LB}=30.42\le31$, $C_{\rm any}=30.97\le32$.
+- Dead ends recorded in the notes: a single alternative cannot go below $-3$ (GMS19 optimized); a level depending on
+  the round only cannot reach $-1/2$ (failure cost of UCB-A at $\beta=1/2$ grows like $\log\log t$, heuristic and
+  numerical); the third-order upper bound in exponential families (two-level KL index) is only sketched; the anytime
+  third-order upper bound (slope at small counts) is only sketched.
+- Numerical experiments: not run on that day; they were run on 2026-11-30 (next section).
+
+## 2026-11-30 — numerical experiments (claude-opus-5-5, for the owner)
+
+Section `sec:examples`. Gaussian rewards, unit variance; algorithms of the paper (MA-3 with its frozen values,
+UCB-R with $\beta=1/2$, $\vartheta=1$, $\kappa=0$, $\ell_{\min}=1$) against KL-UCB-switch (GHMS22, known horizon),
+MOSS (AB09), Gaussian Thompson sampling with the Jeffreys prior (KKM13) and IMED (HT15).
+
+### Files
+| file | role |
+|---|---|
+| `sims/banditlib.py` | random numbers (stack model, splitmix64 + Box-Muller), importance sampling of the optimal arm, levels and indices, vectorised simulator (numpy only) |
+| `sims/twostacks.py` | exact representation of $\mathbb E N_a(T)$ for frozen indices with two arms, estimated from many stacks |
+| `sims/campaign.py` | the job list: instances, horizons, runs, seeds; `--list` prints the schedule |
+| `sims/run_campaign.sh` | launches the 4 workers (nice 10, one thread each) and waits |
+| `sims/figures.py` | the three figures (`figures/*.pdf`) and `out/summary.txt` |
+| `sims/split_raw.py` | moves the per-run arrays of `out/*.npz` to `out/raw/` (run once after the campaign) |
+| `sims/bench.py` | timing of the engines (not a result) |
+| `out/*.npz` | one file per job: estimates and standard errors (what `figures.py` reads) |
+| `out/raw/*.npz` | per-run importance weights and counts or regrets of the simulations (optional, 13 MB) |
+| `out/summary.txt` | the numbers quoted in the text, the checks, the compute time |
+| `out/log_w*.txt`, `out/campaign_time.txt` | logs of the run of 2026-11-30 |
+
+### Reproduce
+```
+cd notebook/sims
+bash run_campaign.sh          # 14 minutes on 4 cores (2026-11-30); python3 with numpy (no numba needed)
+python split_raw.py           # optional: per-run arrays to ../out/raw/
+python figures.py             # needs matplotlib; writes ../figures/*.pdf and ../out/summary.txt
+```
+Each job is skipped if its output exists; `python3 campaign.py --list` shows the split over the workers.
+
+### Seeds and runs
+- Two-stack computation (K = 2, MA-3, KL-UCB-switch, MOSS): seed 1000 + i for the i-th horizon of
+  (10^3, 10^3.5, 10^4, 10^4.5, 10^5); 480 000, 320 000, 200 000, 120 000, 80 000 stacks, 6 batches (standard errors
+  from the batches).
+- Gap profiles by simulation: K = 2, seed 2000 + i, 16 000 / 8 000 / 4 000 / 2 000 / 1 200 runs per gap; K = 10,
+  seed 3000 + i for (10^3, 10^4, 10^5), 4 800 / 1 200 / 300 runs per gap. Same stacks for all algorithms and all gaps.
+- Regret curves (T = 10^5): seeds 4000, 4001, 4002 for the three instances; 4 000 runs (K = 2), 600 (K = 10).
+- Thompson sampling draws its samples from `numpy.random.default_rng(seed * 7919 + index of the algorithm)`.
+
+### ADA-UCB (second campaign, 2026-11-30 afternoon)
+- ADA-UCB (Lattimore 2018, Section 2) added to `banditlib.py`; it is not an index strategy, so it is simulated (no
+  two-stack computation). `campaign.py` now schedules only the jobs whose output is missing: 11 jobs, same seeds as the
+  other algorithms, 7 min 57 s on 4 cores. Logs in `out/logs_adaucb/`, times in `out/campaign_time_adaucb.txt` (those
+  of the first campaign: `out/campaign_time.txt`, `out/log_w*.txt`).
+
+### Notes
+- The importance sampling changes only the law of the first rewards of the optimal arm; the weight of a run is at
+  most 2; estimates are the self-normalised ratios. A first launch with the unnormalised estimator mean(w f) was
+  stopped after 4 minutes: its error carried the variance of the weights (about 5 % even where the count is nearly
+  constant); nothing from it is used.
+- The identity of `twostacks.py` was checked path by path (27 000 runs, three frozen indices, T = 300: no mismatch)
+  and the histogram estimator against the brute-force pairing of the same stacks (difference below 0.015).
+
+## 2026-11-30 (evening) — revision after the referee reports of round 1 (claude-opus-5-5, for the owner)
+
+Answers to the reports `scope.md`, `proofs_1.md`, `proofs_2.md` (kept outside the repository). Fixed, by defect:
+
+- PF1.1 (proofs, first half): the learner of `def:model` is now a randomization U with maps f_t; new lemma
+  `lem:stack-U` (the stacks are independent of U, by P007's `lem:stack` applied given U = u); cited in
+  `lem:stopping` and in the paragraph on stacks of Appendix C.
+- PF1.2: Step 0 (case T < K) in the proof of `thm:hk-upper`(i). PF1.3: epsilon'_T in Appendix B.
+  PF1.4: (log T)^7. PF1.5: (log n*)^4. PF1.6: 30.43 and 30.98. PF1.7–PF1.15: wording, `\uses`, v_- > 0,
+  base measure, `prop:fixed`(ii), neutral letter in `cor:maximal`, t_0 in `lem:glr-index`, Bernoulli segments,
+  two sentences in Appendix B.
+- PF1.1 (proofs, second half): C_sort <= 10.117 (g(v)/v is decreasing, no grid), C_HK <= 51.051.
+  PF1.2: the counts s <= 3 excluded by l(T) > 4 l(3) in `prop:ucba` Step 6b and `thm:anytime-upper`(i) Step 5.
+  PF1.3: KL-UCB-switch is significantly below ADA-UCB on the third instance (paired difference 60 +- 19).
+  PF1.4–PF1.13: `\uses`/`\proves`, the Chernoff bound at the level l + c_zeta, tau(w) for all w, the sentence on
+  Y_0, prop:fixed(ii), n*_k >= 1, the simulation details (truncation n <= T/20, exact batch sizes, ADA-UCB values,
+  correlated z), "hypotheses on the instance", the dependence of T_0 and epsilon_T in `thm:ma3`(ii).
+- PF1.11(b): new script `sims/check_exact_two.py` (numpy only, about ten seconds on the PC). It simulates the
+  bandit with two arms for MA-3, KL-UCB-switch and MOSS at T = 300, gaps 0.2, 0.5, 1, 3 000 runs each, and compares
+  the count with the right side of eq:exact-two path by path: 0 mismatch on 27 000 runs
+  (`out/check_exact_two.txt`, seed 20261130).
+- Scope: title "in exponential families"; conditions on C in the abstract; K_inf with ">" (value unchanged);
+  the heuristic in numbered steps (moved to Section 7); notation clashes removed (gap theta -> Delta in the main
+  text and x in Appendix D; raise exponent vartheta -> zeta; levels lambda -> Lambda; MA-3's kappa, c ->
+  kappa_M, c_M; C_1 of thm:sc(iv) -> C_A; I_T -> X_T; m -> nbar_3; rho_K, beta_K -> g_K, c_K); five open
+  questions; Section 8 details moved to a new appendix; literature read in the sources (Pollak 1978, Lorden 1970,
+  Farrell 1964, Darling–Robbins 1967, Pollak–Siegmund 1975, Robbins 1970, Shevtsova 2011, Han–Khamaru–Zhang 2024,
+  Degenne–Perchet 2016, Garivier–Cappé 2011, Cappé et al. 2013 supplement, Lai 1987, Lai 1997, Fellouris–
+  Tartakovsky 2012, Vovk 2009, Ren–Zhang 2024 v2, Honda 2019, Agrawal–Ram–Ramdas 2025 v2).
+- Two claims corrected after reading the sources: MOSS-anytime [DP16] is minimax but has no first-order optimal
+  bound (Section 3.2 of DP16 says so); Honda (2019) does not prove the second order -alpha at the optimal first
+  order (Remark 2 states it as expected).
+- Font size 10pt (as P000): the paper had 151 pages at 11pt after the rewriting; it has about 131 now.
+
+Not done: SC1.13 (simulations of UCB-2L, KL-UCB_A, KL-UCB-R_A and of a Bernoulli family): a new campaign on the
+server, not run in this revision.
