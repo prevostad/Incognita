@@ -85,3 +85,31 @@ it), dropped.
 - Extends: D7
 - Source: papers/P005-bounded-kurtosis, version 1, label oq:profiled
 - Rating: interest medium; novelty open: BSH23 Corollary 6 covers MED with a known lower bound on the means, and nothing covers KL-UCB without it ("KL-UCB asymptotically optimal "bounded variance" centered moment class …", 2026-11-17; round-1 queries on profiled classes); fit D7 (referee-scope, pull request #40, head 57d6b1e4ad49)
+
+## C12 (2026-11-30, from P009v1 oq:model)
+- Title: The second-order coefficient on {$[0,1
+- Statement: $}] Let $\mathcal P[0,1]$ be the set of all laws on $[0,1]$, and define the classes $\Uc c$ and $\Uany c$ as in Definition~\ref{def:values}, with the instances in $\mathcal P[0,1]^K$ and $\mathcal K_{\inf}$ computed in $\mathcal P[0,1]$. For which $c$ are these classes non-empty? More generally, for a model $\mathcal D$ of laws, is the best coefficient of $\log\log T$, with a known horizon and for anytime learners, determined by the local behaviour of $\mathcal K_{\inf}(\nu,\mu)$ as $\mu$ decreases to the mean of $\nu$, uniformly over $\nu\in\mathcal D$? In every one-parameter family this behaviour is quadratic, and the coefficients are the same, $-3/2$ and $-1/2$. On $[0,1]$, an arm close to a point mass gives much more information per pull than its variance suggests, so the mixture of our lower bound and the levels of our upper bounds must be rebuilt around $\mathcal K_{\inf}$.
+- Extends: D1
+- Source: papers/P009-regret-beyond-log, version 1, label oq:model
+- Rating: interest high; novelty open; fit D1 (referee-scope, pull request #127, head a57098709904)
+
+## C13 (2026-11-30, from P009v1 oq:structured)
+- Title: The second order in structured bandits
+- Statement: Consider a finite linear bandit with Gaussian noise: known arms $x_1,\dots,x_K\in\R^d$, an unknown $\theta\in\R^d$, and rewards $\langle\theta,x_k\rangle$ plus a standard Gaussian noise. Let $c(\theta)$ be its Graves--Lai constant, so that the regret of a good learner is $c(\theta)\log T$ at first order. What is the smallest $\gamma$ such that some learner using the horizon $T$ satisfies $\Rg_T\le c(\theta)(\log T+\gamma\log\log T+C)$ for every $T\ge T_0$ and every $\theta$ with $c(\theta)>0$, the constants $C$ and $T_0$ coming before $\theta$? Our mixture lemma mixes over a one-parameter family of alternatives and gains a factor $\sqrt{\log T}$ over a single alternative. When the confusing alternatives form a family of dimension $m$, the same heuristic gains $(\log T)^{m/2}$, which suggests a coefficient that depends on $m$; this heuristic is not proved here.
+- Extends: D1
+- Source: papers/P009-regret-beyond-log, version 1, label oq:structured
+- Rating: interest high; novelty open; fit D1 (referee-scope, pull request #127, head a57098709904)
+
+## C14 (2026-11-30, from P009v1 oq:joint)
+- Title: Optimal at every order and for the worst case
+- Statement: For Gaussian rewards and a fixed $K\ge2$, is there a horizon-dependent learner $(\pi_T)$ with the two following properties? First, its worst-case regret is asymptotically the minimax one, \begin{equation*} \sup_\theta\Rg_T(\pi_T)\ \le\ (1+o(1))\inf_\pi\sup_\theta\Rg_T(\pi)\qquad\text{as }T\to\infty . \end{equation*} Second, for some constants $C$ and $T_0$, every $T\ge T_0$, every instance and every sub-optimal arm $a$, \begin{equation*} \E[\Na aT]\ \le\ \frac{\log T-\frac32\log\log T-\log\log\log T+C}{\Kinf a}+1 . \end{equation*} \mathree{} has the second property and is minimax only up to a constant factor. A positive answer would give a learner that cannot be improved at any of the first three orders, nor for the worst case.
+- Extends: D1, D19
+- Source: papers/P009-regret-beyond-log, version 1, label oq:joint
+- Rating: interest high; novelty open; fit D1, D19 (referee-scope, pull request #127, head a57098709904)
+
+## C15 (2026-11-30, from P009v1 oq:anytime-third)
+- Title: The third order of anytime learners
+- Statement: For the Gaussian family, is there an anytime learner and a constant $C$ such that, for every $\theta\in\R^K$, every sub-optimal arm $a$ and every $t\ge3$, \begin{equation*} \E_\theta[\Na at]\ \le\ \frac{\log t-\frac12\log\log t-\log\log\log t+C}{\Kinf a}+1\text{?} \end{equation*} Theorem~\ref{thm:main}(iv) shows that $-\log\log\log t$ cannot be improved on the windows $[\sqrt T,T]$. For the natural candidate (the level of \ucbr{} lowered by $\log\log\log t$), the decomposition of Lemma~\ref{lem:decomposition} needs a monotonicity that holds only with a defect.
+- Extends: D1, D2
+- Source: papers/P009-regret-beyond-log, version 1, label oq:anytime-third
+- Rating: interest medium; novelty open; fit D1, D2 (referee-scope, pull request #127, head a57098709904)
