@@ -212,6 +212,25 @@ ok "start-night-gemini: usage without arguments (2)" '[ "$(exit_code bash "$here
 ok "start-night-gemini: a bad end or effort (2)" '[ "$(exit_code bash "$here/start-night-gemini.sh" 25:00)" = 2 ] && [ "$(exit_code bash "$here/start-night-gemini.sh" 02:45 gemini-4-neon bogus)" = 2 ]'
 ok "start-night-gemini: a bad --max-tasks or unknown option (2)" '[ "$(exit_code bash "$here/start-night-gemini.sh" 02:45 --max-tasks abc)" = 2 ] && [ "$(exit_code bash "$here/start-night-gemini.sh" 02:45 --force)" = 2 ]'
 ok "start-night-gemini --stop without a night" '[[ "$(bash "$here/start-night-gemini.sh" --stop 2>&1)" == *"Aucune nuit ne tourne."* ]]'
+# Verify start-night-gemini.sh never leaks lib.sh Claude defaults (opus/sonnet) into INCOGNITA_MODEL_*
+cat > "$t/fake-night-env.sh" <<'EOF'
+#!/usr/bin/env bash
+printf 'CLI=%s AUTHOR=%s REVIEWER=%s FREEZE=%s PROOFS=%s EFFORT=%s\n' \
+  "$INCOGNITA_AGENT_CLI" "$INCOGNITA_MODEL_AUTHOR" "$INCOGNITA_MODEL_REVIEWER" \
+  "$INCOGNITA_MODEL_FREEZE" "$INCOGNITA_MODEL_REVIEW_PROOFS" "$INCOGNITA_EFFORT"
+EOF
+mkdir -p "$t/gemdir"
+cp "$here/lib.sh" "$here/start-night-gemini.sh" "$t/gemdir/"
+cp "$t/fake-night-env.sh" "$t/gemdir/night.sh"
+gem_out=$(INCOGNITA_HOME="$t/gemhome" INCOGNITA_REPO="$t" bash "$t/gemdir/start-night-gemini.sh" 8h --dry-run 2>&1)
+ok "start-night-gemini: default sets all 4 models to gemini-4-neon + effort high" \
+  '[[ "$gem_out" == *"CLI=agy AUTHOR=gemini-4-neon REVIEWER=gemini-4-neon FREEZE=gemini-4-neon PROOFS=gemini-4-neon EFFORT=high"* ]]'
+gem_out2=$(INCOGNITA_HOME="$t/gemhome" INCOGNITA_REPO="$t" bash "$t/gemdir/start-night-gemini.sh" 8h gemini-5-pro xhigh --dry-run 2>&1)
+ok "start-night-gemini: custom model + effort override all 4 models" \
+  '[[ "$gem_out2" == *"CLI=agy AUTHOR=gemini-5-pro REVIEWER=gemini-5-pro FREEZE=gemini-5-pro PROOFS=gemini-5-pro EFFORT=xhigh"* ]]'
+gem_out3=$(INCOGNITA_HOME="$t/gemhome" INCOGNITA_REPO="$t" INCOGNITA_MODEL_REVIEW_PROOFS=gemini-4-hydrogen-high bash "$t/gemdir/start-night-gemini.sh" 8h --dry-run 2>&1)
+ok "start-night-gemini: explicit env override is preserved" \
+  '[[ "$gem_out3" == *"AUTHOR=gemini-4-neon REVIEWER=gemini-4-neon FREEZE=gemini-4-neon PROOFS=gemini-4-hydrogen-high EFFORT=high"* ]]'
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]
