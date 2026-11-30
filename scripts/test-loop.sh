@@ -611,5 +611,30 @@ pass "at the cap: the night stops" "weekly usage 88 % reached the cap 88 %"
 nopass "at the cap: no task starts" "== task:"
 export PATH=$OLDPATH; unset INCOGNITA_WEEKLY_CAP INCOGNITA_USAGE_TTL; rm -f "$INCOGNITA_AGENT_ENV"
 
+# Priority gardening: a Lean-verified paper disputed only by an earlier failed re-check (after its
+# fix landed, no open errata or statement corrections) triggers garden before waiting for rotation.
+world "Reviewed by owner: 2026-11-14"
+on_main papers/P001-a/META.toml "$(meta 1 '[]')"
+on_main Statements/P001/a.lock x
+on_main catalogue/results/P001-a.toml "$(printf 'paper = "P001-a"\nlabel = "thm:main"\nstatus = "proved"\n')"
+on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-11-20)\n- Frozen statement: Incognita.Statements.P001.a\n- Problem: weak\n')"
+fail_sha=$(git -C "$t/w" rev-parse --short=12 main)
+on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-20 | m | P001 | back-translation | failed: SC1 | %s |\n' "$fail_sha")"
+mkdir -p "$t/home/state/audit"; printf 'P001 a proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+nopass "failed re-check with open SC: no priority garden yet" "== task: garden -"
+on_main Statements/P001/a_v2.lock x
+on_main catalogue/results/P001-a_v2.toml "$(printf 'paper = "P001-a"\nlabel = "thm:main"\nstatus = "proved"\n')"
+on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-11-20)\n- Frozen statement: Incognita.Statements.P001.a\n- Problem: weak\nResolved by Incognita.Statements.P001.a_v2\n')"
+printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+pass "failed re-check fixed and proved: priority garden runs" "== task: garden -"
+pass "priority garden task.md names the paper to re-verify" "Priority re-verification after fix: P001-a"
+same_sha=$(git -C "$t/w" rev-parse --short=12 main)
+on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-20 | m | P001 | back-translation | failed: SC1 | %s |\n| 2026-11-30 | m | P001 | back-translation | failed: still bad | %s |\n' "$fail_sha" "$same_sha")"
+printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+nopass "failed re-check on current tree (no fix since): no garden loop" "== task: garden -"
+on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-20 | m | P001 | back-translation | failed: SC1 | %s |\n| 2026-11-30 | m | P001 | back-translation | confirmed: ok | %s |\n' "$fail_sha" "$same_sha")"
+printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+nopass "confirmed re-check: no priority garden" "== task: garden -"
+
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

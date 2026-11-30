@@ -30,6 +30,9 @@
         "<D> <P><nnn>v<k>-><v>": dependencies of D revised since D cited them.
     certify.py [--repo DIR] disputed-deps
         "<D> <P>": papers depending on a disputed paper.
+    certify.py [--repo DIR] recheck-needed [--audit FILE]
+        "<P> <check> <date>": Lean-verified papers disputed only by an earlier failed re-check
+        whose library/statements/paper changed since that re-check (priority gardening targets).
     certify.py [--repo DIR] add-candidates --paper DIR --report FILE --pr N --head SHA
         Append the open questions the scope referee rated as candidates to
         roadmaps/<R>/directions.md; prints the number of entries added.
@@ -411,6 +414,10 @@ def open_errata(p):
     return [e[0] for e in entries(p.errata) if not e[1] and not e[2]]
 
 
+def open_corrections(p):
+    return [e[0] for e in entries(p.corrections, ("SC",)) if not e[2]]
+
+
 # ---------------------------------------------------------------- Lean status
 def lean_status(tree, audit_file):
     """{(prefix, name): open|proved|refuted}, frozen statements (lock files) only."""
@@ -597,6 +604,7 @@ def certify(tree, audit_file=None):
         prows = [r for r in rows if r[2] == p.prefix]
         c.rechecks = counted_rechecks(tree, prows)
         last = prows[-1] if prows else None
+        c.last_recheck = last
         c.recheck_failed = bool(last and last[4] == "failed")
         refuted = [n for n, s in frozen.items() if s == "refuted"]
         c.disputed_why = []
@@ -1323,6 +1331,52 @@ def cmd_disputed_deps(args, tree):
                 print("%s %s %s" % (p.dir, dp, c.status if c else "missing"))
 
 
+def _tree_oid(repo, ref, path):
+    r = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "-q", "%s:%s" % (ref, path)],
+                       capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def _changed_since_recheck(tree, sha, p):
+    """True when Incognita/, Statements/<P>/ or papers/<dir>/ changed since `sha` (or `sha` is unknown)."""
+    if not re.match(r"^[0-9a-f]{7,40}$", sha or ""):
+        return True
+    r = subprocess.run(["git", "-C", tree.repo, "rev-parse", "--verify", "-q", "%s^{commit}" % sha],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        return True
+    cur = tree.ref or "HEAD"
+    paths = ("Incognita", "Statements/" + p.prefix, "papers/" + p.dir)
+    return any(_tree_oid(tree.repo, sha, path) != _tree_oid(tree.repo, cur, path) for path in paths)
+
+
+def cmd_recheck_needed(args, tree):
+    """Lean-verified papers disputed ONLY by an earlier failed re-check, after a fix landed
+    (no open errata, no open statement corrections, no refuted statement, and tree changed since
+    the failed re-check), ordered by number of dependants descending, then oldest first."""
+    ps, certs = certify(tree, args.audit)
+    dep_count = {p.prefix: 0 for p in ps}
+    for p in ps:
+        for dp, _k, _l in p.deps():
+            if dp in dep_count:
+                dep_count[dp] += 1
+    out = []
+    for p in ps:
+        c = certs[p.prefix]
+        if p.withdrawn or not c.verified or not c.recheck_failed:
+            continue
+        if open_errata(p) or open_corrections(p):
+            continue
+        if any(s == "refuted" for s in c.frozen.values()):
+            continue
+        last = c.last_recheck
+        if not _changed_since_recheck(tree, last[5] if last else "", p):
+            continue
+        out.append((-dep_count[p.prefix], p.num, p.dir, last[3], last[0]))
+    for _d, _n, pdir, chk, dt in sorted(out):
+        print("%s %s %s" % (pdir, chk, dt))
+
+
 # ---------------------------------------------------------------- candidate directions
 DIRECTIONS_HEADER = """# Candidate directions of {r}
 
@@ -1553,6 +1607,7 @@ def main(argv):
     sub.add_parser("dependants")
     sub.add_parser("depchecks")
     s = sub.add_parser("disputed-deps"); s.add_argument("--audit")
+    s = sub.add_parser("recheck-needed"); s.add_argument("--audit")
     s = sub.add_parser("add-candidates")
     s.add_argument("--paper", required=True); s.add_argument("--report", required=True)
     s.add_argument("--pr", required=True); s.add_argument("--head", required=True); s.add_argument("--date")
@@ -1574,6 +1629,7 @@ def main(argv):
     fn = {"report": cmd_report, "leanok": cmd_leanok, "bib": cmd_bib, "check": cmd_check,
           "items": cmd_items, "items-hash": cmd_items_hash, "dependants": cmd_dependants,
           "depchecks": cmd_depchecks, "disputed-deps": cmd_disputed_deps,
+          "recheck-needed": cmd_recheck_needed,
           "add-candidates": cmd_add_candidates, "proposal": cmd_proposal,
           "approve-roadmap": cmd_approve_roadmap, "verify-scripted": cmd_verify_scripted,
           "dropped-only": cmd_dropped_only}[args.cmd]

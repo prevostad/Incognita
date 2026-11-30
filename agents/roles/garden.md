@@ -18,8 +18,10 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
 
 1. **Choose** 2 to 4 related items (same roadmap, same quantity or the same class): items never
    examined in `catalogue/garden.md` first, then those examined longest ago. Items are the
-   **Lean-verified papers** (certification level 2 or 3: every frozen statement proved; see
-   `python3 scripts/certify.py report`) and their proof markers. Accepted papers that are not yet
+   **Lean-verified papers** (every frozen statement proved: certification level 2 or 3, and also
+   any paper shown as `0 disputed (re-check failed ...)` whose frozen statements are all proved
+   with no open errata or statement corrections; see `python3 scripts/certify.py report`) and their
+   proof markers. Accepted papers that are not yet
    Lean-verified are not gardened (candidate directions still are, as below) (the owner, 2026-11-17: gardening
    starts once a paper is entirely verified; the loop runs no pass before).
 2. **For each pair of items:**
@@ -44,7 +46,12 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
       `Incognita.TransferBandits.unitBandits` does not) get a lemma relating them (here the
       inclusion), and an `Ask-owner:` line to rename one: a definition is never renamed in a
       gardening pull request.
-3. **Re-verification** of one Lean-verified paper (level 2 or 3), preferring the papers with the
+3. **Re-verification** of one Lean-verified paper. **First priority**: any paper whose frozen
+   statements are all proved (no open `errata.md` or `statement-corrections.md` entries) that is
+   still shown as `0 disputed (re-check failed ...)` after a fix landed (re-run the check that
+   failed — or another check that covers the corrected statement — so a confirmed pass clears the
+   dispute and uncaps papers depending on it; check `python3 scripts/certify.py recheck-needed`).
+   Otherwise, choose a level 2 or 3 paper, preferring the papers with the
    fewest re-checks and the most dependants. Choose a check that brings something new for it (a
    check type or a model not yet in `garden.md` for this paper, or a library changed since its last
    re-check: only such passes count):
