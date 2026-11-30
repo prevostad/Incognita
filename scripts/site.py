@@ -13,6 +13,11 @@ interest score is read from the last scope report on the pull request that added
 written by INCOGNITA_OWNER with the loop's marker), through the GitHub API (GH_TOKEN or
 GITHUB_TOKEN); without network it is shown as unknown. Written by Claude for the owner, 2026-11-15.
 
+Since 2026-11-30 (owner request): the setting papers are listed again, in a section of their own; the page
+has a search box (title, abstract, keywords of META.toml, roadmap, items) and filters by roadmap (with its
+sub-roadmaps), domain, interest and verification, all done in the page without a server; and a tree
+domain > roadmap > sub-roadmap (the `| Parent |` line of a roadmap, roadmaps/README.md).
+
 The page stats.html (linked from the main page; also stats.json) shows the statistics of the loop:
 production, quality, formalisation and cost, from scripts/stats.py (GitHub and the repository only;
 owner request of 2026-11-19). A failure there never stops the main page.
@@ -101,6 +106,50 @@ def first_sentence(s, n=320):
     return s if len(s) <= n else s[: n - 1] + "…"
 
 
+def abstract_of(tex):
+    """The abstract of paper.tex as plain text with its $...$ math kept for KaTeX (search and display)."""
+    t = C.strip_comments(tex or "")
+    m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", t, re.S)
+    if not m:
+        return ""
+    s = m.group(1)
+    s = re.sub(r"\\(cite[tp]?|ref|eqref|label|uses|lean|leanok|leanpartiel)\*?(\[[^\]]*\])*\{[^{}]*\}", "", s)
+    s = re.sub(r"\\sy\{[^{}]*\}\{((?:[^{}]|\{[^{}]*\})*)\}", r"\1", s)     # links to definitions: their text
+    for _ in range(3):   # unwrap \emph{...}, \textbf{...}, and the like
+        s = re.sub(r"\\(emph|textit|textbf|textrm|textsc|texttt|textsf|mathrm|text)\{((?:[^{}]|\{[^{}]*\})*)\}",
+                   lambda k: k.group(2) if k.group(1) not in ("mathrm", "text") else k.group(0), s)
+    s = s.replace("~", " ").replace("\\\\", " ").replace("\\(", "$").replace("\\)", "$")
+    s = re.sub(r"\\(dt|hypertarget)\{[^{}]*\}(\{\})?", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def roadmap_tree(tree):
+    """{name: (domain, parent)} of the roadmaps; the parent serves navigation only (roadmaps/README.md)."""
+    out = {}
+    for r in tree.ls("roadmaps"):
+        text = tree.read("roadmaps/%s/ROADMAP.md" % r)
+        if text is not None:
+            out[r] = (C.roadmap_domain(text) or "other", C.roadmap_parent(text))
+    return out
+
+
+def ancestors(rmaps, r):
+    """The roadmap and its parents, from the roadmap up."""
+    out = []
+    while r and r not in out:
+        out.append(r)
+        r = rmaps.get(r, (None, None))[1]
+    return out
+
+
+def stage_key(c):
+    if c.status in ("disputed", "withdrawn"):
+        return c.status
+    if c.verified:
+        return "verified"
+    return "formalising" if c.frozen else "refereed"
+
+
 def stages(c):
     """The three stages, each (state, text): state in done, partial, todo, bad."""
     if c.status == "withdrawn":
@@ -152,20 +201,49 @@ footer{color:var(--muted);font-size:.85rem;margin-top:32px}
 th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top;white-space:nowrap}
 th{color:var(--muted);font-weight:600}.n{text-align:right;font-variant-numeric:tabular-nums}
 .bar{display:inline-block;height:10px;background:var(--ok);border-radius:2px;vertical-align:middle}
+.filters{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 12px}
+.filters input[type=search]{flex:1 1 260px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+background:var(--card);color:var(--fg);font:inherit}
+.filters select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
+.count{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+.tree{font-size:.92rem;margin:0 0 20px}.tree ul{margin:2px 0 2px 18px;padding:0}.tree li{list-style:none}
+.tree a{cursor:pointer}.badge{border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.kw{margin:0 0 10px}.tag{display:inline-block;font-size:.8rem;border:1px solid var(--line);border-radius:12px;
+padding:0 8px;margin:0 6px 4px 0;color:var(--muted)}details{margin:0 0 12px;font-size:.93rem}
+summary{cursor:pointer;color:var(--link)}
 @media (max-width:640px){.stages{grid-template-columns:1fr}}
 """
 
 
-def card(p, c, pdf, score, reason, url, pr, blueprint=None):
+def card(p, c, pdf, score, reason, url, pr, blueprint=None, rmaps=None):
     e = html.escape
+    rmaps = rmaps or {}
     authors = p.human_authors if isinstance(p.human_authors, list) and p.human_authors else p.authors
     who = ", ".join(a for a in authors if isinstance(a, str))
     if p.human_authors and p.authors:
         who += " (revised by %s)" % ", ".join(a for a in p.authors if isinstance(a, str))
-    out = ['<article class="card">', '<div class="head"><span class="id">%s · version %d · %s</span></div>'
-           % (e(p.prefix), p.version, e(p.roadmap or "-")),
-           "<h2>%s</h2>" % e(re.sub(r"\s+", " ", re.sub(r"\\\\(\[[^\]]*\])?", " ", p.title))),
+    title = re.sub(r"\s+", " ", re.sub(r"\\\\(\[[^\]]*\])?", " ", p.title))
+    abstract = abstract_of(p.tex)
+    keywords = [k for k in (p.keywords if isinstance(p.keywords, list) else []) if isinstance(k, str)]
+    chain = ancestors(rmaps, p.roadmap)
+    domain = rmaps.get(p.roadmap, ("other", None))[0]
+    search = " ".join([p.prefix, title, abstract, " ".join(keywords), " ".join(chain), domain, who,
+                       " ".join(map(str, p.directions))]).lower()
+    attrs = ('data-kind="%s" data-roadmaps="%s" data-domain="%s" data-score="%s" data-stage="%s" '
+             'data-num="%s" data-text="%s"'
+             % (e(p.kind), e(" ".join(chain)), e(domain), "" if score is None else score, stage_key(c),
+                e(p.num), e(search)))
+    place = " › ".join(reversed(chain)) or "-"
+    badge = ' · <span class="badge">setting paper</span>' if p.kind == "definitions" else ""
+    out = ['<article class="card" %s>' % attrs,
+           '<div class="head"><span class="id">%s · version %d · %s%s</span></div>'
+           % (e(p.prefix), p.version, e(place), badge),
+           "<h2>%s</h2>" % e(title),
            '<p class="meta">%s · items %s</p>' % (e(who or "unknown"), e(", ".join(map(str, p.directions)) or "-"))]
+    if keywords:
+        out.append('<p class="kw">%s</p>' % " ".join('<span class="tag">%s</span>' % e(k) for k in keywords))
+    if abstract:
+        out.append("<details><summary>Abstract</summary><p>%s</p></details>" % e(abstract, quote=False))
     if c.status in ("disputed", "withdrawn"):
         out.append('<p class="warn">%s: %s</p>' % (e(c.status.capitalize()), e("; ".join(c.disputed_why) or "withdrawn.md")))
     if c.capped and c.status not in ("disputed", "withdrawn"):
@@ -196,6 +274,87 @@ def card(p, c, pdf, score, reason, url, pr, blueprint=None):
     out.append('<p class="links">%s</p>' % " ".join(links))
     out.append("</article>")
     return "\n".join(out)
+
+
+def browse_html(rmaps, ps):
+    """The search box and filters, and the tree domain > roadmap > sub-roadmap with the number of papers
+    under each node (owner, 2026-11-30). Filtering is done in the page (JS below), without a server."""
+    e = html.escape
+    count = {}
+    for p in ps:
+        for r in ancestors(rmaps, p.roadmap):
+            count[r] = count.get(r, 0) + 1
+    children = {}
+    for r, (dom, par) in rmaps.items():
+        children.setdefault(par, []).append(r)
+
+    def node(r):
+        kids = sorted(children.get(r, []))
+        s = '<li><a data-roadmap="%s">%s</a> (%d)' % (e(r), e(r), count.get(r, 0))
+        if kids:
+            s += "<ul>%s</ul>" % "".join(node(k) for k in kids)
+        return s + "</li>"
+
+    domains = sorted({d for d, _ in rmaps.values()})
+    parts = ['<nav class="tree"><b>Browse by domain and roadmap</b> (a sub-roadmap is listed under its parent)<ul>']
+    for d in domains:
+        roots = sorted(r for r, (dd, par) in rmaps.items() if dd == d and (par is None or par not in rmaps))
+        parts.append('<li><a data-domain="%s">%s</a><ul>%s</ul></li>' % (e(d), e(d), "".join(node(r) for r in roots)))
+    parts.append('<li><a data-roadmap="">All papers</a></li></ul></nav>')
+
+    def opts(r, depth):
+        s = '<option value="%s">%s%s</option>' % (e(r), "&nbsp;&nbsp;" * depth + ("› " if depth else ""), e(r))
+        return s + "".join(opts(k, depth + 1) for k in sorted(children.get(r, [])))
+    roadmap_opts = "".join(opts(r, 0) for r in sorted(r for r, (d, par) in rmaps.items()
+                                                       if par is None or par not in rmaps))
+    filters = """<div class="filters">
+<input type="search" id="q" placeholder="Search titles, abstracts, keywords, roadmaps (e.g. minimax, batched, log log)" aria-label="Search">
+<select id="roadmap" aria-label="Roadmap"><option value="">All roadmaps</option>%s</select>
+<select id="minscore" aria-label="Interest"><option value="">Any interest</option><option value="4">Interest ≥ 4</option>
+<option value="6">Interest ≥ 6</option><option value="8">Interest ≥ 8</option></select>
+<select id="stage" aria-label="Verification"><option value="">Any verification</option>
+<option value="verified">Lean-verified</option><option value="formalising">Being formalised</option>
+<option value="refereed">Refereed only</option></select>
+<select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="score">Highest interest first</option></select>
+</div>""" % roadmap_opts
+    return filters, "".join(parts)
+
+
+JS = r"""
+(function(){
+  var q=document.getElementById('q'),rm=document.getElementById('roadmap'),ms=document.getElementById('minscore'),
+      st=document.getElementById('stage'),so=document.getElementById('sort'),cnt=document.getElementById('count'),dom='';
+  var cards=[].slice.call(document.querySelectorAll('article.card'));
+  function apply(){
+    var words=q.value.toLowerCase().split(/\s+/).filter(Boolean),r=rm.value,m=parseFloat(ms.value||'-1'),s=st.value,n=0;
+    cards.forEach(function(c){
+      var ok=words.every(function(w){return c.dataset.text.indexOf(w)>=0;});
+      if(ok&&r) ok=(' '+c.dataset.roadmaps+' ').indexOf(' '+r+' ')>=0;
+      if(ok&&dom) ok=c.dataset.domain===dom;
+      if(ok&&m>=0) ok=c.dataset.score!==''&&parseFloat(c.dataset.score)>=m;
+      if(ok&&s) ok=c.dataset.stage===s;
+      c.style.display=ok?'':'none'; if(ok) n++;
+    });
+    ['results','settings'].forEach(function(id){
+      var sec=document.getElementById(id),cs=[].slice.call(sec.querySelectorAll('article.card'));
+      cs.sort(function(a,b){
+        if(so.value==='score'){var x=parseFloat(a.dataset.score||'-1'),y=parseFloat(b.dataset.score||'-1');if(x!==y)return y-x;}
+        return b.dataset.num.localeCompare(a.dataset.num);});
+      cs.forEach(function(c){sec.appendChild(c);});
+      sec.style.display=cs.some(function(c){return c.style.display!=='none';})?'':'none';
+    });
+    cnt.textContent=n+' paper'+(n===1?'':'s')+' shown';
+    try{localStorage.setItem('inc-filters',JSON.stringify({q:q.value,r:r,m:ms.value,s:s,o:so.value,d:dom}));}catch(e){}
+  }
+  try{var f=JSON.parse(localStorage.getItem('inc-filters')||'{}');q.value=f.q||'';rm.value=f.r||'';ms.value=f.m||'';
+      st.value=f.s||'';so.value=f.o||'new';dom=f.d||'';}catch(e){}
+  [q,rm,ms,st,so].forEach(function(x){x.addEventListener('input',apply);x.addEventListener('change',apply);});
+  document.querySelectorAll('.tree a').forEach(function(a){a.addEventListener('click',function(){
+    if(a.dataset.domain!==undefined){dom=a.dataset.domain;rm.value='';}else{dom='';rm.value=a.dataset.roadmap;}
+    apply();});});
+  apply();
+})();
+"""
 
 
 def write_stats(repo, out, head, today):
@@ -244,9 +403,11 @@ def main(argv):
     ps, certs = C.certify(tree, a.audit)
     cards = []
     files = []   # the PDFs of the page, for the sitemap
-    # The setting papers (kind "definitions", item F0) fix the definitions of a roadmap: they are not
-    # results, so the page does not list them (owner, 2026-11-17); they stay in the library.
-    shown = [p for p in ps if p.kind != "definitions"]
+    # The setting papers (kind "definitions", item F0) fix the definitions of a roadmap: listed in a
+    # section of their own (owner, 2026-11-30; hidden since 2026-11-17 before that).
+    rmaps = roadmap_tree(tree)
+    setting_cards = []
+    shown = ps
     for p in sorted(shown, key=lambda q: q.num, reverse=True):
         c = certs[p.prefix]
         pdf = blueprint = None
@@ -262,8 +423,10 @@ def main(argv):
         files += [f for f in (pdf, blueprint) if f]
         pr = added_by_pr(a.repo, p.dir)
         score, reason, url = interest(pr)
-        cards.append(card(p, c, pdf, score, reason, url, pr, blueprint))
+        (setting_cards if p.kind == "definitions" else cards).append(
+            card(p, c, pdf, score, reason, url, pr, blueprint, rmaps))
     head = git(a.repo, "rev-parse", "--short=12", "HEAD").strip() or "?"
+    filters, tree_html = browse_html(rmaps, shown)
     today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     page = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -281,16 +444,27 @@ of verification: <b>refereeing</b> (two AI referees accepted it), <b>Lean</b> (i
 <b>gardening</b> (the proofs re-checked later). A paper that is only refereed has not been checked by Lean: read it
 as a preprint. The PDF prints the same certification under its title and a green box under each Lean-verified
 statement; the blueprint is the same text with the dependencies of every statement and proof printed, for
-formalisers. The setting papers of each roadmap, which only fix its definitions, are not listed here; they are in the
-<a href="https://github.com/%s">repository</a>.</p>
+formalisers. Each roadmap also has a <b>setting paper</b>, which only fixes its definitions; they are listed after the
+results. Sources: the <a href="https://github.com/%s">repository</a>.</p>
 <p class="nav"><a href="stats.html">Statistics</a> of the agents' work: papers written and accepted, referee
 verdicts and defects, formalisation, cost of the sessions.</p>
 %s
+%s
+<p class="count" id="count"></p>
+<section id="results"><h3>Results</h3>
+%s
+</section>
+<section id="settings"><h3>Setting papers</h3>
+%s
+</section>
 <footer>Generated by <code>scripts/site.py</code> from <code>main</code> at <code>%s</code>, %s. Rebuilt at every change of
 the papers or of their verification, and every day.</footer>
-</main></body></html>
+</main>
+<script>%s</script>
+</body></html>
 """ % (html.escape(TITLE), html.escape(DESCRIPTION), BASE, BASE, html.escape(TITLE), html.escape(DESCRIPTION),
-       CSS, html.escape(REPO), "\n".join(cards) or "<p>No accepted paper yet.</p>", html.escape(head), today)
+       CSS, html.escape(REPO), tree_html, filters, "\n".join(cards) or "<p>No accepted paper yet.</p>",
+       "\n".join(setting_cards) or "<p>No setting paper yet.</p>", html.escape(head), today, JS)
     with open(os.path.join(a.out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
     write_stats(a.repo, a.out, head, today)
@@ -306,7 +480,8 @@ the papers or of their verification, and every day.</footer>
         for u in urls:
             f.write("  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (html.escape(u), day))
         f.write("</urlset>\n")
-    print("%s: %d papers (%d setting papers not listed)" % (os.path.join(a.out, "index.html"), len(shown), len(ps) - len(shown)))
+    print("%s: %d papers (%d results, %d setting papers)"
+          % (os.path.join(a.out, "index.html"), len(shown), len(cards), len(setting_cards)))
 
 
 if __name__ == "__main__":

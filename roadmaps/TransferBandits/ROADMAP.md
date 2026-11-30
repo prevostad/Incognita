@@ -7,6 +7,7 @@
 | Written | 2026-11-13, with AI assistance (Claude); migrated from `programmes/TransferBandits/PROGRAMME.md` by Claude on 2026-11-14; direction D8 added on 2026-11-14 at the owner's request |
 | KNOWN.md | [KNOWN.md](KNOWN.md): reviewed by the owner on 2026-11-14 (published results only) |
 | Domain | `stochastic-bandits` (see roadmaps/README.md, "Domains") |
+| Parent | [StochasticBandits](../StochasticBandits/ROADMAP.md): a sub-roadmap, for navigation only (owner, 2026-11-30); it keeps its own conventions, KNOWN.md and setting paper |
 | arXiv class | `math.ST` (secondary `stat.ML`) |
 
 ## Motivation

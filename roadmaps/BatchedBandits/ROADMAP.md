@@ -7,6 +7,7 @@
 | Written | 2026-11-13, with AI assistance (Claude); migrated from `programmes/BatchedBandits/PROGRAMME.md` and `HY.md` by Claude on 2026-11-14 |
 | KNOWN.md | [KNOWN.md](KNOWN.md) (papers are written once its first line reads `Reviewed by owner: <date>`) |
 | Domain | `stochastic-bandits` (see roadmaps/README.md, "Domains") |
+| Parent | [StochasticBandits](../StochasticBandits/ROADMAP.md): a sub-roadmap, for navigation only (owner, 2026-11-30); it keeps its own conventions, KNOWN.md and setting paper |
 | arXiv class | `math.ST` (secondary `stat.ML`) |
 
 Owner decisions pending (DECISIONS v3.1): whether agent papers that extend the owner's unpublished

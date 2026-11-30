@@ -26,6 +26,15 @@ with `Reviewed by owner: <date>`.
 | `<Roadmap>/extensions/X<k>.md` | an extension: new directions | `propose-roadmap`, approved like a roadmap |
 | `<Roadmap>/directions.md` | candidate directions `C<n>`: accepted open questions of its papers | the loop (entries), `garden` (`Dropped` lines) |
 
+## Sub-roadmaps
+
+A roadmap may name a **parent** in its header (`| Parent | [StochasticBandits](../StochasticBandits/ROADMAP.md) ... |`):
+it is then a sub-roadmap of that roadmap, in the same domain (owner, 2026-11-30). Today BatchedBandits
+and TransferBandits are sub-roadmaps of StochasticBandits. The parent serves **navigation only** (the site
+shows the tree domain > roadmap > sub-roadmap): a sub-roadmap keeps its own pinned conventions, `KNOWN.md`,
+setting paper and directions, and the referees judge a paper against its own roadmap. `certify.py check`
+checks that the parent exists, has the same domain, and that the Parent lines have no cycle.
+
 ## Domains
 
 Each roadmap names its **domain** in its header (`| Domain | stochastic-bandits |`): the area of
