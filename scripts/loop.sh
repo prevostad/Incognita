@@ -915,6 +915,22 @@ choose_task() {
   done
   # main is red: no writing task (see 1).
   [ "$MAIN_RED" = 1 ] && return 1
+  # 3b. Priority gardening: a Lean-verified paper disputed only by an earlier failed re-check
+  #     (after its fix landed, no open errata or statement corrections) is re-verified first so its
+  #     dependants are uncapped.
+  local p deps dchecks
+  if [ "$AUDIT_OK" = 1 ] && ! is_busy garden "*"; then
+    local recheck rlist
+    recheck=$(certify_py recheck-needed 2>/dev/null) || { log "certify.py recheck-needed failed: skipped"; recheck=""; }
+    rlist=""
+    for p in $(printf '%s\n' "$recheck" | cut -d' ' -f1); do
+      [ "$(statements_state "$p")" = verified ] || continue
+      rlist="${rlist:+$rlist, }$p"
+    done
+    if [ -n "$rlist" ]; then
+      pick garden - "" "Priority re-verification after fix: $rlist (every frozen statement is proved, no open errata or statement corrections, still disputed only on an earlier failed re-check: re-verify first)." && return 0
+    fi
+  fi
   # 4. Rotation: garden and bibliographer, regularly (D6, D7).
   if [ "$(counter_get since-rotation)" -ge "$INCOGNITA_ROTATION_EVERY" ]; then
     pick_rotation && return 0
@@ -922,7 +938,6 @@ choose_task() {
   # 5. prove: frozen, unproved statements (D5: formalisation first); the papers that more library
   #    papers depend on first, then the oldest (AGENTS.md section 5.6).
   # (A failing certify.py is logged and skips its step: never read as an empty list.)
-  local p deps dchecks
   if [ "$AUDIT_OK" = 1 ]; then
     deps=$(certify_py dependants 2>/dev/null) || { log "certify.py dependants failed: no prove task in this pass"; deps=""; }
     for p in $(printf '%s\n' "$deps" | sort -k2,2nr -k1,1 | cut -d' ' -f1); do
