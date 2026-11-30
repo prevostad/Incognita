@@ -6,8 +6,8 @@
 %                  proof: every node it uses (printed in grey where it stands);
 %   \proves{l}     links a proof to a statement placed elsewhere (printed nothing);
 %   \lean{N1, N2}  Lean names of the node (in formalisation.tex; printed in grey);
-%   \leanok        set by CI from the audit, never by agents: prints the green box
-%                  "LEAN APPROVED" under the statement, with its Lean names;
+%   \leanok        set by CI from the audit, never by agents: prints the small green badge
+%                  "LEAN APPROVED" under the statement (its Lean names in the blueprint build);
 %   \mathlibok     the node is in a dependency (Mathlib, LML, LMLExplore): a box "IN A DEPENDENCY";
 %   \notready      the node is not ready for formalisation (printed in grey);
 %   \discussion{n} a link to an issue (printed nothing).
@@ -38,8 +38,8 @@
 % blueprint metadata (\uses, \proves, \lean names, \notready), as leanblueprint's own PDF does:
 % the paper reads as a paper. The BLUEPRINT build prints them, for formalisers and referees:
 % option `blueprint`, or \def\IncognitaBlueprint{} before the class (CI:
-% latexmk -usepretex='\def\IncognitaBlueprint{}' -jobname=paper-blueprint). The green box
-% "LEAN APPROVED" is printed in both builds.
+% latexmk -usepretex='\def\IncognitaBlueprint{}' -jobname=paper-blueprint). The green badge
+% "LEAN APPROVED" is printed in both builds, its Lean names only in the blueprint build.
 \newif\ifincognita@blueprint
 \ifdefined\IncognitaBlueprint \incognita@blueprinttrue \fi
 \DeclareOption{notheorems}{\incognita@theoremsfalse}
@@ -77,7 +77,7 @@
 \ExplSyntaxOff
 
 \newcommand{\incognita@greyline}[1]{%
-  \par\smallskip{\normalfont\footnotesize\color{incognitaGrey}#1\par}}
+  \par\smallskip{\normalfont\footnotesize\raggedright\color{incognitaGrey}#1\par}}
 
 % Verified nodes (certification.tex): inside a statement environment, \label{<l>} sets \leanok
 % when <l> is verified. \label is wrapped locally, inside the group of the environment only.
@@ -122,27 +122,25 @@
 \newcommand{\incognita@leannamesline}{%
   \texttt{\detokenize\expandafter{\incognita@leannames}}}
 
+% The marks under a statement (owner, 2026-11-30: compact). A small badge flush right, on one line;
+% the Lean names are printed only in the blueprint build, in grey under it, like the other metadata.
+\newcommand{\incognita@badge}[3]{% #1 frame colour, #2 background, #3 text
+  \par\smallskip
+  {\normalfont\noindent\hfill\setlength{\fboxsep}{1.6pt}\setlength{\fboxrule}{0.6pt}%
+   \fcolorbox{#1}{#2}{\scriptsize\sffamily\bfseries\color{#1}\,#3\,}\par}}
+
 \newcommand{\incognita@box}[1]{%
-  \par\medskip
-  {\normalfont\setlength{\fboxsep}{5pt}\setlength{\fboxrule}{1.2pt}%
-   \noindent\fcolorbox{incognitaLean}{incognitaLean!8}{%
-     \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering
-       {\color{incognitaLean}\sffamily\bfseries #1}%
-       \ifx\incognita@leannames\@empty\else
-         \\[2pt]{\footnotesize\incognita@leannamesline}%
-       \fi}}\par}}
+  \incognita@badge{incognitaLean}{incognitaLean!8}{#1}%
+  \ifincognita@blueprint\ifx\incognita@leannames\@empty\else
+    \incognita@greyline{Lean: \incognita@leannamesline}%
+  \fi\fi}
 
 % The mark of a node with only some frozen statements proved: grey, never "LEAN APPROVED".
 \newcommand{\incognita@partialbox}{%
-  \par\medskip
-  {\normalfont\setlength{\fboxsep}{4pt}\setlength{\fboxrule}{0.6pt}%
-   \noindent\fcolorbox{incognitaGrey}{white}{%
-     \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering
-       {\color{incognitaGrey}\sffamily\bfseries\footnotesize
-        LEAN: \incognita@partk\ OF \incognita@partn\ FROZEN STATEMENTS PROVED (NOT VERIFIED AS A WHOLE)}%
-       \ifx\incognita@partnames\@empty\else
-         \\[2pt]{\footnotesize\color{incognitaGrey}proved:~\texttt{\detokenize\expandafter{\incognita@partnames}}}%
-       \fi}}\par}}
+  \incognita@badge{incognitaGrey}{white}{LEAN: \incognita@partk\ OF \incognita@partn\ FROZEN STATEMENTS PROVED}%
+  \ifincognita@blueprint\ifx\incognita@partnames\@empty\else
+    \incognita@greyline{Lean, proved: \texttt{\detokenize\expandafter{\incognita@partnames}}}%
+  \fi\fi}
 
 % Printed at the end of every statement environment, inside it.
 \newcommand{\incognita@statementend}{%
