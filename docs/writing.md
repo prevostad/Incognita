@@ -171,7 +171,10 @@ rate $\delta_t:=\ln(t\vee3)+\ln\ln(t\vee3)$.
 `\citet{KEY}` in running text ("Garivier et al. (2019) show"), `\citep{KEY}` in parentheses, with a
 locus when a precise result is used (`\citet[Theorem~3]{HT15}`). Never alpha keys such as
 "[GMS19]" in the PDF. The keys of `literature/bibliography.json` are unchanged; every entry of
-`refs.bib` has its authors and year so that the label prints correctly.
+`refs.bib` has its authors and year so that the label prints correctly. A paper of the library
+(`INC-P007`) prints as its identifier and year, "P007 (2026)", and an owner's paper as its human
+authors ("Prevost (2026)"); `papers/library.bib` is generated that way (`certify.py bib`). Write the
+sentence so that it reads well in that form ("as in P007 (2026, Definition 3.6)").
 
 **Language.** English, plain, "we". No promotional adjectives; "optimal" only for a result paired
 with a lower bound in the same class.
@@ -203,8 +206,11 @@ is P, and a failure of a P criterion that hides or distorts what is claimed is R
   in a talk after reading the main text only?
 - **W4 (P) Title and abstract match the theorems.** Same class, same criterion; no "optimal"
   without both bounds; an abstract of about 200 words, without citations. An abstract that promises
-  more than the theorems is R. *Test*: does each claim of the title and abstract correspond to a
-  numbered result, with the same class of instances and the same criterion?
+  more than the theorems is R. The abstract uses words and universal symbols only (T, K, Δ, log,
+  the mean of an arm): no symbol of the paper (owner, 2026-11-30); a reader of the abstract alone
+  must understand every formula in it. *Test*: does each claim of the title and abstract correspond
+  to a numbered result, with the same class of instances and the same criterion? Does the abstract
+  use a symbol that is defined only in the paper?
 - **W5 (P) Each section says first what it is for**; the appendix proofs follow the order of the
   main text, each with a short plan. *Test*: does the first paragraph of each section and appendix
   say what it establishes and for what?
@@ -318,14 +324,26 @@ is P, and a failure of a P criterion that hides or distorts what is claimed is R
     `\underbrace` ("the deviation term") rather than by a new letter; a proof introduces at most
     about five local symbols, and each is defined in its own sentence (rule B8) where it first
     serves.
-  - **No symbol for a short expression** (owner, 2026-11-18): an expression that is already short —
-    one function or operation applied to symbols already defined, such as $\log t_\ell$,
-    $x_\ell^2$ or $1/\Delta_a$ — gets no symbol of its own, unless it appears **nested** in other
-    formulas (in an exponent, a subscript, under a root or inside another function, as
-    $L_\ell^{\beta}$, $\sqrt{L_\ell}$ or $\log L_\ell$ for $L_\ell := \log t_\ell$), where writing
-    it out would make the formula hard to read, or it is the standard notation of the field
-    ($\mathcal K_{\inf}$, $\Delta_a$). A few characters saved do not pay for a symbol the reader must
-    remember.
+  - **No symbol for a short expression** (owner, 2026-11-18, revised 2026-11-30): an expression
+    that is already short — one function or operation applied to symbols already defined, such as
+    $\log T$, $\log\log T$, $\log t_\ell$, $x_\ell^2$ or $1/\Delta_a$ — gets no symbol of its own.
+    - **In the main text** (abstract, introduction, statements of the main results, the sections
+      that present them), **no exception**, even when the expression is nested in an exponent,
+      under a root or inside another function: write $\log\log T$, $(\log T)^{\beta}$,
+      $\sqrt{\log T}$, never $\ell_2$, $L^\beta$ or $\sqrt L$. A reader skimming the paper must read
+      the results without a notation table.
+    - **In proofs**, only a **transparent** abbreviation is allowed, and only where the written-out
+      form would really burden the formulas: a notation that reads by itself, such as the iterated
+      logarithm $\log_{(h)} T$ ($h$ iterations of $\log$), or the standard notation of the field
+      ($\mathcal K_{\inf}$, $\Delta_a$, $\mathrm{kl}$). Never an arbitrary letter ($L$, $\ell_2$,
+      $\ell_3$) for such an expression. It is defined in the proof where it serves, not in the
+      setting.
+    A few characters saved do not pay for a symbol the reader must remember.
+  - **State results on the quantity the reader expects** (owner, 2026-11-30): a bound on the
+    number of pulls is stated as $\mathbb E[N_a(T)] \le \dots$ or $\ge \dots$, a bound on the regret
+    as $R_T \le \dots$, with the leading term first ($\log T/\mathcal K_{\inf}(\nu_a,\mu^\star)$, …);
+    a normalised form ($\mathcal K_{\inf}(\mathbb E N_a(T)-1)$, a value $V_T$) serves inside the
+    proofs, or as a one-line restatement after the theorem.
   - **Dependencies visible** (owner, 2026-11-19): a symbol shows the indices it depends on (the
     batch $\ell$, the arm $a$, the round $t$…) when they vary in the paper or in the proof where it
     is used: $M_\ell$, not $M$. Parameters fixed throughout (the instance $\nu$, the grid, the
@@ -340,11 +358,13 @@ is P, and a failure of a P criterion that hides or distorts what is claimed is R
   and count the uses of each; flag those used fewer than three times, those used in one proof only,
   and the near-homonyms; then read the main theorem's statement: can it be read with at most two
   look-ups in the notation table? Then pick three appendix proofs and count their local symbols and
-  the uses of each, and check that each symbol shows the indices that vary where it is used. For
-  each symbol that stands for a short expression, check that it appears at
-  least once in a nested position or is the standard notation. A few superfluous symbols is P; a main theorem that cannot be read without
-  repeated look-ups, more than a third of the main text's symbols used fewer than three times, or a
-  proof whose local symbols outnumber its steps, is R.
+  the uses of each, and check that each symbol shows the indices that vary where it is used. Check
+  that the main text has no symbol for a short expression, and that each such symbol in a proof is
+  transparent (an iterated logarithm, the standard notation of the field). Check that the main
+  results bound the quantity the reader expects. A few superfluous symbols is P; a main theorem that
+  cannot be read without repeated look-ups, a main result stated through an abbreviation of a short
+  expression, more than a third of the main text's symbols used fewer than three times, or a proof
+  whose local symbols outnumber its steps, is R.
 
 ## 4. When a presentation defect blocks
 

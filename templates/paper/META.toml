@@ -10,6 +10,7 @@ version = 1                     # 1 for a new paper; +1 with each new paper.tex 
 depends_on = []                 # results of library papers used, with the version read:
                                 # ["P001v2:thm:main", "P003v1:lem:tail"]; each is cited in
                                 # paper.tex as \cite[...]{INC-P001}
+keywords = []                   # optional: a few search words for the site, e.g. ["second order", "log log T"]
 # source = "[KEY]"              # external papers only: the published work, a key of
                                 # literature/bibliography.json, statements in literature/notes/KEY.md
 # human_authors = ["<Name>"]    # papers of the owner only (CONTRIBUTING.md, section 8), on one

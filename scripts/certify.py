@@ -246,6 +246,7 @@ class Paper:
         self.depends_on = self.meta.get("depends_on", [])
         self.authors = self.meta.get("authors", [])
         self.human_authors = self.meta.get("human_authors", [])   # a paper of the owner (AGENTS.md 5.1)
+        self.keywords = self.meta.get("keywords", [])             # optional search words (site)
         self.withdrawn = tree.exists("papers/%s/withdrawn.md" % d)
         self.errata = tree.read("papers/%s/errata.md" % d) or ""
         self.corrections = tree.read("papers/%s/statement-corrections.md" % d) or ""
@@ -858,9 +859,9 @@ def bib_text(tree):
             note = "Version %d. Written by %s" % (p.version, tex_escape(", ".join(humans)))
             if p.authors:
                 note += "; AI assistance: %s" % tex_escape(authors)
-        else:
-            author = "{Incognita agents}"
-            note = "Version %d. Written by %s" % (p.version, tex_escape(authors))
+        else:   # a paper of the agents prints as its identifier: "P007 (2026)" (docs/writing.md, Citations)
+            author = "{%s}" % p.prefix
+            note = "Version %d. Written by Incognita agents (%s)" % (p.version, tex_escape(authors))
         fields = [("author", author), ("title", "{%s}" % title)]
         if p.year:
             fields.append(("year", p.year))
@@ -912,12 +913,15 @@ def check_tree(tree, base=None):
             if k not in p.meta:
                 errors.append("%s: missing field %s" % (w, k))
         extra = set(p.meta) - {"roadmap", "kind", "directions", "authors", "version", "depends_on", "source",
-                               "human_authors"}
+                               "human_authors", "keywords"}
         if extra:
             errors.append("%s: unknown fields %s" % (w, ", ".join(sorted(extra))))
         if "human_authors" in p.meta and not (isinstance(p.human_authors, list) and p.human_authors
                                               and all(isinstance(h, str) and h.strip() for h in p.human_authors)):
             errors.append("%s: human_authors is a non-empty list of names" % w)
+        if "keywords" in p.meta and not (isinstance(p.keywords, list)
+                                         and all(isinstance(k, str) and k.strip() for k in p.keywords)):
+            errors.append("%s: keywords is a list of non-empty strings" % w)
         if not isinstance(p.version, int) or p.version < 1:
             errors.append("%s: version must be an integer >= 1" % w)
         if p.kind not in ("internal", "external", "definitions"):
@@ -1051,6 +1055,24 @@ def check_tree(tree, base=None):
                 old = bt.read("papers/%s/%s" % (d, f))
                 if old is not None:
                     errors += entries_append_only(old, tree.read("papers/%s/%s" % (d, f)), "papers/%s/%s" % (d, f))
+    # Sub-roadmaps: the parent exists, has the same domain, and the tree has no cycle.
+    for r in tree.ls("roadmaps"):
+        text = tree.read("roadmaps/%s/ROADMAP.md" % r)
+        par = roadmap_parent(text)
+        if text is None or par is None:
+            continue
+        ptext = tree.read("roadmaps/%s/ROADMAP.md" % par)
+        if ptext is None:
+            errors.append("roadmaps/%s/ROADMAP.md: the parent roadmap %s does not exist" % (r, par))
+        elif roadmap_domain(ptext) != roadmap_domain(text):
+            errors.append("roadmaps/%s/ROADMAP.md: the parent %s has another domain" % (r, par))
+        seen, cur = {r}, par
+        while cur:
+            if cur in seen:
+                errors.append("roadmaps/%s/ROADMAP.md: the Parent lines form a cycle" % r)
+                break
+            seen.add(cur)
+            cur = roadmap_parent(tree.read("roadmaps/%s/ROADMAP.md" % cur))
     return errors
 
 
@@ -1189,6 +1211,16 @@ def roadmap_status(text):
 def roadmap_domain(text):
     for line in (text or "").splitlines():
         m = re.match(r"^\| Domain \| `?([a-z0-9-]+)`?", line)
+        if m:
+            return m.group(1)
+    return None
+
+
+def roadmap_parent(text):
+    """The parent roadmap of a sub-roadmap (`| Parent | [Name](...) ... |`), or None. Navigation only
+    (owner, 2026-11-30): a sub-roadmap keeps its own conventions, KNOWN.md and setting paper."""
+    for line in (text or "").splitlines():
+        m = re.match(r"^\| Parent \| \[?`?([A-Z][A-Za-z0-9]*)", line)
         if m:
             return m.group(1)
     return None

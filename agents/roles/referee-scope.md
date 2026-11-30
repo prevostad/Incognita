@@ -134,9 +134,12 @@ without a justification on the line; a load-bearing step without one, or more th
 lines tested, is R; otherwise P. **Apply the notation count of W17** (the owner, 2026-11-18): list the
 symbols of the main text with their number of uses and report, in the W17 line, those used fewer
 than three times, those used in one proof only and the near-homonyms, then count the local symbols
-of three appendix proofs (W17 applies to proofs too), and flag symbols for short expressions that
-never appear nested (in an exponent, a subscript or inside another function), and symbols that
-hide an index varying where they are used (W17: $M_\ell$, not $M$). For each defect:
+of three appendix proofs (W17 applies to proofs too), and flag every symbol for a short expression
+in the main text (none is allowed there, nested or not: write $\log\log T$, not $\ell_2$), every
+non-transparent one in a proof (only an iterated logarithm $\log_{(h)} T$ or the standard notation
+of the field is allowed), main results not stated on the quantity the reader expects
+($\mathbb E[N_a(T)]\le\dots$, $R_T\le\dots$), symbols of the paper used in the abstract (W4), and
+symbols that hide an index varying where they are used (W17: $M_\ell$, not $M$). For each defect:
 
 - its class is **R** (readability) when it prevents an expert from understanding or checking what
   is proved, or hides or distorts what is claimed; **P** when an expert could fix it without anyone
