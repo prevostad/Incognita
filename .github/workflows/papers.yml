@@ -7,7 +7,7 @@ name: Papers
 # extension papers/*/formalisation.tex when it exists, and the template of templates/paper/ in
 # both builds. Fails on a LaTeX error, an undefined reference or citation, or a duplicate label in
 # either build, or a "Uses:" line in the text of a reader build (pdftotext); warns when a paper
-# exceeds 100 pages. The PDFs and logs are uploaded as the artifact `papers-pdf`.
+# exceeds 150 pages. The PDFs and logs are uploaded as the artifact `papers-pdf`.
 # templates/paper/blueprint-macros.sty, loaded by a relative path, gives the leanblueprint macros
 # (\lean, \leanok, \uses, \proves, \notready, \mathlibok, \extends) a plain-LaTeX meaning; the
 # leanblueprint web build (plasTeX) is not done here.
@@ -123,8 +123,8 @@ jobs:
             pages=$(sed -n 's/^Output written on .* (\([0-9]*\) page.*/\1/p' "$log" 2>/dev/null | tail -n 1)
             nodes=$(grep -cE '^[^%]*\\begin\{(definition|assumption|lemma|proposition|theorem|corollary)\}' "$tex" || true)
             if [ "$base" = paper ] && [ "$mode" = reader ]; then
-              if [ -n "$pages" ] && [ "$pages" -gt 100 ]; then
-                echo "::warning file=$tex::$name has $pages pages (limit 100: split the paper)"
+              if [ -n "$pages" ] && [ "$pages" -gt 150 ]; then
+                echo "::warning file=$tex::$name has $pages pages (limit 150: split the paper)"
               fi
             fi
             echo "$name: $result, ${pages:-?} pages, $nodes nodes"

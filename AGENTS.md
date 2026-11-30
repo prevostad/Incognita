@@ -340,7 +340,7 @@ One source gives two builds, and a dossier sits next to it:
 
 General rules:
 
-- English. At most **100 pages** (the owner's limit, 2026-11-14); no limit on the number of nodes
+- English. At most **150 pages** (the owner's limit, 2026-11-14, raised from 100 on 2026-11-30); no limit on the number of nodes
   (definition, assumption, lemma, proposition, theorem and corollary environments, cited results
   included). Shorter is better: a paper with a reusable tool may be split into a lemma paper and an
   application paper. One main result, labelled `thm:main`. A negative result or a counterexample
@@ -464,7 +464,7 @@ General rules:
 
   The final `papers/<P>/paper.log` and `paper-blueprint.log` must have no error, no undefined
   reference or citation (`undefined`) and no duplicate label (`multiply defined`); the PDF at most
-  100 pages. Read the reader build as its reader will: `pdftotext papers/<P>/paper.pdf -` (no
+  150 pages. Read the reader build as its reader will: `pdftotext papers/<P>/paper.pdf -` (no
   `Uses:` line may appear). Then remove the generated files with `latexmk -C -cd
   papers/<P>/paper.tex` and `latexmk -C -jobname=paper-blueprint -cd papers/<P>/paper.tex`, and
   `git add` your source files by name: never commit a PDF (except a figure of `notebook/`), a build

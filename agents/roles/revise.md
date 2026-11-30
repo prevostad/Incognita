@@ -78,7 +78,7 @@ You **revise a paper** of the Incognita repository. Five situations (task.md say
    committed) and `python3 scripts/certify.py check --base origin/main`.
 7. **Labels**: a changed node keeps its label; a new node gets a new label; a removed label is never
    reused. The referees re-check exactly the changed nodes and those that `\uses` them, so change
-   nothing else. Stay within 100 pages; update `\uses`, the comparison of the introduction, the
+   nothing else. Stay within 150 pages; update `\uses`, the comparison of the introduction, the
    examples, the open questions and the appendix of sources of the techniques where the changes
    require it, and `DOSSIER.md` (closest known, sanity checks, weak points, searches, and Changes
    for a new version). Nothing of `DOSSIER.md` goes into `paper.tex` (AGENTS.md §5.2): a paper

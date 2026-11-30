@@ -32,7 +32,7 @@ INCOGNITA_LOGS=$INCOGNITA_HOME/logs
 # INCOGNITA_TIMEOUT_<ROLE> (for example INCOGNITA_TIMEOUT_WRITE_PAPER).
 : "${INCOGNITA_TIMEOUT_REVIEW:=3600}"       # reviews
 : "${INCOGNITA_TIMEOUT_WRITE:=14400}"       # writing roles
-: "${INCOGNITA_TIMEOUT_REFEREE_SCOPE:=7200}"   # the referees read a whole paper (up to 100 pages) and its sources
+: "${INCOGNITA_TIMEOUT_REFEREE_SCOPE:=7200}"   # the referees read a whole paper (up to 150 pages) and its sources
 : "${INCOGNITA_TIMEOUT_REFEREE_PROOFS:=14400}"
 : "${INCOGNITA_CAP_WATCH:=600}"             # seconds between two readings of the weekly usage during a session (0: never)
 : "${INCOGNITA_AGENT_BIN:=/opt/incognita/bin}"   # Claude Code for the sessions: root-owned, outside the agent's home

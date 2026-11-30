@@ -115,7 +115,7 @@ scope is **G** (to be undone). New citations are checked as below.
   proof is a routine exercise (a few lines of a standard argument), even if it is not a corollary of
   a specific entry of KNOWN.md or of the literature (**F**). For an F item, fidelity to its source
   replaces novelty and interest.
-- At most 100 pages (beyond: **G**, split required).
+- At most 150 pages (the owner's limit, raised from 100 on 2026-11-30; beyond: **G**, split required).
 
 ## 3. Presentation (the reader build)
 
