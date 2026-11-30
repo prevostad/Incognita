@@ -18,7 +18,7 @@ nothing else.
   `latexmk -pdf -interaction=nonstopmode -halt-on-error -cd papers/<P>/paper.tex`, then read
   `pdftotext papers/<P>/paper.pdf -` (the text of the PDF, without the source). You judge the
   presentation on it.
-- `docs/writing.md`: the target reader, the structure, the seventeen criteria W1–W17, the rules for
+- `docs/writing.md`: the target reader, the structure, the eighteen criteria W1–W18, the rules for
   proofs, the failure modes of AI-written mathematics.
 - `roadmaps/<Roadmap>/ROADMAP.md`; KNOWN.md (path in task.md) and every private file listed in
   task.md.
@@ -44,7 +44,7 @@ affected".
 
 **A presentation revision** (task.md says so: a pull request of the owner, role `revise`, that
 rewrites an accepted paper as its next version, AGENTS.md §5.6) is judged on its presentation,
-with the whole reader build and the seventeen criteria, as a new paper. Novelty and interest are not
+with the whole reader build and the eighteen criteria, as a new paper. Novelty and interest are not
 judged again; instead, check against the version on `main` (`git show
 origin/main:papers/<P>/paper.tex`, and its `DOSSIER.md` or former sections) that **nothing else
 changed in scope**: the same main results and claims (no claim added, strengthened or weakened),
@@ -120,7 +120,7 @@ scope is **G** (to be undone). New citations are checked as below.
 ## 3. Presentation (the reader build)
 
 Read the text of the reader build (`pdftotext papers/<P>/paper.pdf -`) as its reader will: an
-expert referee of JMLR or COLT who has never heard of Incognita. Then apply the seventeen criteria
+expert referee of JMLR or COLT who has never heard of Incognita. Then apply the eighteen criteria
 of `docs/writing.md` §3, **W1 to W17, one by one** (W15: compare with the owner's model paper arXiv:2610.21582), each with its yes/no test, and report each
 failure as a defect with its criterion (`W6: …` in the Defect column). **Insist on W16** (the
 owner, 2026-11-17): a paper without numerical experiments compared with at least two published
@@ -139,7 +139,11 @@ in the main text (none is allowed there, nested or not: write $\log\log T$, not 
 non-transparent one in a proof (only an iterated logarithm $\log_{(h)} T$ or the standard notation
 of the field is allowed), main results not stated on the quantity the reader expects
 ($\mathbb E[N_a(T)]\le\dots$, $R_T\le\dots$), symbols of the paper used in the abstract (W4), and
-symbols that hide an index varying where they are used (W17: $M_\ell$, not $M$). For each defect:
+symbols that hide an index varying where they are used (W17: $M_\ell$, not $M$). **Apply the density
+count of W18** (owner, 2026-11-30) on the main text and on three appendix proofs: sentences with two
+non-trivial formulas or more, long inline formulas, constants defined in passing, paragraphs longer
+than six lines; report them in the W18 line. Check that at least one open question is of general
+scope (docs/writing.md, section 1, item 7). For each defect:
 
 - its class is **R** (readability) when it prevents an expert from understanding or checking what
   is proved, or hides or distorts what is claimed; **P** when an expert could fix it without anyone
@@ -207,7 +211,7 @@ Verdict: accept | major | reject
 | Interest | <n>/10 | <why this score> |
 | Bibliography | ✅/⚠️/❌ | <references, notes, keys> |
 | Attribution | ✅/⚠️/❌ | <earliest source of each technique> |
-| Presentation | ✅/⚠️/❌ | <the criteria W1–W17 that fail, by number (R or P), and the reader test> |
+| Presentation | ✅/⚠️/❌ | <the criteria W1–W18 that fail, by number (R or P), and the reader test> |
 
 | ID | Class | Node | Step | Defect | Fix |
 |---|---|---|---|---|---|
@@ -232,7 +236,7 @@ Paper: <P>. Head: <SHA from task.md>. Round: <n>.
 
 ## Presentation
 The three-sentence summary of the reader test (setting, main result, difference from the closest
-prior work), or where you got lost; then W1–W17, one line each: met, or the defect IDs.
+prior work), or where you got lost; then W1–W18, one line each: met, or the defect IDs.
 
 ## Open questions
 | Question | Interest | Novelty | Fit | Candidate | Reason |

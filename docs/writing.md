@@ -76,7 +76,12 @@ of its statements and the way its proofs are written (section 2a below). In this
    hypotheses at once; the degenerate cases.
 7. **Conclusion and open questions** (`sec:open`): what is shown, the limitations, then the
    `openquestion` environments, each stated completely (every quantifier, the class, the criterion,
-   why the method stops there); the roadmap item goes in `\extends{D8}`, never in the text.
+   why the method stops there); the roadmap item goes in `\extends{D8}`, never in the text. **At least
+   one open question is of general scope** (owner, 2026-11-30): not the next technical step of the
+   proof (a constant, a remaining case, a weaker hypothesis) but a question that would change the
+   picture: the same phenomenon in other models or in structured problems, a unifying principle, the
+   simultaneous optimality with another criterion. Technical questions stay, after it, when they are
+   natural and well posed.
 8. `\appendix`: **Useful lemmas** (`sec:cited`): the results from other papers, each a cited node
    titled `[From \cite{KEY}, Proposition 14]`, introduced by one sentence saying what it is for;
    then **one appendix per theorem**, "Proof of Theorem 3", written as in section 2a; then
@@ -179,7 +184,7 @@ sentence so that it reads well in that form ("as in P007 (2026, Definition 3.6)"
 **Language.** English, plain, "we". No promotional adjectives; "optimal" only for a result paired
 with a lower bound in the same class.
 
-## 3. The seventeen presentation criteria
+## 3. The eighteen presentation criteria
 
 The scope referee applies them to the **reader build** (the PDF's text, `pdftotext paper.pdf -`),
 in addition to the source. Each has a yes/no test. **R** marks a criterion whose failure is
@@ -365,6 +370,24 @@ is P, and a failure of a P criterion that hides or distorts what is claimed is R
   cannot be read without repeated look-ups, a main result stated through an abbreviation of a short
   expression, more than a third of the main text's symbols used fewer than three times, or a proof
   whose local symbols outnumber its steps, is R.
+- **W18 (R) No dense paragraphs** (owner, 2026-11-30), in the main text and in the proofs alike:
+  rules B8, B9 and B10 made countable. A paragraph full of inline formulas cannot be read at a glance.
+  - **Every inequality the argument uses is displayed**, in a chain with its justification on the
+    right (B10); never a bound stated in the middle of a sentence and used later.
+  - **At most one non-trivial formula per sentence**: a formula is non-trivial when it has more than
+    about three symbols, or a supremum, an expectation, an iterated logarithm, a fraction. A longer
+    formula, such as $(\log T)^{1/2-c}/T$, is displayed.
+  - **Constants and thresholds are defined apart**: in a line "where $C_1 := \dots$" under the
+    display that needs them, or in a list; never in passing inside a sentence (B8).
+  - **Short paragraphs**: a paragraph of a proof or of the main text has at most about five lines;
+    beyond, split it into named steps ("Step 1 (lower bound)."). A proof that assembles several
+    results takes one step per result, each ending with its displayed conclusion. A heuristic or a
+    "how it works" paragraph is written as numbered steps, one sentence and at most one displayed
+    formula each.
+  *Test*: in the main text and in three appendix proofs drawn at random, count the sentences with
+  two non-trivial formulas or more, the inline formulas longer than half a line, the constants
+  defined in passing and the paragraphs longer than six lines. A few is P; more than one per page on
+  average, or the main theorem's proof written as such a paragraph, is R.
 
 ## 4. When a presentation defect blocks
 
