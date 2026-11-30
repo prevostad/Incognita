@@ -345,9 +345,9 @@ JS = r"""
       return so.value==='new'?b.dataset.num.localeCompare(a.dataset.num):a.dataset.num.localeCompare(b.dataset.num);});
     cs.forEach(function(c){sec.appendChild(c);});
     cnt.textContent=n+' paper'+(n===1?'':'s')+' shown';
-    try{localStorage.setItem('inc-filters',JSON.stringify({q:q.value,r:r,m:ms.value,s:s,o:so.value,d:dom}));}catch(e){}
+    try{localStorage.setItem('inc-filters-v2',JSON.stringify({q:q.value,r:r,m:ms.value,s:s,o:so.value,d:dom}));}catch(e){}
   }
-  try{var f=JSON.parse(localStorage.getItem('inc-filters')||'{}');q.value=f.q||'';rm.value=f.r||'';ms.value=f.m||'';
+  try{var f=JSON.parse(localStorage.getItem('inc-filters-v2')||'{}');q.value=f.q||'';rm.value=f.r||'';ms.value=f.m||'';
       st.value=f.s||'';so.value=f.o||'new';dom=f.d||'';}catch(e){}
   [q,rm,ms,st,so].forEach(function(x){x.addEventListener('input',apply);x.addEventListener('change',apply);});
   document.querySelectorAll('.tree a').forEach(function(a){a.addEventListener('click',function(){
