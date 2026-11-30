@@ -20,7 +20,7 @@ set -u -o pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # reset_token (scripts/lib.sh): the agents' env file gets the placeholder again (root, mode 600).
-if [ "${1:-}" = --reset-token ]; then reset_token; exit 0; fi
+if [ "${1:-}" = --reset-token ]; then reset_auth; exit 0; fi
 
 [ -n "${INCOGNITA_DEADLINE:-}" ] || { echo "set INCOGNITA_DEADLINE=HH:MM (local time of the end)" >&2; exit 2; }
 init_state || { echo "cannot create $INCOGNITA_STATE" >&2; exit 1; }
@@ -36,7 +36,7 @@ exec 9>"$INCOGNITA_HOME/night.lock"
 flock -n 9 || { log "another scripts/night.sh is running (lock $INCOGNITA_HOME/night.lock)"; exit 1; }
 # From here on, whatever the way out, the token is removed at the end (not by a dry run, and not
 # above: another night may be running). A signal during the startup checks exits through it too.
-is_dry || trap reset_token EXIT
+is_dry || trap reset_auth EXIT
 trap 'exit 143' TERM INT HUP
 
 LOOP_PID=""
@@ -64,13 +64,28 @@ cap_valid() { [ -z "$INCOGNITA_WEEKLY_CAP" ] || parse_cap "$INCOGNITA_WEEKLY_CAP
 pacer_ok() { case "${INCOGNITA_PACE:-}" in 0:100|off) return 0 ;; *) command -v tauceti ;; esac; }
 agent_ok() {
   # ~/work: a directory (each task rebuilds its repository from the bundle, and repairs it once).
+  local bin
+  bin=$(agent_cli_bin)
   id -u "$INCOGNITA_AGENT_USER" && sudo -n test -d "$INCOGNITA_AGENT_HOME/work" && ! sudo -n test -L "$INCOGNITA_AGENT_HOME/work" \
-    && [ -x "$AGENT_CLAUDE" ] && [ "$(stat -c %U "$AGENT_CLAUDE")" = root ] \
+    && [ -x "$bin" ] && [ "$(stat -c %U "$bin")" = root ] \
     && sudo -n test -x "$INCOGNITA_AGENT_HOME/.elan/bin/lake" \
     && [ -d "$INCOGNITA_EXCHANGE/in" ] && [ -d "$INCOGNITA_EXCHANGE/out" ] && [ -d "$INCOGNITA_EXCHANGE/template" ]
 }
 claude_login() {  # one tiny session in the sandbox, as a task would run
   local out
+  if is_agy; then
+    is_dry && return 0
+    install_agent_agy_auth || return 1
+    local agy_probe=(--output-format json --disable-slash-commands --model "$INCOGNITA_MODEL_REVIEWER" --print-timeout 120s)
+    case "$INCOGNITA_MODEL_REVIEWER" in
+      *orchestrator*|*-low|*-medium|*-high|*-xhigh|*-max) ;;
+      *) [ -n "${INCOGNITA_EFFORT:-}" ] && agy_probe+=(--effort "$INCOGNITA_EFFORT") ;;
+    esac
+    out=$(run_sandboxed "incognita-login-$(date +%s)" 300 no - -- \
+      "$AGENT_AGY" "${agy_probe[@]}" -p 'Reply with the single word OK.' 2>/dev/null | head -c 100000)
+    [ "$(printf '%s' "$out" | jq -r '.status' 2>/dev/null)" = SUCCESS ]
+    return $?
+  fi
   out=$(printf 'Reply with the single word OK.\n' | run_sandboxed "incognita-login-$(date +%s)" 300 yes - -- \
     "$AGENT_CLAUDE" -p --output-format json --model "$INCOGNITA_MODEL_REVIEWER" \
     --max-turns 1 2>/dev/null | head -c 100000)
@@ -78,7 +93,7 @@ claude_login() {  # one tiny session in the sandbox, as a task would run
   [ "$(printf '%s' "$out" | jq -r '.is_error' 2>/dev/null)" = false ]
 }
 
-log "== night $INCOGNITA_NIGHT: deadline $(date -d "@$DEADLINE" '+%F %T %Z') ($(TZ=$PARIS_TZ date -d "@$DEADLINE" '+%F %H:%M') in Paris), pace ${INCOGNITA_PACE:-default}, weekly cap ${INCOGNITA_WEEKLY_CAP:-none}${INCOGNITA_WEEKLY_CAP:+ %}, repo $INCOGNITA_REPO"
+log "== night $INCOGNITA_NIGHT: cli $INCOGNITA_AGENT_CLI, deadline $(date -d "@$DEADLINE" '+%F %T %Z') ($(TZ=$PARIS_TZ date -d "@$DEADLINE" '+%F %H:%M') in Paris), pace ${INCOGNITA_PACE:-default}, weekly cap ${INCOGNITA_WEEKLY_CAP:-none}${INCOGNITA_WEEKLY_CAP:+ %}, max tasks ${INCOGNITA_MAX_TASKS:-0}, repo $INCOGNITA_REPO"
 check "the loop's clone is on main" on_main
 check "the loop's clone has no local change" clean_tree
 repo_git worktree prune >/dev/null 2>&1
@@ -90,10 +105,14 @@ have_tools() { local t; for t in jq python3 git flock systemd-run rsync sudo; do
 check "jq, python3, git, flock, systemd-run, rsync, sudo are installed" have_tools
 check "sudo works without password" sudo -n true
 check "the agent user is set up (scripts/server/setup-agent-user.sh)" agent_ok
-check "a Claude token is in $INCOGNITA_AGENT_ENV (it is removed after every night: run \`claude setup-token\`, then \`sudo nano $INCOGNITA_AGENT_ENV\` and replace REPLACE_ME)" token_set
-if ! token_set >/dev/null 2>&1; then
-  log "no Claude token: the night cannot start. Create one with \`claude setup-token\` (it prints sk-ant-oat01-...),"
-  log "put it in $INCOGNITA_AGENT_ENV (line CLAUDE_CODE_OAUTH_TOKEN=..., sudo nano), then launch again."
+if is_agy; then
+  check "Antigravity CLI (agy) auth is staged in $INCOGNITA_AGY_AUTH (run \`agy\` to sign in, then launch via scripts/start-night-gemini.sh)" agy_auth_set
+else
+  check "a Claude token is in $INCOGNITA_AGENT_ENV (it is removed after every night: run \`claude setup-token\`, then \`sudo nano $INCOGNITA_AGENT_ENV\` and replace REPLACE_ME)" token_set
+  if ! token_set >/dev/null 2>&1; then
+    log "no Claude token: the night cannot start. Create one with \`claude setup-token\` (it prints sk-ant-oat01-...),"
+    log "put it in $INCOGNITA_AGENT_ENV (line CLAUDE_CODE_OAUTH_TOKEN=..., sudo nano), then launch again."
+  fi
 fi
 check "the quota pacer is available (or INCOGNITA_PACE=0:100)" pacer_ok
 check "the Tau Ceti worker is not running (never both at once)" no_worker
@@ -101,7 +120,9 @@ check "the weekly cap INCOGNITA_WEEKLY_CAP is empty or a percentage from 1 to 10
 # The weekly usage of the subscription at the start (night report), read with the token. With a cap,
 # a token the usage endpoint refuses, or a usage already at the cap, stops the night here.
 USAGE_START="not read (no token)"
-if token_set; then
+if is_agy; then
+  USAGE_START="not available (agy)"
+elif token_set; then
   if USAGE_START=$(usage_now 0); then
     log "weekly usage at the start: $(usage_text "$USAGE_START") (cap ${INCOGNITA_WEEKLY_CAP:-none}${INCOGNITA_WEEKLY_CAP:+ %})"
     if [ "$(cap_decision "${USAGE_START%% *}" "$INCOGNITA_WEEKLY_CAP")" = stop ]; then
@@ -153,7 +174,8 @@ write_report() {
   audit_status > "$NIGHT_DIR/audit-end.txt" 2>/dev/null || true
   # The weekly usage at the end, read before the token is removed (the EXIT trap removes it after).
   local usage_end="not read (no token)" wreset
-  if token_set; then usage_end=$(usage_now 0) || true; fi
+  if is_agy; then usage_end="not available (agy)"
+  elif token_set; then usage_end=$(usage_now 0) || true; fi
   wreset=$(printf '%s\n%s\n' "$usage_end" "$USAGE_START" | awk '$1 ~ /^[0-9.]+$/ && $2 ~ /^[0-9]+$/ { print $2; exit }')
   {
     printf '# Night report %s\n\n' "$INCOGNITA_NIGHT"
@@ -310,9 +332,11 @@ while [ "$(remaining)" -gt 0 ]; do
   LOOP_PID=""
   case "$rc" in
     0) STOP_REASON="deadline"; break ;;
-    3) STOP_REASON="Claude logged out: renew the token in $INCOGNITA_AGENT_ENV (claude setup-token)"; break ;;
+    3) if is_agy; then STOP_REASON="Antigravity CLI (agy) logged out: run \`agy\` to sign in again"
+       else STOP_REASON="Claude logged out: renew the token in $INCOGNITA_AGENT_ENV (claude setup-token)"; fi; break ;;
     6) STOP_REASON="weekly cap reached ($(ev weekly-cap | tail -n 1 | cut -f5))"; break ;;
     7) STOP_REASON="the agent's ~/work could not be prepared, even after one automatic repair (see the log: the preparation's last lines); check the server (disk, sudo bash scripts/server/setup-agent-user.sh --check) before the next night"; break ;;
+    8) STOP_REASON="task limit reached ($INCOGNITA_MAX_TASKS tasks)"; break ;;
   esac
   log "== loop.sh died (exit $rc): restarting"
   record_event loop-died - - "exit $rc"

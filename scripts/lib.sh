@@ -15,7 +15,10 @@ INCOGNITA_LOGS=$INCOGNITA_HOME/logs
 : "${INCOGNITA_AGENT_HOME:=/home/$INCOGNITA_AGENT_USER}"
 : "${INCOGNITA_EXCHANGE:=/srv/incognita}"
 : "${INCOGNITA_AGENT_ENV:=/etc/incognita/agent.env}"
+: "${INCOGNITA_AGY_AUTH:=/etc/incognita/agy-auth}"
+: "${INCOGNITA_AGENT_CLI:=claude}"             # claude | agy (Antigravity CLI)
 : "${INCOGNITA_AGENT_MEMORY:=6G}"
+: "${INCOGNITA_MAX_TASKS:=0}"                  # 0: unlimited; >0: stop the night after this many tasks
 : "${INCOGNITA_MODEL_AUTHOR:=opus}"
 : "${INCOGNITA_MODEL_REVIEWER:=sonnet}"
 # review-statements freezes the statements that Lean will hold the paper to (their fidelity is not
@@ -108,6 +111,8 @@ log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >&2; }
 die() { log "fatal: $*"; exit 1; }
 now() { date +%s; }
 is_dry() { [ "$INCOGNITA_DRY_RUN" = 1 ]; }
+is_agy() { [ "${INCOGNITA_AGENT_CLI:-claude}" = agy ]; }
+agent_cli_bin() { if is_agy; then printf '%s\n' "$AGENT_AGY"; else printf '%s\n' "$AGENT_CLAUDE"; fi; }
 in_list() { case " $2 " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 is_review_role() { in_list "$1" "$REVIEW_ROLES"; }
 is_role() { in_list "$1" "$ROLES"; }
@@ -248,6 +253,62 @@ reset_token() {
     return 1
   fi
 }
+
+# ---------------------------------------------------------------- Antigravity CLI (agy) auth staging
+# Headless `agy` uses the cached OAuth session created by an interactive `agy` login as the loop
+# user (~/.gemini/). Because the sandboxed agent cannot read the loop user's home, start-night-gemini.sh
+# copies the minimal auth/state files into INCOGNITA_AGY_AUTH (root, mode 700), agent.sh installs a
+# copy into the agent's ~/.gemini before each session, and night.sh wipes both at the end of every
+# night (same token hygiene as agent.env: no credential stays on the server or in snapshots).
+agy_auth_set() {
+  "${AS_ROOT[@]}" test -d "$INCOGNITA_AGY_AUTH/antigravity-cli" \
+    && "${AS_ROOT[@]}" test -s "$INCOGNITA_AGY_AUTH/antigravity-cli/jetski_state.pbtxt"
+}
+# stage_agy_auth [src-gemini-dir]: copy auth/config files from the loop user's ~/.gemini to INCOGNITA_AGY_AUTH.
+stage_agy_auth() {
+  local src=${1:-$HOME/.gemini}
+  [ -d "$src/antigravity-cli" ] || { log "no $src/antigravity-cli directory (run \`agy\` to sign in first)"; return 1; }
+  "${AS_ROOT[@]}" rm -rf -- "$INCOGNITA_AGY_AUTH" || return 1
+  "${AS_ROOT[@]}" install -d -o root -g root -m 700 "$INCOGNITA_AGY_AUTH" "$INCOGNITA_AGY_AUTH/antigravity-cli" || return 1
+  # Copy top-level files of antigravity-cli (state, installation_id, auth/token files) and config/,
+  # excluding bulky logs, caches, crashes, conversations, brain and updater directories.
+  "${AS_ROOT[@]}" rsync -a --chown=root:root \
+    --exclude='brain/' --exclude='builtin/' --exclude='cache/' --exclude='conversations/' \
+    --exclude='crashes/' --exclude='implicit/' --exclude='log/' --exclude='updater/' \
+    --exclude='cli.log' --exclude='conversation_summaries.db*' --exclude='*.tmp' \
+    "$src/antigravity-cli/" "$INCOGNITA_AGY_AUTH/antigravity-cli/" || return 1
+  if [ -d "$src/config" ]; then
+    "${AS_ROOT[@]}" install -d -o root -g root -m 700 "$INCOGNITA_AGY_AUTH/config" || return 1
+    "${AS_ROOT[@]}" rsync -a --chown=root:root --exclude='projects/' \
+      "$src/config/" "$INCOGNITA_AGY_AUTH/config/" || return 1
+  fi
+  "${AS_ROOT[@]}" chmod -R go-rwx -- "$INCOGNITA_AGY_AUTH" || return 1
+  agy_auth_set
+}
+# install_agent_agy_auth: copy the staged agy auth into the isolated agent's ~/.gemini before a session.
+install_agent_agy_auth() {
+  is_dry && return 0
+  agy_auth_set || { log "no staged agy auth in $INCOGNITA_AGY_AUTH"; return 1; }
+  local dst=$INCOGNITA_AGENT_HOME/.gemini
+  "${AS_ROOT[@]}" rm -rf -- "$dst" || return 1
+  "${AS_ROOT[@]}" install -d -o "$INCOGNITA_AGENT_USER" -g "$INCOGNITA_AGENT_USER" -m 700 "$dst" || return 1
+  "${AS_ROOT[@]}" rsync -a --chown="$INCOGNITA_AGENT_USER:$INCOGNITA_AGENT_USER" \
+    "$INCOGNITA_AGY_AUTH/" "$dst/" || return 1
+  "${AS_ROOT[@]}" chmod -R go-rwx -- "$dst" || return 1
+}
+# reset_agy_auth: wipe the staged agy auth and the agent's ~/.gemini at the end of every night.
+reset_agy_auth() {
+  local rc=0
+  "${AS_ROOT[@]}" rm -rf -- "$INCOGNITA_AGY_AUTH" "$INCOGNITA_AGENT_HOME/.gemini" || rc=1
+  if [ "$rc" = 0 ]; then
+    log "agy auth: removed from $INCOGNITA_AGY_AUTH and $INCOGNITA_AGENT_HOME/.gemini"
+  else
+    log "WARNING: could not remove $INCOGNITA_AGY_AUTH or $INCOGNITA_AGENT_HOME/.gemini"
+  fi
+  return "$rc"
+}
+auth_set() { if is_agy; then agy_auth_set; else token_set; fi; }
+reset_auth() { if is_agy; then reset_agy_auth; else reset_token; fi; }
 # tauceti_running: the Tau Ceti worker of this user runs (never at the same time as a night).
 tauceti_running() { pgrep -u "$(id -u)" -f 'tauceti .*work' >/dev/null; }
 
@@ -446,6 +507,7 @@ usage_note() { [ "$USAGE_NOTE" = "$1" ] || { USAGE_NOTE=$1; log "== $1"; }; }
 usage_gate() {
   local u rc w wr s sr src secs
   CAP_SHORT_ONLY=0
+  is_agy && return 0
   while [ "$(remaining)" -gt 0 ]; do
     rc=0; u=$(usage_now "$INCOGNITA_USAGE_TTL") || rc=$?
     if [ "$rc" != 0 ]; then
@@ -627,8 +689,8 @@ session_error_text() {
   tail -c 4000 "$2" 2>/dev/null
   return 0
 }
-LIMIT_RE='usage limit|rate.?limit|limit reached|hit your|session limit|weekly limit|5-hour|five-hour|resets? (at )?[0-9]|too many requests|\b429\b|overloaded|\b529\b'
-LOGOUT_RE='invalid api key|not logged in|please run /login|oauth token (has )?expired|authentication_error|401 unauthorized|invalid bearer token|credit balance'
+LIMIT_RE='usage limit|rate.?limit|limit reached|hit your|session limit|weekly limit|5-hour|five-hour|resets? (at )?[0-9]|too many requests|\b429\b|overloaded|\b529\b|resource_exhausted|quota exceeded|quota exhausted'
+LOGOUT_RE='invalid api key|not logged in|please run /login|oauth token (has )?expired|authentication_error|401 unauthorized|invalid bearer token|credit balance|authentication required|authentication failed|please sign in|unauthenticated'
 INCOGNITA_RESET_MAX=21600   # a reset time read from a message is never later than now + 6 h
 # limit_reset <text> [now]: the reset (epoch) of a recognised limit message: `|<epoch>` (the CLI's
 # "usage limit reached|<epoch>"), else "resets 5pm" / "resets at 14:30" (the next such time), else
@@ -1845,6 +1907,7 @@ adds_only_theorems() {  # base new
 # could replace it for the next one), elan's proxies (lake, lean; ~/.elan is read-only in a session).
 AGENT_PATH="$INCOGNITA_AGENT_BIN:$INCOGNITA_AGENT_HOME/.elan/bin:/usr/local/bin:/usr/bin:/bin"
 AGENT_CLAUDE=$INCOGNITA_AGENT_BIN/claude
+AGENT_AGY=$INCOGNITA_AGENT_BIN/agy
 SANDBOX_UNIT=""
 SANDBOX_ELAN_RW=0   # 1 only to install a toolchain (sync_agent_lake)
 # run_sandboxed <unit> <max-seconds> <with-token: yes|no> <extra-rw-path|-> -- command...

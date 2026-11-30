@@ -68,6 +68,12 @@ sandbox_test() {
     bash -c '
       echo "id: $(id)"
       echo "claude: $(command -v claude) $(claude --version 2>&1 | head -n 1)"
+      if command -v agy >/dev/null 2>&1; then
+        echo "agy: $(command -v agy) $(agy --version 2>&1 | head -n 1)"
+        if touch "$(command -v agy)" 2>/dev/null; then echo "FAIL: agy is writable"; else echo "ok: agy read-only"; fi
+      else
+        echo "agy: not installed (optional; install via https://antigravity.google/cli/install.sh)"
+      fi
       echo "lake: $(lake --version 2>&1 | head -n 1)"
       if touch "$HOME/.elan/incognita-test" 2>/dev/null; then rm -f "$HOME/.elan/incognita-test"; echo "FAIL: ~/.elan is writable"; else echo "ok: ~/.elan read-only"; fi
       if touch "$(command -v claude)" 2>/dev/null; then echo "FAIL: claude is writable"; else echo "ok: claude read-only"; fi
@@ -168,6 +174,18 @@ if [ "$have" != "$want" ]; then
   install -d -o root -g root -m 755 "$(dirname "$AGENT_BIN")" "$AGENT_BIN"
   install -o root -g root -m 755 "$src" "$AGENT_BIN/claude"
   [ -n "${th:-}" ] && rm -rf "$th"
+fi
+# Antigravity CLI (agy) for Gemini sessions, when installed for the loop user: same root-owned copy
+# in $AGENT_BIN so no session can replace it.
+agy_src=$(readlink -f "$LOOP_HOME/.local/bin/agy" 2>/dev/null || true)
+if [ -n "$agy_src" ] && [ -f "$agy_src" ]; then
+  agy_want=$("$agy_src" --version 2>/dev/null | head -n 1 || true)
+  agy_have=$(as_agent "$AGENT_BIN/agy" --version 2>/dev/null | head -n 1 || true)
+  if [ -z "$agy_have" ] || [ "$agy_have" != "$agy_want" ]; then
+    say "copying Antigravity CLI (agy ${agy_want:-?}) to $AGENT_BIN/agy (root-owned)"
+    install -d -o root -g root -m 755 "$(dirname "$AGENT_BIN")" "$AGENT_BIN"
+    install -o root -g root -m 755 "$agy_src" "$AGENT_BIN/agy"
+  fi
 fi
 # The old install in the agent's home is not used any more (not on the sessions' PATH); the
 # preparation of every task removes ~/.local anyway.

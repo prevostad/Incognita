@@ -1034,6 +1034,14 @@ one_pass() {  # 0 did something, 10 idle, 11 GitHub unknown, 12 infrastructure f
   # The weekly cap and the five-hour window, read before every task (a dry run never waits).
   rc=0; usage_gate || rc=$?
   case "$rc" in 0) ;; 6) return 6 ;; *) return 0 ;; esac   # 1: the deadline came while waiting
+  if ! is_dry && [ "${INCOGNITA_MAX_TASKS:-0}" -gt 0 ]; then
+    local done_tasks
+    done_tasks=$(awk -F'\t' '$2 == "task" && $5 !~ /^skip /' "$NIGHT_DIR/events.tsv" 2>/dev/null | wc -l | tr -d ' ')
+    if [ "${done_tasks:-0}" -ge "$INCOGNITA_MAX_TASKS" ]; then
+      log "== task limit reached ($done_tasks / $INCOGNITA_MAX_TASKS): stopping"
+      return 8
+    fi
+  fi
   # One agent task.
   if ! choose_task; then
     [ "$did" = 1 ] && return 0
@@ -1089,10 +1097,11 @@ while :; do
   is_dry && { log "dry run: one pass done (rc $rc)"; exit 0; }
   case "$rc" in
     0) backoff=60 ;;
-    3) log "== Claude is logged out: the loop stops"; record_event stop - - "claude logged out"; exit 3 ;;
+    3) log "== $INCOGNITA_AGENT_CLI is logged out: the loop stops"; record_event stop - - "$INCOGNITA_AGENT_CLI logged out"; exit 3 ;;
     6) log "== the weekly cap is reached: the loop stops"; record_event stop - - "weekly cap"; exit 6 ;;
     7) log "== the agent's ~/work could not be prepared, even after a repair: the loop stops"
        record_event stop - - "agent work broken"; exit 7 ;;
+    8) log "== task limit reached ($INCOGNITA_MAX_TASKS): the loop stops"; record_event stop - - "task limit ($INCOGNITA_MAX_TASKS)"; exit 8 ;;
     10) log "== nothing to do: sleeping $(( INCOGNITA_IDLE_SLEEP / 60 )) min"; set_activity "idle"
         record_event idle - - "${INCOGNITA_IDLE_SLEEP}s"; sleep_bounded "$INCOGNITA_IDLE_SLEEP" ;;
     11|12) log "$([ "$rc" = 11 ] && echo "GitHub or git unknown" || echo "infrastructure failure"): retrying in ${backoff}s"; set_activity "backoff"

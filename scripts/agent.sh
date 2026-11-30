@@ -43,8 +43,9 @@ if ! is_dry; then
   sudo -n true 2>/dev/null || die "the loop's user needs sudo without password (systemd-run, rsync)"
   [ -d "$INCOGNITA_EXCHANGE/in" ] && [ -d "$INCOGNITA_EXCHANGE/out" ] \
     || die "$INCOGNITA_EXCHANGE/{in,out} missing: run scripts/server/setup-agent-user.sh"
-  [ -x "$AGENT_CLAUDE" ] && [ "$(stat -c %U "$AGENT_CLAUDE" 2>/dev/null)" = root ] \
-    || die "no root-owned $AGENT_CLAUDE: run scripts/server/setup-agent-user.sh"
+  cli_bin=$(agent_cli_bin)
+  [ -x "$cli_bin" ] && [ "$(stat -c %U "$cli_bin" 2>/dev/null)" = root ] \
+    || die "no root-owned $cli_bin: run scripts/server/setup-agent-user.sh"
 fi
 
 # ---------------------------------------------------------------- parameters of the role
@@ -686,14 +687,40 @@ fi
   printf '\n\n---\nThe script wrote `.agents/task.md` for this task: read it first. It overrides nothing above;\nit gives the target, the deadline, the context files, and what the script does with your output.\n'
 } > "$prompt"
 
-claude_args=(-p --output-format json --model "$model" --effort "$effort" --max-turns "$turns"
-  --permission-mode acceptEdits --allowedTools "$tools")
+if is_agy; then
+  cat > "$in/agy-settings.json" <<'EOF'
+{
+  "disableSlashCommands": true,
+  "useG1Credits": false,
+  "permissions": {
+    "deny": [
+      "read_file(/proc/**)",
+      "read_file(/etc/incognita/**)",
+      "read_file(/srv/incognita/out/**)"
+    ]
+  }
+}
+EOF
+  agy_args=(--output-format json --disable-slash-commands --dangerously-skip-permissions
+    --model "$model" --print-timeout "${timeout_s}s" --settings "$in/agy-settings.json")
+  case "$model" in
+    *orchestrator*|*-low|*-medium|*-high|*-xhigh|*-max) ;;
+    *) [ -n "$effort" ] && agy_args+=(--effort "$effort") ;;
+  esac
+  cli_cmd=(bash -c 'p=$(cat); exec "$1" "${@:2}" -p "$p"' _ "$AGENT_AGY" "${agy_args[@]}")
+  use_token=no
+else
+  claude_args=(-p --output-format json --model "$model" --effort "$effort" --max-turns "$turns"
+    --permission-mode acceptEdits --allowedTools "$tools")
+  cli_cmd=("$AGENT_CLAUDE" "${claude_args[@]}")
+  use_token=yes
+fi
 if is_dry; then
-  log "dry run: $role $target (model $model, effort $effort, $timeout_s s, base ${base:0:12})"
+  log "dry run: $role $target (cli $INCOGNITA_AGENT_CLI, model $model, effort $effort, $timeout_s s, base ${base:0:12})"
   log "dry run: tools: $tools"
   echo "----- .agents/task.md"; cat "$ctx/task.md"
   echo "----- context files:"; ls -la "$ctx"
-  run_sandboxed "incognita-$task" "$timeout_s" yes - -- "$AGENT_CLAUDE" "${claude_args[@]}"
+  run_sandboxed "incognita-$task" "$timeout_s" "$use_token" - -- "${cli_cmd[@]}"
   exit 0
 fi
 
@@ -715,6 +742,9 @@ case "$rc" in
      record_attempt "$role" "$target" skip agent-work-broken
      exit 7 ;;
 esac
+if is_agy; then
+  install_agent_agy_auth || die "cannot install agy auth in $INCOGNITA_AGENT_HOME/.gemini"
+fi
 # What is left of the announced time (task.md), after the preparation.
 timeout_s=$(( task_end - $(now) ))
 if [ "$timeout_s" -lt 300 ]; then
@@ -723,14 +753,14 @@ if [ "$timeout_s" -lt 300 ]; then
 fi
 
 # ---------------------------------------------------------------- the session
-set_activity "$role $target (claude, until $end_local)"
+set_activity "$role $target ($INCOGNITA_AGENT_CLI, until $end_local)"
 log "== session: $role $target, model $model, ${timeout_s}s${pr:+, PR #$pr head ${H:0:12}}"
 t0=$(now)
 # In the background, then `wait`: a TERM (night.sh stopping) runs our trap at once, which stops the
 # unit (stop_sandbox), instead of waiting for the end of the session. Both outputs are capped (and
 # drained beyond the cap, so that the session never gets a broken pipe).
 SANDBOX_UNIT="incognita-$task"
-{ run_sandboxed "incognita-$task" "$timeout_s" yes - -- "$AGENT_CLAUDE" "${claude_args[@]}" \
+{ run_sandboxed "incognita-$task" "$timeout_s" "$use_token" - -- "${cli_cmd[@]}" \
     < "$prompt" 2> >(head -c 2000000 > "$tmp/session.err"; cat > /dev/null; : > "$tmp/err.done")
   echo $? > "$tmp/rc"
 } | { head -c 8000000 > "$tmp/result.json"; cat > /dev/null; } &
@@ -762,7 +792,17 @@ counter_inc tasks-total >/dev/null
 # The model of the session in its task event, for scripts/stats.py (owner request of 2026-11-19):
 # "(turns N, Ss, $C, model M)", one word whatever INCOGNITA_MODEL_* holds.
 model_tag=${model//[^A-Za-z0-9._:-]/}; model_tag=${model_tag:-unknown}
-if jq -e 'type == "object"' "$tmp/result.json" >/dev/null 2>&1; then
+if is_agy && jq -e 'type == "object" and has("status")' "$tmp/result.json" >/dev/null 2>&1; then
+  agy_status=$(jq -r '.status // "ERROR"' "$tmp/result.json")
+  if [ "$agy_status" = SUCCESS ]; then
+    is_error=false subtype=success
+    jq -r '.response // ""' "$tmp/result.json" > "$tmp/result.txt"
+  else
+    is_error=true subtype=$(printf '%s' "$agy_status" | tr 'A-Z' 'a-z')
+    jq -r 'if (.error // "") != "" then .error else (.response // "") end' "$tmp/result.json" > "$tmp/result.txt"
+  fi
+  session_info="(turns $(jq -r '.num_turns // "?"' "$tmp/result.json"), ${elapsed}s, \$?, model $model_tag)"
+elif ! is_agy && jq -e 'type == "object"' "$tmp/result.json" >/dev/null 2>&1; then
   is_error=$(jq -r '.is_error // false' "$tmp/result.json")
   subtype=$(jq -r '.subtype // "unknown"' "$tmp/result.json")
   jq -r '.result // ""' "$tmp/result.json" > "$tmp/result.txt"
@@ -796,8 +836,12 @@ quota_cut=false
 if [ "$is_error" = true ] && [ -z "$cut_reason" ]; then
   log "session error text: $(printf '%s' "$errtext" | one_line 300)"
   if printf '%s' "$errtext" | grep -qiE "$LOGOUT_RE"; then
-    record_event stop "$role" "$target" "claude logged out"
-    log "Claude is logged out (or the token in $INCOGNITA_AGENT_ENV is invalid)"
+    record_event stop "$role" "$target" "$INCOGNITA_AGENT_CLI logged out"
+    if is_agy; then
+      log "Antigravity CLI (agy) is logged out: run \`agy\` as the loop user to sign in again"
+    else
+      log "Claude is logged out (or the token in $INCOGNITA_AGENT_ENV is invalid)"
+    fi
     record_attempt "$role" "$target" skip logged-out
     exit 3
   fi

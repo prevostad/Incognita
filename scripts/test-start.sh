@@ -207,5 +207,11 @@ ok "start-night: a bad end or cap (2)" '[ "$(exit_code bash "$here/start-night.s
 ok "start-night: an unknown option (2)" '[ "$(exit_code bash "$here/start-night.sh" 02:45 88% --force)" = 2 ]'
 ok "start-night --stop without a night" '[[ "$(bash "$here/start-night.sh" --stop 2>&1)" == *"Aucune nuit ne tourne."* ]]'
 
+# ---- start-night-gemini.sh: arguments
+ok "start-night-gemini: usage without arguments (2)" '[ "$(exit_code bash "$here/start-night-gemini.sh")" = 2 ]'
+ok "start-night-gemini: a bad end or effort (2)" '[ "$(exit_code bash "$here/start-night-gemini.sh" 25:00)" = 2 ] && [ "$(exit_code bash "$here/start-night-gemini.sh" 02:45 gemini-4-neon bogus)" = 2 ]'
+ok "start-night-gemini: a bad --max-tasks or unknown option (2)" '[ "$(exit_code bash "$here/start-night-gemini.sh" 02:45 --max-tasks abc)" = 2 ] && [ "$(exit_code bash "$here/start-night-gemini.sh" 02:45 --force)" = 2 ]'
+ok "start-night-gemini --stop without a night" '[[ "$(bash "$here/start-night-gemini.sh" --stop 2>&1)" == *"Aucune nuit ne tourne."* ]]'
+
 echo "$fails failure(s)"
 [ "$fails" = 0 ]
