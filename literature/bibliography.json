@@ -1949,7 +1949,8 @@
             1932
           ]
         ]
-      }
+      },
+      "note": "Indexed by Taylor & Francis Online under the journal's current title Scandinavian Actuarial Journal, Volume 1932, Issue 3, pp. 175-195"
     },
     "identifiers": {
       "doi": "10.1080/03461238.1932.10405883"
@@ -4581,8 +4582,9 @@
         ]
       },
       "volume": "1",
+      "issue": "11",
       "page": "277-330",
-      "note": "no DOI; pages 277-330 in zbMATH (Zbl 0052.15404) and Math-Net.ru, 277-329 in Vovk (2009, reference [26]); MR0054913"
+      "note": "no DOI; Berkeley: University of California Press, 1953 (HathiTrust record 001391515); vol. 1, no. 11, pp. 277-330 in zbMATH (Zbl 0052.15404) and Math-Net.ru, 277-329 in Vovk (2009, reference [26]); MR0054913"
     },
     "identifiers": {},
     "version": ""
@@ -4610,7 +4612,8 @@
             1986
           ]
         ]
-      }
+      },
+      "note": "Print ISBN 978-0-387-96433-1; eBook ISBN 978-1-4615-6569-7"
     },
     "identifiers": {
       "doi": "10.1007/978-1-4615-6569-7"
