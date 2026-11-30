@@ -318,7 +318,7 @@ def browse_html(rmaps, ps):
 <select id="stage" aria-label="Verification"><option value="">Any verification</option>
 <option value="verified">Lean-verified</option><option value="formalising">Being formalised</option>
 <option value="refereed">Refereed only</option></select>
-<select id="sort" aria-label="Sort"><option value="old">Oldest first</option><option value="new">Newest first</option>
+<select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option>
 <option value="score">Highest interest first</option></select>
 </div>""" % roadmap_opts
     return filters, "".join(parts)
@@ -345,10 +345,10 @@ JS = r"""
       return so.value==='new'?b.dataset.num.localeCompare(a.dataset.num):a.dataset.num.localeCompare(b.dataset.num);});
     cs.forEach(function(c){sec.appendChild(c);});
     cnt.textContent=n+' paper'+(n===1?'':'s')+' shown';
-    try{localStorage.setItem('inc-filters',JSON.stringify({q:q.value,r:r,m:ms.value,s:s,o:so.value,d:dom}));}catch(e){}
+    try{localStorage.setItem('inc-filters-v2',JSON.stringify({q:q.value,r:r,m:ms.value,s:s,o:so.value,d:dom}));}catch(e){}
   }
-  try{var f=JSON.parse(localStorage.getItem('inc-filters')||'{}');q.value=f.q||'';rm.value=f.r||'';ms.value=f.m||'';
-      st.value=f.s||'';so.value=f.o||'old';dom=f.d||'';}catch(e){}
+  try{var f=JSON.parse(localStorage.getItem('inc-filters-v2')||'{}');q.value=f.q||'';rm.value=f.r||'';ms.value=f.m||'';
+      st.value=f.s||'';so.value=f.o||'new';dom=f.d||'';}catch(e){}
   [q,rm,ms,st,so].forEach(function(x){x.addEventListener('input',apply);x.addEventListener('change',apply);});
   document.querySelectorAll('.tree a').forEach(function(a){a.addEventListener('click',function(){
     if(a.dataset.domain!==undefined){dom=a.dataset.domain;rm.value='';}else{dom='';rm.value=a.dataset.roadmap;}
@@ -404,11 +404,11 @@ def main(argv):
     ps, certs = C.certify(tree, a.audit)
     cards = []
     files = []   # the PDFs of the page, for the sitemap
-    # All the papers, oldest first, the setting papers (kind "definitions", item F0) among them with a
+    # All the papers, newest first, the setting papers (kind "definitions", item F0) among them with a
     # badge (owner, 2026-11-30; they were hidden from 2026-11-17 to 2026-11-30).
     rmaps = roadmap_tree(tree)
     shown = ps
-    for p in sorted(shown, key=lambda q: q.num):
+    for p in sorted(shown, key=lambda q: q.num, reverse=True):
         c = certs[p.prefix]
         pdf = blueprint = None
         if a.pdfs:
@@ -444,7 +444,7 @@ of verification: <b>refereeing</b> (two AI referees accepted it), <b>Lean</b> (i
 as a preprint. The PDF prints the same certification under its title and a green box under each Lean-verified
 statement; the blueprint is the same text with the dependencies of every statement and proof printed, for
 formalisers. Each roadmap also has a <b>setting paper</b>, which only fixes its definitions (marked "setting paper").
-Papers are listed from the oldest. Sources: the <a href="https://github.com/%s">repository</a>.</p>
+Papers are listed from the newest. Sources: the <a href="https://github.com/%s">repository</a>.</p>
 <p class="nav"><a href="stats.html">Statistics</a> of the agents' work: papers written and accepted, referee
 verdicts and defects, formalisation, cost of the sessions.</p>
 %s
