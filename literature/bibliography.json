@@ -827,6 +827,40 @@
     "identifiers": {},
     "version": ""
   },
+  "BR60": {
+    "uri": "https://doi.org/10.1214/aoms/1177705674",
+    "citation": {
+      "id": "BR60",
+      "type": "article-journal",
+      "title": "On Deviations of the Sample Mean",
+      "author": [
+        {
+          "family": "Bahadur",
+          "given": "R. R."
+        },
+        {
+          "family": "Ranga Rao",
+          "given": "R."
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "volume": "31",
+      "issue": "4",
+      "page": "1015-1027",
+      "DOI": "10.1214/aoms/1177705674",
+      "issued": {
+        "date-parts": [
+          [
+            1960
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177705674"
+    },
+    "version": ""
+  },
   "BSH23": {
     "uri": "https://arxiv.org/abs/2303.06058",
     "citation": {
@@ -1751,6 +1785,36 @@
     },
     "version": ""
   },
+  "Doo49": {
+    "uri": "https://doi.org/10.1214/aoms/1177729991",
+    "citation": {
+      "id": "Doo49",
+      "type": "article-journal",
+      "title": "Heuristic Approach to the Kolmogorov-Smirnov Theorems",
+      "author": [
+        {
+          "family": "Doob",
+          "given": "J. L."
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "volume": "20",
+      "issue": "3",
+      "page": "393-403",
+      "DOI": "10.1214/aoms/1177729991",
+      "issued": {
+        "date-parts": [
+          [
+            1949
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177729991"
+    },
+    "version": ""
+  },
   "EK86": {
     "uri": "https://doi.org/10.1002/9780470316658",
     "citation": {
@@ -1860,6 +1924,36 @@
       }
     },
     "identifiers": {},
+    "version": ""
+  },
+  "Ess32": {
+    "uri": "https://doi.org/10.1080/03461238.1932.10405883",
+    "citation": {
+      "id": "Ess32",
+      "type": "article-journal",
+      "title": "On the Probability Function in the Collective Theory of Risk",
+      "author": [
+        {
+          "family": "Esscher",
+          "given": "F."
+        }
+      ],
+      "container-title": "Skandinavisk Aktuarietidskrift",
+      "volume": "15",
+      "issue": "3",
+      "page": "175-195",
+      "DOI": "10.1080/03461238.1932.10405883",
+      "issued": {
+        "date-parts": [
+          [
+            1932
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1080/03461238.1932.10405883"
+    },
     "version": ""
   },
   "FDS18": {
@@ -4493,6 +4587,36 @@
     "identifiers": {},
     "version": ""
   },
+  "Ler86": {
+    "uri": "https://doi.org/10.1007/978-1-4615-6569-7",
+    "citation": {
+      "id": "Ler86",
+      "type": "book",
+      "title": "Boundary Crossing of Brownian Motion: Its Relation to the Law of the Iterated Logarithm and to Sequential Analysis",
+      "author": [
+        {
+          "family": "Lerche",
+          "given": "Hans Rudolf"
+        }
+      ],
+      "collection-title": "Lecture Notes in Statistics",
+      "volume": "40",
+      "publisher": "Springer-Verlag",
+      "ISBN": "978-0-387-96433-1",
+      "DOI": "10.1007/978-1-4615-6569-7",
+      "issued": {
+        "date-parts": [
+          [
+            1986
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1007/978-1-4615-6569-7"
+    },
+    "version": ""
+  },
   "Lor70": {
     "uri": "https://doi.org/10.1214/aoms/1177697092",
     "citation": {
@@ -5362,6 +5486,40 @@
       }
     },
     "identifiers": {},
+    "version": ""
+  },
+  "RS70": {
+    "uri": "https://doi.org/10.1214/aoms/1177696787",
+    "citation": {
+      "id": "RS70",
+      "type": "article-journal",
+      "title": "Boundary Crossing Probabilities for the Wiener Process and Sample Sums",
+      "author": [
+        {
+          "family": "Robbins",
+          "given": "Herbert"
+        },
+        {
+          "family": "Siegmund",
+          "given": "David"
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "volume": "41",
+      "issue": "5",
+      "page": "1410-1429",
+      "DOI": "10.1214/aoms/1177696787",
+      "issued": {
+        "date-parts": [
+          [
+            1970
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177696787"
+    },
     "version": ""
   },
   "RY99": {

@@ -5,7 +5,7 @@
 | Work | G. Lorden, *On Excess Over the Boundary*, The Annals of Mathematical Statistics 41(2), 520–527, 1970 |
 | Identifiers | DOI 10.1214/aoms/1177697092 |
 | Read | Internet Archive copy (3 Dec 2023) of the Project Euclid PDF, page images: pp. 520–525 (§1, Theorem 1 and its proof, Corollary 1, Theorems 3–4); pp. 526–527 not read. Project Euclid itself answered with a captcha |
-| By, date | Claude Opus 5.5 (owner's revision of P0XX), 2026-11-30 |
+| By, date | Claude Opus 5.5 (owner's revision of P009), 2026-11-30 |
 
 Theorem 1 is copied verbatim from the page image of p. 521; the other items are summaries with the source's
 formulas.
@@ -30,6 +30,6 @@ the ladder variables (p. 522).
 
 ## Where Incognita uses it
 
-`papers/P0XX-regret-beyond-log/` (Claude's paper on the second and third orders of the regret): the cited node
+`papers/P009-regret-beyond-log/` (Claude's paper on the second and third orders of the regret): the cited node
 `cite:Lor70-thm1` (renaming: Lorden's $X_i$, $m$, $N(t)$, $t$, $R_t$ are the paper's $\xi_i$, $\E\xi_1$, $\tau_b$, $b$,
 $S_{\tau_b}-b$), used for the normal costs of the restricted KL index (`lem:normal-kl`, `lem:normal-raised-kl`).

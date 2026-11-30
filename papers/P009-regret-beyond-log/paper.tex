@@ -139,7 +139,7 @@
 \newcommand{\QA}[1]{\sy{s:2a-mills}{\mathcal Q}_{#1}}
 \newcommand{\CJA}{\sy{s:2a-mills}{C_{J}}}
 \newcommand{\AFA}{\sy{s:2a-AF}{A_{F}}}
-\newcommand{\lamA}[2]{\sy{s:2a-prof}{\Lambda}_{#1}(#2)}
+\newcommand{\lamA}[2]{\sy{s:2a-prof}{\Lambda^{\mathrm r}_{#1}}(#2)}
 \newcommand{\cvA}{\sy{s:2a-prof}{c_{\zeta}}}
 \newcommand{\cAA}{\sy{s:2a-RE}{c_{\mathcal A}}}
 \newcommand{\CaA}{\sy{s:2a-RE}{C_{a}}}
@@ -153,10 +153,10 @@
 \newcommand{\tbhi}{\sy{s:2b-env}{\Lambda^{+}}}
 \newcommand{\tbnp}{\sy{s:2b-env}{n_{\mathrm p}}}
 \newcommand{\tbb}{\sy{s:2b-env}{b_{T}}}
-\newcommand{\tbbn}[1]{\sy{s:2b-env}{b}_{#1}}
+\newcommand{\tbbn}[1]{\sy{s:2b-env}{b^{\mathrm M}_{#1}}}
 \newcommand{\tbF}{\sy{s:2b-F}{F_{T}}}
 \newcommand{\tbchi}{\sy{s:2b-F}{\chi}}
-\newcommand{\tbtau}{\sy{s:2b-tau}{\tau}}
+\newcommand{\tbtau}{\sy{s:2b-tau}{\tau_{\mathrm M}}}
 \newcommand{\tbPsi}{\sy{s:2b-Psi}{\widetilde\Psi}}
 \newcommand{\tbk}[1]{\sy{s:2b-Psi}{k}_{#1}}
 \newcommand{\tbD}{\sy{s:2b-D}{D'}}
@@ -165,7 +165,7 @@
 \newcommand{\tbnr}{\sy{s:2b-pr}{n_{\mathrm r}}}
 % --- macros-3.tex
 \newcommand{\Sw}[1]{\sy{s:3-set}{S}_{#1}}
-\newcommand{\Gb}{\sy{s:3-set}{G}}
+\newcommand{\Gb}{\sy{s:3-set}{\mathsf B}}
 \newcommand{\blev}[1]{\sy{s:3-set}{b}_{#1}}
 \newcommand{\Brl}[2]{\sy{s:3-set}{B_{\mathrm r}}(#1,#2)}
 \newcommand{\cdec}[1]{\sy{s:3-dec}{c}_{#1}}
@@ -192,23 +192,18 @@
 \maketitle
 
 \begin{abstract}
-In a stochastic bandit whose rewards follow a one-parameter exponential family, a good learner pulls a
-sub-optimal arm about $\log T$ times divided by the Kullback--Leibler distance from its law to the laws that
-would make it optimal. We determine the next terms of the expected number of pulls, for the learners whose
-remainder is bounded uniformly over the instances. With a known horizon, the expected number of pulls after the first, multiplied by this
-distance, can be kept below $\log T-\frac32\log\log T+O(1)$, and no learner keeps it below
-$\log T-\frac32\log\log T-\log\log\log T-O(1)$. For Gaussian rewards the upper bound also holds with the term
-$-\log\log\log T$, so the expansion stops after three terms, with a remainder bounded independently of the
-number $K$ of arms. For anytime learners the coefficient of $\log\log T$ is $-1/2$, attained: knowing the
-horizon is worth exactly one $\log\log T$. The lower bounds hold for every learner and rest on a mixture lemma:
-a stopping rule whose cost is bounded on a range of bad alternatives also abandons a slightly good arm, with a
-probability larger, by a factor of order the square root of that cost, than a single alternative gives. Index
-policies attain the bounds; for Gaussian rewards with a known horizon, one of them also has a worst-case regret
-$O(\sqrt{KT})$. Finally, for Gaussian rewards, the class matters: at a fixed instance every negative coefficient
-is attainable; in the class of uniformly super-fast convergent learners, with bounded means and outside a null set
-of instances, the value is $-5/2$ with a known horizon (when the class is non-empty and its constant exceeds $2$)
-and $-3/2$ for anytime learners (when its constant is large enough); and if the constant may grow like
-$\Delta^{-p}$ in the gap $\Delta$, the known-horizon value is $-3/2-p$.
+In a stochastic bandit from a one-parameter exponential family, a good learner pulls a sub-optimal arm about $\log T$
+times divided by its Kullback--Leibler distance to the laws that would make it optimal. We determine the next terms
+of this expectation when the remainder is uniform over instances. With a known horizon, the expected pulls after the
+first, times this distance, can stay below $\log T-\frac32\log\log T+O(1)$, and no learner keeps it below
+$\log T-\frac32\log\log T-\log\log\log T-O(1)$. For Gaussian rewards the upper bound also includes
+$-\log\log\log T$, with a remainder independent of the number $K$ of arms. For anytime learners the coefficient of
+$\log\log T$ is $-1/2$, attained: knowing the horizon saves exactly one $\log\log T$. The lower bounds hold for every
+learner via a mixture lemma; index policies attain the upper bounds, including a minimax Gaussian policy with
+worst-case regret $O(\sqrt{KT})$. Finally, for Gaussian rewards, the class matters: every negative coefficient is
+attainable at a fixed instance; in the super-fast convergent class with bounded means, outside a null set, the value
+is $-5/2$ (known horizon, non-empty with constant above $2$) and $-3/2$ (anytime, large constant); with remainder
+$O(\Delta^{-p})$ in the gap $\Delta$, the known-horizon value is $-3/2-p$.
 \end{abstract}
 
 % =====================================================================================
@@ -218,7 +213,9 @@ In a stochastic multi-armed bandit, the first-order behaviour of a good learner 
 \citet{LR85} and \citet{BK96}: a sub-optimal arm $a$ is pulled about $\log T/\mathcal K_{\inf}(\nu_a,\mu^\star)$
 times, where $\mathcal K_{\inf}(\nu_a,\mu^\star)$ is the smallest Kullback--Leibler divergence from the law
 $\nu_a$ of the arm to a law of the model whose mean exceeds the largest mean $\mu^\star$, and no consistent
-learner does better. What comes after $\log T$ is much less understood. \citet{GMS19} prove that the
+learner does better.
+
+What comes after $\log T$ is much less understood. \citet{GMS19} prove that the
 second-order term is at least $-9\log\log T$ in a class of learners whose number of pulls is uniformly of order
 $\log T/\Delta_a^2$. Uniformly over the instances, the best second-order term proved for an algorithm is
 $-\frac32\log\log T$ \citep{RZ24}, for Gaussian rewards with a known horizon; the other published bounds hold at a
@@ -328,12 +325,16 @@ worst-case regret exceeds the minimax rate by a factor $\sqrt{\log T}$ \citep[Co
 \paragraph{Minimax and index policies} The level $\log_+(T/(KN))$ of MOSS \citep{AB09} gives a worst-case
 regret $O(\sqrt{KT})$. KL-UCB++ \citep{MG17} and KL-UCB-switch \citep{GHMS22} are minimax and first-order optimal
 with a known horizon. MOSS-anytime \citep[Theorem~3]{DP16} is minimax without the horizon, with a gap-dependent
-bound of order $K\log T/\Delta_{\min}$ only. \citet[Theorem~1]{L18} constructs ADA-UCB, which already has three
+bound of order $K\log T/\Delta_{\min}$ only.
+
+\citet[Theorem~1]{L18} constructs ADA-UCB, which already has three
 properties for Gaussian rewards: it is minimax, \emph{sub-UCB} and asymptotically optimal. It is not an index
 strategy, since the confidence level of an arm depends on the counts of the other arms, and its second order is
 not studied there: its bounds hold up to universal constant factors. Whether an index strategy can have the three
 properties is the open question of \citet{L18}, which we do not answer (Section~\ref{sec:ma3} and Open
-question~\ref{oq:sub-ucb}). On the value of the horizon, \citet[Theorem~3.3]{SA11} show that anytime learners cannot
+question~\ref{oq:sub-ucb}).
+
+On the value of the horizon, \citet[Theorem~3.3]{SA11} show that anytime learners cannot
 have regret tails as light as learners that know the horizon, and \citet{FG24} study the tails of optimized
 algorithms; our separation concerns the expectation, at second order, uniformly over the instances.
 
@@ -341,7 +342,9 @@ algorithms; our separation concerns the expectation, at second order, uniformly 
 bound adapts its main tool. Among the stopping times that stop with probability at most $1/B$ under the null, the
 smallest worst case of the expected sample size times the divergence, over an interval of alternatives, is
 $\log B+\frac12\log\log B+O(1)$ \citep[Theorem~1]{Pol78}, attained by the mixture rules of \citet{Rob70} (see also
-\citealp[Theorem~1]{PS75}, \citealp[Section~1.1]{FT12} and \citealp[Section~1.3]{Lai97}). Our mixture lemma is a non-asymptotic version of the
+\citealp[Theorem~1]{PS75}, \citealp[Section~1.1]{FT12} and \citealp[Section~1.3]{Lai97}).
+
+Our mixture lemma is a non-asymptotic version of the
 converse statement, on an interval that moves with the horizon; in a bandit the sign is reversed, because the
 failures under the null are what the regret pays (Table~\ref{tab:dictionary} in Appendix~\ref{sec:attribution}).
 \citet[Lemma~3.6]{ARR25} sum one-alternative changes of measure over disjoint scales, close to our anytime argument
@@ -379,7 +382,7 @@ exponential families. This paper is about the terms that follow $\log T$.
 \subsection{The model}
 
 \begin{definition}[One-parameter exponential families and parameter sets]\label{def:family}
-\dt{s:fam}Let $\mathfrak m$ be a $\sigma$-finite measure on $\R$ that is not a point mass,
+\dt{s:fam}Let $\mathfrak m$ be a non-zero $\sigma$-finite measure on $\R$ that is not supported on a single point,
 $\psif(\theta):=\log\int e^{\theta x}\,\mathfrak m(dx)$, and $\Thi$ the interior of $\{\theta:\psif(\theta)<\infty\}$,
 assumed non-empty. For $\theta\in\Thi$ let
 \begin{equation*}
@@ -436,7 +439,9 @@ the normalisation of \citet{LR85}. For the Gaussian family, $\Kinf a=\gp a^2/2$.
 non-strict one would give the same value here, by the display above. For a fixed value $u$ of $U$, the maps
 $f_t(u,\cdot)$ form a deterministic learner in the sense of \citet[Definition~3.6]{INC-P007}. Conversely, every
 learner of that definition has the form above, with $U$ a sequence of independent uniform variables (the arm of
-round $t$ is drawn from its kernel by the inverse distribution function of the $t$-th of them). Rounds are numbered
+round $t$ is drawn from its kernel by the inverse distribution function of the $t$-th of them).
+
+Rounds are numbered
 from $1$ and $\Na at$ counts the round $t$, as in the index policies of \citet{CGMMS13}; the setting paper of the
 library \citep[Definition~3.8]{INC-P007} numbers rounds from $0$ and counts the pulls before round $t$, which gives
 the same quantity $\Na aT$ at the horizon $T$.
@@ -545,7 +550,7 @@ exponential families are not in the works of Table~\ref{tab:comparison}.
 
 \begin{table}[ht]
 \centering
-\caption{Coefficient of $\log\log T$ in the bounds on $\mathcal K_{\inf}(\nu_a,\mu^\star)\,\mathbb E[N_a(T)]$.
+\caption[Comparison of second-order coefficients]{Coefficient of $\log\log T$ in the bounds on $\Kinf a\,\E[\Na aT]$.
 ``Uniform'': the remainder does not depend on the instance; ``fixed instance'': it does.}\label{tab:comparison}
 \small
 \begin{tabular}{@{}p{5.2cm}p{4.1cm}p{1.3cm}p{3.5cm}@{}}
@@ -1045,7 +1050,9 @@ their theorems cover:
 \end{equation*}
 The first are the frozen values of Theorem~\ref{thm:ma3}; the second are the default parameters of
 Algorithm~\ref{alg:ucbr}, which satisfy the conditions $\kappa\ge0$ and $\lmin\in[\vth,2]$ of
-Theorem~\ref{thm:anytime-upper}(i). The five others are implemented from their papers.
+Theorem~\ref{thm:anytime-upper}(i). The two-level policy \ucbtwo{} of Algorithm~\ref{alg:ucb2l} is not simulated
+because the right-hand side $\log\log T-4\log\log\log T-1$ of the equation defining $\lh$ is negative for
+$T\le10^5$, so $\lh$ is undefined at these horizons. The five others are implemented from their papers.
 \begin{itemize}[nosep]
 \item KL-UCB-switch \citep{GHMS22}, with a known horizon, is defined for rewards in $[0,1]$: the index of KL-UCB at
   the level $\log_+(T/(KN))$ up to the count $(T/K)^{1/5}$, the index of MOSS beyond. With the Gaussian divergence
@@ -1112,8 +1119,9 @@ For the three frozen indices with two arms (\mathree{}, KL-UCB-switch and MOSS),
 $\E[\Na aT]$ as a sum over two independent stacks replaces the simulation of the bandit
 (equation~\eqref{eq:exact-two} of Appendix~\ref{sec:exp-details}). Its standard errors are typically $10$ to $17$
 times smaller than those of the simulations. Appendix~\ref{sec:exp-details} gives the importance sampling, the
-representation and its checks, and the runs, seeds and times; the scripts, their outputs and the script that draws
-the figures are in \texttt{notebook/}, and \texttt{notebook/NOTEBOOK.md} says how to run them.
+representation and its checks, and the runs, seeds and times; the simulations are run by
+\texttt{notebook/sims/campaign.py} and the figures are generated from \texttt{notebook/out/} by
+\texttt{notebook/sims/figures.py}.
 
 \begin{figure}[tbp]
 \centering
@@ -1234,22 +1242,28 @@ that depends on $m$; this heuristic is not proved here.
 \begin{openquestion}[Optimal at every order and for the worst case]\label{oq:joint}
 \extends{D1, D19}
 For Gaussian rewards and a fixed $K\ge2$, is there a horizon-dependent learner $(\pi_T)$ with the two following
-properties? First, its worst-case regret is asymptotically the minimax one:
-$\sup_\theta\Rg_T(\pi_T)\le(1+o(1))\inf_\pi\sup_\theta\Rg_T(\pi)$ as $T\to\infty$. Second, for some constants $C$ and
-$T_0$, every $T\ge T_0$, every instance and every sub-optimal arm $a$,
-$\E[\Na aT]\le(\log T-\frac32\log\log T-\log\log\log T+C)/\Kinf a+1$. \mathree{} has the second property and is
-minimax only up to a constant factor. A positive answer would give a learner that cannot be improved at any of the
-first three orders, nor for the worst case.
+properties? First, its worst-case regret is asymptotically the minimax one,
+\begin{equation*}
+  \sup_\theta\Rg_T(\pi_T)\ \le\ (1+o(1))\inf_\pi\sup_\theta\Rg_T(\pi)\qquad\text{as }T\to\infty .
+\end{equation*}
+Second, for some constants $C$ and $T_0$, every $T\ge T_0$, every instance and every sub-optimal arm $a$,
+\begin{equation*}
+  \E[\Na aT]\ \le\ \frac{\log T-\frac32\log\log T-\log\log\log T+C}{\Kinf a}+1 .
+\end{equation*}
+\mathree{} has the second property and is minimax only up to a constant factor. A positive answer would give a
+learner that cannot be improved at any of the first three orders, nor for the worst case.
 \end{openquestion}
 
 \begin{openquestion}[The third order of anytime learners]\label{oq:anytime-third}
 \extends{D1, D2}
 For the Gaussian family, is there an anytime learner and a constant $C$ such that, for every $\theta\in\R^K$,
 every sub-optimal arm $a$ and every $t\ge3$,
-$\E_\theta[\Na at]\le(\log t-\frac12\log\log t-\log\log\log t+C)/\Kinf a+1$? Theorem~\ref{thm:main}(iv) shows that
-$-\log\log\log t$ cannot be improved on the windows $[\sqrt T,T]$. For the natural candidate (the level of \ucbr{}
-lowered by $\log\log\log t$), the decomposition of Lemma~\ref{lem:decomposition} needs a monotonicity that holds
-only with a defect.
+\begin{equation*}
+  \E_\theta[\Na at]\ \le\ \frac{\log t-\frac12\log\log t-\log\log\log t+C}{\Kinf a}+1\text{?}
+\end{equation*}
+Theorem~\ref{thm:main}(iv) shows that $-\log\log\log t$ cannot be improved on the windows $[\sqrt T,T]$. For the
+natural candidate (the level of \ucbr{} lowered by $\log\log\log t$), the decomposition of
+Lemma~\ref{lem:decomposition} needs a monotonicity that holds only with a defect.
 \end{openquestion}
 
 \begin{openquestion}[An index that is sub-UCB with universal constants]\label{oq:sub-ucb}
@@ -1275,8 +1289,9 @@ that they use: the model of stacks of
 rewards, an inequality of Lorden on the overshoot of a random walk, used for the normal cost of the
 indices of exponential families, and the Berry--Esseen inequality with an explicit constant, used for the
 failure probabilities of these indices. Textbook facts (Markov's, Jensen's and Ville's inequalities, Wald's
-identities, the inequality of L\'evy for symmetric random walks, Pinsker's inequality, Fubini's theorem)
-are used by name.
+identities, the inequality of L\'evy for symmetric random walks, the linear-boundary crossing probability
+$\Prob(\exists t\ge0: W_t\le-(a+bt))=e^{-2ab}$ for a standard Brownian motion and $a,b>0$, Pinsker's inequality,
+Fubini's theorem) are used by name.
 
 \paragraph{Notation used in the proofs} The proofs use the following notation, defined once here.
 \begin{itemize}
@@ -1349,7 +1364,7 @@ Appendices~\ref{sec:pf-hk} and~\ref{sec:pf-anytime}). These theorems are written
 $\Ka a(\E_\theta[\Na aT]-1)\le x$ is the bound $\E_\theta[\Na aT]\le x/\Kinf a+1$, and the same for $\ge$ and $>$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-\uses{thm:lower, thm:hk-upper, thm:anytime-upper, def:values}
+\uses{def:family, def:model, def:values, thm:lower, thm:hk-upper, thm:anytime-upper}
 \proves{thm:main}
 \emph{Setting.} $\Ac$ is a parameter set and $K\ge2$. Since $\Ac$ has a non-empty interior, we fix a segment
 \begin{equation*}
@@ -1679,7 +1694,7 @@ In the setting of Lemma~\ref{lem:maximal}, for every real $\bar n\ge1$,
 \paragraph{How large is the likelihood ratio once its iterated-logarithm growth is paid?}
 
 \begin{lemma}[Windowed Robbins mixture]\label{lem:robbins}
-\uses{def:family}
+\uses{def:family, lem:maximal}
 Let $W^-:=[w_-,w_+]\subset\Thi$ be a compact interval of length $|W^-|>0$, $0<v_-\le\min_{W^-}\psif''$,
 $v_+\ge\max_{W^-}\psif''$, $r:=v_+/v_-$, and $\lambda\in W^-$; let $\oaG n\lambda$ be the generalized likelihood
 ratio of Lemma~\ref{lem:maximal} on the window $W^-$.
@@ -1692,8 +1707,8 @@ ratio of Lemma~\ref{lem:maximal} on the window $W^-$.
   \begin{equation*}
     M_n:=\int_{W^-}\frac{d\Prob_\eta}{d\Prob_\lambda}\Big|_{\mathcal F_n}\varphi_{\sigma_1}(\eta-\lambda)\,d\eta .
   \end{equation*}
-  Then $(M_n)$ is a positive $\Prob_\lambda$-martingale with $\E M_n\le1$, and, on the event that the maximizer
-  of $\oaf_{\bar x_n}(\cdot;\lambda)$ over $W^-$ lies in $(w_-,w_+)$,
+  Then $(M_n)_{n\ge1}$ is a positive $\Prob_\lambda$-martingale with $\E M_n\le1$, and, for every $n\ge1$, on the
+  event that the maximizer of $\oaf_{\bar x_n}(\cdot;\lambda)$ over $W^-$ lies in $(w_-,w_+)$,
   \begin{equation}\label{eq:robbins-K1}
     M_n\ \ge\ p_1\Big(1+\frac{rn}{n_1}\Big)^{-1/2}\exp\Big(\oaG n\lambda\Big(1-\frac{n_1}{n}\Big)\Big).
   \end{equation}
@@ -2752,7 +2767,7 @@ budget of the class: the bound applies to classes whose budget exceeds $\log T-1
 \paragraph{What do the other arms cost when $K\ge3$?}
 
 \begin{lemma}[The ghost arms]\label{lem:ghosts}
-\uses{def:family, def:model}
+\uses{def:family, def:model, lem:stopping}
 \dt{s:1a-ghost}Let $K\ge3$, $T\ge3$, a learner with $K$ arms, a round $t\le T$, and
 \begin{equation*}
   \oarK:=(K-2)\Big(1+\frac{2\log T}{9v_-\wz^2}\Big),\qquad \oabK:=(K-2)\Big(\frac{v_+\wz^2}{8e^2}+\frac{r}{36e^2}\Big).
@@ -4247,6 +4262,7 @@ This proves~(ii). No step uses $K$, except $T\ge K$ for the forced pulls.
 
 \begin{proof}
 \uses{def:family}
+\proves{lem:glr-index}
 \emph{(i)} Let $h_x(t):=\psif(t)-tx$, a convex function with increasing derivative $\psif'(t)-x$. Then
 \begin{equation*}
   \oaf_x(t;\lambda)=h_x(\lambda)-h_x(t),\qquad\text{so}\qquad \RA(x;\lambda)=h_x(\lambda)-\min_{[a_1,\lambda]}h_x .
@@ -4301,6 +4317,7 @@ $\psif(\lamsA n)$ is the definition of $\zA n$. Finally,
 
 \begin{proof}
 \uses{def:family, lem:glr-index, cite:She11-be}
+\proves{lem:mills}
 \emph{Setting.} Fix $n$ and write $\lambda^\ast:=\lamsA n$ and $z:=\zA n$ in this proof; $\lambda^\ast\in\Ac$, so
 $\Pt{\lambda^\ast}$ exists.
 
@@ -4373,6 +4390,7 @@ Hence $\DA n\ge n(\theta-w)\ell/(nd)$. Moreover $\gamma=\theta-a_1=(\theta-w)+d$
 
 \begin{proof}
 \uses{def:family, lem:mills}
+\proves{lem:sum-failures}
 \emph{Setting.} If $w=a_1$ all the events are empty. Let $w>a_1$. Let $g:=\theta-w$ be the gap and $d:=w-a_1$ the
 distance from $w$ to the left end of $\Ac$. By~\eqref{eq:quad},
 \begin{equation*}
@@ -4411,6 +4429,7 @@ The sum of the two bounds is $\AFA e^{-\ell}\ell^{-3/2}$.
 
 \begin{proof}
 \uses{def:family, lem:glr-index}
+\proves{lem:blocks-kl}
 \emph{Idea.} On a block of counts, the event forces the likelihood ratio of a single alternative $\lambda_-$,
 chosen in advance, above $e^{\ell/(1+\eta)}$; Ville's inequality bounds this. Geometric blocks then give~(ii).
 
@@ -4457,6 +4476,7 @@ A union bound over the blocks gives~(ii).
 
 \begin{proof}
 \uses{def:family, lem:glr-index, lem:reduction, cite:Lor70-thm1}
+\proves{lem:normal-kl}
 \emph{Setting.} The samples $X_i$ of arm $a$ are i.i.d.\ of law $\Pt{\theta_a}$. Let $d:=w-\theta_a$. Let
 $I:=\Idiv{\theta_a}w$. Let
 \begin{equation*}
@@ -4998,7 +5018,7 @@ Lemma~\ref{lem:decomposition} gives the rest.
 \paragraph{How likely is a crossing of the raised boundary?}
 
 \begin{lemma}[Crossing of a raised boundary]\label{lem:raised-crossing}
-Let $\Sw n$ be a random walk with $\mathcal N(0,1)$ steps, $\ell>0$ and $\gamma>0$. Let $b:=\sqrt{2\ell}$,
+Let $\Sw n$ be a random walk with $\mathcal N(0,1)$ steps, $\vth\in(0,1]$, $\ell>0$ and $\gamma>0$. Let $b:=\sqrt{2\ell}$,
 $y:=b^2\gamma$ and $\upsilon:=b^2/(b^2+1)$. \dt{s:3-M}Let
 \begin{equation*}
   \Mth(\ell,y):=\min\Big\{\frac{\ell}{\vth+1}+2,\ \frac{4\ell^{1-\vth}}{y^2}+\frac{2^{\vth+2}\Gamma(2\vth+2)\,\ell}{y^{2\vth+2}}\Big\}.
@@ -6289,7 +6309,8 @@ its first exit below the minimum of the index of an optimal arm. This splits $\K
   \item the failures on the branch cost at most $31\kM Ke^{-\cM}$ for every gap (Lemma~\ref{lem:blocks}).
   \end{itemize}
 \end{itemize}
-Part~(i) follows the plan of MOSS \citep{AB09}, with a block bound for the branch (Lemma~\ref{lem:ma3-blocks}).
+Part~(i) follows the MOSS analysis of \citet[Chapter~9]{LS} (see also \citealp{AB09}), with a block bound for the
+branch (Lemma~\ref{lem:ma3-blocks}).
 Part~(ii) compares the two costs in three regimes of gaps. In the last column of the table, (i) and (ii) are the
 parts of Theorem~\ref{thm:ma3}.
 
@@ -6807,7 +6828,7 @@ Hence
 \uses{lem:2b-decomp, lem:ma3-tail, lem:ma3-normal}
 \proves{thm:ma3}
 \emph{Setting.} $K\ge2$, $\theta\in\R^K$, a sub-optimal arm $a$, and $\Delta:=\gp a$. We take $T$ larger than a
-threshold $T_0$, depending only on $K$ and the parameters, such that (M4) applies and the finitely many inequalities
+threshold $T_0\ge\max\{K,3\}$, depending only on $K$ and the parameters, such that (M4) applies and the finitely many inequalities
 marked ``($\log T$ large)'' below hold. Four quantities organise the proof:
 \begin{itemize}[nosep]
 \item $\eta:=1/\llog T$, the parameter of Lemma~\ref{lem:2b-decomp};
@@ -6838,7 +6859,7 @@ $\xi<(\log T)^{-1/2}$ (Step~5, tiny gaps). Step~6: conclusion.
 \begin{equation*}
   \mathcal E(\Delta):=(1-\eta)^{-2}\big[\tbF\,\tbchi((1-\eta)\xi)+31\kM Ke^{-\cM}\big]
 \end{equation*}
-\emph{is the failure cost.} We apply Lemma~\ref{lem:2b-decomp} with $\eta=1/\llog T$, and bound its two terms by
+\emph{is the failure cost.} We apply Lemma~\ref{lem:2b-decomp} (valid since $T\ge T_0\ge K$) with $\eta=1/\llog T$, and bound its two terms by
 Lemma~\ref{lem:ma3-tail}. By item~(o) of that lemma,
 \begin{equation*}
   \tbD_+\wedge\Delta\ \le\ (\tbDp)_+\wedge\Delta+(\tbDb)_+\wedge\Delta,\qquad
@@ -7181,7 +7202,7 @@ value on one block of the branch. Step~4: the sum over the blocks.
 
 \emph{Step 1: $B$ is concave and non-decreasing, and $\tilde\Lambda$ is non-increasing.} We have
 \begin{equation*}
-  h(s)\ =\ \min\Big\{\ell s,\ cs+s\log\Big(1+\frac{T}{\kM K s}\Big)\Big\}.
+  h(s)\ =\ \min\Big\{\ell s,\ \cM s+s\log\Big(1+\frac{T}{\kM K s}\Big)\Big\}.
 \end{equation*}
 The map $s\mapsto s\log(1+T/(\kM K s))$ is a perspective of the concave map $y\mapsto\log(1+y)$, hence
 concave. It is non-decreasing, since its derivative is $\log(1+y)-y/(1+y)\ge0$, with $y:=T/(\kM K s)$. A
@@ -7338,25 +7359,30 @@ integral is at most $e^{-1/4}$.
 \emph{Step 1: the event lies below $q$.} If $n\in[m,M]$ and $\hat\mu_n+\sqrt{2G(n)/n}<\theta_0-x$, then
 $\hat\mu_n<q$, because $G(n)/n\ge G(M)/M$ ($G$ is non-increasing and $n\le M$).
 
-\emph{Step 2: the likelihood ratio.} Let
+\emph{Step 2: the likelihood ratio.} Consider the likelihood ratio of $\mathcal N(q,1)$ to $\mathcal N(\theta_0,1)$ on
+$\mathcal F_n$,
 \begin{equation*}
-  \mathcal L_n:=\exp\Big((q-\theta_0)\,n(\hat\mu_n-\theta_0)-\frac{n(q-\theta_0)^2}{2}\Big),
+  \frac{d\mathcal N(q,1)}{d\mathcal N(\theta_0,1)}\Big|_{\mathcal F_n}\ =\
+  \exp\Big((q-\theta_0)\,n(\hat\mu_n-\theta_0)-\frac{n(q-\theta_0)^2}{2}\Big),
 \end{equation*}
-the likelihood ratio of $\mathcal N(q,1)$ to $\mathcal N(\theta_0,1)$, a positive martingale of mean $1$. Its
-logarithm is affine in $\hat\mu_n$, with slope $n(q-\theta_0)<0$, and equals $n(q-\theta_0)^2/2$ at $\hat\mu_n=q$.
-So, for $n\ge m$, $\hat\mu_n<q$ implies $\mathcal L_n>e^{m(q-\theta_0)^2/2}$.
+a positive martingale of mean $1$. Its logarithm is affine in $\hat\mu_n$, with slope $n(q-\theta_0)<0$, and equals
+$n(q-\theta_0)^2/2$ at $\hat\mu_n=q$. So, for $n\ge m$, $\hat\mu_n<q$ implies that this likelihood ratio exceeds
+$e^{m(q-\theta_0)^2/2}$.
 
 \emph{Step 3: Ville's inequality.} By Steps~1 and~2,
 \begin{align*}
   &\Prob\Big(\exists n\in[m,M]\cap\Nat:\ \hat\mu_n+\sqrt{2G(n)/n}<\theta_0-x\Big)\\
-  &\qquad\le\Prob\big(\exists n\ge m:\ \mathcal L_n\ge e^{m(q-\theta_0)^2/2}\big)
+  &\qquad\le\Prob\Big(\exists n\ge m:\ \frac{d\mathcal N(q,1)}{d\mathcal N(\theta_0,1)}\Big|_{\mathcal F_n}\ge e^{m(q-\theta_0)^2/2}\Big)
      && \text{(Steps~1--2)}\\
   &\qquad\le e^{-m(q-\theta_0)^2/2}
      && \text{(Ville's inequality)}\\
   &\qquad\le\exp\Big(-\frac mM\,G(M)-\frac{mx^2}{2}\Big)
      && \text{(see below)}.
 \end{align*}
-The last line holds since $(q-\theta_0)^2/2=(x+\sqrt{2G(M)/M})^2/2\ge x^2/2+G(M)/M$.
+The last line holds because
+\begin{equation*}
+  \frac{(q-\theta_0)^2}{2}\ =\ \frac12\Big(x+\sqrt{\frac{2G(M)}{M}}\Big)^2\ \ge\ \frac{x^2}{2}+\frac{G(M)}{M} .
+\end{equation*}
 \end{proof}
 
 \subsection{Proof of Lemma~\ref{lem:ma3-tail}}\label{sec:2b-pf-tail}
@@ -7754,7 +7780,7 @@ Lipschitz in each coordinate, with the constant $T^{3/2}/2$.
 \noindent\emph{Role.} It makes the sets of the proof of Theorem~\ref{thm:sc} closed.
 
 \begin{proof}
-\uses{def:family, def:model, cite:INC-P007-lem:stack}
+\uses{def:family, def:model, cite:INC-P007-lem:stack, lem:stack-U}
 \emph{Step 1: the count is a bounded function of the first $T$ samples.} In the model of stacks
 (Lemma~\ref{cite:INC-P007-lem:stack}), the arm of round $t+1$ is a measurable function of $U$ and of
 $(X_{j,s})_{s\le\Na jt}$, $j\le K$, and $\Na jt\le t$. By induction on $t$, there is a measurable $F$ with
@@ -8552,8 +8578,8 @@ $\ell_{\mathrm C}\ge1$ and
 \emph{Part (iii), Step 2: the gluing.} Let $(\pi'_T)\in\SC C(\Ac')$, and let $\tilde\pi_T:=\pi'_T$ for $2\le T<T'$ and
 $\tilde\pi_T:=\pi_T$ for $T\ge T'$. The class $\SC C$ is a condition horizon by horizon, so $(\tilde\pi_T)\in\SC C(\Ac')$
 by Step~1. The pointwise bound~\eqref{eq:pointwise} concerns large horizons only, at which $\tilde\pi_T=\pi_T$; by
-Proposition~\ref{prop:fixed}(i) (\emph{pointwise bounds of \ucbc}) with $\beta=5/2$, it holds with $c=-5/2$ at every
-$\theta\in(\Ac')^K$ and every sub-optimal $a$ (with $C':=1-\kappa$). This proves~(iii).
+Proposition~\ref{prop:fixed}(i) (\emph{pointwise bounds of \ucbc}) with $\beta=5/2$, it holds with $c=-5/2$ and
+constant $1-\kappa$ at every $\theta\in(\Ac')^K$ and every sub-optimal $a$. This proves~(iii).
 
 \emph{Part (iv), Step 1: the level.} Let $\kappa\in\R$, $\lmin\ge\max\{1,1-\kappa\}$, and $\lev$ the
 level~\eqref{eq:level} with $\beta=3/2$. Let
@@ -8581,10 +8607,11 @@ $\RT_T(\Delta)$ in Lemma~\ref{lem:3-pointwise} are bounded in $T$.
   and $\Phib(\blev s)\le\varphi(\blev s)$ as $\blev s\ge1$. By~\eqref{eq:3-phi} and $\blev s\ge\sqrt{\log s}$, for
   $s\ge s_0$ the term of $s$ satisfies
   \begin{equation*}
-    \Phib(\blev s)\,e^{-\blev s\Delta/2}\,\hone(\blev s\Delta)\ \le\ \frac{\hone(\sqrt2\Delta)\,e^\kappa}{\sqrt{2\pi}}\cdot\frac{f(\log s)}s,
+    \Phib(\blev s)\,e^{-\blev s\Delta/2}\,\hone(\blev s\Delta)\ \le\ \frac{\hone(\sqrt2\Delta)\,e^\kappa}{\sqrt{2\pi}}\cdot\frac{(\log s)^{3/2}e^{-(\Delta/2)\sqrt{\log s}}}s.
   \end{equation*}
-  where $f(u):=u^{3/2}e^{-(\Delta/2)\sqrt u}$. Since $f'/f\le1$ on $[2,\infty)$, the series is at most finitely
-  many terms plus the integral $\int_1^\infty f(u)\,du$, which is finite.
+  Since the logarithmic derivative of $u\mapsto u^{3/2}e^{-(\Delta/2)\sqrt u}$ is $\frac{3}{2u}-\frac{\Delta}{4\sqrt u}\le1$
+  on $[2,\infty)$, the series is at most finitely many terms plus the finite integral
+  $\int_1^\infty u^{3/2}e^{-(\Delta/2)\sqrt u}\,du$.
 \item \emph{Second sum.} $\pstc\le1$ (Lemma~\ref{lem:3-pstar}) and $\blev s=O(\sqrt{\log s})$, so
   $\sqrt s\Delta/2-\blev s\ge\sqrt s\Delta/4$ for $s$ large enough (depending on $\Delta$), and
   $\Phib(\sqrt s\Delta/4)\le e^{-s\Delta^2/32}$ is summable.
@@ -8600,8 +8627,7 @@ $\RT_T(\Delta)$ in Lemma~\ref{lem:3-pointwise} are bounded in $T$.
 Each term is finite for every $T$, so $\sup_{n\ge2}\RT_n(\Delta)<\infty$. For $T$ large enough that the floor is
 inactive, $\lev(T)=\log T-\frac32\llog T-\kappa$, and Lemma~\ref{lem:3-pointwise} gives
 \begin{equation*}
-  \Ka a\big(\E\Na aT-1\big)\ \le\ \log T-\frac32\llog T+C',\qquad\text{where}\quad
-  C':=\frac12-\kappa+\sup_{n\ge2}\RT_n(\Delta).
+  \Ka a\big(\E\Na aT-1\big)\ \le\ \log T-\frac32\llog T+\frac12-\kappa+\sup_{n\ge2}\RT_n(\Delta) .
 \end{equation*}
 This is the pointwise bound~\eqref{eq:pointwise} with $c=-3/2$ at every instance and every sub-optimal arm.
 
@@ -8743,11 +8769,12 @@ where $\Gamma$ is the Gamma function. We use the following notation for the leve
     \tbnr:=\frac{c_0\log T}{\log T-\ell_{\mathrm C}} .
   \end{equation*}
 \end{itemize}
-When $c_0\log T\ge\log T-\ell_{\mathrm C}$, $b_{\mathrm C}\le b_n\le b_1=\sqrt{2\log T}$.
+When $T\ge3$ and $c_0\log T\ge\log T-\ell_{\mathrm C}$, one has $\ell_{\mathrm C}<\log T$ and $b_{\mathrm C}\le b_n\le b_1=\sqrt{2\log T}$.
 
 \paragraph{Skeleton of the proof} The level of \ucbp{} depends on the count only, so its index
 $\hat\mu_{k,n}+b_n/\sqrt n$ is frozen, and the decomposition~\eqref{eq:2b-fixed-dec} of the proof of
-Proposition~\ref{prop:fixed}(i), which uses only Lemma~\ref{lem:reduction} and holds for every frozen index, applies.
+Proposition~\ref{prop:fixed}(i), which uses only Lemma~\ref{lem:reduction} and holds for every frozen index, applies
+for $T\ge K$ (the case $T<K$ follows directly from the forced pulls).
 Here $\Delta:=\gp a$, $\tauA a{\cdot}$ is the exit time of arm $a$, and $D'$ is the fall of the index of an optimal arm:
 \begin{equation*}
   D':=\max_{k\le T}\Big(-\frac{S'_k}k-\frac{b_k}{\sqrt k}\Big).
@@ -8768,7 +8795,7 @@ The three terms behave as follows.
 
 \begin{lemma}[Normal term of \texttt{UCB-P}]\label{lem:2b-pn}
 \uses{def:model}
-Assume
+Let $p\ge0$, $\kappa\ge2$, $c_0\in(0,1/500]$ and $T\ge3$, so that $\ell_{\mathrm C}<\log T$. Assume
 \begin{gather*}
   \ell_{\mathrm C}\ge\max\{78,\log T/2\},\qquad c_0\log T\ge\log T-\ell_{\mathrm C},\qquad
   \frac{1+\sqrt{2\log T}}{b_{\mathrm C}}\le1.1,\\
@@ -8781,7 +8808,8 @@ $\frac12$ nat.
 
 \begin{lemma}[Failure term of \texttt{UCB-P}]\label{lem:2b-pf}
 \uses{def:model, lem:2b-gauss}
-Assume $\ell_{\mathrm C}\ge\log T/2$ and $\tbnr\ge2$. Then, for every $\Delta>0$,
+Let $p\ge0$, $\kappa\ge2$, $c_0>0$ and $T\ge3$, so that $\ell_{\mathrm C}<\log T$. Assume $\ell_{\mathrm C}\ge\log T/2$
+and $\tbnr\ge2$. Then, for every $\Delta>0$,
 \begin{equation*}
   \mathcal E(\Delta)\ \le\ \frac{4}{\sqrt{2\pi}\,b_{\mathrm C}^3}+B_F\,\Delta^{-p}.
 \end{equation*}
@@ -8796,7 +8824,8 @@ pays exactly the failures at the counts $k\asymp\log T$.
 $\Delta=\gp a$.\\
 \emph{Goal.} $\Ka a(\E\Na aT-1)\le\log T-(\frac32+p)\llog T+B_F\Delta^{-p}$ for $T\ge T_0(p,\kappa,c_0)$.
 
-\emph{The partial term.} We first bound its exit factor, using $b_n\le b_1\le\sqrt{2\log T}$:
+\emph{Step 1: the partial term.} For $T\ge3$ with $\ell_{\mathrm C}\ge\log T/2$ and $c_0\log T\ge\log T-\ell_{\mathrm C}$,
+we bound the exit factor using $b_n\le b_1=\sqrt{2\log T}$:
 \begin{align*}
   \frac{\Delta^2}{2}\Big(\E\tauA a{\ths-\tfrac\Delta2}-1\Big)
   &\ \le\ \frac{\Delta^2}{2}\sum_{n\ge1}\Phib\big(\tfrac{\sqrt n\Delta}{2}-b_1\big)
@@ -8814,18 +8843,27 @@ Lemma~\ref{lem:2b-gauss}(c) then gives
 \end{equation}
 a bound that is $O((\log T)^{p+4}/T)$ and free of $\Delta$.
 
-\emph{Conclusion.} Since $\ell_{\mathrm C}\sim\log T$, $\log T-\ell_{\mathrm C}=O(\llog T)$ and $\tbnr\to\infty$, there is
-$T_0=T_0(p,\kappa,c_0)$ such that, for $T\ge T_0$, the assumptions of Lemmas~\ref{lem:2b-pn} and~\ref{lem:2b-pf} hold
-and the right-hand side of~\eqref{eq:2b-partial} plus $4/(\sqrt{2\pi}\,b_{\mathrm C}^3)$ is at most $\frac12$. Then, for
-every instance and every sub-optimal arm $a$,
-\begin{align*}
-  &\Ka a\big(\E\Na aT-1\big)\\
-  &\qquad\le(\ell_{\mathrm C}+1)+\frac12+B_F\gp a^{-p}
-     && \text{(\eqref{eq:2b-fixed-dec}, Lemmas~\ref{lem:2b-pn}, \ref{lem:2b-pf}, \eqref{eq:2b-partial})}\\
-  &\qquad=\log T-\Big(\frac32+p\Big)\llog T-\kappa+\frac32+B_F\gp a^{-p}\\
-  &\qquad\le\log T-\Big(\frac32+p\Big)\llog T+B_F\gp a^{-p}
-     && \text{($\kappa\ge2$)}.
-\end{align*}
+\emph{Step 2: choice of $T_0$ and conclusion.} Since $\ell_{\mathrm C}\sim\log T$, $\log T-\ell_{\mathrm C}=O(\llog T)$
+and $\tbnr\to\infty$, there is $T_0=T_0(p,\kappa,c_0)\ge3$ such that, for every $T\ge T_0$, the assumptions of
+Lemmas~\ref{lem:2b-pn} and~\ref{lem:2b-pf} hold and the right-hand side of~\eqref{eq:2b-partial} plus
+$4/(\sqrt{2\pi}\,b_{\mathrm C}^3)$ is at most $\frac12$. Fix $T\ge T_0$, an instance and a sub-optimal arm $a$.
+\begin{itemize}[nosep]
+\item If $T<K$, then the forced pulls give $\Na aT\le1$, so $\Ka a(\E\Na aT-1)\le0$. Since $\ell_{\mathrm C}>0$,
+  $\kappa\ge2$ and $B_F\gp a^{-p}>0$,
+  \begin{equation*}
+    \Ka a\big(\E\Na aT-1\big)\ \le\ 0\ <\ \ell_{\mathrm C}+\kappa+B_F\gp a^{-p}
+    \ =\ \log T-\Big(\frac32+p\Big)\llog T+B_F\gp a^{-p}.
+  \end{equation*}
+\item If $T\ge K$, then~\eqref{eq:2b-fixed-dec} applies (Lemma~\ref{lem:reduction}), and
+  \begin{align*}
+    &\Ka a\big(\E\Na aT-1\big)\\
+    &\qquad\le(\ell_{\mathrm C}+1)+\frac12+B_F\gp a^{-p}
+       && \text{(\eqref{eq:2b-fixed-dec}, Lemmas~\ref{lem:2b-pn}, \ref{lem:2b-pf}, \eqref{eq:2b-partial})}\\
+    &\qquad=\log T-\Big(\frac32+p\Big)\llog T-\kappa+\frac32+B_F\gp a^{-p}\\
+    &\qquad\le\log T-\Big(\frac32+p\Big)\llog T+B_F\gp a^{-p}
+       && \text{($\kappa\ge2$)}.
+  \end{align*}
+\end{itemize}
 This is the definition of $\Cp_{T_0}(-3/2-p,p,B_F)$ (Definition~\ref{def:price}).
 \end{proof}
 
@@ -8876,8 +8914,8 @@ so $b_{\hat k}$ is a non-increasing bounded function of $Z$, and $\E[Zb_{\hat k}
   \mathcal N
   &\ \le\ \E\Big[\frac{(Z+b_{\hat k})^2}2\Big]-\E[\mathrm{pen}] && \text{(Steps~1 and~2)}\notag\\
   &\ =\ \frac{\E Z^2}2+\E[Zb_{\hat k}]+\E\Big[\frac{b_{\hat k}^2}2\Big]-\E[\mathrm{pen}]\notag\\
-  &\ \le\ \frac12+\ell_{\mathrm C}+\E\big[\lambda_{\hat k}-\ell_{\mathrm C}\big]-\E[\mathrm{pen}]
-     && \text{($\E[Zb_{\hat k}]\le0$, $b_{\hat k}^2/2=\lambda_{\hat k}$)}.\label{eq:2b-pn1}
+  &\ \le\ \frac12+\ell_{\mathrm C}+\E\big[\Lambda_{\hat k}-\ell_{\mathrm C}\big]-\E[\mathrm{pen}]
+     && \text{($\E[Zb_{\hat k}]\le0$, $b_{\hat k}^2/2=\Lambda_{\hat k}$)}.\label{eq:2b-pn1}
 \end{align}
 
 \emph{Step 4: we show that the raise at the exit is at most $16c_0y$, except on a small event.} On
@@ -8889,17 +8927,17 @@ $\{Z\ge-b_{\mathrm C}/2\}$ (contained in $\{Z>-\sqrt{2\log T}\}$), $\sqrt\sigma\
 \item If moreover $k_Z\ge1$: $\sigma\ge1$, so $k_Z\ge\sigma/2\ge\ell_{\mathrm C}/(8y)$, and, as
   $\ell_{\mathrm C}\ge\log T/2$,
   \begin{equation*}
-    \lambda_{\hat k}-\ell_{\mathrm C}\ \le\ \frac{c_0\log T}{k_Z}\ \le\ \frac{8c_0y\log T}{\ell_{\mathrm C}}\ \le\ 16c_0y .
+    \Lambda_{\hat k}-\ell_{\mathrm C}\ \le\ \frac{c_0\log T}{k_Z}\ \le\ \frac{8c_0y\log T}{\ell_{\mathrm C}}\ \le\ 16c_0y .
   \end{equation*}
 \item If $k_Z=0$: $\sigma<1$, so $y>\ell_{\mathrm C}/4$.
 \end{itemize}
-Elsewhere $\lambda_{\hat k}-\ell_{\mathrm C}\le\log T-\ell_{\mathrm C}$, and
+Elsewhere $\Lambda_{\hat k}-\ell_{\mathrm C}\le\log T-\ell_{\mathrm C}$, and
 \begin{equation*}
   \Prob(Z<-b_{\mathrm C}/2)\ \le\ \frac{e^{-b_{\mathrm C}^2/8}}2\ =\ \frac{e^{-\ell_{\mathrm C}/4}}2 .
 \end{equation*}
 Hence
 \begin{equation}\label{eq:2b-pn2}
-  \E\big[\lambda_{\hat k}-\ell_{\mathrm C}\big]\ \le\ \min\{\log T-\ell_{\mathrm C},16c_0y\}
+  \E\big[\Lambda_{\hat k}-\ell_{\mathrm C}\big]\ \le\ \min\{\log T-\ell_{\mathrm C},16c_0y\}
   +(\log T-\ell_{\mathrm C})\,\ind\{y>\ell_{\mathrm C}/4\}+(\log T-\ell_{\mathrm C})\,\frac{e^{-\ell_{\mathrm C}/4}}2 .
 \end{equation}
 
@@ -8979,14 +9017,14 @@ so, by a union bound over $k$,
 
 \emph{Step 2: two regimes of counts.} By the definition of $\ell_{\mathrm C}$,
 \begin{equation*}
-  T\varphi(b_k)\ =\ \frac{e^{\log T-\lambda_k}}{\sqrt{2\pi}}\ =\ \frac{e^{\kappa}(\log T)^{3/2+p}\,e^{-(\lambda_k-\ell_{\mathrm C})}}{\sqrt{2\pi}} .
+  T\varphi(b_k)\ =\ \frac{e^{\log T-\Lambda_k}}{\sqrt{2\pi}}\ =\ \frac{e^{\kappa}(\log T)^{3/2+p}\,e^{-(\Lambda_k-\ell_{\mathrm C})}}{\sqrt{2\pi}} .
 \end{equation*}
 \begin{itemize}[nosep]
-\item For $k\le\tbnr$: $\lambda_k=\log T$ and $T\varphi(b_k)=1/\sqrt{2\pi}$.
-\item For $k>\tbnr$: $\lambda_k-\ell_{\mathrm C}=c_0\log T/k$, and, since $v^qe^{-v}\le(q/e)^q$ for $v>0$ (with
+\item For $k\le\tbnr$: $\Lambda_k=\log T$ and $T\varphi(b_k)=1/\sqrt{2\pi}$.
+\item For $k>\tbnr$: $\Lambda_k-\ell_{\mathrm C}=c_0\log T/k$, and, since $v^qe^{-v}\le(q/e)^q$ for $v>0$ (with
   $(q/e)^q:=1$ if $q=0$),
   \begin{equation*}
-    e^{-(\lambda_k-\ell_{\mathrm C})}\ \le\ \Big(\frac qe\Big)^q\Big(\frac k{c_0\log T}\Big)^q .
+    e^{-(\Lambda_k-\ell_{\mathrm C})}\ \le\ \Big(\frac qe\Big)^q\Big(\frac k{c_0\log T}\Big)^q .
   \end{equation*}
 \end{itemize}
 Hence
@@ -9119,16 +9157,23 @@ For each technique of the proofs, where it is used and the earliest source we fo
   (Theorem~\ref{thm:sc}): the form of the statement is that of Le Cam's theorem on superefficiency, as reported by
   \citet[Section~2]{Vov09}; the argument is written here.
 \item \emph{Reduction of frozen indices to the exit time below the minimum of the optimal index}
-  (Lemma~\ref{lem:reduction}): the conditioning on this minimum is in \citet{RZ24}; the form for every $K$ and every
-  frozen index is written here.
+  (Lemma~\ref{lem:reduction}): reducing the pulls of a sub-optimal arm to the running minimum of the optimal arm's
+  index is used for MOSS in \citet[Theorem~9.1 and Lemma~9.3]{LS}; the explicit conditioning on this minimum via
+  independent reward stacks is in \citet[Theorem~1]{RZ24}; the form for every $K$ and every frozen index is written
+  here.
 \item \emph{Crossing bounds at the precision of the ratio of Mills} (Lemmas~\ref{lem:crossing} and~\ref{lem:mills}):
   item (i) of Lemma~\ref{lem:crossing} is \citet[Lemma~8]{RZ24}; an upper bound of the same order on the crossing
-  probability, for exponential families, is \citet[Theorem~1(ii)]{Lai87}; the exact identity by tilting is written
-  here.
+  probability, for exponential families, is \citet[Theorem~1(ii)]{Lai87}. Sharp large-deviation tail bounds obtained
+  by exponential tilting (see also \citealp{Ess32}) combined with a normal approximation on the tilted law are
+  classical in large-deviation theory (see also \citealp{BR60}); the non-asymptotic identity for the restricted
+  generalized likelihood ratio index of Lemma~\ref{lem:mills} is written here.
 \item \emph{Overshoot of a random walk} (normal costs of the indices of exponential families): \citet[Theorem~1]{Lor70}.
 \item \emph{Berry--Esseen with an explicit constant}: \citet[Corollary~1]{She11}.
-\item \emph{Levels of the type of MOSS and their blocks} (\mathree): \citet{AB09}; the crossing bound on blocks
-  where a concave boundary is above its chord (Lemma~\ref{lem:blocks}) is written here.
+\item \emph{Levels of the type of MOSS and their blocks} (\mathree): the MOSS index is \citet[Figure~3]{AB09} and
+  its block analysis is presented in \citet[Chapter~9]{LS} (see also \citealp{AB09}). In Lemma~\ref{lem:blocks}, the
+  Brownian linear-boundary crossing probability $e^{-2ab}$ is classical (see also \citealp{Doo49}), and approximating
+  curved or concave Brownian boundaries by linear bounds is a standard device in sequential analysis (see also
+  \citealp{RS70} and \citealp{Ler86}); the geometric-block bound tailored to the MOSS branch is written here.
 \item \emph{Decomposition pull by pull for levels that depend on the round, and the raise at small counts}
   (Lemmas~\ref{lem:decomposition}--\ref{lem:normal-raised}): written here; levels that decrease with the count, of
   the form $\log(N/n)+\xi\log\log(N/n)$ for the horizon $N$ and the count $n$, go back to

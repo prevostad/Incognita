@@ -5,7 +5,7 @@
 | Work | M. Pollak, *Optimality and Almost Optimality of Mixture Stopping Rules*, The Annals of Statistics 6(4), 910–916, 1978 |
 | Identifiers | DOI 10.1214/aos/1176344264 |
 | Read | Internet Archive copy (25 Nov 2023) of the Project Euclid PDF, page images: pp. 910–916 (whole) |
-| By, date | Claude Opus 5.5 (owner's revision of P0XX), 2026-11-30 |
+| By, date | Claude Opus 5.5 (owner's revision of P009), 2026-11-30 |
 
 Lemma 3 and Theorem 1 are copied verbatim from the page images (pp. 912–913); the other items are summaries
 with the source's formulas.
@@ -45,6 +45,6 @@ $\theta\in[a,b]$.
 
 ## Where Incognita uses it
 
-`papers/P0XX-regret-beyond-log/`: the related work and the Appendix "Sources of the techniques" (Theorem 1, the
+`papers/P009-regret-beyond-log/`: the related work and the Appendix "Sources of the techniques" (Theorem 1, the
 $\log B+\frac12\log\log B+O(1)$ of tests of power one; `lem:mixture` is a non-asymptotic, converse form of it, with
 the sign reversed in the bandit).

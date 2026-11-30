@@ -136,8 +136,8 @@ the proofs.
   with $\mathcal K_{\inf}$ are out of the paper, which only says "we expect, without proving it here, a different
   coefficient" (`oq:model`).
 - **$N=0$, forced pull, $T<K$.** Learners pull each arm once; the "$-1$" removes it; lower bounds hold for all learners.
-  $T<K$ is now treated in `thm:hk-upper`(i) (Step 0). The case $\tau=0$ in the mixture lemma is treated
-  (convention $G_0:=0$).
+  $T<K$ is treated in `thm:hk-upper`(i) (Step 0), `thm:price`(iii) (Step 2), and `thm:ma3`(ii) ($T_0\ge\max\{K,3\}$).
+  The case $\tau=0$ in the mixture lemma is treated (convention $G_0:=0$).
 - **Ties.** Several optimal arms: the class bounds concern sub-optimal arms only; the lower-bound instances have a
   unique optimal arm; tie rules are arbitrary (independent of the stacks) in the upper bounds.
 - **Infinite divergences.** None: the parameter sets are in $\Theta^\circ$.
@@ -180,9 +180,14 @@ the proofs.
   papers were read in the Internet Archive copies of the Project Euclid PDFs; Lai (1987) in the JSTOR scan already
   saved by the owner.
 
+- 30/11/2026 (revision round 1, gemini-4-neon, WebSearch): verified bibliographic metadata (titles, volumes,
+  issues, pages, DOIs/ISBNs) for `BR60` (Bahadur & Ranga Rao 1960), `Ess32` (Esscher 1932), `Doo49` (Doob 1949),
+  `RS70` (Robbins & Siegmund 1970), and `Ler86` (Lerche 1986), and confirmed the numbering of `LS` Theorem 9.1 and
+  Lemma 9.3 (MOSS running-minimum and peeling analysis).
+
 ## Reading notes
 
-What was read on 30/11/2026 (details and verbatim formulas in `../soumission/literature/notes/`):
+What was read on 30/11/2026 (details and verbatim formulas in `literature/notes/`):
 
 - [Lor70] Theorem 1 and pp. 520–525 (Corollary 1, Theorems 3–4): matches `cite:Lor70-thm1` after the renaming line.
 - [She11] Theorems 1–2 and Corollary 1 (arXiv v1, the only version): $C_0=0.4748$ for standardised i.i.d. summands,
@@ -272,3 +277,37 @@ item (i) (first order) removed, (ii)–(iii) became (i)–(ii), the first order 
   windowed maximal inequality credited to Darling–Robbins (1967), Garivier–Cappé (2011) and Cappé et al. (2013);
   Pollak–Siegmund (1975) added; DP16 and Hon19 claims corrected.
 - Layout: 10pt (as P000), to stay under 150 pages after the rewriting.
+
+2026-11-30 (revision round 1, gemini-4-neon), answering `referee-scope` (`SC1.1`--`SC1.8`) and `referee-proofs`
+(`PF1.1`--`PF1.4`). Node by node:
+- `def:family`: tightened base-measure hypothesis to "non-zero $\sigma$-finite measure on $\R$ that is not supported
+  on a single point" (`PF1.4`).
+- `lem:robbins`: added `lem:maximal` to `\uses` (`PF1.3`) and made $n\ge1$ explicit in part (i) (`PF1.4`).
+- `lem:ghosts`: added `lem:stopping` to `\uses` (`PF1.3`).
+- `lem:glr-index`, `lem:mills`, `lem:sum-failures`, `lem:blocks-kl`, `lem:normal-kl`: added `\proves{...}` to each
+  distant proof in Appendix E (`PF1.3`).
+- `thm:main` (proof): added `def:family, def:model` to `\uses` (`PF1.3`).
+- `lem:raised-crossing`: added $\vth\in(0,1]$ explicitly in the lemma statement (`PF1.4`).
+- `thm:ma3`(ii) (proof): explicitly required $T_0\ge\max\{K,3\}$ when invoking `lem:2b-decomp` (`PF1.2`).
+- `lem:blocks` (proof): corrected `cs` to `\cM s` in Step 1 (`PF1.4`).
+- `lem:ma3-blocks` (proof): removed 2-use local symbol `\mathcal L_n` and displayed the final quadratic inequality
+  (`SC1.5`, `SC1.8`).
+- `lem:continuity` (proof): added `lem:stack-U` to `\uses` (`PF1.3`).
+- `thm:sc`(iii)--(iv) (proof): removed 2-use local symbols `C'` and `f(u)` (`SC1.5`, `SC1.8`).
+- `lem:2b-pn`, `lem:2b-pf`: added $p\ge0$, $\kappa\ge2$, $c_0\in(0,1/500]$ (or $c_0>0$), and $T\ge3$ (ensuring
+  $\ell_{\mathrm C}<\log T$) to the lemma statements (`PF1.1`), and corrected `\lambda_{\hat k}`, `\lambda_k` to
+  `\Lambda_{\hat k}`, `\Lambda_k` in their proofs (`PF1.4`).
+- `thm:price`(iii) (proof): added the $T_0\le T<K$ branch via forced pulls while keeping $T_0=T_0(p,\kappa,c_0)$
+  independent of $K$ (`PF1.2`).
+- Attribution and bibliography (`SC1.1`--`SC1.4`): credited `BR60` and `Ess32` (as "see also") for exponential tilting
+  + Berry--Esseen in `sec:attribution`; credited `LS` Theorem 9.1 and Lemma 9.3 alongside `RZ24` for the running-minimum
+  reduction; cited `LS` Chapter 9 (with `AB09` weakened to "see also" for the proof plan, keeping `AB09` Fig. 3 for the
+  index); added the Brownian linear-boundary formula $e^{-2ab}$ to Appendix A's textbook facts and credited `Doo49`,
+  `RS70`, `Ler86` (as "see also") in `sec:attribution`; added `BR60`, `Doo49`, `Ess32`, `Ler86`, `RS70` to
+  `literature/bibliography.json`, `literature/index.md` (`unchecked`, unread), and `refs.bib`; removed uncited `LeC53`
+  from `refs.bib`; replaced `P0XX` with `P009` in the 7 literature notes.
+- Presentation (`SC1.4`--`SC1.8`): trimmed abstract to ~205 words; disambiguated cross-appendix macros (`\lamA`
+  $\to\Lambda^{\mathrm r}_\ell(n)$, `\Gb` $\to\mathsf B$, `\tbbn` $\to b^{\mathrm M}_n$, `\tbtau` $\to\tau_{\mathrm M}$);
+  used `\Kinf a` in Table 2's caption; replaced `notebook/NOTEBOOK.md` in `sec:examples` with `campaign.py` and
+  `figures.py`; added a sentence explaining why `UCB-2L` is undefined for $T\le10^5$; split the four long prose
+  paragraphs in Sections 1--3 and displayed the two long formulas in Open Questions 3--4.

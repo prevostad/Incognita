@@ -5,7 +5,7 @@
 | Work | S. Agrawal, A. Ram, A. Ramdas, *On Stopping Times of Power-one Sequential Tests: Tight Lower and Upper Bounds*, arXiv preprint, 2025 (v2 2026) |
 | Identifiers | arXiv 2504.19952 (v1 28 Apr 2025, by S. Agrawal and A. Ramdas; v2 17 Aug 2026, three authors, "57 pages, 1 figure"; no journal-ref) |
 | Read | arXiv v2 PDF, page images: pp. 1–14, 24–29; v1 pp. 1, 5–12 (for the differences); appendices B and pp. 15–23, 30–57 of v2 not read |
-| By, date | Claude Opus 5.5 (owner's revision of P0XX), 2026-11-30; Sections 1–3 and 6 of v1/v2 earlier by the owner's agents (26/11/2026) |
+| By, date | Claude Opus 5.5 (owner's revision of P009), 2026-11-30; Sections 1–3 and 6 of v1/v2 earlier by the owner's agents (26/11/2026) |
 
 The definitions of p. 8, (6), Theorem 3.2 and Lemmas 3.4 and 3.6 are copied verbatim from the page images of v2
 (pp. 8, 11–12); the other items are summaries.
@@ -53,6 +53,6 @@ by Lemma 3.4 (a single-alternative change of measure, proved by data processing,
 
 ## Where Incognita uses it
 
-`papers/P0XX-regret-beyond-log/`: related work, Table of the Appendix "Sources of the techniques" (a sum of
+`papers/P009-regret-beyond-log/`: related work, Table of the Appendix "Sources of the techniques" (a sum of
 one-alternative changes of measure over disjoint scales, close to the anytime argument of `thm:lower`(ii), with an
 exponent $2\lambda$ and no factor $\sqrt\lambda$).

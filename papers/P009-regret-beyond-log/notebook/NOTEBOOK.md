@@ -104,3 +104,46 @@ Answers to the reports `scope.md`, `proofs_1.md`, `proofs_2.md` (kept outside th
 
 Not done: SC1.13 (simulations of UCB-2L, KL-UCB_A, KL-UCB-R_A and of a Bernoulli family): a new campaign on the
 server, not run in this revision.
+
+## 2026-11-30 — revision round 1 (revise, gemini-4-neon)
+
+Answered all defects from `referee-scope` (`SC1.1`--`SC1.8`) and `referee-proofs` (`PF1.1`--`PF1.4`) on head `4dfbd256322f`:
+
+- **PF1.1 (G) — fixed:** Added $p\ge0$, $\kappa\ge2$, $c_0\in(0,1/500]$ (resp. $c_0>0$), and $T\ge3$ (giving
+  $\ell_{\mathrm C}<\log T$) to `lem:2b-pn` and `lem:2b-pf`, and noted $T\ge3$ in the opening of `sec:pf-price-upper`.
+- **PF1.2 (L) — fixed:** Handled $T_0\le T<K$ via forced pulls in the proof of `thm:price`(iii) (keeping
+  $T_0=T_0(p,\kappa,c_0)\ge3$ independent of $K$), and explicitly required $T_0\ge\max\{K,3\}$ in the proof of
+  `thm:ma3`(ii) before applying `lem:2b-decomp`.
+- **PF1.3 (P) — fixed:** Added `\proves{...}` to the five distant proofs in Appendix E (`lem:glr-index`, `lem:mills`,
+  `lem:sum-failures`, `lem:blocks-kl`, `lem:normal-kl`), added `def:family, def:model` to `\uses` in the proof of
+  `thm:main`, added `lem:stack-U` to `\uses` in the proof of `lem:continuity`, and added `lem:maximal` / `lem:stopping`
+  to `\uses` in the statements of `lem:robbins` and `lem:ghosts`.
+- **PF1.4 (P) — fixed:** Tightened `def:family` ("non-zero $\sigma$-finite measure on $\R$ that is not supported on a
+  single point"), added $n\ge1$ to `lem:robbins`(i), added $\vth\in(0,1]$ to `lem:raised-crossing`, replaced `cs` by
+  `\cM s` in `lem:blocks` Step 1, and replaced `\lambda_{\hat k}, \lambda_k` by `\Lambda_{\hat k}, \Lambda_k` in the
+  proofs of `lem:2b-pn` and `lem:2b-pf`.
+- **SC1.1 (L) — fixed:** Added `BR60` (Bahadur & Ranga Rao 1960) and `Ess32` (Esscher 1932) to
+  `literature/bibliography.json`, `literature/index.md` (`unchecked`, unread), and `refs.bib`, and credited them as
+  "see also" in `sec:attribution` for exponential tilting + normal approximation in `lem:mills`.
+- **SC1.2 (L) — fixed:** Credited `LS` (Theorem 9.1 and Lemma 9.3) alongside `RZ24` (Theorem 1) in `sec:attribution`
+  for the running-minimum reduction in `lem:reduction`.
+- **SC1.3 (L) — fixed:** Cited `LS` (Chapter 9) for the MOSS proof plan in `sec:pf-ma3` and `sec:attribution` (weakening
+  `AB09` to "see also" for the proof plan while keeping `AB09` Fig. 3 for the MOSS index). Added the Brownian
+  linear-boundary formula $e^{-2ab}$ to Appendix A's textbook facts, added `Doo49`, `RS70`, `Ler86` to
+  `literature/bibliography.json`, `literature/index.md` (`unchecked`, unread), and `refs.bib`, and credited them as
+  "see also" in `sec:attribution` for `lem:blocks`.
+- **SC1.4 (P) — fixed:** Trimmed the abstract from ~309 words to ~205 words; removed uncited `LeC53` from `refs.bib`;
+  updated `P0XX` to `P009` in all 7 literature notes (`ARR25.md`, `DR67.md`, `Lai87.md`, `Lor70.md`, `Pol78.md`,
+  `RZ24.md`, `She11.md`).
+- **SC1.5 (P) — fixed:** Disambiguated cross-appendix symbols via preamble macros (`\lamA` $\to\Lambda^{\mathrm r}_\ell(n)$,
+  `\Gb` $\to\mathsf B$, `\tbbn` $\to b^{\mathrm M}_n$, `\tbtau` $\to\tau_{\mathrm M}$); removed 2-use local symbols
+  `f(u)` and `C'` in the proof of `thm:sc`(iii)--(iv) and `\mathcal L_n` in the proof of `lem:ma3-blocks`. Kept
+  $b_{\mathrm C}:=\sqrt{2\ell_{\mathrm C}}$ because it appears 23 times in `thm:sc`(iii) and throughout
+  `sec:pf-price-upper`.
+- **SC1.6 (P) — fixed:** Replaced `notebook/NOTEBOOK.md` in `sec:examples` with `notebook/sims/campaign.py` and
+  `notebook/sims/figures.py`; used `\Kinf a` in Table 2's caption (with a short caption for `\listoftables`).
+- **SC1.7 (P) — fixed:** Added a sentence in `sec:examples` explaining why `UCB-2L` is not simulated ($\log\log T -
+  4\log\log\log T - 1 < 0$ for $T\le 10^5$, so $\lh$ is undefined). The optional Bernoulli simulation panel was not run.
+- **SC1.8 (P) — fixed:** Split the four long prose paragraphs in Sections 1--3 (Intro para 1, "Minimax and index
+  policies", "Tests of power one", "Conventions"), displayed the two long inline formulas in Open Questions 3--4, and
+  displayed the final quadratic inequality in `lem:ma3-blocks`.

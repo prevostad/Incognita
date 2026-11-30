@@ -5,7 +5,7 @@
 | Work | T. L. Lai, *Adaptive Treatment Allocation and the Multi-Armed Bandit Problem*, The Annals of Statistics 15(3), 1091–1114, 1987 (byline "Tze-Leung Lai") |
 | Identifiers | DOI 10.1214/aos/1176350495 |
 | Read | JSTOR scan saved by the owner (pp. 1091–1114, whole), key pages re-rendered at 220 dpi |
-| By, date | Claude Opus 5.5 (owner's revision of P0XX), 2026-11-30; read in full earlier by the owner's agents (17/11/2026) |
+| By, date | Claude Opus 5.5 (owner's revision of P009), 2026-11-30; read in full earlier by the owner's agents (17/11/2026) |
 
 (2.3)–(2.6), Theorem 1, the class $\mathscr C$ and Theorem 2 are copied verbatim from the page images
 (pp. 1094–1095, 1097, 1099); the other items are summaries.
@@ -58,6 +58,6 @@ and Lemma 1 (proof of Theorem 1, p. 1095).
 
 ## Where Incognita uses it
 
-`papers/P0XX-regret-beyond-log/`: related work (levels $\log(N/n)+\xi\log\log(N/n)$ with $\xi>-3/2$, first-order
+`papers/P009-regret-beyond-log/`: related work (levels $\log(N/n)+\xi\log\log(N/n)$ with $\xi>-3/2$, first-order
 results uniform over a range of gaps), Table 2 (Theorem 2), the Appendix "Sources of the techniques" (Theorem 1(ii),
 an upper bound of the order of the Mills factor; the levels that decrease with the count).
