@@ -1,0 +1,8 @@
+[w3] start mc_K10_T10000_ADA-UCB (estimated 62 s)
+[w3] done mc_K10_T10000_ADA-UCB in 127 s
+[w3] start curve_geo10_ADA-UCB (estimated 57 s)
+[w3] done curve_geo10_ADA-UCB in 39 s
+[w3] start mc_K2_T10000_ADA-UCB (estimated 48 s)
+[w3] done mc_K2_T10000_ADA-UCB in 87 s
+[w3] start mc_K2_T3162_ADA-UCB (estimated 27 s)
+[w3] done mc_K2_T3162_ADA-UCB in 49 s

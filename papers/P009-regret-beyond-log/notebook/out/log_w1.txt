@@ -1,0 +1,44 @@
+[w1] start ts_K2_T31623 (estimated 197 s)
+  T=31623 batch 1/6 done
+  T=31623 batch 2/6 done
+  T=31623 batch 3/6 done
+  T=31623 batch 4/6 done
+  T=31623 batch 5/6 done
+  T=31623 batch 6/6 done
+[w1] done ts_K2_T31623 in 197 s
+[w1] start ts_K2_T10000 (estimated 104 s)
+  T=10000 batch 1/6 done
+  T=10000 batch 2/6 done
+  T=10000 batch 3/6 done
+  T=10000 batch 4/6 done
+  T=10000 batch 5/6 done
+  T=10000 batch 6/6 done
+[w1] done ts_K2_T10000 in 115 s
+[w1] start mc_K2_T31623_UCB-R (estimated 80 s)
+[w1] done mc_K2_T31623_UCB-R in 73 s
+[w1] start mc_K10_T100000_MA-3 (estimated 68 s)
+[w1] done mc_K10_T100000_MA-3 in 32 s
+[w1] start mc_K10_T100000_TS (estimated 68 s)
+[w1] done mc_K10_T100000_TS in 76 s
+[w1] start mc_K2_T10000_KL-UCB-switch (estimated 48 s)
+[w1] done mc_K2_T10000_KL-UCB-switch in 40 s
+[w1] start mc_K2_T10000_IMED (estimated 48 s)
+[w1] done mc_K2_T10000_IMED in 68 s
+[w1] start curve_hard2_UCB-R (estimated 38 s)
+[w1] done curve_hard2_UCB-R in 29 s
+[w1] start mc_K2_T3162_TS (estimated 27 s)
+[w1] done mc_K2_T3162_TS in 29 s
+[w1] start mc_K10_T10000_KL-UCB-switch (estimated 21 s)
+[w1] done mc_K10_T10000_KL-UCB-switch in 11 s
+[w1] start mc_K10_T10000_IMED (estimated 21 s)
+[w1] done mc_K10_T10000_IMED in 21 s
+[w1] start curve_geo10_UCB-R (estimated 19 s)
+[w1] done curve_geo10_UCB-R in 10 s
+[w1] start curve_minimax10_KL-UCB-switch (estimated 19 s)
+[w1] done curve_minimax10_KL-UCB-switch in 8 s
+[w1] start curve_minimax10_IMED (estimated 19 s)
+[w1] done curve_minimax10_IMED in 12 s
+[w1] start mc_K2_T1000_TS (estimated 16 s)
+[w1] done mc_K2_T1000_TS in 18 s
+[w1] start mc_K10_T1000_UCB-R (estimated 7 s)
+[w1] done mc_K10_T1000_UCB-R in 6 s

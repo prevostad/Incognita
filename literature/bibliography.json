@@ -412,6 +412,40 @@
     "identifiers": {},
     "version": ""
   },
+  "ARR25": {
+    "uri": "https://arxiv.org/abs/2504.19952",
+    "citation": {
+      "id": "ARR25",
+      "type": "article",
+      "title": "On Stopping Times of Power-one Sequential Tests: Tight Lower and Upper Bounds",
+      "author": [
+        {
+          "family": "Agrawal",
+          "given": "Shubhada"
+        },
+        {
+          "family": "Ram",
+          "given": "Ashwin"
+        },
+        {
+          "family": "Ramdas",
+          "given": "Aaditya"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      },
+      "note": "arXiv preprint; v1 (28 Apr 2025, authors Agrawal and Ramdas), v2 (17 Aug 2026, three authors); the numbering cited is that of v2"
+    },
+    "identifiers": {
+      "arxiv": "2504.19952"
+    },
+    "version": ""
+  },
   "ATA89": {
     "uri": "https://doi.org/10.1109/9.16415",
     "citation": {
@@ -791,6 +825,40 @@
       "volume": "26"
     },
     "identifiers": {},
+    "version": ""
+  },
+  "BR60": {
+    "uri": "https://doi.org/10.1214/aoms/1177705674",
+    "citation": {
+      "id": "BR60",
+      "type": "article-journal",
+      "title": "On Deviations of the Sample Mean",
+      "author": [
+        {
+          "family": "Bahadur",
+          "given": "R. R."
+        },
+        {
+          "family": "Ranga Rao",
+          "given": "R."
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "volume": "31",
+      "issue": "4",
+      "page": "1015-1027",
+      "DOI": "10.1214/aoms/1177705674",
+      "issued": {
+        "date-parts": [
+          [
+            1960
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177705674"
+    },
     "version": ""
   },
   "BSH23": {
@@ -1635,6 +1703,41 @@
     "identifiers": {},
     "version": ""
   },
+  "DR67": {
+    "uri": "https://doi.org/10.1073/pnas.57.5.1188",
+    "citation": {
+      "id": "DR67",
+      "type": "article-journal",
+      "title": "Iterated logarithm inequalities",
+      "author": [
+        {
+          "family": "Darling",
+          "given": "D. A."
+        },
+        {
+          "family": "Robbins",
+          "given": "Herbert"
+        }
+      ],
+      "container-title": "Proceedings of the National Academy of Sciences of the United States of America",
+      "issued": {
+        "date-parts": [
+          [
+            1967
+          ]
+        ]
+      },
+      "volume": "57",
+      "issue": "5",
+      "page": "1188-1192",
+      "DOI": "10.1073/pnas.57.5.1188",
+      "note": "PMCID PMC224453, PMID 16591553"
+    },
+    "identifiers": {
+      "doi": "10.1073/pnas.57.5.1188"
+    },
+    "version": ""
+  },
   "DSK20": {
     "uri": "https://proceedings.mlr.press/v119/degenne20b.html",
     "citation": {
@@ -1679,6 +1782,36 @@
     },
     "identifiers": {
       "arxiv": "2007.00969"
+    },
+    "version": ""
+  },
+  "Doo49": {
+    "uri": "https://doi.org/10.1214/aoms/1177729991",
+    "citation": {
+      "id": "Doo49",
+      "type": "article-journal",
+      "title": "Heuristic Approach to the Kolmogorov-Smirnov Theorems",
+      "author": [
+        {
+          "family": "Doob",
+          "given": "J. L."
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "volume": "20",
+      "issue": "3",
+      "page": "393-403",
+      "DOI": "10.1214/aoms/1177729991",
+      "issued": {
+        "date-parts": [
+          [
+            1949
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177729991"
     },
     "version": ""
   },
@@ -1791,6 +1924,36 @@
       }
     },
     "identifiers": {},
+    "version": ""
+  },
+  "Ess32": {
+    "uri": "https://doi.org/10.1080/03461238.1932.10405883",
+    "citation": {
+      "id": "Ess32",
+      "type": "article-journal",
+      "title": "On the Probability Function in the Collective Theory of Risk",
+      "author": [
+        {
+          "family": "Esscher",
+          "given": "F."
+        }
+      ],
+      "container-title": "Skandinavisk Aktuarietidskrift",
+      "volume": "15",
+      "issue": "3",
+      "page": "175-195",
+      "DOI": "10.1080/03461238.1932.10405883",
+      "issued": {
+        "date-parts": [
+          [
+            1932
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1080/03461238.1932.10405883"
+    },
     "version": ""
   },
   "FDS18": {
@@ -1927,6 +2090,41 @@
     "identifiers": {},
     "version": ""
   },
+  "FT12": {
+    "uri": "https://doi.org/10.1080/07474946.2012.694346",
+    "citation": {
+      "id": "FT12",
+      "type": "article-journal",
+      "title": "Nearly minimax one-sided mixture-based sequential tests",
+      "author": [
+        {
+          "family": "Fellouris",
+          "given": "Georgios"
+        },
+        {
+          "family": "Tartakovsky",
+          "given": "Alexander G."
+        }
+      ],
+      "container-title": "Sequential Analysis",
+      "issued": {
+        "date-parts": [
+          [
+            2012
+          ]
+        ]
+      },
+      "volume": "31",
+      "issue": "3",
+      "page": "297-325",
+      "DOI": "10.1080/07474946.2012.694346"
+    },
+    "identifiers": {
+      "doi": "10.1080/07474946.2012.694346",
+      "arxiv": "1110.0902"
+    },
+    "version": ""
+  },
   "Fan52": {
     "uri": "https://archive.org/details/minimaxtheorems2104fank",
     "citation": {
@@ -1985,6 +2183,36 @@
     },
     "version": ""
   },
+  "Far64": {
+    "uri": "https://doi.org/10.1214/aoms/1177703731",
+    "citation": {
+      "id": "Far64",
+      "type": "article-journal",
+      "title": "Asymptotic behavior of expected sample size in certain one sided tests",
+      "author": [
+        {
+          "family": "Farrell",
+          "given": "R. H."
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "issued": {
+        "date-parts": [
+          [
+            1964
+          ]
+        ]
+      },
+      "volume": "35",
+      "issue": "1",
+      "page": "36-72",
+      "DOI": "10.1214/aoms/1177703731"
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177703731"
+    },
+    "version": ""
+  },
   "FvZ70": {
     "uri": "https://doi.org/10.1214/aoms/1177696692",
     "citation": {
@@ -2029,11 +2257,11 @@
       "author": [
         {
           "family": "Garivier",
-          "given": "A."
+          "given": "Aurélien"
         },
         {
           "family": "Cappé",
-          "given": "O."
+          "given": "Olivier"
         }
       ],
       "container-title": "Proceedings of the Conference on Learning Theory (COLT)",
@@ -2043,7 +2271,9 @@
             2011
           ]
         ]
-      }
+      },
+      "volume": "19",
+      "page": "359-376"
     }
   },
   "GHMS22": {
@@ -2491,6 +2721,40 @@
     "identifiers": {},
     "version": ""
   },
+  "HKZ24": {
+    "uri": "https://arxiv.org/abs/2412.06126",
+    "citation": {
+      "id": "HKZ24",
+      "type": "article",
+      "title": "UCB algorithms for multi-armed bandits: Precise regret and adaptive inference",
+      "author": [
+        {
+          "family": "Han",
+          "given": "Qiyang"
+        },
+        {
+          "family": "Khamaru",
+          "given": "Koulik"
+        },
+        {
+          "family": "Zhang",
+          "given": "Cun-Hui"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2024
+          ]
+        ]
+      },
+      "note": "arXiv preprint, v1 (9 Dec 2024), the only version; no journal reference"
+    },
+    "identifiers": {
+      "arxiv": "2412.06126"
+    },
+    "version": ""
+  },
   "HP23": {
     "uri": "https://arxiv.org/abs/2302.03117",
     "citation": {
@@ -2697,6 +2961,32 @@
       }
     },
     "identifiers": {},
+    "version": ""
+  },
+  "Hon19": {
+    "uri": "https://arxiv.org/abs/1903.07839",
+    "citation": {
+      "id": "Hon19",
+      "type": "article",
+      "title": "A Note on KL-UCB+ Policy for the Stochastic Bandit",
+      "author": [
+        {
+          "family": "Honda",
+          "given": "Junya"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2019
+          ]
+        ]
+      },
+      "note": "arXiv preprint, v2 (20 Mar 2019); no journal reference"
+    },
+    "identifiers": {
+      "arxiv": "1903.07839"
+    },
     "version": ""
   },
   "JGS13": {
@@ -4212,6 +4502,151 @@
     },
     "version": "v1"
   },
+  "Lai87": {
+    "uri": "https://doi.org/10.1214/aos/1176350495",
+    "citation": {
+      "id": "Lai87",
+      "type": "article-journal",
+      "title": "Adaptive Treatment Allocation and the Multi-Armed Bandit Problem",
+      "author": [
+        {
+          "family": "Lai",
+          "given": "Tze Leung"
+        }
+      ],
+      "container-title": "The Annals of Statistics",
+      "issued": {
+        "date-parts": [
+          [
+            1987
+          ]
+        ]
+      },
+      "volume": "15",
+      "issue": "3",
+      "page": "1091-1114",
+      "DOI": "10.1214/aos/1176350495"
+    },
+    "identifiers": {
+      "doi": "10.1214/aos/1176350495"
+    },
+    "version": ""
+  },
+  "Lai97": {
+    "uri": "https://www3.stat.sinica.edu.tw/statistica/oldpdf/A7n12.pdf",
+    "citation": {
+      "id": "Lai97",
+      "type": "article-journal",
+      "title": "On optimal stopping problems in sequential hypothesis testing",
+      "author": [
+        {
+          "family": "Lai",
+          "given": "Tze Leung"
+        }
+      ],
+      "container-title": "Statistica Sinica",
+      "issued": {
+        "date-parts": [
+          [
+            1997
+          ]
+        ]
+      },
+      "volume": "7",
+      "issue": "1",
+      "page": "33-51",
+      "note": "no DOI found (Crossref query, 2026-11-30)"
+    },
+    "identifiers": {},
+    "version": ""
+  },
+  "LeC53": {
+    "uri": "https://zbmath.org/?q=an:0052.15404",
+    "citation": {
+      "id": "LeC53",
+      "type": "article-journal",
+      "title": "On some asymptotic properties of maximum likelihood estimates and related Bayes' estimates",
+      "author": [
+        {
+          "family": "Le Cam",
+          "given": "Lucien"
+        }
+      ],
+      "container-title": "University of California Publications in Statistics",
+      "issued": {
+        "date-parts": [
+          [
+            1953
+          ]
+        ]
+      },
+      "volume": "1",
+      "page": "277-330",
+      "note": "no DOI; pages 277-330 in zbMATH (Zbl 0052.15404) and Math-Net.ru, 277-329 in Vovk (2009, reference [26]); MR0054913"
+    },
+    "identifiers": {},
+    "version": ""
+  },
+  "Ler86": {
+    "uri": "https://doi.org/10.1007/978-1-4615-6569-7",
+    "citation": {
+      "id": "Ler86",
+      "type": "book",
+      "title": "Boundary Crossing of Brownian Motion: Its Relation to the Law of the Iterated Logarithm and to Sequential Analysis",
+      "author": [
+        {
+          "family": "Lerche",
+          "given": "Hans Rudolf"
+        }
+      ],
+      "collection-title": "Lecture Notes in Statistics",
+      "volume": "40",
+      "publisher": "Springer-Verlag",
+      "ISBN": "978-0-387-96433-1",
+      "DOI": "10.1007/978-1-4615-6569-7",
+      "issued": {
+        "date-parts": [
+          [
+            1986
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1007/978-1-4615-6569-7"
+    },
+    "version": ""
+  },
+  "Lor70": {
+    "uri": "https://doi.org/10.1214/aoms/1177697092",
+    "citation": {
+      "id": "Lor70",
+      "type": "article-journal",
+      "title": "On Excess Over the Boundary",
+      "author": [
+        {
+          "family": "Lorden",
+          "given": "Gary"
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "issued": {
+        "date-parts": [
+          [
+            1970
+          ]
+        ]
+      },
+      "volume": "41",
+      "issue": "2",
+      "page": "520-527",
+      "DOI": "10.1214/aoms/1177697092"
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177697092"
+    },
+    "version": ""
+  },
   "M83": {
     "uri": "http://www.numdam.org/item?id=AIHPB_1983__19_3_223_0",
     "citation": {
@@ -4825,6 +5260,70 @@
     "identifiers": {},
     "version": ""
   },
+  "PS75": {
+    "uri": "https://doi.org/10.1214/aos/1176343284",
+    "citation": {
+      "id": "PS75",
+      "type": "article-journal",
+      "title": "Approximations to the Expected Sample Size of Certain Sequential Tests",
+      "author": [
+        {
+          "family": "Pollak",
+          "given": "M."
+        },
+        {
+          "family": "Siegmund",
+          "given": "D."
+        }
+      ],
+      "container-title": "The Annals of Statistics",
+      "issued": {
+        "date-parts": [
+          [
+            1975
+          ]
+        ]
+      },
+      "volume": "3",
+      "issue": "6",
+      "page": "1267-1282",
+      "DOI": "10.1214/aos/1176343284"
+    },
+    "identifiers": {
+      "doi": "10.1214/aos/1176343284"
+    },
+    "version": ""
+  },
+  "Pol78": {
+    "uri": "https://doi.org/10.1214/aos/1176344264",
+    "citation": {
+      "id": "Pol78",
+      "type": "article-journal",
+      "title": "Optimality and Almost Optimality of Mixture Stopping Rules",
+      "author": [
+        {
+          "family": "Pollak",
+          "given": "Moshe"
+        }
+      ],
+      "container-title": "The Annals of Statistics",
+      "issued": {
+        "date-parts": [
+          [
+            1978
+          ]
+        ]
+      },
+      "volume": "6",
+      "issue": "4",
+      "page": "910-916",
+      "DOI": "10.1214/aos/1176344264"
+    },
+    "identifiers": {
+      "doi": "10.1214/aos/1176344264"
+    },
+    "version": ""
+  },
   "QW26": {
     "uri": "https://arxiv.org/abs/2611.17500",
     "citation": {
@@ -4989,6 +5488,40 @@
     "identifiers": {},
     "version": ""
   },
+  "RS70": {
+    "uri": "https://doi.org/10.1214/aoms/1177696787",
+    "citation": {
+      "id": "RS70",
+      "type": "article-journal",
+      "title": "Boundary Crossing Probabilities for the Wiener Process and Sample Sums",
+      "author": [
+        {
+          "family": "Robbins",
+          "given": "Herbert"
+        },
+        {
+          "family": "Siegmund",
+          "given": "David"
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "volume": "41",
+      "issue": "5",
+      "page": "1410-1429",
+      "DOI": "10.1214/aoms/1177696787",
+      "issued": {
+        "date-parts": [
+          [
+            1970
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177696787"
+    },
+    "version": ""
+  },
   "RY99": {
     "uri": "https://doi.org/10.1007/978-3-662-06400-9",
     "citation": {
@@ -5019,6 +5552,36 @@
     },
     "identifiers": {
       "doi": "10.1007/978-3-662-06400-9"
+    },
+    "version": ""
+  },
+  "RZ24": {
+    "uri": "https://arxiv.org/abs/2410.02279",
+    "citation": {
+      "id": "RZ24",
+      "type": "article",
+      "title": "On Lai's Upper Confidence Bound in Multi-Armed Bandits",
+      "author": [
+        {
+          "family": "Ren",
+          "given": "Huachen"
+        },
+        {
+          "family": "Zhang",
+          "given": "Cun-Hui"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2024
+          ]
+        ]
+      },
+      "note": "arXiv preprint, v1 (3 Oct 2024), v2 (4 Oct 2024); no journal reference"
+    },
+    "identifiers": {
+      "arxiv": "2410.02279"
     },
     "version": ""
   },
@@ -5059,6 +5622,36 @@
     },
     "identifiers": {
       "doi": "10.1007/978-3-031-38271-0_29"
+    },
+    "version": ""
+  },
+  "Rob70": {
+    "uri": "https://doi.org/10.1214/aoms/1177696786",
+    "citation": {
+      "id": "Rob70",
+      "type": "article-journal",
+      "title": "Statistical Methods Related to the Law of the Iterated Logarithm",
+      "author": [
+        {
+          "family": "Robbins",
+          "given": "Herbert"
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "issued": {
+        "date-parts": [
+          [
+            1970
+          ]
+        ]
+      },
+      "volume": "41",
+      "issue": "5",
+      "page": "1397-1409",
+      "DOI": "10.1214/aoms/1177696786"
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177696786"
     },
     "version": ""
   },
@@ -5278,6 +5871,32 @@
     },
     "version": ""
   },
+  "She11": {
+    "uri": "https://arxiv.org/abs/1111.6554",
+    "citation": {
+      "id": "She11",
+      "type": "article",
+      "title": "On the absolute constants in the Berry-Esseen type inequalities for identically distributed summands",
+      "author": [
+        {
+          "family": "Shevtsova",
+          "given": "Irina"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2011
+          ]
+        ]
+      },
+      "note": "arXiv preprint, v1 (28 Nov 2011), the only version; no journal reference"
+    },
+    "identifiers": {
+      "arxiv": "1111.6554"
+    },
+    "version": ""
+  },
   "Sio58": {
     "uri": "https://doi.org/10.2140/pjm.1958.8.171",
     "citation": {
@@ -5424,6 +6043,37 @@
       }
     },
     "identifiers": {},
+    "version": ""
+  },
+  "Vov09": {
+    "uri": "https://doi.org/10.1214/09-STS279",
+    "citation": {
+      "id": "Vov09",
+      "type": "article-journal",
+      "title": "Superefficiency from the Vantage Point of Computability",
+      "author": [
+        {
+          "family": "Vovk",
+          "given": "Vladimir"
+        }
+      ],
+      "container-title": "Statistical Science",
+      "issued": {
+        "date-parts": [
+          [
+            2009
+          ]
+        ]
+      },
+      "volume": "24",
+      "issue": "1",
+      "page": "73-86",
+      "DOI": "10.1214/09-STS279"
+    },
+    "identifiers": {
+      "doi": "10.1214/09-STS279",
+      "arxiv": "0808.2266"
+    },
     "version": ""
   },
   "W44": {

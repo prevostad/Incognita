@@ -1,0 +1,85 @@
+fig1 hard2      MA-3           R_T =      38.1 +-    1.0  (R = 4000 runs)
+fig1 hard2      UCB-R          R_T =      68.4 +-    1.3  (R = 4000 runs)
+fig1 hard2      KL-UCB-switch  R_T =      43.2 +-    0.9  (R = 4000 runs)
+fig1 hard2      MOSS           R_T =      78.1 +-    1.3  (R = 4000 runs)
+fig1 hard2      TS             R_T =      50.5 +-    1.2  (R = 4000 runs)
+fig1 hard2      IMED           R_T =      47.5 +-    1.0  (R = 4000 runs)
+fig1 hard2      ADA-UCB        R_T =      46.9 +-    1.0  (R = 4000 runs)
+fig1 geo10      MA-3           R_T =     260.4 +-   10.1  (R = 600 runs)
+fig1 geo10      UCB-R          R_T =     665.7 +-   13.8  (R = 600 runs)
+fig1 geo10      KL-UCB-switch  R_T =     321.6 +-    9.0  (R = 600 runs)
+fig1 geo10      MOSS           R_T =     542.9 +-   10.7  (R = 600 runs)
+fig1 geo10      TS             R_T =     438.5 +-   10.9  (R = 600 runs)
+fig1 geo10      IMED           R_T =     436.4 +-    9.6  (R = 600 runs)
+fig1 geo10      ADA-UCB        R_T =     353.5 +-    8.7  (R = 600 runs)
+fig1 minimax10  MA-3           R_T =     946.6 +-   65.9  (R = 600 runs)
+fig1 minimax10  UCB-R          R_T =    1522.1 +-   18.8  (R = 600 runs)
+fig1 minimax10  KL-UCB-switch  R_T =    1066.9 +-   50.8  (R = 600 runs)
+fig1 minimax10  MOSS           R_T =    1256.0 +-   38.4  (R = 600 runs)
+fig1 minimax10  TS             R_T =    1326.7 +-   37.4  (R = 600 runs)
+fig1 minimax10  IMED           R_T =    1365.7 +-   32.0  (R = 600 runs)
+fig1 minimax10  ADA-UCB        R_T =    1127.0 +-   46.8  (R = 600 runs)
+worst K= 2 T=  1000 ADA-UCB        [sim] max nc =   4.32 +- 0.05 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   2.95 +- 0.04 | max R/sqrt(KT) = 0.488 +- 0.008 at gap 0.1114
+worst K= 2 T=  1000 IMED           [sim] max nc =   4.57 +- 0.05 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   3.42 +- 0.04 | max R/sqrt(KT) = 0.577 +- 0.008 at gap 0.1448
+worst K= 2 T=  1000 KL-UCB-switch  [exact] max nc =   4.18 +- 0.01 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   3.09 +- 0.01 | max R/sqrt(KT) = 0.535 +- 0.000 at gap 0.1215 | quadrature bracket 0.026
+worst K= 2 T=  1000 MA-3           [exact] max nc =   3.10 +- 0.00 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   2.29 +- 0.01 | max R/sqrt(KT) = 0.476 +- 0.000 at gap 0.1003 | quadrature bracket 0.021
+worst K= 2 T=  1000 MOSS           [exact] max nc =   7.26 +- 0.01 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   4.99 +- 0.01 | max R/sqrt(KT) = 0.695 +- 0.001 at gap 0.1620 | quadrature bracket 0.043
+worst K= 2 T=  1000 TS             [sim] max nc =   4.37 +- 0.06 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   3.49 +- 0.05 | max R/sqrt(KT) = 0.585 +- 0.009 at gap 0.1448
+worst K= 2 T=  1000 UCB-R          [sim] max nc =   4.75 +- 0.05 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   3.78 +- 0.05 | max R/sqrt(KT) = 0.587 +- 0.007 at gap 0.1448
+worst K= 2 T=  3162 ADA-UCB        [sim] max nc =   5.45 +- 0.08 at gap 1.0000 | lead 4.19 logT 8.06 | at 3/logT   3.63 +- 0.06 | max R/sqrt(KT) = 0.488 +- 0.013 at gap 0.0684
+worst K= 2 T=  3162 IMED           [sim] max nc =   5.54 +- 0.08 at gap 1.0000 | lead 4.19 logT 8.06 | at 3/logT   4.00 +- 0.07 | max R/sqrt(KT) = 0.570 +- 0.011 at gap 0.0684
+worst K= 2 T=  3162 KL-UCB-switch  [exact] max nc =   5.04 +- 0.01 at gap 1.0000 | lead 4.19 logT 8.06 | at 3/logT   3.62 +- 0.01 | max R/sqrt(KT) = 0.533 +- 0.001 at gap 0.0684 | quadrature bracket 0.039
+worst K= 2 T=  3162 MA-3           [exact] max nc =   3.97 +- 0.01 at gap 1.0000 | lead 4.19 logT 8.06 | at 3/logT   2.79 +- 0.01 | max R/sqrt(KT) = 0.481 +- 0.001 at gap 0.0621 | quadrature bracket 0.029
+worst K= 2 T=  3162 MOSS           [exact] max nc =   9.01 +- 0.02 at gap 1.0000 | lead 4.19 logT 8.06 | at 3/logT   6.11 +- 0.01 | max R/sqrt(KT) = 0.691 +- 0.001 at gap 0.0911 | quadrature bracket 0.071
+worst K= 2 T=  3162 TS             [sim] max nc =   5.38 +- 0.09 at gap 1.0000 | lead 4.19 logT 8.06 | at 3/logT   4.24 +- 0.08 | max R/sqrt(KT) = 0.591 +- 0.014 at gap 0.0684
+worst K= 2 T=  3162 UCB-R          [sim] max nc =   6.09 +- 0.09 at gap 1.0000 | lead 4.19 logT 8.06 | at 3/logT   4.92 +- 0.08 | max R/sqrt(KT) = 0.608 +- 0.010 at gap 0.1003
+worst K= 2 T= 10000 ADA-UCB        [sim] max nc =   6.54 +- 0.13 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   4.36 +- 0.10 | max R/sqrt(KT) = 0.477 +- 0.018 at gap 0.0359
+worst K= 2 T= 10000 IMED           [sim] max nc =   6.51 +- 0.13 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   4.63 +- 0.10 | max R/sqrt(KT) = 0.566 +- 0.016 at gap 0.0359
+worst K= 2 T= 10000 KL-UCB-switch  [exact] max nc =   5.97 +- 0.01 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   4.23 +- 0.01 | max R/sqrt(KT) = 0.530 +- 0.002 at gap 0.0385 | quadrature bracket 0.052
+worst K= 2 T= 10000 MA-3           [exact] max nc =   4.90 +- 0.01 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   3.42 +- 0.01 | max R/sqrt(KT) = 0.483 +- 0.003 at gap 0.0349 | quadrature bracket 0.036
+worst K= 2 T= 10000 MOSS           [exact] max nc =  10.86 +- 0.02 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   7.36 +- 0.01 | max R/sqrt(KT) = 0.686 +- 0.001 at gap 0.0513 | quadrature bracket 0.101
+worst K= 2 T= 10000 TS             [sim] max nc =   6.27 +- 0.14 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   4.94 +- 0.13 | max R/sqrt(KT) = 0.573 +- 0.019 at gap 0.0359
+worst K= 2 T= 10000 UCB-R          [sim] max nc =   7.38 +- 0.15 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   6.18 +- 0.13 | max R/sqrt(KT) = 0.649 +- 0.015 at gap 0.0520
+worst K= 2 T= 31623 ADA-UCB        [sim] max nc =   7.58 +- 0.21 at gap 1.0000 | lead 6.01 logT 10.36 | at 3/logT   5.24 +- 0.16 | max R/sqrt(KT) = 0.466 +- 0.026 at gap 0.0216
+worst K= 2 T= 31623 IMED           [sim] max nc =   7.44 +- 0.21 at gap 1.0000 | lead 6.01 logT 10.36 | at 3/logT   5.41 +- 0.17 | max R/sqrt(KT) = 0.560 +- 0.024 at gap 0.0216
+worst K= 2 T= 31623 KL-UCB-switch  [exact] max nc =   6.92 +- 0.03 at gap 1.0000 | lead 6.01 logT 10.36 | at 3/logT   4.89 +- 0.01 | max R/sqrt(KT) = 0.529 +- 0.002 at gap 0.0216 | quadrature bracket 0.067
+worst K= 2 T= 31623 MA-3           [exact] max nc =   5.80 +- 0.02 at gap 1.0000 | lead 6.01 logT 10.36 | at 3/logT   4.15 +- 0.01 | max R/sqrt(KT) = 0.484 +- 0.003 at gap 0.0197 | quadrature bracket 0.051
+worst K= 2 T= 31623 MOSS           [exact] max nc =  12.76 +- 0.05 at gap 1.0000 | lead 6.01 logT 10.36 | at 3/logT   8.72 +- 0.02 | max R/sqrt(KT) = 0.684 +- 0.002 at gap 0.0262 | quadrature bracket 0.135
+worst K= 2 T= 31623 TS             [sim] max nc =   7.29 +- 0.23 at gap 1.0000 | lead 6.01 logT 10.36 | at 3/logT   5.70 +- 0.20 | max R/sqrt(KT) = 0.578 +- 0.030 at gap 0.0216
+worst K= 2 T= 31623 UCB-R          [sim] max nc =   8.55 +- 0.25 at gap 1.0000 | lead 6.01 logT 10.36 | at 3/logT   7.65 +- 0.23 | max R/sqrt(KT) = 0.688 +- 0.021 at gap 0.0317
+worst K= 2 T=100000 ADA-UCB        [sim] max nc =   8.82 +- 0.28 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT   6.21 +- 0.23 | max R/sqrt(KT) = 0.505 +- 0.038 at gap 0.0115
+worst K= 2 T=100000 IMED           [sim] max nc =   8.59 +- 0.28 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT   6.28 +- 0.24 | max R/sqrt(KT) = 0.580 +- 0.034 at gap 0.0115
+worst K= 2 T=100000 KL-UCB-switch  [exact] max nc =   7.90 +- 0.02 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT   5.60 +- 0.02 | max R/sqrt(KT) = 0.533 +- 0.002 at gap 0.0122 | quadrature bracket 0.084
+worst K= 2 T=100000 MA-3           [exact] max nc =   6.73 +- 0.02 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT   4.91 +- 0.03 | max R/sqrt(KT) = 0.489 +- 0.004 at gap 0.0111 | quadrature bracket 0.069
+worst K= 2 T=100000 MOSS           [exact] max nc =  14.74 +- 0.04 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT  10.19 +- 0.02 | max R/sqrt(KT) = 0.685 +- 0.002 at gap 0.0147 | quadrature bracket 0.170
+worst K= 2 T=100000 TS             [sim] max nc =   8.46 +- 0.30 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT   6.66 +- 0.30 | max R/sqrt(KT) = 0.599 +- 0.040 at gap 0.0115
+worst K= 2 T=100000 UCB-R          [sim] max nc =   9.92 +- 0.33 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT   9.19 +- 0.32 | max R/sqrt(KT) = 0.727 +- 0.026 at gap 0.0167
+worst K=10 T=  1000 ADA-UCB        [sim] max nc =   3.27 +- 0.03 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   2.22 +- 0.02 | max R/sqrt(KT) = 1.127 +- 0.013 at gap 0.2000
+worst K=10 T=  1000 IMED           [sim] max nc =   4.54 +- 0.03 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   3.20 +- 0.03 | max R/sqrt(KT) = 1.483 +- 0.014 at gap 0.3420
+worst K=10 T=  1000 KL-UCB-switch  [sim] max nc =   3.17 +- 0.03 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   2.20 +- 0.03 | max R/sqrt(KT) = 1.083 +- 0.015 at gap 0.2000
+worst K=10 T=  1000 MA-3           [sim] max nc =   2.21 +- 0.02 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   1.68 +- 0.03 | max R/sqrt(KT) = 0.961 +- 0.018 at gap 0.2000
+worst K=10 T=  1000 MOSS           [sim] max nc =   5.15 +- 0.04 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   3.15 +- 0.03 | max R/sqrt(KT) = 1.385 +- 0.014 at gap 0.3420
+worst K=10 T=  1000 TS             [sim] max nc =   4.18 +- 0.04 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   3.06 +- 0.03 | max R/sqrt(KT) = 1.412 +- 0.015 at gap 0.3420
+worst K=10 T=  1000 UCB-R          [sim] max nc =   4.72 +- 0.03 at gap 1.0000 | lead 3.35 logT 6.91 | at 3/logT   3.48 +- 0.03 | max R/sqrt(KT) = 1.582 +- 0.013 at gap 0.3420
+worst K=10 T= 10000 ADA-UCB        [sim] max nc =   5.18 +- 0.07 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   3.34 +- 0.05 | max R/sqrt(KT) = 1.102 +- 0.029 at gap 0.0651
+worst K=10 T= 10000 IMED           [sim] max nc =   6.45 +- 0.08 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   4.59 +- 0.06 | max R/sqrt(KT) = 1.434 +- 0.029 at gap 0.1086
+worst K=10 T= 10000 KL-UCB-switch  [sim] max nc =   4.71 +- 0.07 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   3.20 +- 0.06 | max R/sqrt(KT) = 1.060 +- 0.032 at gap 0.0651
+worst K=10 T= 10000 MA-3           [sim] max nc =   3.80 +- 0.06 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   2.36 +- 0.06 | max R/sqrt(KT) = 0.938 +- 0.042 at gap 0.0651
+worst K=10 T= 10000 MOSS           [sim] max nc =   8.36 +- 0.09 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   5.26 +- 0.07 | max R/sqrt(KT) = 1.340 +- 0.028 at gap 0.1086
+worst K=10 T= 10000 TS             [sim] max nc =   6.07 +- 0.08 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   4.50 +- 0.07 | max R/sqrt(KT) = 1.397 +- 0.031 at gap 0.1086
+worst K=10 T= 10000 UCB-R          [sim] max nc =   7.27 +- 0.09 at gap 1.0000 | lead 5.08 logT 9.21 | at 3/logT   6.13 +- 0.08 | max R/sqrt(KT) = 1.797 +- 0.025 at gap 0.1086
+worst K=10 T=100000 ADA-UCB        [sim] max nc =   7.23 +- 0.16 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT   4.83 +- 0.13 | max R/sqrt(KT) = 1.108 +- 0.061 at gap 0.0210
+worst K=10 T=100000 IMED           [sim] max nc =   8.38 +- 0.18 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT   6.08 +- 0.15 | max R/sqrt(KT) = 1.398 +- 0.056 at gap 0.0364
+worst K=10 T=100000 KL-UCB-switch  [sim] max nc =   6.46 +- 0.15 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT   4.44 +- 0.14 | max R/sqrt(KT) = 1.070 +- 0.067 at gap 0.0210
+worst K=10 T=100000 MA-3           [sim] max nc =   5.68 +- 0.14 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT   3.52 +- 0.11 | max R/sqrt(KT) = 0.954 +- 0.086 at gap 0.0210
+worst K=10 T=100000 MOSS           [sim] max nc =  12.04 +- 0.22 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT   7.79 +- 0.17 | max R/sqrt(KT) = 1.341 +- 0.056 at gap 0.0364
+worst K=10 T=100000 TS             [sim] max nc =   8.10 +- 0.19 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT   6.02 +- 0.16 | max R/sqrt(KT) = 1.393 +- 0.065 at gap 0.0364
+worst K=10 T=100000 UCB-R          [sim] max nc =   9.72 +- 0.22 at gap 1.0000 | lead 6.95 logT 11.51 | at 3/logT   8.90 +- 0.21 | max R/sqrt(KT) = 2.025 +- 0.047 at gap 0.0364
+check T=  1000 MA-3          : z-scores sim - exact: mean -0.14, sd 0.90, max |z| 1.72; max relative difference 0.013; se ratio sim/exact median 16.9
+check T=  1000 KL-UCB-switch : z-scores sim - exact: mean -0.08, sd 0.53, max |z| 1.11; max relative difference 0.007; se ratio sim/exact median 11.5
+check T=  1000 MOSS          : z-scores sim - exact: mean -0.06, sd 0.47, max |z| 1.18; max relative difference 0.005; se ratio sim/exact median 15.1
+check T= 10000 MA-3          : z-scores sim - exact: mean -0.30, sd 0.78, max |z| 1.72; max relative difference 0.043; se ratio sim/exact median 10.0
+check T= 10000 KL-UCB-switch : z-scores sim - exact: mean -0.66, sd 0.55, max |z| 1.34; max relative difference 0.017; se ratio sim/exact median 13.3
+check T= 10000 MOSS          : z-scores sim - exact: mean -0.68, sd 0.47, max |z| 1.46; max relative difference 0.015; se ratio sim/exact median 13.0
+check T=100000 MA-3          : z-scores sim - exact: mean +1.10, sd 0.52, max |z| 2.40; max relative difference 0.092; se ratio sim/exact median 13.4
+total compute 4412 s (sum over jobs)

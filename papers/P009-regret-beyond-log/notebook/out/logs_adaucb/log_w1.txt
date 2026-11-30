@@ -1,0 +1,4 @@
+[w1] start mc_K2_T100000_ADA-UCB (estimated 168 s)
+[w1] done mc_K2_T100000_ADA-UCB in 307 s
+[w1] start mc_K10_T1000_ADA-UCB (estimated 20 s)
+[w1] done mc_K10_T1000_ADA-UCB in 43 s
