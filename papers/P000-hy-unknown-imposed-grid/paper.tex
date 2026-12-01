@@ -179,8 +179,8 @@
 \newcommand{\Eamb}{\sy{s:amb}{\mathcal E}}
 \newcommand{\lfour}{\sy{s:amb}{\ell_4}}
 \newcommand{\zet}{\sy{s:amb}{\zeta^{\mathrm m}}}
-\newcommand{\zetp}{\sy{s:amb}{\zeta^{\mathrm K}}}
-\newcommand{\nl}{\sy{s:amb}{u^{\mathrm K}}}
+\newcommand{\zetp}{\sy{s:amb}{\zeta^{\mathrm{dv}}}}
+\newcommand{\nl}{\sy{s:amb}{u^{\mathrm{dv}}}}
 \newcommand{\Acc}{\sy{s:amb}{\mathrm{Acc}}}
 \newcommand{\KC}{\sy{s:amb}{\mathrm{KC}}}
 \newcommand{\cell}{\sy{s:amb}{\Xi}}
@@ -1053,10 +1053,10 @@ becomes of the result when the batch ends are random.
 \begin{openquestion}[the factor $x^2$ in other bandit models]\label{oq:structured}
 Consider a structured stochastic bandit problem in the sense of \citet[Section~4, Theorem~1]{CMP17}: a known set of instances, and, for each instance $\theta$, the
 constant $C(\theta)$ of their Theorem~1, the value of an optimisation problem over exploration rates, such that every uniformly good learner with immediate feedback has
-$\liminf_TR_T/\log T\ge C(\theta)$, with $R_T$ its regret. Let $x\in[1,\infty)$ and a grid with $\xg_\ell\to x$. Is $x^2C(\theta)$ the optimal first-order constant of the
-regret at the ends of the batches, that is:
+$\liminf_TR_T/\log T\ge C(\theta)$, with $R_T$ its regret. Is $x^2C(\theta)$ the optimal first-order constant of the regret at the ends of the batches, on every grid with
+$\xg_\ell\to x$, that is:
 \begin{enumerate}[label=(\roman*),leftmargin=*]
-\item does every batched learner that is consistent on the set of instances (Definition~\ref{def:learner}, with this set in place of $\cP$) satisfy, for every
+\item for every $x\in[1,\infty)$ and every grid with $\xg_\ell\to x$, does every batched learner that is consistent on the set of instances (Definition~\ref{def:learner}, with this set in place of $\cP$) satisfy, for every
 instance $\theta$,
 \[
 \limsup_{\ell\to\infty}\frac{\Reg(\tl_\ell)}{\log\tl_\ell}\ \ge\ x^2\,C(\theta)\,?
@@ -1396,11 +1396,16 @@ So the first is below the second on $[0,1]$, and $\E\log(1-\lambda(X-\mu))\le\Ki
 \]
 Let $\lambda_0:=(\mu-q)/4$; then $\lambda_0\le\frac14$, so $\lambda_0\in\Lset{\mu}$. Let $u:=-\lambda_0(X-\mu)$; then $|u|\le\frac14$, and
 \begin{align*}
-\Ki(G,\mu)\ \ge\ \E\big[\log(1+u)\big]\ &\ge\ \lambda_0(\mu-p)-2\lambda_0^2\qquad\why{$\E u=\lambda_0(\mu-p)$, $u^2\le\lambda_0^2$}\\
-&\ge\ \lambda_0(\mu-q)-2\lambda_0^2\ =\ \frac{(\mu-q)^2}4-\frac{(\mu-q)^2}8\ =\ \frac{(\mu-q)^2}8\qquad\why{$p\le q$}.
+\Ki(G,\mu)\ \ge\ \E\big[\log(1+u)\big]\ &\ge\ \lambda_0(\mu-p)-2\lambda_0^2&&\why{display above; $\E u=\lambda_0(\mu-p)$, $u^2\le\lambda_0^2$}\\
+&\ge\ \lambda_0(\mu-q)-2\lambda_0^2&&\why{$p\le q$}\\
+&=\ \frac{(\mu-q)^2}4-\frac{(\mu-q)^2}8\ =\ \frac{(\mu-q)^2}8&&\why{$\lambda_0=(\mu-q)/4$}.
 \end{align*}
 
-\stp{(v)}{shifting the level down}Let $\lambda\in\Lset{\mu}$, $\alpha:=\frac{1-\mu}{1-\mu+\varepsilon}\in(0,1]$ and $\lambda':=\alpha\lambda\in\Lset{\mu-\varepsilon}$. For $y\in[0,1]$,
+\stp{(v)}{shifting the level down}Let $\lambda\in\Lset{\mu}$, and let
+\[
+\alpha:=\frac{1-\mu}{1-\mu+\varepsilon}\in(0,1],\qquad\lambda':=\alpha\lambda\in\Lset{\mu-\varepsilon}.
+\]
+For $y\in[0,1]$,
 \[
 1-\lambda'(y-\mu+\varepsilon)-\alpha\big(1-\lambda(y-\mu)\big)\ =\ 1-\alpha-\alpha\lambda\varepsilon\ \ge\ 0,
 \]
@@ -1424,7 +1429,7 @@ and both sides are positive; take logarithms.
 \uses{def:kinf, def:hy}
 \stp1{the test functions}For $\lambda\in\Lset{\mu}$ let $g_\lambda(y):=\log(1-\lambda(y-\mu))$ on $[0,1]$. It is bounded and non-increasing, and
 \[
-g_\lambda(0)\ =\ \log(1+\lambda\mu)\ \le\ \kap(\mu)\qquad\why{Lemma~\ref{lem:kinf}(i), Step~(i)}.
+g_\lambda(0)\ =\ \log(1+\lambda\mu)\ \le\ \log\Big(1+\frac\mu{1-\mu}\Big)\ =\ \kap(\mu)\qquad\why{$\lambda<\tfrac1{1-\mu}$; definition of $\kap$}.
 \]
 By linearity,
 \[
@@ -2018,7 +2023,7 @@ Integrating the logarithms, against $G$ for the first and against $\nu_a$ for th
 \KL(G,\rho)\ \le\ \log\frac1{1-s}\qquad\text{and}\qquad\KL(\nu_a,\rho)\ \le\ \KL(\nu_a,G)+\log\frac1{1-s}.
 \]
 
-\noindent\emph{The constant $D_G$.} All the measures involved ($\nu_a$, $G$, $\rhom$, $\rhop$) are of the form $g\nu_a+c_0\delta_0+c_1\delta_1$ with $c_0,c_1\ge0$ and $g$
+\noindent\emph{The constant $D_G$.} All the measures involved ($\nu_a$, $G$, $\rhom$, $\rhop$) are of the form $g\nu_a+q_0\delta_0+q_1\delta_1$ with $q_0,q_1\ge0$ and $g$
 bounded above and below by positive constants. So their mutual densities are bounded above and below by positive constants on the supports, and their logarithms take their
 values in a bounded interval; $D_G$ is its length.
 
@@ -3130,44 +3135,44 @@ Y'_j:=\max_{\lonep\le i\le j}\Ug_{i+1}\1\big(\Gg_i(\epl_i)^c\big).
 By Lemma~\ref{lem:sumsA}(b) at the accuracy $\eb$, the last sum is at most $\cAc(\eb)e^{\SE_{\eb}}+(1+K)\Ceta\sig_{4\beta}(\eg)$. It remains to bound $\E[Y'_j]$
 independently of $j$.
 
-\stp4{blocks of constant accuracy}The sequence $(\epl_i)_{\lonep\le i\le j}$ is non-increasing (Step~1). Let $I_b:=[\alpha_b,\alpha'_b]$, $b=1,\dots,r$, be the maximal
-intervals of $[\lonep,j]$ on which it is constant, and $\varepsilon^{(b)}$ its value on $I_b$; so $\alpha_1=\lonep$. Then
+\stp4{blocks of constant accuracy}The sequence $(\epl_i)_{\lonep\le i\le j}$ is non-increasing (Step~1). Let $I_p:=[\alpha_p,\alpha'_b]$, $p=1,\dots,r$, be the maximal
+intervals of $[\lonep,j]$ on which it is constant, and $\varepsilon^{(p)}$ its value on $I_p$; so $\alpha_1=\lonep$. Then
 \[
-Y'_j\ \le\ \sum_{b=1}^rY^{(b)},\qquad\text{where}\qquad Y^{(b)}:=\max_{i\in I_b}\Ug_{i+1}\1\big(\Gg_i(\varepsilon^{(b)})^c\big).
+Y'_j\ \le\ \sum_{p=1}^rY^{(p)},\qquad\text{where}\qquad Y^{(p)}:=\max_{i\in I_p}\Ug_{i+1}\1\big(\Gg_i(\varepsilon^{(p)})^c\big).
 \]
-Fix $b$. We apply the layer cake (Lemma~\ref{lem:sums}(v)) to the non-decreasing values
+Fix $p$. We apply the layer cake (Lemma~\ref{lem:sums}(v)) to the non-decreasing values
 \[
-v_i:=\Ug_{i+1}\quad(i\in I_b),\qquad\text{with}\qquad v^{(b)}_{\alpha_b-1}:=0\quad\text{and}\quad v^{(b)}_{i-1}:=v_{i-1}\ \ (i>\alpha_b).
+v_i:=\Ug_{i+1}\quad(i\in I_p),\qquad\text{with}\qquad v^{(p)}_{\alpha_p-1}:=0\quad\text{and}\quad v^{(p)}_{i-1}:=v_{i-1}\ \ (i>\alpha_p).
 \]
-All the events below are at the accuracy $\varepsilon^{(b)}$. Each $\Gg_{i'}^c$ is a union of nine events (Definition~\ref{def:evA}), and $\Ag^c$, $\Lo$, $\Up$ are
+All the events below are at the accuracy $\varepsilon^{(p)}$. Each $\Gg_{i'}^c$ is a union of nine events (Definition~\ref{def:evA}), and $\Ag^c$, $\Lo$, $\Up$ are
 non-increasing in the index, so
 \[
 \bigcup_{i'=i}^{\alpha'_b}\Gg_{i'}^c\ \subset\ \Ag_{i-2}^c\cup\Lo_i\cup\Up_i\cup\bigcup_{k'=i-1}^{\alpha'_b}\big(\Vg_{k'}\cup\Pig_{k'}\big).
 \]
 The layer cake, this inclusion and a union bound give
 \[
-\E[Y^{(b)}]\ \le\ \sum_{i\in I_b}\big(v_i-v^{(b)}_{i-1}\big)\Big[\underbrace{\PP(\Ag_{i-2}^c)+\PP(\Lo_i)+\PP(\Up_i)}_{\text{Step 6}}
+\E[Y^{(p)}]\ \le\ \sum_{i\in I_p}\big(v_i-v^{(p)}_{i-1}\big)\Big[\underbrace{\PP(\Ag_{i-2}^c)+\PP(\Lo_i)+\PP(\Up_i)}_{\text{Step 6}}
 +\underbrace{\sum_{k'=i-1}^{\alpha'_b}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)}_{\text{Step 5}}\Big].
 \]
 
-\stp5{the $\Vg$ and $\Pig$ terms}Exchanging the two sums, the $\Vg$, $\Pig$ part of block $b$ is
+\stp5{the $\Vg$ and $\Pig$ terms}Exchanging the two sums, the $\Vg$, $\Pig$ part of block $p$ is
 \begin{align*}
-\sum_{i\in I_b}\big(v_i-v^{(b)}_{i-1}\big)\sum_{k'=i-1}^{\alpha'_b}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)
-\ &=\ \sum_{k'=\alpha_b-1}^{\alpha'_b}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)\,v_{\min(\alpha'_b,k'+1)}&&\why{telescoping in $i$}\\
-&\le\ \sum_{k'=\alpha_b-1}^{\alpha'_b}\Ug_{k'+2}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)&&\why{$v_i=\Ug_{i+1}$ non-decreasing}.
+\sum_{i\in I_p}\big(v_i-v^{(p)}_{i-1}\big)\sum_{k'=i-1}^{\alpha'_b}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)
+\ &=\ \sum_{k'=\alpha_p-1}^{\alpha'_b}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)\,v_{\min(\alpha'_b,k'+1)}&&\why{telescoping in $i$}\\
+&\le\ \sum_{k'=\alpha_p-1}^{\alpha'_b}\Ug_{k'+2}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)&&\why{$v_i=\Ug_{i+1}$ non-decreasing}.
 \end{align*}
-The bounds of Lemma~\ref{lem:probasA}(b) do not depend on the accuracy, and each $k'$ belongs to at most two intervals $[\alpha_b-1,\alpha'_b]$. Since
-$\alpha_b-1\ge\lonep-1\ge\lA$, Lemma~\ref{lem:sumsA}(a) shows that these parts sum, over $b$, to at most $2(1+K)\Ceta\sig_{5\beta}(\eg)$.
+The bounds of Lemma~\ref{lem:probasA}(b) do not depend on the accuracy, and each $k'$ belongs to at most two intervals $[\alpha_p-1,\alpha'_b]$. Since
+$\alpha_p-1\ge\lonep-1\ge\lA$, Lemma~\ref{lem:sumsA}(a) shows that these parts sum, over $p$, to at most $2(1+K)\Ceta\sig_{5\beta}(\eg)$.
 
-\stp6{the other terms}Let $i\in I_b$. Then $i-3\ge\lonep-3\ge\lA$ and, by Step~1, $\varepsilon^{(b)}=\epl_i\in[\etwo(\log\tl_i)^{-1/4},\eb]$. Lemma~\ref{lem:tailA}
+\stp6{the other terms}Let $i\in I_p$. Then $i-3\ge\lonep-3\ge\lA$ and, by Step~1, $\varepsilon^{(p)}=\epl_i\in[\etwo(\log\tl_i)^{-1/4},\eb]$. Lemma~\ref{lem:tailA}
 (\emph{an explicit envelope}) with $\varepsilon_-:=\etwo$ gives
 \[
 \PP(\Ag_{i-2}^c)+\PP(\Lo_i)+\PP(\Up_i)\ \le\ \TailAb(\log\tl_i),
 \]
 with $\TailAb$ non-increasing, and with the constants $C_{\mathrm T}$, $b_{\mathrm T}$ of that lemma for $\varepsilon_-=\etwo$. Summing over the blocks, the
-non-$\Vg$ part of $\sum_b\E[Y^{(b)}]$ is at most
+non-$\Vg$ part of $\sum_p\E[Y^{(p)}]$ is at most
 \[
-\underbrace{\sum_{i=\lonep+1}^j(v_i-v_{i-1})\TailAb(\log\tl_i)}_{\text{interior}}+\underbrace{\sum_{b=1}^r\Ug_{\alpha_b+1}\TailAb(\log\tl_{\alpha_b})}_{\text{block starts}} .
+\underbrace{\sum_{i=\lonep+1}^j(v_i-v_{i-1})\TailAb(\log\tl_i)}_{\text{interior}}+\underbrace{\sum_{p=1}^r\Ug_{\alpha_p+1}\TailAb(\log\tl_{\alpha_p})}_{\text{block starts}} .
 \]
 \emph{Interior.} We add the non-negative term $v_{\lonep}\TailAb(\log\tl_{\lonep})$, with $v_{\lonep-1}:=0$, and apply Lemma~\ref{lem:sums}(iv) with
 $\lambda_i:=(\log\tl_i)^\beta$ and $\lambda_{\lonep-1}:=0$, then Lemma~\ref{lem:sums}(iii) with $p=4\beta$:
@@ -3180,10 +3185,10 @@ $\lambda_i:=(\log\tl_i)^\beta$ and $\lambda_{\lonep-1}:=0$, then Lemma~\ref{lem:
 \[
 C_{\mathrm B}:=C_{\mathrm T}\sup_{y\ge1}(1+y^\beta)e^{-b_{\mathrm T}y^{1/4}/4}<\infty,\qquad\text{so that}\qquad(1+y^\beta)\,\TailAb(y)\ \le\ C_{\mathrm B}\,e^{-b_{\mathrm T}y^{1/4}/4}\quad(y\ge1).
 \]
-For $b\ge2$, $\epl_{\alpha_b}<\epl_{\alpha_b-1}$ forces $\ody_{\alpha_b}<\ody_{\alpha_b-1}$; so $k_{\alpha_b}\ge1$, $\log\tl_{\alpha_b}\ge16^{k_{\alpha_b}}$ (Step~0), and the
-integers $k_{\alpha_b}$, $b\ge2$, are distinct. With $\Ug_{\alpha_b+1}\le1+(\log\tl_{\alpha_b})^\beta$,
+For $p\ge2$, $\epl_{\alpha_p}<\epl_{\alpha_p-1}$ forces $\ody_{\alpha_p}<\ody_{\alpha_p-1}$; so $k_{\alpha_p}\ge1$, $\log\tl_{\alpha_p}\ge16^{k_{\alpha_p}}$ (Step~0), and the
+integers $k_{\alpha_p}$, $p\ge2$, are distinct. With $\Ug_{\alpha_p+1}\le1+(\log\tl_{\alpha_p})^\beta$,
 \begin{align*}
-\text{block starts}\ &\le\ C_{\mathrm B}+\sum_{m\ge1}\sup_{y\ge16^m}C_{\mathrm B}\,e^{-b_{\mathrm T}y^{1/4}/4}&&\why{$b=1$, then $b\ge2$ with $m=k_{\alpha_b}$ distinct}\\
+\text{block starts}\ &\le\ C_{\mathrm B}+\sum_{m\ge1}\sup_{y\ge16^m}C_{\mathrm B}\,e^{-b_{\mathrm T}y^{1/4}/4}&&\why{$p=1$, then $p\ge2$ with $m=k_{\alpha_p}$ distinct}\\
 &=\ C_{\mathrm B}+C_{\mathrm B}\sum_{m\ge1}e^{-b_{\mathrm T}2^m/4}\\
 &\le\ C_{\mathrm B}\Big(1+\sum_{m\ge1}e^{-b_{\mathrm T}m/2}\Big)\ =\ C_{\mathrm B}\Big(1+\frac1{e^{b_{\mathrm T}/2}-1}\Big)&&\why{$2^m\ge2m$}.
 \end{align*}
@@ -4032,16 +4037,16 @@ $\Cfour(\varepsilon)<\infty$.}
 \uses{def:amb, def:constC, def:kinf, def:stacks, def:model, def:grid, def:hy}
 Let $\varepsilon\in(0,\ez]$, and let
 \begin{gather*}
-a_K:=\min\Big(\frac{\da}{128},1\Big),\qquad A_K:=\frac14+\frac{\kap(\m^\star)+\log(2/a_K)}{\log16},\qquad c_K:=\frac{\da^2}{2048A_K^2},\\
-C_K:=3+\frac{512}{\da\,a_K(1-\m^\star)},\qquad c_u:=\frac{1-\dl}{\kap(\m^\star+\varepsilon)+1},
+a_{\mathrm{dv}}:=\min\Big(\frac{\da}{128},1\Big),\qquad A_{\mathrm{dv}}:=\frac14+\frac{\kap(\m^\star)+\log(2/a_{\mathrm{dv}})}{\log16},\qquad c_{\mathrm{dv}}:=\frac{\da^2}{2048A_{\mathrm{dv}}^2},\\
+C_{\mathrm{dv}}:=3+\frac{512}{\da\,a_{\mathrm{dv}}(1-\m^\star)},\qquad c_u:=\frac{1-\dl}{\kap(\m^\star+\varepsilon)+1},
 \end{gather*}
 and, for $y\ge16$,
 \[
-\bar p_K(y):=C_K\Big(1+\frac1{c_K}\Big)\,y\,(\log y)^2\,\exp\Big(-\frac{c_Kc_u\sqrt y}{(\log y)^2}\Big).
+\bar p_{\mathrm{dv}}(y):=C_{\mathrm{dv}}\Big(1+\frac1{c_{\mathrm{dv}}}\Big)\,y\,(\log y)^2\,\exp\Big(-\frac{c_Kc_u\sqrt y}{(\log y)^2}\Big).
 \]
 Then, for every $\ell\ge\lfour(\varepsilon)$,
 \[
-\PP\big(\KC_\ell^c\big)\ \le\ \bar p_K(\log\tl_\ell).
+\PP\big(\KC_\ell^c\big)\ \le\ \bar p_{\mathrm{dv}}(\log\tl_\ell).
 \]
 \end{lemma}
 \role{bounds the probability of the event $\KC_\ell^c$ of Definition~\ref{def:amb} in Step~5 of the proof of Lemma~\ref{lem:amb}; the bound is summable over the
@@ -4167,7 +4172,11 @@ So outside $\Dev_j\cup\Vs_j\cup\Va_j$ the class is $\cG_j$ or $\cO_j$. With $n_j
 +\underbrace{\sum_{j=\lfive}^Ln_j(a)\1(\cO_j\cap G'_j)}_{\Sigma_{\mathcal O}} .
 \]
 
-\stp2{splitting by the verdict}Let $P^1_j:=\{j-1\notin\Act\text{, or }a\text{ is rejected at }\tl_{j-1}\}$ and $P^2_j:=(P^1_j)^c$. On $(\cG_j\cup\cO_j)\cap G'_j$,
+\stp2{splitting by the verdict}Let
+\[
+P^1_j:=\big\{j-1\notin\Act,\ \text{or }a\text{ is rejected at }\tl_{j-1}\big\}\qquad\text{and}\qquad P^2_j:=(P^1_j)^c .
+\]
+On $(\cG_j\cup\cO_j)\cap G'_j$,
 Lemma~\ref{lem:pullsC}(i) (whose assumptions hold by (a) of Definition~\ref{def:amb}) gives $a\ne\Ld_{j-1}$. So there $P^2_j$ means: $j-1\in\Act$ and $a$ is ambiguous at
 $\tl_{j-1}$. Then:
 \begin{itemize}
@@ -4183,11 +4192,12 @@ So the $P^2$ parts of $\Sigma_{\mathcal G}$ and $\Sigma_{\mathcal O}$ are at mos
 \]
 By Lemma~\ref{lem:distinct}(ii), the $P^1$ part of $\Sigma_{\mathcal G}$ is at most this bound: this is the main term, plus $K$.
 
-\stp4{the $P^1$ part of $\Sigma_{\mathcal O}$}If $a$ is pulled in such a batch $j$, Lemma~\ref{lem:pullsC}(ii) with $D\ge\varepsilon^2/8$, $1+\om\le2$ and $\xg_{j-1}^2\le\yb$, then
-Lemma~\ref{lem:logcountC}, give
-\[
-n_j(a)\ \le\ \Ng_a(\tl_j)\ \le\ K+\frac{16\yb\log\tl_j}{\varepsilon^2}\ \le\ \Big(K+\frac{16\yb(\kap(\m^\star+\varepsilon)+1)}{(1-\dl)\varepsilon^2}\Big)\Ng_a(\tl_{j-1})\ =\ \Cg_\varepsilon\Ng_a(\tl_{j-1}).
-\]
+\stp4{the $P^1$ part of $\Sigma_{\mathcal O}$}Let $a$ be pulled in such a batch $j$. Then
+\begin{align*}
+n_j(a)\ \le\ \Ng_a(\tl_j)\ &\le\ K+\frac{16\yb\log\tl_j}{\varepsilon^2}&&\why{Lemma~\ref{lem:pullsC}(ii) with $D\ge\varepsilon^2/8$, $1+\om\le2$, $\xg_{j-1}^2\le\yb$}\\
+&\le\ \Big(K+\frac{16\yb(\kap(\m^\star+\varepsilon)+1)}{(1-\dl)\varepsilon^2}\Big)\Ng_a(\tl_{j-1})&&\why{Lemma~\ref{lem:logcountC}; $\Ng_a(\tl_{j-1})\ge1$}\\
+&=\ \Cg_\varepsilon\,\Ng_a(\tl_{j-1})&&\why{definition of $\Cg_\varepsilon$}.
+\end{align*}
 On $\cO_j$, $\Ki(\hnu_{a,\Ng_a(\tl_{j-1})},\m^\star-2\varepsilon)\le\Dp_\varepsilon$. By Lemma~\ref{lem:distinct}(i), whose hypothesis $\Ng_a(\tl_1)\ge1$ holds for \HY{} (Definition~\ref{def:hy-vocab}), this part is at most the
 $\Cg_\varepsilon$-sum of the lemma.
 \end{proof}
@@ -4381,13 +4391,13 @@ D_i:=\Ki\big(\tnu_c(\tl_{i-1}),r'\big).
 \]
 \end{itemize}
 \emph{The chain turns evidence at the end into evidence at the start.} We want the evidence at the \emph{start} of a batch, $\Ng_c(\tl_{i-1})D_i$. We apply
-Lemma~\ref{lem:chain} (\emph{chain}) to the set $\Sgo_j$, with the following parameters:
+Lemma~\ref{lem:chain} (\emph{chain}) to the set $\Sgo_j$, with its parameters set as follows:
 \begin{itemize}
-\item the non-decreasing reals $w_i:=\Ng_c(\tl_{i-1})$;
-\item the level $Y:=(1-2\dl)\log\tl_j$;
-\item the loss factor $\delta':=\dl$;
-\item the bound $D_{\max}:=\kap(r')$ on the divergences $D_i$;
-\item the index $j':=j-1\ge\max\Sgo_j$.
+\item the non-decreasing reals $w_i=\Ng_c(\tl_{i-1})$;
+\item the level $Y=(1-2\dl)\log\tl_j$;
+\item the loss factor $\delta'=\dl$;
+\item the bound $D_{\max}=\kap(r')$ on the divergences $D_i$;
+\item the index $j'=j-1\ge\max\Sgo_j$.
 \end{itemize}
 Its assumption $w_{i+1}D_i\ge Y$ holds since $w_{i+1}=\Ng_c(\tl_i)$. It gives one of two cases.
 \begin{itemize}
@@ -4486,12 +4496,12 @@ and $\bar N=\up_j$ gives $D_i\in(0,\kap(\mtwo+\varepsilon)]$ and
 \[
 \Ng_{a^\star}(\tl_i)\,D_i\ \ge\ (1-2\dl)\log\tl_j .
 \]
-\emph{The chain.} We apply Lemma~\ref{lem:chain} (\emph{chain}) to the set $\Sgo_j\setminus\{i_m\}$, with the following parameters:
+\emph{The chain.} We apply Lemma~\ref{lem:chain} (\emph{chain}) to the set $\Sgo_j\setminus\{i_m\}$, with its parameters set as follows:
 \begin{itemize}
-\item the non-decreasing reals $w_i:=\Ng_{a^\star}(\tl_{i-1})$;
-\item the level $Y:=(1-2\dl)\log\tl_j$ and the loss factor $\delta':=\dl$;
-\item the bound $D_{\max}:=\kap(\mtwo+\varepsilon)\le\kap(\m^\star+\varepsilon)$ on the divergences $D_i$;
-\item the index $j':=i_m-1$.
+\item the non-decreasing reals $w_i=\Ng_{a^\star}(\tl_{i-1})$;
+\item the level $Y=(1-2\dl)\log\tl_j$ and the loss factor $\delta'=\dl$;
+\item the bound $D_{\max}=\kap(\mtwo+\varepsilon)\le\kap(\m^\star+\varepsilon)$ on the divergences $D_i$;
+\item the index $j'=i_m-1$.
 \end{itemize}
 It gives one of two cases.
 \begin{itemize}
@@ -4685,13 +4695,13 @@ Lemma~\ref{lem:hoeffding}(b) with $u=\frac12\Ug_{\ell-1}$, a union bound over th
 \PP(\Acc_\ell^c)\ &\le\ 2K\Big(1+\frac1{2\zet_\ell^2}\Big)e^{-\zet_\ell^2\Ug_{\ell-1}}&&\why{Lemma~\ref{lem:hoeffding}(b), union bound}\\
 &\le\ p_A(\log\tl_\ell),\qquad\text{where}\quad p_A(y):=2K\Big(1+\frac{y^{1/2}}{2c_\zeta^2}\Big)\exp\big(-c_\zeta^2\,4^{-\beta}\,y^{\beta-1/2}\big)&&\why{two displays above}.
 \end{align*}
-\noindent\emph{The event $\KC_\ell^c$.} Lemma~\ref{lem:KCtail} gives $\PP(\KC_\ell^c)\le\bar p_K(\log\tl_\ell)$.
+\noindent\emph{The event $\KC_\ell^c$.} Lemma~\ref{lem:KCtail} gives $\PP(\KC_\ell^c)\le\bar p_{\mathrm{dv}}(\log\tl_\ell)$.
 
 \stp6{the series $\Cfour(\varepsilon)$}Let
 \[
-\cell(y):=y^\beta+1+K+\frac{16\yb\,y}{\varepsilon^2},\qquad\text{so that}\qquad\cell_\ell\le\cell(\log\tl_\ell),
+\mathrm{cost}(y):=y^\beta+1+K+\frac{16\yb\,y}{\varepsilon^2},\qquad\text{so that}\qquad\cell_\ell\le\mathrm{cost}(\log\tl_\ell),
 \]
-and let $f(y):=\cell(y)\big(2\pi(y)+p_A(y)+\bar p_K(y)\big)$ for $y\ge16$, and $f(y):=0$ for $y\in[1,16)$. By Step~5, for $\ell\ge\lfour$,
+and let $f(y):=\mathrm{cost}(y)\big(2\pi(y)+p_A(y)+\bar p_{\mathrm{dv}}(y)\big)$ for $y\ge16$, and $f(y):=0$ for $y\in[1,16)$. By Step~5, for $\ell\ge\lfour$,
 \[
 \cell_\ell\,\PP(\Eamb_\ell)\ \le\ f(\log\tl_\ell).
 \]
@@ -4704,7 +4714,7 @@ in $2^k$ times
 \[
 e^{-(1+\ezz)2^k}+e^{-c_\zeta^24^{-\beta}2^{k(\beta-1/2)}}+\exp\Big(-\frac{c_Kc_u\,2^{k/2}}{((k+1)\log2)^2}\Big),
 \]
-with $c_K$, $c_u$ from Lemma~\ref{lem:KCtail}, and the series converges.
+with $c_{\mathrm{dv}}$, $c_u$ from Lemma~\ref{lem:KCtail}, and the series converges.
 \end{proof}
 
 \subsection{Proof of Lemma~\ref{lem:KCtail}}\label{sec:pf-lem:KCtail}
@@ -4713,8 +4723,8 @@ polynomially in $1/\zetp_\ell\asymp(\log\tl_\ell)^{1/4}$, while the count thresh
 
 \begin{setgoal}
 \Setting $\varepsilon\in(0,\ez]$, the constants of the statement, and $\ell\ge\lfour(\varepsilon)$. All the bounds are written as functions of $y:=\log\tl_\ell$, the
-argument of $\bar p_K$.
-\Goal $\PP(\KC_\ell^c)\le\bar p_K(y)$.
+argument of $\bar p_{\mathrm{dv}}$.
+\Goal $\PP(\KC_\ell^c)\le\bar p_{\mathrm{dv}}(y)$.
 \end{setgoal}
 \begin{proof}
 \proves{lem:KCtail}
@@ -4723,33 +4733,33 @@ argument of $\bar p_K$.
 \begin{itemize}
 \item $R'_\ell:=\kap(\m^\star)-\log\big(1-e^{-\zetp_\ell/4}\big)$;
 \item $\rho'_\ell:=\zetp_\ell^{\,2}/(2R_\ell'^2)$;
-\item $n^{\mathrm g}_\ell:=\big\lceil8/\big(\zetp_\ell(1-e^{-\zetp_\ell/4})(1-\m^\star)\big)\big\rceil+1$.
+\item $\iota_\ell:=\big\lceil8/\big(\zetp_\ell(1-e^{-\zetp_\ell/4})(1-\m^\star)\big)\big\rceil+1$.
 \end{itemize}
 These two lemmas, at every $n\ge\nl_\ell$, and a union bound over $n$ give
 \[
-\PP(\KC_\ell^c)\ \le\ \sum_{n\ge\nl_\ell}(1+n^{\mathrm g}_\ell)\,e^{-\rho'_\ell n}\ =\ \frac{(1+n^{\mathrm g}_\ell)\,e^{-\rho'_\ell\nl_\ell}}{1-e^{-\rho'_\ell}} .
+\PP(\KC_\ell^c)\ \le\ \sum_{n\ge\nl_\ell}(1+\iota_\ell)\,e^{-\rho'_\ell n}\ =\ \frac{(1+\iota_\ell)\,e^{-\rho'_\ell\nl_\ell}}{1-e^{-\rho'_\ell}} .
 \]
 
 \stp2{the constants as functions of $y$}By (e) of Definition~\ref{def:amb}, $y\ge16$ and $\gam_\ell=y^{-1/4}$, so $\zetp_\ell=\frac{\da}{32}y^{-1/4}$. Since
 $1-e^{-v}\ge\min(v,1)/2$ for $v\ge0$ and $y^{-1/4}\le1$,
 \[
-1-e^{-\zetp_\ell/4}\ \ge\ \frac{a_K}2\,y^{-1/4}.
+1-e^{-\zetp_\ell/4}\ \ge\ \frac{a_{\mathrm{dv}}}2\,y^{-1/4}.
 \]
 Hence, using $\log y\ge\log16$,
 \begin{align*}
-R'_\ell\ &\le\ \kap(\m^\star)+\log\frac2{a_K}+\frac14\log y&&\why{bound above}\\
-&\le\ A_K\log y,&&\why{$\log y\ge\log16$, definition of $A_K$}\\
-\rho'_\ell\ &=\ \frac{\zetp_\ell^{\,2}}{2R_\ell'^2}\ \ge\ \frac{\da^2y^{-1/2}}{2048A_K^2(\log y)^2}\ =\ \frac{c_K\,y^{-1/2}}{(\log y)^2},&&\why{definitions of $\zetp_\ell$, $c_K$; line above}\\
+R'_\ell\ &\le\ \kap(\m^\star)+\log\frac2{a_{\mathrm{dv}}}+\frac14\log y&&\why{bound above}\\
+&\le\ A_{\mathrm{dv}}\log y,&&\why{$\log y\ge\log16$, definition of $A_{\mathrm{dv}}$}\\
+\rho'_\ell\ &=\ \frac{\zetp_\ell^{\,2}}{2R_\ell'^2}\ \ge\ \frac{\da^2y^{-1/2}}{2048A_{\mathrm{dv}}^2(\log y)^2}\ =\ \frac{c_{\mathrm{dv}}\,y^{-1/2}}{(\log y)^2},&&\why{definitions of $\zetp_\ell$, $c_{\mathrm{dv}}$; line above}\\
 \frac1{1-e^{-\rho'_\ell}}\ &\le\ 1+\frac1{\rho'_\ell}&&\why{$\tfrac1{1-e^{-v}}\le1+\tfrac1v$}\\
-&\le\ \Big(1+\frac1{c_K}\Big)y^{1/2}(\log y)^2,&&\why{line above; $y^{1/2}(\log y)^2\ge1$}\\
-1+n^{\mathrm g}_\ell\ &\le\ 3+\frac8{\frac{\da}{32}y^{-1/4}\cdot\frac{a_K}2y^{-1/4}(1-\m^\star)}&&\why{definition of $n^{\mathrm g}_\ell$; bound above}\\
-&\le\ C_K\,y^{1/2},&&\why{definition of $C_K$; $y\ge1$}\\
+&\le\ \Big(1+\frac1{c_{\mathrm{dv}}}\Big)y^{1/2}(\log y)^2,&&\why{line above; $y^{1/2}(\log y)^2\ge1$}\\
+1+\iota_\ell\ &\le\ 3+\frac8{\frac{\da}{32}y^{-1/4}\cdot\frac{a_{\mathrm{dv}}}2y^{-1/4}(1-\m^\star)}&&\why{definition of $\iota_\ell$; bound above}\\
+&\le\ C_{\mathrm{dv}}\,y^{1/2},&&\why{definition of $C_{\mathrm{dv}}$; $y\ge1$}\\
 \nl_\ell\ &\ge\ c_u\,y&&\why{definitions of $\nl_\ell$ and $c_u$}.
 \end{align*}
 
 \stp3{conclusion}Putting these bounds in the union bound of Step~1,
 \[
-\PP(\KC_\ell^c)\ \le\ C_K\Big(1+\frac1{c_K}\Big)\,y\,(\log y)^2\exp\Big(-\frac{c_K\,y^{-1/2}}{(\log y)^2}\cdot c_u\,y\Big)\ =\ \bar p_K(y).
+\PP(\KC_\ell^c)\ \le\ C_{\mathrm{dv}}\Big(1+\frac1{c_{\mathrm{dv}}}\Big)\,y\,(\log y)^2\exp\Big(-\frac{c_{\mathrm{dv}}\,y^{-1/2}}{(\log y)^2}\cdot c_u\,y\Big)\ =\ \bar p_{\mathrm{dv}}(y).
 \]
 \end{proof}
 %----------------------------------------------------------------------
@@ -5152,7 +5162,7 @@ $\Dev$, $\Vs$, $\Va$, $\cU$, $\cG$, $\cC$, $\cO$ & events and classes & Def.~\re
 $\Shi_j$, $\Sgo_j$ & high batches, those with a well-sampled leader & Lemma~\ref{lem:goodhigh}\\
 $\zet_\ell$, $\zetp_\ell$, $\nl_\ell$, $\Acc_\ell$, $\KC_\ell$, $\Eamb_\ell$, $\cell_\ell$, $\Cfour(\varepsilon)$ & objects of the consistency threshold & Def.~\ref{def:amb}, Lemma~\ref{lem:amb}\\
 $\Cpi(\varepsilon)$, $\RHo(\varepsilon)$ & summed probabilities, remainder & Lemma~\ref{lem:sumC}, Prop.~\ref{prop:fixedC}\\
-$\sy{s:KCtail}{\bar p_K}$ & bound on the probability of $\KC_\ell^c$ & Lemma~\ref{lem:KCtail}\\
+$\sy{s:KCtail}{\bar p_{\mathrm{dv}}}$ & bound on the probability of $\KC_\ell^c$ & Lemma~\ref{lem:KCtail}\\
 \bottomrule
 \end{tabular}
 \end{center}

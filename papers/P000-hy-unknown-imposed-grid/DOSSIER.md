@@ -954,3 +954,21 @@ u^{\mathrm K}_\ell$ (`def:amb`); $n_\varepsilon\to n^{\mathrm g}_\varepsilon$ (`
 $\ell'_1\to\ell_{\mathrm{dy}}$, $e_2\to\underline\varepsilon$ (proof of `prop:dyA`); $\ell'_0\to\ell_{\mathrm c}$ (`def:ranksC`); $\eta(b)\to p_T(b)$
 (`lem:typ`); the constant $\varepsilon_\omega$ of `def:constA` and the count threshold $u_\ell(\varepsilon)$ of `def:ranksA` are displayed apart.
 No statement changed in its mathematics.
+
+### Third pass (referee nits on efb09c4; both referees accept)
+
+- `lem:pseudo`, Step 1: the bound $g_\lambda(0)\le\kap(\mu)$ is now justified directly ($\lambda<\frac1{1-\mu}$), without citing `lem:kinf`
+  (the `\uses` of that proof is unchanged).
+- `oq:structured`: the quantifier "for every $x\in[1,\infty)$ and every grid with $x_\ell\to x$" now opens item (i); item (ii) quantifies
+  over every $x$ itself.
+- Renamings to remove near-homonyms (notation only): $\zeta^{\mathrm K}_\ell\to\zeta^{\mathrm{dv}}_\ell$ and $u^{\mathrm K}_\ell\to
+  u^{\mathrm{dv}}_\ell$ in `def:amb` (a subscript K read as the number of arms); $a_K,A_K,c_K,C_K,\bar p_K\to a_{\mathrm{dv}},A_{\mathrm{dv}},
+  c_{\mathrm{dv}},C_{\mathrm{dv}},\bar p_{\mathrm{dv}}$ in `lem:KCtail`; the local $n^{\mathrm g}_\ell$ of the proof of `lem:KCtail` is
+  $\iota_\ell$; the block index $b$ of the proof of `prop:dyA` is $p$ (next to $b_{\mathrm T}$ of `lem:tailA`); the mixture weights
+  $c_0,c_1$ of the proof of `lem:tilts` are $q_0,q_1$; the function $\Xi(y)$ of Step 6 of the proof of `lem:amb` is $\mathrm{cost}(y)$.
+  Not renamed: $\varsigma$ (no free letter that is clean; it is never next to $\sigma_p$, which only appears in Appendix E).
+- Density: `lem:decompC`, Step 2 ($P^1_j$, $P^2_j$ defined in a display) and Step 4 (the chain split, one relation per line, each
+  justified); `lem:kinf` (iv) and (v) displayed with a justification per line; in the proofs of `lem:fewC` and `lem:optW` the parameters
+  of `lem:chain` are written as instantiations ($w_i=\dots$), not as new local symbols. $G'_j$, $\Sigma_{\mathcal G}$, $\Sigma_{\mathcal O}$
+  of the proof of `lem:decompC` are kept: each is used at least three times.
+- `thm:main` and the `\author` line are unchanged; no definition moved between nodes. No statement changed in its mathematics.
