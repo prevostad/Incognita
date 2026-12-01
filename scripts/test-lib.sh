@@ -577,7 +577,7 @@ C leanok >/dev/null
 C leanok --base "$base" >/dev/null
 ok "certify: in a pull request, a changed paper is submitted" 'grep -qF "{Incognita library, P001 version 2. Submitted: under refereeing by AI agents, not accepted yet.}" papers/P001-first/certification.tex && grep -qF "P002 version 1. Refereed and accepted" papers/P002-second/certification.tex'
 mkpaper P003-third 1 '["P002v1:thm:main"]' 'From \cite{INC-P002}.'
-stmt P003 main '[INC-P003, Theorem `thm:main`]'
+mkdir -p Statements/P003; stmt P003 main '[INC-P003, Theorem `thm:main`]'
 printf 'paper = "P003-third"\nlabel = "thm:main"\nstatus = "proved"\n' > catalogue/results/P003-main.toml
 printf '| 2026-11-24 | m1 | P002 | known-cases | failed: the instance is false | %s |\n' "$m1" >> catalogue/garden.md
 ok "certify: a failed re-check disputes the paper" '[[ "$(lv P002)" == "0 disputed"* ]]'
