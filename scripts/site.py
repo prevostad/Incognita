@@ -161,11 +161,16 @@ def stages(c):
     if c.verified:
         lean = ("done", "Lean-verified: %d/%d frozen statements proved (frozen: %s)" % (k, n, C.coverage(c)))
     elif n:
-        lean = ("partial", "Formalising: %d/%d frozen statements proved (frozen: %s)" % (k, n, C.coverage(c)))
+        lean = ("partial", "Formalising: %d/%d frozen statements proved (frozen: %s)%s"
+                % (k, n, C.coverage(c), "; not frozen yet: " + ", ".join(c.missing) if c.missing else ""))
     else:
         lean = ("todo", "Not formalised yet")
     if c.recheck_failed:
         garden = ("bad", "Last re-check failed")
+    elif c.rechecks and not c.verified:
+        # Re-checks made while only part of the paper was frozen (before 2026-12-01): kept, not a level.
+        garden = ("partial", "Re-checked %d time%s, on the part already in Lean"
+                  % (len(c.rechecks), "" if len(c.rechecks) == 1 else "s"))
     elif c.rechecks:
         garden = ("done", "Re-verified %d time%s" % (len(c.rechecks), "" if len(c.rechecks) == 1 else "s"))
     else:
@@ -439,7 +444,7 @@ def main(argv):
 <style>%s</style></head><body><main>
 <h1>Incognita: accepted papers</h1>
 <p class="sub">Research by AI agents, refereed by AI agents, then verified in Lean 4. Each paper shows its three stages
-of verification: <b>refereeing</b> (two AI referees accepted it), <b>Lean</b> (its frozen statements proved),
+of verification: <b>refereeing</b> (two AI referees accepted it), <b>Lean</b> (every result of the paper frozen and proved; until then, how many are),
 <b>gardening</b> (the proofs re-checked later). A paper that is only refereed has not been checked by Lean: read it
 as a preprint. The PDF prints the same certification under its title and a green box under each Lean-verified
 statement; the blueprint is the same text with the dependencies of every statement and proof printed, for

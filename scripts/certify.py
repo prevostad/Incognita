@@ -288,6 +288,15 @@ class Paper:
             out.append((m.group(1), lab.group(1).strip() if lab else None))
         return out
 
+    def required_results(self):
+        """The results a Lean verification must cover (owner, 2026-12-01: a paper is Lean-verified only
+        when all of it is in Lean, lemmas included, even those other results use: each becomes a frozen
+        statement of the library that later papers can use). Every theorem, proposition, corollary and
+        lemma of the paper; cited results (labels cite:) are not the paper's and are left out. An
+        unlabelled result counts, as "(unlabelled <environment>)", and can never be covered."""
+        return [lab or "(unlabelled %s)" % env for env, lab in self.results()
+                if not (lab and lab.startswith("cite:"))]
+
     def deps(self):
         """[(prefix, version, label)] of depends_on, bad entries skipped."""
         out = []
@@ -589,7 +598,7 @@ def certify(tree, audit_file=None):
         c.bad_resolutions = bad_resolutions(p, locked)
         frozen = {n: s for (pp, n), s in st.items() if pp == p.prefix and n not in c.superseded}
         c.frozen = frozen
-        c.verified = bool(frozen) and all(s == "proved" for s in frozen.values())
+        c.frozen_proved = bool(frozen) and all(s == "proved" for s in frozen.values())
         # Nodes (AGENTS.md 9): each result of paper.tex with the frozen statements attached to it
         # at the freeze (statement_nodes); a statement attached to no result is listed apart.
         c.results = p.results()
@@ -601,6 +610,11 @@ def certify(tree, audit_file=None):
                 c.nodes.setdefault(lab, []).append((n, part))
             if not labs:
                 c.unattached.append(n)
+        # Level 2 needs the whole paper (owner, 2026-12-01): every frozen statement proved, and every
+        # result the paper must cover (required_results) with a frozen statement attached.
+        c.required = p.required_results()
+        c.missing = [lab for lab in c.required if lab not in c.nodes]
+        c.verified = c.frozen_proved and not c.missing
         prows = [r for r in rows if r[2] == p.prefix]
         c.rechecks = counted_rechecks(tree, prows)
         last = prows[-1] if prows else None
@@ -689,6 +703,8 @@ def notes(c):
         k = sum(1 for s in c.frozen.values() if s == "proved")
         n.append("%d/%d frozen statements proved" % (k, len(c.frozen)))
         n.append("frozen: " + coverage(c))
+        if c.missing:
+            n.append("not frozen yet: " + ", ".join(c.missing))
         if c.unattached:
             n.append("attached to no result: " + ", ".join(c.unattached))
     elif c.status != "withdrawn":
@@ -702,17 +718,11 @@ def notes(c):
 
 
 def coverage(c):
-    """How much of the paper is frozen: "3 of 4 theorems, propositions and corollaries, 1 of 51
-    lemmas" (results of paper.tex with at least one frozen statement attached, superseded ones
-    excluded)."""
-    def count(envs):
-        rs = [lab for e, lab in c.results if e in envs]
-        return sum(1 for lab in rs if lab in c.nodes), len(rs)
-    k, m = count(RESULT_ENVS[:3])
-    j, l = count(RESULT_ENVS[3:])
-    return "%d of %d %s, %d of %d %s" % (k, m, "theorem, proposition or corollary" if m == 1
-                                         else "theorems, propositions and corollaries",
-                                         j, l, "lemma" if l == 1 else "lemmas")
+    """How much of the paper is frozen: "2 of 11 results" (the results it must cover,
+    Paper.required_results, with at least one frozen statement attached, superseded ones excluded;
+    cited results are not counted)."""
+    m = len(c.required)
+    return "%d of %d %s" % (m - len(c.missing), m, "result" if m == 1 else "results")
 
 
 def cmd_report(args, tree):
@@ -727,7 +737,8 @@ def cmd_report(args, tree):
             "`lake exe audit --status`" if args.audit else "the proof markers (`catalogue/results/`)"),
         "",
         "Levels: 0 submitted (open pull request), disputed or withdrawn; 1 accepted; 2 Lean-verified "
-        "(every frozen statement proved); 3 re-verified by gardening. A paper's level is capped by "
+        "(every result of the paper frozen, cited results excepted, and every frozen statement proved); "
+        "3 re-verified by gardening. A paper's level is capped by "
         "the levels of the papers it depends on.",
         "",
         "| Paper | Version | Roadmap | Level | Re-checks | Badges | Notes |",
@@ -782,19 +793,21 @@ def plain_certification(c, certs, submitted=False):
               "the owner": "Accepted by the owner"}.get(c.referees, "Accepted")
     n = len(c.frozen)
     k = sum(1 for s in c.frozen.values() if s == "proved")
-    # The coverage says how much of the paper the frozen statements cover: "Lean-verified" means
-    # every frozen statement proved, never that every result of the paper is frozen.
+    # "Lean-verified" means the whole paper (owner, 2026-12-01): every result frozen (coverage) and
+    # every frozen statement proved; otherwise the line says what is still missing.
     if c.verified:
         lean = "Lean-verified (%s; frozen: %s)" % ("its frozen statement proved" if n == 1
                                                    else "all %d frozen statements proved" % n, coverage(c))
     elif n:
-        lean = "being formalised in Lean (%d of %d frozen statements proved; frozen: %s)" % (k, n, coverage(c))
+        lean = "being formalised in Lean (%d of %d frozen statements proved; frozen: %s%s)" % (
+            k, n, coverage(c), "; not frozen yet: " + ", ".join(c.missing) if c.missing else "")
     else:
         lean = "not yet formalised in Lean"
     parts = [review, lean]
     if c.rechecks:
         r = len(c.rechecks)
-        parts.append("re-verified %s by gardening" % ("once" if r == 1 else "%d times" % r))
+        parts.append("%s %s by gardening" % ("re-verified" if c.verified else "re-checked on its frozen part",
+                                             "once" if r == 1 else "%d times" % r))
     text = "%s %s.%s" % (head, "; ".join(parts), frozen_notes(c))
     if c.conditional:
         deps = []
@@ -1303,6 +1316,17 @@ def cmd_items_hash(args, tree):
     print(hashlib.sha256("\n".join(ids).encode()).hexdigest()[:16])
 
 
+def cmd_unfrozen(args, tree):
+    """One line "<paper dir> <label> ..." per paper (not withdrawn) with results that have no frozen
+    statement yet (Paper.required_results): the loop runs formalize-statements on it again, and it
+    is not Lean-verified until they are frozen and proved (owner, 2026-12-01)."""
+    _ps, certs = certify(tree, getattr(args, "audit", None))
+    for c in sorted(certs.values(), key=lambda x: x.paper.num):
+        if c.paper.withdrawn or not c.missing:
+            continue
+        print("%s %s" % (c.paper.dir, " ".join(x.replace(" ", "_") for x in c.missing)))
+
+
 # ---------------------------------------------------------------- dependencies
 def cmd_dependants(args, tree):
     ps = papers(tree)
@@ -1605,6 +1629,7 @@ def main(argv):
     s = sub.add_parser("items"); s.add_argument("roadmap"); s.add_argument("--free", action="store_true")
     s = sub.add_parser("items-hash"); s.add_argument("roadmap")
     sub.add_parser("dependants")
+    s = sub.add_parser("unfrozen"); s.add_argument("--audit")
     sub.add_parser("depchecks")
     s = sub.add_parser("disputed-deps"); s.add_argument("--audit")
     s = sub.add_parser("recheck-needed"); s.add_argument("--audit")
@@ -1627,7 +1652,7 @@ def main(argv):
         if re.fullmatch(r"[0-9a-f]{40}", mb):
             args.base = mb
     fn = {"report": cmd_report, "leanok": cmd_leanok, "bib": cmd_bib, "check": cmd_check,
-          "items": cmd_items, "items-hash": cmd_items_hash, "dependants": cmd_dependants,
+          "items": cmd_items, "items-hash": cmd_items_hash, "dependants": cmd_dependants, "unfrozen": cmd_unfrozen,
           "depchecks": cmd_depchecks, "disputed-deps": cmd_disputed_deps,
           "recheck-needed": cmd_recheck_needed,
           "add-candidates": cmd_add_candidates, "proposal": cmd_proposal,
