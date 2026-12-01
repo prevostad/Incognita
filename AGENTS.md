@@ -559,6 +559,7 @@ the figures and how to run it (criterion W16).
 - A paper is accepted when both referees accept the same head and its build is green (checks
   "Build and check" and "Compile papers"); the loop then merges it. On `major` the author revises
   (`revise`), fixing every gap, error and unclear defect, and the style defects in passing; after 4 revision rounds
+  (5 when one of them was asked for an accumulation of style defects: style never closes a paper)
   without acceptance the pull request is closed with the label `rejected` (reports kept; only the
   owner reopens it). Style defects alone never block acceptance.
 - On a revision, referees re-check only the nodes that changed and the nodes that `\uses` them

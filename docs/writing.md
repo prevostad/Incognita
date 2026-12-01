@@ -414,7 +414,8 @@ the verdict is `major` and the revision fixes them, reviewed in the next round l
 `scripts/agent.sh` enforces these thresholds deterministically from the defect table (no synthetic
 defect row is needed, so `stats.py` never double-counts criteria). The limit of unclear defects
 applies: style accumulation raises the verdict at most once per pull request, at any round (one
-revision round spent on it is enough). (On the reports of 2026-11-14 to
+revision round spent on it is enough), and that round does not count in the limit of 4 revision rounds
+(AGENTS.md §5.4): style never closes a paper. (On the reports of 2026-11-14 to
 2026-12-01, accepted papers had at most 3 style defects, but one with 7 over 5 criteria; first reports
 had a median of 3 and at most 9.)
 
