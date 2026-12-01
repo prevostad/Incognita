@@ -9,6 +9,7 @@ public import Incognita.BatchedBandits.Instances
 public import Incognita.BatchedBandits.Relations
 public import Incognita.TransferBandits.Consistency
 public import Incognita.TransferBandits.Checks
+public import Incognita.TransferBandits.Means
 public import Incognita.TransferBandits.SourceKL
 public import Incognita.TransferBandits.SizeRules
 public import Incognita.TransferBandits.LMLHistory
@@ -56,11 +57,21 @@ taken as a hypothesis:
   `cor:fundamental`.
 * `Relations.isConsistent_one_of_isConsistent_anti_of_drift_all_pairs`: `prop:drift` (d) and
   `prop:classes` (a) give `prop:classes` (b).
+* `Relations.drift_all_pairs_of_drift_meanBand_inclusions`: `prop:drift` (c) gives
+  `prop:drift` (d).
+* `Relations.exists_isConsistent_of_ofAlgorithm_isConsistent`: `prop:witness` (first claim) gives
+  `prop:witness` (last claim).
+* `Relations.not_isConsistent_of_fail_constSize`: failure on `(ν, ν)` with deterministic source
+  sizes puts a transfer learner outside every `𝒞_L` (links the second conjunct of `prop:exclusion`
+  to the first).
 
 Same objects:
 
 * `Relations.onlineCount_eq_pullCount'`: the pull counts `N_a(T)` of an online history are LML's
   `pullCount'`.
+* `Relations.map_snd_stepKernel_bandit_eq_stepKernel`: for fixed source data `s`,
+  `Incognita.TransferBandits.stepKernel` is the `(action, reward)` marginal of LML's
+  `Learning.stepKernel` for the section algorithm `π(s)`.
 * `Relations.exists_priorStrategy_state_eq_hist`,
   `Relations.exists_priorStrategy_counts_eq_pullCount`: a bandit algorithm played in LML's array
   model is a prior bandit game of [INC-P003, `def:prior-game`] (pointwise, the indices of the
@@ -324,6 +335,63 @@ lemma isConsistent_one_of_isConsistent_anti_of_drift_all_pairs [Fintype α]
       (fun a ↦ le_max_left (L a) 1) ((h1 (fun a ↦ max (L a) 1) fun a ↦ le_max_right _ _).mpr h)
   · simp only [IsConsistent, hband (fun _ ↦ 1) fun _ ↦ le_rfl, Set.mem_prod, and_imp]
 
+omit [DecidableEq α] in
+/-- **Implication** [INC-P003, Proposition `prop:drift` (c) ⇒ Proposition `prop:drift` (d)]: the
+inclusions between `{Drift_L}` and `𝒫_L` (the frozen statement
+`Incognita.Statements.P003.drift_meanBand_inclusions`, hypothesis `h`) give when each condition
+holds for every pair (`Incognita.Statements.P003.drift_all_pairs`), with the same hypotheses and
+without constructing counterexample instances. -/
+lemma drift_all_pairs_of_drift_meanBand_inclusions [Fintype α] (hK : 2 ≤ Fintype.card α)
+    {L : α → ℝ} (hL : ∀ a, 0 < L a)
+    (h : 2 ≤ Fintype.card α → ∀ {L : α → ℝ}, (∀ a, 0 < L a) →
+      ((∀ ν ν' : Kernel α ℝ, ν ∈ unitBandits α → ν' ∈ unitBandits α →
+          DriftBound L ν ν' → (ν, ν') ∈ meanBand L) ↔ ∀ a, 1 ≤ L a) ∧
+        ((∀ ν ν' : Kernel α ℝ, (ν, ν') ∈ meanBand L → DriftBound L ν ν') ↔ ∀ a, 1 < L a) ∧
+        ((∀ a, L a < 1) →
+          (¬ ∀ ν ν' : Kernel α ℝ, ν ∈ unitBandits α → ν' ∈ unitBandits α →
+              DriftBound L ν ν' → (ν, ν') ∈ meanBand L) ∧
+            ¬ ∀ ν ν' : Kernel α ℝ, (ν, ν') ∈ meanBand L → DriftBound L ν ν')) :
+    (meanBand L = unitBandits α ×ˢ unitBandits α ↔ ∀ a, 1 ≤ L a) ∧
+      ((∀ ν ν' : Kernel α ℝ, ν ∈ unitBandits α → ν' ∈ unitBandits α → DriftBound L ν ν') ↔
+        ∀ a, 1 < L a) := by
+  obtain ⟨h1, h2, -⟩ := h hK hL
+  refine ⟨⟨fun hEq ↦ h1.mp fun ν ν' hν hν' _ ↦ hEq ▸ ⟨hν, hν'⟩, meanBand_eq_of_one_le⟩,
+    ⟨fun hd ↦ h2.mp fun ν ν' hp ↦ hd ν ν' hp.1 hp.2.1, fun h1L ν ν' hν hν' ↦
+      h2.mpr h1L ν ν' (meanBand_eq_of_one_le (fun a ↦ (h1L a).le) ▸ ⟨hν, hν'⟩)⟩⟩
+
+omit [DecidableEq α] in
+/-- **Implication** [INC-P003, Proposition `prop:witness`, first claim ⇒ last claim]: if every
+consistent bandit algorithm gives a source-ignoring learner in every `𝒞_L` (the frozen statement
+`Incognita.Statements.P003.ofAlgorithm_isConsistent`, hypothesis `h`), then `𝒞_L` is nonempty for
+every `L > 0` (`Incognita.Statements.P003.exists_isConsistent`), witnessed by LMLExplore's KL-UCB.
+Same hypotheses, no constants. -/
+lemma exists_isConsistent_of_ofAlgorithm_isConsistent [Fintype α] [MeasurableSingletonClass α]
+    (hK : 2 ≤ Fintype.card α)
+    (h : ∀ [DecidableEq α], 2 ≤ Fintype.card α → ∀ {alg : Algorithm Unit α ℝ},
+      IsConsistentOnUnit alg →
+        IsConsistent (fun _ ↦ 1) (TransferAlgorithm.ofAlgorithm alg) ∧
+          ∀ L : α → ℝ, (∀ a, 0 < L a) → IsConsistent L (TransferAlgorithm.ofAlgorithm alg))
+    {L : α → ℝ} (hL : ∀ a, 0 < L a) :
+    ∃ π : TransferAlgorithm α, IsConsistent L π := by
+  classical
+  have : Nonempty α := Fintype.card_pos_iff.mp (by omega)
+  exact ⟨TransferAlgorithm.ofAlgorithm LMLExplore.Bandits.klucb,
+    (h hK isConsistentOnUnit_klucb).2 L hL⟩
+
+omit [DecidableEq α] in
+/-- Failure of a transfer learner `π` on a pair `(ν, ν)` with deterministic source sizes puts `π`
+outside `𝒞_L` for every `L ≥ 0` (links the second conjunct of [INC-P003, Proposition
+`prop:exclusion`], `followSource_not_isConsistent_v2`, to the first). -/
+lemma not_isConsistent_of_fail_constSize {π : TransferAlgorithm α}
+    (h : ∃ ν ∈ unitBandits α, ∃ n : α → ℕ, ∃ a, (∃ b, (ν a)[id] < (ν b)[id]) ∧ ∃ c : ℝ, 0 < c ∧
+      ¬ Tendsto (fun T : ℕ ↦ (∫ p, (onlineCount a p.2 : ℝ) ∂(gameMeasure ν (constSize n) ν π T)) /
+          (T : ℝ) ^ c) atTop (𝓝 0))
+    {L : α → ℝ} (hL : ∀ a, 0 ≤ L a) : ¬ IsConsistent L π := by
+  obtain ⟨ν, hν, n, a, ha, c, hc, hfail⟩ := h
+  intro hcons
+  exact hfail (hcons ν ν (mem_meanBand_self hL hν) (fun _ ↦ constSize n)
+    (fun _ ↦ isSizeRule_constSize n) a ha c hc)
+
 omit [MeasurableSpace α] in
 /-- **Same object**: the number `N_a(T)` of pulls of `a` in an online history
 [INC-P003, Definition `def:game`] (`onlineCount`) is LML's `pullCount'` of the history seen as an
@@ -332,6 +400,20 @@ lemma onlineCount_eq_pullCount' {T : ℕ} (a : α) (h : Fin T → α × ℝ) :
     onlineCount a h = pullCount' T (pairsHist h) a := by
   rw [onlineCount_eq_sum, pullCount'_eq_sum]
   rfl
+
+omit [DecidableEq α] in
+/-- **Same object**: for fixed source data `s`, `Incognita.TransferBandits.stepKernel`
+[INC-P003, Definition `def:game`] is the `(action, reward)` marginal of LML's `Learning.stepKernel`
+for any bandit algorithm whose policy at round `n` and history `h` agrees with `π.policy n (s, ·)`
+(in particular the section algorithm of `exists_algorithm_section`). -/
+lemma map_snd_stepKernel_bandit_eq_stepKernel {π : TransferAlgorithm α} {ν : Kernel α ℝ}
+    [IsMarkovKernel ν] {n : ℕ} {s : Source α} {alg : Algorithm Unit α ℝ} {h : Hist Unit α ℝ n}
+    (halg : alg.policy n (h, ()) = π.policy n (s, histPairs h)) :
+    (Learning.stepKernel alg (Environment.bandit ν) n h).map Prod.snd =
+      stepKernel π ν n (s, histPairs h) := by
+  rw [map_snd_stepKernel_bandit alg ν n s h, stepKernel, stepKernel,
+    Kernel.compProd_apply_eq_compProd_sectR, Kernel.compProd_apply_eq_compProd_sectR,
+    TransferAlgorithm.ofAlgorithm_policy, pairsHist_histPairs, halg]
 
 /-! ### Prior games and LML's array model
 

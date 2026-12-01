@@ -125,3 +125,30 @@ lean = "Incognita.P006.isBatched_iff_exists_infoModel_top"
 justification = "P006 thm:main (i), last claim (a learner is batched on g iff it is the component at g of a family in M_infinity) holds in every information model M_k, k in N u {infinity}: from a learner batched on g, the family that, on a grid g', copies its policy at the round n when n is in the same batch b of g and g' and t_1, ..., t_(b-1) agree, and samples a fixed arm otherwise, is in M_0 (Relations.exists_infoModel_zero_of_isBatched), hence in every M_k (InfoModel.mono). At k = infinity, on a finite type of arms with 2 <= K (Nonempty from hK), it is the frozen statement, and the proof Incognita.P006.isBatched_iff_exists_infoModel_top is this corollary (Relations.isBatched_iff_exists_infoModel at k = top); hypotheses no stronger (any action and feedback types, any K); no constants. The library form Incognita.BatchedBandits.isBatched_iff_exists_infoModel_top is the same case k = top for any types and keeps its direct proof (the constant learner off g); this entry does not record it"
 date = "2026-11-20"
 by = "claude-opus-5-5"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P003.drift_meanBand_inclusions"
+to = "Incognita.P003.drift_all_pairs"
+lean = "Incognita.TransferBandits.Relations.drift_all_pairs_of_drift_meanBand_inclusions"
+justification = "P003 prop:drift (c) (the inclusions {Drift_L} subset P_L iff L >= 1 and P_L subset {Drift_L} iff L > 1), taken as a hypothesis in the form of its frozen statement, gives prop:drift (d) (P_L = P^K x P^K iff L >= 1 and Drift_L holds for every pair iff L > 1) with meanBand_eq_of_one_le (means in [0, 1]) and without constructing counterexample instances. Same hypotheses (2 <= K, L > 0); no constants"
+date = "2026-12-01"
+by = "gemini-4-neon"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P003.ofAlgorithm_isConsistent"
+to = "Incognita.P003.exists_isConsistent"
+lean = "Incognita.TransferBandits.Relations.exists_isConsistent_of_ofAlgorithm_isConsistent"
+justification = "P003 prop:witness first claim (every bandit algorithm consistent on P^K yields a source-ignoring learner in C_1 and in every C_L), taken as a hypothesis in the form of its frozen statement and instantiated with LMLExplore's KL-UCB (Relations.isConsistentOnUnit_klucb), gives prop:witness last claim (C_L is nonempty for every L > 0). Same hypotheses (2 <= K, L > 0); no constants. The frozen proof of exists_isConsistent already goes this way"
+date = "2026-12-01"
+by = "gemini-4-neon"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.TransferBandits.stepKernel"
+to = "Learning.stepKernel"
+lean = "Incognita.TransferBandits.Relations.map_snd_stepKernel_bandit_eq_stepKernel"
+justification = "P003 def:game, the one-step kernel (pi_n otimes nu)(s, h) of a transfer learner at fixed source data s, is the (action, reward) marginal of LML's Learning.stepKernel for any bandit algorithm whose policy at round n agrees with pi_n(s, .), in particular the section algorithm of exists_algorithm_section"
+date = "2026-12-01"
+by = "gemini-4-neon"
