@@ -1690,11 +1690,13 @@ path_category() {  # kind path status
         case "$path" in papers/*/errata.md) echo corrections ;; *) echo statements ;; esac
       else
         # A proof PR may add rows to blueprint.md and lemmas to formalisation.tex (not re-refereed:
-        # Lean checks them); a bibliographer fixes metadata in refs.bib. Errata and statement
-        # corrections (a paper becomes disputed) go to the owner.
+        # Lean checks them); a bibliographer fixes metadata in refs.bib. Errata (prove/garden
+        # flagging a defect so the loop revises the paper) share the `corrections` category with
+        # statement-corrections.md (owner, 2026-12-01).
         case "$path" in
           papers/*/blueprint.md|papers/*/formalisation.tex) echo proofs ;;
           papers/*/refs.bib) echo literature ;;
+          papers/*/errata.md) echo corrections ;;
           *) echo other ;;
         esac
       fi ;;

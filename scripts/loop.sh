@@ -425,7 +425,10 @@ try_merge() {
         record_event owner-merge - "$n" "categories:$bad"; }
       continue
     fi
-    if in_list proofs "$cats" && ! adds_only_theorems "$mb" "$ah"; then
+    # A proof/garden PR may never sneak in new Lean definitions; a statements PR (reviewed by
+    # review-statements) is explicitly allowed to add definitions once `statements` is in
+    # INCOGNITA_AUTOMERGE (owner, 2026-12-01).
+    if [ "$kind" != statements ] && in_list proofs "$cats" && ! adds_only_theorems "$mb" "$ah"; then
       mark_has "owner-merge $H" || { log "#$n adds definitions: waits for the owner"; mark_set "owner-merge $H"
         record_event owner-merge - "$n" "adds definitions"; }
       continue
