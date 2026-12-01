@@ -84,7 +84,7 @@ The `\extends{…}` macro (printed only in the blueprint build) records:
   classes other than $[0,1]$). Its unstructured part is close to D5 ("Beyond $[0,1]$"), but D5 does
   not cover structured problems, so no `\extends`.
 
-The statements of the three open questions are unchanged from version 1 (C1 and C2 quote them).
+The statements of the three earlier open questions are unchanged from version 1 (C1 and C2 quote them).
 
 ## 2. Closest known (KNOWN.md)
 
@@ -903,3 +903,54 @@ with displays; same argument. No other proof changed except by the notation.
 - Main text: pages 1–17 (version 3: pages 1–15 plus a page of table of contents). Total 75 pages.
 - Not changed: the `\author` line and its footnote (owner's rule), although the footnote names the
   roadmap item F4 (W13 would otherwise ask to move it here); `human_authors`; `notebook/`.
+
+### Second pass (answer to the referee reports of round 1 on version 4)
+
+Proofs referee: accept (no statement changed). Its optional points are applied: "batches of size one" now reads "a first batch of $\max(2,K)$
+rounds, then batches of size one" (`sec:setting-seq`, `sec:upper`, `sec:app-special`); "for every instance of $\mathcal P$" added in
+`sec:setting-seq`; the linear regret of Thompson sampling is said on $t_\ell=2^{2^\ell}$ only; the default parameters are used in
+`thm:main`(b)--(c); "the three earlier open questions" in section 1 above.
+
+Scope referee (major, appendix proofs not reworked). What changed:
+
+- **New lemmas (inline steps made lemmas, allowed by AGENTS.md 5.6):** `lem:tailA` (*an explicit envelope of the accuracy events*, the
+  former Step 6 of the proof of `prop:dyA`, with its proof in `sec:pf-lem:tailA`) and `lem:KCtail` (*the divergence of $a$ is accurate at
+  large counts*, the former bound on $p_K$ in Step 6 of the proof of `lem:amb`, proof in `sec:pf-lem:KCtail`). Each has `\uses`,
+  `\proves` and its "see proof" link; `prop:dyA` and `lem:amb` now `\uses` them. Their statements are exactly what the steps proved
+  (the same constants, renamed below); the step for `lem:tailA` is stated for a parameter $\varepsilon_-\in(0,\bar\varepsilon]$ and
+  applied with $\varepsilon_-=\underline\varepsilon$ (the old $e_2$), the value the old step used.
+- **Proofs rewritten for W18/B10 (same arguments):** `prop:dyA` (inline chains displayed, $\bar M_j$ with its index, the blocks indexed
+  by $b$ with accuracies $\varepsilon^{(b)}$, constants $C_{\mathrm B}$, $C_{\mathrm{nets}}$, $C_{\mathrm{rem}}$ defined apart);
+  `lem:amb` (every chain one relation per line with its justification, constants defined apart); `lem:twobatches` ($z:=\log t_{\ell+1}$
+  written out, the event $A_b$ renamed $\Upsilon_b$, the local $C_0$ renamed $C_N$, the Markov chain of Step 6 displayed, the union
+  bound and the split of Step 4 justified); `lem:goodA`, `lem:fewC` (the parameters of `lem:chain` in a displayed list, no local
+  $S$), `lem:goodhigh`, `lem:highC`, `lem:optW`, `lem:leaderA`, `lem:constC`, `lem:theta`, `lem:constA`, `lem:ranksA` (local $c_0$
+  renamed $c_R$), `lem:H`, `lem:decompA` (local $S_k$ renamed $\mathrm{Lost}_k$), `lem:probasA`, `lem:sumsA`, `lem:kinf`, `lem:pseudo`,
+  `lem:sums`, `lem:grid`, `lem:lowerdev`, `lem:sparse`, `lem:growth`, `lem:levelC`, `lem:service`, `lem:onebatch` (local $Z$ renamed
+  $f_\ell$), `lem:tilts`, `lem:diag`, `lem:W`, `lem:decompC`, `lem:controlC`, the proof of `thm:lower` (`sec:app-lb-assembly`) and of
+  `thm:upper`. The unjustified `align` lines found by the referee now carry a justification, and the lines that chained two or three
+  relations under one justification are split.
+- **W18 count** (sentences of a proof with two non-trivial inline formulas or more / inline formulas longer than half a line / proof
+  paragraphs longer than six lines, over all appendix proofs, by a script): f8a1c2f 142 / 53 / 7; now 86 / 4 / 5.
+- **Main text:** 16 pages (was 17): the intro's "algorithm in a nutshell" shortened to three lines (the details are the comments of
+  `sec:algo`); two of the four interpretation paragraphs of `sec:discussion` removed (they repeated the introduction); the IMED index
+  displayed once, in `def:hy` as `eq:index` with `:=`; "Formal verification" (`sec:lean`) moved to a new Appendix `sec:app-lean`; the list
+  of the compared algorithms moved to `sec:app-impl`. `thm:lower` now points to `sec:app-lb-assembly`. The outline lists every appendix;
+  the appendices are ordered as in `docs/writing.md` (Sources of the techniques and Notation last).
+- **Abstract:** about 200 words; it states the assumption on the first batch and that the remainder terms depend on the grid.
+- **`oq:structured`:** the examples outside the parametric framework of CMP17 (Gaussian rewards with unknown variance, heavy tails) are
+  dropped; (ii) now asks for a learner that does not know $x$, for every $x$ at once, as HY does for $\mathcal P$.
+- **Not changed, with the reason:** $\kappa$, $\mathfrak A$, $d_a$, $Z_\ell(c)$ (now $\mathrm{Ev}_\ell(c)$) and $\widetilde{\mathbf m}^\star_\ell$
+  stay defined in the nodes where they were defined (`def:kinf`, `def:hy-vocab`, `def:hy`): moving a definition from one node to another
+  changes the content of both nodes, which a presentation revision does not allow. The main text no longer uses them in its prose except
+  where they are defined. The `\date` is unchanged (no rule makes it the version date). The `\author` footnote is unchanged.
+
+**Renamings (consistent notation changes, everywhere, including statements):** $x_+:=2x$ removed (written $2x$; `def:constA`,
+`def:ranksA`, `lem:ranksA`, `lem:sumsA`); $Z_\ell(c)\to\mathrm{Ev}_\ell(c)$ (evidence, `def:hy`); $S_j,S^{\mathrm g}_j\to\mathcal S_j,
+\mathcal S^{\mathrm g}_j$ (high batches); $S^\rho\to\mathcal L^\rho$ (log-likelihood ratios, `def:Q`); $S'_\varepsilon\to\Theta_\varepsilon$
+(`lem:sumsA`); $A_\ell\to\mathrm{AM}_\ell$ (accurate means, `def:evA`); $M_\varepsilon\to\Omega_\varepsilon$ (`def:constC`); $\delta\to\varsigma$
+(`def:constC`, to free $\delta$ for Dirac masses); $\zeta_\ell,\zeta'_\ell\to\zeta^{\mathrm m}_\ell,\zeta^{\mathrm K}_\ell$ and $n_\ell\to
+u^{\mathrm K}_\ell$ (`def:amb`); $n_\varepsilon\to n^{\mathrm g}_\varepsilon$ (`def:constA`, as $n_{\mathrm g}$ of `lem:upperdev`);
+$\ell'_1\to\ell_{\mathrm{dy}}$, $e_2\to\underline\varepsilon$ (proof of `prop:dyA`); $\ell'_0\to\ell_{\mathrm c}$ (`def:ranksC`); $\eta(b)\to p_T(b)$
+(`lem:typ`); the constant $\varepsilon_\omega$ of `def:constA` and the count threshold $u_\ell(\varepsilon)$ of `def:ranksA` are displayed apart.
+No statement changed in its mathematics.
