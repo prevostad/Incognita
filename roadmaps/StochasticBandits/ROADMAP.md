@@ -4,7 +4,7 @@
 |---|---|
 | Status | **approved** by its owner, 2026-11-14 |
 | Owner | Adrien Prevost (GitHub: prevostad) |
-| Written | 2026-11-14 by Claude (Anthropic, model Claude Opus 5.5) at the owner's request, from the published literature only; it absorbs the drafts RegretShape and StructuredBandits of 2026-11-13 (Appendix A); direction D19 added on 2026-11-14 at the owner's request |
+| Written | 2026-11-14 by Claude (Anthropic, model Claude Opus 5.5) at the owner's request, from the published literature only; it absorbs the drafts RegretShape and StructuredBandits of 2026-11-13 (Appendix A); direction D19 added on 2026-11-14 at the owner's request; **broadened on 2026-12-01 at the owner's request** to every stochastic bandit problem (structured with infinitely many arms, contextual, pure exploration, Bayesian, non-stationary, best of both worlds: sections G–L, D20–D31, Out of scope rewritten), with a survey of the literature for G–L the same day (KNOWN K72–K156) |
 | KNOWN.md | [KNOWN.md](KNOWN.md): reviewed by the owner on 2026-11-14 (written by an agent from the published literature, with no result of the owner) |
 | Domain | `stochastic-bandits` (see roadmaps/README.md, "Domains") |
 | arXiv class | `math.ST` (secondary `stat.ML`) |
@@ -36,6 +36,19 @@ order, at second order and in distribution — beyond the classical model, and w
 algorithms attain it?** It is broad on purpose. The owner wants a cumulative library: verified
 building blocks (change-of-measure tools, $\mathcal K_{\inf}$ for new classes of laws, regret
 decompositions) that later papers reuse, as long as each block is used and none is routine.
+
+**Broad scope (owner, 2026-12-01).** The roadmap covers **every stochastic bandit problem**, not only
+finitely many unstructured arms: structured classes with finitely or infinitely many arms (linear,
+generalized linear, Lipschitz, unimodal, combinatorial), contextual bandits with stochastic contexts,
+pure exploration (best-arm identification and its variants), Bayesian criteria, non-stationary
+stochastic rewards, and the stochastic side of best-of-both-worlds guarantees (sections G–L below).
+The question stays the same in each: the exact optimal criterion (first order, second order, finite
+time, worst case or in distribution) and simple algorithms that attain it. Sections A–F were
+surveyed in KNOWN.md on 2026-11-14; sections G–L on 2026-12-01 (KNOWN K72–K156, six agents, each
+source read as recorded in SOURCES.md; **not yet reviewed by the owner**). The survey reformulated
+several directions: D26 as first written was already answered (negatively), and D21–D24, D28, D29 and
+D31 were partly answered; each now asks what remains open. Keep searching the literature that cites
+these sources before claiming novelty.
 
 ## Pinned conventions
 
@@ -84,6 +97,15 @@ and why.
   finite time (every $T$, constants explicit or existential and on what they depend), worst case
   over a class ($\sup_{\nu\in\mathcal E}R_T(\nu)$), or distributional ($\mathbb P(\hat R_T > x)$,
   $\mathbb P(N_a(T) > x)$, moments), with the range of $x$ and the uniformity in $T$.
+- **Beyond finitely many unstructured arms** (sections G–L). A paper states in its Setting, before
+  anything else: the action set (finite, a subset of $\mathbb R^d$, a metric space), the reward model
+  (noise and its assumption: Gaussian, sub-Gaussian, bounded, exponential family), what is known to
+  the learner (the structure, the horizon, a prior), the context process if any (i.i.d. or adversarial
+  contexts), and the objective: regret (pseudo-regret $R_T$ as above, with the best action of the
+  instance or of each context), Bayesian regret (the prior), or pure exploration ($\delta$-correct
+  identification with the expected sample complexity, or the error probability at a fixed budget).
+  The conventions above apply whenever they make sense; a paper that changes one says which and why.
+  Linear bandits reuse LMLExplore's objects when its Bandits roadmap has them (Appendix B).
 - **Lean.** LMLExplore's Bandits conventions (`LMLRoadmaps/Bandits/README.md`, read 2026-11-14):
   arms `α` with `[Fintype α] [Nonempty α] [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α]`,
   never `Fin K`; `ν : Kernel α ℝ` with LML's `Environment.bandit ν` (the name on LMLExplore's
@@ -374,6 +396,19 @@ means optimal up to a constant factor, and a paper of D5 or D6 says so.
   attainable for every instance (K30 gives bounded regret in one regime). Answer: theorem in the
   generality of finite classes.
 
+- **D20. The second order in structured bandits** (from P009, open question `oq:structured`, 2026-12-01).
+  For a finite linear bandit with Gaussian noise (known arms $x_1,\dots,x_K\in\mathbb R^d$, unknown
+  $\theta$) and its Graves–Lai constant $c(\theta)$: the smallest $\gamma$ such that some horizon-dependent
+  learner has $R_T\le c(\theta)(\log T+\gamma\log\log T+C)$ for every $T\ge T_0$ and every $\theta$ with
+  $c(\theta)>0$, with $C$ and $T_0$ chosen before $\theta$. P009's mixture argument suggests that $\gamma$
+  depends on the dimension of the family of confusing alternatives. Answer: the exact coefficient with
+  matching bounds, in one structured class at least, for example where the confusing alternatives span a
+  known dimension $k$ ($k = 1$ against $k = d-1$); then finite Lipschitz and unimodal structures, whose
+  algorithms already have $\log\log T$ terms next to a $(1+\varepsilon)$ factor (K29, K82). Open as far as
+  the survey of 2026-12-01 read: no second-order constant is known for any finite structure (K76, K82).
+  A sub-result of independent interest: the right self-normalised law of the iterated logarithm for
+  adaptive designs, which K79 shows cannot be dimension-free.
+
 ### F. Lower-bound techniques as library material
 
 - **D18. A change-of-measure toolkit for LML runs**, beyond F1: (a) quantile forms — lower bounds on
@@ -384,9 +419,125 @@ means optimal up to a constant factor, and a paper of D5 or D6 says so.
   the Graves–Lai bound, generalizing K6. Each block must name the item (D or F) whose paper uses it.
   Answer: the statement in the generality of LML runs and arbitrary classes.
 
+### G. Structured bandits with infinitely many arms (added 2026-12-01)
+
+Known: KNOWN K72–K84 (survey of 2026-12-01). On curved action sets the problem-dependent regret is of
+order $\sqrt T$, known up to a universal constant (K72–K75); finite-armed generalized linear classes are
+settled at first order (K25–K28, K76); on an infinite metric space no algorithm has a
+$C\log T$ problem-dependent bound on every instance (K80). Warning: [LS17, Theorem 8] is wrong (K79).
+
+- **D21. The exact constant of linear bandits on a curved action set.** On an ellipsoid or the ball with
+  Gaussian noise, the constant $c^\star$ with $R_T(\theta)\sim c^\star\sigma d\sqrt T$, in the local minimax
+  sense of K74 or at each $\theta$ for a stated consistency class, and a simple algorithm attaining it
+  (the constants known differ by a universal factor, K74). (b) A Graves–Lai lower bound for polytope
+  action sets showing that their constant is that of their vertex set (open as far as read; the
+  reduction to the vertices is plausible but unproved). The order in $T$ is settled (K72–K75).
+- **D22. Generalized linear bandits at first order.** (a) Logistic bandits on the ball: the exact
+  constant of the $d\sqrt{T/\kappa_\star}$ term (orders in K77; no instance-dependent lower bound is known).
+  (b) Finite-armed logistic bandits with Bernoulli noise: the Graves–Lai constant written explicitly in a
+  nontrivial geometry, and an algorithm with an explicit remainder (K76 covers Gaussian noise). Kernel
+  bandits are left out of this roadmap: only rates are within reach (K78, K79).
+- **D23. Lipschitz bandits beyond the first order.** The finite-arm first order is settled (K82).
+  (a) Finite Lipschitz bandits: an algorithm with $R_T\le C(\theta)\log T+O(\log\log T)$, explicit
+  constants and no $(1+\varepsilon)$ factor, and the exact $\log\log T$ coefficient (the second case of
+  D20). (b) On $[0,1]$, a reward function with a nondegenerate peak $f^\star-f(x)\sim c|x-x^\star|^\beta$: the
+  exact constant of the regret in its known order, for $a_0$-consistent algorithms (K83). (c) Countable
+  compact metric spaces: the exact rate left between K80's two theorems.
+
+### H. Contextual bandits with stochastic contexts (added 2026-12-01)
+
+Known: KNOWN K85–K97. With finitely many contexts, linear rewards and Gaussian noise, the first-order
+constant is known, does not depend on the context law, and is attained without knowing it (K85–K87);
+it is zero exactly under a spanning condition, with bounded regret (K89). Continuous contexts: only
+rates over margin classes (K90–K92); open according to the authors (K95, K96).
+
+- **D24. The constant of the regret with continuous i.i.d. contexts.** (a) In the two-armed linear
+  model with a common context of continuous density, positive on the decision boundary (or Woodroofe's
+  one-armed version, K90): the exact $c$ with $R_T = c\log T+o(\log T)$ for some algorithm and
+  $\liminf R_T/\log T\ge c$ for every algorithm consistent on a stated class, and whether greedy attains it
+  under covariate diversity (K91). (b) A simple index or IMED-type rule (no Graves–Lai program solved
+  online, no forced exploration) attaining K85's constant with finitely many contexts, or a proof that no
+  rule of a stated simple class does (compare K35).
+- **D25. Second order in contextual bandits.** (a) Finitely many contexts with law $p$ and one
+  unstructured bandit per context: the second-order term of the optimal regret, for an anytime learner
+  and for one that knows $T$ but not $p$ (the per-context horizon is random): is there a second-order
+  price for not knowing $p$, as D1 asks for not knowing $T$? (b) Under the spanning condition of K89, a
+  lower bound on the bounded regret $\sup_TR_T$ matching its upper bounds in at least one parameter.
+
+### I. Pure exploration (added 2026-12-01)
+
+Known: KNOWN K98–K112. Fixed confidence: the first order $T^\star(\mu)\log(1/\delta)$ is attained
+(K98–K99); the best upper bound with the exact $T^\star$ has a $\sqrt{\log(1/\delta)\log\log(1/\delta)}$
+remainder (K100). Fixed budget: **no problem-dependent exponent is attained uniformly by one algorithm**
+for $K\ge3$ in every one-parameter exponential family, nor for two Bernoulli arms (K108, K109; one
+source is a 2026 preprint), while two Gaussian arms admit one.
+
+- **D26. The price of adaptivity in fixed-budget best-arm identification** (replaces the question of an
+  exact exponent, answered negatively by K108–K109). In one model (unit-variance Gaussian first), the best
+  uniform ratio $\rho_K$ to the static oracle: known between $1+\sum_{k=3}^K(1+\sqrt{k-1})^{-2}$ and $K$
+  (K108, K109). Is $\rho_K = \Theta(\log K)$, and what is $\rho_3$? Or a natural class of algorithms
+  that admits a complexity, with an algorithm attaining it.
+- **D27. Second order of the sample complexity at fixed confidence.** For one-parameter exponential
+  families and the $\delta$-correct algorithms on the whole model, the limit of
+  $(\mathbb E_\mu[\tau_\delta]-T^\star(\mu)\log(1/\delta))/\log\log(1/\delta)$ (a universal multiple of
+  $T^\star(\mu)$, or is the second order $O(1)$?) and an algorithm attaining it; start with two Gaussian
+  arms. Only an $O(1)$ correction is proved necessary (K98). **Read first** the classical results on
+  sequential tests of the sign of a drift (Farrell 1964; Lerche 1986; Lai 1988), not read in the survey:
+  they may settle the two-Gaussian case.
+
+### J. Bayesian criteria (added 2026-12-01)
+
+Known: KNOWN K113–K126. For priors with a positive continuous density near ties, the Bayes risk is
+$c_1(H)(\log T)^2$ at first order, for Lai's rule and as a lower bound for every rule (K113, K114); the
+order depends on the prior otherwise (K116–K118). Thompson sampling's first-order Bayes optimality is a
+conjecture; finite-horizon Gittins' constant is open (K122).
+
+- **D28. The Bayes risk beyond $c_1(H)(\log T)^2$.** One-parameter exponential family, product prior $H$
+  satisfying the conditions of K113–K114. (a) The order and, if possible, the constant of
+  $\inf_\pi\int R_T\,dH-c_1(H)(\log T)^2$, with a lower bound for every policy; (b) prove or refute that
+  Thompson sampling with prior $H$ (and kl-UCB-H$^+$) attains $c_1(H)$, then compare its second order
+  with (a); (c) the same for the finite-horizon Gittins rule (K122). Each part says whether the policy is
+  anytime or horizon-dependent.
+
+### K. Non-stationary stochastic rewards (added 2026-12-01)
+
+Known: KNOWN K127–K141. With unknown abrupt changes and gaps and change sizes bounded below, the regret
+has order $\sqrt T$, not $\log T$ (K128, K129); a $\log T$ regime exists only with known change points,
+in safe environments (K140) or for satisficing regret (K141). No constant is known.
+
+- **D29. The constant of the $\sqrt T$ regret when gaps and changes are bounded below.** Unit-variance
+  Gaussian first, $K$ arms, at most $m$ change points at unknown times, every gap and change size at least
+  $\Delta$: $\lim_T\inf_\pi\sup R_T/\sqrt{mT}$ over this class, its dependence on $\Delta$ and on the laws,
+  and whether it is below the unconstrained minimax constant. Sharper first target ($m = 2$, $K = 2$): the
+  best constant in $R_n(\mu)\cdot\sup_{\mu'}R_n(\mu')\ge c^\star n$ (K129 gives $1/22$) and a policy on the
+  whole trade-off curve.
+
+### L. Best of both worlds and corruption (added 2026-12-01)
+
+Known: KNOWN K142–K156. Tsallis-INF has $O(\sqrt{KT})$ adversarial pseudo-regret and
+$\sum_a\log T/\Delta_a$ stochastic regret (K144), a factor 2 above Lai–Robbins for Bernoulli means near
+$1/2$ and an unbounded factor against $\mathcal K_{\inf}$ on $\mathcal P[0,1]$ (K145); impossibilities hold
+only for stronger criteria (K143, K148). Corruption with a budget $C$: an $\Omega(C)$ cost is unavoidable and
+attained up to constants (K149–K151); in the Huber model the exact constant is known for Gaussians (K154).
+
+- **D30. Best of both worlds with the exact stochastic constant** (pseudo-regret; K143 rules out more).
+  On $\mathcal P[0,1]$ or Bernoulli: (a) an anytime algorithm with $O(\sqrt{KT})$ pseudo-regret against
+  oblivious adversaries and $\limsup_T\mathbb EN_a(T)/\log T\le1/\mathcal K_{\inf}(\nu_a,\mu^\star)$ on every
+  stochastic instance with a unique optimal arm; or (b) a lower bound: an adversarial guarantee
+  $c\sqrt{KT}$ forces $(1+\eta(c))$ times the optimal constant on some instance. First step: close or prove
+  necessary the factor 2 of K144–K145.
+- **D31. The constant in front of the corruption budget.** In the corruption model of K149–K150
+  (oblivious to the current arm, $C$ unknown), rewards Bernoulli or in $[0,1]$: an algorithm with
+  $\mathbb EN_a(T)\le(1+o(1))\log T/\mathcal K_{\inf}(\nu_a,\mu^\star)+\kappa_aC$ with explicit $\kappa_a$, and the
+  smallest possible $\sum_a\Delta_a\kappa_a$ (an explicit constant in the $\Omega(C)$ lower bound). Can an
+  additive $O(C)$ robustness cost coexist with the exact constant at $C = 0$? The Huber model is answered
+  for Gaussians (K154); only its extension beyond Gaussian arms stays open.
+
 ## What would be an important result
 
 - The exact constant of the minimax regret in one model, or a policy that attains it (D19).
+- An exact problem-dependent constant in a setting of sections G–L where only rates or constant
+  factors are known (D21–D31), with a simple algorithm attaining it.
 - Matching lower and upper bounds that close a direction: the coefficient of $\log\log T$ (D1), the
   transition horizon (D3), an exact first-order constant where only constant factors are known (D8),
   an exact tail exponent (D11), a characterization (D13, D14).
@@ -405,14 +556,19 @@ in LMLExplore or planned by its Bandits roadmap (Appendix B).
 
 ## Out of scope
 
-Batched bandits and limited adaptivity, on imposed or chosen grids (roadmap BatchedBandits); transfer
-learning from historical data (roadmap TransferBandits); adversarial bandits and best-of-both-worlds
-guarantees; contextual bandits with changing contexts, and structured classes with infinitely many
-arms (finite linear, unimodal, Lipschitz-on-a-finite-metric or other structures on a finite arm set
-are in scope); reinforcement learning and Markov decision processes; pure exploration and best-arm
-identification, except as a tool for a regret result; non-stationary bandits; Bayesian regret and
-Gittins indices. They may become roadmaps of their own. (The constant of the minimax regret, out of
-scope in the first draft, is direction D19 since 2026-11-14.)
+Since 2026-12-01 the roadmap is broad (owner): **every stochastic bandit problem is in scope**,
+structured (finitely or infinitely many arms), contextual, pure exploration, Bayesian, non-stationary,
+and the stochastic side of best-of-both-worlds guarantees. Out of scope only:
+
+- **batched bandits** and **transfer learning** from historical data: they have their own
+  sub-roadmaps (BatchedBandits, TransferBandits), whose papers are refereed against them;
+- **purely adversarial** bandits and online learning with full information, when no stochastic
+  instance is involved;
+- **reinforcement learning** with states (Markov decision processes), beyond bandits.
+
+(Earlier exclusions, now lifted: contextual bandits, infinitely many arms, pure exploration,
+non-stationary bandits, Bayesian regret and Gittins indices, best-of-both-worlds guarantees. The
+constant of the minimax regret, out of scope in the first draft, is D19 since 2026-11-14.)
 
 ## Acceptance criteria for papers
 
@@ -420,7 +576,8 @@ Besides AGENTS.md §5, the referees check that a paper of this roadmap:
 
 1. states, in its Main result, the model or structured class, the class of algorithms (consistency
    notion, anytime or horizon-dependent), and the criterion (order, constant, finite time or
-   asymptotic, counts, regret or tails, with the range of $x$ for tails);
+   asymptotic, counts, regret or tails, with the range of $x$ for tails); for sections G–L, also the
+   action set, the context process, the prior or the pure-exploration objective (Pinned conventions);
 2. names, in Closest known, every KNOWN entry and dependency theorem (Appendix B) it extends, and
    shows where an attempt to derive the main result from them fails;
 3. exhibits, in Sanity checks, one instance satisfying all hypotheses, and checks Bernoulli or
