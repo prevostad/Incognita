@@ -923,7 +923,8 @@
           ]
         ]
       },
-      "DOI": "10.1214/lnms/1215466210"
+      "DOI": "10.1214/lnms/1215466210",
+      "note": "Full title on Project Euclid: The Likelihood Principle: A Review, Generalizations, and Statistical Implications"
     },
     "identifiers": {
       "doi": "10.1214/lnms/1215466210"
@@ -970,6 +971,7 @@
       }
     },
     "identifiers": {
+      "doi": "10.1007/978-1-4612-5612-0_1",
       "isbn": "978-0-387-90913-4"
     },
     "version": ""
@@ -1069,8 +1071,10 @@
           "given": "L. D."
         }
       ],
-      "collection-title": "IMS Lecture Notes",
+      "collection-title": "IMS Lecture Notes-Monograph Series",
       "volume": "9",
+      "publisher": "Institute of Mathematical Statistics",
+      "ISBN": "0-940600-10-2",
       "issued": {
         "date-parts": [
           [
@@ -1078,7 +1082,8 @@
           ]
         ]
       },
-      "DOI": "10.1214/lnms/1215466757"
+      "DOI": "10.1214/lnms/1215466757",
+      "note": "Full title on Project Euclid: Fundamentals of Statistical Exponential Families with Applications in Statistical Decision Theory"
     },
     "identifiers": {
       "doi": "10.1214/lnms/1215466757"
@@ -2650,6 +2655,16 @@
         }
       ],
       "container-title": "Proceedings of the First Seattle Symposium in Biostatistics",
+      "editor": [
+        {
+          "family": "Lin",
+          "given": "Danyu Y."
+        },
+        {
+          "family": "Fleming",
+          "given": "Thomas R."
+        }
+      ],
       "collection-title": "Lecture Notes in Statistics",
       "volume": "123",
       "page": "295-305",
@@ -2663,7 +2678,9 @@
         ]
       }
     },
-    "identifiers": {},
+    "identifiers": {
+      "doi": "10.1007/978-1-4684-6316-3_15"
+    },
     "version": ""
   },
   "H60": {
@@ -4938,7 +4955,8 @@
             2001
           ]
         ]
-      }
+      },
+      "note": "Hardback ISBN-13 9781584880714 (ISBN-10 1584880716); eBook ISBN-13 9780429128998"
     },
     "identifiers": {
       "doi": "10.1201/9781420036152"
@@ -5951,9 +5969,12 @@
             1956
           ]
         ]
-      }
+      },
+      "note": "pp. 187-195 in the original proceedings on Project Euclid (bsmsp/1200501655); pp. 187-196 in the UC Press reissue (DOI 10.1525/9780520313880-017)"
     },
-    "identifiers": {},
+    "identifiers": {
+      "doi": "10.1525/9780520313880-017"
+    },
     "version": ""
   },
   "VPG24": {
