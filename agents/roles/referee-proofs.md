@@ -36,13 +36,13 @@ the nodes it has not covered.
      the version in `depends_on`), never stronger, with the renaming line when the notations
      differ; at each use, every hypothesis holds;
    - **lemma, proposition, theorem, corollary**: read every line of the proof, check every
-     inequality, every exchange, every constant. Status: ✓; **G** an unjustified step (the exact
+     inequality, every exchange, every constant. Status: ✓; **gap** an unjustified step (the exact
      step, and why it does not follow; a load-bearing step justified only by "clearly" or
-     "standard" is one); **L** a local error that does not change the statement (with the
-     correction); **F** the statement is false (a counterexample, or the reason); a hypothesis used
-     in the proof but absent from the statement (or from the assumptions it `\uses`) is **G**;
-   - `\uses`: every node the proof uses is listed (else **P**); nothing is used before it is proved
-     (a circularity is **G**).
+     "standard" is one); **error** a local error that does not change the statement (with the
+     correction); **fatal** the statement is false (a counterexample, or the reason); a hypothesis used
+     in the proof but absent from the statement (or from the assumptions it `\uses`) is **gap**;
+   - `\uses`: every node the proof uses is listed (else **style**); nothing is used before it is proved
+     (a circularity is **gap**).
 3. **Named checks** (report each, with what you checked):
    - order of quantifiers and dependence of constants (uniform or not; on the instance, the grid,
      the horizon, $\varepsilon$);
@@ -77,15 +77,15 @@ the nodes it has not covered.
    that were inline steps; and every proof is still complete (reorganised or expanded, not changed
    in substance), with an exhaustive `\uses`. Report a table "Node | Statement unchanged | Proof
    complete" with every node of `main`. A changed statement, a removed node or a proof that lost a
-   step: **G** (to be undone in the revision). You need not re-check from scratch the steps that are
+   step: **gap** (to be undone in the revision). You need not re-check from scratch the steps that are
    unchanged, but check every step that was rewritten.
 
 ## Verdict and report
 
-Verdict, computed: `reject` if any F; `major` if any G or L; otherwise `accept` (P defects only:
-an accepted paper keeps no error). Your report, in this order (IDs `PF<round>.<n>`, L and P defects
-included). It starts with a **rubric**, one row per criterion: ✅ no defect (or P only), ⚠️ G or L
-defects to fix, ❌ an F defect; the summary is one sentence and names the defect IDs and the number
+Verdict, computed: `reject` if any fatal; `major` if any gap or error; otherwise `accept` (style defects only:
+an accepted paper keeps no error). Your report, in this order (IDs `PF<round>.<n>`, error and style defects
+included). It starts with a **rubric**, one row per criterion: ✅ no defect (or style only), ⚠️ gap or error
+defects to fix, ❌ a fatal defect; the summary is one sentence and names the defect IDs and the number
 of nodes checked.
 
 ```
@@ -102,8 +102,12 @@ Verdict: accept | major | reject
 
 Paper: <P>. Head: <SHA from task.md>. Round: <n>.
 
+(Class: `fatal`, `gap`, `error` or `style`. The Defect column **starts with the criterion it fails**,
+then a colon: `Correctness:`, `Completeness:` or `Ready for Lean:`. `scripts/stats.py` counts the
+defects by class and by criterion from this table.)
+
 ## Nodes
-| Node | Status (✓, G, L, F) | Step | Reason |
+| Node | Status (✓, gap, error, fatal) | Step | Reason |
 (one row per node)
 
 ## Checks
@@ -119,7 +123,7 @@ Paper: <P>. Head: <SHA from task.md>. Round: <n>.
 ## Against the version on main (presentation revisions only)
 | Node | Statement unchanged | Proof complete | Note |
 
-## Previous defects G and L (revisions only)
+## Previous defects gap and error (revisions only)
 | ID | Resolved | Why |
 
 Ask-owner: <question>   (optional, one line each)

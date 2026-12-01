@@ -522,22 +522,26 @@ the figures and how to run it (criterion W16).
 - **Rubric.** Each referee report starts, after its verdict line, with a rubric: one row per
   criterion (scope: novelty, roadmap fit, interest, bibliography, attribution, presentation, the
   last one summarising the criteria W1–W18; proofs: correctness, completeness, ready for Lean), its
-  state (✅ no defect or P only, ⚠️ G, L or R, ❌ F) and a one-sentence summary naming the defect
+  state (✅ no defect or style only, ⚠️ gap, error or unclear, ❌ fatal) and a one-sentence summary naming the defect
   IDs. The scope referee also gives an
   **interest score** from 1 to 10: the significance of the result for the research community, as an expert of the field would judge it, not for the owner or the roadmap (the scale is in its role file). The rubric is
   a summary: the verdict is still computed from the defect table.
-- **Defect classes.** **F** fatal: the main statement is false, already known, a corollary of
-  KNOWN.md or of the literature, out of the roadmap, or re-derives a private entry. **G** gap: an
-  unjustified step in a labelled proof (or, for scope, a novelty claim left unjustified). **L**
-  local error: wrong but fixable without changing any statement. **R** readability: a
-  presentation defect that prevents an expert from understanding or checking what is proved, or
-  hides or distorts what is claimed (the criteria W1–W18 of docs/writing.md say which failures
-  usually are). Test: could an expert of the field fix it without anyone re-checking after him? If
-  yes, it is **P** presentation.
-- **Verdict, computed:** `reject` if any F; `major` if any G, L or R; otherwise `accept` (P defects
-  only: an accepted paper keeps no error). One limit for R: a revision round spent on R defects is
-  enough. If, after a revision, the only defects left are R defects raised in an earlier round and
-  addressed in part, the referee rates them P (and lists what remains). The report's first line is
+- **Defect classes** (words since 2026-12-01, owner; before: F, G, L, R, P, in that order, still read
+  in old reports). **fatal**: the main statement is false, already known, a corollary of KNOWN.md or
+  of the literature, out of the roadmap, or re-derives a private entry. **gap**: an unjustified step
+  in a labelled proof (or, for scope, a novelty claim left unjustified). **error**: a local error,
+  wrong but fixable without changing any statement. **unclear**: a presentation defect that prevents
+  an expert from understanding or checking what is proved, or hides or distorts what is claimed (the
+  criteria W1–W18 of docs/writing.md say which failures usually are); it blocks. **style**: a
+  presentation defect an expert could fix without anyone re-checking after him (the test that
+  separates it from **unclear**); it never blocks. In the defect table, the Class column holds one
+  of these five words.
+- **Verdict, computed:** `reject` if any fatal; `major` if any gap, error or unclear; otherwise `accept` (style defects
+  only: an accepted paper keeps no error). One limit for unclear: a revision round spent on unclear defects is
+  enough. If, after a revision, the only defects left are unclear defects raised in an earlier round and
+  addressed in part, the referee rates them style (and lists what remains). Style defects block only by
+  accumulation (owner, 2026-12-01; thresholds in docs/writing.md §4): too many of them add one **unclear**
+  defect. Nothing is changed in a paper without a review. The report's first line is
   `Verdict: accept`, `Verdict: major` or `Verdict: reject` (the script reads `minor` as `major`);
   the defect table follows:
 
@@ -552,12 +556,12 @@ the figures and how to run it (criterion W16).
   referee's previous reports on this paper.
 - A paper is accepted when both referees accept the same head and its build is green (checks
   "Build and check" and "Compile papers"); the loop then merges it. On `major` the author revises
-  (`revise`), fixing every G, L and R defect, and the P defects in passing; after 4 revision rounds
+  (`revise`), fixing every gap, error and unclear defect, and the style defects in passing; after 4 revision rounds
   without acceptance the pull request is closed with the label `rejected` (reports kept; only the
-  owner reopens it). P defects alone never block acceptance.
+  owner reopens it). Style defects alone never block acceptance.
 - On a revision, referees re-check only the nodes that changed and the nodes that `\uses` them
   (transitively; `.agents/revision.diff` shows what changed since their last report), the parts of
-  the reader build that changed, and rule on each previous G, L and R: resolved or not.
+  the reader build that changed, and rule on each previous gap, error and unclear: resolved or not.
 - A direction (D) or candidate direction (C) whose paper was rejected counts as covered: no new
   paper on it unless the owner reopens it. A known result to formalise (F) and the items of a
   `definitions` paper stay open after a rejection: the next writer reads the rejected paper's

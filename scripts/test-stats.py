@@ -222,8 +222,25 @@ with tempfile.TemporaryDirectory() as t:
        and q["referee_verdicts"]["referee-proofs"] == {"major": 1, "accept": 1})
     ok("quality: first-round verdicts", q["referee_first_round"]["referee-scope"] == {"major": 1, "reject": 1})
     ok("quality: defects by class, each ID once, not the table of previous defects",
-       q["defects"]["referee-scope"] == {"F": 1, "G": 1, "L": 0, "R": 0, "P": 2}
-       and q["defects"]["referee-proofs"]["L"] == 1)
+       q["defects"]["referee-scope"] == {"fatal": 1, "gap": 1, "error": 0, "unclear": 0, "style": 2}
+       and q["defects"]["referee-proofs"]["error"] == 1)
+    ok("quality: defects by refereeing round",
+       q["defects_by_round"]["referee-scope"]["1"] == {"fatal": 1, "gap": 1, "error": 0, "unclear": 0, "style": 1}
+       and q["defects_by_round"]["referee-scope"]["2"]["style"] == 1)
+    ok("quality: every defect kept with its pull request, round and criteria",
+       len(q["defects_detail"]) == 5 and all(set(x) == {"pr", "paper", "referee", "round", "id", "class", "criteria"}
+                                             for x in q["defects_detail"]))
+    # 2026-12-01: classes as words (old letters still read), criteria from the row
+    ok("defects: old letters and new words", S.defect_class("G") == "gap" and S.defect_class("unclear") == "unclear"
+       and S.defect_class("Style") == "style" and S.defect_class("X") is None)
+    ok("defects: the criteria of a row (W anywhere, else the Defect column's name, else unspecified)",
+       S.defect_criteria(" sec:a | W6, W17 | symbols reused | fix |") == ["W6", "W17"]
+       and S.defect_criteria(" sec:a | step 2 | Bibliography: a key is missing | add it |") == ["Bibliography"]
+       and S.defect_criteria(" lem:a | 2 | Ready for Lean: quantifiers | x |") == ["Ready for Lean"]
+       and S.defect_criteria(" sec:a | s | x | y |") == ["unspecified"])
+    rows = "Verdict: major\n\n| SC1.1 | unclear | sec:a | W16 | W16: no curves | add |\n| SC1.2 | gap | lem:b | 3 | Novelty: x | y |\n"
+    ok("defects: a report in the new words", [(i, S.defect_class(c), S.defect_criteria(r)) for i, c, r in S.DEFECT.findall(rows)]
+       == [("SC1.1", "unclear", ["W16"]), ("SC1.2", "gap", ["Novelty"])])
     ok("quality: rubric verdicts by rubric, in Tau Ceti's order",
        list(q["rubric_verdicts"]) == ["correctness", "reuse"]
        and q["rubric_verdicts"]["reuse"] == {"approve": 1, "request_changes": 0, "block": 1})
