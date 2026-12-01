@@ -5,17 +5,23 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.P002.Criteria
 public import Incognita.TransferBandits.LawDriftTV
 
-/-! # P002: the total variation between the projections
+/-! # P002: the total variation between the projections and strict gain
 
-Proof of [INC-P002, prop:tv (a)] (`tv_projections`): when `K'_0 > 0`,
-`TV(Q⋆, Q'⋆) ≥ L_a / (x_max - x_min)`, with equality only if `Q⋆` and `Q'⋆` agree strictly inside
-`(x_min, x_max)`. From `Incognita.TransferBandits.vecMean_eq_of_isKLProj` (`m(Q'⋆) = μ⋆ - L_a`, so
-`m(Q⋆) - m(Q'⋆) ≥ L_a`) and `vecMean_sub_le_mul_ipm_tvClass` with its equality case.
+Proofs of [INC-P002, prop:tv (a)] (`tv_projections`) and [INC-P002, prop:tv (b)]
+(`tv_strict_gain`).
+
+For `tv_projections`: when `K'_0 > 0` the projection `Q'⋆` has mean exactly `μ⋆ - L_a`, so the
+projections are `L_a` apart in mean, and the total variation is at least `L_a / (x_max - x_min)`,
+with equality only if `Q⋆` and `Q'⋆` agree strictly inside `(x_min, x_max)`. For `tv_strict_gain`:
+either `x_max - x_min < 1` or an interior discrepancy makes `TV(Q⋆, Q'⋆) > L_a`, and
+`criteria_gain_over_mean` gives `D^TV_a(c) < D^mean_a(c)`.
 
 The hypotheses `K ≥ 2` (`_hK`), `S ⊆ [0,1]` (`_hS`), the target instance being carried by `S`
-(`_hν`) and `μ_a < μ⋆` (`_ha`) are not used.
+(`_hν`) and `μ_a < μ⋆` (`_ha`) are not used in `tv_projections`; `K ≥ 2` (`_hK`) is not used in
+`tv_strict_gain`.
 -/
 
 @[expose] public section
@@ -58,5 +64,41 @@ theorem tv_projections
     field_simp
   exact eq_of_vecMean_sub_eq_mul_ipm_tvClass hSI hQ.1 hQ'.1 (le_antisymm hle (by linarith))
     hy₀ hy₁
+
+/-- [INC-P002, prop:tv (b)] Total variation beats the mean as soon as `x_max - x_min < 1` or the
+projections differ at an interior atom. -/
+theorem tv_strict_gain
+    {α : Type*} [Fintype α] [MeasurableSpace α] (hK : 2 ≤ Fintype.card α)
+    {S : Finset ℝ} (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) (hS2 : 2 ≤ S.card)
+    (hSne : S.Nonempty) {L : α → ℝ}
+    (hL : ∀ k, 0 < L k) {ν ν' : Kernel α ℝ} (hν : ν ∈ supportBandits S α)
+    (hν' : ν' ∈ supportBandits S α) {a : α} (ha : (ν a)[id] < bestMean ν)
+    (hmax : bestMean ν < S.max' hSne)
+    (hK'0 : 0 < vecKs S (lawVec S (ν' a)) (bestMean ν - L a)) :
+    ∀ Q Q' : S → ℝ, IsKLProj (lawVec S (ν a)) (bestMean ν) Q →
+      IsKLProj (lawVec S (ν' a)) (bestMean ν - L a) Q' →
+      (S.max' hSne - S.min' hSne < 1 ∨
+        ∃ y : S, S.min' hSne < y ∧ (y : ℝ) < S.max' hSne ∧ Q y ≠ Q' y) →
+      ∀ c : ℝ, 0 < c → ENNReal.ofReal c * vecKs S (lawVec S (ν' a)) (bestMean ν - L a) < 1 →
+        armConstant (tvClass S) L ν ν' a c < armConstant (meanClass S) L ν ν' a c := by
+  intro Q Q' hQ hQ' hcond c hc hcK
+  have := hν'.1
+  have hν'a : (ν' a)[id] ≤ bestMean ν + L a := by
+    have hlt : vecMean (lawVec S (ν' a)) < bestMean ν - L a := by
+      by_contra hge
+      exact hK'0.ne' (vecKs_eq_zero (lawVec_mem_probVecs (hν'.2 a)) (not_lt.1 hge))
+    rw [integral_id_eq_vecMean (hν'.2 a)]
+    linarith [hL a]
+  rw [criteria_gain_over_mean hK hS hS2 hSne hL hν hν' ha hmax tvClass_isTestClass
+    (hasMeanProperty_tvClass hS) hν'a hc hcK Q Q' hQ hQ']
+  obtain ⟨hle, heq⟩ := tv_projections hK hS hS2 hSne hL hν hν' ha hmax hK'0 Q Q' hQ hQ'
+  have hw0 : 0 < S.max' hSne - S.min' hSne := sub_pos.2 (S.min'_lt_max'_of_card (by omega))
+  have hw1 : S.max' hSne - S.min' hSne ≤ 1 := by
+    linarith [(hS _ (S.max'_mem hSne)).2, (hS _ (S.min'_mem hSne)).1]
+  rcases hcond with hwlt | ⟨y, hy0, hy1, hyne⟩
+  · exact ((lt_div_iff₀ hw0).2 (by nlinarith [hL a])).trans_le hle
+  · have hdiv : L a ≤ L a / (S.max' hSne - S.min' hSne) :=
+      (le_div_iff₀ hw0).2 (by nlinarith [hL a])
+    refine hdiv.trans_lt (lt_of_le_of_ne hle fun h ↦ hyne (heq h.symm y hy0.ne' hy1.ne))
 
 end Incognita.P002

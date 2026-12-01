@@ -22,21 +22,26 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:criteria (b), mean gap | proof | `Incognita.P002.criteria_source_helps_mean` | `Incognita/P002/Criteria.lean`; `Incognita.TransferBandits.ofReal_driftConstant_meanClass_lt_iff` (formalisation.tex, flem:criteria-mean): below `μ⋆ + L_a` from prop:order (a), above it from `ofReal_driftConstant_meanClass_lt` (flem:mean-high, a direct bound, as the paper's route through lem:criterion-point and `Q⋆` is not needed); `LawDriftMean.lean` |
 | prop:tv (a) | proof | `Incognita.P002.tv_projections` | `Incognita/P002/TV.lean`; `Incognita.TransferBandits.vecMean_eq_of_isKLProj` (`m(Q'⋆) = μ⋆ - L_a` when `K'_0 > 0`, part of lem:projection, formalisation.tex, flem:proj-level), `vecMean_sub_le_mul_ipm_tvClass` and `eq_of_vecMean_sub_eq_mul_ipm_tvClass` (flem:tv-width); `Incognita/TransferBandits/LawDriftTV.lean` |
 | lem:ipm-order | lemma | (added by prove), the order only: `Incognita.TransferBandits.abs_vecMean_sub_le_ipm_w1Class`, `…ipm_w1Class_le_ipm_ksClass`, `…ipm_ksClass_le_ipm_tvClass` | the Abel identity itself is replaced by the bound `abs_sum_mul_sub_le` (flem:abel); the mean property of the four examples: `hasMeanProperty_meanClass`, `hasMeanProperty_tvClass` (`LawDriftChecks.lean`) and the three inequalities above |
+| prop:threshold (a) | proof | `Incognita.P002.threshold_iff` | `Incognita/P002/Threshold.lean`; `Incognita.TransferBandits.driftConstant_eq_zero_iff` from `programme_zero_eq_mul_thresholdKL` (via `exists_reachGain_eq`) and `one_le_programme_zero_of_forall_pos` (lem:J-zero); `Incognita/TransferBandits/LawDriftCompact.lean` |
 | prop:threshold (b) | proof | `Incognita.P002.threshold_mean_w1` | `Incognita/P002/Threshold.lean`; mean gap: `Incognita.TransferBandits.reachGain_meanClass` (`LawDriftChecks.lean`); `W₁`: `Incognita.TransferBandits.reachGain_w1Class` from `reachGain_eq_min` (formalisation.tex, flem:reach-min, flem:reach-w1); `G^d = K'_0`: `thresholdKL_eq_vecKs` (flem:threshold-ks); all in `Incognita/TransferBandits/LawDriftReach.lean` |
 | prop:threshold (c) | proof | `Incognita.P002.threshold_tv` | `Incognita/P002/Threshold.lean`; `Incognita.TransferBandits.reachGain_tvClass` (`LawDriftReach.lean`, formalisation.tex, flem:reach-tv), from `ipm_tvClass` (lem:ipm (c)) |
+| prop:criteria (a) | proof | `Incognita.P002.criteria_gain_over_mean` | `Incognita/P002/Criteria.lean`; `Incognita.TransferBandits.driftConstant_lt_meanClass_iff` from `driftConstant_lt_iff_one_lt_programme` (lem:criterion-point), `exists_programme_eq` (lem:J (a)), and `eq_of_isKLProj` (uniqueness part of lem:projection); `Incognita/TransferBandits/LawDriftProj.lean` |
+| prop:criteria (b), general | proof | `Incognita.P002.criteria_source_helps` | `Incognita/P002/Criteria.lean`; `Incognita.TransferBandits.ofReal_driftConstant_lt_inv_vecKs_iff` from `driftConstant_lt_iff_one_lt_programme`, `exists_programme_eq`, `eq_of_isKLProj` and `vecKL_eq_zero_iff` (Gibbs); `LawDriftProj.lean` |
+| prop:tv (b) | proof | `Incognita.P002.tv_strict_gain` | `Incognita/P002/TV.lean`; from `tv_projections` (prop:tv (a)) and `criteria_gain_over_mean` (prop:criteria (a)) |
 | prop:bernoulli | frozen | `Incognita.Statements.P002.bernoulli_no_gain` | |
+| prop:bernoulli | proof | `Incognita.P002.bernoulli_no_gain` | `Incognita/P002/NoGain.lean`; from `exists_isKLProj`, `isKLProj_eq_zero_of_eq_zero`, `criteria_gain_over_mean`, `order_le_mean`, and `order_mean` |
 | prop:w1 | frozen | `Incognita.Statements.P002.w1_no_gain` | |
 | prop:tv | frozen | (a) `Incognita.Statements.P002.tv_projections`; (b) `…tv_strict_gain`; (c) `…tv_strict_gain_self` | |
 | cite:GMS19-6 | lemma | (added by prove) | |
 | cite:GMS19-11 | lemma | (added by prove) | |
-| lem:ipm | lemma | (added by prove) | |
+| lem:ipm | lemma | `Incognita.TransferBandits.ipm_triangle`, `ipm_mix_eq`, `abs_ipm_sub_ipm_le`, `continuous_ipm` | `Incognita/TransferBandits/LawDriftCompact.lean` (`ipm_tvClass` in `LawDriftChecks.lean`) |
 | lem:ipm-order | lemma | (added by prove) | |
-| lem:lsc | lemma | (added by prove) | |
+| lem:lsc | lemma | second-argument continuity: `Incognita.TransferBandits.continuousOn_vecKL` | `LawDriftCompact.lean`; continuity on `𝒫_S` into `ℝ≥0∞` suffices for compactness attainment in Section 6 |
 | lem:types | lemma | (added by prove) | |
-| lem:projection | lemma | (added by prove) | parts only: `K_S(ρ, ℓ) > 0` when `m(ρ) < ℓ` (`Incognita.TransferBandits.vecKs_pos`), `K_S(ρ, ℓ) < ∞` when `ℓ < x_max` (`vecKs_ne_top`), and a projection with `0 < K_S < ∞` has mean exactly `ℓ` (`vecMean_eq_of_isKLProj`); existence and uniqueness not proved |
+| lem:projection | lemma | `Incognita.TransferBandits.exists_isKLProj`, `isKLProj_eq_zero_of_eq_zero`, `eq_of_isKLProj`, `vecMean_eq_of_isKLProj`, `vecKs_pos`, `vecKs_ne_top` | existence via compactness (`LawDriftProj.lean`), support restriction via mass shift to `x_max`, uniqueness via strict concavity of `log`; explicit tilt formula still open for prop:w1 and prop:tv (c) |
 | lem:lr | lemma | (added by prove) | |
-| lem:J | lemma | (added by prove) | |
-| lem:J-zero | lemma | (added by prove) | |
+| lem:J | lemma | (a) `Incognita.TransferBandits.exists_programme_eq`, (c) increment bound `programme_add_mul_vecKs_le` | `LawDriftCompact.lean`; finiteness (b) and concavity/continuity on `(0,∞)` not yet needed |
+| lem:J-zero | lemma | `Incognita.TransferBandits.one_le_programme_zero_of_forall_pos` | `LawDriftCompact.lean` (the `1 ≤ J(x,c)` implication used by prop:threshold (a)) |
 | lem:D | lemma | (added by prove) | |
 | lem:index | lemma | (added by prove) | |
 | def:proof-notation | definition | (added by prove) | notation of the proof of thm:main, local to it |
@@ -49,7 +54,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:source | lemma | (added by prove) | |
 | lem:delta | lemma | (added by prove) | |
 | lem:kl-lower | lemma | (added by prove) | |
-| lem:criterion-point | lemma | (added by prove) | |
+| lem:criterion-point | lemma | `Incognita.TransferBandits.driftConstant_lt_iff_one_lt_programme` | `LawDriftCompact.lean`; proved directly without concavity by scaling `x₀` by `t < 1` |
 | lem:weak-duality | lemma | (added by prove) | |
 
 ## Modelling decisions
