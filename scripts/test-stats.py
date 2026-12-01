@@ -273,26 +273,45 @@ with tempfile.TemporaryDirectory() as t:
     ok("models: the parser reads both forms", S.session("ok pr #1 (turns 2, 100s, $2, model opus)")[4] == "opus"
        and S.session("fail x (exit 1, 30s, model claude-opus-5-5)")[4] == "claude-opus-5-5"
        and S.session("ok pr #1 (turns 2, 100s, $2)")[3:] == (2.0, None))
-    # ---- 2026-12-01: an unknown cost (Gemini through agy, a session without a report) is never $0
+    # ---- 2026-12-01: an unknown cost (pre-#139 Gemini, unlisted model, or no report) is never $0;
+    # Gemini sessions with recorded transcript tokens are priced at API equivalent via API_PRICING.
     ok("cost: a session that ended without a report is unpriced", c["by_role"]["review-pr"]["unpriced"] == 1
        and c["per_night"]["2026-11-16"]["unpriced"] == 1 and c["unpriced"] == 1)
-    gem = "ok verdict approve https://x (turns 15, 368s, $?, model gemini-4-neon, tokens in 265676 cached 1164812 out 16991)"
-    ok("agy: the parser reads the tokens, the cost stays unknown",
-       S.session(gem)[1:] == (15, 368, None, "gemini-4-neon")
+    gem = "ok verdict approve https://x (turns 15, 368s, $?, model gemini-4-neon-high, tokens in 265676 cached 1164812 out 16991, rev 123456789abc)"
+    gem_cut = "skip deadline-cut (exit 124, 3600s, model gemini-4-neon-medium, tokens in 100000 cached 500000 out 10000, rev 123456789abc)"
+    gem_old = "ok x (turns 1, 135s, $?, model gemini-4-neon)"
+    gem_unk = "ok x (turns 5, 200s, $?, model gemini-9-future, tokens in 100000 cached 0 out 10000)"
+    exp_gem_usd = (265676 * 3.00 + 1164812 * 0.15 + 16991 * 15.00) / 1_000_000.0
+    exp_cut_usd = (100000 * 3.00 + 500000 * 0.15 + 10000 * 15.00) / 1_000_000.0
+    ok("agy: parser reads tokens, rev, and estimates API-equivalent USD (including cut sessions)",
+       S.session(gem)[1:] == (15, 368, None, "gemini-4-neon-high")
        and S.session_tokens(gem) == {"in": 265676, "cached": 1164812, "out": 16991}
+       and S.session_rev(gem) == "123456789abc"
+       and S.session_tokens(gem_cut) == {"in": 100000, "cached": 500000, "out": 10000}
+       and S.session_rev(gem_cut) == "123456789abc"
        and S.session_tokens("ok pr #1 (turns 2, 100s, $2, model opus)") is None
-       and S.session("ok x (turns 1, 135s, $?, model gemini-4-neon)")[3] is None)
+       and abs(S.estimate_usd("gemini-4-neon-high", S.session_tokens(gem)) - exp_gem_usd) < 1e-9
+       and S.estimate_usd("gemini-9-future", S.session_tokens(gem_unk)) is None
+       and S.session(gem_old)[3] is None)
     gc = S.cost([("2026-12-01", "2026-12-01 10:00:00", "task", "review-pr", "7", gem, "events"),
+                 ("2026-12-01", "2026-12-01 10:30:00", "task", "prove", "P001-a", gem_cut, "events"),
+                 ("2026-12-01", "2026-12-01 10:45:00", "task", "review-pr", "7", gem_old, "events"),
+                 ("2026-12-01", "2026-12-01 10:50:00", "task", "review-pr", "7", gem_unk, "events"),
                  ("2026-12-01", "2026-12-01 11:00:00", "task", "review-pr", "7",
                   "ok verdict approve https://x (turns 4, 100s, $1.5, model opus)", "events")], [], {}, {})
-    ok("agy: priced and unpriced sessions apart, tokens summed",
-       gc["usd"] == 1.5 and gc["unpriced"] == 1 and gc["tokens"]["out"] == 16991
-       and gc["by_role"]["review-pr"]["unpriced"] == 1 and gc["by_role"]["review-pr"]["usd"] == 1.5
-       and gc["by_model"]["gemini-4-neon"]["unpriced"] == 1 and gc["by_model"]["gemini-4-neon"]["usd"] == 0
-       and gc["by_model"]["gemini-4-neon"]["tokens"]["in"] == 265676 and gc["per_night"]["2026-12-01"]["unpriced"] == 1)
+    ok("agy: priced Gemini sessions add API-equivalent USD; old/unlisted stay unpriced",
+       gc["usd"] == round(1.5 + exp_gem_usd + exp_cut_usd, 2)
+       and gc["unpriced"] == 2
+       and gc["by_model"]["gemini-4-neon-high"]["unpriced"] == 0
+       and gc["by_model"]["gemini-4-neon-high"]["usd"] == round(exp_gem_usd, 2)
+       and gc["by_model"]["gemini-4-neon-high"]["tokens"]["in"] == 265676
+       and gc["by_model"]["gemini-4-neon-medium"]["unpriced"] == 0
+       and gc["by_model"]["gemini-4-neon-medium"]["usd"] == round(exp_cut_usd, 2)
+       and gc["by_model"]["gemini-4-neon"]["unpriced"] == 1
+       and gc["by_model"]["gemini-9-future"]["unpriced"] == 1)
     ok("agy: the cell never shows an unknown cost as $0",
        S.cost_cell(0, 3) == "unpriced (3)" and S.cost_cell(1.5, 1) == "$1.50 + 1 unpriced" and S.cost_cell(2, 0) == "$2.00"
-       and S.cost_cell(None, None) == "–" and S.tokens_cell(gc["tokens"]) == "0.27M (+1.16M cached) / 0.02M")
+       and S.cost_cell(None, None) == "–" and S.tokens_cell(gc["by_model"]["gemini-4-neon-high"]["tokens"]) == "0.27M (+1.16M cached) / 0.02M")
     log = os.path.join(t, "night.log")
     write(log, "2026-11-16 20:00:00 == session: write-paper BB, model opus, 14000s\n"
                "2026-11-16 21:30:00 == session: referee-scope 1, model sonnet, 3600s, PR #1 head abc\n")

@@ -790,8 +790,35 @@ elapsed=$(( $(now) - t0 ))
 counter_inc tasks-total >/dev/null
 
 # The model of the session in its task event, for scripts/stats.py (owner request of 2026-11-19):
-# "(turns N, Ss, $C, model M)", one word whatever INCOGNITA_MODEL_* holds.
+# "(turns N, Ss, $C, model M, rev R)", one word whatever INCOGNITA_MODEL_* holds. For agy, include
+# the reasoning effort suffix (e.g. gemini-4-neon-high) so effort levels stay separate in stats.py,
+# and read agy's transcript even when a session was cut by timeout or quota.
 model_tag=${model//[^A-Za-z0-9._:-]/}; model_tag=${model_tag:-unknown}
+if is_agy && [ -n "$effort" ]; then
+  case "$model_tag" in
+    *orchestrator*|*-low|*-medium|*-high|*-xhigh|*-max) ;;
+    *) model_tag="$model_tag-$effort" ;;
+  esac
+fi
+rev_tag=""
+[ -n "${M:-}" ] && rev_tag=", rev ${M:0:12}"
+agy_turns="" agy_tok=""
+if is_agy && ! is_dry; then
+  # agy reports no cost, and its num_turns counts the prompt only: the steps and tokens of the session
+  # come from agy's own transcripts (owner request of 2026-12-01, so that scripts/stats.py computes
+  # API-equivalent costs and never counts Gemini sessions as free). Read before branching on JSON so
+  # sessions cut by timeout or quota keep their token counts too.
+  agy_use=$(cd / && "${AGENT_READ[@]}" find "$INCOGNITA_AGENT_HOME/.gemini/antigravity-cli/brain" -type f \
+      -path '*/.system_generated/logs/transcript.jsonl' -newermt "@$t0" -exec cat -- {} + 2>/dev/null \
+    | jq -R -r -n '[inputs | fromjson? | select(type == "object" and .type == "PLANNER_RESPONSE")]
+        | if length == 0 then empty else
+            "\(length) \([.[].input_tokens | numbers | floor] | add // 0) \([.[].cache_read_tokens | numbers | floor] | add // 0) \([.[].output_tokens | numbers | floor] | add // 0)"
+          end' 2>/dev/null)
+  if [[ "$agy_use" =~ ^([0-9]+)\ ([0-9]+)\ ([0-9]+)\ ([0-9]+)$ ]]; then
+    agy_turns=${BASH_REMATCH[1]}
+    agy_tok=", tokens in ${BASH_REMATCH[2]} cached ${BASH_REMATCH[3]} out ${BASH_REMATCH[4]}"
+  fi
+fi
 if is_agy && jq -e 'type == "object" and has("status")' "$tmp/result.json" >/dev/null 2>&1; then
   agy_status=$(jq -r '.status // "ERROR"' "$tmp/result.json")
   if [ "$agy_status" = SUCCESS ]; then
@@ -801,37 +828,19 @@ if is_agy && jq -e 'type == "object" and has("status")' "$tmp/result.json" >/dev
     is_error=true subtype=$(printf '%s' "$agy_status" | tr 'A-Z' 'a-z')
     jq -r 'if (.error // "") != "" then .error else (.response // "") end' "$tmp/result.json" > "$tmp/result.txt"
   fi
-  # agy reports no cost, and its num_turns counts the prompt only: the steps and tokens of the session
-  # come from agy's own transcripts (owner request of 2026-12-01, so that scripts/stats.py does not
-  # count Gemini sessions as free). They are in the agent's ~/.gemini, emptied before every session
-  # (install_agent_agy_auth): found and read as the agent user, regular files written since t0 only.
-  # A step is one model response (PLANNER_RESPONSE), like a turn of Claude Code.
-  agy_turns=$(jq -r '.num_turns // "?"' "$tmp/result.json") agy_tok=""
-  if ! is_dry; then
-    # From / : find -exec as the agent user fails in a working directory it cannot enter.
-    agy_use=$(cd / && "${AGENT_READ[@]}" find "$INCOGNITA_AGENT_HOME/.gemini/antigravity-cli/brain" -type f \
-        -path '*/.system_generated/logs/transcript.jsonl' -newermt "@$t0" -exec cat -- {} + 2>/dev/null \
-      | jq -R -r -n '[inputs | fromjson? | select(type == "object" and .type == "PLANNER_RESPONSE")]
-          | if length == 0 then empty else
-              "\(length) \([.[].input_tokens | numbers | floor] | add // 0) \([.[].cache_read_tokens | numbers | floor] | add // 0) \([.[].output_tokens | numbers | floor] | add // 0)"
-            end' 2>/dev/null)
-    if [[ "$agy_use" =~ ^([0-9]+)\ ([0-9]+)\ ([0-9]+)\ ([0-9]+)$ ]]; then
-      agy_turns=${BASH_REMATCH[1]}
-      agy_tok=", tokens in ${BASH_REMATCH[2]} cached ${BASH_REMATCH[3]} out ${BASH_REMATCH[4]}"
-    fi
-  fi
-  session_info="(turns $agy_turns, ${elapsed}s, \$?, model $model_tag$agy_tok)"
+  [ -n "$agy_turns" ] || agy_turns=$(jq -r '.num_turns // "?"' "$tmp/result.json")
+  session_info="(turns $agy_turns, ${elapsed}s, \$?, model $model_tag$agy_tok$rev_tag)"
 elif ! is_agy && jq -e 'type == "object"' "$tmp/result.json" >/dev/null 2>&1; then
   is_error=$(jq -r '.is_error // false' "$tmp/result.json")
   subtype=$(jq -r '.subtype // "unknown"' "$tmp/result.json")
   jq -r '.result // ""' "$tmp/result.json" > "$tmp/result.txt"
-  session_info="(turns $(jq -r '.num_turns // "?"' "$tmp/result.json"), ${elapsed}s, \$$(jq -r '.total_cost_usd // "?"' "$tmp/result.json"), model $model_tag)"
+  session_info="(turns $(jq -r '.num_turns // "?"' "$tmp/result.json"), ${elapsed}s, \$$(jq -r '.total_cost_usd // "?"' "$tmp/result.json"), model $model_tag$rev_tag)"
 else
   is_error=true subtype=no-json
   [ "$elapsed" -ge $(( timeout_s - 30 )) ] && subtype=timeout
   [ -e "$tmp/cap-stop" ] && subtype=weekly-cap
   : > "$tmp/result.txt"
-  session_info="(exit $rc, ${elapsed}s, model $model_tag)"
+  session_info="(exit $rc, ${elapsed}s, model $model_tag$agy_tok$rev_tag)"
 fi
 log "session ended: is_error=$is_error subtype=$subtype $session_info"
 sturns=$(jq -r '.num_turns // 0' "$tmp/result.json" 2>/dev/null || echo 0)

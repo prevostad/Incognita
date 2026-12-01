@@ -839,12 +839,38 @@ REPORT_USAGE = re.compile(r"^Weekly usage of the subscription[^:]*: (.*?) at the
 REPORT_TASK = re.compile(r"^- (\d{2}):(\d{2}) (\S+) (\S+): (.*)$")
 # The session of a task event: "(turns N, Ss, $C)" or "(exit R, Ss)", since 2026-11-19 with ", model M"
 # before the parenthesis closes (older events have none: model "unrecorded").
-# "$?": no cost reported (Gemini through agy reports none; scripts/agent.sh then gives the tokens read from
-# agy's transcripts, since 2026-12-01). An unknown cost is never counted as $0: it is "unpriced".
+# "$?": no cost reported directly by the CLI (Gemini through agy reports tokens from its transcripts
+# since 2026-12-01, converted to API-equivalent USD via API_PRICING below when the model is known).
+# A session whose cost cannot be determined is never counted as $0: it is "unpriced".
 SESSION_RE = re.compile(r"\(turns (\d+|\?), (\d+)s, \$([0-9.]+|\?)(?:, model (?P<model>[A-Za-z0-9._:\[\]-]+))?"
-                        r"(?:, tokens in (?P<tin>\d+) cached (?P<tcached>\d+) out (?P<tout>\d+))?\)\s*$")
-EXIT_RE = re.compile(r"\(exit (-?\d+), (\d+)s(?:, model (?P<model>[A-Za-z0-9._:\[\]-]+))?\)\s*$")
+                        r"(?:, tokens in (?P<tin>\d+) cached (?P<tcached>\d+) out (?P<tout>\d+))?"
+                        r"(?:, rev (?P<rev>[0-9a-f]{7,40}))?\)\s*$")
+EXIT_RE = re.compile(r"\(exit (-?\d+), (\d+)s(?:, model (?P<model>[A-Za-z0-9._:\[\]-]+))?"
+                     r"(?:, tokens in (?P<tin>\d+) cached (?P<tcached>\d+) out (?P<tout>\d+))?"
+                     r"(?:, rev (?P<rev>[0-9a-f]{7,40}))?\)\s*$")
 MADE_RE = re.compile(r"\b(?:pr|draft) #(\d+)\b")
+
+# Official Google AI Studio / Vertex AI Standard Paid Tier API pricing (USD per 1M tokens: uncached
+# input, implicit cached input [-95%], output including thinking tokens), flat across the 1M context
+# window (verified 2026-12-01). Matched by model prefix so effort suffixes (-low/-medium/-high/-xhigh)
+# inherit their model's rate; unknown or future models remain "unpriced" until added here.
+API_PRICING_DATE = "2026-12-01"
+API_PRICING = (
+    ("gemini-4-neon", (3.00, 0.15, 15.00)),
+    ("gemini-4-carbon", (4.00, 0.20, 20.00)),
+    ("gemini-4-hydrogen", (1.50, 0.075, 7.50)),
+)
+
+
+def estimate_usd(model, tok):
+    """API-equivalent USD from recorded token counts and API_PRICING, or None if unknown."""
+    if not model or not tok:
+        return None
+    m = model.lower()
+    for prefix, (p_in, p_cached, p_out) in API_PRICING:
+        if m == prefix or m.startswith(prefix + "-") or m.startswith(prefix + ":"):
+            return (tok["in"] * p_in + tok["cached"] * p_cached + tok["out"] * p_out) / 1_000_000.0
+    return None
 
 
 def pct(s):
@@ -902,10 +928,16 @@ def session(text):
 
 def session_tokens(text):
     """{"in", "cached", "out"} of the text of a task event when recorded (agy sessions), else None."""
-    m = SESSION_RE.search(text)
+    m = SESSION_RE.search(text) or EXIT_RE.search(text)
     if m and m.group("tin") is not None:
         return {"in": int(m.group("tin")), "cached": int(m.group("tcached")), "out": int(m.group("tout"))}
     return None
+
+
+def session_rev(text):
+    """Short commit SHA of main recorded on a task event (rules version), else None."""
+    m = SESSION_RE.search(text) or EXIT_RE.search(text)
+    return m.group("rev") if m and m.group("rev") else None
 
 
 def zero_tokens():
@@ -993,6 +1025,9 @@ def cost(events, reports, prinfo, merged_prs):
         if kind != "task":
             continue
         outcome, turns, secs, usd, model = session(text)
+        tok = session_tokens(text)
+        if usd is None and tok is not None:
+            usd = estimate_usd(model, tok)
         m = MADE_RE.search(text)
         pm = PAPER_DIR.match(target)
         if m:
@@ -1000,7 +1035,8 @@ def cost(events, reports, prinfo, merged_prs):
         w = text.split()
         tasks.append({"night": night, "time": time, "role": role, "target": target, "outcome": outcome,
                       "detail": w[1] if len(w) > 1 else "", "turns": turns, "seconds": secs, "usd": usd,
-                      "tokens": session_tokens(text), "model": model or "unrecorded", "made": int(m.group(1)) if m else None,
+                      "tokens": tok, "model": model or "unrecorded", "rev": session_rev(text),
+                      "made": int(m.group(1)) if m else None,
                       "paper": pm.group(1) if pm else None, "quota_cut": "quota-cut" in w[:3], "source": src})
 
     def pr_role(n):
@@ -1431,8 +1467,15 @@ def html_more(d):
                          [[e(n), fmt(v["prs_opened"]), fmt(v["prs_merged"]), fmt(v.get("sessions")), fmt(v.get("hours")),
                            cost_cell(v.get("usd"), v.get("unpriced", 0)) if "usd" in v else "–"]
                           for n, v in k["agents_by_role"].items()], num=(1, 2, 3, 4, 5)))
+        pricing_note = ", ".join(
+            "%s ($%.2f / $%.3g / $%.2f per 1M in / cached / out)" % (p, r[0], r[1], r[2])
+            for p, r in API_PRICING
+        )
         out.append("<h3>Models</h3><p>The model of each session (recorded since 2026-11-19; earlier ones from the "
-                   "night's log when it was backfilled, else unrecorded).</p>")
+                   "night's log when it was backfilled, else unrecorded). Gemini costs are API-equivalent estimates "
+                   "computed from recorded transcript tokens using Google AI Studio / Vertex AI Standard Paid Tier "
+                   "rates (%s): %s. Sessions without token counts or with unlisted models stay unpriced.</p>"
+                   % (e(API_PRICING_DATE), e(pricing_note)))
         out.append(table(["Model", "Sessions", "Hours", "Cost", "Tokens: in (cached) / out"],
                          [[e(n), fmt(v["sessions"]), hours(v["seconds"]), cost_cell(v["usd"], v.get("unpriced", 0)),
                            tokens_cell(v.get("tokens"))]
