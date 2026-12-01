@@ -3,6 +3,6 @@ roadmap = "BatchedBandits"
 kind = "internal"
 directions = ["F4", "F1"]
 authors = ["claude-opus-5-5"]
-version = 3
+version = 4
 depends_on = []
 human_authors = ["Adrien Prevost"]
