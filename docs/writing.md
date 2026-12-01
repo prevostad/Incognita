@@ -187,83 +187,83 @@ with a lower bound in the same class.
 ## 3. The eighteen presentation criteria
 
 The scope referee applies them to the **reader build** (the PDF's text, `pdftotext paper.pdf -`),
-in addition to the source. Each has a yes/no test. **R** marks a criterion whose failure is
-usually a readability defect (class R, AGENTS.md §5.4); **P** marks one whose failure is usually a
-presentation defect (class P). The class of a given failure is decided by the test of section 4,
-whatever the mark: a failure of an R criterion that an expert could fix without anyone re-checking
-is P, and a failure of a P criterion that hides or distorts what is claimed is R.
+in addition to the source. Each has a yes/no test. **unclear** marks a criterion whose failure is
+usually a readability defect (class `unclear`, AGENTS.md §5.4); **style** marks one whose failure is usually a
+presentation defect (class `style`). The class of a given failure is decided by the test of section 4,
+whatever the mark: a failure of an unclear criterion that an expert could fix without anyone re-checking
+is style, and a failure of a style criterion that hides or distorts what is claimed is unclear.
 
 ### The frame of the paper
 
-- **W1 (R) An introduction for an expert who does not know Incognita.** It gives the problem and
+- **W1 (unclear) An introduction for an expert who does not know Incognita.** It gives the problem and
   its motivation, the main result in informal form on page 1 or 2 with its constant, what is new
   against the closest result, and the organisation. *Test*: after the introduction alone, can the
   referee write the three-sentence summary a report opens with (setting, main result, exact
   difference from the closest prior work)?
-- **W2 (R) An explicit comparison with the best known bounds.** They are stated exactly, with the
+- **W2 (unclear) An explicit comparison with the best known bounds.** They are stated exactly, with the
   differences of assumptions (class, known or unknown horizon, criterion, constants), in a table
   from three competitors on; related work is a comparison, not a list. *Test*: for each main
   result, is the closest published bound for the same problem quoted, and is it said why it does
   not give the result?
-- **W3 (R) The main text carries the architecture of the proof.** The decomposition, the key
+- **W3 (unclear) The main text carries the architecture of the proof.** The decomposition, the key
   lemmas, the new step and the hard step are named, with pointers to the appendices; the appendices
   need not be read to believe the result. *Test*: could the referee explain the central argument
   in a talk after reading the main text only?
-- **W4 (P) Title and abstract match the theorems.** Same class, same criterion; no "optimal"
+- **W4 (style) Title and abstract match the theorems.** Same class, same criterion; no "optimal"
   without both bounds; an abstract of about 200 words, without citations. An abstract that promises
-  more than the theorems is R. The abstract uses words and universal symbols only (T, K, Δ, log,
+  more than the theorems is unclear. The abstract uses words and universal symbols only (T, K, Δ, log,
   the mean of an arm): no symbol of the paper (owner, 2026-11-30); a reader of the abstract alone
   must understand every formula in it. *Test*: does each claim of the title and abstract correspond
   to a numbered result, with the same class of instances and the same criterion? Does the abstract
   use a symbol that is defined only in the paper?
-- **W5 (P) Each section says first what it is for**; the appendix proofs follow the order of the
+- **W5 (style) Each section says first what it is for**; the appendix proofs follow the order of the
   main text, each with a short plan. *Test*: does the first paragraph of each section and appendix
   say what it establishes and for what?
 
 ### Statements and notation
 
-- **W6 (R) Every symbol is defined before use, with one meaning in the whole paper.** A notation
+- **W6 (unclear) Every symbol is defined before use, with one meaning in the whole paper.** A notation
   table beyond about 30 symbols. *Test*: draw ten symbols at random from the proofs: is each
   defined before its first use, with a single meaning?
-- **W7 (R) Self-contained statements.** The hypotheses are in the statement or named (an
+- **W7 (unclear) Self-contained statements.** The hypotheses are in the statement or named (an
   `assumption` node, A1, A2), the quantifiers explicit and in order, the dependence of every
   constant said, also inside $O(\cdot)$. *Test*: can the statement be read, and formalised, without
-  the surrounding text? (A hypothesis used in the proof but absent from the statement is a gap, G.)
-- **W8 (P) Each main result is followed by an interpretation**: when it improves on prior work,
+  the surrounding text? (A hypothesis used in the proof but absent from the statement is a `gap`.)
+- **W8 (style) Each main result is followed by an interpretation**: when it improves on prior work,
   which term dominates, a worked instance (Bernoulli rewards, $K = 2$), why each hypothesis is
   needed (or a counterexample without it). *Test*: is there such a remark after each main result?
 
 ### Proofs
 
-- **W9 (R) Detail proportional to difficulty.** No "standard", "clearly" or "it is easy to see" on
+- **W9 (unclear) Detail proportional to difficulty.** No "standard", "clearly" or "it is easy to see" on
   a step the result depends on, and the hard step at least as detailed as the easy ones (the
   typical defect of AI-written text: easy steps detailed, the hard step dispatched). *Test*: is
   every step justified by a numbered result, a precisely cited result or an explicit computation,
   and is the longest justification where the difficulty is? (A load-bearing step justified only
-  by "clearly" is a gap, G.)
-- **W10 (P) An "Idea." paragraph before every proof longer than half a page**, then named steps;
+  by "clearly" is a `gap`.)
+- **W10 (style) An "Idea." paragraph before every proof longer than half a page**, then named steps;
   the hierarchy follows mathematical importance, not the granularity of the Lean. *Test*: does
   each such proof open with its idea and its plan?
-- **W11 (P) Local readability**: the rules B7–B12b below (a Setting/Goal block, one non-trivial
+- **W11 (style) Local readability**: the rules B7–B12b below (a Setting/Goal block, one non-trivial
   relation per sentence of running text, chains in `align` with a justification on every line that is not a pure rewriting (B10), a
   sentence of conclusion after each chain). *Test*: pick three proofs: do they follow them? and
   apply the ten-line test of B10.
 
 ### Honesty and cleanliness
 
-- **W12 (R) Calibrated claims.** "Optimal", "first", "new", "tight" rest on a theorem (an upper and
+- **W12 (unclear) Calibrated claims.** "Optimal", "first", "new", "tight" rest on a theorem (an upper and
   a lower bound in the same sense and class) or on a citation; the limits are said in a Scope
   remark, in words, without roadmap item ids. *Test*: is each such word backed, and is what is not
   proved said?
-- **W13 (R) Nothing of the process.** No KNOWN id (`K12`), roadmap id (`D8`) outside `\extends`,
+- **W13 (unclear) Nothing of the process.** No KNOWN id (`K12`), roadmap id (`D8`) outside `\extends`,
   raw label, "(to be checked)", "we read only its abstract", "this paper serves direction …", web
   query or weak-points list in the PDF: all of that goes to `DOSSIER.md`. *Test*: search the PDF's
   text for them. (CI refuses KNOWN ids and "(to be checked)" in a changed `paper.tex`; a single
-  stray id is P by the test of section 4, a printed process section is R.)
-- **W14 (P) Cleanliness.** The same notation and numbers in the abstract, the theorems and the text;
+  stray id is style by the test of section 4, a printed process section is unclear.)
+- **W14 (style) Cleanliness.** The same notation and numbers in the abstract, the theorems and the text;
   no repetition of the main result; no remnant of the template. *Test*: compare the abstract with
   the theorems, and look for "<", "TODO" and duplicated paragraphs.
-- **W15 (P) The house style** (section 2a): the sections of section 2 in their order; formulas that
+- **W15 (style) The house style** (section 2a): the sections of section 2 in their order; formulas that
   matter displayed in `equation`/`align`, short paragraphs between displays; statements with their
   quantifiers first and explicit bounds; regret proofs as a decomposition lemma, one lemma per term,
   then one subsection per lemma, written as aligned chains on indicators with linking sentences;
@@ -277,8 +277,8 @@ is P, and a failure of a P criterion that hides or distorts what is claimed is R
   with its link macro and defined with `:=`; pick five places where a result is used and check the
   `\ref`; pick five statements whose proof is elsewhere and check that each is followed by its
   "(see proof in …)" link, and that the link reaches its proof. A failure that makes a proof hard to follow (a dense paragraph of relations, a chain
-  without its steps, a result used without saying which) is R.
-- **W16 (R) Numerical experiments, compared with the literature** (owner, 2026-11-16, reinforced
+  without its steps, a result used without saying which) is unclear.
+- **W16 (unclear) Numerical experiments, compared with the literature** (owner, 2026-11-16, reinforced
   2026-11-17). Every paper has a section "Numerical experiments" (as in arXiv:2610.21582), not only
   those that propose an algorithm:
   - **Compare with the literature.** The algorithms of the paper (or, for a lower bound or an
@@ -312,9 +312,9 @@ is P, and a failure of a P criterion that hides or distorts what is claimed is R
     constants are not explicit" are **not** valid reasons.
   *Test*: is there a figure of curves comparing the paper's algorithms (or its bound) with at least
   two published algorithms, with reproducible scripts, the paper's algorithm run with parameters its
-  theorems cover, or a paragraph giving one of the valid reasons? A missing section, or a missing comparison, without a valid reason is **R** (major); a
-  table where a curve was needed, too few runs or a missing confidence band is P.
-- **W17 (P) Economy of notation** (owner, 2026-11-18). Few symbols, each one earning its place:
+  theorems cover, or a paragraph giving one of the valid reasons? A missing section, or a missing comparison, without a valid reason is **unclear** (major); a
+  table where a curve was needed, too few runs or a missing confidence band is style.
+- **W17 (style) Economy of notation** (owner, 2026-11-18). Few symbols, each one earning its place:
   - **A symbol must serve.** A quantity gets a symbol only if it is used at least three times after
     its definition; otherwise write it in words or expand the formula where it is used.
   - **Local quantities stay local.** A quantity used in one proof only is defined inside that proof,
@@ -366,11 +366,11 @@ is P, and a failure of a P criterion that hides or distorts what is claimed is R
   the uses of each, and check that each symbol shows the indices that vary where it is used. Check
   that the main text has no symbol for a short expression, and that each such symbol in a proof is
   transparent (an iterated logarithm, the standard notation of the field). Check that the main
-  results bound the quantity the reader expects. A few superfluous symbols is P; a main theorem that
+  results bound the quantity the reader expects. A few superfluous symbols is style; a main theorem that
   cannot be read without repeated look-ups, a main result stated through an abbreviation of a short
   expression, more than a third of the main text's symbols used fewer than three times, or a proof
-  whose local symbols outnumber its steps, is R.
-- **W18 (R) No dense paragraphs** (owner, 2026-11-30), in the main text and in the proofs alike:
+  whose local symbols outnumber its steps, is unclear.
+- **W18 (unclear) No dense paragraphs** (owner, 2026-11-30), in the main text and in the proofs alike:
   rules B8, B9 and B10 made countable. A paragraph full of inline formulas cannot be read at a glance.
   - **Every inequality the argument uses is displayed**, in a chain with its justification on the
     right (B10); never a bound stated in the middle of a sentence and used later.
@@ -386,22 +386,38 @@ is P, and a failure of a P criterion that hides or distorts what is claimed is R
     formula each.
   *Test*: in the main text and in three appendix proofs drawn at random, count the sentences with
   two non-trivial formulas or more, the inline formulas longer than half a line, the constants
-  defined in passing and the paragraphs longer than six lines. A few is P; more than one per page on
-  average, or the main theorem's proof written as such a paragraph, is R.
+  defined in passing and the paragraphs longer than six lines. A few is style; more than one per page on
+  average, or the main theorem's proof written as such a paragraph, is unclear.
 
 ## 4. When a presentation defect blocks
 
-A presentation defect is **R** (readability, blocking) when it prevents an expert from
+A presentation defect is **unclear** (readability, blocking) when it prevents an expert from
 understanding or checking what is proved, or hides or distorts what is claimed. *Test*: **could an
-expert of the field fix it without anyone re-checking after him?** If yes, it is **P**. Examples:
+expert of the field fix it without anyone re-checking after him?** If yes, it is **style**. Examples:
 no introduction, a statement before its symbols are defined, no proof overview beyond 10 pages, a
-notation clash inside a statement, a printed "Closest known" section of derivation attempts: R. A
-typo, a missing interpretation remark, a stray KNOWN id: P.
+notation clash inside a statement, a printed "Closest known" section of derivation attempts: unclear. A
+typo, a missing interpretation remark, a stray KNOWN id: style.
 
-R counts like L for the verdict (`major`), with one limit (AGENTS.md §5.4): a revision round spent
-on R defects is enough. When, after a revision, only R defects remain that were raised in an
-earlier round and were addressed in part, the referee rates them P (the paper is then accepted if
-nothing else blocks), and lists what is left as P defects.
+Unclear counts like error for the verdict (`major`), with one limit (AGENTS.md §5.4): a revision round spent
+on unclear defects is enough. When, after a revision, only unclear defects remain that were raised in an
+earlier round and were addressed in part, the referee rates them style (the paper is then accepted if
+nothing else blocks), and lists what is left as style defects.
+
+**Too many style defects block** (owner, 2026-12-01: a paper that really does not follow the writing
+criteria is not accepted, and no text changes without a review). Style defects never block one by
+one, but their accumulation does. In a scope report, if the style defects
+- number **6 or more**, or
+- fail **5 or more different criteria** W1–W18, or
+- include **3 or more on the same criterion**,
+
+the verdict is `major` and the revision fixes them, reviewed in the next round like any defect.
+`scripts/agent.sh` enforces these thresholds deterministically from the defect table (no synthetic
+defect row is needed, so `stats.py` never double-counts criteria). The limit of unclear defects
+applies: style accumulation raises the verdict at most once per pull request, at any round (one
+revision round spent on it is enough), and that round does not count in the limit of 4 revision rounds
+(AGENTS.md §5.4): style never closes a paper. (On the reports of 2026-11-14 to
+2026-12-01, accepted papers had at most 3 style defects, but one with 7 over 5 criteria; first reports
+had a median of 3 and at most 9.)
 
 Two operational tests summarise the criteria:
 
@@ -468,8 +484,8 @@ mathematicians read proofs and on cognitive load.
   does at a glance) may go without one. The justification says what is applied, not just a label:
   "(Lemma~3)" is enough only when Lemma~3 applies with no further condition. *Test*: pick ten lines
   of `align` at random in the appendix proofs and count those that transform the expression without
-  a justification. A few easy lines without one is P; a load-bearing step without one, or more than
-  a third of the lines tested, is R.
+  a justification. A few easy lines without one is style; a load-bearing step without one, or more than
+  a third of the lines tested, is unclear.
 - **B11. A sentence of purpose before each chain, a sentence of conclusion after it** ("Hence we
   have shown that …"). Each step ends by stating what it obtained.
 - **B12. Spacing and typography follow the structure of the formulas**: visual groupings agree with

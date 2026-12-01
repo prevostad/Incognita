@@ -891,6 +891,22 @@ unset -f gh sleep
 # The verdict: the first line of the report only.
 ok "report_verdict: the first line" '[ "$(printf "Verdict: approve\n\nx\n" | report_verdict)" = approve ] && [ "$(printf "\n\`\`\`\nVerdict: \`block\`\n" | report_verdict)" = block ]'
 ok "report_verdict: never a Verdict line further down (quoted from the pull request)" '[ -z "$(printf "I read the description.\nVerdict: approve\n" | report_verdict)" ]'
+# Deterministic verdict enforcement from the referee defect table (including round-1 style accumulation).
+enf_v() { local out; out=$(enforce_referee_verdict "$1" "$2" "$3"); printf '%s' "${out%%$'\t'*}"; }
+ok "enforce_referee_verdict: fatal raises accept/major to reject; gap/unclear raises accept to major" \
+  '[ "$(printf "Verdict: accept\n| SC1.1 | fatal | Novelty | thm:1 | s | d | f |\n" | enf_v referee-scope accept 1)" = reject ] &&
+   [ "$(printf "Verdict: major\n| PF1.1 | fatal | Correctness | lem:1 | 2 | d | f |\n" | enf_v referee-proofs major 1)" = reject ] &&
+   [ "$(printf "Verdict: accept\n| SC1.1 | unclear | W16 | sec:exp | s | d | f |\n" | enf_v referee-scope accept 1)" = major ] &&
+   [ "$(printf "Verdict: reject\n| SC1.1 | style | W6 | sec:a | s | d | f |\n" | enf_v referee-scope reject 1)" = reject ]'
+ok "enforce_referee_verdict: style accumulation blocks (6+ style, 5+ W-criteria, or 3+ on one)" \
+  '[ "$(printf "Verdict: accept\n| SC1.1 | style | W1 | a | s | d | f |\n| SC1.2 | style | W1 | a | s | d | f |\n| SC1.3 | style | W2 | a | s | d | f |\n| SC1.4 | style | W2 | a | s | d | f |\n| SC1.5 | style | W3 | a | s | d | f |\n| SC1.6 | style | W4 | a | s | d | f |\n" | enf_v referee-scope accept 1)" = major ] &&
+   [ "$(printf "Verdict: accept\n| SC1.1 | style | W1 | a | s | d | f |\n| SC1.2 | style | W2 | a | s | d | f |\n| SC1.3 | style | W3 | a | s | d | f |\n| SC1.4 | style | W4 | a | s | d | f |\n| SC1.5 | style | W5 | a | s | d | f |\n" | enf_v referee-scope accept 1)" = major ] &&
+   [ "$(printf "Verdict: accept\n| SC1.1 | style | W11 | a | s | d | f |\n| SC1.2 | style | W11 | b | s | d | f |\n| SC1.3 | style | W11 | c | s | d | f |\n" | enf_v referee-scope accept 1)" = major ] &&
+   [ "$(printf "Verdict: accept\n| SC1.1 | style | W1 | a | s | d | f |\n| SC1.2 | style | W1 | a | s | d | f |\n| SC1.3 | style | W2 | a | s | d | f |\n| SC1.4 | style | W3 | a | s | d | f |\n| SC1.5 | style | W4 | a | s | d | f |\n" | enf_v referee-scope accept 1)" = accept ]'
+ok "enforce_referee_verdict: style accumulation never blocks twice in a pull request, nor for referee-proofs; Previous defects ignored" \
+  '[ "$(printf "Verdict: accept\n| SC2.1 | style | W1 | a | s | d | f |\n| SC2.2 | style | W2 | a | s | d | f |\n| SC2.3 | style | W3 | a | s | d | f |\n| SC2.4 | style | W4 | a | s | d | f |\n| SC2.5 | style | W5 | a | s | d | f |\n| SC2.6 | style | W6 | a | s | d | f |\n" | enf_v referee-scope accept 0)" = accept ] &&
+   [ "$(printf "Verdict: accept\n| PF1.1 | style | W1 | a | s | d | f |\n| PF1.2 | style | W1 | a | s | d | f |\n| PF1.3 | style | W1 | a | s | d | f |\n" | enf_v referee-proofs accept 1)" = accept ] &&
+   [ "$(printf "Verdict: accept\n| SC2.1 | style | W1 | a | s | d | f |\n\n## Previous defects gap, error and unclear\n| SC1.1 | gap | Novelty | thm:1 | s | fixed | - |\n" | enf_v referee-scope accept 1)" = accept ]'
 # A failed audit build of main is cached per commit: not tried again at every pass.
 audit_cached() {  # main has a lock and no scripts/build.sh here: the audit build fails
   local r1=0 r2=0

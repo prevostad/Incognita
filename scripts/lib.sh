@@ -713,6 +713,14 @@ limit_reset() {
 report_verdict() {
   awk 'NF && $0 !~ /^[[:space:]]*```/ { print; exit }' | sed -n -E 's/^Verdict: *`?([a-z_]+).*/\1/p'
 }
+# enforce_referee_verdict <role> <declared_verdict> <accumulation 1|0> < report: "<verdict>	<reason>"
+# (reason empty when unchanged). The verdict computed from the report's defect table, only ever raised:
+# any `fatal` -> reject; any `gap`, `error` or `unclear` -> major; for referee-scope, when the third
+# argument is 1, an accumulation of `style` defects -> major (docs/writing.md section 4; once per
+# pull request). One implementation, shared with the statistics: scripts/stats.py verdict-check.
+enforce_referee_verdict() {
+  python3 -I "$INCOGNITA_SCRIPTS/stats.py" verdict-check "$1" "$2" "${3:-1}"
+}
 # result_labels <ref> <paper-dir>: the labels of the results (theorem, proposition, lemma,
 # corollary) of papers/<paper-dir>/paper.tex at <ref>, one per line: what counts as the progress of
 # a paper draft (a label that is new there, not just a string anywhere in its directory).

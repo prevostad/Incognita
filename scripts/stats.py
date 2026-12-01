@@ -290,7 +290,123 @@ def source_from(fixtures):
 ROLE_LINE = re.compile(r"^Role: `([a-z-]+)`\. Target: `([^`]*)`\.")
 MARKER = re.compile(r"^<!-- incognita:([a-z-]+):([0-9a-f]{40}) -->$")
 VERDICT = re.compile(r"^Verdict:\s*([a-z_]+)", re.M)
-DEFECT = re.compile(r"^\|\s*((?:SC|PF)\d+\.\d+)\s*\|\s*([FGLRP])\s*\|", re.M)
+# A row of a referee's defect table: ID, class, then Criterion | Node | Step | Defect | Fix
+# (7 columns since 2026-12-01; older reports had 6 columns without Criterion and used F, G, L, R, P).
+DEFECT = re.compile(r"^\|\s*((?:SC|PF)\d+\.\d+)\s*\|\s*([A-Za-z]+)\s*\|(.*)$", re.M)
+PREV_DEFECTS_HEADING = re.compile(r"^#{1,6}\s+Previous defects\b", re.I | re.M)
+ROBOT_MODEL = re.compile(r":robot:\s*`([^`]+)`")
+CLASSES = ("fatal", "gap", "error", "unclear", "style")
+OLD_CLASS = {"F": "fatal", "G": "gap", "L": "error", "R": "unclear", "P": "style"}
+# The criterion a defect fails: the dedicated Criterion column (7-column tables since 2026-12-01),
+# else (6-column tables) the named criterion starting the Defect column or W1-W18 in Step/Defect.
+W_CRIT = re.compile(r"\bW(1[0-8]|[1-9])\b")
+NAMED_CRIT = ("Novelty", "Roadmap fit", "Interest", "Bibliography", "Attribution", "Open questions",
+              "Correctness", "Completeness", "Ready for Lean")
+
+
+def crit_order(crit):
+    """Named criteria in the order of the reports, then W1-W18, then "unspecified"."""
+    if crit in NAMED_CRIT:
+        return (0, NAMED_CRIT.index(crit))
+    if crit.startswith("W") and crit[1:].isdigit():
+        return (1, int(crit[1:]))
+    return (2, 0)
+
+
+def defect_class(s):
+    s = s.strip()
+    return OLD_CLASS.get(s) or (s.lower() if s.lower() in CLASSES else None)
+
+
+def defect_criteria(rest):
+    """The criteria of a defect row (the text after its class): the Criterion column (7-column tables
+    since 2026-12-01), else (6-column tables) the named criterion starting the Defect column or any
+    W1-W18 in the Step or Defect columns (not Fix), else "unspecified"."""
+    cells = [c.strip() for c in rest.strip().rstrip("|").split("|")]
+    # 7-column format: Criterion | Node | Step | Defect | Fix
+    if cells:
+        found = []
+        for part in re.split(r"[,;/]", cells[0]):
+            tok = part.strip().strip("`")
+            if re.fullmatch(r"W(1[0-8]|[1-9])", tok):
+                if tok not in found:
+                    found.append(tok)
+            else:
+                for name in NAMED_CRIT:
+                    if tok.lower() == name.lower() or (len(cells) >= 5 and tok.lower().startswith(name.lower())):
+                        if name not in found:
+                            found.append(name)
+                        break
+        if not found and len(cells) >= 5:
+            found = sorted({"W%s" % m for m in W_CRIT.findall(cells[0])}, key=lambda w: int(w[1:]))
+        if found:
+            return sorted(found, key=crit_order)
+    # Legacy 6-column format: Node | Step | Defect | Fix
+    # Check the Defect column's leading "Name:" BEFORE scanning W1-W18 so a W<n> mentioned in Fix
+    # does not override a named criterion like "Bibliography:".
+    for idx in (2, 3):
+        if len(cells) > idx:
+            for name in NAMED_CRIT:
+                if cells[idx].lower().startswith(name.lower() + ":"):
+                    return [name]
+    mid = " ".join(cells[1:-1]) if len(cells) >= 3 else rest
+    ws = sorted({"W%s" % m for m in W_CRIT.findall(mid)}, key=lambda w: int(w[1:]))
+    return ws or ["unspecified"]
+
+
+STYLE_LIMITS = (6, 5, 3)   # style defects, different W criteria, style defects on one criterion
+VERDICT_ORDER = {"accept": 0, "major": 1, "reject": 2}
+
+
+def enforce_verdict(text, role, declared, accumulation_allowed):
+    """(verdict, reason) of a referee report, computed from its defect table (rows under "Previous
+    defects" ignored): any fatal -> reject; any gap, error or unclear -> major; for referee-scope,
+    when allowed, an accumulation of style defects (STYLE_LIMITS, docs/writing.md section 4) -> major.
+    The declared verdict is only ever raised, never lowered; reason is "" when it is kept. Used by
+    scripts/agent.sh (lib.sh enforce_referee_verdict) and by the tests."""
+    if declared not in VERDICT_ORDER:
+        return declared, ""
+    main = PREV_DEFECTS_HEADING.split(text.replace("\r\n", "\n"), 1)[0]
+    seen, by_class = set(), collections.defaultdict(list)
+    style_crit, style_w = collections.Counter(), set()
+    for did, raw, rest in DEFECT.findall(main):
+        cls = defect_class(raw)
+        if cls is None or did in seen:
+            continue
+        seen.add(did)
+        by_class[cls].append(did)
+        if cls == "style":
+            for cr in defect_criteria(rest):
+                if cr != "unspecified":
+                    style_crit[cr] += 1
+                if cr.startswith("W") and cr[1:].isdigit():
+                    style_w.add(cr)
+    req, reason = "accept", ""
+    if by_class["fatal"]:
+        req = "reject"
+        reason = "the defect table has %d fatal defect(s) (%s)" % (len(by_class["fatal"]),
+                                                                  ", ".join(by_class["fatal"][:5]))
+    elif any(by_class[c] for c in ("gap", "error", "unclear")):
+        req = "major"
+        reason = "the defect table has blocking defects (%s)" % ", ".join(
+            "%s: %d" % (c, len(by_class[c])) for c in ("gap", "error", "unclear") if by_class[c])
+    elif role == "referee-scope" and accumulation_allowed:
+        n, nw = len(by_class["style"]), len(style_w)
+        top_c, top_n = style_crit.most_common(1)[0] if style_crit else ("", 0)
+        if n >= STYLE_LIMITS[0] or nw >= STYLE_LIMITS[1] or top_n >= STYLE_LIMITS[2]:
+            req = "major"
+            reason = ("style accumulation: %d style defects, %d criteria W1-W18%s (limits %d / %d / %d, "
+                      "docs/writing.md section 4; applied once per pull request)"
+                      % (n, nw, ", %d on %s" % (top_n, top_c) if top_n else "", *STYLE_LIMITS))
+    if VERDICT_ORDER[req] > VERDICT_ORDER[declared]:
+        return req, "Verdict raised from %s to %s: %s." % (declared, req, reason)
+    return declared, ""
+
+
+def referee_model_of(body):
+    """The model from the comment footer (`:robot: `<model>``), or None if absent."""
+    ms = ROBOT_MODEL.findall(body or "")
+    return ms[-1] if ms else None
 PAPER_DIR = re.compile(r"^(P\d{3})-[a-z0-9][a-z0-9-]*$")
 PAPER_PREFIX = re.compile(r"^(P\d{3})\b")
 REFEREES = ("referee-scope", "referee-proofs")
@@ -409,12 +525,16 @@ def quality(prs, tc):
     rev_v = {k: collections.Counter() for k in REVIEWS}
     rub_v = collections.defaultdict(collections.Counter)
     defects = {k: collections.Counter() for k in REFEREES}
+    by_criterion = collections.defaultdict(collections.Counter)   # criterion -> class -> count
+    by_round = {k: collections.defaultdict(collections.Counter) for k in REFEREES}   # round -> class
+    detail = []   # every defect once: its pull request, paper, referee, round, class and criteria
     first_round = {k: collections.Counter() for k in REFEREES}
     seen = set()
     lean = []
     for r in prs:
         cs = tc.get(r["number"], [])
         firsts = set()
+        rounds = collections.Counter()
         for c in cs:
             k, v = c["kind"], verdict_of(c["body"])
             if k in REFEREES:
@@ -423,10 +543,21 @@ def quality(prs, tc):
                     if k not in firsts:
                         first_round[k][v] += 1
                         firsts.add(k)
-                for did, cls in DEFECT.findall(c["body"]):
-                    if (r["number"], did) not in seen:
-                        seen.add((r["number"], did))
-                        defects[k][cls] += 1
+                rounds[k] += 1
+                rmodel = referee_model_of(c["body"])
+                body_main = PREV_DEFECTS_HEADING.split(c["body"], 1)[0]
+                for did, cls, rest in DEFECT.findall(body_main):
+                    cls = defect_class(cls)
+                    if cls is None or (r["number"], did) in seen:
+                        continue
+                    seen.add((r["number"], did))
+                    defects[k][cls] += 1
+                    crits = defect_criteria(rest)
+                    for crit in crits:
+                        by_criterion[crit][cls] += 1
+                    by_round[k][rounds[k]][cls] += 1
+                    detail.append({"pr": r["number"], "paper": r["paper"], "referee": k, "round": rounds[k],
+                                   "referee_model": rmodel, "id": did, "class": cls, "criteria": crits})
             elif k in REVIEWS and v:
                 rev_v[k][v] += 1
             elif k.startswith("rubric-") and v:
@@ -443,7 +574,12 @@ def quality(prs, tc):
     order = [x for x in RUBRIC_ORDER if x in rub_v] + sorted(x for x in rub_v if x not in RUBRIC_ORDER)
     return {"referee_verdicts": {k: dict(v) for k, v in ref_v.items()},
             "referee_first_round": {k: dict(v) for k, v in first_round.items()},
-            "defects": {k: {c: v[c] for c in "FGLRP"} for k, v in defects.items()},
+            "defects": {k: {c: v[c] for c in CLASSES} for k, v in defects.items()},
+            "defects_by_criterion": {crit: {c: by_criterion[crit][c] for c in CLASSES}
+                                     for crit in sorted(by_criterion, key=crit_order)},
+            "defects_by_round": {k: {str(n): {c: v[n][c] for c in CLASSES} for n in sorted(v)}
+                                 for k, v in by_round.items()},
+            "defects_detail": detail,
             "review_verdicts": {k: dict(v) for k, v in rev_v.items()},
             "rubric_verdicts": {x: {v: rub_v[x][v] for v in ("approve", "request_changes", "block")} for x in order},
             "lean_prs": sorted(lean, key=lambda x: x["pr"]),
@@ -1322,10 +1458,21 @@ def html_fragment(d):
                          [[e(k)] + [fmt(q["referee_verdicts"][k].get(v, 0)) for v in vs]
                           + [fmt(q["referee_first_round"][k].get(v, 0)) for v in vs] for k in REFEREES],
                          num=range(1, 7)))
-        out.append("<p>Defects raised (each defect once, by its ID): F fatal, G gap, L local error, R readability, "
-                   "P presentation (AGENTS.md 5.4).</p>")
-        out.append(table(["Referee", "F", "G", "L", "R", "P"],
-                         [[e(k)] + [fmt(q["defects"][k][x]) for x in "FGLRP"] for k in REFEREES], num=range(1, 6)))
+        out.append("<p>Defects raised (each defect once, by its ID; AGENTS.md 5.4): <em>fatal</em> (false, known or "
+                   "out of scope), <em>gap</em> (unjustified step), <em>error</em> (local, fixable without changing a "
+                   "statement), <em>unclear</em> (presentation that prevents checking; blocks), <em>style</em> "
+                   "(presentation to polish; blocks only by accumulation, once per pull request). Reports before 2026-12-01 used the letters F, G, L, R, P.</p>")
+        out.append(table(["Referee"] + list(CLASSES),
+                         [[e(k)] + [fmt(q["defects"][k][x]) for x in CLASSES] for k in REFEREES], num=range(1, 6)))
+        out.append("<p>By criterion (a defect counts once for each criterion it names; \"unspecified\": a report "
+                   "that does not say which).</p>")
+        out.append(table(["Criterion"] + list(CLASSES) + ["Total"],
+                         [[e(cr)] + [fmt(v[x]) for x in CLASSES] + [fmt(sum(v.values()))]
+                          for cr, v in q["defects_by_criterion"].items()], num=range(1, 7)))
+        out.append("<p>By refereeing round (round 1: the first report of that referee on the pull request).</p>")
+        out.append(table(["Referee", "Round"] + list(CLASSES),
+                         [[e(k), e(n)] + [fmt(v[x]) for x in CLASSES]
+                          for k in REFEREES for n, v in q["defects_by_round"][k].items()], num=range(2, 7)))
         out.append("<h3>Reviews and rubrics</h3>")
         rv = ("approve", "request_changes", "reject")
         out.append(table(["Review"] + list(rv), [[e(k)] + [fmt(q["review_verdicts"][k].get(v, 0)) for v in rv]
@@ -1565,6 +1712,12 @@ def main(argv):
             with open(os.path.join(a.out, "part-%d.md" % k), "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
         print(len(parts))
+        return 0
+    if argv and argv[0] == "verdict-check":
+        # stats.py verdict-check <role> <declared> <accumulation 1|0> < report: "<verdict>\t<reason>".
+        role, declared, allowed = argv[1], argv[2], argv[3] == "1"
+        v, why = enforce_verdict(sys.stdin.read(), role, declared, allowed)
+        sys.stdout.write("%s\t%s\n" % (v, why))
         return 0
     if argv and argv[0] == "events-read":
         for path in argv[1:]:

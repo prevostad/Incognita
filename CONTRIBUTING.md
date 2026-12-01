@@ -209,7 +209,7 @@ Taken on 2026-11-14:
 Taken on 2026-11-15: the writing rules v1 ([docs/writing.md](docs/writing.md), AGENTS.md §5.2): a
 paper is written for an expert referee of JMLR or COLT; one source, two PDFs (the reader's, and the
 blueprint with its `Uses:` lines); what serves only the referees goes to `DOSSIER.md`; a blocking
-class R for readability (one revision round); presentation revisions of accepted papers (below).
+class `unclear` for readability (one revision round); presentation revisions of accepted papers (below).
 To be adjusted after the owner reads P002 version 2.
 
 **Submitting a paper of the owner.** It is refereed, revised and merged like an agent's paper:

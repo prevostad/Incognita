@@ -187,9 +187,12 @@ pick() {  # role target head note: select this task if allowed and it fits befor
   T_ROLE=$1 T_TARGET=$2 T_HEAD=$3 T_NOTE=$4 T_BUDGET=$b
   return 0
 }
-revise_rounds() {  # pr: "<rounds pushed> <rounds without change>" (trusted comments, since the owner last reopened it)
+revise_rounds() {  # pr: "<rounds pushed> <rounds without change> <style accumulation used: 0|1>" (trusted
+                   # comments, since the owner last reopened it)
   trusted_comments "$1" | jq -r "$SINCE_REJECTED_JQ"' since_rejected
-    | "\([.[] | select(.kind == "revise")] | length) \([.[] | select(.kind == "revise-nochange")] | length)"'
+    | "\([.[] | select(.kind == "revise")] | length) \([.[] | select(.kind == "revise-nochange")] | length) \(
+       if any(.[]; .kind == "referee-scope" and (.body | test("Note \\(scripts/agent\\.sh\\):[^\\n]*style accumulation")))
+       then 1 else 0 end)"'
 }
 
 # ---------------------------------------------------------------- scripted commits (D13)
@@ -865,9 +868,12 @@ choose_task() {
       elif [ "$sc" = major ] || [ "$sc" = minor ] || [ "$pv" = major ] || [ "$pv" = minor ]; then
         rounds=$(revise_rounds "$n") || continue
         set -- $rounds
-        # D2: at most INCOGNITA_REVISION_ROUNDS rounds; rounds that changed nothing count half.
-        if [ "${1:-0}" -ge "$INCOGNITA_REVISION_ROUNDS" ] \
-            || [ $(( ${1:-0} + ${2:-0} )) -ge $(( 2 * INCOGNITA_REVISION_ROUNDS )) ]; then
+        # D2: at most INCOGNITA_REVISION_ROUNDS rounds; rounds that changed nothing count half. The round
+        # asked for an accumulation of style defects (once per pull request, docs/writing.md section 4)
+        # does not count: style never closes a paper (owner, 2026-12-01).
+        lim=$(( INCOGNITA_REVISION_ROUNDS + ${3:-0} ))
+        if [ "${1:-0}" -ge "$lim" ] \
+            || [ $(( ${1:-0} + ${2:-0} )) -ge $(( 2 * lim )) ]; then
           close_rejected "$n" "$H" "gaps remain after ${1:-0} revision rounds (${2:-0} without change)"; continue
         fi
         fixes_list="$fixes_list revise:$n:$H:referees"
