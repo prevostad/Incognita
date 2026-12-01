@@ -348,3 +348,18 @@ P). Branch rebased on `origin/main` (a56b2e9, no conflict). Presentation only.
 - SC2.2 (P) fixed: `lem:decompA` Step (b), `\why` on the last line. First attempt as a third
   column: 399 pt, then 110 pt too wide (the second line of the `align` is long); put on its own row.
 - PF2.1 (P) fixed: "about eight to ten times" (7.7 to 10.3).
+
+## 2026-12-01, version 4, revision round 1 (role revise, Gemini 4 Neon)
+
+Answer to `referee-scope` round 1 (`SC1.1` L, `SC1.2`–`SC1.7` P) and `referee-proofs` round 1 (`PF1.1` L, `PF1.2`–`PF1.4` P) on `c3637be4b508` (presentation revision of accepted P000 v3 -> v4). No conflict with `origin/main` and no Lean change, so branch kept on `c3637be4b508` without rebasing. No mathematical content of any node changed; `\author` and `human_authors` unchanged; `gemini-4-neon` added to `authors` in `META.toml`.
+
+- **SC1.1 / PF1.1 (L), fixed** (`lem:KCtail` statement, `lem:amb` proof Step 6): replaced leftover undefined `c_K` with `c_{\mathrm{dv}}` in $\bar p_{\mathrm{dv}}(y)$ and in the displayed exponential of Step 6 of `lem:amb`. Confirmed by grep that no other `c_K` occurs in `paper.tex`.
+- **PF1.2 (P), fixed** (`lem:KCtail` proof): added `def:grid` to `\uses`.
+- **PF1.3 (P), fixed** (`lem:tailA` proof Step 3): changed "By the two previous items" to "By Step~1 and the previous item".
+- **PF1.4 (P), fixed** (`lem:W` proof Step 3): removed the duplicate `=\log\tl_\ell`.
+- **SC1.2 (P), fixed** (`lem:pair` proof Step 3, `lem:onebatch` proof Step 1): added `\why{$y_1^{2\eta}\le e^{2\eta\kap(r)}$}` on the first `align*` line of `lem:pair` Step 3; reworded `$H\ne\delta_1$:` in `lem:onebatch` Step 1 to `We have $H\ne\delta_1$:`.
+- **SC1.3 (P), fixed** (`lem:twobatches` Steps 3–4, `prop:dyA` Step 5, `lem:decompC` Step 4, `lem:growth`, `lem:amb` Step 5): wrapped/reformatted the overfull `align*` displays and moved the definition of $p_A(y)$ in `lem:amb` Step 5 to a display after `align*`. All large overfull `\hbox`es (143 pt, 93.8 pt, 24.1 pt, 21.1 pt, 16.9 pt, 15.3 pt, 7.8 pt) are eliminated.
+- **SC1.4 (P), fixed** (`sec:app-experiments`, Figure 4 interpretation): replaced `$C_x\log t$` with `$\Cx{x}\log t$`.
+- **SC1.5 (P), fixed** (`prop:dyA` proof Step 6): replaced `with $p=4\beta$` with `with exponent $4\beta$`.
+- **SC1.6 (P), no action**: as noted by the scope referee, the five symbols with `<3` main-text uses (and `\bar y`) stay in their defining nodes because a presentation revision does not move definitions between nodes.
+- **SC1.7 (P), fixed** (non-node prose in `sec:intro`, `sec:setting-seq`, `sec:algo`, `sec:open`): split the four 7–8 line main-text prose paragraphs (`Motivation`, `sec:setting-seq`, `The index of HY`, and `Why it is open` of `oq:structured`) into two shorter paragraphs each.

@@ -241,7 +241,9 @@ which knows neither the grid nor the instance, simultaneously on every grid with
 
 \paragraph{Motivation.} In many sequential decision problems the feedback is not available after every decision but by blocks: clinical trials run in phases, agronomic experiments give
 their yields once per season, recommender systems are updated once per day. The \emph{batched bandit} model captures this: the learner chooses arms at every round, but
-observes the rewards only at the end of each batch. Most of the literature lets the learner choose the batches, and asks how few batches suffice
+observes the rewards only at the end of each batch.
+
+Most of the literature lets the learner choose the batches, and asks how few batches suffice
 \citep{PRCS16,GHRZ19,JTXHXG21} (see also \citealp{EKMM21}). We consider the opposite situation, where the batches are \emph{imposed} by the environment
 and are not even known in advance: the learner discovers the end of a batch when it happens.
 
@@ -470,7 +472,9 @@ it is positive (Lemma~\ref{lem:kinf}(iv)).
 In the classical setting the feedback is immediate: at every round $t$ the learner pulls an arm $A_t$, chosen from the past actions and rewards, and observes the
 reward $R_t\sim\nu_{A_t}$ before round $t+1$. The quantities of interest are the number of pulls $\Ng_a(T)$ of a sub-optimal arm up to a round $T$ and the
 regret $\Reg(T)$, defined as in Definition~\ref{def:learner} below; a learner is consistent when every sub-optimal arm has $\E[\Ng_a(T)]=o(T^\alpha)$ for every
-$\alpha>0$. For every instance of $\cP$, the optimal constant of $\E[\Ng_a(T)]/\log T$ is then $1/\Ki(\nu_a,\m^\star)$ (recalled at the start of
+$\alpha>0$.
+
+For every instance of $\cP$, the optimal constant of $\E[\Ng_a(T)]/\log T$ is then $1/\Ki(\nu_a,\m^\star)$ (recalled at the start of
 Section~\ref{sec:lower}). Up to the first $\max(2,K)$ rounds, this setting is the batched setting below with a first batch of $\max(2,K)$ rounds, then batches of size
 one (Appendix~\ref{sec:app-special}).
 
@@ -590,7 +594,9 @@ This section recalls the classical algorithm IMED, then defines \HY{} (Definitio
 \paragraph{The index of \texttt{HY}.} \HY{} works batch by batch. At each end $\tl_\ell$ it computes, from $\tl_1,\dots,\tl_\ell$ and the rewards observed so far, an IMED
 \term{t:leader}{leader} and IMED divergences $\Kt_\ell(c)$, and a test of every non-leader against the best well-sampled arm. In batch $\ell+1$ it first plays IMED rounds
 (the \term{s:act}{IMED phase}): it minimizes the index $\Jg_\ell(c,t)$ of~\eqref{eq:index} below, the IMED index computed with the statistics frozen at
-$\tl_\ell$ and the current counts, with the weight $\xg_\ell^2$ on the logarithm. An arm other than the leader is pulled in the IMED phase only while its index is below $\xg_\ell^2\log t$ (Lemma~\ref{lem:imedround}), so the weight
+$\tl_\ell$ and the current counts, with the weight $\xg_\ell^2$ on the logarithm.
+
+An arm other than the leader is pulled in the IMED phase only while its index is below $\xg_\ell^2\log t$ (Lemma~\ref{lem:imedround}), so the weight
 $\xg_\ell^2$ raises its exploration level from $\log t$ to about $\xg_\ell^2\log t$.
 The IMED phase lasts up to the round $\tl_\ell^{1+\thv_\ell}$; if the batch is still running then, \HY{} follows the paced plan given by the test (the
 \term{s:act}{paced phase}). Algorithm~\ref{alg:hy} gives the same definition in pseudo-code.
@@ -1069,7 +1075,9 @@ Lipschitz, unimodal bandits).
 \end{openquestion}
 \noindent\emph{Why it is open.} The lower bound tilts the rewards of a single arm towards a distribution of mean exactly $\m^\star$. In a structured problem the
 alternative instance must stay in the set of instances, so the boundary tilt must be replaced by a change of the whole instance towards a most confusing alternative,
-which may move several arms at once, and the two-batches-ahead argument must control the rewards of all these arms in one batch. The upper bound tests each arm
+which may move several arms at once, and the two-batches-ahead argument must control the rewards of all these arms in one batch.
+
+The upper bound tests each arm
 against a reference arm; in a structured problem the exploration rates solve the optimisation problem of $C(\theta)$, and the paced plan would have to track this
 solution computed from frozen statistics, as OSSB does with immediate feedback.
 
@@ -1526,7 +1534,7 @@ $\lambda\in\Lset{r}$, with $y_k:=1-\lambda(Y_k-r)$ and $F(\lambda):=\sum_{k\le n
 
 \stp3{the factor $A$}Since $y_1\le\frac1{1-r}$, $y_1^{2\eta}\le e^{2\eta\kap(r)}$. Moreover $y_1=(1-\lambda(1-r))+\lambda(1-Y_1)$, with both coefficients non-negative. So
 \begin{align*}
-A\ &\le\ e^{2\eta\kap(r)}\,\E\big[y_1e^{\theta(Y_1-q)}\big]\\
+A\ &\le\ e^{2\eta\kap(r)}\,\E\big[y_1e^{\theta(Y_1-q)}\big]&&\why{$y_1^{2\eta}\le e^{2\eta\kap(r)}$}\\
 &=\ \big(1-\lambda(1-r)\big)\,e^{2\eta\kap(r)}\Phis_\nu(\theta,q)+\lambda\,e^{2\eta\kap(r)}\Psis_\nu(\theta,q)&&\why{definitions of $\Phis$, $\Psis$}\\
 &\le\ \big(1-\lambda(1-r)\big)+\lambda(1-r)\ =\ 1&&\why{assumptions}.
 \end{align*}
@@ -1957,7 +1965,7 @@ $\E_H[X]\ge\mu'$ and $\KL(\nu_a,H)\le\Ki(\nu_a,\mu')+\xi/2$. Hence
 \[
 \E_H[X]>\m^\star\qquad\text{and}\qquad\KL(\nu_a,H)\le\da+\xi .
 \]
-$H\ne\delta_1$: otherwise $\KL(\nu_a,H)<\infty$ would force $\nu_a=\delta_1$, whose mean is $1>\m_a$. So $\m':=\E_H[X]<1$, and the instance $\nu':=\nu^H$ belongs to
+We have $H\ne\delta_1$: otherwise $\KL(\nu_a,H)<\infty$ would force $\nu_a=\delta_1$, whose mean is $1>\m_a$. So $\m':=\E_H[X]<1$, and the instance $\nu':=\nu^H$ belongs to
 $\cP$, with $a$ as unique optimal arm.
 
 \stp2{the divergence of the observations}Let
@@ -2217,15 +2225,15 @@ Hence
 \sum_{c\ne a}\Ng_c(\tl_{\ell+1})\ \ge\ \cB\tl_{\ell+1}/2 .
 \]
 The same chain with $\rhop$ in place of $\rhom$, and Markov's inequality for the sum, give
-\[
-\QQ(\Upsilon_b\cap T_b\cap E)\ \le\ \frac2{\cB}\,\tl_{\ell+1}^{-\alpha}\sum_{c\ne a}\frac{\E_{\rhop}[\Ng_c(\tl_{\ell+1})]}{\tl_{\ell+1}^\alpha}\ \xrightarrow[\ell\to\infty]{}\ 0
-\qquad\why{consistency at $\nu^{\rhop}$, where every $c\ne a$ is sub-optimal}.
-\]
+\begin{align*}
+\QQ(\Upsilon_b\cap T_b\cap E)\ &\le\ \frac2{\cB}\,\tl_{\ell+1}^{-\alpha}\sum_{c\ne a}\frac{\E_{\rhop}[\Ng_c(\tl_{\ell+1})]}{\tl_{\ell+1}^\alpha}&&\why{same chain with $\rhop$, Markov}\\
+&\xrightarrow[\ell\to\infty]{}\ 0&&\why{consistency at $\nu^{\rhop}$, where every $c\ne a$ is sub-optimal}.
+\end{align*}
 
 \noindent\emph{Back to $\PP_\nu$.} Since $\Upsilon_b\in\mathcal H_{\ell-1}$,
 \begin{align*}
 \PP_\nu(\Upsilon_b)\ &=\ \QQ(\Upsilon_b)&&\why{Lemma~\ref{lem:com}(ii)}\\
-&\le\ \QQ(T_b^c)+\QQ(\Upsilon_b\cap T_b\cap E^c)+\QQ(\Upsilon_b\cap T_b\cap E)&&\why{$\Upsilon_b\subset T_b^c\cup(\Upsilon_b\cap T_b\cap E^c)\cup(\Upsilon_b\cap T_b\cap E)$, union bound}\\
+&\le\ \QQ(T_b^c)+\QQ(\Upsilon_b\cap T_b\cap E^c)+\QQ(\Upsilon_b\cap T_b\cap E)&&\why{partition by $T_b$ and $E$, union bound}\\
 &\le\ p_T(b)+o(1)&&\why{Lemma~\ref{lem:typ}, and the two limits above}.
 \end{align*}
 
@@ -2245,9 +2253,11 @@ whose sum is at most $(1-2\alpha)\log\tl_{\ell+1}$. Moreover, by the choice of $
 \]
 Hence
 \begin{align*}
-\PP_\nu\Big(\nzero\le(1-\varepsilon)^2\frac{\log\tl_{\ell+1}}{\da}\Big)\ &\le\ \PP_\nu\Big(\nzero\le(1-\varepsilon)\frac{\log\tl_{\ell+1}}{\KL(\nu_a,G)},\ \Mb\le C\log\tl_{\ell+1}\Big)+\PP_\nu(\Mb>C\log\tl_{\ell+1})&&\why{display above; split on $\{\Mb\le C\log\tl_{\ell+1}\}$}\\
-&\le\ \PP_\nu(\Upsilon_b)+\PP_\nu(\Mb>C\log\tl_{\ell+1})&&\why{inclusion above}\\
-&\le\ p_T(b)+o(1)+\PP_\nu(\Mb>C\log\tl_{\ell+1})&&\why{Step~3}.
+&\PP_\nu\Big(\nzero\le(1-\varepsilon)^2\frac{\log\tl_{\ell+1}}{\da}\Big)\\
+&\qquad\le\ \PP_\nu\Big(\nzero\le(1-\varepsilon)\frac{\log\tl_{\ell+1}}{\KL(\nu_a,G)},\ \Mb\le C\log\tl_{\ell+1}\Big)+\PP_\nu(\Mb>C\log\tl_{\ell+1})\\
+&\qquad\qquad\why{display above; split on $\{\Mb\le C\log\tl_{\ell+1}\}$}\\
+&\qquad\le\ \PP_\nu(\Upsilon_b)+\PP_\nu(\Mb>C\log\tl_{\ell+1})&&\why{inclusion above}\\
+&\qquad\le\ p_T(b)+o(1)+\PP_\nu(\Mb>C\log\tl_{\ell+1})&&\why{Step~3}.
 \end{align*}
 
 \stp5{limits, proof of (i)}Take the $\limsup$ in $\ell$, then let $b\to\infty$ ($p_T(b)\to0$; $G$, $s$, $\varepsilon_H$ depend on $C$ but not on $b$): this is the Goal. The left
@@ -2531,7 +2541,7 @@ R\ \ge\ \tl_\ell^{1+\thv_\ell}-1-\tl_\ell\ \ge\ K\tl_\ell,\qquad\text{so}\qquad\
 \begin{itemize}
 \item If $c\ne\Ld_\ell$ is pulled at $t$, then $\Ng_c(\tl_\ell)\le\Ng_c(t-1)<\nt_{\ell,c}(t)\le\Ug_j+K-1$, so
 $\log\Ng_c(\tl_\ell)\le\log(\Ug_j+K)\le\log\tl_\ell\le\Lam_j$ (second condition defining $\lW$, then Step~2).
-\item If $\Ld_\ell$ is pulled at $t$, then $\log\Ng_{\Ld_\ell}(\tl_\ell)\le\log\tl_\ell=\log\tl_\ell\le\Lam_j$ (Step~2).
+\item If $\Ld_\ell$ is pulled at $t$, then $\log\Ng_{\Ld_\ell}(\tl_\ell)\le\log\tl_\ell\le\Lam_j$ (Step~2).
 \end{itemize}
 With Step~1, (W2) holds at every round of batch $j$.
 \end{proof}
@@ -3157,9 +3167,9 @@ The layer cake, this inclusion and a union bound give
 
 \stp5{the $\Vg$ and $\Pig$ terms}Exchanging the two sums, the $\Vg$, $\Pig$ part of block $p$ is
 \begin{align*}
-\sum_{i\in I_p}\big(v_i-v^{(p)}_{i-1}\big)\sum_{k'=i-1}^{\alpha'_p}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)
-\ &=\ \sum_{k'=\alpha_p-1}^{\alpha'_p}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)\,v_{\min(\alpha'_p,k'+1)}&&\why{telescoping in $i$}\\
-&\le\ \sum_{k'=\alpha_p-1}^{\alpha'_p}\Ug_{k'+2}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)&&\why{$v_i=\Ug_{i+1}$ non-decreasing}.
+&\sum_{i\in I_p}\big(v_i-v^{(p)}_{i-1}\big)\sum_{k'=i-1}^{\alpha'_p}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)\\
+&\qquad=\ \sum_{k'=\alpha_p-1}^{\alpha'_p}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)\,v_{\min(\alpha'_p,k'+1)}&&\why{telescoping in $i$}\\
+&\qquad\le\ \sum_{k'=\alpha_p-1}^{\alpha'_p}\Ug_{k'+2}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)&&\why{$v_i=\Ug_{i+1}$ non-decreasing}.
 \end{align*}
 The bounds of Lemma~\ref{lem:probasA}(b) do not depend on the accuracy, and each $k'$ belongs to at most two intervals $[\alpha_p-1,\alpha'_p]$. Since
 $\alpha_p-1\ge\lonep-1\ge\lA$, Lemma~\ref{lem:sumsA}(a) shows that these parts sum, over $p$, to at most $2(1+K)\Ceta\sig_{5\beta}(\eg)$.
@@ -3175,7 +3185,7 @@ non-$\Vg$ part of $\sum_p\E[Y^{(p)}]$ is at most
 \underbrace{\sum_{i=\lonep+1}^j(v_i-v_{i-1})\TailAb(\log\tl_i)}_{\text{interior}}+\underbrace{\sum_{p=1}^r\Ug_{\alpha_p+1}\TailAb(\log\tl_{\alpha_p})}_{\text{block starts}} .
 \]
 \emph{Interior.} We add the non-negative term $v_{\lonep}\TailAb(\log\tl_{\lonep})$, with $v_{\lonep-1}:=0$, and apply Lemma~\ref{lem:sums}(iv) with
-$\lambda_i:=(\log\tl_i)^\beta$ and $\lambda_{\lonep-1}:=0$, then Lemma~\ref{lem:sums}(iii) with $p=4\beta$:
+$\lambda_i:=(\log\tl_i)^\beta$ and $\lambda_{\lonep-1}:=0$, then Lemma~\ref{lem:sums}(iii) with exponent $4\beta$:
 \begin{align*}
 \text{interior}\ &\le\ \sum_{i=\lonep}^j(v_i-v_{i-1})\,\TailAb(\log\tl_i)&&\why{added term $\ge0$}\\
 &\le\ \sum_{n\ge0}\TailAb(n^{1/\beta})&&\why{Lemma~\ref{lem:sums}(iv), $\TailAb$ non-increasing}\\
@@ -3397,7 +3407,7 @@ $e^{-\rt_\varepsilon\ug_i(\varepsilon)}$, one by one (definitions of Definition~
 \[
 \Rt_\varepsilon\ \le\ \kape_{\eb}+\Big|\log\frac8{\varepsilon_-}\Big|+\frac14\log y\ \le\ C_R\,y^{1/8}\qquad\why{Step~1; $\tfrac14\log y\le y^{1/8}$ and $1\le y^{1/8}$}.
 \]
-\item \emph{The rate $\rt_\varepsilon$.} By the two previous items,
+\item \emph{The rate $\rt_\varepsilon$.} By Step~1 and the previous item,
 \[
 \rt_\varepsilon\ =\ \frac{\varepsilon^2}{2\Rt_\varepsilon^2}\ \ge\ \frac{\varepsilon_-^2y^{-1/2}}{2C_R^2y^{1/4}}\ =\ \frac{\varepsilon_-^2}{2C_R^2}\,y^{-3/4},
 \qquad\text{hence}\qquad\frac1{1-e^{-\rt_\varepsilon}}\ \le\ 1+\frac1{\rt_\varepsilon}\ \le\ C_\rho\,y^{3/4}.
@@ -4042,7 +4052,7 @@ C_{\mathrm{dv}}:=3+\frac{512}{\da\,a_{\mathrm{dv}}(1-\m^\star)},\qquad c_u:=\fra
 \end{gather*}
 and, for $y\ge16$,
 \[
-\bar p_{\mathrm{dv}}(y):=C_{\mathrm{dv}}\Big(1+\frac1{c_{\mathrm{dv}}}\Big)\,y\,(\log y)^2\,\exp\Big(-\frac{c_Kc_u\sqrt y}{(\log y)^2}\Big).
+\bar p_{\mathrm{dv}}(y):=C_{\mathrm{dv}}\Big(1+\frac1{c_{\mathrm{dv}}}\Big)\,y\,(\log y)^2\,\exp\Big(-\frac{c_{\mathrm{dv}}c_u\sqrt y}{(\log y)^2}\Big).
 \]
 Then, for every $\ell\ge\lfour(\varepsilon)$,
 \[
@@ -4194,7 +4204,8 @@ By Lemma~\ref{lem:distinct}(ii), the $P^1$ part of $\Sigma_{\mathcal G}$ is at m
 
 \stp4{the $P^1$ part of $\Sigma_{\mathcal O}$}Let $a$ be pulled in such a batch $j$. Then
 \begin{align*}
-n_j(a)\ \le\ \Ng_a(\tl_j)\ &\le\ K+\frac{16\yb\log\tl_j}{\varepsilon^2}&&\why{Lemma~\ref{lem:pullsC}(ii) with $D\ge\varepsilon^2/8$, $1+\om\le2$, $\xg_{j-1}^2\le\yb$}\\
+n_j(a)\ \le\ \Ng_a(\tl_j)\ &\le\ K+\frac{16\yb\log\tl_j}{\varepsilon^2}\\
+&\qquad\why{Lemma~\ref{lem:pullsC}(ii) with $D\ge\varepsilon^2/8$, $1+\om\le2$, $\xg_{j-1}^2\le\yb$}\\
 &\le\ \Big(K+\frac{16\yb(\kap(\m^\star+\varepsilon)+1)}{(1-\dl)\varepsilon^2}\Big)\Ng_a(\tl_{j-1})&&\why{Lemma~\ref{lem:logcountC}; $\Ng_a(\tl_{j-1})\ge1$}\\
 &=\ \Cg_\varepsilon\,\Ng_a(\tl_{j-1})&&\why{definition of $\Cg_\varepsilon$}.
 \end{align*}
@@ -4267,9 +4278,10 @@ The case $n'=k_0$ is an equality. Assume the bound at $n'$, write $h:=h(n')$, an
 \item If $n'+1\notin S$: $\tl_{n'+1}=\tl_{n'}+\Bg_{n'+1}$ and $w(n'+1)=w(n')+\Bg_{n'+1}$, so the quantity is unchanged, and so is $h$.
 \item If $n'+1\in S$: $\tl_{n'+1}=\tl_{n'}^{\xg_{n'+1}}\le Z^{1+\beta_0}$ and $W'-w(n'+1)=W'-w(n')\le Z\le Z^{1+\beta_0}$. So
 \begin{align*}
-\log\big(\tl_{n'+1}+W'-w(n'+1)\big)\ &\le\ \log\big(2Z^{1+\beta_0}\big)\ =\ \log2+(1+\beta_0)\log Z&&\why{the two bounds above}\\
-&\le\ \log2+(1+\beta_0)^{h+1}(A+h\log2)&&\why{induction hypothesis $\log Z\le(1+\beta_0)^h(A+h\log2)$}\\
-&\le\ (1+\beta_0)^{h+1}\big(A+(h+1)\log2\big)&&\why{$(1+\beta_0)^{h+1}\ge1$},
+&\log\big(\tl_{n'+1}+W'-w(n'+1)\big)\\
+&\qquad\le\ \log\big(2Z^{1+\beta_0}\big)\ =\ \log2+(1+\beta_0)\log Z&&\why{the two bounds above}\\
+&\qquad\le\ \log2+(1+\beta_0)^{h+1}(A+h\log2)&&\why{induction hypothesis}\\
+&\qquad\le\ (1+\beta_0)^{h+1}\big(A+(h+1)\log2\big)&&\why{$(1+\beta_0)^{h+1}\ge1$},
 \end{align*}
 and $h(n'+1)=h+1$: this is the bound at $n'+1$.
 \end{itemize}
@@ -4693,8 +4705,12 @@ By (e) of Definition~\ref{def:amb}, $\gam_\ell=(\log\tl_\ell)^{-1/4}$, so $\zet_
 Lemma~\ref{lem:hoeffding}(b) with $u=\frac12\Ug_{\ell-1}$, a union bound over the arms, and $\frac1{1-e^{-v}}\le1+\frac1v$ give
 \begin{align*}
 \PP(\Acc_\ell^c)\ &\le\ 2K\Big(1+\frac1{2\zet_\ell^2}\Big)e^{-\zet_\ell^2\Ug_{\ell-1}}&&\why{Lemma~\ref{lem:hoeffding}(b), union bound}\\
-&\le\ p_A(\log\tl_\ell),\qquad\text{where}\quad p_A(y):=2K\Big(1+\frac{y^{1/2}}{2c_\zeta^2}\Big)\exp\big(-c_\zeta^2\,4^{-\beta}\,y^{\beta-1/2}\big)&&\why{two displays above}.
+&\le\ p_A(\log\tl_\ell)&&\why{two displays above},
 \end{align*}
+where
+\[
+p_A(y):=2K\Big(1+\frac{y^{1/2}}{2c_\zeta^2}\Big)\exp\big(-c_\zeta^2\,4^{-\beta}\,y^{\beta-1/2}\big).
+\]
 \noindent\emph{The event $\KC_\ell^c$.} Lemma~\ref{lem:KCtail} gives $\PP(\KC_\ell^c)\le\bar p_{\mathrm{dv}}(\log\tl_\ell)$.
 
 \stp6{the series $\Cfour(\varepsilon)$}Let
@@ -4712,7 +4728,7 @@ Since $\log\tl_\ell\ge16$ for $\ell\ge\lfour$ and $\tl_\ell\ge e^e$ for $\ell\ge
 On $[2^k,2^{k+1})$, the polynomial prefactors are at most their values at $2^{k+1}$, $\sqrt y\ge2^{k/2}$, and $\log y\le(k+1)\log2$. So the $k$-th term is at most a polynomial
 in $2^k$ times
 \[
-e^{-(1+\ezz)2^k}+e^{-c_\zeta^24^{-\beta}2^{k(\beta-1/2)}}+\exp\Big(-\frac{c_Kc_u\,2^{k/2}}{((k+1)\log2)^2}\Big),
+e^{-(1+\ezz)2^k}+e^{-c_\zeta^24^{-\beta}2^{k(\beta-1/2)}}+\exp\Big(-\frac{c_{\mathrm{dv}}c_u\,2^{k/2}}{((k+1)\log2)^2}\Big),
 \]
 with $c_{\mathrm{dv}}$, $c_u$ from Lemma~\ref{lem:KCtail}, and the series converges.
 \end{proof}
@@ -4728,7 +4744,7 @@ argument of $\bar p_{\mathrm{dv}}$.
 \end{setgoal}
 \begin{proof}
 \proves{lem:KCtail}
-\uses{lem:lowerdev, lem:upperdev, def:amb, def:constC, def:kinf, def:stacks, def:model, def:hy}
+\uses{lem:lowerdev, lem:upperdev, def:amb, def:constC, def:kinf, def:stacks, def:model, def:grid, def:hy}
 \stp1{a union bound}The constants of Lemmas~\ref{lem:lowerdev} and~\ref{lem:upperdev} with $\nu=\nu_a$, $\mu=\m^\star$ and $\varepsilon'=\zetp_\ell$ are
 \begin{itemize}
 \item $R'_\ell:=\kap(\m^\star)-\log\big(1-e^{-\zetp_\ell/4}\big)$;
@@ -4968,7 +4984,7 @@ cost of a wrong decision before a long batch, which is the mechanism of Theorem~
 \end{figure}
 
 \paragraph{Interpretation of Figure~\ref{fig:hard}.} With gaps $0.02$ to $0.06$, $\log T/\Ki(\nu_2,\m^\star)\approx1.2\cdot10^4$: at $T=2\cdot10^4$ every algorithm is
-still in its exploration regime, and the curves lie far below $C_x\log t$, which is not yet relevant. On the geometric grid, IMED ($161$ at $T$) and \HY{} ($170$)
+still in its exploration regime, and the curves lie far below $\Cx{x}\log t$, which is not yet relevant. On the geometric grid, IMED ($161$ at $T$) and \HY{} ($170$)
 are ahead of Thompson sampling ($254$), KL-UCB ($259$) and BaSE ($476$). On $\tl_\ell=2^{2^\ell}$ the means at $T$ are $396$ (BaSE), $486$ (\HY), $500$ (IMED),
 $520$ (Thompson sampling) and $562$ (KL-UCB), with overlapping bands.
 

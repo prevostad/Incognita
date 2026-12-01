@@ -972,3 +972,18 @@ No statement changed in its mathematics.
   of `lem:chain` are written as instantiations ($w_i=\dots$), not as new local symbols. $G'_j$, $\Sigma_{\mathcal G}$, $\Sigma_{\mathcal O}$
   of the proof of `lem:decompC` are kept: each is used at least three times.
 - `thm:main` and the `\author` line are unchanged; no definition moved between nodes. No statement changed in its mathematics.
+
+### Revision round 1 (2026-12-01, answer to the referee reports on `c3637be`)
+
+Presentation only; no mathematical content of any node changed, no node added or removed, `\author` and `human_authors` unchanged.
+
+- **SC1.1 / PF1.1 (L):** replaced the leftover undefined symbol `c_K` with `c_{\mathrm{dv}}` in the statement of `lem:KCtail` (in $\bar p_{\mathrm{dv}}(y)$) and in Step 6 of the proof of `lem:amb`.
+- **PF1.2 (P):** added `def:grid` to `\uses` of the proof of `lem:KCtail`.
+- **PF1.3 (P):** in Step 3 of the proof of `lem:tailA` ("The rate $\tilde\rho_\varepsilon$"), replaced "By the two previous items" with "By Step~1 and the previous item".
+- **PF1.4 (P):** in Step 3 of the proof of `lem:W`, removed the redundant `=\log t_\ell`.
+- **SC1.2 (P):** added `\why{$y_1^{2\eta}\le e^{2\eta\kap(r)}$}` on the first line of `align*` in Step 3 of the proof of `lem:pair`; opened the sentence in Step 1 of the proof of `lem:onebatch` with "We have $H\ne\delta_1$: ...".
+- **SC1.3 (P):** wrapped/reformatted the overfull `align*` displays in `lem:twobatches` (Steps 3 and 4), `prop:dyA` (Step 5), `lem:decompC` (Step 4), `lem:growth`, and `lem:amb` (Step 5, displaying the definition of $p_A(y)$), eliminating all large overfull `\hbox` warnings.
+- **SC1.4 (P):** replaced raw `$C_x\log t$` with `$\Cx{x}\log t$` in the interpretation of Figure~\ref{fig:hard} (`sec:app-experiments`).
+- **SC1.5 (P):** in Step 6 of the proof of `prop:dyA`, replaced "with $p=4\beta$" with "with exponent $4\beta$" to avoid colliding with the block index $p$.
+- **SC1.6 (P):** no action (moving definitions out of main-text nodes is not permitted in a presentation revision).
+- **SC1.7 (P):** split the four 7–8 line main-text prose paragraphs (`Motivation`, `sec:setting-seq`, `The index of HY`, and `Why it is open` of `oq:structured`, none inside a node) into shorter paragraphs.
