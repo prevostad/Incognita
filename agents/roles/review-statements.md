@@ -54,6 +54,10 @@ of Tau Ceti's rubrics that matter here (correctness of the definitions, reuse, s
    it decides which results get the green box); no forbidden keyword
    (AGENTS.md §6.3); `blueprint.md` complete; `catalogue/definitions/` entries; `paper.tex`
    unchanged.
+   **Coverage** (owner, 2026-12-01): every result of the paper gets frozen statements (each theorem,
+   proposition and corollary, each lemma no other node `\uses`, all their items; cited results
+   excepted). A result left out is a `request_changes`, unless the summary names it in `Not done`
+   for the next statements pull request (split work, item 6).
 6. **Split work** (AGENTS.md §6.1, small pull requests): a pull request may carry only the
    definitions with their checks and `catalogue/definitions/` entries, the frozen statements
    following in the next one (its summary says so in `Not done`). Then judge the definitions; do

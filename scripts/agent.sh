@@ -591,7 +591,14 @@ if [ "$role" = formalize-statements ] && [ -n "$paper" ]; then
   if [ -n "$fe" ]; then
     add_situation "Entries to resolve: $fe(\`papers/$paper/errata.md\` revised in a new version, or \`statement-corrections.md\`): freeze the corrected statements under new names and add the \`Resolved by\` lines (AGENTS.md §6.6)."
   elif [ -n "$(locks_of "$paper")" ]; then
-    add_situation "The paper already has frozen statements: freeze only what is missing."
+    # The results still without a frozen statement (owner, 2026-12-01: Lean-verified means the whole
+    # paper), from scripts/certify.py unfrozen on main.
+    um=$(certify_py unfrozen 2>/dev/null | awk -v p="$paper" '$1 == p { $1 = ""; sub(/^ /, ""); print }')
+    if [ -n "$um" ]; then
+      add_situation "The paper already has frozen statements. Freeze the results that have none yet, and only those: $um (AGENTS.md §6.1 and §9: the paper is Lean-verified only when every result is frozen and proved)."
+    else
+      add_situation "The paper already has frozen statements: freeze only what is missing."
+    fi
   fi
 fi
 if [ "$role" = prove ] || [ "$role" = formalize-statements ]; then

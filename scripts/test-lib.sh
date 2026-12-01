@@ -541,7 +541,20 @@ ok "certify: audited by a human (of an older version)" 'C report | grep -F "[P00
 C leanok >/dev/null
 ok "certify: the PDF gets the verified node" 'grep -qF "\\incognitaverified{thm:main}{Incognita.P001.main}" papers/P001-first/certification.tex'
 ok "certify: a part of a node (label \"thm:main (a)\" in the marker) is found from the docstring" 'grep -qF "\\incognitaverified{thm:main}{Incognita.P002.main}" papers/P002-second/certification.tex'
-ok "certify: the certification line in plain words, with the coverage, badges only when there are some" 'grep -qF "{Incognita library, P001 version 2. Accepted by the owner; Lean-verified (its frozen statement proved; frozen: 1 of 1 theorem, proposition or corollary, 0 of 0 lemmas); re-verified 2 times by gardening. Used by 1 Lean-verified paper (P002). Audited by a human: A. Owner, 2026-11-25, version 1 (now version 2).}" papers/P001-first/certification.tex && grep -qF "{Incognita library, P002 version 1. Refereed and accepted by two AI referees; Lean-verified (its frozen statement proved; frozen: 1 of 1 theorem, proposition or corollary, 0 of 0 lemmas).}" papers/P002-second/certification.tex'
+ok "certify: the certification line in plain words, with the coverage, badges only when there are some" 'grep -qF "{Incognita library, P001 version 2. Accepted by the owner; Lean-verified (its frozen statement proved; frozen: 1 of 1 result); re-verified 2 times by gardening. Used by 1 Lean-verified paper (P002). Audited by a human: A. Owner, 2026-11-25, version 1 (now version 2).}" papers/P001-first/certification.tex && grep -qF "{Incognita library, P002 version 1. Refereed and accepted by two AI referees; Lean-verified (its frozen statement proved; frozen: 1 of 1 result).}" papers/P002-second/certification.tex'
+# Level 2 needs the whole paper (owner, 2026-12-01): a result without a frozen statement keeps the
+# paper at level 1; a lemma another node \uses and a cited result are not required.
+cp papers/P001-first/paper.tex "$t/p1keep.tex"
+printf '%s\n' '\begin{proposition}\label{prop:extra} P. \end{proposition}' '\begin{lemma}\label{lem:used} L. \end{lemma}' '\begin{proof}\uses{lem:used} x \end{proof}' '\begin{theorem}[{\cite[Theorem~1]{K7}}]\label{cite:K7-1} C. \end{theorem}' >> papers/P001-first/paper.tex
+ok "certify: a result without a frozen statement keeps the paper at level 1, and is named" '[ "$(lv P001)" = "1 accepted (by the owner)" ] && C report | grep -F "[P001]" | grep -qF "frozen: 1 of 2 results; not frozen yet: prop:extra"'
+ok "certify: unfrozen names it; a lemma another node uses and a cited result are not required" '[ "$(C unfrozen)" = "P001-first prop:extra" ]'
+C leanok >/dev/null
+ok "certify: the PDF line says what is not frozen yet, and re-checks are not a level" 'grep -qF "being formalised in Lean (1 of 1 frozen statements proved; frozen: 1 of 2 results; not frozen yet: prop:extra); re-checked on its frozen part 2 times by gardening." papers/P001-first/certification.tex'
+stmt P001 extra2 '[INC-P001, Proposition `prop:extra`]'
+printf 'paper = "P001-first"\nlabel = "prop:extra"\nstatement = "Incognita.Statements.P001.extra2"\nproof = "Incognita.P001.extra2"\nstatus = "proved"\n' > catalogue/results/P001-extra2.toml
+ok "certify: once it is frozen and proved, the paper is back at its level" '[ "$(lv P001)" = "3 re-verified" ] && [ -z "$(C unfrozen)" ]'
+cp "$t/p1keep.tex" papers/P001-first/paper.tex; rm -f Statements/P001/extra2.* catalogue/results/P001-extra2.toml
+C leanok >/dev/null
 # A node with two frozen statements, one proved: the grey mark, never the green box; a statement
 # whose docstring names no result is listed; a superseded statement is listed, not counted.
 stmt P001 extra '[INC-P001, Theorem `thm:main`(b)]'
@@ -550,7 +563,7 @@ stmt P001 old '[INC-P001, Theorem `thm:main`(a)]'
 printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.old\nResolved by Incognita.Statements.P001.main (statements pull request).\n' > papers/P001-first/statement-corrections.md
 C leanok >/dev/null
 ok "certify: a node with only some frozen statements proved gets the mark k of n, not the box" 'grep -qF "\\incognitapartial{thm:main}{1}{2}{Incognita.P001.main}" papers/P001-first/certification.tex && ! grep -qF "\\incognitaverified{thm:main}" papers/P001-first/certification.tex'
-ok "certify: unattached and superseded statements are named in the line" 'grep -qF "being formalised in Lean (1 of 3 frozen statements proved; frozen: 1 of 1 theorem, proposition or corollary, 0 of 0 lemmas); re-verified 2 times by gardening. Frozen statement attached to no result of the paper: loose. Superseded after a correction: old (by main)." papers/P001-first/certification.tex'
+ok "certify: unattached and superseded statements are named in the line" 'grep -qF "being formalised in Lean (1 of 3 frozen statements proved; frozen: 1 of 1 result); re-checked on its frozen part 2 times by gardening. Frozen statement attached to no result of the paper: loose. Superseded after a correction: old (by main)." papers/P001-first/certification.tex'
 printf '%s\n' '\incognitaverified{thm:main}{x}' >> papers/P001-first/formalisation.tex
 ok "certify: a hand-made box in any .tex of a paper fails" '[[ "$(C check 2>&1)" == *"papers/P001-first/formalisation.tex: \\incognitaverified"* ]]'
 printf '%s\n' '\makeatletter\incognita@leanoktrue\makeatother' > papers/P001-first/formalisation.tex
@@ -562,7 +575,7 @@ C leanok >/dev/null
 C leanok --base "$base" >/dev/null
 ok "certify: in a pull request, a changed paper is submitted" 'grep -qF "{Incognita library, P001 version 2. Submitted: under refereeing by AI agents, not accepted yet.}" papers/P001-first/certification.tex && grep -qF "P002 version 1. Refereed and accepted" papers/P002-second/certification.tex'
 mkpaper P003-third 1 '["P002v1:thm:main"]' 'From \cite{INC-P002}.'
-mkdir -p Statements/P003; : > Statements/P003/main.lock
+stmt P003 main '[INC-P003, Theorem `thm:main`]'
 printf 'paper = "P003-third"\nlabel = "thm:main"\nstatus = "proved"\n' > catalogue/results/P003-main.toml
 printf '| 2026-11-24 | m1 | P002 | known-cases | failed: the instance is false | %s |\n' "$m1" >> catalogue/garden.md
 ok "certify: a failed re-check disputes the paper" '[[ "$(lv P002)" == "0 disputed"* ]]'

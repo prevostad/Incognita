@@ -18,7 +18,7 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
 
 1. **Choose** 2 to 4 related items (same roadmap, same quantity or the same class): items never
    examined in `catalogue/garden.md` first, then those examined longest ago. Items are the
-   **Lean-verified papers** (every frozen statement proved: certification level 2 or 3, and also
+   **Lean-verified papers** (every result frozen and every frozen statement proved: certification level 2 or 3, and also
    any paper shown as `0 disputed (re-check failed ...)` whose frozen statements are all proved
    with no open errata or statement corrections; see `python3 scripts/certify.py report`) and their
    proof markers. Accepted papers that are not yet
