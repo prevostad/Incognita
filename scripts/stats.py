@@ -149,7 +149,7 @@ def with_models(lines, logs):
     for line in lines:
         c = line.split("\t")
         m = SESSION_RE.search(c[4]) or EXIT_RE.search(c[4])
-        if c[1] == "task" and m and m.group(m.re.groups) is None:
+        if c[1] == "task" and m and m.group("model") is None:
             ms = [s[3] for s in starts if s[1] == c[2] and s[2] == c[3] and s[0] <= c[0]]
             if ms and re.match(r"^[A-Za-z0-9._:\[\]-]+$", ms[-1]):
                 c[4] = re.sub(r"\)\s*$", ", model %s)" % ms[-1], c[4])
@@ -562,7 +562,8 @@ def contributors(all_prs, form, tasks, by_role):
             if r["model"] and r["model"] != "-":
                 models_prs[r["model"]] += 1
     for k, v in (by_role or {}).items():
-        roles[k].update(sessions=v["sessions"], hours=round(v["seconds"] / 3600, 1), usd=v["usd"])
+        roles[k].update(sessions=v["sessions"], hours=round(v["seconds"] / 3600, 1), usd=v["usd"],
+                        unpriced=v["unpriced"])
     return {"humans": dict(sorted(humans.items())), "human_authors": dict(sorted(authors.items())),
             "agents_by_role": dict(sorted(roles.items())), "prs_by_model": dict(models_prs.most_common())}
 
@@ -580,8 +581,11 @@ def milestones(prod, form, tasks):
         vt = p.get("verified_at")
         out[k] = {"accepted_at": at, "verified_at": vt, "sessions": len(ts),
                   "usd_total": round(sum(t["usd"] or 0 for t in ts), 2),
+                  "unpriced_total": sum(1 for t in ts if t["usd"] is None),
                   "usd_to_acceptance": round(sum(t["usd"] or 0 for t in ts if t["time"] <= at), 2) if at else None,
-                  "usd_to_verification": round(sum(t["usd"] or 0 for t in ts if t["time"] <= vt), 2) if vt else None}
+                  "unpriced_to_acceptance": sum(1 for t in ts if t["usd"] is None and t["time"] <= at) if at else None,
+                  "usd_to_verification": round(sum(t["usd"] or 0 for t in ts if t["time"] <= vt), 2) if vt else None,
+                  "unpriced_to_verification": sum(1 for t in ts if t["usd"] is None and t["time"] <= vt) if vt else None}
     return out
 
 
@@ -835,8 +839,11 @@ REPORT_USAGE = re.compile(r"^Weekly usage of the subscription[^:]*: (.*?) at the
 REPORT_TASK = re.compile(r"^- (\d{2}):(\d{2}) (\S+) (\S+): (.*)$")
 # The session of a task event: "(turns N, Ss, $C)" or "(exit R, Ss)", since 2026-11-19 with ", model M"
 # before the parenthesis closes (older events have none: model "unrecorded").
-SESSION_RE = re.compile(r"\(turns (\d+|\?), (\d+)s, \$([0-9.]+|\?)(?:, model ([A-Za-z0-9._:\[\]-]+))?\)\s*$")
-EXIT_RE = re.compile(r"\(exit (-?\d+), (\d+)s(?:, model ([A-Za-z0-9._:\[\]-]+))?\)\s*$")
+# "$?": no cost reported (Gemini through agy reports none; scripts/agent.sh then gives the tokens read from
+# agy's transcripts, since 2026-12-01). An unknown cost is never counted as $0: it is "unpriced".
+SESSION_RE = re.compile(r"\(turns (\d+|\?), (\d+)s, \$([0-9.]+|\?)(?:, model (?P<model>[A-Za-z0-9._:\[\]-]+))?"
+                        r"(?:, tokens in (?P<tin>\d+) cached (?P<tcached>\d+) out (?P<tout>\d+))?\)\s*$")
+EXIT_RE = re.compile(r"\(exit (-?\d+), (\d+)s(?:, model (?P<model>[A-Za-z0-9._:\[\]-]+))?\)\s*$")
 MADE_RE = re.compile(r"\b(?:pr|draft) #(\d+)\b")
 
 
@@ -891,6 +898,31 @@ def session(text):
     if m:
         return outcome, None, int(m.group(2)), None, m.group(3)
     return outcome, None, None, None, None
+
+
+def session_tokens(text):
+    """{"in", "cached", "out"} of the text of a task event when recorded (agy sessions), else None."""
+    m = SESSION_RE.search(text)
+    if m and m.group("tin") is not None:
+        return {"in": int(m.group("tin")), "cached": int(m.group("tcached")), "out": int(m.group("tout"))}
+    return None
+
+
+def zero_tokens():
+    return {"in": 0, "cached": 0, "out": 0}
+
+
+def add_tokens(d, tok):
+    if tok:
+        for k in ("in", "cached", "out"):
+            d[k] += tok[k]
+
+
+def sum_tokens(toks):
+    d = zero_tokens()
+    for tok in toks:
+        add_tokens(d, tok)
+    return d
 
 
 def nights(issue_comments):
@@ -968,7 +1000,7 @@ def cost(events, reports, prinfo, merged_prs):
         w = text.split()
         tasks.append({"night": night, "time": time, "role": role, "target": target, "outcome": outcome,
                       "detail": w[1] if len(w) > 1 else "", "turns": turns, "seconds": secs, "usd": usd,
-                      "model": model or "unrecorded", "made": int(m.group(1)) if m else None,
+                      "tokens": session_tokens(text), "model": model or "unrecorded", "made": int(m.group(1)) if m else None,
                       "paper": pm.group(1) if pm else None, "quota_cut": "quota-cut" in w[:3], "source": src})
 
     def pr_role(n):
@@ -986,16 +1018,19 @@ def cost(events, reports, prinfo, merged_prs):
             return prinfo[n]["role"] in LEAN_ROLES or prinfo[n].get("lean", False)
         return created.get(n, (None,))[0] in LEAN_ROLES or (merged_prs.get(n) or {}).get("role") in LEAN_ROLES
 
+    # usd: the sum of the known costs; unpriced: the sessions whose cost is unknown (never counted as $0).
     def add(d, t):
         d["sessions"] += 1
         d["seconds"] += t["seconds"] or 0
         d["usd"] += t["usd"] or 0
+        d["unpriced"] += t["usd"] is None
+        add_tokens(d["tokens"], t["tokens"])
 
     def zero():
-        return {"sessions": 0, "seconds": 0, "usd": 0.0}
+        return {"sessions": 0, "seconds": 0, "usd": 0.0, "unpriced": 0, "tokens": zero_tokens()}
 
     by_role = collections.defaultdict(lambda: {"sessions": 0, "ok": 0, "fail": 0, "skip": 0, "seconds": 0,
-                                               "usd": 0.0, "turns": 0})
+                                               "usd": 0.0, "unpriced": 0, "tokens": zero_tokens(), "turns": 0})
     per_paper = collections.defaultdict(lambda: {c: zero() for c in ("writing", "reviews", "rubrics")})
     per_pr = collections.defaultdict(lambda: {c: zero() for c in ("writing", "reviews", "rubrics")})
     by_stage = {s: zero() for s in STAGES}
@@ -1006,6 +1041,8 @@ def cost(events, reports, prinfo, merged_prs):
         r[t["outcome"] if t["outcome"] in ("ok", "fail", "skip") else "fail"] += 1
         r["seconds"] += t["seconds"] or 0
         r["usd"] += t["usd"] or 0
+        r["unpriced"] += t["usd"] is None
+        add_tokens(r["tokens"], t["tokens"])
         r["turns"] += t["turns"] or 0
         pr = int(t["target"]) if t["target"].isdigit() else t["made"]
         paper = t["paper"] or (pr_paper(pr) if pr else None)
@@ -1045,6 +1082,7 @@ def cost(events, reports, prinfo, merged_prs):
             "sessions": len(nt), "ok": sum(1 for t in nt if t["outcome"] == "ok"),
             "fail": sum(1 for t in nt if t["outcome"] == "fail"), "skip": sum(1 for t in nt if t["outcome"] == "skip"),
             "seconds": sum(t["seconds"] or 0 for t in nt), "usd": round(sum(t["usd"] or 0 for t in nt), 2),
+            "unpriced": sum(1 for t in nt if t["usd"] is None),
             "merges": sum(1 for e in ne if e[2] == "merge") if "events" in sources else None,
             "quota_wait_min": {w: round(s / 60) for w, s in waits.items()} if "events" in sources else None,
             "idle_min": round(sum(int(m.group(1)) for e in ne if e[2] == "idle"
@@ -1074,6 +1112,8 @@ def cost(events, reports, prinfo, merged_prs):
             "by_model": dict(sorted(by_model.items(), key=lambda kv: -kv[1]["usd"])),
             "_tasks": tasks,
             "usd": round(sum(t["usd"] or 0 for t in tasks), 2),
+            "unpriced": sum(1 for t in tasks if t["usd"] is None),
+            "tokens": sum_tokens(t["tokens"] for t in tasks),
             "by_role": dict(sorted(by_role.items(), key=lambda kv: -kv[1]["usd"])),
             "per_night": nights_out,
             "per_paper": dict(sorted(per_paper.items())),
@@ -1173,6 +1213,22 @@ def money(x):
     return "–" if x is None else "$%.0f" % x if x >= 100 else "$%.2f" % x
 
 
+def cost_cell(usd, unpriced):
+    """A cost with its sessions of unknown cost (Gemini through agy, cut sessions): never shown as $0."""
+    if not unpriced:
+        return money(usd)
+    if not usd:
+        return "unpriced (%d)" % unpriced
+    return "%s + %d unpriced" % (money(usd), unpriced)
+
+
+def tokens_cell(tok):
+    """In (cached) / out, in millions, when recorded."""
+    if not tok or not any(tok.values()):
+        return "–"
+    return "%.2fM (+%.2fM cached) / %.2fM" % (tok["in"] / 1e6, tok["cached"] / 1e6, tok["out"] / 1e6)
+
+
 def table(head, rows, num=()):
     e = html.escape
     out = ['<div class="scroll"><table><thead><tr>%s</tr></thead><tbody>'
@@ -1249,7 +1305,8 @@ def html_fragment(d):
                          [[pr_link(x["pr"]), e(x["paper"] or "–"), e(x["role"] or "?"), e(x["state"]),
                            fmt(x["fix_rounds"]), fmt(x["reviews"]), fmt(x["changes_requested"]),
                            fmt(x["rubric_reports"]), fmt(x["blocks"])]
-                          + ([money(lp[str(x["pr"])][k]["usd"]) for k in ("writing", "reviews", "rubrics")]
+                          + ([cost_cell(lp[str(x["pr"])][k]["usd"], lp[str(x["pr"])][k]["unpriced"])
+                              for k in ("writing", "reviews", "rubrics")]
                              if str(x["pr"]) in lp else ["–", "–", "–"])
                           for x in q["lean_prs"]], num=range(4, 12)))
         out.append("</section>")
@@ -1282,8 +1339,10 @@ def html_fragment(d):
         out.append('<section><h2 id="cost">Cost</h2>')
         out.append("<p>%d sessions, %s hours, %s. The dollar figures are the API-equivalent cost reported by Claude "
                    "Code for each session; the sessions run on the owner's subscription, which bills by weekly usage, "
-                   "not per session. %s</p>"
-                   % (c["sessions"], hours(c["seconds"]), money(c["usd"]),
+                   "not per session. A session whose cost is unknown is counted as <em>unpriced</em>, never as $0: "
+                   "Gemini sessions (Antigravity CLI) report no cost, only their tokens (recorded since 2026-12-01: "
+                   "%s), and a session that ended without a report has none. %s</p>"
+                   % (c["sessions"], hours(c["seconds"]), cost_cell(c["usd"], c["unpriced"]), tokens_cell(c["tokens"]),
                       "About %s per point of weekly usage." % money(c["usd_per_weekly_point"])
                       if c["usd_per_weekly_point"] else ""))
         qc = c["quota"]
@@ -1294,7 +1353,8 @@ def html_fragment(d):
         out.append("<h3>By role</h3>")
         out.append(table(["Role", "Sessions", "ok", "fail", "skip", "Hours", "Cost", "", "Cost per session"],
                          [[e(k), fmt(r["sessions"]), fmt(r["ok"]), fmt(r["fail"]), fmt(r["skip"]), hours(r["seconds"]),
-                           money(r["usd"]), bar(r["usd"], top), money(r["usd"] / r["sessions"] if r["sessions"] else None)]
+                           cost_cell(r["usd"], r["unpriced"]), bar(r["usd"], top),
+                           money(r["usd"] / (r["sessions"] - r["unpriced"]) if r["sessions"] > r["unpriced"] else None)]
                           for k, r in c["by_role"].items()], num=(1, 2, 3, 4, 5, 6, 8)))
         top = max([n["usd"] for n in c["per_night"].values()], default=0)
         out.append("<h3>By night</h3><p>Weekly usage: the figure of claude.ai at the start of the night's first run "
@@ -1302,7 +1362,8 @@ def html_fragment(d):
                    "the task lists of the night reports (sessions only).</p>")
         out.append(table(["Night", "Sessions", "Hours", "Cost", "", "Merges", "Quota waits (min)", "Idle (min)",
                           "Cut by a limit", "Weekly usage", "Points used", "Stopped"],
-                         [[e(k), fmt(n["sessions"]), hours(n["seconds"]), money(n["usd"]), bar(n["usd"], top),
+                         [[e(k), fmt(n["sessions"]), hours(n["seconds"]), cost_cell(n["usd"], n["unpriced"]),
+                           bar(n["usd"], top),
                            fmt(n["merges"]), fmt(sum(n["quota_wait_min"].values()) if n["quota_wait_min"] is not None else None),
                            fmt(n["idle_min"]), fmt(n["quota_cuts"] + n["rate_limits"]),
                            "%s → %s %%" % (fmt(n["usage_start"], 0), fmt(n["usage_end"], 0)),
@@ -1311,8 +1372,9 @@ def html_fragment(d):
         out.append("<h3>By paper</h3><p>Every session on the paper, its pull requests and its Lean pull requests: "
                    "writing (authors' roles), reviews (referees and reviews), rubrics.</p>")
         out.append(table(["Paper", "Writing", "Reviews", "Rubrics", "Total", "Sessions"],
-                         [[e(k)] + [money(v[x]["usd"]) for x in ("writing", "reviews", "rubrics")]
-                          + [money(sum(v[x]["usd"] for x in v)), fmt(sum(v[x]["sessions"] for x in v))]
+                         [[e(k)] + [cost_cell(v[x]["usd"], v[x]["unpriced"]) for x in ("writing", "reviews", "rubrics")]
+                          + [cost_cell(sum(v[x]["usd"] for x in v), sum(v[x]["unpriced"] for x in v)),
+                             fmt(sum(v[x]["sessions"] for x in v))]
                           for k, v in c["per_paper"].items()], num=(1, 2, 3, 4, 5)))
         out.append("</section>")
     out.append(html_more(d))
@@ -1341,15 +1403,19 @@ def html_more(d):
         top = max([v["usd"] for v in st.values()], default=0)
         out.append(table(["Stage", "Sessions", "Hours", "Cost", ""],
                          [[e(k) + (" (%d merges)" % v["merges"] if "merges" in v else ""), fmt(v["sessions"]),
-                           hours(v["seconds"]), money(v["usd"]), bar(v["usd"], top)] for k, v in st.items()],
+                           hours(v["seconds"]), cost_cell(v["usd"], v["unpriced"]), bar(v["usd"], top)]
+                          for k, v in st.items()],
                          num=(1, 2, 3)))
         ms = c.get("milestones") or {}
         out.append("<h3>Per paper, to acceptance and to Lean verification</h3><p>Cost of the sessions on the paper "
                    "(its pull requests, its statements and proofs) until the merge of the pull request that added it, "
                    "and until it was Lean-verified (level 2), when it was.</p>")
         out.append(table(["Paper", "Accepted", "To acceptance", "Lean-verified", "To verification", "Total", "Sessions"],
-                         [[e(k), e((v["accepted_at"] or "–")[:10]), money(v["usd_to_acceptance"]),
-                           e((v["verified_at"] or "–")[:10]), money(v["usd_to_verification"]), money(v["usd_total"]),
+                         [[e(k), e((v["accepted_at"] or "–")[:10]),
+                           cost_cell(v["usd_to_acceptance"], v["unpriced_to_acceptance"]),
+                           e((v["verified_at"] or "–")[:10]),
+                           cost_cell(v["usd_to_verification"], v["unpriced_to_verification"]),
+                           cost_cell(v["usd_total"], v["unpriced_total"]),
                            fmt(v["sessions"])] for k, v in ms.items()], num=(2, 4, 5, 6)))
         out.append("</section>")
     k = d.get("contributors")
@@ -1363,12 +1429,14 @@ def html_more(d):
         out.append("<h3>Agents</h3>")
         out.append(table(["Role", "Pull requests opened", "merged", "Sessions", "Hours", "Cost"],
                          [[e(n), fmt(v["prs_opened"]), fmt(v["prs_merged"]), fmt(v.get("sessions")), fmt(v.get("hours")),
-                           money(v.get("usd"))] for n, v in k["agents_by_role"].items()], num=(1, 2, 3, 4, 5)))
+                           cost_cell(v.get("usd"), v.get("unpriced", 0)) if "usd" in v else "–"]
+                          for n, v in k["agents_by_role"].items()], num=(1, 2, 3, 4, 5)))
         out.append("<h3>Models</h3><p>The model of each session (recorded since 2026-11-19; earlier ones from the "
                    "night's log when it was backfilled, else unrecorded).</p>")
-        out.append(table(["Model", "Sessions", "Hours", "Cost"],
-                         [[e(n), fmt(v["sessions"]), hours(v["seconds"]), money(v["usd"])]
-                          for n, v in (k.get("models") or {}).items()], num=(1, 2, 3)))
+        out.append(table(["Model", "Sessions", "Hours", "Cost", "Tokens: in (cached) / out"],
+                         [[e(n), fmt(v["sessions"]), hours(v["seconds"]), cost_cell(v["usd"], v.get("unpriced", 0)),
+                           tokens_cell(v.get("tokens"))]
+                          for n, v in (k.get("models") or {}).items()], num=(1, 2, 3, 4)))
         out.append("</section>")
     i = d.get("interest")
     if i:

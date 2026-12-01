@@ -801,7 +801,26 @@ if is_agy && jq -e 'type == "object" and has("status")' "$tmp/result.json" >/dev
     is_error=true subtype=$(printf '%s' "$agy_status" | tr 'A-Z' 'a-z')
     jq -r 'if (.error // "") != "" then .error else (.response // "") end' "$tmp/result.json" > "$tmp/result.txt"
   fi
-  session_info="(turns $(jq -r '.num_turns // "?"' "$tmp/result.json"), ${elapsed}s, \$?, model $model_tag)"
+  # agy reports no cost, and its num_turns counts the prompt only: the steps and tokens of the session
+  # come from agy's own transcripts (owner request of 2026-12-01, so that scripts/stats.py does not
+  # count Gemini sessions as free). They are in the agent's ~/.gemini, emptied before every session
+  # (install_agent_agy_auth): found and read as the agent user, regular files written since t0 only.
+  # A step is one model response (PLANNER_RESPONSE), like a turn of Claude Code.
+  agy_turns=$(jq -r '.num_turns // "?"' "$tmp/result.json") agy_tok=""
+  if ! is_dry; then
+    # From / : find -exec as the agent user fails in a working directory it cannot enter.
+    agy_use=$(cd / && "${AGENT_READ[@]}" find "$INCOGNITA_AGENT_HOME/.gemini/antigravity-cli/brain" -type f \
+        -path '*/.system_generated/logs/transcript.jsonl' -newermt "@$t0" -exec cat -- {} + 2>/dev/null \
+      | jq -R -r -n '[inputs | fromjson? | select(type == "object" and .type == "PLANNER_RESPONSE")]
+          | if length == 0 then empty else
+              "\(length) \([.[].input_tokens | numbers | floor] | add // 0) \([.[].cache_read_tokens | numbers | floor] | add // 0) \([.[].output_tokens | numbers | floor] | add // 0)"
+            end' 2>/dev/null)
+    if [[ "$agy_use" =~ ^([0-9]+)\ ([0-9]+)\ ([0-9]+)\ ([0-9]+)$ ]]; then
+      agy_turns=${BASH_REMATCH[1]}
+      agy_tok=", tokens in ${BASH_REMATCH[2]} cached ${BASH_REMATCH[3]} out ${BASH_REMATCH[4]}"
+    fi
+  fi
+  session_info="(turns $agy_turns, ${elapsed}s, \$?, model $model_tag$agy_tok)"
 elif ! is_agy && jq -e 'type == "object"' "$tmp/result.json" >/dev/null 2>&1; then
   is_error=$(jq -r '.is_error // false' "$tmp/result.json")
   subtype=$(jq -r '.subtype // "unknown"' "$tmp/result.json")
