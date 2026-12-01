@@ -178,6 +178,9 @@ git add -A && git commit -qm rev3 && h3=$(git rev-parse HEAD)
 ok "owner paper: a revision keeps its authors" 'human_authors_kept "$hb" "$h1" 2>/dev/null'
 ok "owner paper: a change of human_authors is refused" '! human_authors_kept "$hb" "$h2" 2>/dev/null'
 ok "owner paper: a change of the author line is refused" '! human_authors_kept "$hb" "$h3" 2>/dev/null'
+git checkout -q -f "$hb" && printf 'roadmap = "BB"\n' > papers/P005-hy/META.toml && printf '\\title{HY}\n\\author{Claude}\n' > papers/P005-hy/paper.tex
+git add -A && git commit -qm rev4 && h5=$(git rev-parse HEAD)
+ok "owner paper: an agent may not withdraw the owner's name (attribution correction is the owner's)" '! human_authors_kept "$hb" "$h5" 2>/dev/null'
 ok "agent paper: an agent may not add human_authors to a new paper" '! human_authors_kept "$base" "$h2" 2>/dev/null'
 git checkout -q -f "$base" && mkdir -p papers/P006-ag && printf 'roadmap = "BB"
 authors = ["m"]
@@ -584,6 +587,29 @@ ok "certify: a failed re-check disputes the paper" '[[ "$(lv P002)" == "0 disput
 ok "certify: and caps its dependants" '[ "$(lv P003)" = "0 capped (own level 2 Lean-verified)" ] && C report | grep -F "[P003]" | grep -q "conditional on P002v1:thm:main"'
 ok "certify: papers depending on a disputed paper" '[ "$(C disputed-deps)" = "P003-third P002 disputed" ]'
 rm -rf papers/P003-third Statements/P003 catalogue/results/P003-main.toml; git checkout -q -- catalogue/garden.md 2>/dev/null; rm -f catalogue/garden.md
+# Attribution correction (owner, 2026-12-01): the owner removes human_authors from a paper and
+# changes only its \author block; the paper keeps its referees' acceptance.
+mkpaper P004-own 1 '[]' ''
+printf 'human_authors = ["A. Owner"]\n' >> papers/P004-own/META.toml
+sed -i 's/^\\date{2026-11-20}$/\\author{A. Owner\\thanks{Submitted by its author.}}\n\\date{2026-11-20}/' papers/P004-own/paper.tex
+git add -A; git commit -qm "P004
+
+Incognita-Reviews: referee-scope=accept referee-proofs=accept"
+own=$(git rev-parse HEAD)
+ok "attribution: an owner paper accepted by the referees" '[ "$(lv P004)" = "1 accepted" ]'
+sed -i '/^human_authors/d; s/^version = 1$/version = 2/' papers/P004-own/META.toml
+sed -i 's/^\\author{A. Owner\\thanks{Submitted by its author.}}$/\\author{Claude\\thanks{Written by an agent.}}/' papers/P004-own/paper.tex
+ok "attribution: removing human_authors with only the \\author block changed passes" 'C check --base "$own" >/dev/null'
+git add -A; git commit -qm "P004: attribution correction"
+ok "attribution: the paper keeps the referees' acceptance" '[ "$(lv P004)" = "1 accepted" ]'
+git checkout -q "$own" -- papers/P004-own
+sed -i '/^human_authors/d; s/^version = 1$/version = 2/' papers/P004-own/META.toml
+sed -i 's/^\\author{A. Owner\\thanks{Submitted by its author.}}$/\\author{Claude}/; s/^T\. \\end{theorem}/T2. \\end{theorem}/; s/\\label{thm:main} T\. /\\label{thm:main} T changed. /' papers/P004-own/paper.tex
+ok "attribution: removing human_authors with another change of paper.tex fails" '[[ "$(C check --base "$own" 2>&1)" == *"human_authors never changes, except"* ]]'
+git checkout -q "$own" -- papers/P004-own
+sed -i 's/^human_authors = \["A. Owner"\]$/human_authors = ["Someone"]/' papers/P004-own/META.toml
+ok "attribution: replacing human_authors fails" '[[ "$(C check --base "$own" 2>&1)" == *"human_authors never changes"* ]]'
+git rm -rqf papers/P004-own; git commit -qm "remove P004"
 # Roadmap items and candidate directions.
 ok "certify: items (closed, covered, open)" '[ "$(C items BB | tr "\n" ";")" = "F0 open;D1 covered P001;D2 closed;" ]'
 cat > "$t/scope.md" <<'EOF'

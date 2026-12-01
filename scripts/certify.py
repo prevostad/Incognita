@@ -567,15 +567,47 @@ def counted_rechecks(tree, rows):
 
 
 # ---------------------------------------------------------------- referees (merge trailers)
+def without_author(tex):
+    """paper.tex with its first \\author{...} block (braces balanced, \\thanks included) removed."""
+    i = tex.find("\\author{")
+    if i < 0:
+        return tex
+    j, depth = i + len("\\author{"), 1
+    while j < len(tex) and depth:
+        depth += {"{": 1, "}": -1}.get(tex[j], 0) if tex[j - 1] != "\\" else 0
+        j += 1
+    return tex[:i] + tex[j:]
+
+
+def attribution_only(old, new):
+    """True if two versions of paper.tex differ only inside the \\author block (an attribution
+    correction, AGENTS.md 5.1)."""
+    return old is not None and new is not None and old != new and without_author(old) == without_author(new)
+
+
 def referees(tree, p):
     """"both referees" if the commit that last changed paper.tex was merged by the loop after both
-    referees accepted (trailer Incognita-Reviews), "the owner" otherwise, None without git."""
-    r = subprocess.run(["git", "-C", tree.repo, "log", "-1", "--format=%B", tree.ref or "HEAD", "--",
-                        "papers/%s/paper.tex" % p.dir], capture_output=True, text=True)
+    referees accepted (trailer Incognita-Reviews), "the owner" otherwise, None without git. A commit
+    that only corrects the attribution (the \\author block) is skipped: the mathematics the
+    referees accepted is unchanged."""
+    path = "papers/%s/paper.tex" % p.dir
+    r = subprocess.run(["git", "-C", tree.repo, "log", "--format=%H", tree.ref or "HEAD", "--", path],
+                       capture_output=True, text=True)
     if r.returncode != 0 or not r.stdout.strip():
         return None
-    if re.search(r"^Incognita-Reviews: .*referee-scope=accept.*referee-proofs=accept", r.stdout, re.M):
-        return "both referees"
+
+    def show(rev):
+        s = subprocess.run(["git", "-C", tree.repo, "show", "%s:%s" % (rev, path)], capture_output=True, text=True)
+        return s.stdout if s.returncode == 0 else None
+
+    for sha in r.stdout.split():
+        if attribution_only(show(sha + "^"), show(sha)):
+            continue
+        msg = subprocess.run(["git", "-C", tree.repo, "log", "-1", "--format=%B", sha],
+                             capture_output=True, text=True).stdout
+        if re.search(r"^Incognita-Reviews: .*referee-scope=accept.*referee-proofs=accept", msg, re.M):
+            return "both referees"
+        return "the owner"
     return "the owner"
 
 
@@ -1054,7 +1086,16 @@ def check_tree(tree, base=None):
                 errors.append("papers/%s: renamed from papers/%s" % (p.dir, b.dir))
                 continue
             if b.meta.get("human_authors") != p.meta.get("human_authors"):
-                errors.append("%s: human_authors never changes (AGENTS.md 5.1)" % w)
+                # The one exception (owner, 2026-12-01): the owner withdraws his name from a paper he
+                # did not write, by an attribution correction: human_authors removed, and paper.tex
+                # changed only in its \author block (with the next version). The loop refuses it from
+                # an agent (scripts/lib.sh, human_authors_kept).
+                withdrawn_name = (b.meta.get("human_authors") and "human_authors" not in p.meta
+                                  and attribution_only(b.tex, p.tex))
+                if not withdrawn_name:
+                    errors.append("%s: human_authors never changes, except its removal by the owner in an "
+                                  "attribution correction that changes only the \\author block of paper.tex "
+                                  "(AGENTS.md 5.1)" % w)
             changed = b.tex != p.tex
             if changed and p.version != b.version + 1:
                 errors.append("%s: paper.tex changed, so version must be %d (now %s)" % (w, b.version + 1, p.version))

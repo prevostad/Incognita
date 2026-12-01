@@ -309,7 +309,10 @@ models that wrote or revised the paper), `version` (§5.6), `depends_on` (§5.6)
 paper `source`, and, for a paper submitted by the owner, `human_authors` (the people who wrote it,
 in order; they are the authors of its `papers/library.bib` entry). **Never add, change or remove
 `human_authors`, nor the `\author` line of a paper that has it**: a revision adds its model to
-`authors` only. Kinds:
+`authors` only. The one exception is the owner's (2026-12-01): an **attribution correction**, a
+pull request of the owner that removes `human_authors` from a paper he did not write and changes
+only the `\author` block of its `paper.tex` (the next version, §5.6). The mathematics is unchanged,
+so the paper keeps the acceptance of its referees; the loop refuses such a change from an agent. Kinds:
 
 - `internal`: a result written by an agent. This includes a paper for a known result of the
   roadmap that is not published (an owner's result stated in the roadmap): `thm:main` states it in
