@@ -122,7 +122,7 @@ scope is **gap** (to be undone). New citations are checked as below.
 Read the text of the reader build (`pdftotext papers/<P>/paper.pdf -`) as its reader will: an
 expert referee of JMLR or COLT who has never heard of Incognita. Then apply the eighteen criteria
 of `docs/writing.md` §3, **W1 to W17, one by one** (W15: compare with the owner's model paper arXiv:2610.21582), each with its yes/no test, and report each
-failure as a defect with its criterion (`W6: …` in the Defect column). **Insist on W16** (the
+failure as a defect with its criterion in the `Criterion` column (for example `W6`). **Insist on W16** (the
 owner, 2026-11-17): a paper without numerical experiments compared with at least two published
 algorithms, in figures of curves, is a major (unclear) defect unless it gives one of the valid reasons of
 W16; ask for the experiments you would want to see (instances, algorithms, horizons), and check
@@ -131,7 +131,7 @@ theorems state it (parameters inside the range they cover; a variant only as an 
 curve). **Apply the ten-line test of B10** (the owner, 2026-11-17): pick ten lines of `align` at
 random in the appendix proofs and report, in the W11 line, how many transform the expression
 without a justification on the line; a load-bearing step without one, or more than a third of the
-lines tested, is R; otherwise P. **Apply the notation count of W17** (the owner, 2026-11-18): list the
+lines tested, is **unclear**; otherwise **style**. **Apply the notation count of W17** (the owner, 2026-11-18): list the
 symbols of the main text with their number of uses and report, in the W17 line, those used fewer
 than three times, those used in one proof only and the near-homonyms, then count the local symbols
 of three appendix proofs (W17 applies to proofs too), and flag every symbol for a short expression
@@ -187,10 +187,10 @@ is never a defect of the paper (rate it `no`).
 ## Verdict and report
 
 Verdict, computed: `reject` if any fatal; `major` if any gap, error or unclear; otherwise `accept` (style defects
-only: an accepted paper keeps no error). **Before computing it, count your style defects** (`docs/writing.md`
-§4): 6 or more, or 5 or more different criteria W1–W18, or 3 or more on one criterion, adds one **unclear**
-defect, "accumulation of style defects", naming them (once per round; one revision round spent on it is
-enough). Your report, in this order (IDs `SC<round>.<n>`). It starts with
+only: an accepted paper keeps no error). **Style accumulation** (`docs/writing.md` §4): once per pull request (at any round), 6 or more
+style defects, or 5 or more different criteria W1–W18, or 3 or more on one criterion makes the verdict `major`
+(`scripts/agent.sh` enforces this deterministically from your defect table, so do not add a synthetic defect
+row). Your report, in this order (IDs `SC<round>.<n>`). It starts with
 a **rubric**, one row per criterion, for the reader who wants the state at a glance: ✅ no defect
 (or style only), ⚠️ gap, error or unclear defects to fix, ❌ a fatal defect; the summary is one sentence and names the
 defect IDs. The **interest score** rates the significance of the result for the research community,
@@ -216,15 +216,14 @@ Verdict: accept | major | reject
 | Attribution | ✅/⚠️/❌ | <earliest source of each technique> |
 | Presentation | ✅/⚠️/❌ | <the criteria W1–W18 that fail, by number (unclear or style), and the reader test> |
 
-| ID | Class | Node | Step | Defect | Fix |
-|---|---|---|---|---|---|
+| ID | Class | Criterion | Node | Step | Defect | Fix |
+|---|---|---|---|---|---|---|
 
 Paper: <P>. Head: <SHA from task.md>. Round: <n>.
 
-(Class: `fatal`, `gap`, `error`, `unclear` or `style`. The Defect column **starts with the criterion it
-fails**, then a colon: `Novelty:`, `Roadmap fit:`, `Bibliography:`, `Attribution:`, `Open questions:`,
-or the presentation criterion `W1:` … `W18:`. `scripts/stats.py` counts the defects by class and by
-criterion from this table.)
+(Class: `fatal`, `gap`, `error`, `unclear` or `style`. Criterion: `Novelty`, `Roadmap fit`, `Bibliography`,
+`Attribution`, `Open questions`, or the presentation criterion `W1` … `W18`. `scripts/agent.sh` checks the
+verdict and style accumulation from this table, and `scripts/stats.py` counts defects by class and criterion.)
 
 ## Bibliography
 ### Techniques

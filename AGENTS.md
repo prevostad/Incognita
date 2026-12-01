@@ -540,16 +540,18 @@ the figures and how to run it (criterion W16).
   only: an accepted paper keeps no error). One limit for unclear: a revision round spent on unclear defects is
   enough. If, after a revision, the only defects left are unclear defects raised in an earlier round and
   addressed in part, the referee rates them style (and lists what remains). Style defects block only by
-  accumulation (owner, 2026-12-01; thresholds in docs/writing.md §4): too many of them add one **unclear**
-  defect. Nothing is changed in a paper without a review. The report's first line is
+  accumulation (owner, 2026-12-01; thresholds in docs/writing.md §4): `scripts/agent.sh` checks the defect table
+  deterministically and raises `accept` to `major` when the style thresholds are hit (once per pull request, at any round) (and also raises
+  the verdict whenever a `fatal`, `gap`, `error` or `unclear` row contradicts a more lenient verdict line).
+  Nothing is changed in a paper without a review. The report's first line is
   `Verdict: accept`, `Verdict: major` or `Verdict: reject` (the script reads `minor` as `major`);
   the defect table follows:
 
   ```
-  | ID | Class | Node | Step | Defect | Fix |
-  |---|---|---|---|---|---|
-  | SC1.1 | G | DOSSIER.md | relation to K4 | ... | ... |
-  | SC1.2 | R | sec:intro | comparison with the closest bound | ... | ... |
+  | ID | Class | Criterion | Node | Step | Defect | Fix |
+  |---|---|---|---|---|---|---|
+  | SC1.1 | gap | Novelty | DOSSIER.md | relation to K4 | ... | ... |
+  | SC1.2 | unclear | W2 | sec:intro | comparison with the closest bound | ... | ... |
   ```
 
   IDs are `SC<round>.<n>` (scope) or `PF<round>.<n>` (proofs); the round is 1 + the number of the

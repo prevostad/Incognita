@@ -228,7 +228,7 @@ is style, and a failure of a style criterion that hides or distorts what is clai
 - **W7 (unclear) Self-contained statements.** The hypotheses are in the statement or named (an
   `assumption` node, A1, A2), the quantifiers explicit and in order, the dependence of every
   constant said, also inside $O(\cdot)$. *Test*: can the statement be read, and formalised, without
-  the surrounding text? (A hypothesis used in the proof but absent from the statement is a gap, G.)
+  the surrounding text? (A hypothesis used in the proof but absent from the statement is a `gap`.)
 - **W8 (style) Each main result is followed by an interpretation**: when it improves on prior work,
   which term dominates, a worked instance (Bernoulli rewards, $K = 2$), why each hypothesis is
   needed (or a counterexample without it). *Test*: is there such a remark after each main result?
@@ -240,7 +240,7 @@ is style, and a failure of a style criterion that hides or distorts what is clai
   typical defect of AI-written text: easy steps detailed, the hard step dispatched). *Test*: is
   every step justified by a numbered result, a precisely cited result or an explicit computation,
   and is the longest justification where the difficulty is? (A load-bearing step justified only
-  by "clearly" is a gap, G.)
+  by "clearly" is a `gap`.)
 - **W10 (style) An "Idea." paragraph before every proof longer than half a page**, then named steps;
   the hierarchy follows mathematical importance, not the granularity of the Lean. *Test*: does
   each such proof open with its idea and its plan?
@@ -405,14 +405,16 @@ nothing else blocks), and lists what is left as style defects.
 
 **Too many style defects block** (owner, 2026-12-01: a paper that really does not follow the writing
 criteria is not accepted, and no text changes without a review). Style defects never block one by
-one, but their accumulation does. In a report, if the style defects
+one, but their accumulation does. In a scope report, if the style defects
 - number **6 or more**, or
 - fail **5 or more different criteria** W1–W18, or
 - include **3 or more on the same criterion**,
 
-the referee adds one **unclear** defect, "accumulation of style defects", naming them; the verdict is
-then `major` and the revision fixes them, reviewed in the next round like any defect. The limit of
-unclear defects applies: one revision round spent on it is enough. (On the reports of 2026-11-14 to
+the verdict is `major` and the revision fixes them, reviewed in the next round like any defect.
+`scripts/agent.sh` enforces these thresholds deterministically from the defect table (no synthetic
+defect row is needed, so `stats.py` never double-counts criteria). The limit of unclear defects
+applies: style accumulation raises the verdict at most once per pull request, at any round (one
+revision round spent on it is enough). (On the reports of 2026-11-14 to
 2026-12-01, accepted papers had at most 3 style defects, but one with 7 over 5 criteria; first reports
 had a median of 3 and at most 9.)
 

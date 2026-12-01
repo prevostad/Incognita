@@ -137,7 +137,7 @@ with tempfile.TemporaryDirectory() as t:
     write(os.path.join(fx, "checks", "b" * 40 + ".json"),
           json.dumps({"check_runs": [dict(run, completed_at="2026-11-15T10:30:00Z")]}))
     c1 = [comment("referee-scope", "Verdict: major\n\n| ID | Class | Node | Step | Defect | Fix |\n|---|---|---|---|---|---|\n"
-                  "| SC1.1 | G | sec:intro | claim | x | y |\n| SC1.2 | P | sec:x | s | x | y |\n", "2026-11-14T11:00:00Z"),
+                  "| SC1.1 | G | sec:intro | claim | x | y |\n| SC1.2 | P | sec:x | s | x | y |\n\n---\n:robot: `gemini-4-neon-high` (role `referee-scope`)\n", "2026-11-14T11:00:00Z"),
           comment("referee-proofs", "Verdict: minor\n\n| PF1.1 | L | lem:a | 2 | x | y |\n", "2026-11-14T11:10:00Z"),
           comment("revise", "Revision round 1 of 4: pushed.", "2026-11-14T12:00:00Z"),
           comment("referee-scope", "Verdict: accept\n\n| Criterion | State | Summary |\n|---|---|---|\n"
@@ -227,20 +227,38 @@ with tempfile.TemporaryDirectory() as t:
     ok("quality: defects by refereeing round",
        q["defects_by_round"]["referee-scope"]["1"] == {"fatal": 1, "gap": 1, "error": 0, "unclear": 0, "style": 1}
        and q["defects_by_round"]["referee-scope"]["2"]["style"] == 1)
-    ok("quality: every defect kept with its pull request, round and criteria",
-       len(q["defects_detail"]) == 5 and all(set(x) == {"pr", "paper", "referee", "round", "id", "class", "criteria"}
-                                             for x in q["defects_detail"]))
-    # 2026-12-01: classes as words (old letters still read), criteria from the row
+    ok("quality: every defect kept with its pull request, round, referee_model and criteria",
+       len(q["defects_detail"]) == 5
+       and all(set(x) == {"pr", "paper", "referee", "round", "referee_model", "id", "class", "criteria"}
+               for x in q["defects_detail"])
+       and q["defects_detail"][0]["referee_model"] == "gemini-4-neon-high"
+       and q["defects_detail"][2]["referee_model"] is None)
+    # 2026-12-01: classes as words (old letters still read), 7-column Criterion first, legacy 6-column fallback
     ok("defects: old letters and new words", S.defect_class("G") == "gap" and S.defect_class("unclear") == "unclear"
        and S.defect_class("Style") == "style" and S.defect_class("X") is None)
-    ok("defects: the criteria of a row (W anywhere, else the Defect column's name, else unspecified)",
-       S.defect_criteria(" sec:a | W6, W17 | symbols reused | fix |") == ["W6", "W17"]
-       and S.defect_criteria(" sec:a | step 2 | Bibliography: a key is missing | add it |") == ["Bibliography"]
+    ok("defects: 7-column Criterion column and legacy 6-column fallback (Fix column never overrides Named criterion)",
+       S.defect_criteria(" W6, W17 | sec:a | s | symbols reused | fix |") == ["W6", "W17"]
+       and S.defect_criteria(" Bibliography | sec:a | s | missing key | fix per W14 |") == ["Bibliography"]
+       and S.defect_criteria(" sec:a | W6, W17 | symbols reused | fix |") == ["W6", "W17"]
+       and S.defect_criteria(" sec:a | step 2 | Bibliography: a key is missing | add it (see W14) |") == ["Bibliography"]
        and S.defect_criteria(" lem:a | 2 | Ready for Lean: quantifiers | x |") == ["Ready for Lean"]
        and S.defect_criteria(" sec:a | s | x | y |") == ["unspecified"])
-    rows = "Verdict: major\n\n| SC1.1 | unclear | sec:a | W16 | W16: no curves | add |\n| SC1.2 | gap | lem:b | 3 | Novelty: x | y |\n"
-    ok("defects: a report in the new words", [(i, S.defect_class(c), S.defect_criteria(r)) for i, c, r in S.DEFECT.findall(rows)]
+    rows = ("Verdict: major\n\n"
+            "| SC1.1 | unclear | W16 | sec:a | s | no curves | add |\n"
+            "| SC1.2 | gap | Novelty | lem:b | 3 | already known in part | compare |\n")
+    ok("defects: a report in the new 7-column format", [(i, S.defect_class(c), S.defect_criteria(r)) for i, c, r in S.DEFECT.findall(rows)]
        == [("SC1.1", "unclear", ["W16"]), ("SC1.2", "gap", ["Novelty"])])
+    # The verdict check shared with scripts/agent.sh (lib.sh enforce_referee_verdict)
+    acc = "".join("| SC1.%d | style | W%d | a | s | d | f |\n" % (k, k) for k in range(1, 6))
+    ok("verdict-check: raised only, never lowered; fatal, blocking rows, style accumulation once",
+       S.enforce_verdict("Verdict: accept\n| SC1.1 | fatal | Novelty | a | s | d | f |\n", "referee-scope", "accept", True)[0] == "reject"
+       and S.enforce_verdict("| PF1.1 | gap | Correctness | a | s | d | f |\n", "referee-proofs", "accept", True)[0] == "major"
+       and S.enforce_verdict("| SC1.1 | style | W1 | a | s | d | f |\n", "referee-scope", "major", True) == ("major", "")
+       and S.enforce_verdict(acc, "referee-scope", "accept", True)[0] == "major"
+       and "style accumulation" in S.enforce_verdict(acc, "referee-scope", "accept", True)[1]
+       and S.enforce_verdict(acc, "referee-scope", "accept", False) == ("accept", "")
+       and S.enforce_verdict(acc, "referee-proofs", "accept", True) == ("accept", "")
+       and S.enforce_verdict("## Previous defects\n| SC1.1 | gap | Novelty | a | s | d | f |\n", "referee-scope", "accept", True) == ("accept", ""))
     ok("quality: rubric verdicts by rubric, in Tau Ceti's order",
        list(q["rubric_verdicts"]) == ["correctness", "reuse"]
        and q["rubric_verdicts"]["reuse"] == {"approve": 1, "request_changes": 0, "block": 1})

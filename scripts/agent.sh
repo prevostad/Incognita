@@ -617,7 +617,7 @@ if is_review_role "$role"; then
   esac
   vrule=""
   case "$role" in referee-*) vrule="
-- The verdict is computed from your defect table: \`reject\` if any F, \`major\` if any G or L, otherwise \`accept\` (P defects only). The script reads \`minor\` as \`major\`." ;; esac
+- The verdict is computed from your defect table: \`reject\` if any \`fatal\`, \`major\` if any \`gap\`, \`error\` or \`unclear\` (or, for \`referee-scope\`, once per pull request, style accumulation: 6+ \`style\` defects, 5+ W1–W18 criteria, or 3+ on one criterion), otherwise \`accept\`. The script checks the defect table and raises the verdict if needed." ;; esac
   scratch=""
   [ "$role" = referee-proofs ] && scratch=" (numerical experiments only in \`.agents/scratch/\`, never collected)"
   contract="- You change no file of the repository and make no commit$scratch: your final answer is your report.
@@ -948,7 +948,7 @@ if is_review_role "$role"; then
   verdict=$(report_verdict < "$report")
   case "$role:$verdict" in
     referee-*:accept|referee-*:major|referee-*:reject) ;;
-    referee-*:minor) verdict=major ;;   # reject if any F, major if any G or L, accept if P only
+    referee-*:minor) verdict=major ;;   # reject if any fatal, major if any gap/error/unclear, accept if style only
     review-*:approve|review-*:request_changes|review-*:reject) ;;
     rubric-*:approve|rubric-*:request_changes|rubric-*:block) ;;
     *)
@@ -980,7 +980,44 @@ if is_review_role "$role"; then
       fi
       finish fail "no-verdict ($subtype)" ;;
   esac
+  verdict_note=""
+  # Style accumulation raises the verdict at most once per pull request (one revision round spent on
+  # it is enough, docs/writing.md section 4): not again if an earlier scope report of this pull request
+  # (since the owner last reopened it) carries the script's note for it.
+  accum=1
+  if [ "$role" = referee-scope ] && [ -n "${comments:-}" ]; then
+    accum_done=$(jq "$SINCE_REJECTED_JQ"' since_rejected | [.[] | select(.kind == "referee-scope")
+      | select(.body | test("Note \\(scripts/agent\\.sh\\):[^\\n]*style accumulation"))] | length' <<<"$comments" 2>/dev/null) || accum_done=0
+    [ "${accum_done:-0}" -gt 0 ] 2>/dev/null && accum=0
+  fi
+  case "$role" in
+    referee-scope|referee-proofs)
+      if enforced=$(enforce_referee_verdict "$role" "$verdict" "$accum" < "$report" 2>/dev/null); then
+        nv=${enforced%%$'\t'*}
+        nr=${enforced#*$'\t'}
+        if [ -n "$nv" ] && [ "$nv" != "$verdict" ]; then
+          log "verdict raised for $role on #$pr: $verdict -> $nv ($nr)"
+          verdict=$nv
+          verdict_note=$nr
+        fi
+      fi ;;
+  esac
   sanitize 60000 < "$report" > "$tmp/body.md"
+  if [ -n "$verdict_note" ]; then
+    python3 -I -c '
+import re, sys
+path, v, note = sys.argv[1], sys.argv[2], sys.argv[3]
+s = open(path, encoding="utf-8").read()
+out, done = [], False
+for line in s.splitlines(True):
+    if not done and re.match(r"^Verdict:\s*`?[a-z_]+", line):
+        out.append(f"Verdict: {v}\n\n> **Note (scripts/agent.sh):** {note}\n")
+        done = True
+    else:
+        out.append(line)
+open(path, "w", encoding="utf-8").write("".join(out))
+' "$tmp/body.md" "$verdict" "$verdict_note"
+  fi
   footer "$H" >> "$tmp/body.md"
   url=$(post_comment "$pr" "$role" "$H" "$tmp/body.md") || finish fail "comment-failed"
   desc="role=$role verdict=$verdict pr=$pr"

@@ -67,7 +67,7 @@ the nodes it has not covered.
    previous reports): find the changed nodes in `.agents/revision.diff` (the diff from the head of
    your last report to this head; if task.md does not list it, `git diff <head named in that
    report> HEAD -- papers/<P>/paper.tex`), re-check only them and the nodes that `\uses` them
-   (transitively), and rule on each previous G and L.
+   (transitively), and rule on each previous gap and error.
 7. **A presentation revision** (task.md says so: a pull request of the owner, role `revise`, that
    rewrites an accepted paper as its next version, AGENTS.md §5.6). Compare it **node by node**
    with the version on `main` (`git show origin/main:papers/<P>/paper.tex`): every label of `main`
@@ -97,14 +97,14 @@ Verdict: accept | major | reject
 | Completeness | ✅/⚠️/❌ | <unjustified steps, missing cases, hypotheses of cited results> |
 | Ready for Lean | ✅/⚠️/❌ | <statements precise (quantifiers, constants), exhaustive \uses, proofs split into checkable lemmas> |
 
-| ID | Class | Node | Step | Defect | Fix |
-|---|---|---|---|---|---|
+| ID | Class | Criterion | Node | Step | Defect | Fix |
+|---|---|---|---|---|---|---|
 
 Paper: <P>. Head: <SHA from task.md>. Round: <n>.
 
-(Class: `fatal`, `gap`, `error` or `style`. The Defect column **starts with the criterion it fails**,
-then a colon: `Correctness:`, `Completeness:` or `Ready for Lean:`. `scripts/stats.py` counts the
-defects by class and by criterion from this table.)
+(Class: `fatal`, `gap`, `error` or `style`. Criterion: `Correctness`, `Completeness` or `Ready for Lean`.
+`scripts/agent.sh` checks the verdict from this table, and `scripts/stats.py` counts defects by class and
+criterion.)
 
 ## Nodes
 | Node | Status (✓, gap, error, fatal) | Step | Reason |
@@ -131,4 +131,4 @@ Ask-owner: <question>   (optional, one line each)
 
 Keep it under 40 000 characters; no praise, no summary of the paper. Do not judge novelty,
 interest or presentation: that is the scope referee's task (a presentation that prevents you from
-checking a proof is still a gap, G, at the step concerned).
+checking a proof is still a `gap` at the step concerned).
