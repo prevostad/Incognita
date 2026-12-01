@@ -27,6 +27,7 @@ public import Incognita.BatchedBandits.HY.Ranks
 public import Incognita.BatchedBandits.HY.Ranks.XOne
 public import Incognita.BatchedBandits.HY.Run
 public import Incognita.BatchedBandits.HY.Structure
+public import Incognita.BatchedBandits.HY.XSup
 public import Incognita.BatchedBandits.HY.XSup.BlockNet
 public import Incognita.BatchedBandits.HY.XSup.Nets
 public import Incognita.BatchedBandits.HighBatches
