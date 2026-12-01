@@ -3135,7 +3135,7 @@ Y'_j:=\max_{\lonep\le i\le j}\Ug_{i+1}\1\big(\Gg_i(\epl_i)^c\big).
 By Lemma~\ref{lem:sumsA}(b) at the accuracy $\eb$, the last sum is at most $\cAc(\eb)e^{\SE_{\eb}}+(1+K)\Ceta\sig_{4\beta}(\eg)$. It remains to bound $\E[Y'_j]$
 independently of $j$.
 
-\stp4{blocks of constant accuracy}The sequence $(\epl_i)_{\lonep\le i\le j}$ is non-increasing (Step~1). Let $I_p:=[\alpha_p,\alpha'_b]$, $p=1,\dots,r$, be the maximal
+\stp4{blocks of constant accuracy}The sequence $(\epl_i)_{\lonep\le i\le j}$ is non-increasing (Step~1). Let $I_p:=[\alpha_p,\alpha'_p]$, $p=1,\dots,r$, be the maximal
 intervals of $[\lonep,j]$ on which it is constant, and $\varepsilon^{(p)}$ its value on $I_p$; so $\alpha_1=\lonep$. Then
 \[
 Y'_j\ \le\ \sum_{p=1}^rY^{(p)},\qquad\text{where}\qquad Y^{(p)}:=\max_{i\in I_p}\Ug_{i+1}\1\big(\Gg_i(\varepsilon^{(p)})^c\big).
@@ -3147,21 +3147,21 @@ v_i:=\Ug_{i+1}\quad(i\in I_p),\qquad\text{with}\qquad v^{(p)}_{\alpha_p-1}:=0\qu
 All the events below are at the accuracy $\varepsilon^{(p)}$. Each $\Gg_{i'}^c$ is a union of nine events (Definition~\ref{def:evA}), and $\Ag^c$, $\Lo$, $\Up$ are
 non-increasing in the index, so
 \[
-\bigcup_{i'=i}^{\alpha'_b}\Gg_{i'}^c\ \subset\ \Ag_{i-2}^c\cup\Lo_i\cup\Up_i\cup\bigcup_{k'=i-1}^{\alpha'_b}\big(\Vg_{k'}\cup\Pig_{k'}\big).
+\bigcup_{i'=i}^{\alpha'_p}\Gg_{i'}^c\ \subset\ \Ag_{i-2}^c\cup\Lo_i\cup\Up_i\cup\bigcup_{k'=i-1}^{\alpha'_p}\big(\Vg_{k'}\cup\Pig_{k'}\big).
 \]
 The layer cake, this inclusion and a union bound give
 \[
 \E[Y^{(p)}]\ \le\ \sum_{i\in I_p}\big(v_i-v^{(p)}_{i-1}\big)\Big[\underbrace{\PP(\Ag_{i-2}^c)+\PP(\Lo_i)+\PP(\Up_i)}_{\text{Step 6}}
-+\underbrace{\sum_{k'=i-1}^{\alpha'_b}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)}_{\text{Step 5}}\Big].
++\underbrace{\sum_{k'=i-1}^{\alpha'_p}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)}_{\text{Step 5}}\Big].
 \]
 
 \stp5{the $\Vg$ and $\Pig$ terms}Exchanging the two sums, the $\Vg$, $\Pig$ part of block $p$ is
 \begin{align*}
-\sum_{i\in I_p}\big(v_i-v^{(p)}_{i-1}\big)\sum_{k'=i-1}^{\alpha'_b}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)
-\ &=\ \sum_{k'=\alpha_p-1}^{\alpha'_b}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)\,v_{\min(\alpha'_b,k'+1)}&&\why{telescoping in $i$}\\
-&\le\ \sum_{k'=\alpha_p-1}^{\alpha'_b}\Ug_{k'+2}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)&&\why{$v_i=\Ug_{i+1}$ non-decreasing}.
+\sum_{i\in I_p}\big(v_i-v^{(p)}_{i-1}\big)\sum_{k'=i-1}^{\alpha'_p}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)
+\ &=\ \sum_{k'=\alpha_p-1}^{\alpha'_p}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)\,v_{\min(\alpha'_p,k'+1)}&&\why{telescoping in $i$}\\
+&\le\ \sum_{k'=\alpha_p-1}^{\alpha'_p}\Ug_{k'+2}\big(\PP(\Vg_{k'})+\PP(\Pig_{k'})\big)&&\why{$v_i=\Ug_{i+1}$ non-decreasing}.
 \end{align*}
-The bounds of Lemma~\ref{lem:probasA}(b) do not depend on the accuracy, and each $k'$ belongs to at most two intervals $[\alpha_p-1,\alpha'_b]$. Since
+The bounds of Lemma~\ref{lem:probasA}(b) do not depend on the accuracy, and each $k'$ belongs to at most two intervals $[\alpha_p-1,\alpha'_p]$. Since
 $\alpha_p-1\ge\lonep-1\ge\lA$, Lemma~\ref{lem:sumsA}(a) shows that these parts sum, over $p$, to at most $2(1+K)\Ceta\sig_{5\beta}(\eg)$.
 
 \stp6{the other terms}Let $i\in I_p$. Then $i-3\ge\lonep-3\ge\lA$ and, by Step~1, $\varepsilon^{(p)}=\epl_i\in[\etwo(\log\tl_i)^{-1/4},\eb]$. Lemma~\ref{lem:tailA}
