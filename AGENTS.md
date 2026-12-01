@@ -628,8 +628,8 @@ any paper after the fact (`withdrawn.md`).
 ### 6.1 Method
 
 Rémy Degenne's `formalize-paper` method: the paper is the blueprint; phase 1 freezes **every result of
-the paper** (owner, 2026-12-01: every theorem, proposition and corollary, and every lemma no other
-node `\uses`; cited results excepted; §9) as statements (with `sorry`), phase 2 proves them lemma by lemma following the `\uses` graph, one
+the paper** (owner, 2026-12-01: every theorem, proposition, corollary and lemma, the lemmas other
+results use included; cited results excepted; §9) as statements (with `sorry`), phase 2 proves them lemma by lemma following the `\uses` graph, one
 coherent area per pull request. Prove the paper's statement directly (owner, 2026-11-23: the
 research before the library): state a lemma more generally only when it costs nothing, or when a
 second use is in sight; a lemma that already exists in a general form in the dependencies is used,
@@ -912,7 +912,7 @@ trailers of the loop's merge commits), the gardening log and the human audits. L
 |---|---|---|
 | 0 | submitted | an open pull request (also: disputed, withdrawn, or capped at 0 by a dependency) |
 | 1 | accepted | on `main`, after both referees accepted (or merged by the owner) |
-| 2 | Lean-verified | **every result of the paper frozen** (each theorem, proposition and corollary, and each lemma no other node `\uses`; cited results excepted) and every frozen statement proved (not superseded), audit OK (owner, 2026-12-01: Lean-verified means the whole paper) |
+| 2 | Lean-verified | **every result of the paper frozen** (each theorem, proposition, corollary and lemma, used by other results or not; cited results excepted) and every frozen statement proved (not superseded), audit OK (owner, 2026-12-01: Lean-verified means the whole paper) |
 | 3 | re-verified | level 2, and at least one counted re-check by gardening (§8) |
 
 - The **level is capped** by the levels of the papers it depends on (§5.6); the paper is

@@ -543,17 +543,19 @@ ok "certify: the PDF gets the verified node" 'grep -qF "\\incognitaverified{thm:
 ok "certify: a part of a node (label \"thm:main (a)\" in the marker) is found from the docstring" 'grep -qF "\\incognitaverified{thm:main}{Incognita.P002.main}" papers/P002-second/certification.tex'
 ok "certify: the certification line in plain words, with the coverage, badges only when there are some" 'grep -qF "{Incognita library, P001 version 2. Accepted by the owner; Lean-verified (its frozen statement proved; frozen: 1 of 1 result); re-verified 2 times by gardening. Used by 1 Lean-verified paper (P002). Audited by a human: A. Owner, 2026-11-25, version 1 (now version 2).}" papers/P001-first/certification.tex && grep -qF "{Incognita library, P002 version 1. Refereed and accepted by two AI referees; Lean-verified (its frozen statement proved; frozen: 1 of 1 result).}" papers/P002-second/certification.tex'
 # Level 2 needs the whole paper (owner, 2026-12-01): a result without a frozen statement keeps the
-# paper at level 1; a lemma another node \uses and a cited result are not required.
+# paper at level 1, lemmas included (even one another result \uses); a cited result is not required.
 cp papers/P001-first/paper.tex "$t/p1keep.tex"
 printf '%s\n' '\begin{proposition}\label{prop:extra} P. \end{proposition}' '\begin{lemma}\label{lem:used} L. \end{lemma}' '\begin{proof}\uses{lem:used} x \end{proof}' '\begin{theorem}[{\cite[Theorem~1]{K7}}]\label{cite:K7-1} C. \end{theorem}' >> papers/P001-first/paper.tex
-ok "certify: a result without a frozen statement keeps the paper at level 1, and is named" '[ "$(lv P001)" = "1 accepted (by the owner)" ] && C report | grep -F "[P001]" | grep -qF "frozen: 1 of 2 results; not frozen yet: prop:extra"'
-ok "certify: unfrozen names it; a lemma another node uses and a cited result are not required" '[ "$(C unfrozen)" = "P001-first prop:extra" ]'
+ok "certify: a result without a frozen statement keeps the paper at level 1, and is named" '[ "$(lv P001)" = "1 accepted (by the owner)" ] && C report | grep -F "[P001]" | grep -qF "frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used"'
+ok "certify: unfrozen names them, the used lemma too; a cited result is not required" '[ "$(C unfrozen)" = "P001-first prop:extra lem:used" ]'
 C leanok >/dev/null
-ok "certify: the PDF line says what is not frozen yet, and re-checks are not a level" 'grep -qF "being formalised in Lean (1 of 1 frozen statements proved; frozen: 1 of 2 results; not frozen yet: prop:extra); re-checked on its frozen part 2 times by gardening." papers/P001-first/certification.tex'
+ok "certify: the PDF line says what is not frozen yet, and re-checks are not a level" 'grep -qF "being formalised in Lean (1 of 1 frozen statements proved; frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used); re-checked on its frozen part 2 times by gardening." papers/P001-first/certification.tex'
 stmt P001 extra2 '[INC-P001, Proposition `prop:extra`]'
 printf 'paper = "P001-first"\nlabel = "prop:extra"\nstatement = "Incognita.Statements.P001.extra2"\nproof = "Incognita.P001.extra2"\nstatus = "proved"\n' > catalogue/results/P001-extra2.toml
+stmt P001 used2 '[INC-P001, Lemma `lem:used`]'
+printf 'paper = "P001-first"\nlabel = "lem:used"\nstatement = "Incognita.Statements.P001.used2"\nproof = "Incognita.P001.used2"\nstatus = "proved"\n' > catalogue/results/P001-used2.toml
 ok "certify: once it is frozen and proved, the paper is back at its level" '[ "$(lv P001)" = "3 re-verified" ] && [ -z "$(C unfrozen)" ]'
-cp "$t/p1keep.tex" papers/P001-first/paper.tex; rm -f Statements/P001/extra2.* catalogue/results/P001-extra2.toml
+cp "$t/p1keep.tex" papers/P001-first/paper.tex; rm -f Statements/P001/extra2.* Statements/P001/used2.* catalogue/results/P001-extra2.toml catalogue/results/P001-used2.toml
 C leanok >/dev/null
 # A node with two frozen statements, one proved: the grey mark, never the green box; a statement
 # whose docstring names no result is listed; a superseded statement is listed, not counted.

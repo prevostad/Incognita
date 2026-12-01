@@ -288,28 +288,14 @@ class Paper:
             out.append((m.group(1), lab.group(1).strip() if lab else None))
         return out
 
-    def used_labels(self):
-        """The labels named in a \\uses{...} of paper.tex (statements and proofs)."""
-        out = set()
-        for m in re.finditer(r"\\uses\{([^}]*)\}", strip_comments(self.tex)):
-            out.update(x.strip() for x in m.group(1).split(",") if x.strip())
-        return out
-
     def required_results(self):
         """The results a Lean verification must cover (owner, 2026-12-01: a paper is Lean-verified only
-        when all of it is in Lean): every theorem, proposition and corollary of the paper, and every
-        lemma that no other node \\uses (a lemma used by a covered result is checked by Lean inside
-        that result's proof). Cited results (labels cite:) are not the paper's and are left out. An
+        when all of it is in Lean, lemmas included, even those other results use: each becomes a frozen
+        statement of the library that later papers can use). Every theorem, proposition, corollary and
+        lemma of the paper; cited results (labels cite:) are not the paper's and are left out. An
         unlabelled result counts, as "(unlabelled <environment>)", and can never be covered."""
-        used = self.used_labels()
-        out = []
-        for env, lab in self.results():
-            if lab and lab.startswith("cite:"):
-                continue
-            if env == "lemma" and lab in used:
-                continue
-            out.append(lab or "(unlabelled %s)" % env)
-        return out
+        return [lab or "(unlabelled %s)" % env for env, lab in self.results()
+                if not (lab and lab.startswith("cite:"))]
 
     def deps(self):
         """[(prefix, version, label)] of depends_on, bad entries skipped."""
@@ -732,9 +718,9 @@ def notes(c):
 
 
 def coverage(c):
-    """How much of the paper is frozen: "2 of 4 results" (the results it must cover,
+    """How much of the paper is frozen: "2 of 11 results" (the results it must cover,
     Paper.required_results, with at least one frozen statement attached, superseded ones excluded;
-    cited results and the lemmas other nodes use are not counted)."""
+    cited results are not counted)."""
     m = len(c.required)
     return "%d of %d %s" % (m - len(c.missing), m, "result" if m == 1 else "results")
 

@@ -22,10 +22,12 @@ than speed.
 ## What to freeze
 
 **Every result of the paper** (owner, 2026-12-01: a paper is Lean-verified only when all of it is in
-Lean, AGENTS.md §9): every `theorem`, `proposition` and `corollary`, and every `lemma` that no other
-node `\uses` (a lemma that only serves other results is checked by Lean inside their proofs:
-`prove` handles it, and it is not frozen). Cited results (`cite:`) are not frozen. Every part of a
-result is covered: a result with items (a)–(c) gets its statements for all its items. When the
+Lean, AGENTS.md §9): every `theorem`, `proposition`, `corollary` and `lemma`, the lemmas that
+other results use included (each becomes a frozen statement that later papers can use; `prove` then
+uses it in the proofs that need it). Cited results (`cite:`) are not frozen. Every part of a
+result is covered: a result with items (a)–(c) gets its statements for all its items. State each
+lemma as the paper does; when the dependencies already have it (AGENTS.md §6.7), the proof will be
+one line, never a second copy. When the
 paper already has frozen statements, `.agents/task.md` lists the results that still have none:
 freeze those. If they do not fit in one pull request (Size), say in `Not done` which remain: the
 loop runs this role again until none remains.
