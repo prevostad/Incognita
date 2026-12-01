@@ -636,5 +636,21 @@ on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome |
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 nopass "confirmed re-check: no priority garden" "== task: garden -"
 
+# Automerge: formalize-statements may add definitions (reviewed by review-statements), while prove
+# adding a definition still waits for the owner; prove adding an erratum auto-merges (`corrections`).
+world "Reviewed by owner: 2026-11-14"
+h=$(prx 91 formalize-statements P001-a 'mkdir -p Incognita/P001 Statements/P001; printf "def myDef : Nat := 0\n" > Incognita/P001/Defs.lean; echo x > Statements/P001/s.lean')
+status "$h" "Incognita review" review-statements approve success
+INCOGNITA_RUBRICS= pass "formalize-statements adding definitions auto-merges after review-statements" "would merge #91"
+world "Reviewed by owner: 2026-11-14"
+h=$(prx 92 prove P001-a 'mkdir -p Incognita/P001; printf "def sneaky : Nat := 0\n" > Incognita/P001/Bad.lean')
+status "$h" "Incognita review" review-pr approve success
+INCOGNITA_RUBRICS= pass "prove adding definitions logs waits for the owner" "#92 adds definitions: waits for the owner"
+INCOGNITA_RUBRICS= nopass "prove adding definitions still waits for the owner" "would merge #92"
+world "Reviewed by owner: 2026-11-14"
+h=$(prx 93 prove P001-a 'mkdir -p papers/P001-a; printf "## E1 (2026-12-01)\n- Node: thm:main\n" > papers/P001-a/errata.md')
+status "$h" "Incognita review" review-pr approve success
+INCOGNITA_RUBRICS= pass "prove adding errata.md auto-merges (corrections)" "would merge #93"
+
 echo "$fails failure(s)"
 [ "$fails" = 0 ]
