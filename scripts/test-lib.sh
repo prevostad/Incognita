@@ -187,6 +187,11 @@ authors = ["m"]
 ' > papers/P006-ag/META.toml
 git add -A && git commit -qm agent && h4=$(git rev-parse HEAD)
 ok "agent paper: no human_authors, no constraint" 'human_authors_kept "$base" "$h4" 2>/dev/null'
+# An attribution correction of the owner on main (h5: name withdrawn), merged into a pull request whose
+# head (hb) predates it: the change came from main, not from the agent (#141 and PR #144, 2026-12-02).
+ok "owner's correction on main, merged into an older head: accepted" 'human_authors_kept "$hb" "$h5" "$h5" 2>/dev/null'
+ok "the same change, absent from main: still refused" '! human_authors_kept "$hb" "$h5" "$hb" 2>/dev/null'
+ok "an agent's own change of the author line, main unchanged: refused" '! human_authors_kept "$hb" "$h3" "$h1" 2>/dev/null'
 git checkout -q -f "$base" && git clean -qfdx
 try "revise may not change another paper" revise P001-test 1 'mkdir -p papers/P002-other; echo a > papers/P002-other/x'
 try "formalize-statements adds statements and imports" formalize-statements P001-test 0 \

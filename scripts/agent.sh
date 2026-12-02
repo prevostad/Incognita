@@ -1176,7 +1176,8 @@ paths_ok() {
   check_paths "$eff_role" "$paper" "$cbase" "$new" || return 1
   # The authors of a paper of the owner, on main and on the pull request's head (AGENTS.md 5.1).
   human_authors_kept "$cbase" "$new" || return 1
-  if [ -n "${H:-}" ]; then human_authors_kept "$H" "$new" || return 1; fi
+  # Against the head: what main brought in since the head (an attribution correction) is not the agent's.
+  if [ -n "${H:-}" ]; then human_authors_kept "$H" "$new" "$M" || return 1; fi
   # write-paper: the new directory has the number given in task.md.
   if [ -n "${paper_number:-}" ]; then
     local d
