@@ -84,6 +84,7 @@ public import Incognita.P006.Main
 public import Incognita.P006.Witnesses
 public import Incognita.P007.Constant
 public import Incognita.P007.GravesLai
+public import Incognita.P007.UCB
 public import Incognita.P007.Witnesses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct

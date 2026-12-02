@@ -174,6 +174,29 @@ lemma IsUniformlySuperFastConvergent.isUniformlyFastConvergent
           div_le_div_of_nonneg_right (h ν hν a ha T hT) hTp.le
       _ = C / gap ν a ^ 2 * (Real.log T / (T : ℝ) ^ p) := by ring
 
+/-- [INC-P007, Lemma `lem:classes`(iv), consistency] A uniformly super-fast convergent learner is
+consistent: its expected regret `∑_a Δ_a E[N_a(n)]` is at most `∑_a C / Δ_a · log n` for `n ≥ 2`
+(LMLExplore's `isConsistent_of_eventually_le_mul_log`). -/
+lemma IsUniformlySuperFastConvergent.isConsistent [Finite α] [MeasurableSingletonClass α]
+    {alg : Algorithm Unit α ℝ} {E : Set (Kernel α ℝ)} {C : ℝ}
+    (h : IsUniformlySuperFastConvergent alg E C) : LMLExplore.Bandits.IsConsistent alg E := by
+  have : Fintype α := Fintype.ofFinite α
+  refine LMLExplore.Bandits.isConsistent_of_eventually_le_mul_log fun ν hν _ ↦
+    ⟨∑ a, C / gap ν a, ?_⟩
+  filter_upwards [eventually_ge_atTop 2] with n hn
+  rw [integral_regret_eq_sum_gap_mul_integral_pullCount
+    (IT.isAlgEnvSeq_trajMeasure alg (Environment.bandit ν)).measurable_action, Finset.sum_mul]
+  refine Finset.sum_le_sum fun a _ ↦ ?_
+  rcases (gap_nonneg (ν := ν) (a := a)).eq_or_lt with h0 | h0
+  · rw [← h0]
+    simp
+  · calc gap ν a * ∫ ω, (pullCount IT.action a n ω : ℝ) ∂(trajMeasure alg (Environment.bandit ν))
+        ≤ gap ν a * (C * Real.log n / gap ν a ^ 2) := by
+          gcongr
+          exact h ν hν a h0 n hn
+      _ = C / gap ν a * Real.log n := by
+          field_simp
+
 /-- **Exclusion**: on a class that contains an instance where `b` is suboptimal, the learner that
 always pulls `b` is not uniformly super-fast convergent, with any constant. -/
 lemma not_isUniformlySuperFastConvergent_const [MeasurableSingletonClass α]
