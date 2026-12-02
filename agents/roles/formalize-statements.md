@@ -123,6 +123,10 @@ Then, last (before `## Quality pass` if task.md asks for it), a section
 dependencies you used for a general step (Lean names); **New general declarations**, each new
 definition, and each new lemma outside `Incognita/<prefix>/`, with the closest declaration of
 `.agents/library-index.md` and why it does not do (or "none: searched <words>").
+Then the section `## Paper issues` (AGENTS.md §6.6): `None.`, or one row per issue that stating the
+paper in Lean revealed (a hypothesis the statement needs but does not have, a degenerate case where it
+fails or says nothing, an ambiguity, a wrong constant), with its type, `paper` or `formalisation`, and
+how it was handled (`SC<n>`, `E<k>`, a question to the owner). Never omit an issue.
 
 ## Do not
 

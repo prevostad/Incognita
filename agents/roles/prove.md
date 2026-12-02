@@ -83,6 +83,10 @@ Then, last (before `## Quality pass` if task.md asks for it), a section
 dependencies you used for a general step (Lean names); **New general declarations**, each new
 definition, and each new lemma outside `Incognita/<prefix>/`, with the closest declaration of
 `.agents/library-index.md` and why it does not do (or "none: searched <words>").
+Then the section `## Paper issues` (AGENTS.md §6.6): `None.`, or one row per issue of the paper or of
+its formalisation that the proof met (a missing hypothesis, a step of the paper's proof that fails and
+that your proof goes around, a degenerate case…), with its type and how it was handled. Never omit
+an issue: it is how the library measures what formalisation finds.
 
 ## Do not
 

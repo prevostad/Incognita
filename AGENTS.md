@@ -760,6 +760,26 @@ information model leaks the future); hypotheses that make a statement vacuous.
 
 Decide which case you are in, and say it in your summary. Never weaken a statement silently.
 
+**`## Paper issues`** (owner, 2026-12-02: what formalisation finds must be measured). Every pull
+request of `formalize-statements` and `prove` ends its description with this section: `None.` if the
+work followed the paper without finding anything, otherwise one table row per issue,
+
+```
+| Label | Type | Where | What | How handled |
+|---|---|---|---|---|
+| lem:blocks | missing hypothesis | paper | the step uses n ≥ 1, absent from the statement | erratum E1 |
+```
+
+- **Type**, one of: `false statement`, `missing hypothesis`, `degenerate case`, `wrong constant`,
+  `proof gap` (a step of the paper's proof that is unjustified or wrong, whose result still holds:
+  the Lean proves it another way), `ambiguity` (the paper admits two readings).
+- **Where**: `paper` (the paper is wrong or incomplete) or `formalisation` (the Lean said something
+  else than the paper: a statement correction of case (a) below).
+- **How handled**: the entry it led to (`SC<n>`, `E<k>`, a refutation) or how the proof went around it.
+A proof that departs from the paper's argument because that argument fails is a `proof gap`, even
+when no statement changes; a departure for convenience only is not an issue. The reviewer checks the
+section (§6.8); `scripts/stats.py` counts it (Statistics page).
+
 - **(a) The Lean statement mistranslates the paper** (an implicit hypothesis left out, a junk value
   such as `x / 0 = 0` or a real `liminf` of an unbounded sequence, a convention such as 0-based
   rounds): add an entry `SC<n>` to `papers/<P>/statement-corrections.md` (frozen name, what is

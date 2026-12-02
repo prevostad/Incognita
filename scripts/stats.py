@@ -403,6 +403,35 @@ def enforce_verdict(text, role, declared, accumulation_allowed):
     return declared, ""
 
 
+ISSUE_TYPES = ("false statement", "missing hypothesis", "degenerate case", "wrong constant", "proof gap",
+               "ambiguity")
+ISSUE_WHERE = ("paper", "formalisation")
+ISSUES_HEADING = re.compile(r"^#{1,6}\s+Paper issues\s*$", re.M | re.I)
+
+
+def paper_issues(body):
+    """The section `## Paper issues` of a Lean pull request's description (AGENTS.md 6.6): None if absent
+    (pull requests before 2026-12-02), [] for "None.", else [(label, type, where)] for the rows whose
+    type and place are of the lists (an unknown type is kept as "other")."""
+    m = ISSUES_HEADING.search(body or "")
+    if not m:
+        return None
+    rest = body[m.end():]
+    nxt = re.search(r"^#{1,6}\s", rest, re.M)
+    sec = rest[:nxt.start()] if nxt else rest
+    out = []
+    for line in sec.splitlines():
+        cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or not line.strip().startswith("|") or set(cells[0]) <= set("-: ") \
+                or cells[0].lower() == "label":
+            continue
+        typ = cells[1].lower()
+        where = cells[2].lower()
+        out.append((cells[0], typ if typ in ISSUE_TYPES else "other",
+                    where if where in ISSUE_WHERE else "unknown"))
+    return out
+
+
 def referee_model_of(body):
     """The model from the comment footer (`:robot: `<model>``), or None if absent."""
     ms = ROBOT_MODEL.findall(body or "")
@@ -531,6 +560,8 @@ def quality(prs, tc):
     first_round = {k: collections.Counter() for k in REFEREES}
     seen = set()
     lean = []
+    # What formalisation found (AGENTS.md 6.6): per Lean pull request, its section `## Paper issues`.
+    issues = {"prs": collections.Counter(), "by_type": collections.defaultdict(collections.Counter), "detail": []}
     for r in prs:
         cs = tc.get(r["number"], [])
         firsts = set()
@@ -563,6 +594,13 @@ def quality(prs, tc):
             elif k.startswith("rubric-") and v:
                 rub_v[k[len("rubric-"):]][v] += 1
         rubric = [c for c in cs if c["kind"].startswith("rubric-")]
+        if r["role"] in LEAN_ROLES:
+            iss = paper_issues(r.get("body"))
+            issues["prs"]["unknown" if iss is None else "none" if not iss else "some"] += 1
+            for label, typ, where in iss or []:
+                issues["by_type"][where][typ] += 1
+                issues["detail"].append({"pr": r["number"], "paper": r["paper"], "role": r["role"],
+                                         "state": r["state"], "label": label, "type": typ, "where": where})
         if r["role"] in LEAN_ROLES or rubric:
             lean.append({"pr": r["number"], "paper": r["paper"], "role": r["role"], "state": r["state"],
                          "fix_rounds": sum(1 for c in cs if c["kind"] in FIX_KINDS),
@@ -583,6 +621,10 @@ def quality(prs, tc):
             "review_verdicts": {k: dict(v) for k, v in rev_v.items()},
             "rubric_verdicts": {x: {v: rub_v[x][v] for v in ("approve", "request_changes", "block")} for x in order},
             "lean_prs": sorted(lean, key=lambda x: x["pr"]),
+            "paper_issues": {"prs": {k: issues["prs"][k] for k in ("none", "some", "unknown")},
+                             "by_type": {w: {t: issues["by_type"][w][t] for t in ISSUE_TYPES + ("other",)}
+                                         for w in ISSUE_WHERE + ("unknown",)},
+                             "detail": issues["detail"]},
             "fix_rounds_mean": mean([x["fix_rounds"] for x in lean if x["state"] == "merged"])}
 
 
@@ -1473,6 +1515,16 @@ def html_fragment(d):
         out.append(table(["Referee", "Round"] + list(CLASSES),
                          [[e(k), e(n)] + [fmt(v[x]) for x in CLASSES]
                           for k in REFEREES for n, v in q["defects_by_round"][k].items()], num=range(2, 7)))
+        pi = q["paper_issues"]
+        out.append("<h3>What formalisation finds</h3><p>Issues that the Lean pull requests (statements and proofs) "
+                   "report in their section <em>Paper issues</em> (AGENTS.md 6.6, since 2026-12-02): %d pull requests "
+                   "report none, %d report some, %d have no such section (older). <em>paper</em>: the paper is wrong or "
+                   "incomplete; <em>formalisation</em>: the Lean said something else than the paper.</p>"
+                   % (pi["prs"]["none"], pi["prs"]["some"], pi["prs"]["unknown"]))
+        types = ISSUE_TYPES + ("other",)
+        out.append(table(["Where"] + list(types),
+                         [[e(w)] + [fmt(pi["by_type"][w][t]) for t in types] for w in pi["by_type"]],
+                         num=range(1, len(types) + 1)))
         out.append("<h3>Reviews and rubrics</h3>")
         rv = ("approve", "request_changes", "reject")
         out.append(table(["Review"] + list(rv), [[e(k)] + [fmt(q["review_verdicts"][k].get(v, 0)) for v in rv]

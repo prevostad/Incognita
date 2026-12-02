@@ -248,6 +248,18 @@ with tempfile.TemporaryDirectory() as t:
             "| SC1.2 | gap | Novelty | lem:b | 3 | already known in part | compare |\n")
     ok("defects: a report in the new 7-column format", [(i, S.defect_class(c), S.defect_criteria(r)) for i, c, r in S.DEFECT.findall(rows)]
        == [("SC1.1", "unclear", ["W16"]), ("SC1.2", "gap", ["Novelty"])])
+    # What formalisation finds (AGENTS.md 6.6, 2026-12-02): the section `## Paper issues`
+    body = ("## Results\nx\n\n## Paper issues\n\n| Label | Type | Where | What | How handled |\n|---|---|---|---|---|\n"
+            "| lem:a | missing hypothesis | paper | n ≥ 1 | E1 |\n| prop:b | degenerate case | formalisation | n = 0 | SC1 |\n"
+            "| thm:c | typo | paper | x | y |\n\n## Quality pass\n| a | b | c |\n")
+    ok("paper issues: rows, types, places; the next section is not read",
+       S.paper_issues(body) == [("lem:a", "missing hypothesis", "paper"), ("prop:b", "degenerate case", "formalisation"),
+                                ("thm:c", "other", "paper")])
+    ok("paper issues: None. is no issue, an absent section is unknown",
+       S.paper_issues("## Paper issues\nNone.\n") == [] and S.paper_issues("## Results\nx\n") is None)
+    ok("paper issues: counted per Lean pull request (fixtures have no section: unknown)",
+       sum(q["paper_issues"]["prs"].values()) == q["paper_issues"]["prs"]["unknown"] > 0
+       and set(q["paper_issues"]["by_type"]) == {"paper", "formalisation", "unknown"})
     # The verdict check shared with scripts/agent.sh (lib.sh enforce_referee_verdict)
     acc = "".join("| SC1.%d | style | W%d | a | s | d | f |\n" % (k, k) for k in range(1, 6))
     ok("verdict-check: raised only, never lowered; fatal, blocking rows, style accumulation once",

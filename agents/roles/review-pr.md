@@ -40,6 +40,10 @@ head; `AGENTS.md`.
     lemma that is), and the pull request does what its description says, nothing else;
   - the Results of `pr.txt` claim no more than the frozen statements proved (a lemma described as
     more than its Lean statement says is a defect of the description, not of the Lean);
+  - **`## Paper issues`** (AGENTS.md §6.6) is present: `None.` or typed rows. If the proof visibly
+    departs from the paper's argument at a step because that step fails (an extra hypothesis, a
+    different route around an unjustified step), the section must say so: a missing or incomplete
+    section is `request_changes`;
   - not checked (AGENTS.md §6.8, owner 2026-11-23): the truth of intermediate lemmas, docstrings,
     generality; rows of `blueprint.md` and `formalisation.tex` (optional) only if they name Lean
     declarations that do not exist;
