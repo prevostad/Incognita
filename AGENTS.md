@@ -306,7 +306,11 @@ and how a paper's status is computed. Start from `templates/paper/paper.tex`, `D
 
 `META.toml` holds only: `roadmap`, `kind`, `directions` (items D, F or C served), `authors` (the
 models that wrote or revised the paper), `version` (§5.6), `depends_on` (§5.6), for an external
-paper `source`, and, for a paper submitted by the owner, `human_authors` (the people who wrote it,
+paper `source`, `origin` (who did the research, for the statistics of the library, owner
+2026-12-02: `A` the autonomous loop, which `write-paper` always writes; for a paper the owner submits,
+`B1` an interactive session with no human content, `B2` a session guided by a human, `C` a session
+started from human work, `B` a session whose subtype is not known), and, for a paper submitted by
+the owner, `human_authors` (the people who wrote it,
 in order; they are the authors of its `papers/library.bib` entry). **Never add, change or remove
 `human_authors`, nor the `\author` line of a paper that has it**: a revision adds its model to
 `authors` only. The one exception is the owner's (2026-12-01): an **attribution correction**, a

@@ -5,5 +5,6 @@ kind = "internal"
 directions = ["D1", "D2"]
 authors = ["claude-opus-5-5", "gemini-4-neon"]
 version = 1
+origin = "B2"
 depends_on = ["P007v1:def:learner", "P007v1:def:run", "P007v1:def:regret", "P007v1:def:ufc", "P007v1:lem:stack"]
 keywords = ["second-order regret", "third-order regret", "log log T", "known horizon", "anytime", "exponential families", "uniform class", "tests of power one", "mixture lemma", "minimax", "index policies", "KL-UCB"]

@@ -979,6 +979,52 @@ def directions(repo, C, prs):
     return out
 
 
+LEAN_PAPER_REF = re.compile(r"\bIncognita\.(?:Statements\.)?(P\d{3})\b")
+
+
+def reuse(repo, C, interest_scores=None):
+    """Who did the research, and how papers build on one another (owner, 2026-12-02: the "house of
+    cards" shows the autonomy of the research). Per paper on main: its origin (META.toml, AGENTS.md
+    5.1; "unknown" if absent), the library papers it cites (depends_on), those that cite it, and, in
+    Lean, the other papers whose declarations its files (Incognita/<prefix>/) name."""
+    tree = C.Tree(repo)
+    ps = sorted(C.papers(tree), key=lambda q: q.num)
+    cites = {p.prefix: sorted({d[0] for d in p.deps()}) for p in ps}
+    lean = {}
+    for p in ps:
+        used = set()
+        for root, _d, files in os.walk(os.path.join(repo, "Incognita", p.prefix)):
+            for f in files:
+                if f.endswith(".lean"):
+                    with open(os.path.join(root, f), encoding="utf-8", errors="replace") as fh:
+                        used |= set(LEAN_PAPER_REF.findall(fh.read()))
+        used.discard(p.prefix)
+        lean[p.prefix] = sorted(used)
+    papers = {}
+    for p in ps:
+        papers[p.prefix] = {"origin": p.meta.get("origin") or "unknown", "kind": p.kind,
+                            "depends_on": cites[p.prefix],
+                            "cited_by": sorted(q for q in cites if p.prefix in cites[q]),
+                            "lean_uses": lean[p.prefix],
+                            "lean_used_by": sorted(q for q in lean if p.prefix in lean[q]),
+                            "interest": (interest_scores or {}).get(p.prefix)}
+    by_origin = collections.defaultdict(lambda: {"papers": 0, "citing": 0, "cited": 0, "interest": []})
+    for k, v in papers.items():
+        o = by_origin[v["origin"]]
+        o["papers"] += 1
+        o["citing"] += bool(v["depends_on"])
+        o["cited"] += bool(v["cited_by"])
+        if v["interest"] is not None:
+            o["interest"].append(v["interest"])
+    return {"papers": papers,
+            "edges": sum(len(v["depends_on"]) for v in papers.values()),
+            "lean_edges": sum(len(v["lean_uses"]) for v in papers.values()),
+            "share_citing": round(sum(bool(v["depends_on"]) for v in papers.values()) / len(papers), 2) if papers else None,
+            "by_origin": {o: {"papers": v["papers"], "citing": v["citing"], "cited": v["cited"],
+                              "interest_mean": round(mean(v["interest"]), 2) if v["interest"] else None}
+                          for o, v in sorted(by_origin.items())}}
+
+
 def formalisation(repo, C):
     tree = C.Tree(repo)
     ps, certs = C.certify(tree, None)
@@ -1415,6 +1461,8 @@ def collect(repo=".", fixtures=None):
         data["interest"] = interest(prs, tc)
     else:
         data["production"] = data["quality"] = data["interest"] = None
+    scores = {x.get("paper"): x.get("score") for x in ((data.get("interest") or {}).get("papers") or [])}
+    data["reuse"] = reuse(repo, C, scores)
     lean_prs = {x["pr"] for x in (data["quality"] or {}).get("lean_prs", [])}
     prinfo = {r["number"]: dict(r, lean=r["number"] in lean_prs) for r in prs}
     tasks = events = None
@@ -1645,6 +1693,22 @@ def html_fragment(d):
                           + [cost_cell(sum(v[x]["usd"] for x in v), sum(v[x]["unpriced"] for x in v)),
                              fmt(sum(v[x]["sessions"] for x in v))]
                           for k, v in c["per_paper"].items()], num=(1, 2, 3, 4, 5)))
+        out.append("</section>")
+    ru = d.get("reuse")
+    if ru:
+        out.append('<section><h2 id="reuse">Origin and reuse</h2><p>Who did the research of each paper on '
+                   "<code>main</code> (AGENTS.md 5.1): A the autonomous loop, B1 an interactive session with no human "
+                   "content, B2 a session guided by a human, C a session from human work, B a session of unrecorded "
+                   "subtype. How papers build on one another: %d citations of library papers (%s of the papers cite "
+                   "at least one), %d uses in Lean of another paper's declarations.</p>"
+                   % (ru["edges"], fmt(ru["share_citing"]), ru["lean_edges"]))
+        out.append(table(["Origin", "Papers", "Citing a library paper", "Cited by one", "Interest (mean)"],
+                         [[e(o), fmt(v["papers"]), fmt(v["citing"]), fmt(v["cited"]), fmt(v["interest_mean"])]
+                          for o, v in ru["by_origin"].items()], num=(1, 2, 3, 4)))
+        out.append(table(["Paper", "Origin", "Cites", "Cited by", "Uses in Lean", "Used in Lean by"],
+                         [[e(k), e(v["origin"]), e(", ".join(v["depends_on"]) or "–"), e(", ".join(v["cited_by"]) or "–"),
+                           e(", ".join(v["lean_uses"]) or "–"), e(", ".join(v["lean_used_by"]) or "–")]
+                          for k, v in ru["papers"].items()]))
         out.append("</section>")
     out.append(html_more(d))
     notes = []
