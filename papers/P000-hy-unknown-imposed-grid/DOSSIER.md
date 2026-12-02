@@ -12,6 +12,9 @@ its place in version 2.
 Version 3 (2026-11-17, presentation revision requested by the owner) adds the numerical experiments
 (criterion W16 of `docs/writing.md`); section 10 below lists what changed. No node changed.
 
+Version 4 (2026-12-01, presentation revision submitted by the owner) applies the criteria W1–W18;
+section 11 below lists what changed. No statement changed in its mathematics.
+
 ## 1. Roadmap correspondence
 
 `META.toml`: roadmap BatchedBandits, `directions = ["F4", "F1"]`.
@@ -75,8 +78,13 @@ The `\extends{…}` macro (printed only in the blueprint build) records:
 - `oq:liminf` extends F4, item 1 of Appendix A (candidate direction C2);
 - `oq:random` extends the setting of the roadmap (random batch ends): a new direction, no item id,
   so no `\extends`.
+- `oq:structured` (added in version 4, for the owner's rule of 2026-11-30 that at least one open
+  question has general scope, `docs/writing.md` section 2 item 7): the factor $x^2$ in other bandit
+  models (structured problems in the sense of CMP17, section 4, Theorem 1, which include unstructured
+  classes other than $[0,1]$). Its unstructured part is close to D5 ("Beyond $[0,1]$"), but D5 does
+  not cover structured problems, so no `\extends`.
 
-The statements of the three open questions are unchanged from version 1 (C1 and C2 quote them).
+The statements of the three earlier open questions are unchanged from version 1 (C1 and C2 quote them).
 
 ## 2. Closest known (KNOWN.md)
 
@@ -788,3 +796,194 @@ step changed).
 - **`lem:decompA`**, proof, Step (b) (SC2.2): the last line of the `align` gets a `\why`
   ($\max(p+s,q)\le\max(p,q)+s$ for $s\ge0$; definitions of $S_k$ and $Y_k$), on a row of its own
   because the line above leaves no room in the justification column (110 pt too wide there).
+
+## 11. Version 4 (presentation revision, 2026-12-01)
+
+Presentation revision submitted by the owner (branch `owner/p000-v4`), done by Claude Opus 5.5 at
+his request, to make the paper satisfy the writing rules W1–W18 of `docs/writing.md` (several of
+them adopted after version 3, among them the rules of 2026-11-30). **No new result. No statement
+changed in its mathematics**: every node keeps its label, hypotheses and conclusions; no node was
+removed; the only new environment is the open question `oq:structured` (not a node). The node-by-node
+comparison below was made by extracting every statement environment of versions 3 and 4: 13 nodes
+of the main text were reworded (listed with what changed); 25 nodes of the appendices changed only
+by the two notation changes below, applied mechanically; the other nodes are unchanged.
+
+### Notation changes (applied everywhere, consistently)
+
+- $\mathsf L_\ell:=\log t_\ell$ is removed (W17: no symbol for a short expression): every
+  $\mathsf L_X$ is written $\log t_X$, $\mathsf L_X^p$ is written $(\log t_X)^p$, and
+  $\log^2\mathsf L_X$ is written $(\log\log t_X)^2$. In `def:grid` the sentence "Let
+  $\mathsf L_\ell:=\log t_\ell>0$ for $\ell\ge1$" becomes "Then $\log t_\ell>0$ for $\ell\ge1$".
+- $y_\ell:=x_\ell^2$ is removed (same rule; $x_\ell^2$ is the rule's own example): every $y_X$ is
+  written $x_X^2$; the convention $y_0:=1$ of `def:hy` becomes $x_0:=1$ (same place, same use: the
+  threshold $h_1$ and the level $H_1$ of `def:H`). $\bar y:=\sup_\ell y_\ell$ of `def:constC` keeps
+  its name, now defined as $\sup_\ell x_\ell^2$.
+- $\bar t_\ell:=t_\ell^{1+\vartheta_\ell}$ is removed (one use in the proofs): $s_\ell$ is defined
+  directly as $\lfloor t_\ell^{1+\vartheta_\ell}\rfloor$.
+- The constant $C_1$ of `def:constC` is renamed $C_{\mathrm{lin}}$: $C_1$ also denoted the constant
+  $C_x$ of `thm:main` at $x=1$ in the experiments (W6, one meaning per symbol).
+- In the experiments, the parameters of BaSE and BABA are written $\gamma_{\mathrm B}$,
+  $\alpha_{\mathrm B}$, $f_{\mathrm B}$, $g_{\mathrm B}$, and the smallest count of BaSE
+  $n_{\min}$ (they clashed with $\gamma_\ell$, $\alpha$ of `def:learner`, $x$ and $\tau_n$).
+- The constant $C_x$ of `thm:main` is defined in a display of its own (W18), with an anchor, and
+  used by the experiments.
+- $d_a:=\mathcal K_{\inf}(\nu_a,\mathbf m^\star)$ stays defined in `def:kinf` (it is used in every
+  appendix), but the main text writes $\mathcal K_{\inf}(\nu_a,\mathbf m^\star)$ (W17).
+- Navigation (W15): the anchors were one per definition block; they are now one per symbol or group
+  of symbols defined together in the main text (grid, ratio $x_\ell$, gaps, class $\mathcal P$,
+  $\kappa$ and $\Lambda$, $d_a$, net size and last IMED round, pseudo-observation, leader, reference,
+  IMED index, threshold, verdicts, targets, $C_x$), and the words *convergent*, *consistent*,
+  *leader*, *rejected*, *ambiguous*, *net*, *IMED phase*, *paced phase*, *activated*, *water level*,
+  *high*, *boundary tilt* are links in the main text. `\HY` prints `\texttt{HY}` and links to the
+  pseudo-code (Algorithm 1).
+
+### Nodes whose statement text changed (wording or display only)
+
+- `def:grid`: the sum $t_\ell$ is displayed; the abbreviation $\mathsf L_\ell$ removed (above).
+- `def:ass-x`: an anchor only.
+- `def:model`: $\mathbf m^\star$ and $\Delta_c$ displayed; anchors.
+- `def:kinf`: split into paragraphs; $d_a$ displayed; anchors. Same sentences.
+- `def:learner`: $N_c(t)$ and the regret in one display; the consistency condition displayed with
+  its quantifiers first ("for every $\nu\in\mathcal P$, every sub-optimal arm $c$ of $\nu$ and every
+  $\alpha>0$, $\mathbb E_\nu[N_c(t_\ell)]=o(t_\ell^\alpha)$ as $\ell\to\infty$").
+- `def:M0`: "the lower bound of Section 4" now points to the new section "Lower bound".
+- `def:stacks`: $\hat\nu_c(t)$, $\hat{\mathbf m}_c(t)$ displayed.
+- `def:hy`: $U_{\ell+1}$ and $s_\ell$ displayed ($y_\ell$ and $\bar t_\ell$ removed, above); the
+  pseudo-observation statistics, the IMED index $J_\ell$, the consistency level $\hat\Lambda_\ell$ and
+  the paced targets (as a two-case display) displayed; "the threshold is
+  $h_\ell:=(1-\gamma_\ell)x_{\ell-1}^2\hat\Lambda_\ell$" stated for every $\ell\ge1$, as before
+  (it followed the case $\ell\ge2$ in the same display, and $\hat\Lambda_1$ was defined before).
+- `def:hy-vocab`: notation only.
+- `thm:lower`: each item's bound displayed; "Then:" added; the parenthesis of (i) becomes a clause.
+- `thm:upper`: quantifiers first. Version 3: "Then HY with the default parameters is consistent and
+  [limits]. The same holds for every $w_0\ge0$ and every $\beta\ge2$, the other parameters being the
+  default ones." Version 4: "let $w_0\ge0$ and $\beta\ge2$. Then HY$(w_0,\beta,\omega^{\rm dy},\vartheta,\gamma)$,
+  with the default $\omega^{\rm dy}$, $\vartheta$, $\gamma$, is consistent and [the same limits,
+  displayed]. In particular this holds with all the default parameters ($w_0=1$, $\beta=2$)." The set
+  of parameters covered is the same (the defaults $w_0=1$, $\beta=2$ are a case of $w_0\ge0$,
+  $\beta\ge2$).
+- `thm:main`: (a) and (b) displayed; the regret sentence after the items becomes item (c), with
+  $C_x$ defined in a display of its own ("where $C_x:=\dots$"); the conclusion "Hence … optimal
+  constant …, $x=1$ included (the remainder terms of Theorem 6.1 depend on the grid)" is unchanged.
+  The proof's steps are the same, with the two inline inequalities of Step 2 displayed.
+- `oq:remainders`, `oq:liminf`: the inequality displayed; same words.
+
+Proofs: the proof of `thm:upper` (Appendix `sec:app-end`) gets an "Idea." paragraph and named steps
+with displays; same argument. No other proof changed except by the notation.
+
+### Structure and other changes
+
+- Sections now follow `docs/writing.md` section 2: Introduction; Related work; **Problem formulation**
+  (`sec:setting`: instances and $\mathcal K_{\inf}$, then the classical sequential setting
+  `sec:setting-seq`, then the batched setting `sec:setting-batch`); **Lower bound** (`sec:lower`,
+  new: the sequential result recalled, `thm:lower`, comparison, scope); **The algorithm HY**
+  (`sec:algo`: IMED recalled, the index of HY displayed as `eq:index`, `def:hy`, `def:hy-vocab`,
+  Algorithm 1, comments, properties); **Upper bound** (`sec:upper`, new: `thm:upper`, nature of the
+  constants, comparison with IMED); **Optimality** (`sec:main`, `sec:results`: `thm:main`, its proof,
+  `sec:discussion`, `sec:lean`); How the proofs work; Numerical experiments and an explicit instance;
+  Conclusion and open questions. Every label of version 3 is kept.
+- The remark "constants" of version 3 is the paragraph "Nature of the constants" of `sec:upper`; the
+  "Interpretation" paragraph is split into four run-in paragraphs; the overview is written as numbered
+  steps (W18); the intro's "algorithm in a nutshell" and the comments are split into items.
+- Abstract rewritten without symbols of the paper (W4, rule of 2026-11-30), with the same claims, the
+  class (best mean smaller than 1) stated.
+- Table of contents removed (the outline paragraph lists every section and appendix with links), to
+  keep the main text near 15 pages.
+- Moved to the appendices, verbatim except the renamed parameters: the implementation details of the
+  compared algorithms, the grid of BABA, the list of activated batches of HY and the sampling of the
+  rewards (new Subsection `sec:app-impl`); Figure `fig:ends` and Figure `fig:long` with their
+  interpretations (Subsection `sec:app-figs`; the main text keeps a short paragraph on long batches
+  that only summarises the interpretation of `fig:long`); the paragraphs "Batches of size one" and the
+  degenerate cases (new Appendix `sec:app-special`). No number changed; no simulation rerun.
+- Each appendix opens with a sentence saying what it establishes (W5).
+- "Formal verification" describes the compact badge of the current template (PR #123); the paper
+  uses the template's mechanism only (no hand-made box).
+- One open question added, `oq:structured` (section 1 above); it comes first, as the rule asks.
+  The three other open questions are unchanged (labels and content).
+- Main text: pages 1–17 (version 3: pages 1–15 plus a page of table of contents). Total 75 pages.
+- Not changed: the `\author` line and its footnote (owner's rule), although the footnote names the
+  roadmap item F4 (W13 would otherwise ask to move it here); `human_authors`; `notebook/`.
+
+### Second pass (answer to the referee reports of round 1 on version 4)
+
+Proofs referee: accept (no statement changed). Its optional points are applied: "batches of size one" now reads "a first batch of $\max(2,K)$
+rounds, then batches of size one" (`sec:setting-seq`, `sec:upper`, `sec:app-special`); "for every instance of $\mathcal P$" added in
+`sec:setting-seq`; the linear regret of Thompson sampling is said on $t_\ell=2^{2^\ell}$ only; the default parameters are used in
+`thm:main`(b)--(c); "the three earlier open questions" in section 1 above.
+
+Scope referee (major, appendix proofs not reworked). What changed:
+
+- **New lemmas (inline steps made lemmas, allowed by AGENTS.md 5.6):** `lem:tailA` (*an explicit envelope of the accuracy events*, the
+  former Step 6 of the proof of `prop:dyA`, with its proof in `sec:pf-lem:tailA`) and `lem:KCtail` (*the divergence of $a$ is accurate at
+  large counts*, the former bound on $p_K$ in Step 6 of the proof of `lem:amb`, proof in `sec:pf-lem:KCtail`). Each has `\uses`,
+  `\proves` and its "see proof" link; `prop:dyA` and `lem:amb` now `\uses` them. Their statements are exactly what the steps proved
+  (the same constants, renamed below); the step for `lem:tailA` is stated for a parameter $\varepsilon_-\in(0,\bar\varepsilon]$ and
+  applied with $\varepsilon_-=\underline\varepsilon$ (the old $e_2$), the value the old step used.
+- **Proofs rewritten for W18/B10 (same arguments):** `prop:dyA` (inline chains displayed, $\bar M_j$ with its index, the blocks indexed
+  by $b$ with accuracies $\varepsilon^{(b)}$, constants $C_{\mathrm B}$, $C_{\mathrm{nets}}$, $C_{\mathrm{rem}}$ defined apart);
+  `lem:amb` (every chain one relation per line with its justification, constants defined apart); `lem:twobatches` ($z:=\log t_{\ell+1}$
+  written out, the event $A_b$ renamed $\Upsilon_b$, the local $C_0$ renamed $C_N$, the Markov chain of Step 6 displayed, the union
+  bound and the split of Step 4 justified); `lem:goodA`, `lem:fewC` (the parameters of `lem:chain` in a displayed list, no local
+  $S$), `lem:goodhigh`, `lem:highC`, `lem:optW`, `lem:leaderA`, `lem:constC`, `lem:theta`, `lem:constA`, `lem:ranksA` (local $c_0$
+  renamed $c_R$), `lem:H`, `lem:decompA` (local $S_k$ renamed $\mathrm{Lost}_k$), `lem:probasA`, `lem:sumsA`, `lem:kinf`, `lem:pseudo`,
+  `lem:sums`, `lem:grid`, `lem:lowerdev`, `lem:sparse`, `lem:growth`, `lem:levelC`, `lem:service`, `lem:onebatch` (local $Z$ renamed
+  $f_\ell$), `lem:tilts`, `lem:diag`, `lem:W`, `lem:decompC`, `lem:controlC`, the proof of `thm:lower` (`sec:app-lb-assembly`) and of
+  `thm:upper`. The unjustified `align` lines found by the referee now carry a justification, and the lines that chained two or three
+  relations under one justification are split.
+- **W18 count** (sentences of a proof with two non-trivial inline formulas or more / inline formulas longer than half a line / proof
+  paragraphs longer than six lines, over all appendix proofs, by a script): f8a1c2f 142 / 53 / 7; now 86 / 4 / 5.
+- **Main text:** 16 pages (was 17): the intro's "algorithm in a nutshell" shortened to three lines (the details are the comments of
+  `sec:algo`); two of the four interpretation paragraphs of `sec:discussion` removed (they repeated the introduction); the IMED index
+  displayed once, in `def:hy` as `eq:index` with `:=`; "Formal verification" (`sec:lean`) moved to a new Appendix `sec:app-lean`; the list
+  of the compared algorithms moved to `sec:app-impl`. `thm:lower` now points to `sec:app-lb-assembly`. The outline lists every appendix;
+  the appendices are ordered as in `docs/writing.md` (Sources of the techniques and Notation last).
+- **Abstract:** about 200 words; it states the assumption on the first batch and that the remainder terms depend on the grid.
+- **`oq:structured`:** the examples outside the parametric framework of CMP17 (Gaussian rewards with unknown variance, heavy tails) are
+  dropped; (ii) now asks for a learner that does not know $x$, for every $x$ at once, as HY does for $\mathcal P$.
+- **Not changed, with the reason:** $\kappa$, $\mathfrak A$, $d_a$, $Z_\ell(c)$ (now $\mathrm{Ev}_\ell(c)$) and $\widetilde{\mathbf m}^\star_\ell$
+  stay defined in the nodes where they were defined (`def:kinf`, `def:hy-vocab`, `def:hy`): moving a definition from one node to another
+  changes the content of both nodes, which a presentation revision does not allow. The main text no longer uses them in its prose except
+  where they are defined. The `\date` is unchanged (no rule makes it the version date). The `\author` footnote is unchanged.
+
+**Renamings (consistent notation changes, everywhere, including statements):** $x_+:=2x$ removed (written $2x$; `def:constA`,
+`def:ranksA`, `lem:ranksA`, `lem:sumsA`); $Z_\ell(c)\to\mathrm{Ev}_\ell(c)$ (evidence, `def:hy`); $S_j,S^{\mathrm g}_j\to\mathcal S_j,
+\mathcal S^{\mathrm g}_j$ (high batches); $S^\rho\to\mathcal L^\rho$ (log-likelihood ratios, `def:Q`); $S'_\varepsilon\to\Theta_\varepsilon$
+(`lem:sumsA`); $A_\ell\to\mathrm{AM}_\ell$ (accurate means, `def:evA`); $M_\varepsilon\to\Omega_\varepsilon$ (`def:constC`); $\delta\to\varsigma$
+(`def:constC`, to free $\delta$ for Dirac masses); $\zeta_\ell,\zeta'_\ell\to\zeta^{\mathrm m}_\ell,\zeta^{\mathrm K}_\ell$ and $n_\ell\to
+u^{\mathrm K}_\ell$ (`def:amb`); $n_\varepsilon\to n^{\mathrm g}_\varepsilon$ (`def:constA`, as $n_{\mathrm g}$ of `lem:upperdev`);
+$\ell'_1\to\ell_{\mathrm{dy}}$, $e_2\to\underline\varepsilon$ (proof of `prop:dyA`); $\ell'_0\to\ell_{\mathrm c}$ (`def:ranksC`); $\eta(b)\to p_T(b)$
+(`lem:typ`); the constant $\varepsilon_\omega$ of `def:constA` and the count threshold $u_\ell(\varepsilon)$ of `def:ranksA` are displayed apart.
+No statement changed in its mathematics.
+
+### Third pass (referee nits on efb09c4; both referees accept)
+
+- `lem:pseudo`, Step 1: the bound $g_\lambda(0)\le\kap(\mu)$ is now justified directly ($\lambda<\frac1{1-\mu}$), without citing `lem:kinf`
+  (the `\uses` of that proof is unchanged).
+- `oq:structured`: the quantifier "for every $x\in[1,\infty)$ and every grid with $x_\ell\to x$" now opens item (i); item (ii) quantifies
+  over every $x$ itself.
+- Renamings to remove near-homonyms (notation only): $\zeta^{\mathrm K}_\ell\to\zeta^{\mathrm{dv}}_\ell$ and $u^{\mathrm K}_\ell\to
+  u^{\mathrm{dv}}_\ell$ in `def:amb` (a subscript K read as the number of arms); $a_K,A_K,c_K,C_K,\bar p_K\to a_{\mathrm{dv}},A_{\mathrm{dv}},
+  c_{\mathrm{dv}},C_{\mathrm{dv}},\bar p_{\mathrm{dv}}$ in `lem:KCtail`; the local $n^{\mathrm g}_\ell$ of the proof of `lem:KCtail` is
+  $\iota_\ell$; the block index $b$ of the proof of `prop:dyA` is $p$ (next to $b_{\mathrm T}$ of `lem:tailA`); the mixture weights
+  $c_0,c_1$ of the proof of `lem:tilts` are $q_0,q_1$; the function $\Xi(y)$ of Step 6 of the proof of `lem:amb` is $\mathrm{cost}(y)$.
+  Not renamed: $\varsigma$ (no free letter that is clean; it is never next to $\sigma_p$, which only appears in Appendix E).
+- Density: `lem:decompC`, Step 2 ($P^1_j$, $P^2_j$ defined in a display) and Step 4 (the chain split, one relation per line, each
+  justified); `lem:kinf` (iv) and (v) displayed with a justification per line; in the proofs of `lem:fewC` and `lem:optW` the parameters
+  of `lem:chain` are written as instantiations ($w_i=\dots$), not as new local symbols. $G'_j$, $\Sigma_{\mathcal G}$, $\Sigma_{\mathcal O}$
+  of the proof of `lem:decompC` are kept: each is used at least three times.
+- `thm:main` and the `\author` line are unchanged; no definition moved between nodes. No statement changed in its mathematics.
+
+### Revision round 1 (2026-12-01, answer to the referee reports on `c3637be`)
+
+Presentation only; no mathematical content of any node changed, no node added or removed, `\author` and `human_authors` unchanged.
+
+- **SC1.1 / PF1.1 (L):** replaced the leftover undefined symbol `c_K` with `c_{\mathrm{dv}}` in the statement of `lem:KCtail` (in $\bar p_{\mathrm{dv}}(y)$) and in Step 6 of the proof of `lem:amb`.
+- **PF1.2 (P):** added `def:grid` to `\uses` of the proof of `lem:KCtail`.
+- **PF1.3 (P):** in Step 3 of the proof of `lem:tailA` ("The rate $\tilde\rho_\varepsilon$"), replaced "By the two previous items" with "By Step~1 and the previous item".
+- **PF1.4 (P):** in Step 3 of the proof of `lem:W`, removed the redundant `=\log t_\ell`.
+- **SC1.2 (P):** added `\why{$y_1^{2\eta}\le e^{2\eta\kap(r)}$}` on the first line of `align*` in Step 3 of the proof of `lem:pair`; opened the sentence in Step 1 of the proof of `lem:onebatch` with "We have $H\ne\delta_1$: ...".
+- **SC1.3 (P):** wrapped/reformatted the overfull `align*` displays in `lem:twobatches` (Steps 3 and 4), `prop:dyA` (Step 5), `lem:decompC` (Step 4), `lem:growth`, and `lem:amb` (Step 5, displaying the definition of $p_A(y)$), eliminating all large overfull `\hbox` warnings.
+- **SC1.4 (P):** replaced raw `$C_x\log t$` with `$\Cx{x}\log t$` in the interpretation of Figure~\ref{fig:hard} (`sec:app-experiments`).
+- **SC1.5 (P):** in Step 6 of the proof of `prop:dyA`, replaced "with $p=4\beta$" with "with exponent $4\beta$" to avoid colliding with the block index $p$.
+- **SC1.6 (P):** no action (moving definitions out of main-text nodes is not permitted in a presentation revision).
+- **SC1.7 (P):** split the four 7–8 line main-text prose paragraphs (`Motivation`, `sec:setting-seq`, `The index of HY`, and `Why it is open` of `oq:structured`, none inside a node) into shorter paragraphs.
