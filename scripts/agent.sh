@@ -591,7 +591,14 @@ if [ "$role" = formalize-statements ] && [ -n "$paper" ]; then
   if [ -n "$fe" ]; then
     add_situation "Entries to resolve: $fe(\`papers/$paper/errata.md\` revised in a new version, or \`statement-corrections.md\`): freeze the corrected statements under new names and add the \`Resolved by\` lines (AGENTS.md §6.6)."
   elif [ -n "$(locks_of "$paper")" ]; then
-    add_situation "The paper already has frozen statements: freeze only what is missing."
+    # The results still without a frozen statement (owner, 2026-12-01: Lean-verified means the whole
+    # paper), from scripts/certify.py unfrozen on main.
+    um=$(certify_py unfrozen 2>/dev/null | awk -v p="$paper" '$1 == p { $1 = ""; sub(/^ /, ""); print }')
+    if [ -n "$um" ]; then
+      add_situation "The paper already has frozen statements. Freeze the results that have none yet, and only those: $um (AGENTS.md §6.1 and §9: the paper is Lean-verified only when every result is frozen and proved)."
+    else
+      add_situation "The paper already has frozen statements: freeze only what is missing."
+    fi
   fi
 fi
 if [ "$role" = prove ] || [ "$role" = formalize-statements ]; then
@@ -610,7 +617,7 @@ if is_review_role "$role"; then
   esac
   vrule=""
   case "$role" in referee-*) vrule="
-- The verdict is computed from your defect table: \`reject\` if any F, \`major\` if any G or L, otherwise \`accept\` (P defects only). The script reads \`minor\` as \`major\`." ;; esac
+- The verdict is computed from your defect table: \`reject\` if any \`fatal\`, \`major\` if any \`gap\`, \`error\` or \`unclear\` (or, for \`referee-scope\`, once per pull request, style accumulation: 6+ \`style\` defects, 5+ W1–W18 criteria, or 3+ on one criterion), otherwise \`accept\`. The script checks the defect table and raises the verdict if needed." ;; esac
   scratch=""
   [ "$role" = referee-proofs ] && scratch=" (numerical experiments only in \`.agents/scratch/\`, never collected)"
   contract="- You change no file of the repository and make no commit$scratch: your final answer is your report.
@@ -790,8 +797,35 @@ elapsed=$(( $(now) - t0 ))
 counter_inc tasks-total >/dev/null
 
 # The model of the session in its task event, for scripts/stats.py (owner request of 2026-11-19):
-# "(turns N, Ss, $C, model M)", one word whatever INCOGNITA_MODEL_* holds.
+# "(turns N, Ss, $C, model M, rev R)", one word whatever INCOGNITA_MODEL_* holds. For agy, include
+# the reasoning effort suffix (e.g. gemini-4-neon-high) so effort levels stay separate in stats.py,
+# and read agy's transcript even when a session was cut by timeout or quota.
 model_tag=${model//[^A-Za-z0-9._:-]/}; model_tag=${model_tag:-unknown}
+if is_agy && [ -n "$effort" ]; then
+  case "$model_tag" in
+    *orchestrator*|*-low|*-medium|*-high|*-xhigh|*-max) ;;
+    *) model_tag="$model_tag-$effort" ;;
+  esac
+fi
+rev_tag=""
+[ -n "${M:-}" ] && rev_tag=", rev ${M:0:12}"
+agy_turns="" agy_tok=""
+if is_agy && ! is_dry; then
+  # agy reports no cost, and its num_turns counts the prompt only: the steps and tokens of the session
+  # come from agy's own transcripts (owner request of 2026-12-01, so that scripts/stats.py computes
+  # API-equivalent costs and never counts Gemini sessions as free). Read before branching on JSON so
+  # sessions cut by timeout or quota keep their token counts too.
+  agy_use=$(cd / && "${AGENT_READ[@]}" find "$INCOGNITA_AGENT_HOME/.gemini/antigravity-cli/brain" -type f \
+      -path '*/.system_generated/logs/transcript.jsonl' -newermt "@$t0" -exec cat -- {} + 2>/dev/null \
+    | jq -R -r -n '[inputs | fromjson? | select(type == "object" and .type == "PLANNER_RESPONSE")]
+        | if length == 0 then empty else
+            "\(length) \([.[].input_tokens | numbers | floor] | add // 0) \([.[].cache_read_tokens | numbers | floor] | add // 0) \([.[].output_tokens | numbers | floor] | add // 0)"
+          end' 2>/dev/null)
+  if [[ "$agy_use" =~ ^([0-9]+)\ ([0-9]+)\ ([0-9]+)\ ([0-9]+)$ ]]; then
+    agy_turns=${BASH_REMATCH[1]}
+    agy_tok=", tokens in ${BASH_REMATCH[2]} cached ${BASH_REMATCH[3]} out ${BASH_REMATCH[4]}"
+  fi
+fi
 if is_agy && jq -e 'type == "object" and has("status")' "$tmp/result.json" >/dev/null 2>&1; then
   agy_status=$(jq -r '.status // "ERROR"' "$tmp/result.json")
   if [ "$agy_status" = SUCCESS ]; then
@@ -801,18 +835,19 @@ if is_agy && jq -e 'type == "object" and has("status")' "$tmp/result.json" >/dev
     is_error=true subtype=$(printf '%s' "$agy_status" | tr 'A-Z' 'a-z')
     jq -r 'if (.error // "") != "" then .error else (.response // "") end' "$tmp/result.json" > "$tmp/result.txt"
   fi
-  session_info="(turns $(jq -r '.num_turns // "?"' "$tmp/result.json"), ${elapsed}s, \$?, model $model_tag)"
+  [ -n "$agy_turns" ] || agy_turns=$(jq -r '.num_turns // "?"' "$tmp/result.json")
+  session_info="(turns $agy_turns, ${elapsed}s, \$?, model $model_tag$agy_tok$rev_tag)"
 elif ! is_agy && jq -e 'type == "object"' "$tmp/result.json" >/dev/null 2>&1; then
   is_error=$(jq -r '.is_error // false' "$tmp/result.json")
   subtype=$(jq -r '.subtype // "unknown"' "$tmp/result.json")
   jq -r '.result // ""' "$tmp/result.json" > "$tmp/result.txt"
-  session_info="(turns $(jq -r '.num_turns // "?"' "$tmp/result.json"), ${elapsed}s, \$$(jq -r '.total_cost_usd // "?"' "$tmp/result.json"), model $model_tag)"
+  session_info="(turns $(jq -r '.num_turns // "?"' "$tmp/result.json"), ${elapsed}s, \$$(jq -r '.total_cost_usd // "?"' "$tmp/result.json"), model $model_tag$rev_tag)"
 else
   is_error=true subtype=no-json
   [ "$elapsed" -ge $(( timeout_s - 30 )) ] && subtype=timeout
   [ -e "$tmp/cap-stop" ] && subtype=weekly-cap
   : > "$tmp/result.txt"
-  session_info="(exit $rc, ${elapsed}s, model $model_tag)"
+  session_info="(exit $rc, ${elapsed}s, model $model_tag$agy_tok$rev_tag)"
 fi
 log "session ended: is_error=$is_error subtype=$subtype $session_info"
 sturns=$(jq -r '.num_turns // 0' "$tmp/result.json" 2>/dev/null || echo 0)
@@ -913,7 +948,7 @@ if is_review_role "$role"; then
   verdict=$(report_verdict < "$report")
   case "$role:$verdict" in
     referee-*:accept|referee-*:major|referee-*:reject) ;;
-    referee-*:minor) verdict=major ;;   # reject if any F, major if any G or L, accept if P only
+    referee-*:minor) verdict=major ;;   # reject if any fatal, major if any gap/error/unclear, accept if style only
     review-*:approve|review-*:request_changes|review-*:reject) ;;
     rubric-*:approve|rubric-*:request_changes|rubric-*:block) ;;
     *)
@@ -945,7 +980,50 @@ if is_review_role "$role"; then
       fi
       finish fail "no-verdict ($subtype)" ;;
   esac
+  verdict_note=""
+  # Style accumulation raises (or confirms) the verdict at most once per pull request (one revision
+  # round spent on it is enough, docs/writing.md section 4), and that round does not count toward
+  # INCOGNITA_REVISION_ROUNDS (owner, 2026-12-01): check earlier scope reports on this paper PR
+  # (since the owner last reopened it) for the script's style-accumulation note.
+  accum_done=0
+  if [ "$kind" = paper ] && [ -n "${comments:-}" ]; then
+    accum_done=$(jq "$SINCE_REJECTED_JQ"' since_rejected | [.[] | select(.kind == "referee-scope")
+      | select(.body | test("Note \\(scripts/agent\\.sh\\):[^\\n]*style accumulation"))] | length' <<<"$comments" 2>/dev/null) || accum_done=0
+  fi
+  accum=1
+  [ "${accum_done:-0}" -gt 0 ] 2>/dev/null && accum=0
+  case "$role" in
+    referee-scope|referee-proofs)
+      if enforced=$(enforce_referee_verdict "$role" "$verdict" "$accum" < "$report" 2>/dev/null); then
+        nv=${enforced%%$'\t'*}
+        nr=${enforced#*$'\t'}
+        if [ -n "$nv" ] && { [ "$nv" != "$verdict" ] || [ -n "$nr" ]; }; then
+          if [ "$nv" != "$verdict" ]; then
+            log "verdict raised for $role on #$pr: $verdict -> $nv ($nr)"
+          else
+            log "verdict note for $role on #$pr: $nr"
+          fi
+          verdict=$nv
+          verdict_note=$nr
+        fi
+      fi ;;
+  esac
   sanitize 60000 < "$report" > "$tmp/body.md"
+  if [ -n "$verdict_note" ]; then
+    python3 -I -c '
+import re, sys
+path, v, note = sys.argv[1], sys.argv[2], sys.argv[3]
+s = open(path, encoding="utf-8").read()
+out, done = [], False
+for line in s.splitlines(True):
+    if not done and re.match(r"^Verdict:\s*`?[a-z_]+", line):
+        out.append(f"Verdict: {v}\n\n> **Note (scripts/agent.sh):** {note}\n")
+        done = True
+    else:
+        out.append(line)
+open(path, "w", encoding="utf-8").write("".join(out))
+' "$tmp/body.md" "$verdict" "$verdict_note"
+  fi
   footer "$H" >> "$tmp/body.md"
   url=$(post_comment "$pr" "$role" "$H" "$tmp/body.md") || finish fail "comment-failed"
   desc="role=$role verdict=$verdict pr=$pr"
@@ -980,11 +1058,16 @@ if is_review_role "$role"; then
   counter_set "review-partial $pr" 0
   # Questions for the owner.
   forward_questions "$report" "#$pr" "$H"
-  # Papers: a rejection, or a G after the last revision round, closes the PR (D2).
+  # Papers: a rejection, or a major after the last revision round, closes the PR (D2). The round
+  # asked for an accumulation of style defects (once per PR) does not count: style never closes a paper.
   if [ "$kind" = paper ]; then
     why=""
+    accum_used=0
+    [ "${accum_done:-0}" -gt 0 ] 2>/dev/null && accum_used=1
+    case "$verdict_note" in *"style accumulation"*) accum_used=1 ;; esac
+    lim=$(( INCOGNITA_REVISION_ROUNDS + accum_used ))
     [ "$verdict" = reject ] && why="$role: reject"
-    [ "$verdict" = major ] && [ "$rounds" -ge "$INCOGNITA_REVISION_ROUNDS" ] && why="$role: major after $rounds revision rounds"
+    [ "$verdict" = major ] && [ "$rounds" -ge "$lim" ] && why="$role: major after $rounds revision rounds"
     [ -n "$why" ] && close_rejected "$pr" "$H" "$why" "$(printf '%s' "$pr_title" | one_line 120)"
   elif [ "$verdict" = reject ] && [ "$kind" = roadmap ]; then
     close_rejected "$pr" "$H" "$role: reject" "$(printf '%s' "$pr_title" | one_line 120)"

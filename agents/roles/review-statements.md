@@ -54,6 +54,10 @@ of Tau Ceti's rubrics that matter here (correctness of the definitions, reuse, s
    it decides which results get the green box); no forbidden keyword
    (AGENTS.md §6.3); `blueprint.md` complete; `catalogue/definitions/` entries; `paper.tex`
    unchanged.
+   **Coverage** (owner, 2026-12-01): every result of the paper gets frozen statements (each theorem,
+   proposition, corollary and lemma, used by other results or not, all their items; cited results
+   excepted). A result left out is a `request_changes`, unless the summary names it in `Not done`
+   for the next statements pull request (split work, item 6).
 6. **Split work** (AGENTS.md §6.1, small pull requests): a pull request may carry only the
    definitions with their checks and `catalogue/definitions/` entries, the frozen statements
    following in the next one (its summary says so in `Not done`). Then judge the definitions; do
@@ -69,6 +73,10 @@ of Tau Ceti's rubrics that matter here (correctness of the definitions, reuse, s
    paper's claim, the entry must say so and the paper needs an erratum (`errata.md`); otherwise
    `request_changes`. Say in your report, for each correction: justified or not, and weaker than
    the paper or not.
+8. **`## Paper issues`** (AGENTS.md §6.6): the section is present (`None.` or typed rows), and every
+   correction, erratum, added hypothesis or degenerate case you saw in the pull request appears in it,
+   with `paper` or `formalisation` right. Add the issues your own checks found (back-translation,
+   degenerate cases) to your report's defects. A missing or incomplete section is `request_changes`.
 
 ## Verdict and report
 

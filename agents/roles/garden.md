@@ -18,7 +18,7 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
 
 1. **Choose** 2 to 4 related items (same roadmap, same quantity or the same class): items never
    examined in `catalogue/garden.md` first, then those examined longest ago. Items are the
-   **Lean-verified papers** (every frozen statement proved: certification level 2 or 3, and also
+   **Lean-verified papers** (every result frozen and every frozen statement proved: certification level 2 or 3, and also
    any paper shown as `0 disputed (re-check failed ...)` whose frozen statements are all proved
    with no open errata or statement corrections; see `python3 scripts/certify.py report`) and their
    proof markers. Accepted papers that are not yet
@@ -92,8 +92,9 @@ new entries of `papers/*/errata.md` and `papers/*/statement-corrections.md` afte
 re-check, and drafts in `Exploration/` (AGENTS.md §2).
 Formats of `relations.toml` and `garden.md`: `catalogue/README.md`. Commit with a message
 `Garden: <what was examined>`. Summary (AGENTS.md §1): Results (each relation proved, in mathematics,
-with its Lean name), Frozen statements (None), Sources read, Not done (`Ask-owner:` lines), and
-Quality pass only if task.md asks for it.
+with its Lean name), Frozen statements (None), Sources read, Not done (`Ask-owner:` lines),
+`## Paper issues` (AGENTS.md §6.6: `None.`, or one typed row per issue a re-check found in a paper
+or its formalisation), and Quality pass only if task.md asks for it.
 
 ## Do not
 

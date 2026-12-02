@@ -21,9 +21,16 @@ than speed.
 
 ## What to freeze
 
-`thm:main`, and every node the paper or the roadmap marks as a headline result (for a
-`definitions` paper, its basic properties stated as theorems). Lemmas are not frozen: `prove` handles
-them.
+**Every result of the paper** (owner, 2026-12-01: a paper is Lean-verified only when all of it is in
+Lean, AGENTS.md §9): every `theorem`, `proposition`, `corollary` and `lemma`, the lemmas that
+other results use included (each becomes a frozen statement that later papers can use; `prove` then
+uses it in the proofs that need it). Cited results (`cite:`) are not frozen. Every part of a
+result is covered: a result with items (a)–(c) gets its statements for all its items. State each
+lemma as the paper does; when the dependencies already have it (AGENTS.md §6.7), the proof will be
+one line, never a second copy. When the
+paper already has frozen statements, `.agents/task.md` lists the results that still have none:
+freeze those. If they do not fit in one pull request (Size), say in `Not done` which remain: the
+loop runs this role again until none remains.
 
 ## Size
 
@@ -116,6 +123,10 @@ Then, last (before `## Quality pass` if task.md asks for it), a section
 dependencies you used for a general step (Lean names); **New general declarations**, each new
 definition, and each new lemma outside `Incognita/<prefix>/`, with the closest declaration of
 `.agents/library-index.md` and why it does not do (or "none: searched <words>").
+Then the section `## Paper issues` (AGENTS.md §6.6): `None.`, or one row per issue that stating the
+paper in Lean revealed (a hypothesis the statement needs but does not have, a degenerate case where it
+fails or says nothing, an ambiguity, a wrong constant), with its type, `paper` or `formalisation`, and
+how it was handled (`SC<n>`, `E<k>`, a question to the owner). Never omit an issue.
 
 ## Do not
 

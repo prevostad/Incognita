@@ -62,6 +62,10 @@ import tomllib
 REPO_URL = "https://github.com/prevostad/Incognita"
 RECHECK_TYPES = ("back-translation", "double-formalisation", "known-cases")
 LEVEL_NAMES = {0: "submitted", 1: "accepted", 2: "Lean-verified", 3: "re-verified"}
+# Who did the research of a paper (AGENTS.md 5.1, owner 2026-12-02): A the autonomous loop; B1 an
+# interactive session with no human content; B2 a session guided by a human; C a session from human
+# work; B a session whose subtype was not recorded.
+ORIGINS = ("A", "B", "B1", "B2", "C")
 PAPER_DIR = re.compile(r"^P(\d{3})-[a-z0-9][a-z0-9-]*$")
 DEP_RE = re.compile(r"^P(\d{3})v(\d+):((?:def|ass|lem|prop|thm|cor):[A-Za-z0-9_.:-]+)$")
 EXTENDS_ITEM = re.compile(r"^[DFC]\d+(\([a-z0-9]+\))?$")
@@ -287,6 +291,15 @@ class Paper:
             lab = re.search(r"\\label\{([^}]*)\}", m.group(2))
             out.append((m.group(1), lab.group(1).strip() if lab else None))
         return out
+
+    def required_results(self):
+        """The results a Lean verification must cover (owner, 2026-12-01: a paper is Lean-verified only
+        when all of it is in Lean, lemmas included, even those other results use: each becomes a frozen
+        statement of the library that later papers can use). Every theorem, proposition, corollary and
+        lemma of the paper; cited results (labels cite:) are not the paper's and are left out. An
+        unlabelled result counts, as "(unlabelled <environment>)", and can never be covered."""
+        return [lab or "(unlabelled %s)" % env for env, lab in self.results()
+                if not (lab and lab.startswith("cite:"))]
 
     def deps(self):
         """[(prefix, version, label)] of depends_on, bad entries skipped."""
@@ -558,15 +571,47 @@ def counted_rechecks(tree, rows):
 
 
 # ---------------------------------------------------------------- referees (merge trailers)
+def without_author(tex):
+    """paper.tex with its first \\author{...} block (braces balanced, \\thanks included) removed."""
+    i = tex.find("\\author{")
+    if i < 0:
+        return tex
+    j, depth = i + len("\\author{"), 1
+    while j < len(tex) and depth:
+        depth += {"{": 1, "}": -1}.get(tex[j], 0) if tex[j - 1] != "\\" else 0
+        j += 1
+    return tex[:i] + tex[j:]
+
+
+def attribution_only(old, new):
+    """True if two versions of paper.tex differ only inside the \\author block (an attribution
+    correction, AGENTS.md 5.1)."""
+    return old is not None and new is not None and old != new and without_author(old) == without_author(new)
+
+
 def referees(tree, p):
     """"both referees" if the commit that last changed paper.tex was merged by the loop after both
-    referees accepted (trailer Incognita-Reviews), "the owner" otherwise, None without git."""
-    r = subprocess.run(["git", "-C", tree.repo, "log", "-1", "--format=%B", tree.ref or "HEAD", "--",
-                        "papers/%s/paper.tex" % p.dir], capture_output=True, text=True)
+    referees accepted (trailer Incognita-Reviews), "the owner" otherwise, None without git. A commit
+    that only corrects the attribution (the \\author block) is skipped: the mathematics the
+    referees accepted is unchanged."""
+    path = "papers/%s/paper.tex" % p.dir
+    r = subprocess.run(["git", "-C", tree.repo, "log", "--format=%H", tree.ref or "HEAD", "--", path],
+                       capture_output=True, text=True)
     if r.returncode != 0 or not r.stdout.strip():
         return None
-    if re.search(r"^Incognita-Reviews: .*referee-scope=accept.*referee-proofs=accept", r.stdout, re.M):
-        return "both referees"
+
+    def show(rev):
+        s = subprocess.run(["git", "-C", tree.repo, "show", "%s:%s" % (rev, path)], capture_output=True, text=True)
+        return s.stdout if s.returncode == 0 else None
+
+    for sha in r.stdout.split():
+        if attribution_only(show(sha + "^"), show(sha)):
+            continue
+        msg = subprocess.run(["git", "-C", tree.repo, "log", "-1", "--format=%B", sha],
+                             capture_output=True, text=True).stdout
+        if re.search(r"^Incognita-Reviews: .*referee-scope=accept.*referee-proofs=accept", msg, re.M):
+            return "both referees"
+        return "the owner"
     return "the owner"
 
 
@@ -589,7 +634,7 @@ def certify(tree, audit_file=None):
         c.bad_resolutions = bad_resolutions(p, locked)
         frozen = {n: s for (pp, n), s in st.items() if pp == p.prefix and n not in c.superseded}
         c.frozen = frozen
-        c.verified = bool(frozen) and all(s == "proved" for s in frozen.values())
+        c.frozen_proved = bool(frozen) and all(s == "proved" for s in frozen.values())
         # Nodes (AGENTS.md 9): each result of paper.tex with the frozen statements attached to it
         # at the freeze (statement_nodes); a statement attached to no result is listed apart.
         c.results = p.results()
@@ -601,6 +646,11 @@ def certify(tree, audit_file=None):
                 c.nodes.setdefault(lab, []).append((n, part))
             if not labs:
                 c.unattached.append(n)
+        # Level 2 needs the whole paper (owner, 2026-12-01): every frozen statement proved, and every
+        # result the paper must cover (required_results) with a frozen statement attached.
+        c.required = p.required_results()
+        c.missing = [lab for lab in c.required if lab not in c.nodes]
+        c.verified = c.frozen_proved and not c.missing
         prows = [r for r in rows if r[2] == p.prefix]
         c.rechecks = counted_rechecks(tree, prows)
         last = prows[-1] if prows else None
@@ -689,6 +739,8 @@ def notes(c):
         k = sum(1 for s in c.frozen.values() if s == "proved")
         n.append("%d/%d frozen statements proved" % (k, len(c.frozen)))
         n.append("frozen: " + coverage(c))
+        if c.missing:
+            n.append("not frozen yet: " + ", ".join(c.missing))
         if c.unattached:
             n.append("attached to no result: " + ", ".join(c.unattached))
     elif c.status != "withdrawn":
@@ -702,17 +754,11 @@ def notes(c):
 
 
 def coverage(c):
-    """How much of the paper is frozen: "3 of 4 theorems, propositions and corollaries, 1 of 51
-    lemmas" (results of paper.tex with at least one frozen statement attached, superseded ones
-    excluded)."""
-    def count(envs):
-        rs = [lab for e, lab in c.results if e in envs]
-        return sum(1 for lab in rs if lab in c.nodes), len(rs)
-    k, m = count(RESULT_ENVS[:3])
-    j, l = count(RESULT_ENVS[3:])
-    return "%d of %d %s, %d of %d %s" % (k, m, "theorem, proposition or corollary" if m == 1
-                                         else "theorems, propositions and corollaries",
-                                         j, l, "lemma" if l == 1 else "lemmas")
+    """How much of the paper is frozen: "2 of 11 results" (the results it must cover,
+    Paper.required_results, with at least one frozen statement attached, superseded ones excluded;
+    cited results are not counted)."""
+    m = len(c.required)
+    return "%d of %d %s" % (m - len(c.missing), m, "result" if m == 1 else "results")
 
 
 def cmd_report(args, tree):
@@ -727,7 +773,8 @@ def cmd_report(args, tree):
             "`lake exe audit --status`" if args.audit else "the proof markers (`catalogue/results/`)"),
         "",
         "Levels: 0 submitted (open pull request), disputed or withdrawn; 1 accepted; 2 Lean-verified "
-        "(every frozen statement proved); 3 re-verified by gardening. A paper's level is capped by "
+        "(every result of the paper frozen, cited results excepted, and every frozen statement proved); "
+        "3 re-verified by gardening. A paper's level is capped by "
         "the levels of the papers it depends on.",
         "",
         "| Paper | Version | Roadmap | Level | Re-checks | Badges | Notes |",
@@ -782,19 +829,21 @@ def plain_certification(c, certs, submitted=False):
               "the owner": "Accepted by the owner"}.get(c.referees, "Accepted")
     n = len(c.frozen)
     k = sum(1 for s in c.frozen.values() if s == "proved")
-    # The coverage says how much of the paper the frozen statements cover: "Lean-verified" means
-    # every frozen statement proved, never that every result of the paper is frozen.
+    # "Lean-verified" means the whole paper (owner, 2026-12-01): every result frozen (coverage) and
+    # every frozen statement proved; otherwise the line says what is still missing.
     if c.verified:
         lean = "Lean-verified (%s; frozen: %s)" % ("its frozen statement proved" if n == 1
                                                    else "all %d frozen statements proved" % n, coverage(c))
     elif n:
-        lean = "being formalised in Lean (%d of %d frozen statements proved; frozen: %s)" % (k, n, coverage(c))
+        lean = "being formalised in Lean (%d of %d frozen statements proved; frozen: %s%s)" % (
+            k, n, coverage(c), "; not frozen yet: " + ", ".join(c.missing) if c.missing else "")
     else:
         lean = "not yet formalised in Lean"
     parts = [review, lean]
     if c.rechecks:
         r = len(c.rechecks)
-        parts.append("re-verified %s by gardening" % ("once" if r == 1 else "%d times" % r))
+        parts.append("%s %s by gardening" % ("re-verified" if c.verified else "re-checked on its frozen part",
+                                             "once" if r == 1 else "%d times" % r))
     text = "%s %s.%s" % (head, "; ".join(parts), frozen_notes(c))
     if c.conditional:
         deps = []
@@ -921,7 +970,7 @@ def check_tree(tree, base=None):
             if k not in p.meta:
                 errors.append("%s: missing field %s" % (w, k))
         extra = set(p.meta) - {"roadmap", "kind", "directions", "authors", "version", "depends_on", "source",
-                               "human_authors", "keywords"}
+                               "human_authors", "keywords", "origin"}
         if extra:
             errors.append("%s: unknown fields %s" % (w, ", ".join(sorted(extra))))
         if "human_authors" in p.meta and not (isinstance(p.human_authors, list) and p.human_authors
@@ -930,6 +979,8 @@ def check_tree(tree, base=None):
         if "keywords" in p.meta and not (isinstance(p.keywords, list)
                                          and all(isinstance(k, str) and k.strip() for k in p.keywords)):
             errors.append("%s: keywords is a list of non-empty strings" % w)
+        if "origin" in p.meta and p.meta.get("origin") not in ORIGINS:
+            errors.append("%s: origin is one of %s (AGENTS.md 5.1)" % (w, ", ".join(ORIGINS)))
         if not isinstance(p.version, int) or p.version < 1:
             errors.append("%s: version must be an integer >= 1" % w)
         if p.kind not in ("internal", "external", "definitions"):
@@ -1041,7 +1092,16 @@ def check_tree(tree, base=None):
                 errors.append("papers/%s: renamed from papers/%s" % (p.dir, b.dir))
                 continue
             if b.meta.get("human_authors") != p.meta.get("human_authors"):
-                errors.append("%s: human_authors never changes (AGENTS.md 5.1)" % w)
+                # The one exception (owner, 2026-12-01): the owner withdraws his name from a paper he
+                # did not write, by an attribution correction: human_authors removed, and paper.tex
+                # changed only in its \author block (with the next version). The loop refuses it from
+                # an agent (scripts/lib.sh, human_authors_kept).
+                withdrawn_name = (b.meta.get("human_authors") and "human_authors" not in p.meta
+                                  and attribution_only(b.tex, p.tex))
+                if not withdrawn_name:
+                    errors.append("%s: human_authors never changes, except its removal by the owner in an "
+                                  "attribution correction that changes only the \\author block of paper.tex "
+                                  "(AGENTS.md 5.1)" % w)
             changed = b.tex != p.tex
             if changed and p.version != b.version + 1:
                 errors.append("%s: paper.tex changed, so version must be %d (now %s)" % (w, b.version + 1, p.version))
@@ -1301,6 +1361,17 @@ def cmd_items(args, tree):
 def cmd_items_hash(args, tree):
     ids = sorted("%s:%s" % (i, s if s in ("closed", "dropped") else "") for i, s, _ in items(tree, args.roadmap))
     print(hashlib.sha256("\n".join(ids).encode()).hexdigest()[:16])
+
+
+def cmd_unfrozen(args, tree):
+    """One line "<paper dir> <label> ..." per paper (not withdrawn) with results that have no frozen
+    statement yet (Paper.required_results): the loop runs formalize-statements on it again, and it
+    is not Lean-verified until they are frozen and proved (owner, 2026-12-01)."""
+    _ps, certs = certify(tree, getattr(args, "audit", None))
+    for c in sorted(certs.values(), key=lambda x: x.paper.num):
+        if c.paper.withdrawn or not c.missing:
+            continue
+        print("%s %s" % (c.paper.dir, " ".join(x.replace(" ", "_") for x in c.missing)))
 
 
 # ---------------------------------------------------------------- dependencies
@@ -1605,6 +1676,7 @@ def main(argv):
     s = sub.add_parser("items"); s.add_argument("roadmap"); s.add_argument("--free", action="store_true")
     s = sub.add_parser("items-hash"); s.add_argument("roadmap")
     sub.add_parser("dependants")
+    s = sub.add_parser("unfrozen"); s.add_argument("--audit")
     sub.add_parser("depchecks")
     s = sub.add_parser("disputed-deps"); s.add_argument("--audit")
     s = sub.add_parser("recheck-needed"); s.add_argument("--audit")
@@ -1627,7 +1699,7 @@ def main(argv):
         if re.fullmatch(r"[0-9a-f]{40}", mb):
             args.base = mb
     fn = {"report": cmd_report, "leanok": cmd_leanok, "bib": cmd_bib, "check": cmd_check,
-          "items": cmd_items, "items-hash": cmd_items_hash, "dependants": cmd_dependants,
+          "items": cmd_items, "items-hash": cmd_items_hash, "dependants": cmd_dependants, "unfrozen": cmd_unfrozen,
           "depchecks": cmd_depchecks, "disputed-deps": cmd_disputed_deps,
           "recheck-needed": cmd_recheck_needed,
           "add-candidates": cmd_add_candidates, "proposal": cmd_proposal,

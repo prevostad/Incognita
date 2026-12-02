@@ -30,23 +30,23 @@ You **revise a paper** of the Incognita repository. Five situations (task.md say
 - `papers/<P>/`: **read `notebook/NOTEBOOK.md` first**, then `paper.tex`, `DOSSIER.md`,
   `refs.bib`, `META.toml`, `errata.md`, `statement-corrections.md`.
 - The roadmap, its KNOWN.md (path in task.md), `literature/notes/`; `AGENTS.md` §5, §6.6, §7;
-  `docs/writing.md` (the reader, the structure, the criteria W1–W18 behind R and P defects; §2–2a: the house style, modelled on the owner's paper arXiv:2610.21582, which you read).
+  `docs/writing.md` (the reader, the structure, the criteria W1–W18 behind unclear and style defects; §2–2a: the house style, modelled on the owner's paper arXiv:2610.21582, which you read).
 
 ## Steps
 
 1. **Conflict with `main`**: `git rebase origin/main`; resolve conflicts in favour of `main` outside
    `papers/<P>/`; `git rebase --continue` (or `git rebase --abort`, and say so).
 2. **Build failure**: fix it from `ci-log.txt`.
-3. **Referee reports**: address every defect of the latest report of each referee, G first, then L
-   and R, then P. An accepted paper keeps no error: every G, L and R must be fixed (or disputed
-   with an argument), P defects are fixed in passing.
-   - G: close the gap (a corrected argument, a new lemma). If the step is false, change the
+3. **Referee reports**: address every defect of the latest report of each referee, `gap` first, then `error`
+   and `unclear`, then `style`. An accepted paper keeps no error: every `gap`, `error` and `unclear` must be fixed (or disputed
+   with an argument), `style` defects are fixed in passing (and all of them when the verdict is `major` for style accumulation).
+   - `gap`: close the gap (a corrected argument, a new lemma). If the step is false, change the
      statement (an extra hypothesis, a weaker constant) and say so plainly in the main results and
      their Scope remark: a changed statement is a new claim, checked again.
-   - R (readability, `docs/writing.md` §4): restructure as the report asks (an introduction, a
+   - `unclear` (readability, `docs/writing.md` §4): restructure as the report asks (an introduction, a
      proof overview, definitions before use, the process material moved to `DOSSIER.md`…). One
-     round is enough for R defects: do it fully now.
-   - L, P: fix them.
+     round is enough for `unclear` defects: do it fully now.
+   - `error`, `style`: fix them.
    - A defect you believe wrong: do not obey it; answer with a mathematical argument in the notebook
      and in the summary.
    - **On a presentation revision**, never change the mathematical content of a node: the same

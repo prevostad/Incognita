@@ -119,7 +119,7 @@ closest published result; detail the hard step more than the easy ones.
   proof follows the roadmap's proof route when it gives one); `kind = "definitions"` for a setting
   paper (definitions matching the roadmap's Definitions section, their basic properties, a witness
   and an exclusion for each, and the relations the roadmap asks for).
-- `META.toml`: `authors` is your model id (from task.md), `version = 1`, `depends_on` the library
+- `META.toml`: `authors` is your model id (from task.md), `origin = "A"` (AGENTS.md §5.1), `version = 1`, `depends_on` the library
   results you use (empty list if none), `directions` the items served (D, F or C).
 - `papers/library.bib` is generated, never committed: run `python3 scripts/certify.py bib` before
   compiling (it writes the keys `INC-P<nnn>`), and `python3 scripts/certify.py check --base

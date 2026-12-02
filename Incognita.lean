@@ -27,6 +27,7 @@ public import Incognita.BatchedBandits.HY.Ranks
 public import Incognita.BatchedBandits.HY.Ranks.XOne
 public import Incognita.BatchedBandits.HY.Run
 public import Incognita.BatchedBandits.HY.Structure
+public import Incognita.BatchedBandits.HY.XSup
 public import Incognita.BatchedBandits.HY.XSup.BlockNet
 public import Incognita.BatchedBandits.HY.XSup.Nets
 public import Incognita.BatchedBandits.HighBatches
@@ -61,6 +62,7 @@ public import Incognita.P000.InfoModel
 public import Incognita.P000.LowerBound
 public import Incognita.P000.Witnesses
 public import Incognita.P002.Criteria
+public import Incognita.P002.NoGain
 public import Incognita.P002.Order
 public import Incognita.P002.TV
 public import Incognita.P002.Threshold
@@ -92,8 +94,10 @@ public import Incognita.TransferBandits.Examples
 public import Incognita.TransferBandits.LMLHistory
 public import Incognita.TransferBandits.LawDrift
 public import Incognita.TransferBandits.LawDriftChecks
+public import Incognita.TransferBandits.LawDriftCompact
 public import Incognita.TransferBandits.LawDriftMean
 public import Incognita.TransferBandits.LawDriftOrder
+public import Incognita.TransferBandits.LawDriftProj
 public import Incognita.TransferBandits.LawDriftReach
 public import Incognita.TransferBandits.LawDriftTV
 public import Incognita.TransferBandits.LawTransferAlgorithm

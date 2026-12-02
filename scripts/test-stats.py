@@ -137,7 +137,7 @@ with tempfile.TemporaryDirectory() as t:
     write(os.path.join(fx, "checks", "b" * 40 + ".json"),
           json.dumps({"check_runs": [dict(run, completed_at="2026-11-15T10:30:00Z")]}))
     c1 = [comment("referee-scope", "Verdict: major\n\n| ID | Class | Node | Step | Defect | Fix |\n|---|---|---|---|---|---|\n"
-                  "| SC1.1 | G | sec:intro | claim | x | y |\n| SC1.2 | P | sec:x | s | x | y |\n", "2026-11-14T11:00:00Z"),
+                  "| SC1.1 | G | sec:intro | claim | x | y |\n| SC1.2 | P | sec:x | s | x | y |\n\n---\n:robot: `gemini-4-neon-high` (role `referee-scope`)\n", "2026-11-14T11:00:00Z"),
           comment("referee-proofs", "Verdict: minor\n\n| PF1.1 | L | lem:a | 2 | x | y |\n", "2026-11-14T11:10:00Z"),
           comment("revise", "Revision round 1 of 4: pushed.", "2026-11-14T12:00:00Z"),
           comment("referee-scope", "Verdict: accept\n\n| Criterion | State | Summary |\n|---|---|---|\n"
@@ -212,6 +212,11 @@ with tempfile.TemporaryDirectory() as t:
     d = S.collect(repo, fx)
     p, q, f, c = d["production"], d["quality"], d["formalisation"], d["cost"]
     ok("github read from the fixtures", d["github"]["available"] and d["github"]["report_issue"] == 9)
+    ru = d["reuse"]
+    ok("reuse: every paper on main, its origin (unknown without the field), citations both ways",
+       set(ru["papers"]) == {"P001", "P002"} and all(v["origin"] == "unknown" for v in ru["papers"].values())
+       and ru["edges"] == sum(len(v["depends_on"]) for v in ru["papers"].values())
+       and all(k in ru["papers"][q]["cited_by"] for k, v in ru["papers"].items() for q in v["depends_on"] if q in ru["papers"]))
     ok("production: agents' and owner's papers only (no fork, no other account)",
        p["written"] == 3 and p["accepted"] == 1 and p["rejected"] == 1 and p["in_review"] == 1 and p["by"]["owner"]["rejected"] == 1)
     ok("production: days to acceptance, revision rounds",
@@ -222,8 +227,72 @@ with tempfile.TemporaryDirectory() as t:
        and q["referee_verdicts"]["referee-proofs"] == {"major": 1, "accept": 1})
     ok("quality: first-round verdicts", q["referee_first_round"]["referee-scope"] == {"major": 1, "reject": 1})
     ok("quality: defects by class, each ID once, not the table of previous defects",
-       q["defects"]["referee-scope"] == {"F": 1, "G": 1, "L": 0, "R": 0, "P": 2}
-       and q["defects"]["referee-proofs"]["L"] == 1)
+       q["defects"]["referee-scope"] == {"fatal": 1, "gap": 1, "error": 0, "unclear": 0, "style": 2}
+       and q["defects"]["referee-proofs"]["error"] == 1)
+    ok("quality: defects by refereeing round",
+       q["defects_by_round"]["referee-scope"]["1"] == {"fatal": 1, "gap": 1, "error": 0, "unclear": 0, "style": 1}
+       and q["defects_by_round"]["referee-scope"]["2"]["style"] == 1)
+    ok("quality: every defect kept with its pull request, round, referee_model and criteria",
+       len(q["defects_detail"]) == 5
+       and all(set(x) == {"pr", "paper", "referee", "round", "referee_model", "id", "class", "criteria"}
+               for x in q["defects_detail"])
+       and q["defects_detail"][0]["referee_model"] == "gemini-4-neon-high"
+       and q["defects_detail"][2]["referee_model"] is None)
+    # 2026-12-01: classes as words (old letters still read), 7-column Criterion first, legacy 6-column fallback
+    ok("defects: old letters and new words", S.defect_class("G") == "gap" and S.defect_class("unclear") == "unclear"
+       and S.defect_class("Style") == "style" and S.defect_class("X") is None)
+    ok("defects: 7-column Criterion column and legacy 6-column fallback (Fix column never overrides Named criterion)",
+       S.defect_criteria(" W6, W17 | sec:a | s | symbols reused | fix |") == ["W6", "W17"]
+       and S.defect_criteria(" Bibliography | sec:a | s | missing key | fix per W14 |") == ["Bibliography"]
+       and S.defect_criteria(" sec:a | W6, W17 | symbols reused | fix |") == ["W6", "W17"]
+       and S.defect_criteria(" sec:a | step 2 | Bibliography: a key is missing | add it (see W14) |") == ["Bibliography"]
+       and S.defect_criteria(" lem:a | 2 | Ready for Lean: quantifiers | x |") == ["Ready for Lean"]
+       and S.defect_criteria(" sec:a | s | x | y |") == ["unspecified"])
+    rows = ("Verdict: major\n\n"
+            "| SC1.1 | unclear | W16 | sec:a | s | no curves | add |\n"
+            "| SC1.2 | gap | Novelty | lem:b | 3 | already known in part | compare |\n")
+    ok("defects: a report in the new 7-column format", [(i, S.defect_class(c), S.defect_criteria(r)) for i, c, r in S.DEFECT.findall(rows)]
+       == [("SC1.1", "unclear", ["W16"]), ("SC1.2", "gap", ["Novelty"])])
+    # What formalisation finds (AGENTS.md 6.6, 2026-12-02): the section `## Paper issues`
+    body = ("## Results\nx\n\n## Paper issues\n\n| Label | Type | Where | What | How handled |\n|---|---|---|---|---|\n"
+            "| lem:a | missing hypothesis | paper | n ≥ 1 | E1 |\n| prop:b | degenerate case | formalisation | n = 0 | SC1 |\n"
+            "| thm:c | typo | paper | x | y |\n\n## Quality pass\n| a | b | c |\n")
+    ok("paper issues: rows, types, places; the next section is not read",
+       S.paper_issues(body) == [("lem:a", "missing hypothesis", "paper"), ("prop:b", "degenerate case", "formalisation"),
+                                ("thm:c", "other", "paper")])
+    ok("paper issues: None. (even before a footer) is [], prose/bullets are malformed, absent is None",
+       S.paper_issues("## Paper issues\nNone.\n\n---\n:robot: `opus`\n") == []
+       and S.paper_issues("## Paper issues\n\n- lem:a: missing hypothesis\n") == "malformed"
+       and S.paper_issues("## Paper issues\n\n| Label | Type | Where |\n|---|---|---|\n") == "malformed"
+       and S.paper_issues("## Results\nx\n") is None)
+    ok("paper issues: counted per Lean/garden PR (including fix-pr comments; fixtures have no section: unknown)",
+       sum(q["paper_issues"]["prs"].values()) == q["paper_issues"]["prs"]["unknown"] > 0
+       and set(q["paper_issues"]["prs"]) == {"none", "some", "malformed", "unknown"}
+       and set(q["paper_issues"]["by_type"]) == {"paper", "formalisation", "unknown"})
+    # fix-pr comment adding Paper issues overrides an initial "None." in the PR body, and garden PRs are counted
+    q_fix = S.quality(
+        [S.pr_record(pr(20, "prove", "P001-alpha", "P001: lem:a", "agent/prove-20", extra="\n\n## Paper issues\nNone.\n")),
+         S.pr_record(pr(21, "garden", "P001", "Garden: P001", "agent/garden-21",
+                        extra="\n\n## Paper issues\nI noticed a gap in lem:b\n"))],
+        {20: S.trusted([comment("fix-pr", "Fixed.\n\n## Paper issues\n| lem:a | missing hypothesis | paper | n>=1 | E1 |\n", "2026-12-02T10:00:00Z")]),
+         21: []})["paper_issues"]
+    ok("paper issues: fix-pr comments and garden PRs counted; malformed never counted as none",
+       q_fix["prs"] == {"none": 0, "some": 1, "malformed": 1, "unknown": 0}
+       and q_fix["by_type"]["paper"]["missing hypothesis"] == 1)
+    # The verdict check shared with scripts/agent.sh (lib.sh enforce_referee_verdict)
+    acc = "".join("| SC1.%d | style | W%d | a | s | d | f |\n" % (k, k) for k in range(1, 6))
+    ok("verdict-check: raised only, never lowered; fatal, blocking rows, style accumulation once (even if declared major)",
+       S.enforce_verdict("Verdict: accept\n| SC1.1 | fatal | Novelty | a | s | d | f |\n", "referee-scope", "accept", True)[0] == "reject"
+       and S.enforce_verdict("| PF1.1 | gap | Correctness | a | s | d | f |\n", "referee-proofs", "accept", True)[0] == "major"
+       and S.enforce_verdict("| SC1.1 | style | W1 | a | s | d | f |\n", "referee-scope", "major", True) == ("major", "")
+       and S.enforce_verdict(acc, "referee-scope", "accept", True)[0] == "major"
+       and "style accumulation" in S.enforce_verdict(acc, "referee-scope", "accept", True)[1]
+       and S.enforce_verdict(acc, "referee-scope", "major", True)[0] == "major"
+       and "style accumulation" in S.enforce_verdict(acc, "referee-scope", "major", True)[1]
+       and S.enforce_verdict(acc, "referee-scope", "major", False) == ("major", "")
+       and S.enforce_verdict(acc, "referee-scope", "accept", False) == ("accept", "")
+       and S.enforce_verdict(acc, "referee-proofs", "accept", True) == ("accept", "")
+       and S.enforce_verdict("## Previous defects\n| SC1.1 | gap | Novelty | a | s | d | f |\n", "referee-scope", "accept", True) == ("accept", ""))
     ok("quality: rubric verdicts by rubric, in Tau Ceti's order",
        list(q["rubric_verdicts"]) == ["correctness", "reuse"]
        and q["rubric_verdicts"]["reuse"] == {"approve": 1, "request_changes": 0, "block": 1})
@@ -267,10 +336,55 @@ with tempfile.TemporaryDirectory() as t:
        and ms["P001"]["usd_total"] == 25.75 and ms["P001"]["usd_to_verification"] is None
        and ms["P002"]["verified_at"] == "2026-11-18 12:00:00" and ms["P002"]["usd_to_verification"] == 2.0)
     ok("models: by session, older events unrecorded",
-       c["by_model"]["sonnet"] == {"sessions": 1, "seconds": 100, "usd": 2.0} and c["by_model"]["unrecorded"]["sessions"] == 8)
+       c["by_model"]["sonnet"] == {"sessions": 1, "seconds": 100, "usd": 2.0, "unpriced": 0,
+                                   "tokens": {"in": 0, "cached": 0, "out": 0}}
+       and c["by_model"]["unrecorded"]["sessions"] == 8)
     ok("models: the parser reads both forms", S.session("ok pr #1 (turns 2, 100s, $2, model opus)")[4] == "opus"
        and S.session("fail x (exit 1, 30s, model claude-opus-5-5)")[4] == "claude-opus-5-5"
        and S.session("ok pr #1 (turns 2, 100s, $2)")[3:] == (2.0, None))
+    # ---- 2026-12-01: an unknown cost (pre-#139 Gemini, unlisted model, or no report) is never $0;
+    # Gemini sessions with recorded transcript tokens are priced at API equivalent via API_PRICING.
+    ok("cost: a session that ended without a report is unpriced", c["by_role"]["review-pr"]["unpriced"] == 1
+       and c["per_night"]["2026-11-16"]["unpriced"] == 1 and c["unpriced"] == 1)
+    gem = "ok verdict approve https://x (turns 15, 368s, $?, model gemini-4-neon-high, tokens in 265676 cached 1164812 out 16991, rev 123456789abc)"
+    gem_cut = "skip deadline-cut (exit 124, 3600s, model gemini-4-neon-medium, tokens in 100000 cached 500000 out 10000, rev 123456789abc)"
+    gem_old = "ok x (turns 1, 135s, $?, model gemini-4-neon)"
+    gem_unk = "ok x (turns 5, 200s, $?, model gemini-9-future, tokens in 100000 cached 0 out 10000)"
+    exp_gem_usd = (265676 * 3.00 + 1164812 * 0.15 + 16991 * 15.00) / 1_000_000.0
+    exp_cut_usd = (100000 * 3.00 + 500000 * 0.15 + 10000 * 15.00) / 1_000_000.0
+    ok("agy: parser reads tokens, rev, and estimates API-equivalent USD (including cut sessions)",
+       S.session(gem)[1:] == (15, 368, None, "gemini-4-neon-high")
+       and S.session_tokens(gem) == {"in": 265676, "cached": 1164812, "out": 16991}
+       and S.session_rev(gem) == "123456789abc"
+       and S.session_tokens(gem_cut) == {"in": 100000, "cached": 500000, "out": 10000}
+       and S.session_rev(gem_cut) == "123456789abc"
+       and S.session_tokens("ok pr #1 (turns 2, 100s, $2, model opus)") is None
+       and abs(S.estimate_usd("gemini-4-neon-high", S.session_tokens(gem)) - exp_gem_usd) < 1e-9
+       and abs(S.estimate_usd("gemini-4-carbon-high", {"in": 1_000_000, "cached": 0, "out": 0}, "2026-11-30 23:59:59") - 2.00) < 1e-9
+       and abs(S.estimate_usd("gemini-4-carbon-high", {"in": 1_000_000, "cached": 0, "out": 0}, "2026-12-01 00:00:00") - 4.00) < 1e-9
+       and abs(S.estimate_usd("gemini-4-argon", {"in": 1_000_000, "cached": 0, "out": 0}, "2026-11-30") - 2.00) < 1e-9
+       and abs(S.estimate_usd("gemini-4-argon", {"in": 1_000_000, "cached": 0, "out": 0}, "2026-12-01") - 4.00) < 1e-9
+       and S.estimate_usd("gemini-9-future", S.session_tokens(gem_unk)) is None
+       and S.session(gem_old)[3] is None)
+    gc = S.cost([("2026-12-01", "2026-12-01 10:00:00", "task", "review-pr", "7", gem, "events"),
+                 ("2026-12-01", "2026-12-01 10:30:00", "task", "prove", "P001-a", gem_cut, "events"),
+                 ("2026-12-01", "2026-12-01 10:45:00", "task", "review-pr", "7", gem_old, "events"),
+                 ("2026-12-01", "2026-12-01 10:50:00", "task", "review-pr", "7", gem_unk, "events"),
+                 ("2026-12-01", "2026-12-01 11:00:00", "task", "review-pr", "7",
+                  "ok verdict approve https://x (turns 4, 100s, $1.5, model opus)", "events")], [], {}, {})
+    ok("agy: priced Gemini sessions add API-equivalent USD; old/unlisted stay unpriced",
+       gc["usd"] == round(1.5 + exp_gem_usd + exp_cut_usd, 2)
+       and gc["unpriced"] == 2
+       and gc["by_model"]["gemini-4-neon-high"]["unpriced"] == 0
+       and gc["by_model"]["gemini-4-neon-high"]["usd"] == round(exp_gem_usd, 2)
+       and gc["by_model"]["gemini-4-neon-high"]["tokens"]["in"] == 265676
+       and gc["by_model"]["gemini-4-neon-medium"]["unpriced"] == 0
+       and gc["by_model"]["gemini-4-neon-medium"]["usd"] == round(exp_cut_usd, 2)
+       and gc["by_model"]["gemini-4-neon"]["unpriced"] == 1
+       and gc["by_model"]["gemini-9-future"]["unpriced"] == 1)
+    ok("agy: the cell never shows an unknown cost as $0",
+       S.cost_cell(0, 3) == "unpriced (3)" and S.cost_cell(1.5, 1) == "$1.50 + 1 unpriced" and S.cost_cell(2, 0) == "$2.00"
+       and S.cost_cell(None, None) == "–" and S.tokens_cell(gc["by_model"]["gemini-4-neon-high"]["tokens"]) == "0.27M (+1.16M cached) / 0.02M")
     log = os.path.join(t, "night.log")
     write(log, "2026-11-16 20:00:00 == session: write-paper BB, model opus, 14000s\n"
                "2026-11-16 21:30:00 == session: referee-scope 1, model sonnet, 3600s, PR #1 head abc\n")

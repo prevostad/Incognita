@@ -1,4 +1,4 @@
-Reviewed by owner: 2026-11-14 (approved in a conversation with Claude; the entries were written by an agent from the published literature and were not checked one by one by the owner)
+Reviewed by owner: 2026-11-14 (approved in a conversation with Claude; the entries were written by an agent from the published literature and were not checked one by one by the owner). Entries K72–K156 (sections G–L, 2026-12-01) are not yet reviewed by the owner.
 
 # KNOWN: roadmap StochasticBandits
 
@@ -322,7 +322,9 @@ not exhaustive: search the literature that cites these sources before claiming n
   Algorithm 1 of [LS17] (warm-up of length $d\log^{1/2}n$, success phase, recovery phase running UCB;
   horizon-dependent) satisfies $\limsup_n R_\theta(n)/\log n\le c(\mathcal A,\theta)$ for all $\theta$
   [LS17, Theorem 10]. — *Source:* [LS17, Theorem 10] (arXiv v1; algorithm not transcribed). —
-  *Settles:* K25 is attained for finite linear bandits.
+  *Settles:* K25 is attained for finite linear bandits. *Caveat (2026-12-01):* [L23] states that [LS17, Theorem 8] (a
+  concentration result used in its analysis) is wrong, and that the main theorem remains true with
+  adjustments (K79); do not build on LS17's concentration theorem.
 - **K28.** [published] **Saddle-point algorithms.** For one-parameter exponential-family arms and
   regular structures ([DSK20, Assumption 1], or Assumption 7 of its appendix, not read), the
   structure-adaptive algorithm of [DSK20] (an explore-or-exploit test as in OSSB; exploration plays a
@@ -549,6 +551,1208 @@ empirical mean, $\hat\nu_a(t)$ the empirical law, $\log^+ := \max(\log,0)$.
   [JZ20, Section 3] (K30); IDS [KLVS21, (3) and Algorithm 1] (K31); Robust-UCB [BCL13, Section 2]
   (K18); the kurtosis algorithm [L17, Section 2] (K19). A paper using one of them transcribes it from
   the source and records what it read.
+
+## Sections G–L of the roadmap (added 2026-12-01)
+
+Written on 2026-12-01 by six agents (Claude Opus 5.5), one per section G–L of [ROADMAP.md](ROADMAP.md),
+from the published literature only, each result read in its source as recorded in [SOURCES.md](SOURCES.md)
+(section "Works read for sections G–L"). **Not yet reviewed by the owner.** Parts that could not be read
+reliably are marked "(to be checked)"; a remark of the reviewing agent that is not in a source says so.
+Keys not yet in `literature/bibliography.json` are listed in SOURCES.md with their full reference.
+
+### G. Structured bandits with infinitely many arms, generalized linear, kernel and Lipschitz bandits
+
+#### Linear bandits on infinite (continuous) action sets
+
+- **K72.** [published] **Polytopes versus curved action sets: the gap decides between polylog and
+  $\sqrt T$.** Stochastic linear bandits with a compact decision set $D\subset\mathbb R^n$ and bounded or
+  sub-Gaussian noise. Let $E$ be the set of extremal points of $D$ and
+  $\Delta := \inf_{x\in E^-}(\text{gap of }x)$ the gap between the best and the second-best extremal
+  point ($\Delta>0$ for a polytope or a finite set, $\Delta = 0$ for a ball) [DHK08, Section 3.2].
+  If $\Delta>0$, ConfidenceBall$_2$ has regret $O(n^2\Delta^{-1}\log^3T)$ with high probability for
+  all large $T$, ConfidenceBall$_1$ (playing extremal points only) $O(n^3\Delta^{-1}\log^3T)$
+  [DHK08, Theorem 1]; OFUL improves this to
+  $O\big((\log(1/\delta)+d\log n)^2/\bar\Delta_n\big)$ with probability $\ge 1-\delta$, $\bar\Delta_n$
+  the smallest gap up to round $n$ [AYPS11, Section 5.2, Theorem 5] (display to be checked). If
+  $\Delta = 0$ no polylogarithmic problem-dependent bound is possible in general: on
+  $D_n = (S^1)^{n/2}$ (product of circles) with $\theta$ uniform on $D_n/n$ and $\pm1$ rewards, every
+  algorithm has Bayesian regret $\ge \frac1{10}n\sqrt T$ for every $T$ [DHK08, Section 3.3, Theorem 3].
+  — *Source:* [DHK08, Sections 3.2–3.3, Theorems 1, 3]; [AYPS11, Section 5.2, Theorem 5]. —
+  *Settles:* the order in $T$ of the problem-dependent regret on polytopes ($\log T$ up to powers)
+  versus curved sets ($\sqrt T$), not the constants.
+- **K73.** [published] **Unit sphere and strongly convex action sets: $\Theta(r\sqrt T)$, and a
+  phase-based policy.** Arms on the unit sphere $U_r\subset\mathbb R^r$, $r\ge2$, standard normal noise:
+  if $Z\sim\mathcal N(0,I_r/r)$, every policy has Bayes risk $\ge 0.006\,r\sqrt T$ for $T\ge r^2$, hence
+  for every policy and $T\ge r^2$ some $z$ has regret $\ge 0.006\,r\sqrt T$ [RT10, Theorem 2.1] (a
+  Bayesian/minimax bound, not a bound at each fixed $z$). For compact sets with the SBAR($J$)
+  property (equivalently strongly convex: intersections of balls of radius $J$; the ball and
+  ellipsoids qualify), the explore-then-greedy phase policy PEGE has
+  $\mathrm{Regret}(z,T)\le a_1(\|z\|+1/\|z\|)\,r\sqrt T$ for every $z\ne0$ and $T\ge r$, $a_1$ depending on
+  the noise and $J$ only [RT10, Section 3, Theorem 3.1]; for general compact sets an
+  uncertainty-ellipsoid policy has regret $O(r\sqrt T\log^{3/2}T)$ [RT10, Theorem 4.1]. — *Source:*
+  [RT10, Abstract, Theorems 2.1, 3.1, 4.1] (arXiv v2). — *Settles:* the $\sqrt T$ order on
+  curved sets for every fixed $z$ (upper bound) and in the worst case (lower bound).
+- **K74.** [published] **Ellipsoids: locally asymptotically minimax regret, a non-optimistic
+  algorithm.** Action set the ellipsoid $\lbrace x : \|x-c\|_{A^{-1}}\le1\rbrace$, $\sigma^2$-sub-Gaussian
+  noise, horizon known. Lower bound: for every algorithm, $B>0$, $T\ge1$ and every $\theta$ with
+  $\|\theta\|_A = B$, some $\theta'$ with $\|\theta'\|_A = B$ in a neighbourhood of $\theta$ shrinking
+  with $T$ has $R_T(\theta')\ge\min(\sigma d\sqrt T/16,\ BT/4)$ [ZHC25, Theorem 2.1] (constants
+  as read in a text extraction, to be checked). Upper bound: the explore-explore-then-commit
+  algorithm E2TC (a sequential estimate of $\theta$, then ETC informed by it; time
+  $O(dT+d^2\log(T/d)+d^3)$, memory $O(d^2)$) has, on a centred ellipsoid,
+  $R_T(\theta) = O\big(\min(\sigma d\sqrt T+d\|\theta\|_A,\ \|\theta\|_A T)\big)$ for every $\theta$ and $T$
+  [ZHC25, Theorem 3.1, Corollary 3.1], with a leading term $6\sigma d\sqrt T$ in Theorem 3.1
+  (display to be checked); extension to non-centred ellipsoids [ZHC25, Theorem 3.2]. Open
+  (authors): whether the structure of E2TC adapts to other structured problems [ZHC25, Section 5].
+  — *Source:* [ZHC25, Sections 1.2, 2, 3, 5, Theorems 2.1, 3.1, 3.2, Corollary 3.1] (arXiv v2,
+  6 Nov 2026, which fixes the parametrization of the alternatives in the COLT 2025 version). —
+  *Settles:* the problem-dependent (local minimax) order on ellipsoids, up to a universal constant
+  (ratio of the explicit constants about $96$ as read); not the exact constant.
+- **K75.** [published] **Curved action sets force $\sqrt n$ exploration.** If the action set is a
+  $C^2$ level surface whose Hessian is constant and positive definite near the unique optimal action
+  for $\theta$ (LCH surface, e.g. any ellipsoid), every algorithm with expected regret $O(\sqrt n)$
+  (polylogarithmic factors ignored; the uniformity over instances of this assumption is not
+  explicit in the statement read) has $\lambda_{\min}(\mathbb E\sum_{s\le n}A_sA_s^\top)\ge\gamma\sqrt n$ for
+  all $n\ge n_0$ [BGCG23, Definition 2.1, Theorem 2.2]; for a positive definite but non-constant
+  Hessian, growth $n^s$ for some $s\in(0,1/2]$ [BGCG23, Definition 3.1, Theorem 3.3]. Contrast with
+  $\liminf_n\lambda_{\min}(\bar G_n)/\log n>0$ for finite action sets (K25). — *Source:* [BGCG23,
+  Abstract, Sections 2–3, Theorems 2.2, 3.3] (arXiv v3). — *Settles:* on curved sets the
+  information collected is polynomial, so no Graves–Lai-type $\log T$ theory applies.
+
+#### Finite-time instance optimality, generalized linear and kernel bandits
+
+- **K76.** [published] **Finite-time Graves–Lai optimality for general classes, including linear
+  and generalized linear bandits.** For a model class with Graves–Lai coefficient
+  $\mathrm{glc}(\mathcal M,M)$ (the constant $C(\nu;\mathcal E)$ of the conventions) and regularity
+  assumptions (smooth KL, sub-Gaussian log-likelihood ratios, parametric covering numbers, a minimum
+  gap bounded below over the class: [WF23, Assumptions 2.1–2.4]), AE$^2$ has, for all $\varepsilon>0$
+  and $T$, $\mathbb E[\mathrm{Reg}(T)]\le(1+\varepsilon)\,\mathrm{glc}\log T+O_+(\cdot)\log^{1/2}T$, the lower-order
+  term governed by the Allocation-Estimation Coefficient [WF23, Theorem 1.1, informal version of
+  Theorem 2.1]; with $\varepsilon = 1/\log^aT$ the leading constant is exact [WF23, Remark 1.2].
+  Linear bandits ($\mathcal N(\langle\theta,x\rangle,1)$, arms in the unit ball) and GLMs
+  ($\mathcal N(g(\langle\theta,x\rangle),1)$, $g$ increasing, Lipschitz, $\dot g\in[g_{\min},g_{\max}]$):
+  $\mathbb E[\mathrm{Reg}(T)]\le(1+\varepsilon)g^\star\log T+\mathrm{poly}(d,1/\varepsilon,1/\Delta_{\min},n_\star,\log\log T)\log^{6/7}T$,
+  with an extra $\mathrm{poly}(g_{\max}/g_{\min})$ for GLMs [WF23, Section 2.6, Propositions 2.4, 2.6,
+  Corollaries 2.3, 2.4] ("first result to obtain finite-time instance-optimality for generalized
+  linear models with lower-order terms polynomial in problem parameters"). Lower bound: unless
+  $\log T$ exceeds an AEC restricted to models indistinguishable on the optimal decision, no
+  algorithm is both within a factor 2 of Graves–Lai on every instance and learns an
+  $\varepsilon$-optimal allocation [WF23, Theorem 1.3, informal version of Theorem 3.2; formal version
+  not read]. — *Source:* [WF23, Sections 1–2, Theorems 1.1–1.3, Remarks 1.2, 2.2, Propositions
+  2.4, 2.6, Corollaries 2.3, 2.4] (arXiv v1 = COLT 2023). — *Settles:* first-order optimality with
+  finite-time lower-order terms for linear and GLM classes with a positive minimum gap; the
+  lower-order term is a power of $\log T$, not a second-order constant.
+- **K77.** [published] **Logistic bandits: the first-order term is $d\sqrt{T/\kappa_\star}$ on the
+  ball.** Logistic rewards $\mathrm{Bernoulli}(\mu(x^\top\theta_\star))$; $\kappa_\star(\theta_\star) := 1/\dot\mu(x_\star^\top\theta_\star)$.
+  OFULog's regret splits into a permanent term $\tilde O(d\sqrt{T/\kappa_\star})$ and a transitory term at
+  most $d^2\kappa$ in the worst case, smaller when "detrimental arms" are discarded
+  [AFC21, Theorem 1, Section 4]; on the unit ball $\mathrm{Regret}(T) = \tilde O(d\sqrt{T/\kappa_\star}+d^2\kappa)$
+  [AFC21, Theorem 3] (display to be checked). Local lower bound on the unit sphere: for every
+  $\theta_\star$ and $T\ge d^2\kappa_\star(\theta_\star)$, the minimax regret over a neighbourhood of
+  $\theta_\star$ of radius $\varepsilon_T\to0$ is $\Omega(d\sqrt{T/\kappa_\star(\theta_\star)})$ [AFC21, Theorem 2;
+  Appendix D, Corollary 2]. Open (authors): "to the best of our knowledge there exist no
+  instance-dependent lower-bounds for LogB"; whether the second-order term in $\kappa$ can be improved;
+  an efficient fully online algorithm with the same guarantee [AFC21, Sections 1, 2, 6]. —
+  *Source:* [AFC21, Sections 1–4, 6, Theorems 1–3, Appendix D] (arXiv v2 = AISTATS 2021). —
+  *Settles:* the order and the link-function factor $\kappa_\star^{-1/2}$ of the regret on the ball,
+  up to constants and logarithms.
+- **K78.** [published] **Kernel bandits: instance-dependent lower bound for $a_0$-consistent
+  algorithms.** $f$ in the RKHS ball $H_K(M)$ on $[0,1]^d$, Gaussian noise. An algorithm is
+  $a_0$-consistent over $\mathcal F$ if $\mathbb E R_n(A,f)/n^a\to0$ for all $a>a_0$, $f\in\mathcal F$
+  [SJ22, Definition 2] (GP-UCB, GP-TS, SupKernelUCB are, for Matérn kernels, with explicit $a_0$:
+  [SJ22, Remark 1]). For $\|f\|_K = (1-\epsilon)M$ and $a>a_0$, $\mathbb E R_n(A,f)\ge c\,C_f(n^{-(1-a)})$
+  for large $n$, with $C_f$ a sum over the annuli $\lbrace 2^k\epsilon_n\le f^\star-f<2^{k+1}\epsilon_n\rbrace$ of
+  packing numbers divided by $2^{k+2}\epsilon_n$ [SJ22, Definition 3, Theorem 1, Corollary 1]. An
+  algorithm (tree of partitions with GP posteriors) is $a_0$-consistent with the minimax exponent
+  $a_0 = (\nu+d)/(2\nu+d)$ and has $\mathbb E R_n = \tilde O(\tilde C_f(\cdot))$ with a different
+  ("upper") complexity [SJ22, Definition 8, Theorem 2]. Open (authors): an algorithm both minimax
+  near-optimal and instance-optimal ($\tilde O(C_f(n^{-(1-a)}))$) for Matérn kernels; tight
+  time- and $\mathcal X$-uniform confidence intervals would help [SJ22, Section 6]. The same
+  technique gives a lower bound for Lipschitz bandits [SJ22, Proposition 5]. — *Source:* [SJ22,
+  Abstract, Sections 3–4, 6, Definitions 2, 3, 8, Theorems 1, 2, Corollary 1] (arXiv v1 = ICML
+  2022). — *Settles:* the polynomial instance-dependent regret of kernel bandits is governed by
+  packing numbers of near-optimal annuli, up to polylogarithmic factors and the gap between
+  $C_f$ and $\tilde C_f$.
+- **K79.** [published] **Adaptive designs cost a $\log\det$ factor; no LIL beyond dimension one;
+  a concentration theorem of LS17 is wrong.** In continuous time ($dy_t = \langle x_t,\theta\rangle dt+dB_t$,
+  covariates adapted, known prior), the optimal risk of estimating $\langle\theta,v\rangle$ normalised by
+  $\|v\|^2_{D_n^{-1}}$ is computed exactly for a constructed instance and grows with a Bregman
+  divergence term [L23, Theorem 1] (display to be checked); for the ridge estimator it is at least
+  of order $\mathrm{Breg}(H_0,H_n)$ [L23, Theorems 3–4, Corollary 5], so the self-normalised bound
+  of [AYPS11] "cannot be improved in general", which resolves the continuous-time version of the
+  COLT 2021 open problem of Vakili et al. on kernel confidence intervals [L23, Abstract,
+  Section 5]; the discrete-time analogue is supported by experiments only [L23, Abstract].
+  Consequences stated by the author: "a law-of-the-iterated logarithm result is not possible except
+  in dimension one"; this contradicts [LS17, Theorem 8], "which has a mistake in the covering
+  argument"; the main theorem of LS17 "is still correct with some adjustments, or by using a
+  different analysis and algorithm"; the same problem affects the concentration result of Tirinzoni
+  et al. (2020) [L23, Section 1]. — *Source:* [L23, Abstract, Section 1, Theorems 1, 3, 4,
+  Corollary 5, Section 5] (COLT 2023, PMLR 195). — *Settles:* adaptive linear and kernel
+  regression cannot use dimension-free LIL-type confidence widths; any second-order analysis of
+  linear bandits must not rely on [LS17, Theorem 8] (K27 rests on LS17).
+
+#### Lipschitz, continuum-armed and $\mathcal X$-armed bandits
+
+- **K80.** [published] **Lipschitz bandits on metric spaces: tractability dichotomies.** Arms a
+  metric space $(X,D)$, payoffs in $[0,1]$ sampled i.i.d., mean $\mu$ 1-Lipschitz. The problem is
+  *$f(t)$-tractable* if some algorithm has $R(t)\le C_I f(t)$ for every instance $I$ ($C_I$
+  instance-dependent) [KSU19, Section 1, Table 1]. Either it is $f(t)$-tractable for every
+  $f\in\omega(\log t)$, or it is not $g(t)$-tractable for any $g\in o(\sqrt t)$; the former holds iff the
+  metric completion of $(X,D)$ is compact and countable [KSU19, Theorem 1.6]; on **any infinite**
+  metric space the problem is not $\log t$-tractable [KSU19, Theorem 1.7]; it is $f(t)$-tractable for
+  some $f\in o(t)$ iff the completion is compact [KSU19, Theorem 1.8]. The zooming algorithm has
+  regret $\tilde O(t^{(d+1)/(d+2)})$ at every $t$, $d$ the zooming dimension of the instance
+  [KSU19, Theorem 1.3]; per-metric optimal exponents are given by the max-min-covering dimension
+  [KSU19, Theorem 1.5, Table 1]. — *Source:* [KSU19, Abstract, Section 1 (Table 1, Theorems
+  1.3, 1.5–1.8), Section 9] (arXiv v4, merged journal version of the STOC 2008 and SODA 2010
+  papers). — *Settles:* no Graves–Lai-type $C\log T$ bound can hold for every instance on an
+  infinite metric space, and $\sqrt t$ is a barrier on uncountable compact ones.
+- **K81.** [published] **HOO: regret governed by the near-optimality dimension.** Arms a measurable
+  space with a dissimilarity $\ell$, mean payoff weakly Lipschitz around its maxima [BMSS11,
+  Assumptions A1–A2]. With $d$ the $4\nu_1/\nu_2$-near-optimality dimension (growth rate of packing
+  numbers of $\varepsilon$-optimal sets [BMSS11, Definition 5]), HOO has, for every $d'>d$,
+  $\mathbb E R_n\le\gamma\,n^{(d'+1)/(d'+2)}(\ln n)^{1/(d'+2)}$ for all $n\ge1$, $\gamma$ instance-dependent
+  [BMSS11, Theorem 6]; uniformly over environments on a space of packing dimension $D$ the same
+  rate holds with $D'>D$ [BMSS11, Theorem 12] and is optimal up to a logarithm: on a metric space
+  with packing numbers $\ge c\varepsilon^{-D}$, every strategy has $\sup\mathbb E R_n\ge\gamma(c,D)n^{(D+1)/(D+2)}$
+  for $n\ge N(c,D)$ [BMSS11, Theorem 13]. — *Source:* [BMSS11, Abstract, Section 4, Definition 5,
+  Theorems 6, 12, 13] (arXiv v2 = JMLR 2011). — *Settles:* the problem-dependent exponent (not
+  the constant) of continuum-armed regret for HOO-type algorithms.
+- **K82.** [published] **Finite Lipschitz bandits: the Graves–Lai constant and OSLB.** Arms
+  $x_1<\dots<x_K$ in $[0,1]$, Bernoulli rewards, means $L$-Lipschitz in $x$, $L$ known. For uniformly
+  good algorithms, $\liminf_T R(T)/\log T\ge C(\theta)$, the value of
+  $\min_{c\ge0}\sum_{k\in K^-}c_k(\theta^\star-\theta_k)$ s.t. $\sum_ic_iI(\theta_i,\lambda^k_i)\ge1$ for every
+  suboptimal $k$, with the most confusing vector $\lambda^k_i = \max\lbrace\theta_i,\theta^\star-L|x_k-x_i|\rbrace$
+  [MCP14, Theorem 1, (2)–(4)]. Under uniqueness of the LP solution (Assumption 1, dense set of
+  instances), OSLB($\gamma$) has, for all $T\ge1$,
+  $R(T)\le C_\gamma(\theta)(1+\varepsilon)\log T+C_1\log\log T+K^3\varepsilon^{-1}\delta^{-2}+3K\delta^{-2}$ with
+  $C_\gamma(\theta)\to C(\theta)$ as $\gamma\to0$ [MCP14, Theorem 3] (display to be checked), hence
+  asymptotic optimality up to $(1+\varepsilon)$ for every $\varepsilon$. The authors state that the lower
+  bound "is only valid for bandits with a finite set of arms, and cannot easily be generalized to
+  problems with continuous sets of arms"; for $[0,1]$ they only discretize (experiments)
+  [MCP14, Sections 3, 7]. — *Source:* [MCP14, Sections 2–5, 7, Theorems 1, 3, Assumption 1]
+  (arXiv v1, COLT 2014 format). — *Settles:* first-order optimality for finite Lipschitz bandits;
+  the second-order term ($\log\log T$ coefficient) is not determined.
+- **K83.** [published] **Lipschitz bandits on $[0,1]^d$: regret as an integral over level sets.**
+  $f$ $L$-Lipschitz on $X\subset[0,1]^d$, 1-sub-Gaussian noise, a volume regularity assumption on
+  near-optimal sets (Assumption 3). The algorithm of [PP26, Algorithms 1–2] (confidence $\delta = T^{-3}$)
+  has $R_T\le C_R\log T\int_{X\setminus X^\star}\max(\Delta(x),2^{-k_T})^{-(d+1)}dx$, with $k_T$ defined
+  by a sampling-budget relation [PP26, Theorem 1]; every $a_0$-consistent algorithm (in the sense
+  of K78) with $a_0 = (d+1)/(d+2)$ has $\mathbb E R_T\ge c\int_{X\setminus X_{2^{-k_T}}}\Delta(x)^{-(d+1)}dx$,
+  $k_T = \log_2T/(d+2)$ [PP26, Lemma 2], matching the outer integral up to logarithmic factors.
+  Corollary: $R_T = \tilde O(T^{(d_z+1)/(\max(d_z,d^\star)+2)})$, $d^\star$ the dimension of the set of
+  maximizers, improving zooming bounds when $d^\star>0$ [PP26, Corollary 1]. If (one-sided
+  Lipschitz) the gap $\Delta^\star$ of suboptimal points is positive, a finite cover at scale
+  $\Delta^\star/(4L)$ contains an optimal point and the problem reduces to a finite-armed one with
+  regret $O(M_+(X,\Delta^\star/4L)\log T/\Delta^\star)$ [PP26, Theorem 3]. Open (authors): the same bounds
+  for zooming and tree-based algorithms; extensions to non-stationary, convex or unimodal
+  continuous settings [PP26, Section 4]. — *Source:* [PP26, Abstract, Sections 1–2.5, 4,
+  Theorems 1, 3, Lemma 2, Corollary 1, Appendix F] (arXiv v2, 23 Oct 2026, preprint). —
+  *Settles:* the instance-dependent regret of continuum Lipschitz bandits up to logarithmic factors
+  and constants (outer term only); not the constant.
+
+#### Open problems stated by the authors (sources above)
+
+- **K84.** [published] Open problems of section G as stated: (a) instance-dependent lower bounds
+  for logistic bandits; improving the $\kappa$-dependent second-order term [AFC21, Sections 1–2]
+  (K77); (b) an algorithm both minimax near-optimal and instance-optimal for Matérn kernel bandits
+  [SJ22, Section 6] (K78); (c) adapting E2TC to other structured problems [ZHC25, Section 5]
+  (K74); (d) structures subsuming Lipschitz and linear bandits [KSU19, Section 9] (K80);
+  (e) the discrete-time version of the adaptive-regression lower bound, conjectured from
+  experiments [L23, Abstract] (K79); (f) the bounds of K83 for zooming and tree-based algorithms
+  [PP26, Section 4]. — *Source:* [AFC21, Sections 1–2, 6]; [SJ22, Section 6]; [ZHC25, Section 5];
+  [KSU19, Section 9]; [L23, Abstract]; [PP26, Section 4]. — *Settles:* nothing; open as far as read
+  (2026-12-01), later work may answer them: search before writing (D21–D23).
+
+### H. Contextual bandits with stochastic contexts
+
+#### Finite context sets, linear rewards: the first-order constant
+
+- **K85.** [published] **Asymptotic lower bound, linear contextual bandits with finitely many
+  i.i.d. contexts.** Setting: $M$ contexts; context $m$ has a known action set
+  $\mathcal A_m\subset\mathbb R^d$ with $|\mathcal A_m| = K$, spanning $\mathbb R^d$, $\|x\|_2\le 1$;
+  contexts $c_t$ i.i.d. from an unknown law $p$ on $[M]$ with $p(m)>0$ for all $m$; reward
+  $Y_t = \langle X_t,\theta\rangle+\eta_t$ with standard Gaussian noise (the source says the
+  Gaussian assumption is necessary for the lower bound); regret against the best action of each
+  context, $R(n) = \mathbb E\sum_{t\le n}\langle x^\star_{c_t},\theta\rangle - \mathbb E\sum_t Y_t$.
+  A policy is consistent if $R(n) = o(n^p)$ for all $p>0$, all $\theta\in\mathbb R^d$ **and all
+  context laws** [HLS20, Definition 3.1]. If $x^\star_m$ is unique in every context and the policy
+  is consistent, then $\bar G_n = \mathbb E\sum_{t\le n}X_tX_t^\top$ is eventually invertible and
+  $\limsup_n\log(n)\,\|x - x^\star_m\|^2_{\bar G_n^{-1}}\le(\Delta^m_x)^2/2$ for every context $m$ and
+  $x\in\mathcal A_m$ [HLS20, Lemma 3.2], hence
+  $\liminf_n R(n)/\log n\ge C(\theta,\mathcal A_1,\dots,\mathcal A_M)$, the value of
+  $\inf_{\alpha_{x,m}\in[0,\infty]}\sum_{m}\sum_{x\in\mathcal A_m}\alpha_{x,m}\Delta^m_x$ subject to
+  $\|x\|^2_{(\sum_m\sum_{x\in\mathcal A_m}\alpha_{x,m}xx^\top)^{-1}}\le(\Delta^m_x)^2/2$ for every
+  context $m$ and suboptimal $x\in\mathcal A_m$ (convention $\infty\cdot 0 = 0$) [HLS20, Theorem 3.3,
+  (3.5)–(3.6); proof "omitted", said to follow [LS17, Corollary 2]]. **The constant does not depend
+  on $p$**: a context of probability tending to $0$ still counts fully, which the authors call a
+  discontinuity of the hardness in $p$ and a sign that the asymptotics are not representative in
+  finite time [HLS20, Section 3, after Remark 3.6]. For $M = 1$ and $\mathcal A_1 = \lbrace e_1,\dots,e_d\rbrace$
+  it reduces to $\sum_{x:\Delta_x>0}2/\Delta_x$ (Lai–Robbins) [HLS20, Example 3.7]. The same bound
+  in the general form $\liminf_n\mathbb E R_n/\log n\ge v^\star(\theta^\star)$, $v^\star$ the value of
+  $\inf_{\eta\ge 0}\sum_{x,a}\eta(x,a)\Delta_{\theta^\star}(x,a)$ s.t.
+  $\inf_{\theta'\in\Theta_{\mathrm{alt}}}\sum_{x,a}\eta(x,a)d_{x,a}(\theta^\star,\theta')\ge 1$,
+  $\Theta_{\mathrm{alt}} = \lbrace\theta':\exists x,\ a^\star_{\theta'}(x)\ne a^\star_{\theta^\star}(x)\rbrace$,
+  for features $\phi(x,a)$, finite $\mathcal X$ and $\mathcal A$, compact $\Theta$, $\rho(x)\ge\rho_{\min}>0$,
+  is [TPRL20, Proposition 1, Assumption 1] (attributed to [CMP17] and others; no proof read). —
+  *Source:* [HLS20, Section 2, Definition 3.1, Lemma 3.2, Theorem 3.3, Remarks 3.4–3.6, Example 3.7];
+  [TPRL20, Section 3, Proposition 1]. — *Settles:* the first-order constant for finitely many
+  contexts, linear structure, Gaussian noise; it is a Graves–Lai constant (K25) and ignores $p$.
+- **K86.** [published] **OAM attains K85 without knowing $p$.** Optimal Allocation Matching
+  (horizon-dependent through $f_n = f_{n,1/n}$, $f_{n,\delta} = 2(1+1/\log n)\log(1/\delta)+cd\log(d\log n)$):
+  $d$ spanning initial pulls; then least squares $\hat\theta_t$, estimated gaps, and the allocation
+  $T(\hat\theta)$ solving $\min\sum_{m,x}T_{x,m}\Delta^m_x$ s.t. $\|x\|^2_{H_T^{-1}}\le\Delta_x^2/f_n$;
+  exploit (greedy) if $\|x\|^2_{G_{t-1}^{-1}}\le\max\lbrace\hat\Delta_{\min}^2/f_n,(\hat\Delta^{c_t}_x)^2/f_n\rbrace$
+  for all $x\in\mathcal A_{c_t}$; otherwise explore by tracking $T(\hat\theta)$ with forced exploration
+  at rate $\varepsilon_t s(t)$, or play LinUCB when no arm is under-sampled ("wasted" rounds)
+  [HLS20, Section 4.1, Algorithm 1]. If $T_{x,m}(\theta)$ is uniquely defined (uniqueness implies
+  continuity, [HLS20, Remark 4.4, Lemma C.5]) then OAM with $\varepsilon_t = 1/\log\log t$ satisfies
+  $\limsup_n R(n)/\log n\le C(\theta,\mathcal A_1,\dots,\mathcal A_M)$ [HLS20, Theorem 4.3]; the law
+  $p$ is unknown to the learner in the setting [HLS20, Section 2]. The analysis is asymptotic only;
+  the source's own experiment (a context of probability $0.01$) shows OAM indistinguishable from
+  LinUCB in finite time [HLS20, Section 5.2]. — *Source:* [HLS20, Sections 2, 4, 5.2, Theorem 4.3]
+  (proof in Appendix A.2 not read). — *Settles:* K85 is attained for finite contexts; an unknown
+  context law costs nothing at first order.
+- **K87.** [published] **SOLID: asymptotically optimal with a finite-time bound, and a
+  context-aware relaxation.** For $z>0$ and the context law $\rho$, problem $(P_z)$:
+  $\min_{\omega\in\Omega}z\,\mathbb E_\rho[\sum_a\omega(x,a)\Delta(x,a)]$ s.t.
+  $\inf_{\theta'\in\Theta_{\mathrm{alt}}}\mathbb E_\rho[\sum_a\omega(x,a)d_{x,a}(\theta^\star,\theta')]\ge 1/z$,
+  $\omega(x,\cdot)$ a distribution on arms in each context, so that context $x$ receives at most
+  $z\rho(x)$ samples. It is feasible iff $z\ge\underline z(\theta^\star)$, where $1/\underline z$ is a
+  max–min (inverse of a best-arm-identification complexity), and its value $u^\star(z,\theta^\star)$
+  is within $O(1/\sqrt z)$ of $v^\star$ (K85) for $z$ large, with an explicit bias bound involving
+  $\bar z(\theta^\star) = \max_x\sum_{a\ne a^\star(x)}\eta^\star(x,a)/\rho(x)$ [TPRL20, Section 3,
+  Lemma 1]. SOLID (a primal–dual incremental solver of the Lagrangian of an optimistic $(P_{z_k})$,
+  with explore/exploit test, empirical context law $\hat\rho_t$, projected regularized least squares,
+  no forced exploration, phases $z_k = z_0e^k$, $p_k = z_ke^{2k}$; horizon-dependent through
+  $c_{n,1/n}$) satisfies, for Gaussian noise of variance $\sigma^2$ and under Assumption 2 on the
+  multiplier bound $\lambda_{\max}$, asymptotic optimality with constant $v^\star(\theta^\star)$ and
+  $\mathbb E R_n\le v^\star(\theta^\star)\,c_{n,1/n}/(2\sigma^2) + C_{\log}(\log\log n)^{1/2}(\log n)^{3/4}+C_{\mathrm{const}}$,
+  $c_{n,1/n} = O(\log n+d\log\log n)$, with $C_{\log}$ polynomial in $(v^\star,|\mathcal X|,L^2,B^2,d,1/\sigma^2)$
+  and $C_{\mathrm{const}}$ depending on $\rho$ only through $\underline z(\theta^\star)$ (no
+  $1/\rho_{\min}$; only $\log|\mathcal A|$ in the lower-order terms) [TPRL20, Section 4, Theorem 2,
+  Assumption 2, discussion after Theorem 2]. The exponent $3/4$ comes from the phase schedule; a
+  smaller one is said possible at the price of a larger constant (not proved) [TPRL20, after
+  Theorem 2]. — *Source:* [TPRL20, Sections 3–5, Lemma 1, Theorem 2] (proofs not read). — *Settles:*
+  first order attained with an explicit (not optimized) second-order upper bound
+  $O(d\log\log n+(\log\log n)^{1/2}(\log n)^{3/4})$.
+- **K88.** [published] **SOLID, worst case.** With arbitrary $z_k$ and $p_k = e^{rk}$, $r\ge 1$,
+  $\mathbb E R_n = \tilde O((\sqrt d+|\mathcal X|)\sqrt{dn}+\log|\mathcal A|\sqrt n)$ (exact form in
+  the source), so SOLID is simultaneously asymptotically optimal and minimax optimal (rate $d\sqrt n$)
+  when $|\mathcal X|\le\sqrt d$, in particular for non-contextual linear bandits [TPRL20, Theorem 3
+  and Contributions; arXiv v2, formula fragments read on the HTML version]. — *Source:* [TPRL20,
+  Theorem 3]. — *Settles:* asymptotic and minimax optimality together, only for few contexts.
+
+#### When the constant is zero: bounded regret
+
+- **K89.** [published] **Sub-logarithmic and bounded regret.** In the setting of K85, if the optimal
+  actions $\lbrace x^\star_1,\dots,x^\star_M\rbrace$ span $\mathbb R^d$ then
+  $C(\theta,\mathcal A_1,\dots,\mathcal A_M) = 0$ [HLS20, Section 3.1, (3.7)–(3.8)]; the footnote states
+  that sub-logarithmic regret is possible iff the optimal actions span the space spanned by all
+  actions [HLS20, Section 3.1, footnote 1] (stated, proof not given there). LinUCB
+  $X_t = \arg\max_x\langle\hat\theta_{t-1},x\rangle+\|x\|_{G_{t-1}^{-1}}\beta_t^{1/2}$ with suitable
+  $\beta_t = O(d\log t)$ has $\limsup_n R(n)<\infty$ under this spanning condition, and keeps its
+  $O(d\sqrt n)$ minimax bound [HLS20, Theorem 3.9]. With the "HLS condition"
+  $\lambda_{\min}(\mathbb E_{x\sim\rho}[\phi^\star(x)\phi^\star(x)^\top]) = \lambda_{\phi,\mathrm{HLS}}>0$
+  ($\phi^\star(x)$ the feature of the optimal arm) and a minimum gap $\Delta>0$, OFUL has, with
+  probability $1-2\delta$, regret bounded for all $n$ by an explicit constant, polynomial in
+  $\Delta_{\max},S,\sigma,1/\Delta,\ln(1/\delta),d$ and $\ln\tau$, where the time $\tau$ after which no
+  more regret is incurred is polynomial in $d,L,S,\sigma,1/\lambda_{\phi,\mathrm{HLS}}$ and $1/\Delta$
+  (exact form in the source; the text extraction did not let us transcribe the exponents reliably)
+  [PTRL21, Lemma 2];
+  for finite contexts with full-support $\rho$, LinUCB has sub-logarithmic regret iff the
+  representation is HLS [PTRL21, Proposition 2, App. C.5], and if it is not HLS then
+  $\liminf_n\mathbb E R_n/\log n\ge c>0$ for every consistent algorithm [PTRL21, Proposition 7].
+  Under a margin condition $\rho(\lbrace x:\Delta(x)\le\epsilon\rbrace)\le C\epsilon^\alpha$ instead
+  of $\Delta>0$, OFUL with an HLS representation has regret $O(\Delta_{\max}\tau'+C_\alpha d\ln^2(Ln/\delta))$
+  [PTRL21, Theorem 1, Assumption 1]. — *Source:* [HLS20, Section 3.1, Theorem 3.9]; [PTRL21, Table 2,
+  Lemmas 1–2, Theorem 1, Propositions 2, 7] (arXiv v1). — *Settles:* the constant of K85 vanishes
+  exactly under a spanning (diversity) condition, and optimism then has bounded regret; no matching
+  lower bound on the bounded regret is known (K97).
+
+#### Continuous contexts: rates only
+
+- **K90.** [published] **One-armed bandit with a covariate (Woodroofe's problem): finite, logarithmic
+  or polynomial regret.** Covariates $X_t$ i.i.d. $\sim P_X$ on $\mathbb R$; arm 0 has reward $0$, arm 1
+  has $Y_t = X_t-\theta+\varepsilon_t$, $\varepsilon_t\sim\mathcal N(0,\sigma^2)$, $\theta$ unknown; oracle
+  plays arm 1 iff $X_t\ge\theta$; regret $R_n = \mathbb E\sum_t|X_t-\theta|\,\mathbb 1\lbrace\hat\pi_t\ne\pi^\star_t\rbrace$;
+  class $\mathcal P_\alpha(\Theta)$: $P_X([\theta-x,\theta+x])\le Cx^\alpha$ for $x\le x_0$ and
+  $0<p\le P_X([\theta,\infty))<1$ ($\alpha = 1$: a density bounded near $\theta$). Maximal regret over
+  the class: the nearly-myopic rule $\hat\pi_{t+1} = \mathbb 1\lbrace X_{t+1}\ge\hat\theta-\gamma_t/\sqrt{T(t)}\rbrace$
+  has bounded regret if $\alpha>1$, $O((\ln n)^2)$ if $\alpha = 1$, $O(n^{(1-\alpha)/2}(\ln n)^{(1+\alpha)/2})$
+  if $\alpha<1$ [GZ09, Theorem 1, Remark 3]; a forced-sampling policy has $O(\ln n)$ if $\alpha\ge 1$
+  and $O(n^{(1-\alpha)/2})$ if $\alpha<1$ [GZ09, Theorem 2]; every policy has maximal regret
+  $\Omega(n^{(1-\alpha)/2})$ for $\alpha\in(0,1]$ [GZ09, Theorem 3], and $\Omega(\ln n)$ for $\alpha = 1$
+  within threshold policies $\pi_t = \mathbb 1\lbrace X_t\ge\tilde\theta_t\rbrace$ [GZ09, Theorem 4]. The
+  authors could not find one policy with both behaviours [GZ09, Section 3.2, remark 3]. All bounds are
+  minimax over a class, with unspecified constants. — *Source:* [GZ09, Sections 2–3, Theorems 1–4]
+  (arXiv v1 = AAP version; proofs not read). — *Settles:* with continuous contexts the regret order
+  is set by the mass of $P_X$ near the decision boundary, not by a Graves–Lai problem.
+- **K91.** [published] **Greedy is rate-optimal under covariate diversity.** $K$ arms with arm
+  parameters $\beta_i\in\mathbb R^d$, a common context $X_t$ i.i.d. with density $p_X$ on a ball,
+  sub-Gaussian noise, margin condition $P_X(0<|X^\top(\beta_i-\beta_j)|\le\kappa)\le C_0\kappa$
+  (Assumption 2), covariate diversity $\lambda_{\min}(\mathbb E[XX^\top\mathbb 1\lbrace X^\top u\ge 0\rbrace])\ge\lambda_0$
+  for all $u$ (Assumption 3): for $K = 2$ the Greedy Bandit (OLS per arm, no exploration) has
+  $R_T\le C_1\log T+C_2$ with explicit $C_1$ of order $C_0x_{\max}^4\sigma^2d(\log d)^{3/2}/\lambda_0^2$
+  (exact form in the source) [BBK21, Theorem 1]; for $K>2$ under a positive-definiteness condition it
+  has logarithmic regret with positive probability [BBK21, Theorem 2]; Greedy-First (switches to an
+  exploring algorithm on a data-driven test) is rate optimal without these conditions [BBK21,
+  abstract, Theorem 3 (statement not read)]. The source recalls that for this margin parameter
+  ($\alpha = 1$) [GZ13] proved matching $O(\log T)$ and $\Omega(\log T)$ bounds [BBK21, Section 2.1]
+  (to be checked: GZ13 not read). — *Source:* [BBK21, Section 2.1, Assumptions 1–3, Theorems 1–2]
+  (arXiv v8). — *Settles:* with diverse continuous contexts, $\log T$ regret needs no exploration:
+  the $\log T$ then comes from near-boundary contexts, and its constant is not identified.
+- **K92.** [published] **Minimax rates under a margin condition.** (a) Linear contextual bandit with
+  arm features $X_{a,t}$, shared $s_0$-sparse $\beta$, margin parameter $\alpha\in[0,1]$
+  (Assumption 1(b)) and feature conditions (Assumption 2): for $T$ large,
+  $\inf_\pi\sup R_T\ge C_L((\log d)^{(1-\alpha)/2}T^{(1-\alpha)/2}+\log T)$; for $\alpha = 1$ this is
+  $\Omega(\log d+\log T)$, for $\alpha = 0$ it is $\Omega(\sqrt{T\log d})$ [LYN21, Theorem 1]; an
+  $\ell_1$-ball UCB without forced sampling matches it [LYN21, abstract, Theorem 2 (not read)].
+  (b) Nonparametric: rewards $f^{(i)}$ $(\beta,L)$-Hölder on $[0,1]^d$, margin
+  $P_X(0<f^\star(X)-f^\sharp(X)\le\delta)\le C_0\delta^\alpha$, density of $P_X$ bounded above and below:
+  ABSE has $\mathbb E R_n\le Cn(K\log K/n)^{\beta(\alpha+1)/(2\beta+d)}$ if $\alpha<\infty$ and
+  $CK\log n$ if $\alpha = \infty$, minimax optimal in $n$ for $K = 2$ by earlier lower bounds
+  [PR13, Theorem 5.1 and the paragraph after it, Section 3.2]. — *Source:* [LYN21, Section 2,
+  Theorem 1]; [PR13, Sections 3, 5, Theorem 5.1] (formula read on the ar5iv rendering). —
+  *Settles:* rates over classes only; no instance-dependent constant for continuous contexts.
+
+#### General classes and other regimes
+
+- **K93.** [published] **Logarithmic regret needs a disagreement-type condition.** Contextual bandits
+  with i.i.d. contexts, $A$ actions, a realizable finite value class $\mathcal F$ with uniform gap
+  $\Delta$: AdaCB (epochs, version space, inverse-gap-weighting restricted to plausible actions,
+  data-driven learning rate) has
+  $\mathbb E[\mathrm{Reg}_T] = \tilde O(1)\cdot\min_{\varepsilon>0}\max\lbrace\varepsilon\Delta T,\theta^{\mathrm{pol}}(\Delta,\varepsilon)A\log|\mathcal F|/\Delta\rbrace+\tilde O(1)$
+  (policy disagreement coefficient $\theta^{\mathrm{pol}}$) [FRSX20, Theorem 2.1, Algorithm 1], and
+  there is a class with gap $\Delta$ whose constrained minimax complexity matches this, so without such
+  a coefficient logarithmic regret is impossible even with constant gap [FRSX20, Theorem 2.2 and the
+  discussion after it]. The lower bound exhibits one instance in a constructed class, not a bound for
+  every instance of a uniformly good algorithm [FRSX20, caveat after Theorem 2.2]. Bounded policy star
+  number is necessary and sufficient for logarithmic regret for a given policy class [FRSX20,
+  Section 1.1, informal theorem; Theorem 2.6 not read in full]. — *Source:* [FRSX20, Sections 1.1,
+  2.1–2.2, Theorems 2.1–2.2] (arXiv v1). — *Settles:* for general classes even the order $\log T$ is
+  instance-class dependent; exact constants are out of reach of this approach.
+- **K94.** [published] **Best of both worlds with i.i.d. contexts.** Linear contextual bandit with
+  i.i.d. contexts, $K$ arms, a known feature map and an exactly computable inverse of the feature
+  covariance under any policy (Assumption 2.2(iii); holds e.g. for a known law with finite support,
+  Assumption 2.3): the FTRL algorithm with Tsallis entropy $1/2$-LC-Tsallis-INF has $O(\log T)$ regret
+  in the stochastic regime with gaps bounded below, $\tilde O(\sqrt T)$ in the adversarial regime, and
+  $O((\log T)^{(1+\beta)/(2+\beta)}T^{1/(2+\beta)})$ under a margin condition of parameter $\beta$
+  [KI25, abstract, Theorems 4.2–4.4, Definition 2.5]. The constants are not instance-optimal. —
+  *Source:* [KI25, Sections 2, 4] (arXiv v3 = AISTATS 2025). — *Settles:* order $\log T$ is compatible
+  with adversarial robustness, given a known context law.
+
+#### Open problems stated in the literature
+
+- **K95.** [published] [HLS20, Section 6]: (a) near-minimax optimality of OAM; (b) "the intriguing
+  challenge to understand the finite-time instance-dependent regret", since asymptotics hide the
+  dependence on the context law; (c) asymptotics when the context space is continuous, "which has
+  not seen any attention". (a) is answered for a different algorithm when $|\mathcal X|\le\sqrt d$ (K88).
+- **K96.** [published] [TPRL20, Sections 5 and 7]: (a) an asymptotically optimal algorithm whose
+  regret does not scale with $|\mathcal X|$; whether SOLID is minimax optimal when $|\mathcal X|>d$
+  ($|\mathcal X|$ believed reducible to $\sqrt{|\mathcal X|}$); (b) continuous contexts ("a
+  reformulation of the lower bound"); (c) finite-time lower bounds, "especially for problems in which
+  bounded regret is achievable"; (d) relaxing Assumption 2 (multiplier bound).
+- **K97.** [published] [GZ09, Section 3.2]: one policy that is simultaneously bounded-regret for large
+  margin parameter and rate-optimal for small; [FRSX20, Section 1.1]: "fully understanding the
+  interplay between contexts and actions" for instance-dependent rates. No lower bound on the value
+  of the bounded regret of K89 was found in the sources read.
+
+### I. Pure exploration
+
+#### Fixed confidence
+
+- **K98.** [published] **Lower bound and characteristic time.** Arms in a one-parameter exponential
+  family parameterized by the mean, instances with a single best arm. For every $\delta\in(0,1)$, every
+  $\delta$-PAC strategy and every instance $\mu$: $\mathbb E_\mu[\tau_\delta]\ge T^\star(\mu)\,\mathrm{kl}(\delta,1-\delta)$, with
+  $T^\star(\mu)^{-1} := \sup_{w\in\Sigma_K}\inf_{\lambda\in\mathrm{Alt}(\mu)}\sum_{a=1}^K w_a\,d(\mu_a,\lambda_a)$; hence
+  $\liminf_{\delta\to0}\mathbb E_\mu[\tau_\delta]/\log(1/\delta)\ge T^\star(\mu)$ (Remark 2), and non-asymptotically
+  $\mathrm{kl}(\delta,1-\delta)\ge\log(1/(2.4\delta))$. The supremum is attained at a unique
+  $w^\star(\mu)$ ("optimal proportions"), the proportion of draws of any strategy matching the bound.
+  The proof is the stopping-time change of measure of K2 ([KCG16, Lemma 1]). — *Source:* [GK16,
+  Section 2, Theorem 1, Remark 2] (arXiv v2). — *Settles:* the first-order term of the fixed-confidence
+  sample complexity; the lower bound leaves room only for $-T^\star(\mu)\log 2.4$ below
+  $T^\star(\mu)\log(1/\delta)$.
+- **K99.** [published] **Track-and-Stop is asymptotically optimal.** Same setting. Chernoff's (GLR)
+  stopping rule with threshold $\beta(t,\delta) = \log(r(t)/\delta)$, $r(t) = O(t^\alpha)$, $\alpha\in[1,e/2]$,
+  recommendation $\hat a = \arg\max_a\hat\mu_a(\tau)$, and the sampling rule C-Tracking
+  ($A_{t+1}\in\arg\max_a\sum_{s\le t}w^{\varepsilon_s}_a(\hat\mu(s)) - N_a(t)$, $w^\varepsilon$ an $L^\infty$ projection of
+  $w^\star$ onto $\{w\in\Sigma_K: w_a\ge\varepsilon\}$, $\varepsilon_t = (K^2+t)^{-1/2}/2$) or D-Tracking satisfy
+  $\limsup_{\delta\to0}\mathbb E_\mu[\tau_\delta]/\log(1/\delta)\le\alpha T^\star(\mu)$ [GK16, Theorem 14], and
+  almost surely $\limsup_{\delta\to0}\tau_\delta/\log(1/\delta)\le\alpha T^\star(\mu)$ for any sampling rule with
+  $N_a(t)/t\to w^\star_a$ a.s. [GK16, Proposition 13]. For Bernoulli arms the threshold
+  $\log(2t(K-1)/\delta)$ is $\delta$-PAC whatever the sampling rule [GK16, Theorem 10]; for every
+  exponential family and $\alpha>1$ there is $C = C(\alpha,K)$ such that $\log(Ct^\alpha/\delta)$ is $\delta$-PAC
+  [GK16, Proposition 12], giving $\alpha T^\star$ for every $\alpha>1$. The proof of Proposition 13 bounds $\tau_\delta$ on
+  an almost-sure event by $t_1$ or $(1+\varepsilon)T^\star(\mu)$ times $\log(1/\delta)$ plus a $\log\log(1/\delta)$ term coming
+  from inverting $t\le(1+\varepsilon)T^\star\log(Ct^\alpha/\delta)$ (Lemma 18; exact form garbled in extraction). — *Source:* [GK16, Sections 3–5,
+  Theorems 10, 14, Propositions 12–13] (arXiv v2). — *Settles:* asymptotic optimality (first order)
+  in one-parameter exponential families; says nothing about the second order.
+- **K100.** [published] **Gamified algorithms: first non-asymptotic bound with the exact first
+  order.** Sub-Gaussian one-parameter exponential families with means in a closed interval
+  $[\mu_{\min},\mu_{\max}]$ (Assumptions 1–2), any pure-exploration query. Algorithm 1 (a no-regret
+  learner for the weights $w$ against a best-response player for $\lambda$, optimism, GLRT stopping
+  with a $\delta$-correct threshold, Theorem 1) satisfies
+  $\mathbb E_\mu[\tau]\le T_0(\delta)+2eK/a^2$, $T_0(\delta) = \max\{t\in\mathbb N: t\le(\beta(t,\delta)+C_\mu(R^\lambda_t+R^k_t+h(t)))/D_\mu\}$,
+  $D_\mu = 1/T^\star(\mu)$, $h(t) = O(\sqrt{t\log t})$, $R$ the players' regrets [DKM19, Theorem 2]; inverting
+  (Lemma 2) gives $t\le(\log(1/\delta)/D_\mu)(1+O(\sqrt{\log T/T}))$ with $T = \log(1/\delta)/D_\mu$, i.e.
+  $\mathbb E_\mu[\tau]\le T^\star(\mu)\log(1/\delta) + O\big(\sqrt{T^\star\log(1/\delta)\,\log\log(1/\delta)}\big)$ (summarised as
+  $T + \sqrt{T\log T}$, valid for $\log(1/\delta)\gtrsim KT^\star(\mu)^2$, in [JD23, Section 2.1]). The authors
+  conjecture that the $K^2$ factors due to tracking should be $K\log K$ [DKM19, after Lemma 4]. —
+  *Source:* [DKM19, Sections 2–3, Theorems 1–2, Lemmas 2 and 4] (arXiv v1); [JD23, Section 2.1]. —
+  *Settles:* an algorithm with exact first order and second-order term
+  $O(\sqrt{\log(1/\delta)\log\log(1/\delta)})$.
+- **K101.** [published] **Frank–Wolfe sampling (FWS).** Pure exploration with a unique answer,
+  Assumptions 1–2 of the source (unstructured, linear, Lipschitz, threshold BAI). FWS (one
+  Frank–Wolfe step per round on the lower-bound objective $F_\mu$, forced exploration rate $r_t$ with
+  $\frac1t\sum_{s\le t}r_s\to0$, $tr_t\to\infty$) is $\delta$-PAC and has
+  $\limsup_{\delta\to0}\mathbb E_\mu[\tau]/\log(1/\delta)\le T^\star(\mu)$ [WTP21, Theorem 1]. Under Assumption 3, for every
+  $\varepsilon<\min\{E/2,1\}$ and $\tilde\varepsilon<1$:
+  $\mathbb E_\mu[\tau]\le\frac{1+\tilde\varepsilon}{F_\mu(\omega^\star)-6\varepsilon}\big[\log\frac{(1+\tilde\varepsilon)c_2(\delta)e}{F_\mu(\omega^\star)-6\varepsilon}+\log\log\frac{(1+\tilde\varepsilon)c_2(\delta)}{F_\mu(\omega^\star)-6\varepsilon}\big]+\psi+T^4_{\varepsilon,L}$,
+  $\psi$ polynomial in $(D,E,L,c_1(\delta),1/\varepsilon)$ and exponential in $K$ [WTP21, Theorem 2]. As read,
+  the leading coefficient is $(1+\tilde\varepsilon)/(F_\mu(\omega^\star)-6\varepsilon) > T^\star(\mu) = 1/F_\mu(\omega^\star)$ for fixed
+  $\varepsilon,\tilde\varepsilon$, and $\psi$ blows up as $\varepsilon\to0$; the summary
+  "$T^\star\log(1/\delta)+O(\log\log(1/\delta))$" given for FWS in [JD23, Table 1] does not follow from
+  Theorem 2 without an optimization in $\varepsilon$ that the source does not state. — *Source:* [WTP21,
+  Section 4.3, Theorems 1–2, Assumption 3] (NeurIPS version); [JD23, Table 1]. — *Settles:* nothing
+  at second order with the exact constant $T^\star$; a $\log\log(1/\delta)$ term appears only next to a
+  $(1+\varepsilon)$-inflated first order.
+- **K102.** [published] **Exploration-Biased Sampling (EBS), Gaussian.** Unit-variance Gaussian arms,
+  means in $[0,1]$, unique best arm. For $\varepsilon\in(0,1]$ and $\delta\le\delta_0(\mu,K,\varepsilon,\dots)$ there is an
+  event $E$ with $P(E)\ge1-\delta$ and
+  $\mathbb E_\mu[\tau\mathbb 1_E]\le(1+\varepsilon)T^\star(\mu)\log(1/\delta)+\frac{27KT^\star(\mu)^4}{w_{\min}(\mu)^2}\exp(\cdots)$, the second term
+  tending to 0 as $\delta\to0$ (the exponent was garbled in extraction: to be checked) [BGK22,
+  Theorem 5]; asymptotic optimality in expectation [BGK22, Theorem 6]. — *Source:* [BGK22, abstract,
+  Theorems 5–6] (arXiv v2). — *Settles:* non-asymptotic $(1+\varepsilon)$-optimality, in expectation only on
+  a $1-\delta$ event; not a second-order statement.
+- **K103.** [published] **UCB-based Top Two (TTUCB).** Unit-variance Gaussian arms. Leader
+  $B_n = \arg\max_i\{\hat\mu_{n,i}+\sqrt{g(n)/N_{n,i}}\}$ with $g_u(n) = 2(1+s)\log n$ (or a mixture bonus
+  $g_m$), TC challenger $C_n = \arg\min_{i\ne B_n}(\hat\mu_{n,B_n}-\hat\mu_{n,i})_+/\sqrt{1/N_{n,B_n}+1/N_{n,i}}$,
+  tracking of the split $(\beta,1-\beta)$ between leader and challenger, GLR stopping. It is
+  $\delta$-correct and asymptotically $\beta$-optimal ($\limsup\mathbb E[\tau]/\log(1/\delta)\le T^\star_\beta(\mu)$, the
+  optimum under $w_{a^\star}=\beta$) when all means are distinct [JD23, Theorem 2.3]; for every instance
+  with a unique best arm and $\beta = 1/2$, $s=\alpha=1.2$:
+  $\mathbb E_\mu[\tau]\le\inf_{w_0}\max\{T_0(\delta,w_0), C_\mu^{1.2}, C_0(w_0)^6, (2/\varepsilon)^{1.2}\}+12K$, with
+  $\limsup T_0(\delta)/\log(1/\delta)\le 2T^\star_{1/2}(\mu)$ and $C_\mu = O(H(\mu)\log H(\mu))$
+  [JD23, Theorem 2.4]. The factor 2 is "a price we paid to obtain more explicit non-asymptotic
+  terms". Guarantees for adaptive-$\beta$ (IDS) in exponential families are called a challenging open
+  problem [JD23, Section 5]. — *Source:* [JD23, Sections 2.1, 5, Theorems 2.3–2.4, Table 1] (arXiv
+  v3). — *Settles:* non-asymptotic bounds with $\delta$-independent terms polynomial in $H(\mu)$, at the
+  price of a factor 2 in the first order.
+- **K104.** [published] **Moderate confidence: $\delta$-independent terms.** (a) For an instance $\nu$ with
+  unique best arm $a$ and $\tau_b := 1/(\mathrm{KL}(\nu_a,\nu_b)+\mathrm{KL}(\nu_b,\nu_a))$, every algorithm $\delta$-correct over
+  all permutations of $\nu$ has, averaged over permutations,
+  $\mathbb E[T]\ge\sup_{\eta\in[\delta,1/4]}(\eta-\delta)\log(1/4\eta)\sum_{b\ne a}\tau_b$ [SJR17, Theorem 1]; in the
+  Gaussian case this is $\Omega(\sum_b\Delta_b^{-2})$ even for constant $\delta$, while the oracle bound of
+  K98 restricted to permutations only gives $\max_b\Delta_b^{-2}\log(1/\delta)$, so "the $\delta\to0$
+  asymptotics only paint an accurate picture of the sample complexity once $\delta$ is
+  exponentially-small in $n$" [SJR17, after Theorem 1]. (b) Unit-variance Gaussian arms, means in
+  $[0,1]$, $0<\delta<0.1$: the order-oblivious instance-wise lower bound
+  $L(I,\delta) := \inf_{A\ \delta\text{-correct}}\frac1{n!}\sum_\sigma T_A(\sigma\circ I)$ satisfies
+  $L(I,\delta) = \Theta(H(I)\log(1/\delta)+\mathrm{Ent}(I))$, $H = \sum_{i\ne i^\star}\Delta_i^{-2}$, $\mathrm{Ent}$ the entropy of the
+  normalized complexities of the dyadic gap groups [YZZ26, Theorem 2.1], and one $\delta$-correct algorithm
+  without knowledge of the gaps has
+  $T_A(I) = O(H\log(1/\delta)+\mathrm{Ent}(I)+D\log(e+\log(e+D)))$, $D = \Delta_{[2]}^{-2}$ [YZZ26, Theorem 2.2]
+  (resolving the conjectures of Chen and Li 2016; the authors state the main theorems are formalized
+  in Lean 4). Constants are universal but unspecified. — *Source:* [SJR17, abstract, Section 2,
+  Theorem 1] (arXiv v2); [YZZ26, abstract, Sections 2.2–2.3, Theorems 2.1–2.2] (arXiv v1, a
+  preprint). — *Settles:* up to universal constants, the instance-wise complexity at moderate
+  $\delta$ in the Gaussian model (with a $\log\log$ two-arm term, Farrell 1964); not the exact
+  constants nor the $\delta\to0$ second order at a fixed instance.
+
+#### Fixed budget
+
+- **K105.** [published] **Two arms.** Fixed budget, a family of strategies is *consistent* if
+  $p_t(\nu)\to0$ for every $\nu$ of the class. For two arms, every consistent algorithm has
+  $\limsup_t -\frac1t\log p_t(\nu)\le c^\star(\nu) := \inf_{\nu':\mu'_1<\mu'_2}\max(\mathrm{KL}(\nu'_1,\nu_1),\mathrm{KL}(\nu'_2,\nu_2))$,
+  and uniform sampling cannot beat $I^\star(\nu) := \inf(\mathrm{KL}(\nu'_1,\nu_1)+\mathrm{KL}(\nu'_2,\nu_2))/2$ [KCG16,
+  Theorem 12]. Gaussian with known variances: the static strategy drawing arm 1 a fraction
+  $\sigma_1/(\sigma_1+\sigma_2)$ of the time attains it, so the fixed-budget and fixed-confidence
+  complexities coincide, $\kappa_B = \kappa_C = 2(\sigma_1+\sigma_2)^2/(\mu_1-\mu_2)^2$. Exponential families:
+  $c^\star(\nu) = K^\star(\theta_1,\theta_2)$ (Chernoff information), attained by a static strategy that depends
+  on the unknown means [KCG16, Theorem 13], and for Bernoulli arms $\kappa_C>\kappa_B$ [KCG16, Theorem
+  14]. The authors state: "it is not known whether there exists a universal strategy" attaining
+  $\exp(-K^\star t)$ on every Bernoulli model (answered negatively by K108). For $K$ Gaussian arms
+  with equal known variance, $\mu_1>\mu_2\ge\dots\ge\mu_K$, $H(\nu) = \sum_{a\ge2}2\sigma^2/(\mu_1-\mu_a)^2$: there is
+  $a\in\{2,\dots,K\}$ and a model $\nu^{[a]}$ with $H(\nu^{[a]})\le H(\nu)$ and
+  $\max(p_t(\nu),p_t(\nu^{[a]}))\ge\exp(-4t/H(\nu))$ (the inequality sign and any prefactor were lost in
+  extraction: to be checked) [KCG16, Theorem 16]; the authors say it "does not really provide a
+  lower bound" on the fixed-budget complexity. — *Source:* [KCG16,
+  Sections 1.1, 5.1–5.2, Theorems 12–14, 16] (JMLR version). — *Settles:* the fixed-budget exponent
+  for two Gaussian arms; for two Bernoulli arms the oracle exponent is known but not attained
+  uniformly.
+- **K106.** [published] **The $\log K$ lower bound.** Distributions on $[0,1]$, $H$ the sum of inverse
+  squared gaps, $\mathcal B_a$ the problems with $H\le a$. If $T\ge a^2\cdot 4\log(6TK)/(60)^2$, for any
+  strategy returning $\hat k_T$: $\sup_{G\in\mathcal B_a}P_G(\hat k_T\notin A^\star(G))\ge\frac16\exp(-120T/a)$; if moreover
+  $a\ge11K^2$ and $K\ge2$: $\sup_{G\in\mathcal B_a}P_G(\hat k_T\notin A^\star(G))\exp\big(400T/(\log(K)H(G))\big)\ge\frac16$
+  [CL16, Theorem 1] (constants checked in a second extraction; the form of the condition on $T$ is
+  to be checked). Hence the $\log K$ factor of Successive Rejects' $\exp(-\Theta(T/(H_2\log K)))$ bound
+  cannot be removed in the worst case ([Gol26, Section 1.3]: "the Successive Rejects guarantees are on
+  the order of minimax optimal"; the Successive Rejects bound itself was not read, see Sources). [Deg23, Section 5.1] notes that this bound holds only for algorithms that
+  return the empirical best arm (to be checked against [CL16, Section 4.2]). — *Source:* [CL16,
+  Section 4.1, Theorem 1] (JMLR W&CP version). — *Settles:* no algorithm attains
+  $\exp(-cT/H)$ uniformly with $c$ independent of $K$.
+- **K107.** [published] **Two conjectures on the fixed-budget exponent are false.** [GK16, Section 7]
+  conjectured $P(\hat a_t\ne1)\approx\exp(-t/T_\star(\mu))$ with
+  $T_\star(\mu)^{-1} = \sup_w\min_a\inf_{\lambda_a<m_a<\lambda_1}[w_1d(m_a,\lambda_1)+w_ad(m_a,\lambda_a)]$. [Qin22, Section 4] states
+  Conjecture 1 ($\Gamma_{\mathrm{fb}} = \Gamma_{\mathrm{fc}}$, the fixed-confidence complexity) and Conjecture 2
+  ($\Gamma_{\mathrm{fb}} = \Gamma_{\mathrm{na}}$, the best static exponent of Glynn–Juneja,
+  $\Gamma_{\mathrm{na}}(\mu) = (\sup_w\inf_{\vartheta\in\mathrm{Alt}(\mu)}\sum_iw_i\mathrm{KL}(\vartheta_i,\mu_i))^{-1}$, note the reversed KL),
+  and says neither is correct in general for Bernoulli bandits, by [AKKMQ21, Theorem 3.1]: for
+  some instance and a subsequence $T_n$, every algorithm has error $\ge\exp(-C\,\Gamma(\theta)T_n/\log k)$.
+  [Qin22, Section 3] poses Open problem 1 (an algorithm class $\mathcal A$ and $\Gamma_{\mathrm{fb}}$ with a
+  lower bound on $\mathcal A$ attained by one algorithm of $\mathcal A$ on every instance) and Open
+  problem 2 (an algorithm other than uniform sampling that is uniformly no worse than uniform
+  sampling). — *Source:* [GK16, Section 7]; [Qin22, Sections 3–4] (arXiv 2303.00950 v1, the COLT
+  2022 camera-ready); [AKKMQ21, Section 3, Theorem 3.1] (arXiv v5). — *Settles:* neither the
+  fixed-confidence complexity nor the static oracle is the fixed-budget exponent; the open problems
+  are answered in K108–K111.
+- **K108.** [published] **Framework and first impossibilities (Degenne).** Algorithm families
+  $A = (A_T)_T$; $h_{\mu,T}(A) := T/\log(1/p_{\mu,T}(A))$; oracle difficulty of a class $\mathcal C$:
+  $H_{\mathcal C}(\mu) := \inf_{A\in\mathcal C}\limsup_Th_{\mu,T}(A)$; $\mathcal C$ *admits a complexity* if one $A_{\mathcal C}\in\mathcal C$ has
+  $\limsup_Th_{\mu,T}(A_{\mathcal C})\le H_{\mathcal C}(\mu)$ for all $\mu$; difficulty ratio
+  $R_{H,\infty}(A,\mu) := \limsup_T h_{\mu,T}(A)/H(\mu)$. Static proportions $\omega$ (exponential families):
+  $\lim_T h_{\mu,T} = (\inf_{\lambda\in\mathrm{Alt}(\mu)}\sum_k\omega_k\mathrm{KL}(\lambda_k,\mu_k))^{-1}$ [Deg23, Theorem 1], so
+  $H_{\mathcal C_{sp}}(\mu) = (\max_\omega\inf_{\lambda}\sum_k\omega_k\mathrm{KL}(\lambda_k,\mu_k))^{-1}$. Results: static proportions
+  $\omega$ have $\sup_\mu R_{H_{\mathcal C_{sp}},\infty}\le(\min_j\omega_j)^{-1}$, so uniform sampling has ratio $\le K$, with
+  equality on the Positivity task [Deg23, Theorems 5–6]; for Gaussian arms (known variances) and any
+  task with a locally hyperplane boundary, $\inf_A\sup_\mu R_{H_{\mathcal C_{sp}},\infty}\ge1$ [Deg23, Theorem 7], so a
+  class containing $\mathcal C_{sp}$ can only have complexity $H_{\mathcal C_{sp}}$; Gaussian BAI with variance 1:
+  $\inf_A\sup_\mu R\ge(3/80)\log K$ for any class containing $\mathcal C_{sp}$ [Deg23, Theorem 8] (extended to
+  other exponential families on bounded parameter sets with a constant $c$); Bernoulli BAI with
+  two arms: $\inf_A\sup_\mu R>1$ [Deg23, Theorem 10] (the instances need $x\le10^{-9}$). Open problems
+  stated [Deg23, Sections 4 and 6]: whether an adaptive algorithm can beat static proportions
+  everywhere on a general task; whether the ratio to $H_{\mathcal C_{sp}}$ is also of order $\log K$ in
+  Bernoulli BAI and whether some problems have a much larger ratio; complexity of thresholding
+  bandits; Gaussian BAI for small $K>2$ ("We conjecture that there is none", answered by K109); "is
+  there a meaningful class for which there exists a complexity in BAI?", candidate: algorithms
+  whose ratio to uniform allocation is at most $n$. — *Source:* [Deg23, abstract, Sections 1.2–6,
+  Theorems 1, 5–8, 10] (arXiv v2 = COLT 2023). — *Settles:* no complexity for Gaussian BAI with $K$
+  large and for Bernoulli BAI with $K = 2$.
+- **K109.** [published] **No complexity for $K\ge3$ in every one-parameter exponential family.** With
+  the definitions of K108 and $\mathcal C_{\mathrm{cons}}$ the consistent families: for Gaussian arms of variance 1
+  and every $K\ge3$, $\inf_{A\in\mathcal C_{\mathrm{cons}}}\sup_\mu R_{H^\star,\infty}(A,\mu)\ge1+\sum_{k=3}^K(1+\sqrt{k-1})^{-2}>1+\frac18\log K$, $H^\star$ the
+  static-oracle hardness [Gol26, Theorem 2]; for every regular one-parameter natural exponential
+  family (Definition 2) the same bound $1+\sum_{k=3}^K(1+\sqrt{k-1})^{-2}$ holds [Gol26, Theorem 3]. Hence no
+  class containing the static proportions admits a complexity when $K\ge3$; the author presents
+  this as answering Qin's Open problem 1 (K107). The paper's Table 1 summarizes: $K=2$ Gaussian has a
+  complexity [KCG16; Deg23], $K=2$ Bernoulli has none [Deg23]. Suggested targets: minimax rates
+  (K112) and large-deviation admissibility (K110–K111). — *Source:* [Gol26, abstract, Sections
+  1.3–2.2, Theorems 2–3, Section 5] (arXiv v1, July 2026, a preprint not yet refereed). —
+  *Settles:* D26 in its "uniformly attained exponent" form: impossible for every $K\ge3$ and every
+  regular one-parameter exponential family.
+- **K110.** [published] **A/B testing: nothing beats uniform sampling.** Bernoulli arms, $K = 2$. An
+  algorithm is *better than uniform* if $\limsup_T T/\log(1/p_{\mu,T})\le1/g(1/2,\mu)$ for every $\mu$ ($g(1/2,\mu)$
+  the exponent of uniform sampling). Every better-than-uniform algorithm has
+  $\lim_T T/\log(1/p_{\mu,T}) = 1/g(1/2,\mu)$ for every $\mu$ [WAP24, Theorem 2.2]: no algorithm is as good as
+  uniform everywhere and strictly better somewhere. Proof route: better than uniform $\Rightarrow$
+  consistent and *stable* (allocation tends to $1/2$ near the diagonal $\mu_1=\mu_2$) [WAP24, Theorem
+  3.3], and uniform sampling's rate is a lower bound for consistent and stable algorithms [WAP24,
+  Theorem 4.1, not read in detail]. For $K = 3$, Successive Rejects is strictly worse than uniform
+  sampling asymptotically at $\mu = (0.5,0.3,0.3)$ (rates 71.1 vs 70.36) [WAP24, Theorem 5.2]. —
+  *Source:* [WAP24, abstract, Sections 2–3, 5, 6.1] (arXiv v4 = ICML 2024). — *Settles:* Qin's
+  Open problem 2 for two Bernoulli arms (negatively).
+- **K111.** [published] **For $K\ge3$, adaptive designs strictly dominate uniform sampling.** Gaussian
+  arms with common variance $\sigma^2$, unique best arm; criterion: the efficiency exponent
+  $e_\pi(\mu) := \liminf_T-\frac1T\log R_{\pi,T}(\mu)$ of the simple regret, which equals that of the error
+  probability since $\Delta_{\min}P(\text{error})\le R_{\pi,T}\le\Delta_{\max}P(\text{error})$; uniform allocation has
+  $e = \Delta_{\min}^2/(4K\sigma^2)$ [IQW25, Proposition 1]. Batched arm elimination with batch weights
+  $(\omega_K,\dots,\omega_2)$ (fixed fractions of $T$, one arm eliminated per batch) satisfies
+  $\min_{n\in\{K,\dots,2\}}\omega_n\frac{n-1}{n}>\frac1{2K}\Rightarrow e_{\mathrm{BAE}}(\mu)>e_{\mathrm{Unif}}(\mu)$ for every $\mu$ [IQW25,
+  Theorem 5]; two-batch designs satisfying this exist (Example 1). — *Source:* [IQW25, abstract,
+  Sections 1–3, Proposition 1, Theorem 5] (arXiv v1). — *Settles:* Qin's Open problem 2
+  positively for $K\ge3$ Gaussian arms (contrast with K110 at $K=2$ Bernoulli).
+- **K112.** [published] **Minimax-optimal exponent relative to a given hardness.** Bernoulli or
+  Gaussian (known variance) arms, a hardness $H(P)$, rate
+  $R(\{\pi_T\}) := \inf_PH(P)\liminf_T\frac1T\log(1/P[J(T)\notin I^\star(P)])$. Every algorithm sequence has
+  $R\le R^{go} := \sup_{r(\cdot),J(\cdot)}\inf_{Q}\inf_{P:J(Q)\notin I^\star(P)}H(P)\sum_ir_i(Q)D(Q_i\|P_i)$ [KTH22, Theorem 1];
+  whether $R^{go}$ is achievable is left open (footnote 10). The batched version $R^{go}_B$ is a lower
+  bound for every $B$, $R^{go}_\infty := \lim_BR^{go}_B$ exists, and the "delayed optimal tracking" algorithm
+  DOT attains $R^{go}_\infty-\varepsilon$ for every $\varepsilon>0$ [KTH22, Theorem 7, Remark 4]; DOT is "purely
+  theoretical", and "the existence of a computationally tractable and provably optimal algorithm is
+  an important open question" [KTH22, Remark 5]. — *Source:* [KTH22, abstract, Section 2,
+  Theorems 1, 7, Remarks 4–5] (arXiv v3 = NeurIPS 2022). — *Settles:* the minimax (worst-case
+  ratio) form of the fixed-budget exponent, by a non-explicit optimization.
+
+### J. Bayesian criteria
+
+- **K113.** [published] **Bayes risk of Lai's rule: first order $(\log N)^2$.** One-parameter exponential
+  family, $\theta_j$ known to lie in an open interval $A$ on which $\psi''$ is bounded above and away from 0
+  and uniformly continuous (condition (2.1)); horizon $N$ known (horizon-dependent rule). Rule
+  $\varphi_N(g)$: sample each population once, then at stage $n+1$ the population with the largest
+  $U_{j,T_n(j)}$, where $U_n(g,N):=\inf\lbrace\theta\in A:\theta\ge\hat\theta_n,\ I(\hat\theta_n,\theta)\ge n^{-1}g(n/N)\rbrace$
+  ($\hat\theta_n$ the MLE clipped to $A$, $I$ the KL divergence), with $g\in\mathscr C$: $g\ge 0$ on $(0,1]$,
+  bounded on $[a,1]$ for all $a>0$, $g(t)\sim\log t^{-1}$ and $g(t)\ge\log t^{-1}+\xi\log\log t^{-1}$ as
+  $t\to0$ for some $\xi>-3/2$ ((2.4), (2.5), (2.26)). If the prior $H$ on $A^k$ satisfies
+  $E_H|\theta_j|<\infty$, $h_j(\theta;\boldsymbol\theta_j)$ positive and continuous for $\theta\in(\theta_j^\star-\rho,\theta_j^\star+\rho)\cap A$,
+  and $\int\sup_{\theta\in(\theta_j^\star-\rho,\theta_j^\star]\cap A}h_j(\theta;\boldsymbol\theta_j)\,dH_j<\infty$ ((3.16)–(3.18)), then
+  $\int R_N\,dH\sim\lbrace\tfrac12\sum_{j=1}^k\int h_j(\theta_j^\star;\boldsymbol\theta_j)\,dH_j(\boldsymbol\theta_j)\rbrace(\log N)^2$.
+  The proof integrates the uniform first-order count asymptotics
+  $\mathbb E_\theta T_N(j)\sim\log(N(\theta^\star-\theta_j)^2)/I(\theta_j,\theta^\star)$ for $\theta^\star-\theta_j\in[b_NN^{-1/2},b_N^{-1}]$, $b_N=(\log N)^{1/2}$
+  (Theorem 2, (3.24)); the gaps below $b_NN^{-1/2}$ contribute $O(\log N)$ ((3.25)). — *Source:* [Lai87,
+  Section 2 (2.1)–(2.6), (2.26); Section 3, Theorem 3(i) and its proof (3.24)–(3.25)]. — *Settles:* an
+  explicit frequentist rule attains the first-order Bayes risk for regular priors; its proof gives no
+  second-order term.
+- **K114.** [published] **Bayes risk lower bound $(\log N)^2$ for every rule.** Under the assumptions of
+  K113 and, in addition, $h_j(\theta;\boldsymbol\theta_j)/h_j(\theta_j^\star;\boldsymbol\theta_j)\to1$ as $\theta\to\theta_j^\star$ uniformly in
+  $\boldsymbol\theta_j\in B^{k-1}$ for every compact $B\subset A$ ((3.20)):
+  $\inf_\varphi\int R_N\,dH\sim\lbrace\tfrac12\sum_j\int h_j(\theta_j^\star;\boldsymbol\theta_j)\,dH_j\rbrace(\log N)^2$, the infimum over
+  all adaptive allocation rules (Theorem 3(ii)). For i.i.d. components with density $q$ on $A$ and
+  distribution function $Q$: $\sum_j\int h_j(\theta_j^\star;\boldsymbol\theta_j)\,dH_j=k(k-1)\int_Aq^2Q^{k-2}\,d\lambda$ ((3.23)).
+  [K18, Theorem 10] proves the lower bound $\liminf_T R_H(T,A)/\log^2T\ge\tfrac12\sum_a\int h_a(\theta_a^\star)\,dH_{-a}$ for
+  product priors with positive marginal densities on the whole natural-parameter interval (no compact
+  support), with $\int h_a(\theta_a^\star)dH_{-a}<\infty$; for Bernoulli arms with uniform priors on the means it
+  reads $\liminf_T R(T,A)/\log^2T\ge(K-1)/(K+1)$ [K18, Section 5.2]. — *Source:* [Lai87, Theorem 3(ii),
+  Example 2 (3.22)–(3.23)]; [K18, Section 4.3, Theorem 10; Section 5.2] (the proof, Appendix D, not read).
+  — *Settles:* the first-order term of the Bayes-optimal risk for priors with a continuous positive
+  density near the ties; the constant depends on the prior only through its density on the tie set.
+- **K115.** [published] **Chernoff–Ray boundary: the finite-horizon Bayes rule of the Gaussian
+  one-armed bandit to second order.** For $N(\theta,1)$ observations against a known mean 0, normal prior,
+  horizon $N$, the Bayes procedure samples $\Pi_1$ until $T^\star=\inf\lbrace n\le N:\hat\theta_n+a_{n,N}\le0\rbrace$; with
+  $t=n/N$ and a flat prior on the drift of the limiting Wiener process, Chernoff and Ray (1965) found the
+  free boundary $h(t)=\lbrace2t(\log t^{-1}-\tfrac12\log\log t^{-1}-\tfrac12\log16\pi+o(1))\rbrace^{1/2}$ as $t\downarrow0$, i.e.
+  $a_{n,N}\approx(2n^{-1}g(n/N))^{1/2}$ with $g(t)=\log t^{-1}-\tfrac12\log\log t^{-1}-\tfrac12\log16\pi+o(1)\in\mathscr C$; Lai's index
+  (K113) is the extension of this rule to $k$ unknown arms in an exponential family. — *Source:* [Lai87,
+  Section 2, Example 1 (2.28)–(2.34)] (Chernoff–Ray 1965 itself not read: to be checked). — *Settles:* the
+  Bayes-optimal one-armed boundary has a $-\tfrac12\log\log$ correction and an explicit constant; no
+  statement about the second-order term of the $k$-armed Bayes risk follows from it in [Lai87].
+- **K116.** [published] **The order of the Bayes-optimal regret depends on the prior.** Bernoulli arms,
+  any prior $Q$ on $[0,1]^k$: $\limsup_n\mathrm{BR}^\star_n(Q)/n^{1/2}=0$; and there is a prior $Q$ with
+  $\liminf_n\mathrm{BR}^\star_n(Q)/n^{1/2-\varepsilon}=\infty$ for every $\varepsilon>0$ (it puts mass $\ge c/\log(1/\varepsilon)$ on
+  $\lbrace\Delta_{\min}\le\varepsilon\rbrace$). Also $\sup_Q\mathrm{BR}^\star_n(Q)=\Theta(\sqrt{kn})$. — *Source:* [LS, Section 35.1,
+  Theorem 35.1 (proof left as Exercise 35.1, not read) and the remark after it; Section 35.7]. — *Settles:*
+  no rate holds for all priors; $\log^2$ needs regularity of the prior near the ties (K113–K114).
+- **K117.** [published] **Structured prior with $O(\log T)$ Bayes risk.** Arms $\ell=1,\dots,m$ with mean
+  $\eta_\ell+u_\ell Z$, $Z$ a scalar with a prior (Assumption 3.1 of the source). If $Z$ has a density bounded
+  by $A$, the greedy policy has $\mathrm{Risk}(T,\mathrm{Greedy})\le d_1E|Z|+d_2\ln T$ for all $T\ge1$ ($d_1,d_2$ depend on
+  $A$ and the model parameters, not on $m$), and there is a two-armed instance with
+  $\mathrm{Risk}(T,\pi)\ge d_3\ln T$ for every policy and $T\ge2$. Lai's $\log^2$ bound does not apply because the
+  conditional law of one mean given another is degenerate. — *Source:* [MRT09, Theorem 3.2 and the
+  discussion after it] (proof not read). — *Settles:* the first-order rate $\log T$ instead of $\log^2T$
+  comes from the prior's dependence structure (a structured class), not from the K-armed product setting.
+- **K118.** [published] **Thompson sampling: prior-free $\sqrt{nK}$ and bounded prior-dependent regret.**
+  (i) For every prior on reward distributions on $[0,1]$, Thompson sampling has
+  $\mathrm{BR}_n\le14\sqrt{nK}$; some priors force $\mathrm{BR}_n\ge\tfrac1{20}\sqrt{nK}$ for every algorithm. (ii) In the
+  setting where $\mu^\star$ and a lower bound $\varepsilon$ on the gaps are known (prior uniform on the possible
+  parameters, Gaussian model, sub-Gaussian rewards), Thompson sampling (two arms: Figure 1 of the source;
+  $K$ arms: Figure 3) has regret bounded uniformly in $n$ (Theorems 2–3; exact constants to be checked,
+  the PDF text extraction garbled them). The authors call the generalisation to arbitrary priors "a
+  challenging open problem". — *Source:* [BL13, Section 1, Theorem 1 and the remark after it, Theorems
+  2–3 (statements only)]. — *Settles:* the minimax order of the Bayesian regret of TS, and that TS can
+  exploit an informative prior to get $O(1)$ regret.
+- **K119.** [published] **Posterior sampling via UCB sequences.** For any upper confidence bound
+  sequence $(U_t)$ (functions of the history), the Bayesian regret of posterior sampling (Thompson
+  sampling) equals $\sum_t\mathbb E[U_t(A_t)-f(A_t)]+\sum_t\mathbb E[f(A_t^\star)-U_t(A_t^\star)]$, because $A_t$ and $A_t^\star$ have the
+  same conditional law given $H_t$ (Proposition 1). Consequence for $K$ arms with rewards in $[0,1]$:
+  $\mathrm{BayesRegret}(T,\mathrm{PS})\le2\min\lbrace K,T\rbrace+4\sqrt{KT(2+6\log T)}$ (Proposition 2). — *Source:* [RV14,
+  Section 4, Propositions 1–2]. — *Settles:* any UCB analysis transfers to a Bayesian regret bound for TS
+  (at the $\sqrt{T}$ scale; prior-free).
+- **K120.** [published] **Information ratio.** $\Gamma_t:=\mathbb E_t[R(Y_{t,A^\star})-R(Y_{t,A_t})]^2/I_t(A^\star;(A_t,Y_{t,A_t}))$
+  (posterior quantities at time $t$). If $\Gamma_t\le\bar\Gamma$ a.s. for $t\le T$, Thompson sampling has
+  $\mathbb E\,\mathrm{Regret}(T,\mathrm{TS})\le\sqrt{\bar\Gamma H(\alpha_1)T}$, $H(\alpha_1)$ the entropy of the prior law of the optimal
+  action (Proposition 1); with rewards in $[0,1]$, $\Gamma_t\le|\mathcal A|/2$ (Proposition 3), hence
+  $\le\sqrt{\tfrac12|\mathcal A|H(\alpha_1)T}$; under full information $\Gamma_t\le1/2$ (Proposition 4). [LS, Theorem 36.5]: for
+  Bayesian $k$-armed adversarial bandits, $\mathrm{BR}_n(\mathrm{TS})\le\sqrt{kn\log(k)/2}$. — *Source:* [RV16, Section 5
+  (definition, Proposition 1), Section 6.3 (Proposition 3)]; [LS, Section 36.4, Theorem 36.5 (statement)].
+  — *Settles:* the information-ratio method gives $\sqrt{T}$-scale, prior-entropy-dependent bounds; it
+  says nothing on the $\log^2T$ regime of K113–K114.
+- **K121.** [published] **Gittins index theorem and its limits.** For $k$ independent Markov reward
+  chains (e.g. Bernoulli arms with independent Beta priors, the state being the posterior), infinite
+  horizon and geometric discount $\gamma\in(0,1)$, the policy playing $\arg\max_ig(S_i(t))$ (Gittins index,
+  ties arbitrary) maximises the expected discounted reward [LS, Theorem 35.9, under Assumption 35.6].
+  The theorem holds only for geometric discounting; for other discount sequences one can construct
+  chains whose optimal policy is not an index policy [LS, Section 35.6, Note 6, citing Berry–Fristedt
+  1985, Ch. 6]. In the undiscounted finite-horizon problem the finite-horizon Gittins index strategy is
+  not Bayes-optimal: explicit Gaussian counterexample with $d=2$, $n=2$ [L16, Appendix A]. Computing the
+  Bayes-optimal policy without discounting is believed intractable, but no lower bound on its
+  computational complexity is known [LS, Section 35.6, Note 2]. — *Source:* [LS, Section 35.4.2
+  (Theorem 35.9, statement), Section 35.6 Notes 2, 6, 7]; [L16, Section 1 and Appendix A]; original
+  [Gittins 1979] not read. — *Settles:* Bayes optimality of index rules is specific to geometric
+  discounting; at finite horizon, Gittins-type rules are heuristics.
+- **K122.** [published] **Finite-horizon Gittins index, Gaussian.** Gaussian arms $N(\mu_i,1)$, horizon
+  $n$; FH Gittins index $\gamma(\nu,\sigma^2,m)$ for posterior mean $\nu$, variance $\sigma^2$, $m=n-t+1$ rounds left
+  [L16, (5)], with two-sided bounds asymptotically exact (Theorem 1). (i) With a flat prior (Algorithm 1),
+  $R_\mu(n)\le c\sum_{i:\Delta_i>0}(\log(n)/\Delta_i+\Delta_i)$ and $R_\mu(n)\le c'(\sqrt{dn\log n}+\sum_i\Delta_i)$ (Theorem 5).
+  (ii) For any Gaussian prior with positive variances, $\limsup_n R_\mu(n)/\log n\le c\sum_{i:\Delta_i>0}\Delta_i^{-1}$, $c$ universal
+  (Theorem 12). (iii) For $d=2$ the Bayes-optimal policy satisfies the same guarantees (Theorem 13 and
+  Appendix A). Open problems stated: the leading constant does not match the optimal rate (the failure
+  probability seems to be $O(\log(n)/n)$); Bernoulli/bounded rewards; finite-time effect of a misspecified
+  prior; anytime versions. — *Source:* [L16, Abstract, Sections 2–3 (Theorems 1, 5, 12 statements),
+  Section 4, Appendix A (Theorem 13 statement)]. — *Settles:* FH Gittins is order-optimal (frequentist)
+  for Gaussian arms; its asymptotic optimality (exact constant) is open.
+- **K123.** [published] **Bayes-UCB and approximations of the Bayes-optimal and FH-Gittins rules.** One-
+  parameter exponential family, means in $[\mu_0^-,\mu_0^+]$ (Assumption 2), product prior with positive
+  densities: Bayes-UCB with index $q_a(t)=Q(1-1/(t(\log t)^c);\pi_{a,N_a(t),\tilde\mu_a(t)})$ (posterior quantile,
+  clipped mean $\tilde\mu_a$) has $\mathbb E N_a(T)\le\frac{1+\varepsilon}{d(\mu_a,\mu^\star)}\log T+o_\varepsilon(\log T)$ (Theorem 3), so it is
+  asymptotically optimal whatever the positive-density prior. Approximations of the Bayes-optimal
+  solution and of the FH-Gittins index justify kl-UCB$^+$ and kl-UCB-H$^+$ (Theorem 8, $c\ge7$;
+  Sections 4.3–4.4). Open problems stated: (a) FH-Gittins asymptotic optimality (Section 4.2,
+  Conclusion); (b) Bayes risk (Section 5.2, Bernoulli, uniform prior, simulations to $T=20000$):
+  Thompson sampling, kl-UCB$^+$ and kl-UCB-H$^+$ have slope close to $(K-1)/(K+1)$ in $\log^2T$, kl-UCB and
+  Bayes-UCB a strictly larger one; conjecture that the first three are asymptotically Bayes-optimal; the
+  second-order term $C(K)$ grows significantly with $K$; (c) "quantify the impact of the prior on
+  second-order terms in the regret" (Conclusion). As of that paper, no $\log^2T$ Bayes risk upper bound
+  for exponential families after [Lai87]. — *Source:* [K18, Section 3 (index (8), Theorem 3 statement),
+  Sections 4.2–4.4, 5.2, 6]. — *Settles:* first-order Bayes optimality of TS is only conjectured; the
+  second-order term of the Bayes risk is open.
+- **K124.** [published] **Optimistic Gittins indices.** Bernoulli arms, flat Beta prior, discount
+  $\gamma_t=1-1/t$, one-step look-ahead optimistic approximation of the Gittins index ([GF16, Section 3,
+  Examples 3.1–3.2]): for every $\varepsilon>0$ and $\theta\in[0,1]^A$ there are $T^\star(\varepsilon,\theta)$, $C(\varepsilon,\theta)$ with
+  $\mathrm{Regret}(\mathrm{OG},T,\theta)\le\sum_{i\ne i^\star}(1+\varepsilon)^{2}\frac{\Delta_i}{d(\theta_i,\theta^\star)}\log T+C(\varepsilon,\theta)$ for $T\ge T^\star$ (power of
+  $1+\varepsilon$ to be checked: garbled extraction). The authors suspect the extension to all look-aheads and
+  to exponential families. — *Source:* [GF16, Abstract, Section 3, Section 4 Theorem 1 (statement)]. —
+  *Settles:* a Gittins-type index with increasing discount is asymptotically optimal (frequentist, hence
+  pointwise Lai–Robbins); its Bayes risk at the $\log^2$ scale is not studied.
+- **K125.** [published] **Finite-time $\log^2n$ Bayes regret bounds.** $K$-armed Gaussian bandit, prior
+  $N(\mu_0,\sigma_0^2I_K)$, noise $\sigma$; BayesUCB: $U_{t,a}=\hat\mu_{t,a}+\sqrt{2\hat\sigma^2_{t,a}\log(1/\delta)}$ (posterior mean and
+  variance). Theorem 1: $R(n)\le\mathbb E\sum_{a\ne A^\star}(8\sigma^2\log(1/\delta)/\Delta^\varepsilon_a-\sigma^2\Delta^\varepsilon_a/\sigma_0^2)+C$, $\Delta^\varepsilon_a=\max\lbrace\Delta_a,\varepsilon\rbrace$
+  (gap-dependent, $O(c_\Delta\log n)$; exact form of the summand to be checked, the PDF text extraction
+  garbled it). Corollary 2 (for $\sigma_0^2$ large enough): $R(n)\le8\sigma^2\log(1/\delta)\log n\cdot
+  (\text{a prior-dependent integral close to }\sum_a\int h_a(\theta^\star_a)h_{-a}(\theta_{-a})\,d\theta_{-a})+C$, i.e.
+  $O(c_h\log^2n)$ with $\delta=1/n$; UCB1 has the same bound without the prior-variance gain (Theorem 4);
+  Bernoulli/Beta version (Theorem 5); the authors say it matches Lai's lower bound (K114) "up to constant
+  factors". Open problem stated: finite-time logarithmic Bayes regret lower bounds "do not exist"; the
+  extension to Thompson sampling is non-trivial. — *Source:* [AKKC23 (arXiv v3), Sections 3.1–3.2,
+  Theorem 1, Corollary 2, Lemma 3, Theorems 4–5 (statements), Section 5.1]. — *Settles:* the order
+  $\log^2n$ in finite time for BayesUCB, with a constant ($8\sigma^2$ in front of $\log^2 n$) not matching
+  Lai's $\tfrac12$.
+- **K126.** [published] **Diffusion limit: Bayes risk at gaps of order $n^{-1/2}$.** Known horizon $n$,
+  arm means $\mu_k/\sqrt n$, known variances, regret payoff scaled by $n^{-1/2}$, prior $m_0$ on $(\mu_k)$: the
+  minimal asymptotic Bayes risk is $V^\star(0)$, the (viscosity) solution of the HJB equation
+  $\partial_tV+\mu_{\max}(s)+\min_k\lbrace-\mu_k(s)+L_k[V](s)\rbrace=0$, $V=0$ at $t=1$ ((2.7); Gaussian rewards); the same
+  limit holds for parametric and non-parametric rewards (Theorem 6(i)); a discretised policy is within
+  $Ct^{1/4}$ (Theorems 4, 6(ii)). Numerically (one-armed bandit, Gaussian priors) the Bayes risk of
+  Thompson sampling is "generally twice as high" as the optimum. — *Source:* [Adu25 (arXiv v16),
+  Abstract, Sections 2.1–2.3, Theorems 4 and 6 (statements)]. — *Settles:* in the local regime the
+  Bayes-optimal finite-horizon risk is a PDE value, and TS is off by a constant factor there; nothing on
+  the fixed-prior $\log^2$ regime.
+
+### K. Non-stationary stochastic rewards
+
+- **K127.** [published] **Discounted and sliding-window UCB** (abrupt changes, rewards in $[0,B]$).
+  D-UCB plays $\arg\max_i \bar X_t(\gamma,i)+c_t(\gamma,i)$ with
+  $\bar X_t(\gamma,i) = N_t(\gamma,i)^{-1}\sum_{s\le t}\gamma^{t-s}X_s(i)\mathbb 1\{I_s=i\}$,
+  $N_t(\gamma,i)=\sum_{s\le t}\gamma^{t-s}\mathbb 1\{I_s=i\}$,
+  $c_t(\gamma,i) = 2B\sqrt{\xi\log n_t(\gamma)/N_t(\gamma,i)}$, $n_t(\gamma)=\sum_i N_t(\gamma,i)$;
+  SW-UCB uses the last $\tau$ plays only, with $c_t(\tau,i) = B\sqrt{\xi\log(t\wedge\tau)/N_t(\tau,i)}$.
+  With $\Upsilon_T$ breakpoints and $\Delta\mu_T(i)$ the smallest gap of arm $i$ over the rounds where
+  it is not optimal, the expected number of suboptimal plays of $i$ is bounded by explicit
+  $B(\gamma)T(1-\gamma)\log\frac1{1-\gamma} + C(\gamma)\frac{\Upsilon_T}{1-\gamma}\log\frac1{1-\gamma}$
+  (D-UCB, $\xi>1/2$) and $C(\tau)\frac{T\log\tau}{\tau} + \tau\Upsilon_T + \log^2\tau$ (SW-UCB), with
+  $B(\gamma), C(\tau)$ of order $B^2\xi/(\Delta\mu_T(i))^2$. Tuned with $\Upsilon_T$ and $T$ known
+  ($\gamma = 1-(4B)^{-1}\sqrt{\Upsilon_T/T}$, $\tau = 2B\sqrt{T\log T/\Upsilon_T}$), this gives
+  $O(\sqrt{T\Upsilon_T}\log T)$ for D-UCB and $O(\sqrt{T\Upsilon_T\log T})$ for SW-UCB. No tuning
+  without knowledge of $\Upsilon_T$ is given; [LS, Section 31.3, note 2] adds that no choice of
+  $\gamma$ or $\tau$ gives $O(\sqrt{n\log n})$ minimax regret (stated without proof). — *Source:*
+  [GM11, Algorithms 2–3, Theorems 1 and 7, Remarks 3 and 9] (arXiv v1 numbering); [LS, Section 31.3,
+  note 2]. — *Settles:* the forgetting approach reaches $\sqrt{\Upsilon_T T}$ up to logs only when
+  the number of changes is known.
+
+- **K128.** [published] **Fixed-gap lower bound with two breakpoints (Garivier–Moulines).** Rewards
+  in $[0,B]$, laws $P_1,\dots,P_K$ with $\mu(1)>\mu(i)$; $Q$ a law with mean $\nu>\mu(1)$,
+  $\delta := \nu-\mu(1)$, $\alpha := \mathrm{KL}(P_K,Q)$. $\mathbb P^*_\pi$ is the uniform mixture over
+  $j$ of the instance where arm $K$ has law $Q$ on the $j$-th of $\lceil T/\tau\rceil$ epochs of length
+  $\tau$ (so at most two breakpoints, $\tau$ chosen from $\pi$ and $T$). For every (deterministic, and
+  by Remark 15 randomized) policy with $64/(9\alpha)\le\mathbb E_\pi N_T(K)\le T/(4\alpha)$:
+  $\mathbb E^*_\pi R_T \ge C(\mu)\,T/\mathbb E_\pi R_T$ with $C(\mu) = 32\delta(\mu(1)-\mu(K))/(27\alpha)$,
+  hence $\max\{\mathbb E_\pi R_T,\mathbb E^*_\pi R_T\}\ge\sqrt{C(\mu)T}$ (Corollary 14; the square
+  root is lost in the extracted text and restored from the proof). Remark 16: a policy with
+  $\mathbb E N_T(K) = \Theta(\log T)$ in the stationary case (UCB) has
+  $\mathbb E^*R_T\ge cT/\log T$. Remark 17: the laws stay at a distance independent of $T$, so here
+  "minimax regret and fixed-game minimal regret appear to have the same order". — *Source:* [GM11,
+  Section 4, Theorem 13, Corollary 14, Remarks 15–17] (arXiv v1 numbering; Theorem 3 in the ALT
+  version, not read). — *Settles:* with abrupt changes, the regret is $\Omega(\sqrt T)$ even with
+  gaps and change sizes bounded below; the constant $C(\mu)$ is explicit but not shown tight.
+
+- **K129.** [published] **Logarithmic regret is incompatible with robustness to two changes
+  (Lattimore–Szepesvári).** Gaussian rewards $X_t=\mu_{A_t}(t)+\eta_t$, $\eta_t$ standard Gaussian,
+  $k=2$. Let $\mu$ be stationary with $\Delta=\mu_1-\mu_2\in(0,1)$ and $\pi$ a policy with
+  $R_n(\mu)=o(n)$. For all $n$ large enough there is a bandit $\mu'$ with at most two change points
+  and $\min_t|\mu'_1(t)-\mu'_2(t)|\ge\Delta$ such that $R_n(\mu')\ge n/(22R_n(\mu))$. Consequences
+  stated by the authors: $R_n(\mu) = O(\log n)$ forces $\Omega(n/\log n)$ on some two-change bandit;
+  $R_n(\mu)=o(n^{1/2})$ forces $\omega(n^{1/2})$. The same section states (without proof) that a
+  policy knowing the change locations, restarting UCB on each of the $m$ blocks, gets
+  $O(m + \frac{mk}{\Delta_{\min}}\log\frac nm)$ (eq. (31.4)), and that this "restarting oracle" bound
+  cannot be achieved without that knowledge. — *Source:* [LS, Section 31.2, eq. (31.4), Theorem 31.2
+  and its proof]. — *Settles:* the problem-dependent $\log$ rate of the stationary case does not
+  survive unknown abrupt changes: $R_n(\mu)\cdot\sup R_n(\mu')\ge n/22$.
+
+- **K130.** [published] **Variation budget (Besbes–Gur–Zeevi).** Means $\mu\in[0,1]^{K\times T}$ with
+  temporal variation $\mathcal V(\mu;T) := \sum_{t=1}^{T-1}\sup_k|\mu^k_t-\mu^k_{t+1}|\le V_T$
+  (class $\mathcal L(V_T)$), non-adaptive choice of the sequence, dynamic regret. (i) Bernoulli
+  rewards, $T\ge2$, $V_T\in[K^{-1},K^{-1}T]$: every policy has
+  $\sup_{\mathcal L(V_T)}R\ge C K^{1/3}V_T^{1/3}T^{2/3}$, $C$ absolute. (ii) **Rexp3** (Exp3 restarted
+  on batches of size $\Delta = \lceil(K\log K)^{1/3}(T/V_T)^{2/3}\rceil$ with
+  $\gamma = \min\{1,\sqrt{K\log K/((e-1)\Delta)}\}$) has worst-case regret
+  $\le\bar C(K\log K)^{1/3}V_T^{1/3}T^{2/3}$; Exp3.S with tuned parameters is near-rate optimal
+  (Theorem 3). With a misspecified input $V_T$ and actual variation $\mathcal V(\mu;T)$, Rexp3's bound
+  becomes $\bar C(K\log K)^{1/3}T^{2/3}\max\{V_T^{1/3},\mathcal V(\mu;T)/V_T^{2/3}\}$ (eq. (3)). Open
+  problem stated by the authors (Section 5): adaptive policies without prior knowledge of $V_T$. —
+  *Source:* [BGZ19, Section 2 (eq. (1)), Theorems 1–3, Section 5 and eq. (3)]. — *Settles:* the
+  minimax rate $(KV_T)^{1/3}T^{2/3}$ up to $\log K$ with known budget; the open problem is answered
+  up to logs by K132 and K138 (and stated in K131).
+
+- **K131.** [published] **AdSwitch (Auer–Gajane–Ortner): optimal $\sqrt{KLT}$ without knowing $L$.**
+  Rewards in $[0,1]$, $L := \#\{t\le T: \exists a,\ \mu_{t-1}(a)\neq\mu_t(a)\}$ (with $\mu_0:=0$),
+  horizon known (doubling trick otherwise). AdSwitch (elimination with a randomized schedule of
+  re-tests of evicted arms) has expected dynamic regret $\le C\sqrt{KLT\log T}$, without knowledge of
+  $L$; the conclusion states (without a separate theorem) that it is also optimal in terms of total
+  variation. Footnote 2 states that the $\tilde O(\sqrt{KLT})$ bound "cannot be improved even if the
+  gap between the mean reward of the best arm and the mean rewards of the other arms is lower bounded
+  by a constant, say 1/4". Open problems stated: the same without knowing $L$ in the adversarial
+  setting (Remark 2, Section 5). — *Source:* [AGO19, Section 1.1 with footnote 2, Section 2,
+  Theorem 1, Remark 2, Section 5]. — *Settles:* adaptivity to an unknown number of changes at the
+  minimax rate, stochastic rewards.
+
+- **K132.** [published] **MASTER (Wei–Luo), black-box reduction.** Any base algorithm satisfying their
+  Assumption 1 (an optimistic estimate $f_t$ with $f_t\ge\min_{\tau\le t}f_\tau-\Delta_{[1,t]}$ and
+  $\frac1t\sum_{\tau\le t}(f_\tau-R_\tau)\le\rho(t)+\Delta_{[1,t]}$ whenever $\Delta_{[1,t]}\le\rho(t)$,
+  with $\rho(t)=C(t)/t$) is turned into an algorithm with dynamic regret, with high probability and
+  without knowing $L$ or $\Delta$, $\tilde O\big(\min\{\sqrt{LT},\ \Delta^{1/3}T^{2/3}+\sqrt T\}\big)$
+  when $C(t) = c_1\sqrt t + c_2$ (constants $c_1,c_2$ in the bound); here $L$ counts changes and
+  $\Delta=\sum_t\Delta(t)$ is the total amount of change. For multi-armed bandits (base UCB1) this
+  recovers [AGO19] and the variation rate (Table 1). — *Source:* [WL21, Assumption 1, Theorem 2,
+  Table 1]. — *Settles:* simultaneous adaptivity to $L$ and to the variation, without prior knowledge.
+
+- **K133.** [published] **MASTER's detection tests are inactive at practical horizons.** Under
+  [WL21, Assumption 1], MASTER's two non-stationarity tests can be crossed only if
+  $\delta\ge T\exp(-\sqrt T/(54(\log_2T+1)))$; since $\delta<1$, this needs $T\ge 1.24\cdot10^9$
+  (Theorem 1), and with the functions proposed in [WL21] for a two-armed bandit, $T\ge 1.43\cdot10^{11}$
+  (Remark 1); below that, MASTER behaves like random restarting. A random-restart algorithm with
+  geometric restarts (rate $\eta_R = \eta/\mathrm{poly}\log T$, change points geometric with
+  $\eta = \Theta(T^{-\xi})$) and a base algorithm with polylogarithmic regret is order optimal for
+  piecewise-stationary bandits (Theorem 2). — *Source:* [GHV25, Theorem 1, Lemma 2, Remark 1,
+  Theorem 2] (arXiv v2). — *Settles:* order-optimal prior-free guarantees can be vacuous for every
+  realistic $T$; constants matter in this area.
+
+- **K134.** [published] **M-UCB (monitored UCB, Cao–Wen–Kveton–Xie).** $M$ stationary segments,
+  rewards in $[0,1]$. M-UCB: with $A = (t-\tau)\bmod\lfloor K/\gamma\rfloor$, play arm $A$ if $A\le K$
+  (uniform exploration, fraction $\approx\gamma$), otherwise UCB1 on the data since the last
+  detection $\tau$, index $\frac1{n_k}\sum_n Z_{k,n}+\sqrt{2\log(t-\tau)/n_k}$; after each pull with
+  $n_k\ge w$, a two-window mean-difference test on the last $w$ rewards of that arm (threshold $b$)
+  triggers a global restart. Under Assumption 1 (segments longer than $L=w\lceil K/\gamma\rceil$, and
+  at every change some arm moves by at least $\sqrt{2\log(2KT^2)/w}+\sqrt{2\log(2T)/w}$), Theorem 1
+  bounds the regret by the sum over segments of a UCB1 problem-dependent term
+  $\tilde C_i = 8\sum_{k:\Delta^{(i)}_k>0}\frac{\log T}{\Delta^{(i)}_k} + (1+\frac{\pi^2}3+K)\sum_k\Delta^{(i)}_k$,
+  plus $\gamma T$, plus detection-delay and false-alarm terms. With $\delta$ a known lower bound on
+  the change sizes and $\gamma$ tuned with $M$ (Corollary 1): $O(\sqrt{MKT\log T})$. — *Source:*
+  [CWKX19, Algorithm 2, Assumption 1, Theorem 1, Corollary 1]. — *Settles:* change detection plus
+  forced exploration reaches the minimax order, given $M$ and a lower bound on change sizes.
+
+- **K135.** [published] **GLR-klUCB (Besson–Kaufmann–Maillard–Seznec): problem-dependent bound
+  without knowing $\Upsilon_T$.** Rewards in $[0,1]$; kl-UCB combined with the Bernoulli GLR
+  change-point test (no lower bound on change sizes needed), forced exploration at an increasing rate
+  $\alpha_k$ after the $k$-th detection, global or local restarts. Under Assumption 4 (consecutive
+  breakpoints separated by at least twice a detection delay $d^{(k)}$ of order
+  $\frac{A}{\alpha_k(\Delta^{c,(k)})^2}\beta(\cdot,\delta)$, with $\Delta^{c,(k)}$ the largest change of
+  a mean at breakpoint $k$), Theorem 5 bounds the regret (global restart) by
+  $(A+1)\Upsilon_T\delta T + A\delta T + \alpha_{\Upsilon_T+1}T + \sum_{k}\sum_{a:\Delta^{(k)}_a>0}\big[\min\{\Delta^{(k)}_a(\tau^{(k+1)}-\tau^{(k)}),\ \Delta^{(k)}_a d^{(k)}\} + \frac{\Delta^{(k)}_a\ln(\tau^{(k+1)}-\tau^{(k)})}{\mathrm{kl}(\mu^{(k)}_a,\mu^{(k)}_{*})}\big] + O(\ln T)$
+  (bracket reconstructed from the garbled extraction and the proof of Corollary 6). With
+  $\alpha_k=\alpha_0\sqrt{kA\ln T/T}$, $\delta = T^{-\gamma}$, $\gamma\in(1/2,1]$ (Corollary 6):
+  $R_T = O\big((1+\gamma)\frac{\sqrt{\Upsilon_TAT\ln T}}{(\Delta^{change})^2} + \sum_k\sum_a\frac{\Delta^{(k)}_a\ln T}{\mathrm{kl}(\mu^{(k)}_a,\mu^{(k)}_*)}\big)$,
+  hence $O(\sqrt{\Upsilon_TAT\ln T}/(\Delta^{change})^2)$, without knowledge of $\Upsilon_T$. The
+  authors note that the $(\Delta^{change})^{-2}$ factor "may come from a limitation of the current
+  analysis", which requires every breakpoint to be detected; footnote 3 reports a mistake in the
+  analysis of CUSUM-UCB [Liu–Lee–Shroff 2018] (Hoeffding applied with a random number of
+  observations). — *Source:* [BKMS22, Section 1, Assumption 4, Theorem 5, Corollary 6 and its proof
+  (Section 5.2), footnote 3, Appendix D (Theorem 12, local restart)] (arXiv v2). — *Settles:* a
+  per-segment Lai–Robbins (kl) term plus a $\sqrt T$ detection term, with unoptimised constants.
+
+- **K136.** [published] **Minimax lower bounds with $N$ changes.** (i) Gaussian rewards of variance
+  $\sigma^2$, $A$ arms, at most $N_T$ changes, $T$ divisible by $N_T+1$: for every algorithm there is
+  an instance with $R_T\ge\frac{\sigma}{27}\sqrt{(A-1)T(N_T+1)}$ [HGBV25, Theorem 2]. (ii) Bernoulli
+  rewards, $K\ge3$ arms, $N$ segments, $T\ge M_1N(K-1)^2/K$ with $M_1=1/\log(4/3)$: worst-case regret
+  $\ge M_2\sqrt{NKT}$ for a numerical $M_2$ (given in the theorem as a function of $\log(4/3)$; garbled
+  in the extraction) [ZWVL20, Theorem 5.1]. Both constructions fix the change times in advance
+  (equal-length segments; only which arm becomes best is hidden), so the bounds hold even for a
+  learner told the change times ([HGBV25, Section II] says so for (i)). Upper bounds $\tilde O(\sqrt{KNT})$ without
+  knowledge of $N$: K131, K132, K135, K137. — *Source:* [HGBV25, Section II, Theorem 2, Appendix A];
+  [ZWVL20, Section 5, Theorem 5.1]. — *Settles:* the minimax order $\sqrt{KNT}$ up to logs; the
+  constant is open.
+
+- **K137.** [published] **Detection-augmented bandits (DAB) and an "instance-dependent" lower bound
+  with an open conjecture (Huang–Gerogiannis–Bose–Veeravalli).** (i) Theorem 1: Gaussian rewards of
+  variance $\sigma^2$, $A$ arms; if a procedure has $R_T\le cT^p$ ($p\in[0,1)$) on every PS-MAB with at
+  most $N_T$ changes, then on the instance with means $(\Delta,0,\dots,0)$ (in the proof this
+  instance is stationary; the class requires gaps $\ge\Delta$)
+  $R_T\ge\frac{\sigma^2}{2\Delta}(N_T+1)(A-1)\big[\log\frac{\Delta}{8c}+(1-p)\log T-\log(N_T+1)\big]$,
+  i.e. $\Omega(AN_T\log(T/N_T))$ (the $\log\frac\Delta{8c}$ term is read from eq. (38) of the
+  proof). The authors write that they "suspect that the instance-dependent bound is loose and
+  unachievable; settling this conjecture remains an open question", and that known algorithms reach
+  $\sqrt{N_TAT\log T}$ but not this bound. (ii) Theorem 3 (modular upper bound): any stationary
+  algorithm $\mathcal B$ and any change detector $\mathcal D$ with false-alarm and missed-detection
+  levels $\delta_F,\delta_D$, combined with forced exploration $\alpha_k$ (samples not passed to
+  $\mathcal B$) and global restarts, give under a separation condition (10)
+  $R_T\le CTA(N_T+1)\delta_F + CTN_T\delta_D + (N_T+1)R_{\mathcal B}(T/(N_T+1)) + C\sum_kd_k + C[\bar\alpha T+(N_T+1)A]$;
+  with GLR or GSR detectors and $\alpha_k\simeq\sqrt{Ak\log T/T}$ this is
+  $O(\sqrt{AN_TT\log T})$ without knowing $N_T$. — *Source:* [HGBV25, Section II (eq. (2), Theorems
+  1–2 and the paragraph after them), Theorem 3, Section III.C, Section VI, Appendix A (eqs.
+  (30)–(39))] (arXiv v3, preprint submitted to IEEE TIT). — *Settles:* nothing on the exact constant;
+  states the open question of the right instance-dependent bound (see the status of D29 below).
+
+- **K138.** [published] **Significant shifts (Suk–Kpotufe).** Rewards in $[0,1]$, gap
+  $\delta_t(a) := \max_{a'}\mu_t(a')-\mu_t(a)$. Arm $a$ has significant regret on $[s_1,s_2]$ if
+  $\sum_{t=s_1}^{s_2}\delta_t(a)\ge\sqrt{K(s_2-s_1)}$; a significant shift $\tau_{i+1}$ is the first time
+  every arm has had significant regret on some subinterval of $[\tau_i,\tau]$ (Definition 1);
+  $\tilde L$ such shifts, $\tilde L\le S\le L$ ($S$ best-arm switches). The META procedure has
+  $R\le C\log^3(T)\sum_{i=0}^{\tilde L}\sqrt{K(\tau_{i+1}-\tau_i)}$ (Theorem 1), hence
+  $\le C\log^3(T)\sqrt{(\tilde L+1)KT}$ (Corollary 1) and $\le C\log^3(T)(\sqrt{KT}+(KV)^{1/3}T^{2/3})$
+  with $V := \sum_{t\ge2}\max_a|\mu_t(a)-\mu_{t-1}(a)|$ (Corollary 2), without knowledge of
+  $\tilde L$, $V$ (doubling trick for $T$, Proposition 2). An oracle playing uniformly the arms still
+  safe gets $\log(K)\sum_i\sqrt{K(\tau_{i+1}-\tau_i)}$ (Proposition 1). Open problem stated: adaptive
+  switching regret $\sqrt{ST}$ for all $S$ in general [Foster et al. 2020] (footnote 1 and Section
+  1.1). — *Source:* [SK22, Definition 1, Proposition 1, Theorem 1, Corollaries 1–2, Proposition 2,
+  Section 1]. — *Settles:* the minimax-type rate need only count shifts that leave no safe arm.
+
+- **K139.** [published] **ArmSwitch: regret in the number of best-arm switches (Abbasi-Yadkori–György–Lazić).**
+  $K$-armed non-stationary stochastic bandit, horizon $N$, $S$ changes of the identity of the optimal
+  arm (the means may change much more often). ArmSwitch with $\delta=1/N$ has
+  $\mathbb E R_N\le\mathrm{Const}\sqrt{K(S+1)N}\cdot\mathrm{polylog}(KN)$ ($\sqrt{K(S+1)N\log^2(KN)}$ as read
+  in the extracted text; abstract: $\tilde O(\sqrt{KN(S+1)})$), without knowledge of $S$. — *Source:*
+  [AGL23, Abstract, Section 3.3, Theorem 3.1] (arXiv v3). — *Settles:* the $\sqrt{KST}$ rate in
+  terms of best-arm switches, prior-free.
+
+- **K140.** [published] **Smooth non-stationarity and gap-dependent rates in safe environments (Suk).**
+  (i) Hölder gap environments $\Sigma(\beta,\lambda)$: for each arm, $\delta_t(a) = f(t/T)$ with $f$
+  $(\beta,\lambda)$-Hölder (Definition 2). For every algorithm some environment in $\Sigma(\beta,\lambda)$
+  has $R\ge\Omega(\min\{\sqrt{KT}+T^{\frac{\beta+1}{2\beta+1}}\lambda^{\frac1{2\beta+1}}K^{\frac\beta{2\beta+1}},\ T\})$
+  (Theorem 1; [Jia et al. 2023, Theorem 3.4] for integer $\beta$, $K=2$, $\lambda=1$), matched up to
+  logs by META without knowing $\beta,\lambda$ (Theorem 2, Corollary 3). (ii) Gap-dependent rates: the
+  abstract states that faster gap-dependent rates "are long known to be impossible in general
+  (Garivier and Moulines, 2011)". In safe environments (Definition 5: some arm never accumulates
+  significant regret against any shrinking arm set), randomized successive elimination attains, with
+  probability $\ge1-1/T^2$, $C_5\log T + \sum_{i}\sum_{t\in[t_{i-1},t_i)}\mathbb E_{a\sim\mathrm{Unif}(S_t)}\delta_t(a)$
+  (eviction times $t_i$, safe sets $S_t$; Theorem 7); this rate is at most
+  $C_3^2\sum_{\ell=1}^L\sum_{a:\delta_\ell(a)>0}\log(T)/\delta_\ell(a)$ (the "restarting oracle"
+  rate, Theorem 5) and at most $C_5\sqrt{KT\log T}$ (Theorem 6), and is minimax over environments
+  where it is $\le R$ (Theorem 8). An environment in $\Sigma(\beta,\lambda)$ is safe when the maximal
+  derivatives satisfy $\max_n\lambda_n\le K/T$; for $\lambda>K/T$ the minimax regret is
+  $\Omega(\sqrt{KT})$ (Theorem 9). — *Source:* [Suk24, Abstract, Definitions 2, 4, 5, Theorems 1–2,
+  5–9, Section 6.4] (arXiv v2, preprint). — *Settles:* logarithmic (even faster) problem-dependent
+  rates are reachable only in environments without a significant shift.
+
+- **K141.** [published] **Satisficing regret: $\Theta(L\log T)$ with $L\ge2$ segments.** Threshold
+  $S$, satisficing regret $\mathbb E\sum_t(S-\mu_t(a_t))_+$, 1-sub-Gaussian noise, realizability (each
+  segment has an arm with mean $>S$). On the class $\mathcal E_{L,\Delta}$ (two arms, unit-variance
+  Gaussian, segment means $(S+\Delta,S-\Delta)$ or $(S-\Delta,S+\Delta)$): $\inf_\pi\sup R^S_T\gtrsim L\log(\Delta^2T/L)/\Delta$
+  for $L\ge3$, $\Delta^2T\ge L$ (Theorem 1) and $L\ge2$, $\Delta^2T\ge13L$ (Theorem 2), by a Fano method
+  with a post-interaction reference; their Algorithm 1 has
+  $R^S_T\lesssim\sum_{\ell}\sum_{a:\mu_{a,\ell}<S}(\frac1{\Delta_{a,\ell}}+\frac{\Delta_{a,\ell}}{(\Delta^*_\ell)^2})\log T$
+  (Theorem 3), whereas $L=1$ allows $\Theta(1)$. Constants are not tracked ($\lesssim$). — *Source:*
+  [ZZX26, Abstract, Section 2 (eq. (2), Assumption 1), Theorems 1–3] (arXiv v2). — *Settles:* under
+  a satisficing criterion, piecewise stationarity costs exactly order $L\log T$ (a $\log T$
+  problem-dependent regime, unlike the dynamic regret of K128–K129).
+
+### L. Best of both worlds and corruption
+
+- **K142.** [published] **SAO** (Bubeck–Slivkins), $K$ arms, rewards in $[0,1]$, horizon $n$ known.
+  In expectation: adversarial regret $\mathbb E[R_n]\le O(\sqrt{nK}\,\log^{3/2}(n)\log K)$ and
+  stochastic pseudo-regret $\mathbb E[\bar R_n]\le O((K/\Delta)\log^2(n)\log K)$, $\Delta$ the
+  minimal gap [BS12, Theorem 1.1]; high-probability versions with explicit constants (for
+  $\beta = 10Kn^3/\delta$: $\bar R_n\le 260K(1+\log K)\log^2(\beta)/\Delta$) [BS12, Theorem 4.2];
+  for $K=2$ and an oblivious adversary, $O(\sqrt n\log^2 n)$ and $O(\log^3(n)/\Delta)$
+  [BS12, Theorem 3.1]. The paper has no lower bound for the combined problem; it asks whether the
+  polylog factors can be removed in both regimes at once, and says a lower bound would show that the
+  stochastic/adversarial trade-off differs from the explore/exploit one [BS12, Section 1 (open
+  questions)]. — *Source:* [BS12, Theorems 1.1, 3.1, 4.2 and the open questions] (arXiv v1).
+  — *Settles:* first algorithm with polylogarithmic stochastic and $\tilde O(\sqrt{nK})$ adversarial
+  regret simultaneously; constants and log powers far from optimal.
+
+- **K143.** [published] **Impossibility for high-probability or adaptive-adversary regret**
+  (Auer–Chiang). Let $\alpha<1$, $\epsilon>0$, $\beta<2$, $C>0$, and let a player have pseudo-regret
+  $\overline R_{\mathrm{sto}}(n)\le C(\log n)^\beta$ on every stochastic two-armed problem with gap
+  $\Delta = 1/8$. Then for $n$ large enough there is an oblivious adversarial two-armed problem on
+  which $R_{\mathrm{obl}}(n)\ge n^\alpha/8-4\sqrt{n\log n}$ with probability at least
+  $1/(16n^\epsilon)-2/n^2$, and an adaptive adversarial problem with
+  $\mathbb E[R_{\mathrm{ada}}(n)]\ge n^{\alpha-\epsilon}/128-3\sqrt{n\log n}$ [AC16, Theorem 2].
+  Their algorithm SAPO (horizon $n$ known) gets, with probability $1-\delta$,
+  $T_i(n)\le C_{\mathrm{sto}}\log(n/\delta)/\Delta_i^2$ on stochastic problems (under a condition
+  on the gaps) and adversarial pseudo-regret $C_{\mathrm{adv}}K\sqrt{n\log(n/\delta)}+\delta n$
+  [AC16, Theorem 3]. — *Source:* [AC16, Theorems 2–3] (arXiv v1, COLT 2016). — *Settles:*
+  best-of-both-worlds with $\log n$ (even $(\log n)^{2-}$) stochastic regret is possible only for
+  **pseudo-regret** (oblivious adversary in expectation); every D30-type result must be stated for
+  that criterion.
+
+- **K144.** [published] **Tsallis-INF** (Zimmert–Seldin): online mirror descent / FTRL on the simplex
+  with the $\tfrac12$-Tsallis regulariser, anytime, no knowledge of the regime. With reduced-variance
+  (RV) loss estimators and $\eta_t = 4\sqrt{1/t}$: in every adversarial problem,
+  $\mathrm{Reg}_T\le 2\sqrt{KT}+10K\log(T)+16$ (pseudo-regret); and if the pseudo-regret satisfies the
+  $(\Delta,C,T)$ **self-bounding constraint**
+  $\mathrm{Reg}_T\ge\mathbb E[\sum_{t\le T}\sum_{i\ne i^\star}w_{t,i}\Delta_i]-C$ with a vector
+  $\Delta\in[0,1]^K$ having a **unique** zero entry $i^\star$, then
+  $\mathrm{Reg}_T\le\sum_{i\ne i^\star}\frac{\log(T)+3}{\Delta_i}+28K\log(T)+\frac{2}{\Delta_{\min}}+\frac32\sqrt K+32+C$,
+  and for $C$ above a threshold
+  $\mathrm{Reg}_T\le 2\sqrt{(\sum_{i\ne i^\star}\frac{\log(T)+3}{\Delta_i}+\frac2{\Delta_{\min}})C}+28K\log(T)+\frac32\sqrt K+32$
+  [ZS21, Theorem 1 (RV case); the large-$C$ display is partly garbled in the text extraction, the placement of $C$ under the root is read from the dimension and from Corollary 8]. Stochastic and stochastically constrained adversarial losses
+  (fixed gaps, unique best arm) satisfy the constraint with $C=0$ [ZS21, Section 2]. The stochastic
+  leading term $\sum_i\log T/\Delta_i$ is compared with Bernoulli losses of means $\frac12+\Delta_i$,
+  for which the Lai–Robbins constant satisfies
+  $\lim_{\|\Delta\|\to0}(\sum_i 1/\Delta_i)^{-1}\liminf_t \mathbb E[\mathrm{Reg}_t]/\log t\ge\frac12$:
+  "optimal within a multiplicative factor of 2" [ZS21, Section 4.1 and Appendix A]. The adversarial
+  constant 2 is within a factor less than 15 of the minimax lower bound [ZS21, Section 4.1].
+  — *Source:* [ZS21, Theorem 1, Section 2, Section 4.1, Appendix A] (arXiv v6). — *Settles:* order
+  optimality in both regimes for pseudo-regret; the stochastic constant is $\sum_i 1/\Delta_i$ (no
+  divergence), i.e. a factor 2 above the Lai–Robbins constant only for Bernoulli means near $\frac12$.
+
+- **K145.** [published, open problems stated by the authors] [ZS21] leaves open (i) "whether it is
+  possible to close the remaining factor 2 gap between the upper and lower gap-dependent asymptotic
+  regret bounds, either by improving the upper bound in the stochastic regime or deriving a tighter
+  lower bound for the adversarial regime with a self-bounding constraint" [ZS21, Conclusion], already announced as "close the gap or prove that it is impossible to do so without
+  compromising on the adversarial guarantees" [ZS21, Section 4.1]; (ii) removing the uniqueness of
+  the best arm (conjectured to be an artefact) [ZS21, Remark 2]; (iii) logarithmic regret in the
+  intermediate regimes of Seldin–Slivkins (2014) [ZS21, Section 5.2 and conclusion].
+  *Reviewer's remark (not in the source):* against the $\mathcal K_{\inf}$ constant on
+  $\mathcal P[0,1]$ (K1) the gap is not a constant factor: by Pinsker
+  $\Delta_a/\mathcal K_{\inf}(\nu_a,\mu^\star)\le 1/(2\Delta_a)$, and for Bernoulli means close to 0
+  (e.g. $\mu_a=\Delta$, $\mu^\star=2\Delta$) the ratio $(1/\Delta_a)/(\Delta_a/\mathrm{kl}(\mu_a,\mu^\star))$
+  tends to $+\infty$ as $\Delta\to0$. — *Source:* [ZS21, Section 4.1, Remark 2, Section 5.2, Conclusion]
+  (arXiv v6). — *Settles:* the exact-constant question (D30) is open in the authors' own terms.
+
+- **K146.** [published] **Refined Tsallis-INF analysis** (Masoudian–Seldin). Same algorithm (RV
+  estimators, $\eta_t = 4/\sqrt t$): adversarial pseudo-regret
+  $\le 2\sqrt{(K-1)T}+\frac12\sqrt T+14K\log(T)+\frac34\sqrt K+15$; under the $(\Delta,C,T)$
+  self-bounding constraint with a unique best arm,
+  $\mathrm{Reg}_T\le\sum_{i\ne i^\star}\frac1{\Delta_i}\log_+\!\big(\frac{T(K-1)}{(\sum_{i\ne i^\star}1/\Delta_i)^2}\big)+C+\dots$,
+  and for large $C$ a term of order
+  $\sqrt{C\sum_{i\ne i^\star}\frac1{\Delta_i}\log_+\frac{(K-1)T}{C\sum_{i\ne i^\star}1/\Delta_i}}$
+  [MS21, Theorem 3 (equations (5)–(7))]; a general version for any algorithm satisfying a
+  stability–penalty condition [MS21, Theorem 4]. — *Source:* [MS21, Abstract, Theorems 3–4]
+  (arXiv v2 = COLT 2021). — *Settles:* the leading stochastic term of Tsallis-INF is
+  $\sum_i\frac1{\Delta_i}\log\frac{T(K-1)}{(\sum_i 1/\Delta_i)^2}$ (a refinement of $\log T$ inside,
+  not of the constant 1 in front).
+
+- **K147.** [published] **Linear bandits, best of three worlds** (Lee–Luo–Wei–Zhang–Zhang). Finite
+  action set $\mathcal X\subset\mathbb R^d$, losses $\langle x,\ell_t\rangle+\epsilon_t(x)\in[-1,1]$,
+  unique optimal action; $c(\mathcal X,\theta)$ the value of
+  $\inf_{N\ge0}\sum_{x\ne x^\star}N_x\Delta_x$ s.t. $\|x\|^2_{H(N)^{-1}}\le\Delta_x^2/2$ (the Gaussian
+  Graves–Lai programme). Algorithm 1 (parameter-free, $C$ unknown) has, w.p. $1-\delta$ in the
+  corrupted setting,
+  $\mathrm{Reg}(T)=O\big(c(\mathcal X,\theta)\log T\log\frac{T|\mathcal X|}{\delta}+M^\star\log^{3/2}\frac1\delta+C+d\sqrt{\frac{C}{\Delta_{\min}}\log\frac{C|\mathcal X|}{\Delta_{\min}\delta}}\big)$
+  [LLWZ21, Theorem 1] and $O(d\sqrt T\log(T|\mathcal X|/\delta)+C)$ [LLWZ21, Theorem 2]; Algorithm 2
+  (BOTW) keeps $O(c(\mathcal X,\theta)\log T\log\frac{T|\mathcal X|}{\delta}+\dots)$ stochastically
+  [LLWZ21, Theorem 6] and has adversarial regret $O(\sqrt{C_1T\log T}+\sqrt{C_1L_0})$ w.h.p.
+  [LLWZ21, Theorem 7]. The dominant stochastic term is thus $c(\mathcal X,\theta)\log^2T$ with an
+  unspecified constant ("nearly instance-optimal"). — *Source:* [LLWZ21, Section 3, Theorems 1, 2,
+  6, 7] (arXiv v3 = ICML 2021). — *Settles:* instance-dependent (Graves–Lai-type) structure with
+  adversarial robustness is achievable up to a $\log T$ factor and constants, with additive $C$.
+
+- **K148.** [published] **The $\log^2T$ is unavoidable for high-probability robustness**
+  (linear bandits with Bernoulli-type noise, $\|\theta\|\le\frac14$, $\|x\|\le1$). For any
+  $\gamma\in(0,1)$: if an algorithm has pseudo-regret at most
+  $c_{\mathrm{reg}}\,c(\mathcal X,\theta)\frac{1-\gamma}{\log(4/\Delta_{\min})}(\log T)^2$ with
+  $c_{\mathrm{reg}}=\gamma/256$ in stochastic environments for all large $T$, then there is an
+  adversarial environment where, with probability at least $\frac14T^{-\gamma/4}$, its regret is at
+  least $\frac16T^\gamma\Delta_{\min}$ [LLWZ21, Theorem 27, Appendix D]. — *Source:* [LLWZ21,
+  Appendix D, Theorem 27] (arXiv v3). — *Settles:* with a **high-probability** adversarial guarantee
+  even an $O(c\log^2T)$ stochastic bound with a small constant is impossible; it says nothing about
+  expected pseudo-regret (compare K143).
+
+- **K149.** [published] **Corruption model and multi-layer elimination** (Lykouris–Mirrokni–Paes
+  Leme). Rewards are drawn stochastically, then altered by an adaptive adversary;
+  $C:=\sum_t\max_a|r^t(a)-r^t_S(a)|$ (the corrupting adversary does not see the arm drawn at round $t$, as described by [WZLL24, Section 2] and [Ito21, Section 2]).
+  Known $C$: active arm elimination with widened intervals [LMP18, Theorem 1]. Unknown $C$:
+  Multi-layer Active Arm Elimination Race has, w.p. $1-\delta$, regret
+  $O\big(\sum_{a\ne a^\star}\frac{K C\log(KT/\delta)+\log T}{\Delta(a)}\log(KT/\delta)\big)$
+  [LMP18, Theorem 3]. Lower bounds (two arms): if an algorithm has stochastic pseudo-regret
+  $\le c\log(T)/\Delta$, then for any $\epsilon,\epsilon'\in(0,1)$ there are $C$ with
+  $T^\epsilon<C<T^{\epsilon'}$ and a $C$-corrupted instance on which, with constant probability,
+  the regret is $\Omega(C)$ [LMP18, Theorem 4]; with $c\log^{1+\alpha}(T)/\Delta$, $\alpha<1$,
+  $\mathbb E[\mathrm{Reg}^+]=\Omega(T^{\epsilon-\delta})$ for all $\delta>0$ [LMP18, Theorem 5].
+  — *Source:* [LMP18, Section 1 (model), Theorems 1, 3, 4, 5] (arXiv v1 = STOC 2018).
+  — *Settles:* the corrupted-stochastic model; an algorithm with logarithmic stochastic regret must
+  pay linearly in $C$.
+
+- **K150.** [published] **BARBAR** (Gupta–Koren–Talwar), same corruption model, rewards in $[0,1]$,
+  unique best arm, $C$ unknown, horizon $T$ and $\delta$ as parameters: w.p. $1-\delta$ the regret is
+  $O\big(KC+\sum_{i\ne i^\star}\frac{\log T}{\Delta_i}\log\big(\frac K\delta\log T\big)\big)$
+  [GKT19, Theorem 1], hence expected regret
+  $O(K\,\mathbb E[C]+\sum_{i\ne i^\star}\frac1{\Delta_i}\log^2(KT))$; an example shows the $KC$ of
+  the analysis is attained [GKT19, Section 4 and Appendix B]. **Lower bound:** for every algorithm
+  and every $C\le T/2$, even with $C$ known, pseudo-regret (against the uncorrupted means)
+  $\Omega(C)$ (two deterministic arms swapped with probability $\frac12$ during the first $2C$ steps)
+  [GKT19, Section 5.1]. Open questions stated: close the gap between $\Omega(C)$ and $O(KC)$, and
+  improve $\log^2T$ to $\log T$ [GKT19, Section 5.3]. — *Source:* [GKT19, Theorem 1, Sections 5.1,
+  5.3] (arXiv v2 = COLT 2019). — *Settles:* additive (not multiplicative) dependence on $C$ for
+  pseudo-regret against the true means; $\Omega(C)$ for every algorithm.
+
+- **K151.** [published] **Corruptions inside the self-bounding regime** (Zimmert–Seldin). A
+  stochastically constrained adversary with unique best arm, adaptively corrupted with total
+  corruption at most $C$, satisfies the $(\Delta,2C,T)$ self-bounding constraint, because the
+  pseudo-regret on the corrupted losses is at least
+  $\sum_t\sum_{i\ne i^\star}\Delta_i\mathbb E[w_{t,i}]-2C$ [ZS21, Section 5.1, equation (5)]; hence
+  Tsallis-INF has
+  $\mathrm{Reg}_T=O\big(\sum_{i\ne i^\star}\frac{\log T}{\Delta_i}+\sqrt{\sum_{i\ne i^\star}\frac{\log T}{\Delta_i}\,C}\big)$
+  [ZS21, Corollary 8], uniqueness being required before corruption only [ZS21, Remark 9]. By the
+  same equation (5), the pseudo-regret against the uncorrupted means is at most $\mathrm{Reg}_T+2C$,
+  i.e. $O(\sum_i\log T/\Delta_i+C)$ (combination of the two displays, made by the reviewer; [HC25,
+  Section 2] states the same conversion "$R = \tilde R + O(C)$"). — *Source:* [ZS21, Section 5.1,
+  equation (5), Corollary 8, Remark 9] (arXiv v6). — *Settles:* order $\sum_i\log T/\Delta_i+C$ for
+  true-mean pseudo-regret, with the stochastic constant of K144 (not Lai–Robbins).
+
+- **K152.** [published] **Optimal robustness is $\sqrt{CR}$ for regret on the corrupted losses**
+  (Ito). In the adversarial regime with a $(i^\star,\Delta,C,T)$ self-bounding constraint (single
+  gap $\Delta$), for experts: decreasing Hedge and algorithms with second-order bounds get
+  $O(\frac{\log N}\Delta+\sqrt{\frac{C\log N}\Delta})$ [Ito21, Theorems 3–4], matching the lower
+  bound [Ito21, Theorem 5]. For bandits: for any $\Delta\in(0,1/4)$, $N\ge4$, $T\ge4\log N$, $C\ge0$
+  and any algorithm, there is an environment in that regime with
+  $\bar R_{Ti^\star}=\Omega(\min\{\frac N\Delta+\sqrt{\frac{CN}\Delta},\sqrt{NT}\})$ [Ito21,
+  Theorem 6], so Tsallis-INF ($O(\frac{N\log T}\Delta+\sqrt{\frac{CN\log T}\Delta})$) is tight up
+  to a log factor [Ito21, Table 1]; whether $O(R+\sqrt{CR})$ holds for other problems is left open
+  [Ito21, Section 6]. — *Source:* [Ito21, Abstract, Table 1, Section 3 (Definition 1), Theorems 5–6,
+  Section 6] (arXiv v1). — *Settles:* the $C$-dependence is $\Theta(\sqrt{CR})$, not $\Theta(C)$,
+  when the regret is measured on the corrupted losses (contrast K150).
+
+- **K153.** [published] **Attacks (adversary sees the arm) cost $KC$** (Wang–Zuo–Liu–Lui–Hajiesmaili).
+  Model: the learner pulls $I_t$, the adversary sees $I_t$ and the realised reward and replaces it;
+  $C=\sum_t|X_{I_t,t}-\tilde X_{I_t,t}|$. For $T>KC$ and any algorithm there is an attack of budget
+  $C$ forcing $\Omega(KC)$ regret [WZLL24, Theorem 1]; for consistent algorithms and a universal
+  $\xi>0$, $\liminf_T(\bar R_T-\xi KC)/\log T\ge\sum_{k\ne k^\star}\frac1{2\Delta_k}$, and
+  $\bar R_T=\Omega(\sqrt{KT}+KC)$ gap-free [WZLL24, Proposition 2]; with $C$ known, SE-WR has
+  pseudo-regret $O(\sum_{k\ne k^\star}\frac{\log T}{\Delta_k}+KC)$ [WZLL24, Theorem 6]. — *Source:*
+  [WZLL24, Section 2, Theorem 1, Proposition 2, Theorem 6] (arXiv v1; ICLR 2025 per the authors'
+  camera-ready, not read). — *Settles:* the order of the $C$ term depends on the information of the
+  adversary: $C$ (corruption) versus $KC$ (attack).
+
+- **K154.** [published] **Exact first-order constant under stochastic (Huber) corruption**
+  (Agrawal–Mathieu–Basu–Maillard). At each pull the learner observes, with probability $1-\varepsilon$,
+  a sample of the arm's law and otherwise a sample of an arbitrary (possibly unbounded) law,
+  $\varepsilon\in(0,\frac12)$ known. With
+  $\mathrm{KL}^\varepsilon_{\inf}(\eta,x;\mathcal L):=\min_{H,H',\kappa}\{\mathrm{KL}(\eta\odot_\varepsilon H,\kappa\odot_\varepsilon H'):\kappa\in\mathcal L,\ m(\kappa)\ge x\}$
+  ($\eta\odot_\varepsilon H := (1-\varepsilon)\eta+\varepsilon H$; non-strict inequality, to be
+  translated), every algorithm uniformly good against all corruption sequences satisfies
+  $\liminf_T\frac1{\log T}\sup_{\mathbf H}\mathbb E[N_a(T)]\ge1/\mathrm{KL}^\varepsilon_{\inf}(\mu_a,m^\star(\mu);\mathcal L)$
+  [AMBM24, Definition 1, Theorem 1]. For unit-variance Gaussian arms, logarithmic regret requires
+  the means to be separated by more than $\Delta_{\min}:=2\Phi^{-1}(\frac1{2(1-\varepsilon)})$
+  [AMBM24, Lemma 2, Definition 3]; the median-based index policy CRIMED
+  ($I_a(n)=N_a(n)\,\mathrm{kl}^\varepsilon_{\mathcal G}(\mathrm{Med}(\hat\mu_a(n))-\Delta_{\min},\mathrm{Med}_\star(n))+\log N_a(n)$,
+  pull the argmin, after $N_{\min}=o(\log T)$ forced pulls; horizon-dependent) satisfies
+  $\mathbb E[N_a(T)]\le N_{\min}+\frac{\log T}{\mathrm{kl}^\varepsilon_{\mathcal G}(m(\mu_a),m^\star(\mu))-2\delta(\Delta_a+\delta+\Delta_{\min})}+O((\log T)^{0.99})$
+  with $\delta^2=(\log(1+\log(1+\log T)))^{-1}$ [AMBM24, Algorithm 1, Theorem 2], hence
+  $\limsup_T\mathbb E[N_a(T)]/\log T\le1/\mathrm{kl}^\varepsilon_{\mathcal G}$ when every
+  $\Delta_a>\Delta_{\min}$ [AMBM24, Corollary 4]. — *Source:* [AMBM24, Sections 2–3, Theorems 1–2,
+  Corollary 4, Lemma 2] (arXiv v1 = ALT 2024). — *Settles:* in the proportion-$\varepsilon$
+  corruption model the first-order constant is known exactly for Gaussian arms (the corruption
+  changes the constant, it is not an additive cost).
+
+- **K155.** [published] **BARBAT** (Hu–Chen): epoch lengths $N_m=K\lambda_m2^{2(m-1)}$ in place of
+  BARBAR's; for the pseudo-regret against the true means,
+  $R(T)=O\big(C+\sum_{\Delta_k>0}\frac{\log(T)\log(KT)}{\Delta_k}+\frac{K\log(1/\Delta)\log(K/\Delta)}{\Delta}\big)$
+  [HC25, Theorem 1], i.e. $\Omega(C)$ (K150) is matched up to a logarithmic factor on the stochastic
+  term, without FTRL and without uniqueness of the best arm [HC25, Abstract, Table 1]. — *Source:*
+  [HC25, Abstract, Section 2, Theorem 1, Table 1] (arXiv v2, NeurIPS 2025 per arXiv comments).
+  — *Settles:* the $K$ factor of BARBAR on $C$ is removable for elimination-type algorithms.
+
+- **K156.** [published] **"Asymptotically optimal" in the BOBW literature means order optimal.**
+  TS-Prod (linearised $\tfrac12$-Tsallis FTRL, incentive-compatible) has adversarial regret
+  $O(\sqrt{KT})$ and stochastic regret
+  $O(\sum_{i\ne i^\star}\frac{\log T}{\Delta_i}+\frac{K\log^2(1/\Delta_{\min})}{\Delta_{\min}}+K^{3/2})$,
+  losses i.i.d. in $[0,1]$ with a unique best arm, described as "asymptotically optimal" [ZM24,
+  Section 5, Theorems 3–4]; similarly the 2026 first-order algorithm of [Zha26, Theorem 4.1]
+  claims $O(\sum_{i\ne i^\star}\log T/\Delta_i)$. Neither states a leading constant. — *Source:*
+  [ZM24, Section 5, Theorems 3–4] (arXiv v1); [Zha26, Abstract, Section 4] (arXiv v1, 29 Oct 2026).
+  — *Settles:* no paper found (searches 2023–2026) claims the Lai–Robbins or $\mathcal K_{\inf}$
+  constant together with $O(\sqrt{KT})$ adversarial regret; such claims must be checked for the
+  constant, not the order.
 
 ## The owner's dead ends
 

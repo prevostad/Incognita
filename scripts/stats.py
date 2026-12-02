@@ -149,7 +149,7 @@ def with_models(lines, logs):
     for line in lines:
         c = line.split("\t")
         m = SESSION_RE.search(c[4]) or EXIT_RE.search(c[4])
-        if c[1] == "task" and m and m.group(m.re.groups) is None:
+        if c[1] == "task" and m and m.group("model") is None:
             ms = [s[3] for s in starts if s[1] == c[2] and s[2] == c[3] and s[0] <= c[0]]
             if ms and re.match(r"^[A-Za-z0-9._:\[\]-]+$", ms[-1]):
                 c[4] = re.sub(r"\)\s*$", ", model %s)" % ms[-1], c[4])
@@ -290,7 +290,163 @@ def source_from(fixtures):
 ROLE_LINE = re.compile(r"^Role: `([a-z-]+)`\. Target: `([^`]*)`\.")
 MARKER = re.compile(r"^<!-- incognita:([a-z-]+):([0-9a-f]{40}) -->$")
 VERDICT = re.compile(r"^Verdict:\s*([a-z_]+)", re.M)
-DEFECT = re.compile(r"^\|\s*((?:SC|PF)\d+\.\d+)\s*\|\s*([FGLRP])\s*\|", re.M)
+# A row of a referee's defect table: ID, class, then Criterion | Node | Step | Defect | Fix
+# (7 columns since 2026-12-01; older reports had 6 columns without Criterion and used F, G, L, R, P).
+DEFECT = re.compile(r"^\|\s*((?:SC|PF)\d+\.\d+)\s*\|\s*([A-Za-z]+)\s*\|(.*)$", re.M)
+PREV_DEFECTS_HEADING = re.compile(r"^#{1,6}\s+Previous defects\b", re.I | re.M)
+ROBOT_MODEL = re.compile(r":robot:\s*`([^`]+)`")
+CLASSES = ("fatal", "gap", "error", "unclear", "style")
+OLD_CLASS = {"F": "fatal", "G": "gap", "L": "error", "R": "unclear", "P": "style"}
+# The criterion a defect fails: the dedicated Criterion column (7-column tables since 2026-12-01),
+# else (6-column tables) the named criterion starting the Defect column or W1-W18 in Step/Defect.
+W_CRIT = re.compile(r"\bW(1[0-8]|[1-9])\b")
+NAMED_CRIT = ("Novelty", "Roadmap fit", "Interest", "Bibliography", "Attribution", "Open questions",
+              "Correctness", "Completeness", "Ready for Lean")
+
+
+def crit_order(crit):
+    """Named criteria in the order of the reports, then W1-W18, then "unspecified"."""
+    if crit in NAMED_CRIT:
+        return (0, NAMED_CRIT.index(crit))
+    if crit.startswith("W") and crit[1:].isdigit():
+        return (1, int(crit[1:]))
+    return (2, 0)
+
+
+def defect_class(s):
+    s = s.strip()
+    return OLD_CLASS.get(s) or (s.lower() if s.lower() in CLASSES else None)
+
+
+def defect_criteria(rest):
+    """The criteria of a defect row (the text after its class): the Criterion column (7-column tables
+    since 2026-12-01), else (6-column tables) the named criterion starting the Defect column or any
+    W1-W18 in the Step or Defect columns (not Fix), else "unspecified"."""
+    cells = [c.strip() for c in rest.strip().rstrip("|").split("|")]
+    # 7-column format: Criterion | Node | Step | Defect | Fix
+    if cells:
+        found = []
+        for part in re.split(r"[,;/]", cells[0]):
+            tok = part.strip().strip("`")
+            if re.fullmatch(r"W(1[0-8]|[1-9])", tok):
+                if tok not in found:
+                    found.append(tok)
+            else:
+                for name in NAMED_CRIT:
+                    if tok.lower() == name.lower() or (len(cells) >= 5 and tok.lower().startswith(name.lower())):
+                        if name not in found:
+                            found.append(name)
+                        break
+        if not found and len(cells) >= 5:
+            found = sorted({"W%s" % m for m in W_CRIT.findall(cells[0])}, key=lambda w: int(w[1:]))
+        if found:
+            return sorted(found, key=crit_order)
+    # Legacy 6-column format: Node | Step | Defect | Fix
+    # Check the Defect column's leading "Name:" BEFORE scanning W1-W18 so a W<n> mentioned in Fix
+    # does not override a named criterion like "Bibliography:".
+    for idx in (2, 3):
+        if len(cells) > idx:
+            for name in NAMED_CRIT:
+                if cells[idx].lower().startswith(name.lower() + ":"):
+                    return [name]
+    mid = " ".join(cells[1:-1]) if len(cells) >= 3 else rest
+    ws = sorted({"W%s" % m for m in W_CRIT.findall(mid)}, key=lambda w: int(w[1:]))
+    return ws or ["unspecified"]
+
+
+STYLE_LIMITS = (6, 5, 3)   # style defects, different W criteria, style defects on one criterion
+VERDICT_ORDER = {"accept": 0, "major": 1, "reject": 2}
+
+
+def enforce_verdict(text, role, declared, accumulation_allowed):
+    """(verdict, reason) of a referee report, computed from its defect table (rows under "Previous
+    defects" ignored): any fatal -> reject; any gap, error or unclear -> major; for referee-scope,
+    when allowed, an accumulation of style defects (STYLE_LIMITS, docs/writing.md section 4) -> major.
+    The declared verdict is only ever raised, never lowered; reason is "" when it is kept. Used by
+    scripts/agent.sh (lib.sh enforce_referee_verdict) and by the tests."""
+    if declared not in VERDICT_ORDER:
+        return declared, ""
+    main = PREV_DEFECTS_HEADING.split(text.replace("\r\n", "\n"), 1)[0]
+    seen, by_class = set(), collections.defaultdict(list)
+    style_crit, style_w = collections.Counter(), set()
+    for did, raw, rest in DEFECT.findall(main):
+        cls = defect_class(raw)
+        if cls is None or did in seen:
+            continue
+        seen.add(did)
+        by_class[cls].append(did)
+        if cls == "style":
+            for cr in defect_criteria(rest):
+                if cr != "unspecified":
+                    style_crit[cr] += 1
+                if cr.startswith("W") and cr[1:].isdigit():
+                    style_w.add(cr)
+    req, reason, style_accum = "accept", "", False
+    if by_class["fatal"]:
+        req = "reject"
+        reason = "the defect table has %d fatal defect(s) (%s)" % (len(by_class["fatal"]),
+                                                                  ", ".join(by_class["fatal"][:5]))
+    elif any(by_class[c] for c in ("gap", "error", "unclear")):
+        req = "major"
+        reason = "the defect table has blocking defects (%s)" % ", ".join(
+            "%s: %d" % (c, len(by_class[c])) for c in ("gap", "error", "unclear") if by_class[c])
+    elif role == "referee-scope" and accumulation_allowed:
+        n, nw = len(by_class["style"]), len(style_w)
+        top_c, top_n = style_crit.most_common(1)[0] if style_crit else ("", 0)
+        if n >= STYLE_LIMITS[0] or nw >= STYLE_LIMITS[1] or top_n >= STYLE_LIMITS[2]:
+            req = "major"
+            style_accum = True
+            reason = ("style accumulation: %d style defects, %d criteria W1-W18%s (limits %d / %d / %d, "
+                      "docs/writing.md section 4; applied once per pull request)"
+                      % (n, nw, ", %d on %s" % (top_n, top_c) if top_n else "", *STYLE_LIMITS))
+    if VERDICT_ORDER[req] > VERDICT_ORDER[declared]:
+        return req, "Verdict raised from %s to %s: %s." % (declared, req, reason)
+    # Record a note even when the referee already declared `major` for style accumulation, so
+    # agent.sh and loop.sh can still recognise that this PR used its one free style-accumulation round.
+    if style_accum and declared == "major":
+        return declared, "Verdict kept as major (%s)." % reason
+    return declared, ""
+
+
+ISSUE_TYPES = ("false statement", "missing hypothesis", "degenerate case", "wrong constant", "proof gap",
+               "ambiguity")
+ISSUE_WHERE = ("paper", "formalisation")
+ISSUE_ROLES = ("prove", "formalize-statements", "garden")
+ISSUES_HEADING = re.compile(r"^#{1,6}\s+Paper issues\s*$", re.M | re.I)
+NONE_ISSUE_RE = re.compile(r"^(?:none|no issues?)\.?$", re.I)
+
+
+def paper_issues(body):
+    """The section `## Paper issues` of a Lean or garden pull request's description (or fix-pr comment;
+    AGENTS.md 6.6): None if absent, [] for explicit "None.", "malformed" if present with non-table text
+    (never silently counted as zero issues), else [(label, type, where)]."""
+    m = ISSUES_HEADING.search(body or "")
+    if not m:
+        return None
+    rest = body[m.end():]
+    nxt = re.search(r"^#{1,6}\s", rest, re.M)
+    sec = rest[:nxt.start()] if nxt else rest
+    sec = re.split(r"(?m)^---\s*$", sec, 1)[0]
+    out = []
+    for line in sec.splitlines():
+        cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or not line.strip().startswith("|") or set(cells[0]) <= set("-: ") \
+                or cells[0].lower() == "label":
+            continue
+        typ = cells[1].lower()
+        where = cells[2].lower()
+        out.append((cells[0], typ if typ in ISSUE_TYPES else "other",
+                    where if where in ISSUE_WHERE else "unknown"))
+    if out:
+        return out
+    clean = sec.strip().strip("*_`")
+    return [] if NONE_ISSUE_RE.fullmatch(clean) else "malformed"
+
+
+def referee_model_of(body):
+    """The model from the comment footer (`:robot: `<model>``), or None if absent."""
+    ms = ROBOT_MODEL.findall(body or "")
+    return ms[-1] if ms else None
 PAPER_DIR = re.compile(r"^(P\d{3})-[a-z0-9][a-z0-9-]*$")
 PAPER_PREFIX = re.compile(r"^(P\d{3})\b")
 REFEREES = ("referee-scope", "referee-proofs")
@@ -409,12 +565,18 @@ def quality(prs, tc):
     rev_v = {k: collections.Counter() for k in REVIEWS}
     rub_v = collections.defaultdict(collections.Counter)
     defects = {k: collections.Counter() for k in REFEREES}
+    by_criterion = collections.defaultdict(collections.Counter)   # criterion -> class -> count
+    by_round = {k: collections.defaultdict(collections.Counter) for k in REFEREES}   # round -> class
+    detail = []   # every defect once: its pull request, paper, referee, round, class and criteria
     first_round = {k: collections.Counter() for k in REFEREES}
     seen = set()
     lean = []
+    # What formalisation found (AGENTS.md 6.6): per Lean pull request, its section `## Paper issues`.
+    issues = {"prs": collections.Counter(), "by_type": collections.defaultdict(collections.Counter), "detail": []}
     for r in prs:
         cs = tc.get(r["number"], [])
         firsts = set()
+        rounds = collections.Counter()
         for c in cs:
             k, v = c["kind"], verdict_of(c["body"])
             if k in REFEREES:
@@ -423,15 +585,42 @@ def quality(prs, tc):
                     if k not in firsts:
                         first_round[k][v] += 1
                         firsts.add(k)
-                for did, cls in DEFECT.findall(c["body"]):
-                    if (r["number"], did) not in seen:
-                        seen.add((r["number"], did))
-                        defects[k][cls] += 1
+                rounds[k] += 1
+                rmodel = referee_model_of(c["body"])
+                body_main = PREV_DEFECTS_HEADING.split(c["body"], 1)[0]
+                for did, cls, rest in DEFECT.findall(body_main):
+                    cls = defect_class(cls)
+                    if cls is None or (r["number"], did) in seen:
+                        continue
+                    seen.add((r["number"], did))
+                    defects[k][cls] += 1
+                    crits = defect_criteria(rest)
+                    for crit in crits:
+                        by_criterion[crit][cls] += 1
+                    by_round[k][rounds[k]][cls] += 1
+                    detail.append({"pr": r["number"], "paper": r["paper"], "referee": k, "round": rounds[k],
+                                   "referee_model": rmodel, "id": did, "class": cls, "criteria": crits})
             elif k in REVIEWS and v:
                 rev_v[k][v] += 1
             elif k.startswith("rubric-") and v:
                 rub_v[k[len("rubric-"):]][v] += 1
         rubric = [c for c in cs if c["kind"].startswith("rubric-")]
+        if r["role"] in ISSUE_ROLES:
+            blocks = [paper_issues(r.get("body"))] + [paper_issues(c["body"]) for c in cs if c["kind"] in FIX_KINDS]
+            found, seen_iss = [], set()
+            for b in blocks:
+                if isinstance(b, list):
+                    for item in b:
+                        if item not in seen_iss:
+                            seen_iss.add(item)
+                            found.append(item)
+            status = ("some" if found else "malformed" if any(b == "malformed" for b in blocks)
+                      else "none" if any(b == [] for b in blocks) else "unknown")
+            issues["prs"][status] += 1
+            for label, typ, where in found:
+                issues["by_type"][where][typ] += 1
+                issues["detail"].append({"pr": r["number"], "paper": r["paper"], "role": r["role"],
+                                         "state": r["state"], "label": label, "type": typ, "where": where})
         if r["role"] in LEAN_ROLES or rubric:
             lean.append({"pr": r["number"], "paper": r["paper"], "role": r["role"], "state": r["state"],
                          "fix_rounds": sum(1 for c in cs if c["kind"] in FIX_KINDS),
@@ -443,10 +632,19 @@ def quality(prs, tc):
     order = [x for x in RUBRIC_ORDER if x in rub_v] + sorted(x for x in rub_v if x not in RUBRIC_ORDER)
     return {"referee_verdicts": {k: dict(v) for k, v in ref_v.items()},
             "referee_first_round": {k: dict(v) for k, v in first_round.items()},
-            "defects": {k: {c: v[c] for c in "FGLRP"} for k, v in defects.items()},
+            "defects": {k: {c: v[c] for c in CLASSES} for k, v in defects.items()},
+            "defects_by_criterion": {crit: {c: by_criterion[crit][c] for c in CLASSES}
+                                     for crit in sorted(by_criterion, key=crit_order)},
+            "defects_by_round": {k: {str(n): {c: v[n][c] for c in CLASSES} for n in sorted(v)}
+                                 for k, v in by_round.items()},
+            "defects_detail": detail,
             "review_verdicts": {k: dict(v) for k, v in rev_v.items()},
             "rubric_verdicts": {x: {v: rub_v[x][v] for v in ("approve", "request_changes", "block")} for x in order},
             "lean_prs": sorted(lean, key=lambda x: x["pr"]),
+            "paper_issues": {"prs": {k: issues["prs"][k] for k in ("none", "some", "malformed", "unknown")},
+                             "by_type": {w: {t: issues["by_type"][w][t] for t in ISSUE_TYPES + ("other",)}
+                                         for w in ISSUE_WHERE + ("unknown",)},
+                             "detail": issues["detail"]},
             "fix_rounds_mean": mean([x["fix_rounds"] for x in lean if x["state"] == "merged"])}
 
 
@@ -562,7 +760,8 @@ def contributors(all_prs, form, tasks, by_role):
             if r["model"] and r["model"] != "-":
                 models_prs[r["model"]] += 1
     for k, v in (by_role or {}).items():
-        roles[k].update(sessions=v["sessions"], hours=round(v["seconds"] / 3600, 1), usd=v["usd"])
+        roles[k].update(sessions=v["sessions"], hours=round(v["seconds"] / 3600, 1), usd=v["usd"],
+                        unpriced=v["unpriced"])
     return {"humans": dict(sorted(humans.items())), "human_authors": dict(sorted(authors.items())),
             "agents_by_role": dict(sorted(roles.items())), "prs_by_model": dict(models_prs.most_common())}
 
@@ -580,8 +779,11 @@ def milestones(prod, form, tasks):
         vt = p.get("verified_at")
         out[k] = {"accepted_at": at, "verified_at": vt, "sessions": len(ts),
                   "usd_total": round(sum(t["usd"] or 0 for t in ts), 2),
+                  "unpriced_total": sum(1 for t in ts if t["usd"] is None),
                   "usd_to_acceptance": round(sum(t["usd"] or 0 for t in ts if t["time"] <= at), 2) if at else None,
-                  "usd_to_verification": round(sum(t["usd"] or 0 for t in ts if t["time"] <= vt), 2) if vt else None}
+                  "unpriced_to_acceptance": sum(1 for t in ts if t["usd"] is None and t["time"] <= at) if at else None,
+                  "usd_to_verification": round(sum(t["usd"] or 0 for t in ts if t["time"] <= vt), 2) if vt else None,
+                  "unpriced_to_verification": sum(1 for t in ts if t["usd"] is None and t["time"] <= vt) if vt else None}
     return out
 
 
@@ -777,6 +979,52 @@ def directions(repo, C, prs):
     return out
 
 
+LEAN_PAPER_REF = re.compile(r"\bIncognita\.(?:Statements\.)?(P\d{3})\b")
+
+
+def reuse(repo, C, interest_scores=None):
+    """Who did the research, and how papers build on one another (owner, 2026-12-02: the "house of
+    cards" shows the autonomy of the research). Per paper on main: its origin (META.toml, AGENTS.md
+    5.1; "unknown" if absent), the library papers it cites (depends_on), those that cite it, and, in
+    Lean, the other papers whose declarations its files (Incognita/<prefix>/) name."""
+    tree = C.Tree(repo)
+    ps = sorted(C.papers(tree), key=lambda q: q.num)
+    cites = {p.prefix: sorted({d[0] for d in p.deps()}) for p in ps}
+    lean = {}
+    for p in ps:
+        used = set()
+        for root, _d, files in os.walk(os.path.join(repo, "Incognita", p.prefix)):
+            for f in files:
+                if f.endswith(".lean"):
+                    with open(os.path.join(root, f), encoding="utf-8", errors="replace") as fh:
+                        used |= set(LEAN_PAPER_REF.findall(fh.read()))
+        used.discard(p.prefix)
+        lean[p.prefix] = sorted(used)
+    papers = {}
+    for p in ps:
+        papers[p.prefix] = {"origin": p.meta.get("origin") or "unknown", "kind": p.kind,
+                            "depends_on": cites[p.prefix],
+                            "cited_by": sorted(q for q in cites if p.prefix in cites[q]),
+                            "lean_uses": lean[p.prefix],
+                            "lean_used_by": sorted(q for q in lean if p.prefix in lean[q]),
+                            "interest": (interest_scores or {}).get(p.prefix)}
+    by_origin = collections.defaultdict(lambda: {"papers": 0, "citing": 0, "cited": 0, "interest": []})
+    for k, v in papers.items():
+        o = by_origin[v["origin"]]
+        o["papers"] += 1
+        o["citing"] += bool(v["depends_on"])
+        o["cited"] += bool(v["cited_by"])
+        if v["interest"] is not None:
+            o["interest"].append(v["interest"])
+    return {"papers": papers,
+            "edges": sum(len(v["depends_on"]) for v in papers.values()),
+            "lean_edges": sum(len(v["lean_uses"]) for v in papers.values()),
+            "share_citing": round(sum(bool(v["depends_on"]) for v in papers.values()) / len(papers), 2) if papers else None,
+            "by_origin": {o: {"papers": v["papers"], "citing": v["citing"], "cited": v["cited"],
+                              "interest_mean": round(mean(v["interest"]), 2) if v["interest"] else None}
+                          for o, v in sorted(by_origin.items())}}
+
+
 def formalisation(repo, C):
     tree = C.Tree(repo)
     ps, certs = C.certify(tree, None)
@@ -835,9 +1083,52 @@ REPORT_USAGE = re.compile(r"^Weekly usage of the subscription[^:]*: (.*?) at the
 REPORT_TASK = re.compile(r"^- (\d{2}):(\d{2}) (\S+) (\S+): (.*)$")
 # The session of a task event: "(turns N, Ss, $C)" or "(exit R, Ss)", since 2026-11-19 with ", model M"
 # before the parenthesis closes (older events have none: model "unrecorded").
-SESSION_RE = re.compile(r"\(turns (\d+|\?), (\d+)s, \$([0-9.]+|\?)(?:, model ([A-Za-z0-9._:\[\]-]+))?\)\s*$")
-EXIT_RE = re.compile(r"\(exit (-?\d+), (\d+)s(?:, model ([A-Za-z0-9._:\[\]-]+))?\)\s*$")
+# "$?": no cost reported directly by the CLI (Gemini through agy reports tokens from its transcripts
+# since 2026-12-01, converted to API-equivalent USD via API_PRICING below when the model is known).
+# A session whose cost cannot be determined is never counted as $0: it is "unpriced".
+SESSION_RE = re.compile(r"\(turns (\d+|\?), (\d+)s, \$([0-9.]+|\?)(?:, model (?P<model>[A-Za-z0-9._:\[\]-]+))?"
+                        r"(?:, tokens in (?P<tin>\d+) cached (?P<tcached>\d+) out (?P<tout>\d+))?"
+                        r"(?:, rev (?P<rev>[0-9a-f]{7,40}))?\)\s*$")
+EXIT_RE = re.compile(r"\(exit (-?\d+), (\d+)s(?:, model (?P<model>[A-Za-z0-9._:\[\]-]+))?"
+                     r"(?:, tokens in (?P<tin>\d+) cached (?P<tcached>\d+) out (?P<tout>\d+))?"
+                     r"(?:, rev (?P<rev>[0-9a-f]{7,40}))?\)\s*$")
 MADE_RE = re.compile(r"\b(?:pr|draft) #(\d+)\b")
+
+# Official Google AI Studio / Vertex AI Standard Paid Tier API pricing (USD per 1M tokens: uncached
+# input, implicit cached input [-95%], output including thinking tokens), flat across the 1M context
+# window. Each model maps to (effective_from_date_inclusive, (in, cached, out)), newest first; a
+# session uses the latest rate effective on or before its UTC date (YYYY-MM-DD). Carbon and Argon
+# doubled on 2026-12-01 (2/0.10/10 -> 4/0.20/20). Matched by model prefix so effort suffixes inherit
+# their model's rate; unknown or future models remain "unpriced" until added here.
+API_PRICING_DATE = "2026-12-01"
+API_PRICING = (
+    ("gemini-4-neon", (("2026-01-01", (3.00, 0.15, 15.00)),)),
+    ("gemini-4-carbon", (("2026-12-01", (4.00, 0.20, 20.00)), ("2026-01-01", (2.00, 0.10, 10.00)))),
+    ("gemini-4-argon", (("2026-12-01", (4.00, 0.20, 20.00)), ("2026-01-01", (2.00, 0.10, 10.00)))),
+    ("gemini-4-hydrogen", (("2026-01-01", (1.50, 0.075, 7.50)),)),
+)
+
+
+def estimate_usd(model, tok, when=None):
+    """API-equivalent USD from recorded token counts and API_PRICING (at UTC date `when`, YYYY-MM-DD,
+    defaulting to the latest rate), or None if unknown."""
+    if not model or not tok:
+        return None
+    m = model.lower()
+    day = (when or "")[:10]
+    for prefix, schedule in API_PRICING:
+        if m == prefix or m.startswith(prefix + "-") or m.startswith(prefix + ":"):
+            rate = schedule[0][1]
+            if day:
+                for start, r in schedule:
+                    if day >= start:
+                        rate = r
+                        break
+                else:
+                    rate = schedule[-1][1]
+            p_in, p_cached, p_out = rate
+            return (tok["in"] * p_in + tok["cached"] * p_cached + tok["out"] * p_out) / 1_000_000.0
+    return None
 
 
 def pct(s):
@@ -891,6 +1182,37 @@ def session(text):
     if m:
         return outcome, None, int(m.group(2)), None, m.group(3)
     return outcome, None, None, None, None
+
+
+def session_tokens(text):
+    """{"in", "cached", "out"} of the text of a task event when recorded (agy sessions), else None."""
+    m = SESSION_RE.search(text) or EXIT_RE.search(text)
+    if m and m.group("tin") is not None:
+        return {"in": int(m.group("tin")), "cached": int(m.group("tcached")), "out": int(m.group("tout"))}
+    return None
+
+
+def session_rev(text):
+    """Short commit SHA of main recorded on a task event (rules version), else None."""
+    m = SESSION_RE.search(text) or EXIT_RE.search(text)
+    return m.group("rev") if m and m.group("rev") else None
+
+
+def zero_tokens():
+    return {"in": 0, "cached": 0, "out": 0}
+
+
+def add_tokens(d, tok):
+    if tok:
+        for k in ("in", "cached", "out"):
+            d[k] += tok[k]
+
+
+def sum_tokens(toks):
+    d = zero_tokens()
+    for tok in toks:
+        add_tokens(d, tok)
+    return d
 
 
 def nights(issue_comments):
@@ -961,6 +1283,9 @@ def cost(events, reports, prinfo, merged_prs):
         if kind != "task":
             continue
         outcome, turns, secs, usd, model = session(text)
+        tok = session_tokens(text)
+        if usd is None and tok is not None:
+            usd = estimate_usd(model, tok, time)
         m = MADE_RE.search(text)
         pm = PAPER_DIR.match(target)
         if m:
@@ -968,7 +1293,8 @@ def cost(events, reports, prinfo, merged_prs):
         w = text.split()
         tasks.append({"night": night, "time": time, "role": role, "target": target, "outcome": outcome,
                       "detail": w[1] if len(w) > 1 else "", "turns": turns, "seconds": secs, "usd": usd,
-                      "model": model or "unrecorded", "made": int(m.group(1)) if m else None,
+                      "tokens": tok, "model": model or "unrecorded", "rev": session_rev(text),
+                      "made": int(m.group(1)) if m else None,
                       "paper": pm.group(1) if pm else None, "quota_cut": "quota-cut" in w[:3], "source": src})
 
     def pr_role(n):
@@ -986,16 +1312,19 @@ def cost(events, reports, prinfo, merged_prs):
             return prinfo[n]["role"] in LEAN_ROLES or prinfo[n].get("lean", False)
         return created.get(n, (None,))[0] in LEAN_ROLES or (merged_prs.get(n) or {}).get("role") in LEAN_ROLES
 
+    # usd: the sum of the known costs; unpriced: the sessions whose cost is unknown (never counted as $0).
     def add(d, t):
         d["sessions"] += 1
         d["seconds"] += t["seconds"] or 0
         d["usd"] += t["usd"] or 0
+        d["unpriced"] += t["usd"] is None
+        add_tokens(d["tokens"], t["tokens"])
 
     def zero():
-        return {"sessions": 0, "seconds": 0, "usd": 0.0}
+        return {"sessions": 0, "seconds": 0, "usd": 0.0, "unpriced": 0, "tokens": zero_tokens()}
 
     by_role = collections.defaultdict(lambda: {"sessions": 0, "ok": 0, "fail": 0, "skip": 0, "seconds": 0,
-                                               "usd": 0.0, "turns": 0})
+                                               "usd": 0.0, "unpriced": 0, "tokens": zero_tokens(), "turns": 0})
     per_paper = collections.defaultdict(lambda: {c: zero() for c in ("writing", "reviews", "rubrics")})
     per_pr = collections.defaultdict(lambda: {c: zero() for c in ("writing", "reviews", "rubrics")})
     by_stage = {s: zero() for s in STAGES}
@@ -1006,6 +1335,8 @@ def cost(events, reports, prinfo, merged_prs):
         r[t["outcome"] if t["outcome"] in ("ok", "fail", "skip") else "fail"] += 1
         r["seconds"] += t["seconds"] or 0
         r["usd"] += t["usd"] or 0
+        r["unpriced"] += t["usd"] is None
+        add_tokens(r["tokens"], t["tokens"])
         r["turns"] += t["turns"] or 0
         pr = int(t["target"]) if t["target"].isdigit() else t["made"]
         paper = t["paper"] or (pr_paper(pr) if pr else None)
@@ -1045,6 +1376,7 @@ def cost(events, reports, prinfo, merged_prs):
             "sessions": len(nt), "ok": sum(1 for t in nt if t["outcome"] == "ok"),
             "fail": sum(1 for t in nt if t["outcome"] == "fail"), "skip": sum(1 for t in nt if t["outcome"] == "skip"),
             "seconds": sum(t["seconds"] or 0 for t in nt), "usd": round(sum(t["usd"] or 0 for t in nt), 2),
+            "unpriced": sum(1 for t in nt if t["usd"] is None),
             "merges": sum(1 for e in ne if e[2] == "merge") if "events" in sources else None,
             "quota_wait_min": {w: round(s / 60) for w, s in waits.items()} if "events" in sources else None,
             "idle_min": round(sum(int(m.group(1)) for e in ne if e[2] == "idle"
@@ -1074,6 +1406,8 @@ def cost(events, reports, prinfo, merged_prs):
             "by_model": dict(sorted(by_model.items(), key=lambda kv: -kv[1]["usd"])),
             "_tasks": tasks,
             "usd": round(sum(t["usd"] or 0 for t in tasks), 2),
+            "unpriced": sum(1 for t in tasks if t["usd"] is None),
+            "tokens": sum_tokens(t["tokens"] for t in tasks),
             "by_role": dict(sorted(by_role.items(), key=lambda kv: -kv[1]["usd"])),
             "per_night": nights_out,
             "per_paper": dict(sorted(per_paper.items())),
@@ -1127,6 +1461,8 @@ def collect(repo=".", fixtures=None):
         data["interest"] = interest(prs, tc)
     else:
         data["production"] = data["quality"] = data["interest"] = None
+    scores = {x.get("paper"): x.get("score") for x in ((data.get("interest") or {}).get("papers") or [])}
+    data["reuse"] = reuse(repo, C, scores)
     lean_prs = {x["pr"] for x in (data["quality"] or {}).get("lean_prs", [])}
     prinfo = {r["number"]: dict(r, lean=r["number"] in lean_prs) for r in prs}
     tasks = events = None
@@ -1171,6 +1507,22 @@ def hours(s):
 
 def money(x):
     return "–" if x is None else "$%.0f" % x if x >= 100 else "$%.2f" % x
+
+
+def cost_cell(usd, unpriced):
+    """A cost with its sessions of unknown cost (Gemini through agy, cut sessions): never shown as $0."""
+    if not unpriced:
+        return money(usd)
+    if not usd:
+        return "unpriced (%d)" % unpriced
+    return "%s + %d unpriced" % (money(usd), unpriced)
+
+
+def tokens_cell(tok):
+    """In (cached) / out, in millions, when recorded."""
+    if not tok or not any(tok.values()):
+        return "–"
+    return "%.2fM (+%.2fM cached) / %.2fM" % (tok["in"] / 1e6, tok["cached"] / 1e6, tok["out"] / 1e6)
 
 
 def table(head, rows, num=()):
@@ -1230,10 +1582,31 @@ def html_fragment(d):
                          [[e(k)] + [fmt(q["referee_verdicts"][k].get(v, 0)) for v in vs]
                           + [fmt(q["referee_first_round"][k].get(v, 0)) for v in vs] for k in REFEREES],
                          num=range(1, 7)))
-        out.append("<p>Defects raised (each defect once, by its ID): F fatal, G gap, L local error, R readability, "
-                   "P presentation (AGENTS.md 5.4).</p>")
-        out.append(table(["Referee", "F", "G", "L", "R", "P"],
-                         [[e(k)] + [fmt(q["defects"][k][x]) for x in "FGLRP"] for k in REFEREES], num=range(1, 6)))
+        out.append("<p>Defects raised (each defect once, by its ID; AGENTS.md 5.4): <em>fatal</em> (false, known or "
+                   "out of scope), <em>gap</em> (unjustified step), <em>error</em> (local, fixable without changing a "
+                   "statement), <em>unclear</em> (presentation that prevents checking; blocks), <em>style</em> "
+                   "(presentation to polish; blocks only by accumulation, once per pull request). Reports before 2026-12-01 used the letters F, G, L, R, P.</p>")
+        out.append(table(["Referee"] + list(CLASSES),
+                         [[e(k)] + [fmt(q["defects"][k][x]) for x in CLASSES] for k in REFEREES], num=range(1, 6)))
+        out.append("<p>By criterion (a defect counts once for each criterion it names; \"unspecified\": a report "
+                   "that does not say which).</p>")
+        out.append(table(["Criterion"] + list(CLASSES) + ["Total"],
+                         [[e(cr)] + [fmt(v[x]) for x in CLASSES] + [fmt(sum(v.values()))]
+                          for cr, v in q["defects_by_criterion"].items()], num=range(1, 7)))
+        out.append("<p>By refereeing round (round 1: the first report of that referee on the pull request).</p>")
+        out.append(table(["Referee", "Round"] + list(CLASSES),
+                         [[e(k), e(n)] + [fmt(v[x]) for x in CLASSES]
+                          for k in REFEREES for n, v in q["defects_by_round"][k].items()], num=range(2, 7)))
+        pi = q["paper_issues"]
+        out.append("<h3>What formalisation finds</h3><p>Issues that Lean and garden pull requests (and their fix rounds) "
+                   "report in their section <em>Paper issues</em> (AGENTS.md 6.6, since 2026-12-02): %d pull requests "
+                   "report none, %d report some, %d malformed, %d have no such section (older). <em>paper</em>: the paper is wrong or "
+                   "incomplete; <em>formalisation</em>: the Lean said something else than the paper.</p>"
+                   % (pi["prs"]["none"], pi["prs"]["some"], pi["prs"]["malformed"], pi["prs"]["unknown"]))
+        types = ISSUE_TYPES + ("other",)
+        out.append(table(["Where"] + list(types),
+                         [[e(w)] + [fmt(pi["by_type"][w][t]) for t in types] for w in pi["by_type"]],
+                         num=range(1, len(types) + 1)))
         out.append("<h3>Reviews and rubrics</h3>")
         rv = ("approve", "request_changes", "reject")
         out.append(table(["Review"] + list(rv), [[e(k)] + [fmt(q["review_verdicts"][k].get(v, 0)) for v in rv]
@@ -1249,7 +1622,8 @@ def html_fragment(d):
                          [[pr_link(x["pr"]), e(x["paper"] or "–"), e(x["role"] or "?"), e(x["state"]),
                            fmt(x["fix_rounds"]), fmt(x["reviews"]), fmt(x["changes_requested"]),
                            fmt(x["rubric_reports"]), fmt(x["blocks"])]
-                          + ([money(lp[str(x["pr"])][k]["usd"]) for k in ("writing", "reviews", "rubrics")]
+                          + ([cost_cell(lp[str(x["pr"])][k]["usd"], lp[str(x["pr"])][k]["unpriced"])
+                              for k in ("writing", "reviews", "rubrics")]
                              if str(x["pr"]) in lp else ["–", "–", "–"])
                           for x in q["lean_prs"]], num=range(4, 12)))
         out.append("</section>")
@@ -1282,8 +1656,10 @@ def html_fragment(d):
         out.append('<section><h2 id="cost">Cost</h2>')
         out.append("<p>%d sessions, %s hours, %s. The dollar figures are the API-equivalent cost reported by Claude "
                    "Code for each session; the sessions run on the owner's subscription, which bills by weekly usage, "
-                   "not per session. %s</p>"
-                   % (c["sessions"], hours(c["seconds"]), money(c["usd"]),
+                   "not per session. A session whose cost is unknown is counted as <em>unpriced</em>, never as $0: "
+                   "Gemini sessions (Antigravity CLI) report no cost, only their tokens (recorded since 2026-12-01: "
+                   "%s), and a session that ended without a report has none. %s</p>"
+                   % (c["sessions"], hours(c["seconds"]), cost_cell(c["usd"], c["unpriced"]), tokens_cell(c["tokens"]),
                       "About %s per point of weekly usage." % money(c["usd_per_weekly_point"])
                       if c["usd_per_weekly_point"] else ""))
         qc = c["quota"]
@@ -1294,7 +1670,8 @@ def html_fragment(d):
         out.append("<h3>By role</h3>")
         out.append(table(["Role", "Sessions", "ok", "fail", "skip", "Hours", "Cost", "", "Cost per session"],
                          [[e(k), fmt(r["sessions"]), fmt(r["ok"]), fmt(r["fail"]), fmt(r["skip"]), hours(r["seconds"]),
-                           money(r["usd"]), bar(r["usd"], top), money(r["usd"] / r["sessions"] if r["sessions"] else None)]
+                           cost_cell(r["usd"], r["unpriced"]), bar(r["usd"], top),
+                           money(r["usd"] / (r["sessions"] - r["unpriced"]) if r["sessions"] > r["unpriced"] else None)]
                           for k, r in c["by_role"].items()], num=(1, 2, 3, 4, 5, 6, 8)))
         top = max([n["usd"] for n in c["per_night"].values()], default=0)
         out.append("<h3>By night</h3><p>Weekly usage: the figure of claude.ai at the start of the night's first run "
@@ -1302,7 +1679,8 @@ def html_fragment(d):
                    "the task lists of the night reports (sessions only).</p>")
         out.append(table(["Night", "Sessions", "Hours", "Cost", "", "Merges", "Quota waits (min)", "Idle (min)",
                           "Cut by a limit", "Weekly usage", "Points used", "Stopped"],
-                         [[e(k), fmt(n["sessions"]), hours(n["seconds"]), money(n["usd"]), bar(n["usd"], top),
+                         [[e(k), fmt(n["sessions"]), hours(n["seconds"]), cost_cell(n["usd"], n["unpriced"]),
+                           bar(n["usd"], top),
                            fmt(n["merges"]), fmt(sum(n["quota_wait_min"].values()) if n["quota_wait_min"] is not None else None),
                            fmt(n["idle_min"]), fmt(n["quota_cuts"] + n["rate_limits"]),
                            "%s → %s %%" % (fmt(n["usage_start"], 0), fmt(n["usage_end"], 0)),
@@ -1311,9 +1689,26 @@ def html_fragment(d):
         out.append("<h3>By paper</h3><p>Every session on the paper, its pull requests and its Lean pull requests: "
                    "writing (authors' roles), reviews (referees and reviews), rubrics.</p>")
         out.append(table(["Paper", "Writing", "Reviews", "Rubrics", "Total", "Sessions"],
-                         [[e(k)] + [money(v[x]["usd"]) for x in ("writing", "reviews", "rubrics")]
-                          + [money(sum(v[x]["usd"] for x in v)), fmt(sum(v[x]["sessions"] for x in v))]
+                         [[e(k)] + [cost_cell(v[x]["usd"], v[x]["unpriced"]) for x in ("writing", "reviews", "rubrics")]
+                          + [cost_cell(sum(v[x]["usd"] for x in v), sum(v[x]["unpriced"] for x in v)),
+                             fmt(sum(v[x]["sessions"] for x in v))]
                           for k, v in c["per_paper"].items()], num=(1, 2, 3, 4, 5)))
+        out.append("</section>")
+    ru = d.get("reuse")
+    if ru:
+        out.append('<section><h2 id="reuse">Origin and reuse</h2><p>Who did the research of each paper on '
+                   "<code>main</code> (AGENTS.md 5.1): A the autonomous loop, B1 an interactive session with no human "
+                   "content, B2 a session guided by a human, C a session from human work, B a session of unrecorded "
+                   "subtype. How papers build on one another: %d citations of library papers (%s of the papers cite "
+                   "at least one), %d uses in Lean of another paper's declarations.</p>"
+                   % (ru["edges"], fmt(ru["share_citing"]), ru["lean_edges"]))
+        out.append(table(["Origin", "Papers", "Citing a library paper", "Cited by one", "Interest (mean)"],
+                         [[e(o), fmt(v["papers"]), fmt(v["citing"]), fmt(v["cited"]), fmt(v["interest_mean"])]
+                          for o, v in ru["by_origin"].items()], num=(1, 2, 3, 4)))
+        out.append(table(["Paper", "Origin", "Cites", "Cited by", "Uses in Lean", "Used in Lean by"],
+                         [[e(k), e(v["origin"]), e(", ".join(v["depends_on"]) or "–"), e(", ".join(v["cited_by"]) or "–"),
+                           e(", ".join(v["lean_uses"]) or "–"), e(", ".join(v["lean_used_by"]) or "–")]
+                          for k, v in ru["papers"].items()]))
         out.append("</section>")
     out.append(html_more(d))
     notes = []
@@ -1341,15 +1736,19 @@ def html_more(d):
         top = max([v["usd"] for v in st.values()], default=0)
         out.append(table(["Stage", "Sessions", "Hours", "Cost", ""],
                          [[e(k) + (" (%d merges)" % v["merges"] if "merges" in v else ""), fmt(v["sessions"]),
-                           hours(v["seconds"]), money(v["usd"]), bar(v["usd"], top)] for k, v in st.items()],
+                           hours(v["seconds"]), cost_cell(v["usd"], v["unpriced"]), bar(v["usd"], top)]
+                          for k, v in st.items()],
                          num=(1, 2, 3)))
         ms = c.get("milestones") or {}
         out.append("<h3>Per paper, to acceptance and to Lean verification</h3><p>Cost of the sessions on the paper "
                    "(its pull requests, its statements and proofs) until the merge of the pull request that added it, "
                    "and until it was Lean-verified (level 2), when it was.</p>")
         out.append(table(["Paper", "Accepted", "To acceptance", "Lean-verified", "To verification", "Total", "Sessions"],
-                         [[e(k), e((v["accepted_at"] or "–")[:10]), money(v["usd_to_acceptance"]),
-                           e((v["verified_at"] or "–")[:10]), money(v["usd_to_verification"]), money(v["usd_total"]),
+                         [[e(k), e((v["accepted_at"] or "–")[:10]),
+                           cost_cell(v["usd_to_acceptance"], v["unpriced_to_acceptance"]),
+                           e((v["verified_at"] or "–")[:10]),
+                           cost_cell(v["usd_to_verification"], v["unpriced_to_verification"]),
+                           cost_cell(v["usd_total"], v["unpriced_total"]),
                            fmt(v["sessions"])] for k, v in ms.items()], num=(2, 4, 5, 6)))
         out.append("</section>")
     k = d.get("contributors")
@@ -1363,12 +1762,21 @@ def html_more(d):
         out.append("<h3>Agents</h3>")
         out.append(table(["Role", "Pull requests opened", "merged", "Sessions", "Hours", "Cost"],
                          [[e(n), fmt(v["prs_opened"]), fmt(v["prs_merged"]), fmt(v.get("sessions")), fmt(v.get("hours")),
-                           money(v.get("usd"))] for n, v in k["agents_by_role"].items()], num=(1, 2, 3, 4, 5)))
+                           cost_cell(v.get("usd"), v.get("unpriced", 0)) if "usd" in v else "–"]
+                          for n, v in k["agents_by_role"].items()], num=(1, 2, 3, 4, 5)))
+        pricing_note = ", ".join(
+            "%s ($%.2f / $%.3g / $%.2f per 1M in / cached / out)" % (p, sched[0][1][0], sched[0][1][1], sched[0][1][2])
+            for p, sched in API_PRICING
+        )
         out.append("<h3>Models</h3><p>The model of each session (recorded since 2026-11-19; earlier ones from the "
-                   "night's log when it was backfilled, else unrecorded).</p>")
-        out.append(table(["Model", "Sessions", "Hours", "Cost"],
-                         [[e(n), fmt(v["sessions"]), hours(v["seconds"]), money(v["usd"])]
-                          for n, v in (k.get("models") or {}).items()], num=(1, 2, 3)))
+                   "night's log when it was backfilled, else unrecorded). Gemini costs are API-equivalent estimates "
+                   "computed from recorded transcript tokens using Google AI Studio / Vertex AI Standard Paid Tier "
+                   "rates (%s): %s. Sessions without token counts or with unlisted models stay unpriced.</p>"
+                   % (e(API_PRICING_DATE), e(pricing_note)))
+        out.append(table(["Model", "Sessions", "Hours", "Cost", "Tokens: in (cached) / out"],
+                         [[e(n), fmt(v["sessions"]), hours(v["seconds"]), cost_cell(v["usd"], v.get("unpriced", 0)),
+                           tokens_cell(v.get("tokens"))]
+                          for n, v in (k.get("models") or {}).items()], num=(1, 2, 3, 4)))
         out.append("</section>")
     i = d.get("interest")
     if i:
@@ -1454,6 +1862,12 @@ def main(argv):
             with open(os.path.join(a.out, "part-%d.md" % k), "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
         print(len(parts))
+        return 0
+    if argv and argv[0] == "verdict-check":
+        # stats.py verdict-check <role> <declared> <accumulation 1|0> < report: "<verdict>\t<reason>".
+        role, declared, allowed = argv[1], argv[2], argv[3] == "1"
+        v, why = enforce_verdict(sys.stdin.read(), role, declared, allowed)
+        sys.stdout.write("%s\t%s\n" % (v, why))
         return 0
     if argv and argv[0] == "events-read":
         for path in argv[1:]:

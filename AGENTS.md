@@ -306,10 +306,17 @@ and how a paper's status is computed. Start from `templates/paper/paper.tex`, `D
 
 `META.toml` holds only: `roadmap`, `kind`, `directions` (items D, F or C served), `authors` (the
 models that wrote or revised the paper), `version` (§5.6), `depends_on` (§5.6), for an external
-paper `source`, and, for a paper submitted by the owner, `human_authors` (the people who wrote it,
+paper `source`, `origin` (who did the research, for the statistics of the library, owner
+2026-12-02: `A` the autonomous loop, which `write-paper` always writes; for a paper the owner submits,
+`B1` an interactive session with no human content, `B2` a session guided by a human, `C` a session
+started from human work, `B` a session whose subtype is not known), and, for a paper submitted by
+the owner, `human_authors` (the people who wrote it,
 in order; they are the authors of its `papers/library.bib` entry). **Never add, change or remove
 `human_authors`, nor the `\author` line of a paper that has it**: a revision adds its model to
-`authors` only. Kinds:
+`authors` only. The one exception is the owner's (2026-12-01): an **attribution correction**, a
+pull request of the owner that removes `human_authors` from a paper he did not write and changes
+only the `\author` block of its `paper.tex` (the next version, §5.6). The mathematics is unchanged,
+so the paper keeps the acceptance of its referees; the loop refuses such a change from an agent. Kinds:
 
 - `internal`: a result written by an agent. This includes a paper for a known result of the
   roadmap that is not published (an owner's result stated in the roadmap): `thm:main` states it in
@@ -519,42 +526,49 @@ the figures and how to run it (criterion W16).
 - **Rubric.** Each referee report starts, after its verdict line, with a rubric: one row per
   criterion (scope: novelty, roadmap fit, interest, bibliography, attribution, presentation, the
   last one summarising the criteria W1–W18; proofs: correctness, completeness, ready for Lean), its
-  state (✅ no defect or P only, ⚠️ G, L or R, ❌ F) and a one-sentence summary naming the defect
+  state (✅ no defect or style only, ⚠️ gap, error or unclear, ❌ fatal) and a one-sentence summary naming the defect
   IDs. The scope referee also gives an
   **interest score** from 1 to 10: the significance of the result for the research community, as an expert of the field would judge it, not for the owner or the roadmap (the scale is in its role file). The rubric is
   a summary: the verdict is still computed from the defect table.
-- **Defect classes.** **F** fatal: the main statement is false, already known, a corollary of
-  KNOWN.md or of the literature, out of the roadmap, or re-derives a private entry. **G** gap: an
-  unjustified step in a labelled proof (or, for scope, a novelty claim left unjustified). **L**
-  local error: wrong but fixable without changing any statement. **R** readability: a
-  presentation defect that prevents an expert from understanding or checking what is proved, or
-  hides or distorts what is claimed (the criteria W1–W18 of docs/writing.md say which failures
-  usually are). Test: could an expert of the field fix it without anyone re-checking after him? If
-  yes, it is **P** presentation.
-- **Verdict, computed:** `reject` if any F; `major` if any G, L or R; otherwise `accept` (P defects
-  only: an accepted paper keeps no error). One limit for R: a revision round spent on R defects is
-  enough. If, after a revision, the only defects left are R defects raised in an earlier round and
-  addressed in part, the referee rates them P (and lists what remains). The report's first line is
+- **Defect classes** (words since 2026-12-01, owner; before: F, G, L, R, P, in that order, still read
+  in old reports). **fatal**: the main statement is false, already known, a corollary of KNOWN.md or
+  of the literature, out of the roadmap, or re-derives a private entry. **gap**: an unjustified step
+  in a labelled proof (or, for scope, a novelty claim left unjustified). **error**: a local error,
+  wrong but fixable without changing any statement. **unclear**: a presentation defect that prevents
+  an expert from understanding or checking what is proved, or hides or distorts what is claimed (the
+  criteria W1–W18 of docs/writing.md say which failures usually are); it blocks. **style**: a
+  presentation defect an expert could fix without anyone re-checking after him (the test that
+  separates it from **unclear**); it never blocks. In the defect table, the Class column holds one
+  of these five words.
+- **Verdict, computed:** `reject` if any fatal; `major` if any gap, error or unclear; otherwise `accept` (style defects
+  only: an accepted paper keeps no error). One limit for unclear: a revision round spent on unclear defects is
+  enough. If, after a revision, the only defects left are unclear defects raised in an earlier round and
+  addressed in part, the referee rates them style (and lists what remains). Style defects block only by
+  accumulation (owner, 2026-12-01; thresholds in docs/writing.md §4): `scripts/agent.sh` checks the defect table
+  deterministically and raises `accept` to `major` when the style thresholds are hit (once per pull request, at any round) (and also raises
+  the verdict whenever a `fatal`, `gap`, `error` or `unclear` row contradicts a more lenient verdict line).
+  Nothing is changed in a paper without a review. The report's first line is
   `Verdict: accept`, `Verdict: major` or `Verdict: reject` (the script reads `minor` as `major`);
   the defect table follows:
 
   ```
-  | ID | Class | Node | Step | Defect | Fix |
-  |---|---|---|---|---|---|
-  | SC1.1 | G | DOSSIER.md | relation to K4 | ... | ... |
-  | SC1.2 | R | sec:intro | comparison with the closest bound | ... | ... |
+  | ID | Class | Criterion | Node | Step | Defect | Fix |
+  |---|---|---|---|---|---|---|
+  | SC1.1 | gap | Novelty | DOSSIER.md | relation to K4 | ... | ... |
+  | SC1.2 | unclear | W2 | sec:intro | comparison with the closest bound | ... | ... |
   ```
 
   IDs are `SC<round>.<n>` (scope) or `PF<round>.<n>` (proofs); the round is 1 + the number of the
   referee's previous reports on this paper.
 - A paper is accepted when both referees accept the same head and its build is green (checks
   "Build and check" and "Compile papers"); the loop then merges it. On `major` the author revises
-  (`revise`), fixing every G, L and R defect, and the P defects in passing; after 4 revision rounds
+  (`revise`), fixing every gap, error and unclear defect, and the style defects in passing; after 4 revision rounds
+  (5 when one of them was asked for an accumulation of style defects: style never closes a paper)
   without acceptance the pull request is closed with the label `rejected` (reports kept; only the
-  owner reopens it). P defects alone never block acceptance.
+  owner reopens it). Style defects alone never block acceptance.
 - On a revision, referees re-check only the nodes that changed and the nodes that `\uses` them
   (transitively; `.agents/revision.diff` shows what changed since their last report), the parts of
-  the reader build that changed, and rule on each previous G, L and R: resolved or not.
+  the reader build that changed, and rule on each previous gap, error and unclear: resolved or not.
 - A direction (D) or candidate direction (C) whose paper was rejected counts as covered: no new
   paper on it unless the owner reopens it. A known result to formalise (F) and the items of a
   `definitions` paper stay open after a rejection: the next writer reads the rejected paper's
@@ -627,8 +641,9 @@ any paper after the fact (`withdrawn.md`).
 
 ### 6.1 Method
 
-Rémy Degenne's `formalize-paper` method: the paper is the blueprint; phase 1 freezes the headline
-statements (with `sorry`), phase 2 proves them lemma by lemma following the `\uses` graph, one
+Rémy Degenne's `formalize-paper` method: the paper is the blueprint; phase 1 freezes **every result of
+the paper** (owner, 2026-12-01: every theorem, proposition, corollary and lemma, the lemmas other
+results use included; cited results excepted; §9) as statements (with `sorry`), phase 2 proves them lemma by lemma following the `\uses` graph, one
 coherent area per pull request. Prove the paper's statement directly (owner, 2026-11-23: the
 research before the library): state a lemma more generally only when it costs nothing, or when a
 second use is in sight; a lemma that already exists in a general form in the dependencies is used,
@@ -748,6 +763,28 @@ information model leaks the future); hypotheses that make a statement vacuous.
 ### 6.6 When formalisation shows that something must change
 
 Decide which case you are in, and say it in your summary. Never weaken a statement silently.
+
+**`## Paper issues`** (owner, 2026-12-02: what formalisation finds must be measured). Every pull
+request of `formalize-statements`, `prove` and `garden` ends its description with this section
+(and a `fix-pr` comment on a Lean pull request includes it whenever the repair discovered or handled
+a new issue): `None.` if the work followed the paper without finding anything, otherwise one table
+row per issue,
+
+```
+| Label | Type | Where | What | How handled |
+|---|---|---|---|---|
+| lem:blocks | missing hypothesis | paper | the step uses n ≥ 1, absent from the statement | erratum E1 |
+```
+
+- **Type**, one of: `false statement`, `missing hypothesis`, `degenerate case`, `wrong constant`,
+  `proof gap` (a step of the paper's proof that is unjustified or wrong, whose result still holds:
+  the Lean proves it another way), `ambiguity` (the paper admits two readings).
+- **Where**: `paper` (the paper is wrong or incomplete) or `formalisation` (the Lean said something
+  else than the paper: a statement correction of case (a) below).
+- **How handled**: the entry it led to (`SC<n>`, `E<k>`, a refutation) or how the proof went around it.
+A proof that departs from the paper's argument because that argument fails is a `proof gap`, even
+when no statement changes; a departure for convenience only is not an issue. The reviewer checks the
+section (§6.8); `scripts/stats.py` counts it (Statistics page).
 
 - **(a) The Lean statement mistranslates the paper** (an implicit hypothesis left out, a junk value
   such as `x / 0 = 0` or a real `liminf` of an unbounded sequence, a convention such as 0-based
@@ -877,8 +914,8 @@ Lean does not check citations, and models invent plausible references. So:
 
 ## 8. Gardening
 
-The `garden` role revisits the **Lean-verified papers** (level 2 or 3, §9: every frozen statement
-proved) and their results, oldest revisit first, and records each pass in `catalogue/garden.md`.
+The `garden` role revisits the **Lean-verified papers** (level 2 or 3, §9: every result frozen,
+every frozen statement proved) and their results, oldest revisit first, and records each pass in `catalogue/garden.md`.
 Before any paper is entirely Lean-verified, the loop runs no gardening pass (the owner,
 2026-11-17: the quota goes to formalisation first). A pass covers:
 
@@ -911,7 +948,7 @@ trailers of the loop's merge commits), the gardening log and the human audits. L
 |---|---|---|
 | 0 | submitted | an open pull request (also: disputed, withdrawn, or capped at 0 by a dependency) |
 | 1 | accepted | on `main`, after both referees accepted (or merged by the owner) |
-| 2 | Lean-verified | every frozen statement proved (not superseded), audit OK |
+| 2 | Lean-verified | **every result of the paper frozen** (each theorem, proposition, corollary and lemma, used by other results or not; cited results excepted) and every frozen statement proved (not superseded), audit OK (owner, 2026-12-01: Lean-verified means the whole paper) |
 | 3 | re-verified | level 2, and at least one counted re-check by gardening (§8) |
 
 - The **level is capped** by the levels of the papers it depends on (§5.6); the paper is
@@ -927,7 +964,7 @@ trailers of the loop's merge commits), the gardening log and the human audits. L
   "k of n frozen statements proved" under a result with only some proved, and under the title its
   certification in plain words (for example "Incognita library, P002 version 2. Refereed and
   accepted by two AI referees; not yet formalised in Lean."), with the **coverage** (how many
-  theorems, propositions and corollaries, and how many lemmas, have frozen statements) and the
+  of the results level 2 requires have frozen statements, and which do not yet) and the
   superseded statements; both come from `papers/<P>/certification.tex`, generated by CI, never
   written by agents (CI refuses `\leanok`, `\mathlibok` in `paper.tex`, and `\incognitaverified`,
   `\incognitapartial`, `\incognitacertification` or `incognita@…` in any `.tex` under `papers/`).

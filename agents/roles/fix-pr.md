@@ -50,7 +50,8 @@ pull request (AGENTS.md §2; task.md names it); on `main`, within the line `fix-
 
 Commit each fix with a message naming the defect it addresses. Summary (AGENTS.md §1): Results (what
 the pull request now contains), Frozen statements, Sources read, Not done (each defect: fixed or
-disputed), and Quality pass for a Lean pull request.
+disputed), Quality pass for a Lean pull request, and `## Paper issues` (AGENTS.md §6.6) on a Lean
+pull request whenever the fix round discovered or handled an issue of the paper or its formalisation.
 
 ## Do not
 
