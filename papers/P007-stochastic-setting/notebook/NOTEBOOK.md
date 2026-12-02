@@ -161,3 +161,36 @@ accepted. No rebase needed (`origin/main` = 326680c is the base).
 - **Dead end avoided:** writing the AMS09 index as "ours up to $\log(t+1)$ instead of $\log t$": with
   rounds from 0, our $\log(t+1)$ at round $t$ is exactly their $\log t$ at their round $t$; the
   indices coincide.
+
+## 2026-12-02, revise (erratum E1, version 2), claude-opus-5-5
+
+Task: `papers/P007-stochastic-setting/errata.md` E1 (found by `prove`, 2026-11-20). Version 2.
+
+- **E1, fixed** (statement of `thm:main` unchanged, proof changed). The gap: Step 3 of the proof
+  of `thm:main` set $w_a:=1/\mathcal K_a$ and claimed $\mathcal K_b<\infty$ "since the set defining
+  $\mathcal K_b$ contains $\nu'_b$". Membership only gives $\mathcal K_b\le\mathrm{KL}(\nu_b,\nu'_b)$,
+  which bounds nothing when the divergence is $\infty$. Checked the erratum's example by hand:
+  $\nu=(\delta_1,\delta_0)$, $\mathcal D_1=\{\delta_1\}$, $\mathcal D_2=\{\delta_0,\delta_2\}$; $\nu$ is in
+  the class with the unique optimal arm $1$, $m^\star=1$, $\Delta_2=1$; the only law of
+  $\mathcal D_2$ with a mean $>1$ is $\delta_2$, $\delta_0\not\ll\delta_2$, so $\mathcal K_2=\infty$ and
+  $S=0$; the alternative $(\delta_1,\delta_2)$ keeps the optimal law and its constraint
+  $w_2\cdot\infty\ge1$ holds iff $w_2>0$. So the infimum $V=0$ is not attained. Repair (as the Lean
+  proof `feasible_update_inv_dInf_add` + `gravesLai_productClass_le`): margin weights
+  $w^\theta_a=1/\mathcal K_a+\theta$; for the arm $b$ above $m^\star$, either the divergence is
+  infinite and $w^\theta_b\ge\theta>0$ gives $\infty$, or it is finite and then $0<\mathcal K_b<\infty$
+  (positivity from $S<\infty$) and $w^\theta_b\,\mathrm{KL}\ge\mathrm{KL}/\mathcal K_b\ge1$; the cost is
+  $S+\theta\sum_{a\ne a^\star}\Delta_a\to S$. The margin is named $\theta$ (not the $\delta$ of the
+  erratum and of `formalisation.tex`), since $\delta_x$ is the Dirac mass in the paper.
+- Other places that claimed the rates $1/\mathcal K_{\inf}$ are feasible or optimal: "Interpretation"
+  after `thm:main` (corrected: they give the value, need not be feasible, the infimum need not be
+  attained), `sec:overview` (identity paragraph), "Idea" of the proof, the Step 3 row of
+  `sec:attribution`. `sec:related` ("an infimum that is not attained" among the degenerate values;
+  VPG24's rates $0$ on non-deceitful arms) is consistent with the fix and unchanged.
+- Step 1 checked again in the degenerate case: if every $Q\in\mathcal D_a$ with mean $>m^\star$ has
+  $\mathrm{KL}(\nu_a,Q)=\infty$, then $w_a\cdot\infty\ge1$ forces $w_a>0$ and $1/w_a\le\infty$: the
+  conclusion $w_a\ge1/\mathcal K_a=0$ holds; the written argument ("$\mathrm{KL}(\nu_a,Q)\ge1/w_a$,
+  infimum over $Q$") is right there too. No change.
+- Not changed: `formalisation.tex` (not a path of `revise`); its remark after `flem:feasible-margin`
+  describes version 1 ("the paper takes $\delta=0$"). The frozen statement
+  `Incognita.Statements.P007.gravesLai_productClass` is unchanged, so the `Resolved by` line will be
+  "no frozen statement changes" (left to `formalize-statements`).

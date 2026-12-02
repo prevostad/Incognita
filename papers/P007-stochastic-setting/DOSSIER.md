@@ -1,4 +1,4 @@
-# Dossier of P007-stochastic-setting, version 1
+# Dossier of P007-stochastic-setting, version 2
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -278,6 +278,12 @@ cited (Users, above).
 - Degenerate values: $\mathcal K_{\inf}=0$ ($\mathcal P_1$) gives $C=\infty$; $\mathcal K_{\inf}=\infty$
   ($\mu\ge1$ on $\mathcal P[0,1]$) gives a zero contribution; empty $\mathrm{Alt}$ gives $C=0$;
   infinite weights only on the optimal arm.
+- Non-attainment (erratum E1, version 2): $\nu=(\delta_1,\delta_0)$, $\mathcal D_1=\{\delta_1\}$,
+  $\mathcal D_2=\{\delta_0,\delta_2\}$. Here $\mathcal K_2=\mathrm{KL}(\delta_0,\delta_2)=\infty$, so the
+  right-hand side of `thm:main` is $0$; the alternative $(\delta_1,\delta_2)$ forces $w_2>0$, so
+  $C=0$ is not attained and the weights $1/\mathcal K_a$ are not feasible, while $1/\mathcal K_a+\theta$ are
+  (cost $\theta\to0$). Consistent with the Lean proof `Incognita.P007.gravesLai_productClass`
+  (frozen statement unchanged), which uses the margin (`feasible_update_inv_dInf_add`).
 - `prop:ucb`: the constants were checked numerically (`notebook/constants.txt`: $13/4\le5\log2$,
   $\zeta(3)-1\approx0.202\le1/4$). The bound $8\log T/\Delta^2+2/\Delta^2+5/4$ is consistent with
   LML's $8c\log(n+1)/\Delta^2+5$ for $c=1$, $\sigma^2=1/4$ (same leading term).
@@ -366,3 +372,20 @@ cited (Users, above).
   [HT10, (5), Theorem 8] were recorded as read earlier.
 - Unread, cited as classics or "see also": LR85 (classic), H63 (Hoeffding, classic), GL97, ATA89 and
   D36 ("see also"). LML is cited for the file `RewardByCountMeasure.lean`, read at `efbe5d2`.
+
+## Changes
+
+- **Version 2 (2026-12-02, revise, erratum E1).** Statements unchanged: no node changes its
+  hypotheses or conclusion, no label added or removed.
+  - `thm:main`, proof (`sec:proof-main`): Step 3 used the weights $1/\mathcal K_a$ and claimed
+    $\mathcal K_b<\infty$ because the set defining $\mathcal K_b$ contains $\nu'_b$, false when
+    $\mathrm{KL}(\nu_b,\nu'_b)=\infty$ (E1). It now uses $w^\theta_a=1/\mathcal K_a+\theta$, $\theta>0$,
+    with two cases ($\mathrm{KL}(\nu_b,\nu'_b)$ infinite: $w^\theta_b\ge\theta>0$; finite: $0<\mathcal K_b<\infty$),
+    cost $S+\theta\sum_{a\ne a^\star}\Delta_a$, and lets $\theta\to0$, as the Lean proof
+    (`formalisation.tex`, `flem:feasible-margin`, `flem:main-upper`). The "Idea" paragraph says so.
+    New paragraph after the proof, "The margin $\theta$ is needed": the example above.
+  - Remarks (not nodes): "Interpretation" after `thm:main` (the rates $1/\mathcal K_{\inf}$ need not be
+    feasible; the constant need not be attained), `sec:overview` (the identity), the row of Step 3
+    in `sec:attribution` (the margin: elementary, source not known).
+  - To re-check: the proof of `thm:main`; its users (`cor:lower`, the examples of `sec:examples`,
+    the example after `prop:gl-zero`) use only its statement, which is unchanged.
