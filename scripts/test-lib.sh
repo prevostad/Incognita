@@ -903,10 +903,11 @@ ok "enforce_referee_verdict: style accumulation blocks (6+ style, 5+ W-criteria,
    [ "$(printf "Verdict: accept\n| SC1.1 | style | W1 | a | s | d | f |\n| SC1.2 | style | W2 | a | s | d | f |\n| SC1.3 | style | W3 | a | s | d | f |\n| SC1.4 | style | W4 | a | s | d | f |\n| SC1.5 | style | W5 | a | s | d | f |\n" | enf_v referee-scope accept 1)" = major ] &&
    [ "$(printf "Verdict: accept\n| SC1.1 | style | W11 | a | s | d | f |\n| SC1.2 | style | W11 | b | s | d | f |\n| SC1.3 | style | W11 | c | s | d | f |\n" | enf_v referee-scope accept 1)" = major ] &&
    [ "$(printf "Verdict: accept\n| SC1.1 | style | W1 | a | s | d | f |\n| SC1.2 | style | W1 | a | s | d | f |\n| SC1.3 | style | W2 | a | s | d | f |\n| SC1.4 | style | W3 | a | s | d | f |\n| SC1.5 | style | W4 | a | s | d | f |\n" | enf_v referee-scope accept 1)" = accept ]'
-ok "enforce_referee_verdict: style accumulation never blocks twice in a pull request, nor for referee-proofs; Previous defects ignored" \
+ok "enforce_referee_verdict: style accumulation never blocks twice in a pull request, nor for referee-proofs; Previous defects ignored; note emitted even if declared major" \
   '[ "$(printf "Verdict: accept\n| SC2.1 | style | W1 | a | s | d | f |\n| SC2.2 | style | W2 | a | s | d | f |\n| SC2.3 | style | W3 | a | s | d | f |\n| SC2.4 | style | W4 | a | s | d | f |\n| SC2.5 | style | W5 | a | s | d | f |\n| SC2.6 | style | W6 | a | s | d | f |\n" | enf_v referee-scope accept 0)" = accept ] &&
    [ "$(printf "Verdict: accept\n| PF1.1 | style | W1 | a | s | d | f |\n| PF1.2 | style | W1 | a | s | d | f |\n| PF1.3 | style | W1 | a | s | d | f |\n" | enf_v referee-proofs accept 1)" = accept ] &&
-   [ "$(printf "Verdict: accept\n| SC2.1 | style | W1 | a | s | d | f |\n\n## Previous defects gap, error and unclear\n| SC1.1 | gap | Novelty | thm:1 | s | fixed | - |\n" | enf_v referee-scope accept 1)" = accept ]'
+   [ "$(printf "Verdict: accept\n| SC2.1 | style | W1 | a | s | d | f |\n\n## Previous defects gap, error and unclear\n| SC1.1 | gap | Novelty | thm:1 | s | fixed | - |\n" | enf_v referee-scope accept 1)" = accept ] &&
+   printf "Verdict: major\n| SC1.1 | style | W1 | a | s | d | f |\n| SC1.2 | style | W2 | a | s | d | f |\n| SC1.3 | style | W3 | a | s | d | f |\n| SC1.4 | style | W4 | a | s | d | f |\n| SC1.5 | style | W5 | a | s | d | f |\n" | enforce_referee_verdict referee-scope major 1 | grep -q "style accumulation"'
 # A failed audit build of main is cached per commit: not tried again at every pass.
 audit_cached() {  # main has a lock and no scripts/build.sh here: the audit build fails
   local r1=0 r2=0

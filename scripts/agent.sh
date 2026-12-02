@@ -981,22 +981,28 @@ if is_review_role "$role"; then
       finish fail "no-verdict ($subtype)" ;;
   esac
   verdict_note=""
-  # Style accumulation raises the verdict at most once per pull request (one revision round spent on
-  # it is enough, docs/writing.md section 4): not again if an earlier scope report of this pull request
-  # (since the owner last reopened it) carries the script's note for it.
-  accum=1
-  if [ "$role" = referee-scope ] && [ -n "${comments:-}" ]; then
+  # Style accumulation raises (or confirms) the verdict at most once per pull request (one revision
+  # round spent on it is enough, docs/writing.md section 4), and that round does not count toward
+  # INCOGNITA_REVISION_ROUNDS (owner, 2026-12-01): check earlier scope reports on this paper PR
+  # (since the owner last reopened it) for the script's style-accumulation note.
+  accum_done=0
+  if [ "$kind" = paper ] && [ -n "${comments:-}" ]; then
     accum_done=$(jq "$SINCE_REJECTED_JQ"' since_rejected | [.[] | select(.kind == "referee-scope")
       | select(.body | test("Note \\(scripts/agent\\.sh\\):[^\\n]*style accumulation"))] | length' <<<"$comments" 2>/dev/null) || accum_done=0
-    [ "${accum_done:-0}" -gt 0 ] 2>/dev/null && accum=0
   fi
+  accum=1
+  [ "${accum_done:-0}" -gt 0 ] 2>/dev/null && accum=0
   case "$role" in
     referee-scope|referee-proofs)
       if enforced=$(enforce_referee_verdict "$role" "$verdict" "$accum" < "$report" 2>/dev/null); then
         nv=${enforced%%$'\t'*}
         nr=${enforced#*$'\t'}
-        if [ -n "$nv" ] && [ "$nv" != "$verdict" ]; then
-          log "verdict raised for $role on #$pr: $verdict -> $nv ($nr)"
+        if [ -n "$nv" ] && { [ "$nv" != "$verdict" ] || [ -n "$nr" ]; }; then
+          if [ "$nv" != "$verdict" ]; then
+            log "verdict raised for $role on #$pr: $verdict -> $nv ($nr)"
+          else
+            log "verdict note for $role on #$pr: $nr"
+          fi
           verdict=$nv
           verdict_note=$nr
         fi
@@ -1052,11 +1058,16 @@ open(path, "w", encoding="utf-8").write("".join(out))
   counter_set "review-partial $pr" 0
   # Questions for the owner.
   forward_questions "$report" "#$pr" "$H"
-  # Papers: a rejection, or a G after the last revision round, closes the PR (D2).
+  # Papers: a rejection, or a major after the last revision round, closes the PR (D2). The round
+  # asked for an accumulation of style defects (once per PR) does not count: style never closes a paper.
   if [ "$kind" = paper ]; then
     why=""
+    accum_used=0
+    [ "${accum_done:-0}" -gt 0 ] 2>/dev/null && accum_used=1
+    case "$verdict_note" in *"style accumulation"*) accum_used=1 ;; esac
+    lim=$(( INCOGNITA_REVISION_ROUNDS + accum_used ))
     [ "$verdict" = reject ] && why="$role: reject"
-    [ "$verdict" = major ] && [ "$rounds" -ge "$INCOGNITA_REVISION_ROUNDS" ] && why="$role: major after $rounds revision rounds"
+    [ "$verdict" = major ] && [ "$rounds" -ge "$lim" ] && why="$role: major after $rounds revision rounds"
     [ -n "$why" ] && close_rejected "$pr" "$H" "$why" "$(printf '%s' "$pr_title" | one_line 120)"
   elif [ "$verdict" = reject ] && [ "$kind" = roadmap ]; then
     close_rejected "$pr" "$H" "$role: reject" "$(printf '%s' "$pr_title" | one_line 120)"

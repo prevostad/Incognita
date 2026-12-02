@@ -761,8 +761,10 @@ information model leaks the future); hypotheses that make a statement vacuous.
 Decide which case you are in, and say it in your summary. Never weaken a statement silently.
 
 **`## Paper issues`** (owner, 2026-12-02: what formalisation finds must be measured). Every pull
-request of `formalize-statements` and `prove` ends its description with this section: `None.` if the
-work followed the paper without finding anything, otherwise one table row per issue,
+request of `formalize-statements`, `prove` and `garden` ends its description with this section
+(and a `fix-pr` comment on a Lean pull request includes it whenever the repair discovered or handled
+a new issue): `None.` if the work followed the paper without finding anything, otherwise one table
+row per issue,
 
 ```
 | Label | Type | Where | What | How handled |

@@ -255,19 +255,36 @@ with tempfile.TemporaryDirectory() as t:
     ok("paper issues: rows, types, places; the next section is not read",
        S.paper_issues(body) == [("lem:a", "missing hypothesis", "paper"), ("prop:b", "degenerate case", "formalisation"),
                                 ("thm:c", "other", "paper")])
-    ok("paper issues: None. is no issue, an absent section is unknown",
-       S.paper_issues("## Paper issues\nNone.\n") == [] and S.paper_issues("## Results\nx\n") is None)
-    ok("paper issues: counted per Lean pull request (fixtures have no section: unknown)",
+    ok("paper issues: None. (even before a footer) is [], prose/bullets are malformed, absent is None",
+       S.paper_issues("## Paper issues\nNone.\n\n---\n:robot: `opus`\n") == []
+       and S.paper_issues("## Paper issues\n\n- lem:a: missing hypothesis\n") == "malformed"
+       and S.paper_issues("## Paper issues\n\n| Label | Type | Where |\n|---|---|---|\n") == "malformed"
+       and S.paper_issues("## Results\nx\n") is None)
+    ok("paper issues: counted per Lean/garden PR (including fix-pr comments; fixtures have no section: unknown)",
        sum(q["paper_issues"]["prs"].values()) == q["paper_issues"]["prs"]["unknown"] > 0
+       and set(q["paper_issues"]["prs"]) == {"none", "some", "malformed", "unknown"}
        and set(q["paper_issues"]["by_type"]) == {"paper", "formalisation", "unknown"})
+    # fix-pr comment adding Paper issues overrides an initial "None." in the PR body, and garden PRs are counted
+    q_fix = S.quality(
+        [S.pr_record(pr(20, "prove", "P001-alpha", "P001: lem:a", "agent/prove-20", extra="\n\n## Paper issues\nNone.\n")),
+         S.pr_record(pr(21, "garden", "P001", "Garden: P001", "agent/garden-21",
+                        extra="\n\n## Paper issues\nI noticed a gap in lem:b\n"))],
+        {20: S.trusted([comment("fix-pr", "Fixed.\n\n## Paper issues\n| lem:a | missing hypothesis | paper | n>=1 | E1 |\n", "2026-12-02T10:00:00Z")]),
+         21: []})["paper_issues"]
+    ok("paper issues: fix-pr comments and garden PRs counted; malformed never counted as none",
+       q_fix["prs"] == {"none": 0, "some": 1, "malformed": 1, "unknown": 0}
+       and q_fix["by_type"]["paper"]["missing hypothesis"] == 1)
     # The verdict check shared with scripts/agent.sh (lib.sh enforce_referee_verdict)
     acc = "".join("| SC1.%d | style | W%d | a | s | d | f |\n" % (k, k) for k in range(1, 6))
-    ok("verdict-check: raised only, never lowered; fatal, blocking rows, style accumulation once",
+    ok("verdict-check: raised only, never lowered; fatal, blocking rows, style accumulation once (even if declared major)",
        S.enforce_verdict("Verdict: accept\n| SC1.1 | fatal | Novelty | a | s | d | f |\n", "referee-scope", "accept", True)[0] == "reject"
        and S.enforce_verdict("| PF1.1 | gap | Correctness | a | s | d | f |\n", "referee-proofs", "accept", True)[0] == "major"
        and S.enforce_verdict("| SC1.1 | style | W1 | a | s | d | f |\n", "referee-scope", "major", True) == ("major", "")
        and S.enforce_verdict(acc, "referee-scope", "accept", True)[0] == "major"
        and "style accumulation" in S.enforce_verdict(acc, "referee-scope", "accept", True)[1]
+       and S.enforce_verdict(acc, "referee-scope", "major", True)[0] == "major"
+       and "style accumulation" in S.enforce_verdict(acc, "referee-scope", "major", True)[1]
+       and S.enforce_verdict(acc, "referee-scope", "major", False) == ("major", "")
        and S.enforce_verdict(acc, "referee-scope", "accept", False) == ("accept", "")
        and S.enforce_verdict(acc, "referee-proofs", "accept", True) == ("accept", "")
        and S.enforce_verdict("## Previous defects\n| SC1.1 | gap | Novelty | a | s | d | f |\n", "referee-scope", "accept", True) == ("accept", ""))
@@ -338,6 +355,10 @@ with tempfile.TemporaryDirectory() as t:
        and S.session_rev(gem_cut) == "123456789abc"
        and S.session_tokens("ok pr #1 (turns 2, 100s, $2, model opus)") is None
        and abs(S.estimate_usd("gemini-4-neon-high", S.session_tokens(gem)) - exp_gem_usd) < 1e-9
+       and abs(S.estimate_usd("gemini-4-carbon-high", {"in": 1_000_000, "cached": 0, "out": 0}, "2026-11-30 23:59:59") - 2.00) < 1e-9
+       and abs(S.estimate_usd("gemini-4-carbon-high", {"in": 1_000_000, "cached": 0, "out": 0}, "2026-12-01 00:00:00") - 4.00) < 1e-9
+       and abs(S.estimate_usd("gemini-4-argon", {"in": 1_000_000, "cached": 0, "out": 0}, "2026-11-30") - 2.00) < 1e-9
+       and abs(S.estimate_usd("gemini-4-argon", {"in": 1_000_000, "cached": 0, "out": 0}, "2026-12-01") - 4.00) < 1e-9
        and S.estimate_usd("gemini-9-future", S.session_tokens(gem_unk)) is None
        and S.session(gem_old)[3] is None)
     gc = S.cost([("2026-12-01", "2026-12-01 10:00:00", "task", "review-pr", "7", gem, "events"),
