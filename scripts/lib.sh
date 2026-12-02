@@ -414,13 +414,25 @@ if best:
     print("%g %s %s" % best)
 '
 }
+# run_no_tty <seconds> <cmd...>: run <cmd...> detached from any controlling terminal (`setsid -w`
+# OUTSIDE `timeout`, so `timeout` owns the process group and kills the command on expiry) with
+# stdin from /dev/null. Prevents background probes (such as `tauceti status` invoking `agy -p /usage`)
+# from hanging in state T on SIGTTIN/SIGTTOU when launched from a TTY (2026-12-02).
+run_no_tty() {
+  local secs=$1; shift
+  if command -v setsid >/dev/null 2>&1; then
+    setsid -w timeout -k 10 "$secs" "$@" </dev/null
+  else
+    timeout -k 10 "$secs" "$@" </dev/null
+  fi
+}
 # usage_tauceti: the same four figures from `tauceti status --json` (windows `weekly` and `session`
 # of .quota.claude, read by the pacer with lean's own Claude login and cached by it up to 20 min);
 # non-zero if tauceti is missing or has no weekly figure (lean's login expired, for example).
 usage_tauceti() {
   local bin=${INCOGNITA_TAUCETI_BIN:-$(command -v tauceti || echo "$HOME/.local/bin/tauceti")}
   [ -x "$bin" ] || return 1
-  timeout -k 10 120 "$bin" --conf "$INCOGNITA_TAUCETI_CONF" status --json 2>/dev/null | python3 -I -c '
+  run_no_tty 120 "$bin" --conf "$INCOGNITA_TAUCETI_CONF" status --json 2>/dev/null | python3 -I -c '
 import json, sys
 try:
     q = json.load(sys.stdin)["quota"]["claude"]
@@ -440,29 +452,69 @@ if week is None:
 print(week[0], week[1], session[0], session[1])
 '
 }
+# usage_agy: the same four figures (<weekly %> <weekly reset> <5h %> <5h reset>) from
+# `agy -p /usage --output-format json` (group "Gemini Models", remaining_fraction -> used %);
+# non-zero if agy is missing or cannot report the weekly bucket. stdin is /dev/null (no SIGTTIN).
+usage_agy() {
+  local bin=${INCOGNITA_AGY_BIN:-$(command -v agy 2>/dev/null || echo "$HOME/.local/bin/agy")}
+  [ -x "$bin" ] || return 1
+  run_no_tty 30 "$bin" -p /usage --output-format json 2>/dev/null | python3 -I -c '
+import datetime, json, sys
+try:
+    groups = json.load(sys.stdin)["command"]["data"]["groups"]
+except (ValueError, KeyError, TypeError):
+    sys.exit(1)
+g = next((x for x in groups if isinstance(x, dict) and "gemini" in (x.get("name") or "").lower()), None)
+if not g:
+    sys.exit(1)
+buckets = {b.get("window"): b for b in (g.get("buckets") or []) if isinstance(b, dict)}
+def parse_iso(s):
+    try:
+        return str(int(datetime.datetime.fromisoformat(str(s).replace("Z", "+00:00")).timestamp()))
+    except (ValueError, TypeError):
+        return "-"
+def figure(win):
+    b = buckets.get(win) or {}
+    rem = b.get("remaining_fraction")
+    if not isinstance(rem, (int, float)) or isinstance(rem, bool) or rem != rem or not (0.0 <= rem <= 1.0):
+        return None
+    used = round((1.0 - float(rem)) * 100.0, 1)
+    return "%g" % used, parse_iso(b.get("reset_time"))
+week, session = figure("weekly"), figure("5h") or ("-", "-")
+if week is None:
+    sys.exit(1)
+print(week[0], week[1], session[0], session[1])
+'
+}
 # usage_now [max-age]: "<weekly %> <weekly reset> <session %> <session reset> <source>" (usage_parse;
-# source `agent`: the agents' token, `lean`: the Tau Ceti pacer), from a reading at most max-age
-# seconds old (default 0: a new one; failures are cached too). Non-zero, with the reason on stdout
-# ("HTTP 403", "no token"...), when it cannot be read either way.
+# source `agent`: the agents' token, `lean`: the Tau Ceti pacer, `agy`: agy /usage), from a reading
+# at most max-age seconds old (default 0: a new one; failures are cached too). Non-zero, with the
+# reason on stdout ("HTTP 403", "no token"...), when it cannot be read either way.
 usage_now() {
   local age=${1:-0} f=$INCOGNITA_STATE/usage-last t kind rest tmp code line
+  is_agy && f=$INCOGNITA_STATE/usage-last-agy
   if [ "$age" -gt 0 ] && read -r t kind rest 2>/dev/null < "$f" && [[ "$t" =~ ^[0-9]+$ ]] \
       && [ $(( $(now) - t )) -le "$age" ]; then
     echo "$rest"
     [ "$kind" = ok ]; return
   fi
-  tmp=$(mktemp) || return 1
   rm -f "$INCOGNITA_STATE/usage-scoped"
-  code=$(usage_fetch "$tmp")
-  if [ "$code" = 200 ] && line=$(usage_parse < "$tmp"); then kind=ok line="$line agent"
-    { usage_scoped < "$tmp" > "$INCOGNITA_STATE/usage-scoped"; } 2>/dev/null
-  elif [ "$code" = none ]; then kind=err line="no token in $INCOGNITA_AGENT_ENV"
+  if is_agy; then
+    if rest=$(usage_agy); then kind=ok line="$rest agy"
+    else kind=err line="unreadable answer of agy /usage"; fi
   else
-    if [ "$code" = 200 ]; then line="unreadable answer of the usage endpoint"; else line="HTTP $code"; fi
-    if rest=$(usage_tauceti); then kind=ok line="$rest lean"
-    else kind=err line="$line (and none through tauceti status)"; fi
+    tmp=$(mktemp) || return 1
+    code=$(usage_fetch "$tmp")
+    if [ "$code" = 200 ] && line=$(usage_parse < "$tmp"); then kind=ok line="$line agent"
+      { usage_scoped < "$tmp" > "$INCOGNITA_STATE/usage-scoped"; } 2>/dev/null
+    elif [ "$code" = none ]; then kind=err line="no token in $INCOGNITA_AGENT_ENV"
+    else
+      if [ "$code" = 200 ]; then line="unreadable answer of the usage endpoint"; else line="HTTP $code"; fi
+      if rest=$(usage_tauceti); then kind=ok line="$rest lean"
+      else kind=err line="$line (and none through tauceti status)"; fi
+    fi
+    rm -f "$tmp"
   fi
-  rm -f "$tmp"
   { printf '%s %s %s\n' "$(now)" "$kind" "$line" > "$f"; } 2>/dev/null
   usage_record "$kind" "$line"
   echo "$line"
@@ -507,7 +559,6 @@ usage_note() { [ "$USAGE_NOTE" = "$1" ] || { USAGE_NOTE=$1; log "== $1"; }; }
 usage_gate() {
   local u rc w wr s sr src secs
   CAP_SHORT_ONLY=0
-  is_agy && return 0
   while [ "$(remaining)" -gt 0 ]; do
     rc=0; u=$(usage_now "$INCOGNITA_USAGE_TTL") || rc=$?
     if [ "$rc" != 0 ]; then
@@ -531,7 +582,7 @@ usage_gate() {
       set_activity "five-hour window exhausted: waiting"
       record_event quota-wait - - "${secs}s (five-hour window exhausted)"
       sleep_bounded "$secs"
-      rm -f "$INCOGNITA_STATE/usage-last"
+      rm -f "$INCOGNITA_STATE/usage-last" "$INCOGNITA_STATE/usage-last-agy"
       continue
     fi
     case "$(cap_decision "$w" "$INCOGNITA_WEEKLY_CAP")" in
@@ -556,14 +607,14 @@ usage_gate() {
   done
   return 1
 }
-usage_source() { case "$1" in lean) echo "lean's Claude login (tauceti status)" ;; *) echo "the agents' token" ;; esac; }
+usage_source() { case "$1" in lean) echo "lean's Claude login (tauceti status)" ;; agy) echo "lean's Gemini login (agy /usage)" ;; *) echo "the agents' token" ;; esac; }
 # usage_text <usage_now line or reason>: "39 %", "53 % (lean's Claude login...)" or "unknown (HTTP
 # 403)", for the night report.
 usage_text() {
   local w wr s sr src
   read -r w wr s sr src <<< "$1"
   if ! [[ "$w" =~ ^[0-9.]+$ ]]; then echo "unknown (${1:-not read})"
-  elif [ "$src" = lean ]; then echo "$w % (read with $(usage_source lean))"
+  elif [ "$src" = lean ] || [ "$src" = agy ]; then echo "$w % (read with $(usage_source "$src"))"
   else echo "$w %"; fi
 }
 

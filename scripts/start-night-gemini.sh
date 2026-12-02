@@ -8,13 +8,14 @@
 #   bash scripts/start-night-gemini.sh 8h gemini-4-neon-high         or a full model slug directly
 #   bash scripts/start-night-gemini.sh 8h gemini-5-pro high          works with any future model
 #   bash scripts/start-night-gemini.sh 8h --max-tasks 3              optional cap on the number of tasks
+#   bash scripts/start-night-gemini.sh 8h --cap 88%                  optional weekly Gemini quota cap
 #   bash scripts/start-night-gemini.sh --stop                        stop the running night (report written, auth wiped)
 #
 # Prerequisite (once per server): install `agy` and sign in interactively (`agy`), then run
 # `sudo bash scripts/server/setup-agent-user.sh` so `/opt/incognita/bin/agy` is installed root-owned.
 #
-# Unlike Claude, Google's Antigravity CLI does not expose a weekly usage percentage endpoint:
-# the night stops at <fin>, at --max-tasks N (if set), or if Google returns a quota/logout error.
+# Weekly and 5-hour Gemini quota are read via `agy -p /usage --output-format json` (recorded in
+# usage.tsv and the night report for scripts/stats.py, and enforced if --cap is given).
 #
 # Exit: 0 started (or stopped); 1 refused or failed (nothing runs, staged auth removed); 2 usage.
 set -u -o pipefail
@@ -36,12 +37,13 @@ DEFAULT_EFFORT=${INCOGNITA_GEMINI_DEFAULT_EFFORT:-high}
 say() { printf '%s\n' "$*"; }
 err() { printf '%s\n' "$*" >&2; }
 usage() {
-  err "Usage : bash scripts/start-night-gemini.sh <durée> [modèle] [niveau] [--max-tasks N] [--yes] [--dry-run]"
+  err "Usage : bash scripts/start-night-gemini.sh <durée> [modèle] [niveau] [--cap N%] [--max-tasks N] [--yes] [--dry-run]"
   err "        bash scripts/start-night-gemini.sh --stop"
   err "  <durée>        durée de travail : 8h, 6h45, 6h45m, 45m (ou heure de fin HH:MM, heure de Paris)"
   err "  [modèle]       slug du modèle agy (défaut : $DEFAULT_MODEL ; voir \`agy models\`)"
   err "  [niveau]       effort de raisonnement : low | medium | high | xhigh | max (défaut : $DEFAULT_EFFORT)"
   err "                 (inutile si le slug contient déjà le niveau, ex. gemini-4-neon-high, ou pour Orchestrator)"
+  err "  --cap N%       plafond hebdomadaire Gemini (optionnel, ex. 88% ; défaut : illimité)"
   err "  --max-tasks N  arrête la nuit après N tâches réalisées (défaut : illimité)"
   exit 2
 }
@@ -54,13 +56,17 @@ ask() {
   case "$a" in y|Y|yes|o|O|oui) return 0 ;; *) return 1 ;; esac
 }
 
-yes=0 dry=0 stop=0 max_tasks=0 pos=()
+yes=0 dry=0 stop=0 max_tasks=0 cap="" pos=()
 while [ "$#" -gt 0 ]; do
   a=$1; shift
   case "$a" in
     --yes|-y) yes=1 ;;
     --dry-run) dry=1 ;;
     --stop) stop=1 ;;
+    --cap)
+      [ "$#" -ge 1 ] || { err "--cap attend un pourcentage (ex. 88%)"; usage; }
+      cap=$1; shift ;;
+    --cap=*) cap=${a#--cap=} ;;
     --max-tasks)
       [ "$#" -ge 1 ] || { err "--max-tasks attend un entier positif"; usage; }
       max_tasks=$1; shift ;;
@@ -93,6 +99,10 @@ fi
 # ---------------------------------------------------------------- arguments
 [ "${#pos[@]}" -ge 1 ] && [ "${#pos[@]}" -le 3 ] || usage
 [[ "$max_tasks" =~ ^[0-9]+$ ]] || { err "--max-tasks doit être un entier positif ou nul, pas « $max_tasks »."; exit 2; }
+CAP=""
+if [ -n "$cap" ]; then
+  CAP=$(parse_cap "$cap") || { err "Plafond --cap non compris : « $cap » (un pourcentage de 1 à 100, comme 88%)."; exit 2; }
+fi
 
 NOW=$(now)
 END=$(end_epoch "${pos[0]}" "$NOW") || { err "Durée non comprise : « ${pos[0]} » (une durée comme 8h, 6h45, 45m, ou une heure HH:MM à Paris)."; exit 2; }
@@ -138,8 +148,19 @@ if [ "$dry" = 0 ]; then
 fi
 
 say "Durée de travail : $dur_str (arrêt prévu : $(paris_time "$END"), heure de Paris)"
-say "  CLI : agy ; modèle : $MODEL${EFFORT:+ (niveau : $EFFORT)} ; plafond de tâches : $([ "$max_tasks" -gt 0 ] && echo "$max_tasks" || echo "illimité")"
-say "  (serveur : $(date -u -d "@$END" '+%F %H:%M UTC') ; INCOGNITA_PACE=0:100 ; pas de plafond % hebdomadaire sur agy)"
+say "  CLI : agy ; modèle : $MODEL${EFFORT:+ (niveau : $EFFORT)} ; plafond hebdo : ${CAP:+${CAP} %}${CAP:-illimité} ; plafond de tâches : $([ "$max_tasks" -gt 0 ] && echo "$max_tasks" || echo "illimité")"
+say "  (serveur : $(date -u -d "@$END" '+%F %H:%M UTC') ; INCOGNITA_PACE=0:100)"
+if u=$(INCOGNITA_AGENT_CLI=agy INCOGNITA_AGY_BIN="$AGY_BIN" usage_now 0 2>/dev/null); then
+  read -r w wr s sr _src <<< "$u"
+  line="  Quota hebdomadaire Gemini actuel : $w %"
+  [[ "$wr" =~ ^[0-9]+$ ]] && line="$line (remise à zéro $(paris_time "$wr"), heure de Paris)"
+  [[ "$s" =~ ^[0-9.]+$ ]] && line="$line ; fenêtre 5 h : $s %"
+  say "$line."
+  if [ -n "$CAP" ] && [ "$(cap_decision "$w" "$CAP")" = stop ]; then
+    err "Le plafond Gemini est déjà atteint ($w % ≥ $CAP %) : rien n'a été lancé."
+    exit 1
+  fi
+fi
 if [ "$dry" = 1 ]; then
   say "Essai à blanc : vérifications de démarrage, puis une passe de la boucle qui ne fait qu'afficher."
 elif [ "$yes" = 0 ]; then
@@ -155,7 +176,7 @@ trap 'exit 130' INT TERM HUP
 # ---------------------------------------------------------------- agy auth staging
 if [ "$dry" = 0 ]; then
   say "Vérification de la connexion Antigravity CLI (agy models)…"
-  if ! "$AGY_BIN" models >/dev/null 2>&1; then
+  if ! run_no_tty 30 "$AGY_BIN" models >/dev/null 2>&1; then
     err "Antigravity CLI (agy) n'est pas connecté : lancez \`agy\`, ouvrez le lien Google, validez le code, quittez (Ctrl-C), puis relancez."
     exit 1
   fi
@@ -174,7 +195,7 @@ envs=(
   INCOGNITA_PACE=0:100
   "INCOGNITA_DEADLINE=$(date -d "@$END" +%H:%M)"
   "INCOGNITA_DEADLINE_EPOCH=$END"
-  "INCOGNITA_WEEKLY_CAP="
+  "INCOGNITA_WEEKLY_CAP=$CAP"
   "INCOGNITA_MAX_TASKS=$max_tasks"
   "INCOGNITA_NIGHT=$NIGHT"
   "INCOGNITA_MODEL_AUTHOR=${USER_MODEL_AUTHOR:-$MODEL}"

@@ -808,6 +808,15 @@ ok "limit_reset: a time of day, bounded too" 'r=$(limit_reset "Your limit resets
 ok "limit_reset: overloaded waits 10 min; nothing otherwise" '[ "$(limit_reset "API Error: overloaded" "$n0")" = $(( n0 + 600 )) ] && [ -z "$(limit_reset "something else" "$n0")" ]'
 ok "usage_scoped: the most used scoped limit (one model's weekly limit)" '[ "$(printf "%s" "{\"limits\":[{\"kind\":\"weekly_all\",\"percent\":39,\"scope\":null},{\"kind\":\"weekly_scoped\",\"percent\":100,\"resets_at\":\"2026-11-16T02:00:00+00:00\",\"scope\":{\"model\":{\"id\":null,\"display_name\":\"Fable\"}}}]}" | usage_scoped)" = "100 1794794400 Fable" ]'
 ok "usage_scoped: nothing without a scoped limit" '[ -z "$(printf "%s" "{\"limits\":[{\"kind\":\"weekly_all\",\"percent\":39,\"scope\":null}]}" | usage_scoped)" ] && [ -z "$(echo "<html>" | usage_scoped)" ]'
+cat > "$t/fake-agy" <<'EOF'
+#!/usr/bin/env bash
+printf '{"status":"SUCCESS","command":{"name":"usage","data":{"groups":[{"name":"Gemini Models","buckets":[{"window":"weekly","remaining_fraction":0.3909,"reset_time":"2026-12-08T08:04:41Z"},{"window":"5h","remaining_fraction":0.6123,"reset_time":"2026-12-02T14:04:05Z"}]}]}}}\n'
+EOF
+chmod +x "$t/fake-agy"
+ok "usage_agy: parses weekly and 5h Gemini quota from agy /usage JSON" \
+  '[ "$(INCOGNITA_AGENT_CLI=agy INCOGNITA_AGY_BIN="$t/fake-agy" usage_now 0)" = "60.9 1796717081 38.8 1796220245 agy" ]'
+ok "run_no_tty: runs detached and propagates timeout exit code 124" \
+  '[ "$(run_no_tty 5 echo ok)" = ok ] && { run_no_tty 1 sleep 10; [ "$?" = 124 ]; }'
 # Progress of a paper draft: the label of a result of paper.tex, not a string anywhere (2026-11-25).
 git checkout -q -f -B progress "$wbase"; mkdir -p papers/P009-d/notebook
 printf '%s\n' '\begin{theorem}\label{thm:main} T. \end{theorem}' '\section{S}\label{sec:s}' > papers/P009-d/paper.tex
