@@ -34,7 +34,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:w1 | frozen | `Incognita.Statements.P002.w1_no_gain` | |
 | prop:w1 | proof | `Incognita.P002.w1_no_gain` | `Incognita/P002/W1.lean`; the projections `Q⋆`, `Q'⋆` of `ν_a` at `μ⋆` and `μ⋆ - L_a` are in likelihood-ratio order (`Incognita.TransferBandits.apply_mul_apply_le_of_isKLProj`, Step 1, from the tilts `exists_mul_eq_of_isKLProj`), so `W₁(Q⋆, Q'⋆) ≤ m(Q⋆) - m(Q'⋆) ≤ L_a` (`ipm_w1Class_le_of_lr`, Step 2, through `sum_mul_sub_nonneg_of_lr` instead of the distribution functions of lem:lr and the Abel summation); then `criteria_gain_over_mean`, `order_le_mean`, `order_mean`, as in prop:bernoulli; `Incognita/TransferBandits/LawDriftLR.lean` |
 | prop:tv | frozen | (a) `Incognita.Statements.P002.tv_projections`; (b) `…tv_strict_gain`; (c) `…tv_strict_gain_self` | |
-| cite:GMS19-6 | lemma | (added by prove) | |
+| cite:GMS19-6 | lemma | for the transfer game directly: `Incognita.P003.fundamental_inequality` ([INC-P003, cor:fundamental]) | replaces Step 1 of the proof of prop:lower (the source as forced pulls of a `2K`-armed bandit); used in `Incognita.P002.exp_neg_le_one_sub_integral_onlineCount` |
 | cite:GMS19-11 | lemma | (added by prove) | |
 | lem:ipm | lemma | `Incognita.TransferBandits.ipm_triangle`, `ipm_mix_eq`, `abs_ipm_sub_ipm_le`, `continuous_ipm` | `Incognita/TransferBandits/LawDriftCompact.lean` (`ipm_tvClass` in `LawDriftChecks.lean`) |
 | lem:ipm-order | lemma | (added by prove) | |
@@ -55,7 +55,9 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:deviation | lemma | (added by prove) | |
 | lem:source | lemma | (added by prove) | |
 | lem:delta | lemma | (added by prove) | |
-| lem:kl-lower | lemma | (added by prove) | |
+| lem:kl-lower | lemma | in exponential form: `Incognita.BatchedBandits.exp_neg_div_le_of_klBer_le` (`kl(q, p) ≤ D` gives `exp (-(D + log 2) / q) ≤ p`) | already in the library (proved for [INC-P006] from the decomposition [GMS19, (11)], cite:GMS19-11) |
+| prop:lower (Step 2) | proof | `Incognita.P002.exp_neg_le_one_sub_integral_onlineCount` | `Incognita/P002/Lower.lean`; change of measure in the transfer game with `Z = 1 - N_a(T)/T`, for two pairs that differ only on `a` |
+| prop:lower (Steps 3–4, one pair) | proof | `Incognita.P002.eventually_mul_log_le_integral_onlineCount` | `Incognita/P002/Lower.lean`; for one alternative pair of `Θ` that agrees with `(ν, ν')` outside `a`, with finite `K = KL(ν_a, ν₂_a)` and `K' = KL(ν'_a, ν₂'_a)`, and `N'_a(T) ≤ c log T` eventually: if `x K + c K' < 1`, then eventually `x log T ≤ E N_a(T)` (a margin replaces the paper's `α → 0`). Still missing for prop:lower: lem:D (strict alternative pairs), building an instance from a pair of vectors, `klDiv` of laws carried by `S` equals `vecKL`, and the passage to the `liminf` in `ℝ≥0∞` |
 | lem:criterion-point | lemma | `Incognita.TransferBandits.driftConstant_lt_iff_one_lt_programme` | `LawDriftCompact.lean`; proved directly without concavity by scaling `x₀` by `t < 1` |
 | lem:weak-duality | lemma | (added by prove) | |
 

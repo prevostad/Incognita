@@ -64,6 +64,7 @@ public import Incognita.P000.LowerBound
 public import Incognita.P000.UpperBound
 public import Incognita.P000.Witnesses
 public import Incognita.P002.Criteria
+public import Incognita.P002.Lower
 public import Incognita.P002.NoGain
 public import Incognita.P002.Order
 public import Incognita.P002.TV
