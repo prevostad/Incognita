@@ -381,7 +381,7 @@ def enforce_verdict(text, role, declared, accumulation_allowed):
                     style_crit[cr] += 1
                 if cr.startswith("W") and cr[1:].isdigit():
                     style_w.add(cr)
-    req, reason = "accept", ""
+    req, reason, style_accum = "accept", "", False
     if by_class["fatal"]:
         req = "reject"
         reason = "the defect table has %d fatal defect(s) (%s)" % (len(by_class["fatal"]),
@@ -395,12 +395,52 @@ def enforce_verdict(text, role, declared, accumulation_allowed):
         top_c, top_n = style_crit.most_common(1)[0] if style_crit else ("", 0)
         if n >= STYLE_LIMITS[0] or nw >= STYLE_LIMITS[1] or top_n >= STYLE_LIMITS[2]:
             req = "major"
+            style_accum = True
             reason = ("style accumulation: %d style defects, %d criteria W1-W18%s (limits %d / %d / %d, "
                       "docs/writing.md section 4; applied once per pull request)"
                       % (n, nw, ", %d on %s" % (top_n, top_c) if top_n else "", *STYLE_LIMITS))
     if VERDICT_ORDER[req] > VERDICT_ORDER[declared]:
         return req, "Verdict raised from %s to %s: %s." % (declared, req, reason)
+    # Record a note even when the referee already declared `major` for style accumulation, so
+    # agent.sh and loop.sh can still recognise that this PR used its one free style-accumulation round.
+    if style_accum and declared == "major":
+        return declared, "Verdict kept as major (%s)." % reason
     return declared, ""
+
+
+ISSUE_TYPES = ("false statement", "missing hypothesis", "degenerate case", "wrong constant", "proof gap",
+               "ambiguity")
+ISSUE_WHERE = ("paper", "formalisation")
+ISSUE_ROLES = ("prove", "formalize-statements", "garden")
+ISSUES_HEADING = re.compile(r"^#{1,6}\s+Paper issues\s*$", re.M | re.I)
+NONE_ISSUE_RE = re.compile(r"^(?:none|no issues?)\.?$", re.I)
+
+
+def paper_issues(body):
+    """The section `## Paper issues` of a Lean or garden pull request's description (or fix-pr comment;
+    AGENTS.md 6.6): None if absent, [] for explicit "None.", "malformed" if present with non-table text
+    (never silently counted as zero issues), else [(label, type, where)]."""
+    m = ISSUES_HEADING.search(body or "")
+    if not m:
+        return None
+    rest = body[m.end():]
+    nxt = re.search(r"^#{1,6}\s", rest, re.M)
+    sec = rest[:nxt.start()] if nxt else rest
+    sec = re.split(r"(?m)^---\s*$", sec, 1)[0]
+    out = []
+    for line in sec.splitlines():
+        cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or not line.strip().startswith("|") or set(cells[0]) <= set("-: ") \
+                or cells[0].lower() == "label":
+            continue
+        typ = cells[1].lower()
+        where = cells[2].lower()
+        out.append((cells[0], typ if typ in ISSUE_TYPES else "other",
+                    where if where in ISSUE_WHERE else "unknown"))
+    if out:
+        return out
+    clean = sec.strip().strip("*_`")
+    return [] if NONE_ISSUE_RE.fullmatch(clean) else "malformed"
 
 
 def referee_model_of(body):
@@ -531,6 +571,8 @@ def quality(prs, tc):
     first_round = {k: collections.Counter() for k in REFEREES}
     seen = set()
     lean = []
+    # What formalisation found (AGENTS.md 6.6): per Lean pull request, its section `## Paper issues`.
+    issues = {"prs": collections.Counter(), "by_type": collections.defaultdict(collections.Counter), "detail": []}
     for r in prs:
         cs = tc.get(r["number"], [])
         firsts = set()
@@ -563,6 +605,22 @@ def quality(prs, tc):
             elif k.startswith("rubric-") and v:
                 rub_v[k[len("rubric-"):]][v] += 1
         rubric = [c for c in cs if c["kind"].startswith("rubric-")]
+        if r["role"] in ISSUE_ROLES:
+            blocks = [paper_issues(r.get("body"))] + [paper_issues(c["body"]) for c in cs if c["kind"] in FIX_KINDS]
+            found, seen_iss = [], set()
+            for b in blocks:
+                if isinstance(b, list):
+                    for item in b:
+                        if item not in seen_iss:
+                            seen_iss.add(item)
+                            found.append(item)
+            status = ("some" if found else "malformed" if any(b == "malformed" for b in blocks)
+                      else "none" if any(b == [] for b in blocks) else "unknown")
+            issues["prs"][status] += 1
+            for label, typ, where in found:
+                issues["by_type"][where][typ] += 1
+                issues["detail"].append({"pr": r["number"], "paper": r["paper"], "role": r["role"],
+                                         "state": r["state"], "label": label, "type": typ, "where": where})
         if r["role"] in LEAN_ROLES or rubric:
             lean.append({"pr": r["number"], "paper": r["paper"], "role": r["role"], "state": r["state"],
                          "fix_rounds": sum(1 for c in cs if c["kind"] in FIX_KINDS),
@@ -583,6 +641,10 @@ def quality(prs, tc):
             "review_verdicts": {k: dict(v) for k, v in rev_v.items()},
             "rubric_verdicts": {x: {v: rub_v[x][v] for v in ("approve", "request_changes", "block")} for x in order},
             "lean_prs": sorted(lean, key=lambda x: x["pr"]),
+            "paper_issues": {"prs": {k: issues["prs"][k] for k in ("none", "some", "malformed", "unknown")},
+                             "by_type": {w: {t: issues["by_type"][w][t] for t in ISSUE_TYPES + ("other",)}
+                                         for w in ISSUE_WHERE + ("unknown",)},
+                             "detail": issues["detail"]},
             "fix_rounds_mean": mean([x["fix_rounds"] for x in lean if x["state"] == "merged"])}
 
 
@@ -988,23 +1050,37 @@ MADE_RE = re.compile(r"\b(?:pr|draft) #(\d+)\b")
 
 # Official Google AI Studio / Vertex AI Standard Paid Tier API pricing (USD per 1M tokens: uncached
 # input, implicit cached input [-95%], output including thinking tokens), flat across the 1M context
-# window (verified 2026-12-01). Matched by model prefix so effort suffixes (-low/-medium/-high/-xhigh)
-# inherit their model's rate; unknown or future models remain "unpriced" until added here.
+# window. Each model maps to (effective_from_date_inclusive, (in, cached, out)), newest first; a
+# session uses the latest rate effective on or before its UTC date (YYYY-MM-DD). Carbon and Argon
+# doubled on 2026-12-01 (2/0.10/10 -> 4/0.20/20). Matched by model prefix so effort suffixes inherit
+# their model's rate; unknown or future models remain "unpriced" until added here.
 API_PRICING_DATE = "2026-12-01"
 API_PRICING = (
-    ("gemini-4-neon", (3.00, 0.15, 15.00)),
-    ("gemini-4-carbon", (4.00, 0.20, 20.00)),
-    ("gemini-4-hydrogen", (1.50, 0.075, 7.50)),
+    ("gemini-4-neon", (("2026-01-01", (3.00, 0.15, 15.00)),)),
+    ("gemini-4-carbon", (("2026-12-01", (4.00, 0.20, 20.00)), ("2026-01-01", (2.00, 0.10, 10.00)))),
+    ("gemini-4-argon", (("2026-12-01", (4.00, 0.20, 20.00)), ("2026-01-01", (2.00, 0.10, 10.00)))),
+    ("gemini-4-hydrogen", (("2026-01-01", (1.50, 0.075, 7.50)),)),
 )
 
 
-def estimate_usd(model, tok):
-    """API-equivalent USD from recorded token counts and API_PRICING, or None if unknown."""
+def estimate_usd(model, tok, when=None):
+    """API-equivalent USD from recorded token counts and API_PRICING (at UTC date `when`, YYYY-MM-DD,
+    defaulting to the latest rate), or None if unknown."""
     if not model or not tok:
         return None
     m = model.lower()
-    for prefix, (p_in, p_cached, p_out) in API_PRICING:
+    day = (when or "")[:10]
+    for prefix, schedule in API_PRICING:
         if m == prefix or m.startswith(prefix + "-") or m.startswith(prefix + ":"):
+            rate = schedule[0][1]
+            if day:
+                for start, r in schedule:
+                    if day >= start:
+                        rate = r
+                        break
+                else:
+                    rate = schedule[-1][1]
+            p_in, p_cached, p_out = rate
             return (tok["in"] * p_in + tok["cached"] * p_cached + tok["out"] * p_out) / 1_000_000.0
     return None
 
@@ -1163,7 +1239,7 @@ def cost(events, reports, prinfo, merged_prs):
         outcome, turns, secs, usd, model = session(text)
         tok = session_tokens(text)
         if usd is None and tok is not None:
-            usd = estimate_usd(model, tok)
+            usd = estimate_usd(model, tok, time)
         m = MADE_RE.search(text)
         pm = PAPER_DIR.match(target)
         if m:
@@ -1473,6 +1549,16 @@ def html_fragment(d):
         out.append(table(["Referee", "Round"] + list(CLASSES),
                          [[e(k), e(n)] + [fmt(v[x]) for x in CLASSES]
                           for k in REFEREES for n, v in q["defects_by_round"][k].items()], num=range(2, 7)))
+        pi = q["paper_issues"]
+        out.append("<h3>What formalisation finds</h3><p>Issues that Lean and garden pull requests (and their fix rounds) "
+                   "report in their section <em>Paper issues</em> (AGENTS.md 6.6, since 2026-12-02): %d pull requests "
+                   "report none, %d report some, %d malformed, %d have no such section (older). <em>paper</em>: the paper is wrong or "
+                   "incomplete; <em>formalisation</em>: the Lean said something else than the paper.</p>"
+                   % (pi["prs"]["none"], pi["prs"]["some"], pi["prs"]["malformed"], pi["prs"]["unknown"]))
+        types = ISSUE_TYPES + ("other",)
+        out.append(table(["Where"] + list(types),
+                         [[e(w)] + [fmt(pi["by_type"][w][t]) for t in types] for w in pi["by_type"]],
+                         num=range(1, len(types) + 1)))
         out.append("<h3>Reviews and rubrics</h3>")
         rv = ("approve", "request_changes", "reject")
         out.append(table(["Review"] + list(rv), [[e(k)] + [fmt(q["review_verdicts"][k].get(v, 0)) for v in rv]
@@ -1615,8 +1701,8 @@ def html_more(d):
                            cost_cell(v.get("usd"), v.get("unpriced", 0)) if "usd" in v else "–"]
                           for n, v in k["agents_by_role"].items()], num=(1, 2, 3, 4, 5)))
         pricing_note = ", ".join(
-            "%s ($%.2f / $%.3g / $%.2f per 1M in / cached / out)" % (p, r[0], r[1], r[2])
-            for p, r in API_PRICING
+            "%s ($%.2f / $%.3g / $%.2f per 1M in / cached / out)" % (p, sched[0][1][0], sched[0][1][1], sched[0][1][2])
+            for p, sched in API_PRICING
         )
         out.append("<h3>Models</h3><p>The model of each session (recorded since 2026-11-19; earlier ones from the "
                    "night's log when it was backfilled, else unrecorded). Gemini costs are API-equivalent estimates "

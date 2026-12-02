@@ -73,6 +73,10 @@ of Tau Ceti's rubrics that matter here (correctness of the definitions, reuse, s
    paper's claim, the entry must say so and the paper needs an erratum (`errata.md`); otherwise
    `request_changes`. Say in your report, for each correction: justified or not, and weaker than
    the paper or not.
+8. **`## Paper issues`** (AGENTS.md §6.6): the section is present (`None.` or typed rows), and every
+   correction, erratum, added hypothesis or degenerate case you saw in the pull request appears in it,
+   with `paper` or `formalisation` right. Add the issues your own checks found (back-translation,
+   degenerate cases) to your report's defects. A missing or incomplete section is `request_changes`.
 
 ## Verdict and report
 

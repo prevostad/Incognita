@@ -92,8 +92,9 @@ new entries of `papers/*/errata.md` and `papers/*/statement-corrections.md` afte
 re-check, and drafts in `Exploration/` (AGENTS.md §2).
 Formats of `relations.toml` and `garden.md`: `catalogue/README.md`. Commit with a message
 `Garden: <what was examined>`. Summary (AGENTS.md §1): Results (each relation proved, in mathematics,
-with its Lean name), Frozen statements (None), Sources read, Not done (`Ask-owner:` lines), and
-Quality pass only if task.md asks for it.
+with its Lean name), Frozen statements (None), Sources read, Not done (`Ask-owner:` lines),
+`## Paper issues` (AGENTS.md §6.6: `None.`, or one typed row per issue a re-check found in a paper
+or its formalisation), and Quality pass only if task.md asks for it.
 
 ## Do not
 
