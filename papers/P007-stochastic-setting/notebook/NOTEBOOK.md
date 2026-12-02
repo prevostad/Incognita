@@ -194,3 +194,33 @@ Task: `papers/P007-stochastic-setting/errata.md` E1 (found by `prove`, 2026-11-2
   describes version 1 ("the paper takes $\delta=0$"). The frozen statement
   `Incognita.Statements.P007.gravesLai_productClass` is unchanged, so the `Resolved by` line will be
   "no frozen statement changes" (left to `formalize-statements`).
+
+## 2026-12-02, revise (round 1 of PR #156: SC1.1–SC1.4), claude-opus-5-5
+
+referee-proofs: accept. referee-scope: major (one attribution error, three style defects). No
+statement, label or `\uses` changed; no conflict with `origin/main` (one unrelated P002 commit).
+
+- **SC1.1 (error, attribution): fixed.** Checked against `literature/notes/VPG24.md`: §4 after
+  Proposition 1 ("we make no assumptions whether or not either minimization problems (6) or (7) are
+  attained") is quoted there; §5 (pp. 16–21) is marked as read. Row of Step 3 in `sec:attribution`:
+  "elementary, see also VPG24 §5 (feasible near-optimal rates, since the infimum of the lower-bound
+  problem may not be attained)". After the example "The margin θ is needed": one sentence that VPG24
+  (§4 after Proposition 1, and §5) note the non-attainment on structured classes and that the
+  example shows it on an unstructured class. Written "near-optimal" rather than "$\epsilon$-suboptimal":
+  the paper uses $\varepsilon$ for the moment order of $\Lmom_{\varepsilon,B}$ (W17).
+- **SC1.2 (style, W12): fixed.** Agreed: if another suboptimal arm has $\mathcal K_{\inf}=0$ then
+  $C=\infty$ and $w\equiv\infty$ is feasible with cost $\infty$ (every alternative differs from $\nu$
+  on some arm, where the term is $\infty\cdot\mathrm{KL}=\infty$), so the infimum is attained. Now
+  "When the constant is finite, it is then an infimum that is not attained".
+- **SC1.3 (style, W14): fixed.** Row retitled "Feasibility of the rates $1/\mathcal K_{\inf}+\theta$
+  through one arm above $m^\star$".
+- **SC1.4 (style, W18): fixed.** "Interpretation" cut back to its version-1 length; the
+  non-feasibility is a new paragraph "The rates need not be feasible". The example is three items
+  (the data; the value $S=0$; the constraint of $(\delta_1,\delta_2)$). Case 2 of Step 3 now displays
+  $w^\theta_b\mathrm{KL}\ge\mathrm{KL}/\mathcal K_b\ge1$ after "As $w^\theta_b\ge1/\mathcal K_b$".
+- Nodes changed: proof of `thm:main` (Step 3, case 2: layout only). Not nodes: the Interpretation
+  paragraph and the new paragraph after `thm:main`, the paragraph after the proof, the row of
+  `sec:attribution`.
+- Not touched: the sentence of the introduction "the attainment of the infimum is their Proposition
+  2" (the scope referee notes that VPG24's Proposition 2 concerns (7), not (6), but leaves it as
+  accepted in version 1; not a defect of this round).

@@ -209,7 +209,10 @@ transfer through an equivalence `α ≃ Fin K` is needed, or a proof of `prop:uc
   while their rates use a minimiser $Q^\star$; (d) their constant uses the alternatives of the
   lower-bound program (6) with finite rates, our definition all alternatives and $w\in[0,\infty]$
   (bridged by `lem:gl-reduction`). The paper says this in `sec:related` ("Closest related work",
-  "Gap with the literature").
+  "Gap with the literature"). VPG24 also warn (§4, after Proposition 1) that the infima of (6) and
+  (7) need not be attained, and use feasible $\epsilon$-suboptimal rates for this reason (§5,
+  pp. 16–17, $\eta_\epsilon(P)$): the same remedy as the margin $\theta$ of Step 3 of `thm:main`
+  (version 2), credited in `sec:attribution` and after the proof (referee-scope, SC1.1).
 - **[ATA89]** (finite parameter spaces) and **[GL97]** (controlled Markov chains): the origin of the
   constraint set over alternatives that keep the optimal law (VPG24, paragraph after Proposition 1);
   not read, cited as "see also" next to CMP17.
@@ -386,6 +389,13 @@ cited (Users, above).
     New paragraph after the proof, "The margin $\theta$ is needed": the example above.
   - Remarks (not nodes): "Interpretation" after `thm:main` (the rates $1/\mathcal K_{\inf}$ need not be
     feasible; the constant need not be attained), `sec:overview` (the identity), the row of Step 3
-    in `sec:attribution` (the margin: elementary, source not known).
+    in `sec:attribution` (the margin: elementary, see also VPG24 §5).
+  - Revision round 1 (referee-scope SC1.1–SC1.4, presentation only): the row of Step 3 retitled
+    "Feasibility of the rates $1/\mathcal K_{\inf}+\theta$" and credited to VPG24 §5 as "see also";
+    the non-feasibility moved out of "Interpretation" into its own paragraph "The rates need not be
+    feasible", with non-attainment claimed only when the constant is finite (when $C=\infty$,
+    $w\equiv\infty$ is feasible); the second case of Step 3 displays its chain; the example after
+    the proof is written in three items, followed by one sentence on VPG24 (§4 after Proposition 1,
+    §5).
   - To re-check: the proof of `thm:main`; its users (`cor:lower`, the examples of `sec:examples`,
     the example after `prop:gl-zero`) use only its statement, which is unchanged.
