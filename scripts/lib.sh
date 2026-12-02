@@ -414,16 +414,25 @@ if best:
     print("%g %s %s" % best)
 '
 }
+# run_no_tty <seconds> <cmd...>: run <cmd...> detached from any controlling terminal (`setsid -w`
+# OUTSIDE `timeout`, so `timeout` owns the process group and kills the command on expiry) with
+# stdin from /dev/null. Prevents background probes (such as `tauceti status` invoking `agy -p /usage`)
+# from hanging in state T on SIGTTIN/SIGTTOU when launched from a TTY (2026-12-02).
+run_no_tty() {
+  local secs=$1; shift
+  if command -v setsid >/dev/null 2>&1; then
+    setsid -w timeout -k 10 "$secs" "$@" </dev/null
+  else
+    timeout -k 10 "$secs" "$@" </dev/null
+  fi
+}
 # usage_tauceti: the same four figures from `tauceti status --json` (windows `weekly` and `session`
 # of .quota.claude, read by the pacer with lean's own Claude login and cached by it up to 20 min);
 # non-zero if tauceti is missing or has no weekly figure (lean's login expired, for example).
-# stdin is /dev/null: `timeout` runs tauceti in a background process group, and tauceti now asks
-# `agy -p /usage` for the Gemini quota; with the terminal as stdin, agy was stopped by SIGTTIN, the
-# timeout with it, and start-night.sh hung for good (2026-12-02).
 usage_tauceti() {
   local bin=${INCOGNITA_TAUCETI_BIN:-$(command -v tauceti || echo "$HOME/.local/bin/tauceti")}
   [ -x "$bin" ] || return 1
-  timeout -k 10 120 "$bin" --conf "$INCOGNITA_TAUCETI_CONF" status --json </dev/null 2>/dev/null | python3 -I -c '
+  run_no_tty 120 "$bin" --conf "$INCOGNITA_TAUCETI_CONF" status --json 2>/dev/null | python3 -I -c '
 import json, sys
 try:
     q = json.load(sys.stdin)["quota"]["claude"]
@@ -449,7 +458,7 @@ print(week[0], week[1], session[0], session[1])
 usage_agy() {
   local bin=${INCOGNITA_AGY_BIN:-$(command -v agy 2>/dev/null || echo "$HOME/.local/bin/agy")}
   [ -x "$bin" ] || return 1
-  timeout -k 10 30 "$bin" -p /usage --output-format json </dev/null 2>/dev/null | python3 -I -c '
+  run_no_tty 30 "$bin" -p /usage --output-format json 2>/dev/null | python3 -I -c '
 import datetime, json, sys
 try:
     groups = json.load(sys.stdin)["command"]["data"]["groups"]

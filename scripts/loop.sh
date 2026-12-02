@@ -71,10 +71,10 @@ wait_for_quota() {
   local q ok next s
   while [ "$(remaining)" -gt 0 ]; do
     if [ -n "${INCOGNITA_PACE:-}" ]; then
-      q=$(TAUCETI_PACE="$INCOGNITA_PACE" tauceti --conf "$tauceti_conf" status --json 2>/dev/null \
+      q=$(TAUCETI_PACE="$INCOGNITA_PACE" run_no_tty 120 tauceti --conf "$tauceti_conf" status --json 2>/dev/null \
         | jq -c '.quota.claude' 2>/dev/null) || q=""
     else
-      q=$(tauceti --conf "$tauceti_conf" status --json 2>/dev/null | jq -c '.quota.claude' 2>/dev/null) || q=""
+      q=$(run_no_tty 120 tauceti --conf "$tauceti_conf" status --json 2>/dev/null | jq -c '.quota.claude' 2>/dev/null) || q=""
     fi
     ok=$(printf '%s' "${q:-null}" | jq -r '
       if . == null or (.windows | length) == 0 then "unknown (\(.error // "no reading"))"

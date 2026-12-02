@@ -176,7 +176,7 @@ trap 'exit 130' INT TERM HUP
 # ---------------------------------------------------------------- agy auth staging
 if [ "$dry" = 0 ]; then
   say "Vérification de la connexion Antigravity CLI (agy models)…"
-  if ! "$AGY_BIN" models >/dev/null 2>&1; then
+  if ! run_no_tty 30 "$AGY_BIN" models >/dev/null 2>&1; then
     err "Antigravity CLI (agy) n'est pas connecté : lancez \`agy\`, ouvrez le lien Google, validez le code, quittez (Ctrl-C), puis relancez."
     exit 1
   fi

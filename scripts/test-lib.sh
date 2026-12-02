@@ -815,6 +815,8 @@ EOF
 chmod +x "$t/fake-agy"
 ok "usage_agy: parses weekly and 5h Gemini quota from agy /usage JSON" \
   '[ "$(INCOGNITA_AGENT_CLI=agy INCOGNITA_AGY_BIN="$t/fake-agy" usage_now 0)" = "60.9 1796717081 38.8 1796220245 agy" ]'
+ok "run_no_tty: runs detached and propagates timeout exit code 124" \
+  '[ "$(run_no_tty 5 echo ok)" = ok ] && { run_no_tty 1 sleep 10; [ "$?" = 124 ]; }'
 # Progress of a paper draft: the label of a result of paper.tex, not a string anywhere (2026-11-25).
 git checkout -q -f -B progress "$wbase"; mkdir -p papers/P009-d/notebook
 printf '%s\n' '\begin{theorem}\label{thm:main} T. \end{theorem}' '\section{S}\label{sec:s}' > papers/P009-d/paper.tex
