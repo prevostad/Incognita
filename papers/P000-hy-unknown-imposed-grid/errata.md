@@ -1,0 +1,6 @@
+# Errata of P000-hy-unknown-imposed-grid
+
+## E1 (2026-12-02, owner, Adrien Prevost)
+- Node: lem:distinct
+- Problem: part (ii) is false as printed when $M_x<0$: if no $j\in[2,L]$ has $P(j)$ and $n_j(a)>0$, the hypothesis holds vacuously and the sum is $0>M_x$. The hypothesis $M_x\ge0$ is missing. No use is affected: the paper's only use of (ii), Step 3 of the proof of the upper bound (`\stp3`, the $P^1$ part of $\Sigma_{\mathcal G}$), has $M_x=K+\log t_L/d_a+C\varepsilon\log t_L\ge0$. Owner's decision (answer to the Ask-owner question of #154): state (ii) with the hypothesis $M_x\ge0$ in the next version; no other change.
+- Evidence: the frozen statement `Incognita.Statements.P000.distinct_counts` (#154) adds $M\ge0$ for this reason (row `degenerate case | paper` of its `## Paper issues`).
