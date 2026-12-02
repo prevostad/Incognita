@@ -27,6 +27,22 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | thm:main | frozen | Incognita.Statements.P000.lower_regret_limsup | regret, lower bound; proof: Incognita.P000.lower_regret_limsup |
 | thm:main | frozen | Incognita.Statements.P000.hy_tendsto_regret | regret of HY |
 | lem:onebatch | frozen | Incognita.Statements.P000.one_batch_ahead | frozen as the roadmap's item F1 ("its one-batch lemma"); gives thm:lower(i) on every grid; proof: Incognita.P000.one_batch_ahead |
+| lem:primal | frozen | Incognita.Statements.P000.kinf_eq_iInf_klDiv | the dual formula (the paper's $\mathcal K_{\inf}$) equals the infimum of $\mathrm{KL}(G,H)$ over the laws $H$ on $[0,1]$ of mean $\ge\mu$; proof: Incognita.P000.kinf_eq_iInf_klDiv |
+| lem:kinf | frozen | Incognita.Statements.P000.kinf_properties | (i)–(vi), with $\mathcal K_{\inf}$ = `dInf unitLaws`; proof: Incognita.P000.kinf_properties |
+| lem:pseudo | frozen | Incognita.Statements.P000.pseudo_observation | (i)–(iii) and the last claim (for every $U>0$ with $N\ge U/2$); proof: Incognita.P000.pseudo_observation |
+| lem:hoeffding | frozen | Incognita.Statements.P000.hoeffding | (a), (b); proof: Incognita.P000.hoeffding |
+| lem:grid | frozen | Incognita.Statements.P000.dual_grid | the three claims; proof: Incognita.P000.dual_grid |
+| lem:single | frozen | Incognita.Statements.P000.single_gain | both inequalities; proof: Incognita.P000.single_gain |
+| lem:pair | frozen | Incognita.Statements.P000.pair_gain | both inequalities; proof: Incognita.P000.pair_gain |
+| lem:theta | frozen | Incognita.Statements.P000.exists_good_tilt | (i), (ii); proof: Incognita.P000.exists_good_tilt |
+| lem:lowerdev | frozen | Incognita.Statements.P000.kinf_lower_deviation | proof: Incognita.P000.kinf_lower_deviation |
+| lem:upperdev | frozen | Incognita.Statements.P000.kinf_upper_deviation | proof: Incognita.P000.kinf_upper_deviation |
+| lem:sums | frozen | Incognita.Statements.P000.sums_grid | (i), (ii), (vi); proof: Incognita.P000.sums_grid |
+| lem:sums | frozen | Incognita.Statements.P000.sums_integral | (iii); proof: Incognita.P000.sums_integral |
+| lem:sums | frozen | Incognita.Statements.P000.sums_counting | (iv), (v); proof: Incognita.P000.sums_counting |
+| lem:diag | frozen | Incognita.Statements.P000.exists_seq_tendsto_zero | proof: Incognita.P000.exists_seq_tendsto_zero |
+| lem:distinct | frozen | Incognita.Statements.P000.distinct_counts | (i), (ii); (ii) with $M_x\ge0$ (implicit in the paper, see Open problems); proof: Incognita.P000.distinct_counts |
+| lem:chain | frozen | Incognita.Statements.P000.chain | proof: Incognita.P000.chain |
 | cite:honda2010asymptotically-primal | cited | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf | both directions, proved for every law on $[0,1]$ (see `lem:primal`, `flem:primal`), as the equality `dInf_unitLaws_eq_iSup_dual` and in the form: the dual formula is at most the primal one, and has $\varepsilon$-optimal $\lambda$ against it |
 | cite:garivier2019explore-dataprocessing | cited | (added by prove) | check first what LMLExplore's `InstanceDependentLowerBound` and `LaiRobbins` provide (roadmap, item F1) |
 | lem:primal | lemma | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf, Incognita.BatchedBandits.exists_isMaxOn_dual, Incognita.BatchedBandits.dual_variation, Incognita.BatchedBandits.exists_unitLaws_integral_id_eq_klDiv_le | the direction "primal $\le$ dual" for every law $P$ on $[0,1]$ and $\mu\in[0,1)$: every $\varepsilon>0$ has some $\lambda\in[0,\frac1{1-\mu})$ with $\E_P[\log(1-\lambda(X-\mu))]>\Kinf(P,\mu)-\varepsilon$ (`formalisation.tex`, `flem:primal`); the other direction, $\E_P[\log(1-\lambda(X-\mu))]\le\Kinf(P,\mu)$ for every $\lambda\ge0$ with $\lambda(1-\mu)<1$ (`ofReal_dual_le_dInf`, every level $\mu$); together: the primal $\Kinf$ of the frozen statements is the supremum of the dual formula (`dInf_unitLaws_eq_iSup_dual`) |
@@ -202,6 +218,35 @@ The satisfiability witnesses are in `Incognita/P000/Witnesses.lean`
     $\mathsf S_2$ (`Incognita.P000.klucb_isBatched_sequential_two`: at the round 1 the only arm of
     index `⊤` is the arm not pulled at the round 0, so it ignores that reward).
 
+11. **The tools lemmas** (owner, 2026-12-01: every result of the paper is frozen, which
+    supersedes the end of item 9 for `prop:dyA` and `prop:fixedC`; they remain to be frozen, with
+    the other lemmas not frozen yet). The lemmas of the appendix "Tools" (`lem:primal` to
+    `lem:chain`, except `lem:stacks`) are frozen as the paper states them, one statement per lemma
+    (three for `lem:sums`), the items of a lemma as a conjunction:
+    - $\mathcal K_{\inf}(G,\mu)$ is `dInf unitLaws G μ` (primal, strict mean), as in the other
+      frozen statements; only `lem:primal`, whose content is the identity between the dual formula
+      and the primal one with mean $\ge\mu$, writes the dual formula, as an `ℝ≥0∞` supremum of
+      `ENNReal.ofReal` of the integrals over $\lambda\in[0,\frac1{1-\mu})$. Inequalities involving
+      $\mathcal K_{\inf}$ are written in `ℝ≥0∞` (a subtraction becomes an addition on the other side),
+      equivalent because $\mathcal K_{\inf}\le\kappa(\mu)<\infty$ for $\mu<1$.
+    - An empirical law $\hat\nu_n$ (or $\widehat G$) is written inline,
+      `(n : ℝ≥0∞)⁻¹ • ∑ i ∈ Finset.range n, Measure.dirac (Y i ω)` (Tau Ceti's
+      `empiricalFiniteMeasure` is the same measure; its module is not built in this checkout, and
+      no definition is needed). The event $n\mathcal K_{\inf}(\hat\nu_n,r)\ge z$ is
+      `ENNReal.ofReal z ≤ n * dInf unitLaws ν̂_n r`.
+    - I.i.d. variables in $[0,1]$ are `Y : ℕ → Ω → ℝ` with `iIndepFun Y P`, `HasLaw (Y i) ν P`
+      and `ν ∈ unitLaws`, indexed from $0$; probabilities are `P {ω | …} : ℝ≥0∞` against
+      `ENNReal.ofReal` of the paper's bounds.
+    - Series of nonnegative terms are bounded through their partial sums (`Finset.Ico 2 L`, every
+      `L`), or in `ℝ≥0∞` (`tsum`, `lintegral`) when the bounding series or integral may diverge
+      (`lem:sums`(iii), (iv)); `lem:sums`(iv)–(v) and `lem:chain` keep the paper's integer indices
+      (`ℤ`).
+    - `lem:distinct` is stated for the counts `pullCount A a (g.t j) ω` of any sequence of actions
+      (a run of any learner is one).
+    - Witnesses: Dirac laws, small constants, and the coordinates of
+      `Measure.infinitePi (fun _ ↦ ν)` on `ℕ → ℝ` (`Incognita.P000.iid_coord`) for the i.i.d.
+      sequences.
+
 ## Back-translations
 
 Read from the Lean alone (notation: $\mathbb E[N_c(t)]$ is
@@ -250,7 +295,97 @@ the grid and consistent at its batch ends on `unitBandits α`).
 - **`hy_tendsto_regret`.** Same, for $\nu\in\mathcal P$: $\mathfrak R(t_\ell)/\log t_\ell\to C_x$
   under `hy w₀ β g`. *Differences:* none (the theorem's arm $a$ is not used by this claim).
 
+Tools lemmas (notation: $D(G,\mu)$ is `dInf unitLaws G μ`, an `ℝ≥0∞`; "a law on $[0,1]$" is a
+measure in `unitLaws`; $\hat\nu_n(\omega)=n^{-1}\sum_{i<n}\delta_{Y_i(\omega)}$; $\kappa(\mu)=
+\log\frac1{1-\mu}$; "i.i.d. of law $\nu$" is `iIndepFun Y P` with `HasLaw (Y i) ν P` for all $i$,
+on a probability space).
+
+- **`kinf_eq_iInf_klDiv`.** For a law $G$ on $[0,1]$ and $0\le\mu<1$:
+  $\sup_{0\le\lambda<1/(1-\mu)}\mathrm{ofReal}(\mathbb E_G[\log(1-\lambda(X-\mu))])=
+  \inf\{\mathrm{KL}(G,H): H \text{ law on }[0,1], \mathbb E_H[X]\ge\mu\}$. *Differences with
+  `lem:primal`:* none (the real supremum is $\ge0$, so `ofReal` commutes with it).
+- **`kinf_properties`.** For a law $G$ on $[0,1]$ of mean $p$: (i) $D(G,\mu)\le\kappa(\mu)$ for
+  $\mu\in[0,1)$, and $\kappa$ is monotone on $[0,1)$; (ii) $\mu\le p\Rightarrow D(G,\mu)=0$;
+  (iii) $D(G,\cdot)$ is monotone on $[0,1)$; (iv) $p\le q<\mu\Rightarrow D(G,\mu)\ge(\mu-q)^2/8$;
+  (v) $0<\varepsilon\le\mu\Rightarrow D(G,\mu)\le D(G,\mu-\varepsilon)+\varepsilon/(1-\mu)$;
+  (vi) for $\lambda\in[0,\frac1{1-\mu})$, $\varpi\in(0,1]$, $y\in[0,1]$:
+  $\log\varpi+\log(1-\lambda(y-\mu))\le\log(1-\varpi\lambda(y-\mu))$. *Differences with
+  `lem:kinf`:* $\mathcal K_{\inf}$ in primal form (equal by `lem:primal`); (v) moved to the
+  other side in `ℝ≥0∞`.
+- **`pseudo_observation`.** For a law $G$ on $[0,1]$ of mean $p$, an integer $N\ge1$, $w_0\ge0$
+  and $\tilde G=\frac N{N+w_0}G+\frac{w_0}{N+w_0}\delta_0$: for $\mu\in[0,1)$,
+  $D(G,\mu)\le D(\tilde G,\mu)$ and $N D(\tilde G,\mu)\le N D(G,\mu)+w_0\kappa(\mu)$;
+  $p-\frac{w_0}{N+w_0}\le\frac{Np}{N+w_0}\le p$; and for $U>0$ with $U/2\le N$,
+  $\frac{Np}{N+w_0}\ge p-2w_0/U$. *Differences with `lem:pseudo`:* the last claim is stated for
+  the general $G$, $N$, $U$ (the paper's application is $G=\hat\nu_c(t_\ell)$, $N=N_c(t_\ell)$,
+  $U=U_\ell$).
+- **`hoeffding`.** For $Z$ i.i.d. of law $\nu$ on $[0,1]$ with mean $\mu_Z$ and
+  $S_n=\sum_{i<n}Z_i$: for $n\ge1$, $y\ge0$, $P(S_n\ge n\mu_Z+y)$ and $P(S_n\le n\mu_Z-y)$ are
+  $\le e^{-2y^2/n}$; for $\rho,u>0$, $P(\exists n\in\mathbb N, n\ge u, |S_n/n-\mu_Z|>\rho)\le
+  2e^{-2\rho^2u}/(1-e^{-2\rho^2})$. *Differences with `lem:hoeffding`:* none.
+- **`dual_grid`.** For $n\ge1$, $z\ge2$, $0\le r<1$, reals $y_0,\dots,y_{n-1}\in[0,1]$ with
+  empirical law $\widehat G$, $\lambda^{(k)}=(1-\frac1{2n})^k/(1-r)$ and
+  $k_n=\lceil2n\log\frac n{1-r}\rceil+1$: if $z\le nD(\widehat G,r)$ then some
+  $k\in[1,k_n]$ has $\sum_{i<n}\log(1-\lambda^{(k)}(y_i-r))\ge z-2$; $\lambda^{(k)}\in
+  [0,\frac1{1-r})$ for $k\ge1$; $k_n\le(4+2\kappa(r))n^2$. *Differences with `lem:grid`:* none.
+- **`single_gain`.** For $Y$ i.i.d. of law $\nu$ on $[0,1]$ with mean $m$, $0\le r<m$, $\eta\ge0$,
+  $2\eta r\le m-r$, $n\ge1$, $z\in\mathbb R$: $P(z\le nD(\hat\nu_n,r))\le k_ne^{2(1+2\eta)}
+  e^{-(1+2\eta)z}$, and this bound is $\le(4+2\kappa(r))e^{2(1+2\eta)}n^2e^{-(1+2\eta)z}$.
+  *Differences with `lem:single`:* none.
+- **`pair_gain`.** For $Y$ i.i.d. of law $\nu$ on $[0,1]$, $0\le r<1$, $q$, $\theta\ge0$,
+  $\eta\ge0$ with $e^{2\eta\kappa(r)}\mathbb E_\nu[e^{\theta(Y-q)}]\le1$ and
+  $e^{2\eta\kappa(r)}\mathbb E_\nu[(1-Y)e^{\theta(Y-q)}]\le1-r$, $1\le n\le n'$, $z$:
+  $P(z\le nD(\hat\nu_n,r), n'q\le\sum_{i<n'}Y_i)$ has the two bounds of `single_gain`.
+  *Differences with `lem:pair`:* none.
+- **`exists_good_tilt`.** For a law $\nu$ on $[0,1]$ of mean $m<m_\star<1$: some $\theta>0$ has
+  $\Phi^\star=\mathbb E_\nu[e^{\theta(Y-m_\star)}]<1$ and
+  $\Psi^\star=\mathbb E_\nu[(1-Y)e^{\theta(Y-m_\star)}]<1-m_\star$; and for every such $\theta$,
+  with $c_\theta,\varepsilon_\theta$ given by the paper's formulas, $c_\theta>0$,
+  $\varepsilon_\theta>0$ and every $\varepsilon\in(0,\varepsilon_\theta]$ has
+  $e^{c_\theta}\Phi_\nu(\theta,m_\star-3\varepsilon)\le1$ and
+  $e^{c_\theta}\Psi_\nu(\theta,m_\star-3\varepsilon)\le1-(m_\star+\varepsilon)$.
+  *Differences with `lem:theta`:* $m_\star$ is any real with $m<m_\star<1$ (the lemma uses
+  nothing else of it).
+- **`kinf_lower_deviation`.** For $Y$ i.i.d. of law $\nu$ on $[0,1]$, $0\le\mu<1$, $\varepsilon'>0$,
+  $N\ge1$: $P(D(\hat\nu_N,\mu)+\varepsilon'\le D(\nu,\mu))\le e^{-\rho'N}$ with the paper's
+  $R'$, $\rho'$. *Differences with `lem:lowerdev`:* none.
+- **`kinf_upper_deviation`.** Same setting, $n\ge1$: $P(D(\nu,\mu)+\varepsilon'\le
+  D(\hat\nu_n,\mu))\le n_ge^{-\rho'n}$ with the paper's $\varpi$, $n_g$. *Differences with
+  `lem:upperdev`:* none.
+- **`sums_grid`.** On every grid, with $B_\ell=t_\ell-t_{\ell-1}$, the partial sums over
+  $2\le\ell<L$ of the three series of (i), (ii), (vi) are at most the paper's bounds, and
+  $t_1^{-\theta}/\theta\le1/\theta$. *Differences with `lem:sums`(i), (ii), (vi):* the series
+  through their partial sums (equivalent for nonnegative terms).
+- **`sums_integral`.** For $f\ge0$ non-increasing on $[0,\infty)$:
+  $\sum_{n\ge0}f(n)\le f(0)+\int_0^\infty f$ in $[0,\infty]$; for $c,p>0$:
+  $\int_0^\infty e^{-cs^{1/p}}ds=\Gamma(p+1)c^{-p}$. *Differences with `lem:sums`(iii):* none.
+- **`sums_counting`.** For integers $i_0\le j$, reals $\lambda$ nondecreasing on $[i_0-1,j]$ with
+  $\lambda_{i_0-1}=0$, $\beta>0$, $g\ge0$ non-increasing on $[0,\infty)$:
+  $\sum_{i=i_0}^j(\lceil\lambda_i\rceil-\lceil\lambda_{i-1}\rceil)g(\lambda_i^{1/\beta})\le
+  \sum_{n\ge0}g(n^{1/\beta})$ in $[0,\infty]$; for $v$ nondecreasing on $[i_0-1,j]$ with
+  $v_{i_0-1}=0$ and sets $E_i$: for every $\omega$ and $i\in[i_0,j]$,
+  $v_i\mathbf 1_{E_i}(\omega)\le\sum_{k=i_0}^j(v_k-v_{k-1})\mathbf 1_{\bigcup_{i'=k}^jE_{i'}}(\omega)$.
+  *Differences with `lem:sums`(iv), (v):* the maximum over $i$ written as a bound for each $i$.
+- **`exists_seq_tendsto_zero`.** For a grid, $\bar\varepsilon>0$ and $f$ nonnegative on
+  $(0,\bar\varepsilon]$: some sequence with $\varepsilon_L\in(0,\bar\varepsilon]$ for $L\ge1$ has
+  $\varepsilon_L\to0$ and $f(\varepsilon_L)/\log t_L\to0$. *Differences with `lem:diag`:* none.
+- **`distinct_counts`.** For any actions $A$, outcome $\omega$, arm $a$, grid and $L$, with
+  $N_j=N_a(t_j)$: (i) if $N_1\ge1$, $g\ge0$ and $Q$ a property, $\sum_{j=2}^Lg(N_{j-1})
+  \mathbf 1(Q(N_{j-1}),N_{j-1}<N_j)\le\sum_{n=1}^{t_L}g(n)\mathbf 1(Q(n))$; (ii) for a property
+  $P$ and $M\ge0$ with $N_j\le M$ whenever $j\in[2,L]$, $P(j)$ and $N_{j-1}<N_j$:
+  $\sum_{j=2}^L(N_j-N_{j-1})\mathbf 1(P(j))\le M$. *Differences with `lem:distinct`:* the
+  hypothesis $M\ge0$ in (ii) (Open problems).
+- **`chain`.** For $Y\ge0$, $\delta'<1$, $D_{\max}>0$, $w$ nondecreasing on $\mathbb Z$, a
+  nonempty finite $S\subset\mathbb Z$ with $0<D_j\le D_{\max}$ and $Y\le w_{j+1}D_j$ on $S$:
+  some $j\in S$ has $(1-\delta')Y\le w_jD_j$, or every $j'\ge\max S$ has
+  $(1-\delta')^{-(|S|-1)}Y/D_{\max}\le w_{j'+1}$. *Differences with `lem:chain`:* none.
+
 ## Open problems
+
+- **`lem:distinct`(ii) when $M_x<0$** (statements pull request, 2026-12-02). As printed, (ii) fails
+  when no batch $j\in[2,L]$ has $P(j)$ and $n_j(a)>0$ (the hypothesis is then empty and the sum
+  is $0$) and $M_x<0$. $M_x$ bounds counts in every use, so the frozen statement
+  `distinct_counts` adds $M\ge0$; the paper's proof is unchanged.
 
 - **Rational and real suprema in HY's $\mathcal K_{\inf}$.** `HY.pseudoKinf` takes the dual
   supremum over rational $\lambda$ (the paper's remark in `def:kinf`). Its equality with the real

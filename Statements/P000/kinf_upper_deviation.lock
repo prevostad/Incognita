@@ -1,0 +1,6 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P000.kinf_upper_deviation
+sha256 81bd843747b3281713761baa6a43aeee578bf213a6b7dfd842973e5723b18db1
+constant def Incognita.BatchedBandits.unitLaws
+constant theorem Incognita.Statements.P000.kinf_upper_deviation

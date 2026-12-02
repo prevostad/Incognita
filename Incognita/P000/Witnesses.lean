@@ -7,6 +7,8 @@ module
 
 public import Incognita.P006.Witnesses
 public import LMLExplore.Bandits.AsymptoticOptimality
+public import Mathlib.Probability.HasLaw
+public import Mathlib.Probability.Independence.InfinitePi
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P000
 
@@ -21,6 +23,10 @@ The lower bounds assume a batched learner consistent on `𝒫`. The witness is L
 batch ends of every grid; on `𝖲_2` it is batched (`klucb_isBatched_sequential_two`): its first
 batch is the rounds `0` and `1`, and at the round `1` the only arm of index `⊤` is the arm not
 pulled at the round `0`, so KL-UCB ignores the reward of the round `0` there.
+
+The lemmas of the tools appendix (`lem:primal` to `lem:chain`) are witnessed by Dirac laws on
+`[0, 1]`, small constants, and, for the i.i.d. sequences, the coordinates of the infinite product
+`infinitePi (fun _ ↦ ν)` on `ℕ → ℝ` (`iid_coord`).
 
 No witness is given with a limit `x > 1`: it would need a batched learner consistent on `𝒫` on a
 grid with `x > 1`, which is what Theorem `thm:upper` provides (HY). Theorem `thm:lower`(ii) is
@@ -229,5 +235,106 @@ lemma hy_tendsto_regret_satisfiable :
       ∃ a, 0 < gap ν a :=
   ⟨seqTwo, 1, 1, 2, exampleBandit, inferInstance, two_le_card_bool, inferInstance, le_rfl,
     tendsto_ratio_seqTwo, zero_le_one, le_rfl, example_instance.1, false, example_instance.2.2⟩
+
+/-! ### The tools (`lem:primal` to `lem:chain`) -/
+
+/-- The coordinates of `infinitePi (fun _ ↦ ν)` are independent with law `ν`. -/
+lemma iid_coord (ν : Measure ℝ) [IsProbabilityMeasure ν] :
+    iIndepFun (fun i (ω : ℕ → ℝ) ↦ ω i) (Measure.infinitePi fun _ : ℕ ↦ ν) ∧
+      ∀ i, HasLaw (fun ω : ℕ → ℝ ↦ ω i) ν (Measure.infinitePi fun _ : ℕ ↦ ν) :=
+  ⟨iIndepFun_infinitePi (X := fun _ x ↦ x) fun _ ↦ measurable_id,
+    fun i ↦ ⟨(measurable_pi_apply i).aemeasurable, Measure.infinitePi_map_eval _ i⟩⟩
+
+lemma dirac_zero_mem_unitLaws : Measure.dirac (0 : ℝ) ∈ unitLaws :=
+  dirac_mem_unitLaws ⟨le_rfl, zero_le_one⟩
+
+/-- `Incognita.Statements.P000.kinf_eq_iInf_klDiv` and `kinf_properties`: `G = δ_0`, `μ = 0`. -/
+lemma kinf_eq_iInf_klDiv_satisfiable :
+    Measure.dirac (0 : ℝ) ∈ unitLaws ∧ (0 : ℝ) ≤ 0 ∧ (0 : ℝ) < 1 :=
+  ⟨dirac_zero_mem_unitLaws, le_rfl, zero_lt_one⟩
+
+/-- `Incognita.Statements.P000.pseudo_observation`: `G = δ_0`, `N = 1`, `w₀ = 1`. -/
+lemma pseudo_observation_satisfiable :
+    Measure.dirac (0 : ℝ) ∈ unitLaws ∧ 1 ≤ 1 ∧ (0 : ℝ) ≤ 1 :=
+  ⟨dirac_zero_mem_unitLaws, le_rfl, zero_le_one⟩
+
+/-- `Incognita.Statements.P000.hoeffding`, `kinf_lower_deviation`, `kinf_upper_deviation`: the
+coordinates of `infinitePi (fun _ ↦ δ_0)`, with `μ = 0`, `ε' = 1` and `N = n = 1`. -/
+lemma hoeffding_satisfiable :
+    Measure.dirac (0 : ℝ) ∈ unitLaws ∧
+      iIndepFun (fun i (ω : ℕ → ℝ) ↦ ω i) (Measure.infinitePi fun _ : ℕ ↦ Measure.dirac 0) ∧
+      (∀ i, HasLaw (fun ω : ℕ → ℝ ↦ ω i) (Measure.dirac 0)
+        (Measure.infinitePi fun _ : ℕ ↦ Measure.dirac 0)) ∧
+      (0 : ℝ) ≤ 0 ∧ (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧ 1 ≤ 1 :=
+  ⟨dirac_zero_mem_unitLaws, (iid_coord _).1, (iid_coord _).2, le_rfl, zero_lt_one, zero_lt_one,
+    le_rfl⟩
+
+/-- `Incognita.Statements.P000.dual_grid`: `n = 1`, `z = 2`, `r = 0`, `y = 0`. -/
+lemma dual_grid_satisfiable :
+    1 ≤ 1 ∧ (2 : ℝ) ≤ 2 ∧ (0 : ℝ) ≤ 0 ∧ (0 : ℝ) < 1 ∧
+      ∀ i < 1, (fun _ : ℕ ↦ (0 : ℝ)) i ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨le_rfl, le_rfl, le_rfl, zero_lt_one, fun _ _ ↦ ⟨le_rfl, zero_le_one⟩⟩
+
+/-- `Incognita.Statements.P000.single_gain`: the coordinates of `infinitePi (fun _ ↦ δ_1)`
+(mean `1`), `r = 0`, `η = 0`, `n = 1`. -/
+lemma single_gain_satisfiable :
+    Measure.dirac (1 : ℝ) ∈ unitLaws ∧
+      iIndepFun (fun i (ω : ℕ → ℝ) ↦ ω i) (Measure.infinitePi fun _ : ℕ ↦ Measure.dirac 1) ∧
+      (∀ i, HasLaw (fun ω : ℕ → ℝ ↦ ω i) (Measure.dirac 1)
+        (Measure.infinitePi fun _ : ℕ ↦ Measure.dirac 1)) ∧
+      (0 : ℝ) ≤ 0 ∧ (0 : ℝ) < ∫ x, x ∂(Measure.dirac 1) ∧ (0 : ℝ) ≤ 0 ∧
+      2 * 0 * 0 ≤ (∫ x, x ∂(Measure.dirac (1 : ℝ))) - 0 ∧ 1 ≤ 1 := by
+  refine ⟨dirac_mem_unitLaws ⟨zero_le_one, le_rfl⟩, (iid_coord _).1, (iid_coord _).2, le_rfl, ?_,
+    le_rfl, ?_, le_rfl⟩ <;> simp
+
+/-- `Incognita.Statements.P000.pair_gain`: the coordinates of `infinitePi (fun _ ↦ δ_0)`,
+`r = q = θ = η = 0` (`Φ = 1`, `Ψ = 1`), `n = n' = 1`. -/
+lemma pair_gain_satisfiable :
+    Measure.dirac (0 : ℝ) ∈ unitLaws ∧
+      iIndepFun (fun i (ω : ℕ → ℝ) ↦ ω i) (Measure.infinitePi fun _ : ℕ ↦ Measure.dirac 0) ∧
+      (∀ i, HasLaw (fun ω : ℕ → ℝ ↦ ω i) (Measure.dirac 0)
+        (Measure.infinitePi fun _ : ℕ ↦ Measure.dirac 0)) ∧
+      (0 : ℝ) ≤ 0 ∧ (0 : ℝ) < 1 ∧ (0 : ℝ) ≤ 0 ∧ (0 : ℝ) ≤ 0 ∧
+      Real.exp (2 * 0 * Real.log (1 / (1 - 0))) *
+        ∫ y, Real.exp (0 * (y - 0)) ∂(Measure.dirac (0 : ℝ)) ≤ 1 ∧
+      Real.exp (2 * 0 * Real.log (1 / (1 - 0))) *
+        ∫ y, (1 - y) * Real.exp (0 * (y - 0)) ∂(Measure.dirac (0 : ℝ)) ≤ 1 - 0 ∧
+      1 ≤ 1 ∧ 1 ≤ 1 := by
+  refine ⟨dirac_zero_mem_unitLaws, (iid_coord _).1, (iid_coord _).2, le_rfl, zero_lt_one, le_rfl,
+    le_rfl, ?_, ?_, le_rfl, le_rfl⟩ <;> simp
+
+/-- `Incognita.Statements.P000.exists_good_tilt`: `ν = δ_0` (mean `0`), `m⋆ = 1/2`. -/
+lemma exists_good_tilt_satisfiable :
+    Measure.dirac (0 : ℝ) ∈ unitLaws ∧ ∫ x, x ∂(Measure.dirac (0 : ℝ)) < 1 / 2 ∧
+      (1 / 2 : ℝ) < 1 := by
+  refine ⟨dirac_zero_mem_unitLaws, ?_, by norm_num⟩
+  simp
+
+/-- `Incognita.Statements.P000.sums_grid`, `exists_seq_tendsto_zero` and `distinct_counts`: the
+grid `𝖲_2`, `ε̄ = 1`, `f = 0`; the constant sequence of actions has `N(t_1) = t_1 ≥ 1`, the
+hypothesis of `distinct_counts`(i). -/
+lemma exists_seq_tendsto_zero_satisfiable :
+    (0 : ℝ) < 1 ∧ (∀ ε ∈ Set.Ioc (0 : ℝ) 1, 0 ≤ (fun _ : ℝ ↦ (0 : ℝ)) ε) ∧
+      1 ≤ Learning.pullCount (fun _ (_ : Unit) ↦ ()) () (seqTwo.t 1) () := by
+  refine ⟨zero_lt_one, fun _ _ ↦ le_rfl, ?_⟩
+  simp only [Learning.pullCount, Finset.filter_true, Finset.card_range]
+  exact seqTwo.two_le_t_one.trans' one_le_two
+
+/-- `Incognita.Statements.P000.sums_integral`, `sums_counting`: the hypotheses of their items
+hold for `f = g = 0`, `c = p = β = 1`, `i₀ = j = 0`, `λ = v = 0`. -/
+lemma sums_satisfiable :
+    (∀ x : ℝ, 0 ≤ x → 0 ≤ (fun _ : ℝ ↦ (0 : ℝ)) x) ∧
+      AntitoneOn (fun _ : ℝ ↦ (0 : ℝ)) (Set.Ici 0) ∧ (0 : ℝ) < 1 ∧ (0 : ℤ) ≤ 0 ∧
+      MonotoneOn (fun _ : ℤ ↦ (0 : ℝ)) (Set.Icc (0 - 1) 0) :=
+  ⟨fun _ _ ↦ le_rfl, fun _ _ _ _ _ ↦ le_rfl, zero_lt_one, le_rfl, fun _ _ _ _ _ ↦ le_rfl⟩
+
+/-- `Incognita.Statements.P000.chain`: `Y = 0`, `δ' = 0`, `D_max = 1`, `w = 0`, `D = 1`,
+`S = {0}`. -/
+lemma chain_satisfiable :
+    (0 : ℝ) ≤ 0 ∧ (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧ Monotone (fun _ : ℤ ↦ (0 : ℝ)) ∧
+      ({0} : Finset ℤ).Nonempty ∧ (∀ j ∈ ({0} : Finset ℤ), (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1) ∧
+      ∀ j ∈ ({0} : Finset ℤ), (0 : ℝ) ≤ (fun _ : ℤ ↦ (0 : ℝ)) (j + 1) * 1 :=
+  ⟨le_rfl, zero_lt_one, zero_lt_one, fun _ _ _ ↦ le_rfl, Finset.singleton_nonempty 0,
+    fun _ _ ↦ ⟨zero_lt_one, le_rfl⟩, fun _ _ ↦ by simp⟩
 
 end Incognita.P000
