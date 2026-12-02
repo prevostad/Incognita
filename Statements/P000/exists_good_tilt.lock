@@ -1,0 +1,6 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P000.exists_good_tilt
+sha256 42fb9e1f6a5e0c97aec9d633b9cd4bf1e1ce7d562ecbd8dc05ceec57e72cf107
+constant def Incognita.BatchedBandits.unitLaws
+constant theorem Incognita.Statements.P000.exists_good_tilt

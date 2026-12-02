@@ -1,16 +1,32 @@
 module  -- shake: keep-all --deprecated_module: ignore
 
 public import Statements.Basic
+public import Statements.P000.chain
+public import Statements.P000.distinct_counts
+public import Statements.P000.dual_grid
+public import Statements.P000.exists_good_tilt
+public import Statements.P000.exists_seq_tendsto_zero
+public import Statements.P000.hoeffding
 public import Statements.P000.hy_infoModel_zero
 public import Statements.P000.hy_isConsistent
 public import Statements.P000.hy_tendsto_count
 public import Statements.P000.hy_tendsto_regret
+public import Statements.P000.kinf_eq_iInf_klDiv
+public import Statements.P000.kinf_lower_deviation
+public import Statements.P000.kinf_properties
+public import Statements.P000.kinf_upper_deviation
 public import Statements.P000.lower_liminf
 public import Statements.P000.lower_liminf_of_tendsto_ratio_one
 public import Statements.P000.lower_limsup
 public import Statements.P000.lower_regret_liminf
 public import Statements.P000.lower_regret_limsup
 public import Statements.P000.one_batch_ahead
+public import Statements.P000.pair_gain
+public import Statements.P000.pseudo_observation
+public import Statements.P000.single_gain
+public import Statements.P000.sums_counting
+public import Statements.P000.sums_grid
+public import Statements.P000.sums_integral
 public import Statements.P002.bernoulli_no_gain
 public import Statements.P002.criteria_gain_over_mean
 public import Statements.P002.criteria_source_helps
