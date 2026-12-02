@@ -1639,6 +1639,7 @@
       ],
       "container-title": "Mathematical Learning Models — Theory and Algorithms: Proceedings of a Conference",
       "collection-title": "Lecture Notes in Statistics",
+      "volume": "20",
       "editor": [
         {
           "family": "Herkenrath",
@@ -3234,7 +3235,7 @@
           "given": "Olivier"
         }
       ],
-      "container-title": "Proceedings of the Conference on Learning Theory (COLT)",
+      "container-title": "Proceedings of the 24th Annual Conference on Learning Theory",
       "issued": {
         "date-parts": [
           [
@@ -3243,7 +3244,18 @@
         ]
       },
       "volume": "19",
-      "page": "359-376"
+      "page": "359-376",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Kakade",
+          "given": "Sham M."
+        },
+        {
+          "family": "von Luxburg",
+          "given": "Ulrike"
+        }
+      ]
     }
   },
   "GF16": {
@@ -5019,6 +5031,7 @@
         ]
       },
       "collection-title": "Lecture Notes in Computer Science",
+      "volume": "7568",
       "publisher": "Springer Berlin Heidelberg",
       "page": "199-213",
       "DOI": "10.1007/978-3-642-34106-9_18"
@@ -5364,6 +5377,7 @@
         ]
       },
       "collection-title": "Graduate Texts in Mathematics",
+      "volume": "113",
       "ISBN": "9780387976556",
       "DOI": "10.1007/978-1-4612-0949-2"
     },
@@ -5583,7 +5597,7 @@
       "author": [
         {
           "family": "Kallenberg",
-          "given": "O."
+          "given": "Olav"
         }
       ],
       "edition": "2",
@@ -7842,11 +7856,11 @@
       "author": [
         {
           "family": "Revuz",
-          "given": "D."
+          "given": "Daniel"
         },
         {
           "family": "Yor",
-          "given": "M."
+          "given": "Marc"
         }
       ],
       "edition": "3",
@@ -7859,6 +7873,7 @@
         ]
       },
       "collection-title": "Grundlehren der mathematischen Wissenschaften",
+      "volume": "293",
       "DOI": "10.1007/978-3-662-06400-9"
     },
     "identifiers": {
@@ -7911,11 +7926,11 @@
       "editor": [
         {
           "family": "Nielsen",
-          "given": "F."
+          "given": "Frank"
         },
         {
           "family": "Barbaresco",
-          "given": "F."
+          "given": "Frédéric"
         }
       ],
       "container-title": "Geometric Science of Information (GSI 2023)",
@@ -8672,6 +8687,20 @@
         {
           "family": "Walsh",
           "given": "John B."
+        }
+      ],
+      "editor": [
+        {
+          "family": "Korezlioglu",
+          "given": "Hayri"
+        },
+        {
+          "family": "Mazziotto",
+          "given": "Gerald"
+        },
+        {
+          "family": "Szpirglas",
+          "given": "Jacques"
         }
       ],
       "container-title": "Processus Aléatoires à Deux Indices",
