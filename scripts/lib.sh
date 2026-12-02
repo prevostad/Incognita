@@ -1511,34 +1511,36 @@ role_allows() {
   return 1
 }
 
-# human_authors_kept <old> <new> [<main>]: every paper of the owner in <old> (META.toml with a line
+# human_authors_kept <old> <new> [<ref>]: every paper of the owner in <old> (META.toml with a line
 # `human_authors = [...]`) keeps that line and the first `\author` line of its paper.tex in <new>
 # (AGENTS.md 5.1: agents never change who wrote a paper), and no paper without that line in <old>
 # (a new paper, or a paper of the agents) gains it in <new>: an agent never attributes a paper to
-# the owner (audit of 2026-11-25). With <main>, a line of <new> equal to the same line on <main>
-# is accepted: it came from main (an attribution correction of the owner, merged into a pull
-# request whose head predates it: #141 and PR #144, 2026-12-02), not from the agent. Reasons on stderr.
+# the owner (audit of 2026-11-25). With <ref>, a line of <new> equal to the same line in <ref> is
+# accepted ONLY when that file exists in <ref> (so a paper absent from main can never have its
+# human_authors removed on an open owner PR, while an attribution correction on main — #141 merged
+# into an older PR #144 — or an existing owner PR's head H is accepted). Reasons on stderr.
+_ha_has() { [ -n "$1" ] && repo_git cat-file -e "$1:papers/$2/$3" 2>/dev/null; }
 _ha_meta() { repo_git show "$1:papers/$2/META.toml" 2>/dev/null | grep -E '^[[:space:]]*human_authors[[:space:]]*=' || true; }
 _ha_tex() { repo_git show "$1:papers/$2/paper.tex" 2>/dev/null | grep -m1 -E '^[[:space:]]*\\author' || true; }
 human_authors_kept() {
-  local old=$1 new=$2 main=${3:-} d a b bad=0
+  local old=$1 new=$2 ref=${3:-} d a b bad=0
   for d in $(repo_git ls-tree --name-only "$new" papers/ 2>/dev/null | sed 's#^papers/##'); do
     [ -n "$(_ha_meta "$old" "$d")" ] && continue
     b=$(_ha_meta "$new" "$d")
     [ -n "$b" ] || continue
-    [ -n "$main" ] && [ "$b" = "$(_ha_meta "$main" "$d")" ] && continue
+    _ha_has "$ref" "$d" META.toml && [ "$b" = "$(_ha_meta "$ref" "$d")" ] && continue
     log "refused: papers/$d/META.toml: an agent may not add human_authors"; bad=1
   done
   for d in $(repo_git ls-tree --name-only "$old" papers/ 2>/dev/null | sed 's#^papers/##'); do
     a=$(_ha_meta "$old" "$d")
     [ -n "$a" ] || continue
     b=$(_ha_meta "$new" "$d")
-    if [ "$a" != "$b" ] && ! { [ -n "$main" ] && [ "$b" = "$(_ha_meta "$main" "$d")" ]; }; then
+    if [ "$a" != "$b" ] && ! { _ha_has "$ref" "$d" META.toml && [ "$b" = "$(_ha_meta "$ref" "$d")" ]; }; then
       log "refused: papers/$d/META.toml: human_authors changed"; bad=1
     fi
     a=$(_ha_tex "$old" "$d")
     b=$(_ha_tex "$new" "$d")
-    if [ "$a" != "$b" ] && ! { [ -n "$main" ] && [ "$b" = "$(_ha_tex "$main" "$d")" ]; }; then
+    if [ "$a" != "$b" ] && ! { _ha_has "$ref" "$d" paper.tex && [ "$b" = "$(_ha_tex "$ref" "$d")" ]; }; then
       log "refused: papers/$d/paper.tex: the \\author line of a paper of the owner changed"; bad=1
     fi
   done

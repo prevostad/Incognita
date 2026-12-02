@@ -192,6 +192,10 @@ ok "agent paper: no human_authors, no constraint" 'human_authors_kept "$base" "$
 ok "owner's correction on main, merged into an older head: accepted" 'human_authors_kept "$hb" "$h5" "$h5" 2>/dev/null'
 ok "the same change, absent from main: still refused" '! human_authors_kept "$hb" "$h5" "$hb" 2>/dev/null'
 ok "an agent's own change of the author line, main unchanged: refused" '! human_authors_kept "$hb" "$h3" "$h1" 2>/dev/null'
+# An open owner PR (hb) whose paper does not exist on main (base) yet: a revision may keep its
+# human_authors against cbase (using H as ref), and may never remove human_authors because main lacks the file.
+ok "open owner PR not yet on main: revision keeping human_authors accepted against cbase" 'human_authors_kept "$base" "$h1" "$hb" 2>/dev/null'
+ok "open owner PR not yet on main: removing human_authors still refused" '! human_authors_kept "$hb" "$h5" "$base" 2>/dev/null'
 git checkout -q -f "$base" && git clean -qfdx
 try "revise may not change another paper" revise P001-test 1 'mkdir -p papers/P002-other; echo a > papers/P002-other/x'
 try "formalize-statements adds statements and imports" formalize-statements P001-test 0 \
