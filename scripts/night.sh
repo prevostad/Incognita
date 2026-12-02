@@ -120,9 +120,7 @@ check "the weekly cap INCOGNITA_WEEKLY_CAP is empty or a percentage from 1 to 10
 # The weekly usage of the subscription at the start (night report), read with the token. With a cap,
 # a token the usage endpoint refuses, or a usage already at the cap, stops the night here.
 USAGE_START="not read (no token)"
-if is_agy; then
-  USAGE_START="not available (agy)"
-elif token_set; then
+if is_agy || token_set; then
   if USAGE_START=$(usage_now 0); then
     log "weekly usage at the start: $(usage_text "$USAGE_START") (cap ${INCOGNITA_WEEKLY_CAP:-none}${INCOGNITA_WEEKLY_CAP:+ %})"
     if [ "$(cap_decision "${USAGE_START%% *}" "$INCOGNITA_WEEKLY_CAP")" = stop ]; then
@@ -130,10 +128,10 @@ elif token_set; then
 - the weekly usage has already reached the cap: $(usage_text "$USAGE_START") at the start, cap $INCOGNITA_WEEKLY_CAP %"
     fi
   else
-    log "the weekly usage cannot be read with the token: $USAGE_START"
+    log "the weekly usage cannot be read: $USAGE_START"
     if [ -n "$INCOGNITA_WEEKLY_CAP" ] && usage_persistent "$USAGE_START"; then
-      log "FAILED: the weekly usage can be read with the token (INCOGNITA_WEEKLY_CAP is set)"; FAILED="$FAILED
-- the weekly usage can be read with the token ($USAGE_START), as INCOGNITA_WEEKLY_CAP needs"
+      log "FAILED: the weekly usage can be read (INCOGNITA_WEEKLY_CAP is set)"; FAILED="$FAILED
+- the weekly usage can be read ($USAGE_START), as INCOGNITA_WEEKLY_CAP needs"
     fi
   fi
 fi
@@ -173,15 +171,15 @@ write_report() {
     --json number,title,body,headRefOid,url 2>/dev/null || echo '[]')
   audit_status > "$NIGHT_DIR/audit-end.txt" 2>/dev/null || true
   # The weekly usage at the end, read before the token is removed (the EXIT trap removes it after).
-  local usage_end="not read (no token)" wreset
-  if is_agy; then usage_end="not available (agy)"
-  elif token_set; then usage_end=$(usage_now 0) || true; fi
+  local usage_end="not read (no token)" wreset usage_lbl
+  if is_agy || token_set; then usage_end=$(usage_now 0) || true; fi
   wreset=$(printf '%s\n%s\n' "$usage_end" "$USAGE_START" | awk '$1 ~ /^[0-9.]+$/ && $2 ~ /^[0-9]+$/ { print $2; exit }')
+  if is_agy; then usage_lbl="Google Antigravity, agy /usage"; else usage_lbl="claude.ai, Settings, Usage"; fi
   {
     printf '# Night report %s\n\n' "$INCOGNITA_NIGHT"
     printf '%s → %s (server time). Stopped: %s.\n\n' "$(date -d "@$START" '+%F %H:%M')" "$(date -d "@$end" '+%F %H:%M')" "$STOP_REASON"
-    printf 'Weekly usage of the subscription (claude.ai, Settings, Usage): %s at the start, %s at the end; cap %s%s.\n\n' \
-      "$(usage_text "$USAGE_START")" "$(usage_text "$usage_end")" "${INCOGNITA_WEEKLY_CAP:-none}${INCOGNITA_WEEKLY_CAP:+ % (INCOGNITA_WEEKLY_CAP)}" \
+    printf 'Weekly usage of the subscription (%s): %s at the start, %s at the end; cap %s%s.\n\n' \
+      "$usage_lbl" "$(usage_text "$USAGE_START")" "$(usage_text "$usage_end")" "${INCOGNITA_WEEKLY_CAP:-none}${INCOGNITA_WEEKLY_CAP:+ % (INCOGNITA_WEEKLY_CAP)}" \
       "${wreset:+; weekly reset $(date -u -d "@$wreset" '+%F %H:%M UTC')}"
     if [ -n "$FAILED" ]; then printf '**Startup checks failed; nothing was run:**%s\n\n' "$FAILED"; fi
 
