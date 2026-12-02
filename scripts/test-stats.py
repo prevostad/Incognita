@@ -435,8 +435,10 @@ with tempfile.TemporaryDirectory() as t:
        d["directions"] == {"BB": {"total": 4, "open": 1, "taken": 1, "done": 1, "dropped": 1}})
     frag = S.html_fragment(d)
     ok("html: every section", all('id="%s"' % x in frag for x in (
-        "production", "quality", "formalisation", "cost", "stages", "contributors", "interest", "lean", "efficiency",
-        "literature")))
+        "pipeline", "production", "quality", "formalisation", "cost", "stages", "contributors", "interest", "lean",
+        "efficiency", "literature", "reuse", "details")))
+    ok("html: KPI cards, pipeline & chart SVGs, folded operational tables",
+       'class="kpis"' in frag and "Open questions reviewed" in frag and "<svg " in frag and 'class="fold"' in frag)
     ok("json: serialisable", bool(json.dumps(d)))
 
     # ---- without a token: the repository's metrics only

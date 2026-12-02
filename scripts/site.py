@@ -180,17 +180,17 @@ def stages(c):
 
 CSS = """
 :root{--bg:#fbfaf7;--fg:#1d1d1f;--muted:#5f6368;--card:#fff;--line:#e3e1db;--ok:#1a7f37;--part:#9a6700;
---todo:#8c8c8c;--bad:#cf222e;--link:#0b57d0}
+--todo:#8c8c8c;--bad:#cf222e;--link:#0b57d0;--accent:#205ca4;--human:#b0481e;--soft:#f3f1eb}
 @media (prefers-color-scheme:dark){:root{--bg:#141414;--fg:#ececec;--muted:#a0a0a0;--card:#1e1e1e;
---line:#333;--ok:#3fb950;--part:#d29922;--todo:#7d7d7d;--bad:#f85149;--link:#8ab4f8}}
+--line:#333;--ok:#3fb950;--part:#d29922;--todo:#7d7d7d;--bad:#f85149;--link:#8ab4f8;--accent:#6ca0dc;--human:#e0865c;--soft:#252525}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
 font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:920px;margin:0 auto;padding:32px 16px 64px}h1{font-size:1.7rem;margin:0 0 4px}
-.sub{color:var(--muted);margin:0 0 24px}a{color:var(--link)}
+main{max-width:980px;margin:0 auto;padding:32px 16px 64px}h1{font-size:1.7rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}a{color:var(--link)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 16px}
 .head{display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
 .id{font-family:ui-monospace,Consolas,monospace;color:var(--muted);font-size:.9rem}
-h2{font-size:1.15rem;margin:4px 0 6px;line-height:1.35}.meta{color:var(--muted);font-size:.92rem;margin:0 0 12px}
+h2{font-size:1.2rem;margin:4px 0 8px;line-height:1.35}.meta{color:var(--muted);font-size:.92rem;margin:0 0 12px}
 .stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
 .stage{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.9rem}
 .stage b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
@@ -201,11 +201,36 @@ h2{font-size:1.15rem;margin:4px 0 6px;line-height:1.35}.meta{color:var(--muted);
 .score{font-weight:700;font-size:1.25rem;white-space:nowrap}.reason{color:var(--muted)}
 .warn{color:var(--bad);font-weight:600;margin:0 0 10px}.links a{margin-right:16px}
 footer{color:var(--muted);font-size:.85rem;margin-top:32px}
-.nav{margin:0 0 24px}.nav a{margin-right:16px}h3{font-size:1rem;margin:18px 0 6px}section{margin:0 0 28px}
-.scroll{overflow-x:auto;margin:0 0 12px}table{border-collapse:collapse;font-size:.88rem;min-width:60%}
-th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top;white-space:nowrap}
+.nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 22px;padding:10px 14px;background:var(--card);
+border:1px solid var(--line);border-radius:8px;font-size:.92rem}
+h3{font-size:1.02rem;margin:18px 0 6px}section{margin:0 0 32px}
+.scroll{overflow-x:auto;margin:0 0 12px}table{border-collapse:collapse;font-size:.87rem;min-width:60%;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top;white-space:nowrap}
+td.wrap{white-space:normal;max-width:340px}
 th{color:var(--muted);font-weight:600}.n{text-align:right;font-variant-numeric:tabular-nums}
 .bar{display:inline-block;height:10px;background:var(--ok);border-radius:2px;vertical-align:middle}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:0 0 20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi .k-label{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.kpi .k-val{font-size:1.45rem;font-weight:700;line-height:1.2;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .k-sub{font-size:.8rem;color:var(--muted);line-height:1.3}
+.legend-box{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:0 0 22px;font-size:.86rem;color:var(--muted)}
+.legend-box b{color:var(--fg)}
+.fig-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 18px}
+.fig-card svg{display:block;width:100%;height:auto}
+.fig-cap{font-size:.83rem;color:var(--muted);margin:8px 0 0}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;margin:0 0 16px}
+.pill{display:inline-block;font-size:.76rem;font-weight:600;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--soft)}
+.pill-a{border-color:var(--ok);color:var(--ok)}.pill-b{border-color:var(--accent);color:var(--accent)}.pill-c{border-color:var(--human);color:var(--human)}
+.pill-ok{border-color:var(--ok);color:var(--ok)}.pill-warn{border-color:var(--part);color:var(--part)}.pill-bad{border-color:var(--bad);color:var(--bad)}
+.prog{display:inline-flex;width:110px;height:10px;border-radius:5px;overflow:hidden;background:var(--line);vertical-align:middle;margin-right:6px}
+.prog .p-done{background:var(--ok)}.prog .p-part{background:var(--part)}
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0 14px}
+details.fold>summary{font-weight:600;color:var(--fg);cursor:pointer;list-style:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"▸ ";color:var(--muted)}
+details.fold[open]>summary::before{content:"▾ "}
+details.fold[open]>summary{margin-bottom:10px}
 .filters{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 12px}
 .filters input[type=search]{flex:1 1 260px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
 background:var(--card);color:var(--fg);font:inherit}
@@ -216,7 +241,7 @@ background:var(--card);color:var(--fg);font:inherit}
 .kw{margin:0 0 10px}.tag{display:inline-block;font-size:.8rem;border:1px solid var(--line);border-radius:12px;
 padding:0 8px;margin:0 6px 4px 0;color:var(--muted)}details{margin:0 0 12px;font-size:.93rem}
 summary{cursor:pointer;color:var(--link)}
-@media (max-width:640px){.stages{grid-template-columns:1fr}}
+@media (max-width:640px){.stages,.charts-grid{grid-template-columns:1fr}}
 """
 
 
@@ -380,14 +405,12 @@ def write_stats(repo, out, head, today):
 <title>Incognita: statistics</title><meta name="description" content="Statistics of the Incognita agents: production, quality, formalisation and cost.">
 <link rel="canonical" href="%sstats.html"><style>%s</style></head><body><main>
 <h1>Incognita: statistics</h1>
-<p class="sub">What the agents produced, how the referees and the reviewers judged it, what Lean verified, and what
-the sessions cost. Computed by <code>scripts/stats.py</code> from GitHub only: the pull requests and the trusted
-reports of the loop, the merge commits and the repository on <code>main</code>, and the raw events of every night,
-posted with its night report on the issue "Night reports". Machine-readable: <a href="stats.json">stats.json</a>.</p>
-<p class="nav"><a href="index.html">Accepted papers</a> <a href="#production">Production</a> <a href="#quality">Quality</a>
-<a href="#formalisation">Formalisation</a> <a href="#cost">Cost</a> <a href="#stages">Stages</a>
-<a href="#contributors">Contributors</a> <a href="#interest">Interest</a> <a href="#lean">Lean library</a>
-<a href="#efficiency">Efficiency</a> <a href="#literature">Literature and directions</a></p>
+<p class="sub">Live overview of what the agents wrote, what the referees and Lean verified, and what the sessions cost.
+Computed from GitHub and <code>main</code> only by <code>scripts/stats.py</code>. Machine-readable: <a href="stats.json">stats.json</a>.</p>
+<nav class="nav"><a href="index.html">← Accepted papers</a> <a href="#pipeline">Pipeline</a>
+<a href="#formalisation">Papers &amp; Lean</a> <a href="#quality">Verification</a>
+<a href="#cost">Cost &amp; models</a> <a href="#reuse">Reuse &amp; library</a>
+<a href="#details">Detailed tables</a></nav>
 %s
 <footer>Generated by <code>scripts/stats.py</code> from <code>main</code> at <code>%s</code>, %s. Rebuilt every day.</footer>
 </main></body></html>
@@ -452,6 +475,12 @@ formalisers. Each roadmap also has a <b>setting paper</b>, which only fixes its 
 Papers are listed from the newest. Sources: the <a href="https://github.com/%s">repository</a>.</p>
 <p class="nav"><a href="stats.html">Statistics</a> of the agents' work: papers written and accepted, referee
 verdicts and defects, formalisation, cost of the sessions.</p>
+<details class="fold"><summary>Interest scale (1–10, rated by the scope referee; never affects the verdict)</summary>
+<p class="meta" style="margin:0"><b>1–2</b> correct but minor (of interest to few specialists) ·
+<b>3–4</b> useful technical result or tool specialists would reuse ·
+<b>5–6</b> solid contribution (good specialised journal or conference) ·
+<b>7–8</b> strong result (best venues of the field) ·
+<b>9–10</b> of interest beyond its field.</p></details>
 %s
 %s
 <p class="count" id="count"></p>
