@@ -26,8 +26,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:kinf-gauss | lemma | (added by prove) | needs $\mathcal G$ (`gaussianLaws`), not defined here |
 | lem:semi | lemma | (added by prove) | needs $\mathcal S$, $\mathcal L_{\varepsilon,B}$ |
 | lem:kurt | lemma | (added by prove) | needs $\mathcal H_\kappa$ |
-| lem:classes | lemma | (added by prove) | (i) for consistency is LMLExplore's `IsConsistent.mono` |
-| lem:stack | lemma | (added by prove) | LML's `RewardByCountMeasure.lean` |
+| lem:classes | lemma | Incognita.StochasticBandits.IsUniformlySuperFastConvergent.isConsistent, Incognita.StochasticBandits.IsUniformlySuperFastConvergent.isUniformlyFastConvergent | (iv), the two parts used by prop:ucb; (i) for consistency is LMLExplore's `IsConsistent.mono`, for uniform fast convergence it is immediate (`Incognita.P007.ucb_isUniformlyFastConvergent`, with `Incognita.P007.productClass_bernoulli_subset`) |
+| lem:stack | lemma | (not used) | the proofs of prop:ucb and prop:ucb-tails use LML's `prob_exists_pullCount_eq_and_sumRewards_mem_le` (the array model of `RewardByCountMeasure.lean` and `Concentration.lean`) instead of the enlarged run |
 | def:ucb | definition | Incognita.StochasticBandits.hoeffdingIndex, Incognita.StochasticBandits.IsHoeffdingUCB, Incognita.StochasticBandits.hoeffdingUCB | new; "UCB with some tie rule" is `IsHoeffdingUCB alg` (every policy kernel concentrated on the argmax of the index (`eq:ucb`)); `hoeffdingUCB` is the instance with LML's `argmax` tie rule |
 | prop:ucb | frozen | Incognita.Statements.P007.ucb_pullCount_le, Incognita.Statements.P007.ucb_isUniformlySuperFastConvergent, Incognita.Statements.P007.ucb_isConsistent, Incognita.Statements.P007.ucb_isUniformlyFastConvergent | one statement per claim: the bound for `T ≥ 1`; super-fast with the constant 13 (which is the bound for `T ≥ 2`); consistent on both classes; uniformly fast convergent on both classes; proofs: `Incognita.P007.` and the same names |
 | lem:constant | frozen | Incognita.Statements.P007.not_isConsistent_const, Incognita.Statements.P007.not_isUniformlyFastConvergent_const, Incognita.Statements.P007.not_isUniformlySuperFastConvergent_const | the three exclusions of `Cons^b` with defined classes: not consistent, not uniformly fast convergent, not uniformly super-fast convergent with any constant; proofs: `Incognita.P007.` and the same names (the last two are the library checks `Incognita.StochasticBandits.not_isUniformlyFastConvergent_const` and `not_isUniformlySuperFastConvergent_const`); not frozen: items (i)–(ii) (computations; the first half of (i) is `Incognita.StochasticBandits.integral_pullCount_const_self`), the non-consistency of the uniform learner, and the claims that need `γ`-consistency for `γ > 0` or def:smarter |
@@ -53,9 +53,9 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | cite:GMS19-thm1 | cited | LMLExplore.Bandits.eventually_mul_log_le_integral_pullCount_of_isConsistent | reused, in the consistent (not uniformly fast convergent) form, which is what cor:lower uses |
 | lem:mix | lemma | (added by prove) | P006's `klDiv_le_ofReal_neg_log_smul_add_smul` is the mixture bound |
 | lem:kl | lemma | (added by prove) | |
-| lem:ucb-basic | lemma | (added by prove) | |
-| lem:ucb-decomp | lemma | (added by prove) | |
-| lem:ucb-terms | lemma | (added by prove) | |
+| lem:ucb-basic | lemma | Incognita.P007.ae_hoeffdingIndex_le_action, Incognita.P007.prob_underestimate_le | (a) and (b); (b) is proved in the form `P(E_t) ≤ t / (t + 1)⁴` (LML's union bound over the counts `prob_exists_empMean_sub_le_neg_sqrt_le`), which implies the paper's `(t + 1)⁻³` |
+| lem:ucb-decomp | lemma | Incognita.P007.pullCount_le_add_sum_indicator | pointwise, along a run whose actions maximise the index; the term `B` is `∑_{s ∈ [u, T)} 1(B_s)`, `B_s` the event that at some round `a` has `s` samples whose sum exceeds `s m_a + s Δ / 2` (no enlarged run) |
+| lem:ucb-terms | lemma | Incognita.P007.prob_underestimate_le, Incognita.P007.sum_Ico_div_pow_four_le, Incognita.P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le, Incognita.P007.sum_Ico_exp_le | `E[A] ≤ 1/4` by telescoping (`∑_{t ≥ 1} t / (t + 1)⁴ ≤ 1/4`) and `E[B] ≤ 2 / Δ²`; assembled in `Incognita.P007.ucb_pullCount_le` |
 
 ## Modelling decisions
 
