@@ -417,10 +417,13 @@ if best:
 # usage_tauceti: the same four figures from `tauceti status --json` (windows `weekly` and `session`
 # of .quota.claude, read by the pacer with lean's own Claude login and cached by it up to 20 min);
 # non-zero if tauceti is missing or has no weekly figure (lean's login expired, for example).
+# stdin is /dev/null: `timeout` runs tauceti in a background process group, and tauceti now asks
+# `agy -p /usage` for the Gemini quota; with the terminal as stdin, agy was stopped by SIGTTIN, the
+# timeout with it, and start-night.sh hung for good (2026-12-02).
 usage_tauceti() {
   local bin=${INCOGNITA_TAUCETI_BIN:-$(command -v tauceti || echo "$HOME/.local/bin/tauceti")}
   [ -x "$bin" ] || return 1
-  timeout -k 10 120 "$bin" --conf "$INCOGNITA_TAUCETI_CONF" status --json 2>/dev/null | python3 -I -c '
+  timeout -k 10 120 "$bin" --conf "$INCOGNITA_TAUCETI_CONF" status --json </dev/null 2>/dev/null | python3 -I -c '
 import json, sys
 try:
     q = json.load(sys.stdin)["quota"]["claude"]
