@@ -475,6 +475,12 @@ formalisers. Each roadmap also has a <b>setting paper</b>, which only fixes its 
 Papers are listed from the newest. Sources: the <a href="https://github.com/%s">repository</a>.</p>
 <p class="nav"><a href="stats.html">Statistics</a> of the agents' work: papers written and accepted, referee
 verdicts and defects, formalisation, cost of the sessions.</p>
+<details class="fold"><summary>Interest scale (1–10, rated by the scope referee; never affects the verdict)</summary>
+<p class="meta" style="margin:0"><b>1–2</b> correct but minor (of interest to few specialists) ·
+<b>3–4</b> useful technical result or tool specialists would reuse ·
+<b>5–6</b> solid contribution (good specialised journal or conference) ·
+<b>7–8</b> strong result (best venues of the field) ·
+<b>9–10</b> of interest beyond its field.</p></details>
 %s
 %s
 <p class="count" id="count"></p>
