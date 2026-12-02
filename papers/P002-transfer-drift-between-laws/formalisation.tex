@@ -290,6 +290,72 @@ $q-q'=(q-q')_+-(q'-q)_+$; expand. In case of equality every term vanishes, and f
 both factors $b_1-y$ and $y-b_0$ are positive.
 \end{proof}
 
+\begin{lemma}[A tilt is a projection]\label{flem:tilt-opt}
+\lean{Incognita.TransferBandits.vecKL_le_of_mul_eq}
+\uses{def:laws}
+Let $\rho,T\in\Simp$, $\ell\in\mathbb R$ and $t\ge0$ with $1-t(y-\ell)\ge0$ and
+$T(y)\,(1-t(y-\ell))=\rho(y)$ for every $y\in S$. Then $\KL(\rho,T)\le\KL(\rho,q)$ for every
+$q\in\Simp$ with $\mean(q)\ge\ell$.
+\end{lemma}
+
+\begin{proof}
+\uses{def:laws}
+Step~2 of the proof of Lemma~\ref{lem:projection}: on $\operatorname{supp}\rho$,
+$\rho\log(q/T)\le\rho(q/T-1)=q(1-t(y-\ell))-\rho$; off $\operatorname{supp}\rho$ the right side is
+$q(1-t(y-\ell))\ge0$. Summing over $S$ gives $\KL(\rho,T)-\KL(\rho,q)\le-t(\mean(q)-\ell)\le0$.
+\end{proof}
+
+\begin{lemma}[The tilted form of the projection]\label{flem:tilt}
+\lean{Incognita.TransferBandits.exists_mul_eq_of_isKLProj}
+\uses{def:laws, def:constant, lem:projection, flem:tilt-opt}
+Let $\rho\in\Simp$ and $\mean(\rho)<\ell<\xmax$. Every minimiser $Q$ of $\KL(\rho,\cdot)$ on
+$\{q\in\Simp:\mean(q)\ge\ell\}$ satisfies $Q(y)\,(1-t(y-\ell))=\rho(y)$ for every $y\in S$, for some
+$t\in(0,1/(\xmax-\ell)]$.
+\end{lemma}
+
+\begin{proof}
+\uses{def:laws, def:constant, lem:projection, flem:tilt-opt}
+Step~1 of the proof of Lemma~\ref{lem:projection} builds such a law $T$ of mean $\ell$ (the atom at
+$\xmax$ is $-t\,h(t)$, which vanishes unless $t=1/(\xmax-\ell)$). When $\rho(\xmax)>0$, the limit
+$h\to\infty$ is replaced by the point $t_1$ with $1-t_1(\xmax-\ell)=\rho(\xmax)(\xmax-\ell)/2$, where
+the term at $\xmax$ is $2$ and the others are at least $-\rho(y)$, so $h(t_1)>0$. By
+Lemma~\ref{flem:tilt-opt} $T$ is a minimiser, and $Q=T$ by uniqueness (Lemma~\ref{lem:projection}).
+\end{proof}
+
+\begin{lemma}[Likelihood-ratio order gives stochastic order]\label{flem:lr-stoch}
+\lean{Incognita.TransferBandits.sum_mul_sub_nonneg_of_lr,
+  Incognita.TransferBandits.ipm_w1Class_le_of_lr}
+\uses{def:laws, def:ipm}
+Let $P,P'\in\Simp$ with $P(y')P'(y)\le P(y)P'(y')$ for all $y'\le y$ in $S$. Then
+$\sum_yg(y)(P-P')(y)\ge0$ for every nondecreasing $g$, and $\Wone(P,P')\le\mean(P)-\mean(P')$.
+\end{lemma}
+
+\begin{proof}
+\uses{def:laws, def:ipm}
+Twice the sum is $\sum_{y,y'}(P(y)P'(y')-P(y')P'(y))(g(y)-g(y'))$, whose terms are nonnegative. For
+$1$-Lipschitz $f$, $y\mapsto y\pm f(y)$ is nondecreasing, which bounds $\pm\sum_yf(y)(P-P')(y)$ by
+$\mean(P)-\mean(P')$.
+\end{proof}
+
+\begin{lemma}[The two projections of one law are ordered]\label{flem:lr-proj}
+\lean{Incognita.TransferBandits.apply_mul_apply_le_of_isKLProj}
+\uses{def:laws, def:constant, lem:projection, flem:tilt, flem:lr-stoch, flem:proj-level}
+Let $\rho\in\Simp$, $L>0$, $\mean(\rho)<\mu<\xmax$, and let $Q$, $Q'$ minimise $\KL(\rho,\cdot)$ on
+$\{\mean\ge\mu\}$ and on $\{\mean\ge\mu-L\}$. Then $Q(y')Q'(y)\le Q(y)Q'(y')$ for all $y'\le y$ in $S$.
+\end{lemma}
+
+\begin{proof}
+\uses{def:laws, def:constant, lem:projection, flem:tilt, flem:lr-stoch, flem:proj-level}
+By Lemma~\ref{flem:tilt}, $Q(1-t(y-\mu))=\rho$ and $Q'(1-t'(y-\mu+L))=\rho$ ($t'=0$ and $Q'=\rho$ when
+$\mean(\rho)\ge\mu-L$). The cross product of the weights at $y'$, $y$ differs from its swap by
+$(y-y')(t-t'(1+tL))$. If $t'(1+tL)\le t$ (the paper's $z'\ge z$), cross multiplication gives the
+claim where the weights are positive; at $\xmax$, if $1-t'(\xmax-\mu+L)=0$ then also
+$t(\xmax-\mu)=1$, so $tQ=t'Q'$ off $\xmax$ and the masses give $tQ(\xmax)-t'Q'(\xmax)=t-t'\ge0$. If
+$t'(1+tL)>t$, all weights of $Q$ are positive and the order is reversed, so
+Lemma~\ref{flem:lr-stoch} with $g(y)=y$ gives $\mu-L=\mean(Q')\ge\mean(Q)\ge\mu$
+(Lemma~\ref{flem:proj-level}), which is impossible.
+\end{proof}
+
 \section{New decompositions of the paper's proofs}
 
 \begin{proof}[Formal route to Proposition~\ref{prop:order}]
@@ -334,6 +400,24 @@ Part~(b) for the mean gap is \texttt{reachGain\_meanClass} (already in the libra
 Lemma~\ref{flem:reach-w1}; the identity $\Gd^d=\Ks(\nu'_a,\mu^\star-L_a)$ follows for both by
 Lemma~\ref{flem:threshold-ks}, as $\mu^\star<\xmax$. Part~(c) is Lemma~\ref{flem:reach-tv}. Part~(a)
 is not covered by this route.
+\end{proof}
+
+\begin{proof}[Formal route to Proposition~\ref{prop:w1}]
+\proves{prop:w1}
+\uses{flem:lr-proj, flem:lr-stoch, flem:proj-level, prop:criteria, prop:order}
+Lemmas~\ref{flem:lr-proj} and~\ref{flem:lr-stoch} with $\rho=\nu_a=\nu'_a$ give
+$\Wone(Q^\star,Q'^\star)\le\mean(Q^\star)-\mean(Q'^\star)\le\mu^\star-(\mu^\star-L_a)=L_a$
+(Lemma~\ref{flem:proj-level}); the rest is as in the paper. Lemma~\ref{lem:lr} and the Abel summation
+are replaced by Lemma~\ref{flem:lr-stoch}.
+\end{proof}
+
+\begin{proof}[Formal route to Proposition~\ref{prop:tv}~(c)]
+\proves{prop:tv}
+\uses{flem:tilt}
+By Lemma~\ref{flem:tilt}, $Q^\star(1-t(y-\mu^\star))=\nu_a(y)=Q'^\star(1-t'(y-\mu^\star+L_a))$ with
+$t,t'>0$ (as $\mathcal K'_0>0$, $\mean(\nu_a)<\mu^\star-L_a$). Equality of $Q^\star$ and $Q'^\star$ at
+two distinct atoms $y\ne z$ of $\nu_a$ gives $t(y-\mu^\star)=t'(y-\mu^\star+L_a)$ and the same at $z$,
+so $t=t'$ and $t'L_a=0$, which is impossible. Part~(b) then applies.
 \end{proof}
 
 \end{document}
