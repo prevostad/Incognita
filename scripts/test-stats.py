@@ -212,6 +212,11 @@ with tempfile.TemporaryDirectory() as t:
     d = S.collect(repo, fx)
     p, q, f, c = d["production"], d["quality"], d["formalisation"], d["cost"]
     ok("github read from the fixtures", d["github"]["available"] and d["github"]["report_issue"] == 9)
+    ru = d["reuse"]
+    ok("reuse: every paper on main, its origin (unknown without the field), citations both ways",
+       set(ru["papers"]) == {"P001", "P002"} and all(v["origin"] == "unknown" for v in ru["papers"].values())
+       and ru["edges"] == sum(len(v["depends_on"]) for v in ru["papers"].values())
+       and all(k in ru["papers"][q]["cited_by"] for k, v in ru["papers"].items() for q in v["depends_on"] if q in ru["papers"]))
     ok("production: agents' and owner's papers only (no fork, no other account)",
        p["written"] == 3 and p["accepted"] == 1 and p["rejected"] == 1 and p["in_review"] == 1 and p["by"]["owner"]["rejected"] == 1)
     ok("production: days to acceptance, revision rounds",

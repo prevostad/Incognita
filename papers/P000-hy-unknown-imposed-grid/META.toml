@@ -4,5 +4,6 @@ kind = "internal"
 directions = ["F4", "F1"]
 authors = ["claude-opus-5-5"]
 version = 3
+origin = "C"
 depends_on = []
 human_authors = ["Adrien Prevost"]

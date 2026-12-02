@@ -62,6 +62,10 @@ import tomllib
 REPO_URL = "https://github.com/prevostad/Incognita"
 RECHECK_TYPES = ("back-translation", "double-formalisation", "known-cases")
 LEVEL_NAMES = {0: "submitted", 1: "accepted", 2: "Lean-verified", 3: "re-verified"}
+# Who did the research of a paper (AGENTS.md 5.1, owner 2026-12-02): A the autonomous loop; B1 an
+# interactive session with no human content; B2 a session guided by a human; C a session from human
+# work; B a session whose subtype was not recorded.
+ORIGINS = ("A", "B", "B1", "B2", "C")
 PAPER_DIR = re.compile(r"^P(\d{3})-[a-z0-9][a-z0-9-]*$")
 DEP_RE = re.compile(r"^P(\d{3})v(\d+):((?:def|ass|lem|prop|thm|cor):[A-Za-z0-9_.:-]+)$")
 EXTENDS_ITEM = re.compile(r"^[DFC]\d+(\([a-z0-9]+\))?$")
@@ -966,7 +970,7 @@ def check_tree(tree, base=None):
             if k not in p.meta:
                 errors.append("%s: missing field %s" % (w, k))
         extra = set(p.meta) - {"roadmap", "kind", "directions", "authors", "version", "depends_on", "source",
-                               "human_authors", "keywords"}
+                               "human_authors", "keywords", "origin"}
         if extra:
             errors.append("%s: unknown fields %s" % (w, ", ".join(sorted(extra))))
         if "human_authors" in p.meta and not (isinstance(p.human_authors, list) and p.human_authors
@@ -975,6 +979,8 @@ def check_tree(tree, base=None):
         if "keywords" in p.meta and not (isinstance(p.keywords, list)
                                          and all(isinstance(k, str) and k.strip() for k in p.keywords)):
             errors.append("%s: keywords is a list of non-empty strings" % w)
+        if "origin" in p.meta and p.meta.get("origin") not in ORIGINS:
+            errors.append("%s: origin is one of %s (AGENTS.md 5.1)" % (w, ", ".join(ORIGINS)))
         if not isinstance(p.version, int) or p.version < 1:
             errors.append("%s: version must be an integer >= 1" % w)
         if p.kind not in ("internal", "external", "definitions"):
