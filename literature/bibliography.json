@@ -53,6 +53,53 @@
     "identifiers": {},
     "version": ""
   },
+  "AC16": {
+    "uri": "https://proceedings.mlr.press/v49/auer16.html",
+    "citation": {
+      "id": "AC16",
+      "type": "paper-conference",
+      "title": "An algorithm with nearly optimal pseudo-regret for both stochastic and adversarial bandits",
+      "author": [
+        {
+          "family": "Auer",
+          "given": "Peter"
+        },
+        {
+          "family": "Chiang",
+          "given": "Chao-Kai"
+        }
+      ],
+      "container-title": "29th Annual Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Feldman",
+          "given": "Vitaly"
+        },
+        {
+          "family": "Rakhlin",
+          "given": "Alexander"
+        },
+        {
+          "family": "Shamir",
+          "given": "Ohad"
+        }
+      ],
+      "volume": "49",
+      "page": "116-120",
+      "issued": {
+        "date-parts": [
+          [
+            2016
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1605.08722"
+    },
+    "version": ""
+  },
   "ACF02": {
     "uri": "https://doi.org/10.1023/A:1013689704352",
     "citation": {
@@ -128,6 +175,53 @@
     },
     "identifiers": {
       "doi": "10.1137/S0097539701398375"
+    },
+    "version": ""
+  },
+  "AFC21": {
+    "uri": "https://proceedings.mlr.press/v130/abeille21a.html",
+    "citation": {
+      "id": "AFC21",
+      "type": "paper-conference",
+      "title": "Instance-Wise Minimax-Optimal Algorithms for Logistic Bandits",
+      "author": [
+        {
+          "family": "Abeille",
+          "given": "Marc"
+        },
+        {
+          "family": "Faury",
+          "given": "Louis"
+        },
+        {
+          "family": "Calauzènes",
+          "given": "Clément"
+        }
+      ],
+      "container-title": "Proceedings of The 24th International Conference on Artificial Intelligence and Statistics",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Banerjee",
+          "given": "Arindam"
+        },
+        {
+          "family": "Fukumizu",
+          "given": "Kenji"
+        }
+      ],
+      "volume": "130",
+      "page": "3691-3699",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2010.12642"
     },
     "version": ""
   },
@@ -257,6 +351,88 @@
     "identifiers": {},
     "version": ""
   },
+  "AGL23": {
+    "uri": "https://jmlr.org/papers/v24/22-0387.html",
+    "citation": {
+      "id": "AGL23",
+      "type": "article-journal",
+      "title": "A New Look at Dynamic Regret for Non-Stationary Stochastic Bandits",
+      "author": [
+        {
+          "family": "Abbasi-Yadkori",
+          "given": "Yasin"
+        },
+        {
+          "family": "György",
+          "given": "András"
+        },
+        {
+          "family": "Lazić",
+          "given": "Nevena"
+        }
+      ],
+      "container-title": "Journal of Machine Learning Research",
+      "volume": "24",
+      "issue": "288",
+      "page": "1-37",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2201.06532"
+    },
+    "version": ""
+  },
+  "AGO19": {
+    "uri": "https://proceedings.mlr.press/v99/auer19a.html",
+    "citation": {
+      "id": "AGO19",
+      "type": "paper-conference",
+      "title": "Adaptively Tracking the Best Bandit Arm with an Unknown Number of Distribution Changes",
+      "author": [
+        {
+          "family": "Auer",
+          "given": "Peter"
+        },
+        {
+          "family": "Gajane",
+          "given": "Pratik"
+        },
+        {
+          "family": "Ortner",
+          "given": "Ronald"
+        }
+      ],
+      "container-title": "Proceedings of the Thirty-Second Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Beygelzimer",
+          "given": "Alina"
+        },
+        {
+          "family": "Hsu",
+          "given": "Daniel"
+        }
+      ],
+      "volume": "99",
+      "page": "138-158",
+      "issued": {
+        "date-parts": [
+          [
+            2019
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "AJK21": {
     "uri": "https://proceedings.mlr.press/v134/agrawal21a.html",
     "citation": {
@@ -376,6 +552,99 @@
     "identifiers": {},
     "version": ""
   },
+  "AKKMQ21": {
+    "uri": "https://arxiv.org/abs/2109.08229",
+    "citation": {
+      "id": "AKKMQ21",
+      "type": "article",
+      "title": "Policy Choice and Best Arm Identification: Asymptotic Analysis of Exploration Sampling",
+      "author": [
+        {
+          "family": "Ariu",
+          "given": "Kaito"
+        },
+        {
+          "family": "Kato",
+          "given": "Masahiro"
+        },
+        {
+          "family": "Komiyama",
+          "given": "Junpei"
+        },
+        {
+          "family": "McAlinn",
+          "given": "Kenichiro"
+        },
+        {
+          "family": "Qin",
+          "given": "Chao"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2109.08229"
+    },
+    "version": "v5"
+  },
+  "AMBM24": {
+    "uri": "https://proceedings.mlr.press/v237/agrawal24a.html",
+    "citation": {
+      "id": "AMBM24",
+      "type": "paper-conference",
+      "title": "CRIMED: Lower and Upper Bounds on Regret for Bandits with Unbounded Stochastic Corruption",
+      "author": [
+        {
+          "family": "Agrawal",
+          "given": "Shubhada"
+        },
+        {
+          "family": "Mathieu",
+          "given": "Timothée"
+        },
+        {
+          "family": "Basu",
+          "given": "Debabrota"
+        },
+        {
+          "family": "Maillard",
+          "given": "Odalric-Ambrym"
+        }
+      ],
+      "container-title": "Proceedings of The 35th International Conference on Algorithmic Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Vernade",
+          "given": "Claire"
+        },
+        {
+          "family": "Hsu",
+          "given": "Daniel"
+        }
+      ],
+      "volume": "237",
+      "page": "74-124",
+      "issued": {
+        "date-parts": [
+          [
+            2024
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2309.16563"
+    },
+    "version": ""
+  },
   "AMS09": {
     "uri": "https://doi.org/10.1016/j.tcs.2009.01.016",
     "citation": {
@@ -485,6 +754,62 @@
     },
     "version": ""
   },
+  "AYPS11": {
+    "uri": "https://papers.nips.cc/paper_files/paper/2011/hash/e1d5be1c7f2f456670de3d53c7b54f4a-Abstract.html",
+    "citation": {
+      "id": "AYPS11",
+      "type": "paper-conference",
+      "title": "Improved Algorithms for Linear Stochastic Bandits",
+      "author": [
+        {
+          "family": "Abbasi-Yadkori",
+          "given": "Yasin"
+        },
+        {
+          "family": "Pál",
+          "given": "Dávid"
+        },
+        {
+          "family": "Szepesvári",
+          "given": "Csaba"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "editor": [
+        {
+          "family": "Shawe-Taylor",
+          "given": "J."
+        },
+        {
+          "family": "Zemel",
+          "given": "R."
+        },
+        {
+          "family": "Bartlett",
+          "given": "P."
+        },
+        {
+          "family": "Pereira",
+          "given": "F."
+        },
+        {
+          "family": "Weinberger",
+          "given": "K."
+        }
+      ],
+      "volume": "24",
+      "publisher": "Curran Associates, Inc.",
+      "issued": {
+        "date-parts": [
+          [
+            2011
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "Adu25": {
     "uri": "https://doi.org/10.3982/ECTA21075",
     "citation": {
@@ -542,6 +867,46 @@
     },
     "identifiers": {
       "doi": "10.1080/01621459.1962.10482149"
+    },
+    "version": ""
+  },
+  "BBK21": {
+    "uri": "https://doi.org/10.1287/mnsc.2020.3605",
+    "citation": {
+      "id": "BBK21",
+      "type": "article-journal",
+      "title": "Mostly Exploration-Free Algorithms for Contextual Bandits",
+      "author": [
+        {
+          "family": "Bastani",
+          "given": "Hamsa"
+        },
+        {
+          "family": "Bayati",
+          "given": "Mohsen"
+        },
+        {
+          "family": "Khosravi",
+          "given": "Khashayar"
+        }
+      ],
+      "container-title": "Management Science",
+      "volume": "67",
+      "issue": "3",
+      "page": "1329-1349",
+      "publisher": "INFORMS",
+      "DOI": "10.1287/mnsc.2020.3605",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1704.09011",
+      "doi": "10.1287/mnsc.2020.3605"
     },
     "version": ""
   },
@@ -664,6 +1029,152 @@
     },
     "identifiers": {
       "doi": "10.1214/20-AAP1565"
+    },
+    "version": ""
+  },
+  "BGCG23": {
+    "uri": "https://proceedings.mlr.press/v206/banerjee23b.html",
+    "citation": {
+      "id": "BGCG23",
+      "type": "paper-conference",
+      "title": "Exploration in Linear Bandits with Rich Action Sets and its Implications for Inference",
+      "author": [
+        {
+          "family": "Banerjee",
+          "given": "Debangshu"
+        },
+        {
+          "family": "Ghosh",
+          "given": "Avishek"
+        },
+        {
+          "family": "Ray Chowdhury",
+          "given": "Sayak"
+        },
+        {
+          "family": "Gopalan",
+          "given": "Aditya"
+        }
+      ],
+      "container-title": "Proceedings of The 26th International Conference on Artificial Intelligence and Statistics",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Ruiz",
+          "given": "Francisco"
+        },
+        {
+          "family": "Dy",
+          "given": "Jennifer"
+        },
+        {
+          "family": "van de Meent",
+          "given": "Jan-Willem"
+        }
+      ],
+      "volume": "206",
+      "page": "8233-8262",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2207.11597"
+    },
+    "version": ""
+  },
+  "BGK22": {
+    "uri": "https://proceedings.mlr.press/v151/barrier22a.html",
+    "citation": {
+      "id": "BGK22",
+      "type": "paper-conference",
+      "title": "A Non-asymptotic Approach to Best-Arm Identification for Gaussian Bandits",
+      "author": [
+        {
+          "family": "Barrier",
+          "given": "Antoine"
+        },
+        {
+          "family": "Garivier",
+          "given": "Aurélien"
+        },
+        {
+          "family": "Kocák",
+          "given": "Tomáš"
+        }
+      ],
+      "container-title": "Proceedings of The 25th International Conference on Artificial Intelligence and Statistics",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Camps-Valls",
+          "given": "Gustau"
+        },
+        {
+          "family": "Ruiz",
+          "given": "Francisco J. R."
+        },
+        {
+          "family": "Valera",
+          "given": "Isabel"
+        }
+      ],
+      "volume": "151",
+      "page": "10078-10109",
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2105.12978"
+    },
+    "version": ""
+  },
+  "BGZ19": {
+    "uri": "https://doi.org/10.1287/stsy.2019.0033",
+    "citation": {
+      "id": "BGZ19",
+      "type": "article-journal",
+      "title": "Optimal Exploration–Exploitation in a Multi-armed Bandit Problem with Non-stationary Rewards",
+      "author": [
+        {
+          "family": "Besbes",
+          "given": "Omar"
+        },
+        {
+          "family": "Gur",
+          "given": "Yonatan"
+        },
+        {
+          "family": "Zeevi",
+          "given": "Assaf"
+        }
+      ],
+      "container-title": "Stochastic Systems",
+      "volume": "9",
+      "issue": "4",
+      "page": "319-337",
+      "publisher": "INFORMS",
+      "DOI": "10.1287/stsy.2019.0033",
+      "issued": {
+        "date-parts": [
+          [
+            2019
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1405.3316",
+      "doi": "10.1287/stsy.2019.0033"
     },
     "version": ""
   },
@@ -798,6 +1309,142 @@
     "identifiers": {},
     "version": ""
   },
+  "BKMS22": {
+    "uri": "https://jmlr.org/papers/v23/20-1384.html",
+    "citation": {
+      "id": "BKMS22",
+      "type": "article-journal",
+      "title": "Efficient Change-Point Detection for Tackling Piecewise-Stationary Bandits",
+      "author": [
+        {
+          "family": "Besson",
+          "given": "Lilian"
+        },
+        {
+          "family": "Kaufmann",
+          "given": "Emilie"
+        },
+        {
+          "family": "Maillard",
+          "given": "Odalric-Ambrym"
+        },
+        {
+          "family": "Seznec",
+          "given": "Julien"
+        }
+      ],
+      "container-title": "Journal of Machine Learning Research",
+      "volume": "23",
+      "issue": "77",
+      "page": "1-40",
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1902.01575"
+    },
+    "version": ""
+  },
+  "BL13": {
+    "uri": "https://proceedings.neurips.cc/paper/2013/hash/39461a19e9eddfb385ea76b26521ea48-Abstract.html",
+    "citation": {
+      "id": "BL13",
+      "type": "paper-conference",
+      "title": "Prior-free and prior-dependent regret bounds for Thompson Sampling",
+      "author": [
+        {
+          "family": "Bubeck",
+          "given": "Sébastien"
+        },
+        {
+          "family": "Liu",
+          "given": "Che-Yu"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "editor": [
+        {
+          "family": "Burges",
+          "given": "C.J."
+        },
+        {
+          "family": "Bottou",
+          "given": "L."
+        },
+        {
+          "family": "Welling",
+          "given": "M."
+        },
+        {
+          "family": "Ghahramani",
+          "given": "Z."
+        },
+        {
+          "family": "Weinberger",
+          "given": "K."
+        }
+      ],
+      "volume": "26",
+      "publisher": "Curran Associates, Inc.",
+      "issued": {
+        "date-parts": [
+          [
+            2013
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1304.5758"
+    },
+    "version": ""
+  },
+  "BMSS11": {
+    "uri": "https://www.jmlr.org/papers/v12/bubeck11a.html",
+    "citation": {
+      "id": "BMSS11",
+      "type": "article-journal",
+      "title": "X-Armed Bandits",
+      "author": [
+        {
+          "family": "Bubeck",
+          "given": "Sébastien"
+        },
+        {
+          "family": "Munos",
+          "given": "Rémi"
+        },
+        {
+          "family": "Stoltz",
+          "given": "Gilles"
+        },
+        {
+          "family": "Szepesvári",
+          "given": "Csaba"
+        }
+      ],
+      "container-title": "Journal of Machine Learning Research",
+      "volume": "12",
+      "issue": "46",
+      "page": "1655-1695",
+      "issued": {
+        "date-parts": [
+          [
+            2011
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1001.4475"
+    },
+    "version": ""
+  },
   "BP13": {
     "uri": "https://papers.nips.cc/paper/5109-two-target-algorithms-for-infinite-armed-bandits-with-bernoulli-rewards",
     "citation": {
@@ -858,6 +1505,53 @@
     },
     "identifiers": {
       "doi": "10.1214/aoms/1177705674"
+    },
+    "version": ""
+  },
+  "BS12": {
+    "uri": "https://proceedings.mlr.press/v23/bubeck12b.html",
+    "citation": {
+      "id": "BS12",
+      "type": "paper-conference",
+      "title": "The Best of Both Worlds: Stochastic and Adversarial Bandits",
+      "author": [
+        {
+          "family": "Bubeck",
+          "given": "Sébastien"
+        },
+        {
+          "family": "Slivkins",
+          "given": "Aleksandrs"
+        }
+      ],
+      "container-title": "Proceedings of the 25th Annual Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Mannor",
+          "given": "Shie"
+        },
+        {
+          "family": "Srebro",
+          "given": "Nathan"
+        },
+        {
+          "family": "Williamson",
+          "given": "Robert C."
+        }
+      ],
+      "volume": "23",
+      "page": "42.1-42.23",
+      "issued": {
+        "date-parts": [
+          [
+            2012
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1202.4473"
     },
     "version": ""
   },
@@ -1286,6 +1980,53 @@
     },
     "version": ""
   },
+  "CL16": {
+    "uri": "https://proceedings.mlr.press/v49/carpentier16.html",
+    "citation": {
+      "id": "CL16",
+      "type": "paper-conference",
+      "title": "Tight (Lower) Bounds for the Fixed Budget Best Arm Identification Bandit Problem",
+      "author": [
+        {
+          "family": "Carpentier",
+          "given": "Alexandra"
+        },
+        {
+          "family": "Locatelli",
+          "given": "Andrea"
+        }
+      ],
+      "container-title": "29th Annual Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Feldman",
+          "given": "Vitaly"
+        },
+        {
+          "family": "Rakhlin",
+          "given": "Alexander"
+        },
+        {
+          "family": "Shamir",
+          "given": "Ohad"
+        }
+      ],
+      "volume": "49",
+      "page": "590-604",
+      "issued": {
+        "date-parts": [
+          [
+            2016
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1605.09004"
+    },
+    "version": ""
+  },
   "CL24": {
     "uri": "https://arxiv.org/abs/2405.02594",
     "citation": {
@@ -1521,6 +2262,57 @@
     "identifiers": {},
     "version": ""
   },
+  "CWKX19": {
+    "uri": "https://proceedings.mlr.press/v89/cao19a.html",
+    "citation": {
+      "id": "CWKX19",
+      "type": "paper-conference",
+      "title": "Nearly Optimal Adaptive Procedure with Change Detection for Piecewise-Stationary Bandit",
+      "author": [
+        {
+          "family": "Cao",
+          "given": "Yang"
+        },
+        {
+          "family": "Wen",
+          "given": "Zheng"
+        },
+        {
+          "family": "Kveton",
+          "given": "Branislav"
+        },
+        {
+          "family": "Xie",
+          "given": "Yao"
+        }
+      ],
+      "container-title": "Proceedings of the Twenty-Second International Conference on Artificial Intelligence and Statistics",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Chaudhuri",
+          "given": "Kamalika"
+        },
+        {
+          "family": "Sugiyama",
+          "given": "Masashi"
+        }
+      ],
+      "volume": "89",
+      "page": "418-427",
+      "issued": {
+        "date-parts": [
+          [
+            2019
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1802.03692"
+    },
+    "version": ""
+  },
   "Cat12": {
     "uri": "https://doi.org/10.1214/11-AIHP454",
     "citation": {
@@ -1667,6 +2459,100 @@
     },
     "version": ""
   },
+  "DHK08": {
+    "uri": "https://www.learningtheory.org/colt2008/papers/80-Dani.pdf",
+    "citation": {
+      "id": "DHK08",
+      "type": "paper-conference",
+      "title": "Stochastic Linear Optimization under Bandit Feedback",
+      "author": [
+        {
+          "family": "Dani",
+          "given": "Varsha"
+        },
+        {
+          "family": "Hayes",
+          "given": "Thomas P."
+        },
+        {
+          "family": "Kakade",
+          "given": "Sham M."
+        }
+      ],
+      "container-title": "Proceedings of the 21st Annual Conference on Learning Theory (COLT 2008)",
+      "issued": {
+        "date-parts": [
+          [
+            2008
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
+  "DKM19": {
+    "uri": "https://proceedings.neurips.cc/paper/2019/hash/8d1de7457fa769ece8d93a13a59c8552-Abstract.html",
+    "citation": {
+      "id": "DKM19",
+      "type": "paper-conference",
+      "title": "Non-Asymptotic Pure Exploration by Solving Games",
+      "author": [
+        {
+          "family": "Degenne",
+          "given": "Rémy"
+        },
+        {
+          "family": "Koolen",
+          "given": "Wouter M."
+        },
+        {
+          "family": "Ménard",
+          "given": "Pierre"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "editor": [
+        {
+          "family": "Wallach",
+          "given": "H."
+        },
+        {
+          "family": "Larochelle",
+          "given": "H."
+        },
+        {
+          "family": "Beygelzimer",
+          "given": "A."
+        },
+        {
+          "family": "d'Alché-Buc",
+          "given": "F."
+        },
+        {
+          "family": "Fox",
+          "given": "E."
+        },
+        {
+          "family": "Garnett",
+          "given": "R."
+        }
+      ],
+      "volume": "32",
+      "publisher": "Curran Associates, Inc.",
+      "issued": {
+        "date-parts": [
+          [
+            2019
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1906.10431"
+    },
+    "version": ""
+  },
   "DP16": {
     "uri": "https://proceedings.mlr.press/v48/degenne16.html",
     "citation": {
@@ -1787,6 +2673,45 @@
     },
     "identifiers": {
       "arxiv": "2007.00969"
+    },
+    "version": ""
+  },
+  "Deg23": {
+    "uri": "https://proceedings.mlr.press/v195/degenne23a.html",
+    "citation": {
+      "id": "Deg23",
+      "type": "paper-conference",
+      "title": "On the Existence of a Complexity in Fixed Budget Bandit Identification",
+      "author": [
+        {
+          "family": "Degenne",
+          "given": "Rémy"
+        }
+      ],
+      "container-title": "Proceedings of Thirty Sixth Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Neu",
+          "given": "Gergely"
+        },
+        {
+          "family": "Rosasco",
+          "given": "Lorenzo"
+        }
+      ],
+      "volume": "195",
+      "page": "1131-1154",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2303.09468"
     },
     "version": ""
   },
@@ -2096,6 +3021,45 @@
     "identifiers": {},
     "version": ""
   },
+  "FRSX20": {
+    "uri": "https://arxiv.org/abs/2010.03104",
+    "citation": {
+      "id": "FRSX20",
+      "type": "article",
+      "title": "Instance-Dependent Complexity of Contextual Bandits and Reinforcement Learning: A Disagreement-Based Perspective",
+      "author": [
+        {
+          "family": "Foster",
+          "given": "Dylan J."
+        },
+        {
+          "family": "Rakhlin",
+          "given": "Alexander"
+        },
+        {
+          "family": "Simchi-Levi",
+          "given": "David"
+        },
+        {
+          "family": "Xu",
+          "given": "Yunzong"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "note": "Extended abstract: Proceedings of Thirty Fourth Conference on Learning Theory, PMLR 134:2059, 2021 (proceedings.mlr.press/v134/foster21a.html)"
+    },
+    "identifiers": {
+      "arxiv": "2010.03104"
+    },
+    "version": "v1"
+  },
   "FT12": {
     "uri": "https://doi.org/10.1080/07474946.2012.694346",
     "citation": {
@@ -2282,6 +3246,58 @@
       "page": "359-376"
     }
   },
+  "GF16": {
+    "uri": "https://papers.nips.cc/paper/2016/hash/452bf208bf901322968557227b8f6efe-Abstract.html",
+    "citation": {
+      "id": "GF16",
+      "type": "paper-conference",
+      "title": "Optimistic Gittins Indices",
+      "author": [
+        {
+          "family": "Gutin",
+          "given": "Eli"
+        },
+        {
+          "family": "Farias",
+          "given": "Vivek"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "editor": [
+        {
+          "family": "Lee",
+          "given": "D."
+        },
+        {
+          "family": "Sugiyama",
+          "given": "M."
+        },
+        {
+          "family": "Luxburg",
+          "given": "U."
+        },
+        {
+          "family": "Guyon",
+          "given": "I."
+        },
+        {
+          "family": "Garnett",
+          "given": "R."
+        }
+      ],
+      "volume": "29",
+      "publisher": "Curran Associates, Inc.",
+      "issued": {
+        "date-parts": [
+          [
+            2016
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "GHMS22": {
     "uri": "https://jmlr.org/papers/v23/20-717.html",
     "citation": {
@@ -2359,6 +3375,61 @@
     },
     "identifiers": {
       "arxiv": "1904.01763"
+    },
+    "version": ""
+  },
+  "GHV25": {
+    "uri": "https://proceedings.mlr.press/v258/gerogiannis25a.html",
+    "citation": {
+      "id": "GHV25",
+      "type": "paper-conference",
+      "title": "Is Prior-Free Black-Box Non-Stationary Reinforcement Learning Feasible?",
+      "author": [
+        {
+          "family": "Gerogiannis",
+          "given": "Argyrios"
+        },
+        {
+          "family": "Huang",
+          "given": "Yu-Han"
+        },
+        {
+          "family": "Veeravalli",
+          "given": "Venugopal V."
+        }
+      ],
+      "container-title": "Proceedings of The 28th International Conference on Artificial Intelligence and Statistics",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Li",
+          "given": "Yingzhen"
+        },
+        {
+          "family": "Mandt",
+          "given": "Stephan"
+        },
+        {
+          "family": "Agrawal",
+          "given": "Shipra"
+        },
+        {
+          "family": "Khan",
+          "given": "Emtiyaz"
+        }
+      ],
+      "volume": "258",
+      "page": "2692-2700",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2410.13772"
     },
     "version": ""
   },
@@ -2445,6 +3516,53 @@
     },
     "version": ""
   },
+  "GKT19": {
+    "uri": "https://proceedings.mlr.press/v99/gupta19a.html",
+    "citation": {
+      "id": "GKT19",
+      "type": "paper-conference",
+      "title": "Better Algorithms for Stochastic Bandits with Adversarial Corruptions",
+      "author": [
+        {
+          "family": "Gupta",
+          "given": "Anupam"
+        },
+        {
+          "family": "Koren",
+          "given": "Tomer"
+        },
+        {
+          "family": "Talwar",
+          "given": "Kunal"
+        }
+      ],
+      "container-title": "Proceedings of the Thirty-Second Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Beygelzimer",
+          "given": "Alina"
+        },
+        {
+          "family": "Hsu",
+          "given": "Daniel"
+        }
+      ],
+      "volume": "99",
+      "page": "1562-1578",
+      "issued": {
+        "date-parts": [
+          [
+            2019
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1902.08647"
+    },
+    "version": ""
+  },
   "GL97": {
     "uri": "https://doi.org/10.1137/S0363012994275440",
     "citation": {
@@ -2526,6 +3644,60 @@
       "ISBN": "9780387949925"
     },
     "identifiers": {},
+    "version": ""
+  },
+  "GM11": {
+    "uri": "https://doi.org/10.1007/978-3-642-24412-4_16",
+    "citation": {
+      "id": "GM11",
+      "type": "paper-conference",
+      "title": "On Upper-Confidence Bound Policies for Switching Bandit Problems",
+      "author": [
+        {
+          "family": "Garivier",
+          "given": "Aurélien"
+        },
+        {
+          "family": "Moulines",
+          "given": "Eric"
+        }
+      ],
+      "container-title": "Algorithmic Learning Theory (ALT 2011)",
+      "collection-title": "Lecture Notes in Computer Science",
+      "editor": [
+        {
+          "family": "Kivinen",
+          "given": "Jyrki"
+        },
+        {
+          "family": "Szepesvári",
+          "given": "Csaba"
+        },
+        {
+          "family": "Ukkonen",
+          "given": "Esko"
+        },
+        {
+          "family": "Zeugmann",
+          "given": "Thomas"
+        }
+      ],
+      "volume": "6925",
+      "page": "174-188",
+      "publisher": "Springer",
+      "DOI": "10.1007/978-3-642-24412-4_16",
+      "issued": {
+        "date-parts": [
+          [
+            2011
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "0805.3415",
+      "doi": "10.1007/978-3-642-24412-4_16"
+    },
     "version": ""
   },
   "GMS19": {
@@ -2683,6 +3855,103 @@
     },
     "version": ""
   },
+  "GZ09": {
+    "uri": "https://doi.org/10.1214/08-AAP589",
+    "citation": {
+      "id": "GZ09",
+      "type": "article-journal",
+      "title": "Woodroofe's one-armed bandit problem revisited",
+      "author": [
+        {
+          "family": "Goldenshluger",
+          "given": "Alexander"
+        },
+        {
+          "family": "Zeevi",
+          "given": "Assaf"
+        }
+      ],
+      "container-title": "The Annals of Applied Probability",
+      "volume": "19",
+      "issue": "4",
+      "page": "1603-1633",
+      "publisher": "Institute of Mathematical Statistics",
+      "DOI": "10.1214/08-AAP589",
+      "issued": {
+        "date-parts": [
+          [
+            2009
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "0909.0119",
+      "doi": "10.1214/08-AAP589"
+    },
+    "version": ""
+  },
+  "GZ13": {
+    "uri": "https://doi.org/10.1287/11-SSY032",
+    "citation": {
+      "id": "GZ13",
+      "type": "article-journal",
+      "title": "A Linear Response Bandit Problem",
+      "author": [
+        {
+          "family": "Goldenshluger",
+          "given": "Alexander"
+        },
+        {
+          "family": "Zeevi",
+          "given": "Assaf"
+        }
+      ],
+      "container-title": "Stochastic Systems",
+      "volume": "3",
+      "issue": "1",
+      "page": "230-261",
+      "publisher": "INFORMS",
+      "DOI": "10.1287/11-SSY032",
+      "issued": {
+        "date-parts": [
+          [
+            2013
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1287/11-SSY032"
+    },
+    "version": ""
+  },
+  "Gol26": {
+    "uri": "https://arxiv.org/abs/2607.11635",
+    "citation": {
+      "id": "Gol26",
+      "type": "article",
+      "title": "Fundamental Limitations of Fixed-Budget Best-Arm Identification",
+      "author": [
+        {
+          "family": "Goldberger",
+          "given": "Motti"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2607.11635"
+    },
+    "version": "v1"
+  },
   "H60": {
     "uri": "https://doi.org/10.1214/aoms/1177705898",
     "citation": {
@@ -2739,6 +4008,85 @@
     "identifiers": {},
     "version": ""
   },
+  "HC25": {
+    "uri": "https://doi.org/10.52202/085713-2140",
+    "citation": {
+      "id": "HC25",
+      "type": "paper-conference",
+      "title": "A Near-optimal, Scalable and Parallelizable Framework for Stochastic Bandits Robust to Adversarial Corruptions and Beyond",
+      "author": [
+        {
+          "family": "Hu",
+          "given": "Zicheng"
+        },
+        {
+          "family": "Chen",
+          "given": "Cheng"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "volume": "38",
+      "page": "71092-71142",
+      "publisher": "Neural Information Processing Systems Foundation, Inc.",
+      "DOI": "10.52202/085713-2140",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2502.07514",
+      "doi": "10.52202/085713-2140"
+    },
+    "version": ""
+  },
+  "HGBV25": {
+    "uri": "https://doi.org/10.1109/tit.2026.3697339",
+    "citation": {
+      "id": "HGBV25",
+      "type": "article-journal",
+      "title": "Detection Augmented Bandit Procedures for Piecewise Stationary MABs: A Modular Approach",
+      "author": [
+        {
+          "family": "Huang",
+          "given": "Yu-Han"
+        },
+        {
+          "family": "Gerogiannis",
+          "given": "Argyrios"
+        },
+        {
+          "family": "Bose",
+          "given": "Subhonmesh"
+        },
+        {
+          "family": "Veeravalli",
+          "given": "Venugopal V."
+        }
+      ],
+      "container-title": "IEEE Transactions on Information Theory",
+      "volume": "72",
+      "issue": "9",
+      "page": "7031-7048",
+      "publisher": "IEEE",
+      "DOI": "10.1109/tit.2026.3697339",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2501.01291",
+      "doi": "10.1109/tit.2026.3697339"
+    },
+    "version": ""
+  },
   "HKZ24": {
     "uri": "https://arxiv.org/abs/2412.06126",
     "citation": {
@@ -2770,6 +4118,53 @@
     },
     "identifiers": {
       "arxiv": "2412.06126"
+    },
+    "version": ""
+  },
+  "HLS20": {
+    "uri": "https://proceedings.mlr.press/v108/hao20b.html",
+    "citation": {
+      "id": "HLS20",
+      "type": "paper-conference",
+      "title": "Adaptive Exploration in Linear Contextual Bandit",
+      "author": [
+        {
+          "family": "Hao",
+          "given": "Botao"
+        },
+        {
+          "family": "Lattimore",
+          "given": "Tor"
+        },
+        {
+          "family": "Szepesvari",
+          "given": "Csaba"
+        }
+      ],
+      "container-title": "Proceedings of the Twenty Third International Conference on Artificial Intelligence and Statistics",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Chiappa",
+          "given": "Silvia"
+        },
+        {
+          "family": "Calandra",
+          "given": "Roberto"
+        }
+      ],
+      "volume": "108",
+      "page": "3536-3545",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1910.06996"
     },
     "version": ""
   },
@@ -3004,6 +4399,153 @@
     },
     "identifiers": {
       "arxiv": "1903.07839"
+    },
+    "version": ""
+  },
+  "IQW25": {
+    "uri": "https://arxiv.org/abs/2506.05329",
+    "citation": {
+      "id": "IQW25",
+      "type": "article",
+      "title": "Admissibility of Completely Randomized Trials: A Large-Deviation Approach",
+      "author": [
+        {
+          "family": "Imbens",
+          "given": "Guido"
+        },
+        {
+          "family": "Qin",
+          "given": "Chao"
+        },
+        {
+          "family": "Wager",
+          "given": "Stefan"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      },
+      "note": "One-page abstract: Proceedings of the 26th ACM Conference on Economics and Computation (EC '25), p. 1153, 2025, DOI 10.1145/3736252.3742678"
+    },
+    "identifiers": {
+      "arxiv": "2506.05329"
+    },
+    "version": "v1"
+  },
+  "Ito21": {
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2021/hash/3d191ef6e236bd1b9bdb9ff4743c47fe-Abstract.html",
+    "citation": {
+      "id": "Ito21",
+      "type": "paper-conference",
+      "title": "On Optimal Robustness to Adversarial Corruption in Online Decision Problems",
+      "author": [
+        {
+          "family": "Ito",
+          "given": "Shinji"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "editor": [
+        {
+          "family": "Ranzato",
+          "given": "M."
+        },
+        {
+          "family": "Beygelzimer",
+          "given": "A."
+        },
+        {
+          "family": "Dauphin",
+          "given": "Y."
+        },
+        {
+          "family": "Liang",
+          "given": "P.S."
+        },
+        {
+          "family": "Wortman Vaughan",
+          "given": "J."
+        }
+      ],
+      "volume": "34",
+      "page": "7409-7420",
+      "publisher": "Curran Associates, Inc.",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2109.10963"
+    },
+    "version": ""
+  },
+  "JD23": {
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/d9b564716709357b4bccec9fc9ad04d2-Abstract-Conference.html",
+    "citation": {
+      "id": "JD23",
+      "type": "paper-conference",
+      "title": "Non-Asymptotic Analysis of a UCB-based Top Two Algorithm",
+      "author": [
+        {
+          "family": "Jourdan",
+          "given": "Marc"
+        },
+        {
+          "family": "Degenne",
+          "given": "Rémy"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "editor": [
+        {
+          "family": "Oh",
+          "given": "A."
+        },
+        {
+          "family": "Naumann",
+          "given": "T."
+        },
+        {
+          "family": "Globerson",
+          "given": "A."
+        },
+        {
+          "family": "Saenko",
+          "given": "K."
+        },
+        {
+          "family": "Hardt",
+          "given": "M."
+        },
+        {
+          "family": "Levine",
+          "given": "S."
+        }
+      ],
+      "volume": "36",
+      "page": "68980-69020",
+      "publisher": "Curran Associates, Inc.",
+      "DOI": "10.52202/075280-3019",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2210.05431",
+      "doi": "10.52202/075280-3019"
     },
     "version": ""
   },
@@ -3268,6 +4810,38 @@
     "identifiers": {},
     "version": ""
   },
+  "K18": {
+    "uri": "https://doi.org/10.1214/17-AOS1569",
+    "citation": {
+      "id": "K18",
+      "type": "article-journal",
+      "title": "On Bayesian index policies for sequential resource allocation",
+      "author": [
+        {
+          "family": "Kaufmann",
+          "given": "Emilie"
+        }
+      ],
+      "container-title": "The Annals of Statistics",
+      "volume": "46",
+      "issue": "2",
+      "page": "842-865",
+      "publisher": "Institute of Mathematical Statistics",
+      "DOI": "10.1214/17-AOS1569",
+      "issued": {
+        "date-parts": [
+          [
+            2018
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1601.01190",
+      "doi": "10.1214/17-AOS1569"
+    },
+    "version": ""
+  },
   "K95": {
     "uri": "https://doi.org/10.1007/978-1-4612-4190-4",
     "citation": {
@@ -3332,6 +4906,57 @@
     },
     "identifiers": {
       "arxiv": "1407.4443"
+    },
+    "version": ""
+  },
+  "KI25": {
+    "uri": "https://proceedings.mlr.press/v258/kato25a.html",
+    "citation": {
+      "id": "KI25",
+      "type": "paper-conference",
+      "title": "LC-Tsallis-INF: Generalized Best-of-Both-Worlds Linear Contextual Bandits",
+      "author": [
+        {
+          "family": "Kato",
+          "given": "Masahiro"
+        },
+        {
+          "family": "Ito",
+          "given": "Shinji"
+        }
+      ],
+      "container-title": "Proceedings of The 28th International Conference on Artificial Intelligence and Statistics",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Li",
+          "given": "Yingzhen"
+        },
+        {
+          "family": "Mandt",
+          "given": "Stephan"
+        },
+        {
+          "family": "Agrawal",
+          "given": "Shipra"
+        },
+        {
+          "family": "Khan",
+          "given": "Emtiyaz"
+        }
+      ],
+      "volume": "258",
+      "page": "3655-3663",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2403.03219"
     },
     "version": ""
   },
@@ -3747,6 +5372,46 @@
     },
     "version": ""
   },
+  "KSU19": {
+    "uri": "https://doi.org/10.1145/3299873",
+    "citation": {
+      "id": "KSU19",
+      "type": "article-journal",
+      "title": "Bandits and Experts in Metric Spaces",
+      "author": [
+        {
+          "family": "Kleinberg",
+          "given": "Robert"
+        },
+        {
+          "family": "Slivkins",
+          "given": "Aleksandrs"
+        },
+        {
+          "family": "Upfal",
+          "given": "Eli"
+        }
+      ],
+      "container-title": "Journal of the ACM",
+      "volume": "66",
+      "issue": "4",
+      "page": "1-77",
+      "publisher": "Association for Computing Machinery",
+      "DOI": "10.1145/3299873",
+      "issued": {
+        "date-parts": [
+          [
+            2019
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1312.1277",
+      "doi": "10.1145/3299873"
+    },
+    "version": ""
+  },
   "KT26": {
     "uri": "https://arxiv.org/abs/2602.20503",
     "citation": {
@@ -3774,6 +5439,71 @@
     },
     "identifiers": {
       "arxiv": "2602.20503"
+    },
+    "version": ""
+  },
+  "KTH22": {
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2022/hash/43c18853329c7504996b255252b6cb1f-Abstract-Conference.html",
+    "citation": {
+      "id": "KTH22",
+      "type": "paper-conference",
+      "title": "Minimax Optimal Algorithms for Fixed-Budget Best Arm Identification",
+      "author": [
+        {
+          "family": "Komiyama",
+          "given": "Junpei"
+        },
+        {
+          "family": "Tsuchiya",
+          "given": "Taira"
+        },
+        {
+          "family": "Honda",
+          "given": "Junya"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "editor": [
+        {
+          "family": "Koyejo",
+          "given": "S."
+        },
+        {
+          "family": "Mohamed",
+          "given": "S."
+        },
+        {
+          "family": "Agarwal",
+          "given": "A."
+        },
+        {
+          "family": "Belgrave",
+          "given": "D."
+        },
+        {
+          "family": "Cho",
+          "given": "K."
+        },
+        {
+          "family": "Oh",
+          "given": "A."
+        }
+      ],
+      "volume": "35",
+      "page": "10393-10404",
+      "publisher": "Curran Associates, Inc.",
+      "DOI": "10.52202/068431-0755",
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2206.04646",
+      "doi": "10.52202/068431-0755"
     },
     "version": ""
   },
@@ -4198,6 +5928,49 @@
     },
     "version": ""
   },
+  "L16": {
+    "uri": "https://proceedings.mlr.press/v49/lattimore16.html",
+    "citation": {
+      "id": "L16",
+      "type": "paper-conference",
+      "title": "Regret Analysis of the Finite-Horizon Gittins Index Strategy for Multi-Armed Bandits",
+      "author": [
+        {
+          "family": "Lattimore",
+          "given": "Tor"
+        }
+      ],
+      "container-title": "29th Annual Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Feldman",
+          "given": "Vitaly"
+        },
+        {
+          "family": "Rakhlin",
+          "given": "Alexander"
+        },
+        {
+          "family": "Shamir",
+          "given": "Ohad"
+        }
+      ],
+      "volume": "49",
+      "page": "1214-1245",
+      "issued": {
+        "date-parts": [
+          [
+            2016
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1511.06014"
+    },
+    "version": ""
+  },
   "L17": {
     "uri": "https://arxiv.org/abs/1703.08937",
     "citation": {
@@ -4248,6 +6021,43 @@
         ]
       },
       "issue": "20"
+    },
+    "identifiers": {},
+    "version": ""
+  },
+  "L23": {
+    "uri": "https://proceedings.mlr.press/v195/lattimore23b.html",
+    "citation": {
+      "id": "L23",
+      "type": "paper-conference",
+      "title": "A Lower Bound for Linear and Kernel Regression with Adaptive Covariates",
+      "author": [
+        {
+          "family": "Lattimore",
+          "given": "Tor"
+        }
+      ],
+      "container-title": "Proceedings of Thirty Sixth Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Neu",
+          "given": "Gergely"
+        },
+        {
+          "family": "Rosasco",
+          "given": "Lorenzo"
+        }
+      ],
+      "volume": "195",
+      "page": "2095-2113",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
     },
     "identifiers": {},
     "version": ""
@@ -4320,6 +6130,61 @@
     },
     "version": ""
   },
+  "LLWZ21": {
+    "uri": "https://proceedings.mlr.press/v139/lee21h.html",
+    "citation": {
+      "id": "LLWZ21",
+      "type": "paper-conference",
+      "title": "Achieving Near Instance-Optimality and Minimax-Optimality in Stochastic and Adversarial Linear Bandits Simultaneously",
+      "author": [
+        {
+          "family": "Lee",
+          "given": "Chung-Wei"
+        },
+        {
+          "family": "Luo",
+          "given": "Haipeng"
+        },
+        {
+          "family": "Wei",
+          "given": "Chen-Yu"
+        },
+        {
+          "family": "Zhang",
+          "given": "Mengxiao"
+        },
+        {
+          "family": "Zhang",
+          "given": "Xiaojin"
+        }
+      ],
+      "container-title": "Proceedings of the 38th International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Meila",
+          "given": "Marina"
+        },
+        {
+          "family": "Zhang",
+          "given": "Tong"
+        }
+      ],
+      "volume": "139",
+      "page": "6142-6151",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2102.05858"
+    },
+    "version": ""
+  },
   "LML": {
     "uri": "https://github.com/LeanMachineLearning/LML",
     "citation": {
@@ -4330,6 +6195,44 @@
     },
     "identifiers": {},
     "version": "commit efbe5d2 (efbe5d25120c34fd5c9aa3b8b6971b4f2d4028af, 2026-11-03)"
+  },
+  "LMP18": {
+    "uri": "https://doi.org/10.1145/3188745.3188918",
+    "citation": {
+      "id": "LMP18",
+      "type": "paper-conference",
+      "title": "Stochastic bandits robust to adversarial corruptions",
+      "author": [
+        {
+          "family": "Lykouris",
+          "given": "Thodoris"
+        },
+        {
+          "family": "Mirrokni",
+          "given": "Vahab"
+        },
+        {
+          "family": "Paes Leme",
+          "given": "Renato"
+        }
+      ],
+      "container-title": "Proceedings of the 50th Annual ACM SIGACT Symposium on Theory of Computing",
+      "page": "114-122",
+      "publisher": "ACM",
+      "DOI": "10.1145/3188745.3188918",
+      "issued": {
+        "date-parts": [
+          [
+            2018
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1803.09353",
+      "doi": "10.1145/3188745.3188918"
+    },
+    "version": ""
   },
   "LR85": {
     "uri": "https://doi.org/10.1016/0196-8858(85)90002-8",
@@ -4519,6 +6422,46 @@
       "arxiv": "2609.22690"
     },
     "version": "v1"
+  },
+  "LYN21": {
+    "uri": "https://doi.org/10.1214/21-EJS1909",
+    "citation": {
+      "id": "LYN21",
+      "type": "article-journal",
+      "title": "Regret lower bound and optimal algorithm for high-dimensional contextual linear bandit",
+      "author": [
+        {
+          "family": "Li",
+          "given": "Ke"
+        },
+        {
+          "family": "Yang",
+          "given": "Yun"
+        },
+        {
+          "family": "Narisetty",
+          "given": "Naveen N."
+        }
+      ],
+      "container-title": "Electronic Journal of Statistics",
+      "volume": "15",
+      "issue": "2",
+      "page": "5652-5695",
+      "publisher": "Institute of Mathematical Statistics",
+      "DOI": "10.1214/21-EJS1909",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2109.11612",
+      "doi": "10.1214/21-EJS1909"
+    },
+    "version": ""
   },
   "Lai87": {
     "uri": "https://doi.org/10.1214/aos/1176350495",
@@ -4817,6 +6760,88 @@
     },
     "identifiers": {
       "arxiv": "1702.07211"
+    },
+    "version": ""
+  },
+  "MRT09": {
+    "uri": "https://doi.org/10.1109/TAC.2009.2031725",
+    "citation": {
+      "id": "MRT09",
+      "type": "article-journal",
+      "title": "A Structured Multiarmed Bandit Problem and the Greedy Policy",
+      "author": [
+        {
+          "family": "Mersereau",
+          "given": "A.J."
+        },
+        {
+          "family": "Rusmevichientong",
+          "given": "P."
+        },
+        {
+          "family": "Tsitsiklis",
+          "given": "J.N."
+        }
+      ],
+      "container-title": "IEEE Transactions on Automatic Control",
+      "volume": "54",
+      "issue": "12",
+      "page": "2787-2802",
+      "publisher": "IEEE",
+      "DOI": "10.1109/TAC.2009.2031725",
+      "issued": {
+        "date-parts": [
+          [
+            2009
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1109/TAC.2009.2031725"
+    },
+    "version": ""
+  },
+  "MS21": {
+    "uri": "https://proceedings.mlr.press/v134/masoudian21a.html",
+    "citation": {
+      "id": "MS21",
+      "type": "paper-conference",
+      "title": "Improved Analysis of the Tsallis-INF Algorithm in Stochastically Constrained Adversarial Bandits and Stochastic Bandits with Adversarial Corruptions",
+      "author": [
+        {
+          "family": "Masoudian",
+          "given": "Saeed"
+        },
+        {
+          "family": "Seldin",
+          "given": "Yevgeny"
+        }
+      ],
+      "container-title": "Proceedings of Thirty Fourth Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Belkin",
+          "given": "Mikhail"
+        },
+        {
+          "family": "Kpotufe",
+          "given": "Samory"
+        }
+      ],
+      "volume": "134",
+      "page": "3330-3350",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2103.12487"
     },
     "version": ""
   },
@@ -5241,6 +7266,72 @@
     },
     "version": ""
   },
+  "PP26": {
+    "uri": "https://arxiv.org/abs/2605.29748",
+    "citation": {
+      "id": "PP26",
+      "type": "article",
+      "title": "Instance-dependent Stochastic Lipschitz bandit",
+      "author": [
+        {
+          "family": "Potfer",
+          "given": "Marius"
+        },
+        {
+          "family": "Perchet",
+          "given": "Vianney"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2605.29748"
+    },
+    "version": "v2"
+  },
+  "PR13": {
+    "uri": "https://doi.org/10.1214/13-AOS1101",
+    "citation": {
+      "id": "PR13",
+      "type": "article-journal",
+      "title": "The multi-armed bandit problem with covariates",
+      "author": [
+        {
+          "family": "Perchet",
+          "given": "Vianney"
+        },
+        {
+          "family": "Rigollet",
+          "given": "Philippe"
+        }
+      ],
+      "container-title": "The Annals of Statistics",
+      "volume": "41",
+      "issue": "2",
+      "page": "693-721",
+      "publisher": "Institute of Mathematical Statistics",
+      "DOI": "10.1214/13-AOS1101",
+      "issued": {
+        "date-parts": [
+          [
+            2013
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1110.6084",
+      "doi": "10.1214/13-AOS1101"
+    },
+    "version": ""
+  },
   "PRCS16": {
     "uri": "https://doi.org/10.1214/15-AOS1381",
     "citation": {
@@ -5315,6 +7406,61 @@
     },
     "version": ""
   },
+  "PTRL21": {
+    "uri": "https://proceedings.mlr.press/v139/papini21a.html",
+    "citation": {
+      "id": "PTRL21",
+      "type": "paper-conference",
+      "title": "Leveraging Good Representations in Linear Contextual Bandits",
+      "author": [
+        {
+          "family": "Papini",
+          "given": "Matteo"
+        },
+        {
+          "family": "Tirinzoni",
+          "given": "Andrea"
+        },
+        {
+          "family": "Restelli",
+          "given": "Marcello"
+        },
+        {
+          "family": "Lazaric",
+          "given": "Alessandro"
+        },
+        {
+          "family": "Pirotta",
+          "given": "Matteo"
+        }
+      ],
+      "container-title": "Proceedings of the 38th International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Meila",
+          "given": "Marina"
+        },
+        {
+          "family": "Zhang",
+          "given": "Tong"
+        }
+      ],
+      "volume": "139",
+      "page": "8371-8380",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2104.03781"
+    },
+    "version": ""
+  },
   "Pol78": {
     "uri": "https://doi.org/10.1214/aos/1176344264",
     "citation": {
@@ -5372,6 +7518,45 @@
     },
     "identifiers": {
       "arxiv": "2611.17500"
+    },
+    "version": ""
+  },
+  "Qin22": {
+    "uri": "https://proceedings.mlr.press/v178/open-problem-qin22a.html",
+    "citation": {
+      "id": "Qin22",
+      "type": "paper-conference",
+      "title": "Open Problem: Optimal Best Arm Identification with Fixed-Budget",
+      "author": [
+        {
+          "family": "Qin",
+          "given": "Chao"
+        }
+      ],
+      "container-title": "Proceedings of Thirty Fifth Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Loh",
+          "given": "Po-Ling"
+        },
+        {
+          "family": "Raginsky",
+          "given": "Maxim"
+        }
+      ],
+      "volume": "178",
+      "page": "5650-5654",
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2303.00950"
     },
     "version": ""
   },
@@ -5540,6 +7725,111 @@
     },
     "identifiers": {
       "doi": "10.1214/aoms/1177696787"
+    },
+    "version": ""
+  },
+  "RT10": {
+    "uri": "https://doi.org/10.1287/moor.1100.0446",
+    "citation": {
+      "id": "RT10",
+      "type": "article-journal",
+      "title": "Linearly Parameterized Bandits",
+      "author": [
+        {
+          "family": "Rusmevichientong",
+          "given": "Paat"
+        },
+        {
+          "family": "Tsitsiklis",
+          "given": "John N."
+        }
+      ],
+      "container-title": "Mathematics of Operations Research",
+      "volume": "35",
+      "issue": "2",
+      "page": "395-411",
+      "publisher": "INFORMS",
+      "DOI": "10.1287/moor.1100.0446",
+      "issued": {
+        "date-parts": [
+          [
+            2010
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "0812.3465",
+      "doi": "10.1287/moor.1100.0446"
+    },
+    "version": ""
+  },
+  "RV14": {
+    "uri": "https://doi.org/10.1287/moor.2014.0650",
+    "citation": {
+      "id": "RV14",
+      "type": "article-journal",
+      "title": "Learning to Optimize via Posterior Sampling",
+      "author": [
+        {
+          "family": "Russo",
+          "given": "Daniel"
+        },
+        {
+          "family": "Van Roy",
+          "given": "Benjamin"
+        }
+      ],
+      "container-title": "Mathematics of Operations Research",
+      "volume": "39",
+      "issue": "4",
+      "page": "1221-1243",
+      "publisher": "INFORMS",
+      "DOI": "10.1287/moor.2014.0650",
+      "issued": {
+        "date-parts": [
+          [
+            2014
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1301.2609",
+      "doi": "10.1287/moor.2014.0650"
+    },
+    "version": ""
+  },
+  "RV16": {
+    "uri": "https://www.jmlr.org/papers/v17/14-087.html",
+    "citation": {
+      "id": "RV16",
+      "type": "article-journal",
+      "title": "An Information-Theoretic Analysis of Thompson Sampling",
+      "author": [
+        {
+          "family": "Russo",
+          "given": "Daniel"
+        },
+        {
+          "family": "Van Roy",
+          "given": "Benjamin"
+        }
+      ],
+      "container-title": "Journal of Machine Learning Research",
+      "volume": "17",
+      "issue": "68",
+      "page": "1-30",
+      "issued": {
+        "date-parts": [
+          [
+            2016
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1403.5341"
     },
     "version": ""
   },
@@ -5860,6 +8150,155 @@
     "identifiers": {},
     "version": ""
   },
+  "SJ22": {
+    "uri": "https://proceedings.mlr.press/v162/shekhar22a.html",
+    "citation": {
+      "id": "SJ22",
+      "type": "paper-conference",
+      "title": "Instance Dependent Regret Analysis of Kernelized Bandits",
+      "author": [
+        {
+          "family": "Shekhar",
+          "given": "Shubhanshu"
+        },
+        {
+          "family": "Javidi",
+          "given": "Tara"
+        }
+      ],
+      "container-title": "Proceedings of the 39th International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Chaudhuri",
+          "given": "Kamalika"
+        },
+        {
+          "family": "Jegelka",
+          "given": "Stefanie"
+        },
+        {
+          "family": "Song",
+          "given": "Le"
+        },
+        {
+          "family": "Szepesvari",
+          "given": "Csaba"
+        },
+        {
+          "family": "Niu",
+          "given": "Gang"
+        },
+        {
+          "family": "Sabato",
+          "given": "Sivan"
+        }
+      ],
+      "volume": "162",
+      "page": "19747-19772",
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2203.06297"
+    },
+    "version": ""
+  },
+  "SJR17": {
+    "uri": "https://proceedings.mlr.press/v65/simchowitz17a.html",
+    "citation": {
+      "id": "SJR17",
+      "type": "paper-conference",
+      "title": "The Simulator: Understanding Adaptive Sampling in the Moderate-Confidence Regime",
+      "author": [
+        {
+          "family": "Simchowitz",
+          "given": "Max"
+        },
+        {
+          "family": "Jamieson",
+          "given": "Kevin"
+        },
+        {
+          "family": "Recht",
+          "given": "Benjamin"
+        }
+      ],
+      "container-title": "Proceedings of the 2017 Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Kale",
+          "given": "Satyen"
+        },
+        {
+          "family": "Shamir",
+          "given": "Ohad"
+        }
+      ],
+      "volume": "65",
+      "page": "1794-1834",
+      "issued": {
+        "date-parts": [
+          [
+            2017
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1702.05186"
+    },
+    "version": ""
+  },
+  "SK22": {
+    "uri": "https://proceedings.mlr.press/v178/suk22a.html",
+    "citation": {
+      "id": "SK22",
+      "type": "paper-conference",
+      "title": "Tracking Most Significant Arm Switches in Bandits",
+      "author": [
+        {
+          "family": "Suk",
+          "given": "Joe"
+        },
+        {
+          "family": "Kpotufe",
+          "given": "Samory"
+        }
+      ],
+      "container-title": "Proceedings of Thirty Fifth Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Loh",
+          "given": "Po-Ling"
+        },
+        {
+          "family": "Raginsky",
+          "given": "Maxim"
+        }
+      ],
+      "volume": "178",
+      "page": "2160-2182",
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2112.13838"
+    },
+    "version": ""
+  },
   "SS07": {
     "uri": "https://doi.org/10.1007/978-0-387-34675-5",
     "citation": {
@@ -5974,6 +8413,101 @@
     },
     "identifiers": {
       "doi": "10.1525/9780520313880-017"
+    },
+    "version": ""
+  },
+  "Suk24": {
+    "uri": "https://doi.org/10.1137/24M167651X",
+    "citation": {
+      "id": "Suk24",
+      "type": "article-journal",
+      "title": "Adaptive Smooth Nonstationary Bandits",
+      "author": [
+        {
+          "family": "Suk",
+          "given": "Joe"
+        }
+      ],
+      "container-title": "SIAM Journal on Mathematics of Data Science",
+      "volume": "7",
+      "issue": "3",
+      "page": "1265-1291",
+      "publisher": "Society for Industrial and Applied Mathematics",
+      "DOI": "10.1137/24M167651X",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2407.08654",
+      "doi": "10.1137/24M167651X"
+    },
+    "version": ""
+  },
+  "TPRL20": {
+    "uri": "https://proceedings.neurips.cc/paper/2020/hash/0f34314d2dd0c1b9311cb8f40eb4f255-Abstract.html",
+    "citation": {
+      "id": "TPRL20",
+      "type": "paper-conference",
+      "title": "An Asymptotically Optimal Primal-Dual Incremental Algorithm for Contextual Linear Bandits",
+      "author": [
+        {
+          "family": "Tirinzoni",
+          "given": "Andrea"
+        },
+        {
+          "family": "Pirotta",
+          "given": "Matteo"
+        },
+        {
+          "family": "Restelli",
+          "given": "Marcello"
+        },
+        {
+          "family": "Lazaric",
+          "given": "Alessandro"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "editor": [
+        {
+          "family": "Larochelle",
+          "given": "H."
+        },
+        {
+          "family": "Ranzato",
+          "given": "M."
+        },
+        {
+          "family": "Hadsell",
+          "given": "R."
+        },
+        {
+          "family": "Balcan",
+          "given": "M.F."
+        },
+        {
+          "family": "Lin",
+          "given": "H."
+        }
+      ],
+      "volume": "33",
+      "page": "1417-1427",
+      "publisher": "Curran Associates, Inc.",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2010.12247"
     },
     "version": ""
   },
@@ -6157,6 +8691,159 @@
     "identifiers": {},
     "version": ""
   },
+  "WAP24": {
+    "uri": "https://proceedings.mlr.press/v235/wang24c.html",
+    "citation": {
+      "id": "WAP24",
+      "type": "paper-conference",
+      "title": "On Universally Optimal Algorithms for A/B Testing",
+      "author": [
+        {
+          "family": "Wang",
+          "given": "Po-An"
+        },
+        {
+          "family": "Ariu",
+          "given": "Kaito"
+        },
+        {
+          "family": "Proutiere",
+          "given": "Alexandre"
+        }
+      ],
+      "container-title": "Proceedings of the 41st International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Salakhutdinov",
+          "given": "Ruslan"
+        },
+        {
+          "family": "Kolter",
+          "given": "Zico"
+        },
+        {
+          "family": "Heller",
+          "given": "Katherine"
+        },
+        {
+          "family": "Weller",
+          "given": "Adrian"
+        },
+        {
+          "family": "Oliver",
+          "given": "Nuria"
+        },
+        {
+          "family": "Scarlett",
+          "given": "Jonathan"
+        },
+        {
+          "family": "Berkenkamp",
+          "given": "Felix"
+        }
+      ],
+      "volume": "235",
+      "page": "50065-50091",
+      "issued": {
+        "date-parts": [
+          [
+            2024
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2308.12000"
+    },
+    "version": ""
+  },
+  "WF23": {
+    "uri": "https://proceedings.mlr.press/v195/wagenmaker23a.html",
+    "citation": {
+      "id": "WF23",
+      "type": "paper-conference",
+      "title": "Instance-Optimality in Interactive Decision Making: Toward a Non-Asymptotic Theory",
+      "author": [
+        {
+          "family": "Wagenmaker",
+          "given": "Andrew J."
+        },
+        {
+          "family": "Foster",
+          "given": "Dylan J."
+        }
+      ],
+      "container-title": "Proceedings of Thirty Sixth Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Neu",
+          "given": "Gergely"
+        },
+        {
+          "family": "Rosasco",
+          "given": "Lorenzo"
+        }
+      ],
+      "volume": "195",
+      "page": "1322-1472",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2304.12466"
+    },
+    "version": ""
+  },
+  "WL21": {
+    "uri": "https://proceedings.mlr.press/v134/wei21b.html",
+    "citation": {
+      "id": "WL21",
+      "type": "paper-conference",
+      "title": "Non-stationary Reinforcement Learning without Prior Knowledge: an Optimal Black-box Approach",
+      "author": [
+        {
+          "family": "Wei",
+          "given": "Chen-Yu"
+        },
+        {
+          "family": "Luo",
+          "given": "Haipeng"
+        }
+      ],
+      "container-title": "Proceedings of Thirty Fourth Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Belkin",
+          "given": "Mikhail"
+        },
+        {
+          "family": "Kpotufe",
+          "given": "Samory"
+        }
+      ],
+      "volume": "134",
+      "page": "4300-4354",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2102.05406"
+    },
+    "version": ""
+  },
   "WSR24": {
     "uri": "https://doi.org/10.1093/jrsssb/qkad009",
     "citation": {
@@ -6190,6 +8877,109 @@
       "arxiv": "2010.09686"
     },
     "version": "v7"
+  },
+  "WTP21": {
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2021/hash/2dffbc474aa176b6dc957938c15d0c8b-Abstract.html",
+    "citation": {
+      "id": "WTP21",
+      "type": "paper-conference",
+      "title": "Fast Pure Exploration via Frank-Wolfe",
+      "author": [
+        {
+          "family": "Wang",
+          "given": "Po-An"
+        },
+        {
+          "family": "Tzeng",
+          "given": "Ruo-Chun"
+        },
+        {
+          "family": "Proutiere",
+          "given": "Alexandre"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "editor": [
+        {
+          "family": "Ranzato",
+          "given": "M."
+        },
+        {
+          "family": "Beygelzimer",
+          "given": "A."
+        },
+        {
+          "family": "Dauphin",
+          "given": "Y."
+        },
+        {
+          "family": "Liang",
+          "given": "P.S."
+        },
+        {
+          "family": "Wortman Vaughan",
+          "given": "J."
+        }
+      ],
+      "volume": "34",
+      "page": "5810-5821",
+      "publisher": "Curran Associates, Inc.",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
+  "WZLL24": {
+    "uri": "https://openreview.net/forum?id=vOFx8HDcvF",
+    "citation": {
+      "id": "WZLL24",
+      "type": "paper-conference",
+      "title": "Stochastic Bandits Robust to Adversarial Attacks",
+      "author": [
+        {
+          "family": "Wang",
+          "given": "Xuchuang"
+        },
+        {
+          "family": "Liu",
+          "given": "Maoli"
+        },
+        {
+          "family": "Zuo",
+          "given": "Jinhang"
+        },
+        {
+          "family": "Liu",
+          "given": "Xutong"
+        },
+        {
+          "family": "Lui",
+          "given": "John C.S."
+        },
+        {
+          "family": "Hajiesmaili",
+          "given": "Mohammad"
+        }
+      ],
+      "container-title": "The Thirteenth International Conference on Learning Representations",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2408.08859"
+    },
+    "version": ""
   },
   "YTC25": {
     "uri": "https://arxiv.org/abs/2505.23165",
@@ -6226,6 +9016,87 @@
     },
     "version": "v1"
   },
+  "YZZ26": {
+    "uri": "https://arxiv.org/abs/2609.13703",
+    "citation": {
+      "id": "YZZ26",
+      "type": "article",
+      "title": "Gap Entropy and Almost Instance-Wise Optimal Best-Arm Identification",
+      "author": [
+        {
+          "family": "Yao",
+          "given": "Jiarui"
+        },
+        {
+          "family": "Zhao",
+          "given": "Jiaxi"
+        },
+        {
+          "family": "Zhou",
+          "given": "Xiangxin"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2609.13703"
+    },
+    "version": "v1"
+  },
+  "ZHC25": {
+    "uri": "https://proceedings.mlr.press/v291/zhang25b.html",
+    "citation": {
+      "id": "ZHC25",
+      "type": "paper-conference",
+      "title": "Linear Bandits on Ellipsoids: Minimax Optimal Algorithms",
+      "author": [
+        {
+          "family": "Zhang",
+          "given": "Raymond"
+        },
+        {
+          "family": "Hadiji",
+          "given": "Hédi"
+        },
+        {
+          "family": "Combes",
+          "given": "Richard"
+        }
+      ],
+      "container-title": "Proceedings of Thirty Eighth Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Haghtalab",
+          "given": "Nika"
+        },
+        {
+          "family": "Moitra",
+          "given": "Ankur"
+        }
+      ],
+      "volume": "291",
+      "page": "6016-6040",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2502.17175"
+    },
+    "version": ""
+  },
   "ZL19": {
     "uri": "https://proceedings.neurips.cc/paper_files/paper/2019/hash/92cf3f7ef90630755b955924254e6ec4-Abstract.html",
     "citation": {
@@ -6257,5 +9128,172 @@
       "arxiv": "1905.11817"
     },
     "version": ""
+  },
+  "ZM24": {
+    "uri": "https://arxiv.org/abs/2405.06480",
+    "citation": {
+      "id": "ZM24",
+      "type": "article",
+      "title": "Incentive-compatible Bandits: Importance Weighting No More",
+      "author": [
+        {
+          "family": "Zimmert",
+          "given": "Julian"
+        },
+        {
+          "family": "Marinov",
+          "given": "Teodor V."
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2024
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2405.06480"
+    },
+    "version": "v1"
+  },
+  "ZS21": {
+    "uri": "https://jmlr.org/papers/v22/19-753.html",
+    "citation": {
+      "id": "ZS21",
+      "type": "article-journal",
+      "title": "Tsallis-INF: An Optimal Algorithm for Stochastic and Adversarial Bandits",
+      "author": [
+        {
+          "family": "Zimmert",
+          "given": "Julian"
+        },
+        {
+          "family": "Seldin",
+          "given": "Yevgeny"
+        }
+      ],
+      "container-title": "Journal of Machine Learning Research",
+      "volume": "22",
+      "issue": "28",
+      "page": "1-49",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1807.07623"
+    },
+    "version": ""
+  },
+  "ZWVL20": {
+    "uri": "https://doi.org/10.1609/aaai.v34i04.6176",
+    "citation": {
+      "id": "ZWVL20",
+      "type": "paper-conference",
+      "title": "A Near-Optimal Change-Detection Based Algorithm for Piecewise-Stationary Combinatorial Semi-Bandits",
+      "author": [
+        {
+          "family": "Zhou",
+          "given": "Huozhi"
+        },
+        {
+          "family": "Wang",
+          "given": "Lingda"
+        },
+        {
+          "family": "Varshney",
+          "given": "Lav R."
+        },
+        {
+          "family": "Lim",
+          "given": "Ee-Peng"
+        }
+      ],
+      "container-title": "Proceedings of the AAAI Conference on Artificial Intelligence",
+      "volume": "34",
+      "issue": "04",
+      "page": "6933-6940",
+      "publisher": "Association for the Advancement of Artificial Intelligence",
+      "DOI": "10.1609/aaai.v34i04.6176",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1908.10402",
+      "doi": "10.1609/aaai.v34i04.6176"
+    },
+    "version": ""
+  },
+  "ZZX26": {
+    "uri": "https://arxiv.org/abs/2603.18514",
+    "citation": {
+      "id": "ZZX26",
+      "type": "article",
+      "title": "On the Peril of (Even a Little) Nonstationarity in Satisficing Regret Minimization",
+      "author": [
+        {
+          "family": "Zhang",
+          "given": "Yixuan"
+        },
+        {
+          "family": "Zhu",
+          "given": "Ruihao"
+        },
+        {
+          "family": "Xie",
+          "given": "Qiaomin"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2603.18514"
+    },
+    "version": "v2"
+  },
+  "Zha26": {
+    "uri": "https://arxiv.org/abs/2610.39457",
+    "citation": {
+      "id": "Zha26",
+      "type": "article",
+      "title": "Achieving Minimax-Optimal First-Order and Best-of-Both-Worlds Regret Simultaneously in Multi-Armed Bandits",
+      "author": [
+        {
+          "family": "Zhang",
+          "given": "Mengxiao"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2610.39457"
+    },
+    "version": "v1"
   }
 }
