@@ -27,6 +27,7 @@ public import Incognita.BatchedBandits.HY.Ranks
 public import Incognita.BatchedBandits.HY.Ranks.XOne
 public import Incognita.BatchedBandits.HY.Run
 public import Incognita.BatchedBandits.HY.Structure
+public import Incognita.BatchedBandits.HY.XOne
 public import Incognita.BatchedBandits.HY.XSup
 public import Incognita.BatchedBandits.HY.XSup.BlockNet
 public import Incognita.BatchedBandits.HY.XSup.Nets
@@ -60,6 +61,7 @@ public import Incognita.ForMathlib.Probability.ProductMeasure
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Martingale
 public import Incognita.P000.InfoModel
 public import Incognita.P000.LowerBound
+public import Incognita.P000.UpperBound
 public import Incognita.P000.Witnesses
 public import Incognita.P002.Criteria
 public import Incognita.P002.NoGain
