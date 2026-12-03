@@ -61,8 +61,8 @@ lift the certification of every paper built on them (AGENTS.md sections 5.6 and 
    `- Frozen statement: Incognita.Statements.<prefix>.<name>`), with the proof of
    `Incognita.<prefix>.<name>_false : ¬ T` when the statement is false, and then its marker
    `catalogue/results/<prefix>-<name>.toml` (the frozen statement's name, not `_false`) with the
-   line `status = "refuted"`. Entries make the paper disputed: such a pull request is merged by the
-   owner.
+   line `status = "refuted"`. Entries make the paper disputed; the loop merges such a pull request
+   after review like any other (category `corrections`, owner 2026-12-01), then runs `revise`.
 8. **Checks**, once, at the end: `scripts/check-build.sh Incognita --no-sorry`,
    `lake exe audit --check`, `lake lint`, `lake exe mk_all --check --lib Incognita`, and
    `scripts/build.sh Exploration` if you touched it.
@@ -86,7 +86,11 @@ definition, and each new lemma outside `Incognita/<prefix>/`, with the closest d
 Then the section `## Paper issues` (AGENTS.md §6.6): `None.`, or one row per issue of the paper or of
 its formalisation that the proof met (a missing hypothesis, a step of the paper's proof that fails and
 that your proof goes around, a degenerate case…), with its type and how it was handled. Never omit
-an issue: it is how the library measures what formalisation finds.
+an issue: it is how the library measures what formalisation finds. An issue of the paper (Where
+`paper`), other than an ambiguity, gets its `E<k>` in `errata.md` in this pull request, even when your
+proof goes around it and no statement changes (then no `- Frozen statement:` line: the frozen statement
+goes under `- Evidence:`; AGENTS.md §6.6, owner 2026-12-03): the paper is then
+revised; never leave it to a question to the owner.
 
 ## Do not
 

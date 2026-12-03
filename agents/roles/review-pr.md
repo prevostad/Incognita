@@ -43,7 +43,9 @@ head; `AGENTS.md`.
   - **`## Paper issues`** (AGENTS.md §6.6) is present: `None.` or typed rows. If the proof visibly
     departs from the paper's argument at a step because that step fails (an extra hypothesis, a
     different route around an unjustified step), the section must say so: a missing or incomplete
-    section is `request_changes`;
+    section is `request_changes`; so is a row with Where `paper`, other than an `ambiguity`, without
+    its entry `E<k>` in `errata.md` (AGENTS.md §6.6, owner 2026-12-03: ask for the erratum, never
+    for a decision of the owner);
   - not checked (AGENTS.md §6.8, owner 2026-11-23): the truth of intermediate lemmas, docstrings,
     generality; rows of `blueprint.md` and `formalisation.tex` (optional) only if they name Lean
     declarations that do not exist;

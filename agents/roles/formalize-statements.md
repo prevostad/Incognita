@@ -126,7 +126,11 @@ definition, and each new lemma outside `Incognita/<prefix>/`, with the closest d
 Then the section `## Paper issues` (AGENTS.md §6.6): `None.`, or one row per issue that stating the
 paper in Lean revealed (a hypothesis the statement needs but does not have, a degenerate case where it
 fails or says nothing, an ambiguity, a wrong constant), with its type, `paper` or `formalisation`, and
-how it was handled (`SC<n>`, `E<k>`, a question to the owner). Never omit an issue.
+how it was handled (`SC<n>` or `E<k>`). An issue of the paper (Where `paper`), other than an ambiguity,
+always gets its `E<k>` in this pull request, even when no use is affected and your frozen statement
+already carries the fix (then the entry names it under `- Evidence:`, with no `- Frozen statement:`
+line): never a question to the owner instead (AGENTS.md §6.6, owner 2026-12-03); an
+`Ask-owner:` line is only for an ambiguity. Never omit an issue.
 
 ## Do not
 

@@ -781,7 +781,21 @@ row per issue,
   the Lean proves it another way), `ambiguity` (the paper admits two readings).
 - **Where**: `paper` (the paper is wrong or incomplete) or `formalisation` (the Lean said something
   else than the paper: a statement correction of case (a) below).
-- **How handled**: the entry it led to (`SC<n>`, `E<k>`, a refutation) or how the proof went around it.
+- **How handled**: the entry it led to (`SC<n>`, `E<k>`, a refutation), and how the proof went around
+  it if it did (for an issue of the paper, that comes with its `E<k>`, never instead of it).
+
+**An error of the paper is always an erratum** (owner, 2026-12-03: an error that formalisation reveals
+sends the paper back to revision; it needs no decision of the owner). A row whose Where is `paper`
+and whose Type is `false statement`, `missing hypothesis`, `degenerate case` (one where the statement
+as printed fails), `wrong constant` or `proof gap` gets an entry `E<k>` in `errata.md` (case (b)
+below), written in the same pull request by the agent who found it, even when no use of the result
+in the paper is affected and even when the frozen statement already carries the fix; its How handled
+column names that entry. When the frozen statement is already right (it carries the fix), the entry
+names it on its `- Evidence:` line and has **no** `- Frozen statement:` line: that line names a frozen
+statement to replace, and one resolved without a replacement is reported as a bad resolution
+(`certify.py`). Only an `ambiguity` (the paper admits two readings and nothing in it says
+which is meant) may be handled by an `Ask-owner:` line instead. A reviewer who sees such a row
+without its erratum asks for it (`request_changes`, §6.8).
 A proof that departs from the paper's argument because that argument fails is a `proof gap`, even
 when no statement changes; a departure for convenience only is not an issue. The reviewer checks the
 section (§6.8); `scripts/stats.py` counts it (Statistics page).
