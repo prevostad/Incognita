@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsConsistentOn"
+module = "Incognita.TransferBandits.DriftSets"
+roadmap = "TransferBandits"
+paper = "P008-transfer-lower-bound"
+label = "def:class"
+meaning = "The consistency class C(I) of transfer learners on an arbitrary set I of transfer instances: for every pair in I, every source strategy, every suboptimal arm a and every c > 0, E[N_a(T)] / T^c -> 0."
+conventions = "Source strategies indexed by all T : N; on meanBand L it agrees definitionally with IsConsistent L of P003."
+source = "[INC-P008, def:class]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.isConsistentOn_meanBand_iff"]
+exclusion = ["Incognita.TransferBandits.not_isConsistentOn_constArm"]
+non_vacuity = ["Incognita.P008.lower_bound_lt_satisfiable", "Incognita.P008.lower_bound_gt_satisfiable", "Incognita.P008.lower_bound_eq_satisfiable", "Incognita.P008.lower_bound_concentrated_satisfiable", "Incognita.P008.drift_classes_satisfiable"]

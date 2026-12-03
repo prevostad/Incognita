@@ -143,3 +143,11 @@ public import Statements.P007.ucb_isUniformlyFastConvergent
 public import Statements.P007.ucb_isUniformlySuperFastConvergent
 public import Statements.P007.ucb_pullCount_le
 public import Statements.P007.ucb_tail_pullCount
+public import Statements.P008.change_of_measure
+public import Statements.P008.drift_classes
+public import Statements.P008.lower_bound_concentrated
+public import Statements.P008.lower_bound_eq
+public import Statements.P008.lower_bound_gt
+public import Statements.P008.lower_bound_lt
+public import Statements.P008.source_lower_bound_gt
+public import Statements.P008.source_lower_bound_le
