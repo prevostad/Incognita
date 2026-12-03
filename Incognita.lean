@@ -69,6 +69,7 @@ public import Incognita.P000.Run
 public import Incognita.P000.Tools
 public import Incognita.P000.UpperBound
 public import Incognita.P000.Witnesses
+public import Incognita.P001.BoundsGaussian
 public import Incognita.P001.FourMono
 public import Incognita.P001.Witnesses
 public import Incognita.P002.Criteria

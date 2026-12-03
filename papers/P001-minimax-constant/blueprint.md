@@ -44,6 +44,7 @@ statements pull requests (or for definitions, Open problems).
 | prop:four | frozen | Incognita.Statements.P001.four_translate, Incognita.Statements.P001.four_invariant, Incognita.Statements.P001.four_mono | (c): translated sets, the invariant minimax policy, $V_K\le V_{K+1}$ |
 | thm:bounds | frozen | Incognita.Statements.P001.bounds | the two-sided bound |
 | thm:bounds | frozen | Incognita.Statements.P001.bounds_gaussian | the non-asymptotic Gaussian bound |
+| thm:bounds | proved | Incognita.P001.bounds_gaussian | the Gaussian bound (Steps 1–5 of the proof of the lower bound), in `Incognita/P001/BoundsGaussian.lean`; steps that are not lemmas of the paper: `Incognita.P001.klDiv_map_history_action_le` (Step 1), `Incognita.P001.klBer_le_search` (Steps 1–2), `Incognita.P001.lambdaK_mul_exp_le_one_sub` (Step 3), `Incognita.P001.integral_regret_eq_of_gap` and `Incognita.P001.one_sub_exp_div_le_sum_exp` (Step 4). Step 2 averages over the position by the chain rule on the joint law of the position and the run (one data processing inequality), instead of the joint convexity of `kl` |
 | cor:four-c | frozen (planned) | Incognita.Statements.P001.local_gaussian | the local Gaussian minimax regret, in eventual form; next statements pull request |
 | prop:K2 | not frozen | | the paper says it is not a statement to formalise (it rests on (H$_{\mathrm{fp}}$), about two computer runs) |
 | thm:u-upper | not frozen yet | | needs def:sc and def:u-batched (Open problems) |
