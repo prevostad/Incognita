@@ -8,20 +8,20 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:kinf | definition | LMLExplore.Bandits.dInf | reused: $\mathcal K_{\inf}(P,\mu)$ = `dInf unitLaws P μ`; KL = `InformationTheory.klDiv`; $\mathrm{kl}$ = `LMLExplore.klBer`; $\mathrm{Ber}(p)$ = `ProbabilityTheory.bernoulliMeasure (1 : ℝ) 0 p` |
 | def:learner | definition | Learning.Algorithm, Learning.trajMeasure, Learning.Environment.bandit | reused (LML): `Algorithm Unit α ℝ`; $\pi_t$ = `alg.policy (t - 1)`; $\mathbb P_{\nu,\pi}$ = `trajMeasure alg (Environment.bandit ν)` |
 | def:counts | definition | Learning.pullCount, Bandits.regret | reused (LML); $N_c(t)$ = `pullCount IT.action c t` (no shift); $\mathcal R_{\nu,\pi}(t)$ = `∫ ω, regret ν IT.action t ω ∂(trajMeasure …)` |
-| lem:counts | frozen | Incognita.Statements.P006.pullCount_bounds | (i); LML has `sum_pullCount` |
-| lem:counts | frozen | Incognita.Statements.P006.regret_eq_and_bounds | (ii); LML has `regret_eq_sum_gap`, `integral_regret_eq_sum_gap_mul_integral_pullCount` |
+| lem:counts | frozen | Incognita.Statements.P006.pullCount_bounds | (i); proof: Incognita.P006.pullCount_bounds (LML's `pullCount_le`, `monotone_pullCount`, `sum_pullCount`) |
+| lem:counts | frozen | Incognita.Statements.P006.regret_eq_and_bounds | (ii); proof: Incognita.P006.regret_eq_and_bounds (every expectation written through the counts, LML's `sum_pullCount_mul`) |
 | def:seqcons | definition | LMLExplore.Bandits.IsConsistent | reused |
 | def:grid | definition | Incognita.BatchedBandits.Grid, Incognita.BatchedBandits.Grid.batchOf, Incognita.BatchedBandits.Grid.IsFiner | new; `Grid K` takes the number of arms |
 | def:logratio | definition | Incognita.BatchedBandits.Grid.logEnd, Incognita.BatchedBandits.Grid.ratio | new |
-| lem:grid | frozen | Incognita.Statements.P006.grid_t_ge | (i); the library has `Grid.le_t` |
-| lem:grid | frozen | Incognita.Statements.P006.grid_batchOf | (ii); the library has `Grid.batchOf_eq_iff`, `Grid.t_batchOf_sub_one_le`, `Grid.lt_t_batchOf` |
-| lem:grid | frozen | Incognita.Statements.P006.grid_logEnd | (iii); the library has `Grid.log_two_le_logEnd`, `Grid.one_lt_ratio`, `Grid.exp_logEnd` |
+| lem:grid | frozen | Incognita.Statements.P006.grid_t_ge | (i); proof: Incognita.P006.grid_t_ge |
+| lem:grid | frozen | Incognita.Statements.P006.grid_batchOf | (ii); proof: Incognita.P006.grid_batchOf (from `Grid.batchOf_eq_iff`, `Grid.t_batchOf_sub_one_le`, `Grid.lt_t_batchOf`) |
+| lem:grid | frozen | Incognita.Statements.P006.grid_logEnd | (iii); proof: Incognita.P006.grid_logEnd (from `Grid.log_two_le_logEnd`, `Grid.one_lt_ratio`, `Grid.logEnd_succ_eq`, `Grid.exp_logEnd`) |
 | def:exgrids | definition | Incognita.BatchedBandits.Grid.sequential, Incognita.BatchedBandits.Grid.geometric, Incognita.BatchedBandits.Grid.doublyExp | new |
 | def:batched | definition | Incognita.BatchedBandits.SeesRewardsUpTo, Incognita.BatchedBandits.IsBatched | new; "ignores the rewards" = `SeesRewardsUpTo alg n 0` |
-| lem:mask | frozen | Incognita.Statements.P006.seesRewardsUpTo_iff_mask | the library has `measurable_hist_ite_lt` (measurability of `mask_r`) |
+| lem:mask | frozen | Incognita.Statements.P006.seesRewardsUpTo_iff_mask | proof: Incognita.P006.seesRewardsUpTo_iff_mask (measurability: `measurable_hist_ite_lt`) |
 | def:infomodel | definition | Incognita.BatchedBandits.InfoModel | new; `k : ℕ∞` |
 | def:consistent | definition | Incognita.BatchedBandits.IsConsistentAtBatchEnds | new |
-| lem:consist-regret | frozen | Incognita.Statements.P006.isConsistentAtBatchEnds_iff_regret | the library has `gap_mul_integral_pullCount_le_integral_regret` |
+| lem:consist-regret | frozen | Incognita.Statements.P006.isConsistentAtBatchEnds_iff_regret | proof: Incognita.P006.isConsistentAtBatchEnds_iff_regret (`integral_regret_eq_sum_gap_mul_integral_pullCount`, `gap_mul_integral_pullCount_le_integral_regret`) |
 | thm:main | frozen | Incognita.Statements.P006.infoModel_mono | (i), inclusions; proof: Incognita.P006.infoModel_mono |
 | thm:main | frozen | Incognita.Statements.P006.infoModel_strict | (i), strictness; proof: Incognita.P006.infoModel_strict |
 | thm:main | frozen | Incognita.Statements.P006.isBatched_iff_exists_infoModel_top | (i), components; proof: Incognita.P006.isBatched_iff_exists_infoModel_top |
@@ -35,15 +35,15 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:kinf | frozen | Incognita.Statements.P006.kinf_bernoulli | (iv); proof: Incognita.P006.kinf_bernoulli |
 | prop:kinf | frozen | Incognita.Statements.P006.kinf_bounds_of_gap_pos | (v); proof: Incognita.P006.kinf_bounds_of_gap_pos |
 | def:exlearners | definition | Learning.Algorithm.const, Incognita.BatchedBandits.reactAlg, Incognita.BatchedBandits.parityAlg, Incognita.BatchedBandits.roundRobinAlg, Incognita.BatchedBandits.frozenLeaderAlg, Incognita.BatchedBandits.ucbAlg | `Const_c` = `Algorithm.const (Measure.dirac c)` (LML, reused); `React`, `Par^{(k),g}` new (first statements pull request); `RR`, `FL^g`, `UCB` new (second statements pull request, `Incognita/BatchedBandits/ExampleLearners.lean`), with the enumeration $c_1,\dots,c_K$ as `e : Fin K ≃ α` and the tie rule `firstArgmax`; the learner `Incognita.BatchedBandits.firstRewardAlg` (not a node of the paper) stays as an extra witness; $\mathcal P_c$ written inline as `{ν \| ν ∈ unitBandits α ∧ gap ν c = 0}` |
-| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_class | (a) |
-| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_grids | (b) |
-| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_batched | (c) |
-| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_infoModel | (d) |
-| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_consistency | (e); most items were proved earlier as checks of the definitions (table below) |
+| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_class | (a); proof: Incognita.P006.witnesses_class |
+| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_grids | (b); proof: Incognita.P006.witnesses_grids |
+| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_batched | (c); proof: Incognita.P006.witnesses_batched |
+| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_infoModel | (d); proof: Incognita.P006.witnesses_infoModel |
+| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_consistency | (e); proof: Incognita.P006.witnesses_consistency; most items were proved earlier as checks of the definitions (table below) |
 | cor:ucb | frozen | Incognita.Statements.P006.ucb_sequential | closest in the library: P007's `ucb_isConsistent` (index `log (n + 1)`, any tie rule) and LML's `ucbAlgorithm` (arms `Fin K`); neither is this `UCB` |
 | cite:GMS19-lem1 | cited | LMLExplore.klBer_integral_le_klDiv | reused (LMLExplore), in the form used by the paper ($Z=\mathrm{id}$, laws on $[0,1]$); used only in the proof of prop:kinf(iii) |
 | cite:ACF02-thm1 | cited | (not formalised) | used only by the proof of cor:ucb |
-| lem:kl | frozen | Incognita.Statements.P006.klBer_monotone_pinsker | LMLExplore has `monotoneOn_klBer`, `continuousOn_klBer`, `tendsto_klBer_nhdsGT`, `klBer_self`, `ofReal_two_mul_sq_le_klBer` |
+| lem:kl | frozen | Incognita.Statements.P006.klBer_monotone_pinsker | proof: Incognita.P006.klBer_monotone_pinsker, from LMLExplore's `monotoneOn_klBer`, `continuousOn_klBer`, `tendsto_klBer_nhdsGT`, `klBer_self`, `ofReal_two_mul_sq_le_klBer` |
 | flem:infomodel-mono | lemma (formalisation.tex) | Incognita.BatchedBandits.InfoModel.mono | thm:main (i), inclusions |
 | flem:grid-eq | lemma (formalisation.tex) | Incognita.BatchedBandits.Grid.eq_of_forall_one_le_t_eq | |
 | flem:infomodel-top | lemma (formalisation.tex) | Incognita.BatchedBandits.infoModel_top_iff | $\mathcal M_\infty$ = families of batched learners |
@@ -67,20 +67,20 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 |---|---|---|
 | (a) Bernoulli instances with all $p_c<1$ are in $\mathcal P$ | `Incognita.BatchedBandits.bernoulliBandit_mem_unitBandits_of_lt_one` | proved |
 | (a) an arm $\delta_1$ excludes an instance from $\mathcal P$ | `Incognita.BatchedBandits.not_mem_unitBandits_of_integral_eq_one` (any arm of mean 1) | proved |
-| (a) an arm $\mathcal N(0,1)$ excludes an instance from $\mathcal P$ | — | not done (the law `δ_2` is excluded from $\mathcal M$ instead: `dirac_two_not_mem_unitLaws`) |
+| (a) an arm $\mathcal N(0,1)$ excludes an instance from $\mathcal P$ | `Incognita.P006.gaussianReal_not_mem_unitLaws` | proved |
 | (b) $\mathsf S_s,\mathsf G_s,\mathsf D_s$ are grids | `Grid.sequential`, `Grid.geometric`, `Grid.doublyExp` (by construction) | proved |
 | (b) $x_\ell=2$ on $\mathsf D_s$ | `Grid.ratio_doublyExp` | proved |
 | (b) $x_\ell\to1$ on $\mathsf S_s$ and $\mathsf G_s$ | `Grid.tendsto_ratio_sequential`, `Grid.tendsto_ratio_geometric` (and the closed form `Grid.ratio_geometric`) | proved |
 | (b) $t_\ell=\ell$ is not a grid | `Grid.not_exists_t_eq_id` | proved |
 | (c) `Const_c` batched on every grid | `isBatched_const` | proved |
-| (c) `RR` batched on every grid; `FL^g` batched and not ignoring the rewards | — | not done (`RR`, `FL` not defined); the same two properties for the simpler learner `firstRewardAlg` (pulls $c_1$ in batch 1, then $c_2$ or $c_1$ according to the first reward): `isBatched_firstRewardAlg`, `not_seesRewardsUpTo_zero_firstRewardAlg` |
+| (c) `RR` batched on every grid; `FL^g` batched and not ignoring the rewards | `Incognita.P006.isBatched_roundRobinAlg`, `Incognita.P006.isBatched_frozenLeaderAlg`, `Incognita.P006.not_seesRewardsUpTo_zero_frozenLeaderAlg` (the same two properties for `firstRewardAlg`: `isBatched_firstRewardAlg`, `not_seesRewardsUpTo_zero_firstRewardAlg`) | proved |
 | (c) `React` batched on no grid | `not_isBatched_reactAlg` | proved |
 | (d) $(\mathrm{Const}_c)_g\in\mathcal M_0$ | `infoModel_const` | proved |
-| (d) $\mathrm{FL}\in\mathcal M_0$ | — | not done; for `firstRewardAlg`: `infoModel_firstRewardAlg` |
+| (d) $\mathrm{FL}\in\mathcal M_0$ | `Incognita.P006.infoModel_frozenLeaderAlg` (for `firstRewardAlg`: `infoModel_firstRewardAlg`) | proved |
 | (d) $\mathrm{Par}^{(k)}\in\mathcal M_{k+1}$, $\notin\mathcal M_k$ | `infoModel_parityAlg`, `not_infoModel_parityAlg` | proved |
 | (e) `Const_c` consistent on $\mathcal P_c$, every grid | `isConsistentAtBatchEnds_const` (on `{ν \| gap ν c = 0}` ⊇ $\mathcal P_c$) | proved |
 | (e) `Const_c` not consistent on $\mathcal P$ | `not_isConsistentAtBatchEnds_const` (on any class with an instance where $c$ is suboptimal; $\mathcal P$ has one, `Incognita.P006.example_instance`) | proved |
-| (e) `RR` not consistent on $\mathcal P$ | — | not done |
+| (e) `RR` not consistent on $\mathcal P$ | `Incognita.P006.not_isConsistentAtBatchEnds_roundRobinAlg` ($\mathbb E N_{c_{j+1}}(t)\ge\lfloor t/K\rfloor$: `Incognita.P006.integral_pullCount_roundRobinAlg_ge`) | proved |
 
 ## Modelling decisions
 
