@@ -1003,6 +1003,10 @@ def main (args : List String) : IO UInt32 := do
       IO.println "audit: OK"
       return 0
     else
+      -- The errors went to stdout (buffered when piped) and the count goes to stderr: flush stdout
+      -- first, or the count can land in the middle of the last error line in a combined log (the
+      -- canary proof_in_statements failed on #132 three times for this reason, 2026-12-03).
+      (← IO.getStdout).flush
       IO.eprintln s!"audit: {errors.size} errors"
       return 1
   catch e =>
