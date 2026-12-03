@@ -1,0 +1,9 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P000.sum_batch_pi_le
+sha256 c2157f638c9ac5a74735a1069a79d90def264de3ae03c340500640dec6b054f3
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.t
+constant theorem Incognita.Statements.P000.sum_batch_pi_le
