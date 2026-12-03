@@ -40,9 +40,9 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:witnesses | frozen | Incognita.Statements.P006.witnesses_batched | (c); proof: Incognita.P006.witnesses_batched |
 | prop:witnesses | frozen | Incognita.Statements.P006.witnesses_infoModel | (d); proof: Incognita.P006.witnesses_infoModel |
 | prop:witnesses | frozen | Incognita.Statements.P006.witnesses_consistency | (e); proof: Incognita.P006.witnesses_consistency; most items were proved earlier as checks of the definitions (table below) |
-| cor:ucb | frozen | Incognita.Statements.P006.ucb_sequential | closest in the library: P007's `ucb_isConsistent` (index `log (n + 1)`, any tie rule) and LML's `ucbAlgorithm` (arms `Fin K`); neither is this `UCB` |
+| cor:ucb | frozen | Incognita.Statements.P006.ucb_sequential | proof: Incognita.P006.ucb_sequential (`Incognita/P006/UCB.lean`); Steps 1-2 (stack model, ACF02) replaced by a direct analysis on the canonical interaction, in the form of P007's `prop:ucb` adapted to the index `log n` and the fixed first rounds: `ucb_pullCount_le` ($\mathbb E[N_a(T)]\le\max(K,\lceil 8\log T/\Delta_a^2\rceil)+\pi^2/6+2/\Delta_a^2$), `isUniformlySuperFastConvergent_ucbAlg` (constant $2K+18$), `isConsistent_ucbAlg`; route in formalisation.tex |
 | cite:GMS19-lem1 | cited | LMLExplore.klBer_integral_le_klDiv | reused (LMLExplore), in the form used by the paper ($Z=\mathrm{id}$, laws on $[0,1]$); used only in the proof of prop:kinf(iii) |
-| cite:ACF02-thm1 | cited | (not formalised) | used only by the proof of cor:ucb |
+| cite:ACF02-thm1 | cited | (not formalised) | used only by the paper's proof of cor:ucb; the Lean proof does not use it |
 | lem:kl | frozen | Incognita.Statements.P006.klBer_monotone_pinsker | proof: Incognita.P006.klBer_monotone_pinsker, from LMLExplore's `monotoneOn_klBer`, `continuousOn_klBer`, `tendsto_klBer_nhdsGT`, `klBer_self`, `ofReal_two_mul_sq_le_klBer` |
 | flem:infomodel-mono | lemma (formalisation.tex) | Incognita.BatchedBandits.InfoModel.mono | thm:main (i), inclusions |
 | flem:grid-eq | lemma (formalisation.tex) | Incognita.BatchedBandits.Grid.eq_of_forall_one_le_t_eq | |

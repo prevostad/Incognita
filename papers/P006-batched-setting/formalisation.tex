@@ -286,4 +286,25 @@ replaced by these two lemmas, which compare counts and regret directly; Lemma~\r
 is not formalised. The hypothesis $E\subseteq\mathcal P$ is not used, and $K\ge2$ only where said.
 \end{proof}
 
+\begin{proof}[Formal route to Corollary~\ref{cor:ucb}]
+\proves{cor:ucb}
+\uses{def:instance, def:learner, def:counts, def:seqcons, def:exgrids, def:batched, def:consistent, def:exlearners, thm:main}
+Step~3 is the paper's (\texttt{Incognita.P006.ucb\_sequential}). Steps~1 and~2 (the stack model
+and Theorem~\ref{cite:ACF02-thm1}) are replaced by a direct analysis on the canonical interaction
+of Definition~\ref{def:learner}, in the form of [INC-P007, Proposition \texttt{prop:ucb}] for the
+index of \texttt{UCB} (\texttt{Incognita.P006.UCB}). Along almost every run, \texttt{UCB} pulls $c_1,\dots,c_K$
+first, so every arm has been pulled at every round $t>K$, where the pulled arm maximises the index.
+Let $\nu$ have its laws in $\mathcal M$, $a$ an arm with $\Delta_a>0$, $a^\star$ an optimal arm,
+$T\ge1$ and $u:=\max(K,\lceil 8\log T/\Delta_a^2\rceil)$. If $a$ is pulled at a round
+$t+1\le T$ with $N_a(t)\ge u$ (so $t\ge K$), then either the index of $a^\star$ at that round is at
+most $m^\star$ (event $E_t$), or the $N_a(t)$ rewards of $a$ have a sum at least
+$N_a(t)(m_a+\Delta_a/2)$ (event $B_{N_a(t)}$), since the bonus of $a$ is at most $\Delta_a/2$.
+Counting the pulls, $N_a(T)\le u+\sum_{t<T}\mathbb 1_{E_t}+\sum_{u\le s<T}\mathbb 1_{B_s}$. A union
+bound over the counts with Hoeffding's inequality gives $\mathbb P(E_t)\le t\cdot t^{-4}\le t^{-2}$,
+and Hoeffding's inequality at a fixed count gives $\mathbb P(B_s)\le e^{-s\Delta_a^2/2}$; hence
+$\mathbb E[N_a(T)]\le u+\pi^2/6+2/\Delta_a^2\le(2K+18)\log T/\Delta_a^2$ for $T\ge2$, since
+$\Delta_a\le1$. Then the regret is $O(\log T)$ and \texttt{UCB} is sequentially consistent on $\mathcal P$
+(Definition~\ref{def:seqcons}); Theorem~\ref{thm:main}(iii) with $s=K$ concludes as in Step~3.
+\end{proof}
+
 \end{document}
