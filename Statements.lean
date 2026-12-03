@@ -2,6 +2,8 @@ module  -- shake: keep-all --deprecated_module: ignore
 
 public import Statements.Basic
 public import Statements.P000.activated_sparse
+public import Statements.P000.boundary_tilts_kl
+public import Statements.P000.boundary_tilts_mix
 public import Statements.P000.chain
 public import Statements.P000.distinct_counts
 public import Statements.P000.dual_grid
@@ -35,6 +37,8 @@ public import Statements.P000.sum_batch_pi_le
 public import Statements.P000.sums_counting
 public import Statements.P000.sums_grid
 public import Statements.P000.sums_integral
+public import Statements.P000.two_batches_ahead
+public import Statements.P000.two_batches_ahead_tight
 public import Statements.P000.water_level_lift
 public import Statements.P001.bayesRisk_semicontinuous
 public import Statements.P001.bounds

@@ -6,6 +6,7 @@ Authors: Incognita contributors
 module
 
 public import Incognita.P006.Witnesses
+public import Incognita.P000.UpperBound
 public import Incognita.BatchedBandits.HY.Ranks.XOne
 public import Incognita.BatchedBandits.HY.Run
 public import Incognita.BatchedBandits.HY.XSup
@@ -549,5 +550,182 @@ lemma many_high_batches_satisfiable :
           (history IT.obs IT.action IT.feedback n ω)) ∧
       (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 :=
   ⟨hy_x_one_setting_satisfiable, by norm_num, by norm_num⟩
+
+/-! ### Two batches ahead (`lem:twobatches`)
+
+The hypothesis `liminf_ℓ B_ℓ / t_ℓ > 0` excludes `𝖲_2`; the witness is the geometric grid `𝖦_2`
+(`B_ℓ / t_ℓ = 1/2` for `ℓ ≥ 2`, ratios `→ 1`) with HY, batched on every grid and consistent on `𝒫`
+there (`Incognita.P000.hy_isConsistent`), whose counts are logarithmic
+(`Incognita.P000.hy_tendsto_count`). -/
+
+/-- The geometric grid `𝖦_2` for two arms. -/
+noncomputable abbrev geoTwo : Grid (Fintype.card Bool) := Grid.geometric 2 max_two_card_bool_le
+
+/-- On `𝖦_2`, `B_ℓ / t_ℓ = 1/2 > 1/4` for `ℓ ≥ 2`. -/
+lemma geoTwo_batch :
+    ∃ b > (0 : ℝ), ∀ᶠ ℓ in Filter.atTop,
+      b < ((geoTwo.t ℓ : ℝ) - geoTwo.t (ℓ - 1)) / geoTwo.t ℓ := by
+  refine ⟨1 / 4, by norm_num, ?_⟩
+  filter_upwards [Filter.eventually_ge_atTop 2] with ℓ hℓ
+  obtain ⟨k, rfl⟩ : ∃ k, ℓ = k + 2 := ⟨ℓ - 2, by omega⟩
+  rw [Grid.geometric_t (by omega), Grid.geometric_t (by omega),
+    show k + 2 - 1 - 1 = k by omega, show k + 2 - 1 = k + 1 by omega]
+  have hk : (0 : ℝ) < 2 ^ k := by positivity
+  push_cast
+  rw [lt_div_iff₀ (by positivity), pow_succ]
+  nlinarith
+
+/-- HY with the default parameters on `𝖦_2`, as an algorithm on two arms. -/
+noncomputable abbrev hyGeoTwo : Algorithm Unit Bool ℝ := hy 1 2 geoTwo
+
+lemma hyGeoTwo_isConsistent :
+    IsConsistentAtBatchEnds hyGeoTwo geoTwo (unitBandits Bool) :=
+  Incognita.P000.hy_isConsistent two_le_card_bool geoTwo le_rfl (Grid.tendsto_ratio_geometric _)
+    zero_le_one le_rfl
+
+/-- The counts of the sub-optimal arm of the example instance under HY on `𝖦_2` are
+`O(log t_(ℓ+1))`. -/
+lemma hyGeoTwo_log :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ ℓ in Filter.atTop,
+      (∫ ω, (pullCount IT.action false (geoTwo.t ℓ) ω : ℝ)
+          ∂(trajMeasure hyGeoTwo (Environment.bandit exampleBandit))) ≤
+        C * Real.log (geoTwo.t (ℓ + 1)) := by
+  have hT := Incognita.P000.hy_tendsto_count two_le_card_bool geoTwo le_rfl
+    (Grid.tendsto_ratio_geometric _) zero_le_one le_rfl exampleBandit example_instance.1
+    example_instance.2.2
+  set L := (1 : ℝ) ^ 2 / (dInf unitLaws (exampleBandit false)
+    (⨆ b, ∫ y, id y ∂(exampleBandit b))).toReal
+  refine ⟨|L| + 1, by positivity, ?_⟩
+  filter_upwards [hT.eventually (ge_mem_nhds (lt_add_one L)), Filter.eventually_ge_atTop 1]
+    with ℓ hℓ h1
+  have hpos : 0 < Real.log (geoTwo.t ℓ) := geoTwo.logEnd_pos h1
+  have hmono : Real.log (geoTwo.t ℓ) ≤ Real.log (geoTwo.t (ℓ + 1)) :=
+    geoTwo.logEnd_monotone (Nat.le_succ ℓ)
+  rw [div_le_iff₀ hpos] at hℓ
+  calc _ ≤ (L + 1) * Real.log (geoTwo.t ℓ) := hℓ
+    _ ≤ (|L| + 1) * Real.log (geoTwo.t ℓ) := by gcongr; exact le_abs_self L
+    _ ≤ (|L| + 1) * Real.log (geoTwo.t (ℓ + 1)) := by gcongr
+
+/-- `Incognita.Statements.P000.two_batches_ahead`: the grid `𝖦_2`, HY with the default
+parameters, the example instance and its sub-optimal arm. -/
+lemma two_batches_ahead_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (alg : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ)
+      (_ : IsMarkovKernel ν) (a : Bool), 2 ≤ Fintype.card Bool ∧
+      (∃ b > (0 : ℝ), ∀ᶠ ℓ in Filter.atTop, b < ((g.t ℓ : ℝ) - g.t (ℓ - 1)) / g.t ℓ) ∧
+      IsBatched alg g ∧ IsConsistentAtBatchEnds alg g (unitBandits Bool) ∧
+      ν ∈ unitBandits Bool ∧ 0 < gap ν a ∧
+      ∃ C : ℝ, ∀ᶠ ℓ in Filter.atTop,
+        (∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ) ∂(trajMeasure alg (Environment.bandit ν))) ≤
+          C * Real.log (g.t (ℓ + 1)) :=
+  ⟨geoTwo, hyGeoTwo, exampleBandit, inferInstance, false, two_le_card_bool, geoTwo_batch,
+    isBatched_hyAlg _ _ _ _ _ _, hyGeoTwo_isConsistent, example_instance.1, example_instance.2.2,
+    hyGeoTwo_log.imp fun _ h ↦ h.2⟩
+
+/-- Under HY on `𝖦_2` and the example instance, the pulls of the sub-optimal arm in batch `ℓ` are
+tight at the scale `log t_(ℓ+1)`: by Markov's inequality, their probability of exceeding
+`C log t_(ℓ+1)` is at most `C₀ / C` with `C₀` the constant of `hyGeoTwo_log`. -/
+lemma hyGeoTwo_tight :
+    ∀ η > (0 : ℝ), ∃ C : ℝ, ∀ᶠ ℓ in Filter.atTop,
+      (trajMeasure hyGeoTwo (Environment.bandit exampleBandit)).real
+        {ω | C * Real.log (geoTwo.t (ℓ + 1)) <
+          (pullCount IT.action false (geoTwo.t ℓ) ω : ℝ) -
+            pullCount IT.action false (geoTwo.t (ℓ - 1)) ω} ≤ η := by
+  intro η hη
+  obtain ⟨M, hM, hlog⟩ := hyGeoTwo_log
+  refine ⟨M / η, ?_⟩
+  filter_upwards [hlog] with ℓ hℓ
+  set P := trajMeasure hyGeoTwo (Environment.bandit exampleBandit)
+  have hlogpos : 0 < Real.log (geoTwo.t (ℓ + 1)) := geoTwo.logEnd_pos (by omega)
+  have hD : 0 < M / η * Real.log (geoTwo.t (ℓ + 1)) := by positivity
+  have hsub : {ω : ℕ → Round Unit Bool ℝ | M / η * Real.log (geoTwo.t (ℓ + 1)) <
+      (pullCount IT.action false (geoTwo.t ℓ) ω : ℝ) -
+        pullCount IT.action false (geoTwo.t (ℓ - 1)) ω} ⊆
+      {ω | M / η * Real.log (geoTwo.t (ℓ + 1)) ≤ (pullCount IT.action false (geoTwo.t ℓ) ω : ℝ)} :=
+    fun ω hω ↦ by
+      simp only [Set.mem_ofPred_eq] at hω ⊢
+      have : (0 : ℝ) ≤ pullCount IT.action false (geoTwo.t (ℓ - 1)) ω := Nat.cast_nonneg _
+      linarith
+  have hmk := mul_meas_ge_le_integral_of_nonneg (μ := P)
+    (f := fun ω ↦ (pullCount IT.action false (geoTwo.t ℓ) ω : ℝ))
+    (ae_of_all _ fun _ ↦ Nat.cast_nonneg _)
+    (integrable_pullCount IT.measurable_action false _) (M / η * Real.log (geoTwo.t (ℓ + 1)))
+  have hle : P.real {ω | M / η * Real.log (geoTwo.t (ℓ + 1)) ≤
+      (pullCount IT.action false (geoTwo.t ℓ) ω : ℝ)} ≤ η := by
+    rw [← mul_le_mul_iff_of_pos_left hD]
+    calc _ ≤ _ := hmk
+      _ ≤ M * Real.log (geoTwo.t (ℓ + 1)) := hℓ
+      _ = M / η * Real.log (geoTwo.t (ℓ + 1)) * η := by field_simp
+  exact (measureReal_mono (μ := P) hsub).trans hle
+
+/-- `Incognita.Statements.P000.two_batches_ahead_tight`: as for `two_batches_ahead`, with the
+tightness of `hyGeoTwo_tight`. -/
+lemma two_batches_ahead_tight_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (alg : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ)
+      (_ : IsMarkovKernel ν) (a : Bool), 2 ≤ Fintype.card Bool ∧
+      (∃ b > (0 : ℝ), ∀ᶠ ℓ in Filter.atTop, b < ((g.t ℓ : ℝ) - g.t (ℓ - 1)) / g.t ℓ) ∧
+      IsBatched alg g ∧ IsConsistentAtBatchEnds alg g (unitBandits Bool) ∧
+      ν ∈ unitBandits Bool ∧ 0 < gap ν a ∧
+      ∀ η > (0 : ℝ), ∃ C : ℝ, ∀ᶠ ℓ in Filter.atTop,
+        (trajMeasure alg (Environment.bandit ν)).real
+          {ω | C * Real.log (g.t (ℓ + 1)) <
+            (pullCount IT.action a (g.t ℓ) ω : ℝ) - pullCount IT.action a (g.t (ℓ - 1)) ω} ≤ η :=
+  ⟨geoTwo, hyGeoTwo, exampleBandit, inferInstance, false, two_le_card_bool, geoTwo_batch,
+    isBatched_hyAlg _ _ _ _ _ _, hyGeoTwo_isConsistent, example_instance.1, example_instance.2.2,
+    hyGeoTwo_tight⟩
+
+/-- `Incognita.Statements.P000.boundary_tilts_kl`: the example instance and its sub-optimal arm. -/
+lemma boundary_tilts_kl_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (a : Bool), 2 ≤ Fintype.card Bool ∧ ν ∈ unitBandits Bool ∧
+      0 < gap ν a :=
+  ⟨exampleBandit, false, two_le_card_bool, example_instance.1, example_instance.2.2⟩
+
+/-- The mixture `G = (3/5) Ber(1/2) + (2/5) δ_1` of the sub-optimal arm of the example instance with
+a Dirac mass at `1`. -/
+noncomputable abbrev exampleTilt : Measure ℝ :=
+  (1 - (2 / 5 : NNReal)) • exampleBandit false + (2 / 5 : NNReal) • Measure.dirac (1 : ℝ)
+
+/-- `exampleTilt` is a boundary tilt of the arm `false` of the example instance: a law on
+`[0, 1]` of mean `7/10 = m⋆`, equal to `h ν_false + (2/5) δ_1` with the constant density
+`h = 3/5 ∈ [e^(-1), e]`. -/
+lemma exampleTilt_isBoundaryTilt :
+    exampleTilt ∈ unitLaws ∧ ∫ x, x ∂exampleTilt = ⨆ b, ∫ y, id y ∂(exampleBandit b) ∧
+      ∃ (h : ℝ → ENNReal) (cG : ENNReal) (C : ℝ), Measurable h ∧
+        exampleTilt = (exampleBandit false).withDensity h + cG • Measure.dirac 1 ∧
+        ∀ᵐ y ∂(exampleBandit false),
+          ENNReal.ofReal (Real.exp (-C)) ≤ h y ∧ h y ≤ ENNReal.ofReal (Real.exp C) := by
+  have hP : exampleBandit false ∈ unitLaws := example_instance.1.1 false
+  have hu : (2 / 5 : NNReal) ≤ 1 := by
+    rw [← NNReal.coe_le_coe]; push_cast; norm_num
+  have h35 : (((1 - (2 / 5 : NNReal) : NNReal) : ℝ)) = 3 / 5 := by
+    rw [NNReal.coe_sub hu]; push_cast; norm_num
+  refine ⟨smul_add_smul_dirac_one_mem_unitLaws hP hu, ?_,
+    fun _ ↦ ((1 - (2 / 5 : NNReal) : NNReal) : ENNReal), ((2 / 5 : NNReal) : ENNReal), 1,
+    measurable_const, ?_,
+    ae_of_all _ fun _ ↦ ⟨?_, ?_⟩⟩
+  · have hmean := integral_id_smul_add_smul_dirac_one hP hu
+    have hsup := iSup_bernoulliBandit_bool example_means.1
+    change ∫ x, id x ∂exampleTilt = _
+    rw [hmean, hsup, integral_id_bernoulliBandit]
+    norm_num
+  · rw [withDensity_const]
+    simp only [exampleTilt, ENNReal.smul_def]
+  · rw [← ENNReal.ofReal_coe_nnreal, h35]
+    exact ENNReal.ofReal_le_ofReal (Real.exp_neg_one_lt_half.le.trans (by norm_num))
+  · rw [← ENNReal.ofReal_coe_nnreal, h35]
+    exact ENNReal.ofReal_le_ofReal (by linarith [Real.add_one_le_exp 1])
+
+/-- `Incognita.Statements.P000.boundary_tilts_mix`: the example instance, its sub-optimal arm,
+the boundary tilt `exampleTilt` and `s = 1/2`. -/
+lemma boundary_tilts_mix_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (a : Bool) (G : Measure ℝ) (s : ℝ), 2 ≤ Fintype.card Bool ∧
+      ν ∈ unitBandits Bool ∧ 0 < gap ν a ∧ G ∈ unitLaws ∧
+      ∫ x, x ∂G = ⨆ b, ∫ y, id y ∂(ν b) ∧
+      (∃ (h : ℝ → ENNReal) (cG : ENNReal) (C : ℝ), Measurable h ∧
+        G = (ν a).withDensity h + cG • Measure.dirac 1 ∧
+        ∀ᵐ y ∂(ν a), ENNReal.ofReal (Real.exp (-C)) ≤ h y ∧ h y ≤ ENNReal.ofReal (Real.exp C)) ∧
+      s ∈ Set.Ioo (0 : ℝ) 1 :=
+  ⟨exampleBandit, false, exampleTilt, 1 / 2, two_le_card_bool, example_instance.1,
+    example_instance.2.2, exampleTilt_isBoundaryTilt.1, exampleTilt_isBoundaryTilt.2.1,
+    exampleTilt_isBoundaryTilt.2.2, by norm_num, by norm_num⟩
 
 end Incognita.P000
