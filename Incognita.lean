@@ -65,6 +65,7 @@ public import Incognita.P000.LowerBound
 public import Incognita.P000.Tools
 public import Incognita.P000.UpperBound
 public import Incognita.P000.Witnesses
+public import Incognita.P001.FourMono
 public import Incognita.P001.Witnesses
 public import Incognita.P002.Criteria
 public import Incognita.P002.Lower
