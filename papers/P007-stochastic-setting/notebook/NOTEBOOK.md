@@ -161,3 +161,66 @@ accepted. No rebase needed (`origin/main` = 326680c is the base).
 - **Dead end avoided:** writing the AMS09 index as "ours up to $\log(t+1)$ instead of $\log t$": with
   rounds from 0, our $\log(t+1)$ at round $t$ is exactly their $\log t$ at their round $t$; the
   indices coincide.
+
+## 2026-12-02, revise (erratum E1, version 2), claude-opus-5-5
+
+Task: `papers/P007-stochastic-setting/errata.md` E1 (found by `prove`, 2026-11-20). Version 2.
+
+- **E1, fixed** (statement of `thm:main` unchanged, proof changed). The gap: Step 3 of the proof
+  of `thm:main` set $w_a:=1/\mathcal K_a$ and claimed $\mathcal K_b<\infty$ "since the set defining
+  $\mathcal K_b$ contains $\nu'_b$". Membership only gives $\mathcal K_b\le\mathrm{KL}(\nu_b,\nu'_b)$,
+  which bounds nothing when the divergence is $\infty$. Checked the erratum's example by hand:
+  $\nu=(\delta_1,\delta_0)$, $\mathcal D_1=\{\delta_1\}$, $\mathcal D_2=\{\delta_0,\delta_2\}$; $\nu$ is in
+  the class with the unique optimal arm $1$, $m^\star=1$, $\Delta_2=1$; the only law of
+  $\mathcal D_2$ with a mean $>1$ is $\delta_2$, $\delta_0\not\ll\delta_2$, so $\mathcal K_2=\infty$ and
+  $S=0$; the alternative $(\delta_1,\delta_2)$ keeps the optimal law and its constraint
+  $w_2\cdot\infty\ge1$ holds iff $w_2>0$. So the infimum $V=0$ is not attained. Repair (as the Lean
+  proof `feasible_update_inv_dInf_add` + `gravesLai_productClass_le`): margin weights
+  $w^\theta_a=1/\mathcal K_a+\theta$; for the arm $b$ above $m^\star$, either the divergence is
+  infinite and $w^\theta_b\ge\theta>0$ gives $\infty$, or it is finite and then $0<\mathcal K_b<\infty$
+  (positivity from $S<\infty$) and $w^\theta_b\,\mathrm{KL}\ge\mathrm{KL}/\mathcal K_b\ge1$; the cost is
+  $S+\theta\sum_{a\ne a^\star}\Delta_a\to S$. The margin is named $\theta$ (not the $\delta$ of the
+  erratum and of `formalisation.tex`), since $\delta_x$ is the Dirac mass in the paper.
+- Other places that claimed the rates $1/\mathcal K_{\inf}$ are feasible or optimal: "Interpretation"
+  after `thm:main` (corrected: they give the value, need not be feasible, the infimum need not be
+  attained), `sec:overview` (identity paragraph), "Idea" of the proof, the Step 3 row of
+  `sec:attribution`. `sec:related` ("an infimum that is not attained" among the degenerate values;
+  VPG24's rates $0$ on non-deceitful arms) is consistent with the fix and unchanged.
+- Step 1 checked again in the degenerate case: if every $Q\in\mathcal D_a$ with mean $>m^\star$ has
+  $\mathrm{KL}(\nu_a,Q)=\infty$, then $w_a\cdot\infty\ge1$ forces $w_a>0$ and $1/w_a\le\infty$: the
+  conclusion $w_a\ge1/\mathcal K_a=0$ holds; the written argument ("$\mathrm{KL}(\nu_a,Q)\ge1/w_a$,
+  infimum over $Q$") is right there too. No change.
+- Not changed: `formalisation.tex` (not a path of `revise`); its remark after `flem:feasible-margin`
+  describes version 1 ("the paper takes $\delta=0$"). The frozen statement
+  `Incognita.Statements.P007.gravesLai_productClass` is unchanged, so the `Resolved by` line will be
+  "no frozen statement changes" (left to `formalize-statements`).
+
+## 2026-12-02, revise (round 1 of PR #156: SC1.1–SC1.4), claude-opus-5-5
+
+referee-proofs: accept. referee-scope: major (one attribution error, three style defects). No
+statement, label or `\uses` changed; no conflict with `origin/main` (one unrelated P002 commit).
+
+- **SC1.1 (error, attribution): fixed.** Checked against `literature/notes/VPG24.md`: §4 after
+  Proposition 1 ("we make no assumptions whether or not either minimization problems (6) or (7) are
+  attained") is quoted there; §5 (pp. 16–21) is marked as read. Row of Step 3 in `sec:attribution`:
+  "elementary, see also VPG24 §5 (feasible near-optimal rates, since the infimum of the lower-bound
+  problem may not be attained)". After the example "The margin θ is needed": one sentence that VPG24
+  (§4 after Proposition 1, and §5) note the non-attainment on structured classes and that the
+  example shows it on an unstructured class. Written "near-optimal" rather than "$\epsilon$-suboptimal":
+  the paper uses $\varepsilon$ for the moment order of $\Lmom_{\varepsilon,B}$ (W17).
+- **SC1.2 (style, W12): fixed.** Agreed: if another suboptimal arm has $\mathcal K_{\inf}=0$ then
+  $C=\infty$ and $w\equiv\infty$ is feasible with cost $\infty$ (every alternative differs from $\nu$
+  on some arm, where the term is $\infty\cdot\mathrm{KL}=\infty$), so the infimum is attained. Now
+  "When the constant is finite, it is then an infimum that is not attained".
+- **SC1.3 (style, W14): fixed.** Row retitled "Feasibility of the rates $1/\mathcal K_{\inf}+\theta$
+  through one arm above $m^\star$".
+- **SC1.4 (style, W18): fixed.** "Interpretation" cut back to its version-1 length; the
+  non-feasibility is a new paragraph "The rates need not be feasible". The example is three items
+  (the data; the value $S=0$; the constraint of $(\delta_1,\delta_2)$). Case 2 of Step 3 now displays
+  $w^\theta_b\mathrm{KL}\ge\mathrm{KL}/\mathcal K_b\ge1$ after "As $w^\theta_b\ge1/\mathcal K_b$".
+- Nodes changed: proof of `thm:main` (Step 3, case 2: layout only). Not nodes: the Interpretation
+  paragraph and the new paragraph after `thm:main`, the paragraph after the proof, the row of
+  `sec:attribution`.
+- Not touched: the sentence of the introduction "the attainment of the infimum is their Proposition
+  2" (the scope referee notes that VPG24's Proposition 2 concerns (7), not (6), but leaves it as
+  accepted in version 1; not a defect of this round).

@@ -581,8 +581,15 @@ interact, through alternatives that move several arms at once. On an unstructure
 alternatives are useless: by Lemma~\ref{lem:gl-reduction} only the alternatives that keep the law
 of the optimal arm matter, each of them raises some suboptimal arm $b$ above $\ms$ at a cost of at
 least $\Kinf(\nu_b,\ms;\mathcal D_b)$, and the alternatives that move a single arm are already the
-binding ones. The optimal rates are $w_a=1/\Kinf(\nu_a,\ms;\mathcal D_a)$, the rates of the
-Lai--Robbins bound.
+binding ones. The constant is the cost of the rates $w_a=1/\Kinf(\nu_a,\ms;\mathcal D_a)$, the rates of
+the Lai--Robbins bound.
+
+\paragraph{The rates need not be feasible} Suppose that $\Kinf(\nu_b,\ms;\mathcal D_b)=\infty$ for a
+suboptimal arm $b$, but that some alternative raises $b$ above $\ms$ with a law at infinite
+divergence from $\nu_b$. Then the rate $0$ of $b$ violates the constraint of this alternative. When
+the constant is finite, it is then an infimum that is not attained (an example follows the proof, in
+Appendix~\ref{sec:proof-main}). The rates $1/\Kinf+\theta$, $\theta>0$, are feasible, and their cost
+tends to the constant as $\theta\to0$.
 
 \paragraph{Degenerate values} No regularity of the models is assumed. A suboptimal arm whose
 divergence $\Kinf(\nu_a,\ms;\mathcal D_a)$ vanishes makes the constant infinite; by
@@ -1009,10 +1016,12 @@ the full problem restricts to a feasible vector of the reduced one, since the te
 on the alternatives that keep $\nu_{\as}$. Then, on $\prodc{\mathcal D}$, the lower bound uses the
 alternatives that replace one suboptimal arm $a$ by a law $Q\in\mathcal D_a$ with $\mean(Q)>\ms$:
 their constraints read $w_a\KL(\nu_a,Q)\ge1$, which force $w_a\ge1/\Kinf(\nu_a,\ms;\mathcal D_a)$. For
-the upper bound, the weights $1/\Kinf$ are feasible: an alternative that keeps $\nu_{\as}$ has some
-arm $b$ with mean above $\ms$, so its constraint holds through the single term
-$\KL(\nu_b,\nu'_b)\ge\Kinf(\nu_b,\ms;\mathcal D_b)$. The degenerate values $\Kinf\in\{0,\infty\}$ are
-checked case by case, with the conventions of $[0,\infty]$.
+the upper bound, the weights $1/\Kinf+\theta$ are feasible for every margin $\theta>0$: an
+alternative that keeps $\nu_{\as}$ has some arm $b$ with mean above $\ms$, so its constraint holds
+through the single term $w_b\KL(\nu_b,\nu'_b)$, with $\KL(\nu_b,\nu'_b)\ge\Kinf(\nu_b,\ms;\mathcal D_b)$.
+The margin covers the case $\KL(\nu_b,\nu'_b)=\Kinf(\nu_b,\ms;\mathcal D_b)=\infty$, in which the
+weight $1/\Kinf=0$ would fail. The cost of these weights tends to the constant as $\theta\to0$. The degenerate
+values $\Kinf\in\{0,\infty\}$ are checked case by case, with the conventions of $[0,\infty]$.
 
 \paragraph{Rewards by count} Lemma~\ref{lem:stack} is proved by truncation in time. The array
 $\Yc^t$ in which the rewards collected at rounds $u\ge t$ are replaced by the independent
@@ -1205,8 +1214,8 @@ $V\le\sum_aw_a\gap_a$, and taking the infimum over feasible $w$ gives $V\le\GL(\
 \uses{def:gl, def:product, def:kinf, lem:gl-reduction}
 \emph{Idea.} By Lemma~\ref{lem:gl-reduction} (\emph{removing the optimal arm}) we may work with
 finite weights on the suboptimal arms and the alternatives that keep $\nu_{\as}$. The alternatives
-that move one suboptimal arm give the lower bound; the weights $1/\Kinf$ are feasible, which gives
-the upper bound.
+that move one suboptimal arm give the lower bound; the weights $1/\Kinf+\theta$ are feasible for
+every margin $\theta>0$, which gives the upper bound as $\theta\to0$.
 
 \emph{Setting.} $\mathcal E:=\prodc{\mathcal D}$, $\nu\in\mathcal E$ with the unique optimal arm
 $\as$, so $\gap_a>0$ for $a\ne\as$. \dt{s:Kd}For $a\ne\as$, write $\Kd_a:=\Kinf(\nu_a,\ms;\mathcal D_a)\in[0,\infty]$, and
@@ -1238,21 +1247,58 @@ no reduced-feasible $w$, and $V=\infty=S$ (the term $\gap_a/0=\infty$ makes $S$ 
 and taking the infimum over $w$ gives $V\ge S$.
 
 \emph{Step 3: $V\le S$.} If $S=\infty$ there is nothing to prove. Otherwise $\Kd_a>0$ for every
-$a\ne\as$; let $w_a:=1/\Kd_a\in[0,\infty)$. Let $\nu'\in\Alto(\nu;\mathcal E)$. Since
-$\nu'_{\as}=\nu_{\as}$ and $\as$ is not optimal for $\nu'$, some arm $b\ne\as$ has
+$a\ne\as$, since a term $\gap_a/0=\infty$ would make $S$ infinite. Fix a margin $\theta>0$ and let
+\begin{equation*}
+  w^\theta_a:=\frac{1}{\Kd_a}+\theta\in(0,\infty)\qquad(a\ne\as).
+\end{equation*}
+Let $\nu'\in\Alto(\nu;\mathcal E)$. Since $\nu'_{\as}=\nu_{\as}$ and $\as$ is not optimal for
+$\nu'$, some arm $b\ne\as$ has
 \begin{equation*}
   \marm_b(\nu')>\marm_{\as}(\nu')=\mean(\nu_{\as})=\ms.
 \end{equation*}
-As $\nu'_b\in\mathcal D_b$, the definition of $\Kinf$ gives $\KL(\nu_b,\nu'_b)\ge\Kd_b$; in
-particular $\Kd_b<\infty$ (the set defining $\Kd_b$ contains $\nu'_b$), so $w_b=1/\Kd_b\in(0,\infty)$ and
+As $\nu'_b\in\mathcal D_b$, the law $\nu'_b$ belongs to the set that defines $\Kd_b$, so
+$\KL(\nu_b,\nu'_b)\ge\Kd_b$. Two cases.
+\begin{itemize}
+  \item If $\KL(\nu_b,\nu'_b)=\infty$, then $w^\theta_b\KL(\nu_b,\nu'_b)=\infty$, since
+    $w^\theta_b\ge\theta>0$.
+  \item If $\KL(\nu_b,\nu'_b)<\infty$, then $0<\Kd_b\le\KL(\nu_b,\nu'_b)<\infty$. As
+    $w^\theta_b\ge1/\Kd_b$,
+    \begin{equation*}
+      w^\theta_b\KL(\nu_b,\nu'_b)\ge\frac{\KL(\nu_b,\nu'_b)}{\Kd_b}\ge1.
+    \end{equation*}
+\end{itemize}
+In both cases, as the other terms are nonnegative,
 \begin{equation*}
-  \sum_{a\ne\as}w_a\KL(\nu_a,\nu'_a)\ge w_b\KL(\nu_b,\nu'_b)\ge\frac{\Kd_b}{\Kd_b}=1.
+  \sum_{a\ne\as}w^\theta_a\KL(\nu_a,\nu'_a)\ge w^\theta_b\KL(\nu_b,\nu'_b)\ge1.
 \end{equation*}
-So $w$ is reduced-feasible, with cost $\sum_{a\ne\as}\gap_a/\Kd_a=S$, and $V\le S$.
+So $w^\theta$ is reduced-feasible, with cost
+\begin{equation*}
+  \sum_{a\ne\as}w^\theta_a\gap_a=S+\theta\sum_{a\ne\as}\gap_a,
+\end{equation*}
+and $V\le S+\theta\sum_{a\ne\as}\gap_a$ for every $\theta>0$. The sum of the gaps is finite, so letting
+$\theta\to0$ gives $V\le S$.
 
 Steps 2 and 3 give $V=S$, hence $\GL(\nu;\mathcal E)=S$. The case of a single model is
 $\mathcal D_a=\mathcal D$ for every $a$.
 \end{proof}
+
+\paragraph{The margin $\theta$ is needed} The weights $w_a=1/\Kd_a$ (the case $\theta=0$) need not be
+feasible, and the infimum $V$ need not be attained.
+\begin{itemize}
+  \item \emph{The data.} Two arms, $\nu=(\delta_1,\delta_0)$, $\mathcal D_1=\{\delta_1\}$ and
+    $\mathcal D_2=\{\delta_0,\delta_2\}$, so that $\as=1$, $\ms=1$ and $\gap_2=1$.
+  \item \emph{The value $S=0$.} The only law of $\mathcal D_2$ with a mean above $1$ is $\delta_2$, and
+    $\KL(\delta_0,\delta_2)=\infty$, so $\Kd_2=\infty$ and $S=\gap_2/\Kd_2=0$.
+  \item \emph{The constraint of $(\delta_1,\delta_2)$.} This alternative keeps the law of the optimal
+    arm, and its constraint $w_2\KL(\delta_0,\delta_2)\ge1$ holds if and only if $w_2>0$. So
+    $w_2=1/\Kd_2=0$ is not feasible, every feasible $w_2$ has the positive cost $w_2$, and $V=0$ is an
+    infimum that is not attained.
+\end{itemize}
+A lower bound on $\KL(\nu_b,\nu'_b)$ by $\Kd_b$ does not bound $\Kd_b$ above when the divergence is
+infinite; the margin $\theta$ handles this case. \citet[Section~4, after Proposition~1, and
+Section~5]{VPG24} already note that the infimum of the lower-bound problem may not be attained on
+structured classes, and work with feasible near-optimal rates for this reason; the example
+shows that it happens already on an unstructured class.
 
 \subsection{Proof of Proposition~\ref{prop:gl-zero}}\label{sec:proof-gl-zero}
 
@@ -1855,7 +1901,7 @@ Technique (where) & Earliest source found \\
 Mixing with a Dirac mass to raise the mean (Lemmas~\ref{lem:mix}, \ref{lem:kinf-p1}, \ref{lem:semi}) & source not known; see also the mixing step of \citet[Appendix~B.1]{GHMS22}, the same step for laws on $[0,1]$ in the setting paper of batched bandits \citep[Proposition~4.2]{INC-P006}, the dual formula of \citet[Theorem~8]{HT10} (the same upper bound by Jensen's inequality) and, for $\Kinf=0$, \citet[Exercise~16.4]{LS} \\
 Weight $\infty$ on the optimal arm, alternatives keeping its law (Lemma~\ref{lem:gl-reduction}) & the constraint set of \citet[Theorem~1]{CMP17}; see also \citet{ATA89,GL97} \\
 Alternatives moving one arm (Theorem~\ref{thm:main}, Step 1) & \citet{LR85}, \citet[proof of Theorem~1]{BK96}; in this form, the proof of \citet[Theorem~1]{GMS19} \\
-Feasibility of the rates $1/\Kinf$ through one arm above $\ms$ (Theorem~\ref{thm:main}, Step 3) & \citet[Section~4]{CMP17} (parametric), \citet[Example~3]{VPG24} (finite set of rewards) \\
+Feasibility of the rates $1/\Kinf+\theta$ through one arm above $\ms$ (Theorem~\ref{thm:main}, Step 3) & \citet[Section~4]{CMP17} (parametric), \citet[Example~3]{VPG24} (finite set of rewards); the margin $\theta$ for infinite divergences: elementary, see also \citet[Section~5]{VPG24} (feasible near-optimal rates, since the infimum of the lower-bound problem may not be attained) \\
 Truncation in time for rewards by count (Lemma~\ref{lem:stack}) & the formalisation in \citet{LML}; see also \citet{D36} and \citet[Section~4.6]{LS} \\
 Decomposition and Hoeffding bounds for \ucb{} (Proposition~\ref{prop:ucb}) & \citet[Theorem~1]{ACF02} \\
 Tail of a count at a single count: Hoeffding at that count, and the optimal arm underestimated at the later rounds (Proposition~\ref{prop:ucb-tails}) & \citet[Theorem~8 and its proof, with Theorem~2, (12)]{AMS09} \\
