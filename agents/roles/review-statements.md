@@ -77,6 +77,9 @@ of Tau Ceti's rubrics that matter here (correctness of the definitions, reuse, s
    correction, erratum, added hypothesis or degenerate case you saw in the pull request appears in it,
    with `paper` or `formalisation` right. Add the issues your own checks found (back-translation,
    degenerate cases) to your report's defects. A missing or incomplete section is `request_changes`.
+   Every row with Where `paper`, other than an `ambiguity`, has its entry `E<k>` in `errata.md` in
+   this pull request: otherwise `request_changes`, asking for the erratum (AGENTS.md §6.6, owner
+   2026-12-03), never an `Ask-owner:` line in its place.
 
 ## Verdict and report
 
