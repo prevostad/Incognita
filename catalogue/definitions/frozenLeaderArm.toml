@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.frozenLeaderArm"
+module = "Incognita.BatchedBandits.ExampleLearners"
+roadmap = "BatchedBandits"
+paper = "P006-batched-setting"
+label = "def:exlearners"
+meaning = "The arm of FL^g at the round n: the arm of RR if n < t 1, otherwise the first maximiser of the empirical means frozen at t (batchOf n - 1)."
+conventions = "Rounds numbered from 0."
+source = "[INC-P006, Definition def:exlearners]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P006.witnesses_batched_satisfiable", "Incognita.P006.witnesses_infoModel_satisfiable"]

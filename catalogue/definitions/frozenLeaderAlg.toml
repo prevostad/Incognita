@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.frozenLeaderAlg"
+module = "Incognita.BatchedBandits.ExampleLearners"
+roadmap = "BatchedBandits"
+paper = "P006-batched-setting"
+label = "def:exlearners"
+meaning = "The learner FL^g (frozen leader) on the grid g: RR during the first batch, then, during batch l + 1, the first arm that maximises the empirical mean of the rewards of the rounds < t l."
+conventions = "Rounds numbered from 0; arms enumerated by e : Fin K ≃ α; the family over the grids is FL."
+source = "[INC-P006, Definition def:exlearners]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P006.witnesses_batched_satisfiable", "Incognita.P006.witnesses_infoModel_satisfiable"]

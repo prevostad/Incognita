@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.ucbIndex"
+module = "Incognita.BatchedBandits.ExampleLearners"
+roadmap = "BatchedBandits"
+paper = "P006-batched-setting"
+label = "def:exlearners"
+meaning = "The UCB1 index ȳ_c + sqrt(2 log n / max(n_c, 1)) at the round n, from the pulls of the rounds < n."
+conventions = "Rounds numbered from 0: the paper's log(t - 1) with t = n + 1 is log n."
+source = "[INC-P006, Definition def:exlearners]; [ACF02, Figure 1]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P006.ucb_sequential_satisfiable"]

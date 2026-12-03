@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.roundRobinArm"
+module = "Incognita.BatchedBandits.ExampleLearners"
+roadmap = "BatchedBandits"
+paper = "P006-batched-setting"
+label = "def:exlearners"
+meaning = "The arm c_i, i = (n mod K) + 1, pulled by RR at the round n."
+conventions = "Rounds numbered from 0: the paper's ((t - 1) mod K) + 1 with t = n + 1. For the enumeration Finset.univ.equivFin it is LMLExplore's Finset.roundRobinOn Finset.univ (roundRobinOn_univ_eq_roundRobinArm)."
+source = "[INC-P006, Definition def:exlearners]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P006.witnesses_batched_satisfiable"]

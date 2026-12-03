@@ -1,0 +1,7 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P006.witnesses_class
+sha256 53f164b1c4f72288619851269e75adc45a34d83ab89fc2a425a68a21785c14dd
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant theorem Incognita.Statements.P006.witnesses_class

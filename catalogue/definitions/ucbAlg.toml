@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.ucbAlg"
+module = "Incognita.BatchedBandits.ExampleLearners"
+roadmap = "BatchedBandits"
+paper = "P006-batched-setting"
+label = "def:exlearners"
+meaning = "The learner UCB, the policy UCB1 of [ACF02] with a fixed order and a fixed tie rule: c_(n+1) at the rounds n < K, then the first maximiser of ȳ_c + sqrt(2 log n / max(n_c, 1))."
+conventions = "Rounds numbered from 0; arms enumerated by e : Fin K ≃ α."
+source = "[INC-P006, Definition def:exlearners]; [ACF02, Figure 1]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P006.ucb_sequential_satisfiable"]

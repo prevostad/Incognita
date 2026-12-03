@@ -1,0 +1,26 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P006.witnesses_infoModel
+sha256 ff5284b42912df9791ca374470bbe4c4ea3222c25f6f1fa30db97c28b5a8e196
+constant inductive Incognita.BatchedBandits.Grid
+constant inductive Incognita.BatchedBandits.InfoModel
+constant def Incognita.BatchedBandits.IsBatched
+constant def Incognita.BatchedBandits.SeesRewardsUpTo
+constant def Incognita.BatchedBandits.firstArgmax
+constant def Incognita.BatchedBandits.frozenLeaderAlg
+constant def Incognita.BatchedBandits.frozenLeaderArm
+constant theorem Incognita.BatchedBandits.isSome_argmax_ofFn
+constant def Incognita.BatchedBandits.parityAlg
+constant def Incognita.BatchedBandits.roundRobinArm
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.t
+constant def Incognita.BatchedBandits.HY.count
+constant def Incognita.BatchedBandits.HY.ind
+constant def Incognita.BatchedBandits.HY.pseudoMean
+constant constructor Incognita.BatchedBandits.InfoModel.mk
+constant theorem Incognita.BatchedBandits.frozenLeaderAlg._proof_1
+constant theorem Incognita.BatchedBandits.parityAlg._proof_1
+constant theorem Incognita.BatchedBandits.roundRobinArm._proof_1
+constant theorem Incognita.Statements.P006.witnesses_infoModel

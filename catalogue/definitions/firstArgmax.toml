@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.firstArgmax"
+module = "Incognita.BatchedBandits.ExampleLearners"
+roadmap = "BatchedBandits"
+paper = "P006-batched-setting"
+label = "def:exlearners"
+meaning = "The first arm, in the order c_1 = e 0, ..., c_K = e (K - 1) of an enumeration e : Fin K ≃ α, at which f : α → ℝ is maximal: the tie rule of FL^g and UCB. Defined as Mathlib's List.argmax f (List.ofFn e) (argmax_ofFn)."
+conventions = "Needs Nonempty α."
+source = "[INC-P006, Definition def:exlearners]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.firstArgmax_spec"]
+known_cases = ["Incognita.BatchedBandits.firstArgmax_eq_of_lt", "Incognita.BatchedBandits.firstArgmax_eq_argmax_of_lt"]
+exclusion = []
+non_vacuity = ["Incognita.P006.witnesses_infoModel_satisfiable", "Incognita.P006.ucb_sequential_satisfiable"]

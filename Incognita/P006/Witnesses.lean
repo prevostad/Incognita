@@ -6,6 +6,7 @@ Authors: Incognita contributors
 module
 
 public import Incognita.BatchedBandits.Consistency
+public import Incognita.BatchedBandits.ExampleLearners
 public import Incognita.BatchedBandits.Instances
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P006
@@ -15,7 +16,8 @@ For each frozen statement `Incognita.Statements.P006.<name>`, the lemma
 hypotheses at once (and, where the statement is about a class or a learner, a non-trivial one).
 The arms are `Bool` (two arms, `K = 2`); the instance is the Bernoulli instance
 `(Ber(0.7), Ber(0.5))` of [INC-P006, Section `sec:examples`] (arm `true` has mean `7/10`, arm
-`false` has mean `1/2`); the grids are `𝖲_2` and `𝖣_2`.
+`false` has mean `1/2`); the grids are `𝖲_2` and `𝖣_2`; the enumeration of the arms is
+`(Fintype.equivFin Bool).symm`.
 -/
 
 @[expose] public section
@@ -178,5 +180,96 @@ lemma kinf_bernoulli_satisfiable :
 lemma kinf_bounds_of_gap_pos_satisfiable :
     ∃ (ν : Kernel Bool ℝ) (a : Bool), ν ∈ unitBandits Bool ∧ 0 < gap ν a :=
   ⟨_, false, example_instance.1, example_instance.2.2⟩
+
+/-! ### `lem:counts` -/
+
+/-- `Incognita.Statements.P006.pullCount_bounds`: two arms, and a point of the canonical space. -/
+lemma pullCount_bounds_satisfiable : Nonempty (ℕ → Round Unit Bool ℝ) :=
+  ⟨fun _ ↦ ((), true, 0)⟩
+
+/-- `Incognita.Statements.P006.regret_eq_and_bounds`: `Const_true` and the Bernoulli instance
+`(Ber(0.7), Ber(0.5))`, whose arms are laws on `[0, 1]`, one of them with a positive gap. -/
+lemma regret_eq_and_bounds_satisfiable :
+    ∃ (_ : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ), IsMarkovKernel ν ∧
+      (∀ c, ν c ∈ unitLaws) ∧ ∃ c, 0 < gap ν c :=
+  ⟨Algorithm.const (Measure.dirac true), _, isMarkovKernel_of_mem_unitBandits example_instance.1,
+    example_instance.1.1, false, example_instance.2.2⟩
+
+/-! ### `lem:grid` -/
+
+/-- `Incognita.Statements.P006.grid_t_ge`: the grid `𝖣_2` for two arms. -/
+lemma grid_t_ge_satisfiable : Nonempty (Grid (Fintype.card Bool)) :=
+  ⟨Grid.doublyExp 2 max_two_card_bool_le⟩
+
+/-- `Incognita.Statements.P006.grid_batchOf`: the grid `𝖣_2` for two arms. -/
+lemma grid_batchOf_satisfiable : Nonempty (Grid (Fintype.card Bool)) := grid_t_ge_satisfiable
+
+/-- `Incognita.Statements.P006.grid_logEnd`: the grid `𝖣_2` for two arms. -/
+lemma grid_logEnd_satisfiable : Nonempty (Grid (Fintype.card Bool)) := grid_t_ge_satisfiable
+
+/-! ### `lem:mask` and `lem:consist-regret` -/
+
+/-- `Incognita.Statements.P006.seesRewardsUpTo_iff_mask`: two arms, the grid `𝖣_2` and a learner
+batched on it that uses the rewards, so that both sides of the second equivalence hold and the
+learner does not ignore the rewards. -/
+lemma seesRewardsUpTo_iff_mask_satisfiable :
+    ∃ (alg : Algorithm Unit Bool ℝ) (g : Grid (Fintype.card Bool)),
+      IsBatched alg g ∧ ¬ SeesRewardsUpTo alg (g.t 1) 0 :=
+  ⟨_, Grid.doublyExp 2 max_two_card_bool_le, isBatched_firstRewardAlg true false _,
+    not_seesRewardsUpTo_zero_firstRewardAlg (by decide) _⟩
+
+/-- `Incognita.Statements.P006.isConsistentAtBatchEnds_iff_regret`: two arms, the grid `𝖣_2` and
+`E = 𝒫`, which contains an instance with a suboptimal arm. -/
+lemma isConsistentAtBatchEnds_iff_regret_satisfiable :
+    ∃ (E : Set (Kernel Bool ℝ)) (_ : Grid (Fintype.card Bool)),
+      E ⊆ unitBandits Bool ∧ ∃ ν ∈ E, ∃ c, 0 < gap ν c :=
+  ⟨unitBandits Bool, Grid.doublyExp 2 max_two_card_bool_le, subset_rfl, _, example_instance.1,
+    false, example_instance.2.2⟩
+
+/-! ### `lem:kl` -/
+
+/-- `Incognita.Statements.P006.klBer_monotone_pinsker`: `p = 1/2`. -/
+lemma klBer_monotone_pinsker_satisfiable : ∃ p : ℝ, 0 ≤ p ∧ p < 1 :=
+  ⟨1 / 2, by norm_num, by norm_num⟩
+
+/-! ### `prop:witnesses` and `cor:ucb` -/
+
+/-- `Incognita.Statements.P006.witnesses_class`: two arms. -/
+lemma witnesses_class_satisfiable : 2 ≤ Fintype.card Bool := two_le_card_bool
+
+/-- `Incognita.Statements.P006.witnesses_grids`: two arms and `s = 2`. -/
+lemma witnesses_grids_satisfiable :
+    2 ≤ Fintype.card Bool ∧ ∃ s, max 2 (Fintype.card Bool) ≤ s :=
+  ⟨two_le_card_bool, 2, max_two_card_bool_le⟩
+
+/-- The hypotheses of `Incognita.Statements.P006.witnesses_batched`, `witnesses_infoModel`,
+`witnesses_consistency` and `ucb_sequential`: two arms, enumerated by
+`(Fintype.equivFin Bool).symm`. -/
+lemma exists_enumeration_bool :
+    2 ≤ Fintype.card Bool ∧ Nonempty (Fin (Fintype.card Bool) ≃ Bool) :=
+  ⟨two_le_card_bool, ⟨(Fintype.equivFin Bool).symm⟩⟩
+
+/-- `Incognita.Statements.P006.witnesses_batched`: two arms and an enumeration. -/
+lemma witnesses_batched_satisfiable :
+    2 ≤ Fintype.card Bool ∧ Nonempty (Fin (Fintype.card Bool) ≃ Bool) := exists_enumeration_bool
+
+/-- `Incognita.Statements.P006.witnesses_infoModel`: two arms and an enumeration. -/
+lemma witnesses_infoModel_satisfiable :
+    2 ≤ Fintype.card Bool ∧ Nonempty (Fin (Fintype.card Bool) ≃ Bool) := exists_enumeration_bool
+
+/-- `Incognita.Statements.P006.witnesses_consistency`: two arms, an enumeration, and an instance of
+`𝒫` with a suboptimal arm (on which the exclusions of the statement bite). -/
+lemma witnesses_consistency_satisfiable :
+    2 ≤ Fintype.card Bool ∧ Nonempty (Fin (Fintype.card Bool) ≃ Bool) ∧
+      ∃ ν ∈ unitBandits Bool, ∃ c, 0 < gap ν c :=
+  ⟨two_le_card_bool, exists_enumeration_bool.2, _, example_instance.1, false,
+    example_instance.2.2⟩
+
+/-- `Incognita.Statements.P006.ucb_sequential`: two arms, an enumeration, and an instance of `𝒫`
+with a suboptimal arm. -/
+lemma ucb_sequential_satisfiable :
+    2 ≤ Fintype.card Bool ∧ Nonempty (Fin (Fintype.card Bool) ≃ Bool) ∧
+      ∃ ν ∈ unitBandits Bool, ∃ c, 0 < gap ν c :=
+  witnesses_consistency_satisfiable
 
 end Incognita.P006

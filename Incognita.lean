@@ -7,6 +7,7 @@ public import Incognita.BatchedBandits.Consistency
 public import Incognita.BatchedBandits.Counting
 public import Incognita.BatchedBandits.Deviations
 public import Incognita.BatchedBandits.DualGrid
+public import Incognita.BatchedBandits.ExampleLearners
 public import Incognita.BatchedBandits.Grid
 public import Incognita.BatchedBandits.HY
 public import Incognita.BatchedBandits.HY.Amb.Basic

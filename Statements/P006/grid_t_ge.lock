@@ -1,0 +1,8 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P006.grid_t_ge
+sha256 25d66ab87aeed46ddefd440101dccbc06198646fc4544fdf87859103e426a3ec
+constant inductive Incognita.BatchedBandits.Grid
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.t
+constant theorem Incognita.Statements.P006.grid_t_ge
