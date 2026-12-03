@@ -89,9 +89,16 @@ public import Incognita.P003.PriorGame
 public import Incognita.P003.SourceIgnoring
 public import Incognita.P003.TwoArms
 public import Incognita.P003.Witnesses
+public import Incognita.P006.Counts
+public import Incognita.P006.ExampleLearners
+public import Incognita.P006.Examples
+public import Incognita.P006.Grid
 public import Incognita.P006.KInf
+public import Incognita.P006.KL
 public import Incognita.P006.KnownCases
 public import Incognita.P006.Main
+public import Incognita.P006.Mask
+public import Incognita.P006.Regret
 public import Incognita.P006.Witnesses
 public import Incognita.P007.Constant
 public import Incognita.P007.GravesLai
