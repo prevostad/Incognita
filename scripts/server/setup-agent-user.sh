@@ -127,7 +127,7 @@ cat > "$EXCHANGE/template/claude/settings.json" <<'EOF'
     "DISABLE_TELEMETRY": "1",
     "DISABLE_ERROR_REPORTING": "1",
     "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
-    "BASH_DEFAULT_TIMEOUT_MS": "600000",
+    "BASH_DEFAULT_TIMEOUT_MS": "1800000",
     "BASH_MAX_TIMEOUT_MS": "3600000"
   },
   "permissions": {

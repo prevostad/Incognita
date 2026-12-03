@@ -1998,8 +1998,9 @@ run_sandboxed() {
     # `until ! pgrep -f check-build.sh; do sleep 10; done`, matched itself and never ended, and
     # `claude -p` waits for background tasks before exiting). A build runs in the foreground, with
     # the Bash tool's timeout up to 60 min (the default 10-min maximum was why it went to the
-    # background). Ignored by agy.
-    -E CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 -E BASH_DEFAULT_TIMEOUT_MS=600000
+    # background), and 30 min when the agent sets none: with background tasks disabled, a command
+    # past its timeout is cut, so a build started without one still finishes. Ignored by agy.
+    -E CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 -E BASH_DEFAULT_TIMEOUT_MS=1800000
     -E BASH_MAX_TIMEOUT_MS=3600000
     -p "RuntimeMaxSec=$secs" -p "MemoryMax=$INCOGNITA_AGENT_MEMORY"
     -p NoNewPrivileges=yes -p PrivateTmp=yes -p ProtectSystem=strict
