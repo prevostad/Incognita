@@ -88,7 +88,8 @@ its formalisation that the proof met (a missing hypothesis, a step of the paper'
 that your proof goes around, a degenerate case…), with its type and how it was handled. Never omit
 an issue: it is how the library measures what formalisation finds. An issue of the paper (Where
 `paper`), other than an ambiguity, gets its `E<k>` in `errata.md` in this pull request, even when your
-proof goes around it and no statement changes (AGENTS.md §6.6, owner 2026-12-03): the paper is then
+proof goes around it and no statement changes (then no `- Frozen statement:` line: the frozen statement
+goes under `- Evidence:`; AGENTS.md §6.6, owner 2026-12-03): the paper is then
 revised; never leave it to a question to the owner.
 
 ## Do not
