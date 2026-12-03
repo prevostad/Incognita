@@ -4,7 +4,7 @@
 |---|---|
 | Work | T. Lattimore, Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020 |
 | Identifiers | DOI 10.1017/9781108571401 |
-| Read | Session of 2026-11-15 (Claude Opus 5.5, revise, P001): the free online edition, https://tor-lattimore.com/downloads/book/book.pdf ("This is the (free) online edition"; PDF dated 12 Aug 2024), read as extracted text (via r.jina.ai), not as page images; page numbers are those of this edition, inferred from running headers, and the online edition states that its page numbers differ from the print edition. Parts read: Chapter 4 title; §4.6 heading, first two sentences and the stack-of-rewards passage; Chapter 9 title; §9.1 Algorithm "MOSS" (numbered Algorithm 7 in this edition) and Theorem 9.1; Chapter 15 title; text before Theorem 15.2, Theorem 15.2 and the paragraph after it; Exercise 15.2 (setup, displays of parts (a)–(c), part (d)). Read earlier, see index.md: §9.2; §9.3 Notes 1–3; §15.1 Lemma 15.1 statement; §16.1–16.4 parts; Exercise 16.4; §25; §36.5–36.6. Not read: the proofs of Theorems 9.1 and 15.2. Session of 2026-11-16 (Claude Opus 5.5, write-paper, P005): the free online PDF (text layer): §3.3 Theorem 3.9 (maximal inequality); §16.1 Definition 16.1, the definition of $d_{\inf}$ and Theorem 16.2 with the start of its proof; §16.3 Notes 1–3; §16.4. Session of 2026-11-17 (Claude Opus 5.5, revise, P006): the free online PDF (text layer): §4.6 pp. 63–65 in full (Definition 4.7, conditions (a)–(b), Proposition 4.8, the density (4.7), the random-table and reward-stack models and the sentence on their equivalence); §4.10 Exercises 4.1–4.4 (p. 69) |
+| Read | Session of 2026-11-15 (Claude Opus 5.5, revise, P001): the free online edition, https://tor-lattimore.com/downloads/book/book.pdf ("This is the (free) online edition"; PDF dated 12 Aug 2024), read as extracted text (via r.jina.ai), not as page images; page numbers are those of this edition, inferred from running headers, and the online edition states that its page numbers differ from the print edition. Parts read: Chapter 4 title; §4.6 heading, first two sentences and the stack-of-rewards passage; Chapter 9 title; §9.1 Algorithm "MOSS" (numbered Algorithm 7 in this edition) and Theorem 9.1; Chapter 15 title; text before Theorem 15.2, Theorem 15.2 and the paragraph after it; Exercise 15.2 (setup, displays of parts (a)–(c), part (d)). Read earlier, see index.md: §9.2; §9.3 Notes 1–3; §15.1 Lemma 15.1 statement; §16.1–16.4 parts; Exercise 16.4; §25; §36.5–36.6. Not read: the proofs of Theorems 9.1 and 15.2. Session of 2026-11-16 (Claude Opus 5.5, write-paper, P005): the free online PDF (text layer): §3.3 Theorem 3.9 (maximal inequality); §16.1 Definition 16.1, the definition of $d_{\inf}$ and Theorem 16.2 with the start of its proof; §16.3 Notes 1–3; §16.4. Session of 2026-11-17 (Claude Opus 5.5, revise, P006): the free online PDF (text layer): §4.6 pp. 63–65 in full (Definition 4.7, conditions (a)–(b), Proposition 4.8, the density (4.7), the random-table and reward-stack models and the sentence on their equivalence); §4.10 Exercises 4.1–4.4 (p. 69). Session of 2026-12-03 (Claude Opus 5.5, bibliographer): the free online PDF, page images of pp. 124–126 (Theorem 9.2, Lemma 9.3 and their proofs, proof of Theorem 9.1 to the bound on $\Delta_i\mathbb E[\kappa_i]$) |
 | By, date | agent (roadmap draft), 2026-11-14; Claude Opus 5.5 (revise, P001), 2026-11-15; Claude Opus 5.5 (write-paper, P005), 2026-11-16 (the results from §3.3 and §16); Claude Opus 5.5 (revise, P006), 2026-11-17 (§4.6 in full, Exercises 4.1–4.4) |
 
 ## Results
@@ -53,6 +53,27 @@ image before it is quoted as printed.
   reconstruction).
 - **Theorem 9.1, p. 124.** "For any 1-subgaussian bandit, the regret of Algorithm 7 satisfies
   $R_n \le 39\sqrt{kn} + \sum_{i=1}^k \Delta_i$."
+- *Page images of pp. 123–126 of the online edition (PDF pages 133–135 of book.pdf), bibliographer,
+  2026-12-03:* the MOSS index (Algorithm 7, p. 123, read in the text layer) is
+  $A_t=\operatorname{argmax}_i\hat\mu_i(t-1)+\sqrt{\frac4{T_i(t-1)}\log^+\bigl(\frac n{kT_i(t-1)}\bigr)}$, which confirms the
+  reconstruction above.
+- **Theorem 9.2, p. 124, verbatim.** "Let $X_1,X_2,\ldots,X_n$ be a sequence of independent
+  $\sigma$-subgaussian random variables and $S_t=\sum_{s=1}^tX_s$. Then, for any $\varepsilon>0$,
+  $$\mathbb P\,(\text{exists }t\le n:S_t\ge\varepsilon)\le\exp\Bigl(-\frac{\varepsilon^2}{2n\sigma^2}\Bigr)\,.\qquad(9.1)$$"
+  Proof: Doob's submartingale inequality (Theorem 3.10) applied to $\exp(\lambda S_t)$, $\lambda=\varepsilon/(n\sigma^2)$.
+- **Lemma 9.3, p. 124, verbatim.** "Let $\delta\in(0,1)$ and $X_1,X_2,\ldots$ be independent and 1-subgaussian
+  and $\hat\mu_t=\frac1t\sum_{s=1}^tX_s$. Then, for any $\Delta>0$,
+  $$\mathbb P\Bigl(\text{exists }s\ge1:\hat\mu_s+\sqrt{\frac4s\log^+\Bigl(\frac1{s\delta}\Bigr)}+\Delta\le0\Bigr)\le\frac{15\delta}{\Delta^2}\,."$$
+  Proof (p. 125): "the peeling device": a union bound over the geometric grid $s\in[2^j,2^{j+1}]$, then
+  Theorem 9.2 on each block, then $(a+b)^2\ge a^2+b^2$ and a sum–integral comparison for a unimodal
+  integrand.
+- **Proof of Theorem 9.1 (pp. 125–126), summary.** With the first arm optimal, the random variable
+  "$\Delta=\bigl(\mu_1-\min_{s\le n}\bigl(\hat\mu_{1s}+\sqrt{\frac4s\log^+(\frac n{ks})}\bigr)\bigr)^+$" measures "how far
+  below the index of the optimal arm drops below its true mean"; arms with $\Delta_i>2\Delta$ are pulled at
+  most $\kappa_i=\sum_{s=1}^n\mathbb I\{\hat\mu_{is}+\sqrt{\frac4s\log^+(\frac n{ks})}\ge\mu_i+\Delta_i/2\}$ times, because the
+  optimal index then always exceeds $\mu_i+\Delta_i/2$; Lemma 9.3 (with $\delta=k/n$) and Proposition 2.8 give
+  $\mathbb E[2n\Delta]\le16\sqrt{kn}$, and Lemma 8.2 bounds $\Delta_i\mathbb E[\kappa_i]\le\Delta_i+15\sqrt{n/k}$ for $\Delta_i\ge8(k/n)^{1/2}$.
+  (The bound on $\kappa_i$ and the end of the proof, on p. 127, were not read.)
 - **Chapter 15, "Minimax Lower Bounds"; §15.2, pp. 199–200.** The text before the theorem: "Recall that
   $\mathcal E^k_{\mathcal N}(1)$ is the class of Gaussian bandits with unit variance, which can be
   parameterised by their mean vector $\mu\in\mathbb R^k$. Given $\mu\in\mathbb R^k$, let $\nu_\mu$ be the
