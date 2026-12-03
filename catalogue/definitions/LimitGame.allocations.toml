@@ -11,4 +11,4 @@ source = "[INC-P001, Definition def:alloc]"
 witness = ["Incognita.StochasticBandits.LimitGame.singleArm_mem_allocations"]
 known_cases = ["Incognita.StochasticBandits.LimitGame.uniform_mem_allocations"]
 exclusion = ["Incognita.StochasticBandits.LimitGame.zero_not_mem_allocations"]
-non_vacuity = []
+non_vacuity = ["Incognita.P001.four_invariant_satisfiable"]

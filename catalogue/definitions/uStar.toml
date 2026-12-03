@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.uStar"
+module = "Incognita.StochasticBandits.MinimaxConstants"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:kappa"
+meaning = "The positive root u* ≈ 1.256431 of e^u = 1 + 2u."
+conventions = "Defined as the infimum of the positive roots; there is exactly one, in (1, 2)."
+source = "[INC-P001, Definition def:kappa]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.uStar_pos"]
+known_cases = ["Incognita.StochasticBandits.exp_uStar", "Incognita.StochasticBandits.eq_uStar_of_exp_eq", "Incognita.StochasticBandits.one_lt_uStar", "Incognita.StochasticBandits.uStar_lt_two"]
+exclusion = []
+non_vacuity = ["Incognita.P001.bounds_satisfiable", "Incognita.P001.bounds_gaussian_satisfiable"]

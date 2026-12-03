@@ -11,4 +11,4 @@ source = "[INC-P001, Definition def:regret]; roadmap StochasticBandits, D19"
 witness = ["Incognita.StochasticBandits.minimaxRegret_singleton"]
 known_cases = ["Incognita.StochasticBandits.ofReal_le_minimaxRegret_gaussian"]
 exclusion = ["Incognita.StochasticBandits.minimaxRegret_gaussian_ne_zero"]
-non_vacuity = []
+non_vacuity = ["Incognita.P001.tendsto_minimaxRegret_satisfiable", "Incognita.P001.lower_bound_satisfiable", "Incognita.P001.upper_bound_satisfiable", "Incognita.P001.bounds_gaussian_satisfiable"]

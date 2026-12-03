@@ -11,4 +11,4 @@ source = "[INC-P001, Definition def:class]"
 witness = ["Incognita.StochasticBandits.gaussianReal_mem_subGaussClass"]
 known_cases = ["Incognita.StochasticBandits.unitLaws_subset_subGaussClass"]
 exclusion = ["Incognita.StochasticBandits.dirac_not_mem_subGaussClass"]
-non_vacuity = []
+non_vacuity = ["Incognita.P001.upper_bound_satisfiable"]

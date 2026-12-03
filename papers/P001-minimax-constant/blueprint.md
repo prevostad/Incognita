@@ -2,11 +2,14 @@
 
 Lean names of the paper's nodes. Statuses are computed by the audit, not stored here.
 
-Phase 1 is split in two pull requests (AGENTS.md §6.1, at most about 800 lines of Lean each). The
-first one (this file's first version) adds the definitions of the model and of the limit game with
-their checks and catalogue entries; the second one adds the constants of `def:kappa`, the frozen
-statements, their witnesses and the back-translations. Rows marked *planned* name what the second
-pull request freezes; they are not on `main` yet.
+Phase 1 is split in several pull requests (AGENTS.md §6.1, at most about 800 lines of Lean each).
+The first one adds the definitions of the model and of the limit game with their checks and catalogue
+entries; the second one adds the constants of `def:kappa`, the translations and relabellings of
+`lem:g-act`, the frozen statements of `thm:main`, `prop:four` and `thm:bounds`, their witnesses and
+their back-translations. Rows marked *planned* name what a later statements pull request freezes;
+they are not on `main` yet. Since the owner's rule of 2026-12-01 (AGENTS.md §6.1, §9), every result
+of the paper is frozen, the appendix results included: the rows *not frozen yet* wait for later
+statements pull requests (or for definitions, Open problems).
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -19,20 +22,24 @@ pull request freezes; they are not on `main` yet.
 | def:risk | definition | Incognita.StochasticBandits.LimitGame.likelihood, Incognita.StochasticBandits.LimitGame.loss, Incognita.StochasticBandits.LimitGame.risk, Incognita.StochasticBandits.LimitGame.value, Incognita.StochasticBandits.LimitGame.bayesValue | new; in `ℝ≥0∞` |
 | def:batched | definition | Incognita.StochasticBandits.LimitGame.valueOn, Incognita.StochasticBandits.LimitGame.localValue | new; $V_K(H)$ and $V_K^{\mathrm{loc}}$; the batched value $V^\flat(H)$ is not defined (Open problems) |
 | def:g-pol | definition | (not defined) | strong model, discrete and batched policies (Open problems) |
-| def:kappa | definition | (planned, second pull request) | planned `Incognita.StochasticBandits.uStar`, `kappa`, `lambdaK`; `h` is Mathlib's `Real.binEntropy` |
+| def:kappa | definition | Incognita.StochasticBandits.uStar, Incognita.StochasticBandits.aStar, Incognita.StochasticBandits.kappa, Incognita.StochasticBandits.lambdaK | new; `h` is Mathlib's `Real.binEntropy` |
 | def:sc | definition | (not defined) | Screen-Core (Open problems) |
 | def:opt2 | definition | (not defined) | Opt₂ has no proved guarantee in the paper; nothing to freeze |
-| thm:main | frozen (planned) | Incognita.Statements.P001.tendsto_minimaxRegret | the limit, for a regular class, in eventual form |
-| thm:main | frozen (planned) | Incognita.Statements.P001.lower_bound | part (i): the lower bound under (R2) alone |
-| thm:main | frozen (planned) | Incognita.Statements.P001.upper_bound | part (ii): the upper bound under (R1) alone, as a bound on $R^\star$; the claim on Screen-Core waits for def:sc |
-| cor:examples | frozen (planned) | Incognita.Statements.P001.examples_unitLaws, examples_bernoulli, examples_bernoulli_half, examples_interval, examples_gaussian, examples_gaussian_box | one statement per class, and the non-asymptotic Gaussian bound |
-| prop:four | frozen (planned) | Incognita.Statements.P001.four_minimax, four_local, four_translate, four_invariant, four_mono | (a); (b) without $V^\flat$; (c) in three statements |
-| thm:bounds | frozen (planned) | Incognita.Statements.P001.bounds, bounds_gaussian | the two-sided bound, and the non-asymptotic Gaussian bound |
-| cor:four-c | frozen (planned) | Incognita.Statements.P001.local_gaussian | the local Gaussian minimax regret, in eventual form |
+| lem:g-act | definition | Incognita.StochasticBandits.LimitGame.shiftMap, Incognita.StochasticBandits.LimitGame.translate, Incognita.StochasticBandits.LimitGame.relabelPath, Incognita.StochasticBandits.LimitGame.relabelMap, Incognita.StochasticBandits.LimitGame.relabel | new; the maps $\Phi_c$, $R_\sigma$ and the actions $\mathcal T_c$, $\mathcal P_\sigma$ of the lemma's setting, used by `four_invariant`; the lemma itself is not frozen yet |
+| thm:main | frozen | Incognita.Statements.P001.tendsto_minimaxRegret | the limit, for a regular class, in eventual form |
+| thm:main | frozen | Incognita.Statements.P001.lower_bound | part (i): the lower bound under (R2) alone |
+| thm:main | frozen | Incognita.Statements.P001.upper_bound | part (ii): the upper bound under (R1) alone, as a bound on $R^\star$; the claim on Screen-Core waits for def:sc |
+| cor:examples | frozen (planned) | Incognita.Statements.P001.examples_unitLaws, examples_bernoulli, examples_bernoulli_half, examples_interval, examples_gaussian, examples_gaussian_box | one statement per class, and the non-asymptotic Gaussian bound; next statements pull request |
+| prop:four | frozen | Incognita.Statements.P001.four_minimax | (a) |
+| prop:four | frozen | Incognita.Statements.P001.four_local | (b), $V_K=V_K^{\mathrm{loc}}$; the parts on $V^\flat$ wait for def:g-pol |
+| prop:four | frozen | Incognita.Statements.P001.four_translate, Incognita.Statements.P001.four_invariant, Incognita.Statements.P001.four_mono | (c): translated sets, the invariant minimax policy, $V_K\le V_{K+1}$ |
+| thm:bounds | frozen | Incognita.Statements.P001.bounds | the two-sided bound |
+| thm:bounds | frozen | Incognita.Statements.P001.bounds_gaussian | the non-asymptotic Gaussian bound |
+| cor:four-c | frozen (planned) | Incognita.Statements.P001.local_gaussian | the local Gaussian minimax regret, in eventual form; next statements pull request |
 | prop:K2 | not frozen | | the paper says it is not a statement to formalise (it rests on (H$_{\mathrm{fp}}$), about two computer runs) |
 | thm:u-upper | not frozen yet | | needs def:sc and def:u-batched (Open problems) |
-| thm:lowEF, prop:lowtilt, prop:u-local, cor:u-gauss, cor:g-cont, prop:K2-relax, prop:K2-Lnum, prop:K2-Unum | lemma | (added by prove) | appendix results; cor:u-gauss is the Gaussian part of cor:examples (planned `examples_gaussian_box`) |
-| lem:* | lemma | (added by prove) | |
+| thm:lowEF, prop:lowtilt, prop:u-local, cor:u-gauss, cor:g-cont, prop:K2-relax, prop:K2-Lnum, prop:K2-Unum | not frozen yet | | appendix results, to be frozen by later statements pull requests; cor:u-gauss is the Gaussian part of cor:examples (planned `examples_gaussian_box`); cor:g-cont needs def:g-pol |
+| lem:* | not frozen yet | | to be frozen by later statements pull requests, except those about the strong model, which wait for def:g-pol (Open problems) |
 | cite:GMS19-Lemma1, cite:LS19-Thm6.1 | cited | (added by prove) | |
 
 Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
@@ -48,7 +55,19 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   `uniform_mem_allocations`, `zero_not_mem_allocations`; `isLimitPolicy_singleArmPolicy`,
   `IsLimitPolicy.integral_sq_eq`, `not_isLimitPolicy_dirac`; `risk_zero`, `risk_singleArmPolicy`;
   `value_eq_valueOn_univ`, `valueOn_mono`, `bayesValue_dirac`, `localValue_le_value`,
-  `valueOn_singleton_zero`.
+  `valueOn_singleton_zero`; for `lem:g-act`, `measurable_shiftMap`, `measurable_relabelMap`
+  (`translate` and `relabel` are images by measurable maps, not junk values), `translate_zero`,
+  `relabel_one` (the identities), `risk_translate`, `risk_relabel` (known cases, `lem:g-act`(i),
+  (ii): $r(\mathcal T_c Q,h)=r(Q,h-c\mathbf 1)$, which pins the signs of `translate`, and
+  $r(\mathcal P_e Q,h)=r(Q,h\circ e^{-1})$).
+- `Incognita/StochasticBandits/MinimaxConstants.lean` (`def:kappa`): `uStar_pos`, `exp_uStar`,
+  `eq_uStar_of_exp_eq` ($u^\star$ is the unique positive root of $e^u=1+2u$, so the infimum that
+  defines it is not a junk value), `one_lt_uStar`, `uStar_lt_two`; `kappa_pos`, `kappa_lt_one`,
+  `kappa_eq` (the paper's second formula $\kappa=\sqrt2(1-e^{-u^\star})/\sqrt{u^\star}$);
+  `lambdaK_two` ($\lambda_2=\frac14$, as in the paper), `lambdaK_pos`.
+- `Incognita/P001/Witnesses.lean`: the joint satisfiability `Incognita.P001.<name>_satisfiable`
+  of each frozen statement (two arms, `Bool`; the laws on $[0,1]$, regular with variance
+  $\frac12$; a nonempty compact box; $T=4\ge2u^\star$).
 - `Incognita/ForTauCeti/Probability/BrownianMotion/Martingale.lean`: the martingales $W$ and
   $W_t^2-t$ of a filtered Brownian motion (Tau Ceti's `IsFilteredPreBrownianReal`), used by the
   witness of `IsLimitPolicy`.
@@ -126,7 +145,7 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   `⨆ h`, `⨆ h ∈ H`, `∫⁻ h, risk α Q h ∂prior`, all in `ℝ≥0∞`: the paper's infima, attained by its
   Lemma `lem:g-min` but not assumed attained here. `localValue α = ⨆ M > 0, valueOn α [-M, M]^α`
   (`Set.univ.pi fun _ ↦ Set.Icc (-M) M`).
-- **Limits** (planned statements) are in eventual form, as the roadmap pins and the paper allows
+- **Limits** are in eventual form, as the roadmap pins and the paper allows
   (Section `sec:setting`): $\lim_T R^\star(T)/\sqrt T=L$ in $[0,\infty]$ is
   `(∀ c < L, ∀ᶠ T in atTop, c * ofReal √T ≤ R⋆ T) ∧ (∀ c > L, ∀ᶠ T in atTop, R⋆ T ≤ c * ofReal √T)`
   with `c : ℝ≥0∞`, and $L=\bar\sigma V_K$ is `ENNReal.ofReal σ̄ * value α`.
@@ -138,9 +157,78 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   `valueOn_singleton_zero` and `risk_singleArmPolicy`. The non-vacuity witnesses of the planned
   frozen statements do not need a limit policy: their hypotheses are about the classes of laws.
 
+- **The constants of `def:kappa`.** `uStar := sInf {u | 0 < u ∧ exp u = 1 + 2u}`: the set is the
+  single point of $(1,2)$ (`exists_roots_eq_singleton`), so the infimum is the paper's "positive
+  root" and no junk value. `aStar := √(2 uStar)`, `kappa := 2 aStar / (1 + aStar²)`,
+  `lambdaK K := exp (-(K · binEntropy (1/K)) / (K - 1))` with Mathlib's `Real.binEntropy` (natural
+  logarithm, as the paper's $\mathrm h$); for $K=1$ the division by $0$ gives $\lambda_1=1$, and
+  the statements use $K\ge2$ only.
+- **Translations and relabellings** (`lem:g-act`). `shiftMap α c ω = (ω.1 + c • ω.2, ω.2)` is
+  $\Phi_c(x,a)=(x+ca,a)$; `translate α c Q` is the image by $\Phi_c$ of
+  `Q.withDensity (ofReal ∘ likelihood α (fun _ ↦ -c))`, the paper's $\ell_{-c\mathbf 1}\cdot Q$.
+  `relabelMap α e ω = ((x_{e(k)})_k, (a_{e(k)})_k)` is $R_\sigma$ with $\sigma=e$, and
+  `relabel α e Q = Q.map (relabelMap α e)` is $\mathcal P_\sigma Q$. They are defined for every
+  measure `Q`; the paper applies them to limit policies, and the frozen statement `four_invariant`
+  applies them to a limit policy only.
+- **Classes of the non-asymptotic Gaussian bound.** "Unit-variance Gaussian rewards with means in
+  $[0,1]$" is the class `{Q | ∃ m ∈ [0, 1], Q = gaussianReal m 1}`, the horizon `T : ℕ` is
+  compared with $2u^\star(K-1)$ as a real number.
+- **Finitely supported priors** (`prop:four`(a)): a probability measure on `α → ℝ` that gives mass
+  $0$ to the complement of a finite set (`∃ s : Finset (α → ℝ), prior (↑s)ᶜ = 0`), the set
+  $\mathcal P_f$ of the paper's proof.
+- **$K+1$ arms** (`prop:four`(c)): `Option α`, the arms of `α` and one more.
+
 ## Back-translations
 
-None yet: the frozen statements come in the second pull request.
+Each frozen statement read from the Lean alone, then its differences with the paper's node. In all
+of them the arms are a finite type `α` with at least two elements (`[Fintype α] [Nontrivial α]`,
+$K=|α|$), `V_K` is `LimitGame.value α ∈ [0, ∞]` and `R⋆` is `minimaxRegret (productClass fun _ ↦ C) T
+∈ [0, ∞]`, the infimum over LML learners of the supremum over the instances with every arm in `C`
+of the expected regret after `T` rounds.
+
+- **`tendsto_minimaxRegret`** (`thm:main`). *Lean*: if `C` is regular with variance `σ̄`
+  (`IsRegular C σbar`: (R1) and (R2)), then for every `c < ofReal σ̄ · V_K` eventually
+  `c √T ≤ R⋆(T)`, and for every `c > ofReal σ̄ · V_K` eventually `R⋆(T) ≤ c √T`; that is,
+  $R^\star(T)/\sqrt T\to\bar\sigma V_K$ in $[0,\infty]$. *Differences*: the limit in eventual form
+  (the paper allows it, Section `sec:setting`); learners are LML's, rounds from $0$; the precise
+  claims (i) and (ii) are the next two statements, and the Screen-Core claim of (ii) is not frozen.
+- **`lower_bound`** (`thm:main`(i)). *Lean*: if `C` satisfies (R2) with the constant `σ̄`
+  (`RegularR2 C σbar`), then for every `c < ofReal σ̄ · V_K`, eventually `c √T ≤ R⋆(T)`: the
+  $\liminf$ of $R^\star(T)/\sqrt T$ is at least $\bar\sigma V_K$. *Differences*: (R2) in the precise
+  form of `def:lowR2`; no (R1), as the paper says; the quantitative form with error $O(T^{-1/4})$
+  (`thm:lowEF`, `prop:lowtilt`) is not part of it.
+- **`upper_bound`** (`thm:main`(ii)). *Lean*: if `C` satisfies (R1) with variance `σ̄`
+  (`RegularR1 C σbar`), then for every `c > ofReal σ̄ · V_K`, eventually `R⋆(T) ≤ c √T`: the
+  $\limsup$ is at most $\bar\sigma V_K$. *Differences*: no (R2), as the paper says; the claim that
+  Screen-Core attains the bound is not frozen (it needs `def:sc`, Open problems): this statement is
+  its consequence for $R^\star$.
+- **`four_minimax`** (`prop:four`(a)). *Lean*: `V_K` equals the supremum, over the probability
+  measures `prior` on `α → ℝ` carried by a finite set, of `bayesValue α prior`, the infimum over
+  limit policies of `∫⁻ h, risk α Q h ∂prior`. *Differences*: none beyond the encoding of "finitely
+  supported" and the values in $[0,\infty]$.
+- **`four_local`** (`prop:four`(b)). *Lean*: `value α = localValue α`, where `localValue α` is the
+  supremum over `M > 0` of `valueOn α ([-M, M]^α)`. *Differences*: the supremum is the paper's
+  $\lim_M$ ($V_K([-M,M]^K)$ is nondecreasing in $M$); the identities with $V^\flat$ are not frozen
+  (batched policies are not defined).
+- **`four_translate`** (`prop:four`(c), first claim). *Lean*: for every compact `H ⊆ α → ℝ` and
+  every real `c`, `valueOn α` of the image of `H` by `h ↦ h + c𝟙` equals `valueOn α H`.
+  *Differences*: none (the paper defines $V_K(H)$ for compact $H$).
+- **`four_invariant`** (`prop:four`(c), second claim). *Lean*: there is a measure `Q` on
+  `Omega α` that is a limit policy, whose worst-case risk `⨆ h, risk α Q h` equals `V_K`, with
+  `relabel α e Q = Q` for every permutation `e` of the arms and `translate α c Q = Q` for every
+  real `c`. *Differences*: "symmetric in the arms" and "invariant by translation" are read as the
+  invariances $\mathcal P_\sigma Q=Q$ and $\mathcal T_cQ=Q$ under the actions of `lem:g-act`, as in
+  Step 2 of the paper's proof of (c).
+- **`four_mono`** (`prop:four`(c), third claim). *Lean*: `value α ≤ value (Option α)`.
+  *Differences*: $K+1$ arms are `Option α`.
+- **`bounds`** (`thm:bounds`, first claim). *Lean*: `ofReal (κ λ_K √(K - 1)) ≤ V_K` and
+  `V_K ≤ ofReal (2 √2 √K)`, with `K = Fintype.card α`, `κ = kappa`, `λ_K = lambdaK K`.
+  *Differences*: the real bounds embedded in $[0,\infty]$; nothing else. With `kappa_pos` and
+  `lambdaK_pos` it also gives $V_K>0$, the exclusion of `value` (Open problems).
+- **`bounds_gaussian`** (`thm:bounds`, second claim). *Lean*: for every natural `T` with
+  `2 u⋆ (K - 1) ≤ T`, `ofReal (κ λ_K √((K - 1) T)) ≤ R⋆(T)` for the class of the Gaussian laws
+  `gaussianReal m 1`, `m ∈ [0, 1]`. *Differences*: none beyond the encoding of the class and the
+  learners; it needs no `[DecidableEq α]` (no limit game in its type).
 
 ## Open problems
 
@@ -156,8 +244,15 @@ None yet: the frozen statements come in the second pull request.
   Defining it as an LML learner needs the batched policies above; the planned `upper_bound` freezes
   the consequence for $R^\star$ ($\limsup R^\star(T)/\sqrt T\le\bar\sigma V_K$ under (R1)), and the
   claim that Screen-Core attains it waits for these definitions.
-- **`thm:bounds` and `def:kappa`**: planned for the second pull request ($u^\star$ as the positive root
-  of $e^u=1+2u$, $\kappa=2a^\star/(1+(a^\star)^2)$, $\lambda_K=\exp(-K\,\mathrm h(1/K)/(K-1))$ with
-  Mathlib's `Real.binEntropy`).
+- **`cor:examples` and `cor:four-c`**: planned for the next statements pull request (this one
+  reached the size limit of AGENTS.md §6.1). `cor:examples` needs the classes of the examples (the
+  laws on $[a,b]$, the Bernoulli laws, those of mean at most $\frac12$, the Gaussian laws with
+  $\mu\in[a,b]$, $\sigma\le\bar\sigma$); `cor:four-c` needs the local Gaussian instances
+  $(\mathcal N(h_k/\sqrt T,1))_k$ and a minimax regret over a set of instances indexed by $h$.
+- **The appendix results** (`thm:lowEF`, `prop:lowtilt`, `prop:u-local`, `cor:u-gauss`, the
+  lemmas `lem:*`, `prop:K2-*`): to be frozen by later statements pull requests (owner,
+  2026-12-01). Those about the strong model, discrete or batched policies (`lem:g-disc`,
+  `lem:g-step`, `lem:g-dense`, `lem:g-bridge`, `cor:g-cont`, `thm:u-transfer`, …) wait for
+  `def:g-pol`; `prop:K2` is not a statement to formalise (it rests on (H$_{\mathrm{fp}}$)).
 - **Exclusion of `value`**: that $V_K$ is not $0$ is the lower bound of `thm:bounds`, a frozen
   statement; no cheaper exclusion is known without a construction of Brownian motion.

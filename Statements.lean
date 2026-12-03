@@ -27,6 +27,16 @@ public import Statements.P000.single_gain
 public import Statements.P000.sums_counting
 public import Statements.P000.sums_grid
 public import Statements.P000.sums_integral
+public import Statements.P001.bounds
+public import Statements.P001.bounds_gaussian
+public import Statements.P001.four_invariant
+public import Statements.P001.four_local
+public import Statements.P001.four_minimax
+public import Statements.P001.four_mono
+public import Statements.P001.four_translate
+public import Statements.P001.lower_bound
+public import Statements.P001.tendsto_minimaxRegret
+public import Statements.P001.upper_bound
 public import Statements.P002.bernoulli_no_gain
 public import Statements.P002.criteria_gain_over_mean
 public import Statements.P002.criteria_source_helps

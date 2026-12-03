@@ -11,4 +11,4 @@ source = "[INC-P001, Definition def:regular]"
 witness = ["Incognita.StochasticBandits.isRegular_gaussian"]
 known_cases = ["Incognita.StochasticBandits.regularR1_subGaussClass"]
 exclusion = ["Incognita.StochasticBandits.not_regularR1_dirac"]
-non_vacuity = []
+non_vacuity = ["Incognita.P001.upper_bound_satisfiable"]

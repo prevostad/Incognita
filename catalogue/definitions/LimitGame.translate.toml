@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.translate"
+module = "Incognita.StochasticBandits.LimitGame"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:g-act"
+meaning = "The translation T_c Q: the image by Φ_c of the measure l_{-c1} · Q."
+conventions = "T_c Q = Q is an equality of measures on Omega α: the invariance by translation of prop:four(c)."
+source = "[INC-P001, Lemma lem:g-act]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.translate_zero", "Incognita.StochasticBandits.LimitGame.risk_translate"]
+exclusion = []
+non_vacuity = ["Incognita.P001.four_invariant_satisfiable"]

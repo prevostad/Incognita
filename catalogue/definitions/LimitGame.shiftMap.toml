@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.shiftMap"
+module = "Incognita.StochasticBandits.LimitGame"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:g-act"
+meaning = "The map Φ_c(x, a) = (x + c a, a) of the canonical space."
+conventions = ""
+source = "[INC-P001, Lemma lem:g-act]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.translate_zero", "Incognita.StochasticBandits.LimitGame.measurable_shiftMap", "Incognita.StochasticBandits.LimitGame.risk_translate"]
+exclusion = []
+non_vacuity = ["Incognita.P001.four_invariant_satisfiable"]

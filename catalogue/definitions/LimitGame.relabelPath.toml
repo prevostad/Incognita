@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.relabelPath"
+module = "Incognita.StochasticBandits.LimitGame"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:g-act"
+meaning = "The path t ↦ (x_{e(k)}(t))_k relabelled by a permutation e of the arms."
+conventions = ""
+source = "[INC-P001, Lemma lem:g-act]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.relabel_one"]
+exclusion = []
+non_vacuity = ["Incognita.P001.four_invariant_satisfiable"]

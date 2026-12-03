@@ -33,6 +33,9 @@ not depend on it, [INC-P001, Proposition `prop:four`(c)]), and `ℝ^K` is `α �
   and `r(Q, h) = E_Q[ℓ_h ∑_k (max_i h_i - h_k) τ_k(1)]`, in `ℝ≥0∞`.
 * `value α`, `valueOn α H`, `bayesValue α Π`, `localValue α`: `V_K`, `V_K(H)`, `B_K(Π)`,
   `V_K^loc`, in `ℝ≥0∞`.
+* `translate α c Q`, `relabel α e Q`: the translation `𝒯_c Q` and the relabelling `𝒫_e Q` of a
+  limit policy [INC-P001, Lemma `lem:g-act`], with the maps `shiftMap` and `relabelMap` of the
+  canonical space.
 
 The checks of AGENTS.md §6.4 are in `Incognita.StochasticBandits.LimitGameChecks`.
 -/
@@ -127,5 +130,34 @@ noncomputable def bayesValue (prior : Measure (α → ℝ)) : ℝ≥0∞ :=
 `def:batched`], in `ℝ≥0∞`. -/
 noncomputable def localValue : ℝ≥0∞ :=
   ⨆ (M : ℝ) (_ : 0 < M), valueOn α (Set.univ.pi fun _ ↦ Set.Icc (-M) M)
+
+/-! ### Translations and relabellings -/
+
+/-- The map `Φ_c(x, a) = (x + c a, a)` of the canonical space [INC-P001, Lemma `lem:g-act`]. -/
+def shiftMap (c : ℝ) (ω : Omega α) : Omega α := (ω.1 + c • ω.2, ω.2)
+
+/-- The **translation** `𝒯_c Q` of a limit policy [INC-P001, Lemma `lem:g-act`]: the image by
+`Φ_c(x, a) = (x + c a, a)` of the measure `ℓ_{-c𝟙} · Q` of density `ℓ_{-c𝟙}` with respect to
+`Q`. It runs `Q` on the observations shifted by `-c` per unit of time, so that `Q` sees the
+instance `h - c𝟙`. -/
+noncomputable def translate (c : ℝ) (Q : Measure (Omega α)) : Measure (Omega α) :=
+  (Q.withDensity fun ω ↦ ENNReal.ofReal (likelihood α (fun _ ↦ -c) ω)).map (shiftMap α c)
+
+/-- The path `t ↦ (x_{e(k)}(t))_k` of a path `x : [0, 1] → ℝ^α` relabelled by a permutation `e`
+of the arms. -/
+def relabelPath (e : Equiv.Perm α) (x : C(I, α → ℝ)) : C(I, α → ℝ) :=
+  ⟨fun t k ↦ x t (e k), by fun_prop⟩
+
+/-- The relabelling `R_e(x, a) = ((x_{e(k)})_k, (a_{e(k)})_k)` of the canonical space [INC-P001,
+Lemma `lem:g-act`]. -/
+def relabelMap (e : Equiv.Perm α) (ω : Omega α) : Omega α :=
+  (relabelPath α e ω.1, relabelPath α e ω.2)
+
+/-- The **relabelling** `𝒫_e Q` of a limit policy by a permutation `e` of the arms [INC-P001,
+Lemma `lem:g-act`]: the image of `Q` by `R_e`. A limit policy `Q` is *symmetric in the arms* when
+`𝒫_e Q = Q` for every `e`, and *invariant by translation* when `𝒯_c Q = Q` for every `c`
+[INC-P001, Proposition `prop:four`(c)]. -/
+noncomputable def relabel (e : Equiv.Perm α) (Q : Measure (Omega α)) : Measure (Omega α) :=
+  Q.map (relabelMap α e)
 
 end Incognita.StochasticBandits.LimitGame

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.relabel"
+module = "Incognita.StochasticBandits.LimitGame"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:g-act"
+meaning = "The relabelling P_e Q of a limit policy: the image of Q by R_e."
+conventions = "Symmetric in the arms (prop:four(c)) means P_e Q = Q for every permutation e."
+source = "[INC-P001, Lemma lem:g-act]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.relabel_one", "Incognita.StochasticBandits.LimitGame.risk_relabel"]
+exclusion = []
+non_vacuity = ["Incognita.P001.four_invariant_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.kappa"
+module = "Incognita.StochasticBandits.MinimaxConstants"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:kappa"
+meaning = "κ = 2 a* / (1 + a*²) ≈ 0.902512."
+conventions = ""
+source = "[INC-P001, Definition def:kappa]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.kappa_pos"]
+known_cases = ["Incognita.StochasticBandits.kappa_eq", "Incognita.StochasticBandits.kappa_lt_one"]
+exclusion = []
+non_vacuity = ["Incognita.P001.bounds_satisfiable", "Incognita.P001.bounds_gaussian_satisfiable"]

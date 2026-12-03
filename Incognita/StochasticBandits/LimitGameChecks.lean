@@ -37,6 +37,10 @@ limit policy (`isLimitPolicy_singleArmPolicy`). Its risk is the regret of always
   cases: `V_K = V_K(ℝ^K)`, monotonicity in `H`, the Bayes value of a point mass is the value of
   the point, `V_K^loc ≤ V_K`), `valueOn_singleton_zero` (witness, given a Brownian motion:
   `V_K({0}) = 0`).
+* `measurable_shiftMap`, `measurable_relabelMap` (`translate` and `relabel` are images by
+  measurable maps, not junk values), `translate_zero`, `relabel_one` (known cases: the
+  identities), `risk_translate`, `risk_relabel` (known cases, [INC-P001, Lemma `lem:g-act`(i),
+  (ii)]: `r(𝒯_c Q, h) = r(Q, h - c𝟙)` and `r(𝒫_e Q, h) = r(Q, h ∘ e⁻¹)`).
 -/
 
 @[expose] public section
@@ -379,5 +383,91 @@ lemma valueOn_singleton_zero {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P : Mea
   refine le_antisymm ((iInf₂_le (singleArmPolicy P hcont k₀)
     (isLimitPolicy_singleArmPolicy hW hcont h0 k₀)).trans ?_) bot_le
   simp [risk_zero]
+
+/-! ### Translations and relabellings -/
+
+omit [Fintype α] [DecidableEq α] in
+/-- The map `Φ_c` is measurable, so `translate` is the image of a measure by a measurable map. -/
+lemma measurable_shiftMap [Finite α] (c : ℝ) : Measurable (shiftMap α c) :=
+  Continuous.measurable (by unfold shiftMap; fun_prop)
+
+omit [Fintype α] [DecidableEq α] in
+/-- The relabelling `R_e` is measurable, so `relabel` is the image of a measure by a measurable
+map. -/
+lemma measurable_relabelMap [Finite α] (e : Equiv.Perm α) : Measurable (relabelMap α e) := by
+  have h : ∀ e : Equiv.Perm α, Continuous (relabelPath α e) := fun e ↦
+    ContinuousMap.continuous_postcomp
+      (⟨fun v k ↦ v (e k), by fun_prop⟩ : C(α → ℝ, α → ℝ))
+  exact Continuous.measurable (by unfold relabelMap; fun_prop)
+
+omit [DecidableEq α] in
+/-- **Known case**: the translation by `0` is the identity. -/
+lemma translate_zero (Q : Measure (Omega α)) : translate α 0 Q = Q := by
+  have hl : ∀ ω, likelihood α (fun _ ↦ -0) ω = 1 := fun ω ↦ by simp [likelihood]
+  have hs : shiftMap α 0 = id := funext fun ω ↦ by simp [shiftMap]
+  simp only [translate, hl, ENNReal.ofReal_one, hs, Measure.map_id]
+  exact withDensity_one
+
+omit [DecidableEq α] in
+/-- **Known case** [INC-P001, Lemma `lem:g-act`(i)]: translating a policy by `c` translates the
+local instances, `r(𝒯_c Q, h) = r(Q, h - c𝟙)`; this pins the signs of `translate`. -/
+lemma risk_translate (c : ℝ) (Q : Measure (Omega α)) (h : α → ℝ) :
+    risk α (translate α c Q) h = risk α Q (h - fun _ ↦ c) := by
+  have hd : Measurable fun ω : Omega α ↦ ENNReal.ofReal (likelihood α (fun _ ↦ -c) ω) :=
+    ENNReal.measurable_ofReal.comp (Continuous.measurable (by unfold likelihood; fun_prop))
+  have hg : Measurable fun ω ↦
+      ENNReal.ofReal (likelihood α h (shiftMap α c ω) * loss α h (shiftMap α c ω)) :=
+    (measurable_likelihood_mul_loss h).comp (measurable_shiftMap α c)
+  rw [risk, translate, lintegral_map (measurable_likelihood_mul_loss h) (measurable_shiftMap α c),
+    lintegral_withDensity_eq_lintegral_mul _ hd hg, risk]
+  refine lintegral_congr fun ω ↦ ?_
+  simp only [Pi.mul_apply]
+  have hpos : 0 ≤ likelihood α (fun _ ↦ -c) ω := Real.exp_nonneg _
+  rw [← ENNReal.ofReal_mul hpos, ← mul_assoc]
+  have hloss : loss α (h - fun _ ↦ c) ω = loss α h (shiftMap α c ω) := by
+    rcases isEmpty_or_nonempty α with hα | hα
+    · simp [loss]
+    · have hsup : (⨆ i, h i - c) = (⨆ i, h i) - c := by
+        simpa [sub_eq_add_neg] using
+          ((OrderIso.addRight (-c)).map_ciSup (Set.finite_range h).bddAbove).symm
+      simp only [loss, shiftMap, Pi.sub_apply, hsup]
+      exact Finset.sum_congr rfl fun k _ ↦ by ring
+  have key : ∀ k, -c * ω.1 1 k + h k * (ω.1 1 k + c * ω.2 1 k) - (h k - c) * ω.1 1 k =
+      ((-c) ^ 2 * ω.2 1 k + h k ^ 2 * ω.2 1 k - (h k - c) ^ 2 * ω.2 1 k) / 2 := fun k ↦ by ring
+  have hsum := Finset.sum_congr rfl fun k (_ : k ∈ Finset.univ) ↦ key k
+  simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.sum_div] at hsum
+  rw [hloss]
+  congr 2
+  simp only [likelihood, shiftMap, ← Real.exp_add, ContinuousMap.add_apply,
+    ContinuousMap.smul_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.sub_apply]
+  congr 1
+  simp only [mul_add, Finset.sum_add_distrib] at hsum ⊢
+  linarith
+
+omit [Fintype α] [DecidableEq α] in
+/-- **Known case**: the relabelling by the identity permutation is the identity. -/
+lemma relabel_one (Q : Measure (Omega α)) : relabel α 1 Q = Q := by
+  have hs : relabelMap α 1 = id := funext fun ω ↦ by
+    ext <;> simp [relabelMap, relabelPath]
+  simp [relabel, hs]
+
+omit [DecidableEq α] in
+/-- **Known case** [INC-P001, Lemma `lem:g-act`(ii)]: relabelling the arms by `e` relabels the
+local instances, `r(𝒫_e Q, h) = r(Q, h ∘ e⁻¹)`. -/
+lemma risk_relabel (e : Equiv.Perm α) (Q : Measure (Omega α)) (h : α → ℝ) :
+    risk α (relabel α e Q) h = risk α Q (h ∘ e.symm) := by
+  rw [risk, relabel, lintegral_map (measurable_likelihood_mul_loss h) (measurable_relabelMap α e),
+    risk]
+  refine lintegral_congr fun ω ↦ ?_
+  have hsup : (⨆ i, (h ∘ e.symm) i) = ⨆ i, h i := e.symm.iSup_comp (g := h)
+  congr 2
+  · simp only [likelihood, relabelMap, relabelPath, ContinuousMap.coe_mk, Function.comp_apply]
+    congr 1
+    rw [← Equiv.sum_comp e (fun k ↦ h (e.symm k) * ω.1 1 k),
+      ← Equiv.sum_comp e (fun k ↦ h (e.symm k) ^ 2 * ω.2 1 k)]
+    simp
+  · simp only [loss, relabelMap, relabelPath, ContinuousMap.coe_mk, hsup]
+    rw [← Equiv.sum_comp e (fun k ↦ ((⨆ i, h i) - (h ∘ e.symm) k) * ω.2 1 k)]
+    simp
 
 end Incognita.StochasticBandits.LimitGame

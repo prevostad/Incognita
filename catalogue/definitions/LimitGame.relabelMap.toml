@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.relabelMap"
+module = "Incognita.StochasticBandits.LimitGame"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:g-act"
+meaning = "The relabelling R_e(x, a) = ((x_{e(k)})_k, (a_{e(k)})_k) of the canonical space."
+conventions = ""
+source = "[INC-P001, Lemma lem:g-act]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.relabel_one", "Incognita.StochasticBandits.LimitGame.measurable_relabelMap"]
+exclusion = []
+non_vacuity = ["Incognita.P001.four_invariant_satisfiable"]

@@ -65,6 +65,7 @@ public import Incognita.P000.LowerBound
 public import Incognita.P000.Tools
 public import Incognita.P000.UpperBound
 public import Incognita.P000.Witnesses
+public import Incognita.P001.Witnesses
 public import Incognita.P002.Criteria
 public import Incognita.P002.Lower
 public import Incognita.P002.LowerBound
@@ -98,6 +99,7 @@ public import Incognita.StochasticBandits.GravesLaiProduct
 public import Incognita.StochasticBandits.LimitGame
 public import Incognita.StochasticBandits.LimitGameChecks
 public import Incognita.StochasticBandits.Minimax
+public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.UCB
 public import Incognita.TransferBandits.Checks
 public import Incognita.TransferBandits.Consistency

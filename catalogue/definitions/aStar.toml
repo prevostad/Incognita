@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.aStar"
+module = "Incognita.StochasticBandits.MinimaxConstants"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:kappa"
+meaning = "a* = sqrt(2 u*) ≈ 1.585201."
+conventions = ""
+source = "[INC-P001, Definition def:kappa]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.aStar_pos"]
+known_cases = ["Incognita.StochasticBandits.aStar_sq"]
+exclusion = []
+non_vacuity = ["Incognita.P001.bounds_satisfiable", "Incognita.P001.bounds_gaussian_satisfiable"]
