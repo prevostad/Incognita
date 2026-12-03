@@ -60,7 +60,9 @@ public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
 public import Incognita.ForMathlib.Probability.ProductMeasure
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Martingale
+public import Incognita.P000.Deviations
 public import Incognita.P000.InfoModel
+public import Incognita.P000.KInf
 public import Incognita.P000.LowerBound
 public import Incognita.P000.Tools
 public import Incognita.P000.UpperBound
