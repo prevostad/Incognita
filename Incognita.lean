@@ -67,6 +67,7 @@ public import Incognita.P000.UpperBound
 public import Incognita.P000.Witnesses
 public import Incognita.P002.Criteria
 public import Incognita.P002.Lower
+public import Incognita.P002.LowerBound
 public import Incognita.P002.NoGain
 public import Incognita.P002.Order
 public import Incognita.P002.TV
@@ -107,6 +108,7 @@ public import Incognita.TransferBandits.LawDriftChecks
 public import Incognita.TransferBandits.LawDriftCompact
 public import Incognita.TransferBandits.LawDriftLR
 public import Incognita.TransferBandits.LawDriftMean
+public import Incognita.TransferBandits.LawDriftMeasure
 public import Incognita.TransferBandits.LawDriftOrder
 public import Incognita.TransferBandits.LawDriftProj
 public import Incognita.TransferBandits.LawDriftReach

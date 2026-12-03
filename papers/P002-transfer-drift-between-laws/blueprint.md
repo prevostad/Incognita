@@ -29,6 +29,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:criteria (b), general | proof | `Incognita.P002.criteria_source_helps` | `Incognita/P002/Criteria.lean`; `Incognita.TransferBandits.ofReal_driftConstant_lt_inv_vecKs_iff` from `driftConstant_lt_iff_one_lt_programme`, `exists_programme_eq`, `eq_of_isKLProj` and `vecKL_eq_zero_iff` (Gibbs); `LawDriftProj.lean` |
 | prop:tv (b) | proof | `Incognita.P002.tv_strict_gain` | `Incognita/P002/TV.lean`; from `tv_projections` (prop:tv (a)) and `criteria_gain_over_mean` (prop:criteria (a)) |
 | prop:tv (c) | proof | `Incognita.P002.tv_strict_gain_self` | `Incognita/P002/TV.lean`; both projections are tilts of `ν_a` (`Incognita.TransferBandits.exists_mul_eq_of_isKLProj`, lem:projection), equal at two atoms only if `λ = λ'` and `λ' L_a = 0`; then `tv_strict_gain` (prop:tv (b)) |
+| cor:optimal (claim 4) | proof | `Incognita.P002.optimal_regret_lower` | `Incognita/P002/LowerBound.lean`; `lower_bound` (prop:lower) for each suboptimal arm, where `c̄_a = c_a` (`limsup_div_log_eq_ofReal`), then `liminf` of a weighted sum in `ℝ≥0∞` (superadditivity); does not use thm:main |
 | prop:bernoulli | frozen | `Incognita.Statements.P002.bernoulli_no_gain` | |
 | prop:bernoulli | proof | `Incognita.P002.bernoulli_no_gain` | `Incognita/P002/NoGain.lean`; from `exists_isKLProj`, `isKLProj_eq_zero_of_eq_zero`, `criteria_gain_over_mean`, `order_le_mean`, and `order_mean` |
 | prop:w1 | frozen | `Incognita.Statements.P002.w1_no_gain` | |
@@ -44,7 +45,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:lr | lemma | in the form used by prop:w1: `Incognita.TransferBandits.sum_mul_sub_nonneg_of_lr` | likelihood-ratio order gives `∑_y g(y)(P - P')(y) ≥ 0` for nondecreasing `g` (symmetrised double sum), which contains `m(Q) ≥ m(P)` and replaces `F_Q ≤ F_P`; `LawDriftLR.lean` |
 | lem:J | lemma | (a) `Incognita.TransferBandits.exists_programme_eq`, (c) increment bound `programme_add_mul_vecKs_le` | `LawDriftCompact.lean`; finiteness (b) and concavity/continuity on `(0,∞)` not yet needed |
 | lem:J-zero | lemma | `Incognita.TransferBandits.one_le_programme_zero_of_forall_pos` | `LawDriftCompact.lean` (the `1 ≤ J(x,c)` implication used by prop:threshold (a)) |
-| lem:D | lemma | (added by prove) | |
+| lem:D | lemma | Step 3 of the proof only (strict pairs): `Incognita.P002.exists_strict_pair`, with `exists_perturbation` | `Incognita/P002/LowerBound.lean`; from `J(x, c; μ) < 1` and `x > 0`, a pair with `m(q) > μ`, `d(q, q') < l`, finite divergences and `x K + c K' < 1` (`x_max > μ` is derived, not assumed); the supremum form (a) and the margin (b) are not needed by prop:lower |
 | lem:index | lemma | (added by prove) | |
 | def:proof-notation | definition | (added by prove) | notation of the proof of thm:main, local to it |
 | lem:decomposition | lemma | (added by prove) | |
@@ -57,7 +58,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:delta | lemma | (added by prove) | |
 | lem:kl-lower | lemma | in exponential form: `Incognita.BatchedBandits.exp_neg_div_le_of_klBer_le` (`kl(q, p) ≤ D` gives `exp (-(D + log 2) / q) ≤ p`) | already in the library (proved for [INC-P006] from the decomposition [GMS19, (11)], cite:GMS19-11) |
 | prop:lower (Step 2) | proof | `Incognita.P002.exp_neg_le_one_sub_integral_onlineCount` | `Incognita/P002/Lower.lean`; change of measure in the transfer game with `Z = 1 - N_a(T)/T`, for two pairs that differ only on `a` |
-| prop:lower (Steps 3–4, one pair) | proof | `Incognita.P002.eventually_mul_log_le_integral_onlineCount` | `Incognita/P002/Lower.lean`; for one alternative pair of `Θ` that agrees with `(ν, ν')` outside `a`, with finite `K = KL(ν_a, ν₂_a)` and `K' = KL(ν'_a, ν₂'_a)`, and `N'_a(T) ≤ c log T` eventually: if `x K + c K' < 1`, then eventually `x log T ≤ E N_a(T)` (a margin replaces the paper's `α → 0`). Still missing for prop:lower: lem:D (strict alternative pairs), building an instance from a pair of vectors, `klDiv` of laws carried by `S` equals `vecKL`, and the passage to the `liminf` in `ℝ≥0∞` |
+| prop:lower (Steps 3–4, one pair) | proof | `Incognita.P002.eventually_mul_log_le_integral_onlineCount` | `Incognita/P002/Lower.lean`; for one alternative pair of `Θ` that agrees with `(ν, ν')` outside `a`, with finite `K = KL(ν_a, ν₂_a)` and `K' = KL(ν'_a, ν₂'_a)`, and `N'_a(T) ≤ c log T` eventually: if `x K + c K' < 1`, then eventually `x log T ≤ E N_a(T)` (a margin replaces the paper's `α → 0`) |
+| prop:lower | proof | `Incognita.P002.lower_bound` | `Incognita/P002/LowerBound.lean`; for `0 < x < D_a(c̄_a)`, `J_a(x, c̄_a) < 1` (definition of `D_a`), a strict pair (lem:D, Step 3), a rate `c > c̄_a` with `x K + c K' < 1`, the instance with `(ν_a, ν'_a)` replaced by `∑_y q(y) δ_y`, `∑_y q'(y) δ_y` (`exists_update_mem_lawDriftClass`), `klDiv = vecKL` for laws carried by `S` (`Incognita.TransferBandits.klDiv_eq_vecKL`, `LawDriftMeasure.lean`), Steps 3–4 for one pair, and the passage to the `liminf` (`ofReal_le_liminf_div_log`); the supremum form of lem:D (a) is not used |
 | lem:criterion-point | lemma | `Incognita.TransferBandits.driftConstant_lt_iff_one_lt_programme` | `LawDriftCompact.lean`; proved directly without concavity by scaling `x₀` by `t < 1` |
 | lem:weak-duality | lemma | (added by prove) | |
 
