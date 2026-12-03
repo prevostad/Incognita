@@ -11,4 +11,4 @@ source = "[INC-P001, Definition def:batched]"
 witness = []
 known_cases = ["Incognita.StochasticBandits.LimitGame.localValue_le_value"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P001.four_local_satisfiable"]

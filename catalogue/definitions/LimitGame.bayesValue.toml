@@ -11,4 +11,4 @@ source = "[INC-P001, Definition def:risk]"
 witness = ["Incognita.StochasticBandits.LimitGame.valueOn_singleton_zero"]
 known_cases = ["Incognita.StochasticBandits.LimitGame.bayesValue_dirac"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P001.four_minimax_satisfiable"]
