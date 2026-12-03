@@ -118,6 +118,7 @@ public import Incognita.TransferBandits.LMLHistory
 public import Incognita.TransferBandits.LawDrift
 public import Incognita.TransferBandits.LawDriftChecks
 public import Incognita.TransferBandits.LawDriftCompact
+public import Incognita.TransferBandits.LawDriftDeviation
 public import Incognita.TransferBandits.LawDriftLR
 public import Incognita.TransferBandits.LawDriftMean
 public import Incognita.TransferBandits.LawDriftMeasure
@@ -126,7 +127,9 @@ public import Incognita.TransferBandits.LawDriftProj
 public import Incognita.TransferBandits.LawDriftReach
 public import Incognita.TransferBandits.LawDriftTV
 public import Incognita.TransferBandits.LawDriftTilt
+public import Incognita.TransferBandits.LawDriftTypes
 public import Incognita.TransferBandits.LawTransferAlgorithm
+public import Incognita.TransferBandits.LawTransferRate
 public import Incognita.TransferBandits.Means
 public import Incognita.TransferBandits.OnlineKL
 public import Incognita.TransferBandits.PriorGame
