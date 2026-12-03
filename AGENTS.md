@@ -876,6 +876,10 @@ renumbered, edited or deleted: later roles only add their line under them.
   `lake exe mk_all --check --lib <Lib>` for each library you touched. In a fresh clone, build before
   running the audit.
 - The machine has 8 GB of RAM: one `lake` command at a time, never in parallel.
+- **Run every command in the foreground** (owner, 2026-12-03): background tasks are disabled, and a
+  long build gets a long timeout instead (the Bash tool accepts up to 60 min). Never wait for a
+  process in a loop (`until`/`while` with `sleep`, `pgrep`): a session that left such a loop running
+  could not end (`pgrep -f <name>` also matches the loop's own command line).
 - Never require Mathlib, LML or Tau Ceti directly: they come from LMLExplore, at its pins.
 
 ### 6.8 Review of Lean pull requests
