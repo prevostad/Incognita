@@ -3715,7 +3715,8 @@
   "GMS19": {
     "uri": "https://doi.org/10.1287/moor.2017.0928",
     "identifiers": {
-      "arxiv": "1602.07182"
+      "arxiv": "1602.07182",
+      "doi": "10.1287/moor.2017.0928"
     },
     "citation": {
       "id": "GMS19",
@@ -3737,6 +3738,8 @@
       ],
       "container-title": "Mathematics of Operations Research",
       "volume": "44",
+      "issue": "2",
+      "page": "377-399",
       "DOI": "10.1287/moor.2017.0928",
       "issued": {
         "date-parts": [
@@ -3744,7 +3747,8 @@
             2019
           ]
         ]
-      }
+      },
+      "publisher": "Institute for Operations Research and the Management Sciences (INFORMS)"
     }
   },
   "GMS20": {
@@ -6304,7 +6308,12 @@
             2020
           ]
         ]
-      }
+      },
+      "ISBN": "9781108486828",
+      "note": "Print (hardback) ISBN 9781108486828; online ISBN 9781108571401"
+    },
+    "identifiers": {
+      "doi": "10.1017/9781108571401"
     }
   },
   "LS17": {
