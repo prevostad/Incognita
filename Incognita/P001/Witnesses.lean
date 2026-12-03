@@ -7,6 +7,7 @@ module
 
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
+public import Incognita.StochasticBandits.LimitGameChecks
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P001
 
@@ -17,11 +18,19 @@ statements ask for (`Fintype`, `Nontrivial`, `DecidableEq`, `MeasurableSingleton
 statements about the value of the limit game have no other hypothesis: their witness is `K = 2`.
 The regular class is the set of the laws on `[0, 1]`, with variance `1/2`
 (`isRegular_unitLaws`).
+
+The statements on a limit policy (`likelihood_martingale`, `likelihood_moment`,
+`likelihood_girsanov`) are satisfiable given a Brownian motion relative to a filtration with
+continuous paths starting at `0` (`limitPolicy_of_brownian`): Mathlib defines Brownian motion but
+does not construct one, as for the witness `isLimitPolicy_singleArmPolicy` of `IsLimitPolicy`.
+The other statements on the limit game have no hypothesis on a limit policy.
 -/
 
 @[expose] public section
 
-open MeasureTheory
+open MeasureTheory ProbabilityTheory
+
+open scoped NNReal
 
 namespace Incognita.P001
 
@@ -73,5 +82,111 @@ lemma bounds_gaussian_satisfiable :
     have := uStar_lt_two
     simp only [Fintype.card_bool, Nat.cast_ofNat]
     linarith⟩
+
+/-- `examples_unitLaws`: two arms. -/
+lemma examples_unitLaws_satisfiable : Nontrivial Bool ∧ Fintype.card Bool = 2 := two_arms
+
+/-- `examples_bernoulli`: two arms. -/
+lemma examples_bernoulli_satisfiable : Nontrivial Bool ∧ Fintype.card Bool = 2 := two_arms
+
+/-- `examples_bernoulli_half`: two arms. -/
+lemma examples_bernoulli_half_satisfiable : Nontrivial Bool ∧ Fintype.card Bool = 2 := two_arms
+
+/-- `examples_interval`: two arms and `[a, b] = [0, 1]`. -/
+lemma examples_interval_satisfiable : Nontrivial Bool ∧ ∃ a b : ℝ, a < b :=
+  ⟨inferInstance, 0, 1, zero_lt_one⟩
+
+/-- `examples_gaussian`: two arms, `[a, b] = [0, 1]` and `σ̄ = 1`. -/
+lemma examples_gaussian_satisfiable : Nontrivial Bool ∧ ∃ a b σbar : ℝ, a < b ∧ 0 < σbar :=
+  ⟨inferInstance, 0, 1, 1, zero_lt_one, zero_lt_one⟩
+
+/-- `examples_gaussian_box`: two arms, `[a, b] = [0, 1]`, `σ̄ = 1`, `M = 1` and
+`T = 4 = (2 σ̄ M / (b - a))²`. -/
+lemma examples_gaussian_box_satisfiable :
+    Nontrivial Bool ∧ ∃ (a b σbar M : ℝ) (T : ℕ), a < b ∧ 0 < σbar ∧
+      (2 * σbar * M / (b - a)) ^ 2 ≤ T :=
+  ⟨inferInstance, 0, 1, 1, 1, 4, zero_lt_one, zero_lt_one, by norm_num⟩
+
+/-- `vitali_weak`: two arms, `Θ = ℝ`, `f = 0`, the constant sequences `θ_n = 0` and
+`Q_n = δ_{(0, 0)}`, whose second moments are `0`. -/
+lemma vitali_weak_satisfiable :
+    Nontrivial Bool ∧
+      ∃ (f : ℝ × LimitGame.Omega Bool → ℝ) (Q : ProbabilityMeasure (LimitGame.Omega Bool)),
+        Continuous f ∧ Filter.Tendsto (fun _ : ℕ ↦ (0 : ℝ)) Filter.atTop (nhds 0) ∧
+        Filter.Tendsto (fun _ : ℕ ↦ Q) Filter.atTop (nhds Q) ∧
+        (⨆ _ : ℕ, ∫⁻ ω, ENNReal.ofReal (f (0, ω) ^ 2) ∂(Q : Measure _)) < ⊤ :=
+  ⟨inferInstance, 0, ⟨Measure.dirac 0, inferInstance⟩, continuous_const, tendsto_const_nhds,
+    tendsto_const_nhds, by simp⟩
+
+/-- A limit policy on two arms, given a Brownian motion `W` relative to a filtration, with
+continuous paths starting at `0`: the policy that observes `W` on one arm
+(`isLimitPolicy_singleArmPolicy`). -/
+lemma limitPolicy_of_brownian {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P : Measure Ω'}
+    {ℱ : Filtration ℝ≥0 mΩ'} {W : ℝ≥0 → Ω' → ℝ}
+    (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P) (hcont : ∀ ω, Continuous (W · ω))
+    (h0 : ∀ ω, W 0 ω = 0) :
+    ∃ Q : Measure (LimitGame.Omega Bool), LimitGame.IsLimitPolicy Bool Q :=
+  ⟨_, LimitGame.isLimitPolicy_singleArmPolicy hW hcont h0 true⟩
+
+/-- `likelihood_martingale`: two arms and a limit policy, given a Brownian motion; any `h`. -/
+lemma likelihood_martingale_satisfiable {Ω' : Type*} {mΩ' : MeasurableSpace Ω'}
+    {P : Measure Ω'} {ℱ : Filtration ℝ≥0 mΩ'} {W : ℝ≥0 → Ω' → ℝ}
+    (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P) (hcont : ∀ ω, Continuous (W · ω))
+    (h0 : ∀ ω, W 0 ω = 0) :
+    Nontrivial Bool ∧ ∃ Q : Measure (LimitGame.Omega Bool), LimitGame.IsLimitPolicy Bool Q :=
+  ⟨inferInstance, limitPolicy_of_brownian hW hcont h0⟩
+
+/-- `likelihood_moment`: two arms and a limit policy, given a Brownian motion; `p = 2`. -/
+lemma likelihood_moment_satisfiable {Ω' : Type*} {mΩ' : MeasurableSpace Ω'}
+    {P : Measure Ω'} {ℱ : Filtration ℝ≥0 mΩ'} {W : ℝ≥0 → Ω' → ℝ}
+    (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P) (hcont : ∀ ω, Continuous (W · ω))
+    (h0 : ∀ ω, W 0 ω = 0) :
+    Nontrivial Bool ∧ (∃ Q : Measure (LimitGame.Omega Bool), LimitGame.IsLimitPolicy Bool Q) ∧
+      ∃ p : ℝ, 1 ≤ p :=
+  ⟨inferInstance, limitPolicy_of_brownian hW hcont h0, 2, by norm_num⟩
+
+/-- `likelihood_girsanov`: two arms and a limit policy, given a Brownian motion; any `h`. -/
+lemma likelihood_girsanov_satisfiable {Ω' : Type*} {mΩ' : MeasurableSpace Ω'}
+    {P : Measure Ω'} {ℱ : Filtration ℝ≥0 mΩ'} {W : ℝ≥0 → Ω' → ℝ}
+    (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P) (hcont : ∀ ω, Continuous (W · ω))
+    (h0 : ∀ ω, W 0 ω = 0) :
+    Nontrivial Bool ∧ ∃ Q : Measure (LimitGame.Omega Bool), LimitGame.IsLimitPolicy Bool Q :=
+  ⟨inferInstance, limitPolicy_of_brownian hW hcont h0⟩
+
+/-- `isLimitPolicy_iff`: two arms and the Dirac mass at `(0, t e_true)`, a probability carried by
+`C₀ × 𝒜` (the path `0` starts at `0`, `t ↦ t e_true` is an allocation). -/
+lemma isLimitPolicy_iff_satisfiable :
+    Nontrivial Bool ∧ ∃ Q : Measure (LimitGame.Omega Bool), IsProbabilityMeasure Q ∧
+      ∀ᵐ ω ∂Q, ω.1 0 = 0 ∧ ω.2 ∈ LimitGame.allocations Bool :=
+  ⟨inferInstance, Measure.dirac (0, LimitGame.singleArm Bool true), inferInstance,
+    (ae_dirac_iff (LimitGame.measurableSet_setOf_mem_allocations Bool)).2
+      ⟨rfl, LimitGame.singleArm_mem_allocations Bool true⟩⟩
+
+/-- `limitPolicy_fourth_moment`: no hypothesis; two arms. -/
+lemma limitPolicy_fourth_moment_satisfiable : Nontrivial Bool ∧ Fintype.card Bool = 2 :=
+  two_arms
+
+/-- `limitPolicies_convex_compact`: two arms. -/
+lemma limitPolicies_convex_compact_satisfiable : Nontrivial Bool ∧ Fintype.card Bool = 2 :=
+  two_arms
+
+/-- `risk_continuous_affine`: two arms. -/
+lemma risk_continuous_affine_satisfiable : Nontrivial Bool ∧ Fintype.card Bool = 2 := two_arms
+
+/-- `supRisk_semicontinuous`: two arms and `H = {0}`, nonempty. -/
+lemma supRisk_semicontinuous_satisfiable :
+    Nontrivial Bool ∧ ∃ H : Set (Bool → ℝ), H.Nonempty :=
+  ⟨inferInstance, {0}, Set.singleton_nonempty 0⟩
+
+/-- `bayesRisk_semicontinuous`: two arms and the prior `δ_0`, a probability. -/
+lemma bayesRisk_semicontinuous_satisfiable :
+    Nontrivial Bool ∧ ∃ prior : Measure (Bool → ℝ), IsProbabilityMeasure prior :=
+  ⟨inferInstance, Measure.dirac 0, inferInstance⟩
+
+/-- `values_attained`: two arms, `H = {0}` and the prior `δ_0`. -/
+lemma values_attained_satisfiable :
+    Nontrivial Bool ∧ ∃ (H : Set (Bool → ℝ)) (prior : Measure (Bool → ℝ)),
+      H.Nonempty ∧ IsProbabilityMeasure prior :=
+  ⟨inferInstance, {0}, Measure.dirac 0, Set.singleton_nonempty 0, inferInstance⟩
 
 end Incognita.P001
