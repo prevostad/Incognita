@@ -147,3 +147,19 @@ Answered all defects from `referee-scope` (`SC1.1`--`SC1.8`) and `referee-proofs
 - **SC1.8 (P) — fixed:** Split the four long prose paragraphs in Sections 1--3 (Intro para 1, "Minimax and index
   policies", "Tests of power one", "Conventions"), displayed the two long inline formulas in Open Questions 3--4, and
   displayed the final quadratic inequality in `lem:ma3-blocks`.
+
+## 2026-12-03 — dependency check P007v1 -> v2 (claude-opus-5-5)
+
+P007 v2 (PR #156, erratum E1 of P007) changes only the proof of `thm:main` of P007 (Step 3: weights
+$1/\mathcal K_a+\theta$) and the remarks around it (Interpretation after `thm:main`, `sec:overview`, the
+example after the proof, `sec:attribution`). `git diff 827f1c6 HEAD -- papers/P007-stochastic-setting/paper.tex`
+(827f1c6 = the merge of P009) shows no other change, and no numbered environment added or removed.
+
+This paper uses of P007 (`depends_on`):
+- `def:learner` (Definition 3.6), `def:run` (Definition 3.7), `def:regret` (Definition 3.8), `def:ufc`
+  (Definition 3.10): text unchanged, numbers unchanged (no new numbered environment before them).
+- `lem:stack` (Lemma 6.2), restated in `sec:cited` as `cite:INC-P007-lem:stack`: statement and proof
+  unchanged, number unchanged.
+- `thm:main` of P007 (the Graves--Lai constant on product classes) is not used anywhere in this paper.
+
+Verdict: not affected. `paper.tex` unchanged; `depends_on` moved to `P007v2`; a line in `dependency-checks.md`.
