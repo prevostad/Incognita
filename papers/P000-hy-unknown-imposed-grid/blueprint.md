@@ -41,7 +41,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:sums | frozen | Incognita.Statements.P000.sums_integral | (iii); proof: Incognita.P000.sums_integral |
 | lem:sums | frozen | Incognita.Statements.P000.sums_counting | (iv), (v); proof: Incognita.P000.sums_counting |
 | lem:diag | frozen | Incognita.Statements.P000.exists_seq_tendsto_zero | proof: Incognita.P000.exists_seq_tendsto_zero |
-| lem:distinct | frozen | Incognita.Statements.P000.distinct_counts | (i), (ii); (ii) with $M_x\ge0$ (implicit in the paper, see Open problems); proof: Incognita.P000.distinct_counts |
+| lem:distinct | frozen | Incognita.Statements.P000.distinct_counts | (i), (ii); (ii) with $M_x\ge0$ (stated by the paper since version 5, erratum E1); proof: Incognita.P000.distinct_counts |
 | lem:chain | frozen | Incognita.Statements.P000.chain | proof: Incognita.P000.chain |
 | cite:honda2010asymptotically-primal | cited | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf | both directions, proved for every law on $[0,1]$ (see `lem:primal`, `flem:primal`), as the equality `dInf_unitLaws_eq_iSup_dual` and in the form: the dual formula is at most the primal one, and has $\varepsilon$-optimal $\lambda$ against it |
 | cite:garivier2019explore-dataprocessing | cited | (added by prove) | check first what LMLExplore's `InstanceDependentLowerBound` and `LaiRobbins` provide (roadmap, item F1) |
@@ -373,8 +373,9 @@ on a probability space).
   $N_j=N_a(t_j)$: (i) if $N_1\ge1$, $g\ge0$ and $Q$ a property, $\sum_{j=2}^Lg(N_{j-1})
   \mathbf 1(Q(N_{j-1}),N_{j-1}<N_j)\le\sum_{n=1}^{t_L}g(n)\mathbf 1(Q(n))$; (ii) for a property
   $P$ and $M\ge0$ with $N_j\le M$ whenever $j\in[2,L]$, $P(j)$ and $N_{j-1}<N_j$:
-  $\sum_{j=2}^L(N_j-N_{j-1})\mathbf 1(P(j))\le M$. *Differences with `lem:distinct`:* the
-  hypothesis $M\ge0$ in (ii) (Open problems).
+  $\sum_{j=2}^L(N_j-N_{j-1})\mathbf 1(P(j))\le M$. *Differences with `lem:distinct`:* none
+  since version 5 of the paper, whose (ii) assumes $M_x\ge0$ (erratum E1); against versions 1–4,
+  the hypothesis $M\ge0$ in (ii).
 - **`chain`.** For $Y\ge0$, $\delta'<1$, $D_{\max}>0$, $w$ nondecreasing on $\mathbb Z$, a
   nonempty finite $S\subset\mathbb Z$ with $0<D_j\le D_{\max}$ and $Y\le w_{j+1}D_j$ on $S$:
   some $j\in S$ has $(1-\delta')Y\le w_jD_j$, or every $j'\ge\max S$ has
@@ -385,7 +386,9 @@ on a probability space).
 - **`lem:distinct`(ii) when $M_x<0$** (statements pull request, 2026-12-02). As printed, (ii) fails
   when no batch $j\in[2,L]$ has $P(j)$ and $n_j(a)>0$ (the hypothesis is then empty and the sum
   is $0$) and $M_x<0$. $M_x$ bounds counts in every use, so the frozen statement
-  `distinct_counts` adds $M\ge0$; the paper's proof is unchanged.
+  `distinct_counts` adds $M\ge0$; the paper's proof is unchanged. Closed (statements pull request,
+  2026-12-03): erratum E1, revised in version 5 of the paper (2026-12-03), whose (ii) opens with
+  "Let $M_x\ge0$"; `distinct_counts` matches it, so no frozen statement changes.
 
 - **Rational and real suprema in HY's $\mathcal K_{\inf}$.** `HY.pseudoKinf` takes the dual
   supremum over rational $\lambda$ (the paper's remark in `def:kinf`). Its equality with the real
