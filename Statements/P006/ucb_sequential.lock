@@ -1,0 +1,26 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P006.ucb_sequential
+sha256 965bec43bda3877e78a2737cc8ff35678696adb352054b87933b00f22e7cd67e
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.IsBatched
+constant def Incognita.BatchedBandits.IsConsistentAtBatchEnds
+constant def Incognita.BatchedBandits.SeesRewardsUpTo
+constant def Incognita.BatchedBandits.firstArgmax
+constant theorem Incognita.BatchedBandits.isSome_argmax_ofFn
+constant def Incognita.BatchedBandits.ucbAlg
+constant def Incognita.BatchedBandits.ucbArm
+constant def Incognita.BatchedBandits.ucbIndex
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.sequential
+constant def Incognita.BatchedBandits.Grid.t
+constant theorem Incognita.BatchedBandits.ucbAlg._proof_1
+constant theorem Incognita.BatchedBandits.ucbIndex._proof_1
+constant theorem Incognita.Statements.P006.ucb_sequential
+constant theorem Incognita.BatchedBandits.Grid.sequential._proof_4
+constant theorem Incognita.BatchedBandits.Grid.sequential._proof_5
+constant theorem Incognita.BatchedBandits.Grid.sequential._proof_6

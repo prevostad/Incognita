@@ -1,0 +1,22 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P006.witnesses_grids
+sha256 fbabec0db278de141a2f274e62a9337b4b0234668a26bdf10ff7f754b39c0d27
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.Grid.doublyExp
+constant def Incognita.BatchedBandits.Grid.geometric
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.sequential
+constant def Incognita.BatchedBandits.Grid.t
+constant theorem Incognita.Statements.P006.witnesses_grids
+constant theorem Incognita.BatchedBandits.Grid.doublyExp._proof_4
+constant theorem Incognita.BatchedBandits.Grid.doublyExp._proof_5
+constant theorem Incognita.BatchedBandits.Grid.doublyExp._proof_6
+constant theorem Incognita.BatchedBandits.Grid.geometric._proof_7
+constant theorem Incognita.BatchedBandits.Grid.geometric._proof_8
+constant theorem Incognita.BatchedBandits.Grid.geometric._proof_9
+constant theorem Incognita.BatchedBandits.Grid.sequential._proof_4
+constant theorem Incognita.BatchedBandits.Grid.sequential._proof_5
+constant theorem Incognita.BatchedBandits.Grid.sequential._proof_6

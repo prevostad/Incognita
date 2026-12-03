@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.ucbArm"
+module = "Incognita.BatchedBandits.ExampleLearners"
+roadmap = "BatchedBandits"
+paper = "P006-batched-setting"
+label = "def:exlearners"
+meaning = "The arm of UCB at the round n: c_(n+1) = e n if n < K, otherwise the first maximiser of ucbIndex."
+conventions = "Rounds numbered from 0."
+source = "[INC-P006, Definition def:exlearners]; [ACF02, Figure 1]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P006.ucb_sequential_satisfiable"]

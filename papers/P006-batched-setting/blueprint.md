@@ -8,17 +8,20 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:kinf | definition | LMLExplore.Bandits.dInf | reused: $\mathcal K_{\inf}(P,\mu)$ = `dInf unitLaws P μ`; KL = `InformationTheory.klDiv`; $\mathrm{kl}$ = `LMLExplore.klBer`; $\mathrm{Ber}(p)$ = `ProbabilityTheory.bernoulliMeasure (1 : ℝ) 0 p` |
 | def:learner | definition | Learning.Algorithm, Learning.trajMeasure, Learning.Environment.bandit | reused (LML): `Algorithm Unit α ℝ`; $\pi_t$ = `alg.policy (t - 1)`; $\mathbb P_{\nu,\pi}$ = `trajMeasure alg (Environment.bandit ν)` |
 | def:counts | definition | Learning.pullCount, Bandits.regret | reused (LML); $N_c(t)$ = `pullCount IT.action c t` (no shift); $\mathcal R_{\nu,\pi}(t)$ = `∫ ω, regret ν IT.action t ω ∂(trajMeasure …)` |
-| lem:counts | lemma | (added by prove) | LML has `sum_pullCount`, `regret_eq_sum_pullCount_mul_gap`, `integral_regret_eq_sum_gap_mul_integral_pullCount` |
+| lem:counts | frozen | Incognita.Statements.P006.pullCount_bounds | (i); LML has `sum_pullCount` |
+| lem:counts | frozen | Incognita.Statements.P006.regret_eq_and_bounds | (ii); LML has `regret_eq_sum_gap`, `integral_regret_eq_sum_gap_mul_integral_pullCount` |
 | def:seqcons | definition | LMLExplore.Bandits.IsConsistent | reused |
 | def:grid | definition | Incognita.BatchedBandits.Grid, Incognita.BatchedBandits.Grid.batchOf, Incognita.BatchedBandits.Grid.IsFiner | new; `Grid K` takes the number of arms |
 | def:logratio | definition | Incognita.BatchedBandits.Grid.logEnd, Incognita.BatchedBandits.Grid.ratio | new |
-| lem:grid | lemma | (added by prove) | already in the library: `Grid.le_t`, `Grid.batchOf_eq_iff`, `Grid.t_batchOf_sub_one_le`, `Grid.lt_t_batchOf`, `Grid.log_two_le_logEnd`, `Grid.one_lt_ratio` |
+| lem:grid | frozen | Incognita.Statements.P006.grid_t_ge | (i); the library has `Grid.le_t` |
+| lem:grid | frozen | Incognita.Statements.P006.grid_batchOf | (ii); the library has `Grid.batchOf_eq_iff`, `Grid.t_batchOf_sub_one_le`, `Grid.lt_t_batchOf` |
+| lem:grid | frozen | Incognita.Statements.P006.grid_logEnd | (iii); the library has `Grid.log_two_le_logEnd`, `Grid.one_lt_ratio`, `Grid.exp_logEnd` |
 | def:exgrids | definition | Incognita.BatchedBandits.Grid.sequential, Incognita.BatchedBandits.Grid.geometric, Incognita.BatchedBandits.Grid.doublyExp | new |
 | def:batched | definition | Incognita.BatchedBandits.SeesRewardsUpTo, Incognita.BatchedBandits.IsBatched | new; "ignores the rewards" = `SeesRewardsUpTo alg n 0` |
-| lem:mask | lemma | (added by prove) | |
+| lem:mask | frozen | Incognita.Statements.P006.seesRewardsUpTo_iff_mask | the library has `measurable_hist_ite_lt` (measurability of `mask_r`) |
 | def:infomodel | definition | Incognita.BatchedBandits.InfoModel | new; `k : ℕ∞` |
 | def:consistent | definition | Incognita.BatchedBandits.IsConsistentAtBatchEnds | new |
-| lem:consist-regret | lemma | (added by prove) | |
+| lem:consist-regret | frozen | Incognita.Statements.P006.isConsistentAtBatchEnds_iff_regret | the library has `gap_mul_integral_pullCount_le_integral_regret` |
 | thm:main | frozen | Incognita.Statements.P006.infoModel_mono | (i), inclusions; proof: Incognita.P006.infoModel_mono |
 | thm:main | frozen | Incognita.Statements.P006.infoModel_strict | (i), strictness; proof: Incognita.P006.infoModel_strict |
 | thm:main | frozen | Incognita.Statements.P006.isBatched_iff_exists_infoModel_top | (i), components; proof: Incognita.P006.isBatched_iff_exists_infoModel_top |
@@ -31,12 +34,16 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:kinf | frozen | Incognita.Statements.P006.kinf_bounds | (iii); proof: Incognita.P006.kinf_bounds |
 | prop:kinf | frozen | Incognita.Statements.P006.kinf_bernoulli | (iv); proof: Incognita.P006.kinf_bernoulli |
 | prop:kinf | frozen | Incognita.Statements.P006.kinf_bounds_of_gap_pos | (v); proof: Incognita.P006.kinf_bounds_of_gap_pos |
-| def:exlearners | definition | Learning.Algorithm.const, Incognita.BatchedBandits.reactAlg, Incognita.BatchedBandits.parityAlg | `Const_c` = `Algorithm.const (Measure.dirac c)` (LML, reused); `React`, `Par^{(k),g}` new; `RR`, `FL^g`, `UCB` not defined in this pull request (see Open problems); in place of `FL^g` as a witness that uses the rewards, the new learner `Incognita.BatchedBandits.firstRewardAlg` (not a node of the paper); $\mathcal P_c$ written inline as `{ν \| ν ∈ unitBandits α ∧ gap ν c = 0}` |
-| prop:witnesses | witnesses | (not frozen) | the checks of the definitions (AGENTS.md 6.4), proved in `Incognita/BatchedBandits/` as lemmas; item by item below |
-| cor:ucb | corollary | (not frozen) | see Open problems |
+| def:exlearners | definition | Learning.Algorithm.const, Incognita.BatchedBandits.reactAlg, Incognita.BatchedBandits.parityAlg, Incognita.BatchedBandits.roundRobinAlg, Incognita.BatchedBandits.frozenLeaderAlg, Incognita.BatchedBandits.ucbAlg | `Const_c` = `Algorithm.const (Measure.dirac c)` (LML, reused); `React`, `Par^{(k),g}` new (first statements pull request); `RR`, `FL^g`, `UCB` new (second statements pull request, `Incognita/BatchedBandits/ExampleLearners.lean`), with the enumeration $c_1,\dots,c_K$ as `e : Fin K ≃ α` and the tie rule `firstArgmax`; the learner `Incognita.BatchedBandits.firstRewardAlg` (not a node of the paper) stays as an extra witness; $\mathcal P_c$ written inline as `{ν \| ν ∈ unitBandits α ∧ gap ν c = 0}` |
+| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_class | (a) |
+| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_grids | (b) |
+| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_batched | (c) |
+| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_infoModel | (d) |
+| prop:witnesses | frozen | Incognita.Statements.P006.witnesses_consistency | (e); most items were proved earlier as checks of the definitions (table below) |
+| cor:ucb | frozen | Incognita.Statements.P006.ucb_sequential | closest in the library: P007's `ucb_isConsistent` (index `log (n + 1)`, any tie rule) and LML's `ucbAlgorithm` (arms `Fin K`); neither is this `UCB` |
 | cite:GMS19-lem1 | cited | LMLExplore.klBer_integral_le_klDiv | reused (LMLExplore), in the form used by the paper ($Z=\mathrm{id}$, laws on $[0,1]$); used only in the proof of prop:kinf(iii) |
-| cite:ACF02-thm1 | cited | (not formalised) | used only by cor:ucb |
-| lem:kl | lemma | LMLExplore.monotoneOn_klBer, LMLExplore.tendsto_klBer_nhdsGT, LMLExplore.klBer_self, LMLExplore.ofReal_two_mul_sq_le_klBer | reused (LMLExplore): monotonicity, right-continuity on $[p,1)$, $\mathrm{kl}(p,p)=0$, Pinsker |
+| cite:ACF02-thm1 | cited | (not formalised) | used only by the proof of cor:ucb |
+| lem:kl | frozen | Incognita.Statements.P006.klBer_monotone_pinsker | LMLExplore has `monotoneOn_klBer`, `continuousOn_klBer`, `tendsto_klBer_nhdsGT`, `klBer_self`, `ofReal_two_mul_sq_le_klBer` |
 | flem:infomodel-mono | lemma (formalisation.tex) | Incognita.BatchedBandits.InfoModel.mono | thm:main (i), inclusions |
 | flem:grid-eq | lemma (formalisation.tex) | Incognita.BatchedBandits.Grid.eq_of_forall_one_le_t_eq | |
 | flem:infomodel-top | lemma (formalisation.tex) | Incognita.BatchedBandits.infoModel_top_iff | $\mathcal M_\infty$ = families of batched learners |
@@ -142,11 +149,54 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
     three claims (inclusion, strictness, components), (ii) and (iii) two each; `prop:kinf` one per
     item. Strictness is stated as the existence of an element of $\mathcal M_{k'}$ outside
     $\mathcal M_k$, which, with the inclusion, is the strict inclusion.
-12. **What is not frozen.** `prop:witnesses` and `cor:ucb` are the witnesses and exclusions of the
-    definitions (Table `tab:witnesses`); their formal counterparts are the checks of AGENTS.md 6.4,
-    lemmas of `Incognita/`, proved in this pull request where the learner they use is defined (table
-    above). The lemmas `lem:counts`, `lem:grid`, `lem:mask`, `lem:consist-regret`, `lem:kl` are
-    for `prove`.
+12. **Second statements pull request (2026-12-03): every result frozen.** The first pull request
+    froze `thm:main` and `prop:kinf` only, and treated `prop:witnesses` and `cor:ucb` as checks of
+    the definitions. Since the owner's rule of 2026-12-01 (a paper is Lean-verified only when all
+    its results are frozen and proved), the second freezes the rest: `lem:counts` (two
+    statements, one per item), `lem:grid` (three, one per item), `lem:mask`, `lem:consist-regret`,
+    `lem:kl`, `prop:witnesses` (five, one per item (a)–(e), each a conjunction of its claims) and
+    `cor:ucb`. The checks of the definitions proved earlier (table above) stay; most of them are
+    parts of the new frozen statements of `prop:witnesses`, which `prove` can close with them.
+13. **Enumeration of the arms and tie rule.** `def:exlearners` enumerates the arms as
+    $c_1,\dots,c_K$; in Lean the enumeration is an equivalence `e : Fin K ≃ α`, `c_i = e (i - 1)`,
+    a parameter of `RR`, `FL^g` and `UCB`, and the frozen statements quantify over every `e` (the
+    paper's enumeration is arbitrary). "The first arm (in the order $c_1,\dots,c_K$) that maximises"
+    is `firstArgmax e f`, the arm `e i` with the least `i` among the maximisers, defined as
+    Mathlib's `List.argmax f` of the list `List.ofFn e = [c_1, …, c_K]` (`argmax_ofFn`), which
+    returns the maximiser that comes first in the list. LML's `argmax` (a choice function) is not
+    used, since it need not be the first maximiser of any enumeration; the two have the same value
+    (`apply_firstArgmax_eq_apply_argmax`) and agree when the maximiser is unique
+    (`firstArgmax_eq_argmax_of_lt`). `RR` is `roundRobinArm e`; for the enumeration
+    `Finset.univ.equivFin` it is LMLExplore's `Finset.roundRobinOn Finset.univ`
+    (`roundRobinOn_univ_eq_roundRobinArm`), but the paper's order `c_1, …, c_K` is a parameter, the
+    same as the tie rule of `FL^g` and `UCB`.
+    `React` and `Par^{(k)}` take two arms; the statements give them `c_1 = e 0`, `c_2 = e 1`. The
+    definitions need an arm to return, hence `[Nonempty α]`, implied by `K ≥ 2`, as an instance
+    binder of the statements that use them.
+14. **`FL^g` and `UCB`.** Rounds from `0`. `FL^g` at the round `n`: `RR` if `n < t 1`; otherwise,
+    with `ℓ = g.batchOf n - 1 ≥ 1`, the first maximiser `firstArgmax e` of
+    `c ↦ HY.pseudoMean 0 h (t ℓ) c = (∑_{i < t ℓ, a_i = c} y_i) / n_c`, `n_c = HY.count h (t ℓ) c`:
+    P000's pseudo-mean at a cutoff with the weight `w₀ = 0`, reused rather than redefined; when the
+    frozen means have a unique maximiser, this is P000's `HY.leader 0` (`frozenLeaderArm_eq_leader`). The
+    paper's rounds `s ≤ t_ℓ` are the rounds `i < t ℓ`, and its `max(n_c, 1)` agrees with `n_c`
+    because the sum is `0` when `n_c = 0` and `x / 0 = 0` in Lean. `UCB` at the round `n`: `e n` if
+    `n < K` (the paper's `c_t`, `t = n + 1 ≤ K`), otherwise `firstArgmax e (ucbIndex h)`,
+    `ucbIndex h c = empMean' n h c + √(2 log n / max(pullCount' n h c, 1))` with LML's empirical
+    mean and count over the whole history (the paper's `s ≤ t - 1`, the rounds `< n`; `empMean'`
+    divides by `n_c`, equal to the paper's `max(n_c, 1)` form for the same reason); the paper's
+    `log (t - 1)` is `log n`. This `UCB` is not P007's `hoeffdingUCB`/`IsHoeffdingUCB` (index
+    `√(2 log (n + 1) / N_a)`, `⊤` for an arm never pulled, any tie rule), nor LML's
+    `ucbAlgorithm` (arms `Fin K`, index with `log (n + 1)` and a parameter `c`).
+15. **Regret.** `lem:counts`(ii) keeps the paper's definition `ℛ(t) = ∑_c Δ_c E[N_c(t)]` and
+    states its equality with `E[∑_{s<t} Δ_{A_s}]` and with `t m⋆ - E[∑_{s<t} m_{A_s}]`, the
+    expectation of LML's `regret ν IT.action t`. `lem:consist-regret` then uses LML's regret, as the
+    frozen statement of `thm:main`(iii) and LMLExplore's `IsConsistent` do.
+16. **Facts that hold pathwise.** `lem:counts`(i) is about the random variables `N_c(t)`, defined on
+    the canonical space whatever the learner and the instance: it is stated for every point `ω` of
+    `ℕ → Round Unit α ℝ`, without a learner or an instance.
+17. **The convention `K ≥ 2`.** Kept (`hK`) where the result states it (`prop:witnesses`,
+    `cor:ucb`, like `thm:main`); not added to the lemmas `lem:counts`, `lem:grid`, `lem:mask`,
+    `lem:consist-regret`, `lem:kl`, which do not need it (as for `prop:kinf`(v)).
 
 ## Back-translations
 
@@ -241,16 +291,93 @@ Paper: $0<2\Delta_a^2\le K_a\le\log\frac{1-m_a}{1-m^\star}<\infty$ for $\nu\in\m
 suboptimal. Differences: as for (iii); the convention $K\ge2$ is implied by the existence of a
 suboptimal arm and is not added.
 
+### Incognita.Statements.P006.pullCount_bounds (lem:counts (i))
+From the Lean: for a finite type `α`, every `ω : ℕ → Round Unit α ℝ`, every `t` and `c`: the number
+`#{s < t : A_s(ω) = c}` is `≤ t`, is nondecreasing in `t`, and these numbers sum to `t` over `c`.
+Paper: $0\le N_c(t)\le t$, $t\mapsto N_c(t)$ nondecreasing, $\sum_cN_c(t)=t$, for every learner and
+instance. Differences: stated at every point of the canonical space, on which `N_c(t)` is defined
+whatever the learner and the instance (they only fix the measure); `0 ≤` is automatic in `ℕ`.
+
+### Incognita.Statements.P006.regret_eq_and_bounds (lem:counts (ii))
+From the Lean: for a finite discrete `α`, a learner, a Markov kernel `ν` whose arms are laws on
+`[0,1]`, and `t`, with `P` the law of the interaction and `R = ∑_c gap ν c · E_P[#{s < t : A_s = c}]`:
+`R = E_P[∑_{s<t} gap ν A_s] = t m⋆ - E_P[∑_{s<t} m(ν A_s)]`, `0 ≤ R ≤ t ⨆_c gap ν c`, and
+`t ⨆_c gap ν c ≤ t`. Paper: (ii) verbatim, with $\max_c\Delta_c$. Differences: rounds `0, …, t-1`
+for the paper's `1, …, t`; `IsMarkovKernel ν` (implied by the hypothesis) is an instance binder.
+
+### Incognita.Statements.P006.grid_t_ge (lem:grid (i))
+From the Lean: for every grid, `t 1 + ℓ - 1 ≤ t ℓ` for `ℓ ≥ 1`, and `t ℓ → ∞`. Paper: (i).
+Differences: none.
+
+### Incognita.Statements.P006.grid_batchOf (lem:grid (ii))
+From the Lean: for every grid and every round `n` (from `0`): for `ℓ ≥ 1`, `t (ℓ-1) ≤ n < t ℓ` iff
+`batchOf n = ℓ`; `1 ≤ batchOf n` and `t (batchOf n - 1) ≤ n < t (batchOf n)`;
+`batchOf (t ℓ - 1) = ℓ` for `ℓ ≥ 1`; `batchOf` is monotone; `batchOf n = 1` iff `n < t 1`.
+Paper: (ii) with rounds `t ≥ 1`. Differences: the shift `n = t - 1` (the paper's paragraph "Rounds
+numbered from zero"): `t_{b(t)-1} < t ≤ t_{b(t)}` becomes `t (b-1) ≤ n < t b`, `b(t_ℓ) = ℓ` becomes
+`batchOf (t ℓ - 1) = ℓ`, `t ≤ t_1` becomes `n < t 1`.
+
+### Incognita.Statements.P006.grid_logEnd (lem:grid (iii))
+From the Lean: for every grid, `log 2 ≤ log (t ℓ)` for `ℓ ≥ 1` and `0 < log 2`; `ℓ ↦ log (t ℓ)` is
+strictly increasing on `ℓ ≥ 1`; for `ℓ ≥ 2`, `1 < x_ℓ`, `log t ℓ = log t 1 · ∏_{k=2}^{ℓ} x_k` and
+`t ℓ = t (ℓ-1) ^ x_ℓ` (real power), with `x_ℓ = log t ℓ / log t (ℓ-1)`. Paper: (iii). Differences:
+none (strict monotonicity on the indices where $L_\ell$ is defined).
+
+### Incognita.Statements.P006.seesRewardsUpTo_iff_mask (lem:mask)
+From the Lean: for every learner, `n` and `r`: the map `mask_r` replacing the rewards of the rounds
+`i ≥ r` of an `n`-round history by `0` is measurable, and the policy of the round `n` sees the
+rewards up to `r` iff it takes the same value at `h` and at `mask_r h` for every `h`; and for every
+grid, the learner is batched iff at every round `n` its policy takes the same value at `h` and at
+`mask_{t (batchOf n - 1)} h`. Paper: lem:mask. Differences: rounds from `0` (the paper's `s > r` is
+`i ≥ r`); equality of kernels written pointwise.
+
+### Incognita.Statements.P006.isConsistentAtBatchEnds_iff_regret (lem:consist-regret)
+From the Lean: for `E ⊆ 𝒫`, a grid and a learner: consistency at the batch ends (counts of the
+suboptimal arms `o(t_ℓ^p)`) iff for every Markov `ν ∈ E` and `p > 0`,
+`E_ν[t m⋆ - ∑_{s<t} m_{A_s}] / t^p → 0` along `t = t ℓ`. Paper: lem:consist-regret. Differences:
+the regret is LML's, equal to the paper's by `lem:counts`(ii).
+
+### Incognita.Statements.P006.klBer_monotone_pinsker (lem:kl)
+From the Lean: for `0 ≤ p < 1`, `q ↦ kl(p,q)` (in `ℝ≥0∞`) is monotone on `[p,1]`, continuous on
+`[p,1)`, `kl(p,p) = 0`, and `2(q-p)² ≤ kl(p,q)` on `[p,1]`. Paper: lem:kl. Differences: values in
+`ℝ≥0∞` (finite on `[p,1)`), the real bound through `ofReal`.
+
+### Incognita.Statements.P006.witnesses_class (prop:witnesses (a))
+From the Lean: with at least two arms, a Bernoulli instance with all means `< 1` is in `𝒫`; a
+kernel with some arm `δ_1`, or some arm `𝒩(0,1)`, is not. Paper: (a). Differences: none (`s` unused).
+
+### Incognita.Statements.P006.witnesses_grids (prop:witnesses (b))
+From the Lean: with at least two arms and `s ≥ max(2,K)`: there are grids with ends `s + ℓ - 1`,
+`s 2^{ℓ-1}`, `s^{2^{ℓ-1}}` (`ℓ ≥ 1`); the ratios of `Grid.sequential s` and `Grid.geometric s`
+tend to `1`; those of `Grid.doublyExp s` are `2` for `ℓ ≥ 2`; no grid has `t ℓ = ℓ` for all `ℓ`.
+Paper: (b). Differences: "is a grid" as the existence of a grid with these ends.
+
+### Incognita.Statements.P006.witnesses_batched (prop:witnesses (c))
+From the Lean: with at least two arms and any enumeration `e`: `RR` and every `Const_c` are batched
+on every grid; on every grid `g`, `FL^g` is batched on `g` and its policy at the round `t 1` does not
+ignore the rewards; `React(c_1, c_2)` is batched on no grid. Paper: (c). Differences: the round
+`t_1 + 1` is the round `t 1` (from `0`).
+
+### Incognita.Statements.P006.witnesses_infoModel (prop:witnesses (d))
+From the Lean: `(FL^g)_g ∈ 𝓜_0`; `(Const_c)_g ∈ 𝓜_0` for every `c`; for every `k ∈ ℕ`,
+`(Par^{(k),g}(c_1,c_2))_g ∈ 𝓜_{k+1}` and `∉ 𝓜_k`. Paper: (d). Differences: none.
+
+### Incognita.Statements.P006.witnesses_consistency (prop:witnesses (e))
+From the Lean: for every arm `c` and grid, `Const_c` is consistent at the batch ends on
+`{ν ∈ 𝒫 : gap ν c = 0}`; on every grid, `Const_c` (every `c`) and `RR` are not consistent at the
+batch ends on `𝒫`. Paper: (e). Differences: `𝒫_c` as `gap ν c = 0`.
+
+### Incognita.Statements.P006.ucb_sequential (cor:ucb)
+From the Lean: with at least two arms and any enumeration `e`, `ucbAlg e` (`c_{n+1}` at the rounds
+`n < K`, then the first maximiser of `ȳ_c + √(2 log n / max(n_c,1))`) is batched on the grid
+`t ℓ = K + ℓ - 1` and consistent at its batch ends on `𝒫`. Paper: cor:ucb. Differences: none
+beyond the encoding of `UCB` (modelling decisions 13–14).
+
 ## Open problems
 
-- **Not formalised in this pull request: the learners `RR`, `FL^g`, `UCB` of `def:exlearners`,
-  and `cor:ucb`.** They are witnesses (Table `tab:witnesses`), not basic relations. `UCB` is the
-  paper's UCB1 (index $\bar y_c+\sqrt{2\log(t-1)/\max(n_c,1)}$, first $K$ rounds in a fixed order,
-  first maximiser); LML's `Bandits.ucbAlgorithm` is a different index ($\log(n+1)$ with a parameter,
-  arms `Fin K`), so `cor:ucb` would need a new definition and the identification of the
-  reward-stack model of `cite:ACF02-thm1` with `trajMeasure` (Step 1 of its proof). A later
-  statements pull request can add them; nothing here depends on them. The definitions'
-  consistency check uses instead `Const_c` (witness on $\mathcal P_c$, exclusion on $\mathcal P$)
-  and the known case `IsConsistent.isConsistentAtBatchEnds` (sequential consistency implies
-  consistency at the batch ends of every grid).
+- None. Every result of the paper has frozen statements (cited results excepted). The proof of
+  `cor:ucb` needs the regret bound of UCB1 [ACF02, Theorem 1] for this `UCB` (index with
+  `log n`, rounds from `0`), and the identification of its reward-stack model with `trajMeasure`
+  (Step 1 of the paper's proof); P007's analysis of `UCB` (index `log (n + 1)`) is the closest
+  material in the library.
 - No node of the paper was found ambiguous, ill-typed or false; no erratum.
