@@ -26,6 +26,7 @@ statements pull requests (or for definitions, Open problems).
 | def:sc | definition | (not defined) | Screen-Core (Open problems) |
 | def:opt2 | definition | (not defined) | Opt₂ has no proved guarantee in the paper; nothing to freeze |
 | lem:g-act | definition | Incognita.StochasticBandits.LimitGame.shiftMap, Incognita.StochasticBandits.LimitGame.translate, Incognita.StochasticBandits.LimitGame.relabelPath, Incognita.StochasticBandits.LimitGame.relabelMap, Incognita.StochasticBandits.LimitGame.relabel | new; the maps $\Phi_c$, $R_\sigma$ and the actions $\mathcal T_c$, $\mathcal P_\sigma$ of the lemma's setting, used by `four_invariant`; the lemma itself is not frozen yet |
+| lem:g-act | lemma (iii), proved | Incognita.P001.isLimitPolicy_map_dup, Incognita.P001.risk_map_dup | duplication of an arm, used by the proof `Incognita.P001.four_mono`; the map $J$ is any `Φ : Omega (Option α) → Omega α` adding the coordinates of the arm `none` to those of an arm `k₀` (hypotheses `hΦ₁`, `hΦ₂`; no definition in a proof pull request), and $h'=(h_1,\dots,h_K,h_1)$ is `fun o ↦ o.elim (h k₀) h`; not a frozen statement (the lemma is not frozen yet) |
 | thm:main | frozen | Incognita.Statements.P001.tendsto_minimaxRegret | the limit, for a regular class, in eventual form |
 | thm:main | frozen | Incognita.Statements.P001.lower_bound | part (i): the lower bound under (R2) alone |
 | thm:main | frozen | Incognita.Statements.P001.upper_bound | part (ii): the upper bound under (R1) alone, as a bound on $R^\star$; the claim on Screen-Core waits for def:sc |
