@@ -15,6 +15,8 @@
 % (one section per main result, symbols linked to their definitions, no symbol for log t_l or x_l^2,
 % displayed statements, abstract without paper symbols, one open question of general scope added).
 % No statement changed in its mathematics (DOSSIER.md, section 11).
+% Version 5 (2026-12-03): erratum E1 (errata.md): Lemma lem:distinct (ii) states the hypothesis
+% M_x >= 0, missing in version 4; no other statement changed (DOSSIER.md, section 12).
 % Compile (as CI): python3 scripts/certify.py bib, then
 %   latexmk -pdf -interaction=nonstopmode -halt-on-error -cd papers/<P>/paper.tex            (reader)
 %   latexmk -pdf -jobname=paper-blueprint -usepretex='\def\IncognitaBlueprint{}' -cd papers/<P>/paper.tex
@@ -1358,7 +1360,7 @@ $f(\varepsilon_L)/\log\tl_L\to0$.
 \begin{lemma}[distinct counts]\label{lem:distinct}
 \uses{def:learner, def:grid}
 For a batch $j\ge2$ let $n_j(a):=\Ng_a(\tl_j)-\Ng_a(\tl_{j-1})$. (i) If $\Ng_a(\tl_1)\ge1$, then for $g\ge0$ and a property $Q$ of integers,
-$\sum_{j=2}^Lg(\Ng_a(\tl_{j-1}))\1\big(Q(\Ng_a(\tl_{j-1})),\ n_j(a)>0\big)\le\sum_{n=1}^{\tl_L}g(n)\1(Q(n))$. (ii) If $\Ng_a(\tl_j)\le M_x$ for every $j\in[2,L]$ such that $P(j)$
+$\sum_{j=2}^Lg(\Ng_a(\tl_{j-1}))\1\big(Q(\Ng_a(\tl_{j-1})),\ n_j(a)>0\big)\le\sum_{n=1}^{\tl_L}g(n)\1(Q(n))$. (ii) Let $M_x\ge0$. If $\Ng_a(\tl_j)\le M_x$ for every $j\in[2,L]$ such that $P(j)$
 holds and $n_j(a)>0$, then $\sum_{j=2}^Ln_j(a)\1(P(j))\le M_x$.
 \end{lemma}
 \role{counts the pulls of $a$ once over the batches, in Lemma~\ref{lem:decompC}.}
@@ -1714,8 +1716,8 @@ $f(\varepsilon_L)/\log\tl_L\le1/k$, and $k\to\infty$ with $L$.
 \proves{lem:distinct}
 \uses{def:learner, def:grid}
 (i) The batches $j\ge2$ in which $a$ is pulled start at distinct counts $\Ng_a(\tl_{j-1})\in[\Ng_a(\tl_1),\tl_L]\subset[1,\tl_L]$, since the count is
-non-decreasing and increases strictly from one such batch to the next. (ii) Let
-$j^\ast$ be the last batch with $P(j^\ast)$ and $n_{j^\ast}(a)>0$. The sum is at most $\Ng_a(\tl_{j^\ast})-\Ng_a(\tl_1)\le M_x$.
+non-decreasing and increases strictly from one such batch to the next. (ii) If no batch $j\in[2,L]$ has $P(j)$ and $n_j(a)>0$, the sum is
+$0\le M_x$. Otherwise let $j^\ast$ be the last such batch. The sum is at most $\Ng_a(\tl_{j^\ast})-\Ng_a(\tl_1)\le M_x$.
 \end{proof}
 
 \subsection{Proof of Lemma~\ref{lem:chain}}\label{sec:pf-lem:chain}
@@ -4200,7 +4202,7 @@ So the $P^2$ parts of $\Sigma_{\mathcal G}$ and $\Sigma_{\mathcal O}$ are at mos
 \[
 \Ng_a(\tl_j)\ \le\ K+\frac{(1+\varepsilon)\log\tl_L}{\Dp_\varepsilon}\ \le\ K+\frac{\log\tl_L}{\da}+\Co\varepsilon\log\tl_L\qquad\why{Lemma~\ref{lem:constC}(b)}.
 \]
-By Lemma~\ref{lem:distinct}(ii), the $P^1$ part of $\Sigma_{\mathcal G}$ is at most this bound: this is the main term, plus $K$.
+By Lemma~\ref{lem:distinct}(ii) with $M_x$ equal to this bound, which is $\ge0$, the $P^1$ part of $\Sigma_{\mathcal G}$ is at most this bound: this is the main term, plus $K$.
 
 \stp4{the $P^1$ part of $\Sigma_{\mathcal O}$}Let $a$ be pulled in such a batch $j$. Then
 \begin{align*}

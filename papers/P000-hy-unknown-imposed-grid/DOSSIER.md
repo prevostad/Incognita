@@ -987,3 +987,18 @@ Presentation only; no mathematical content of any node changed, no node added or
 - **SC1.5 (P):** in Step 6 of the proof of `prop:dyA`, replaced "with $p=4\beta$" with "with exponent $4\beta$" to avoid colliding with the block index $p$.
 - **SC1.6 (P):** no action (moving definitions out of main-text nodes is not permitted in a presentation revision).
 - **SC1.7 (P):** split the four 7–8 line main-text prose paragraphs (`Motivation`, `sec:setting-seq`, `The index of HY`, and `Why it is open` of `oq:structured`, none inside a node) into shorter paragraphs.
+
+## 12. Version 5 (erratum E1, 2026-12-03)
+
+Next version for the erratum E1 of `errata.md` (found by the formalisation of the statements, #154;
+the owner's decision: add the hypothesis, no other change). Done by Claude Opus 5.5.
+
+- `lem:distinct` (statement): part (ii) now opens with "Let $M_x\ge0$". Without it, (ii) fails
+  when no batch $j\in[2,L]$ has $P(j)$ and $n_j(a)>0$ and $M_x<0$ (the sum is $0>M_x$). This is the
+  only statement changed; it matches the frozen `Incognita.Statements.P000.distinct_counts`.
+- `lem:distinct` (proof): the vacuous case is treated first (the sum is $0\le M_x$); the case with a
+  last such batch $j^\ast$ is unchanged.
+- `lem:decompC` (proof, Step 3, the only use of (ii)): one clause saying that the bound used as
+  $M_x$, $K+\log t_L/d_a+C_{\mathrm{lin}}\varepsilon\log t_L$, is $\ge0$ (each term is $\ge0$:
+  $K\ge1$, $t_L\ge1$, $C_{\mathrm{lin}}>0$ by `def:constC`, $\varepsilon>0$). The statement of
+  `lem:decompC` and every main result are unchanged.

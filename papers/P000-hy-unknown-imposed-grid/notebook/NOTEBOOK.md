@@ -363,3 +363,12 @@ Answer to `referee-scope` round 1 (`SC1.1` L, `SC1.2`–`SC1.7` P) and `referee-
 - **SC1.5 (P), fixed** (`prop:dyA` proof Step 6): replaced `with $p=4\beta$` with `with exponent $4\beta$`.
 - **SC1.6 (P), no action**: as noted by the scope referee, the five symbols with `<3` main-text uses (and `\bar y`) stay in their defining nodes because a presentation revision does not move definitions between nodes.
 - **SC1.7 (P), fixed** (non-node prose in `sec:intro`, `sec:setting-seq`, `sec:algo`, `sec:open`): split the four 7–8 line main-text prose paragraphs (`Motivation`, `sec:setting-seq`, `The index of HY`, and `Why it is open` of `oq:structured`) into two shorter paragraphs each.
+
+## 2026-12-03, version 5: erratum E1 (role revise, Claude Opus 5.5)
+
+- **E1, fixed** (`lem:distinct` statement and proof; `lem:decompC` proof, Step 3). (ii) now has the
+  hypothesis $M_x\ge0$, as the owner decided and as the frozen `distinct_counts` states. The proof
+  handles the vacuous case ($0\le M_x$) before taking the last batch $j^\ast$. In Step 3 of
+  `lem:decompC`, the only use of (ii), one clause checks the new hypothesis: $M_x=K+\log t_L/d_a+
+  C_{\mathrm{lin}}\varepsilon\log t_L\ge0$ ($\log t_L>0$ by `def:grid`, $C_{\mathrm{lin}}>0$,
+  $\varepsilon>0$). No other node changed; `version = 5` in `META.toml`.
