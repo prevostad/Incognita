@@ -1,0 +1,32 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P000.water_level_lift
+sha256 db81e0e4dca3dc3d04500d3abcd84cf453cffa5fa417f7c42196879063e1427e
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant def Incognita.BatchedBandits.Grid.hyTheta
+constant def Incognita.BatchedBandits.Grid.imedEnd
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.netSize
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.t
+constant def Incognita.BatchedBandits.HY.IsWellSampled
+constant def Incognita.BatchedBandits.HY.count
+constant def Incognita.BatchedBandits.HY.imedArm
+constant def Incognita.BatchedBandits.HY.imedIndex
+constant def Incognita.BatchedBandits.HY.imedKinf
+constant def Incognita.BatchedBandits.HY.ind
+constant def Incognita.BatchedBandits.HY.leader
+constant def Incognita.BatchedBandits.HY.next
+constant def Incognita.BatchedBandits.HY.pacedArm
+constant def Incognita.BatchedBandits.HY.pseudoKinf
+constant def Incognita.BatchedBandits.HY.pseudoLogMean
+constant def Incognita.BatchedBandits.HY.pseudoMean
+constant def Incognita.BatchedBandits.HY.reference
+constant def Incognita.BatchedBandits.HY.target
+constant def Incognita.BatchedBandits.HY.testKinf
+constant def Incognita.BatchedBandits.HY.threshold
+constant theorem Incognita.Statements.P000.water_level_lift
+constant theorem Incognita.BatchedBandits.HY.next._proof_1

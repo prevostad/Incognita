@@ -6,6 +6,9 @@ Authors: Incognita contributors
 module
 
 public import Incognita.P006.Witnesses
+public import Incognita.BatchedBandits.HY.Ranks.XOne
+public import Incognita.BatchedBandits.HY.Run
+public import Incognita.BatchedBandits.HY.XSup
 public import LMLExplore.Bandits.AsymptoticOptimality
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.InfinitePi
@@ -336,5 +339,215 @@ lemma chain_satisfiable :
       ∀ j ∈ ({0} : Finset ℤ), (0 : ℝ) ≤ (fun _ : ℤ ↦ (0 : ℝ)) (j + 1) * 1 :=
   ⟨le_rfl, zero_lt_one, zero_lt_one, fun _ _ _ ↦ le_rfl, Finset.singleton_nonempty 0,
     fun _ _ ↦ ⟨zero_lt_one, le_rfl⟩, fun _ _ ↦ by simp⟩
+
+/-! ### The grid lemmas of the upper bound (`lem:growth`, `lem:sparse`, `lem:H`, `lem:sumC`) -/
+
+/-- The doubly exponential grid `𝖣_2` for two arms: `t_ℓ = 2^(2^(ℓ-1))` for `ℓ ≥ 1`, every
+ratio `x_ℓ` (`ℓ ≥ 2`) is `2`. -/
+noncomputable abbrev dExpTwo : Grid (Fintype.card Bool) := Grid.doublyExp 2 max_two_card_bool_le
+
+/-- `Incognita.Statements.P000.log_t_le_of_growth`: the grid `𝖣_2` (every ratio `x_j = 2`, so
+`β₀ = 1`), `k₀ = 1`, `n = 2`, `S = {2}` (so `h' = 1` and no batch of `(1, 2]` is outside `S`),
+`W' = 0`. -/
+lemma log_t_le_of_growth_satisfiable :
+    1 ≤ 1 ∧ 1 ≤ 2 ∧ (0 : ℝ) ≤ 1 ∧ (∀ j : ℕ, 1 < j → dExpTwo.ratio j ≤ 1 + 1) ∧
+      ∑ j ∈ (Finset.Ioc 1 2).filter (· ∉ ({2} : Finset ℕ)),
+          ((dExpTwo.t j : ℝ) - dExpTwo.t (j - 1)) ≤ 0 ∧
+      ((Finset.Ioc 1 2).filter (· ∈ ({2} : Finset ℕ))).card = 1 := by
+  refine ⟨le_rfl, one_le_two, zero_le_one, fun j hj ↦ ?_, ?_, by decide⟩
+  · rw [Grid.ratio_doublyExp (by omega)]
+    norm_num
+  · have : (Finset.Ioc 1 2).filter (· ∉ ({2} : Finset ℕ)) = ∅ := by decide
+    rw [this, Finset.sum_empty]
+
+/-- `Incognita.Statements.P000.activated_sparse` has no hypothesis but the grid; the hypotheses
+inside its two claims hold for `k = 1` and `f = 0`. -/
+lemma activated_sparse_satisfiable :
+    1 ≤ 1 ∧ ∀ y : ℝ, 1 ≤ y → 0 ≤ (fun _ : ℝ ↦ (0 : ℝ)) y :=
+  ⟨le_rfl, fun _ _ ↦ le_rfl⟩
+
+/-- `Incognita.Statements.P000.levels_tendsto`: the grid `𝖲_2`, whose ratios tend to `x = 1`. -/
+lemma levels_tendsto_satisfiable :
+    (1 : ℝ) ≤ 1 ∧ Filter.Tendsto seqTwo.ratio Filter.atTop (nhds 1) :=
+  ⟨le_rfl, tendsto_ratio_seqTwo⟩
+
+/-- `Incognita.Statements.P000.sum_batch_pi_le`: `ε = η₀ = C₀ = 1`. -/
+lemma sum_batch_pi_le_satisfiable : (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧ (0 : ℝ) ≤ 1 :=
+  ⟨zero_lt_one, zero_lt_one, zero_le_one⟩
+
+/-! ### The deterministic properties of HY (`lem:imedround`, `lem:service`, `lem:W`) -/
+
+/-- For all parameters and every grid for two arms, HY has a run on rewards in `[0, 1]`: almost
+every trajectory of `hyAlg` on the Bernoulli instance `(Ber(0.7), Ber(0.5))` is one
+(`hyAlg_ae_action_eq`, `ae_feedback_mem_Icc`). -/
+lemma exists_hy_run (w₀ β : ℝ) (ωs θ γ : ℕ → ℝ) (g : Grid (Fintype.card Bool)) :
+    ∃ ω : ℕ → Unit × Bool × ℝ, (∀ n, IT.feedback n ω ∈ Set.Icc (0 : ℝ) 1) ∧
+      ∀ n, IT.action n ω = HY.next w₀ β ωs θ γ g n (history IT.obs IT.action IT.feedback n ω) := by
+  have hν := example_instance.1
+  have := isMarkovKernel_of_mem_unitBandits hν
+  exact ((ae_feedback_mem_Icc (alg := hyAlg w₀ β ωs θ γ g) hν).and
+    (hyAlg_ae_action_eq w₀ β ωs θ γ g _)).exists
+
+/-- The parameters `w₀ = 1`, `β = 2`, `ω_ℓ = 1`, `γ_ℓ = 1/2` and a sequence `ϑ` with values in
+`(0, 1]` satisfy the conditions of Definition `def:hy`, and HY has a run with them on every grid for
+two arms. -/
+lemma hy_params_run_satisfiable (θ : ℕ → ℝ) (hθ : ∀ ℓ, 1 ≤ ℓ → θ ℓ ∈ Set.Ioc (0 : ℝ) 1)
+    (g : Grid (Fintype.card Bool)) :
+    2 ≤ Fintype.card Bool ∧ (0 : ℝ) ≤ 1 ∧ (2 : ℝ) ≤ 2 ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun _ : ℕ ↦ (1 : ℝ)) ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ ℓ', 1 ≤ ℓ → ℓ ≤ ℓ' → (fun _ : ℕ ↦ (1 : ℝ)) ℓ' ≤ (fun _ : ℕ ↦ (1 : ℝ)) ℓ) ∧
+      (∀ ℓ, 1 ≤ ℓ → θ ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun _ : ℕ ↦ (1 / 2 : ℝ)) ℓ ∈ Set.Ioc (0 : ℝ) (1 / 2)) ∧
+      ∃ ω : ℕ → Unit × Bool × ℝ, (∀ n, IT.feedback n ω ∈ Set.Icc (0 : ℝ) 1) ∧
+        ∀ n, IT.action n ω = HY.next 1 2 (fun _ ↦ 1) θ (fun _ ↦ 1 / 2) g n
+          (history IT.obs IT.action IT.feedback n ω) := by
+  refine ⟨by simp, zero_le_one, le_rfl, fun _ _ ↦ ⟨zero_lt_one, le_rfl⟩, fun _ _ _ _ ↦ le_rfl, hθ,
+    fun _ _ ↦ ⟨by norm_num, le_rfl⟩, exists_hy_run _ _ _ _ _ _⟩
+
+/-- `Incognita.Statements.P000.imed_round`: the parameters and runs of
+`hy_params_run_satisfiable` with `ϑ_ℓ = 1`, on the grid `𝖲_2`, and the batch `ℓ = 1`. -/
+lemma imed_round_satisfiable :
+    (2 ≤ Fintype.card Bool ∧ (0 : ℝ) ≤ 1 ∧ (2 : ℝ) ≤ 2 ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun _ : ℕ ↦ (1 : ℝ)) ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ ℓ', 1 ≤ ℓ → ℓ ≤ ℓ' → (fun _ : ℕ ↦ (1 : ℝ)) ℓ' ≤ (fun _ : ℕ ↦ (1 : ℝ)) ℓ) ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun _ : ℕ ↦ (1 : ℝ)) ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun _ : ℕ ↦ (1 / 2 : ℝ)) ℓ ∈ Set.Ioc (0 : ℝ) (1 / 2)) ∧
+      ∃ ω : ℕ → Unit × Bool × ℝ, (∀ n, IT.feedback n ω ∈ Set.Icc (0 : ℝ) 1) ∧
+        ∀ n, IT.action n ω = HY.next 1 2 (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1 / 2) seqTwo n
+          (history IT.obs IT.action IT.feedback n ω)) ∧ 1 ≤ 1 :=
+  ⟨hy_params_run_satisfiable _ (fun _ _ ↦ ⟨zero_lt_one, le_rfl⟩) _, le_rfl⟩
+
+/-- On the doubly exponential grid `𝖣_2` with `ϑ_1 = 1/2`, batch `2` is activated:
+`s_1 = ⌊2^(3/2)⌋ < 4 = t_2`. -/
+lemma imedEnd_dExpTwo_lt : dExpTwo.imedEnd (fun _ ↦ 1 / 2) 1 < dExpTwo.t (1 + 1) := by
+  rw [Grid.imedEnd, Grid.doublyExp_t le_rfl, Grid.doublyExp_t (by norm_num)]
+  refine (Nat.floor_lt (by positivity)).mpr ?_
+  have : (2 : ℝ) ^ (1 + (1 / 2 : ℝ)) < (2 : ℝ) ^ (2 : ℝ) :=
+    Real.rpow_lt_rpow_of_exponent_lt (by norm_num) (by norm_num)
+  norm_num at this ⊢
+  exact this
+
+/-- `Incognita.Statements.P000.paced_service`: the parameters and runs of
+`hy_params_run_satisfiable` with `ϑ_ℓ = 1/2`, on the grid `𝖣_2`, and the batch `ℓ = 1`, whose
+next batch is activated (`imedEnd_dExpTwo_lt`). The leader, threshold and targets `L`, `thr`,
+`tgt` are given by their defining equations, so any run defines them. -/
+lemma paced_service_satisfiable :
+    (2 ≤ Fintype.card Bool ∧ (0 : ℝ) ≤ 1 ∧ (2 : ℝ) ≤ 2 ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun _ : ℕ ↦ (1 : ℝ)) ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ ℓ', 1 ≤ ℓ → ℓ ≤ ℓ' → (fun _ : ℕ ↦ (1 : ℝ)) ℓ' ≤ (fun _ : ℕ ↦ (1 : ℝ)) ℓ) ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun _ : ℕ ↦ (1 / 2 : ℝ)) ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun _ : ℕ ↦ (1 / 2 : ℝ)) ℓ ∈ Set.Ioc (0 : ℝ) (1 / 2)) ∧
+      ∃ ω : ℕ → Unit × Bool × ℝ, (∀ n, IT.feedback n ω ∈ Set.Icc (0 : ℝ) 1) ∧
+        ∀ n, IT.action n ω = HY.next 1 2 (fun _ ↦ 1) (fun _ ↦ 1 / 2) (fun _ ↦ 1 / 2) dExpTwo n
+          (history IT.obs IT.action IT.feedback n ω)) ∧
+      1 ≤ 1 ∧ dExpTwo.imedEnd (fun _ ↦ 1 / 2) 1 < dExpTwo.t (1 + 1) :=
+  ⟨hy_params_run_satisfiable _ (fun _ _ ↦ ⟨by norm_num, by norm_num⟩) _, le_rfl,
+    imedEnd_dExpTwo_lt⟩
+
+/-- On every grid, the three conditions that define the rank `ℓ_W` [INC-P000, Definition
+`def:water`] hold for every large `j'`, with the default `ϑ`, for every `β` and number of arms
+`K`: `t_(j'-1) → ∞`; `U_(j') + K ≤ L_(j'-1)^β + 1 + K ≤ t_(j'-1)`; and
+`s_(j'-1) - t_(j'-1) ≥ (K + 1) t_(j'-1)` (`Grid.eventually_mul_t_le_imedEnd_sub`) with
+`s ≤ t^(1+ϑ)`. -/
+lemma exists_water_rank {K : ℕ} (g : Grid K) (β : ℝ) :
+    ∃ j, 2 ≤ j ∧ ∀ j' : ℕ, j ≤ j' → Real.exp (Real.exp 1) ≤ (g.t (j' - 1) : ℝ) ∧
+      (g.netSize β j' : ℝ) + K ≤ g.t (j' - 1) ∧
+      (K : ℝ) * g.t (j' - 1) ≤
+        (g.t (j' - 1) : ℝ) ^ (1 + g.hyTheta (j' - 1)) - g.t (j' - 1) - 1 := by
+  have ht : Filter.Tendsto (fun ℓ ↦ (g.t ℓ : ℝ)) Filter.atTop Filter.atTop :=
+    tendsto_natCast_atTop_atTop.comp g.strictMono.tendsto_atTop
+  obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.mp (ht.eventually_ge_atTop (Real.exp (Real.exp 1)))
+  obtain ⟨N₂, hN₂⟩ := Filter.eventually_atTop.mp (g.tendsto_logEnd_atTop.eventually
+    (eventually_mul_rpow_add_one_le_exp ((K : ℝ) + 1) β one_pos))
+  obtain ⟨N₃, hN₃⟩ := Filter.eventually_atTop.mp (g.eventually_mul_t_le_imedEnd_sub (K + 1))
+  refine ⟨N₁ + N₂ + N₃ + 2, by omega, fun j' hj' ↦ ⟨hN₁ _ (by omega), ?_, ?_⟩⟩
+  · -- `U_(j') ≤ L^β + 1` and `(K + 1)(L^β + 1) ≤ e^L = t`
+    have h1 : (g.netSize β j' : ℝ) ≤ g.logEnd (j' - 1) ^ β + 1 := by
+      have := g.netSize_succ_le β (ℓ := j' - 1) (by omega)
+      rwa [show j' - 1 + 1 = j' by omega] at this
+    have h2 := hN₂ (j' - 1) (by omega)
+    rw [one_mul, g.exp_logEnd (by omega)] at h2
+    have h3 : 0 ≤ g.logEnd (j' - 1) ^ β := Real.rpow_nonneg (g.logEnd_nonneg _) β
+    have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
+    nlinarith
+  · -- `(K + 1) t ≤ s - t` and `s ≤ t^(1+ϑ)`
+    have h1 := hN₃ (j' - 1) (by omega)
+    set t := g.t (j' - 1) with htdef
+    have hs : (g.imedEnd g.hyTheta (j' - 1) : ℝ) ≤ (t : ℝ) ^ (1 + g.hyTheta (j' - 1)) :=
+      Nat.floor_le (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+    have ht2 : 2 ≤ t := g.two_le_t (ℓ := j' - 1) (by omega)
+    have hu : t ≤ (K + 1) * t := Nat.le_mul_of_pos_left t (by omega)
+    have h1' : ((K + 1) * t : ℕ) + t ≤ g.imedEnd g.hyTheta (j' - 1) := by
+      generalize (K + 1) * t = u at h1 hu ⊢
+      omega
+    have h1'' : ((K : ℝ) + 1) * t + t ≤ g.imedEnd g.hyTheta (j' - 1) := by exact_mod_cast h1'
+    have ht1 : (1 : ℝ) ≤ t := by
+      have := g.two_le_t (ℓ := j' - 1) (by omega)
+      exact_mod_cast (show 1 ≤ t by omega)
+    linarith
+
+/-- `Incognita.Statements.P000.water_level_lift`: the parameters and runs of
+`hy_params_run_satisfiable` with the default `ϑ`, on the grid `𝖲_2`, and a batch `j ≥ ℓ_W`
+(`Grid.exists_water_rank`). -/
+lemma water_level_lift_satisfiable :
+    (2 ≤ Fintype.card Bool ∧ (0 : ℝ) ≤ 1 ∧ (2 : ℝ) ≤ 2 ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun _ : ℕ ↦ (1 : ℝ)) ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ ℓ', 1 ≤ ℓ → ℓ ≤ ℓ' → (fun _ : ℕ ↦ (1 : ℝ)) ℓ' ≤ (fun _ : ℕ ↦ (1 : ℝ)) ℓ) ∧
+      (∀ ℓ, 1 ≤ ℓ → seqTwo.hyTheta ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun _ : ℕ ↦ (1 / 2 : ℝ)) ℓ ∈ Set.Ioc (0 : ℝ) (1 / 2)) ∧
+      ∃ ω : ℕ → Unit × Bool × ℝ, (∀ n, IT.feedback n ω ∈ Set.Icc (0 : ℝ) 1) ∧
+        ∀ n, IT.action n ω = HY.next 1 2 (fun _ ↦ 1) seqTwo.hyTheta (fun _ ↦ 1 / 2) seqTwo n
+          (history IT.obs IT.action IT.feedback n ω)) ∧
+      ∃ j, 2 ≤ j ∧ ∀ j' : ℕ, j ≤ j' → Real.exp (Real.exp 1) ≤ (seqTwo.t (j' - 1) : ℝ) ∧
+        (seqTwo.netSize 2 j' : ℝ) + Fintype.card Bool ≤ seqTwo.t (j' - 1) ∧
+        (Fintype.card Bool : ℝ) * seqTwo.t (j' - 1) ≤
+          (seqTwo.t (j' - 1) : ℝ) ^ (1 + seqTwo.hyTheta (j' - 1)) - seqTwo.t (j' - 1) - 1 :=
+  ⟨hy_params_run_satisfiable _ (fun ℓ _ ↦ seqTwo.hyTheta_mem ℓ) _,
+    exists_water_rank seqTwo 2⟩
+
+/-- The setting of the appendix "Upper bound when `x = 1`" holds jointly: the grid `𝖲_2` (ratios
+`→ 1`), `w₀ = 1`, `β = 2`, the default margins `ω^dy` (in `(0, 1]`, non-increasing, `→ 0`), and HY
+with the default `ϑ`, `γ` has a run on rewards in `[0, 1]`. -/
+lemma hy_x_one_setting_satisfiable :
+    2 ≤ Fintype.card Bool ∧ Filter.Tendsto seqTwo.ratio Filter.atTop (nhds 1) ∧
+      (0 : ℝ) ≤ 1 ∧ (2 : ℝ) ≤ 2 ∧ (∀ ℓ, 1 ≤ ℓ → seqTwo.hyOmega ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ ℓ', 1 ≤ ℓ → ℓ ≤ ℓ' → seqTwo.hyOmega ℓ' ≤ seqTwo.hyOmega ℓ) ∧
+      Filter.Tendsto seqTwo.hyOmega Filter.atTop (nhds 0) ∧
+      ∃ ω : ℕ → Unit × Bool × ℝ, (∀ n, IT.feedback n ω ∈ Set.Icc (0 : ℝ) 1) ∧
+        ∀ n, IT.action n ω = HY.next 1 2 seqTwo.hyOmega seqTwo.hyTheta seqTwo.hyGamma seqTwo n
+          (history IT.obs IT.action IT.feedback n ω) :=
+  ⟨by simp, tendsto_ratio_seqTwo, zero_le_one, le_rfl, fun ℓ _ ↦ seqTwo.hyOmega_mem ℓ,
+    fun _ _ hℓ hℓℓ' ↦ seqTwo.hyOmega_anti hℓ hℓℓ', seqTwo.tendsto_hyOmega,
+    exists_hy_run _ _ _ _ _ _⟩
+
+/-- `Incognita.Statements.P000.low_batches_mass`: the setting of `hy_x_one_setting_satisfiable`
+and a rank `lW ≥ 2` from which the three conditions of `ℓ_W` hold (`exists_water_rank`). -/
+lemma low_batches_mass_satisfiable :
+    (2 ≤ Fintype.card Bool ∧ Filter.Tendsto seqTwo.ratio Filter.atTop (nhds 1) ∧
+      (0 : ℝ) ≤ 1 ∧ (2 : ℝ) ≤ 2 ∧ (∀ ℓ, 1 ≤ ℓ → seqTwo.hyOmega ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ ℓ', 1 ≤ ℓ → ℓ ≤ ℓ' → seqTwo.hyOmega ℓ' ≤ seqTwo.hyOmega ℓ) ∧
+      Filter.Tendsto seqTwo.hyOmega Filter.atTop (nhds 0) ∧
+      ∃ ω : ℕ → Unit × Bool × ℝ, (∀ n, IT.feedback n ω ∈ Set.Icc (0 : ℝ) 1) ∧
+        ∀ n, IT.action n ω = HY.next 1 2 seqTwo.hyOmega seqTwo.hyTheta seqTwo.hyGamma seqTwo n
+          (history IT.obs IT.action IT.feedback n ω)) ∧
+      ∃ lW, 2 ≤ lW ∧ ∀ j' : ℕ, lW ≤ j' → Real.exp (Real.exp 1) ≤ (seqTwo.t (j' - 1) : ℝ) ∧
+        (seqTwo.netSize 2 j' : ℝ) + Fintype.card Bool ≤ seqTwo.t (j' - 1) ∧
+        (Fintype.card Bool : ℝ) * seqTwo.t (j' - 1) ≤
+          (seqTwo.t (j' - 1) : ℝ) ^ (1 + seqTwo.hyTheta (j' - 1)) - seqTwo.t (j' - 1) - 1 :=
+  ⟨hy_x_one_setting_satisfiable, exists_water_rank seqTwo 2⟩
+
+/-- `Incognita.Statements.P000.many_high_batches`: the setting of `hy_x_one_setting_satisfiable`
+(its outer hypotheses: two arms, the grid `𝖲_2`, `β = 2`; its inner ones: `w₀ = 1`, the default
+margins and a run of HY) and `g = 1/2`. -/
+lemma many_high_batches_satisfiable :
+    (2 ≤ Fintype.card Bool ∧ Filter.Tendsto seqTwo.ratio Filter.atTop (nhds 1) ∧
+      (0 : ℝ) ≤ 1 ∧ (2 : ℝ) ≤ 2 ∧ (∀ ℓ, 1 ≤ ℓ → seqTwo.hyOmega ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ ℓ', 1 ≤ ℓ → ℓ ≤ ℓ' → seqTwo.hyOmega ℓ' ≤ seqTwo.hyOmega ℓ) ∧
+      Filter.Tendsto seqTwo.hyOmega Filter.atTop (nhds 0) ∧
+      ∃ ω : ℕ → Unit × Bool × ℝ, (∀ n, IT.feedback n ω ∈ Set.Icc (0 : ℝ) 1) ∧
+        ∀ n, IT.action n ω = HY.next 1 2 seqTwo.hyOmega seqTwo.hyTheta seqTwo.hyGamma seqTwo n
+          (history IT.obs IT.action IT.feedback n ω)) ∧
+      (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 :=
+  ⟨hy_x_one_setting_satisfiable, by norm_num, by norm_num⟩
 
 end Incognita.P000

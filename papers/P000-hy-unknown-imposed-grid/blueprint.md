@@ -43,6 +43,15 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:diag | frozen | Incognita.Statements.P000.exists_seq_tendsto_zero | proof: Incognita.P000.exists_seq_tendsto_zero |
 | lem:distinct | frozen | Incognita.Statements.P000.distinct_counts | (i), (ii); (ii) with $M_x\ge0$ (stated by the paper since version 5, erratum E1); proof: Incognita.P000.distinct_counts |
 | lem:chain | frozen | Incognita.Statements.P000.chain | proof: Incognita.P000.chain |
+| lem:sparse | frozen | Incognita.Statements.P000.activated_sparse | the count and the sum, with the default $\vartheta$; proof: Incognita.P000.activated_sparse |
+| lem:H | frozen | Incognita.Statements.P000.levels_tendsto | both limits, at the batch ends and over all rounds; proof: Incognita.P000.levels_tendsto |
+| lem:growth | frozen | Incognita.Statements.P000.log_t_le_of_growth | proof: Incognita.P000.log_t_le_of_growth |
+| lem:sumC | frozen | Incognita.Statements.P000.sum_batch_pi_le | for every $\varepsilon>0$, $\eta_0>0$, $\mathsf C_0\ge0$ (modelling decision 12); proof: Incognita.P000.sum_batch_pi_le |
+| lem:imedround | frozen | Incognita.Statements.P000.imed_round | both claims and the consequence, for every run of HY (modelling decision 13); proof: Incognita.P000.imed_round |
+| lem:service | frozen | Incognita.Statements.P000.paced_service | (a), (b) with its "in particular", (c); proof: Incognita.P000.paced_service |
+| lem:W | frozen | Incognita.Statements.P000.water_level_lift | (i), (ii), with $j\ge\ell_W$ unfolded; proof: Incognita.P000.water_level_lift |
+| lem:lowmass | frozen | Incognita.Statements.P000.low_batches_mass | for every rank $\ell_W$ of the conditions of `def:water`; proof: Incognita.P000.low_batches_mass |
+| lem:levelC | frozen | Incognita.Statements.P000.many_high_batches | the rank before $w_0$, the margins and the run; proof: Incognita.P000.many_high_batches |
 | cite:honda2010asymptotically-primal | cited | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf | both directions, proved for every law on $[0,1]$ (see `lem:primal`, `flem:primal`), as the equality `dInf_unitLaws_eq_iSup_dual` and in the form: the dual formula is at most the primal one, and has $\varepsilon$-optimal $\lambda$ against it |
 | cite:garivier2019explore-dataprocessing | cited | (added by prove) | check first what LMLExplore's `InstanceDependentLowerBound` and `LaiRobbins` provide (roadmap, item F1) |
 | lem:primal | lemma | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf, Incognita.BatchedBandits.exists_isMaxOn_dual, Incognita.BatchedBandits.dual_variation, Incognita.BatchedBandits.exists_unitLaws_integral_id_eq_klDiv_le | the direction "primal $\le$ dual" for every law $P$ on $[0,1]$ and $\mu\in[0,1)$: every $\varepsilon>0$ has some $\lambda\in[0,\frac1{1-\mu})$ with $\E_P[\log(1-\lambda(X-\mu))]>\Kinf(P,\mu)-\varepsilon$ (`formalisation.tex`, `flem:primal`); the other direction, $\E_P[\log(1-\lambda(X-\mu))]\le\Kinf(P,\mu)$ for every $\lambda\ge0$ with $\lambda(1-\mu)<1$ (`ofReal_dual_le_dInf`, every level $\mu$); together: the primal $\Kinf$ of the frozen statements is the supremum of the dual formula (`dInf_unitLaws_eq_iSup_dual`) |
@@ -247,6 +256,74 @@ The satisfiability witnesses are in `Incognita/P000/Witnesses.lean`
       `Measure.infinitePi (fun _ ↦ ν)` on `ℕ → ℝ` (`Incognita.P000.iid_coord`) for the i.i.d.
       sequences.
 
+12. **The grid lemmas of the upper bounds** (statements pull request, 2026-12-03): `lem:sparse`,
+    `lem:H`, `lem:growth`, `lem:sumC` involve the grid only (and, for `lem:sparse`, the default
+    activation exponents `Grid.hyTheta`), so they are frozen with no instance, learner or run.
+    - `lem:sparse`: $\mathrm{Act}$ is written inline, `1 ≤ ℓ ∧ g.imedEnd g.hyTheta ℓ < g.t (ℓ + 1)`
+      ($t_{\ell+1}>s_\ell$, Definition `def:hy-vocab`); the number of batches is the `Set.encard`
+      of their set (`⊤` if infinite, so no junk value), the sum and the series are `tsum`s in
+      `ℝ≥0∞` of `ENNReal.ofReal` of the values of $f$, and the supremum is the `ℝ≥0∞` supremum.
+    - `lem:H`: $\mathsf H_j$ is written inline as in `Grid.tendsto_iSup_ratio_sq_mul_logEnd_div`,
+      and $\mathsf H(t)$ for a round $t$ of the paper (from $1$) with the batch index
+      $j=$ `g.batchOf (t - 1) - 1` of the round ($t\in(t_j,t_{j+1}]$), and $0$ for $t\le t_1$.
+    - `lem:sumC`: the paper's lemma is for $\varepsilon\in(0,\varepsilon_0]$ and the constants
+      $\eta_0$, $\mathsf C_0$ of Definition `def:constC`, which depend on the instance, the arm
+      $a$ and a tilt chosen by Lemma `lem:theta`. Its statement and proof use only $\varepsilon>0$,
+      $\eta_0>0$ and $\mathsf C_0\ge0$, so it is frozen for all such values (as `exists_good_tilt`
+      is frozen for every $m_\star$), which contains the paper's lemma; the sum
+      $\sum_{j=2}^L$ is over `Finset.Icc 2 L`.
+    - Witnesses: the grid $\mathsf S_2$ ($x=1$) for `lem:H`; the doubly exponential grid
+      $\mathsf D_2$ (`Incognita.P000.dExpTwo`, every ratio $x_\ell=2$) for `lem:growth`, with
+      $k_0=1$, $n=2$, $S=\{2\}$, $\beta_0=1$, $W'=0$, $h'=1$.
+    - The standing assumption $x_\ell\to1$ of the appendix "Upper bound when $x=1$", where
+      `lem:growth` and `lem:sumC` sit, is not used by them and not assumed (every grid).
+
+13. **Runs of HY** (statements pull request, 2026-12-03): the lemmas of the appendix
+    "Deterministic properties of HY" (`lem:imedround`, `lem:service`, `lem:W`) and of the water
+    level (`lem:lowmass`, `lem:levelC`) hold "for every run of HY on every sequence of rewards in
+    $[0,1]$: no probability is involved". They are frozen in that deterministic form.
+    - A run is a trajectory `(O, A, Y)` (LML's `history O A Y n ω`, rounds from $0$) at an outcome
+      `ω`, with `Y n ω ∈ [0, 1]` and `A n ω = HY.next w₀ β ωs θ γ g n (history O A Y n ω)` for
+      every `n`. The outcome only labels the run. Almost every trajectory of
+      `trajMeasure (hyAlg …) env` on an instance of $\mathcal P$ is a run
+      (`hyAlg_ae_action_eq`, `ae_feedback_mem_Icc`), so `prove` gets the existing `hyAlg_ae_*`
+      lemmas from the same deterministic steps, and the satisfiability witnesses take a run there
+      (`Incognita.P000.exists_hy_run`).
+    - Parameters as in Definition `def:hy`: `w₀ ≥ 0`, `β ≥ 2`, and for $\ell\ge1$ the margins
+      $\omega_\ell\in(0,1]$ non-increasing, $\vartheta_\ell\in(0,1]$, $\gamma_\ell\in(0,\frac12]$
+      (the values at $\ell=0$ are never read by HY). `lem:W` takes the default $\vartheta$ (it says
+      so); `lem:lowmass` and `lem:levelC` take the setting of their appendix: $x_\ell\to1$,
+      $\omega_\ell\to0$, $\vartheta$ and $\gamma$ the defaults.
+    - The statistics of HY at a batch end $t_\ell$ (leader, $\tilde K_\ell$, threshold, targets)
+      are those of `Incognita.BatchedBandits.HY` on the history of the rounds before $t_\ell$,
+      `history O A Y (g.t ℓ) ω` at the cutoff `g.t ℓ`; in `lem:service` the leader, the threshold
+      $h_\ell$ and the targets $n_{\ell,c}(t)$ are named `L`, `thr`, `tgt` with their defining
+      equations, exactly as `HY.next` uses them at the paced round $t$.
+    - The water level $\Lambda_j=\min_c\big(N_c(t_j)\tilde K_{j-1}(c)/x_{j-1}^2+\log N_c(t_j)\big)$
+      is written as the infimum over the arms in `EReal` of the `ℝ≥0∞` quotient
+      $N\tilde K/x^2$ plus $\log N$ (so $\tilde K=\infty$ gives $\infty$).
+    - The rank $\ell_W$ (the least $j\ge2$ from which the three conditions of `def:water` hold) is
+      unfolded: `lem:W` is stated for every $j\ge2$ from which the conditions hold (the same set as
+      $j\ge\ell_W$), `lem:lowmass` for every such rank `lW` (equivalent: the paper's statement for
+      $\ell_W$ gives it for every larger rank by restricting a sum of nonnegative terms, and
+      $\ell_W$ is such a rank). In `lem:levelC` the order of the quantifiers carries "the rank
+      depends only on $g$, $m'$, $K$, $\beta$ and the grid": $w_0$, the margins and the run come
+      after the rank.
+    - Counts at a paper round $t$ are `pullCount A c t ω` (pulls in the paper's rounds
+      $1,\dots,t$); a statement about "the round $t$ of batch $\ell+1$" uses the 0-based round
+      $n=t-1$ with `g.batchOf n = ℓ + 1`, an IMED round is `n + 1 ≤ g.imedEnd θ ℓ`, and
+      $\log t$ is `Real.log (n + 1)`. In `lem:service` the paper's rounds are kept, and the
+      quantities are natural numbers (the positive part and the differences that may be negative
+      are the truncated subtraction of `ℕ`, which gives the same statements).
+    - Witnesses: two arms, $w_0=1$, $\beta=2$, $\omega_\ell=1$, $\gamma_\ell=\frac12$; for
+      `lem:imedround` the grid $\mathsf S_2$ with $\vartheta_\ell=1$, $\ell=1$; for `lem:service`
+      the grid $\mathsf D_2$ with $\vartheta_\ell=\frac12$ and $\ell=1$ (batch 2 is activated:
+      $s_1=\lfloor2^{3/2}\rfloor<4=t_2$); for `lem:W` the grid $\mathsf S_2$ with the default
+      $\vartheta$; for `lem:lowmass`, `lem:levelC` the grid $\mathsf S_2$ with the default
+      $\omega$, $\vartheta$, $\gamma$ (`Incognita.P000.hy_x_one_setting_satisfiable`) and $g=\frac12$;
+      for `lem:W`, `lem:lowmass` a rank from which the three conditions of $\ell_W$ hold
+      (`Incognita.P000.exists_water_rank`, on every grid).
+
 ## Back-translations
 
 Read from the Lean alone (notation: $\mathbb E[N_c(t)]$ is
@@ -380,6 +457,79 @@ on a probability space).
   nonempty finite $S\subset\mathbb Z$ with $0<D_j\le D_{\max}$ and $Y\le w_{j+1}D_j$ on $S$:
   some $j\in S$ has $(1-\delta')Y\le w_jD_j$, or every $j'\ge\max S$ has
   $(1-\delta')^{-(|S|-1)}Y/D_{\max}\le w_{j'+1}$. *Differences with `lem:chain`:* none.
+- **`activated_sparse`.** For every grid $g$ (any number of arms), with
+  $\vartheta_\ell=1/\log\log t_\ell$ if $t_\ell\ge e^e$ and $1$ otherwise, and
+  $s_\ell=\lfloor t_\ell^{1+\vartheta_\ell}\rfloor$: (1) for every integer $k\ge1$, the set of the
+  $\ell\ge1$ with $s_\ell<t_{\ell+1}$, $t_\ell\ge e^e$ and $2^k\le\log t_\ell<2^{k+1}$ has at most
+  $k+1$ elements (finitely many); (2) for every $f:\mathbb R\to\mathbb R$ nonnegative on
+  $[1,\infty)$, the sum over the $\ell\ge1$ with $s_\ell<t_{\ell+1}$ and $t_\ell\ge e^e$ of
+  $f(\log t_\ell)$ is at most $\sum_{k\ge1}(k+1)\sup_{y\in[2^k,2^{k+1})}f(y)$, in $[0,\infty]$.
+  *Differences with `lem:sparse`:* none ($\ell\in\mathrm{Act}$ is $\ell\ge1$, $t_{\ell+1}>s_\ell$,
+  Definition `def:hy-vocab`; the values of $f$ below $1$ are never evaluated).
+- **`levels_tendsto`.** For every grid whose ratios $x_\ell$ tend to $x\ge1$: (1)
+  $\max_{1\le k\le j}x_{k-1}^2\log t_k/\log t_j\to x^2$ as $j\to\infty$ (with $x_0=1$); (2) for
+  the natural numbers $t$, with $j(t)$ the index such that $t_{j(t)}\le t-1<t_{j(t)+1}$, i.e.
+  $t\in(t_{j(t)},t_{j(t)+1}]$, the quantity equal to $0$ for $t\le t_1$ and to
+  $\max(\max_{1\le k\le j(t)}x_{k-1}^2\log t_k,\ x_{j(t)}^2\log t)$ otherwise, divided by $\log t$,
+  tends to $x^2$. *Differences with `lem:H`:* none ((1) is $\mathsf H_j/\log t_j\to x^2$, (2) is
+  $\mathsf H(t)/\log t\to x^2$ with Definition `def:H`).
+- **`log_t_le_of_growth`.** For every grid, $k_0\ge1$, $n\ge k_0$, $\beta_0\ge0$ with
+  $x_j\le1+\beta_0$ for every $j>k_0$, every finite set $S$ of naturals, every real $W'$ at least
+  the sum of $t_j-t_{j-1}$ over $j\in(k_0,n]\setminus S$, and $h'$ the number of
+  $j\in(k_0,n]\cap S$: $\log t_n\le(1+\beta_0)^{h'}(\log(t_{k_0}+W')+h'\log2)$. *Differences with
+  `lem:growth`:* none.
+- **`sum_batch_pi_le`.** For every grid for $K$ arms, $\varepsilon>0$, $\eta>0$, $C_0\ge0$ and
+  every $L$: $\sum_{j=2}^L(t_j-t_{j-1})\big(\frac{2K}{1-e^{-2\varepsilon^2}}+2C_0(1+u_j^4)\big)
+  t_j^{-(1+\eta)}\le\big(2K(1+\frac1{2\varepsilon^2})+2C_0\big)(1+\frac2\eta)+2C_0
+  \big(\frac{1+\eta}{2\varepsilon^2}\big)^4\big(\frac8{e\eta}\big)^4(1+\frac2\eta)$, with
+  $u_j=(1+\eta)\log t_j/(2\varepsilon^2)$. *Differences with `lem:sumC`:* the paper's
+  $\varepsilon\in(0,\varepsilon_0]$, $\eta_0$ and $\mathsf C_0$ (Definition `def:constC`) are
+  replaced by any $\varepsilon>0$, $\eta>0$, $C_0\ge0$ (modelling decision 12); the paper's lemma is
+  the case of its constants.
+
+For the next five (modelling decision 13): a finite set of at least two arms, a grid for that
+number, parameters $w_0\ge0$, $\beta\ge2$ and sequences $\omega,\vartheta,\gamma$ with
+$\omega_\ell\in(0,1]$ non-increasing, $\vartheta_\ell\in(0,1]$, $\gamma_\ell\in(0,\frac12]$ for
+$\ell\ge1$, and a sequence of actions $A_n$ and rewards $Y_n\in[0,1]$ ($n\ge0$) such that every
+$A_n$ is `HY.next` applied to the history of the rounds $<n$ (call it a run); $N_c(m)$ is the
+number of $n<m$ with $A_n=c$; the leader $\hat c_\ell$, $\tilde K_\ell(c)$ (in $[0,\infty]$),
+the threshold and the targets are HY's statistics of the rounds $<t_\ell$;
+$\Lambda_j:=\min_c\big(N_c(t_j)\tilde K_{j-1}(c)/x_{j-1}^2+\log N_c(t_j)\big)$ in
+$[-\infty,\infty]$.
+
+- **`imed_round`.** For every run and $\ell\ge1$: (1) every round $n$ with $t_\ell\le n<t_{\ell+1}$,
+  $n+1\le s_\ell$ and $A_n\ne\hat c_\ell$ has $\tilde K_\ell(A_n)<\infty$ and
+  $N_{A_n}(n)\tilde K_\ell(A_n)+x_\ell^2\log N_{A_n}(n)<x_\ell^2\log(n+1)$; (2) for every arm $c$
+  and $D>0$ with $\tilde K_\ell(c)\ge D$, every $t'$ with $t_\ell<t'\le t_{\ell+1}$ and
+  $t'\le s_\ell$ has $N_c(t')\le\max(N_c(t_\ell),1+x_\ell^2\log t'/D)$. *Differences with
+  `lem:imedround`:* none (the paper's IMED round $t$ is $n+1$, so $N_c(t-1)=N_c(n)$ and
+  $\log t=\log(n+1)$).
+- **`paced_service`.** For every run, $\ell\ge1$ with $s_\ell<t_{\ell+1}$, $L=\hat c_\ell$,
+  $h_\ell$ and $n_c(t)$ the targets of batch $\ell+1$ (with $\log t$): (a) every $c\ne L$ has
+  $N_c(t)\le\max(N_c(s_\ell),n_c(t))$ for $s_\ell<t\le t_{\ell+1}$, and
+  $N_c(t_{\ell+1})-N_c(s_\ell)\le U_{\ell+1}+K-1$; (b) if $2(K-1)U_{\ell+1}\le s_\ell\log s_\ell$,
+  then for $s_\ell<t\le t_{\ell+1}$, $\sum_{c\ne L}(n_c(t)-N_c(t))^+\le
+  \max\big(((K-1)(U_{\ell+1}+K-1)-(t-s_\ell))^+,K-1\big)$, and if
+  $(K-1)(U_{\ell+1}+K-1)\le t-s_\ell$ then $(n_c(t)-(K-1))^+\le N_c(t)$ for every $c\ne L$;
+  (c) $(t-s_\ell-(K-1)(U_{\ell+1}+K-1))^+\le N_L(t)-N_L(s_\ell)$. *Differences with
+  `lem:service`:* none beyond the truncated subtractions, which give the same statements.
+- **`water_level_lift`.** With $\vartheta$ the default: for every run and every $j\ge2$ such that
+  every $j'\ge j$ has $t_{j'-1}\ge e^e$, $U_{j'}+K\le t_{j'-1}$ and
+  $Kt_{j'-1}\le t_{j'-1}^{1+\vartheta_{j'-1}}-t_{j'-1}-1$: (i) every round $n$ of batch $j$ has
+  $\log N_{A_n}(t_{j-1})\le\Lambda_j$; (ii) if $s_{j-1}<t_j$, then
+  $\log((s_{j-1}-t_{j-1})/K)\le\Lambda_j$ and $\log t_{j-1}\le\log((s_{j-1}-t_{j-1})/K)$.
+  *Differences with `lem:W`:* none ("$j\ge\ell_W$" is the hypothesis on $j$).
+- **`low_batches_mass`.** If moreover $x_\ell\to1$, $\omega_\ell\to0$, $\vartheta$ and $\gamma$ are
+  the defaults: for every run and every $l_W\ge2$ from which the three conditions hold, every
+  $\ell>l_W$ and $v\ge0$, some finite set $E$ of at most $K$ naturals has
+  $\sum_{i\in[l_W,\ell),\ \Lambda_i<v,\ i\notin E}(t_i-t_{i-1})\le Ke^v$. *Differences with
+  `lem:lowmass`:* stated for every such $l_W$ rather than the least one, which is equivalent
+  (modelling decision 13).
+- **`many_high_batches`.** For every grid with $x_\ell\to1$ and $\beta\ge2$, every $g\in(0,1)$ and
+  $m'$, there is $L_0$ such that for every $w_0\ge0$, every margins as above with
+  $\omega_\ell\to0$, every run of HY with the default $\vartheta$, $\gamma$ and every $L\ge L_0$,
+  at least $m'$ of the $j\in[2,L)$ have $(1-g)\log t_L\le\Lambda_j$. *Differences with
+  `lem:levelC`:* none (the type of the labels of the runs is fixed before $L_0$, no restriction).
 
 ## Open problems
 

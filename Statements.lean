@@ -1,6 +1,7 @@
 module  -- shake: keep-all --deprecated_module: ignore
 
 public import Statements.Basic
+public import Statements.P000.activated_sparse
 public import Statements.P000.chain
 public import Statements.P000.distinct_counts
 public import Statements.P000.dual_grid
@@ -11,22 +12,30 @@ public import Statements.P000.hy_infoModel_zero
 public import Statements.P000.hy_isConsistent
 public import Statements.P000.hy_tendsto_count
 public import Statements.P000.hy_tendsto_regret
+public import Statements.P000.imed_round
 public import Statements.P000.kinf_eq_iInf_klDiv
 public import Statements.P000.kinf_lower_deviation
 public import Statements.P000.kinf_properties
 public import Statements.P000.kinf_upper_deviation
+public import Statements.P000.levels_tendsto
+public import Statements.P000.log_t_le_of_growth
+public import Statements.P000.low_batches_mass
 public import Statements.P000.lower_liminf
 public import Statements.P000.lower_liminf_of_tendsto_ratio_one
 public import Statements.P000.lower_limsup
 public import Statements.P000.lower_regret_liminf
 public import Statements.P000.lower_regret_limsup
+public import Statements.P000.many_high_batches
 public import Statements.P000.one_batch_ahead
+public import Statements.P000.paced_service
 public import Statements.P000.pair_gain
 public import Statements.P000.pseudo_observation
 public import Statements.P000.single_gain
+public import Statements.P000.sum_batch_pi_le
 public import Statements.P000.sums_counting
 public import Statements.P000.sums_grid
 public import Statements.P000.sums_integral
+public import Statements.P000.water_level_lift
 public import Statements.P001.bounds
 public import Statements.P001.bounds_gaussian
 public import Statements.P001.four_invariant
