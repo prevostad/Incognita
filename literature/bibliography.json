@@ -552,6 +552,79 @@
     "identifiers": {},
     "version": ""
   },
+  "AKKC23": {
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/0d9057d84a9fc37523bf826232ea6820-Abstract-Conference.html",
+    "citation": {
+      "id": "AKKC23",
+      "type": "paper-conference",
+      "title": "Finite-Time Logarithmic Bayes Regret Upper Bounds",
+      "author": [
+        {
+          "family": "Atsidakou",
+          "given": "Alexia"
+        },
+        {
+          "family": "Kveton",
+          "given": "Branislav"
+        },
+        {
+          "family": "Katariya",
+          "given": "Sumeet"
+        },
+        {
+          "family": "Caramanis",
+          "given": "Constantine"
+        },
+        {
+          "family": "Sanghavi",
+          "given": "Sujay"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "editor": [
+        {
+          "family": "Oh",
+          "given": "A."
+        },
+        {
+          "family": "Naumann",
+          "given": "T."
+        },
+        {
+          "family": "Globerson",
+          "given": "A."
+        },
+        {
+          "family": "Saenko",
+          "given": "K."
+        },
+        {
+          "family": "Hardt",
+          "given": "M."
+        },
+        {
+          "family": "Levine",
+          "given": "S."
+        }
+      ],
+      "volume": "36",
+      "page": "4331-4350",
+      "publisher": "Curran Associates, Inc.",
+      "DOI": "10.52202/075280-0192",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.52202/075280-0192",
+      "arxiv": "2306.09136"
+    },
+    "version": ""
+  },
   "AKKMQ21": {
     "uri": "https://arxiv.org/abs/2109.08229",
     "citation": {
@@ -4136,6 +4209,40 @@
       "arxiv": "2412.06126"
     },
     "version": ""
+  },
+  "HLS15": {
+    "uri": "https://arxiv.org/abs/1509.07927",
+    "citation": {
+      "id": "HLS15",
+      "type": "article",
+      "title": "Algorithms for Linear Bandits on Polyhedral Sets",
+      "author": [
+        {
+          "family": "Hanawal",
+          "given": "Manjesh K."
+        },
+        {
+          "family": "Leshem",
+          "given": "Amir"
+        },
+        {
+          "family": "Saligrama",
+          "given": "Venkatesh"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2015
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1509.07927"
+    },
+    "version": "v1"
   },
   "HLS20": {
     "uri": "https://proceedings.mlr.press/v108/hao20b.html",
