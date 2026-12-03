@@ -40,6 +40,23 @@ s.t. $\forall k\in\mathcal K^-$, $\sum_{i\in\mathcal K}c_iI(\theta_i,\lambda^k_i
 - **Algorithm 2 CKL-UCB (p. 6, text layer):** forced $\log\log(n)$ exploration; "Else if $b_{L(n)}(n)\ge\max_{k\ne L(n)}b_k(n)$, then
   $k(n)=L(n)$; Else $k(n)=\arg\min_k\{t_k(n):b_k(n)>b_{L(n)}(n)\}$", with the same indexes $b_k(n)$.
 
+### §5 (p. 7), read 2026-12-03 (second session, Claude Opus 5.5, bibliographer; page image of p. 7)
+
+- **Theorem 2, verbatim.** "For all $\delta\ge(K+1)$ and $n\in\mathbb N$ we have:
+  $$\mathbb P\Bigl[\sum_{k=1}^Kt_k(n)I^+(\hat\theta_k(n),\theta_k)\ge\delta\Bigr]\le e^{-\delta}\Bigl(\frac{\lceil\delta\log(n)\rceil\delta}K\Bigr)^Ke^{K+1}.\qquad(5)"$$
+  Here $B(n)$ is any predictable sampling rule of Bernoulli samples, $t_k(n)=\sum_{t=1}^{n-1}B_k(t)$ (§5.1).
+- **Assumption 1, verbatim.** "The solution of the LP (3) is unique." The text adds that such $\theta$ form a dense subset
+  of $\Theta_L$.
+- **Theorem 3, verbatim.** "For all $\epsilon>0$, under Assumption 1, the regret achieved under $\pi=$ OSLB($\epsilon$) satisfies:
+  for all $\theta\in\Theta_L$, for all $\delta>0$ and $T\ge1$,
+  $$R^\pi(T)\le C^\delta(\theta)(1+\epsilon)\log(T)+C_1\log\log(T)+K^3\epsilon^{-1}\delta^{-2}+3K\delta^{-2},\qquad(6)$$
+  where $C^\delta(\theta)\to C(\theta)$, as $\delta\to0^+$, and $C_1>0$." Hence, for every $\zeta>0$, some $\epsilon,\delta$ give
+  $\limsup_{T\to\infty}R^\pi(T)/\log(T)\le C(\theta)(1+\zeta)$ under OSLB($\epsilon$). The parameter of the algorithm is $\epsilon$; $\delta$ is
+  a free analysis parameter, and $C^\delta(\theta)$ is indexed by it.
+- §3, after Theorem 1 (text layer, p. 4): the lower bound "is only valid for bandits with a finite set of
+  arms, and cannot easily be generalized to problems with continuous sets of arms"; §7 (text layer):
+  continuous arms are handled by a uniform discretization, in experiments only.
+
 ## Techniques
 
 Lower bound through Graves and Lai's controlled Markov chains (§3, proofs in the appendix, not read).
@@ -52,3 +69,8 @@ for weighted sums of KL divergences, extending Garivier (2013) (§5.1, not read)
 `papers/P002-transfer-drift-between-laws/`: related work ("Structured bandits": the index of OSLB and
 CKL-UCB, Section 4.1, maximises a mean under one budget shared by several samples, each from an arm
 chosen by the learner, which the source confirms) and the techniques table.
+
+`roadmaps/StochasticBandits/KNOWN.md`, K82 (checked 2026-12-03): Theorem 1 with (2)–(4), Assumption 1 and
+the quotation of §3 agree with the source. The display of Theorem 3, left "to be checked" there, agrees
+term by term, but K82 names the algorithm OSLB($\gamma$) and its constant $C_\gamma(\theta)\to C(\theta)$ "as $\gamma\to0$", while the source
+has OSLB($\epsilon$) (the same $\epsilon$ as in the factor $1+\epsilon$) and $C^\delta(\theta)\to C(\theta)$ as $\delta\to0^+$.

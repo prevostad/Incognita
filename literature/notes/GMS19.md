@@ -120,6 +120,22 @@ INFORMS page refused access, 403). The page images were not viewed: no page numb
   Theorem 6.11". The text says the re-derivation "follows the very same proof scheme as in the
   original proof" (Auer et al.).
 
+### §4.2 "Two (and a half) examples of well-behaved models", pp. 18–19 (page images of the arXiv v3 PDF, which carries the header "Mathematics of Operations Research DOI: 10.1287/moor.2017.0928 © 2018 INFORMS"; read 2026-12-03 by Claude Opus 5.5, bibliographer)
+
+- **Lemma 3, verbatim.** "In the model $\mathcal D=\{\mathrm m\in\mathcal M([0,M]):E(\mathrm m)<M\}$, we have
+  $\forall\mathrm m\in\mathcal D$, $\forall\mu^\star\in[0,M)$, $\forall\varepsilon\in(0,(M-\mu^\star)/2)$,
+  $\mathcal K_{\inf}(\mathrm m,\mu^\star+\varepsilon,\mathcal D)\le\mathcal K_{\inf}(\mathrm m,\mu^\star,\mathcal D)-\ln\bigl(1-\frac{2\varepsilon}{M-\mu^\star}\bigr)$.
+  In particular, for all $\mathrm m\in\mathcal D$ and $\mu^\star\in[0,M)$, $\forall\varepsilon\in(0,(M-\mu^\star)/4)$,
+  $\mathcal K_{\inf}(\mathrm m,\mu^\star+\varepsilon,\mathcal D)\le\mathcal K_{\inf}(\mathrm m,\mu^\star,\mathcal D)+\frac{4\varepsilon}{M-\mu^\star}$."
+  Proof: mix the alternative $\mathrm m'$ with a Dirac mass at a non-atom $x\ge(M+\mu^\star)/2$ of $\mathrm m$, with weight
+  $\alpha=\varepsilon/(x-\mu^\star)$; then $\mathrm{KL}(\mathrm m,\mathrm m'_\alpha)=\ln\frac1{1-\alpha}+\mathrm{KL}(\mathrm m,\mathrm m')$. Remark 4: the same bound holds in the model
+  of finitely supported laws on $[0,M]$ with mean $<M$.
+- **Lemma 4, verbatim.** "In a model $\mathcal D$ given by a regular exponential family indexed by $I=(m,M)$ and whose
+  Kullback-Leibler divergence (20) is represented by a function $g$, we have, with the notation (22),
+  $\forall\mu<\mu^\star$ of $I$, $\forall0<\varepsilon<B_{\mu^\star}$, $\mathcal K_{\inf}(\nu_\mu,\mu^\star+\varepsilon,\mathcal D)\le\mathcal K_{\inf}(\nu_\mu,\mu^\star,\mathcal D)+\varepsilon(\mu^\star+B_{\mu^\star}-\mu)G_{\mu^\star}$
+  where $G_{\mu^\star}=\max\{\ddot g(x):\mu^\star\le x\le\mu^\star+B_{\mu^\star}\}$." Here (20): $\mathrm{KL}(\nu_\mu,\nu_{\mu'})=g(\mu)-g(\mu')-(\mu-\mu')\dot g(\mu')$, and (22):
+  $B_{\mu^\star}=\min\{\frac{M-\mu^\star}2,1\}$. Example 1 (Poisson): $G_{\mu^\star}=1/\mu^\star$.
+
 ## Techniques
 
 - Change of measure written as a single inequality (6): the chain rule for KL along the history
