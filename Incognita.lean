@@ -136,7 +136,10 @@ public import Incognita.TransferBandits.LawDriftTV
 public import Incognita.TransferBandits.LawDriftTilt
 public import Incognita.TransferBandits.LawDriftTypes
 public import Incognita.TransferBandits.LawTransferAlgorithm
+public import Incognita.TransferBandits.LawTransferOptimalArm
 public import Incognita.TransferBandits.LawTransferRate
+public import Incognita.TransferBandits.LawTransferReduction
+public import Incognita.TransferBandits.LawTransferRun
 public import Incognita.TransferBandits.Means
 public import Incognita.TransferBandits.OnlineKL
 public import Incognita.TransferBandits.PriorGame
