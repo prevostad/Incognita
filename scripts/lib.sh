@@ -1993,6 +1993,15 @@ run_sandboxed() {
     -p "WorkingDirectory=$INCOGNITA_AGENT_HOME/work"
     -E "HOME=$INCOGNITA_AGENT_HOME" -E "USER=$INCOGNITA_AGENT_USER" -E "LOGNAME=$INCOGNITA_AGENT_USER"
     -E "PATH=$AGENT_PATH" -E DISABLE_AUTOUPDATER=1 -E LANG=C.UTF-8 -E PYTHONNOUSERSITE=1
+    # Claude Code: no background Bash tasks, and long foreground commands instead (2026-12-03: a
+    # review session finished its report, then idled 37 min because a background task of its own,
+    # `until ! pgrep -f check-build.sh; do sleep 10; done`, matched itself and never ended, and
+    # `claude -p` waits for background tasks before exiting). A build runs in the foreground, with
+    # the Bash tool's timeout up to 60 min (the default 10-min maximum was why it went to the
+    # background), and 30 min when the agent sets none: with background tasks disabled, a command
+    # past its timeout is cut, so a build started without one still finishes. Ignored by agy.
+    -E CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 -E BASH_DEFAULT_TIMEOUT_MS=1800000
+    -E BASH_MAX_TIMEOUT_MS=3600000
     -p "RuntimeMaxSec=$secs" -p "MemoryMax=$INCOGNITA_AGENT_MEMORY"
     -p NoNewPrivileges=yes -p PrivateTmp=yes -p ProtectSystem=strict
     # Nothing shared with other processes or kept for the next session outside the home: other
