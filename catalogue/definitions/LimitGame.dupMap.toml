@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.dupMap"
+module = "Incognita.StochasticBandits.LimitGameDuplication"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:g-act"
+meaning = "The duplication map J of the canonical spaces, from the arms Option α to the arms α: J(x', a')_k = (x'_{some k} + 1{k = k₀} x'_{none}, a'_{some k} + 1{k = k₀} a'_{none}); J_# Q' runs a policy on K + 1 arms on K arms, the arm none being a second copy of the arm k₀."
+conventions = "The K + 1 arms are Option α; the paper duplicates its arm 1 into the arm K + 1, here any arm k₀ is duplicated into none."
+source = "[INC-P001, Lemma lem:g-act(iii)]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.dupMap_fst_apply", "Incognita.StochasticBandits.LimitGame.dupMap_snd_apply", "Incognita.StochasticBandits.LimitGame.measurable_dupMap"]
+exclusion = []
+non_vacuity = ["Incognita.P001.act_dup_satisfiable"]
