@@ -114,6 +114,7 @@ public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
 public import Incognita.StochasticBandits.LimitGame
 public import Incognita.StochasticBandits.LimitGameChecks
+public import Incognita.StochasticBandits.LimitGameDuplication
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.UCB
