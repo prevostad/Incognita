@@ -54,6 +54,28 @@ of Corollary 2; checked on pp. 4–5 of the PMLR PDF, 2026-11-20.)
 - **§5, fourth remark, and Remark 12.** The concentration proof of Proposition 5 only uses that the
   conditional mean is fixed and the conditional moment bounded.
 
+## Numbering of the appendices: arXiv v1 and PMLR
+
+Checked by Claude Opus 5.5 (bibliographer), 2026-12-04, in the text layers of arXiv:2102.03734v1
+(arxiv.org/pdf/2102.03734v1) and of the PMLR v134 PDF. The numbered results of the main text (Theorem 1,
+Corollary 2, Theorem 3, Propositions 4–5, Lemma 6) have the same numbers in both; the appendices do not:
+
+| Content | arXiv v1 | PMLR v134 |
+|---|---|---|
+| "Towards proving Proposition 5" | Appendix B.4 (p. 24) | Appendix B.1 |
+| the mixture lemma borrowed from Agrawal et al. (2020b) | Lemma 17 | Lemma 11 ("(Agrawal et al., 2020b, Lemma E.1)") |
+| proof of Proposition 5 | B.4.1, with the display (18) | B.1.1 |
+| proof of Lemma 6 | B.1 | B.2 |
+| — | — | B.4 "Bounding the deviations of optimal arm" |
+
+The main text points to "Section B.4" (arXiv v1, §3.3) and to "Section B.1" (PMLR) for the proof of
+Proposition 5. The proof in arXiv v1 B.4.1 reads, in summary: if $\mu_b$ is the Dirac mass at
+$B^{1/(1+\epsilon)}$ the claim is vacuous; otherwise the dual of Lemma 7 writes
+$N_b(n)\mathrm{KL}_{\inf}(\hat\mu_b(n),m(\mu_b))$ as a maximum over $R(m(\mu_b),B)$, $U_b(n)$ is the mixture of
+the products $\prod_{i\le N_b(n)}(1-\lambda_1(X_i-m(\mu_b))-\lambda_2(B-f(X_i)))$ over the uniform law on that
+region, Lemma 17 with $d=2$ gives $N_b(n)\mathrm{KL}_{\inf}(\hat\mu_b(n),m(\mu_b))\le\log U_b(n)+2\log(1+N_b(n))+1$
+(18), and Ville's inequality concludes.
+
 ## Techniques
 
 - Dual formula of $\mathrm{KL}_{\inf}$ under a moment constraint, from Lagrangian duality (Lemma 7, credited to
@@ -69,4 +91,9 @@ of Corollary 2; checked on pp. 4–5 of the PMLR PDF, 2026-11-20.)
 - `papers/P005-bounded-kurtosis/`: node `cite:AJK21-cor2`; the algorithm and its threshold (Section 2),
   the comparison (Introduction), the proof of the upper deviation (technique credited), Appendix
   "Sources of the techniques".
+- `papers/P004-imed-finite-variance/`: the proof of `lem:pa-assumptions` and the appendix "Sources of the
+  techniques" cite "[AJK21, Proposition 5, (proof in) Appendix B.4.1]". The refs.bib of P004 points to the
+  PMLR version, where that proof is Appendix B.1.1 and Appendix B.4 is about the optimal arm; B.4.1 is the
+  arXiv v1 numbering (table above). The content credited (mixture over the two dual variables, Ville's
+  inequality) is the one of that proof.
 - `roadmaps/StochasticBandits/KNOWN.md`: K17, K50.
