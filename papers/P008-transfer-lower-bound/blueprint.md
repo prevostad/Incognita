@@ -15,7 +15,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:fixed | frozen | `Incognita.Statements.P008.change_of_measure` | |
 | cor:concentration | frozen | `Incognita.Statements.P008.lower_bound_concentrated` | |
 | cor:source | frozen | (i) `Incognita.Statements.P008.source_lower_bound_le`; (ii) `Incognita.Statements.P008.source_lower_bound_gt` | Theorem 2 of [PMRM26] in the setting of P003 |
-| lem:classes | frozen | `Incognita.Statements.P008.drift_classes` | marked as a main contribution (reduction from two-sided to one-sided drift) |
+| lem:classes | frozen | `Incognita.Statements.P008.drift_classes` | marked as a main contribution (reduction from two-sided to one-sided drift) proved by `Incognita.P008.drift_classes` (`Incognita/P008/Classes.lean`), with `strictMeanBand_subset_meanBand`, `strictMeanBand_subset_strictOneSidedMeanBand`, `isConsistentOn_anti`, `ofAlgorithm_isConsistentOn_unitBandits` |
 | cite:INC-P003-cor:fundamental | cited | `Incognita.P003.fundamental_inequality` | proved in P003 |
 | cite:INC-P003-lem:prior-game | cited | `Incognita.P003.constSize_isSizeRule`, `Incognita.P003.priorCounts_isSizeRule` | proved in P003 |
 | cite:INC-P003-prop:witness | cited | `Incognita.P003.ofAlgorithm_isConsistent`, `Incognita.P003.ucb_isConsistentOnUnit`, `Incognita.P003.exists_isConsistent` | proved in P003 |
