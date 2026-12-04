@@ -1,0 +1,5 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P001.skorokhod_embedding
+sha256 a119b766db947c0b315c5cf6ca662e8b23449aafa28a4607c9b1158b0c4f78ea
+constant theorem Incognita.Statements.P001.skorokhod_embedding
