@@ -66,10 +66,12 @@ statements pull requests (or for definitions, Open problems).
 | prop:K2-relax, prop:K2-Lnum, prop:K2-Unum | not frozen yet | | need the definitions of Appendix `sec:app-K2` (def:K2-rec, def:K2-prior, def:K2-W, def:K2-step, def:K2-inf, def:K2-tc); prop:K2-Lnum(ii) and prop:K2-Unum rest on (H$_{\mathrm{fp}}$) (Open problems) |
 | lem:g-UA | not frozen yet | | needs the usual augmentation of a filtration (Open problems) |
 | lem:g-V | frozen | Incognita.Statements.P001.vitali_weak | |
+| lem:g-V | proved | Incognita.P001.vitali_weak | in `Incognita/P001/VitaliWeak.lean`; not by Skorokhod's representation (not in Mathlib) but by the products $\delta_{\theta_n}\otimes Q_n\to\delta_\theta\otimes Q$ on $S\times\Omega$, $S=\{\theta\}\cup\{\theta_n\}$ compact, and two general lemmas: `Incognita.ProbabilityMeasure.lintegral_sq_le_of_tendsto` (portmanteau, Fatou's step) and `Incognita.ProbabilityMeasure.tendsto_integral_of_lintegral_sq_bdd` (truncation at level $M$, error at most $\sup_n\E[F^2]/M$: Vitali's step) |
 | lem:g-like | frozen | Incognita.Statements.P001.likelihood_martingale | (a) |
 | lem:g-like | frozen | Incognita.Statements.P001.likelihood_moment | (b) |
 | lem:g-like | frozen | Incognita.Statements.P001.likelihood_girsanov | (c) |
 | lem:g-compact | frozen | Incognita.Statements.P001.isLimitPolicy_iff | (i) |
+| lem:g-compact | proved | Incognita.P001.isLimitPolicy_iff | (i), in `Incognita/P001/IsLimitPolicyIff.lean`: since `IsLimitPolicy` writes the brackets by martingales (Modelling decisions), (i) is the characterization of an adapted martingale by its integrals against bounded measurable variables, `Incognita.P001.martingale_iff_forall_integral` (from `Incognita.Martingale.integral_sub_mul_eq_zero` and `Incognita.StochasticBandits.LimitGame.martingale_map` with the identity map) |
 | lem:g-compact | frozen | Incognita.Statements.P001.limitPolicy_fourth_moment | (ii) |
 | lem:g-compact | frozen | Incognita.Statements.P001.limitPolicies_convex_compact | (iii) |
 | lem:g-cont | frozen | Incognita.Statements.P001.risk_continuous_affine | bound, continuity, affinity |
