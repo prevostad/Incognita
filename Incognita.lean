@@ -56,7 +56,9 @@ public import Incognita.ForLML.Online.Bandit.Algorithms.Regret.UCB
 public import Incognita.ForLML.Probability.HasCondDistrib
 public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
+public import Incognita.ForMathlib.MeasureTheory.Measure.WeakConvergence
 public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
+public import Incognita.ForMathlib.Probability.Martingale.Basic
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
 public import Incognita.ForMathlib.Probability.ProductMeasure
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Martingale
@@ -72,6 +74,8 @@ public import Incognita.P000.WaterLevel
 public import Incognita.P000.Witnesses
 public import Incognita.P001.BoundsGaussian
 public import Incognita.P001.FourMono
+public import Incognita.P001.IsLimitPolicyIff
+public import Incognita.P001.VitaliWeak
 public import Incognita.P001.Witnesses
 public import Incognita.P002.Criteria
 public import Incognita.P002.Lower
