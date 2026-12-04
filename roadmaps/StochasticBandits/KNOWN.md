@@ -117,9 +117,9 @@ not exhaustive: search the literature that cites these sources before claiming n
   $P\big(T_k(n)\ge(1-\varepsilon)(1-\alpha)\log n/D_k(\theta)\big)\to 1$ for every $\varepsilon>0$, hence
   $\liminf_n\mathbb E[T_k(n)]/\log n\ge(1-\alpha)/D_k(\theta)$, where $D_k(\theta)$ is the Burnetas–Katehakis
   $\mathcal K_{\inf}$ [SAE13, Theorem 6]. For every $\rho\in(0,1/2]$, the policy UCB($\rho$) of [SAE13]
-  (its definition was not read) is
-  $(1-2\rho)$-consistent and not $\alpha$-consistent for $\alpha<1-2\rho$ [SAE13, Section 4] (only the
-  sentence recalling this was read; its proof is to be checked). — *Source:* [SAE13, Definition 5, Theorem 6]. — *Settles:* the first-order
+  (index $\hat X_{k,s}+\sqrt{\rho\log t/s}$) is
+  $(1-2\rho)$-consistent and, if the class has the Dirac/Bernoulli property, not $\alpha$-consistent for
+  $\alpha<1-2\rho$ [SAE13, Section 2.2, Theorem 4]. — *Source:* [SAE13, Section 2.2, Theorem 4, Definition 5, Theorem 6]. — *Settles:* the first-order
   lower bound degrades exactly by $(1-\alpha)$ under weaker consistency.
 - **K7.** [published] **Finite-time lower bound, unit-variance Gaussians.** For every strategy and
   $\mu\in\mathbb R^k$ with $n\Delta_i^2\ge 2k_i\log n$ and $\Delta_i\le 1$ for every $i$ with
@@ -202,9 +202,9 @@ not exhaustive: search the literature that cites these sources before claiming n
   optimality is attainable for Gaussians with unknown variance (see K40 for priors that fail).
 - **K15.** [published] **Gaussian, unknown variance: an index policy.** Policy CHK (K48) satisfies
   $\lim_n R_{CHK}(n)/\ln n = M_{BK}(\mu,\sigma^2) := \sum_{i:\mu_i\ne\mu^\star}2\Delta_i/\ln(1+\Delta_i^2/\sigma_i^2)$
-  [CHK18, Theorem 4], and $R_{CHK}(n)\le M_{BK}\ln n+O((\ln n)^{3/4}\ln\ln n)$ with explicit terms
-  [CHK18, Theorem 5]. — *Source:* [CHK18, Section 1, Theorems 4–5] (arXiv:1504.05823v2; JMLR
-  numbering to be checked). — *Settles:* the open problem of [BK96] on normal populations with unknown
+  [CHK18, Theorem 5], and $R_{CHK}(n)\le M_{BK}\ln n+O((\ln n)^{3/4}\ln\ln n)$ with explicit terms
+  [CHK18, Theorem 6]. — *Source:* [CHK18, Section 1, Theorems 5–6] (JMLR 2018 numbering; arXiv:1504.05823v2
+  numbers these results one lower, Theorems 4–5). — *Settles:* the open problem of [BK96] on normal populations with unknown
   variances (K71).
 - **K16.** [published] **Non-parametric Thompson sampling on $[0,1]$.** For arms with laws on $[0,1]$,
   Non-parametric TS (K49) has
@@ -411,13 +411,15 @@ not exhaustive: search the literature that cites these sources before claiming n
   classes (F8 formalises it).
 - **K36.** [published] **Forced exploration of order $\log\log n$ can be necessary; the optimal
   allocation can be bad in finite time.** Roughly: there is a finite hypothesis class (Gaussian
-  noise, $\sigma^2 = 1$) and an absolute constant such that an algorithm with regret $O(n^u)$,
-  $u\in[0,1)$, must pull a non-informative arm (in the sense of the source)
-  $\Omega(\ln(1+(1-u)\ln n))$ times on some instance of the class [JZ20, Theorem 2 (informal version,
-  read in a garbled text extraction; the formal statement is in its appendix, to be checked)]. The
+  noise, $\sigma^2 = 1$, Example 1 of the source, instances $f_1,\dots$) such that an algorithm with
+  $\mathbb E_1T_1(n)=O(n^u)$, $u\in[0,1)$ (a hypothesis on the pulls of arm 1 under $f_1$, not on the regret),
+  satisfies for all large $n$:
+  $\mathbb E_3T_2(n)\vee\mathbb E_3T_3(n)\vee\mathbb E_2T_4(n)\ge\frac6{5r^2\Lambda^2}\ln(1+\frac{(1-u)\ln n}{48})$, so one of
+  three pull counts is $\Omega(\ln(1+(1-u)\ln n))$ [JZ20, Appendix D, Theorem 21; informal version:
+  Theorem 2]. The
   clairvoyant oracle playing the asymptotically optimal allocation suffers a linear
   worst-case regret over a family of classes, including linear bandits [JZ20, Section 6]. — *Source:*
-  [JZ20, Sections 5–6] (arXiv v2). — *Settles:* forced exploration cannot be $o(\log\log n)$ in general.
+  [JZ20, Sections 5–6, Appendix D, Theorem 21] (arXiv v2). — *Settles:* forced exploration cannot be $o(\log\log n)$ in general.
 - **K37.** [published] **Explore-then-commit loses a factor 2.** For two Gaussian arms with unit
   variance, an ETC strategy is a pair $(\tau,\hat a)$ — $\tau$ an even stopping time, uniform sampling
   until $\tau$, then $\hat a$ forever — and "uniformly efficient on $\mathcal S$" means
@@ -572,8 +574,9 @@ Keys not yet in `literature/bibliography.json` are listed in SOURCES.md with the
   If $\Delta>0$, ConfidenceBall$_2$ has regret $O(n^2\Delta^{-1}\log^3T)$ with high probability for
   all large $T$, ConfidenceBall$_1$ (playing extremal points only) $O(n^3\Delta^{-1}\log^3T)$
   [DHK08, Theorem 1]; OFUL improves this to
-  $O\big((\log(1/\delta)+d\log n)^2/\bar\Delta_n\big)$ with probability $\ge 1-\delta$, $\bar\Delta_n$
-  the smallest gap up to round $n$ [AYPS11, Section 5.2, Theorem 5] (display to be checked). If
+  $O\big(\frac1\Delta(\log^2n+d\log n+d^2\log\log n)\big)$, $\Delta=\inf_n\bar\Delta_n$, with probability $\ge1-\delta$,
+  $\bar\Delta_n$ the smallest gap up to round $n$ (the authors' reading of their display, in which $d$ multiplies
+  $\log(1/\bar\Delta_n^2)$ and $\log(d\log n)$, not $\log n$) [AYPS11, Section 5.2, Theorem 5]. If
   $\Delta = 0$ no polylogarithmic problem-dependent bound is possible in general: on
   $D_n = (S^1)^{n/2}$ (product of circles) with $\theta$ uniform on $D_n/n$ and $\pm1$ rewards, every
   algorithm has Bayesian regret $\ge \frac1{10}n\sqrt T$ for every $T$ [DHK08, Section 3.3, Theorem 3].
@@ -646,8 +649,10 @@ Keys not yet in `literature/bibliography.json` are listed in SOURCES.md with the
   ball.** Logistic rewards $\mathrm{Bernoulli}(\mu(x^\top\theta_\star))$; $\kappa_\star(\theta_\star) := 1/\dot\mu(x_\star^\top\theta_\star)$.
   OFULog's regret splits into a permanent term $\tilde O(d\sqrt{T/\kappa_\star})$ and a transitory term at
   most $d^2\kappa$ in the worst case, smaller when "detrimental arms" are discarded
-  [AFC21, Theorem 1, Section 4]; on the unit ball $\mathrm{Regret}(T) = \tilde O(d\sqrt{T/\kappa_\star}+d^2\kappa)$
-  [AFC21, Theorem 3] (display to be checked). Local lower bound on the unit sphere: for every
+  [AFC21, Theorem 1, Section 4]. On the unit ball the source prints
+  $\mathrm{Regret}(T)\lesssim_Td\sqrt{T/\kappa_{\mathcal X}}+d^2$ w.h.p. [AFC21, Theorem 3], but its stated proof (Theorem 1
+  with Proposition 2, (3)) gives $d\sqrt{T/\kappa_\star}+d^3$: **the printed Theorem 3 does not match its own
+  proof**; use Theorem 1 with (3), not the display of Theorem 3. Local lower bound on the unit sphere: for every
   $\theta_\star$ and $T\ge d^2\kappa_\star(\theta_\star)$, the minimax regret over a neighbourhood of
   $\theta_\star$ of radius $\varepsilon_T\to0$ is $\Omega(d\sqrt{T/\kappa_\star(\theta_\star)})$ [AFC21, Theorem 2;
   Appendix D, Corollary 2]. Open (authors): "to the best of our knowledge there exist no
@@ -724,9 +729,9 @@ Keys not yet in `literature/bibliography.json` are listed in SOURCES.md with the
   $\min_{c\ge0}\sum_{k\in K^-}c_k(\theta^\star-\theta_k)$ s.t. $\sum_ic_iI(\theta_i,\lambda^k_i)\ge1$ for every
   suboptimal $k$, with the most confusing vector $\lambda^k_i = \max\lbrace\theta_i,\theta^\star-L|x_k-x_i|\rbrace$
   [MCP14, Theorem 1, (2)–(4)]. Under uniqueness of the LP solution (Assumption 1, dense set of
-  instances), OSLB($\gamma$) has, for all $T\ge1$,
-  $R(T)\le C_\gamma(\theta)(1+\varepsilon)\log T+C_1\log\log T+K^3\varepsilon^{-1}\delta^{-2}+3K\delta^{-2}$ with
-  $C_\gamma(\theta)\to C(\theta)$ as $\gamma\to0$ [MCP14, Theorem 3] (display to be checked), hence
+  instances), OSLB($\varepsilon$) has, for all $T\ge1$,
+  $R(T)\le C^\delta(\theta)(1+\varepsilon)\log T+C_1\log\log T+K^3\varepsilon^{-1}\delta^{-2}+3K\delta^{-2}$ with
+  $C^\delta(\theta)\to C(\theta)$ as $\delta\to0^+$ [MCP14, Theorem 3], hence
   asymptotic optimality up to $(1+\varepsilon)$ for every $\varepsilon$. The authors state that the lower
   bound "is only valid for bandits with a finite set of arms, and cannot easily be generalized to
   problems with continuous sets of arms"; for $[0,1]$ they only discretize (experiments)
@@ -967,8 +972,9 @@ Keys not yet in `literature/bibliography.json` are listed in SOURCES.md with the
   $\delta$-PAC strategy and every instance $\mu$: $\mathbb E_\mu[\tau_\delta]\ge T^\star(\mu)\,\mathrm{kl}(\delta,1-\delta)$, with
   $T^\star(\mu)^{-1} := \sup_{w\in\Sigma_K}\inf_{\lambda\in\mathrm{Alt}(\mu)}\sum_{a=1}^K w_a\,d(\mu_a,\lambda_a)$; hence
   $\liminf_{\delta\to0}\mathbb E_\mu[\tau_\delta]/\log(1/\delta)\ge T^\star(\mu)$ (Remark 2), and non-asymptotically
-  $\mathrm{kl}(\delta,1-\delta)\ge\log(1/(2.4\delta))$. The supremum is attained at a unique
-  $w^\star(\mu)$ ("optimal proportions"), the proportion of draws of any strategy matching the bound.
+  $\mathrm{kl}(\delta,1-\delta)\ge\log(1/(2.4\delta))$. The supremum is a maximum, attained at
+  $w^\star(\mu)$ ("optimal proportions"; the source gives it through the unique solution of
+  $F_\mu(y)=1$, Theorem 5, and does not say "unique" of the maximiser in words), the proportion of draws of any strategy matching the bound.
   The proof is the stopping-time change of measure of K2 ([KCG16, Lemma 1]). — *Source:* [GK16,
   Section 2, Theorem 1, Remark 2] (arXiv v2). — *Settles:* the first-order term of the fixed-confidence
   sample complexity; the lower bound leaves room only for $-T^\star(\mu)\log 2.4$ below
@@ -1018,13 +1024,13 @@ Keys not yet in `literature/bibliography.json` are listed in SOURCES.md with the
   at second order with the exact constant $T^\star$; a $\log\log(1/\delta)$ term appears only next to a
   $(1+\varepsilon)$-inflated first order.
 - **K102.** [published] **Exploration-Biased Sampling (EBS), Gaussian.** Unit-variance Gaussian arms,
-  means in $[0,1]$, unique best arm. For $\varepsilon\in(0,1]$ and $\delta\le\delta_0(\mu,K,\varepsilon,\dots)$ there is an
-  event $E$ with $P(E)\ge1-\delta$ and
-  $\mathbb E_\mu[\tau\mathbb 1_E]\le(1+\varepsilon)T^\star(\mu)\log(1/\delta)+\frac{27KT^\star(\mu)^4}{w_{\min}(\mu)^2}\exp(\cdots)$, the second term
-  tending to 0 as $\delta\to0$ (the exponent was garbled in extraction: to be checked) [BGK22,
-  Theorem 5]; asymptotic optimality in expectation [BGK22, Theorem 6]. — *Source:* [BGK22, abstract,
-  Theorems 5–6] (arXiv v2). — *Settles:* non-asymptotic $(1+\varepsilon)$-optimality, in expectation only on
-  a $1-\delta$ event; not a second-order statement.
+  means in $[0,1]$, unique best arm. For a confidence parameter $\gamma\in(0,1)$ of the algorithm (fixed
+  independently of $\delta$), $\eta\in(0,1]$ and $\delta\le\delta_0(\mu,K,\gamma,\eta,\alpha)$ there is an event $E$ with
+  $P(E)\ge1-\gamma$ and
+  $\mathbb E_\mu[\tau_\delta\mathbb 1_E]\le(1+\eta)T^\star(\mu)\log(1/\delta)+\frac{2^7KT^\star(\mu)^4}{w_{\min}(\mu)^2}\exp\big(-\frac{w_{\min}(\mu)}{4T^\star(\mu)}\log^{1/3}(1/\delta)\big)\log^2(1/\delta)$,
+  the second term tending to 0 as $\delta\to0$ [BGK22, Theorem 5]; asymptotic optimality in expectation [BGK22, Theorem 6]. — *Source:* [BGK22, abstract,
+  Theorems 5–6] (arXiv v2). — *Settles:* non-asymptotic $(1+\eta)$-optimality, in expectation only on
+  an event of probability $1-\gamma$; not a second-order statement.
 - **K103.** [published] **UCB-based Top Two (TTUCB).** Unit-variance Gaussian arms. Leader
   $B_n = \arg\max_i\{\hat\mu_{n,i}+\sqrt{g(n)/N_{n,i}}\}$ with $g_u(n) = 2(1+s)\log n$ (or a mixture bonus
   $g_m$), TC challenger $C_n = \arg\min_{i\ne B_n}(\hat\mu_{n,B_n}-\hat\mu_{n,i})_+/\sqrt{1/N_{n,B_n}+1/N_{n,i}}$,
@@ -1093,8 +1099,8 @@ Keys not yet in `literature/bibliography.json` are listed in SOURCES.md with the
   Section 4.1, Theorem 1] (JMLR W&CP version). — *Settles:* no algorithm attains
   $\exp(-cT/H)$ uniformly with $c$ independent of $K$.
 - **K107.** [published] **Two conjectures on the fixed-budget exponent are false.** [GK16, Section 7]
-  conjectured $P(\hat a_t\ne1)\approx\exp(-t/T_\star(\mu))$ with
-  $T_\star(\mu)^{-1} = \sup_w\min_a\inf_{\lambda_a<m_a<\lambda_1}[w_1d(m_a,\lambda_1)+w_ad(m_a,\lambda_a)]$. [Qin22, Section 4] states
+  conjectured $P(\hat a_t\ne1)\gtrsim\exp(-t/T_\star(\mu))$ with
+  $T_\star(\mu)^{-1} = \sup_w\min_a\inf_{\mu_a<m_a<\mu_1}[w_1d(m_a,\mu_1)+w_ad(m_a,\mu_a)]$. [Qin22, Section 4] states
   Conjecture 1 ($\Gamma_{\mathrm{fb}} = \Gamma_{\mathrm{fc}}$, the fixed-confidence complexity) and Conjecture 2
   ($\Gamma_{\mathrm{fb}} = \Gamma_{\mathrm{na}}$, the best static exponent of Glynn–Juneja,
   $\Gamma_{\mathrm{na}}(\mu) = (\sup_w\inf_{\vartheta\in\mathrm{Alt}(\mu)}\sum_iw_i\mathrm{KL}(\vartheta_i,\mu_i))^{-1}$, note the reversed KL),
@@ -1202,8 +1208,14 @@ Keys not yet in `literature/bibliography.json` are listed in SOURCES.md with the
   [K18, Theorem 10] proves the lower bound $\liminf_T R_H(T,A)/\log^2T\ge\tfrac12\sum_a\int h_a(\theta_a^\star)\,dH_{-a}$ for
   product priors with positive marginal densities on the whole natural-parameter interval (no compact
   support), with $\int h_a(\theta_a^\star)dH_{-a}<\infty$; for Bernoulli arms with uniform priors on the means it
-  reads $\liminf_T R(T,A)/\log^2T\ge(K-1)/(K+1)$ [K18, Section 5.2]. — *Source:* [Lai87, Theorem 3(ii),
-  Example 2 (3.22)–(3.23)]; [K18, Section 4.3, Theorem 10; Section 5.2] (the proof, Appendix D, not read).
+  reads $\liminf_T R(T,A)/\log^2T\ge\frac12\frac{K-1}{K+1}$ ($\frac16$ for $K=2$) [K18, Appendix D.4, (31)]: by (31) the
+  constant is $\frac{K(K-1)}2B(K,2)=\frac{K-1}{2(K+1)}$. **Misprint in the source:** [K18, Section 5.2] states
+  $(K-1)/(K+1)$, without the $\frac12$ that its own Appendix D.4 and Theorem 10 give (checked numerically for
+  $K=2,3,5,10$ in `literature/notes/K18.md`); the empirical slopes "close to $(K-1)/(K+1)$" reported there
+  for Thompson Sampling, kl-UCB$^+$ and kl-UCB-H$^+$ are thus about twice the lower bound (the published
+  version and Figure 4 not checked). — *Source:* [Lai87, Theorem 3(ii),
+  Example 2 (3.22)–(3.23)]; [K18, Section 4.3, Theorem 10; Section 5.2; Appendix D.4] (the proof, Appendix
+  D.1–D.3, not read).
   — *Settles:* the first-order term of the Bayes-optimal risk for priors with a continuous positive
   density near the ties; the constant depends on the prior only through its density on the tie set.
 - **K115.** [published] **Chernoff–Ray boundary: the finite-horizon Bayes rule of the Gaussian
