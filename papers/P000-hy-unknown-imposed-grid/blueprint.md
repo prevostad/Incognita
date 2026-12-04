@@ -52,6 +52,10 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:W | frozen | Incognita.Statements.P000.water_level_lift | (i), (ii), with $j\ge\ell_W$ unfolded; proof: Incognita.P000.water_level_lift |
 | lem:lowmass | frozen | Incognita.Statements.P000.low_batches_mass | for every rank $\ell_W$ of the conditions of `def:water`; proof: Incognita.P000.low_batches_mass |
 | lem:levelC | frozen | Incognita.Statements.P000.many_high_batches | the rank before $w_0$, the margins and the run; proof: Incognita.P000.many_high_batches |
+| lem:twobatches | frozen | Incognita.Statements.P000.two_batches_ahead | (ii), the paper's indices; with the paper's hypothesis $\liminf_\ell B_\ell/t_\ell>0$ (not used by the general form `eventually_lt_integral_pullCount_div_log_t_add_two`, modelling decision 14) |
+| lem:twobatches | frozen | Incognita.Statements.P000.two_batches_ahead_tight | (i), tightness written $\forall\eta>0,\exists C$, eventually $p_\ell(C)\le\eta$ (modelling decision 14) |
+| lem:tilts | frozen | Incognita.Statements.P000.boundary_tilts_kl | (a); the boundary tilt of `def:tilt` written inline (modelling decision 14) |
+| lem:tilts | frozen | Incognita.Statements.P000.boundary_tilts_mix | (b), its three items, with one $D_G$ for both $\rho$ |
 | cite:honda2010asymptotically-primal | cited | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf | both directions, proved for every law on $[0,1]$ (see `lem:primal`, `flem:primal`), as the equality `dInf_unitLaws_eq_iSup_dual` and in the form: the dual formula is at most the primal one, and has $\varepsilon$-optimal $\lambda$ against it |
 | cite:garivier2019explore-dataprocessing | cited | (added by prove) | check first what LMLExplore's `InstanceDependentLowerBound` and `LaiRobbins` provide (roadmap, item F1) |
 | lem:primal | lemma | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf, Incognita.BatchedBandits.exists_isMaxOn_dual, Incognita.BatchedBandits.dual_variation, Incognita.BatchedBandits.exists_unitLaws_integral_id_eq_klDiv_le | the direction "primal $\le$ dual" for every law $P$ on $[0,1]$ and $\mu\in[0,1)$: every $\varepsilon>0$ has some $\lambda\in[0,\frac1{1-\mu})$ with $\E_P[\log(1-\lambda(X-\mu))]>\Kinf(P,\mu)-\varepsilon$ (`formalisation.tex`, `flem:primal`); the other direction, $\E_P[\log(1-\lambda(X-\mu))]\le\Kinf(P,\mu)$ for every $\lambda\ge0$ with $\lambda(1-\mu)<1$ (`ofReal_dual_le_dInf`, every level $\mu$); together: the primal $\Kinf$ of the frozen statements is the supremum of the dual formula (`dInf_unitLaws_eq_iSup_dual`) |
@@ -69,7 +73,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:lowerdev | lemma | Incognita.BatchedBandits.measure_forall_sum_log_le_le, Incognita.BatchedBandits.log_one_sub_mul_mem | for every $\lambda$ in place of an $\varepsilon'/4$-optimal one, with the event "every $\lambda''$ has $F(\lambda'')\le N(\E_\nu[\log(1-\lambda(Y-\mu))]-3\varepsilon'/4)$", which contains $\{\mathcal K_{\inf}(\hat\nu_N,\mu)\le\mathcal K_{\inf}(\nu,\mu)-\varepsilon'\}$ for an $\varepsilon'/4$-optimal $\lambda$; independent variables of law $\nu$ on $[0,1]$ |
 | lem:upperdev | lemma | Incognita.BatchedBandits.measure_exists_add_le_sum_log_le, Incognita.BatchedBandits.log_sub_log_le_abs_div | for every upper bound $K$ of the dual formula of $\mathcal K_{\inf}(\nu,\mu)$, with the event "some $\lambda$ has $F(\lambda)\ge n(K+7\varepsilon'/8)$", which contains $\{\mathcal K_{\inf}(\hat\nu_n,\mu)\ge\mathcal K_{\inf}(\nu,\mu)+\varepsilon'\}$ |
 | def:empkinf | definition | (proof-internal, not defined) | the empirical $\mathcal K_{\inf}$ is `HY.pseudoKinf`; $\Phi$, $\Psi$ are proof-internal |
-| lem:tilts, lem:com, lem:typ | lemma | (not formalised) | not needed by the Lean route to `lem:twobatches`(ii), see `flem:twobatches` of `formalisation.tex` and the Open problems |
+| lem:tilts, lem:com, lem:typ | lemma | (not formalised) | not needed by the Lean route to `lem:twobatches`(ii), see `flem:twobatches` of `formalisation.tex` and the Open problems; `lem:tilts` is frozen (`boundary_tilts_kl`, `boundary_tilts_mix`), `lem:com`, `lem:typ` are not yet |
 | def:tilt, def:Q | definition | (proof-internal, not defined) | |
 | lem:imedround | lemma | Incognita.P000.one_le_pullCount_of_run, Incognita.BatchedBandits.HY.imedIndex_imedArm_lt, Incognita.BatchedBandits.HY.imedKinf_imedArm_ne_top, Incognita.BatchedBandits.HY.mul_toReal_imedKinf_add_lt, Incognita.BatchedBandits.HY.imedKinf_leader, Incognita.BatchedBandits.pullCount_le_max_of_forall, Incognita.BatchedBandits.hyAlg_ae_pullCount_le_max, Incognita.BatchedBandits.ae_feedback_mem_Icc | Steps 1–2 for one round of `HY.imedArm` on a history with rewards in $[0,1]$ (the claim $\tilde K_\ell(c)<\infty$ for $N_c(t-1)\ge1$); the consequence (Step 3) for any sequence of actions, with $g(k)=y_\ell\log(k+1)$, and along almost every run of HY on an instance of $\mathcal P$ (`hyAlg_ae_pullCount_le_max`, for $w_0\ge0$, with $\tilde K_\ell(c)\ge D>0$ frozen at $t_\ell$); along every run of HY (the frozen form, `hrun` in place of almost every run of `hyAlg`): every count at $t_\ell$ is at least $1$ (`one_le_pullCount_of_run`) |
 | lem:service | lemma | Incognita.P000.paced_rule_of_run, Incognita.BatchedBandits.pullCount_le_max_target, Incognita.BatchedBandits.pullCount_sub_le_target, Incognita.BatchedBandits.backlog_le, Incognita.BatchedBandits.target_sub_le_pullCount, Incognita.BatchedBandits.card_le_card_filter_not_mem, Incognita.BatchedBandits.backlog_step, Incognita.BatchedBandits.backlog_lindley, Incognita.BatchedBandits.two_mul_min_ceil_sub_le, Incognita.BatchedBandits.HY.pullCount'_pacedArm_lt_target, Incognita.BatchedBandits.HY.target_le_pullCount'_of_pacedArm_eq, Incognita.BatchedBandits.hyAlg_ae_paced_rule, Incognita.BatchedBandits.hyAlg_ae_backlog_le, Incognita.BatchedBandits.hyAlg_ae_backlog_le_of_le, Incognita.BatchedBandits.HY.two_mul_target_sub_le | abstract form: any sequence of actions in which a pulled non-leader has a demand and the leader is pulled only when no non-leader has one (HY's paced rule; the order is not used), nondecreasing targets at most $B=U_{\ell+1}+K-1$; (b) with the slow arrivals of Step (b2) as a hypothesis, and Step (b2) proved for one target $\min(U,\lceil f\log t\rceil)$ (`two_mul_min_ceil_sub_le`); one round of `HY.pacedArm` satisfies the two hypotheses, and so does almost every run of HY in a paced phase (`hyAlg_ae_paced_rule`, with the statistics frozen at $t_\ell$, `flem:frozen`); (b) along almost every run of HY under the paper's condition $s_\ell\log s_\ell\ge2(K-1)U_{\ell+1}$, with $\vartheta_\ell\ge0$, $(1+\omega_\ell)y_\ell\ge0$, $s_\ell\ge2$, $K\ge2$ (`hyAlg_ae_backlog_le_of_le`); (a) and (c) along a run follow from the abstract lemmas and `hyAlg_ae_paced_rule` (not stated separately); along every run of HY (the frozen form): the paced rule `paced_rule_of_run`, and (a)-(c) assembled in `Incognita.P000.paced_service` |
@@ -111,7 +115,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | thm:lower | theorem, (i) (general form) | Incognita.BatchedBandits.eventually_lt_integral_pullCount_div_log_t | proved on every grid (the hypothesis $x_\ell\to1$ is not used) |
 | thm:lower | theorem, (ii) second claim (general form) | Incognita.BatchedBandits.eventually_lt_integral_pullCount_div_log_t_of_isBigO | proved for every $x>0$; first claim through `lower_limsup` (Case B: `flem:caseB`) |
 | thm:lower | theorem, (iii) (general form) | Incognita.BatchedBandits.eventually_lt_regret_div_log_t_of_forall | from the per-arm bounds; $x=1$: `flem:regret-one` |
-| lem:twobatches | lemma, (ii) (general form) | Incognita.BatchedBandits.eventually_lt_integral_pullCount_div_log_t_add_two | proved at the index $\ell+1$, by the route `flem:twobatches` of `formalisation.tex`; (i) not formalised (not needed) |
+| lem:twobatches | lemma, (ii) (general form) | Incognita.BatchedBandits.eventually_lt_integral_pullCount_div_log_t_add_two | proved at the index $\ell+1$, by the route `flem:twobatches` of `formalisation.tex`, without the hypothesis $\liminf B_\ell/t_\ell>0$; (i) frozen (`two_batches_ahead_tight`), not used by the Lean route |
 | thm:main | theorem, (b) first claim (general form) | Incognita.BatchedBandits.infoModel_zero_hy | proved for all real $w_0$, $\beta$ |
 | flem:masked-law | lemma (formalisation.tex) | Incognita.BatchedBandits.map_history_ite_lt_eq, Learning.IsAlgEnvSeq.isAlgEnvSeqUntil_ite_lt | "the actions up to $t_{\ell+1}$ are $\mathcal H_\ell$-measurable" of `sec:app-lower`, as an equality of laws |
 | flem:switch-kl | lemma (formalisation.tex) | Incognita.BatchedBandits.klDiv_map_hist_switch | Step 2 of the proof of `lem:onebatch` |
@@ -324,6 +328,31 @@ The satisfiability witnesses are in `Incognita/P000/Witnesses.lean`
       for `lem:W`, `lem:lowmass` a rank from which the three conditions of $\ell_W$ hold
       (`Incognita.P000.exists_water_rank`, on every grid).
 
+14. **Two batches ahead and boundary tilts** (statements pull request, 2026-12-03): `lem:twobatches`
+    and `lem:tilts`, frozen because every result of the paper is.
+    - `lem:twobatches` keeps the paper's indices ($N_a(t_{\ell-1})$ over $\log t_{\ell+1}$, with
+      the natural subtraction `ℓ - 1`, which changes only the term at $\ell=0$) and its hypothesis
+      $\liminf_\ell B_\ell/t_\ell>0$, written `∃ b > 0, ∀ᶠ ℓ, b < (t ℓ - t (ℓ - 1)) / t ℓ`
+      (equivalent: the ratios lie in $[0,1]$); the standing hypotheses of the lower-bound
+      appendix (batched, consistent on $\mathcal P$, $\nu\in\mathcal P$, $a$ sub-optimal) are
+      those of `one_batch_ahead`. In (i), $\lim_{C\to\infty}\limsup_\ell p_\ell(C)=0$ is written
+      `∀ η > 0, ∃ C, ∀ᶠ ℓ, p_ℓ(C) ≤ η` (equivalent, $p_\ell(C)$ being nonincreasing in $C$), and
+      $\mathbb P_\nu$ is `Measure.real` of the trajectory measure. (ii) "$O(\log t_{\ell+1})$" is
+      `∃ C, ∀ᶠ ℓ, E[N_a(t_ℓ)] ≤ C log t_(ℓ+1)` (both sides nonnegative).
+    - `lem:tilts`: a boundary tilt (`def:tilt`, proof-internal, written inline in both
+      statements) is `G ∈ unitLaws` with `∫ x, x ∂G = m⋆` and a measurable density
+      `h : ℝ → ℝ≥0∞`, `c_G : ℝ≥0∞`, `C : ℝ` with `G = (ν a).withDensity h + c_G • δ_1` and
+      $e^{-C}\le h\le e^C$ $\nu_a$-a.s.; $\rho^\pm$ are written out with `ENNReal.ofReal`
+      weights; densities are `Measure.rnDeriv` and their logarithms are taken of the `toReal`;
+      $D_G$ is one constant for both $\rho$ and both densities (`lem:typ` uses it so).
+    - Witnesses: `lem:twobatches` excludes $\mathsf S_2$ ($B_\ell/t_\ell\to0$); the grid is the
+      geometric grid $\mathsf G_2$ ($B_\ell/t_\ell=\frac12$ for $\ell\ge2$, ratios $\to1$) with
+      HY and the default parameters, consistent there by `Incognita.P000.hy_isConsistent`, with
+      logarithmic counts by `Incognita.P000.hy_tendsto_count` and, for (i), tight by Markov's
+      inequality (`Incognita.P000.hyGeoTwo_tight`). `lem:tilts`(b): the boundary tilt
+      $G=\frac35\mathrm{Ber}(0.5)+\frac25\delta_1$ of the arm `false` of the example instance
+      (mean $0.7=\mathbf m^\star$, `Incognita.P000.exampleTilt_isBoundaryTilt`) and $s=\frac12$.
+
 ## Back-translations
 
 Read from the Lean alone (notation: $\mathbb E[N_c(t)]$ is
@@ -531,6 +560,29 @@ $[-\infty,\infty]$.
   at least $m'$ of the $j\in[2,L)$ have $(1-g)\log t_L\le\Lambda_j$. *Differences with
   `lem:levelC`:* none (the type of the labels of the runs is fixed before $L_0$, no restriction).
 
+- **`two_batches_ahead`.** For every grid with eventually $(t_\ell-t_{\ell-1})/t_\ell>b$ for some
+  $b>0$, every batched learner consistent on $\mathcal P$, every $\nu\in\mathcal P$ and every arm
+  $a$ with positive gap such that eventually $\mathbb E[N_a(t_\ell)]\le C\log t_{\ell+1}$ for some
+  $C$: for every $c<1/K_a$, eventually $c<\mathbb E[N_a(t_{\ell-1})]/\log t_{\ell+1}$.
+  *Differences with `lem:twobatches`(ii):* none beyond the conventions.
+- **`two_batches_ahead_tight`.** Same grid, learner, $\nu$, $a$; if for every $\eta>0$ some $C$
+  has eventually $\mathbb P(N_a(t_\ell)-N_a(t_{\ell-1})>C\log t_{\ell+1})\le\eta$, then for every
+  $\varepsilon\in(0,1)$, $\mathbb P(N_a(t_{\ell-1})\le(1-\varepsilon)\log t_{\ell+1}/K_a)\to0$.
+  *Differences with `lem:twobatches`(i):* none (tightness in the equivalent form of modelling
+  decision 14).
+- **`boundary_tilts_kl`.** For $\nu\in\mathcal P$ and $a$ of positive gap, with $\mathcal T$ the set
+  of laws $G$ on $[0,1]$ of mean $\mathbf m^\star$ of the form $h\nu_a+c\delta_1$ ($h$ measurable,
+  between $e^{-C}$ and $e^C$ $\nu_a$-a.s.): $\inf_{G\in\mathcal T}\mathrm{KL}(\nu_a,G)=d_a$ in
+  $[0,\infty]$, $d_a\le\mathrm{KL}(\nu_a,G)$ for every $G\in\mathcal T$, and $d_a>0$, where $d_a$ is
+  the primal `dInf unitLaws (ν a) m⋆`. *Differences with `lem:tilts`(a):* none ($h$ measurable).
+- **`boundary_tilts_mix`.** For such $\nu$, $a$, every $G\in\mathcal T$ and $s\in(0,1)$, with
+  $\rho^\pm=(1-s)G+s\delta_{1/0}$: the mean of $\rho^-$ is $<\mathbf m^\star<$ the mean of
+  $\rho^+<1$; some $D$ is such that for both $\rho$, $\nu_a\ll\rho$, $G\ll\rho$, and
+  $\log(d\nu_a/d\rho)$ ($\nu_a$-a.s.) and $\log(dG/d\rho)$ ($G$-a.s.) lie in intervals of length
+  $D$; and $\mathrm{KL}(\nu_a,\rho)\le\mathrm{KL}(\nu_a,G)+\log\frac1{1-s}$,
+  $\mathrm{KL}(G,\rho)\le\log\frac1{1-s}$. *Differences with `lem:tilts`(b):* none (one $D_G$
+  for both $\rho$, as `lem:typ` reads it).
+
 ## Open problems
 
 - **`lem:distinct`(ii) when $M_x<0$** (statements pull request, 2026-12-02). As printed, (ii) fails
@@ -555,7 +607,9 @@ $[-\infty,\infty]$.
   requests add only lemmas and theorems, so `prove` will either write them inline or ask for a
   statements pull request.
 - **Lemma `lem:twobatches`(i) (the form with tightness in probability) and Lemmas `lem:tilts`,
-  `lem:com`, `lem:typ` are not formalised** (prove, 2026-11-17): the Lean route to
+  `lem:com`, `lem:typ` are not formalised** (prove, 2026-11-17; since 2026-12-03 `lem:twobatches`(i)
+  and `lem:tilts` are frozen, as every result of the paper, and `lem:com`, `lem:typ`, which need
+  the tilted measure $\mathbb Q$ of `def:Q` on the stacks, remain to be frozen): the Lean route to
   `lem:twobatches`(ii) (`formalisation.tex`, `flem:twobatches`) does not use them. It replaces the
   boundary tilt and the typical values of the log-likelihood ratios by a one-sided change of
   measure (`flem:com-one-sided`: $\rho^-\ge(1-s)\rho^+$ costs a factor $1-s$ per pull of $a$ in
