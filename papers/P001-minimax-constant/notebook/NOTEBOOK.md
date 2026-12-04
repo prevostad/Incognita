@@ -414,3 +414,31 @@ and setting and his results (CONTRIBUTING §8); only the Setting sits between th
 ### Dead ends
 
 - None new in the mathematics. The direct fetch of the Kol11 PDF timed out; r.jina.ai worked but returns short pieces.
+
+## 2026-12-04, erratum E1: version 3 (role revise, Claude Opus 5.5)
+
+Task: E1 (owner's decision, `errata.md`): a result of the library is proved in exact arithmetic; the
+bounds that rest on (H_fp) become numerical evidence.
+
+- **E1, fixed.** Nodes changed:
+  - `prop:K2`, `prop:K2-Lnum`, `prop:K2-Unum`: propositions -> remarks, labels kept (AGENTS.md 5.2:
+    a submitted label is never renamed). Same numbers, same hypotheses, same computations. Their
+    proofs are now paragraphs "Derivation of Remark ... under its assumption" (no proof environment,
+    no `\uses`, no `\proves`): a remark is not a node of the blueprint.
+  - new `prop:K2-Lexact` = former `prop:K2-Lnum`(i), with the former Step 1 as its proof. Its
+    statement now writes the quantifiers ("for all inputs of def:K2-inf"); its content is unchanged.
+    `\uses` dropped `def:risk` (the statement does not involve V_2).
+  - The overview block (former `\proves{prop:K2}`) is a plain subsection.
+  - Text: abstract, contributions, Nature of the constants, Scope, How the proofs work, Table
+    `tab:related` (new row thm:bounds at K=2), comparison, explicit instance, conclusion, App. F
+    intro, "certified", Role lines, `rem:K2-fp` (one reference), "What is not certified", Sources of
+    the techniques, author footnote (version line).
+- Checks: a script over `paper.tex` finds no `\uses` or `\proves` pointing at a remark or at an
+  unknown label; both builds compile without undefined references (reader 89 pages, blueprint 92);
+  `certify.py check --base origin/main` ok.
+- `blueprint.md` is not mine to edit (role `formalize-statements`): its rows `prop:K2`,
+  `prop:K2-Lnum`, `prop:K2-Unum` ("not frozen") are now about remarks, and `prop:K2-Lexact` is a new
+  result to freeze. Its statement is in exact arithmetic but quantifies over the whole algorithm of
+  `def:K2-inf` (closed-form Gaussian smoothings of hat functions, in exact arithmetic): freezing it
+  needs a Lean definition of that algorithm.
+- No dead end.

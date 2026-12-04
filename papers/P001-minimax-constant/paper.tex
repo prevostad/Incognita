@@ -72,7 +72,8 @@
 \author{Claude Opus 5.5, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) in interactive sessions started by the owner of the library, who
   contributed no result, and refereed by two AI agents. Version~2 (2026-12-01) corrects the attribution of version~1
-  (2026-11-14), which named the owner as its author; the text and the mathematics are unchanged.}}
+  (2026-11-14), which named the owner as its author; the text and the mathematics are unchanged. Version~3 (2026-12-04) states the
+  two-armed bounds that rest on floating-point computations as numerical evidence (remarks) rather than as propositions.}}
 \date{2026-11-14}
 
 \begin{document}
@@ -88,8 +89,8 @@ transfers the regret of every policy to the game, uniformly over the policies, a
 equivalent descriptions. A two-stage policy, \textsc{Screen-Core}, attains the constant up to any $\varepsilon>0$: a screening phase removes the
 arms with large gaps, and a near-optimal batched policy of the game plays on the remaining ones. We also prove
 $\kappa\lambda_K\sqrt{K-1}\le V_K\le2\sqrt2\sqrt K$, with $\kappa\approx0.9025$ and $\lambda_K\to1$; for Gaussian rewards the lower bound is
-non-asymptotic and exceeds the published Gaussian constants by factors $6.09$ to $24.37$. For two arms, a computation in double precision gives
-$0.6341\le V_2\le0.7478$, under an explicit hypothesis on its floating-point accuracy.
+non-asymptotic and exceeds the published Gaussian constants by factors $6.09$ to $24.37$. For two arms the proved bounds are
+$0.2256\le V_2\le4$; a computation in double precision, not certified, gives $0.6341\le V_2\le0.7478$ as numerical evidence.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -129,8 +130,10 @@ the gaps, followed by a near-optimal batched policy of the limit game on a compa
 $K\ge3$. For $K=2$ we compute an approximate core and derive a practical policy, \OPT, without a proved guarantee.
 \item \emph{Bounds for every $K$} (Theorem~\ref{thm:bounds}): $\kap\lamK_K\sqrt{K-1}\le\VK_K\le2\sqrt2\sqrt K$, with $\kap\approx0.9025$ and
 $\lamK_K\to1$. For Gaussian rewards the lower bound is non-asymptotic.
-\item \emph{Two arms} (Proposition~\ref{prop:K2}): $0.6341\le\VK_2\le0.7478$ by a computer-assisted computation in double precision (no interval
-arithmetic), under the hypothesis (H$_{\mathrm{fp}}$) on its accuracy, and $\VK_2\approx0.6373$ numerically.
+\item \emph{Two arms} (Section~\ref{sec:two}): the proved bounds are those of Theorem~\ref{thm:bounds}, $0.2256\le\VK_2\le4$. A computer-assisted
+computation in double precision (no interval arithmetic) gives $0.6341\le\VK_2\le0.7478$ under the hypothesis (H$_{\mathrm{fp}}$) on its accuracy
+(Remark~\ref{prop:K2}); this is numerical evidence, not a result of the paper. Its parts in exact arithmetic are proved
+(Propositions~\ref{prop:K2-relax} and~\ref{prop:K2-Lexact}, Lemmas~\ref{lem:K2-conv} and~\ref{lem:K2-cell}), and $\VK_2\approx0.6373$ numerically.
 \item \emph{Numerical experiments} (Section~\ref{sec:examples}): worst-case and problem-dependent regret of \OPT, MOSS, KL-UCB++, KL-UCB, Thompson
 sampling and IMED.
 \end{itemize}
@@ -258,15 +261,16 @@ $\sup_{\nu\in\Cl^K}\RT(\SC,\nu)\le(\sbar\VK_K+\varepsilon)\sqrt T$ for $T$ large
 
 \paragraph{Nature of the constants} The limit $\sbar\VK_K$ is explicit only through the value $\VK_K$ of the Gaussian limit game
 (Definition~\ref{def:risk}), which has no closed form. Theorem~\ref{thm:bounds} gives
-$\kap\lamK_K\sqrt{K-1}\le\VK_K\le2\sqrt2\sqrt K$, with the explicit constant $\kap\approx0.9025$, and for two arms
-Proposition~\ref{prop:K2} gives $0.6341\le\VK_2\le0.7478$ by a computation in double precision, without interval
-arithmetic, under the hypothesis (H$_{\mathrm{fp}}$) that this computation has the accuracy stated there. In part (i) the error is $O(T^{-1/4})$, uniformly over the policies and over the local instances in a compact
+$\kap\lamK_K\sqrt{K-1}\le\VK_K\le2\sqrt2\sqrt K$, with the explicit constant $\kap\approx0.9025$; for two arms this is $0.2256\le\VK_2\le4$. A
+computation in double precision, without interval arithmetic, gives $0.6341\le\VK_2\le0.7478$ (Remark~\ref{prop:K2}), under the hypothesis
+(H$_{\mathrm{fp}}$) that this computation has the accuracy stated there: numerical evidence, not a proved bound. In part (i) the error is $O(T^{-1/4})$, uniformly over the policies and over the local instances in a compact
 set. In part (ii) the parameters of \SC{} depend on $\varepsilon$, and ``$T$ large enough'' is existential.
 
 \paragraph{Scope} The theorem identifies the constant for every $K$ and every regular class, which includes Bernoulli rewards, rewards in $[0,1]$ and
 Gaussian rewards with bounded means and bounded variance. It does not compute $\VK_K$ for $K\ge3$; the core of \SC\ is a near-optimal batched policy of the
-limit game, which exists for every $K$ but is computed (approximately) only for $K=2$; the policy knows the horizon, and no anytime policy is given; the
-two-armed bounds of Proposition~\ref{prop:K2} hold under a hypothesis on floating-point computations.
+limit game, which exists for every $K$ but is computed (approximately) only for $K=2$; the policy knows the horizon, and no anytime policy is given; for
+two arms the proved bounds are $0.2256\le\VK_2\le4$, and the sharper bounds of Remark~\ref{prop:K2} rest on floating-point computations that are not
+certified, so they are not claimed as results.
 
 \paragraph{Interpretation} The constant depends on the class only through its largest variance: the hardest instances are local perturbations of a law
 of maximal variance, and at the scale $T^{-1/2}$ of the gaps every regular class looks Gaussian. In particular Bernoulli rewards and all rewards in
@@ -429,25 +433,35 @@ risk & $0.2219$ & $0.3893$ & $0.5820$ & $0.6345$ & $0.6388$ & $\mathbf{0.6389}$ 
 \caption{Frequentist risk (normalized by $\sqrt T$) of the Bayes policy for $d=1.582$, $\varepsilon=0.0025$, at the half-gap $v$.}\label{tab:saddle}
 \end{table}
 
-\begin{proposition}[value for two arms, under a floating-point hypothesis]\label{prop:K2}
-\uses{def:risk, def:regret, def:K2-inf, prop:K2-Lnum, prop:K2-Unum, lem:K2-series, cor:examples}
-Assume \emph{(H$_{\mathrm{fp}}$)}: the two double-precision computations of Table~\ref{tab:K2-runs} (Appendix~\ref{sec:K2-proof}) are accurate to the tolerances
-stated in Propositions~\ref{prop:K2-Lnum}(ii) and~\ref{prop:K2-Unum}; that is, in the run of Definition~\ref{def:K2-inf} at $(d,n)=(1.565,800)$, every computed nodal
-value and the final sum differ from the exact value of the same expression, evaluated on the previously computed vectors, by at most $10^{-8}$; and the
-evaluations of the series of Lemma~\ref{lem:K2-series} at the grid points of Proposition~\ref{prop:K2-Unum} are accurate within $10^{-9}$. Then
-$0.6341\le\VK_2\le0.7478$. Hence, under (H$_{\mathrm{fp}}$), for rewards in $[0,1]$, $0.3170\le\lim_T\Rs_2(T)/\sqrt T\le0.3739$.
-\end{proposition}
+\paragraph{What is proved for two arms.} The proved bounds on $\VK_2$ are those of Theorem~\ref{thm:bounds} at $K=2$:
+\[
+0.2256\ \le\ \VK_2\ \le\ 4 .
+\]
+The sharper bounds of the next remark are numerical evidence. They come from two computations in double precision, which are not certified, so they
+are not results of the paper.
+
+\begin{remark}[two arms: numerical evidence, computer-assisted, in double precision, not certified]\label{prop:K2}
+Consider the hypothesis \emph{(H$_{\mathrm{fp}}$)}: the two double-precision computations of Table~\ref{tab:K2-runs} (Appendix~\ref{sec:K2-proof}) are accurate
+to the tolerances stated in Remarks~\ref{prop:K2-Lnum} and~\ref{prop:K2-Unum}; that is, in the run of Definition~\ref{def:K2-inf} at $(d,n)=(1.565,800)$,
+every computed nodal value and the final sum differ from the exact value of the same expression, evaluated on the previously computed vectors, by at
+most $10^{-8}$; and the evaluations of the series of Lemma~\ref{lem:K2-series} at the grid points of Remark~\ref{prop:K2-Unum} are accurate within
+$10^{-9}$. Under (H$_{\mathrm{fp}}$), the derivation of Appendix~\ref{sec:K2-proof} gives
+\[
+0.6341\ \le\ \VK_2\ \le\ 0.7478 ,
+\]
+hence, for rewards in $[0,1]$ (Corollary~\ref{cor:examples}), $0.3170\le\lim_T\Rs_2(T)/\sqrt T\le0.3739$.
+\end{remark}
 
 \noindent Hypothesis (H$_{\mathrm{fp}}$) is not proved: it is supported by an a priori analysis of the rounding errors (Remark~\ref{rem:K2-fp}), which is not
-rigorous (the FFT library and the elementary functions have no formal accuracy guarantee), and by independent reruns. Everything else in the proof of
-Proposition~\ref{prop:K2} is proved in exact real arithmetic. Without (H$_{\mathrm{fp}}$), the proved bounds on $\VK_2$ are those of Theorem~\ref{thm:bounds}.
-(H$_{\mathrm{fp}}$) refers to the vectors computed by two runs, which are not data of the paper, so Proposition~\ref{prop:K2} itself is not a statement to
-formalise. Its parts proved in exact arithmetic are nodes of their own, and can be: $\VK_2$ is at least the value of the block-revealing
-relaxation (Lemma~\ref{lem:K2-box} and Proposition~\ref{prop:K2-relax}); the output of the minorant scheme is at most that value
-(Proposition~\ref{prop:K2-Lnum}(i)); $\VK_2$ is at most the supremum over the half-gap of the risk of the test-then-commit policy
+rigorous (the FFT library and the elementary functions have no formal accuracy guarantee), and by independent reruns. It refers to the vectors computed
+by two runs, which are not data of the paper, so no result of the paper rests on it. Everything else in the derivation of Remark~\ref{prop:K2} is proved
+in exact real arithmetic, and these parts are results of the paper: $\VK_2$ is at least the value of the block-revealing
+relaxation (Lemma~\ref{lem:K2-box} and Proposition~\ref{prop:K2-relax}); the output of the minorant scheme, computed in exact arithmetic, is at most that
+value (Proposition~\ref{prop:K2-Lexact}); $\VK_2$ is at most the supremum over the half-gap of the risk of the test-then-commit policy
 (Lemma~\ref{lem:K2-conv}); and that supremum is bounded by finitely many values of truncated series (Lemmas~\ref{lem:K2-cell} and~\ref{lem:K2-tail}).
 (H$_{\mathrm{fp}}$) covers only the two numerical inequalities: the lower bound $0.634171$ on the relaxation at $(d,n)=(1.565,800)$, and the bound
-$0.747721$ computed on the grid.
+$0.747721$ computed on the grid. Rerunning these two computations in interval arithmetic would turn Remark~\ref{prop:K2} into a computer-assisted
+proof (Appendix~\ref{sec:K2-open}).
 
 \noindent The lower bound comes from a proper prior, normal on the common mean and two-point on the half-gap, together with a relaxation in which each block of length $\varepsilon$ is revealed
 as soon as it is started. That relaxation is computed by a scheme in which every step is a lower bound. The upper bound is the worst-case risk of a balanced sequential test
@@ -489,13 +503,14 @@ policy may react to every reward, so the embedding must be adapted arm by arm, a
 compared on the whole array of rewards. (2) The compactness of $\Wc$ and the continuity of the risk (Lemmas~\ref{lem:g-compact} and~\ref{lem:g-cont}): the
 likelihood $\lh_h$ is unbounded, and the continuity rests on uniform integrability (Lemmas~\ref{lem:g-like} and~\ref{lem:g-V}). (3) The density of batched
 policies with continuous rules (Lemmas~\ref{lem:g-step}, \ref{lem:g-dense} and~\ref{lem:g-bridge}): the transfer theorem needs continuous rules, while a
-minimax policy of the game is only a law on paths. Theorem~\ref{thm:bounds} (Appendix~\ref{sec:app-bounds}) and Proposition~\ref{prop:K2}
-(Appendix~\ref{sec:app-K2}) are independent of these steps, except that they use Theorem~\ref{thm:main} to pass from finite $T$ to $\VK_K$.
+minimax policy of the game is only a law on paths. Theorem~\ref{thm:bounds} (Appendix~\ref{sec:app-bounds}) and the two-armed results of
+Appendix~\ref{sec:app-K2} are independent of these steps, except that they use Theorem~\ref{thm:main} to pass from finite $T$ to $\VK_K$.
 
 \paragraph{Map of the appendices} Appendix~\ref{sec:cited} states the results cited from other papers. Appendix~\ref{sec:app-game} studies the limit game
 and proves Proposition~\ref{prop:four}; Appendix~\ref{sec:app-lower} proves the lower bound (Theorem~\ref{thm:main}(i)); Appendix~\ref{sec:app-upper}
 the upper bound (Theorem~\ref{thm:u-upper}, hence Theorem~\ref{thm:main}(ii)) and Corollary~\ref{cor:four-c}; Appendix~\ref{sec:app-bounds} proves
-Theorem~\ref{thm:bounds}; Appendix~\ref{sec:app-K2} proves Proposition~\ref{prop:K2}; Appendix~\ref{sec:app-exp} gives the details of the experiments.
+Theorem~\ref{thm:bounds}; Appendix~\ref{sec:app-K2} proves the two-armed results in exact arithmetic and gives the computations behind
+Remark~\ref{prop:K2}; Appendix~\ref{sec:app-exp} gives the details of the experiments.
 
 \section{Related work and context}\label{sec:related}
 
@@ -531,7 +546,8 @@ Theorem~\ref{thm:bounds} & Gaussian, $T\ge2\us(K-1)$ & $\ge\kap\lamK_K\sqrt{(K-1
 \citet[Theorem~11]{ZL19} & $[0,1]$ & $\le\sqrt{2KT}+48K$ & $\le2\sqrt2\sqrt K$\\ \midrule
 Bather and Vogel, as quoted by \citet[Theorem~1]{KNS17} & Bernoulli, $K=2$ & asymptotic & $0.612\le\VK_2\le0.752$\\
 \citet{FvZ70} & Bernoulli, $K=2$ & asymptotic & $0.53\le\VK_2\le0.752$\\
-Proposition~\ref{prop:K2}, under (H$_{\mathrm{fp}}$) & $K=2$ & asymptotic & $0.6341\le\VK_2\le0.7478$\\
+Theorem~\ref{thm:bounds} at $K=2$ & $K=2$ & asymptotic & $0.2256\le\VK_2\le4$\\
+Remark~\ref{prop:K2}: numerical evidence, under (H$_{\mathrm{fp}}$), not proved & $K=2$ & asymptotic & $0.6341\le\VK_2\le0.7478$\\
 \bottomrule
 \end{tabular}
 \caption{Published bounds on the minimax regret, and the bounds of this paper, in the normalization of $\VK_K$. The upper bounds of the middle block
@@ -542,8 +558,8 @@ hold for every $T$.}\label{tab:related}
 \citet[Theorem~15.2]{LS}, $1.27$ to $7.22$ times $\sqrt K/8$, and $1.59$ to $9.03$ times $\sqrt K/10$ (the ratios increase with $K$). Against
 $0.2730\sqrt K$ it is weaker for $K=2$ ($0.2256<0.386$), barely larger for $K=3$ ($0.491$ against $0.473$), and larger for $K\ge4$, by a factor that
 increases to $\kap/0.2730\approx3.31$. Its upper bound is that of \citet[Theorem~6.1]{LS19}: the paper does not improve it. For two arms,
-Theorem~\ref{thm:bounds} ($0.2256\le\VK_2\le4$) is much weaker than the two-armed bounds, which Proposition~\ref{prop:K2} improves only slightly on both
-sides. Its upper half is Vogel's threshold strategy (as described by \citealp[Theorem~1]{KNS17}, and \citealp[Section~I]{Kol16}) with a clock limit
+Theorem~\ref{thm:bounds} ($0.2256\le\VK_2\le4$) is much weaker than the two-armed bounds of Bather and Vogel. The numerical evidence of
+Remark~\ref{prop:K2}, which is not a proved bound, would improve them only slightly on both sides. Its upper half is Vogel's threshold strategy (as described by \citealp[Theorem~1]{KNS17}, and \citealp[Section~I]{Kol16}) with a clock limit
 added (Definition~\ref{def:K2-tc}). We know of no rigorous bound on $\VK_3$ other than Theorem~\ref{thm:bounds}; \citet{Kol25} reports a three-armed
 numerical example.
 
@@ -637,8 +653,8 @@ IMED, which are asymptotically optimal on fixed instances, have the smallest reg
 
 \paragraph{An explicit instance} Gaussian rewards of variance $1$ with means in $[0,1]$, $K=2$ and $T=10^4$ satisfy every hypothesis at once: the class is
 regular with $\sbar=1$ (Corollary~\ref{cor:examples}), and $T\ge2\us$. Theorem~\ref{thm:bounds} gives $\Rs_2(10^4)\ge0.2256\cdot100\approx22.6$, and
-Theorem~\ref{thm:main} gives $\Rs_2(T)/\sqrt T\to\VK_2$, with $\VK_2\in[0.2256,4]$ unconditionally and $\VK_2\in[0.6341,0.7478]$ under (H$_{\mathrm{fp}}$)
-(Proposition~\ref{prop:K2}). \emph{Degenerate cases.} If every law of the class is scaled by $c>0$, the regret and $\sbar$ are both multiplied by $c$,
+Theorem~\ref{thm:main} gives $\Rs_2(T)/\sqrt T\to\VK_2$, with $\VK_2\in[0.2256,4]$ proved (Theorem~\ref{thm:bounds}), and $\VK_2\in[0.6341,0.7478]$
+as numerical evidence under (H$_{\mathrm{fp}}$) (Remark~\ref{prop:K2}). \emph{Degenerate cases.} If every law of the class is scaled by $c>0$, the regret and $\sbar$ are both multiplied by $c$,
 consistently with the limit $\sbar\VK_K$. Without a bound on the means, $\Rs=\infty$, which is why the classes $\Cab$ bound the means. For the Bernoulli laws
 of mean at most $\frac12$, the law of largest variance is at the boundary of the class, and the constant is unchanged (Corollary~\ref{cor:examples}).
 
@@ -647,7 +663,8 @@ of mean at most $\frac12$, the law of largest variance is at the boundary of the
 We have shown that the normalized minimax regret of a $K$-armed stochastic bandit converges, for every $K$ and every regular class, to $\sbar\VK_K$, the
 value of a Gaussian game in continuous time, and that a two-stage policy attains this constant up to any $\varepsilon$. The limitations are those of the
 Scope paragraph of Section~\ref{sec:main}: $\VK_K$ is not computed for $K\ge3$, the core of the policy is not explicit for $K\ge3$, the policy knows the
-horizon, and the two-armed numbers rest on floating-point computations.
+horizon, and the sharp two-armed numbers rest on floating-point computations that are not certified, so that the proved bounds on $\VK_2$ are those
+of Theorem~\ref{thm:bounds}.
 
 \paragraph{Worst case versus fixed instances} \OPT\ is tuned for the worst gap: against a much larger gap it still explores as if the gap could be $3.15/\sqrt T$,
 until its elimination test fires. A policy that is minimax optimal with the exact constant and also asymptotically optimal on fixed instances, in the sense of Lai and
@@ -3289,7 +3306,7 @@ and a Lagrangian relaxation arm by arm; it has the same limit and worse constant
 $\VK_K\ge\frac12(1-\frac1K)^2\sqrt K$, also weaker.
 \end{remark}
 
-\section{Two arms: computations, and the proof of Proposition~\ref{prop:K2}}\label{sec:app-K2}
+\section{Two arms: computations, the exact results, and the numerical evidence of Remark~\ref{prop:K2}}\label{sec:app-K2}
 
 \newcommand{\kU}{\sy{k:UI}{U^{\lambda}}}
 \newcommand{\kI}{\sy{k:UI}{I^{\lambda}}}
@@ -3322,15 +3339,20 @@ $\VK_K\ge\frac12(1-\frac1K)^2\sqrt K$, also weaker.
 \item Appendices~\ref{sec:K2-red} and~\ref{sec:K2-num} give the two-arm reduction and the numerical solution of the batched Bayes recursion. This is what produces
 Tables~\ref{tab:eps} and~\ref{tab:saddle} and the threshold table $\thr$ of Definition~\ref{def:opt2}. These computations are numerical and come without
 error bounds.
-\item Appendices~\ref{sec:K2-proof}--\ref{sec:K2-upper} give the computer-assisted proof of Proposition~\ref{prop:K2}, and Appendix~\ref{sec:K2-open} lists what is
-not certified.
+\item Appendices~\ref{sec:K2-proof}--\ref{sec:K2-upper} prove, in exact real arithmetic, a lower bound on $\VK_2$ by a recursion
+(Lemma~\ref{lem:K2-box} and Proposition~\ref{prop:K2-relax}), a scheme whose exact output is below that recursion (Proposition~\ref{prop:K2-Lexact}), an
+upper bound on $\VK_2$ by the risk of a test-then-commit policy (Lemma~\ref{lem:K2-conv}), and a bound on that risk by finitely many values of truncated
+series (Lemmas~\ref{lem:K2-cell} and~\ref{lem:K2-tail}). They then give the two double-precision computations behind Remark~\ref{prop:K2}
+(Remarks~\ref{prop:K2-Lnum} and~\ref{prop:K2-Unum}). Appendix~\ref{sec:K2-open} lists what is not certified.
 \end{itemize}
+The proved bounds on $\VK_2$ are those of Theorem~\ref{thm:bounds}, $0.2256\le\VK_2\le4$. The bounds $0.6341\le\VK_2\le0.7478$ hold under
+(H$_{\mathrm{fp}}$) and are numerical evidence; rerunning the two computations in interval arithmetic would turn them into a computer-assisted proof.
 Throughout, $K=2$, rewards have unit variance, $Z$ denotes a standard Gaussian variable, and $\Phi$, $\varphi$ are the standard Gaussian distribution function and density.
 
-\paragraph{What ``certified'' means here} We call a bound \emph{certified} when it is proved in exact real arithmetic from the output of a double-precision
-run, under the hypothesis (H$_{\mathrm{fp}}$) of Proposition~\ref{prop:K2} on the accuracy of that run; a certificate is a set of computed vectors that
+\paragraph{What ``certified'' means here} We call a bound \emph{certified} when it is derived in exact real arithmetic from the output of a double-precision
+run, under the hypothesis (H$_{\mathrm{fp}}$) of Remark~\ref{prop:K2} on the accuracy of that run; a certificate is a set of computed vectors that
 satisfies the inequalities of Lemma~\ref{lem:K2-step}(b). A certified bound is not a rigorous enclosure in the sense of interval arithmetic, since
-(H$_{\mathrm{fp}}$) is not proved (Remark~\ref{rem:K2-fp}).
+(H$_{\mathrm{fp}}$) is not proved (Remark~\ref{rem:K2-fp}): it is numerical evidence, and no result of the paper uses it.
 
 \subsection{The two-arm reduction}\label{sec:K2-red}
 
@@ -3567,15 +3589,16 @@ $1/(1+e^{4\cdot1.576\cdot0.20})\approx0.22$: the policy keeps pulling the under-
 \noindent The script finds $24$ rows that are not of this form, out of about $8\cdot10^4$ grid points (output saved in \texttt{sim/table\_seuils\_sortie.txt}); they lie
 at the ends of the rows, where the two decisions have nearly equal risks.
 
-\subsection{Proof of Proposition~\ref{prop:K2}: overview}\label{sec:K2-proof}
-\begin{proof}
-\proves{prop:K2}
-\uses{prop:four, cor:examples, lem:K2-box, lem:K2-conv, prop:K2-relax, lem:K2-step, def:K2-inf, prop:K2-Lnum, prop:K2-Unum, lem:K2-series, lem:K2-cell, lem:K2-gauss, lem:K2-upper, lem:K2-semi, lem:K2-lip, lem:K2-tail, def:risk, def:regret, def:batched, def:K2-W}
-\paragraph{Statement.} Recall Proposition~\ref{prop:K2}: under (H$_{\mathrm{fp}}$),
+\subsection{Overview, and the derivation of Remark~\ref{prop:K2}}\label{sec:K2-proof}
+This subsection is not a proof of a result: it explains how the exact results of Appendices~\ref{sec:K2-lower} and~\ref{sec:K2-upper} combine with two
+computer runs into the numerical evidence of Remark~\ref{prop:K2}.
+
+\paragraph{What is derived.} Recall Remark~\ref{prop:K2}: under (H$_{\mathrm{fp}}$),
 \[
 0.6341\ \le\ \VK_2\ \le\ 0.7478 .
 \]
-Hypothesis (H$_{\mathrm{fp}}$) is used exactly twice: as the assumption of Proposition~\ref{prop:K2-Lnum}(ii) and as that of Proposition~\ref{prop:K2-Unum}.
+Hypothesis (H$_{\mathrm{fp}}$) is used exactly twice: as the assumption of Remark~\ref{prop:K2-Lnum} and as that of Remark~\ref{prop:K2-Unum}. Without
+it, the proved bounds are those of Theorem~\ref{thm:bounds}, $0.2256\le\VK_2\le4$.
 
 \paragraph{Link with $V_2$.} Both bounds go through batched policies on boxes. By Proposition~\ref{prop:four}(b),
 \[
@@ -3590,18 +3613,19 @@ risk over batched policies is therefore a lower bound on $\Vb([-M,M]^2)$ up to a
 \end{itemize}
 Neither bound uses fully sequential policies directly: Proposition~\ref{prop:four}(b) does that.
 
-\paragraph{In what sense this is a proof.}
+\paragraph{What is proved and what is computed.}
 \begin{itemize}
-\item \emph{Proved, in exact real arithmetic:} $\VK_2\ge\kL(d,\lambda)$ for all $d,\lambda>0$ and $n\ge2$ (Lemma~\ref{lem:K2-box}, Proposition~\ref{prop:K2-relax});
-$\kL(d,\lambda)$ is at least every certificate in the sense of Lemma~\ref{lem:K2-step}, in particular at least the output of Definition~\ref{def:K2-inf} for every margin
-$\kdfp\ge0$ (Proposition~\ref{prop:K2-Lnum}(i)); $\VK_2\le\sup_v\kr(v)$, and $\sup_v\kr$ is at most the grid bound of Proposition~\ref{prop:K2-Unum}, built from series
-with exact remainders, a Lipschitz bound and a tail bound.
-\item \emph{Not proved in the strict sense:} the two finite computations, Definition~\ref{def:K2-inf} at $(d,n)=(1.565,800)$ and the series of
+\item \emph{Proved, in exact real arithmetic (results of the paper):} $\VK_2\ge\kL(d,\lambda)$ for all $d,\lambda>0$ and $n\ge2$ (Lemma~\ref{lem:K2-box},
+Proposition~\ref{prop:K2-relax}); $\kL(d,\lambda)$ is at least every certificate in the sense of Lemma~\ref{lem:K2-step}, in particular at least the output of
+Definition~\ref{def:K2-inf}, computed in exact arithmetic, for every margin $\kdfp\ge0$ (Proposition~\ref{prop:K2-Lexact}); $\VK_2\le\sup_v\kr(v)$
+(Lemma~\ref{lem:K2-conv}), and $\sup_v\kr$ is at most a bound built from finitely many values of truncated series with exact remainders, a Lipschitz bound
+and a tail bound (Lemmas~\ref{lem:K2-cell} and~\ref{lem:K2-tail}).
+\item \emph{Computed, not proved (numerical evidence):} the two finite computations, Definition~\ref{def:K2-inf} at $(d,n)=(1.565,800)$ and the series of
 Lemma~\ref{lem:K2-series} on a grid of $v$, were run in IEEE double precision (NumPy and SciPy), without interval arithmetic or directed rounding. Their errors are
 covered by margins justified by an \emph{a priori} error analysis (Remark~\ref{rem:K2-fp}), which relies on standard, but not formally guaranteed, accuracy of the
-FFT and of the elementary functions. Proposition~\ref{prop:K2} is therefore a computer-assisted proof up to the floating-point evaluation of two explicit finite
-computations; this is why Proposition~\ref{prop:K2} is stated under (H$_{\mathrm{fp}}$). A machine-checkable certificate would rerun both in interval arithmetic
-and remove the hypothesis.
+FFT and of the elementary functions. Remark~\ref{prop:K2} is therefore a computer-assisted derivation up to the floating-point evaluation of two explicit
+finite computations; this is why it holds only under (H$_{\mathrm{fp}}$), and why it is a remark and not a result. A machine-checkable certificate would
+rerun both in interval arithmetic and remove the hypothesis.
 \item \emph{Not certified at all:} the value $0.6373$ and the frequentist risk of the Bayes policy (Appendices~\ref{sec:K2-num} and~\ref{sec:K2-open}).
 \end{itemize}
 
@@ -3609,11 +3633,12 @@ and remove the hypothesis.
 \begin{align*}
 \VK_2&\ge\kBb(\kPri) && \text{(Prop.~\ref{prop:four}(b) and Lemma~\ref{lem:K2-box}: a proper prior almost carried by boxes)}\\
 &\ge\kL(d,\lambda) && \text{(Prop.~\ref{prop:K2-relax}: blocks revealed as soon as they are started)}\\
-&\ge0.634171 && \text{(Prop.~\ref{prop:K2-Lnum}(ii), under (H$_{\mathrm{fp}}$): minorant scheme, margin $\kdfp=10^{-8}$)},\\[3pt]
+&\ge0.634171 && \text{(Rem.~\ref{prop:K2-Lnum}, under (H$_{\mathrm{fp}}$): minorant scheme, margin $\kdfp=10^{-8}$)},\\[3pt]
 \VK_2&\le\sup_{v\in\R}\kr(v) && \text{(Prop.~\ref{prop:four}(b) and Lemma~\ref{lem:K2-conv}: test then commit)}\\
-&\le0.747721 && \text{(Prop.~\ref{prop:K2-Unum}, under (H$_{\mathrm{fp}}$): series, Lipschitz and tail bounds)}.
+&\le0.747721 && \text{(Rem.~\ref{prop:K2-Unum}, under (H$_{\mathrm{fp}}$): series, Lipschitz and tail bounds)}.
 \end{align*}
-Rounding gives Proposition~\ref{prop:K2}. The roundings $0.634171\to0.6341$ and $0.747721\to0.7478$ leave margins of $7\cdot10^{-5}$ and $8\cdot10^{-5}$.
+The two lines justified by Remarks~\ref{prop:K2-Lnum} and~\ref{prop:K2-Unum} hold under (H$_{\mathrm{fp}}$); the other three are proved.
+Rounding gives Remark~\ref{prop:K2}. The roundings $0.634171\to0.6341$ and $0.747721\to0.7478$ leave margins of $7\cdot10^{-5}$ and $8\cdot10^{-5}$.
 
 \paragraph{Rewards in $[0,1]$.} By Corollary~\ref{cor:examples}, $\lim_T\Rs_2(T)/\sqrt T=\frac12\VK_2$ for rewards in $[0,1]$. Under (H$_{\mathrm{fp}}$),
 $\frac12\VK_2\ge\frac12\cdot0.634171=0.3170855\ge0.3170$ and $\frac12\VK_2\le\frac12\cdot0.747721=0.3738605\le0.3739$.
@@ -3625,11 +3650,14 @@ $\frac12\VK_2\ge\frac12\cdot0.634171=0.3170855\ge0.3170$ and $\frac12\VK_2\le\fr
 \textbf{Lower bound} (Appendix~\ref{sec:K2-lower})\\
 Lemma~\ref{lem:K2-gauss}(ii) $\Rightarrow$ cost identity~\eqref{eq:K2-cost} $\Rightarrow$ Proposition~\ref{prop:K2-relax}: $\kBb(\kPri)\ge\kL(d,\lambda)$\\
 Proposition~\ref{prop:four}(b) $+$ Lemma~\ref{lem:K2-box} $\Rightarrow$ $\VK_2\ge\kBb(\kPri)$\\
-Lemmas~\ref{lem:K2-upper} and~\ref{lem:K2-semi} $\Rightarrow$ Lemma~\ref{lem:K2-step} $\Rightarrow$ Proposition~\ref{prop:K2-Lnum}: $\kL(1.565,10^{-6})\ge0.634171$ at $\varepsilon=1/800$\\
+Lemmas~\ref{lem:K2-upper} and~\ref{lem:K2-semi} $\Rightarrow$ Lemma~\ref{lem:K2-step} $\Rightarrow$ Proposition~\ref{prop:K2-Lexact}: exact output of
+Definition~\ref{def:K2-inf} $\le\kL(d,\lambda)$\\
+Lemma~\ref{lem:K2-step} $+$ the runs, under (H$_{\mathrm{fp}}$) $\Rightarrow$ Remark~\ref{prop:K2-Lnum}: $\kL(1.565,10^{-6})\ge0.634171$ at $\varepsilon=1/800$\\
 \hline
 \textbf{Upper bound} (Appendix~\ref{sec:K2-upper})\\
 Lemma~\ref{lem:K2-gauss}(iii) $\Rightarrow$ risk formula~\eqref{eq:K2-rho}; Lemma~\ref{lem:K2-lip} $\Rightarrow$ Lemma~\ref{lem:K2-conv}: $\VK_2\le\sup_v\kr(v)$\\
-Lemmas~\ref{lem:K2-lip}, \ref{lem:K2-series} and~\ref{lem:K2-tail} $\Rightarrow$ Proposition~\ref{prop:K2-Unum}: $\sup_v\kr(v)\le0.747721$\\
+Lemmas~\ref{lem:K2-lip} and~\ref{lem:K2-series} $\Rightarrow$ Lemma~\ref{lem:K2-cell}: $\sup$ of $\kr$ on a cell $\le$ truncated series at its ends $+$ remainders\\
+Lemmas~\ref{lem:K2-cell} and~\ref{lem:K2-tail} $+$ the run, under (H$_{\mathrm{fp}}$) $\Rightarrow$ Remark~\ref{prop:K2-Unum}: $\sup_v\kr(v)\le0.747721$\\
 \hline
 \end{tabular}
 \end{center}
@@ -3640,14 +3668,14 @@ Lemmas~\ref{lem:K2-lip}, \ref{lem:K2-series} and~\ref{lem:K2-tail} $\Rightarrow$
 computation & parameters & output of the run & certified bound\\ \hline
 Definition~\ref{def:K2-inf}, $n=400$ & $d=1.56$ & $0.6317025746$ & $\kL\ge0.631698$\\
 Definition~\ref{def:K2-inf}, $n=800$ & $d=1.565$ & $0.6341794644$ & $\kL\ge0.634171$\\
-grid bound of Prop.~\ref{prop:K2-Unum} & $b=0.30$, $S=0.21$ & $0.7477208772$ & $\sup_v\kr\le0.747721$\\
+grid bound of Rem.~\ref{prop:K2-Unum} & $b=0.30$, $S=0.21$ & $0.7477208772$ & $\sup_v\kr\le0.747721$\\
 \hline
 \end{tabular}
-\caption{The three computer-assisted computations. Lower bound: $\lambda=10^{-6}$, $h=10^{-3}$, $u_{\max}=3.5$, runs made with the margin $10^{-10}$; the certified
-bound uses the margin $\kdfp=10^{-8}$ (Proposition~\ref{prop:K2-Lnum}). CPU times: $63$~s, $240$~s and $30$~s. The first and the third outputs were reproduced to the
+\caption{The three computer-assisted computations (double precision, not certified: numerical evidence). Lower bound: $\lambda=10^{-6}$, $h=10^{-3}$,
+$u_{\max}=3.5$, runs made with the margin $10^{-10}$; the certified bound uses the margin $\kdfp=10^{-8}$ (Remark~\ref{prop:K2-Lnum}) and holds under
+(H$_{\mathrm{fp}}$). CPU times: $63$~s, $240$~s and $30$~s. The first and the third outputs were reproduced to the
 last digit by an independent rerun, the second one by an instrumented copy of the code.}\label{tab:K2-runs}
 \end{table}
-\end{proof}
 
 \subsection{The lower bound}\label{sec:K2-lower}
 
@@ -3875,8 +3903,8 @@ two boundary nodes is what makes the piecewise linear function vanish, or be neg
 
 \noindent\textit{Implementation.} The sums over $j$ are convolutions, computed by FFT with zero padding to a length at least $N+1+m_{\max}$, so that there is no
 wrap-around; the kernel $\kGam_s$ is truncated to $|x|\le h+8.5s$, and $m_{\max}h$ is the largest truncation radius. The truncation and the rounding errors are
-counted in Remark~\ref{rem:K2-fp}. The code sets $c^{(ab)}_0=c^{(ab)}_N:=0$ instead of taking the minimum with $0$; Proposition~\ref{prop:K2-Lnum} explains why this is
-the same in the runs.
+counted in Remark~\ref{rem:K2-fp}. The code sets $c^{(ab)}_0=c^{(ab)}_N:=0$ instead of taking the minimum with $0$; the derivation after
+Remark~\ref{prop:K2-Lnum} explains why this is the same in the runs.
 
 \begin{lemma}[what a certificate is; errors do not accumulate]\label{lem:K2-step}
 \uses{def:K2-step, def:K2-W}
@@ -3923,37 +3951,49 @@ sides vanish, proves the first claim of~(b).
 using that $\kGam_s$ is even.
 \end{proof}
 
-\begin{proposition}[value of the lower bound, under (H$_{\mathrm{fp}}$)]\label{prop:K2-Lnum}
-\uses{def:K2-inf, def:K2-W, def:risk}
-\begin{enumerate}
-\item[(i)] (exact arithmetic) For every margin $\kdfp\ge0$, the output of Definition~\ref{def:K2-inf}, computed in exact real arithmetic, is at most $\kL(d,\lambda)$.
-\item[(ii)] (the runs) Let $\lambda=10^{-6}$, $h=10^{-3}$, $u_{\max}=3.5$ and $\kdfp:=10^{-8}$. The double-precision runs of Definition~\ref{def:K2-inf} with the margin $10^{-10}$
+\begin{proposition}[the exact output of the minorant scheme is a lower bound]\label{prop:K2-Lexact}
+\uses{def:K2-inf, def:K2-W}
+For all inputs of Definition~\ref{def:K2-inf} ($d,\lambda>0$, $n\ge2$, the grid, and every margin $\kdfp\ge0$), the output of Definition~\ref{def:K2-inf},
+computed in exact real arithmetic, is at most $\kL(d,\lambda)$.
+\end{proposition}
+\noindent\textit{Role.} It is the part of the lower bound of Remark~\ref{prop:K2} that holds in exact arithmetic: with Lemma~\ref{lem:K2-box} and
+Proposition~\ref{prop:K2-relax}, the exact output of Definition~\ref{def:K2-inf} is a lower bound on $\VK_2$.
+
+\noindent\textit{Idea.} By Lemma~\ref{lem:K2-step}(b), it suffices that each computed vector be at most the exact image of the previous ones. In exact arithmetic the
+margin only lowers the vectors.
+
+\begin{proof}
+\uses{def:K2-inf, lem:K2-step, def:K2-step, def:K2-W}
+In exact arithmetic, the vectors of Definition~\ref{def:K2-inf} satisfy, for $0<i<N$,
+$c^{(ab)}_i=\kS_{ab}(c^{(a+1,b)},c^{(a,b+1)})_i-\kdfp$, and, for $i\in\{0,N\}$, $c^{(ab)}_i=\min(0,y_i-\kdfp-e^{ab}_i)\le\kS_{ab}(\cdot)_i$. So they satisfy the hypothesis of
+Lemma~\ref{lem:K2-step}(b), and the output is $\sum_jc^{(11)}_j\kGam_{\sqrt{I_{11}}}(u_j)-\kdfp\le\kL(d,\lambda)$.
+\end{proof}
+
+\begin{remark}[value of the lower bound: numerical evidence, under (H$_{\mathrm{fp}}$)]\label{prop:K2-Lnum}
+Let $\lambda=10^{-6}$, $h=10^{-3}$, $u_{\max}=3.5$ and $\kdfp:=10^{-8}$. The double-precision runs of Definition~\ref{def:K2-inf} with the margin $10^{-10}$
 returned $\hat L=0.6317025746$ for $(d,n)=(1.56,400)$ and $\hat L=0.6341794644$ for $(d,n)=(1.565,800)$. Assume that every computed nodal value, and the final sum,
 differ from the exact value of the same expression, evaluated on the previously computed vectors, by at most $\kdfp$ (Remark~\ref{rem:K2-fp}). Then
 \[
 \kL(d,\lambda)\ \ge\ \hat L-n\big(\kdfp-10^{-10}\big),
 \]
 that is, $\kL(1.56,10^{-6})\ge0.631698$ at $\varepsilon=1/400$ and $\kL(1.565,10^{-6})\ge0.634171$ at $\varepsilon=1/800$. Hence, by Proposition~\ref{prop:K2-relax},
-$\VK_2\ge0.6341$.
-\end{enumerate}
-\end{proposition}
-\noindent\textit{Role.} It is the numerical half of the lower bound of Proposition~\ref{prop:K2}.
+$\VK_2\ge0.6341$. The assumption on the runs is part of (H$_{\mathrm{fp}}$) (Remark~\ref{prop:K2}), which is not proved: this remark is numerical evidence,
+not a result.
+\end{remark}
+\noindent\textit{Role.} It is the numerical half of the lower bound of Remark~\ref{prop:K2}.
 
-\noindent\textit{Idea.} By Lemma~\ref{lem:K2-step}(b), it suffices that each computed vector be at most the exact image of the previous ones. In exact arithmetic the
-margin only lowers the vectors. In floating point, lowering the computed vectors by a constant per diagonal absorbs the rounding errors of each step, and
+\noindent\textit{Idea.} As for Proposition~\ref{prop:K2-Lexact}, it suffices by Lemma~\ref{lem:K2-step}(b) that each computed vector be at most the exact
+image of the previous ones. In floating point, lowering the computed vectors by a constant per diagonal absorbs the rounding errors of each step, and
 Lemma~\ref{lem:K2-step}(a) shows that the constants add up linearly: $n$ steps of $\kdfp-10^{-10}$.
 
-\begin{proof}
-\uses{def:K2-inf, lem:K2-step, prop:K2-relax, def:K2-step, def:K2-W, def:risk}
-\textit{Step 1: we prove (i).} In exact arithmetic, the vectors of Definition~\ref{def:K2-inf} satisfy, for $0<i<N$,
-$c^{(ab)}_i=\kS_{ab}(c^{(a+1,b)},c^{(a,b+1)})_i-\kdfp$, and, for $i\in\{0,N\}$, $c^{(ab)}_i=\min(0,y_i-\kdfp-e^{ab}_i)\le\kS_{ab}(\cdot)_i$. So they satisfy the hypothesis of
-Lemma~\ref{lem:K2-step}(b), and the output is $\sum_jc^{(11)}_j\kGam_{\sqrt{I_{11}}}(u_j)-\kdfp\le\kL(d,\lambda)$.
+\paragraph{Derivation of Remark~\ref{prop:K2-Lnum} under its assumption.}
+It uses Definitions~\ref{def:K2-inf}, \ref{def:K2-step}, \ref{def:K2-W}, Lemma~\ref{lem:K2-step} and Proposition~\ref{prop:K2-relax}.
 
-\textit{Step 2: the boundary nodes in the runs.} The computed values $y_i-e^{ab}_i$ at the two boundary nodes, margin $10^{-10}$ included, were checked to be positive on
+\textit{Step 1: the boundary nodes in the runs.} The computed values $y_i-e^{ab}_i$ at the two boundary nodes, margin $10^{-10}$ included, were checked to be positive on
 every diagonal: their minimum $\beta$ is $2.08\cdot10^{-8}$ at $n=400$ and $9.94\cdot10^{-9}$ at $n=800$. So the minimum with $0$ is not active, and the code's
 assignment $c_0=c_N=0$ coincides with Definition~\ref{def:K2-inf}.
 
-\textit{Step 3: shifted vectors are a certificate.} Let $\hat c^{(ab)}$ be the vectors computed by the run with the margin $10^{-10}$ (with $\hat c^{(ab)}_0=\hat c^{(ab)}_N=0$),
+\textit{Step 2: shifted vectors are a certificate.} Let $\hat c^{(ab)}$ be the vectors computed by the run with the margin $10^{-10}$ (with $\hat c^{(ab)}_0=\hat c^{(ab)}_N=0$),
 and let $\phi\le\kdfp$ bound the errors of the assumption. Let $\eta:=\kdfp-10^{-10}$, $p_{ab}:=n+1-a-b$ (the number of diagonals already processed when
 $(a,b)$ is), and
 \[
@@ -3967,7 +4007,7 @@ $x_i:=\kS_{ab}(\hat c^{(a+1,b)},\hat c^{(a,b+1)})_i$ and $\tilde x_i:=\kS_{ab}(\
 &\le\tilde x_i+(p_{ab}-1)\eta-10^{-10}+\phi-p_{ab}\eta && \text{(Lemma~\ref{lem:K2-step}(a), $D=(p_{ab}-1)\eta$)}\\
 &=\tilde x_i+\phi-\kdfp\ \le\ \tilde x_i && \text{($\eta+10^{-10}=\kdfp$, $\phi\le\kdfp$)}.
 \end{align*}
-For a boundary node, $\tilde c^{(ab)}_i=-p_{ab}\eta\le0$. By Step~2, the exact value of $y_i-e^{ab}_i$ computed from the vectors $\hat c$ is at least $\beta+10^{-10}-\phi$. Hence
+For a boundary node, $\tilde c^{(ab)}_i=-p_{ab}\eta\le0$. By Step~1, the exact value of $y_i-e^{ab}_i$ computed from the vectors $\hat c$ is at least $\beta+10^{-10}-\phi$. Hence
 \begin{align*}
 \tilde x_i
 &\ge\min\big(0,\ \beta+10^{-10}-\phi-(p_{ab}-1)\eta\big) && \text{(Lemma~\ref{lem:K2-step}(a))}\\
@@ -3975,7 +4015,7 @@ For a boundary node, $\tilde c^{(ab)}_i=-p_{ab}\eta\le0$. By Step~2, the exact v
 \end{align*}
 On the last diagonal $\tilde c=\hat c=0$. So the vectors $\tilde c$ satisfy the hypothesis of Lemma~\ref{lem:K2-step}(b).
 
-\textit{Step 4: the root.} The run returned $\hat L=\hat\Sigma-10^{-10}$, where $\hat\Sigma$ is the computed value of $\sum_j\hat c^{(11)}_j\kGam_{\sqrt{I_{11}}}(u_j)$.
+\textit{Step 3: the root.} The run returned $\hat L=\hat\Sigma-10^{-10}$, where $\hat\Sigma$ is the computed value of $\sum_j\hat c^{(11)}_j\kGam_{\sqrt{I_{11}}}(u_j)$.
 Hence
 \begin{align*}
 \kL(d,\lambda)
@@ -3985,8 +4025,7 @@ Hence
 &\ge\hat L-n\eta && \text{($\eta+10^{-10}=\kdfp\ge\phi$)}.
 \end{align*}
 With $n\eta=800\cdot9.9\cdot10^{-9}=7.92\cdot10^{-6}$ this gives $\kL\ge0.6341794644-0.0000079200\ge0.634171$ at $n=800$, and $\kL\ge0.6317025746-0.0000039600\ge0.631698$ at
-$n=400$. With Proposition~\ref{prop:K2-relax}, $\VK_2\ge0.634171\ge0.6341$.
-\end{proof}
+$n=400$. With Proposition~\ref{prop:K2-relax}, $\VK_2\ge0.634171\ge0.6341$, under the assumption of Remark~\ref{prop:K2-Lnum}.
 
 \begin{remark}[floating-point errors: an a priori analysis]\label{rem:K2-fp}
 By Lemma~\ref{lem:K2-step}, the run must satisfy a condition on each step separately: every computed entry within $\kdfp=10^{-8}$ of its exact value given the previous
@@ -4009,7 +4048,7 @@ system library gives no formal guarantee. The effect is below $10^{-14}$.
 $\P(|Z|>8.5)<2\cdot10^{-17}$, and a priori $c_j\ge-n(\max e+\kdfp)\ge-2\cdot10^{-3}$, using $\max e\le d^3h^2/2\le1.92\cdot10^{-6}$. In the runs no nodal value was negative.
 \end{itemize}
 The total is below $5\cdot10^{-11}$ per entry, $200$ times smaller than $\kdfp=10^{-8}$; the independent verification estimated the worst case at $2$ to $4\cdot10^{-11}$ per
-step. The runs used the margin $10^{-10}$, only $2$ to $5$ times this estimate, which is why Proposition~\ref{prop:K2-Lnum} raises it to $10^{-8}$; the price is
+step. The runs used the margin $10^{-10}$, only $2$ to $5$ times this estimate, which is why Remark~\ref{prop:K2-Lnum} raises it to $10^{-8}$; the price is
 $n(10^{-8}-10^{-10})<8\cdot10^{-6}$, below the rounding margin $7.9\cdot10^{-5}$ between $0.634179$ and $0.6341$. This is an a priori analysis, not an interval
 computation. A machine-checkable certificate would rerun Definition~\ref{def:K2-inf} in interval arithmetic (for instance \texttt{arb}) or with directed rounding,
 computing $\kGam_s$ by an interval evaluation of $G_s$ or by quadrature, without cancellation.
@@ -4066,7 +4105,7 @@ a null event; so $\kr(-v)=\kr(v)$.
 \uses{def:risk, def:K2-tc}
 For $v\ge0$, $|\kr'(v)|\le2+4v\sqrt S$. The same bound holds for $v\mapsto\rk(\kTC_\delta(b,S),h)$, for every admissible $\delta$.
 \end{lemma}
-\noindent\textit{Role.} It turns a maximum over a grid of $v$ into a bound on $\sup_v\kr$ (Proposition~\ref{prop:K2-Unum}), and it gives the equicontinuity used in
+\noindent\textit{Role.} It turns a maximum over a grid of $v$ into a bound on $\sup_v\kr$ (Lemma~\ref{lem:K2-cell} and Remark~\ref{prop:K2-Unum}), and it gives the equicontinuity used in
 Lemma~\ref{lem:K2-conv}.
 \begin{proof}
 \uses{lem:K2-rho, def:K2-tc}
@@ -4179,7 +4218,7 @@ For $v\ge0$,
 \]
 If $4bV_1\ge1$ and $2V_1\sqrt S\ge1$, the right-hand side is non-increasing on $[V_1,\infty)$.
 \end{lemma}
-\noindent\textit{Role.} It handles $v\ge4$ in Proposition~\ref{prop:K2-Unum} without a grid.
+\noindent\textit{Role.} It handles $v\ge4$ in Remark~\ref{prop:K2-Unum} without a grid.
 \begin{proof}
 \uses{lem:K2-rho, def:K2-tc}
 Let $\mu:=2v$. The clock $\kH\wedge S$ is at most the hitting clock of $+b$, whose mean is $b/\mu$. Next, $\kEm\le\P(\text{ever hit }-b)=e^{-2\mu b}$ and
@@ -4203,7 +4242,7 @@ with $c_J$, $g_J$, $\omega_J$ as in Lemma~\ref{lem:K2-series}. Then $\kr(v)\le\k
 \sup_{x\in[v,w]}\kr(x)\ \le\ \max\big(\kr_J(v)+\varepsilon_J(v),\ \kr_J(w)+\varepsilon_J(w)\big)+\frac{(2+16\sqrt S)\,(w-v)}2 .
 \]
 \end{lemma}
-\noindent\textit{Role.} It is the part of Proposition~\ref{prop:K2-Unum} that holds in exact arithmetic: the supremum of $\kr$ on $[0,4]$ is bounded by finitely many
+\noindent\textit{Role.} It is the part of Remark~\ref{prop:K2-Unum} that holds in exact arithmetic: the supremum of $\kr$ on $[0,4]$ is bounded by finitely many
 values of the truncated series, which are what the run evaluates.
 \begin{proof}
 \uses{lem:K2-rho, lem:K2-series, lem:K2-lip, def:K2-tc}
@@ -4219,14 +4258,15 @@ Hence the supremum of $\kr$ on the cell is at most $\max(\kr(v),\kr(w))+\frac12L
 ends of the cell gives the claim.
 \end{proof}
 
-\begin{proposition}[value of the upper bound, under (H$_{\mathrm{fp}}$)]\label{prop:K2-Unum}
-\uses{def:risk, lem:K2-rho, lem:K2-series, lem:K2-conv}
+\begin{remark}[value of the upper bound: numerical evidence, under (H$_{\mathrm{fp}}$)]\label{prop:K2-Unum}
 Let $(b,S)=(0.30,0.21)$, so that the commitment happens at the latest at $t=0.84$. Assume that the evaluations of the series of Lemma~\ref{lem:K2-series} at the grid
-points are accurate within $10^{-9}$ (Remark~\ref{rem:K2-fp} and the proof below). Then $\sup_{v\in\R}\kr(v)\le0.747721$. Hence, by Lemma~\ref{lem:K2-conv}, $\VK_2\le0.7478$.
-\end{proposition}
-\noindent\textit{Role.} It is the numerical half of the upper bound of Proposition~\ref{prop:K2}.
-\begin{proof}
-\uses{lem:K2-cell, lem:K2-series, lem:K2-lip, lem:K2-tail, lem:K2-conv, lem:K2-rho}
+points are accurate within $10^{-9}$ (Remark~\ref{rem:K2-fp} and the derivation below). Then $\sup_{v\in\R}\kr(v)\le0.747721$. Hence, by Lemma~\ref{lem:K2-conv}, $\VK_2\le0.7478$.
+The assumption on the evaluations is part of (H$_{\mathrm{fp}}$) (Remark~\ref{prop:K2}), which is not proved: this remark is numerical evidence, not a result.
+\end{remark}
+\noindent\textit{Role.} It is the numerical half of the upper bound of Remark~\ref{prop:K2}.
+\paragraph{Derivation of Remark~\ref{prop:K2-Unum} under its assumption.}
+It uses Lemmas~\ref{lem:K2-rho}, \ref{lem:K2-lip}, \ref{lem:K2-conv}, \ref{lem:K2-series}, \ref{lem:K2-tail} and~\ref{lem:K2-cell}.
+
 \textit{Step 1: cells of $[0,4]$.} On a cell $[v,v+\delta_v]\subset[0,4]$, Lemma~\ref{lem:K2-cell} (from Lemmas~\ref{lem:K2-series} and~\ref{lem:K2-lip}) gives
 \[
 \sup_{[v,v+\delta_v]}\kr\ \le\ \max\big(\kr(v),\kr(v+\delta_v)\big)+(\text{remainders, }J=5000)+\frac{(2+16\sqrt S)\,\delta_v}{2},
@@ -4240,8 +4280,8 @@ grid maximum plus $10^{-4}$. It returns $\sup_{[0,4]}\kr\le0.747721$; the grid m
 \]
 
 \textit{Step 3: floating point.} Each value of $\kr$ combines three sums of $5000$ terms of size at most $10$; their rounding errors are below $10^{-11}$ (the
-verification estimated them below $10^{-12}$), and are covered by the margin $10^{-9}$ added to the remainders. By symmetry, $\sup_{v\in\R}\kr=\sup_{v\ge0}\kr\le0.747721$, and Lemma~\ref{lem:K2-conv} concludes.
-\end{proof}
+verification estimated them below $10^{-12}$), and are covered by the margin $10^{-9}$ added to the remainders. By symmetry, $\sup_{v\in\R}\kr=\sup_{v\ge0}\kr\le0.747721$, and Lemma~\ref{lem:K2-conv} concludes,
+under the assumption of Remark~\ref{prop:K2-Unum}.
 
 \noindent The pair $(b,S)=(0.30,0.21)$ is the best point of a coarse, non-certified scan of $b\in[0.24,0.36]$ and $S\in[0.14,0.25]$ with step $0.01$. Only this
 two-parameter family was explored; we do not know how much lower a policy that commits once can go.
@@ -4249,7 +4289,7 @@ two-parameter family was explored; we do not know how much lower a policy that c
 \subsection{What is not certified}\label{sec:K2-open}
 \begin{itemize}
 \item \textbf{The value $0.6373$.} It is the extrapolation $\varepsilon\to0$ of the batched Bayes values of the two-point prior, computed by a spectral solver without
-error bounds (Appendix~\ref{sec:K2-num}). It lies in the bracket of Proposition~\ref{prop:K2}. The certified values $\kL$ of the relaxation grow like $0.6373-2.1\varepsilon$, and a
+error bounds (Appendix~\ref{sec:K2-num}). It lies in the bracket of Remark~\ref{prop:K2}. The certified values $\kL$ of the relaxation grow like $0.6373-2.1\varepsilon$, and a
 Richardson extrapolation of $\kL$ is \emph{not} a bound. Halving $\varepsilon$ once more would raise the certified lower bound by about $0.0013$, at four times the cost.
 \item \textbf{A better upper bound.} The frequentist risk of the batched Bayes policy is $0.6389$ at its maximum (Table~\ref{tab:saddle}), which suggests
 $\Vb([-M,M]^2)\le0.64$ for moderate $M$. It is not certified, for three reasons. (i) The risk-to-go of a threshold policy jumps at the threshold, so the one-sided
@@ -4258,7 +4298,8 @@ $v$ needs a grid in $v$ with derivative bounds. (iii) On a box $[-M,M]^2$ with $
 batch must be replaced by a test as in $\kTC$, or by the screening of \SC. A smoothed (randomized) threshold, whose risk is computed together with bounds on
 $\partial_u^2$, is the natural route.
 \item \textbf{Interval arithmetic.} Both certified computations should be redone in interval arithmetic, to remove the hypothesis (H$_{\mathrm{fp}}$) of
-Proposition~\ref{prop:K2} and turn it into a machine-checkable statement (Remark~\ref{rem:K2-fp}).
+Remark~\ref{prop:K2} and turn its numerical evidence into a computer-assisted proof (Remark~\ref{rem:K2-fp}). Until then, the proved bounds on $\VK_2$
+are those of Theorem~\ref{thm:bounds}, $0.2256\le\VK_2\le4$.
 \end{itemize}
 
 \subsubsection*{Notation of this section}
@@ -4359,11 +4400,11 @@ before, numerically, as a ``modified Vogel's strategy'' \citep[Section~IV]{Kol16
 the reduction in Theorem~\ref{thm:u-upper}. The $K$-arm, gap-free form with variance equalization: source not known.
 \item \emph{Gaussian noise added to raise every variance to $\sbar^2$} (Definition~\ref{def:sc}, Stage~2): source not known.
 \item \emph{Block-revealing relaxation of the batched recursion, minorant scheme in exact arithmetic} (Proposition~\ref{prop:K2-relax},
-Definition~\ref{def:K2-inf}): source not known.
-\item \emph{Test then commit, for the two-arm upper bound} (Definition~\ref{def:K2-tc}, Proposition~\ref{prop:K2-Unum}): this is Vogel's threshold
+Definition~\ref{def:K2-inf}, Proposition~\ref{prop:K2-Lexact}): source not known.
+\item \emph{Test then commit, for the two-arm upper bound} (Definition~\ref{def:K2-tc}, Lemmas~\ref{lem:K2-cell} and~\ref{lem:K2-tail}): this is Vogel's threshold
 strategy, as described by \citet[Theorem~1]{KNS17} and \citet[Section~I, Theorem~1]{Kol16} (see also \citealp{Vog60}): use the two arms turn by
 turn until the difference of their total incomes exceeds $\alpha(DN)^{1/2}$, $\alpha\approx0.584$, then commit to the leader; it gives Vogel's
-upper bound $0.752$. Definition~\ref{def:K2-tc} adds a clock limit $S$, in continuous time, and Proposition~\ref{prop:K2-Unum} bounds the risk
+upper bound $0.752$. Definition~\ref{def:K2-tc} adds a clock limit $S$, in continuous time, and Lemmas~\ref{lem:K2-series} and~\ref{lem:K2-cell} bound the risk
 by series with explicit remainders. A sequential design for two arms is also \citet{Vog60a}; explore-then-commit for two Gaussian arms is studied
 in \citet{GKL16}.
 \item \emph{Fundamental inequality, joint convexity of $\kl$, one good arm at a uniform position with an optimized height}

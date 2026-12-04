@@ -1,8 +1,9 @@
 # META.toml of a paper (AGENTS.md, sections 5.1 and 5.6). Version 2: attribution correction (AGENTS.md 5.1).
+# Version 3: erratum E1 (the two-armed bounds that rest on floating-point computations become remarks).
 roadmap = "StochasticBandits"
 kind = "internal"
 directions = ["D19"]
 authors = ["claude-opus-5-5"]
-version = 2
+version = 3
 origin = "B"
 depends_on = []
