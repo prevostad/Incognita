@@ -6,6 +6,7 @@ Authors: Incognita contributors
 module
 
 public import Incognita.BatchedBandits.Consistency
+public import Incognita.BatchedBandits.ExampleLearners
 public import Incognita.BatchedBandits.KInf
 public import LMLExplore.Identification.Task.RealLaws
 
@@ -42,6 +43,14 @@ Further relations, in the namespace `Relations`:
   give `𝒦_inf(P, μ) = 0` iff `μ ≤ m(P)` and `μ < 1`.
 * `Relations.unitLaws_eq_image_unitIntervalLaws`: the laws on `[0, 1]` are LMLExplore's
   `unitIntervalLaws`.
+* `Relations.klBer_monotone_pinsker_of_kinf`: [INC-P006, Proposition `prop:kinf`], (iii) and (iv)
+  give three of the four claims of Lemma `lem:kl` (all but continuity).
+* `Relations.isConsistentAtBatchEnds_sequential_iff_of_iff_regret`: [INC-P006, Lemma
+  `lem:consist-regret`] implies the second claim of Theorem `thm:main`(iii).
+* `Relations.infoModel_strict_of_witnesses_infoModel`: [INC-P006, Proposition `prop:witnesses`(d)]
+  and the inclusions of Theorem `thm:main`(i) give its strictness.
+* `Relations.isConsistentAtBatchEnds_ucbAlg_of_ucb_sequential`: [INC-P006, Corollary `cor:ucb`]
+  and Theorem `thm:main`(ii) make `UCB` consistent at the batch ends of every grid on `𝒫`.
 
 Three former duplicates are deprecated aliases:
 `Relations.isBatched_seesRewardsUpTo_zero_of_isBatched_sequential_iff` of
@@ -351,7 +360,155 @@ lemma unitLaws_eq_image_unitIntervalLaws :
 @[deprecated (since := "2026-11-19")]
 alias klBer_le_dInf_unitLaws_of_klBer_le_kInfUpper := klBer_le_dInf_unitLaws
 
+/-- **Implication** [INC-P006, Proposition `prop:kinf`, (iii) and (iv), and Lemma `lem:kl`]:
+items (iii) and (iv), taken here as the hypotheses `h3` and `h4` in the form of the frozen
+statements `Incognita.Statements.P006.kinf_bounds` and `kinf_bernoulli`, give three of the four
+claims of
+`lem:kl` (frozen as `Incognita.Statements.P006.klBer_monotone_pinsker`), with the same constant and
+the same hypotheses `p ∈ [0, 1)`, `q ∈ [p, 1]`: `q ↦ kl(p, q)` is nondecreasing on `[p, 1]`,
+`kl(p, p) = 0` and `kl(p, q) ≥ 2 (q - p)²`. Item (iii) at the law `δ_p` (of mean `p`) gives the
+quadratic bound for `q < 1` and, through its upper bound `log ((1 - p) / (1 - p)) = 0`,
+`kl(p, p) = 0`; item (iv) writes `kl(p, ·)` on `[p, 1)` as `𝒦_inf(Ber(p), ·)`, nondecreasing as
+every `𝒦_inf(P, ·)` (`dInf_mono`); at `q = 1`, `kl(p, 1) = ∞`. The continuity claim does not
+follow. The paper and the frozen proofs go the other way (`lem:kl` is used to prove (iii) and
+(iv)); here the implication takes (iii) and (iv) as hypotheses, so it does not depend on their
+proofs. -/
+lemma klBer_monotone_pinsker_of_kinf
+    (h3 : ∀ {P : Measure ℝ}, P ∈ unitLaws → ∀ {μ : ℝ}, ∫ x, id x ∂P ≤ μ → μ < 1 →
+      ENNReal.ofReal (2 * (μ - ∫ x, id x ∂P) ^ 2) ≤ klBer (∫ x, id x ∂P) μ ∧
+        klBer (∫ x, id x ∂P) μ ≤ LMLExplore.Bandits.dInf unitLaws P μ ∧
+        LMLExplore.Bandits.dInf unitLaws P μ ≤
+          ENNReal.ofReal (Real.log ((1 - ∫ x, id x ∂P) / (1 - μ))) ∧
+        LMLExplore.Bandits.dInf unitLaws P μ ≠ ⊤)
+    (h4 : ∀ {p : I} {μ : ℝ}, (p : ℝ) ≤ μ → μ < 1 →
+      LMLExplore.Bandits.dInf unitLaws (bernoulliMeasure (1 : ℝ) 0 p) μ = klBer p μ)
+    {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) :
+    MonotoneOn (klBer p) (Set.Icc p 1) ∧ klBer p p = 0 ∧
+      ∀ q ∈ Set.Icc p 1, ENNReal.ofReal (2 * (q - p) ^ 2) ≤ klBer p q := by
+  have hP : Measure.dirac p ∈ unitLaws := dirac_mem_unitLaws ⟨hp0, hp1.le⟩
+  have hmean : ∫ x, id x ∂(Measure.dirac p) = p := by simp
+  have htop : klBer p 1 = ⊤ :=
+    (klBer_eq_top_iff ⟨hp0, hp1.le⟩ ⟨zero_le_one, le_rfl⟩).2 (Or.inr ⟨rfl, hp1.ne⟩)
+  have hself : klBer p p = 0 := by
+    have h := h3 hP hmean.le hp1
+    rw [hmean, div_self (sub_pos.2 hp1).ne', Real.log_one, ENNReal.ofReal_zero] at h
+    exact nonpos_iff_eq_zero.1 (h.2.1.trans h.2.2.1)
+  refine ⟨fun q₁ hq₁ q₂ hq₂ hq ↦ ?_, hself, fun q hq ↦ ?_⟩
+  · rcases hq₂.2.lt_or_eq with hq₂1 | rfl
+    · let p' : I := ⟨p, hp0, hp1.le⟩
+      have e₁ : klBer p q₁ = LMLExplore.Bandits.dInf unitLaws (bernoulliMeasure (1 : ℝ) 0 p') q₁ :=
+        (h4 (p := p') hq₁.1 (hq.trans_lt hq₂1)).symm
+      have e₂ : klBer p q₂ = LMLExplore.Bandits.dInf unitLaws (bernoulliMeasure (1 : ℝ) 0 p') q₂ :=
+        (h4 (p := p') (hq₁.1.trans hq) hq₂1).symm
+      rw [e₁, e₂]
+      exact dInf_mono _ _ hq
+    · rw [htop]
+      exact le_top
+  · rcases hq.2.lt_or_eq with hq1 | rfl
+    · have h := (h3 hP (hmean.le.trans hq.1) hq1).1
+      rwa [hmean] at h
+    · rw [htop]
+      exact le_top
+
 end KInf
+
+section Consistency
+
+variable {α : Type*} [Fintype α] [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α]
+
+omit [MeasurableSingletonClass α] in
+/-- **Implication** [INC-P006, Lemma `lem:consist-regret` and Theorem `thm:main`(iii), second
+claim]: the lemma, taken here as the hypothesis `hreg` in the form of the frozen statement
+`Incognita.Statements.P006.isConsistentAtBatchEnds_iff_regret`, gives the frozen statement
+`Incognita.Statements.P006.isConsistentAtBatchEnds_sequential_iff` with the same hypotheses: on
+`𝖲_s` the batch ends are `t ℓ = ℓ + (s - 1)` for `ℓ ≥ 1`, so the regret criterion along the batch
+ends is LMLExplore's regret criterion `IsConsistent` [LS, Definition 16.1] along a shift of `ℕ`.
+The hypothesis `K ≥ 2` is not used. The frozen proof of (iii) goes through the counts directly. -/
+@[nolint unusedArguments]
+lemma isConsistentAtBatchEnds_sequential_iff_of_iff_regret
+    (hreg : ∀ {E : Set (Kernel α ℝ)}, E ⊆ unitBandits α → ∀ (g : Grid (Fintype.card α))
+      (alg : Algorithm Unit α ℝ), IsConsistentAtBatchEnds alg g E ↔
+        ∀ ν ∈ E, ∀ [IsMarkovKernel ν], ∀ p : ℝ, 0 < p →
+          Tendsto (fun ℓ : ℕ ↦ (∫ ω, regret ν IT.action (g.t ℓ) ω
+            ∂(trajMeasure alg (Environment.bandit ν))) / (g.t ℓ : ℝ) ^ p) atTop (𝓝 0))
+    (_hK : 2 ≤ Fintype.card α) {s : ℕ} (hs : max 2 (Fintype.card α) ≤ s)
+    {E : Set (Kernel α ℝ)} (hE : E ⊆ unitBandits α) (alg : Algorithm Unit α ℝ) :
+    IsConsistentAtBatchEnds alg (Grid.sequential s hs) E ↔
+      LMLExplore.Bandits.IsConsistent alg E := by
+  -- along the ends of `𝖲_s`, a sequence tends to `0` iff it does along `ℕ`
+  have key : ∀ f : ℕ → ℝ, Tendsto (fun ℓ ↦ f ((Grid.sequential s hs).t ℓ)) atTop (𝓝 0) ↔
+      Tendsto f atTop (𝓝 0) := by
+    intro f
+    rw [← Filter.tendsto_add_atTop_iff_nat (f := f) (s - 1)]
+    refine tendsto_congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with ℓ hℓ
+    rw [Grid.sequential_t hℓ, show s + ℓ - 1 = ℓ + (s - 1) by omega]
+  rw [hreg hE, LMLExplore.Bandits.isConsistent_def]
+  exact forall₂_congr fun ν _ ↦ forall_congr' fun _ ↦ forall₂_congr fun p _ ↦
+    key fun n ↦ (∫ ω, regret ν IT.action n ω ∂(trajMeasure alg (Environment.bandit ν))) /
+      (n : ℝ) ^ p
+
+variable [Nonempty α]
+
+/-- **Implication** [INC-P006, Corollary `cor:ucb` and Theorem `thm:main`(ii), second claim]: the
+corollary and (ii), taken here as the hypotheses `hucb` and `hfiner` in the form of the frozen
+statements `Incognita.Statements.P006.ucb_sequential` and `isConsistentAtBatchEnds_of_isFiner`,
+make `UCB` consistent at the batch ends of **every** grid on `𝒫`, since `𝖲_K` is finer than every
+grid (`t 1 ≥ K`, `Grid.sequential_isFiner`). `UCB` stays batched on `𝖲_K` only: this does not
+answer the question left open after `cor:ucb` (a learner batched on a grid with batches of size
+larger than one, consistent at its batch ends on `𝒫`). Same hypotheses as the corollary. -/
+lemma isConsistentAtBatchEnds_ucbAlg_of_ucb_sequential
+    (hucb : ∀ (hK : 2 ≤ Fintype.card α) (e : Fin (Fintype.card α) ≃ α),
+      IsBatched (ucbAlg e) (Grid.sequential (Fintype.card α) (max_le hK le_rfl)) ∧
+        IsConsistentAtBatchEnds (ucbAlg e) (Grid.sequential (Fintype.card α) (max_le hK le_rfl))
+          (unitBandits α))
+    (hfiner : 2 ≤ Fintype.card α → ∀ {g g' : Grid (Fintype.card α)}, g.IsFiner g' →
+      ∀ {E : Set (Kernel α ℝ)}, E ⊆ unitBandits α → ∀ {alg : Algorithm Unit α ℝ},
+        IsConsistentAtBatchEnds alg g E → IsConsistentAtBatchEnds alg g' E)
+    (hK : 2 ≤ Fintype.card α) (e : Fin (Fintype.card α) ≃ α) (g : Grid (Fintype.card α)) :
+    IsConsistentAtBatchEnds (ucbAlg e) g (unitBandits α) :=
+  hfiner hK (Grid.sequential_isFiner g.card_le_t_one) subset_rfl (hucb hK e).2
+
+end Consistency
+
+section Witnesses
+
+variable {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
+
+/-- **Implication** [INC-P006, Proposition `prop:witnesses`(d) and Theorem `thm:main`(i)]: the
+witnesses of (d), taken here as the hypothesis `hd` in the form of the frozen statement
+`Incognita.Statements.P006.witnesses_infoModel`, and the inclusions `𝓜_k ⊆ 𝓜_k'`, the hypothesis
+`hmono` in the form of `Incognita.Statements.P006.infoModel_mono`, give the strictness of (i),
+the frozen statement `Incognita.Statements.P006.infoModel_strict`, with the same hypotheses: for
+`k < k'`, `k = m` is finite, and `Par^{(m)}` is in `𝓜_{m+1} ⊆ 𝓜_k'` and not in `𝓜_m`. The frozen
+proof of (i) already uses `Par^{(m)}` (`exists_infoModel_and_not_infoModel`); here the implication
+takes (d) as a hypothesis, so it does not depend on how (d) is proved. -/
+lemma infoModel_strict_of_witnesses_infoModel
+    (hd : ∀ [DecidableEq α] [Nonempty α] (hK : 2 ≤ Fintype.card α)
+      (e : Fin (Fintype.card α) ≃ α),
+      InfoModel 0 (fun g : Grid (Fintype.card α) ↦ frozenLeaderAlg e g) ∧
+        (∀ c : α, InfoModel 0 (fun _ : Grid (Fintype.card α) ↦
+          (Algorithm.const (Measure.dirac c) : Algorithm Unit α ℝ))) ∧
+        ∀ k : ℕ,
+          InfoModel ((k + 1 : ℕ) : ℕ∞) (fun g : Grid (Fintype.card α) ↦
+            (parityAlg k (e ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hK⟩)
+              (e ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two hK⟩) g : Algorithm Unit α ℝ)) ∧
+          ¬ InfoModel (k : ℕ∞) (fun g : Grid (Fintype.card α) ↦
+            (parityAlg k (e ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hK⟩)
+              (e ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two hK⟩) g : Algorithm Unit α ℝ)))
+    (hmono : 2 ≤ Fintype.card α → ∀ {k k' : ℕ∞}, k ≤ k' →
+      ∀ π : Grid (Fintype.card α) → Algorithm Unit α ℝ, InfoModel k π → InfoModel k' π)
+    (hK : 2 ≤ Fintype.card α) {k k' : ℕ∞} (hkk' : k < k') :
+    ∃ π : Grid (Fintype.card α) → Algorithm Unit α ℝ, InfoModel k' π ∧ ¬ InfoModel k π := by
+  classical
+  have : Nonempty α := Fintype.card_pos_iff.mp (by omega)
+  obtain ⟨m, rfl⟩ := ENat.ne_top_iff_exists.mp hkk'.ne_top
+  obtain ⟨h1, h2⟩ := (hd hK (Fintype.equivFin α).symm).2.2 m
+  refine ⟨_, hmono hK ?_ _ h1, h2⟩
+  rw [Nat.cast_add, Nat.cast_one]
+  exact Order.add_one_le_of_lt hkk'
+
+end Witnesses
 
 end Relations
 
