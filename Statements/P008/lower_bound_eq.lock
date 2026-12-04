@@ -1,0 +1,35 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P008.lower_bound_eq
+sha256 32334f164cf0099f6d8dd9ec4f2becf92133f7aba0d7625f432005327717d691
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.TransferBandits.DriftBound
+constant def Incognita.TransferBandits.IsConsistentOn
+constant inductive Incognita.TransferBandits.IsSizeRule
+constant def Incognita.TransferBandits.IsSourceStrategy
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceSpace
+constant inductive Incognita.TransferBandits.TransferAlgorithm
+constant def Incognita.TransferBandits.TwoSidedDriftBound
+constant def Incognita.TransferBandits.bestMean
+constant def Incognita.TransferBandits.boxRestrict
+constant def Incognita.TransferBandits.boxSigma
+constant def Incognita.TransferBandits.gameMeasure
+constant def Incognita.TransferBandits.meanBand
+constant def Incognita.TransferBandits.oneSidedMeanBand
+constant def Incognita.TransferBandits.onlineCount
+constant def Incognita.TransferBandits.onlineKernel
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.sourceLaw
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.TransferBandits.stepKernel
+constant def Incognita.TransferBandits.strictMeanBand
+constant def Incognita.TransferBandits.strictOneSidedMeanBand
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.Statements.P008.lower_bound_eq
+constant constructor Incognita.TransferBandits.IsSizeRule.mk
+constant constructor Incognita.TransferBandits.TransferAlgorithm.mk
+constant def Incognita.TransferBandits.TransferAlgorithm.policy
+constant def Incognita.TransferBandits.onlineKernel._f
+constant def Incognita.TransferBandits.onlineKernel.match_1
+constant theorem Incognita.TransferBandits.stepKernel._proof_1

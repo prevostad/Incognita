@@ -107,6 +107,7 @@ public import Incognita.P007.Constant
 public import Incognita.P007.GravesLai
 public import Incognita.P007.UCB
 public import Incognita.P007.Witnesses
+public import Incognita.P008.Witnesses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
 public import Incognita.StochasticBandits.LimitGame
@@ -116,6 +117,7 @@ public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.UCB
 public import Incognita.TransferBandits.Checks
 public import Incognita.TransferBandits.Consistency
+public import Incognita.TransferBandits.DriftSets
 public import Incognita.TransferBandits.Examples
 public import Incognita.TransferBandits.LMLHistory
 public import Incognita.TransferBandits.LawDrift
