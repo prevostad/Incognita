@@ -6,6 +6,7 @@ Authors: Incognita contributors
 module
 
 public import Incognita.TransferBandits.LawDriftChecks
+public import Incognita.TransferBandits.LawDriftCompact
 public import Incognita.P003.SourceIgnoring
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P002
@@ -681,5 +682,185 @@ lemma tv_strict_gain_self_satisfiable :
   · rw [nu5_apply]; simp [mix5, Measure.dirac_apply' _ (measurableSet_singleton _)]
   · rw [nu5_apply]; simp [mix5, Measure.dirac_apply' _ (measurableSet_singleton _)]
 
+/-! ### The instance of the lemmas on the simplex
+
+The support `S3 = {0, 1/2, 1}`, the mean gap as `d`, every law `δ_0`, the drift bound `l = 1`, the
+level `μ = 1/2` (`m(δ_0) = 0 < 1/2 < 1 = x_max`) and `c = 0`. -/
+
+/-- The law `δ_0` on `S3`. -/
+noncomputable abbrev delta3 : S3 → ℝ := Pi.single zero3 1
+
+lemma delta3_mem : delta3 ∈ probVecs S3 := single_mem_probVecs _
+
+lemma vecMean_delta3 : vecMean delta3 = 0 := by
+  rw [vecMean_single]; simp
+
+lemma half_lt_max3 : (1 / 2 : ℝ) < S3.max' S3_nonempty :=
+  lt_of_lt_of_le (by norm_num) (S3.le_max' 1 (by simp))
+
+lemma meanClass3 : IsTestClass (meanClass S3) := meanClass_isTestClass S3_subset
+
+/-- Hypotheses of `ipm_pseudometric` (lem:ipm (a)). -/
+lemma ipm_pseudometric_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)) (q q' r : S → ℝ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ IsTestClass 𝓕 ∧
+      q ∈ probVecs S ∧ q' ∈ probVecs S ∧ r ∈ probVecs S :=
+  ⟨S3, meanClass S3, delta3, delta3, delta3, S3_subset, S3_card, meanClass3, delta3_mem,
+    delta3_mem, delta3_mem⟩
+
+/-- Hypotheses of `ipm_convex` (lem:ipm (b)). -/
+lemma ipm_convex_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)) (q q' r r' : S → ℝ) (τ : ℝ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ IsTestClass 𝓕 ∧
+      q ∈ probVecs S ∧ q' ∈ probVecs S ∧ r ∈ probVecs S ∧ r' ∈ probVecs S ∧
+      τ ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨S3, meanClass S3, delta3, delta3, delta3, delta3, 0, S3_subset, S3_card, meanClass3,
+    delta3_mem, delta3_mem, delta3_mem, delta3_mem, by norm_num⟩
+
+/-- Hypotheses of `ipm_tv` (lem:ipm (c)). -/
+lemma ipm_tv_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)) (q q' : S → ℝ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ IsTestClass 𝓕 ∧
+      q ∈ probVecs S ∧ q' ∈ probVecs S :=
+  ⟨S3, meanClass S3, delta3, delta3, S3_subset, S3_card, meanClass3, delta3_mem, delta3_mem⟩
+
+/-- Hypotheses of `ipm_continuous` (lem:ipm (d)). -/
+lemma ipm_continuous_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ IsTestClass 𝓕 :=
+  ⟨S3, meanClass S3, S3_subset, S3_card, meanClass3⟩
+
+/-- The increasing enumeration `0 < 1` of `S01`. -/
+noncomputable def enum01 : Fin 2 → S01 := ![zero01, one01]
+
+/-- Hypotheses of `ipm_order_abel` (lem:ipm-order, Abel identity). -/
+lemma ipm_order_abel_satisfiable :
+    ∃ (S : Finset ℝ) (M : ℕ) (e : Fin (M + 1) → S) (q q' : S → ℝ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ StrictMono (fun i ↦ (e i : ℝ)) ∧
+      Function.Surjective e ∧ q ∈ probVecs S ∧ q' ∈ probVecs S := by
+  refine ⟨S01, 1, enum01, Pi.single zero01 1, Pi.single zero01 1, S01_subset, S01_card, ?_, ?_,
+    single_mem_probVecs _, single_mem_probVecs _⟩
+  · refine Fin.strictMono_iff_lt_succ.mpr fun i ↦ ?_
+    fin_cases i
+    simp [enum01]
+  · rintro ⟨y, hy⟩
+    simp only [S01, Finset.mem_insert, Finset.mem_singleton] at hy
+    rcases hy with rfl | rfl
+    · exact ⟨0, rfl⟩
+    · exact ⟨1, rfl⟩
+
+/-- Hypotheses of `ipm_order` (lem:ipm-order, order) and of `lsc_vecKL` (lem:lsc (a)). -/
+lemma ipm_order_satisfiable :
+    ∃ S : Finset ℝ, (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card :=
+  ⟨S3, S3_subset, S3_card⟩
+
+/-- Hypotheses of `lsc_vecKL` (lem:lsc (a)). -/
+lemma lsc_vecKL_satisfiable :
+    ∃ S : Finset ℝ, (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card :=
+  ipm_order_satisfiable
+
+/-- Hypotheses of `lsc_inf` (lem:lsc (b)): `𝒳 = 𝒵 = Unit` and `h = 0`. -/
+lemma lsc_inf_satisfiable :
+    ∃ h : Unit × Unit → EReal, LowerSemicontinuous h ∧ ∀ p, h p ≠ ⊥ :=
+  ⟨fun _ ↦ 0, lowerSemicontinuous_const, fun _ ↦ EReal.zero_ne_bot⟩
+
+/-- [INC-P002, lem:lsc (b)] as printed, without `𝒵` nonempty, is false (errata `E1`): over the
+empty space `𝒵` the infimum is `∞` and no point attains it. (Not named `lsc_inf_false`: the frozen
+`Incognita.Statements.P002.lsc_inf` carries the hypothesis `[Nonempty Z]` and is not refuted.) -/
+lemma lsc_inf_empty_fails :
+    ¬ ∀ h : Unit × Empty → EReal, LowerSemicontinuous h → (∀ p, h p ≠ ⊥) →
+      ∀ θ : Unit, ∃ z : Empty, h (θ, z) = ⨅ z' : Empty, h (θ, z') := fun H ↦
+  (H (fun _ ↦ 0) lowerSemicontinuous_const (fun _ ↦ EReal.zero_ne_bot) ()).elim
+    fun z _ ↦ z.elim
+
+/-- Hypotheses of `projection` (lem:projection, binding case): `ρ = δ_0`, `ℓ = 1/2`. -/
+lemma projection_satisfiable :
+    ∃ (S : Finset ℝ) (hSne : S.Nonempty) (ρ : S → ℝ) (ℓ : ℝ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ ρ ∈ probVecs S ∧ vecMean ρ < ℓ ∧
+      ℓ < S.max' hSne :=
+  ⟨S3, S3_nonempty, delta3, 1 / 2, S3_subset, S3_card, delta3_mem,
+    by rw [vecMean_delta3]; norm_num, half_lt_max3⟩
+
+/-- Hypotheses of `projection_of_le` (lem:projection, case `ℓ ≤ m(ρ)`): `ρ = δ_0`, `ℓ = 0`. -/
+lemma projection_of_le_satisfiable :
+    ∃ (S : Finset ℝ) (ρ : S → ℝ) (ℓ : ℝ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ ρ ∈ probVecs S ∧ ℓ ≤ vecMean ρ :=
+  ⟨S3, delta3, 0, S3_subset, S3_card, delta3_mem, by rw [vecMean_delta3]⟩
+
+/-- Hypotheses of `lr_order` (lem:lr): `P = Q = δ_0`. -/
+lemma lr_order_satisfiable :
+    ∃ (S : Finset ℝ) (P Q : S → ℝ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ P ∈ probVecs S ∧ Q ∈ probVecs S ∧
+      ∀ y y' : S, (y : ℝ) < y' → P y' * Q y ≤ P y * Q y' :=
+  ⟨S3, delta3, delta3, S3_subset, S3_card, delta3_mem, delta3_mem,
+    fun _ _ _ ↦ (mul_comm _ _).le⟩
+
+/-- Hypotheses of `programme_attained` (lem:J (a), (b)), `programme_concave` (lem:J (c)) and
+`programme_tendsto_zero` (lem:J-zero). -/
+lemma programme_attained_satisfiable :
+    ∃ (S : Finset ℝ) (hSne : S.Nonempty) (𝓕 : Set (S → ℝ)) (l : ℝ) (r r' : S → ℝ) (μ c : ℝ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ IsTestClass 𝓕 ∧ 0 < l ∧
+      r ∈ probVecs S ∧ r' ∈ probVecs S ∧ vecMean r < μ ∧ μ < S.max' hSne ∧ 0 ≤ c :=
+  ⟨S3, S3_nonempty, meanClass S3, 1, delta3, delta3, 1 / 2, 0, S3_subset, S3_card, meanClass3,
+    one_pos, delta3_mem, delta3_mem, by rw [vecMean_delta3]; norm_num, half_lt_max3, le_rfl⟩
+
+/-- Hypotheses of `programme_concave` (lem:J (c)). -/
+lemma programme_concave_satisfiable :
+    ∃ (S : Finset ℝ) (hSne : S.Nonempty) (𝓕 : Set (S → ℝ)) (l : ℝ) (r r' : S → ℝ) (μ c : ℝ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ IsTestClass 𝓕 ∧ 0 < l ∧
+      r ∈ probVecs S ∧ r' ∈ probVecs S ∧ vecMean r < μ ∧ μ < S.max' hSne ∧ 0 ≤ c :=
+  programme_attained_satisfiable
+
+/-- Hypotheses of `programme_tendsto_zero` (lem:J-zero). -/
+lemma programme_tendsto_zero_satisfiable :
+    ∃ (S : Finset ℝ) (hSne : S.Nonempty) (𝓕 : Set (S → ℝ)) (l : ℝ) (r r' : S → ℝ) (μ c : ℝ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ IsTestClass 𝓕 ∧ 0 < l ∧
+      r ∈ probVecs S ∧ r' ∈ probVecs S ∧ vecMean r < μ ∧ μ < S.max' hSne ∧ 0 ≤ c :=
+  programme_attained_satisfiable
+
+/-- On `S3`, `J(2, 0; 1/2) ≥ 2 K_S(δ_0, 1/2) = 2 log 2 ≥ 1` for the instance `nu3`. -/
+lemma one_le_programme3 :
+    1 ≤ programme (meanClass S3) ((fun _ : Bool ↦ (1 : ℝ)) false) (lawVec S3 (nu3 false))
+      (lawVec S3 (nu3 false)) (bestMean nu3) 2 0 := by
+  refine le_trans ?_ ((le_add_self).trans (programme_add_mul_vecKs_le (meanClass S3) _ _ _ _
+    le_rfl (by norm_num : (0 : ℝ) ≤ 2) 0))
+  rw [lawVec_nu3_false, bestMean_nu3,
+    vecKs_single_zero S3_le (y₁ := one3) rfl rfl (by norm_num) (by norm_num), sub_zero,
+    ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_one]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have h : (1 : ℝ) / (1 - 1 / 2 / 1) = 2 := by norm_num
+  rw [h]
+  linarith [Real.log_two_gt_d9]
+
+/-- Hypotheses of `criterion_point` (lem:criterion-point): the instance `nu3` with `L ≡ 1`, the
+mean gap, `c = 0` and `x₀ = 2`. -/
+lemma criterion_point_satisfiable :
+    ∃ (S : Finset ℝ) (hSne : S.Nonempty) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (a : Bool)
+      (𝓕 : Set (S → ℝ)) (c x₀ : ℝ),
+      2 ≤ Fintype.card Bool ∧ (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ (∀ k, 0 < L k) ∧
+      ν ∈ supportBandits S Bool ∧ ν' ∈ supportBandits S Bool ∧ (ν a)[id] < bestMean ν ∧
+      bestMean ν < S.max' hSne ∧ IsTestClass 𝓕 ∧ 0 ≤ c ∧ 0 < x₀ ∧
+      1 ≤ programme 𝓕 (L a) (lawVec S (ν a)) (lawVec S (ν' a)) (bestMean ν) x₀ c :=
+  ⟨S3, S3_nonempty, fun _ ↦ 1, nu3, nu3, false, meanClass S3, 0, 2, card_bool, S3_subset,
+    S3_card, fun _ ↦ one_pos, nu3_mem, nu3_mem, false_suboptimal3, bestMean_lt_max3, meanClass3,
+    le_rfl, two_pos, one_le_programme3⟩
+
+/-- Hypotheses of `kl_lower` (lem:kl-lower): `p = p̃ = 1/2`. -/
+lemma kl_lower_satisfiable :
+    ∃ p p' : ℝ, p ∈ Set.Icc (0 : ℝ) 1 ∧ p' ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨1 / 2, 1 / 2, by norm_num, by norm_num⟩
+
+/-- Hypotheses of `weak_duality` (lem:weak-duality): `x = c = 1`, `μ = 0`, `λ = σ = 0`,
+`g = id` (the function of the mean gap), `ζ = ζ' = 1`, so `φ = φ' = 1`. -/
+lemma weak_duality_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)) (l : ℝ) (r r' : S → ℝ) (x c lam σ : ℝ) (g : S → ℝ)
+      (ζ ζ' : ℝ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ IsTestClass 𝓕 ∧ 0 < l ∧
+      r ∈ probVecs S ∧ r' ∈ probVecs S ∧ 0 < x ∧ 0 < c ∧ 0 ≤ lam ∧ 0 ≤ σ ∧
+      g ∈ convexHull ℝ (𝓕 ∪ (fun f ↦ 1 - f) '' 𝓕) ∧
+      (∀ y : S, 0 < (σ * g y - lam * y) / x + ζ) ∧ (∀ y : S, 0 < ζ' - σ * g y / c) := by
+  refine ⟨S3, meanClass S3, 1, delta3, delta3, 1, 1, 0, 0, fun y ↦ (y : ℝ), 1, 1, S3_subset,
+    S3_card, meanClass3, one_pos, delta3_mem, delta3_mem, one_pos, one_pos, le_rfl, le_rfl,
+    subset_convexHull ℝ _ (Or.inl rfl), fun _ ↦ by norm_num, fun _ ↦ by norm_num⟩
 
 end Incognita.P002
