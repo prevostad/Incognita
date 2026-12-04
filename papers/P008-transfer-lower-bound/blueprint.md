@@ -11,8 +11,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:drift | definition | `Incognita.TransferBandits.meanBand` (`𝒫_L`, reused from P003); new in `Incognita/TransferBandits/DriftSets.lean`: `strictMeanBand` (`𝒫^<_L`), `oneSidedMeanBand` (`𝒫^+_L`), `strictOneSidedMeanBand` (`𝒫^{+,<}_L`) | `strictMeanBand` uses `TwoSidedDriftBound` and `strictOneSidedMeanBand` uses `DriftBound` from P003 |
 | def:class | definition | `Incognita.TransferBandits.IsConsistentOn` | new in `Incognita/TransferBandits/DriftSets.lean`; `IsConsistentOn (meanBand L) π` is definitionally equal to P003's `IsConsistent L π` |
 | def:prior-game | definition | `Incognita.TransferBandits.PriorStrategy`, `PriorStrategy.state`, `PriorStrategy.counts` | reused from P003 |
-| thm:main | frozen | (i) `Incognita.Statements.P008.lower_bound_lt`; (ii) `Incognita.Statements.P008.lower_bound_gt`; (iii) `Incognita.Statements.P008.lower_bound_eq` | |
-| prop:fixed | frozen | `Incognita.Statements.P008.change_of_measure` | |
+| thm:main | frozen | (i) `Incognita.Statements.P008.lower_bound_lt`; (ii) `Incognita.Statements.P008.lower_bound_gt`; (iii) `Incognita.Statements.P008.lower_bound_eq` | (ii) and (iii) proved by `Incognita.P008.lower_bound_gt` and `Incognita.P008.lower_bound_eq` (`Incognita/P008/LowerBound.lean`), through `le_liminf_of_forall_eventually` (the limits in `T`, then in `α = ε = δ`); (i) open |
+| prop:fixed | frozen | `Incognita.Statements.P008.change_of_measure` | proved by `Incognita.P008.change_of_measure` (`Incognita/P008/ChangeOfMeasure.lean`), from `Incognita.P003.fundamental_inequality` with `Z = N_a(T) / T` and `lem:kl` |
 | cor:concentration | frozen | `Incognita.Statements.P008.lower_bound_concentrated` | |
 | cor:source | frozen | (i) `Incognita.Statements.P008.source_lower_bound_le`; (ii) `Incognita.Statements.P008.source_lower_bound_gt` | Theorem 2 of [PMRM26] in the setting of P003 |
 | lem:classes | frozen | `Incognita.Statements.P008.drift_classes` | marked as a main contribution (reduction from two-sided to one-sided drift) proved by `Incognita.P008.drift_classes` (`Incognita/P008/Classes.lean`), with `strictMeanBand_subset_meanBand`, `strictMeanBand_subset_strictOneSidedMeanBand`, `isConsistentOn_anti`, `ofAlgorithm_isConsistentOn_unitBandits` |
@@ -20,12 +20,12 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | cite:INC-P003-lem:prior-game | cited | `Incognita.P003.constSize_isSizeRule`, `Incognita.P003.priorCounts_isSizeRule` | proved in P003 |
 | cite:INC-P003-prop:witness | cited | `Incognita.P003.ofAlgorithm_isConsistent`, `Incognita.P003.ucb_isConsistentOnUnit`, `Incognita.P003.exists_isConsistent` | proved in P003 |
 | cite:INC-P006-prop:kinf | cited | `Incognita.BatchedBandits.dInf_unitLaws_eq_top_of_one_le`, `dInf_unitLaws_eq_zero_of_lt_integral`, `klBer_le_dInf_unitLaws`, `dInf_unitLaws_le_ofReal_log`, `dInf_unitLaws_bernoulliMeasure` | proved in P006 |
-| lem:kl | lemma | (frozen in the next statements pull request of P008) | not frozen in the first statements pull request (size) |
-| lem:window | lemma | (frozen in the next statements pull request of P008) | not frozen in the first statements pull request (size) |
-| lem:alternative | lemma | (frozen in the next statements pull request of P008) | not frozen in the first statements pull request (size) |
-| lem:rate | lemma | (frozen in the next statements pull request of P008) | not frozen in the first statements pull request (size) |
-| lem:constants | lemma | (frozen in the next statements pull request of P008) | not frozen in the first statements pull request (size) |
-| lem:one-horizon | lemma | (frozen in the next statements pull request of P008) | not frozen in the first statements pull request (size) |
+| lem:kl | lemma | `Incognita.P008.ereal_mul_log_sub_log_two_le_klBer` (proved; frozen statement in the next statements pull request of P008) | not frozen in the first statements pull request (size); proved in `EReal`, `ln (1 / 0) = ∞` as `ENNReal.log 0⁻¹ = ⊤` |
+| lem:window | lemma | `Incognita.P008.exists_window` (proved; frozen statement in the next statements pull request of P008) | not frozen in the first statements pull request (size); `Incognita/P008/Alternative.lean`: the mixture by `Incognita.BatchedBandits.mix_mem_unitLaws`, its divergence by `Incognita.klDiv_mix_le` |
+| lem:alternative | lemma | `Incognita.P008.exists_alternative` (proved; frozen statement in the next statements pull request of P008) | not frozen in the first statements pull request (size); (b) is stated as `μ⋆ < m(ν₂_a)` and `m(ν₂_k) < m(ν₂_a)` for `k ≠ a`; helpers `exists_update`, `mem_of_update`, `mem_unitBandits_of_mem` |
+| lem:rate | lemma | `Incognita.P008.tendsto_integral_onlineCount_div` (first claim), `Incognita.P008.eventually_log_div_sum_ge` (second claim) (proved; frozen statement in the next statements pull request of P008) | not frozen in the first statements pull request (size); the second claim in `EReal`, with `ENNReal.log (T / S)` as in `prop:fixed`, for every `c > 0` |
+| lem:constants | lemma | `Incognita.P008.constants` (proved; frozen statement in the next statements pull request of P008) | not frozen in the first statements pull request (size) |
+| lem:one-horizon | lemma | `Incognita.P008.one_horizon` (proved in the form of the notes; frozen statement in the next statements pull request of P008) | not frozen in the first statements pull request (size); proved multiplied by `ln T`, with the source term on the right: eventually `(1 - p_T)(1 - α) ln T - ln 2 ≤ E_{ν'}[N'^{(T)}_a] κ' + E[N_a(T)] (𝒦_a + ε)` in real numbers, which gives (eq:one-horizon-2) after division by `(𝒦_a + ε) ln T`; `p_T → 0` is `tendsto_integral_onlineCount_div` |
 | lem:positive-part | lemma | (frozen in the next statements pull request of P008) | not frozen in the first statements pull request (size) |
 
 ## Modelling decisions
