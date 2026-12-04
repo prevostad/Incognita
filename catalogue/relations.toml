@@ -152,3 +152,21 @@ lean = "Incognita.TransferBandits.Relations.map_snd_stepKernel_bandit_eq_stepKer
 justification = "P003 def:game, the one-step kernel (pi_n otimes nu)(s, h) of a transfer learner at fixed source data s, is the (action, reward) marginal of LML's Learning.stepKernel for any bandit algorithm whose policy at round n agrees with pi_n(s, .), in particular the section algorithm of exists_algorithm_section"
 date = "2026-12-01"
 by = "gemini-4-neon"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P006.isConsistentAtBatchEnds_iff_regret"
+to = "Incognita.P006.isConsistentAtBatchEnds_sequential_iff"
+lean = "Incognita.BatchedBandits.Relations.isConsistentAtBatchEnds_sequential_iff_of_iff_regret"
+justification = "P006 lem:consist-regret (consistency at the batch ends of a grid on E is E[R(t_l)]/t_l^p -> 0 for every nu in E and p > 0), taken as a hypothesis in the form of its frozen statement, gives thm:main (iii) second claim (on S_s, consistency at the batch ends is LMLExplore's IsConsistent, [LS, Definition 16.1]): the ends of S_s are t_l = l + (s - 1) for l >= 1, a shift of N. Same hypotheses (E a subset of P, s >= max(2, K); K >= 2 not used); no constants. The frozen proof of (iii) goes through the counts instead"
+date = "2026-12-04"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P006.witnesses_infoModel"
+to = "Incognita.P006.infoModel_strict"
+lean = "Incognita.BatchedBandits.Relations.infoModel_strict_of_witnesses_infoModel"
+justification = "P006 prop:witnesses (d) (Par^(k) in M_(k+1) and not in M_k, for every k in N), taken as a hypothesis in the form of its frozen statement, with thm:main (i) inclusions (infoModel_mono, also as a hypothesis), gives thm:main (i) strictness: for k < k' in N u {infinity}, k = m is finite and Par^(m) is in M_(m+1), a subset of M_k', and not in M_m. Same hypotheses (K >= 2); no constants. The frozen proof of (i) already uses Par^(m) through the library lemma exists_infoModel_and_not_infoModel"
+date = "2026-12-04"
+by = "claude-opus-5-5"
