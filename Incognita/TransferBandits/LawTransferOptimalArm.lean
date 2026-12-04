@@ -197,4 +197,67 @@ lemma sum_measure_statIndex_le_le [Nonempty α] (hS : ∀ y ∈ S, y ∈ Set.Icc
       (ENNReal.ofReal_natCast _).symm
     _ ≤ ENNReal.ofReal (Real.exp Λ) := ENNReal.ofReal_le_ofReal (card_explorationRate_le Λ T)
 
+omit [MeasurableSingletonClass α] [IsMarkovKernel ν] [IsProbabilityMeasure P] in
+/-- **The optimal arm, the sum over the rounds** [INC-P002, proof of lem:optimal-arm, Step 3, with
+lem:delta]: for `T ≥ 3`,
+`∑_{t < T} ∑_{m ≤ t} (m + 1)^k exp (-(δ_t - Λ - 1 + m κ)) ≤ e^{Λ + 1} (2 + log log T) C₂`, with
+`C₂ = ∑_m (m + 1)^k e^{-m κ}` (the term `t = 0` of `∑_t e^{-δ_t}` is at most `1`). -/
+lemma sum_sum_exp_neg_explorationRate_le {T : ℕ} (hT : 3 ≤ T) (k : ℕ) (Λ κ : ℝ) :
+    ∑ t ∈ range T, ∑ m ∈ range (t + 1), ((m : ℝ≥0∞) + 1) ^ k *
+      ENNReal.ofReal (Real.exp (-(explorationRate t - Λ - 1 + m * κ))) ≤
+    ENNReal.ofReal (Real.exp (Λ + 1)) * ENNReal.ofReal (2 + Real.log (Real.log T)) *
+      ∑' m : ℕ, ((m : ℝ≥0∞) + 1) ^ k * ENNReal.ofReal (Real.exp (-(m * κ))) := by
+  set C := ∑' m : ℕ, ((m : ℝ≥0∞) + 1) ^ k * ENNReal.ofReal (Real.exp (-(m * κ))) with hC
+  have hsplit (t m : ℕ) : ((m : ℝ≥0∞) + 1) ^ k *
+      ENNReal.ofReal (Real.exp (-(explorationRate t - Λ - 1 + m * κ))) =
+      ENNReal.ofReal (Real.exp (Λ + 1)) * ENNReal.ofReal (Real.exp (-explorationRate t)) *
+        (((m : ℝ≥0∞) + 1) ^ k * ENNReal.ofReal (Real.exp (-(m * κ)))) := by
+    rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add, mul_left_comm,
+      ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
+    congr 3
+    ring
+  -- `∑_{t < T} e^{-δ_t} ≤ 2 + log log T`
+  have hδ : ∑ t ∈ range T, Real.exp (-explorationRate t) ≤ 2 + Real.log (Real.log T) := by
+    rw [range_eq_Ico, sum_eq_sum_Ico_succ_bot (by omega : 0 < T), zero_add]
+    have h0 : Real.exp (-explorationRate 0) ≤ 1 := by
+      rw [exp_neg_explorationRate, Nat.cast_zero, max_eq_right (by norm_num : (0 : ℝ) ≤ 3),
+        div_le_one (by positivity)]
+      have h2 := Real.log_two_gt_d9
+      have h23 : Real.log 2 ≤ Real.log 3 := Real.log_le_log (by norm_num) (by norm_num)
+      linarith
+    linarith [sum_exp_neg_explorationRate_le hT]
+  calc ∑ t ∈ range T, ∑ m ∈ range (t + 1), ((m : ℝ≥0∞) + 1) ^ k *
+      ENNReal.ofReal (Real.exp (-(explorationRate t - Λ - 1 + m * κ)))
+  _ ≤ ∑ t ∈ range T, ENNReal.ofReal (Real.exp (Λ + 1)) *
+      ENNReal.ofReal (Real.exp (-explorationRate t)) * C := by
+    refine sum_le_sum fun t _ ↦ ?_
+    simp_rw [hsplit t, ← mul_sum]
+    gcongr
+    exact _root_.sum_le_tsum _
+  _ = ENNReal.ofReal (Real.exp (Λ + 1)) *
+      ENNReal.ofReal (∑ t ∈ range T, Real.exp (-explorationRate t)) * C := by
+    rw [← sum_mul, ← mul_sum,
+      ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ (Real.exp_pos _).le]
+  _ ≤ _ := by gcongr
+
+/-- **The optimal arm, for a fixed source sample** [INC-P002, lem:optimal-arm, the paper's
+`E[A_T | source] ≤ e^Λ + e^Λ C₂ (1 + log log T)`]: under the hypotheses of
+`sum_measure_statIndex_le_le` and for `T ≥ 3`, the expected number of rounds `t ∈ [K, T)` at which
+the index of `i` is at most `m(ν_i) - ε` is at most `e^Λ + e^{Λ + 1} (2 + log log T) C₂`, with
+`C₂ = ∑_m (m + 1)^|S| e^{-m θ κ}`, `θ = min (ε / 2, ϱ)`, `κ = θ² / 2`. -/
+lemma sum_measure_statIndex_le_le_log_log [Nonempty α] (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1)
+    (h𝓕 : IsTestClass 𝓕) (h : IsAlgEnvSeq O A R alg (Environment.bandit ν) P) {i : α}
+    (hνi : ν i (↑S : Set ℝ)ᶜ = 0) {ε ϱ Λ : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hϱ : 0 < ϱ)
+    {q' : S → ℝ} (hq' : q' ∈ probVecs S) (hd : ipm 𝓕 (lawVec S (ν i)) q' ≤ L i - ϱ)
+    (hΛ : 0 ≤ Λ) (hsrc : (s.1 i : ℝ≥0∞) * vecKL (empVec (fun z : S ↦ ∑ j ∈ range (s.1 i),
+      if s.2 i j = (z : ℝ) then 1 else 0) (s.1 i)) q' ≤ ENNReal.ofReal Λ) {T : ℕ} (hT : 3 ≤ T) :
+    ∑ t ∈ Ico (Fintype.card α) T, P {ω |
+      statIndex 𝓕 L t (lawStat S t (s, histPairs (history O A R t ω))) i ≤
+        ((vecMean (lawVec S (ν i)) - ε : ℝ) : EReal)} ≤
+    ENNReal.ofReal (Real.exp Λ) + ENNReal.ofReal (Real.exp (Λ + 1)) *
+      ENNReal.ofReal (2 + Real.log (Real.log T)) * ∑' m : ℕ, ((m : ℝ≥0∞) + 1) ^ S.card *
+        ENNReal.ofReal (Real.exp (-(m * (min (ε / 2) ϱ * (min (ε / 2) ϱ ^ 2 / 2))))) :=
+  (sum_measure_statIndex_le_le hS h𝓕 h hνi hε hε1 hϱ hq' hd hΛ hsrc T).trans
+    (add_le_add le_rfl (sum_sum_exp_neg_explorationRate_le hT _ _ _))
+
 end Incognita.TransferBandits

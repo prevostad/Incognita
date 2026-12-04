@@ -150,6 +150,9 @@ public import Incognita.TransferBandits.LawTransferOptimalArm
 public import Incognita.TransferBandits.LawTransferRate
 public import Incognita.TransferBandits.LawTransferReduction
 public import Incognita.TransferBandits.LawTransferRun
+public import Incognita.TransferBandits.LawTransferSource
+public import Incognita.TransferBandits.LawTransferSubKL
+public import Incognita.TransferBandits.LawTransferUpper
 public import Incognita.TransferBandits.Means
 public import Incognita.TransferBandits.OnlineKL
 public import Incognita.TransferBandits.PriorGame
