@@ -1,4 +1,4 @@
-# Dossier of P001-minimax-constant, version 1
+# Dossier of P001-minimax-constant, version 3
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -32,8 +32,9 @@ attribution section, and the reading admissions of the related work).
     and [LS, Exercise 15.2] for every $K$, and the Bernoulli constant $0.2730\sqrt K$ reported in
     [LWKW26, Section 5.2] for [CBL06, Theorem 6.11] for $K\ge3$ only. The upper bound is the
     published $\sqrt{2KT}$ [LS19, Theorem 6.1]. Order $\sqrt K$, up to the factors $0.9025$ and
-    $2\sqrt2$. For two arms, `prop:K2` (under (H$_{\rm fp}$)) sharpens slightly Bather's and
-    Vogel's asymptotic bounds.
+    $2\sqrt2$. For two arms the proved bounds are those of `thm:bounds`, $0.2256\le V_2\le4$;
+    Remark `prop:K2` (numerical evidence under (H$_{\rm fp}$), not a result since version 3) would
+    sharpen slightly Bather's and Vogel's asymptotic bounds.
 - What the items ask that the paper does not give: an explicit core for $K\ge3$ (the core is
   existential); an anytime policy; the value of $V_K$ for $K\ge3$; certified (interval-arithmetic)
   bounds on $V_2$. The paper says these in words in the Scope paragraphs after `thm:main` and in its
@@ -52,14 +53,15 @@ attribution section, and the reading admissions of the related work).
      its tie rule and cost). The core of Screen-Core is existential for $K\ge3$, declared in the
      paper.
   5. Constants explicit or existential: met (paragraph "Nature of the constants" after `thm:main`;
-     remarks after `thm:bounds` and `prop:K2`).
+     remarks after `thm:bounds`; Remark `prop:K2` and the paragraph before it for two arms).
   6. "Optimal" never a definition: met (the title's "optimal constant" is the limit of the minimax
      regret, which is defined; `thm:main` pairs the lower and the upper bound).
   7. Not routine: met (the minimax theorem in the limit and the uniform transfer over all policies
      are each several pages).
   8. Building block: not applicable.
   9. Improvement of constants with previous best values: met, in `sec:related` (comparison table)
-     and the remarks after `thm:bounds` and `prop:K2`.
+     and the remarks after `thm:bounds`; for two arms the proved bounds are those of `thm:bounds`,
+     and Remark `prop:K2` is numerical evidence only.
   10. Not "unimportant on its own": met.
 - Conventions of the roadmap changed: declared in the conventions paragraph of `sec:setting`
   (arms enumerated; rounds from 1; $\mu_k$, $\Delta_k$; horizon-dependent policies with external
@@ -197,8 +199,8 @@ proves Kolnogorov's claim" was removed from the introduction.
 ## Sanity checks
 
 - *Two arms.* `thm:bounds` gives $\kappa\lambda_2\sqrt1\le V_2\le2\sqrt2\sqrt2=4$, with
-  $\lambda_2=e^{-2\log2}=\frac14$, so $0.2256\le V_2\le4$; `prop:K2` gives, under (H$_{\rm fp}$),
-  $0.6341\le V_2\le0.7478$, inside this range, and the numerical value $0.6373$ agrees with
+  $\lambda_2=e^{-2\log2}=\frac14$, so $0.2256\le V_2\le4$ (the proved bounds); Remark `prop:K2`
+  gives, under (H$_{\rm fp}$) and as numerical evidence, $0.6341\le V_2\le0.7478$, inside this range, and the numerical value $0.6373$ agrees with
   Kolnogorov's $0.637$ [Kol20].
 - *The constant $\kappa$.* $u^\star\approx1.256431$ solves $e^u=1+2u$ ($e^{1.256431}\approx3.51286$ and
   $1+2\cdot1.256431=3.51286$), $a^\star=\sqrt{2u^\star}\approx1.585201$, and
@@ -210,7 +212,8 @@ proves Kolnogorov's claim" was removed from the introduction.
   $\kappa\lambda_2>\frac18\sqrt2\approx0.177$ and $\lambda_K\sqrt{(K-1)/K}$ increases with $K$. Against
   $0.2730\sqrt K$ (CBL06 through LWKW26): weaker for $K=2$ ($0.2256<0.386$), barely larger for $K=3$
   ($0.491>0.473$), larger for $K\ge4$, with ratio increasing to $\kappa/0.2730\approx3.31$. For two arms
-  the asymptotic bounds $0.612\le V_2\le0.752$ of Bather and Vogel contain the interval of `prop:K2`.
+  the asymptotic bounds $0.612\le V_2\le0.752$ of Bather and Vogel contain the interval of Remark
+  `prop:K2`.
 - *Scaling.* If every law of the class is scaled by $c>0$, the regret and $\bar\sigma$ are both
   multiplied by $c$: the limit $\bar\sigma V_K$ is consistent with this, and $V_K$ does not depend on
   the class.
@@ -227,17 +230,21 @@ proves Kolnogorov's claim" was removed from the introduction.
 - *The explicit example* (`sec:examples` of the paper): Gaussian rewards of variance 1 with means in
   $[0,1]$, $K=2$, $T=10^4$: the class is regular with $\bar\sigma=1$, $T\ge2u^\star$, and
   `thm:bounds` gives $R^\star_2(10^4)\ge0.2256\cdot100\approx22.6$, while `thm:main` gives
-  $R^\star_2(T)/\sqrt T\to V_2$, with $V_2\in[0.6341,0.7478]$ under (H$_{\rm fp}$) and $V_2\in[0.2256,4]$
-  unconditionally.
+  $R^\star_2(T)/\sqrt T\to V_2$, with $V_2\in[0.2256,4]$ proved and $V_2\in[0.6341,0.7478]$ under
+  (H$_{\rm fp}$), as numerical evidence.
 
 ## Weak points
 
 The independent verifications (by AI agents) found no error; these are the steps where an error
 would be the hardest to see, most doubtful first.
 
-1. `prop:K2`: the bounds on $V_2$ are computed in double precision, with an a priori analysis of the
-   floating-point errors (`rem:K2-fp`) but without interval arithmetic. A referee cannot check them
-   by hand, so the proposition is stated under the hypothesis (H$_{\rm fp}$).
+1. The two-armed appendix. Since version 3, the bounds $0.6341\le V_2\le0.7478$, computed in
+   double precision with an a priori analysis of the floating-point errors (`rem:K2-fp`) but without
+   interval arithmetic, are a remark (`prop:K2`, with `prop:K2-Lnum` and `prop:K2-Unum`), numerical
+   evidence and not a result. What remains a result there is in exact arithmetic; its longest
+   argument is `prop:K2-relax` (the block-revealing relaxation: the completed blocks form a lattice
+   path driven by an information at least as large as the policy's), on which `prop:K2-Lexact`
+   builds through `lem:K2-step`.
 2. The identification of the value (appendix "The limit game"): the compactness of $\mathcal W$, the
    continuity of the risk, and the density of batched policies (`lem:g-compact`, `lem:g-cont`,
    `lem:g-dense`, `lem:g-bridge`), which use measurable selections and the Brownian-bridge argument.
@@ -315,4 +322,47 @@ that the earlier versions printed in the paper:
 
 ## Changes
 
-None: version 1 (in refereeing). The revisions during refereeing are recorded in the notebook.
+**Version 3 (2026-12-04, erratum E1, owner's decision; role `revise`, Claude Opus 5.5).** A result
+of a paper of the library is proved in exact arithmetic; a bound that rests on floating-point
+accuracy is numerical evidence. Node by node:
+
+- `prop:K2`: was a proposition stated under (H$_{\rm fp}$); now a remark (same label, labels are
+  never renamed), titled "numerical evidence, computer-assisted, in double precision, not
+  certified", with the same numbers and the same hypothesis; its `\uses` is removed (a remark is not
+  a node). A paragraph before it, "What is proved for two arms", displays $0.2256\le V_2\le4$
+  (`thm:bounds` at $K=2$). The paragraph after it says that no result of the paper rests on
+  (H$_{\rm fp}$) and lists the exact results, now naming `prop:K2-Lexact`.
+- `prop:K2-Lnum`: was a proposition with items (i) (exact arithmetic) and (ii) (the runs, under the
+  accuracy assumption). Item (ii) is now the remark `prop:K2-Lnum` (same label; same numbers, same
+  assumption), and its former proof Steps 2–4 are a paragraph "Derivation of Remark … under its
+  assumption" (Steps 1–3, text unchanged except the numbering and the last sentence). Item (i) is
+  the new proposition **`prop:K2-Lexact`** (new label), with the same content, its quantifiers
+  written out ("for all inputs of `def:K2-inf`"), `\uses{def:K2-inf, def:K2-W}`, and as proof the
+  former Step 1 (`\uses{def:K2-inf, lem:K2-step, def:K2-step, def:K2-W}`). The Idea paragraph is
+  split between the two.
+- `prop:K2-Unum`: was a proposition stated under the accuracy assumption; now a remark (same
+  label, same numbers, same assumption); its former proof is a paragraph "Derivation of Remark …
+  under its assumption", unchanged except the last sentence.
+- Former proof block "Proof of Proposition `prop:K2`: overview" (`\proves{prop:K2}`): now the
+  subsection "Overview, and the derivation of Remark `prop:K2`", outside any proof environment.
+  "In what sense this is a proof" became "What is proved and what is computed"; the skeleton says
+  which lines hold under (H$_{\rm fp}$); the dependency table names `prop:K2-Lexact` and
+  `lem:K2-cell`; the caption of Table `tab:K2-runs` says "not certified: numerical evidence".
+- Text only (no node changed): the abstract, the contribution "Two arms", "Nature of the
+  constants" and "Scope" after `thm:main`, "How the proofs work" (difficulty and map of the
+  appendices), Table `tab:related` (a row for `thm:bounds` at $K=2$; the row of Remark `prop:K2`
+  says "numerical evidence, not proved"), the comparison paragraph after it, the explicit instance
+  of `sec:examples`, the conclusion, the title and the introduction of Appendix `sec:app-K2`, the
+  paragraph "What certified means here", the Role lines after `lem:K2-lip`, `lem:K2-tail`,
+  `lem:K2-cell`, the implementation note after `def:K2-inf`, `rem:K2-fp` (one reference),
+  "What is not certified" (interval arithmetic would make a computer-assisted proof; the proved
+  bounds until then), Sources of the techniques (references to `prop:K2-Lexact`, `lem:K2-cell`,
+  `lem:K2-tail`, `lem:K2-series` instead of the remarks), and the version line of the author
+  footnote.
+- Unchanged: every other node, among them `lem:K2-box`, `prop:K2-relax`, `lem:K2-step`,
+  `lem:K2-conv`, `lem:K2-series`, `lem:K2-cell`, `lem:K2-tail`, `rem:K2-fp` (its a priori analysis)
+  and the numbers of Table `tab:K2-runs`. No node `\uses` a remark any more: the only nodes that
+  used `prop:K2-Lnum` and `prop:K2-Unum` were the statement and the proof of `prop:K2`.
+
+Version 2 (2026-12-01): attribution correction of the owner (the `\author` block only).
+Version 1 (2026-11-14): the revisions during refereeing are recorded in the notebook.
