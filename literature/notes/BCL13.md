@@ -52,3 +52,7 @@ suboptimal arm, (5), and Hölder's inequality for (4)).
   its comparison table.
 - `papers/P007-stochastic-setting/`: the model of laws with a bound on the raw moment of order $1+\varepsilon$
   (Theorem 1, (9): confirmed).
+- `roadmaps/StochasticBandits/KNOWN.md`, K18 (checked 2026-12-03 by Claude Opus 5.5, bibliographer, on the page
+  image of p. 7 of arXiv v1): the exponent $1/\varepsilon$ of $(4u/\Delta_i)$ is as K18 reads it. K18 asks for a check on the published
+  version (IEEE Trans. Inf. Theory 2013). That cannot be done: arXiv has only v1 (abstract page, 2026-12-03),
+  and the IEEE Xplore page returned no content.

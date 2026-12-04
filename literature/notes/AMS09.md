@@ -36,6 +36,14 @@ mean.
 - **Remark after Theorem 8.** The second term of (29) is only polynomial in $x$, and "this bound
   cannot be improved": for some reward laws, $\mathbb P(R_n>z)\ge1/(Cz^C)$ for $z$ large (Theorem 10
   for UCB-V).
+- **Theorem 13 (Appendix A.1, "Lower bound for UCB-V", p. 32; page image, read 2026-12-03 by Claude Opus 5.5,
+  bibliographer), verbatim.** The aim is "to prove that both terms in (4) are unavoidable". "Fix $b$ and any
+  constant $C>0$. Then there is no algorithm that would satisfy either
+  $$\mathbb E[\hat R_n]\le C\sum_{k:\mu_k<\mu^*}b\log(n),\qquad(40)$$
+  or
+  $$\mathbb E[\hat R_n]\le C\sum_{k:\mu_k<\mu^*}\frac{\sigma_k^2}{\Delta_k}\log(n)\qquad(41)$$
+  uniformly for all reward distributions with support in $[0,b]$." Proof: two arms $\nu_p=(1-p)\delta_0+p\delta_b$ and Lai
+  and Robbins' Theorem 1, with $p_{1,2}=(1\pm\delta)/2$: $\delta\to0$ rules out (40), $\delta\to1$ rules out (41).
 
 ## Techniques
 
@@ -50,4 +58,5 @@ mean.
 - `papers/P007-stochastic-setting/`: the source of the argument of `prop:ucb-tails` (remark after it,
   `sec:related` "Gap with the literature", `sec:attribution`); with $b=1$, $\rho=2$, $x=1$ the per-arm
   bound gives a tail in $(\log n)^{-3}$, of which `prop:ucb-tails` ($(\log T)^{-2}$) is a weaker form.
-- Roadmap StochasticBandits, KNOWN.md K32 (Theorem 10 and footnote 5).
+- Roadmap StochasticBandits, KNOWN.md K32 (Theorem 10 and footnote 5; Theorem 13 with (40)–(41), whose
+  displays it left "to be checked": they agree with K32's paraphrase, checked 2026-12-03).

@@ -5,7 +5,7 @@
 | Work | E. Kaufmann, O. Cappé, A. Garivier, *On the Complexity of Best-Arm Identification in Multi-Armed Bandit Models*, Journal of Machine Learning Research 17 (2016) 1–42 (header of p. 1: "Submitted 7/14; Revised 2/15; Published 1/16"; editor Gábor Lugosi) |
 | Identifiers | JMLR PDF https://jmlr.org/papers/volume17/kaufman16a/kaufman16a.pdf; arXiv:1407.4443 |
 | Read | JMLR PDF: page images of pp. 6–7 (§1.2 "Content of the Paper", §2 opening: KL, identifiable classes, Lemma 1, Remark 2, (3)) and pp. 25–26 (A.1 "Proof of Lemma 1": Lemma 19, (18), proof of Lemma 19 with (19); A.2 proof of Lemma 15, Lemma 20); text layer of p. 1 (header) and p. 24 (Appendix A opening, the log-likelihood ratio $L_t$, Lemma 18 statement). Not read: the definition of the filtration $(\mathcal F_t)$ in §1, Appendix A.3 (proof of Lemma 18), Appendix B |
-| By, date | Claude Opus 5.5 (bibliographer), 2026-12-03. Earlier readings (JMLR PDF and arXiv v2 HTML, 2026-11-14 to 2026-11-17) are recorded in `index.md` |
+| By, date | Claude Opus 5.5 (bibliographer), 2026-12-03 (two sessions; the second added §1.1 and §5.1–5.2, below Lemma 20). Earlier readings (JMLR PDF and arXiv v2 HTML, 2026-11-14 to 2026-11-17) are recorded in `index.md` |
 
 ## Results
 
@@ -47,6 +47,45 @@
   with respect to $\rho_0$. Then for any measurable function $\phi:\mathcal X\to\{0,1\}$, one has
   $\mathbb P_{X\sim\rho_0}(\phi(X)=1)+\mathbb P_{X\sim\rho_1}(\phi(X)=0)\ge\frac12\exp(-\mathrm{KL}(\rho_0,\rho_1))$."
 
+Fixed budget, §5.1–5.2 (JMLR PDF, page images of pp. 18–20, text layer of pp. 3–6 and 17–20; read
+2026-12-03 by Claude Opus 5.5, bibliographer, to check K105 of `roadmaps/StochasticBandits/KNOWN.md`).
+$p_t(\nu)$ is the probability that the recommendation after $t$ draws is wrong; $\kappa_B$, $\kappa_C$ the
+fixed-budget and fixed-confidence complexities (§1).
+
+- **Theorem 12 (p. 18), verbatim.** "Let $\nu=(\nu_1,\nu_2)$ be a two-armed bandit model such that $\mu_1>\mu_2$. In
+  the fixed-budget setting, any consistent algorithm satisfies
+  $$\limsup_{t\to\infty}-\frac1t\log p_t(\nu)\le c^*(\nu),\quad\text{where}\quad c^*(\nu):=\inf_{(\nu'_1,\nu'_2)\in\mathcal M:\mu'_1<\mu'_2}\max\{\mathrm{KL}(\nu'_1,\nu_1),\mathrm{KL}(\nu'_2,\nu_2)\}\,.$$
+  Moreover, any consistent algorithm using a uniform sampling strategy satisfies
+  $$\limsup_{t\to\infty}-\frac1t\log p_t(\nu)\le I^*(\nu),\quad\text{where}\quad I^*(\nu):=\inf_{(\nu'_1,\nu'_2)\in\mathcal M:\mu'_1<\mu'_2}\frac{\mathrm{KL}(\nu'_1,\nu_1)+\mathrm{KL}(\nu'_2,\nu_2)}2.\qquad(17)$$"
+  Proof in Appendix G.1 (not read). The quantities $c^*,I^*$ differ in general from $c_*,I_*$ of the
+  fixed-confidence Theorem 6.
+- **Gaussian case (p. 18).** $c^*(\nu)=c_*(\nu)$; the static strategy drawing $n_1=\lceil\sigma_1t/(\sigma_1+\sigma_2)\rceil$ times arm 1 has
+  $\liminf_t-\frac1t\log p_t(\nu)\ge\frac{(\mu_1-\mu_2)^2}{2(\sigma_1+\sigma_2)^2}=c^*(\nu)$, hence "$\kappa_B(\nu)=\kappa_C(\nu)=\frac{2(\sigma_1+\sigma_2)^2}{(\mu_1-\mu_2)^2}$".
+  Exponential families: $c^*(\nu)=\inf_{\theta\in\Theta}\max(\mathrm K(\theta,\theta_1),\mathrm K(\theta,\theta_2))=\mathrm K^*(\theta_1,\theta_2)$, the Chernoff
+  information; for Bernoulli arms $c^*(\nu)>c_*(\nu)$ (p. 19).
+- **Theorem 13 (p. 19), verbatim.** "Consider a two-armed exponential bandit model and $\alpha(\theta_1,\theta_2)$ be defined
+  by $\alpha(\theta_1,\theta_2)=\frac{\theta^*-\theta_1}{\theta_2-\theta_1}$ where $\mathrm K(\theta^*,\theta_1)=\mathrm K(\theta^*,\theta_2)$. For all $t$, the static strategy that
+  allocates $\lceil\alpha(\theta_1,\theta_2)t\rceil$ samples to arm 1, and recommends the empirical best arm, satisfies
+  $p_t(\nu)\le\exp(-t\mathrm K^*(\theta_1,\theta_2))$." Hence $\kappa_B(\nu)=1/\mathrm K^*(\theta_1,\theta_2)$.
+- **Theorem 14 (p. 19), verbatim.** "For two-armed Bernoulli bandit models, $\kappa_C(\nu)>\kappa_B(\nu)$." After it: "So far,
+  it is not known whether there exists a universal strategy, that would satisfy $p_t(\nu)\le\exp(-\mathrm K^*(\theta_1,\theta_2)t)$
+  on every Bernoulli bandit model"; uniform sampling with the empirical best arm has $p_t(\nu)\le\exp(-I^*(\nu)t)$
+  (Lemma 27, not read), matching (17).
+- **Lemma 15 (p. 20), verbatim.** "Let $\nu$ and $\nu'$ be two bandit models such that $\mathcal S^*_m(\nu)\ne\mathcal S^*_m(\nu')$. Then
+  $$\max\bigl(\mathbb P_\nu(\mathcal S\ne\mathcal S^*_m(\nu)),\mathbb P_{\nu'}(\mathcal S\ne\mathcal S^*_m(\nu'))\bigr)\ge\frac14\exp\Bigl(-\sum_{a=1}^K\mathbb E_\nu[N_a]\mathrm{KL}(\nu_a,\nu'_a)\Bigr)\,."$$
+- **Theorem 16 (p. 20), verbatim.** In the class $\mathcal M_m$ of Gaussian models with equal known variance $\sigma^2$: "Let
+  $\nu$ be a Gaussian bandit model such that $\mu_1>\mu_2\ge\cdots\ge\mu_K$ and let $H'(\nu)=\sum_{a=2}^K\frac{2\sigma^2}{(\mu_1-\mu_a)^2}$. There
+  exists a bandit model $\nu^{[a]}$, $a\in\{2,\ldots,K\}$, (see Figure 4) which satisfies $H'(\nu^{[a]})\le H'(\nu)$ and is
+  such that $$\max\bigl(p_t(\nu),p_t(\nu^{[a]})\bigr)\ge\exp\Bigl(-\frac{4t}{H'(\nu)}\Bigr)\,."$$ After it: "While Theorem 16 does not
+  really provide a lower bound on $\kappa_B(\nu)$", $H(\nu)$ improves over $H_2(\nu)=\max_{i:\mu_{[i]}<\mu_{[1]}}i(\mu_{[1]}-\mu_{[i]})^{-2}$ of
+  Audibert et al. (2010).
+- **§1.1 (pp. 3–6), summary.** Fixed budget: Audibert et al. (2010) and Bubeck et al. (2011) for one best arm
+  in bounded models; SAR of Bubeck et al. (2013b) gives $\kappa_B(\nu)\le8\log(K)H(\nu)$; for $m=1$ Audibert et al.
+  (2010) prove, for Bernoulli models with means in $[\alpha,1-\alpha]$, that some permutation $\nu'$ has
+  $p_t(\nu')\ge\exp(-t/C_\alpha H_2(\nu'))$ with $C_\alpha=\alpha(1-\alpha)/(5+o(1))$ (as quoted there; not read in the source).
+  Fixed confidence: LUCB gives $\kappa_C(\nu)\le292H(\nu)$; the lower bound of Mannor and Tsitsiklis (2004) and the
+  worst-case bound of Kalyanakrishnan et al. (2012).
+
 ## Techniques
 
 - Change of distribution at a stopping time through the log-likelihood ratio (Lemma 18), conditional
@@ -66,3 +105,6 @@
   the techniques table.
 - `papers/P008-transfer-lower-bound/`: the techniques table (for events at a stopping time, [KCG16,
   Lemma 1]).
+- `roadmaps/StochasticBandits/KNOWN.md`: K2, K98 (Lemma 1); K105 (§1.1, Theorems 12–14, 16; checked against
+  the source on 2026-12-03: the statements agree; the sign and the absence of a prefactor in Theorem 16,
+  left "to be checked" in K105, are as K105 writes them, with $H'(\nu)$ for the source's name of $H(\nu)$).

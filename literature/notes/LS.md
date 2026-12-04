@@ -5,7 +5,7 @@
 | Work | T. Lattimore, Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020 |
 | Identifiers | DOI 10.1017/9781108571401 |
 | Read | Session of 2026-11-15 (Claude Opus 5.5, revise, P001): the free online edition, https://tor-lattimore.com/downloads/book/book.pdf ("This is the (free) online edition"; PDF dated 12 Aug 2024), read as extracted text (via r.jina.ai), not as page images; page numbers are those of this edition, inferred from running headers, and the online edition states that its page numbers differ from the print edition. Parts read: Chapter 4 title; §4.6 heading, first two sentences and the stack-of-rewards passage; Chapter 9 title; §9.1 Algorithm "MOSS" (numbered Algorithm 7 in this edition) and Theorem 9.1; Chapter 15 title; text before Theorem 15.2, Theorem 15.2 and the paragraph after it; Exercise 15.2 (setup, displays of parts (a)–(c), part (d)). Read earlier, see index.md: §9.2; §9.3 Notes 1–3; §15.1 Lemma 15.1 statement; §16.1–16.4 parts; Exercise 16.4; §25; §36.5–36.6. Not read: the proofs of Theorems 9.1 and 15.2. Session of 2026-11-16 (Claude Opus 5.5, write-paper, P005): the free online PDF (text layer): §3.3 Theorem 3.9 (maximal inequality); §16.1 Definition 16.1, the definition of $d_{\inf}$ and Theorem 16.2 with the start of its proof; §16.3 Notes 1–3; §16.4. Session of 2026-11-17 (Claude Opus 5.5, revise, P006): the free online PDF (text layer): §4.6 pp. 63–65 in full (Definition 4.7, conditions (a)–(b), Proposition 4.8, the density (4.7), the random-table and reward-stack models and the sentence on their equivalence); §4.10 Exercises 4.1–4.4 (p. 69). Session of 2026-12-03 (Claude Opus 5.5, bibliographer): the free online PDF, page images of pp. 124–126 (Theorem 9.2, Lemma 9.3 and their proofs, proof of Theorem 9.1 to the bound on $\Delta_i\mathbb E[\kappa_i]$) |
-| By, date | agent (roadmap draft), 2026-11-14; Claude Opus 5.5 (revise, P001), 2026-11-15; Claude Opus 5.5 (write-paper, P005), 2026-11-16 (the results from §3.3 and §16); Claude Opus 5.5 (revise, P006), 2026-11-17 (§4.6 in full, Exercises 4.1–4.4) |
+| By, date | agent (roadmap draft), 2026-11-14; Claude Opus 5.5 (revise, P001), 2026-11-15; Claude Opus 5.5 (write-paper, P005), 2026-11-16 (the results from §3.3 and §16); Claude Opus 5.5 (revise, P006), 2026-11-17 (§4.6 in full, Exercises 4.1–4.4); Claude Opus 5.5 (bibliographer), 2026-12-03 (chapters 31, 35, 36, below the Results) |
 
 ## Results
 
@@ -153,6 +153,76 @@ Statements copied from the text layer of the free PDF (session of 2026-11-16); f
   the calculations "are all straightforward (Exercise 16.1)"; UCB of Chapter 8 and KL-UCB of Chapter 10
   are called asymptotically optimal for $\mathcal E^k_{\mathcal N}(1)$ and $\mathcal E^k_{\mathcal B}$, in the sense of (16.3).
 
+Chapters 31, 35 and 36, read 2026-12-03 (Claude Opus 5.5, bibliographer), to check the entries K65,
+K116, K120, K121, K127 and K129 of `roadmaps/StochasticBandits/KNOWN.md`: the free online PDF
+(book.pdf, fetched 2026-12-03; book page = PDF page − 9), text layer of pp. 381–384 (§31.2–§31.3),
+440–441 (§35.1), 447–450 (§35.4), 454–457 (§35.6–§35.7), 461 (Theorem 36.1), 468–469 (§36.4 to
+Theorem 36.6), 471–472 (§36.5 Notes 1–4), and page images of pp. 382, 383, 441, 450 and 469 (the
+statements below were compared with the images).
+
+- **§31.2 "Stochastic Bandits", pp. 381–382.** Gaussian rewards $X_t=\mu_{A_t}(t)+\eta_t$, $(\eta_t)_{t=1}^n$
+  independent standard Gaussian, regret $R_n(\mu)=\sum_{t=1}^n\mu^*(t)-\mathbb E[\sum_{t=1}^n\mu_{A_t}(t)]$,
+  $\mu^*(t)=\max_{i\in[k]}\mu_i(t)$; at most $m-1$ changes: $\sum_{t=1}^{n-1}\max_{i\in[k]}\mathbb I\{\mu_i(t)\ne\mu_i(t+1)\}\le m-1$.
+  With known change points, "running a new copy of UCB on each interval would lead to a bound of
+  $$R_n(\mu)=O\Bigl(m+\frac{mk}{\Delta_{\min}}\log\Bigl(\frac nm\Bigr)\Bigr)\,,\qquad(31.4)$$
+  where $\Delta_{\min}$ is the smallest suboptimality gap over all $m$ blocks and $n\ge m$" (no proof given).
+- **Theorem 31.2, p. 382, verbatim.** "Let $k=2$, and fix $\Delta\in(0,1)$ and a policy $\pi$. Let $\mu$ be so that
+  $\mu_i(t)=\mu_i$ is constant for both arms and $\Delta=\mu_1-\mu_2>0$. If the expected regret $R_n(\mu)$ of
+  policy $\pi$ on bandit $\mu$ satisfies $R_n(\mu)=o(n)$, then for all sufficiently large $n$, there exists a
+  non-stationary bandit $\mu'$ with at most two change points and $\min_{t\in[n]}|\mu'_1(t)-\mu'_2(t)|\ge\Delta$
+  such that $R_n(\mu')\ge n/(22R_n(\mu))$." The text after it: $R_n(\mu)=o(n^{1/2})$ forces minimax regret
+  $\omega(n^{1/2})$ on some non-stationary bandit, and $R_n(\mu)=O(\log(n))$ forces $\Omega(n/\log(n))$ against
+  bandits with at most two changes. Proof (pp. 382–383): uniform partition of $[n]$ into $L$ intervals,
+  pigeonhole for an interval $S_j$ with few plays of arm 2 (31.5), arm 2 raised by $\varepsilon=\sqrt{2L/\mathbb E[T_2(n)]}$ on
+  $S_j$, Theorem 14.2 with Lemma 15.1, Markov's inequality, $L=\lceil2\Delta^2\mathbb E[T_2(n)]\rceil$ (so $\varepsilon\ge2\Delta$) (page image of
+  p. 383); "the constant is chosen so that $1/22<1/(8e)$".
+- **§31.3 Note 2, pp. 384–385 (summary).** Discounted UCB and sliding-window UCB; "Regrettably, however,
+  these algorithms suffer from a tuning problem. There is no choice of $\gamma$ and $\tau$ for which the
+  algorithms enjoy $R_n=O(\sqrt{n\log(n)})$ in a minimax sense" (no proof given).
+- **§35.1, pp. 440–441.** Bernoulli bandits, $(\mathcal E,\mathcal G)=([0,1]^k,\mathfrak B([0,1]^k))$, prior $Q$; $\mathrm{BR}^*_n(Q)\le C\sqrt{kn}$
+  by Theorem 9.1, and by the lower-bound proof of Exercise 15.2, "for each $n$, there exists a prior $Q$
+  for which $\mathrm{BR}^*_n(Q)\ge c\sqrt{kn}$", so "$\sup_Q\mathrm{BR}^*_n(Q)=\Theta(\sqrt{kn})$".
+- **Theorem 35.1, p. 441, verbatim.** "For any prior $Q$,
+  $$\limsup_{n\to\infty}\frac{\mathrm{BR}^*_n(Q)}{n^{1/2}}=0\,.$$
+  Furthermore, there exists a prior $Q$ such that for all $\varepsilon>0$,
+  $$\liminf_{n\to\infty}\frac{\mathrm{BR}^*_n(Q)}{n^{1/2-\varepsilon}}=\infty\,."$$
+  Its proof is Exercise 35.1 (only the statement of the exercise was seen). After it: the prior of the
+  lower bound has "$Q(\{\nu\in\mathcal E:\Delta_{\min}(\nu)\le\Delta\})\ge c/\log(1/\Delta)$ for some constant $c>0$"; "for more
+  regular priors, the Bayesian optimal regret satisfies $\mathrm{BR}^*_n(Q)=\Theta(\log^2(n))$". §35.7 (p. 456): "We
+  are not aware of a reference for Theorem 35.1, but Lai [1987] has shown that for sufficiently regular
+  priors and noise models, the asymptotic Bayesian optimal regret is $\mathrm{BR}^*_n\sim c\log(n)^2$" (theorem 3
+  of Lai [1987]).
+- **Assumption 35.6, p. 448, verbatim.** "For all $x\in\mathcal S$, it holds that $\mathbb E_x\bigl[\sum_{t=1}^\infty\alpha^{t-1}|r(S_t)|\bigr]<\infty$."
+  The Gittins index (35.8): $g(x)=\inf\{\gamma\in\mathbb R:v_\gamma(x)=0\}$, with $v_\gamma$ the $\alpha$-discounted value (35.7) of
+  the retirement game at cost $\gamma$.
+- **Theorem 35.9, p. 450, verbatim.** "Let $\pi^*$ be a policy choosing in round $t$ $A_t=\operatorname{argmax}_i g(S_i(t))$
+  with ties broken arbitrarily. Then, provided Assumption 35.6 holds for all Markov chains $(S_{iu})_{u=1}^\infty$,
+  then
+  $$\mathbb E_{\pi^*}\Bigl[\sum_{t=1}^\infty\alpha^{t-1}r(S_{A_t}(t))\Bigr]=\sup_\pi\mathbb E_\pi\Bigl[\sum_{t=1}^\infty\alpha^{t-1}r(S_{A_t}(t))\Bigr]\,,$$
+  where the supremum is taken over all policies." Setting (§35.4.2): $k$ independent Markov chains on
+  one state space with a common kernel, only the played chain moves (Figure 35.3); Example 35.8: Bernoulli
+  arms with Beta(1,1) priors in this framework.
+- **§35.6 Notes, pp. 454–456 (summary).** Note 2: intractability of the Bayesian optimal policy without
+  discounting is "a widely held belief, but we are not aware of any lower-bound on the computation
+  complexity". Note 6: "Theorem 35.9 only holds for geometric discounting"; for a non-exponential
+  $\alpha(t)$ one can construct chains whose optimal policy is not an index policy [Berry and Fristedt,
+  1985, chapter 6]; it also fails in the multiple-play setting [Pandelis and Teneketzis, 1999]. Note 7:
+  the undiscounted finite-horizon Gittins index $g_n$; playing $\operatorname{argmax}_ig_{n-t+1}(S_i(t))$ "is not Bayesian
+  optimal anymore" but has, in the Gaussian case, regret guarantees similar to UCB [Lattimore, 2016a].
+- **Theorem 36.1, p. 461 (text layer).** "Let $(E,\mathfrak B(E),Q,P)$ be a $k$-armed Bayesian bandit environment
+  such that for all $\nu\in E$ and $i\in[k]$, the distribution $P_{\nu i}$ is 1-subgaussian (after centering) with
+  mean in $[0,1]$. Then the policy $\pi$ of Thompson sampling satisfies $\mathrm{BR}_n(\pi,Q)\le C\sqrt{kn\log(n)}$,
+  where $C>0$ is a universal constant."
+- **Theorem 36.5, p. 469, verbatim.** "The Bayesian regret of Thompson sampling for Bayesian $k$-armed
+  adversarial bandits satisfies $\mathrm{BR}_n\le\sqrt{kn\log(k)/2}$." Setting (§36.4, pp. 468–469): a reward matrix
+  $X\in[0,1]^{n\times k}$ drawn from a prior $Q$, $A^*=\operatorname{argmax}_{a\in[k]}\sum_{t=1}^nX_{ta}$, $\mathrm{BR}_n=\mathbb E[\sum_{t=1}^n(X_{tA^*}-X_{tA_t})]$,
+  Thompson sampling plays $\mathbb P(A^*\in\cdot\mid A_1,X_{1A_1},\dots)$. Proved through Theorem 36.6 (information
+  ratio with a Bregman divergence: $\mathbb E_{t-1}[\Delta_t]\le\sqrt{\beta\mathbb E_{t-1}[D_F(\cdot,\cdot)]}$ implies $\mathrm{BR}_n\le\sqrt{n\beta\,\mathrm{diam}_F(\mathcal P_{k-1})}$).
+- **§36.5 Note 2, p. 471.** Thompson sampling is asymptotically optimal for one-parameter exponential
+  families with a suitable prior [Kaufmann et al., 2012b, Korda et al., 2013]; the linear variant is not;
+  "Characterising the conditions under which Thompson sampling is close to optimal remains an open
+  challenge." Note 3: for Gaussian noise its worst-case regret is $\Theta(\sqrt{nk\log(k)})$ [Agrawal and Goyal, 2013a].
+
 ## Techniques
 
 Minimax lower bound by change of measure between a base instance and instances where one arm is
@@ -169,7 +239,9 @@ Change of measure on one arm (Lemma 15.1, Theorem 14.2) for Theorem 16.2.
 - `papers/P001-minimax-constant/`: thm:bounds, Main result (Context), Closest known, sec:app-exp (MOSS).
 - `papers/P005-bounded-kurtosis/`: node `cite:LS-16.2` (the lower bound paired with the main theorem); the
   maximal inequality (Theorem 3.9), used by name in the proof of the upper deviation.
-- `roadmaps/StochasticBandits/KNOWN.md`: K1, K43, K63.
+- `roadmaps/StochasticBandits/KNOWN.md`: K1, K43, K63; and K65, K116, K120, K121, K127, K129 (chapters 31,
+  35, 36: checked against the source on 2026-12-03, above; the statements they attribute to LS agree
+  with it).
 - `Incognita/P006/KnownCases.lean`: `[LS, Algorithm 6]` (the learner `ucbF (1 / 4)`) and `[LS, Table 16.1]`
   (the Bernoulli constant $\mathrm{kl}(p_a,p^\star)$), both followed by "(to be checked)"; read on 2026-11-20
   (above): the Bernoulli row of Table 16.1 is that constant; Algorithm 6 is the 1-subgaussian version,
