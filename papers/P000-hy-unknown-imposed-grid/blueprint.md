@@ -56,6 +56,11 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:twobatches | frozen | Incognita.Statements.P000.two_batches_ahead_tight | (i), tightness written $\forall\eta>0,\exists C$, eventually $p_\ell(C)\le\eta$ (modelling decision 14) |
 | lem:tilts | frozen | Incognita.Statements.P000.boundary_tilts_kl | (a); the boundary tilt of `def:tilt` written inline (modelling decision 14) |
 | lem:tilts | frozen | Incognita.Statements.P000.boundary_tilts_mix | (b), its three items, with one $D_G$ for both $\rho$ |
+| lem:constA | frozen | Incognita.Statements.P000.constants_xsup | (a)–(d); for every choice of the tilts $\theta_c$ of `lem:theta` at the sub-optimal arms, the constants of `def:constA` given by their defining equations; (b), (c) for i.i.d. sequences of law $\nu_{a^\star}$, $\nu_c$ on any probability space (modelling decision 15) |
+| lem:ranksA | frozen | Incognita.Statements.P000.ranks_xsup | the three claims; (R1)–(R3), (T1)–(T4) written out, the last two claims for every rank with the property of $\ell_A$ (equivalent; modelling decision 15) |
+| prop:dyA | frozen | Incognita.Statements.P000.dyadic_upper | the $\limsup$ over all rounds $t$ and $\mathbb E[N_a(t)]=O(\log t)$, for HY with $\omega^{\mathrm{dy}}$ and any $\vartheta_\ell\to0$, $\gamma_\ell\to0$ in the ranges of `def:hy` (modelling decision 15) |
+| lem:constC | frozen | Incognita.Statements.P000.constants_xone | (a)–(d); for every choice of the tilt of `lem:theta` for $\nu_a$, the constants of `def:constC` given by their defining equations; (a) for every batch end $t_\ell$ (modelling decision 15) |
+| prop:fixedC | frozen | Incognita.Statements.P000.fixed_accuracy_upper | the bound for every $L\ge1$, with $\exists R$ (independent of $L$) in place of the explicit $R(\varepsilon)$ (modelling decision 15) |
 | cite:honda2010asymptotically-primal | cited | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf | both directions, proved for every law on $[0,1]$ (see `lem:primal`, `flem:primal`), as the equality `dInf_unitLaws_eq_iSup_dual` and in the form: the dual formula is at most the primal one, and has $\varepsilon$-optimal $\lambda$ against it |
 | cite:garivier2019explore-dataprocessing | cited | (added by prove) | check first what LMLExplore's `InstanceDependentLowerBound` and `LaiRobbins` provide (roadmap, item F1) |
 | lem:primal | lemma | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf, Incognita.BatchedBandits.exists_isMaxOn_dual, Incognita.BatchedBandits.dual_variation, Incognita.BatchedBandits.exists_unitLaws_integral_id_eq_klDiv_le | the direction "primal $\le$ dual" for every law $P$ on $[0,1]$ and $\mu\in[0,1)$: every $\varepsilon>0$ has some $\lambda\in[0,\frac1{1-\mu})$ with $\E_P[\log(1-\lambda(X-\mu))]>\Kinf(P,\mu)-\varepsilon$ (`formalisation.tex`, `flem:primal`); the other direction, $\E_P[\log(1-\lambda(X-\mu))]\le\Kinf(P,\mu)$ for every $\lambda\ge0$ with $\lambda(1-\mu)<1$ (`ofReal_dual_le_dInf`, every level $\mu$); together: the primal $\Kinf$ of the frozen statements is the supremum of the dual formula (`dInf_unitLaws_eq_iSup_dual`) |
@@ -93,7 +98,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:countsA | lemma | Incognita.BatchedBandits.hyAlg_ae_logEnd_div_log_le_pullCount | along almost every run, with (R2) at $\ell-1$, $\ell$ (paper's indices), (T1) $\kappa_\varepsilon\mathsf L_{\ell-1}^{\beta-1}\ge1$, $\mathbf m^\star+\varepsilon<1$ and the trace of $\mathcal A_{\ell-1}$ on the run (upper half: $\hat{\mathbf m}_c(t_{\ell-1})\le\mathbf m_c+\varepsilon$) as hypotheses; conclusion $N_c(t_\ell)\ge\mathsf L_{\ell-1}/\kappa_\varepsilon$ for every arm (stronger than $u_\ell(\varepsilon)=\mathsf L_{\ell-2}/\kappa_\varepsilon$); the second claim is the same lemma one index lower |
 | lem:goodA | lemma | (see flem:goodA-run, flem:goodA-good) | Steps 2-4 along almost every run, with the facts of Step 1 as hypotheses (`formalisation.tex`, `flem:goodA-run`); with Step 1, from the trace of $\mathcal G_\ell(\varepsilon)$ on the run (`flem:goodA-good`, without $\mathcal V_{\ell-1}^c$, $\Pi_{\ell-1}^c$, which only serve the claim that $\hat c_{\ell-1}$ is optimal); the count threshold is any $u\le\mathsf L_{\ell-2}/\kappa_\varepsilon$ |
 | lem:decompA | lemma | (see flem:decompA-run, flem:decompA-DA) | (a) Case 1 is `flem:goodA-run`, Cases 2-3 and (b) are `flem:decompA-run`; (a), the inequality (eq:DA) with the indicators of the traces of $\mathcal G_\ell(\varepsilon)^c$ and $\mathcal F_\ell(\varepsilon')$ on the run, is `flem:decompA-DA` (one level $z$ for both accuracies) |
-| prop:dyA | proposition | Incognita.BatchedBandits.hy_eventually_div_logEnd_lt_of_one_lt, Incognita.BatchedBandits.Grid.tendsto_hyOmega, Incognita.BatchedBandits.exists_hy_net_block_sum_le, Incognita.BatchedBandits.Grid.rpow_neg_quarter_le_hyOmega, Incognita.BatchedBandits.Grid.pow_sixteen_le_logEnd_of_le_floor_logb, Incognita.BatchedBandits.exp_neg_div_one_sub_le_rpow_mul_exp, Incognita.BatchedBandits.ceil_add_one_le_mul_rpow_half, Incognita.BatchedBandits.exp_neg_div_one_sub_le_rpow_quarter_exp, Incognita.BatchedBandits.exists_const_mul_exp_neg_rpow_quarter, Incognita.BatchedBandits.Grid.sum_netSize_sub_mul_exp_neg_le, Incognita.BatchedBandits.Grid.sum_block_starts_le, Incognita.BatchedBandits.sum_block_telescoping | upper bound for $x>1$ at the batch ends (`hy_eventually_div_logEnd_lt_of_one_lt`, proved for every $w_0\ge0$, $\beta\ge2$, $\nu\in\mathcal P$ and sub-optimal arm $a$, in the order form `∀ c > x² / 𝒦_inf, ∀ᶠ ℓ, E[N_a(t_ℓ)] / log t_ℓ < c` expected by `UpperBoundAssembly`; not frozen); `HY/XSup.lean` completes Steps 0–3 and 7 from `HY/XSup/Nets.lean`, `HY/XSup/BlockNet.lean`, `HY/Decomposition.lean` and `HY/LostBatches.lean` |
+| prop:dyA | proposition | Incognita.BatchedBandits.hy_eventually_div_logEnd_lt_of_one_lt, Incognita.BatchedBandits.Grid.tendsto_hyOmega, Incognita.BatchedBandits.exists_hy_net_block_sum_le, Incognita.BatchedBandits.Grid.rpow_neg_quarter_le_hyOmega, Incognita.BatchedBandits.Grid.pow_sixteen_le_logEnd_of_le_floor_logb, Incognita.BatchedBandits.exp_neg_div_one_sub_le_rpow_mul_exp, Incognita.BatchedBandits.ceil_add_one_le_mul_rpow_half, Incognita.BatchedBandits.exp_neg_div_one_sub_le_rpow_quarter_exp, Incognita.BatchedBandits.exists_const_mul_exp_neg_rpow_quarter, Incognita.BatchedBandits.Grid.sum_netSize_sub_mul_exp_neg_le, Incognita.BatchedBandits.Grid.sum_block_starts_le, Incognita.BatchedBandits.sum_block_telescoping | upper bound for $x>1$ at the batch ends (`hy_eventually_div_logEnd_lt_of_one_lt`, proved for every $w_0\ge0$, $\beta\ge2$, $\nu\in\mathcal P$ and sub-optimal arm $a$, in the order form `∀ c > x² / 𝒦_inf, ∀ᶠ ℓ, E[N_a(t_ℓ)] / log t_ℓ < c` expected by `UpperBoundAssembly`; the proposition itself, over all rounds, is frozen as `dyadic_upper` since 2026-12-04); `HY/XSup.lean` completes Steps 0–3 and 7 from `HY/XSup/Nets.lean`, `HY/XSup/BlockNet.lean`, `HY/Decomposition.lean` and `HY/LostBatches.lean` |
 | def:constC, def:ranksC, def:evC, def:amb, def:high | definition | (proof-internal, not defined) | |
 | def:amb (rank $\ell_4$) | definition | Incognita.BatchedBandits.Grid.eventually_netSize_bounds, Incognita.BatchedBandits.Grid.eventually_mul_logEnd_le_netSize, Incognita.BatchedBandits.Grid.eventually_log_le_hyGamma_mul, Incognita.BatchedBandits.Grid.eventually_le_hyGamma_mul_logEnd, Incognita.BatchedBandits.Grid.eventually_le_hyGamma_mul_netSize, Incognita.BatchedBandits.Grid.eventually_logEnd_le_four_mul, Incognita.BatchedBandits.Grid.eventually_div_four_rpow_le_netSize, Incognita.BatchedBandits.Grid.eventually_hyGamma_eq, Incognita.BatchedBandits.Grid.netSize_succ_le, Incognita.BatchedBandits.Grid.logEnd_monotone, Incognita.BatchedBandits.mul_exp_neg_le_mul_exp_neg_of_le | the rank is proof-internal; its conditions (a)–(e) are each proved for every large batch, on a grid with $x_\ell\to1$, $\beta>1$ and the default $\gamma$ (`formalisation.tex`, `flem:ranksC`); (f) (the monotonicity of $\pi$): $\pi$ is nonincreasing on $[4/(1+\eta),\infty)$ (`mul_exp_neg_le_mul_exp_neg_of_le`, `flem:amb-bounds`), so (f) holds once $\mathsf L_\ell\ge4/(1+\eta)$ |
 | lem:growth | lemma | Incognita.BatchedBandits.Grid.log_t_le_of_growth, Incognita.BatchedBandits.Grid.log_t_add_sub_le | the induction of the proof is `Grid.log_t_add_sub_le` |
@@ -110,7 +115,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:optW | lemma | Incognita.BatchedBandits.hyAlg_ae_integral_reference_eq_iSup | along almost every run, with the traces of $\mathcal D_j^c$ and $(\mathcal V^\star_j)^c$ up to $t_{j-1}$, the set $S_{\rm go}$ (at least two batches, high for every arm) and its size condition as hypotheses, for any net size $U\ge1$ (the paper's $U_{j-1}$) and count threshold $u$ with $2u\le U\le2e^v$; the unused assumption $t_{j-1}\ge KU_{j-1}$ is dropped (`formalisation.tex`, `flem:optW-run`) |
 | lem:pullsC | lemma | Incognita.BatchedBandits.HY.pseudoMean_lt_and_ne_leader_and_pseudoKinf_le_testKinf, Incognita.BatchedBandits.hyAlg_ae_pullCount_le_card_add_div, Incognita.BatchedBandits.hyAlg_ae_pullCount_le_max_of_le_imedKinf | (i) for one history, with the conclusions of `lem:optW` (test level in $[\mu,1)$) and $D>0$ as hypotheses ($a\ne r_{j-1}$ is immediate from `hyAlg_ae_integral_reference_eq_iSup`); (ii) along almost every run for every $\omega_\ell\ge0$ and $D\le\hat K_\ell(a)$; (iii) along almost every run in the general form $N_a(t_{\ell+1})\le\max(N_a(t_\ell),1+y_\ell\log s_\ell/D,K-1+U_{\ell+1})$ for every verdict, which gives the paper's bound $c_\ell$ with $D\ge\varepsilon^2/8$, $\log s_\ell\le2\mathsf L_\ell$ (`formalisation.tex`, `flem:pullsC-run`) |
 | lem:logcountC | lemma | Incognita.BatchedBandits.hyAlg_ae_le_mul_pullCount_of_le_imedIndex, Incognita.BatchedBandits.hyAlg_ae_le_mul_pullCount_of_le_imedIndex_leader | along almost every run, for one batch $i$ (Lean index `ℓ`, $i=\ell+1$) whose IMED index of the arm at its end is at least $y_{i-1}v$ (the water level $\Lambda_i\ge v$, with $v=(1-\delta)\mathsf L_j$ for a high batch) and whose IMED level is $\tilde{\mathbf m}^\star_{i-1}\le\rho<1$: $v\le(\kappa(\rho)+1)N_c(t_i)$ (then $\le(\kappa(\rho)+1)N_c(t_{j-1})$ for $i\le j-1$); with a good high batch: `hyAlg_ae_le_mul_pullCount_of_le_imedIndex_leader` (`formalisation.tex`, `flem:logcountC-run`): for a batch $i\in[2,J]$ high at the level $v$ for $c$ whose leader has $N_{\hat c_{i-1}}(t_{i-1})\ge u$, with the trace of $\mathcal D_j^c$ at $t_{i-1}$, $v\le(\kappa(\mathbf m^\star+\varepsilon)+1)N_c(t_J)$ |
-| prop:fixedC | proposition | Incognita.BatchedBandits.hy_eventually_div_logEnd_lt_of_eq_one | non-asymptotic bound for $x=1$, proved inside `hy_eventually_div_logEnd_lt_of_eq_one` (for each $\varepsilon\in(0,\varepsilon_0]$ a constant $R$ with $\mathbb E[N_a(t_L)]\le\mathsf L_L/\Delta+C_1\varepsilon\mathsf L_L+R$ for every $L$), which exports it as the `limsup` bound expected by `UpperBoundAssembly`; not frozen (not a headline) |
+| prop:fixedC | proposition | Incognita.BatchedBandits.hy_eventually_div_logEnd_lt_of_eq_one | non-asymptotic bound for $x=1$, proved inside `hy_eventually_div_logEnd_lt_of_eq_one` (for each $\varepsilon\in(0,\varepsilon_0]$ a constant $R$ with $\mathbb E[N_a(t_L)]\le\mathsf L_L/\Delta+C_1\varepsilon\mathsf L_L+R$ for every $L$), which exports it as the `limsup` bound expected by `UpperBoundAssembly`; frozen as `fixed_accuracy_upper` since 2026-12-04 |
 | lem:onebatch | lemma (general form) | Incognita.BatchedBandits.eventually_lt_integral_pullCount_div_log_t_succ | proved; route in `formalisation.tex` (Bretagnolle–Huber in place of data processing; the strict primal formula in place of `lem:kinf`(v) and `lem:primal`) |
 | thm:lower | theorem, (i) (general form) | Incognita.BatchedBandits.eventually_lt_integral_pullCount_div_log_t | proved on every grid (the hypothesis $x_\ell\to1$ is not used) |
 | thm:lower | theorem, (ii) second claim (general form) | Incognita.BatchedBandits.eventually_lt_integral_pullCount_div_log_t_of_isBigO | proved for every $x>0$; first claim through `lower_limsup` (Case B: `flem:caseB`) |
@@ -353,6 +358,51 @@ The satisfiability witnesses are in `Incognita/P000/Witnesses.lean`
       $G=\frac35\mathrm{Ber}(0.5)+\frac25\delta_1$ of the arm `false` of the example instance
       (mean $0.7=\mathbf m^\star$, `Incognita.P000.exampleTilt_isBoundaryTilt`) and $s=\frac12$.
 
+15. **Constants, ranks and propositions of the upper bounds** (statements pull request,
+    2026-12-04): `lem:constA`, `lem:ranksA`, `prop:dyA`, `lem:constC`, `prop:fixedC`.
+    - Instances, $\mathbf m^\star$ (`ms`, with its defining equation), the means
+      `∫ y, id y ∂(ν c)` and $\mathcal K_{\inf}(\nu_a,\mu)$ (the `toReal` of the primal
+      `dInf unitLaws (ν a) μ`, finite for $\mu<1$) as in the other frozen statements.
+      $\Delta=\mathbf m^\star-\mathbf m_2$ is a variable characterised as the smallest positive gap
+      (attained, and below every positive gap), and $\mathbf m_2$ is written `ms - Δ`.
+    - **Choices.** Definitions `def:constA` and `def:constC` build their constants from tilts
+      "given by Lemma `lem:theta`", a choice the paper does not fix. The statements hold for every
+      tilt satisfying Lemma `lem:theta`(i) (for each sub-optimal arm in `def:constA`, a family
+      `θ : α → ℝ`; for $\nu_a$ in `def:constC`), with $c_\theta$, $\varepsilon_\theta$ and every
+      derived constant ($\bar\varepsilon$, $\eta_g$, $C_\eta$, $c^\star$, $\varepsilon_0$,
+      $\eta_0$, $\delta$, $C_1$) given as a variable with its defining equation, as in
+      `exists_good_tilt`. The minima over the sub-optimal arms are infima over the subtype
+      `{c // 0 < gap ν c}` (finite and nonempty). The other constants ($D_\varepsilon$,
+      $K^+_\varepsilon$, $D'_\varepsilon$, $M_\varepsilon$, $u_\ell$, $\kappa$) are written out.
+    - **Settings.** Each statement carries the standing assumptions of its appendix that bear on
+      its objects: for $x>1$, $x_\ell\to x>1$, $\vartheta_\ell\to0$, $\gamma_\ell\to0$ (with the
+      ranges of `def:hy` for $\ell\ge1$), $w_0\ge0$, $\beta\ge2$; for $x=1$, $x_\ell\to1$, $w_0\ge0$
+      (and, for `prop:fixedC`, the margins of the appendix and the default $\vartheta$, $\gamma$,
+      as in `low_batches_mass`). Margins that a statement does not read are not assumed.
+    - **Stacks.** In `lem:constA`(b), (c) the stack of an arm is an i.i.d. sequence of its law on
+      a probability space `(Ω, P)` that is a parameter of the statement, with the empirical law
+      and the event $n\mathcal K_{\inf}(\hat\nu_n,r)\ge z$ written as in `single_gain`.
+    - **Ranks.** The rank $\ell_A$ of `def:ranksA` is the least $\ell\ge5$ from which (R1)–(R3)
+      hold at every $\ell'\ge\ell-3$; "$\ell_A$ exists" is the existence of such an $\ell$, and the
+      claims "for $k\ge\ell_A-4$" and "$\ell_1(\varepsilon,\varepsilon')$ exists" are stated for
+      every rank with this property, which is equivalent (the least one has it; a larger one gives
+      weaker claims). $\ell-1\in\mathrm{Act}$ is $s_{\ell-1}<t_\ell$, as in `activated_sparse`.
+    - **Propositions.** `prop:dyA` is stated over all rounds $t$ (the paper's
+      $\limsup_{t\to\infty}$), with $\mathbb E[N_a(t)]$ the integral of `pullCount IT.action a t`
+      and the $\limsup$ in the form of decision 7; `prop:fixedC` replaces the explicit
+      $R(\varepsilon)=t_{\ell_5(\varepsilon)-1}+K+C_\pi(\varepsilon)+C_\varepsilon/\rho_\varepsilon^2
+      +C_4(\varepsilon)$, built from ranks and series of its appendix, by `∃ R : ℝ` after
+      $\varepsilon$ and before $L$: the content "finite and independent of $L$" is kept.
+    - Witnesses (`Incognita/P000/Witnesses.lean`): the example instance, $\Delta=\frac15$, tilts
+      from the proved `Incognita.P000.exists_good_tilt` (`exists_tilt_of_gap_pos`, with
+      $c_\theta,\varepsilon_\theta>0$), $\varepsilon=\bar\varepsilon>0$
+      (`constants_xsup_satisfiable`) or $\varepsilon=\varepsilon_0>0$ (`example_constC`, with
+      $d_a>0$ from `Incognita.P006.kinf_bounds_of_gap_pos`); for $x>1$ the grid $\mathsf D_2$
+      ($x=2$), $\vartheta_\ell=\frac1{\ell+1}$, $\gamma_\ell=\frac1{2(\ell+1)}$
+      (`dyadic_upper_satisfiable`, `ranks_xsup_satisfiable`); for $x=1$ the setting of
+      `hy_x_one_setting_satisfiable` (`fixed_accuracy_upper_satisfiable`) or $\mathsf S_2$ with
+      $w_0=1$ (`constants_xone_satisfiable`).
+
 ## Back-translations
 
 Read from the Lean alone (notation: $\mathbb E[N_c(t)]$ is
@@ -582,6 +632,55 @@ $[-\infty,\infty]$.
   $D$; and $\mathrm{KL}(\nu_a,\rho)\le\mathrm{KL}(\nu_a,G)+\log\frac1{1-s}$,
   $\mathrm{KL}(G,\rho)\le\log\frac1{1-s}$. *Differences with `lem:tilts`(b):* none (one $D_G$
   for both $\rho$, as `lem:typ` reads it).
+
+- **`constants_xsup`.** For $\nu\in\mathcal P$ with a sub-optimal arm $a$ and an optimal arm
+  $a^\star$, $\Delta$ the smallest positive gap, every family of tilts $\theta_c>0$ with
+  $\mathbb E_{\nu_c}[e^{\theta_c(Y-\mathbf m^\star)}]<1$ and
+  $\mathbb E_{\nu_c}[(1-Y)e^{\theta_c(Y-\mathbf m^\star)}]<1-\mathbf m^\star$ at the sub-optimal
+  $c$, the constants $c_{\theta,c}$, $\varepsilon_{\theta,c}$, $\bar\varepsilon$, $\eta_g$,
+  $C_\eta$, $c^\star$ of their formulas, every probability space and every
+  $\varepsilon\in(0,\bar\varepsilon]$: (a) $\mathbf m^\star+\varepsilon<1$,
+  $\mathbf m_c+\varepsilon<\mathbf m^\star-3\varepsilon$ for sub-optimal $c$, and
+  $\mathbf m^\star-\Delta+\varepsilon<\mathbf m^\star-2\varepsilon$; (b) for every i.i.d. sequence of
+  law $\nu_{a^\star}$, $n\ge1$, $z$: $\mathbb P(z\le n\,\mathcal K_{\inf}(\hat\nu_n,\mathbf
+  m^\star-\Delta+\varepsilon))\le C_\eta n^2e^{-(1+2\eta_g)z}$; (c) the same bound for an i.i.d.
+  sequence of law $\nu_c$, $c$ sub-optimal, $1\le n\le n'$, on the event also requiring
+  $\mathbf m^\star-3\varepsilon\le\hat m_{n'}$; (d) for every $\omega\in(0,1]$ with
+  $\varepsilon\le\omega K_a/(16c^\star)$: $K_a-2c^\star\varepsilon\le D_\varepsilon$,
+  $\frac78K_a\le K_a-2c^\star\varepsilon$, $1/D_\varepsilon\le1/K_a+3c^\star\varepsilon/K_a^2$,
+  $K^+_\varepsilon\le K_a+2c^\star\varepsilon$ and $K^+_\varepsilon\le(1+\omega)D_\varepsilon$.
+  *Differences with `lem:constA`:* every choice of the tilts (modelling decision 15); otherwise
+  none.
+- **`ranks_xsup`.** For every grid with $x_\ell\to x>1$, $w_0\ge0$, $\beta\ge2$, sequences
+  $\vartheta_\ell\in(0,1]$, $\gamma_\ell\in(0,\frac12]$ ($\ell\ge1$) tending to $0$, $\nu\in\mathcal
+  P$ with a sub-optimal arm, and the constants $\bar\varepsilon$, $\eta_g$ as in
+  `constants_xsup`: some $l_A\ge5$ has (R1)–(R3) at every $\ell'\ge l_A-3$; and for every such
+  $l_A$, (i) for all $\varepsilon,\varepsilon'\in(0,\bar\varepsilon]$ with $D_\varepsilon>0$ some
+  $l_1\ge l_A+3$ has (T1)–(T4) at every $\ell'\ge l_1$, (ii) $\log t_{k+i}\le(2x)^i\log t_k$ for
+  all $k\ge l_A-4$ and $i$. *Differences with `lem:ranksA`:* "for every rank with the property"
+  in place of the least one (equivalent, modelling decision 15).
+- **`dyadic_upper`.** For every grid with $x_\ell\to x>1$, $w_0\ge0$, $\beta\ge2$, $\vartheta$,
+  $\gamma$ as above, $\nu\in\mathcal P$ and $a$ of positive gap, HY with the dyadic margins has:
+  for every $c>x^2/K_a$, eventually in $t$, $\mathbb E[N_a(t)]/\log t<c$; and $\mathbb E[N_a(t)]=
+  O(\log t)$. *Differences with `prop:dyA`:* none beyond the conventions.
+- **`constants_xone`.** For every grid with $x_\ell\to1$, $w_0\ge0$, $\nu\in\mathcal P$, $a$ of
+  positive gap, $\Delta$ as above, every tilt $\theta$ of $\nu_a$ as in `constants_xsup`, the
+  constants $c_\theta$, $\varepsilon_\theta$, $c^\star$, $\varepsilon_0$, $\eta_0$, $\delta$, $C_1$
+  of their formulas and every $\varepsilon\in(0,\varepsilon_0]$: (a) for every $\ell$ with $\log
+  t_\ell$ above the four bounds, the five conclusions of `lem:constC`(a) with
+  $u=(1+\eta_0)\log t_\ell/(2\varepsilon^2)$ and $M_\varepsilon$ written out; (b)
+  $K_a-2c^\star\varepsilon\le D'_\varepsilon$, $K_a/2\le K_a-2c^\star\varepsilon$,
+  $\varepsilon^2/8\le K_a/2$, $(1+\varepsilon)/D'_\varepsilon\le1/K_a+C_1\varepsilon$; (c) the
+  twelve inequalities on means, levels, gains and the exponent; (d) $(\mathbf m^\star-\mathbf
+  m_a)^2/8\le K_a$, it is positive, $\varepsilon_0,\eta_0>0$, $0<\delta<\frac1{12}$,
+  $1-3\delta\le(1-\delta)(1-2\delta)$. *Differences with `lem:constC`:* every choice of the tilt;
+  (a) at the batch ends of the grid (modelling decision 15).
+- **`fixed_accuracy_upper`.** For every grid with $x_\ell\to1$, $w_0\ge0$, $\beta\ge2$, margins in
+  $(0,1]$ non-increasing tending to $0$, HY with these margins and the default $\vartheta$,
+  $\gamma$, $\nu\in\mathcal P$, $a$ of positive gap, every tilt and constants as in
+  `constants_xone`: for every $\varepsilon\in(0,\varepsilon_0]$ there is $R$ such that every
+  $L\ge1$ has $\mathbb E[N_a(t_L)]\le\log t_L/K_a+C_1\varepsilon\log t_L+R$. *Differences with
+  `prop:fixedC`:* $\exists R$ in place of the explicit $R(\varepsilon)$ (modelling decision 15).
 
 ## Open problems
 
