@@ -7,6 +7,7 @@ module
 
 public import Incognita.P006.Witnesses
 public import Incognita.P000.UpperBound
+public import Incognita.P000.Tools
 public import Incognita.BatchedBandits.HY.Ranks.XOne
 public import Incognita.BatchedBandits.HY.Run
 public import Incognita.BatchedBandits.HY.XSup
@@ -727,5 +728,269 @@ lemma boundary_tilts_mix_satisfiable :
   ⟨exampleBandit, false, exampleTilt, 1 / 2, two_le_card_bool, example_instance.1,
     example_instance.2.2, exampleTilt_isBoundaryTilt.1, exampleTilt_isBoundaryTilt.2.1,
     exampleTilt_isBoundaryTilt.2.2, by norm_num, by norm_num⟩
+
+/-! ### The constants and the propositions of the upper bounds
+
+`lem:constA`, `lem:constC`, `prop:dyA`, `prop:fixedC`. The tilts of Lemma `lem:theta` exist for
+every sub-optimal arm of an instance of `𝒫` (`Incognita.P000.exists_good_tilt`, proved), and the
+constants of Definitions `def:constA`, `def:constC` built from them are positive. -/
+
+section Constants
+
+variable {α : Type*} [MeasurableSpace α] {ν : Kernel α ℝ}
+
+/-- On `𝒫`, a sub-optimal arm has a mean below `m⋆`. -/
+lemma integral_lt_iSup_of_gap_pos {c : α} (hc : 0 < gap ν c) :
+    ∫ x, x ∂(ν c) < ⨆ b, ∫ y, id y ∂(ν b) := by
+  have h : gap ν c = (⨆ b, ∫ y, id y ∂(ν b)) - ∫ x, x ∂(ν c) := rfl
+  linarith
+
+/-- The tilt of Lemma `lem:theta`(i) for a sub-optimal arm, with positive `c_θ` and `ε_θ`
+(Lemma `lem:theta`(ii)). -/
+lemma exists_tilt_of_gap_pos (hν : ν ∈ unitBandits α) {ms : ℝ}
+    (hms : ms = ⨆ b, ∫ y, id y ∂(ν b)) {c : α} (hc : 0 < gap ν c) :
+    ∃ θ : ℝ, (0 < θ ∧ ∫ y, Real.exp (θ * (y - ms)) ∂(ν c) < 1 ∧
+      ∫ y, (1 - y) * Real.exp (θ * (y - ms)) ∂(ν c) < 1 - ms) ∧
+      0 < 1 / 2 * min (Real.log (1 / ∫ y, Real.exp (θ * (y - ms)) ∂(ν c)))
+        (Real.log ((1 - ms) / ∫ y, (1 - y) * Real.exp (θ * (y - ms)) ∂(ν c))) ∧
+      0 < min (1 / 2 * min (Real.log (1 / ∫ y, Real.exp (θ * (y - ms)) ∂(ν c)))
+          (Real.log ((1 - ms) / ∫ y, (1 - y) * Real.exp (θ * (y - ms)) ∂(ν c))) / (6 * θ))
+        ((1 - ms) * (1 - Real.exp (-(1 / 2 * min
+          (Real.log (1 / ∫ y, Real.exp (θ * (y - ms)) ∂(ν c)))
+          (Real.log ((1 - ms) / ∫ y, (1 - y) * Real.exp (θ * (y - ms)) ∂(ν c))) / 2)))) := by
+  subst hms
+  have hgt := Incognita.P000.exists_good_tilt (hν.1 c) (integral_lt_iSup_of_gap_pos hc) hν.2
+  obtain ⟨θ, hθ, hΦ, hΨ⟩ := hgt.1
+  obtain ⟨hc', hε', -⟩ := hgt.2 θ _ _ hθ hΦ hΨ rfl rfl
+  exact ⟨θ, ⟨hθ, hΦ, hΨ⟩, hc', hε'⟩
+
+/-- On `𝒫`, `m⋆ < 1`. -/
+lemma iSup_lt_one (hν : ν ∈ unitBandits α) : (⨆ b, ∫ y, id y ∂(ν b)) < 1 := hν.2
+
+/-- On `𝒫`, `d_a = 𝒦_inf(ν_a, m⋆) > 0` for a sub-optimal arm `a` ([INC-P006, Proposition
+`prop:kinf`(v)]). -/
+lemma toReal_dInf_pos [Finite α] [MeasurableSingletonClass α] (hν : ν ∈ unitBandits α) {a : α}
+    (ha : 0 < gap ν a) :
+    0 < (dInf unitLaws (ν a) (⨆ b, ∫ y, id y ∂(ν b))).toReal := by
+  obtain ⟨h0, h1, -, htop⟩ := Incognita.P006.kinf_bounds_of_gap_pos hν ha
+  exact ENNReal.toReal_pos (h0.trans_le h1).ne' htop
+
+end Constants
+
+/-- The smallest positive gap of the example instance is `Δ = 1/5`: the gap of the arm `false`
+(the arm `true` is optimal). -/
+lemma example_min_gap :
+    (∃ c, 0 < gap exampleBandit c ∧ gap exampleBandit c = 1 / 5) ∧
+      ∀ c, 0 < gap exampleBandit c → 1 / 5 ≤ gap exampleBandit c := by
+  have hf : gap exampleBandit false = 1 / 5 := by
+    rw [gap_bernoulliBandit_bool_false example_means.1]
+    norm_num
+  refine ⟨⟨false, hf ▸ by norm_num, hf⟩, fun c hc ↦ ?_⟩
+  cases c
+  · exact hf.ge
+  · exact absurd example_instance.2.1 hc.ne'
+
+/-- `Incognita.Statements.P000.constants_xsup`: the example instance, its sub-optimal arm `false`
+and optimal arm `true`, `Δ = 1/5`, tilts of Lemma `lem:theta` for the sub-optimal arms, and
+`ε = ε̄ > 0` (any probability space, for instance `Unit` with the Dirac mass). -/
+lemma constants_xsup_satisfiable :
+    ∃ θ : Bool → ℝ, 2 ≤ Fintype.card Bool ∧ exampleBandit ∈ unitBandits Bool ∧
+      0 < gap exampleBandit false ∧ gap exampleBandit true = 0 ∧
+      ((∃ c, 0 < gap exampleBandit c ∧ gap exampleBandit c = 1 / 5) ∧
+        ∀ c, 0 < gap exampleBandit c → 1 / 5 ≤ gap exampleBandit c) ∧
+      (∀ c, 0 < gap exampleBandit c → 0 < θ c ∧
+        ∫ y, Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit c) < 1 ∧
+        ∫ y, (1 - y) * Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b)))
+          ∂(exampleBandit c) < 1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) ∧
+      0 < min (min ((1 / 5 : ℝ) / 5) ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / 2))
+        (⨅ c : {c : Bool // 0 < gap exampleBandit c},
+          min (1 / 2 * min (Real.log (1 / ∫ y, Real.exp (θ c *
+              (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit c)))
+            (Real.log ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / ∫ y, (1 - y) *
+              Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit c))) /
+              (6 * θ c))
+          ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) * (1 - Real.exp (-(1 / 2 * min
+            (Real.log (1 / ∫ y, Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b)))
+              ∂(exampleBandit c)))
+            (Real.log ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / ∫ y, (1 - y) *
+              Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit c))) /
+              2))))) := by
+  have hν := example_instance.1
+  choose! θ hθ hpos using fun c (hc : 0 < gap exampleBandit c) ↦
+    exists_tilt_of_gap_pos hν rfl hc
+  refine ⟨θ, two_le_card_bool, hν, example_instance.2.2, example_instance.2.1, example_min_gap,
+    hθ, lt_min (lt_min (by norm_num) (by linarith [iSup_lt_one hν])) ?_⟩
+  have : Nonempty {c : Bool // 0 < gap exampleBandit c} := ⟨⟨false, example_instance.2.2⟩⟩
+  obtain ⟨c, hc⟩ := exists_eq_ciInf_of_finite (f := fun c : {c : Bool // 0 < gap exampleBandit c} ↦
+    min (1 / 2 * min (Real.log (1 / ∫ y, Real.exp (θ c *
+        (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit c)))
+      (Real.log ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / ∫ y, (1 - y) *
+        Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit c))) /
+        (6 * θ c))
+    ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) * (1 - Real.exp (-(1 / 2 * min
+      (Real.log (1 / ∫ y, Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b)))
+        ∂(exampleBandit c)))
+      (Real.log ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / ∫ y, (1 - y) *
+        Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit c))) / 2)))))
+  rw [← hc]
+  exact (hpos c c.2).2
+
+/-- The tilt of the sub-optimal arm `false` of the example instance and the positivity of `ε₀`
+(Definition `def:constC`), with `Δ = 1/5`. -/
+lemma example_constC :
+    ∃ θ : ℝ, (0 < θ ∧
+        ∫ y, Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit false) < 1 ∧
+        ∫ y, (1 - y) * Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b)))
+          ∂(exampleBandit false) < 1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) ∧
+      0 < min (min ((1 / 5 : ℝ) / 5)
+        (min (1 / 2 * min (Real.log (1 / ∫ y, Real.exp (θ *
+            (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit false)))
+          (Real.log ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / ∫ y, (1 - y) *
+            Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit false))) /
+            (6 * θ))
+        ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) * (1 - Real.exp (-(1 / 2 * min
+          (Real.log (1 / ∫ y, Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b)))
+            ∂(exampleBandit false)))
+          (Real.log ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / ∫ y, (1 - y) *
+            Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit false))) /
+            2))))))
+        ((dInf unitLaws (exampleBandit false) (⨆ b, ∫ y, id y ∂(exampleBandit b))).toReal /
+          (4 * ((2 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) /
+            (1 - ⨆ b, ∫ y, id y ∂(exampleBandit b))))) := by
+  have hν := example_instance.1
+  obtain ⟨θ, hθ, -, hε⟩ := exists_tilt_of_gap_pos hν rfl example_instance.2.2
+  have h1 := iSup_lt_one hν
+  have hda := toReal_dInf_pos hν example_instance.2.2
+  refine ⟨θ, hθ, lt_min (lt_min (by norm_num) hε) (div_pos hda ?_)⟩
+  exact mul_pos (by norm_num) (div_pos (by linarith) (by linarith))
+
+/-- `Incognita.Statements.P000.constants_xone`: the grid `𝖲_2` (ratios `→ 1`), `w₀ = 1`, the
+example instance and its sub-optimal arm `false`, `Δ = 1/5`, a tilt of Lemma `lem:theta` for
+`ν_false`, and `ε = ε₀ > 0` (`example_constC`). -/
+lemma constants_xone_satisfiable :
+    2 ≤ Fintype.card Bool ∧ Filter.Tendsto seqTwo.ratio Filter.atTop (nhds 1) ∧ (0 : ℝ) ≤ 1 ∧
+      exampleBandit ∈ unitBandits Bool ∧ 0 < gap exampleBandit false ∧
+      ((∃ c, 0 < gap exampleBandit c ∧ gap exampleBandit c = 1 / 5) ∧
+        ∀ c, 0 < gap exampleBandit c → 1 / 5 ≤ gap exampleBandit c) ∧
+      ∃ θ : ℝ, (0 < θ ∧
+          ∫ y, Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit false) < 1 ∧
+          ∫ y, (1 - y) * Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b)))
+            ∂(exampleBandit false) < 1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) ∧
+        0 < min (min ((1 / 5 : ℝ) / 5)
+          (min (1 / 2 * min (Real.log (1 / ∫ y, Real.exp (θ *
+              (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit false)))
+            (Real.log ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / ∫ y, (1 - y) *
+              Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit false))) /
+              (6 * θ))
+          ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) * (1 - Real.exp (-(1 / 2 * min
+            (Real.log (1 / ∫ y, Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b)))
+              ∂(exampleBandit false)))
+            (Real.log ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / ∫ y, (1 - y) *
+              Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit false))) /
+              2))))))
+          ((dInf unitLaws (exampleBandit false) (⨆ b, ∫ y, id y ∂(exampleBandit b))).toReal /
+            (4 * ((2 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) /
+              (1 - ⨆ b, ∫ y, id y ∂(exampleBandit b))))) :=
+  ⟨two_le_card_bool, tendsto_ratio_seqTwo, zero_le_one, example_instance.1, example_instance.2.2,
+    example_min_gap, example_constC⟩
+
+/-- `Incognita.Statements.P000.fixed_accuracy_upper`: the setting of
+`hy_x_one_setting_satisfiable` (the grid `𝖲_2`, `w₀ = 1`, `β = 2`, the default margins), the
+example instance and its sub-optimal arm `false`, `Δ = 1/5`, and a tilt of Lemma `lem:theta` for
+`ν_false` (`example_constC`, which also gives `ε₀ > 0`). -/
+lemma fixed_accuracy_upper_satisfiable :
+    2 ≤ Fintype.card Bool ∧ Filter.Tendsto seqTwo.ratio Filter.atTop (nhds 1) ∧
+      (0 : ℝ) ≤ 1 ∧ (2 : ℝ) ≤ 2 ∧ (∀ ℓ, 1 ≤ ℓ → seqTwo.hyOmega ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ ℓ', 1 ≤ ℓ → ℓ ≤ ℓ' → seqTwo.hyOmega ℓ' ≤ seqTwo.hyOmega ℓ) ∧
+      Filter.Tendsto seqTwo.hyOmega Filter.atTop (nhds 0) ∧
+      exampleBandit ∈ unitBandits Bool ∧ 0 < gap exampleBandit false ∧
+      ((∃ c, 0 < gap exampleBandit c ∧ gap exampleBandit c = 1 / 5) ∧
+        ∀ c, 0 < gap exampleBandit c → 1 / 5 ≤ gap exampleBandit c) ∧
+      ∃ θ : ℝ, (0 < θ ∧
+          ∫ y, Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit false) < 1 ∧
+          ∫ y, (1 - y) * Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b)))
+            ∂(exampleBandit false) < 1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) ∧
+        0 < min (min ((1 / 5 : ℝ) / 5)
+          (min (1 / 2 * min (Real.log (1 / ∫ y, Real.exp (θ *
+              (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit false)))
+            (Real.log ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / ∫ y, (1 - y) *
+              Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit false))) /
+              (6 * θ))
+          ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) * (1 - Real.exp (-(1 / 2 * min
+            (Real.log (1 / ∫ y, Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b)))
+              ∂(exampleBandit false)))
+            (Real.log ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / ∫ y, (1 - y) *
+              Real.exp (θ * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit false))) /
+              2))))))
+          ((dInf unitLaws (exampleBandit false) (⨆ b, ∫ y, id y ∂(exampleBandit b))).toReal /
+            (4 * ((2 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) /
+              (1 - ⨆ b, ∫ y, id y ∂(exampleBandit b))))) :=
+  ⟨two_le_card_bool, tendsto_ratio_seqTwo, zero_le_one, le_rfl, fun ℓ _ ↦ seqTwo.hyOmega_mem ℓ,
+    fun _ _ hℓ hℓℓ' ↦ seqTwo.hyOmega_anti hℓ hℓℓ', seqTwo.tendsto_hyOmega, example_instance.1,
+    example_instance.2.2, example_min_gap, example_constC⟩
+
+/-- The ratios of `𝖣_2` tend to `x = 2`. -/
+lemma tendsto_ratio_dExpTwo : Filter.Tendsto dExpTwo.ratio Filter.atTop (nhds 2) :=
+  tendsto_const_nhds.congr' (Filter.eventually_atTop.mpr ⟨2, fun _ hℓ ↦
+    (Grid.ratio_doublyExp hℓ).symm⟩)
+
+/-- `Incognita.Statements.P000.dyadic_upper`: the doubly exponential grid `𝖣_2` (`x = 2`),
+`w₀ = 1`, `β = 2`, `ϑ_ℓ = 1/(ℓ + 1)` and `γ_ℓ = 1/(2(ℓ + 1))` (in their ranges, tending to `0`),
+the example instance and its sub-optimal arm `false`. -/
+lemma dyadic_upper_satisfiable :
+    2 ≤ Fintype.card Bool ∧ (1 : ℝ) < 2 ∧ Filter.Tendsto dExpTwo.ratio Filter.atTop (nhds 2) ∧
+      (0 : ℝ) ≤ 1 ∧ (2 : ℝ) ≤ 2 ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun ℓ : ℕ ↦ 1 / ((ℓ : ℝ) + 1)) ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun ℓ : ℕ ↦ 1 / 2 * (1 / ((ℓ : ℝ) + 1))) ℓ ∈ Set.Ioc (0 : ℝ) (1 / 2)) ∧
+      Filter.Tendsto (fun ℓ : ℕ ↦ 1 / ((ℓ : ℝ) + 1)) Filter.atTop (nhds 0) ∧
+      Filter.Tendsto (fun ℓ : ℕ ↦ 1 / 2 * (1 / ((ℓ : ℝ) + 1))) Filter.atTop (nhds 0) ∧
+      exampleBandit ∈ unitBandits Bool ∧ 0 < gap exampleBandit false := by
+  have hmem : ∀ ℓ : ℕ, 1 / ((ℓ : ℝ) + 1) ∈ Set.Ioc (0 : ℝ) 1 := fun ℓ ↦
+    ⟨by positivity, (div_le_one (by positivity)).mpr
+      (by linarith [(Nat.cast_nonneg ℓ : (0 : ℝ) ≤ ℓ)])⟩
+  have hlim : Filter.Tendsto (fun ℓ : ℕ ↦ 1 / ((ℓ : ℝ) + 1)) Filter.atTop (nhds 0) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat
+  refine ⟨two_le_card_bool, one_lt_two, tendsto_ratio_dExpTwo, zero_le_one, le_rfl,
+    fun ℓ _ ↦ hmem ℓ, fun ℓ _ ↦ ⟨by have := (hmem ℓ).1; positivity, ?_⟩, hlim, ?_,
+    example_instance.1, example_instance.2.2⟩
+  · have := (hmem ℓ).2
+    linarith
+  · simpa using hlim.const_mul (1 / 2 : ℝ)
+
+/-- `Incognita.Statements.P000.ranks_xsup`: its hypotheses are those of the setting of the appendix
+"Upper bound when `x > 1`" (`dyadic_upper_satisfiable`: the grid `𝖣_2`, `x = 2`, `w₀ = 1`,
+`β = 2`, `ϑ_ℓ = 1/(ℓ + 1)`, `γ_ℓ = 1/(2(ℓ + 1))`) and those of the constants
+(`constants_xsup_satisfiable`: the example instance, `Δ = 1/5`, tilts of Lemma `lem:theta`), which
+share only the instance and its sub-optimal arm `false`. -/
+lemma ranks_xsup_satisfiable :
+    (2 ≤ Fintype.card Bool ∧ (1 : ℝ) < 2 ∧ Filter.Tendsto dExpTwo.ratio Filter.atTop (nhds 2) ∧
+      (0 : ℝ) ≤ 1 ∧ (2 : ℝ) ≤ 2 ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun ℓ : ℕ ↦ 1 / ((ℓ : ℝ) + 1)) ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun ℓ : ℕ ↦ 1 / 2 * (1 / ((ℓ : ℝ) + 1))) ℓ ∈ Set.Ioc (0 : ℝ) (1 / 2)) ∧
+      Filter.Tendsto (fun ℓ : ℕ ↦ 1 / ((ℓ : ℝ) + 1)) Filter.atTop (nhds 0) ∧
+      Filter.Tendsto (fun ℓ : ℕ ↦ 1 / 2 * (1 / ((ℓ : ℝ) + 1))) Filter.atTop (nhds 0) ∧
+      exampleBandit ∈ unitBandits Bool ∧ 0 < gap exampleBandit false) ∧
+    (∃ θ : Bool → ℝ, 2 ≤ Fintype.card Bool ∧ exampleBandit ∈ unitBandits Bool ∧
+      0 < gap exampleBandit false ∧ gap exampleBandit true = 0 ∧
+      ((∃ c, 0 < gap exampleBandit c ∧ gap exampleBandit c = 1 / 5) ∧
+        ∀ c, 0 < gap exampleBandit c → 1 / 5 ≤ gap exampleBandit c) ∧
+      (∀ c, 0 < gap exampleBandit c → 0 < θ c ∧
+        ∫ y, Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit c) < 1 ∧
+        ∫ y, (1 - y) * Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b)))
+          ∂(exampleBandit c) < 1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) ∧
+      0 < min (min ((1 / 5 : ℝ) / 5) ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / 2))
+        (⨅ c : {c : Bool // 0 < gap exampleBandit c},
+          min (1 / 2 * min (Real.log (1 / ∫ y, Real.exp (θ c *
+              (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit c)))
+            (Real.log ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / ∫ y, (1 - y) *
+              Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit c))) /
+              (6 * θ c))
+          ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) * (1 - Real.exp (-(1 / 2 * min
+            (Real.log (1 / ∫ y, Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b)))
+              ∂(exampleBandit c)))
+            (Real.log ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / ∫ y, (1 - y) *
+              Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit c))) /
+              2)))))) :=
+  ⟨dyadic_upper_satisfiable, constants_xsup_satisfiable⟩
 
 end Incognita.P000
