@@ -91,7 +91,7 @@ PMLR "$m\in O_T(1)$ is an arbitrary integer independent of $T$"; (7) is the same
 
 - Lemma 1 is quoted from [LS, Lemma 9.3] (a maximal inequality for the MOSS index, $\alpha\ge4$,
   bound $15K/(T\Delta^2)$, (10)); Lemma 2 is a sum-of-tail bound (11); Lemma 3 is quoted from
-  [LS, Theorem 36.2] (the decomposition (12)–(13) of $\mathbb E[T_i(T)]$ for Thompson-type algorithms,
+  [LS, Theorem 36.2] (to be checked) (the decomposition (12)–(13) of $\mathbb E[T_i(T)]$ for Thompson-type algorithms,
   first proved by Agrawal and Goyal (2017), as the source says); Lemma 4 bounds
   $\mathbb E[\sum_s(1/G'_{1s}(\epsilon)-1)]$ by $c/\epsilon^2$ when $\rho\in(1/2,1)$, (14); Lemma 5 shows
   that with $\rho=1$ the decomposition (12) only gives $\Omega(\sqrt{KT\log T})$, (15).
@@ -111,7 +111,7 @@ PMLR "$m\in O_T(1)$ is an arbitrary integer independent of $T$"; (7) is the same
 - **Inflated posterior variance** $1/(\rho T_i(t))$ with $\rho<1$ (Lemmas 4–5): makes the term
   $\mathbb E[\sum_s(1/G_{1s}-1)]$ of the Thompson decomposition of order $1/\epsilon^2$ without a
   $\log$ factor.
-- **Decomposition of the pulls of Thompson-type algorithms** (Lemma 3 = [LS, Theorem 36.2], from
+- **Decomposition of the pulls of Thompson-type algorithms** (Lemma 3 = [LS, Theorem 36.2] (to be checked), from
   Agrawal and Goyal (2017)), combined with the MOSS-type proof through
   $\Delta=\mu_1-\min_{s}(\widehat\mu_{1s}+\sqrt{(\alpha/s)\log^+(T/(sK))})$, (16).
 - **A Rayleigh-type sampling law** (8) for MOTS-$\mathcal J$, which removes the need for $\rho<1$ for
