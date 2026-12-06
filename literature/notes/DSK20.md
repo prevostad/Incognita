@@ -89,7 +89,9 @@ seen only as headings).
 
 ## Where Incognita uses it
 
-- `roadmaps/StochasticBandits/KNOWN.md`: K28 (Assumption 1, Theorems 2–3), K56 (§2), K67 (§4).
+- `roadmaps/StochasticBandits/KNOWN.md`: K28 (Assumption 1, Theorems 2–3), K56 (§2), K67 (§4);
+  `roadmaps/StochasticBandits/ROADMAP.md`: D14 (Assumption 1) and D16 (the same "most obvious open
+  problem" quotation, also attributed to §4).
   Checked on 2026-12-04 (bibliographer):
   - **K28 misstates Theorem 2.** It writes $V_{\mathcal M}\le V^\varepsilon_{\mathcal M}\le V_{\mathcal M}+c\varepsilon V_{\mathcal M}$,
     but the source has $V^{\mathcal M}_\varepsilon\le V^{\mathcal M}+c\sqrt{\varepsilon V^{\mathcal M}}$: a square-root
@@ -97,5 +99,6 @@ seen only as headings).
     version). K28's lower inequality $V_{\mathcal M}\le V^\varepsilon_{\mathcal M}$ is not in the statement of
     Theorem 2, but it is immediate, since $\Delta^k_\varepsilon\ge\Delta^k$.
   - K28's account of Theorem 3 agrees with the source.
-  - In K67, the quotation "the most obvious open problem for structured bandits" is from the end of §3
-    (p. 9), not from §4; the structure-adapted concentration question is in §4.
+  - In K67 (and `ROADMAP.md` D16), the quotation "the most obvious open problem for structured
+    bandits" is from the end of §3 (p. 9), not from §4; the structure-adapted concentration question
+    is in §4.

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Work | J. Kirschner, T. Lattimore, C. Vernade, C. Szepesvári, *Asymptotically Optimal Information-Directed Sampling*, Proceedings of Thirty Fourth Conference on Learning Theory, PMLR 134:2777–2821, 2021 |
-| Identifiers | arXiv:2011.05944 (v4 2 Jul 2021, headed "Proceedings of Machine Learning Research vol 134:1–42, 2021") |
+| Identifiers | arXiv:2011.05944 (v4 2 Jul 2021, headed "Proceedings of Machine Learning Research vol 134:1–42, 2021"); proceedings.mlr.press/v134/kirschner21a.html |
 | Read | arXiv:2011.05944v4 PDF, page images of p. 3 (§1.1 setting, (2), Theorem 1, start of §2 with (3)), pp. 6–7 ((8)–(10), §2.1 opening, Theorem 2 and its proof, Theorem 3), pp. 9–10 (proof of Theorem 3, Theorem 5, the remarks after it, the proof sketch). Not read: §1 before §1.1, Algorithm 1 and pp. 4–5, Lemma 4 (p. 8), §§2.2–4, the appendices |
 | By, date | Claude Opus 5.5 (bibliographer), 2026-12-04 |
 
