@@ -35,6 +35,19 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:w1 | frozen | `Incognita.Statements.P002.w1_no_gain` | |
 | prop:w1 | proof | `Incognita.P002.w1_no_gain` | `Incognita/P002/W1.lean`; the projections `Q⋆`, `Q'⋆` of `ν_a` at `μ⋆` and `μ⋆ - L_a` are in likelihood-ratio order (`Incognita.TransferBandits.apply_mul_apply_le_of_isKLProj`, Step 1, from the tilts `exists_mul_eq_of_isKLProj`), so `W₁(Q⋆, Q'⋆) ≤ m(Q⋆) - m(Q'⋆) ≤ L_a` (`ipm_w1Class_le_of_lr`, Step 2, through `sum_mul_sub_nonneg_of_lr` instead of the distribution functions of lem:lr and the Abel summation); then `criteria_gain_over_mean`, `order_le_mean`, `order_mean`, as in prop:bernoulli; `Incognita/TransferBandits/LawDriftLR.lean` |
 | prop:tv | frozen | (a) `Incognita.Statements.P002.tv_projections`; (b) `…tv_strict_gain`; (c) `…tv_strict_gain_self` | |
+| lem:ipm | frozen | (a) `Incognita.Statements.P002.ipm_pseudometric`; (b) `…ipm_convex`; (c) `…ipm_tv`; (d) `…ipm_continuous` | |
+| lem:ipm-order | frozen | the Abel identity `Incognita.Statements.P002.ipm_order_abel`; the order and `(M)` `…ipm_order` | |
+| lem:lsc | frozen | (a) `Incognita.Statements.P002.lsc_vecKL`; (b) `…lsc_inf` | (b) with `𝒵` nonempty (E1) |
+| lem:projection | frozen | binding case `Incognita.Statements.P002.projection`; case `ℓ ≤ m(ρ)` `…projection_of_le` | |
+| lem:lr | frozen | `Incognita.Statements.P002.lr_order` | |
+| lem:J | frozen | (a), (b) `Incognita.Statements.P002.programme_attained`; (c) `…programme_concave` | |
+| lem:J-zero | frozen | `Incognita.Statements.P002.programme_tendsto_zero` | |
+| lem:delta | frozen | `Incognita.Statements.P002.exploration_rate` | |
+| lem:kl-lower | frozen | `Incognita.Statements.P002.kl_lower` | |
+| lem:criterion-point | frozen | `Incognita.Statements.P002.criterion_point` | |
+| lem:weak-duality | frozen | `Incognita.Statements.P002.weak_duality` | |
+| lem:types, lem:D, lem:index, lem:deviation, lem:source | lemma | not frozen yet | next statements pull request (size limit of this one) |
+| lem:decomposition, lem:optimal-arm, lem:sub-reduction, lem:sub-kl, lem:sub-constant | lemma | not frozen yet | need the objects of def:proof-notation; next statements pull request |
 | cite:GMS19-6 | lemma | for the transfer game directly: `Incognita.P003.fundamental_inequality` ([INC-P003, cor:fundamental]) | replaces Step 1 of the proof of prop:lower (the source as forced pulls of a `2K`-armed bandit); used in `Incognita.P002.exp_neg_le_one_sub_integral_onlineCount` |
 | cite:GMS19-11 | lemma | (added by prove) | |
 | lem:ipm | lemma | `Incognita.TransferBandits.ipm_triangle`, `ipm_mix_eq`, `abs_ipm_sub_ipm_le`, `continuous_ipm` | `Incognita/TransferBandits/LawDriftCompact.lean` (`ipm_tvClass` in `LawDriftChecks.lean`) |
@@ -241,9 +254,73 @@ below is `armConstant 𝓕 L ν ν' a`, a function of `c`.
   `K_S(r, ℓ) ≥ (ℓ - b)/(1 - b)` for a law carried by `(-∞, b]`, `b < ℓ`
   (`Incognita.TransferBandits.vecKs_pos_of_support_le`, from `KL(r, q) ≥ 1 - q(supp r)`).
 
+### Lemmas of the appendices
+
+Common hypotheses (`H₀`): a finite set `S ⊆ [0,1]` of reals with at least two points; for the
+statements with `d`, a nonempty set `𝓕` of functions `S → [0,1]`, `d = d_𝓕`. Laws are vectors of
+`probVecs S`. In the lemmas on `J_a` (lem:J, lem:J-zero, lem:weak-duality) the arm enters only
+through `r = ν_a`, `r' = ν'_a ∈ 𝒫_S` and `l = L_a > 0`, which are arbitrary: the statements are for
+every such triple (equivalent to the paper's, where `ν, ν'` and `L` are arbitrary).
+
+- **`ipm_pseudometric`** (lem:ipm (a)). Under `H₀`, for `q, q', r ∈ 𝒫_S`: `d(q, q') = d(q', q)`,
+  `d(q, q) = 0`, `d(q, r) ≤ d(q, q') + d(q', r)`. Differences: none.
+- **`ipm_convex`** (lem:ipm (b)). For `q, q', r, r' ∈ 𝒫_S`, `τ ∈ [0,1]`:
+  `d((1-τ)q + τr, (1-τ)q' + τr') ≤ (1-τ)d(q, q') + τ d(r, r')`,
+  `d((1-τ)q + τr, (1-τ)q' + τr) = (1-τ) d(q, q')` and `d((1-τ)q + τr, q) = τ d(r, q)`.
+  Differences: "jointly convex" written out.
+- **`ipm_tv`** (lem:ipm (c)). For `q, q' ∈ 𝒫_S`, with `TV(q, q') = ∑_y (q(y) - q'(y))_+`:
+  `d_{tvClass}(q, q') = TV(q, q')`, `TV(q, q')` is the greatest of the sums
+  `∑_y f(y)(q(y) - q'(y))`, `f : S → [0,1]`, `d(q, q') ≤ TV(q, q') ≤ 1` and
+  `|m(q) - m(q')| ≤ TV(q, q')`. Differences: the first conjunct is the remark after def:ipm (the two
+  `TV`s agree), which the maximum form gives at once.
+- **`ipm_continuous`** (lem:ipm (d)). `|d(q, q') - d(r, r')| ≤ TV(q, r) + TV(q', r')` on `𝒫_S`, and
+  `(q, q') ↦ d(q, q')` is continuous on `𝒫_S²`. Differences: none.
+- **`ipm_order_abel`** (lem:ipm-order, identity). For an increasing bijection
+  `e : {0, …, M} → S`, every `f : S → ℝ` and `q, q' ∈ 𝒫_S`,
+  `∑_y f(y)(q(y) - q'(y)) = ∑_{i<M} (f(e_i) - f(e_{i+1}))(F_q(e_i) - F_{q'}(e_i))`. Differences:
+  0-based indices (the paper's `y_1, …, y_M` are `e_0, …, e_M`, so the paper's `M` is `M + 1`).
+- **`ipm_order`** (lem:ipm-order, order). On `𝒫_S²`, `|m(q) - m(q')| ≤ W₁ ≤ KS ≤ TV`, and the four
+  classes have the mean property. Differences: none.
+- **`lsc_vecKL`** (lem:lsc (a)). `(r, q) ↦ KL(r, q)` is lower semicontinuous on `𝒫_S²` (values in
+  `[0,∞]`), and `(β, r, q) ↦ β KL(r, q)` on `[0,∞) × 𝒫_S²`. Differences: none (`0 · ∞ = 0`).
+- **`lsc_inf`** (lem:lsc (b)). For metric spaces `𝒳`, `𝒵` with `𝒵` compact and nonempty and
+  `h : 𝒳 × 𝒵 → EReal` lower semicontinuous and never `-∞`: for every `ϑ` some `z` attains
+  `inf_z h(ϑ, z)`, and `ϑ ↦ inf_z h(ϑ, z)` is lower semicontinuous. Differences: `𝒵` nonempty is
+  added (E1: false for `𝒵 = ∅`).
+- **`projection`** (lem:projection, `m(ρ) < ℓ < x_max`). There are `λ ∈ (0, 1/(x_max - ℓ)]` and
+  `Q ∈ 𝒫_S` with `Q(y) = ρ(y)/(1 - λ(y - ℓ))` on `supp ρ`, `Q = 0` off `supp ρ ∪ {x_max}`,
+  `Q(x_max) > 0 = ρ(x_max)` only if `λ = 1/(x_max - ℓ)`, `m(Q) = ℓ`; `Q` is a KL projection and every
+  KL projection equals `Q`; `K_S(ρ, ℓ) = KL(ρ, Q) ∈ (0, ∞)`. Differences: none.
+- **`projection_of_le`** (lem:projection, `ℓ ≤ m(ρ)`). `ρ` is the unique KL projection, and
+  `K_S(ρ, ℓ) = 0`. Differences: none.
+- **`lr_order`** (lem:lr). If `P(y')Q(y) ≤ P(y)Q(y')` for `y < y'`, then `F_Q(s) ≤ F_P(s)` for every
+  real `s`, and `m(P) ≤ m(Q)`. Differences: none.
+- **`programme_attained`** (lem:J (a), (b)). For `m(r) < μ < x_max` and `c ≥ 0`: `Γ_a(μ)` is compact
+  and nonempty, and for every `x ≥ 0` some pair of `Γ_a(μ)` attains `J_a(x, c; μ)`, which is
+  finite. Differences: the arm through `r, r', l` (above).
+- **`programme_concave`** (lem:J (c)). Same hypotheses: `x ↦ J_a(x, c; μ)` is nondecreasing on
+  `[0,∞)`, its real value is concave and continuous on `(0,∞)`, and
+  `J_a(x', c; μ) ≥ J_a(x, c; μ) + (x' - x) K_S(r, μ)` for `x' ≥ x ≥ 0`. Differences: concavity
+  and continuity of `toReal` (finite by (b)).
+- **`programme_tendsto_zero`** (lem:J-zero). Same hypotheses: `J_a(x, c; μ) → J_a(0, c; μ)` as
+  `x → 0⁺`, in `[0,∞]`. Differences: none.
+- **`exploration_rate`** (lem:delta). `∑_{t=1}^{T-1} e^{-δ_t} ≤ 1 + log log T` for `T ≥ 3`, and for
+  `z ≥ 0` the set `{t ≥ 1 : δ_t ≤ z}` is finite with at most `e^z` elements. Differences: none.
+- **`kl_lower`** (lem:kl-lower). For `p, p̃ ∈ [0,1]`, `kl(p, p̃) ≥ p log(1/p̃) - log 2`, the
+  right-hand side being `∞` when `p̃ = 0 < p`. Differences: the conventions made explicit.
+- **`criterion_point`** (lem:criterion-point). Under the `H` of Section 6, `c ≥ 0`, `x₀ > 0` and
+  `J^d(x₀, c) ≥ 1`: `D^d(c) < x₀ ↔ J^d(x₀, c) > 1`. Differences: none.
+- **`weak_duality`** (lem:weak-duality). For `x, c > 0`, `μ`, `λ, σ ≥ 0`, `g` in the convex hull of
+  `𝓕 ∪ {1 - f : f ∈ 𝓕}`, and `ζ, ζ'` with `φ = (σg - λ id)/x + ζ > 0`, `φ' = ζ' - σg/c > 0` on
+  `S`: `J_a(x, c; μ) ≥ x(∑_y r(y) log φ(y) + 1 - ζ) + c(∑_y r'(y) log φ'(y) + 1 - ζ') + λμ - σl`.
+  Differences: the real bound compared through `ENNReal.ofReal` (equivalent, `J ≥ 0`).
+
 ## Open problems
 
-None among the frozen nodes. Not a problem of the paper, but recorded here:
+- lem:lsc (b) is false when `𝒵` is empty (E1 of `errata.md`); the frozen `lsc_inf` assumes `𝒵`
+  nonempty, which holds at every use in the paper.
+
+Not a problem of the paper, but recorded here:
 
 - The catalogue entries of `altPairs`, `bestMean`, `lawVec`, `vecMean`, `IsTestClass`,
   `meanClass`, `explorationRate`, `empVec`, `lawStat`, `statIndex` and `lawPolicyMeasure` are not
