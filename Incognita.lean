@@ -62,6 +62,7 @@ public import Incognita.ForMathlib.Probability.Martingale.Basic
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
 public import Incognita.ForMathlib.Probability.ProductMeasure
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Martingale
+public import Incognita.P000.BoundaryTilts
 public import Incognita.P000.Deviations
 public import Incognita.P000.Grid
 public import Incognita.P000.InfoModel
