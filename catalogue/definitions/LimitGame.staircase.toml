@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.staircase"
+module = "Incognita.StochasticBandits.LimitGameStaircase"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:staircase"
+meaning = "The staircase path Γ(a, ℓ)(t) = w_n + (t - s_n) e_{a n} for t ∈ [s_n, s_{n+1}), with s_n = ∑_{r<n} ℓ_r, w_n = ∑_{r<n} ℓ_r e_{a r} and s_{T+1} = ∞: the arms a 0, …, a T run one after the other, round r lasting ℓ_r, the last arm forever."
+conventions = "0-based indices: a : Fin (T + 1) → α, a n is the paper's α_{n+1}; ℓ : Fin T → ℝ; n is the largest index ≤ T with s_n ≤ t; defined on ℝ, meaningful on [0, ∞) for ℓ ≥ 0."
+source = "[INC-P001, Lemma lem:staircase]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.staircase_of_forall_eq_zero", "Incognita.StochasticBandits.LimitGame.staircase_of_lt", "Incognita.StochasticBandits.LimitGame.staircase_eq_singleArm", "Incognita.StochasticBandits.LimitGame.staircase_const_eq_singleArm"]
+exclusion = []
+non_vacuity = ["Incognita.P001.staircase_properties_satisfiable"]
