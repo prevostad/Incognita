@@ -224,6 +224,128 @@ lemma continuousOn_vecKL {r : S → ℝ} (hr : r ∈ probVecs S) :
         fun q (hq : q ∈ probVecs S) ↦ Set.mem_Ici.2 (hq.1 a)).add ih
   exact hfin Finset.univ
 
+/-! ### Lower semicontinuity of `vecKL` and of `vecKs` in the law -/
+
+/-- Away from `v = 0`, the coordinate term of `vecKL` is `u log u - u log v + v - u`, for
+`u ≥ 0`. -/
+private lemma vecKL_term_eq {u v : ℝ} (hu : 0 ≤ u) (hv : 0 < v) :
+    (if 0 < u then (if 0 < v then ENNReal.ofReal (u * Real.log (u / v) + v - u) else ∞)
+      else ENNReal.ofReal v) = ENNReal.ofReal (u * Real.log u - u * Real.log v + v - u) := by
+  rcases hu.eq_or_lt with rfl | hu
+  · simp
+  · simp only [hu, hv, ↓reduceIte, Real.log_div hu.ne' hv.ne']
+    ring_nf
+
+/-- The coordinate term of `vecKL r q` adjusted by `q y - r y` is jointly lower semicontinuous on
+`[0, ∞)²` into `ℝ≥0∞`. -/
+private lemma lowerSemicontinuousOn_vecKL_term :
+    LowerSemicontinuousOn (fun p : ℝ × ℝ ↦ if 0 < p.1 then
+        (if 0 < p.2 then ENNReal.ofReal (p.1 * Real.log (p.1 / p.2) + p.2 - p.1) else ∞)
+      else ENNReal.ofReal p.2) (Set.Ici 0 ×ˢ Set.Ici 0) := by
+  rintro ⟨u₀, v₀⟩ ⟨hu₀, hv₀⟩
+  simp only [Set.mem_Ici] at hu₀ hv₀
+  rcases hv₀.eq_or_lt with rfl | hv₀pos
+  · rcases hu₀.eq_or_lt with rfl | hu₀pos
+    · intro y hy
+      simp at hy
+    -- at `(u₀, 0)` with `u₀ > 0` the term is `∞`, and it tends to `∞`
+    intro y hy
+    obtain ⟨M, hM⟩ : ∃ M : ℝ, y < ENNReal.ofReal M :=
+      ⟨y.toReal + 1, (ENNReal.lt_ofReal_iff_toReal_lt (hy.trans_le le_top).ne).2 (by linarith)⟩
+    set δ : ℝ := u₀ / 2 * Real.exp (-(2 * (|M| + 2 * u₀) / u₀)) with hδ
+    have hδpos : 0 < δ := by positivity
+    have hnhds : ∀ᶠ p : ℝ × ℝ in 𝓝 (u₀, 0), u₀ / 2 < p.1 ∧ p.1 < 2 * u₀ ∧ p.2 < δ := by
+      refine ((continuous_fst.tendsto _).eventually (Ioo_mem_nhds
+        (show u₀ / 2 < u₀ by linarith) (show u₀ < 2 * u₀ by linarith))).and
+        ((continuous_snd.tendsto _).eventually (Iio_mem_nhds hδpos)) |>.mono ?_
+      exact fun p hp ↦ ⟨hp.1.1, hp.1.2, hp.2⟩
+    filter_upwards [nhdsWithin_le_nhds hnhds, self_mem_nhdsWithin] with p hp hpmem
+    obtain ⟨hu1, hu2, hv1⟩ := hp
+    have hupos : 0 < p.1 := by linarith
+    rcases (Set.mem_Ici.1 hpmem.2).eq_or_lt with hv0 | hvpos
+    · simpa [hupos, ← hv0] using hM.trans ENNReal.ofReal_lt_top
+    simp only [hupos, hvpos, ↓reduceIte]
+    refine (hM.trans_le (ENNReal.ofReal_le_ofReal (le_abs_self M))).trans
+      ((ENNReal.ofReal_lt_ofReal_iff_of_nonneg (abs_nonneg M)).2 ?_)
+    -- `log (p.1 / p.2) ≥ log (u₀ / (2 δ)) = 2 (|M| + 2 u₀) / u₀`
+    have hratio : u₀ / (2 * δ) ≤ p.1 / p.2 := by
+      rw [div_le_div_iff₀ (by positivity) hvpos]
+      nlinarith
+    have hlog : 2 * (|M| + 2 * u₀) / u₀ ≤ Real.log (p.1 / p.2) := by
+      have he : u₀ / (2 * δ) = Real.exp (2 * (|M| + 2 * u₀) / u₀) := by
+        rw [hδ, Real.exp_neg]
+        field_simp
+      rw [← Real.log_exp (2 * (|M| + 2 * u₀) / u₀), ← he]
+      exact Real.log_le_log (by positivity) hratio
+    have hpos : 0 ≤ 2 * (|M| + 2 * u₀) / u₀ := by positivity
+    have hmul : u₀ / 2 * (2 * (|M| + 2 * u₀) / u₀) ≤ p.1 * Real.log (p.1 / p.2) :=
+      mul_le_mul hu1.le hlog hpos hupos.le
+    have heq : u₀ / 2 * (2 * (|M| + 2 * u₀) / u₀) = |M| + 2 * u₀ := by
+      field_simp
+    linarith
+  · -- at `v₀ > 0` the term is continuous
+    have hcont : ContinuousAt (fun p : ℝ × ℝ ↦
+        ENNReal.ofReal (p.1 * Real.log p.1 - p.1 * Real.log p.2 + p.2 - p.1)) (u₀, v₀) := by
+      have hl : ContinuousAt (fun p : ℝ × ℝ ↦ Real.log p.2) (u₀, v₀) :=
+        continuousAt_snd.log hv₀pos.ne'
+      have hm : ContinuousAt (fun p : ℝ × ℝ ↦ p.1 * Real.log p.1) (u₀, v₀) :=
+        Real.continuous_mul_log.continuousAt.comp continuousAt_fst
+      exact ENNReal.continuous_ofReal.continuousAt.comp
+        (((hm.sub (continuousAt_fst.mul hl)).add continuousAt_snd).sub continuousAt_fst)
+    refine LowerSemicontinuousWithinAt.congr_of_eventuallyEq
+      hcont.continuousWithinAt.lowerSemicontinuousWithinAt ⟨hu₀, hv₀⟩ ?_
+    filter_upwards [nhdsWithin_le_nhds ((continuous_snd.tendsto _).eventually
+      (Ioi_mem_nhds hv₀pos)), self_mem_nhdsWithin] with p hp hpmem
+    exact (vecKL_term_eq hpmem.1 hp).symm
+
+/-- **Lower semicontinuity of `KL`** [INC-P002, lem:lsc (a)]: `(r, q) ↦ KL(r, q)` is lower
+semicontinuous on `𝒫_S × 𝒫_S`, into `ℝ≥0∞`. -/
+lemma lowerSemicontinuousOn_vecKL :
+    LowerSemicontinuousOn (fun p : (S → ℝ) × (S → ℝ) ↦ vecKL p.1 p.2)
+      (probVecs S ×ˢ probVecs S) := by
+  have h : LowerSemicontinuousOn (fun p : (S → ℝ) × (S → ℝ) ↦ ∑ y : S,
+      if 0 < p.1 y then
+        (if 0 < p.2 y then ENNReal.ofReal (p.1 y * Real.log (p.1 y / p.2 y) + p.2 y - p.1 y)
+          else ∞)
+      else ENNReal.ofReal (p.2 y)) (probVecs S ×ˢ probVecs S) :=
+    lowerSemicontinuousOn_sum fun y _ ↦ lowerSemicontinuousOn_vecKL_term.comp
+      (g := fun p : (S → ℝ) × (S → ℝ) ↦ (p.1 y, p.2 y))
+      (((continuous_apply y).comp continuous_fst).prodMk
+        ((continuous_apply y).comp continuous_snd)).continuousOn
+      fun p (hp : p ∈ probVecs S ×ˢ probVecs S) ↦ ⟨hp.1.1 y, hp.2.1 y⟩
+  intro p hp
+  exact LowerSemicontinuousWithinAt.congr_of_eventuallyEq (h p hp) hp
+    (eventually_nhdsWithin_of_forall fun p' hp' ↦
+    (vecKL_eq_sum_term hp'.1 hp'.2).symm)
+
+/-- **Lower semicontinuity of `K_S` in the law** [INC-P002, lem:lsc (b), for `K_S(·, ℓ)`]: if
+`r₀ ∈ 𝒫_S` and `x < K_S(r₀, ℓ)`, then `x < K_S(r, ℓ)` for every `r ∈ 𝒫_S` near `r₀`. -/
+lemma eventually_lt_vecKs {r₀ : S → ℝ} (hr₀ : r₀ ∈ probVecs S) {ℓ : ℝ} {x : ℝ≥0∞}
+    (hx : x < vecKs S r₀ ℓ) : ∀ᶠ r in 𝓝[probVecs S] r₀, x < vecKs S r ℓ := by
+  obtain ⟨x', hxx', hx'⟩ := exists_between hx
+  set C := {q ∈ probVecs S | ℓ ≤ vecMean q} with hC
+  have hCc : IsCompact C := isCompact_probVecs.inter_right
+    (isClosed_le continuous_const continuous_vecMean)
+  -- the pairs `(r, q) ∈ 𝒫_S × C` with `KL(r, q) ≤ x'` form a compact set
+  set F := (probVecs S ×ˢ C) ∩ (fun p : (S → ℝ) × (S → ℝ) ↦ vecKL p.1 p.2) ⁻¹' Set.Iic x'
+  have hF : IsCompact F := (lowerSemicontinuousOn_vecKL.mono
+    (Set.prod_mono le_rfl fun q (hq : q ∈ C) ↦ hq.1)).isCompact_inter_preimage_Iic
+      (isCompact_probVecs.prod hCc) x'
+  -- `r₀` is not a first coordinate of `F`
+  have hr₀F : r₀ ∉ Prod.fst '' F := by
+    rintro ⟨⟨r, q⟩, ⟨⟨-, hq⟩, hKL⟩, rfl⟩
+    exact (lt_irrefl _) (((biInf_le (fun q ↦ vecKL r q) hq).trans hKL).trans_lt hx')
+  filter_upwards [nhdsWithin_le_nhds ((hF.image continuous_fst).isClosed.isOpen_compl.mem_nhds
+    hr₀F), self_mem_nhdsWithin] with r hrF hr
+  by_contra hle
+  push Not at hle
+  obtain ⟨q, hq, hlt⟩ : ∃ q ∈ C, vecKL r q < x' := by
+    have := hle.trans_lt hxx'
+    simp only [vecKs, iInf_lt_iff] at this
+    obtain ⟨q, hq, h⟩ := this
+    exact ⟨q, hq, h⟩
+  exact hrF ⟨(r, q), ⟨⟨hr, hq⟩, hlt.le⟩, rfl⟩
+
 /-- The infimum defining `J_a(x, c; μ)` is attained on `altPairs 𝓕 l μ` [INC-P002, lem:J (a)]. -/
 lemma exists_programme_eq {𝓕 : Set (S → ℝ)} (h𝓕 : IsTestClass 𝓕) {l μ : ℝ}
     (hne : (altPairs 𝓕 l μ).Nonempty) {r r' : S → ℝ} (hr : r ∈ probVecs S) (hr' : r' ∈ probVecs S)
