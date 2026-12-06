@@ -4780,10 +4780,10 @@
     "version": ""
   },
   "JXSXG21": {
-    "uri": "https://arxiv.org/abs/2003.01803",
+    "uri": "https://proceedings.mlr.press/v139/jin21d.html",
     "citation": {
       "id": "JXSXG21",
-      "type": "article",
+      "type": "paper-conference",
       "title": "MOTS: Minimax Optimal Thompson Sampling",
       "author": [
         {
@@ -4807,11 +4807,25 @@
           "given": "Quanquan"
         }
       ],
-      "container-title": "arXiv preprint",
+      "container-title": "Proceedings of the 38th International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Meila",
+          "given": "Marina"
+        },
+        {
+          "family": "Zhang",
+          "given": "Tong"
+        }
+      ],
+      "volume": "139",
+      "page": "5074-5083",
+      "publisher": "PMLR",
       "issued": {
         "date-parts": [
           [
-            2020
+            2021
           ]
         ]
       }
@@ -4819,7 +4833,7 @@
     "identifiers": {
       "arxiv": "2003.01803"
     },
-    "version": ""
+    "version": "v3"
   },
   "JXXG21": {
     "uri": "https://proceedings.mlr.press/v134/jin21a.html",
