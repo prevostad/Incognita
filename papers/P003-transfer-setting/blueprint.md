@@ -27,13 +27,13 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:exclusion | frozen | `Incognita.Statements.P003.followSource_not_isConsistent` | `π^tr` is `Incognita.TransferBandits.TransferAlgorithm.followSource`; superseded by `followSource_not_isConsistent_v2` (SC1: sizes `0` allowed) |
 | prop:exclusion (SC1) | frozen | `Incognita.Statements.P003.followSource_not_isConsistent_v2` | correction SC1: the sizes of the second claim are positive on every arm; witness `Incognita.P003.followSource_not_isConsistent_v2_satisfiable`; proof: `Incognita.P003.followSource_not_isConsistent_v2` |
 | cite:GMS19-Lemma1 | lemma | (added by prove): `Incognita.klDiv_bernoulliMeasure_integral_le` | `Incognita/ForLML/InformationTheory/KullbackLeibler/Bernoulli.lean`; from LMLExplore's `klBer_integral_le_klDiv` (data processing to the Bernoulli law of the mean) and Mathlib's `klDiv_map_le` |
-| lem:kl-neg | lemma | (added by prove): not used | the Lean proof of prop:source-kl uses instead the integrability of the log-likelihood ratio when `KL(ν'_k, ν₂'_k) < ∞` (Mathlib's `klDiv_ne_top_iff`) and treats `KL = ∞` separately (formalisation.tex, flem:source-kl-top) |
-| lem:source-law | lemma | (added by prove): `Incognita.TransferBandits.sourceLaw_eq_withDensity` | `Incognita/TransferBandits/SourceLaw.lean`, in density form: the law of the source data under `ν'` is its law under `ν₂'` with density `ℓ(s)`, the indicator that the sizes of the arms of `Z` vanish times `∏_k ∏_(j < n_k(s)) (dν'_k/dν₂'_k)(x_(k,j))`; `map_boxRestrict_sourceMeasure`, `pi_pi_eq_withDensity` (from Tau Ceti's `TauCeti.pi_withDensity`), `sourceMeasure_preimage_boxRestrict` (change of measure on the box), `sourceData_eq_of_eq`, `measurable_sourceDensity` |
-| lem:wald | lemma | (added by prove): `Incognita.TransferBandits.lintegral_sum_range_sizeRule` (`φ ≥ 0`), `Incognita.TransferBandits.integral_sum_range_sizeRule` and `integrable_sum_range_sizeRule` (integrable `φ`) | `Incognita/TransferBandits/Wald.lean`, `SourceKL.lean`; `iIndepFun_stacks`, `indep_rest_coord`, `measurable_sizeRule_section_lt`, `lintegral_indicator_lt_mul` (the event `j < N'_k` is independent of `X'_(k,j)`) |
-| prop:source-kl | lemma | (added by prove): `Incognita.TransferBandits.klDiv_sourceLaw` | `Incognita/TransferBandits/SourceKL.lean` (formalisation.tex, flem:source-kl-top and formal route to prop:source-kl): `klDiv_sourceLaw_of_ne_top` (finite case), `klDiv_sourceLaw_eq_top` (some `E[N'_k] > 0` with `KL(ν'_k, ν₂'_k) = ∞`), `map_eval_sourceMeasure` (`Setting.lean`) |
-| lem:mixture | lemma | (added by prove); for `π^σ` and `f = N_k(T)`: `Incognita.TransferBandits.integral_onlineCount_gameMeasure_ofAlgorithm` | `Incognita/TransferBandits/LMLHistory.lean` (formalisation.tex, flem:pulls-ofAlgorithm); `E_P[N'_k] = E_(ν')[N'_k]`: `Incognita.TransferBandits.lintegral_sourceCount_gameMeasure` (`SourceKL.lean`); the online part enters through Mathlib's `Measure.lintegral_compProd` in `klDiv_gameMeasure_eq_add` |
-| lem:lml-history | lemma | (added by prove); for source-ignoring learners: `Incognita.TransferBandits.onlineKernel_ofAlgorithm_apply`, `Incognita.TransferBandits.onlineKernel_ofAlgorithm` | identifies `onlineKernel` with LML's `trajMeasure`; `Incognita/TransferBandits/LMLHistory.lean` (formalisation.tex, flem:online-ofAlgorithm): for `π^σ` and any LML algorithm-environment sequence of `σ`, no clamping (decision 7); for a general transfer learner at a fixed source (used by thm:main (a)): `Incognita.TransferBandits.onlineKernel_apply_eq_map_trajMeasure` (`OnlineKL.lean`) |
-| lem:online-kl | lemma | (added by prove): `Incognita.TransferBandits.klDiv_onlineKernel_apply` (inner identity, every `s`), `Incognita.TransferBandits.klDiv_gameMeasure_eq_add` (with the chain rule) | `Incognita/TransferBandits/OnlineKL.lean` (formalisation.tex, flem:online-kl-chain); `onlineKernel_apply_congr`, `exists_algorithm_section`, `onlineKernel_apply_eq_map_trajMeasure` (the learner at `s` is an LML algorithm), LML's `IsAlgEnvSeq.klDiv_map_history_bandit`, Tau Ceti's `klDiv_compProd_eq_add_lintegral` |
+| lem:kl-neg | frozen | `Incognita.Statements.P003.kl_neg` | witness `Incognita.P003.kl_neg_satisfiable`; not used by the Lean proof of prop:source-kl, which uses instead the integrability of the log-likelihood ratio when `KL(ν'_k, ν₂'_k) < ∞` (Mathlib's `klDiv_ne_top_iff`) and treats `KL = ∞` separately (formalisation.tex, flem:source-kl-top) |
+| lem:source-law | frozen | `Incognita.Statements.P003.source_law` | witness `Incognita.P003.source_law_satisfiable`; `Incognita/TransferBandits/SourceLaw.lean` already proves the density form `Incognita.TransferBandits.sourceLaw_eq_withDensity` and `map_boxRestrict_sourceMeasure`, `pi_pi_eq_withDensity` (from Tau Ceti's `TauCeti.pi_withDensity`), `sourceMeasure_preimage_boxRestrict`, `sourceData_eq_of_eq`, `measurable_sourceDensity` |
+| lem:wald | frozen | `Incognita.Statements.P003.wald_lintegral` (nonnegative part); `Incognita.Statements.P003.wald_integral` (integrable real part) | witnesses `wald_lintegral_satisfiable`, `wald_integral_satisfiable`; already proved in library generality in `Incognita/TransferBandits/Wald.lean` (`lintegral_sum_range_sizeRule`) and `SourceKL.lean` (`integrable_sum_range_sizeRule`, `integral_sum_range_sizeRule`) |
+| prop:source-kl | frozen | `Incognita.Statements.P003.source_kl` | witness `Incognita.P003.source_kl_satisfiable`; already proved in library generality as `Incognita.TransferBandits.klDiv_sourceLaw` in `Incognita/TransferBandits/SourceKL.lean` (formalisation.tex, flem:source-kl-top and formal route to prop:source-kl) |
+| lem:mixture | frozen | `Incognita.Statements.P003.mixture_over_source` | witness `Incognita.P003.mixture_over_source_satisfiable`; `E_P[N'_k] = E_(ν')[N'_k]` is `Incognita.TransferBandits.lintegral_sourceCount_gameMeasure` (`SourceKL.lean`), the general identity is Mathlib's `Measure.lintegral_compProd`, and for `π^σ` and `f = N_k(T)` `Incognita.TransferBandits.integral_onlineCount_gameMeasure_ofAlgorithm` (`LMLHistory.lean`) |
+| lem:lml-history | frozen | `Incognita.Statements.P003.lml_history_condDistrib` (first paragraph); `Incognita.Statements.P003.lml_history_isAlgEnvSeq` (second paragraph) | witnesses `lml_history_condDistrib_satisfiable`, `lml_history_isAlgEnvSeq_satisfiable`; identifies `onlineKernel` with LML's `trajMeasure`; `Incognita/TransferBandits/LMLHistory.lean` already has `onlineKernel_ofAlgorithm_apply`, `onlineKernel_ofAlgorithm`, and `OnlineKL.lean` has `onlineKernel_apply_eq_map_trajMeasure`, no clamping (decision 7) |
+| lem:online-kl | frozen | `Incognita.Statements.P003.online_kl` | witness `Incognita.P003.online_kl_satisfiable`; `Incognita/TransferBandits/OnlineKL.lean` already proves `klDiv_onlineKernel_apply` (inner identity, every `s`) and `klDiv_gameMeasure_eq_add` (with the chain rule) |
 | lem:prior-game (a) | proof | `Incognita.P003.constSize_isSizeRule` | `Incognita/P003/Drift.lean`, from `isSizeRule_constSize` |
 | lem:prior-game (b) | proof | `Incognita.P003.priorCounts_isSizeRule` | `Incognita/P003/PriorGame.lean`; the case `τ ≡ T'` of prop:stopped-games (a) |
 | prop:stopped-games (a) | proof | `Incognita.P003.stoppedCounts_isSizeRule` | `Incognita/P003/PriorGame.lean`; from `Incognita.TransferBandits.isSizeRule_of_eqOn_box` (a measurable size map whose event `{N' = n}` only reads the box of `n` is a size rule: `{N' = n}` is the preimage of itself under the `𝒢_n`-measurable map `ω ↦ ω̂`, box of `n` kept, `0` outside) and the lemmas `Incognita.TransferBandits.PriorStrategy.*` of `Incognita/TransferBandits/SizeRules.lean`: `measurable_state`, `sum_state_fst`, `measurable_stoppedCounts`, `stoppedCounts_eq_of_eqOn_box` (the game reads only the box of its counts) |
@@ -136,6 +136,34 @@ conventions as the BatchedBandits roadmap"). Files: `Incognita/TransferBandits/S
     rules (stopping points of a multiparameter filtration) or the class `𝒞_L`; LML's
     `IsAlgEnvSeq` could carry the source data as the observation of round `0`, but then the
     history of `0` rounds forgets it (thm:main includes `T = 0`), hence decision 8.
+14. **Appendix B lemmas (`lem:kl-neg` through `lem:online-kl`).** Frozen with no new definitions:
+    - `kl_neg` (`lem:kl-neg`): takes arbitrary probability measures `P ≪ Q` on a measurable space
+      `Ω` (def:laws); `(log r)⁺` and `(log r)⁻` are `max (llr P Q x) 0` and `max (-llr P Q x) 0`
+      integrated via `ENNReal.ofReal`; "the integral defining `KL(P, Q)` exists in `[0, ∞]`" is
+      stated as `∫⁻ (log r)⁻ ≤ 1/e`, `∫⁻ (log r)⁻ ≤ ∫⁻ (log r)⁺`, and `∫⁻ (log r)⁺ - ∫⁻ (log r)⁻ =
+      klDiv P Q` in `ℝ≥0∞`.
+    - `source_law` (`lem:source-law`): the box slice `𝒮_n` is `(a : α) → Fin (n a) → ℝ` (real
+      stacks, 0-based indices, decisions 3 and 4) with product measure
+      `Measure.pi fun a ↦ Measure.pi fun _ : Fin (n a) ↦ ν' a`; the event `{n} × G` in `Source α`
+      is `{s | s.1 = n ∧ (fun a (j : Fin (n a)) ↦ s.2 a j) ∈ G}` (which has the same
+      `sourceLaw ν' N`-measure as the image of `{n} × G`, since `sourceData N` puts `0` outside
+      the box); `g_n` has values in `ℝ≥0∞` with `g_n x ≤ 1`.
+    - `wald_lintegral` and `wald_integral` (`lem:wald`): split into the nonnegative `ℝ≥0∞`
+      sentence (measurable `φ : ℝ → ℝ≥0∞`) and the integrable real sentence (`Integrable φ (ν' k)`,
+      concluding both `Integrable` of the random sum and the Bochner integral identity, with
+      `E_{ν'}[N'_k]` written as `(∫⁻ ω, (N ω k : ℝ≥0∞) ∂(sourceMeasure ν')).toReal`).
+    - `lml_history_condDistrib` and `lml_history_isAlgEnvSeq` (`lem:lml-history`): split into the
+      two paragraphs of the lemma so each keeps its own universe-polymorphic probability space `Ω`.
+      By decisions 2, 7 and 8, `ν ∈ unitBandits α` already takes values in `ℝ` and `σ` is already
+      an LML `Algorithm Unit α ℝ`, so no reward-clamping map `c` or inclusion `ι_t` is needed,
+      `Q^T_{σ,ν}` is `onlineKernel (TransferAlgorithm.ofAlgorithm σ) ν T s`, and `j_T⁻¹` is
+      `pairsHist`. Conditional laws use Mathlib's `HasCondDistrib`. In `lml_history_isAlgEnvSeq`,
+      `ν ∈ 𝒫^K` is split into `[IsMarkovKernel ν]` and `∀ a, ∀ᵐ x ∂(ν a), x ∈ Set.Icc 0 1` so that
+      `Environment.bandit ν` elaborates directly.
+    - `source_kl`, `mixture_over_source`, `online_kl` follow the same conventions as
+      `divergence_decomposition`. Statements that do not use `onlineCount` (`source_law`,
+      `wald_lintegral`, `wald_integral`, `source_kl`, `lml_history_condDistrib`,
+      `lml_history_isAlgEnvSeq`) omit `[MeasurableSingletonClass α]` (decision 1).
 
 ## Back-translations
 
@@ -220,10 +248,74 @@ Read from the Lean alone (definitions unfolded), then compared with the paper's 
   receives source data on every arm and follows it (with `n = 0` the claim would be about a
   constant learner, SC1); a deterministic strategy is written as the constant size rule
   `constSize n` at every horizon; arms and arm `1` as in decision 1. Otherwise the same.
+- **`kl_neg`** (`lem:kl-neg`). For probability measures `P ≪ Q` on a measurable space `Ω`, writing
+  `llr P Q` for `x ↦ log (P.rnDeriv Q x).toReal`: (1) `∫⁻ x, ENNReal.ofReal (max (-llr P Q x) 0) ∂P
+  ≤ ENNReal.ofReal (1 / Real.exp 1)`, (2) that integral is at most
+  `∫⁻ x, ENNReal.ofReal (max (llr P Q x) 0) ∂P`, and (3) the difference of the positive-part and
+  negative-part `ℝ≥0∞`-integrals equals `klDiv P Q`. Differences with the paper's node:
+  "so the integral defining `KL(P, Q)` exists in `[0, ∞]`" is spelled out explicitly as the
+  nonnegativity inequality (2) and the equality (3) with Mathlib's `klDiv P Q` (as noted after
+  def:laws); `log (dP/dQ)` is Mathlib's `llr P Q` (equal `P`-a.e. since `P ≪ Q`).
+- **`source_law`** (`lem:source-law`). For a finite arm type `α` with at least two elements, a
+  size rule `N` and `n : α → ℕ`, there is a measurable `g : ((a : α) → Fin (n a) → ℝ) → ℝ≥0∞`
+  bounded by `1` (independent of `ν'`) such that for every `ν' ∈ unitBandits α` and every
+  measurable `G ⊆ (a : α) → Fin (n a) → ℝ`, the `sourceLaw ν' N`-measure of
+  `{s | s.1 = n ∧ (fun a j ↦ s.2 a j) ∈ G}` equals `∫⁻ x in G, g x` against the product measure
+  `Measure.pi fun a ↦ Measure.pi fun _ : Fin (n a) ↦ ν' a`. Differences: stacks are real-valued
+  and `0`-indexed (decisions 3, 4); `{n} × G` is represented in `Source α` by restricting the
+  coordinates inside the box (decision 6); `g` has codomain `ℝ≥0∞` bounded by `1`.
+- **`wald_lintegral`** (`lem:wald`, first sentence). For a finite arm type `α` with at least two
+  elements, a size rule `N`, `ν' ∈ unitBandits α`, an arm `k` and a measurable `φ : ℝ → ℝ≥0∞`,
+  `∫⁻ ω, ∑ j ∈ Finset.range (N ω k), φ (ω.2 k j) ∂(sourceMeasure ν') =
+  (∫⁻ ω, (N ω k : ℝ≥0∞) ∂(sourceMeasure ν')) * ∫⁻ x, φ x ∂(ν' k)`. Differences: `0`-based stack
+  indices and real-valued stacks (decisions 3, 4).
+- **`wald_integral`** (`lem:wald`, second sentence). Under the same setting, if
+  `∫⁻ ω, (N ω k : ℝ≥0∞) ∂(sourceMeasure ν') < ∞` and `φ : ℝ → ℝ` is integrable under `ν' k`, then
+  `ω ↦ ∑ j ∈ Finset.range (N ω k), φ (ω.2 k j)` is integrable under `sourceMeasure ν'` and its
+  Bochner integral equals `(∫⁻ ω, (N ω k : ℝ≥0∞) ∂(sourceMeasure ν')).toReal * ∫ x, φ x ∂(ν' k)`.
+  Differences: `0`-based real stacks; `Integrable φ (ν' k)` encodes `ν' k`-a.e. measurability and
+  `∫ |φ| dν'_k < ∞`; "with finite terms" is expressed by `Integrable` of the random sum together
+  with the Bochner-integral identity.
+- **`source_kl`** (`prop:source-kl`). For a finite arm type `α` with at least two elements, a size
+  rule `N`, `ν', ν₂' ∈ unitBandits α` with `∫⁻ ω, (N ω a : ℝ≥0∞) ∂(sourceMeasure ν') < ∞` for
+  every arm `a`, `klDiv (sourceLaw ν' N) (sourceLaw ν₂' N) = ∑ a, (∫⁻ ω, (N ω a : ℝ≥0∞)
+  ∂(sourceMeasure ν')) * klDiv (ν' a) (ν₂' a)` in `ℝ≥0∞`. Differences: `ν̃'` renamed `ν₂'`;
+  conventions of decisions 1–6 and 9.
+- **`mixture_over_source`** (`lem:mixture`). For a finite arm type `α` with at least two elements
+  and measurable singletons, a measurable size map `N`, a transfer learner `π`,
+  `ν, ν' ∈ unitBandits α` and `T : ℕ`: (1) for every measurable `f : Source α × (Fin T → α × ℝ) →
+  ℝ≥0∞`, `∫⁻ p, f p ∂(gameMeasure ν' N ν π T) = ∫⁻ s, (∫⁻ h, f (s, h) ∂(onlineKernel π ν T s))
+  ∂(sourceLaw ν' N)`; (2) for every arm `a`, `∫⁻ p, (sourceCount a p.1 : ℝ≥0∞) ∂(gameMeasure …) =
+  ∫⁻ ω, (N ω a : ℝ≥0∞) ∂(sourceMeasure ν')`; (3) for every arm `a`,
+  `∫⁻ p, (onlineCount a p.2 : ℝ≥0∞) ∂(gameMeasure …) = ∫⁻ s, (∫⁻ h, (onlineCount a h : ℝ≥0∞)
+  ∂(onlineKernel π ν T s)) ∂(sourceLaw ν' N)`. Differences: conventions of decisions 1–9.
+- **`lml_history_condDistrib`** (`lem:lml-history`, first paragraph). For a finite arm type `α`
+  with at least two elements, an LML bandit algorithm `σ : Algorithm Unit α ℝ`, `ν ∈ unitBandits α`,
+  a probability space `(Ω, P)` and sequences `A : ℕ → Ω → α`, `Y : ℕ → Ω → ℝ` such that for every
+  `t`, `A t` has conditional distribution `σ.policy t (pairsHist ·, ())` given
+  `H_t = fun i : Fin t ↦ (A i, Y i)` and `Y t` has conditional distribution `ν` at the last action
+  given `(H_t, A t)`: for every `T` and `s : Source α`, `P.map H_T =
+  onlineKernel (TransferAlgorithm.ofAlgorithm σ) ν T s`. Differences: `0`-based rounds; no
+  reward clamping `c` or inclusion `ι_T` because `σ` and `ν` already operate on `ℝ` (decisions 2,
+  7, 8); conditional laws stated with `HasCondDistrib`.
+- **`lml_history_isAlgEnvSeq`** (`lem:lml-history`, second paragraph). For a finite arm type `α`
+  with at least two elements, `σ : Algorithm Unit α ℝ`, a Markov kernel `ν : Kernel α ℝ`
+  concentrated on `[0, 1]`, and an LML algorithm-environment sequence `(O, A, Y)` of `σ` against
+  `Environment.bandit ν` on a probability space `(Ω, P)`: `(A, Y)` satisfies the two
+  `HasCondDistrib` conditions of `lml_history_condDistrib`, and for every `T` and `s : Source α`,
+  `P.map (history O A Y T) = (onlineKernel (TransferAlgorithm.ofAlgorithm σ) ν T s).map pairsHist`.
+  Differences: same as `lml_history_condDistrib`; `j_T⁻¹` is `pairsHist`; `ν ∈ 𝒫^K` is split into
+  `[IsMarkovKernel ν]` and `∀ a, ∀ᵐ x ∂(ν a), x ∈ Set.Icc 0 1` to elaborate `Environment.bandit ν`.
+- **`online_kl`** (`lem:online-kl`). For a finite arm type `α` with at least two elements and
+  measurable singletons, a measurable size map `N`, a transfer learner `π`,
+  `ν, ν₂, ν' ∈ unitBandits α` and `T : ℕ`,
+  `∫⁻ s, klDiv (onlineKernel π ν T s) (onlineKernel π ν₂ T s) ∂(sourceLaw ν' N) =
+  ∑ a, (∫⁻ x, (onlineCount a x.2 : ℝ≥0∞) ∂(gameMeasure ν' N ν π T)) * klDiv (ν a) (ν₂ a)`.
+  Differences: `ν̃` renamed `ν₂`; conventions of decisions 1–9.
 
 ## Open problems
 
-None: every headline node and every basic property of Section 4 is frozen. Two points for the
+None: every result of the paper (main text and Appendix B) is now frozen. Two points for the
 reviewer and for `prove`:
 
 - `ucb_isConsistentOnUnit` freezes the paper's claim that LML's UCB with `c > 1/2` is consistent
