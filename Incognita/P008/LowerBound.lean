@@ -10,9 +10,9 @@ public import Incognita.P008.ChangeOfMeasure
 
 /-! # P008, `thm:main`: the lower bound
 
-Proof of [INC-P008, Theorem `thm:main`](ii) (`Incognita.Statements.P008.lower_bound_gt`), following
-the paper: the rates given by consistency ([INC-P008, Lemma `lem:rate`]), the inequality for one
-alternative and all large horizons ([INC-P008, Lemma `lem:one-horizon`]), from
+Proof of [INC-P008, Theorem `thm:main`] (`lower_bound_lt`, `lower_bound_gt`, `lower_bound_eq`),
+following the paper: the rates given by consistency ([INC-P008, Lemma `lem:rate`]), the inequality
+for one alternative and all large horizons ([INC-P008, Lemma `lem:one-horizon`]), from
 [INC-P008, Proposition `prop:fixed`] and [INC-P008, Lemma `lem:alternative`], and the passage to
 the `liminf` (`Incognita.P002.ofReal_le_liminf_div_log`).
 
@@ -22,7 +22,9 @@ the `liminf` (`Incognita.P002.ofReal_le_liminf_div_log`).
 * `one_horizon`: [INC-P008, Lemma `lem:one-horizon`], multiplied by `ln T` and with the source
   term on the right-hand side: for `T ≥ T₀`,
   `(1 - p_T)(1 - α) ln T - ln 2 ≤ E_{ν'}[N'_a] κ' + E[N_a(T)] (𝒦_a + ε)`.
+* `lower_bound_lt`: the frozen statement of `thm:main`(i).
 * `lower_bound_gt`: the frozen statement of `thm:main`(ii).
+* `lower_bound_eq`: the frozen statement of `thm:main`(iii).
 -/
 
 @[expose] public section
@@ -349,5 +351,160 @@ theorem lower_bound_eq {α : Type*} [Fintype α] [MeasurableSpace α] [Measurabl
       _ = C * (δ / (C + 1)) * Real.log T := by ring
       _ ≤ δ * Real.log T := mul_le_mul_of_nonneg_right hCε hl0
   nlinarith [mul_le_mul_of_nonneg_left (show δ / (C + 1) ≤ δ from hεδ) hE0]
+
+/-- From `ENNReal.ofReal c < 1 - K' * (S / ofReal l)` with `K' ∈ (0, ∞)` and `l > 0`, deduce
+`K'.toReal * S.toReal ≤ (1 - c) * l` and `S.toReal ≤ l / K'.toReal`. -/
+private lemma toReal_mul_le_of_ofReal_lt_one_sub {c : ℝ} {K' S : ℝ≥0∞}
+    (hK'0 : 0 < K') (hK'top : K' ≠ ⊤) {l : ℝ} (hl : 0 < l)
+    (h : ENNReal.ofReal c < 1 - K' * (S / ENNReal.ofReal l)) :
+    K'.toReal * S.toReal ≤ (1 - c) * l ∧ S.toReal ≤ l / K'.toReal := by
+  have hu1 : K' * (S / ENNReal.ofReal l) < 1 :=
+    tsub_pos_iff_lt.1 (zero_le.trans_lt h)
+  have h1sub : c ≤ 1 - (K' * (S / ENNReal.ofReal l)).toReal := by
+    rw [← ENNReal.toReal_one, ← ENNReal.toReal_sub_of_le hu1.le ENNReal.one_ne_top]
+    exact (ENNReal.ofReal_le_iff_le_toReal
+      (ne_top_of_le_ne_top ENNReal.one_ne_top tsub_le_self)).1 h.le
+  rw [ENNReal.toReal_mul, ENNReal.toReal_div, ENNReal.toReal_ofReal hl.le] at h1sub
+  have hK'r : 0 < K'.toReal := ENNReal.toReal_pos hK'0.ne' hK'top
+  have h1 : K'.toReal * S.toReal ≤ (1 - c) * l := by
+    have := mul_le_mul_of_nonneg_right (show K'.toReal * (S.toReal / l) ≤ 1 - c by linarith) hl.le
+    rwa [mul_assoc, div_mul_cancel₀ _ hl.ne'] at this
+  have h2 : K'.toReal * (S.toReal / l) < 1 := by
+    have := ENNReal.toReal_strict_mono ENNReal.one_ne_top hu1
+    rwa [ENNReal.toReal_one, ENNReal.toReal_mul, ENNReal.toReal_div,
+      ENNReal.toReal_ofReal hl.le] at this
+  refine ⟨h1, ?_⟩
+  rw [le_div_iff₀' hK'r]
+  have := mul_le_mul_of_nonneg_right h2.le hl.le
+  rwa [mul_assoc, div_mul_cancel₀ _ hl.ne', one_mul] at this
+
+/-- Real-arithmetic step for `lower_bound_lt`: from the one-horizon bound, the rate `E / T < α₀`,
+`log 2 ≤ α₀ log T`, and `c - η < 1 - K' (S / log T)`, deduce `x log T ≤ E`. -/
+private lemma mul_log_le_of_one_horizon {c K K' x η α₀ ε κ' S E l p : ℝ}
+    (hKε : 0 < K + ε) (hε : 0 ≤ ε) (hα₁ : α₀ ≤ 1) (hl : 0 ≤ l)
+    (hS0 : 0 ≤ S) (hκ' : κ' ≤ K' + ε) (hp : p ≤ α₀) (hl2 : Real.log 2 ≤ α₀ * l)
+    (hKS : K' * S ≤ (1 - (c - η)) * l) (hS : S ≤ l / K')
+    (hmarg : η + 3 * α₀ + ε * (x + 1 / K') ≤ c - x * K)
+    (h1h : (1 - p) * ((1 - α₀) * l) - Real.log 2 ≤ S * κ' + E * (K + ε)) :
+    x * l ≤ E := by
+  have hm : (1 - α₀) * ((1 - α₀) * l) ≤ (1 - p) * ((1 - α₀) * l) :=
+    mul_le_mul_of_nonneg_right (by linarith) (mul_nonneg (by linarith) hl)
+  have hSκ : S * κ' ≤ (1 - (c - η) + ε * (1 / K')) * l := by
+    have h1 : S * κ' ≤ K' * S + ε * S := by nlinarith
+    have h2 : ε * S ≤ ε * (1 / K') * l := by
+      calc ε * S ≤ ε * (l / K') := mul_le_mul_of_nonneg_left hS hε
+        _ = ε * (1 / K') * l := by ring
+    linarith
+  have hkey : x * l * (K + ε) ≤ E * (K + ε) := by
+    have hcoeff : x * (K + ε) ≤ (c - η) - 3 * α₀ - ε * (1 / K') := by linarith
+    nlinarith [mul_le_mul_of_nonneg_right hcoeff hl, mul_nonneg (sq_nonneg α₀) hl]
+  exact le_of_mul_le_mul_right hkey hKε
+
+/-- Passage to the `liminf` for `lower_bound_lt` [INC-P008, Theorem `thm:main`, Step 3]: from
+`E(T) / T → 0` and the family of one-horizon bounds indexed by `(ε, α₀)`, deduce
+`liminf (1 - K' (S(T) / ln T)) / K ≤ liminf (E(T) / ln T)` in `ℝ≥0∞`. -/
+private lemma le_liminf_div_of_one_horizon {K_e Kp_e : ℝ≥0∞} {S : ℕ → ℝ≥0∞} {E : ℕ → ℝ}
+    (hK0 : 0 < K_e) (hKtop : K_e ≠ ⊤) (hKp0 : 0 < Kp_e) (hKptop : Kp_e ≠ ⊤)
+    (hrate : Tendsto (fun T : ℕ ↦ E T / T) atTop (𝓝 0))
+    (h1h : ∀ ε > 0, ∀ α₀ > 0, ∃ κ' : ℝ, 0 ≤ κ' ∧ ENNReal.ofReal κ' ≤ Kp_e + ENNReal.ofReal ε ∧
+      ∀ᶠ T : ℕ in atTop, (1 - E T / T) * ((1 - α₀) * Real.log T) - Real.log 2 ≤
+        (S T).toReal * κ' + E T * (K_e.toReal + ε)) :
+    (liminf (fun T : ℕ ↦ 1 - Kp_e * (S T / ENNReal.ofReal (Real.log T))) atTop) / K_e ≤
+      liminf (fun T : ℕ ↦ ENNReal.ofReal (E T) / ENNReal.ofReal (Real.log T)) atTop := by
+  set c_e := liminf (fun T : ℕ ↦ 1 - Kp_e * (S T / ENNReal.ofReal (Real.log T))) atTop
+  rcases eq_zero_or_pos c_e with hc0 | hc_pos
+  · rw [hc0, ENNReal.zero_div]; exact zero_le
+  have hc_le1 : c_e ≤ 1 := liminf_le_of_le (by isBoundedDefault) fun _ hb ↦
+    le_trans (Eventually.exists hb).choose_spec tsub_le_self
+  have hc_top : c_e ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top hc_le1
+  have hkr : 0 < K_e.toReal := ENNReal.toReal_pos hK0.ne' hKtop
+  have hkpr : 0 < Kp_e.toReal := ENNReal.toReal_pos hKp0.ne' hKptop
+  have hcr : 0 < c_e.toReal := ENNReal.toReal_pos hc_pos.ne' hc_top
+  have hcr1 : c_e.toReal ≤ 1 := ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using hc_le1)
+  rw [← ENNReal.ofReal_toReal hc_top, ← ENNReal.ofReal_toReal hKtop,
+    ← ENNReal.ofReal_div_of_pos hkr]
+  refine P002.ofReal_le_liminf_div_log fun x hx ↦ ?_
+  rcases le_or_gt x 0 with hx0 | hx0
+  · exact Eventually.of_forall fun T ↦ by
+      rw [ENNReal.ofReal_of_nonpos (mul_nonpos_of_nonpos_of_nonneg hx0 (Real.log_natCast_nonneg T))]
+      exact zero_le
+  have hg : 0 < c_e.toReal - x * K_e.toReal := by rw [lt_div_iff₀ hkr] at hx; linarith
+  let g := c_e.toReal - x * K_e.toReal
+  let η := min (c_e.toReal / 2) (g / 4)
+  let α₀ := g / 12
+  let ε := g / (4 * (x + 1 / Kp_e.toReal))
+  have hα₀ : 0 < α₀ := by positivity
+  have hε : 0 < ε := by positivity
+  obtain ⟨κ', hκ'0, hκ'le, hev⟩ := h1h ε hε α₀ hα₀
+  have hκ'r : κ' ≤ Kp_e.toReal + ε := by
+    have := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hKptop, ENNReal.ofReal_ne_top⟩) hκ'le
+    rwa [ENNReal.toReal_ofReal hκ'0, ENNReal.toReal_add hKptop ENNReal.ofReal_ne_top,
+      ENNReal.toReal_ofReal hε.le] at this
+  have hc_lt : ENNReal.ofReal (c_e.toReal - η) < c_e := by
+    conv_rhs => rw [← ENNReal.ofReal_toReal hc_top]
+    exact (ENNReal.ofReal_lt_ofReal_iff hcr).2
+      (by linarith [lt_min (by positivity : 0 < c_e.toReal / 2) (by positivity : 0 < g / 4)])
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop
+    (max 1 (Real.log 2 / α₀))
+  filter_upwards [hev, eventually_lt_of_lt_liminf hc_lt, (tendsto_order.1 hrate).2 α₀ hα₀, hlog]
+    with T hT hcT hrT hlogT
+  simp only [Function.comp_apply] at hlogT
+  have hlpos : 0 < Real.log T := lt_of_lt_of_le one_pos ((le_max_left _ _).trans hlogT)
+  have hl2 : Real.log 2 ≤ α₀ * Real.log T := (div_le_iff₀' hα₀).1 ((le_max_right _ _).trans hlogT)
+  obtain ⟨hKS, hS⟩ := toReal_mul_le_of_ofReal_lt_one_sub hKp0 hKptop hlpos hcT
+  have hmarg : η + 3 * α₀ + ε * (x + 1 / Kp_e.toReal) ≤ c_e.toReal - x * K_e.toReal := by
+    have hεmul : ε * (x + 1 / Kp_e.toReal) = g / 4 := by
+      have : 0 < x + 1 / Kp_e.toReal := by positivity
+      dsimp only [ε]; field_simp
+    have hηle : η ≤ g / 4 := min_le_right _ _
+    dsimp only [α₀] at *; linarith
+  exact ENNReal.ofReal_le_ofReal (mul_log_le_of_one_horizon (by positivity) hε.le
+    (by dsimp only [α₀, g]; nlinarith [mul_pos hx0 hkr]) hlpos.le ENNReal.toReal_nonneg hκ'r
+    hrT.le hl2 hKS hS hmarg hT)
+
+/-- [INC-P008, Theorem `thm:main`(i)] Under the hypotheses of `thm:main`, if `μ'_a < μ⋆ - L_a`,
+then `𝒦_a ∈ (0, ∞]`, `𝒦'_a ∈ (0, ∞)`, and
+`liminf_{T → ∞} E[N_a(T)] / ln T ≥ (1 / 𝒦_a) liminf_{T → ∞} (1 - 𝒦'_a E_{ν'}[N'^{(T)}_a] / ln T)_+`.
+
+Following the paper (Step 3): if `μ⋆ = 1` or `c = 0` the bound is `0`; otherwise, for any
+`x < c / 𝒦_a`, eventually `1 - 𝒦'_a x_a(T) > c - η > 0`, which bounds both `𝒦'_a x_a(T)` and
+`x_a(T) < 1 / 𝒦'_a`, and `lem:one-horizon` with small `α, ε` yields `x ln T ≤ E[N_a(T)]`. -/
+theorem lower_bound_lt {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
+    (hK : 2 ≤ Fintype.card α) {L : α → ℝ} (hL : ∀ k, 0 < L k)
+    {I : Set (Kernel α ℝ × Kernel α ℝ)}
+    (hI : I = meanBand L ∨ I = strictMeanBand L ∨ I = oneSidedMeanBand L ∨
+      I = strictOneSidedMeanBand L)
+    {π : TransferAlgorithm α} (hπ : IsConsistentOn I π)
+    {ν ν' : Kernel α ℝ} (hνν' : (ν, ν') ∈ I)
+    {ρ : ℕ → SourceSpace α → α → ℕ} (hρ : IsSourceStrategy ρ)
+    (hfin : ∀ T, 1 ≤ T → ∀ k, ∫⁻ ω, (ρ T ω k : ℝ≥0∞) ∂(sourceMeasure ν') < ∞)
+    {a : α} (ha : (ν a)[id] < bestMean ν) (hμ' : (ν' a)[id] < bestMean ν - L a) :
+    0 < dInf Incognita.BatchedBandits.unitLaws (ν a) (bestMean ν) ∧
+      0 < dInf Incognita.BatchedBandits.unitLaws (ν' a) (bestMean ν - L a) ∧
+      dInf Incognita.BatchedBandits.unitLaws (ν' a) (bestMean ν - L a) < ∞ ∧
+      (liminf (fun T : ℕ ↦
+          1 - dInf Incognita.BatchedBandits.unitLaws (ν' a) (bestMean ν - L a) *
+            ((∫⁻ ω, (ρ T ω a : ℝ≥0∞) ∂(sourceMeasure ν')) /
+              ENNReal.ofReal (Real.log T))) atTop) /
+        dInf Incognita.BatchedBandits.unitLaws (ν a) (bestMean ν) ≤
+      liminf (fun T : ℕ ↦
+        (∫⁻ x, (onlineCount a x.2 : ℝ≥0∞) ∂(gameMeasure ν' (ρ T) ν π T)) /
+          ENNReal.ofReal (Real.log T)) atTop := by
+  obtain ⟨hν, hν'⟩ := mem_unitBandits_of_mem hI hνν'
+  have : IsMarkovKernel ν := hν.1
+  have : IsMarkovKernel ν' := hν'.1
+  obtain ⟨hKa0, hKa, hKp_top, hKp0, -⟩ := constants hν hν' hL ha
+  have hKp_pos := hKp0 hμ'
+  refine ⟨hKa0, hKp_pos, hKp_top.lt_top, ?_⟩
+  rcases le_or_gt 1 (bestMean ν) with h1 | h1
+  · rw [Incognita.BatchedBandits.dInf_unitLaws_eq_top_of_one_le _ h1, ENNReal.div_top]
+    exact zero_le
+  have : Nonempty α := ⟨a⟩
+  simpa only [lintegral_onlineCount_eq_ofReal a _] using
+    le_liminf_div_of_one_horizon hKa0 (hKa.2 h1).ne hKp_pos hKp_top
+      (tendsto_integral_onlineCount_div hπ hρ hνν' (exists_lt_of_lt_ciSup ha))
+      fun ε hε α₀ hα₀ ↦ by
+        obtain ⟨κ', hκ'0, hκ'le, -, hev⟩ := one_horizon hK hL hI hπ hνν' hρ hfin h1 ha hε hα₀
+        exact ⟨κ', hκ'0, hκ'le, hev⟩
 
 end Incognita.P008
