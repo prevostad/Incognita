@@ -76,6 +76,7 @@ public import Incognita.P000.Witnesses
 public import Incognita.P001.BoundsGaussian
 public import Incognita.P001.FourMono
 public import Incognita.P001.IsLimitPolicyIff
+public import Incognita.P001.Likelihood
 public import Incognita.P001.VitaliWeak
 public import Incognita.P001.Witnesses
 public import Incognita.P002.Criteria
