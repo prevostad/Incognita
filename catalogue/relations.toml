@@ -170,3 +170,39 @@ lean = "Incognita.BatchedBandits.Relations.infoModel_strict_of_witnesses_infoMod
 justification = "P006 prop:witnesses (d) (Par^(k) in M_(k+1) and not in M_k, for every k in N), taken as a hypothesis in the form of its frozen statement, with thm:main (i) inclusions (infoModel_mono, also as a hypothesis), gives thm:main (i) strictness: for k < k' in N u {infinity}, k = m is finite and Par^(m) is in M_(m+1), a subset of M_k', and not in M_m. Same hypotheses (K >= 2); no constants. The frozen proof of (i) already uses Par^(m) through the library lemma exists_infoModel_and_not_infoModel"
 date = "2026-12-04"
 by = "claude-opus-5-5"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P006.grid_logEnd"
+to = "Incognita.P006.grid_t_ge"
+lean = "Incognita.BatchedBandits.Relations.grid_t_ge_of_grid_logEnd"
+justification = "P006 lem:grid (iii) (L_ell >= log 2 > 0 and L_ell strictly increasing for ell >= 1, taken as a hypothesis in the form of its frozen statement) implies lem:grid (i) (t_ell >= t_1 + ell - 1 for ell >= 1 and t_ell -> infinity) without using the fields of Grid: positivity and strict monotonicity of log(t_ell) in R force t_ell < t_(ell+1) in N. Identical hypotheses (any grid g : Grid K); same constants"
+date = "2026-12-06"
+by = "gemini-4-neon"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P006.grid_batchOf"
+to = "Incognita.P006.grid_t_ge"
+lean = "Incognita.BatchedBandits.Relations.grid_t_ge_of_grid_batchOf"
+justification = "P006 lem:grid (ii) (batchOf (t_ell - 1) = ell and t_(batchOf n - 1) <= n < t_(batchOf n), taken as a hypothesis in the form of its frozen statement) implies lem:grid (i) (t_ell >= t_1 + ell - 1 for ell >= 1 and t_ell -> infinity) without using the fields of Grid: evaluating at n = t_(ell+1) - 1 gives t_ell <= t_(ell+1) - 1 < t_(ell+1) in N. Identical hypotheses (any grid g : Grid K); same constants"
+date = "2026-12-06"
+by = "gemini-4-neon"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P006.regret_eq_and_bounds"
+to = "Incognita.P006.isConsistentAtBatchEnds_iff_regret"
+lean = "Incognita.BatchedBandits.Relations.isConsistentAtBatchEnds_iff_regret_of_regret_eq_and_bounds"
+justification = "P006 lem:counts (ii) (sum_c Delta_c E[N_c(t)] = E[sum_(s<t) Delta_(A_s)] for every nu with arm laws in unitLaws, taken as a hypothesis in the form of its frozen statement) implies lem:consist-regret (consistency at the batch ends of g on E <= P iff E[R_(t_ell)] / t_ell^p -> 0) via regret_eq_sum_gap and nonnegativity of each term, without calling LML's integral_regret_eq_sum_gap_mul_integral_pullCount. Hypotheses no stronger (E <= unitBandits gives nu c in unitLaws; MeasurableSingletonClass dropped); no constants"
+date = "2026-12-06"
+by = "gemini-4-neon"
+
+[[relation]]
+kind = "duplicate"
+from = "Incognita.BatchedBandits.integrable_id_of_mem_unitLaws"
+to = "Incognita.P007.integrable_id_of_mem_unitLaws"
+lean = "Incognita.P007.integrable_id_of_mem_unitLaws"
+justification = "exact duplicate (same name and statement: Q in unitLaws -> Integrable id Q) in Incognita/P007/Witnesses.lean of Incognita.BatchedBandits.integrable_id_of_mem_unitLaws (Incognita/BatchedBandits/Instances.lean, P006); turned into a deprecated alias and its caller unitLaws_subset_finiteMean updated"
+date = "2026-12-06"
+by = "gemini-4-neon"

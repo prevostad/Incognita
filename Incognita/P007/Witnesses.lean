@@ -41,18 +41,13 @@ namespace Incognita.P007
 
 open Incognita.StochasticBandits Incognita.BatchedBandits
 
-/-- A law on `[0, 1]` has a finite mean: `unitLaws ⊆ 𝒫_1`. -/
-lemma integrable_id_of_mem_unitLaws {Q : Measure ℝ} (hQ : Q ∈ unitLaws) : Integrable id Q := by
-  have := hQ.1
-  refine (integrable_const (1 : ℝ)).mono' measurable_id.aestronglyMeasurable
-    (hQ.2.mono fun x hx ↦ ?_)
-  rw [id, Real.norm_eq_abs, abs_le]
-  constructor <;> linarith [hx.1, hx.2]
+@[deprecated (since := "2026-12-06")]
+alias integrable_id_of_mem_unitLaws := Incognita.BatchedBandits.integrable_id_of_mem_unitLaws
 
 /-- Every law on `[0, 1]` is a probability measure with a finite mean. -/
 lemma unitLaws_subset_finiteMean :
     ∀ Q ∈ unitLaws, IsProbabilityMeasure Q ∧ Integrable id Q :=
-  fun _ hQ ↦ ⟨hQ.1, integrable_id_of_mem_unitLaws hQ⟩
+  fun _ hQ ↦ ⟨hQ.1, Incognita.BatchedBandits.integrable_id_of_mem_unitLaws hQ⟩
 
 /-- The parameter `7/10`. -/
 noncomputable def pSeven : I := ⟨7 / 10, by norm_num, by norm_num⟩
