@@ -159,14 +159,13 @@ def stages(c):
         return [("bad", "Withdrawn by the owner"), ("todo", "-"), ("todo", "-")]
     review = ("done", "Accepted by two AI referees" if c.referees == "both referees"
               else "Merged by the owner")
-    n = len(c.frozen)
-    k = sum(1 for s in c.frozen.values() if s == "proved")
-    # The bar and the text of the Statistics page, in results of the paper (owner, 2026-12-04).
-    prog = S.lean_progress(len(c.required), len(c.required) - len(c.missing), len(C.proved_results(c)), n, k)
+    # The bar of the Statistics page, in results of the paper (owner, 2026-12-04); counts only, without
+    # the list of the results not frozen yet (owner, 2026-12-07).
+    prog = S.lean_progress(len(c.required), len(c.required) - len(c.missing), len(C.proved_results(c)))
     if c.verified:
         lean = ("done", prog)
-    elif n:
-        lean = ("partial", prog + (html.escape("; not frozen yet: " + ", ".join(c.missing)) if c.missing else ""))
+    elif c.frozen:
+        lean = ("partial", prog)
     else:
         lean = ("todo", prog)
     if c.recheck_failed:

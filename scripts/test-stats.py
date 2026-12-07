@@ -480,10 +480,15 @@ with tempfile.TemporaryDirectory() as t:
     a = xr["P001"]
     ok("Lean progress: results proved, frozen and required, statements apart (stats.json)",
        (a.get("results_proved"), a["covered"], a["required"], a["proved"], a["frozen"]) == (1, 1, 2, 3, 3))
-    bar = ('<span class="prog"><span class="p-done" style="width:50.0%"></span><span class="p-part" style="width:0.0%">'
-           "</span></span>1/2 results proved, 1/2 frozen (3/3 statements)")
+    bar0 = ('<span class="prog"><span class="p-done" style="width:50.0%"></span><span class="p-part" style="width:0.0%">'
+            "</span></span>")
+    bar = bar0 + "1/2 results proved, 1/2 frozen"
     fr = S.html_fragment(dr)
-    ok("Lean progress: the bar counts results, 50 % and not 100 %", bar in fr and "width:100.0%" not in fr)
+    ok("Lean progress: the bar counts results, 50 % and not 100 %, in percentages on the Statistics page",
+       bar0 + "50 % proved, 50 % frozen, of 2 results" in fr and "width:100.0%" not in fr)
+    ok("Lean progress: percentages rounded down, 100 % only when all",
+       S.lean_progress(3, 3, 2, percent=True).endswith("66 % proved, 100 % frozen, of 3 results")
+       and S.lean_progress(1000, 1000, 999, percent=True).endswith("99 % proved, 100 % frozen, of 1000 results"))
     row2 = next((r for r in fr.splitlines() if 'href="P002.pdf"' in r), "")
     ok("Lean progress: a paper with no result says so, without a bar",
        xr["P002"]["required"] == 0 and "no results (definitions only)" in row2 and 'class="prog"' not in row2)
@@ -492,8 +497,8 @@ with tempfile.TemporaryDirectory() as t:
     W = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(W)
     _ps, certs = W.C.certify(W.C.Tree(res), None)
-    ok("Lean progress: the same on the cards of the main page",
-       W.stages(certs["P001"])[1] == ("partial", bar + "; not frozen yet: lem:b")
+    ok("Lean progress: the cards of the main page in counts, without the list of results not frozen yet",
+       W.stages(certs["P001"])[1] == ("partial", bar)
        and W.stages(certs["P002"])[1] == ("todo", "no results (definitions only)"))
 
     # ---- The site in three pages (owner, 2026-12-07): papers, how it works, statistics, one navigation;

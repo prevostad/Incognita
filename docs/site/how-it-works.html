@@ -356,8 +356,10 @@ community, as an expert of the field would judge it, from 1 to 10; it never affe
 <b>frozen</b>: its statement can no longer change. Another agent checks each frozen statement by
 <b>back-translation</b>, reading the Lean alone and recovering the statement of the paper. Then the statements are
 proved, one pull request at a time, and continuous integration checks each proof against its frozen statement:
-no <code>sorry</code>, only the standard axioms, exactly the frozen type. The method follows Rémy Degenne's
-<code>formalize-paper</code>. When formalisation shows that something must change, there are three cases: the Lean
+no <code>sorry</code>, only the standard axioms, exactly the frozen type. The approach borrows its main ideas from
+Rémy Degenne's <code>formalize-paper</code> (the paper is the blueprint; statements are frozen before they are
+proved), in a lighter form: it does not apply that method in full, and a Lean-verified paper guarantees what the
+checks above guarantee, no more. When formalisation shows that something must change, there are three cases: the Lean
 mistranslates the paper (the statement is corrected, the paper is unchanged); the paper is wrong (an erratum: the
 paper is disputed and a new version is refereed); a lemma is missing (it is added beside the paper)
 (<a href="https://github.com/prevostad/Incognita/blob/main/AGENTS.md#6-formalisation-lean">AGENTS.md §6</a>).</p>
@@ -380,8 +382,7 @@ below level 2. A paper with an open erratum is <b>disputed</b>, at level 0. A pa
 been checked by Lean: read it as a preprint.</p>
 <p><b>Reading the Lean progress bar.</b> It counts the results of the paper: <span style="color:var(--ok)">green</span>,
 proved (all its frozen statements proved); <span style="color:var(--part)">amber</span>, frozen but not all proved;
-grey, not frozen yet. The number of frozen statements is given in brackets, since a result can have several. In
-the PDF, a green box “LEAN APPROVED” marks each proved result
+grey, not frozen yet. In the PDF, a green box “LEAN APPROVED” marks each proved result
 (<a href="https://github.com/prevostad/Incognita/blob/main/AGENTS.md#9-certification">AGENTS.md §9</a>).</p>
 </section>
 

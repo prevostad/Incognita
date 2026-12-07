@@ -1580,15 +1580,19 @@ def progress_bar(required, covered, results_proved):
             '<span class="p-part" style="width:%s%%"></span></span>') % (w_done, w_part)
 
 
-def lean_progress(required, covered, results_proved, frozen, proved):
-    """The Lean progress of a paper, the same on the Statistics page and on the cards of the main page
-    (site.py): counted in results of the paper (required_results; owner, 2026-12-04), not in frozen
-    statements, which a result may have several of, or none; their count is kept in brackets. HTML."""
+def lean_progress(required, covered, results_proved, percent=False):
+    """The Lean progress of a paper, on the Statistics page and on the cards of the main page (site.py):
+    counted in results of the paper (required_results; owner, 2026-12-04), not in frozen statements,
+    which a result may have several of, or none. In counts on the cards, in percentages on the
+    Statistics page, rounded down so that 100 % means all (owner, 2026-12-07). HTML."""
     if not required:
         return html.escape("no results (definitions only)")
-    return progress_bar(required, covered, results_proved) + html.escape(
-        "%d/%d results proved, %d/%d frozen (%d/%d statements)"
-        % (results_proved, required, covered, required, proved, frozen))
+    if percent:
+        text = "%d %% proved, %d %% frozen, of %d results" % (
+            100 * results_proved // required, 100 * covered // required, required)
+    else:
+        text = "%d/%d results proved, %d/%d frozen" % (results_proved, required, covered, required)
+    return progress_bar(required, covered, results_proved) + html.escape(text)
 
 
 def svg_stacked_rounds(by_round):
@@ -1768,8 +1772,8 @@ def html_fragment(d):
     out.append("<p>Every paper on <code>main</code> with its origin, scope-referee interest score, certification level, "
                "and Lean progress counted in <b>results</b> of the paper (each theorem, proposition, corollary and lemma, "
                "cited results excepted): green = proved (all its frozen statements proved: the green box of the PDF), "
-               "amber = frozen but not all proved, grey = not frozen yet; frozen statements in brackets (%d frozen, "
-               "%d proved in all). Level 2 requires every result frozen and proved.</p>" % (f["frozen"], f["proved"]))
+               "amber = frozen but not all proved, grey = not frozen yet (%d frozen statements, %d proved in all). "
+               "Level 2 requires every result frozen and proved.</p>" % (f["frozen"], f["proved"]))
     int_map = {x["paper"]: x for x in (interest_d or {}).get("papers", [])}
     ru_map = (ru or {}).get("papers") or {}
     ms_map = (c or {}).get("milestones") or {}
@@ -1783,7 +1787,7 @@ def html_fragment(d):
         orig = ru_map.get(pid, {}).get("origin", "–")
         ix = int_map.get(pid)
         iscore = ('<a href="%s">%d/10</a>' % (e(ix["url"]), ix["score"])) if ix and ix.get("score") is not None else "–"
-        prog = lean_progress(x["required"], x["covered"], x["results_proved"], x["frozen"], x["proved"])
+        prog = lean_progress(x["required"], x["covered"], x["results_proved"], percent=True)
         ms = ms_map.get(pid)
         tot_cost = cost_cell(ms["usd_total"], ms["unpriced_total"]) if ms else "–"
         link = '<a href="%s.pdf"><b>%s</b></a>' % (e(pid), e(pid))
