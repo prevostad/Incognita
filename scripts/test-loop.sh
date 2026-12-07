@@ -154,7 +154,8 @@ pass "an approved, reviewed roadmap gets a paper" "== task: write-paper BB"
 pass "task.md gives the number of the new paper" 'a new directory `papers/P000-<slug>/`'
 pass "task.md gives the roadmap and its KNOWN.md" 'KNOWN.md: `roadmaps/BB/KNOWN.md`'
 world "Reviewed by owner: no (draft)"
-pass "KNOWN not reviewed: no paper, fallback bibliographer" "== task: bibliographer -"
+pass "KNOWN not reviewed: no paper, nothing to do: the loop sleeps (no bibliographer without a target)" "dry run: one pass done (rc 10)"
+nopass "nothing to do: no fallback bibliographer (owner, 2026-12-07)" "== task: bibliographer"
 on_main catalogue/results/P001-x.toml "$(printf 'paper = "P001-x"
 label = "thm:main"
 status = "proved"
@@ -188,6 +189,19 @@ h=$(pr 42 write-paper BB)
 check 42 "Build and check" IN_PROGRESS
 nopass "no definitions paper on main: one paper in review at a time" "== task: write-paper BB"
 unset INCOGNITA_ACCEPTED_UNVERIFIED_MAX
+# The incident of 2026-12-07 (AMELIORATIONS piste 35, #221 and #226): writing blocked by an accepted
+# paper not verified, its statements pull request waiting for CI, nothing else ready: the loop used
+# to start an untargeted bibliographer; it now sleeps and looks again.
+world "Reviewed by owner: 2026-11-14" P000-setting definitions
+on_main Statements/P000/defs.lock x
+on_main papers/P001-x/META.toml "$(printf 'roadmap = "BB"
+kind = "internal"
+directions = ["D1"]
+')"
+h=$(prx 47 formalize-statements P001-x 'mkdir -p Statements/P001; echo s > Statements/P001/a.lean')
+check 47 "Build and check" IN_PROGRESS
+pass "Lean pull request waiting for CI, writing blocked: the loop sleeps" "dry run: one pass done (rc 10)"
+nopass "Lean pull request waiting for CI, writing blocked: no fallback bibliographer" "== task: bibliographer"
 world "Reviewed by owner: 2026-11-14"
 h=$(pr 5 write-paper BB)
 pass "a new paper PR goes to referee-scope" "== task: referee-scope 5"
@@ -669,7 +683,8 @@ echo 50 > "$FAKE/weekly"
 pass "weekly usage far from the cap: any task" "== task: write-paper BB"
 echo 86 > "$FAKE/weekly"
 nopass "within 3 points of the cap: no long task" "== task: write-paper BB"
-pass "within 3 points of the cap: a short task instead" "== task: bibliographer -"
+pass "within 3 points of the cap, only long tasks ready: the loop sleeps" "dry run: one pass done (rc 10)"
+nopass "within 3 points of the cap: no bibliographer or garden (long sessions)" "== task: bibliographer"
 h=$(pr 61 write-paper BB)
 pass "within 3 points of the cap: the referees still work" "== task: referee-scope 61"
 echo 88 > "$FAKE/weekly"

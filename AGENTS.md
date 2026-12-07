@@ -197,8 +197,8 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    that head; statements pull requests get `review-statements`; roadmap proposals get
    `review-roadmap`; all others get `review-pr` (Tau Ceti's rubrics only when the owner turns them
    on, section 6.8);
-5. every 6 agent tasks, one `garden` (once a proof marker exists) or `bibliographer` task,
-   alternately (§8);
+5. every 20 agent tasks (`INCOGNITA_ROTATION_EVERY`), one `garden` (once a proof marker exists) or
+   `bibliographer` task, alternately (§8);
 6. `prove` for frozen statements still open (not superseded by a correction): first the papers
    that the most library papers depend on, then the oldest (§5.6);
 7. `formalize-statements` for an accepted paper without frozen statements, or with entries waiting
@@ -218,8 +218,8 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
 12. `propose-roadmap` periodically, only if the owner enables it (`INCOGNITA_PROPOSE_EVERY`; off by
     default), if none is open (§4);
 13. fallback: `write-paper` up to 6 papers in open pull requests per roadmap (the limit on accepted
-    papers not yet verified still holds), then `garden`, then `bibliographer`; otherwise the loop
-    waits and looks again.
+    papers not yet verified still holds), then `garden`; otherwise the loop sleeps 5 minutes and
+    looks again. The bibliographer never runs without a target or the rotation (owner, 2026-12-07).
 
 Formalising what is accepted always comes before writing more.
 

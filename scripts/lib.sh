@@ -72,7 +72,7 @@ INCOGNITA_LOGS=$INCOGNITA_HOME/logs
 : "${INCOGNITA_NOCOMMIT_AFTER:=2}"          # sessions in a row without a commit on the same state of a target, then it waits...
 : "${INCOGNITA_NOCOMMIT_NIGHTS:=3}"         # ...for a new head (a PR), a new main (other targets), or this many nights
 : "${INCOGNITA_ROTATION_EVERY:=20}"         # every n tasks, one garden or bibliographer task (1 garden every 40 tasks)
-: "${INCOGNITA_IDLE_SLEEP:=1200}"
+: "${INCOGNITA_IDLE_SLEEP:=300}"            # nothing to do: sleep, then look again (5 min: a Lean CI run; owner, 2026-12-07)
 : "${INCOGNITA_VETO_NIGHTS:=2}"             # nights of veto before a roadmap proposal is approved
 : "${INCOGNITA_PROPOSE_EVERY:=0}"           # nights between two periodic roadmap proposals (0: never, the default)
 : "${INCOGNITA_ROADMAPS_WAITING_MAX:=2}"    # approved roadmaps whose KNOWN.md waits for the owner
@@ -544,9 +544,10 @@ cap_decision() {
   awk -v w="$1" -v c="$2" -v m="$INCOGNITA_CAP_MARGIN" \
     'BEGIN { if (w + 0 >= c + 0) print "stop"; else if (w + 0 >= c - m) print "short"; else print "go" }'
 }
-# short_role <role>: may start near the cap (reviews, referees, bibliographer, garden). The others
-# (write-paper, prove, revise, formalize-statements, fix-pr, propose-roadmap) are long writing tasks.
-short_role() { is_review_role "$1" || [ "$1" = bibliographer ] || [ "$1" = garden ]; }
+# short_role <role>: may start near the cap: the reviews and the referees. The others are long
+# (write-paper, prove, revise, formalize-statements, fix-pr, propose-roadmap, and bibliographer and
+# garden, whose sessions may last hours: 2026-12-04, a bibliographer at 95 % of the cap spent 10 $).
+short_role() { is_review_role "$1"; }
 # usage_gate: before every task of the loop. 0: a task may start, with CAP_SHORT_ONLY=1 when the
 # weekly usage is within INCOGNITA_CAP_MARGIN points of INCOGNITA_WEEKLY_CAP (pick then takes short
 # roles only). 6: the weekly usage reached the cap (the night stops). 1: the deadline came while
@@ -592,7 +593,7 @@ usage_gate() {
         return 6 ;;
       short)
         CAP_SHORT_ONLY=1
-        usage_note "weekly usage $w %, within $INCOGNITA_CAP_MARGIN points of the cap $INCOGNITA_WEEKLY_CAP %: only reviews, referees, bibliographer and garden start" ;;
+        usage_note "weekly usage $w %, within $INCOGNITA_CAP_MARGIN points of the cap $INCOGNITA_WEEKLY_CAP %: only reviews and referees start" ;;
       *) usage_note "weekly usage $w % (cap ${INCOGNITA_WEEKLY_CAP:-none}), five-hour window ${s} %, read with $(usage_source "$src")" ;;
     esac
     # A scoped limit (one model's weekly limit) at 100 %: its sessions are refused at their start

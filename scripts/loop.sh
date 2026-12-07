@@ -179,7 +179,7 @@ task_budget() {  # role: seconds a task of this role may take now (0 if it does 
 T_ROLE="" T_TARGET="" T_HEAD="" T_NOTE="" T_BUDGET=0
 pick() {  # role target head note: select this task if allowed and it fits before the deadline
   local b
-  # Near the weekly cap (usage_gate), only short tasks: reviews, referees, bibliographer, garden.
+  # Near the weekly cap (usage_gate), only short tasks: the reviews and the referees (short_role).
   [ "$CAP_SHORT_ONLY" = 1 ] && ! short_role "$1" && return 1
   can_try "$1" "$2" "$3" || return 1
   b=$(task_budget "$1")
@@ -1017,10 +1017,13 @@ choose_task() {
   if ! is_busy propose-roadmap "*" && propose_due; then
     pick propose-roadmap - "" "$(propose_note "Periodic proposal (every $INCOGNITA_PROPOSE_EVERY nights).")" && return 0
   fi
-  # 12. Fallback: write-paper up to INCOGNITA_PAPERS_MAX, then garden, then bibliographer.
+  # 12. Fallback: write-paper up to INCOGNITA_PAPERS_MAX, then garden on a Lean-verified paper;
+  #     otherwise nothing to do: the loop sleeps INCOGNITA_IDLE_SLEEP and looks again. No
+  #     bibliographer here: it runs on a paper that waits for it (8) and in the rotation (4), never
+  #     without a target (owner, 2026-12-07: untargeted passes searched an unpublished manuscript
+  #     eight times and filled a session with unrequested work while Lean pull requests waited for CI).
   pick_write_paper "$INCOGNITA_PAPERS_MAX" && return 0
   if ! is_busy garden "*" && has_material; then pick garden - "" "Fallback gardening pass." && return 0; fi
-  if ! is_busy bibliographer "*"; then pick bibliographer - "" "Fallback bibliography pass." && return 0; fi
   return 1
 }
 
