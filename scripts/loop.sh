@@ -1011,18 +1011,18 @@ choose_task() {
       pick propose-roadmap "$r" "" "$(propose_note "The roadmap $r has no free item (direction, known result or candidate direction).")" && return 0
     done
   fi
-  # 10. write-paper, below INCOGNITA_PAPERS_IN_REVIEW papers in review per roadmap.
+  # 10. write-paper, below INCOGNITA_PAPERS_IN_REVIEW papers in review per roadmap (the only limit:
+  #     the second one, 6 papers when nothing else was ready, is gone; owner, 2026-12-07).
   pick_write_paper "$INCOGNITA_PAPERS_IN_REVIEW" && return 0
   # 11. propose-roadmap every INCOGNITA_PROPOSE_EVERY nights (0, the default: never).
   if ! is_busy propose-roadmap "*" && propose_due; then
     pick propose-roadmap - "" "$(propose_note "Periodic proposal (every $INCOGNITA_PROPOSE_EVERY nights).")" && return 0
   fi
-  # 12. Fallback: write-paper up to INCOGNITA_PAPERS_MAX; otherwise nothing to do: the loop sleeps
-  #     INCOGNITA_IDLE_SLEEP and looks again (owner, 2026-12-07). No garden or bibliographer here:
-  #     they run when a paper waits for them (3b, 8) and in the rotation (4). An untargeted pass
-  #     always finds something to do (garden logs every pass; a bibliographer searched an unpublished
-  #     manuscript eight times) and cost up to 13 $ while Lean pull requests waited for CI.
-  pick_write_paper "$INCOGNITA_PAPERS_MAX" && return 0
+  # Nothing to do: the loop sleeps INCOGNITA_IDLE_SLEEP and looks again (owner, 2026-12-07). No
+  # fallback task: garden and bibliographer run when a paper waits for them (3b, 8) and in the
+  # rotation (4). An untargeted pass always finds something to do (garden logs every pass; a
+  # bibliographer searched an unpublished manuscript eight times) and cost up to 13 $ while Lean
+  # pull requests waited for CI.
   return 1
 }
 

@@ -217,10 +217,9 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
     1: owner, 2026-11-17); the item is chosen as in §4.1;
 12. `propose-roadmap` periodically, only if the owner enables it (`INCOGNITA_PROPOSE_EVERY`; off by
     default), if none is open (§4);
-13. fallback: `write-paper` up to 6 papers in open pull requests per roadmap (the limit on accepted
-    papers not yet verified still holds); otherwise the loop sleeps 5 minutes and looks again:
-    `garden` and `bibliographer` run only when a paper waits for them and in the rotation (owner,
-    2026-12-07).
+13. nothing else: the loop sleeps 5 minutes and looks again. There is no fallback task: `garden` and
+    `bibliographer` run only when a paper waits for them and in the rotation, and `write-paper` only
+    under the limits of 11 (owner, 2026-12-07).
 
 Formalising what is accepted always comes before writing more.
 

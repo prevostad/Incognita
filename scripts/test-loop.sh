@@ -729,6 +729,17 @@ P001 a_v2 proved
 pass "Lean-verified paper on main, writing blocked, Lean PR waiting for CI: the loop sleeps" "dry run: one pass done (rc 10)"
 nopass "Lean-verified paper on main, nothing ready: no fallback garden" "== task: garden"
 nopass "Lean-verified paper on main, nothing ready: no fallback bibliographer" "== task: bibliographer"
+# One limit of papers in review (owner, 2026-12-07): 3 per roadmap, then the loop sleeps; the second
+# limit (6 when nothing else was ready, INCOGNITA_PAPERS_MAX) is gone.
+world "Reviewed by owner: 2026-11-14" P000-setting definitions
+on_main Statements/P000/defs.lock x
+export INCOGNITA_ACCEPTED_UNVERIFIED_MAX=9
+for n in 51 52; do h=$(pr $n write-paper BB); check $n "Build and check" IN_PROGRESS; done
+pass "two papers in review: a third one" "== task: write-paper BB"
+h=$(pr 53 write-paper BB); check 53 "Build and check" IN_PROGRESS
+nopass "three papers in review: no fourth one, even with nothing else to do" "== task: write-paper BB"
+pass "three papers in review and nothing else ready: the loop sleeps" "dry run: one pass done (rc 10)"
+unset INCOGNITA_ACCEPTED_UNVERIFIED_MAX
 
 # Automerge: formalize-statements may add definitions (reviewed by review-statements), while prove
 # adding a definition still waits for the owner; prove adding an erratum auto-merges (`corrections`).
