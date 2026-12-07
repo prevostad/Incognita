@@ -214,8 +214,7 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
 11. `write-paper`, in an approved roadmap whose `KNOWN.md` is reviewed and which has a free item,
     while the roadmap has fewer than 3 papers in open pull requests (1 while its `definitions` paper
     is not on `main`) and no accepted paper not yet verified (`INCOGNITA_ACCEPTED_UNVERIFIED_MAX`,
-    1: owner, 2026-11-17); the roadmap's known results
-    to formalise (items F0, F1, …) come first, in order;
+    1: owner, 2026-11-17); the item is chosen as in §4.1;
 12. `propose-roadmap` periodically, only if the owner enables it (`INCOGNITA_PROPOSE_EVERY`; off by
     default), if none is open (§4);
 13. fallback: `write-paper` up to 6 papers in open pull requests per roadmap (the limit on accepted
@@ -257,12 +256,23 @@ request of its own (role `loop`, one scripted commit on top of `main`, merged af
 reviewed or repaired by an agent). Each entry gives the question as stated in the paper, its
 source (paper, version, label `oq:…`) and the referee's rating (interest, novelty, fit).
 
-The scope referee rates the interest of each open question `high`, `medium` or `low`; writers
-take the candidates in order, C1, C2, … (owner, 2026-11-25: the rating out of 10 and the choice of
-the best rated first, of 2026-11-23, are withdrawn). A paper may answer a declared part of a hard
-question; it is rated for what it proves, and a narrowing it does not declare is a defect (§5.4).
-A draft is continued while it progresses and set aside only after three rounds in a row without
-progress (§3), so a hard question gets the time it needs, but a stuck one never holds the loop.
+The scope referee rates the interest of each open question `high`, `medium` or `low`; only a
+`high` or `medium` question can be a candidate (`agents/roles/referee-scope.md` §4).
+
+**Which item a writer takes** (owner, 2026-12-04, 2026-12-05 and 2026-12-07; `scripts/certify.py
+draw`). The script names the items in task.md: `F0` alone until a paper on `main` serves it;
+otherwise it draws the class D or C with probability 1/2 (the other class when one has no free
+item) and names every free item of that class. No F item other than `F0` is named: no known result
+becomes a paper of its own (`roadmaps/README.md`, item 6). There is no order among the named items:
+the writer chooses one, and among candidates prefers one rated `high`, without obligation. When no
+item is named, no writer is started: if an open pull request takes `F0`, or a D or C item, the
+attempt counts as one of the roadmap's two attempts of the night (§3); otherwise the roadmap counts
+as exhausted (§4.2). A free item is one whose status (below) is open.
+
+A paper may answer a declared part of a hard question; it is rated for what it proves, and a
+narrowing it does not declare is a defect (§5.4). A draft is continued while it progresses and set
+aside only after three rounds in a row without progress (§3), so a hard question gets the time it
+needs, but a stuck one never holds the loop.
 
 **Append-only**: entries are never edited, renumbered or deleted; `garden` (or the owner) adds a
 line `Dropped (<date>, <role>, <model>): <reason>` under a candidate that a paper answers or that

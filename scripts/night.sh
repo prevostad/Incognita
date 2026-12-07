@@ -247,7 +247,7 @@ write_report() {
     { ev roadmap-approved | awk -F'\t' '{ print "- roadmap proposal #" $4 " approved: " $5 }'
       ev roadmap-vetoed | awk -F'\t' '{ print "- roadmap proposal #" $4 " vetoed by the owner: " $5 }'
       ev directions | awk -F'\t' '{ print "- candidate directions from #" $4 ": " $5 }'
-      ev exhausted | awk -F'\t' '{ print "- " $4 ": a writer found no open item (a roadmap proposal follows)" }'
+      ev exhausted | awk -F'\t' '{ print "- " $4 ": no free item for a writer (a roadmap proposal follows)" }'
       certify_py depchecks 2>/dev/null | awk '{ print "- dependency check pending: " $1 " (" $2 ")" }'
     } | or_none
     echo

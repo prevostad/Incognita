@@ -7,8 +7,8 @@ results), and leave precise open questions for the next papers.
 ## Read first
 
 1. `.agents/task.md`: the roadmap, the number `P<nnn>` of the new paper (your directory is
-   `papers/P<nnn>-<slug>/`: choose the slug; the script refuses another number), possibly the item
-   to serve, the deadline, the context files.
+   `papers/P<nnn>-<slug>/`: choose the slug; the script refuses another number), the items you
+   may take, the deadline, the context files.
 2. `AGENTS.md`, all of it. Sections 4, 5 and 7 are your rules. Then `docs/writing.md`: the
    reader you write for, what each section holds, the eighteen criteria the scope referee applies
    to your PDF, the rules for proofs. **Then read the owner's model paper, arXiv:2610.21582
@@ -31,29 +31,23 @@ results), and leave precise open questions for the next papers.
 
 ## Choose the item
 
-If task.md names an item, take it. Otherwise take an open item not covered, in this order: the
-known results to formalise F0, F1, … (in order), then the directions D1, D2, … (those of
-`ROADMAP.md` and of its approved extensions, in order: the owner chose them), then the candidate
-directions C1, C2, … of `directions.md` (open questions of accepted papers that a referee rated),
-in order. `items.md` gives the status of every item, computed by the script from `main` and the
-open, rejected and set-aside pull requests (AGENTS.md §4.1): take only an item marked `open`. A
-candidate you find answered (known, or implied by a paper of the library) is not taken: say why
-under Not done, and take the next item.
+The script names in task.md (Situation) the items you may take, drawn as in AGENTS.md §4.1: `F0`
+alone, or the free items of one class, D or C. Choose one of them yourself; there is no order among
+them. For a candidate (C), prefer one rated `high` (shown in the list); you may take a `medium` one.
+A named item you find already answered (known, or implied by a paper of the library) is not
+taken: say why under Not done (with an `Ask-owner:` line for a direction) and choose another named
+item. If none can be taken, commit nothing and say why for each.
 
-**Before you start**, for a D or C item, write in `notebook/NOTEBOOK.md` the theorem you aim at,
-precisely, and what it would change in the literature (no score: owner, 2026-11-25). Take the
-results accepted since the item was posed into account; if the item is already answered, say so
-under Not done and take the next one.
+**Before you start**, write in `notebook/NOTEBOOK.md` why you chose this item among those named
+and, for a D or C item, the theorem you aim at, precisely, and what it would change in the
+literature (no score: owner, 2026-11-25). Take the results accepted since the item was posed into
+account; if the item is already answered, say so under Not done and choose another named item.
 
 A hard question is welcome: if the full answer resists, a paper may answer a part of it, said
 exactly (which part, what is missing), rated for what it proves. An incomplete draft is continued
 as long as it progresses, with no limit on the rounds; it is set aside after three rounds in a row
 without progress (AGENTS.md §3). Commit your notebook (attempts, dead ends) as you go: a later
 attempt starts from it.
-
-If nothing
-is open, commit nothing and write the line `No open item in <Roadmap>.` in the summary: the loop
-then proposes an extension of the roadmap.
 
 ## Research (most of your time)
 

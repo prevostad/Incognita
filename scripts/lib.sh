@@ -673,12 +673,13 @@ record_attempt() {
   fi
 }
 parkable() { [[ "$1" =~ ^P[0-9]{3}-[A-Za-z0-9-]+$ ]] || [[ "$1" =~ ^[0-9]+$ ]]; }
-# night_fails <role> <target>: failed attempts tonight, and sessions that ended without a commit.
+# night_fails <role> <target>: failed attempts tonight, sessions that ended without a commit, and
+# write-paper attempts that found every free item taken (skip busy, AGENTS.md 4.1).
 night_fails() {
   local f
   f=$NIGHT_DIR/attempts/$(key_of "$1 $2")
   [ -f "$f" ] || { echo 0; return; }
-  awk '$2 == "fail" || ($2 == "skip" && ($3 == "no-commit" || $3 == "pushed-incomplete"))' "$f" | wc -l | tr -d ' '
+  awk '$2 == "fail" || ($2 == "skip" && ($3 == "no-commit" || $3 == "pushed-incomplete" || $3 == "busy"))' "$f" | wc -l | tr -d ' '
 }
 # night_rounds <role> <target>: sessions tonight that ran and were not cut (ok, fail, no-commit,
 # pushed-incomplete): the continuation rounds of a paper draft (INCOGNITA_DRAFT_ROUNDS_NIGHT).

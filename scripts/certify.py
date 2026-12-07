@@ -25,6 +25,9 @@
         Items of a roadmap (D, F, C): "<id> open|closed|covered|dropped <detail>". --prs: also the
         pull requests of FILE (lines "open|rejected|set-aside <number> <head sha>"): "taken #N",
         "covered #N rejected", "covered #N set-aside" (AGENTS.md 4.1).
+    certify.py [--repo DIR] draw ROADMAP --prs FILE --seed S
+        The items a write-paper task may take (AGENTS.md 4.1): "class F0|D|C|busy|none", "offered <the
+        items, comma-separated>", "free D=<n> C=<n>"; the class is drawn by random.Random(S).
     certify.py [--repo DIR] items-hash ROADMAP
     certify.py [--repo DIR] dependants
         "<P> <n>": papers depending on each paper (formalisation priority).
@@ -56,6 +59,7 @@ import argparse
 import datetime
 import hashlib
 import os
+import random
 import re
 import subprocess
 import sys
@@ -1432,6 +1436,56 @@ def cmd_items_hash(args, tree):
     print(hashlib.sha256("\n".join(ids).encode()).hexdigest()[:16])
 
 
+def interest(lines):
+    """The interest the scope referee gave a candidate direction (its line `- Rating: interest …`)."""
+    for line in lines:
+        m = re.match(r"^- Rating: interest ([a-z]+)", line)
+        if m:
+            return m.group(1)
+    return None
+
+
+def draw_class(dl, cl, seed):
+    """D or C with probability 1/2 (random.Random(seed): the same seed, the same class), the other
+    class when one has no free item, "none" when neither has one."""
+    if dl and cl:
+        return "D" if random.Random(seed).random() < 0.5 else "C"
+    return "D" if dl else "C" if cl else "none"
+
+
+def draw(tree, r, prs, seed):
+    """(class, offered, free D, free C): the items a writer may take (AGENTS.md 4.1; owner,
+    2026-12-04, 2026-12-05 and 2026-12-07). F0 alone until a paper on main serves it; otherwise
+    every free item of the class D or C (draw_class), candidates rated high first. An F item other
+    than F0 is never offered (roadmaps/README.md, item 6). No writer: "busy" while an open pull
+    request takes F0, or a D or C item when neither class has a free one (not exhausted: the item
+    is free again if the pull request closes without serving it, which items-hash does not see);
+    else "none" (the roadmap is exhausted)."""
+    its = items(tree, r, prs)
+    state = {i: s for i, s, _ in its}
+    dl = [i for i, s, _ in its if i.startswith("D") and s == "open"]
+    entries = direction_entries(tree.read("roadmaps/%s/directions.md" % r) or "")
+    rank = {"high": 0, "medium": 1}
+    cs = sorted(((i, interest(entries.get(i, []))) for i, s, _ in its if i.startswith("C") and s == "open"),
+                key=lambda x: rank.get(x[1], 2))
+    cl = ["%s (%s)" % (i, v or "interest not rated") for i, v in cs]
+    if state.get("F0") == "open":
+        return "F0", ["F0"], len(dl), len(cl)
+    if state.get("F0") == "taken":   # F0 alone until a paper on main serves it
+        return "busy", [], len(dl), len(cl)
+    cls = draw_class(dl, cl, seed)
+    if cls == "none" and any(s == "taken" for i, s in state.items() if i[0] in "DC"):
+        cls = "busy"
+    return cls, {"D": dl, "C": cl}.get(cls, []), len(dl), len(cl)
+
+
+def cmd_draw(args, tree):
+    cls, offered, nd, nc = draw(tree, args.roadmap, read_prs(args.prs), args.seed)
+    print("class %s" % cls)
+    print(("offered %s" % ", ".join(offered)).rstrip())
+    print("free D=%d C=%d" % (nd, nc))
+
+
 def cmd_unfrozen(args, tree):
     """One line "<paper dir> <label> ..." per paper (not withdrawn) with results that have no frozen
     statement yet (Paper.required_results): the loop runs formalize-statements on it again, and it
@@ -1745,6 +1799,8 @@ def main(argv):
     s = sub.add_parser("items"); s.add_argument("roadmap"); s.add_argument("--free", action="store_true")
     s.add_argument("--prs")
     s = sub.add_parser("items-hash"); s.add_argument("roadmap")
+    s = sub.add_parser("draw"); s.add_argument("roadmap")
+    s.add_argument("--prs", required=True); s.add_argument("--seed", required=True)
     sub.add_parser("dependants")
     s = sub.add_parser("unfrozen"); s.add_argument("--audit")
     sub.add_parser("depchecks")
@@ -1769,7 +1825,8 @@ def main(argv):
         if re.fullmatch(r"[0-9a-f]{40}", mb):
             args.base = mb
     fn = {"report": cmd_report, "leanok": cmd_leanok, "bib": cmd_bib, "check": cmd_check,
-          "items": cmd_items, "items-hash": cmd_items_hash, "dependants": cmd_dependants, "unfrozen": cmd_unfrozen,
+          "items": cmd_items, "items-hash": cmd_items_hash, "draw": cmd_draw,
+          "dependants": cmd_dependants, "unfrozen": cmd_unfrozen,
           "depchecks": cmd_depchecks, "disputed-deps": cmd_disputed_deps,
           "recheck-needed": cmd_recheck_needed,
           "add-candidates": cmd_add_candidates, "proposal": cmd_proposal,

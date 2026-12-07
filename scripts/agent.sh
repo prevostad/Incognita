@@ -477,6 +477,48 @@ if { [ "$role" = write-paper ] || [ "$role" = propose-roadmap ]; } && [ -n "$roa
   } > "$ctx/items.md"
   files="$files items.md"
 fi
+# The items the writer may take, named in task.md (AGENTS.md 4.1; owner, 2026-12-04 and 2026-12-05):
+# F0 alone until a paper on main serves it, otherwise every free item of the class D or C drawn
+# with probability 1/2 (scripts/certify.py draw, seeded by the task id: reproducible). No item: no
+# session; the roadmap is busy (an open pull request takes an item: tried again later) or exhausted
+# until its items change (the loop then proposes an extension, §4.2).
+item_note=""
+if [ "$role" = write-paper ]; then
+  drawn=$(certify_py draw "$roadmap" --prs "$tmp/prs.txt" --seed "$task" 2> "$tmp/draw.err") \
+    || { log "certify.py draw $roadmap failed: $(one_line 300 < "$tmp/draw.err")"; finish fail draw-failed; }
+  [ -s "$tmp/draw.err" ] && log "certify.py draw $roadmap: $(one_line 300 < "$tmp/draw.err")"
+  cls=$(sed -n 's/^class //p' <<< "$drawn")
+  offered=$(sed -n 's/^offered *//p' <<< "$drawn")
+  nd=$(sed -n -E 's/^free D=([0-9]+) C=[0-9]+$/\1/p' <<< "$drawn")
+  nc=$(sed -n -E 's/^free D=[0-9]+ C=([0-9]+)$/\1/p' <<< "$drawn")
+  how=drawn
+  [ "${nd:-0}" = 0 ] || [ "${nc:-0}" = 0 ] && how=only
+  case "$cls" in
+    busy)
+      # Nothing free, but an open pull request takes an item: not exhausted (the item is free again if
+      # the pull request closes without serving it, and items-hash would not see it). The attempt
+      # counts as one of the roadmap's attempts of the night (night_fails, AGENTS.md 3 and 4.1).
+      log "no free item in $roadmap, but an open pull request takes one: no session, not exhausted"
+      finish skip busy ;;
+    none)
+      if is_dry; then log "dry run: no free item in $roadmap: no session (the roadmap would be marked exhausted)"
+      elif h=$(certify_py items-hash "$roadmap" 2>/dev/null); then
+        mark_set "exhausted $roadmap $h"
+        record_event exhausted "$role" "$roadmap" "no free item"
+      fi
+      finish skip no-free-item ;;
+    F0) how="F0 free"
+      item_note="Item (AGENTS.md §4.1): the setting paper \`F0\` is free: your paper serves \`F0\`." ;;
+    D|C)
+      if [ "$how" = drawn ]; then item_note="Item (AGENTS.md §4.1): the script drew the class $cls."
+      else item_note="Item (AGENTS.md §4.1): only the class $cls has free items."; fi
+      if [ "$cls" = C ]; then item_note="$item_note Choose one of these free candidates, preferably one rated high: $offered."
+      else item_note="$item_note Choose one of these free directions: $offered."; fi ;;
+    *) log "certify.py draw $roadmap: unreadable output: $(printf '%s' "$drawn" | one_line 300)"
+       finish fail draw-failed ;;
+  esac
+  record_event draw "$role" "$roadmap" "class $cls ($how; free D $nd, C $nc); offered $offered; seed $task"
+fi
 # The roadmaps, for a proposer: status, domain, KNOWN.md reviewed or not, free items.
 if [ "$role" = propose-roadmap ]; then
   { echo "# Roadmaps on main"
@@ -554,6 +596,7 @@ situation=""
 add_situation() { situation="$situation- $*
 "; }
 [ -n "${INCOGNITA_NOTE:-}" ] && add_situation "$INCOGNITA_NOTE"
+[ -n "$item_note" ] && add_situation "$item_note"
 case "$ci_state" in FAILURE|TIMED_OUT|STARTUP_FAILURE|ERROR) add_situation "The build failed on the head (check \"Build and check\" of the workflow CI, or \"Compile papers\" of the workflow Papers): see \`ci-log.txt\`." ;; esac
 if [ -n "$H" ] && ! is_review_role "$role" && ! repo_git merge-base --is-ancestor "$M" "$H"; then
   add_situation "The branch is behind \`origin/main\`. If it conflicts, or for a Lean change, rebase it: \`git rebase origin/main\`."
@@ -1172,13 +1215,6 @@ note_progress() {  # [new head]: updates the counter "stall <pr>" of a draft rou
 }
 
 if [ "${count:-0}" -eq 0 ] || ! [[ "$newhead" =~ ^[0-9a-f]{40}$ ]]; then
-  # A writer that found no open item says so (line "No open item in <Roadmap>."): the roadmap is
-  # exhausted until its items change, and the loop proposes an extension (AGENTS.md section 4).
-  if [ "$role" = write-paper ] && [ -n "$roadmap" ] && grep -qE '^(- )?No open item' "$summary" \
-      && h=$(certify_py items-hash "$roadmap" 2>/dev/null); then
-    mark_set "exhausted $roadmap $h"
-    record_event exhausted "$role" "$roadmap" "no open item"
-  fi
   if [ -n "$pr" ]; then
     { printf '%s round: no change (%s).\n\n' "$( [ "$ckind" = revise ] && echo Revision || echo Fix )" "$subtype"; cat "$summary"; footer "$H"; } > "$tmp/body.md"
     post_comment "$pr" "$ckind-nochange" "$H" "$tmp/body.md" >/dev/null

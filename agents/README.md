@@ -142,7 +142,8 @@ and `scripts/agent.sh` refuses to start without it.
 
 Context files in `.agents/` (listed in `task.md`; AGENTS.md §1 describes them to the agents):
 `task.md` (role, target, PR and head, paper and its Lean prefix, or for `write-paper` the number of the
-new paper, roadmap and KNOWN.md paths, deadline, situation — e.g. the errata entries to resolve —,
+new paper, roadmap and KNOWN.md paths, deadline, situation — e.g. the errata entries to resolve, or
+for `write-paper` the items it may take (`certify.py draw`) —,
 output rules), `open-prs.md` (one line per open PR with its Role/Target line: busy targets), and
 depending on the task `pr.diff` (`git diff $(merge-base main H) H`), `pr.txt` (title and body),
 `reports.md` (earlier trusted reports on the PR; for `write-paper` and `referee-scope`, also the
@@ -289,8 +290,8 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    version than the one cited); `bibliographer <P>` for a paper that waits for it (an external paper
    without its source note, a verified internal paper without `catalogue/attribution/<P>.md`);
    `propose-roadmap <R>` for an approved roadmap whose KNOWN.md is
-   reviewed and that has no free item (`certify.py items --free`, or a writer's summary line
-   `No open item in <R>.` since its items last changed); `write-paper` in approved roadmaps whose
+   reviewed and that has no free item (`certify.py items --free`, or a write-paper task whose draw,
+   `certify.py draw`, found none since its items last changed); `write-paper` in approved roadmaps whose
    `KNOWN.md` starts with `Reviewed by owner: <date>` and that have a free item, with fewer than
    `INCOGNITA_PAPERS_IN_REVIEW` papers in review (1 while the roadmap's `definitions` paper is not
    on `main`) and fewer than `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` accepted papers not verified;

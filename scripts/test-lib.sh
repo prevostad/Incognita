@@ -734,6 +734,43 @@ printf 'merged 18 %040d\n' 0 > "$t/prs-bad.txt"
 ok "items --prs: a malformed line fails" '! CR items RR --prs "$t/prs-bad.txt" >/dev/null 2>&1'
 printf 'open 18 %040d\n' 0 > "$t/prs-bad.txt"
 ok "items --prs: a head that is not in the repository fails" '! CR items RR --prs "$t/prs-bad.txt" >/dev/null 2>&1'
+# The items a writer may take (AGENTS.md 4.1; owner, 2026-12-04, 2026-12-05 and 2026-12-07): F0
+# alone, else the class D or C drawn at 1/2, never another F item. DC: both classes; OD: only D; OC:
+# only C; NO: nothing free, its D1 taken (its F1 open); NN: nothing free, nothing taken; FT: F0
+# taken, D1 free; NF: nothing free, only an F item other than F0 taken.
+ok "draw: F0 alone while it is free" '[ "$(CR draw RR --prs "$t/prs.txt" --seed s0 2>/dev/null | tr "\n" ";")" = "class F0;offered F0;free D=3 C=0;" ]'
+mkdir -p roadmaps/DC roadmaps/OD roadmaps/OC roadmaps/NO roadmaps/NN roadmaps/FT roadmaps/NF
+printf '# R\n\n| | |\n|---|---|\n| Status | **approved** (d) |\n\n- **F0. Setting.** x\n- **F1. Known.** x\n- **F2. Known, taken.** x\n- **F3. Known, closed.** *Closed (d, owner): x.*\n' > roadmaps/DC/ROADMAP.md
+for k in 1 2 3 4 5; do printf -- '- **D%s. Direction.** x\n' "$k" >> roadmaps/DC/ROADMAP.md; done
+cand() {  # id interest [dropped]
+  printf '\n## %s (2026-11-26, from P001v1 oq:%s)\n- Title: Q\n- Statement: Q?\n- Source: papers/P001-main, version 1, label oq:%s\n- Rating: interest %s; novelty open; fit D1 (referee-scope, pull request #7, head abcdef012345)\n' "$1" "$1" "$1" "$2"
+  [ -z "${3:-}" ] || printf 'Dropped (2026-11-27, garden, m): answered.\n'
+}
+{ echo "# Candidate directions"; cand C1 medium; cand C2 high; cand C3 high; cand C4 high dropped; } > roadmaps/DC/directions.md
+printf '# R\n\n| | |\n|---|---|\n| Status | **approved** (d) |\n\n- **F0. Setting.** x\n- **D1. One.** x\n' | tee roadmaps/OD/ROADMAP.md roadmaps/OC/ROADMAP.md > /dev/null
+{ echo "# Candidate directions"; cand C1 high; } > roadmaps/OC/directions.md
+printf '# R\n\n| | |\n|---|---|\n| Status | **approved** (d) |\n\n- **F0. Setting.** x\n- **F1. Known.** x\n- **D1. One.** x\n' > roadmaps/NO/ROADMAP.md
+printf '# R\n\n| | |\n|---|---|\n| Status | **approved** (d) |\n\n- **F0. Setting.** x\n- **D1. One.** *On hold.* x\n' > roadmaps/NN/ROADMAP.md
+printf '# R\n\n| | |\n|---|---|\n| Status | **approved** (d) |\n\n- **F0. Setting.** x\n- **D1. One.** x\n' > roadmaps/FT/ROADMAP.md
+printf '# R\n\n| | |\n|---|---|\n| Status | **approved** (d) |\n\n- **F0. Setting.** x\n- **F1. Known.** x\n- **D1. One.** *On hold.* x\n' > roadmaps/NF/ROADMAP.md
+meta P020-dc DC definitions '"F0"'; meta P021-dc DC internal '"D4"'
+meta P040-od OD definitions '"F0"'; meta P050-oc OC definitions '"F0", "D1"'; meta P060-no NO definitions '"F0"'
+meta P070-nn NN definitions '"F0"'; meta P090-nf NF definitions '"F0"'
+git add -A; git commit -qm "more roadmaps"
+echo "open 31 $(headof 'meta P031-dc DC internal "\"D3\", \"F2\", \"C3\""; meta P032-no NO internal "\"D1\""')" > "$t/prs2.txt"
+ok "draw: a seed that draws D: the free directions, in order" '[ "$(CR draw DC --prs "$t/prs2.txt" --seed s0 | tr "\n" ";")" = "class D;offered D1, D2, D5;free D=3 C=2;" ]'
+ok "draw: a seed that draws C: free candidates, rated high first, with their interest" '[ "$(CR draw DC --prs "$t/prs2.txt" --seed s1 | tr "\n" ";")" = "class C;offered C2 (high), C1 (medium);free D=3 C=2;" ]'
+ok "draw: never a taken or served item, an F item other than F0, a dropped candidate" \
+  'o=$(CR draw DC --prs "$t/prs2.txt" --seed s0; CR draw DC --prs "$t/prs2.txt" --seed s1); [[ "$o" != *D3* && "$o" != *D4* && "$o" != *F* && "$o" != *C3* && "$o" != *C4* ]]'
+ok "draw: no free candidate: the class D, whatever the seed" '( for s in s1 s2 s3 s4 s5; do [ "$(CR draw OD --prs "$t/prs2.txt" --seed $s | head -n 2 | tr "\n" ";")" = "class D;offered D1;" ] || exit 1; done )'
+ok "draw: no free direction: the class C, whatever the seed" '( for s in s0 s7 s8 s10 s11; do [ "$(CR draw OC --prs "$t/prs2.txt" --seed $s | head -n 2 | tr "\n" ";")" = "class C;offered C1 (high);" ] || exit 1; done )'
+ok "draw: nothing free, the only direction taken by an open pull request (F1 open, never offered): busy" '[ "$(CR draw NO --prs "$t/prs2.txt" --seed s0 | tr "\n" ";")" = "class busy;offered;free D=0 C=0;" ]'
+ok "draw: nothing free and nothing taken: none" '[ "$(CR draw NN --prs "$t/prs2.txt" --seed s0 | tr "\n" ";")" = "class none;offered;free D=0 C=0;" ]'
+echo "open 33 $(headof 'meta P033-ft FT definitions "\"F0\""; meta P034-nf NF internal "\"F1\""')" > "$t/prs3.txt"
+ok "draw: F0 taken by an open pull request, D1 free: busy (F0 alone until main has it)" '[ "$(CR draw FT --prs "$t/prs3.txt" --seed s0 | tr "\n" ";")" = "class busy;offered;free D=1 C=0;" ]'
+ok "draw: only an F item other than F0 taken: none (it is never offered)" '[ "$(CR draw NF --prs "$t/prs3.txt" --seed s0 | tr "\n" ";")" = "class none;offered;free D=0 C=0;" ]'
+ok "draw: the share of D over 200 seeds is between 0.4 and 0.6" \
+  'n=$(python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import certify as c; print(sum(c.draw_class([\"D1\"], [\"C1\"], \"%d-write-paper\" % k) == \"D\" for k in range(200)))" "$here") && [ "$n" -ge 80 ] && [ "$n" -le 120 ]'
 cd "$INCOGNITA_REPO" || exit 1
 
 # ---- outputs of a session are never opened by the loop as itself (S1): out_read, out_copy
@@ -831,6 +868,8 @@ for _ in 1 2 3 4 5; do record_attempt bibliographer - fail x; record_attempt wri
 ok "a roadmap or - is never parked (L3)" '! is_parked bibliographer - && ! is_parked write-paper BB'
 record_attempt garden - skip no-commit "(success)"; record_attempt garden - skip rate-limited
 ok "a session without a commit counts for tonight, not for parking" '[ "$(night_fails garden -)" = 1 ] && [ "$(counter_get "fail garden -")" = 0 ]'
+record_attempt write-paper NB skip busy
+ok "a write-paper attempt that found every free item taken counts for tonight, not for parking" '[ "$(night_fails write-paper NB)" = 1 ] && [ "$(counter_get "fail write-paper NB")" = 0 ]'
 ok "the parked targets are listed" '[ "$(parked_list)" = "prove_P001-x" ]'
 # A cut is never a failure of its target (owner); a session stopped after pushing is not one either.
 record_attempt revise 41 skip quota-cut no-verdict; record_attempt revise 41 skip deadline-cut pushed-incomplete "#41"
