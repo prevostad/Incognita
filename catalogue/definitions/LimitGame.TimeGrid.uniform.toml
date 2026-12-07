@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.TimeGrid.uniform"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:g-step"
+meaning = "The uniform grid (j / n)_{j ≤ n}, n ≥ 1."
+conventions = "n cells; the grids of the paper's Lemma lem:g-step."
+source = "[INC-P001, Lemma lem:g-step]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_dense_satisfiable"]

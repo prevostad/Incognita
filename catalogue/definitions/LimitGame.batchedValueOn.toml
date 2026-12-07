@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.batchedValueOn"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:batched"
+meaning = "The batched value V^♭(H) = inf {sup_{h ∈ H} r(π, h) : π batched}, on a strong model."
+conventions = "In [0, ∞]; defined for every H (the paper: H compact)."
+source = "[INC-P001, Definition def:batched]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.batched_continuous_values_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.DiscretePolicy.propsUpTo"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "The proportions p_0, ..., p_{n-1} of the first n cells (0 after them), by the recursion p_i = F_i(u, X stopped at t_i)."
+conventions = "Primitive recursion on n; X stopped at t_i is obsFrom of the first i proportions."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]

@@ -52,9 +52,15 @@ public import Statements.P001.act_dup
 public import Statements.P001.act_mixture
 public import Statements.P001.act_relabel
 public import Statements.P001.act_translate
+public import Statements.P001.batched_continuous_values
+public import Statements.P001.batched_dense
 public import Statements.P001.bayesRisk_semicontinuous
 public import Statements.P001.bounds
 public import Statements.P001.bounds_gaussian
+public import Statements.P001.bridge_batched
+public import Statements.P001.discrete_dense
+public import Statements.P001.discrete_isLimitPolicy
+public import Statements.P001.discrete_likelihood
 public import Statements.P001.embed_gaussian
 public import Statements.P001.examples_bernoulli
 public import Statements.P001.examples_bernoulli_half

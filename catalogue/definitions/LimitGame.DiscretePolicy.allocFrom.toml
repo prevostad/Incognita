@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.DiscretePolicy.allocFrom"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "The allocation ∑_{j < n} cellTime j s • q_j of the proportions q_0, ..., q_{n-1} of the first n cells."
+conventions = "With the m proportions of the policy it is the paper's τ (τ(t) = τ(t_i) + (t - t_i) p_i on [t_i, t_{i+1}]); with the first n, τ stopped at t_n."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.productModelPaths"
+module = "Incognita.StochasticBandits.LimitGameStrongChecks"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "The paths Y_k = B(·)(ω_k) on ℝ × (α → Ω₁): one independent copy of a Brownian motion B per arm."
+conventions = "The paths of the witness isStrongModel_of_brownian."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.isStrongModel_of_brownian"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]

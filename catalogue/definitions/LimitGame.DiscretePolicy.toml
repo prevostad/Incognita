@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.DiscretePolicy"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "A discrete policy: a grid and, for each cell i < m, a Borel rule F_i with values in the simplex {p ∈ [0,1]^α : ∑ p = 1} (LMLExplore.simplex)."
+conventions = "The rule of cell i is a Borel map on ℝ × C([0,1], ℝ^α) fed with (U, X stopped at t_i), instead of the paper's Borel map on [0,1] × C([0, t_i], ℝ^K) fed with (U, X|[0, t_i]): the same policies (restriction and constant extension are continuous; u ∉ [0,1] is never used)."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.DiscretePolicy.constant"]
+known_cases = ["Incognita.StochasticBandits.LimitGame.DiscretePolicy.alloc_constant"]
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]

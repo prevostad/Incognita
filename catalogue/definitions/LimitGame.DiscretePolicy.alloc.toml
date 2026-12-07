@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.DiscretePolicy.alloc"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "The allocation τ of the policy run with the randomization u on the paths y: τ(0) = 0, τ(t) = τ(t_i) + (t - t_i) p_i on [t_i, t_{i+1}]."
+conventions = "A continuous path [0, 1] → ℝ^α."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.DiscretePolicy.alloc_constant"]
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]

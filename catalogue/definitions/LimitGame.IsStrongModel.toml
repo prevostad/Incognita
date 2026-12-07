@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.IsStrongModel"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "A strong model: a probability P on Ω with U uniform on [0, 1] and paths Y_k ∈ C([0, ∞), ℝ), k ∈ α, independent standard Brownian motions independent of U; the law of (U, Y) is the paper's ℙ_0 = Leb ⊗ 𝕎_0^{⊗K}."
+conventions = "Any probability space (Mathlib does not construct the Wiener measure); Brownian motion is Mathlib's IsPreBrownianReal, with continuous paths since Y_k is a continuous map; independence is iIndepFun of the Y_k and IndepFun of U and Y."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.isStrongModel_of_brownian"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]

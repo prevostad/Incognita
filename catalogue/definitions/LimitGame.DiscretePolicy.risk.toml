@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.DiscretePolicy.risk"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "r(π, h) = 𝔼_h[∑_k (max_i h_i - h_k) τ_k(1)]: the expected regret of the allocation of the policy run on the drifted paths drift α h Y, on a strong model."
+conventions = "In [0, ∞] (lower Lebesgue integral of the nonnegative loss)."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]

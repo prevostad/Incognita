@@ -1,0 +1,38 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P001.discrete_likelihood
+sha256 481d09d76477f4f37a835b1f34cb3e5ff1bb2cae3da925d39905cbfd21672afc
+constant theorem Incognita.Statements.P001.discrete_likelihood
+constant inductive Incognita.StochasticBandits.LimitGame.DiscretePolicy
+constant inductive Incognita.StochasticBandits.LimitGame.IsStrongModel
+constant def Incognita.StochasticBandits.LimitGame.Omega
+constant inductive Incognita.StochasticBandits.LimitGame.TimeGrid
+constant def Incognita.StochasticBandits.LimitGame.drift
+constant def Incognita.StochasticBandits.LimitGame.likelihood
+constant def Incognita.StochasticBandits.LimitGame.loss
+constant def Incognita.StochasticBandits.LimitGame.risk
+constant def Incognita.StochasticBandits.LimitGame.DiscretePolicy.alloc
+constant def Incognita.StochasticBandits.LimitGame.DiscretePolicy.allocFrom
+constant def Incognita.StochasticBandits.LimitGame.DiscretePolicy.grid
+constant def Incognita.StochasticBandits.LimitGame.DiscretePolicy.law
+constant constructor Incognita.StochasticBandits.LimitGame.DiscretePolicy.mk
+constant def Incognita.StochasticBandits.LimitGame.DiscretePolicy.obs
+constant def Incognita.StochasticBandits.LimitGame.DiscretePolicy.obsFrom
+constant def Incognita.StochasticBandits.LimitGame.DiscretePolicy.props
+constant def Incognita.StochasticBandits.LimitGame.DiscretePolicy.propsUpTo
+constant def Incognita.StochasticBandits.LimitGame.DiscretePolicy.risk
+constant def Incognita.StochasticBandits.LimitGame.DiscretePolicy.rule
+constant def Incognita.StochasticBandits.LimitGame.DiscretePolicy.run
+constant constructor Incognita.StochasticBandits.LimitGame.IsStrongModel.mk
+constant def Incognita.StochasticBandits.LimitGame.TimeGrid.cellTime
+constant def Incognita.StochasticBandits.LimitGame.TimeGrid.m
+constant constructor Incognita.StochasticBandits.LimitGame.TimeGrid.mk
+constant def Incognita.StochasticBandits.LimitGame.TimeGrid.t
+constant def Incognita.StochasticBandits.LimitGame.TimeGrid.time
+constant theorem Incognita.StochasticBandits.LimitGame.drift._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.likelihood._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.DiscretePolicy.alloc._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.DiscretePolicy.obsFrom._proof_1
+constant def Incognita.StochasticBandits.LimitGame.DiscretePolicy.propsUpTo._f
+constant def Incognita.StochasticBandits.LimitGame.DiscretePolicy.propsUpTo.match_1
+constant theorem Incognita.StochasticBandits.LimitGame.TimeGrid.time._proof_2
