@@ -5,10 +5,14 @@ public import Statements.P000.activated_sparse
 public import Statements.P000.boundary_tilts_kl
 public import Statements.P000.boundary_tilts_mix
 public import Statements.P000.chain
+public import Statements.P000.constants_xone
+public import Statements.P000.constants_xsup
 public import Statements.P000.distinct_counts
 public import Statements.P000.dual_grid
+public import Statements.P000.dyadic_upper
 public import Statements.P000.exists_good_tilt
 public import Statements.P000.exists_seq_tendsto_zero
+public import Statements.P000.fixed_accuracy_upper
 public import Statements.P000.hoeffding
 public import Statements.P000.hy_infoModel_zero
 public import Statements.P000.hy_isConsistent
@@ -32,6 +36,7 @@ public import Statements.P000.one_batch_ahead
 public import Statements.P000.paced_service
 public import Statements.P000.pair_gain
 public import Statements.P000.pseudo_observation
+public import Statements.P000.ranks_xsup
 public import Statements.P000.single_gain
 public import Statements.P000.sum_batch_pi_le
 public import Statements.P000.sums_counting
