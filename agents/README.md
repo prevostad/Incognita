@@ -151,10 +151,11 @@ the pull request that added the paper), `revision.diff` (for a reviewer: diff si
 report; for a paper, its directory only), `owner-answers.md` (the owner's comments on the issue
 "Questions for the owner", without the loop's marker, after the questions they follow), `ci-log.txt`
 (end of the failed logs of the workflows CI and Papers), `papers.md`
-(write-paper: papers and directions of the roadmap on main, in open PRs, rejected),
+(write-paper: papers and directions of the roadmap on main, in open PRs, rejected, set aside),
 `known-private.md` (the owner's private KNOWN entries of the roadmap, from
 `$INCOGNITA_PRIVATE_KNOWN/<Roadmap>.md`, only if that variable is set), `items.md` (write-paper,
-propose-roadmap: the roadmap's items D, F, C and their state, `scripts/certify.py items`),
+propose-roadmap: the roadmap's items D, F, C and their state, `scripts/certify.py items`; for
+write-paper, with the open, rejected and set-aside PRs, `--prs`),
 `roadmaps.md` (propose-roadmap: every roadmap, its status, domain, KNOWN.md, extensions, free
 items, and the existing domains), `quality-pass.md` (prove, formalize-statements, garden, fix-pr and
 the rubric quality-pass: Tau Ceti's PR template, `agents/rubrics/tauceti/pull_request_template.md`

@@ -38,8 +38,8 @@ example the errata entries to resolve), and the list of context files the script
 | `pr.txt` | its title and description |
 | `reports.md` | previous trusted reports on the pull request (referee reports, reviews, fix rounds), oldest first; for `write-paper` and `referee-scope`, also the referee reports of the roadmap's rejected papers; for `bibliographer` on a paper, the scope referees' reports on the pull request that added it |
 | `revision.diff` | for a reviewer who already reported on this pull request: the diff from the head of its last report to the current head (for a paper, its directory only) |
-| `papers.md` | for `write-paper`: the papers of the roadmap and the items they serve, on `main`, in open pull requests, and rejected |
-| `items.md` | for `write-paper` and `propose-roadmap`: the items of the roadmap (D, F, C) on `main`, open, closed, covered or dropped (`scripts/certify.py items`) |
+| `papers.md` | for `write-paper`: the papers of the roadmap and the items they serve, on `main`, in open pull requests, rejected, and set aside |
+| `items.md` | for `write-paper` and `propose-roadmap`: the items of the roadmap (D, F, C) and their status: open, taken (an open pull request), covered (a paper on `main`, a rejected paper, a set-aside draft), closed or dropped (`scripts/certify.py items`; for `propose-roadmap`, from `main` only) |
 | `roadmaps.md` | for `propose-roadmap`: every roadmap with its status, domain, KNOWN.md state, extensions and free items, and the domains of the approved roadmaps |
 | `known-private.md` | the roadmap's private KNOWN entries, when the owner gives them (never quote them) |
 | `ci-log.txt` | the end of the failing CI logs (workflows CI and Papers) |
@@ -188,8 +188,9 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    `No progress: <why>`. After
    `INCOGNITA_SET_ASIDE_AFTER` (3) rounds **in a row** without progress (no such label, no commit,
    or refused), the draft is **set aside**: closed with the label `set-aside`, its branch and
-   notebook kept, its items counted as covered until the owner reopens it (rounds cut by a quota,
-   the weekly cap or the deadline, and rounds given less than their role's time, are not counted);
+   notebook kept, its items counted as covered as for a rejected paper (§5.4) until the owner
+   reopens it (rounds cut by a quota, the weekly cap or the deadline, and rounds given less than
+   their role's time, are not counted);
 4. reviews of agent pull requests with a green build and no trusted verdict on their head for the
    needed role: paper pull requests (the owner's too: branches `owner/*`, a new paper or a
    presentation revision, §5.6) get `referee-scope`, then `referee-proofs` once scope accepted
@@ -265,10 +266,10 @@ progress (§3), so a hard question gets the time it needs, but a stuck one never
 **Append-only**: entries are never edited, renumbered or deleted; `garden` (or the owner) adds a
 line `Dropped (<date>, <role>, <model>): <reason>` under a candidate that a paper answers or that
 is known. A writer takes a candidate like a direction (`directions = ["C3"]` in META.toml). The
-status of an item is computed, never stored: **open**, **taken** (an open pull request serves it),
-**done by P<nnn>** (a paper on `main` serves it), **covered** (a rejected paper served it),
-**closed** (marked, or in an extension not approved) or **dropped**. The same busy and covered rules
-hold for D, F and C items (`scripts/certify.py items`).
+status of an item is computed, never stored (`scripts/certify.py items`, from `main` and the open,
+rejected and set-aside pull requests): **open**, **taken** (an open pull request serves it),
+**covered** (a paper on `main` serves it; or, for a D or C item, a rejected paper or a set-aside
+draft, §5.4), **closed** (marked, or in an extension not approved) or **dropped**.
 
 ### 4.2 Roadmaps proposed by agents
 
@@ -569,11 +570,12 @@ the figures and how to run it (criterion W16).
 - On a revision, referees re-check only the nodes that changed and the nodes that `\uses` them
   (transitively; `.agents/revision.diff` shows what changed since their last report), the parts of
   the reader build that changed, and rule on each previous gap, error and unclear: resolved or not.
-- A direction (D) or candidate direction (C) whose paper was rejected counts as covered: no new
-  paper on it unless the owner reopens it. A known result to formalise (F) and the items of a
-  `definitions` paper stay open after a rejection: the next writer reads the rejected paper's
-  reports (`reports.md`) and answers them. When the owner reopens a rejected pull request (and
-  removes the label), its rounds start again.
+- A direction (D) or candidate direction (C) whose paper was rejected, or whose draft was set aside
+  (§3), counts as covered: no new paper on it unless the owner reopens it. A known result to
+  formalise (F) and the items of a `definitions` paper stay open after both, since a roadmap needs
+  its setting paper: the next writer reads the rejected paper's reports (`reports.md`) and answers
+  them. When the owner reopens a rejected pull request (and removes the label), its rounds start
+  again.
 - A reviewer who needs a decision of the owner (for example a paper that reframes a direction)
   adds lines `Ask-owner: <question>` at the end of the report; the script copies them to the
   pinned issue "Questions for the owner".

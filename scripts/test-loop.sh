@@ -36,7 +36,13 @@ case "$1" in
     esac ;;
   pr)
     case "$2" in
-      list) if [[ " $* " == *" --state open "* ]]; then cat "$FAKE/prs.json"; else echo '[]'; fi | out ;;
+      # Closed pull requests with a label: $FAKE/closed-<label>.json; GitHub fails on that list when
+      # $FAKE/fail-label-<label>.json exists.
+      list) lab=""; prev=""; for a in "$@"; do [ "$prev" = --label ] && lab=$a; prev=$a; done
+            [ -n "$lab" ] && [ -e "$FAKE/fail-label-$lab.json" ] && { echo "HTTP 502" >&2; exit 1; }
+            if [[ " $* " == *" --state open "* ]]; then cat "$FAKE/prs.json"
+            elif [ -n "$lab" ] && [ -f "$FAKE/closed-$lab.json" ]; then cat "$FAKE/closed-$lab.json"
+            else echo '[]'; fi | out ;;
       view) jq --argjson n "$3" '.[] | select(.number == $n) + {state: "OPEN"}' "$FAKE/prs.json" | out ;;
       *) exit 0 ;;
     esac ;;
@@ -397,6 +403,38 @@ nopass "no periodic proposal by default (L11)" "== task: propose-roadmap -"
 export INCOGNITA_PROPOSE_EVERY=7
 pass "a periodic proposal every INCOGNITA_PROPOSE_EVERY nights, when the owner sets it" "== task: propose-roadmap -"
 unset INCOGNITA_PROPOSE_EVERY
+
+# write-paper reads the open, rejected and set-aside pull requests for the status of the items
+# (AGENTS.md 4.1): a list it cannot read fails the task (counted against the roadmap; not exit 5,
+# which the loop would retry all night), never "no pull request"; the other roles go on.
+mkdir -p "$FAKE/nosleep"; printf '#!/bin/sh\nexit 0\n' > "$FAKE/nosleep/sleep"; chmod +x "$FAKE/nosleep/sleep"
+agent() {  # <role> <target>: one dry run of scripts/agent.sh (the retries of gh do not wait; APATH: a
+           # directory put first in PATH); sets AOUT, ARC
+  AOUT=$(cd "$t/repo" && PATH=${APATH:+$APATH:}$FAKE/nosleep:$PATH INCOGNITA_REPO=$t/repo INCOGNITA_HOME=$t/home INCOGNITA_GH_REPO=o/r \
+    INCOGNITA_DRY_RUN=1 INCOGNITA_DEADLINE_EPOCH=$(( $(date +%s) + 36000 )) bash "$here/agent.sh" "$1" "$2" 2>&1); ARC=$?
+}
+aok() {  # <name> <condition on AOUT and ARC>
+  if eval "$2"; then echo "ok   $1"
+  else echo "FAIL $1 (exit $ARC)"; printf '%s\n' "$AOUT" | grep -E 'fatal|error|== |Item' | head -n 5; fails=$(( fails + 1 )); fi
+}
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 61 write-paper BB)
+: > "$FAKE/fail-label-rejected.json"
+agent write-paper BB
+aok "write-paper: the rejected pull requests cannot be read: the task fails (not exit 5), no session" \
+  '[ "$ARC" = 0 ] && [[ "$AOUT" == *"cannot read the pull requests closed with the label rejected"* ]] && [[ "$AOUT" == *"fail prs-unreadable"* ]] && [[ "$AOUT" != *"----- .agents/task.md"* ]]'
+agent referee-scope 61
+aok "referee-scope: the same failure does not stop it (logged)" \
+  '[ "$ARC" = 0 ] && [[ "$AOUT" == *"----- .agents/task.md"* ]] && [[ "$AOUT" == *"the rejected pull requests could not be read"* ]]'
+rm -f "$FAKE/fail-label-rejected.json"
+# certify.py items --prs fails: the write-paper task fails (never an items.md without the statuses;
+# not an infrastructure failure, which the loop would retry: certify.py reads only the clone).
+mkdir -p "$FAKE/badpy"
+printf '#!/usr/bin/env bash\ncase " $* " in *" items "*" --prs "*) echo "Traceback: boom" >&2; exit 1 ;; esac\nexec %s "$@"\n' \
+  "$(command -v python3)" > "$FAKE/badpy/python3"; chmod +x "$FAKE/badpy/python3"
+APATH=$FAKE/badpy agent write-paper BB
+aok "write-paper: certify.py items --prs fails: the task fails (not exit 5), no session" \
+  '[ "$ARC" = 0 ] && [[ "$AOUT" == *"certify.py items BB --prs failed: Traceback: boom"* ]] && [[ "$AOUT" == *"fail items-failed"* ]] && [[ "$AOUT" != *"----- .agents/task.md"* ]]'
 
 # Dependencies: a revised library paper sends its dependants to a dependency check; the papers
 # used by others are proved first.
