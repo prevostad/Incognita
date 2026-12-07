@@ -37,7 +37,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:tv | frozen | (a) `Incognita.Statements.P002.tv_projections`; (b) `…tv_strict_gain`; (c) `…tv_strict_gain_self` | |
 | lem:ipm | frozen | (a) `Incognita.Statements.P002.ipm_pseudometric`; (b) `…ipm_convex`; (c) `…ipm_tv`; (d) `…ipm_continuous` | |
 | lem:ipm-order | frozen | the Abel identity `Incognita.Statements.P002.ipm_order_abel`; the order and `(M)` `…ipm_order` | |
-| lem:lsc | frozen | (a) `Incognita.Statements.P002.lsc_vecKL`; (b) `…lsc_inf` | (b) with `𝒵` nonempty (E1) |
+| lem:lsc | frozen | (a) `Incognita.Statements.P002.lsc_vecKL`; (b) `…lsc_inf` | (b) with `𝒵` nonempty (E1, resolved by version 3: no frozen statement changes) |
 | lem:projection | frozen | binding case `Incognita.Statements.P002.projection`; case `ℓ ≤ m(ρ)` `…projection_of_le` | |
 | lem:lr | frozen | `Incognita.Statements.P002.lr_order` | |
 | lem:J | frozen | (a), (b) `Incognita.Statements.P002.programme_attained`; (c) `…programme_concave` | |
@@ -286,8 +286,9 @@ every such triple (equivalent to the paper's, where `ν, ν'` and `L` are arbitr
   `[0,∞]`), and `(β, r, q) ↦ β KL(r, q)` on `[0,∞) × 𝒫_S²`. Differences: none (`0 · ∞ = 0`).
 - **`lsc_inf`** (lem:lsc (b)). For metric spaces `𝒳`, `𝒵` with `𝒵` compact and nonempty and
   `h : 𝒳 × 𝒵 → EReal` lower semicontinuous and never `-∞`: for every `ϑ` some `z` attains
-  `inf_z h(ϑ, z)`, and `ϑ ↦ inf_z h(ϑ, z)` is lower semicontinuous. Differences: `𝒵` nonempty is
-  added (E1: false for `𝒵 = ∅`).
+  `inf_z h(ϑ, z)`, and `ϑ ↦ inf_z h(ϑ, z)` is lower semicontinuous. Differences: none with version 3
+  of the paper (2026-12-07), which assumes `𝒵` nonempty; against versions 1 and 2, the hypothesis
+  `𝒵` nonempty was added (E1: false for `𝒵 = ∅`).
 - **`projection`** (lem:projection, `m(ρ) < ℓ < x_max`). There are `λ ∈ (0, 1/(x_max - ℓ)]` and
   `Q ∈ 𝒫_S` with `Q(y) = ρ(y)/(1 - λ(y - ℓ))` on `supp ρ`, `Q = 0` off `supp ρ ∪ {x_max}`,
   `Q(x_max) > 0 = ρ(x_max)` only if `λ = 1/(x_max - ℓ)`, `m(Q) = ℓ`; `Q` is a KL projection and every
@@ -318,8 +319,10 @@ every such triple (equivalent to the paper's, where `ν, ν'` and `L` are arbitr
 
 ## Open problems
 
-- lem:lsc (b) is false when `𝒵` is empty (E1 of `errata.md`); the frozen `lsc_inf` assumes `𝒵`
-  nonempty, which holds at every use in the paper.
+None open. Resolved:
+
+- lem:lsc (b) was false when `𝒵` is empty (E1 of `errata.md`); version 3 of the paper (2026-12-07)
+  assumes `𝒵` nonempty, as the frozen `lsc_inf` already did, so no frozen statement changes.
 
 Not a problem of the paper, but recorded here:
 
