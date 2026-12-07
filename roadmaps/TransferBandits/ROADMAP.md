@@ -64,13 +64,16 @@ Nothing of this is formalised yet.
 
 ## Known results to formalise
 
+F0, the setting paper, is the only known result written as a paper of its own; the other items,
+kept for their numbers, are served or closed (owner, 2026-12-07; `roadmaps/README.md`, item 6).
+
 - **F0. The setting** (kind `definitions`): the Definitions above.
 - **F1.** The lower bound and the upper bound of KL-UCB-Transfer from arXiv:2610.21582, with the
   reduction from two-sided to one-sided drift. Start with the elementary lemmas they rest on
   (inequalities on positive parts such as $(a_+ - b_+) \le (a-b)_+$, the decomposition of the KL
   divergence of the history into a source phase and an online phase).
-- **F2.** The Gaussian results of the ACML paper, if they are not special cases of F1 (check first).
-- **F3.** KL-UCB itself on $[0,1]$ if it is not in LMLExplore at the pinned version (check its
+- **F2.** *Closed (2026-12-07, owner): no new papers of known results (owner, 2026-12-07). The owner's published result (K1): a paper that uses it cites it.* The Gaussian results of the ACML paper, if they are not special cases of F1 (check first).
+- **F3.** *Closed (2026-12-07, owner): no new papers of known results (owner, 2026-12-07); LMLExplore has KL-UCB for rewards in $[0,1]$ with the Bernoulli divergence (`LMLExplore.Bandits.klucb`), and $\mathcal K_{\inf}$ on $[0,1]$ is in the library (P000).* KL-UCB itself on $[0,1]$ if it is not in LMLExplore at the pinned version (check its
   `KLUCB` module and the Bandits roadmap, Layer 3, and follow its names).
 
 ## Open directions

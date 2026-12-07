@@ -166,38 +166,38 @@ All entries are published results, read by the agent who wrote this roadmap; pre
 
 ## Known results to formalise
 
-Each item becomes an `external` paper (AGENTS.md §5.1) whose novelty is not checked, only its
-fidelity to the source; then it is formalised. In order:
+F0, the setting paper, is the only known result written as a paper of its own; the other items,
+kept for their numbers, are served or closed (owner, 2026-12-07; `roadmaps/README.md`, item 6).
 
 - **F0. The setting** (the setting paper of this roadmap, kind `definitions`): the Definitions above, the
   product-class identity for $C(\nu;\mathcal E)$, witnesses and exclusions.
-- **F1. The fundamental inequality** [GMS19, (6) and (8)] for LML runs and any $[0,1]$-valued $Z$
+- **F1. The fundamental inequality** *Closed (2026-12-07, owner): provided by the dependencies. At the pinned revision, LMLExplore has the divergence decomposition (`Learning.IsAlgEnvSeq.klDiv_map_history_eq_sum_pullCount`), its stopping-time form (`Learning.klDiv_stoppedHistMeasure_le`) and the data-processing steps (`LMLExplore.klBer_integral_le_klDiv`, `LMLExplore.klBer_measureReal_le_klDiv`); a paper that needs (6) or (8) cites K2, and its formalisation combines them.* [GMS19, (6) and (8)] for LML runs and any $[0,1]$-valued $Z$
   measurable with respect to the history, and its version at an almost surely finite stopping time
   [KCG16, Lemma 1] (K2). LMLExplore has the divergence decomposition and Bretagnolle–Huber, not
   this form (Appendix B): check at the pinned revision first.
-- **F2. The initial regime** [GMS19, Theorems 2 and 4] (K4), with Definitions 2–4 of the source.
-- **F3. The second-order lower bound** [GMS19, Theorem 5] with its Definitions 5–6 and Remark 3,
+- **F2. The initial regime** *Closed (2026-12-07, owner): no new papers of known results (owner, 2026-12-07) (roadmaps/README.md, item 6); the result stays in KNOWN.md (K4), and a paper that uses it cites it.* [GMS19, Theorems 2 and 4] (K4), with Definitions 2–4 of the source.
+- **F3. The second-order lower bound** *Closed (2026-12-07, owner): no new papers of known results (owner, 2026-12-07) (roadmaps/README.md, item 6); the result stays in KNOWN.md (K5), and a paper that uses it cites it.* [GMS19, Theorem 5] with its Definitions 5–6 and Remark 3,
   for one well-behaved model (the bounded-support model is the first target) (K5).
-- **F4. The $\alpha$-consistent lower bound** [SAE13, Theorem 6] (K6).
-- **F5. The Graves–Lai lower bound for finite structured classes** [CMP17, Theorem 1], with the
+- **F4. The $\alpha$-consistent lower bound** *Closed (2026-12-07, owner): no new papers of known results (owner, 2026-12-07) (roadmaps/README.md, item 6); the result stays in KNOWN.md (K6), and a paper that uses it cites it.* [SAE13, Theorem 6] (K6).
+- **F5. The Graves–Lai lower bound for finite structured classes** *Closed (2026-12-07, owner): no new papers of known results (owner, 2026-12-07) (roadmaps/README.md, item 6); the result stays in KNOWN.md (K25), and a paper that uses it cites it.* [CMP17, Theorem 1], with the
   linear formula [LS, Corollary 25.2] and the unstructured bound (K1) as corollaries (K25). [CMP17]
   proves it by invoking [GL97, Theorem 1] (controlled Markov chains, not read); the paper follows
   instead the change-of-measure proof of [LS, Theorem 25.1], written there for linear bandits, and
   marks its extension to a general class as a filled gap (owner decision: `external` with two
   sources, as proposed, or `internal`). LMLExplore's one-alternative lemma
   `eventually_mul_log_le_integral_pullCount_of_klDiv` already holds for any class: reuse it.
-- **F6. Explore-then-commit loses a factor 2** [GKL16, Theorem 4] (two Gaussian arms, unknown gap),
+- **F6. Explore-then-commit loses a factor 2** *Closed (2026-12-07, owner): no new papers of known results (owner, 2026-12-07) (roadmaps/README.md, item 6); the result stays in KNOWN.md (K37), and a paper that uses it cites it.* [GKL16, Theorem 4] (two Gaussian arms, unknown gap),
   after F1 (stopping-time form) (K37).
-- **F7. No robust anytime policy** [SA11, Theorem 3.3 and Corollary 3.4] (K33).
-- **F8. The end of optimism**: the three-arm linear example of [LS, Section 25.2] (also
+- **F7. No robust anytime policy** *Closed (2026-12-07, owner): no new papers of known results (owner, 2026-12-07) (roadmaps/README.md, item 6); the result stays in KNOWN.md (K33), and a paper that uses it cites it.* [SA11, Theorem 3.3 and Corollary 3.4] (K33).
+- **F8. The end of optimism** *Closed (2026-12-07, owner): no new papers of known results (owner, 2026-12-07) (roadmaps/README.md, item 6); the result stays in KNOWN.md (K35), and a paper that uses it cites it.* The three-arm linear example of [LS, Section 25.2] (also
   [LS17, Section 8]) as a theorem: the value $c(\mathcal A,\theta) = 2\gamma^2$ and the
   $\Omega(1/\varepsilon)$ asymptotic regret of every consistent optimistic algorithm whose
   confidence sets satisfy the two assumptions stated in the source (K35). The source's argument is
   partly informal: the paper makes the class of optimistic algorithms explicit and marks every gap
   it fills.
-- **F9. IMED on $[0,1]$** [HT15, Theorem 3 and Corollary 4] restricted to laws on $[0,1]$ (K11),
+- **F9. IMED on $[0,1]$** *Closed (2026-12-07, owner): no new papers of known results (owner, 2026-12-07); D1, D2 and D9, which used it, are served by P009 and P004; IMED stays in KNOWN.md (K11, K46), and P004 cites [HT15, Theorem 3] in the generality it uses, which its formalisation will prove.* [HT15, Theorem 3 and Corollary 4] restricted to laws on $[0,1]$ (K11),
   after $\mathcal K_{\inf}$ on $[0,1]$ (BatchedBandits F2, or F10 below); it depends on it.
-- **F10. $\mathcal K_{\inf}$ on $[0,1]$** (kind `external`), only if BatchedBandits F2 has not been
+- **F10. $\mathcal K_{\inf}$ on $[0,1]$** *Closed (2026-12-07, owner): as BatchedBandits F2, in the library (P000).* (kind `external`), only if BatchedBandits F2 has not been
   accepted when F9 comes: the content of BatchedBandits F2 (dual formula, continuity, deviation
   inequalities for $n\,\mathcal K_{\inf}(\hat\nu_n,\mu)$; Honda–Takemura 2010, 2015), written once and
   reused by both roadmaps.
@@ -321,7 +321,7 @@ means optimal up to a constant factor, and a paper of D5 or D6 says so.
   and laws with kurtosis at most $\kappa$ (no formula known, K19, K62): a dual or variational
   formula for $\mathcal K_{\inf}(P,\mu;\mathcal D)$, its continuity in $(P,\mu)$ where it holds, and a
   deviation inequality $\mathbb P(n\,\mathcal K_{\inf}(\hat P_n,m(P);\mathcal D)\ge x)\le f(n)e^{-x}$
-  with explicit $f$. The $[0,1]$ case is BatchedBandits F2 (or F10). Answer: one class per paper, each
+  with explicit $f$. The $[0,1]$ case is in the library (P000; see BatchedBandits F2). Answer: one class per paper, each
   result used by an item of C (named in the paper).
 - **D8. Exact first order where only constant factors are known.** (a) Kurtosis: for instances in
   $\mathcal H_\kappa^\alpha$ (kurtosis at most a known $\kappa$, positive variances), an algorithm
@@ -546,7 +546,7 @@ attained up to constants (K149–K151); in the Huber model the exact constant is
   structured class (D13); that a moment condition suffices (D9).
 - A simple algorithm (stated by its formula, with a stated cost per round) that is exactly optimal
   where only complicated or constant-factor algorithms were known (D6, D8, D15).
-- A tool proved once in library generality and used by at least two later papers (F1, D7, D18).
+- A tool proved once in library generality and used by at least two later papers (D7, D18).
 
 Not important on their own: known bounds re-derived with worse constants; the special case of a
 known theorem whose proof applies verbatim (for example the Gaussian case of an exponential-family
