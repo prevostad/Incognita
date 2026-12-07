@@ -78,11 +78,30 @@ kept for their numbers, are served or closed (owner, 2026-12-07; `roadmaps/READM
 
 ## Open directions
 
-- **D1. Random source sizes.** The lower bound sees the source sizes only through
-  $\mathbb E N'_k$. Is the quantity $\mathbb E[(\log T - N'_a D_a)_+]$ (with $D_a$ the relevant
-  divergence) the right one when the fluctuations of $N'_a$ come from the source rewards, that is,
-  is the Jensen gap between the two unavoidable? A conditional change of measure is the natural
-  tool.
+- **D1. Random source sizes: is the quantity of the upper bound the right one?** Notation of P008:
+  $\mathcal K_a:=\mathcal K_{\inf}(\nu_a,\mu^\star)$, $\mathcal K'_a:=\mathcal K_{\inf}(\nu'_a,\mu^\star-L_a)$ (K2 and
+  K3 write $\mu_1$ for $\mu^\star$), and $N'_a$ the source size of arm $a$ at horizon $T$. Let $a$ be a suboptimal
+  arm with $\mu'_a<\mu^\star-L_a$. The lower bound (K2, and P008 for every source strategy with
+  $\mathbb E N'_k<\infty$) sees the sizes only through their mean:
+  $\liminf_T\mathbb E[N_a(T)]/\ln T\ge\liminf_T(1-\mathcal K'_a\,\mathbb E[N'_a]/\ln T)_+/\mathcal K_a$, while
+  KL-UCB-Transfer has $\mathbb E[N_a(T)]\le\mathbb E[(\ln T-N'_a\mathcal K'_a)_+]/\mathcal K_a+o(\ln T)$ (K3), larger
+  by Jensen's inequality when $N'_a$ fluctuates on the scale $\ln T$. **Conjecture of the owner (2026-12-05): K2 is
+  not tight, and the quantity of K3 is the right one**: every learner of the consistency class of K2 (or of one of
+  the four drift sets of P008; the paper says which, and adds a hypothesis such as that of K7(a) if one is
+  needed), every pair $(\nu,\nu')$ of the class and every source strategy with $\mathbb E N'_k<\infty$ for every
+  arm satisfy
+  $\liminf_T\mathbb E[N_a(T)]/\ln T\ge\liminf_T\mathbb E[(1-\mathcal K'_aN'_a/\ln T)_+]/\mathcal K_a$.
+  K7(a) is an instance, for a learner whose restriction to "no source data" is consistent (automatic
+  in the classes of P008, which allow the size rule $N'\equiv0$): with $N'_a=T$ with probability
+  $\varepsilon\in(0,1)$ and $N'_a=0$ otherwise, the right-hand side is $(1-\varepsilon)/\mathcal K_a$,
+  while the bound of P008 gives $0$ (K2 does not apply: $\mathbb E[N'_a]/\ln T\to\infty$). In this
+  order: (a) sizes drawn independently of the source data (the size rule uses only its
+  randomisation, as in K7(a)); (b) sizes that depend on the source values (P008, open question
+  `oq:fluctuations`: a change of measure conditional on the source data sees the fluctuations, but under the
+  alternative the size rule changes the law of the sizes). Answer: the inequality with a proof, for a stated class
+  of size rules (with K3, KL-UCB-Transfer is then asymptotically optimal for them); or a learner of the class whose
+  $\liminf_T\mathbb E[N_a(T)]/\ln T$ is below the right-hand side for some instance and some size rule, which
+  refutes the conjecture.
 - **D2. Boundary.** The case $\mu'_a = \mu^\star - L_a$ with $\mathbb E N'_a / \log T \to \infty$.
 - **D3. Intermediate severe regime.** Source sizes of the optimal arm of order $\log T$.
 - **D4. Several sources.** Optimal and robust aggregation of several sources with different drifts.
