@@ -151,20 +151,21 @@ def stage_key(c):
 
 
 def stages(c):
-    """The three stages, each (state, text): state in done, partial, todo, bad."""
+    """The three stages, each (state, HTML): state in done, partial, todo, bad."""
     if c.status == "withdrawn":
         return [("bad", "Withdrawn by the owner"), ("todo", "-"), ("todo", "-")]
     review = ("done", "Accepted by two AI referees" if c.referees == "both referees"
               else "Merged by the owner")
     n = len(c.frozen)
     k = sum(1 for s in c.frozen.values() if s == "proved")
+    # The bar and the text of the Statistics page, in results of the paper (owner, 2026-12-04).
+    prog = S.lean_progress(len(c.required), len(c.required) - len(c.missing), len(C.proved_results(c)), n, k)
     if c.verified:
-        lean = ("done", "Lean-verified: %d/%d frozen statements proved (frozen: %s)" % (k, n, C.coverage(c)))
+        lean = ("done", prog)
     elif n:
-        lean = ("partial", "Formalising: %d/%d frozen statements proved (frozen: %s)%s"
-                % (k, n, C.coverage(c), "; not frozen yet: " + ", ".join(c.missing) if c.missing else ""))
+        lean = ("partial", prog + (html.escape("; not frozen yet: " + ", ".join(c.missing)) if c.missing else ""))
     else:
-        lean = ("todo", "Not formalised yet")
+        lean = ("todo", prog)
     if c.recheck_failed:
         garden = ("bad", "Last re-check failed")
     elif c.rechecks and not c.verified:
@@ -285,9 +286,9 @@ def card(p, c, pdf, score, reason, url, pr, blueprint=None, rmaps=None):
     names = ["1 · Refereeing", "2 · Lean", "3 · Gardening"]
     signs = {"done": "✓", "partial": "◐", "todo": "–", "bad": "✗"}
     out.append('<div class="stages">')
-    for name, (state, text) in zip(names, stages(c)):
+    for name, (state, text) in zip(names, stages(c)):   # text: HTML (the Lean bar)
         out.append('<div class="stage %s"><b>%s</b><span class="mark">%s</span> %s</div>'
-                   % (state, e(name), signs[state], e(text)))
+                   % (state, e(name), signs[state], text))
     out.append("</div>")
     if score is not None:
         out.append('<div class="interest"><span class="score">%d/10</span><span class="reason">'
@@ -388,10 +389,11 @@ JS = r"""
 """
 
 
-def write_stats(repo, out, head, today):
-    """stats.html and stats.json (scripts/stats.py); a failure gives a page that says so."""
+def write_stats(repo, out, head, today, audit=None):
+    """stats.html and stats.json (scripts/stats.py); a failure gives a page that says so. audit: the
+    statuses the main page uses (--audit), so that both pages say the same."""
     try:
-        data = S.collect(repo)
+        data = S.collect(repo, audit=audit)
         body = S.html_fragment(data)
         with open(os.path.join(out, "stats.json"), "w", encoding="utf-8") as f:
             json.dump(data, f, indent=1, ensure_ascii=False)
@@ -497,7 +499,7 @@ the papers or of their verification, and every day.</footer>
        html.escape(head), today, JS)
     with open(os.path.join(a.out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
-    write_stats(a.repo, a.out, head, today)
+    write_stats(a.repo, a.out, head, today, a.audit)
     files.append("stats.html")
     open(os.path.join(a.out, ".nojekyll"), "w").close()
     with open(os.path.join(a.out, GOOGLE_VERIFICATION), "w", encoding="utf-8") as f:
