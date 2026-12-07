@@ -16,6 +16,14 @@ agree (the non-strict $\le L_k$ in $\mathcal P([0,1])_L$; the prior strategy "co
 game played over $T'=f(T)$ rounds"; in (i) the hypotheses $\mu'_a\le\mu_1-L_a$ and the finite
 $\limsup$, the positive part over the whole bracket, the denominator $\mathcal K_{inf}(\nu_a,\mu_1)$
 outside the $\liminf$; (ii) under $\mu'_a>\mu_1-L_a$).
+Bibliographer, 2026-12-07 (second reading, for P008, whose statements are frozen): page images of the
+arXiv v1 PDF, pp. 8–9 (Theorem 1, $\mathcal K_{inf}$, (1), §4.2: $\mathcal P([0,1])_L$, $\mathcal C_L$, Theorem 2 (i)–(ii), the
+paragraphs "Necessary and sufficient condition" and "Tightness of the lower bound") and pp. 45–46 (the
+single-game construction of Appendix E, Lemmas 22, 23, 24, the proof of Theorem 2 with (5)–(6) up to the
+remainder $R_{\alpha,\nu,\tilde\nu,\nu',\tilde\nu',\pi,\pi',T}$): the statements below agree with the page images, including
+the hypotheses $\nu\ll\tilde\nu$, $\nu'\ll\tilde\nu'$ of Lemma 22, $\mathbb E[\nu]<\mu$, $\mu\in(0,1)$ of Lemma 23 and
+$\mathbb P\ll\mathbb Q$ of Lemma 24. Theorem 1 (p. 8) is stated for the class written $\mathcal C^1_{\mathcal D}$, and the display
+after it for "every $\pi\in\mathcal C_{\mathcal D}$" (as printed).
 
 ## Definitions
 

@@ -5,7 +5,7 @@
 | Work | S. Agrawal, A. Ram, A. Ramdas, *On Stopping Times of Power-one Sequential Tests: Tight Lower and Upper Bounds*, arXiv preprint, 2025 (v2 2026) |
 | Identifiers | arXiv 2504.19952 (v1 28 Apr 2025, by S. Agrawal and A. Ramdas; v2 17 Aug 2026, three authors, "57 pages, 1 figure"; no journal-ref) |
 | Read | arXiv v2 PDF, page images: pp. 1–14, 24–29; v1 pp. 1, 5–12 (for the differences); appendices B and pp. 15–23, 30–57 of v2 not read |
-| By, date | Claude Opus 5.5 (owner's revision of P009), 2026-11-30; Sections 1–3 and 6 of v1/v2 earlier by the owner's agents (26/11/2026) |
+| By, date | Claude Opus 5.5 (owner's revision of P009), 2026-11-30; Sections 1–3 and 6 of v1/v2 earlier by the owner's agents (26/11/2026); second reading by Claude Opus 5.5 (bibliographer), 2026-12-07: arXiv v2 PDF, page images of pp. 8, 11–12 (definitions of §3.2 with (5), $\mathcal S_C$ and $\nu$, Theorem 3.2, Lemmas 3.4–3.6 with (6)–(7) and the proof of Lemma 3.6, Lemma 3.7): the verbatim items below agree with the source |
 
 The definitions of p. 8, (6), Theorem 3.2 and Lemmas 3.4 and 3.6 are copied verbatim from the page images of v2
 (pp. 8, 11–12); the other items are summaries.

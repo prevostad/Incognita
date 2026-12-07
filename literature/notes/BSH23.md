@@ -5,7 +5,7 @@
 | Work | Dorian Baudry, Kazuya Suzuki, Junya Honda, *A General Recipe for the Analysis of Randomized Multi-Armed Bandit Algorithms*, arXiv preprint, 2023 |
 | Identifiers | arXiv 2303.06058 (v1 10 Mar 2023, v2 21 Dec 2023, v3 13 Nov 2024) |
 | Read | arXiv:2303.06058v3 HTML, through extracts of a fetch tool (displays as returned by the tool, prose paraphrased): abstract; §1 (the $h$-moment families); (2); the titles of §4.1–4.5; §4.4 (the family $\mathcal F_{h,B}$, the corollary on MED); and, for P005 (Claude Opus 5.5 (revise, P005), 2026-11-17, through a search agent of the session, page images of the PDF): arXiv v3 PDF: §4.4 (assumptions on $h$, family (18)); §4.4.2 in full (family (20), Lemma 9, Corollary 6 and the paragraph after it); opening of §5 (family $\mathcal F^B_m$); App. A, p. 46 (sentence on centred conditions); App. D.5 in full, pp. 65–67; text search of the HTML version for "kurtosis", "scale", "ratio", "variance" |
-| By, date | Claude Opus 5.5 (revise, P004), 2026-11-16; Claude Opus 5.5 (revise, P005), 2026-11-17 |
+| By, date | Claude Opus 5.5 (revise, P004), 2026-11-16; Claude Opus 5.5 (revise, P005), 2026-11-17; second reading by Claude Opus 5.5 (bibliographer), 2026-12-07: arXiv v3 PDF (stamp "arXiv:2303.06058v3 [cs.LG] 13 Nov 2024"), text layer (`pdftotext -layout`) of pp. 1–2 ((1)–(2)), 11–16 (§3 opening with (4), §3.1 Assumption 1, Lemma 2, Remark 1, Theorem 1), 29–30 (§4.4 in full: (18)–(20), Lemmas 8–9, Corollaries 5–6 and the paragraphs after them), 54 (App. B.4 in full), 65–67 (App. D.5 to (A3)), and page images of pp. 29–30 |
 
 ## Results
 
@@ -23,6 +23,24 @@
   asymptotically optimal on $\mathcal F_{h,B}$, through the general Theorem 5,
   $\mathbb E[N_k(T)]\le(1+c)\log T/D_\pi(F_k,\mu^\star)+o_c(\log T)$, with the divergence
   $\mathcal K_{\inf}^{\mathcal F_{h,B}}$ (Lemma 18). Not read in detail.
+  **Correction (bibliographer, 2026-12-07, arXiv v3 PDF, text layer of pp. 11–16 and 29–30).** The numbers
+  in the previous item are those of the arXiv v3 HTML rendering, which numbers all statements with one
+  shared counter: HTML "Theorem 5" ("Theorem 5 confirms the general methodology…") is PDF Theorem 1, and
+  HTML "Lemma 18" ("The result is direct from Lemma 2 and Lemma 18.") is PDF Lemma 8. This note now uses
+  the PDF numbering. The general bound $\forall c>0$, $\mathbb E[N_k(T)]\le(1+c)\frac{\log(T)}{D_\pi(F_k,\mu^\star)}+o_c(\log(T))$
+  is (4) (§3, p. 11), formalised as **Theorem 1** (§3.2, p. 16: a policy satisfying Assumption 1 or 4 for
+  a divergence $D_\pi$ satisfying Assumption 2). Beware that the PDF's own Lemma 18 is a different
+  statement, "Upper bound on the BCP" (an appendix lemma on a boundary crossing probability). The
+  uncentred results of §4.4.1 (pp. 29–30) are (19), the dual
+  $\mathcal K_{\inf}^{\mathcal F_{h,B}}(F,\mu)=\max_{(\lambda_1,\lambda_2)\in\mathcal R_2}\mathbb E_F[\log(1-\lambda_1(X-\mu)-\lambda_2(B-h(|X_i|)))]$
+  over $\mathcal R_2=\{(\lambda_1,\lambda_2)\in(\mathbb R^+)^2:\forall x\in\mathbb R,\ 1-\lambda_1(x-\mu)-\lambda_2(B-h(|x|))\ge0\}$ ("restate[d] from
+  Agrawal et al. (2020)"; $|X_i|$ as printed); **Lemma 8**, verbatim: "Assumption 2 holds on $\mathcal F_{h,B}$
+  for the divergence $D:(F,\mu)\mapsto\mathcal K_{\inf}^{\mathcal F_{h,B}}(F,\mu)\mathbb 1(F\in\mathcal F)$." (proof in App. D.4); and
+  **Corollary 5 (Instance-dependent optimality of MED on $\mathcal F_{h,B}$)**, verbatim: "The version of MED
+  implemented with the divergence $D$ presented in Lemma 8, and $a_n=0$ for all $n$, is asymptotically
+  optimal on $\mathcal F_{h,B}$." followed by "The result is direct from Lemma 2 and Lemma 8." (Lemma 2, p. 12:
+  MED satisfies Assumption 1 with $c_n=C_n=1$.) "Asymptotically optimal" (p. 2, after (2)): "admits a regret
+  upper bound matching this lower bound".
 
 ### The centred family (§4.4.2, App. D.5), read for P005
 
@@ -58,7 +76,7 @@ function with $h(|x|)/|x|^{1+\eta}\to+\infty$ for some $\eta>0$, $B>0$ known.
 ## Techniques
 
 Sufficient conditions on the sampling probabilities of a randomized algorithm and on the family
-(Theorem 5), checked family by family. The proof of the general theorem was not read (P004); for
+(Theorem 1 of §3.2 in the PDF; "Theorem 5" in the HTML rendering, whose numbering this note used before 2026-12-07), checked family by family. The proof of the general theorem was not read (P004); for
 the centred family, App. D.5 was read in full (P005):
 
 - Reduction of a centred (non-convex) moment class to an outer minimisation over the location of a convex

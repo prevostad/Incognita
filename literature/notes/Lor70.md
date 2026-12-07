@@ -33,3 +33,5 @@ the ladder variables (p. 522).
 `papers/P009-regret-beyond-log/` (Claude's paper on the second and third orders of the regret): the cited node
 `cite:Lor70-thm1` (renaming: Lorden's $X_i$, $m$, $N(t)$, $t$, $R_t$ are the paper's $\xi_i$, $\E\xi_1$, $\tau_b$, $b$,
 $S_{\tau_b}-b$), used for the normal costs of the restricted KL index (`lem:normal-kl`, `lem:normal-raised-kl`).
+
+Checked 2026-12-07 (bibliographer, against Theorem 1 above; the source itself could not be fetched in that session): the node `cite:Lor70-thm1` of P009 is Theorem 1 with $X_i$, $N(t)$, $R_t$ renamed $\xi_i$, $\tau_b$, $S_{\tau_b}-b$ ($\min\{n\ge1:S_n>b\}$ is the source's $\inf\{n:S_n>t\}$, finite almost surely since $m>0$).

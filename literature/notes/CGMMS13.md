@@ -4,8 +4,8 @@
 |---|---|
 | Work | O. Cappé, A. Garivier, O.-A. Maillard, R. Munos, G. Stoltz, *Kullback–Leibler upper confidence bounds for optimal sequential allocation*, The Annals of Statistics 41(3), 1516–1541, 2013 |
 | Identifiers | DOI 10.1214/13-AOS1119, arXiv 1210.1136 (v4, 26 Aug 2013, stamp of the PDF read); both printed on p. 1 of the arXiv PDF |
-| Read | arXiv:1210.1136v4 PDF (arxiv.org/pdf/1210.1136v4, IMS electronic reprint, its own pagination), page images: pp. 1–7 (abstract, §1 with (1)–(2), §2 with (3), §2.2, §3 opening and Algorithm 1); pp. 14–20 (§4.2 Theorem 1 and (13); §5 opening, Theorem 2, Algorithm 3; §6 opening; §6.1 in full: Lemma 1, Corollaries 1–2, the passage on $d_{\mathrm{BER}}$ and $\mathcal K_{\inf}$; §6.2 up to Proposition 1 and "Conjectured regret guarantees"; §7 opening). Not read: pp. 8–13 (Algorithm 2, (11), §4.1), pp. 21 ff., the supplement |
-| By, date | Claude Opus 5.5 (revise, P007), 2026-11-17 |
+| Read | arXiv:1210.1136v4 PDF (arxiv.org/pdf/1210.1136v4, IMS electronic reprint, its own pagination), page images: pp. 1–7 (abstract, §1 with (1)–(2), §2 with (3), §2.2, §3 opening and Algorithm 1); pp. 14–20 (§4.2 Theorem 1 and (13); §5 opening, Theorem 2, Algorithm 3; §6 opening; §6.1 in full: Lemma 1, Corollaries 1–2, the passage on $d_{\mathrm{BER}}$ and $\mathcal K_{\inf}$; §6.2 up to Proposition 1 and "Conjectured regret guarantees"; §7 opening); and, 2026-12-07, the text layer of pp. 11–13 ((11), Examples 1–5, §4.1 with (12), Algorithm 2). Not read: pp. 8–10, pp. 21 ff., the supplement |
+| By, date | Claude Opus 5.5 (revise, P007), 2026-11-17; Claude Opus 5.5 (bibliographer), 2026-12-07: arXiv v4 PDF, page images of pp. 7 and 14–17 and text layer of pp. 11–13 (Algorithms 1–3, (11)–(13), §5 opening, Theorem 2, Lemma 1, Corollary 1 copied below) |
 
 ## Results
 
@@ -88,8 +88,54 @@ published article.
   suboptimal arm $a$ is upper bounded for any horizon $T\ge3$ as
   $$\mathbb E[N_a(T)]\le\frac{\log(T)}{d(\mu_a,\mu^\star)}+2\sqrt{\frac{2\pi\sigma^2_{a,\star}(d'(\mu_a,\mu^\star))^2}{(d(\mu_a,\mu^\star))^3}}\sqrt{\log(T)+3\log(\log(T))}+\Bigl(4e+\frac{3}{d(\mu_a,\mu^\star)}\Bigr)\log(\log(T))+8\sigma^2_{a,\star}\Bigl(\frac{d'(\mu_a,\mu^\star)}{d(\mu_a,\mu^\star)}\Bigr)^2+6,$$
   where $\sigma^2_{a,\star}=\max\{\mathrm{Var}(\nu_\theta):\mu_a\le\mathrm E(\nu_\theta)\le\mu^\star\}$ and where
-  $d'(\cdot,\mu^\star)$ denotes the derivative of $d(\cdot,\mu^\star)$." ((11) and Algorithm 2 not read.)
-- Theorem 2 (§5, p. 15), Proposition 1 (§6.2, p. 20): statements seen, not used here.
+  $d'(\cdot,\mu^\star)$ denotes the derivative of $d(\cdot,\mu^\star)$." ((11) and Algorithm 2: see below, read 2026-12-07.)
+- Theorem 2 (§5, p. 15), Proposition 1 (§6.2, p. 20): statements seen, not used here. (Theorem 2 is
+  copied below, 2026-12-07.)
+
+### Algorithms 1–3, (12)–(13), §5, Theorem 2 and Corollary 1 (pp. 7, 13–17, verbatim; added 2026-12-07)
+
+Page images of arXiv:1210.1136v4 (IMS reprint pagination), pp. 7 and 14–17, and its text layer for
+pp. 11–13; read 2026-12-07 by Claude Opus 5.5 (bibliographer). Displays retyped from the page images.
+
+- **Algorithm 1, "The KL-UCB algorithm (generic form)" (p. 7).** "Parameters: An operator
+  $\Pi_{\mathcal D}:\mathfrak M_1(\mathcal S)\to\mathcal D$; a nondecreasing function $f:\mathbb N\to\mathbb R$. Initialization: Pull each
+  arm of $\{1,\ldots,K\}$ once. for $t=K$ to $T-1$, do compute for each arm $a$ the quantity
+  (4) $U_a(t)=\sup\bigl\{\mathrm E(\nu):\nu\in\mathcal D\text{ and }\mathrm{KL}(\Pi_{\mathcal D}(\widehat\nu_a(t)),\nu)\le\frac{f(t)}{N_a(t)}\bigr\}$;
+  pick an arm $A_{t+1}\in\arg\max_{a\in\{1,\ldots,K\}}U_a(t)$."
+- **(11), (12) and Algorithm 2, "The kl-UCB algorithm" (§4, pp. 11–13, text layer).** For a canonical
+  exponential family with open interval of expectations $I=\dot b(\Theta)$, (11)
+  $d(\mu,\mu')\overset{\text{def}}=\mathrm{KL}(\nu_\theta,\nu_{\theta'})=(\dot b^{-1}(\mu)-\dot b^{-1}(\mu'))\mu-b(\dot b^{-1}(\mu))+b(\dot b^{-1}(\mu'))$
+  (Example 1 with $n=1$: Bernoulli). (12) $U_a(t)=\sup\bigl\{\mu\in\bar I:d(\widehat\mu_a(t),\mu)\le\frac{f(t)}{N_a(t)}\bigr\}$.
+  "Thus, in the setting of this section, Algorithm 1 rewrites as Algorithm 2, which will be referred to as
+  kl-UCB." Algorithm 2 is Algorithm 1 with this $U_a(t)$.
+- **(13) (p. 14).** "A key argument, proved in Lemma 2 (see also Lemma 11), is the following deviation
+  bound for the empirical mean with random number of summands: for all $\varepsilon>1$ and all $t\ge1$,
+  $$\mathbb P\Bigl\{\widehat\mu_{a^\star}(t)<\mu^\star\text{ and }d(\widehat\mu_{a^\star}(t),\mu^\star)\ge\frac{\varepsilon}{N_{a^\star}(t)}\Bigr\}\le e\lceil\varepsilon\log(t)\rceil\exp(-\varepsilon)\,."\qquad(13)$$
+- **§5 opening (p. 14).** "In this section, $\mathcal D$ is the set $\mathcal F$ of finitely supported probability
+  distributions over $\mathcal S=[0,1]$. In this case, the empirical measures $\widehat\nu_a(t)$ belong to $\mathcal F$ and
+  hence the operator $\Pi_{\mathcal D}$ is taken to be the identity." Then (p. 15)
+  $U_a(t)=\sup\{\mathrm E(\nu):\nu\in\mathcal F\text{ and }\mathrm{KL}(\widehat\nu_a(t),\nu)\le\frac{f(t)}{N_a(t)}\}=\sup\{\mathrm E(\nu):\nu\in\mathfrak M_1(\mathrm{Supp}(\widehat\nu_a(t))\cup\{1\})\text{ and }\mathrm{KL}(\widehat\nu_a(t),\nu)\le\frac{f(t)}{N_a(t)}\}$,
+  "the empirical KL-UCB algorithm" (Algorithm 3: Algorithm 1 with this second form of $U_a(t)$, $f$
+  "A nondecreasing function $f:\mathbb N\to(0,+\infty)$").
+- **Theorem 2 (pp. 15–16).** "Assume that $\mu_a>0$ for all arms $a$ and that $\mu^\star<1$. There exists a constant
+  $M(\nu_a,\mu^\star)>0$ only depending on $\nu_a$ and $\mu^\star$ such that, with the choice $f(t)=\log(t)+\log(\log(t))$
+  for $t\ge2$, the expected number of times that any suboptimal arm $a$ is pulled by Algorithm 3 is
+  smaller, for all $T\ge3$, than
+  $$\mathbb E[N_a(T)]\le\frac{\log(T)}{\mathcal K_{\inf}(\nu_a,\mu^\star)}+\frac{36}{(\mu^\star)^4}(\log(T))^{4/5}\log(\log(T))+\Bigl(\frac{72}{(\mu^\star)^4}+\frac{2\mu^\star}{(1-\mu^\star)\mathcal K_{\inf}(\nu_a,\mu^\star)^2}\Bigr)(\log(T))^{4/5}$$
+  $$+\frac{(1-\mu^\star)^2M(\nu_a,\mu^\star)}{2(\mu^\star)^2}(\log(T))^{2/5}+\frac{\log(\log(T))}{\mathcal K_{\inf}(\nu_a,\mu^\star)}+\frac{2\mu^\star}{(1-\mu^\star)\mathcal K_{\inf}(\nu_a,\mu^\star)^2}+4."$$
+  After it: "Theorem 2 implies a nonasymptotic bound of the form
+  $\mathbb E[N_a(T)]\le\frac{\log(T)}{\mathcal K_{\inf}(\nu_a,\mu^\star)}+O((\log(T))^{4/5}\log(\log(T)))$"; $M(\nu_a,\mu^\star)$ is given in
+  the supplement (App. B, §B.3; the variational form of $\mathcal K_{\inf}$ in Lemma 4 of §B.1). Here $\mathcal K_{\inf}$
+  is (2) with $\mathcal D=\mathcal F$. The hypotheses are on **all** arms ($\mu_a>0$) and on $\mu^\star$ ($<1$).
+- **Corollary 1 (p. 17).** Introduced by "We therefore have the following corollaries to Theorem 1. (They are
+  obtained by bounding in particular the variance term $\sigma^2_{a,\star}$ by 1/4.)" Statement: "Consider a bandit
+  problem with rewards bounded in $[0,1]$. Choosing the parameters $f(t)=\log(t)+3\log\log(t)$ for $t\ge3$ and
+  $f(1)=f(2)=f(3)$, and $d_{\mathrm{BER}}(\mu,\mu')=\mu\log\frac{\mu}{\mu'}+(1-\mu)\log\frac{1-\mu}{1-\mu'}$ in Algorithm 2, the
+  number of draws of any suboptimal arm $a$ is upper bounded for any horizon $T\ge3$ as
+  $$\mathbb E[N_a(T)]\le\frac{\log(T)}{d_{\mathrm{BER}}(\mu_a,\mu^\star)}+\frac{\sqrt{2\pi}\log(\mu^\star(1-\mu_a)/(\mu_a(1-\mu^\star)))}{(d_{\mathrm{BER}}(\mu_a,\mu^\star))^{3/2}}\sqrt{\log(T)+3\log(\log(T))}$$
+  $$+\Bigl(4e+\frac3{d_{\mathrm{BER}}(\mu_a,\mu^\star)}\Bigr)\log(\log(T))+\frac{2(\log(\mu^\star(1-\mu_a)/(\mu_a(1-\mu^\star))))^2}{(d_{\mathrm{BER}}(\mu_a,\mu^\star))^2}+6."$$
+  (kl-UCB with the Bernoulli divergence is Algorithm 2, the form Algorithm 1 takes for an exponential
+  family; Corollary 1 names Algorithm 2.)
 
 ## Techniques
 
@@ -107,3 +153,10 @@ published article.
 `papers/P007-stochastic-setting/` (models, KL-UCB, [CGMMS13, Theorem 1]; requested by its referee
 for §6.1: $\mathcal K_{\inf}\ge d_{\mathrm{BER}}$ on laws on $[0,1]$), `papers/P005-bounded-kurtosis/`,
 `papers/P000-hy-unknown-imposed-grid/`, `roadmaps/StochasticBandits/KNOWN.md` (KL-UCB entries, K59).
+Also (checked 2026-12-07): `papers/P006-batched-setting/` (Theorem 2, stated with both hypotheses, every
+mean positive and the largest below 1; §6.1); `papers/P002-transfer-drift-between-laws/` (Theorem 2 in
+Section 1, the comparison table and before `thm:main`, where only the hypothesis $\mu^\star<1$ is written,
+not $\mu_a>0$ for all arms; §5); `papers/P000-hy-unknown-imposed-grid/` and
+`papers/P008-transfer-lower-bound/` ("Algorithm 1 and Corollary 1" for kl-UCB with the Bernoulli divergence:
+Corollary 1 names Algorithm 2, the exponential-family form of Algorithm 1); `papers/P009-regret-beyond-log/`
+((2), the strict inequality in $\mathcal K_{\inf}$; Lemma 11 of the supplement, read in arXiv v3).
