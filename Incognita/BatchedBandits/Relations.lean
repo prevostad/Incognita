@@ -51,6 +51,10 @@ Further relations, in the namespace `Relations`:
   and the inclusions of Theorem `thm:main`(i) give its strictness.
 * `Relations.isConsistentAtBatchEnds_ucbAlg_of_ucb_sequential`: [INC-P006, Corollary `cor:ucb`]
   and Theorem `thm:main`(ii) make `UCB` consistent at the batch ends of every grid on `𝒫`.
+* `Relations.grid_t_ge_of_grid_logEnd`, `Relations.grid_t_ge_of_grid_batchOf`: [INC-P006, Lemma
+  `lem:grid`], items (iii) and (ii) each independently imply item (i).
+* `Relations.isConsistentAtBatchEnds_iff_regret_of_regret_eq_and_bounds`: [INC-P006, Lemma
+  `lem:counts`(ii)] implies Lemma `lem:consist-regret`.
 
 Three former duplicates are deprecated aliases:
 `Relations.isBatched_seesRewardsUpTo_zero_of_isBatched_sequential_iff` of
@@ -509,6 +513,126 @@ lemma infoModel_strict_of_witnesses_infoModel
   exact Order.add_one_le_of_lt hkk'
 
 end Witnesses
+
+section GridAndCounts
+
+/-- A sequence of natural numbers with `t ℓ < t (ℓ + 1)` for every `ℓ ≥ 1` satisfies
+`t 1 + ℓ - 1 ≤ t ℓ` for every `ℓ ≥ 1` and tends to `∞`. -/
+private lemma nat_ge_add_sub_one_and_tendsto_of_lt_succ {t : ℕ → ℕ}
+    (hstep : ∀ ℓ, 1 ≤ ℓ → t ℓ < t (ℓ + 1)) :
+    (∀ ℓ, 1 ≤ ℓ → t 1 + ℓ - 1 ≤ t ℓ) ∧ Tendsto t atTop atTop := by
+  have hge : ∀ ℓ, 1 ≤ ℓ → t 1 + ℓ - 1 ≤ t ℓ := by
+    intro ℓ hℓ
+    induction ℓ, hℓ using Nat.le_induction with
+    | base => omega
+    | succ ℓ hℓ ih => have := hstep ℓ hℓ; omega
+  refine ⟨hge, tendsto_atTop_atTop.mpr fun b ↦ ⟨max 1 (b + 1), fun ℓ hℓ ↦ ?_⟩⟩
+  have := hge ℓ ((le_max_left _ _).trans hℓ)
+  have := (le_max_right _ _).trans hℓ
+  omega
+
+/-- **Implication** [INC-P006, Lemma `lem:grid`, (iii) implies (i)]: item (iii), taken here as the
+hypothesis `hlog` in the form of the frozen statement `Incognita.Statements.P006.grid_logEnd`, gives
+item (i), `Incognita.Statements.P006.grid_t_ge`, with the same hypotheses and without using the
+fields of `Grid`: `log (t ℓ) ≥ log 2 > 0` and strict monotonicity of `log (t ℓ)` on `ℓ ≥ 1` force
+`t ℓ < t (ℓ + 1)` in `ℕ`. -/
+lemma grid_t_ge_of_grid_logEnd {K : ℕ} (g : Grid K)
+    (hlog : (∀ ℓ, 1 ≤ ℓ → Real.log 2 ≤ g.logEnd ℓ) ∧ 0 < Real.log 2 ∧
+      StrictMonoOn g.logEnd (Set.Ici 1) ∧
+      (∀ ℓ, 2 ≤ ℓ → 1 < g.ratio ℓ) ∧
+      (∀ ℓ, 2 ≤ ℓ → g.logEnd ℓ = g.logEnd 1 * ∏ k ∈ Finset.Icc 2 ℓ, g.ratio k) ∧
+      (∀ ℓ, 2 ≤ ℓ → (g.t ℓ : ℝ) = (g.t (ℓ - 1) : ℝ) ^ g.ratio ℓ)) :
+    (∀ ℓ, 1 ≤ ℓ → g.t 1 + ℓ - 1 ≤ g.t ℓ) ∧ Tendsto g.t atTop atTop := by
+  refine nat_ge_add_sub_one_and_tendsto_of_lt_succ fun ℓ hℓ ↦ ?_
+  have hlt : Real.log (g.t ℓ) < Real.log (g.t (ℓ + 1)) :=
+    hlog.2.2.1 hℓ (by omega : 1 ≤ ℓ + 1) (Nat.lt_succ_self ℓ)
+  have hpos : ∀ m, 1 ≤ m → (0 : ℝ) < g.t m := fun m hm ↦ by
+    by_contra h
+    have h0 : g.t m = 0 := by
+      have : (g.t m : ℝ) ≤ 0 := not_lt.mp h
+      exact_mod_cast le_antisymm this (Nat.cast_nonneg _)
+    have hlogpos : 0 < Real.log (g.t m) := hlog.2.1.trans_le (hlog.1 m hm)
+    simp [h0] at hlogpos
+  exact_mod_cast (Real.log_lt_log_iff (hpos ℓ hℓ) (hpos (ℓ + 1) (by omega))).mp hlt
+
+/-- **Implication** [INC-P006, Lemma `lem:grid`, (ii) implies (i)]: item (ii), taken here as the
+hypothesis `hb` in the form of the frozen statement `Incognita.Statements.P006.grid_batchOf`, gives
+item (i), `Incognita.Statements.P006.grid_t_ge`, with the same hypotheses and without using the
+fields of `Grid`: at `n = t (ℓ + 1) - 1`, `batchOf n = ℓ + 1` gives `t ℓ ≤ n < t (ℓ + 1)`. -/
+lemma grid_t_ge_of_grid_batchOf {K : ℕ} (g : Grid K)
+    (hb : (∀ n ℓ, 1 ≤ ℓ → (g.t (ℓ - 1) ≤ n ∧ n < g.t ℓ ↔ g.batchOf n = ℓ)) ∧
+      (∀ n, 1 ≤ g.batchOf n ∧ g.t (g.batchOf n - 1) ≤ n ∧ n < g.t (g.batchOf n)) ∧
+      (∀ ℓ, 1 ≤ ℓ → g.batchOf (g.t ℓ - 1) = ℓ) ∧
+      Monotone g.batchOf ∧
+      (∀ n, g.batchOf n = 1 ↔ n < g.t 1)) :
+    (∀ ℓ, 1 ≤ ℓ → g.t 1 + ℓ - 1 ≤ g.t ℓ) ∧ Tendsto g.t atTop atTop := by
+  refine nat_ge_add_sub_one_and_tendsto_of_lt_succ fun ℓ hℓ ↦ ?_
+  have h1 := hb.2.2.1 (ℓ + 1) (by omega)
+  have h2 := hb.2.1 (g.t (ℓ + 1) - 1)
+  rw [h1, Nat.add_sub_cancel] at h2
+  omega
+
+/-- **Implication** [INC-P006, Lemma `lem:counts`(ii) and Lemma `lem:consist-regret`]:
+`regret_eq_and_bounds`, taken here as the hypothesis `hreg` in the form of its frozen statement
+`Incognita.Statements.P006.regret_eq_and_bounds`, gives `isConsistentAtBatchEnds_iff_regret` with
+the same hypotheses (`E ⊆ 𝒫` provides `∀ c, ν c ∈ unitLaws`), without calling LML's
+`integral_regret_eq_sum_gap_mul_integral_pullCount`. -/
+lemma isConsistentAtBatchEnds_iff_regret_of_regret_eq_and_bounds
+    {α : Type*} [Fintype α] [DecidableEq α] [MeasurableSpace α]
+    (hreg : ∀ (alg : Algorithm Unit α ℝ) (ν : Kernel α ℝ) [IsMarkovKernel ν],
+      (∀ c, ν c ∈ unitLaws) → ∀ t : ℕ,
+        let P := trajMeasure alg (Environment.bandit ν)
+        let R := ∑ c, gap ν c * ∫ ω, (pullCount IT.action c t ω : ℝ) ∂P
+        R = ∫ ω, ∑ s ∈ Finset.range t, gap ν (IT.action s ω) ∂P ∧
+          R = t * (⨆ c, ∫ x, x ∂(ν c)) -
+            ∫ ω, ∑ s ∈ Finset.range t, ∫ x, x ∂(ν (IT.action s ω)) ∂P ∧
+          0 ≤ R ∧ R ≤ t * (⨆ c, gap ν c) ∧ (t : ℝ) * (⨆ c, gap ν c) ≤ t)
+    {E : Set (Kernel α ℝ)} (hE : E ⊆ unitBandits α)
+    (g : Grid (Fintype.card α)) (alg : Algorithm Unit α ℝ) :
+    IsConsistentAtBatchEnds alg g E ↔
+      ∀ ν ∈ E, ∀ [IsMarkovKernel ν], ∀ p : ℝ, 0 < p →
+        Tendsto (fun ℓ : ℕ ↦ (∫ ω, regret ν IT.action (g.t ℓ) ω
+          ∂(trajMeasure alg (Environment.bandit ν))) / (g.t ℓ : ℝ) ^ p) atTop (𝓝 0) := by
+  have hEq : ∀ ν ∈ E, ∀ [IsMarkovKernel ν], ∀ ℓ : ℕ,
+      ∫ ω, regret ν IT.action (g.t ℓ) ω ∂(trajMeasure alg (Environment.bandit ν)) =
+        ∑ c, gap ν c * ∫ ω, (pullCount IT.action c (g.t ℓ) ω : ℝ)
+          ∂(trajMeasure alg (Environment.bandit ν)) := by
+    intro ν hν _ ℓ
+    simp_rw [regret_eq_sum_gap]
+    exact (hreg alg ν (hE hν).1 (g.t ℓ)).1.symm
+  constructor
+  · intro h ν hν _ p hp
+    have hc : ∀ c ∈ Finset.univ, Tendsto (fun ℓ : ℕ ↦ gap ν c * ((∫ ω,
+        (pullCount IT.action c (g.t ℓ) ω : ℝ) ∂(trajMeasure alg (Environment.bandit ν))) /
+          (g.t ℓ : ℝ) ^ p)) atTop (𝓝 0) := by
+      intro c _
+      rcases (gap_nonneg (ν := ν) (a := c)).eq_or_lt with h0 | hpos
+      · simp only [← h0, zero_mul]
+        exact tendsto_const_nhds
+      · rw [← mul_zero (gap ν c)]
+        exact (h ν hν c hpos p hp).const_mul _
+    have hsum := tendsto_finsetSum _ hc
+    rw [Finset.sum_const_zero] at hsum
+    refine hsum.congr fun ℓ ↦ ?_
+    rw [hEq ν hν ℓ, Finset.sum_div]
+    simp_rw [mul_div_assoc]
+  · intro h ν hν _ c hc p hp
+    have hlim := (h ν hν p hp).div_const (gap ν c)
+    rw [zero_div] at hlim
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun ℓ ↦ ?_)
+      (fun ℓ ↦ ?_)
+    · exact div_nonneg (integral_nonneg fun ω ↦ Nat.cast_nonneg _)
+        (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+    · rw [div_right_comm]
+      gcongr
+      rw [le_div_iff₀ hc, mul_comm, hEq ν hν ℓ]
+      exact Finset.single_le_sum
+        (f := fun a ↦ gap ν a * ∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
+          ∂(trajMeasure alg (Environment.bandit ν)))
+        (fun a _ ↦ mul_nonneg gap_nonneg (integral_nonneg fun ω ↦ Nat.cast_nonneg _))
+        (Finset.mem_univ c)
+
+end GridAndCounts
 
 end Relations
 
