@@ -387,7 +387,7 @@ means optimal up to a constant factor, and a paper of D5 or D6 says so.
 - **D16. Asymptotically optimal and never much worse than UCB.** For a finite structured class with
   Gaussian rewards, an algorithm attaining $C(\nu;\mathcal E)$ with
   $R_T(\nu)\le c_1R_T^{\mathrm{UCB}}(\nu)+c_2$ for every $\nu$ and $T$ (open problem of
-  [JZ20, Section 6], K66; "most obvious open problem" of [DSK20, Section 4], K67); for finite
+  [JZ20, Section 6], K66; "most obvious open problem" of [DSK20, end of Section 3], K67); for finite
   linear bandits, the asymptotic optimality of IDS without the assumption $x^\star\ne 0$ (K31, K68).
   Answer: theorem, or a lower bound showing the two requirements are incompatible on some class.
 - **D17. Degenerate structured instances.** Several optimal arms, $C(\nu;\mathcal E)\in\lbrace 0,\infty\rbrace$,
