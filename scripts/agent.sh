@@ -952,6 +952,11 @@ if is_review_role "$role"; then
     review-*:approve|review-*:request_changes|review-*:reject) ;;
     rubric-*:approve|rubric-*:request_changes|rubric-*:block) ;;
     *)
+      # What the final answer looked like, to tell its causes apart (a closing message, an empty
+      # answer, a malformed verdict): logged only, nothing below depends on it.
+      ans_keys=""
+      is_agy && ans_keys="; result.json keys: $({ jq -c 'keys' "$tmp/result.json" 2>/dev/null || echo '?'; } | one_line 300)"
+      log "no verdict in the final answer: $(wc -c < "$report") bytes; first line: \"$(awk 'NF { print; exit }' "$report" | one_line 200)\"$ans_keys"
       # A review stopped before its verdict hands its report so far (.agents/report.md, read as the
       # agent user) to the next session of the same role on this head (AGENTS.md 5.4).
       partial=""
