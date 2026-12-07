@@ -993,4 +993,201 @@ lemma ranks_xsup_satisfiable :
               2)))))) :=
   ⟨dyadic_upper_satisfiable, constants_xsup_satisfiable⟩
 
+/-! ### The run lemmas of the upper bounds (`lem:structA`, `lem:thrA`, `lem:highC`)
+
+For `x > 1` the statements hold for every rank `lA` with the property of `ℓ_A`
+[INC-P000, Definition `def:ranksA`]; the witness takes the setting of `dyadic_upper_satisfiable`
+with the default `ϑ` and `γ` (in their ranges and tending to `0` on every grid), the example
+instance with tilts of Lemma `lem:theta`, and a rank `lA` given by `exists_rankA`: (R1)–(R3) hold
+from some rank on. -/
+
+/-- On every grid, the default activation exponents tend to `0`: `ϑ_ℓ = 1 / log log t_ℓ` once
+`t_ℓ ≥ e^e`, and `t_ℓ → ∞`. -/
+lemma tendsto_hyTheta {K : ℕ} (g : Grid K) : Filter.Tendsto g.hyTheta Filter.atTop (nhds 0) := by
+  have ht : Filter.Tendsto (fun ℓ ↦ (g.t ℓ : ℝ)) Filter.atTop Filter.atTop :=
+    tendsto_natCast_atTop_atTop.comp g.strictMono.tendsto_atTop
+  refine (Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp ht)).inv_tendsto_atTop.congr' ?_
+  filter_upwards [ht.eventually_ge_atTop (Real.exp (Real.exp 1))] with ℓ hℓ
+  simp [Grid.hyTheta, hℓ]
+
+/-- **The rank `ℓ_A` exists** for the default `ϑ` and `γ`: on a grid with `x_ℓ → x > 1`, for `K ≥ 1`
+arms, every `β`, `η > 0` and `C`, the conditions (R1)–(R3) of [INC-P000, Definition `def:ranksA`]
+(with `η` for `η_g` and `C` for `w₀ κ(m⋆ + ε̄)`) hold at every `ℓ' ≥ lA - 3` for some `lA ≥ 5`:
+(R1) as `t_ℓ → ∞` and `x_ℓ → x < 2x`, (R2) by `Grid.eventually_two_le_imedEnd_and_le_t_sub_imedEnd`,
+(R3) by `Grid.eventually_threshold_ge`. -/
+lemma exists_rankA {K : ℕ} (hK : 1 ≤ K) (g : Grid K) {x : ℝ} (hx : 1 < x)
+    (hg : Filter.Tendsto g.ratio Filter.atTop (nhds x)) (β : ℝ) {η : ℝ} (hη : 0 < η) (C : ℝ) :
+    ∃ lA : ℕ, 5 ≤ lA ∧ ∀ ℓ' : ℕ, lA - 3 ≤ ℓ' →
+      (1 ≤ Real.log (g.t (ℓ' - 1)) ∧ Real.exp (Real.exp 1) ≤ (g.t (ℓ' - 1) : ℝ) ∧
+        g.ratio ℓ' ≤ 2 * x) ∧
+      (g.imedEnd g.hyTheta (ℓ' - 1) < g.t ℓ' ∧
+        (K : ℝ) * ((g.netSize β ℓ' : ℝ) + K) ≤ (g.t ℓ' : ℝ) - g.imedEnd g.hyTheta (ℓ' - 1) ∧
+        2 * ((K : ℝ) - 1) * g.netSize β ℓ' ≤
+          (g.imedEnd g.hyTheta (ℓ' - 1) : ℝ) * Real.log (g.imedEnd g.hyTheta (ℓ' - 1)) ∧
+        (K : ℝ) * g.netSize β ℓ' ≤ g.t ℓ') ∧
+      (1 + η) * Real.log (g.t (ℓ' + 2)) ≤
+        (1 + 2 * η) * ((1 - g.hyGamma ℓ') * g.ratio (ℓ' - 1) ^ 2 * Real.log (g.t ℓ') - C) := by
+  have ht : Filter.Tendsto (fun ℓ ↦ (g.t ℓ : ℝ)) Filter.atTop Filter.atTop :=
+    tendsto_natCast_atTop_atTop.comp g.strictMono.tendsto_atTop
+  obtain ⟨N₁, h₁⟩ := Filter.eventually_atTop.mp ((g.tendsto_logEnd_atTop.eventually_ge_atTop 1).and
+    (ht.eventually_ge_atTop (Real.exp (Real.exp 1))))
+  obtain ⟨N₂, h₂⟩ := Filter.eventually_atTop.mp (g.eventually_ratio_le hg (by linarith : x < 2 * x))
+  obtain ⟨N₃, h₃⟩ := Filter.eventually_atTop.mp
+    (g.eventually_two_le_imedEnd_and_le_t_sub_imedEnd hx hg β K)
+  obtain ⟨N₄, h₄⟩ := Filter.eventually_atTop.mp
+    (g.eventually_threshold_ge (by linarith) hg g.tendsto_hyGamma hη C)
+  refine ⟨N₁ + N₂ + N₃ + N₄ + 5, by omega, fun ℓ' hℓ' ↦ ?_⟩
+  obtain ⟨hl1, he⟩ := h₁ (ℓ' - 1) (by omega)
+  obtain ⟨-, hslog, hlong⟩ := h₃ (ℓ' - 1) (by omega)
+  rw [show ℓ' - 1 + 1 = ℓ' by omega] at hslog hlong
+  have hpos : 1 ≤ K * (g.netSize β ℓ' + K) := Nat.one_le_iff_ne_zero.mpr (by positivity)
+  have hst : g.imedEnd g.hyTheta (ℓ' - 1) < g.t ℓ' := by omega
+  refine ⟨⟨hl1, he, h₂ ℓ' (by omega)⟩, ⟨hst, ?_, ?_, ?_⟩, h₄ ℓ' (by omega)⟩
+  · have h : ((K * (g.netSize β ℓ' + K) : ℕ) : ℝ) ≤
+        ((g.t ℓ' - g.imedEnd g.hyTheta (ℓ' - 1) : ℕ) : ℝ) := by exact_mod_cast hlong
+    rw [Nat.cast_sub hst.le] at h
+    push_cast at h
+    exact h
+  · push_cast [Nat.cast_sub hK] at hslog
+    exact hslog
+  · have h : K * g.netSize β ℓ' ≤ g.t ℓ' :=
+      calc K * g.netSize β ℓ' ≤ K * (g.netSize β ℓ' + K) :=
+            Nat.mul_le_mul_left _ (Nat.le_add_right _ _)
+        _ ≤ g.t ℓ' - g.imedEnd g.hyTheta (ℓ' - 1) := hlong
+        _ ≤ g.t ℓ' := Nat.sub_le _ _
+    exact_mod_cast h
+
+section Constants
+
+variable {α : Type*} [MeasurableSpace α] [Finite α] {ν : Kernel α ℝ}
+
+/-- The largest accuracy `ε̄` of [INC-P000, Definition `def:constA`] is positive when the
+accuracies `ε_(θ,c)` of the sub-optimal arms are, `Δ > 0`, `m⋆ < 1` and some arm is
+sub-optimal. -/
+lemma epsBar_pos {ms Δ : ℝ} (hm1 : ms < 1) (hΔ0 : 0 < Δ) (hne : ∃ c, 0 < gap ν c) {εθ : α → ℝ}
+    (hεθ : ∀ c, 0 < gap ν c → 0 < εθ c) :
+    0 < min (min (Δ / 5) ((1 - ms) / 2)) (⨅ c : {c : α // 0 < gap ν c}, εθ c) := by
+  obtain ⟨c₀, hc₀⟩ := hne
+  have : Nonempty {c : α // 0 < gap ν c} := ⟨⟨c₀, hc₀⟩⟩
+  obtain ⟨c, hc⟩ := exists_eq_ciInf_of_finite (f := fun c : {c : α // 0 < gap ν c} ↦ εθ c)
+  rw [← hc]
+  exact lt_min (lt_min (by linarith) (by linarith)) (hεθ c c.2)
+
+/-- The gain `η_g` of [INC-P000, Definition `def:constA`] is positive for `ν ∈ 𝒫`, `Δ` the gap of a
+sub-optimal arm, `ε̄ ∈ (0, min(Δ/5, (1 - m⋆)/2)]` and positive constants `c_(θ,c)` at the
+sub-optimal arms. -/
+lemma etaG_pos (hν : ν ∈ unitBandits α) {ms Δ εb : ℝ} (hms : ms = ⨆ b, ∫ y, id y ∂(ν b))
+    (hΔ : ∃ c, 0 < gap ν c ∧ gap ν c = Δ) {cθ : α → ℝ} (hcθ : ∀ c, 0 < gap ν c → 0 < cθ c)
+    (hεb : 0 < εb) (hεbΔ : εb ≤ Δ / 5) (hεbm : εb ≤ (1 - ms) / 2) :
+    0 < min (min 1 ((Δ - εb) / (2 * (ms - Δ + εb))))
+      (⨅ c : {c : α // 0 < gap ν c}, cθ c / (2 * Real.log (1 / (1 - (ms + εb))))) := by
+  obtain ⟨c₀, hc₀, hΔc⟩ := hΔ
+  have hmc : (0 : ℝ) ≤ ∫ x, x ∂(ν c₀) := (integral_id_mem_Icc_of_mem_unitLaws (hν.1 c₀)).1
+  have hgap : gap ν c₀ = ms - ∫ x, x ∂(ν c₀) := by rw [hms]; rfl
+  have hm1 : ms < 1 := hms ▸ hν.2
+  have hκ : 0 < Real.log (1 / (1 - (ms + εb))) := by
+    refine Real.log_pos ?_
+    rw [lt_div_iff₀ (by linarith)]
+    linarith
+  refine lt_min (lt_min one_pos (div_pos (by linarith) (by linarith))) ?_
+  have : Nonempty {c : α // 0 < gap ν c} := ⟨⟨c₀, hc₀⟩⟩
+  obtain ⟨c, hc⟩ := exists_eq_ciInf_of_finite
+    (f := fun c : {c : α // 0 < gap ν c} ↦ cθ c / (2 * Real.log (1 / (1 - (ms + εb)))))
+  rw [← hc]
+  exact div_pos (hcθ c c.2) (by positivity)
+
+end Constants
+
+/-- The hypotheses of `Incognita.Statements.P000.threshold_xsup` and
+`Incognita.Statements.P000.batch_structure_xsup` hold together: the grid `𝖣_2` (`x = 2`), `w₀ = 1`,
+`β = 2`, the margins `ω_ℓ = 1`, the default `ϑ` and `γ` (in their ranges, tending to `0`), the
+example instance with `m⋆ = ⨆ m_b`, `Δ = 1/5` and tilts of Lemma `lem:theta` for its sub-optimal
+arm, the constants `c_θ`, `ε_θ`, `ε̄`, `η_g` given by their formulas, a rank `lA` with the property
+of `ℓ_A` (`exists_rankA`, with `η_g > 0`: `etaG_pos`) and a run of HY (`exists_hy_run`). The batch
+`ℓ = lA` satisfies `ℓ ≥ lA - 3` and `ℓ ≥ lA - 4`; the leader, the threshold and the targets are
+given by their defining equations, so any run defines them. -/
+lemma run_xsup_satisfiable :
+    2 ≤ Fintype.card Bool ∧ (1 : ℝ) < 2 ∧ Filter.Tendsto dExpTwo.ratio Filter.atTop (nhds 2) ∧
+      (0 : ℝ) ≤ 1 ∧ (2 : ℝ) ≤ 2 ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun _ : ℕ ↦ (1 : ℝ)) ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ ℓ', 1 ≤ ℓ → ℓ ≤ ℓ' → (fun _ : ℕ ↦ (1 : ℝ)) ℓ' ≤ (fun _ : ℕ ↦ (1 : ℝ)) ℓ) ∧
+      (∀ ℓ, 1 ≤ ℓ → dExpTwo.hyTheta ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ, 1 ≤ ℓ → dExpTwo.hyGamma ℓ ∈ Set.Ioc (0 : ℝ) (1 / 2)) ∧
+      Filter.Tendsto dExpTwo.hyTheta Filter.atTop (nhds 0) ∧
+      Filter.Tendsto dExpTwo.hyGamma Filter.atTop (nhds 0) ∧
+      exampleBandit ∈ unitBandits Bool ∧
+      ∃ (ms Δ : ℝ) (θc cθ εθ : Bool → ℝ) (εb ηg : ℝ) (lA : ℕ),
+        ms = ⨆ b, ∫ y, id y ∂(exampleBandit b) ∧
+        ((∃ c, 0 < gap exampleBandit c ∧ gap exampleBandit c = Δ) ∧
+          ∀ c, 0 < gap exampleBandit c → Δ ≤ gap exampleBandit c) ∧
+        (∀ c, 0 < gap exampleBandit c → 0 < θc c ∧
+          ∫ y, Real.exp (θc c * (y - ms)) ∂(exampleBandit c) < 1 ∧
+          ∫ y, (1 - y) * Real.exp (θc c * (y - ms)) ∂(exampleBandit c) < 1 - ms) ∧
+        (∀ c, cθ c = 1 / 2 * min (Real.log (1 / ∫ y, Real.exp (θc c * (y - ms)) ∂(exampleBandit c)))
+          (Real.log ((1 - ms) / ∫ y, (1 - y) * Real.exp (θc c * (y - ms)) ∂(exampleBandit c)))) ∧
+        (∀ c, εθ c = min (cθ c / (6 * θc c)) ((1 - ms) * (1 - Real.exp (-(cθ c / 2))))) ∧
+        εb = min (min (Δ / 5) ((1 - ms) / 2))
+          (⨅ c : {c : Bool // 0 < gap exampleBandit c}, εθ c) ∧
+        ηg = min (min 1 ((Δ - εb) / (2 * (ms - Δ + εb))))
+          (⨅ c : {c : Bool // 0 < gap exampleBandit c},
+            cθ c / (2 * Real.log (1 / (1 - (ms + εb))))) ∧
+        5 ≤ lA ∧
+        (∀ ℓ' : ℕ, lA - 3 ≤ ℓ' →
+          (1 ≤ Real.log (dExpTwo.t (ℓ' - 1)) ∧ Real.exp (Real.exp 1) ≤ (dExpTwo.t (ℓ' - 1) : ℝ) ∧
+            dExpTwo.ratio ℓ' ≤ 2 * 2) ∧
+          (dExpTwo.imedEnd dExpTwo.hyTheta (ℓ' - 1) < dExpTwo.t ℓ' ∧
+            (Fintype.card Bool : ℝ) * ((dExpTwo.netSize 2 ℓ' : ℝ) + Fintype.card Bool) ≤
+              (dExpTwo.t ℓ' : ℝ) - dExpTwo.imedEnd dExpTwo.hyTheta (ℓ' - 1) ∧
+            2 * ((Fintype.card Bool : ℝ) - 1) * dExpTwo.netSize 2 ℓ' ≤
+              (dExpTwo.imedEnd dExpTwo.hyTheta (ℓ' - 1) : ℝ) *
+                Real.log (dExpTwo.imedEnd dExpTwo.hyTheta (ℓ' - 1)) ∧
+            (Fintype.card Bool : ℝ) * dExpTwo.netSize 2 ℓ' ≤ dExpTwo.t ℓ') ∧
+          (1 + ηg) * Real.log (dExpTwo.t (ℓ' + 2)) ≤
+            (1 + 2 * ηg) * ((1 - dExpTwo.hyGamma ℓ') * dExpTwo.ratio (ℓ' - 1) ^ 2 *
+              Real.log (dExpTwo.t ℓ') - 1 * Real.log (1 / (1 - (ms + εb))))) ∧
+        lA - 3 ≤ lA ∧ lA - 4 ≤ lA ∧
+        ∃ ω : ℕ → Unit × Bool × ℝ, (∀ n, IT.feedback n ω ∈ Set.Icc (0 : ℝ) 1) ∧
+          ∀ n, IT.action n ω = HY.next 1 2 (fun _ ↦ 1) dExpTwo.hyTheta dExpTwo.hyGamma dExpTwo n
+            (history IT.obs IT.action IT.feedback n ω) := by
+  have hν := example_instance.1
+  have hm1 : (⨆ b, ∫ y, id y ∂(exampleBandit b)) < 1 := iSup_lt_one hν
+  choose! θc hθc hpos using fun c (hc : 0 < gap exampleBandit c) ↦
+    exists_tilt_of_gap_pos hν rfl hc
+  set ms := ⨆ b, ∫ y, id y ∂(exampleBandit b) with hms
+  set cθ : Bool → ℝ := fun c ↦ 1 / 2 * min
+    (Real.log (1 / ∫ y, Real.exp (θc c * (y - ms)) ∂(exampleBandit c)))
+    (Real.log ((1 - ms) / ∫ y, (1 - y) * Real.exp (θc c * (y - ms)) ∂(exampleBandit c))) with hcθ
+  set εθ : Bool → ℝ := fun c ↦ min (cθ c / (6 * θc c)) ((1 - ms) * (1 - Real.exp (-(cθ c / 2))))
+    with hεθ
+  set εb := min (min ((1 / 5 : ℝ) / 5) ((1 - ms) / 2))
+    (⨅ c : {c : Bool // 0 < gap exampleBandit c}, εθ c) with hεb
+  set ηg := min (min 1 ((1 / 5 - εb) / (2 * (ms - 1 / 5 + εb))))
+    (⨅ c : {c : Bool // 0 < gap exampleBandit c}, cθ c / (2 * Real.log (1 / (1 - (ms + εb)))))
+    with hηg
+  have hΔ := example_min_gap
+  have hεb0 : 0 < εb :=
+    epsBar_pos hm1 (by norm_num) ⟨false, example_instance.2.2⟩ fun c hc ↦ (hpos c hc).2
+  have hηg0 : 0 < ηg :=
+    etaG_pos hν rfl hΔ.1 (fun c hc ↦ (hpos c hc).1) hεb0
+      ((min_le_left _ _).trans (min_le_left _ _)) ((min_le_left _ _).trans (min_le_right _ _))
+  obtain ⟨lA, hlA5, hlA⟩ := exists_rankA (K := Fintype.card Bool) (by simp) dExpTwo one_lt_two
+    tendsto_ratio_dExpTwo 2 hηg0 (1 * Real.log (1 / (1 - (ms + εb))))
+  refine ⟨two_le_card_bool, one_lt_two, tendsto_ratio_dExpTwo, zero_le_one, le_rfl,
+    fun _ _ ↦ ⟨zero_lt_one, le_rfl⟩, fun _ _ _ _ ↦ le_rfl, fun ℓ _ ↦ dExpTwo.hyTheta_mem ℓ,
+    fun ℓ _ ↦ dExpTwo.hyGamma_mem ℓ, tendsto_hyTheta dExpTwo, dExpTwo.tendsto_hyGamma, hν,
+    ms, 1 / 5, θc, cθ, εθ, εb, ηg, lA, rfl, hΔ, hθc, fun _ ↦ rfl, fun _ ↦ rfl, rfl, rfl, hlA5, hlA,
+    by omega, by omega, exists_hy_run _ _ _ _ _ _⟩
+
+/-- `Incognita.Statements.P000.threshold_xsup`: `run_xsup_satisfiable`, with the batch `ℓ = lA`. -/
+alias threshold_xsup_satisfiable := run_xsup_satisfiable
+
+/-- `Incognita.Statements.P000.batch_structure_xsup`: `run_xsup_satisfiable`, with the batch
+`ℓ = lA`. -/
+alias batch_structure_xsup_satisfiable := run_xsup_satisfiable
+
+/-- `Incognita.Statements.P000.high_batch_evidence`: its hypotheses are the setting of the appendix
+"Upper bound when `x = 1`" and a run of HY (`hy_x_one_setting_satisfiable`); the batch, the levels
+and the arm are quantified in its conclusion. -/
+alias high_batch_evidence_satisfiable := hy_x_one_setting_satisfiable
+
 end Incognita.P000

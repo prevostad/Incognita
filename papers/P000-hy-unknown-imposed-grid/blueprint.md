@@ -61,6 +61,9 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:dyA | frozen | Incognita.Statements.P000.dyadic_upper | the $\limsup$ over all rounds $t$ and $\mathbb E[N_a(t)]=O(\log t)$, for HY with $\omega^{\mathrm{dy}}$ and any $\vartheta_\ell\to0$, $\gamma_\ell\to0$ in the ranges of `def:hy` (modelling decision 15) |
 | lem:constC | frozen | Incognita.Statements.P000.constants_xone | (a)–(d); for every choice of the tilt of `lem:theta` for $\nu_a$, the constants of `def:constC` given by their defining equations; (a) for every batch end $t_\ell$ (modelling decision 15) |
 | prop:fixedC | frozen | Incognita.Statements.P000.fixed_accuracy_upper | the bound for every $L\ge1$, with $\exists R$ (independent of $L$) in place of the explicit $R(\varepsilon)$ (modelling decision 15) |
+| lem:structA | frozen | Incognita.Statements.P000.batch_structure_xsup | (S1)–(S4) and "in particular $\rr_\ell\in\Wg_{\ell+1}$", along every run, for every rank with the property of $\ell_A$ (modelling decision 16); (S4) without division |
+| lem:thrA | frozen | Incognita.Statements.P000.threshold_xsup | $\hat\Lambda_\ell=\log t_\ell$ and $h_\ell=\bar h_\ell$, along every run, for every rank with the property of $\ell_A$ (modelling decision 16) |
+| lem:highC | frozen | Incognita.Statements.P000.high_batch_evidence | along every run of HY in the setting of the appendix $x=1$; $D$ is HY's `HY.pseudoKinf` of $\tilde\nu_c(t_{i-1})$ (modelling decision 16) |
 | cite:honda2010asymptotically-primal | cited | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf | both directions, proved for every law on $[0,1]$ (see `lem:primal`, `flem:primal`), as the equality `dInf_unitLaws_eq_iSup_dual` and in the form: the dual formula is at most the primal one, and has $\varepsilon$-optimal $\lambda$ against it |
 | cite:garivier2019explore-dataprocessing | cited | (added by prove) | check first what LMLExplore's `InstanceDependentLowerBound` and `LaiRobbins` provide (roadmap, item F1) |
 | lem:primal | lemma | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf, Incognita.BatchedBandits.exists_isMaxOn_dual, Incognita.BatchedBandits.dual_variation, Incognita.BatchedBandits.exists_unitLaws_integral_id_eq_klDiv_le | the direction "primal $\le$ dual" for every law $P$ on $[0,1]$ and $\mu\in[0,1)$: every $\varepsilon>0$ has some $\lambda\in[0,\frac1{1-\mu})$ with $\E_P[\log(1-\lambda(X-\mu))]>\Kinf(P,\mu)-\varepsilon$ (`formalisation.tex`, `flem:primal`); the other direction, $\E_P[\log(1-\lambda(X-\mu))]\le\Kinf(P,\mu)$ for every $\lambda\ge0$ with $\lambda(1-\mu)<1$ (`ofReal_dual_le_dInf`, every level $\mu$); together: the primal $\Kinf$ of the frozen statements is the supremum of the dual formula (`dInf_unitLaws_eq_iSup_dual`) |
@@ -404,6 +407,43 @@ The satisfiability witnesses are in `Incognita/P000/Witnesses.lean`
       `hy_x_one_setting_satisfiable` (`fixed_accuracy_upper_satisfiable`) or $\mathsf S_2$ with
       $w_0=1$ (`constants_xone_satisfiable`).
 
+16. **The run lemmas of the upper bounds** (statements pull request, 2026-12-07): `lem:structA`,
+    `lem:thrA` (appendix $x>1$) and `lem:highC` (appendix $x=1$), the lemmas of these appendices
+    that involve the run of HY and no event on the stacks. Their proofs are deterministic, so they
+    are frozen along every run of HY on every sequence of rewards in $[0,1]$, as in decision 13,
+    with the statistics at a batch end computed on the history of the rounds before it.
+    - **The rank $\ell_A$.** "$\ell\ge\ell_A-4$" (`lem:structA`) and "$\ell\ge\ell_A-3$"
+      (`lem:thrA`) are written for every `lA ≥ 5` with the property of $\ell_A$ ((R1)–(R3) at every
+      $\ell'\ge$ `lA - 3`, written out as in `ranks_xsup`, decision 15) and every $\ell$ with
+      $\ell\ge$ `lA - 4` (resp. `lA - 3`): equivalent, $\ell_A$ being the least such `lA`. As (R3)
+      reads the constants $\bar\varepsilon$, $\eta_g$ of `def:constA`, the statements carry the
+      instance, its $\mathbf m^\star$, $\Delta$, the tilts of the sub-optimal arms and these
+      constants with their defining equations, exactly as `ranks_xsup`; the run itself does not
+      depend on the instance (every sequence of rewards in $[0,1]$).
+    - **The setting** is that of each appendix: for $x>1$, $x_\ell\to x>1$, $\vartheta_\ell\to0$,
+      $\gamma_\ell\to0$ in their ranges, $w_0\ge0$, $\beta\ge2$ and margins $\omega_\ell\in(0,1]$
+      non-increasing (read by the run); for $x=1$, as in `low_batches_mass`.
+    - **Notation.** The leader, the threshold $h_\ell$ and the targets are `L`, `thr`, `tgt` with
+      their defining equations, as in `paced_service`; $\mathcal W_j$ is written
+      $U_j\le2N_c(t_j)$; the reference, the test level $\hat\mu_\ell$ and $\hat K_\ell$ are
+      `HY.reference`, its `HY.pseudoMean` and `HY.testKinf` at $t_\ell$ with $U_\ell$; "rejected" is
+      `0 < K̂ ∧ ofReal h_ℓ ≤ N_c(t_ℓ) * K̂`. (S4) is written without division,
+      $N\ge U_{\ell+1}$ or $x_\ell^2\log t_{\ell+1}\le N\kappa(\hat\mu_\ell)$, which is the paper's
+      claim also when $\kappa(\hat\mu_\ell)=0$ (the paper's quotient is then $+\infty$). In
+      `lem:highC`, $D=\mathcal K_{\inf}(\tilde\nu_c(t_{i-1}),r')$ is a statistic of HY, so it is
+      `HY.pseudoKinf` (decision 3), and the water level $\Lambda_i$ is written as in
+      `water_level_lift`.
+    - **Quantifiers.** In `lem:highC` the batch $i$, the levels $v$, $r'$, the bound $\bar N$ and
+      the arm $c$ are quantified in the conclusion, after the run (as `ℓ` and `v` in
+      `low_batches_mass`): the hypotheses of the statement are the setting and the run.
+    - **Witnesses.** For $x>1$ (`run_xsup_satisfiable`): the grid $\mathsf D_2$ ($x=2$), $w_0=1$,
+      $\beta=2$, $\omega_\ell=1$, the default $\vartheta$ and $\gamma$ (tending to $0$ on every
+      grid: `tendsto_hyTheta`, `Grid.tendsto_hyGamma`), the example instance with $\Delta=\frac15$
+      and tilts of `lem:theta`, a rank `lA` with the property of $\ell_A$ (`exists_rankA`: (R1)–(R3)
+      hold from some rank on for the default $\vartheta$, $\gamma$ and every $\eta_g>0$; $\eta_g>0$
+      by `etaG_pos`), the batch $\ell=$ `lA` and a run of HY (`exists_hy_run`). For `lem:highC`:
+      `hy_x_one_setting_satisfiable`.
+
 ## Back-translations
 
 Read from the Lean alone (notation: $\mathbb E[N_c(t)]$ is
@@ -682,6 +722,36 @@ $[-\infty,\infty]$.
   `constants_xone`: for every $\varepsilon\in(0,\varepsilon_0]$ there is $R$ such that every
   $L\ge1$ has $\mathbb E[N_a(t_L)]\le\log t_L/K_a+C_1\varepsilon\log t_L+R$. *Differences with
   `prop:fixedC`:* $\exists R$ in place of the explicit $R(\varepsilon)$ (modelling decision 15).
+
+- **`batch_structure_xsup`.** For every grid with $x_\ell\to x>1$, $w_0\ge0$, $\beta\ge2$, margins
+  $\omega_\ell\in(0,1]$ non-increasing, $\vartheta_\ell\in(0,1]$, $\gamma_\ell\in(0,\frac12]$
+  ($\ell\ge1$) tending to $0$, $\nu\in\mathcal P$ with a sub-optimal arm, $\Delta$, tilts and the
+  constants $\bar\varepsilon$, $\eta_g$ as in `ranks_xsup`, every `lA` $\ge5$ such that (R1)–(R3)
+  hold at every $\ell'\ge$ `lA` $-3$, every run of HY$(w_0,\beta,\omega,\vartheta,\gamma)$ on
+  rewards in $[0,1]$ and every $\ell\ge$ `lA` $-4$, with $L$ the leader, $h$ the threshold and
+  $n_c(t)$ the targets at $t_\ell$: (S1) every $c\ne L$ has $N_c(t)\le\max(N_c(s_\ell),n_c(t))$ for
+  $t\in(s_\ell,t_{\ell+1}]$ and $N_c(t_{\ell+1})\ge n_c(t_{\ell+1})-(K-1)$; (S2) $L$ has at least
+  $U_{\ell+1}$ pulls in $(s_\ell,t_{\ell+1}]$ and $U_{\ell+1}\le2N_L(t_{\ell+1})$; (S3) every $c$
+  with $2N_c(t_{\ell+1})<U_{\ell+1}$ is not $L$, has $\hat K_\ell(c)>0$,
+  $N_c(t_\ell)\hat K_\ell(c)\ge h$ and $N_c(t_{\ell+1})\hat K_\ell(c)\ge(1+\omega_\ell)x_\ell^2\log
+  t_{\ell+1}$; the reference $r_\ell$ has $U_{\ell+1}\le2N_{r_\ell}(t_{\ell+1})$; (S4) if
+  $\hat\mu_\ell<1$, every arm has $N_c(t_{\ell+1})\ge U_{\ell+1}$ or $x_\ell^2\log t_{\ell+1}\le
+  N_c(t_{\ell+1})\log\frac1{1-\hat\mu_\ell}$. *Differences with `lem:structA`:* every rank with the
+  property of $\ell_A$ (equivalent); (S4) without division (equivalent, also at
+  $\kappa(\hat\mu_\ell)=0$); along every run on rewards in $[0,1]$ (modelling decision 16).
+- **`threshold_xsup`.** In the same setting, for every such `lA`, every run and every
+  $\ell\ge$ `lA` $-3$: HY's consistency threshold at $t_\ell$ is $\log t_\ell$, and the threshold
+  $h_\ell$ of the test at $t_\ell$ is $(1-\gamma_\ell)x_{\ell-1}^2\log t_\ell$. *Differences with
+  `lem:thrA`:* every rank with the property of $\ell_A$ (equivalent); along every run on rewards in
+  $[0,1]$.
+- **`high_batch_evidence`.** For every grid with $x_\ell\to1$, $w_0\ge0$, $\beta\ge2$, margins
+  $\omega_\ell\in(0,1]$ non-increasing tending to $0$ and every run of HY with the default
+  $\vartheta$, $\gamma$ on rewards in $[0,1]$: for every $i\ge2$ and $v$ below the water level
+  $\Lambda_i$, every $r'\in[0,1)$ above the pseudo-mean of the leader at $t_{i-1}$, every arm $c$
+  and $\bar N\ge N_c(t_i)$ with $v-\log\bar N>0$, the divergence $D$ of HY's pseudo-empirical law of
+  $c$ at $t_{i-1}$ at the level $r'$ satisfies $0<D\le\log\frac1{1-r'}$ and
+  $N_c(t_i)D\ge v-\log\bar N$. *Differences with `lem:highC`:* none beyond the conventions
+  (modelling decision 16).
 
 ## Open problems
 
