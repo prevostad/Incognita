@@ -55,6 +55,10 @@ Further relations, in the namespace `Relations`:
   `lem:grid`], items (iii) and (ii) each independently imply item (i).
 * `Relations.isConsistentAtBatchEnds_iff_regret_of_regret_eq_and_bounds`: [INC-P006, Lemma
   `lem:counts`(ii)] implies Lemma `lem:consist-regret`.
+* `Relations.isBatched_of_isFiner_of_seesRewardsUpTo_iff_mask`: [INC-P006, Lemma `lem:mask`]
+  implies the first claim of Theorem `thm:main`(ii).
+* `Relations.isBatched_sequential_iff_of_grid_batchOf_of_mask`: [INC-P006, Lemmas `lem:grid`(ii)
+  and `lem:mask`] imply the first claim of Theorem `thm:main`(iii).
 
 Three former duplicates are deprecated aliases:
 `Relations.isBatched_seesRewardsUpTo_zero_of_isBatched_sequential_iff` of
@@ -633,6 +637,103 @@ lemma isConsistentAtBatchEnds_iff_regret_of_regret_eq_and_bounds
         (Finset.mem_univ c)
 
 end GridAndCounts
+
+section Mask
+
+variable {α : Type*} [Fintype α] [MeasurableSpace α] {alg : Algorithm Unit α ℝ}
+
+/-- **Implication** [INC-P006, Lemma `lem:mask` and Theorem `thm:main`(ii), first claim]:
+`lem:mask`, taken here as the hypothesis `hmask` in the form of the frozen statement
+`Incognita.Statements.P006.seesRewardsUpTo_iff_mask` (for the learner `alg`), gives
+`Incognita.Statements.P006.isBatched_of_isFiner` with hypotheses no stronger (neither `K ≥ 2` nor
+`MeasurableSingletonClass α` is used): with `r' = t'_{b'(n)-1} ≤ r = t_{b(n)-1}` (`g` finer than
+`g'`), `mask_{r'} ∘ mask_r = mask_{r'}`, so
+`π_n(h) = π_n(mask_{r'} h) = π_n(mask_{r'}(mask_r h)) = π_n(mask_r h)`. -/
+lemma isBatched_of_isFiner_of_seesRewardsUpTo_iff_mask
+    (hmask : (∀ n r : ℕ,
+      Measurable (fun (h : Hist Unit α ℝ n) (i : Fin n) ↦
+          if (i : ℕ) < r then h i else ((), (h i).action, (0 : ℝ))) ∧
+        (SeesRewardsUpTo alg n r ↔
+          ∀ h : Hist Unit α ℝ n, alg.policy n (h, ()) =
+            alg.policy n
+              (fun i : Fin n ↦ if (i : ℕ) < r then h i else ((), (h i).action, 0), ()))) ∧
+      ∀ g : Grid (Fintype.card α),
+        (IsBatched alg g ↔
+          ∀ (n : ℕ) (h : Hist Unit α ℝ n), alg.policy n (h, ()) =
+            alg.policy n (fun i : Fin n ↦
+              if (i : ℕ) < g.t (g.batchOf n - 1) then h i else ((), (h i).action, 0), ())))
+    {g g' : Grid (Fintype.card α)} (hgg' : g.IsFiner g') (halg : IsBatched alg g') :
+    IsBatched alg g := by
+  rw [hmask.2 g]
+  intro n h
+  have hr := Grid.t_batchOf_sub_one_le_of_isFiner hgg' n
+  have H := (hmask.2 g').1 halg n
+  rw [H h, H (fun i : Fin n ↦
+    if (i : ℕ) < g.t (g.batchOf n - 1) then h i else ((), (h i).action, 0))]
+  congr 2
+  funext i
+  by_cases hi : (i : ℕ) < g'.t (g'.batchOf n - 1)
+  · simp [hi, hi.trans_le hr]
+  · simp only [hi, ite_false]
+    split_ifs <;> rfl
+
+/-- **Implication** [INC-P006, Lemmas `lem:grid`(ii) and `lem:mask`, and Theorem `thm:main`(iii),
+first claim]: `lem:grid`(ii) on `𝖲_s` and `lem:mask`, taken here as the hypotheses `hb` and `hmask`
+in the form of the frozen statements `Incognita.Statements.P006.grid_batchOf` (at the grid `𝖲_s`)
+and `Incognita.Statements.P006.seesRewardsUpTo_iff_mask` (for the learner `alg`), give
+`Incognita.Statements.P006.isBatched_sequential_iff` with hypotheses no stronger (`K ≥ 2` is not
+used): by (ii), `b(n) = 1` for `n < t_1 = s` and `b(n) = n - s + 2`, so `t_{b(n)-1} = n`, for
+`n ≥ s`; and by `lem:mask` at `r = n` (`mask_n` is the identity on `ℋ_n`), every policy sees the
+rewards of its own history. Only the ends `t_ℓ = s + ℓ - 1` of `𝖲_s` are used. -/
+lemma isBatched_sequential_iff_of_grid_batchOf_of_mask {s : ℕ}
+    (hs : max 2 (Fintype.card α) ≤ s)
+    (hb : (∀ n ℓ, 1 ≤ ℓ → ((Grid.sequential s hs).t (ℓ - 1) ≤ n ∧ n < (Grid.sequential s hs).t ℓ ↔
+        (Grid.sequential s hs).batchOf n = ℓ)) ∧
+      (∀ n, 1 ≤ (Grid.sequential s hs).batchOf n ∧
+        (Grid.sequential s hs).t ((Grid.sequential s hs).batchOf n - 1) ≤ n ∧
+        n < (Grid.sequential s hs).t ((Grid.sequential s hs).batchOf n)) ∧
+      (∀ ℓ, 1 ≤ ℓ → (Grid.sequential s hs).batchOf ((Grid.sequential s hs).t ℓ - 1) = ℓ) ∧
+      Monotone (Grid.sequential s hs).batchOf ∧
+      (∀ n, (Grid.sequential s hs).batchOf n = 1 ↔ n < (Grid.sequential s hs).t 1))
+    (hmask : (∀ n r : ℕ,
+      Measurable (fun (h : Hist Unit α ℝ n) (i : Fin n) ↦
+          if (i : ℕ) < r then h i else ((), (h i).action, (0 : ℝ))) ∧
+        (SeesRewardsUpTo alg n r ↔
+          ∀ h : Hist Unit α ℝ n, alg.policy n (h, ()) =
+            alg.policy n
+              (fun i : Fin n ↦ if (i : ℕ) < r then h i else ((), (h i).action, 0), ()))) ∧
+      ∀ g : Grid (Fintype.card α),
+        (IsBatched alg g ↔
+          ∀ (n : ℕ) (h : Hist Unit α ℝ n), alg.policy n (h, ()) =
+            alg.policy n (fun i : Fin n ↦
+              if (i : ℕ) < g.t (g.batchOf n - 1) then h i else ((), (h i).action, 0), ()))) :
+    IsBatched alg (Grid.sequential s hs) ↔ ∀ n < s, SeesRewardsUpTo alg n 0 := by
+  have hself : ∀ n, SeesRewardsUpTo alg n n := fun n ↦ (hmask.1 n n).2.2 fun h ↦ by
+    congr 2
+    funext i
+    simp [i.2]
+  have ht1 : (Grid.sequential s hs).t 1 = s := by simp
+  have hb1 : ∀ n < s, (Grid.sequential s hs).batchOf n = 1 := fun n hn ↦
+    (hb.2.2.2.2 n).2 (by rw [ht1]; exact hn)
+  have hbn : ∀ n, s ≤ n →
+      (Grid.sequential s hs).t ((Grid.sequential s hs).batchOf n - 1) = n := by
+    intro n hn
+    have h := (hb.1 n (n - s + 2) (by omega)).1
+      ⟨by rw [Grid.sequential_t (by omega)]; omega, by rw [Grid.sequential_t (by omega)]; omega⟩
+    rw [h, Grid.sequential_t (by omega)]
+    omega
+  constructor
+  · intro h n hn
+    have := h n
+    rwa [hb1 n hn, Nat.sub_self, Grid.t_zero] at this
+  · intro h n
+    rcases lt_or_ge n s with hn | hn
+    · rw [hb1 n hn, Nat.sub_self, Grid.t_zero]
+      exact h n hn
+    · rw [hbn n hn]
+      exact hself n
+
+end Mask
 
 end Relations
 
