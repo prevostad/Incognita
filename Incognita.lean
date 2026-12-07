@@ -70,6 +70,7 @@ public import Incognita.P000.KInf
 public import Incognita.P000.LowerBound
 public import Incognita.P000.Run
 public import Incognita.P000.Tools
+public import Incognita.P000.TwoBatchesTight
 public import Incognita.P000.UpperBound
 public import Incognita.P000.WaterLevel
 public import Incognita.P000.Witnesses
