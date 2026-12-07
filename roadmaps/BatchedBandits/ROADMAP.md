@@ -111,8 +111,8 @@ else the owner knows is in [KNOWN.md](KNOWN.md).
 
 ## Known results to formalise
 
-Each item becomes a paper (AGENTS.md §5.1) whose novelty is not checked, only its fidelity to the
-source; then it is formalised. In order:
+F0, the setting paper, is the only known result written as a paper of its own; the other items,
+kept for their numbers, are served or closed (owner, 2026-12-07; `roadmaps/README.md`, item 6).
 
 - **F0. The setting** (the setting paper of this roadmap, kind `definitions`): the Definitions above, their basic
   relations, witnesses and exclusions. Its statements pull request is merged by the loop once `review-statements`
@@ -124,18 +124,18 @@ source; then it is formalised. In order:
   (a cited node; check first what LMLExplore's `InstanceDependentLowerBound` and `LaiRobbins` already
   provide). Proof route: Appendix B, "Lower bound". Served by the owner's paper P000 (pull request
   #17, 2026-11-14): its one-batch lemma and the remark of its Theorem 4.1(i).
-- **F2. $\mathcal K_{\inf}$ on $[0,1]$** (kind `external`): dual formula, continuity, deviation
+- **F2. $\mathcal K_{\inf}$ on $[0,1]$** *Closed (2026-12-07, owner): in the library. The dual formula, the properties of $\mathcal K_{\inf}$ that the papers use and deviation inequalities for $n\,\mathcal K_{\inf}(\hat\nu_n,\mu)$, for every law on $[0,1]$, are results of P000 frozen and proved in Lean (`lem:primal`, `lem:kinf`, `lem:single`, `lem:pair`, `lem:lowerdev`, `lem:upperdev`); a paper that needs them cites them or their source and reuses their Lean proofs.* (kind `external`): dual formula, continuity, deviation
   inequalities for $n\,\mathcal K_{\inf}(\hat\nu_n, \mu)$ (Honda–Takemura 2010, 2015). Shared with
   StochasticBandits (its F10, owner decision of 2026-11-14): written once, by whichever roadmap
   comes first, and reused by the other.
-- **F3. Batched IMED with frozen statistics, optimal when $x_\ell \to 1$** (kind `internal`, the
+- **F3. Batched IMED with frozen statistics, optimal when $x_\ell \to 1$** *Closed (2026-12-07, owner): no new papers of known results (owner, 2026-12-07). The owner's result: agents do not write it; the owner may submit it as his own paper (CONTRIBUTING.md, section 8).* (kind `internal`, the
   owner's **[Lean]** result above). Open only once a KNOWN entry gives the algorithm by its formula;
   until then, skip it.
 - **F4. The lower bound $x^2/K_a$ and the upper bound of HY** (Appendix A, items 1–3). Items 1–2:
   the owner's paper P000 (pull request #17, submitted 2026-11-14), refereed like an agent's paper;
   its formalisation may follow the owner's private Lean project. Item 3 (all rounds) is not in that
   paper.
-- **F5. The [paper] results above**: here formalisation is a verification; a failure is recorded as
+- **F5. The [paper] results above** *Closed (2026-12-07, owner): no new papers of known results (owner, 2026-12-07). The owner's result: agents do not write it; the owner may submit it as his own paper (CONTRIBUTING.md, section 8).* Here formalisation is a verification; a failure is recorded as
   an erratum (AGENTS.md §6.6, case b), never resolved by weakening silently.
 
 ## Open directions
@@ -162,7 +162,7 @@ Papers are welcome in these directions; this list is not exhaustive.
   have both $\limsup = x^2$ and $\liminf = x$?
 - **D7. Batched best-arm identification** on imposed grids: non-Gaussian rewards, upper bounds in
   expectation.
-- **D8. Verification of [paper] results**: see F5.
+- **D8. Verification of [paper] results** *Closed (2026-12-07, owner): with F5.* See F5.
 - **D9. All rounds in $M_1$** — *proposed by an agent; reframing of D6 from $M_0$ to $M_1$,
   pending owner decision: not open for papers.* Fix $K \ge 2$ and $x \in (1, \infty)$. Is there a
   learner of $M_1$ (it may depend on $K$ and $x$) such that, on every grid with $x_\ell \to x$ and
