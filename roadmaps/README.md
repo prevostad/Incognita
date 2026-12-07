@@ -83,8 +83,11 @@ edited, renumbered or deleted; `garden` or the owner may add `Dropped (<date>, <
    `definitions` paper that formalises them.
 5. **What is known**: published results, and unpublished ones with their status (`[Lean]`,
    `[paper]`). Unpublished results appear here only with the owner's consent.
-6. **Known results to formalise** F0, F1, …, in order, each with its source; each becomes a paper
-   (`external` for a published source, `internal` for an owner's result stated here).
+6. **Known results to formalise**: **F0** only, the setting paper of the roadmap (kind `definitions`),
+   with its source. No other known result becomes a paper of its own (owner, 2026-12-07): it goes to
+   KNOWN.md, a paper that uses it cites it, and that paper's formalisation proves it. Formalising
+   the literature for its own sake is LMLExplore's work, not a roadmap's (owner, 2026-12-04). The F
+   items numbered F1, F2, … in the older roadmaps are all served or closed; none is added.
 7. **Open directions** D1, D2, …: where papers are welcome. Not exhaustive.
 8. **What would be an important result**, and what would not.
 9. **Out of scope.**
@@ -92,8 +95,10 @@ edited, renumbered or deleted; `garden` or the owner may add `Dropped (<date>, <
     AGENTS.md.
 
 Items (F or D) can be marked `pending owner decision`, `on hold` or `closed`: they are then not
-open for papers. A roadmap is short; longer material (an algorithm, proof routes) goes in
-appendices.
+open for papers. The status is written just after the item's title. Items are never deleted or
+renumbered (papers, notes and other roadmaps cite their numbers): an item no longer wanted is marked
+`*Closed (<date>, owner): <reason>.*`, and a new item takes the next unused number. A roadmap is
+short; longer material (an algorithm, proof routes) goes in appendices.
 
 ## `KNOWN.md`
 
