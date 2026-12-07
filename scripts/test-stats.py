@@ -7,6 +7,7 @@ Usage: python3 scripts/test-stats.py (also run by scripts/test-lib.sh). Owner re
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -436,10 +437,11 @@ with tempfile.TemporaryDirectory() as t:
        d["directions"] == {"BB": {"total": 4, "open": 1, "taken": 1, "done": 1, "dropped": 1}})
     frag = S.html_fragment(d)
     ok("html: every section", all('id="%s"' % x in frag for x in (
-        "pipeline", "production", "quality", "formalisation", "cost", "stages", "contributors", "interest", "lean",
+        "production", "quality", "formalisation", "cost", "stages", "contributors", "interest", "lean",
         "efficiency", "literature", "reuse", "details")))
-    ok("html: KPI cards, pipeline & chart SVGs, folded operational tables",
-       'class="kpis"' in frag and "Open questions reviewed" in frag and "<svg " in frag and 'class="fold"' in frag)
+    ok("html: KPI cards, chart SVGs, folded operational tables; the pipeline diagram is on How it works",
+       'class="kpis"' in frag and "<svg " in frag and 'class="fold"' in frag and 'id="pipeline"' not in frag
+       and 'href="how-it-works.html#levels"' in frag)
     ok("json: serialisable", bool(json.dumps(d)))
 
     # ---- without a token: the repository's metrics only
@@ -493,6 +495,42 @@ with tempfile.TemporaryDirectory() as t:
     ok("Lean progress: the same on the cards of the main page",
        W.stages(certs["P001"])[1] == ("partial", bar + "; not frozen yet: lem:b")
        and W.stages(certs["P002"])[1] == ("todo", "no results (definitions only)"))
+
+    # ---- The site in three pages (owner, 2026-12-07): papers, how it works, statistics, one navigation;
+    # how-it-works.html wraps the owner's file docs/site/how-it-works.html, which publishes no cost,
+    # quota or server, and a missing file never stops the main page. Offline: no token, no interest.
+    W.TOKEN = W.S.TOKEN = ""
+    W.interest = lambda pr: (None, "", None)
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    how = os.path.join(here, "docs", "site", "how-it-works.html")
+    write(os.path.join(res, "docs/site/how-it-works.html"), open(how, encoding="utf-8").read())
+    out = os.path.join(t, "site")
+    W.main(["--repo", res, "--out", out])
+    pages = {f: open(os.path.join(out, f), encoding="utf-8").read()
+             for f in ("index.html", "how-it-works.html", "stats.html")}
+    navs = [re.search(r'<nav class="nav">.*?</nav>', pg, re.S) for pg in pages.values()]
+    links = [re.sub(r"</?b>|<a href=\"[^\"]*\">|</a>", "", m.group(0)) if m else None for m in navs]
+    ok("site: three pages with the same navigation",
+       all(navs) and len(set(links)) == 1 and all(x in links[0] for x in ("Papers", "How it works", "Statistics")))
+    sm = open(os.path.join(out, "sitemap.xml"), encoding="utf-8").read()
+    hw = pages["how-it-works.html"]
+    ok("site: how it works in the sitemap, with its two figures, the levels, origins and interest scale",
+       "how-it-works.html</loc>" in sm and hw.count("<svg ") == 2
+       and all('id="%s"' % x in hw for x in ("levels", "origins", "interest", "limits")))
+    ok("site: one definition of the interest scale, on how it works",
+       "Interest scale" not in pages["index.html"] and 'href="how-it-works.html"' in pages["index.html"]
+       and 'id="pipeline"' not in pages["stats.html"] and "#pipeline" not in pages["stats.html"])
+    page_text = re.sub(r"<[^>]+>", " ", open(how, encoding="utf-8").read()).lower()
+    banned = ("subscription", "quota", "weekly", "server", "hetzner", "tauceti", "$", "dollar", "adrien", "prevost ")
+    ok("site: how it works publishes no cost, quota, server or name of the owner",
+       not [w for w in banned if w in page_text])
+    os.remove(os.path.join(res, "docs/site/how-it-works.html"))
+    out2 = os.path.join(t, "site2")
+    W.main(["--repo", res, "--out", out2])
+    ok("site: without the page's file, the other pages are still built, and the sitemap leaves it out",
+       os.path.exists(os.path.join(out2, "index.html")) and os.path.exists(os.path.join(out2, "stats.html"))
+       and not os.path.exists(os.path.join(out2, "how-it-works.html"))
+       and "how-it-works" not in open(os.path.join(out2, "sitemap.xml"), encoding="utf-8").read())
 
 print("%d failure(s)" % fails)
 sys.exit(1 if fails else 0)
