@@ -70,6 +70,24 @@ world() {
   git clone -q "$t/origin.git" "$t/repo"
   echo '[]' > "$FAKE/prs.json"
 }
+# free_items: BB gets directions D2-D5 too, so that it is not exhausted (scripts/certify.py items --free).
+free_items() {
+  on_main roadmaps/BB/ROADMAP.md "$(printf '# Roadmap
+
+| | |
+|---|---|
+| Status | **approved** (2026-11-14) |
+| Domain | `bandits` |
+
+## Open directions
+
+- **D1. One.** Text.
+- **D2. Two.** Text.
+- **D3. Three.** Text.
+- **D4. Four.** Text.
+- **D5. Five.** Text.
+')"
+}
 # pr <number> <role> <target> [draft]: a PR adding a paper (write-paper) or a file, head in refs/pull/N/head
 pr() {
   local n=$1 role=$2 target=$3 draft=${4:-false} sha
@@ -193,6 +211,7 @@ unset INCOGNITA_ACCEPTED_UNVERIFIED_MAX
 # paper not verified, its statements pull request waiting for CI, nothing else ready: the loop used
 # to start an untargeted bibliographer; it now sleeps and looks again.
 world "Reviewed by owner: 2026-11-14" P000-setting definitions
+free_items
 on_main Statements/P000/defs.lock x
 on_main papers/P001-x/META.toml "$(printf 'roadmap = "BB"
 kind = "internal"
@@ -719,6 +738,7 @@ nopass "confirmed re-check: no priority garden" "== task: garden -"
 # The incident of 2026-12-07 as on main that day: a Lean-verified paper (something to garden), another
 # accepted paper not verified (writing blocked), its statements pull request waiting for CI, nothing
 # else ready: no untargeted garden or bibliographer, the loop sleeps (owner, 2026-12-07).
+free_items
 on_main catalogue/attribution/P001.md x
 on_main papers/P002-b/META.toml "$(meta 1 '[]')"
 h=$(prx 48 formalize-statements P002-b 'mkdir -p Statements/P002; echo s > Statements/P002/b.lean')
@@ -732,6 +752,7 @@ nopass "Lean-verified paper on main, nothing ready: no fallback bibliographer" "
 # One limit of papers in review (owner, 2026-12-07): 3 per roadmap, then the loop sleeps; the second
 # limit (6 when nothing else was ready, INCOGNITA_PAPERS_MAX) is gone.
 world "Reviewed by owner: 2026-11-14" P000-setting definitions
+free_items
 on_main Statements/P000/defs.lock x
 export INCOGNITA_ACCEPTED_UNVERIFIED_MAX=9
 for n in 51 52; do h=$(pr $n write-paper BB); check $n "Build and check" IN_PROGRESS; done
