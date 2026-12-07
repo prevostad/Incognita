@@ -12,6 +12,10 @@ fourth one froze the symmetries of the limit game (`lem:g-act`, `lem:g-avg`, wit
 `lem:g-act`(iii), `LimitGame.dupMap`) and the Gaussian results of the limit game and of
 Appendix `sec:app-upper` that need no policy of the paper (`lem:embed`, `prop:u-local`,
 `cor:four-c`, the subclass $\sigma=\bar\sigma$ of `cor:u-gauss`).
+A fifth one resolved erratum E1 (no frozen statement changes: the two-armed bounds resting on
+(H$_{\mathrm{fp}}$) became remarks) and froze the transfer statements `thm:lowEF` and `prop:lowtilt`,
+the Skorokhod embedding `lem:skor`, `lem:timechange` and the staircase paths `lem:staircase` (with
+the definition `LimitGame.staircase`).
 Rows marked *planned* name what a later statements pull request freezes; they are not on `main`
 yet. Since the owner's rule of 2026-12-01 (AGENTS.md §6.1, §9), every result
 of the paper is frozen, the appendix results included: the rows *not frozen yet* wait for later
@@ -59,11 +63,13 @@ statements pull requests (or for definitions, Open problems).
 | prop:u-local | frozen | Incognita.Statements.P001.local_gaussian_lower | (i), the bound by $\sqrt T\,V_K(H)$ ($V^\flat(H)=V_K(H)$ is `prop:four`(b)); the part on $V^\flat$ (the bound by $\sqrt T\,V^\flat(H)$) waits for def:g-pol |
 | prop:u-local | frozen | Incognita.Statements.P001.local_gaussian_tendsto | (ii), in eventual form |
 | cor:u-gauss | frozen | Incognita.Statements.P001.gaussian_box_fixed_variance | the subclass $\sigma=\bar\sigma$, $M>0$ |
-| prop:K2 | not frozen | | the paper says it is not a statement to formalise (it rests on (H$_{\mathrm{fp}}$), about two computer runs; Open problems) |
+| prop:K2 | remark | | not a result since the version of 2026-12-04 (erratum E1): numerical evidence under (H$_{\mathrm{fp}}$), about two computer runs; nothing to freeze (Open problems) |
 | thm:u-upper | not frozen yet | | needs def:sc and def:u-batched (Open problems) |
-| thm:lowEF, prop:lowtilt | not frozen yet | | expressible with the existing definitions (LML learners, LMLExplore's `expFamily`); next statements pull request |
+| thm:lowEF | frozen | Incognita.Statements.P001.transfer_expFamily | (i), (ii), (iii), and the claim that the instances are defined; the family is LMLExplore's `ρ.expFamily id θ`, $\psi$ is Mathlib's `cgf id ρ` |
+| prop:lowtilt | frozen | Incognita.Statements.P001.transfer_perturbation | the transfer bound, the claim that $(1+tg)\nu_0$ is a probability for $|t|\le1/G$, and $c_g\le(\int(x-\mu_0)^2d\nu_0)^{1/2}$ |
 | cor:g-cont | not frozen yet | | needs def:g-pol (Open problems) |
-| prop:K2-relax, prop:K2-Lnum, prop:K2-Unum | not frozen yet | | need the definitions of Appendix `sec:app-K2` (def:K2-rec, def:K2-prior, def:K2-W, def:K2-step, def:K2-inf, def:K2-tc); prop:K2-Lnum(ii) and prop:K2-Unum rest on (H$_{\mathrm{fp}}$) (Open problems) |
+| prop:K2-relax, prop:K2-Lexact | not frozen yet | | need the definitions of Appendix `sec:app-K2` (def:K2-rec, def:K2-prior, def:K2-W, def:K2-step, def:K2-inf); `prop:K2-Lexact` is the former `prop:K2-Lnum`(i), a proposition of its own since the version of 2026-12-04 (erratum E1) |
+| prop:K2-Lnum, prop:K2-Unum | remark | | not results since the version of 2026-12-04 (erratum E1): numerical evidence under the two halves of (H$_{\mathrm{fp}}$); nothing to freeze (Open problems) |
 | lem:g-UA | not frozen yet | | needs the usual augmentation of a filtration (Open problems) |
 | lem:g-V | frozen | Incognita.Statements.P001.vitali_weak | |
 | lem:g-V | proved | Incognita.P001.vitali_weak | in `Incognita/P001/VitaliWeak.lean`; not by Skorokhod's representation (not in Mathlib) but by the products $\delta_{\theta_n}\otimes Q_n\to\delta_\theta\otimes Q$ on $S\times\Omega$, $S=\{\theta\}\cup\{\theta_n\}$ compact, and two general lemmas: `Incognita.ProbabilityMeasure.lintegral_sq_le_of_tendsto` (portmanteau, Fatou's step) and `Incognita.ProbabilityMeasure.tendsto_integral_of_lintegral_sq_bdd` (truncation at level $M$, error at most $\sup_n\E[F^2]/M$: Vitali's step) |
@@ -79,7 +85,11 @@ statements pull requests (or for definitions, Open problems).
 | lem:g-min | frozen | Incognita.Statements.P001.bayesRisk_semicontinuous | (ii) |
 | lem:g-min | frozen | Incognita.Statements.P001.values_attained | (iii) |
 | lem:g-disc, lem:g-real, lem:g-step, lem:g-dense, lem:g-bridge | not frozen yet | | about the discrete and batched policies of the strong model: wait for def:g-pol (Open problems) |
-| lem:skor, lem:timechange, lem:staircase, lem:simW | not frozen yet | | lemmas of the proof of the lower bound; lem:simW needs def:lowsim and the strong model (Open problems); next statements pull requests |
+| lem:skor | frozen | Incognita.Statements.P001.skorokhod_embedding | (i) and (ii); the stopping times in `WithTop ℝ≥0` (Mathlib's `IsStoppingTime`) of the raw filtration $\mathfrak B$ |
+| lem:timechange | frozen | Incognita.Statements.P001.timechange_errors | (i) and (ii), for every family of stopping times with the properties that `lem:skor` asserts |
+| lem:staircase | definition | Incognita.StochasticBandits.LimitGame.staircase | new; the staircase path $\Gamma(\alpha,\ell)$, 0-based indices |
+| lem:staircase | frozen | Incognita.Statements.P001.staircase_properties | continuity, monotonicity, $\sum_k\Gamma_k(t)=t$, the restriction to $[0,1]$ in $\mathcal A$, the bound $2\|\ell-\ell'\|_1$ |
+| lem:simW | not frozen yet | | needs def:lowsim and the strong model (Open problems) |
 | lem:u-dev, lem:u-survive, lem:u-cost, lem:u-var, thm:u-transfer | not frozen yet | | lemmas of the proof of the upper bound, about Screen-Core and the discretization def:u-disc; wait for def:sc, def:u-batched, def:u-disc (Open problems) |
 | lem:K2-gauss, lem:K2-cost, lem:K2-dp, lem:K2-box, lem:K2-upper, lem:K2-semi, lem:K2-step, lem:K2-rho, lem:K2-lip, lem:K2-conv, lem:K2-series, lem:K2-tail, lem:K2-cell | not frozen yet | | lemmas of Appendix `sec:app-K2`: need its definitions (two-arm reduction, Bayes recursion, test-then-commit); later statements pull requests |
 | cite:GMS19-Lemma1, cite:LS19-Thm6.1 | cited | (added by prove) | |
@@ -126,6 +136,24 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   $\sigma=1$; `local_gaussian_lower`, `local_gaussian_tendsto`: $H=\{0\}$ (compact), $T=1$;
   `local_gaussian`: $M=1$; `gaussian_box_fixed_variance`: $[a,b]=[0,1]$, $\bar\sigma=1$, $M=1$,
   $T=4$.
+- `Incognita/P001/Witnesses.lean`, for the fifth statements pull request: `transfer_expFamily`:
+  two arms, $\varrho=\mathcal N(0,1)$ (natural parameter space $\mathbb R$, not a.e. constant),
+  $\theta_0=0$, $\beta=1$, $S=\{\mathbf 1\}$ ($H=1$); `transfer_perturbation`: two arms,
+  $\nu_0=\frac12(\delta_0+\delta_1)$, $g=\pm1$ ($g(1)=1$, $g(x)=-1$ otherwise; $\int g\,d\nu_0=0$,
+  $I=1$, $\dot m=\frac12$), $S=\{\mathbf 1\}$. The other hypotheses of both are defining equations.
+  `staircase_properties`: two arms, $T=1$, $\ell_0=1$. `skorokhod_embedding` and `timechange_errors`
+  are satisfiable given a Brownian motion with continuous paths and measurable coordinates on some
+  $(\Omega_1,P_1)$ (Mathlib does not construct one, as for `limitPolicy_of_brownian`): on
+  $\Omega_1\times\mathbb R^{\mathbb N}$ with $P_1\otimes U^{\otimes\mathbb N}$ ($U$ uniform on $[0,1]$) the
+  coordinates give the independent uniform variables (`skorokhod_setting_of_brownian`), $\bar\nu=\mathcal N(0,1)$
+  (`gaussianReal_moments`), and for `timechange_errors` the deterministic times $\rho_j=j$ have every
+  property that `lem:skor` asserts (independent increments of $B$, `B(1) ∼ 𝒩(0, 1)`,
+  $\E\rho_1^2=1\le\bar v$).
+- `Incognita/StochasticBandits/LimitGameStaircase.lean`: `staircase_of_forall_eq_zero` (known case:
+  all rounds of length $0$ give $\Gamma(t)=t\,e_{\alpha_{T+1}}$), `staircase_of_lt` (known case:
+  during the first round $\Gamma(t)=t\,e_{\alpha_1}$), `staircase_eq_singleArm` and
+  `staircase_const_eq_singleArm` (known cases: when every round has length $0$, or when the arm
+  sequence is constant, the restriction to $[0,1]$ agrees with `LimitGame.singleArm`).
 - `Incognita/ForTauCeti/Probability/BrownianMotion/Martingale.lean`: the martingales $W$ and
   $W_t^2-t$ of a filtered Brownian motion (Tau Ceti's `IsFilteredPreBrownianReal`), used by the
   witness of `IsLimitPolicy`.
@@ -289,10 +317,47 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   `pullCount IT.action k T / T`, and the law of $\tau(1)$ under $\ell_h\cdot Q$ is the image of
   `Q.withDensity (ofReal ∘ likelihood α h)` by `ω ↦ ω.2 1`.
 
+- **The transfer statements** (`thm:lowEF`, `prop:lowtilt`). The paper's base measure $\varrho$ is
+  any σ-finite `ρ : Measure ℝ`, "not concentrated on one point" is `∀ c, ¬ ∀ᵐ x ∂ρ, x = c` (it also
+  excludes `ρ = 0`), $\Theta$ is `integrableExpSet id ρ`, $\psi$ is `cgf id ρ` and $\nu_\theta$ is
+  `ρ.expFamily id θ` (LMLExplore), the same family as `ContainsExpFamily` (which is its case
+  `ρ = ν₀`, `θ₀ = 0`); $\psi',\psi'',\psi'''$ are `deriv`, `iteratedDeriv 2`, `iteratedDeriv 3` of
+  `cgf id ρ`, which are the derivatives on `int Θ`. The many constants of the setting ($\mu_0$,
+  $\sigma$, $C_3$, $m_4$, $\bar v$, $H$, $T_1$, $\eta_T$, $\varepsilon_T$; $I$, $G$, $\dot m$, $c_g$,
+  $\bar G$, $\lambda'_T$, $\varepsilon'_T$) are arguments with their defining equations, as the
+  family `Qb` of `huntStein_average`; the maxima $C_3$ and $H$ are `sSup` of images of compact sets
+  by continuous maps (attained). The instances $\nu^{T,h}$ are a family `ν T h` given by
+  `Kernel.ofFunOfCountable`; LML's `Environment.bandit` needs an `IsMarkovKernel` instance, so the
+  claims on `ν T h` are stated under a binder `∀ _ : IsMarkovKernel (ν T h)`, and the statements
+  also assert what makes it inhabited (`thm:lowEF`: the parameters lie in `int Θ`, the paper's "the
+  instances are defined"; `prop:lowtilt`: $(1+tg)\nu_0$ is a probability for $|t|\le1/G$, the
+  paper's parenthetical claim). The two-sided bounds $|a-r|\le e$ with $r=r(\tilde Q,h)\in[0,\infty]$
+  are `a ≤ r + e ∧ r ≤ a + e` in `ℝ≥0∞`; the lower bounds $x(r-\varepsilon)$ use the truncated
+  subtraction (when $r<\varepsilon$ the paper's bound is trivial). `thm:lowEF`(ii) is multiplied by
+  $\sigma\sqrt T$ and written with `minimaxRegret (ν T '' S) T`.
+
+- **Brownian motion and the Skorokhod embedding** (`lem:skor`, `lem:timechange`). The standard
+  Brownian motion $B$ is a process `B : ℝ≥0 → Ω → ℝ` with Mathlib's `IsPreBrownianReal B P`,
+  measurable coordinates and continuous paths (every path, the textbook definition; with paths
+  continuous only a.s., the exit times of `lem:skor` need not be stopping times of the raw
+  filtration). The uniform variables are `V : ℕ → Ω → ℝ` (0-based), `pdf.IsUniform (V j) [0, 1] P`,
+  `iIndepFun V P`, and independent of $B$ as random elements of `ℕ → ℝ` and `ℝ≥0 → ℝ`.
+  $\mathfrak B$ is a Mathlib `Filtration ℝ≥0` given by its defining equation. Stopping times take
+  values in `WithTop ℝ≥0` (Mathlib's `IsStoppingTime`), are a.s. finite, $B(\rho)$ is
+  `stoppedValue B ρ` and the real value of $\rho$ is `ρ.untopA`; "i.i.d." is `iIndepFun` with every
+  pair `IdentDistrib` to the first; expectations of nonnegative variables are lower Lebesgue
+  integrals. `lem:timechange` ("Setting as in Lemma `lem:skor`") is stated for every family of
+  stopping times with all the properties that `lem:skor` asserts (the proof uses no other).
+- **Staircase paths** (`lem:staircase`). `LimitGame.staircase a ℓ : ℝ → (α → ℝ)` with
+  `a : Fin (T + 1) → α` (`a n` the paper's $\alpha_{n+1}$) and `ℓ : Fin T → ℝ`; the segment index
+  is the largest $n\le T$ with $s_n\le t$, which for $\ell\ge0$, $t\ge0$ is the paper's
+  $t\in[s_n,s_{n+1})$. The claims are on `Set.Ici 0`; "$\Gamma|_{[0,1]}\in\mathcal A$" is: some
+  allocation agrees with $\Gamma$ on $[0,1]$.
+
 ## Back-translations
 
 Each frozen statement read from the Lean alone, then its differences with the paper's node. In all
-of them the arms are a finite type `α` with at least two elements (`[Fintype α] [Nontrivial α]`,
+of them that have arms (all but `skorokhod_embedding` and `timechange_errors`), the arms are a finite type `α` with at least two elements (`[Fintype α] [Nontrivial α]`,
 $K=|α|$), `V_K` is `LimitGame.value α ∈ [0, ∞]` and `R⋆` is `minimaxRegret (productClass fun _ ↦ C) T
 ∈ [0, ∞]`, the infimum over LML learners of the supremum over the instances with every arm in `C`
 of the expected regret after `T` rounds.
@@ -455,6 +520,53 @@ of the expected regret after `T` rounds.
   `σ̄ √T valueOn α [-M, M]^α ≤ minimaxRegret` of the class `{gaussianReal μ σ̄² | μ ∈ [a, b]}`.
   *Differences*: none beyond the encodings.
 
+- **`transfer_expFamily`** (`thm:lowEF`). *Lean*: for a σ-finite `ρ` on `ℝ` not a.e. constant,
+  `θ₀ ∈ int Θ` (`Θ = integrableExpSet id ρ`, `ψ = cgf id ρ`), `μ₀ = ψ'(θ₀)`, `σ = √ψ''(θ₀)`,
+  `β > 0` with `[θ₀ - β, θ₀ + β] ⊆ int Θ`, `C₃ = sup |ψ'''|` on that interval, `m₄` the fourth
+  moment of the law of `(X - μ₀)/σ` under `ν_{θ₀} = ρ.expFamily id θ₀`, `v̄ = (5/3 + 2√(2/3)) m₄`,
+  a compact `S ⊆ α → ℝ` with `H = sup_{h ∈ S} ‖h‖ > 0`, `T₁`, `η_T`, `ε_T` the paper's formulas
+  (`K = card α`), and `ν T h` the bandit `k ↦ ν_{θ₀ + h_k/(σ√T)}`: for every natural `T ≥ T₁`,
+  (0) `θ₀ + h_k/(σ√T) ∈ int Θ` for `h ∈ S` and every `k`; (i) for every learner there is a limit
+  policy `Q` such that for every `h ∈ S` (with `ν T h` Markov) `R/(σ√T) ≤ r(Q, h) + e`,
+  `r(Q, h) ≤ R/(σ√T) + e` with `e = 2Hη_T + (3/2)ε_T`, and `σ√T(1 - η_T)(r(Q, h) - ε_T)₊ ≤ R`,
+  `R` the expected regret of the learner on `ν T h` at `T`; (ii)
+  `σ√T(1 - η_T)(V_K(S) - ε_T)₊ ≤ minimaxRegret (ν T '' S) T`; (iii) for every probability `Π`
+  on `α → ℝ` with `Π(Sᶜ) = 0`, `(1 - η_T)(B_K(Π) - ε_T)₊ ≤ inf_alg ∫⁻ R_h/(σ√T) dΠ`.
+  *Differences*: the paper's `|·|` as two inequalities in `[0, ∞]`, the truncated subtraction
+  (the bounds are trivial when it truncates), (ii) multiplied by `σ√T`; constants given by their
+  defining equations; learners and rounds as in `minimaxRegret`. The paper's remark after the
+  theorem (`η_T ≤ 1/2`, `ε_T = O(T^{-1/4})`, `Q̃` is the simulation policy of `def:lowsim`) is not
+  part of the statement.
+- **`transfer_perturbation`** (`prop:lowtilt`). *Lean*: for a probability `ν₀` on `ℝ` with an
+  integrable identity and mean `μ₀`, a measurable bounded `g` with `∫ g dν₀ = 0`,
+  `I = ∫ g² dν₀ > 0`, `G = sup_x |g x|`, `ṁ = ∫ (x - μ₀) g dν₀ > 0`, `c_g = ṁ/√I`, a compact `S`
+  with `H > 0` as above, `Ḡ = G/√I`, `m₄` the fourth moment of the law of `g(X)/√I`, `v̄`,
+  `λ'_T`, `ε'_T` the paper's formulas, and `ν T h` the bandit
+  `k ↦ ν₀.withDensity (1 + (h_k/√(IT)) g)`: (0) for `|t| ≤ 1/G`, `ν₀.withDensity (1 + t g)` is a
+  probability; (1) for every natural `T ≥ 4H²Ḡ²` and every learner there is a limit policy `Q`
+  with `R/(c_g√T) ≤ r(Q, h) + ε'_T` and `r(Q, h) ≤ R/(c_g√T) + ε'_T` for every `h ∈ S` (with
+  `ν T h` Markov); (2) `c_g ≤ (∫⁻ (x - μ₀)² dν₀)^{1/2}` in `[0, ∞]`. *Differences*: the `|·|` as two
+  inequalities in `[0, ∞]`; the last claim in `[0, ∞]` (the second moment may be infinite);
+  constants given by their defining equations.
+- **`staircase_properties`** (`lem:staircase`). *Lean*: for `T ≥ 1`, `a : Fin (T + 1) → α` and
+  `ℓ ≥ 0`, `staircase a ℓ` is continuous on `[0, ∞)`, each coordinate is monotone on `[0, ∞)`,
+  `∑_k Γ_k(t) = t` for `t ≥ 0`, some `τ ∈ allocations α` equals `Γ` on `[0, 1]`, and for every
+  `ℓ' ≥ 0` and `t ≥ 0`, `∑_k |Γ_k(a, ℓ)(t) - Γ_k(a, ℓ')(t)| ≤ 2 ∑_r |ℓ_r - ℓ'_r|`.
+  *Differences*: 0-based indices; the supremum bound for every `t`.
+- **`skorokhod_embedding`** (`lem:skor`). *Lean*: on a probability space with a pre-Brownian `B`
+  with measurable coordinates and continuous paths, i.i.d. uniform `V_j` on `[0, 1]` independent
+  of `B`, the filtration `𝔅_u = σ(V_j, j) ⊔ σ(B_v, v ≤ u)`, and a probability `ν̄` with
+  `∫ y = 0`, `∫ y² = 1`, `y⁴` integrable, `m₄ = ∫ y⁴`, `v̄ = (5/3 + 2√(2/3)) m₄`: there are
+  `ρ : ℕ → Ω → WithTop ℝ≥0` with `ρ 0 = 0`, nondecreasing, `𝔅`-stopping times, a.s. finite, the
+  pairs `(ρ_{j+1} - ρ_j, B(ρ_{j+1}) - B(ρ_j))` independent and identically distributed,
+  `B(ρ_1) ∼ ν̄`, `∫⁻ ρ_1 = 1`, `∫⁻ ρ_1² ≤ v̄`. *Differences*: everywhere-continuous paths; the
+  encodings above.
+- **`timechange_errors`** (`lem:timechange`). *Lean*: in the same setting, for every `ρ` with the
+  properties that `skorokhod_embedding` asserts and `v = Var ρ_1`, for every `T ≥ 1`:
+  `∫⁻ sup_{n ≤ T} (ρ_n - n)² ≤ 4 T v`, `∫⁻ (B(ρ_T) - B(T))² = ∫⁻ |ρ_T - T|`, and
+  `∫⁻ |ρ_T - T| ≤ √(T v)`. *Differences*: "the stopping times of `lem:skor`" read as any family
+  with its conclusions; the remark `v ≤ E ρ_1² ≤ v̄` is not stated.
+
 ## Open problems
 
 - **The batched value $V^\flat(H)$ and the strong model** (`def:g-pol`, the batched policies of
@@ -478,20 +590,21 @@ of the expected regret after `T` rounds.
   indexed by `unitInterval`; the frozen statements use the raw filtration and cite `lem:g-UA` in
   their docstrings. Freezing it needs that definition.
 - **The appendix results not frozen yet** (owner, 2026-12-01: every result is frozen). Next
-  statements pull requests, in this order: `thm:lowEF` and `prop:lowtilt` (expressible now, with
-  LML learners and LMLExplore's `expFamily`), then `lem:skor` and `lem:timechange`; the strong
+  statements pull requests, in this order: the strong
   model (`def:g-pol`, defined on any probability space carrying an independent uniform variable
   and independent Brownian motions, the risk depending only on their law) with `lem:g-disc`,
-  `lem:g-real`, `lem:g-step`, `lem:g-dense`, `lem:g-bridge`, `cor:g-cont`, `lem:staircase`,
+  `lem:g-real`, `lem:g-step`, `lem:g-dense`, `lem:g-bridge`, `cor:g-cont`,
   `lem:simW` (with `def:lowsim`); then the batched policies and the discretization of Appendix
   `sec:app-upper` (`def:u-batched`, `def:u-disc`) and Screen-Core (`def:sc`) with `thm:u-upper`,
   `lem:u-dev`, `lem:u-survive`, `lem:u-cost`, `lem:u-var`, `thm:u-transfer`; then the definitions of
-  Appendix `sec:app-K2` with its lemmas and `prop:K2-relax`.
-- **(H$_{\mathrm{fp}}$)**: `prop:K2` is, by the paper's own words, not a statement to formalise: its
-  hypothesis (H$_{\mathrm{fp}}$) is about the vectors computed by two double-precision runs, which
-  are not data of the paper. The same holds for `prop:K2-Lnum`(ii) and `prop:K2-Unum`, whose
-  hypotheses are the two halves of (H$_{\mathrm{fp}}$) (stating their conclusions without them
-  would strengthen them); `prop:K2-Lnum`(i), in exact arithmetic, and the lemmas they use can be
-  frozen once the definitions of Appendix `sec:app-K2` exist.
+  Appendix `sec:app-K2` with its lemmas, `prop:K2-relax` and `prop:K2-Lexact`.
+- **(H$_{\mathrm{fp}}$)**: resolved by the version of 2026-12-04 (erratum E1, owner's decision: a
+  result of the library is proved in exact arithmetic). `prop:K2`, `prop:K2-Lnum` and
+  `prop:K2-Unum`, whose hypothesis (H$_{\mathrm{fp}}$) is about the vectors computed by two
+  double-precision runs (not data of the paper), are now remarks: numerical evidence, nothing to
+  freeze. The proved bounds on $V_2$ are those of `thm:bounds` (`bounds`, frozen). The part in exact
+  arithmetic, the former `prop:K2-Lnum`(i), is the new proposition `prop:K2-Lexact`; it and the
+  lemmas of Appendix `sec:app-K2` are frozen once the definitions of that appendix exist. No frozen
+  statement changed.
 - **Exclusion of `value`**: that $V_K$ is not $0$ is the lower bound of `thm:bounds`, a frozen
   statement; no cheaper exclusion is known without a construction of Brownian motion.

@@ -8,6 +8,11 @@ module
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.LimitGameChecks
+public import LMLExplore.Probability.Distributions.ExponentialFamily.Gaussian
+public import Mathlib.Probability.BrownianMotion.Basic
+public import Mathlib.Probability.Distributions.Uniform
+public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.Process.Stopping
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P001
 
@@ -31,7 +36,7 @@ The other statements on the limit game have no hypothesis on a limit policy.
 
 open MeasureTheory ProbabilityTheory
 
-open scoped NNReal
+open scoped NNReal ENNReal
 
 namespace Incognita.P001
 
@@ -266,5 +271,240 @@ lemma gaussian_box_fixed_variance_satisfiable :
     Nontrivial Bool ∧ ∃ (a b σbar M : ℝ) (T : ℕ), a < b ∧ 0 < σbar ∧ 0 < M ∧
       (2 * σbar * M / (b - a)) ^ 2 ≤ T :=
   ⟨inferInstance, 0, 1, 1, 1, 4, zero_lt_one, zero_lt_one, zero_lt_one, by norm_num⟩
+
+/-- `transfer_expFamily`: two arms; the standard Gaussian law `ϱ = 𝒩(0, 1)` (its natural parameter
+space is `ℝ`, and it is not concentrated on one point), `θ₀ = 0`, `β = 1` and `S = {𝟙}`, with
+`H = 1 > 0`. The other hypotheses are the defining equations of `μ₀`, `σ`, `C₃`, `m₄`, `v̄`, `H`,
+`T₁`, `η_T`, `ε_T` and of the instances, which these values satisfy by definition. -/
+lemma transfer_expFamily_satisfiable :
+    Nontrivial Bool ∧ ∃ (ρ : Measure ℝ) (θ₀ β : ℝ) (S : Set (Bool → ℝ)),
+      SigmaFinite ρ ∧ (∀ c : ℝ, ¬ ∀ᵐ x ∂ρ, x = c) ∧ θ₀ ∈ interior (integrableExpSet id ρ) ∧
+      0 < β ∧ Set.Icc (θ₀ - β) (θ₀ + β) ⊆ interior (integrableExpSet id ρ) ∧ IsCompact S ∧
+      0 < sSup ((fun h : Bool → ℝ ↦ ‖h‖) '' S) := by
+  refine ⟨inferInstance, gaussianReal 0 1, 0, 1, {fun _ ↦ 1}, inferInstance,
+    fun c ↦ LMLExplore.not_ae_eq_const_gaussianReal 0 one_ne_zero c, ?_, zero_lt_one, ?_,
+    isCompact_singleton, ?_⟩
+  · simp [integrableExpSet_id_gaussianReal]
+  · simp [integrableExpSet_id_gaussianReal]
+  · simp
+
+/-- `transfer_perturbation`: two arms; `ν₀ = (δ₀ + δ₁)/2` (mean `1/2`) and the bounded Borel
+function `g = 2 · 𝟙{1} - 1` (`g(0) = -1`, `g(1) = 1`): `∫ g dν₀ = 0`, `I = ∫ g² dν₀ = 1 > 0`,
+`ṁ = ∫ (x - 1/2) g(x) ν₀(dx) = 1/2 > 0`; `S = {𝟙}`, with `H = 1 > 0`. The other hypotheses are the
+defining equations of `μ₀`, `I`, `G`, `ṁ`, `c_g`, `H`, `Ḡ`, `m₄`, `v̄`, `λ'_T`, `ε'_T` and of the
+instances, which these values satisfy by definition. -/
+lemma transfer_perturbation_satisfiable :
+    Nontrivial Bool ∧ ∃ (ν₀ : Measure ℝ) (g : ℝ → ℝ) (S : Set (Bool → ℝ)),
+      IsProbabilityMeasure ν₀ ∧ Integrable id ν₀ ∧ Measurable g ∧ (∃ B : ℝ, ∀ x, |g x| ≤ B) ∧
+      ∫ x, g x ∂ν₀ = 0 ∧ 0 < ∫ x, g x ^ 2 ∂ν₀ ∧ 0 < ∫ x, (x - ∫ y, y ∂ν₀) * g x ∂ν₀ ∧
+      IsCompact S ∧ 0 < sSup ((fun h : Bool → ℝ ↦ ‖h‖) '' S) := by
+  set ν₀ : Measure ℝ := (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 0 + Measure.dirac 1) with hν₀
+  set g : ℝ → ℝ := fun x ↦ if x = 1 then 1 else -1 with hg
+  have hgm : Measurable g := Measurable.ite (measurableSet_singleton 1) measurable_const
+    measurable_const
+  have hint : ∀ f : ℝ → ℝ, Integrable f ν₀ := fun f ↦
+    ((integrable_dirac (by simp)).add_measure (integrable_dirac (by simp))).smul_measure
+      (by simp)
+  have hI : ∀ f : ℝ → ℝ, ∫ x, f x ∂ν₀ = (f 0 + f 1) / 2 := fun f ↦ by
+    rw [hν₀, integral_smul_measure, integral_add_measure (integrable_dirac (by simp))
+      (integrable_dirac (by simp)), integral_dirac, integral_dirac]
+    simp [ENNReal.toReal_inv]
+    ring
+  have hprob : IsProbabilityMeasure ν₀ := ⟨by
+    simp only [hν₀, smul_apply, add_apply, measure_univ, smul_eq_mul, one_add_one_eq_two]
+    exact ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top⟩
+  refine ⟨inferInstance, ν₀, g, {fun _ ↦ 1}, hprob, hint id, hgm, ⟨1, fun x ↦ ?_⟩, ?_, ?_, ?_,
+    isCompact_singleton, by simp⟩
+  · by_cases hx : x = 1 <;> simp [hg, hx]
+  · rw [hI]; norm_num [hg]
+  · rw [hI]; norm_num [hg]
+  · rw [hI, hI]; norm_num [hg]
+
+/-- `staircase_properties`: two arms, `T = 1`, the constant sequence of arms `a = (true, true)` and
+the round length `ℓ_0 = 1 ≥ 0`. -/
+lemma staircase_properties_satisfiable :
+    Nontrivial Bool ∧ ∃ (T : ℕ) (_a : Fin (T + 1) → Bool) (ℓ : Fin T → ℝ), 1 ≤ T ∧ ∀ r, 0 ≤ ℓ r :=
+  ⟨inferInstance, 1, fun _ ↦ true, fun _ ↦ 1, le_rfl, fun _ ↦ zero_le_one⟩
+
+section Skorokhod
+
+/-! ### Witnesses of `lem:skor` and `lem:timechange`
+
+Given a Brownian motion `B₁` with continuous paths on a probability space `(Ω₁, P₁)` (Mathlib
+defines Brownian motion but does not construct one, as for `limitPolicy_of_brownian`), the setting
+of `lem:skor` holds on `Ω₁ × (ℕ → ℝ)` with `P₁ ⊗ U^{⊗ℕ}` (`U` the uniform law on `[0, 1]`): the
+process `B(t)(ω) = B₁(t)(ω.1)`, the coordinates `V_j(ω) = ω.2 j`, and their filtration `𝔅`. The
+law is `ν̄ = 𝒩(0, 1)`. For `lem:timechange`, the deterministic times `ρ_j = j` have the properties
+that `lem:skor` asserts for this `ν̄` (the pairs `(1, B(j + 1) - B(j))` are i.i.d. by the
+independent increments of `B`, and `B(1) ∼ 𝒩(0, 1)`). -/
+
+variable {Ω₁ : Type*} [MeasurableSpace Ω₁] {P₁ : Measure Ω₁} [IsProbabilityMeasure P₁]
+  {B₁ : ℝ≥0 → Ω₁ → ℝ}
+
+/-- The setting of `lem:skor` on `Ω₁ × (ℕ → ℝ)`, given a Brownian motion `B₁` with continuous paths
+and measurable coordinates on `(Ω₁, P₁)`. -/
+lemma skorokhod_setting_of_brownian (hB : IsPreBrownianReal B₁ P₁) (hBm : ∀ t, Measurable (B₁ t))
+    (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    ∃ (P : Measure (Ω₁ × (ℕ → ℝ))) (_ : IsProbabilityMeasure P) (V : ℕ → Ω₁ × (ℕ → ℝ) → ℝ)
+      (𝔅 : Filtration ℝ≥0 (inferInstance : MeasurableSpace (Ω₁ × (ℕ → ℝ)))),
+      IsPreBrownianReal (fun t ω ↦ B₁ t ω.1) P ∧
+      (∀ t, Measurable fun ω : Ω₁ × (ℕ → ℝ) ↦ B₁ t ω.1) ∧
+      (∀ ω : Ω₁ × (ℕ → ℝ), Continuous fun t ↦ B₁ t ω.1) ∧ (∀ j, Measurable (V j)) ∧
+      (∀ j, pdf.IsUniform (V j) (Set.Icc 0 1) P) ∧ iIndepFun V P ∧
+      IndepFun (fun ω j ↦ V j ω) (fun ω t ↦ B₁ t ω.1) P ∧
+      ∀ u, 𝔅 u = (⨆ j, MeasurableSpace.comap (V j) inferInstance) ⊔
+        ⨆ v, ⨆ (_ : v ≤ u),
+          MeasurableSpace.comap (fun ω : Ω₁ × (ℕ → ℝ) ↦ B₁ v ω.1) inferInstance := by
+  have : IsProbabilityMeasure (volume[|Set.Icc (0 : ℝ) 1]) :=
+    cond_isProbabilityMeasure_of_finite (by simp) (by simp)
+  set U : Measure (ℕ → ℝ) := Measure.infinitePi fun _ ↦ volume[|Set.Icc (0 : ℝ) 1]
+  have hBm' : ∀ t, Measurable fun ω : Ω₁ × (ℕ → ℝ) ↦ B₁ t ω.1 :=
+    fun t ↦ (hBm t).comp measurable_fst
+  have hVm : ∀ j, Measurable fun ω : Ω₁ × (ℕ → ℝ) ↦ ω.2 j :=
+    fun j ↦ (measurable_pi_apply j).comp measurable_snd
+  have hmap : (P₁.prod U).map Prod.snd = U := by simp
+  have hVlaw : ∀ j, (P₁.prod U).map (fun ω ↦ ω.2 j) = volume[|Set.Icc (0 : ℝ) 1] := fun j ↦ by
+    rw [show (fun ω : Ω₁ × (ℕ → ℝ) ↦ ω.2 j) = (fun f ↦ f j) ∘ Prod.snd from rfl,
+      ← Measure.map_map (measurable_pi_apply j) measurable_snd, hmap,
+      Measure.infinitePi_map_eval]
+  refine ⟨P₁.prod U, inferInstance, fun j ω ↦ ω.2 j,
+    { seq := fun u ↦ (⨆ j, MeasurableSpace.comap (fun ω : Ω₁ × (ℕ → ℝ) ↦ ω.2 j) inferInstance) ⊔
+        ⨆ v, ⨆ (_ : v ≤ u), MeasurableSpace.comap (fun ω : Ω₁ × (ℕ → ℝ) ↦ B₁ v ω.1) inferInstance
+      mono' := fun u w huw ↦ sup_le_sup_left
+        (iSup₂_le fun v hv ↦ le_iSup₂_of_le (f := fun v (_ : v ≤ w) ↦
+          MeasurableSpace.comap (fun ω : Ω₁ × (ℕ → ℝ) ↦ B₁ v ω.1) inferInstance) v
+          (hv.trans huw) le_rfl) _
+      le' := fun u ↦ sup_le (iSup_le fun j ↦ (hVm j).comap_le)
+        (iSup₂_le fun v _ ↦ (hBm' v).comap_le) },
+    ⟨fun I ↦ (hB.hasLaw I).comp measurePreserving_fst.hasLaw⟩, hBm', fun ω ↦ hBc ω.1, hVm,
+    fun j ↦ ⟨(hVm j).aemeasurable, hVlaw j⟩, ?_, ?_, fun u ↦ rfl⟩
+  · rw [iIndepFun_iff_map_fun_eq_infinitePi_map hVm]
+    simp_rw [hVlaw]
+    exact hmap
+  · exact (indepFun_prod (μ := P₁) (ν := U) (X := fun ω₁ t ↦ B₁ t ω₁) (Y := id)
+      (measurable_pi_iff.2 hBm) measurable_id).symm
+
+/-- The moments of `𝒩(0, 1)` that `lem:skor` asks of `ν̄`, and `∫ y⁴ ≥ 1`. -/
+lemma gaussianReal_moments :
+    ∫ y, y ∂gaussianReal 0 1 = 0 ∧ ∫ y, y ^ 2 ∂gaussianReal 0 1 = 1 ∧
+      Integrable (fun y ↦ y ^ 4) (gaussianReal 0 1) ∧ 1 ≤ ∫ y, y ^ 4 ∂gaussianReal 0 1 := by
+  have h0 : ∫ y, y ∂gaussianReal 0 1 = 0 := integral_id_gaussianReal
+  have h2 : ∫ y, y ^ 2 ∂gaussianReal 0 1 = 1 := by
+    have := variance_of_integral_eq_zero (X := fun y : ℝ ↦ y) (μ := gaussianReal 0 1)
+      aemeasurable_id' h0
+    rw [variance_fun_id_gaussianReal] at this
+    simpa using this.symm
+  have hint : ∀ n : ℕ, Integrable (fun y : ℝ ↦ y ^ n) (gaussianReal 0 1) := fun n ↦ by
+    simpa using integrable_pow_of_mem_interior_integrableExpSet (X := id)
+      (μ := gaussianReal 0 1) (by simp [integrableExpSet_id_gaussianReal]) n
+  refine ⟨h0, h2, hint 4, ?_⟩
+  have hmem : MemLp (fun y : ℝ ↦ y ^ 2) 2 (gaussianReal 0 1) :=
+    (memLp_two_iff_integrable_sq (by fun_prop)).2 (by simpa [← pow_mul] using hint 4)
+  have hv := variance_eq_sub hmem
+  have hnn := variance_nonneg (fun y : ℝ ↦ y ^ 2) (gaussianReal 0 1)
+  simp only [Pi.pow_apply, ← pow_mul, h2] at hv
+  norm_num at hv
+  linarith
+
+/-- `skorokhod_embedding`: `ν̄ = 𝒩(0, 1)`, and the setting on `Ω₁ × (ℕ → ℝ)` built from a
+Brownian motion `B₁` with continuous paths (`skorokhod_setting_of_brownian`). -/
+lemma skorokhod_embedding_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    (∫ y, y ∂gaussianReal 0 1 = 0 ∧ ∫ y, y ^ 2 ∂gaussianReal 0 1 = 1 ∧
+      Integrable (fun y ↦ y ^ 4) (gaussianReal 0 1)) ∧
+    ∃ (P : Measure (Ω₁ × (ℕ → ℝ))) (_ : IsProbabilityMeasure P) (V : ℕ → Ω₁ × (ℕ → ℝ) → ℝ)
+      (𝔅 : Filtration ℝ≥0 (inferInstance : MeasurableSpace (Ω₁ × (ℕ → ℝ)))),
+      IsPreBrownianReal (fun t ω ↦ B₁ t ω.1) P ∧
+      (∀ t, Measurable fun ω : Ω₁ × (ℕ → ℝ) ↦ B₁ t ω.1) ∧
+      (∀ ω : Ω₁ × (ℕ → ℝ), Continuous fun t ↦ B₁ t ω.1) ∧ (∀ j, Measurable (V j)) ∧
+      (∀ j, pdf.IsUniform (V j) (Set.Icc 0 1) P) ∧ iIndepFun V P ∧
+      IndepFun (fun ω j ↦ V j ω) (fun ω t ↦ B₁ t ω.1) P ∧
+      ∀ u, 𝔅 u = (⨆ j, MeasurableSpace.comap (V j) inferInstance) ⊔
+        ⨆ v, ⨆ (_ : v ≤ u),
+          MeasurableSpace.comap (fun ω : Ω₁ × (ℕ → ℝ) ↦ B₁ v ω.1) inferInstance :=
+  ⟨⟨gaussianReal_moments.1, gaussianReal_moments.2.1, gaussianReal_moments.2.2.1⟩,
+    skorokhod_setting_of_brownian hB hBm hBc⟩
+
+/-- `timechange_errors`: the setting of `skorokhod_embedding_satisfiable` and the deterministic
+times `ρ_j = j`, which have the properties that `lem:skor` asserts for `ν̄ = 𝒩(0, 1)`: stopping
+times of every filtration, i.i.d. pairs `(1, B(j + 1) - B(j))`, `B(1) ∼ 𝒩(0, 1)`, `E ρ_1 = 1` and
+`E ρ_1² = 1 ≤ v̄ = (5/3 + 2√(2/3)) ∫ y⁴ d𝒩(0, 1)`. -/
+lemma timechange_errors_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    ∃ (P : Measure (Ω₁ × (ℕ → ℝ))) (_ : IsProbabilityMeasure P) (V : ℕ → Ω₁ × (ℕ → ℝ) → ℝ)
+      (𝔅 : Filtration ℝ≥0 (inferInstance : MeasurableSpace (Ω₁ × (ℕ → ℝ))))
+      (ρ : ℕ → Ω₁ × (ℕ → ℝ) → WithTop ℝ≥0),
+      IsPreBrownianReal (fun t ω ↦ B₁ t ω.1) P ∧
+      (∀ t, Measurable fun ω : Ω₁ × (ℕ → ℝ) ↦ B₁ t ω.1) ∧
+      (∀ ω : Ω₁ × (ℕ → ℝ), Continuous fun t ↦ B₁ t ω.1) ∧ (∀ j, Measurable (V j)) ∧
+      (∀ j, pdf.IsUniform (V j) (Set.Icc 0 1) P) ∧ iIndepFun V P ∧
+      IndepFun (fun ω j ↦ V j ω) (fun ω t ↦ B₁ t ω.1) P ∧
+      (∀ u, 𝔅 u = (⨆ j, MeasurableSpace.comap (V j) inferInstance) ⊔
+        ⨆ v, ⨆ (_ : v ≤ u),
+          MeasurableSpace.comap (fun ω : Ω₁ × (ℕ → ℝ) ↦ B₁ v ω.1) inferInstance) ∧
+      (∀ j, IsStoppingTime 𝔅 (ρ j)) ∧
+      (∀ ω, ρ 0 ω = 0) ∧ (∀ j ω, ρ j ω ≤ ρ (j + 1) ω) ∧ (∀ j, ∀ᵐ ω ∂P, ρ j ω ≠ ⊤) ∧
+      iIndepFun (fun j ω ↦
+        (((ρ (j + 1) ω).untopA : ℝ) - ((ρ j ω).untopA : ℝ),
+          stoppedValue (fun t ω ↦ B₁ t ω.1) (ρ (j + 1)) ω -
+            stoppedValue (fun t ω ↦ B₁ t ω.1) (ρ j) ω)) P ∧
+      (∀ j, IdentDistrib
+        (fun ω ↦ (((ρ (j + 1) ω).untopA : ℝ) - ((ρ j ω).untopA : ℝ),
+          stoppedValue (fun t ω ↦ B₁ t ω.1) (ρ (j + 1)) ω -
+            stoppedValue (fun t ω ↦ B₁ t ω.1) (ρ j) ω))
+        (fun ω ↦ (((ρ 1 ω).untopA : ℝ) - ((ρ 0 ω).untopA : ℝ),
+          stoppedValue (fun t ω ↦ B₁ t ω.1) (ρ 1) ω -
+            stoppedValue (fun t ω ↦ B₁ t ω.1) (ρ 0) ω)) P P) ∧
+      HasLaw (stoppedValue (fun t ω ↦ B₁ t ω.1) (ρ 1)) (gaussianReal 0 1) P ∧
+      ∫⁻ ω, ((ρ 1 ω).untopA : ℝ≥0∞) ∂P = 1 ∧
+      ∫⁻ ω, ((ρ 1 ω).untopA : ℝ≥0∞) ^ 2 ∂P ≤
+        ENNReal.ofReal ((5 / 3 + 2 * Real.sqrt (2 / 3)) * ∫ y, y ^ 4 ∂gaussianReal 0 1) := by
+  obtain ⟨P, hP, V, 𝔅, hBP, hset⟩ := skorokhod_setting_of_brownian hB hBm hBc
+  set B : ℝ≥0 → Ω₁ × (ℕ → ℝ) → ℝ := fun t ω ↦ B₁ t ω.1 with hBdef
+  -- the increments `B(j + 1) - B(j)` are independent, with law `𝒩(0, 1)`
+  have hinc : iIndepFun (fun (j : ℕ) ω ↦ B ((j + 1 : ℕ) : ℝ≥0) ω - B (j : ℝ≥0) ω) P := by
+    simpa using hBP.hasIndepIncrements.nat (t := fun j : ℕ ↦ (j : ℝ≥0))
+      (fun i j hij ↦ by simpa using hij)
+  have hlaw : ∀ j : ℕ, HasLaw (fun ω ↦ B ((j + 1 : ℕ) : ℝ≥0) ω - B (j : ℝ≥0) ω)
+      (gaussianReal 0 1) P := fun j ↦ by
+    convert hBP.hasLaw_sub ((j + 1 : ℕ) : ℝ≥0) (j : ℝ≥0) using 2
+    rw [← NNReal.coe_inj, coe_nndist, Real.dist_eq]
+    push_cast
+    norm_num
+  have hpair : ∀ j : ℕ, (fun ω ↦ (((((j + 1 : ℕ) : ℝ≥0) : WithTop ℝ≥0).untopA : ℝ) -
+      (((j : ℝ≥0) : WithTop ℝ≥0).untopA : ℝ),
+      stoppedValue B (fun _ ↦ (((j + 1 : ℕ) : ℝ≥0) : WithTop ℝ≥0)) ω -
+        stoppedValue B (fun _ ↦ ((j : ℝ≥0) : WithTop ℝ≥0)) ω)) =
+      (fun x ↦ ((1 : ℝ), x)) ∘ fun ω ↦ B ((j + 1 : ℕ) : ℝ≥0) ω - B (j : ℝ≥0) ω := fun j ↦ by
+    ext ω
+    · simp only [WithTop.untopA, WithTop.untopD_coe, Function.comp_apply]
+      push_cast
+      ring
+    · rfl
+  refine ⟨P, hP, V, 𝔅, fun j _ ↦ ((j : ℝ≥0) : WithTop ℝ≥0), hBP, hset.1, hset.2.1, hset.2.2.1,
+    hset.2.2.2.1, hset.2.2.2.2.1, hset.2.2.2.2.2.1, hset.2.2.2.2.2.2,
+    fun j ↦ isStoppingTime_const 𝔅 (j : ℝ≥0), fun ω ↦ by simp,
+    fun j ω ↦ WithTop.coe_le_coe.2 (by simp), fun j ↦ ae_of_all _ fun ω ↦ WithTop.coe_ne_top,
+    ?_, fun j ↦ ?_, ?_, by simp, ?_⟩
+  · have h := hinc.comp (fun _ x ↦ ((1 : ℝ), x)) (fun _ ↦ by fun_prop)
+    convert h using 2 with j
+    exact hpair j
+  · have hid : IdentDistrib (fun ω ↦ B ((j + 1 : ℕ) : ℝ≥0) ω - B (j : ℝ≥0) ω)
+        (fun ω ↦ B ((0 + 1 : ℕ) : ℝ≥0) ω - B ((0 : ℕ) : ℝ≥0) ω) P P :=
+      ⟨(hlaw j).aemeasurable, (hlaw 0).aemeasurable, (hlaw j).map_eq.trans (hlaw 0).map_eq.symm⟩
+    convert hid.comp (u := fun x ↦ ((1 : ℝ), x)) (by fun_prop) using 1
+    · exact hpair j
+    · exact hpair 0
+  · convert hBP.hasLaw_eval 1 using 1
+    ext ω
+    simp [stoppedValue, WithTop.untopA]
+  · simp only [WithTop.untopA, WithTop.untopD_coe, Nat.cast_one, ENNReal.coe_one, one_pow,
+      lintegral_const, measure_univ, mul_one]
+    calc (1 : ℝ≥0∞) = ENNReal.ofReal 1 := by simp
+      _ ≤ _ := ENNReal.ofReal_le_ofReal (by
+        have := gaussianReal_moments.2.2.2
+        nlinarith [Real.sqrt_nonneg (2 / 3)])
+
+end Skorokhod
 
 end Incognita.P001
