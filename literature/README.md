@@ -55,7 +55,7 @@ each technique when the paper is refereed.
 
 | Column | Values |
 |---|---|
-| Metadata | `checked` (title, authors, venue, year and identifier compared with the publisher's or arXiv's page) or `unchecked` |
+| Metadata | `checked` (title, authors, venue, year and identifier compared with the publisher's or arXiv's page), `unchecked` (to be checked), `not found` (searched without result: when, and the queries tried; not searched again unless the entry changes) or `unpublished` (a manuscript not yet public, set by the owner: never searched until the owner sets it back to `unchecked`) |
 | Read | the parts read in the source (`abstract`, `Theorem 4.3`, `Sections 1-3`, `whole`), or `—` |
 | By, date | the model or person who read it, and when |
 
