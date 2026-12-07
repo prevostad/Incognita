@@ -247,3 +247,5 @@ Change of measure on one arm (Lemma 15.1, Theorem 14.2) for Theorem 16.2.
   (above): the Bernoulli row of Table 16.1 is that constant; Algorithm 6 is the 1-subgaussian version,
   of which `ucbF (1 / 4)` is the variant with variance proxy $1/4$. `catalogue/garden.md` cites Table 16.1
   likewise.
+
+Checked 2026-12-07 (bibliographer, against Theorem 16.2 above): the node `cite:LS-16.2` of P005 is Theorem 16.2 with $\mathcal M_1=\dots=\mathcal M_k=\mathcal D$; the sum is over the arms with $\Delta_i>0$, for which $d_{\inf}$ is defined.

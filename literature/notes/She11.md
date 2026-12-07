@@ -5,7 +5,7 @@
 | Work | I. Shevtsova, *On the absolute constants in the Berry–Esseen type inequalities for identically distributed summands*, arXiv preprint, 2011 |
 | Identifiers | arXiv 1111.6554 (v1, 28 Nov 2011, the only version; 7 pages; math.PR, MSC 60F05; no journal-ref) |
 | Read | arXiv v1 PDF: pp. 1–3 as page images (abstract, setting, (1), Theorems 1–2, Remarks 1–3, Corollary 1); the proofs through the text layer only |
-| By, date | Claude Opus 5.5 (owner's revision of P009), 2026-11-30 |
+| By, date | Claude Opus 5.5 (owner's revision of P009), 2026-11-30; second reading by Claude Opus 5.5 (bibliographer), 2026-12-07: arXiv v1 PDF, page images of pp. 1–3 (abstract, §1 with (1)–(2), Theorems 1–2, Remarks 1–3, Corollary 1): the quotations below agree word for word |
 
 The setting, (1), Theorems 1–2 and Corollary 1 are copied verbatim from the page images of pp. 1 and 3.
 
@@ -42,3 +42,7 @@ Shevtsova (2010) (§2, p. 3).
 mean $m$, variance $\sigma^2>0$ and third absolute central moment $\rho$, by applying it to $(Y_i-m)/\sigma$
 ($\beta_3=\rho/\sigma^3$); the left- and right-continuous versions have the same supremum since $\Phi$ is continuous.
 Used in `lem:mills` (failure probabilities of the restricted KL index).
+Checked 2026-12-07 (bibliographer): the node is equivalent to Corollary 1 (with $\le$ in place of the source's
+strict $<$, the supremum is unchanged because $\Phi$ is continuous); its use in the proof of `lem:mills`, the
+probability of an interval of length $1/\gamma$ bounded by the normal probability plus twice the error term,
+follows from it.

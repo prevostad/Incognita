@@ -5,7 +5,7 @@
 | Work | A. Garivier, P. Ménard, G. Stoltz, *Explore First, Exploit Next: The True Shape of Regret in Bandit Problems*, Mathematics of Operations Research 44(2), 2019 |
 | Identifiers | DOI 10.1287/moor.2017.0928, arXiv 1602.07182 (v1 23 Feb 2016, v2 17 Jun 2016, v3 13 Oct 2018, from the arXiv abs page) |
 | Read | abstract and introduction (arXiv v3); inequalities (6) and (11); arXiv v3 §2.1: (8), Remark 2, Lemma 1; Appendix A, Lemma 5. LaTeX source of arXiv:1602.07182v3 (the e-print, file `Bandit-lower-bounds-MOR-v3.tex`, in the INFORMS class with equations, theorems and definitions numbered through the paper): §1.1 (setting, strategies, $I_t$, $N_{\psi,a}(T)$, (1)); §1.2 ($\mathcal K_{\inf}$, (2)); §2 opening, (5)–(7), Remark 1; §2.1 (8), Remark 2, the proofs of the equality and of the inequality in (8), Lemma 1 and its proof; §2.2 Definition 1, Theorem 1 and its proof, (10)–(11); Appendix A, Lemma 5 and (the classical) Pinsker's inequality; the `.bbl` entries of the works credited in §1.2 and §2.1; Appendix B.1 (theorem, proof, and the paragraph after it) in the ar5iv rendering of arXiv:1602.07182 (labelled "Theorem B.1" there; that it is Theorem 6 in the PDF of v3 is not checked). Not read: §3–§4 in full, conclusion, the published MOR version |
-| By, date | an agent for the owner (inequalities (6), (11)), 2026-10-31; Claude (abstract, introduction), 2026-11-13; Claude Opus 5.5 (role revise, P000: arXiv v3, (8), Lemma 1, Remark 2, Lemma 5 of Appendix A), 2026-11-14; Claude Opus 5.5 (role bibliographer: the v3 LaTeX source, exact statements of (5), (6), (10), (11), Definition 1, Theorem 1), 2026-11-15; Claude Opus 5.5 (revise, P001: Appendix B.1), 2026-11-15 |
+| By, date | an agent for the owner (inequalities (6), (11)), 2026-10-31; Claude (abstract, introduction), 2026-11-13; Claude Opus 5.5 (role revise, P000: arXiv v3, (8), Lemma 1, Remark 2, Lemma 5 of Appendix A), 2026-11-14; Claude Opus 5.5 (role bibliographer: the v3 LaTeX source, exact statements of (5), (6), (10), (11), Definition 1, Theorem 1), 2026-11-15; Claude Opus 5.5 (revise, P001: Appendix B.1), 2026-11-15; Claude Opus 5.5 (bibliographer: arXiv v3 PDF, page images of pp. 15–17, §4 opening, Definition 5, §4.1 (15)–(18), Theorem 5, Remark 3), 2026-12-07 |
 
 ## Results
 
@@ -85,6 +85,11 @@ INFORMS page refused access, 403). The page images were not viewed: no page numb
   in the source: it follows from (11) by dropping $(1-p)\ln\frac1{1-q}$ instead, which is also
   nonnegative for $q\in[0,1]$ but is not marked so in (11). It is (10)'s inequality with $(p,q)$
   replaced by $(1-p,1-q)$ (kl is invariant under this swap).
+  **Correction (bibliographer, 2026-12-07).** The form $\mathrm{kl}(p,q)\ge p\ln(1/q)-\ln2$ *is* printed
+  in the source, though not at (11): §4.1 (p. 16 of the arXiv v3 PDF, page image) adapts (6) and (10)
+  "by using this time" $Z=\frac1T\sum_{a^\star\in\mathcal A^\star(\underline\nu)}N_{\psi,a^\star}(T)$ "and
+  $\mathrm{kl}(p,q)\geqslant p\ln(1/q)-\ln2$, see (11)." So "(11)" read as the place the source points to
+  for this inequality is right; (11) itself remains an identity. See §4.1 below.
 - Rest of the proof of Theorem 1: uniform fast convergence on $\underline\nu'$ gives
   $T-\mathbb E_{\underline\nu'}[N_{\psi,a}(T)]\le T^\alpha$ for $T$ large, hence the liminf of
   $\frac1{\ln T}\ln\frac{T}{T-\mathbb E_{\underline\nu'}[N_{\psi,a}(T)]}$ is at least $1-\alpha$; on
@@ -136,6 +141,58 @@ INFORMS page refused access, 403). The page images were not viewed: no page numb
   where $G_{\mu^\star}=\max\{\ddot g(x):\mu^\star\le x\le\mu^\star+B_{\mu^\star}\}$." Here (20): $\mathrm{KL}(\nu_\mu,\nu_{\mu'})=g(\mu)-g(\mu')-(\mu-\mu')\dot g(\mu')$, and (22):
   $B_{\mu^\star}=\min\{\frac{M-\mu^\star}2,1\}$. Example 1 (Poisson): $G_{\mu^\star}=1/\mu^\star$.
 
+### §4 opening, Definition 5, §4.1 (15)–(18), Theorem 5 and Remark 3, pp. 15–17 (page images of the arXiv v3 PDF, stamp "arXiv:1602.07182v3 [math.ST] 13 Oct 2018", header "Mathematics of Operations Research DOI: 10.1287/moor.2017.0928 © 2018 INFORMS"; read 2026-12-07 by Claude Opus 5.5, bibliographer)
+
+Displays retyped from the page images; $\geqslant$/$\leqslant$ as printed; $\underline\nu$ is the
+underlined $\nu$, $\underline\Delta$ the underlined $\Delta$.
+
+- **§4 opening (p. 15).** "We restrict our attention to well-behaved models and uniformly super-fast
+  convergent strategies. For a given model $\mathcal D$, we denote by $E(\mathcal D)$ the interior of the set of
+  all expectations of distributions in $\mathcal D$. That a model is well-behaved means that the function
+  $\mathcal K_{\inf}$ is locally Lipschitz continuous in its second variable, as is made formal in the following
+  definition."
+- **Definition 5 (p. 15), verbatim.** "A model $\mathcal D$ is well behaved if there exist two functions
+  $\varepsilon_{\mathcal D}:E(\mathcal D)\to(0,+\infty)$ and $\omega_{\mathcal D}:\mathcal D\times E(\mathcal D)\to(0,+\infty)$ such that for all
+  distributions $\nu_a\in\mathcal D$ and all $x\in E(\mathcal D)$ with $x>E(\nu_a)$,
+  $$\forall\varepsilon<\varepsilon_{\mathcal D}(x),\qquad\mathcal K_{\inf}(\nu_a,x+\varepsilon,\mathcal D)\leqslant\mathcal K_{\inf}(\nu_a,x,\mathcal D)+\varepsilon\,\omega_{\mathcal D}(\nu_a,x)\,."$$
+  The text after it (pp. 15–16): the examples of §4.2 have such a linear difference; they include
+  regular exponential families and all distributions with a common bounded support (with or without
+  finite support). (Definition 6 is quoted above, under "Definitions 2–4, 6 and 7".)
+- **§4.1 (p. 16), (15).** For a fixed uniformly super-fast convergent $\psi$, with
+  $Z=\frac1T\sum_{a^\star\in\mathcal A^\star(\underline\nu)}N_{\psi,a^\star}(T)$ and
+  $\mathrm{kl}(p,q)\geqslant p\ln(1/q)-\ln2$ ("see (11)"): "For all bandit problems $\underline\nu'$ that only
+  differ from $\underline\nu$ as far a suboptimal arm $a$ is concerned, whose distribution of payoffs
+  $\nu'_a\in\mathcal D$ is such that $\mu'_a=E(\nu'_a)>\mu^\star$, we get
+  $$\mathbb E_{\underline\nu}\big[N_{\psi,a}(T)\big]\geqslant\frac1{\mathrm{KL}(\nu_a,\nu'_a)}\Big(\mathbb E_{\underline\nu}[Z]\ln\frac1{\mathbb E_{\underline\nu'}[Z]}-\ln2\Big)\,.\qquad(15)"$$
+  The gap $\underline\Delta=\mu'_a-\mu^\star\geqslant\varepsilon$; uniform super-fast convergence bounds
+  $\mathbb E_{\underline\nu}[Z]\geqslant1-\frac1T\big(C_{\psi,\mathcal D}\sum_{a\notin\mathcal A^\star(\underline\nu)}\frac1{\Delta_a^2}\ln T\big)$ and (p. 17)
+  $\mathbb E_{\underline\nu'}[Z]\leqslant\frac{A^\star_{\underline\nu}C_{\psi,\mathcal D}}{\underline\Delta^2}\frac{\ln T}T$.
+- **(16), (17) (p. 17).** "$H(\underline\nu)=\sum_{a\notin\mathcal A^\star(\underline\nu)}\frac1{\Delta_a^2}$" (16), and
+  $$\mathbb E_{\underline\nu}\big[N_{\psi,a}(T)\big]\geqslant\frac1{\mathcal K_{\inf}(\nu_a,\mu^\star+\varepsilon,\mathcal D)}\Big(1-C_{\psi,\mathcal D}H(\underline\nu)\frac{\ln T}T\Big)\ln\frac{T\varepsilon^2}{A^\star_{\underline\nu}C_{\psi,\mathcal D}\ln T}-\frac{\ln2}{\mathcal K_{\inf}(\nu_a,\mu^\star+\varepsilon,\mathcal D)}\,.\qquad(17)$$
+  "The obtained bound holds for all $T\geqslant2$ […]; however, for small values of $T$, it might be
+  negative, thus useless." Then Definition 5 and $1/(1+x)\geqslant1-x$ give, for $\varepsilon<\varepsilon_{\mathcal D}(\mu^\star)$,
+  $\frac1{\mathcal K_{\inf}(\nu_a,\mu^\star+\varepsilon,\mathcal D)}\geqslant\frac1{\mathcal K_{\inf}(\nu_a,\mu^\star,\mathcal D)}\big(1-\varepsilon\frac{\omega_{\mathcal D}(\nu_a,\mu^\star)}{\mathcal K_{\inf}(\nu_a,\mu^\star,\mathcal D)}\big)$;
+  "Now, we set $\varepsilon=\varepsilon_T=(\ln T)^{-4}$. Many other choices would have been possible"; then
+  $(1-a)(1-b)(1-c)\geqslant1-(a+b+c)$ for $a,b,c\in[0,1]$ and $A^\star_{\underline\nu}\leqslant K$.
+- **Theorem 5 (p. 17), verbatim.** "For all uniformly super-fast convergent strategies $\psi$ on
+  well-behaved models $\mathcal D$, for all bandit problems $\underline\nu$ in $\mathcal D$, for all suboptimal arms $a$,
+  $$\mathbb E_{\underline\nu}\big[N_{\psi,a}(T)\big]\geqslant\frac{\ln T}{\mathcal K_{\inf}(\nu_a,\mu^\star,\mathcal D)}\big(1-(a_T+b_T+c_T)\big)-\frac{\ln2}{\mathcal K_{\inf}(\nu_a,\mu^\star,\mathcal D)}\,,\qquad(18)$$
+  for all $T\geqslant2$ large enough so that $(\ln T)^{-4}<\varepsilon_{\mathcal D}(\mu^\star)$ and
+  $$a_T=\frac{\omega_{\mathcal D}(\nu_a,\mu^\star)}{\mathcal K_{\inf}(\nu_a,\mu^\star,\mathcal D)}(\ln T)^{-4}\,,\qquad b_T=C_{\psi,\mathcal D}H(\underline\nu)\frac{\ln T}T\,,\qquad c_T=\frac{\ln\big(K\,C_{\psi,\mathcal D}(\ln T)^9\big)}{\ln T}\,,$$
+  are all smaller than 1, where $H(\underline\nu)$ was defined in (16)."
+- **Remark 3 (p. 17), verbatim.** "We have $(a_T+b_T+c_T)\ln T=\mathrm O\big(\ln(\ln T)\big)$. The non-asymptotic
+  bound (18) is therefore of the form
+  $$\mathbb E_{\underline\nu}\big[N_{\psi,a}(T)\big]\geqslant\frac{\ln T}{\mathcal K_{\inf}(\nu_a,\mu^\star,\mathcal D)}-\mathrm O\big(\ln(\ln T)\big)\,."$$
+  The paragraph after it credits Honda and Takemura (their reference [17], Theorem 5) with a
+  second-order term of order $-\ln(\ln T)$ in an upper bound for bounded supports, and says the lower
+  bound "thus shows the optimality of the order of magnitude of this second-order term".
+- **Consequence used by P009 (our computation, not printed).** $c_T\ln T=\ln(KC_{\psi,\mathcal D})+9\ln\ln T$,
+  $a_T\ln T=\frac{\omega_{\mathcal D}}{\mathcal K_{\inf}}(\ln T)^{-3}\to0$ and $b_T\ln T=C_{\psi,\mathcal D}H(\underline\nu)\frac{(\ln T)^2}T\to0$, so (18) reads
+  $\mathbb E_{\underline\nu}[N_{\psi,a}(T)]\geqslant\frac{\ln T-9\ln\ln T-\ln(KC_{\psi,\mathcal D})-o(1)-\ln2}{\mathcal K_{\inf}(\nu_a,\mu^\star,\mathcal D)}$ for $T$
+  large, the $o(1)$ depending on the instance. The coefficient $9$ comes from the choice
+  $\varepsilon_T=(\ln T)^{-4}$ ($\ln(1/\varepsilon_T^2)=8\ln\ln T$, plus one $\ln\ln T$ from $\ln T$ in the
+  denominator of (17)).
+
 ## Techniques
 
 - Change of measure written as a single inequality (6): the chain rule for KL along the history
@@ -162,7 +219,10 @@ inequality; Appendix B.1 as the closest known proof). Paper
 `papers/P002-transfer-drift-between-laws/`: nodes `cite:GMS19-6` ((6)) and `cite:GMS19-11` ((11)),
 used in the proof of `prop:lower`; its node `cite:GMS19-11` states the inequality
 $\mathrm{kl}(p,q)\ge p\log(1/q)-\log2$, which is a consequence of (11), not its statement (see
-(11) above). Paper `papers/P007-stochastic-setting/` (the setting paper of StochasticBandits): node
+(11) above); the source prints that inequality in §4.1 (p. 16) with "see (11)". Paper
+`papers/P009-regret-beyond-log/`: Theorem 5 (Section 2, the comparison table, Section 6 before
+`thm:sc`, where the display is the consequence computed under Theorem 5 above) and Definition 6
+(`def:sc`). Paper `papers/P007-stochastic-setting/` (the setting paper of StochasticBandits): node
 `cite:GMS19-thm1` (Theorem 1, restricted to instances of $\mathcal D^\alpha$, used in `cor:lower`; its earlier node `cite:GMS19-lem1` was removed in revision round 2,
 2026-11-17, when the bound $\mathcal K_{\inf}\ge\mathrm{kl}$ became a citation of P006 `prop:kinf`);
 Definitions 1, 2 and 6 restated as `def:ufc` and `def:smarter` (on arbitrary sets of instances).
