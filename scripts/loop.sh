@@ -179,7 +179,7 @@ task_budget() {  # role: seconds a task of this role may take now (0 if it does 
 T_ROLE="" T_TARGET="" T_HEAD="" T_NOTE="" T_BUDGET=0
 pick() {  # role target head note: select this task if allowed and it fits before the deadline
   local b
-  # Near the weekly cap (usage_gate), only short tasks: reviews, referees, bibliographer, garden.
+  # Near the weekly cap (usage_gate), only short tasks: the reviews and the referees (short_role).
   [ "$CAP_SHORT_ONLY" = 1 ] && ! short_role "$1" && return 1
   can_try "$1" "$2" "$3" || return 1
   b=$(task_budget "$1")
@@ -1011,16 +1011,18 @@ choose_task() {
       pick propose-roadmap "$r" "" "$(propose_note "The roadmap $r has no free item (direction, known result or candidate direction).")" && return 0
     done
   fi
-  # 10. write-paper, below INCOGNITA_PAPERS_IN_REVIEW papers in review per roadmap.
+  # 10. write-paper, below INCOGNITA_PAPERS_IN_REVIEW papers in review per roadmap (the only limit:
+  #     the second one, 6 papers when nothing else was ready, is gone; owner, 2026-12-07).
   pick_write_paper "$INCOGNITA_PAPERS_IN_REVIEW" && return 0
   # 11. propose-roadmap every INCOGNITA_PROPOSE_EVERY nights (0, the default: never).
   if ! is_busy propose-roadmap "*" && propose_due; then
     pick propose-roadmap - "" "$(propose_note "Periodic proposal (every $INCOGNITA_PROPOSE_EVERY nights).")" && return 0
   fi
-  # 12. Fallback: write-paper up to INCOGNITA_PAPERS_MAX, then garden, then bibliographer.
-  pick_write_paper "$INCOGNITA_PAPERS_MAX" && return 0
-  if ! is_busy garden "*" && has_material; then pick garden - "" "Fallback gardening pass." && return 0; fi
-  if ! is_busy bibliographer "*"; then pick bibliographer - "" "Fallback bibliography pass." && return 0; fi
+  # Nothing to do: the loop sleeps INCOGNITA_IDLE_SLEEP and looks again (owner, 2026-12-07). No
+  # fallback task: garden and bibliographer run when a paper waits for them (3b, 8) and in the
+  # rotation (4). An untargeted pass always finds something to do (garden logs every pass; a
+  # bibliographer searched an unpublished manuscript eight times) and cost up to 13 $ while Lean
+  # pull requests waited for CI.
   return 1
 }
 

@@ -296,8 +296,8 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    `INCOGNITA_PAPERS_IN_REVIEW` papers in review (1 while the roadmap's `definitions` paper is not
    on `main`) and fewer than `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` accepted papers not verified;
    `propose-roadmap -` every `INCOGNITA_PROPOSE_EVERY` nights if the owner sets it (0, the default:
-   never; counted from the first night); fallback: `write-paper` up to `INCOGNITA_PAPERS_MAX`, `garden`,
-   `bibliographer`; else sleep `INCOGNITA_IDLE_SLEEP` and look again. At most one proposal at a time;
+   never; counted from the first night); else sleep `INCOGNITA_IDLE_SLEEP` and look again (no fallback
+   task: never a `garden` or `bibliographer` without a target). At most one proposal at a time;
    when `INCOGNITA_ROADMAPS_WAITING_MAX` approved roadmaps wait for the owner's review of their
    KNOWN.md, the task asks for an extension only.
 7. Quota. **Weekly cap** (`INCOGNITA_WEEKLY_CAP`, set by `scripts/start-night.sh`): before every
@@ -305,8 +305,8 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    Usage) (`usage_gate` in `scripts/lib.sh`; at most `INCOGNITA_USAGE_TTL` = 5 min old, always new
    after a task). Weekly usage at the cap or above: no task starts any more and the night stops
    (`loop.sh` exits 6; report, token removed). Within `INCOGNITA_CAP_MARGIN` (3) points of the cap:
-   only short tasks start (the reviews, both referees, `bibliographer`, `garden`; never
-   `write-paper`, `prove`, `revise`, `formalize-statements`, `fix-pr`, `propose-roadmap`), else the
+   only short tasks start (the reviews and both referees; never `write-paper`, `prove`, `revise`,
+   `formalize-statements`, `fix-pr`, `propose-roadmap`, `bibliographer`, `garden`), else the
    loop idles. Five-hour window exhausted: wait until its reset. Usage unreadable: with a cap, wait
    10 min and read again; without one, the task starts (logged). The usage is read from the endpoint
    of the Tau Ceti pacer (`https://api.anthropic.com/api/oauth/usage`, fields `limits[]` of kind
@@ -494,7 +494,7 @@ report in `scripts/test-lib.sh` (fake `gh`).
 | `INCOGNITA_DEADLINE` | (required by night.sh) | `HH:MM`, server time (UTC): no task starts if it cannot end before; start-night.sh sets it from the end in Paris time |
 | `INCOGNITA_DEADLINE_EPOCH` | unset | the exact end (seconds since 1970), wins over `INCOGNITA_DEADLINE`; set by start-night.sh |
 | `INCOGNITA_WEEKLY_CAP` | unset | weekly usage of the subscription (percent, as on claude.ai, Settings, Usage) at which no task starts and the night stops; empty: no cap; set by start-night.sh |
-| `INCOGNITA_CAP_MARGIN` | `3` | within this many points of the cap, only short tasks (reviews, referees, bibliographer, garden) |
+| `INCOGNITA_CAP_MARGIN` | `3` | within this many points of the cap, only short tasks (reviews, referees) |
 | `INCOGNITA_USAGE_TTL` | `300` s | how long a reading of the usage serves between two tasks (a new one after every task) |
 | `INCOGNITA_USAGE_URL`, `INCOGNITA_TAUCETI_BIN`, `INCOGNITA_TAUCETI_CONF` | the endpoint of the Tau Ceti pacer, `tauceti` in PATH, LMLExplore's `tauceti.toml` | where the usage is read (tests point them at fakes) |
 | `INCOGNITA_PACE` | unset | `0:100` (always, the owner's rule; start-night.sh sets it): no pacing; `off`; else a Tau Ceti pace curve |
@@ -512,7 +512,7 @@ report in `scripts/test-lib.sh` (fake `gh`).
 | `INCOGNITA_VETO_NIGHTS` | `2` | nights of veto window before a proposal inside an existing domain is approved |
 | `INCOGNITA_PROPOSE_EVERY` | `0` | nights between two periodic roadmap proposals; `0` (the default for the first nights): never (proposals of exhausted roadmaps still happen) |
 | `INCOGNITA_ROADMAPS_WAITING_MAX` | `2` | approved roadmaps whose KNOWN.md the owner has not reviewed, beyond which only extensions are proposed |
-| `INCOGNITA_PAPERS_IN_REVIEW` / `_PAPERS_MAX` | `3` / `6` | papers in open PRs per roadmap (normal / fallback) |
+| `INCOGNITA_PAPERS_IN_REVIEW` | `3` | papers in open PRs per roadmap |
 | `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` | `1` | `write-paper` runs in a roadmap only while it has fewer accepted papers (setting papers excepted) not Lean-verified than this (D5); `1` (owner, 2026-11-17): formalise everything accepted before writing a new paper |
 | `INCOGNITA_MAX_FAILS` | `2` | failed attempts (and sessions without a commit, or stopped after pushing) per role and target per night; sessions cut by a quota, the weekly cap or the deadline do not count |
 | `INCOGNITA_FIX_LIMIT`, `INCOGNITA_REVISION_ROUNDS` | `10`, `4` | fix rounds of a non-paper PR (statements, proofs, literature…), then `needs-human` (`3` until 2026-11-17: a Lean pull request often needs several review rounds); revision rounds of a paper, then `rejected`. Sessions cut by a quota, the weekly cap or the deadline count for neither |
@@ -524,7 +524,7 @@ report in `scripts/test-lib.sh` (fake `gh`).
 | `INCOGNITA_DRAFT_ROUNDS_NIGHT` | `2` | continuation rounds of one paper draft per night (cut sessions aside): one draft never takes the whole night |
 | `INCOGNITA_PARK_AFTER` | `4` | failures of a role on a paper or a pull request, all nights, before it is parked (listed in the night report); a roadmap or `-` is never parked |
 | `INCOGNITA_ROTATION_EVERY` | `20` | one `garden`/`bibliographer` task every n tasks (1 `garden` every 40 tasks) |
-| `INCOGNITA_IDLE_SLEEP` | `1200` s | sleep when nothing can be done |
+| `INCOGNITA_IDLE_SLEEP` | `300` s | sleep when nothing can be done |
 | `INCOGNITA_DRY_RUN` | `0` | `1`: one pass, prints the task, changes nothing |
 | `INCOGNITA_LIBRARY_INDEX_BYTES` | `1000000` | size cap of `.agents/library-index.md` (the library index, above) |
 | `INCOGNITA_PRIVATE_KNOWN` | unset | a directory outside the repository with `<Roadmap>.md` files of private KNOWN entries, given to the sessions of that roadmap as `.agents/known-private.md` |

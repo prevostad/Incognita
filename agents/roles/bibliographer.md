@@ -26,7 +26,8 @@ or none: then choose below), `literature/` (`README.md`,
    authors, venue, year, volume, pages and identifiers with the publisher's page or arXiv; fix
    `bibliography.json` and the metadata fields of every `refs.bib` using the key (never the key);
    set the metadata to `checked` in `index.md` (by whom, when, which page). A work that cannot be
-   found: say so in `index.md` and under Not done.
+   found: set its metadata to `not found` (when, and the queries tried) and say so under Not done.
+   Never search again a key marked `not found` or `unpublished` (`literature/README.md`).
 3. **Attribution audit of a verified result**: an internal paper (`kind = "internal"`) whose frozen
    statements are all proved (each has a proof marker in `catalogue/results/`, statements superseded
    by a resolved correction aside), with no `catalogue/attribution/<prefix>.md` yet. Novelty is
@@ -42,6 +43,9 @@ or none: then choose below), `literature/` (`README.md`,
       frozen statement (`new`, `rediscovery of [KEY, part]`, `known: [KEY, part]`), the technique
       table, every query with its date, and the disagreements with the referee. If a result is
       known, add an `Ask-owner:` line to the summary.
+
+If none of the three applies, change nothing and commit nothing: say so in `.agents/summary.md`
+and stop.
 
 ## Rules
 

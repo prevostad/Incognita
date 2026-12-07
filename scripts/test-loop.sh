@@ -70,6 +70,24 @@ world() {
   git clone -q "$t/origin.git" "$t/repo"
   echo '[]' > "$FAKE/prs.json"
 }
+# free_items: BB gets directions D2-D5 too, so that it is not exhausted (scripts/certify.py items --free).
+free_items() {
+  on_main roadmaps/BB/ROADMAP.md "$(printf '# Roadmap
+
+| | |
+|---|---|
+| Status | **approved** (2026-11-14) |
+| Domain | `bandits` |
+
+## Open directions
+
+- **D1. One.** Text.
+- **D2. Two.** Text.
+- **D3. Three.** Text.
+- **D4. Four.** Text.
+- **D5. Five.** Text.
+')"
+}
 # pr <number> <role> <target> [draft]: a PR adding a paper (write-paper) or a file, head in refs/pull/N/head
 pr() {
   local n=$1 role=$2 target=$3 draft=${4:-false} sha
@@ -154,7 +172,8 @@ pass "an approved, reviewed roadmap gets a paper" "== task: write-paper BB"
 pass "task.md gives the number of the new paper" 'a new directory `papers/P000-<slug>/`'
 pass "task.md gives the roadmap and its KNOWN.md" 'KNOWN.md: `roadmaps/BB/KNOWN.md`'
 world "Reviewed by owner: no (draft)"
-pass "KNOWN not reviewed: no paper, fallback bibliographer" "== task: bibliographer -"
+pass "KNOWN not reviewed: no paper, nothing to do: the loop sleeps (no bibliographer without a target)" "dry run: one pass done (rc 10)"
+nopass "nothing to do: no fallback bibliographer (owner, 2026-12-07)" "== task: bibliographer"
 on_main catalogue/results/P001-x.toml "$(printf 'paper = "P001-x"
 label = "thm:main"
 status = "proved"
@@ -188,6 +207,20 @@ h=$(pr 42 write-paper BB)
 check 42 "Build and check" IN_PROGRESS
 nopass "no definitions paper on main: one paper in review at a time" "== task: write-paper BB"
 unset INCOGNITA_ACCEPTED_UNVERIFIED_MAX
+# The incident of 2026-12-07 (AMELIORATIONS piste 35, #221 and #226): writing blocked by an accepted
+# paper not verified, its statements pull request waiting for CI, nothing else ready: the loop used
+# to start an untargeted bibliographer; it now sleeps and looks again.
+world "Reviewed by owner: 2026-11-14" P000-setting definitions
+free_items
+on_main Statements/P000/defs.lock x
+on_main papers/P001-x/META.toml "$(printf 'roadmap = "BB"
+kind = "internal"
+directions = ["D1"]
+')"
+h=$(prx 47 formalize-statements P001-x 'mkdir -p Statements/P001; echo s > Statements/P001/a.lean')
+check 47 "Build and check" IN_PROGRESS
+pass "Lean pull request waiting for CI, writing blocked: the loop sleeps" "dry run: one pass done (rc 10)"
+nopass "Lean pull request waiting for CI, writing blocked: no fallback bibliographer" "== task: bibliographer"
 world "Reviewed by owner: 2026-11-14"
 h=$(pr 5 write-paper BB)
 pass "a new paper PR goes to referee-scope" "== task: referee-scope 5"
@@ -669,7 +702,8 @@ echo 50 > "$FAKE/weekly"
 pass "weekly usage far from the cap: any task" "== task: write-paper BB"
 echo 86 > "$FAKE/weekly"
 nopass "within 3 points of the cap: no long task" "== task: write-paper BB"
-pass "within 3 points of the cap: a short task instead" "== task: bibliographer -"
+pass "within 3 points of the cap, only long tasks ready: the loop sleeps" "dry run: one pass done (rc 10)"
+nopass "within 3 points of the cap: no bibliographer (a long session)" "== task: bibliographer"
 h=$(pr 61 write-paper BB)
 pass "within 3 points of the cap: the referees still work" "== task: referee-scope 61"
 echo 88 > "$FAKE/weekly"
@@ -701,6 +735,32 @@ nopass "failed re-check on current tree (no fix since): no garden loop" "== task
 on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-20 | m | P001 | back-translation | failed: SC1 | %s |\n| 2026-11-30 | m | P001 | back-translation | confirmed: ok | %s |\n' "$fail_sha" "$same_sha")"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 nopass "confirmed re-check: no priority garden" "== task: garden -"
+# The incident of 2026-12-07 as on main that day: a Lean-verified paper (something to garden), another
+# accepted paper not verified (writing blocked), its statements pull request waiting for CI, nothing
+# else ready: no untargeted garden or bibliographer, the loop sleeps (owner, 2026-12-07).
+free_items
+on_main catalogue/attribution/P001.md x
+on_main papers/P002-b/META.toml "$(meta 1 '[]')"
+h=$(prx 48 formalize-statements P002-b 'mkdir -p Statements/P002; echo s > Statements/P002/b.lean')
+check 48 "Build and check" IN_PROGRESS
+printf 'P001 a proved
+P001 a_v2 proved
+' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+pass "Lean-verified paper on main, writing blocked, Lean PR waiting for CI: the loop sleeps" "dry run: one pass done (rc 10)"
+nopass "Lean-verified paper on main, nothing ready: no fallback garden" "== task: garden"
+nopass "Lean-verified paper on main, nothing ready: no fallback bibliographer" "== task: bibliographer"
+# One limit of papers in review (owner, 2026-12-07): 3 per roadmap, then the loop sleeps; the second
+# limit (6 when nothing else was ready, INCOGNITA_PAPERS_MAX) is gone.
+world "Reviewed by owner: 2026-11-14" P000-setting definitions
+free_items
+on_main Statements/P000/defs.lock x
+export INCOGNITA_ACCEPTED_UNVERIFIED_MAX=9
+for n in 51 52; do h=$(pr $n write-paper BB); check $n "Build and check" IN_PROGRESS; done
+pass "two papers in review: a third one" "== task: write-paper BB"
+h=$(pr 53 write-paper BB); check 53 "Build and check" IN_PROGRESS
+nopass "three papers in review: no fourth one, even with nothing else to do" "== task: write-paper BB"
+pass "three papers in review and nothing else ready: the loop sleeps" "dry run: one pass done (rc 10)"
+unset INCOGNITA_ACCEPTED_UNVERIFIED_MAX
 
 # Automerge: formalize-statements may add definitions (reviewed by review-statements), while prove
 # adding a definition still waits for the owner; prove adding an erratum auto-merges (`corrections`).
