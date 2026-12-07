@@ -21,8 +21,10 @@
         corrections), and, for each new or changed paper.tex, no KNOWN id (K12) in its prose
         (outside comments, mathematics and \\extends: a heuristic), no "(to be checked)", and a
         DOSSIER.md (AGENTS.md 5.2; errors name the line).
-    certify.py [--repo DIR] items ROADMAP [--free]
-        Items of a roadmap (D, F, C): "<id> open|closed|covered|dropped <detail>".
+    certify.py [--repo DIR] items ROADMAP [--free] [--prs FILE]
+        Items of a roadmap (D, F, C): "<id> open|closed|covered|dropped <detail>". --prs: also the
+        pull requests of FILE (lines "open|rejected|set-aside <number> <head sha>"): "taken #N",
+        "covered #N rejected", "covered #N set-aside" (AGENTS.md 4.1).
     certify.py [--repo DIR] items-hash ROADMAP
     certify.py [--repo DIR] dependants
         "<P> <n>": papers depending on each paper (formalisation priority).
@@ -81,6 +83,7 @@ KEY_COMMANDS = ("extends", "label", "ref", "eqref", "cref", "Cref", "autoref", "
 ITEM_RE = re.compile(r"^\s*- \*\*([DF]\d+)\.")
 CLOSED_RE = re.compile(r"(?i)\b(pending owner decision|on hold)\b|(?<![\w-])closed(?![\w-])")
 ENTRY_RE = re.compile(r"^## (E|SC|C)(\d+)\b")
+PR_LINE = re.compile(r"^(open|rejected|set-aside) ([0-9]+) ([0-9a-f]{40})$")
 STATUS_LINE = re.compile(r"^\| Status \| \*\*([a-z]+)\*\*")
 ROADMAP_NAME = re.compile(r"^[A-Z][A-Za-z0-9]+$")
 # A frozen statement named in an errata or correction entry: (prefix, short name).
@@ -1330,8 +1333,49 @@ def extensions(tree, r):
     return sorted(out)
 
 
-def items(tree, r):
-    """[(id, state, detail)]: state open, closed, covered (detail: the papers), dropped."""
+def read_prs(path):
+    """[(state, number, head)] of a file of lines "open|rejected|set-aside <number> <head sha>"."""
+    out = []
+    with open(path, encoding="utf-8") as f:
+        for k, line in enumerate(f, 1):
+            if not line.strip():
+                continue
+            m = PR_LINE.match(line.strip())
+            if not m:
+                raise Fail("%s:%d: not a line \"open|rejected|set-aside <number> <head sha>\"" % (path, k))
+            out.append((m.group(1), int(m.group(2)), m.group(3)))
+    return out
+
+
+def pr_papers(tree, prs, r):
+    """[(state, number, paper)]: the papers of the roadmap r at the head of each pull request that
+    are not on main (tree): a pull request that revises a paper of main serves no new item. A
+    META.toml that cannot be read is skipped with a warning (one broken head never stops the
+    writers of a roadmap)."""
+    on_main = set(tree.ls("papers"))
+    out = []
+    for state, n, sha in prs:
+        head = Tree(tree.repo, sha)
+        if head.git("cat-file", "-t", sha, check=False).strip() != "commit":
+            raise Fail("pull request #%d: %s is not a commit of the repository" % (n, sha))
+        for d in head.ls("papers"):
+            if d in on_main or not PAPER_DIR.match(d) or not head.exists("papers/%s/META.toml" % d):
+                continue
+            try:
+                p = Paper(head, d)
+            except Fail as e:
+                print("warning: pull request #%d: %s; its items are not counted" % (n, e), file=sys.stderr)
+                continue
+            if p.roadmap == r and isinstance(p.directions, list):
+                out.append((state, n, p))
+    return out
+
+
+def items(tree, r, prs=None):
+    """[(id, state, detail)]: state open, closed, covered (detail: the papers), dropped. With prs
+    (read_prs), the pull requests too (AGENTS.md 4.1): taken (detail "#N": an open pull request
+    serves it), covered ("#N rejected" or "#N set-aside": a rejected paper or a set-aside draft
+    serves this D or C item). Without prs, main only."""
     if not ROADMAP_NAME.match(r or ""):
         raise Fail("bad roadmap name %r" % r)
     text = tree.read("roadmaps/%s/ROADMAP.md" % r)
@@ -1351,17 +1395,33 @@ def items(tree, r):
         if p.roadmap == r:
             for i in p.directions:
                 served.setdefault(i, []).append(p.prefix)
+    by_pr = {}
+    for state, n, p in pr_papers(tree, prs or [], r):
+        for i in p.directions:
+            # A rejected paper or a set-aside draft covers its D and C items; its F items, and every
+            # item of a `definitions` paper, stay open (AGENTS.md 3 and 5.4): a roadmap needs its
+            # setting paper.
+            if not isinstance(i, str) or state != "open" and (
+                    p.kind == "definitions" or not i.startswith(("D", "C"))):
+                continue
+            by_pr.setdefault(i, []).append((state, n))
     out = []
     for i, s, d in found:
         if s == "open" and i in served:
             out.append((i, "covered", " ".join(served[i])))
+        elif s == "open" and i in by_pr:
+            taken = ["#%d" % n for st, n in by_pr[i] if st == "open"]
+            if taken:
+                out.append((i, "taken", " ".join(taken)))
+            else:
+                out.append((i, "covered", " ".join("#%d %s" % (n, st) for st, n in by_pr[i])))
         else:
             out.append((i, s, d))
     return out
 
 
 def cmd_items(args, tree):
-    for i, s, d in items(tree, args.roadmap):
+    for i, s, d in items(tree, args.roadmap, read_prs(args.prs) if args.prs else None):
         if args.free and s != "open":
             continue
         print(("%s %s %s" % (i, s, d)).rstrip())
@@ -1683,6 +1743,7 @@ def main(argv):
     s = sub.add_parser("bib"); s.add_argument("--check", action="store_true")
     s = sub.add_parser("check"); s.add_argument("--base")
     s = sub.add_parser("items"); s.add_argument("roadmap"); s.add_argument("--free", action="store_true")
+    s.add_argument("--prs")
     s = sub.add_parser("items-hash"); s.add_argument("roadmap")
     sub.add_parser("dependants")
     s = sub.add_parser("unfrozen"); s.add_argument("--audit")

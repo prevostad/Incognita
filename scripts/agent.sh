@@ -362,36 +362,31 @@ if [ -n "$H" ]; then
 elif [ "$eff_role" = fix-main ]; then
   ci_failed_log "$M" | tail -c 150000 > "$ctx/ci-log.txt" && files="$files ci-log.txt"
 fi
-# Papers closed with the label `rejected`: "number head" lines, heads fetched (cached per task).
-rejected_prs() {
-  if [ ! -f "$tmp/rejected.txt" ]; then
-    ghr pr list --state closed --label rejected --limit 200 --json number,headRefOid \
-      --jq '.[] | "\(.number) \(.headRefOid)"' 2>/dev/null | while read -r n h; do
-        repo_git cat-file -e "$h^{commit}" 2>/dev/null \
-          || repo_git fetch -q origin "+refs/pull/$n/head:refs/incognita/pr/$n" 2>/dev/null || continue
-        echo "$n $h"
-      done > "$tmp/rejected.txt"
+# closed_prs <label>: "<number> <head>" of the pull requests closed with the label `rejected` or
+# `set-aside` (a draft too hard for now, owner 2026-11-23), heads fetched (cached per task). Fails
+# when GitHub cannot be read or a head cannot be fetched: the list is then unknown, never empty (an
+# item covered would look free; 2026-11-25 audit).
+closed_prs() {
+  local f=$tmp/closed-$1.txt list n h
+  if [ ! -f "$f" ]; then
+    list=$(ghr pr list --state closed --label "$1" --limit 200 --json number,headRefOid,isCrossRepository \
+      --jq '.[] | select(.isCrossRepository == false) | "\(.number) \(.headRefOid)"') || return 1
+    while read -r n h; do
+      [ -n "$n" ] || continue
+      repo_git cat-file -e "$h^{commit}" 2>/dev/null \
+        || { repo_git fetch -q origin "+refs/pull/$n/head:refs/incognita/pr/$n" 2>/dev/null \
+             && repo_git cat-file -e "$h^{commit}" 2>/dev/null; } || return 1
+      echo "$n $h"
+    done <<< "$list" > "$f.part" || return 1
+    mv "$f.part" "$f"
   fi
-  cat "$tmp/rejected.txt"
-}
-# set_aside_prs: "<number> <head>" of the paper drafts closed with the label set-aside (too hard for
-# now, owner 2026-11-23): their items count as covered, like those of rejected papers.
-set_aside_prs() {
-  if [ ! -f "$tmp/set-aside.txt" ]; then
-    ghr pr list --state closed --label set-aside --limit 200 --json number,headRefOid \
-      --jq '.[] | "\(.number) \(.headRefOid)"' 2>/dev/null | while read -r n h; do
-        repo_git cat-file -e "$h^{commit}" 2>/dev/null \
-          || repo_git fetch -q origin "+refs/pull/$n/head:refs/incognita/pr/$n" 2>/dev/null || continue
-        echo "$n $h"
-      done > "$tmp/set-aside.txt"
-  fi
-  cat "$tmp/set-aside.txt"
+  cat "$f"
 }
 # rejected_reports <roadmap>: the trusted reports on the rejected papers of the roadmap (D2: their
 # D and C items count as covered; writers and scope referees read why they failed).
 rejected_reports() {
   local n h c
-  rejected_prs | while read -r n h; do
+  closed_prs rejected | while read -r n h; do
     [ -n "$(meta_lines_at "$h" "$1")" ] || continue
     c=$(trusted_comments "$n") || continue
     printf '## Rejected pull request #%s (%s)\n\n' "$n" "$(meta_lines_at "$h" "$1" | cut -f1 | tr '\n' ' ')"
@@ -400,20 +395,37 @@ rejected_reports() {
   done
 }
 if [ "$role" = write-paper ]; then
+  # The pull requests that may serve items, "<open|rejected|set-aside> <number> <head>", heads
+  # fetched: for papers.md and for the status of the items (certify.py items --prs, AGENTS.md 4.1).
+  # A failed read stops the task: an item taken would look free. It is a failure of the task,
+  # counted against the roadmap (INCOGNITA_MAX_FAILS), not of the infrastructure: a head that cannot
+  # be fetched may fail at every try, and the loop would retry this task all night (exit 5).
+  prs_unreadable() { log "$1"; finish fail prs-unreadable; }
+  jq -r '.[] | select(.isCrossRepository == false) | "\(.number) \(.headRefOid)"' "$prs_json" > "$tmp/open.txt" \
+    || prs_unreadable "cannot read the open pull requests"
+  while read -r n h; do
+    fetch_pr_head "$n" "$h" || prs_unreadable "cannot fetch the head of the open pull request #$n"
+    echo "open $n $h"
+  done < "$tmp/open.txt" > "$tmp/prs.txt"
+  for l in rejected set-aside; do
+    closed_prs "$l" > "$tmp/closed.txt" || prs_unreadable "cannot read the pull requests closed with the label $l"
+    sed "s/^/$l /" "$tmp/closed.txt" >> "$tmp/prs.txt"
+  done
   : > "$tmp/taken"
   papers_on_main >> "$tmp/taken"
+  pr_papers_md() {  # <state>: the papers of the roadmap at the heads of the pull requests in that state
+    awk -v s="$1" '$1 == s { print $2, $3 }' "$tmp/prs.txt" | while read -r n h; do
+      repo_git ls-tree --name-only "$h:papers" 2>/dev/null | grep -E '^P[0-9]+-' >> "$tmp/taken"
+      meta_lines_at "$h" "$roadmap" | awk -F'\t' -v n="$n" '{print "- #" n " " $1 " (" $3 "): " $2}'
+    done
+  }
   { echo "# Papers of the roadmap $roadmap and the directions they serve"
     echo
     echo "## On main"
     meta_lines_at origin/main "$roadmap" | awk -F'\t' '{print "- " $1 " (" $3 "): " $2}'
     echo
     echo "## In open pull requests"
-    jq -r '.[] | select(.isCrossRepository == false) | "\(.number) \(.headRefOid)"' "$prs_json" \
-      | while read -r n h; do
-          fetch_pr_head "$n" "$h" 2>/dev/null || continue
-          repo_git ls-tree --name-only "refs/incognita/pr/$n:papers" 2>/dev/null | grep -E '^P[0-9]+-' >> "$tmp/taken"
-          meta_lines_at "refs/incognita/pr/$n" "$roadmap" | awk -F'\t' -v n="$n" '{print "- #" n " " $1 " (" $3 "): " $2}'
-        done
+    pr_papers_md open
     echo
     echo "## Rejected (closed with the label rejected)"
     echo
@@ -421,36 +433,47 @@ if [ "$role" = write-paper ]; then
     echo "Their F items (known results to formalise), and the items of a rejected \`definitions\` paper,"
     echo "stay open: a new paper on one of them answers the reports of the rejected paper (\`reports.md\`)."
     echo
-    rejected_prs | while read -r n h; do
-        repo_git ls-tree --name-only "$h:papers" 2>/dev/null | grep -E '^P[0-9]+-' >> "$tmp/taken"
-        meta_lines_at "$h" "$roadmap" | awk -F'\t' -v n="$n" '{print "- #" n " " $1 " (" $3 "): " $2}'
-      done
+    pr_papers_md rejected
     echo
     echo "## Set aside (closed with the label set-aside)"
     echo
-    echo "Drafts still incomplete after their attempts: the question looked too hard for now. Their D and"
-    echo "C items count as covered, unless the owner reopens the pull request."
+    echo "Drafts still incomplete after their attempts: the question looked too hard for now. As for a"
+    echo "rejected paper, their D and C items count as covered unless the owner reopens the pull request;"
+    echo "their F items, and the items of a \`definitions\` draft, stay open."
     echo
-    set_aside_prs | while read -r n h; do
-        repo_git ls-tree --name-only "$h:papers" 2>/dev/null | grep -E '^P[0-9]+-' >> "$tmp/taken"
-        meta_lines_at "$h" "$roadmap" | awk -F'\t' -v n="$n" '{print "- #" n " " $1 " (" $3 "): " $2}'
-      done
+    pr_papers_md set-aside
   } > "$ctx/papers.md" 2>/dev/null
   files="$files papers.md"
   # The number of the new paper: one more than every number on main, in open PRs and rejected.
   last=$(awk "$AWK_NUM"' num($0) >= 0 { print num($0) }' "$tmp/taken" | sort -n | tail -n 1)
   paper_number=$(printf 'P%03d' $(( ${last:--1} + 1 )))
 fi
-# The items of the roadmap on main (directions, known results, candidate directions; computed by
-# scripts/certify.py items), for writers and proposers.
+# The items of the roadmap (directions, known results, candidate directions) and their status,
+# computed by scripts/certify.py items: for writers, from main and the pull requests (AGENTS.md
+# 4.1); for proposers, from main.
 if { [ "$role" = write-paper ] || [ "$role" = propose-roadmap ]; } && [ -n "$roadmap" ]; then
-  { echo "# Items of the roadmap $roadmap on main (computed by scripts/certify.py items)"
+  if [ "$role" = write-paper ]; then
+    from="from main and the pull requests"
+    states="open (free), taken (#N: an open pull request serves it), covered (the papers on main that serve it; #N rejected: a rejected paper serves this D or C item; #N set-aside: a set-aside draft serves it)"
+    # The writer takes only an item marked open: a failure ends the task, never an items.md without
+    # the statuses. certify.py reads only the clone, so a failure is not transient: it counts against
+    # the roadmap (INCOGNITA_MAX_FAILS), not as an infrastructure failure the loop would retry. A
+    # warning (a META.toml unreadable at a head) is logged.
+    if ! certify_py items "$roadmap" --prs "$tmp/prs.txt" > "$tmp/items.txt" 2> "$tmp/items.err"; then
+      log "certify.py items $roadmap --prs failed: $(one_line 300 < "$tmp/items.err")"
+      finish fail items-failed
+    fi
+    [ -s "$tmp/items.err" ] && log "certify.py items $roadmap: $(one_line 300 < "$tmp/items.err")"
+  else
+    from="on main"
+    states="open (no paper on main serves it), covered (the papers on main that serve it)"
+    certify_py items "$roadmap" > "$tmp/items.txt" 2>&1
+  fi
+  { echo "# Items of the roadmap $roadmap, $from (computed by scripts/certify.py items)"
     echo
-    echo "One line per item: open (no paper on main serves it: check papers.md for open and rejected"
-    echo "pull requests), closed (pending owner decision, on hold, closed, or in a proposed extension),"
-    echo "covered (the papers on main that serve it), dropped (a candidate direction)."
+    echo "One line per item: $states, closed (pending owner decision, on hold, closed, or in a proposed extension), dropped (a candidate direction)."
     echo
-    certify_py items "$roadmap" 2>&1 | sed 's/^/- /'
+    sed 's/^/- /' "$tmp/items.txt"
   } > "$ctx/items.md"
   files="$files items.md"
 fi
@@ -481,7 +504,14 @@ if [ "$role" = propose-roadmap ]; then
 fi
 if [ "$role" = write-paper ] || [ "$role" = referee-scope ]; then
   if [ -n "$roadmap" ]; then
-    rejected_reports "$roadmap" > "$tmp/rejected.md" 2>/dev/null
+    # write-paper has read the list already (or stopped); for referee-scope, a list that cannot be
+    # read gives no reports of rejected papers, logged.
+    if closed_prs rejected > /dev/null; then
+      rejected_reports "$roadmap" > "$tmp/rejected.md" 2>/dev/null
+    else
+      log "warning: the rejected pull requests could not be read: no reports of rejected papers in reports.md"
+      : > "$tmp/rejected.md"
+    fi
     if [ -s "$tmp/rejected.md" ]; then
       { [ -s "$ctx/reports.md" ] && { cat "$ctx/reports.md"; echo; }
         echo "# Reports on the rejected papers of the roadmap $roadmap"

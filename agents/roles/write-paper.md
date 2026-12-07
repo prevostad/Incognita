@@ -20,12 +20,13 @@ results), and leave precise open questions for the next papers.
 3. `roadmaps/<Roadmap>/ROADMAP.md`, and its KNOWN.md (path in task.md, plus any private file listed
    there). **If the roadmap's status is not `approved`, or KNOWN.md does not start with
    `Reviewed by owner: <date>`, stop at once**: write `.agents/summary.md` saying so, commit nothing.
-4. `papers/README.md`; `.agents/items.md` (the items of the roadmap on `main`: open, closed,
-   covered); `.agents/papers.md` (the papers of the roadmap and the items they serve, on `main`, in
-   open pull requests, rejected); the roadmap's approved extensions (`extensions/X<k>.md`) and its
-   candidate directions (`directions.md`); the `META.toml`, the main results and the open questions
-   of every paper of the roadmap under `papers/`; `.agents/open-prs.md`; `.agents/reports.md` (the
-   referee reports of the roadmap's rejected papers, if any).
+4. `papers/README.md`; `.agents/items.md` (the items of the roadmap and their status: open, taken,
+   covered, closed, dropped); `.agents/papers.md` (the papers of the roadmap and the items they
+   serve, on `main`, in open pull requests, rejected, set aside); the roadmap's approved
+   extensions (`extensions/X<k>.md`) and its candidate directions (`directions.md`); the
+   `META.toml`, the main results and the open questions of every paper of the roadmap under
+   `papers/`; `.agents/open-prs.md`; `.agents/reports.md` (the referee reports of the roadmap's
+   rejected papers, if any).
 5. `literature/index.md` and the notes in `literature/notes/` that concern the roadmap.
 
 ## Choose the item
@@ -34,13 +35,10 @@ If task.md names an item, take it. Otherwise take an open item not covered, in t
 known results to formalise F0, F1, … (in order), then the directions D1, D2, … (those of
 `ROADMAP.md` and of its approved extensions, in order: the owner chose them), then the candidate
 directions C1, C2, … of `directions.md` (open questions of accepted papers that a referee rated),
-in order. An item is not open if it is marked `pending
-owner decision`, `on hold` or `closed`, belongs to an extension that is not `approved`, or is a
-candidate with a `Dropped` line. It is covered if a paper on `main`, an open pull request or a
-rejected paper serves it (`items.md`, `papers.md`). A direction can take several papers only for
-parts that no paper covers: then say which part. A candidate you find answered (known, or implied
-by a paper of the library) is not taken: say why under Not done, and take the next item. Items of
-papers set aside (`papers.md`: drafts still incomplete after their attempts) count as covered.
+in order. `items.md` gives the status of every item, computed by the script from `main` and the
+open, rejected and set-aside pull requests (AGENTS.md §4.1): take only an item marked `open`. A
+candidate you find answered (known, or implied by a paper of the library) is not taken: say why
+under Not done, and take the next item.
 
 **Before you start**, for a D or C item, write in `notebook/NOTEBOOK.md` the theorem you aim at,
 precisely, and what it would change in the literature (no score: owner, 2026-11-25). Take the

@@ -693,6 +693,47 @@ ok "certify: the scripted approval checks" 'C verify-scripted --kind approved --
 echo "- **D2. Smuggled.** x" >> roadmaps/NewArea/ROADMAP.md; git commit -qam "tampered"
 ok "certify: anything else in a scripted commit is refused" '! C verify-scripted --kind approved --parent HEAD^ --head HEAD >/dev/null 2>&1'
 git checkout -q main
+# The status of the items with the pull requests (AGENTS.md 4.1; scripts/agent.sh passes them to
+# write-paper): a repository of its own, the roadmap RR; one head per pull request.
+R=$t/items; mkdir -p "$R"; cd "$R" || exit 1
+git init -q -b main . && git config user.name t && git config user.email t@t
+CR() { python3 "$here/certify.py" --repo "$R" "$@"; }
+meta() {  # dir roadmap kind directions
+  mkdir -p "papers/$1"
+  printf 'roadmap = "%s"\nkind = "%s"\ndirections = [%s]\nauthors = ["m"]\nversion = 1\ndepends_on = []\n' "$2" "$3" "$4" > "papers/$1/META.toml"
+}
+headof() {  # commands: a commit made by the commands on a branch from main; prints its sha
+  git checkout -q -B side main; eval "$*"; git add -A; git commit -qm side; git rev-parse HEAD; git checkout -q main
+}
+mkdir -p roadmaps/RR
+printf '# R\n\n| | |\n|---|---|\n| Status | **approved** (d) |\n\n- **F0. Setting.** x\n- **F1. Known.** x\n- **F2. Other.** x\n' > roadmaps/RR/ROADMAP.md
+for k in 1 2 3 4 5 6 7; do printf -- '- **D%s. Direction.** x\n' "$k" >> roadmaps/RR/ROADMAP.md; done
+meta P001-main RR internal '"D1"'
+git add -A; git commit -qm main
+{ echo "open 11 $(headof 'meta P011-open RR internal "\"D5\""')"
+  echo "rejected 12 $(headof 'meta P012-rejected RR internal "\"D2\", \"F1\""')"
+  echo "set-aside 13 $(headof 'meta P013-aside RR internal "\"F2\", \"D3\""')"
+  echo "set-aside 19 $(headof 'meta P019-defs RR definitions "\"D7\""')"
+  echo "rejected 14 $(headof 'meta P014-defs RR definitions "\"F0\", \"D4\""')"
+  echo "open 15 $(headof 'meta P001-main RR internal "\"D1\", \"D6\""')"
+  echo "open 16 $(headof 'mkdir -p papers/P016-bad; printf "roadmap = \"RR\"\ndirections = [\"D7\"\n" > papers/P016-bad/META.toml')"
+  echo "open 17 $(headof 'meta P017-other XX internal "\"D7\""')"
+} > "$t/prs.txt"
+CR items RR --prs "$t/prs.txt" > "$t/items.out" 2> "$t/items.err"; rc=$?
+ok "items --prs: an open pull request takes its items" 'grep -qx "D5 taken #11" "$t/items.out"'
+ok "items --prs: a rejected paper covers its D items, not its F items" 'grep -qx "D2 covered #12 rejected" "$t/items.out" && grep -qx "F1 open" "$t/items.out"'
+ok "items --prs: a rejected definitions paper covers nothing (AGENTS.md 5.4)" 'grep -qx "F0 open" "$t/items.out" && grep -qx "D4 open" "$t/items.out"'
+ok "items --prs: a set-aside draft covers its D items, not its F items" 'grep -qx "F2 open" "$t/items.out" && grep -qx "D3 covered #13 set-aside" "$t/items.out"'
+ok "items --prs: a set-aside definitions draft covers nothing (AGENTS.md 5.4)" 'grep -qx "D7 open" "$t/items.out"'
+ok "items --prs: a paper of main at the head of a pull request serves nothing new" 'grep -qx "D6 open" "$t/items.out" && grep -qx "D1 covered P001" "$t/items.out"'
+ok "items --prs: an unreadable META.toml at a head is skipped with a warning (exit 0)" '[ "$rc" = 0 ] && grep -qx "D7 open" "$t/items.out" && grep -q "^warning: pull request #16: papers/P016-bad/META.toml: invalid TOML" "$t/items.err"'
+ok "items --prs: the papers of another roadmap are not counted" '[ "$(grep -c "#17" "$t/items.out")" = 0 ]'
+ok "items --prs --free: the free items only" '[ "$(CR items RR --free --prs "$t/prs.txt" 2>/dev/null | tr "\n" ";")" = "F0 open;F1 open;F2 open;D4 open;D6 open;D7 open;" ]'
+ok "items: without --prs, main only (as before)" '[ "$(CR items RR | tr "\n" ";")" = "F0 open;F1 open;F2 open;D1 covered P001;D2 open;D3 open;D4 open;D5 open;D6 open;D7 open;" ]'
+printf 'merged 18 %040d\n' 0 > "$t/prs-bad.txt"
+ok "items --prs: a malformed line fails" '! CR items RR --prs "$t/prs-bad.txt" >/dev/null 2>&1'
+printf 'open 18 %040d\n' 0 > "$t/prs-bad.txt"
+ok "items --prs: a head that is not in the repository fails" '! CR items RR --prs "$t/prs-bad.txt" >/dev/null 2>&1'
 cd "$INCOGNITA_REPO" || exit 1
 
 # ---- outputs of a session are never opened by the loop as itself (S1): out_read, out_copy
