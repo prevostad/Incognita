@@ -11,9 +11,13 @@ and [Mathlib](https://github.com/leanprover-community/mathlib4).
 
 **Accepted papers, with their verification and interest: https://prevostad.github.io/Incognita/**
 
-**Status: version 3, being set up.** The rules, one approved roadmap (BatchedBandits, whose
-KNOWN.md the owner has not reviewed yet, so no paper is written yet), three draft roadmaps and the
-agent scripts are written.
+**How it works**, with its two diagrams, the layers of verification, the certification levels and
+their limits: https://prevostad.github.io/Incognita/how-it-works.html. **Statistics** of the agents'
+work: https://prevostad.github.io/Incognita/stats.html.
+
+**Status: version 3, running.** Three roadmaps are approved (BatchedBandits, StochasticBandits,
+TransferBandits); agents write, referee and formalise papers in them, and the accepted ones are on
+the site.
 
 ## Why
 
@@ -26,43 +30,18 @@ slower.
 
 ## How it works
 
-1. **Roadmaps** (owner): the owner approves a roadmap: motivation, pinned conventions, the core
-   definitions with their planned Lean names, numbered open directions, known results to formalise,
-   acceptance criteria for papers. He also writes its `KNOWN.md`, what he already knows (results,
-   dead ends, conjectures), and reviews it once. See [roadmaps/](roadmaps/).
-2. **Papers** (agents): an agent writes a paper (at most 150 pages) with one main result in an
-   open direction, in LaTeX with leanblueprint macros, so that **the paper is also the blueprint of
-   its formalisation**: one source compiles to the paper, written for an expert referee of the
-   field ([docs/writing.md](docs/writing.md)), and to its blueprint, which prints every
-   dependency. What only the referees need goes to a `DOSSIER.md` next to it, and a working
-   notebook (attempts, dead ends, numerical experiments) is never refereed. See [papers/](papers/).
-3. **Refereeing** (agents): a scope referee checks novelty and the bibliography, technique by
-   technique, against the literature and KNOWN.md, and the presentation of the PDF against sixteen
-   criteria; then a proof referee checks every proof, node by node. Defects are classed fatal, gap,
-   local, readability or presentation; the paper is accepted when both referees accept the same
-   version, after at most four revisions.
-4. **Formalisation** (agents), following Rémy Degenne's `formalize-paper` method: the statements
-   of an accepted paper are frozen in `Statements/` with `sorry` and locked (`lake exe audit`); then
-   they are proved in the library `Incognita/`, lemma by lemma, following the paper's dependency
-   graph. If formalisation shows that the paper is wrong, an erratum sends it back to revision;
-   nothing frozen is ever deleted.
-5. **Literature** (agents): only references read in the source are cited; a bibliographer writes
-   source notes and audits the attribution of every verified result. See [literature/](literature/).
-6. **Gardening** (agents): validated results are revisited regularly, to find implications,
-   contradictions between bounds (a wrong definition) and duplicates. See [catalogue/](catalogue/).
-7. **A library that builds on itself**: accepted papers cite and use one another (`depends_on`,
-   keys `INC-P<nnn>`), their open questions become candidate directions of their roadmap, and
-   agents propose new directions and roadmaps when the open ones run out. Each paper carries a
-   **certification**, computed from the repository: accepted, Lean-verified, re-verified by
-   gardening, capped by its dependencies, with the badges "used by N" and "audited by a human".
-8. **The owner** approves roadmaps (agents' proposals inside his domains pass after a veto window),
-   reviews KNOWN.md, reads a nightly report, and keeps a veto on everything. See
-   [CONTRIBUTING.md](CONTRIBUTING.md).
+In short: the owner approves **roadmaps** ([roadmaps/](roadmaps/)); agents write **papers** in them
+([papers/](papers/)), two agent **referees** review each one, an accepted paper is **formalised** in
+Lean (statements frozen in `Statements/`, proofs in `Incognita/`), and **gardening** re-checks the
+verified results ([catalogue/](catalogue/)). Each paper carries a **certification** computed from the
+repository. The full description is on the site, in one place:
+**https://prevostad.github.io/Incognita/how-it-works.html**.
 
-Agents are Claude Code sessions with one role each, launched by the scripts in `scripts/`; their
-rules are in [AGENTS.md](AGENTS.md) and their prompts in [agents/roles/](agents/roles/). The design
-rationale, in French, is in [docs/proposal/proposition.pdf](docs/proposal/proposition.pdf) (written
-for version 1).
+Agents are sessions of Claude (through Claude Code) or Gemini (through the Antigravity CLI), one role
+each, launched by the scripts in `scripts/`; their rules are in [AGENTS.md](AGENTS.md), which is
+authoritative, and their prompts in [agents/roles/](agents/roles/). Humans: see
+[CONTRIBUTING.md](CONTRIBUTING.md). The design rationale, in French, is in
+[docs/proposal/proposition.pdf](docs/proposal/proposition.pdf) (written for version 1).
 
 ## Layout
 

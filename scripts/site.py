@@ -18,9 +18,12 @@ has a search box (title, abstract, keywords of META.toml, roadmap, items) and fi
 sub-roadmaps), domain, interest and verification, all done in the page without a server; and a tree
 domain > roadmap > sub-roadmap (the `| Parent |` line of a roadmap, roadmaps/README.md).
 
-The page stats.html (linked from the main page; also stats.json) shows the statistics of the loop:
-production, quality, formalisation and cost, from scripts/stats.py (GitHub and the repository only;
-owner request of 2026-11-19). A failure there never stops the main page.
+The page stats.html (also stats.json) shows the statistics of the loop: production, quality,
+formalisation and cost, from scripts/stats.py (GitHub and the repository only; owner request of
+2026-11-19). The page how-it-works.html explains the system: its text and figures are the owner's file
+docs/site/how-it-works.html, which this script only wraps (owner, 2026-12-07); it holds the one
+definition of the levels, the origins and the interest scale, and the other pages link to it. The three
+pages share one navigation (nav). A failure of either page never stops the main page.
 """
 import argparse
 import datetime
@@ -156,14 +159,13 @@ def stages(c):
         return [("bad", "Withdrawn by the owner"), ("todo", "-"), ("todo", "-")]
     review = ("done", "Accepted by two AI referees" if c.referees == "both referees"
               else "Merged by the owner")
-    n = len(c.frozen)
-    k = sum(1 for s in c.frozen.values() if s == "proved")
-    # The bar and the text of the Statistics page, in results of the paper (owner, 2026-12-04).
-    prog = S.lean_progress(len(c.required), len(c.required) - len(c.missing), len(C.proved_results(c)), n, k)
+    # The bar of the Statistics page, in results of the paper (owner, 2026-12-04); counts only, without
+    # the list of the results not frozen yet (owner, 2026-12-07).
+    prog = S.lean_progress(len(c.required), len(c.required) - len(c.missing), len(C.proved_results(c)))
     if c.verified:
         lean = ("done", prog)
-    elif n:
-        lean = ("partial", prog + (html.escape("; not frozen yet: " + ", ".join(c.missing)) if c.missing else ""))
+    elif c.frozen:
+        lean = ("partial", prog)
     else:
         lean = ("todo", prog)
     if c.recheck_failed:
@@ -219,6 +221,7 @@ th{color:var(--muted);font-weight:600}.n{text-align:right;font-variant-numeric:t
 .legend-box b{color:var(--fg)}
 .fig-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 18px}
 .fig-card svg{display:block;width:100%;height:auto}
+.fig-card.wide{overflow-x:auto}.fig-card.wide svg{min-width:640px}
 .fig-cap{font-size:.83rem;color:var(--muted);margin:8px 0 0}
 .charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;margin:0 0 16px}
 .pill{display:inline-block;font-size:.76rem;font-weight:600;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--soft)}
@@ -244,6 +247,35 @@ padding:0 8px;margin:0 6px 4px 0;color:var(--muted)}details{margin:0 0 12px;font
 summary{cursor:pointer;color:var(--link)}
 @media (max-width:640px){.stages,.charts-grid{grid-template-columns:1fr}}
 """
+
+
+# The three pages of the site, in the order of the navigation.
+PAGES = [("index.html", "Papers"), ("how-it-works.html", "How it works"), ("stats.html", "Statistics")]
+
+
+def nav(active):
+    """The navigation bar shared by the three pages; `active` is the file name of the current page."""
+    return '<nav class="nav">%s</nav>' % " ".join(
+        '<b>%s</b>' % html.escape(t) if f == active else '<a href="%s">%s</a>' % (f, html.escape(t))
+        for f, t in PAGES)
+
+
+def shell(path, title, description, body, head="", script=""):
+    """A whole page of the site: head (title, description, canonical link, the CSS), then the navigation
+    and body in <main>."""
+    e = html.escape
+    url = BASE + ("" if path == "index.html" else path)
+    return """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%s</title><meta name="description" content="%s">
+<link rel="canonical" href="%s"><meta property="og:type" content="website"><meta property="og:url" content="%s">
+<meta property="og:title" content="%s"><meta property="og:description" content="%s">
+%s<style>%s</style></head><body><main>
+%s
+%s
+</main>%s</body></html>
+""" % (e(title), e(description), url, url, e(title), e(description), head, CSS, nav(path), body,
+       "\n<script>%s</script>\n" % script if script else "")
 
 
 def card(p, c, pdf, score, reason, url, pr, blueprint=None, rmaps=None):
@@ -402,23 +434,41 @@ def write_stats(repo, out, head, today, audit=None):
     except Exception as e:  # never stops the main page
         print("warning: stats: %s: %s" % (type(e).__name__, e), file=sys.stderr)
         body = '<p class="warn">The statistics could not be computed in this build.</p>'
-    page = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Incognita: statistics</title><meta name="description" content="Statistics of the Incognita agents: production, quality, formalisation and cost.">
-<link rel="canonical" href="%sstats.html"><style>%s</style></head><body><main>
-<h1>Incognita: statistics</h1>
+    page = shell("stats.html", "Incognita: statistics",
+                 "Statistics of the Incognita agents: production, quality, formalisation and cost.", """<h1>Incognita: statistics</h1>
 <p class="sub">Live overview of what the agents wrote, what the referees and Lean verified, and what the sessions cost.
 Computed from GitHub and <code>main</code> only by <code>scripts/stats.py</code>. Machine-readable: <a href="stats.json">stats.json</a>.</p>
-<nav class="nav"><a href="index.html">← Accepted papers</a> <a href="#pipeline">Pipeline</a>
-<a href="#formalisation">Papers &amp; Lean</a> <a href="#quality">Verification</a>
-<a href="#cost">Cost &amp; models</a> <a href="#reuse">Reuse &amp; library</a>
-<a href="#details">Detailed tables</a></nav>
+<p class="meta">On this page: <a href="#formalisation">Papers &amp; Lean</a> · <a href="#quality">Verification</a> ·
+<a href="#cost">Cost &amp; models</a> · <a href="#reuse">Reuse &amp; library</a> · <a href="#details">Detailed tables</a></p>
 %s
-<footer>Generated by <code>scripts/stats.py</code> from <code>main</code> at <code>%s</code>, %s. Rebuilt every day.</footer>
-</main></body></html>
-""" % (BASE, CSS, body, html.escape(head), today)
+<footer>Generated by <code>scripts/stats.py</code> from <code>main</code> at <code>%s</code>, %s. Rebuilt every day.</footer>""" % (
+        body, html.escape(head), today))
     with open(os.path.join(out, "stats.html"), "w", encoding="utf-8") as f:
         f.write(page)
+
+
+def write_how(repo, out, head, today):
+    """how-it-works.html, from the owner's file docs/site/how-it-works.html (text and figures); the footer
+    gives the date of the last change of AGENTS.md, which is authoritative, beside the date the text
+    states, so that a reader sees when the page may be behind the rules. Returns whether it was written."""
+    try:
+        with open(os.path.join(repo, "docs", "site", "how-it-works.html"), encoding="utf-8") as f:
+            content = f.read()
+    except OSError as e:  # never stops the main page
+        print("warning: how it works: %s" % e, file=sys.stderr)
+        return False
+    rules = git(repo, "log", "-1", "--format=%cs", "--", "AGENTS.md").strip() or "?"
+    page = shell("how-it-works.html", "Incognita: how it works",
+                 "How Incognita works: papers written and refereed by AI agents, formalised in Lean 4 and certified; "
+                 "the layers of verification, the certification levels and their limits.",
+                 """<h1>Incognita: how it works</h1>
+%s
+<footer>The rules themselves are in <a href="https://github.com/%s/blob/main/AGENTS.md">AGENTS.md</a>, last changed on %s.
+Page built by <code>scripts/site.py</code> from <code>main</code> at <code>%s</code>, %s.</footer>""" % (
+                     content, html.escape(REPO), html.escape(rules), html.escape(head), today))
+    with open(os.path.join(out, "how-it-works.html"), "w", encoding="utf-8") as f:
+        f.write(page)
+    return True
 
 
 def main(argv):
@@ -457,32 +507,20 @@ def main(argv):
     head = git(a.repo, "rev-parse", "--short=12", "HEAD").strip() or "?"
     filters, tree_html = browse_html(rmaps, shown)
     today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    page = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>%s</title><meta name="description" content="%s">
-<link rel="canonical" href="%s"><meta property="og:type" content="website"><meta property="og:url" content="%s">
-<meta property="og:title" content="%s"><meta property="og:description" content="%s">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    katex = """<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
  onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})"></script>
-<style>%s</style></head><body><main>
-<h1>Incognita: accepted papers</h1>
+"""
+    page = shell("index.html", TITLE, DESCRIPTION, """<h1>Incognita: accepted papers</h1>
 <p class="sub">Research by AI agents, refereed by AI agents, then verified in Lean 4. Each paper shows its three stages
 of verification: <b>refereeing</b> (two AI referees accepted it), <b>Lean</b> (every result of the paper frozen and proved; until then, how many are),
 <b>gardening</b> (the proofs re-checked later). A paper that is only refereed has not been checked by Lean: read it
 as a preprint. The PDF prints the same certification under its title and a green box under each Lean-verified
 statement; the blueprint is the same text with the dependencies of every statement and proof printed, for
 formalisers. Each roadmap also has a <b>setting paper</b>, which only fixes its definitions (marked "setting paper").
+The levels and the interest scale are defined on <a href="how-it-works.html">How it works</a>.
 Papers are listed from the newest. Sources: the <a href="https://github.com/%s">repository</a>.</p>
-<p class="nav"><a href="stats.html">Statistics</a> of the agents' work: papers written and accepted, referee
-verdicts and defects, formalisation, cost of the sessions.</p>
-<details class="fold"><summary>Interest scale (1–10, rated by the scope referee; never affects the verdict)</summary>
-<p class="meta" style="margin:0"><b>1–2</b> correct but minor (of interest to few specialists) ·
-<b>3–4</b> useful technical result or tool specialists would reuse ·
-<b>5–6</b> solid contribution (good specialised journal or conference) ·
-<b>7–8</b> strong result (best venues of the field) ·
-<b>9–10</b> of interest beyond its field.</p></details>
 %s
 %s
 <p class="count" id="count"></p>
@@ -490,17 +528,15 @@ verdicts and defects, formalisation, cost of the sessions.</p>
 %s
 </section>
 <footer>Generated by <code>scripts/site.py</code> from <code>main</code> at <code>%s</code>, %s. Rebuilt at every change of
-the papers or of their verification, and every day.</footer>
-</main>
-<script>%s</script>
-</body></html>
-""" % (html.escape(TITLE), html.escape(DESCRIPTION), BASE, BASE, html.escape(TITLE), html.escape(DESCRIPTION),
-       CSS, html.escape(REPO), tree_html, filters, "\n".join(cards) or "<p>No accepted paper yet.</p>",
-       html.escape(head), today, JS)
+the papers or of their verification, and every day.</footer>""" % (
+        html.escape(REPO), tree_html, filters,
+        "\n".join(cards) or "<p>No accepted paper yet.</p>", html.escape(head), today), head=katex, script=JS)
     with open(os.path.join(a.out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
     write_stats(a.repo, a.out, head, today, a.audit)
     files.append("stats.html")
+    if write_how(a.repo, a.out, head, today):
+        files.append("how-it-works.html")
     open(os.path.join(a.out, ".nojekyll"), "w").close()
     with open(os.path.join(a.out, GOOGLE_VERIFICATION), "w", encoding="utf-8") as f:
         f.write("google-site-verification: %s" % GOOGLE_VERIFICATION)

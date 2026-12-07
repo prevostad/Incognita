@@ -1580,153 +1580,19 @@ def progress_bar(required, covered, results_proved):
             '<span class="p-part" style="width:%s%%"></span></span>') % (w_done, w_part)
 
 
-def lean_progress(required, covered, results_proved, frozen, proved):
-    """The Lean progress of a paper, the same on the Statistics page and on the cards of the main page
-    (site.py): counted in results of the paper (required_results; owner, 2026-12-04), not in frozen
-    statements, which a result may have several of, or none; their count is kept in brackets. HTML."""
+def lean_progress(required, covered, results_proved, percent=False):
+    """The Lean progress of a paper, on the Statistics page and on the cards of the main page (site.py):
+    counted in results of the paper (required_results; owner, 2026-12-04), not in frozen statements,
+    which a result may have several of, or none. In counts on the cards, in percentages on the
+    Statistics page, rounded down so that 100 % means all (owner, 2026-12-07). HTML."""
     if not required:
         return html.escape("no results (definitions only)")
-    return progress_bar(required, covered, results_proved) + html.escape(
-        "%d/%d results proved, %d/%d frozen (%d/%d statements)"
-        % (results_proved, required, covered, required, proved, frozen))
-
-
-def svg_pipeline():
-    """Clean SVG of the full Incognita research & verification cycle (matches Fig. 1 of the memo)."""
-    return """<div class="fig-card">
-<svg viewBox="0 0 920 350" role="img" aria-label="The cycle of a paper in Incognita">
-  <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--fg)"/>
-    </marker>
-    <marker id="arr-bad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--bad)"/>
-    </marker>
-    <style>
-      .bx{rx:7;ry:7;stroke-width:1.4}
-      .b-h{fill:rgba(176,72,30,.08);stroke:var(--human)}
-      .b-a{fill:rgba(32,92,164,.08);stroke:var(--accent)}
-      .b-s{fill:rgba(26,127,55,.08);stroke:var(--ok)}
-      .t-h{font:700 11.5px system-ui,-apple-system,sans-serif;fill:var(--fg)}
-      .t-b{font:10px system-ui,-apple-system,sans-serif;fill:var(--muted)}
-      .t-l{font:600 9.5px system-ui,-apple-system,sans-serif;fill:var(--muted)}
-      .t-bad{font:600 9.5px system-ui,-apple-system,sans-serif;fill:var(--bad)}
-      .ln{fill:none;stroke:var(--fg);stroke-width:1.3;marker-end:url(#arr)}
-      .ln-d{fill:none;stroke:var(--fg);stroke-width:1.25;stroke-dasharray:4 3;marker-end:url(#arr)}
-      .ln-b{fill:none;stroke:var(--bad);stroke-width:1.25;stroke-dasharray:4 3;marker-end:url(#arr-bad)}
-      .lv{fill:rgba(26,127,55,.16);stroke:var(--ok);stroke-width:1.3}
-      .lv-t{font:700 10px system-ui,-apple-system,sans-serif;fill:var(--ok)}
-    </style>
-  </defs>
-  <!-- Top row: Open questions reviewed -> Candidate directions -->
-  <rect class="bx b-s" x="14" y="14" width="142" height="50"/>
-  <text class="t-h" x="85" y="33" text-anchor="middle">Candidate directions</text>
-  <text class="t-b" x="85" y="48" text-anchor="middle">C1, C2, … (directions.md)</text>
-
-  <rect class="bx b-a" x="320" y="14" width="248" height="50"/>
-  <text class="t-h" x="444" y="31" text-anchor="middle">Open questions reviewed</text>
-  <text class="t-b" x="444" y="45" text-anchor="middle">referee-scope: novelty, interest, fit</text>
-  <text class="t-b" x="444" y="57" text-anchor="middle">promoted to directions at acceptance</text>
-
-  <!-- Main row: Roadmap -> Write -> Checks -> Two referees -> Accepted -->
-  <rect class="bx b-h" x="14" y="98" width="142" height="62"/>
-  <text class="t-h" x="85" y="117" text-anchor="middle">Roadmap</text>
-  <text class="t-b" x="85" y="131" text-anchor="middle">KNOWN.md, directions D, F</text>
-  <text class="t-b" x="85" y="146" text-anchor="middle">approved by the owner</text>
-
-  <rect class="bx b-a" x="192" y="98" width="142" height="62"/>
-  <text class="t-h" x="263" y="117" text-anchor="middle">Write a paper</text>
-  <text class="t-b" x="263" y="131" text-anchor="middle">write-paper (one open item)</text>
-  <text class="t-b" x="263" y="146" text-anchor="middle">origin A</text>
-
-  <rect class="bx b-s" x="372" y="98" width="142" height="62"/>
-  <text class="t-h" x="443" y="117" text-anchor="middle">Automated checks</text>
-  <text class="t-b" x="443" y="131" text-anchor="middle">PDFs, metadata, Lean build</text>
-  <text class="t-b" x="443" y="146" text-anchor="middle">and kernel audit</text>
-
-  <rect class="bx b-a" x="552" y="98" width="150" height="62"/>
-  <text class="t-h" x="627" y="117" text-anchor="middle">Two referees</text>
-  <text class="t-b" x="627" y="131" text-anchor="middle">referee-scope, then proofs</text>
-  <text class="t-b" x="627" y="146" text-anchor="middle">verdict checked by script</text>
-
-  <rect class="bx b-s" x="742" y="98" width="140" height="62"/>
-  <text class="t-h" x="812" y="117" text-anchor="middle">Accepted</text>
-  <text class="t-b" x="812" y="131" text-anchor="middle">merged by the loop,</text>
-  <text class="t-b" x="812" y="146" text-anchor="middle">verdicts in commit</text>
-  <circle class="lv" cx="882" cy="98" r="10"/><text class="lv-t" x="882" y="101.5" text-anchor="middle">1</text>
-
-  <!-- Revision + interactive sessions -->
-  <rect class="bx b-a" x="192" y="182" width="142" height="46" stroke-dasharray="4 3"/>
-  <text class="t-h" x="263" y="200" text-anchor="middle">Interactive session</text>
-  <text class="t-b" x="263" y="215" text-anchor="middle">human + agents (B1, B2, C)</text>
-
-  <rect class="bx b-a" x="462" y="182" width="148" height="46"/>
-  <text class="t-h" x="536" y="200" text-anchor="middle">Revise</text>
-  <text class="t-b" x="536" y="215" text-anchor="middle">answers both reports</text>
-
-  <!-- Bottom row (right to left): Freeze -> Prove -> Garden -> Certification -->
-  <rect class="bx b-a" x="720" y="268" width="162" height="58"/>
-  <text class="t-h" x="801" y="286" text-anchor="middle">Freeze every result</text>
-  <text class="t-b" x="801" y="300" text-anchor="middle">formalize-statements;</text>
-  <text class="t-b" x="801" y="313" text-anchor="middle">review back-translates</text>
-
-  <rect class="bx b-a" x="506" y="268" width="168" height="58"/>
-  <text class="t-h" x="590" y="286" text-anchor="middle">Prove in Lean</text>
-  <text class="t-b" x="590" y="300" text-anchor="middle">prove, review-pr, audit;</text>
-  <text class="t-b" x="590" y="313" text-anchor="middle">Paper issues recorded</text>
-
-  <rect class="bx b-a" x="284" y="268" width="168" height="58"/>
-  <text class="t-h" x="368" y="286" text-anchor="middle">Gardening</text>
-  <text class="t-b" x="368" y="300" text-anchor="middle">implications, duplicates,</text>
-  <text class="t-b" x="368" y="313" text-anchor="middle">independent re-checks</text>
-
-  <rect class="bx b-s" x="52" y="268" width="174" height="58"/>
-  <text class="t-h" x="139" y="286" text-anchor="middle">Certification (0–3)</text>
-  <text class="t-b" x="139" y="300" text-anchor="middle">computed by certify.py,</text>
-  <text class="t-b" x="139" y="313" text-anchor="middle">shown on PDFs and site</text>
-
-  <!-- Arrows: main flow -->
-  <path class="ln" d="M 156 129 L 190 129"/>
-  <path class="ln" d="M 334 129 L 370 129"/>
-  <text class="t-l" x="352" y="123" text-anchor="middle">PR</text>
-  <path class="ln" d="M 514 129 L 550 129"/>
-  <path class="ln" d="M 702 129 L 740 129"/>
-
-  <!-- Arrows: upper loop (open questions) -->
-  <path class="ln" d="M 882 129 L 904 129 L 904 39 L 570 39"/>
-  <text class="t-l" x="742" y="33" text-anchor="middle">open questions</text>
-  <path class="ln" d="M 320 39 L 158 39"/>
-  <path class="ln" d="M 85 64 L 85 96"/>
-
-  <!-- Arrows: revision & interactive session -->
-  <path class="ln-d" d="M 627 160 L 627 205 L 612 205"/>
-  <text class="t-l" x="633" y="186" text-anchor="start">major (≤4 rounds)</text>
-  <path class="ln-d" d="M 462 205 L 443 205 L 443 162"/>
-  <path class="ln" d="M 334 205 L 355 205 L 355 144 L 370 144"/>
-
-  <!-- Arrows: bottom formalisation row -->
-  <path class="ln" d="M 812 160 L 812 266"/>
-  <path class="ln" d="M 720 297 L 676 297"/>
-  <path class="ln" d="M 506 297 L 454 297"/>
-  <circle class="lv" cx="480" cy="282" r="10"/><text class="lv-t" x="480" y="285.5" text-anchor="middle">2</text>
-  <path class="ln" d="M 284 297 L 228 297"/>
-  <circle class="lv" cx="256" cy="282" r="10"/><text class="lv-t" x="256" y="285.5" text-anchor="middle">3</text>
-
-  <!-- Red back-arrows: erratum & failed re-check -->
-  <path class="ln-b" d="M 572 268 L 572 230"/>
-  <text class="t-bad" x="578" y="248" text-anchor="start">erratum: disputed (level 0),</text>
-  <text class="t-bad" x="578" y="259" text-anchor="start">new PR (rounds reset)</text>
-  <path class="ln-b" d="M 416 268 L 416 247 L 510 247 L 510 230"/>
-  <text class="t-bad" x="412" y="243" text-anchor="end">failed re-check</text>
-
-  <!-- Legend -->
-  <rect class="bx b-h" x="130" y="333" width="14" height="10"/><text class="t-b" x="150" y="342">human</text>
-  <rect class="bx b-a" x="205" y="333" width="14" height="10"/><text class="t-b" x="225" y="342">agents (one role/session)</text>
-  <rect class="bx b-s" x="372" y="333" width="14" height="10"/><text class="t-b" x="392" y="342">scripts &amp; CI (deterministic)</text>
-  <circle class="lv" cx="546" cy="338" r="7"/><text class="lv-t" x="546" y="341.5" text-anchor="middle">1</text>
-  <text class="t-b" x="558" y="342">certification level (1 accepted, 2 Lean-verified, 3 re-verified)</text>
-</svg>
-</div>"""
+    if percent:
+        text = "%d %% proved, %d %% frozen, of %d results" % (
+            100 * results_proved // required, 100 * covered // required, required)
+    else:
+        text = "%d/%d results proved, %d/%d frozen" % (results_proved, required, covered, required)
+    return progress_bar(required, covered, results_proved) + html.escape(text)
 
 
 def svg_stacked_rounds(by_round):
@@ -1896,24 +1762,18 @@ def html_fragment(d):
     out.append('<div class="kpis">' + "".join(
         '<div class="kpi"><div class="k-label">%s</div><div class="k-val">%s</div><div class="k-sub">%s</div></div>'
         % (e(l), e(v), e(s)) for l, v, s in kpis) + "</div>")
-    out.append('<div class="legend-box"><b>How to read this page:</b> '
-               '<b>Levels</b> — 0 submitted/disputed, 1 accepted by two AI referees, 2 every result frozen &amp; proved in Lean, 3 independently re-verified. '
-               '<b>Origins</b> — <b>A</b> autonomous loop, <b>B1</b> interactive session (no human content), <b>B2</b> guided session, <b>C</b> started from human work.<br>'
-               '<b>Interest scale (1–10, scope referee; never affects the verdict):</b> '
-               '<b>1–2</b> correct but minor · <b>3–4</b> useful technical result/tool · <b>5–6</b> solid contribution (good specialised venue) · <b>7–8</b> strong result (top venues) · <b>9–10</b> beyond its field.</div>')
-
-    # ---- Pipeline diagram
-    out.append('<section><h2 id="pipeline">How the pipeline works</h2>')
-    out.append(svg_pipeline())
-    out.append("</section>")
+    out.append('<div class="legend-box"><b>How to read this page:</b> the certification '
+               '<a href="how-it-works.html#levels">levels</a>, the <a href="how-it-works.html#origins">origins</a> of the papers '
+               'and the <a href="how-it-works.html#interest">interest scale</a> are defined on the page '
+               '<a href="how-it-works.html">How it works</a>.</div>')
 
     # ---- 1. Papers & Lean coverage (unified main table)
     out.append('<section><h2 id="formalisation">Papers &amp; Lean coverage</h2>')
     out.append("<p>Every paper on <code>main</code> with its origin, scope-referee interest score, certification level, "
                "and Lean progress counted in <b>results</b> of the paper (each theorem, proposition, corollary and lemma, "
                "cited results excepted): green = proved (all its frozen statements proved: the green box of the PDF), "
-               "amber = frozen but not all proved, grey = not frozen yet; frozen statements in brackets (%d frozen, "
-               "%d proved in all). Level 2 requires every result frozen and proved.</p>" % (f["frozen"], f["proved"]))
+               "amber = frozen but not all proved, grey = not frozen yet (%d frozen statements, %d proved in all). "
+               "Level 2 requires every result frozen and proved.</p>" % (f["frozen"], f["proved"]))
     int_map = {x["paper"]: x for x in (interest_d or {}).get("papers", [])}
     ru_map = (ru or {}).get("papers") or {}
     ms_map = (c or {}).get("milestones") or {}
@@ -1927,7 +1787,7 @@ def html_fragment(d):
         orig = ru_map.get(pid, {}).get("origin", "–")
         ix = int_map.get(pid)
         iscore = ('<a href="%s">%d/10</a>' % (e(ix["url"]), ix["score"])) if ix and ix.get("score") is not None else "–"
-        prog = lean_progress(x["required"], x["covered"], x["results_proved"], x["frozen"], x["proved"])
+        prog = lean_progress(x["required"], x["covered"], x["results_proved"], percent=True)
         ms = ms_map.get(pid)
         tot_cost = cost_cell(ms["usd_total"], ms["unpriced_total"]) if ms else "–"
         link = '<a href="%s.pdf"><b>%s</b></a>' % (e(pid), e(pid))

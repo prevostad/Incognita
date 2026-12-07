@@ -6,7 +6,9 @@ name: Site
 # every dependency printed), and scripts/site.py for the page: the three stages of
 # verification (refereeing, Lean, gardening) and the interest score of the scope referee; and
 # stats.html, the statistics of the loop (scripts/stats.py: pull requests, their reports, the raw
-# events of the nights on the issue "Night reports"; reading issues and pull requests is enough).
+# events of the nights on the issue "Night reports"; reading issues and pull requests is enough);
+# and how-it-works.html, the owner's description of the system (docs/site/how-it-works.html, wrapped
+# by site.py). The three pages share one navigation.
 # The Lean status comes from the audit, never from the proof markers alone: the site is built from
 # the commit of the last green run of the workflow CI on a push to main, with the statuses that run
 # computed (`lake exe audit --status`, its artifact `certification`), passed as --audit to

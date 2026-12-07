@@ -1,0 +1,445 @@
+<!-- The page "How it works" of the site (scripts/site.py adds the head, the navigation and the footer).
+     Owner's file (docs/): agents never edit it. Keep it short and point to AGENTS.md, which is
+     authoritative; update "Rules as of" below when the text is checked again against AGENTS.md.
+     The two figures are hand-made SVG copies of the TikZ schemas of the owner's notes, drawn with the
+     colours of the site (CSS variables: light and dark mode). -->
+<p class="sub">How a paper is written, refereed, formalised in Lean and certified, who does what, and what the
+certification does and does not guarantee.</p>
+
+<p class="legend-box"><b>Independent project.</b> Incognita is not part of, affiliated with, or endorsed by
+LMLExplore, LML or Tau Ceti. It only uses LMLExplore as a Lean dependency.</p>
+
+<section>
+<h2 id="what">What Incognita is</h2>
+<p>A library of mathematical research written by AI agents, refereed by AI agents, then verified in Lean 4 on top of
+<a href="https://github.com/leanprover-community/mathlib4">Mathlib</a> and
+<a href="https://github.com/LeanMachineLearning/LMLExplore">LMLExplore</a>. The area is set by the
+<a href="https://github.com/prevostad/Incognita/tree/main/roadmaps">roadmaps</a>: today, stochastic multi-armed
+bandits and two of their sub-areas. Lean settles whether a proof is correct, but not whether a statement means
+what it should, whether it is new, nor whether it matters: these guarantees are rebuilt by layers of verification
+that do not trust each other. Every step leaves a public trace: the papers and their two PDFs, the referee reports
+on the pull requests, the Lean code, and the role and model of each session.</p>
+</section>
+
+<section>
+<h2 id="cycle">The cycle of a paper</h2>
+<div class="fig-card wide">
+<svg viewBox="0 0 920 350" role="img" aria-label="The cycle of a paper in Incognita">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--fg)"/>
+    </marker>
+    <marker id="arr-bad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--bad)"/>
+    </marker>
+    <style>
+      .bx{rx:7;ry:7;stroke-width:1.4}
+      .b-h{fill:rgba(176,72,30,.08);stroke:var(--human)}
+      .b-a{fill:rgba(32,92,164,.08);stroke:var(--accent)}
+      .b-s{fill:rgba(26,127,55,.08);stroke:var(--ok)}
+      .t-h{font:700 11.5px system-ui,-apple-system,sans-serif;fill:var(--fg)}
+      .t-b{font:10px system-ui,-apple-system,sans-serif;fill:var(--muted)}
+      .t-l{font:600 9.5px system-ui,-apple-system,sans-serif;fill:var(--muted)}
+      .t-bad{font:600 9.5px system-ui,-apple-system,sans-serif;fill:var(--bad)}
+      .ln{fill:none;stroke:var(--fg);stroke-width:1.3;marker-end:url(#arr)}
+      .ln-d{fill:none;stroke:var(--fg);stroke-width:1.25;stroke-dasharray:4 3;marker-end:url(#arr)}
+      .ln-b{fill:none;stroke:var(--bad);stroke-width:1.25;stroke-dasharray:4 3;marker-end:url(#arr-bad)}
+      .lv{fill:rgba(26,127,55,.16);stroke:var(--ok);stroke-width:1.3}
+      .lv-t{font:700 10px system-ui,-apple-system,sans-serif;fill:var(--ok)}
+    </style>
+  </defs>
+  <!-- Top row: Open questions reviewed -> Candidate directions -->
+  <rect class="bx b-s" x="14" y="14" width="142" height="50"/>
+  <text class="t-h" x="85" y="33" text-anchor="middle">Candidate directions</text>
+  <text class="t-b" x="85" y="48" text-anchor="middle">C1, C2, … (directions.md)</text>
+
+  <rect class="bx b-a" x="320" y="14" width="248" height="50"/>
+  <text class="t-h" x="444" y="31" text-anchor="middle">Open questions reviewed</text>
+  <text class="t-b" x="444" y="45" text-anchor="middle">referee-scope: novelty, interest, fit</text>
+  <text class="t-b" x="444" y="57" text-anchor="middle">promoted to directions at acceptance</text>
+
+  <!-- Main row: Roadmap -> Write -> Checks -> Two referees -> Accepted -->
+  <rect class="bx b-h" x="14" y="98" width="142" height="62"/>
+  <text class="t-h" x="85" y="117" text-anchor="middle">Roadmap</text>
+  <text class="t-b" x="85" y="131" text-anchor="middle">KNOWN.md, items F0, D, C</text>
+  <text class="t-b" x="85" y="146" text-anchor="middle">approved by the owner</text>
+
+  <rect class="bx b-a" x="192" y="98" width="142" height="62"/>
+  <text class="t-h" x="263" y="117" text-anchor="middle">Write a paper</text>
+  <text class="t-b" x="263" y="131" text-anchor="middle">write-paper (one open item)</text>
+  <text class="t-b" x="263" y="146" text-anchor="middle">origin A</text>
+
+  <rect class="bx b-s" x="372" y="98" width="142" height="62"/>
+  <text class="t-h" x="443" y="117" text-anchor="middle">Automated checks</text>
+  <text class="t-b" x="443" y="131" text-anchor="middle">PDFs, metadata, Lean build</text>
+  <text class="t-b" x="443" y="146" text-anchor="middle">and kernel audit</text>
+
+  <rect class="bx b-a" x="552" y="98" width="150" height="62"/>
+  <text class="t-h" x="627" y="117" text-anchor="middle">Two referees</text>
+  <text class="t-b" x="627" y="131" text-anchor="middle">referee-scope, then proofs</text>
+  <text class="t-b" x="627" y="146" text-anchor="middle">verdict checked by script</text>
+
+  <rect class="bx b-s" x="742" y="98" width="140" height="62"/>
+  <text class="t-h" x="812" y="117" text-anchor="middle">Accepted</text>
+  <text class="t-b" x="812" y="131" text-anchor="middle">merged by the loop,</text>
+  <text class="t-b" x="812" y="146" text-anchor="middle">verdicts in commit</text>
+  <circle class="lv" cx="882" cy="98" r="10"/><text class="lv-t" x="882" y="101.5" text-anchor="middle">1</text>
+
+  <!-- Revision + interactive sessions -->
+  <rect class="bx b-a" x="192" y="182" width="142" height="46" stroke-dasharray="4 3"/>
+  <text class="t-h" x="263" y="200" text-anchor="middle">Interactive session</text>
+  <text class="t-b" x="263" y="215" text-anchor="middle">human + agents (B1, B2, C)</text>
+
+  <rect class="bx b-a" x="462" y="182" width="148" height="46"/>
+  <text class="t-h" x="536" y="200" text-anchor="middle">Revise</text>
+  <text class="t-b" x="536" y="215" text-anchor="middle">answers both reports</text>
+
+  <!-- Bottom row (right to left): Freeze -> Prove -> Garden -> Certification -->
+  <rect class="bx b-a" x="720" y="268" width="162" height="58"/>
+  <text class="t-h" x="801" y="286" text-anchor="middle">Freeze every result</text>
+  <text class="t-b" x="801" y="300" text-anchor="middle">formalize-statements;</text>
+  <text class="t-b" x="801" y="313" text-anchor="middle">review back-translates</text>
+
+  <rect class="bx b-a" x="506" y="268" width="168" height="58"/>
+  <text class="t-h" x="590" y="286" text-anchor="middle">Prove in Lean</text>
+  <text class="t-b" x="590" y="300" text-anchor="middle">prove, review-pr, audit;</text>
+  <text class="t-b" x="590" y="313" text-anchor="middle">Paper issues recorded</text>
+
+  <rect class="bx b-a" x="284" y="268" width="168" height="58"/>
+  <text class="t-h" x="368" y="286" text-anchor="middle">Gardening</text>
+  <text class="t-b" x="368" y="300" text-anchor="middle">implications, duplicates,</text>
+  <text class="t-b" x="368" y="313" text-anchor="middle">independent re-checks</text>
+
+  <rect class="bx b-s" x="52" y="268" width="174" height="58"/>
+  <text class="t-h" x="139" y="286" text-anchor="middle">Certification (0–3)</text>
+  <text class="t-b" x="139" y="300" text-anchor="middle">computed by certify.py,</text>
+  <text class="t-b" x="139" y="313" text-anchor="middle">shown on PDFs and site</text>
+
+  <!-- Arrows: main flow -->
+  <path class="ln" d="M 156 129 L 190 129"/>
+  <path class="ln" d="M 334 129 L 370 129"/>
+  <text class="t-l" x="352" y="123" text-anchor="middle">PR</text>
+  <path class="ln" d="M 514 129 L 550 129"/>
+  <path class="ln" d="M 702 129 L 740 129"/>
+
+  <!-- Arrows: upper loop (open questions) -->
+  <path class="ln" d="M 882 129 L 904 129 L 904 39 L 570 39"/>
+  <text class="t-l" x="742" y="33" text-anchor="middle">open questions</text>
+  <path class="ln" d="M 320 39 L 158 39"/>
+  <path class="ln" d="M 85 64 L 85 96"/>
+
+  <!-- Arrows: revision & interactive session -->
+  <path class="ln-d" d="M 627 160 L 627 205 L 612 205"/>
+  <text class="t-l" x="633" y="186" text-anchor="start">major (≤4 rounds)</text>
+  <path class="ln-d" d="M 462 205 L 443 205 L 443 162"/>
+  <path class="ln" d="M 334 205 L 355 205 L 355 144 L 370 144"/>
+
+  <!-- Arrows: bottom formalisation row -->
+  <path class="ln" d="M 812 160 L 812 266"/>
+  <path class="ln" d="M 720 297 L 676 297"/>
+  <path class="ln" d="M 506 297 L 454 297"/>
+  <circle class="lv" cx="480" cy="282" r="10"/><text class="lv-t" x="480" y="285.5" text-anchor="middle">2</text>
+  <path class="ln" d="M 284 297 L 228 297"/>
+  <circle class="lv" cx="256" cy="282" r="10"/><text class="lv-t" x="256" y="285.5" text-anchor="middle">3</text>
+
+  <!-- Red back-arrows: erratum & failed re-check -->
+  <path class="ln-b" d="M 572 268 L 572 230"/>
+  <text class="t-bad" x="578" y="248" text-anchor="start">erratum: disputed (level 0),</text>
+  <text class="t-bad" x="578" y="259" text-anchor="start">new PR (rounds reset)</text>
+  <path class="ln-b" d="M 416 268 L 416 247 L 510 247 L 510 230"/>
+  <text class="t-bad" x="412" y="243" text-anchor="end">failed re-check</text>
+
+  <!-- Legend -->
+  <rect class="bx b-h" x="130" y="333" width="14" height="10"/><text class="t-b" x="150" y="342">human</text>
+  <rect class="bx b-a" x="205" y="333" width="14" height="10"/><text class="t-b" x="225" y="342">agents (one role/session)</text>
+  <rect class="bx b-s" x="372" y="333" width="14" height="10"/><text class="t-b" x="392" y="342">scripts &amp; CI (deterministic)</text>
+  <circle class="lv" cx="546" cy="338" r="7"/><text class="lv-t" x="546" y="341.5" text-anchor="middle">1</text>
+  <text class="t-b" x="558" y="342">certification level (1 accepted, 2 Lean-verified, 3 re-verified)</text>
+</svg>
+</div>
+<p class="fig-cap">The cycle of a paper. Dashed arrows go back: a revision after a <i>major</i> verdict, an
+erratum when Lean or a later re-check shows the paper wrong. Circled numbers: certification levels
+(<a href="#levels">below</a>).</p>
+<p>A scheduler, the <b>loop</b>, picks one task at a time and runs it as a session of one model with one
+<b>role</b> (write a paper, referee it, revise it, freeze its statements in Lean, prove them, garden, check the
+literature…), in a sandbox. Scripts check the result and merge it when the checks and the reviews pass. The
+sessions run on <b>Claude</b> models (Anthropic, through Claude Code) and <b>Gemini</b> models (Google, through the
+Antigravity CLI); the model of every session is recorded on its pull request. Verification and formalisation
+always come before writing: no new paper is written in a roadmap while one of its accepted papers is not yet
+verified in Lean (the order of the tasks: <a href="https://github.com/prevostad/Incognita/blob/main/AGENTS.md#3-order-of-work">AGENTS.md §3</a>).</p>
+<p id="origins">A paper can also come from an interactive session between a human and agents; it then follows
+exactly the same path. Each paper records its <b>origin</b>:</p>
+<ul>
+<li><b>A</b>, autonomous loop: the loop alone chose the question in a roadmap and wrote the paper;</li>
+<li><b>B1</b>, autonomous session: a human started an interactive session with “a topic of your choice” and brought
+nothing to the content;</li>
+<li><b>B2</b>, guided session: as B1, but the human brought directions or ideas;</li>
+<li><b>C</b>, from human work: the session started from results or a draft written by humans
+(<b>B</b>: a session whose subtype is not known).</li>
+</ul>
+</section>
+
+<section>
+<h2 id="verification">The layers of verification</h2>
+<div class="fig-card wide">
+<svg viewBox="0 0 920 590" role="img" aria-label="The layers of verification in Incognita and what happens when each fails">
+  <defs>
+    <marker id="v-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--fg)"/>
+    </marker>
+    <marker id="v-arr-bad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--bad)"/>
+    </marker>
+    <style>
+      .v-bx{rx:7;ry:7;stroke-width:1.4}
+      .v-a{fill:rgba(32,92,164,.08);stroke:var(--accent)}
+      .v-s{fill:rgba(26,127,55,.08);stroke:var(--ok)}
+      .v-g{fill:rgba(128,128,128,.06);stroke:var(--line)}
+      .v-r{fill:rgba(207,34,46,.06);stroke:var(--bad)}
+      .v-hd{font:700 11px system-ui,-apple-system,sans-serif;fill:var(--muted)}
+      .v-t{font:700 11.5px system-ui,-apple-system,sans-serif;fill:var(--fg)}
+      .v-b{font:10px system-ui,-apple-system,sans-serif;fill:var(--fg)}
+      .v-m{font:10px system-ui,-apple-system,sans-serif;fill:var(--muted)}
+      .v-bad{font:10px system-ui,-apple-system,sans-serif;fill:var(--bad)}
+      .v-badb{font:700 10px system-ui,-apple-system,sans-serif;fill:var(--bad)}
+      .v-ln{fill:none;stroke:var(--fg);stroke-width:1.3;marker-end:url(#v-arr)}
+      .v-tie{fill:none;stroke:var(--muted);stroke-width:1}
+      .v-back{fill:none;stroke:var(--bad);stroke-width:1.25;stroke-dasharray:4 3;marker-end:url(#v-arr-bad)}
+      .v-lv{fill:rgba(26,127,55,.16);stroke:var(--ok);stroke-width:1.3}
+      .v-lvt{font:700 10px system-ui,-apple-system,sans-serif;fill:var(--ok)}
+    </style>
+  </defs>
+  <!-- Column headers -->
+  <text class="v-hd" x="95" y="18" text-anchor="middle">Layer</text>
+  <text class="v-hd" x="415" y="18" text-anchor="middle">What it checks</text>
+  <text class="v-hd" x="780" y="18" text-anchor="middle">When it fails</text>
+
+  <!-- Layer 0: checks (scripts) -->
+  <rect class="v-bx v-s" x="10" y="30" width="170" height="64"/>
+  <text class="v-t" x="95" y="56" text-anchor="middle">0. Checks</text>
+  <text class="v-m" x="95" y="71" text-anchor="middle">every pull request</text>
+  <rect class="v-bx v-g" x="200" y="30" width="430" height="64"/>
+  <text class="v-b" x="212" y="50">Both PDFs build (reader, blueprint); metadata (certify.py check);</text>
+  <text class="v-b" x="212" y="64">the Lean library builds; audit: no sorry, standard axioms,</text>
+  <text class="v-b" x="212" y="78">frozen statements untouched.</text>
+  <rect class="v-bx v-r" x="650" y="30" width="260" height="64"/>
+  <text class="v-bad" x="662" y="56">repair round (revise or fix-pr);</text>
+  <text class="v-bad" x="662" y="70">never closes a paper</text>
+
+  <!-- Layer 1: scope referee -->
+  <rect class="v-bx v-a" x="10" y="122" width="170" height="78"/>
+  <text class="v-t" x="95" y="156" text-anchor="middle">1. Scope referee</text>
+  <text class="v-m" x="95" y="171" text-anchor="middle">reads the reader PDF</text>
+  <rect class="v-bx v-g" x="200" y="122" width="430" height="78"/>
+  <text class="v-b" x="212" y="142">Novelty against KNOWN.md, the literature and the library; fit to</text>
+  <text class="v-b" x="212" y="156">the roadmap; bibliography and attribution, technique by technique;</text>
+  <text class="v-b" x="212" y="170">interest from 1 to 10; presentation against the writing criteria</text>
+  <text class="v-b" x="212" y="184">W1–W18; rates each open question.</text>
+
+  <!-- Layer 2: proofs referee -->
+  <rect class="v-bx v-a" x="10" y="226" width="170" height="56"/>
+  <text class="v-t" x="95" y="249" text-anchor="middle">2. Proofs referee</text>
+  <text class="v-m" x="95" y="264" text-anchor="middle">reads the blueprint PDF</text>
+  <rect class="v-bx v-g" x="200" y="226" width="430" height="56"/>
+  <text class="v-b" x="212" y="249">Every labelled result and every proof, step by step, with its</text>
+  <text class="v-b" x="212" y="263">dependencies; ready for Lean.</text>
+
+  <!-- Verdict rule, spanning layers 1 and 2 -->
+  <rect class="v-bx v-r" x="650" y="122" width="260" height="160"/>
+  <text class="v-badb" x="662" y="141">Verdict computed from the table of defects</text>
+  <text class="v-bad" x="662" y="155">(class, criterion):</text>
+  <text class="v-bad" x="662" y="174">fatal ⇒ reject</text>
+  <text class="v-bad" x="662" y="190">gap, error, unclear ⇒ major: revise,</text>
+  <text class="v-bad" x="662" y="203">then re-check</text>
+  <text class="v-bad" x="662" y="219">style only ⇒ accept, unless 6 or more,</text>
+  <text class="v-bad" x="662" y="232">or on 5 or more criteria, or 3 or more on one</text>
+  <text class="v-m" x="662" y="254">A script raises a lenient verdict,</text>
+  <text class="v-m" x="662" y="267">never lowers it. At most 4 rounds.</text>
+
+  <!-- Layer 3: formalisation -->
+  <rect class="v-bx v-a" x="10" y="318" width="170" height="104"/>
+  <text class="v-t" x="95" y="364" text-anchor="middle">3. Formalisation</text>
+  <text class="v-m" x="95" y="379" text-anchor="middle">after acceptance</text>
+  <rect class="v-bx v-g" x="200" y="318" width="430" height="104"/>
+  <text class="v-b" x="212" y="338"><tspan font-weight="700">Freeze</tspan> every theorem, proposition, corollary and lemma in Lean;</text>
+  <text class="v-b" x="212" y="352">another agent back-translates each statement from the Lean alone.</text>
+  <text class="v-b" x="212" y="366"><tspan font-weight="700">Prove</tspan> every frozen statement; audit. Each pull request lists</text>
+  <text class="v-b" x="212" y="380">the paper issues it met (false statement, missing hypothesis,</text>
+  <text class="v-b" x="212" y="394">degenerate case, wrong constant, proof gap, ambiguity).</text>
+  <rect class="v-bx v-r" x="650" y="318" width="260" height="104"/>
+  <text class="v-bad" x="662" y="337">(a) the Lean mistranslates: statement</text>
+  <text class="v-bad" x="662" y="350">correction, paper unchanged</text>
+  <text class="v-bad" x="662" y="368">(b) the paper is wrong: erratum, paper</text>
+  <text class="v-bad" x="662" y="381">disputed (level 0), new version refereed</text>
+  <text class="v-bad" x="662" y="399">(c) a lemma is missing: added beside</text>
+  <text class="v-bad" x="662" y="412">the paper</text>
+
+  <!-- Layer 4: gardening -->
+  <rect class="v-bx v-a" x="10" y="458" width="170" height="80"/>
+  <text class="v-t" x="95" y="488" text-anchor="middle">4. Gardening</text>
+  <text class="v-m" x="95" y="503" text-anchor="middle">Lean-verified papers,</text>
+  <text class="v-m" x="95" y="516" text-anchor="middle">oldest first</text>
+  <rect class="v-bx v-g" x="200" y="458" width="430" height="80"/>
+  <text class="v-b" x="212" y="478">Implications between results; bounds that contradict each other</text>
+  <text class="v-b" x="212" y="492">(Lean proves False: a definition is wrong); duplicates; no theorem</text>
+  <text class="v-b" x="212" y="506">lost; independent re-check (back-translation, double formalisation,</text>
+  <text class="v-b" x="212" y="520">known cases), counted only if new.</text>
+  <rect class="v-bx v-r" x="650" y="458" width="260" height="80"/>
+  <text class="v-bad" x="662" y="495">failed re-check: as (a) or (b)</text>
+
+  <!-- Flow between layers, with the level reached -->
+  <path class="v-ln" d="M 95 94 L 95 120"/>
+  <path class="v-ln" d="M 95 200 L 95 224"/>
+  <path class="v-ln" d="M 95 282 L 95 316"/>
+  <circle class="v-lv" cx="118" cy="299" r="10"/><text class="v-lvt" x="118" y="302.5" text-anchor="middle">1</text>
+  <path class="v-ln" d="M 95 422 L 95 456"/>
+  <circle class="v-lv" cx="118" cy="439" r="10"/><text class="v-lvt" x="118" y="442.5" text-anchor="middle">2</text>
+  <circle class="v-lv" cx="95" cy="555" r="10"/><text class="v-lvt" x="95" y="558.5" text-anchor="middle">3</text>
+  <path class="v-ln" d="M 95 538 L 95 543"/>
+
+  <!-- Ties from each layer to its checks -->
+  <path class="v-tie" d="M 180 62 L 200 62"/>
+  <path class="v-tie" d="M 180 161 L 200 161"/>
+  <path class="v-tie" d="M 180 254 L 200 254"/>
+  <path class="v-tie" d="M 180 370 L 200 370"/>
+  <path class="v-tie" d="M 180 498 L 200 498"/>
+
+  <!-- Ways back when a layer fails -->
+  <path class="v-back" d="M 630 62 L 648 62"/>
+  <path class="v-back" d="M 630 161 L 648 161"/>
+  <path class="v-back" d="M 630 254 L 648 254"/>
+  <path class="v-back" d="M 630 370 L 648 370"/>
+  <path class="v-back" d="M 630 498 L 648 498"/>
+
+  <!-- Legend -->
+  <rect class="v-bx v-a" x="200" y="566" width="14" height="10"/><text class="v-m" x="220" y="575">agents (one role per session)</text>
+  <rect class="v-bx v-s" x="380" y="566" width="14" height="10"/><text class="v-m" x="400" y="575">scripts and CI (deterministic)</text>
+  <rect class="v-bx v-r" x="560" y="566" width="14" height="10"/><text class="v-m" x="580" y="575">way back</text>
+  <circle class="v-lv" cx="660" cy="571" r="7"/><text class="v-lvt" x="660" y="574.5" text-anchor="middle">1</text>
+  <text class="v-m" x="672" y="575">certification level reached</text>
+</svg>
+</div>
+<p class="fig-cap">What each layer checks, and what happens when it fails. Only the checks of layer 0 and the
+verdict rule are deterministic; layers 1–4 are agents, each in a separate session, and the referees never see the
+author's session.</p>
+<p>Two referees read each paper: the <b>scope referee</b> (novelty, fit to the roadmap, bibliography and
+attribution, interest, presentation) on the reader PDF, then the <b>proofs referee</b> (every proof, step by step)
+on the blueprint PDF, the same text with the dependencies of every statement printed. Each defect gets a
+<b>class</b> and the criterion it fails, and the verdict follows from the classes:</p>
+<div class="scroll"><table>
+<tr><th>Class</th><th>Meaning</th><th>Effect</th></tr>
+<tr><td>fatal</td><td class="wrap">main statement false, already known, or out of the roadmap</td><td>reject</td></tr>
+<tr><td>gap</td><td class="wrap">an unjustified step (or an unjustified novelty claim)</td><td>major: revise</td></tr>
+<tr><td>error</td><td class="wrap">a local error, fixable without changing any statement</td><td>major: revise</td></tr>
+<tr><td>unclear</td><td class="wrap">presentation that prevents an expert from checking what is proved</td><td>major: revise</td></tr>
+<tr><td>style</td><td class="wrap">presentation an expert could fix alone</td><td>blocks only by accumulation</td></tr>
+</table></div>
+<p>Style defects block when there are 6 or more of them, or on 5 or more criteria, or 3 or more on one criterion,
+once per paper. A script reads the table of defects and raises any verdict that contradicts it; it never lowers
+one. A paper is accepted when both referees accept the same version; after 4 revision rounds without acceptance (not
+counting a round asked for an accumulation of style defects) it is rejected. The presentation is judged against eighteen writing criteria, W1–W18, each with its test, in
+<a href="https://github.com/prevostad/Incognita/blob/main/docs/writing.md">docs/writing.md</a>.</p>
+<p id="interest"><b>Interest scale.</b> The scope referee also rates the significance of the result for the research
+community, as an expert of the field would judge it, from 1 to 10; it never affects the verdict.</p>
+<ul>
+<li><b>1–2</b>: correct but minor, of interest to few specialists;</li>
+<li><b>3–4</b>: a useful technical result or tool that specialists would reuse;</li>
+<li><b>5–6</b>: a solid contribution, of the level of a good specialised journal or conference;</li>
+<li><b>7–8</b>: a strong result, of the level of the best venues of the field;</li>
+<li><b>9–10</b>: of interest beyond its field.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="lean">Formalisation in Lean</h2>
+<p>After acceptance, every theorem, proposition, corollary and lemma of the paper is stated in Lean and
+<b>frozen</b>: its statement can no longer change. Another agent checks each frozen statement by
+<b>back-translation</b>, reading the Lean alone and recovering the statement of the paper. Then the statements are
+proved, one pull request at a time, and continuous integration checks each proof against its frozen statement:
+no <code>sorry</code>, only the standard axioms, exactly the frozen type. The approach borrows its main ideas from
+Rémy Degenne's <code>formalize-paper</code> (the paper is the blueprint; statements are frozen before they are
+proved), in a lighter form: it does not apply that method in full, and a Lean-verified paper guarantees what the
+checks above guarantee, no more. When formalisation shows that something must change, there are three cases: the Lean
+mistranslates the paper (the statement is corrected, the paper is unchanged); the paper is wrong (an erratum: the
+paper is disputed and a new version is refereed); a lemma is missing (it is added beside the paper)
+(<a href="https://github.com/prevostad/Incognita/blob/main/AGENTS.md#6-formalisation-lean">AGENTS.md §6</a>).</p>
+</section>
+
+<section>
+<h2 id="levels">Certification</h2>
+<p>The certification of a paper is computed by a script from the repository, never written by hand, and printed
+under the title of both its PDFs and on its card on the site.</p>
+<div class="scroll"><table>
+<tr><th>Level</th><th>Name</th><th>Condition</th></tr>
+<tr><td>0</td><td>submitted</td><td class="wrap">in review; also a disputed or withdrawn paper</td></tr>
+<tr><td>1</td><td>accepted</td><td class="wrap">both referees accepted it</td></tr>
+<tr><td>2</td><td>Lean-verified</td><td class="wrap">every theorem, proposition, corollary and lemma of the paper (cited results
+excepted) has a frozen statement, and every frozen statement is proved</td></tr>
+<tr><td>3</td><td>re-verified</td><td class="wrap">level 2, and a later independent re-check by gardening succeeded</td></tr>
+</table></div>
+<p>A paper's level is capped by the levels of the papers it uses; it is <b>conditional</b> while one of them is
+below level 2. A paper with an open erratum is <b>disputed</b>, at level 0. A paper that is only refereed has not
+been checked by Lean: read it as a preprint.</p>
+<p><b>Reading the Lean progress bar.</b> It counts the results of the paper: <span style="color:var(--ok)">green</span>,
+proved (all its frozen statements proved); <span style="color:var(--part)">amber</span>, frozen but not all proved;
+grey, not frozen yet. In the PDF, a green box “LEAN APPROVED” marks each proved result
+(<a href="https://github.com/prevostad/Incognita/blob/main/AGENTS.md#9-certification">AGENTS.md §9</a>).</p>
+</section>
+
+<section>
+<h2 id="gardening">Gardening and literature</h2>
+<p><b>Gardening</b> revisits the Lean-verified papers, oldest first: implications between results, bounds that
+contradict each other (Lean then proves <code>False</code>: a definition is wrong), duplicates, and independent
+re-checks (a new back-translation, a second formalisation, known special cases), counted only when new. A
+<b>bibliographer</b> reads the original sources, never from memory: it writes notes of the external results a paper
+cites (exact hypotheses, conclusions, constants), checks the bibliographic data, and audits the attribution of
+every verified result, classifying each as new, a rediscovery, or known
+(<a href="https://github.com/prevostad/Incognita/blob/main/AGENTS.md#7-literature-and-attribution">AGENTS.md §7</a>
+and <a href="https://github.com/prevostad/Incognita/blob/main/AGENTS.md#8-gardening">§8</a>).</p>
+</section>
+
+<section>
+<h2 id="roadmaps">Roadmaps and the library</h2>
+<p>A <b>roadmap</b>, approved by the owner, states an area, its conventions, a list of known results read in their
+sources (<code>KNOWN.md</code>) and numbered items: <b>F0</b>, the setting paper that fixes its definitions;
+<b>D</b>, open directions; <b>C</b>, candidate directions, taken from the open questions of accepted papers. Known
+results are cited, never written as papers of their own. Accepted papers form a <b>library</b>: they cite and use
+one another, in the text and in Lean, and a paper that depends on a revised paper is checked again
+(<a href="https://github.com/prevostad/Incognita/tree/main/roadmaps">roadmaps</a>,
+<a href="https://github.com/prevostad/Incognita/blob/main/AGENTS.md#4-roadmaps-and-knownmd">AGENTS.md §4–5</a>).</p>
+</section>
+
+<section>
+<h2 id="human">What the human does</h2>
+<p>The owner writes no proof and no Lean code in the agents' papers. He approves the roadmaps and reviews their
+lists of known results, decides the rules, reads the papers and the report of each night, answers the questions
+the agents ask him, and keeps a veto on every paper. He may also submit papers of his own, which go through the
+same referees and the same formalisation (<a href="https://github.com/prevostad/Incognita/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>).</p>
+</section>
+
+<section>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><b>Lean checks proofs, not meaning.</b> A frozen statement could say something other than the paper;
+back-translation by another agent and later re-checks make this less likely, they do not exclude it.</li>
+<li><b>The referees are agents.</b> They can miss errors, and their interest scores are not calibrated against
+experts' judgement.</li>
+<li><b>Knowledge ages.</b> The known results and the open directions are not systematically updated with new
+publications: a direction may turn out to be answered already, and a result may be a rediscovery (the attribution
+audit looks for this after verification).</li>
+<li><b>Level 2 needs a Lean library</b> of the basic objects of the field: in a field without one, papers cannot get
+past level 1.</li>
+<li><b>The rules still change often</b>, so the <a href="stats.html">statistics</a> mix several versions of
+them.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="more">Read more</h2>
+<p><a href="https://github.com/prevostad/Incognita/blob/main/AGENTS.md">AGENTS.md</a> (the rules of the agents: it is
+authoritative), <a href="https://github.com/prevostad/Incognita/blob/main/docs/writing.md">docs/writing.md</a> (the writing
+criteria), <a href="https://github.com/prevostad/Incognita/tree/main/agents/roles">agents/roles</a> (one file per
+role), <a href="https://github.com/prevostad/Incognita/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> (for humans),
+the <a href="index.html">papers</a> and the <a href="stats.html">statistics</a>.</p>
+<p class="meta">This page describes the rules as of <span id="rules-as-of">2026-12-07</span>.</p>
+</section>
