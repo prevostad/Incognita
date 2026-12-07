@@ -1017,13 +1017,12 @@ choose_task() {
   if ! is_busy propose-roadmap "*" && propose_due; then
     pick propose-roadmap - "" "$(propose_note "Periodic proposal (every $INCOGNITA_PROPOSE_EVERY nights).")" && return 0
   fi
-  # 12. Fallback: write-paper up to INCOGNITA_PAPERS_MAX, then garden on a Lean-verified paper;
-  #     otherwise nothing to do: the loop sleeps INCOGNITA_IDLE_SLEEP and looks again. No
-  #     bibliographer here: it runs on a paper that waits for it (8) and in the rotation (4), never
-  #     without a target (owner, 2026-12-07: untargeted passes searched an unpublished manuscript
-  #     eight times and filled a session with unrequested work while Lean pull requests waited for CI).
+  # 12. Fallback: write-paper up to INCOGNITA_PAPERS_MAX; otherwise nothing to do: the loop sleeps
+  #     INCOGNITA_IDLE_SLEEP and looks again (owner, 2026-12-07). No garden or bibliographer here:
+  #     they run when a paper waits for them (3b, 8) and in the rotation (4). An untargeted pass
+  #     always finds something to do (garden logs every pass; a bibliographer searched an unpublished
+  #     manuscript eight times) and cost up to 13 $ while Lean pull requests waited for CI.
   pick_write_paper "$INCOGNITA_PAPERS_MAX" && return 0
-  if ! is_busy garden "*" && has_material; then pick garden - "" "Fallback gardening pass." && return 0; fi
   return 1
 }
 

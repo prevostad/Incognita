@@ -296,8 +296,8 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    `INCOGNITA_PAPERS_IN_REVIEW` papers in review (1 while the roadmap's `definitions` paper is not
    on `main`) and fewer than `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` accepted papers not verified;
    `propose-roadmap -` every `INCOGNITA_PROPOSE_EVERY` nights if the owner sets it (0, the default:
-   never; counted from the first night); fallback: `write-paper` up to `INCOGNITA_PAPERS_MAX`, then `garden`;
-   else sleep `INCOGNITA_IDLE_SLEEP` and look again (never a `bibliographer` without a target). At most one proposal at a time;
+   never; counted from the first night); fallback: `write-paper` up to `INCOGNITA_PAPERS_MAX`; else sleep
+   `INCOGNITA_IDLE_SLEEP` and look again (never a `garden` or `bibliographer` without a target). At most one proposal at a time;
    when `INCOGNITA_ROADMAPS_WAITING_MAX` approved roadmaps wait for the owner's review of their
    KNOWN.md, the task asks for an extension only.
 7. Quota. **Weekly cap** (`INCOGNITA_WEEKLY_CAP`, set by `scripts/start-night.sh`): before every

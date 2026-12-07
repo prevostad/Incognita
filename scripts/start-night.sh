@@ -171,7 +171,7 @@ if token_set; then
     fi
     case "$(cap_decision "$w" "$CAP")" in
       stop) err "Le plafond est déjà atteint ($w % ≥ $CAP %) : la nuit ne démarre pas."; exit 1 ;;
-      short) say "À moins de $INCOGNITA_CAP_MARGIN points du plafond : seules des relectures (et bibliographer, garden) démarreront." ;;
+      short) say "À moins de $INCOGNITA_CAP_MARGIN points du plafond : seules des relectures démarreront." ;;
     esac
   elif [[ "$u" == "HTTP 401"* ]]; then
     err "Le jeton est refusé (HTTP 401) : rien n'a été lancé."; exit 1

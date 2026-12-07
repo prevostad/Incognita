@@ -684,7 +684,7 @@ pass "weekly usage far from the cap: any task" "== task: write-paper BB"
 echo 86 > "$FAKE/weekly"
 nopass "within 3 points of the cap: no long task" "== task: write-paper BB"
 pass "within 3 points of the cap, only long tasks ready: the loop sleeps" "dry run: one pass done (rc 10)"
-nopass "within 3 points of the cap: no bibliographer or garden (long sessions)" "== task: bibliographer"
+nopass "within 3 points of the cap: no bibliographer (a long session)" "== task: bibliographer"
 h=$(pr 61 write-paper BB)
 pass "within 3 points of the cap: the referees still work" "== task: referee-scope 61"
 echo 88 > "$FAKE/weekly"
@@ -716,6 +716,19 @@ nopass "failed re-check on current tree (no fix since): no garden loop" "== task
 on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-20 | m | P001 | back-translation | failed: SC1 | %s |\n| 2026-11-30 | m | P001 | back-translation | confirmed: ok | %s |\n' "$fail_sha" "$same_sha")"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 nopass "confirmed re-check: no priority garden" "== task: garden -"
+# The incident of 2026-12-07 as on main that day: a Lean-verified paper (something to garden), another
+# accepted paper not verified (writing blocked), its statements pull request waiting for CI, nothing
+# else ready: no untargeted garden or bibliographer, the loop sleeps (owner, 2026-12-07).
+on_main catalogue/attribution/P001.md x
+on_main papers/P002-b/META.toml "$(meta 1 '[]')"
+h=$(prx 48 formalize-statements P002-b 'mkdir -p Statements/P002; echo s > Statements/P002/b.lean')
+check 48 "Build and check" IN_PROGRESS
+printf 'P001 a proved
+P001 a_v2 proved
+' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+pass "Lean-verified paper on main, writing blocked, Lean PR waiting for CI: the loop sleeps" "dry run: one pass done (rc 10)"
+nopass "Lean-verified paper on main, nothing ready: no fallback garden" "== task: garden"
+nopass "Lean-verified paper on main, nothing ready: no fallback bibliographer" "== task: bibliographer"
 
 # Automerge: formalize-statements may add definitions (reviewed by review-statements), while prove
 # adding a definition still waits for the owner; prove adding an erratum auto-merges (`corrections`).
