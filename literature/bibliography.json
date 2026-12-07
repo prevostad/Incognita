@@ -4721,6 +4721,71 @@
     },
     "version": ""
   },
+  "JLL23": {
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/62bf42cc047db5b290e7d5737c1f6a8d-Abstract-Conference.html",
+    "citation": {
+      "id": "JLL23",
+      "type": "paper-conference",
+      "title": "Improved Best-of-Both-Worlds Guarantees for Multi-Armed Bandits: FTRL with General Regularizers and Multiple Optimal Arms",
+      "author": [
+        {
+          "family": "Jin",
+          "given": "Tiancheng"
+        },
+        {
+          "family": "Liu",
+          "given": "Junyan"
+        },
+        {
+          "family": "Luo",
+          "given": "Haipeng"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "editor": [
+        {
+          "family": "Oh",
+          "given": "A."
+        },
+        {
+          "family": "Naumann",
+          "given": "T."
+        },
+        {
+          "family": "Globerson",
+          "given": "A."
+        },
+        {
+          "family": "Saenko",
+          "given": "K."
+        },
+        {
+          "family": "Hardt",
+          "given": "M."
+        },
+        {
+          "family": "Levine",
+          "given": "S."
+        }
+      ],
+      "volume": "36",
+      "page": "30918-30978",
+      "publisher": "Curran Associates, Inc.",
+      "DOI": "10.52202/075280-1349",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.52202/075280-1349",
+      "arxiv": "2302.13534"
+    },
+    "version": ""
+  },
   "JTXHXG21": {
     "uri": "https://proceedings.mlr.press/v139/jin21c.html",
     "citation": {
