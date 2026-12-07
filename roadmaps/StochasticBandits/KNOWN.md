@@ -270,14 +270,16 @@ not exhaustive: search the literature that cites these sources before claiming n
   minimax, sub-UCB and asymptotically optimal (Gaussian, horizon known).
 - **K23.** [published] **MOTS and MOTS-J** (horizon-dependent, K52). For 1-sub-Gaussian rewards,
   $\rho\in(1/2,1)$, $\alpha\ge 4$: $R_\mu(T) = O(\sqrt{KT}+\sum_i\Delta_i)$ [JXSXG21, Theorem 1] and
-  an asymptotic rate $\lim_T R_\mu(T)/\log T$ equal to the Gaussian lower bound $\sum_{i:\Delta_i>0}2/\Delta_i$
-  up to the factor $1/\rho$ [JXSXG21, Theorem 2 and the comment after it; display partly garbled in
-  the extraction]; with
-  $\rho = 1-(\mathrm{ilog}^{(m)}(T)/40)^{-1/2}$, $R_\mu(T) = O(\sqrt{KT\,\mathrm{ilog}^{(m-1)}(T)}+\sum_i\Delta_i)$ and
+  $\lim_T R_\mu(T)/\log T = \sum_{i:\Delta_i>0}2/(\rho\Delta_i)$, the Gaussian lower bound
+  $\sum_{i:\Delta_i>0}2/\Delta_i$ up to the factor $1/\rho$ [JXSXG21, Theorem 2 and the comment after
+  it]; with $\rho = 1-(\mathrm{ilog}^{(m)}(T)/40)^{-1/2}$ ($m\ge2$ an integer independent of $T$),
+  $R_\mu(T) = O(\sqrt{KT}\,\mathrm{ilog}^{(m-1)}(T)+\sum_i\Delta_i)$ (the iterated logarithm multiplies
+  $\sqrt{KT}$; it is not under the square root) and
   $\lim R_\mu(T)/\log T = \sum 2/\Delta_i$ [JXSXG21, Theorem 3]. For Gaussian $\mathcal N(\mu_i,1)$ rewards
   and $\alpha\ge 2$, MOTS-J has both $R_\mu(T) = O(\sqrt{KT}+\sum_i\Delta_i)$ and
   $\lim R_\mu(T)/\log T = \sum 2/\Delta_i$ [JXSXG21, Theorem 4]. — *Source:* [JXSXG21, Sections 3–4,
-  Theorems 1–4] (arXiv v3). — *Settles:* a Thompson-type algorithm can be minimax and asymptotically
+  Theorems 1–4] (arXiv v3; published at ICML 2021, PMLR 139:5074–5083, with the same numbering of the
+  theorems). — *Settles:* a Thompson-type algorithm can be minimax and asymptotically
   optimal (Gaussian, horizon known).
 - **K24.** [published] **MOSS is not asymptotically optimal as tuned.** For MOSS on 1-sub-Gaussian
   rewards, $\limsup_n R_n/\log n\le\sum_{i:\Delta_i>0}4/\Delta_i$ (twice the optimal Gaussian constant),
@@ -300,13 +302,16 @@ not exhaustive: search the literature that cites these sources before claiming n
   (only neighbours of the optimal arm) [CP14, Theorem 4.1]; finite linear with Gaussian noise, a
   spanning finite action set and a unique optimal action: for consistent policies, with
   $\bar G_n := \mathbb E\sum_{t\le n}A_tA_t^\top$, $\limsup_n\log(n)\|x-x^\star\|^2_{\bar G_n^{-1}}\le\Delta_x^2/2$
-  for every suboptimal $x$ [LS17, Theorem 1], and $\liminf_n\lambda_{\min}(\bar G_n)/\log n>0$ and
+  for every suboptimal $x$, and $\liminf_n\lambda_{\min}(\bar G_n)/\log n>0$ [LS17, Theorem 1] (AISTATS
+  version; arXiv v1 assumes instead that $\bar G_n$ is invertible for large $n$), and
   $\limsup_n\log(n)\|a\|^2_{\bar G_n^{-1}}\le\Delta_a^2/2$ for every $a$ [LS, Theorem 25.1]; hence
   $\liminf_n R_n/\log n\ge c(\mathcal A,\theta) := \inf_{\alpha\in[0,\infty)^{\mathcal A}}\sum_a\alpha(a)\Delta_a$
   subject to $\|a\|^2_{H_\alpha^{-1}}\le\Delta_a^2/2$ for all $a$ with $\Delta_a>0$,
-  $H_\alpha = \sum_a\alpha(a)aa^\top$ [LS, Corollary 25.2; LS17, Corollary 2], attained by some policy
+  $H_\alpha = \sum_a\alpha(a)aa^\top$ [LS, Corollary 25.2; LS17, Corollary 2] (AISTATS version; arXiv
+  v1's Corollary 2 has the weaker $\limsup_n R_n/\log n\ge c(\mathcal A,\theta)$), attained by some policy
   [LS, Theorem 25.3]. — *Source:* [CMP17, Section 4, Theorem 1, Appendix A]; [CP14, Theorem 4.1];
-  [LS17, Theorem 1, Corollary 2] (arXiv v1); [LS, Theorems 25.1, 25.3, Corollary 25.2]. — *Settles:*
+  [LS17, Theorem 1, Corollary 2] (AISTATS 2017, PMLR 54; arXiv v1 differs in both); [LS, Theorems
+  25.1, 25.3, Corollary 25.2]. — *Settles:*
   the first-order lower bound for structured classes.
 - **K26.** [published] **OSSB** (K53). For Bernoulli or unit-variance Gaussian observations, under
   Assumptions 1, 4, 5, 6 of the source (unique optimal arm; continuity of the divergence and of the
@@ -330,8 +335,10 @@ not exhaustive: search the literature that cites these sources before claiming n
   structure-adaptive algorithm of [DSK20] (an explore-or-exploit test as in OSSB; exploration plays a
   zero-sum game between allocations and alternatives with online learners), run with a $k$-learner or
   $\lambda$-learner of regret $O(\sqrt n)$, satisfies $\lim_T\mathbb E_\mu[R_T]/\ln T\le V_{\mathcal M}(\mu)$
-  [DSK20, Theorem 3]; the $\varepsilon$-perturbed value satisfies $V_{\mathcal M}\le V^\varepsilon_{\mathcal M}\le V_{\mathcal M}+c\varepsilon V_{\mathcal M}$
-  for small $\varepsilon$ [DSK20, Theorem 2]. — *Source:* [DSK20, Sections 1–2, Theorems 1–3]
+  [DSK20, Theorem 3]; the $\varepsilon$-perturbed value satisfies, for some $c>0$ and small
+  $\varepsilon$, $V^\varepsilon_{\mathcal M}\le V_{\mathcal M}+c\sqrt{\varepsilon V_{\mathcal M}}$ [DSK20, Theorem 2]
+  ($V_{\mathcal M}\le V^\varepsilon_{\mathcal M}$ is not in the statement; it follows from
+  $\Delta^k_\varepsilon\ge\Delta^k$). — *Source:* [DSK20, Sections 1–2, Theorems 1–3]
   (arXiv v1). — *Settles:* asymptotic optimality for all regular structures without solving the
   Graves–Lai problem at every round.
 - **K29.** [published] **OSUB, unimodal bandits.** For rewards in $[0,1]$ and unimodal means on a known
@@ -349,7 +356,7 @@ not exhaustive: search the literature that cites these sources before claiming n
   [JZ20, Theorem 1]. — *Source:* [JZ20, Section 4, Theorem 1] (arXiv v2). — *Settles:* constant-factor
   asymptotic optimality without forced sampling, with bounded regret when possible.
 - **K31.** [published] **IDS, finite linear bandits.** The asymptotically optimal information-directed
-  sampling of [KLVS21, Algorithm 1] has $R_n\le O(d\sqrt{n\log n})$ [KLVS21, Theorem 2] and, assuming
+  sampling of [KLVS21, Algorithm 1] has $R_n\le O(d\sqrt n\log n)$ [KLVS21, Theorem 2] and, assuming
   $x^\star\ne 0$, $\lim_n R_n/\log n = c^\star$, the value of the Graves–Lai problem [KLVS21, Theorem 5].
   — *Source:* [KLVS21, Theorems 1, 2, 5] (arXiv v4). — *Settles:* asymptotic and near worst-case
   optimality together for finite linear bandits.
@@ -404,7 +411,9 @@ not exhaustive: search the literature that cites these sources before claiming n
   $t\le n$ with probability at least $1-1/n$ and satisfy
   $\mathcal C_t\subseteq\lbrace\tilde\theta:\|\hat\theta_t-\tilde\theta\|^2_{V_t}\le c\log n\rbrace$ has, for $\gamma$
   large compared with $c^2$, $\limsup_n R_n/\log n = \Omega(1/\varepsilon)$ [LS, Section 25.2]; the same
-  example with $a_3 = (1-\varepsilon,8\alpha\varepsilon)$, $c = 128\alpha^2$, and the same heuristic for Thompson
+  example with $a_3 = (1-\varepsilon,8\alpha\varepsilon)$, where $\alpha$ is the constant of the confidence
+  ellipsoid (the $c$ above) and, for small $\varepsilon$, $c(\mathcal A,\theta) = 128\alpha^2 = 2(8\alpha)^2$,
+  and the same heuristic for Thompson
   sampling with a flat Gaussian prior, are in [LS17, Section 8]. The argument is partly informal
   (assumptions on $\mathcal C_t$, "a simple computation"). — *Source:* [LS, Section 25.2, Notes 25.3];
   [LS17, Section 8] (arXiv v1). — *Settles:* optimism can be arbitrarily far from optimal in structured
@@ -1142,7 +1151,7 @@ Keys not yet in `literature/bibliography.json` are listed in SOURCES.md with the
   family (Definition 2) the same bound $1+\sum_{k=3}^K(1+\sqrt{k-1})^{-2}$ holds [Gol26, Theorem 3]. Hence no
   class containing the static proportions admits a complexity when $K\ge3$; the author presents
   this as answering Qin's Open problem 1 (K107). The paper's Table 1 summarizes: $K=2$ Gaussian has a
-  complexity [KCG16; Deg23], $K=2$ Bernoulli has none [Deg23]. Suggested targets: minimax rates
+  complexity [KCG16], $K=2$ Bernoulli has none [Deg23]. Suggested targets: minimax rates
   (K112) and large-deviation admissibility (K110–K111). — *Source:* [Gol26, abstract, Sections
   1.3–2.2, Theorems 2–3, Section 5] (arXiv v1, July 2026, a preprint not yet refereed). —
   *Settles:* D26 in its "uniformly attained exponent" form: impossible for every $K\ge3$ and every
@@ -1807,9 +1816,9 @@ Each entry quotes the source's question in our words; the status is as far as th
   its appendix, open in general); (b) asymptotic optimality with the standard worst-case regret for
   linear bandits; (c) the optimal number of pulls of non-informative arms; (d) avoiding forced
   sampling for linear and Lipschitz structures (D14, D16).
-- **K67.** [published] [DSK20, Section 4]: characterize the problems on which structure-adaptive
-  algorithms adapt at small horizons ("the most obvious open problem for structured bandits");
-  structure-adapted concentration inequalities (D16).
+- **K67.** [published] [DSK20, end of Section 3]: characterize the problems on which
+  structure-adaptive algorithms adapt at small horizons ("the most obvious open problem for structured
+  bandits"); [DSK20, Section 4]: structure-adapted concentration inequalities (D16).
 - **K68.** [published] [KLVS21, after Theorem 5]: is the assumption $x^\star\ne 0$ necessary for the
   asymptotic optimality of IDS? (D16).
 - **K69.** [published] [JXSXG21, Section 7]: is MOTS (clipped Gaussian) both minimax and
