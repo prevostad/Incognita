@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.revealRec"
+module = "Incognita.StochasticBandits.TwoArmScheme"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-W"
+meaning = "The block-revealing recursion Ψ_{ab}: 0 on the diagonal a + b = n + 1, otherwise the minimum over l ∈ {1, 2} of ε g_l(u, I_{ab}) + E[Ψ_{(a,b)+e_l}(u + s^{(l)}_{ab} Z)], (s^{(l)}_{ab})² the increment of the information."
+conventions = "Defined through the auxiliary revealAux by the number n + 1 - (a + b) of diagonals left (0 beyond the last diagonal, a junk value); the Gaussian expectation is the integral against gaussianReal u s², s² made nonnegative by toNNReal."
+source = "[INC-P001, def:K2-W]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.revealRec_of_add_eq"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_majorant_satisfiable", "Incognita.P001.twoArm_semiconcave_satisfiable", "Incognita.P001.twoArm_step_monotone_satisfiable", "Incognita.P001.twoArm_certificate_satisfiable", "Incognita.P001.twoArm_minorant_exact_satisfiable"]

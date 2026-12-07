@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.nodeMin"
+module = "Incognita.StochasticBandits.TwoArmScheme"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-step"
+meaning = "The nodal value y_i(c', c'') = min over l of ε g_l(u_i, I_{ab}) + ∑_j c_j Γ_{s^{(l)}_{ab}}(u_i - u_j), c = c' for arm 1 and c'' for arm 2."
+conventions = "Vectors of ℝ^{N+1} are Fin (N + 1) → ℝ; ε = 1/n."
+source = "[INC-P001, def:K2-step]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_step_monotone_satisfiable", "Incognita.P001.twoArm_certificate_satisfiable", "Incognita.P001.twoArm_minorant_exact_satisfiable"]

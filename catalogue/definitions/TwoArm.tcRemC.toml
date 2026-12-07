@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcRemC"
+module = "Incognita.StochasticBandits.TwoArmTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:K2-series"
+meaning = "c_J = (2b/π)³/(4(2J - 1)²)."
+conventions = "Meaningful for J ≥ 1."
+source = "[INC-P001, lem:K2-series]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_series_satisfiable", "Incognita.P001.twoArm_tc_cell_satisfiable"]

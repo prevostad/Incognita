@@ -16,6 +16,11 @@ A fifth one resolved erratum E1 (no frozen statement changes: the two-armed boun
 (H$_{\mathrm{fp}}$) became remarks) and froze the transfer statements `thm:lowEF` and `prop:lowtilt`,
 the Skorokhod embedding `lem:skor`, `lem:timechange` and the staircase paths `lem:staircase` (with
 the definition `LimitGame.staircase`).
+A sixth one froze the parts of Appendix `sec:app-K2` that need no batched policy: the minorant
+scheme of the lower bound (`lem:K2-upper`, `lem:K2-semi`, `lem:K2-step`, `prop:K2-Lexact`, with the
+definitions of `def:K2-W`, `def:K2-step`, `def:K2-inf`) and the analysis of the risk of
+test-then-commit (`lem:K2-series`, `lem:K2-tail`, `lem:K2-cell`, the first claim of `lem:K2-lip`,
+with the quantities of the formula `(eq:K2-rho)`).
 Rows marked *planned* name what a later statements pull request freezes; they are not on `main`
 yet. Since the owner's rule of 2026-12-01 (AGENTS.md §6.1, §9), every result
 of the paper is frozen, the appendix results included: the rows *not frozen yet* wait for later
@@ -71,7 +76,8 @@ statements pull requests (or for definitions, Open problems).
 | thm:lowEF | frozen | Incognita.Statements.P001.transfer_expFamily | (i), (ii), (iii), and the claim that the instances are defined; the family is LMLExplore's `ρ.expFamily id θ`, $\psi$ is Mathlib's `cgf id ρ` |
 | prop:lowtilt | frozen | Incognita.Statements.P001.transfer_perturbation | the transfer bound, the claim that $(1+tg)\nu_0$ is a probability for $|t|\le1/G$, and $c_g\le(\int(x-\mu_0)^2d\nu_0)^{1/2}$ |
 | cor:g-cont | not frozen yet | | needs def:g-pol (Open problems) |
-| prop:K2-relax, prop:K2-Lexact | not frozen yet | | need the definitions of Appendix `sec:app-K2` (def:K2-rec, def:K2-prior, def:K2-W, def:K2-step, def:K2-inf); `prop:K2-Lexact` is the former `prop:K2-Lnum`(i), a proposition of its own since the version of 2026-12-04 (erratum E1) |
+| prop:K2-relax | not frozen yet | | needs the batched policies of def:K2-prior ($B^\flat$) and the laws $\mathbb P_v$, $\mathbb Q$ of `lem:K2-gauss`(ii) (Open problems) |
+| prop:K2-Lexact | frozen | Incognita.Statements.P001.twoArm_minorant_exact | the former `prop:K2-Lnum`(i), a proposition of its own since the version of 2026-12-04 (erratum E1) |
 | prop:K2-Lnum, prop:K2-Unum | remark | | not results since the version of 2026-12-04 (erratum E1): numerical evidence under the two halves of (H$_{\mathrm{fp}}$); nothing to freeze (Open problems) |
 | lem:g-UA | not frozen yet | | needs the usual augmentation of a filtration (Open problems) |
 | lem:g-V | frozen | Incognita.Statements.P001.vitali_weak | |
@@ -98,7 +104,20 @@ statements pull requests (or for definitions, Open problems).
 | lem:staircase | frozen | Incognita.Statements.P001.staircase_properties | continuity, monotonicity, $\sum_k\Gamma_k(t)=t$, the restriction to $[0,1]$ in $\mathcal A$, the bound $2\|\ell-\ell'\|_1$ |
 | lem:simW | not frozen yet | | needs def:lowsim and the strong model (Open problems) |
 | lem:u-dev, lem:u-survive, lem:u-cost, lem:u-var, thm:u-transfer | not frozen yet | | lemmas of the proof of the upper bound, about Screen-Core and the discretization def:u-disc; wait for def:sc, def:u-batched, def:u-disc (Open problems) |
-| lem:K2-gauss, lem:K2-cost, lem:K2-dp, lem:K2-box, lem:K2-upper, lem:K2-semi, lem:K2-step, lem:K2-rho, lem:K2-lip, lem:K2-conv, lem:K2-series, lem:K2-tail, lem:K2-cell | not frozen yet | | lemmas of Appendix `sec:app-K2`: need its definitions (two-arm reduction, Bayes recursion, test-then-commit); later statements pull requests |
+| def:K2-W | definition | Incognita.StochasticBandits.TwoArm.infoClock, Incognita.StochasticBandits.TwoArm.costRate1, Incognita.StochasticBandits.TwoArm.costRate2, Incognita.StochasticBandits.TwoArm.latticeClock, Incognita.StochasticBandits.TwoArm.timeLeft, Incognita.StochasticBandits.TwoArm.revealRec, Incognita.StochasticBandits.TwoArm.revealValue | new; $I^\lambda$, $g_1$, $g_2$ of `sec:K2-red`, $I_{ab}$, $T^{\mathrm{rem}}_{ab}$, $\Psi_{ab}$, $L_\varepsilon(d,\lambda)$, in `Incognita/StochasticBandits/TwoArmScheme.lean` |
+| def:K2-step | definition | Incognita.StochasticBandits.TwoArm.node, Incognita.StochasticBandits.TwoArm.hat, Incognita.StochasticBandits.TwoArm.hatKernel, Incognita.StochasticBandits.TwoArm.nodeError, Incognita.StochasticBandits.TwoArm.nodeMin, Incognita.StochasticBandits.TwoArm.stepMap | new; the nodes $u_j$, $\chi$, $\Gamma_s$ (by its variance $s^2$) of the paragraph before the definition, $e^{ab}_i$, $y_i$, $\mathcal S_{ab}$ |
+| def:K2-inf | definition | Incognita.StochasticBandits.TwoArm.minorantVec, Incognita.StochasticBandits.TwoArm.minorantOutput | new; the vectors and the output of the scheme in exact arithmetic |
+| def:K2-tc | definition | Incognita.StochasticBandits.TwoArm.tcClock, Incognita.StochasticBandits.TwoArm.tcWrongExit, Incognita.StochasticBandits.TwoArm.tcWrongEnd, Incognita.StochasticBandits.TwoArm.tcRisk | new; not the policies $\mathrm{TC}(b,S)$, $\mathrm{TC}_\delta(b,S)$ (they need the batched policies), but $H\wedge S$, $E_-$, $P_0$ and the formula `(eq:K2-rho)` for $r_{\mathrm{TC}}$, in `Incognita/StochasticBandits/TwoArmTest.lean` |
+| lem:K2-series, lem:K2-cell | definition | Incognita.StochasticBandits.TwoArm.tcFreq, Incognita.StochasticBandits.TwoArm.tcRho, Incognita.StochasticBandits.TwoArm.tcClockTerm, Incognita.StochasticBandits.TwoArm.tcExitTerm, Incognita.StochasticBandits.TwoArm.tcEndTerm, Incognita.StochasticBandits.TwoArm.tcRemC, Incognita.StochasticBandits.TwoArm.tcRemG, Incognita.StochasticBandits.TwoArm.tcRiskTrunc, Incognita.StochasticBandits.TwoArm.tcRiskErr | new; $\omega_j$, $\varrho$, the terms of the three series, $c_J$, $g_J$, $r_{\mathrm{TC},J}$, $\varepsilon_J$ |
+| lem:K2-upper | frozen | Incognita.Statements.P001.twoArm_majorant | |
+| lem:K2-semi | frozen | Incognita.Statements.P001.twoArm_semiconcave | continuity, the second-difference bound, the chord bound |
+| lem:K2-step | frozen | Incognita.Statements.P001.twoArm_step_monotone | (a) |
+| lem:K2-step | frozen | Incognita.Statements.P001.twoArm_certificate | (b) |
+| lem:K2-series | frozen | Incognita.Statements.P001.twoArm_tc_series | the three series and their remainders |
+| lem:K2-tail | frozen | Incognita.Statements.P001.twoArm_tc_tail | |
+| lem:K2-cell | frozen | Incognita.Statements.P001.twoArm_tc_cell | |
+| lem:K2-lip | frozen | Incognita.Statements.P001.twoArm_tc_lipschitz | first claim, on $r_{\mathrm{TC}}$; the second claim, on $\mathrm{TC}_\delta$, waits for the batched policies (Open problems) |
+| lem:K2-gauss, lem:K2-cost, lem:K2-dp, lem:K2-box, lem:K2-rho, lem:K2-conv | not frozen yet | | need the two-arm data model (independent Brownian motions $W_1,W_2$, the $\sigma$-fields $\mathcal G_o$, the laws $\mathbb P_v$, $\mathbb Q$) and the batched policies (Open problems) |
 | cite:GMS19-Lemma1, cite:LS19-Thm6.1 | cited | (added by prove) | |
 
 Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
@@ -161,6 +180,23 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   during the first round $\Gamma(t)=t\,e_{\alpha_1}$), `staircase_eq_singleArm` and
   `staircase_const_eq_singleArm` (known cases: when every round has length $0$, or when the arm
   sequence is constant, the restriction to $[0,1]$ agrees with `LimitGame.singleArm`).
+- `Incognita/StochasticBandits/TwoArmScheme.lean` (Appendix `sec:K2-scheme`): `infoClock_zero`
+  (known case: $I^0(o)=o_1o_2/t(o)$, the statistic $\bar I$ of Section `sec:two`),
+  `revealRec_of_add_eq` (known case: $\Psi_{ab}=0$ on the diagonal $a+b=n+1$), `hat_zero`,
+  `hat_self` ($\chi(0)=1$, $\chi(h)=0$), `minorantVec_of_add_eq` and
+  `minorantVec_zero_eq_stepMap` (known case: with margin $0$ the vectors of Definition `def:K2-inf`
+  are the images of the next ones by $\mathcal S_{ab}$, so they form a certificate of
+  `lem:K2-step`(b); the witness of `twoArm_certificate`).
+- `Incognita/StochasticBandits/TwoArmTest.lean` (Appendix `sec:K2-upper`): `tcRisk_zero`
+  ($r_{\mathrm{TC}}(0)=0$), `tcClock_le` ($H\wedge S\le S$), `tcClock_eq_zero` (the test stops at
+  once when $|U_0|\ge b$).
+- `Incognita/P001/Witnesses.lean`, for the sixth statements pull request: the hypotheses of
+  `twoArm_majorant`, `twoArm_semiconcave`, `twoArm_step_monotone`, `twoArm_certificate`,
+  `twoArm_minorant_exact` are numerical ($d=\lambda=1$, $n=2$, $(a,b)=(1,1)$, $h=u_{\max}=1$, $N=2$,
+  $\delta=0$; the certificate is the output of the scheme with margin $0$); `twoArm_tc_series`,
+  `twoArm_tc_tail`, `twoArm_tc_cell`, `twoArm_tc_lipschitz` are satisfiable given a Brownian motion
+  with measurable coordinates and continuous paths (as `skorokhod_embedding`), with the paper's
+  $(b,S)=(0.30,0.21)$, $v=0$, $J=1$.
 - `Incognita/ForTauCeti/Probability/BrownianMotion/Martingale.lean`: the martingales $W$ and
   $W_t^2-t$ of a filtered Brownian motion (Tau Ceti's `IsFilteredPreBrownianReal`), used by the
   witness of `IsLimitPolicy`.
@@ -361,10 +397,40 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   $t\in[s_n,s_{n+1})$. The claims are on `Set.Ici 0`; "$\Gamma|_{[0,1]}\in\mathcal A$" is: some
   allocation agrees with $\Gamma$ on $[0,1]$.
 
+- **The minorant scheme of the lower bound on $V_2$** (`def:K2-W`, `def:K2-step`, `def:K2-inf`,
+  Appendix `sec:K2-scheme`). These objects are deterministic functions of real parameters
+  (`TwoArm.*`, `Incognita/StochasticBandits/TwoArmScheme.lean`): $\varepsilon=1/n$ with `n : ℕ`, the
+  lattice indices `a b : ℕ` (the statements assume $a,b\ge1$). The recursion $\Psi_{ab}$ is defined
+  by recursion on the number $n+1-(a+b)$ of diagonals left (`revealAux`), so $\Psi_{ab}=0$ on the
+  diagonal $a+b=n+1$ (and beyond it, a junk value no statement uses). A Gaussian expectation
+  $\E[f(u+sZ)]$ is `∫ y, f y ∂gaussianReal u s²`: only the variance enters, `(I_{a+1,b} - I_{ab})`
+  made nonnegative by `toNNReal` (it lies in $(0,\varepsilon]$ for $\lambda>0$); the integrands are
+  bounded and continuous, so the Bochner integrals are the expectations. $\Gamma_s$ (`hatKernel`)
+  is the integral of $\chi$ against $\mathcal N(x,s^2)$, its definition $\E[\chi(x+sZ)]$, not its
+  closed form. The grid is given by $h$, $u_{\max}$ and $N$ with the hypothesis
+  $N=2u_{\max}/h$; the statements assume $u_{\max}>0$ (a half-width; then $N\ge1$, so that each
+  node lies in a cell and the maximum of $e^{ab}_i$, a real `iSup` over the cells `j : Fin N`
+  containing $u_i$, is over a nonempty set). Vectors of $\mathbb R^{N+1}$ are `Fin (N + 1) → ℝ`
+  with the componentwise order; $\mathrm{dist}(0,C)$ is Mathlib's `Metric.infDist`. The output
+  "in exact real arithmetic" of Definition `def:K2-inf` is `minorantOutput`: real numbers, no
+  rounding.
+- **Test-then-commit** (`def:K2-tc`, Appendix `sec:K2-upper`). The policies $\mathrm{TC}(b,S)$ and
+  $\mathrm{TC}_\delta(b,S)$ are not defined (batched policies, Open problems); what is defined is the
+  right side of `(eq:K2-rho)`, `tcRisk P B b S v`, for a standard Brownian motion `B : ℝ≥0 → Ω → ℝ`
+  on any `(Ω, P)` (`IsPreBrownianReal`, measurable coordinates, continuous paths, as in
+  `skorokhod_embedding`), with `S : ℝ≥0`. $H\wedge S$ is Mathlib's
+  `hittingBtwn U {x | b ≤ |x|} 0 S` for $U_s=\mu s+B_s$; the event $\{H\le S\}$ is
+  "$|U_s|\ge b$ for some $s\le S$"; $E_-$ is a Bochner integral, $P_0$ a `Measure.real`. The
+  statements quantify over every such $B$: the quantities depend only on the law of $B$. The terms
+  of the three series of `lem:K2-series` are definitions with their prefactors (`tcClockTerm`,
+  `tcExitTerm`, `tcEndTerm`), so that the series are `HasSum` statements and the truncations of
+  `lem:K2-cell` (`tcRiskTrunc`) are finite sums of the same terms.
+
 ## Back-translations
 
 Each frozen statement read from the Lean alone, then its differences with the paper's node. In all
-of them that have arms (all but `skorokhod_embedding` and `timechange_errors`), the arms are a finite type `α` with at least two elements (`[Fintype α] [Nontrivial α]`,
+of them that have arms (all but `skorokhod_embedding`, `timechange_errors` and the `twoArm_*`
+statements of Appendix `sec:app-K2`, which are about real functions and a Brownian motion), the arms are a finite type `α` with at least two elements (`[Fintype α] [Nontrivial α]`,
 $K=|α|$), `V_K` is `LimitGame.value α ∈ [0, ∞]` and `R⋆` is `minimaxRegret (productClass fun _ ↦ C) T
 ∈ [0, ∞]`, the infimum over LML learners of the supremum over the instances with every arm in `C`
 of the expected regret after `T` rounds.
@@ -574,6 +640,63 @@ of the expected regret after `T` rounds.
   `∫⁻ |ρ_T - T| ≤ √(T v)`. *Differences*: "the stopping times of `lem:skor`" read as any family
   with its conclusions; the remark `v ≤ E ρ_1² ≤ v̄` is not stated.
 
+- **`twoArm_majorant`** (`lem:K2-upper`). *Lean*: for `d, λ > 0`, `n ≥ 2`, `a, b ≥ 1` with
+  `a + b ≤ n + 1` and every real `u`, `Ψ_{ab}(u) ≤ T^rem_{ab} min(g_1(u, I_{ab}), g_2(u, I_{ab}))`,
+  and this bound equals `T^rem_{ab} d exp(-2d|u| - 2d² I_{ab})`, where `Ψ_{ab}` is the recursion
+  `revealRec` (0 on the last diagonal, otherwise the minimum over the two arms of
+  `(1/n) g_l(u, I_{ab})` plus the expectation of the next function at `u` plus a centred Gaussian of
+  variance the increment of `I`), `I_{ab} = I^λ(a/n, b/n)` and `T^rem_{ab} = (n + 1 - a - b)/n`.
+  *Differences*: the chain `≤ … = …` as two conjuncts.
+- **`twoArm_semiconcave`** (`lem:K2-semi`). *Lean*: in the same setting, `Ψ_{ab}` is continuous; for
+  every `u` and every `c > 4d² Ψ_{ab}(u)`, `(Ψ(u + η) + Ψ(u - η) - 2Ψ(u))/η² ≤ c` for all `η ≠ 0`
+  near `0`; and for `x₀ < x₁` and `x ∈ [x₀, x₁]`,
+  `Ψ(x) ≥ Ψ(x₀) + (x - x₀)/(x₁ - x₀) (Ψ(x₁) - Ψ(x₀)) - (d²(x₁ - x₀)²/2) sup_{[x₀, x₁]} Ψ`.
+  *Differences*: the `limsup` in eventual form (it may be $-\infty$ in $\mathbb R$); `h` is
+  `x₁ - x₀`; the supremum as `sSup` of the image (a maximum by continuity).
+- **`twoArm_step_monotone`** (`lem:K2-step`(a)). *Lean*: for `d, λ > 0`, `n ≥ 2`, `h, u_max > 0` with
+  `N = 2u_max/h`, and `a, b ≥ 1` with `a + b ≤ n`: `𝒮_{ab}` (`stepMap`) is monotone in both vectors
+  for the componentwise order, and `𝒮_{ab}(c' - D𝟙, c'' - D𝟙) ≥ 𝒮_{ab}(c', c'') - D𝟙` for `D ≥ 0`;
+  `𝒮_{ab}(c', c'')_i` is `y_i - e^{ab}_i` at the interior nodes and `min(0, y_i - e^{ab}_i)` at the
+  nodes `0` and `N`, with `y_i` the minimum over the arms of
+  `(1/n) g_l(u_i, I_{ab}) + ∑_j c_j Γ(u_i - u_j)` (`Γ` the Gaussian smoothing of the hat function
+  with the variance of the arm's increment of `I`) and `e^{ab}_i` the interpolation error.
+  *Differences*: `u_max > 0` (Modelling decisions).
+- **`twoArm_certificate`** (`lem:K2-step`(b)). *Lean*: in the same setting, for a family
+  `c : ℕ → ℕ → ℝ^{N+1}` with `c a b = 0` when `a + b = n + 1` and `c a b ≤ 𝒮_{ab}(c (a+1) b, c a (b+1))`
+  when `a + b ≤ n` (`a, b ≥ 1`): for every `a, b ≥ 1` with `a + b ≤ n + 1` and every real `x`,
+  `∑_j c a b j χ(x - u_j) ≤ Ψ_{ab}(x)`, and `∑_j c 1 1 j Γ_{I_{11}}(u_j) ≤ L_ε(d, λ)`, where
+  `L_ε(d, λ) = ∫ Ψ_{11} d𝒩(0, I_{11})` (`revealValue`). *Differences*: `u_max > 0`; the family is a
+  function on all of `ℕ × ℕ`, of which only the paper's indices enter.
+- **`twoArm_minorant_exact`** (`prop:K2-Lexact`). *Lean*: for `d, λ > 0`, `n ≥ 2`, `h, u_max > 0`
+  with `N = 2u_max/h` and every `δ ≥ 0`, `minorantOutput d λ n u_max h N δ ≤ L_ε(d, λ)`, where
+  `minorantOutput` is `∑_j c^{(11)}_j Γ_{I_{11}}(u_j) - δ` for the vectors computed backward from
+  `0` on the last diagonal by `y_i = y_i(c^{(a+1,b)}, c^{(a,b+1)}) - δ`, `c_i = y_i - e^{ab}_i`
+  (interior), `min(0, y_i - e^{ab}_i)` (nodes `0`, `N`). *Differences*: `u_max > 0`; the computation
+  is in real numbers, the paper's "exact real arithmetic".
+- **`twoArm_tc_series`** (`lem:K2-series`). *Lean*: for a standard Brownian motion `B` on `(Ω, P)`,
+  `b > 0`, `0 < S ≤ 1/4`, `v ≥ 0` and `μ = 2v`: the terms `tcClockTerm` sum to
+  `∫ H ∧ S dP` (`H ∧ S` the first clock in `[0, S]` at which `|μs + B_s| ≥ b`, else `S`), the terms
+  `tcExitTerm` sum to `E_- - 1/(1 + e^{2μb})` (`E_- = ∫ (1 - 4H) 1{|U| reaches b by S and U_H = -b}`),
+  the terms `tcEndTerm` sum to `P_0 = P(|U| < b on [0, S] and U_S < 0)`, each with the paper's
+  formula; and for `J ≥ 1` the three distances between these quantities and their partial sums of
+  `J` terms are at most `(4 cosh(μb)/b) c_J`, `(1/(2b))(16 c_J + 2g_J/ω_J)`,
+  `g_J(μ + ω_J)/(b ω_J²)`. *Differences*: the series as `HasSum` (absolute convergence); the
+  Brownian motion as in `skorokhod_embedding`.
+- **`twoArm_tc_tail`** (`lem:K2-tail`). *Lean*: in the same setting, for `v ≥ 0`,
+  `r_TC(v) ≤ 2b + 2v e^{-4vb} + 2v(1 - 4S) Φ(-2v√S)` with `r_TC(v) = 2v [2E[H ∧ S] + E_- + (1 - 4S)P_0]`
+  (`tcRisk`, drift `2v`) and `Φ` the standard Gaussian distribution function; and if `4bV₁ ≥ 1` and
+  `2V₁√S ≥ 1`, the right side is antitone on `[V₁, ∞)`. *Differences*: `r_TC` is the formula
+  `(eq:K2-rho)`, not the risk of a policy (that is `lem:K2-rho`, not frozen).
+- **`twoArm_tc_cell`** (`lem:K2-cell`). *Lean*: in the same setting, for `J ≥ 1`,
+  `r_TC(v) ≤ r_{TC,J}(v) + ε_J(v)` for `v ≥ 0`, and for `0 ≤ v < w ≤ 4` and `x ∈ [v, w]`,
+  `r_TC(x) ≤ max(r_{TC,J}(v) + ε_J(v), r_{TC,J}(w) + ε_J(w)) + (2 + 16√S)(w - v)/2`, where
+  `r_{TC,J}` is the formula with the three series truncated after `J` terms and `ε_J` the paper's
+  error. *Differences*: the supremum bound at every point of the cell.
+- **`twoArm_tc_lipschitz`** (`lem:K2-lip`, first claim). *Lean*: in the same setting, for every
+  `v ≥ 0`, `r_TC` has a derivative `r'` within `[0, ∞)` at `v` with `|r'| ≤ 2 + 4v√S`.
+  *Differences*: the derivative within `[0, ∞)` (right derivative at `0`), whose existence is
+  asserted; the claim on `TC_δ` is not frozen.
+
 ## Open problems
 
 - **The batched value $V^\flat(H)$ and the strong model** (`def:g-pol`, the batched policies of
@@ -603,8 +726,15 @@ of the expected regret after `T` rounds.
   `lem:g-real`, `lem:g-step`, `lem:g-dense`, `lem:g-bridge`, `cor:g-cont`,
   `lem:simW` (with `def:lowsim`); then the batched policies and the discretization of Appendix
   `sec:app-upper` (`def:u-batched`, `def:u-disc`) and Screen-Core (`def:sc`) with `thm:u-upper`,
-  `lem:u-dev`, `lem:u-survive`, `lem:u-cost`, `lem:u-var`, `thm:u-transfer`; then the definitions of
-  Appendix `sec:app-K2` with its lemmas, `prop:K2-relax` and `prop:K2-Lexact`.
+  `lem:u-dev`, `lem:u-survive`, `lem:u-cost`, `lem:u-var`, `thm:u-transfer`; then the rest of
+  Appendix `sec:app-K2`: the two-arm data model (independent Brownian motions $W_1,W_2$ observed
+  at an observation point, the $\sigma$-fields $\mathcal G_o$, the laws $\mathbb P_v$, $\mathbb Q$)
+  with `lem:K2-gauss` and `lem:K2-cost`, and, once batched policies exist, `lem:K2-dp`
+  (the class $\Pi_\varepsilon$), `lem:K2-box` and `prop:K2-relax` ($B^\flat(\Pi_{\lambda,d})$),
+  `lem:K2-rho` (the policy $\mathrm{TC}(b,S)$), `lem:K2-conv` and the second claim of `lem:K2-lip`
+  ($\mathrm{TC}_\delta(b,S)$). The minorant scheme (`lem:K2-upper`, `lem:K2-semi`, `lem:K2-step`,
+  `prop:K2-Lexact`) and the analysis of the formula `(eq:K2-rho)` (`lem:K2-series`, `lem:K2-tail`,
+  `lem:K2-cell`, `lem:K2-lip` first claim) are frozen.
 - **(H$_{\mathrm{fp}}$)**: resolved by the version of 2026-12-04 (erratum E1, owner's decision: a
   result of the library is proved in exact arithmetic). `prop:K2`, `prop:K2-Lnum` and
   `prop:K2-Unum`, whose hypothesis (H$_{\mathrm{fp}}$) is about the vectors computed by two

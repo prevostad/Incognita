@@ -1,0 +1,21 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P001.twoArm_tc_cell
+sha256 5bbf4188b49f49f99d5eadf0d206f80e0fb810913e616e0d1b8d07245040244b
+constant theorem Incognita.Statements.P001.twoArm_tc_cell
+constant def Incognita.StochasticBandits.TwoArm.tcClock
+constant def Incognita.StochasticBandits.TwoArm.tcClockTerm
+constant def Incognita.StochasticBandits.TwoArm.tcEndTerm
+constant def Incognita.StochasticBandits.TwoArm.tcExitTerm
+constant def Incognita.StochasticBandits.TwoArm.tcFreq
+constant def Incognita.StochasticBandits.TwoArm.tcRemC
+constant def Incognita.StochasticBandits.TwoArm.tcRemG
+constant def Incognita.StochasticBandits.TwoArm.tcRho
+constant def Incognita.StochasticBandits.TwoArm.tcRisk
+constant def Incognita.StochasticBandits.TwoArm.tcRiskErr
+constant def Incognita.StochasticBandits.TwoArm.tcRiskTrunc
+constant def Incognita.StochasticBandits.TwoArm.tcWrongEnd
+constant def Incognita.StochasticBandits.TwoArm.tcWrongExit
+constant theorem Incognita.StochasticBandits.TwoArm.tcRisk._proof_1
+constant theorem Incognita.StochasticBandits.TwoArm.tcRiskErr._proof_1
+constant theorem Incognita.StochasticBandits.TwoArm.tcWrongExit._proof_1

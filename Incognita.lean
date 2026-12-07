@@ -131,6 +131,8 @@ public import Incognita.StochasticBandits.LimitGameDuplication
 public import Incognita.StochasticBandits.LimitGameStaircase
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
+public import Incognita.StochasticBandits.TwoArmScheme
+public import Incognita.StochasticBandits.TwoArmTest
 public import Incognita.StochasticBandits.UCB
 public import Incognita.TransferBandits.Checks
 public import Incognita.TransferBandits.Consistency

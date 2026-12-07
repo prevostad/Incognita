@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.costRate2"
+module = "Incognita.StochasticBandits.TwoArmScheme"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-W"
+meaning = "The Bayes cost rate of arm 2 for the two-point prior v = ±d: g_2(u, I) = d e^{2du - 2d²I}."
+conventions = "Real arguments d, u, I."
+source = "[INC-P001, def:K2-W]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_majorant_satisfiable", "Incognita.P001.twoArm_semiconcave_satisfiable", "Incognita.P001.twoArm_step_monotone_satisfiable", "Incognita.P001.twoArm_certificate_satisfiable", "Incognita.P001.twoArm_minorant_exact_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.node"
+module = "Incognita.StochasticBandits.TwoArmScheme"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-step"
+meaning = "The node u_j = -u_max + j h of the grid of step h and half-width u_max."
+conventions = "j a natural number."
+source = "[INC-P001, def:K2-step]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_step_monotone_satisfiable", "Incognita.P001.twoArm_certificate_satisfiable", "Incognita.P001.twoArm_minorant_exact_satisfiable"]

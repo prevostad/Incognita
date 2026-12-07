@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcClockTerm"
+module = "Incognita.StochasticBandits.TwoArmTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:K2-series"
+meaning = "The term j of the series of E[H ∧ S], prefactor included: (2 cosh(μb)/b) (-1)^j 2ω_j (1 - e^{-a_j S})/(μ² + ω_j²)², a_j = (ω_j² + μ²)/2."
+conventions = ""
+source = "[INC-P001, lem:K2-series]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_series_satisfiable", "Incognita.P001.twoArm_tc_cell_satisfiable"]

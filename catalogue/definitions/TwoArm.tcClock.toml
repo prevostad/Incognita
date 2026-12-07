@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcClock"
+module = "Incognita.StochasticBandits.TwoArmTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:K2-rho"
+meaning = "The clock H ∧ S of the test: the first clock s ∈ [0, S] with |μs + B_s| ≥ b, and S if there is none."
+conventions = "Mathlib's hittingBtwn on ℝ≥0; B : ℝ≥0 → Ω → ℝ."
+source = "[INC-P001, lem:K2-rho]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.tcClock_le", "Incognita.StochasticBandits.TwoArm.tcClock_eq_zero"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_series_satisfiable", "Incognita.P001.twoArm_tc_tail_satisfiable", "Incognita.P001.twoArm_tc_cell_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.latticeClock"
+module = "Incognita.StochasticBandits.TwoArmScheme"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-W"
+meaning = "The information I_{ab} = I^λ(aε, bε) at the lattice point o_{ab}, ε = 1/n."
+conventions = "n, a, b natural numbers; ε = 1/n."
+source = "[INC-P001, def:K2-W]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_majorant_satisfiable", "Incognita.P001.twoArm_semiconcave_satisfiable", "Incognita.P001.twoArm_step_monotone_satisfiable", "Incognita.P001.twoArm_certificate_satisfiable", "Incognita.P001.twoArm_minorant_exact_satisfiable"]

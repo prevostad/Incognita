@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcRiskErr"
+module = "Incognita.StochasticBandits.TwoArmTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:K2-cell"
+meaning = "The error ε_J(v) = 2v [2 (4 cosh(μb)/b) c_J + (1/(2b))(16 c_J + 2g_J/ω_J) + (1 - 4S) g_J (μ + ω_J)/(b ω_J²)], μ = 2v."
+conventions = ""
+source = "[INC-P001, lem:K2-cell]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_cell_satisfiable"]

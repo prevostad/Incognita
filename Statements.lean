@@ -84,6 +84,15 @@ public import Statements.P001.tendsto_minimaxRegret
 public import Statements.P001.timechange_errors
 public import Statements.P001.transfer_expFamily
 public import Statements.P001.transfer_perturbation
+public import Statements.P001.twoArm_certificate
+public import Statements.P001.twoArm_majorant
+public import Statements.P001.twoArm_minorant_exact
+public import Statements.P001.twoArm_semiconcave
+public import Statements.P001.twoArm_step_monotone
+public import Statements.P001.twoArm_tc_cell
+public import Statements.P001.twoArm_tc_lipschitz
+public import Statements.P001.twoArm_tc_series
+public import Statements.P001.twoArm_tc_tail
 public import Statements.P001.upper_bound
 public import Statements.P001.values_attained
 public import Statements.P001.vitali_weak
