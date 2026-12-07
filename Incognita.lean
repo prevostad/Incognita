@@ -105,10 +105,15 @@ public import Incognita.P003.Divergence
 public import Incognita.P003.Drift
 public import Incognita.P003.Exclusions
 public import Incognita.P003.FollowSource
+public import Incognita.P003.KLNeg
+public import Incognita.P003.LMLHistory
 public import Incognita.P003.Lookahead
+public import Incognita.P003.Mixture
 public import Incognita.P003.PriorGame
+public import Incognita.P003.SourceData
 public import Incognita.P003.SourceIgnoring
 public import Incognita.P003.TwoArms
+public import Incognita.P003.Wald
 public import Incognita.P003.Witnesses
 public import Incognita.P006.Counts
 public import Incognita.P006.ExampleLearners
