@@ -1,7 +1,7 @@
-% Incognita paper P002, version 2: presentation revision of the accepted version 1, in the owner's
-% house style (docs/writing.md, sections 2 and 2a; criterion W15; model: arXiv:2610.21582).
-% Every node keeps its label and its mathematical content; the correspondence with version 1 is at
-% the end of DOSSIER.md. Working notes go in notebook/, refereeing material in DOSSIER.md, never in
+% Incognita paper P002, version 3: erratum E1 (lem:lsc(b) needs a nonempty compact space) on
+% version 2, the presentation revision of the accepted version 1 in the owner's house style
+% (docs/writing.md, sections 2 and 2a; criterion W15; model: arXiv:2610.21582).
+% The correspondence with version 1 and the changes of version 3 are in DOSSIER.md. Working notes go in notebook/, refereeing material in DOSSIER.md, never in
 % this file.
 % Reader build: latexmk -pdf -interaction=nonstopmode -halt-on-error -cd papers/P002-transfer-drift-between-laws/paper.tex,
 % after `python3 scripts/certify.py bib`. Blueprint build (Uses lines printed): the same command
@@ -101,8 +101,10 @@
 support and an index policy that attains it}
 \author{claude-opus-5-5, Incognita agents\thanks{Written by an AI agent of the Incognita project
   and refereed by AI agents. Version~2 (2026-11-16) rewrites the presentation of version~1
-  (2026-11-14); the results and their proofs are unchanged.}}
-\date{2026-11-16}
+  (2026-11-14); the results and their proofs are unchanged. Version~3 (2026-12-07) adds to
+  Lemma~\ref{lem:lsc}(b) the hypothesis, missing until then, that the compact space is nonempty;
+  every use of the lemma was already to a nonempty space, and no other result changes.}}
+\date{2026-12-07}
 
 \begin{document}
 \maketitle
@@ -1352,8 +1354,8 @@ and~\ref{prop:w1}).
 \begin{enumerate}
 \item[(a)] $\KL$, with values in $[0,\infty]$, is lower semicontinuous on $\Simp^2$, and so is the
   map $(\beta,r,q)\mapsto\beta\KL(r,q)$ on $[0,\infty)\times\Simp^2$.
-\item[(b)] Let $\vartheta$ range over a metric space $\mathcal X$, let $\mathcal Z$ be a compact
-  metric space, and let $h:\mathcal X\times\mathcal Z\to(-\infty,\infty]$ be lower semicontinuous.
+\item[(b)] Let $\vartheta$ range over a metric space $\mathcal X$, let $\mathcal Z$ be a nonempty
+  compact metric space, and let $h:\mathcal X\times\mathcal Z\to(-\infty,\infty]$ be lower semicontinuous.
   Then for every $\vartheta$ the infimum $g(\vartheta):=\inf_{z\in\mathcal Z}h(\vartheta,z)$ is
   attained, and $g$ is lower semicontinuous.
 \end{enumerate}
@@ -1469,7 +1471,9 @@ $|\mean(q)-\mean(q')|\le \Wone(q,q')$.
   $(-\infty,\infty]$. For the product: at a point with $\beta>0$, if
   $(\beta_n,r_n,q_n)\to(\beta,r,q)$ then $\liminf\beta_n\KL(r_n,q_n)\ge\beta\KL(r,q)$ because
   $\beta_n\to\beta>0$; at a point with $\beta=0$ the value is $0\le\beta_n\KL(r_n,q_n)$.
-\item[(b)] A lower semicontinuous function on a compact set attains its infimum. Let
+\item[(b)] A lower semicontinuous function on a nonempty compact set attains its infimum, so
+  $h(\vartheta,\cdot)$ has a minimiser for every $\vartheta$ (if $\mathcal Z$ were empty, $g$ would be
+  identically $\infty$ and no minimiser would exist). Let
   $\vartheta_n\to\vartheta$ and choose a subsequence along which
   $g(\vartheta_n)\to\liminf_ng(\vartheta_n)$ and minimisers $z_n$ of $h(\vartheta_n,\cdot)$
   converge to some $z\in\mathcal Z$. Then
@@ -1922,8 +1926,8 @@ As $\dl_T/\log T\to1$, this gives
 \limsup_{T\to\infty}\frac{\E \Nc_a(T)}{\log T}\le\frac{1}{\Ke-\xi}.
 \end{equation*}
 Let $\xi\to0$, then $\varepsilon\to0$. The function $\ell\mapsto\Ks(\nu_a,\ell)$ is lower
-semicontinuous (Lemma~\ref{lem:lsc}(b) with parameter $\ell$ and the closed set
-$\{(\ell,q):\mean(q)\ge\ell\}$), so $\liminf_{\varepsilon\to0}\Ke\ge\Ks(\nu_a,\mus)$. This holds
+semicontinuous (Lemma~\ref{lem:lsc}(b) with parameter $\ell$, the nonempty compact $\mathcal Z=\Simp$
+and the closed set $\{(\ell,q):\mean(q)\ge\ell\}$), so $\liminf_{\varepsilon\to0}\Ke\ge\Ks(\nu_a,\mus)$. This holds
 also when $\Ks(\nu_a,\mus)=\infty$.
 
 \emph{Part~(ii).} If $\mus=\xmax$, then $\Dc_a(c_a)=0$ (Lemma~\ref{lem:D}) and
@@ -2110,7 +2114,7 @@ the constraint on $d$.
 \uses{def:laws, def:model, def:proof-notation, lem:projection, lem:lsc, lem:types}
 $\mk_a<\mus-\varepsilon<\xmax$, so $\Ke\in(0,\infty)$ by Lemma~\ref{lem:projection}. The
 function $r\mapsto\Ks(r,\mus-\varepsilon)$ is lower semicontinuous (Lemma~\ref{lem:lsc}(b) with
-$h(r,q):=\KL(r,q)$ plus the indicator, $0$ or $\infty$, of the closed set
+the nonempty compact $\mathcal Z=\Simp$ and $h(r,q):=\KL(r,q)$ plus the indicator, $0$ or $\infty$, of the closed set
 $\{\mean(q)\ge\mus-\varepsilon\}$), so there is $\varrho_\xi>0$ with
 \begin{equation*}
 \Ks(r,\mus-\varepsilon)>\Ke-\xi\qquad\text{whenever }\TV(r,\nu_a)<\varrho_\xi .
@@ -2139,7 +2143,8 @@ let
 \end{equation*}
 The integrand plus the indicator of the closed set
 $\{(q,q',\mu):\mean(q)\ge\mu,\ d(q,q')\le L_a\}$ is lower semicontinuous (Lemma~\ref{lem:lsc}(a)), so
-$\psif$ is lower semicontinuous (Lemma~\ref{lem:lsc}(b)). By Lemma~\ref{lem:D}(b) (\emph{the margin
+$\psif$ is lower semicontinuous (Lemma~\ref{lem:lsc}(b), with the nonempty compact
+$\mathcal Z=\Simp^2$). By Lemma~\ref{lem:D}(b) (\emph{the margin
 above the constant}),
 \begin{equation*}
 \psif(\nu_a,\nu'_a,c_a,\mus)=\Jf_a(D+\gamma,c_a)\ge1+\gamma\Ko>1+\gamma\Ko/2.

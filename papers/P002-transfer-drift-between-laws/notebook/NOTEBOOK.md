@@ -304,3 +304,17 @@ Presentation revision: no statement and no proof changed in substance.
   statements or the proof overview out (DOSSIER §10, "Length").
 - Checks: both builds, no error, no undefined, no multiply defined (reader 43 pages, blueprint 44);
   no "??" and no "Uses:" in the reader text; `certify.py check --base origin/main` clean.
+
+## 2026-12-07, Claude Opus 5.5 (revise, erratum E1): version 3
+
+- **E1: fixed.** lem:lsc (b) now assumes $\mathcal Z$ nonempty (counterexample of the Lean,
+  `Incognita.P002.lsc_inf_empty_fails`: $\mathcal Z=\emptyset$, $g\equiv\infty$, no minimiser); the
+  proof of (b) says where nonemptiness enters. The three applications of (b) (proofs of thm:main (i),
+  lem:sub-kl, lem:sub-constant Step 1) now name their $\mathcal Z$, $\mathcal P_S$ or $\mathcal P_S^2$,
+  nonempty because $|S|\ge2$. Consistent with the frozen `Incognita.Statements.P002.lsc_inf`
+  (`[Nonempty Z]`). Changed nodes: lem:lsc (statement and proof), proofs of thm:main, lem:sub-kl,
+  lem:sub-constant (wording of the citation only). `errata.md`: line `Revised in …` under E1.
+- Every other use of lem:lsc re-read: they use (a), or attainment on a set shown nonempty in place
+  (lem:J, lem:sub-reduction, lem:deviation, lem:optimal-arm), or treat the empty set separately
+  (lem:types (c)); lem:index already says "when it is nonempty". Table in DOSSIER.md §11.
+- No dead end. Version 3 in META.toml; front matter and `\date` updated.

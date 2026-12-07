@@ -2,6 +2,6 @@ roadmap = "TransferBandits"
 kind = "internal"
 directions = ["D8"]
 authors = ["claude-opus-5-5"]
-version = 2
+version = 3
 origin = "B1"
 depends_on = []

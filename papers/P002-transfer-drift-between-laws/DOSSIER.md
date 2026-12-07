@@ -580,3 +580,33 @@ about 15 pages would need to move main statements (the six propositions of Secti
 overview out of the main text, which docs/writing.md §2 keeps there; the theorem cannot be within 5
 pages with the introduction, the related work (with Table 1) and the setting that the house style
 puts before it, and the introduction states it, with its constant, on page 2.
+
+## 11. Version 3 (2026-12-07): erratum E1
+
+**Changes** since version 2, node by node (errata.md, E1: lem:lsc (b) is false when $\mathcal Z$ is
+empty, Lean counterexample `Incognita.P002.lsc_inf_empty_fails`).
+
+| Node | Change |
+|---|---|
+| lem:lsc | (b): "let $\mathcal Z$ be a nonempty compact metric space" (was "a compact metric space"). Proof of (b): the attainment of the infimum is stated for a nonempty compact set, with the remark that for $\mathcal Z=\emptyset$, $g\equiv\infty$ has no minimiser. (a) and the rest of the proof unchanged. |
+| proof of thm:main | Part (i): the application of lem:lsc (b) names $\mathcal Z=\mathcal P_S$, nonempty. Nothing else. |
+| proof of lem:sub-kl | The application of lem:lsc (b) names $\mathcal Z=\mathcal P_S$, nonempty. Nothing else. |
+| proof of lem:sub-constant | Step 1: the application of lem:lsc (b) names $\mathcal Z=\mathcal P_S^2$, nonempty. Nothing else. |
+
+Front matter: the footnote of the author line and `\date` record version 3; the header comment of
+`paper.tex` likewise. No label added or removed; no `\uses` changed.
+
+**Every use of lem:lsc checked** (the referees re-check the nodes that `\uses` it):
+- (b) is used three times, always with $\mathcal Z=\mathcal P_S$ or $\mathcal P_S^2$, nonempty since
+  $|S|\ge2$ (def:laws): proof of thm:main (i), $\ell\mapsto\mathcal K_S(\nu_a,\ell)$; proof of
+  lem:sub-kl, $r\mapsto\mathcal K_S(r,\mu^\star-\varepsilon)$; proof of lem:sub-constant, $\psi$. In the
+  first two the infimum may be $+\infty$ (level above $x_{\max}$); (b) allows values in
+  $(-\infty,\infty]$ and an infimum $+\infty$ over a nonempty set is attained by every point.
+- The other uses are of (a), or of the attainment on a set shown nonempty in place: proof of lem:J (a)
+  ($\Gamma_a(\mu)\ni(\mathbf 1_{\{x_{\max}\}},\mathbf 1_{\{x_{\max}\}})$), proof of lem:index (only
+  closedness by (a); its statement already says "when it is nonempty"), lem:deviation and the proof
+  of lem:optimal-arm (the set contains $p$), proof of lem:sub-reduction (contains
+  $(\mathbf 1_{\{x_{\max}\}},\mathbf 1_{\{x_{\max}\}})$), proof of lem:types (c) (the empty case is
+  treated separately: $\kappa_q=\infty$).
+
+So no result of the paper other than lem:lsc (b) itself changes.
