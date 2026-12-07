@@ -8,6 +8,13 @@ module
 public import Incognita.BatchedBandits.Relations
 public import Incognita.P006.KInf
 public import Incognita.P006.Main
+public import Incognita.P006.Counts
+public import Incognita.P006.ExampleLearners
+public import Incognita.P006.Examples
+public import Incognita.P006.Grid
+public import Incognita.P006.KL
+public import Incognita.P006.Regret
+public import Incognita.P006.UCB
 public import LMLExplore.Bandits.AsymptoticOptimality
 
 /-! # P006: the verified statements on known cases
@@ -42,6 +49,21 @@ and the instances are proved.
 * `klBer_le_ofReal_log`: (iii) and (iv) together give `kl(p, μ) ≤ log ((1 - p) / (1 - μ))` for
   `0 ≤ p ≤ μ < 1`, the elementary inequality (`p log (p / μ) ≤ 0`); the lower bound of one item
   and the upper bound of the other are consistent.
+
+On the statements frozen on 2026-12-04:
+
+* `batchOf_geometric`: [INC-P006, Lemma `lem:grid`(ii)] on `𝖦_s`: the round `n ≥ s` is in batch
+  `⌊log₂ ⌊n / s⌋⌋ + 2`, the batches double in length.
+* `pullCount_eq_of_subsingleton`: [INC-P006, Lemma `lem:counts`(i)] with one arm, `N_c(t) = t`.
+* `regret_const`: [INC-P006, Lemma `lem:counts`(ii)] on `Const_c`: `ℛ(t) = t Δ_c`.
+* `pinsker_zero_left`: [INC-P006, Lemma `lem:kl`] at `p = 0`: `2 q² ≤ log (1 / (1 - q))` on
+  `[0, 1)`, and the monotonicity of `q ↦ log (1 / (1 - q))`.
+* `bernoulliBandit_mem_unitBandits_iff`: [INC-P006, Proposition `prop:witnesses`(a)]: a Bernoulli
+  instance is in `𝒫` iff all its means are `< 1`.
+* `tendsto_regret_ucbAlg_bernoulliBandit`: [INC-P006, Corollary `cor:ucb`] on Bernoulli bandits:
+  the expected regret of `UCB` is `o(t^q)` for every `q > 0`.
+* `frozenLeaderAlg_seesRewardsUpTo_zero`: [INC-P006, Proposition `prop:witnesses`(c) and Theorem
+  `thm:main`(ii)-(iii)] together: `t_1` is the first round at which `FL^g` reads a reward.
 
 ## References
 
@@ -189,5 +211,154 @@ theorem klBer_le_ofReal_log {p : I} {μ : ℝ} (hpμ : (p : ℝ) ≤ μ) (hμ : 
   exact h3
 
 end KInf
+
+/-! ### Known cases of the statements frozen on 2026-12-04 -/
+
+section Grids
+
+/-- **Known case** [INC-P006, Lemma `lem:grid`(ii)] on the geometric grid `𝖦_s`
+(`t_ℓ = s 2^{ℓ-1}`): the batches double in length, the round `n` (from `0`) is in batch `1` for
+`n < s` and in batch `⌊log₂ (n / s)⌋ + 2` for `n ≥ s` (`⌊n / s⌋` in `ℕ`). Derived from the frozen
+statement alone and the ends of `𝖦_s`. -/
+theorem batchOf_geometric {K s : ℕ} (hs : max 2 K ≤ s) (n : ℕ) :
+    (Grid.geometric s hs).batchOf n = if n < s then 1 else Nat.log 2 (n / s) + 2 := by
+  have hb := Incognita.P006.grid_batchOf (Grid.geometric s hs)
+  split_ifs with hn
+  · exact (hb.2.2.2.2 n).2 (by rw [Grid.geometric_t le_rfl]; simpa using hn)
+  · rw [not_lt] at hn
+    have hs0 : 0 < s := by have := le_max_left 2 K; omega
+    have hns : n / s ≠ 0 := (Nat.div_pos hn hs0).ne'
+    have h1 : 2 ^ Nat.log 2 (n / s) ≤ n / s := Nat.pow_log_le_self 2 hns
+    have h2 : n / s < 2 ^ (Nat.log 2 (n / s) + 1) := Nat.lt_pow_succ_log_self (by norm_num) _
+    refine (hb.1 n (Nat.log 2 (n / s) + 2) (by omega)).1 ⟨?_, ?_⟩
+    · rw [show Nat.log 2 (n / s) + 2 - 1 = Nat.log 2 (n / s) + 1 by omega,
+        Grid.geometric_t (by omega), Nat.add_sub_cancel]
+      calc s * 2 ^ Nat.log 2 (n / s) ≤ s * (n / s) := Nat.mul_le_mul_left _ h1
+        _ ≤ n := Nat.mul_div_le n s
+    · rw [Grid.geometric_t (by omega), show Nat.log 2 (n / s) + 2 - 1 = Nat.log 2 (n / s) + 1 by
+        omega, mul_comm]
+      exact (Nat.div_lt_iff_lt_mul hs0).1 h2
+
+end Grids
+
+section Counts
+
+/-- **Known case** [INC-P006, Lemma `lem:counts`(i)] with one arm: every round pulls it,
+`N_c(t) = t`, at every point of the canonical space. -/
+theorem pullCount_eq_of_subsingleton {α : Type*} [Finite α] [DecidableEq α] [Subsingleton α]
+    (ω : ℕ → Round Unit α ℝ) (t : ℕ) (c : α) : pullCount IT.action c t ω = t := by
+  have := Fintype.ofFinite α
+  have h := (Incognita.P006.pullCount_bounds ω t c).2.2
+  have huniv : (Finset.univ : Finset α) = {c} := by
+    ext a
+    simp [Subsingleton.elim a c]
+  rwa [huniv, Finset.sum_singleton] at h
+
+variable {α : Type*} [Fintype α] [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α]
+
+/-- **Known case** [INC-P006, Lemma `lem:counts`(ii)] on the learner `Const_c`, which pulls `c` at
+every round: its regret is `ℛ(t) = t Δ_c` on every instance with arms in `𝓜`, and the bounds of
+the lemma read `0 ≤ t Δ_c ≤ t max_a Δ_a ≤ t`. -/
+theorem regret_const (c : α) (ν : Kernel α ℝ) [IsMarkovKernel ν] (hν : ∀ a, ν a ∈ unitLaws)
+    (t : ℕ) :
+    ∑ a, Bandits.gap ν a * ∫ ω, (pullCount IT.action a t ω : ℝ)
+        ∂(trajMeasure (Algorithm.const (Measure.dirac c)) (Environment.bandit ν)) =
+      t * Bandits.gap ν c ∧
+      0 ≤ t * Bandits.gap ν c ∧ t * Bandits.gap ν c ≤ t * (⨆ a, Bandits.gap ν a) ∧
+      (t : ℝ) * (⨆ a, Bandits.gap ν a) ≤ t := by
+  have h := Incognita.P006.regret_eq_and_bounds (Algorithm.const (Measure.dirac c)) ν hν t
+  dsimp only at h
+  have hae : ∀ᵐ ω ∂(trajMeasure (Algorithm.const (Measure.dirac c)) (Environment.bandit ν)),
+      ∑ s ∈ Finset.range t, Bandits.gap ν (IT.action s ω) = t * Bandits.gap ν c := by
+    filter_upwards [ae_forall_action_eq_const c ν] with ω hω
+    simp [hω]
+  have hR : ∑ a, Bandits.gap ν a * ∫ ω, (pullCount IT.action a t ω : ℝ)
+      ∂(trajMeasure (Algorithm.const (Measure.dirac c)) (Environment.bandit ν)) =
+        t * Bandits.gap ν c := by
+    rw [h.1, integral_congr_ae hae, integral_const, probReal_univ, one_smul]
+  rw [hR] at h
+  exact ⟨hR, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
+
+end Counts
+
+section KL
+
+/-- **Known case** [INC-P006, Lemma `lem:kl`] at `p = 0`, with the closed form
+`kl(0, q) = log (1 / (1 - q))` (`klBer_zero_left`): Pinsker's inequality is the elementary
+`2 q² ≤ log (1 / (1 - q))` for `0 ≤ q < 1`, and `q ↦ log (1 / (1 - q))` is nondecreasing on
+`[0, 1)`. -/
+theorem pinsker_zero_left :
+    (∀ q : ℝ, 0 ≤ q → q < 1 → 2 * q ^ 2 ≤ Real.log (1 / (1 - q))) ∧
+      MonotoneOn (fun q : ℝ ↦ Real.log (1 / (1 - q))) (Set.Ico 0 1) := by
+  have h := Incognita.P006.klBer_monotone_pinsker (p := 0) le_rfl zero_lt_one
+  have hnn : ∀ q : ℝ, 0 ≤ q → q < 1 → 0 ≤ Real.log (1 / (1 - q)) := fun q h0 h1 ↦
+    Real.log_nonneg (one_le_one_div (by linarith) (by linarith))
+  refine ⟨fun q h0 h1 ↦ ?_, fun q hq q' hq' hqq' ↦ ?_⟩
+  · have hp := h.2.2.2 q ⟨h0, h1.le⟩
+    rw [klBer_zero_left h0 h1, sub_zero] at hp
+    exact (ENNReal.ofReal_le_ofReal_iff (hnn q h0 h1)).1 hp
+  · have hm := h.1 ⟨hq.1, hq.2.le⟩ ⟨hq'.1, hq'.2.le⟩ hqq'
+    rw [klBer_zero_left hq.1 hq.2, klBer_zero_left hq'.1 hq'.2] at hm
+    exact (ENNReal.ofReal_le_ofReal_iff (hnn q' hq'.1 hq'.2)).1 hm
+
+end KL
+
+section Witnesses
+
+variable {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
+
+/-- **Known case** [INC-P006, Proposition `prop:witnesses`(a)] on all Bernoulli instances: since
+`Ber(1) = δ_1`, the first two claims give that a Bernoulli instance is in `𝒫` if and only if all
+its means are `< 1`. -/
+theorem bernoulliBandit_mem_unitBandits_iff (hK : 2 ≤ Fintype.card α) (p : α → I) :
+    bernoulliBandit p ∈ unitBandits α ↔ ∀ c, (p c : ℝ) < 1 := by
+  have h := Incognita.P006.witnesses_class (α := α) hK
+  refine ⟨fun hmem c ↦ ?_, h.1 p⟩
+  by_contra hc
+  have hpc : p c = 1 := Subtype.ext (le_antisymm (p c).2.2 (not_lt.1 hc))
+  exact h.2.1 _ c (by rw [bernoulliBandit_apply, hpc, bernoulliMeasure_one]) hmem
+
+variable [DecidableEq α] [Nonempty α]
+
+/-- **Known case** [INC-P006, Corollary `cor:ucb`, Lemma `lem:consist-regret` and
+Proposition `prop:witnesses`(a)] on Bernoulli bandits with means `< 1`: the expected regret of
+`UCB` at the rounds `t = K + ℓ - 1` (the ends of `𝖲_K`) is `o(t^q)` for every `q > 0`, a weak form
+of the logarithmic regret of the index policies of the UCB family on rewards in `[0, 1]`
+[LS, Chapter 7] (to be checked). -/
+theorem tendsto_regret_ucbAlg_bernoulliBandit (hK : 2 ≤ Fintype.card α)
+    (e : Fin (Fintype.card α) ≃ α) (p : α → I) (hp : ∀ c, (p c : ℝ) < 1) {q : ℝ} (hq : 0 < q) :
+    Tendsto (fun ℓ : ℕ ↦ (∫ ω, Bandits.regret (bernoulliBandit p) IT.action
+        (Fintype.card α + ℓ - 1) ω
+        ∂(trajMeasure (ucbAlg e) (Environment.bandit (bernoulliBandit p)))) /
+          ((Fintype.card α + ℓ - 1 : ℕ) : ℝ) ^ q) atTop (nhds 0) := by
+  have h := (Incognita.P006.isConsistentAtBatchEnds_iff_regret le_rfl _ (ucbAlg e)).1
+    (Incognita.P006.ucb_sequential hK e).2 (bernoulliBandit p)
+    ((bernoulliBandit_mem_unitBandits_iff hK p).2 hp) q hq
+  refine h.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with ℓ hℓ
+  rw [Grid.sequential_t hℓ]
+
+end Witnesses
+
+section Combinations
+
+variable {α : Type*} [Fintype α] [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α]
+  [Nonempty α]
+
+/-- **Lower against upper bound** [INC-P006, Proposition `prop:witnesses`(c) and Theorem
+`thm:main`(ii)-(iii), first claims]: `FL^g` is batched on `g`, hence on `𝖲_{t_1}` (finer than `g`,
+(ii)), hence ignores the rewards at the rounds `n < t_1` ((iii)); and by (c) it does not ignore
+them at the round `t_1`. The two bounds meet: `t_1` is the first round (from `0`) at which `FL^g`
+reads a reward. -/
+theorem frozenLeaderAlg_seesRewardsUpTo_zero (hK : 2 ≤ Fintype.card α)
+    (e : Fin (Fintype.card α) ≃ α) (g : Grid (Fintype.card α)) :
+    (∀ n < g.t 1, SeesRewardsUpTo (frozenLeaderAlg e g) n 0) ∧
+      ¬ SeesRewardsUpTo (frozenLeaderAlg e g) (g.t 1) 0 := by
+  have hc := (Incognita.P006.witnesses_batched hK e).2.2.1 g
+  have hS := Incognita.P006.isBatched_of_isFiner hK
+    (Grid.sequential_isFiner (hs := g.le_t_one) le_rfl) hc.1
+  exact ⟨(Incognita.P006.isBatched_sequential_iff hK g.le_t_one _).1 hS, hc.2⟩
+
+end Combinations
 
 end Incognita.P006.KnownCases

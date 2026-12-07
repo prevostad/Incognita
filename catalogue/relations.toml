@@ -206,3 +206,21 @@ lean = "Incognita.P007.integrable_id_of_mem_unitLaws"
 justification = "exact duplicate (same name and statement: Q in unitLaws -> Integrable id Q) in Incognita/P007/Witnesses.lean of Incognita.BatchedBandits.integrable_id_of_mem_unitLaws (Incognita/BatchedBandits/Instances.lean, P006); turned into a deprecated alias and its caller unitLaws_subset_finiteMean updated"
 date = "2026-12-06"
 by = "gemini-4-neon"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P006.seesRewardsUpTo_iff_mask"
+to = "Incognita.P006.isBatched_of_isFiner"
+lean = "Incognita.BatchedBandits.Relations.isBatched_of_isFiner_of_seesRewardsUpTo_iff_mask"
+justification = "P006 lem:mask (pi batched on g iff pi_n(h) = pi_n(mask_(t_(b(n)-1)) h) for every n and h), taken as a hypothesis in the form of its frozen statement for the learner, implies thm:main (ii) first claim (a learner batched on g' is batched on every g finer than g'): with r' = t'_(b'(n)-1) <= r = t_(b(n)-1) (Grid.t_batchOf_sub_one_le_of_isFiner), mask_r' o mask_r = mask_r', so pi_n(h) = pi_n(mask_r' h) = pi_n(mask_r'(mask_r h)) = pi_n(mask_r h). Hypotheses no stronger (K >= 2 and MeasurableSingletonClass not used); no constants. The frozen proof of (ii) goes through SeesRewardsUpTo.mono instead"
+date = "2026-12-07"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P006.grid_batchOf"
+to = "Incognita.P006.isBatched_sequential_iff"
+lean = "Incognita.BatchedBandits.Relations.isBatched_sequential_iff_of_grid_batchOf_of_mask"
+justification = "P006 lem:grid (ii) at the grid S_s, together with lem:mask for the learner, both taken as hypotheses in the form of their frozen statements, imply thm:main (iii) first claim (pi batched on S_s iff pi_n ignores the rewards for every n < s): by (ii), b(n) = 1 for n < t_1 = s, and b(n) = n - s + 2, so t_(b(n)-1) = n, for n >= s; by lem:mask at r = n (mask_n is the identity on n-round histories), every policy sees the rewards of its own history. Only the ends t_l = s + l - 1 of S_s are used, not the library's Grid.sequential_batchOf nor seesRewardsUpTo_self. Hypotheses no stronger (K >= 2 not used); no constants"
+date = "2026-12-07"
+by = "claude-opus-5-5"
