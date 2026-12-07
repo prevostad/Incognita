@@ -554,6 +554,21 @@ C leanok >/dev/null
 ok "certify: the PDF gets the verified node" 'grep -qF "\\incognitaverified{thm:main}{Incognita.P001.main}" papers/P001-first/certification.tex'
 ok "certify: a part of a node (label \"thm:main (a)\" in the marker) is found from the docstring" 'grep -qF "\\incognitaverified{thm:main}{Incognita.P002.main}" papers/P002-second/certification.tex'
 ok "certify: the certification line in plain words, with the coverage, badges only when there are some" 'grep -qF "{Incognita library, P001 version 2. Accepted by the owner; Lean-verified (its frozen statement proved; frozen: 1 of 1 result); re-verified 2 times by gardening. Used by 1 Lean-verified paper (P002). Audited by a human: A. Owner, 2026-11-25, version 1 (now version 2).}" papers/P001-first/certification.tex && grep -qF "{Incognita library, P002 version 1. Refereed and accepted by two AI referees; Lean-verified (its frozen statement proved; frozen: 1 of 1 result).}" papers/P002-second/certification.tex'
+# The site's Lean progress (owner, 2026-12-04) counts as proved the results of proved_results: they
+# must be exactly the results with a green box in the PDF. greens <dir> <prefix>: their number, or why not.
+greens() {
+  python3 -I - "$here" "$L" "$1" "$2" <<'PY'
+import re, sys
+sys.path.insert(0, sys.argv[1])
+import certify as C
+_ps, certs = C.certify(C.Tree(sys.argv[2]))
+c = certs[sys.argv[4]]
+with open("%s/papers/%s/certification.tex" % (sys.argv[2], sys.argv[3]), encoding="utf-8") as f:
+    boxes = [lab for lab in re.findall(r"\\incognitaverified\{([^}]*)\}", f.read()) if lab in c.required]
+print(len(boxes) if sorted(boxes) == sorted(C.proved_results(c)) else "boxes %s, proved_results %s" % (boxes, C.proved_results(c)))
+PY
+}
+ok "certify: the green boxes of the PDF are the proved results of the site" '[ "$(greens P001-first P001)" = 1 ] && [ "$(greens P002-second P002)" = 1 ]'
 # Level 2 needs the whole paper (owner, 2026-12-01): a result without a frozen statement keeps the
 # paper at level 1, lemmas included (even one another result \uses); a cited result is not required.
 cp papers/P001-first/paper.tex "$t/p1keep.tex"
@@ -577,6 +592,7 @@ stmt P001 old '[INC-P001, Theorem `thm:main`(a)]'
 printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.old\nResolved by Incognita.Statements.P001.main (statements pull request).\n' > papers/P001-first/statement-corrections.md
 C leanok >/dev/null
 ok "certify: a node with only some frozen statements proved gets the mark k of n, not the box" 'grep -qF "\\incognitapartial{thm:main}{1}{2}{Incognita.P001.main}" papers/P001-first/certification.tex && ! grep -qF "\\incognitaverified{thm:main}" papers/P001-first/certification.tex'
+ok "certify: k of n is not a proved result of the site either" '[ "$(greens P001-first P001)" = 0 ]'
 ok "certify: unattached and superseded statements are named in the line" 'grep -qF "being formalised in Lean (1 of 3 frozen statements proved; frozen: 1 of 1 result); re-checked on its frozen part 2 times by gardening. Frozen statement attached to no result of the paper: loose. Superseded after a correction: old (by main)." papers/P001-first/certification.tex'
 printf '%s\n' '\incognitaverified{thm:main}{x}' >> papers/P001-first/formalisation.tex
 ok "certify: a hand-made box in any .tex of a paper fails" '[[ "$(C check 2>&1)" == *"papers/P001-first/formalisation.tex: \\incognitaverified"* ]]'

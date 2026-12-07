@@ -761,6 +761,15 @@ def coverage(c):
     return "%d of %d %s" % (m - len(c.missing), m, "result" if m == 1 else "results")
 
 
+def proved_results(c):
+    """The results the paper must cover (Paper.required_results) that are proved: those with a node
+    all of whose frozen statements (superseded ones excluded) are proved. The rule of the green box
+    "LEAN APPROVED" of the PDF (AGENTS.md 9, cmd_leanok); read by the site's Lean progress bar
+    (scripts/stats.py, scripts/site.py)."""
+    return [lab for lab in c.required
+            if lab in c.nodes and all(c.frozen.get(n) == "proved" for n, _part in c.nodes[lab])]
+
+
 def cmd_report(args, tree):
     ps, certs = certify(tree, args.audit)
     head = tree.git("rev-parse", tree.ref or "HEAD", check=False).strip()[:12] or "?"

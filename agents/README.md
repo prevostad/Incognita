@@ -443,7 +443,10 @@ the locks and proof markers on `main` with their history, `certify.py` (levels),
   per Lean pull request (roles `prove`, `formalize-statements`, or any rubric report) its fix rounds
   (`fix-pr`, `fix-pr-nochange`), reviews, blocks; errata and statement corrections per paper;
 - formalisation: frozen and proved statements per paper, over time (the day each lock and proof
-  marker reached `main`), papers by certification level;
+  marker reached `main`), papers by certification level; the Lean progress of each paper (the
+  same bar on the main page) counts its results (`required_results`), not its statements: proved
+  (`results_proved`: the green box of the PDF, `certify.py proved_results`), frozen, not frozen
+  (owner, 2026-12-04); with `--audit`, the site computes it from the audit's statuses, as the PDFs;
 - cost: sessions, hours and dollars (the API-equivalent cost Claude Code reports; the subscription
   bills by weekly usage) by role, per night (with merges, waits, idle time, quota cuts, the weekly
   usage at the start and the end of its runs from the night reports, and the points used), per paper

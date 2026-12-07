@@ -1025,9 +1025,11 @@ def reuse(repo, C, interest_scores=None):
                           for o, v in sorted(by_origin.items())}}
 
 
-def formalisation(repo, C):
+def formalisation(repo, C, audit=None):
+    """audit: the statuses of `lake exe audit --status`, as on the main page and in the PDFs (site.py
+    --audit); None: the proof markers."""
     tree = C.Tree(repo)
-    ps, certs = C.certify(tree, None)
+    ps, certs = C.certify(tree, audit)
     papers, levels = [], collections.Counter()
     for p in sorted(ps, key=lambda q: q.num):
         c = certs[p.prefix]
@@ -1039,7 +1041,7 @@ def formalisation(repo, C):
         cov_n = req_n - len(getattr(c, "missing", ()) or ())
         papers.append({"paper": p.prefix, "dir": p.dir, "title": title, "kind": p.kind, "roadmap": p.roadmap,
                        "version": p.version, "level": c.level, "status": name, "frozen": len(c.frozen), "proved": k,
-                       "required": req_n, "covered": cov_n,
+                       "required": req_n, "covered": cov_n, "results_proved": len(C.proved_results(c)),
                        "human_authors": [a for a in p.human_authors if isinstance(a, str)]
                        if isinstance(p.human_authors, list) else [],
                        "refuted": sum(1 for s in c.frozen.values() if s == "refuted"),
@@ -1425,7 +1427,7 @@ def cost(events, reports, prinfo, merged_prs):
 
 
 # ---------------------------------------------------------------- everything
-def collect(repo=".", fixtures=None):
+def collect(repo=".", fixtures=None, audit=None):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import certify as C  # noqa: E402  (only here: events-block runs without it)
 
@@ -1433,7 +1435,7 @@ def collect(repo=".", fixtures=None):
     data = {"generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "repo": REPO, "head": git(repo, "rev-parse", "--short=12", "HEAD").strip() or None,
             "github": {"available": False, "reason": why}, "warnings": []}
-    data["formalisation"] = formalisation(repo, C)
+    data["formalisation"] = formalisation(repo, C, audit)
     mg = merges(repo)
     data["merges"] = {k: v for k, v in mg.items() if k != "prs"}
     prs, tc, issue_comments = [], {}, None
@@ -1569,13 +1571,24 @@ def level_pill(level, status):
     return '<span class="pill %s">%d · %s</span>' % (cls, level, html.escape(status))
 
 
-def progress_bar(proved, frozen, required):
-    """Stacked inline progress bar: proved (green), frozen-not-proved (amber), unfrozen (grey)."""
-    denom = max(required or 0, frozen or 0, 1)
-    w_done = round(100 * min(proved, denom) / denom, 1)
-    w_part = round(100 * max(0, min(frozen, denom) - proved) / denom, 1)
+def progress_bar(required, covered, results_proved):
+    """Stacked inline bar over the results of the paper (required > 0): proved (green: the green box
+    of the PDF), frozen but not all proved (amber), not frozen (grey)."""
+    w_done = round(100 * results_proved / required, 1)
+    w_part = round(100 * (covered - results_proved) / required, 1)
     return ('<span class="prog"><span class="p-done" style="width:%s%%"></span>'
             '<span class="p-part" style="width:%s%%"></span></span>') % (w_done, w_part)
+
+
+def lean_progress(required, covered, results_proved, frozen, proved):
+    """The Lean progress of a paper, the same on the Statistics page and on the cards of the main page
+    (site.py): counted in results of the paper (required_results; owner, 2026-12-04), not in frozen
+    statements, which a result may have several of, or none; their count is kept in brackets. HTML."""
+    if not required:
+        return html.escape("no results (definitions only)")
+    return progress_bar(required, covered, results_proved) + html.escape(
+        "%d/%d results proved, %d/%d frozen (%d/%d statements)"
+        % (results_proved, required, covered, required, proved, frozen))
 
 
 def svg_pipeline():
@@ -1897,8 +1910,10 @@ def html_fragment(d):
     # ---- 1. Papers & Lean coverage (unified main table)
     out.append('<section><h2 id="formalisation">Papers &amp; Lean coverage</h2>')
     out.append("<p>Every paper on <code>main</code> with its origin, scope-referee interest score, certification level, "
-               "and Lean formalisation progress (%d frozen statements, %d proved; Level 2 requires every theorem, "
-               "proposition, corollary and lemma of the paper to be frozen and proved).</p>" % (f["frozen"], f["proved"]))
+               "and Lean progress counted in <b>results</b> of the paper (each theorem, proposition, corollary and lemma, "
+               "cited results excepted): green = proved (all its frozen statements proved: the green box of the PDF), "
+               "amber = frozen but not all proved, grey = not frozen yet; frozen statements in brackets (%d frozen, "
+               "%d proved in all). Level 2 requires every result frozen and proved.</p>" % (f["frozen"], f["proved"]))
     int_map = {x["paper"]: x for x in (interest_d or {}).get("papers", [])}
     ru_map = (ru or {}).get("papers") or {}
     ms_map = (c or {}).get("milestones") or {}
@@ -1912,11 +1927,7 @@ def html_fragment(d):
         orig = ru_map.get(pid, {}).get("origin", "–")
         ix = int_map.get(pid)
         iscore = ('<a href="%s">%d/10</a>' % (e(ix["url"]), ix["score"])) if ix and ix.get("score") is not None else "–"
-        req_n, cov_n = x.get("required", 0), x.get("covered", 0)
-        cov_txt = "%d/%d proved" % (x["proved"], x["frozen"]) if x["frozen"] else "0 frozen"
-        if req_n:
-            cov_txt += " (%d/%d results)" % (cov_n, req_n)
-        prog = progress_bar(x["proved"], x["frozen"], max(req_n, x["frozen"])) + e(cov_txt)
+        prog = lean_progress(x["required"], x["covered"], x["results_proved"], x["frozen"], x["proved"])
         ms = ms_map.get(pid)
         tot_cost = cost_cell(ms["usd_total"], ms["unpriced_total"]) if ms else "–"
         link = '<a href="%s.pdf"><b>%s</b></a>' % (e(pid), e(pid))

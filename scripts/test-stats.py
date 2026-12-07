@@ -4,6 +4,7 @@ errata, merge trailers) and GitHub answers in files (pull requests, their commen
 reports" with events blocks and an older report). No network, no token. Needs git and Python 3.11+.
 Usage: python3 scripts/test-stats.py (also run by scripts/test-lib.sh). Owner request of 2026-11-19.
 """
+import importlib.util
 import json
 import os
 import subprocess
@@ -453,6 +454,45 @@ with tempfile.TemporaryDirectory() as t:
     os.remove(os.path.join(fx, "pulls.json"))
     d1 = S.collect(repo, fx)
     ok("GitHub failing: unavailable", not d1["github"]["available"] and d1["quality"] is None)
+
+    # ---- Lean progress in results of the paper (owner, 2026-12-04; P003 was shown 100 % for 10 of its
+    # 17 results frozen, its 21 frozen statements all proved). A repository of its own: 2 results, 3
+    # frozen statements all proved, all parts of thm:a; and a paper with no result.
+    res = os.path.join(t, "res")
+    os.makedirs(res)
+    sh(res, "init", "-q", "-b", "main")
+    write(os.path.join(res, "papers/P001-alpha/META.toml"), 'roadmap = "BB"\nkind = "internal"\nversion = 1\n')
+    write(os.path.join(res, "papers/P001-alpha/paper.tex"), "\\title{P001-alpha}\n"
+          "\\begin{theorem}\\label{thm:a} A. \\end{theorem}\n\\begin{lemma}\\label{lem:b} B. \\end{lemma}\n")
+    write(os.path.join(res, "papers/P002-beta/META.toml"), 'roadmap = "BB"\nkind = "definitions"\nversion = 1\n')
+    write(os.path.join(res, "papers/P002-beta/paper.tex"), "\\title{P002-beta}\n")
+    for n, part in (("s1", "i"), ("s2", "ii"), ("s3", "iii")):
+        write(os.path.join(res, "Statements/P001/%s.lock" % n), "x\n")
+        write(os.path.join(res, "Statements/P001/%s.lean" % n), "/-- [INC-P001, Theorem `thm:a`(%s)] S. -/\n"
+              "theorem Incognita.Statements.P001.%s : True := by\n  sorry\n" % (part, n))
+        write(os.path.join(res, "catalogue/results/P001-%s.toml" % n), 'paper = "P001-alpha"\nstatus = "proved"\n')
+    sh(res, "add", "-A")
+    sh(res, "commit", "-qm", "P001 and P002 (#1)")
+    dr = S.collect(res, None)
+    xr = {x["paper"]: x for x in dr["formalisation"]["papers"]}
+    a = xr["P001"]
+    ok("Lean progress: results proved, frozen and required, statements apart (stats.json)",
+       (a.get("results_proved"), a["covered"], a["required"], a["proved"], a["frozen"]) == (1, 1, 2, 3, 3))
+    bar = ('<span class="prog"><span class="p-done" style="width:50.0%"></span><span class="p-part" style="width:0.0%">'
+           "</span></span>1/2 results proved, 1/2 frozen (3/3 statements)")
+    fr = S.html_fragment(dr)
+    ok("Lean progress: the bar counts results, 50 % and not 100 %", bar in fr and "width:100.0%" not in fr)
+    row2 = next((r for r in fr.splitlines() if 'href="P002.pdf"' in r), "")
+    ok("Lean progress: a paper with no result says so, without a bar",
+       xr["P002"]["required"] == 0 and "no results (definitions only)" in row2 and 'class="prog"' not in row2)
+    # The cards of the main page show the same bar and text (site.py; `import site` is the standard module).
+    spec = importlib.util.spec_from_file_location("incognita_site", os.path.join(os.path.dirname(os.path.abspath(__file__)), "site.py"))
+    W = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(W)
+    _ps, certs = W.C.certify(W.C.Tree(res), None)
+    ok("Lean progress: the same on the cards of the main page",
+       W.stages(certs["P001"])[1] == ("partial", bar + "; not frozen yet: lem:b")
+       and W.stages(certs["P002"])[1] == ("todo", "no results (definitions only)"))
 
 print("%d failure(s)" % fails)
 sys.exit(1 if fails else 0)
