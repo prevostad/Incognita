@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.minorantOutput"
+module = "Incognita.StochasticBandits.TwoArmScheme"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-inf"
+meaning = "The output ∑_j c^{(11)}_j Γ_{√I_{11}}(u_j) - δ of the minorant scheme, in exact arithmetic."
+conventions = "Γ parametrized by the variance I_{11}."
+source = "[INC-P001, def:K2-inf]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_minorant_exact_satisfiable"]

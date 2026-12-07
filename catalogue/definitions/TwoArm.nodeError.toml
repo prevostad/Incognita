@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.nodeError"
+module = "Incognita.StochasticBandits.TwoArmScheme"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-step"
+meaning = "The interpolation error e^{ab}_i = (d³h²/2) T^rem_{ab} e^{-2d²I_{ab}} max_{C ∋ u_i} e^{-2d dist(0, C)}, C ranging over the grid cells [u_j, u_{j+1}] containing u_i."
+conventions = "i : Fin (N + 1); the maximum is a real iSup over the cells j : Fin N containing u_i (nonempty when N ≥ 1); dist(0, C) is Metric.infDist."
+source = "[INC-P001, def:K2-step]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_step_monotone_satisfiable", "Incognita.P001.twoArm_certificate_satisfiable", "Incognita.P001.twoArm_minorant_exact_satisfiable"]

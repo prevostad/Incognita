@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcExitTerm"
+module = "Incognita.StochasticBandits.TwoArmTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:K2-series"
+meaning = "The term j of the series of E_-, prefactor and sign included: -(e^{-μb}/(2b)) (-1)^j ω_j ϱ(a_j)."
+conventions = "E_- = 1/(1 + e^{2μb}) + ∑_j tcExitTerm j."
+source = "[INC-P001, lem:K2-series]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_series_satisfiable", "Incognita.P001.twoArm_tc_cell_satisfiable"]

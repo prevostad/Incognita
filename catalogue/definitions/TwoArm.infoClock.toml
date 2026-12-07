@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.infoClock"
+module = "Incognita.StochasticBandits.TwoArmScheme"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:K2-gauss"
+meaning = "The information I^λ(o) = (o_1 o_2 + λ t(o)/4)/(t(o) + λ), t(o) = o_1 + o_2, at the observation point o with prior precision λ."
+conventions = "Real arguments lam, o₁, o₂; meaningful for o ≥ 0 and t(o) + λ > 0."
+source = "[INC-P001, lem:K2-gauss]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.infoClock_zero"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_majorant_satisfiable", "Incognita.P001.twoArm_semiconcave_satisfiable", "Incognita.P001.twoArm_step_monotone_satisfiable", "Incognita.P001.twoArm_certificate_satisfiable", "Incognita.P001.twoArm_minorant_exact_satisfiable"]

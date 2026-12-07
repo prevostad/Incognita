@@ -8,6 +8,8 @@ module
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.LimitGameChecks
+public import Incognita.StochasticBandits.TwoArmScheme
+public import Incognita.StochasticBandits.TwoArmTest
 public import LMLExplore.Probability.Distributions.ExponentialFamily.Gaussian
 public import Mathlib.Probability.BrownianMotion.Basic
 public import Mathlib.Probability.Distributions.Uniform
@@ -506,5 +508,102 @@ lemma timechange_errors_satisfiable (hB : IsPreBrownianReal B₁ P₁)
         nlinarith [Real.sqrt_nonneg (2 / 3)])
 
 end Skorokhod
+
+section TwoArm
+
+/-! ### Witnesses of the minorant scheme of Appendix `sec:app-K2`
+
+The hypotheses of `twoArm_majorant`, `twoArm_semiconcave`, `twoArm_step_monotone`,
+`twoArm_certificate` and `twoArm_minorant_exact` are numerical: `d = λ = 1`, `n = 2`,
+`(a, b) = (1, 1)`, the grid `h = u_max = 1`, `N = 2`, the margin `δ = 0`. The certificate of
+`twoArm_certificate` is the output of the scheme with margin `0` (`minorantVec_zero_eq_stepMap`). -/
+
+/-- `twoArm_majorant` and `twoArm_semiconcave`: `d = λ = 1`, `n = 2`, `(a, b) = (1, 1)`. -/
+lemma twoArm_majorant_satisfiable :
+    ∃ (d lam : ℝ) (n a b : ℕ), 0 < d ∧ 0 < lam ∧ 2 ≤ n ∧ 1 ≤ a ∧ 1 ≤ b ∧ a + b ≤ n + 1 :=
+  ⟨1, 1, 2, 1, 1, one_pos, one_pos, le_rfl, le_rfl, le_rfl, by norm_num⟩
+
+/-- `twoArm_semiconcave`: the same instance as `twoArm_majorant`. -/
+lemma twoArm_semiconcave_satisfiable :
+    ∃ (d lam : ℝ) (n a b : ℕ), 0 < d ∧ 0 < lam ∧ 2 ≤ n ∧ 1 ≤ a ∧ 1 ≤ b ∧ a + b ≤ n + 1 :=
+  twoArm_majorant_satisfiable
+
+/-- `twoArm_step_monotone`: `d = λ = 1`, `n = 2`, `h = u_max = 1`, `N = 2`, `(a, b) = (1, 1)`. -/
+lemma twoArm_step_monotone_satisfiable :
+    ∃ (d lam : ℝ) (n : ℕ) (umax h : ℝ) (N a b : ℕ), 0 < d ∧ 0 < lam ∧ 2 ≤ n ∧ 0 < h ∧
+      0 < umax ∧ (N : ℝ) = 2 * umax / h ∧ 1 ≤ a ∧ 1 ≤ b ∧ a + b ≤ n :=
+  ⟨1, 1, 2, 1, 1, 2, 1, 1, one_pos, one_pos, le_rfl, one_pos, one_pos, by norm_num, le_rfl,
+    le_rfl, le_rfl⟩
+
+/-- `twoArm_certificate`: `d = λ = 1`, `n = 2`, `h = u_max = 1`, `N = 2`, and the vectors computed
+by the scheme of Definition `def:K2-inf` with margin `0`, which satisfy the hypotheses with
+equality. -/
+lemma twoArm_certificate_satisfiable :
+    ∃ (d lam : ℝ) (n : ℕ) (umax h : ℝ) (N : ℕ) (c : ℕ → ℕ → Fin (N + 1) → ℝ),
+      0 < d ∧ 0 < lam ∧ 2 ≤ n ∧ 0 < h ∧ 0 < umax ∧ (N : ℝ) = 2 * umax / h ∧
+      (∀ a b : ℕ, 1 ≤ a → 1 ≤ b → a + b = n + 1 → c a b = 0) ∧
+      ∀ a b : ℕ, 1 ≤ a → 1 ≤ b → a + b ≤ n →
+        c a b ≤ TwoArm.stepMap d lam n umax h N a b (c (a + 1) b) (c a (b + 1)) :=
+  ⟨1, 1, 2, 1, 1, 2, TwoArm.minorantVec 1 1 2 1 1 2 0, one_pos, one_pos, le_rfl, one_pos,
+    one_pos, by norm_num, fun _ _ _ _ hab ↦ TwoArm.minorantVec_of_add_eq 1 1 1 1 0 hab,
+    fun _ _ _ _ hab ↦ (TwoArm.minorantVec_zero_eq_stepMap 1 1 1 1 hab).le⟩
+
+/-- `twoArm_minorant_exact`: `d = λ = 1`, `n = 2`, `h = u_max = 1`, `N = 2`, `δ = 0`. -/
+lemma twoArm_minorant_exact_satisfiable :
+    ∃ (d lam : ℝ) (n : ℕ) (umax h : ℝ) (N : ℕ) (δ : ℝ), 0 < d ∧ 0 < lam ∧ 2 ≤ n ∧ 0 < h ∧
+      0 < umax ∧ (N : ℝ) = 2 * umax / h ∧ 0 ≤ δ :=
+  ⟨1, 1, 2, 1, 1, 2, 0, one_pos, one_pos, le_rfl, one_pos, one_pos, by norm_num, le_rfl⟩
+
+end TwoArm
+
+section TwoArmTest
+
+/-! ### Witnesses of the test-then-commit statements of Appendix `sec:K2-upper`
+
+`twoArm_tc_series`, `twoArm_tc_tail`, `twoArm_tc_cell` and `twoArm_tc_lipschitz` assume a standard
+Brownian motion on a probability space (Mathlib defines Brownian motion but does not construct
+one, as for `skorokhod_setting_of_brownian`); their other hypotheses are numerical: the paper's
+`(b, S) = (0.30, 0.21)`, `v = 0`, `J = 1`. -/
+
+variable {Ω₁ : Type*} [MeasurableSpace Ω₁] {P₁ : Measure Ω₁} [IsProbabilityMeasure P₁]
+  {B₁ : ℝ≥0 → Ω₁ → ℝ}
+
+/-- `twoArm_tc_series`: given a Brownian motion `B₁` with measurable coordinates and continuous
+paths on `(Ω₁, P₁)`, `b = 0.30`, `S = 0.21`, `v = 0`. -/
+lemma twoArm_tc_series_satisfiable (hB : IsPreBrownianReal B₁ P₁) (hBm : ∀ t, Measurable (B₁ t))
+    (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsProbabilityMeasure P₁ ∧ IsPreBrownianReal B₁ P₁ ∧ (∀ t, Measurable (B₁ t)) ∧
+      (∀ ω, Continuous fun t ↦ B₁ t ω) ∧
+      ∃ (b : ℝ) (S : ℝ≥0) (v : ℝ), 0 < b ∧ 0 < S ∧ (S : ℝ) ≤ 1 / 4 ∧ 0 ≤ v :=
+  ⟨inferInstance, hB, hBm, hBc, 3 / 10, (21 / 100 : ℝ≥0), 0, by norm_num,
+    by norm_num, by norm_num, le_rfl⟩
+
+/-- `twoArm_tc_tail` and `twoArm_tc_lipschitz`: given a Brownian motion, `b = 0.30`, `S = 0.21`. -/
+lemma twoArm_tc_tail_satisfiable (hB : IsPreBrownianReal B₁ P₁) (hBm : ∀ t, Measurable (B₁ t))
+    (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsProbabilityMeasure P₁ ∧ IsPreBrownianReal B₁ P₁ ∧ (∀ t, Measurable (B₁ t)) ∧
+      (∀ ω, Continuous fun t ↦ B₁ t ω) ∧
+      ∃ (b : ℝ) (S : ℝ≥0), 0 < b ∧ 0 < S ∧ (S : ℝ) ≤ 1 / 4 :=
+  ⟨inferInstance, hB, hBm, hBc, 3 / 10, (21 / 100 : ℝ≥0), by norm_num, by norm_num,
+    by norm_num⟩
+
+/-- `twoArm_tc_lipschitz`: the same instance as `twoArm_tc_tail`. -/
+lemma twoArm_tc_lipschitz_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsProbabilityMeasure P₁ ∧ IsPreBrownianReal B₁ P₁ ∧ (∀ t, Measurable (B₁ t)) ∧
+      (∀ ω, Continuous fun t ↦ B₁ t ω) ∧
+      ∃ (b : ℝ) (S : ℝ≥0), 0 < b ∧ 0 < S ∧ (S : ℝ) ≤ 1 / 4 :=
+  twoArm_tc_tail_satisfiable hB hBm hBc
+
+/-- `twoArm_tc_cell`: given a Brownian motion, `b = 0.30`, `S = 0.21`, `J = 1`. -/
+lemma twoArm_tc_cell_satisfiable (hB : IsPreBrownianReal B₁ P₁) (hBm : ∀ t, Measurable (B₁ t))
+    (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsProbabilityMeasure P₁ ∧ IsPreBrownianReal B₁ P₁ ∧ (∀ t, Measurable (B₁ t)) ∧
+      (∀ ω, Continuous fun t ↦ B₁ t ω) ∧
+      ∃ (b : ℝ) (S : ℝ≥0) (J : ℕ), 0 < b ∧ 0 < S ∧ (S : ℝ) ≤ 1 / 4 ∧ 1 ≤ J :=
+  ⟨inferInstance, hB, hBm, hBc, 3 / 10, (21 / 100 : ℝ≥0), 1, by norm_num,
+    by norm_num, by norm_num, le_rfl⟩
+
+end TwoArmTest
 
 end Incognita.P001

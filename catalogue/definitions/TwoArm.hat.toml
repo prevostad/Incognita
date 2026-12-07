@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.hat"
+module = "Incognita.StochasticBandits.TwoArmScheme"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-step"
+meaning = "The hat function χ(x) = max(0, 1 - |x|/h); χ_j(x) = χ(x - u_j)."
+conventions = "Meaningful for h > 0."
+source = "[INC-P001, def:K2-step]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.TwoArm.hat_self"]
+known_cases = ["Incognita.StochasticBandits.TwoArm.hat_zero"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_step_monotone_satisfiable", "Incognita.P001.twoArm_certificate_satisfiable", "Incognita.P001.twoArm_minorant_exact_satisfiable"]

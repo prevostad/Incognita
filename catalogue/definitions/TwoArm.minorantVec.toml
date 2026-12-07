@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.minorantVec"
+module = "Incognita.StochasticBandits.TwoArmScheme"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-inf"
+meaning = "The vectors c^{(ab)} of the minorant scheme with margin δ, in exact arithmetic: 0 on the diagonal a + b = n + 1, then y_i = y_i(c^{(a+1,b)}, c^{(a,b+1)}) - δ and c_i = y_i - e^{ab}_i (interior), min(0, y_i - e^{ab}_i) (nodes 0, N)."
+conventions = "Defined through the auxiliary minorantAux by the number of diagonals left."
+source = "[INC-P001, def:K2-inf]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.TwoArm.minorantVec_zero_eq_stepMap"]
+known_cases = ["Incognita.StochasticBandits.TwoArm.minorantVec_of_add_eq"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_step_monotone_satisfiable", "Incognita.P001.twoArm_certificate_satisfiable", "Incognita.P001.twoArm_minorant_exact_satisfiable"]

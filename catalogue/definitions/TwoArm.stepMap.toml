@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.stepMap"
+module = "Incognita.StochasticBandits.TwoArmScheme"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-step"
+meaning = "The step map 𝒮_{ab}(c', c''): y_i - e^{ab}_i at the interior nodes, min(0, y_i - e^{ab}_i) at the nodes 0 and N."
+conventions = "Vectors of ℝ^{N+1} are Fin (N + 1) → ℝ."
+source = "[INC-P001, def:K2-step]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.minorantVec_zero_eq_stepMap"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_step_monotone_satisfiable", "Incognita.P001.twoArm_certificate_satisfiable", "Incognita.P001.twoArm_minorant_exact_satisfiable"]

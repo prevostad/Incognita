@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcRisk"
+module = "Incognita.StochasticBandits.TwoArmTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:K2-rho"
+meaning = "The risk of test-then-commit, formula (eq:K2-rho): r_TC(v) = 2v [2E[H ∧ S] + E_- + (1 - 4S) P_0] with the drift μ = 2v."
+conventions = "A function of v for a given Brownian motion B on (Ω, P); that it is the risk of the policy TC(b, S) is Lemma lem:K2-rho (not frozen)."
+source = "[INC-P001, lem:K2-rho]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.tcRisk_zero"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_tail_satisfiable", "Incognita.P001.twoArm_tc_cell_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_satisfiable"]

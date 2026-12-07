@@ -1,0 +1,23 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P001.twoArm_certificate
+sha256 7686363cee9cf03165c824c344ecfa81af91ca3ec25d671c6b3e9ccd2921143d
+constant theorem Incognita.Statements.P001.twoArm_certificate
+constant def Incognita.StochasticBandits.TwoArm.costRate1
+constant def Incognita.StochasticBandits.TwoArm.costRate2
+constant def Incognita.StochasticBandits.TwoArm.hat
+constant def Incognita.StochasticBandits.TwoArm.hatKernel
+constant def Incognita.StochasticBandits.TwoArm.infoClock
+constant def Incognita.StochasticBandits.TwoArm.latticeClock
+constant def Incognita.StochasticBandits.TwoArm.node
+constant def Incognita.StochasticBandits.TwoArm.nodeError
+constant def Incognita.StochasticBandits.TwoArm.nodeMin
+constant def Incognita.StochasticBandits.TwoArm.revealAux
+constant def Incognita.StochasticBandits.TwoArm.revealRec
+constant def Incognita.StochasticBandits.TwoArm.revealValue
+constant def Incognita.StochasticBandits.TwoArm.stepMap
+constant def Incognita.StochasticBandits.TwoArm.timeLeft
+constant theorem Incognita.StochasticBandits.TwoArm.costRate1._proof_1
+constant theorem Incognita.StochasticBandits.TwoArm.infoClock._proof_1
+constant def Incognita.StochasticBandits.TwoArm.revealAux._f
+constant def Incognita.StochasticBandits.TwoArm.revealAux.match_1
