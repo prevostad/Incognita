@@ -46,7 +46,8 @@ forward, building on its results.
   <date>) |`, `| Owner | to be decided |`, `| Domain | <domain> |` (an existing domain from
   `roadmaps.md`, or a new one), Motivation, Pinned conventions, Definitions with planned Lean names
   (reuse LMLExplore, LML, Mathlib and the library's definitions), What is known (published results
-  only, with keys of `literature/bibliography.json`), Known results to formalise F0, F1, …, Open
+  only, with keys of `literature/bibliography.json`), Known results to formalise (F0, the setting
+  paper, only: `roadmaps/README.md`, item 6), Open
   directions D1, D2, …, What would be an important result, Out of scope, Acceptance criteria), and
   `KNOWN.md` whose **first line is `Reviewed by owner: no`**, then the format of the other KNOWN
   files: the entries you are sure of from the literature (status `[paper]` or `[belief]`, with the

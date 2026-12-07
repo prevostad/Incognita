@@ -228,7 +228,8 @@ Formalising what is accepted always comes before writing more.
 - Papers are written only in a roadmap whose `ROADMAP.md` has status `approved` and whose
   `KNOWN.md` starts with the line `Reviewed by owner: <date>` (a date, not `no`).
 - A roadmap numbers its **directions** D1, D2, … (in `ROADMAP.md` and in its approved extensions
-  `extensions/X<k>.md`), its **known results to formalise** F0, F1, …, and its **candidate
+  `extensions/X<k>.md`), its **known result to formalise** F0, the setting paper (older roadmaps
+  also number F1, F2, …, all served or closed: `roadmaps/README.md`, item 6), and its **candidate
   directions** C1, C2, … (`directions.md`, §4.1). A paper serves one or more of them (`directions`
   in its `META.toml`). An item marked `pending owner decision`, `on hold` or `closed`, a direction
   of an extension that is not `approved`, and a dropped candidate are not open for papers.

@@ -112,13 +112,11 @@ closest published result; detail the hard step more than the easy ones.
   KNOWN ids and an honest attempt to derive your result from each, the sanity checks (degenerate
   cases, consistency with every `[Lean]` entry of KNOWN.md), your three weak points, your web
   queries. None of this, and no KNOWN or roadmap id, goes into `paper.tex`.
-- **For an F item**: `kind = "external"` for a published result (`source = "[KEY]"`; statements
-  equivalent to those of `literature/notes/KEY.md`; proofs follow the source, gaps filled and
-  marked); `kind = "internal"` for an owner's result stated in the roadmap (`thm:main` states it in
-  your notation; `DOSSIER.md` quotes the roadmap's statement verbatim with the correspondence; your
-  proof follows the roadmap's proof route when it gives one); `kind = "definitions"` for a setting
-  paper (definitions matching the roadmap's Definitions section, their basic properties, a witness
-  and an exclusion for each, and the relations the roadmap asks for).
+- **For F0**, the only known result written as a paper (`roadmaps/README.md`, item 6): `kind =
+  "definitions"`, a setting paper (definitions matching the roadmap's Definitions section, their
+  basic properties, a witness and an exclusion for each, and the relations the roadmap asks for).
+  A known result your paper uses is cited from KNOWN.md or its source, never written as a paper of
+  its own.
 - `META.toml`: `authors` is your model id (from task.md), `origin = "A"` (AGENTS.md §5.1), `version = 1`, `depends_on` the library
   results you use (empty list if none), `directions` the items served (D, F or C).
 - `papers/library.bib` is generated, never committed: run `python3 scripts/certify.py bib` before
