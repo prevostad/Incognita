@@ -1,0 +1,19 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P003.lml_history_isAlgEnvSeq
+sha256 fce96799aae622a7c179d8e267200bcd9e93e9b65f4f93d3bca653b495a957f0
+constant def Incognita.TransferBandits.Source
+constant inductive Incognita.TransferBandits.TransferAlgorithm
+constant theorem Incognita.TransferBandits.measurable_pairsHist
+constant def Incognita.TransferBandits.onlineKernel
+constant def Incognita.TransferBandits.pairsHist
+constant def Incognita.TransferBandits.stepKernel
+constant theorem Incognita.Statements.P003.lml_history_isAlgEnvSeq
+constant constructor Incognita.TransferBandits.TransferAlgorithm.mk
+constant def Incognita.TransferBandits.TransferAlgorithm.ofAlgorithm
+constant def Incognita.TransferBandits.TransferAlgorithm.policy
+constant def Incognita.TransferBandits.onlineKernel._f
+constant def Incognita.TransferBandits.onlineKernel.match_1
+constant theorem Incognita.TransferBandits.stepKernel._proof_1
+constant theorem Incognita.TransferBandits.TransferAlgorithm.ofAlgorithm._proof_1
+constant theorem Incognita.TransferBandits.TransferAlgorithm.ofAlgorithm._proof_2

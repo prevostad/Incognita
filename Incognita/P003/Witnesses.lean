@@ -8,6 +8,7 @@ module
 public import Incognita.TransferBandits.Checks
 public import Incognita.TransferBandits.Relations
 public import LMLExplore.Bandits.AsymptoticOptimality
+public import Mathlib.Probability.HasCondDistrib
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P003
 
@@ -193,5 +194,97 @@ alias isConsistentOnUnit_klucb := Relations.isConsistentOnUnit_klucb
 lemma ofAlgorithm_isConsistent_satisfiable :
     ∃ alg : Algorithm Unit Bool ℝ, 2 ≤ Fintype.card Bool ∧ IsConsistentOnUnit alg :=
   ⟨LMLExplore.Bandits.klucb, by simp, Relations.isConsistentOnUnit_klucb⟩
+
+/-- Hypotheses of `kl_neg` (lem:kl-neg). -/
+lemma kl_neg_satisfiable :
+    ∃ P Q : Measure Bool, IsProbabilityMeasure P ∧ IsProbabilityMeasure Q ∧ P ≪ Q :=
+  ⟨Measure.dirac true, Measure.dirac true, inferInstance, inferInstance,
+    Measure.AbsolutelyContinuous.rfl⟩
+
+/-- Hypotheses of `source_law` (lem:source-law). -/
+lemma source_law_satisfiable :
+    ∃ (N : SourceSpace Bool → Bool → ℕ) (_n : Bool → ℕ),
+      2 ≤ Fintype.card Bool ∧ IsSizeRule N :=
+  ⟨constSize fun _ ↦ 1, fun _ ↦ 1, by simp, isSizeRule_constSize _⟩
+
+/-- Hypotheses of `wald_lintegral` (lem:wald, nonnegative part). -/
+lemma wald_lintegral_satisfiable :
+    ∃ (N : SourceSpace Bool → Bool → ℕ) (ν' : Kernel Bool ℝ) (_k : Bool) (φ : ℝ → ℝ≥0∞),
+      2 ≤ Fintype.card Bool ∧ IsSizeRule N ∧ ν' ∈ unitBandits Bool ∧ Measurable φ :=
+  ⟨constSize fun _ ↦ 1, diracZero Bool, true, fun _ ↦ 1, by simp, isSizeRule_constSize _,
+    diracZero_mem _, measurable_const⟩
+
+/-- Hypotheses of `wald_integral` (lem:wald, integrable real part). -/
+lemma wald_integral_satisfiable :
+    ∃ (N : SourceSpace Bool → Bool → ℕ) (ν' : Kernel Bool ℝ) (k : Bool) (φ : ℝ → ℝ),
+      2 ≤ Fintype.card Bool ∧ IsSizeRule N ∧ ν' ∈ unitBandits Bool ∧
+        ∫⁻ ω, (N ω k : ℝ≥0∞) ∂(sourceMeasure ν') < ∞ ∧ Integrable φ (ν' k) :=
+  ⟨constSize fun _ ↦ 1, diracZero Bool, true, fun _ ↦ 1, by simp, isSizeRule_constSize _,
+    diracZero_mem _, lintegral_constSize_lt_top _ _ true, integrable_const 1⟩
+
+/-- Hypotheses of `source_kl` (prop:source-kl). -/
+lemma source_kl_satisfiable :
+    ∃ (N : SourceSpace Bool → Bool → ℕ) (ν' ν₂' : Kernel Bool ℝ),
+      2 ≤ Fintype.card Bool ∧ IsSizeRule N ∧ ν' ∈ unitBandits Bool ∧ ν₂' ∈ unitBandits Bool ∧
+        ∀ a, ∫⁻ ω, (N ω a : ℝ≥0∞) ∂(sourceMeasure ν') < ∞ :=
+  ⟨constSize fun _ ↦ 1, diracZero Bool, diracZero Bool, by simp, isSizeRule_constSize _,
+    diracZero_mem _, diracZero_mem _, fun a ↦ lintegral_constSize_lt_top _ _ a⟩
+
+/-- Hypotheses of `mixture_over_source` (lem:mixture). -/
+lemma mixture_over_source_satisfiable :
+    ∃ (N : SourceSpace Bool → Bool → ℕ) (_π : TransferAlgorithm Bool) (ν ν' : Kernel Bool ℝ)
+      (_T : ℕ), 2 ≤ Fintype.card Bool ∧ Measurable N ∧ ν ∈ unitBandits Bool ∧
+        ν' ∈ unitBandits Bool :=
+  ⟨constSize fun _ ↦ 1, TransferAlgorithm.constArm true, diracZero Bool, diracZero Bool, 1,
+    by simp, (isSizeRule_constSize _).measurable, diracZero_mem _, diracZero_mem _⟩
+
+/-- Hypotheses of `lml_history_condDistrib` (lem:lml-history, first paragraph). -/
+lemma lml_history_condDistrib_satisfiable :
+    ∃ (alg : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ) (P : Measure Unit)
+      (A : ℕ → Unit → Bool) (Y : ℕ → Unit → ℝ),
+      2 ≤ Fintype.card Bool ∧ ν ∈ unitBandits Bool ∧ IsProbabilityMeasure P ∧
+      (∀ t, HasCondDistrib (A t) (fun ω (i : Fin t) ↦ (A i ω, Y i ω))
+        ((alg.policy t).comap (fun h ↦ (pairsHist h, ()))
+          ((measurable_pairsHist t).prodMk measurable_const)) P) ∧
+      (∀ t, HasCondDistrib (Y t) (fun ω ↦ (fun (i : Fin t) ↦ (A i ω, Y i ω), A t ω))
+        (ν.prodMkLeft (Fin t → Bool × ℝ)) P) := by
+  refine ⟨{ policy := fun _ ↦ Kernel.const _ (Measure.dirac true)
+            isMarkovKernel_policy := fun _ ↦ inferInstance },
+    diracZero Bool, Measure.dirac (), fun _ _ ↦ true, fun _ _ ↦ 0, by simp, diracZero_mem _,
+    inferInstance, fun t ↦ ?_, fun t ↦ ?_⟩
+  · refine ⟨measurable_const.aemeasurable, ?_⟩
+    rw [Measure.map_const, Measure.map_const, measure_univ, one_smul, one_smul]
+    have hc : (Kernel.const (Hist Unit Bool ℝ t × Unit) (Measure.dirac true)).comap
+        (fun h : Fin t → Bool × ℝ ↦ (pairsHist h, ()))
+        ((measurable_pairsHist t).prodMk measurable_const) =
+        Kernel.const (Fin t → Bool × ℝ) (Measure.dirac true) := rfl
+    rw [hc, Measure.compProd_const, Measure.dirac_prod_dirac]
+  · refine ⟨measurable_const.aemeasurable, ?_⟩
+    rw [Measure.map_const, Measure.map_const, measure_univ, one_smul, one_smul]
+    have hc : (diracZero Bool).prodMkLeft (Fin t → Bool × ℝ) =
+        Kernel.const ((Fin t → Bool × ℝ) × Bool) (Measure.dirac 0) := rfl
+    rw [hc, Measure.compProd_const, Measure.dirac_prod_dirac]
+
+/-- Hypotheses of `lml_history_isAlgEnvSeq` (lem:lml-history, second paragraph). -/
+lemma lml_history_isAlgEnvSeq_satisfiable :
+    ∃ (alg : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν)
+      (P : Measure (ℕ → Round Unit Bool ℝ))
+      (O : ℕ → (ℕ → Round Unit Bool ℝ) → Unit) (A : ℕ → (ℕ → Round Unit Bool ℝ) → Bool)
+      (Y : ℕ → (ℕ → Round Unit Bool ℝ) → ℝ),
+      2 ≤ Fintype.card Bool ∧ (∀ a, ∀ᵐ x ∂(ν a), x ∈ Set.Icc 0 1) ∧ IsProbabilityMeasure P ∧
+      IsAlgEnvSeq O A Y alg (Environment.bandit ν) P :=
+  ⟨LMLExplore.Bandits.klucb, diracZero Bool, inferInstance,
+    trajMeasure LMLExplore.Bandits.klucb (Environment.bandit (diracZero Bool)),
+    IT.obs, IT.action, IT.feedback, by simp, (diracZero_mem Bool).2, inferInstance,
+    IT.isAlgEnvSeq_trajMeasure _ _⟩
+
+/-- Hypotheses of `online_kl` (lem:online-kl). -/
+lemma online_kl_satisfiable :
+    ∃ (N : SourceSpace Bool → Bool → ℕ) (_π : TransferAlgorithm Bool) (ν ν₂ ν' : Kernel Bool ℝ)
+      (_T : ℕ), 2 ≤ Fintype.card Bool ∧ Measurable N ∧ ν ∈ unitBandits Bool ∧
+        ν₂ ∈ unitBandits Bool ∧ ν' ∈ unitBandits Bool :=
+  ⟨constSize fun _ ↦ 1, TransferAlgorithm.constArm true, diracZero Bool, diracZero Bool,
+    diracZero Bool, 1, by simp, (isSizeRule_constSize _).measurable, diracZero_mem _,
+    diracZero_mem _, diracZero_mem _⟩
 
 end Incognita.P003
