@@ -33,3 +33,10 @@ it), dropped.
 - Extends: D1
 - Source: papers/P003-transfer-setting, version 1, label oq:deterministic
 - Rating: interest medium; novelty open. The queries of rounds 1–3 ("bandit with historical data consistency fails when historical samples collected adaptively …", "offline-to-online bandit adaptively collected offline data logging policy unknown …") and this round's "transfer bandit lower bound source samples collected adaptively …" (2026-11-16) found no separation of the classes; fit D1 (referee-scope, pull request #29, head b3394d876118)
+
+## C5 (2026-12-07, from P002v3 oq:second-order)
+- Title: Second order
+- Statement: On $\Simp$ with $d=\TV$: a non-asymptotic bound $\E \Nc_a(T)\le \Dc_a(N'_a(T)/\log T)\log T+O((\log T)^{\beta})$ with $\beta<1$ and explicit constants, for every $T\ge3$, uniformly in $N'_a$. The natural target is $\beta=4/5$, the order of the second-order term of KL-UCB-Transfer for the mean drift, $O((\log T)^{4/5}(\log\log T)^{1/5})$ \citep[Theorem~3]{PMRM26}. Lemma~\ref{lem:sub-constant} is a semicontinuity argument without a rate.
+- Extends: D8, D7
+- Source: papers/P002-transfer-drift-between-laws, version 3, label oq:second-order
+- Rating: interest medium; novelty open (unchanged since v1); fit D8, D7 (referee-scope, pull request #219, head 3072312deb84)
