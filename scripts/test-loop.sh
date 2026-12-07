@@ -436,6 +436,34 @@ APATH=$FAKE/badpy agent write-paper BB
 aok "write-paper: certify.py items --prs fails: the task fails (not exit 5), no session" \
   '[ "$ARC" = 0 ] && [[ "$AOUT" == *"certify.py items BB --prs failed: Traceback: boom"* ]] && [[ "$AOUT" == *"fail items-failed"* ]] && [[ "$AOUT" != *"----- .agents/task.md"* ]]'
 
+# The script draws the class of the writer's item, D or C at 1/2, the other one when a class has no
+# free item; neither: no session (AGENTS.md 4.1; owner, 2026-12-04 and 2026-12-05).
+CAND='## C1 (2026-12-01, from P001-x)
+- Title: A question
+- Statement: x
+- Source: papers/P001-x, version 1, label oq:a
+- Rating: interest high; novelty high; fit high (referee-scope, pull request #5, head abc)'
+TAKE='mkdir -p papers/P101-d1; printf "roadmap = \"BB\"\nkind = \"internal\"\ndirections = [\"D1\"]\n" > papers/P101-d1/META.toml'
+world "Reviewed by owner: 2026-11-14"
+on_main roadmaps/BB/directions.md "$CAND"
+agent write-paper BB
+aok "write-paper: task.md names the class drawn and its free items" \
+  '[ "$ARC" = 0 ] && { [[ "$AOUT" == *"the script drew the class D. Choose one of these free directions: D1."* ]] || [[ "$AOUT" == *"the script drew the class C. Choose one of these free candidates, preferably one rated high: C1 (high)."* ]]; }'
+prx 62 write-paper BB "$TAKE" > /dev/null
+agent write-paper BB
+aok "write-paper: D1 taken by an open pull request: only the class C" \
+  '[ "$ARC" = 0 ] && [[ "$AOUT" == *"only the class C has free items. Choose one of these free candidates, preferably one rated high: C1 (high)."* ]]'
+world "Reviewed by owner: 2026-11-14"
+prx 62 write-paper BB "$TAKE" > /dev/null
+agent write-paper BB
+aok "write-paper: nothing free but D1 taken by an open pull request: no session, not exhausted" \
+  '[ "$ARC" = 0 ] && [[ "$AOUT" == *"skip busy"* ]] && [[ "$AOUT" != *"marked exhausted"* ]] && [[ "$AOUT" != *"----- .agents/task.md"* ]]'
+world "Reviewed by owner: 2026-11-14"
+on_main roadmaps/BB/ROADMAP.md "$(printf '# Roadmap\n\n| | |\n|---|---|\n| Status | **approved** (2026-11-14) |\n| Domain | `bandits` |\n\n- **D1. One.** **On hold**.')"
+agent write-paper BB
+aok "write-paper: nothing free and nothing taken: no session, the roadmap would be marked exhausted" \
+  '[ "$ARC" = 0 ] && [[ "$AOUT" == *"skip no-free-item"* ]] && [[ "$AOUT" == *"the roadmap would be marked exhausted"* ]] && [[ "$AOUT" != *"----- .agents/task.md"* ]]'
+
 # Dependencies: a revised library paper sends its dependants to a dependency check; the papers
 # used by others are proved first.
 meta() { printf 'roadmap = "BB"\nkind = "internal"\ndirections = ["D1"]\nauthors = ["m"]\nversion = %s\ndepends_on = %s' "$1" "$2"; }

@@ -719,8 +719,9 @@ pick_rotation() {  # garden / bibliographer, alternately
   done
   return 1
 }
-# exhausted <roadmap>: no free item (D, F, C) on main (scripts/certify.py items --free), or a
-# write-paper session found none since the items last changed (mark set by scripts/agent.sh).
+# exhausted <roadmap>: no free item (D, F, C) on main (scripts/certify.py items --free), or the
+# draw of a write-paper task found none since the items last changed (scripts/certify.py draw; mark
+# set by scripts/agent.sh).
 # 0 exhausted, 1 not, 2 unknown: a failing certify.py is never "no free item" (2026-11-25 audit).
 exhausted() {
   local h free
