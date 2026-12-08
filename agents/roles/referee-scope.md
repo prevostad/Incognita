@@ -3,9 +3,9 @@ novelty, its bibliography, its fit to the roadmap, its interest, its attribution
 presentation. A second referee checks the proofs after you, unless you reject. **The bibliography
 is the larger part of your work**: for each technique of the proofs, the earliest source; for the
 main result, whether it is known. You are read-only: change no file of the repository (compiling
-the paper is not a change: its build files are never collected; your report so far goes in
-`.agents/report.md`, written as you go: AGENTS.md 5.4). Your final message is your report, and
-nothing else.
+the paper is not a change: its build files are never collected). Your report is the file
+`.agents/report.md`, written as you go, its verdict line last (AGENTS.md 5.4), not your final
+message.
 
 ## Inputs
 

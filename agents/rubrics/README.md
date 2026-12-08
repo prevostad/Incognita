@@ -50,7 +50,7 @@ on the first line, no JSON, no marker).
   `tauceti/_common.md`, `_incognita.md`, a pointer to the pull request (`.agents/`), then the
   rubric (and for `naming` the naming conventions). Its tools: read-only (no Lean, no shell but
   `ls`, `grep`, `wc` and `git diff|log|show`; Tau Ceti's reviewers have no shell), `Write` for its
-  report so far.
+  report (`.agents/report.md`).
 - **Order, on one head**: first the Incognita review (`review-pr`, or `review-statements` for a
   statements pull request: frozen types, locks, markers, paths, back-translation), then the
   rubrics of `INCOGNITA_RUBRICS` (default: all 11) in Tau Ceti's order: `correctness`, `reuse`,
