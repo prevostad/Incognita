@@ -22,6 +22,7 @@ compactness of `probVecs S` and `altPairs 𝓕 l μ`, continuity of `ipm 𝓕` a
 * `exists_programme_eq`: the infimum defining `J_a(x, c; μ)` is attained [INC-P002, lem:J (a)].
 * `driftConstant_lt_iff_one_lt_programme`: `D^d(c) < x₀ ↔ 1 < J^d(x₀, c)`
   [INC-P002, lem:criterion-point].
+* `tendsto_programme_nhdsGT_zero`: `J(x, c; μ) → J(0, c; μ)` as `x ↓ 0` [INC-P002, lem:J-zero].
 * `driftConstant_eq_zero_iff`: `D^d(c) = 0 ↔ 1 ≤ c G^d` [INC-P002, prop:threshold (a)].
 -/
 
@@ -346,6 +347,28 @@ lemma eventually_lt_vecKs {r₀ : S → ℝ} (hr₀ : r₀ ∈ probVecs S) {ℓ 
     exact ⟨q, hq, h⟩
   exact hrF ⟨(r, q), ⟨⟨hr, hq⟩, hlt.le⟩, rfl⟩
 
+/-- **Lower semicontinuity of `K_S` in the level, from the left** [INC-P002, proof of thm:main (i),
+`ε → 0`]: if `r ∈ 𝒫_S` and `x < K_S(r, ℓ)`, then `x < K_S(r, ℓ')` for every `ℓ' < ℓ` close
+enough to `ℓ`. The laws `q` with `KL(r, q) ≤ x'` (for some `x < x' < K_S(r, ℓ)`) form a compact
+set on which the mean stays below `ℓ`, hence below some `M < ℓ`. -/
+lemma eventually_lt_vecKs_nhdsLT {r : S → ℝ} (hr : r ∈ probVecs S) {ℓ : ℝ} {x : ℝ≥0∞}
+    (hx : x < vecKs S r ℓ) : ∀ᶠ ℓ' in 𝓝[<] ℓ, x < vecKs S r ℓ' := by
+  obtain ⟨x', hxx', hx'⟩ := exists_between hx
+  set F := probVecs S ∩ vecKL r ⁻¹' Set.Iic x'
+  have hF : IsCompact F :=
+    (continuousOn_vecKL hr).lowerSemicontinuousOn.isCompact_inter_preimage_Iic isCompact_probVecs x'
+  -- the means on `F` stay below some `M < ℓ`
+  obtain ⟨M, hMℓ, hM⟩ : ∃ M < ℓ, ∀ q ∈ F, vecMean q ≤ M := by
+    rcases F.eq_empty_or_nonempty with hFe | hFne
+    · exact ⟨ℓ - 1, by linarith, fun q hq ↦ by simp [hFe] at hq⟩
+    obtain ⟨q₀, hq₀, hmax⟩ := hF.exists_isMaxOn hFne continuous_vecMean.continuousOn
+    refine ⟨vecMean q₀, not_le.1 fun hle ↦ ?_, fun q hq ↦ hmax hq⟩
+    have hmem : q₀ ∈ {q ∈ probVecs S | ℓ ≤ vecMean q} := ⟨hq₀.1, hle⟩
+    exact (lt_irrefl _) (((biInf_le (fun q ↦ vecKL r q) hmem).trans hq₀.2).trans_lt hx')
+  filter_upwards [Ioo_mem_nhdsLT hMℓ] with ℓ' hℓ'
+  refine hxx'.trans_le (le_iInf₂ fun q hq ↦ not_lt.1 fun hlt ↦ ?_)
+  exact (lt_irrefl _) ((hM q ⟨hq.1, hlt.le⟩).trans_lt (hℓ'.1.trans_le hq.2))
+
 /-- The infimum defining `J_a(x, c; μ)` is attained on `altPairs 𝓕 l μ` [INC-P002, lem:J (a)]. -/
 lemma exists_programme_eq {𝓕 : Set (S → ℝ)} (h𝓕 : IsTestClass 𝓕) {l μ : ℝ}
     (hne : (altPairs 𝓕 l μ).Nonempty) {r r' : S → ℝ} (hr : r ∈ probVecs S) (hr' : r' ∈ probVecs S)
@@ -552,6 +575,30 @@ private lemma exists_altPairs_perturbation {b : ℝ} {y₁ : S} (hy₁ : (y₁ :
   exact ⟨hτ0, hτ1, (q₂, q₂'), ⟨smul_add_smul_mem_probVecs hq₁ hr hτ0.le hτ1.le,
     smul_add_smul_mem_probVecs hq₁' hr hτ0.le hτ1.le, hm₂, hd₂⟩, hKL2, hKL2'⟩
 
+/-- The cost of the perturbation of `exists_altPairs_perturbation` in the source term vanishes
+as `λ ↓ 0`: for `m < μ`, `ε > 0`, some `λ ∈ (0, 1)` has
+`c log (1 / ((1 - τ(λ)) (1 - λ))) < ε`, with `τ(λ) = λ(b - μ) / (λ(b - μ) + μ - m)`. -/
+private lemma exists_mul_log_perturbation_lt {b μ m c ε : ℝ} (hmμ : m < μ) (hε : 0 < ε) :
+    ∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧
+      c * Real.log (1 / ((1 - (lam * (b - μ)) / (lam * (b - μ) + (μ - m))) * (1 - lam))) < ε := by
+  let τ : ℝ → ℝ := fun lam ↦ (lam * (b - μ)) / (lam * (b - μ) + (μ - m))
+  let α : ℝ → ℝ := fun lam ↦ (1 - τ lam) * (1 - lam)
+  have hτ : ContinuousAt τ 0 := (continuousAt_id.mul continuousAt_const).div
+    ((continuousAt_id.mul continuousAt_const).add continuousAt_const) (by simp; linarith)
+  have hα : ContinuousAt α 0 :=
+    (continuousAt_const.sub hτ).mul (continuousAt_const.sub continuousAt_id)
+  have hα0 : α 0 = 1 := by simp [α, τ]
+  have hcont : ContinuousAt (fun lam : ℝ ↦ c * Real.log (1 / α lam)) 0 :=
+    continuousAt_const.mul ((Real.continuousAt_log (by rw [hα0]; norm_num)).comp
+      (continuousAt_const.div hα (by rw [hα0]; exact one_ne_zero)))
+  have hval : c * Real.log (1 / α 0) = 0 := by simp [α, τ]
+  have htend : Tendsto (fun lam : ℝ ↦ c * Real.log (1 / α lam)) (𝓝[>] 0) (𝓝 0) := by
+    have h0 := hcont.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+    rwa [hval] at h0
+  obtain ⟨lam, hlt, hlam0, hlam1⟩ :=
+    ((htend.eventually (gt_mem_nhds hε)).and (Ioo_mem_nhdsGT zero_lt_one)).exists
+  exact ⟨lam, hlam0, hlam1, hlt⟩
+
 /-- **Right-continuity of the programme at `0`** [INC-P002, lem:J-zero]: if `m(r) < μ < b` with
 `b ∈ S`, `c ≥ 0` and `1 ≤ J(x, c; μ)` for every `x > 0`, then `1 ≤ J(0, c; μ)`. -/
 lemma one_le_programme_zero_of_forall_pos {b : ℝ} {y₁ : S} (hy₁ : (y₁ : ℝ) = b)
@@ -594,21 +641,8 @@ lemma one_le_programme_zero_of_forall_pos {b : ℝ} {y₁ : S} (hy₁ : (y₁ : 
     · rw [htop, ENNReal.mul_top (ENNReal.ofReal_pos.2 hcpos).ne']; exact le_top
   · rw [← ENNReal.ofReal_toReal hfin, ← ENNReal.ofReal_mul hc, ENNReal.one_le_ofReal]
     by_contra hlt
-    have hcont : ContinuousAt (fun lam : ℝ ↦ c * Real.log (1 / α lam)) 0 := by
-      have hτ : ContinuousAt τ 0 := (continuousAt_id.mul continuousAt_const).div
-        ((continuousAt_id.mul continuousAt_const).add continuousAt_const) (by simp; linarith)
-      have hα : ContinuousAt α 0 :=
-        (continuousAt_const.sub hτ).mul (continuousAt_const.sub continuousAt_id)
-      have hα0 : α 0 = 1 := by simp [α, τ]
-      exact continuousAt_const.mul ((Real.continuousAt_log (by rw [hα0]; norm_num)).comp
-        (continuousAt_const.div hα (by rw [hα0]; exact one_ne_zero)))
-    have htend : Tendsto (fun lam : ℝ ↦ c * Real.log (1 / α lam)) (𝓝[>] 0) (𝓝 0) := by
-      have h0 := hcont.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
-      have hval : c * Real.log (1 / α 0) = 0 := by simp [α, τ]
-      rwa [hval] at h0
-    obtain ⟨lam, hlt_eps, hlam0, hlam1⟩ :=
-      ((htend.eventually (gt_mem_nhds (by linarith : 0 < 1 - c * (vecKL r' p.2).toReal))).and
-        (Ioo_mem_nhdsGT zero_lt_one)).exists
+    obtain ⟨lam, hlam0, hlam1, hlt_eps⟩ := exists_mul_log_perturbation_lt (b := b) (c := c) hrμ
+      (by linarith : 0 < 1 - c * (vecKL r' p.2).toReal)
     have h1 := hpert lam hlam0 hlam1
     have hdenom : 0 < lam * (b - μ) + (μ - vecMean r) := by nlinarith
     have hτ1 : τ lam < 1 := (div_lt_one hdenom).2 (by linarith)
@@ -619,6 +653,52 @@ lemma one_le_programme_zero_of_forall_pos {b : ℝ} {y₁ : S} (hy₁ : (y₁ : 
     rw [← ENNReal.ofReal_toReal hfin, ← ENNReal.ofReal_add ENNReal.toReal_nonneg hlognn,
       ← ENNReal.ofReal_mul hc, ENNReal.one_le_ofReal] at h1
     linarith
+
+/-- **Right-continuity of the programme at `0`** [INC-P002, lem:J-zero]: for `m(r) < μ < b` with
+`b ∈ S`, `l ≥ 0` and `c ≥ 0`, `J(x, c; μ) → J(0, c; μ)` as `x ↓ 0`. Below, `J(x) ≥ J(0)` by the
+increment bound; above, a minimiser of `J(0, c; μ)` pushed towards `δ_b` and `r`
+(`exists_altPairs_perturbation`) costs `x log (1/τ) + c log (1/((1 - τ)(1 - λ)))` more. -/
+lemma tendsto_programme_nhdsGT_zero {b : ℝ} {y₁ : S} (hy₁ : (y₁ : ℝ) = b)
+    {𝓕 : Set (S → ℝ)} (h𝓕 : IsTestClass 𝓕) {l μ : ℝ} (hl : 0 ≤ l) {r r' : S → ℝ}
+    (hr : r ∈ probVecs S) (hr' : r' ∈ probVecs S) (hrμ : vecMean r < μ) (hμb : μ < b)
+    {c : ℝ} (hc : 0 ≤ c) :
+    Tendsto (fun x ↦ programme 𝓕 l r r' μ x c) (𝓝[>] 0) (𝓝 (programme 𝓕 l r r' μ 0 c)) := by
+  set J0 := programme 𝓕 l r r' μ 0 c with hJ0
+  have hmono : ∀ x : ℝ, 0 ≤ x → J0 ≤ programme 𝓕 l r r' μ x c := fun x hx ↦
+    le_self_add.trans (programme_add_mul_vecKs_le 𝓕 l r r' μ le_rfl (by simpa using hx) c)
+  have hne : (altPairs 𝓕 l μ).Nonempty :=
+    ⟨(Pi.single y₁ 1, Pi.single y₁ 1), single_mem_probVecs y₁, single_mem_probVecs y₁,
+      by rw [vecMean_single, one_mul, hy₁]; exact hμb.le, by rw [ipm_self]; exact hl⟩
+  obtain ⟨p, hp, hpeq⟩ := exists_programme_eq h𝓕 hne hr hr' 0 c
+  rw [ENNReal.ofReal_zero, zero_mul, zero_add] at hpeq
+  refine tendsto_order.2 ⟨fun a ha ↦ eventually_nhdsWithin_of_forall fun x hx ↦
+    ha.trans_le (hmono x (le_of_lt hx)), fun a ha ↦ ?_⟩
+  obtain ⟨ε, hε, hlt⟩ := ENNReal.lt_iff_exists_add_pos_lt.1 ha
+  set e : ℝ := (ε : ℝ) / 2 with he_def
+  have he : 0 < e := by positivity
+  obtain ⟨lam, hlam0, hlam1, hlog⟩ :=
+    exists_mul_log_perturbation_lt (b := b) (c := c) hrμ he
+  obtain ⟨hτ0, hτ1, p₂, hp₂, hKL1, hKL2⟩ :=
+    exists_altPairs_perturbation hy₁ h𝓕 hr hr' hrμ hμb hp hlam0 hlam1
+  set B : ℝ := Real.log (1 / ((lam * (b - μ)) / (lam * (b - μ) + (μ - vecMean r))))
+  have hB : 0 ≤ B := Real.log_nonneg ((one_le_div hτ0).2 hτ1.le)
+  filter_upwards [Ioo_mem_nhdsGT (div_pos he (by linarith : (0 : ℝ) < B + 1))] with x hx
+  have hxB : x * B ≤ e := by
+    have := (lt_div_iff₀ (by linarith : (0 : ℝ) < B + 1)).1 hx.2
+    nlinarith [hx.1]
+  calc programme 𝓕 l r r' μ x c
+      ≤ ENNReal.ofReal x * vecKL r p₂.1 + ENNReal.ofReal c * vecKL r' p₂.2 := programme_le x c hp₂
+    _ ≤ ENNReal.ofReal x * ENNReal.ofReal B + ENNReal.ofReal c * (vecKL r' p.2 +
+          ENNReal.ofReal (Real.log (1 / ((1 - (lam * (b - μ)) /
+            (lam * (b - μ) + (μ - vecMean r))) * (1 - lam))))) := by gcongr
+    _ = ENNReal.ofReal (x * B) + J0 + ENNReal.ofReal (c * Real.log (1 / ((1 - (lam * (b - μ)) /
+            (lam * (b - μ) + (μ - vecMean r))) * (1 - lam)))) := by
+        rw [hJ0, hpeq, mul_add, ← ENNReal.ofReal_mul hx.1.le, ← ENNReal.ofReal_mul hc]; ring
+    _ ≤ ENNReal.ofReal e + J0 + ENNReal.ofReal e := by gcongr
+    _ = J0 + ε := by
+        rw [add_right_comm, add_comm, ← ENNReal.ofReal_add he.le he.le, he_def, add_halves,
+          ENNReal.ofReal_coe_nnreal]
+    _ < a := hlt
 
 /-- **Threshold of `o(log T)`** [INC-P002, prop:threshold (a)]: for `m(r) < μ < b` with `b ∈ S`,
 `l ≥ 0`, `c ≥ 0` and `IsTestClass 𝓕`, `D^d(c) = 0` if and only if `1 ≤ c G^d`. -/
