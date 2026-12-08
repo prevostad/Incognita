@@ -18,8 +18,10 @@ of the lemmas of `Incognita.BatchedBandits.HY.Structure` and
 `Incognita.BatchedBandits.HY.GoodBatch`.
 
 * `eventually_mul_rpow_add_one_le_exp`: a power of `L` is eventually below `exp(b L)`, `b > 0`.
-* `Grid.eventually_two_le_imedEnd_and_le_t_sub_imedEnd`: (R2) for every large batch, for every `β`
-  and every number of arms `K'`.
+* `Grid.eventually_two_le_imedEnd_and_le_t_sub_imedEnd_of_tendsto`: (R2) for every large batch,
+  for activation exponents `ϑ_ℓ → 0`, every `β` and every number of arms `K'`;
+  `Grid.eventually_two_le_imedEnd_and_le_t_sub_imedEnd`: the same with the default `ϑ_ℓ`
+  (`Grid.tendsto_hyTheta`).
 * `Grid.eventually_ratio_le`, `Grid.eventually_le_mul_logEnd_rpow`,
   `Grid.eventually_add_mul_logEnd_le_netSize`: (R1) `x_ℓ ≤ x₊`, (T1)–(T2) and (T4) of
   Definition `def:ranksA` for every large `ℓ` (`β > 1`); `Grid.eventually_le_netSize`,
@@ -71,28 +73,26 @@ namespace Grid
 
 variable {K : ℕ} (g : Grid K)
 
-/-- [INC-P000, proof of Lemma `lem:ranksA`, Step 2] On a grid with `x_ℓ → x > 1`, with the default
-activation exponents `ϑ_ℓ`, for every real `β` (the paper's `β ≥ 2` is not used) and every `K'`,
-every large `ℓ` has `s_ℓ ≥ 2`,
+/-- [INC-P000, proof of Lemma `lem:ranksA`, Step 2] On a grid with `x_ℓ → x > 1`, for activation
+exponents `ϑ_ℓ ≥ 0` (for every large `ℓ`) with `ϑ_ℓ → 0`, for every real `β` (the paper's `β ≥ 2`
+is not used) and every `K'`, every large `ℓ` has `s_ℓ ≥ 2`,
 `s_ℓ log s_ℓ ≥ 2 (K' - 1) U_(ℓ+1)` and `t_(ℓ+1) - s_ℓ ≥ K' (U_(ℓ+1) + K')` (so the batch `ℓ + 1` is
-activated): the conditions (R2) of Definition `def:ranksA` at `ℓ + 1` (with `K' = K`; `ϑ_ℓ ≥ 0`
-holds for every `ℓ`, `Grid.hyTheta_mem`). Since `ϑ_ℓ → 0`, `s_ℓ ≤ t_ℓ^(1+ϑ_ℓ) ≤ exp((1 + c) L_ℓ)`
-with `c = (x - 1)/4`, while `t_(ℓ+1) = exp(x_(ℓ+1) L_ℓ) ≥ exp((1 + 2c) L_ℓ)`, and
-`U_(ℓ+1) ≤ L_ℓ^β + 1` is a power of `L_ℓ`. -/
-lemma eventually_two_le_imedEnd_and_le_t_sub_imedEnd {x : ℝ} (hx : 1 < x)
-    (hg : Tendsto g.ratio atTop (𝓝 x)) (β : ℝ) (K' : ℕ) :
-    ∀ᶠ ℓ in atTop, 2 ≤ g.imedEnd g.hyTheta ℓ ∧
+activated): the conditions (R2) of Definition `def:ranksA` at `ℓ + 1` (with `K' = K`). Since
+`ϑ_ℓ → 0`, `s_ℓ ≤ t_ℓ^(1+ϑ_ℓ) ≤ exp((1 + c) L_ℓ)` with `c = (x - 1)/4`, while
+`t_(ℓ+1) = exp(x_(ℓ+1) L_ℓ) ≥ exp((1 + 2c) L_ℓ)`, and `U_(ℓ+1) ≤ L_ℓ^β + 1` is a power of `L_ℓ`. -/
+lemma eventually_two_le_imedEnd_and_le_t_sub_imedEnd_of_tendsto {x : ℝ} (hx : 1 < x)
+    (hg : Tendsto g.ratio atTop (𝓝 x)) {θ : ℕ → ℝ} (hθ0 : ∀ᶠ ℓ in atTop, 0 ≤ θ ℓ)
+    (hθ : Tendsto θ atTop (𝓝 0)) (β : ℝ) (K' : ℕ) :
+    ∀ᶠ ℓ in atTop, 2 ≤ g.imedEnd θ ℓ ∧
       (2 * (K' - 1 : ℕ) * g.netSize β (ℓ + 1) : ℝ) ≤
-        g.imedEnd g.hyTheta ℓ * Real.log (g.imedEnd g.hyTheta ℓ) ∧
-      K' * (g.netSize β (ℓ + 1) + K') ≤ g.t (ℓ + 1) - g.imedEnd g.hyTheta ℓ := by
+        g.imedEnd θ ℓ * Real.log (g.imedEnd θ ℓ) ∧
+      K' * (g.netSize β (ℓ + 1) + K') ≤ g.t (ℓ + 1) - g.imedEnd θ ℓ := by
   set c := (x - 1) / 4 with hc
   have hc0 : 0 < c := by rw [hc]; linarith
   have hL := g.tendsto_logEnd_atTop
   have hratio : ∀ᶠ ℓ in atTop, 1 + 2 * c < g.ratio (ℓ + 1) :=
     (tendsto_order.1 (hg.comp (tendsto_add_atTop_nat 1))).1 _ (by rw [hc]; linarith)
-  have ht : ∀ᶠ ℓ in atTop, Real.exp (Real.exp 1) ≤ (g.t ℓ : ℝ) :=
-    (tendsto_natCast_atTop_atTop.comp g.strictMono.tendsto_atTop).eventually_ge_atTop _
-  have hL1 : ∀ᶠ ℓ in atTop, Real.exp (1 / c) ≤ g.logEnd ℓ := hL.eventually_ge_atTop _
+  have hθc : ∀ᶠ ℓ in atTop, θ ℓ < c := (tendsto_order.1 hθ).2 _ hc0
   have hL2 : ∀ᶠ ℓ in atTop, Real.log 2 / c ≤ g.logEnd ℓ := hL.eventually_ge_atTop _
   have hL3 : ∀ᶠ ℓ in atTop, (1 : ℝ) ≤ g.logEnd ℓ := hL.eventually_ge_atTop _
   have hP1 : ∀ᶠ ℓ in atTop, (2 * (K' - 1 : ℕ) : ℝ) * (g.logEnd ℓ ^ β + 1) ≤
@@ -101,13 +101,12 @@ lemma eventually_two_le_imedEnd_and_le_t_sub_imedEnd {x : ℝ} (hx : 1 < x)
   have hP2 : ∀ᶠ ℓ in atTop, ((K' : ℝ) * (1 + K')) * (g.logEnd ℓ ^ β + 1) ≤
       Real.exp (c * g.logEnd ℓ) :=
     hL.eventually (eventually_mul_rpow_add_one_le_exp _ β hc0)
-  filter_upwards [eventually_ge_atTop 1, hratio, ht, hL1, hL2, hL3, hP1, hP2] with
-    ℓ hℓ hr hte hl1 hl2 hl3 hp1 hp2
+  filter_upwards [eventually_ge_atTop 1, hratio, hθ0, hθc, hL2, hL3, hP1, hP2] with
+    ℓ hℓ hr hθℓ hθcℓ hl2 hl3 hp1 hp2
   set L := g.logEnd ℓ with hLdef
-  set σ := g.imedEnd g.hyTheta ℓ with hσ
+  set σ := g.imedEnd θ ℓ with hσ
   set U := g.netSize β (ℓ + 1) with hU
-  have hθ0 : 0 ≤ g.hyTheta ℓ := (g.hyTheta_mem ℓ).1.le
-  have htσ : g.t ℓ ≤ σ := g.t_le_imedEnd hθ0
+  have htσ : g.t ℓ ≤ σ := g.t_le_imedEnd hθℓ
   have ht2 : 2 ≤ g.t ℓ := g.two_le_t hℓ
   have hL0 : 0 ≤ L := by linarith
   -- `U_(ℓ+1) ≤ L^β + 1`
@@ -131,17 +130,8 @@ lemma eventually_two_le_imedEnd_and_le_t_sub_imedEnd {x : ℝ} (hx : 1 < x)
       mul_le_mul_of_nonneg_left hUle (by positivity)
     linarith
   · -- `σ + K' (U + K') ≤ exp((1 + c) L) + exp(c L) ≤ 2 exp((1 + c) L) ≤ t_(ℓ+1)`
-    have hθc : g.hyTheta ℓ ≤ c := by
-      rw [g.hyTheta_eq hte, ← hLdef]
-      have hlogL : 1 / c ≤ Real.log L := by
-        rw [← Real.log_exp (1 / c)]
-        exact Real.log_le_log (exp_pos _) hl1
-      have hlogpos : 0 < Real.log L := (by positivity : (0 : ℝ) < 1 / c).trans_le hlogL
-      rw [div_le_iff₀ hlogpos]
-      rw [div_le_iff₀ hc0] at hlogL
-      linarith
     have hσle : (σ : ℝ) ≤ Real.exp ((1 + c) * L) := by
-      have h1 : (σ : ℝ) ≤ (g.t ℓ : ℝ) ^ (1 + g.hyTheta ℓ) := Nat.floor_le (by positivity)
+      have h1 : (σ : ℝ) ≤ (g.t ℓ : ℝ) ^ (1 + θ ℓ) := Nat.floor_le (by positivity)
       rw [htL, ← Real.exp_mul] at h1
       refine h1.trans (Real.exp_le_exp.mpr ?_)
       nlinarith
@@ -172,6 +162,27 @@ lemma eventually_two_le_imedEnd_and_le_t_sub_imedEnd {x : ℝ} (hx : 1 < x)
       linarith
     have hfinal' : σ + K' * (U + K') ≤ g.t (ℓ + 1) := by exact_mod_cast hfinal
     omega
+
+/-- The default activation exponents tend to `0`: `ϑ_ℓ = 1 / log L_ℓ` for every large `ℓ`. -/
+lemma tendsto_hyTheta : Tendsto g.hyTheta atTop (𝓝 0) := by
+  have h : Tendsto (fun ℓ ↦ (Real.log (g.logEnd ℓ))⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp (Real.tendsto_log_atTop.comp g.tendsto_logEnd_atTop)
+  refine h.congr' ?_
+  filter_upwards [(tendsto_natCast_atTop_atTop.comp g.strictMono.tendsto_atTop).eventually_ge_atTop
+    (Real.exp (Real.exp 1))] with ℓ hℓ
+  rw [g.hyTheta_eq hℓ, one_div]
+
+/-- [INC-P000, proof of Lemma `lem:ranksA`, Step 2] The conditions (R2) of Definition `def:ranksA`
+for every large batch, with the default activation exponents `ϑ_ℓ`
+(`eventually_two_le_imedEnd_and_le_t_sub_imedEnd_of_tendsto`, as `ϑ_ℓ ≥ 0` and `ϑ_ℓ → 0`). -/
+lemma eventually_two_le_imedEnd_and_le_t_sub_imedEnd {x : ℝ} (hx : 1 < x)
+    (hg : Tendsto g.ratio atTop (𝓝 x)) (β : ℝ) (K' : ℕ) :
+    ∀ᶠ ℓ in atTop, 2 ≤ g.imedEnd g.hyTheta ℓ ∧
+      (2 * (K' - 1 : ℕ) * g.netSize β (ℓ + 1) : ℝ) ≤
+        g.imedEnd g.hyTheta ℓ * Real.log (g.imedEnd g.hyTheta ℓ) ∧
+      K' * (g.netSize β (ℓ + 1) + K') ≤ g.t (ℓ + 1) - g.imedEnd g.hyTheta ℓ :=
+  g.eventually_two_le_imedEnd_and_le_t_sub_imedEnd_of_tendsto hx hg
+    (Eventually.of_forall fun ℓ ↦ (g.hyTheta_mem ℓ).1.le) g.tendsto_hyTheta β K'
 
 @[deprecated (since := "2026-11-19")]
 alias eventually_imedEnd_R2 := eventually_two_le_imedEnd_and_le_t_sub_imedEnd
