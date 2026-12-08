@@ -94,9 +94,12 @@ public import Incognita.P001.TwoArmScheme
 public import Incognita.P001.TwoArmSemiconcave
 public import Incognita.P001.VitaliWeak
 public import Incognita.P001.Witnesses
+public import Incognita.P002.Constant
 public import Incognita.P002.Criteria
 public import Incognita.P002.CriterionPoint
+public import Incognita.P002.Deviation
 public import Incognita.P002.IPM
+public import Incognita.P002.Index
 public import Incognita.P002.KLLower
 public import Incognita.P002.LR
 public import Incognita.P002.LSC
@@ -108,8 +111,10 @@ public import Incognita.P002.Order
 public import Incognita.P002.Programme
 public import Incognita.P002.Projection
 public import Incognita.P002.Rate
+public import Incognita.P002.SourceMoment
 public import Incognita.P002.TV
 public import Incognita.P002.Threshold
+public import Incognita.P002.Types
 public import Incognita.P002.UpperBound
 public import Incognita.P002.W1
 public import Incognita.P002.WeakDuality
