@@ -71,6 +71,7 @@ public import Incognita.P000.KInf
 public import Incognita.P000.LowerBound
 public import Incognita.P000.Ranks
 public import Incognita.P000.Run
+public import Incognita.P000.Structure
 public import Incognita.P000.Tools
 public import Incognita.P000.TwoBatchesTight
 public import Incognita.P000.UpperBound

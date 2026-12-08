@@ -216,16 +216,14 @@ private lemma exists_sub_rpow_le {β xp ε : ℝ} (hβ : 2 ≤ β) (hε : 0 < ε
     have : ε ^ 2 * y ^ 2 ≤ ε ^ 2 * y ^ β := mul_le_mul_of_nonneg_left hpow (sq_nonneg _)
     linarith
 
-/-- [INC-P000, proof of Proposition `prop:dyA`, Step 3, plan bound] For a batch `i < j` with
-`ω^dy_(i+3) ≤ ξ` and `1 / D_i ≤ 1 / Δ + 3 c⋆ ε_i / Δ²` (`ε_i ≤ Δ ω^dy_(i+3) / (16 c⋆)`), the
-plan `(1 + ω^dy_(i+3)) y_(i+3) L_(i+4) / D_i` is at most `(1 + ξ)(1 + ξ/4) H_(j+3) / Δ`. -/
-private lemma plan_le_phi_mul_iSup {K : ℕ} (g : Grid K) {Δ cs ωi εi Di ξ : ℝ}
+/-- [INC-P000, proof of Proposition `prop:dyA`, Step 3, plan bound] If `ω_i ≤ ξ`,
+`1 / D_i ≤ 1 / Δ + 3 c⋆ ε_i / Δ²` (`ε_i ≤ Δ ω_i / (16 c⋆)`), and `0 ≤ v ≤ H`, then
+`(1 + ω_i) v / D_i ≤ (1 + ξ)(1 + ξ/4) H / Δ`. -/
+private lemma plan_le_phi_mul {Δ cs ωi εi Di ξ v H : ℝ}
     (hΔ : 0 < Δ) (hcs : 0 < cs) (hω0 : 0 ≤ ωi) (hωξ : ωi ≤ ξ) (hDi : 0 < Di)
     (hε : εi ≤ Δ / (16 * cs) * ωi) (hDinv : 1 / Di ≤ 1 / Δ + 3 * cs * εi / Δ ^ 2)
-    {i j : ℕ} (hij : i < j) :
-    (1 + ωi) * g.ratio (i + 3) ^ 2 * Real.log (g.t (i + 4)) / Di ≤
-      (1 + ξ) * (1 + ξ / 4) *
-        (⨆ r : Finset.Icc 1 (j + 3), g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r) / Δ := by
+    (hv0 : 0 ≤ v) (hvH : v ≤ H) :
+    (1 + ωi) * v / Di ≤ (1 + ξ) * (1 + ξ / 4) * H / Δ := by
   have hinv : 1 / Di ≤ (1 + ξ / 4) / Δ := by
     have h1 : 3 * cs * εi / Δ ^ 2 ≤ 3 / 16 * ωi / Δ := by
       have h2 := mul_le_mul_of_nonneg_left hε (show 0 ≤ 3 * cs / Δ ^ 2 by positivity)
@@ -236,21 +234,14 @@ private lemma plan_le_phi_mul_iSup {K : ℕ} (g : Grid K) {Δ cs ωi εi Di ξ :
     have h2 : 3 / 16 * ωi / Δ ≤ ξ / 4 / Δ :=
       div_le_div_of_nonneg_right (by linarith) hΔ.le
     linarith [show (1 + ξ / 4) / Δ = 1 / Δ + ξ / 4 / Δ by ring]
-  have hHle : g.ratio (i + 3) ^ 2 * Real.log (g.t (i + 4)) ≤
-      ⨆ r : Finset.Icc 1 (j + 3), g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r :=
-    le_ciSup (f := fun r : Finset.Icc 1 (j + 3) ↦ g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r)
-      (Finite.bddAbove_range _) ⟨i + 4, Finset.mem_Icc.mpr ⟨by omega, by omega⟩⟩
   have hmul : (1 + ωi) * (1 / Di) ≤ (1 + ξ) * (1 + ξ / 4) / Δ := by
     calc (1 + ωi) * (1 / Di) ≤ (1 + ξ) * ((1 + ξ / 4) / Δ) :=
           mul_le_mul (by linarith) hinv (by positivity) (by linarith)
       _ = (1 + ξ) * (1 + ξ / 4) / Δ := by ring
-  have hnum_nn : 0 ≤ g.ratio (i + 3) ^ 2 * Real.log (g.t (i + 4)) :=
-    mul_nonneg (sq_nonneg _) (g.logEnd_nonneg _)
-  calc (1 + ωi) * g.ratio (i + 3) ^ 2 * Real.log (g.t (i + 4)) / Di
-      = (1 + ωi) * (1 / Di) * (g.ratio (i + 3) ^ 2 * Real.log (g.t (i + 4))) := by ring
-    _ ≤ ((1 + ξ) * (1 + ξ / 4) / Δ) *
-          (⨆ r : Finset.Icc 1 (j + 3), g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r) :=
-        mul_le_mul hmul hHle hnum_nn (div_nonneg (mul_nonneg (by linarith) (by linarith)) hΔ.le)
+  calc (1 + ωi) * v / Di
+      = (1 + ωi) * (1 / Di) * v := by ring
+    _ ≤ ((1 + ξ) * (1 + ξ / 4) / Δ) * H :=
+        mul_le_mul hmul hvH hv0 (div_nonneg (mul_nonneg (by linarith) (by linarith)) hΔ.le)
     _ = _ := by ring
 
 /-! ### Steps 1–3 and 7 of Proposition `prop:dyA` -/
@@ -334,20 +325,23 @@ omit [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α] in
 /-- [INC-P000, proof of Proposition `prop:dyA`, Step 2] Existence of a uniform rank `i₀ ≥ 1`
 from which every batch satisfies (R1)–(R3), (T1)–(T4), `L_ℓ ≥ 1`, and `ω^dy_(ℓ+3) ≤ ξ`. -/
 private lemma exists_hy_xsup_rank (g : Grid (Fintype.card α)) {x : ℝ} (hx : 1 < x)
-    (hg : Tendsto g.ratio atTop (𝓝 x)) (w₀ β : ℝ) {ms Δ εb c₁ η ξ : ℝ}
+    (hg : Tendsto g.ratio atTop (𝓝 x)) (w₀ β : ℝ) {θ γ : ℕ → ℝ}
+    (hθ : ∀ ℓ, 1 ≤ ℓ → θ ℓ ∈ Set.Ioc (0 : ℝ) 1)
+    (hθ₀ : Tendsto θ atTop (𝓝 0)) (hγ₀ : Tendsto γ atTop (𝓝 0))
+    {ms Δ εb c₁ η ξ : ℝ}
     (hβ : 2 ≤ β) (hms0 : 0 < ms) (hms1 : ms + εb < 1) (hΔ0 : 0 < Δ)
     (hεb0 : 0 < εb) (hc₁0 : 0 < c₁) (hη0 : 0 < η) (hξ0 : 0 < ξ) :
     let xp := 2 * x
     let κ₀ := Real.log (1 / (1 - (ms + εb)))
     let z : ℕ → ℝ := fun ℓ ↦
-      (1 - g.hyGamma (ℓ + 2)) * g.ratio (ℓ + 1) ^ 2 * g.logEnd (ℓ + 2) - w₀ * κ₀
+      (1 - γ (ℓ + 2)) * g.ratio (ℓ + 1) ^ 2 * g.logEnd (ℓ + 2) - w₀ * κ₀
     let εs : ℕ → ℝ := fun ℓ ↦ min εb (c₁ * g.hyOmega (ℓ + 3))
     ∃ i₀ : ℕ, 1 ≤ i₀ ∧
-      (∀ j, i₀ ≤ j → 2 ≤ g.imedEnd g.hyTheta j ∧
+      (∀ j, i₀ ≤ j → 2 ≤ g.imedEnd θ j ∧
         (2 * (Fintype.card α - 1 : ℕ) * g.netSize β (j + 1) : ℝ) ≤
-          g.imedEnd g.hyTheta j * Real.log (g.imedEnd g.hyTheta j) ∧
+          g.imedEnd θ j * Real.log (g.imedEnd θ j) ∧
         Fintype.card α * (g.netSize β (j + 1) + Fintype.card α) ≤
-          g.t (j + 1) - g.imedEnd g.hyTheta j) ∧
+          g.t (j + 1) - g.imedEnd θ j) ∧
       (∀ j, i₀ ≤ j → g.ratio j ≤ xp) ∧
       (∀ j, i₀ ≤ j → 1 ≤ g.logEnd j) ∧
       (∀ j, i₀ ≤ j → 1 ≤ Real.log (1 / (1 - ms)) * g.logEnd j ^ (β - 1)) ∧
@@ -365,7 +359,8 @@ private lemma exists_hy_xsup_rank (g : Grid (Fintype.card α)) {x : ℝ} (hx : 1
   have hκms0 : 0 < Real.log (1 / (1 - ms)) :=
     Real.log_pos (by rw [one_lt_div (by linarith)]; linarith)
   have hκ₀0 : 0 < κ₀ := Real.log_pos (by rw [one_lt_div (by linarith)]; linarith)
-  have hR2 := g.eventually_two_le_imedEnd_and_le_t_sub_imedEnd hx hg β (Fintype.card α)
+  have hR2 := g.eventually_two_le_imedEnd_and_le_t_sub_imedEnd_of_tendsto hx hg
+    ((eventually_ge_atTop 1).mono fun ℓ hℓ ↦ (hθ ℓ hℓ).1.le) hθ₀ β (Fintype.card α)
   have hR1 := g.eventually_ratio_le hg (show x < xp by linarith)
   have hL1 := g.tendsto_logEnd_atTop.eventually_ge_atTop (1 : ℝ)
   have hT1 := g.eventually_le_mul_logEnd_rpow (β := β) (by linarith) hκms0 1
@@ -379,7 +374,7 @@ private lemma exists_hy_xsup_rank (g : Grid (Fintype.card α)) {x : ℝ} (hx : 1
     exact h.mono fun ℓ hℓ ↦ by convert hℓ using 1; ring
   have hR3 : ∀ᶠ ℓ in atTop, (1 + η) * g.logEnd (ℓ + 4) ≤ (1 + 2 * η) * z ℓ := by
     have h := (tendsto_add_atTop_nat 2).eventually
-      (g.eventually_threshold_ge (by linarith) hg g.tendsto_hyGamma hη0 (w₀ * κ₀))
+      (g.eventually_threshold_ge (by linarith) hg hγ₀ hη0 (w₀ * κ₀))
     exact h.mono fun ℓ hℓ ↦ by simpa [z] using hℓ
   have hωξ : ∀ᶠ ℓ in atTop, g.hyOmega (ℓ + 3) ≤ ξ :=
     (tendsto_add_atTop_nat 3).eventually ((tendsto_order.1 g.tendsto_hyOmega).2 ξ hξ0 |>.mono
@@ -457,25 +452,31 @@ private lemma exists_hy_xsup_rank (g : Grid (Fintype.card α)) {x : ℝ} (hx : 1
           (lt_min hεb0 (mul_pos hc₁0 (g.hyOmega_mem _).1)).le
 
 open scoped Classical in
-/-- [INC-P000, proof of Proposition `prop:dyA`, Step 3 (expectation)] Combining the pointwise
-decomposition (`hyAlg_ae_pullCount_le_max_add`), the uniform net block bound
+/-- [INC-P000, proof of Proposition `prop:dyA`, Step 3 (expectation), over all rounds] Combining
+the pointwise decomposition (`hyAlg_ae_pullCount_le_max_add`), the uniform net block bound
 (`exists_hy_net_block_sum_le`), and the failure-batch bound
 (`sum_batch_mul_measure_not_accurate_and_not_rejected_le`) yields a constant `K₀` independent of
-the horizon `j` such that `E_ν[N_a(t_(j+3))] ≤ K₀ + φ H_(j+3) / Δ` for every `j ≥ i₀`. -/
-private lemma exists_hy_integral_pullCount_le_of_one_lt [Nonempty α]
+the horizon `j` and round `t` such that for every `j ≥ i₀` and every `t ∈ [t_(j+3), t_(j+4)]`,
+`E_ν[N_a(t)] ≤ K₀ + φ max(H_(j+3), x_(j+3)² log t) / Δ`, for HY with the dyadic margins and any
+`θ_ℓ → 0`, `γ_ℓ → 0` in their ranges. -/
+lemma hyAlg_exists_integral_pullCount_le_of_one_lt [Nonempty α]
     (g : Grid (Fintype.card α)) {x : ℝ} (hx : 1 < x) (hg : Tendsto g.ratio atTop (𝓝 x))
-    {w₀ β : ℝ} (hw₀ : 0 ≤ w₀) (hβ : 2 ≤ β)
+    {w₀ β : ℝ} (hw₀ : 0 ≤ w₀) (hβ : 2 ≤ β) {θ γ : ℕ → ℝ}
+    (hθ : ∀ ℓ, 1 ≤ ℓ → θ ℓ ∈ Set.Ioc (0 : ℝ) 1) (hγ : ∀ ℓ, 1 ≤ ℓ → γ ℓ ∈ Set.Ioc (0 : ℝ) (1 / 2))
+    (hθ₀ : Tendsto θ atTop (𝓝 0)) (hγ₀ : Tendsto γ atTop (𝓝 0))
     {ν : Kernel α ℝ} [IsMarkovKernel ν] (hν : ν ∈ unitBandits α)
     {a : α} (ha : 0 < Bandits.gap ν a) {ξ : ℝ} (hξ : 0 < ξ) :
     let ms := ⨆ b, ∫ y, id y ∂(ν b)
     let Δ := (dInf unitLaws (ν a) ms).toReal
     let φ := (1 + ξ) * (1 + ξ / 4)
-    ∃ (i₀ : ℕ) (K₀ : ℝ), 1 ≤ i₀ ∧ ∀ j, i₀ ≤ j →
-      ∫ ω, (pullCount IT.action a (g.t (j + 3)) ω : ℝ)
-        ∂(trajMeasure (hy w₀ β g : Algorithm Unit α ℝ) (Environment.bandit ν)) ≤
-        K₀ + φ * (⨆ r : Finset.Icc 1 (j + 3), g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r) / Δ := by
+    ∃ (i₀ : ℕ) (K₀ : ℝ), 1 ≤ i₀ ∧ ∀ j, i₀ ≤ j → ∀ t, g.t (j + 3) ≤ t → t ≤ g.t (j + 4) →
+      ∫ ω, (pullCount IT.action a t ω : ℝ)
+        ∂(trajMeasure (hyAlg w₀ β g.hyOmega θ γ g : Algorithm Unit α ℝ)
+          (Environment.bandit ν)) ≤
+        K₀ + φ * max (⨆ r : Finset.Icc 1 (j + 3), g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r)
+          (g.ratio (j + 3) ^ 2 * Real.log t) / Δ := by
   intro ms Δ φ
-  set P := trajMeasure (hy w₀ β g : Algorithm Unit α ℝ) (Environment.bandit ν)
+  set P := trajMeasure (hyAlg w₀ β g.hyOmega θ γ g : Algorithm Unit α ℝ) (Environment.bandit ν)
   set cs := (2 - ms) / (1 - ms)
   obtain ⟨a', θc, m₂, εb, η, ha', hΔ0, hcs0, hm₂0, hεb0, hη0, hm₂_le, h2εb1, h2εbms, hm₂εb,
     hsubεb, hηr, hθ0, hΦ, hΨ⟩ := exists_hy_xsup_constants hν ha
@@ -491,12 +492,12 @@ private lemma exists_hy_integral_pullCount_le_of_one_lt [Nonempty α]
   have hms0 : 0 < ms := lt_of_le_of_lt (integral_id_mem_Icc_of_mem_unitLaws (hν.1 a)).1 hma_lt
   set κ₀ := Real.log (1 / (1 - (ms + εb)))
   set z : ℕ → ℝ := fun ℓ ↦
-    (1 - g.hyGamma (ℓ + 2)) * g.ratio (ℓ + 1) ^ 2 * g.logEnd (ℓ + 2) - w₀ * κ₀
+    (1 - γ (ℓ + 2)) * g.ratio (ℓ + 1) ^ 2 * g.logEnd (ℓ + 2) - w₀ * κ₀
   set εs : ℕ → ℝ := fun ℓ ↦ min εb (c₁ * g.hyOmega (ℓ + 3))
   set u : ℕ → ℝ := fun ℓ ↦ g.logEnd (ℓ + 1) / Real.log (1 / (1 - (ms + εs ℓ)))
   set k : ℕ → ℕ := fun i ↦ ⌊(1 / 4 : ℝ) * Real.logb 2 (max (g.logEnd (i + 3)) 1)⌋₊
   obtain ⟨i₀, hi₀1, hR2, hR1, hL1, hT1, hT2, hT3a, hT3b, hT4, hR3, hωξ⟩ :=
-    exists_hy_xsup_rank g hx hg w₀ β hβ hms0 (by linarith) hΔ0 hεb0 hc₁0 hη0 hξ
+    exists_hy_xsup_rank g hx hg w₀ β hθ hθ₀ hγ₀ hβ hms0 (by linarith) hΔ0 hεb0 hc₁0 hη0 hξ
   have hxp_pow : ∀ ℓ, i₀ ≤ ℓ → ∀ r d, ℓ ≤ r → g.logEnd (r + d) ≤ xp ^ d * g.logEnd r :=
     fun ℓ hℓ r d hr ↦ g.logEnd_add_le_pow_mul (by omega) hxp0.le (fun j hj ↦ hR1 j (by omega)) d
   have hz_pos : ∀ ℓ, i₀ ≤ ℓ → 0 < z ℓ := fun ℓ hℓ ↦ by
@@ -504,14 +505,14 @@ private lemma exists_hy_integral_pullCount_le_of_one_lt [Nonempty α]
     have h2 : 0 < (1 + η) * g.logEnd (ℓ + 4) := mul_pos (by linarith) (g.logEnd_pos (by omega))
     nlinarith
   obtain ⟨Rblk, -, hRblk⟩ := exists_hy_net_block_sum_le
-    (alg := (hy w₀ β g : Algorithm Unit α ℝ)) hν g hβ hεb0 hc₁0 hη0 hxp0 z a' a θc ha'
-    (by linarith) hm₂0 h2εbms hηr hθ0 hΦ hΨ hi₀1 hL1
+    (alg := (hyAlg w₀ β g.hyOmega θ γ g : Algorithm Unit α ℝ)) hν g hβ hεb0 hc₁0 hη0 hxp0 z a' a
+    θc ha' (by linarith) hm₂0 h2εbms hηr hθ0 hΦ hΨ hi₀1 hL1
     (fun ℓ hℓ ↦ hxp_pow ℓ hℓ ℓ 3 le_rfl) (fun ℓ hℓ ↦ hxp_pow ℓ hℓ (ℓ + 1) 2 (by omega)) hz_pos hR3
   obtain ⟨Sfail, hSfail⟩ := exists_sub_rpow_le (xp := xp) hβ hεb0
   set Rfail := 4 * (Fintype.card α : ℝ) / (1 - Real.exp (-(2 * εb ^ 2))) / 2 * Real.exp Sfail +
     (1 + (Fintype.card α : ℝ)) * ((4 + 2 * κ₀) * Real.exp (2 * (1 + 2 * η))) *
       (2 / η * Real.exp (η / 2) * (2 * (4 * β) / (Real.exp 1 * η)) ^ (4 * β))
-  refine ⟨i₀, (g.t (i₀ + 3) : ℝ) + Fintype.card α + 2 * Rblk + Rfail, hi₀1, fun j hj ↦ ?_⟩
+  refine ⟨i₀, (g.t (i₀ + 3) : ℝ) + Fintype.card α + 2 * Rblk + Rfail, hi₀1, fun j hj t ht1 ht2 ↦ ?_⟩
   set E : ℕ → Set (ℕ → Round Unit α ℝ) := fun i ↦ {ω | ¬ (
     (∀ r, i + 1 ≤ r → r ≤ i + 3 → ∀ c, g.netSize β r ≤ 2 * pullCount IT.action c (g.t r) ω →
       |HY.pseudoMean 0 (history IT.obs IT.action IT.feedback (g.t r) ω) (g.t r) c -
@@ -549,7 +550,8 @@ private lemma exists_hy_integral_pullCount_le_of_one_lt [Nonempty α]
         ms - 3 * εb ≤ HY.pseudoMean 0 (history IT.obs IT.action IT.feedback (g.t (i + 3)) ω)
           (g.t (i + 3)) c)))}
   set Hj := ⨆ r : Finset.Icc 1 (j + 3), g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r
-  set M := (Fintype.card α : ℝ) + φ * Hj / Δ
+  set Ht := max Hj (g.ratio (j + 3) ^ 2 * Real.log t)
+  set M := (Fintype.card α : ℝ) + φ * Ht / Δ
   have hk_mono : Monotone k := fun r s hrs ↦
     Nat.floor_mono (mul_le_mul_of_nonneg_left (Real.logb_le_logb_of_le (by norm_num)
       (lt_of_lt_of_le one_pos (le_max_right _ _))
@@ -560,15 +562,17 @@ private lemma exists_hy_integral_pullCount_le_of_one_lt [Nonempty α]
     exact Nat.ceil_le_ceil (Real.rpow_le_rpow (g.logEnd_nonneg _)
       (g.logEnd_monotone (by omega)) (by linarith))
   obtain ⟨blkM, hblk_int, hblk_nn, hblk_dom, hblk_eq⟩ :=
-    exists_measurable_block_envelope (P := P) hk_mono hU_mono (fun _ ↦ Nat.cast_nonneg _) E i₀ j
-  have hblk_le : ∫ ω, blkM ω ∂P ≤ Rblk := hblk_eq.le.trans (hRblk j hj)
-  let failM (ω : ℕ → Round Unit α ℝ) : ℝ :=
-    ∑ i ∈ Finset.Ico i₀ j,
-      (toMeasurable P (F i)).indicator (fun _ ↦ ((g.t (i + 4) : ℝ) - g.t (i + 3))) ω
+    exists_measurable_block_envelope (P := P) hk_mono hU_mono (fun _ ↦ Nat.cast_nonneg _) E i₀
+      (j + 1)
+  have hblk_le : ∫ ω, blkM ω ∂P ≤ Rblk := hblk_eq.le.trans (hRblk (j + 1) (by omega))
+  let failTerm (i : ℕ) (ω : ℕ → Round Unit α ℝ) : ℝ :=
+    (toMeasurable P (F i)).indicator (fun _ ↦ ((g.t (i + 4) : ℝ) - g.t (i + 3))) ω
+  have hfailTerm_nn : ∀ i ω, 0 ≤ failTerm i ω := fun i ω ↦
+    Set.indicator_nonneg (fun _ _ ↦ sub_nonneg.mpr
+      (by exact_mod_cast g.strictMono.monotone (show i + 3 ≤ i + 4 by omega))) ω
+  let failM (ω : ℕ → Round Unit α ℝ) : ℝ := ∑ i ∈ Finset.Ico i₀ (j + 1), failTerm i ω
   have hfail_int : Integrable failM P ∧ ∫ ω, failM ω ∂P ≤ Rfail := by
-    have h1 : ∀ i ∈ Finset.Ico i₀ j,
-        Integrable (fun ω ↦ (toMeasurable P (F i)).indicator
-          (fun _ ↦ ((g.t (i + 4) : ℝ) - g.t (i + 3))) ω) P :=
+    have h1 : ∀ i ∈ Finset.Ico i₀ (j + 1), Integrable (failTerm i) P :=
       fun _ _ ↦ (integral_indicator_toMeasurable _ _).1
     refine ⟨integrable_finsetSum _ h1, ?_⟩
     rw [integral_finsetSum _ h1]
@@ -579,15 +583,15 @@ private lemma exists_hy_integral_pullCount_le_of_one_lt [Nonempty α]
       (fun c hc ↦ hΨ c hc εb hεb0 le_rfl) (fun ℓ hℓ ↦ hz_pos ℓ (Finset.mem_Ico.mp hℓ).1)
       (fun ℓ hℓ ↦ hR3 ℓ (Finset.mem_Ico.mp hℓ).1)
       (fun ℓ hℓ ↦ hxp_pow ℓ (Finset.mem_Ico.mp hℓ).1 (ℓ + 1) 3 (by omega)) hSfail
-  have hae : ∀ᵐ ω ∂P, (pullCount IT.action a (g.t (j + 3)) ω : ℝ) ≤
+  have hae : ∀ᵐ ω ∂P, (pullCount IT.action a t ω : ℝ) ≤
       ((g.t (i₀ + 3) : ℝ) + M) + 2 * blkM ω + failM ω := by
-    filter_upwards [hyAlg_ae_pullCount_le_max_add w₀ β hw₀ g.hyOmega g.hyTheta g.hyGamma g hK
-      hν] with ω hdec
-    have hstep : ∀ i, i₀ ≤ i → i < j →
-        (pullCount IT.action a (g.t (i + 4)) ω : ℝ) ≤
+    filter_upwards [hyAlg_ae_pullCount_le_max_add w₀ β hw₀ g.hyOmega θ γ g hK hν] with ω hdec
+    have hstep_at : ∀ i, i₀ ≤ i → i ≤ j → ∀ s, g.t (i + 3) ≤ s → s ≤ g.t (i + 4) →
+        g.ratio (i + 3) ^ 2 * Real.log s ≤ Ht →
+        (pullCount IT.action a s ω : ℝ) ≤
           max (max (pullCount IT.action a (g.t (i + 3)) ω : ℝ) M) (2 * blkM ω) +
-            (toMeasurable P (F i)).indicator (fun _ ↦ ((g.t (i + 4) : ℝ) - g.t (i + 3))) ω := by
-      intro i hi1 hi2
+            failTerm i ω := by
+      intro i hi1 hi2 s hs1 hs2 hsH
       have hεi0 : 0 < εs i := lt_min hεb0 (mul_pos hc₁0 (g.hyOmega_mem _).1)
       have hεi_le : εs i ≤ εb := min_le_left _ _
       have hεi_ω : εs i ≤ g.hyOmega (i + 3) * Δ / (16 * cs) := by
@@ -606,8 +610,8 @@ private lemma exists_hy_integral_pullCount_le_of_one_lt [Nonempty α]
           (one_div_le_one_div_of_le (by linarith) (by linarith))
       have hκi0 : 0 < Real.log (1 / (1 - (ms + εs i))) :=
         Real.log_pos (by rw [one_lt_div (by linarith)]; linarith)
-      have hraw := hdec i (by omega) (fun r hr1 hr2 ↦ ⟨(g.hyTheta_mem r).1.le,
-          (g.hyOmega_mem r).1.le, hR2 r (by omega)⟩) (g.hyGamma_mem _).1.le
+      have hraw := hdec i (by omega) (fun r hr1 hr2 ↦ ⟨(hθ r (by omega)).1.le,
+          (g.hyOmega_mem r).1.le, hR2 r (by omega)⟩) (hγ _ (by omega)).1.le
         (εs i) εb m₂ (z i) Di Kpi xp (u i) a' a hεi0 hεb0 hDi0 ENNReal.toReal_nonneg
         ha' hma_lt hm₂_le (by linarith) (by linarith) (fun c hc ↦ by linarith [hsubεb c hc])
         (hT3a i hi1) (by simp only [z]; nlinarith)
@@ -625,52 +629,73 @@ private lemma exists_hy_integral_pullCount_le_of_one_lt [Nonempty α]
         (hR1 (i + 2) (by omega)) (hR1 (i + 3) (by omega))
         (by linarith) hm₂εb hsubεb
         ((hT3a i hi1).trans (mul_le_mul_of_nonneg_right hεi_le (Nat.cast_nonneg _)))
-        (by simp only [z]; linarith) (hT4 i hi1) (g.t (i + 4))
-        (g.strictMono.monotone (by omega)) le_rfl
+        (by simp only [z]; linarith) (hT4 i hi1) s hs1 hs2
       have hplan : (Fintype.card α : ℝ) + (1 + g.hyOmega (i + 3)) * g.ratio (i + 3) ^ 2 *
-          Real.log (g.t (i + 4)) / Di ≤ M := by
-        have := plan_le_phi_mul_iSup g hΔ0 hcs0 (g.hyOmega_mem (i + 3)).1.le (hωξ i hi1) hDi0
-          (min_le_right _ _) hDinv hi2
+          Real.log s / Di ≤ M := by
+        have := plan_le_phi_mul hΔ0 hcs0 (g.hyOmega_mem (i + 3)).1.le (hωξ i hi1) hDi0
+          (min_le_right _ _) hDinv (mul_nonneg (sq_nonneg _) (Real.log_natCast_nonneg s)) hsH
+        have heq : (1 + g.hyOmega (i + 3)) * g.ratio (i + 3) ^ 2 * Real.log s / Di =
+            (1 + g.hyOmega (i + 3)) * (g.ratio (i + 3) ^ 2 * Real.log s) / Di := by ring
         linarith
       have hnet : (if ω ∉ E i then (0 : ℝ) else 2 * (g.netSize β (i + 4) : ℝ)) ≤ 2 * blkM ω := by
-        have hind := hblk_dom ω i (Finset.mem_Ico.mpr ⟨hi1, hi2⟩)
+        have hind := hblk_dom ω i (Finset.mem_Ico.mpr ⟨hi1, by omega⟩)
         by_cases hEi : ω ∈ E i
         · rw [ite_eq_right (not_not.mpr hEi)]; rw [ite_eq_left hEi] at hind; linarith
         · rw [ite_eq_left hEi]; linarith [hblk_nn ω]
-      have hfail : (if ω ∉ F i then (0 : ℝ) else ((g.t (i + 4) - g.t (i + 3) : ℕ) : ℝ)) ≤
-          (toMeasurable P (F i)).indicator (fun _ ↦ ((g.t (i + 4) : ℝ) - g.t (i + 3))) ω := by
-        have hsub_cast : ((g.t (i + 4) - g.t (i + 3) : ℕ) : ℝ) =
-            (g.t (i + 4) : ℝ) - g.t (i + 3) :=
-          Nat.cast_sub (g.strictMono.monotone (by omega))
+      have hfail : (if ω ∉ F i then (0 : ℝ) else ((s - g.t (i + 3) : ℕ) : ℝ)) ≤
+          failTerm i ω := by
+        have hsub_le : ((s - g.t (i + 3) : ℕ) : ℝ) ≤ (g.t (i + 4) : ℝ) - g.t (i + 3) := by
+          rw [Nat.cast_sub hs1]
+          exact sub_le_sub_right (by exact_mod_cast hs2) _
         by_cases hFi : ω ∈ F i
-        · rw [ite_eq_right (not_not.mpr hFi), hsub_cast,
-            Set.indicator_of_mem (subset_toMeasurable P _ hFi)]
+        · rw [ite_eq_right (not_not.mpr hFi)]
+          simpa [failTerm, Set.indicator_of_mem (subset_toMeasurable P _ hFi)] using hsub_le
         · rw [ite_eq_left hFi]
-          exact Set.indicator_nonneg (fun _ _ ↦ sub_nonneg.mpr
-            (by exact_mod_cast g.strictMono.monotone (show i + 3 ≤ i + 4 by omega))) _
+          exact hfailTerm_nn i ω
       refine hraw.trans (add_le_add (max_le_max (max_le_max le_rfl hplan) ?_) ?_)
       · simpa only [E, Set.mem_ofPred_eq, not_not] using hnet
       · simpa only [F, Set.mem_ofPred_eq, not_not] using hfail
+    have hstep : ∀ i, i₀ ≤ i → i < j →
+        (pullCount IT.action a (g.t (i + 4)) ω : ℝ) ≤
+          max (max (pullCount IT.action a (g.t (i + 3)) ω : ℝ) M) (2 * blkM ω) +
+            failTerm i ω := fun i hi1 hi2 ↦
+      hstep_at i hi1 hi2.le (g.t (i + 4)) (g.strictMono.monotone (by omega)) le_rfl
+        ((le_ciSup (f := fun r : Finset.Icc 1 (j + 3) ↦ g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r)
+          (Finite.bddAbove_range _) ⟨i + 4, Finset.mem_Icc.mpr ⟨by omega, by omega⟩⟩).trans
+          (le_max_left _ _))
     have hit := le_max_add_sum_of_step (N := fun i ↦ (pullCount IT.action a (g.t (i + 3)) ω : ℝ))
-      (S := fun i ↦ (toMeasurable P (F i)).indicator
-        (fun _ ↦ ((g.t (i + 4) : ℝ) - g.t (i + 3))) ω)
+      (S := fun i ↦ failTerm i ω)
       (M := M) (Y := 2 * blkM ω) (i₀ := i₀) (j := j)
-      (fun i ↦ Set.indicator_nonneg (fun _ _ ↦ sub_nonneg.mpr
-        (by exact_mod_cast g.strictMono.monotone (show i + 3 ≤ i + 4 by omega))) _)
-      hstep j hj le_rfl
+      (fun i ↦ hfailTerm_nn i ω) hstep j hj le_rfl
+    have hlast := hstep_at j hj le_rfl t ht1 ht2 (le_max_right _ _)
+    have hsum_nn : 0 ≤ ∑ i ∈ Finset.Ico i₀ j, failTerm i ω :=
+      Finset.sum_nonneg fun i _ ↦ hfailTerm_nn i ω
+    have hcomb : (pullCount IT.action a t ω : ℝ) ≤
+        max (max (pullCount IT.action a (g.t (i₀ + 3)) ω : ℝ) M) (2 * blkM ω) + failM ω := by
+      have hfail_eq : failM ω = (∑ i ∈ Finset.Ico i₀ j, failTerm i ω) + failTerm j ω :=
+        Finset.sum_Ico_succ_top hj _
+      rw [hfail_eq]
+      have h1 : max (max (pullCount IT.action a (g.t (j + 3)) ω : ℝ) M) (2 * blkM ω) ≤
+          max (max (pullCount IT.action a (g.t (i₀ + 3)) ω : ℝ) M) (2 * blkM ω) +
+            ∑ i ∈ Finset.Ico i₀ j, failTerm i ω :=
+        max_le (max_le hit (le_trans (le_trans (le_max_right _ _) (le_max_left _ _))
+          (le_add_of_nonneg_right hsum_nn)))
+          (le_trans (le_max_right _ _) (le_add_of_nonneg_right hsum_nn))
+      linarith
     have hNi₀ : (pullCount IT.action a (g.t (i₀ + 3)) ω : ℝ) ≤ g.t (i₀ + 3) := by
       exact_mod_cast pullCount_le a (g.t (i₀ + 3)) ω
     have hHj0 : 0 ≤ Hj := le_trans (mul_nonneg (sq_nonneg _) (g.logEnd_nonneg _))
       (le_ciSup (f := fun r : Finset.Icc 1 (j + 3) ↦ g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r)
         (Finite.bddAbove_range _) ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩⟩)
+    have hHt0 : 0 ≤ Ht := hHj0.trans (le_max_left _ _)
     have hM0 : 0 ≤ M := add_nonneg (Nat.cast_nonneg _) (by positivity)
     have hmax : max (max (pullCount IT.action a (g.t (i₀ + 3)) ω : ℝ) M) (2 * blkM ω) ≤
         ((g.t (i₀ + 3) : ℝ) + M) + 2 * blkM ω := by
       refine max_le (max_le ?_ ?_) ?_ <;> linarith [hblk_nn ω]
-    exact hit.trans (add_le_add hmax le_rfl)
+    exact hcomb.trans (add_le_add hmax le_rfl)
   have h12 : Integrable (fun ω ↦ ((g.t (i₀ + 3) : ℝ) + M) + 2 * blkM ω) P :=
     (integrable_const _).add (hblk_int.const_mul 2)
-  have hint := integral_mono_ae (integrable_pullCount IT.measurable_action a (g.t (j + 3)))
+  have hint := integral_mono_ae (integrable_pullCount IT.measurable_action a t)
     (h12.add hfail_int.1) hae
   dsimp only [Pi.add_apply] at hint
   have hrhs_eq : ∫ ω, (((g.t (i₀ + 3) : ℝ) + M) + 2 * blkM ω + failM ω) ∂P =
@@ -712,24 +737,38 @@ lemma hy_eventually_div_logEnd_lt_of_one_lt [Nonempty α]
     have := (lt_div_iff₀ (show 0 < x ^ 2 by positivity)).mp hφq
     linarith
   obtain ⟨i₀, K₀, hi₀1, hbd⟩ :=
-    exists_hy_integral_pullCount_le_of_one_lt g hx hg hw₀ hβ hν ha hξ0
+    hyAlg_exists_integral_pullCount_le_of_one_lt g hx hg hw₀ hβ
+      (fun ℓ _ ↦ g.hyTheta_mem ℓ) (fun ℓ _ ↦ g.hyGamma_mem ℓ) g.tendsto_hyTheta g.tendsto_hyGamma
+      hν ha hξ0
+  have hmax_tend : Tendsto (fun n ↦
+      max ((⨆ r : Finset.Icc 1 n, g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r) / g.logEnd n)
+        (g.ratio n ^ 2)) atTop (𝓝 (x ^ 2)) := by
+    simpa using (g.tendsto_iSup_ratio_sq_mul_logEnd_div hg).max (hg.pow 2)
   have htend : Tendsto (fun n ↦ K₀ / g.logEnd n +
-      φ / Δ * ((⨆ r : Finset.Icc 1 n, g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r) / g.logEnd n))
-      atTop (𝓝 (0 + φ / Δ * x ^ 2)) :=
-    (tendsto_const_nhds.div_atTop g.tendsto_logEnd_atTop).add
-      ((g.tendsto_iSup_ratio_sq_mul_logEnd_div hg).const_mul (φ / Δ))
+      φ / Δ * max ((⨆ r : Finset.Icc 1 n, g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r) / g.logEnd n)
+        (g.ratio n ^ 2)) atTop (𝓝 (0 + φ / Δ * x ^ 2)) :=
+    (tendsto_const_nhds.div_atTop g.tendsto_logEnd_atTop).add (hmax_tend.const_mul (φ / Δ))
   rw [zero_add, div_mul_eq_mul_div] at htend
   filter_upwards [eventually_ge_atTop (i₀ + 3), (tendsto_order.1 htend).2 c hφ_lt] with n hn hlt
-  have hlog : 0 < Real.log (g.t n) := g.logEnd_pos (by omega)
-  have hbdn := hbd (n - 3) (by omega)
+  have hlog : 0 < g.logEnd n := g.logEnd_pos (by omega)
+  have hbdn := hbd (n - 3) (by omega) (g.t n) (by rw [Nat.sub_add_cancel (by omega)])
+    (g.strictMono.monotone (by omega))
   rw [Nat.sub_add_cancel (by omega)] at hbdn
+  have hdiv_max : max (⨆ r : Finset.Icc 1 n, g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r)
+      (g.ratio n ^ 2 * g.logEnd n) / g.logEnd n =
+      max ((⨆ r : Finset.Icc 1 n, g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r) / g.logEnd n)
+        (g.ratio n ^ 2) := by
+    rw [← max_div_div_right hlog.le, mul_div_cancel_right₀ _ hlog.ne']
   calc (∫ ω, (pullCount IT.action a (g.t n) ω : ℝ)
         ∂(trajMeasure (hy w₀ β g : Algorithm Unit α ℝ) (Environment.bandit ν))) / Real.log (g.t n)
-      ≤ (K₀ + φ * (⨆ r : Finset.Icc 1 n, g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r) / Δ) /
-          g.logEnd n := div_le_div_of_nonneg_right hbdn hlog.le
+      ≤ (K₀ + φ * max (⨆ r : Finset.Icc 1 n, g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r)
+          (g.ratio n ^ 2 * g.logEnd n) / Δ) / g.logEnd n := div_le_div_of_nonneg_right hbdn hlog.le
     _ = K₀ / g.logEnd n + φ / Δ *
-          ((⨆ r : Finset.Icc 1 n, g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r) / g.logEnd n) := by
-        ring
+          (max (⨆ r : Finset.Icc 1 n, g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r)
+            (g.ratio n ^ 2 * g.logEnd n) / g.logEnd n) := by ring
+    _ = K₀ / g.logEnd n + φ / Δ *
+          max ((⨆ r : Finset.Icc 1 n, g.ratio ((r : ℕ) - 1) ^ 2 * g.logEnd r) / g.logEnd n)
+            (g.ratio n ^ 2) := by rw [hdiv_max]
     _ < c := hlt
 
 end Incognita.BatchedBandits

@@ -392,4 +392,64 @@ theorem many_high_batches {α : Type*} [Fintype α] [DecidableEq α]
   exact Finset.mem_filter.mpr ⟨hjI,
     (EReal.coe_le_coe_iff.mpr hjΛ).trans (toReal_min_le (h0 j) (Real.log_natCast_nonneg _))⟩
 
+/-- [INC-P000, Lemma `lem:highC`] In the setting of the appendix "Upper bound when `x = 1`", for
+every run of HY, every `i ≥ 2`, `v ≤ Λ_i`, `r' ∈ [m̃⋆_(i-1), 1)`, arm `c`, and `N̄ ≥ N_c(t_i)` with
+`Y = v - log N̄ > 0`: `D = 𝒦_inf(ν̃_c(t_(i-1)), r')` satisfies `0 < D ≤ κ(r')` and `N_c(t_i) D ≥ Y`
+(`HY.pseudoKinf_pos_and_le_mul_pseudoKinf`, with `N_c(t_(i-1)) ≥ 1` and `N_c(t_i) ≥ 1` from
+`one_le_pullCount_of_run`). The hypotheses `K ≥ 2`, `x_ℓ → 1`, `β ≥ 2` and those on `ω` are not
+used. -/
+theorem high_batch_evidence {α : Type*} [Fintype α] [DecidableEq α]
+    [Nonempty α] (_hK : 2 ≤ Fintype.card α) (g : Incognita.BatchedBandits.Grid (Fintype.card α))
+    (_hg : Filter.Tendsto g.ratio Filter.atTop (nhds 1))
+    {w₀ β : ℝ} (hw₀ : 0 ≤ w₀) (_hβ : 2 ≤ β) {ωs : ℕ → ℝ}
+    (_hωs : ∀ ℓ, 1 ≤ ℓ → ωs ℓ ∈ Set.Ioc (0 : ℝ) 1)
+    (_hωs_anti : ∀ ℓ ℓ', 1 ≤ ℓ → ℓ ≤ ℓ' → ωs ℓ' ≤ ωs ℓ)
+    (_hωs_lim : Filter.Tendsto ωs Filter.atTop (nhds 0))
+    {Ω : Type*} (O : ℕ → Ω → Unit) (A : ℕ → Ω → α) (Y : ℕ → Ω → ℝ) (ω : Ω)
+    (hY : ∀ n, Y n ω ∈ Set.Icc (0 : ℝ) 1)
+    (hrun : ∀ n, A n ω = Incognita.BatchedBandits.HY.next w₀ β ωs g.hyTheta g.hyGamma g n
+      (Learning.history O A Y n ω)) :
+    ∀ i : ℕ, 2 ≤ i → ∀ v : ℝ,
+      ((v : ℝ) : EReal) ≤ ⨅ c, ((((Learning.pullCount A c (g.t i) ω : ENNReal) *
+          Incognita.BatchedBandits.HY.imedKinf w₀ (Learning.history O A Y (g.t (i - 1)) ω)
+            (g.t (i - 1)) c / ENNReal.ofReal (g.ratio (i - 1) ^ 2) : ENNReal) : EReal) +
+        ((Real.log (Learning.pullCount A c (g.t i) ω) : ℝ) : EReal)) →
+      ∀ r' : ℝ, 0 ≤ r' → r' < 1 →
+      Incognita.BatchedBandits.HY.pseudoMean w₀ (Learning.history O A Y (g.t (i - 1)) ω)
+          (g.t (i - 1)) (Incognita.BatchedBandits.HY.leader w₀
+            (Learning.history O A Y (g.t (i - 1)) ω) (g.t (i - 1))) ≤ r' →
+      ∀ (c : α) (Nb : ℝ), (Learning.pullCount A c (g.t i) ω : ℝ) ≤ Nb → 0 < v - Real.log Nb →
+        0 < Incognita.BatchedBandits.HY.pseudoKinf w₀ (Learning.history O A Y (g.t (i - 1)) ω)
+            (g.t (i - 1)) c r' ∧
+          Incognita.BatchedBandits.HY.pseudoKinf w₀ (Learning.history O A Y (g.t (i - 1)) ω)
+            (g.t (i - 1)) c r' ≤ ENNReal.ofReal (Real.log (1 / (1 - r'))) ∧
+          ENNReal.ofReal (v - Real.log Nb) ≤ (Learning.pullCount A c (g.t i) ω : ENNReal) *
+            Incognita.BatchedBandits.HY.pseudoKinf w₀ (Learning.history O A Y (g.t (i - 1)) ω)
+              (g.t (i - 1)) c r' := by
+  intro i hi v hv r' _ hr'1 hlead c Nb hNb hYpos
+  have hN1 : 1 ≤ pullCount A c (g.t i) ω :=
+    one_le_pullCount_of_run g w₀ β ωs g.hyTheta g.hyGamma O A Y ω hrun (by omega) c
+  have hN1_prev : 1 ≤ pullCount A c (g.t (i - 1)) ω :=
+    one_le_pullCount_of_run g w₀ β ωs g.hyTheta g.hyGamma O A Y ω hrun (by omega) c
+  have hpos : 0 < (HY.count (history O A Y (g.t (i - 1)) ω) (g.t (i - 1)) c : ℝ) + w₀ := by
+    rw [HY.count_history le_rfl]
+    have : (1 : ℝ) ≤ pullCount A c (g.t (i - 1)) ω := by exact_mod_cast hN1_prev
+    linarith
+  have hW1 : ENNReal.ofReal (v - Real.log (pullCount A c (g.t i) ω)) ≤
+      (pullCount A c (g.t i) ω : ℝ≥0∞) *
+        HY.imedKinf w₀ (history O A Y (g.t (i - 1)) ω) (g.t (i - 1)) c /
+          ENNReal.ofReal (g.ratio (i - 1) ^ 2) := by
+    have hvc := hv.trans (iInf_le _ c)
+    generalize ((pullCount A c (g.t i) ω : ℝ≥0∞) *
+      HY.imedKinf w₀ (history O A Y (g.t (i - 1)) ω) (g.t (i - 1)) c /
+        ENNReal.ofReal (g.ratio (i - 1) ^ 2)) = q at hvc ⊢
+    rcases eq_or_ne q ⊤ with rfl | hq
+    · exact le_top
+    · lift q to NNReal using hq
+      rw [EReal.coe_nnreal_eq_coe_real, ← EReal.coe_add, EReal.coe_le_coe_iff] at hvc
+      exact (ENNReal.ofReal_le_ofReal (show v - Real.log (pullCount A c (g.t i) ω) ≤ (q : ℝ) by
+        linarith)).trans_eq ENNReal.ofReal_coe_nnreal
+  exact HY.pseudoKinf_pos_and_le_mul_pseudoKinf (h := history O A Y (g.t (i - 1)) ω)
+    hw₀ (fun j ↦ hY j) hpos hr'1 hlead hN1 (one_le_pow₀ (g.one_le_ratio _)) hNb hYpos hW1
+
 end Incognita.P000
