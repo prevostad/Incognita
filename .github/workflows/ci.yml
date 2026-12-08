@@ -3,6 +3,12 @@ name: CI
 # Build and checks. Steps adapted from lml-paper-template's shared workflow (Apache 2.0).
 # Order: checks that need no build first (no Lean code runs before them), then the library, the
 # frozen statements, the audit and its canaries, the remaining checks, and the drafts last.
+#
+# Lake's local artifact cache (.lake/cache, filled by scripts/build.sh) of the latest green run on
+# main is restored on pull requests only: a pull request compiles only the modules it changes and
+# those that import them, as Tau Ceti's pull requests do. main, the weekly run and manual runs build
+# from scratch, so every source on main is compiled after each merge (design: piste 39b). The audit
+# still replays in the kernel every declaration of Incognita/ and Statements/, whoever compiled it.
 
 on:
   push:
@@ -96,6 +102,23 @@ jobs:
             exit 1
           fi
 
+      # The key of Lake's cache, computed once: the toolchain, the manifest and the lakefile, then the
+      # commit. A pull request restores the most recent entry with the same prefix.
+      - name: Key of Lake's cache
+        id: lake-key
+        run: echo "prefix=lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-" >> "$GITHUB_OUTPUT"
+
+      # The compiled files of the latest green run on main. Pull requests only: see the header. A
+      # failure of the cache service is only a warning (actions/cache); Lake then compiles what it
+      # does not find.
+      - name: Restore Lake's cache of main
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/cache
+          key: ${{ steps.lake-key.outputs.prefix }}${{ github.sha }}
+          restore-keys: ${{ steps.lake-key.outputs.prefix }}
+
       # The library: no sorry, no warnings.
       - name: Library
         run: bash scripts/check-build.sh Incognita --no-sorry
@@ -144,3 +167,28 @@ jobs:
         with:
           name: certification
           path: certification/
+
+      # Last step, after every build (Library, Statements, Exploration), on a green push to main only:
+      # what pull requests restore. A pull request's own run never saves (a cache it created could be read
+      # only by later runs of the same pull request). Nothing is saved unless the cache holds the project's
+      # own modules (outputs/Incognita, the root package's scope; Tau Ceti's mappings alone are
+      # written there even when scripts/build.sh then builds without the cache): an entry without
+      # them would hide the last good one from every pull request until the next merge. A failure
+      # of the save itself is only a warning (actions/cache).
+      - name: Size of Lake's cache
+        id: lake-cache
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          du -sh .lake/cache .lake/cache/outputs/* 2>/dev/null || true
+          if [ -n "$(ls -A .lake/cache/outputs/Incognita 2>/dev/null)" ]; then
+            echo "filled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "no .lake/cache/outputs/Incognita: this run built without Lake's cache; nothing is saved"
+          fi
+
+      - name: Save Lake's cache of main
+        if: success() && steps.lake-cache.outputs.filled == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/cache
+          key: ${{ steps.lake-key.outputs.prefix }}${{ github.sha }}
