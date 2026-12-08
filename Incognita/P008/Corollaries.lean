@@ -7,13 +7,14 @@ module
 
 public import Incognita.P003.PriorGame
 public import Incognita.P008.LowerBound
+public import Incognita.P008.PositivePart
 
 /-! # P008, `cor:concentration` and `cor:source`: corollaries of the lower bound
 
 Proofs of the remaining frozen statements of [INC-P008]:
 * `abs_integral_posPart_sub_le`: [INC-P008, Lemma `lem:positive-part`](b), the `L¹`-stability of the
-  positive part `x ↦ (δ - D x)_+` (item (a) is Mathlib's `max_sub_max_le_max` and
-  `abs_max_sub_max_le_abs`).
+  positive part `x ↦ (δ - D x)_+`, in the instance context of this module; the proof is
+  `Incognita.P008.pos_part_expectation` (`Incognita.P008.PositivePart`).
 * `lower_bound_concentrated`: [INC-P008, Corollary `cor:concentration`], the lower bound with the
   positive part inside the expectation under concentration of the source size.
 * `source_lower_bound_gt`, `source_lower_bound_le`: [INC-P008, Corollary `cor:source`] (Theorem 2
@@ -38,24 +39,8 @@ section Helpers
 lemma abs_integral_posPart_sub_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {N : Ω → ℝ} (hN : Integrable N μ) (δ : ℝ) {D : ℝ} (hD : 0 ≤ D) :
     |(∫ ω, max (δ - D * N ω) 0 ∂μ) - max (δ - D * ∫ ω, N ω ∂μ) 0| ≤
-      D * ∫ ω, |N ω - ∫ ω', N ω' ∂μ| ∂μ := by
-  set m := ∫ ω, N ω ∂μ
-  have h1 : Integrable (fun ω ↦ max (δ - D * N ω) 0) μ :=
-    ((integrable_const δ).sub (hN.const_mul D)).sup (integrable_const 0)
-  have h2 : Integrable (fun ω ↦ D * |N ω - m|) μ :=
-    ((hN.sub (integrable_const m)).norm).const_mul D
-  calc |(∫ ω, max (δ - D * N ω) 0 ∂μ) - max (δ - D * m) 0|
-      = |∫ ω, (max (δ - D * N ω) 0 - max (δ - D * m) 0) ∂μ| := by
-        rw [integral_sub h1 (integrable_const _), integral_const, probReal_univ, one_smul]
-    _ ≤ ∫ ω, |max (δ - D * N ω) 0 - max (δ - D * m) 0| ∂μ :=
-        abs_integral_le_integral_abs
-    _ ≤ ∫ ω, D * |N ω - m| ∂μ := by
-        refine integral_mono (h1.sub (integrable_const _)).abs h2 fun ω ↦ ?_
-        calc |max (δ - D * N ω) 0 - max (δ - D * m) 0|
-            ≤ |(δ - D * N ω) - (δ - D * m)| := abs_max_sub_max_le_abs _ _ _
-          _ = |D * (m - N ω)| := by ring_nf
-          _ = D * |N ω - m| := by rw [abs_mul, abs_of_nonneg hD, abs_sub_comm]
-    _ = D * ∫ ω, |N ω - m| ∂μ := integral_const_mul D _
+      D * ∫ ω, |N ω - ∫ ω', N ω' ∂μ| ∂μ :=
+  pos_part_expectation hN δ hD
 
 /-- Pointwise `ℝ≥0∞` bound for [INC-P008, Corollary `cor:concentration`, Step 1]: for a measurable
 `ℕ`-valued random variable `f` with finite expectation under a probability measure `μ`, finite
