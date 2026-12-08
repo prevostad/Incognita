@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.EvA.highDiv"
+module = "Incognita.BatchedBandits.StackEvents"
+roadmap = "BatchedBandits"
+paper = "P000-hy-unknown-imposed-grid"
+label = "def:evA"
+meaning = "The event U (high empirical divergence of a): some count n >= u has K_inf(nu^_{a,n}, mu) > K. The paper's U_l is highDiv a (m* + eps) (K_inf(nu_a, m* + eps) + eps) u_l(eps)."
+conventions = "The level K is in ENNReal: the paper's K_inf(nu_a, m* + eps) + eps is dInf unitLaws (nu a) (m* + eps) + ENNReal.ofReal eps."
+source = "[INC-P000, Definition def:evA]; the stacks of [INC-P000, Definition def:stacks]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.P000.const_mem_good"]
+non_vacuity = ["Incognita.P000.stacks_xsup_satisfiable"]

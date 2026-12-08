@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.EvA.rejectedOpt"
+module = "Incognita.BatchedBandits.StackEvents"
+roadmap = "BatchedBandits"
+paper = "P000-hy-unknown-imposed-grid"
+label = "def:evA"
+meaning = "The event V: some count n in [1, U/2) of the arm a has n K_inf(nu^_{a,n}, r) >= z, nu^_{a,n} the empirical law of the first n values of its stack. The paper's V_l is rejectedOpt a* (m_2 + eps) z_l U_l."
+conventions = "K_inf is LMLExplore's primal dInf unitLaws (laws on [0, 1] of mean > r); n K_inf >= z is ENNReal.ofReal z <= n * dInf; the empirical law is (n : ENNReal)^-1 times the sum of the Dirac masses."
+source = "[INC-P000, Definition def:evA]; the stacks of [INC-P000, Definition def:stacks]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.P000.const_mem_good"]
+non_vacuity = ["Incognita.P000.stacks_xsup_satisfiable"]

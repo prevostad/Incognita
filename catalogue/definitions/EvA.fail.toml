@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.EvA.fail"
+module = "Incognita.BatchedBandits.StackEvents"
+roadmap = "BatchedBandits"
+paper = "P000-hy-unknown-imposed-grid"
+label = "def:evA"
+meaning = "The failure event F_l(eps) = A_{l-1}^c u A_l^c u V_l u Pi_l, built from EvA.accurate, rejectedOpt and climbs, with the notation of EvA.good."
+conventions = "As EvA.good."
+source = "[INC-P000, Definition def:evA]; the stacks of [INC-P000, Definition def:stacks]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P000.stacks_xsup_satisfiable"]

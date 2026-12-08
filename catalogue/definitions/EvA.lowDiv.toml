@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.EvA.lowDiv"
+module = "Incognita.BatchedBandits.StackEvents"
+roadmap = "BatchedBandits"
+paper = "P000-hy-unknown-imposed-grid"
+label = "def:evA"
+meaning = "The event L (low empirical divergence of a): some count N >= u has K_inf(nu^_{a,N}, mu) < D. The paper's L_l is lowDiv a (m* - 2 eps) D_eps u_l(eps)."
+conventions = "K_inf < D is dInf < ENNReal.ofReal D in ENNReal (an infinite divergence is never below D)."
+source = "[INC-P000, Definition def:evA]; the stacks of [INC-P000, Definition def:stacks]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.P000.const_mem_good"]
+non_vacuity = ["Incognita.P000.stacks_xsup_satisfiable"]

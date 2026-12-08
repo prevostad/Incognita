@@ -11,7 +11,9 @@ public import Incognita.P000.Tools
 public import Incognita.BatchedBandits.HY.Ranks.XOne
 public import Incognita.BatchedBandits.HY.Run
 public import Incognita.BatchedBandits.HY.XSup
+public import Incognita.BatchedBandits.StackEvents
 public import LMLExplore.Bandits.AsymptoticOptimality
+public import LMLExplore.SequentialLearning.Environments.OfSeq
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.InfinitePi
 
@@ -1183,5 +1185,302 @@ alias batch_structure_xsup_satisfiable := run_xsup_satisfiable
 "Upper bound when `x = 1`" and a run of HY (`hy_x_one_setting_satisfiable`); the batch, the levels
 and the arm are quantified in its conclusion. -/
 alias high_batch_evidence_satisfiable := hy_x_one_setting_satisfiable
+
+/-! ### The lemmas with events on the stacks when `x > 1`
+
+`lem:leaderA`, `lem:countsA`, `lem:goodA`, `lem:decompA`: the Dirac instance and the constant
+stacks `X c k = m_c`, whose empirical laws are the laws of the arms (`stacks_xsup_satisfiable`). -/
+
+/-- The means `7/10` (arm `true`) and `1/2` (arm `false`) of the Dirac instance. -/
+noncomputable abbrev diracMean (b : Bool) : ℝ := if b then 7 / 10 else 1 / 2
+
+/-- The Dirac instance `(δ_(7/10), δ_(1/2))`. -/
+noncomputable abbrev diracBandit : Kernel Bool ℝ :=
+  Kernel.deterministic diracMean (measurable_of_countable _)
+
+/-- The mean of the arm `b` of the Dirac instance is `m_b`. -/
+lemma integral_diracBandit (b : Bool) : ∫ y, id y ∂(diracBandit b) = diracMean b := by
+  rw [Kernel.deterministic_apply, integral_dirac, id]
+
+/-- The largest mean of the Dirac instance is `m⋆ = 7/10`. -/
+lemma iSup_diracBandit : (⨆ b, ∫ y, id y ∂(diracBandit b)) = 7 / 10 := by
+  simp_rw [integral_diracBandit]
+  refine le_antisymm (ciSup_le fun b ↦ by cases b <;> norm_num [diracMean]) ?_
+  exact (le_ciSup (Set.finite_range diracMean).bddAbove true).trans_eq' (by simp [diracMean])
+
+/-- The Dirac instance is in `𝒫`. -/
+lemma diracBandit_mem : diracBandit ∈ unitBandits Bool := by
+  refine ⟨fun b ↦ ?_, ?_⟩
+  · rw [Kernel.deterministic_apply]
+    exact dirac_mem_unitLaws (by cases b <;> norm_num [diracMean])
+  · have := iSup_diracBandit
+    simp only [id] at this ⊢
+    rw [this]
+    norm_num
+
+/-- The gaps of the Dirac instance: `Δ_b = 7/10 - m_b`. -/
+lemma gap_diracBandit (b : Bool) : gap diracBandit b = 7 / 10 - diracMean b := by
+  rw [show gap diracBandit b = (⨆ b', ∫ y, id y ∂(diracBandit b')) - ∫ y, id y ∂(diracBandit b)
+    from rfl, iSup_diracBandit, integral_diracBandit]
+
+/-- The smallest positive gap of the Dirac instance is `Δ = 1/5` (arm `false`). -/
+lemma dirac_min_gap : (∃ c, 0 < gap diracBandit c ∧ gap diracBandit c = 1 / 5) ∧
+    ∀ c, 0 < gap diracBandit c → 1 / 5 ≤ gap diracBandit c := by
+  simp only [gap_diracBandit]
+  refine ⟨⟨false, by norm_num [diracMean]⟩, fun c hc ↦ ?_⟩
+  cases c
+  · norm_num [diracMean]
+  · norm_num [diracMean] at hc
+
+/-- The empirical law of `n ≥ 1` copies of `y` is `δ_y`. -/
+lemma inv_smul_sum_dirac_const {n : ℕ} (hn : 1 ≤ n) (y : ℝ) :
+    ((n : ENNReal)⁻¹ • ∑ _i ∈ Finset.range n, Measure.dirac y) = Measure.dirac y := by
+  rw [Finset.sum_const, Finset.card_range, ← Nat.cast_smul_eq_nsmul ENNReal, smul_smul,
+    ENNReal.inv_mul_cancel (by exact_mod_cast (show n ≠ 0 by omega)) (ENNReal.natCast_ne_top n),
+    one_smul]
+
+/-- The mean of `n ≥ 1` copies of `y` is `y`. -/
+lemma sum_const_div {n : ℕ} (hn : 1 ≤ n) (y : ℝ) : (∑ _i ∈ Finset.range n, y) / n = y := by
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  field_simp [show (n : ℝ) ≠ 0 by exact_mod_cast (show n ≠ 0 by omega)]
+
+/-- The constant stacks `X c k = m_c` of the Dirac instance are in the good event `𝒢_ℓ(ε)` of
+[INC-P000, Definition `def:evA`] when `3ε < 1/5`, the levels `z_(ℓ-1)`, `z_ℓ` and the count
+threshold are positive, and `D ≤ 𝒦_inf(δ_(1/2), 7/10 - 2ε)`. -/
+lemma const_mem_good {ms ε D u : ℝ} (hms : ms = 7 / 10) (U z : ℕ → ℝ) (ℓ : ℕ) (hε : 0 ≤ ε)
+    (hε15 : 3 * ε < 1 / 5) (hz1 : 0 < z (ℓ - 1)) (hz : 0 < z ℓ) (hu : 0 < u)
+    (hD : D ≤ (dInf unitLaws (diracBandit false) (ms - 2 * ε)).toReal) :
+    (fun c (_ : ℕ) ↦ diracMean c) ∈
+      EvA.good diracBandit true false ms (ms - 1 / 5) ε D u U z ℓ := by
+  subst hms
+  have hacc : ∀ U', (fun c (_ : ℕ) ↦ diracMean c) ∈ EvA.accurate diracBandit ε U' :=
+    fun _ c n hn _ ↦ by rwa [sum_const_div hn, integral_diracBandit, sub_self, abs_zero]
+  have hrej : ∀ z' U', 0 < z' →
+      (fun c (_ : ℕ) ↦ diracMean c) ∉ EvA.rejectedOpt true (7 / 10 - 1 / 5 + ε) z' U' := by
+    rintro z' U' hz' ⟨n, hn, -, hle⟩
+    rw [inv_smul_sum_dirac_const hn] at hle
+    have h0 : dInf unitLaws (Measure.dirac (diracMean true)) (7 / 10 - 1 / 5 + ε) = 0 :=
+      le_antisymm ((dInf_le (dirac_mem_unitLaws (by norm_num [diracMean]))
+        (by rw [integral_dirac]; norm_num [diracMean]; linarith)).trans
+          (InformationTheory.klDiv_self _).le) zero_le
+    rw [h0, mul_zero] at hle
+    exact (ENNReal.ofReal_pos.2 hz').ne' (le_antisymm hle zero_le)
+  have hcl : ∀ z' U', (fun c (_ : ℕ) ↦ diracMean c) ∉ EvA.climbs diracBandit (7 / 10) ε z' U' := by
+    rintro z' U' ⟨c, hc, n, n', hn, hnn', -, -, hm⟩
+    rw [sum_const_div (hn.trans hnn')] at hm
+    rw [integral_diracBandit] at hc
+    cases c
+    · norm_num [diracMean] at hm
+      linarith
+    · norm_num [diracMean] at hc
+  have hemp : ∀ n : ℕ, u ≤ n → ((n : ENNReal)⁻¹ • ∑ _i ∈ Finset.range n,
+      Measure.dirac (diracMean false)) = diracBandit false := fun n hn ↦ by
+    rw [inv_smul_sum_dirac_const (by exact_mod_cast (hu.trans_le hn)), Kernel.deterministic_apply]
+  simp only [EvA.good, Set.mem_inter_iff, Set.mem_compl_iff]
+  refine ⟨⟨⟨⟨⟨⟨⟨⟨hacc _, hacc _⟩, hacc _⟩, hrej _ _ hz1⟩, hrej _ _ hz⟩, hcl _ _⟩, hcl _ _⟩, ?_⟩, ?_⟩
+  · rintro ⟨N, hN, hlt⟩
+    rw [hemp N hN] at hlt
+    exact absurd hlt (not_lt.2 ((ENNReal.ofReal_le_ofReal hD).trans ENNReal.ofReal_toReal_le))
+  · rintro ⟨n, hn, hlt⟩
+    rw [hemp n hn] at hlt
+    exact absurd hlt (not_lt.2 le_self_add)
+
+/-- The hypotheses of `Incognita.Statements.P000.leader_xsup`, `counts_xsup`, `good_batch_xsup` and
+`decomposition_xsup` hold together, with the good event: the setting of `run_xsup_satisfiable`
+(the grid `𝖣_2`, `w₀ = 1`, `β = 2`, `ω_ℓ = 1`, the default `ϑ` and `γ`) with the Dirac instance
+(`a⋆ = true`, `a = false`, `Δ = 1/5`, tilts of Lemma `lem:theta`), a rank `lA` (`exists_rankA`),
+`ε = min(ε̄, d_a/(16c⋆))` (so `D_ε ≥ 7d_a/8 > 0` and the margin `ω = 1` suffices:
+`dInf_shift_bounds_of_gap_pos`), `ε' = ε̄`, a rank `l1` from which (T1)–(T4) hold (the lemmas of
+Lemma `lem:ranksA`, Step 4), the batch `ℓ = l1`, the constant stacks `X c k = m_c`, which lie in
+`𝒢_ℓ(ε)` (`const_mem_good`; it contains the events of `leader_xsup` and `counts_xsup`), and a
+run of HY whose rewards are read on them. The levels `z`, `D_ε` and the threshold are given by
+their defining equations; in `decomposition_xsup`, `i₀ = j = ℓ` and `ε_i = ε` satisfy (b). -/
+lemma stacks_xsup_satisfiable :
+    2 ≤ Fintype.card Bool ∧ (1 : ℝ) < 2 ∧ Filter.Tendsto dExpTwo.ratio Filter.atTop (nhds 2) ∧
+      (0 : ℝ) ≤ 1 ∧ (2 : ℝ) ≤ 2 ∧
+      (∀ ℓ, 1 ≤ ℓ → (fun _ : ℕ ↦ (1 : ℝ)) ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ ℓ', 1 ≤ ℓ → ℓ ≤ ℓ' → (fun _ : ℕ ↦ (1 : ℝ)) ℓ' ≤ (fun _ : ℕ ↦ (1 : ℝ)) ℓ) ∧
+      (∀ ℓ, 1 ≤ ℓ → dExpTwo.hyTheta ℓ ∈ Set.Ioc (0 : ℝ) 1) ∧
+      (∀ ℓ, 1 ≤ ℓ → dExpTwo.hyGamma ℓ ∈ Set.Ioc (0 : ℝ) (1 / 2)) ∧
+      Filter.Tendsto dExpTwo.hyTheta Filter.atTop (nhds 0) ∧
+      Filter.Tendsto dExpTwo.hyGamma Filter.atTop (nhds 0) ∧
+      diracBandit ∈ unitBandits Bool ∧ gap diracBandit true = 0 ∧ 0 < gap diracBandit false ∧
+      (∀ c (k : ℕ), (fun c (_ : ℕ) ↦ diracMean c) c k ∈ Set.Icc (0 : ℝ) 1) ∧
+      ∃ (ms Δ : ℝ) (θc cθ εθ : Bool → ℝ) (εb ηg : ℝ) (lA l1 : ℕ) (ε ε' : ℝ),
+        ms = ⨆ b, ∫ y, id y ∂(diracBandit b) ∧
+        ((∃ c, 0 < gap diracBandit c ∧ gap diracBandit c = Δ) ∧
+          ∀ c, 0 < gap diracBandit c → Δ ≤ gap diracBandit c) ∧
+        (∀ c, 0 < gap diracBandit c → 0 < θc c ∧
+          ∫ y, Real.exp (θc c * (y - ms)) ∂(diracBandit c) < 1 ∧
+          ∫ y, (1 - y) * Real.exp (θc c * (y - ms)) ∂(diracBandit c) < 1 - ms) ∧
+        (∀ c, cθ c = 1 / 2 * min (Real.log (1 / ∫ y, Real.exp (θc c * (y - ms)) ∂(diracBandit c)))
+          (Real.log ((1 - ms) / ∫ y, (1 - y) * Real.exp (θc c * (y - ms)) ∂(diracBandit c)))) ∧
+        (∀ c, εθ c = min (cθ c / (6 * θc c)) ((1 - ms) * (1 - Real.exp (-(cθ c / 2))))) ∧
+        εb = min (min (Δ / 5) ((1 - ms) / 2))
+          (⨅ c : {c : Bool // 0 < gap diracBandit c}, εθ c) ∧
+        ηg = min (min 1 ((Δ - εb) / (2 * (ms - Δ + εb))))
+          (⨅ c : {c : Bool // 0 < gap diracBandit c},
+            cθ c / (2 * Real.log (1 / (1 - (ms + εb))))) ∧
+        5 ≤ lA ∧
+        (∀ ℓ' : ℕ, lA - 3 ≤ ℓ' →
+          (1 ≤ Real.log (dExpTwo.t (ℓ' - 1)) ∧ Real.exp (Real.exp 1) ≤ (dExpTwo.t (ℓ' - 1) : ℝ) ∧
+            dExpTwo.ratio ℓ' ≤ 2 * 2) ∧
+          (dExpTwo.imedEnd dExpTwo.hyTheta (ℓ' - 1) < dExpTwo.t ℓ' ∧
+            (Fintype.card Bool : ℝ) * ((dExpTwo.netSize 2 ℓ' : ℝ) + Fintype.card Bool) ≤
+              (dExpTwo.t ℓ' : ℝ) - dExpTwo.imedEnd dExpTwo.hyTheta (ℓ' - 1) ∧
+            2 * ((Fintype.card Bool : ℝ) - 1) * dExpTwo.netSize 2 ℓ' ≤
+              (dExpTwo.imedEnd dExpTwo.hyTheta (ℓ' - 1) : ℝ) *
+                Real.log (dExpTwo.imedEnd dExpTwo.hyTheta (ℓ' - 1)) ∧
+            (Fintype.card Bool : ℝ) * dExpTwo.netSize 2 ℓ' ≤ dExpTwo.t ℓ') ∧
+          (1 + ηg) * Real.log (dExpTwo.t (ℓ' + 2)) ≤
+            (1 + 2 * ηg) * ((1 - dExpTwo.hyGamma ℓ') * dExpTwo.ratio (ℓ' - 1) ^ 2 *
+              Real.log (dExpTwo.t ℓ') - 1 * Real.log (1 / (1 - (ms + εb))))) ∧
+        0 < ε ∧ ε ≤ εb ∧ 0 < ε' ∧ ε' ≤ εb ∧
+        0 < (dInf unitLaws (diracBandit false) (ms - 2 * ε)).toReal - ε ∧
+        lA + 3 ≤ l1 ∧
+        (∀ ℓ' : ℕ, l1 ≤ ℓ' →
+          1 ≤ Real.log (1 / (1 - (ms + ε))) * Real.log (dExpTwo.t (ℓ' - 2)) ^ ((2 : ℝ) - 1) ∧
+          2 * (2 * 2) ^ 3 ≤ ((dInf unitLaws (diracBandit false) (ms - 2 * ε)).toReal - ε) *
+            Real.log (dExpTwo.t (ℓ' - 1)) ^ ((2 : ℝ) - 1) ∧
+          2 * 1 ≤ min ε ε' * dExpTwo.netSize 2 (ℓ' - 2) ∧
+          1 * Real.log (1 / (1 - (ms + εb))) ≤
+            ε * Real.log (dExpTwo.t (ℓ' - 2)) / Real.log (1 / (1 - (ms + εb))) ∧
+          (Fintype.card Bool : ℝ) + 1 + 8 * (2 * 2) ^ 2 * Real.log (dExpTwo.t (ℓ' + 1)) / ε' ^ 2 ≤
+            dExpTwo.netSize 2 (ℓ' + 1)) ∧
+        lA ≤ l1 ∧ 2 * 1 ≤ ε * dExpTwo.netSize 2 l1 ∧
+        (dInf unitLaws (diracBandit false) (ms + ε)).toReal + 2 * ε ≤
+          (1 + (fun _ : ℕ ↦ (1 : ℝ)) (l1 - 1)) *
+            ((dInf unitLaws (diracBandit false) (ms - 2 * ε)).toReal - ε) ∧
+        (fun c (_ : ℕ) ↦ diracMean c) ∈ EvA.good diracBandit true false ms (ms - Δ) ε
+          ((dInf unitLaws (diracBandit false) (ms - 2 * ε)).toReal - ε)
+          (Real.log (dExpTwo.t (l1 - 2)) / Real.log (1 / (1 - (ms + ε))))
+          (fun k ↦ (dExpTwo.netSize 2 k : ℝ))
+          (fun k ↦ (1 - dExpTwo.hyGamma (k - 1)) * dExpTwo.ratio (k - 2) ^ 2 *
+            Real.log (dExpTwo.t (k - 1)) - 1 * Real.log (1 / (1 - (ms + εb)))) l1 ∧
+        ∃ ω : ℕ → Unit × Bool × ℝ,
+          (∀ n, IT.feedback n ω = (fun c (_ : ℕ) ↦ diracMean c) (IT.action n ω)
+            (pullCount IT.action (IT.action n ω) n ω)) ∧
+          ∀ n, IT.action n ω = HY.next 1 2 (fun _ ↦ 1) dExpTwo.hyTheta dExpTwo.hyGamma dExpTwo n
+            (history IT.obs IT.action IT.feedback n ω) := by
+  have hν := diracBandit_mem
+  have hms7 := iSup_diracBandit
+  have hm1 : (⨆ b, ∫ y, id y ∂(diracBandit b)) < 1 := iSup_lt_one hν
+  have hgapf : gap diracBandit false = 1 / 5 := by rw [gap_diracBandit]; norm_num [diracMean]
+  have hgapt : gap diracBandit true = 0 := by rw [gap_diracBandit]; norm_num [diracMean]
+  have hgf : 0 < gap diracBandit false := by rw [hgapf]; norm_num
+  choose! θc hθc hpos using fun c (hc : 0 < gap diracBandit c) ↦ exists_tilt_of_gap_pos hν rfl hc
+  set ms := ⨆ b, ∫ y, id y ∂(diracBandit b) with hms
+  set cθ : Bool → ℝ := fun c ↦ 1 / 2 * min
+    (Real.log (1 / ∫ y, Real.exp (θc c * (y - ms)) ∂(diracBandit c)))
+    (Real.log ((1 - ms) / ∫ y, (1 - y) * Real.exp (θc c * (y - ms)) ∂(diracBandit c))) with hcθ
+  set εθ : Bool → ℝ := fun c ↦ min (cθ c / (6 * θc c)) ((1 - ms) * (1 - Real.exp (-(cθ c / 2))))
+    with hεθ
+  set εb := min (min ((1 / 5 : ℝ) / 5) ((1 - ms) / 2))
+    (⨅ c : {c : Bool // 0 < gap diracBandit c}, εθ c) with hεb
+  set ηg := min (min 1 ((1 / 5 - εb) / (2 * (ms - 1 / 5 + εb))))
+    (⨅ c : {c : Bool // 0 < gap diracBandit c}, cθ c / (2 * Real.log (1 / (1 - (ms + εb)))))
+    with hηg
+  have hεb0 : 0 < εb := epsBar_pos hm1 (by norm_num) ⟨false, hgf⟩ fun c hc ↦ (hpos c hc).2
+  have hεbΔ : εb ≤ 1 / 5 / 5 := (min_le_left _ _).trans (min_le_left _ _)
+  have hεb1 : εb ≤ (1 - ms) / 2 := (min_le_left _ _).trans (min_le_right _ _)
+  have hηg0 : 0 < ηg := etaG_pos hν rfl dirac_min_gap.1 (fun c hc ↦ (hpos c hc).1) hεb0 hεbΔ hεb1
+  obtain ⟨lA, hlA5, hlA⟩ := exists_rankA (K := Fintype.card Bool) (by simp) dExpTwo one_lt_two
+    tendsto_ratio_dExpTwo 2 hηg0 (1 * Real.log (1 / (1 - (ms + εb))))
+  -- the accuracy `ε`, small enough for the margin `ω = 1`
+  have hda := toReal_dInf_pos hν hgf
+  have hcs : 0 < (2 - ms) / (1 - ms) := div_pos (by linarith) (by linarith)
+  set ε := min εb (1 * (dInf unitLaws (diracBandit false) ms).toReal / (16 * ((2 - ms) / (1 - ms))))
+    with hεdef
+  have hε0 : 0 < ε := lt_min hεb0 (by positivity)
+  have hεεb : ε ≤ εb := min_le_left _ _
+  obtain ⟨-, h78, -, -, hmarg⟩ := dInf_shift_bounds_of_gap_pos hν hgf one_pos le_rfl hε0
+    (by rw [← hms]; linarith) (min_le_right _ _)
+  rw [← hms] at h78 hmarg hda
+  have hD0 : 0 < (dInf unitLaws (diracBandit false) (ms - 2 * ε)).toReal - ε := by linarith
+  have hκ : ∀ e, 0 ≤ e → e ≤ εb → 0 < Real.log (1 / (1 - (ms + e))) := fun e he he' ↦
+    Real.log_pos (by rw [lt_div_iff₀ (by linarith)]; linarith)
+  -- the rank `l1` of (T1)–(T4)
+  have e1 := (Filter.tendsto_sub_atTop_nat 2).eventually
+    (dExpTwo.eventually_le_mul_logEnd_rpow one_lt_two (hκ ε hε0.le hεεb) 1)
+  have e2 := (Filter.tendsto_sub_atTop_nat 1).eventually
+    (dExpTwo.eventually_le_mul_logEnd_rpow one_lt_two hD0 (2 * (2 * 2) ^ 3))
+  have e3 := (Filter.tendsto_sub_atTop_nat 2).eventually
+    (dExpTwo.eventually_le_netSize two_pos (2 * 1 / min ε εb))
+  have e4 := (Filter.tendsto_sub_atTop_nat 2).eventually (dExpTwo.eventually_le_mul_logEnd
+    (div_pos hε0 (hκ εb hεb0.le le_rfl)) (1 * Real.log (1 / (1 - (ms + εb)))))
+  have e5 := dExpTwo.eventually_add_mul_logEnd_le_netSize tendsto_ratio_dExpTwo one_lt_two
+    (C := 8 * (2 * 2) ^ 2 / εb ^ 2) (by positivity) (Fintype.card Bool)
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (e1.and (e2.and (e3.and (e4.and e5))))
+  have hT : ∀ ℓ' : ℕ, N + lA + 3 ≤ ℓ' →
+      1 ≤ Real.log (1 / (1 - (ms + ε))) * Real.log (dExpTwo.t (ℓ' - 2)) ^ ((2 : ℝ) - 1) ∧
+      2 * (2 * 2) ^ 3 ≤ ((dInf unitLaws (diracBandit false) (ms - 2 * ε)).toReal - ε) *
+        Real.log (dExpTwo.t (ℓ' - 1)) ^ ((2 : ℝ) - 1) ∧
+      2 * 1 ≤ min ε εb * dExpTwo.netSize 2 (ℓ' - 2) ∧
+      1 * Real.log (1 / (1 - (ms + εb))) ≤
+        ε * Real.log (dExpTwo.t (ℓ' - 2)) / Real.log (1 / (1 - (ms + εb))) ∧
+      (Fintype.card Bool : ℝ) + 1 + 8 * (2 * 2) ^ 2 * Real.log (dExpTwo.t (ℓ' + 1)) / εb ^ 2 ≤
+        dExpTwo.netSize 2 (ℓ' + 1) := by
+    intro ℓ' hℓ'
+    obtain ⟨h1, h2, h3, h4, h5⟩ := hN ℓ' (by omega)
+    have hm : 0 < min ε εb := lt_min hε0 hεb0
+    refine ⟨h1, h2, ?_, ?_, ?_⟩
+    · rwa [div_le_iff₀' hm] at h3
+    · rw [mul_div_right_comm]
+      exact h4
+    · rw [mul_div_right_comm]
+      exact h5
+  -- the levels `z_k` are positive from `lA + 1` on, by (R3) and (R1)
+  have hz : ∀ k, lA + 1 ≤ k → 0 < (1 - dExpTwo.hyGamma (k - 1)) * dExpTwo.ratio (k - 2) ^ 2 *
+      Real.log (dExpTwo.t (k - 1)) - 1 * Real.log (1 / (1 - (ms + εb))) := by
+    intro k hk
+    have h3 := (hlA (k - 1) (by omega)).2.2
+    have h1 := (hlA (k + 2) (by omega)).1.1
+    rw [show k - 1 + 2 = k + 1 by omega, show k - 1 - 1 = k - 2 by omega] at h3
+    rw [show k + 2 - 1 = k + 1 by omega] at h1
+    by_contra hneg
+    have hneg' := not_lt.mp hneg
+    nlinarith
+  set l1 := N + lA + 3 with hl1
+  have hu : 0 < Real.log (dExpTwo.t (l1 - 2)) / Real.log (1 / (1 - (ms + ε))) := by
+    have h1 := (hlA (l1 - 1) (by omega)).1.1
+    rw [show l1 - 1 - 1 = l1 - 2 by omega] at h1
+    exact div_pos (by linarith) (hκ ε hε0.le hεεb)
+  have hw : 2 * 1 ≤ ε * dExpTwo.netSize 2 l1 := by
+    have h := (hT (l1 + 2) (by omega)).2.2.1
+    rw [show l1 + 2 - 2 = l1 by omega] at h
+    exact h.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) (Nat.cast_nonneg _))
+  have hgood := const_mem_good (D := (dInf unitLaws (diracBandit false) (ms - 2 * ε)).toReal - ε)
+    hms7 (fun k ↦ (dExpTwo.netSize 2 k : ℝ))
+    (fun k ↦ (1 - dExpTwo.hyGamma (k - 1)) * dExpTwo.ratio (k - 2) ^ 2 *
+      Real.log (dExpTwo.t (k - 1)) - 1 * Real.log (1 / (1 - (ms + εb)))) l1 hε0.le
+    (by linarith) (hz _ (by omega)) (hz _ (by omega)) hu (by linarith)
+  obtain ⟨ω, hω1, hω2⟩ : ∃ ω : ℕ → Unit × Bool × ℝ,
+      (∀ n, IT.feedback n ω = diracMean (IT.action n ω)) ∧
+      ∀ n, IT.action n ω = HY.next 1 2 (fun _ ↦ 1) dExpTwo.hyTheta dExpTwo.hyGamma dExpTwo n
+        (history IT.obs IT.action IT.feedback n ω) :=
+    ((IT.isAlgEnvSeq_trajMeasure (hyAlg 1 2 (fun _ ↦ 1) dExpTwo.hyTheta dExpTwo.hyGamma dExpTwo)
+      (Environment.ofSeq (fun _ ↦ ()) (fun _ ↦ diracMean) fun _ ↦ measurable_of_countable _)
+      ).feedback_ofSeq_ae_all_eq.and (hyAlg_ae_action_eq _ _ _ _ _ _ _)).exists
+  refine ⟨two_le_card_bool, one_lt_two, tendsto_ratio_dExpTwo, zero_le_one, le_rfl,
+    fun _ _ ↦ ⟨zero_lt_one, le_rfl⟩, fun _ _ _ _ ↦ le_rfl, fun ℓ _ ↦ dExpTwo.hyTheta_mem ℓ,
+    fun ℓ _ ↦ dExpTwo.hyGamma_mem ℓ, dExpTwo.tendsto_hyTheta, dExpTwo.tendsto_hyGamma, hν, hgapt,
+    hgf, fun c _ ↦ by cases c <;> norm_num [diracMean], ms, 1 / 5, θc, cθ, εθ, εb, ηg, lA, l1, ε,
+    εb, rfl, hgapf ▸ dirac_min_gap, hθc, fun _ ↦ rfl, fun _ ↦ rfl, rfl, rfl, hlA5, hlA, hε0, hεεb,
+    hεb0, le_rfl, hD0, by omega, fun ℓ' hℓ' ↦ hT ℓ' hℓ', by omega, hw, by linarith, hgood, ω,
+    hω1, hω2⟩
+
+/-- `Incognita.Statements.P000.leader_xsup`: `stacks_xsup_satisfiable`, with the batch `ℓ = l1`
+(`ℓ ≥ lA`, `2 w₀ ≤ ε U_ℓ`) and the events of the lemma (components of the good event). -/
+alias leader_xsup_satisfiable := stacks_xsup_satisfiable
+
+/-- `Incognita.Statements.P000.counts_xsup`: `stacks_xsup_satisfiable`. -/
+alias counts_xsup_satisfiable := stacks_xsup_satisfiable
+
+/-- `Incognita.Statements.P000.good_batch_xsup`: `stacks_xsup_satisfiable`. -/
+alias good_batch_xsup_satisfiable := stacks_xsup_satisfiable
+
+/-- `Incognita.Statements.P000.decomposition_xsup`: `stacks_xsup_satisfiable`; its items are
+satisfied with `ℓ = l1` in (a) and `i₀ = j = l1`, `ε_i = ε` in (b). -/
+alias decomposition_xsup_satisfiable := stacks_xsup_satisfiable
 
 end Incognita.P000

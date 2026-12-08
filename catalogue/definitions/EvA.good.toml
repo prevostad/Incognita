@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.EvA.good"
+module = "Incognita.BatchedBandits.StackEvents"
+roadmap = "BatchedBandits"
+paper = "P000-hy-unknown-imposed-grid"
+label = "def:evA"
+meaning = "The good event G_l(eps) = A_{l-2} n A_{l-1} n A_l n V_{l-1}^c n V_l^c n Pi_{l-1}^c n Pi_l^c n L_l^c n U_l^c, built from EvA.accurate, rejectedOpt, climbs, lowDiv, highDiv with the net sizes U k, the levels z k, the count threshold u, the estimate D and the levels m_2 + eps, m* - 2 eps, m* + eps."
+conventions = "The thresholds are parameters (sequences U, z and reals D, u); the frozen statements give their values: U_k = netSize, z_k = h_{k-1} - w0 kappa(m* + eps_bar), u = log t_{l-2} / kappa(m* + eps), D = D_eps."
+source = "[INC-P000, Definition def:evA]; the stacks of [INC-P000, Definition def:stacks]"
+
+[checks]
+witness = ["Incognita.P000.const_mem_good"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P000.stacks_xsup_satisfiable"]

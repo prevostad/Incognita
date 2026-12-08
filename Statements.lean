@@ -8,12 +8,15 @@ public import Statements.P000.boundary_tilts_mix
 public import Statements.P000.chain
 public import Statements.P000.constants_xone
 public import Statements.P000.constants_xsup
+public import Statements.P000.counts_xsup
+public import Statements.P000.decomposition_xsup
 public import Statements.P000.distinct_counts
 public import Statements.P000.dual_grid
 public import Statements.P000.dyadic_upper
 public import Statements.P000.exists_good_tilt
 public import Statements.P000.exists_seq_tendsto_zero
 public import Statements.P000.fixed_accuracy_upper
+public import Statements.P000.good_batch_xsup
 public import Statements.P000.high_batch_evidence
 public import Statements.P000.hoeffding
 public import Statements.P000.hy_infoModel_zero
@@ -25,6 +28,7 @@ public import Statements.P000.kinf_eq_iInf_klDiv
 public import Statements.P000.kinf_lower_deviation
 public import Statements.P000.kinf_properties
 public import Statements.P000.kinf_upper_deviation
+public import Statements.P000.leader_xsup
 public import Statements.P000.levels_tendsto
 public import Statements.P000.log_t_le_of_growth
 public import Statements.P000.low_batches_mass

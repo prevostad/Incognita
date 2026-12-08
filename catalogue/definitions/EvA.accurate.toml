@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.EvA.accurate"
+module = "Incognita.BatchedBandits.StackEvents"
+roadmap = "BatchedBandits"
+paper = "P000-hy-unknown-imposed-grid"
+label = "def:evA"
+meaning = "The event A of accurate means: the outcomes X of the reward stacks such that every arm c and every count n >= 1 with n >= U/2 have |(sum_{i<n} X c i)/n - m_c| <= eps, m_c the mean of nu c. The paper's A_l is accurate nu eps U_l."
+conventions = "An outcome of the stacks is X : alpha -> N -> R, X c k the reward of the (k+1)-th pull of c (indices from 0); an event is a set of outcomes."
+source = "[INC-P000, Definition def:evA]; the stacks of [INC-P000, Definition def:stacks]"
+
+[checks]
+witness = ["Incognita.P000.const_mem_good"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P000.stacks_xsup_satisfiable"]
