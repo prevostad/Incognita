@@ -2,6 +2,7 @@ module  -- shake: keep-all --deprecated_module: ignore
 
 public import Statements.Basic
 public import Statements.P000.activated_sparse
+public import Statements.P000.bad_events_xsup
 public import Statements.P000.batch_structure_xsup
 public import Statements.P000.boundary_tilts_kl
 public import Statements.P000.boundary_tilts_mix
@@ -44,10 +45,14 @@ public import Statements.P000.pair_gain
 public import Statements.P000.pseudo_observation
 public import Statements.P000.ranks_xsup
 public import Statements.P000.single_gain
+public import Statements.P000.stacks_hy_run
+public import Statements.P000.stacks_realization
 public import Statements.P000.sum_batch_pi_le
+public import Statements.P000.summable_costs_xsup
 public import Statements.P000.sums_counting
 public import Statements.P000.sums_grid
 public import Statements.P000.sums_integral
+public import Statements.P000.tail_envelope_xsup
 public import Statements.P000.threshold_xsup
 public import Statements.P000.two_batches_ahead
 public import Statements.P000.two_batches_ahead_tight
