@@ -5,10 +5,12 @@ name: CI
 # frozen statements, the audit and its canaries, the remaining checks, and the drafts last.
 #
 # Lake's local artifact cache (.lake/cache, filled by scripts/build.sh) of the latest green run on
-# main is restored on pull requests only: a pull request compiles only the modules it changes and
-# those that import them, as Tau Ceti's pull requests do. main, the weekly run and manual runs build
-# from scratch, so every source on main is compiled after each merge (design: piste 39b). The audit
-# still replays in the kernel every declaration of Incognita/ and Statements/, whoever compiled it.
+# main is restored on pull requests and on pushes to main: a run compiles only the modules that
+# changed and those that import them. The daily run and manual runs restore nothing: they compile
+# every source of main, and their cache, built from source only, becomes the one later runs restore
+# (as Tau Ceti does: its pull requests and main restore, its nightly verification builds main from
+# source and publishes that build's cache; design: piste 39b). The audit still replays in the kernel
+# every declaration of Incognita/ and Statements/, whoever compiled it.
 
 on:
   push:
@@ -16,7 +18,7 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: '23 4 * * 1'   # weekly, to notice when a tool moves
+    - cron: '23 6 * * *'   # daily, after the night: every source of main, and a tool that moves
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -103,20 +105,21 @@ jobs:
           fi
 
       # The key of Lake's cache, computed once: the toolchain, the manifest and the lakefile, then the
-      # commit. A pull request restores the most recent entry with the same prefix.
+      # commit and the run (a daily run saves again on the commit of the last push). A run restores the
+      # most recent entry with the same prefix.
       - name: Key of Lake's cache
         id: lake-key
         run: echo "prefix=lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-" >> "$GITHUB_OUTPUT"
 
-      # The compiled files of the latest green run on main. Pull requests only: see the header. A
-      # failure of the cache service is only a warning (actions/cache); Lake then compiles what it
-      # does not find.
+      # The compiled files of the latest green run on main. Pull requests and pushes only: see the
+      # header. A failure of the cache service is only a warning (actions/cache); Lake then compiles
+      # what it does not find.
       - name: Restore Lake's cache of main
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .lake/cache
-          key: ${{ steps.lake-key.outputs.prefix }}${{ github.sha }}
+          key: ${{ steps.lake-key.outputs.prefix }}${{ github.sha }}-${{ github.run_id }}
           restore-keys: ${{ steps.lake-key.outputs.prefix }}
 
       # The library: no sorry, no warnings.
@@ -168,16 +171,16 @@ jobs:
           name: certification
           path: certification/
 
-      # Last step, after every build (Library, Statements, Exploration), on a green push to main only:
-      # what pull requests restore. A pull request's own run never saves (a cache it created could be read
-      # only by later runs of the same pull request). Nothing is saved unless the cache holds the project's
+      # Last step, after every build (Library, Statements, Exploration), on a green run of main only
+      # (push, daily or manual): what later runs restore. A pull request's own run never saves (a cache
+      # it created could be read only by later runs of the same pull request). Nothing is saved unless the cache holds the project's
       # own modules (outputs/Incognita, the root package's scope; Tau Ceti's mappings alone are
       # written there even when scripts/build.sh then builds without the cache): an entry without
       # them would hide the last good one from every pull request until the next merge. A failure
       # of the save itself is only a warning (actions/cache).
       - name: Size of Lake's cache
         id: lake-cache
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           du -sh .lake/cache .lake/cache/outputs/* 2>/dev/null || true
           if [ -n "$(ls -A .lake/cache/outputs/Incognita 2>/dev/null)" ]; then
@@ -191,4 +194,4 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .lake/cache
-          key: ${{ steps.lake-key.outputs.prefix }}${{ github.sha }}
+          key: ${{ steps.lake-key.outputs.prefix }}${{ github.sha }}-${{ github.run_id }}
