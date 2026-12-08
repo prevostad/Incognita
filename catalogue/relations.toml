@@ -224,3 +224,30 @@ lean = "Incognita.BatchedBandits.Relations.isBatched_sequential_iff_of_grid_batc
 justification = "P006 lem:grid (ii) at the grid S_s, together with lem:mask for the learner, both taken as hypotheses in the form of their frozen statements, imply thm:main (iii) first claim (pi batched on S_s iff pi_n ignores the rewards for every n < s): by (ii), b(n) = 1 for n < t_1 = s, and b(n) = n - s + 2, so t_(b(n)-1) = n, for n >= s; by lem:mask at r = n (mask_n is the identity on n-round histories), every policy sees the rewards of its own history. Only the ends t_l = s + l - 1 of S_s are used, not the library's Grid.sequential_batchOf nor seesRewardsUpTo_self. Hypotheses no stronger (K >= 2 not used); no constants"
 date = "2026-12-07"
 by = "claude-opus-5-5"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P003.drift_of_mem_meanBand"
+to = "Incognita.P003.drift_of_twoSided"
+lean = "Incognita.TransferBandits.Relations.drift_of_twoSided_of_drift_of_mem_meanBand"
+justification = "P003 prop:drift (b) (every pair of P_L satisfies Drift_{L'} for L' > L componentwise), taken as a hypothesis in the form of its frozen statement, implies prop:drift (a) (|mu_k - mu'_k| < L_k for every k implies Drift_L and (nu, nu') in P_L): apply (b) to the intermediate vector L0_k = (|mu_k - mu'_k| + L_k) / 2, which is positive, < L_k and >= |mu_k - mu'_k|, so (nu, nu') in P_{L0} and Drift_L holds; P_L membership is |.| < L_k => |.| <= L_k. Same hypotheses (2 <= K, L > 0, nu, nu' in P^K); no constants"
+date = "2026-12-08"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P003.drift_of_twoSided"
+to = "Incognita.P003.drift_witness_exclusion"
+lean = "Incognita.TransferBandits.Relations.drift_witness_exclusion_self_of_drift_of_twoSided"
+justification = "first claim of the target only: P003 prop:drift (a), taken as a hypothesis in the form of its frozen statement, implies the first claim of prop:drift (e) (every pair (nu, nu) of P^K satisfies Drift_L, the two-sided strict condition and P_L), since |mu_k - mu_k| = 0 < L_k. Same hypotheses (2 <= K, L > 0); no constants. The second claim of (e) (the pair (delta_1, delta_0)) is not implied"
+date = "2026-12-08"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P003.wald_lintegral"
+to = "Incognita.P003.wald_integral"
+lean = "Incognita.TransferBandits.Relations.wald_integral_of_wald_lintegral"
+justification = "P003 lem:wald, nonnegative part (E[sum_{j < N'_k} phi(X'_{k,j})] = E[N'_k] int phi d nu'_k in [0, infinity] for measurable phi >= 0), taken as a hypothesis in the form of its frozen statement, implies the integrable real part (for E[N'_k] < infinity and phi integrable: the random sum is integrable and the same identity holds with finite terms): replace phi by a measurable modification (the sums agree a.s. since each X'_{k,j} has law nu'_k), get integrability from |sum phi| <= sum |phi| and the hypothesis at |phi|, and the value from the hypothesis at the positive and negative parts. Same hypotheses and same terms; does not use the library's lintegral_sum_range_sizeRule"
+date = "2026-12-08"
+by = "claude-opus-5-5"

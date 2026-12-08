@@ -126,6 +126,7 @@ public import Incognita.P003.Drift
 public import Incognita.P003.Exclusions
 public import Incognita.P003.FollowSource
 public import Incognita.P003.KLNeg
+public import Incognita.P003.KnownCases
 public import Incognita.P003.LMLHistory
 public import Incognita.P003.Lookahead
 public import Incognita.P003.Mixture
