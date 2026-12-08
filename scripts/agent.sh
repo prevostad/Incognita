@@ -74,18 +74,19 @@ lean_tools="Bash(lake build:*),Bash(lake env lean:*),Bash(lake lint:*),Bash(lake
 exec_tools="Bash(latexmk:*),Bash(pdflatex:*),Bash(bibtex:*),Bash(pdftotext:*),Bash(python3:*)"
 write_tools="$read_tools,Edit,Write,$lean_tools,$exec_tools,Bash(git add:*),Bash(git commit:*),Bash(git rm:*),Bash(git mv:*),Bash(mkdir:*)"
 rebase_tools="Bash(git rebase origin/main),Bash(git rebase --continue),Bash(git rebase --abort),Bash(git merge-base:*)"
-# Reviewers may write files in their sandbox: only .agents/report.md is ever read back (their report,
-# AGENTS.md 5.4); nothing of theirs is committed.
+# Reviewers may write files in their sandbox (Write, and Edit to put the verdict line on top of their
+# report at the end): only .agents/report.md is ever read back (their report, AGENTS.md 5.4); nothing
+# of theirs is committed.
 case "$role" in
   # The scope referee compiles the reader build and reads its text (pdftotext); its files are never
   # collected.
-  referee-scope) tools="$read_tools,$exec_tools,Write" ;;
+  referee-scope) tools="$read_tools,$exec_tools,Write,Edit" ;;
   # Numerical experiments in .agents/scratch/ (a reviewer's files are never collected).
-  referee-proofs) tools="$read_tools,$exec_tools,Write,Bash(mkdir:*)" ;;
-  review-statements|review-pr) tools="$read_tools,$lean_tools,Write" ;;
+  referee-proofs) tools="$read_tools,$exec_tools,Write,Edit,Bash(mkdir:*)" ;;
+  review-statements|review-pr) tools="$read_tools,$lean_tools,Write,Edit" ;;
   # Tau Ceti's rubrics judge from the sources (its reviewers are read-only, without a shell); CI
   # has built the head.
-  rubric-*) tools="$read_tools,Write" ;;
+  rubric-*) tools="$read_tools,Write,Edit" ;;
   fix-pr|revise) tools="$write_tools,$rebase_tools" ;;
   *) tools=$write_tools ;;
 esac
@@ -604,7 +605,7 @@ fi
 case ",$pr_labels," in *,incomplete,*) add_situation "This pull request is a draft labelled \`incomplete\`: an earlier session stopped before the end. Continue its work." ;; esac
 if is_review_role "$role" && [ -n "$pr" ] && [ -n "${comments:-}" ] \
     && [ "$(jq --arg k "$role-partial" --arg h "$H" '[.[] | select(.kind == $k and .sha == $h)] | length' <<<"$comments" 2>/dev/null || echo 0)" -gt 0 ]; then
-  add_situation "An earlier \`$role\` session on this head stopped before its verdict: its report so far is in \`.agents/reports.md\` (kind \`$role-partial\`; if there are several, the latest is the most complete). Continue from it: do not check again what it covers unless you find it wrong, check the rest, and give the complete report with the verdict, including its findings that still hold. Copy it into \`.agents/report.md\` first and extend it there."
+  add_situation "An earlier \`$role\` session on this head stopped before its verdict: its report so far is in \`.agents/reports.md\` (kind \`$role-partial\`; if there are several, the latest is the most complete). Continue from it: do not check again what it covers unless you find it wrong, check the rest, and give the complete report with the verdict, including its findings that still hold. Copy it into \`.agents/report.md\` first, without its first line (\`Partial report: ...\`) and without a \`Verdict:\` line at its top, and extend it there; the verdict line comes last, once your review is complete."
 fi
 if [ "$role" = revise ] && [ -n "$pr" ]; then
   if [ "$referee_round" = 1 ]; then
@@ -1038,7 +1039,7 @@ if is_review_role "$role"; then
     review-*:approve|review-*:request_changes|review-*:reject) ;;
     rubric-*:approve|rubric-*:request_changes|rubric-*:block) ;;
     *)
-      log "no verdict: session $subtype${cut_reason:+ (cut: $cut_reason)}; .agents/report.md: $(wc -c < "$report") bytes; first line: \"$(awk 'NF { print; exit }' "$report" | one_line 200)\""
+      log "no verdict: session $subtype${cut_reason:+ (cut: $cut_reason)}; .agents/report.md: $(wc -c < "$report") bytes; first line: \"$(awk 'NF { print; exit }' "$report" | one_line 200)\"; final answer (not read): $(wc -c < "$tmp/result.txt") bytes"
       # A review stopped before its verdict hands its report so far to the next session of the
       # same role on this head (AGENTS.md 5.4).
       partial=""

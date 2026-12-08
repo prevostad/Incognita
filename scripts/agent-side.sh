@@ -18,9 +18,9 @@
 #       50 untracked paths, for the log), and the first 200 000 bytes of .agents/summary.md and
 #       .agents/report.md, if they are regular files.
 #   agent-side.sh notes <out-dir>
-#       the first 200 000 bytes of .agents/report.md, if it is a regular file: the report so far of
-#       a reviewer stopped before its verdict, handed to the next reviewer (AGENTS.md 5.4). Git is
-#       not run.
+#       the first 200 000 bytes of .agents/report.md, if it is a regular file: a reviewer's report,
+#       read after every review session (its verdict, or its report so far if it stopped before;
+#       AGENTS.md 5.4). Git is not run.
 #
 # Git runs here on a repository the session controlled (collect) or on a new one (prepare): no
 # configuration but the one written below (no global or system file, no hooks, no attributes file,
@@ -147,6 +147,9 @@ prepare() {
     done
     find .lake \( -name 'CLAUDE*.md' -o -name 'AGENTS*.md' -o -name '.claude' \) -prune -exec rm -rf -- {} + 2>/dev/null || true
   fi
+  # .agents/ is the task's own (ignored by git; check_paths refuses it): nothing of the head's is kept,
+  # so that a reviewer's .agents/report.md is always its own (AGENTS.md 5.4).
+  rm -rf .agents
   mkdir -p .agents
   cp -R "$task_dir/agents/." .agents/
   echo "prepared $(g rev-parse HEAD)"
