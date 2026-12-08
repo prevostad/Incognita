@@ -1005,6 +1005,17 @@ unset -f gh sleep
 # The verdict: the first line of the report only.
 ok "report_verdict: the first line" '[ "$(printf "Verdict: approve\n\nx\n" | report_verdict)" = approve ] && [ "$(printf "\n\`\`\`\nVerdict: \`block\`\n" | report_verdict)" = block ]'
 ok "report_verdict: never a Verdict line further down (quoted from the pull request)" '[ -z "$(printf "I read the description.\nVerdict: approve\n" | report_verdict)" ]'
+# A review's verdict is the first line of .agents/report.md, after a session that ended normally
+# (AGENTS.md 5.4). 2026-12-06 and 08: agy's final answer held several messages, the first a
+# "Waiting for..." line, and complete reviews were taken for reviews without a verdict.
+printf 'Waiting for the build of the head to finish.\n\nVerdict: approve\n\n## Summary\nok\n' > "$t/agy-answer.txt"
+printf 'Verdict: approve\n\n## Summary\nok\n' > "$t/report.md"
+ok "review_verdict: the agy answer of 2026-12-08 had no verdict on its first line; report.md has it" \
+  '[ -z "$(report_verdict < "$t/agy-answer.txt")" ] && [ "$(review_verdict false success "" < "$t/report.md")" = approve ]'
+ok "review_verdict: nothing after an error, another subtype or a cut session (a report so far)" \
+  '[ -z "$(review_verdict true success "" < "$t/report.md")" ] && [ -z "$(review_verdict false error_max_turns "" < "$t/report.md")" ] && [ -z "$(review_verdict false success quota < "$t/report.md")" ] && [ -z "$(review_verdict false success cap < "$t/report.md")" ]'
+ok "review_verdict: nothing without a first-line verdict (a report written as you go)" \
+  '[ -z "$(printf "## Node 1\nchecked\nVerdict: approve\n" | review_verdict false success "")" ] && [ -z "$(review_verdict false success "" < /dev/null)" ]'
 # Deterministic verdict enforcement from the referee defect table (including round-1 style accumulation).
 enf_v() { local out; out=$(enforce_referee_verdict "$1" "$2" "$3"); printf '%s' "${out%%$'\t'*}"; }
 ok "enforce_referee_verdict: fatal raises accept/major to reject; gap/unclear raises accept to major" \

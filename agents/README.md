@@ -124,7 +124,8 @@ and `scripts/agent.sh` refuses to start without it.
    ``Role: `<role>`. Target: `<target>`. Model: `<model>`.``, then the summary), or a push to the PR
    branch with `--force-with-lease` against `H` (`fix-pr`, `revise`) and a comment. A writing session
    that fails (timeout, `error_max_turns`…) with commits gives a **draft PR labelled `incomplete`**,
-   continued later by `revise` (a paper PR) or `fix-pr` (any other). Reviewers: the report is posted as a comment whose first line is the
+   continued later by `revise` (a paper PR) or `fix-pr` (any other). Reviewers: the report (the file `.agents/report.md` of the session, read only when it ended
+   normally; its first line is the verdict, AGENTS.md 5.4) is posted as a comment whose first line is the
    hidden marker `<!-- incognita:<role>:<H> -->`, then the commit statuses are set on `H` with the
    description `role=<r> verdict=<v> pr=<n>`: `Incognita review` (review-pr, review-statements), or
    `Referee scope`, `Referee proofs` and the aggregate `Incognita review` (success only when both

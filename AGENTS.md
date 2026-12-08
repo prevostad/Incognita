@@ -63,7 +63,8 @@ is for reading only: never post, sign up or submit anything.
 and the rubrics `rubric-<name>` of Tau Ceti's review, section 6.8) are read-only:
 they change no file of the repository and make no commit (the referees compile the paper, and
 `referee-proofs` may write numerical experiments in `.agents/scratch/`: none of this is
-collected), and their final message is their report. Its first line is the verdict.
+collected), and their report is the file `.agents/report.md`, whose first line is the verdict
+(section 5.4); their final message is never read.
 
 **Writing roles** commit early and often: a session is stopped at its deadline, and committed work
 is kept as a draft pull request labelled `incomplete`. The script publishes the sum of a session's
@@ -525,10 +526,13 @@ the figures and how to run it (criterion W16).
   judges the presentation on the **reader build** (the text of its PDF, with the criteria W1–W18
   of [docs/writing.md](docs/writing.md)), `referee-proofs` checks the proofs on the **blueprint
   build**.
-- **Every review can be resumed.** Every reviewer (referees, `review-pr`, `review-statements`,
-  `review-roadmap`, the rubrics of section 6.8) writes its report as it goes in `.agents/report.md` (not in the repository):
-  after each node, section or check, what was checked and what was found. A session stopped before
-  its verdict (deadline, weekly cap) gives no verdict: the script posts that file on the pull
+- **The report is a file, and every review can be resumed.** Every reviewer (referees, `review-pr`,
+  `review-statements`, `review-roadmap`, the rubrics of section 6.8) writes its report in
+  `.agents/report.md` (not in the repository), as it goes: after each node, section or check, what
+  was checked and what was found. When the review is complete, and only then, its first line becomes
+  the verdict. The script reads the verdict, and posts the report, from that file only, and only
+  when the session ended normally; the final message is never read. A session stopped before its
+  verdict (deadline, weekly cap, error) gives no verdict: the script posts that file on the pull
   request as a partial report (comment kind `<role>-partial`, no status), and the next session of
   the same role on the same head starts from it (task.md says so): it does not check again what
   the partial report covers, checks the rest, and gives the complete report with the verdict,
@@ -891,9 +895,11 @@ renumbered, edited or deleted: later roles only add their line under them.
 - The machine has 8 GB of RAM: one `lake` command at a time, never in parallel.
 - **Run every command in the foreground** (owner, 2026-12-03): background tasks are disabled, and a
   long build gets a long timeout instead (30 min by default, up to 60 min if you ask the Bash tool
-  for it). Never detach a process yourself (`&`, `nohup`, `setsid`, `disown`) and never wait for one
-  in a loop (`until`/`while` with `sleep`, `pgrep`): a session that left such a process running
-  could not end (`pgrep -f <name>` also matches the loop's own command line).
+  for it; with the Antigravity CLI, a command still running after 10 s goes to the background by
+  design and the CLI wakes you when it ends: wait for it). Never detach a process yourself (`&`,
+  `nohup`, `setsid`, `disown`) and never wait for one in a loop (`until`/`while` with `sleep`,
+  `pgrep`): a session that left such a process running could not end (`pgrep -f <name>` also
+  matches the loop's own command line).
 - Never require Mathlib, LML or Tau Ceti directly: they come from LMLExplore, at its pins.
 
 ### 6.8 Review of Lean pull requests

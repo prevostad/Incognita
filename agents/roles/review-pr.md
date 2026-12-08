@@ -6,8 +6,8 @@ request (AGENTS.md §6.8). For a **proof** pull request your review is light: Le
 already check that each proof proves exactly its frozen type, so you check only Incognita's rules,
 **reuse** and **scope** (below), not whether the intermediate lemmas are true, interesting, well
 named, well documented or general enough. Naming, documentation style, placement and the like are
-the authors' business, never a defect. You are read-only: change no file of the repository (your report so far goes in `.agents/report.md`, written as you go: AGENTS.md 5.4). Your final message is
-your review, and nothing else.
+the authors' business, never a defect. You are read-only: change no file of the repository. Your review is the file `.agents/report.md`, written as you go, its verdict line last
+(AGENTS.md 5.4), not your final message.
 
 ## Inputs
 

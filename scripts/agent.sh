@@ -74,8 +74,8 @@ lean_tools="Bash(lake build:*),Bash(lake env lean:*),Bash(lake lint:*),Bash(lake
 exec_tools="Bash(latexmk:*),Bash(pdflatex:*),Bash(bibtex:*),Bash(pdftotext:*),Bash(python3:*)"
 write_tools="$read_tools,Edit,Write,$lean_tools,$exec_tools,Bash(git add:*),Bash(git commit:*),Bash(git rm:*),Bash(git mv:*),Bash(mkdir:*)"
 rebase_tools="Bash(git rebase origin/main),Bash(git rebase --continue),Bash(git rebase --abort),Bash(git merge-base:*)"
-# Reviewers may write files in their sandbox: only .agents/report.md is ever read back (their report
-# so far, when a session stops before its verdict); nothing of theirs is committed.
+# Reviewers may write files in their sandbox: only .agents/report.md is ever read back (their report,
+# AGENTS.md 5.4); nothing of theirs is committed.
 case "$role" in
   # The scope referee compiles the reader build and reads its text (pdftotext); its files are never
   # collected.
@@ -693,11 +693,11 @@ if is_review_role "$role"; then
 - The verdict is computed from your defect table: \`reject\` if any \`fatal\`, \`major\` if any \`gap\`, \`error\` or \`unclear\` (or, for \`referee-scope\`, once per pull request, style accumulation: 6+ \`style\` defects, 5+ W1–W18 criteria, or 3+ on one criterion), otherwise \`accept\`. The script checks the defect table and raises the verdict if needed." ;; esac
   scratch=""
   [ "$role" = referee-proofs ] && scratch=" (numerical experiments only in \`.agents/scratch/\`, never collected)"
-  contract="- You change no file of the repository and make no commit$scratch: your final answer is your report.
-- Its first line is exactly \`Verdict: <$vlist>\`; the script reads that first line only (a \`Verdict:\` line further down is never read).$vrule
-- The script posts the report on pull request #$pr as a comment and sets the commit status of the head \`${H:0:12}\` from the verdict.
-- **Write your report as you go** in \`.agents/report.md\` (not in the repository): after each node, section or check, add what you checked and what you found. The session is stopped at its deadline; then the script posts that file as a partial report (no verdict) and the next \`$role\` session on this head continues from it. Your final answer is still the complete report.
-- A question only the owner can answer goes on its own line, starting with \`Ask-owner: \`; the script forwards it."
+  contract="- You change no file of the repository and make no commit$scratch.
+- **Your report is the file \`.agents/report.md\`** (not in the repository; AGENTS.md 5.4): the script posts it on pull request #$pr as a comment and sets the commit status of the head \`${H:0:12}\` from its verdict. Your final answer is never read.
+- Write it as you go: after each node, section or check, add what you checked and what you found. The session is stopped at its deadline; then the script posts the file as a partial report (no verdict) and the next \`$role\` session on this head continues from it.
+- When your review is complete, and only then, make the file's first line exactly \`Verdict: <$vlist>\`; the script reads that first line only (a \`Verdict:\` line further down is never read), and only when the session ended normally.$vrule
+- A question only the owner can answer goes on its own line of the report, starting with \`Ask-owner: \`; the script forwards it."
 else
   contract="- Commit your work on the current branch (\`incognita-task\`). You cannot push: the script pushes.
 - The script pushes your commits as ONE commit (their sum): what a commit adds and a later one removes is never published.
@@ -1014,32 +1014,36 @@ footer() {  # the line under every comment
 
 # ---------------------------------------------------------------- reviewers: verdict, comment, statuses
 if is_review_role "$role"; then
-  report=$tmp/result.txt
-  # The verdict is the first line of the report, as the role files say (blank lines and a code
-  # fence before it are skipped): a `Verdict:` line further down (quoted from the pull request, for
-  # example) is never read (2026-11-25 audit).
-  verdict=$(report_verdict < "$report")
+  # The report is the file .agents/report.md, read as the agent user (AGENTS.md 5.4); the final
+  # answer is never read. (2026-12-06 and 08: agy puts every command longer than 10 s in the
+  # background and wakes the model when it ends, so its answer held several messages, the first a
+  # "Waiting for..." line: complete reviews were taken for reviews without a verdict.)
+  report=$tmp/report.md
+  : > "$report"
+  if sudo -n install -d -o "$INCOGNITA_AGENT_USER" -g "$(id -gn)" -m 750 "$out" \
+      && run_sandboxed "incognita-$task-notes" 120 no "$out" -- bash "$in/agent-side.sh" notes "$out" \
+           </dev/null >"$tmp/notes.log" 2>&1 \
+      && [ -z "$(out_irregular "$out")" ]; then
+    out_read "$out/report.md" 200000 > "$report" || : > "$report"
+  else
+    log "could not read .agents/report.md: $(tail -n 3 "$tmp/notes.log" 2>/dev/null | one_line 300)"
+  fi
+  # Its verdict is its first line (blank lines and a code fence before it are skipped: a
+  # `Verdict:` line further down, quoted from the pull request for example, is never read;
+  # 2026-11-25 audit), and only for a session that ended normally.
+  verdict=$(review_verdict "$is_error" "$subtype" "$cut_reason" < "$report")
   case "$role:$verdict" in
     referee-*:accept|referee-*:major|referee-*:reject) ;;
     referee-*:minor) verdict=major ;;   # reject if any fatal, major if any gap/error/unclear, accept if style only
     review-*:approve|review-*:request_changes|review-*:reject) ;;
     rubric-*:approve|rubric-*:request_changes|rubric-*:block) ;;
     *)
-      # What the final answer looked like, to tell its causes apart (a closing message, an empty
-      # answer, a malformed verdict): logged only, nothing below depends on it.
-      ans_keys=""
-      is_agy && ans_keys="; result.json keys: $({ jq -c 'keys' "$tmp/result.json" 2>/dev/null || echo '?'; } | one_line 300)"
-      log "no verdict in the final answer: $(wc -c < "$report") bytes; first line: \"$(awk 'NF { print; exit }' "$report" | one_line 200)\"$ans_keys"
-      # A review stopped before its verdict hands its report so far (.agents/report.md, read as the
-      # agent user) to the next session of the same role on this head (AGENTS.md 5.4).
+      log "no verdict: session $subtype${cut_reason:+ (cut: $cut_reason)}; .agents/report.md: $(wc -c < "$report") bytes; first line: \"$(awk 'NF { print; exit }' "$report" | one_line 200)\""
+      # A review stopped before its verdict hands its report so far to the next session of the
+      # same role on this head (AGENTS.md 5.4).
       partial=""
-      if sudo -n install -d -o "$INCOGNITA_AGENT_USER" -g "$(id -gn)" -m 750 "$out" \
-          && run_sandboxed "incognita-$task-notes" 120 no "$out" -- bash "$in/agent-side.sh" notes "$out" \
-               </dev/null >"$tmp/notes.log" 2>&1 \
-          && [ -z "$(out_irregular "$out")" ]; then
-        out_read "$out/report.md" 200000 | sanitize 60000 > "$tmp/partial.md"
-        grep -q '[^[:space:]]' "$tmp/partial.md" 2>/dev/null && partial=yes
-      fi
+      sanitize 60000 < "$report" > "$tmp/partial.md"
+      grep -q '[^[:space:]]' "$tmp/partial.md" 2>/dev/null && partial=yes
       # A cut session (cut_reason) counts towards neither limit: its report so far is still posted.
       if [ -n "$partial" ]; then
         if [ -z "$cut_reason" ]; then n=$(counter_inc "review-partial $pr"); else n=$(counter_get "review-partial $pr"); fi
