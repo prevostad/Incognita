@@ -8,6 +8,7 @@ module
 public import Incognita.BatchedBandits.HY.XOne
 public import Incognita.BatchedBandits.HY.XSup
 public import Incognita.BatchedBandits.UpperBoundAssembly
+public import Incognita.P000.Constants
 public import Incognita.P000.Grid
 
 /-! # P000: the upper bounds for HY
@@ -210,5 +211,71 @@ theorem dyadic_upper {α : Type*}
     MeasureTheory.integral_nonneg fun _ ↦ Nat.cast_nonneg _
   rw [Real.norm_of_nonneg hint0, Real.norm_of_nonneg hlog.le]
   exact ((div_lt_iff₀ hlog).mp ht).le
+
+/-- [INC-P000, Proposition `prop:fixedC`] On a grid with `x_ℓ → 1`, for every `w₀ ≥ 0`, `β ≥ 2`,
+margins `ω_ℓ ∈ (0, 1]` tending to `0`, every `ν ∈ 𝒫`, every sub-optimal arm `a` and every tilt `θ`
+of Lemma `lem:theta`(i) with the constants of Definition `def:constC`, HY with these margins and the
+default `ϑ`, `γ` has, for every `ε ∈ (0, ε₀]`, a constant `R` with
+`E[N_a(t_L)] ≤ log t_L / d_a + C₁ ε log t_L + R` for every `L ≥ 1`. The constants `η₀`, `δ` of
+`def:constC` and the inequalities they satisfy come from Lemma `lem:constC` (`constants_xone`); the
+bound is `hyAlg_exists_integral_pullCount_le_of_eq_one`, whose `R` holds for every `L`. The
+monotonicity of the margins is not used. -/
+theorem fixed_accuracy_upper {α : Type*}
+    [Fintype α] [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α]
+    (hK : 2 ≤ Fintype.card α) [Nonempty α]
+    (g : Incognita.BatchedBandits.Grid (Fintype.card α))
+    (hg : Filter.Tendsto g.ratio Filter.atTop (nhds 1))
+    {w₀ β : ℝ} (hw₀ : 0 ≤ w₀) (hβ : 2 ≤ β) {ωs : ℕ → ℝ}
+    (hωs : ∀ ℓ, 1 ≤ ℓ → ωs ℓ ∈ Set.Ioc (0 : ℝ) 1)
+    (_hωs_anti : ∀ ℓ ℓ', 1 ≤ ℓ → ℓ ≤ ℓ' → ωs ℓ' ≤ ωs ℓ)
+    (hωs_lim : Filter.Tendsto ωs Filter.atTop (nhds 0))
+    (ν : ProbabilityTheory.Kernel α ℝ)
+    [ProbabilityTheory.IsMarkovKernel ν] (hν : ν ∈ Incognita.BatchedBandits.unitBandits α)
+    {a : α} (ha : 0 < Bandits.gap ν a)
+    {ms Δ da : ℝ} (hms : ms = ⨆ b, ∫ y, id y ∂(ν b))
+    (hΔ : (∃ c, 0 < Bandits.gap ν c ∧ Bandits.gap ν c = Δ) ∧
+      ∀ c, 0 < Bandits.gap ν c → Δ ≤ Bandits.gap ν c)
+    (hda : da = (LMLExplore.Bandits.dInf Incognita.BatchedBandits.unitLaws (ν a) ms).toReal)
+    {θ cθ εθ : ℝ}
+    (hθ : 0 < θ ∧ ∫ y, Real.exp (θ * (y - ms)) ∂(ν a) < 1 ∧
+      ∫ y, (1 - y) * Real.exp (θ * (y - ms)) ∂(ν a) < 1 - ms)
+    (hcθ : cθ = 1 / 2 * min (Real.log (1 / ∫ y, Real.exp (θ * (y - ms)) ∂(ν a)))
+      (Real.log ((1 - ms) / ∫ y, (1 - y) * Real.exp (θ * (y - ms)) ∂(ν a))))
+    (hεθ : εθ = min (cθ / (6 * θ)) ((1 - ms) * (1 - Real.exp (-(cθ / 2)))))
+    {cs ε₀ C₁ : ℝ} (hcs : cs = (2 - ms) / (1 - ms))
+    (hε₀ : ε₀ = min (min (Δ / 5) εθ) (da / (4 * cs))) (hC₁ : C₁ = 2 / da + 4 * cs / da ^ 2) :
+    ∀ ε ∈ Set.Ioc (0 : ℝ) ε₀, ∃ R : ℝ, ∀ L : ℕ, 1 ≤ L →
+      ∫ ω, (Learning.pullCount Learning.IT.action a (g.t L) ω : ℝ)
+          ∂(Learning.trajMeasure (Incognita.BatchedBandits.hyAlg w₀ β ωs g.hyTheta g.hyGamma g :
+              Learning.Algorithm Unit α ℝ) (Learning.Environment.bandit ν)) ≤
+        Real.log (g.t L) / da + C₁ * ε * Real.log (g.t L) + R := by
+  intro ε ⟨hε0, hεε₀⟩
+  set η₀ := min (cθ / (2 * Real.log (1 / (1 - (ms + ε₀)))))
+    ((ms - (ms - Δ) - ε₀) / (2 * (ms - Δ + ε₀)))
+  set δ := η₀ / (6 * (1 + 2 * η₀))
+  obtain ⟨-, -, ⟨hε1, h2εms, hmaε, -, -, hmsε, -, -, hηr, hΦ, hΨ, hηδ4⟩,
+      ⟨-, -, -, hη₀0, hδ0, hδ12, hδprod⟩⟩ :=
+    constants_xone hK g hg hw₀ ν hν ha hms hΔ hda hθ hcθ hεθ hcs hε₀ (η₀ := η₀) (δ := δ) rfl rfl
+      hC₁ hε0 hεε₀
+  have hε₀Δ : ε₀ ≤ Δ / 5 := hε₀ ▸ (min_le_left _ _).trans (min_le_left _ _)
+  have hε₀d : ε₀ ≤ da / (4 * cs) := hε₀ ▸ min_le_right _ _
+  obtain ⟨a', ha'⟩ := exists_eq_ciSup_of_finite (f := fun b ↦ ∫ y, id y ∂(ν b))
+  obtain ⟨⟨c₂, -, hc₂⟩, hΔle⟩ := hΔ
+  have hgap : ∀ c, Bandits.gap ν c = ms - ∫ y, id y ∂(ν c) := fun c ↦ by rw [hms]; rfl
+  have hm₂0 : 0 ≤ ms - Δ := by
+    linarith [hgap c₂,
+      (Incognita.BatchedBandits.integral_id_mem_Icc_of_mem_unitLaws (hν.1 c₂)).1]
+  have hm₂_le : ∀ c, (∫ y, id y ∂(ν c)) < ms → (∫ y, id y ∂(ν c)) ≤ ms - Δ := fun c hc ↦ by
+    linarith [hgap c, hΔle c (by rw [hgap c]; linarith)]
+  have hηδ2 : 1 + η₀ ≤ (1 + 2 * η₀) * (1 - 2 * δ) :=
+    hηδ4.trans (mul_le_mul_of_nonneg_left (by linarith) (by linarith))
+  obtain ⟨R, hR⟩ := Incognita.BatchedBandits.hyAlg_exists_integral_pullCount_le_of_eq_one g hg
+    hw₀ hβ hωs hωs_lim hν ha hms hda hcs (ha'.trans hms.symm) hm₂0 hm₂_le hη₀0 hδ0 hδ12
+    hδprod hηδ4 hηδ2 hθ.1.le hε0 hε1 h2εms hmsε (by linarith) hmaε (hεε₀.trans hε₀d)
+    (hηr.trans_eq (by ring)) hΦ (hΨ.trans_eq (by ring))
+  refine ⟨R, fun L _ ↦ (hR L).trans_eq ?_⟩
+  rw [hC₁]
+  unfold Incognita.BatchedBandits.Grid.logEnd
+  ring
 
 end Incognita.P000
