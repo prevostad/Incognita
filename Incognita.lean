@@ -58,6 +58,7 @@ public import Incognita.ForLML.Probability.HasCondDistrib
 public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
 public import Incognita.ForMathlib.MeasureTheory.Measure.WeakConvergence
+public import Incognita.ForMathlib.MeasureTheory.Measure.WithDensity
 public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
 public import Incognita.ForMathlib.Probability.Martingale.Basic
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
@@ -86,6 +87,8 @@ public import Incognita.P001.FourMono
 public import Incognita.P001.Girsanov
 public import Incognita.P001.IsLimitPolicyIff
 public import Incognita.P001.Likelihood
+public import Incognita.P001.LimitPoliciesClosed
+public import Incognita.P001.LimitPoliciesCompact
 public import Incognita.P001.RiskContinuous
 public import Incognita.P001.RiskSemicontinuous
 public import Incognita.P001.Staircase
