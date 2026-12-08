@@ -16,6 +16,9 @@ public import Incognita.BatchedBandits.UpperBoundAssembly
 `x_ℓ → 1`, for every `w₀ ≥ 0`, `β ≥ 2`, every instance `ν ∈ 𝒫` and every sub-optimal arm `a`, HY
 with the default parameters satisfies `limsup_ℓ E_ν[N_a(t_ℓ)] / log t_ℓ ≤ 1 / 𝒦_inf(ν_a, m⋆)`.
 
+* `hyAlg_exists_integral_pullCount_le_of_eq_one`: Proposition `prop:fixedC` for HY with margins
+  `ω_ℓ ∈ (0, 1]` tending to `0` and the default `ϑ`, `γ`, given the constants of `lem:constC`:
+  `E_ν[N_a(t_L)] ≤ (1/𝒦) log t_L + C₁ ε log t_L + R` for every `L`.
 * `hy_eventually_div_logEnd_lt_of_eq_one`: the `limsup` bound at the batch ends in the order form
   `∀ c > 1 / 𝒦_inf(ν_a, m⋆), ∀ᶠ ℓ, E_ν[N_a(t_ℓ)] / log t_ℓ < c` expected by `UpperBoundAssembly`,
   from Proposition `prop:fixedC` (fixed accuracy) via `eventually_div_lt_of_forall_le_add`.
@@ -140,7 +143,8 @@ omit [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α] in
 /-- [INC-P000, Definition `def:amb`, rank `ℓ₄(ε)`] For fixed accuracy `ε ∈ (0, ε₀]`, every
 condition of `lem:constC`(a) and `def:amb`(a)–(f) holds from some rank on. -/
 private lemma eventually_hy_xone_rank (g : Grid (Fintype.card α))
-    (hg : Tendsto g.ratio atTop (𝓝 1)) (w₀ β : ℝ) (hβ : 2 ≤ β)
+    (hg : Tendsto g.ratio atTop (𝓝 1)) (w₀ β : ℝ) (hβ : 2 ≤ β) {ωs : ℕ → ℝ}
+    (hωs_lim : Tendsto ωs atTop (𝓝 0))
     {ms Δ ε η₀ δ κ cζ c₂ : ℝ} (hms0 : 0 < ms) (hms1 : ms < 1) (hmsε : ms + ε < 1)
     (hΔ0 : 0 < Δ) (hε0 : 0 < ε) (hδ0 : 0 < δ) (hδ12 : δ < 1 / 12)
     (hκ : κ = Real.log (1 / (1 - (ms + ε)))) (hcζ : cζ = Δ * (1 - ms) / 64)
@@ -152,7 +156,7 @@ private lemma eventually_hy_xone_rank (g : Grid (Fintype.card α))
         2 / δ * Real.log ((1 + η₀) / (2 * ε ^ 2)) ≤ g.logEnd ℓ ∧
         w₀ * κ / δ ≤ g.logEnd ℓ ∧ 2 * w₀ ≤ g.logEnd ℓ ∧
         g.ratio (ℓ - 1) ^ 2 ≤ 2 ∧
-        (1 + g.hyOmega (ℓ - 1)) * g.ratio (ℓ - 1) ^ 2 ≤ 1 + ε ∧
+        (1 + ωs (ℓ - 1)) * g.ratio (ℓ - 1) ^ 2 ≤ 1 + ε ∧
         (g.netSize β (ℓ - 1) : ℝ) ≤ 2 * Real.exp ((1 - δ) * g.logEnd ℓ) ∧
         (1 + η₀) / ε ^ 2 * g.logEnd ℓ ≤ g.netSize β (ℓ - 1) ∧
         2 * w₀ / ε ≤ g.netSize β (ℓ - 1) ∧
@@ -173,9 +177,9 @@ private lemma eventually_hy_xone_rank (g : Grid (Fintype.card α))
       (max (w₀ * κ / δ) (2 * w₀))))
   have hr2p : ∀ᶠ ℓ in atTop, g.ratio (ℓ - 1) ^ 2 ≤ 2 :=
     (tendsto_sub_atTop_nat 1).eventually ((hg.pow 2).eventually (ge_mem_nhds (by norm_num)))
-  have hωr : ∀ᶠ ℓ in atTop, (1 + g.hyOmega (ℓ - 1)) * g.ratio (ℓ - 1) ^ 2 ≤ 1 + ε := by
-    have ht : Tendsto (fun ℓ ↦ (1 + g.hyOmega ℓ) * g.ratio ℓ ^ 2) atTop (𝓝 ((1 + 0) * 1 ^ 2)) :=
-      (tendsto_const_nhds.add g.tendsto_hyOmega).mul (hg.pow 2)
+  have hωr : ∀ᶠ ℓ in atTop, (1 + ωs (ℓ - 1)) * g.ratio (ℓ - 1) ^ 2 ≤ 1 + ε := by
+    have ht : Tendsto (fun ℓ ↦ (1 + ωs ℓ) * g.ratio ℓ ^ 2) atTop (𝓝 ((1 + 0) * 1 ^ 2)) :=
+      (tendsto_const_nhds.add hωs_lim).mul (hg.pow 2)
     rw [add_zero, one_pow, mul_one] at ht
     exact (tendsto_sub_atTop_nat 1).eventually (ht.eventually (ge_mem_nhds (by linarith)))
   have hcd1 : ∀ᶠ ℓ in atTop, 2 * (cζ * g.hyGamma ℓ) ≤ min ε (min ms (1 - ms)) := by
@@ -291,7 +295,8 @@ batches and satisfying `lem:constC`(a) and `def:amb`(a), outside the trace of
 `ε² / 8 ≤ 𝒦_inf(ν̂_a, m⋆ - 2ε) ≤ K̂_(j-1)(a) ≤ K̃_(j-1)(a)`,
 and `(1 - δ) L_j ≤ (κ + 1) N_a(t_(j-1))`. -/
 private lemma hy_xone_ae_not_bad_step [Nonempty α] (g : Grid (Fintype.card α))
-    {w₀ β : ℝ} (hw₀ : 0 ≤ w₀) {ν : Kernel α ℝ} [IsMarkovKernel ν] (hν : ν ∈ unitBandits α)
+    {w₀ β : ℝ} (ωs : ℕ → ℝ) (hw₀ : 0 ≤ w₀) {ν : Kernel α ℝ} [IsMarkovKernel ν]
+    (hν : ν ∈ unitBandits α)
     {a a' : α} {m₂ ε η₀ δ : ℝ} {M : ℕ}
     (ha' : (∫ y, id y ∂(ν a')) = ⨆ b, ∫ y, id y ∂(ν b))
     (ha_lt : (∫ y, id y ∂(ν a)) < ⨆ b, ∫ y, id y ∂(ν b))
@@ -308,7 +313,8 @@ private lemma hy_xone_ae_not_bad_step [Nonempty α] (g : Grid (Fintype.card α))
     let ms := ⨆ b, ∫ y, id y ∂(ν b)
     let κ := Real.log (1 / (1 - (ms + ε)))
     let u : ℕ → ℝ := fun j ↦ (1 + η₀) * g.logEnd j / (2 * ε ^ 2)
-    ∀ᵐ ω ∂(trajMeasure (hy w₀ β g : Algorithm Unit α ℝ) (Environment.bandit ν)),
+    ∀ᵐ ω ∂(trajMeasure (hyAlg w₀ β ωs g.hyTheta g.hyGamma g : Algorithm Unit α ℝ)
+        (Environment.bandit ν)),
       ∀ j, 2 ≤ j →
       4 / δ ^ 2 ≤ g.logEnd j →
       2 / δ * Real.log ((1 + η₀) / (2 * ε ^ 2)) ≤ g.logEnd j →
@@ -362,11 +368,11 @@ private lemma hy_xone_ae_not_bad_step [Nonempty α] (g : Grid (Fintype.card α))
     Real.log_pos (by rw [one_lt_div (by linarith)]; linarith [hm₂_le a ha_lt])
   filter_upwards [
     hyAlg_ae_pullCount_lt_and_exists_mem_le_mul_pseudoKinf_of_le_pseudoMean w₀ β hw₀
-      g.hyOmega g.hyTheta g.hyGamma g hν,
-    hyAlg_ae_integral_reference_eq_iSup w₀ β hw₀ g.hyOmega g.hyTheta g.hyGamma g hν,
-    hyAlg_ae_le_mul_pullCount_of_le_imedIndex_leader w₀ β hw₀ g.hyOmega g.hyTheta g.hyGamma g hν,
-    hyAlg_ae_one_le_pullCount w₀ β g.hyOmega g.hyTheta g.hyGamma g (Environment.bandit ν),
-    ae_feedback_mem_Icc (alg := hy w₀ β g) hν]
+      ωs g.hyTheta g.hyGamma g hν,
+    hyAlg_ae_integral_reference_eq_iSup w₀ β hw₀ ωs g.hyTheta g.hyGamma g hν,
+    hyAlg_ae_le_mul_pullCount_of_le_imedIndex_leader w₀ β hw₀ ωs g.hyTheta g.hyGamma g hν,
+    hyAlg_ae_one_le_pullCount w₀ β ωs g.hyTheta g.hyGamma g (Environment.bandit ν),
+    ae_feedback_mem_Icc (alg := hyAlg w₀ β ωs g.hyTheta g.hyGamma g) hν]
     with ω hfew2 hoptW hlogC hN1 hfb
   intro j hj hy1 hy2 hy3 hy4 hUv huU hwU hScard hnbD hnbVs hnbVa
   obtain ⟨-, -, hYge, hYpos, hMbd, hwκ, hwu⟩ := mul_div_two_mul_sq_bounds hδ0 (by linarith)
@@ -445,7 +451,7 @@ open scoped Classical in
 (given the `bad ℓ` and `bad (ℓ + 1)` consequences and the mean / `𝒦_inf` concentration bounds at
 `{t_(ℓ-1), t_ℓ}`), the rejection inequality holds at batch `ℓ`. -/
 private lemma hy_xone_rej_step [Nonempty α] (g : Grid (Fintype.card α))
-    {w₀ β : ℝ} (hw₀ : 0 ≤ w₀) (hβ : 2 ≤ β) {ν : Kernel α ℝ} [IsMarkovKernel ν]
+    {w₀ β : ℝ} (ωs : ℕ → ℝ) (hw₀ : 0 ≤ w₀) (hβ : 2 ≤ β) {ν : Kernel α ℝ} [IsMarkovKernel ν]
     (hν : ν ∈ unitBandits α) {a : α} {Δ ε δ : ℝ}
     (hΔ0 : 0 < Δ) (hε0 : 0 < ε)
     (hmsε : (⨆ b, ∫ y, id y ∂(ν b)) + ε < 1) (hma_lt : (∫ y, id y ∂(ν a)) < ⨆ b, ∫ y, id y ∂(ν b)) :
@@ -453,7 +459,8 @@ private lemma hy_xone_rej_step [Nonempty α] (g : Grid (Fintype.card α))
     let κ := Real.log (1 / (1 - (ms + ε)))
     let cζ := Δ * (1 - ms) / 64
     let c₂ := (1 - δ) / (κ + 1)
-    ∀ᵐ ω ∂(trajMeasure (hy w₀ β g : Algorithm Unit α ℝ) (Environment.bandit ν)),
+    ∀ᵐ ω ∂(trajMeasure (hyAlg w₀ β ωs g.hyTheta g.hyGamma g : Algorithm Unit α ℝ)
+        (Environment.bandit ν)),
       ∀ ℓ, 2 ≤ ℓ → g.ratio (ℓ - 1) ^ 2 ≤ 2 →
       (Fintype.card α : ℝ) * g.netSize β (ℓ - 1) ≤ g.t (ℓ - 1) →
       32 / ε ^ 2 * g.logEnd ℓ ≤ g.netSize β ℓ →
@@ -493,7 +500,7 @@ private lemma hy_xone_rej_step [Nonempty α] (g : Grid (Fintype.card α))
   have hκ0 : 0 < κ := Real.log_pos (by rw [one_lt_div (by linarith)]; linarith)
   have hcζ0 : 0 < cζ := by positivity
   filter_upwards [hyAlg_ae_ofReal_mul_threshold_le_count_mul_testKinf w₀ β hw₀
-    g.hyOmega g.hyTheta g.hyGamma g hν] with ω hamb
+    ωs g.hyTheta g.hyGamma g hν] with ω hamb
   intro ℓ hℓ hrp hKU hcb hcc1 hcc2 hcd1 hcd2 hcd3 hws_opt hμlo hma_hat hneL' hlog_ℓ hAcc hKC
   have hnl_p : c₂ * g.logEnd ℓ ≤ pullCount IT.action a (g.t (ℓ - 1)) ω := by
     dsimp only [c₂]; rw [div_mul_eq_mul_div, div_le_iff₀ (by linarith)]; linarith
@@ -535,16 +542,18 @@ open scoped Classical in
 per-batch consequences outside `bad` and `Eamb`, `N_a(t_L)` is bounded by the four terms of
 `le_add_sum_of_classes`. -/
 private lemma hy_xone_ae_decomp [Nonempty α] (g : Grid (Fintype.card α))
-    {w₀ β : ℝ} (hw₀ : 0 ≤ w₀) {ν : Kernel α ℝ} [IsMarkovKernel ν] (hν : ν ∈ unitBandits α)
+    {w₀ β : ℝ} (hw₀ : 0 ≤ w₀) {ωs : ℕ → ℝ} (hωs : ∀ ℓ, 1 ≤ ℓ → ωs ℓ ∈ Set.Ioc (0 : ℝ) 1)
+    {ν : Kernel α ℝ} [IsMarkovKernel ν] (hν : ν ∈ unitBandits α)
     {a : α} {ms Δ κ ε δ D' B_ε C₁ : ℝ} {ℓ₄ L : ℕ}
     (hε0 : 0 < ε) (hδ1 : δ < 1) (hκ0 : 0 ≤ κ) (hΔ0 : 0 < Δ) (hC₁0 : 0 ≤ C₁)
     (hD'_pos : 0 < D') (hD'_B : D' ≤ B_ε) (hC₁_bd : (1 + ε) / D' ≤ 1 / Δ + C₁ * ε)
     (hℓ₄2 : 2 ≤ ℓ₄) (hℓ₄L : ℓ₄ ≤ L)
     (bad Eamb : ℕ → Set (ℕ → Round Unit α ℝ))
     (hrp : ∀ j, ℓ₄ ≤ j → g.ratio (j - 1) ^ 2 ≤ 2)
-    (hωr : ∀ j, ℓ₄ ≤ j → (1 + g.hyOmega (j - 1)) * g.ratio (j - 1) ^ 2 ≤ 1 + ε)
+    (hωr : ∀ j, ℓ₄ ≤ j → (1 + ωs (j - 1)) * g.ratio (j - 1) ^ 2 ≤ 1 + ε)
  :
-    ∀ᵐ ω ∂(trajMeasure (hy w₀ β g : Algorithm Unit α ℝ) (Environment.bandit ν)),
+    ∀ᵐ ω ∂(trajMeasure (hyAlg w₀ β ωs g.hyTheta g.hyGamma g : Algorithm Unit α ℝ)
+        (Environment.bandit ν)),
       (∀ j, ℓ₄ ≤ j → ω ∉ bad j →
         a ≠ HY.leader w₀ (history IT.obs IT.action IT.feedback (g.t (j - 1)) ω) (g.t (j - 1)) ∧
         ENNReal.ofReal (ε ^ 2 / 8) ≤
@@ -580,9 +589,9 @@ private lemma hy_xone_ae_decomp [Nonempty α] (g : Grid (Fintype.card α))
       ∑ j ∈ Finset.Ioc ℓ₄ L, (if g.imedEnd g.hyTheta (j - 1) < g.t j ∧ ω ∈ Eamb (j - 1) then
           g.logEnd (j - 1) ^ β + (1 + (Fintype.card α : ℝ)) + 32 / ε ^ 2 * g.logEnd (j - 1)
           else 0) := by
-  filter_upwards [hyAlg_ae_pullCount_le_card_add_div w₀ β hw₀ g.hyOmega g.hyTheta g.hyGamma g hν,
-    hyAlg_ae_pullCount_le_max_of_le_imedKinf w₀ β hw₀ g.hyOmega g.hyTheta g.hyGamma g hν,
-    hyAlg_ae_one_le_pullCount w₀ β g.hyOmega g.hyTheta g.hyGamma g (Environment.bandit ν)]
+  filter_upwards [hyAlg_ae_pullCount_le_card_add_div w₀ β hw₀ ωs g.hyTheta g.hyGamma g hν,
+    hyAlg_ae_pullCount_le_max_of_le_imedKinf w₀ β hw₀ ωs g.hyTheta g.hyGamma g hν,
+    hyAlg_ae_one_le_pullCount w₀ β ωs g.hyTheta g.hyGamma g (Environment.bandit ν)]
     with ω hpulls2 hpulls3 hN1 hnb hrej
   set N : ℕ → ℕ := fun j ↦ pullCount IT.action a (g.t j) ω
   have hNmono : Monotone N := fun i j hij ↦ pullCount_mono _ (g.strictMono.monotone hij) _
@@ -637,7 +646,7 @@ private lemma hy_xone_ae_decomp [Nonempty α] (g : Grid (Fintype.card α))
       rw [Nat.cast_sub (g.strictMono.monotone (Nat.sub_le j 1))] at h; linarith)
     (fun j hj1 hj2 ⟨hnb', hp, hB⟩ hpull ↦ by
       obtain ⟨hneL, -, hK1, -, -⟩ := hnb j (by omega) hnb'
-      have hp' := hpulls2 (j - 1) (by omega) (g.hyOmega_mem _).1.le a hneL _ hD'_pos
+      have hp' := hpulls2 (j - 1) (by omega) (hωs _ (by omega)).1.le a hneL _ hD'_pos
         (((ENNReal.ofReal_le_ofReal hD'_B).trans hB).trans hK1)
         (by rw [show j - 1 + 1 = j by omega, ite_eq_right (by omega)]
             exact hp.imp_right (hrej (j - 1) (by omega)))
@@ -645,11 +654,11 @@ private lemma hy_xone_ae_decomp [Nonempty α] (g : Grid (Fintype.card α))
          ⟨k, hk1, by rwa [show j - 1 + 1 = j by omega], hAk⟩)
       rw [show j - 1 + 1 = j by omega] at hp'
       exact le_add_div_add_mul_of_le_add_div hp' hD'_pos le_rfl
-        (mul_nonneg (by linarith [(g.hyOmega_mem (j - 1)).1]) (sq_nonneg _)) (hωr j (by omega))
+        (mul_nonneg (by linarith [(hωs (j - 1) (by omega)).1]) (sq_nonneg _)) (hωr j (by omega))
         (g.logEnd_nonneg j) (g.logEnd_monotone hj2) hC₁_bd)
     (fun j hj1 _ ⟨hnb', hp, hlt⟩ hpull ↦ by
       obtain ⟨hneL, hD8, hK1, -, hlog⟩ := hnb j (by omega) hnb'
-      have hp' := hpulls2 (j - 1) (by omega) (g.hyOmega_mem _).1.le a hneL (ε ^ 2 / 8)
+      have hp' := hpulls2 (j - 1) (by omega) (hωs _ (by omega)).1.le a hneL (ε ^ 2 / 8)
         (by positivity) (hD8.trans hK1)
         (by rw [show j - 1 + 1 = j by omega, ite_eq_right (by omega)]
             exact hp.imp_right (hrej (j - 1) (by omega)))
@@ -659,7 +668,7 @@ private lemma hy_xone_ae_decomp [Nonempty α] (g : Grid (Fintype.card α))
       have h16 : (N j : ℝ) ≤ (Fintype.card α : ℝ) + 16 * 2 * g.logEnd j / ε ^ 2 := by
         refine hp'.trans ?_
         have hnum := mul_le_mul_of_nonneg_right (mul_le_mul
-          (show 1 + g.hyOmega (j - 1) ≤ 2 by linarith [(g.hyOmega_mem (j - 1)).2])
+          (show 1 + ωs (j - 1) ≤ 2 by linarith [(hωs (j - 1) (by omega)).2])
           (hrp j (by omega)) (sq_nonneg _) (by norm_num)) (g.logEnd_nonneg j)
         linarith [div_le_div_of_nonneg_right hnum (show (0 : ℝ) ≤ ε ^ 2 / 8 by positivity),
           show (2 * 2 * g.logEnd j) / (ε ^ 2 / 8) = 16 * 2 * g.logEnd j / ε ^ 2 by ring]
@@ -781,38 +790,51 @@ private lemma integral_le_of_ae_decomp_xone {Ω : Type*} [MeasurableSpace Ω] {P
 /-! ### Step 6: Proposition `prop:fixedC` and the `limsup` bound for `x = 1` -/
 
 open scoped Classical in
-/-- [INC-P000, Proposition `prop:fixedC` and Theorem `thm:upper`, upper bound for `x = 1`] On a
-grid with `x_ℓ → 1`, for every `w₀ ≥ 0`, `β ≥ 2`, every instance `ν ∈ 𝒫` and every sub-optimal arm
-`a`, HY with the default parameters satisfies
-`limsup_ℓ E_ν[N_a(t_ℓ)] / log t_ℓ ≤ 1 / 𝒦_inf(ν_a, m⋆)`. By `eventually_div_lt_of_forall_le_add`,
-it suffices that for every `ε ∈ (0, ε₀]` there is `R` with
-`E_ν[N_a(t_L)] ≤ (1/Δ) L_L + C₁ ε L_L + R` for every `L` (Proposition `prop:fixedC`). -/
-lemma hy_eventually_div_logEnd_lt_of_eq_one [Nonempty α]
+/-- [INC-P000, Proposition `prop:fixedC`] On a grid with `x_ℓ → 1`, for every `w₀ ≥ 0`, `β ≥ 2`,
+margins `ω_ℓ ∈ (0, 1]` (`ℓ ≥ 1`) with `ω_ℓ → 0`, every instance `ν ∈ 𝒫` and every sub-optimal arm
+`a`, HY with these margins and the default `ϑ`, `γ`, given the constants `a'` (an optimal arm),
+`θ`, `m₂`, `η₀`, `δ` of `lem:constC` and an accuracy `ε` satisfying the inequalities of
+`lem:constC`(c)–(d), has `R` with `E_ν[N_a(t_L)] ≤ (1/𝒦) L_L + C₁ ε L_L + R` for every `L`, where
+`𝒦 = 𝒦_inf(ν_a, m⋆)`, `C₁ = 2/𝒦 + 4c⋆/𝒦²` and `c⋆ = (2 - m⋆)/(1 - m⋆)`. -/
+lemma hyAlg_exists_integral_pullCount_le_of_eq_one [Nonempty α]
     (g : Grid (Fintype.card α)) (hg : Tendsto g.ratio atTop (𝓝 1))
-    {w₀ β : ℝ} (hw₀ : 0 ≤ w₀) (hβ : 2 ≤ β)
+    {w₀ β : ℝ} (hw₀ : 0 ≤ w₀) (hβ : 2 ≤ β) {ωs : ℕ → ℝ}
+    (hωs : ∀ ℓ, 1 ≤ ℓ → ωs ℓ ∈ Set.Ioc (0 : ℝ) 1) (hωs_lim : Tendsto ωs atTop (𝓝 0))
     {ν : Kernel α ℝ} [IsMarkovKernel ν] (hν : ν ∈ unitBandits α)
-    {a : α} (ha : 0 < Bandits.gap ν a)
-    {c : ℝ} (hc : 1 / (dInf unitLaws (ν a) (⨆ b, ∫ y, id y ∂(ν b))).toReal < c) :
-    ∀ᶠ ℓ in atTop, (∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
-      ∂(trajMeasure (hy w₀ β g : Algorithm Unit α ℝ) (Environment.bandit ν))) /
-        Real.log (g.t ℓ) < c := by
+    {a a' : α} (ha : 0 < Bandits.gap ν a)
+    {ms Δ cs θ m₂ η₀ δ ε : ℝ} (hms : ms = ⨆ b, ∫ y, id y ∂(ν b))
+    (hΔ : Δ = (dInf unitLaws (ν a) ms).toReal) (hcs : cs = (2 - ms) / (1 - ms))
+    (ha' : (∫ y, id y ∂(ν a')) = ms) (hm₂0 : 0 ≤ m₂)
+    (hm₂_le : ∀ c, (∫ y, id y ∂(ν c)) < ms → (∫ y, id y ∂(ν c)) ≤ m₂)
+    (hη₀0 : 0 < η₀) (hδ0 : 0 < δ) (hδ12 : δ < 1 / 12)
+    (hδprod : 1 - 3 * δ ≤ (1 - δ) * (1 - 2 * δ))
+    (hηδ4 : 1 + η₀ ≤ (1 + 2 * η₀) * (1 - 4 * δ)) (hηδ2 : 1 + η₀ ≤ (1 + 2 * η₀) * (1 - 2 * δ))
+    (hθ0 : 0 ≤ θ) (hε0 : 0 < ε) (hε1 : ε < 1) (h2εms : 2 * ε < ms) (hmsε : ms + ε < 1)
+    (hm₂ε : m₂ + ε < ms - 2 * ε) (hmaε : (∫ y, id y ∂(ν a)) + ε < ms - 3 * ε)
+    (hεΔ : ε ≤ Δ / (4 * cs)) (hηr : 2 * η₀ * (m₂ + ε) ≤ ms - (m₂ + ε))
+    (hΦ : Real.exp (2 * η₀ * Real.log (1 / (1 - (ms + ε)))) *
+      ∫ y, Real.exp (θ * (y - (ms - 3 * ε))) ∂(ν a) ≤ 1)
+    (hΨ : Real.exp (2 * η₀ * Real.log (1 / (1 - (ms + ε)))) *
+      ∫ y, (1 - y) * Real.exp (θ * (y - (ms - 3 * ε))) ∂(ν a) ≤ 1 - (ms + ε)) :
+    ∃ R : ℝ, ∀ L, ∫ ω, (pullCount IT.action a (g.t L) ω : ℝ)
+        ∂(trajMeasure (hyAlg w₀ β ωs g.hyTheta g.hyGamma g : Algorithm Unit α ℝ)
+          (Environment.bandit ν)) ≤
+      1 / Δ * g.logEnd L + (2 / Δ + 4 * cs / Δ ^ 2) * ε * g.logEnd L + R := by
+  subst hms hΔ hcs
   set ms := ⨆ b, ∫ y, id y ∂(ν b)
   set Δ := (dInf unitLaws (ν a) ms).toReal
   set cs := (2 - ms) / (1 - ms)
   set C₁ := 2 / Δ + 4 * cs / Δ ^ 2
-  set P := trajMeasure (hy w₀ β g : Algorithm Unit α ℝ) (Environment.bandit ν)
-  obtain ⟨a', θ, m₂, ε₀, η₀, δ, ha', hΔ0, hcs0, hm₂0, hε₀0, hε₀_half, hη₀0, hδ0, hδ12, hm₂_le,
-    hδprod, hηδ4, hηδ2, -, hθ0, hconst⟩ := exists_hy_xone_constants hν ha
+  set P := trajMeasure (hyAlg w₀ β ωs g.hyTheta g.hyGamma g : Algorithm Unit α ℝ)
+    (Environment.bandit ν)
   have hma_lt : (∫ y, id y ∂(ν a)) < ms := sub_pos.mp ha
   have hms0 : 0 < ms := lt_of_le_of_lt (integral_id_mem_Icc_of_mem_unitLaws (hν.1 a)).1 hma_lt
   have hms1 : ms < 1 := hν.2
+  have hcs0 : 0 < cs := div_pos (by linarith) (by linarith)
+  obtain ⟨hΔpos, hΔlow, -, hΔfin⟩ := Incognita.P006.kinf_bounds_of_gap_pos hν ha
+  have hΔ0 : 0 < Δ := ENNReal.toReal_pos (hΔpos.trans_le hΔlow).ne' hΔfin
   have hC₁0 : 0 ≤ C₁ := by positivity
   obtain ⟨lW', hlW'⟩ := eventually_atTop.mp (g.eventually_mul_t_le_imedEnd_sub (Fintype.card α))
-  refine eventually_div_lt_of_forall_le_add (A := 1 / Δ) (C := C₁) g.tendsto_logEnd_atTop hC₁0
-    hε₀0 (fun ε hε0 hεle ↦ ?_) c hc
-  obtain ⟨h2ε1, h2εms, hm₂ε, hmaε, hεΔ, hηr, hΦ, hΨ⟩ := hconst ε hε0 hεle
-  have hε1 : ε < 1 := by linarith
-  have hmsε : ms + ε < 1 := by linarith
   have hm₂1 : m₂ + ε < 1 := by linarith
   set κ := Real.log (1 / (1 - (ms + ε)))
   have hκ0 : 0 < κ := Real.log_pos (by rw [one_lt_div (by linarith)]; linarith)
@@ -829,7 +851,7 @@ lemma hy_eventually_div_logEnd_lt_of_eq_one [Nonempty α]
   have hM := (le_inv_pow_max_ceil_log_div_log hδ0 (by linarith)
     (by positivity : 0 < (1 + 2 * η₀) * κ / (2 * ε ^ 2))).2
   obtain ⟨L₀, hL₀⟩ := hyAlg_ae_le_card_filter_le_imedIndex_and_le_pullCount_leader w₀ β hw₀
-    g.hyOmega g.hyTheta g.hyGamma g hg hδ0 (by linarith) M (max 2 (lW' + 1)) (le_max_left _ _) hν
+    ωs g.hyTheta g.hyGamma g hg hδ0 (by linarith) M (max 2 (lW' + 1)) (le_max_left _ _) hν
     (fun ℓ hℓ ↦ Or.inr (hlW' ℓ (by omega)))
   set cζ := Δ * (1 - ms) / 64
   set c₂ := (1 - δ) / (κ + 1)
@@ -867,12 +889,13 @@ lemma hy_eventually_div_logEnd_lt_of_eq_one [Nonempty α]
   have hcζ0 : 0 < cζ := by positivity
   have hc₂0 : 0 < c₂ := div_pos h1δ (by linarith)
   obtain ⟨ℓ₄, hℓ₄⟩ := eventually_atTop.mp ((((eventually_ge_atTop (max 2 L₀)).and
-    (eventually_hy_xone_rank g hg w₀ β hβ (η₀ := η₀) hms0 hms1 hmsε hΔ0 hε0 hδ0 hδ12 rfl rfl
+    (eventually_hy_xone_rank g hg w₀ β hβ hωs_lim (η₀ := η₀) hms0 hms1 hmsε hΔ0 hε0 hδ0 hδ12 rfl rfl
       rfl)).and (g.eventually_measure_exists_mem_le_pullCount_abs_sub_gt_le hg (β := β)
-      (by linarith) (alg := (hy w₀ β g : Algorithm Unit α ℝ)) hν
+      (by linarith) (alg := (hyAlg w₀ β ωs g.hyTheta g.hyGamma g : Algorithm Unit α ℝ)) hν
       (fun ℓ ↦ ({g.t (ℓ - 1), g.t ℓ} : Set ℕ)) hcζ0)).and
     (g.eventually_measure_exists_mem_le_pullCount_pseudoKinf_lt_or_lt_le
-      (alg := (hy w₀ β g : Algorithm Unit α ℝ)) hν (fun ℓ ↦ ({g.t (ℓ - 1), g.t ℓ} : Finset ℕ)) a
+      (alg := (hyAlg w₀ β ωs g.hyTheta g.hyGamma g : Algorithm Unit α ℝ)) hν
+      (fun ℓ ↦ ({g.t (ℓ - 1), g.t ℓ} : Finset ℕ)) a
       (μ := ms) (u := fun ℓ ↦ c₂ * g.logEnd ℓ) hΔ0 hms0.le hms1 hc₂0
       (Eventually.of_forall fun _ ↦ le_rfl) rfl rfl rfl rfl))
   have hℓ₄2 : 2 ≤ ℓ₄ := (le_max_left _ _).trans (hℓ₄ ℓ₄ le_rfl).1.1.1
@@ -925,11 +948,11 @@ lemma hy_eventually_div_logEnd_lt_of_eq_one [Nonempty α]
     obtain ⟨-, -, -, hy1, hy2, hy3, hy4, -⟩ := hrank j hj
     have hu1 := (mul_div_two_mul_sq_bounds hδ0 (by linarith) hη₀0 hε0 hε1 hκ0 hw₀ hM hηδ2
       hy1 hy2 hy3 hy4).1
-    refine (measure_bad_xone_le (alg := (hy w₀ β g : Algorithm Unit α ℝ)) hν g ha' hm₂0 hm₂1
+    refine (measure_bad_xone_le (alg := (hyAlg w₀ β ωs g.hyTheta g.hyGamma g : Algorithm Unit α ℝ))
+      hν g ha' hm₂0 hm₂1
       hmsε hms0 hθ0 hε0 hη₀0 hδ12 hηδ4 hηr hΦ hΨ le_rfl hκle (by omega) hu1).trans_eq
       (congrArg ENNReal.ofReal (by dsimp only [P₀, P₁, P₂, C₀', u]; ring))
-  refine ⟨(g.t ℓ₄ : ℝ) + (Fintype.card α : ℝ) + Cpi + C_ε * (1 / ρ_ε ^ 2) + C₄,
-    Eventually.of_forall fun L ↦ ?_⟩
+  refine ⟨(g.t ℓ₄ : ℝ) + (Fintype.card α : ℝ) + Cpi + C_ε * (1 / ρ_ε ^ 2) + C₄, fun L ↦ ?_⟩
   rcases lt_or_ge L ℓ₄ with hLlt | hLge
   · have h1 : ∫ ω, (pullCount IT.action a (g.t L) ω : ℝ) ∂P ≤ g.t L :=
       (integral_mono (integrable_pullCount IT.measurable_action a (g.t L))
@@ -1036,9 +1059,10 @@ lemma hy_eventually_div_logEnd_lt_of_eq_one [Nonempty α]
     simp only [g_O_real, ENNReal.ofReal_mul hC_ε0]
     rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     exact mul_le_mul_of_nonneg_left (lintegral_sum_ite_pseudoKinf_lt_le
-      (alg := (hy w₀ β g : Algorithm Unit α ℝ)) hν g a (by linarith only [h2εms, hms1, hε0])
+      (alg := (hyAlg w₀ β ωs g.hyTheta g.hyGamma g : Algorithm Unit α ℝ)) hν g a
+      (by linarith only [h2εms, hms1, hε0])
       (by linarith only [h2εms, hms1, hε0]) hε0 hlam0 hlam1
-      ((hyAlg_ae_one_le_pullCount w₀ β g.hyOmega g.hyTheta g.hyGamma g
+      ((hyAlg_ae_one_le_pullCount w₀ β ωs g.hyTheta g.hyGamma g
         (Environment.bandit ν)).mono fun ω h ↦ h 1 le_rfl a) L) bot_le
   refine (integral_le_of_ae_decomp_xone (P := P)
     (X := fun ω ↦ (pullCount IT.action a (g.t L) ω : ℝ))
@@ -1056,11 +1080,11 @@ lemma hy_eventually_div_logEnd_lt_of_eq_one [Nonempty α]
     ?_ hbad_sum hamb_sum hO_int).trans
     (by linarith only [show g.logEnd L / Δ = 1 / Δ * g.logEnd L by ring])
   filter_upwards [hL₀,
-    hy_xone_ae_not_bad_step g hw₀ hν ha' hma_lt hm₂_le hε0 hε1 hη₀0 hδ0 hδ12 hδprod hηδ2
+    hy_xone_ae_not_bad_step g ωs hw₀ hν ha' hma_lt hm₂_le hε0 hε1 hη₀0 hδ0 hδ12 hδprod hηδ2
       hmsε hm₂ε hmaε hM hκle,
-    hy_xone_rej_step g hw₀ hβ hν hΔ0 hε0 hmsε hma_lt,
-    hy_xone_ae_decomp g hw₀ hν hε0 (by linarith : δ < 1) hκ0.le hΔ0 hC₁0 hD'_pos hD'_B hC₁_bd hℓ₄2
-      hLge bad Eamb (fun j hj ↦ (hrank j hj).2.2.2.2.2.2.2.1)
+    hy_xone_rej_step g ωs hw₀ hβ hν hΔ0 hε0 hmsε hma_lt,
+    hy_xone_ae_decomp g hw₀ hωs hν hε0 (by linarith : δ < 1) hκ0.le hΔ0 hC₁0 hD'_pos hD'_B hC₁_bd
+      hℓ₄2 hLge bad Eamb (fun j hj ↦ (hrank j hj).2.2.2.2.2.2.2.1)
       (fun j hj ↦ (hrank j hj).2.2.2.2.2.2.2.2.1)]
     with ω hSgo hnb_step hrej_step hdec
   have hnb (j : ℕ) (hj : ℓ₄ ≤ j) (hnot : ω ∉ bad j) := by
@@ -1086,5 +1110,35 @@ lemma hy_eventually_div_logEnd_lt_of_eq_one [Nonempty α]
         (fun c s hs hws ↦ not_lt.mp fun hlt ↦ hna (Or.inl (Or.inr ⟨c, s, hs, hws, hlt⟩)))
         (fun s hs hnl ↦ ⟨not_lt.mp fun hlt ↦ hna (Or.inr ⟨s, hs, hnl, Or.inl hlt⟩),
           not_lt.mp fun hlt ↦ hna (Or.inr ⟨s, hs, hnl, Or.inr hlt⟩)⟩))
+
+/-- [INC-P000, Proposition `prop:fixedC` and Theorem `thm:upper`, upper bound for `x = 1`] On a
+grid with `x_ℓ → 1`, for every `w₀ ≥ 0`, `β ≥ 2`, every instance `ν ∈ 𝒫` and every sub-optimal arm
+`a`, HY with the default parameters satisfies
+`limsup_ℓ E_ν[N_a(t_ℓ)] / log t_ℓ ≤ 1 / 𝒦_inf(ν_a, m⋆)`. By `eventually_div_lt_of_forall_le_add`,
+it suffices that for every `ε ∈ (0, ε₀]` there is `R` with
+`E_ν[N_a(t_L)] ≤ (1/Δ) L_L + C₁ ε L_L + R` for every `L` (Proposition `prop:fixedC`,
+`hyAlg_exists_integral_pullCount_le_of_eq_one`). -/
+lemma hy_eventually_div_logEnd_lt_of_eq_one [Nonempty α]
+    (g : Grid (Fintype.card α)) (hg : Tendsto g.ratio atTop (𝓝 1))
+    {w₀ β : ℝ} (hw₀ : 0 ≤ w₀) (hβ : 2 ≤ β)
+    {ν : Kernel α ℝ} [IsMarkovKernel ν] (hν : ν ∈ unitBandits α)
+    {a : α} (ha : 0 < Bandits.gap ν a)
+    {c : ℝ} (hc : 1 / (dInf unitLaws (ν a) (⨆ b, ∫ y, id y ∂(ν b))).toReal < c) :
+    ∀ᶠ ℓ in atTop, (∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
+      ∂(trajMeasure (hy w₀ β g : Algorithm Unit α ℝ) (Environment.bandit ν))) /
+        Real.log (g.t ℓ) < c := by
+  set ms := ⨆ b, ∫ y, id y ∂(ν b)
+  set Δ := (dInf unitLaws (ν a) ms).toReal
+  set cs := (2 - ms) / (1 - ms)
+  obtain ⟨a', θ, m₂, ε₀, η₀, δ, ha', hΔ0, hcs0, hm₂0, hε₀0, -, hη₀0, hδ0, hδ12, hm₂_le,
+    hδprod, hηδ4, hηδ2, -, hθ0, hconst⟩ := exists_hy_xone_constants hν ha
+  have hms1 : ms < 1 := hν.2
+  refine eventually_div_lt_of_forall_le_add (A := 1 / Δ) (C := 2 / Δ + 4 * cs / Δ ^ 2)
+    g.tendsto_logEnd_atTop (by positivity) hε₀0 (fun ε hε0 hεle ↦ ?_) c hc
+  obtain ⟨h2ε1, h2εms, hm₂ε, hmaε, hεΔ, hηr, hΦ, hΨ⟩ := hconst ε hε0 hεle
+  obtain ⟨R, hR⟩ := hyAlg_exists_integral_pullCount_le_of_eq_one g hg hw₀ hβ
+    (fun ℓ _ ↦ g.hyOmega_mem ℓ) g.tendsto_hyOmega hν ha rfl rfl rfl ha' hm₂0 hm₂_le hη₀0 hδ0
+    hδ12 hδprod hηδ4 hηδ2 hθ0 hε0 (by linarith) h2εms (by linarith) hm₂ε hmaε hεΔ hηr hΦ hΨ
+  exact ⟨R, Eventually.of_forall hR⟩
 
 end Incognita.BatchedBandits
