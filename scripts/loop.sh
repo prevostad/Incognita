@@ -585,13 +585,12 @@ mech_rebase() {  # pr H branch: 0 rebased and pushed, 1 needs an agent, 2 error,
     log "#$n: push of the rebase refused (the branch moved)"; return 2
   fi
   local copied=no
-  # Statuses follow the rebase only if every changed path has the same blob (D13).
-  if [ "$(diff_signature "$(repo_git merge-base origin/main "$h")" "$h")" = "$(diff_signature origin/main "$newh")" ] \
-      && load_sts "$h"; then
+  # Statuses follow the rebase only if the pull request adds and removes the same lines (D13).
+  if same_change "$h" "$newh" && load_sts "$h"; then
     local ctx state trusted desc
     while IFS=$'\t' read -r ctx state trusted desc; do
       [ "$trusted" = yes ] || continue
-      # The rubrics' statuses too: the pull request changes the same thing, blob for blob.
+      # The rubrics' statuses too: the pull request adds and removes the same lines.
       case "$ctx" in "Referee scope"|"Referee proofs"|"Incognita review"|"Incognita loop"|"Incognita rubric/"*) ;; *) continue ;; esac
       set_status_kept "$newh" "$ctx" "$state" "${desc%% copied-from=*} copied-from=${h:0:12}"; copied=yes
     done <<< "$STS_CUR"

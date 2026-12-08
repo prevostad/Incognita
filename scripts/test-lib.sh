@@ -826,6 +826,43 @@ pr2=$(git rev-parse HEAD)
 ok "diff_signature: the same after a rebase that moved root imports" '[ "$(diff_signature "$wbase" "$pr1")" = "$(diff_signature "$m3" "$pr2")" ]'
 git checkout -q -f -B sigre2 "$pr2"; echo q > papers/P001-sig/paper.tex; git commit -qam changed
 ok "diff_signature: differs when the paper changed" '[ "$(diff_signature "$wbase" "$pr1")" != "$(diff_signature "$m3" HEAD)" ]'
+# #232 (night of 2026-12-07): main adds a row of the same blueprint.md next to the pull request's
+# row, and an import; the pull request's own lines are unchanged, so its statuses follow (D13).
+git checkout -q -f -B s232base "$wbase"; mkdir -p papers/P001-s
+printf '| node | status |\n|---|---|\n| prop:four | frozen (b) |\n| prop:four | frozen (c) |\n' > papers/P001-s/blueprint.md
+git add -A; git commit -qm s232base; sb=$(git rev-parse HEAD)
+git checkout -q -f -B s232pr "$sb"; sed -i 's/frozen (b)/frozen (b), V not yet/' papers/P001-s/blueprint.md
+mkdir -p Incognita/P001s; echo 'theorem w : True := trivial' > Incognita/P001s/W.lean; echo 'public import Incognita.P001s.W' >> Incognita.lean
+git add -A; git commit -qm s232pr; sh1=$(git rev-parse HEAD)
+git checkout -q -f -B s232main "$sb"; sed -i 's/^| prop:four | frozen (c) |$/&\n| prop:four | proved (c) |/' papers/P001-s/blueprint.md
+echo 'public import Incognita.P001s.T' >> Incognita.lean; git add -A; git commit -qm s232main; sm=$(git rev-parse HEAD)
+git checkout -q -f -B s232re "$sh1"; GIT_EDITOR=true git rebase -q "$sm" >/dev/null 2>&1
+if [ -n "$(git diff --name-only --diff-filter=U)" ]; then resolve_imports "$INCOGNITA_REPO" Incognita.lean; git add Incognita.lean; GIT_EDITOR=true git rebase --continue >/dev/null 2>&1; fi
+sh2=$(git rev-parse HEAD)
+ok "diff_signature: rebase of #232 done, main's row and the pull request's row both there" 'grep -q "proved (c)" papers/P001-s/blueprint.md && grep -q "V not yet" papers/P001-s/blueprint.md && grep -q P001s.T Incognita.lean'
+ok "diff_signature: the same when main added a row next to the pull request's row (#232)" '[ "$(diff_signature "$sb" "$sh1")" = "$(diff_signature "$sm" "$sh2")" ]'
+git update-ref refs/remotes/origin/main "$sm"
+ok "same_change: the statuses of #232 follow its rebase" 'same_change "$sh1" "$sh2"'
+git checkout -q -f -B s232n1 "$sh2"; sed -i 's/V not yet/V not/' papers/P001-s/blueprint.md; git commit -qam n1
+ok "same_change: not when the pull request's own line changed" '! same_change "$sh1" HEAD'
+git checkout -q -f -B s232n2 "$sh2"; echo 'theorem v : True := trivial' >> Incognita/P001s/W.lean; git commit -qam n2
+ok "same_change: not when a line was added" '! same_change "$sh1" HEAD'
+git checkout -q -f -B s232n3 "$sh2"; git update-index --chmod=+x Incognita/P001s/W.lean; git commit -qm n3
+ok "same_change: not when a mode changed" '! same_change "$sh1" HEAD'
+git checkout -q -f -B s232n4 "$sh2"; git rm -q Incognita/P001s/W.lean; git commit -qm n4
+ok "same_change: not when a file was removed" '! same_change "$sh1" HEAD'
+# main made the same change as the pull request: its diff shrinks, the statuses do not follow.
+git checkout -q -f -B s232same "$sb"; sed -i 's/frozen (b)/frozen (b), V not yet/' papers/P001-s/blueprint.md; git commit -qam same; ss=$(git rev-parse HEAD)
+git checkout -q -f -B s232re2 "$sh1"; GIT_EDITOR=true git rebase -q "$ss" >/dev/null 2>&1 || git rebase --abort >/dev/null 2>&1
+git update-ref refs/remotes/origin/main "$ss"
+ok "same_change: not when main already made part of the change" '! same_change "$sh1" HEAD'
+# A binary file by its content, NUL bytes included.
+git checkout -q -f -B s232b1 "$sb"; printf 'a\0b' > bin.dat; git add -A; git commit -qm b1; b1=$(git rev-parse HEAD)
+git checkout -q -f -B s232b2 "$sb"; printf 'a\0\0b' > bin.dat; git add -A; git commit -qm b2; b2=$(git rev-parse HEAD)
+ok "diff_signature: two binary files that differ only by NUL bytes differ" '[ "$(diff_signature "$sb" "$b1")" != "$(diff_signature "$sb" "$b2")" ]'
+git update-ref -d refs/remotes/origin/main
+ok "same_change: no, without origin/main" '! same_change "$sh1" "$sh2"'
+git update-ref refs/remotes/origin/main "$wbase"
 git checkout -q -f "$wbase"
 
 # ---- proportionate rubric reviews (owner, 2026-11-19): lean_strip_comments, change_class
