@@ -85,7 +85,9 @@ public import Incognita.P001.IsLimitPolicyIff
 public import Incognita.P001.Likelihood
 public import Incognita.P001.Staircase
 public import Incognita.P001.Translate
+public import Incognita.P001.TwoArmCertificate
 public import Incognita.P001.TwoArmScheme
+public import Incognita.P001.TwoArmSemiconcave
 public import Incognita.P001.VitaliWeak
 public import Incognita.P001.Witnesses
 public import Incognita.P002.Criteria
