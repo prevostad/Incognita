@@ -1,0 +1,12 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P001.screen_survivors
+sha256 b1cde83434d447b14e9d0bbd93cd2d199809d11d15cc41fe0000244cae0f2346
+constant def Incognita.StochasticBandits.subGaussClass
+constant theorem Incognita.Statements.P001.screen_survivors
+constant def Incognita.StochasticBandits.ScreenCore.active
+constant def Incognita.StochasticBandits.ScreenCore.excess
+constant def Incognita.StochasticBandits.ScreenCore.radius
+constant def Incognita.StochasticBandits.ScreenCore.active._f
+constant def Incognita.StochasticBandits.ScreenCore.active.match_1
+constant theorem Incognita.StochasticBandits.ScreenCore.radius._proof_1

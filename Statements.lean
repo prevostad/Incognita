@@ -95,12 +95,16 @@ public import Statements.P001.local_gaussian_tendsto
 public import Statements.P001.lower_bound
 public import Statements.P001.realize_discrete
 public import Statements.P001.risk_continuous_affine
+public import Statements.P001.screen_cost
+public import Statements.P001.screen_deviation
+public import Statements.P001.screen_survivors
 public import Statements.P001.simulated_isLimitPolicy
 public import Statements.P001.skorokhod_embedding
 public import Statements.P001.staircase_properties
 public import Statements.P001.supRisk_semicontinuous
 public import Statements.P001.tendsto_minimaxRegret
 public import Statements.P001.timechange_errors
+public import Statements.P001.transfer_continuous
 public import Statements.P001.transfer_expFamily
 public import Statements.P001.transfer_perturbation
 public import Statements.P001.twoArm_certificate
@@ -115,6 +119,7 @@ public import Statements.P001.twoArm_tc_tail
 public import Statements.P001.upper_bound
 public import Statements.P001.usual_augmentation
 public import Statements.P001.values_attained
+public import Statements.P001.variance_estimate
 public import Statements.P001.vitali_weak
 public import Statements.P002.bernoulli_no_gain
 public import Statements.P002.constant_degenerate

@@ -1,0 +1,6 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P001.variance_estimate
+sha256 c3da79504246b0560789fba34fbf56151f7aa2aaf7d8f647fd6bc4bba441ee49
+constant def Incognita.StochasticBandits.subGaussClass
+constant theorem Incognita.Statements.P001.variance_estimate

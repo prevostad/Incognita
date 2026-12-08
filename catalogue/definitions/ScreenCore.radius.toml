@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.radius"
+module = "Incognita.StochasticBandits.ScreenCore"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The radius ρ_n = σ_p √((2/n)(A + 2 log(N/n))) of cycle n of the screening of Screen-Core."
+conventions = "Defined for every n : ℕ; the statements use 1 ≤ n ≤ N, where A + 2 log(N/n) ≥ A > 0."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screen_deviation_satisfiable", "Incognita.P001.screen_survivors_satisfiable", "Incognita.P001.screen_cost_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.varDrift"
+module = "Incognita.StochasticBandits.LimitGameVariance"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:u-batched"
+meaning = "The paths Y_k(s) = h_k s + √v_k y_k(s): Brownian motions with drifts h_k and variances v_k when the y_k are independent standard Brownian motions."
+conventions = "Defined for every v : α → ℝ (Real.sqrt); the statements take v ≥ 0. On [0,1], scaledDriftPath h b y is varDrift with drifts b·h and variances b."
+source = "[INC-P001, Definition def:u-batched]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.varDrift_one", "Incognita.StochasticBandits.LimitGame.scaledDriftPath_eq_varDrift"]
+exclusion = []
+non_vacuity = ["Incognita.P001.transfer_continuous_satisfiable"]
