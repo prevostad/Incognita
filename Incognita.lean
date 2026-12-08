@@ -84,6 +84,8 @@ public import Incognita.P001.FourMono
 public import Incognita.P001.Girsanov
 public import Incognita.P001.IsLimitPolicyIff
 public import Incognita.P001.Likelihood
+public import Incognita.P001.RiskContinuous
+public import Incognita.P001.RiskSemicontinuous
 public import Incognita.P001.Staircase
 public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmCertificate
