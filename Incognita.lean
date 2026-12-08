@@ -74,6 +74,7 @@ public import Incognita.P000.TwoBatchesTight
 public import Incognita.P000.UpperBound
 public import Incognita.P000.WaterLevel
 public import Incognita.P000.Witnesses
+public import Incognita.P001.ActTranslate
 public import Incognita.P001.Actions
 public import Incognita.P001.BoundsGaussian
 public import Incognita.P001.FourMono
@@ -81,6 +82,8 @@ public import Incognita.P001.Girsanov
 public import Incognita.P001.IsLimitPolicyIff
 public import Incognita.P001.Likelihood
 public import Incognita.P001.Staircase
+public import Incognita.P001.Translate
+public import Incognita.P001.TwoArmScheme
 public import Incognita.P001.VitaliWeak
 public import Incognita.P001.Witnesses
 public import Incognita.P002.Criteria
