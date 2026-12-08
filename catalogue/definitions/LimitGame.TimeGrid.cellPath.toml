@@ -1,0 +1,17 @@
+lean = "Incognita.StochasticBandits.LimitGame.TimeGrid.cellPath"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:g-disc"
+meaning = "The cell path c_i(s) = x(t_i + s (t_{i+1} - t_i)) - x(t_i) of a path x on cell [t_i, t_{i+1}]."
+conventions = "Cell index i : Fin g.m; Set.projIcc projects a convex combination of t_i and t_{i+1} into [0, 1]."
+source = "[INC-P001, Lemma lem:g-disc]"
+
+[checks]
+witness = []
+known_cases = [
+  "Incognita.StochasticBandits.LimitGame.TimeGrid.cellPath_zero",
+  "Incognita.StochasticBandits.LimitGame.TimeGrid.cellPath_one",
+]
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_cell_law_satisfiable"]

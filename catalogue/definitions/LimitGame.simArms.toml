@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.simArms"
+module = "Incognita.StochasticBandits.LimitGameSim"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:lowsim"
+meaning = "The arm sequence (A_1, …, A_T, k₀) of running an LML learner on the simulated reward array, with fallback arm k₀."
+conventions = "0-based Fin (T + 1) → α; runs alg in LML's Bandits.ArrayModel; k₀ is the paper's arm 1."
+source = "[INC-P001, Definition def:lowsim]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.simulated_isLimitPolicy_satisfiable"]

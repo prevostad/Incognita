@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.simObs"
+module = "Incognita.StochasticBandits.LimitGameSim"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:lowsim"
+meaning = "The simulated observation process X_k(t) = Y_k(τ_k(t)) of a simulated allocation τ."
+conventions = "In C(I, α → ℝ); Real.toNNReal makes the composition typecheck (τ_k ≥ 0)."
+source = "[INC-P001, Definition def:lowsim]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.simulated_isLimitPolicy_satisfiable"]

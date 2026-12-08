@@ -11,4 +11,7 @@ source = "[INC-P001, Lemma lem:staircase]"
 witness = []
 known_cases = ["Incognita.StochasticBandits.LimitGame.staircase_of_forall_eq_zero", "Incognita.StochasticBandits.LimitGame.staircase_of_lt", "Incognita.StochasticBandits.LimitGame.staircase_eq_singleArm", "Incognita.StochasticBandits.LimitGame.staircase_const_eq_singleArm"]
 exclusion = []
-non_vacuity = ["Incognita.P001.staircase_properties_satisfiable"]
+non_vacuity = [
+  "Incognita.P001.staircase_properties_satisfiable",
+  "Incognita.P001.simulated_isLimitPolicy_satisfiable",
+]

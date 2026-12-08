@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.scaledDriftPath"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:g-disc"
+meaning = "The path (b_k h_k s + √b_k y_k(s))_{s ∈ [0,1], k}, whose law for independent Brownian motions y_k is γ_h(b, ·)."
+conventions = "Defined for every b : α → ℝ; statements apply it to b ≥ 0."
+source = "[INC-P001, Lemma lem:g-disc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.scaledDriftPath_zero"]
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_cell_law_satisfiable"]

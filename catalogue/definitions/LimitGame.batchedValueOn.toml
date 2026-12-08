@@ -11,4 +11,8 @@ source = "[INC-P001, Definition def:batched]"
 witness = []
 known_cases = []
 exclusion = []
-non_vacuity = ["Incognita.P001.batched_continuous_values_satisfiable"]
+non_vacuity = [
+  "Incognita.P001.batched_continuous_values_satisfiable",
+  "Incognita.P001.four_batched_satisfiable",
+  "Incognita.P001.local_gaussian_lower_batched_satisfiable",
+]

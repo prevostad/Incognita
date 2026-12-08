@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.simLaw"
+module = "Incognita.StochasticBandits.LimitGameSim"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:lowsim"
+meaning = "The simulated limit policy Q, the law of (X, τ) under ℙ_0."
+conventions = "Defined as P.map (simRun …) on a strong model."
+source = "[INC-P001, Definition def:lowsim]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.simulated_isLimitPolicy_satisfiable"]

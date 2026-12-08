@@ -1,0 +1,38 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P001.simulated_isLimitPolicy
+sha256 6f4e7d01aa9612f1de5e0afe4c7d755f02a6b86b0d505276195f9be68d5ad815
+constant theorem Incognita.Statements.P001.simulated_isLimitPolicy
+constant inductive Incognita.StochasticBandits.LimitGame.IsLimitPolicy
+constant inductive Incognita.StochasticBandits.LimitGame.IsStrongModel
+constant def Incognita.StochasticBandits.LimitGame.Omega
+constant def Incognita.StochasticBandits.LimitGame.allocations
+constant def Incognita.StochasticBandits.LimitGame.armFiltration
+constant def Incognita.StochasticBandits.LimitGame.filtration
+constant def Incognita.StochasticBandits.LimitGame.likelihood
+constant def Incognita.StochasticBandits.LimitGame.loss
+constant def Incognita.StochasticBandits.LimitGame.risk
+constant def Incognita.StochasticBandits.LimitGame.simAlloc
+constant def Incognita.StochasticBandits.LimitGame.simArms
+constant def Incognita.StochasticBandits.LimitGame.simLaw
+constant def Incognita.StochasticBandits.LimitGame.simLengths
+constant def Incognita.StochasticBandits.LimitGame.simObs
+constant def Incognita.StochasticBandits.LimitGame.simReward
+constant def Incognita.StochasticBandits.LimitGame.simRun
+constant def Incognita.StochasticBandits.LimitGame.singleArm
+constant def Incognita.StochasticBandits.LimitGame.staircase
+constant constructor Incognita.StochasticBandits.LimitGame.IsLimitPolicy.mk
+constant theorem Incognita.StochasticBandits.LimitGame.IsStrongModel.measurable_U
+constant theorem Incognita.StochasticBandits.LimitGame.IsStrongModel.measurable_Y
+constant constructor Incognita.StochasticBandits.LimitGame.IsStrongModel.mk
+constant theorem Incognita.StochasticBandits.LimitGame.armFiltration._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.armFiltration._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.armFiltration._proof_3
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_3
+constant theorem Incognita.StochasticBandits.LimitGame.likelihood._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.simAlloc._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.simObs._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.singleArm._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.staircase._proof_1

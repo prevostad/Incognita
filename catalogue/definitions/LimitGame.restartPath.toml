@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.restartPath"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:g-disc"
+meaning = "The path s ↦ y(a + s) - y(a), y restarted at time a (the paper's Y^(i)_k for a = τ_k(t_i))."
+conventions = "Time in ℝ≥0; defined for every continuous path y : C(ℝ≥0, ℝ)."
+source = "[INC-P001, Lemma lem:g-disc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.restartPath_zero"]
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_cell_law_satisfiable"]

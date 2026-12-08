@@ -39,6 +39,9 @@ law of `(U, Y)`, so it is the same on every strong model.
   with continuous rules (the discrete policies with continuous rules of `def:g-pol`(c) appear in
   no statement of the paper).
 * `batchedValueOn α P U Y H`: `V^♭(H)`.
+* `restartPath`, `TimeGrid.cellPath`, `scaledDriftPath`: the restarted arm paths `Y^{(i)}_k`,
+  the cell path `c_i`, and the scaled paths whose law is `γ_h(b, ·)` [INC-P001, Lemma
+  `lem:g-disc`].
 -/
 
 @[expose] public section
@@ -82,6 +85,14 @@ noncomputable def uniform (n : ℕ) (hn : 0 < n) : TimeGrid where
   strictMono i j hij := by
     change (i : ℝ) / n < (j : ℝ) / n
     exact div_lt_div_of_pos_right (by exact_mod_cast hij) (Nat.cast_pos.mpr hn)
+
+/-- The **cell path** `c_i = (x(t_i + s (t_{i+1} - t_i)) - x(t_i))_{s ∈ [0, 1]}` of a path `x` on
+the cell `[t_i, t_{i+1}]` of a grid [INC-P001, Lemma `lem:g-disc`]. The argument lies in `[0, 1]`
+since it is a convex combination of `t_i` and `t_{i+1}`; `Set.projIcc` only makes it typecheck. -/
+noncomputable def cellPath {α : Type*} (i : Fin g.m) (x : C(I, α → ℝ)) : C(I, α → ℝ) :=
+  ⟨fun s ↦ x (Set.projIcc 0 1 zero_le_one
+      ((g.t i.castSucc : ℝ) + s * ((g.t i.succ : ℝ) - g.t i.castSucc))) - x (g.t i.castSucc),
+    by fun_prop⟩
 
 end TimeGrid
 
@@ -216,5 +227,21 @@ variable [DecidableEq α]
 noncomputable def batchedValueOn {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (U : Ω → ℝ)
     (Y : Ω → α → C(ℝ≥0, ℝ)) (H : Set (α → ℝ)) : ℝ≥0∞ :=
   ⨅ (π : DiscretePolicy α) (_ : π.IsBatched), ⨆ h ∈ H, π.risk P U Y h
+
+omit [Fintype α] [DecidableEq α] in
+/-- The path `s ↦ y(a + s) - y(a)`, `y` restarted at the time `a` (the paper's `Y^{(i)}_k` for
+`a = τ_k(t_i)`) [INC-P001, Lemma `lem:g-disc`]. -/
+def restartPath (a : ℝ≥0) (y : C(ℝ≥0, ℝ)) : C(ℝ≥0, ℝ) :=
+  ⟨fun s ↦ y (a + s) - y a, by fun_prop⟩
+
+omit [Fintype α] [DecidableEq α] in
+/-- The path `(b_k h_k s + √b_k y_k(s))_{s ∈ [0, 1], k ∈ α}`: when the `y_k` are independent
+standard Brownian motions, its law is the paper's `γ_h(b, ·)` [INC-P001, Lemma `lem:g-disc`]. -/
+noncomputable def scaledDriftPath {α : Type*} (h b : α → ℝ) (y : α → C(ℝ≥0, ℝ)) : C(I, α → ℝ) :=
+  ⟨fun s k ↦ b k * h k * s + √(b k) * y k ⟨s, s.2.1⟩, by
+    refine continuous_pi fun k ↦ ?_
+    have : Continuous fun s : I ↦ (⟨s, s.2.1⟩ : ℝ≥0) := by fun_prop
+    exact (continuous_const.mul continuous_subtype_val).add
+      (continuous_const.mul ((y k).continuous.comp this))⟩
 
 end Incognita.StochasticBandits.LimitGame

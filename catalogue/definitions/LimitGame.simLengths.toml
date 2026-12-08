@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.simLengths"
+module = "Incognita.StochasticBandits.LimitGameSim"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:lowsim"
+meaning = "The simulated round lengths ℓ_n = ϱ^k_{N_k(n)+1} - ϱ^k_{N_k(n)} for k = A_{n+1}, 0 ≤ n < T."
+conventions = "0-based Fin T → ℝ; uses WithTop.untopD 0 on the marks (exact on the finite-marks event F)."
+source = "[INC-P001, Definition def:lowsim]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.simulated_isLimitPolicy_satisfiable"]
