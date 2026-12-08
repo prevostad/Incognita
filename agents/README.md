@@ -267,9 +267,9 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    failure may come from the old base); a PR rebased in a pass gets no task until its new CI;
    conflicts on root import files are resolved by the sorted union of their import lines; any other
    conflict goes to `fix-pr`. Statuses are copied to the new head only if the pull request changes
-   the same thing (`diff_signature`; the rubrics' statuses too): every changed path has the same blob, except the root import
-   files (the same import lines added and removed) and `literature/` (the same lines added and
-   removed), which other pull requests change too.
+   the same thing (`same_change`; the rubrics' statuses too): it adds and removes the same lines,
+   file by file; main may change the rest of a file it touches, as any other file, and the CI of
+   the rebased head judges the whole.
 6. **One agent task**, the first available after the filters (target not busy in an open PR, fewer
    than `INCOGNITA_MAX_FAILS` failures tonight for this role and target, not parked, not waiting
    after sessions without a commit (`INCOGNITA_NOCOMMIT_AFTER`), enough time before the deadline),

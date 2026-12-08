@@ -1712,30 +1712,26 @@ resolve_imports() {
   } > "$wt/$f"
 }
 # diff_signature <base> <head>: what a pull request changes, for comparing it before and after a
-# mechanical rebase (statuses follow only if it is the same): "mode blob status path" of every
-# changed path, sorted; for the root import files and literature/ (files that every pull request
-# appends to, so their blobs change with main), the sorted lines the pull request adds and removes
-# instead of the blob.
+# mechanical rebase (D13): a hash of the lines it adds and removes, file by file and in order (git
+# diff -U0 without its `index` and `@@` lines, which carry the blobs and the line numbers). Main may
+# change the rest of a file the pull request touches, as it may change any other file: the reviewers
+# judge the pull request's diff, and the CI of the rebased head judges the whole. git places the
+# lines; a signature that differs (git shrank or realigned the diff) only costs a review. --text: a
+# binary file by its content, hashed whole (sed and hash-object keep NUL bytes). The root import
+# files need no case of their own: they are sorted (`mk_all --check` in CI), so the sorted union
+# written by resolve_imports adds the pull request's import lines unchanged.
 diff_signature() {
-  local f
-  repo_git diff --raw --no-renames --no-abbrev "$1" "$2" \
-    | awk -F'\t' '{ split($1, m, " "); print m[2], m[4], m[5], $2 }' \
-    | while read -r mode blob st path; do
-        case " $ROOT_FILES " in
-          *" $path "*) printf '%s %s lines %s\n' "$mode" "$st" "$path" ;;
-          *) case "$path" in
-               literature/*) printf '%s %s lines %s\n' "$mode" "$st" "$path" ;;
-               *) printf '%s %s %s %s\n' "$mode" "$blob" "$st" "$path" ;;
-             esac ;;
-        esac
-      done | LC_ALL=C sort
-  # Root files: the import lines added and removed, as sets (their order is the mechanical rebase's).
-  for f in $ROOT_FILES; do
-    LC_ALL=C comm -3 <(repo_git show "$1:$f" 2>/dev/null | grep -E '^(public )?import ' | LC_ALL=C sort -u) \
-      <(repo_git show "$2:$f" 2>/dev/null | grep -E '^(public )?import ' | LC_ALL=C sort -u) | sed "s#^#$f: #"
-  done
-  repo_git diff --no-renames -U0 "$1" "$2" -- literature | grep -E '^([+-]|diff )' | grep -vE '^(\+\+\+|---) ' \
-    | awk '/^diff / { f = $NF; next } { print f ": " $0 }' | LC_ALL=C sort
+  repo_git diff --no-ext-diff --no-textconv --no-renames --no-color --text -U0 "$1" "$2" \
+    | LC_ALL=C sed -E '/^(index |@@ )/d' | repo_git hash-object --stdin
+}
+# same_change <head> <new head>: the pull request at <new head>, rebased by mech_rebase, changes the
+# same thing as at <head> (D13: its statuses follow it): each compared with its merge-base with
+# origin/main.
+same_change() {
+  local a b sa sb
+  a=$(repo_git merge-base origin/main "$1") && b=$(repo_git merge-base origin/main "$2") || return 1
+  sa=$(diff_signature "$a" "$1") && sb=$(diff_signature "$b" "$2") || return 1
+  [ "$sa" = "$sb" ]
 }
 
 # Merge categories (D15) of a path: papers literature proofs exploration statements directions
