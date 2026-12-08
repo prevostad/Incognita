@@ -20,8 +20,10 @@ on:
   schedule:
     - cron: '23 6 * * *'   # daily, after the night: every source of main, and a tool that moves
 
+# The event is in the group: a push cancels only an older push of the same ref, never the daily
+# cold build of main (nor the other way round).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
