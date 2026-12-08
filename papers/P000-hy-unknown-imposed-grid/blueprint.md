@@ -69,6 +69,11 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:countsA | frozen | Incognita.Statements.P000.counts_xsup | both claims; $\ell\ge\ell_1(\varepsilon,\varepsilon')$ unfolded (modelling decision 17) |
 | lem:goodA | frozen | Incognita.Statements.P000.good_batch_xsup | the three points; $D_\varepsilon$ a variable with its defining equation (modelling decision 17) |
 | lem:decompA | frozen | Incognita.Statements.P000.decomposition_xsup | (a) and (b); the indicators as `Set.indicator` of the events, $Y_j$ any upper bound of its terms (modelling decision 17) |
+| lem:probasA | frozen | Incognita.Statements.P000.bad_events_xsup | (a)–(c); the stacks are independent random variables on a probability space, the events those of `def:evA`; (b) for every rank with the property of $\ell_A$ (modelling decision 18) |
+| lem:sumsA | frozen | Incognita.Statements.P000.summable_costs_xsup | "$S_\varepsilon<\infty$", (a) at accuracies $\varepsilon_k\in(0,\bar\varepsilon]$ depending on $k$, (b); the series as partial sums (modelling decision 18) |
+| lem:tailA | frozen | Incognita.Statements.P000.tail_envelope_xsup | $C_{\mathrm T}<\infty$, $\bar T_A$ non-increasing, $T_A\le\bar T_A$ on $[1,\infty)$, and the bound for every $i\ge\ell_A+3$ and every $\varepsilon\in[\varepsilon_-(\log t_i)^{-1/4},\bar\varepsilon]$ (modelling decision 18) |
+| lem:stacks | frozen | Incognita.Statements.P000.stacks_realization | (i), (iii): an existential realization of every batched learner on independent stacks and an independent uniform randomization, with the law of the run, the measurability of the actions up to $t_{\ell+1}$ and the dependence of $\{N_a(t_\ell)=n\}$ (modelling decision 19) |
+| lem:stacks | frozen | Incognita.Statements.P000.stacks_hy_run | (ii): two runs of HY on the same stacks have the same actions, and at every batch end the empirical law and mean of the observed rewards of $c$ are those of the first $N_c(t_\ell)$ stack values (modelling decision 19) |
 | cite:honda2010asymptotically-primal | cited | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf | both directions, proved for every law on $[0,1]$ (see `lem:primal`, `flem:primal`), as the equality `dInf_unitLaws_eq_iSup_dual` and in the form: the dual formula is at most the primal one, and has $\varepsilon$-optimal $\lambda$ against it |
 | cite:garivier2019explore-dataprocessing | cited | (added by prove) | check first what LMLExplore's `InstanceDependentLowerBound` and `LaiRobbins` provide (roadmap, item F1) |
 | lem:primal | lemma | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf, Incognita.BatchedBandits.exists_isMaxOn_dual, Incognita.BatchedBandits.dual_variation, Incognita.BatchedBandits.exists_unitLaws_integral_id_eq_klDiv_le | the direction "primal $\le$ dual" for every law $P$ on $[0,1]$ and $\mu\in[0,1)$: every $\varepsilon>0$ has some $\lambda\in[0,\frac1{1-\mu})$ with $\E_P[\log(1-\lambda(X-\mu))]>\Kinf(P,\mu)-\varepsilon$ (`formalisation.tex`, `flem:primal`); the other direction, $\E_P[\log(1-\lambda(X-\mu))]\le\Kinf(P,\mu)$ for every $\lambda\ge0$ with $\lambda(1-\mu)<1$ (`ofReal_dual_le_dInf`, every level $\mu$); together: the primal $\Kinf$ of the frozen statements is the supremum of the dual formula (`dInf_unitLaws_eq_iSup_dual`) |
@@ -162,7 +167,9 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | flem:failA-sum | lemma (formalisation.tex) | Incognita.BatchedBandits.sum_batch_mul_measure_not_accurate_and_not_rejected_le | `lem:sumsA`(b) for these traces: the last sum of (eq:main2A), $\sum_\ell B_{\ell+1}\PP(\mathcal F_\ell)$, is bounded independently of the horizon |
 
 The satisfiability witnesses are in `Incognita/P000/Witnesses.lean`
-(`Incognita.P000.<name>_satisfiable`, one per frozen statement).
+(`Incognita.P000.<name>_satisfiable`, one per frozen statement), and, for the probabilities of
+the events on the stacks (modelling decision 18), in its continuation
+`Incognita/P000/WitnessesStacks.lean` (the first file is at the length limit of a file).
 
 ## Modelling decisions
 
@@ -499,6 +506,95 @@ The satisfiability witnesses are in `Incognita/P000/Witnesses.lean`
       $c$ (`Environment.ofSeq`), whose rewards are read on the stacks. A Bernoulli instance would
       not do: the empirical laws of $0/1$ stacks are not the laws of the arms, and the events
       $\mathcal L^c$, $\mathcal U^c$ compare their divergences.
+
+18. **Probabilities of the events on the stacks when $x>1$** (statements pull request,
+    2026-12-08): `lem:probasA`, `lem:sumsA`, `lem:tailA`, the lemmas of the appendix $x>1$ that
+    bound the probabilities of the events of `def:evA`.
+    - **Random stacks.** Definition `def:stacks`: "the variables $X_{c,k}$ are independent with
+      $X_{c,k}\sim\nu_c$". The stacks are random variables `X : α → ℕ → Ω → ℝ` on a probability
+      space `(Ω, P)` that is a parameter of the statement (as the i.i.d. sequences of decision 11),
+      indexed from $0$ (`X c k` is the paper's $X_{c,k+1}$), with
+      `iIndepFun (fun p : α × ℕ ↦ X p.1 p.2) P` (the whole family is independent, as the paper
+      says; the proofs only need the independence along each stack) and `HasLaw (X c k) (ν c) P`.
+      Their values lie in $[0,1]$ almost surely ($\nu\in\mathcal P$), which is all the paper's
+      probabilities use. An event $E$ of `def:evA`, a set of outcomes `α → ℕ → ℝ` (decision 17),
+      has the probability `P {ω | (fun c j ↦ X c j ω) ∈ E}` in `ℝ≥0∞` (for a set that would not be
+      measurable this is the outer measure, so the bound is not weakened), and the bounds are
+      `ENNReal.ofReal` of the paper's.
+    - **Setting and rank.** The standing assumptions of the appendix read by the rank $\ell_A$
+      ((R1)–(R3): $x_\ell\to x>1$, $\vartheta$, $\gamma$ in their ranges and tending to $0$,
+      $w_0\ge0$, $\beta\ge2$) are hypotheses; the margins $\omega_\ell$ are read neither by the
+      events nor by $\ell_A$, and are not assumed (decision 15). "$\ell\ge\ell_A$" is unfolded as in
+      decision 16. In `lem:probasA` only (b) reads $\ell_A$, so the rank `lA` and its property are
+      quantified inside (b); (a) and (c) hold for every $\ell\ge3$, as the paper says.
+      `lem:sumsA` and `lem:tailA` take `lA` with its property as hypotheses.
+    - **Constants.** $\bar\varepsilon$, $\eta_g$ with the tilts as in decision 15, $C_\eta$ a
+      variable with its defining equation (as in `constants_xsup`); in `lem:probasA`,
+      $R_\varepsilon$, $\rho_\varepsilon$, $n_\varepsilon$ are variables with their defining
+      equations ($n_\varepsilon$ a natural number, `Nat.ceil` of a positive number) and
+      $c_A(\varepsilon)$, $C_{LU}(\varepsilon)$ are written out. $S_\varepsilon$ (`lem:sumsA`) and
+      $C_{\mathrm T}$ (`lem:tailA`) are real suprema (`iSup` over `Set.Ici 0`, resp. `Set.Ici 1`),
+      and the paper's claims "$S_\varepsilon<\infty$", "$C_{\mathrm T}<\infty$" are `BddAbove` of
+      the values (a real supremum of an unbounded family would be a junk value). In `lem:tailA`
+      the accuracy $\varepsilon_-$, the constants $w$, $C_{\mathrm{AM}}$, $C_{\mathrm g}$, $C_R$,
+      $C_\rho$, $a_{\mathrm T}$, $b_{\mathrm T}$, $C_{\mathrm T}$ and the functions $T_A$,
+      $\bar T_A$ (on `ℝ`) are quantified in the conclusion with their defining equations.
+    - **Series.** The series of nonnegative terms (in `ℝ≥0∞`) of `lem:sumsA` are bounded through
+      their partial sums over `Finset.Ico lA L`, for every `L` (decision 11); $B_{i+1}$ is the
+      natural number `g.t (i + 1) - g.t i`, $U_k$ is `g.netSize β k`, and $\sigma_p(\theta)$ is
+      written out. In (a) the accuracies are a sequence `εs` with values in $(0,\bar\varepsilon]$
+      (the paper's parenthesis).
+    - **Witness** (`Incognita.P000.stacks_prob_xsup_satisfiable` in
+      `Incognita/P000/WitnessesStacks.lean`, one for the three statements, with aliases): the
+      setting of `run_xsup_satisfiable` (the grid $\mathsf D_2$, $w_0=1$, $\beta=2$, the default
+      $\vartheta$, $\gamma$, the Bernoulli example instance with $\Delta=\frac15$, tilts of
+      `lem:theta`, a rank `lA`), the accuracy $\varepsilon=\bar\varepsilon>0$, and the stacks
+      `fun c k ω ↦ ω (c, k)` under `Measure.infinitePi (fun p ↦ ν p.1)` on `α × ℕ → ℝ`
+      (`iid_stacks`: independent, `X c k ∼ ν c`). The other quantities are given by their defining
+      equations.
+
+19. **The reward stacks, `lem:stacks`** (statements pull request, 2026-12-08). The lemma is the
+    paper's licence to compute on stacks; it is frozen in two statements.
+    - **(i), (iii): a realization** (`stacks_realization`). "We may assume that the bandit is built
+      from the stacks" and "every batched learner can be realized on the stacks and on an
+      independent internal randomization $U$ … so that" are existence claims: for every grid,
+      every batched learner (Definition `def:learner`: the paper's learners are batched, so (i) is
+      stated for them too) and every $\nu\in\mathcal P$, there are a probability space
+      (`Ω : Type`), independent uniform variables `U n` on `unitInterval` (law `volume`), stacks
+      `X c k` (independent as a family indexed by `α × ℕ`, `X c k ∼ ν c`, values in $[0,1]$),
+      independent of `U`, and actions `A n`, such that the reward of the round $n$ is
+      `X (A n) (pullCount A (A n) n)` (the $k$-th pull of $c$ receives $X_{c,k}$, indices from
+      $0$) and the process $n\mapsto(A_n,R_n)$ has the law of `(IT.action n, IT.feedback n)` under
+      `trajMeasure alg (Environment.bandit ν)` (hence the counts have the law of the original
+      run). The paper's "$U$ uniform on $[0,1]^{\mathbb N}$" is the i.i.d. uniform sequence.
+    - **(iii) in Lean.** "The actions up to round $t_{\ell+1}$ are a measurable function of $U$, of
+      the stacks of the arms $c\ne a$ and of $X_{a,1},\dots,X_{a,N_a(t_\ell)}$" passes the variable
+      number of values of $a$ as the stacks *masked* from the index $N_a(t_\ell)$ on (the values of
+      $a$ of index $\ge N_a(t_\ell)$ replaced by $0$): a measurable `F` of `U` and of the masked
+      stacks gives `A n` for every $n<t_{\ell+1}$ (the paper's rounds $1,\dots,t_{\ell+1}$). "The
+      event $\{N_a(t_\ell)=n\}$ only depends on $U$, the stacks of $c\ne a$ and $X_{a,1},\dots,
+      X_{a,n}$" is: it is the preimage of a measurable set by `U` and the stacks masked from the
+      index $n$ on. Both are what the change of measure of `sec:app-lower` uses.
+    - **Why not LML's array model.** LML's `Bandits.arrayMeasure` realizes (i) (its
+      `isAlgEnvSeq_arrayMeasure`, `reward_eq`), but its action is `algFunction alg n (hist …)
+      (ω.1 n)`, a measurable choice whose image law is the policy: for a batched learner it need
+      not ignore, pointwise, the rewards that the policy ignores, so it need not satisfy (iii). The
+      statement therefore keeps the paper's existential form; a proof can take the action as a
+      measurable function of the policy's value (a law on the finite set of arms) and of `U n`.
+    - **(ii): the runs of HY** (`stacks_hy_run`). Deterministic, as decisions 13 and 17: an outcome
+      `X : α → ℕ → ℝ` of the stacks with values in $[0,1]$ and runs of HY on it (rewards read on
+      the stacks). "The run of HY is a deterministic function of the stacks" is: two runs of HY with
+      the same parameters on the same outcome have the same actions. "At every end $t_\ell$,
+      $\hat\nu_c(t_\ell)=\hat\nu_{c,N_c(t_\ell)}$ and $\hat m_c(t_\ell)=\hat m_{c,N_c(t_\ell)}$ are
+      the statistics of the rewards of $c$ observed up to $t_\ell$" is the equality of
+      `N⁻¹ • ∑_(n < t_ℓ, A n = c) δ_(Y n)` with `N⁻¹ • ∑_(k < N) δ_(X c k)` and of the two means,
+      `N = pullCount A c (g.t ℓ)`. The parameters of HY are in the ranges of `def:hy`, as in
+      decision 13.
+    - **Witnesses** (`Incognita/P000/WitnessesStacks.lean`): `stacks_realization_satisfiable`, the
+      grid $\mathsf S_2$, KL-UCB (batched on it) and the example instance;
+      `stacks_hy_run_satisfiable`, the parameters of `stacks_xsup_satisfiable` on $\mathsf D_2$,
+      the constant stacks $X_{c,k}=\mathbf m_c$ of the Dirac instance and, twice, a run of HY
+      reading them.
 
 ## Back-translations
 
@@ -856,6 +952,81 @@ $[-\infty,\infty]$.
   $Y_j$ as any upper bound of its terms (equivalent); the ranks unfolded; every outcome and every
   run on it (modelling decision 17).
 
+- **`bad_events_xsup`.** For every grid with $x_\ell\to x>1$, $w_0\ge0$, $\beta\ge2$,
+  $\vartheta_\ell\in(0,1]$, $\gamma_\ell\in(0,\frac12]$ ($\ell\ge1$) tending to $0$, $\nu\in
+  \mathcal P$ with an arm $a^\star$ of gap $0$ and an arm $a$ of positive gap, $\Delta$, tilts and
+  the constants $\bar\varepsilon$, $\eta_g$, $C_\eta=(4+2\kappa(\mathbf m^\star+\bar\varepsilon))
+  e^{2(1+2\eta_g)}$ as in `constants_xsup`, $z_k$ as in `leader_xsup`, every probability space
+  carrying an independent family $X_{c,k}$ ($c$ an arm, $k\in\mathbb N$) with $X_{c,k}\sim\nu_c$,
+  and every $\varepsilon\in(0,\bar\varepsilon]$, writing $X$ for the outcome $(c,k)\mapsto
+  X_{c,k}$: (a) for every $\ell\ge3$, $\mathbb P(X\notin\mathcal A(\varepsilon,U_\ell))\le
+  \frac{2K}{1-e^{-2\varepsilon^2}}e^{-\varepsilon^2U_\ell}$; (b) for every `lA` $\ge5$ such that
+  (R1)–(R3) hold at every $\ell'\ge$ `lA` $-3$ and every $\ell\ge$ `lA`, $\mathbb P(X\in\mathcal
+  V(a^\star,\mathbf m^\star-\Delta+\varepsilon,z_\ell,U_\ell))\le C_\eta U_\ell^3
+  t_{\ell+1}^{-(1+\eta_g)}$ and $\mathbb P(X\in\Pi(\mathbf m^\star,\varepsilon,z_\ell,U_\ell))\le
+  KC_\eta U_\ell^4t_{\ell+1}^{-(1+\eta_g)}$; (c) for every $\ell\ge3$, with $u=\log t_{\ell-2}/
+  \kappa(\mathbf m^\star+\varepsilon)$, $R=\kappa(\mathbf m^\star+\varepsilon)-\log(1-
+  e^{-\varepsilon/4})$, $\rho=\varepsilon^2/(2R^2)$ and $n_\varepsilon=\lceil8/(\varepsilon(1-
+  e^{-\varepsilon/4})(1-\mathbf m^\star-\varepsilon))\rceil+1$: $\mathbb P(X\in\mathcal L(a,
+  \mathbf m^\star-2\varepsilon,\mathcal K_{\inf}(\nu_a,\mathbf m^\star-2\varepsilon)-\varepsilon,u))
+  +\mathbb P(X\in\mathcal U(a,\mathbf m^\star+\varepsilon,\mathcal K_{\inf}(\nu_a,\mathbf m^\star
+  +\varepsilon)+\varepsilon,u))\le\frac{1+n_\varepsilon}{1-e^{-\rho}}e^{-\rho u}$. *Differences
+  with `lem:probasA`:* the stacks are any independent family with these laws on any probability
+  space; every rank with the property of $\ell_A$ (equivalent); probabilities in `ℝ≥0∞`
+  (modelling decision 18).
+- **`summable_costs_xsup`.** In the setting of `bad_events_xsup`, with a rank `lA` $\ge5$ having
+  the property of $\ell_A$ as a hypothesis, for every $\varepsilon\in(0,\bar\varepsilon]$ and
+  $S=\sup_{y\ge0}(2(2x)^3y-\varepsilon^2y^\beta)$: the values $2(2x)^3y-\varepsilon^2y^\beta$,
+  $y\ge0$, are bounded above; (a) for every sequence $\varepsilon_k\in(0,\bar\varepsilon]$ and every
+  $L$, $\sum_{\mathrm{lA}\le k<L}U_{k+2}\big(\mathbb P(X\in\mathcal V(a^\star,\mathbf m^\star-\Delta
+  +\varepsilon_k,z_k,U_k))+\mathbb P(X\in\Pi(\mathbf m^\star,\varepsilon_k,z_k,U_k))\big)\le(1+K)
+  C_\eta\sigma_{5\beta}(\eta_g)$; (b) for every $L$, $\sum_{\mathrm{lA}\le i<L}(t_{i+1}-t_i)\,
+  \mathbb P(X\in\mathcal F_i(\varepsilon))\le\frac{2K}{1-e^{-2\varepsilon^2}}e^S+(1+K)C_\eta
+  \sigma_{4\beta}(\eta_g)$, where $\sigma_p(\theta)=\frac2\theta e^{\theta/2}(\frac{2p}{e\theta})^p$
+  and $\mathcal F_i(\varepsilon)$ is `EvA.fail` with $\mathbf m_2=\mathbf m^\star-\Delta$, $U_k$,
+  $z_k$. *Differences with `lem:sumsA`:* the series as their partial sums (equivalent, nonnegative
+  terms); "$S_\varepsilon<\infty$" as `BddAbove` (modelling decision 18).
+- **`tail_envelope_xsup`.** In the setting of `summable_costs_xsup` (without $C_\eta$ and $z$): for
+  every $\varepsilon_-\in(0,\bar\varepsilon]$, with $\bar\kappa=\kappa(\mathbf m^\star+\bar
+  \varepsilon)$, $w=1-\mathbf m^\star-\bar\varepsilon$, $C_{\mathrm{AM}}=2K(1+\frac1{2
+  \varepsilon_-^2})$, $C_{\mathrm g}=3+\frac{64}{\varepsilon_-^2w}$, $C_R=\bar\kappa+|\log
+  \frac8{\varepsilon_-}|+1$, $C_\rho=1+\frac{2C_R^2}{\varepsilon_-^2}$, $a_{\mathrm T}=
+  \frac{\varepsilon_-^2}{(2x)^6}$, $b_{\mathrm T}=\frac{\varepsilon_-^2}{2C_R^2\bar\kappa(2x)^2}$,
+  $T_A(y)=C_{\mathrm{AM}}y^{1/2}e^{-a_{\mathrm T}y^{3/2}}+C_{\mathrm g}C_\rho y^{5/4}e^{-b_{\mathrm
+  T}y^{1/4}}$, $C_{\mathrm T}=\sup_{y\ge1}T_A(y)e^{b_{\mathrm T}y^{1/4}/2}$ and $\bar T_A(y)=
+  C_{\mathrm T}e^{-\frac{b_{\mathrm T}}2\max(y,1)^{1/4}}$: the values $T_A(y)e^{b_{\mathrm T}
+  y^{1/4}/2}$, $y\ge1$, are bounded above; $\bar T_A$ is antitone on $[0,\infty)$; $T_A\le\bar T_A$
+  on $[1,\infty)$; and for every $i\ge$ `lA` $+3$ and every $\varepsilon$ with $\varepsilon_-(\log
+  t_i)^{-1/4}\le\varepsilon\le\bar\varepsilon$, $\log t_i\ge1$, $\mathbb P(X\notin\mathcal
+  A(\varepsilon,U_{i-2}))+\mathbb P(X\in\mathcal L_i(\varepsilon))+\mathbb P(X\in\mathcal
+  U_i(\varepsilon))\le T_A(\log t_i)$ (the events $\mathcal L$, $\mathcal U$ as in (c) of
+  `bad_events_xsup`, with $u=\log t_{i-2}/\kappa(\mathbf m^\star+\varepsilon)$) and $T_A(\log
+  t_i)\le\bar T_A(\log t_i)$. *Differences with `lem:tailA`:* $\varepsilon_-$, the constants and
+  the functions quantified in the conclusion with their defining equations; "$C_{\mathrm T}<\infty$"
+  as `BddAbove` (modelling decision 18).
+
+- **`stacks_realization`.** For every finite type of at least two arms, every grid, every
+  algorithm batched on it and every $\nu\in\mathcal P$, there are a probability space, random
+  variables $U_n\in[0,1]$ independent and uniform, random variables $X_{c,k}\in[0,1]$ (all
+  values, every arm $c$, $k\in\mathbb N$) independent with $X_{c,k}\sim\nu_c$, with $U$ independent
+  of $X$, and arms $A_n$, such that: the law of $n\mapsto(A_n,X_{A_n,N_{A_n}(n)})$, where
+  $N_c(n)$ counts the rounds $m<n$ with $A_m=c$, is the law of the actions and rewards of the
+  algorithm on $\nu$; and for every arm $a$ and every $\ell$, (1) a measurable $F$ gives, for every
+  $n<t_{\ell+1}$, $A_n=F(U,\tilde X)_n$ where $\tilde X$ is $X$ with the values $X_{a,k}$,
+  $k\ge N_a(t_\ell)$, replaced by $0$; (2) for every $n$, a measurable set $S$ has
+  $\{N_a(t_\ell)=n\}=\{(U,\tilde X^{(n)})\in S\}$, $\tilde X^{(n)}$ being $X$ with the values
+  $X_{a,k}$, $k\ge n$, replaced by $0$. *Differences with `lem:stacks`(i), (iii):* the realization
+  is existential (the paper's "we may assume", "can be realized"); the law of the whole run in
+  place of "the counts have the same law" (the paper's "we may assume" is about the run); the
+  variable-length tuple $X_{a,1..N}$ as masked stacks (modelling decision 19).
+- **`stacks_hy_run`.** For every grid, HY parameters in the ranges of `def:hy`, every family
+  $X_{c,k}\in[0,1]$ and every two runs of HY with these parameters whose reward at round $n$ is
+  $X_{A_n,N_{A_n}(n)}$: the two runs have the same actions; and for every $\ell$ and arm $c$, with
+  $N=N_c(t_\ell)$, $N^{-1}\sum_{n<t_\ell,A_n=c}\delta_{Y_n}=N^{-1}\sum_{k<N}\delta_{X_{c,k}}$ and
+  $(\sum_{n<t_\ell,A_n=c}Y_n)/N=(\sum_{k<N}X_{c,k})/N$. *Differences with `lem:stacks`(ii):* "a
+  deterministic function of the stacks" as the equality of the actions of any two runs on the same
+  stacks (modelling decision 19).
+
 ## Open problems
 
 - **`lem:distinct`(ii) when $M_x<0$** (statements pull request, 2026-12-02). As printed, (ii) fails
@@ -888,3 +1059,9 @@ $[-\infty,\infty]$.
   measure (`flem:com-one-sided`: $\rho^-\ge(1-s)\rho^+$ costs a factor $1-s$ per pull of $a$ in
   batch $\ell+1$) and multiplicative data processing (`flem:dp`); no concentration is needed. The
   paper uses part (i) only to prove part (ii).
+- **`lem:stacks` and LML's array model** (statements pull request, 2026-12-08). LML's array model
+  realizes `lem:stacks`(i) but need not satisfy (iii) pointwise for a batched learner; the frozen
+  `stacks_realization` keeps the paper's existential realization (modelling decision 19). `prove`
+  needs a realization whose action at round $n$ is a measurable function of the policy's value and
+  of $U_n$ (for instance the inverse distribution function on the finite set of arms), not LML's
+  `algFunction`.
