@@ -697,7 +697,7 @@ if is_review_role "$role"; then
   contract="- You change no file of the repository and make no commit$scratch.
 - **Your report is the file \`.agents/report.md\`** (not in the repository; AGENTS.md 5.4): the script posts it on pull request #$pr as a comment and sets the commit status of the head \`${H:0:12}\` from its verdict. Your final answer is never read.
 - Write it as you go: after each node, section or check, add what you checked and what you found. The session is stopped at its deadline; then the script posts the file as a partial report (no verdict) and the next \`$role\` session on this head continues from it.
-- When your review is complete, and only then, make the file's first line exactly \`Verdict: <$vlist>\`; the script reads that first line only (a \`Verdict:\` line further down is never read), and only when the session ended normally.$vrule
+- When your review is complete, make the file your final report (remove the notes and defects that no longer hold: the script reads its defect table), and only then make its first line exactly \`Verdict: <$vlist>\`; the script reads that first line only (a \`Verdict:\` line further down is never read), and only when the session ended normally.$vrule
 - A question only the owner can answer goes on its own line of the report, starting with \`Ask-owner: \`; the script forwards it."
 else
   contract="- Commit your work on the current branch (\`incognita-task\`). You cannot push: the script pushes.

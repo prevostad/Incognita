@@ -529,8 +529,9 @@ the figures and how to run it (criterion W16).
 - **The report is a file, and every review can be resumed.** Every reviewer (referees, `review-pr`,
   `review-statements`, `review-roadmap`, the rubrics of section 6.8) writes its report in
   `.agents/report.md` (not in the repository), as it goes: after each node, section or check, what
-  was checked and what was found. When the review is complete, and only then, its first line becomes
-  the verdict. The script reads the verdict, and posts the report, from that file only, and only
+  was checked and what was found. When the review is complete, the file becomes the final report
+  (what no longer holds is removed: the script reads its defect table), and only then its first line
+  becomes the verdict. The script reads the verdict, and posts the report, from that file only, and only
   when the session ended normally; the final message is never read. A session stopped before its
   verdict (deadline, weekly cap, error) gives no verdict: the script posts that file on the pull
   request as a partial report (comment kind `<role>-partial`, no status), and the next session of
