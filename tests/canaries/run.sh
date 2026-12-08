@@ -6,6 +6,13 @@
 # itself is never modified: the copy shares only `.lake/packages` (read) and starts from a copy of
 # `.lake/build`.
 #
+# The copy is a minimal test bed, not the whole repository: the files the audit needs (lake
+# configuration, the audit itself, the two base modules) and root modules that import only those,
+# so that the papers' real modules, locks and markers are absent. Every assertion below is about the
+# canaries (P999); with the whole library, each of the ≈ 30 runs of the audit re-checked it all, and
+# the canaries grew with it (12 min on 2026-12-08, against 2.7 min on 2026-11-14 when the
+# repository had just these two modules). The audit's own step in CI runs on the whole library.
+#
 # Usage: bash tests/canaries/run.sh [scenario ...]     (after a build of the project, as in CI)
 set -uo pipefail
 
@@ -17,7 +24,17 @@ repo="$work/repo"
 out="$work/out"
 
 mkdir -p "$repo/.lake"
-tar -C "$root" --exclude=./.lake --exclude=./.git -cf - . | tar -C "$repo" -xf -
+# The test bed: a list of what to copy (anything else the audit came to read would be missing,
+# and the canaries would fail, rather than silently test the real library).
+for f in lakefile.toml lake-manifest.json lean-toolchain scripts/Audit.lean     Incognita/Basic.lean Statements/Basic.lean; do
+  mkdir -p "$(dirname "$repo/$f")" && cp "$root/$f" "$repo/$f" || { echo "cannot copy $f" >&2; exit 2; }
+done
+for lib in Incognita Statements; do
+  printf 'module  -- shake: keep-all
+
+public import %s.Basic
+' "$lib" > "$repo/$lib.lean"
+done
 ln -s "$root/.lake/packages" "$repo/.lake/packages"
 if [ -d "$root/.lake/build" ]; then cp -a "$root/.lake/build" "$repo/.lake/build"; fi
 cd "$repo" || exit 2
