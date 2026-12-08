@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.tvRate"
+module = "Incognita.TransferBandits.LawDriftRate"
+roadmap = "TransferBandits"
+paper = "P002-transfer-drift-between-laws"
+label = "lem:types"
+meaning = "kappa_q(theta): the infimum of KL(r, q) over the probability vectors r on S with TV(r, q) = sum_y (r(y) - q(y))_+ at least theta; the rate of the method of types in total variation."
+conventions = "Infimum in ENNReal, inf of the empty set = infinity; KL is vecKL (infinity when q(y) = 0 < r(y))."
+source = "roadmap TransferBandits, direction D8; [INC-P002, lem:types (c)]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.tvRate_eq_top_of_one_lt"]
+exclusion = []
+non_vacuity = ["Incognita.P002.types_satisfiable", "Incognita.P002.deviation_satisfiable", "Incognita.P002.source_moment_satisfiable", "Incognita.P002.optimal_arm_satisfiable", "Incognita.P002.sub_kl_satisfiable"]

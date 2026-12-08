@@ -46,8 +46,16 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:kl-lower | frozen | `Incognita.Statements.P002.kl_lower` | |
 | lem:criterion-point | frozen | `Incognita.Statements.P002.criterion_point` | |
 | lem:weak-duality | frozen | `Incognita.Statements.P002.weak_duality` | |
-| lem:types, lem:D, lem:index, lem:deviation, lem:source | lemma | not frozen yet | next statements pull request (size limit of this one) |
-| lem:decomposition, lem:optimal-arm, lem:sub-reduction, lem:sub-kl, lem:sub-constant | lemma | not frozen yet | need the objects of def:proof-notation; next statements pull request |
+| lem:types | frozen | `Incognita.Statements.P002.types` | (a), (b), (c) in one statement; `κ_q(θ)` is `Incognita.TransferBandits.tvRate` (`LawDriftRate.lean`, decision 18) |
+| lem:D | frozen | (a), (b) `Incognita.Statements.P002.constant_sup`; the case `μ⋆ = x_max` `…constant_degenerate` | |
+| lem:index | frozen | `Incognita.Statements.P002.index_attained` | |
+| lem:decomposition | frozen | `Incognita.Statements.P002.decomposition` | on the law of the game (decision 16) |
+| lem:optimal-arm | frozen | `Incognita.Statements.P002.optimal_arm` | on the law of the game (decision 16) |
+| lem:sub-reduction | frozen | `Incognita.Statements.P002.sub_reduction` | on the stacks (decision 17) |
+| lem:sub-kl | frozen | `Incognita.Statements.P002.sub_kl` | on the stacks (decision 17) |
+| lem:sub-constant | frozen | `Incognita.Statements.P002.sub_constant` | on the law of the game (decision 16) |
+| lem:deviation | frozen | `Incognita.Statements.P002.deviation` | i.i.d. draws (decision 15) |
+| lem:source | frozen | `Incognita.Statements.P002.source_moment` | i.i.d. draws (decision 15) |
 | cite:GMS19-6 | lemma | for the transfer game directly: `Incognita.P003.fundamental_inequality` ([INC-P003, cor:fundamental]) | replaces Step 1 of the proof of prop:lower (the source as forced pulls of a `2K`-armed bandit); used in `Incognita.P002.exp_neg_le_one_sub_integral_onlineCount` |
 | cite:GMS19-11 | lemma | (added by prove) | |
 | lem:ipm | lemma | `Incognita.TransferBandits.ipm_triangle`, `ipm_mix_eq`, `abs_ipm_sub_ipm_le`, `continuous_ipm` | `Incognita/TransferBandits/LawDriftCompact.lean` (`ipm_tvClass` in `LawDriftChecks.lean`) |
@@ -60,7 +68,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:J-zero | lemma | `Incognita.TransferBandits.one_le_programme_zero_of_forall_pos` | `LawDriftCompact.lean` (the `1 ≤ J(x,c)` implication used by prop:threshold (a)) |
 | lem:D | lemma | Step 3 of the proof only (strict pairs): `Incognita.P002.exists_strict_pair`, with `exists_perturbation` | `Incognita/P002/LowerBound.lean`; from `J(x, c; μ) < 1` and `x > 0`, a pair with `m(q) > μ`, `d(q, q') < l`, finite divergences and `x K + c K' < 1` (`x_max > μ` is derived, not assumed); the supremum form (a) and the margin (b) are not needed by prop:lower |
 | lem:index | lemma | (added by prove) | |
-| def:proof-notation | definition | (added by prove) | notation of the proof of thm:main, local to it |
+| def:proof-notation | definition | written in the frozen statements | `Δ_a = bestMean ν - (ν a)[id]`, `η`, `θ`, admissible `ε` and the counts `A_T`, `B_T` are written out where they are used (decisions 16, 17); no Lean object |
 | lem:decomposition | lemma | for a fixed source data `s`, along a run of a section of the learner (an LML bandit algorithm playing `π_n(s, ·)`, `exists_algorithm_section`): pathwise `Incognita.TransferBandits.pullCount_le_one_add_card_add_card` (a.s.), in expectation `lintegral_pullCount_le_one_add_sum_add_sum` | `Incognita/TransferBandits/LawTransferRun.lean`; from the run lemmas `action_ae_eq_of_lt` (rounds `n < K` pull `(Fintype.equivFin α).symm n`) and `index_le_index_action` (rounds `n ≥ K` pull a maximiser: the uniform law on the maximisers charges no other arm); split at `U_i(t) ≤ c` and `c < U_a(t)` instead of the paper's `< c` and `≥ c` (same deterministic argument; the strict inequality lets lem:sub-reduction do without lem:index); Lean round `n` is the paper's `t + 1` with `t = n` |
 | lem:optimal-arm | lemma | for a fixed source data, Steps 1–3: `Incognita.TransferBandits.explorationRate_le_or_lt_mul_deviation` (Steps 1–2, pathwise), `sum_measure_statIndex_le_le` (Step 3: `∑_{t ∈ [K,T)} P(U_i(t) ≤ m(ν_i) - ε) ≤ e^Λ + ∑_{t<T} ∑_{m≤t} (m+1)^|S| exp(-(δ_t - Λ - 1) - m θ κ)`) | `Incognita/TransferBandits/LawTransferOptimalArm.lean`; the source enters through any `q'` with `d(ν_i, q') ≤ L_i - ϱ` and `N'_i KL(ν̂'_i, q') ≤ Λ` (the `q̄'` of lem:source with `ϱ = η/2`); no minimiser of `H`: `N H < δ_t - Λ` gives a `q` of the constraint set directly; level `ε/2` in lem:deviation so that the index is strictly above `m(ν_i) - ε`, whence the event `N H > δ_t - Λ - 1` (factor `e`); the union over the number of pulls through LMLExplore's `measure_exists_lt_pullCount_armObs_le`.; the sum over `t` with lem:delta: `sum_sum_exp_neg_explorationRate_le`, whence `sum_measure_statIndex_le_le_log_log` (`E[A_T | source] ≤ e^Λ + e^{Λ+1} (2 + log log T) C₂`, the factor `e` from the level `ε/2`, the `2` from the round `t = 0`); the integration over the source data is done in `exists_lintegral_onlineCount_le` (proof of thm:main (i)) |
 | lem:sub-reduction | lemma | in expectation, for a fixed source data: `Incognita.TransferBandits.sum_measure_action_eq_and_lt_statIndex_le` (first inequality, the paper's `∑_s 𝟙(Φ_s ≤ δ_T)` as the expected number of sizes `m < T` at which a pair of `Γ_a(ℓ)` fits in the budget, for the first `m` rewards of `a` in LML's stream `streamMeasure ν`), `sum_measure_action_eq_and_lt_statIndex_le_vecKs` (second inequality, `B^0_T`) | `Incognita/TransferBandits/LawTransferReduction.lean`; the counting over the values of `N_a(t)` is LMLExplore's `sum_measure_action_eq_and_pullCount_armObs_le`; the counts read by the index are `pullCount` and the counts of `armObs` (`onlineCount_histPairs_history`, `sum_ite_histPairs_history`); holds along a run of any algorithm; no attainment of the index (lem:index) needed, as the level `ℓ` is strictly below it; `δ_t ≤ δ_T` by `explorationRate_mono` |
@@ -178,6 +186,43 @@ results of P003 (the divergence decomposition, cor:fundamental) apply to its lea
     one conjunction (prop:order (c), prop:threshold (b), prop:tv (a)).
 14. **Hypotheses of the corollary kept.** `optimal_isLawConsistent` keeps the hypotheses of
     cor:optimal although its conclusion does not use them (the paper states it under them).
+15. **I.i.d. draws** (lem:types, lem:deviation, lem:source). "The empirical law of `n` i.i.d. draws
+    from `q ∈ 𝒫_S`": `q = lawVec S P` for a probability measure `P` on `ℝ` carried by `S`, the
+    draws are random variables `X j : Ω → ℝ` (`j ∈ ℕ`) on a probability space, independent
+    (`iIndepFun`), each of law `P`, and `q̂_n = empVec (y ↦ #{j < n : X j = y}) n`, the counts of
+    `lawStat` (the model of `LawDriftTypes.lean`, so the source stacks of P003 and the reward stacks
+    of LML are instances). It is the paper's `q̂_n` on the full-measure event that every draw lies
+    in `S`; claims about every outcome (lem:types (a), the bound `d(q̄', p') ≤ η/2` of lem:source)
+    are stated almost surely.
+16. **The game** (lem:decomposition, lem:optimal-arm, lem:sub-constant). The setting of
+    def:proof-notation is the hypotheses of `upper_bound_klucb` with the arm `i⋆` named (`i`), and
+    an admissible `ε` is `0 < ε ≤ 1`, `ε < bestMean ν - (ν a)[id]`. The counts live on the pairs
+    `x = (source data, history of T rounds)` of the law of the game at horizon `T`,
+    `gameMeasure ν' (constSize (N' T)) ν (klucbLawTransfer 𝓕 L) T` (decision 6). The paper's
+    round `t + 1` is the Lean round `t : Fin T`, so `A_{t+1} = (x.2 t).1`, and `U_k(t)` is the index
+    computed from the source data and the first `t` rounds,
+    `statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t _ x.2)) k` (an `EReal`, compared with
+    `μ⋆ - ε`); `A_T`, `B_T` are the numbers of `t : Fin T` with `K ≤ t` and the condition. The
+    decomposition is stated almost surely (the kernels of the learner pull the first arms and a
+    maximiser of the index only almost surely); expectations are lower integrals, and
+    "`≤ (D + γ) log T + o(log T)`" is a `limsup` in `ℝ≥0∞` of the ratio to `log T` (decision 7).
+17. **The stacks** (lem:sub-reduction, lem:sub-kl). `Φ_s` and `B^0_T` read the first `s` values of
+    the stack of arm `a`, also those the learner has not observed, so they are not functions of
+    the history and cannot be stated on the law of the game. They are stated on the paper's model
+    (def:model: source sample, stacks, randomisation): for each source data `s` of the game at
+    horizon `T` (sizes `N'(T)`), the online phase is LML's array model `Bandits.ArrayModel` of the
+    section `alg` of the learner at `s` (any LML algorithm with
+    `alg.policy n (pairsHist x, ()) = (klucbLawTransfer 𝓕 L).policy n (s, x)`; one exists,
+    `exists_algorithm_section`), whose law `arrayMeasure ν` draws a uniform randomisation `ω.1` and
+    i.i.d. stacks `ω.2 j k ~ ν_k`, a pull of `k` reading the next unread value of its stack. Under
+    it the history has the law of the game given `s` (both are runs of `alg`, `IsAlgEnvSeq`). The
+    pathwise inequalities of lem:sub-reduction are stated almost surely, and `E B^0_T` of lem:sub-kl
+    is the lower integral under `arrayMeasure ν` (it reads no learner).
+18. **The rate `κ_q(θ)` and `e^{-x}`.** `κ_q(θ)` is the new definition `tvRate q θ ∈ [0, ∞]`
+    (`LawDriftRate.lean`, catalogue entry `tvRate.toml`). For `x ∈ [0, ∞]`, `e^{-x}` is
+    `EReal.exp (-x)` (Mathlib's extended exponential, `e^{-∞} = 0`, the paper's convention), and
+    `e^Λ` is `EReal.exp Λ`; the constants `C₁`, `C₂`, `C₃` are suprema and sums in `ℝ≥0∞`, with the
+    sums over `s ≥ 1` written over `s + 1`, `s ∈ ℕ`, and their finiteness ("`< ∞`") a conjunct.
 
 ## Back-translations
 
@@ -326,6 +371,59 @@ every such triple (equivalent to the paper's, where `ν, ν'` and `L` are arbitr
   `𝓕 ∪ {1 - f : f ∈ 𝓕}`, and `ζ, ζ'` with `φ = (σg - λ id)/x + ζ > 0`, `φ' = ζ' - σg/c > 0` on
   `S`: `J_a(x, c; μ) ≥ x(∑_y r(y) log φ(y) + 1 - ζ) + c(∑_y r'(y) log φ'(y) + 1 - ζ') + λμ - σl`.
   Differences: the real bound compared through `ENNReal.ofReal` (equivalent, `J ≥ 0`).
+- **`constant_sup`** (lem:D (a), (b)). Under the `H` of Section 6 with `c ≥ 0`: `D_a(c) ≤ 1/𝒦₀`
+  and `1/𝒦₀ < ∞` (inverse in `[0,∞]`); `D_a(c)` equals the supremum, in `[0,∞]`, of
+  `R(q, q') = (1 - c KL(ν'_a, q'))_+ / KL(ν_a, q)` over `Γ_a(μ⋆)`, and also over the pairs of
+  `𝒫_S²` with `m(q) > μ⋆`, `d(q, q') < L_a` and both divergences finite; and for every `γ > 0`,
+  `J_a(D_a(c) + γ, c) ≥ 1 + γ 𝒦₀`. Differences: `R` in `[0,∞]` (truncated subtraction, `x/∞ = 0`
+  is the paper's `R := 0` when `KL(ν_a, q) = ∞`), compared with the real `D_a(c)` through
+  `ofReal`; the standing `μ_a < μ⋆` of the appendix is a hypothesis.
+- **`constant_degenerate`** (lem:D, last sentence). Same, with `μ⋆ = x_max` instead of
+  `μ⋆ < x_max`: `D_a(c) = 0`, `J_a(x, c) = ∞` for every `x > 0`, and no pair has `m(q) > μ⋆`,
+  `d(q, q') < L_a` and finite divergences. Differences: "the second supremum is over the empty
+  set" as the emptiness of that set.
+- **`index_attained`** (lem:index). Under the setting of def:algo, for every `t ≥ K`, every source
+  data and history `x` of `t` rounds and every arm `k`, the set of pairs `(q, q') ∈ 𝒫_S²` with
+  `d(q, q') ≤ L_k` and `N_k KL(ν̂_k, q) + N'_k KL(ν̂'_k, q') ≤ δ_t`, the counts and empirical
+  vectors read from `x` by the algorithm, is compact, and if nonempty some pair of it has the
+  largest `m(q)`. Differences: none (the set is the one of `lawIndex`).
+- **`types`** (lem:types). For `S`, a law `P` carried by `S` with vector `q`, i.i.d. draws of law
+  `P` and `n ≥ 1`: (a) almost surely `q̂_n` is a probability vector with `n q̂_n(y) ∈ ℕ`, and the
+  set `𝒯_n` of such vectors is finite with at most `(n + 1)^|S|` elements; (b) for `r ∈ 𝒯_n`,
+  `P(q̂_n = r) ≤ e^{-n KL(r, q)}`; (c) for `θ > 0`, `κ_q(θ) > 0` and
+  `P(TV(q̂_n, q) ≥ θ) ≤ (n + 1)^|S| e^{-n κ_q(θ)}`. Differences: decisions 15 and 18 ((a) almost
+  surely).
+- **`deviation`** (lem:deviation). For `𝓕`, `P`, the draws, `ε, ϱ ∈ (0, 1]`: for every
+  `r ∈ 𝒫_S` the infimum `H_ϱ(r)` of `KL(r, q)` over `{q ∈ 𝒫_S : m(q) ≥ m(p) - ε, d(q, p) ≤ ϱ}` is
+  attained; and for `n ≥ 1`, `u ≥ 0`,
+  `P(n H_ϱ(p̂_n) > u) ≤ (n + 1)^|S| e^{-u} e^{-n θ κ_p(θ)}`, `θ = min (ε, ϱ)`. Differences: the
+  paper's "(a minimum)" is the first conjunct; decisions 15 and 18.
+- **`source_moment`** (lem:source). For `𝓕`, `P` (vector `p'`), the draws, `η ∈ (0, 1]` and
+  `n ≥ 0`, with `q̄'` as in the paper (`p'` if `n = 0`; `p̂'` if `d(p̂', p') ≤ η/2`; otherwise
+  `(1 - η/2) p' + (η/2) p̂'`): almost surely `d(q̄', p') ≤ η/2`, `E exp(n KL(p̂', q̄')) ≤ C₁`, and
+  `C₁ = 1 + sup_{m ≥ 0} (m + 1)^|S| e^{-m (η/2) κ_{p'}(η/2)} < ∞`. Differences: decisions 15, 18.
+- **`decomposition`** (lem:decomposition). Under the setting of def:proof-notation, for an admissible
+  `ε` and `T ≥ K`, almost surely under the law of the game at horizon `T`,
+  `N_a(T) ≤ 1 + A_T + B_T` with `A_T = #{t ∈ [K, T) : U_{i⋆}(t) < μ⋆ - ε}` and
+  `B_T = #{t ∈ [K, T) : A_{t+1} = a, U_a(t) ≥ μ⋆ - ε}`. Differences: decision 16 (almost surely).
+- **`optimal_arm`** (lem:optimal-arm). Same setting and `ε`: with `η`, `θ`, `C₁` (lem:source at
+  `p' = ν'_{i⋆}`) and `C₂ = ∑_{s ≥ 1} (s + 1)^|S| e^{-s θ κ_{ν_{i⋆}}(θ)}`: `C₂ < ∞`, and for every
+  `N'` and `T ≥ 3`, `E A_T ≤ C₁ (1 + C₂ (1 + log log T))`. Differences: decisions 16, 18; `N'`
+  quantified in the conclusion ("every sequence of source sizes").
+- **`sub_reduction`** (lem:sub-reduction). Same setting and `ε`; for every `T`, every source data
+  `s` of sizes `N'(T)` and the section `alg` of the learner at `s`, almost surely on the stacks,
+  `B_T ≤ #{m ∈ [1, T] : Φ_m ≤ δ_T} ≤ #{m ∈ [1, T] : m K_S(ν̂_{a,m}, μ⋆ - ε) ≤ δ_T}`, with
+  `Φ_m = inf_{Γ_a(μ⋆ - ε)} [m KL(ν̂_{a,m}, q) + N'_a KL(ν̂'_a, q')]` and `ν̂_{a,m}` the empirical
+  law of the first `m` values of the stack of `a`. Differences: decision 17; `Φ_m` an infimum (the
+  paper's minimum, attained by its Step 1).
+- **`sub_kl`** (lem:sub-kl). Same setting and `ε`: `𝒦_ε = K_S(ν_a, μ⋆ - ε) ∈ (0, ∞)`, and for every
+  real `ξ ∈ (0, 𝒦_ε)` there is `ϱ > 0` with `C₃ = ∑_{s ≥ 1} (s + 1)^|S| e^{-s κ_{ν_a}(ϱ)} < ∞` and,
+  for `T ≥ 3`, `E B^0_T ≤ δ_T / (𝒦_ε - ξ) + C₃`, `E` over the stacks. Differences: decisions 17
+  and 18.
+- **`sub_constant`** (lem:sub-constant). Same setting, with `μ⋆ < x_max`, `c > 0` and
+  `N'_a(T)/log T → c`, and `γ > 0`: there is `ϱ₀ > 0` such that for every admissible `ε < ϱ₀`,
+  `limsup_T E B_T / log T ≤ D_a(c) + γ` in `[0,∞]`. Differences: "`E B_T ≤ (D + γ) log T +
+  o(log T)`" as this `limsup` (equivalent, `E B_T ≤ T`); decision 16.
 
 ## Open problems
 

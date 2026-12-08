@@ -164,6 +164,7 @@ public import Incognita.TransferBandits.LawDriftMean
 public import Incognita.TransferBandits.LawDriftMeasure
 public import Incognita.TransferBandits.LawDriftOrder
 public import Incognita.TransferBandits.LawDriftProj
+public import Incognita.TransferBandits.LawDriftRate
 public import Incognita.TransferBandits.LawDriftReach
 public import Incognita.TransferBandits.LawDriftTV
 public import Incognita.TransferBandits.LawDriftTilt

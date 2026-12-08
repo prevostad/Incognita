@@ -1,0 +1,10 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P002.types
+sha256 a1facc07b0816f66d7c1cc216a06677a90d0d4fcbe1a085256192dc5eeb15bd7
+constant def Incognita.TransferBandits.empVec
+constant def Incognita.TransferBandits.lawVec
+constant def Incognita.TransferBandits.probVecs
+constant def Incognita.TransferBandits.tvRate
+constant def Incognita.TransferBandits.vecKL
+constant theorem Incognita.Statements.P002.types

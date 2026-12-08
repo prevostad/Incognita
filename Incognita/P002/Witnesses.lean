@@ -8,6 +8,9 @@ module
 public import Incognita.TransferBandits.LawDriftChecks
 public import Incognita.TransferBandits.LawDriftCompact
 public import Incognita.P003.SourceIgnoring
+public import Incognita.TransferBandits.LawDriftRate
+public import LeanMachineLearning.Online.Bandit.ArrayProbSpace
+public import Mathlib.Probability.Independence.InfinitePi
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P002
 
@@ -22,7 +25,7 @@ LMLExplore (`isLawConsistent_klucb`, from [INC-P003]'s `ofAlgorithm_isConsistent
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Filter Incognita.TransferBandits
+open MeasureTheory ProbabilityTheory Filter Learning Incognita.TransferBandits
 
 open scoped ENNReal Topology
 
@@ -862,5 +865,211 @@ lemma weak_duality_satisfiable :
   refine ⟨S3, meanClass S3, 1, delta3, delta3, 1, 1, 0, 0, fun y ↦ (y : ℝ), 1, 1, S3_subset,
     S3_card, meanClass3, one_pos, delta3_mem, delta3_mem, one_pos, one_pos, le_rfl, le_rfl,
     subset_convexHull ℝ _ (Or.inl rfl), fun _ ↦ by norm_num, fun _ ↦ by norm_num⟩
+
+/-! ### The lemmas of the proof of thm:main
+
+For the lemmas on i.i.d. draws (lem:types, lem:deviation, lem:source): the support `{0, 1}`, the
+law `P = δ_0` (the law of arm `false` of `nu01`), and the coordinates `X j ω = ω j` of the product
+space `ℝ^ℕ` under `P^{⊗ℕ}`. For the lemmas of the game (def:proof-notation): the instance of
+`upper_bound_klucb_satisfiable` (arm `i⋆ = true`, `a = false`, `Δ_a = 1`) with `ε = 1/2`; for
+lem:sub-constant, the instance `nu3` (`μ⋆ = 1/2 < 1 = x_max`) with the sizes `N'(T) = ⌈log T⌉`
+(`c_a = 1`). -/
+
+/-- The draws of the lemmas on i.i.d. samples: the coordinates of `ℝ^ℕ` under `δ_0^{⊗ℕ}`. -/
+lemma iid_satisfiable :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (P : Measure ℝ) (X : ℕ → Ω → ℝ),
+      IsProbabilityMeasure μ ∧ IsProbabilityMeasure P ∧ P (↑S01 : Set ℝ)ᶜ = 0 ∧
+      (∀ j, Measurable (X j)) ∧ (∀ j, μ.map (X j) = P) ∧ iIndepFun X μ := by
+  have := nu01_mem.1
+  refine ⟨ℕ → ℝ, inferInstance, Measure.infinitePi fun _ ↦ nu01 false, nu01 false,
+    fun j ω ↦ ω j, inferInstance, inferInstance, nu01_mem.2 false,
+    fun j ↦ measurable_pi_apply j, fun j ↦ Measure.infinitePi_map_eval _ j,
+    iIndepFun_infinitePi (X := fun _ ↦ id) fun _ ↦ measurable_id⟩
+
+/-- Hypotheses of `types` (lem:types): `n = 1`. -/
+lemma types_satisfiable :
+    ∃ (S : Finset ℝ) (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (P : Measure ℝ)
+      (X : ℕ → Ω → ℝ) (n : ℕ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ IsProbabilityMeasure μ ∧
+      IsProbabilityMeasure P ∧ P (↑S : Set ℝ)ᶜ = 0 ∧ (∀ j, Measurable (X j)) ∧
+      (∀ j, μ.map (X j) = P) ∧ iIndepFun X μ ∧ 1 ≤ n := by
+  obtain ⟨Ω, mΩ, μ, P, X, h⟩ := iid_satisfiable
+  exact ⟨S01, Ω, mΩ, μ, P, X, 1, S01_subset, S01_card, h.1, h.2.1, h.2.2.1, h.2.2.2.1,
+    h.2.2.2.2.1, h.2.2.2.2.2, le_rfl⟩
+
+/-- Hypotheses of `deviation` (lem:deviation): the mean gap, `ε = ϱ = 1`. -/
+lemma deviation_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)) (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω)
+      (P : Measure ℝ) (X : ℕ → Ω → ℝ) (ε ϱ : ℝ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ IsTestClass 𝓕 ∧
+      IsProbabilityMeasure μ ∧ IsProbabilityMeasure P ∧ P (↑S : Set ℝ)ᶜ = 0 ∧
+      (∀ j, Measurable (X j)) ∧ (∀ j, μ.map (X j) = P) ∧ iIndepFun X μ ∧
+      0 < ε ∧ ε ≤ 1 ∧ 0 < ϱ ∧ ϱ ≤ 1 := by
+  obtain ⟨Ω, mΩ, μ, P, X, h⟩ := iid_satisfiable
+  exact ⟨S01, meanClass S01, Ω, mΩ, μ, P, X, 1, 1, S01_subset, S01_card,
+    meanClass_isTestClass S01_subset, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2,
+    one_pos, le_rfl, one_pos, le_rfl⟩
+
+/-- Hypotheses of `source_moment` (lem:source): the mean gap, `η = 1`. -/
+lemma source_moment_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)) (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω)
+      (P : Measure ℝ) (X : ℕ → Ω → ℝ) (η : ℝ),
+      (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ IsTestClass 𝓕 ∧
+      IsProbabilityMeasure μ ∧ IsProbabilityMeasure P ∧ P (↑S : Set ℝ)ᶜ = 0 ∧
+      (∀ j, Measurable (X j)) ∧ (∀ j, μ.map (X j) = P) ∧ iIndepFun X μ ∧ 0 < η ∧ η ≤ 1 := by
+  obtain ⟨Ω, mΩ, μ, P, X, h⟩ := iid_satisfiable
+  exact ⟨S01, meanClass S01, Ω, mΩ, μ, P, X, 1, S01_subset, S01_card,
+    meanClass_isTestClass S01_subset, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2,
+    one_pos, le_rfl⟩
+
+/-- Hypotheses of `constant_sup` (lem:D (a), (b)): the instance `nu3`, the mean gap, `c = 0`. -/
+lemma constant_sup_satisfiable :
+    ∃ (S : Finset ℝ) (hSne : S.Nonempty) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (a : Bool)
+      (𝓕 : Set (S → ℝ)) (c : ℝ),
+      2 ≤ Fintype.card Bool ∧ (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ (∀ k, 0 < L k) ∧
+      ν ∈ supportBandits S Bool ∧ ν' ∈ supportBandits S Bool ∧ (ν a)[id] < bestMean ν ∧
+      bestMean ν < S.max' hSne ∧ IsTestClass 𝓕 ∧ 0 ≤ c :=
+  ⟨S3, S3_nonempty, fun _ ↦ 1, nu3, nu3, false, meanClass S3, 0, card_bool, S3_subset,
+    S3_card, fun _ ↦ one_pos, nu3_mem, nu3_mem, false_suboptimal3, bestMean_lt_max3,
+    meanClass_isTestClass S3_subset, le_rfl⟩
+
+lemma S01_nonempty : S01.Nonempty := ⟨0, by simp⟩
+
+lemma bestMean_eq_max01 : bestMean nu01 = S01.max' S01_nonempty := by
+  rw [bestMean_nu01]
+  refine le_antisymm (S01.le_max' 1 (by simp)) (S01.max'_le _ _ fun y hy ↦ ?_)
+  exact (S01_subset y hy).2
+
+/-- Hypotheses of `constant_degenerate` (lem:D, case `μ⋆ = x_max`): the instance `nu01`
+(`μ⋆ = 1 = x_max`), the mean gap, `c = 0`. -/
+lemma constant_degenerate_satisfiable :
+    ∃ (S : Finset ℝ) (hSne : S.Nonempty) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (a : Bool)
+      (𝓕 : Set (S → ℝ)) (c : ℝ),
+      2 ≤ Fintype.card Bool ∧ (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ (∀ k, 0 < L k) ∧
+      ν ∈ supportBandits S Bool ∧ ν' ∈ supportBandits S Bool ∧ (ν a)[id] < bestMean ν ∧
+      bestMean ν = S.max' hSne ∧ IsTestClass 𝓕 ∧ 0 ≤ c :=
+  ⟨S01, S01_nonempty, fun _ ↦ 1, nu01, nu01, false, meanClass S01, 0, card_bool, S01_subset,
+    S01_card, fun _ ↦ one_pos, nu01_mem, nu01_mem, false_suboptimal, bestMean_eq_max01,
+    meanClass_isTestClass S01_subset, le_rfl⟩
+
+/-- Hypotheses of `index_attained` (lem:index): `t = K = 2`, any data. -/
+lemma index_attained_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)) (L : Bool → ℝ) (t : ℕ),
+      2 ≤ Fintype.card Bool ∧ (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧
+      IsTestClass 𝓕 ∧ (∀ k, 0 < L k) ∧ Fintype.card Bool ≤ t :=
+  ⟨S01, meanClass S01, fun _ ↦ 1, 2, card_bool, S01_subset, S01_card,
+    meanClass_isTestClass S01_subset, fun _ ↦ one_pos, le_rfl⟩
+
+lemma true_optimal_mean : (nu01 true)[id] = bestMean nu01 := by
+  rw [mean_nu01, bestMean_nu01]; simp
+
+lemma true_drift :
+    ipm (meanClass S01) (lawVec S01 (nu01 true)) (lawVec S01 (nu01 true)) <
+      (fun _ : Bool ↦ (1 : ℝ)) true := by
+  rw [ipm_self]; norm_num
+
+lemma half_admissible : (1 / 2 : ℝ) < bestMean nu01 - (nu01 false)[id] := by
+  rw [mean_nu01, bestMean_nu01]; norm_num
+
+/-- The setting of def:proof-notation with an admissible `ε`, shared by the witnesses of the
+lemmas of the proof of thm:main: the instance `nu01` with the mean gap, `i⋆ = true`, `a = false`,
+`ε = 1/2`. -/
+lemma proof_setting_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (i a : Bool)
+      (ε : ℝ),
+      2 ≤ Fintype.card Bool ∧ (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧
+      IsTestClass 𝓕 ∧ (∀ k, 0 < L k) ∧ ν ∈ supportBandits S Bool ∧
+      ν' ∈ supportBandits S Bool ∧ (ν i)[id] = bestMean ν ∧
+      ipm 𝓕 (lawVec S (ν i)) (lawVec S (ν' i)) < L i ∧ (ν a)[id] < bestMean ν ∧
+      0 < ε ∧ ε ≤ 1 ∧ ε < bestMean ν - (ν a)[id] :=
+  ⟨S01, meanClass S01, fun _ ↦ 1, nu01, nu01, true, false, 1 / 2, card_bool, S01_subset,
+    S01_card, meanClass_isTestClass S01_subset, fun _ ↦ one_pos, nu01_mem, nu01_mem,
+    true_optimal_mean, true_drift, false_suboptimal, by norm_num, by norm_num, half_admissible⟩
+
+/-- Hypotheses of `decomposition` (lem:decomposition): `proof_setting_satisfiable`, `T = K = 2`
+(the sizes `N'` are not constrained). -/
+lemma decomposition_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (i a : Bool)
+      (ε : ℝ) (T : ℕ),
+      2 ≤ Fintype.card Bool ∧ (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧
+      IsTestClass 𝓕 ∧ (∀ k, 0 < L k) ∧ ν ∈ supportBandits S Bool ∧
+      ν' ∈ supportBandits S Bool ∧ (ν i)[id] = bestMean ν ∧
+      ipm 𝓕 (lawVec S (ν i)) (lawVec S (ν' i)) < L i ∧ (ν a)[id] < bestMean ν ∧
+      0 < ε ∧ ε ≤ 1 ∧ ε < bestMean ν - (ν a)[id] ∧ Fintype.card Bool ≤ T := by
+  obtain ⟨S, 𝓕, L, ν, ν', i, a, ε, h⟩ := proof_setting_satisfiable
+  exact ⟨S, 𝓕, L, ν, ν', i, a, ε, 2, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1,
+    h.2.2.2.2.2.1, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.2.2.2.2.2, le_rfl⟩
+
+/-- Hypotheses of `optimal_arm` (lem:optimal-arm): `proof_setting_satisfiable`. -/
+lemma optimal_arm_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (i a : Bool)
+      (ε : ℝ),
+      2 ≤ Fintype.card Bool ∧ (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧
+      IsTestClass 𝓕 ∧ (∀ k, 0 < L k) ∧ ν ∈ supportBandits S Bool ∧
+      ν' ∈ supportBandits S Bool ∧ (ν i)[id] = bestMean ν ∧
+      ipm 𝓕 (lawVec S (ν i)) (lawVec S (ν' i)) < L i ∧ (ν a)[id] < bestMean ν ∧
+      0 < ε ∧ ε ≤ 1 ∧ ε < bestMean ν - (ν a)[id] :=
+  proof_setting_satisfiable
+
+/-- Hypotheses of `sub_kl` (lem:sub-kl): `proof_setting_satisfiable` (`N'` not constrained). -/
+lemma sub_kl_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (i a : Bool)
+      (ε : ℝ),
+      2 ≤ Fintype.card Bool ∧ (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧
+      IsTestClass 𝓕 ∧ (∀ k, 0 < L k) ∧ ν ∈ supportBandits S Bool ∧
+      ν' ∈ supportBandits S Bool ∧ (ν i)[id] = bestMean ν ∧
+      ipm 𝓕 (lawVec S (ν i)) (lawVec S (ν' i)) < L i ∧ (ν a)[id] < bestMean ν ∧
+      0 < ε ∧ ε ≤ 1 ∧ ε < bestMean ν - (ν a)[id] :=
+  proof_setting_satisfiable
+
+/-- Hypotheses of `sub_reduction` (lem:sub-reduction): `proof_setting_satisfiable`, `N' ≡ 0`,
+`T = 2`, the empty source data and the section of the learner at it
+(`exists_algorithm_section`). -/
+lemma sub_reduction_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (i : Bool)
+      (N' : ℕ → Bool → ℕ) (a : Bool) (ε : ℝ) (T : ℕ) (s : Source Bool)
+      (alg : Algorithm Unit Bool ℝ),
+      2 ≤ Fintype.card Bool ∧ (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧
+      IsTestClass 𝓕 ∧ (∀ k, 0 < L k) ∧ ν ∈ supportBandits S Bool ∧
+      ν' ∈ supportBandits S Bool ∧ (ν i)[id] = bestMean ν ∧
+      ipm 𝓕 (lawVec S (ν i)) (lawVec S (ν' i)) < L i ∧ (ν a)[id] < bestMean ν ∧
+      0 < ε ∧ ε ≤ 1 ∧ ε < bestMean ν - (ν a)[id] ∧ s.1 = N' T ∧
+      ∀ n (x : Fin n → Bool × ℝ),
+        alg.policy n (pairsHist x, ()) = (klucbLawTransfer 𝓕 L).policy n (s, x) := by
+  obtain ⟨S, 𝓕, L, ν, ν', i, a, ε, h⟩ := proof_setting_satisfiable
+  obtain ⟨alg, halg⟩ := exists_algorithm_section (klucbLawTransfer 𝓕 L)
+    ((fun _ ↦ 0, fun _ _ ↦ 0) : Source Bool)
+  exact ⟨S, 𝓕, L, ν, ν', i, fun _ _ ↦ 0, a, ε, 2, (fun _ ↦ 0, fun _ _ ↦ 0), alg, h.1, h.2.1,
+    h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2, rfl, halg⟩
+
+lemma true_optimal_mean3 : (nu3 true)[id] = bestMean nu3 := by
+  rw [mean_nu3, bestMean_nu3]; simp
+
+/-- `⌈log T⌉ / log T → 1`. -/
+lemma tendsto_ceil_log_div_log :
+    Tendsto (fun T : ℕ ↦ ((⌈Real.log T⌉₊ : ℕ) : ℝ) / Real.log T) atTop (𝓝 1) :=
+  (tendsto_nat_ceil_div_atTop (R := ℝ)).comp
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+
+/-- Hypotheses of `sub_constant` (lem:sub-constant): the instance `nu3` (`μ⋆ = 1/2 < 1 = x_max`)
+with the mean gap, `L ≡ 1`, `i⋆ = true`, `a = false`, the sizes `N'(T) = ⌈log T⌉` (`c_a = 1`),
+`γ = 1`. -/
+lemma sub_constant_satisfiable :
+    ∃ (S : Finset ℝ) (hSne : S.Nonempty) (𝓕 : Set (S → ℝ)) (L : Bool → ℝ)
+      (ν ν' : Kernel Bool ℝ) (i : Bool) (N' : ℕ → Bool → ℕ) (a : Bool) (c γ : ℝ),
+      2 ≤ Fintype.card Bool ∧ (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧
+      IsTestClass 𝓕 ∧ (∀ k, 0 < L k) ∧ ν ∈ supportBandits S Bool ∧
+      ν' ∈ supportBandits S Bool ∧ (ν i)[id] = bestMean ν ∧
+      ipm 𝓕 (lawVec S (ν i)) (lawVec S (ν' i)) < L i ∧ (ν a)[id] < bestMean ν ∧
+      bestMean ν < S.max' hSne ∧ 0 < c ∧
+      Tendsto (fun T : ℕ ↦ (N' T a : ℝ) / Real.log T) atTop (𝓝 c) ∧ 0 < γ :=
+  ⟨S3, S3_nonempty, meanClass S3, fun _ ↦ 1, nu3, nu3, true, fun T _ ↦ ⌈Real.log T⌉₊, false, 1,
+    1, card_bool, S3_subset, S3_card, meanClass_isTestClass S3_subset, fun _ ↦ one_pos, nu3_mem,
+    nu3_mem, true_optimal_mean3, by rw [ipm_self]; norm_num, false_suboptimal3, bestMean_lt_max3,
+    one_pos, tendsto_ceil_log_div_log, one_pos⟩
 
 end Incognita.P002

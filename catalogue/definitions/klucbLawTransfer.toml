@@ -11,4 +11,4 @@ source = "roadmap TransferBandits, direction D8; [INC-P002, def:algo]"
 witness = ["Incognita.TransferBandits.klucbLawTransfer_policy_of_le"]
 known_cases = ["Incognita.TransferBandits.klucbLawTransfer_policy_of_lt", "Incognita.TransferBandits.statIndex_of_eq_zero", "Incognita.TransferBandits.lawIndex_zero"]
 exclusion = ["Incognita.TransferBandits.klucbLawTransfer_ne_constArm"]
-non_vacuity = ["Incognita.P002.upper_bound_klucb_satisfiable", "Incognita.P002.upper_bound_transfer_satisfiable", "Incognita.P002.optimal_isLawConsistent_satisfiable", "Incognita.P002.optimal_tendsto_pulls_satisfiable", "Incognita.P002.optimal_tendsto_regret_satisfiable"]
+non_vacuity = ["Incognita.P002.upper_bound_klucb_satisfiable", "Incognita.P002.upper_bound_transfer_satisfiable", "Incognita.P002.optimal_isLawConsistent_satisfiable", "Incognita.P002.optimal_tendsto_pulls_satisfiable", "Incognita.P002.optimal_tendsto_regret_satisfiable", "Incognita.P002.decomposition_satisfiable", "Incognita.P002.optimal_arm_satisfiable", "Incognita.P002.sub_reduction_satisfiable", "Incognita.P002.sub_constant_satisfiable"]
