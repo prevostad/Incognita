@@ -845,12 +845,13 @@ $2\varepsilon$; the lower bound on $\Delta$ is the Pinsker bound $\mathrm{kl}(p,
 \end{proof}
 
 \begin{lemma}[the estimates of $\Kinf(\nu_a,\mathbf m^\star)$ when $x>1$]\label{flem:constA-d}
-\lean{Incognita.BatchedBandits.dInf_shift_bounds_of_gap_pos}
+\lean{Incognita.BatchedBandits.dInf_shift_bounds, Incognita.BatchedBandits.dInf_shift_bounds_of_gap_pos}
 \uses{def:constA, def:model, def:kinf}
 For $\nu\in\cP$, $a$ sub-optimal, $\Delta=\Kinf(\nu_a,\mathbf m^\star)$, $c^\star=\frac{2-\mathbf m^\star}{1-\mathbf m^\star}$, a margin
 $\omega\in(0,1]$ and $\varepsilon>0$ with $2\varepsilon\le1-\mathbf m^\star$ and $\varepsilon\le\omega\Delta/(16c^\star)$:
 $D_\varepsilon\ge\Delta-2c^\star\varepsilon\ge\frac78\Delta$, $1/D_\varepsilon\le1/\Delta+3c^\star\varepsilon/\Delta^2$,
-$K^+_\varepsilon\le\Delta+2c^\star\varepsilon$ and $(1+\omega)D_\varepsilon\ge K^+_\varepsilon$.
+$K^+_\varepsilon\le\Delta+2c^\star\varepsilon$ and $(1+\omega)D_\varepsilon\ge K^+_\varepsilon$. The same holds for every law
+$P$ on $[0,1]$ and level $\mathbf m^\star<1$ with $\Delta=\Kinf(P,\mathbf m^\star)>0$ (\texttt{dInf\_shift\_bounds}).
 \end{lemma}
 
 \begin{proof}

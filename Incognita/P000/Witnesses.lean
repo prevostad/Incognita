@@ -1001,14 +1001,8 @@ with the default `ϑ` and `γ` (in their ranges and tending to `0` on every grid
 instance with tilts of Lemma `lem:theta`, and a rank `lA` given by `exists_rankA`: (R1)–(R3) hold
 from some rank on. -/
 
-/-- On every grid, the default activation exponents tend to `0`: `ϑ_ℓ = 1 / log log t_ℓ` once
-`t_ℓ ≥ e^e`, and `t_ℓ → ∞`. -/
-lemma tendsto_hyTheta {K : ℕ} (g : Grid K) : Filter.Tendsto g.hyTheta Filter.atTop (nhds 0) := by
-  have ht : Filter.Tendsto (fun ℓ ↦ (g.t ℓ : ℝ)) Filter.atTop Filter.atTop :=
-    tendsto_natCast_atTop_atTop.comp g.strictMono.tendsto_atTop
-  refine (Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp ht)).inv_tendsto_atTop.congr' ?_
-  filter_upwards [ht.eventually_ge_atTop (Real.exp (Real.exp 1))] with ℓ hℓ
-  simp [Grid.hyTheta, hℓ]
+@[deprecated (since := "2026-12-08")]
+alias tendsto_hyTheta := Incognita.BatchedBandits.Grid.tendsto_hyTheta
 
 /-- **The rank `ℓ_A` exists** for the default `ϑ` and `γ`: on a grid with `x_ℓ → x > 1`, for `K ≥ 1`
 arms, every `β`, `η > 0` and `C`, the conditions (R1)–(R3) of [INC-P000, Definition `def:ranksA`]
@@ -1174,7 +1168,7 @@ lemma run_xsup_satisfiable :
     tendsto_ratio_dExpTwo 2 hηg0 (1 * Real.log (1 / (1 - (ms + εb))))
   refine ⟨two_le_card_bool, one_lt_two, tendsto_ratio_dExpTwo, zero_le_one, le_rfl,
     fun _ _ ↦ ⟨zero_lt_one, le_rfl⟩, fun _ _ _ _ ↦ le_rfl, fun ℓ _ ↦ dExpTwo.hyTheta_mem ℓ,
-    fun ℓ _ ↦ dExpTwo.hyGamma_mem ℓ, tendsto_hyTheta dExpTwo, dExpTwo.tendsto_hyGamma, hν,
+    fun ℓ _ ↦ dExpTwo.hyGamma_mem ℓ, dExpTwo.tendsto_hyTheta, dExpTwo.tendsto_hyGamma, hν,
     ms, 1 / 5, θc, cθ, εθ, εb, ηg, lA, rfl, hΔ, hθc, fun _ ↦ rfl, fun _ ↦ rfl, rfl, rfl, hlA5, hlA,
     by omega, by omega, exists_hy_run _ _ _ _ _ _⟩
 

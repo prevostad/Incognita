@@ -63,11 +63,13 @@ public import Incognita.ForMathlib.Probability.Moments.Hoeffding
 public import Incognita.ForMathlib.Probability.ProductMeasure
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Martingale
 public import Incognita.P000.BoundaryTilts
+public import Incognita.P000.Constants
 public import Incognita.P000.Deviations
 public import Incognita.P000.Grid
 public import Incognita.P000.InfoModel
 public import Incognita.P000.KInf
 public import Incognita.P000.LowerBound
+public import Incognita.P000.Ranks
 public import Incognita.P000.Run
 public import Incognita.P000.Tools
 public import Incognita.P000.TwoBatchesTight

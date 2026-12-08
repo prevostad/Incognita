@@ -21,7 +21,7 @@ sub-optimal arm `a` and `d_a = 𝒦_inf(ν_a, m⋆)`.
 * `le_inv_pow_max_ceil_log_div_log`: the integer `M_ε` of Definition `def:constC`.
 * `div_two_le_and_one_add_div_le`, `dInf_sub_shift_bounds_of_gap_pos`: Lemma `lem:constC`(b), the
   bounds on `D'_ε = 𝒦_inf(ν_a, m⋆ - 2ε) - ε`.
-* `dInf_shift_bounds_of_gap_pos`: Lemma `lem:constA`(d), the bounds on
+* `dInf_shift_bounds`, `dInf_shift_bounds_of_gap_pos`: Lemma `lem:constA`(d), the bounds on
   `D_ε = 𝒦_inf(ν_a, m⋆ - 2ε) - ε` and `K⁺_ε = 𝒦_inf(ν_a, m⋆ + ε) + 2ε`.
 
 The two `dInf` bounds rest on Lemma `lem:kinf`(v) (`dInf_unitLaws_sub_le_of_le`,
@@ -250,15 +250,82 @@ lemma dInf_sub_shift_bounds_of_gap_pos {ν : Kernel α ℝ} (hν : ν ∈ unitBa
     nlinarith
   exact ⟨hΔ, hD, hD2, h8, hbound⟩
 
+/-- [INC-P000, Lemma `lem:constA`(d), for a law] For a law `P` on `[0, 1]`, a level `m⋆ < 1`
+with `Δ = 𝒦_inf(P, m⋆) > 0`, `c⋆ = (2 - m⋆)/(1 - m⋆)`, `D_ε = 𝒦_inf(P, m⋆ - 2ε) - ε` and
+`K⁺_ε = 𝒦_inf(P, m⋆ + ε) + 2ε`. For a margin `ω ≤ 1` and `ε > 0` with `2ε ≤ 1 - m⋆` and
+`ε ≤ ωΔ/(16c⋆)` (so `ω > 0`): `D_ε ≥ Δ - 2c⋆ε ≥ 7Δ/8`, `1/D_ε ≤ 1/Δ + 3c⋆ε/Δ²`,
+`K⁺_ε ≤ Δ + 2c⋆ε` and `(1 + ω) D_ε ≥ K⁺_ε` (Lemma `lem:kinf`(v), at `m⋆` with the shift `2ε` and
+at `m⋆ + ε` with the shift `ε`). -/
+lemma dInf_shift_bounds {P : Measure ℝ} (hP : P ∈ unitLaws) {ms : ℝ} (hms1 : ms < 1)
+    (hΔ0 : 0 < (dInf unitLaws P ms).toReal) {ω ε : ℝ} (hω1 : ω ≤ 1) (hε : 0 < ε)
+    (h2ε1 : 2 * ε ≤ 1 - ms)
+    (hεω : ε ≤ ω * (dInf unitLaws P ms).toReal / (16 * ((2 - ms) / (1 - ms)))) :
+    (dInf unitLaws P ms).toReal - 2 * ((2 - ms) / (1 - ms)) * ε ≤
+      (dInf unitLaws P (ms - 2 * ε)).toReal - ε ∧
+    7 / 8 * (dInf unitLaws P ms).toReal ≤ (dInf unitLaws P (ms - 2 * ε)).toReal - ε ∧
+    1 / ((dInf unitLaws P (ms - 2 * ε)).toReal - ε) ≤
+      1 / (dInf unitLaws P ms).toReal +
+        3 * ((2 - ms) / (1 - ms)) * ε / (dInf unitLaws P ms).toReal ^ 2 ∧
+    (dInf unitLaws P (ms + ε)).toReal + 2 * ε ≤
+      (dInf unitLaws P ms).toReal + 2 * ((2 - ms) / (1 - ms)) * ε ∧
+    (dInf unitLaws P (ms + ε)).toReal + 2 * ε ≤
+      (1 + ω) * ((dInf unitLaws P (ms - 2 * ε)).toReal - ε) := by
+  have hfin := dInf_unitLaws_ne_top hP hms1
+  set Δ := (dInf unitLaws P ms).toReal with hΔdef
+  have h1ms : 0 < 1 - ms := by linarith
+  set cs := (2 - ms) / (1 - ms) with hcs
+  have hcs1 : 1 ≤ cs := by rw [hcs, le_div_iff₀ h1ms]; linarith
+  have hε16 : 16 * cs * ε ≤ ω * Δ := by
+    have := mul_le_mul_of_nonneg_left hεω (by linarith : 0 ≤ 16 * cs)
+    rwa [mul_div_cancel₀ _ (by positivity)] at this
+  -- `ω > 0`, as `0 < 16 c⋆ ε ≤ ω Δ`
+  have hω0 : 0 < ω := by
+    have : 0 < ω * Δ := lt_of_lt_of_le (by positivity) hε16
+    exact pos_of_mul_pos_left this hΔ0.le
+  -- the lower estimate
+  have hshift := dInf_unitLaws_sub_le_of_le hP (μ := ms) (ε := 2 * ε) (by linarith) hms1
+  have h2cs : 2 * cs * ε = 2 * ε / (1 - ms) + 2 * ε := by
+    rw [hcs]
+    field_simp
+    ring
+  have hD : Δ - 2 * cs * ε ≤ (dInf unitLaws P (ms - 2 * ε)).toReal - ε := by
+    rw [h2cs]
+    linarith
+  set D := (dInf unitLaws P (ms - 2 * ε)).toReal - ε with hDdef
+  have hD78 : 7 / 8 * Δ ≤ D := by nlinarith
+  have hDpos : 0 < D := by linarith
+  -- the upper estimate
+  have hμ1 : ms + ε < 1 := by linarith
+  have hup := dInf_unitLaws_le_add hP (μ := ms + ε) (ε := ε) hμ1
+  rw [add_sub_cancel_right] at hup
+  have hup' : (dInf unitLaws P (ms + ε)).toReal ≤ Δ + ε / (1 - (ms + ε)) := by
+    have h2 := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hfin, ENNReal.ofReal_ne_top⟩) hup
+    rwa [ENNReal.toReal_add hfin ENNReal.ofReal_ne_top,
+      ENNReal.toReal_ofReal (div_nonneg hε.le (by linarith))] at h2
+  have hhalf : ε / (1 - (ms + ε)) ≤ 2 * ε / (1 - ms) := by
+    rw [div_le_div_iff₀ (by linarith) h1ms]
+    nlinarith
+  have hKp : (dInf unitLaws P (ms + ε)).toReal + 2 * ε ≤ Δ + 2 * cs * ε := by
+    rw [h2cs]
+    linarith
+  refine ⟨hD, hD78, ?_, hKp, ?_⟩
+  · -- `1/D ≤ 1/Δ + 3c⋆ε/Δ²`
+    rw [div_add_div _ _ hΔ0.ne' (by positivity), div_le_div_iff₀ hDpos (by positivity)]
+    have h1 : Δ - D ≤ 2 * cs * ε := by linarith
+    have h2 : 0 ≤ cs * ε := by positivity
+    nlinarith [mul_le_mul_of_nonneg_left hD78 h2, mul_pos hΔ0 hΔ0]
+  · -- `(1 + ω) D ≥ K⁺`
+    have : (1 + ω) * (Δ - 2 * cs * ε) ≤ (1 + ω) * D := mul_le_mul_of_nonneg_left hD (by linarith)
+    nlinarith
+
 /-- [INC-P000, Lemma `lem:constA`(d)] For an instance `ν` of `𝒫` and a sub-optimal arm `a`, let
 `Δ = 𝒦_inf(ν_a, m⋆)`, `c⋆ = (2 - m⋆)/(1 - m⋆)`, `D_ε = 𝒦_inf(ν_a, m⋆ - 2ε) - ε` and
 `K⁺_ε = 𝒦_inf(ν_a, m⋆ + ε) + 2ε`. For a margin `ω ∈ (0, 1]` and `ε > 0` with
 `2ε ≤ 1 - m⋆` and `ε ≤ ωΔ/(16c⋆)` (the paper's `ε ≤ min(ε̄, ε_ω)`; its `2ε ≤ m⋆` is not needed):
 `D_ε ≥ Δ - 2c⋆ε ≥ 7Δ/8`, `1/D_ε ≤ 1/Δ + 3c⋆ε/Δ²`, `K⁺_ε ≤ Δ + 2c⋆ε` and `(1 + ω) D_ε ≥ K⁺_ε`
-(Lemma `lem:kinf`(v) for the law `ν_a`, at `m⋆` with the shift `2ε` and at `m⋆ + ε` with the
-shift `ε`). -/
+(`dInf_shift_bounds` for the law `ν_a`, with `Δ ≥ 2 Δ_a² > 0`). -/
 lemma dInf_shift_bounds_of_gap_pos {ν : Kernel α ℝ} (hν : ν ∈ unitBandits α) {a : α}
-    (ha : 0 < Bandits.gap ν a) {ω ε : ℝ} (hω0 : 0 < ω) (hω1 : ω ≤ 1) (hε : 0 < ε)
+    (ha : 0 < Bandits.gap ν a) {ω ε : ℝ} (_hω0 : 0 < ω) (hω1 : ω ≤ 1) (hε : 0 < ε)
     (h2ε1 : 2 * ε ≤ 1 - ⨆ b, ∫ x, id x ∂(ν b))
     (hεω : ε ≤ ω * (dInf unitLaws (ν a) (⨆ b, ∫ x, id x ∂(ν b))).toReal /
       (16 * ((2 - ⨆ b, ∫ x, id x ∂(ν b)) / (1 - ⨆ b, ∫ x, id x ∂(ν b))))) :
@@ -276,55 +343,8 @@ lemma dInf_shift_bounds_of_gap_pos {ν : Kernel α ℝ} (hν : ν ∈ unitBandit
         2 * ((2 - ⨆ b, ∫ x, id x ∂(ν b)) / (1 - ⨆ b, ∫ x, id x ∂(ν b))) * ε ∧
     (dInf unitLaws (ν a) ((⨆ b, ∫ x, id x ∂(ν b)) + ε)).toReal + 2 * ε ≤
       (1 + ω) * ((dInf unitLaws (ν a) ((⨆ b, ∫ x, id x ∂(ν b)) - 2 * ε)).toReal - ε) := by
-  set ms := ⨆ b, ∫ x, id x ∂(ν b) with hms
   obtain ⟨hpos, hlow, -, hfin⟩ := Incognita.P006.kinf_bounds_of_gap_pos hν ha
-  set Δ := (dInf unitLaws (ν a) ms).toReal with hΔdef
-  have hms1 : ms < 1 := hν.2
-  have h1ms : 0 < 1 - ms := by linarith
-  set cs := (2 - ms) / (1 - ms) with hcs
-  have hcs1 : 1 ≤ cs := by rw [hcs, le_div_iff₀ h1ms]; linarith
-  have hΔ0 : 0 < Δ := by
-    have hgap : 0 < 2 * Bandits.gap ν a ^ 2 := by positivity
-    refine hgap.trans_le ?_
-    rw [hΔdef, ← ENNReal.ofReal_le_iff_le_toReal hfin]
-    exact hlow
-  have hε16 : 16 * cs * ε ≤ ω * Δ := by
-    have := mul_le_mul_of_nonneg_left hεω (by linarith : 0 ≤ 16 * cs)
-    rwa [mul_div_cancel₀ _ (by positivity)] at this
-  -- the lower estimate
-  have hshift := dInf_unitLaws_sub_le_of_le (hν.1 a) (μ := ms) (ε := 2 * ε) (by linarith) hms1
-  have h2cs : 2 * cs * ε = 2 * ε / (1 - ms) + 2 * ε := by
-    rw [hcs]
-    field_simp
-    ring
-  have hD : Δ - 2 * cs * ε ≤ (dInf unitLaws (ν a) (ms - 2 * ε)).toReal - ε := by
-    rw [h2cs]
-    linarith
-  set D := (dInf unitLaws (ν a) (ms - 2 * ε)).toReal - ε with hDdef
-  have hD78 : 7 / 8 * Δ ≤ D := by nlinarith
-  have hDpos : 0 < D := by linarith
-  -- the upper estimate
-  have hμ1 : ms + ε < 1 := by linarith
-  have hup := dInf_unitLaws_le_add (hν.1 a) (μ := ms + ε) (ε := ε) hμ1
-  rw [add_sub_cancel_right] at hup
-  have hup' : (dInf unitLaws (ν a) (ms + ε)).toReal ≤ Δ + ε / (1 - (ms + ε)) := by
-    have h2 := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hfin, ENNReal.ofReal_ne_top⟩) hup
-    rwa [ENNReal.toReal_add hfin ENNReal.ofReal_ne_top,
-      ENNReal.toReal_ofReal (div_nonneg hε.le (by linarith))] at h2
-  have hhalf : ε / (1 - (ms + ε)) ≤ 2 * ε / (1 - ms) := by
-    rw [div_le_div_iff₀ (by linarith) h1ms]
-    nlinarith
-  have hKp : (dInf unitLaws (ν a) (ms + ε)).toReal + 2 * ε ≤ Δ + 2 * cs * ε := by
-    rw [h2cs]
-    linarith
-  refine ⟨hD, hD78, ?_, hKp, ?_⟩
-  · -- `1/D ≤ 1/Δ + 3c⋆ε/Δ²`
-    rw [div_add_div _ _ hΔ0.ne' (by positivity), div_le_div_iff₀ hDpos (by positivity)]
-    have h1 : Δ - D ≤ 2 * cs * ε := by linarith
-    have h2 : 0 ≤ cs * ε := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left hD78 h2, mul_pos hΔ0 hΔ0]
-  · -- `(1 + ω) D ≥ K⁺`
-    have : (1 + ω) * (Δ - 2 * cs * ε) ≤ (1 + ω) * D := mul_le_mul_of_nonneg_left hD (by linarith)
-    nlinarith
+  exact dInf_shift_bounds (hν.1 a) hν.2 (ENNReal.toReal_pos (hpos.trans_le hlow).ne' hfin) hω1 hε
+    h2ε1 hεω
 
 end Incognita.BatchedBandits
