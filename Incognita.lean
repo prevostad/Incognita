@@ -101,6 +101,7 @@ public import Incognita.P001.Witnesses
 public import Incognita.P002.Constant
 public import Incognita.P002.Criteria
 public import Incognita.P002.CriterionPoint
+public import Incognita.P002.Decomposition
 public import Incognita.P002.Deviation
 public import Incognita.P002.IPM
 public import Incognita.P002.Index
@@ -116,6 +117,8 @@ public import Incognita.P002.Programme
 public import Incognita.P002.Projection
 public import Incognita.P002.Rate
 public import Incognita.P002.SourceMoment
+public import Incognita.P002.SubKL
+public import Incognita.P002.SubReduction
 public import Incognita.P002.TV
 public import Incognita.P002.Threshold
 public import Incognita.P002.Types
