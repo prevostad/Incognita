@@ -1721,7 +1721,8 @@ resolve_imports() {
 # files need no case of their own: they are sorted (`mk_all --check` in CI), so the sorted union
 # written by resolve_imports adds the pull request's import lines unchanged.
 diff_signature() {
-  repo_git diff --no-ext-diff --no-textconv --no-renames --no-color --text -U0 "$1" "$2"     | sed -E '/^(index |@@ )/d' | repo_git hash-object --stdin
+  repo_git diff --no-ext-diff --no-textconv --no-renames --no-color --text -U0 "$1" "$2" \
+    | LC_ALL=C sed -E '/^(index |@@ )/d' | repo_git hash-object --stdin
 }
 # same_change <head> <new head>: the pull request at <new head>, rebased by mech_rebase, changes the
 # same thing as at <head> (D13: its statuses follow it): each compared with its merge-base with
