@@ -13,6 +13,7 @@ public import Incognita.TransferBandits.Means
 public import Incognita.TransferBandits.SourceKL
 public import Incognita.TransferBandits.SizeRules
 public import Incognita.TransferBandits.LMLHistory
+public import Incognita.P003.Wald
 public import Incognita.ForLML.InformationTheory.KullbackLeibler.Bernoulli
 
 /-! # Relations between the consistency notions of TransferBandits and BatchedBandits
@@ -64,6 +65,16 @@ taken as a hypothesis:
 * `Relations.not_isConsistent_of_fail_constSize`: failure on `(ν, ν)` with deterministic source
   sizes puts a transfer learner outside every `𝒞_L` (links the second conjunct of `prop:exclusion`
   to the first).
+* `Relations.drift_of_twoSided_of_drift_of_mem_meanBand`: `prop:drift` (b) gives `prop:drift` (a).
+* `Relations.drift_witness_exclusion_self_of_drift_of_twoSided`: `prop:drift` (a) gives the first
+  claim of `prop:drift` (e).
+* `Relations.not_meanBand_one_subset_driftBound_of_drift_witness_exclusion`: the exclusion of
+  `prop:drift` (e) is the boundary case `L = 𝟏` of `prop:drift` (c) (no contradiction).
+* `Relations.wald_integral_of_wald_lintegral`: `lem:wald`, nonnegative part, gives its integrable
+  real part.
+* `Relations.lml_history_map_of_lml_history_condDistrib`: `lem:lml-history`, first paragraph, with
+  the conditional laws of the second (the target's first two claims, assumed), gives the law of
+  LML's history (not an implication between the nodes under the target's hypotheses).
 
 Same objects:
 
@@ -391,6 +402,183 @@ lemma not_isConsistent_of_fail_constSize {π : TransferAlgorithm α}
   intro hcons
   exact hfail (hcons ν ν (mem_meanBand_self hL hν) (fun _ ↦ constSize n)
     (fun _ ↦ isSizeRule_constSize n) a ha c hc)
+
+omit [DecidableEq α] in
+/-- **Implication** [INC-P003, Proposition `prop:drift` (b) ⇒ Proposition `prop:drift` (a)]: if
+every pair of `𝒫_L` satisfies `Drift_{L'}` for `L' > L` (the frozen statement
+`Incognita.Statements.P003.drift_of_mem_meanBand`, hypothesis `h`), then the two-sided strict
+condition `|μ_k - μ'_k| < L_k` implies `Drift_L` and `(ν, ν') ∈ 𝒫_L`
+(`Incognita.Statements.P003.drift_of_twoSided`), same hypotheses: apply `h` to the intermediate
+vector `L⁰_k = (|μ_k - μ'_k| + L_k) / 2`, which is positive, below `L` and above `|μ - μ'|`. -/
+lemma drift_of_twoSided_of_drift_of_mem_meanBand [Fintype α] (hK : 2 ≤ Fintype.card α)
+    (h : 2 ≤ Fintype.card α → ∀ {L L' : α → ℝ}, (∀ a, 0 < L a) → (∀ a, L a < L' a) →
+      ∀ {ν ν' : Kernel α ℝ}, (ν, ν') ∈ meanBand L → DriftBound L' ν ν')
+    {L : α → ℝ} (hL : ∀ a, 0 < L a) {ν ν' : Kernel α ℝ} (hν : ν ∈ unitBandits α)
+    (hν' : ν' ∈ unitBandits α) (htwo : TwoSidedDriftBound L ν ν') :
+    DriftBound L ν ν' ∧ (ν, ν') ∈ meanBand L := by
+  refine ⟨h hK (L := fun a ↦ (|(ν a)[id] - (ν' a)[id]| + L a) / 2) (fun a ↦ ?_) (fun a ↦ ?_)
+    ⟨hν, hν', fun a ↦ ?_⟩, ⟨hν, hν', fun a ↦ (htwo a).le⟩⟩
+  · have := hL a
+    have := abs_nonneg ((ν a)[id] - (ν' a)[id])
+    linarith
+  · have := htwo a
+    linarith
+  · have := htwo a
+    dsimp only
+    linarith
+
+omit [DecidableEq α] in
+/-- **Implication** [INC-P003, Proposition `prop:drift` (a) ⇒ Proposition `prop:drift` (e), first
+claim]: the two-sided strict condition implies `Drift_L` and `𝒫_L` (the frozen statement
+`Incognita.Statements.P003.drift_of_twoSided`, hypothesis `h`), and it holds for every pair
+`(ν, ν)` since `|μ_k - μ_k| = 0 < L_k`; so every pair `(ν, ν)` of `𝒫^K` satisfies the three
+conditions (first conjunct of `Incognita.Statements.P003.drift_witness_exclusion`), same
+hypotheses. -/
+lemma drift_witness_exclusion_self_of_drift_of_twoSided [Fintype α] (hK : 2 ≤ Fintype.card α)
+    (h : 2 ≤ Fintype.card α → ∀ {L : α → ℝ}, (∀ a, 0 < L a) → ∀ {ν ν' : Kernel α ℝ},
+      ν ∈ unitBandits α → ν' ∈ unitBandits α → TwoSidedDriftBound L ν ν' →
+        DriftBound L ν ν' ∧ (ν, ν') ∈ meanBand L)
+    {L : α → ℝ} (hL : ∀ a, 0 < L a) :
+    ∀ ν ∈ unitBandits α, DriftBound L ν ν ∧ TwoSidedDriftBound L ν ν ∧ (ν, ν) ∈ meanBand L := by
+  intro ν hν
+  have htwo : TwoSidedDriftBound L ν ν := fun a ↦ by simpa using hL a
+  obtain ⟨h1, h2⟩ := h hK hL hν hν htwo
+  exact ⟨h1, htwo, h2⟩
+
+omit [DecidableEq α] in
+/-- **No contradiction** [INC-P003, Proposition `prop:drift` (e) and (c)]: the exclusion of (e)
+(the frozen statement `Incognita.Statements.P003.drift_witness_exclusion`, hypothesis `h`, at
+`L = 𝟏`: the pair `(δ_1, δ_0)` is in `𝒫_𝟏` and not in `{Drift_𝟏}`) shows `𝒫_𝟏 ⊄ {Drift_𝟏}`, which is
+what the second claim of (c) (`Incognita.Statements.P003.drift_meanBand_inclusions`: `𝒫_L ⊂
+{Drift_L}` iff `L_k > 1` for every `k`) predicts at `L = 𝟏`; the boundary case `L = 𝟏` of (c) is
+attained by this pair. -/
+lemma not_meanBand_one_subset_driftBound_of_drift_witness_exclusion [Fintype α]
+    (hK : 2 ≤ Fintype.card α)
+    (h : 2 ≤ Fintype.card α → ∀ {L : α → ℝ}, (∀ a, 0 < L a) →
+      (∀ ν ∈ unitBandits α, DriftBound L ν ν ∧ TwoSidedDriftBound L ν ν ∧ (ν, ν) ∈ meanBand L) ∧
+        (Kernel.const α (Measure.dirac (1 : ℝ)), Kernel.const α (Measure.dirac (0 : ℝ))) ∈
+            meanBand (fun _ ↦ 1) ∧
+          ¬ DriftBound (fun _ ↦ 1) (Kernel.const α (Measure.dirac (1 : ℝ)))
+            (Kernel.const α (Measure.dirac (0 : ℝ)))) :
+    ¬ ∀ ν ν' : Kernel α ℝ, (ν, ν') ∈ meanBand (fun _ ↦ (1 : ℝ)) →
+      DriftBound (fun _ ↦ 1) ν ν' := by
+  obtain ⟨-, hmem, hnot⟩ := h hK (L := fun _ ↦ (1 : ℝ)) fun _ ↦ one_pos
+  exact fun hsub ↦ hnot (hsub _ _ hmem)
+
+omit [DecidableEq α] in
+/-- **Implication** [INC-P003, Lemma `lem:wald`, nonnegative part ⇒ integrable real part]: Wald's
+identity in `[0, ∞]` for measurable `φ ≥ 0` (the frozen statement
+`Incognita.Statements.P003.wald_lintegral`, hypothesis `h`) gives the real identity with finite
+terms for `E_{ν'}[N'_k] < ∞` and `φ` integrable (`Incognita.Statements.P003.wald_integral`), same
+hypotheses and same terms: replace `φ` by a measurable modification (the random sums agree a.s.,
+`Incognita.P003.sum_range_ae_eq_of_ae_eq`), bound `|∑ φ| ≤ ∑ |φ|` with `h` at `|φ|` for the
+integrability, and apply `h` to the positive and negative parts of `φ` for the value. The proof
+does not use the library's `lintegral_sum_range_sizeRule`. -/
+lemma wald_integral_of_wald_lintegral [Fintype α] (hK : 2 ≤ Fintype.card α)
+    (h : 2 ≤ Fintype.card α → ∀ {N : SourceSpace α → α → ℕ}, IsSizeRule N →
+      ∀ {ν' : Kernel α ℝ}, ν' ∈ unitBandits α → ∀ (k : α) {φ : ℝ → ℝ≥0∞}, Measurable φ →
+        ∫⁻ ω, ∑ j ∈ Finset.range (N ω k), φ (ω.2 k j) ∂(sourceMeasure ν') =
+          (∫⁻ ω, (N ω k : ℝ≥0∞) ∂(sourceMeasure ν')) * ∫⁻ x, φ x ∂(ν' k))
+    {N : SourceSpace α → α → ℕ} (hN : IsSizeRule N)
+    {ν' : Kernel α ℝ} (hν' : ν' ∈ unitBandits α) (k : α)
+    (hfin : ∫⁻ ω, (N ω k : ℝ≥0∞) ∂(sourceMeasure ν') < ∞)
+    {φ : ℝ → ℝ} (hφ : Integrable φ (ν' k)) :
+    Integrable (fun ω ↦ ∑ j ∈ Finset.range (N ω k), φ (ω.2 k j)) (sourceMeasure ν') ∧
+      ∫ ω, ∑ j ∈ Finset.range (N ω k), φ (ω.2 k j) ∂(sourceMeasure ν') =
+        (∫⁻ ω, (N ω k : ℝ≥0∞) ∂(sourceMeasure ν')).toReal * ∫ x, φ x ∂(ν' k) := by
+  have : IsMarkovKernel ν' := hν'.1
+  have hW : ∀ {φ : ℝ → ℝ≥0∞}, Measurable φ →
+      ∫⁻ ω, ∑ j ∈ Finset.range (N ω k), φ (ω.2 k j) ∂(sourceMeasure ν') =
+        (∫⁻ ω, (N ω k : ℝ≥0∞) ∂(sourceMeasure ν')) * ∫⁻ x, φ x ∂(ν' k) :=
+    fun hφ ↦ h hK hN hν' k hφ
+  -- Integrability of the random sum for a measurable integrable function.
+  have hint : ∀ χ : ℝ → ℝ, Measurable χ → Integrable χ (ν' k) →
+      Integrable (fun ω ↦ ∑ j ∈ Finset.range (N ω k), χ (ω.2 k j)) (sourceMeasure ν') :=
+    fun χ hχm hχ ↦ ⟨(measurable_sum_range_sizeRule hN.measurable k hχm).aestronglyMeasurable,
+      (lintegral_mono fun ω ↦ enorm_sum_le _ _).trans_lt
+        (by rw [hW hχm.enorm]; exact ENNReal.mul_lt_top hfin hχ.2)⟩
+  -- The identity for a measurable, nonnegative, integrable function.
+  have hpart : ∀ χ : ℝ → ℝ, Measurable χ → (∀ x, 0 ≤ χ x) →
+      ∫ ω, ∑ j ∈ Finset.range (N ω k), χ (ω.2 k j) ∂(sourceMeasure ν') =
+        (∫⁻ ω, (N ω k : ℝ≥0∞) ∂(sourceMeasure ν')).toReal * ∫ x, χ x ∂(ν' k) :=
+    fun χ hχm hχ0 ↦ by
+      rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun ω ↦
+          Finset.sum_nonneg fun j _ ↦ hχ0 _)
+          (measurable_sum_range_sizeRule hN.measurable k hχm).aestronglyMeasurable,
+        integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hχ0) hχm.aestronglyMeasurable,
+        ← ENNReal.toReal_mul]
+      congr 1
+      simp_rw [ENNReal.ofReal_sum_of_nonneg (fun j _ ↦ hχ0 _)]
+      exact hW hχm.ennreal_ofReal
+  -- A measurable modification `ψ` of `φ`, and its positive and negative parts.
+  set ψ := hφ.1.mk φ
+  have hψm : Measurable ψ := hφ.1.stronglyMeasurable_mk.measurable
+  have hφψ : φ =ᵐ[ν' k] ψ := hφ.1.ae_eq_mk
+  have hψ : Integrable ψ (ν' k) := hφ.congr hφψ
+  have hsum := Incognita.P003.sum_range_ae_eq_of_ae_eq (N := N) ν' k hφψ
+  refine ⟨(hint ψ hψm hψ).congr hsum.symm, ?_⟩
+  rw [integral_congr_ae hsum, integral_congr_ae hφψ]
+  have hp : Measurable fun x ↦ max (ψ x) 0 := hψm.max measurable_const
+  have hn : Measurable fun x ↦ max (-ψ x) 0 := hψm.neg.max measurable_const
+  have hsplit : ∀ x, ψ x = max (ψ x) 0 - max (-ψ x) 0 := fun x ↦ by
+    rcases le_total (ψ x) 0 with h | h
+    · rw [max_eq_right h, max_eq_left (by linarith)]
+      ring
+    · rw [max_eq_left h, max_eq_right (by linarith)]
+      ring
+  have hsum' : ∀ ω : SourceSpace α, ∑ j ∈ Finset.range (N ω k), ψ (ω.2 k j) =
+      ∑ j ∈ Finset.range (N ω k), max (ψ (ω.2 k j)) 0 -
+        ∑ j ∈ Finset.range (N ω k), max (-ψ (ω.2 k j)) 0 :=
+    fun ω ↦ by rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun j _ ↦ hsplit _
+  have hip : Integrable (fun x ↦ max (ψ x) 0) (ν' k) := hψ.pos_part
+  have hin : Integrable (fun x ↦ max (-ψ x) 0) (ν' k) := hψ.neg.pos_part
+  simp_rw [hsum']
+  rw [integral_sub (hint _ hp hip) (hint _ hn hin),
+    hpart _ hp (fun x ↦ le_max_right _ _), hpart _ hn (fun x ↦ le_max_right _ _), ← mul_sub,
+    ← integral_sub hip hin]
+  congr 1
+  exact integral_congr_ae (ae_of_all _ fun x ↦ (hsplit x).symm)
+
+omit [DecidableEq α] in
+/-- **Law of the history** [INC-P003, Lemma `lem:lml-history`, first paragraph and the conditional
+laws of the second paragraph]: for an algorithm-environment sequence of LML for `σ = alg` on the
+bandit `ν ∈ 𝒫^K`, the conditional laws of the first two claims of
+`Incognita.Statements.P003.lml_history_isAlgEnvSeq` (hypotheses `hA`, `hY`) and the first
+paragraph of the lemma (the frozen statement `Incognita.Statements.P003.lml_history_condDistrib`
+at this sequence, hypothesis `h`) give the third claim of `lml_history_isAlgEnvSeq`: the law of
+LML's history is the online law of the source-ignoring learner `π^σ` seen as LML histories.
+LML's history with trivial observations is `pairsHist` of the pairs (action, reward).
+The hypotheses are stronger than those of `lml_history_isAlgEnvSeq`: `hA` and `hY` are its own
+first two claims, not hypotheses of it (it assumes only `IsAlgEnvSeq`), so this is not an
+implication between the two nodes and no relation is recorded. -/
+lemma lml_history_map_of_lml_history_condDistrib [Fintype α] (hK : 2 ≤ Fintype.card α)
+    (alg : Algorithm Unit α ℝ) {ν : Kernel α ℝ} [IsMarkovKernel ν]
+    (hν : ∀ a, ∀ᵐ x ∂(ν a), x ∈ Set.Icc 0 1)
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {O : ℕ → Ω → Unit} {A : ℕ → Ω → α} {Y : ℕ → Ω → ℝ}
+    (hseq : IsAlgEnvSeq O A Y alg (Environment.bandit ν) P)
+    (hA : ∀ t, HasCondDistrib (A t) (fun ω (i : Fin t) ↦ (A i ω, Y i ω))
+      ((alg.policy t).comap (fun h ↦ (pairsHist h, ()))
+        ((measurable_pairsHist t).prodMk measurable_const)) P)
+    (hY : ∀ t, HasCondDistrib (Y t) (fun ω ↦ (fun (i : Fin t) ↦ (A i ω, Y i ω), A t ω))
+      (ν.prodMkLeft (Fin t → α × ℝ)) P)
+    (h : 2 ≤ Fintype.card α → ν ∈ unitBandits α →
+      (∀ t, HasCondDistrib (A t) (fun ω (i : Fin t) ↦ (A i ω, Y i ω))
+        ((alg.policy t).comap (fun h ↦ (pairsHist h, ()))
+          ((measurable_pairsHist t).prodMk measurable_const)) P) →
+      (∀ t, HasCondDistrib (Y t) (fun ω ↦ (fun (i : Fin t) ↦ (A i ω, Y i ω), A t ω))
+        (ν.prodMkLeft (Fin t → α × ℝ)) P) →
+      ∀ (T : ℕ) (s : Source α),
+        P.map (fun ω (i : Fin T) ↦ (A i ω, Y i ω)) =
+          onlineKernel (TransferAlgorithm.ofAlgorithm alg) ν T s)
+    (T : ℕ) (s : Source α) :
+    P.map (history O A Y T) =
+      (onlineKernel (TransferAlgorithm.ofAlgorithm alg) ν T s).map pairsHist := by
+  have hhist : history O A Y T = pairsHist ∘ fun ω (i : Fin T) ↦ (A i ω, Y i ω) := rfl
+  have := hseq.measurable_action
+  have := hseq.measurable_feedback
+  rw [hhist, ← Measure.map_map (measurable_pairsHist T) (by fun_prop),
+    h hK ⟨inferInstance, hν⟩ hA hY T s]
 
 omit [MeasurableSpace α] in
 /-- **Same object**: the number `N_a(T)` of pulls of `a` in an online history
