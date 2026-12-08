@@ -8,6 +8,7 @@ module
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.LimitGameChecks
+public import Incognita.StochasticBandits.LimitGameSim
 public import Incognita.StochasticBandits.LimitGameStrongChecks
 public import Incognita.StochasticBandits.TwoArmScheme
 public import Incognita.StochasticBandits.TwoArmTest
@@ -681,6 +682,260 @@ lemma batched_dense_satisfiable {ℱ : Filtration ℝ≥0 mΩ₁} {W : ℝ≥0 �
       IsStrongModel Bool (productModelMeasure P₁) Prod.fst (productModelPaths W hcont) ∧
       ∃ Q : Measure (Omega Bool), IsLimitPolicy Bool Q :=
   discrete_dense_satisfiable hW hcont h0
+
+/-- `discrete_cell_law`: two arms, a strong model (given a Brownian motion), the constant policy
+and its unique cell `0`. -/
+lemma discrete_cell_law_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    Nontrivial Bool ∧
+      IsStrongModel Bool (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      ∃ (π : DiscretePolicy Bool) (_ : Bool → ℝ), Nonempty (Fin π.grid.m) :=
+  ⟨inferInstance, isStrongModel_of_brownian P₁ B₁ hBm hBc hB,
+    DiscretePolicy.constant, 0, ⟨⟨0, one_pos⟩⟩⟩
+
+/-- `four_batched`: two arms and a strong model (given a Brownian motion). -/
+lemma four_batched_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    Nontrivial Bool ∧
+      IsStrongModel Bool (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) :=
+  ⟨inferInstance, isStrongModel_of_brownian P₁ B₁ hBm hBc hB⟩
+
+/-- `local_gaussian_lower_batched`: two arms, a strong model, `H = {0}` and `T = 1`. -/
+lemma local_gaussian_lower_batched_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    Nontrivial Bool ∧
+      IsStrongModel Bool (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      IsCompact ({0} : Set (Bool → ℝ)) ∧ 1 ≤ (1 : ℕ) :=
+  ⟨inferInstance, isStrongModel_of_brownian P₁ B₁ hBm hBc hB, isCompact_singleton, le_rfl⟩
+
+/-- `embed_gaussian_batched`: two arms, a strong model, `T = 1`, `μ₀ = 0`, `σ = 1`. -/
+lemma embed_gaussian_batched_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    Nontrivial Bool ∧
+      IsStrongModel Bool (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      1 ≤ (1 : ℕ) ∧ (0 : ℝ) < 1 :=
+  ⟨inferInstance, isStrongModel_of_brownian P₁ B₁ hBm hBc hB, le_rfl, one_pos⟩
+
+/-- `usual_augmentation`: two arms, a Dirac probability on `Omega Bool`, and the zero process. -/
+lemma usual_augmentation_satisfiable :
+    Nontrivial Bool ∧
+      ∃ (Q : Measure (Omega Bool)) (M : unitInterval → Omega Bool → ℝ),
+        IsProbabilityMeasure Q ∧
+        Adapted (filtration Bool) M ∧
+        (∀ t, Integrable (M t) Q) ∧
+        (∀ ω, Continuous fun t ↦ M t ω) :=
+  ⟨inferInstance, Measure.dirac (0, singleArm Bool false), fun _ _ ↦ 0, inferInstance,
+    fun _ ↦ measurable_const, fun _ ↦ integrable_zero _ _ _, fun _ ↦ continuous_const⟩
+
+/-- `simulated_isLimitPolicy`: two arms, a strong model (given a Brownian motion), `T = 1`, a
+constant learner, zero marks, and zero reward/randomization maps. -/
+lemma simulated_isLimitPolicy_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    let P := productModelMeasure (α := Bool) P₁
+    let U : ℝ × (Bool → Ω₁) → ℝ := Prod.fst
+    let Y := productModelPaths (α := Bool) B₁ hBc
+    Nontrivial Bool ∧
+      ∃ (hM : IsStrongModel Bool P U Y),
+        1 ≤ (1 : ℕ) ∧
+        Nonempty (Learning.Algorithm Unit Bool ℝ) ∧
+        ∃ (ϱ : Bool → ℕ → (ℝ × (Bool → Ω₁)) → WithTop ℝ≥0)
+          (z : ℝ × ℝ → ℝ) (u₀ : ℝ → ℕ → unitInterval) (u' : Bool → ℕ → ℝ → ℝ),
+          (∀ k ω, ϱ k 0 ω = 0) ∧
+          (∀ k j, j < 1 → ∀ ω, ϱ k j ω ≤ ϱ k (j + 1) ω) ∧
+          (∀ k j, j ≤ 1 →
+            IsStoppingTime (armFiltration U Y hM.measurable_U hM.measurable_Y k) (ϱ k j)) ∧
+          (∀ k j, j ≤ 1 → ∀ᵐ ω ∂P, ϱ k j ω ≠ ⊤) ∧
+          Measurable z ∧ Measurable u₀ ∧ (∀ k j, Measurable (u' k j)) := by
+  refine ⟨inferInstance, isStrongModel_of_brownian P₁ B₁ hBm hBc hB, le_rfl,
+    ⟨⟨fun _ ↦ Kernel.const _ (Measure.dirac false)⟩⟩,
+    fun _ _ _ ↦ 0, fun _ ↦ 0, fun _ _ ↦ 0, fun _ _ _ ↦ 0,
+    fun _ _ ↦ rfl, fun _ _ _ _ ↦ le_rfl,
+    fun _ _ _ ↦ isStoppingTime_const _ 0,
+    fun _ _ _ ↦ Filter.Eventually.of_forall fun _ ↦ WithTop.zero_ne_top,
+    measurable_const, measurable_const, fun _ _ ↦ measurable_const⟩
+
+private lemma indep_prod_of_indep (m₁ m₂ : MeasurableSpace Ω₁)
+    (hm₁ : m₁ ≤ mΩ₁) (hm₂ : m₂ ≤ mΩ₁) (h : Indep m₁ m₂ P₁) :
+    @Indep (Ω₁ × Ω₁) (m₁.comap Prod.fst ⊔ m₁.comap Prod.snd)
+      (m₂.comap Prod.fst ⊔ m₂.comap Prod.snd) (Prod.instMeasurableSpace (m₁ := mΩ₁) (m₂ := mΩ₁))
+      (@Measure.prod Ω₁ Ω₁ mΩ₁ mΩ₁ P₁ P₁) := by
+  have hgen : ∀ (m : MeasurableSpace Ω₁),
+      m.comap Prod.fst ⊔ m.comap Prod.snd =
+        MeasurableSpace.generateFrom (Set.image2 (· ×ˢ ·) {A | MeasurableSet[m] A}
+          {A | MeasurableSet[m] A}) := fun m ↦ by
+    have hsp : IsCountablySpanning {A : Set Ω₁ | MeasurableSet[m] A} :=
+      ⟨fun _ ↦ Set.univ, fun _ ↦ @MeasurableSet.univ Ω₁ m, Set.iUnion_const _⟩
+    have hm : MeasurableSpace.generateFrom {A : Set Ω₁ | MeasurableSet[m] A} = m :=
+      @MeasurableSpace.generateFrom_measurableSet Ω₁ m
+    change @Prod.instMeasurableSpace Ω₁ Ω₁ m m = _
+    conv_lhs => rw [← hm]
+    exact generateFrom_prod_eq hsp hsp
+  have hle : ∀ (m : MeasurableSpace Ω₁), m ≤ mΩ₁ →
+      m.comap Prod.fst ⊔ m.comap Prod.snd ≤ Prod.instMeasurableSpace (m₁ := mΩ₁) (m₂ := mΩ₁) :=
+    fun m hm ↦ sup_le
+      ((MeasurableSpace.comap_mono hm).trans (@measurable_fst Ω₁ Ω₁ mΩ₁ mΩ₁).comap_le)
+      ((MeasurableSpace.comap_mono hm).trans (@measurable_snd Ω₁ Ω₁ mΩ₁ mΩ₁).comap_le)
+  have hpi : ∀ (m : MeasurableSpace Ω₁),
+      IsPiSystem (Set.image2 (· ×ˢ ·) {A | MeasurableSet[m] A} {A | MeasurableSet[m] A}) :=
+    fun _ ↦ IsPiSystem.prod (fun _ hA _ hB _ ↦ hA.inter hB) (fun _ hA _ hB _ ↦ hA.inter hB)
+  refine @IndepSets.indep (Ω₁ × Ω₁) _ _ (Prod.instMeasurableSpace (m₁ := mΩ₁) (m₂ := mΩ₁))
+    (@Measure.prod Ω₁ Ω₁ mΩ₁ mΩ₁ P₁ P₁) inferInstance _ _
+    (hle m₁ hm₁) (hle m₂ hm₂) (hpi m₁) (hpi m₂) (hgen m₁) (hgen m₂) ?_
+  rintro _ _ ⟨A₁, hA₁, B₁, hB₁, rfl⟩ ⟨A₂, hA₂, B₂, hB₂, rfl⟩
+  have h1 : P₁ (A₁ ∩ A₂) = P₁ A₁ * P₁ A₂ := by simpa using h A₁ A₂ hA₁ hA₂
+  have h2 : P₁ (B₁ ∩ B₂) = P₁ B₁ * P₁ B₂ := by simpa using h B₁ B₂ hB₁ hB₂
+  refine Filter.Eventually.of_forall fun _ ↦ ?_
+  simp only [Kernel.const_apply]
+  rw [Set.prod_inter_prod, @Measure.prod_prod Ω₁ Ω₁ mΩ₁ mΩ₁ P₁ P₁,
+    @Measure.prod_prod Ω₁ Ω₁ mΩ₁ mΩ₁ P₁ P₁, @Measure.prod_prod Ω₁ Ω₁ mΩ₁ mΩ₁ P₁ P₁, h1, h2]
+  ring
+
+private lemma hasLaw_boolFun_of_hasLaw {μ : Measure ℝ} [IsProbabilityMeasure μ]
+    {f : Ω₁ → ℝ} (hfm : Measurable f) (hf : HasLaw f μ P₁) :
+    HasLaw (fun ω : Ω₁ × Ω₁ ↦ fun b : Bool ↦ if b then f ω.2 else f ω.1)
+      (Measure.pi fun _ : Bool ↦ μ) (P₁.prod P₁) := by
+  have hm : Measurable (fun p : ℝ × ℝ ↦ fun b : Bool ↦ if b then p.2 else p.1) :=
+    Measurable.of_eval fun b ↦ by cases b <;> [exact measurable_fst; exact measurable_snd]
+  have hmap : (μ.prod μ).map (fun p : ℝ × ℝ ↦ fun b : Bool ↦ if b then p.2 else p.1) =
+      Measure.pi fun _ : Bool ↦ μ := by
+    symm
+    refine Measure.pi_eq fun s hs ↦ ?_
+    rw [Measure.map_apply hm (MeasurableSet.univ_pi hs)]
+    have hpre : (fun p : ℝ × ℝ ↦ fun b : Bool ↦ if b then p.2 else p.1) ⁻¹' Set.univ.pi s =
+        s false ×ˢ s true := by
+      ext ⟨x, y⟩; simp
+    rw [hpre, Measure.prod_prod, Fintype.prod_bool, mul_comm]
+  refine ⟨(hm.comp (hfm.prodMap hfm)).aemeasurable, ?_⟩
+  change (P₁.prod P₁).map
+      ((fun p : ℝ × ℝ ↦ fun b : Bool ↦ if b then p.2 else p.1) ∘ Prod.map f f) = _
+  rw [← Measure.map_map hm (hfm.prodMap hfm), ← Measure.map_prod_map _ _ hfm hfm, hf.map_eq, hmap]
+
+private lemma twoDimBrownian_props {ℱ : Filtration ℝ≥0 mΩ₁} {W : ℝ≥0 → Ω₁ → ℝ}
+    (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P₁)
+    (hcont : ∀ ω, Continuous (W · ω)) (h0 : ∀ ω, W 0 ω = 0) :
+    let G : Filtration unitInterval (inferInstance : MeasurableSpace (Ω₁ × Ω₁)) :=
+      { seq t := (ℱ ⟨t, t.2.1⟩).comap Prod.fst ⊔ (ℱ ⟨t, t.2.1⟩).comap Prod.snd
+        mono' _ _ hst := sup_le_sup (MeasurableSpace.comap_mono (ℱ.mono hst))
+          (MeasurableSpace.comap_mono (ℱ.mono hst))
+        le' _ := sup_le ((MeasurableSpace.comap_mono (ℱ.le _)).trans measurable_fst.comap_le)
+          ((MeasurableSpace.comap_mono (ℱ.le _)).trans measurable_snd.comap_le) }
+    let B : unitInterval → (Ω₁ × Ω₁) → Bool → ℝ :=
+      fun t ω b ↦ if b then W ⟨t, t.2.1⟩ ω.2 else W ⟨t, t.2.1⟩ ω.1
+    Adapted G B ∧ (∀ ω, Continuous fun t ↦ B t ω) ∧ (∀ ω, B 0 ω = 0) ∧
+      (∀ s t : unitInterval, s ≤ t →
+        Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance)
+          (G s) (P₁.prod P₁)) ∧
+      (∀ s t : unitInterval, s ≤ t →
+        HasLaw (fun ω ↦ B t ω - B s ω)
+          (Measure.pi fun _ : Bool ↦ gaussianReal 0 (Real.toNNReal ((t : ℝ) - s)))
+          (P₁.prod P₁)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro t
+    have h₁ : @Measurable (Ω₁ × Ω₁) ℝ ((ℱ ⟨t, t.2.1⟩).comap Prod.fst) _
+        (fun ω ↦ W ⟨t, t.2.1⟩ ω.1) :=
+      (hW.adapted ⟨t, t.2.1⟩).comp (comap_measurable Prod.fst)
+    have h₂ : @Measurable (Ω₁ × Ω₁) ℝ ((ℱ ⟨t, t.2.1⟩).comap Prod.snd) _
+        (fun ω ↦ W ⟨t, t.2.1⟩ ω.2) :=
+      (hW.adapted ⟨t, t.2.1⟩).comp (comap_measurable Prod.snd)
+    refine @Measurable.of_eval _ _ _
+        ((ℱ ⟨t, t.2.1⟩).comap Prod.fst ⊔ (ℱ ⟨t, t.2.1⟩).comap Prod.snd) _ _ fun b ↦ ?_
+    cases b
+    · exact h₁.mono le_sup_left le_rfl
+    · exact h₂.mono le_sup_right le_rfl
+  · intro ω
+    refine continuous_pi fun b ↦ ?_
+    have hsub : Continuous fun t : unitInterval ↦ (⟨t, t.2.1⟩ : ℝ≥0) := by fun_prop
+    cases b <;> exact (hcont _).comp hsub
+  · intro ω; ext b; cases b <;> exact h0 _
+  · intro s t hst
+    have hle : (⟨s, s.2.1⟩ : ℝ≥0) ≤ ⟨t, t.2.1⟩ := hst
+    have hind := indep_prod_of_indep
+      (MeasurableSpace.comap (W ⟨t, t.2.1⟩ - W ⟨s, s.2.1⟩) inferInstance) (ℱ ⟨s, s.2.1⟩)
+      ((hW.measurable _).sub (hW.measurable _)).comap_le (ℱ.le _) (hW.indep_sub hle)
+    refine indep_of_indep_of_le_left hind ?_
+    let mΔ := MeasurableSpace.comap (W ⟨t, t.2.1⟩ - W ⟨s, s.2.1⟩) inferInstance
+    have hmeas : @Measurable (Ω₁ × Ω₁) (Bool → ℝ)
+        (mΔ.comap Prod.fst ⊔ mΔ.comap Prod.snd) _
+        (fun ω b ↦ (if b then W ⟨t, t.2.1⟩ ω.2 else W ⟨t, t.2.1⟩ ω.1) -
+          (if b then W ⟨s, s.2.1⟩ ω.2 else W ⟨s, s.2.1⟩ ω.1)) := by
+      refine @Measurable.of_eval _ _ _ (mΔ.comap Prod.fst ⊔ mΔ.comap Prod.snd) _ _ fun b ↦ ?_
+      cases b
+      · exact ((comap_measurable (W ⟨t, t.2.1⟩ - W ⟨s, s.2.1⟩)).comp
+          (comap_measurable Prod.fst)).mono le_sup_left le_rfl
+      · exact ((comap_measurable (W ⟨t, t.2.1⟩ - W ⟨s, s.2.1⟩)).comp
+          (comap_measurable Prod.snd)).mono le_sup_right le_rfl
+    exact hmeas.comap_le
+  · intro s t hst
+    have hle : (⟨s, s.2.1⟩ : ℝ≥0) ≤ ⟨t, t.2.1⟩ := hst
+    have hsub : (⟨t, t.2.1⟩ : ℝ≥0) - ⟨s, s.2.1⟩ = Real.toNNReal ((t : ℝ) - s) := by
+      apply NNReal.coe_injective
+      change ((⟨t, t.2.1⟩ - ⟨s, s.2.1⟩ : ℝ≥0) : ℝ) = _
+      rw [NNReal.coe_sub hle, Real.coe_toNNReal _ (sub_nonneg.mpr hst)]
+      rfl
+    have hlaw : HasLaw (W ⟨t, t.2.1⟩ - W ⟨s, s.2.1⟩)
+        (gaussianReal 0 (Real.toNNReal ((t : ℝ) - s))) P₁ :=
+      hsub ▸ hW.toIsPreBrownianReal.hasLaw_sub_of_le hle
+    convert hasLaw_boolFun_of_hasLaw ((hW.measurable _).sub (hW.measurable _)) hlaw using 1
+    ext ω b; cases b <;> rfl
+
+/-- `realize_discrete`: two arms, a strong model, the two-dimensional filtered Brownian motion on
+`Ω₁ × Ω₁` built from a 1D filtered Brownian motion `W`, the one-cell grid `{0, 1}`, constant
+proportions `(1/2, 1/2)`, `τ(t) = t/2`, and `X = √(1/2) B`. -/
+lemma realize_discrete_satisfiable {ℱ : Filtration ℝ≥0 mΩ₁} {W : ℝ≥0 → Ω₁ → ℝ}
+    (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P₁)
+    (hcont : ∀ ω, Continuous (W · ω)) (h0 : ∀ ω, W 0 ω = 0) :
+    Nontrivial Bool ∧
+      IsStrongModel Bool (productModelMeasure P₁) Prod.fst (productModelPaths W hcont) ∧
+      ∃ (G : Filtration unitInterval (inferInstance : MeasurableSpace (Ω₁ × Ω₁)))
+        (B : unitInterval → (Ω₁ × Ω₁) → Bool → ℝ)
+        (g : TimeGrid) (p : Fin g.m → (Ω₁ × Ω₁) → Bool → ℝ)
+        (X τ : (Ω₁ × Ω₁) → C(unitInterval, Bool → ℝ)),
+        IsProbabilityMeasure (P₁.prod P₁) ∧
+        Adapted G B ∧ (∀ ω, Continuous fun t ↦ B t ω) ∧ (∀ ω, B 0 ω = 0) ∧
+        (∀ s t : unitInterval, s ≤ t →
+          Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance)
+            (G s) (P₁.prod P₁)) ∧
+        (∀ s t : unitInterval, s ≤ t →
+          HasLaw (fun ω ↦ B t ω - B s ω)
+            (Measure.pi fun _ : Bool ↦ gaussianReal 0 (Real.toNNReal ((t : ℝ) - s)))
+            (P₁.prod P₁)) ∧
+        (∀ i : Fin g.m, @Measurable (Ω₁ × Ω₁) (Bool → ℝ) (G (g.t i.castSucc)) _ (p i)) ∧
+        (∀ i ω, p i ω ∈ LMLExplore.simplex Bool) ∧
+        (∀ ω, X ω 0 = 0) ∧ (∀ ω, τ ω 0 = 0) ∧
+        (∀ ω (i : Fin g.m) (t : unitInterval), g.t i.castSucc ≤ t → t ≤ g.t i.succ →
+          ∀ k, τ ω t k = τ ω (g.t i.castSucc) k + ((t : ℝ) - g.t i.castSucc) * p i ω k) ∧
+        (∀ ω (i : Fin g.m) (t : unitInterval), g.t i.castSucc ≤ t → t ≤ g.t i.succ →
+          ∀ k, X ω t k = X ω (g.t i.castSucc) k +
+            √(p i ω k) * (B t ω k - B (g.t i.castSucc) ω k)) := by
+  obtain ⟨hBa, hBc, hB0, hBi, hBl⟩ := twoDimBrownian_props hW hcont h0
+  let B : unitInterval → (Ω₁ × Ω₁) → Bool → ℝ :=
+    fun t ω b ↦ if b then W ⟨t, t.2.1⟩ ω.2 else W ⟨t, t.2.1⟩ ω.1
+  let g : TimeGrid := TimeGrid.uniform 1 one_pos
+  let p : Fin g.m → (Ω₁ × Ω₁) → Bool → ℝ := fun _ _ _ ↦ 1 / 2
+  let τ : (Ω₁ × Ω₁) → C(unitInterval, Bool → ℝ) := fun _ ↦ ⟨fun t _ ↦ (t : ℝ) / 2, by fun_prop⟩
+  let X : (Ω₁ × Ω₁) → C(unitInterval, Bool → ℝ) := fun ω ↦
+    ⟨fun t b ↦ √(1 / 2) * B t ω b, continuous_pi fun b ↦
+      continuous_const.mul ((continuous_apply b).comp (hBc ω))⟩
+  have hgt : ∀ i : Fin g.m, g.t i.castSucc = 0 := fun i ↦ by
+    have hi : i.castSucc = 0 := Fin.ext (Nat.lt_one_iff.mp i.isLt)
+    rw [hi, g.t_zero]
+  refine ⟨inferInstance, isStrongModel_of_brownian P₁ W hW.measurable hcont hW.toIsPreBrownianReal,
+    _, B, g, p, X, τ, inferInstance, hBa, hBc, hB0, hBi, hBl,
+    fun _ ↦ measurable_const, fun i ω ↦ by
+      have h : (fun _ : Bool ↦ (1 : ℝ) / 2) = fun _ ↦ (Fintype.card Bool : ℝ)⁻¹ := by
+        ext; norm_num
+      rw [show p i ω = fun _ : Bool ↦ (1 : ℝ) / 2 from rfl, h]
+      exact LMLExplore.uniform_mem_simplex Bool,
+    ?_, ?_, ?_, ?_⟩
+  · intro ω; ext b; simp only [X, ContinuousMap.coe_mk, Pi.zero_apply, B]
+    have h0' : W ⟨0, le_rfl⟩ ω.1 = 0 ∧ W ⟨0, le_rfl⟩ ω.2 = 0 := ⟨h0 _, h0 _⟩
+    cases b <;> simp [h0'.1, h0'.2]
+  · intro ω; ext b; simp [τ]
+  · intro ω i t _ _ k
+    simp [hgt i, τ, p, div_eq_mul_inv]
+  · intro ω i t _ _ k
+    simp only [X, ContinuousMap.coe_mk, hgt i, p, B]
+    cases k <;> ring
 
 end StrongModel
 

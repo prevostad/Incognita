@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.simRun"
+module = "Incognita.StochasticBandits.LimitGameSim"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:lowsim"
+meaning = "The pair (X, τ) ∈ Ω of the simulated observation process and simulated allocation."
+conventions = "Takes values in LimitGame.Omega α."
+source = "[INC-P001, Definition def:lowsim]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.simulated_isLimitPolicy_satisfiable"]

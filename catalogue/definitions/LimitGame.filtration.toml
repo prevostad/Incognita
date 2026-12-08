@@ -11,4 +11,7 @@ source = "[INC-P001, Definition def:alloc]"
 witness = ["Incognita.StochasticBandits.LimitGame.isLimitPolicy_singleArmPolicy"]
 known_cases = ["Incognita.StochasticBandits.LimitGame.stronglyMeasurable_comp_coord"]
 exclusion = ["Incognita.StochasticBandits.LimitGame.not_isLimitPolicy_dirac"]
-non_vacuity = ["Incognita.P001.four_invariant_satisfiable"]
+non_vacuity = [
+  "Incognita.P001.four_invariant_satisfiable",
+  "Incognita.P001.usual_augmentation_satisfiable",
+]

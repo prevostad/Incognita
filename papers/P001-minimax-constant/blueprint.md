@@ -24,9 +24,17 @@ with the quantities of the formula `(eq:K2-rho)`).
 A seventh one defined the strong model of `def:g-pol` (`LimitGame.IsStrongModel`, discrete and
 batched policies `LimitGame.DiscretePolicy`, their run, law $Q^\pi$ and risk $r(\pi,h)$) and the
 batched value $V^\flat(H)$ of `def:batched` (`LimitGame.batchedValueOn`), and froze
-`lem:g-disc`(b), (c), `lem:g-step`, `lem:g-dense`, `lem:g-bridge` and `cor:g-cont`; drafts of
-`lem:g-disc`(a) and `lem:g-real` are in `Exploration/P001/StrongModelDrafts.lean`, for the next one,
-which also freezes the parts of `prop:four`(b) on $V^\flat$ (Open problems).
+`lem:g-disc`(b), (c), `lem:g-step`, `lem:g-dense`, `lem:g-bridge` and `cor:g-cont`.
+An eighth one completed the strong-model and Appendix `sec:app-game` / `sec:app-lower` statements:
+it promoted `LimitGame.restartPath`, `LimitGame.TimeGrid.cellPath` and `LimitGame.scaledDriftPath`
+to `Incognita/StochasticBandits/LimitGameStrong.lean`, defined the simulated allocation and policy
+of `def:lowsim` (`LimitGame.armFiltration`, `simReward`, `simArms`, `simLengths`, `simAlloc`,
+`simObs`, `simRun`, `simLaw` in `Incognita/StochasticBandits/LimitGameSim.lean`), and froze
+`lem:g-disc`(a) (`discrete_cell_law`), `lem:g-real` (`realize_discrete`), the batched-value parts
+of `prop:four`(b) (`four_batched`), `prop:u-local`(i) (`local_gaussian_lower_batched`) and
+`lem:embed` (`embed_gaussian_batched`), the usual augmentation `lem:g-UA` (`usual_augmentation`,
+reusing Mathlib's `Filtration.rightCont`, `NullMeasurableSpace`, `Measure.completion` and Tau
+Ceti's `Filtration.nullAugment`), and `lem:simW` (`simulated_isLimitPolicy`).
 Rows marked *planned* name what a later statements pull request freezes; they are not on `main`
 yet. Since the owner's rule of 2026-12-01 (AGENTS.md §6.1, §9), every result
 of the paper is frozen, the appendix results included: the rows *not frozen yet* wait for later
@@ -46,7 +54,8 @@ statements pull requests (or for definitions, Open problems).
 | def:g-pol | definition | Incognita.StochasticBandits.LimitGame.IsStrongModel, Incognita.StochasticBandits.LimitGame.drift | new; the strong model $(\mathbb P_0,\mathbb P_h)$ on any probability space (Modelling decisions, The strong model) |
 | def:g-pol | definition | Incognita.StochasticBandits.LimitGame.TimeGrid, Incognita.StochasticBandits.LimitGame.DiscretePolicy, Incognita.StochasticBandits.LimitGame.DiscretePolicy.run, Incognita.StochasticBandits.LimitGame.DiscretePolicy.law, Incognita.StochasticBandits.LimitGame.DiscretePolicy.risk | new; (a): grids, discrete policies, $(X,\tau)$, $Q^\pi$, $r(\pi,h)$, in `Incognita/StochasticBandits/LimitGameStrong.lean` (with the helpers `TimeGrid.time`, `TimeGrid.cellTime`, `DiscretePolicy.allocFrom`, `obsFrom`, `propsUpTo`, `props`, `alloc`, `obs`) |
 | def:g-pol | definition | Incognita.StochasticBandits.LimitGame.DiscretePolicy.IsBatched, Incognita.StochasticBandits.LimitGame.DiscretePolicy.IsBatchedContinuous | new; (b), and (c) for batched policies; (c) for discrete policies is used by no statement, not defined |
-| lem:g-disc | definition | *planned*: Incognita.StochasticBandits.LimitGame.restartPath, Incognita.StochasticBandits.LimitGame.TimeGrid.cellPath, Incognita.StochasticBandits.LimitGame.scaledDriftPath | $Y^{(i)}_k$, $c_i$, and the paths whose law is $\gamma_h(b,\cdot)$, of the setting of (a); drafts in `Exploration/P001/StrongModelDrafts.lean` |
+| lem:g-disc | definition | Incognita.StochasticBandits.LimitGame.restartPath, Incognita.StochasticBandits.LimitGame.TimeGrid.cellPath, Incognita.StochasticBandits.LimitGame.scaledDriftPath | new (eighth statements pull request); $Y^{(i)}_k$, $c_i$, and the paths whose law is $\gamma_h(b,\cdot)$, in `Incognita/StochasticBandits/LimitGameStrong.lean` |
+| def:lowsim | definition | Incognita.StochasticBandits.LimitGame.armFiltration, Incognita.StochasticBandits.LimitGame.simReward, Incognita.StochasticBandits.LimitGame.simArms, Incognita.StochasticBandits.LimitGame.simLengths, Incognita.StochasticBandits.LimitGame.simAlloc, Incognita.StochasticBandits.LimitGame.simObs, Incognita.StochasticBandits.LimitGame.simRun, Incognita.StochasticBandits.LimitGame.simLaw | new (eighth statements pull request); arm filtrations $\mathcal G^k$, simulated reward array, arms, round lengths, allocation $\tau$, observations $X$, run $(X,\tau)$ and law $Q$, in `Incognita/StochasticBandits/LimitGameSim.lean` |
 | def:kappa | definition | Incognita.StochasticBandits.uStar, Incognita.StochasticBandits.aStar, Incognita.StochasticBandits.kappa, Incognita.StochasticBandits.lambdaK | new; `h` is Mathlib's `Real.binEntropy` |
 | def:sc | definition | (not defined) | Screen-Core (Open problems) |
 | def:opt2 | definition | (not defined) | Opt₂ has no proved guarantee in the paper; nothing to freeze |
@@ -61,7 +70,7 @@ statements pull requests (or for definitions, Open problems).
 | lem:g-act | proved | Incognita.P001.act_dup | (iii), in `Incognita/P001/Actions.lean`: the lemmas `isLimitPolicy_map_dup`, `risk_map_dup` of `four_mono` applied to `dupMap` |
 | lem:g-act | proved | Incognita.P001.act_mixture | (iv), in `Incognita/P001/Actions.lean`: the paper's Step 1 (`martingale_iff_forall_integral` and Fubini, Tau Ceti's `MeasureTheory.Measure.integral_bind`, `Incognita.P001.martingale_bind`), with the uniform bound $\E_Q[1+\sum_kX_k(t)^2]\le1+K$ from Wald's identity `IsLimitPolicy.integral_sq_eq` (`Incognita.P001.lintegral_bound_le`) instead of `lem:g-compact`(ii) and Cauchy–Schwarz |
 | lem:g-avg | frozen | Incognita.Statements.P001.huntStein_average | |
-| lem:embed | frozen | Incognita.Statements.P001.embed_gaussian | the limit policy $Q_\pi$ is existential: that it is the law of a batched policy $\pi^\flat$ is not frozen yet (`def:g-pol` is now defined; a later statements pull request, Open problems) |
+| lem:embed | frozen | Incognita.Statements.P001.embed_gaussian, Incognita.Statements.P001.embed_gaussian_batched | `embed_gaussian` gives the limit policy $Q_\pi$ and the two lower bounds; `embed_gaussian_batched` adds that $Q_\pi=Q^{\pi^\flat}$ for a batched policy $\pi^\flat$ with grid $i/T$ |
 | thm:main | frozen | Incognita.Statements.P001.tendsto_minimaxRegret | the limit, for a regular class, in eventual form |
 | thm:main | frozen | Incognita.Statements.P001.lower_bound | part (i): the lower bound under (R2) alone |
 | thm:main | frozen | Incognita.Statements.P001.upper_bound | part (ii): the upper bound under (R1) alone, as a bound on $R^\star$; the claim on Screen-Core waits for def:sc |
@@ -73,14 +82,14 @@ statements pull requests (or for definitions, Open problems).
 | cor:examples | frozen | Incognita.Statements.P001.examples_gaussian_box | the non-asymptotic Gaussian bound on boxes |
 | cor:u-gauss | frozen | Incognita.Statements.P001.examples_gaussian_box | class $\sigma\le\bar\sigma$ (the same statement as the last claim of cor:examples); $M$ any real ($M\le0$ is trivial) |
 | prop:four | frozen | Incognita.Statements.P001.four_minimax | (a) |
-| prop:four | frozen | Incognita.Statements.P001.four_local | (b), $V_K=V_K^{\mathrm{loc}}$; the parts on $V^\flat$ ($V^\flat(H)=V_K(H)$ for compact $H$, $V_K=\lim_M V^\flat([-M,M]^K)$) are not frozen yet: `def:g-pol` and $V^\flat$ are now defined, and a later statements pull request freezes them under a new name (Open problems) |
+| prop:four | frozen | Incognita.Statements.P001.four_local, Incognita.Statements.P001.four_batched | (b): `four_local` is $V_K=V_K^{\mathrm{loc}}$, `four_batched` is $V^\flat(H)=V_K(H)$ for compact $H$ and $V_K=\lim_M V^\flat([-M,M]^K)$ |
 | prop:four | frozen | Incognita.Statements.P001.four_translate, Incognita.Statements.P001.four_invariant, Incognita.Statements.P001.four_mono | (c): translated sets, the invariant minimax policy, $V_K\le V_{K+1}$ |
 | prop:four | proved | Incognita.P001.four_translate | (c), translated sets, in `Incognita/P001/Translate.lean`: $\mathcal T_c$ maps $\mathcal W$ to $\mathcal W$ (`Incognita.P001.isLimitPolicy_translate`) and $r(\mathcal T_cQ,h+c\mathbf 1)=r(Q,h)$ (`LimitGame.risk_translate`); the converse inequality with $-c$. The compactness of $H$ is not used |
 | thm:bounds | frozen | Incognita.Statements.P001.bounds | the two-sided bound |
 | thm:bounds | frozen | Incognita.Statements.P001.bounds_gaussian | the non-asymptotic Gaussian bound |
 | thm:bounds | proved | Incognita.P001.bounds_gaussian | the Gaussian bound (Steps 1–5 of the proof of the lower bound), in `Incognita/P001/BoundsGaussian.lean`; steps that are not lemmas of the paper: `Incognita.P001.klDiv_map_history_action_le` (Step 1), `Incognita.P001.klBer_le_search` (Steps 1–2), `Incognita.P001.lambdaK_mul_exp_le_one_sub` (Step 3), `Incognita.P001.integral_regret_eq_of_gap` and `Incognita.P001.one_sub_exp_div_le_sum_exp` (Step 4). Step 2 averages over the position by the chain rule on the joint law of the position and the run (one data processing inequality), instead of the joint convexity of `kl` |
 | cor:four-c | frozen | Incognita.Statements.P001.local_gaussian | the local Gaussian minimax regret on boxes, in eventual form |
-| prop:u-local | frozen | Incognita.Statements.P001.local_gaussian_lower | (i), the bound by $\sqrt T\,V_K(H)$ ($V^\flat(H)=V_K(H)$ is `prop:four`(b)); the part on $V^\flat$ (the bound by $\sqrt T\,V^\flat(H)$) is not frozen yet (`def:g-pol` is now defined; a later statements pull request, Open problems) |
+| prop:u-local | frozen | Incognita.Statements.P001.local_gaussian_lower, Incognita.Statements.P001.local_gaussian_lower_batched | (i): `local_gaussian_lower` is the bound by $\sqrt T\,V_K(H)$; `local_gaussian_lower_batched` adds the bound by $\sqrt T\,V^\flat(H)$ and $\sqrt T\,V^\flat(H)=\sqrt T\,V_K(H)$ |
 | prop:u-local | frozen | Incognita.Statements.P001.local_gaussian_tendsto | (ii), in eventual form |
 | cor:u-gauss | frozen | Incognita.Statements.P001.gaussian_box_fixed_variance | the subclass $\sigma=\bar\sigma$, $M>0$ |
 | prop:K2 | remark | | not a result since the version of 2026-12-04 (erratum E1): numerical evidence under (H$_{\mathrm{fp}}$), about two computer runs; nothing to freeze (Open problems) |
@@ -92,7 +101,7 @@ statements pull requests (or for definitions, Open problems).
 | prop:K2-Lexact | frozen | Incognita.Statements.P001.twoArm_minorant_exact | the former `prop:K2-Lnum`(i), a proposition of its own since the version of 2026-12-04 (erratum E1) |
 | prop:K2-Lexact | proved | Incognita.P001.twoArm_minorant_exact | in `Incognita/P001/TwoArmCertificate.lean`, as in the paper: the vectors of the scheme with margin $\delta\ge0$ are at most the images of the next ones by the step map, so `Incognita.P001.twoArm_certificate` applies |
 | prop:K2-Lnum, prop:K2-Unum | remark | | not results since the version of 2026-12-04 (erratum E1): numerical evidence under the two halves of (H$_{\mathrm{fp}}$); nothing to freeze (Open problems) |
-| lem:g-UA | not frozen yet | | needs the usual augmentation of a filtration (Open problems) |
+| lem:g-UA | frozen | Incognita.Statements.P001.usual_augmentation | usual augmentation via Mathlib's `Filtration.rightCont`, `NullMeasurableSpace`, `Measure.completion` and Tau Ceti's `Filtration.nullAugment` |
 | lem:g-V | frozen | Incognita.Statements.P001.vitali_weak | |
 | lem:g-V | proved | Incognita.P001.vitali_weak | in `Incognita/P001/VitaliWeak.lean`; not by Skorokhod's representation (not in Mathlib) but by the products $\delta_{\theta_n}\otimes Q_n\to\delta_\theta\otimes Q$ on $S\times\Omega$, $S=\{\theta\}\cup\{\theta_n\}$ compact, and two general lemmas: `Incognita.ProbabilityMeasure.lintegral_sq_le_of_tendsto` (portmanteau, Fatou's step) and `Incognita.ProbabilityMeasure.tendsto_integral_of_lintegral_sq_bdd` (truncation at level $M$, error at most $\sup_n\E[F^2]/M$: Vitali's step) |
 | lem:g-like | frozen | Incognita.Statements.P001.likelihood_martingale | (a) |
@@ -110,10 +119,10 @@ statements pull requests (or for definitions, Open problems).
 | lem:g-min | frozen | Incognita.Statements.P001.supRisk_semicontinuous | (i) |
 | lem:g-min | frozen | Incognita.Statements.P001.bayesRisk_semicontinuous | (ii) |
 | lem:g-min | frozen | Incognita.Statements.P001.values_attained | (iii) |
-| lem:g-disc | not frozen yet | *planned*: Incognita.Statements.P001.discrete_cell_law | (a); draft `Incognita.Exploration.P001.discrete_cell_law_draft` (size of the pull request) |
+| lem:g-disc | frozen | Incognita.Statements.P001.discrete_cell_law | (a) |
 | lem:g-disc | frozen | Incognita.Statements.P001.discrete_isLimitPolicy | (b) |
 | lem:g-disc | frozen | Incognita.Statements.P001.discrete_likelihood | (c) |
-| lem:g-real | not frozen yet | *planned*: Incognita.Statements.P001.realize_discrete | draft `Incognita.Exploration.P001.realize_discrete_draft` (size of the pull request) |
+| lem:g-real | frozen | Incognita.Statements.P001.realize_discrete | |
 | lem:g-step | frozen | Incognita.Statements.P001.discrete_dense | the sequence and the closure |
 | lem:g-dense | frozen | Incognita.Statements.P001.batched_dense | the sequence and the closure |
 | lem:g-bridge | frozen | Incognita.Statements.P001.bridge_batched | |
@@ -122,7 +131,7 @@ statements pull requests (or for definitions, Open problems).
 | lem:staircase | definition | Incognita.StochasticBandits.LimitGame.staircase | new; the staircase path $\Gamma(\alpha,\ell)$, 0-based indices |
 | lem:staircase | frozen | Incognita.Statements.P001.staircase_properties | continuity, monotonicity, $\sum_k\Gamma_k(t)=t$, the restriction to $[0,1]$ in $\mathcal A$, the bound $2\|\ell-\ell'\|_1$ |
 | lem:staircase | proved | Incognita.P001.staircase_properties | in `Incognita/P001/Staircase.lean`: the path written as $\Gamma(t)=\sum_{r<T}(G_r(t)-G_{r+1}(t))e_{\alpha_{r+1}}+G_T(t)e_{\alpha_{T+1}}$ with $G_n(t)=\max(t-s_n,0)$ (`Incognita.P001.staircase_eq_formula`); the bound $2\|\ell-\ell'\|_1$ from `Incognita.P001.abs_coeff_sub_le`, by induction on $T$ removing the first round (the path restarts at $\max(t-\ell_0,0)$), instead of the paper's one-round-length-at-a-time argument |
-| lem:simW | not frozen yet | | needs def:lowsim and the strong model (Open problems) |
+| lem:simW | frozen | Incognita.Statements.P001.simulated_isLimitPolicy | uses `def:lowsim` (`LimitGameSim.lean`) |
 | lem:u-dev, lem:u-survive, lem:u-cost, lem:u-var, thm:u-transfer | not frozen yet | | lemmas of the proof of the upper bound, about Screen-Core and the discretization def:u-disc; wait for def:sc, def:u-batched, def:u-disc (Open problems) |
 | def:K2-W | definition | Incognita.StochasticBandits.TwoArm.infoClock, Incognita.StochasticBandits.TwoArm.costRate1, Incognita.StochasticBandits.TwoArm.costRate2, Incognita.StochasticBandits.TwoArm.latticeClock, Incognita.StochasticBandits.TwoArm.timeLeft, Incognita.StochasticBandits.TwoArm.revealRec, Incognita.StochasticBandits.TwoArm.revealValue | new; $I^\lambda$, $g_1$, $g_2$ of `sec:K2-red`, $I_{ab}$, $T^{\mathrm{rem}}_{ab}$, $\Psi_{ab}$, $L_\varepsilon(d,\lambda)$, in `Incognita/StochasticBandits/TwoArmScheme.lean` |
 | def:K2-step | definition | Incognita.StochasticBandits.TwoArm.node, Incognita.StochasticBandits.TwoArm.hat, Incognita.StochasticBandits.TwoArm.hatKernel, Incognita.StochasticBandits.TwoArm.nodeError, Incognita.StochasticBandits.TwoArm.nodeMin, Incognita.StochasticBandits.TwoArm.stepMap | new; the nodes $u_j$, $\chi$, $\Gamma_s$ (by its variance $s^2$) of the paragraph before the definition, $e^{ab}_i$, $y_i$, $\mathcal S_{ab}$ |
@@ -237,6 +246,21 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   two-dimensional Brownian motion relative to a filtration on $[0,1]$ (the statement's hypotheses
   on $B$; Mathlib does not construct one), the grid $\{0,1\}$, $p=(\frac12,\frac12)$,
   $\tau(t)=t/2$, $X=\sqrt{1/2}\,B$.
+- `Incognita/StochasticBandits/LimitGameStrongChecks.lean` (eighth statements pull request):
+  known cases `restartPath_zero`, `TimeGrid.cellPath_zero`, `TimeGrid.cellPath_one`,
+  `scaledDriftPath_zero`.
+- `Incognita/StochasticBandits/LimitGameSim.lean` (`def:lowsim`, eighth statements pull request):
+  known cases `armFiltration_eq` ($\mathcal G^k_u=\sigma(U)\vee\bigvee_{v\le u}\sigma(Y_k(v))$),
+  `simAlloc_of_marks_zero` and `simAlloc_of_not_finite` (both give `singleArm α k₀`).
+- `Incognita/P001/Witnesses.lean`, for the eighth statements pull request: two arms (`Bool`),
+  strong model from `isStrongModel_of_brownian` (given a Brownian motion): `discrete_cell_law`
+  (constant policy, cell `0`), `four_batched`, `local_gaussian_lower_batched` ($H=\{0\}$, $T=1$),
+  `embed_gaussian_batched` ($T=1$, $\mu_0=0$, $\sigma=1$), `simulated_isLimitPolicy` ($T=1$,
+  constant learner, zero marks, zero reward/randomization maps); `usual_augmentation` (Dirac
+  probability on `Omega Bool`, zero process: no Brownian motion needed); `realize_discrete`
+  (two-dimensional filtered Brownian motion on $\Omega_1\times\Omega_1$ built from one filtered
+  Brownian motion `W` on $\Omega_1$, grid $\{0,1\}$, $p=(\frac12,\frac12)$, $\tau(t)=t/2$,
+  $X=\sqrt{1/2}\,B$).
 - `Incognita/ForTauCeti/Probability/BrownianMotion/Martingale.lean`: the martingales $W$ and
   $W_t^2-t$ of a filtered Brownian motion (Tau Ceti's `IsFilteredPreBrownianReal`), used by the
   witness of `IsLimitPolicy`.
@@ -493,7 +517,8 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   Borel $f_i:\mathbb R\times(\mathbb R^\alpha)^i\to\mathbb R^\alpha$ (`Fin i → α → ℝ`);
   `IsBatchedContinuous`: the same with $f_i$ continuous. $V^\flat(H)$ is `batchedValueOn`, the
   infimum over `π.IsBatched` of $\sup_{h\in H}r(\pi,h)$, defined for every $H$.
-- **The setting of `lem:g-disc`(a)** (planned, drafted in `Exploration/P001/StrongModelDrafts.lean`).
+- **The setting of `lem:g-disc`(a)** (eighth statements pull request, moved to
+  `Incognita/StochasticBandits/LimitGameStrong.lean`).
   $\mathcal G_i=\sigma(U,X|_{[0,t_i]})$ is generated by
   `(U, X stopped at t_i)`; $Y^{(i)}_k$ is `restartPath` at $\tau_k(t_i)$; the cell path $c_i$ is
   `TimeGrid.cellPath`; $\gamma_h(b,\cdot)$ is the law under `P` of `scaledDriftPath h b Y`
@@ -501,6 +526,26 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   $\mathbb W_{h_k}$" is independence of $\mathcal G_i$ plus the law $\bigotimes_k\mathbb W_{h_k}$ (a
   constant conditional law); the conditional law of $c_i$ is stated by its defining identity on
   bounded measurable test functions.
+- **Usual augmentation** (`lem:g-UA`, eighth statements pull request). Reuses Mathlib's
+  `Filtration.rightCont` (which equals $\bigcap_{s>t}\mathcal F_s$ for $t<1$ and $\mathcal F_1$ at
+  $t=1$, since `unitInterval` is densely ordered with maximum $1$), Tau Ceti's
+  `Filtration.nullAugment Q` (the $Q$-completion at every time, living on Mathlib's
+  `NullMeasurableSpace (Omega α) Q`), and Mathlib's `Q.completion`. No new definition is added.
+- **Simulated allocations and policies** (`def:lowsim`, `lem:simW`, eighth statements pull request,
+  `Incognita/StochasticBandits/LimitGameSim.lean`). On a strong model `(P, U, Y)`:
+  `armFiltration` is $\mathcal G^k_u=\sigma(U)\vee\sigma(Y_k(v):v\le u)$, defined via
+  `Filtration.natural` (`armFiltration_eq`). A $T$-round policy is an LML learner
+  `alg : Learning.Algorithm Unit α ℝ`, run in LML's array model `Bandits.ArrayModel` on the
+  0-based simulated reward array `simReward` (`Z_{k,j+1}` on $\{\varrho^k_{j+1}<\infty\}$, $0$
+  otherwise) and a Borel randomization map `u₀ : ℝ → ℕ → I` (and `u' : α → ℕ → ℝ → ℝ` for
+  $U'_{k,j+1}$): the paper fixes a Borel map of $U$ giving i.i.d.\ uniform variables, while
+  `lem:simW` only uses that they are Borel functions of $U$. The fallback arm $1$ is any `k₀ : α`.
+  `simAlloc` is the staircase path `LimitGame.staircase` on $[0,1]$ on the event $F$ that all marks
+  up to $T$ are finite (and the staircase path is continuous, which holds automatically for
+  nondecreasing marks by `lem:staircase`), and `singleArm α k₀` off $F$. `simObs` is
+  $X_k(t)=Y_k(\tau_k(t))$, `simRun` is $(X,\tau)$, `simLaw` is `P.map (simRun ...)`. The risk
+  identity $\mathbb E_0[M_h\varphi_h(\tau(1))]$ is written in $[0,\infty]$ as a lower Lebesgue
+  integral of `ENNReal.ofReal`.
 - **Weak convergence and closures** (`lem:g-step`, `lem:g-dense`): as for `huntStein_average`, the
   convergence of $\int\varphi\,dQ^{\pi_n}$ for every bounded continuous $\varphi$, and the closure in
   `ProbabilityMeasure (Omega α)`.
@@ -801,50 +846,74 @@ of the expected regret after `T` rounds.
   `bayesValue α prior` the infimum over the same policies of $\int^-r(\pi,h)\,\Pi(dh)$.
   *Differences*: values in $[0,\infty]$; none in substance. Its first identity is also the first
   part of `prop:four`(b) on $V^\flat$, which `four_local` did not freeze; it is cited as `cor:g-cont`
-  only, so `prop:four` will get its own statement of it (Open problems).
+  only, so `prop:four`(b) has its own statement `four_batched` below.
+
+- **`discrete_cell_law`** (`lem:g-disc`(a)). *Lean*: on a strong model, for a discrete policy
+  `π`, `h : α → ℝ` and cell `i : Fin π.grid.m`, under `Yh = drift α h Y`: the restarted paths
+  `restartPath (toNNReal (τ_k(t_i))) Yh_k` are independent of `(U, X stopped at t_i)` and have the
+  same law as `Yh`; and for bounded measurable `φ, ψ`,
+  $\int\varphi(U,X|_{[0,t_i]})\psi(\mathrm{cellPath}\,i\,X)\,dP=\int\varphi(U,X|_{[0,t_i]})\int\psi(\mathrm{scaledDriftPath}\,h\,b_i\,Y)\,dP\,dP$
+  with $b_{ik}=(t_{i+1}-t_i)p_{ik}$. *Differences*: conditional laws stated by independence plus
+  marginal law (for $Y^{(i)}$) and by test functions (for $c_i$).
+- **`realize_discrete`** (`lem:g-real`). *Lean*: on a strong model `(P, U, Y)`, given any
+  probability space `(Ω', P')` with a filtration `G` on `[0, 1]`, a `K`-dimensional `G`-Brownian
+  motion `B` (adapted, continuous paths, `B 0 = 0`, increments `B t - B s` independent of `G s`
+  with law $\mathcal N(0,(t-s)I_K)$), a grid `g`, `G (t_i)`-measurable simplex-valued proportions
+  `p i`, and random continuous paths `X, τ` starting at `0` satisfying the cell recursions
+  `τ(t) = τ(t_i) + (t - t_i) p_i` and `X_k(t) = X_k(t_i) + √(p_{ik})(B_k(t) - B_k(t_i))`, there
+  exists a discrete policy `π` with `π.grid = g` and `π.law P U Y = P'.map (X, τ)`. *Differences*:
+  standard increment characterization of a filtered Brownian motion; strong model arbitrary.
+- **`four_batched`** (`prop:four`(b), batched value $V^\flat$). *Lean*: on a strong model, for
+  every compact `H ⊆ α → ℝ`, `batchedValueOn α P U Y H = valueOn α H`, and
+  `value α = ⨆ M > 0, batchedValueOn α P U Y [-M, M]^α`. *Differences*: `lim_{M → ∞}` as `⨆ M > 0`
+  (monotone in $M$), matching `four_local`.
+- **`local_gaussian_lower_batched`** (`prop:u-local`(i), batched value $V^\flat$). *Lean*: on a
+  strong model, for compact `H` and `T ≥ 1`, `√T batchedValueOn α P U Y H ≤ minimaxRegret E_T T`
+  and `√T batchedValueOn α P U Y H = √T valueOn α H`. *Differences*: completes `local_gaussian_lower`.
+- **`embed_gaussian_batched`** (`lem:embed`, batched policy $\pi^\flat$). *Lean*: on a strong
+  model, for `T ≥ 1`, `μ₀`, `σ > 0` and every LML learner `alg`, there is a batched policy `πb`
+  with grid `TimeGrid.uniform T` whose law `πb.law P U Y` is a limit policy satisfying (i) and (ii)
+  of `embed_gaussian`. *Differences*: completes `embed_gaussian`.
+- **`usual_augmentation`** (`lem:g-UA`). *Lean*: for a probability `Q` on `Omega α` and an
+  `(filtration α)`-adapted integrable continuous-path process `M : [0, 1] → Omega α → ℝ`,
+  `Martingale M (filtration α) Q` iff `Martingale M ((filtration α).rightCont.nullAugment Q) Q.completion`
+  on `NullMeasurableSpace (Omega α) Q`. *Differences*: holds for every probability `Q` on `Omega α`;
+  uses Mathlib's `Filtration.rightCont`, `NullMeasurableSpace`, `Q.completion` and Tau Ceti's
+  `Filtration.nullAugment`.
+- **`simulated_isLimitPolicy`** (`lem:simW`). *Lean*: on a strong model `(P, U, Y)`, for `T ≥ 1`,
+  an LML learner `alg`, a fallback arm `k₀`, `armFiltration`-stopping times `ϱ k j` (`j ≤ T`) with
+  `ϱ k 0 = 0`, nondecreasing up to `T` and a.s. finite, a measurable `z : ℝ × ℝ → ℝ`, and
+  measurable randomization maps `u₀ : ℝ → ℕ → [0, 1]` and `u' : α → ℕ → ℝ → ℝ`: `simLaw` is a
+  limit policy, and for every `h`, `risk α (simLaw ...) h = ∫⁻ ofReal ((∏ k, exp (h k * Y_k(1) - h_k² / 2)) * loss α h (simRun ...)) ∂P`.
+  *Differences*: LML's `Algorithm` and `Bandits.ArrayModel`; arbitrary measurable `u₀, u'` of `U`
+  (the paper fixes i.i.d. uniform maps of `U`, not used by `lem:simW`); fallback arm `k₀` instead
+  of arm `1`; integral in `ℝ≥0∞`.
 
 ## Open problems
 
-- **The batched value $V^\flat(H)$ and the strong model** (`def:g-pol`, `def:batched`): defined
-  by the seventh statements pull request, on any probability space carrying the uniform variable
-  and the Brownian motions (Modelling decisions, The strong model); `cor:g-cont` is frozen, and its
-  first identity $V^\flat(H)=V_K(H)$ is also the first part of `prop:four`(b) on $V^\flat$, but
-  `batched_continuous_values` cites `cor:g-cont` only. Three parts of frozen nodes remain to be
-  frozen (the next statements pull request, under new names, since they are parts of nodes already
-  frozen): the parts of `prop:four`(b) on $V^\flat$, $V^\flat(H)=V_K(H)$ for every compact $H$ and
-  $V_K=\lim_{M\to\infty}V^\flat([-M,M]^K)$ (a statement `four_batched`, first citation
-  `prop:four`(b), with a witness on the strong model of `isStrongModel_of_brownian`; left out of the
-  seventh pull request, which is at the size limit, AGENTS.md §6.1); the bound by $\sqrt T\,V^\flat(H)$ in `prop:u-local`(i)
-  (`local_gaussian_lower` states the bound by $\sqrt T\,V_K(H)$), and the claim of `lem:embed`
-  that $Q_\pi$ is the law $Q^{\pi^\flat}$ of a batched policy $\pi^\flat$ with grid $i/T$
-  (`embed_gaussian` only asserts that a limit policy with (i) and (ii) exists).
 - **Screen-Core** (`def:sc`) and `thm:u-upper`: Screen-Core runs the discretization (`def:u-disc`) of
   a continuous batched limit policy (`def:u-batched`) on virtual arms with added Gaussian noise.
   Defining it as an LML learner needs `def:u-batched` and `def:u-disc` (batched policies with
   variances, and their $T$-round discretization), not yet defined; `upper_bound` freezes
   the consequence for $R^\star$ ($\limsup R^\star(T)/\sqrt T\le\bar\sigma V_K$ under (R1)), and the
   claim that Screen-Core attains it waits for these definitions.
-- **`lem:g-UA`** compares the martingales of the raw filtration with those of its usual
-  augmentation (right limits, then $Q$-completion), which Mathlib does not define for a filtration
-  indexed by `unitInterval`; the frozen statements use the raw filtration and cite `lem:g-UA` in
-  their docstrings. Freezing it needs that definition, and a Mathlib `Filtration` must consist of
-  sub-σ-algebras of the ambient one, which the $Q$-completed σ-algebras are not (the statement has
-  to live on the completion `NullMeasurableSpace (Omega α) Q`).
-- **The appendix results not frozen yet** (owner, 2026-12-01: every result is frozen). Next
-  statements pull requests, in this order: `lem:g-disc`(a) and `lem:g-real` (drafts in
-  `Exploration/P001/StrongModelDrafts.lean`) with the parts of `prop:four`(b) on $V^\flat$
-  (`four_batched`, above), `lem:simW` (with `def:lowsim`, on the strong model
-  of `def:g-pol`, now defined) and `lem:g-UA`; then the batched policies and the discretization of Appendix
-  `sec:app-upper` (`def:u-batched`, `def:u-disc`) and Screen-Core (`def:sc`) with `thm:u-upper`,
-  `lem:u-dev`, `lem:u-survive`, `lem:u-cost`, `lem:u-var`, `thm:u-transfer`; then the rest of
-  Appendix `sec:app-K2`: the two-arm data model (independent Brownian motions $W_1,W_2$ observed
-  at an observation point, the $\sigma$-fields $\mathcal G_o$, the laws $\mathbb P_v$, $\mathbb Q$)
-  with `lem:K2-gauss` and `lem:K2-cost`, and, once batched policies exist, `lem:K2-dp`
-  (the class $\Pi_\varepsilon$), `lem:K2-box` and `prop:K2-relax` ($B^\flat(\Pi_{\lambda,d})$),
-  `lem:K2-rho` (the policy $\mathrm{TC}(b,S)$), `lem:K2-conv` and the second claim of `lem:K2-lip`
-  ($\mathrm{TC}_\delta(b,S)$). The minorant scheme (`lem:K2-upper`, `lem:K2-semi`, `lem:K2-step`,
-  `prop:K2-Lexact`) and the analysis of the formula `(eq:K2-rho)` (`lem:K2-series`, `lem:K2-tail`,
-  `lem:K2-cell`, `lem:K2-lip` first claim) are frozen.
+- **The appendix results not frozen yet** (owner, 2026-12-01: every result is frozen). All of
+  Appendix `sec:app-game` (`lem:g-UA`, `lem:g-V`, `lem:g-like`, `lem:g-compact`, `lem:g-cont`,
+  `lem:g-min`, `lem:g-disc`, `lem:embed`, `lem:g-real`, `lem:g-step`, `lem:g-dense`, `lem:g-bridge`,
+  `cor:g-cont`, `lem:g-act`, `lem:g-avg`, `prop:four`) and all of Appendix `sec:app-lower`
+  (`thm:lowEF`, `prop:lowtilt`, `lem:skor`, `lem:timechange`, `lem:staircase`, `lem:simW`) are now
+  frozen. Next statements pull requests, in this order:
+  1. the batched policies and discretization of Appendix `sec:app-upper` (`def:u-batched`,
+     `def:u-disc`) and Screen-Core (`def:sc`) with `thm:u-upper`, `lem:u-dev`, `lem:u-survive`,
+     `lem:u-cost`, `lem:u-var`, `thm:u-transfer` (and the Screen-Core claim of `thm:main`(ii));
+  2. the rest of Appendix `sec:app-K2`: the two-arm data model (independent Brownian motions
+     $W_1,W_2$ observed at an observation point, the $\sigma$-fields $\mathcal G_o$, the laws
+     $\mathbb P_v$, $\mathbb Q$) with `lem:K2-gauss` and `lem:K2-cost`, and `lem:K2-dp` (the class
+     $\Pi_\varepsilon$), `lem:K2-box` and `prop:K2-relax` ($B^\flat(\Pi_{\lambda,d})$),
+     `lem:K2-rho` (the policy $\mathrm{TC}(b,S)$), `lem:K2-conv` and the second claim of
+     `lem:K2-lip` ($\mathrm{TC}_\delta(b,S)$). The minorant scheme (`lem:K2-upper`, `lem:K2-semi`,
+     `lem:K2-step`, `prop:K2-Lexact`) and the analysis of the formula `(eq:K2-rho)`
+     (`lem:K2-series`, `lem:K2-tail`, `lem:K2-cell`, `lem:K2-lip` first claim) are already frozen.
 - **(H$_{\mathrm{fp}}$)**: resolved by the version of 2026-12-04 (erratum E1, owner's decision: a
   result of the library is proved in exact arithmetic). `prop:K2`, `prop:K2-Lnum` and
   `prop:K2-Unum`, whose hypothesis (H$_{\mathrm{fp}}$) is about the vectors computed by two

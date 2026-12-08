@@ -1,0 +1,17 @@
+lean = "Incognita.StochasticBandits.LimitGame.simAlloc"
+module = "Incognita.StochasticBandits.LimitGameSim"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:lowsim"
+meaning = "The simulated allocation τ: staircase(A, ℓ)|_{[0,1]} on the finite-marks event F, and t ↦ t e_{k₀} off F."
+conventions = "In C(I, α → ℝ); k₀ is the paper's arm 1; continuity on F holds automatically for nondecreasing marks."
+source = "[INC-P001, Definition def:lowsim]"
+
+[checks]
+witness = []
+known_cases = [
+  "Incognita.StochasticBandits.LimitGame.simAlloc_of_marks_zero",
+  "Incognita.StochasticBandits.LimitGame.simAlloc_of_not_finite",
+]
+exclusion = []
+non_vacuity = ["Incognita.P001.simulated_isLimitPolicy_satisfiable"]

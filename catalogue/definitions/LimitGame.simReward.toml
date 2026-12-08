@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.simReward"
+module = "Incognita.StochasticBandits.LimitGameSim"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:lowsim"
+meaning = "The simulated reward array Z_{k,j+1} = z(√T (Y_k(ϱ^k_{j+1}) - Y_k(ϱ^k_j)), U'_{k,j+1}) on {ϱ^k_{j+1} < ∞}, 0 otherwise."
+conventions = "0-based pull index j : ℕ (paper: j + 1) to match LML's Bandits.ArrayModel.ProbSpace."
+source = "[INC-P001, Definition def:lowsim]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.simulated_isLimitPolicy_satisfiable"]

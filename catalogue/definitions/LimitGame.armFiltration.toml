@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.armFiltration"
+module = "Incognita.StochasticBandits.LimitGameSim"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:lowsim"
+meaning = "The filtration 𝒢^k_u = σ(U) ∨ σ(Y_k(v) : v ≤ u) of arm k's path and the randomization U."
+conventions = "Indexed by ℝ≥0; defined as Filtration.natural of v ↦ (U, Y_k(v))."
+source = "[INC-P001, Appendix sec:app-low-setting]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.armFiltration_eq"]
+exclusion = []
+non_vacuity = ["Incognita.P001.simulated_isLimitPolicy_satisfiable"]

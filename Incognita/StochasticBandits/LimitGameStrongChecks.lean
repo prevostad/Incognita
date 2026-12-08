@@ -191,4 +191,29 @@ theorem isStrongModel_of_brownian (hB : IsPreBrownianReal B P₁) :
 
 end Model
 
+section CellPaths
+
+/-- **Known case**: restarting at `0` shifts the path to start at `0`. -/
+lemma restartPath_zero (y : C(ℝ≥0, ℝ)) (s : ℝ≥0) :
+    restartPath 0 y s = y s - y 0 := by
+  simp [restartPath]
+
+/-- **Known case**: the cell path starts at `0`. -/
+lemma TimeGrid.cellPath_zero {β : Type*} (g : TimeGrid) (i : Fin g.m) (x : C(I, β → ℝ)) :
+    g.cellPath i x 0 = 0 := by
+  simp [TimeGrid.cellPath]
+
+/-- **Known case**: at `s = 1`, the cell path gives the increment `x(t_{i+1}) - x(t_i)`. -/
+lemma TimeGrid.cellPath_one {β : Type*} (g : TimeGrid) (i : Fin g.m) (x : C(I, β → ℝ)) :
+    g.cellPath i x 1 = x (g.t i.succ) - x (g.t i.castSucc) := by
+  simp [TimeGrid.cellPath]
+
+/-- **Known case**: when `b = 0`, the scaled drift path is identically `0`. -/
+lemma scaledDriftPath_zero {β : Type*} (h : β → ℝ) (y : β → C(ℝ≥0, ℝ)) :
+    scaledDriftPath h 0 y = 0 := by
+  ext s k
+  simp [scaledDriftPath]
+
+end CellPaths
+
 end Incognita.StochasticBandits.LimitGame
