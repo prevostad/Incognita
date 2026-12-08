@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.EvA.climbs"
+module = "Incognita.BatchedBandits.StackEvents"
+roadmap = "BatchedBandits"
+paper = "P000-hy-unknown-imposed-grid"
+label = "def:evA"
+meaning = "The event Pi: some arm c of mean m_c < m and counts 1 <= n <= n' < U/2 have n K_inf(nu^_{c,n}, m + eps) >= z and m^_{c,n'} >= m - 3 eps. The paper's Pi_l is climbs nu m* eps z_l U_l."
+conventions = "As EvA.rejectedOpt; the sub-optimal arms are those of mean below the parameter m (m = m* in every use)."
+source = "[INC-P000, Definition def:evA]; the stacks of [INC-P000, Definition def:stacks]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.P000.const_mem_good"]
+non_vacuity = ["Incognita.P000.stacks_xsup_satisfiable"]

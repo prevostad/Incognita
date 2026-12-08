@@ -45,6 +45,7 @@ public import Incognita.BatchedBandits.MaskedHistory
 public import Incognita.BatchedBandits.OneBatchAhead
 public import Incognita.BatchedBandits.Queue
 public import Incognita.BatchedBandits.Relations
+public import Incognita.BatchedBandits.StackEvents
 public import Incognita.BatchedBandits.Sums
 public import Incognita.BatchedBandits.Tilt
 public import Incognita.BatchedBandits.TwoBatchesAhead
