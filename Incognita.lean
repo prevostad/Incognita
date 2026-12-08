@@ -83,10 +83,14 @@ public import Incognita.P001.Likelihood
 public import Incognita.P001.VitaliWeak
 public import Incognita.P001.Witnesses
 public import Incognita.P002.Criteria
+public import Incognita.P002.IPM
+public import Incognita.P002.LR
+public import Incognita.P002.LSC
 public import Incognita.P002.Lower
 public import Incognita.P002.LowerBound
 public import Incognita.P002.NoGain
 public import Incognita.P002.Order
+public import Incognita.P002.Projection
 public import Incognita.P002.TV
 public import Incognita.P002.Threshold
 public import Incognita.P002.W1
