@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.DiscretePolicy.obsFrom"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "The observed path X_k(s) = y_k(τ_k(s)), s ∈ [0, 1], of the allocation allocFrom q n."
+conventions = "Real.toNNReal makes the composition with paths on [0, ∞) typecheck; τ_k ≥ 0 for proportions in the simplex. With the first n proportions it is X stopped at t_n."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]

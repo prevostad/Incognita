@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.DiscretePolicy.IsBatched"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "A batched policy: each rule is F_i(u, x) = f_i(u, x(t_1), ..., x(t_i)) for a Borel f_i : ℝ × (ℝ^α)^i → ℝ^α."
+conventions = "x(t_1), ..., x(t_i) is a function Fin i → ℝ^α; the same policies as the paper's."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.DiscretePolicy.isBatchedContinuous_constant"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.bridge_batched_satisfiable"]

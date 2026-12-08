@@ -8,6 +8,7 @@ module
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.LimitGameChecks
+public import Incognita.StochasticBandits.LimitGameStrongChecks
 public import Incognita.StochasticBandits.TwoArmScheme
 public import Incognita.StochasticBandits.TwoArmTest
 public import LMLExplore.Probability.Distributions.ExponentialFamily.Gaussian
@@ -605,5 +606,82 @@ lemma twoArm_tc_cell_satisfiable (hB : IsPreBrownianReal B₁ P₁) (hBm : ∀ t
     by norm_num, by norm_num, le_rfl⟩
 
 end TwoArmTest
+
+/-! ### The strong model of the limit game
+
+The statements on discrete and batched policies (`lem:g-disc`(b), (c), `lem:g-step`,
+`lem:g-dense`, `lem:g-bridge`, `cor:g-cont`) assume a strong model: it exists given one Brownian
+motion `B₁` with measurable coordinates and continuous paths on some `(Ω₁, P₁)`
+(`LimitGame.isStrongModel_of_brownian`, on `ℝ × (Bool → Ω₁)`), and the constant policy is a
+discrete, batched policy with continuous rules. -/
+
+section StrongModel
+
+open LimitGame
+
+variable {Ω₁ : Type*} {mΩ₁ : MeasurableSpace Ω₁} {P₁ : Measure Ω₁} [IsProbabilityMeasure P₁]
+  {B₁ : ℝ≥0 → Ω₁ → ℝ}
+
+/-- `discrete_isLimitPolicy`: two arms, a strong model (given a Brownian motion) and the constant
+policy. -/
+lemma discrete_isLimitPolicy_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    Nontrivial Bool ∧
+      IsStrongModel Bool (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      Nonempty (DiscretePolicy Bool) :=
+  ⟨inferInstance, isStrongModel_of_brownian P₁ B₁ hBm hBc hB, ⟨DiscretePolicy.constant⟩⟩
+
+/-- `discrete_likelihood`: as `discrete_isLimitPolicy`; any `h`. -/
+lemma discrete_likelihood_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    Nontrivial Bool ∧
+      IsStrongModel Bool (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      Nonempty (DiscretePolicy Bool) :=
+  discrete_isLimitPolicy_satisfiable hB hBm hBc
+
+/-- `bridge_batched`: as `discrete_isLimitPolicy`. -/
+lemma bridge_batched_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    Nontrivial Bool ∧
+      IsStrongModel Bool (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      Nonempty (DiscretePolicy Bool) :=
+  discrete_isLimitPolicy_satisfiable hB hBm hBc
+
+/-- `batched_continuous_values`: two arms, a strong model (given a Brownian motion), the compact
+set `H = {0}` and the prior `Π = δ_0`, whose spread is `0`. -/
+lemma batched_continuous_values_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    Nontrivial Bool ∧
+      IsStrongModel Bool (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      IsCompact ({0} : Set (Bool → ℝ)) ∧
+      IsProbabilityMeasure (Measure.dirac (0 : Bool → ℝ)) ∧
+      ∫⁻ h, ENNReal.ofReal ((⨆ k, h k) - ⨅ k, h k) ∂(Measure.dirac (0 : Bool → ℝ)) < ⊤ := by
+  refine ⟨inferInstance, isStrongModel_of_brownian P₁ B₁ hBm hBc hB, isCompact_singleton,
+    inferInstance, ?_⟩
+  rw [lintegral_dirac]
+  simp
+
+/-- `discrete_dense`: two arms, a strong model and a limit policy, given a Brownian motion `W`
+relative to a filtration, with continuous paths starting at `0` (the same Brownian motion gives
+both). -/
+lemma discrete_dense_satisfiable {ℱ : Filtration ℝ≥0 mΩ₁} {W : ℝ≥0 → Ω₁ → ℝ}
+    (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P₁)
+    (hcont : ∀ ω, Continuous (W · ω)) (h0 : ∀ ω, W 0 ω = 0) :
+    Nontrivial Bool ∧
+      IsStrongModel Bool (productModelMeasure P₁) Prod.fst (productModelPaths W hcont) ∧
+      ∃ Q : Measure (Omega Bool), IsLimitPolicy Bool Q :=
+  ⟨inferInstance, isStrongModel_of_brownian P₁ W hW.measurable hcont hW.toIsPreBrownianReal,
+    limitPolicy_of_brownian hW hcont h0⟩
+
+/-- `batched_dense`: as `discrete_dense`. -/
+lemma batched_dense_satisfiable {ℱ : Filtration ℝ≥0 mΩ₁} {W : ℝ≥0 → Ω₁ → ℝ}
+    (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P₁)
+    (hcont : ∀ ω, Continuous (W · ω)) (h0 : ∀ ω, W 0 ω = 0) :
+    Nontrivial Bool ∧
+      IsStrongModel Bool (productModelMeasure P₁) Prod.fst (productModelPaths W hcont) ∧
+      ∃ Q : Measure (Omega Bool), IsLimitPolicy Bool Q :=
+  discrete_dense_satisfiable hW hcont h0
+
+end StrongModel
 
 end Incognita.P001

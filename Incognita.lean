@@ -143,6 +143,8 @@ public import Incognita.StochasticBandits.LimitGame
 public import Incognita.StochasticBandits.LimitGameChecks
 public import Incognita.StochasticBandits.LimitGameDuplication
 public import Incognita.StochasticBandits.LimitGameStaircase
+public import Incognita.StochasticBandits.LimitGameStrong
+public import Incognita.StochasticBandits.LimitGameStrongChecks
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.TwoArmScheme

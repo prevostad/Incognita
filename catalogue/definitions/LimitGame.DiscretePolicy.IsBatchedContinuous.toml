@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.DiscretePolicy.IsBatchedContinuous"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "A batched policy with continuous rules: each rule is F_i(u, x) = f_i(u, x(t_1), ..., x(t_i)) for a continuous f_i."
+conventions = "f_i : ℝ × (Fin i → ℝ^α) → ℝ^α continuous (the paper's f_i on [0,1] × (ℝ^K)^i extends continuously)."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.DiscretePolicy.isBatchedContinuous_constant"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.batched_dense_satisfiable", "Incognita.P001.batched_continuous_values_satisfiable"]

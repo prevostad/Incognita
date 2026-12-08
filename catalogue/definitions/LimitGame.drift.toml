@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.drift"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "The paths s ↦ h_k s + y_k(s), Brownian motions with drifts h_k when the y_k are independent standard Brownian motions."
+conventions = "Paths in C([0, ∞), ℝ) (C(ℝ≥0, ℝ)); the law of (U, drift α h Y) on a strong model is the paper's ℙ_h."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]

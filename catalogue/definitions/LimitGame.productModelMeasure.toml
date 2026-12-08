@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.productModelMeasure"
+module = "Incognita.StochasticBandits.LimitGameStrongChecks"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "The probability Leb|_{[0,1]} ⊗ P₁^{⊗α} on ℝ × (α → Ω₁)."
+conventions = "The space of the witness isStrongModel_of_brownian."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.isStrongModel_of_brownian"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]

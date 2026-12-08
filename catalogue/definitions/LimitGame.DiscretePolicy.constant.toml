@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.DiscretePolicy.constant"
+module = "Incognita.StochasticBandits.LimitGameStrongChecks"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "The constant policy: one cell [0, 1], in which the time is split equally between the arms."
+conventions = "A witness of DiscretePolicy, batched with continuous rules."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.DiscretePolicy.alloc_constant"]
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]

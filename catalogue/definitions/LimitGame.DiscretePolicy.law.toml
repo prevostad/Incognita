@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.DiscretePolicy.law"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "Q^π: the law of (X, τ) under ℙ_0, the image of P by ω ↦ run (U ω) (Y ω) on a strong model."
+conventions = "A Measure (Omega α); law_apply checks it is the image measure, not a junk value."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.DiscretePolicy.law_apply"]
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]

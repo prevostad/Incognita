@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.TimeGrid.cellTime"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "The time spent in the cell [t_j, t_{j+1}] up to time s: max t_j (min s t_{j+1}) - t_j."
+conventions = "0 before the cell, s - t_j in it, t_{j+1} - t_j after it; j : ℕ, s : ℝ."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.TimeGrid.time"
+module = "Incognita.StochasticBandits.LimitGameStrong"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:g-pol"
+meaning = "The decision time t_j as a real number."
+conventions = "Extended by t_j = 1 for j > m, so that the cells after the last one have length 0."
+source = "[INC-P001, Definition def:g-pol]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.discrete_isLimitPolicy_satisfiable"]
