@@ -11,4 +11,4 @@ source = "[INC-P008, def:class]"
 witness = []
 known_cases = ["Incognita.TransferBandits.isConsistentOn_meanBand_iff"]
 exclusion = ["Incognita.TransferBandits.not_isConsistentOn_constArm"]
-non_vacuity = ["Incognita.P008.lower_bound_lt_satisfiable", "Incognita.P008.lower_bound_gt_satisfiable", "Incognita.P008.lower_bound_eq_satisfiable", "Incognita.P008.lower_bound_concentrated_satisfiable", "Incognita.P008.drift_classes_satisfiable"]
+non_vacuity = ["Incognita.P008.lower_bound_lt_satisfiable", "Incognita.P008.lower_bound_gt_satisfiable", "Incognita.P008.lower_bound_eq_satisfiable", "Incognita.P008.lower_bound_concentrated_satisfiable", "Incognita.P008.drift_classes_satisfiable", "Incognita.P008.consistency_rate_target_satisfiable", "Incognita.P008.consistency_rate_alt_satisfiable", "Incognita.P008.one_horizon_bound_satisfiable"]

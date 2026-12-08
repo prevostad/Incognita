@@ -20,13 +20,13 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | cite:INC-P003-lem:prior-game | cited | `Incognita.P003.constSize_isSizeRule`, `Incognita.P003.priorCounts_isSizeRule` | proved in P003 |
 | cite:INC-P003-prop:witness | cited | `Incognita.P003.ofAlgorithm_isConsistent`, `Incognita.P003.ucb_isConsistentOnUnit`, `Incognita.P003.exists_isConsistent` | proved in P003 |
 | cite:INC-P006-prop:kinf | cited | `Incognita.BatchedBandits.dInf_unitLaws_eq_top_of_one_le`, `dInf_unitLaws_eq_zero_of_lt_integral`, `klBer_le_dInf_unitLaws`, `dInf_unitLaws_le_ofReal_log`, `dInf_unitLaws_bernoulliMeasure` | proved in P006 |
-| lem:kl | lemma | `Incognita.P008.ereal_mul_log_sub_log_two_le_klBer` (proved; frozen statement in the next statements pull request of P008) | not frozen in the first statements pull request (size); proved in `EReal`, `ln (1 / 0) = ∞` as `ENNReal.log 0⁻¹ = ⊤` |
-| lem:window | lemma | `Incognita.P008.exists_window` (proved; frozen statement in the next statements pull request of P008) | not frozen in the first statements pull request (size); `Incognita/P008/Alternative.lean`: the mixture by `Incognita.BatchedBandits.mix_mem_unitLaws`, its divergence by `Incognita.klDiv_mix_le` |
-| lem:alternative | lemma | `Incognita.P008.exists_alternative` (proved; frozen statement in the next statements pull request of P008) | not frozen in the first statements pull request (size); (b) is stated as `μ⋆ < m(ν₂_a)` and `m(ν₂_k) < m(ν₂_a)` for `k ≠ a`; helpers `exists_update`, `mem_of_update`, `mem_unitBandits_of_mem` |
-| lem:rate | lemma | `Incognita.P008.tendsto_integral_onlineCount_div` (first claim), `Incognita.P008.eventually_log_div_sum_ge` (second claim) (proved; frozen statement in the next statements pull request of P008) | not frozen in the first statements pull request (size); the second claim in `EReal`, with `ENNReal.log (T / S)` as in `prop:fixed`, for every `c > 0` |
-| lem:constants | lemma | `Incognita.P008.constants` (proved; frozen statement in the next statements pull request of P008) | not frozen in the first statements pull request (size) |
-| lem:one-horizon | lemma | `Incognita.P008.one_horizon` (proved in the form of the notes; frozen statement in the next statements pull request of P008) | not frozen in the first statements pull request (size); proved multiplied by `ln T`, with the source term on the right: eventually `(1 - p_T)(1 - α) ln T - ln 2 ≤ E_{ν'}[N'^{(T)}_a] κ' + E[N_a(T)] (𝒦_a + ε)` in real numbers, which gives (eq:one-horizon-2) after division by `(𝒦_a + ε) ln T`; `p_T → 0` is `tendsto_integral_onlineCount_div` |
-| lem:positive-part | lemma | (a) Mathlib `max_sub_max_le_max`, `abs_max_sub_max_le_abs`; (b) `Incognita.P008.abs_integral_posPart_sub_le` (proved; frozen statement in the next statements pull request of P008) | not frozen in the first statements pull request (size); `Incognita/P008/Corollaries.lean` |
+| lem:kl | frozen | `Incognita.Statements.P008.kl_ber_lower_bound` | witness: `Incognita.P008.kl_ber_lower_bound_satisfiable`; existing helper `Incognita.P008.ereal_mul_log_sub_log_two_le_klBer` (`Incognita/P008/ChangeOfMeasure.lean`) proves it directly in `EReal` |
+| lem:window | frozen | `Incognita.Statements.P008.window_alternative` | witness: `Incognita.P008.window_alternative_satisfiable`; existing helper `Incognita.P008.exists_window` (`Incognita/P008/Alternative.lean`) proves it directly |
+| lem:alternative | frozen | `Incognita.Statements.P008.alternative_in_drift_set` | witness: `Incognita.P008.alternative_in_drift_set_satisfiable`; existing helper `Incognita.P008.exists_alternative` (`Incognita/P008/Alternative.lean`) gives the construction (suboptimality under `ν₂` is stated directly as `(ν₂ k)[id] < bestMean ν₂`) |
+| lem:rate | frozen | (first claim) `Incognita.Statements.P008.consistency_rate_target`; (second claim) `Incognita.Statements.P008.consistency_rate_alt` | witnesses: `Incognita.P008.consistency_rate_target_satisfiable`, `consistency_rate_alt_satisfiable`; existing helpers `Incognita.P008.tendsto_integral_onlineCount_div` and `eventually_log_div_sum_ge` (`Incognita/P008/LowerBound.lean`) |
+| lem:constants | frozen | `Incognita.Statements.P008.kinf_constants` | witness: `Incognita.P008.kinf_constants_satisfiable`; existing helper `Incognita.P008.constants` (`Incognita/P008/Alternative.lean`) proves it |
+| lem:one-horizon | frozen | `Incognita.Statements.P008.one_horizon_bound` | witness: `Incognita.P008.one_horizon_bound_satisfiable`; follows from `Incognita.P008.tendsto_integral_onlineCount_div` and `Incognita.P008.one_horizon` (`Incognita/P008/LowerBound.lean`) after dividing by `(𝒦_a + ε) ln T` for `T ≥ max T₀' 2` |
+| lem:positive-part | frozen | (a) `Incognita.Statements.P008.pos_part_sub`; (b) `Incognita.Statements.P008.pos_part_expectation` | witnesses: `Incognita.P008.pos_part_sub_satisfiable`, `pos_part_expectation_satisfiable`; (a) follows from Mathlib `max_sub_max_le_max` and `abs_max_sub_max_le_abs`, (b) is `Incognita.P008.abs_integral_posPart_sub_le` (`Incognita/P008/Corollaries.lean`) |
 
 ## Modelling decisions
 
@@ -88,18 +88,29 @@ setting of P003 (`Incognita/TransferBandits/`) and the `𝒦_inf` properties of 
      uses Bochner integrals in `ℝ`; because `E_{ν'}[N'^{(T)}_a] < ∞` for `T ≥ 1` and `ρ T` is
      measurable, `N'^{(T)}_a` is integrable under `sourceMeasure ν'` for every `T ≥ 1`, so the
      Bochner integrals are exact.
-4. **Headline results frozen.**
-   All results of Section 4 (`sec:main`) marked as main contributions: `thm:main` split by item
-   into `lower_bound_lt` (i), `lower_bound_gt` (ii), `lower_bound_eq` (iii) (each including the
-   constant bounds `0 < 𝒦_a` and `0 < 𝒦'_a < ∞` or `𝒦'_a = 0`, which exhaust the theorem's claims;
-   in (iii) the constant claims are unconditional and only the bound assumes
-   `limsup x_a(T) < ∞`, as in the paper);
-   `prop:fixed` (`change_of_measure`); `cor:concentration` (`lower_bound_concentrated`);
-   `cor:source` split into `source_lower_bound_le` (i) and `source_lower_bound_gt` (ii); and
-   `lem:classes` (`drift_classes`). The appendix lemmas `lem:kl`, `lem:window`, `lem:alternative`,
-   `lem:rate`, `lem:constants`, `lem:one-horizon` and `lem:positive-part` are not frozen here, to
-   keep this pull request within the size limit; they will be frozen in the next statements pull
-   request of P008.
+4. **Headline results and appendix lemmas frozen.**
+   The first statements pull request froze all results of Section 4 (`sec:main`): `thm:main` split
+   by item into `lower_bound_lt` (i), `lower_bound_gt` (ii), `lower_bound_eq` (iii) (each including
+   the constant bounds `0 < 𝒦_a` and `0 < 𝒦'_a < ∞` or `𝒦'_a = 0`, which exhaust the theorem's
+   claims; in (iii) the constant claims are unconditional and only the bound assumes
+   `limsup x_a(T) < ∞`, as in the paper); `prop:fixed` (`change_of_measure`); `cor:concentration`
+   (`lower_bound_concentrated`); `cor:source` split into `source_lower_bound_le` (i) and
+   `source_lower_bound_gt` (ii); and `lem:classes` (`drift_classes`).
+   The second statements pull request freezes all seven remaining appendix lemmas (9 statements):
+   `lem:kl` (`kl_ber_lower_bound`), `lem:window` (`window_alternative`), `lem:alternative`
+   (`alternative_in_drift_set`), `lem:rate` split into its two claims (`consistency_rate_target`,
+   `consistency_rate_alt`), `lem:constants` (`kinf_constants`), `lem:one-horizon`
+   (`one_horizon_bound`), and `lem:positive-part` split into its two items (`pos_part_sub`,
+   `pos_part_expectation`). Fresh names distinct from the existing helper lemmas in `Incognita/P008/`
+   are used so that every frozen statement is faithful to `paper.tex` and goes through the normal
+   `prove` and proof-marker workflow.
+5. **Exact real conversions in `one_horizon_bound` (`lem:one-horizon`).**
+   In `lem:one-horizon`, `bestMean ν < 1` and `L a > 0` imply `0 < 𝒦_a < ∞` and `𝒦'_a < ∞`
+   (by `lem:constants`), and `hfin` gives `∫⁻ ω, (ρ T ω a : ℝ≥0∞) ∂(sourceMeasure ν') < ∞` for all
+   `T ≥ 1`. Hence converting `𝒦_a`, `𝒦'_a`, and `E_{ν'}[N'^{(T)}_a]` to `ℝ` via `.toReal` for
+   `T ≥ T₀ ≥ 2` is exact with no junk values, and the inequality `y(T) ≥ R_T / (𝒦_a + ε)` is stated
+   directly in `ℝ` as printed in `eq:one-horizon-2`. The paper's exponent `α ∈ (0, 1)` is renamed
+   `c` in `consistency_rate_alt` and `one_horizon_bound` to avoid clashing with the arm type `α`.
 
 ## Back-translations
 
@@ -215,6 +226,109 @@ and on each of the four drift sets;
 `def:instance` (ensuring `Nonempty α` for existence of a consistent algorithm) and `[DecidableEq α]`
 (required by `IsConsistentOnUnit`); writes out membership of `π^σ` in all four classes explicitly.
 
+### `Incognita.Statements.P008.kl_ber_lower_bound` (`lem:kl`)
+
+*Read from the Lean alone:* For real numbers `p, q ∈ [0, 1]`, in `EReal`,
+`((ENNReal.ofReal (1 - p) : ℝ≥0∞) : EReal) * ENNReal.log (ENNReal.ofReal (1 - q))⁻¹ - (Real.log 2 : EReal) ≤ (LMLExplore.klBer p q : EReal)`.
+
+*Differences with `lem:kl`:* `kl(p, q)` is LMLExplore's `klBer p q` in `ℝ≥0∞` cast to `EReal`; the
+inequality is stated in `EReal` so that negative left-hand sides down to `-ln 2` are exact, while
+`ENNReal.log (ENNReal.ofReal (1 - q))⁻¹` equals `⊤` at `q = 1` and `Real.log (1 / (1 - q))` for
+`q < 1`, and `0 * ⊤ = 0` in `EReal`, matching `ln(1 / 0) := ∞` and `0 · ∞ := 0`.
+
+### `Incognita.Statements.P008.window_alternative` (`lem:window`)
+
+*Read from the Lean alone:* For a law `P ∈ unitLaws`, a real `μ` with `P[id] ≤ μ` and `μ < 1`, and
+positive reals `η, ε > 0`, there exists `Q ∈ unitLaws` such that `μ < Q[id]`, `Q[id] < μ + η`, and
+`klDiv P Q ≤ dInf unitLaws P μ + ENNReal.ofReal ε` in `ℝ≥0∞`.
+
+*Differences with `lem:window`:* `𝒫` is `Incognita.BatchedBandits.unitLaws`, means are Bochner
+integrals `·[id]`, `KL` is Mathlib's `klDiv`, `𝒦_inf` is `dInf unitLaws`, and the divergence bound
+is in `ℝ≥0∞` using `ENNReal.ofReal ε` (exact since `ε > 0`).
+
+### `Incognita.Statements.P008.alternative_in_drift_set` (`lem:alternative`)
+
+*Read from the Lean alone:* For a finite type `α` with measurable singletons and `2 ≤ Fintype.card α`,
+positive `L : α → ℝ`, a set `I` equal to one of the four drift sets `meanBand L`, `strictMeanBand L`,
+`oneSidedMeanBand L`, `strictOneSidedMeanBand L`, a pair `(ν, ν') ∈ I` with `bestMean ν < 1`, an arm
+`a` with `(ν a)[id] < bestMean ν`, and `ε > 0`, there exist kernels `ν₂, ν₂' : Kernel α ℝ` such that
+`ν₂ a ∈ unitLaws`, `ν₂' a ∈ unitLaws`, `ν₂ k = ν k` and `ν₂' k = ν' k` for all `k ≠ a`, `(ν₂, ν₂') ∈ I`,
+`bestMean ν < (ν₂ a)[id]`, `(ν₂ k)[id] < bestMean ν₂` for all `k ≠ a`,
+`klDiv (ν a) (ν₂ a) ≤ dInf unitLaws (ν a) (bestMean ν) + ENNReal.ofReal ε`,
+`klDiv (ν' a) (ν₂' a) ≤ dInf unitLaws (ν' a) (bestMean ν - L a) + ENNReal.ofReal ε`, and
+`bestMean ν - L a < (ν' a)[id] → ν₂' a = ν' a`.
+
+*Differences with `lem:alternative`:* Arms are a finite type `α` (`2 ≤ Fintype.card α`); instead of
+separately quantifying `Q, Q'` and applying an update map, the statement quantifies `ν₂, ν₂'`
+directly with `ν₂ a, ν₂' a ∈ unitLaws` and agreement outside `a` (equivalent on discrete `α`).
+Divergence bounds are in `ℝ≥0∞` using `ENNReal.ofReal ε`.
+
+### `Incognita.Statements.P008.consistency_rate_target` (`lem:rate`, first claim)
+
+*Read from the Lean alone:* For a finite type `α` with measurable singletons and `2 ≤ Fintype.card α`,
+a subset `I ⊆ unitBandits α ×ˢ unitBandits α`, a transfer learner `π` with `IsConsistentOn I π`, a
+source strategy `ρ`, an arm `a`, and a pair `(ν, ν') ∈ I` with `(ν a)[id] < bestMean ν`,
+`Tendsto (fun T : ℕ ↦ (∫ x, (onlineCount a x.2 : ℝ) ∂(gameMeasure ν' (ρ T) ν π T)) / T) atTop (𝓝 0)`.
+
+*Differences with `lem:rate` (first claim):* Arms are a finite type `α` with `2 ≤ Fintype.card α`
+(the standing assumption of `def:instance`); `ρ` is indexed by all `T : ℕ`; rounds and stacks are
+0-based; the expectation is the Bochner integral matching `IsConsistentOn`.
+
+### `Incognita.Statements.P008.consistency_rate_alt` (`lem:rate`, second claim)
+
+*Read from the Lean alone:* For a finite type `α` with decidable equality, measurable singletons and
+`2 ≤ Fintype.card α`, `I ⊆ unitBandits α ×ˢ unitBandits α`, `π` with `IsConsistentOn I π`, a source
+strategy `ρ`, an arm `a`, a pair `(ν₂, ν₂') ∈ I` such that `(ν₂ k)[id] < bestMean ν₂` for every
+`k ≠ a`, and `c ∈ (0, 1)`, there exists `T₀ : ℕ` such that for every `T ≥ T₀`, in `EReal`,
+`(((1 - c) * Real.log T : ℝ) : EReal) ≤ ENNReal.log ((T : ℝ≥0∞) / ∑ k ∈ Finset.univ.erase a, ∫⁻ x, (onlineCount k x.2 : ℝ≥0∞) ∂(gameMeasure ν₂' (ρ T) ν₂ π T))`.
+
+*Differences with `lem:rate` (second claim):* Same arm/round/stack conventions; `[DecidableEq α]` for
+`Finset.univ.erase a`; exponent `α ∈ (0, 1)` renamed `c`; counts integrated in `ℝ≥0∞` and logarithm
+written with `ENNReal.log` in `EReal` (matching `change_of_measure`, with `ln(T / 0) = ⊤` for
+`T ≥ 1`; any witness `T₀` automatically satisfies `T₀ ≥ 1`).
+
+### `Incognita.Statements.P008.kinf_constants` (`lem:constants`)
+
+*Read from the Lean alone:* For a finite type `α` with `[MeasurableSpace α]` and `2 ≤ Fintype.card α`,
+`ν, ν' ∈ unitBandits α`, positive `L : α → ℝ`, and an arm `a` with `(ν a)[id] < bestMean ν`, writing
+`𝒦_a := dInf unitLaws (ν a) (bestMean ν)` and `𝒦'_a := dInf unitLaws (ν' a) (bestMean ν - L a)` in
+`ℝ≥0∞`: `0 < 𝒦_a`, `𝒦_a < ∞ ↔ bestMean ν < 1`, `𝒦'_a < ∞`, `(ν' a)[id] < bestMean ν - L a → 0 < 𝒦'_a`,
+and `bestMean ν - L a ≤ (ν' a)[id] → 𝒦'_a = 0`.
+
+*Differences with `lem:constants`:* Arms are a finite type `α` (`2 ≤ Fintype.card α`); `𝒦_a ∈ (0, ∞]`
+and `𝒦'_a ∈ [0, ∞)` are expressed as `0 < 𝒦_a` and `𝒦'_a < ∞` in `ℝ≥0∞`.
+
+### `Incognita.Statements.P008.one_horizon_bound` (`lem:one-horizon`)
+
+*Read from the Lean alone:* Under the hypotheses of `lower_bound_lt` together with `bestMean ν < 1`
+(without any condition comparing `(ν' a)[id]` to `bestMean ν - L a`):
+(1) `Tendsto (fun T : ℕ ↦ (∫ x, (onlineCount a x.2 : ℝ) ∂(gameMeasure ν' (ρ T) ν π T)) / T) atTop (𝓝 0)`;
+(2) for every `ε > 0` and `c ∈ (0, 1)`, there exist `κ' : ℝ` and `T₀ : ℕ` with `0 ≤ κ'`, `2 ≤ T₀`,
+`κ' ≤ (dInf unitLaws (ν' a) (bestMean ν - L a)).toReal + ε`,
+`bestMean ν - L a < (ν' a)[id] → κ' = 0`, and, for every `T ≥ T₀`,
+`(((1 - E[N_a(T)] / T) * (1 - c) - Real.log 2 / Real.log T - ((∫⁻ ω, (ρ T ω a : ℝ≥0∞) ∂(sourceMeasure ν')).toReal / Real.log T) * κ') / ((dInf unitLaws (ν a) (bestMean ν)).toReal + ε)) ≤ E[N_a(T)] / Real.log T`,
+where `E[N_a(T)]` is the Bochner integral of `(onlineCount a x.2 : ℝ)` under `gameMeasure ν' (ρ T) ν π T`.
+
+*Differences with `lem:one-horizon`:* Same arm/round/stack conventions; exponent `α ∈ (0, 1)` renamed
+`c`; `𝒦_a`, `𝒦'_a`, and `E_{ν'}[N'^{(T)}_a]` are converted to `ℝ` via `.toReal` (all three are finite
+for `T ≥ T₀ ≥ 2` by `bestMean ν < 1`, `L a > 0`, and `hfin`, so `.toReal` is exact).
+
+### `Incognita.Statements.P008.pos_part_sub` (`lem:positive-part`(a))
+
+*Read from the Lean alone:* For all `a, b : ℝ`,
+`max a 0 - max b 0 ≤ max (a - b) 0` and `|max a 0 - max b 0| ≤ |a - b|`.
+
+*Differences with `lem:positive-part`(a):* `x_+ := max(x, 0)` is written `max x 0`.
+
+### `Incognita.Statements.P008.pos_part_expectation` (`lem:positive-part`(b))
+
+*Read from the Lean alone:* For a measurable space `Ω`, a probability measure `μ` on `Ω`, an
+integrable function `N : Ω → ℝ`, a real `δ`, and `D ≥ 0`,
+`|(∫ ω, max (δ - D * N ω) 0 ∂μ) - max (δ - D * ∫ ω, N ω ∂μ) 0| ≤ D * ∫ ω, |N ω - ∫ ω', N ω' ∂μ| ∂μ`.
+
+*Differences with `lem:positive-part`(b):* The random variable is `N : Ω → ℝ` on an arbitrary
+probability space `(Ω, μ)`, expectations are Bochner integrals `∫ · ∂μ`, and `x_+` is `max x 0`.
+
 ## Open problems
 
-None.
+None. Every result of the paper (main text and appendices) is now frozen.

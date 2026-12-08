@@ -11,4 +11,4 @@ source = "[INC-P008, def:drift]"
 witness = ["Incognita.TransferBandits.mem_strictMeanBand_self"]
 known_cases = ["Incognita.TransferBandits.mem_strictMeanBand_const_dirac_iff"]
 exclusion = ["Incognita.TransferBandits.not_mem_strictMeanBand_dirac_one_zero"]
-non_vacuity = ["Incognita.P008.lower_bound_lt_satisfiable", "Incognita.P008.drift_classes_satisfiable"]
+non_vacuity = ["Incognita.P008.lower_bound_lt_satisfiable", "Incognita.P008.drift_classes_satisfiable", "Incognita.P008.alternative_in_drift_set_satisfiable", "Incognita.P008.one_horizon_bound_satisfiable"]

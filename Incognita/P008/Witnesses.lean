@@ -5,6 +5,7 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.BatchedBandits.Instances
 public import Incognita.P003.SourceIgnoring
 public import Incognita.TransferBandits.DriftSets
 public import Incognita.TransferBandits.LawDrift
@@ -255,5 +256,128 @@ lemma source_lower_bound_gt_satisfiable :
 lemma drift_classes_satisfiable :
     ∃ L : Bool → ℝ, 2 ≤ Fintype.card Bool ∧ ∀ k, 0 < L k :=
   ⟨fun _ ↦ 1, by simp, fun _ ↦ one_pos⟩
+
+/-- Hypotheses of `kl_ber_lower_bound` (`lem:kl`). -/
+lemma kl_ber_lower_bound_satisfiable :
+    ∃ p q : ℝ, p ∈ Set.Icc 0 1 ∧ q ∈ Set.Icc 0 1 :=
+  ⟨1 / 2, 7 / 10, by norm_num, by norm_num⟩
+
+/-- Hypotheses of `window_alternative` (`lem:window`). -/
+lemma window_alternative_satisfiable :
+    ∃ (P : Measure ℝ) (μ η ε : ℝ),
+      P ∈ Incognita.BatchedBandits.unitLaws ∧ P[id] ≤ μ ∧ μ < 1 ∧ 0 < η ∧ 0 < ε := by
+  refine ⟨Measure.dirac (1 / 2), 7 / 10, 1 / 4, 1 / 10,
+    Incognita.BatchedBandits.dirac_mem_unitLaws (by norm_num), ?_, by norm_num, by norm_num,
+    by norm_num⟩
+  simp only [integral_dirac, id_eq]
+  norm_num
+
+/-- Hypotheses of `alternative_in_drift_set` (`lem:alternative`), using `strictMeanBand L`. -/
+lemma alternative_in_drift_set_satisfiable :
+    ∃ (L : Bool → ℝ) (I : Set (Kernel Bool ℝ × Kernel Bool ℝ)) (ν ν' : Kernel Bool ℝ) (a : Bool)
+      (ε : ℝ),
+      2 ≤ Fintype.card Bool ∧ (∀ k, 0 < L k) ∧
+      (I = meanBand L ∨ I = strictMeanBand L ∨ I = oneSidedMeanBand L ∨
+        I = strictOneSidedMeanBand L) ∧
+      (ν, ν') ∈ I ∧ bestMean ν < 1 ∧ (ν a)[id] < bestMean ν ∧ 0 < ε := by
+  let L : Bool → ℝ := fun _ ↦ 1 / 4
+  let ν := twoArmDirac (7 / 10) (1 / 2)
+  let ν' := twoArmDirac (3 / 5) (3 / 10)
+  have hbm : bestMean ν = 7 / 10 := bestMean_twoArmDirac (by norm_num)
+  refine ⟨L, strictMeanBand L, ν, ν', false, 1 / 10, by simp, fun _ ↦ by norm_num [L],
+    Or.inr (Or.inl rfl), ?_, by rw [hbm]; norm_num, by rw [hbm, twoArmDirac_mean_false]; norm_num,
+    by norm_num⟩
+  refine ⟨twoArmDirac_mem_unitBandits (by norm_num) (by norm_num),
+    twoArmDirac_mem_unitBandits (by norm_num) (by norm_num), fun b ↦ ?_⟩
+  cases b
+  · rw [twoArmDirac_mean_false, twoArmDirac_mean_false]; norm_num [L]
+  · rw [twoArmDirac_mean_true, twoArmDirac_mean_true]; norm_num [L]
+
+/-- Hypotheses of `consistency_rate_target` (`lem:rate`, first claim). -/
+lemma consistency_rate_target_satisfiable :
+    ∃ (I : Set (Kernel Bool ℝ × Kernel Bool ℝ)) (π : TransferAlgorithm Bool)
+      (ρ : ℕ → SourceSpace Bool → Bool → ℕ) (a : Bool) (ν ν' : Kernel Bool ℝ),
+      2 ≤ Fintype.card Bool ∧ I ⊆ unitBandits Bool ×ˢ unitBandits Bool ∧ IsConsistentOn I π ∧
+      IsSourceStrategy ρ ∧ (ν, ν') ∈ I ∧ (ν a)[id] < bestMean ν := by
+  let L : Bool → ℝ := fun _ ↦ 1 / 4
+  let ν := twoArmDirac (7 / 10) (1 / 2)
+  let ν' := twoArmDirac (3 / 5) (3 / 10)
+  have hsub : meanBand L ⊆ unitBandits Bool ×ˢ unitBandits Bool := fun _ hp ↦ ⟨hp.1, hp.2.1⟩
+  have hbm : bestMean ν = 7 / 10 := bestMean_twoArmDirac (by norm_num)
+  refine ⟨meanBand L, TransferAlgorithm.ofAlgorithm LMLExplore.Bandits.klucb,
+    fun _ ↦ constSize 0, false, ν, ν', by simp, hsub, klucb_isConsistentOn hsub,
+    fun _ ↦ isSizeRule_constSize 0, ?_, by rw [hbm, twoArmDirac_mean_false]; norm_num⟩
+  exact mem_meanBand_twoArmDirac (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num [L]) (by norm_num [L])
+
+/-- Hypotheses of `consistency_rate_alt` (`lem:rate`, second claim). -/
+lemma consistency_rate_alt_satisfiable :
+    ∃ (I : Set (Kernel Bool ℝ × Kernel Bool ℝ)) (π : TransferAlgorithm Bool)
+      (ρ : ℕ → SourceSpace Bool → Bool → ℕ) (a : Bool) (ν₂ ν₂' : Kernel Bool ℝ) (c : ℝ),
+      2 ≤ Fintype.card Bool ∧ I ⊆ unitBandits Bool ×ˢ unitBandits Bool ∧ IsConsistentOn I π ∧
+      IsSourceStrategy ρ ∧ (ν₂, ν₂') ∈ I ∧ (∀ k, k ≠ a → (ν₂ k)[id] < bestMean ν₂) ∧
+      0 < c ∧ c < 1 := by
+  let L : Bool → ℝ := fun _ ↦ 1 / 4
+  let ν₂ := twoArmDirac (7 / 10) (1 / 2)
+  let ν₂' := twoArmDirac (3 / 5) (3 / 10)
+  have hsub : meanBand L ⊆ unitBandits Bool ×ˢ unitBandits Bool := fun _ hp ↦ ⟨hp.1, hp.2.1⟩
+  have hbm : bestMean ν₂ = 7 / 10 := bestMean_twoArmDirac (by norm_num)
+  refine ⟨meanBand L, TransferAlgorithm.ofAlgorithm LMLExplore.Bandits.klucb,
+    fun _ ↦ constSize 0, true, ν₂, ν₂', 1 / 2, by simp, hsub, klucb_isConsistentOn hsub,
+    fun _ ↦ isSizeRule_constSize 0, ?_, ?_, by norm_num, by norm_num⟩
+  · exact mem_meanBand_twoArmDirac (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num [L]) (by norm_num [L])
+  · intro k hk
+    cases k
+    · rw [hbm, twoArmDirac_mean_false]; norm_num
+    · exact absurd rfl hk
+
+/-- Hypotheses of `kinf_constants` (`lem:constants`). -/
+lemma kinf_constants_satisfiable :
+    ∃ (ν ν' : Kernel Bool ℝ) (L : Bool → ℝ) (a : Bool),
+      2 ≤ Fintype.card Bool ∧ ν ∈ unitBandits Bool ∧ ν' ∈ unitBandits Bool ∧
+      (∀ k, 0 < L k) ∧ (ν a)[id] < bestMean ν := by
+  let ν := twoArmDirac (7 / 10) (1 / 2)
+  let ν' := twoArmDirac (3 / 5) (3 / 10)
+  have hbm : bestMean ν = 7 / 10 := bestMean_twoArmDirac (by norm_num)
+  exact ⟨ν, ν', fun _ ↦ 1 / 4, false, by simp,
+    twoArmDirac_mem_unitBandits (by norm_num) (by norm_num),
+    twoArmDirac_mem_unitBandits (by norm_num) (by norm_num),
+    fun _ ↦ by norm_num, by rw [hbm, twoArmDirac_mean_false]; norm_num⟩
+
+/-- Hypotheses of `one_horizon_bound` (`lem:one-horizon`), using `strictMeanBand L`. -/
+lemma one_horizon_bound_satisfiable :
+    ∃ (L : Bool → ℝ) (I : Set (Kernel Bool ℝ × Kernel Bool ℝ)) (π : TransferAlgorithm Bool)
+      (ν ν' : Kernel Bool ℝ) (ρ : ℕ → SourceSpace Bool → Bool → ℕ) (a : Bool),
+      2 ≤ Fintype.card Bool ∧ (∀ k, 0 < L k) ∧
+      (I = meanBand L ∨ I = strictMeanBand L ∨ I = oneSidedMeanBand L ∨
+        I = strictOneSidedMeanBand L) ∧
+      IsConsistentOn I π ∧ (ν, ν') ∈ I ∧ bestMean ν < 1 ∧ IsSourceStrategy ρ ∧
+      (∀ T, 1 ≤ T → ∀ k, ∫⁻ ω, (ρ T ω k : ℝ≥0∞) ∂(sourceMeasure ν') < ∞) ∧
+      (ν a)[id] < bestMean ν := by
+  let L : Bool → ℝ := fun _ ↦ 1 / 4
+  let ν := twoArmDirac (7 / 10) (1 / 2)
+  let ν' := twoArmDirac (3 / 5) (3 / 10)
+  have hbm : bestMean ν = 7 / 10 := bestMean_twoArmDirac (by norm_num)
+  refine ⟨L, strictMeanBand L, TransferAlgorithm.ofAlgorithm LMLExplore.Bandits.klucb, ν, ν',
+    fun _ ↦ constSize 0, false, by simp, fun _ ↦ by norm_num [L], Or.inr (Or.inl rfl),
+    klucb_isConsistentOn (fun _ hp ↦ ⟨hp.1, hp.2.1⟩), ?_, by rw [hbm]; norm_num,
+    fun _ ↦ isSizeRule_constSize 0, fun _ _ k ↦ lintegral_constZero_lt_top ν' k,
+    by rw [hbm, twoArmDirac_mean_false]; norm_num⟩
+  refine ⟨twoArmDirac_mem_unitBandits (by norm_num) (by norm_num),
+    twoArmDirac_mem_unitBandits (by norm_num) (by norm_num), fun b ↦ ?_⟩
+  cases b
+  · rw [twoArmDirac_mean_false, twoArmDirac_mean_false]; norm_num [L]
+  · rw [twoArmDirac_mean_true, twoArmDirac_mean_true]; norm_num [L]
+
+/-- Hypotheses of `pos_part_sub` (`lem:positive-part`(a)). -/
+lemma pos_part_sub_satisfiable : ∃ _a _b : ℝ, True :=
+  ⟨1, -1, trivial⟩
+
+/-- Hypotheses of `pos_part_expectation` (`lem:positive-part`(b)). -/
+lemma pos_part_expectation_satisfiable :
+    ∃ (μ : Measure ℝ) (_ : IsProbabilityMeasure μ) (N : ℝ → ℝ) (_δ D : ℝ),
+      Integrable N μ ∧ 0 ≤ D :=
+  ⟨Measure.dirac 0, inferInstance, id, 1, 1 / 2, integrable_dirac (by simp), by norm_num⟩
 
 end Incognita.P008
