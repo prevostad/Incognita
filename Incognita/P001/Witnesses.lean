@@ -10,12 +10,16 @@ public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.LimitGameChecks
 public import Incognita.StochasticBandits.LimitGameSim
 public import Incognita.StochasticBandits.LimitGameStrongChecks
+public import Incognita.StochasticBandits.LimitGameVariance
 public import Incognita.StochasticBandits.TwoArmScheme
 public import Incognita.StochasticBandits.TwoArmTest
 public import LMLExplore.Probability.Distributions.ExponentialFamily.Gaussian
 public import Mathlib.Probability.BrownianMotion.Basic
 public import Mathlib.Probability.Distributions.Uniform
+public import Mathlib.Probability.HasLaw
+public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.Moments.SubGaussian
 public import Mathlib.Probability.Process.Stopping
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P001
@@ -34,6 +38,10 @@ satisfiable given a Brownian motion relative to a filtration with
 continuous paths starting at `0` (`limitPolicy_of_brownian`): Mathlib defines Brownian motion but
 does not construct one, as for the witness `isLimitPolicy_singleArmPolicy` of `IsLimitPolicy`.
 The other statements on the limit game have no hypothesis on a limit policy.
+
+The statements on the screening of Screen-Core (`screen_deviation`, `variance_estimate`,
+`screen_survivors`, `screen_cost`) are satisfied by degenerate data: the laws `𝒩(0, 0) = δ_0`,
+which lie in `𝒞(0, 1, 1, 1)`, a constant sample on the one-point space, any reward table.
 -/
 
 @[expose] public section
@@ -937,6 +945,101 @@ lemma realize_discrete_satisfiable {ℱ : Filtration ℝ≥0 mΩ₁} {W : ℝ≥
     simp only [X, ContinuousMap.coe_mk, hgt i, p, B]
     cases k <;> ring
 
+/-- `transfer_continuous`: two arms, a strong model (given a Brownian motion) and the constant
+policy, which is continuous. -/
+lemma transfer_continuous_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    Nontrivial Bool ∧
+      IsStrongModel Bool (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      (DiscretePolicy.constant : DiscretePolicy Bool).IsPathContinuous :=
+  ⟨inferInstance, isStrongModel_of_brownian P₁ B₁ hBm hBc hB,
+    DiscretePolicy.isPathContinuous_constant⟩
+
 end StrongModel
+
+
+section Screening
+
+/-- A family of constant functions `0` on the one-point space is independent. -/
+lemma iIndepFun_zero_dirac_unit (ι : Type*) :
+    iIndepFun (fun (_ : ι) (_ : Unit) ↦ (0 : ℝ)) (Measure.dirac ()) := by
+  rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
+  intro S sets _
+  by_cases h : ∀ i ∈ S, (0 : ℝ) ∈ sets i
+  · have h1 : ⋂ i ∈ S, (fun _ : Unit ↦ (0 : ℝ)) ⁻¹' sets i = Set.univ := by
+      ext
+      simp only [Set.mem_iInter, Set.mem_preimage, Set.mem_univ, iff_true]
+      exact h
+    rw [h1, Finset.prod_eq_one]
+    · simp
+    · intro i hi
+      simp [Set.preimage, h i hi]
+  · push Not at h
+    obtain ⟨i, hi, h0⟩ := h
+    have h1 : ⋂ i ∈ S, (fun _ : Unit ↦ (0 : ℝ)) ⁻¹' sets i = ∅ := by
+      ext
+      simp only [Set.mem_iInter, Set.mem_preimage, Set.mem_empty_iff_false, iff_false]
+      push Not
+      exact ⟨i, hi, h0⟩
+    rw [h1, Finset.prod_eq_zero hi] <;> simp [Set.preimage, h0]
+
+/-- The Dirac law at `0`, `𝒩(0, 0)`, lies in `𝒞(0, 1, 1, 1)`. -/
+lemma gaussianReal_zero_mem_subGaussClass : gaussianReal 0 0 ∈ subGaussClass 0 1 1 1 :=
+  gaussianReal_mem_subGaussClass ⟨le_rfl, zero_le_one⟩ (by norm_num)
+
+/-- `screen_deviation`: the constant sequence `X_i = 0` on the one-point space, `μ = 0`,
+`σ_p = 1`, `A = 1`, `N = 1`. -/
+lemma screen_deviation_satisfiable :
+    IsProbabilityMeasure (Measure.dirac ()) ∧
+      iIndepFun (fun (_ : ℕ) (_ : Unit) ↦ (0 : ℝ)) (Measure.dirac ()) ∧
+      (∀ _ : ℕ, IdentDistrib (fun _ : Unit ↦ (0 : ℝ)) (fun _ : Unit ↦ (0 : ℝ))
+        (Measure.dirac ()) (Measure.dirac ())) ∧
+      ∫ _ : Unit, (0 : ℝ) ∂(Measure.dirac ()) = 0 ∧ (0 : ℝ) < 1 ∧
+      HasSubgaussianMGF (fun _ : Unit ↦ (0 : ℝ) - 0) ((1 : ℝ) ^ 2).toNNReal
+        (Measure.dirac ()) ∧
+      1 ≤ 1 ∧ (0 : ℝ) < 1 := by
+  refine ⟨inferInstance, iIndepFun_zero_dirac_unit ℕ,
+    fun _ ↦ IdentDistrib.refl measurable_const.aemeasurable, by simp, one_pos, ?_, le_rfl,
+    one_pos⟩
+  simp only [sub_self]
+  exact HasSubgaussianMGF.fun_zero.mono bot_le
+
+/-- `variance_estimate`: `[a, b] = [0, 1]`, `σ̄ = σ_p = 1`, the law `ν = 𝒩(0, 0) = δ_0`, `N = 1`,
+the sample `X_1 = 0` on the one-point space, `η = 1`. -/
+lemma variance_estimate_satisfiable :
+    IsProbabilityMeasure (Measure.dirac ()) ∧ (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧
+      gaussianReal 0 0 ∈ subGaussClass 0 1 1 1 ∧ 1 ≤ 1 ∧
+      iIndepFun (fun (_ : Fin 1) (_ : Unit) ↦ (0 : ℝ)) (Measure.dirac ()) ∧
+      (∀ _ : Fin 1, HasLaw (fun _ : Unit ↦ (0 : ℝ)) (gaussianReal 0 0) (Measure.dirac ())) ∧
+      (1 : ℝ) ∈ Set.Ioc 0 1 := by
+  refine ⟨inferInstance, one_pos, one_pos, le_rfl, gaussianReal_zero_mem_subGaussClass, le_rfl,
+    iIndepFun_zero_dirac_unit (Fin 1), fun _ ↦ ⟨measurable_const.aemeasurable, ?_⟩,
+    ⟨one_pos, le_rfl⟩⟩
+  rw [gaussianReal_zero_var, Measure.map_const]
+  simp
+
+/-- The arms `Bool`, with their linear order, have the means `μ = 0` of the laws `𝒩(0, 0)`. -/
+lemma integral_id_gaussianReal_zero : ∫ y, y ∂(gaussianReal 0 0) = 0 :=
+  integral_id_gaussianReal
+
+/-- `screen_survivors`: two arms (`Bool`, with its linear order), `[a, b] = [0, 1]`,
+`σ̄ = σ_p = 1`, the laws `ν_k = 𝒩(0, 0)` with means `0`, `A = 1`, `N = 1`, any table. -/
+lemma screen_survivors_satisfiable :
+    Nontrivial Bool ∧ Nonempty (LinearOrder Bool) ∧ (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧
+      (∀ _ : Bool, gaussianReal 0 0 ∈ subGaussClass 0 1 1 1) ∧
+      (∀ _ : Bool, (0 : ℝ) = ∫ y, y ∂(gaussianReal 0 0)) ∧ (0 : ℝ) < 1 ∧ 1 ≤ 1 :=
+  ⟨inferInstance, ⟨inferInstance⟩, one_pos, one_pos, le_rfl,
+    fun _ ↦ gaussianReal_zero_mem_subGaussClass, fun _ ↦ integral_id_gaussianReal_zero.symm,
+    one_pos, le_rfl⟩
+
+/-- `screen_cost`: as `screen_survivors`, with `A = 8`. -/
+lemma screen_cost_satisfiable :
+    Nontrivial Bool ∧ (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧
+      (∀ _ : Bool, gaussianReal 0 0 ∈ subGaussClass 0 1 1 1) ∧
+      (∀ _ : Bool, (0 : ℝ) = ∫ y, y ∂(gaussianReal 0 0)) ∧ (8 : ℝ) ≤ 8 ∧ 1 ≤ 1 :=
+  ⟨inferInstance, one_pos, one_pos, le_rfl, fun _ ↦ gaussianReal_zero_mem_subGaussClass,
+    fun _ ↦ integral_id_gaussianReal_zero.symm, le_rfl, le_rfl⟩
+
+end Screening
 
 end Incognita.P001

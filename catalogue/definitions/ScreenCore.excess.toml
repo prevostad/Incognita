@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.excess"
+module = "Incognita.StochasticBandits.ScreenCore"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:u-dev"
+meaning = "The excess max_{1 ≤ n ≤ N} (|μ̂(n) - μ| - ρ_n)_+ of the empirical means of a sequence x of mean μ over the radii: D' of lem:u-dev, and D_k for the row x k of the reward table."
+conventions = "0-based sequence (x i is the (i+1)-th reward); μ̂(n) = (x_0 + ... + x_{n-1})/n; a real iSup over Fin N, equal to 0 for N = 0."
+source = "[INC-P001, Lemma lem:u-dev]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.ScreenCore.excess_const"]
+exclusion = ["Incognita.StochasticBandits.ScreenCore.excess_pos_of_lt"]
+non_vacuity = ["Incognita.P001.screen_deviation_satisfiable", "Incognita.P001.screen_survivors_satisfiable", "Incognita.P001.screen_cost_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.DiscretePolicy.riskVar"
+module = "Incognita.StochasticBandits.LimitGameVariance"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:u-batched"
+meaning = "The risk with variances r(π, h; v) = E[∑_k (max_i h_i - h_k) τ_k(1)] of a batched policy run with the randomization U on the paths h_k s + √v_k W_k(s)."
+conventions = "On a strong model (P, U, Y) (IsStrongModel), with W = Y; a lower Lebesgue integral in [0, ∞]."
+source = "[INC-P001, Definition def:u-batched]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.DiscretePolicy.riskVar_one", "Incognita.StochasticBandits.LimitGame.DiscretePolicy.riskVar_zero"]
+exclusion = []
+non_vacuity = ["Incognita.P001.transfer_continuous_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.active"
+module = "Incognita.StochasticBandits.ScreenCore"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The active sets S_n of Stage 1 of Screen-Core on a realization x of the reward table: S_0 = all arms; S_{n+1} keeps the arms k of S_n with μ̂_k(n+1) + ρ_{n+1} ≥ max_{i ∈ S_n} μ̂_i(n+1) - ρ_{n+1}."
+conventions = "Reward table x : α → ℕ → ℝ, 0-based (x k i is the paper's X_{k,i+1}); the condition is written for every i ∈ S_n (no maximum of a possibly empty set)."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.ScreenCore.active_zero", "Incognita.StochasticBandits.ScreenCore.active_of_const"]
+exclusion = ["Incognita.StochasticBandits.ScreenCore.not_mem_active_one"]
+non_vacuity = ["Incognita.P001.screen_survivors_satisfiable", "Incognita.P001.screen_cost_satisfiable"]

@@ -35,6 +35,10 @@ of `prop:four`(b) (`four_batched`), `prop:u-local`(i) (`local_gaussian_lower_bat
 `lem:embed` (`embed_gaussian_batched`), the usual augmentation `lem:g-UA` (`usual_augmentation`,
 reusing Mathlib's `Filtration.rightCont`, `NullMeasurableSpace`, `Measure.completion` and Tau
 Ceti's `Filtration.nullAugment`), and `lem:simW` (`simulated_isLimitPolicy`).
+A ninth one defined Stage 1 of Screen-Core on a realization of the reward table (`def:sc`: the
+radii, the active sets, the pulls, and the excess $D_k$ of Appendix `sec:app-u-screen`) and the
+continuous batched policies of `def:u-batched` with their risk with variances, and froze the
+screening lemmas `lem:u-dev`, `lem:u-survive`, `lem:u-cost`, `lem:u-var` and `thm:u-transfer`(i).
 Rows marked *planned* name what a later statements pull request freezes; they are not on `main`
 yet. Since the owner's rule of 2026-12-01 (AGENTS.md §6.1, §9), every result
 of the paper is frozen, the appendix results included: the rows *not frozen yet* wait for later
@@ -57,7 +61,10 @@ statements pull requests (or for definitions, Open problems).
 | lem:g-disc | definition | Incognita.StochasticBandits.LimitGame.restartPath, Incognita.StochasticBandits.LimitGame.TimeGrid.cellPath, Incognita.StochasticBandits.LimitGame.scaledDriftPath | new (eighth statements pull request); $Y^{(i)}_k$, $c_i$, and the paths whose law is $\gamma_h(b,\cdot)$, in `Incognita/StochasticBandits/LimitGameStrong.lean` |
 | def:lowsim | definition | Incognita.StochasticBandits.LimitGame.armFiltration, Incognita.StochasticBandits.LimitGame.simReward, Incognita.StochasticBandits.LimitGame.simArms, Incognita.StochasticBandits.LimitGame.simLengths, Incognita.StochasticBandits.LimitGame.simAlloc, Incognita.StochasticBandits.LimitGame.simObs, Incognita.StochasticBandits.LimitGame.simRun, Incognita.StochasticBandits.LimitGame.simLaw | new (eighth statements pull request); arm filtrations $\mathcal G^k$, simulated reward array, arms, round lengths, allocation $\tau$, observations $X$, run $(X,\tau)$ and law $Q$, in `Incognita/StochasticBandits/LimitGameSim.lean` |
 | def:kappa | definition | Incognita.StochasticBandits.uStar, Incognita.StochasticBandits.aStar, Incognita.StochasticBandits.kappa, Incognita.StochasticBandits.lambdaK | new; `h` is Mathlib's `Real.binEntropy` |
-| def:sc | definition | (not defined) | Screen-Core (Open problems) |
+| def:sc | definition | Incognita.StochasticBandits.ScreenCore.radius, Incognita.StochasticBandits.ScreenCore.active, Incognita.StochasticBandits.ScreenCore.pulls | new (ninth statements pull request); Stage 1 (the screening) only, as deterministic functions of a realization of the reward table: $\rho_n$, $S_n$, $n_k$, in `Incognita/StochasticBandits/ScreenCore.lean`; the policy itself (Stage 2 and the learner) is not defined yet (Open problems) |
+| lem:u-dev | definition | Incognita.StochasticBandits.ScreenCore.excess | new (ninth statements pull request); $D'$ of `lem:u-dev`, and $D_k$ of Appendix `sec:app-u-screen` for the row of arm $k$ |
+| def:u-batched | definition | Incognita.StochasticBandits.LimitGame.DiscretePolicy.IsPathContinuous, Incognita.StochasticBandits.LimitGame.varDrift, Incognita.StochasticBandits.LimitGame.DiscretePolicy.riskVar | new (ninth statements pull request); a batched policy of `def:u-batched` is a `DiscretePolicy` of `def:g-pol`(a); continuity in the observed path, the paths $h_ks+\sqrt{v_k}W_k(s)$, the risk with variances $r(\pi,h;v)$, in `Incognita/StochasticBandits/LimitGameVariance.lean` |
+| def:u-disc | definition | (not defined) | the discretization as a $T$-round learner (Open problems) |
 | def:opt2 | definition | (not defined) | Opt₂ has no proved guarantee in the paper; nothing to freeze |
 | lem:g-act | definition | Incognita.StochasticBandits.LimitGame.shiftMap, Incognita.StochasticBandits.LimitGame.translate, Incognita.StochasticBandits.LimitGame.relabelPath, Incognita.StochasticBandits.LimitGame.relabelMap, Incognita.StochasticBandits.LimitGame.relabel | new; the maps $\Phi_c$, $R_\sigma$ and the actions $\mathcal T_c$, $\mathcal P_\sigma$ of the lemma's setting, used by `four_invariant` and the statements of the lemma |
 | lem:g-act | definition | Incognita.StochasticBandits.LimitGame.dupPath, Incognita.StochasticBandits.LimitGame.dupMap | new; the map $J$ of (iii), duplicating an arm `k₀ : α` into the extra arm `none` of `Option α` |
@@ -93,7 +100,7 @@ statements pull requests (or for definitions, Open problems).
 | prop:u-local | frozen | Incognita.Statements.P001.local_gaussian_tendsto | (ii), in eventual form |
 | cor:u-gauss | frozen | Incognita.Statements.P001.gaussian_box_fixed_variance | the subclass $\sigma=\bar\sigma$, $M>0$ |
 | prop:K2 | remark | | not a result since the version of 2026-12-04 (erratum E1): numerical evidence under (H$_{\mathrm{fp}}$), about two computer runs; nothing to freeze (Open problems) |
-| thm:u-upper | not frozen yet | | needs def:sc and def:u-batched (Open problems) |
+| thm:u-upper | not frozen yet | | needs the policy Screen-Core of def:sc and the discretization def:u-disc as $T$-round learners (Open problems) |
 | thm:lowEF | frozen | Incognita.Statements.P001.transfer_expFamily | (i), (ii), (iii), and the claim that the instances are defined; the family is LMLExplore's `ρ.expFamily id θ`, $\psi$ is Mathlib's `cgf id ρ` |
 | prop:lowtilt | frozen | Incognita.Statements.P001.transfer_perturbation | the transfer bound, the claim that $(1+tg)\nu_0$ is a probability for $|t|\le1/G$, and $c_g\le(\int(x-\mu_0)^2d\nu_0)^{1/2}$ |
 | cor:g-cont | frozen | Incognita.Statements.P001.batched_continuous_values | $V^\flat(H)=V_K(H)=$ the infimum over the batched policies with continuous rules, and the same for $B_K(\Pi)$ |
@@ -135,7 +142,11 @@ statements pull requests (or for definitions, Open problems).
 | lem:staircase | frozen | Incognita.Statements.P001.staircase_properties | continuity, monotonicity, $\sum_k\Gamma_k(t)=t$, the restriction to $[0,1]$ in $\mathcal A$, the bound $2\|\ell-\ell'\|_1$ |
 | lem:staircase | proved | Incognita.P001.staircase_properties | in `Incognita/P001/Staircase.lean`: the path written as $\Gamma(t)=\sum_{r<T}(G_r(t)-G_{r+1}(t))e_{\alpha_{r+1}}+G_T(t)e_{\alpha_{T+1}}$ with $G_n(t)=\max(t-s_n,0)$ (`Incognita.P001.staircase_eq_formula`); the bound $2\|\ell-\ell'\|_1$ from `Incognita.P001.abs_coeff_sub_le`, by induction on $T$ removing the first round (the path restarts at $\max(t-\ell_0,0)$), instead of the paper's one-round-length-at-a-time argument |
 | lem:simW | frozen | Incognita.Statements.P001.simulated_isLimitPolicy | uses `def:lowsim` (`LimitGameSim.lean`) |
-| lem:u-dev, lem:u-survive, lem:u-cost, lem:u-var, thm:u-transfer | not frozen yet | | lemmas of the proof of the upper bound, about Screen-Core and the discretization def:u-disc; wait for def:sc, def:u-batched, def:u-disc (Open problems) |
+| lem:u-dev | frozen | Incognita.Statements.P001.screen_deviation | the tail bound, $\P(D'>0)\le4e^{-A/2}$, $\E[D']\le C_D\sigma_pe^{-A/2}/\sqrt N$ and $C_D<17.2$ |
+| lem:u-survive | frozen | Incognita.Statements.P001.screen_survivors | (i)–(iv) |
+| lem:u-cost | frozen | Incognita.Statements.P001.screen_cost | |
+| lem:u-var | frozen | Incognita.Statements.P001.variance_estimate | |
+| thm:u-transfer | frozen | Incognita.Statements.P001.transfer_continuous | (i); (ii), on the discretization def:u-disc, is not frozen yet (Open problems) |
 | def:K2-W | definition | Incognita.StochasticBandits.TwoArm.infoClock, Incognita.StochasticBandits.TwoArm.costRate1, Incognita.StochasticBandits.TwoArm.costRate2, Incognita.StochasticBandits.TwoArm.latticeClock, Incognita.StochasticBandits.TwoArm.timeLeft, Incognita.StochasticBandits.TwoArm.revealRec, Incognita.StochasticBandits.TwoArm.revealValue | new; $I^\lambda$, $g_1$, $g_2$ of `sec:K2-red`, $I_{ab}$, $T^{\mathrm{rem}}_{ab}$, $\Psi_{ab}$, $L_\varepsilon(d,\lambda)$, in `Incognita/StochasticBandits/TwoArmScheme.lean` |
 | def:K2-step | definition | Incognita.StochasticBandits.TwoArm.node, Incognita.StochasticBandits.TwoArm.hat, Incognita.StochasticBandits.TwoArm.hatKernel, Incognita.StochasticBandits.TwoArm.nodeError, Incognita.StochasticBandits.TwoArm.nodeMin, Incognita.StochasticBandits.TwoArm.stepMap | new; the nodes $u_j$, $\chi$, $\Gamma_s$ (by its variance $s^2$) of the paragraph before the definition, $e^{ab}_i$, $y_i$, $\mathcal S_{ab}$ |
 | def:K2-inf | definition | Incognita.StochasticBandits.TwoArm.minorantVec, Incognita.StochasticBandits.TwoArm.minorantOutput | new; the vectors and the output of the scheme in exact arithmetic |
@@ -267,6 +278,26 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
 - `Incognita/ForTauCeti/Probability/BrownianMotion/Martingale.lean`: the martingales $W$ and
   $W_t^2-t$ of a filtered Brownian motion (Tau Ceti's `IsFilteredPreBrownianReal`), used by the
   witness of `IsLimitPolicy`.
+- `Incognita/StochasticBandits/ScreenCore.lean` (`def:sc`, Stage 1, ninth statements pull
+  request): known cases `active_zero` ($S_0=[K]$), `active_of_const` and `pulls_of_const` (equal
+  rewards eliminate no arm, so $n_k=N$), `excess_const` (a constant sequence equal to its mean has
+  excess $0$); exclusions `excess_pos_of_lt` (a first deviation larger than $\rho_1$ gives a
+  positive excess) and `not_mem_active_one` (an arm worse than another by more than $2\rho_1$ after
+  one pull is eliminated in the first cycle).
+- `Incognita/StochasticBandits/LimitGameVariance.lean` (`def:u-batched`, ninth statements pull
+  request): witness `DiscretePolicy.isPathContinuous_constant`; known cases `varDrift_one`,
+  `DiscretePolicy.riskVar_one` ($r(\pi,h;\mathbf 1)=r(\pi,h)$, the paper's definition of
+  $r(\pi,h)$) and `DiscretePolicy.riskVar_zero` ($r(\pi,0;v)=0$); relations
+  `DiscretePolicy.IsBatchedContinuous.isPathContinuous` (a batched policy with rules continuous in
+  the grid values is continuous in the path) and `scaledDriftPath_eq_varDrift` (the paths of
+  `lem:g-disc` are `varDrift` with drifts $b_kh_k$ and variances $b_k$).
+- `Incognita/P001/Witnesses.lean`, for the ninth statements pull request: `screen_deviation` (the
+  constant sequence $0$ on the one-point space, $\mu=0$, $\sigma_p=1$, $A=1$, $N=1$; independence
+  of constants, `iIndepFun_zero_dirac_unit`), `variance_estimate` ($[a,b]=[0,1]$,
+  $\bar\sigma=\sigma_p=1$, $\nu=\mathcal N(0,0)=\delta_0$, $N=1$, $\eta=1$), `screen_survivors`
+  and `screen_cost` (two arms `Bool` with their order, $\nu_k=\delta_0$, means $0$, $A=1$ or $A=8$,
+  $N=1$; the table is arbitrary), `transfer_continuous` (the strong model of
+  `isStrongModel_of_brownian`, given a Brownian motion, and the constant policy).
 
 ## Modelling decisions
 
@@ -553,11 +584,48 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   convergence of $\int\varphi\,dQ^{\pi_n}$ for every bounded continuous $\varphi$, and the closure in
   `ProbabilityMeasure (Omega α)`.
 
+- **The screening of Screen-Core** (`def:sc`, Stage 1; Appendix `sec:app-u-screen`; ninth
+  statements pull request). `lem:u-survive` and `lem:u-cost` are about "any realization of the
+  reward table", so Stage 1 is defined as deterministic functions of a table `x : α → ℕ → ℝ`
+  (`x k i` the paper's $X_{k,i+1}$), in `Incognita/StochasticBandits/ScreenCore.lean`: `radius`
+  ($\rho_n$), `active` ($S_n$, by recursion on the cycle; the survival condition
+  $\hat\mu_k(n)+\rho_n\ge\max_{i\in S_{n-1}}\hat\mu_i(n)-\rho_n$ is written for every
+  $i\in S_{n-1}$, which avoids the maximum of a possibly empty set), `pulls` ($n_k$, the cycles
+  $n\in[N]$ with $k\in S_{n-1}$), and `excess` ($D'$ of `lem:u-dev` for a sequence, $D_k$ for the
+  row of arm $k$: a real `iSup` over `Fin N` of positive parts). The empirical mean
+  $\hat\mu_k(n)=(\sum_{i<n}x_{k,i})/n$ is written inline. $N=\lfloor\delta T/K\rfloor$ is any
+  natural number $N\ge1$: the lemmas use no other property of $N$, $\delta$, $T$. The paper's
+  setting "$\nu\in\Cab^K$" is kept as hypotheses (`subGaussClass a b σbar σp` for every arm, with
+  `a < b` and `0 < σ̄ ≤ σ_p`, the means $\mu_k=\int y\,d\nu_k$ by their defining equations), although
+  only `lem:u-cost` uses it ($\Delta_k\le b-a$). "The smallest index" ($i_n$, $i_0$) refers to the
+  order of $[K]$: the arms carry a `[LinearOrder α]` in `lem:u-survive`, and $i_n$, $i_0$ are given
+  by their defining properties (in the set, a maximizer, the smallest maximizer).
+- **The probabilistic lemmas of the screening** (`lem:u-dev`, `lem:u-var`). The i.i.d. variables
+  are a sequence `X : ℕ → Ω → ℝ` (resp. a sample `X : Fin N → Ω → ℝ`) on a probability space, with
+  `iIndepFun` and `IdentDistrib` to `X 0` (resp. `HasLaw (X i) ν`); the sub-Gaussian bound of
+  `lem:u-dev` is Mathlib's `HasSubgaussianMGF` with parameter $\sigma_p^2$, as in
+  `subGaussClass`, and $\sigma_p>0$ is the convention of `def:class`; the variance $\sigma^2$ of
+  `lem:u-var` is `variance id ν` (finite on the class). Probabilities and the series of `lem:u-dev`
+  are in $[0,\infty]$, $\E[D']$ is a lower Lebesgue integral.
+- **Batched policies of Appendix `sec:app-upper`** (`def:u-batched`). The paper's batched policy
+  $(m,(t_j),(F_j))$ with Borel rules on $[0,1]\times C([0,t_{j-1}],\mathbb R^K)$ is a
+  `DiscretePolicy` of `def:g-pol`(a) (the same object, 0-based). "Continuous" is
+  `DiscretePolicy.IsPathContinuous`: for every cell $i$ and every $u\in[0,1]$,
+  $x\mapsto$ `π.rule i (u, x ∘ min(·, t_i))` is continuous on $C([0,1],\mathbb R^\alpha)$ (compact-open
+  topology, that of the uniform norm), which is the paper's continuity of $F_i(u,\cdot)$ on
+  $C([0,t_i],\mathbb R^\alpha)$ (restriction and extension by a constant are continuous). It is not
+  `IsBatchedContinuous` (rules that read only the values at the grid times, continuous jointly in
+  $(u,x)$), which implies it (`IsBatchedContinuous.isPathContinuous`), as (G2) of the paper says. The paths
+  $Y_k(s)=h_ks+\sqrt{v_k}W_k(s)$ are `varDrift α h v W` on a strong model, and $r(\pi,h;v)$ is
+  `DiscretePolicy.riskVar`, the policy run on them, in $[0,\infty]$; $r(\pi,h;\mathbf 1)$ is the
+  risk `DiscretePolicy.risk` of `def:g-pol` (`riskVar_one`).
+
 ## Back-translations
 
 Each frozen statement read from the Lean alone, then its differences with the paper's node. In all
 of them that have arms (all but `skorokhod_embedding`, `timechange_errors` and the `twoArm_*`
-statements of Appendix `sec:app-K2`, which are about real functions and a Brownian motion), the arms are a finite type `α` with at least two elements (`[Fintype α] [Nontrivial α]`,
+statements of Appendix `sec:app-K2`, which are about real functions and a Brownian motion, and
+`screen_deviation`, `variance_estimate`, which are about one sequence of real variables), the arms are a finite type `α` with at least two elements (`[Fintype α] [Nontrivial α]`,
 $K=|α|$), `V_K` is `LimitGame.value α ∈ [0, ∞]` and `R⋆` is `minimaxRegret (productClass fun _ ↦ C) T
 ∈ [0, ∞]`, the infimum over LML learners of the supremum over the instances with every arm in `C`
 of the expected regret after `T` rounds.
@@ -892,23 +960,65 @@ of the expected regret after `T` rounds.
   (the paper fixes i.i.d. uniform maps of `U`, not used by `lem:simW`); fallback arm `k₀` instead
   of arm `1`; integral in `ℝ≥0∞`.
 
+- **`screen_deviation`** (`lem:u-dev`). *Lean*: on a probability space, for i.i.d. real variables
+  `X i` (`iIndepFun`, each identically distributed to `X 0`) with `∫ X 0 = μ` and
+  `X 0 - μ` sub-Gaussian with parameter `σ_p²` (`σ_p > 0`), `N ≥ 1`, `A > 0`, and
+  `D'(ω) = excess σp A N μ (X · ω) = max_{n ∈ [N]} (|(X_0 + ⋯ + X_{n-1})/n - μ| - ρ_n)_+`: for every
+  `x ≥ 0`, `P(D' > x) ≤ 2e^{-A/2} ∑_{ℓ ≥ 0} 2^{-ℓ} exp(-N 2^{-ℓ} x² / (8σ_p²))` (in `[0, ∞]`);
+  `P(D' > 0) ≤ 4e^{-A/2}`; `∫⁻ D' ≤ C_D σ_p e^{-A/2}/√N` with `C_D = 2√(2π)/(1 - 1/√2)`; and
+  `C_D < 17.2`. *Differences*: 0-based indices; the sub-Gaussian bound as `HasSubgaussianMGF`
+  (with the integrability of the exponential moments that the paper's inequality presupposes);
+  `σ_p > 0` from `def:class`; values in `[0, ∞]`.
+- **`screen_survivors`** (`lem:u-survive`). *Lean*: for ordered finite arms (`K ≥ 2`), laws
+  `ν_k ∈ 𝒞(a, b, σ̄, σ_p)` (`a < b`, `0 < σ̄ ≤ σ_p`) with means `μ_k`, `A > 0`, `N ≥ 1` and any table
+  `x`, writing `S_n` for `active`, `ρ_n` for `radius`, `D_k` for `excess σp A N μ_k (x k)` and
+  `D = ∑ D_k`: (i) for every cycle `n + 1 ≤ N` and every `i ∈ S_n` that maximizes
+  `μ̂_·(n+1)` over `S_n` and is the smallest such, `i ∈ S_{n+1}`, and every `k ∈ S_n ∖ S_{n+1}` has
+  `μ_k - D_k - D_i < μ_i`; (ii) for every `n ≤ N` some `i ∈ S_n` has `μ_i ≥ max μ - 2D`; (iii) for
+  `1 ≤ n ≤ N` and `k ∈ S_n`, `max μ - μ_k ≤ 4ρ_n + 4D`; (iv) for `i, j ∈ S_N`,
+  `μ_i - μ_j ≤ 4ρ_N + 2D`, and the smallest maximizer `i₀` of `μ̂_·(N)` over `S_N` has
+  `|μ̂_{i₀}(N) - μ_{i₀}| ≤ ρ_N + D`. *Differences*: the cycle `n ∈ [N]` written `n + 1`; `i_n`, `i_0`
+  by their defining properties; "`max_{S_n} μ ≥ μ⋆ - 2D`" as an existential; the "in particular"
+  of (ii) is its case `n = N`; `N` any natural number `≥ 1`.
+- **`screen_cost`** (`lem:u-cost`). *Lean*: in the same setting with `A ≥ 8`, for every arm `k`,
+  `(max μ - μ_k) · pulls σp A N x k ≤ (b - a) + 16σ_p√(AN) + 8N ∑_j D_j`, where `pulls` counts the
+  cycles `n ∈ [N]` with `k ∈ S_{n-1}`. *Differences*: none beyond the encodings.
+- **`variance_estimate`** (`lem:u-var`). *Lean*: for `ν ∈ 𝒞(a, b, σ̄, σ_p)` (`a < b`,
+  `0 < σ̄ ≤ σ_p`), `N ≥ 1`, independent `X_0, …, X_{N-1}` of law `ν` and `η ∈ (0, 1]`, the
+  probability that `|(1/N) ∑_i (X_i - X̄)² - Var(ν)| > η σ̄²` is at most
+  `64σ_p⁴/(Nη²σ̄⁴) + 2/(Nη)`. *Differences*: 0-based sample; the probability in `[0, ∞]`.
+- **`transfer_continuous`** (`thm:u-transfer`(i)). *Lean*: on a strong model, for a discrete policy
+  `π` with `π.IsPathContinuous`, `(h, v) ↦ π.riskVar P U Y h v` is continuous (values in `[0, ∞]`)
+  on `ℝ^α × [0, ∞)^α`. *Differences*: the risk in `[0, ∞]` (finite, at most `max h - min h`);
+  part (ii) of the theorem is not part of it (Open problems).
+
 ## Open problems
 
-- **Screen-Core** (`def:sc`) and `thm:u-upper`: Screen-Core runs the discretization (`def:u-disc`) of
-  a continuous batched limit policy (`def:u-batched`) on virtual arms with added Gaussian noise.
-  Defining it as an LML learner needs `def:u-batched` and `def:u-disc` (batched policies with
-  variances, and their $T$-round discretization), not yet defined; `upper_bound` freezes
-  the consequence for $R^\star$ ($\limsup R^\star(T)/\sqrt T\le\bar\sigma V_K$ under (R1)), and the
-  claim that Screen-Core attains it waits for these definitions.
+- **Screen-Core** (`def:sc`), the discretization (`def:u-disc`), `thm:u-upper` and
+  `thm:u-transfer`(ii). The screening (Stage 1) is defined on a realization of the reward table
+  and its lemmas are frozen (ninth statements pull request); the batched policies and their risk
+  with variances (`def:u-batched`) are defined and `thm:u-transfer`(i) is frozen. What remains needs
+  the $T$-round policies $\pi_T[m_0,\sigma]$ of `def:u-disc` and $\mathrm{SC}(\delta,A,\pi^\circ)$ of
+  `def:sc` as learners, whose regret is LML's. Planned modelling, for the next statements pull
+  request: both policies draw an external randomization once (the variable $U$, and, for
+  Screen-Core, the noises $\xi$ of its virtual arms), which LML's behavioural `Algorithm` (a kernel
+  of the history at each round) cannot carry; for each value of the randomization they are
+  deterministic learners (LML's `Algorithm.deterministic`, whose action maps of the history must
+  be proved measurable: finitely many patterns of actions, and continuous or Borel in the
+  rewards), and the regret of the randomized policy is the average over the randomization of the
+  regrets of these deterministic learners (the paper's $U$ independent of the table). Then
+  `thm:u-transfer`(ii) and `thm:u-upper` are frozen with this regret, and `upper_bound` (already
+  frozen) is the consequence of `thm:u-upper` for $R^\star$.
 - **The appendix results not frozen yet** (owner, 2026-12-01: every result is frozen). All of
   Appendix `sec:app-game` (`lem:g-UA`, `lem:g-V`, `lem:g-like`, `lem:g-compact`, `lem:g-cont`,
   `lem:g-min`, `lem:g-disc`, `lem:embed`, `lem:g-real`, `lem:g-step`, `lem:g-dense`, `lem:g-bridge`,
   `cor:g-cont`, `lem:g-act`, `lem:g-avg`, `prop:four`) and all of Appendix `sec:app-lower`
   (`thm:lowEF`, `prop:lowtilt`, `lem:skor`, `lem:timechange`, `lem:staircase`, `lem:simW`) are now
   frozen. Next statements pull requests, in this order:
-  1. the batched policies and discretization of Appendix `sec:app-upper` (`def:u-batched`,
-     `def:u-disc`) and Screen-Core (`def:sc`) with `thm:u-upper`, `lem:u-dev`, `lem:u-survive`,
-     `lem:u-cost`, `lem:u-var`, `thm:u-transfer` (and the Screen-Core claim of `thm:main`(ii));
+  1. the discretization of Appendix `sec:app-upper` (`def:u-disc`) and Screen-Core (`def:sc`) as
+     learners, with `thm:u-upper` and `thm:u-transfer`(ii) (and the Screen-Core claim of
+     `thm:main`(ii)); `lem:u-dev`, `lem:u-survive`, `lem:u-cost`, `lem:u-var` and
+     `thm:u-transfer`(i) are frozen (ninth statements pull request);
   2. the rest of Appendix `sec:app-K2`: the two-arm data model (independent Brownian motions
      $W_1,W_2$ observed at an observation point, the $\sigma$-fields $\mathcal G_o$, the laws
      $\mathbb P_v$, $\mathbb Q$) with `lem:K2-gauss` and `lem:K2-cost`, and `lem:K2-dp` (the class

@@ -166,8 +166,10 @@ public import Incognita.StochasticBandits.LimitGameSim
 public import Incognita.StochasticBandits.LimitGameStaircase
 public import Incognita.StochasticBandits.LimitGameStrong
 public import Incognita.StochasticBandits.LimitGameStrongChecks
+public import Incognita.StochasticBandits.LimitGameVariance
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
+public import Incognita.StochasticBandits.ScreenCore
 public import Incognita.StochasticBandits.TwoArmScheme
 public import Incognita.StochasticBandits.TwoArmTest
 public import Incognita.StochasticBandits.UCB

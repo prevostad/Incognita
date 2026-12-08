@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.pulls"
+module = "Incognita.StochasticBandits.ScreenCore"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The number n_k of pulls of arm k in Stage 1 of Screen-Core: one per cycle n ∈ [N] with k ∈ S_{n-1}."
+conventions = "The number of n ∈ {0, ..., N-1} with k ∈ S_n."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.ScreenCore.pulls_of_const"]
+exclusion = []
+non_vacuity = ["Incognita.P001.screen_cost_satisfiable"]

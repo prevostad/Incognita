@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.DiscretePolicy.IsPathContinuous"
+module = "Incognita.StochasticBandits.LimitGameVariance"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:u-batched"
+meaning = "A continuous batched policy of Appendix sec:app-upper: for every cell i and every u ∈ [0,1], the rule F_i(u, ·) is continuous in the observed path on [0, t_i] for the uniform norm."
+conventions = "The rule is fed the path stopped at t_i, x ∘ min(·, t_i), on C([0,1], ℝ^α) with the compact-open (uniform) topology; the policy is a DiscretePolicy of def:g-pol(a). Implied by IsBatchedContinuous (rules continuous in the grid values), as def:u-batched says."
+source = "[INC-P001, Definition def:u-batched]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.DiscretePolicy.isPathContinuous_constant"]
+known_cases = ["Incognita.StochasticBandits.LimitGame.DiscretePolicy.IsBatchedContinuous.isPathContinuous"]
+exclusion = []
+non_vacuity = ["Incognita.P001.transfer_continuous_satisfiable"]
