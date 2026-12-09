@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.imed"
+module = "Incognita.StochasticBandits.IMED"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:imed"
+meaning = "IMED with the tie rule of LML's argmax applied to -imedIndex: LMLExplore's index policy with the index -imedIndex."
+conventions = "Anytime, deterministic; rounds from 0. Planned roadmap name Incognita.StochasticBandits.imed."
+source = "roadmap StochasticBandits, Definitions; [INC-P004, Definition def:imed]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.isIMED_imed"]
+known_cases = []
+exclusion = []
+non_vacuity = []

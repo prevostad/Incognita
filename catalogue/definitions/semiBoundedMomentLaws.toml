@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.semiBoundedMomentLaws"
+module = "Incognita.StochasticBandits.SemiBounded"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:model"
+meaning = "The class S_r of the laws P of S with E_P|X|^r finite (Integrable (fun x => |x| ^ r) P)."
+conventions = "Real exponent r (the paper takes r >= 1); the paper's M_r (S_r without the point mass at 1) is the set difference of semiBoundedMomentLaws r and {Measure.dirac 1}, written where it is used."
+source = "[INC-P004, Definition def:model]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.dirac_mem_semiBoundedMomentLaws"]
+known_cases = ["Incognita.StochasticBandits.semiBoundedMomentLaws_one", "Incognita.StochasticBandits.semiBoundedMomentLaws_subset"]
+exclusion = []
+non_vacuity = []

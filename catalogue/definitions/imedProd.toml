@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.imedProd"
+module = "Incognita.StochasticBandits.IMED"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:imed"
+meaning = "The product of 1 - lambda (x - mu) over the rewards x of the arm a in a history of the rounds 0, ..., n - 1: the product of the empirical dual formula."
+conventions = "Rounds from 0; history of LML (Hist Unit alpha R n)."
+source = "[INC-P004, Lemma lem:dualfacts(c)]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

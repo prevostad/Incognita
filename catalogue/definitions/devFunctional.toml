@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.devFunctional"
+module = "Incognita.StochasticBandits.IMED"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:dev"
+meaning = "Gamma(P, mu) = E[sup over s >= 1 of w_s(X; mu)] for an i.i.d. sequence X of law P: the lower integral against Mathlib's Measure.infinitePi."
+conventions = "The lower integral equals the integral since w_s is Borel (lem:dualfacts(c))."
+source = "[INC-P004, Definition def:dev]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.devFunctional_dirac_of_lt", "Incognita.StochasticBandits.devFunctional_dirac_zero"]
+exclusion = []
+non_vacuity = []

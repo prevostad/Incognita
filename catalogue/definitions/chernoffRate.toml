@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.chernoffRate"
+module = "Incognita.StochasticBandits.IMED"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:rate"
+meaning = "The rate Lambda~(P, mu, u) = sup over eta in [-1, 0] of eta u - log E_P[(1 - lambda*(P, mu) (X - mu))^eta], a real supremum over the subtype Set.Icc (-1) 0."
+conventions = "Real.rpow; the base is positive P-almost surely at a maximiser (lem:optimizer(b)). The paper's Lambda~_i(delta) is chernoffRate (nu i) m* (K_i - delta/(1 - m*))."
+source = "[INC-P004, Definition def:rate]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.chernoffRate_nonneg"]
+exclusion = []
+non_vacuity = []

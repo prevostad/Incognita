@@ -187,6 +187,7 @@ public import Incognita.P008.PositivePart
 public import Incognita.P008.Witnesses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
+public import Incognita.StochasticBandits.IMED
 public import Incognita.StochasticBandits.LimitGame
 public import Incognita.StochasticBandits.LimitGameChecks
 public import Incognita.StochasticBandits.LimitGameDuplication
@@ -198,6 +199,7 @@ public import Incognita.StochasticBandits.LimitGameVariance
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.ScreenCore
+public import Incognita.StochasticBandits.SemiBounded
 public import Incognita.StochasticBandits.TwoArmData
 public import Incognita.StochasticBandits.TwoArmDataChecks
 public import Incognita.StochasticBandits.TwoArmPolicies

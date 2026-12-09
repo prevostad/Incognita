@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.imedBestMean"
+module = "Incognita.StochasticBandits.IMED"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:imed"
+meaning = "The best empirical mean, the maximum over the arms of LML's empMean' at the round n of a history."
+conventions = "Rounds from 0; LML's empMean' (0 for an arm not yet pulled, which IMED pulls first)."
+source = "[INC-P004, Definition def:imed]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

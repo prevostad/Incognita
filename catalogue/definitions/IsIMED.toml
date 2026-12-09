@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.IsIMED"
+module = "Incognita.StochasticBandits.IMED"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:imed"
+meaning = "IMED with some tie rule: after every history, the policy of the learner gives mass 1 to the arms of minimal imedIndex."
+conventions = "Anytime LML Algorithm Unit alpha R; the tie rule is the policy (it may randomise); the condition is imposed after every history."
+source = "[INC-P004, Definition def:imed]; [HT15, Algorithm 1]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.isIMED_imed"]
+known_cases = []
+exclusion = ["Incognita.StochasticBandits.not_isIMED_const"]
+non_vacuity = []

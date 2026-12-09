@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.imedDiv"
+module = "Incognita.StochasticBandits.IMED"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:imed"
+meaning = "The divergence term D_a(t) of IMED: 0 if the arm a is an empirical leader (its empirical mean equals the best empirical mean), imedKinf at the best empirical mean otherwise."
+conventions = "The paper's convention for empirical leaders."
+source = "[INC-P004, Definition def:imed]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.imedIndex_of_leader"]
+exclusion = []
+non_vacuity = []

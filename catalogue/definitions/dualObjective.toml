@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.dualObjective"
+module = "Incognita.StochasticBandits.IMED"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:rate"
+meaning = "The dual function L(lambda) = E_P log(1 - lambda (X - mu)) with values in [-inf, inf): the lower integral of the positive part of the logarithm minus that of its negative part, in EReal, the logarithm of a nonpositive number counting as -inf."
+conventions = "log 0 = -inf as in the paper."
+source = "[INC-P004, (eq:dual), Lemma lem:optimizer, Definition def:rate]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.dualObjective_zero", "Incognita.StochasticBandits.dualObjective_dirac_zero"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.dualMaximiser"
+module = "Incognita.StochasticBandits.IMED"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:rate"
+meaning = "lambda*(P, mu): a maximiser of dualObjective P mu on [0, 1/(1-mu)], chosen once and for all (Classical.choose), and 0 if there is none."
+conventions = "The paper fixes a maximiser once and for all; lem:optimizer gives its existence for P in S and m(P) < mu < 1."
+source = "[INC-P004, Definition def:rate]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.dualMaximiser_dirac_zero"]
+exclusion = []
+non_vacuity = []

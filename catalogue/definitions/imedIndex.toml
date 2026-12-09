@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.imedIndex"
+module = "Incognita.StochasticBandits.IMED"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:imed"
+meaning = "The index I_a(t) = N_a(t) D_a(t) + log N_a(t) of IMED, in EReal (N times infinity is infinity for N >= 1), and bottom for an arm not yet pulled."
+conventions = "Rounds from 0; N_a(t) is LML's pullCount'; the bottom value makes IMED pull every arm once first, the first K rounds of Algorithm 1."
+source = "[INC-P004, Definition def:imed, (eq:index)]; [HT15, Algorithm 1]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.imedIndex_of_leader", "Incognita.StochasticBandits.imedIndex_eq_bot_iff"]
+exclusion = []
+non_vacuity = []
