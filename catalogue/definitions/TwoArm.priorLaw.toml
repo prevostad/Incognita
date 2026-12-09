@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.priorLaw"
+module = "Incognita.StochasticBandits.TwoArmData"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:K2-gauss"
+meaning = "The law ℙ_v of the data (ζ, Y) when the common mean is m ∼ π_λ and the half-gap is v, h = (m + v, m - v); ℚ = ℙ_0."
+conventions = "Image of π_λ ⊗ P by (m, ω) ↦ (U ω, drift h (Y ω)) for a strong model (P, U, Y) on Fin 2 (arm 1 of the paper is 0); a probability for λ > 0."
+source = "[INC-P001, lem:K2-gauss]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_reduction_prior_satisfiable", "Incognita.P001.twoArm_cost_satisfiable"]

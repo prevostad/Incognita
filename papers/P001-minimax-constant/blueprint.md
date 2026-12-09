@@ -39,6 +39,11 @@ A ninth one defined Stage 1 of Screen-Core on a realization of the reward table 
 radii, the active sets, the pulls, and the excess $D_k$ of Appendix `sec:app-u-screen`) and the
 continuous batched policies of `def:u-batched` with their risk with variances, and froze the
 screening lemmas `lem:u-dev`, `lem:u-survive`, `lem:u-cost`, `lem:u-var` and `thm:u-transfer`(i).
+A tenth one defined the data of the two-armed limit game on a strong model (Appendix `sec:K2-red`:
+$\ell_h(o)$, $\pi_\lambda$, $U^\lambda(o)$, $N(o)$, $\mathcal K_o$, $\mathbb P_v$, in
+`Incognita/StochasticBandits/TwoArmData.lean`) and the proper prior $\Pi_{\lambda,d}$ of
+`def:K2-prior`, and froze `lem:K2-gauss` (i)–(iii), `lem:K2-cost`, `lem:K2-box` and
+`prop:K2-relax`.
 Rows marked *planned* name what a later statements pull request freezes; they are not on `main`
 yet. Since the owner's rule of 2026-12-01 (AGENTS.md §6.1, §9), every result
 of the paper is frozen, the appendix results included: the rows *not frozen yet* wait for later
@@ -104,7 +109,7 @@ statements pull requests (or for definitions, Open problems).
 | thm:lowEF | frozen | Incognita.Statements.P001.transfer_expFamily | (i), (ii), (iii), and the claim that the instances are defined; the family is LMLExplore's `ρ.expFamily id θ`, $\psi$ is Mathlib's `cgf id ρ` |
 | prop:lowtilt | frozen | Incognita.Statements.P001.transfer_perturbation | the transfer bound, the claim that $(1+tg)\nu_0$ is a probability for $|t|\le1/G$, and $c_g\le(\int(x-\mu_0)^2d\nu_0)^{1/2}$ |
 | cor:g-cont | frozen | Incognita.Statements.P001.batched_continuous_values | $V^\flat(H)=V_K(H)=$ the infimum over the batched policies with continuous rules, and the same for $B_K(\Pi)$ |
-| prop:K2-relax | not frozen yet | | needs the batched policies of def:K2-prior ($B^\flat$) and the laws $\mathbb P_v$, $\mathbb Q$ of `lem:K2-gauss`(ii) (Open problems) |
+| prop:K2-relax | frozen | Incognita.Statements.P001.twoArm_relaxation | the bound for every batched policy, on $B^\flat(\Pi_{\lambda,d})$ and on $V_2$; $L_\varepsilon(d,\lambda)$ is `TwoArm.revealValue` |
 | prop:K2-Lexact | frozen | Incognita.Statements.P001.twoArm_minorant_exact | the former `prop:K2-Lnum`(i), a proposition of its own since the version of 2026-12-04 (erratum E1) |
 | prop:K2-Lexact | proved | Incognita.P001.twoArm_minorant_exact | in `Incognita/P001/TwoArmCertificate.lean`, as in the paper: the vectors of the scheme with margin $\delta\ge0$ are at most the images of the next ones by the step map, so `Incognita.P001.twoArm_certificate` applies |
 | prop:K2-Lnum, prop:K2-Unum | remark | | not results since the version of 2026-12-04 (erratum E1): numerical evidence under the two halves of (H$_{\mathrm{fp}}$); nothing to freeze (Open problems) |
@@ -165,7 +170,14 @@ statements pull requests (or for definitions, Open problems).
 | lem:K2-tail | frozen | Incognita.Statements.P001.twoArm_tc_tail | |
 | lem:K2-cell | frozen | Incognita.Statements.P001.twoArm_tc_cell | |
 | lem:K2-lip | frozen | Incognita.Statements.P001.twoArm_tc_lipschitz | first claim, on $r_{\mathrm{TC}}$; the second claim, on $\mathrm{TC}_\delta$, waits for the batched policies (Open problems) |
-| lem:K2-gauss, lem:K2-cost, lem:K2-dp, lem:K2-box, lem:K2-rho, lem:K2-conv | not frozen yet | | need the two-arm data model (independent Brownian motions $W_1,W_2$, the $\sigma$-fields $\mathcal G_o$, the laws $\mathbb P_v$, $\mathbb Q$) and the batched policies (Open problems) |
+| lem:K2-gauss | definition | Incognita.StochasticBandits.TwoArm.obsLikelihood, Incognita.StochasticBandits.TwoArm.meanPrior, Incognita.StochasticBandits.TwoArm.statU, Incognita.StochasticBandits.TwoArm.noiseStat, Incognita.StochasticBandits.TwoArm.obsSigma, Incognita.StochasticBandits.TwoArm.priorLaw | new (tenth statements pull request); $\ell_h(o)$, $\pi_\lambda$, $U^\lambda(o)$, $N(o)$, $\mathcal K_o$ and $\mathbb P_v$ ($\mathbb Q=\mathbb P_0$), on a strong model with two arms `Fin 2`, in `Incognita/StochasticBandits/TwoArmData.lean`; $I^\lambda$ is `TwoArm.infoClock` |
+| def:K2-prior | definition | Incognita.StochasticBandits.TwoArm.twoPointPrior | new (tenth statements pull request); $\Pi_{\lambda,d}$; $B^\flat(\Pi)$ is written inline as `⨅ π (_ : π.IsBatched), ∫⁻ h, π.risk P U Y h ∂Π` |
+| lem:K2-gauss | frozen | Incognita.Statements.P001.twoArm_reduction_integral | (i), with the posterior claim |
+| lem:K2-gauss | frozen | Incognita.Statements.P001.twoArm_reduction_prior | (ii) |
+| lem:K2-gauss | frozen | Incognita.Statements.P001.twoArm_reduction_fixed | (iii) |
+| lem:K2-cost | frozen | Incognita.Statements.P001.twoArm_cost | both identities |
+| lem:K2-box | frozen | Incognita.Statements.P001.twoArm_box_prior | |
+| lem:K2-dp, lem:K2-rho, lem:K2-conv | not frozen yet | | need the recursion $R_{ij}$ and the class $\Pi_\varepsilon$ of def:K2-rec, and the policies $\mathrm{TC}(b,S)$, $\mathrm{TC}_\delta(b,S)$ of def:K2-tc (Open problems) |
 | cite:GMS19-Lemma1, cite:LS19-Thm6.1 | cited | (added by prove) | |
 
 Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
@@ -299,6 +311,19 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   and `screen_cost` (two arms `Bool` with their order, $\nu_k=\delta_0$, means $0$, $A=1$ or $A=8$,
   $N=1$; the table is arbitrary), `transfer_continuous` (the strong model of
   `isStrongModel_of_brownian`, given a Brownian motion, and the constant policy).
+- `Incognita/StochasticBandits/TwoArmData.lean` (Appendix `sec:K2-red`, tenth statements pull
+  request): `statU_zero` (known case: $U^0(o)=(Y_1(o_1)o_2-Y_2(o_2)o_1)/t(o)$, the statistic $\bar U$
+  of Section `sec:two`), `obsLikelihood_zero` ($\ell_0(o)=1$), `meanPrior_of_pos`
+  ($\pi_\lambda=\mathcal N(0,1/\lambda)$ for $\lambda>0$); the relations with the library
+  `likelihood_eq_obsLikelihood` (at $o=\tau(1)$, $\ell_h(o)$ is `LimitGame.likelihood`),
+  `noiseStat_eq_statU_zero` ($N(o)=U^0(o)$ of the same paths, $t(o)>0$) and, in
+  `TwoArmDataChecks.lean`, `comap_obsSigma` ($\mathcal K_o$ pulled back to a model is
+  $\mathcal G^1_{o_1}\vee\mathcal G^2_{o_2}$, the arm filtrations `LimitGame.armFiltration`).
+- `Incognita/P001/Witnesses.lean`, for the tenth statements pull request: `twoArm_reduction_integral`,
+  `twoArm_reduction_prior`, `twoArm_reduction_fixed`, `twoArm_cost`,
+  `twoArm_box_prior`, `twoArm_relaxation`: the strong model of `isStrongModel_of_brownian` with the
+  two arms `Fin 2` (given a Brownian motion), with $\lambda=d=1$, $o=o'=0$ (resp. $(1,1)$ for
+  (iii), where $t(o)>0$), $E$ the whole space (in every $\mathcal K_o$), $n=2$.
 
 ## Modelling decisions
 
@@ -620,6 +645,39 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   $Y_k(s)=h_ks+\sqrt{v_k}W_k(s)$ are `varDrift α h v W` on a strong model, and $r(\pi,h;v)$ is
   `DiscretePolicy.riskVar`, the policy run on them, in $[0,\infty]$; $r(\pi,h;\mathbf 1)$ is the
   risk `DiscretePolicy.risk` of `def:g-pol` (`riskVar_one`).
+
+- **The data of the two-armed limit game** (Appendix `sec:K2-red`, tenth statements pull request,
+  `Incognita/StochasticBandits/TwoArmData.lean`). The paper's independent Brownian motions
+  $W_1,W_2$ and the randomization $\zeta$ are those of a strong model
+  `LimitGame.IsStrongModel (Fin 2) P U Y` (`ζ = U`, `W_k = Y · k`): two arms `Fin 2`, arm $1$ of the
+  paper is `0`, arm $2$ is `1`. This reuses the model of `def:g-pol` instead of a second one, so that
+  the batched policies of `lem:K2-box` and `prop:K2-relax` and the data of `lem:K2-gauss` live on the
+  same space, and the witnesses of `isStrongModel_of_brownian` apply. An observation point is
+  `o : Fin 2 → ℝ≥0`. The observed paths under $h$ are `LimitGame.drift (Fin 2) h (Y ω)`
+  ($Y_k(s)=h_ks+W_k(s)$). The data space is `ℝ × (Fin 2 → C(ℝ≥0, ℝ))`, a point $(\zeta,Y)$;
+  $\mathcal K_o$ (the paper's $\sigma$-field of the data at $o$, written $\mathcal F_o$ in
+  `lem:K2-gauss`) is `obsSigma o`, generated by $\zeta$ and $Y_k(s)$, $s\le o_k$. $\mathbb P_v$ is
+  `priorLaw P U Y lam v`, the image of $\pi_\lambda\otimes P$ by
+  $(m,\omega)\mapsto(U(\omega),\mathrm{drift}(m+v,m-v)(Y(\omega)))$: the common mean is an
+  independent coordinate, so the law is a product image (no measurability of a kernel in $m$ is
+  needed). $U^\lambda(o)$ is `statU lam o` applied to the paths; $N(o)$ is `noiseStat o` applied to
+  the Brownian paths. `lem:K2-gauss`(i) is pathwise (for all paths $y$), with $C_\lambda(o)$ a
+  measurable positive function of the paths. Its posterior claim is written on the data of a strong
+  model, as the density of the joint law of $(v,\text{data})$ on $\sigma(v)\otimes\mathcal K_o$
+  with respect to $\rho\otimes\mathbb Q^0$, where $\mathbb Q^0$ is the law of the data under
+  $h=0$: $\int_A\int\mathbb P_{(m+v,m-v)}(E)\,\pi_\lambda(dm)\,\rho(dv)=\int_E C\int_A
+  e^{2vU^\lambda(o)-2v^2I^\lambda(o)}\,\rho(dv)\,d\mathbb Q^0$ for every s-finite $\rho$,
+  Borel $A$ and $E\in\mathcal K_o$. This carries the Cameron–Martin fact that $\ell_h(o)$ is the
+  density on $\mathcal K_o$, which an identity between the paths alone would not (review of the
+  head `a0bff53`); it covers the flat prior $\lambda=0$, where $\mathbb P_v$ is not a probability
+  and (ii) does not apply. Densities on
+  $\mathcal K_o$ are written $\mathbb P_v(E)=\int_E\dots\,d\mathbb Q$ for every $E\in\mathcal K_o$;
+  Gaussian laws are Mathlib's `gaussianReal 0 s²` with `toNNReal`.
+- **The proper prior and $B^\flat$** (`def:K2-prior`). $\Pi_{\lambda,d}$ is `twoPointPrior lam d`,
+  the image of $\mathcal N(0,1/\lambda)\otimes\frac12(\delta_d+\delta_{-d})$ by
+  $(m,v)\mapsto(m+v,m-v)$. $B^\flat(\Pi)=\inf_{\pi\text{ batched}}\int r(\pi,h)\,\Pi(dh)$ is written
+  inline (as in `batched_continuous_values`), over the batched policies `π.IsBatched` of a strong
+  model, with the lower Lebesgue integral in $[0,\infty]$; $V_2$ is `LimitGame.value (Fin 2)`.
 
 ## Back-translations
 
@@ -993,6 +1051,41 @@ of the expected regret after `T` rounds.
   on `ℝ^α × [0, ∞)^α`. *Differences*: the risk in `[0, ∞]` (finite, at most `max h - min h`);
   part (ii) of the theorem is not part of it (Open problems).
 
+- **`twoArm_reduction_integral`** (`lem:K2-gauss`(i)). *Lean*: for `λ ≥ 0` and `o` with
+  `t(o) + λ > 0`, there is a measurable `C > 0` on the pairs of paths such that for every `v` and
+  paths `y`, $\int^-\ell_{(m+v,m-v)}(o)(y)\,\pi_\lambda(dm)=C(y)\exp(2vU^\lambda(o)(y)-2v^2I^\lambda(o))$,
+  with $\pi_\lambda=\mathcal N(0,1/\lambda)$ for $\lambda\ne0$ and Lebesgue for $\lambda=0$; and,
+  on a strong model with arms `Fin 2`, for every s-finite $\rho$, Borel $A$ and $E\in\mathcal K_o$,
+  $\int^-_A\int^-\mathbb P_{(m+v,m-v)}(E)\,\pi_\lambda(dm)\,\rho(dv)=\int^-_E C(y)\int^-_A
+  \exp(2vU^\lambda(o)(y)-2v^2I^\lambda(o))\,\rho(dv)\,\mathbb Q^0(d\zeta,dy)$, where
+  $\mathbb P_h$ is the law of the data $(\zeta,\mathrm{drift}\,h\,(Y))$ and $\mathbb Q^0=\mathbb P_0$.
+  *Differences*: the first claim is pathwise; the posterior claim as the density of the joint law of
+  $(v,\text{data})$ on $\sigma(v)\otimes\mathcal K_o$ with respect to $\rho\otimes\mathbb Q^0$;
+  $\rho$ s-finite; integrals in $[0,\infty]$.
+- **`twoArm_reduction_prior`** (`lem:K2-gauss`(ii)). *Lean*: on a strong model with arms `Fin 2`,
+  for `λ > 0` and `o ≤ o'`: for every `v` and `E ∈ 𝒦_o`, $\mathbb P_v(E)=\int^-_E
+  \exp(2vU^\lambda(o)-2v^2I^\lambda(o))\,d\mathbb Q$; under $\mathbb Q$ the increment
+  $U^\lambda(o')-U^\lambda(o)$ generates a $\sigma$-field independent of $\mathcal K_o$ and has law
+  $\mathcal N(0,I^\lambda(o')-I^\lambda(o))$; $U^\lambda(0)=0$ $\mathbb Q$-a.s. and $I^\lambda(0)=0$.
+  *Differences*: the model is a strong model; $U^\lambda(0)=0$ almost surely.
+- **`twoArm_reduction_fixed`** (`lem:K2-gauss`(iii)). *Lean*: on a strong model with arms `Fin 2`,
+  for `o ≤ o'` with `t(o) > 0`: for all `m, v, ω`, $U^0(o)$ of the paths drifted by $(m+v,m-v)$
+  equals $2vI^0(o)+N(o)(Y(\omega))$; $N(o')-N(o)$ is independent of
+  $\bigvee_{p\le o,\,t(p)>0}\sigma(N(p))$ under `P`, with law $\mathcal N(0,I^0(o')-I^0(o))$.
+  *Differences*: pathwise identity; $N$ a function of the Brownian paths only.
+- **`twoArm_cost`** (`lem:K2-cost`). *Lean*: on a strong model with arms `Fin 2`, for `λ, d > 0`,
+  every `o` and `E ∈ 𝒦_o`: $2d\cdot\frac12\,\mathbb P_{-d}(E)=\int_Eg_1(U^\lambda(o),I^\lambda(o))\,d\mathbb Q$
+  and $2d\cdot\frac12\,\mathbb P_{d}(E)=\int_Eg_2(U^\lambda(o),I^\lambda(o))\,d\mathbb Q$.
+  *Differences*: probabilities as real numbers; Bochner integrals.
+- **`twoArm_box_prior`** (`lem:K2-box`). *Lean*: on a strong model with arms `Fin 2`, for
+  `λ, d > 0`, $\inf_{\pi\text{ batched}}\int^-r(\pi,h)\,\Pi_{\lambda,d}(dh)\le V_2$.
+  *Differences*: values in $[0,\infty]$; none in substance.
+- **`twoArm_relaxation`** (`prop:K2-relax`). *Lean*: on a strong model with arms `Fin 2`, for
+  `λ, d > 0` and `n ≥ 2`: every batched `π` has $L_\varepsilon(d,\lambda)\le\int^-r(\pi,h)\,
+  \Pi_{\lambda,d}(dh)$; hence $L_\varepsilon(d,\lambda)\le B^\flat(\Pi_{\lambda,d})$ and
+  $L_\varepsilon(d,\lambda)\le V_2$ (`revealValue d lam n` through `ENNReal.ofReal`).
+  *Differences*: values in $[0,\infty]$; none in substance.
+
 ## Open problems
 
 - **Screen-Core** (`def:sc`), the discretization (`def:u-disc`), `thm:u-upper` and
@@ -1020,14 +1113,18 @@ of the expected regret after `T` rounds.
      learners, with `thm:u-upper` and `thm:u-transfer`(ii) (and the Screen-Core claim of
      `thm:main`(ii)); `lem:u-dev`, `lem:u-survive`, `lem:u-cost`, `lem:u-var` and
      `thm:u-transfer`(i) are frozen (ninth statements pull request);
-  2. the rest of Appendix `sec:app-K2`: the two-arm data model (independent Brownian motions
-     $W_1,W_2$ observed at an observation point, the $\sigma$-fields $\mathcal G_o$, the laws
-     $\mathbb P_v$, $\mathbb Q$) with `lem:K2-gauss` and `lem:K2-cost`, and `lem:K2-dp` (the class
-     $\Pi_\varepsilon$), `lem:K2-box` and `prop:K2-relax` ($B^\flat(\Pi_{\lambda,d})$),
-     `lem:K2-rho` (the policy $\mathrm{TC}(b,S)$), `lem:K2-conv` and the second claim of
-     `lem:K2-lip` ($\mathrm{TC}_\delta(b,S)$). The minorant scheme (`lem:K2-upper`, `lem:K2-semi`,
-     `lem:K2-step`, `prop:K2-Lexact`) and the analysis of the formula `(eq:K2-rho)`
-     (`lem:K2-series`, `lem:K2-tail`, `lem:K2-cell`, `lem:K2-lip` first claim) are already frozen.
+  2. the rest of Appendix `sec:app-K2`: `lem:K2-dp` (the recursion $R_{ij}$ and the initial cost
+     of `def:K2-rec`, and the class $\Pi_\varepsilon$: batched policies on the grid
+     $0,2\varepsilon,3\varepsilon,\dots,1$, proportions $(\frac12,\frac12)$ on the first cell and a
+     vertex of the simplex afterwards, chosen as a Borel function of $\zeta$ and of the values of
+     $\bar U$ at the previous decision times), `lem:K2-rho` (the continuous-time policy
+     $\mathrm{TC}(b,S)$ as a limit policy, the law of its run on a strong model), `lem:K2-conv` and
+     the second claim of `lem:K2-lip` ($\mathrm{TC}_\delta(b,S)$ as a batched `DiscretePolicy`). The
+     data model of the two-armed game (`TwoArmData.lean`) with `lem:K2-gauss`, `lem:K2-cost`,
+     `lem:K2-box` and `prop:K2-relax` (tenth statements pull request), the minorant scheme
+     (`lem:K2-upper`, `lem:K2-semi`, `lem:K2-step`, `prop:K2-Lexact`) and the analysis of the
+     formula `(eq:K2-rho)` (`lem:K2-series`, `lem:K2-tail`, `lem:K2-cell`, `lem:K2-lip` first claim)
+     are already frozen.
 - **(H$_{\mathrm{fp}}$)**: resolved by the version of 2026-12-04 (erratum E1, owner's decision: a
   result of the library is proved in exact arithmetic). `prop:K2`, `prop:K2-Lnum` and
   `prop:K2-Unum`, whose hypothesis (H$_{\mathrm{fp}}$) is about the vectors computed by two

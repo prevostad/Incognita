@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.obsSigma"
+module = "Incognita.StochasticBandits.TwoArmData"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:K2-gauss"
+meaning = "The σ-field 𝒦_o = σ(Y_1(s), s ≤ o_1; Y_2(s), s ≤ o_2) ∨ σ(ζ) on the data space."
+conventions = "Data space ℝ × (Fin 2 → C(ℝ≥0, ℝ)), a point (ζ, Y); arm 1 of the paper is 0."
+source = "[INC-P001, sec:K2-red]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.comap_obsSigma"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_reduction_integral_satisfiable", "Incognita.P001.twoArm_reduction_prior_satisfiable", "Incognita.P001.twoArm_cost_satisfiable"]

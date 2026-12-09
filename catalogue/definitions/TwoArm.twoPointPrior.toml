@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.twoPointPrior"
+module = "Incognita.StochasticBandits.TwoArmData"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-prior"
+meaning = "The proper prior Π_{λ,d}: the law of h = (m + v, m - v) when m ∼ 𝒩(0, 1/λ) and v = ±d with probability ½ each, independently."
+conventions = "A measure on Fin 2 → ℝ (arm 1 of the paper is 0); meaningful for λ > 0, the variance 1/λ made nonnegative by Real.toNNReal."
+source = "[INC-P001, def:K2-prior]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_box_prior_satisfiable", "Incognita.P001.twoArm_relaxation_satisfiable"]
