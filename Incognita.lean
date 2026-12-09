@@ -157,10 +157,12 @@ public import Incognita.P007.GravesLai
 public import Incognita.P007.UCB
 public import Incognita.P007.Witnesses
 public import Incognita.P008.Alternative
+public import Incognita.P008.Appendix
 public import Incognita.P008.ChangeOfMeasure
 public import Incognita.P008.Classes
 public import Incognita.P008.Corollaries
 public import Incognita.P008.LowerBound
+public import Incognita.P008.PositivePart
 public import Incognita.P008.Witnesses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
