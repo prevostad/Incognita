@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.EvC.optExplored"
+module = "Incognita.BatchedBandits.StackEventsXOne"
+roadmap = "BatchedBandits"
+paper = "P000-hy-unknown-imposed-grid"
+label = "def:evC"
+meaning = "The event V*: some count n in [1, u] of the arm a has n K_inf(nu^_{a,n}, r) >= z, nu^_{a,n} the empirical law of the first n values of the stack of a. The paper's V*_j is optExplored a* (m_2 + eps) ((1 - 4 delta) log t_j) u_j."
+conventions = "An outcome of the stacks is X : alpha -> N -> R, X c k the reward of the (k+1)-th pull of c (indices from 0); an event is a set of outcomes. K_inf is the primal dInf unitLaws. The count bound is closed (n <= u), unlike EvA.rejectedOpt (n < U/2) of the appendix x > 1; the same set as EvA.rejectedOpt a r z (2 (floor u + 1)) (EvC.optExplored_eq_rejectedOpt)."
+source = "[INC-P000, Definition def:evC]; the stacks of [INC-P000, Definition def:stacks]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.EvC.optExplored_eq_rejectedOpt"]
+exclusion = ["Incognita.P000.const_not_mem_optExplored"]
+non_vacuity = ["Incognita.P000.stacks_xone_satisfiable"]

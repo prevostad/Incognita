@@ -74,6 +74,11 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:tailA | frozen | Incognita.Statements.P000.tail_envelope_xsup | $C_{\mathrm T}<\infty$, $\bar T_A$ non-increasing, $T_A\le\bar T_A$ on $[1,\infty)$, and the bound for every $i\ge\ell_A+3$ and every $\varepsilon\in[\varepsilon_-(\log t_i)^{-1/4},\bar\varepsilon]$ (modelling decision 18) |
 | lem:stacks | frozen | Incognita.Statements.P000.stacks_realization | (i), (iii): an existential realization of every batched learner on independent stacks and an independent uniform randomization, with the law of the run, the measurability of the actions up to $t_{\ell+1}$ and the dependence of $\{N_a(t_\ell)=n\}$ (modelling decision 19) |
 | lem:stacks | frozen | Incognita.Statements.P000.stacks_hy_run | (ii): two runs of HY on the same stacks have the same actions, and at every batch end the empirical law and mean of the observed rewards of $c$ are those of the first $N_c(t_\ell)$ stack values (modelling decision 19); proof: Incognita.P000.stacks_hy_run (with `Incognita.P000.pullCount_eq_of_forall_lt`, `Incognita.P000.sum_filter_eq_sum_range_pullCount`) |
+| def:evC | definition | Incognita.BatchedBandits.EvC.optExplored, Incognita.BatchedBandits.EvC.exploredClimbs | new (statements pull request, 2026-12-09); $\mathcal V^\star_j$, $\mathcal V^a_j$ as sets of outcomes `X : α → ℕ → ℝ` of the reward stacks, with their thresholds as parameters; $\mathcal D_j$ is the complement of `EvA.accurate ν ε (2 u_j)`; the classes $\mathcal U_j$, $\mathcal G_j$, $\mathcal C_j$, $\mathcal O_j$ read the run and are written inline (modelling decision 20) |
+| lem:goodhigh | frozen | Incognita.Statements.P000.good_high_batches_xone | the three points, for every outcome of the stacks and every run of HY on it; $j\ge\ell_0(\varepsilon)$ unfolded (modelling decision 20) |
+| lem:fewC | frozen | Incognita.Statements.P000.few_observations_xone | both inclusions, for every optimal arm $a^\star$ (modelling decision 20) |
+| lem:logcountC | frozen | Incognita.Statements.P000.log_count_xone | for every arm $c$ (modelling decision 20) |
+| lem:optW | frozen | Incognita.Statements.P000.opt_well_sampled_xone | the three points, with the four conditions on $U_{j-1}$, the unused $t_{j-1}\ge KU_{j-1}$ included (modelling decision 20) |
 | cite:honda2010asymptotically-primal | cited | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf | both directions, proved for every law on $[0,1]$ (see `lem:primal`, `flem:primal`), as the equality `dInf_unitLaws_eq_iSup_dual` and in the form: the dual formula is at most the primal one, and has $\varepsilon$-optimal $\lambda$ against it |
 | cite:garivier2019explore-dataprocessing | cited | (added by prove) | check first what LMLExplore's `InstanceDependentLowerBound` and `LaiRobbins` provide (roadmap, item F1) |
 | lem:primal | lemma | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf, Incognita.BatchedBandits.exists_isMaxOn_dual, Incognita.BatchedBandits.dual_variation, Incognita.BatchedBandits.exists_unitLaws_integral_id_eq_klDiv_le | the direction "primal $\le$ dual" for every law $P$ on $[0,1]$ and $\mu\in[0,1)$: every $\varepsilon>0$ has some $\lambda\in[0,\frac1{1-\mu})$ with $\E_P[\log(1-\lambda(X-\mu))]>\Kinf(P,\mu)-\varepsilon$ (`formalisation.tex`, `flem:primal`); the other direction, $\E_P[\log(1-\lambda(X-\mu))]\le\Kinf(P,\mu)$ for every $\lambda\ge0$ with $\lambda(1-\mu)<1$ (`ofReal_dual_le_dInf`, every level $\mu$); together: the primal $\Kinf$ of the frozen statements is the supremum of the dual formula (`dInf_unitLaws_eq_iSup_dual`) |
@@ -113,7 +118,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:goodA | lemma | (see flem:goodA-run, flem:goodA-good) | Steps 2-4 along almost every run, with the facts of Step 1 as hypotheses (`formalisation.tex`, `flem:goodA-run`); with Step 1, from the trace of $\mathcal G_\ell(\varepsilon)$ on the run (`flem:goodA-good`, without $\mathcal V_{\ell-1}^c$, $\Pi_{\ell-1}^c$, which only serve the claim that $\hat c_{\ell-1}$ is optimal); the count threshold is any $u\le\mathsf L_{\ell-2}/\kappa_\varepsilon$ |
 | lem:decompA | lemma | (see flem:decompA-run, flem:decompA-DA) | (a) Case 1 is `flem:goodA-run`, Cases 2-3 and (b) are `flem:decompA-run`; (a), the inequality (eq:DA) with the indicators of the traces of $\mathcal G_\ell(\varepsilon)^c$ and $\mathcal F_\ell(\varepsilon')$ on the run, is `flem:decompA-DA` (one level $z$ for both accuracies) |
 | prop:dyA | proposition | Incognita.BatchedBandits.hy_eventually_div_logEnd_lt_of_one_lt, Incognita.BatchedBandits.hyAlg_exists_integral_pullCount_le_of_one_lt, Incognita.BatchedBandits.Grid.tendsto_hyOmega, Incognita.BatchedBandits.exists_hy_net_block_sum_le, Incognita.BatchedBandits.Grid.rpow_neg_quarter_le_hyOmega, Incognita.BatchedBandits.Grid.pow_sixteen_le_logEnd_of_le_floor_logb, Incognita.BatchedBandits.exp_neg_div_one_sub_le_rpow_mul_exp, Incognita.BatchedBandits.ceil_add_one_le_mul_rpow_half, Incognita.BatchedBandits.exp_neg_div_one_sub_le_rpow_quarter_exp, Incognita.BatchedBandits.exists_const_mul_exp_neg_rpow_quarter, Incognita.BatchedBandits.Grid.sum_netSize_sub_mul_exp_neg_le, Incognita.BatchedBandits.Grid.sum_block_starts_le, Incognita.BatchedBandits.sum_block_telescoping | upper bound for $x>1$ at the batch ends (`hy_eventually_div_logEnd_lt_of_one_lt`, proved for every $w_0\ge0$, $\beta\ge2$, $\nu\in\mathcal P$ and sub-optimal arm $a$, in the order form `∀ c > x² / 𝒦_inf, ∀ᶠ ℓ, E[N_a(t_ℓ)] / log t_ℓ < c` expected by `UpperBoundAssembly`; the proposition itself, over all rounds, is frozen as `dyadic_upper` since 2026-12-04, and proved from `hyAlg_exists_integral_pullCount_le_of_one_lt`, the bound of Step 3 for every $j\ge i_0$ at every round $t\in[t_{j+3},t_{j+4}]$, for every $\vartheta$, $\gamma$ in the ranges with limit $0$, and `tendsto_level_div_log`, Lemma `lem:H` over all rounds); `HY/XSup.lean` completes Steps 0–3 and 7 from `HY/XSup/Nets.lean`, `HY/XSup/BlockNet.lean`, `HY/Decomposition.lean` and `HY/LostBatches.lean` |
-| def:constC, def:ranksC, def:evC, def:amb, def:high | definition | (proof-internal, not defined) | |
+| def:constC, def:ranksC, def:amb, def:high | definition | (proof-internal, not defined) | `def:evC` is defined since 2026-12-09 (row above); the ranks of `def:ranksC` are unfolded in the frozen statements (modelling decision 20) |
 | def:amb (rank $\ell_4$) | definition | Incognita.BatchedBandits.Grid.eventually_netSize_bounds, Incognita.BatchedBandits.Grid.eventually_mul_logEnd_le_netSize, Incognita.BatchedBandits.Grid.eventually_log_le_hyGamma_mul, Incognita.BatchedBandits.Grid.eventually_le_hyGamma_mul_logEnd, Incognita.BatchedBandits.Grid.eventually_le_hyGamma_mul_netSize, Incognita.BatchedBandits.Grid.eventually_logEnd_le_four_mul, Incognita.BatchedBandits.Grid.eventually_div_four_rpow_le_netSize, Incognita.BatchedBandits.Grid.eventually_hyGamma_eq, Incognita.BatchedBandits.Grid.netSize_succ_le, Incognita.BatchedBandits.Grid.logEnd_monotone, Incognita.BatchedBandits.mul_exp_neg_le_mul_exp_neg_of_le | the rank is proof-internal; its conditions (a)–(e) are each proved for every large batch, on a grid with $x_\ell\to1$, $\beta>1$ and the default $\gamma$ (`formalisation.tex`, `flem:ranksC`); (f) (the monotonicity of $\pi$): $\pi$ is nonincreasing on $[4/(1+\eta),\infty)$ (`mul_exp_neg_le_mul_exp_neg_of_le`, `flem:amb-bounds`), so (f) holds once $\mathsf L_\ell\ge4/(1+\eta)$ |
 | lem:growth | lemma | Incognita.BatchedBandits.Grid.log_t_le_of_growth, Incognita.BatchedBandits.Grid.log_t_add_sub_le | the induction of the proof is `Grid.log_t_add_sub_le` |
 | lem:lowmass | lemma | Incognita.BatchedBandits.exists_card_le_sum_low_le, Incognita.BatchedBandits.t_sub_eq_sum_pullCount_sub, Incognita.BatchedBandits.sum_Ico_pullCount_sub_le, Incognita.P000.exists_card_le_sum_toReal_min_lt_le, Incognita.P000.waterLevel_nonneg_and_log_le_of_run, Incognita.P000.le_toReal_min, Incognita.P000.toReal_min_le | along every run (the frozen form, `Incognita.P000.low_batches_mass`): (W2) from `lem:W`(i) (`waterLevel_nonneg_and_log_le_of_run`), and the abstract form for the real water levels $\min(\Lambda_i,\log t_{i-1})\le\Lambda_i$ (`exists_card_le_sum_toReal_min_lt_le`), whose low batches contain those of $\Lambda$; abstract form: for any sequence of actions and water levels $\Lambda_i$ satisfying (W2) in the batches $[\ell_W,\ell)$ (the hypothesis that Lemma `lem:W`(i) provides for HY) |
@@ -596,6 +601,68 @@ the events on the stacks (modelling decision 18), in its continuation
       the constant stacks $X_{c,k}=\mathbf m_c$ of the Dirac instance and, twice, a run of HY
       reading them.
 
+20. **The run lemmas on the stacks when $x=1$** (statements pull request, 2026-12-09): the events
+    of `def:evC` and the lemmas of the appendix $x=1$ that read them along a run, `lem:goodhigh`,
+    `lem:fewC`, `lem:logcountC`, `lem:optW`. They are deterministic ("outside $\mathcal D_j$", "on
+    $\mathcal D_j^c\cap(\mathcal V^\star_j)^c$"), so, as in decision 17, they are frozen for every
+    outcome `X : α → ℕ → ℝ` of the stacks with values in $[0,1]$ and every run of HY whose rewards
+    are read on it (`Y n ω = X (A n ω) (pullCount A (A n ω) n ω)`), the events being sets of
+    outcomes and "on $E$" an implication.
+    - **Events** (`Incognita.BatchedBandits.EvC`, module
+      `Incognita.BatchedBandits.StackEventsXOne`). $\mathcal D_j=\{\exists c,\exists n\ge u_j:
+      |\hat m_{c,n}-\mathbf m_c|>\varepsilon\}$ is the complement of the existing
+      `EvA.accurate ν ε (2 u_j)` (counts $n\ge1$ with $2u_j\le2n$; the paper's $\hat m_{c,n}$ is
+      defined for $n\ge1$, and $u_j\ge1$ anyway by `lem:constC`(a)), so no new definition.
+      $\mathcal V^\star_j$ and $\mathcal V^a_j$ have a closed count bound $n\le u_j$ and, for
+      $\mathcal V^a_j$, one arm: they are not `EvA.rejectedOpt` ($n<U/2$) nor `EvA.climbs` (a union
+      over the arms of mean $<\mathbf m^\star$), hence the new `EvC.optExplored a r z u` and
+      `EvC.exploredClimbs a m ε z u`, with $\mathcal K_{\inf}$ the primal `dInf unitLaws` of the
+      empirical law of the first $n$ stack values (decision 17). The new events state the paper's
+      events as printed; their relation to the old ones goes through a floor and is proved:
+      `EvC.optExplored_eq_rejectedOpt` (`optExplored a r z u = EvA.rejectedOpt a r z
+      (2(⌊u⌋₊+1))`) and `EvC.climbs_eq_iUnion_exploredClimbs` (`EvA.climbs ν m ε z (2(⌊u⌋₊+1))`
+      is the union of `exploredClimbs c m ε z u` over the arms $c$ with $\mathbf m_c<m$), with the
+      inclusion `EvC.exploredClimbs_subset_climbs`. The statements give the thresholds
+      their values: $r=\mathbf m_2+\varepsilon$ with $\mathbf m_2=\mathbf m^\star-\Delta$,
+      $z=(1-4\delta)\log t_j$, $u_j=(1+\eta_0)\log t_j/(2\varepsilon^2)$ written out. The classes
+      $\mathcal U_j$, $\mathcal G_j$, $\mathcal C_j$, $\mathcal O_j$ read HY's statistics at
+      $t_{j-1}$ (the pseudo-mean $\tilde m^\star_{j-1}$ of the leader), so they are conditions on
+      the run written inline (`lem:fewC` uses $\mathcal U_j$ only); $\hat m_a(t_{j-1})$ is the mean
+      of the first $N_a(t_{j-1})$ stack values of $a$, as in `leader_xsup`.
+    - **Constants** as in `constants_xone` (decision 15: every tilt of `lem:theta`(i) for
+      $\nu_a$, the constants by their defining equations); $M_\varepsilon$ is a natural number `Me`
+      with $(\texttt{Me}:\mathbb Z)=\max(1,\lceil\cdot\rceil)$.
+    - **The rank $\ell_0(\varepsilon)=\max(\ell_0',\ell_{1,0},\ell_y,\ell_W)$** (`def:ranksC`) is
+      unfolded into its four conditions, each equivalent to the paper's:
+      $j\ge\ell_0'(\varepsilon)$ is the condition of `lem:constC`(a) on $\log t_j$ (the first rank
+      where it holds; it holds from there on, $t$ being increasing); $j\ge\ell_y(\varepsilon)$ is
+      $(1+\omega_{j'-1})x_{j'-1}^2\le1+\varepsilon$ for every $j'\ge j$ ($j\ge2$ follows from
+      $j\ge\ell_W\ge2$); $j\ge\ell_W$ is written for every `lW` $\ge2$ from which the three
+      conditions of `def:water` hold, as in `low_batches_mass`; $j\ge\ell_{1,0}(\varepsilon)$ is
+      written for every rank `l10` with the property that `lem:levelC` gives for $g=\delta$ and
+      $m'=M_\varepsilon+K+2$, in the form of `many_high_batches` (uniform in $w_0'\ge0$, in the
+      margins of the setting and in the runs of HY on the sample space $\Omega$ of the run), and
+      `l10` $\le j$.
+    - **Sets.** In `lem:goodhigh`, $S_{\rm hi,j}$ (the $(\delta,j)$-high batches of
+      $\{2,\dots,j-1\}$, `def:high`, with the water level of `water_level_lift`) and $S_{\rm go,j}$
+      are the finite sets `Shi`, `Sgo` with their defining equations.
+    - **`lem:optW`.** Its four conditions on $U_{j-1}$ are hypotheses, $t_{j-1}\ge KU_{j-1}$
+      included: the paper lists it in the lemma although its proof does not use it (it serves
+      `lem:amb`), and a frozen statement keeps every hypothesis of the paper. $\mathcal W_{j-1}$,
+      the reference and the test level are written as in `leader_xsup`, at $t_{j-1}$ with the net
+      size $U_{j-1}$.
+    - **Witness** (`Incognita.P000.stacks_xone_satisfiable` in `Incognita/P000/WitnessesXOne.lean`,
+      one for the four statements, with aliases): the setting of `hy_x_one_setting_satisfiable`
+      (the grid $\mathsf S_2$, $w_0=1$, $\beta=2$, the default margins, $\vartheta$, $\gamma$); the
+      Dirac instance $(\delta_{7/10},\delta_{1/2})$ of `stacks_xsup_satisfiable` ($a^\star=$
+      `true`, $a=$ `false`, $\Delta=\frac15$) with its constant stacks $X_{c,k}=\mathbf m_c$ and a
+      run of HY reading them; a tilt of `lem:theta` for $\nu_a$, $\varepsilon=\varepsilon_0>0$
+      (with $\eta_0>0$, $0<\delta<\frac1{12}$ from the proved `constants_xone`(d)); `lW` from
+      `exists_water_rank`; `l10` from the proved `many_high_batches`; and a batch $j$ beyond both
+      where `lem:constC`(a) holds ($\log t_j\to\infty$), where $(1+\omega_{j'-1})x_{j'-1}^2\le1+
+      \varepsilon$ for $j'\ge j$ ($\omega\to0$, $x\to1$) and where the four conditions of
+      `lem:optW` hold (`Grid.eventually_netSize_bounds`).
+
 ## Back-translations
 
 Read from the Lean alone (notation: $\mathbb E[N_c(t)]$ is
@@ -1027,6 +1094,52 @@ $[-\infty,\infty]$.
   deterministic function of the stacks" as the equality of the actions of any two runs on the same
   stacks (modelling decision 19).
 
+- **`good_high_batches_xone`.** For every grid with $x_\ell\to1$, $w_0\ge0$, $\beta\ge2$, margins
+  $\omega_\ell\in(0,1]$ non-increasing tending to $0$; every $\nu\in\mathcal P$ and arm $a$ of
+  positive gap, with $\mathbf m^\star$, the smallest positive gap $\Delta$, $d_a$, a tilt $\theta$
+  of `lem:theta`(i) for $\nu_a$ and $c_\theta$, $\varepsilon_\theta$, $c^\star$, $\varepsilon_0$,
+  $\eta_0$, $\delta$ by their formulas; every $\varepsilon\in(0,\varepsilon_0]$ and $M_\varepsilon$
+  by its formula; every family $X$ of values in $[0,1]$ indexed by an arm and a count and every
+  run of HY (default $\vartheta$, $\gamma$) whose reward at round $n$ is $X$ at the pulled arm and
+  its current count; every batch $j$ with $\log t_j$ above the threshold of `lem:constC`(a),
+  $(1+\omega_{j'-1})x_{j'-1}^2\le1+\varepsilon$ for all $j'\ge j$, $j\ge$ `lW` for a rank `lW`
+  $\ge2$ of the three conditions of $\ell_W$, and $j\ge$ `l10` for a rank `l10` from which, for
+  every $w_0'\ge0$, every margins of the setting, every run of HY on rewards in $[0,1]$ and every
+  $L\ge$ `l10`, at least $M_\varepsilon+K+2$ batches of $\{2,\dots,L-1\}$ have water level at
+  least $(1-\delta)\log t_L$: with `Shi` the batches $i\in\{2,\dots,j-1\}$ of water level at least
+  $(1-\delta)\log t_j$ and `Sgo` those of `Shi` whose leader at $t_{i-1}$ (HY's leader on the
+  history before $t_{i-1}$) has at least $u_j=(1+\eta_0)\log t_j/(2\varepsilon^2)$ pulls by
+  $t_{i-1}$: `Shi` has at least $M_\varepsilon+K+2$ elements, the leader at $t_{i-1}$ of each
+  $i\in$ `Shi` has at least $t_j^{1-\delta}$ pulls by $t_i$, and $u_j\le t_j^{1-\delta}$; `Sgo`
+  has at least $M_\varepsilon+2$ elements; and if every arm $c$ and count $n\ge1$ with $n\ge u_j$
+  has $|\hat m_{c,n}-\mathbf m_c|\le\varepsilon$, then for every $i\in$ `Sgo` the pseudo-mean of
+  the leader at $t_{i-1}$ is at most its mean plus $\varepsilon$. *Differences with
+  `lem:goodhigh`:* the rank $\ell_0(\varepsilon)$ unfolded into its four conditions (equivalent);
+  every outcome of the stacks and every run on it (modelling decision 20).
+- **`few_observations_xone`.** In the same setting with an arm $a^\star$ of gap $0$: if every arm
+  $c$ and count $n\ge1$ with $n\ge u_j$ has $|\hat m_{c,n}-\mathbf m_c|\le\varepsilon$, then (1) if
+  the pseudo-mean of HY's leader at $t_{j-1}$ is below $\mathbf m^\star-2\varepsilon$, some count
+  $n\in[1,u_j]$ has $n\,\mathcal K_{\inf}(\hat\nu_{a^\star,n},\mathbf m^\star-\Delta+\varepsilon)\ge
+  (1-4\delta)\log t_j$; (2) if the mean of the first $N_a(t_{j-1})$ stack values of $a$ is at
+  least $\mathbf m^\star-3\varepsilon$, some counts $1\le n\le n'\le u_j$ have $n\,\mathcal
+  K_{\inf}(\hat\nu_{a,n},\mathbf m^\star+\varepsilon)\ge(1-4\delta)\log t_j$ and $\hat m_{a,n'}\ge
+  \mathbf m^\star-3\varepsilon$. *Differences with `lem:fewC`:* the rank unfolded; the inclusions
+  as implications for every outcome and every run on it; for every optimal arm $a^\star$.
+- **`log_count_xone`.** In the setting of `good_high_batches_xone`: if every arm $c$ and count
+  $n\ge1$ with $n\ge u_j$ has $|\hat m_{c,n}-\mathbf m_c|\le\varepsilon$, then every arm $c$ has
+  $(1-\delta)\log t_j\le(\log\frac1{1-(\mathbf m^\star+\varepsilon)}+1)N_c(t_{j-1})$.
+  *Differences with `lem:logcountC`:* the rank unfolded; every outcome and every run on it.
+- **`opt_well_sampled_xone`.** In the setting of `few_observations_xone`, with moreover
+  $U_{j-1}/2\le t_j^{1-\delta}$, $u_j\le U_{j-1}/2$, $2w_0\le\varepsilon U_{j-1}$ and $KU_{j-1}\le
+  t_{j-1}$: if every arm $c$ and count $n\ge1$ with $n\ge u_j$ has $|\hat m_{c,n}-\mathbf
+  m_c|\le\varepsilon$ and no count $n\in[1,u_j]$ has $n\,\mathcal K_{\inf}(\hat\nu_{a^\star,n},
+  \mathbf m^\star-\Delta+\varepsilon)\ge(1-4\delta)\log t_j$, then some arm of gap $0$ has
+  $U_{j-1}\le2N(t_{j-1})$ and HY's reference at $t_{j-1}$ (net size $U_{j-1}$) has gap $0$; its
+  pseudo-mean lies in $[\mathbf m^\star-2\varepsilon,\mathbf m^\star+\varepsilon]$; and every arm
+  $c$ of positive gap with $U_{j-1}\le2N_c(t_{j-1})$ has pseudo-mean at $t_{j-1}$ below $\mathbf
+  m^\star-2\varepsilon$. *Differences with `lem:optW`:* the rank unfolded; every outcome and every
+  run on it.
+
 ## Open problems
 
 - **`lem:distinct`(ii) when $M_x<0$** (statements pull request, 2026-12-02). As printed, (ii) fails
@@ -1047,7 +1160,8 @@ $[-\infty,\infty]$.
   `hy_isConsistent` is proved, from HY on the grid $\mathsf D_2$ ($x=2$).
 - **Proof-internal definitions** (`def:stacks`, `def:empkinf`, `def:tilt`, `def:Q`,
   `def:backlog`, `def:water`, `def:constA`, `def:ranksA`, `def:H`, `def:constC`,
-  `def:ranksC`, `def:evC`, `def:amb`, `def:high`, `def:hy-vocab`) are not defined: proof pull
+  `def:ranksC`, `def:amb`, `def:high`, `def:hy-vocab`) are not defined (`def:evA` and `def:evC`
+  are, since 2026-12-08 and 2026-12-09): proof pull
   requests add only lemmas and theorems, so `prove` will either write them inline or ask for a
   statements pull request.
 - **Lemma `lem:twobatches`(i) (the form with tightness in probability) and Lemmas `lem:tilts`,
