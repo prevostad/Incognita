@@ -120,6 +120,7 @@ public import Incognita.P002.Lower
 public import Incognita.P002.LowerBound
 public import Incognita.P002.NoGain
 public import Incognita.P002.Optimal
+public import Incognita.P002.OptimalArm
 public import Incognita.P002.Order
 public import Incognita.P002.Programme
 public import Incognita.P002.Projection
