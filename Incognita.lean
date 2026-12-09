@@ -91,6 +91,7 @@ public import Incognita.P001.ActTranslate
 public import Incognita.P001.Actions
 public import Incognita.P001.BoundsGaussian
 public import Incognita.P001.FourLocal
+public import Incognita.P001.FourMinimax
 public import Incognita.P001.FourMono
 public import Incognita.P001.Girsanov
 public import Incognita.P001.HuntStein
@@ -101,11 +102,13 @@ public import Incognita.P001.LimitPoliciesCompact
 public import Incognita.P001.RiskContinuous
 public import Incognita.P001.RiskSemicontinuous
 public import Incognita.P001.ScreenCost
+public import Incognita.P001.ScreenSurvivors
 public import Incognita.P001.Staircase
 public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmCertificate
 public import Incognita.P001.TwoArmScheme
 public import Incognita.P001.TwoArmSemiconcave
+public import Incognita.P001.VarianceEstimate
 public import Incognita.P001.VitaliWeak
 public import Incognita.P001.Witnesses
 public import Incognita.P002.Constant
