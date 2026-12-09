@@ -137,7 +137,7 @@ lemma dInf_semiBoundedLaws_dirac_zero {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ < 
     calc ENNReal.ofReal (Real.log (1 / (1 - μ))) = LMLExplore.klBer 1 (1 - μ) := by
           rw [LMLExplore.klBer_eq_ofReal_klBerReal hp hμm
             ((LMLExplore.klBer_ne_top_iff hp hμm).2 ⟨fun h ↦ by linarith, fun _ ↦ rfl⟩),
-            LMLExplore.klBerReal_one_left, one_div, Real.log_inv]
+            InformationTheory.klBerReal_one_left, one_div, Real.log_inv]
       _ ≤ LMLExplore.klBer 1 (Q.real {0}) :=
           (LMLExplore.strictAntiOn_klBer hp).antitoneOn hq0 hμm (by linarith)
       _ = LMLExplore.klBer ((Measure.dirac (0 : ℝ)).real {0}) (Q.real {0}) := by simp
