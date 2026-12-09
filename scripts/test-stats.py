@@ -505,7 +505,7 @@ with tempfile.TemporaryDirectory() as t:
     ok("estimate: the page marks every cost with an estimate (headline, stage, model, role, night, paper, more)",
        "≈ $" in fe and "1 estimated" in fe and "≈ 1 estimated" in fe
        and fe.count("(≈, 1 estimated)") >= 5 and "(≈, 1 estimated)" in me
-       and "Of which ≈" in fe)
+       and "Of which ≈" in fe and "≈ $0.90" in fe)
     ok("html: every section", all('id="%s"' % x in frag for x in (
         "production", "quality", "formalisation", "cost", "stages", "contributors", "interest", "lean",
         "efficiency", "literature", "reuse", "details")))

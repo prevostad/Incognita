@@ -2011,7 +2011,8 @@ def html_fragment(d):
         c_det.append(table(["Role", "Sessions", "ok", "fail", "skip", "Hours", "Cost", "", "Cost/session"],
                            [[e(k), fmt(r["sessions"]), fmt(r["ok"]), fmt(r["fail"]), fmt(r["skip"]), hours(r["seconds"]),
                              cost_cell(r["usd"], r["unpriced"], r.get("estimated", 0)), bar(r["usd"], top_r),
-                             money(r["usd"] / (r["sessions"] - r["unpriced"]) if r["sessions"] > r["unpriced"] else None)]
+                             ("≈ " if r.get("estimated") else "")
+                             + money(r["usd"] / (r["sessions"] - r["unpriced"]) if r["sessions"] > r["unpriced"] else None)]
                             for k, r in c["by_role"].items()], num=(1, 2, 3, 4, 5, 6, 8)))
         ms = c.get("milestones") or {}
         c_det.append("<h3>Per paper (acceptance &amp; Lean verification milestones)</h3>")
