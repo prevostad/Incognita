@@ -34,7 +34,7 @@ namespace Incognita.P002
 
 /-- For every nonnegative `r : S → ℝ` (not necessarily summing to `1`), `q ↦ vecKL r q` is
 continuous on `probVecs S` into `ℝ≥0∞`. -/
-private lemma continuousOn_vecKL_of_nonneg {S : Finset ℝ} {r : S → ℝ} (hr : ∀ y, 0 ≤ r y) :
+lemma continuousOn_vecKL_of_nonneg {S : Finset ℝ} {r : S → ℝ} (hr : ∀ y, 0 ≤ r y) :
     ContinuousOn (vecKL r) (probVecs S) := by
   set s := ∑ y, r y
   have hs0 : 0 ≤ s := Finset.sum_nonneg fun y _ ↦ hr y
