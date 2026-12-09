@@ -251,3 +251,75 @@ lean = "Incognita.TransferBandits.Relations.wald_integral_of_wald_lintegral"
 justification = "P003 lem:wald, nonnegative part (E[sum_{j < N'_k} phi(X'_{k,j})] = E[N'_k] int phi d nu'_k in [0, infinity] for measurable phi >= 0), taken as a hypothesis in the form of its frozen statement, implies the integrable real part (for E[N'_k] < infinity and phi integrable: the random sum is integrable and the same identity holds with finite terms): replace phi by a measurable modification (the sums agree a.s. since each X'_{k,j} has law nu'_k), get integrability from |sum phi| <= sum |phi| and the hypothesis at |phi|, and the value from the hypothesis at the positive and negative parts. Same hypotheses and same terms; does not use the library's lintegral_sum_range_sizeRule"
 date = "2026-12-08"
 by = "claude-opus-5-5"
+
+[[relation]]
+kind = "duplicate"
+from = "Incognita.P008.pos_part_expectation"
+to = "Incognita.P008.abs_integral_posPart_sub_le"
+lean = "Incognita.P008.abs_integral_posPart_sub_le"
+justification = "exact duplicate (same statement and binders: |E[(delta - D N)_+] - (delta - D E[N])_+| <= D E|N - E[N]|) in Incognita/P008/Corollaries.lean of the frozen proof of P008 lem:positive-part (b) (Incognita/P008/PositivePart.lean), of which it was already the one-line application; turned into a deprecated alias and its caller lintegral_one_sub_le_add updated"
+date = "2026-12-09"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "duplicate"
+from = "Incognita.P008.window_alternative"
+to = "Incognita.P008.exists_window"
+lean = "Incognita.P008.exists_window"
+justification = "exact duplicate (same statement up to the opened name unitLaws) of the frozen proof of P008 lem:window, which was its one-line application in Incognita/P008/Appendix.lean; the proof now carries the frozen name in Incognita/P008/Alternative.lean, before its three uses in exists_alternative, and exists_window is a deprecated alias of it (audit: the frozen type is unchanged)"
+date = "2026-12-09"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "duplicate"
+from = "Incognita.P008.kl_ber_lower_bound"
+to = "Incognita.P008.ereal_mul_log_sub_log_two_le_klBer"
+lean = "Incognita.P008.ereal_mul_log_sub_log_two_le_klBer"
+justification = "exact duplicate (same statement) of the frozen proof of P008 lem:kl, which was its one-line application in Incognita/P008/Appendix.lean; the frozen theorem now lives in Incognita/P008/ChangeOfMeasure.lean, before its use in change_of_measure, and the copy is a deprecated alias of it (audit: the frozen type is unchanged)"
+date = "2026-12-09"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "duplicate"
+from = "Incognita.P002.kl_lower"
+to = "Incognita.P008.kl_ber_lower_bound"
+lean = "Incognita.TransferBandits.Relations.kl_ber_lower_bound_of_kl_lower"
+justification = "the same folklore bound proved twice: P002 lem:kl-lower, kl(p, q) >= p ln(1/q) - ln 2 (in [0, infinity], infinity when q = 0 < p), and P008 lem:kl, kl(p, q) >= (1 - p) ln(1/(1 - q)) - ln 2 (in EReal), are the same inequality at (1 - p, 1 - q), by kl(1 - p, 1 - q) = kl(p, q) (LMLExplore.klBer_one_sub_one_sub); each implies the other with the same hypotheses p, q in [0, 1] and the same constant ln 2 (Relations.kl_ber_lower_bound_of_kl_lower and Relations.kl_lower_of_kl_ber_lower_bound, each from the other's frozen statement taken as a hypothesis). Both are frozen proofs, so neither becomes an alias: the independent 50-line proof of P008's was replaced by the derivation from P002's (Incognita/P002/KLLower.lean imports only LMLExplore, while P008 already depends on P002)"
+date = "2026-12-09"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P008.lower_bound_gt"
+to = "Incognita.P008.source_lower_bound_gt"
+lean = "Incognita.TransferBandits.Relations.source_lower_bound_gt_of_lower_bound_gt"
+justification = "P008 thm:main (ii) (liminf_T E[N_a(T)] / ln T >= 1 / K_a when mu'_a > mu* - L_a), with P003 lem:prior-game (b) (prior-game counts form a size rule, N'_k <= T'), both taken as hypotheses in the form of their frozen statements, gives cor:source (ii) (Theorem 2(ii) of PMRM26): take I = P_L and the counts of the prior games over f(T) rounds; a unique optimal arm gives mu* = mu_aStar (LMLExplore.Bandits.bestArm_eq_of_forall_lt). Same constant 1 / K_inf(nu_a, mu*); thm:main (ii) assumes less (any source strategy with finite expected sizes, any of the four drift sets, no unique optimal arm). The frozen proof of the corollary already goes this way"
+date = "2026-12-09"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P008.lower_bound_lt"
+to = "Incognita.P008.source_lower_bound_le"
+lean = "Incognita.TransferBandits.Relations.source_lower_bound_le_of_lower_bound_lt_of_lower_bound_eq"
+justification = "P008 thm:main (i) (mu'_a < mu* - L_a: liminf_T E[N_a(T)] / ln T >= (1 / K_a) liminf_T (1 - K'_a x_a(T))_+) and thm:main (iii) (Incognita.P008.lower_bound_eq, mu'_a = mu* - L_a: K'_a = 0 and the bound 1 / K_a under limsup_T x_a(T) < infinity), with P003 lem:prior-game (b), all taken as hypotheses in the form of their frozen statements, give cor:source (i) (Theorem 2(i) of PMRM26) with the same right-hand side and constants K_a, K'_a; thm:main (i) does not need the hypothesis limsup_T x_a(T) < infinity (only (iii), at the boundary, does). The frozen proof of the corollary already goes this way"
+date = "2026-12-09"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.TransferBandits.IsConsistentOn"
+to = "Incognita.TransferBandits.IsConsistent"
+lean = "Incognita.TransferBandits.isConsistentOn_meanBand_iff"
+justification = "P008 def:class at I = P_L, C(P_L), is P003 def:consistency C_L (PMRM26, Section 4.2) definitionally (Iff.rfl, a check written with the definition, not recorded before); so cor:source and P008 lem:classes speak of the class of P003 prop:witness"
+date = "2026-12-09"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.TransferBandits.bestMean"
+to = "Bandits.bestArm"
+lean = "Incognita.TransferBandits.Relations.bestMean_eq_integral_bestArm"
+justification = "the best mean mu* = max_k mu_k of P002 and P008 (bestMean, a supremum over the arms) is the mean of LML's best arm, bestMean nu = (nu (bestArm nu))[id] (from LMLExplore.Bandits.iSup_integral_eq_integral_bestArm), and LML's gap is mu* - mu_a (Relations.gap_eq_bestMean_sub, rfl): P008's suboptimal arms (mu_a < mu*) are LML's arms of positive gap"
+date = "2026-12-09"
+by = "claude-opus-5-5"

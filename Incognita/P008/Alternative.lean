@@ -20,7 +20,8 @@ Three lemmas of the proof of [INC-P008, Theorem `thm:main`], following the paper
 * `constants`: [INC-P008, Lemma `lem:constants`], the signs and finiteness of
   `𝒦_a = 𝒦_inf(ν_a, μ⋆)` and `𝒦'_a = 𝒦_inf(ν'_a, μ⋆ - L_a)`, from
   [INC-P006, Proposition `prop:kinf`].
-* `exists_window`: [INC-P008, Lemma `lem:window`], a near-optimal law for `𝒦_inf(P, μ)` whose
+* `window_alternative`: the frozen statement of [INC-P008, Lemma `lem:window`] (former name
+  `exists_window`, a deprecated alias), a near-optimal law for `𝒦_inf(P, μ)` whose
   mean is in a window `(μ, μ + η)`: a mixture of `P` with a near-optimal law, by the convexity of
   the divergence in its second argument (`Incognita.klDiv_mix_le`).
 * `exists_update`, `mem_of_update`, `mem_unitBandits_of_mem`: changing the arm `a` of a pair of a
@@ -88,10 +89,10 @@ lemma constants {ν ν' : Kernel α ℝ} (hν : ν ∈ unitBandits α) (hν' : �
 /-- [INC-P008, Lemma `lem:window`] Let `P` be a law on `[0, 1]` and `m(P) ≤ μ < 1`, `η > 0`,
 `ε > 0`. There is a law `Q` on `[0, 1]` with `μ < m(Q) < μ + η` and
 `KL(P, Q) ≤ 𝒦_inf(P, μ) + ε`. -/
-lemma exists_window {P : Measure ℝ} (hP : P ∈ unitLaws) {μ : ℝ} (hPμ : P[id] ≤ μ) (hμ : μ < 1)
-    {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) :
-    ∃ Q ∈ unitLaws, μ < Q[id] ∧ Q[id] < μ + η ∧
-      klDiv P Q ≤ dInf unitLaws P μ + ENNReal.ofReal ε := by
+theorem window_alternative {P : Measure ℝ} (hP : P ∈ Incognita.BatchedBandits.unitLaws)
+    {μ : ℝ} (hPμ : P[id] ≤ μ) (hμ : μ < 1) {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) :
+    ∃ Q ∈ Incognita.BatchedBandits.unitLaws, μ < Q[id] ∧ Q[id] < μ + η ∧
+      klDiv P Q ≤ dInf Incognita.BatchedBandits.unitLaws P μ + ENNReal.ofReal ε := by
   -- Step 1: a near-optimal law `Q₀`.
   have hfin := dInf_unitLaws_ne_top hP hμ
   obtain ⟨Q₀, hQ₀, hμQ₀, hKL⟩ := dInf_lt_iff.1 (ENNReal.lt_add_right hfin
@@ -114,6 +115,9 @@ lemma exists_window {P : Measure ℝ} (hP : P ∈ unitLaws) {μ : ℝ} (hPμ : P
   have := hQ₀.1
   refine ⟨_, hQ, by rw [hmean']; linarith, by rw [hmean']; linarith, ?_⟩
   exact (klDiv_mix_le ht0 ht1).trans hKL.le
+
+@[deprecated (since := "2026-12-09")]
+alias exists_window := window_alternative
 
 omit [Finite α] in
 /-- Changing the law of one arm of an instance of `𝒫^K` into a law on `[0, 1]` gives an instance of
@@ -213,15 +217,15 @@ lemma exists_alternative [MeasurableSingletonClass α] {L : α → ℝ} (hL : �
     exact (integral_id_le_bestMean ν k).trans_lt hmQ
   rcases lt_or_ge (bestMean ν - L a) (ν' a)[id] with hgt | hle
   · -- Case 1: `μ'_a > μ⋆ - L_a`: `Q' = ν'_a`, and a window of width `μ'_a + L_a - μ⋆` for `Q`.
-    obtain ⟨Q, hQ, hmQ, hmQ', hKL⟩ := exists_window hPa ha.le h1
+    obtain ⟨Q, hQ, hmQ, hmQ', hKL⟩ := window_alternative hPa ha.le h1
       (η := (ν' a)[id] + L a - bestMean ν) (by linarith) hε
     have := hP'a.1
     refine ⟨Q, hQ, ν' a, hP'a, hmQ, hKL, by rw [klDiv_self]; exact zero_le, by linarith,
       fun h ↦ by linarith [htwo h], fun _ ↦ rfl⟩
   · -- Case 2: `μ'_a ≤ λ = μ⋆ - L_a`: a window `(λ, μ⋆)` for `Q'`, then `(μ⋆, m(Q') + L_a)` for `Q`.
-    obtain ⟨Q', hQ', hmQ', hmQ'', hKL'⟩ := exists_window hP'a hle (by linarith [hL a])
+    obtain ⟨Q', hQ', hmQ', hmQ'', hKL'⟩ := window_alternative hP'a hle (by linarith [hL a])
       (η := L a) (hL a) hε
-    obtain ⟨Q, hQ, hmQ, hmQ2, hKL⟩ := exists_window hPa ha.le h1
+    obtain ⟨Q, hQ, hmQ, hmQ2, hKL⟩ := window_alternative hPa ha.le h1
       (η := Q'[id] - (bestMean ν - L a)) (by linarith) hε
     exact ⟨Q, hQ, Q', hQ', hmQ, hKL, hKL', by linarith, fun _ ↦ by linarith,
       fun h ↦ absurd h (not_lt.2 hle)⟩

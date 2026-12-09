@@ -5,7 +5,9 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.P002.KLLower
 public import Incognita.P002.Lower
+public import Incognita.TransferBandits.Relations
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 
 /-! # P008, `prop:fixed`: change of measure with a source
@@ -18,8 +20,10 @@ test variable `Z = N_a(T) / T`, then the bound `kl(p, q) ≥ (1 - p) ln (1 / (1 
 
 ## Main statements
 
-* `ereal_mul_log_sub_log_two_le_klBer`: [INC-P008, Lemma `lem:kl`], in `EReal`, with
-  `ln (1 / 0) = ∞` and `0 · ∞ = 0`.
+* `kl_ber_lower_bound`: the frozen statement of [INC-P008, Lemma `lem:kl`], in `EReal`, with
+  `ln (1 / 0) = ∞` and `0 · ∞ = 0`, from the same bound of [INC-P002, Lemma `lem:kl-lower`]
+  (`Incognita.P002.kl_lower`) at `(1 - p, 1 - q)`; `ereal_mul_log_sub_log_two_le_klBer` is a
+  deprecated alias of it.
 * `change_of_measure`: the frozen statement.
 -/
 
@@ -33,53 +37,18 @@ namespace Incognita.P008
 
 /-- [INC-P008, Lemma `lem:kl`] For `p, q ∈ [0, 1]`,
 `kl(p, q) ≥ (1 - p) ln (1 / (1 - q)) - ln 2`, in `EReal`, with `ln (1 / 0) = ∞` (here
-`ENNReal.log 0⁻¹ = ⊤`) and `0 · ∞ = 0`. -/
-lemma ereal_mul_log_sub_log_two_le_klBer {p q : ℝ} (hp : p ∈ Set.Icc 0 1)
-    (hq : q ∈ Set.Icc 0 1) :
+`ENNReal.log 0⁻¹ = ⊤`) and `0 · ∞ = 0`.
+
+The same folklore bound as [INC-P002, Lemma `lem:kl-lower`] (`Incognita.P002.kl_lower`,
+`kl(p, p̃) ≥ p ln (1 / p̃) - ln 2`), at `(1 - p, 1 - q)`, since `kl(1 - p, 1 - q) = kl(p, q)`
+(`Incognita.TransferBandits.Relations.kl_ber_lower_bound_of_kl_lower`). -/
+theorem kl_ber_lower_bound {p q : ℝ} (hp : p ∈ Set.Icc 0 1) (hq : q ∈ Set.Icc 0 1) :
     ((ENNReal.ofReal (1 - p) : ℝ≥0∞) : EReal) * ENNReal.log (ENNReal.ofReal (1 - q))⁻¹ -
-      (Real.log 2 : EReal) ≤ (LMLExplore.klBer p q : EReal) := by
-  have hl2 : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg one_le_two
-  rcases eq_or_lt_of_le hq.2 with hq1 | hq1
-  · -- `q = 1`: the left-hand side is `-ln 2` if `p = 1`, and `kl(p, 1) = ∞` if `p < 1`.
-    subst hq1
-    rcases eq_or_lt_of_le hp.2 with hp1 | hp1
-    · subst hp1
-      simp only [sub_self, ENNReal.ofReal_zero, EReal.coe_ennreal_zero, zero_mul, zero_sub]
-      rw [← EReal.coe_neg]
-      exact (EReal.coe_nonpos.2 (by linarith)).trans (EReal.coe_ennreal_nonneg _)
-    · rw [(LMLExplore.klBer_eq_top_iff hp hq).2 (Or.inr ⟨rfl, hp1.ne⟩)]
-      exact le_top
-  -- `q < 1`: the left-hand side is the real number `(1 - p) ln (1 / (1 - q)) - ln 2`.
-  have h1q : 0 < 1 - q := by linarith
-  have hlog : ENNReal.log (ENNReal.ofReal (1 - q))⁻¹ = ((-Real.log (1 - q) : ℝ) : EReal) := by
-    rw [ENNReal.log_inv, ENNReal.log_ofReal_of_pos h1q, EReal.coe_neg]
-  have hlhs : ((ENNReal.ofReal (1 - p) : ℝ≥0∞) : EReal) *
-      ENNReal.log (ENNReal.ofReal (1 - q))⁻¹ - (Real.log 2 : EReal) =
-      (((1 - p) * (-Real.log (1 - q)) - Real.log 2 : ℝ) : EReal) := by
-    rw [hlog, EReal.coe_ennreal_ofReal, max_eq_left (by linarith [hp.2]), ← EReal.coe_mul,
-      ← EReal.coe_sub]
-  rw [hlhs]
-  -- It suffices to bound it by a real number `x` with `ofReal x ≤ kl(p, q)`.
-  have key : ∀ x : ℝ, ((1 - p) * (-Real.log (1 - q)) - Real.log 2 ≤ x) →
-      ENNReal.ofReal x ≤ LMLExplore.klBer p q →
-      ((((1 - p) * (-Real.log (1 - q)) - Real.log 2 : ℝ)) : EReal) ≤
-        (LMLExplore.klBer p q : EReal) := fun x hx hxk ↦ by
-    refine (EReal.coe_le_coe_iff.2 hx).trans ?_
-    refine le_trans ?_ (EReal.coe_ennreal_le_coe_ennreal_iff.2 hxk)
-    rw [EReal.coe_ennreal_ofReal]
-    exact EReal.coe_le_coe_iff.2 (le_max_left _ _)
-  rcases eq_or_lt_of_le hq.1 with hq0 | hq0
-  · -- `q = 0`: the left-hand side is `-ln 2 ≤ 0`.
-    subst hq0
-    exact key 0 (by simp; linarith) (by simp)
-  -- `q ∈ (0, 1)`: `kl(p, q)` is finite, and `-h(p) ≥ -ln 2`, `-p ln q ≥ 0`.
-  have hne := LMLExplore.klBer_ne_top (p := p) ⟨hq0, hq1⟩
-  refine key (LMLExplore.klBerReal p q) ?_
-    (LMLExplore.klBer_eq_ofReal_klBerReal hp hq hne).ge
-  rw [LMLExplore.klBerReal_eq_neg_binEntropy_sub hq0.ne' hq1.ne]
-  have hb := Real.binEntropy_le_log_two (p := p)
-  have hlq : Real.log q ≤ 0 := Real.log_nonpos hq0.le hq1.le
-  nlinarith [mul_nonpos_of_nonneg_of_nonpos hp.1 hlq]
+      (Real.log 2 : EReal) ≤ (LMLExplore.klBer p q : EReal) :=
+  Relations.kl_ber_lower_bound_of_kl_lower (fun hp hq ↦ P002.kl_lower hp hq) hp hq
+
+@[deprecated (since := "2026-12-09")]
+alias ereal_mul_log_sub_log_two_le_klBer := kl_ber_lower_bound
 
 section Counts
 
@@ -122,7 +91,7 @@ end Counts
 
 Following the paper: [INC-P003, Corollary `cor:fundamental`] with `Z = N_a(T) / T`, whose
 left-hand side reduces to the terms of arm `a`, then [INC-P008, Lemma `lem:kl`]
-(`ereal_mul_log_sub_log_two_le_klBer`), with `1 - Ẽ[N_a(T)] / T = ∑_{k ≠ a} Ẽ[N_k(T)] / T`. -/
+(`kl_ber_lower_bound`), with `1 - Ẽ[N_a(T)] / T = ∑_{k ≠ a} Ẽ[N_k(T)] / T`. -/
 theorem change_of_measure {α : Type*} [Fintype α] [DecidableEq α] [MeasurableSpace α]
     [MeasurableSingletonClass α] (hK : 2 ≤ Fintype.card α)
     {N : SourceSpace α → α → ℕ} (hN : IsSizeRule N) (π : TransferAlgorithm α)
@@ -194,7 +163,7 @@ theorem change_of_measure {α : Type*} [Fintype α] [DecidableEq α] [Measurable
     rw [hS, hTr, ← ENNReal.inv_div (Or.inl ENNReal.ofReal_ne_top) (Or.inl (by simp; omega)),
       ← ENNReal.ofReal_div_of_pos hT0, sub_div, div_self hT0.ne']
   rw [h1, h2]
-  refine (ereal_mul_log_sub_log_two_le_klBer hp hq).trans ?_
+  refine (kl_ber_lower_bound hp hq).trans ?_
   rw [← hEZ P, ← hEZ P₂]
   exact EReal.coe_ennreal_le_coe_ennreal_iff.2 hfund
 

@@ -173,6 +173,7 @@ public import Incognita.P008.Appendix
 public import Incognita.P008.ChangeOfMeasure
 public import Incognita.P008.Classes
 public import Incognita.P008.Corollaries
+public import Incognita.P008.KnownCases
 public import Incognita.P008.LowerBound
 public import Incognita.P008.PositivePart
 public import Incognita.P008.Witnesses
