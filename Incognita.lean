@@ -85,6 +85,7 @@ public import Incognita.P000.TwoBatchesTight
 public import Incognita.P000.UpperBound
 public import Incognita.P000.WaterLevel
 public import Incognita.P000.Witnesses
+public import Incognita.P000.WitnessesProbXOne
 public import Incognita.P000.WitnessesStacks
 public import Incognita.P000.WitnessesXOne
 public import Incognita.P001.ActTranslate

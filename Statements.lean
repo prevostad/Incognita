@@ -9,9 +9,11 @@ public import Statements.P000.boundary_tilts_mix
 public import Statements.P000.chain
 public import Statements.P000.constants_xone
 public import Statements.P000.constants_xsup
+public import Statements.P000.control_xone
 public import Statements.P000.counts_xsup
 public import Statements.P000.decomposition_xsup
 public import Statements.P000.distinct_counts
+public import Statements.P000.divergence_tail_xone
 public import Statements.P000.dual_grid
 public import Statements.P000.dyadic_upper
 public import Statements.P000.exists_good_tilt
@@ -47,6 +49,7 @@ public import Statements.P000.opt_well_sampled_xone
 public import Statements.P000.paced_service
 public import Statements.P000.pair_gain
 public import Statements.P000.pseudo_observation
+public import Statements.P000.pulls_xone
 public import Statements.P000.ranks_xsup
 public import Statements.P000.single_gain
 public import Statements.P000.stacks_hy_run
