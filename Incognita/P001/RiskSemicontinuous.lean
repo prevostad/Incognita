@@ -145,7 +145,7 @@ theorem supRisk_semicontinuous
         risk α ((p.1 : ProbabilityMeasure (Omega α)) : Measure (Omega α)) p.2 :=
       continuousOn_risk.comp_continuous
         (f := fun p : s × (α → ℝ) ↦ ((p.1 : ProbabilityMeasure (Omega α)), p.2)) (by fun_prop)
-        fun p ↦ p.1.2
+        fun p ↦ p.1.property
     have := hK.continuous_sSup
       (f := fun (Q : s) h ↦ risk α ((Q : ProbabilityMeasure (Omega α)) : Measure (Omega α)) h) hf
     simp only [sSup_image] at this

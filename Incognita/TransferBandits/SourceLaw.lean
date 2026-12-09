@@ -202,7 +202,7 @@ lemma sourceLaw_eq_withDensity [Fintype α] {N : SourceSpace α → α → ℕ} 
     refine Finset.prod_congr rfl fun a _ ↦ ?_
     rw [Finset.prod_range]
     refine Finset.prod_congr rfl fun i _ ↦ ?_
-    rw [dite_eq_left i.2]
+    rw [dite_eq_left i.isLt]
     -- `(boxRestrict n ω).2 a i = ω.2 a i`, by definition of `boxRestrict`
     rfl
   · -- `n a ≠ 0` for some `a ∈ Z`: `{N = n}` is null under `ν'` and the density vanishes on it

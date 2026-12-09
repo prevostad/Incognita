@@ -64,7 +64,7 @@ lemma mem_Icc_of_mem_allocations {τ : C(I, α → ℝ)} (hτ : τ ∈ allocatio
   refine ⟨hnn k, ?_⟩
   calc τ t k ≤ ∑ j, τ t j := Finset.single_le_sum (fun j _ ↦ hnn j) (Finset.mem_univ k)
     _ = t := hsum t
-    _ ≤ 1 := t.2.2
+    _ ≤ 1 := t.property.2
 
 /-- The set of the pairs `(X, τ)` with `X(0) = 0` and `τ` an allocation is closed, hence
 measurable. -/
@@ -252,7 +252,7 @@ theorem isLimitPolicy_singleArmPolicy (hW : IsFilteredPreBrownianReal ℱ W P)
     measurableSet_preimage_of_coord (fun r hr ↦ measurable_coord_singleArmMap hW hcont k₀ hr) hA
   have hst' : ∀ s t : I, s ≤ t → (s : ℝ).toNNReal ≤ (t : ℝ).toNNReal :=
     fun s t hst ↦ Real.toNNReal_le_toNNReal hst
-  have hcoe : ∀ t : I, (((t : ℝ).toNNReal : ℝ≥0) : ℝ) = t := fun t ↦ Real.coe_toNNReal _ t.2.1
+  have hcoe : ∀ t : I, (((t : ℝ).toNNReal : ℝ≥0) : ℝ) = t := fun t ↦ Real.coe_toNNReal _ t.property.1
   refine ⟨by unfold singleArmPolicy; infer_instance, ?_, fun k ↦ ?_, fun k j ↦ ?_⟩
   · refine (ae_map_iff hΦ.aemeasurable (measurableSet_setOf_mem_allocations α)).2
       (ae_of_all _ fun ω ↦ ⟨?_, singleArm_mem_allocations α k₀⟩)

@@ -85,7 +85,7 @@ lemma abs_vecMean_sub_le_ipm_w1Class (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 
     |vecMean q - vecMean q'| ≤ ipm (w1Class S) q q' := by
   rw [vecMean_sub]
   exact le_ciSup_of_le (bddAbove_ipm w1Class_isTestClass.2 q q')
-    ⟨fun y ↦ (y : ℝ), fun y ↦ hS y y.2, fun _ _ ↦ le_rfl⟩ le_rfl
+    ⟨fun y ↦ (y : ℝ), fun y ↦ hS y y.property, fun _ _ ↦ le_rfl⟩ le_rfl
 
 /-- `W₁((1 - t) q' + t δ_{x_max}, q') ≤ t (x_max - m(q'))`: for a `1`-Lipschitz `f`,
 `f(x_max) - ∑_y q'(y) f(y) ≤ ∑_y q'(y) (x_max - y)` [INC-P002, prop:threshold (b), proof]. -/
@@ -109,8 +109,8 @@ lemma ipm_w1Class_mix_single_le {b : ℝ} (hS : ∀ y ∈ S, y ≤ b) {y₁ : S}
   refine mul_le_mul_of_nonneg_left ((Finset.abs_sum_le_sum_abs _ _).trans
     (Finset.sum_le_sum fun y _ ↦ ?_)) ht
   rw [abs_mul, abs_of_nonneg (hq'.1 y)]
-  refine mul_le_mul_of_nonneg_left ((f.2.2 y₁ y).trans_eq ?_) (hq'.1 y)
-  rw [hy₁, abs_of_nonneg (sub_nonneg.mpr (hS y y.2))]
+  refine mul_le_mul_of_nonneg_left ((f.property.2 y₁ y).trans_eq ?_) (hq'.1 y)
+  rw [hy₁, abs_of_nonneg (sub_nonneg.mpr (hS y y.property))]
 
 /-- For `W₁` on `S ⊆ [0,1]`, `ω(q') = min (l, x_max - m(q'))` [INC-P002, prop:threshold (b)]. -/
 lemma reachGain_w1Class (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {b : ℝ} (hSb : ∀ y ∈ S, y ≤ b)
@@ -148,7 +148,7 @@ lemma reachGain_tvClass {b : ℝ} (hS : ∀ y ∈ S, y ≤ b) {y₁ : S} (hy₁ 
       ∑ y, w y ≤ l ∧ m = ∑ y, w y * (b - y)} := by
   set B := {m | ∃ w : S → ℝ, (∀ y, 0 ≤ w y ∧ w y ≤ q' y) ∧ ∑ y, w y ≤ l ∧
     m = ∑ y, w y * (b - y)} with hB
-  have hby : ∀ y : S, 0 ≤ b - y := fun y ↦ sub_nonneg.mpr (hS y y.2)
+  have hby : ∀ y : S, 0 ≤ b - y := fun y ↦ sub_nonneg.mpr (hS y y.property)
   have hBbdd : BddAbove B := ⟨∑ y, q' y * (b - y), by
     rintro _ ⟨w, hw, -, rfl⟩
     exact Finset.sum_le_sum fun y _ ↦ mul_le_mul_of_nonneg_right (hw y).2 (hby y)⟩
@@ -168,7 +168,7 @@ lemma reachGain_tvClass {b : ℝ} (hS : ∀ y ∈ S, y ≤ b) {y₁ : S} (hy₁ 
       max_le (by linarith [hq.1 y]) (hq'.1 y)⟩, hd, rfl⟩ ?_
     have hpt : ∀ y : S, (y : ℝ) * (q y - q' y) ≤
         b * max (q y - q' y) 0 - y * max (q' y - q y) 0 := fun y ↦ by
-      have hy := hS y y.2
+      have hy := hS y y.property
       rcases le_total 0 (q y - q' y) with h | h
       · rw [max_eq_left h, max_eq_right (by linarith)]; nlinarith
       · rw [max_eq_right h, max_eq_left (by linarith)]; nlinarith

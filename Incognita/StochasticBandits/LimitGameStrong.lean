@@ -238,9 +238,9 @@ omit [Fintype α] [DecidableEq α] in
 /-- The path `(b_k h_k s + √b_k y_k(s))_{s ∈ [0, 1], k ∈ α}`: when the `y_k` are independent
 standard Brownian motions, its law is the paper's `γ_h(b, ·)` [INC-P001, Lemma `lem:g-disc`]. -/
 noncomputable def scaledDriftPath {α : Type*} (h b : α → ℝ) (y : α → C(ℝ≥0, ℝ)) : C(I, α → ℝ) :=
-  ⟨fun s k ↦ b k * h k * s + √(b k) * y k ⟨s, s.2.1⟩, by
+  ⟨fun s k ↦ b k * h k * s + √(b k) * y k ⟨s, s.property.1⟩, by
     refine continuous_pi fun k ↦ ?_
-    have : Continuous fun s : I ↦ (⟨s, s.2.1⟩ : ℝ≥0) := by fun_prop
+    have : Continuous fun s : I ↦ (⟨s, s.property.1⟩ : ℝ≥0) := by fun_prop
     exact (continuous_const.mul continuous_subtype_val).add
       (continuous_const.mul ((y k).continuous.comp this))⟩
 

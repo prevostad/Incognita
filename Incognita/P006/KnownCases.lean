@@ -315,7 +315,7 @@ theorem bernoulliBandit_mem_unitBandits_iff (hK : 2 ≤ Fintype.card α) (p : α
   have h := Incognita.P006.witnesses_class (α := α) hK
   refine ⟨fun hmem c ↦ ?_, h.1 p⟩
   by_contra hc
-  have hpc : p c = 1 := Subtype.ext (le_antisymm (p c).2.2 (not_lt.1 hc))
+  have hpc : p c = 1 := Subtype.ext (le_antisymm (p c).property.2 (not_lt.1 hc))
   exact h.2.1 _ c (by rw [bernoulliBandit_apply, hpc, bernoulliMeasure_one]) hmem
 
 variable [DecidableEq α] [Nonempty α]

@@ -103,7 +103,7 @@ lemma isBatchedContinuous_constant : (constant : DiscretePolicy α).IsBatchedCon
 lemma alloc_constant (u : ℝ) (y : α → C(ℝ≥0, ℝ)) (t : I) (k : α) :
     (constant : DiscretePolicy α).alloc u y t k = t / Fintype.card α := by
   simp [alloc, allocFrom, props, propsUpTo, constant, TimeGrid.cellTime, TimeGrid.time,
-    TimeGrid.uniform, t.2.1, t.2.2, div_eq_mul_inv]
+    TimeGrid.uniform, t.property.1, t.property.2, div_eq_mul_inv]
 
 end DiscretePolicy
 

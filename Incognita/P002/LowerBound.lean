@@ -56,7 +56,7 @@ lemma vecMean_lt_of_apply_pos {b : ℝ} (hS : ∀ y ∈ S, y ≤ b) {q : S → �
       ← Finset.sum_mul, hq.2, one_mul]
   have hle : q y₀ * (b - y₀) ≤ ∑ y, q y * (b - y) :=
     Finset.single_le_sum (f := fun y ↦ q y * (b - y))
-      (fun y _ ↦ mul_nonneg (hq.1 y) (sub_nonneg.2 (hS y y.2))) (Finset.mem_univ y₀)
+      (fun y _ ↦ mul_nonneg (hq.1 y) (sub_nonneg.2 (hS y y.property))) (Finset.mem_univ y₀)
   have : 0 < q y₀ * (b - y₀) := mul_pos hy₀ (sub_pos.2 hy₀b)
   linarith
 
@@ -99,7 +99,7 @@ lemma exists_perturbation (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {b : ℝ
     ∃ q q' : S → ℝ, q ∈ probVecs S ∧ q' ∈ probVecs S ∧ μ < vecMean q ∧ ipm 𝓕 q q' < l ∧
       vecKL r q ≤ vecKL r p.1 + ENNReal.ofReal (4 * lam) ∧
       vecKL r' q' ≤ vecKL r' p.2 + ENNReal.ofReal (4 * lam) ∧ vecKL r' q' ≠ ∞ := by
-  have hb1 : b ≤ 1 := hy₁ ▸ (hS y₁ y₁.2).2
+  have hb1 : b ≤ 1 := hy₁ ▸ (hS y₁ y₁.property).2
   obtain ⟨τ, hτ⟩ : ∃ τ : ℝ, τ = lam * (b - μ) / 4 := ⟨_, rfl⟩
   have hτ0 : 0 < τ := by rw [hτ]; have := sub_pos.2 hμb; positivity
   have hτlam : τ ≤ lam := by rw [hτ]; nlinarith
@@ -184,7 +184,7 @@ lemma exists_strict_pair (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {𝓕 : S
   -- The largest point `b = x_max` of `S`, and `μ < b`.
   have hSne : S.Nonempty := by
     obtain ⟨y, _⟩ := exists_apply_pos_lt_of_vecMean_lt hr (lt_add_one (vecMean r))
-    exact ⟨y, y.2⟩
+    exact ⟨y, y.property⟩
   have hSb : ∀ y ∈ S, y ≤ S.max' hSne := fun y hy ↦ S.le_max' y hy
   have hμb : μ < S.max' hSne := by
     have hrb : vecMean r < S.max' hSne :=

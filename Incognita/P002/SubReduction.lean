@@ -134,9 +134,9 @@ theorem sub_reduction
   have h0 : ∀ᵐ ω ∂(Bandits.ArrayModel.arrayMeasure ν), ∀ t, Fintype.card α ≤ t →
       1 ≤ pullCount (Bandits.ArrayModel.action alg) a t ω := by
     filter_upwards [action_ae_eq_of_lt (S := S) (𝓕 := 𝓕) (L := L) halg hseq
-      (Fintype.equivFin α a).2] with ω hω t ht
+      (Fintype.equivFin α a).isLt] with ω hω t ht
     have ha : Bandits.ArrayModel.action alg (Fintype.equivFin α a) ω = a := by simp [hω]
-    exact card_pos.2 ⟨_, mem_filter.2 ⟨mem_range.2 ((Fintype.equivFin α a).2.trans_le ht), ha⟩⟩
+    exact card_pos.2 ⟨_, mem_filter.2 ⟨mem_range.2 ((Fintype.equivFin α a).isLt.trans_le ht), ha⟩⟩
   filter_upwards [h0] with ω hω
   refine ⟨?_, card_le_card fun m hm ↦ ?_⟩
   · -- the first inequality: `t ↦ N_a(t)` is injective on the rounds of `B_T`

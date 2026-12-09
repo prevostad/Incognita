@@ -212,7 +212,7 @@ lemma tsum_activated_le {K : ℕ} (g : Incognita.BatchedBandits.Grid K) (f : ℝ
       Real.exp (Real.exp 1) ≤ (g.t ℓ : ℝ) := by
     intro ℓ hℓ
     obtain ⟨ℓ', -, rfl⟩ := Finset.mem_map.mp hℓ
-    exact ℓ'.2
+    exact ℓ'.property
   -- `L_ℓ ≥ e > 2` on `S`
   have hL2 : ∀ ℓ ∈ S, 2 ≤ g.logEnd ℓ := by
     intro ℓ hℓ

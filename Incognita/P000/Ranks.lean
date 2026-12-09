@@ -126,7 +126,7 @@ theorem ranks_xsup {α : Type*} [Fintype α] [MeasurableSpace α]
     obtain ⟨c, hc⟩ := exists_eq_ciInf_of_finite (f := fun c : {c : α // 0 < Bandits.gap ν c} ↦
       εθ c)
     rw [hεb, ← hc]
-    exact lt_min (lt_min (by positivity) (by linarith)) (htilt c c.2).2
+    exact lt_min (lt_min (by positivity) (by linarith)) (htilt c c.property).2
   have hεbΔ : εb ≤ Δ / 5 := hεb ▸ (min_le_left _ _).trans (min_le_left _ _)
   have hεb1 : εb ≤ (1 - ms) / 2 := hεb ▸ (min_le_left _ _).trans (min_le_right _ _)
   have hκb : 0 < Real.log (1 / (1 - (ms + εb))) :=
@@ -136,7 +136,7 @@ theorem ranks_xsup {α : Type*} [Fintype α] [MeasurableSpace α]
       cθ c / (2 * Real.log (1 / (1 - (ms + εb)))))
     rw [hηg, ← hc]
     exact lt_min (lt_min one_pos (div_pos (by linarith) (by linarith)))
-      (div_pos (htilt c c.2).1 (by positivity))
+      (div_pos (htilt c c.property).1 (by positivity))
   have hK1 : 1 ≤ Fintype.card α := by omega
   refine ⟨?_, fun lA hlA hprop ↦ ⟨fun ε hε ε' hε' hD ↦ ?_, fun k i hk ↦ ?_⟩⟩
   · -- `ℓ_A` exists: (R1)–(R3) hold at every large index

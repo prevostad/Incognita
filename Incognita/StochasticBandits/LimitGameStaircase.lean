@@ -87,7 +87,7 @@ lemma staircase_of_lt {T : ℕ} (a : Fin (T + 2) → α) {ℓ : Fin (T + 1) → 
 lemma staircase_eq_singleArm {T : ℕ} (a : Fin (T + 1) → α) {ℓ : Fin T → ℝ}
     (hℓ : ∀ r, ℓ r = 0) (t : I) :
     staircase a ℓ t = singleArm α (a (Fin.last T)) t := by
-  rw [staircase_of_forall_eq_zero a hℓ t.2.1]
+  rw [staircase_of_forall_eq_zero a hℓ t.property.1]
   ext k
   simp [singleArm, Pi.single_apply]
 

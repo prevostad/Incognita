@@ -144,8 +144,8 @@ lemma lintegral_lookahead (a₁ : α) (ν' : Kernel α ℝ) [IsMarkovKernel ν']
     ← lintegral_map (f := fun y : ℝ ↦ ((if (1 / 2 : ℝ) < y then 1 else 2 : ℕ) : ℝ≥0∞)) hf hsnd,
     hmap, h₁, bernoulliMeasure_def, lintegral_add_measure, lintegral_smul_measure,
     lintegral_smul_measure, lintegral_dirac, lintegral_dirac]
-  have hp0 : (0 : ℝ) ≤ p := p.2.1
-  have hp1 : (p : ℝ) ≤ 1 := p.2.2
+  have hp0 : (0 : ℝ) ≤ p := p.property.1
+  have hp1 : (p : ℝ) ≤ 1 := p.property.2
   norm_num
   rw [ENNReal.smul_def, smul_eq_mul, ← ENNReal.ofReal_coe_nnreal,
     ← ENNReal.ofReal_coe_nnreal (p := unitInterval.toNNReal (σ p)),

@@ -106,7 +106,7 @@ lemma seesRewardsUpTo_self (alg : Algorithm Unit 𝓐 𝓨) (n : ℕ) : SeesRewa
   funext i
   have hobs : (h i).obs = (h' i).obs := rfl
   rw [← Round.mk_obs_action_feedback (h i), ← Round.mk_obs_action_feedback (h' i), hobs, ha i,
-    hy i i.2]
+    hy i i.isLt]
 
 /-- **Witness**: a learner that samples its action from a fixed law ignores the history. -/
 lemma seesRewardsUpTo_const (μ : Measure 𝓐) [IsProbabilityMeasure μ] (n r : ℕ) :

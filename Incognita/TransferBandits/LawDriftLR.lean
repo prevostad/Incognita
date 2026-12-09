@@ -69,7 +69,7 @@ lemma ipm_w1Class_le_of_lr {P P' : S → ℝ} (hP : P ∈ probVecs S) (hP' : P' 
   refine ciSup_le fun f ↦ abs_le.2 ⟨?_, ?_⟩
   · have h := sum_mul_sub_nonneg_of_lr hP hP' hlr (g := fun y ↦ (y : ℝ) + (f : S → ℝ) y)
       fun y y' hyy ↦ by
-        have := (abs_le.1 (f.2.2 y y')).1
+        have := (abs_le.1 (f.property.2 y y')).1
         rw [abs_of_nonneg (sub_nonneg.2 hyy)] at this
         linarith
     have e : ∑ y : S, ((y : ℝ) + (f : S → ℝ) y) * (P y - P' y) =
@@ -79,7 +79,7 @@ lemma ipm_w1Class_le_of_lr {P P' : S → ℝ} (hP : P ∈ probVecs S) (hP' : P' 
     linarith
   · have h := sum_mul_sub_nonneg_of_lr hP hP' hlr (g := fun y ↦ (y : ℝ) - (f : S → ℝ) y)
       fun y y' hyy ↦ by
-        have := (abs_le.1 (f.2.2 y y')).2
+        have := (abs_le.1 (f.property.2 y y')).2
         rw [abs_of_nonneg (sub_nonneg.2 hyy)] at this
         linarith
     have e : ∑ y : S, ((y : ℝ) - (f : S → ℝ) y) * (P y - P' y) =
@@ -133,13 +133,13 @@ lemma apply_mul_apply_le_of_isKLProj (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 
   have hQ0 := hQ.1.1
   have hQ'0 := hQ'.1.1
   have hw0 : ∀ y : S, 0 ≤ 1 - t * ((y : ℝ) - μ) := fun y ↦ by
-    have := hSb y y.2; nlinarith
+    have := hSb y y.property; nlinarith
   have hw'0 : ∀ y : S, 0 ≤ 1 - t' * ((y : ℝ) - (μ - L)) := fun y ↦ by
-    have := hSb y y.2; nlinarith
+    have := hSb y y.property; nlinarith
   have hwpos : ∀ y : S, (y : ℝ) < b → 0 < 1 - t * ((y : ℝ) - μ) := fun y hy ↦
-    tilt_weight_pos ht.le htb (hSb y y.2) (Or.inl hy)
+    tilt_weight_pos ht.le htb (hSb y y.property) (Or.inl hy)
   have hw'pos : ∀ y : S, (y : ℝ) < b → 0 < 1 - t' * ((y : ℝ) - (μ - L)) := fun y hy ↦
-    tilt_weight_pos ht' ht'b (hSb y y.2) (Or.inl hy)
+    tilt_weight_pos ht' ht'b (hSb y y.property) (Or.inl hy)
   have hcross : ∀ y y' : S, (1 - t * ((y' : ℝ) - μ)) * (1 - t' * ((y : ℝ) - (μ - L))) -
       (1 - t * ((y : ℝ) - μ)) * (1 - t' * ((y' : ℝ) - (μ - L))) =
       ((y : ℝ) - y') * (t - t' * (1 + t * L)) := fun y y' ↦ by ring
@@ -147,7 +147,7 @@ lemma apply_mul_apply_le_of_isKLProj (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 
   · intro y y' hyy
     rcases hyy.eq_or_lt with heq | hlt
     · rw [Subtype.ext heq]
-    have hy'b : (y' : ℝ) < b := hlt.trans_le (hSb y y.2)
+    have hy'b : (y' : ℝ) < b := hlt.trans_le (hSb y y.property)
     by_cases hw'y : 0 < 1 - t' * ((y : ℝ) - (μ - L))
     · by_cases hwy : 0 < 1 - t * ((y : ℝ) - μ)
       · have hpos := mul_nonneg (sub_nonneg.2 hyy) (sub_nonneg.2 hC)
@@ -166,7 +166,7 @@ lemma apply_mul_apply_le_of_isKLProj (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 
       have hw'y0 : 1 - t' * ((y : ℝ) - (μ - L)) = 0 := le_antisymm (not_lt.1 hw'y) (hw'0 y)
       have hyb : (y : ℝ) = b := by
         by_contra hne
-        exact hw'y (hw'pos y (lt_of_le_of_ne (hSb y y.2) hne))
+        exact hw'y (hw'pos y (lt_of_le_of_ne (hSb y y.property) hne))
       rw [hyb] at hw'y0
       have hbL : 0 ≤ b - (μ - L) := by linarith
       have htb1 : t * (b - μ) = 1 := by
@@ -191,7 +191,7 @@ lemma apply_mul_apply_le_of_isKLProj (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 
         have herase : t * ∑ u ∈ Finset.univ.erase y, Q u =
             t' * ∑ u ∈ Finset.univ.erase y, Q' u := by
           rw [Finset.mul_sum, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun u hu ↦ hprop u (lt_of_le_of_ne (hSb u u.2) fun h ↦
+          exact Finset.sum_congr rfl fun u hu ↦ hprop u (lt_of_le_of_ne (hSb u u.property) fun h ↦
             Finset.ne_of_mem_erase hu (Subtype.ext (h.trans hyb.symm)))
         rw [hQ.1.2] at hsQ
         rw [hQ'.1.2] at hsQ'
@@ -217,12 +217,12 @@ lemma apply_mul_apply_le_of_isKLProj (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 
       nlinarith [mul_lt_mul_of_pos_right hC' hbL,
         mul_le_mul_of_nonneg_left ht'b (by positivity : (0 : ℝ) ≤ 1 + t * L)]
     have hwall : ∀ y : S, 0 < 1 - t * ((y : ℝ) - μ) := fun y ↦
-      tilt_weight_pos ht.le htb (hSb y y.2) (Or.inr hwb)
+      tilt_weight_pos ht.le htb (hSb y y.property) (Or.inr hwb)
     have hrev : ∀ y y' : S, (y' : ℝ) ≤ y → Q' y' * Q y ≤ Q' y * Q y' := by
       intro y y' hyy
       rcases hyy.eq_or_lt with heq | hlt
       · rw [Subtype.ext heq]
-      have hy'b : (y' : ℝ) < b := hlt.trans_le (hSb y y.2)
+      have hy'b : (y' : ℝ) < b := hlt.trans_le (hSb y y.property)
       by_cases hw'y : 0 < 1 - t' * ((y : ℝ) - (μ - L))
       · have hpos := mul_nonneg (sub_nonneg.2 hyy) (sub_nonneg.2 hC'.le)
         exact mul_le_mul_of_mul_eq (hQ't y') (hQt y) (hQ't y) (hQt y') (hw'pos y' hy'b)

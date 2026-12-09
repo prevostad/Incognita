@@ -50,7 +50,7 @@ lemma sum_smul_dirac_compl (q : S → ℝ) :
     (∑ z : S, ENNReal.ofReal (q z) • Measure.dirac (z : ℝ)) (↑S : Set ℝ)ᶜ = 0 := by
   rw [FunLike.coe_sum, Finset.sum_apply]
   refine Finset.sum_eq_zero fun z _ ↦ ?_
-  have : (z : ℝ) ∉ (↑S : Set ℝ)ᶜ := fun h ↦ h (Finset.mem_coe.2 z.2)
+  have : (z : ℝ) ∉ (↑S : Set ℝ)ᶜ := fun h ↦ h (Finset.mem_coe.2 z.property)
   simp [Measure.dirac_apply, this]
 
 /-- The law `∑_y q(y) δ_y` of a probability vector `q ∈ 𝒫_S` is a probability measure. -/

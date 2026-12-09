@@ -100,7 +100,7 @@ lemma isKLProj_eq_zero_of_eq_zero {b : ℝ} (hSb : ∀ y ∈ S, y ≤ b) {y₁ :
         Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hQ.1.2,
         Fintype.sum_pi_single']
       ring
-  have hy₀lt : (y₀ : ℝ) < b := lt_of_le_of_ne (hSb y₀ y₀.2) fun heq ↦
+  have hy₀lt : (y₀ : ℝ) < b := lt_of_le_of_ne (hSb y₀ y₀.property) fun heq ↦
     hne (Subtype.ext (heq.trans hy₁.symm))
   have hm' : vecMean Q < vecMean Q' := by
     have heq : vecMean Q' = vecMean Q + Q y₀ * (b - y₀) := by

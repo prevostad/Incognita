@@ -58,7 +58,7 @@ lemma integrable_and_setIntegral_stoppedValue_eq
       ∀ A : Set Ω, MeasurableSet[hρ.measurableSpace] A →
         ∫ ω in A, N (ρ ω) ω ∂Q = ∫ ω in A, N 1 ω ∂Q := by
   have hfl_lt : ∀ (n : ℕ) (x : I), (x : ℝ) < 1 → ⌊(2 : ℝ) ^ n * (x : ℝ)⌋₊ < 2 ^ n := fun n x hx ↦ by
-    rw [Nat.floor_lt (mul_nonneg (by positivity) x.2.1)]
+    rw [Nat.floor_lt (mul_nonneg (by positivity) x.property.1)]
     push_cast; nlinarith [pow_pos (show (0 : ℝ) < 2 by norm_num) n]
   let rUp : ℕ → I → I := fun n x ↦
     if hx : (x : ℝ) < 1 then
@@ -69,7 +69,7 @@ lemma integrable_and_setIntegral_stoppedValue_eq
   have hrUp_ge : ∀ n x, x ≤ rUp n x := fun n x ↦ by
     change (x : ℝ) ≤ (rUp n x : ℝ); simp only [rUp]; split_ifs with hx
     · rw [le_div_iff₀ (by positivity), mul_comm]; push_cast; exact (Nat.lt_floor_add_one _).le
-    · exact x.2.2
+    · exact x.property.2
   have hrUp_tendsto : ∀ x : I, Tendsto (fun n ↦ rUp n x) atTop (𝓝 x) := fun x ↦ by
     rw [tendsto_subtype_rng, Metric.tendsto_atTop]
     intro ε hε
@@ -80,10 +80,10 @@ lemma integrable_and_setIntegral_stoppedValue_eq
       simp only [rUp]; split_ifs with hx
       · rw [inv_pow, ← one_div, sub_le_iff_le_add', div_le_iff₀ (by positivity)]
         push_cast
-        have hfl := Nat.floor_le (mul_nonneg (show 0 ≤ (2 : ℝ) ^ n by positivity) x.2.1)
+        have hfl := Nat.floor_le (mul_nonneg (show 0 ≤ (2 : ℝ) ^ n by positivity) x.property.1)
         have hmul : (1 / (2 : ℝ) ^ n) * (2 : ℝ) ^ n = 1 := one_div_mul_cancel (by positivity)
         nlinarith
-      · rw [le_antisymm x.2.2 (not_lt.1 hx)]; simp [inv_nonneg]
+      · rw [le_antisymm x.property.2 (not_lt.1 hx)]; simp [inv_nonneg]
     exact hsub.trans_lt ((pow_le_pow_of_le_one (by positivity) (by norm_num) hn).trans_lt hM)
   have hρn_stop : ∀ n, IsStoppingTime ℱ fun ω ↦ (rUp n (ρ ω) : WithTop I) := fun n r ↦ by
     change MeasurableSet[ℱ r] {ω | (rUp n (ρ ω) : WithTop I) ≤ (r : WithTop I)}
@@ -96,37 +96,37 @@ lemma integrable_and_setIntegral_stoppedValue_eq
       have hqr : q ≤ r := by
         change (k : ℝ) / (2 : ℝ) ^ n ≤ (r : ℝ)
         rw [div_le_iff₀ (by positivity), mul_comm]
-        exact Nat.floor_le (mul_nonneg (by positivity) r.2.1)
+        exact Nat.floor_le (mul_nonneg (by positivity) r.property.1)
       have heq : {ω | rUp n (ρ ω) ≤ r} = {ω | (ρ ω : WithTop I) < (q : WithTop I)} := by
         ext ω; simp only [Set.mem_ofPred_eq, WithTop.coe_lt_coe]
         change (rUp n (ρ ω) : ℝ) ≤ (r : ℝ) ↔ (ρ ω : ℝ) < (k : ℝ) / (2 : ℝ) ^ n
         simp only [rUp]; split_ifs with h1
         · rw [div_le_iff₀ (by positivity), lt_div_iff₀ (by positivity), mul_comm (ρ ω : ℝ),
             mul_comm (r : ℝ)]
-          refine ⟨fun hle ↦ (Nat.floor_lt (mul_nonneg (by positivity) (ρ ω).2.1)).1
+          refine ⟨fun hle ↦ (Nat.floor_lt (mul_nonneg (by positivity) (ρ ω).property.1)).1
               (Nat.lt_of_succ_le (Nat.le_floor hle)), fun hlt ↦ ?_⟩
           have h1' : ((⌊(2 : ℝ) ^ n * (ρ ω : ℝ)⌋₊ + 1 : ℕ) : ℝ) ≤ k := by
             exact_mod_cast Nat.succ_le_of_lt
-              ((Nat.floor_lt (mul_nonneg (by positivity) (ρ ω).2.1)).2 hlt)
-          exact h1'.trans (Nat.floor_le (mul_nonneg (by positivity) r.2.1))
-        · rw [le_antisymm (ρ ω).2.2 (not_lt.1 h1)]
-          exact ⟨fun hle ↦ absurd hle (not_le.2 hr1), fun hlt ↦ by linarith [q.2.2]⟩
+              ((Nat.floor_lt (mul_nonneg (by positivity) (ρ ω).property.1)).2 hlt)
+          exact h1'.trans (Nat.floor_le (mul_nonneg (by positivity) r.property.1))
+        · rw [le_antisymm (ρ ω).property.2 (not_lt.1 h1)]
+          exact ⟨fun hle ↦ absurd hle (not_le.2 hr1), fun hlt ↦ by linarith [q.property.2]⟩
       rw [heq]; exact hρ.measurableSet_lt_le hqr
     · have huniv : {ω | rUp n (ρ ω) ≤ r} = Set.univ := by
         ext ω; simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-        exact (rUp n (ρ ω)).2.2.trans_eq (le_antisymm r.2.2 (not_lt.1 hr1)).symm
+        exact (rUp n (ρ ω)).property.2.trans_eq (le_antisymm r.property.2 (not_lt.1 hr1)).symm
       rw [huniv]; exact @MeasurableSet.univ _ (ℱ r)
   have hcnt : ∀ n, (Set.range fun ω ↦ (rUp n (ρ ω) : WithTop I)).Countable := fun n ↦ by
     refine (Set.countable_range fun k : Fin (2 ^ n + 1) ↦
         ((⟨(k : ℝ) / (2 : ℝ) ^ n, ⟨by positivity, (div_le_one (by positivity)).2
-          (by exact_mod_cast Nat.le_of_lt_succ k.2)⟩⟩ : I) : WithTop I)).mono ?_
+          (by exact_mod_cast Nat.le_of_lt_succ k.isLt)⟩⟩ : I) : WithTop I)).mono ?_
     rintro _ ⟨ω, rfl⟩; simp only [rUp]; split_ifs with h1
     · exact ⟨⟨⌊(2 : ℝ) ^ n * (ρ ω : ℝ)⌋₊ + 1, Nat.succ_lt_succ (hfl_lt n (ρ ω) h1)⟩, rfl⟩
     · exact ⟨⟨2 ^ n, Nat.lt_succ_self _⟩, congrArg WithTop.some (Subtype.ext (by simp))⟩
   have hae : ∀ n, (fun ω ↦ N (rUp n (ρ ω)) ω) =ᵐ[Q]
       Q[N 1 | (hρn_stop n).measurableSpace] := fun n ↦
     hN.stoppedValue_ae_eq_condExp_of_le_const_of_countable_range (hρn_stop n)
-      (fun ω ↦ WithTop.coe_le_coe.2 (rUp n (ρ ω)).2.2) (hcnt n)
+      (fun ω ↦ WithTop.coe_le_coe.2 (rUp n (ρ ω)).property.2) (hcnt n)
   have hui : UniformIntegrable (fun n ω ↦ N (rUp n (ρ ω)) ω) 1 Q :=
     ((hN.integrable 1).uniformIntegrable_condExp fun n ↦
       (hρn_stop n).measurableSpace_le).ae_eq fun n ↦ (hae n).symm
@@ -137,7 +137,7 @@ lemma integrable_and_setIntegral_stoppedValue_eq
   have hL1 : Tendsto (fun n ↦ eLpNorm ((fun ω ↦ N (rUp n (ρ ω)) ω) - (fun ω ↦ N (ρ ω) ω)) 1 Q)
       atTop (𝓝 0) :=
     tendsto_Lp_finite_of_tendsto_ae le_rfl ENNReal.one_ne_top
-      (fun n ↦ hui.aestronglyMeasurable n) (memLp_one_iff_integrable.2 hint) hui.1 htend
+      (fun n ↦ hui.aestronglyMeasurable n) (memLp_one_iff_integrable.2 hint) hui.unifIntegrable htend
   have hint_tend : Tendsto (fun n ↦ ∫ ω in A, N (rUp n (ρ ω)) ω ∂Q) atTop
       (𝓝 (∫ ω in A, N (ρ ω) ω ∂Q)) :=
     tendsto_integral_of_L1 (fun ω ↦ N (ρ ω) ω) hint.integrableOn.aestronglyMeasurable
@@ -297,11 +297,11 @@ lemma exists_next_stoppingTime (h : α → ℝ) (t : I) {δ : ℝ} (hδ : 0 < δ
   have hS_img_closed : ∀ ω, IsClosed ((Subtype.val : I → ℝ) '' S ω) := fun ω ↦
     ((hS_closed ω).isCompact.image continuous_subtype_val).isClosed
   have hS_img_bdd : ∀ ω, BddBelow ((Subtype.val : I → ℝ) '' S ω) := fun ω ↦
-    ⟨0, by rintro _ ⟨s, _, rfl⟩; exact s.2.1⟩
+    ⟨0, by rintro _ ⟨s, _, rfl⟩; exact s.property.1⟩
   let τ' : Omega α → I := fun ω ↦
     ⟨sInf ((Subtype.val : I → ℝ) '' S ω), by
       rcases (hS_img_closed ω).csInf_mem ((hS_ne ω).image _) (hS_img_bdd ω) with ⟨s, _, hs⟩
-      rw [← hs]; exact s.2⟩
+      rw [← hs]; exact s.property⟩
   have hτ'_mem : ∀ ω, τ' ω ∈ S ω := fun ω ↦ by
     rcases (hS_img_closed ω).csInf_mem ((hS_ne ω).image _) (hS_img_bdd ω) with ⟨s, hs, hval⟩
     rwa [show τ' ω = s from Subtype.ext hval.symm]
@@ -321,7 +321,7 @@ lemma exists_next_stoppingTime (h : α → ℝ) (t : I) {δ : ℝ} (hδ : 0 < δ
         set η := min (ε / 2) (((τ' ω : ℝ) - τ ω) / 2)
         have hη0 : 0 < η := lt_min (by positivity) (by linarith)
         have hηr : η ≤ ((τ' ω : ℝ) - τ ω) / 2 := min_le_right _ _
-        let s : I := ⟨(τ' ω : ℝ) - η, ⟨by linarith [(τ ω).2.1], by linarith [(τ' ω).2.2]⟩⟩
+        let s : I := ⟨(τ' ω : ℝ) - η, ⟨by linarith [(τ ω).property.1], by linarith [(τ' ω).property.2]⟩⟩
         have hs_dist : dist s (τ' ω) < ε := by
           rw [Subtype.dist_eq, Real.dist_eq, show (s : ℝ) - (τ' ω : ℝ) = -η by simp [s],
             abs_neg, abs_of_pos hη0]
@@ -467,33 +467,33 @@ lemma exists_hittingTime_seq (h : α → ℝ) {u t : I} (hut : u ≤ t) {δ : �
   let P : (Omega α → I) → Prop := fun ρ ↦
     IsStoppingTime (filtration α) (fun ω ↦ (ρ ω : WithTop I)) ∧ ∀ ω, u ≤ ρ ω ∧ ρ ω ≤ t
   have hstep : ∀ ρ : Subtype P, ∃ ρ' : Subtype P,
-      (∀ ω, ρ.1 ω ≤ ρ'.1 ω) ∧
-      (∀ ω : Omega α, |∑ k, h k * (ω.1 (ρ'.1 ω) k - ω.1 (ρ.1 ω) k)| ≤ δ ∧
-        |∑ k, h k ^ 2 * (ω.2 (ρ'.1 ω) k - ω.2 (ρ.1 ω) k)| ≤ δ ^ 2) ∧
-      (∀ ω : Omega α, ρ'.1 ω < t →
-        δ ≤ |∑ k, h k * (ω.1 (ρ'.1 ω) k - ω.1 (ρ.1 ω) k)| ∨
-        δ ^ 2 ≤ |∑ k, h k ^ 2 * (ω.2 (ρ'.1 ω) k - ω.2 (ρ.1 ω) k)|) := fun ρ ↦ by
+      (∀ ω, ρ.val ω ≤ ρ'.val ω) ∧
+      (∀ ω : Omega α, |∑ k, h k * (ω.1 (ρ'.val ω) k - ω.1 (ρ.val ω) k)| ≤ δ ∧
+        |∑ k, h k ^ 2 * (ω.2 (ρ'.val ω) k - ω.2 (ρ.val ω) k)| ≤ δ ^ 2) ∧
+      (∀ ω : Omega α, ρ'.val ω < t →
+        δ ≤ |∑ k, h k * (ω.1 (ρ'.val ω) k - ω.1 (ρ.val ω) k)| ∨
+        δ ^ 2 ≤ |∑ k, h k ^ 2 * (ω.2 (ρ'.val ω) k - ω.2 (ρ.val ω) k)|) := fun ρ ↦ by
     obtain ⟨τ', hstop', hbd', hinc', hhit'⟩ :=
-      exists_next_stoppingTime h t hδ ρ.2.1 (fun ω ↦ (ρ.2.2 ω).2)
-    exact ⟨⟨τ', hstop', fun ω ↦ ⟨(ρ.2.2 ω).1.trans (hbd' ω).1, (hbd' ω).2⟩⟩,
+      exists_next_stoppingTime h t hδ ρ.property.1 (fun ω ↦ (ρ.property.2 ω).2)
+    exact ⟨⟨τ', hstop', fun ω ↦ ⟨(ρ.property.2 ω).1.trans (hbd' ω).1, (hbd' ω).2⟩⟩,
       fun ω ↦ (hbd' ω).1, hinc', hhit'⟩
   choose next hnext_le hnext_inc hnext_hit using hstep
   let seq : ℕ → Subtype P := fun m ↦
     Nat.rec ⟨fun _ ↦ u, isStoppingTime_const _ _, fun _ ↦ ⟨le_rfl, hut⟩⟩ (fun _ cur ↦ next cur) m
-  refine ⟨fun m ↦ (seq m).1, rfl, fun m ↦ (seq m).2.1,
-    fun m ω ↦ ⟨((seq m).2.2 ω).1, hnext_le (seq m) ω, ((seq (m + 1)).2.2 ω).2⟩,
+  refine ⟨fun m ↦ (seq m).val, rfl, fun m ↦ (seq m).property.1,
+    fun m ω ↦ ⟨((seq m).property.2 ω).1, hnext_le (seq m) ω, ((seq (m + 1)).property.2 ω).2⟩,
     fun m ω ↦ hnext_inc (seq m) ω, fun ω ↦ ?_⟩
   by_contra hlt_all; push Not at hlt_all
-  have hlt : ∀ m, (seq m).1 ω < t := fun m ↦ lt_of_le_of_ne ((seq m).2.2 ω).2 (hlt_all m)
-  have hbdd : BddAbove (Set.range fun m ↦ ((seq m).1 ω : ℝ)) :=
-    ⟨1, by rintro _ ⟨m, rfl⟩; exact ((seq m).1 ω).2.2⟩
-  let L : I := ⟨⨆ m, ((seq m).1 ω : ℝ),
-    ⟨((seq 0).1 ω).2.1.trans (le_ciSup hbdd 0), ciSup_le fun m ↦ ((seq m).1 ω).2.2⟩⟩
-  have htend : Tendsto (fun m ↦ (seq m).1 ω) atTop (𝓝 L) :=
+  have hlt : ∀ m, (seq m).val ω < t := fun m ↦ lt_of_le_of_ne ((seq m).property.2 ω).2 (hlt_all m)
+  have hbdd : BddAbove (Set.range fun m ↦ ((seq m).val ω : ℝ)) :=
+    ⟨1, by rintro _ ⟨m, rfl⟩; exact ((seq m).val ω).property.2⟩
+  let L : I := ⟨⨆ m, ((seq m).val ω : ℝ),
+    ⟨((seq 0).val ω).property.1.trans (le_ciSup hbdd 0), ciSup_le fun m ↦ ((seq m).val ω).property.2⟩⟩
+  have htend : Tendsto (fun m ↦ (seq m).val ω) atTop (𝓝 L) :=
     tendsto_subtype_rng.2 (tendsto_atTop_ciSup
       (monotone_nat_of_le_succ fun m ↦ hnext_le (seq m) ω) hbdd)
   have hdiff_tend : ∀ {f : I → ℝ}, Continuous f →
-      Tendsto (fun m ↦ |f ((seq (m + 1)).1 ω) - f ((seq m).1 ω)|) atTop (𝓝 0) := fun hf ↦ by
+      Tendsto (fun m ↦ |f ((seq (m + 1)).val ω) - f ((seq m).val ω)|) atTop (𝓝 0) := fun hf ↦ by
     have hsub := ((hf.continuousAt.tendsto.comp (htend.comp (tendsto_add_atTop_nat 1))).sub
       (hf.continuousAt.tendsto.comp htend)).abs
     simp only [sub_self, abs_zero] at hsub

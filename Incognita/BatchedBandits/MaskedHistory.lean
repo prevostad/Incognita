@@ -80,7 +80,7 @@ omit [MeasurableSpace 𝓐] [MeasurableSpace 𝓨] in
 lemma history_ite_lt_of_le {r n : ℕ} (hn : n ≤ r) (y₀ : 𝓨) :
     history O A (fun m ↦ if m < r then Y m else fun _ ↦ y₀) n = history O A Y n := by
   funext ω i
-  simp [history, show (i : ℕ) < r from i.2.trans_le hn]
+  simp [history, show (i : ℕ) < r from i.isLt.trans_le hn]
 
 @[deprecated (since := "2026-11-19")] alias history_maskFeedback_of_le := history_ite_lt_of_le
 

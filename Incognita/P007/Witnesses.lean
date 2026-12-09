@@ -145,7 +145,7 @@ lemma gravesLai_unitLaws_exampleInst_pos :
   refine ⟨by norm_num, ?_⟩
   simp only [bernoulliBandit_apply, Bool.false_eq_true, ↓reduceIte,
     LMLExplore.klDiv_bernoulliMeasure one_ne_zero]
-  refine (LMLExplore.klBer_ne_top_iff pFive.2 pNine.2).mpr ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  refine (LMLExplore.klBer_ne_top_iff pFive.property pNine.property).mpr ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · simp [pNine] at h
   · simp [pNine] at h; norm_num at h
 

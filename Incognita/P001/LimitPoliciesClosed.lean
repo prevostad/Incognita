@@ -260,8 +260,8 @@ lemma lintegral_coord_pow_four_le {Q : Measure (Omega α)} (hQ : IsLimitPolicy �
   rw [lintegral_congr_ae hae, ← ofReal_integral_eq_lintegral_ofReal hi
     (ae_of_all _ fun _ ↦ by positivity)]
   refine ENNReal.ofReal_le_ofReal (hle.trans ?_)
-  have ht0 : (0 : ℝ) ≤ t := t.2.1
-  have ht1 : (t : ℝ) ≤ 1 := t.2.2
+  have ht0 : (0 : ℝ) ≤ t := t.property.1
+  have ht1 : (t : ℝ) ≤ 1 := t.property.2
   simp only [Set.Icc.coe_zero, sub_zero]
   nlinarith [le_abs_self C₄, abs_nonneg C₄, mul_le_mul_of_nonneg_left (pow_le_one₀ ht0 ht1 :
     (t : ℝ) ^ 2 ≤ 1) (abs_nonneg C₄), sq_nonneg (t : ℝ)]

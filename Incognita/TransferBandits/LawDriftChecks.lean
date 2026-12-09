@@ -163,7 +163,7 @@ lemma ipm_meanClass (q q' : S → ℝ) :
     ipm (meanClass S) q q' = |vecMean q - vecMean q'| := by
   have : Unique (meanClass S) := Set.uniqueSingleton _
   have hd : ((default : meanClass S) : S → ℝ) = fun y : S ↦ (y : ℝ) :=
-    Set.mem_singleton_iff.mp (default : meanClass S).2
+    Set.mem_singleton_iff.mp (default : meanClass S).property
   rw [ipm, ciSup_unique, vecMean_sub, hd]
 
 /-- The mean of `x δ_{y₀}` is `x y₀`. -/
@@ -339,13 +339,13 @@ lemma klucbLawTransfer_ne_constArm [Fintype α] [Nonempty α] [MeasurableSinglet
 
 lemma vecMean_nonneg (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {q : S → ℝ} (hq : q ∈ probVecs S) :
     0 ≤ vecMean q :=
-  Finset.sum_nonneg fun y _ ↦ mul_nonneg (hq.1 y) (hS y y.2).1
+  Finset.sum_nonneg fun y _ ↦ mul_nonneg (hq.1 y) (hS y y.property).1
 
 /-- On a support `S ⊆ (-∞, b]`, the mean of a probability vector is at most `b`. -/
 lemma vecMean_le_of_le {b : ℝ} (hS : ∀ y ∈ S, y ≤ b) {q : S → ℝ} (hq : q ∈ probVecs S) :
     vecMean q ≤ b := by
   calc vecMean q ≤ ∑ y, q y * b :=
-        Finset.sum_le_sum fun y _ ↦ mul_le_mul_of_nonneg_left (hS y y.2) (hq.1 y)
+        Finset.sum_le_sum fun y _ ↦ mul_le_mul_of_nonneg_left (hS y y.property) (hq.1 y)
     _ = b := by rw [← Finset.sum_mul, hq.2, one_mul]
 
 /-- Witness: a probability vector whose mean is at least `ℓ` is its own projection. -/
@@ -404,7 +404,7 @@ lemma lawVec_dirac (y₀ : S) : lawVec S (Measure.dirac (y₀ : ℝ)) = Pi.singl
 at most `1 - m(q)/b` (for `b = 0`, read `1 - m(q)/0 = 1`). -/
 lemma apply_le_one_sub_vecMean_div {b : ℝ} (hS : ∀ y ∈ S, y ≤ b) {y₀ : S}
     (hy₀ : (y₀ : ℝ) = 0) {q : S → ℝ} (hq : q ∈ probVecs S) : q y₀ ≤ 1 - vecMean q / b := by
-  have hb0 : 0 ≤ b := by have := hS y₀ y₀.2; rwa [hy₀] at this
+  have hb0 : 0 ≤ b := by have := hS y₀ y₀.property; rwa [hy₀] at this
   rcases hb0.eq_or_lt with rfl | hb
   · rw [div_zero, sub_zero, ← hq.2]
     exact Finset.single_le_sum (fun y _ ↦ hq.1 y) (Finset.mem_univ y₀)
@@ -415,7 +415,7 @@ lemma apply_le_one_sub_vecMean_div {b : ℝ} (hS : ∀ y ∈ S, y ≤ b) {y₀ :
     · subst h
       simp [hy₀]
     · simp only [Pi.single_apply, h, ↓reduceIte, sub_zero]
-      nlinarith [hS y y.2, hq.1 y]
+      nlinarith [hS y y.property, hq.1 y]
   rw [Finset.sum_sub_distrib, hq.2, Fintype.sum_pi_single'] at h1
   have : vecMean q / b ≤ 1 - q y₀ := by
     rw [div_le_iff₀ hb]
@@ -442,7 +442,7 @@ lemma vecKL_single_le_of_le {y₀ : S} {q Q : S → ℝ} (hle : q y₀ ≤ Q y�
 lemma le_vecKs_single_zero {b : ℝ} (hS : ∀ y ∈ S, y ≤ b) {y₀ : S}
     (hy₀ : (y₀ : ℝ) = 0) {ℓ : ℝ} (hℓ : ℓ < b) :
     ENNReal.ofReal (Real.log (1 / (1 - ℓ / b))) ≤ vecKs S (Pi.single y₀ 1) ℓ := by
-  have hb0 : 0 ≤ b := by have := hS y₀ y₀.2; rwa [hy₀] at this
+  have hb0 : 0 ≤ b := by have := hS y₀ y₀.property; rwa [hy₀] at this
   rcases hb0.eq_or_lt with rfl | hb
   · simp
   refine le_iInf₂ fun q hq ↦ ?_
@@ -623,7 +623,7 @@ lemma vecKs_pos_of_support_le (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {r :
       split_ifs with h
       · rw [mul_comm b]
         exact mul_le_mul_of_nonneg_left (hsupp y h) (hq.1.1 y)
-      · exact mul_le_of_le_one_right (hq.1.1 y) (hS y y.2).2
+      · exact mul_le_of_le_one_right (hq.1.1 y) (hS y y.property).2
     have h2 : ∑ y, (if 0 < r y then b * q y else q y) = b * qA + (1 - qA) := by
       have : ∀ y, (if 0 < r y then b * q y else q y) =
           q y + (b - 1) * (if 0 < r y then q y else 0) := by
@@ -812,7 +812,7 @@ lemma abs_sum_le_of_mem_Icc {f q q' : S → ℝ} (hf : ∀ y, f y ∈ Set.Icc 0 
 
 lemma bddAbove_ipm {𝓕 : Set (S → ℝ)} (h𝓕 : ∀ f ∈ 𝓕, ∀ y, f y ∈ Set.Icc 0 1) (q q' : S → ℝ) :
     BddAbove (Set.range fun f : 𝓕 ↦ |∑ y, (f : S → ℝ) y * (q y - q' y)|) :=
-  ⟨∑ y, |q y - q' y|, by rintro _ ⟨f, rfl⟩; exact abs_sum_le_of_mem_Icc (h𝓕 f f.2)⟩
+  ⟨∑ y, |q y - q' y|, by rintro _ ⟨f, rfl⟩; exact abs_sum_le_of_mem_Icc (h𝓕 f f.property)⟩
 
 /-- Witness: the total-variation class is a test class. -/
 lemma tvClass_isTestClass : IsTestClass (tvClass S) :=
@@ -847,7 +847,7 @@ lemma ipm_tvClass {q q' : S → ℝ} (h : ∑ y, q y = ∑ y, q' y) :
       · rw [max_eq_left h]; exact mul_le_of_le_one_left h (hf y).2
       · rw [max_eq_right h]; exact mul_nonpos_of_nonneg_of_nonpos (hf y).1 h
   have : Nonempty (tvClass S) := tvClass_isTestClass.1.to_subtype
-  refine le_antisymm (ciSup_le fun f ↦ hup f f.2) ?_
+  refine le_antisymm (ciSup_le fun f ↦ hup f f.property) ?_
   -- the indicator of `{q > q'}`
   let f₀ : S → ℝ := fun y ↦ if 0 < q y - q' y then 1 else 0
   have hf₀ : f₀ ∈ tvClass S := fun y ↦ by simp only [f₀]; split_ifs <;> simp
@@ -882,7 +882,7 @@ lemma hasMeanProperty_tvClass (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) :
   intro q _ q' _
   rw [vecMean_sub]
   exact le_ciSup_of_le (bddAbove_ipm (fun _ hf ↦ hf) q q')
-    ⟨fun y ↦ (y : ℝ), fun y ↦ hS y y.2⟩ le_rfl
+    ⟨fun y ↦ (y : ℝ), fun y ↦ hS y y.property⟩ le_rfl
 
 /-- Exclusion: the class `{0}` has no mean property as soon as `S` has two points (it does not see
 the mean gap of two Dirac masses). -/
@@ -893,7 +893,7 @@ lemma not_hasMeanProperty_zero {y₀ y₁ : S} (h : y₀ ≠ y₁) :
   have h0 : ipm ({0} : Set (S → ℝ)) (Pi.single y₀ 1) (Pi.single y₁ 1) = 0 := by
     have : Unique ({0} : Set (S → ℝ)) := Set.uniqueSingleton _
     have hd : ((default : ({0} : Set (S → ℝ))) : S → ℝ) = 0 :=
-      Set.mem_singleton_iff.mp (default : ({0} : Set (S → ℝ))).2
+      Set.mem_singleton_iff.mp (default : ({0} : Set (S → ℝ))).property
     rw [ipm, ciSup_unique, hd]
     simp
   rw [h0, vecMean_single, vecMean_single, one_mul, one_mul, abs_nonpos_iff, sub_eq_zero] at h1
@@ -963,9 +963,9 @@ lemma ipm_w1Class_single (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) (y₀ y�
   have : Nonempty (w1Class S) := w1Class_isTestClass.1.to_subtype
   refine le_antisymm (ciSup_le fun f ↦ ?_) ?_
   · rw [hsum]
-    exact f.2.2 y₀ y₁
+    exact f.property.2 y₀ y₁
   · refine le_ciSup_of_le (bddAbove_ipm w1Class_isTestClass.2 _ _)
-      ⟨fun y ↦ (y : ℝ), fun y ↦ hS y y.2, fun _ _ ↦ le_rfl⟩ ?_
+      ⟨fun y ↦ (y : ℝ), fun y ↦ hS y y.property, fun _ _ ↦ le_rfl⟩ ?_
     rw [hsum]
 
 /-- Exclusion: the indicator of a point `y₀` is not `1`-Lipschitz when another point `y₁` of `S`

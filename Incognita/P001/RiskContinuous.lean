@@ -184,7 +184,7 @@ lemma continuousOn_risk :
   have hx' : Tendsto (fun n ↦ ((x n : ProbabilityMeasure (Omega α) × (α → ℝ)))) atTop
       (𝓝 (p : ProbabilityMeasure (Omega α) × (α → ℝ))) :=
     (continuous_subtype_val.tendsto _).comp hx
-  exact tendsto_risk (fun n ↦ (x n).2) p.2 ((continuous_fst.tendsto _).comp hx')
+  exact tendsto_risk (fun n ↦ (x n).property) p.property ((continuous_fst.tendsto _).comp hx')
     ((continuous_snd.tendsto _).comp hx')
 
 omit [Nontrivial α] [DecidableEq α] in

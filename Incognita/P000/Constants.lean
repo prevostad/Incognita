@@ -369,7 +369,7 @@ theorem constants_xsup {α : Type*} [Fintype α] [MeasurableSpace α]
     have : Nonempty {c : α // 0 < Bandits.gap ν c} := ⟨⟨a, ha⟩⟩
     rw [hηg]
     exact le_min (le_min zero_le_one (div_nonneg (by linarith) (by linarith)))
-      (le_ciInf fun c ↦ div_nonneg (htilt c c.2).1.le (by positivity))
+      (le_ciInf fun c ↦ div_nonneg (htilt c c.property).1.le (by positivity))
   have hmsε : ms + ε < 1 := by linarith
   refine ⟨⟨hmsε, fun c hc ↦ ?_, by linarith⟩, fun Y hind hlaw n hn z ↦ ?_,
     fun c hc Y hind hlaw n n' hn hnn' z ↦ ?_, fun ω' hω' hεω ↦ ?_⟩

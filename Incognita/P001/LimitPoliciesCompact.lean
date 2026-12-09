@@ -163,8 +163,8 @@ lemma measure_exists_lt_sign_mul_coord_sub_le {Q : Measure (Omega α)} (hQ : IsL
       ENNReal.ofReal (Real.exp (-(η ^ 2 / (2 * ((b : ℝ) - a))))) := by
   set L : ℝ := (b : ℝ) - a with hL
   have hL0 : 0 < L := sub_pos.2 hab
-  have ha0 : (0 : ℝ) ≤ a := a.2.1
-  have hb1 : (b : ℝ) ≤ 1 := b.2.2
+  have ha0 : (0 : ℝ) ≤ a := a.property.1
+  have hb1 : (b : ℝ) ≤ 1 := b.property.2
   -- the dyadic grids `g n i = a + L min(i, 2ⁿ) / 2ⁿ`
   set g : ℕ → ℕ → I := fun n i ↦
     Set.projIcc 0 1 zero_le_one (a + L * (min i (2 ^ n) : ℕ) / 2 ^ n) with hg
@@ -292,7 +292,7 @@ lemma measure_exists_lt_norm_le {Q : Measure (Omega α)} (hQ : IsLimitPolicy α 
           by_contra! hle
           exact (pi_norm_le_iff_of_nonneg hR.le).2 (fun k ↦ by
             simpa [Real.norm_eq_abs] using hle k) |>.not_gt ht
-        exact Set.mem_iUnion.2 ⟨k, t, t.2.1, t.2.2, by simpa [hω.1] using hk⟩
+        exact Set.mem_iUnion.2 ⟨k, t, t.property.1, t.property.2, by simpa [hω.1] using hk⟩
     _ ≤ ∑ k : α, Q {ω | ∃ t : I, 0 ≤ t ∧ t ≤ 1 ∧ R < |ω.1 t k - ω.1 0 k|} :=
         measure_iUnion_fintype_le _ _
     _ ≤ ∑ _k : α, 2 * ENNReal.ofReal (Real.exp (-(R ^ 2 / 2))) := by
@@ -335,7 +335,7 @@ lemma measure_exists_window_le {Q : Measure (Omega α)} (hQ : IsLimitPolicy α Q
       · rw [← Subtype.coe_le_coe, hp j hj]
         exact h1
       · rw [← Subtype.coe_le_coe, hb]
-        exact le_min h2 t.2.2
+        exact le_min h2 t.property.2
     refine (measure_mono hsub).trans ((measure_exists_lt_abs_coord_sub_le hQ k hab hη).trans ?_)
     refine mul_le_mul' le_rfl (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_))
     have hL : (b : ℝ) - p j ≤ 2 / N := by
@@ -383,14 +383,14 @@ lemma abs_sub_le_of_windows {x : I → ℝ} {N : ℕ} (hN : 0 < N) {η : ℝ}
   have hjs : (j : ℝ) / N ≤ s := by
     rw [div_le_iff₀ hNr]
     calc (j : ℝ) ≤ ⌊(s : ℝ) * N⌋₊ := by exact_mod_cast min_le_left _ _
-      _ ≤ s * N := Nat.floor_le (by have := s.2.1; positivity)
+      _ ≤ s * N := Nat.floor_le (by have := s.property.1; positivity)
   have hsj : (s : ℝ) ≤ (j + 1) / N := by
     rw [le_div_iff₀ hNr]
     rcases le_total ⌊(s : ℝ) * N⌋₊ (N - 1) with h' | h'
     · rw [hj, min_eq_left h']
       exact (Nat.lt_floor_add_one _).le
     · rw [hj, min_eq_right h', Nat.cast_sub (by omega : 1 ≤ N)]
-      have := s.2.2
+      have := s.property.2
       push_cast
       nlinarith
   have hst' : (t : ℝ) ≤ s + 1 / N := by
