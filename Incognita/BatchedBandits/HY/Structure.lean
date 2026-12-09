@@ -931,7 +931,7 @@ omit [MeasurableSpace α] [MeasurableSingletonClass α] in
 (rewards in `[0, 1]`, `w₀ ≥ 0`) where some arm `c` is well sampled (`U ≤ 2 N_c(r)`) and every
 well-sampled arm has an empirical mean within `ε` of `m_c`, the reference `r_U` is well sampled and
 the test level is `μ̂ ≤ m_(r_U) + ε`: Lemma `lem:pseudo`(iii), `m̃ ≤ m̂`. -/
-private lemma netSize_le_two_mul_pullCount_reference_and_le {w₀ ε : ℝ} (hw₀ : 0 ≤ w₀)
+lemma netSize_le_two_mul_pullCount_reference_and_le {w₀ ε : ℝ} (hw₀ : 0 ≤ w₀)
     (m : α → ℝ) {r U : ℕ} {c : α} (hfb : ∀ i, (history O A Y r ω i).feedback ∈ Set.Icc (0 : ℝ) 1)
     (hc : U ≤ 2 * pullCount A c r ω)
     (hacc : ∀ c, U ≤ 2 * pullCount A c r ω →
@@ -952,7 +952,7 @@ in `[0, 1]`, `w₀ ≥ 0`), an arm `c` with `N_c(r) ≥ 1`, rejected against the
 (`N_c(r) K̂(c) ≥ h̄`) at a test level `μ̂ ≤ m⋆ + ε < 1`, has `N_c(r) 𝒦_inf(ν̂_c(r), ρ) ≥ z` for
 every level `ρ ∈ [μ̂, 1)` and every `z` with `z + w₀ κ(m⋆ + ε) ≤ h̄`:
 `HY.ofReal_le_mul_pseudoKinf_zero_add`, and `κ(μ̂) ≤ κ(m⋆ + ε)`. -/
-private lemma ofReal_le_pullCount_mul_pseudoKinf_zero {w₀ thr z ms ε ρ : ℝ} (hw₀ : 0 ≤ w₀)
+lemma ofReal_le_pullCount_mul_pseudoKinf_zero {w₀ thr z ms ε ρ : ℝ} (hw₀ : 0 ≤ w₀)
     {r U : ℕ} {c : α} (hfb : ∀ i, (history O A Y r ω i).feedback ∈ Set.Icc (0 : ℝ) 1)
     (hN : 1 ≤ pullCount A c r ω)
     (hrej : ENNReal.ofReal thr ≤
@@ -1010,7 +1010,7 @@ of `𝒜`), some optimal arm is well sampled, and every sub-optimal arm that is 
 `m̂_c(r) < m⋆ - 3ε`, then (i) the reference is optimal and `m⋆ - 2ε ≤ μ̂ ≤ m⋆ + ε`; (ii) every
 sub-optimal `c` has `m̂_c(r) < m⋆ - 3ε` and `K̃(c) ≥ K̂(c) ≥ ε² / 8`; (iii) the leader is
 optimal. -/
-private lemma reference_and_leader_optimal_of_accurate {w₀ ε ms m₂ : ℝ} (hw₀ : 0 ≤ w₀)
+lemma reference_and_leader_optimal_of_accurate {w₀ ε ms m₂ : ℝ} (hw₀ : 0 ≤ w₀)
     (hε : 0 < ε) (m : α → ℝ) {r U : ℕ}
     (hfb : ∀ i, (history O A Y r ω i).feedback ∈ Set.Icc (0 : ℝ) 1) (hU : 1 ≤ U)
     (hw₀U : 2 * w₀ ≤ ε * U) (hle : ∀ c, m c ≤ ms) (hm0 : ∀ c, 0 ≤ m c)
