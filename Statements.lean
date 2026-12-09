@@ -16,8 +16,10 @@ public import Statements.P000.dual_grid
 public import Statements.P000.dyadic_upper
 public import Statements.P000.exists_good_tilt
 public import Statements.P000.exists_seq_tendsto_zero
+public import Statements.P000.few_observations_xone
 public import Statements.P000.fixed_accuracy_upper
 public import Statements.P000.good_batch_xsup
+public import Statements.P000.good_high_batches_xone
 public import Statements.P000.high_batch_evidence
 public import Statements.P000.hoeffding
 public import Statements.P000.hy_infoModel_zero
@@ -31,6 +33,7 @@ public import Statements.P000.kinf_properties
 public import Statements.P000.kinf_upper_deviation
 public import Statements.P000.leader_xsup
 public import Statements.P000.levels_tendsto
+public import Statements.P000.log_count_xone
 public import Statements.P000.log_t_le_of_growth
 public import Statements.P000.low_batches_mass
 public import Statements.P000.lower_liminf
@@ -40,6 +43,7 @@ public import Statements.P000.lower_regret_liminf
 public import Statements.P000.lower_regret_limsup
 public import Statements.P000.many_high_batches
 public import Statements.P000.one_batch_ahead
+public import Statements.P000.opt_well_sampled_xone
 public import Statements.P000.paced_service
 public import Statements.P000.pair_gain
 public import Statements.P000.pseudo_observation

@@ -46,6 +46,7 @@ public import Incognita.BatchedBandits.OneBatchAhead
 public import Incognita.BatchedBandits.Queue
 public import Incognita.BatchedBandits.Relations
 public import Incognita.BatchedBandits.StackEvents
+public import Incognita.BatchedBandits.StackEventsXOne
 public import Incognita.BatchedBandits.Sums
 public import Incognita.BatchedBandits.Tilt
 public import Incognita.BatchedBandits.TwoBatchesAhead
@@ -83,6 +84,7 @@ public import Incognita.P000.UpperBound
 public import Incognita.P000.WaterLevel
 public import Incognita.P000.Witnesses
 public import Incognita.P000.WitnessesStacks
+public import Incognita.P000.WitnessesXOne
 public import Incognita.P001.ActTranslate
 public import Incognita.P001.Actions
 public import Incognita.P001.BoundsGaussian

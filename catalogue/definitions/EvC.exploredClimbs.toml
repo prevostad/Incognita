@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.EvC.exploredClimbs"
+module = "Incognita.BatchedBandits.StackEventsXOne"
+roadmap = "BatchedBandits"
+paper = "P000-hy-unknown-imposed-grid"
+label = "def:evC"
+meaning = "The event V^a: some counts 1 <= n <= n' <= u of the arm a have n K_inf(nu^_{a,n}, m + eps) >= z and m^_{a,n'} >= m - 3 eps. The paper's V^a_j is exploredClimbs a m* eps ((1 - 4 delta) log t_j) u_j."
+conventions = "As EvC.optExplored; one arm a, unlike EvA.climbs (a union over the arms of mean below m, with n' < U/2) of the appendix x > 1; EvA.climbs nu m eps z (2 (floor u + 1)) is the union of exploredClimbs c m eps z u over the arms c of mean below m (EvC.climbs_eq_iUnion_exploredClimbs)."
+source = "[INC-P000, Definition def:evC]; the stacks of [INC-P000, Definition def:stacks]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.EvC.climbs_eq_iUnion_exploredClimbs", "Incognita.BatchedBandits.EvC.exploredClimbs_subset_climbs"]
+exclusion = ["Incognita.P000.const_not_mem_exploredClimbs"]
+non_vacuity = ["Incognita.P000.stacks_xone_satisfiable"]
