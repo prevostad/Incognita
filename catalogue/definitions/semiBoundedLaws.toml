@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.semiBoundedLaws"
+module = "Incognita.StochasticBandits.SemiBounded"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:model"
+meaning = "The class S of the probability measures P on the real line with P((-inf, 1]) = 1 (written: almost every x is at most 1) and a finite mean (Integrable id P)."
+conventions = "The mean of P is the Bochner integral P[id]; K_inf(P, mu) is LMLExplore.Bandits.dInf semiBoundedLaws P mu."
+source = "roadmap StochasticBandits, Definitions (planned name semiBoundedLaws); [INC-P004, Definition def:model]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.dirac_mem_semiBoundedLaws"]
+known_cases = ["Incognita.StochasticBandits.semiBoundedMomentLaws_one", "Incognita.StochasticBandits.unitLaws_subset_semiBoundedLaws", "Incognita.StochasticBandits.dInf_semiBoundedLaws_dirac_zero"]
+exclusion = ["Incognita.StochasticBandits.dirac_not_mem_semiBoundedLaws"]
+non_vacuity = []

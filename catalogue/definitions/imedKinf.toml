@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.imedKinf"
+module = "Incognita.StochasticBandits.IMED"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:imed"
+meaning = "The divergence K_inf of the empirical law of the rewards of the arm a in a history, at the level mu: +inf if mu >= 1; for mu < 1, the supremum over the rational lambda in [0, 1/(1-mu)] of log(imedProd) / N_a, truncated at 0."
+conventions = "The empirical dual formula of lem:dualfacts(c), which identifies it with the primal K_inf of the empirical law for rewards at most 1; the rational supremum makes it measurable in the history. For mu < 1 and rewards at most 1 it equals HY.pseudoKinf with the weight w0 = 0 (imedKinf_eq_pseudoKinf); on a history with a reward above 1 it is a junk value (null under bandits with arms in S)."
+source = "[INC-P004, Definitions def:kinf and def:imed; Lemma lem:dualfacts(b)-(c)]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.imedKinf_eq_zero_of_forall_mem"]
+known_cases = ["Incognita.StochasticBandits.imedKinf_of_one_le", "Incognita.StochasticBandits.imedKinf_eq_zero_of_forall_mem", "Incognita.StochasticBandits.imedKinf_single_zero", "Incognita.StochasticBandits.imedKinf_eq_pseudoKinf"]
+exclusion = ["Incognita.StochasticBandits.imedKinf_pos_example"]
+non_vacuity = []

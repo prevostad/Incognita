@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.devWeight"
+module = "Incognita.StochasticBandits.IMED"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "def:dev"
+meaning = "The weight w_s(x; mu) = s exp(s K_inf(empirical law of x_0, ..., x_{s-1}, mu)) 1{mean of x_0, ..., x_{s-1} <= mu} in [0, inf], with exp(+inf) = +inf and 0 times inf = 0."
+conventions = "Sequences indexed from 0; K_inf is LMLExplore.Bandits.dInf semiBoundedLaws; empirical law s^(-1) sum of Dirac masses."
+source = "[INC-P004, Definition def:dev]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.devWeight_of_lt"]
+exclusion = []
+non_vacuity = []

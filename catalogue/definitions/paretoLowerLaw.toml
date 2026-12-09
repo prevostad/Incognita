@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.paretoLowerLaw"
+module = "Incognita.StochasticBandits.SemiBounded"
+roadmap = "StochasticBandits"
+paper = "P004-imed-finite-variance"
+label = "cor:pareto"
+meaning = "The law P_{q,w}: a reward equal to 1 with probability 1 - w and to -V with probability w, where V has the Pareto law P(V >= v) = v^(-q) for v >= 1, Mathlib's paretoMeasure 1 q (density q v^(-q-1) on [1, inf))."
+conventions = "Weights ENNReal.ofReal (1 - w) and ENNReal.ofReal w; the paper takes q > 1 and 0 < w < (q - 1)/(2q - 1)."
+source = "[INC-P004, Corollary cor:pareto]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.isProbabilityMeasure_paretoLowerLaw"]
+known_cases = ["Incognita.StochasticBandits.paretoLowerLaw_zero"]
+exclusion = []
+non_vacuity = []
