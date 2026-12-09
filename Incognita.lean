@@ -86,14 +86,17 @@ public import Incognita.P000.WitnessesStacks
 public import Incognita.P001.ActTranslate
 public import Incognita.P001.Actions
 public import Incognita.P001.BoundsGaussian
+public import Incognita.P001.FourLocal
 public import Incognita.P001.FourMono
 public import Incognita.P001.Girsanov
+public import Incognita.P001.HuntStein
 public import Incognita.P001.IsLimitPolicyIff
 public import Incognita.P001.Likelihood
 public import Incognita.P001.LimitPoliciesClosed
 public import Incognita.P001.LimitPoliciesCompact
 public import Incognita.P001.RiskContinuous
 public import Incognita.P001.RiskSemicontinuous
+public import Incognita.P001.ScreenCost
 public import Incognita.P001.Staircase
 public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmCertificate
