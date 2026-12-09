@@ -12,9 +12,9 @@ public import Incognita.P008.PositivePart
 /-! # P008, `cor:concentration` and `cor:source`: corollaries of the lower bound
 
 Proofs of the remaining frozen statements of [INC-P008]:
-* `abs_integral_posPart_sub_le`: [INC-P008, Lemma `lem:positive-part`](b), the `L¹`-stability of the
-  positive part `x ↦ (δ - D x)_+`, in the instance context of this module; the proof is
-  `Incognita.P008.pos_part_expectation` (`Incognita.P008.PositivePart`).
+* `abs_integral_posPart_sub_le`: a deprecated alias of `Incognita.P008.pos_part_expectation`
+  ([INC-P008, Lemma `lem:positive-part`](b), `Incognita.P008.PositivePart`), of which it was an
+  exact copy.
 * `lower_bound_concentrated`: [INC-P008, Corollary `cor:concentration`], the lower bound with the
   positive part inside the expectation under concentration of the source size.
 * `source_lower_bound_gt`, `source_lower_bound_le`: [INC-P008, Corollary `cor:source`] (Theorem 2
@@ -33,14 +33,8 @@ namespace Incognita.P008
 
 section Helpers
 
-/-- [INC-P008, Lemma `lem:positive-part`(b)] For any probability measure `μ`, integrable
-`N : Ω → ℝ`, `δ ∈ ℝ` and `D ≥ 0`,
-`|E[(δ - D N)_+] - (δ - D E[N])_+| ≤ D E[|N - E[N]|]`. -/
-lemma abs_integral_posPart_sub_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {N : Ω → ℝ} (hN : Integrable N μ) (δ : ℝ) {D : ℝ} (hD : 0 ≤ D) :
-    |(∫ ω, max (δ - D * N ω) 0 ∂μ) - max (δ - D * ∫ ω, N ω ∂μ) 0| ≤
-      D * ∫ ω, |N ω - ∫ ω', N ω' ∂μ| ∂μ :=
-  pos_part_expectation hN δ hD
+@[deprecated (since := "2026-12-09")]
+alias abs_integral_posPart_sub_le := pos_part_expectation
 
 /-- Pointwise `ℝ≥0∞` bound for [INC-P008, Corollary `cor:concentration`, Step 1]: for a measurable
 `ℕ`-valued random variable `f` with finite expectation under a probability measure `μ`, finite
@@ -86,7 +80,7 @@ private lemma lintegral_one_sub_le_add {Ω : Type*} [MeasurableSpace Ω] {μ : M
   rw [hLHS, hRHS1, ← ENNReal.ofReal_add (le_max_right _ _)
     (mul_nonneg ENNReal.toReal_nonneg (div_nonneg (integral_nonneg fun _ ↦ abs_nonneg _) hl.le))]
   refine ENNReal.ofReal_le_ofReal ?_
-  have habs := abs_integral_posPart_sub_le hNf 1 hD
+  have habs := pos_part_expectation hNf 1 hD
   have hring : D * ∫ ω, |(f ω : ℝ) - ∫ ω', (f ω' : ℝ) ∂μ| ∂μ =
       K'.toReal * ((∫ ω, |(f ω : ℝ) - ∫ ω', (f ω' : ℝ) ∂μ| ∂μ) / l) := by
     dsimp only [D]; ring

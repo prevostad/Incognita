@@ -14,14 +14,15 @@ that the proof of `thm:main` already uses, in the form of the frozen statement.
 
 ## Main statements
 
-* `kl_ber_lower_bound`: [INC-P008, Lemma `lem:kl`].
-* `window_alternative`: [INC-P008, Lemma `lem:window`].
 * `alternative_in_drift_set`: [INC-P008, Lemma `lem:alternative`].
 * `consistency_rate_target`, `consistency_rate_alt`: [INC-P008, Lemma `lem:rate`].
 * `kinf_constants`: [INC-P008, Lemma `lem:constants`].
 * `one_horizon_bound`: [INC-P008, Lemma `lem:one-horizon`].
 
-The two items of [INC-P008, Lemma `lem:positive-part`] are in `Incognita.P008.PositivePart`.
+The two items of [INC-P008, Lemma `lem:positive-part`] are in `Incognita.P008.PositivePart`,
+`kl_ber_lower_bound` ([INC-P008, Lemma `lem:kl`]) in `Incognita.P008.ChangeOfMeasure` and
+`window_alternative` ([INC-P008, Lemma `lem:window`]) in `Incognita.P008.Alternative`, where the
+proofs use them.
 The hypotheses of a frozen signature that a proof does not use (`K ≥ 2` in most of them, and
 `c < 1` in `consistency_rate_alt`) are named with a leading `_`: the type is the frozen one up to
 binder names.
@@ -35,21 +36,6 @@ open MeasureTheory ProbabilityTheory InformationTheory Filter LMLExplore.Bandits
 open scoped ENNReal Topology
 
 namespace Incognita.P008
-
-/-- [INC-P008, Lemma `lem:kl`] For all `p, q ∈ [0, 1]`,
-`kl(p, q) ≥ (1 - p) ln(1 / (1 - q)) - ln 2`, with `ln(1 / 0) := ∞` and `0 · ∞ := 0`, in `EReal`. -/
-theorem kl_ber_lower_bound {p q : ℝ} (hp : p ∈ Set.Icc 0 1) (hq : q ∈ Set.Icc 0 1) :
-    ((ENNReal.ofReal (1 - p) : ℝ≥0∞) : EReal) * ENNReal.log (ENNReal.ofReal (1 - q))⁻¹ -
-      (Real.log 2 : EReal) ≤ (LMLExplore.klBer p q : EReal) :=
-  ereal_mul_log_sub_log_two_le_klBer hp hq
-
-/-- [INC-P008, Lemma `lem:window`] Let `P ∈ 𝒫` and `m(P) ≤ μ < 1`, `η > 0`, `ε > 0`. There is
-`Q ∈ 𝒫` with `μ < m(Q) < μ + η` and `KL(P, Q) ≤ 𝒦_inf(P, μ) + ε`. -/
-theorem window_alternative {P : Measure ℝ} (hP : P ∈ Incognita.BatchedBandits.unitLaws)
-    {μ : ℝ} (hPμ : P[id] ≤ μ) (hμ : μ < 1) {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) :
-    ∃ Q ∈ Incognita.BatchedBandits.unitLaws, μ < Q[id] ∧ Q[id] < μ + η ∧
-      klDiv P Q ≤ dInf Incognita.BatchedBandits.unitLaws P μ + ENNReal.ofReal ε :=
-  exists_window hP hPμ hμ hη hε
 
 /-- [INC-P008, Lemma `lem:alternative`] Let `ℐ` be one of the four drift sets, `(ν, ν') ∈ ℐ` with
 `μ⋆ < 1`, `a` a suboptimal arm of `ν` and `ε > 0`. There is a pair `(ν₂, ν₂') ∈ ℐ` of laws on
