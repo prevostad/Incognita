@@ -761,7 +761,7 @@ def contributors(all_prs, form, tasks, by_role):
                 models_prs[r["model"]] += 1
     for k, v in (by_role or {}).items():
         roles[k].update(sessions=v["sessions"], hours=round(v["seconds"] / 3600, 1), usd=v["usd"],
-                        unpriced=v["unpriced"])
+                        unpriced=v["unpriced"], estimated=v["estimated"])
     return {"humans": dict(sorted(humans.items())), "human_authors": dict(sorted(authors.items())),
             "agents_by_role": dict(sorted(roles.items())), "prs_by_model": dict(models_prs.most_common())}
 
@@ -781,6 +781,8 @@ def milestones(prod, form, tasks):
                   "usd_total": round(sum(t["usd"] or 0 for t in ts), 2),
                   "unpriced_total": sum(1 for t in ts if t["usd"] is None),
                   "estimated_total": sum(1 for t in ts if t.get("estimated")),
+                  "estimated_to_acceptance": sum(1 for t in ts if t.get("estimated") and t["time"] <= at) if at else None,
+                  "estimated_to_verification": sum(1 for t in ts if t.get("estimated") and t["time"] <= vt) if vt else None,
                   "usd_to_acceptance": round(sum(t["usd"] or 0 for t in ts if t["time"] <= at), 2) if at else None,
                   "unpriced_to_acceptance": sum(1 for t in ts if t["usd"] is None and t["time"] <= at) if at else None,
                   "usd_to_verification": round(sum(t["usd"] or 0 for t in ts if t["time"] <= vt), 2) if vt else None,
@@ -1108,13 +1110,20 @@ MADE_RE = re.compile(r"\b(?:pr|draft) #(\d+)\b")
 # doubled on 2026-12-01 (2/0.10/10 -> 4/0.20/20). Matched by model prefix so effort suffixes inherit
 # their model's rate; unknown or future models remain "unpriced" until added here.
 API_PRICING_DATE = "2026-12-01"
-ESTIMATE_MIN = 5   # priced sessions of a model needed to estimate its unpriced ones from their duration
+ESTIMATE_MIN = 5   # sessions with tokens of a price family needed to estimate the others from their duration
 API_PRICING = (
     ("gemini-4-neon", (("2026-01-01", (3.00, 0.15, 15.00)),)),
     ("gemini-4-carbon", (("2026-12-01", (4.00, 0.20, 20.00)), ("2026-01-01", (2.00, 0.10, 10.00)))),
     ("gemini-4-argon", (("2026-12-01", (4.00, 0.20, 20.00)), ("2026-01-01", (2.00, 0.10, 10.00)))),
     ("gemini-4-hydrogen", (("2026-01-01", (1.50, 0.075, 7.50)),)),
 )
+
+
+def price_family(model):
+    """The API_PRICING prefix a model is priced by, or None."""
+    m = (model or "").lower()
+    return next((prefix for prefix, _ in API_PRICING
+                 if m == prefix or m.startswith(prefix + "-") or m.startswith(prefix + ":")), None)
 
 
 def estimate_usd(model, tok, when=None):
@@ -1305,20 +1314,28 @@ def cost(events, reports, prinfo, merged_prs):
                       "made": int(m.group(1)) if m else None,
                       "paper": pm.group(1) if pm else None, "quota_cut": "quota-cut" in w[:3], "source": src})
 
-    # Sessions of a priced model (API_PRICING) with neither a reported cost nor token counts (Gemini
-    # through agy before 2026-12-01, whose transcripts were not read then and are gone): estimated from
-    # their duration, at the USD per second of the priced sessions of the same model (at least
-    # ESTIMATE_MIN of them), and flagged "estimated" in every total that contains them. Without such a
-    # rate they stay unpriced: never $0.
-    rate = {}
-    for m in {t["model"] for t in tasks}:
-        ps = [t for t in tasks if t["model"] == m and t["usd"] is not None and t["seconds"]]
-        if len(ps) >= ESTIMATE_MIN and estimate_usd(m, zero_tokens()) is not None:
-            rate[m] = sum(t["usd"] for t in ps) / sum(t["seconds"] for t in ps)
+    # Sessions of a priced model (API_PRICING) recorded with neither a cost nor token counts (Gemini
+    # through agy before 2026-12-01: its transcripts were not read then, and are gone) get the tokens per
+    # second of the sessions of the same price family that recorded tokens (at least ESTIMATE_MIN of
+    # them), priced at the session's own date like any other (estimate_usd); they are flagged
+    # "estimated", and every cost shown that contains one says so (cost_cell). Their tokens are not
+    # added to the token totals. Without such a basis they stay unpriced: never $0.
+    basis = collections.defaultdict(lambda: {"sessions": 0, "seconds": 0, "tokens": zero_tokens()})
     for t in tasks:
-        t["estimated"] = t["usd"] is None and t["model"] in rate and bool(t["seconds"])
+        f = price_family(t["model"])
+        if f and t["tokens"] and any(t["tokens"].values()) and t["seconds"]:
+            b = basis[f]
+            b["sessions"] += 1
+            b["seconds"] += t["seconds"]
+            add_tokens(b["tokens"], t["tokens"])
+    basis = {f: b for f, b in basis.items() if b["sessions"] >= ESTIMATE_MIN}
+    for t in tasks:
+        f = price_family(t["model"])
+        t["estimated"] = t["usd"] is None and t["tokens"] is None and f in basis and bool(t["seconds"])
         if t["estimated"]:
-            t["usd"] = rate[t["model"]] * t["seconds"]
+            b = basis[f]
+            t["usd"] = estimate_usd(t["model"], {k: v * t["seconds"] / b["seconds"] for k, v in b["tokens"].items()},
+                                    t["time"])
 
     def pr_role(n):
         if n in prinfo:
@@ -1437,7 +1454,10 @@ def cost(events, reports, prinfo, merged_prs):
             "unpriced": sum(1 for t in tasks if t["usd"] is None),
             "estimated": {"sessions": sum(1 for t in tasks if t["estimated"]),
                           "usd": round(sum(t["usd"] for t in tasks if t["estimated"]), 2),
-                          "usd_per_hour": {m: round(3600 * r, 2) for m, r in sorted(rate.items())}},
+                          "basis": {f: {"sessions": b["sessions"], "hours": round(b["seconds"] / 3600, 1),
+                                        "tokens_per_hour": {k: round(3600 * v / b["seconds"])
+                                                            for k, v in b["tokens"].items()}}
+                                    for f, b in sorted(basis.items())}},
             "tokens": sum_tokens(t["tokens"] for t in tasks),
             "by_role": dict(sorted(by_role.items(), key=lambda kv: -kv[1]["usd"])),
             "per_night": nights_out,
@@ -1540,9 +1560,10 @@ def money(x):
     return "–" if x is None else "$%.0f" % x if x >= 100 else "$%.2f" % x
 
 
-def cost_cell(usd, unpriced, estimated=0):
+def cost_cell(usd, unpriced, estimated):
     """A cost with its sessions of unknown cost (cut sessions, models without a rate): never shown as $0;
-    "≈" when it contains estimated sessions (cost()), with their number."""
+    "≈" when it contains estimated sessions (cost()), with their number. `estimated` has no default: a
+    caller cannot forget it."""
     est = " (≈, %d estimated)" % estimated if estimated else ""
     if not unpriced:
         return money(usd) + est
@@ -1779,9 +1800,11 @@ def html_fragment(d):
         kpis.append(("Lean paper issues", "%d paper" % pi_paper,
                      "%d formalisation · %d PRs tracked" % (pi_form, pi["prs"]["none"] + pi["prs"]["some"])))
     if c:
-        kpis.append(("Loop cost (API-eq.)", money(c["usd"]),
-                     "%d sessions · %sh%s" % (c["sessions"], hours(c["seconds"]),
-                                              " · +%d unpriced" % c["unpriced"] if c["unpriced"] else "")))
+        n_est = (c.get("estimated") or {}).get("sessions", 0)
+        kpis.append(("Loop cost (API-eq.)", ("≈ " if n_est else "") + money(c["usd"]),
+                     "%d sessions · %sh%s%s" % (c["sessions"], hours(c["seconds"]),
+                                                " · %d estimated" % n_est if n_est else "",
+                                                " · +%d unpriced" % c["unpriced"] if c["unpriced"] else "")))
     if ru:
         share_pct = "%d%%" % round(100 * ru["share_citing"]) if ru["share_citing"] is not None else "–"
         kpis.append(("Library reuse", share_pct + " citing",
@@ -1816,7 +1839,7 @@ def html_fragment(d):
         iscore = ('<a href="%s">%d/10</a>' % (e(ix["url"]), ix["score"])) if ix and ix.get("score") is not None else "–"
         prog = lean_progress(x["required"], x["covered"], x["results_proved"], percent=True)
         ms = ms_map.get(pid)
-        tot_cost = cost_cell(ms["usd_total"], ms["unpriced_total"]) if ms else "–"
+        tot_cost = cost_cell(ms["usd_total"], ms["unpriced_total"], ms.get("estimated_total", 0)) if ms else "–"
         link = '<a href="%s.pdf"><b>%s</b></a>' % (e(pid), e(pid))
         paper_rows.append([link, '<span class="wrap">%s%s</span>' % (e(title), kind_tag), origin_pill(orig),
                            iscore, level_pill(x["level"], x["status"]), prog, tot_cost])
@@ -1933,7 +1956,8 @@ def html_fragment(d):
                            [[pr_link(x["pr"]), e(x["paper"] or "–"), e(x["role"] or "?"), e(x["state"]),
                              fmt(x["fix_rounds"]), fmt(x["reviews"]), fmt(x["changes_requested"]),
                              fmt(x["rubric_reports"]), fmt(x["blocks"])]
-                            + ([cost_cell(lp[str(x["pr"])][k]["usd"], lp[str(x["pr"])][k]["unpriced"])
+                            + ([cost_cell(lp[str(x["pr"])][k]["usd"], lp[str(x["pr"])][k]["unpriced"],
+                                          lp[str(x["pr"])][k].get("estimated", 0))
                                 for k in ("writing", "reviews", "rubrics")]
                                if str(x["pr"]) in lp else ["–", "–", "–"])
                             for x in q["lean_prs"]], num=range(4, 12)))
@@ -1946,16 +1970,21 @@ def html_fragment(d):
         out.append("<p><b>%d sessions</b> (%s hours), <b>%s</b> at API-equivalent prices (sessions run on consumer "
                    "subscriptions; sessions without a reported cost or token count stay <em>unpriced</em>, never $0; "
                    "interactive sessions writing origin B/C papers are not counted here). %s%s</p>"
-                   % (c["sessions"], hours(c["seconds"]), cost_cell(c["usd"], c["unpriced"]),
-                      "Includes %s estimated for %d sessions recorded with neither cost nor tokens (Gemini before "
-                      "2026-12-01): their duration at the measured hourly cost of the same model (%s). "
+                   % (c["sessions"], hours(c["seconds"]),
+                      cost_cell(c["usd"], c["unpriced"], (c.get("estimated") or {}).get("sessions", 0)),
+                      "Of which ≈ %s for %d sessions recorded with neither cost nor tokens, estimated from their "
+                      "duration at the tokens per hour of the sessions of the same price family that recorded "
+                      "them (%s), at each session's date's rate. "
                       % (money(c["estimated"]["usd"]), c["estimated"]["sessions"],
-                         e(", ".join("%s %s/h" % (m, money(r)) for m, r in c["estimated"]["usd_per_hour"].items())))
+                         e(", ".join("%s: %d sessions, %s h" % (f, b["sessions"], fmt(b["hours"]))
+                                     for f, b in c["estimated"]["basis"].items())))
                       if (c.get("estimated") or {}).get("sessions") else "",
                       "About %s per point of Claude weekly usage." % money(c["usd_per_weekly_point"])
                       if c["usd_per_weekly_point"] else ""))
         st = c["by_stage"]
-        stage_items = [(k, v["usd"], "(%d sess.)" % v["sessions"]) for k, v in st.items() if v["usd"]]
+        stage_items = [(k, v["usd"], "(%d sess.%s)" % (v["sessions"], ", ≈ %d estimated" % v["estimated"]
+                                                         if v["estimated"] else ""))
+                       for k, v in st.items() if v["usd"]]
         stage_items.sort(key=lambda t: -t[1])
         out.append('<div id="stages">' + svg_hbar(
             stage_items, "API-equivalent cost by pipeline stage",
@@ -1967,7 +1996,8 @@ def html_fragment(d):
             pricing_note = ", ".join(
                 "%s ($%.2f / $%.3g / $%.2f per 1M in / cached / out)" % (pr, sched[0][1][0], sched[0][1][1], sched[0][1][2])
                 for pr, sched in API_PRICING)
-            out.append("<h3>Models</h3><p>Gemini costs are estimated from recorded transcript tokens using dated "
+            out.append("<h3>Models</h3><p>Gemini costs are computed from recorded transcript tokens (sessions "
+                       "that recorded none: estimated, ≈, see above) using dated "
                        "Google AI Studio / Vertex AI Paid Tier rates (current as of %s: %s).</p>"
                        % (e(API_PRICING_DATE), e(pricing_note)))
             out.append(table(["Model", "Sessions", "Hours", "Cost (API-eq.)", "Tokens: in (cached) / out"],
@@ -1987,15 +2017,19 @@ def html_fragment(d):
         c_det.append("<h3>Per paper (acceptance &amp; Lean verification milestones)</h3>")
         c_det.append(table(["Paper", "Accepted", "To acceptance", "Lean-verified", "To verification", "Total", "Sessions"],
                            [[e(k), e((v["accepted_at"] or "–")[:10]),
-                             cost_cell(v["usd_to_acceptance"], v["unpriced_to_acceptance"]),
+                             cost_cell(v["usd_to_acceptance"], v["unpriced_to_acceptance"],
+                                       v.get("estimated_to_acceptance") or 0),
                              e((v["verified_at"] or "–")[:10]),
-                             cost_cell(v["usd_to_verification"], v["unpriced_to_verification"]),
+                             cost_cell(v["usd_to_verification"], v["unpriced_to_verification"],
+                                       v.get("estimated_to_verification") or 0),
                              cost_cell(v["usd_total"], v["unpriced_total"], v.get("estimated_total", 0)),
                              fmt(v["sessions"])] for k, v in ms.items()], num=(2, 4, 5, 6)))
         c_det.append("<h3>Per paper (writing vs reviews vs rubrics)</h3>")
         c_det.append(table(["Paper", "Writing", "Reviews", "Rubrics", "Total", "Sessions"],
-                           [[e(k)] + [cost_cell(v[x]["usd"], v[x]["unpriced"]) for x in ("writing", "reviews", "rubrics")]
-                            + [cost_cell(sum(v[x]["usd"] for x in v), sum(v[x]["unpriced"] for x in v)),
+                           [[e(k)] + [cost_cell(v[x]["usd"], v[x]["unpriced"], v[x]["estimated"])
+                                      for x in ("writing", "reviews", "rubrics")]
+                            + [cost_cell(sum(v[x]["usd"] for x in v), sum(v[x]["unpriced"] for x in v),
+                                         sum(v[x]["estimated"] for x in v)),
                                fmt(sum(v[x]["sessions"] for x in v))]
                             for k, v in c["per_paper"].items()], num=(1, 2, 3, 4, 5)))
         top_n = max([n["usd"] for n in c["per_night"].values()], default=0)
@@ -2087,7 +2121,7 @@ def html_more(d):
                  "<h3>Agents by role</h3>",
                  table(["Role", "Pull requests opened", "merged", "Sessions", "Hours", "Cost"],
                        [[e(n), fmt(v["prs_opened"]), fmt(v["prs_merged"]), fmt(v.get("sessions")), fmt(v.get("hours")),
-                         cost_cell(v.get("usd"), v.get("unpriced", 0)) if "usd" in v else "–"]
+                         cost_cell(v.get("usd"), v.get("unpriced", 0), v.get("estimated", 0)) if "usd" in v else "–"]
                         for n, v in k["agents_by_role"].items()], num=(1, 2, 3, 4, 5))]
         out.append(fold("Contributors (humans & agent roles)", "".join(parts), id_attr="contributors"))
     ef = d.get("efficiency")

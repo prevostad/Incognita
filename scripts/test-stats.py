@@ -20,6 +20,14 @@ os.environ.pop("INCOGNITA_REPORT_ISSUE", None)
 fails = 0
 
 
+def calls_fail(f):
+    try:
+        f()
+    except TypeError:
+        return True
+    return False
+
+
 def ok(name, cond):
     global fails
     print(("ok   " if cond else "FAIL ") + name)
@@ -396,11 +404,12 @@ with tempfile.TemporaryDirectory() as t:
            "ok pr #9 (turns 1, 300s, $?, model gemini-4-carbon)", "events")
     ec = S.cost(pr5 + [old, unk], [], {}, {})
     per_s = 0.3 / 100   # 100000 uncached input tokens of Neon at $3 per 1M, in 100 s
-    ok("estimate: an old Gemini session gets its model's measured cost per second, flagged",
+    ok("estimate: an old Gemini session gets its price family's tokens per second, priced, flagged",
        abs(ec["usd"] - round(S.ESTIMATE_MIN * 0.3 + 300 * per_s, 2)) < 1e-9
        and ec["unpriced"] == 1 and ec["estimated"]["sessions"] == 1
        and abs(ec["estimated"]["usd"] - round(300 * per_s, 2)) < 1e-9
-       and ec["estimated"]["usd_per_hour"] == {"gemini-4-neon": round(3600 * per_s, 2)}
+       and ec["estimated"]["basis"] == {"gemini-4-neon": {"sessions": S.ESTIMATE_MIN, "hours": round(S.ESTIMATE_MIN * 100 / 3600, 1),
+                                                          "tokens_per_hour": {"in": 3600000, "cached": 0, "out": 0}}}
        and ec["by_model"]["gemini-4-neon"]["estimated"] == 1 and ec["by_role"]["prove"]["estimated"] == 1
        and ec["per_night"]["2026-11-30"]["estimated"] == 1 and ec["per_night"]["2026-11-30"]["unpriced"] == 1
        and ec["by_model"]["gemini-4-carbon"]["unpriced"] == 1 and ec["by_model"]["gemini-4-carbon"]["estimated"] == 0)
@@ -414,11 +423,22 @@ with tempfile.TemporaryDirectory() as t:
                    [], {}, {})
     ok("estimate: never for a model without an API price (a Claude session without a report)",
        nogem["unpriced"] == 1 and nogem["estimated"]["sessions"] == 0)
-    ok("estimate: the cell marks estimated costs", S.cost_cell(1.5, 0, 1) == "$1.50 (≈, 1 estimated)"
-       and S.cost_cell(150, 2, 3) == "$150 (≈, 3 estimated) + 2 unpriced")
+    hi = [("2026-12-02", "2026-12-02 1%d:00:00" % i, "task", "review-pr", "7",
+           "ok verdict approve https://x (turns 3, 100s, $?, model gemini-4-carbon-high, tokens in 100000 cached 0 out 0)",
+           "events") for i in range(S.ESTIMATE_MIN)]
+    oldc = ("2026-11-30", "2026-11-30 18:00:00", "task", "prove", "P001-a",
+            "ok pr #9 (turns 1, 100s, $?, model gemini-4-carbon)", "events")
+    dc = S.cost(hi + [oldc], [], {}, {})
+    ok("estimate: priced at the session's own date (Carbon doubled on 2026-12-01), from its family's tokens",
+       abs(dc["estimated"]["usd"] - 0.2) < 1e-9 and abs(dc["usd"] - round(S.ESTIMATE_MIN * 0.4 + 0.2, 2)) < 1e-9
+       and dc["by_model"]["gemini-4-carbon"]["estimated"] == 1)
+    ok("estimate: the cell marks estimated costs, and cannot be called without saying how many",
+       S.cost_cell(1.5, 0, 1) == "$1.50 (≈, 1 estimated)"
+       and S.cost_cell(150, 2, 3) == "$150 (≈, 3 estimated) + 2 unpriced"
+       and calls_fail(lambda: S.cost_cell(1.5, 0)))
     ok("agy: the cell never shows an unknown cost as $0",
-       S.cost_cell(0, 3) == "unpriced (3)" and S.cost_cell(1.5, 1) == "$1.50 + 1 unpriced" and S.cost_cell(2, 0) == "$2.00"
-       and S.cost_cell(None, None) == "–" and S.tokens_cell(gc["by_model"]["gemini-4-neon-high"]["tokens"]) == "0.27M (+1.16M cached) / 0.02M")
+       S.cost_cell(0, 3, 0) == "unpriced (3)" and S.cost_cell(1.5, 1, 0) == "$1.50 + 1 unpriced" and S.cost_cell(2, 0, 0) == "$2.00"
+       and S.cost_cell(None, None, 0) == "–" and S.tokens_cell(gc["by_model"]["gemini-4-neon-high"]["tokens"]) == "0.27M (+1.16M cached) / 0.02M")
     log = os.path.join(t, "night.log")
     write(log, "2026-11-16 20:00:00 == session: write-paper BB, model opus, 14000s\n"
                "2026-11-16 21:30:00 == session: referee-scope 1, model sonnet, 3600s, PR #1 head abc\n")
@@ -468,6 +488,24 @@ with tempfile.TemporaryDirectory() as t:
     ok("directions: total, open, taken, done, dropped",
        d["directions"] == {"BB": {"total": 4, "open": 1, "taken": 1, "done": 1, "dropped": 1}})
     frag = S.html_fragment(d)
+    # 2026-12-09: on the page, every cost that contains an estimated session says so.
+    import copy
+    de = copy.deepcopy(d)
+    gm = ("ok verdict approve https://x (turns 3, 100s, $?, model gemini-4-neon, tokens in 100000 cached 0 out 0)")
+    ce = S.cost([("2026-12-02", "2026-12-02 1%d:00:00" % i, "task", "review-pr", "7", gm, "events")
+                 for i in range(S.ESTIMATE_MIN)]
+                + [("2026-11-30", "2026-11-30 18:00:00", "task", "prove", "P001-alpha",
+                    "ok pr #9 (turns 1, 300s, $?, model gemini-4-neon)", "events")], [], {}, {})
+    te = ce.pop("_tasks")
+    ce["milestones"] = S.milestones(de["production"], de["formalisation"], te)
+    de["cost"] = ce
+    de["contributors"] = S.contributors([], de["formalisation"], te, ce["by_role"])
+    de["contributors"]["models"] = ce["by_model"]
+    fe, me = S.html_fragment(de), S.html_more(de)
+    ok("estimate: the page marks every cost with an estimate (headline, stage, model, role, night, paper, more)",
+       "≈ $" in fe and "1 estimated" in fe and "≈ 1 estimated" in fe
+       and fe.count("(≈, 1 estimated)") >= 5 and "(≈, 1 estimated)" in me
+       and "Of which ≈" in fe)
     ok("html: every section", all('id="%s"' % x in frag for x in (
         "production", "quality", "formalisation", "cost", "stages", "contributors", "interest", "lean",
         "efficiency", "literature", "reuse", "details")))
