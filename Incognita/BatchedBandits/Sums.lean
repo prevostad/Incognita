@@ -145,7 +145,7 @@ lemma sum_Icc_mul_exp_neg_le {ρ : ℝ} (hρ : 0 < ρ) (M : ℕ) :
   have hq0 : 0 < q := Real.exp_pos _
   have hq1 : q < 1 := Real.exp_lt_one_iff.mpr (by linarith)
   have hpow : ∀ n : ℕ, Real.exp (-(ρ * n)) = q ^ n := fun n ↦ by
-    rw [hq, ← Real.exp_nat_mul]
+    rw [hq, ← Real.exp_natCast_mul]
     ring_nf
   simp_rw [hpow]
   have hnorm : ‖q‖ < 1 := by rw [Real.norm_of_nonneg hq0.le]; exact hq1

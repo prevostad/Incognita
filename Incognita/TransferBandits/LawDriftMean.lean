@@ -180,7 +180,7 @@ lemma vecKs_ne_top {b : ℝ} {y₁ : S} (hy₁ : (y₁ : ℝ) = b) {r : S → �
 
 lemma nonempty_of_vecKs_ne_top {r : S → ℝ} {ℓ : ℝ} (h : vecKs S r ℓ ≠ ∞) :
     {q ∈ probVecs S | ℓ ≤ vecMean q}.Nonempty :=
-  Set.nonempty_iff_ne_empty.2 fun he ↦ h (by rw [vecKs, he]; simp)
+  Set.ne_empty_iff_nonempty.1 fun he ↦ h (by rw [vecKs, he]; simp)
 
 lemma mul_biInf_of_nonempty {ι : Type*} {s : Set ι} (hs : s.Nonempty) {a : ℝ≥0∞} (ha : a ≠ ∞)
     (f : ι → ℝ≥0∞) : a * ⨅ i ∈ s, f i = ⨅ i ∈ s, a * f i := by

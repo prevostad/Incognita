@@ -121,7 +121,7 @@ lemma exists_dualGrid_le_sum_log {n : ℕ} (hn : 1 ≤ n) {y : ℕ → ℝ}
     have hpow : τ ^ kn ≤ Real.exp (-(kn / (2 * n))) := by
       calc τ ^ kn ≤ Real.exp (-(1 / (2 * n))) ^ kn := pow_le_pow_left₀ hτ0.le hτexp kn
         _ = Real.exp (-(kn / (2 * n))) := by
-            rw [← Real.exp_nat_mul]
+            rw [← Real.exp_natCast_mul]
             congr 1
             ring
     have hkn' : Real.log (n / (1 - r)) ≤ kn / (2 * n) := by

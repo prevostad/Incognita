@@ -387,7 +387,7 @@ lemma sum_block_starts_le {β C c : ℝ} (hβ : 0 < β) (hC : 0 ≤ C) (hc : 0 <
         exact (show (m : ℝ) ≤ (2 : ℝ) ^ m by
           exact_mod_cast (Nat.lt_two_pow_self (n := m)).le).trans h2m
     have hqm : Real.exp (-(c / 2 * s)) ≤ q ^ m := by
-      rw [← Real.exp_nat_mul, Real.exp_le_exp]; nlinarith
+      rw [← Real.exp_natCast_mul, Real.exp_le_exp]; nlinarith
     have hsplit : Real.exp (-(c * s)) = Real.exp (-(c / 2 * s)) * Real.exp (-(c / 2 * s)) := by
       rw [← Real.exp_add]; ring_nf
     calc (g.netSize β (α m + 4) : ℝ) * (C * Real.exp (-(c * s)))

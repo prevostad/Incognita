@@ -160,7 +160,7 @@ variable (α) [DecidableEq α]
 
 /-- The allocation that gives all the time to the arm `k₀`: `τ(t) = t e_{k₀}`. -/
 noncomputable def singleArm (k₀ : α) : C(I, α → ℝ) :=
-  ⟨fun t ↦ Pi.single k₀ (t : ℝ), (continuous_single k₀).comp continuous_subtype_val⟩
+  ⟨fun t ↦ Pi.single k₀ (t : ℝ), (continuous_single k₀).comp continuous_subtypeVal⟩
 
 /-- **Witness**: `t ↦ t e_{k₀}` is an allocation. -/
 lemma singleArm_mem_allocations (k₀ : α) : singleArm α k₀ ∈ allocations α := by

@@ -50,7 +50,7 @@ lemma mul_ofReal_max_neg_log_le {r : ℝ≥0∞} (hr : r ≠ ∞) :
 /-- The positive and negative parts of a real number add up to its norm in `[0, ∞]`. -/
 lemma ofReal_max_add_ofReal_max_neg (y : ℝ) :
     ENNReal.ofReal (max y 0) + ENNReal.ofReal (max (-y) 0) = ‖y‖ₑ := by
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_add (le_max_right _ _) (le_max_right _ _)]
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_add (le_max_right _ _) (le_max_right _ _)]
   congr 1
   rcases le_total y 0 with h | h
   · rw [max_eq_right h, max_eq_left (neg_nonneg.mpr h), abs_of_nonpos h, zero_add]

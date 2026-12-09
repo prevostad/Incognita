@@ -143,7 +143,7 @@ lemma integrable_and_setIntegral_stoppedValue_eq
     tendsto_integral_of_L1 (fun ω ↦ N (ρ ω) ω) hint.integrableOn.aestronglyMeasurable
       (Eventually.of_forall fun n ↦ (memLp_one_iff_integrable.1 (hui.memLp n)).integrableOn)
       (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hL1 (fun _ ↦ bot_le) fun n ↦
-        lintegral_enorm_le_eLpNorm_one.trans (eLpNorm_mono_measure _ Measure.restrict_le_self))
+        lintegral_eNorm_le_eLpNorm_one.trans (eLpNorm_mono_measure _ Measure.restrict_le_self))
   have hconst : ∀ n, ∫ ω in A, N (rUp n (ρ ω)) ω ∂Q = ∫ ω in A, N 1 ω ∂Q := fun n ↦ by
     have hAn := hρ.measurableSpace_mono (hρn_stop n)
       (fun ω ↦ WithTop.coe_le_coe.2 (hrUp_ge n (ρ ω))) A hA
@@ -295,7 +295,7 @@ lemma exists_next_stoppingTime (h : α → ℝ) (t : I) {δ : ℝ} (hδ : 0 < δ
         (isClosed_le continuous_const (hcA (τ ω) ω)))))
   have hS_ne : ∀ ω, (S ω).Nonempty := fun ω ↦ ⟨t, hτt ω, le_rfl, Or.inl rfl⟩
   have hS_img_closed : ∀ ω, IsClosed ((Subtype.val : I → ℝ) '' S ω) := fun ω ↦
-    ((hS_closed ω).isCompact.image continuous_subtype_val).isClosed
+    ((hS_closed ω).isCompact.image continuous_subtypeVal).isClosed
   have hS_img_bdd : ∀ ω, BddBelow ((Subtype.val : I → ℝ) '' S ω) := fun ω ↦
     ⟨0, by rintro _ ⟨s, _, rfl⟩; exact s.property.1⟩
   let τ' : Omega α → I := fun ω ↦

@@ -174,7 +174,7 @@ theorem pseudo_observation {G : MeasureTheory.Measure ℝ}
   have hint : ∀ f : ℝ → ℝ, Integrable f G → ∫ x, f x ∂Gt = a * ∫ x, f x ∂G + b * f 0 := by
     intro f hf
     rw [hGt, integral_add_measure (hf.smul_measure ENNReal.ofReal_ne_top)
-      ((integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top),
+      ((integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top),
       integral_smul_measure, integral_smul_measure, integral_dirac,
       ENNReal.toReal_ofReal (by linarith), ENNReal.toReal_ofReal hb0, smul_eq_mul,
       smul_eq_mul]

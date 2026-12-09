@@ -160,7 +160,7 @@ def obsFrom (y : α → C(ℝ≥0, ℝ)) (q : ℕ → α → ℝ) (n : ℕ) : C(
     have h := π.continuous_allocFrom q n
     refine continuous_pi fun k ↦ (y k).continuous.comp ?_
     exact continuous_real_toNNReal.comp
-      ((continuous_apply k).comp (h.comp continuous_subtype_val))⟩
+      ((continuous_apply k).comp (h.comp continuous_subtypeVal))⟩
 
 /-- The proportions `p_0, …, p_{n-1}` of the first `n` cells (and `0` after them), by the paper's
 recursion: `p_i = F_i(u, X stopped at t_i)`, where `X` stopped at `t_i` is the observed path of
@@ -179,7 +179,7 @@ def props (u : ℝ) (y : α → C(ℝ≥0, ℝ)) : ℕ → α → ℝ := π.prop
 Definition `def:g-pol`(a)]: `τ(0) = 0` and `τ(t) = τ(t_i) + (t - t_i) p_i` on `[t_i, t_{i+1}]`. -/
 def alloc (u : ℝ) (y : α → C(ℝ≥0, ℝ)) : C(I, α → ℝ) :=
   ⟨fun s ↦ π.allocFrom (π.props u y) π.grid.m s,
-    (π.continuous_allocFrom _ _).comp continuous_subtype_val⟩
+    (π.continuous_allocFrom _ _).comp continuous_subtypeVal⟩
 
 /-- The **observed path** `X_k(t) = y_k(τ_k(t))` of the policy [INC-P001, Definition
 `def:g-pol`(a)]. -/
@@ -241,7 +241,7 @@ noncomputable def scaledDriftPath {α : Type*} (h b : α → ℝ) (y : α → C(
   ⟨fun s k ↦ b k * h k * s + √(b k) * y k ⟨s, s.property.1⟩, by
     refine continuous_pi fun k ↦ ?_
     have : Continuous fun s : I ↦ (⟨s, s.property.1⟩ : ℝ≥0) := by fun_prop
-    exact (continuous_const.mul continuous_subtype_val).add
+    exact (continuous_const.mul continuous_subtypeVal).add
       (continuous_const.mul ((y k).continuous.comp this))⟩
 
 end Incognita.StochasticBandits.LimitGame

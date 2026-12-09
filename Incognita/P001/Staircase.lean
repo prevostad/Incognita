@@ -297,7 +297,7 @@ theorem staircase_properties
   have hc := staircase_continuousOn a hL hL0
   refine ⟨hc, fun k ↦ staircase_monotoneOn a hL hL0 k, fun t ht ↦ sum_staircase a hL hL0 ht,
     ⟨⟨fun t ↦ Incognita.StochasticBandits.LimitGame.staircase a ℓ t,
-      hc.comp_continuous continuous_subtype_val fun t ↦ t.property.1⟩,
+      hc.comp_continuous continuous_subtypeVal fun t ↦ t.property.1⟩,
       ⟨fun k s t hst ↦ staircase_monotoneOn a hL hL0 k s.property.1 t.property.1 hst, ?_,
         fun t ↦ sum_staircase a hL hL0 t.property.1⟩, fun t ↦ rfl⟩, fun ℓ' hℓ' t ht ↦ ?_⟩
   · ext k

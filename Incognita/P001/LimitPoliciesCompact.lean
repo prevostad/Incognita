@@ -104,7 +104,7 @@ lemma measure_exists_le_mul_coord_sub_le {Q : Measure (Omega α)} (hQ : IsLimitP
     simpa using lintegral_exp_coord_increment hQ k θ (hs (Nat.zero_le i)) MeasurableSet.univ
   have hint : ∀ i, Integrable (Z i) Q := fun i ↦ by
     refine ⟨((hZm i).mono ((filtration α).le _) le_rfl).aestronglyMeasurable, ?_⟩
-    simp only [HasFiniteIntegral, Real.enorm_eq_ofReal (Real.exp_pos _).le, Z]
+    simp only [HasFiniteIntegral, Real.eNorm_eq_ofReal (Real.exp_pos _).le, Z]
     simp only [Z] at hlint
     rw [hlint i]
     exact ENNReal.one_lt_top

@@ -528,8 +528,8 @@ lemma wald_integral_of_wald_lintegral [Fintype α] (hK : 2 ≤ Fintype.card α)
   have hint : ∀ χ : ℝ → ℝ, Measurable χ → Integrable χ (ν' k) →
       Integrable (fun ω ↦ ∑ j ∈ Finset.range (N ω k), χ (ω.2 k j)) (sourceMeasure ν') :=
     fun χ hχm hχ ↦ ⟨(measurable_sum_range_sizeRule hN.measurable k hχm).aestronglyMeasurable,
-      (lintegral_mono fun ω ↦ enorm_sum_le _ _).trans_lt
-        (by rw [hW hχm.enorm]; exact ENNReal.mul_lt_top hfin hχ.2)⟩
+      (lintegral_mono fun ω ↦ eNorm_sum_le _ _).trans_lt
+        (by rw [hW hχm.eNorm]; exact ENNReal.mul_lt_top hfin hχ.2)⟩
   -- The identity for a measurable, nonnegative, integrable function.
   have hpart : ∀ χ : ℝ → ℝ, Measurable χ → (∀ x, 0 ≤ χ x) →
       ∫ ω, ∑ j ∈ Finset.range (N ω k), χ (ω.2 k j) ∂(sourceMeasure ν') =
