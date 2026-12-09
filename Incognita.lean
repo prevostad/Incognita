@@ -71,6 +71,7 @@ public import Incognita.P000.Counts
 public import Incognita.P000.Decomposition
 public import Incognita.P000.Deviations
 public import Incognita.P000.GoodBatch
+public import Incognita.P000.GoodHigh
 public import Incognita.P000.Grid
 public import Incognita.P000.InfoModel
 public import Incognita.P000.KInf
