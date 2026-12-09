@@ -184,7 +184,8 @@ jobs:
         id: lake-cache
         if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
-          du -sh .lake/cache .lake/cache/outputs/* 2>/dev/null || true
+          du -sh .lake/cache/outputs/* .lake/cache/artifacts 2>/dev/null || true   # per package (du counts a directory once)
+          du -sh .lake/cache 2>/dev/null || true
           if [ -n "$(ls -A .lake/cache/outputs/Incognita 2>/dev/null)" ]; then
             echo "filled=true" >> "$GITHUB_OUTPUT"
           else
