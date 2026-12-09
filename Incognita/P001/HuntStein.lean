@@ -138,6 +138,10 @@ lemma abs_integral_translate_average_sub_le {Q : Measure (Omega α)} (hQ : IsLim
 
 end Average
 
+-- The frozen statement's `⨆` in `ℝ≥0∞` is elaborated without Mathlib's
+-- `CompleteLattice.toCompletePartialOrder` (not imported there): erased here too, so that the
+-- `SupSet` instance, hence the type, is the same term.
+attribute [-instance] CompleteLattice.toCompletePartialOrder in
 /-- [INC-P001, Lemma `lem:g-avg`] Let `Q` be a limit policy, `V := sup_h r(Q, h) ∈ [0, ∞]` and,
 for `C > 0`, `Q̄_C := (2C)⁻¹ ∫_{-C}^{C} 𝒯_c Q dc`. Then `Q̄_C` is a limit policy and
 `r(Q̄_C, h) = (2C)⁻¹ ∫_{-C}^{C} r(Q, h - c𝟙) dc ≤ V`. Moreover `(Q̄_C)_{C > 0}` has weak limit

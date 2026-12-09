@@ -91,6 +91,10 @@ lemma iInf_isLimitPolicy_eq (g : Measure (Omega α) → ℝ≥0∞) :
 
 end Minimax
 
+-- The frozen statement's `⨆` in `ℝ≥0∞` is elaborated without Mathlib's
+-- `CompleteLattice.toCompletePartialOrder` (not imported there): erased here too, so that the
+-- `SupSet` instance, hence the type, is the same term.
+attribute [-instance] CompleteLattice.toCompletePartialOrder in
 /-- [INC-P001, Proposition `prop:four`(a)] For every `K ≥ 2`, `V_K` is the supremum of the Bayes
 values `B_K(Π)` over the finitely supported priors `Π` on `ℝ^K`, in `[0, ∞]`. By Sion's minimax
 theorem, as in the paper, with the spaces of the module docstring. -/
