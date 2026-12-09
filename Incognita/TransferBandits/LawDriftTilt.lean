@@ -232,7 +232,8 @@ private lemma exists_tilt_root (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {b 
       fun y _ t ht ↦ tilt_weight_pos ht.1 (by nlinarith [ht.2]) (hSb y y.property)
         (Or.inr (by nlinarith [ht.2]))
     have hterm : ∀ y : S, -ρ y ≤ ρ y * ((y : ℝ) - ℓ) / (1 - t₁ * ((y : ℝ) - ℓ)) := fun y ↦ by
-      have hw := tilt_weight_pos (ℓ := ℓ) ht₁0.le (by linarith) (hSb y y.property) (Or.inr (by linarith))
+      have hw :=
+        tilt_weight_pos (ℓ := ℓ) ht₁0.le (by linarith) (hSb y y.property) (Or.inr (by linarith))
       rw [le_div_iff₀ hw]
       have hy0 := (hS y y.property).1
       rcases le_or_gt ℓ y with hy | hy

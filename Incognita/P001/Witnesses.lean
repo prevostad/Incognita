@@ -860,7 +860,8 @@ private lemma twoDimBrownian_props {ℱ : Filtration ℝ≥0 mΩ₁} {W : ℝ≥
   · intro s t hst
     have hle : (⟨s, s.property.1⟩ : ℝ≥0) ≤ ⟨t, t.property.1⟩ := hst
     have hind := indep_prod_of_indep
-      (MeasurableSpace.comap (W ⟨t, t.property.1⟩ - W ⟨s, s.property.1⟩) inferInstance) (ℱ ⟨s, s.property.1⟩)
+      (MeasurableSpace.comap (W ⟨t, t.property.1⟩ - W ⟨s, s.property.1⟩) inferInstance)
+      (ℱ ⟨s, s.property.1⟩)
       ((hW.measurable _).sub (hW.measurable _)).comap_le (ℱ.le _) (hW.indep_sub hle)
     refine indep_of_indep_of_le_left hind ?_
     let mΔ := MeasurableSpace.comap (W ⟨t, t.property.1⟩ - W ⟨s, s.property.1⟩) inferInstance

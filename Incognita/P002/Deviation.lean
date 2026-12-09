@@ -102,8 +102,8 @@ theorem deviation
           (vecKL_mix_le_mul r p hθ0.le hθ1)
         · rw [vecMean_smul_add_smul]
           have hmp : vecMean p ≤ 1 :=
-            (Finset.sum_le_sum fun y _ ↦ mul_le_of_le_one_right (hp.1 y) (hS y y.property).2).trans_eq
-              hp.2
+            (Finset.sum_le_sum fun y _ ↦
+              mul_le_of_le_one_right (hp.1 y) (hS y y.property).2).trans_eq hp.2
           nlinarith [vecMean_nonneg hS hp, vecMean_nonneg hS hr, min_le_left ε ϱ]
         · have he : (1 - θ) • p + θ • r = (1 - (1 - θ)) • r + (1 - θ) • p := by
             rw [sub_sub_cancel, add_comm]

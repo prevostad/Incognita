@@ -252,7 +252,8 @@ theorem isLimitPolicy_singleArmPolicy (hW : IsFilteredPreBrownianReal ℱ W P)
     measurableSet_preimage_of_coord (fun r hr ↦ measurable_coord_singleArmMap hW hcont k₀ hr) hA
   have hst' : ∀ s t : I, s ≤ t → (s : ℝ).toNNReal ≤ (t : ℝ).toNNReal :=
     fun s t hst ↦ Real.toNNReal_le_toNNReal hst
-  have hcoe : ∀ t : I, (((t : ℝ).toNNReal : ℝ≥0) : ℝ) = t := fun t ↦ Real.coe_toNNReal _ t.property.1
+  have hcoe : ∀ t : I, (((t : ℝ).toNNReal : ℝ≥0) : ℝ) = t :=
+    fun t ↦ Real.coe_toNNReal _ t.property.1
   refine ⟨by unfold singleArmPolicy; infer_instance, ?_, fun k ↦ ?_, fun k j ↦ ?_⟩
   · refine (ae_map_iff hΦ.aemeasurable (measurableSet_setOf_mem_allocations α)).2
       (ae_of_all _ fun ω ↦ ⟨?_, singleArm_mem_allocations α k₀⟩)

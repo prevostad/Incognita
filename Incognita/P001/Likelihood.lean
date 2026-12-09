@@ -137,7 +137,8 @@ lemma integrable_and_setIntegral_stoppedValue_eq
   have hL1 : Tendsto (fun n ↦ eLpNorm ((fun ω ↦ N (rUp n (ρ ω)) ω) - (fun ω ↦ N (ρ ω) ω)) 1 Q)
       atTop (𝓝 0) :=
     tendsto_Lp_finite_of_tendsto_ae le_rfl ENNReal.one_ne_top
-      (fun n ↦ hui.aestronglyMeasurable n) (memLp_one_iff_integrable.2 hint) hui.unifIntegrable htend
+      (fun n ↦ hui.aestronglyMeasurable n) (memLp_one_iff_integrable.2 hint) hui.unifIntegrable
+      htend
   have hint_tend : Tendsto (fun n ↦ ∫ ω in A, N (rUp n (ρ ω)) ω ∂Q) atTop
       (𝓝 (∫ ω in A, N (ρ ω) ω ∂Q)) :=
     tendsto_integral_of_L1 (fun ω ↦ N (ρ ω) ω) hint.integrableOn.aestronglyMeasurable
@@ -321,7 +322,8 @@ lemma exists_next_stoppingTime (h : α → ℝ) (t : I) {δ : ℝ} (hδ : 0 < δ
         set η := min (ε / 2) (((τ' ω : ℝ) - τ ω) / 2)
         have hη0 : 0 < η := lt_min (by positivity) (by linarith)
         have hηr : η ≤ ((τ' ω : ℝ) - τ ω) / 2 := min_le_right _ _
-        let s : I := ⟨(τ' ω : ℝ) - η, ⟨by linarith [(τ ω).property.1], by linarith [(τ' ω).property.2]⟩⟩
+        let s : I :=
+          ⟨(τ' ω : ℝ) - η, ⟨by linarith [(τ ω).property.1], by linarith [(τ' ω).property.2]⟩⟩
         have hs_dist : dist s (τ' ω) < ε := by
           rw [Subtype.dist_eq, Real.dist_eq, show (s : ℝ) - (τ' ω : ℝ) = -η by simp [s],
             abs_neg, abs_of_pos hη0]
@@ -488,7 +490,8 @@ lemma exists_hittingTime_seq (h : α → ℝ) {u t : I} (hut : u ≤ t) {δ : �
   have hbdd : BddAbove (Set.range fun m ↦ ((seq m).val ω : ℝ)) :=
     ⟨1, by rintro _ ⟨m, rfl⟩; exact ((seq m).val ω).property.2⟩
   let L : I := ⟨⨆ m, ((seq m).val ω : ℝ),
-    ⟨((seq 0).val ω).property.1.trans (le_ciSup hbdd 0), ciSup_le fun m ↦ ((seq m).val ω).property.2⟩⟩
+    ⟨((seq 0).val ω).property.1.trans (le_ciSup hbdd 0),
+      ciSup_le fun m ↦ ((seq m).val ω).property.2⟩⟩
   have htend : Tendsto (fun m ↦ (seq m).val ω) atTop (𝓝 L) :=
     tendsto_subtype_rng.2 (tendsto_atTop_ciSup
       (monotone_nat_of_le_succ fun m ↦ hnext_le (seq m) ω) hbdd)
