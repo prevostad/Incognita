@@ -79,6 +79,9 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:fewC | frozen | Incognita.Statements.P000.few_observations_xone | both inclusions, for every optimal arm $a^\star$ (modelling decision 20) |
 | lem:logcountC | frozen | Incognita.Statements.P000.log_count_xone | for every arm $c$ (modelling decision 20) |
 | lem:optW | frozen | Incognita.Statements.P000.opt_well_sampled_xone | the three points, with the four conditions on $U_{j-1}$, the unused $t_{j-1}\ge KU_{j-1}$ included (modelling decision 20) |
+| lem:pullsC | frozen | Incognita.Statements.P000.pulls_xone | (i)–(iii), for every outcome of the stacks and every run of HY on it, with the assumptions of `lem:optW`; the classes $\mathcal G_j$, $\mathcal O_j$ and the verdicts written inline (modelling decision 21) |
+| lem:controlC | frozen | Incognita.Statements.P000.control_xone | (a)–(d) on independent stacks; (d) as $C_\varepsilon\sum_n n\,\mathbb P(\cdot)$ (modelling decision 21) |
+| lem:KCtail | frozen | Incognita.Statements.P000.divergence_tail_xone | $\mathsf{KC}_\ell^c$ as `EvA.lowDiv ∪ EvA.highDiv`; $\ell\ge\ell_4(\varepsilon)$ unfolded into the conditions (a)–(f) of `def:amb` (modelling decision 21) |
 | cite:honda2010asymptotically-primal | cited | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf | both directions, proved for every law on $[0,1]$ (see `lem:primal`, `flem:primal`), as the equality `dInf_unitLaws_eq_iSup_dual` and in the form: the dual formula is at most the primal one, and has $\varepsilon$-optimal $\lambda$ against it |
 | cite:garivier2019explore-dataprocessing | cited | (added by prove) | check first what LMLExplore's `InstanceDependentLowerBound` and `LaiRobbins` provide (roadmap, item F1) |
 | lem:primal | lemma | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf, Incognita.BatchedBandits.exists_isMaxOn_dual, Incognita.BatchedBandits.dual_variation, Incognita.BatchedBandits.exists_unitLaws_integral_id_eq_klDiv_le | the direction "primal $\le$ dual" for every law $P$ on $[0,1]$ and $\mu\in[0,1)$: every $\varepsilon>0$ has some $\lambda\in[0,\frac1{1-\mu})$ with $\E_P[\log(1-\lambda(X-\mu))]>\Kinf(P,\mu)-\varepsilon$ (`formalisation.tex`, `flem:primal`); the other direction, $\E_P[\log(1-\lambda(X-\mu))]\le\Kinf(P,\mu)$ for every $\lambda\ge0$ with $\lambda(1-\mu)<1$ (`ofReal_dual_le_dInf`, every level $\mu$); together: the primal $\Kinf$ of the frozen statements is the supremum of the dual formula (`dInf_unitLaws_eq_iSup_dual`) |
@@ -174,7 +177,9 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 The satisfiability witnesses are in `Incognita/P000/Witnesses.lean`
 (`Incognita.P000.<name>_satisfiable`, one per frozen statement), and, for the probabilities of
 the events on the stacks (modelling decision 18), in its continuation
-`Incognita/P000/WitnessesStacks.lean` (the first file is at the length limit of a file).
+`Incognita/P000/WitnessesStacks.lean` (the first file is at the length limit of a file); those of
+the appendix $x=1$ on the stacks are in `Incognita/P000/WitnessesXOne.lean` (modelling decision
+20) and `Incognita/P000/WitnessesProbXOne.lean` (modelling decision 21).
 
 ## Modelling decisions
 
@@ -663,6 +668,75 @@ the events on the stacks (modelling decision 18), in its continuation
       \varepsilon$ for $j'\ge j$ ($\omega\to0$, $x\to1$) and where the four conditions of
       `lem:optW` hold (`Grid.eventually_netSize_bounds`).
 
+21. **The pulls of $a$, the control lemmas and the tail of $\mathsf{KC}$ when $x=1$** (statements
+    pull request, 2026-12-09): `lem:pullsC`, `lem:controlC`, `lem:KCtail`. No new definition:
+    every event is an event of `EvA` or `EvC` (decisions 17, 20) or a union of them.
+    - **`lem:pullsC`** is deterministic ("assume that the outcome is in …"), so it is frozen as in
+      decision 20, for every outcome `X` of the stacks with values in $[0,1]$ and every run of HY
+      reading it, with the setting, the constants and the rank $\ell_0(\varepsilon)$ of
+      `opt_well_sampled_xone` and its four conditions on $U_{j-1}$ ("$j$ satisfies the
+      assumptions of `lem:optW`"). $D=\mathcal K_{\inf}(\hat\nu_a(t_{j-1}),\mathbf m^\star-2
+      \varepsilon)$ is the primal `dInf unitLaws` of the empirical law of the first $N_a(t_{j-1})$
+      stack values of $a$ (`lem:stacks`(ii)), in `ℝ≥0∞`; the classes $\mathcal G_j$, $\mathcal O_j$
+      are written inline (the leader's pseudo-mean at least $\mathbf m^\star-2\varepsilon$, and
+      $D>D'_\varepsilon$, or $D\le D'_\varepsilon$ with $\hat m_a(t_{j-1})<\mathbf
+      m^\star-3\varepsilon$), $D'_\varepsilon$ a variable with its defining equation, compared
+      through `ofReal` ($D'_\varepsilon\ge d_a/2>0$, `lem:constC`(b)). "Activated" is
+      `g.imedEnd g.hyTheta (j - 1) < g.t j` (`def:hy-vocab`: batch $j$ is activated when
+      $j-1\in\mathfrak A$); "rejected at $t_{j-1}$" is written as in `good_batch_xsup`, with the
+      threshold $h_{j-1}$ a variable `thr` with its defining equation at the index $j-1$ (as in
+      `batch_structure_xsup`); "ambiguous" is its negation ($a$ is not the leader by (i)). In (ii)
+      the division is by `D.toReal` ($\varepsilon^2/8\le D<\infty$). The paper's sentence "if
+      moreover the outcome is in $\mathcal G_j$, then $D>D'_\varepsilon$" restates the definition
+      of $\mathcal G_j$; it is kept as an implication. $\bar y=\sup_\ell x_\ell^2$ is a real
+      supremum (bounded, $x_\ell\to1$) with its defining equation.
+    - **`lem:controlC`** bounds probabilities on the stacks: independent random variables on a
+      probability space, as in decision 18, the events those of decision 20 at $j$. The rank
+      $\ell_0(\varepsilon)$ is unfolded as in decision 20; its part $\ell_{1,0}(\varepsilon)$
+      quantifies over the runs of HY (`lem:levelC`), and, the lemma having no run, these are the
+      runs on LML's space of trajectories `ℕ → Unit × α × ℝ` (the property reads each run at one
+      point, so any nonempty sample space gives the same runs; an empty one would make it
+      vacuous). (d), the expectation $\mathbb E[C_\varepsilon\sum_{n\le t_L}n\mathbf
+      1(\mathcal K_{\inf}(\hat\nu_{a,n},\mathbf m^\star-2\varepsilon)\le D'_\varepsilon)]$, is
+      written by linearity as $C_\varepsilon\sum_{n=1}^{t_L}n\,\mathbb P(\cdot)$ in `ℝ≥0∞`, with
+      the outer measure of the events (no measurability is assumed, and the bound is not
+      weakened). $C_0$, $C_\varepsilon$, $R_\varepsilon$, $r_\varepsilon$, $\bar y$ are variables
+      with their defining equations.
+    - **The rank $\ell_4(\varepsilon)$** (`def:amb`: the smallest $\ell\ge\ell_0(\varepsilon)+1$ such
+      that every $\ell'\ge\ell$ satisfies (a)–(f)) is unfolded, as the ranks of decisions 16 and
+      20, for every `l4` with its property and every $\ell\ge$ `l4`: `l4 - 1` satisfies the four
+      conditions of $\ell_0(\varepsilon)$ (`hl4₀`; they then hold at every later batch, so the part
+      "$j\ge\ell_0(\varepsilon)$" of (a) is implied), and (a)–(f) are written out at every
+      $\ell'\ge$ `l4` (`hl4`): (a) the four conditions of `lem:optW` on $U_{j-1}$ for
+      $j\in\{\ell',\ell'+1\}$; (b) $\bar y\log t_{\ell'}\le(U_{\ell'}/2)(\varepsilon^2/8)$;
+      (c) $n_{\ell'}\ge e$ and $16\bar y/(\gamma_{\ell'}\varepsilon^2)\le n_{\ell'}/\log n_{\ell'}$;
+      (d) the three inequalities with $\zeta_\ell=\gamma_\ell d_a(1-\mathbf m^\star)/64$ and
+      $\zeta'_\ell=\gamma_\ell d_a/32$ written out; (e) as printed; (f) `AntitoneOn π
+      (Set.Ici (log t_ℓ'))`. $n_\ell=\lceil(1-\delta)\log t_\ell/(\kappa(\mathbf m^\star+
+      \varepsilon)+1)\rceil$ is a function `n : ℕ → ℕ` with its defining equation (`Nat.ceil`).
+      The statement for every such `l4` is the paper's for the least one, $\ell_4(\varepsilon)$.
+    - **`lem:KCtail`.** $\mathsf{KC}_\ell=\{\forall n\ge n_\ell:|\mathcal K_{\inf}(\hat\nu_{a,n},
+      \mathbf m^\star)-d_a|\le\zeta'_\ell\}$; its complement is `EvA.lowDiv a m⋆ (d_a - ζ'_ℓ) n_ℓ ∪
+      EvA.highDiv a m⋆ (ofReal (d_a + ζ'_ℓ)) n_ℓ` (the paper's $\mathcal K_{\inf}$ of a law on
+      $[0,1]$ is finite and $d_a-\zeta'_\ell>0$, so the comparisons in `ℝ≥0∞` are the paper's), so
+      no new definition; `lem:amb` will name $\mathsf{KC}_\ell$, $\mathsf{Acc}_\ell$ and
+      $E^{\mathrm{amb}}_\ell(\varepsilon)$ when it is frozen. The constants $a_{\mathrm{dv}}$,
+      $A_{\mathrm{dv}}$, $c_{\mathrm{dv}}$, $C_{\mathrm{dv}}$, $c_u$ are variables with their
+      defining equations and $\bar p_{\mathrm{dv}}(\log t_\ell)$ is written out.
+    - **Witnesses** (`Incognita/P000/WitnessesProbXOne.lean`): `pulls_xone_satisfiable` is
+      `stacks_xone_satisfiable` (decision 20: its hypotheses are those of `opt_well_sampled_xone`,
+      and `thr`, $\bar y$, $D'_\varepsilon$ are given by their defining equations);
+      `stacks_prob_xone_satisfiable` (aliases `control_xone_satisfiable`,
+      `divergence_tail_xone_satisfiable`) is the setting of `stacks_xone_satisfiable` (the grid
+      $\mathsf S_2$, the Dirac instance, $\varepsilon=\varepsilon_0$), the stacks of `iid_stacks`,
+      and a rank `l4` from which (a)–(f) hold, each for every large batch by the lemmas of
+      `Incognita.BatchedBandits.HY.Ranks.XOne` (`Grid.eventually_netSize_bounds`,
+      `Grid.eventually_mul_logEnd_le_netSize`, `Grid.eventually_log_le_hyGamma_mul`,
+      `Grid.eventually_le_hyGamma_mul_logEnd`, `Grid.eventually_le_hyGamma_mul_netSize`,
+      `Grid.eventually_logEnd_le_four_mul`), $\gamma_\ell\to0$ and
+      `mul_exp_neg_le_mul_exp_neg_of_le` (condition (f) from $\log t_{\ell'}\ge4/(1+\eta_0)$);
+      `control_xone` is satisfied at the batch $j=$ `l4 - 1`.
+
 ## Back-translations
 
 Read from the Lean alone (notation: $\mathbb E[N_c(t)]$ is
@@ -1139,6 +1213,61 @@ $[-\infty,\infty]$.
   $c$ of positive gap with $U_{j-1}\le2N_c(t_{j-1})$ has pseudo-mean at $t_{j-1}$ below $\mathbf
   m^\star-2\varepsilon$. *Differences with `lem:optW`:* the rank unfolded; every outcome and every
   run on it.
+- **`pulls_xone`.** In the setting of `opt_well_sampled_xone` (its four conditions on $U_{j-1}$
+  included), with $\bar y=\sup_\ell x_\ell^2$, $D'_\varepsilon=\mathcal K_{\inf}(\nu_a,\mathbf
+  m^\star-2\varepsilon)-\varepsilon$, $N=N_a(t_{j-1})$, $D$ the primal $\mathcal K_{\inf}$ at the
+  level $\mathbf m^\star-2\varepsilon$ of the empirical law of the first $N$ stack values of $a$, and
+  $h$ HY's threshold at $t_{j-1}$ ($(1-\gamma_{j-1})x_{j-2}^2$ times $\log t_1$ if $j-1=1$, otherwise
+  times HY's consistency level at $t_{j-1}$ with the net sizes $U_{j-1}$, $U_{j-2}$): if every arm
+  $c$ and count $n\ge1$ with $n\ge u_j$ has $|\hat m_{c,n}-\mathbf m_c|\le\varepsilon$, no count
+  $n\in[1,u_j]$ has $n\,\mathcal K_{\inf}(\hat\nu_{a^\star,n},\mathbf m^\star-\Delta+\varepsilon)\ge
+  (1-4\delta)\log t_j$, the pseudo-mean of HY's leader at $t_{j-1}$ is at least $\mathbf
+  m^\star-2\varepsilon$, and either $D>D'_\varepsilon$, or $D\le D'_\varepsilon$ and the mean of
+  the first $N$ stack values of $a$ is below $\mathbf m^\star-3\varepsilon$, then: (i) $a$ is not
+  HY's leader at $t_{j-1}$, nor its reference (net size $U_{j-1}$); its test divergence is at most
+  its IMED divergence, $D$ is at most its test divergence, $D\ge\varepsilon^2/8$, and
+  $D>D'_\varepsilon$ implies $D>D'_\varepsilon$; (ii) if $s_{j-1}\ge t_j$ or ($a$'s test
+  divergence $\hat K$ is positive and $N\hat K\ge h$), and $N<N_a(t_j)$, then $N_a(t_j)\le K+(1+
+  \omega_{j-1})x_{j-1}^2\log t_j/D$; (iii) if $s_{j-1}<t_j$ and not ($\hat K>0$ and $N\hat K\ge h$),
+  then $N_a(t_j)-N\le U_j+K+16\bar y\log t_{j-1}/\varepsilon^2$. *Differences with `lem:pullsC`:*
+  the rank unfolded; every outcome and every run on it; the last claim of (i) restates the
+  definition of $\mathcal G_j$ (modelling decision 21).
+- **`control_xone`.** In the setting of `few_observations_xone` without the outcome and the run
+  (the rank `l10` read on the runs on LML's trajectory space), with $C_0=(4+2\kappa(\mathbf
+  m^\star+\varepsilon_0))e^{2(1+2\eta_0)}$, $\bar y$, $D'_\varepsilon$ as above, $C_\varepsilon=K+
+  16\bar y(\kappa(\mathbf m^\star+\varepsilon)+1)/((1-\delta)\varepsilon^2)$, $R=\kappa(\mathbf
+  m^\star-2\varepsilon)-\log(1-e^{-\varepsilon/4})$, $r=\varepsilon^2/(2R^2)$, and stacks $X$
+  independent on a probability space with $X_{c,k}\sim\nu_c$: for every batch $j$ with the four
+  conditions of $\ell_0(\varepsilon)$, (a) the probability that some arm $c$ and count $n\ge1$,
+  $n\ge u_j$, have $|\hat m_{c,n}-\mathbf m_c|>\varepsilon$ is at most $2K/(1-e^{-2\varepsilon^2})\,
+  t_j^{-(1+\eta_0)}$; (b) the probability that some $n\in[1,u_j]$ has $n\,\mathcal
+  K_{\inf}(\hat\nu_{a^\star,n},\mathbf m^\star-\Delta+\varepsilon)\ge(1-4\delta)\log t_j$ is at most
+  $C_0u_j^3t_j^{-(1+\eta_0)}$; (c) the probability that some $1\le n\le n'\le u_j$ have $n\,\mathcal
+  K_{\inf}(\hat\nu_{a,n},\mathbf m^\star+\varepsilon)\ge(1-4\delta)\log t_j$ and $\hat
+  m_{a,n'}\ge\mathbf m^\star-3\varepsilon$ is at most $C_0u_j^4t_j^{-(1+\eta_0)}$; (d) for every
+  $L$, $C_\varepsilon\sum_{n=1}^{t_L}n\,\mathbb P(\mathcal K_{\inf}(\hat\nu_{a,n},\mathbf
+  m^\star-2\varepsilon)\le D'_\varepsilon)\le C_\varepsilon/r^2$. *Differences with
+  `lem:controlC`:* the rank unfolded (`l10` for the runs on the trajectory space); (d) by
+  linearity, with outer measures (modelling decision 21).
+- **`divergence_tail_xone`.** In the setting of `control_xone` without $j$, with
+  $n_\ell=\lceil(1-\delta)\log t_\ell/(\kappa(\mathbf m^\star+\varepsilon)+1)\rceil$, $a_{\rm dv}=
+  \min(d_a/128,1)$, $A_{\rm dv}=\frac14+(\kappa(\mathbf m^\star)+\log(2/a_{\rm dv}))/\log16$,
+  $c_{\rm dv}=d_a^2/(2048A_{\rm dv}^2)$, $C_{\rm dv}=3+512/(d_aa_{\rm dv}(1-\mathbf m^\star))$,
+  $c_u=(1-\delta)/(\kappa(\mathbf m^\star+\varepsilon)+1)$, ranks `lW`, `l10` with their
+  properties, and a rank `l4` such that `l4 - 1` satisfies the four conditions of
+  $\ell_0(\varepsilon)$ and every $\ell'\ge$ `l4` satisfies: the four conditions of `lem:optW` on
+  $U_{j-1}$ at $j=\ell',\ell'+1$; $\bar y\log t_{\ell'}\le(U_{\ell'}/2)(\varepsilon^2/8)$;
+  $n_{\ell'}\ge e$ and $16\bar y/(\gamma_{\ell'}\varepsilon^2)\le n_{\ell'}/\log n_{\ell'}$;
+  $w_0\kappa(\mathbf m^\star+\varepsilon)\le(\gamma_{\ell'}d_a/32)n_{\ell'}$, $2w_0/U_{\ell'}\le
+  \gamma_{\ell'}d_a(1-\mathbf m^\star)/64$ and twice the latter is at most $\min(\varepsilon,\mathbf
+  m^\star,1-\mathbf m^\star)$; $\log t_{\ell'}\ge16$ and $\log t_{\ell'-2}\ge\log t_{\ell'}/4$; and
+  $y\mapsto(2K/(1-e^{-2\varepsilon^2})+2C_0(1+((1+\eta_0)y/(2\varepsilon^2))^4))e^{-(1+\eta_0)y}$ is
+  non-increasing on $[\log t_{\ell'},\infty)$: for every $\ell\ge$ `l4`, with $\zeta'=\gamma_\ell
+  d_a/32$ and $y=\log t_\ell$, the probability that some count $n\ge n_\ell$ has $\mathcal
+  K_{\inf}(\hat\nu_{a,n},\mathbf m^\star)<d_a-\zeta'$ or $>d_a+\zeta'$ is at most $C_{\rm dv}(1+
+  1/c_{\rm dv})\,y(\log y)^2\exp(-c_{\rm dv}c_u\sqrt y/(\log y)^2)$. *Differences with
+  `lem:KCtail`:* the rank $\ell_4(\varepsilon)$ unfolded; $\mathsf{KC}_\ell^c$ as the union of two
+  events of `EvA` (modelling decision 21).
 
 ## Open problems
 
@@ -1173,6 +1302,20 @@ $[-\infty,\infty]$.
   measure (`flem:com-one-sided`: $\rho^-\ge(1-s)\rho^+$ costs a factor $1-s$ per pull of $a$ in
   batch $\ell+1$) and multiplicative data processing (`flem:dp`); no concentration is needed. The
   paper uses part (i) only to prove part (ii).
+- **Results not yet frozen** (statements pull request, 2026-12-09): `lem:decompC`, `lem:amb`,
+  `lem:com`, `lem:typ`. The next statements pull request freezes `lem:amb` (two statements: the
+  deterministic part on $E^{\mathrm{amb}}_\ell(\varepsilon)^c$ along a run, and
+  $C_4(\varepsilon)<\infty$ on independent stacks; since every term $c_\ell\mathbb
+  P(E^{\mathrm{amb}}_\ell)$ is finite, the finiteness of the sum does not depend on its first
+  index) and `lem:decompC`, with the events $\mathsf{Acc}_\ell$ (`EvA.accurate ν ζ_ℓ U_(ℓ-1)`),
+  $\mathsf{KC}_\ell$ (as in `divergence_tail_xone`) and their union $E^{\mathrm{amb}}_\ell$, and the
+  rank $\ell_4(\varepsilon)$ unfolded as in decision 21 (witness: `stacks_prob_xone_satisfiable`).
+  `lem:com` and `lem:typ` need the tilted measure $\mathbb Q^G_\ell$ of `def:Q`: the law of a
+  run whose stack of $a$ is $(X_{a,1},\dots,X_{a,n_0},Y_1,Y_2,\dots)$ with $n_0=N_a(t_{\ell-1})$
+  read on the run itself; a faithful Lean object is the realization of `stacks_realization`
+  (decision 19) run on the stacks $X'_{a,k}=X_{a,k}$ for $k<N_a(t_{\ell-1})$ and $Y_{k-N_a(t_{\ell-1})}$
+  after, which is well defined by `lem:stacks`(iii) (the actions up to $t_\ell$ only read the
+  first $N_a(t_{\ell-1})$ values of $a$); it needs a statements pull request of its own.
 - **`lem:stacks` and LML's array model** (statements pull request, 2026-12-08). LML's array model
   realizes `lem:stacks`(i) but need not satisfy (iii) pointwise for a batched learner; the frozen
   `stacks_realization` keeps the paper's existential realization (modelling decision 19). `prove`
