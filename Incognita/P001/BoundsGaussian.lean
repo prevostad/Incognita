@@ -130,7 +130,7 @@ lemma klBer_le_search [Fintype α] [Nonempty α] (alg : Algorithm Unit α ℝ) (
     simp_rw [η, Kernel.ofFunOfCountable_apply, hmeas, hU, ← Finset.sum_mul]
   -- the relative entropy between the two mixtures
   have hKL : klDiv μ₀ μ₁ ≤ ENNReal.ofReal (D * t / K) := by
-    rw [klDiv_compProd_right_eq_lintegral, lintegral_fintype]
+    rw [← condKL, condKL_eq_lintegral, lintegral_fintype]
     simp_rw [Kernel.const_apply, η, Kernel.ofFunOfCountable_apply, hU]
     calc ∑ j, klDiv (P₀.map f) ((P j).map f) * (K : ℝ≥0∞)⁻¹
         ≤ ∑ j, (∫⁻ ω, (pullCount IT.action j t ω : ℝ≥0∞) ∂P₀) * ENNReal.ofReal D *

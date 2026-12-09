@@ -7,7 +7,7 @@ module
 
 public import Incognita.ForMathlib.MeasureTheory.Measure.WithDensity
 public import Incognita.P001.LimitPoliciesClosed
-public import LMLExplore.Probability.Martingale.Ville
+public import LMLExplore.Probability.Martingale.Ville.Basic
 public import Mathlib.MeasureTheory.Measure.Prokhorov
 public import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
 

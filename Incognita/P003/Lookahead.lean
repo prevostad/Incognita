@@ -193,10 +193,10 @@ theorem lookahead_divergence {α : Type*} [Fintype α] [DecidableEq α] [Measura
   have hpI : (p : ℝ) ∈ Set.Icc 0 1 := ⟨hp.1.le, hp.2.le⟩
   have hqI : (q : ℝ) ∈ Set.Icc 0 1 := ⟨hq.1.le, hq.2.le⟩
   have hK0 : klDiv (Ber((1 : ℝ), 0, p)) (Ber((1 : ℝ), 0, q)) ≠ 0 := by
-    rw [LMLExplore.klDiv_bernoulliMeasure, Ne, LMLExplore.klBer_eq_zero_iff hpI hqI]
+    rw [LMLExplore.klDiv_bernoulliMeasure one_ne_zero, Ne, LMLExplore.klBer_eq_zero_iff hpI hqI]
     exact fun h ↦ hpq (Subtype.ext h)
   have hKtop : klDiv (Ber((1 : ℝ), 0, p)) (Ber((1 : ℝ), 0, q)) ≠ ∞ := by
-    rw [LMLExplore.klDiv_bernoulliMeasure, LMLExplore.klBer_ne_top_iff hpI hqI]
+    rw [LMLExplore.klDiv_bernoulliMeasure one_ne_zero, LMLExplore.klBer_ne_top_iff hpI hqI]
     exact ⟨fun h ↦ absurd h hq.1.ne', fun h ↦ absurd h hq.2.ne⟩
   have hgame := lintegral_sourceCount_gameMeasure hmeas ν' ν π T a₁
   refine ⟨hmeas, hbdd, hnot, ?_, ?_, ?_⟩

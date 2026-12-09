@@ -5,11 +5,12 @@ Authors: Incognita contributors
 -/
 module
 
-public import LeanMachineLearning.ForMathlib.InformationTheory.KullbackLeibler.Convex
+public import Statlib.Divergence.KullbackLeibler.Basic
 
 /-! # Mixing a measure into the second argument of the Kullback–Leibler divergence
 
-Complements to LML's `LeanMachineLearning.ForMathlib.InformationTheory.KullbackLeibler.Convex`.
+Complements to the joint convexity of the Kullback–Leibler divergence (Statlib's
+`ProbabilityTheory.klDiv_smul_add_smul_le`, formerly in LML).
 
 ## Main statements
 
@@ -22,7 +23,7 @@ aliases.
 
 @[expose] public section
 
-open MeasureTheory InformationTheory
+open MeasureTheory InformationTheory ProbabilityTheory
 
 open scoped ENNReal NNReal
 
@@ -36,6 +37,7 @@ lemma klDiv_mix_le_mul [IsFiniteMeasure μ] [IsFiniteMeasure ν] {t : ℝ} (ht0 
     (ht1 : t ≤ 1) :
     klDiv μ (ENNReal.ofReal (1 - t) • μ + ENNReal.ofReal t • ν) ≤ ENNReal.ofReal t * klDiv μ ν := by
   have h := klDiv_smul_add_smul_le μ μ μ ν (1 - t).toNNReal t.toNNReal
+  simp only [ENNReal.smul_def] at h
   have hμ : ((1 - t).toNNReal : ℝ≥0∞) • μ + (t.toNNReal : ℝ≥0∞) • μ = μ := by
     rw [← add_smul, ← ENNReal.coe_add, ← Real.toNNReal_add (by linarith) ht0]
     simp

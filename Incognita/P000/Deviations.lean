@@ -118,7 +118,7 @@ lemma measure_congr_seq {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     P {ω | S fun i ↦ Y i ω} = P {ω | S fun i ↦ Y' i ω} := by
   refine measure_congr (h.mono fun ω hω ↦ ?_)
   have : (fun i ↦ Y' i ω) = fun i ↦ Y i ω := funext hω
-  change S (fun i ↦ Y i ω) = S (fun i ↦ Y' i ω)
+  change S (fun i ↦ Y i ω) ↔ S (fun i ↦ Y' i ω)
   rw [this]
 
 /-- The variables of law `ν` on `[0, 1]` lie in `[0, 1]`, almost surely all together. -/

@@ -127,7 +127,7 @@ lemma klBer_zero_left {μ : ℝ} (h0 : 0 ≤ μ) (h1 : μ < 1) :
   rcases h0.eq_or_lt with rfl | hpos
   · simp [klBer_self]
   · rw [klBer_eq_ofReal_klBerReal ⟨le_rfl, zero_le_one⟩ ⟨h0, h1.le⟩ (klBer_ne_top ⟨hpos, h1⟩)]
-    rw [klBerReal_def]
+    rw [InformationTheory.klBerReal_apply]
     simp [Real.log_inv]
 
 /-- **Known case** [INC-P006, Proposition `prop:kinf`(iv)] at `p = 0`: `Ber(0) = δ_0` and
