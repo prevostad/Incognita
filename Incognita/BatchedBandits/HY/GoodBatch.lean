@@ -86,7 +86,7 @@ glues them along almost every run of HY. -/
 /-- [INC-P000, proof of Lemma `lem:goodA`, Step 2, case `a ∈ W_(ℓ+1)`] On a grid, for `ℓ ≥ 1`, a
 count with `U_(ℓ+1) ≤ 2N`, `D > 0`, (T2) `D L_ℓ^(β-1) ≥ 2 x₊³` and (R1) `x_ℓ, x_(ℓ+1) ≤ x₊`:
 `N D ≥ L_ℓ^β D / 2 ≥ x₊³ L_ℓ ≥ y_ℓ L_(ℓ+1)` (`U_(ℓ+1) ≥ L_ℓ^β`, `L_(ℓ+1) = x_(ℓ+1) L_ℓ`). -/
-private lemma ratio_sq_mul_logEnd_le_mul_of_netSize_le {K : ℕ} (g : Grid K) {β xp D : ℝ}
+lemma ratio_sq_mul_logEnd_le_mul_of_netSize_le {K : ℕ} (g : Grid K) {β xp D : ℝ}
     {ℓ N : ℕ} (hℓ : ℓ ≠ 0) (hD : 0 < D) (hW : g.netSize β (ℓ + 1) ≤ 2 * N)
     (hT2 : 2 * xp ^ 3 ≤ D * g.logEnd ℓ ^ (β - 1)) (hx0 : g.ratio ℓ ≤ xp)
     (hx1 : g.ratio (ℓ + 1) ≤ xp) :
@@ -114,7 +114,7 @@ private lemma ratio_sq_mul_logEnd_le_mul_of_netSize_le {K : ℕ} (g : Grid K) {�
 /-- [INC-P000, proof of Lemma `lem:goodA`, Step 2, case `a ∉ W_(ℓ+1)`] If
 `N K̂_ℓ(a) ≥ (1 + ω_ℓ) y_ℓ L_(ℓ+1)` ((S3) at `ℓ`), `K̂_ℓ(a) ≤ K_ε⁺` (outside `𝒰`) and the margin
 `K_ε⁺ ≤ (1 + ω_ℓ) D` holds, with `ω_ℓ ≥ 0` and `K_ε⁺ ≥ 0`, then `N D ≥ y_ℓ L_(ℓ+1)`. -/
-private lemma mul_le_mul_of_ofReal_le_mul {N : ℕ} {ω' y L Kε D : ℝ} {k : ℝ≥0∞} (hω : 0 ≤ ω')
+lemma mul_le_mul_of_ofReal_le_mul {N : ℕ} {ω' y L Kε D : ℝ} {k : ℝ≥0∞} (hω : 0 ≤ ω')
     (hK0 : 0 ≤ Kε) (hS3 : ENNReal.ofReal ((1 + ω') * y * L) ≤ (N : ℝ≥0∞) * k)
     (hk : k ≤ ENNReal.ofReal Kε) (hmarg : Kε ≤ (1 + ω') * D) : y * L ≤ N * D := by
   have h1 : ENNReal.ofReal ((1 + ω') * y * L) ≤ ENNReal.ofReal (N * Kε) := by
@@ -131,7 +131,7 @@ private lemma mul_le_mul_of_ofReal_le_mul {N : ℕ} {ω' y L Kε D : ℝ} {k : �
 /-- [INC-P000, proof of Lemma `lem:goodA`, Step 2, conclusion] If `N D ≥ y L ≥ 0`, `K̂ ≥ D > 0` and
 `γ ≥ 0`, then `K̂ > 0` and `N K̂ ≥ (1 - γ) y L`: the arm is rejected against the threshold
 `h̄ = (1 - γ) y L`. -/
-private lemma pos_and_ofReal_le_mul_of_le_mul {N : ℕ} {γ' y L D : ℝ} {k : ℝ≥0∞} (hD : 0 < D)
+lemma pos_and_ofReal_le_mul_of_le_mul {N : ℕ} {γ' y L D : ℝ} {k : ℝ≥0∞} (hD : 0 < D)
     (hγ : 0 ≤ γ') (hyL : 0 ≤ y * L) (hND : y * L ≤ N * D) (hk : ENNReal.ofReal D ≤ k) :
     0 < k ∧ ENNReal.ofReal ((1 - γ') * y * L) ≤ (N : ℝ≥0∞) * k := by
   refine ⟨(ENNReal.ofReal_pos.mpr hD).trans_le hk, ?_⟩
@@ -163,7 +163,7 @@ whose IMED phase ends at `σ ∈ [s, T]`: if `N(t) ≤ max(N(s), 1 + y log t / D
 (Lemma `lem:imedround`), `N(t) ≤ max(N(σ), n(t))` in the paced phase ((S1)), and the paced target
 is `n(t) ≤ K + (1 + ω) y log t / D` there (`K ≥ 1`, `ω ≥ 0`, `y ≥ 0`, `D > 0`), then
 `N(t) ≤ max(N(s), K + (1 + ω) y log t / D)` on the whole batch. -/
-private lemma le_max_of_imed_of_paced {N n : ℕ → ℕ} {s σ T : ℕ} {K ω' y D : ℝ} (hK : 1 ≤ K)
+lemma le_max_of_imed_of_paced {N n : ℕ → ℕ} {s σ T : ℕ} {K ω' y D : ℝ} (hK : 1 ≤ K)
     (hω : 0 ≤ ω') (hy : 0 ≤ y) (hD : 0 < D) (hs : 2 ≤ s) (hsσ : s ≤ σ) (hσT : σ ≤ T)
     (himed : ∀ t, s ≤ t → t ≤ σ → t ≤ T → (N t : ℝ) ≤ max (N s : ℝ) (1 + y * Real.log t / D))
     (hpaced : ∀ t, σ ≤ t → t ≤ T → N t ≤ max (N σ) (n t))
