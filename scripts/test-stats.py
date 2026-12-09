@@ -338,7 +338,7 @@ with tempfile.TemporaryDirectory() as t:
        and ms["P001"]["usd_total"] == 25.75 and ms["P001"]["usd_to_verification"] is None
        and ms["P002"]["verified_at"] == "2026-11-18 12:00:00" and ms["P002"]["usd_to_verification"] == 2.0)
     ok("models: by session, older events unrecorded",
-       c["by_model"]["sonnet"] == {"sessions": 1, "seconds": 100, "usd": 2.0, "unpriced": 0,
+       c["by_model"]["sonnet"] == {"sessions": 1, "seconds": 100, "usd": 2.0, "unpriced": 0, "estimated": 0,
                                    "tokens": {"in": 0, "cached": 0, "out": 0}}
        and c["by_model"]["unrecorded"]["sessions"] == 8)
     ok("models: the parser reads both forms", S.session("ok pr #1 (turns 2, 100s, $2, model opus)")[4] == "opus"
@@ -384,6 +384,38 @@ with tempfile.TemporaryDirectory() as t:
        and gc["by_model"]["gemini-4-neon-medium"]["usd"] == round(exp_cut_usd, 2)
        and gc["by_model"]["gemini-4-neon"]["unpriced"] == 1
        and gc["by_model"]["gemini-9-future"]["unpriced"] == 1)
+    # ---- 2026-12-09: a session of a priced model with neither cost nor tokens (Gemini before
+    # 2026-12-01) is estimated from its duration at the USD per second of the same model's priced
+    # sessions, if there are at least ESTIMATE_MIN of them, and flagged; otherwise it stays unpriced.
+    pr5 = [("2026-12-02", "2026-12-02 1%d:00:00" % i, "task", "review-pr", "7",
+            "ok verdict approve https://x (turns 3, 100s, $?, model gemini-4-neon, tokens in 100000 cached 0 out 0)",
+            "events") for i in range(S.ESTIMATE_MIN)]
+    old = ("2026-11-30", "2026-11-30 18:00:00", "task", "prove", "P001-a",
+           "ok pr #9 (turns 1, 300s, $?, model gemini-4-neon)", "events")
+    unk = ("2026-11-30", "2026-11-30 19:00:00", "task", "prove", "P001-a",
+           "ok pr #9 (turns 1, 300s, $?, model gemini-4-carbon)", "events")
+    ec = S.cost(pr5 + [old, unk], [], {}, {})
+    per_s = 0.3 / 100   # 100000 uncached input tokens of Neon at $3 per 1M, in 100 s
+    ok("estimate: an old Gemini session gets its model's measured cost per second, flagged",
+       abs(ec["usd"] - round(S.ESTIMATE_MIN * 0.3 + 300 * per_s, 2)) < 1e-9
+       and ec["unpriced"] == 1 and ec["estimated"]["sessions"] == 1
+       and abs(ec["estimated"]["usd"] - round(300 * per_s, 2)) < 1e-9
+       and ec["estimated"]["usd_per_hour"] == {"gemini-4-neon": round(3600 * per_s, 2)}
+       and ec["by_model"]["gemini-4-neon"]["estimated"] == 1 and ec["by_role"]["prove"]["estimated"] == 1
+       and ec["per_night"]["2026-11-30"]["estimated"] == 1 and ec["per_night"]["2026-11-30"]["unpriced"] == 1
+       and ec["by_model"]["gemini-4-carbon"]["unpriced"] == 1 and ec["by_model"]["gemini-4-carbon"]["estimated"] == 0)
+    few = S.cost(pr5[:S.ESTIMATE_MIN - 1] + [old], [], {}, {})
+    ok("estimate: too few priced sessions of the model, no estimate (unpriced, never $0)",
+       few["unpriced"] == 1 and few["estimated"]["sessions"] == 0)
+    nogem = S.cost([("2026-11-16", "2026-11-16 20:00:00", "task", "review-pr", "7",
+                     "fail x (exit 1, 30s, model opus)", "events")]
+                   + [("2026-11-16", "2026-11-16 2%d:00:00" % i, "task", "review-pr", "7",
+                       "ok verdict approve https://x (turns 4, 100s, $1.5, model opus)", "events") for i in range(1, 7)],
+                   [], {}, {})
+    ok("estimate: never for a model without an API price (a Claude session without a report)",
+       nogem["unpriced"] == 1 and nogem["estimated"]["sessions"] == 0)
+    ok("estimate: the cell marks estimated costs", S.cost_cell(1.5, 0, 1) == "$1.50 (≈, 1 estimated)"
+       and S.cost_cell(150, 2, 3) == "$150 (≈, 3 estimated) + 2 unpriced")
     ok("agy: the cell never shows an unknown cost as $0",
        S.cost_cell(0, 3) == "unpriced (3)" and S.cost_cell(1.5, 1) == "$1.50 + 1 unpriced" and S.cost_cell(2, 0) == "$2.00"
        and S.cost_cell(None, None) == "–" and S.tokens_cell(gc["by_model"]["gemini-4-neon-high"]["tokens"]) == "0.27M (+1.16M cached) / 0.02M")
