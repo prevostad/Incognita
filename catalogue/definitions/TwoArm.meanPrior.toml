@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.meanPrior"
+module = "Incognita.StochasticBandits.TwoArmData"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:K2-gauss"
+meaning = "The prior π_λ of the common mean: 𝒩(0, 1/λ) if λ > 0, the Lebesgue measure (flat prior) if λ = 0."
+conventions = "Real argument lam, meaningful for lam ≥ 0; the Gaussian variance 1/λ made nonnegative by Real.toNNReal."
+source = "[INC-P001, lem:K2-gauss]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.meanPrior_of_pos"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_reduction_integral_satisfiable", "Incognita.P001.twoArm_reduction_prior_satisfiable", "Incognita.P001.twoArm_cost_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.obsLikelihood"
+module = "Incognita.StochasticBandits.TwoArmData"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "lem:K2-gauss"
+meaning = "The likelihood ℓ_h(o) = exp(∑_k (h_k Y_k(o_k) - h_k² o_k / 2)) of the observed paths at the observation point o under the local means h."
+conventions = "Two arms Fin 2 (arm 1 of the paper is 0); observation point o : Fin 2 → ℝ≥0; paths in C(ℝ≥0, ℝ)."
+source = "[INC-P001, sec:K2-red]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.obsLikelihood_zero", "Incognita.StochasticBandits.TwoArm.likelihood_eq_obsLikelihood"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_reduction_integral_satisfiable"]

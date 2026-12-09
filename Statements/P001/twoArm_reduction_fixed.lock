@@ -1,0 +1,15 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P001.twoArm_reduction_fixed
+sha256 39213ef78fe1df417cdfe8bf48516494c6042823f0aec7455219d73c5ee29b9d
+constant theorem Incognita.Statements.P001.twoArm_reduction_fixed
+constant inductive Incognita.StochasticBandits.LimitGame.IsStrongModel
+constant def Incognita.StochasticBandits.LimitGame.drift
+constant def Incognita.StochasticBandits.TwoArm.infoClock
+constant def Incognita.StochasticBandits.TwoArm.noiseStat
+constant def Incognita.StochasticBandits.TwoArm.statU
+constant constructor Incognita.StochasticBandits.LimitGame.IsStrongModel.mk
+constant theorem Incognita.StochasticBandits.LimitGame.drift._proof_1
+constant theorem Incognita.StochasticBandits.TwoArm.infoClock._proof_1
+constant theorem Incognita.StochasticBandits.TwoArm.obsLikelihood._proof_1
+constant theorem Incognita.StochasticBandits.TwoArm.statU._proof_1

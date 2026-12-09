@@ -112,9 +112,15 @@ public import Statements.P001.timechange_errors
 public import Statements.P001.transfer_continuous
 public import Statements.P001.transfer_expFamily
 public import Statements.P001.transfer_perturbation
+public import Statements.P001.twoArm_box_prior
 public import Statements.P001.twoArm_certificate
+public import Statements.P001.twoArm_cost
 public import Statements.P001.twoArm_majorant
 public import Statements.P001.twoArm_minorant_exact
+public import Statements.P001.twoArm_reduction_fixed
+public import Statements.P001.twoArm_reduction_integral
+public import Statements.P001.twoArm_reduction_prior
+public import Statements.P001.twoArm_relaxation
 public import Statements.P001.twoArm_semiconcave
 public import Statements.P001.twoArm_step_monotone
 public import Statements.P001.twoArm_tc_cell

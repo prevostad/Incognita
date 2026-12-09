@@ -11,6 +11,7 @@ public import Incognita.StochasticBandits.LimitGameChecks
 public import Incognita.StochasticBandits.LimitGameSim
 public import Incognita.StochasticBandits.LimitGameStrongChecks
 public import Incognita.StochasticBandits.LimitGameVariance
+public import Incognita.StochasticBandits.TwoArmData
 public import Incognita.StochasticBandits.TwoArmScheme
 public import Incognita.StochasticBandits.TwoArmTest
 public import LMLExplore.Probability.Distributions.ExponentialFamily.Gaussian
@@ -954,6 +955,59 @@ lemma transfer_continuous_satisfiable (hB : IsPreBrownianReal B₁ P₁)
       (DiscretePolicy.constant : DiscretePolicy Bool).IsPathContinuous :=
   ⟨inferInstance, isStrongModel_of_brownian P₁ B₁ hBm hBc hB,
     DiscretePolicy.isPathContinuous_constant⟩
+
+/-! ### The two-arm reduction (`lem:K2-gauss`, `lem:K2-cost`)
+
+The data of the two-armed limit game are those of a strong model with the two arms `Fin 2`. -/
+
+/-- `twoArm_reduction_integral`: a strong model on `Fin 2` (given a Brownian motion), `λ = 1`,
+`o = 0` (`t(o) + λ = 1 > 0`). -/
+lemma twoArm_reduction_integral_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsStrongModel (Fin 2) (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      ∃ (lam : ℝ) (o : Fin 2 → ℝ≥0), 0 ≤ lam ∧ 0 < (o 0 : ℝ) + o 1 + lam :=
+  ⟨isStrongModel_of_brownian P₁ B₁ hBm hBc hB, 1, 0, zero_le_one, by simp⟩
+
+/-- `twoArm_reduction_prior`: a strong model on `Fin 2` (given a Brownian motion), `λ = 1`,
+`o = o' = 0`. -/
+lemma twoArm_reduction_prior_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsStrongModel (Fin 2) (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      ∃ (lam : ℝ) (o o' : Fin 2 → ℝ≥0), 0 < lam ∧ o ≤ o' :=
+  ⟨isStrongModel_of_brownian P₁ B₁ hBm hBc hB, 1, 0, 0, one_pos, le_rfl⟩
+
+/-- `twoArm_reduction_fixed`: a strong model on `Fin 2` (given a Brownian motion),
+`o = o' = (1, 1)` (`t(o) = 2 > 0`). -/
+lemma twoArm_reduction_fixed_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsStrongModel (Fin 2) (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      ∃ o o' : Fin 2 → ℝ≥0, 0 < (o 0 : ℝ) + o 1 ∧ o ≤ o' :=
+  ⟨isStrongModel_of_brownian P₁ B₁ hBm hBc hB, 1, 1, by norm_num, le_rfl⟩
+
+/-- `twoArm_cost`: a strong model on `Fin 2` (given a Brownian motion), `λ = d = 1`, `o = 0` and
+the event `E = univ ∈ 𝒦_o`. -/
+lemma twoArm_cost_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsStrongModel (Fin 2) (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      ∃ (lam d : ℝ) (o : Fin 2 → ℝ≥0) (E : Set (ℝ × (Fin 2 → C(ℝ≥0, ℝ)))),
+        0 < lam ∧ 0 < d ∧ MeasurableSet[TwoArm.obsSigma o] E :=
+  ⟨isStrongModel_of_brownian P₁ B₁ hBm hBc hB, 1, 1, 0, Set.univ, one_pos, one_pos,
+    @MeasurableSet.univ _ (TwoArm.obsSigma 0)⟩
+
+/-- `twoArm_box_prior`: a strong model on `Fin 2` (given a Brownian motion), `λ = d = 1`. -/
+lemma twoArm_box_prior_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsStrongModel (Fin 2) (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      ∃ lam d : ℝ, 0 < lam ∧ 0 < d :=
+  ⟨isStrongModel_of_brownian P₁ B₁ hBm hBc hB, 1, 1, one_pos, one_pos⟩
+
+/-- `twoArm_relaxation`: a strong model on `Fin 2` (given a Brownian motion), `λ = d = 1`,
+`n = 2`. -/
+lemma twoArm_relaxation_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsStrongModel (Fin 2) (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      ∃ (lam d : ℝ) (n : ℕ), 0 < lam ∧ 0 < d ∧ 2 ≤ n :=
+  ⟨isStrongModel_of_brownian P₁ B₁ hBm hBc hB, 1, 1, 2, one_pos, one_pos, le_rfl⟩
 
 end StrongModel
 
