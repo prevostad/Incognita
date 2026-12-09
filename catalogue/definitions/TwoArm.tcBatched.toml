@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcBatched"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The batched policy TC_δ(b, S), δ = 1/N: uniform grid (j/N), proportions (½, ½) while the test goes on, the committed arm after it; the test reads Ū at the batch ends of clock ≤ S and stops at the first one where |Ū| ≥ b, or at S."
+conventions = "The test lasts at most L = ⌊4SN⌋ batches, which is 4SN for the paper's batch lengths (4S/δ ∈ ℕ)."
+source = "[INC-P001, def:K2-tc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.isBatched_tcBatched"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_batched_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_batched_satisfiable"]

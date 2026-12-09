@@ -12,6 +12,7 @@ public import Incognita.StochasticBandits.LimitGameSim
 public import Incognita.StochasticBandits.LimitGameStrongChecks
 public import Incognita.StochasticBandits.LimitGameVariance
 public import Incognita.StochasticBandits.TwoArmData
+public import Incognita.StochasticBandits.TwoArmPolicies
 public import Incognita.StochasticBandits.TwoArmScheme
 public import Incognita.StochasticBandits.TwoArmTest
 public import LMLExplore.Probability.Distributions.ExponentialFamily.Gaussian
@@ -1008,6 +1009,47 @@ lemma twoArm_relaxation_satisfiable (hB : IsPreBrownianReal B₁ P₁)
     IsStrongModel (Fin 2) (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
       ∃ (lam d : ℝ) (n : ℕ), 0 < lam ∧ 0 < d ∧ 2 ≤ n :=
   ⟨isStrongModel_of_brownian P₁ B₁ hBm hBc hB, 1, 1, 2, one_pos, one_pos, le_rfl⟩
+
+/-! ### The Bayes recursion and test-then-commit (`lem:K2-dp`, `lem:K2-rho`, `lem:K2-conv`,
+`lem:K2-lip`) -/
+
+/-- `twoArm_bayes_recursion`: a strong model on `Fin 2` (given a Brownian motion), `d = 1`,
+`n = 3`. -/
+lemma twoArm_bayes_recursion_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsStrongModel (Fin 2) (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      ∃ (d : ℝ) (n : ℕ), 0 < d ∧ 3 ≤ n :=
+  ⟨isStrongModel_of_brownian P₁ B₁ hBm hBc hB, 1, 3, one_pos, le_rfl⟩
+
+/-- `twoArm_tc_risk`: a strong model on `Fin 2` built from a Brownian motion `B₁`, the same `B₁`
+as the Brownian motion of the formula, `b = 3/10`, `S = 21/100`, `v = 0`. -/
+lemma twoArm_tc_risk_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsStrongModel (Fin 2) (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      IsProbabilityMeasure P₁ ∧ IsPreBrownianReal B₁ P₁ ∧ (∀ t, Measurable (B₁ t)) ∧
+      (∀ ω, Continuous fun t ↦ B₁ t ω) ∧
+      ∃ (b : ℝ) (S : ℝ≥0) (v : ℝ), 0 < b ∧ 0 < S ∧ (S : ℝ) ≤ 1 / 4 ∧ 0 ≤ v :=
+  ⟨isStrongModel_of_brownian P₁ B₁ hBm hBc hB, inferInstance, hB, hBm, hBc, 3 / 10,
+    (21 / 100 : ℝ≥0), 0, by norm_num, by norm_num, by norm_num, le_rfl⟩
+
+/-- `twoArm_tc_batched`: a strong model on `Fin 2` (given a Brownian motion), `b = 3/10`,
+`S = 21/100`, `M = 1`. -/
+lemma twoArm_tc_batched_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsStrongModel (Fin 2) (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      ∃ (b : ℝ) (S : ℝ≥0) (M : ℝ), 0 < b ∧ 0 < S ∧ (S : ℝ) ≤ 1 / 4 ∧ 0 < M :=
+  ⟨isStrongModel_of_brownian P₁ B₁ hBm hBc hB, 3 / 10, (21 / 100 : ℝ≥0), 1, by norm_num,
+    by norm_num, by norm_num, one_pos⟩
+
+/-- `twoArm_tc_lipschitz_batched`: a strong model on `Fin 2` (given a Brownian motion),
+`b = 3/10`, `S = 1/4` and the batch length `δ = 1/N = 1` (`4SN = 1 ∈ ℕ`). -/
+lemma twoArm_tc_lipschitz_batched_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsStrongModel (Fin 2) (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      ∃ (b : ℝ) (S : ℝ≥0) (N : ℕ), 0 < b ∧ 0 < S ∧ (S : ℝ) ≤ 1 / 4 ∧ 0 < N ∧
+        ∃ L : ℕ, (L : ℝ) = 4 * S * N :=
+  ⟨isStrongModel_of_brownian P₁ B₁ hBm hBc hB, 3 / 10, (1 / 4 : ℝ≥0), 1, by norm_num,
+    by norm_num, by norm_num, one_pos, 1, by norm_num⟩
 
 end StrongModel
 

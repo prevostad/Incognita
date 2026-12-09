@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcAlloc"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The allocation of TC(b, S): equal rates until the time 4(H ∧ S), then the committed arm."
+conventions = "τ_k(t) = min(t, 4c)/2 + 1{k = committed arm} max(t - 4c, 0), c = H ∧ S, on [0, 1]."
+source = "[INC-P001, def:K2-tc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.tcAlloc_sum"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_risk_satisfiable", "Incognita.P001.twoArm_tc_batched_satisfiable"]

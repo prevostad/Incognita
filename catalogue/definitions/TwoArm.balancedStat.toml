@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.balancedStat"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The statistic of balanced sampling at the clock s: Ū_s = (y_1(2s) - y_2(2s))/2."
+conventions = "Clock s = t/4, each arm observed during t/2 = 2s."
+source = "[INC-P001, def:K2-tc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.balancedStat_eq_statU"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_risk_satisfiable", "Incognita.P001.twoArm_tc_batched_satisfiable"]

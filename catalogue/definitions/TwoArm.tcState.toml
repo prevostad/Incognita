@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcState"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The state of the batched test after the batch ends 1, …, j: 0 while testing, 1 after a commitment to arm 1, -1 after a commitment to arm 2; the test stops at the first batch end j ≤ L with |z_j| ≥ b, or at L, and commits to the sign of z_j."
+conventions = "z_j is the statistic at the batch end j; L = ⌊4SN⌋ in tcBatched."
+source = "[INC-P001, def:K2-tc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_batched_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_batched_satisfiable"]

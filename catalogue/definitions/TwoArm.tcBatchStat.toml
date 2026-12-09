@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcBatchStat"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The statistic Ū = (x_1(t_j) - x_2(t_j))/2 read by TC_δ(b, S) at the batch end t_j = j/N of the observed path."
+conventions = "0 for j > N."
+source = "[INC-P001, def:K2-tc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_batched_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_batched_satisfiable"]

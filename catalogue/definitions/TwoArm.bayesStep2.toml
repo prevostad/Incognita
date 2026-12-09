@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.bayesStep2"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-rec"
+meaning = "The second term of the minimum of the Bayes recursion, a block on arm 2: ε g_2(u, I_{ij}) + E[R_{i,j+1}(u + s^{(2)}_{ij} Z)]."
+conventions = "As bayesStep1, with the variance I_{i,j+1} - I_{ij}."
+source = "[INC-P001, def:K2-rec]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.bayesRec_eq_min"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_bayes_recursion_satisfiable"]

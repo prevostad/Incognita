@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.decisionStat"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-rec"
+meaning = "The value of the statistic Ū = U^0 at the observation point τ(t_k) reached by a discrete policy on two arms at its decision time t_k."
+conventions = "statU 0 of the paths at the allocation of the run at t_k (made nonnegative by toNNReal)."
+source = "[INC-P001, def:K2-rec]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_bayes_recursion_satisfiable"]

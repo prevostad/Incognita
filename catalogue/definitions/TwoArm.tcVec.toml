@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcVec"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The proportions of a state of the batched test: (½, ½) during the test, the vertex of the committed arm after it."
+conventions = "A point of the simplex (tcVec_mem_simplex)."
+source = "[INC-P001, def:K2-tc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_batched_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_batched_satisfiable"]

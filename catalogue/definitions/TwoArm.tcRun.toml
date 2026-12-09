@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcRun"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The run (X, τ) of TC(b, S) on the paths y: the allocation tcAlloc and X_k(t) = y_k(τ_k(t))."
+conventions = "A point of LimitGame.Omega (Fin 2); toNNReal only makes the composition typecheck."
+source = "[INC-P001, def:K2-tc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_risk_satisfiable", "Incognita.P001.twoArm_tc_batched_satisfiable"]

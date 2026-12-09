@@ -24,8 +24,9 @@ the terms of the three series of Lemma `lem:K2-series`, their truncations `r_{TC
   `Incognita.Statements.P001.skorokhod_embedding`); clocks are in `ℝ≥0`, and `S : ℝ≥0`.
 * `H ∧ S` is Mathlib's `hittingBtwn U {x | b ≤ |x|} 0 S` (the first clock in `[0, S]` at which
   `|U| ≥ b`, and `S` if there is none); the event `{H ≤ S}` is `∃ s ≤ S, b ≤ |U_s|`.
-* `r_TC` is the formula `(eq:K2-rho)`, a function of `v`; that it is the risk of the policy
-  `TC(b, S)` (Lemma `lem:K2-rho`) needs the batched policies of the paper, not defined here.
+* `r_TC` is the formula `(eq:K2-rho)`, a function of `v`; the policy `TC(b, S)` and its risk
+  `TwoArm.tcPolicyRisk` are in `Incognita.StochasticBandits.TwoArmPolicies`, and that this risk is
+  the formula is Lemma `lem:K2-rho`.
 
 ## Main definitions
 
