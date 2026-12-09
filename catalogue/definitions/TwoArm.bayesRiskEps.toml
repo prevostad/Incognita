@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.bayesRiskEps"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-rec"
+meaning = "B_ε(d) = 2dε + E[R_{11}(√(ε/2) Z)], ε = 1/n."
+conventions = "√(ε/2) Z has the law gaussianReal 0 (1/(2n))."
+source = "[INC-P001, def:K2-rec]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_bayes_recursion_satisfiable"]

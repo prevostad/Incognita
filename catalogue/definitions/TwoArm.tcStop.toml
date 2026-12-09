@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcStop"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The commitment clock H ∧ S of TC(b, S): the first clock s ≤ S with |Ū_s| ≥ b, and S if there is none."
+conventions = "tcClock (Mathlib hittingBtwn) of the process balancedStat with no added drift."
+source = "[INC-P001, def:K2-tc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_risk_satisfiable", "Incognita.P001.twoArm_tc_batched_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcArm"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The arm to which TC(b, S) commits: arm 1 if Ū ≥ 0 at the commitment clock, arm 2 otherwise."
+conventions = "Arm 1 of the paper is the arm 0 of Fin 2."
+source = "[INC-P001, def:K2-tc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_risk_satisfiable", "Incognita.P001.twoArm_tc_batched_satisfiable"]

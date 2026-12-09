@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.bayesStep1"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-rec"
+meaning = "The first term of the minimum of the Bayes recursion, a block on arm 1: ε g_1(u, I_{ij}) + E[R_{i+1,j}(u + s^{(1)}_{ij} Z)]."
+conventions = "The variance (s^{(1)}_{ij})² is written I_{i+1,j} - I_{ij} (equal to εj²/((i+j)(i+j+1)), latticeClock_succ_sub), made nonnegative by toNNReal; the Gaussian expectation is the integral against gaussianReal u s²."
+source = "[INC-P001, def:K2-rec]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.bayesRec_eq_min", "Incognita.StochasticBandits.TwoArm.latticeClock_succ_sub"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_bayes_recursion_satisfiable"]

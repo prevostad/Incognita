@@ -1,0 +1,28 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P001.twoArm_tc_risk
+sha256 8fe93bb5cdfcf3777dd3c1f51e599a5a1b1c9f4b56c180dba2a35660db0f1c71
+constant theorem Incognita.Statements.P001.twoArm_tc_risk
+constant inductive Incognita.StochasticBandits.LimitGame.IsStrongModel
+constant def Incognita.StochasticBandits.LimitGame.Omega
+constant def Incognita.StochasticBandits.LimitGame.drift
+constant def Incognita.StochasticBandits.LimitGame.loss
+constant def Incognita.StochasticBandits.TwoArm.balancedStat
+constant def Incognita.StochasticBandits.TwoArm.tcAlloc
+constant def Incognita.StochasticBandits.TwoArm.tcArm
+constant def Incognita.StochasticBandits.TwoArm.tcClock
+constant def Incognita.StochasticBandits.TwoArm.tcPolicyRisk
+constant def Incognita.StochasticBandits.TwoArm.tcRisk
+constant def Incognita.StochasticBandits.TwoArm.tcRun
+constant def Incognita.StochasticBandits.TwoArm.tcStop
+constant def Incognita.StochasticBandits.TwoArm.tcWrongEnd
+constant def Incognita.StochasticBandits.TwoArm.tcWrongExit
+constant constructor Incognita.StochasticBandits.LimitGame.IsStrongModel.mk
+constant theorem Incognita.StochasticBandits.LimitGame.drift._proof_1
+constant theorem Incognita.StochasticBandits.TwoArm.IsBayesLatticePolicy._proof_1
+constant theorem Incognita.StochasticBandits.TwoArm.bayesRiskEps._proof_1
+constant theorem Incognita.StochasticBandits.TwoArm.tcAlloc._proof_1
+constant theorem Incognita.StochasticBandits.TwoArm.tcAlloc._proof_2
+constant theorem Incognita.StochasticBandits.TwoArm.tcRisk._proof_1
+constant theorem Incognita.StochasticBandits.TwoArm.tcRun._proof_1
+constant theorem Incognita.StochasticBandits.TwoArm.tcWrongExit._proof_1

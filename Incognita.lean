@@ -191,6 +191,7 @@ public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.ScreenCore
 public import Incognita.StochasticBandits.TwoArmData
 public import Incognita.StochasticBandits.TwoArmDataChecks
+public import Incognita.StochasticBandits.TwoArmPolicies
 public import Incognita.StochasticBandits.TwoArmScheme
 public import Incognita.StochasticBandits.TwoArmTest
 public import Incognita.StochasticBandits.UCB

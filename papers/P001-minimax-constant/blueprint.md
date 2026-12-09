@@ -44,6 +44,13 @@ $\ell_h(o)$, $\pi_\lambda$, $U^\lambda(o)$, $N(o)$, $\mathcal K_o$, $\mathbb P_v
 `Incognita/StochasticBandits/TwoArmData.lean`) and the proper prior $\Pi_{\lambda,d}$ of
 `def:K2-prior`, and froze `lem:K2-gauss` (i)–(iii), `lem:K2-cost`, `lem:K2-box` and
 `prop:K2-relax`.
+An eleventh one defined the policies of Appendix `sec:app-K2` that are evaluated exactly (in
+`Incognita/StochasticBandits/TwoArmPolicies.lean`: the Bayes recursion $R_{ij}$, $B_\varepsilon(d)$
+and the class $\Pi_\varepsilon$ of `def:K2-rec`; the policy $\mathrm{TC}(b,S)$ and its risk; the
+batched policy $\mathrm{TC}_\delta(b,S)$ of `def:K2-tc`), and froze `lem:K2-dp`, `lem:K2-rho`,
+`lem:K2-conv` and the second claim of `lem:K2-lip`. Every result of Appendix `sec:app-K2` is now
+frozen; `thm:u-upper`, `thm:u-transfer`(ii) and the Screen-Core claim of `thm:main`(ii) remain
+(Open problems).
 Rows marked *planned* name what a later statements pull request freezes; they are not on `main`
 yet. Since the owner's rule of 2026-12-01 (AGENTS.md §6.1, §9), every result
 of the paper is frozen, the appendix results included: the rows *not frozen yet* wait for later
@@ -172,7 +179,8 @@ statements pull requests (or for definitions, Open problems).
 | lem:K2-series | frozen | Incognita.Statements.P001.twoArm_tc_series | the three series and their remainders |
 | lem:K2-tail | frozen | Incognita.Statements.P001.twoArm_tc_tail | |
 | lem:K2-cell | frozen | Incognita.Statements.P001.twoArm_tc_cell | |
-| lem:K2-lip | frozen | Incognita.Statements.P001.twoArm_tc_lipschitz | first claim, on $r_{\mathrm{TC}}$; the second claim, on $\mathrm{TC}_\delta$, waits for the batched policies (Open problems) |
+| lem:K2-lip | frozen | Incognita.Statements.P001.twoArm_tc_lipschitz | first claim, on $r_{\mathrm{TC}}$ |
+| lem:K2-lip | frozen | Incognita.Statements.P001.twoArm_tc_lipschitz_batched | second claim, on $\mathrm{TC}_\delta(b,S)$ (`TwoArm.tcBatched`), for every admissible $\delta=1/N$ and every common mean $m$ (eleventh statements pull request) |
 | lem:K2-gauss | definition | Incognita.StochasticBandits.TwoArm.obsLikelihood, Incognita.StochasticBandits.TwoArm.meanPrior, Incognita.StochasticBandits.TwoArm.statU, Incognita.StochasticBandits.TwoArm.noiseStat, Incognita.StochasticBandits.TwoArm.obsSigma, Incognita.StochasticBandits.TwoArm.priorLaw | new (tenth statements pull request); $\ell_h(o)$, $\pi_\lambda$, $U^\lambda(o)$, $N(o)$, $\mathcal K_o$ and $\mathbb P_v$ ($\mathbb Q=\mathbb P_0$), on a strong model with two arms `Fin 2`, in `Incognita/StochasticBandits/TwoArmData.lean`; $I^\lambda$ is `TwoArm.infoClock` |
 | def:K2-prior | definition | Incognita.StochasticBandits.TwoArm.twoPointPrior | new (tenth statements pull request); $\Pi_{\lambda,d}$; $B^\flat(\Pi)$ is written inline as `⨅ π (_ : π.IsBatched), ∫⁻ h, π.risk P U Y h ∂Π` |
 | lem:K2-gauss | frozen | Incognita.Statements.P001.twoArm_reduction_integral | (i), with the posterior claim |
@@ -180,7 +188,14 @@ statements pull requests (or for definitions, Open problems).
 | lem:K2-gauss | frozen | Incognita.Statements.P001.twoArm_reduction_fixed | (iii) |
 | lem:K2-cost | frozen | Incognita.Statements.P001.twoArm_cost | both identities |
 | lem:K2-box | frozen | Incognita.Statements.P001.twoArm_box_prior | |
-| lem:K2-dp, lem:K2-rho, lem:K2-conv | not frozen yet | | need the recursion $R_{ij}$ and the class $\Pi_\varepsilon$ of def:K2-rec, and the policies $\mathrm{TC}(b,S)$, $\mathrm{TC}_\delta(b,S)$ of def:K2-tc (Open problems) |
+| def:K2-rec | definition | Incognita.StochasticBandits.TwoArm.bayesRec, Incognita.StochasticBandits.TwoArm.bayesStep1, Incognita.StochasticBandits.TwoArm.bayesStep2, Incognita.StochasticBandits.TwoArm.bayesRiskEps | new (eleventh statements pull request); $R_{ij}$ (the recursion `revealAux` with $\lambda=0$, stopped on the diagonal $i+j=n$), the two terms of its minimum, $B_\varepsilon(d)$, in `Incognita/StochasticBandits/TwoArmPolicies.lean` |
+| def:K2-rec | definition | Incognita.StochasticBandits.TwoArm.decisionStat, Incognita.StochasticBandits.TwoArm.IsLatticePolicy | new (eleventh statements pull request); $\bar U$ at a decision time of a discrete policy, and the class $\Pi_\varepsilon$ as a property of a `DiscretePolicy (Fin 2)` |
+| lem:K2-dp | definition | Incognita.StochasticBandits.TwoArm.IsBayesLatticePolicy | new (eleventh statements pull request); the decisions of the Bayes policy of the lemma |
+| def:K2-tc | definition | Incognita.StochasticBandits.TwoArm.balancedStat, Incognita.StochasticBandits.TwoArm.tcStop, Incognita.StochasticBandits.TwoArm.tcArm, Incognita.StochasticBandits.TwoArm.tcAlloc, Incognita.StochasticBandits.TwoArm.tcRun, Incognita.StochasticBandits.TwoArm.tcPolicyRisk | new (eleventh statements pull request); the policy $\mathrm{TC}(b,S)$: $\bar U_s$ under balanced sampling (`statU 0` at $(2s,2s)$, `balancedStat_eq_statU`), $H\wedge S$ (by `tcClock`), the committed arm, $\tau$, the run $(X,\tau)$, and its risk $r(\mathrm{TC}(b,S),h)$ on a strong model |
+| def:K2-tc | definition | Incognita.StochasticBandits.TwoArm.tcState, Incognita.StochasticBandits.TwoArm.tcVec, Incognita.StochasticBandits.TwoArm.tcBatchStat, Incognita.StochasticBandits.TwoArm.tcBatched | new (eleventh statements pull request); the batched policy $\mathrm{TC}_\delta(b,S)$, $\delta=1/N$, a `DiscretePolicy (Fin 2)` on the uniform grid, with its state, proportions and the statistic read at the batch ends |
+| lem:K2-dp | frozen | Incognita.Statements.P001.twoArm_bayes_recursion | the value of the minimum, the existence of the Bayes policy in $\Pi_\varepsilon$, and its Bayes risk $B_\varepsilon(d)$ |
+| lem:K2-rho | frozen | Incognita.Statements.P001.twoArm_tc_risk | formula `(eq:K2-rho)` for $r(\mathrm{TC}(b,S),h)$ and $r_{\mathrm{TC}}(-v)=r_{\mathrm{TC}}(v)$ |
+| lem:K2-conv | frozen | Incognita.Statements.P001.twoArm_tc_batched | the uniform convergence, $V^\flat([-M,M]^2)\le\sup_vr_{\mathrm{TC}}(v)$ and $V_2\le\sup_vr_{\mathrm{TC}}(v)$; for every $S\in(0,\frac14]$, see erratum E2 |
 | cite:GMS19-Lemma1, cite:LS19-Thm6.1 | cited | (added by prove) | |
 
 Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
@@ -327,6 +342,21 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   `twoArm_box_prior`, `twoArm_relaxation`: the strong model of `isStrongModel_of_brownian` with the
   two arms `Fin 2` (given a Brownian motion), with $\lambda=d=1$, $o=o'=0$ (resp. $(1,1)$ for
   (iii), where $t(o)>0$), $E$ the whole space (in every $\mathcal K_o$), $n=2$.
+- `Incognita/StochasticBandits/TwoArmPolicies.lean` (`def:K2-rec`, `def:K2-tc`, eleventh statements
+  pull request): known cases `bayesRec_of_le` ($R_{ij}=0$ on the diagonal $i+j=n$),
+  `bayesRec_eq_min` (below it, $R_{ij}$ is the minimum of the two terms of `def:K2-rec`),
+  `latticeClock_succ_sub` ($(s^{(1)}_{ij})^2=I_{i+1,j}-I_{ij}=\varepsilon j^2/((i+j)(i+j+1))$, the
+  paper's formula), `balancedStat_eq_statU` ($\bar U_s$ of balanced sampling is $\bar U=$
+  `statU 0` at $o=(2s,2s)$, as `def:K2-tc` says), `tcPolicyRisk_const` (no gap, no risk), `tcAlloc_sum`
+  ($\tau_1(t)+\tau_2(t)=t$), `isBatched_tcBatched` ($\mathrm{TC}_\delta(b,S)$ is a batched policy, as
+  the paper says after `def:K2-tc`: its rules read only the batch-end values); `tcVec_mem_simplex`
+  and the measurability lemmas `measurable_tcState`, `measurable_tcVec`, `measurable_tcBatchStat`
+  (the rules of `tcBatched` are Borel, as `DiscretePolicy` requires).
+- `Incognita/P001/Witnesses.lean`, for the eleventh statements pull request:
+  `twoArm_bayes_recursion` ($d=1$, $n=3$), `twoArm_tc_risk` (the same Brownian motion for the
+  formula, $(b,S)=(0.30,0.21)$, $v=0$), `twoArm_tc_batched` ($M=1$), `twoArm_tc_lipschitz_batched`
+  ($S=\frac14$, $N=1$, $4SN=1$): the strong model of `isStrongModel_of_brownian` with arms `Fin 2`
+  (given a Brownian motion).
 
 ## Modelling decisions
 
@@ -682,6 +712,55 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   inline (as in `batched_continuous_values`), over the batched policies `π.IsBatched` of a strong
   model, with the lower Lebesgue integral in $[0,\infty]$; $V_2$ is `LimitGame.value (Fin 2)`.
 
+- **The Bayes recursion and the class $\Pi_\varepsilon$** (`def:K2-rec`, `lem:K2-dp`, eleventh
+  statements pull request, `Incognita/StochasticBandits/TwoArmPolicies.lean`). $R_{ij}$ is
+  `bayesRec d n i j = revealAux d 0 n (n - (i + j)) i j`: the block-revealing recursion of `def:K2-W`
+  with the flat prior $\lambda=0$ (then `latticeClock 0 n i j` $=\varepsilon ij/(i+j)=I_{ij}$, and the
+  costs $\varepsilon g_l$ are the same) and one diagonal fewer ($R_{ij}=0$ on $i+j=n$, where
+  $\Psi_{ab}=0$ on $a+b=n+1$), so no recursion is written twice. The variances $(s^{(l)}_{ij})^2$ are
+  written as the increments of $\bar I$, equal to the paper's $\varepsilon j^2/((i+j)(i+j+1))$ and
+  $\varepsilon i^2/((i+j)(i+j+1))$ by `(eq:K2-clock)` (check `latticeClock_succ_sub`).
+  $B_\varepsilon(d)$ is `bayesRiskEps`, with $\sqrt{\varepsilon/2}\,Z\sim$ `gaussianReal 0 (1/(2n))`.
+  The policies of $\Pi_\varepsilon$ are discrete policies of the strong model
+  (`DiscretePolicy (Fin 2)`, as in `twoArm_box_prior`), and $\Pi_\varepsilon$ is the property
+  `IsLatticePolicy n`: `IsBatched`, the grid $t_0=0$, $t_i=(i+1)/n$ ($n-1$ cells), and, for every
+  randomization $u$ and all paths $y$, proportions $(\frac12,\frac12)$ on the first cell and, on
+  the cell $i\ge1$ (the paper's $[k\varepsilon,(k+1)\varepsilon]$, $k=i+1$), the vertex
+  `Pi.single (f i (u, …)) 1` of the arm $f_i(u,\bar U(\tau(t_1)),\dots,\bar U(\tau(t_i)))$ for Borel
+  maps $f_i$ into `Fin 2`, where $\bar U(\tau(t_j))$ is `decisionStat` ($U^0$ of the paths at the
+  allocation reached at $t_j$). The condition is on the proportions the policy produces (`props`),
+  not on the form of its rules: this is what "pull one arm chosen as a Borel function of $\zeta$
+  and of the values of $\bar U$ at the previous decision times" says (the values of $\bar U$ are
+  themselves functions of the observed path, which the rules read). Asking it for every
+  $u\in\mathbb R$ (not only $u\in[0,1]$) changes no risk. The Bayes policy of the lemma is
+  described by its decisions (`IsBayesLatticePolicy d n`): at $t_i$, $i\ge1$, where the allocation
+  is $(a/n,b/n)$, the proportions are those of arm $1$ (`Pi.single 0 1`) iff
+  `bayesStep1 d n a b u ≤ bayesStep2 d n a b u`, $u=\bar U(\tau(t_i))$. The statement asserts that a
+  policy of $\Pi_\varepsilon$ with these decisions exists and that each of them has the Bayes risk
+  $B_\varepsilon(d)$; with the value of the infimum, this is "the minimum is attained by the policy
+  that…".
+- **Test-then-commit** (`def:K2-tc`, `lem:K2-rho`, `lem:K2-conv`, `lem:K2-lip`, eleventh
+  statements pull request). $\mathrm{TC}(b,S)$ is not a discrete policy (it stops at a continuous
+  clock), so it is defined by its run on the paths of a strong model: `tcRun b S y` is $(X,\tau)$
+  with $\tau_k(t)=\min(t,4c)/2+\mathbf 1\{k=\text{committed arm}\}\max(t-4c,0)$, $c=H\wedge S$ the
+  clock `tcStop` of $\bar U_s=(y_1(2s)-y_2(2s))/2$ (`balancedStat`, equal to $\bar U=$ `statU 0` at $o=(2s,2s)$ by
+  `balancedStat_eq_statU`; `tcClock` with no added drift,
+  Mathlib's `hittingBtwn`), the committed arm `tcArm` (arm `0` iff $\bar U_c\ge0$), and
+  $X_k(t)=y_k(\tau_k(t))$. Its risk $r(\mathrm{TC}(b,S),h)$ is `tcPolicyRisk P Y b S h`, the expected
+  loss of the run on `drift (Fin 2) h (Y ω)`, as `DiscretePolicy.risk` does for discrete policies
+  (the definition of $r(\pi,h)$ in `def:g-pol`; it is $r(Q,h)=\E_Q[\ell_h\,\cdot]$ for the law $Q$ of
+  the run under $\mathbb P_0$, by Girsanov). $\mathrm{TC}_\delta(b,S)$ with $\delta=1/N$ is the
+  discrete policy `tcBatched b S N hN` on the uniform grid $(j/N)_j$: its rule on the cell $i$ is
+  `tcVec (tcState b L z i)`, where $z_j=(x_1(t_j)-x_2(t_j))/2$ (`tcBatchStat`, the value of $\bar U$
+  at the clock $t_j/4$ while both arms are pulled at equal rates) and `tcState` is $0$ during the
+  test and $\pm1$ after the commitment, which happens at the first batch end $j\le L$ with
+  $|z_j|\ge b$, or at $j=L$, to the sign of $z_j$. $L=\lfloor4SN\rfloor$, which is $4S/\delta$ for
+  the paper's batch lengths; the statements quantify over the $N$ with $4SN\in\mathbb N$
+  (`∃ L : ℕ, (L : ℝ) = 4 * S * N`). `isBatched_tcBatched` checks that it is batched. The common
+  mean $m$ is quantified in the statements (the risks do not depend on it), and
+  $\sup_vr_{\mathrm{TC}}(v)$ is `⨆ v, tcPolicyRisk P Y b S ![v, -v]`, the risk itself (the formula
+  `(eq:K2-rho)`, `tcRisk`, is meant for $v\ge0$ only; `lem:K2-rho` links the two).
+
 ## Back-translations
 
 Each frozen statement read from the Lean alone, then its differences with the paper's node. In all
@@ -944,7 +1023,7 @@ of the expected regret after `T` rounds.
   `r_TC(v) ≤ 2b + 2v e^{-4vb} + 2v(1 - 4S) Φ(-2v√S)` with `r_TC(v) = 2v [2E[H ∧ S] + E_- + (1 - 4S)P_0]`
   (`tcRisk`, drift `2v`) and `Φ` the standard Gaussian distribution function; and if `4bV₁ ≥ 1` and
   `2V₁√S ≥ 1`, the right side is antitone on `[V₁, ∞)`. *Differences*: `r_TC` is the formula
-  `(eq:K2-rho)`, not the risk of a policy (that is `lem:K2-rho`, not frozen).
+  `(eq:K2-rho)`, not the risk of a policy (that is `lem:K2-rho`, `twoArm_tc_risk`).
 - **`twoArm_tc_cell`** (`lem:K2-cell`). *Lean*: in the same setting, for `J ≥ 1`,
   `r_TC(v) ≤ r_{TC,J}(v) + ε_J(v)` for `v ≥ 0`, and for `0 ≤ v < w ≤ 4` and `x ∈ [v, w]`,
   `r_TC(x) ≤ max(r_{TC,J}(v) + ε_J(v), r_{TC,J}(w) + ε_J(w)) + (2 + 16√S)(w - v)/2`, where
@@ -953,7 +1032,7 @@ of the expected regret after `T` rounds.
 - **`twoArm_tc_lipschitz`** (`lem:K2-lip`, first claim). *Lean*: in the same setting, for every
   `v ≥ 0`, `r_TC` has a derivative `r'` within `[0, ∞)` at `v` with `|r'| ≤ 2 + 4v√S`.
   *Differences*: the derivative within `[0, ∞)` (right derivative at `0`), whose existence is
-  asserted; the claim on `TC_δ` is not frozen.
+  asserted; the claim on `TC_δ` is `twoArm_tc_lipschitz_batched`.
 
 - **`discrete_isLimitPolicy`** (`lem:g-disc`(b)). *Lean*: on a strong model, for every discrete
   policy `π`, `π.law P U Y` is a limit policy. *Differences*: none.
@@ -1089,6 +1168,40 @@ of the expected regret after `T` rounds.
   $L_\varepsilon(d,\lambda)\le V_2$ (`revealValue d lam n` through `ENNReal.ofReal`).
   *Differences*: values in $[0,\infty]$; none in substance.
 
+- **`twoArm_bayes_recursion`** (`lem:K2-dp`). *Lean*: on a strong model with arms `Fin 2`, for
+  `d > 0` and `n ≥ 3`: (1) for every `m`, the infimum over the discrete policies `π` with
+  `IsLatticePolicy n π` of $\frac12[r(\pi,(m+d,m-d))+r(\pi,(m-d,m+d))]$ is
+  `ENNReal.ofReal (bayesRiskEps d n)`, $B_\varepsilon(d)=2d/n+\E[R_{11}(\sqrt{1/(2n)}Z)]$;
+  (2) some `π` with `IsLatticePolicy n π` follows the Bayes decisions (`IsBayesLatticePolicy d n π`:
+  at the decision time $t_i$, $i\ge1$, where the allocation is $(a/n,b/n)$, arm `0` iff
+  $\varepsilon g_1(u,I_{ab})+\E[R_{a+1,b}(u+s^{(1)}_{ab}Z)]\le\varepsilon g_2(u,I_{ab})+
+  \E[R_{a,b+1}(u+s^{(2)}_{ab}Z)]$ at the current value $u$ of $\bar U$); (3) every such policy has
+  the average risk $B_\varepsilon(d)$ for every `m`. *Differences*: the minimum as an infimum plus a
+  policy attaining it; values in $[0,\infty]$; $\Pi_\varepsilon$ and the Bayes policy as properties
+  of the proportions of the run (Modelling decisions); arm $1$ is `0`.
+- **`twoArm_tc_risk`** (`lem:K2-rho`). *Lean*: on a strong model with arms `Fin 2`, and for any
+  standard Brownian motion `B` (measurable coordinates, continuous paths) on any probability space
+  `(Ω', P')`, for `b > 0`, `0 < S ≤ 1/4`, `v ≥ 0` and every `m`: the risk of $\mathrm{TC}(b,S)$ at
+  $(m+v,m-v)$ is `ofReal` of `tcRisk P' B b S v` $=2v[2\E[H\wedge S]+E_-+(1-4S)P_0]$, computed for
+  $\mu s+B_s$, $\mu=2v$; and its risk at $(m-v,m+v)$ is the same. *Differences*: the Brownian motion
+  of the formula is any one (only its law matters); $r_{\mathrm{TC}}(-v)=r_{\mathrm{TC}}(v)$ as the
+  equality of the risks at $(m-v,m+v)$ and $(m+v,m-v)$; values in $[0,\infty]$.
+- **`twoArm_tc_batched`** (`lem:K2-conv`). *Lean*: on a strong model with arms `Fin 2`, for `b > 0`,
+  `0 < S ≤ 1/4` and `M > 0`: (1) for every `ε > 0` there is `N₀` such that for every `N ≥ N₀` with
+  `4SN ∈ ℕ`, every `m` and every `|v| ≤ M`, the risks of `tcBatched b S N` and of $\mathrm{TC}(b,S)$
+  at $(m+v,m-v)$ differ by at most `ε`; (2) $V^\flat([-M,M]^2)\le\sup_v r(\mathrm{TC}(b,S),(v,-v))$;
+  (3) $V_2\le\sup_v r(\mathrm{TC}(b,S),(v,-v))$. *Differences*: the limit as $\delta=1/N\to0$ written
+  with $\varepsilon$ and $N_0$, uniform in $m$ as well; $|a-r|\le\varepsilon$ as two inequalities in
+  $[0,\infty]$; $r_{\mathrm{TC}}(v)$ as the risk of the policy at $(v,-v)$. Every
+  $S\in(0,\frac14]$ is kept, as in the paper; for an irrational $S$ no $\delta$ is admissible, so
+  (1) says nothing and (2), (3) do not follow from the paper's proof (erratum E2: a proof gap,
+  the claims still hold).
+- **`twoArm_tc_lipschitz_batched`** (`lem:K2-lip`, second claim). *Lean*: on a strong model with
+  arms `Fin 2`, for `b > 0`, `0 < S ≤ 1/4`, `N > 0` with `4SN ∈ ℕ` and every `m`: for every `v ≥ 0`,
+  $v\mapsto r(\mathrm{TC}_{1/N}(b,S),(m+v,m-v))$ (`toReal` of the risk of `tcBatched b S N`) has a
+  derivative `r'` within `[0, ∞)` at `v` with `|r'| ≤ 2 + 4v√S`. *Differences*: the derivative
+  within `[0, ∞)`, as in `twoArm_tc_lipschitz`; the real value of the risk (finite: at most $2v$).
+
 ## Open problems
 
 - **Screen-Core** (`def:sc`), the discretization (`def:u-disc`), `thm:u-upper` and
@@ -1106,28 +1219,22 @@ of the expected regret after `T` rounds.
   regrets of these deterministic learners (the paper's $U$ independent of the table). Then
   `thm:u-transfer`(ii) and `thm:u-upper` are frozen with this regret, and `upper_bound` (already
   frozen) is the consequence of `thm:u-upper` for $R^\star$.
+- **Appendix `sec:app-K2`** is frozen (eleventh statements pull request): `lem:K2-dp`,
+  `lem:K2-rho`, `lem:K2-conv` and the second claim of `lem:K2-lip`, with the definitions of
+  `def:K2-rec` and `def:K2-tc` (`TwoArmPolicies.lean`). Erratum E2 (`lem:K2-conv` for an irrational
+  $S$) is a proof gap: the frozen statement keeps every $S\in(0,\frac14]$.
 - **The appendix results not frozen yet** (owner, 2026-12-01: every result is frozen). All of
   Appendix `sec:app-game` (`lem:g-UA`, `lem:g-V`, `lem:g-like`, `lem:g-compact`, `lem:g-cont`,
   `lem:g-min`, `lem:g-disc`, `lem:embed`, `lem:g-real`, `lem:g-step`, `lem:g-dense`, `lem:g-bridge`,
   `cor:g-cont`, `lem:g-act`, `lem:g-avg`, `prop:four`) and all of Appendix `sec:app-lower`
   (`thm:lowEF`, `prop:lowtilt`, `lem:skor`, `lem:timechange`, `lem:staircase`, `lem:simW`) are now
-  frozen. Next statements pull requests, in this order:
-  1. the discretization of Appendix `sec:app-upper` (`def:u-disc`) and Screen-Core (`def:sc`) as
-     learners, with `thm:u-upper` and `thm:u-transfer`(ii) (and the Screen-Core claim of
-     `thm:main`(ii)); `lem:u-dev`, `lem:u-survive`, `lem:u-cost`, `lem:u-var` and
-     `thm:u-transfer`(i) are frozen (ninth statements pull request);
-  2. the rest of Appendix `sec:app-K2`: `lem:K2-dp` (the recursion $R_{ij}$ and the initial cost
-     of `def:K2-rec`, and the class $\Pi_\varepsilon$: batched policies on the grid
-     $0,2\varepsilon,3\varepsilon,\dots,1$, proportions $(\frac12,\frac12)$ on the first cell and a
-     vertex of the simplex afterwards, chosen as a Borel function of $\zeta$ and of the values of
-     $\bar U$ at the previous decision times), `lem:K2-rho` (the continuous-time policy
-     $\mathrm{TC}(b,S)$ as a limit policy, the law of its run on a strong model), `lem:K2-conv` and
-     the second claim of `lem:K2-lip` ($\mathrm{TC}_\delta(b,S)$ as a batched `DiscretePolicy`). The
-     data model of the two-armed game (`TwoArmData.lean`) with `lem:K2-gauss`, `lem:K2-cost`,
-     `lem:K2-box` and `prop:K2-relax` (tenth statements pull request), the minorant scheme
-     (`lem:K2-upper`, `lem:K2-semi`, `lem:K2-step`, `prop:K2-Lexact`) and the analysis of the
-     formula `(eq:K2-rho)` (`lem:K2-series`, `lem:K2-tail`, `lem:K2-cell`, `lem:K2-lip` first claim)
-     are already frozen.
+  frozen, and so is all of Appendix `sec:app-K2` (above). The next statements pull request: the
+  discretization of Appendix `sec:app-upper` (`def:u-disc`) and Screen-Core (`def:sc`) as
+  learners, with `thm:u-upper` and `thm:u-transfer`(ii) (and the Screen-Core claim of
+  `thm:main`(ii)); `lem:u-dev`, `lem:u-survive`, `lem:u-cost`, `lem:u-var` and
+  `thm:u-transfer`(i) are frozen (ninth statements pull request). These three (`thm:u-upper`,
+  `thm:u-transfer`(ii), the Screen-Core claim of `thm:main`(ii)) are the last results of the paper
+  without a frozen statement.
 - **(H$_{\mathrm{fp}}$)**: resolved by the version of 2026-12-04 (erratum E1, owner's decision: a
   result of the library is proved in exact arithmetic). `prop:K2`, `prop:K2-Lnum` and
   `prop:K2-Unum`, whose hypothesis (H$_{\mathrm{fp}}$) is about the vectors computed by two

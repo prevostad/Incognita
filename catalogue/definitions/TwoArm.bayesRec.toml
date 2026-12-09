@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.bayesRec"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-rec"
+meaning = "The Bayes recursion R_{ij} of the two-point prior v = ±d on the half-gap, flat in the common mean: 0 on the diagonal i + j = n, otherwise min over l ∈ {1, 2} of ε g_l(u, I_{ij}) + E[R_{(i,j)+e_l}(u + s^{(l)}_{ij} Z)], ε = 1/n."
+conventions = "The recursion revealAux of the block-revealing relaxation with λ = 0 and n - (i + j) diagonals left (0 on and beyond the diagonal i + j = n); I_{ij} = latticeClock 0 n i j."
+source = "[INC-P001, def:K2-rec]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.bayesRec_of_le", "Incognita.StochasticBandits.TwoArm.bayesRec_eq_min"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_bayes_recursion_satisfiable"]

@@ -116,6 +116,7 @@ public import Statements.P001.timechange_errors
 public import Statements.P001.transfer_continuous
 public import Statements.P001.transfer_expFamily
 public import Statements.P001.transfer_perturbation
+public import Statements.P001.twoArm_bayes_recursion
 public import Statements.P001.twoArm_box_prior
 public import Statements.P001.twoArm_certificate
 public import Statements.P001.twoArm_cost
@@ -127,8 +128,11 @@ public import Statements.P001.twoArm_reduction_prior
 public import Statements.P001.twoArm_relaxation
 public import Statements.P001.twoArm_semiconcave
 public import Statements.P001.twoArm_step_monotone
+public import Statements.P001.twoArm_tc_batched
 public import Statements.P001.twoArm_tc_cell
 public import Statements.P001.twoArm_tc_lipschitz
+public import Statements.P001.twoArm_tc_lipschitz_batched
+public import Statements.P001.twoArm_tc_risk
 public import Statements.P001.twoArm_tc_series
 public import Statements.P001.twoArm_tc_tail
 public import Statements.P001.upper_bound

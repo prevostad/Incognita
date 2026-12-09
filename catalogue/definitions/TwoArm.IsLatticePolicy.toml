@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.IsLatticePolicy"
+module = "Incognita.StochasticBandits.TwoArmPolicies"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-rec"
+meaning = "The class Π_ε: batched policies with the grid 0, 2ε, 3ε, …, 1 that give ε to each arm on [0, 2ε] and then pull one arm per block, chosen as a Borel function of ζ and of the values of Ū at the previous decision times."
+conventions = "Two arms Fin 2; the grid has n - 1 cells, t_0 = 0, t_i = (i + 1)/n; proportions (½, ½) on cell 0 and Pi.single (f_i (u, (Ū(τ(t_j)))_{1≤j≤i})) 1 on cell i ≥ 1, for every randomization u and all paths y."
+source = "[INC-P001, def:K2-rec]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_bayes_recursion_satisfiable"]
