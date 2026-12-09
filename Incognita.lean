@@ -131,12 +131,14 @@ public import Incognita.P002.Programme
 public import Incognita.P002.Projection
 public import Incognita.P002.Rate
 public import Incognita.P002.SourceMoment
+public import Incognita.P002.SubConstant
 public import Incognita.P002.SubKL
 public import Incognita.P002.SubReduction
 public import Incognita.P002.TV
 public import Incognita.P002.Threshold
 public import Incognita.P002.Types
 public import Incognita.P002.UpperBound
+public import Incognita.P002.UpperBoundTransfer
 public import Incognita.P002.W1
 public import Incognita.P002.WeakDuality
 public import Incognita.P002.Witnesses
