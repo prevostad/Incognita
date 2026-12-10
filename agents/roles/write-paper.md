@@ -31,23 +31,34 @@ results), and leave precise open questions for the next papers.
 
 ## Choose the item
 
+What counts is a strong mathematical result: the library is judged by what its papers change in the
+literature, not by their number (owner, 2026-12-10). You are not the last session on this work: a
+session stopped at its deadline leaves its commits in a draft labelled `incomplete`, continued from
+your notebook as long as it progresses, with no limit on the rounds (AGENTS.md §3). The deadline in
+task.md says when your session stops, not when the work must be finished.
+
 The script names in task.md (Situation) the items you may take, drawn as in AGENTS.md §4.1: `F0`
 alone, or the free items of one class, D or C. Choose one of them yourself; there is no order among
-them. For a candidate (C), prefer one rated `high` (shown in the list); you may take a `medium` one.
-A named item you find already answered (known, or implied by a paper of the library) is not
+them. A named item you find already answered (known, or implied by a paper of the library) is not
 taken: say why under Not done (with an `Ask-owner:` line for a direction) and choose another named
 item. If none can be taken, commit nothing and say why for each.
 
-**Before you start**, write in `notebook/NOTEBOOK.md` why you chose this item among those named
-and, for a D or C item, the theorem you aim at, precisely, and what it would change in the
-literature (no score: owner, 2026-11-25). Take the results accepted since the item was posed into
-account; if the item is already answered, say so under Not done and choose another named item.
+**Before you choose**, for a D or C class, write in `notebook/NOTEBOOK.md`, for each named item
+rated `high` or named in the roadmap's "What would be an important result", the strongest statement
+you would aim at and your first attack on it: the idea of the proof, the tools it needs, the step
+where you expect it to resist. Take one of these items, unless the notebook gives a mathematical
+reason against each: answered (as above), or your attack shows a step out of reach of the library
+and of the known techniques (say which step and why). The time of your session is never a reason.
+If no named item is such, choose freely.
 
-A hard question is welcome: if the full answer resists, a paper may answer a part of it, said
-exactly (which part, what is missing), rated for what it proves. An incomplete draft is continued
-as long as it progresses, with no limit on the rounds; it is set aside after three rounds in a row
-without progress (AGENTS.md §3). Commit your notebook (attempts, dead ends) as you go: a later
-attempt starts from it.
+Then write in the notebook why you chose this item and, for a D or C item, the theorem you aim at,
+precisely, and what it would change in the literature (no score: owner, 2026-11-25). Take the
+results accepted since the item was posed into account.
+
+Attack the strong statement first. If the full answer resists, a paper may answer a part of it, said
+exactly (which part, what is missing), rated for what it proves; do not fall back on an easier part
+while your attack on the strong statement still progresses. Commit your notebook (attempts, dead
+ends) as you go: a later attempt starts from it.
 
 ## Research (most of your time)
 
