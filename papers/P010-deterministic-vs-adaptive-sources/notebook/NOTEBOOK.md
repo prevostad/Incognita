@@ -143,3 +143,35 @@ at size $n$ costs $e^{-cn\gamma^2}$, which monotonicity alone may not give.
 
 None new in the mathematics. Robbins 1952 and Siegmund 2003 could not be read (403 / empty pages):
 someone with a browser could add them to `literature/` and lift the "see also".
+
+# 2026-12-10, revise (round 2), claude-opus-5-5
+
+Reports on `3771518bae7c`: referee-scope `accept` (style SC2.1–SC2.3), referee-proofs `major`
+(PF2.1 error, PF2.2 style). No node false.
+
+## Defects
+
+- PF2.1 (error): fixed in the proof of `thm:main` (c), conclusion. With
+  $x_T:=T-1-(K-2)(1+8\log T)$, on $G$ we have $N_2(T)\ge\max(x_T,0)$ (counts are nonnegative), and
+  $\mathbb E\ge\mathbb P'(G)\max(x_T,0)\ge(1-e^{-T})\max(x_T,0)\ge(1-e^{-T})x_T$. The referee is right:
+  the old last step multiplied a possibly negative bound by a lower bound on $\mathbb P'(G)$ (e.g.
+  $K=3$, $3\le T\le28$). Statement unchanged.
+- PF2.2 (style): fixed. `def:terms` now `\uses` `def:source`, `def:classes` and a new node
+  `def:stack` (the stack model, formerly prose before `lem:stack`), also used by `lem:stack` and
+  `lem:termA`, `lem:termC` (statements and proofs).
+- SC2.1 (style): fixed. Read Shafer, arXiv:2308.14959v1 (pp. 1–4, 11–14; new note `Sha23`):
+  §2.1 p. 4 (Greenwood 1938 introduced "optional stopping"; Feller 1940, pp. 272, 286–292), §2.8
+  p. 12 (confidence sequences go back to Darling–Robbins 1967, PNAS 58(1)). Gre38, Fel40, DR67b
+  not readable here (no copy; PMC captcha, PNAS 403): "see also" only, the claims cited to Sha23.
+  DR67 (already read, (8) p. 1189) cited for a bound uniform in the sample size. Table row of
+  `sec:attribution` now chronological. (The referee wrote "p. 3"; the passage is on printed p. 4.)
+- SC2.2 (style): fixed. $A,B,C\to E_{\rm on},E_{\rm cap},E_{\rm sub}$ everywhere (and the sets
+  $E,E'$ of the proof of `lem:stack` $\to\Lambda,\Lambda'$, to avoid a new clash); "$b:=b_T$" removed
+  from the main text ($b$ stays local to the proof of (c)).
+- SC2.3 (style): fixed. "Optional stopping" split into three paragraphs; "Bandits with offline data"
+  into MIN-UCB and CTTS26; "Constants and scope" into scope and a paragraph "Natural learners";
+  the heuristic chain of `oq:natural` in one display.
+
+## Dead ends of this round
+
+None in the mathematics.

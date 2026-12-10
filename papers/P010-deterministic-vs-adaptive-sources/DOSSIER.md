@@ -23,7 +23,8 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
 - The owner's answer of 2026-12-10 (to the scope referee's question in round 1): this paper does
   **not** close C4. C4 stays open for natural learners, those that use their source samples only
   through empirical means or empirical laws (MIN-UCB of CL24, KL-UCB-Transfer). P010 answers the
-  second inclusion only for a purpose-built learner; the Scope paragraph of `thm:main` says so, and
+  second inclusion only for a purpose-built learner; the paragraph "Natural learners" after
+  `thm:main` says so, and
   `oq:natural` is stated precisely (which learners: natural ones, with MIN-UCB parametrised by
   $V=L$, $\delta_t=1/(2Kt^2)$; which strategies: all size rules, and prior bandit games) so that it
   can become a candidate direction once P010 is accepted.
@@ -77,7 +78,13 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   conclusion") and AMR69 could not be opened (AMS 403, Project Euclid empty, JSTOR inaccessible):
   cited in the paper as "see also" only, with metadata checked on Crossref. Siegmund 2003 (Ann.
   Statist. 31(2), 349–365, the review the scope referee called "Lai 2003") could not be opened
-  either and is not cited. The paper says that (c) transposes this phenomenon to the class of a
+  either and is not cited. Earlier origins (round 2, SC2.1), read in Sha23 (Shafer,
+  arXiv:2308.14959v1, §2.1 p. 4 and §2.8 p. 12): the term "optional stopping" is Greenwood's
+  (Gre38, J. Parapsychology 1938), and Feller (Fel40, pp. 272, 286–292) brought the problem to
+  statisticians; confidence sequences go back to Darling–Robbins (DR67b, PNAS 58(1), 1967). Gre38,
+  Fel40 and DR67b could not be opened (no online copy found; PMC and PNAS 403): "see also" only.
+  DR67 (PNAS 57(5), read, (8) p. 1189), a boundary-crossing bound uniform in the sample size, is
+  cited for the remedy. The paper says that (c) transposes this phenomenon to the class of a
   transfer lower bound.
 - Published literature on adaptively collected data (confidence sequences, bias of sample means
   under adaptive stopping, Shin–Ramdas–Rinaldo 2019/2021, Waudby-Smith et al.): none of these
@@ -88,13 +95,15 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
 
 - $K=2$: item (c) gives $\mathbb E N_2(T)\ge(1-e^{-T})(T-1)$; the simulation gives 9999 at $T=10^4$
   (arm 1 pulled once). With fixed sizes, BC-UCB behaves like UCB1 on the example (312 vs 313 pulls).
-- $N'_k=0$ or $N'_k<m_t$: cap $=+\infty$, BC-UCB is UCB1; item (b) holds (term $B=0$).
+- $N'_k=0$ or $N'_k<b_t$: cap $=+\infty$, BC-UCB is UCB1; item (b) holds (term $E_{\rm cap}=0$).
 - Boundary $\mu_{k^\star}=\mu'_{k^\star}+L_{k^\star}$: allowed in item (b) (only $\le$ used).
 - Ties: $\min\arg\max$; in (c) the inequalities $U_1<\mu_2<U_2$ are strict, so ties do not matter.
 - Several optimal arms: item (b) fixes one optimal arm $k^\star$; the argument uses only it.
 - Arms $k\ge3$ in (c): Dirac at 0 both target and source; drift zero; they are pulled at most
   $1+8\log T$ times.
-- Proposition `prop:subpoly`, $b$ constant: sizes bounded; fine.
+- Proposition `prop:subpoly`, $\bar n$ constant: sizes bounded; fine.
+- `thm:main` (c) with $x_T:=T-1-(K-2)(1+8\log T)<0$ (e.g. $K=3$, $3\le T\le28$): the bound is
+  negative and the proof uses $N_2(T)\ge\max(x_T,0)$ on $G$ (round 2, PF2.1).
 - No `[Lean]` entry in KNOWN.md.
 - Explicit example: `ex:instance` ($K=2$, $L=(0.2,0.2)$, $w=0.2$).
 
@@ -109,7 +118,7 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
    Standard, but the formal version (P003's law of the game as a composition of kernels vs the stack
    model) needs care in Lean.
 3. `lem:decomposition`: the first step ("at most $\ell$ pulls while $N_a<\ell$") counts the initial
-   pull; and term $C$ is bounded with $\log t\le\log T$ inside the indicator. Checked, but these are
+   pull; and term $E_{\rm sub}$ is bounded with $\log t\le\log T$ inside the indicator. Checked, but these are
    the usual places for off-by-one errors.
 
 Also: the proof of item (b) numerically sums $1+1/4+0.65+1/27=1.937\le2$.
@@ -139,6 +148,11 @@ All on 2026-12-10:
   (found the Lai 2001 Statistica Sinica PDF, read); `Statistica Sinica Volume 11 Number 2 April
   2001 Lai "Sequential analysis"`; Crossref records of the DOIs of R52, Ans54, AMR69 and Siegmund
   2003 (found); arXiv:2610.12990 abstract page and v1 PDF (read, App. C in full).
+- 2026-12-10 (revision round 2): arXiv:2308.14959 abstract page, HTML and v1 PDF (read, §2.1, §2.8);
+  `Darling Robbins 1967 "Confidence sequences for mean, variance, and median" PNAS 58 66 PMC`
+  (PMC335597 and the PNAS page: captcha / 403; Crossref record of DOI 10.1073/pnas.58.1.66 found);
+  Crossref bibliographic queries for Feller 1940 and Greenwood 1938 (no record; the second refused,
+  429).
 
 ## Reading notes
 
@@ -156,6 +170,10 @@ All on 2026-12-10:
 - CTTS26 (v1): pp. 1–13, 16–20 (App. C in full); see `literature/notes/CTTS26.md`.
 - Lai01: pp. 303–315 and the references; see `literature/notes/Lai01.md`.
 - R52, Ans54, AMR69: not read (metadata only); cited as "see also".
+- Sha23: arXiv:2308.14959v1, page images of pp. 1–4 and 11–14 (§2.1, §2.8); see
+  `literature/notes/Sha23.md`. Gre38, Fel40, DR67b: not read (metadata from Sha23's references and,
+  for DR67b, Crossref); cited as "see also".
+- DR67: as recorded in `literature/notes/DR67.md` ((8), p. 1189).
 
 ## Changes (revision round 1, 2026-12-10)
 
@@ -179,3 +197,19 @@ All on 2026-12-10:
 - `oq:natural` restated (which learners, which strategies; MIN-UCB as (i)) with a corrected
   heuristic (SC1.2, PF1.5, owner's answer); Scope paragraph and conclusion say that C4 stays open
   for natural learners; abstract shortened (SC1.5); appendix of sources updated.
+
+## Changes (revision round 2, 2026-12-10)
+
+- `thm:main` (c), proof, conclusion: on $G$, $N_2(T)\ge\max(x_T,0)$, so the bound holds also when
+  $x_T<0$ (PF2.1); statement unchanged.
+- New `def:stack` (the stack model, formerly in the prose), used by `lem:stack`, `def:terms`,
+  `lem:termA`, `lem:termC`; `def:terms` also `\uses` `def:source` and `def:classes` (PF2.2).
+- Counting terms renamed $A,B,C\to E_{\rm on},E_{\rm cap},E_{\rm sub}$ (`def:terms`,
+  `lem:decomposition`, `lem:termA`–`lem:termC`, proof of (b), Section 4, notation table); the sets
+  $E,E'$ of the proof of `lem:stack` renamed $\Lambda,\Lambda'$; $b:=b_T$ removed from the main
+  text (SC2.2). Content unchanged.
+- Section 2: "Optional stopping" in chronological order (Sha23 read; Gre38, Fel40 see also),
+  confidence sequences credited (DR67 (8); Sha23 §2.8; DR67b see also), split in two paragraphs;
+  "Bandits with offline data" split (MIN-UCB, CTTS26); "Constants and scope" split into scope and
+  "Natural learners"; the heuristic of `oq:natural` as a display (SC2.1, SC2.3). Appendix of sources
+  updated.

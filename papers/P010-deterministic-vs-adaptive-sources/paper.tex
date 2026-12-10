@@ -46,6 +46,9 @@
 \newcommand{\ucb}{\sy{s:ucb}{\mathrm{UCB}}}
 \newcommand{\U}{\sy{s:U}{U}}
 \newcommand{\muhat}{\sy{s:muhat}{\hat\mu}}
+\newcommand{\Eon}{\sy{s:terms}{E_{\mathrm{on}}}}
+\newcommand{\Ecap}{\sy{s:terms}{E_{\mathrm{cap}}}}
+\newcommand{\Esub}{\sy{s:terms}{E_{\mathrm{sub}}}}
 \newcommand{\bcucb}{\hyperref[alg:bcucb]{\texttt{BC-UCB}}}
 
 \title{Consistency against deterministic source sizes does not imply consistency against
@@ -134,30 +137,39 @@ defined with deterministic sizes, with prior bandit games and with all size rule
 
 \paragraph{Optional stopping} The mechanism of our counterexample is classical in sequential
 analysis: a test or a confidence interval calibrated for a fixed sample size loses its level when
-the sample size is chosen from the data. \citet[Section~2]{Lai01} recalls that, when a significance
-test of nominal level $\alpha$ is applied repeatedly to accumulating data, the probability that the
-nominal level is attained at some stage exceeds $\alpha$, and that \citet{AMR69} computed it; see
-also \citet[Section~4]{R52} and \citet{Ans54} for the problem of optional stopping. Confidence
-sequences, valid uniformly in the sample size, are the usual remedy. Theorem~\ref{thm:main}(c)
-transposes this phenomenon to the class of learners over which a transfer lower bound is stated:
-a source-dependent bound that is valid for each fixed size but not uniformly, exploited by an
-earlier game that stops at a favourable size.
+the sample size is chosen from the data. As \citet[Section~2.1]{Sha23} recalls, the term
+``optional stopping'' was introduced by Greenwood in 1938, for experiments on extra-sensory
+perception stopped once a success rate looked significant, and Feller brought the problem to the
+attention of statisticians in 1940; see also \citet{Gre38}, \citet{Fel40}, \citet[Section~4]{R52}
+and \citet{Ans54}.
+
+When a significance test of nominal level $\alpha$ is applied repeatedly to accumulating data, the
+probability that the nominal level is attained at some stage exceeds $\alpha$; \citet{AMR69}
+computed it, as \citet[Section~2]{Lai01} recalls. Bounds valid uniformly in the sample size are the
+usual remedy: \citet[inequality~(8)]{DR67} bound the probability that the sample mean crosses a
+boundary at some sample size, and confidence sequences go back to Darling and Robbins
+\citep[Section~2.8]{Sha23}; see also \citet{DR67b}.
+
+Theorem~\ref{thm:main}(c) transposes the phenomenon to the class of learners over which a transfer
+lower bound is stated: a source-dependent bound that is valid for each fixed size but not
+uniformly, exploited by an earlier game that stops at a favourable size.
 
 \paragraph{Bandits with offline data} \citet{CL24} study a bandit with offline samples whose
 numbers $T_{\mathrm S}(a)$ are fixed in advance and a known bias bound $V$, the analogue of our $L$.
 Their algorithm MIN-UCB \citep[Section~4, Algorithm~1]{CL24} pulls the arm maximising the minimum
 of the UCB index of the online rewards and a warm-start UCB index of the pooled offline and online
 rewards, corrected by $V$. \bcucb{} has this structure, a UCB index capped by a bound built from
-the source data and the drift bound; its cap reads only the last values of the source, which
-MIN-UCB does not do, and our cap does not pool the online rewards. Their lower bound
-\citep[Theorem~3]{CL24} is stated over policies consistent on Gaussian instances with the fixed
-offline sizes, a class defined, like $\Cdet$, with deterministic sizes. In offline-to-online
-linear bandits, \citet{CTTS26} assume a fixed offline design and show
+the source data and the drift bound. Its cap reads only the last values of the source, which
+MIN-UCB does not do, and does not pool the online rewards. The lower bound of \citet[Theorem~3]{CL24}
+is stated over policies consistent on Gaussian instances with the fixed offline sizes, a class
+defined, like $\Cdet$, with deterministic sizes.
+
+In offline-to-online linear bandits, \citet{CTTS26} assume a fixed offline design. They show
 \citep[Appendix~C, Proposition~C.1]{CTTS26} that a confidence interval valid for a fixed design
-loses its coverage under an adaptive design with the same law of the design matrix; there the
-number of offline samples is fixed and only the actions adapt, and no learner or class of learners
-is involved. Our result is of the same nature at the level of consistency classes: the size of
-the source sample itself is the stopping time, and what fails is the consistency of a learner.
+loses its coverage under an adaptive design with the same law of the design matrix. There the
+number of offline samples is fixed and only the actions adapt, and no learner is involved. Our
+result is of the same nature at the level of consistency classes: the size of the source sample
+itself is the stopping time, and what fails is the consistency of a learner.
 
 \paragraph{Closest related work} \citet{INC-P003} state the inclusions
 $\Cl\subset\Cgame\subset\Cdet$ and observe that their divergence decomposition, which sees a
@@ -380,22 +392,23 @@ For every $K\ge2$ and every $L\in(0,1)^K$:
 \end{theorem}
 \noindent(see the proof in Appendix~\ref{sec:proofs}).
 
-\paragraph{The game of item (c)} With $\mt:=\mt_T$ and $J:=\lceil T\w^{-\mt}\rceil$, the game pulls
-the source of arm 1 in blocks of $\mt$ pulls and switches to arm 2 for the remaining rounds as
-soon as a block contains only zeros; $T':=J\mt$. Each block is all zero with probability
-$\w^{\mt}$, so one of the $J$ blocks is, with probability at least $1-e^{-T}$. Then the last
-$\mt_t$ source values of arm 1 are zeros for every $t\le T$, the cap of arm 1 is
-$L_1+\w<1-2\w$, and arm 1 is never pulled after round 1.
+\paragraph{The game of item (c)} With $J:=\lceil T\w^{-\mt_T}\rceil$, the game pulls the source
+of arm 1 in blocks of $\mt_T$ pulls and switches to arm 2 for the remaining rounds as soon as a
+block contains only zeros; $T':=J\mt_T$. Each block is all zero with probability $\w^{\mt_T}$, so
+one of the $J$ blocks is, with probability at least $1-e^{-T}$. Then the last $\mt_t$ source
+values of arm 1 are zeros for every $t\le T$, the cap of arm 1 is $L_1+\w<1-2\w$, and arm 1 is
+never pulled after round 1.
 
 \paragraph{Constants and scope} The constants are explicit and hold for every $T\ge3$, every fixed
 size and every instance of the drift set. Item (c) separates $\Cgame$ from $\Cdet$; we do not know
 whether $\Cl$ is strictly smaller than $\Cgame$ (Open question~\ref{oq:game-vs-rules}). The
-separating learner is built for the purpose: its use of the source depends on the order of the
-source values, which no natural estimator does. The theorem therefore does not say whether
-natural learners, those that use their source samples only through the sizes and the empirical
-means or empirical laws, such as MIN-UCB \citep{CL24}, can be consistent for fixed sizes and fail
-against an earlier game; this question stays open (Open question~\ref{oq:natural}). The theorem
-needs $\max_kL_k<1$; with $L_1\ge1$ the drift condition gives no information on arm 1.
+theorem needs $\max_kL_k<1$; with $L_1\ge1$ the drift condition gives no information on arm 1.
+
+\paragraph{Natural learners} The separating learner is built for the purpose: its use of the
+source depends on the order of the source values, which no natural estimator does. The theorem
+therefore does not say whether natural learners, those that use their source samples only through
+the sizes and the empirical laws, such as MIN-UCB \citep{CL24}, can be consistent for fixed sizes
+and fail against an earlier game. This question stays open (Open question~\ref{oq:natural}).
 
 \paragraph{Interpretation} A lower bound over $\Cl$, such as that of \citet{PMRM26}, is a statement about fewer learners than a lower bound over $\Cdet$. The two are
 statements about different classes even when the source sizes of the instance at hand are
@@ -436,13 +449,13 @@ Appendix~\ref{sec:proofs}.
 optimal arm $k^\star$, the deterministic decomposition of Lemma~\ref{lem:decomposition} reads
 \begin{equation*}
 \begin{split}
-\Nc_a(T)\le{}&\Big\lceil\frac{8\log T}{\gap_a^2}\Big\rceil+\underbrace{\#\{t:\ucb_{k^\star}(t)<\ms\}}_{A}
-+\underbrace{\#\{t:\Gk_{k^\star}(t)<\ms\}}_{B}\\
-&+\underbrace{\#\{t:A_{t+1}=a,\ \ucb_a(t)\ge\ms,\ \Nc_a(t)\ \text{large}\}}_{C}.
+\Nc_a(T)\le{}&\Big\lceil\frac{8\log T}{\gap_a^2}\Big\rceil+\underbrace{\#\{t:\ucb_{k^\star}(t)<\ms\}}_{\Eon}
++\underbrace{\#\{t:\Gk_{k^\star}(t)<\ms\}}_{\Ecap}\\
+&+\underbrace{\#\{t:A_{t+1}=a,\ \ucb_a(t)\ge\ms,\ \Nc_a(t)\ \text{large}\}}_{\Esub}.
 \end{split}
 \end{equation*}
-The terms $A$ and $C$ are those of the proof of UCB1 \citep{ACF02} (Lemmas~\ref{lem:termA}
-and~\ref{lem:termC}). The new term $B$ counts the rounds where the cap of the optimal arm is
+The terms $\Eon$ and $\Esub$ are those of the proof of UCB1 \citep{ACF02} (Lemmas~\ref{lem:termA}
+and~\ref{lem:termC}). The new term $\Ecap$ counts the rounds where the cap of the optimal arm is
 below its mean. It depends on the source data only, and Lemma~\ref{lem:termB} bounds its
 probability at round $t$ by $t^{-2}$, by Hoeffding's inequality on the last $\mt_t$ source values.
 This is the only step that uses a fixed size: then these values are i.i.d.\ of law
@@ -549,13 +562,16 @@ prior strategy when the drift inequalities are strict \citep[Theorem~3]{PMRM26}.
   If not, is it at least in $\Cgame$?
 \end{enumerate}
 A heuristic for (i): a suboptimal arm profits from the source only when the cap of the optimal arm
-falls below its mean by a margin $\gamma>0$ proportional to the gap. For a cap with a fixed-size
-radius $r_n(t)$ such that $e^{-2nr_n(t)^2}\le t^{-2}$, this event has probability at most
-$e^{-2n(\gamma+r_n(t))^2}\le e^{-2n\gamma^2}t^{-2}$ at size $n$, which sums over $n\ge1$ to at most
-$t^{-2}/(2\gamma^2)$; a union over all the sizes a size rule may choose then costs only a constant
-factor. The block construction of Theorem~\ref{thm:main} has no analogue for an index that is
-monotone in the empirical law, and (ii) asks whether every natural learner of $\Cdet$ has such a
-margin.
+falls below its mean by a margin $\gamma>0$ proportional to the gap. Take a cap with a fixed-size
+radius $r_n(t)$ such that $e^{-2nr_n(t)^2}\le t^{-2}$. At size $n$ this event has probability at
+most $e^{-2n(\gamma+r_n(t))^2}$, and
+\begin{equation*}
+\sum_{n\ge1}e^{-2n(\gamma+r_n(t))^2}\le\sum_{n\ge1}e^{-2n\gamma^2}\,e^{-2nr_n(t)^2}
+\le\frac{t^{-2}}{2\gamma^2} .
+\end{equation*}
+So a union over all the sizes a size rule may choose costs only a constant factor. The block
+construction of Theorem~\ref{thm:main} has no analogue for an index that is monotone in the
+empirical law, and (ii) asks whether every natural learner of $\Cdet$ has such a margin.
 \end{openquestion}
 
 \appendix
@@ -600,15 +616,24 @@ Item (a) is in Subsection~\ref{sec:pf-a}. Item (b) follows the classical proof o
 more term for the cap; we use the following decomposition, then one lemma per term. Item (c) is in
 Subsection~\ref{sec:pf-c}.
 
-We use the stack model of the online game, as in \citet[Section~1]{ACF02}: the rewards of arm $k$
-are the successive values $X_{k,1},X_{k,2},\dots$ of an i.i.d.\ sequence of law $\nu_k$, independent
-across arms, and the $u$-th pull of arm $k$ returns $X_{k,u}$. Since \bcucb{} is deterministic
-given the source data, the history it produces in this model has, for every $s$, the law of the game
-of $\pi(s)$ on $\nu$ (Lemma~\ref{lem:stack}). We write $\hat\mu_{k,u}$ for the mean of
-$X_{k,1},\dots,X_{k,u}$, so that $\muhat_k(t)=\hat\mu_{k,\Nc_k(t)}$.
+We use the stack model of the online game, as in \citet[Section~1]{ACF02}.
+
+\begin{definition}[Stack model]\label{def:stack}
+\uses{def:instance, def:game}
+Let $\nu\in\Pc^K$. In the stack model, the rewards of arm $k$ are the successive values
+$X_{k,1},X_{k,2},\dots$ of an i.i.d.\ sequence of law $\nu_k$, the sequences being independent
+across arms, under a probability $\PP$. A deterministic bandit algorithm $\sigma$ plays in this
+model by choosing $A_t$ as a function of $H_{t-1}=(A_1,Y_1,\dots,A_{t-1},Y_{t-1})$ and receiving
+$Y_t:=X_{A_t,\Nc_{A_t}(t)}$: the $u$-th pull of arm $k$ returns $X_{k,u}$. We write $\hat\mu_{k,u}$
+for the mean of $X_{k,1},\dots,X_{k,u}$.
+\end{definition}
+
+Since \bcucb{} is deterministic given the source data, the history it produces in this model has,
+for every $s$, the law of the game of $\pi(s)$ on $\nu$ (Lemma~\ref{lem:stack}), and
+$\muhat_k(t)=\hat\mu_{k,\Nc_k(t)}$.
 
 \begin{lemma}[Stack model]\label{lem:stack}
-\uses{def:game}
+\uses{def:game, def:stack}
 Let $\sigma$ be a deterministic bandit algorithm and $\nu\in\Pc^K$. In the stack model, the history
 $(A_1,Y_1,\dots,A_T,Y_T)$ has law $\mathbb Q^T_{\sigma,\nu}$: given $H_{t-1}$, $A_t$ is the choice of
 $\sigma$ and $Y_t$ has law $\nu_{A_t}$.
@@ -618,27 +643,28 @@ $\sigma$ and $Y_t$ has law $\nu_{A_t}$.
 The three terms of the decomposition are the following counts.
 
 \begin{definition}[The counting terms]\label{def:terms}
-\uses{def:instance, def:bcucb}
+\uses{def:instance, def:source, def:classes, def:bcucb, def:stack}
 Let $K\ge2$, $L\in(0,1)^K$, $(\nu,\nu')\in\PcL$, $a$ a suboptimal arm, $k^\star$ an optimal arm
 ($\mean_{k^\star}=\ms$) and $T\ge3$. Let\dt{s:ell}
 \begin{equation*}
 \ell:=\Big\lceil\frac{8\log T}{\gap_a^2}\Big\rceil ,
 \end{equation*}
-and, for the game of \bcucb{} with source data $s\in\Sd$ in the stack model,
+and, for the game of \bcucb{} with source data $s\in\Sd$ in the stack model
+(Definition~\ref{def:stack}),\dt{s:terms}
 \begin{align*}
-A&:=\sum_{t=K}^{T-1}\ind\big(\ucb_{k^\star}(t)<\ms\big),\qquad
-B:=\sum_{t=K}^{T-1}\ind\big(\Gk_{k^\star}(t)<\ms\big),\\
-C&:=\sum_{t=K}^{T-1}\ind\big(A_{t+1}=a\cap\Nc_a(t)\ge\ell\cap\ucb_a(t)\ge\ms\big).
+\Eon&:=\sum_{t=K}^{T-1}\ind\big(\ucb_{k^\star}(t)<\ms\big),\qquad
+\Ecap:=\sum_{t=K}^{T-1}\ind\big(\Gk_{k^\star}(t)<\ms\big),\\
+\Esub&:=\sum_{t=K}^{T-1}\ind\big(A_{t+1}=a\cap\Nc_a(t)\ge\ell\cap\ucb_a(t)\ge\ms\big).
 \end{align*}
-$A$ and $C$ are functions of $s$ and of the history; $B$ is a function of $s$ only.
+$\Eon$ and $\Esub$ are functions of $s$ and of the history; $\Ecap$ is a function of $s$ only.
 \end{definition}
 
 \begin{lemma}[Decomposition]\label{lem:decomposition}
 \uses{def:bcucb, def:terms}
 Let $K$, $L$, $(\nu,\nu')$, $a$, $k^\star$ and $T$ be as in Definition~\ref{def:terms}, with $\ell$,
-$A$, $B$, $C$ defined there. For every source data $s$ and every realisation of the stacks,
+$\Eon$, $\Ecap$, $\Esub$ defined there. For every source data $s$ and every realisation of the stacks,
 \begin{equation*}
-\Nc_a(T)\le\ell+A+B+C .
+\Nc_a(T)\le\ell+\Eon+\Ecap+\Esub .
 \end{equation*}
 \end{lemma}
 \noindent(see the proof of Lemma~\ref{lem:decomposition} in Subsection~\ref{sec:pf-decomposition}).
@@ -646,9 +672,9 @@ $A$, $B$, $C$ defined there. For every source data $s$ and every realisation of 
 From this decomposition we use the following lemmas to control each term.
 
 \begin{lemma}[The optimal arm is not underestimated online]\label{lem:termA}
-\uses{def:bcucb, def:terms, lem:stack}
+\uses{def:bcucb, def:terms, def:stack, lem:stack}
 Let $K$, $L$, $(\nu,\nu')$, $a$, $k^\star$ and $T$ be as in Definition~\ref{def:terms}. For every
-source data $s$, $\E_{\pi(s),\nu}[A]\le1/4$, where $\pi$ is \bcucb{}.
+source data $s$, $\E_{\pi(s),\nu}[\Eon]\le1/4$, where $\pi$ is \bcucb{}.
 \end{lemma}
 \noindent(see the proof in Subsection~\ref{sec:pf-termA}). As in the classical proof of UCB1
 \citep{ACF02}; no contribution here.
@@ -661,16 +687,16 @@ $n\in\mathbb N^K$ and every $t\ge2$, with the source data $\Dd$ of the constant 
 $\Np\equiv n$,
 \begin{equation*}
 \Pp_{\nu'}\big(\Gk_{k^\star}(t)<\ms\big)\le t^{-2},\qquad\text{hence}\qquad
-\E'_{\nu'}[B]\le\sum_{t\ge2}t^{-2}\le0.65 .
+\E'_{\nu'}[\Ecap]\le\sum_{t\ge2}t^{-2}\le0.65 .
 \end{equation*}
 \end{lemma}
 \noindent(see the proof in Subsection~\ref{sec:pf-termB}). This is the only place where the sizes
 are fixed: the last $\mt_t$ values of a sample of fixed size are i.i.d.
 
 \begin{lemma}[A suboptimal arm sampled enough is not overestimated]\label{lem:termC}
-\uses{def:bcucb, def:terms, lem:stack}
+\uses{def:bcucb, def:terms, def:stack, lem:stack}
 Let $K$, $L$, $(\nu,\nu')$, $a$, $k^\star$ and $T$ be as in Definition~\ref{def:terms}. For every
-source data $s$, $\E_{\pi(s),\nu}[C]\le T^{-3}$, where $\pi$ is \bcucb{}.
+source data $s$, $\E_{\pi(s),\nu}[\Esub]\le T^{-3}$, where $\pi$ is \bcucb{}.
 \end{lemma}
 \noindent(see the proof in Subsection~\ref{sec:pf-termC}). Classical \citep{ACF02}.
 
@@ -678,21 +704,21 @@ source data $s$, $\E_{\pi(s),\nu}[C]\le T^{-3}$, where $\pi$ is \bcucb{}.
 \proves{thm:main}
 \uses{def:classes, def:bcucb, def:terms, cite:INC-P003-lem:mixture, lem:stack, lem:decomposition, lem:termA, lem:termB, lem:termC}
 Fix $(\nu,\nu')\in\PcL$, $n\in\mathbb N^K$, a suboptimal arm $a$, an optimal arm $k^\star$ and
-$T\ge3$, and let $\ell$, $A$, $B$, $C$ be as in Definition~\ref{def:terms}. By \eqref{eq:mixture}
+$T\ge3$, and let $\ell$, $\Eon$, $\Ecap$, $\Esub$ be as in Definition~\ref{def:terms}. By \eqref{eq:mixture}
 (Lemma~\ref{cite:INC-P003-lem:mixture}) with the constant size rule $\Np\equiv n$, then
 Lemma~\ref{lem:decomposition} (\emph{decomposition}) in the stack model, whose history has the law
 of the game by Lemma~\ref{lem:stack}, and Lemmas~\ref{lem:termA}, \ref{lem:termB} and~\ref{lem:termC},
 \begin{align*}
 \E_{\nu',n,\nu,\texttt{BC-UCB}}[\Nc_a(T)]
 &=\E'_{\nu'}\big[\E_{\pi(\Dd),\nu}[\Nc_a(T)]\big] && \text{(by \eqref{eq:mixture})}\\
-&\le\ell+\E'_{\nu'}\big[\E_{\pi(\Dd),\nu}[A]\big]+\E'_{\nu'}[B]\\
-&\quad+\E'_{\nu'}\big[\E_{\pi(\Dd),\nu}[C]\big]
+&\le\ell+\E'_{\nu'}\big[\E_{\pi(\Dd),\nu}[\Eon]\big]+\E'_{\nu'}[\Ecap]\\
+&\quad+\E'_{\nu'}\big[\E_{\pi(\Dd),\nu}[\Esub]\big]
 && \text{(Lemma~\ref{lem:decomposition})}\\
 &\le\frac{8\log T}{\gap_a^2}+1+\frac14+0.65+\frac1{27}
 && \text{(Lemmas~\ref{lem:termA}--\ref{lem:termC}, $T\ge3$)}\\
 &\le\frac{8\log T}{\gap_a^2}+2 && \text{(numerical sum)}.
 \end{align*}
-In the second line we used that $B$ depends on $\Dd$ only. The right-hand side does not depend on
+In the second line we used that $\Ecap$ depends on $\Dd$ only. The right-hand side does not depend on
 $n$; for every deterministic strategy it is $O(\log T)$,
 hence $o(T^\alpha)$ for every $\alpha>0$, and \bcucb{} belongs to $\Cdet$.
 \end{proof}
@@ -713,25 +739,25 @@ games, and $\Cgame\subset\Cdet$.
 \subsection{Proof of Lemma~\ref{lem:stack}}\label{sec:pf-stack}
 
 \begin{proof}
-\uses{def:game}
-Fix $t\le T$, an arm $k$, $j\in\mathbb N$ and a measurable set $E$ of histories. Since $\sigma$ is
+\uses{def:game, def:stack}
+Fix $t\le T$, an arm $k$, $j\in\mathbb N$ and a measurable set $\Lambda$ of histories. Since $\sigma$ is
 deterministic, the first $t-1$ rounds read only the values $X_{k',i}$ with $i\le\Nc_{k'}(t-1)$. So
 the event
 \begin{equation*}
-F:=\{H_{t-1}\in E\}\cap\{A_t=k\}\cap\{\Nc_k(t-1)=j\}
+F:=\{H_{t-1}\in\Lambda\}\cap\{A_t=k\}\cap\{\Nc_k(t-1)=j\}
 \end{equation*}
 is unchanged if the values $X_{k,i}$, $i>j$, are replaced by any others. It is therefore measurable
 with respect to the values $X_{k,i}$, $i\le j$, and the stacks of the other arms: its indicator
 equals its section at any fixed value of the coordinates $X_{k,i}$, $i>j$, which is a measurable
 function of the other coordinates. Hence $F$ is independent of $X_{k,j+1}$, and, since on $F$ the
-reward is $Y_t=X_{k,j+1}$, for every Borel set $E'\subset[0,1]$,
+reward is $Y_t=X_{k,j+1}$, for every Borel set $\Lambda'\subset[0,1]$,
 \begin{equation*}
-\PP\big(F\cap\{Y_t\in E'\}\big)=\PP\big(F\cap\{X_{k,j+1}\in E'\}\big)=\PP(F)\,\nu_k(E').
+\PP\big(F\cap\{Y_t\in\Lambda'\}\big)=\PP\big(F\cap\{X_{k,j+1}\in\Lambda'\}\big)=\PP(F)\,\nu_k(\Lambda').
 \end{equation*}
 The count $\Nc_k(t-1)$ is a function of $H_{t-1}$, so the events
-$\{\Nc_k(t-1)=j\}$, $j\in\mathbb N$, partition $\{H_{t-1}\in E\}$ into sets of the same form; summing
+$\{\Nc_k(t-1)=j\}$, $j\in\mathbb N$, partition $\{H_{t-1}\in\Lambda\}$ into sets of the same form; summing
 the last display over $j$ gives
-$\PP(H_{t-1}\in E,\,A_t=k,\,Y_t\in E')=\PP(H_{t-1}\in E,\,A_t=k)\,\nu_k(E')$. So, given $H_{t-1}$
+$\PP(H_{t-1}\in\Lambda,\,A_t=k,\,Y_t\in\Lambda')=\PP(H_{t-1}\in\Lambda,\,A_t=k)\,\nu_k(\Lambda')$. So, given $H_{t-1}$
 and $A_t=k$, $Y_t$ has law $\nu_k$, and $A_t$ is the choice of $\sigma$ at $H_{t-1}$; this is the
 recursion that defines $\mathbb Q^t_{\sigma,\nu}$ from $\mathbb Q^{t-1}_{\sigma,\nu}$
 (Definition~\ref{def:game}), and induction on $t$ concludes.
@@ -764,7 +790,7 @@ $\ucb_a(t)\ge\U_a(t)$. Summing over $t$ gives the decomposition.
 \subsection{Proof of Lemma~\ref{lem:termA}}\label{sec:pf-termA}
 
 \begin{proof}
-\uses{def:bcucb, def:terms, lem:stack}
+\uses{def:bcucb, def:terms, def:stack, lem:stack}
 For $t\ge K$, $1\le\Nc_{k^\star}(t)\le t$, and $\muhat_{k^\star}(t)=\hat\mu_{k^\star,\Nc_{k^\star}(t)}$.
 By a union bound over the value of the count and Hoeffding's inequality \eqref{eq:hoeffding} with
 $x:=\sqrt{2\log t/u}$,
@@ -774,7 +800,7 @@ $x:=\sqrt{2\log t/u}$,
 &\le\sum_{u=1}^{t}e^{-4\log t} && \text{(by \eqref{eq:hoeffding}, $\mean_{k^\star}=\ms$)}\\
 &=t^{-3}.
 \end{align*}
-Summing over $t\ge2$, $\E_{\pi(s),\nu}[A]\le\sum_{t\ge2}t^{-3}\le0.21\le1/4$.
+Summing over $t\ge2$, $\E_{\pi(s),\nu}[\Eon]\le\sum_{t\ge2}t^{-3}\le0.21\le1/4$.
 \end{proof}
 
 \subsection{Proof of Lemma~\ref{lem:termB}}\label{sec:pf-termB}
@@ -792,13 +818,13 @@ gives $\ms=\mean_{k^\star}\le\mean'_{k^\star}+L_{k^\star}$. Hence
 &\le e^{-2\mt_t\w^2} && \text{(by \eqref{eq:hoeffding})}\\
 &\le t^{-2} && \text{($\mt_t\w^2\ge\log t$)}.
 \end{align*}
-Summing over $t\ge2$ gives $\E'_{\nu'}[B]\le\sum_{t\ge2}t^{-2}\le0.65$.
+Summing over $t\ge2$ gives $\E'_{\nu'}[\Ecap]\le\sum_{t\ge2}t^{-2}\le0.65$.
 \end{proof}
 
 \subsection{Proof of Lemma~\ref{lem:termC}}\label{sec:pf-termC}
 
 \begin{proof}
-\uses{def:bcucb, def:terms, lem:stack}
+\uses{def:bcucb, def:terms, def:stack, lem:stack}
 For each value $u$ of the count, there is at most one round $t$ with $A_{t+1}=a$ and $\Nc_a(t)=u$;
 at that round $\muhat_a(t)=\hat\mu_{a,u}$ and $\log t\le\log T$. Hence
 \begin{equation*}
@@ -811,7 +837,7 @@ For $u\ge\ell\ge8\log T/\gap_a^2$ we have $\sqrt{2\log T/u}\le\gap_a/2$, so
 &\le e^{-u\gap_a^2/2} && \text{(by \eqref{eq:hoeffding})}\\
 &\le T^{-4} && \text{($u\gap_a^2\ge8\log T$)}.
 \end{align*}
-Summing over at most $T$ values of $u$ gives $\E_{\pi(s),\nu}[C]\le T^{-3}$.
+Summing over at most $T$ values of $u$ gives $\E_{\pi(s),\nu}[\Esub]\le T^{-3}$.
 \end{proof}
 
 \subsection{Proof of Theorem~\ref{thm:main}(c)}\label{sec:pf-c}
@@ -858,16 +884,21 @@ used at most once and $\mean_2\ge1/2$, so
 \begin{equation*}
 \Nc_k(T)\le1+\frac{2\log T}{\mean_2^2}\le1+8\log T .
 \end{equation*}
-Then we have, on $G$,
+Then we have, on $G$, with $x_T:=T-1-(K-2)(1+8\log T)$ and since $\Nc_2(T)\ge0$,
 \begin{equation*}
-\Nc_2(T)=T-\Nc_1(T)-\sum_{k\ge3}\Nc_k(T)\ge T-1-(K-2)(1+8\log T).
+\Nc_2(T)=T-\Nc_1(T)-\sum_{k\ge3}\Nc_k(T)\ge x_T,\qquad\text{hence}\qquad \Nc_2(T)\ge\max(x_T,0).
 \end{equation*}
 
 \emph{Conclusion.} Let $N'^{(T)}$ be the counts of this game. By \eqref{eq:mixture}
 (Lemma~\ref{cite:INC-P003-lem:mixture}) with $f(s,h):=\Nc_2(T)\ge0$, the expectation
 $\E_{\nu',N'^{(T)},\nu,\texttt{BC-UCB}}[\Nc_2(T)]$ is the $\Pp_{\nu'}$-expectation of
-$\E_{\pi(\Dd),\nu}[\Nc_2(T)]$, which is at least the bound above on $G$. With
-$\Pp_{\nu'}(G)\ge1-e^{-T}$, it is at least $(1-e^{-T})(T-1-(K-2)(1+8\log T))$, which is not $o(T^{1/2})$. The counts
+$\E_{\pi(\Dd),\nu}[\Nc_2(T)]$, which is nonnegative everywhere and at least $\max(x_T,0)$ on $G$.
+With $\Pp_{\nu'}(G)\ge1-e^{-T}$ and $\max(x_T,0)\ge0$,
+\begin{equation*}
+\E_{\nu',N'^{(T)},\nu,\texttt{BC-UCB}}[\Nc_2(T)]\ge\Pp_{\nu'}(G)\max(x_T,0)\ge(1-e^{-T})\max(x_T,0)
+\ge(1-e^{-T})\,x_T ,
+\end{equation*}
+which is not $o(T^{1/2})$, since $x_T\sim T$. The counts
 of the game form a size rule (Lemma~\ref{cite:INC-P003-lem:prior-game}(b)), so \bcucb{} is in neither
 $\Cgame$ nor $\Cl$, while it is in $\Cdet$ by item (b). With item (a), the inclusions are strict.
 \end{proof}
@@ -905,7 +936,7 @@ Stack model of the rewards (Lemma~\ref{lem:stack}) & \citet[Section~1]{ACF02} \\
 Concentration (Lemmas~\ref{lem:termA}--\ref{lem:termC}) & \citet{H63} \\
 UCB index capped by (the minimum with) a bound built from the source data and the drift bound (Definition~\ref{def:bcucb}) & \citet[Section~4, Algorithm~1]{CL24} \\
 Size rules, prior bandit games and the mixture over the source data (Theorem~\ref{thm:main}(a), \eqref{eq:mixture}) & \citet{INC-P003} \\
-Exploiting a bound valid only at fixed sample sizes by a data-dependent stopping (Theorem~\ref{thm:main}(c)) & the optional-stopping problem of sequential analysis: the level of repeated significance tests, \citet{AMR69} as described by \citet[Section~2]{Lai01}; see also \citet[Section~4]{R52} and \citet{Ans54} \\
+Exploiting a bound valid only at fixed sample sizes by a data-dependent stopping (Theorem~\ref{thm:main}(c)) & the optional-stopping problem of sequential analysis, as recalled by \citet[Section~2.1]{Sha23}: see also \citet{Gre38}, \citet{Fel40}, \citet[Section~4]{R52} and \citet{Ans54}; the level of repeated significance tests, \citet{AMR69} as described by \citet[Section~2]{Lai01} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -928,7 +959,7 @@ $\Cl,\Cgame,\Cdet$ & classes of consistent learners & Definition~\ref{def:classe
 $\w$, $\mt_t$ & cap margin, block length & Section~\ref{sec:main} \\
 $\Bk_k(t)$, $\Gk_k(t)$ & block mean, cap & \eqref{eq:cap} \\
 $\muhat_k(t)$, $\ucb_k(t)$, $\U_k(t)$ & online mean, UCB1 index, index of \bcucb{} & \eqref{eq:index} \\
-\sy{s:ell}{$\ell$}, $A$, $B$, $C$ & count threshold, counting terms of the proof of (b) & Definition~\ref{def:terms} \\
+\sy{s:ell}{$\ell$}, $\Eon$, $\Ecap$, $\Esub$ & count threshold, counting terms of the proof of (b) & Definition~\ref{def:terms} \\
 \bottomrule
 \end{tabular}
 \end{center}

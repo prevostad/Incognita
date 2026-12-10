@@ -2841,6 +2841,42 @@
     },
     "version": ""
   },
+  "DR67b": {
+    "uri": "https://doi.org/10.1073/pnas.58.1.66",
+    "citation": {
+      "id": "DR67b",
+      "type": "article-journal",
+      "title": "Confidence sequences for mean, variance, and median",
+      "author": [
+        {
+          "family": "Darling",
+          "given": "D. A."
+        },
+        {
+          "family": "Robbins",
+          "given": "Herbert"
+        }
+      ],
+      "container-title": "Proceedings of the National Academy of Sciences of the United States of America",
+      "issued": {
+        "date-parts": [
+          [
+            1967,
+            7
+          ]
+        ]
+      },
+      "volume": "58",
+      "issue": "1",
+      "page": "66-68",
+      "DOI": "10.1073/pnas.58.1.66",
+      "note": "PMCID PMC335597, PMID 16578652"
+    },
+    "identifiers": {
+      "doi": "10.1073/pnas.58.1.66"
+    },
+    "version": ""
+  },
   "DSK20": {
     "uri": "https://proceedings.mlr.press/v119/degenne20b.html",
     "citation": {
@@ -3393,6 +3429,33 @@
     "identifiers": {
       "doi": "10.1214/aoms/1177703731"
     },
+    "version": ""
+  },
+  "Fel40": {
+    "uri": "",
+    "citation": {
+      "id": "Fel40",
+      "type": "article-journal",
+      "title": "Statistical aspects of ESP",
+      "author": [
+        {
+          "family": "Feller",
+          "given": "Willy K."
+        }
+      ],
+      "container-title": "The Journal of Parapsychology",
+      "issued": {
+        "date-parts": [
+          [
+            1940
+          ]
+        ]
+      },
+      "volume": "4",
+      "issue": "2",
+      "page": "271-298"
+    },
+    "identifiers": {},
     "version": ""
   },
   "FvZ70": {
@@ -4212,6 +4275,33 @@
       "arxiv": "2607.11635"
     },
     "version": "v1"
+  },
+  "Gre38": {
+    "uri": "",
+    "citation": {
+      "id": "Gre38",
+      "type": "article-journal",
+      "title": "An empirical investigation of some sampling problems",
+      "author": [
+        {
+          "family": "Greenwood",
+          "given": "Joseph Albert"
+        }
+      ],
+      "container-title": "The Journal of Parapsychology",
+      "issued": {
+        "date-parts": [
+          [
+            1938
+          ]
+        ]
+      },
+      "volume": "3",
+      "issue": "2",
+      "page": "222-230"
+    },
+    "identifiers": {},
+    "version": ""
   },
   "H60": {
     "uri": "https://doi.org/10.1214/aoms/1177705898",
@@ -8802,6 +8892,33 @@
     },
     "identifiers": {
       "doi": "10.1007/978-0-387-34675-5"
+    },
+    "version": ""
+  },
+  "Sha23": {
+    "uri": "https://arxiv.org/abs/2308.14959",
+    "citation": {
+      "id": "Sha23",
+      "type": "article",
+      "title": "Two ways game-theoretic probability can improve data analysis",
+      "author": [
+        {
+          "family": "Shafer",
+          "given": "Glenn"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      },
+      "note": "arXiv v1 (29 Aug 2023)"
+    },
+    "identifiers": {
+      "arxiv": "2308.14959"
     },
     "version": ""
   },
