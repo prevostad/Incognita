@@ -973,8 +973,14 @@ choose_task() {
   fi
   # 6. formalize-statements: accepted papers without frozen statements, or with corrected statements
   #    to freeze (an erratum revised in a new version, a statement correction), not disputed.
-  #    One statements pull request per roadmap; the definitions paper and the dependencies first.
+  #    One statements pull request per roadmap; the definitions paper and the dependencies first
+  #    (AGENTS.md section 3, item 7): the definitions papers come first in the order, not only while
+  #    they have no frozen statement (owner, 2026-12-10: P007 waited behind P001 and P004).
+  local defs="" rest=""
   for p in $(papers_on_main); do
+    if [ "$(meta_get "$p" kind)" = definitions ]; then defs="$defs $p"; else rest="$rest $p"; fi
+  done
+  for p in $defs $rest; do
     paper_open_errata "$p" && continue
     needs_statements "$p" || continue
     is_busy formalize-statements "$p" && continue

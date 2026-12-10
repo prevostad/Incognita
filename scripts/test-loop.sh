@@ -196,6 +196,13 @@ on_main Statements/P000/defs.lock x
 on_main papers/P001-x/META.toml "$(printf 'roadmap = "BB"\nkind = "internal"\ndirections = ["D1"]\ndepends_on = ["P002v1:thm:main"]\n')"
 on_main papers/P002-y/META.toml "$(printf 'roadmap = "BB"\nkind = "internal"\ndirections = ["D1"]\n')"
 pass "a paper waits for the frozen statements of its dependencies" "== task: formalize-statements P002-y"
+# The definitions paper stays first when it already has frozen statements and still needs some, even
+# if a paper with a lower number is waiting (2026-12-10: P007 behind P001 and P004).
+world "Reviewed by owner: 2026-11-14" P003-setting definitions
+on_main Statements/P003/main_thm.lock x
+on_main papers/P003-setting/statement-corrections.md "$(printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P003.main_thm')"
+on_main papers/P001-x/META.toml "$(printf 'roadmap = "BB"\nkind = "internal"\ndirections = ["D1"]\n')"
+pass "the definitions paper first, also after its first statements" "== task: formalize-statements P003-setting"
 world "Reviewed by owner: 2026-11-14"
 on_main papers/P001-old/META.toml "$(printf 'roadmap = "BB"\nkind = "internal"\ndirections = ["D9"]\n')"
 # Owner, 2026-11-17: by default (INCOGNITA_ACCEPTED_UNVERIFIED_MAX=1) an accepted paper not verified
