@@ -7,6 +7,7 @@ public import Statements.P000.batch_structure_xsup
 public import Statements.P000.boundary_tilts_kl
 public import Statements.P000.boundary_tilts_mix
 public import Statements.P000.chain
+public import Statements.P000.change_of_measure_stack
 public import Statements.P000.consistency_test_sum_xone
 public import Statements.P000.consistency_test_xone
 public import Statements.P000.constants_xone
@@ -66,6 +67,7 @@ public import Statements.P000.tail_envelope_xsup
 public import Statements.P000.threshold_xsup
 public import Statements.P000.two_batches_ahead
 public import Statements.P000.two_batches_ahead_tight
+public import Statements.P000.typical_values
 public import Statements.P000.water_level_lift
 public import Statements.P001.act_dup
 public import Statements.P001.act_mixture

@@ -94,6 +94,7 @@ public import Incognita.P000.Witnesses
 public import Incognita.P000.WitnessesAmbXOne
 public import Incognita.P000.WitnessesProbXOne
 public import Incognita.P000.WitnessesStacks
+public import Incognita.P000.WitnessesTilt
 public import Incognita.P000.WitnessesXOne
 public import Incognita.P001.ActTranslate
 public import Incognita.P001.Actions

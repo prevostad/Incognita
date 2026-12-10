@@ -1,0 +1,25 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P000.typical_values
+sha256 004d2557b7df98783be7cc6b7f9dd1458c1748d6516229289013b2565da52151
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.IsBatched
+constant def Incognita.BatchedBandits.IsConsistentAtBatchEnds
+constant def Incognita.BatchedBandits.SeesRewardsUpTo
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant inductive Incognita.TransferBandits.PriorStrategy
+constant def Incognita.TransferBandits.SourceSpace
+constant def Incognita.TransferBandits.pairsHist
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.t
+constant theorem Incognita.Statements.P000.typical_values
+constant def Incognita.TransferBandits.PriorStrategy.act
+constant def Incognita.TransferBandits.PriorStrategy.counts
+constant constructor Incognita.TransferBandits.PriorStrategy.mk
+constant def Incognita.TransferBandits.PriorStrategy.state
+constant def Incognita.TransferBandits.PriorStrategy.state._f
+constant def Incognita.TransferBandits.PriorStrategy.state.match_1
