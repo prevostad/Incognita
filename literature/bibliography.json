@@ -718,6 +718,45 @@
     },
     "version": ""
   },
+  "AMR69": {
+    "uri": "https://doi.org/10.2307/2343787",
+    "citation": {
+      "id": "AMR69",
+      "type": "article-journal",
+      "title": "Repeated Significance Tests on Accumulating Data",
+      "author": [
+        {
+          "family": "Armitage",
+          "given": "P."
+        },
+        {
+          "family": "McPherson",
+          "given": "C. K."
+        },
+        {
+          "family": "Rowe",
+          "given": "B. C."
+        }
+      ],
+      "container-title": "Journal of the Royal Statistical Society. Series A (General)",
+      "issued": {
+        "date-parts": [
+          [
+            1969
+          ]
+        ]
+      },
+      "volume": "132",
+      "issue": "2",
+      "page": "235",
+      "DOI": "10.2307/2343787",
+      "note": "end page 244 per the reference list of Lai01 (p. 343), not per Crossref"
+    },
+    "identifiers": {
+      "doi": "10.2307/2343787"
+    },
+    "version": ""
+  },
   "AMS09": {
     "uri": "https://doi.org/10.1016/j.tcs.2009.01.016",
     "citation": {
@@ -912,6 +951,37 @@
       "arxiv": "2112.06363"
     },
     "version": "v16"
+  },
+  "Ans54": {
+    "uri": "https://doi.org/10.2307/3001665",
+    "citation": {
+      "id": "Ans54",
+      "type": "article-journal",
+      "title": "Fixed-Sample-Size Analysis of Sequential Observations",
+      "author": [
+        {
+          "family": "Anscombe",
+          "given": "F. J."
+        }
+      ],
+      "container-title": "Biometrics",
+      "issued": {
+        "date-parts": [
+          [
+            1954,
+            3
+          ]
+        ]
+      },
+      "volume": "10",
+      "issue": "1",
+      "page": "89",
+      "DOI": "10.2307/3001665"
+    },
+    "identifiers": {
+      "doi": "10.2307/3001665"
+    },
+    "version": ""
   },
   "B62": {
     "uri": "https://doi.org/10.1080/01621459.1962.10482149",
@@ -2305,6 +2375,45 @@
     },
     "version": ""
   },
+  "CTTS26": {
+    "uri": "https://arxiv.org/abs/2610.12990",
+    "citation": {
+      "id": "CTTS26",
+      "type": "article",
+      "title": "Gaussian-Width Bounds for Offline-to-Online Linear Bandits",
+      "author": [
+        {
+          "family": "Chandak",
+          "given": "Kushagra"
+        },
+        {
+          "family": "Tkachuk",
+          "given": "Volodymyr"
+        },
+        {
+          "family": "Tan",
+          "given": "Xiaoqi"
+        },
+        {
+          "family": "Szepesvári",
+          "given": "Csaba"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      },
+      "note": "arXiv v1 (9 Oct 2026)"
+    },
+    "identifiers": {
+      "arxiv": "2610.12990"
+    },
+    "version": ""
+  },
   "CW75": {
     "uri": "https://doi.org/10.1007/BF02392100",
     "citation": {
@@ -2729,6 +2838,42 @@
     },
     "identifiers": {
       "doi": "10.1073/pnas.57.5.1188"
+    },
+    "version": ""
+  },
+  "DR67b": {
+    "uri": "https://doi.org/10.1073/pnas.58.1.66",
+    "citation": {
+      "id": "DR67b",
+      "type": "article-journal",
+      "title": "Confidence sequences for mean, variance, and median",
+      "author": [
+        {
+          "family": "Darling",
+          "given": "D. A."
+        },
+        {
+          "family": "Robbins",
+          "given": "Herbert"
+        }
+      ],
+      "container-title": "Proceedings of the National Academy of Sciences of the United States of America",
+      "issued": {
+        "date-parts": [
+          [
+            1967,
+            7
+          ]
+        ]
+      },
+      "volume": "58",
+      "issue": "1",
+      "page": "66-68",
+      "DOI": "10.1073/pnas.58.1.66",
+      "note": "PMCID PMC335597, PMID 16578652"
+    },
+    "identifiers": {
+      "doi": "10.1073/pnas.58.1.66"
     },
     "version": ""
   },
@@ -3284,6 +3429,33 @@
     "identifiers": {
       "doi": "10.1214/aoms/1177703731"
     },
+    "version": ""
+  },
+  "Fel40": {
+    "uri": "",
+    "citation": {
+      "id": "Fel40",
+      "type": "article-journal",
+      "title": "Statistical aspects of ESP",
+      "author": [
+        {
+          "family": "Feller",
+          "given": "Willy K."
+        }
+      ],
+      "container-title": "The Journal of Parapsychology",
+      "issued": {
+        "date-parts": [
+          [
+            1940
+          ]
+        ]
+      },
+      "volume": "4",
+      "issue": "2",
+      "page": "271-298"
+    },
+    "identifiers": {},
     "version": ""
   },
   "FvZ70": {
@@ -4103,6 +4275,33 @@
       "arxiv": "2607.11635"
     },
     "version": "v1"
+  },
+  "Gre38": {
+    "uri": "",
+    "citation": {
+      "id": "Gre38",
+      "type": "article-journal",
+      "title": "An empirical investigation of some sampling problems",
+      "author": [
+        {
+          "family": "Greenwood",
+          "given": "Joseph Albert"
+        }
+      ],
+      "container-title": "The Journal of Parapsychology",
+      "issued": {
+        "date-parts": [
+          [
+            1938
+          ]
+        ]
+      },
+      "volume": "3",
+      "issue": "2",
+      "page": "222-230"
+    },
+    "identifiers": {},
+    "version": ""
   },
   "H60": {
     "uri": "https://doi.org/10.1214/aoms/1177705898",
@@ -6769,6 +6968,34 @@
     },
     "version": ""
   },
+  "Lai01": {
+    "uri": "https://www3.stat.sinica.edu.tw/statistica/oldpdf/a11n21.pdf",
+    "citation": {
+      "id": "Lai01",
+      "type": "article-journal",
+      "title": "Sequential analysis: some classical problems and new challenges",
+      "author": [
+        {
+          "family": "Lai",
+          "given": "Tze Leung"
+        }
+      ],
+      "container-title": "Statistica Sinica",
+      "issued": {
+        "date-parts": [
+          [
+            2001
+          ]
+        ]
+      },
+      "volume": "11",
+      "issue": "2",
+      "page": "303-408",
+      "note": "Lai's article pp. 303-351, followed by comments"
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "Lai87": {
     "uri": "https://doi.org/10.1214/aos/1176350495",
     "citation": {
@@ -7866,6 +8093,36 @@
     },
     "version": ""
   },
+  "R52": {
+    "uri": "https://doi.org/10.1090/S0002-9904-1952-09620-8",
+    "citation": {
+      "id": "R52",
+      "type": "article-journal",
+      "title": "Some aspects of the sequential design of experiments",
+      "author": [
+        {
+          "family": "Robbins",
+          "given": "Herbert"
+        }
+      ],
+      "container-title": "Bulletin of the American Mathematical Society",
+      "issued": {
+        "date-parts": [
+          [
+            1952
+          ]
+        ]
+      },
+      "volume": "58",
+      "issue": "5",
+      "page": "527-535",
+      "DOI": "10.1090/S0002-9904-1952-09620-8"
+    },
+    "identifiers": {
+      "doi": "10.1090/S0002-9904-1952-09620-8"
+    },
+    "version": ""
+  },
   "R76": {
     "uri": "https://doi.org/10.1093/biomet/63.3.581",
     "citation": {
@@ -8635,6 +8892,33 @@
     },
     "identifiers": {
       "doi": "10.1007/978-0-387-34675-5"
+    },
+    "version": ""
+  },
+  "Sha23": {
+    "uri": "https://arxiv.org/abs/2308.14959",
+    "citation": {
+      "id": "Sha23",
+      "type": "article",
+      "title": "Two ways game-theoretic probability can improve data analysis",
+      "author": [
+        {
+          "family": "Shafer",
+          "given": "Glenn"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      },
+      "note": "arXiv v1 (29 Aug 2023)"
+    },
+    "identifiers": {
+      "arxiv": "2308.14959"
     },
     "version": ""
   },

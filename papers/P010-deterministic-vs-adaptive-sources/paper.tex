@@ -1,0 +1,970 @@
+% P010: deterministic source sizes against adaptive sources. Rules: AGENTS.md section 5,
+% docs/writing.md.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[round]{natbib}
+\usepackage{../../templates/paper/blueprint-macros}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\kl}{\mathrm{kl}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dt}[1]{\hypertarget{#1}{}}
+\newcommand{\sy}[2]{\hyperlink{#1}{#2}}
+\newcommand{\Pc}{\sy{s:Pc}{\mathcal P}}
+\newcommand{\Ber}{\sy{s:Ber}{\mathrm{Ber}}}
+\newcommand{\mean}{\sy{s:mu}{\mu}}
+\newcommand{\ms}{\sy{s:mu}{\mu^\star}}
+\newcommand{\gap}{\sy{s:mu}{\Delta}}
+\newcommand{\Np}{\sy{s:Np}{N'}}
+\newcommand{\Xp}{\sy{s:Om}{X'}}
+\newcommand{\Om}{\sy{s:Om}{\Omega}}
+\newcommand{\Pp}{\sy{s:Om}{\PP'}}
+\newcommand{\Sd}{\sy{s:Sd}{\mathcal S}}
+\newcommand{\Dd}{\sy{s:D}{D}}
+\newcommand{\Nc}{\sy{s:Nk}{N}}
+\newcommand{\PcL}{\sy{s:PcL}{\mathcal P_L}}
+\newcommand{\Cl}{\sy{s:Cl}{\mathcal C_L}}
+\newcommand{\Cdet}{\sy{s:Cdet}{\mathcal C^{\mathrm{det}}_L}}
+\newcommand{\Cgame}{\sy{s:Cgame}{\mathcal C^{\mathrm{game}}_L}}
+\newcommand{\w}{\sy{s:w}{w}}
+\newcommand{\mt}{\sy{s:mt}{b}}
+\newcommand{\Bk}{\sy{s:Bk}{\beta}}
+\newcommand{\Gk}{\sy{s:cap}{\Gamma}}
+\newcommand{\ucb}{\sy{s:ucb}{\mathrm{UCB}}}
+\newcommand{\U}{\sy{s:U}{U}}
+\newcommand{\muhat}{\sy{s:muhat}{\hat\mu}}
+\newcommand{\Eon}{\sy{s:terms}{E_{\mathrm{on}}}}
+\newcommand{\Ecap}{\sy{s:terms}{E_{\mathrm{cap}}}}
+\newcommand{\Esub}{\sy{s:terms}{E_{\mathrm{sub}}}}
+\newcommand{\bcucb}{\hyperref[alg:bcucb]{\texttt{BC-UCB}}}
+
+\title{Consistency against deterministic source sizes does not imply consistency against
+adaptive sources in transfer bandits}
+\author{claude-opus-5-5, Incognita agents\thanks{Written by AI agents of the Incognita project
+  (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
+  is under the date.}}
+\date{2026-12-10}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In a stochastic bandit with transfer, the learner receives before the game a sample of each arm
+from a source distribution whose mean is within a known bound of the target mean. Lower bounds in
+this problem are proved over a class of consistent learners, and the class depends on which
+source sample sizes the learner must handle: sizes fixed in advance, or sizes chosen by a strategy
+that sees the source values, such as an earlier bandit game. We show that the two requirements
+differ. For every number of arms and every vector of drift bounds smaller than one, we give an
+anytime learner: a UCB algorithm whose index is capped by a confidence bound built on the last
+values of the source sample. For every fixed source size and every instance with drift within the
+bounds, its expected number of pulls of each suboptimal arm is at most the classical UCB1 bound
+plus a constant. Against one earlier bandit game, which
+stops sampling the source of the best arm after a block of zeros, the same learner pulls a
+suboptimal arm a linear number of times. So the class defined with earlier bandit games is strictly
+smaller than the class defined with fixed sizes. The separation needs source sizes that grow
+polynomially with the horizon: when they are bounded by a subpolynomial function of the horizon,
+the two requirements coincide.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Before a bandit is deployed, there are often historical observations of its arms, collected by an
+earlier process under an environment that may have drifted. In the transfer bandit problem of
+\citet{PMM25} and \citet{PMRM26}, the learner receives, before round one, a source sample of each
+arm $k$, drawn i.i.d.\ from a source law whose mean is within a known bound $L_k$ of the target
+mean. \citet{PMM25} take the source sizes fixed in advance. \citet{PMRM26} let an unknown
+adaptive policy collect them, so that the sizes may depend on the source values.
+
+A problem-dependent lower bound holds over a class of learners, here the learners that are
+consistent (every suboptimal arm is pulled $o(T^\alpha)$ times, for every $\alpha>0$) for every
+admissible instance and every admissible source strategy. The larger the set of admissible source
+strategies, the smaller the class and the weaker the lower bound as a statement about learners. A
+learner that is consistent when the sizes are fixed may use its source in a way that is valid only
+for fixed sizes: a confidence bound that is not uniform in the sample size, for instance. Does
+such a learner fail when the sizes are chosen adaptively?
+
+We answer yes. The learner \bcucb{} (Algorithm~\ref{alg:bcucb}) caps the UCB1 index of each arm by
+a bound built on the \emph{last} $\lceil\log t/\w^2\rceil$ values of its source sample. For every
+fixed source size, every instance with drift within the bounds and every suboptimal arm $a$, it
+satisfies, for every $T\ge3$,
+\begin{equation*}
+\E[N_a(T)]\le\frac{8\log T}{\Delta_a^2}+2 .
+\end{equation*}
+Against one earlier bandit game, which samples the source of the best arm in blocks and stops
+after a block of zeros, it satisfies $\E[N_2(T)]\ge(1-e^{-T})(T-1-(K-2)(1+8\log T))$
+(Theorem~\ref{thm:main}).
+
+\paragraph{Our contributions} We summarize our main contributions below:
+\begin{itemize}
+\item The classes of consistent learners defined with fixed source sizes and with earlier bandit
+  games differ: the second is a strict subclass of the first, for every $K\ge2$ and every drift
+  bound $L\in(0,1)^K$ (Theorem~\ref{thm:main}).
+\item The separating source sizes must be polynomial in the horizon: against size rules bounded
+  by $T^{o(1)}$, every learner consistent for fixed sizes is consistent
+  (Proposition~\ref{prop:subpoly}).
+\item Simulations of \bcucb{} against UCB1, KL-UCB and KL-UCB-Transfer illustrate both regimes
+  (Section~\ref{sec:examples}).
+\end{itemize}
+
+\paragraph{Outline} Section~\ref{sec:related} discusses related work. Section~\ref{sec:setting}
+recalls the setting. Section~\ref{sec:main} states the main result and the complement on polynomial
+sizes. Section~\ref{sec:overview} explains how the proofs work, Section~\ref{sec:examples} gives
+the simulations and Section~\ref{sec:open} the open questions. The proofs are in the appendices.
+
+\section{Related work and context}\label{sec:related}
+
+\paragraph{Transfer bandits with a source sample} \citet{PMM25} give a problem-dependent lower
+bound and an algorithm that attains it for Gaussian rewards and deterministic source sizes; their
+class of learners is defined with deterministic sizes. \citet{PMRM26} treat rewards in $[0,1]$
+with source sizes produced by an unknown adaptive policy; their class quantifies over every prior
+strategy, and their algorithm KL-UCB-Transfer uses the source through
+$N'_a\,\mathcal K_{\inf}(\hat\nu'_a,\mu-L_a)$. \citet{INC-P003} formalise the setting with size rules
+(stopping points of the source filtration) and state, as an open question, whether the classes
+defined with deterministic sizes, with prior bandit games and with all size rules are equal.
+
+\paragraph{Optional stopping} The mechanism of our counterexample is classical in sequential
+analysis: a test or a confidence interval calibrated for a fixed sample size loses its level when
+the sample size is chosen from the data. As \citet[Section~2.1]{Sha23} recalls, the term
+``optional stopping'' was introduced by Greenwood in 1938, for experiments on extra-sensory
+perception stopped once a success rate looked significant, and Feller brought the problem to the
+attention of statisticians in 1940; see also \citet{Gre38}, \citet{Fel40}, \citet[Section~4]{R52}
+and \citet{Ans54}.
+
+When a significance test of nominal level $\alpha$ is applied repeatedly to accumulating data, the
+probability that the nominal level is attained at some stage exceeds $\alpha$; \citet{AMR69}
+computed it, as \citet[Section~2]{Lai01} recalls. Bounds valid uniformly in the sample size are the
+usual remedy: \citet[inequality~(8)]{DR67} bound the probability that the sample mean crosses a
+boundary at some sample size, and confidence sequences go back to Darling and Robbins
+\citep[Section~2.8]{Sha23}; see also \citet{DR67b}.
+
+Theorem~\ref{thm:main}(c) transposes the phenomenon to the class of learners over which a transfer
+lower bound is stated: a source-dependent bound that is valid for each fixed size but not
+uniformly, exploited by an earlier game that stops at a favourable size.
+
+\paragraph{Bandits with offline data} \citet{CL24} study a bandit with offline samples whose
+numbers $T_{\mathrm S}(a)$ are fixed in advance and a known bias bound $V$, the analogue of our $L$.
+Their algorithm MIN-UCB \citep[Section~4, Algorithm~1]{CL24} pulls the arm maximising the minimum
+of the UCB index of the online rewards and a warm-start UCB index of the pooled offline and online
+rewards, corrected by $V$. \bcucb{} has this structure, a UCB index capped by a bound built from
+the source data and the drift bound. Its cap reads only the last values of the source, which
+MIN-UCB does not do, and does not pool the online rewards. The lower bound of \citet[Theorem~3]{CL24}
+is stated over policies consistent on Gaussian instances with the fixed offline sizes, a class
+defined, like $\Cdet$, with deterministic sizes.
+
+In offline-to-online linear bandits, \citet{CTTS26} assume a fixed offline design. They show
+\citep[Appendix~C, Proposition~C.1]{CTTS26} that a confidence interval valid for a fixed design
+loses its coverage under an adaptive design with the same law of the design matrix. There the
+number of offline samples is fixed and only the actions adapt, and no learner is involved. Our
+result is of the same nature at the level of consistency classes: the size of the source sample
+itself is the stopping time, and what fails is the consistency of a learner.
+
+\paragraph{Closest related work} \citet{INC-P003} state the inclusions
+$\Cl\subset\Cgame\subset\Cdet$ and observe that their divergence decomposition, which sees a
+strategy only through its expected sizes, cannot separate the classes. It does not give
+Theorem~\ref{thm:main}, which needs an explicit learner and an explicit strategy. The lower bounds
+of \citet{PMRM26} are statements about learners of the smaller classes; they say
+nothing about learners of $\Cdet$ outside $\Cgame$.
+
+The bound of MIN-UCB \citep[Corollary~1]{CL24} and the lower bound of \citet[Theorem~3]{CL24} are
+proved for fixed offline sizes; they do not say whether MIN-UCB stays consistent when the sizes
+are chosen by an earlier game, and they do not compare classes. Proposition~C.1 of \citet{CTTS26}
+concerns one confidence interval, not the consistency of a learner, so it does not give
+Theorem~\ref{thm:main} either.
+
+\paragraph{Gap with the literature} No published result compares the classes of consistent
+learners defined with different sets of source strategies. We show that the set matters, and
+that it matters only through source sizes polynomial in the horizon.
+
+\begin{table}[t]
+\centering
+\caption{Classes of consistent transfer learners in the literature: the source strategies they
+quantify over, and what is known about them.}\label{tab:comparison}
+\begin{tabular}{@{}p{0.30\textwidth}p{0.36\textwidth}p{0.24\textwidth}@{}}
+\toprule
+Source strategies of the class & Result & Reference \\
+\midrule
+deterministic sizes, Gaussian laws & lower bound and a matching algorithm & \citet{PMM25} \\
+deterministic offline sizes, Gaussian instances, bias bound $V$ & lower bound; MIN-UCB nearly matches it & \citet{CL24} \\
+prior bandit games over $T'(T)$ rounds & lower bound in $\E N'_a$ & \citet{PMRM26} \\
+all size rules & setting; the inclusions of the classes & \citet{INC-P003} \\
+deterministic sizes vs.\ prior bandit games & the classes differ; equal for sizes $T^{o(1)}$ & Theorem~\ref{thm:main}, Proposition~\ref{prop:subpoly} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Problem formulation}\label{sec:setting}
+
+We use the setting of \citet{INC-P003}, recalled in this section with its notation. Logarithms
+are natural, $\mathbb N:=\{0,1,2,\dots\}$ and $[K]:=\{1,\dots,K\}$.
+
+\subsection{Classical setting}
+
+\begin{definition}[Laws and instances]\label{def:instance}
+\dt{s:Pc}$\mathcal P$ is the set of Borel probability measures on $[0,1]$, with mean
+$m(P):=\int x\,P(dx)$; \dt{s:Ber}$\mathrm{Ber}(p)$ is the Bernoulli law of mean $p$ and $\delta_x$
+the Dirac mass at $x$. Fix $K\ge2$. A target instance is $\nu\in\Pc^K$ and a source instance is
+$\nu'\in\Pc^K$, with\dt{s:mu}
+\begin{equation*}
+\mu_k:=m(\nu_k),\qquad \mu'_k:=m(\nu'_k),\qquad \mu^\star:=\max_k\mu_k,\qquad
+\Delta_k:=\mu^\star-\mu_k .
+\end{equation*}
+Arm $k$ is suboptimal if $\mean_k<\ms$.
+\end{definition}
+
+\subsection{The source and the transfer learner}
+
+\begin{definition}[Source space, size rules, source data]\label{def:source}
+\uses{def:instance}
+\begin{itemize}
+\item \emph{Source space.} The space\dt{s:Om}
+\begin{equation*}
+\Omega:=[0,1]^{\mathbb N}\times[0,1]^{[K]\times\mathbb N_{\ge1}}
+\end{equation*}
+  carries a randomisation $(U'_i)_{i\in\mathbb N}$ and the stacks $X'_{k,j}$ (the $j$-th source value
+  of arm $k$).
+\item \emph{Its law.} Under $\PP'_{\nu'}$ (expectation $\E'_{\nu'}$) these variables are
+  independent, $U'_i$ is uniform on $[0,1]$ and $X'_{k,j}\sim\nu'_k$.
+\item \emph{Size rules.} For $n\in\mathbb N^K$ let $\mathcal G_n:=\sigma(U',X'_{k,j}:j\le n_k)$. A size
+  rule is a measurable \dt{s:Np}$N':\Omega\to\mathbb N^K$ with $\{N'=n\}\in\mathcal G_n$ for every
+  $n$.
+\item \emph{Source strategies.} A source strategy is a sequence $(N'^{(T)})_{T\ge1}$ of size rules,
+  $N'^{(T)}$ being used at horizon $T$.
+\item \emph{Source data.} For a size rule $N'$, the source data are\dt{s:D}\dt{s:Sd}
+\begin{equation*}
+D:=\big(N',(X'_{k,j})_{k\in[K],\,j\le N'_k}\big)\in\mathcal S:=\bigsqcup_{n\in\mathbb N^K}[0,1]^{\{(k,j):j\le n_k\}} .
+\end{equation*}
+\end{itemize}
+\end{definition}
+
+A constant map $\Np\equiv n$ is a size rule; we call the corresponding strategies
+\emph{deterministic}, with sizes $n(T)\in\mathbb N^K$.
+
+\begin{definition}[Transfer learner and the law of the game]\label{def:game}
+\uses{def:instance, def:source}
+A transfer learner $\pi$ is a sequence of Markov kernels $\pi_t$ from $\Sd\times([K]\times[0,1])^{t-1}$
+to $[K]$: given the source data $s$ and the history, it chooses the arm $A_t$, and observes
+$Y_t\sim\nu_{A_t}$. It knows $K$ and $L$, not the horizon. For $s\in\Sd$, $\pi(s)$ is the bandit
+algorithm with initial state $s$. For a bandit algorithm $\sigma$, $\mathbb Q^T_{\sigma,\nu}$ is the law
+of the history $H_T:=(A_1,Y_1,\dots,A_T,Y_T)$ of the game it plays on $\nu$ for $T$ rounds, and
+$\E_{\sigma,\nu}$ its expectation. For a size rule $\Np$, the law of the game is that of $(\Dd,H_T)$, where
+$\Dd$ is drawn under $\Pp_{\nu'}$ and, given $\Dd=s$, the history $H_T$ is drawn from the game of
+$\pi(s)$ on $\nu$. We write\dt{s:Nk}
+\begin{equation*}
+N_k(t):=\#\{u\le t:A_u=k\},
+\end{equation*}
+and $\E_{\nu',N',\nu,\pi}$ for the expectation under this law.
+\end{definition}
+
+Given the source data, the online game depends neither on $\nu'$ nor on the size rule. By
+Lemma~\ref{cite:INC-P003-lem:mixture}, for every size rule and every measurable function $f\ge0$
+of the source data and of the history,
+\begin{equation}\label{eq:mixture}
+\E_{\nu',N',\nu,\pi}\big[f(\Dd,H_T)\big]=\E'_{\nu'}\Big[\E_{\pi(\Dd),\nu}\big[f(\Dd,H_T)\big]\Big],
+\end{equation}
+where the inner expectation is over the history $H_T$ of the game of $\pi(s)$, at $s=\Dd$.
+
+\subsection{Drift and the three classes}
+
+\begin{definition}[Drift set and classes of consistent learners]\label{def:classes}
+\uses{def:instance, def:source, def:game}
+Let $L\in(0,\infty)^K$. The drift set is\dt{s:PcL}
+\begin{equation*}
+\mathcal P_L:=\big\{(\nu,\nu')\in\Pc^K\times\Pc^K:\ |\mu_k-\mu'_k|\le L_k\ \text{for every }k\big\}.
+\end{equation*}
+For a set $\mathcal R$ of source strategies, a transfer learner $\pi$ is $\mathcal R$-consistent
+if, for every $(\nu,\nu')\in\PcL$, every $(N'^{(T)})_T\in\mathcal R$, every suboptimal arm $k$ and
+every $\alpha>0$,
+\begin{equation*}
+\lim_{T\to\infty}\frac{\E_{\nu',N'^{(T)},\nu,\pi}[\Nc_k(T)]}{T^\alpha}=0 .
+\end{equation*}
+\dt{s:Cl}$\mathcal C_L$ is the class of learners consistent for all source strategies (the class
+of \citealp[Section~4.2]{PMRM26}, as formalised by \citealp{INC-P003});
+\dt{s:Cgame}$\mathcal C^{\mathrm{game}}_L$ the class for the strategies whose size rule at horizon
+$T$ is the vector of counts of a prior bandit game over $T'(T)$ rounds
+(Definition~\ref{def:prior-game}), for some function $T'$; \dt{s:Cdet}$\mathcal C^{\mathrm{det}}_L$
+the class for the deterministic strategies.
+\end{definition}
+
+\begin{definition}[Prior bandit game, \citealp{INC-P003}]\label{def:prior-game}
+\uses{def:source}
+Let $T'\in\mathbb N$ and let $\alpha_r$, $r=1,\dots,T'$, be measurable maps from
+$[0,1]^{\mathbb N}\times([K]\times[0,1])^{r-1}$ to $[K]$. With $C_k(0):=0$, for $r=1,\dots,T'$,
+\begin{equation*}
+A'_r:=\alpha_r\big(U',(A'_i,Y'_i)_{i<r}\big),\qquad C_k(r):=C_k(r-1)+\ind\{A'_r=k\},\qquad
+Y'_r:=X'_{A'_r,\,C_{A'_r}(r)} .
+\end{equation*}
+Its counts are $N'_k:=C_k(T')$.
+\end{definition}
+
+The counts of a prior bandit game form a size rule (Lemma~\ref{cite:INC-P003-lem:prior-game}): the
+game reads the stacks in order and stops each one at a time decided by what it has read.
+
+\section{Main result: the classes differ}\label{sec:main}
+
+\paragraph{The classical algorithm} UCB1 \citep{ACF02} pulls each arm once, then the arm
+maximising $\hat\mu_k+\sqrt{2\log t/N_k}$; on rewards in $[0,1]$ its expected number of pulls of a
+suboptimal arm $a$ is at most $8\log T/\Delta_a^2+1+\pi^2/3$ \citep[Theorem~1]{ACF02}.
+
+\paragraph{The learner} Fix $L\in(0,1)^K$ and let\dt{s:w}
+\begin{equation*}
+w:=\frac{1-\max_kL_k}{4}\in\Big(0,\frac14\Big).
+\end{equation*}
+For a round $t\ge2$ let\dt{s:mt}
+\begin{equation*}
+b_t:=\Big\lceil\frac{\log t}{w^2}\Big\rceil\ \ (\ge1).
+\end{equation*}
+For source data $s$ with sizes $n=(n_k)_k$ and values $x_{k,j}$, the block mean and the cap of arm
+$k$ at round $t$ are\dt{s:Bk}\dt{s:cap}
+\begin{equation}\label{eq:cap}
+\beta_k(t):=\frac1{b_t}\sum_{j=n_k-b_t+1}^{n_k}x_{k,j},\qquad
+\Gamma_k(t):=\begin{cases}\beta_k(t)+L_k+w&\text{if }n_k\ge b_t,\\ +\infty&\text{otherwise.}\end{cases}
+\end{equation}
+For $t\ge K$, let $\hat\mu_k(t)$ be the mean of the $\Nc_k(t)$ online rewards of arm $k$ in the
+first $t$ rounds, and\dt{s:muhat}\dt{s:ucb}\dt{s:U}
+\begin{equation}\label{eq:index}
+\mathrm{UCB}_k(t):=\hat\mu_k(t)+\sqrt{\frac{2\log t}{N_k(t)}},\qquad
+U_k(t):=\min\big\{\ucb_k(t),\,\Gk_k(t)\big\}.
+\end{equation}
+The cap uses the drift bound: if $|\mean_k-\mean'_k|\le L_k$, then $\mean_k\le\mean'_k+L_k$, and the
+block mean is a Hoeffding lower estimate of $\mean'_k$ when the size is fixed. It reads only the
+last $\mt_t$ values, so that a source that stops at a favourable time can choose them.
+
+\begin{algorithm}[t]
+\caption{\texttt{BC-UCB} (block-capped UCB)}\label{alg:bcucb}
+\begin{algorithmic}[1]
+\Require $K$, $L\in(0,1)^K$, the source data $s$; $\w$ and $\mt_t$ as above
+\For{$t = 1,\dots,K$} pull arm $t$
+\EndFor
+\For{$t = K, K+1,\dots$}
+  \State compute $\U_k(t)$ by \eqref{eq:index} for every $k$
+  \State pull $A_{t+1}:=\min\arg\max_k\U_k(t)$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{definition}[\texttt{BC-UCB}]\label{def:bcucb}
+\uses{def:game}
+For $L\in(0,1)^K$, \bcucb{} is the transfer learner of Algorithm~\ref{alg:bcucb}: deterministic,
+it pulls arm $t$ at rounds $t\le K$, and the arm $\min\arg\max_k\U_k(t)$ at round $t+1$ for $t\ge K$,
+with $\U_k(t)$ of \eqref{eq:index}.
+\end{definition}
+
+\begin{theorem}[Separation of the classes]\label{thm:main}
+\uses{def:instance, def:source, def:game, def:classes, def:prior-game, def:bcucb}
+For every $K\ge2$ and every $L\in(0,1)^K$:
+\begin{enumerate}[label=(\alph*)]
+\item the classes are nested:
+\begin{equation*}
+\Cl\subset\Cgame\subset\Cdet ;
+\end{equation*}
+\item for every $(\nu,\nu')\in\PcL$, every $n\in\mathbb N^K$, every suboptimal arm $a$ and every
+  $T\ge3$, the learner \bcucb{} with deterministic sizes $\Np\equiv n$ satisfies
+\begin{equation*}
+\E_{\nu',n,\nu,\texttt{BC-UCB}}\big[\Nc_a(T)\big]\le\frac{8\log T}{\gap_a^2}+2 ;
+\end{equation*}
+  in particular \bcucb{} belongs to $\Cdet$;
+\item let $\nu_1=\nu'_1:=\Ber(1-\w)$, $\nu_2=\nu'_2:=\delta_{1-2\w}$ and $\nu_k=\nu'_k:=\delta_0$ for
+  $k\ge3$. Then $(\nu,\nu')\in\PcL$, arm $2$ is suboptimal, and there is a source strategy
+  $(N'^{(T)})_{T\ge1}$ whose size rule $N'^{(T)}$ at every horizon $T$ is the vector of counts of a
+  prior bandit game over $T'(T)$ rounds (Definition~\ref{def:prior-game}; for $T\le2$, the game
+  over $T'(T)=0$ rounds) such that, for every $T\ge3$,
+\begin{equation*}
+\E_{\nu',N'^{(T)},\nu,\texttt{BC-UCB}}\big[\Nc_2(T)\big]\ge\big(1-e^{-T}\big)\big(T-1-(K-2)(1+8\log T)\big) ;
+\end{equation*}
+  in particular \bcucb{} does not belong to $\Cgame$, and
+\begin{equation*}
+\Cgame\subsetneq\Cdet,\qquad \Cl\subsetneq\Cdet .
+\end{equation*}
+\end{enumerate}
+\end{theorem}
+\noindent(see the proof in Appendix~\ref{sec:proofs}).
+
+\paragraph{The game of item (c)} With $J:=\lceil T\w^{-\mt_T}\rceil$, the game pulls the source
+of arm 1 in blocks of $\mt_T$ pulls and switches to arm 2 for the remaining rounds as soon as a
+block contains only zeros; $T':=J\mt_T$. Each block is all zero with probability $\w^{\mt_T}$, so
+one of the $J$ blocks is, with probability at least $1-e^{-T}$. Then the last $\mt_t$ source
+values of arm 1 are zeros for every $t\le T$, the cap of arm 1 is $L_1+\w<1-2\w$, and arm 1 is
+never pulled after round 1.
+
+\paragraph{Constants and scope} The constants are explicit and hold for every $T\ge3$, every fixed
+size and every instance of the drift set. Item (c) separates $\Cgame$ from $\Cdet$; we do not know
+whether $\Cl$ is strictly smaller than $\Cgame$ (Open question~\ref{oq:game-vs-rules}). The
+theorem needs $\max_kL_k<1$; with $L_1\ge1$ the drift condition gives no information on arm 1.
+
+\paragraph{Natural learners} The separating learner is built for the purpose: its use of the
+source depends on the order of the source values, which no natural estimator does. The theorem
+therefore does not say whether natural learners, those that use their source samples only through
+the sizes and the empirical laws, such as MIN-UCB \citep{CL24}, can be consistent for fixed sizes
+and fail against an earlier game. This question stays open (Open question~\ref{oq:natural}).
+
+\paragraph{Interpretation} A lower bound over $\Cl$, such as that of \citet{PMRM26}, is a statement about fewer learners than a lower bound over $\Cdet$. The two are
+statements about different classes even when the source sizes of the instance at hand are
+deterministic: a learner of $\Cdet$ outside $\Cl$ is not covered by the first.
+
+\paragraph{Polynomial sizes are needed} In the game of item (c), the source sizes are of order
+\begin{equation*}
+T^{1+\log(1/\w)/\w^2}\log T .
+\end{equation*}
+The next proposition shows that sizes polynomial in $T$ are necessary for any separation.
+
+\begin{proposition}[Subpolynomial sizes do not separate]\label{prop:subpoly}
+\uses{def:source, def:game, def:classes}
+Let $K\ge2$, $L\in(0,\infty)^K$, $\pi\in\Cdet$, $(\nu,\nu')\in\PcL$, and let $(N'^{(T)})_T$ be a
+source strategy such that, for a function $\bar n:\mathbb N\to\mathbb N$,
+\begin{equation*}
+N'^{(T)}_k\le \bar n(T)\ \text{ for every }k\text{ and }T,\qquad
+\lim_{T\to\infty}\frac{\log(\bar n(T)+1)}{\log T}=0 .
+\end{equation*}
+Then, for every suboptimal arm $a$ and every $\alpha>0$,
+\begin{equation*}
+\lim_{T\to\infty}\frac{\E_{\nu',N'^{(T)},\nu,\pi}[\Nc_a(T)]}{T^\alpha}=0 .
+\end{equation*}
+\end{proposition}
+\noindent(see the proof in Subsection~\ref{sec:pf-subpoly}).
+
+\paragraph{The idea} On the event $\{\Np=n\}$ the source data are those of the constant size $n$,
+so the count under the size rule is at most the sum, over the $(\bar n(T)+1)^K$ possible sizes, of the
+counts under fixed sizes; the size that maximises it at each $T$ is itself a deterministic
+strategy.
+
+\section{How the proofs work}\label{sec:overview}
+
+This section gives the architecture of the proofs; the details are in
+Appendix~\ref{sec:proofs}.
+
+\paragraph{Item (b): the classical UCB1 proof with one more term} For a suboptimal arm $a$ and an
+optimal arm $k^\star$, the deterministic decomposition of Lemma~\ref{lem:decomposition} reads
+\begin{equation*}
+\begin{split}
+\Nc_a(T)\le{}&\Big\lceil\frac{8\log T}{\gap_a^2}\Big\rceil+\underbrace{\#\{t:\ucb_{k^\star}(t)<\ms\}}_{\Eon}
++\underbrace{\#\{t:\Gk_{k^\star}(t)<\ms\}}_{\Ecap}\\
+&+\underbrace{\#\{t:A_{t+1}=a,\ \ucb_a(t)\ge\ms,\ \Nc_a(t)\ \text{large}\}}_{\Esub}.
+\end{split}
+\end{equation*}
+The terms $\Eon$ and $\Esub$ are those of the proof of UCB1 \citep{ACF02} (Lemmas~\ref{lem:termA}
+and~\ref{lem:termC}). The new term $\Ecap$ counts the rounds where the cap of the optimal arm is
+below its mean. It depends on the source data only, and Lemma~\ref{lem:termB} bounds its
+probability at round $t$ by $t^{-2}$, by Hoeffding's inequality on the last $\mt_t$ source values.
+This is the only step that uses a fixed size: then these values are i.i.d.\ of law
+$\nu'_{k^\star}$, whose mean is at least $\ms-L_{k^\star}$ by the drift condition.
+
+\paragraph{Item (c): where the fixed size matters} When the size is chosen by the source, the last
+$\mt_t$ values are no longer i.i.d.: the game chooses to stop after them. The event that one of
+$J$ disjoint blocks is all zero has probability $1-(1-\w^{\mt_T})^J$, close to one when $J$ is a
+large multiple of $\w^{-\mt_T}$, a power of $T$. On that event the cap of the best arm is at most
+$L_1+\w$, below the mean of arm 2, at every round up to $T$. The rest is a deterministic count of
+the pulls of each arm.
+
+\paragraph{Proposition~\ref{prop:subpoly}: a union over sizes} The expected count under a size rule
+is a mixture, over the sizes, of the expected counts under fixed sizes, restricted to the event
+that the rule picks that size. Dropping the restriction costs a factor equal to the number of
+possible sizes, $(\bar n(T)+1)^K=T^{o(1)}$, and the worst fixed size at each horizon is itself a
+deterministic strategy.
+
+\section{Numerical experiments}\label{sec:examples}
+
+\begin{example}[The instance of Theorem~\ref{thm:main}(c) with $K=2$]\label{ex:instance}
+Take $K=2$ and $L=(0.2,0.2)$. Then $\w=0.2$, $\nu_1=\nu'_1=\Ber(0.8)$ and
+$\nu_2=\nu'_2=\delta_{0.6}$; the drift is zero, so $(\nu,\nu')\in\PcL$, and arm 2 is suboptimal with
+$\gap_2=0.2$. Theorem~\ref{thm:main}(b) gives $\E[\Nc_2(T)]\le200\log T+2$ for every fixed size;
+item (c) gives $\E[\Nc_2(T)]\ge(1-e^{-T})(T-1)$ against the game.
+\end{example}
+
+\paragraph{Setup} On the instance of Example~\ref{ex:instance}, with $T=10^4$ and $50$ runs, we
+run \bcucb{} exactly as in Definition~\ref{def:bcucb}, UCB1 \citep{ACF02} and KL-UCB
+\citep{CGMMS13} (both ignore the source), and KL-UCB-Transfer \citep[Section~5.2]{PMRM26}, with the
+deterministic sizes $n=(300,300)$ (so that $n_k\ge\mt_t$ for every $t\le T$). We also run \bcucb{}
+against the game of Theorem~\ref{thm:main}(c). Here $\mt_T=231$, so the game has $J\approx10^{165.5}$
+blocks and $T'\approx10^{168}$ rounds: its source sizes are of order $10^{168}$ and cannot be
+drawn; \bcucb{} reads only the size of arm 1 and its last $\mt_t$ values, which are zeros on the
+event of probability at least $1-e^{-T}$ used in the proof, so we simulate the game on that event.
+KL-UCB-Transfer reads the whole source sample, so it cannot be run against this game. The script
+\texttt{notebook/simulate.py} of this paper's directory produces Figure~\ref{fig:counts} in about a
+minute.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.8\linewidth]{notebook/fig_counts.pdf}
+\caption{Mean number of pulls of the suboptimal arm 2 against the round, on the instance of
+Example~\ref{ex:instance}, over 50 runs; the bands are two standard errors. Logarithmic axes.}
+\label{fig:counts}
+\end{figure}
+
+\paragraph{Interpretation of Figure~\ref{fig:counts}} With fixed sizes, \bcucb{} pulls arm 2 as
+often as UCB1 (about 312 pulls at $T=10^4$). The source values of arm 2 all equal $0.6$, so its
+cap is $\Gk_2(t)=0.6+0.2+0.2=1$, above $\mean_1=0.8$: the cap never uses the source to exclude
+arm 2. It binds only while $\ucb_2(t)>1$, that is while $\Nc_2(t)<12.5\log t$, at early rounds
+where the counts are small, and changes the final count of arm 2 little. KL-UCB pulls arm 2 about 89 times and
+KL-UCB-Transfer about 2 times, since its source term excludes arm 2 from the start. Against the
+game, \bcucb{} pulls arm 2 at every round after the first two: the count grows linearly, as in
+Theorem~\ref{thm:main}(c). The figure shows a single finite horizon; the separation itself is the
+asymptotic statement of the theorem.
+
+\section{Conclusion and open questions}\label{sec:open}
+
+Consistency for every fixed source size does not imply consistency against an earlier bandit game:
+the class used by the lower bounds with adaptive sources is strictly smaller than the class with
+fixed sizes. The separation needs polynomial source sizes and a learner that reads the order of
+its source values. We do not compare $\Cl$ with $\Cgame$, we do not know whether natural learners
+such as MIN-UCB separate the classes, and we do not know whether the optimal constants of the lower
+bounds differ between the classes.
+
+\begin{openquestion}[Do the lower bounds differ between the classes?]\label{oq:constants}
+\extends{C4, D1}
+For $K\ge2$, $L\in(0,1)^K$, $(\nu,\nu')\in\PcL$ with $\mean'_a<\ms-L_a$, and deterministic sizes
+with $n_a(T)/\log T\to c_a$: is
+\begin{equation*}
+\inf_{\pi\in\Cdet}\liminf_{T\to\infty}\frac{\E_{\nu',n(T),\nu,\pi}[\Nc_a(T)]}{\log T}
+=\frac{\big(1-c_a\,\mathcal K_{\inf}(\nu'_a,\ms-L_a)\big)_+}{\mathcal K_{\inf}(\nu_a,\ms)} ,
+\end{equation*}
+the constant of the lower bound over $\Cl$, with $\mathcal K_{\inf}(P,\mu):=\inf\{\KL(P,Q):Q\in\Pc,\
+m(Q)>\mu\}$? The lower bound over $\Cl$ uses alternatives in which the source sizes are still
+$n(T)$, so it should transfer to $\Cdet$; but the change of measure must be applied to a learner
+that is consistent only for fixed sizes, which the proof over $\Cl$ never uses. More generally:
+in which sequential problems with side data (best-arm identification with offline data, batched
+or delayed feedback) does the class of a lower bound depend on how the side data were collected?
+\end{openquestion}
+
+\begin{openquestion}[Prior bandit games against size rules]\label{oq:game-vs-rules}
+\extends{C4}
+For $K\ge3$ and $L\in(0,1)^K$: is $\Cl\subsetneq\Cgame$? A size rule can stop the stacks of several
+arms at times that no bandit game reproduces in law when $K\ge3$ \citep{INC-P003}, but item (c) uses
+only the stopping of one stack, which a game can do. A separation needs a learner whose failure
+event has small probability under every game and not under some size rule.
+\end{openquestion}
+
+\begin{openquestion}[Natural learners]\label{oq:natural}
+\extends{C4}
+Call a transfer learner \emph{natural} if it uses the source of each arm $k$ only through the size
+$\Np_k$ and the empirical law $\hat\nu'_k$ of the $\Np_k$ source values, and if its index of arm $k$
+is nondecreasing in $\hat\nu'_k$ for the stochastic order. Examples: MIN-UCB
+\citep[Section~4, Algorithm~1]{CL24} on rewards in $[0,1]$, with bias bound $V=L$ and confidence
+parameters $\delta_t=1/(2Kt^2)$; UCB1 capped by $\hat\mu'_k+L_k+\sqrt{\log t/\Np_k}$, with
+$\hat\mu'_k$ the source empirical mean; KL-UCB-Transfer, whose logarithmic bound holds against every
+prior strategy when the drift inequalities are strict \citep[Theorem~3]{PMRM26}.
+\begin{enumerate}[label=(\roman*)]
+\item For $K\ge2$ and $L\in(0,1)^K$: is MIN-UCB, so parametrised, in $\Cl$? Its bound
+  \citep[Corollary~1]{CL24} is proved for offline sizes fixed in advance.
+\item Is every natural learner of $\Cdet$ in $\Cl$, that is, consistent against every size rule?
+  If not, is it at least in $\Cgame$?
+\end{enumerate}
+A heuristic for (i): a suboptimal arm profits from the source only when the cap of the optimal arm
+falls below its mean by a margin $\gamma>0$ proportional to the gap. Take a cap with a fixed-size
+radius $r_n(t)$ such that $e^{-2nr_n(t)^2}\le t^{-2}$. At size $n$ this event has probability at
+most $e^{-2n(\gamma+r_n(t))^2}$, and
+\begin{equation*}
+\sum_{n\ge1}e^{-2n(\gamma+r_n(t))^2}\le\sum_{n\ge1}e^{-2n\gamma^2}\,e^{-2nr_n(t)^2}
+\le\frac{t^{-2}}{2\gamma^2} .
+\end{equation*}
+So a union over all the sizes a size rule may choose costs only a constant factor. The block
+construction of Theorem~\ref{thm:main} has no analogue for an index that is monotone in the
+empirical law, and (ii) asks whether every natural learner of $\Cdet$ has such a margin.
+\end{openquestion}
+
+\appendix
+
+\section{Useful lemmas}\label{sec:cited}
+
+This section recalls the results of the library and the classical inequality used in the proofs.
+\citet{INC-P003} use the notation of Section~\ref{sec:setting}; the counts of
+Definition~\ref{def:prior-game} are the counts of their Definition of a prior bandit game. They
+write $\PP^T_{\nu',\Np,\nu,\pi}$ for the law of the game of Definition~\ref{def:game}, whose
+expectation we write $\E_{\nu',\Np,\nu,\pi}$, $P^{D}_{\nu',\Np}$ for the law of $\Dd$ under
+$\Pp_{\nu'}$, and $\mathcal H_T:=([K]\times[0,1])^T$ for the space of histories; their lemma is
+stated for size maps (measurable maps $\Om\to\mathbb N^K$), of which size rules are a special case.
+
+\begin{lemma}[{From \citet{INC-P003}, Lemma ``Witnesses of size rules''}]\label{cite:INC-P003-lem:prior-game}
+\uses{def:source, def:prior-game}
+(a) A constant map $\Np\equiv n^0\in\mathbb N^K$ is a size rule. (b) The counts $\Np$ of a prior
+bandit game over $T'$ rounds form a size rule, with $\Np_k\le T'$.
+\end{lemma}
+
+\begin{lemma}[{From \citet{INC-P003}, Lemma ``Mixture over the source''}]\label{cite:INC-P003-lem:mixture}
+\uses{def:source, def:game}
+For a size rule $\Np$, a transfer learner $\pi$, $\nu,\nu'\in\Pc^K$, $T\in\mathbb N$ and measurable
+$f:\Sd\times([K]\times[0,1])^T\to[0,\infty]$,
+\begin{equation*}
+\E_{\nu',\Np,\nu,\pi}\big[f(\Dd,H_T)\big]=\E'_{\nu'}\Big[\E_{\pi(\Dd),\nu}\big[f(\Dd,\cdot)\big]\Big],
+\end{equation*}
+where, for $s\in\Sd$, $\E_{\pi(s),\nu}[f(s,\cdot)]$ is the expectation of $f(s,H_T)$ under the law
+$\mathbb Q^T_{\pi(s),\nu}$ of the history of the game of $\pi(s)$ on $\nu$.
+\end{lemma}
+
+We use Hoeffding's inequality \citep{H63} in the form: for i.i.d.\ variables $Z_1,\dots,Z_q$ in
+$[0,1]$ with mean $\mu$ and every $x\ge0$,
+\begin{equation}\label{eq:hoeffding}
+\PP\Big(\frac1q\sum_{j\le q}Z_j\le\mu-x\Big)\le e^{-2qx^2},\qquad
+\PP\Big(\frac1q\sum_{j\le q}Z_j\ge\mu+x\Big)\le e^{-2qx^2}.
+\end{equation}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proofs}
+
+Item (a) is in Subsection~\ref{sec:pf-a}. Item (b) follows the classical proof of UCB1, with one
+more term for the cap; we use the following decomposition, then one lemma per term. Item (c) is in
+Subsection~\ref{sec:pf-c}.
+
+We use the stack model of the online game, as in \citet[Section~1]{ACF02}.
+
+\begin{definition}[Stack model]\label{def:stack}
+\uses{def:instance, def:game}
+Let $\nu\in\Pc^K$. In the stack model, the rewards of arm $k$ are the successive values
+$X_{k,1},X_{k,2},\dots$ of an i.i.d.\ sequence of law $\nu_k$, the sequences being independent
+across arms, under a probability $\PP$. A deterministic bandit algorithm $\sigma$ plays in this
+model by choosing $A_t$ as a function of $H_{t-1}=(A_1,Y_1,\dots,A_{t-1},Y_{t-1})$ and receiving
+$Y_t:=X_{A_t,\Nc_{A_t}(t)}$: the $u$-th pull of arm $k$ returns $X_{k,u}$. We write $\hat\mu_{k,u}$
+for the mean of $X_{k,1},\dots,X_{k,u}$.
+\end{definition}
+
+Since \bcucb{} is deterministic given the source data, the history it produces in this model has,
+for every $s$, the law of the game of $\pi(s)$ on $\nu$ (Lemma~\ref{lem:stack}), and
+$\muhat_k(t)=\hat\mu_{k,\Nc_k(t)}$.
+
+\begin{lemma}[Stack model]\label{lem:stack}
+\uses{def:game, def:stack}
+Let $\sigma$ be a deterministic bandit algorithm and $\nu\in\Pc^K$. In the stack model, the history
+$(A_1,Y_1,\dots,A_T,Y_T)$ has law $\mathbb Q^T_{\sigma,\nu}$: given $H_{t-1}$, $A_t$ is the choice of
+$\sigma$ and $Y_t$ has law $\nu_{A_t}$.
+\end{lemma}
+\noindent(see the proof in Subsection~\ref{sec:pf-stack}).
+
+The three terms of the decomposition are the following counts.
+
+\begin{definition}[The counting terms]\label{def:terms}
+\uses{def:instance, def:source, def:classes, def:bcucb, def:stack}
+Let $K\ge2$, $L\in(0,1)^K$, $(\nu,\nu')\in\PcL$, $a$ a suboptimal arm, $k^\star$ an optimal arm
+($\mean_{k^\star}=\ms$) and $T\ge3$. Let\dt{s:ell}
+\begin{equation*}
+\ell:=\Big\lceil\frac{8\log T}{\gap_a^2}\Big\rceil ,
+\end{equation*}
+and, for the game of \bcucb{} with source data $s\in\Sd$ in the stack model
+(Definition~\ref{def:stack}),\dt{s:terms}
+\begin{align*}
+\Eon&:=\sum_{t=K}^{T-1}\ind\big(\ucb_{k^\star}(t)<\ms\big),\qquad
+\Ecap:=\sum_{t=K}^{T-1}\ind\big(\Gk_{k^\star}(t)<\ms\big),\\
+\Esub&:=\sum_{t=K}^{T-1}\ind\big(A_{t+1}=a\cap\Nc_a(t)\ge\ell\cap\ucb_a(t)\ge\ms\big).
+\end{align*}
+$\Eon$ and $\Esub$ are functions of $s$ and of the history; $\Ecap$ is a function of $s$ only.
+\end{definition}
+
+\begin{lemma}[Decomposition]\label{lem:decomposition}
+\uses{def:bcucb, def:terms}
+Let $K$, $L$, $(\nu,\nu')$, $a$, $k^\star$ and $T$ be as in Definition~\ref{def:terms}, with $\ell$,
+$\Eon$, $\Ecap$, $\Esub$ defined there. For every source data $s$ and every realisation of the stacks,
+\begin{equation*}
+\Nc_a(T)\le\ell+\Eon+\Ecap+\Esub .
+\end{equation*}
+\end{lemma}
+\noindent(see the proof of Lemma~\ref{lem:decomposition} in Subsection~\ref{sec:pf-decomposition}).
+
+From this decomposition we use the following lemmas to control each term.
+
+\begin{lemma}[The optimal arm is not underestimated online]\label{lem:termA}
+\uses{def:bcucb, def:terms, def:stack, lem:stack}
+Let $K$, $L$, $(\nu,\nu')$, $a$, $k^\star$ and $T$ be as in Definition~\ref{def:terms}. For every
+source data $s$, $\E_{\pi(s),\nu}[\Eon]\le1/4$, where $\pi$ is \bcucb{}.
+\end{lemma}
+\noindent(see the proof in Subsection~\ref{sec:pf-termA}). As in the classical proof of UCB1
+\citep{ACF02}; no contribution here.
+
+\begin{lemma}[The cap is valid for fixed sizes]\label{lem:termB}
+\uses{def:source, def:classes, def:bcucb, def:terms}
+Let $K$, $L$, $(\nu,\nu')$, $a$, $k^\star$ and $T$ be as in Definition~\ref{def:terms}; in
+particular $\mean_{k^\star}=\ms$ and $|\mean_{k^\star}-\mean'_{k^\star}|\le L_{k^\star}$. For every
+$n\in\mathbb N^K$ and every $t\ge2$, with the source data $\Dd$ of the constant size rule
+$\Np\equiv n$,
+\begin{equation*}
+\Pp_{\nu'}\big(\Gk_{k^\star}(t)<\ms\big)\le t^{-2},\qquad\text{hence}\qquad
+\E'_{\nu'}[\Ecap]\le\sum_{t\ge2}t^{-2}\le0.65 .
+\end{equation*}
+\end{lemma}
+\noindent(see the proof in Subsection~\ref{sec:pf-termB}). This is the only place where the sizes
+are fixed: the last $\mt_t$ values of a sample of fixed size are i.i.d.
+
+\begin{lemma}[A suboptimal arm sampled enough is not overestimated]\label{lem:termC}
+\uses{def:bcucb, def:terms, def:stack, lem:stack}
+Let $K$, $L$, $(\nu,\nu')$, $a$, $k^\star$ and $T$ be as in Definition~\ref{def:terms}. For every
+source data $s$, $\E_{\pi(s),\nu}[\Esub]\le T^{-3}$, where $\pi$ is \bcucb{}.
+\end{lemma}
+\noindent(see the proof in Subsection~\ref{sec:pf-termC}). Classical \citep{ACF02}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(b)]
+\proves{thm:main}
+\uses{def:classes, def:bcucb, def:terms, cite:INC-P003-lem:mixture, lem:stack, lem:decomposition, lem:termA, lem:termB, lem:termC}
+Fix $(\nu,\nu')\in\PcL$, $n\in\mathbb N^K$, a suboptimal arm $a$, an optimal arm $k^\star$ and
+$T\ge3$, and let $\ell$, $\Eon$, $\Ecap$, $\Esub$ be as in Definition~\ref{def:terms}. By \eqref{eq:mixture}
+(Lemma~\ref{cite:INC-P003-lem:mixture}) with the constant size rule $\Np\equiv n$, then
+Lemma~\ref{lem:decomposition} (\emph{decomposition}) in the stack model, whose history has the law
+of the game by Lemma~\ref{lem:stack}, and Lemmas~\ref{lem:termA}, \ref{lem:termB} and~\ref{lem:termC},
+\begin{align*}
+\E_{\nu',n,\nu,\texttt{BC-UCB}}[\Nc_a(T)]
+&=\E'_{\nu'}\big[\E_{\pi(\Dd),\nu}[\Nc_a(T)]\big] && \text{(by \eqref{eq:mixture})}\\
+&\le\ell+\E'_{\nu'}\big[\E_{\pi(\Dd),\nu}[\Eon]\big]+\E'_{\nu'}[\Ecap]\\
+&\quad+\E'_{\nu'}\big[\E_{\pi(\Dd),\nu}[\Esub]\big]
+&& \text{(Lemma~\ref{lem:decomposition})}\\
+&\le\frac{8\log T}{\gap_a^2}+1+\frac14+0.65+\frac1{27}
+&& \text{(Lemmas~\ref{lem:termA}--\ref{lem:termC}, $T\ge3$)}\\
+&\le\frac{8\log T}{\gap_a^2}+2 && \text{(numerical sum)}.
+\end{align*}
+In the second line we used that $\Ecap$ depends on $\Dd$ only. The right-hand side does not depend on
+$n$; for every deterministic strategy it is $O(\log T)$,
+hence $o(T^\alpha)$ for every $\alpha>0$, and \bcucb{} belongs to $\Cdet$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main}(a)}\label{sec:pf-a}
+
+\begin{proof}
+\proves{thm:main}
+\uses{def:classes, def:prior-game, cite:INC-P003-lem:prior-game}
+The counts of a prior bandit game form a size rule (Lemma~\ref{cite:INC-P003-lem:prior-game}(b)),
+so a strategy of prior bandit games is a source strategy, and a learner of $\Cl$ is consistent for
+it: $\Cl\subset\Cgame$. A constant size $n$ is the vector of counts of the prior bandit game over
+$T':=\sum_kn_k$ rounds that pulls arm 1 at rounds $1,\dots,n_1$, arm 2 at the next $n_2$ rounds, and
+so on (constant maps $\alpha_r$). So every deterministic strategy is a strategy of prior bandit
+games, and $\Cgame\subset\Cdet$.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:stack}}\label{sec:pf-stack}
+
+\begin{proof}
+\uses{def:game, def:stack}
+Fix $t\le T$, an arm $k$, $j\in\mathbb N$ and a measurable set $\Lambda$ of histories. Since $\sigma$ is
+deterministic, the first $t-1$ rounds read only the values $X_{k',i}$ with $i\le\Nc_{k'}(t-1)$. So
+the event
+\begin{equation*}
+F:=\{H_{t-1}\in\Lambda\}\cap\{A_t=k\}\cap\{\Nc_k(t-1)=j\}
+\end{equation*}
+is unchanged if the values $X_{k,i}$, $i>j$, are replaced by any others. It is therefore measurable
+with respect to the values $X_{k,i}$, $i\le j$, and the stacks of the other arms: its indicator
+equals its section at any fixed value of the coordinates $X_{k,i}$, $i>j$, which is a measurable
+function of the other coordinates. Hence $F$ is independent of $X_{k,j+1}$, and, since on $F$ the
+reward is $Y_t=X_{k,j+1}$, for every Borel set $\Lambda'\subset[0,1]$,
+\begin{equation*}
+\PP\big(F\cap\{Y_t\in\Lambda'\}\big)=\PP\big(F\cap\{X_{k,j+1}\in\Lambda'\}\big)=\PP(F)\,\nu_k(\Lambda').
+\end{equation*}
+The count $\Nc_k(t-1)$ is a function of $H_{t-1}$, so the events
+$\{\Nc_k(t-1)=j\}$, $j\in\mathbb N$, partition $\{H_{t-1}\in\Lambda\}$ into sets of the same form; summing
+the last display over $j$ gives
+$\PP(H_{t-1}\in\Lambda,\,A_t=k,\,Y_t\in\Lambda')=\PP(H_{t-1}\in\Lambda,\,A_t=k)\,\nu_k(\Lambda')$. So, given $H_{t-1}$
+and $A_t=k$, $Y_t$ has law $\nu_k$, and $A_t$ is the choice of $\sigma$ at $H_{t-1}$; this is the
+recursion that defines $\mathbb Q^t_{\sigma,\nu}$ from $\mathbb Q^{t-1}_{\sigma,\nu}$
+(Definition~\ref{def:game}), and induction on $t$ concludes.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:decomposition}}\label{sec:pf-decomposition}
+
+\begin{proof}
+\uses{def:bcucb, def:terms}
+Arm $a$ is pulled at most $\ell$ times while $\Nc_a<\ell$ before the pull (once for each value
+$0,\dots,\ell-1$ of the count). The other pulls occur at rounds $t+1$ with $t\ge K$:
+\begin{equation*}
+\Nc_a(T)\le\ell+\sum_{t=K}^{T-1}\ind\big(A_{t+1}=a\cap\Nc_a(t)\ge\ell\big).
+\end{equation*}
+Let us look at one such round. Since $A_{t+1}$ maximises the index, $\U_a(t)\ge\U_{k^\star}(t)$. Then
+we split according to whether $\U_{k^\star}(t)<\ms$:
+\begin{align*}
+\ind\big(A_{t+1}=a\cap\Nc_a(t)\ge\ell\big)
+&\le\ind\big(\U_{k^\star}(t)<\ms\big)\\
+&\quad+\ind\big(A_{t+1}=a\cap\Nc_a(t)\ge\ell\cap\U_a(t)\ge\ms\big)
+&& \text{($\U_a(t)\ge\U_{k^\star}(t)$)}\\
+&\le\ind\big(\ucb_{k^\star}(t)<\ms\big)+\ind\big(\Gk_{k^\star}(t)<\ms\big)\\
+&\quad+\ind\big(A_{t+1}=a\cap\Nc_a(t)\ge\ell\cap\ucb_a(t)\ge\ms\big)
+&& \text{(definition of $\U_k$)}.
+\end{align*}
+The second line uses that a minimum is below $\ms$ only if one of its terms is, and that
+$\ucb_a(t)\ge\U_a(t)$. Summing over $t$ gives the decomposition.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:termA}}\label{sec:pf-termA}
+
+\begin{proof}
+\uses{def:bcucb, def:terms, def:stack, lem:stack}
+For $t\ge K$, $1\le\Nc_{k^\star}(t)\le t$, and $\muhat_{k^\star}(t)=\hat\mu_{k^\star,\Nc_{k^\star}(t)}$.
+By a union bound over the value of the count and Hoeffding's inequality \eqref{eq:hoeffding} with
+$x:=\sqrt{2\log t/u}$,
+\begin{align*}
+\PP\big(\ucb_{k^\star}(t)<\ms\big)
+&\le\sum_{u=1}^{t}\PP\Big(\hat\mu_{k^\star,u}<\ms-\sqrt{2\log t/u}\Big) && \text{(union over $u$)}\\
+&\le\sum_{u=1}^{t}e^{-4\log t} && \text{(by \eqref{eq:hoeffding}, $\mean_{k^\star}=\ms$)}\\
+&=t^{-3}.
+\end{align*}
+Summing over $t\ge2$, $\E_{\pi(s),\nu}[\Eon]\le\sum_{t\ge2}t^{-3}\le0.21\le1/4$.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:termB}}\label{sec:pf-termB}
+
+\begin{proof}
+\uses{def:source, def:classes, def:bcucb, def:terms}
+If $n_{k^\star}<\mt_t$, the cap is $+\infty$ and the event is empty. Otherwise the cap is built on
+the values $X'_{k^\star,j}$, $n_{k^\star}-\mt_t<j\le n_{k^\star}$: since the size is fixed, these are
+$\mt_t$ i.i.d.\ variables of law $\nu'_{k^\star}$ and mean $\mean'_{k^\star}$. The drift condition
+gives $\ms=\mean_{k^\star}\le\mean'_{k^\star}+L_{k^\star}$. Hence
+\begin{align*}
+\Pp_{\nu'}\big(\Gk_{k^\star}(t)<\ms\big)
+&=\Pp_{\nu'}\big(\Bk_{k^\star}(t)<\ms-L_{k^\star}-\w\big) && \text{(by \eqref{eq:cap})}\\
+&\le\Pp_{\nu'}\big(\Bk_{k^\star}(t)<\mean'_{k^\star}-\w\big) && \text{($\ms-L_{k^\star}\le\mean'_{k^\star}$)}\\
+&\le e^{-2\mt_t\w^2} && \text{(by \eqref{eq:hoeffding})}\\
+&\le t^{-2} && \text{($\mt_t\w^2\ge\log t$)}.
+\end{align*}
+Summing over $t\ge2$ gives $\E'_{\nu'}[\Ecap]\le\sum_{t\ge2}t^{-2}\le0.65$.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:termC}}\label{sec:pf-termC}
+
+\begin{proof}
+\uses{def:bcucb, def:terms, def:stack, lem:stack}
+For each value $u$ of the count, there is at most one round $t$ with $A_{t+1}=a$ and $\Nc_a(t)=u$;
+at that round $\muhat_a(t)=\hat\mu_{a,u}$ and $\log t\le\log T$. Hence
+\begin{equation*}
+C\le\sum_{u=\ell}^{T}\ind\Big(\hat\mu_{a,u}+\sqrt{2\log T/u}\ge\ms\Big).
+\end{equation*}
+For $u\ge\ell\ge8\log T/\gap_a^2$ we have $\sqrt{2\log T/u}\le\gap_a/2$, so
+\begin{align*}
+\PP\Big(\hat\mu_{a,u}+\sqrt{2\log T/u}\ge\ms\Big)
+&\le\PP\big(\hat\mu_{a,u}\ge\mean_a+\gap_a/2\big) && \text{($\ms=\mean_a+\gap_a$)}\\
+&\le e^{-u\gap_a^2/2} && \text{(by \eqref{eq:hoeffding})}\\
+&\le T^{-4} && \text{($u\gap_a^2\ge8\log T$)}.
+\end{align*}
+Summing over at most $T$ values of $u$ gives $\E_{\pi(s),\nu}[\Esub]\le T^{-3}$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main}(c)}\label{sec:pf-c}
+
+\begin{proof}
+\proves{thm:main}
+\uses{def:instance, def:source, def:game, def:classes, def:prior-game, def:bcucb, cite:INC-P003-lem:prior-game, cite:INC-P003-lem:mixture}
+\emph{Idea.} The game samples the source of arm 1 in blocks of $\mt_T$ values and stops after the
+first block of zeros; with polynomially many blocks one of them is all zero with probability close
+to one. Then the cap of arm 1 is below the mean of arm 2 at every round up to $T$, and arm 1 is never
+pulled again.
+
+\emph{The instance.} The drift is zero for every arm, so $(\nu,\nu')\in\PcL$. The means are
+$\mean_1=1-\w$, $\mean_2=1-2\w$ and $\mean_k=0$ for $k\ge3$, so arm 1 is the optimal arm and arm 2 is
+suboptimal. Since $\max_kL_k=1-4\w$,
+\begin{equation}\label{eq:cap-low}
+L_1+\w\le1-3\w<1-2\w=\mean_2 .
+\end{equation}
+
+\emph{The game.} For $T\le2$, let $N'^{(T)}$ be the counts of the game over $T'(T):=0$ rounds,
+that is $N'^{(T)}\equiv0$. Fix $T\ge3$, let $b:=\mt_T$, $J:=\lceil T\w^{-b}\rceil$ and $T':=Jb$. For
+$r\le T'$, let $\alpha_r$ choose arm 2 if, for some $j$ with $jb\le r-1$, the rounds
+$(j-1)b+1,\dots,jb$ all pulled arm 1 and all returned $Y'_i=0$; and arm 1 otherwise. Before it
+switches, the game pulls only arm 1, so $Y'_r=X'_{1,r}$. Let $G$ be the event that some block
+$(X'_{1,(j-1)b+1},\dots,X'_{1,jb})$, $j\le J$, is all zero. The blocks are disjoint, hence
+independent, and each is all zero with probability $\w^{b}$ under $\Ber(1-\w)$:
+\begin{equation*}
+\Pp_{\nu'}(G^c)=\big(1-\w^{b}\big)^J\le e^{-J\w^{b}}\le e^{-T}.
+\end{equation*}
+On $G$, with $j^\star$ the first all-zero block, the game switches after round $j^\star b$, so
+$\Np_1=j^\star b\ge b$ and the last $b$ source values of arm 1 are zeros.
+
+\emph{The online game on $G$.} Let $t\in\{K,\dots,T-1\}$. Since $\mt_t\le b\le\Np_1$, the block mean
+$\Bk_1(t)$ is the mean of zeros, so by \eqref{eq:cap-low}
+\begin{equation*}
+\U_1(t)\le\Gk_1(t)=L_1+\w<\mean_2 .
+\end{equation*}
+The online rewards of arm 2 all equal $\mean_2$, so $\ucb_2(t)>\mean_2$; its source values all
+equal $\mean_2$, so $\Gk_2(t)\ge\mean_2+L_2+\w>\mean_2$. Hence $\U_2(t)>\mean_2>\U_1(t)$, and arm 1
+is not pulled at round $t+1$: $\Nc_1(T)=1$. For $k\ge3$ the rewards are zeros, so
+$\U_k(t)\le\sqrt{2\log T/\Nc_k(t)}$, and arm $k$ is pulled at round $t+1$ only if
+$\U_k(t)\ge\U_2(t)>\mean_2$, that is only if $\Nc_k(t)<2\log T/\mean_2^2$. Each value of the count is
+used at most once and $\mean_2\ge1/2$, so
+\begin{equation*}
+\Nc_k(T)\le1+\frac{2\log T}{\mean_2^2}\le1+8\log T .
+\end{equation*}
+Then we have, on $G$, with $x_T:=T-1-(K-2)(1+8\log T)$ and since $\Nc_2(T)\ge0$,
+\begin{equation*}
+\Nc_2(T)=T-\Nc_1(T)-\sum_{k\ge3}\Nc_k(T)\ge x_T,\qquad\text{hence}\qquad \Nc_2(T)\ge\max(x_T,0).
+\end{equation*}
+
+\emph{Conclusion.} Let $N'^{(T)}$ be the counts of this game. By \eqref{eq:mixture}
+(Lemma~\ref{cite:INC-P003-lem:mixture}) with $f(s,h):=\Nc_2(T)\ge0$, the expectation
+$\E_{\nu',N'^{(T)},\nu,\texttt{BC-UCB}}[\Nc_2(T)]$ is the $\Pp_{\nu'}$-expectation of
+$\E_{\pi(\Dd),\nu}[\Nc_2(T)]$, which is nonnegative everywhere and at least $\max(x_T,0)$ on $G$.
+With $\Pp_{\nu'}(G)\ge1-e^{-T}$ and $\max(x_T,0)\ge0$,
+\begin{equation*}
+\E_{\nu',N'^{(T)},\nu,\texttt{BC-UCB}}[\Nc_2(T)]\ge\Pp_{\nu'}(G)\max(x_T,0)\ge(1-e^{-T})\max(x_T,0)
+\ge(1-e^{-T})\,x_T ,
+\end{equation*}
+which is not $o(T^{1/2})$, since $x_T\sim T$. The counts
+of the game form a size rule (Lemma~\ref{cite:INC-P003-lem:prior-game}(b)), so \bcucb{} is in neither
+$\Cgame$ nor $\Cl$, while it is in $\Cdet$ by item (b). With item (a), the inclusions are strict.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:subpoly}}\label{sec:pf-subpoly}
+
+\begin{proof}
+\proves{prop:subpoly}
+\uses{def:source, def:game, def:classes, cite:INC-P003-lem:prior-game, cite:INC-P003-lem:mixture}
+Fix $a$ and $\alpha>0$, and for $s\in\Sd$ let $f_T(s):=\E_{\pi(s),\nu}[\Nc_a(T)]\in[0,T]$. For
+$n\in\mathbb N^K$ let $\Dd_n:=(n,(X'_{k,j})_{j\le n_k})$ be the source data of the constant size
+$n$, a size rule by Lemma~\ref{cite:INC-P003-lem:prior-game}(a). On $\{N'^{(T)}=n\}$ the source data
+are $\Dd_n$. Then we split according to the value of the sizes, which is at most $\bar n(T)$:
+\begin{align*}
+\E_{\nu',N'^{(T)},\nu,\pi}[\Nc_a(T)]
+&=\sum_{n\in\{0,\dots,\bar n(T)\}^K}\E'_{\nu'}\big[f_T(\Dd_n)\,\ind\{N'^{(T)}=n\}\big] && \text{(by \eqref{eq:mixture})}\\
+&\le\sum_{n\in\{0,\dots,\bar n(T)\}^K}\E'_{\nu'}\big[f_T(\Dd_n)\big] && \text{($f_T\ge0$)}\\
+&\le(\bar n(T)+1)^K\max_{n\le \bar n(T)}\E_{\nu',n,\nu,\pi}[\Nc_a(T)] && \text{(by \eqref{eq:mixture} for $\Np\equiv n$)}.
+\end{align*}
+Let $n^\star(T)$ attain the maximum (a finite set). The sequence $(n^\star(T))_T$ is a deterministic
+strategy, and $\pi\in\Cdet$, so $\E_{\nu',n^\star(T),\nu,\pi}[\Nc_a(T)]/T^{\alpha/2}\to0$. Since
+$\log(\bar n(T)+1)/\log T\to0$, $(\bar n(T)+1)^K\le T^{\alpha/2}$ for $T$ large. The product of the two
+bounds is $o(T^\alpha)$.
+\end{proof}
+
+\section{Sources of the techniques}\label{sec:attribution}
+
+\begin{center}
+\begin{tabular}{@{}p{0.45\textwidth}p{0.45\textwidth}@{}}
+\toprule
+Technique (where) & Earliest source found \\
+\midrule
+UCB analysis by a decomposition on the count (Lemmas~\ref{lem:decomposition}, \ref{lem:termA}, \ref{lem:termC}) & \citet[proof of Theorem~1]{ACF02} \\
+Stack model of the rewards (Lemma~\ref{lem:stack}) & \citet[Section~1]{ACF02} \\
+Concentration (Lemmas~\ref{lem:termA}--\ref{lem:termC}) & \citet{H63} \\
+UCB index capped by (the minimum with) a bound built from the source data and the drift bound (Definition~\ref{def:bcucb}) & \citet[Section~4, Algorithm~1]{CL24} \\
+Size rules, prior bandit games and the mixture over the source data (Theorem~\ref{thm:main}(a), \eqref{eq:mixture}) & \citet{INC-P003} \\
+Exploiting a bound valid only at fixed sample sizes by a data-dependent stopping (Theorem~\ref{thm:main}(c)) & the optional-stopping problem of sequential analysis, as recalled by \citet[Section~2.1]{Sha23}: see also \citet{Gre38}, \citet{Fel40}, \citet[Section~4]{R52} and \citet{Ans54}; the level of repeated significance tests, \citet{AMR69} as described by \citet[Section~2]{Lai01} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Notation}\label{sec:notation}
+
+Every symbol is a link to its definition.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Meaning & Defined in \\
+\midrule
+$\Pc$, $\Ber(p)$ & laws on $[0,1]$, Bernoulli law & Definition~\ref{def:instance} \\
+$\mean_k,\mean'_k,\ms,\gap_k$ & target and source means, best mean, gaps & Definition~\ref{def:instance} \\
+$\Om$, $\Pp_{\nu'}$, $\Xp_{k,j}$ & source space, its law, source stacks & Definition~\ref{def:source} \\
+$\Np$, $\Dd$, $\Sd$ & size rule, source data, their space & Definition~\ref{def:source} \\
+$\Nc_k(t)$ & online pulls of arm $k$ up to round $t$ & Definition~\ref{def:game} \\
+$\PcL$ & drift set & Definition~\ref{def:classes} \\
+$\Cl,\Cgame,\Cdet$ & classes of consistent learners & Definition~\ref{def:classes} \\
+$\w$, $\mt_t$ & cap margin, block length & Section~\ref{sec:main} \\
+$\Bk_k(t)$, $\Gk_k(t)$ & block mean, cap & \eqref{eq:cap} \\
+$\muhat_k(t)$, $\ucb_k(t)$, $\U_k(t)$ & online mean, UCB1 index, index of \bcucb{} & \eqref{eq:index} \\
+\sy{s:ell}{$\ell$}, $\Eon$, $\Ecap$, $\Esub$ & count threshold, counting terms of the proof of (b) & Definition~\ref{def:terms} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\bibliographystyle{plainnat}
+\bibliography{refs,../../papers/library}
+
+\end{document}

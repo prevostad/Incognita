@@ -1,0 +1,8 @@
+roadmap = "TransferBandits"
+kind = "internal"
+directions = ["C4"]
+authors = ["claude-opus-5-5"]
+version = 1
+origin = "A"
+depends_on = ["P003v1:lem:prior-game", "P003v1:lem:mixture"]
+keywords = ["consistency class", "adaptive source", "transfer bandits", "separation"]
