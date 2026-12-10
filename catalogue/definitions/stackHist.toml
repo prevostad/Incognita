@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.stackHist"
+module = "Incognita.TransferBandits.BlockCappedUCB"
+roadmap = "TransferBandits"
+paper = "P010-deterministic-vs-adaptive-sources"
+label = "def:stack"
+meaning = "The stack model: the history of the first n rounds of a deterministic bandit algorithm with choice functions f when the u-th earlier pull of the arm k is followed by the reward X k u."
+conventions = "Stacks indexed from 0 (X k u is the paper's X_{k,u+1}); histories Fin n -> alpha x R."
+source = "[INC-P010, def:stack]"
+
+[checks]
+witness = ["Incognita.TransferBandits.stackHist_succ"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P010.stack_model_satisfiable", "Incognita.P010.decomposition_satisfiable"]

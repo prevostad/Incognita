@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.blockMean"
+module = "Incognita.TransferBandits.BlockCappedUCB"
+roadmap = "TransferBandits"
+paper = "P010-deterministic-vs-adaptive-sources"
+label = "def:bcucb"
+meaning = "The block mean beta_k(t): the mean of the last b source values x_{k,j}, n_k - b <= j < n_k, of the arm k."
+conventions = "Source values indexed from 0; used only when n_k >= b."
+source = "[INC-P010, def:bcucb]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P010.terms_satisfiable"]

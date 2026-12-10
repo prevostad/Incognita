@@ -1,0 +1,19 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P010.cap_term
+sha256 046956bc7f3e9f8e7536875a0c64fbd7f07b06baaf4c143fcff9e27d35e56e65
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceSpace
+constant def Incognita.TransferBandits.bcucbBlock
+constant def Incognita.TransferBandits.bcucbCap
+constant def Incognita.TransferBandits.bcucbMargin
+constant def Incognita.TransferBandits.bestMean
+constant def Incognita.TransferBandits.blockMean
+constant def Incognita.TransferBandits.capTerm
+constant def Incognita.TransferBandits.constSize
+constant def Incognita.TransferBandits.meanBand
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.Statements.P010.cap_term
+constant theorem Incognita.TransferBandits.bcucbMargin._proof_1

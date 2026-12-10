@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.bcucbBlock"
+module = "Incognita.TransferBandits.BlockCappedUCB"
+roadmap = "TransferBandits"
+paper = "P010-deterministic-vs-adaptive-sources"
+label = "def:bcucb"
+meaning = "The block length b_t = ceil(log t / w^2) of BC-UCB at the round t."
+conventions = "Nat.ceil; t is the length of the history (the paper's t, rounds from 0)."
+source = "[INC-P010, Section sec:main, def:bcucb]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P010.terms_satisfiable"]

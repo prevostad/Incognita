@@ -1,0 +1,53 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P010.separation
+sha256 a43aa1de92783aa14978be737fa80f89267e5e8ad31720bfd31052585c535a43
+constant def Incognita.BatchedBandits.firstArgmax
+constant theorem Incognita.BatchedBandits.isSome_argmax_ofFn
+constant def Incognita.BatchedBandits.ucbIndex
+constant def Incognita.TransferBandits.IsConsistent
+constant def Incognita.TransferBandits.IsConsistentAgainst
+constant inductive Incognita.TransferBandits.IsSizeRule
+constant def Incognita.TransferBandits.IsSourceStrategy
+constant inductive Incognita.TransferBandits.PriorStrategy
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceSpace
+constant inductive Incognita.TransferBandits.TransferAlgorithm
+constant def Incognita.TransferBandits.bcucbArm
+constant def Incognita.TransferBandits.bcucbBlock
+constant def Incognita.TransferBandits.bcucbIndex
+constant def Incognita.TransferBandits.bcucbMargin
+constant def Incognita.TransferBandits.blockMean
+constant def Incognita.TransferBandits.boxRestrict
+constant def Incognita.TransferBandits.boxSigma
+constant def Incognita.TransferBandits.constSize
+constant def Incognita.TransferBandits.deterministicStrategies
+constant def Incognita.TransferBandits.gameMeasure
+constant def Incognita.TransferBandits.meanBand
+constant theorem Incognita.TransferBandits.measurable_bcucbArm
+constant def Incognita.TransferBandits.onlineCount
+constant def Incognita.TransferBandits.onlineKernel
+constant def Incognita.TransferBandits.pairsHist
+constant def Incognita.TransferBandits.priorGameStrategies
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.sourceLaw
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.TransferBandits.stepKernel
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.BatchedBandits.ucbIndex._proof_1
+constant theorem Incognita.Statements.P010.separation
+constant constructor Incognita.TransferBandits.IsSizeRule.mk
+constant def Incognita.TransferBandits.PriorStrategy.act
+constant def Incognita.TransferBandits.PriorStrategy.counts
+constant constructor Incognita.TransferBandits.PriorStrategy.mk
+constant def Incognita.TransferBandits.PriorStrategy.state
+constant def Incognita.TransferBandits.TransferAlgorithm.bcucb
+constant constructor Incognita.TransferBandits.TransferAlgorithm.mk
+constant def Incognita.TransferBandits.TransferAlgorithm.policy
+constant theorem Incognita.TransferBandits.bcucbMargin._proof_1
+constant def Incognita.TransferBandits.onlineKernel._f
+constant def Incognita.TransferBandits.onlineKernel.match_1
+constant theorem Incognita.TransferBandits.stepKernel._proof_1
+constant def Incognita.TransferBandits.PriorStrategy.state._f
+constant def Incognita.TransferBandits.PriorStrategy.state.match_1
+constant theorem Incognita.TransferBandits.TransferAlgorithm.bcucb._proof_1

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.bcucbIndex"
+module = "Incognita.TransferBandits.BlockCappedUCB"
+roadmap = "TransferBandits"
+paper = "P010-deterministic-vs-adaptive-sources"
+label = "def:bcucb"
+meaning = "The index U_k(t) = min(UCB_k(t), Gamma_k(t)) of BC-UCB, with UCB_k(t) the UCB1 index of the history of the first t rounds."
+conventions = "Real-valued (UCB_k(t) when the cap is infinite); UCB_k(t) is Incognita.BatchedBandits.ucbIndex (division by max(N_k, 1))."
+source = "[INC-P010, def:bcucb]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.coe_bcucbIndex"]
+exclusion = []
+non_vacuity = ["Incognita.P010.terms_satisfiable"]

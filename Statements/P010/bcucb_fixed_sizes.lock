@@ -1,0 +1,40 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P010.bcucb_fixed_sizes
+sha256 188a124c4b5c16381fb4ed4574524b540357c3e486091159d16030e11e50676d
+constant def Incognita.BatchedBandits.firstArgmax
+constant theorem Incognita.BatchedBandits.isSome_argmax_ofFn
+constant def Incognita.BatchedBandits.ucbIndex
+constant def Incognita.TransferBandits.IsConsistentAgainst
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceSpace
+constant inductive Incognita.TransferBandits.TransferAlgorithm
+constant def Incognita.TransferBandits.bcucbArm
+constant def Incognita.TransferBandits.bcucbBlock
+constant def Incognita.TransferBandits.bcucbIndex
+constant def Incognita.TransferBandits.bcucbMargin
+constant def Incognita.TransferBandits.bestMean
+constant def Incognita.TransferBandits.blockMean
+constant def Incognita.TransferBandits.constSize
+constant def Incognita.TransferBandits.deterministicStrategies
+constant def Incognita.TransferBandits.gameMeasure
+constant def Incognita.TransferBandits.meanBand
+constant theorem Incognita.TransferBandits.measurable_bcucbArm
+constant def Incognita.TransferBandits.onlineCount
+constant def Incognita.TransferBandits.onlineKernel
+constant def Incognita.TransferBandits.pairsHist
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.sourceLaw
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.TransferBandits.stepKernel
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.BatchedBandits.ucbIndex._proof_1
+constant theorem Incognita.Statements.P010.bcucb_fixed_sizes
+constant def Incognita.TransferBandits.TransferAlgorithm.bcucb
+constant constructor Incognita.TransferBandits.TransferAlgorithm.mk
+constant def Incognita.TransferBandits.TransferAlgorithm.policy
+constant theorem Incognita.TransferBandits.bcucbMargin._proof_1
+constant def Incognita.TransferBandits.onlineKernel._f
+constant def Incognita.TransferBandits.onlineKernel.match_1
+constant theorem Incognita.TransferBandits.stepKernel._proof_1
+constant theorem Incognita.TransferBandits.TransferAlgorithm.bcucb._proof_1

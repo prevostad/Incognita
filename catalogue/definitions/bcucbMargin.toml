@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.bcucbMargin"
+module = "Incognita.TransferBandits.BlockCappedUCB"
+roadmap = "TransferBandits"
+paper = "P010-deterministic-vs-adaptive-sources"
+label = "def:bcucb"
+meaning = "The margin w = (1 - max_k L_k) / 4 of BC-UCB."
+conventions = "The maximum is the supremum over the finite set of arms (iSup in R)."
+source = "[INC-P010, Section sec:main, def:bcucb]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P010.separation_satisfiable", "Incognita.P010.terms_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.TransferAlgorithm.bcucb"
+module = "Incognita.TransferBandits.BlockCappedUCB"
+roadmap = "TransferBandits"
+paper = "P010-deterministic-vs-adaptive-sources"
+label = "def:bcucb"
+meaning = "The learner BC-UCB (block-capped UCB): deterministic, pulls each arm once in the order of e, then the first maximiser of U_k(t)."
+conventions = "Rounds from 0; deterministic kernels (Kernel.deterministic of bcucbArm)."
+source = "[INC-P010, def:bcucb]"
+
+[checks]
+witness = ["Incognita.TransferBandits.bcucb_policy"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P010.bcucb_fixed_sizes_satisfiable", "Incognita.P010.separation_satisfiable", "Incognita.P010.online_term_satisfiable", "Incognita.P010.sub_term_satisfiable"]
