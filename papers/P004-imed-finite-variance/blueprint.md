@@ -22,18 +22,18 @@ and the proposition of the appendices come next.
 | cite:HT15-thm3 | cited | (not frozen) | compared with, not used |
 | cite:GMS19-thm1 | cited | (not frozen) | used by cor:optimal and cor:pareto; LMLExplore has the consistent form (`eventually_mul_log_le_integral_pullCount_of_isConsistent`); the uniformly fast convergent form is to be proved by `prove` |
 | cor:optimal | frozen | Incognita.Statements.P004.imed_limsup | (a); proof: Incognita.P004.imed_limsup |
-| cor:optimal | frozen | Incognita.Statements.P004.best_mean_lt_one | (b), every instance of $\mathcal M_r^\alpha$ has $m^\star<1$ |
+| cor:optimal | frozen | Incognita.Statements.P004.best_mean_lt_one | (b), every instance of $\mathcal M_r^\alpha$ has $m^\star<1$; proof: Incognita.P004.best_mean_lt_one (from Incognita.P004.integral_id_lt_one_of_ne_dirac; $r\ge2$ unused) |
 | cor:optimal | frozen | Incognita.Statements.P004.imed_isConsistent | (b), consistent and uniformly fast convergent on $\mathcal M_r$ |
 | cor:optimal | frozen | Incognita.Statements.P004.imed_tendsto_pullCount | (b), the limit of $\mathbb E N_i(T)/\log T$ and $\mathcal K_{\inf}(\nu_i,m^\star)=\mathcal K_{\inf}(\nu_i,m^\star;\mathcal M_r)$ |
 | cor:optimal | frozen | Incognita.Statements.P004.imed_tendsto_regret | (b), the limit of $R_T/\log T$ |
 | cor:optimal | frozen | Incognita.Statements.P004.ufc_lower_bound | (b), the lower bounds for the learners uniformly fast convergent on $\mathcal M_r$ (Theorem `cite:GMS19-thm1` on $\mathcal M_r$, and the regret form); witness conditional, see Open problems |
 | thm:counter | frozen | Incognita.Statements.P004.counter_power | (i) |
 | thm:counter | frozen | Incognita.Statements.P004.counter_square | (ii), with the value of $\mathcal K_{\inf}(\delta_0,m(P))$ |
-| cor:pareto | frozen | Incognita.Statements.P004.pareto_law | the law $P_{q,\varpi}$ (`Incognita.StochasticBandits.paretoLowerLaw q ϖ`): in $\mathcal S$, its mean, its moments |
+| cor:pareto | frozen | Incognita.Statements.P004.pareto_law | the law $P_{q,\varpi}$ (`Incognita.StochasticBandits.paretoLowerLaw q ϖ`): in $\mathcal S$, its mean, its moments; proof: Incognita.P004.pareto_law (moments: Incognita.P004.integrable_abs_rpow_paretoLowerLaw_iff) |
 | cor:pareto | frozen | Incognita.Statements.P004.pareto_regret_power | (a), the regret bound |
 | cor:pareto | frozen | Incognita.Statements.P004.imed_not_isConsistent | (a), not consistent on $\mathcal S_{1+p}$ |
 | cor:pareto | frozen | Incognita.Statements.P004.pareto_square | (b) |
-| cor:pareto | frozen | Incognita.Statements.P004.pareto_example_class | (b), the example $\mathcal C=\bigcap_{r<2}\mathcal S_r$ |
+| cor:pareto | frozen | Incognita.Statements.P004.pareto_example_class | (b), the example $\mathcal C=\bigcap_{r<2}\mathcal S_r$; proof: Incognita.P004.pareto_example_class |
 | lem:three-moments | frozen | (next statements pull request) | |
 | lem:sup | frozen | (next statements pull request) | items (a) and (b) |
 | prop:key | frozen | (next statements pull request) | |
