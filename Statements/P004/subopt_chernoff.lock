@@ -1,0 +1,9 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P004.subopt_chernoff
+sha256 94b109cd97e7a8c5e16f7d4dfb9c3ce5dcfffbe934606dbaac2f4c5b9cd4bc79
+constant def Incognita.StochasticBandits.chernoffRate
+constant def Incognita.StochasticBandits.dualMaximiser
+constant def Incognita.StochasticBandits.dualObjective
+constant def Incognita.StochasticBandits.semiBoundedLaws
+constant theorem Incognita.Statements.P004.subopt_chernoff

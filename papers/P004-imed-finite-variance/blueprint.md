@@ -5,8 +5,10 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 The formalisation is split (AGENTS.md §6.1; role `formalize-statements`, Size): the first statements
 pull request adds the definitions with their checks and catalogue entries, and no frozen statement;
 the next ones freeze every result of the paper, in the order of the table below. The second one
-freezes the four main results (`thm:main`, `cor:optimal`, `thm:counter`, `cor:pareto`); the lemmas
-and the proposition of the appendices come next.
+freezes the four main results (`thm:main`, `cor:optimal`, `thm:counter`, `cor:pareto`); the third
+one the properties of $\mathcal K_{\inf}$ (Appendix `sec:dual`) and the three tools of the proof of
+`prop:key` that use no run (`lem:bennett`, `lem:grid`, `lem:goodpart`); the remaining lemmas and
+the proposition come next.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -38,20 +40,28 @@ and the proposition of the appendices come next.
 | lem:sup | frozen | (next statements pull request) | items (a) and (b) |
 | prop:key | frozen | (next statements pull request) | |
 | cite:HT15-thm2 | cited | (not frozen) | its empirical form is lem:dualfacts(c) |
-| lem:dualfacts | frozen | (next statements pull request) | items (a)–(d); (c) also identifies `imedKinf` with the primal $\mathcal K_{\inf}$ of the empirical law; (d) is already the library check `Incognita.StochasticBandits.dInf_semiBoundedLaws_dirac_zero` (its proof will be one line) |
-| lem:optimizer | frozen | (next statements pull request) | items (a)–(c) |
-| lem:shift | frozen | (next statements pull request) | |
-| lem:subopt | frozen | (next statements pull request) | |
-| lem:class | frozen | (next statements pull request) | |
-| lem:pa-assumptions | frozen | (next statements pull request) | items (a)–(c) |
+| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_mono | (a) |
+| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_eq_zero_or_top | (b) |
+| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_empirical_dual | (c), the identity; with `imedKinf_eq_pseudoKinf` it identifies `imedKinf` with the primal $\mathcal K_{\inf}$ of the empirical law |
+| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_empirical_measurable | (c), measurability |
+| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_dirac_zero | (d); already the library check `Incognita.StochasticBandits.dInf_semiBoundedLaws_dirac_zero` (its proof is one line) |
+| lem:optimizer | frozen | Incognita.Statements.P004.dual_max | (a) |
+| lem:optimizer | frozen | Incognita.Statements.P004.dual_maximiser | (b) |
+| lem:optimizer | frozen | Incognita.Statements.P004.dual_log_integrable | (c) |
+| lem:shift | frozen | Incognita.Statements.P004.kinf_shift | |
+| lem:subopt | frozen | Incognita.Statements.P004.subopt_chernoff | |
+| lem:class | frozen | Incognita.Statements.P004.kinf_moment_class | |
+| lem:pa-assumptions | frozen | Incognita.Statements.P004.kinf_time_uniform | (a) |
+| lem:pa-assumptions | frozen | Incognita.Statements.P004.kinf_lower_deviation | (b) |
+| lem:pa-assumptions | frozen | Incognita.Statements.P004.kinf_eq_inf_ge | (c) |
 | lem:decomp | frozen | (next statements pull request) | |
 | lem:termA | frozen | (next statements pull request) | |
 | lem:termB | frozen | (next statements pull request) | |
 | lem:termC | frozen | (next statements pull request) | |
-| lem:bennett | frozen | (next statements pull request) | |
-| lem:grid | frozen | (next statements pull request) | |
+| lem:bennett | frozen | Incognita.Statements.P004.bennett | LMLExplore has Bennett's inequality (`ProbabilityTheory.iIndepFun.measureReal_sum_ge_le_exp_neg_mul_log_of_ae_le`), from which `prove` derives this form |
+| lem:grid | frozen | Incognita.Statements.P004.grid_max_le | |
 | lem:moments | frozen | (next statements pull request) | items (a) and (b) |
-| lem:goodpart | frozen | (next statements pull request) | |
+| lem:goodpart | frozen | Incognita.Statements.P004.goodpart_prod_le | |
 | lem:jump | frozen | (next statements pull request) | |
 | lem:explore | frozen | (next statements pull request) | |
 | lem:pairs | frozen | (next statements pull request) | |
@@ -161,6 +171,43 @@ and the proposition of the appendices come next.
     therefore puts `∃ T₀` before the learner. The other "for every large $T$" claims
     (`cor:pareto`(a)) and the `liminf`/`limsup` are stated for each learner, which is what the
     corollaries say.
+13. **Forms of the frozen lemmas of the appendices** (third statements pull request).
+    - *Items.* One statement per lettered item, except that the two halves of an item that share
+      their hypotheses stay together (`lem:dualfacts`(b), `lem:subopt`); `lem:dualfacts`(c) has two
+      statements, the identity and the measurability.
+    - *Empirical laws.* The empirical law of $x_1,\dots,x_s$ is
+      `(s : ℝ≥0∞)⁻¹ • ∑ l ∈ Finset.range s, Measure.dirac (x l)` for a sequence `x : ℕ → ℝ`
+      indexed from `0`, exactly the form inside `devWeight` (decision 8), so that the lemmas apply
+      to it without rewriting. It is Tau Ceti's `empiricalFiniteMeasure` of the first `s` points
+      (`empiricalMeasureOfFintype_toMeasure`); the explicit sum is kept because `devWeight` already
+      uses it. The measurability of `lem:dualfacts`(c), "Borel on $(-\infty,1]^s$", is stated on
+      the subtype `{x : Fin s → ℝ // ∀ l, x l ≤ 1}` with the induced σ-algebra.
+    - *i.i.d. samples.* "$X_1,X_2,\dots$ i.i.d. of law $P$" is a sequence `X : ℕ → Ω → ℝ` on any
+      probability space, with `∀ n, HasLaw (X n) P ℙ` and `iIndepFun X ℙ` (Mathlib), so that the
+      lemmas apply to LML's array model (`rewardByCount`, `hasLaw_rewardByCount_infinitePi`) as
+      well as to `Measure.infinitePi`. Probabilities are the measure of the event in `ℝ≥0∞`
+      (an upper bound on it is also one on the outer measure, so measurability of the event is not
+      assumed), and real bounds enter through `ENNReal.ofReal`.
+    - *Comparisons of $\mathcal K_{\inf}\in[0,\infty]$ with a real number* (`lem:subopt`,
+      `lem:pa-assumptions`(a)–(b)) are written in `EReal`, where both embed: the event
+      $\{\mathcal K_{\inf}(\hat P_s,\mu)\le u\}$ is then empty for $u<0$, and
+      $n\mathcal K_{\inf}-\log(n+1)$ is `⊤` when the divergence is infinite, as in the paper.
+      A finite $\mathcal K_{\inf}(P,\mu)$ (by `lem:optimizer`(a)) enters through `ENNReal.toReal`.
+    - *The dual function.* `lem:optimizer` uses `dualObjective` (decision 6) for $L$, and a
+      maximiser is any `λ⋆ ∈ [0, 1/(1-μ)]` with `L(λ) ≤ L(λ⋆)` on that interval, not only
+      `dualMaximiser`. "Well defined with values in $[-\infty,\infty)$" is the finiteness of the
+      lower integral of the positive part of the logarithm; concavity is the two-point inequality
+      in `EReal`; continuity is `ContinuousOn` for the topology of `EReal`; "attains its maximum,
+      equal to $\mathcal K_{\inf}(P,\mu)$" is `IsGreatest` of the image. Expectations of
+      $1/(1-\lambda^\star(X-\mu))$ are lower integrals of `(ENNReal.ofReal …)⁻¹`, which gives
+      $1/0=+\infty$. The variable $V=\log(1-\lambda^\star(X-\mu))$ uses `Real.log`, equal to the
+      paper's $\log$ off a $P$-null set (`lem:optimizer`(b)).
+    - *Maxima over $\lambda$* (`lem:grid`, `lem:goodpart`) are written pointwise, for every
+      $\lambda$ in the interval (equivalent; the maximum need not be named), and the grid maximum as
+      "there is a grid point $k\le2s$".
+    - *Second moments* (`lem:bennett`, the constant $C$ of `lem:pa-assumptions`(b)) are lower
+      integrals in `ℝ≥0∞`, which also say that they are finite; a Bochner integral would be `0`
+      for a variable that is not square integrable.
 
 ## Back-translations
 
@@ -248,6 +295,94 @@ $\bigcap_{r\in[1,2)}\mathcal S_r\subseteq\mathcal S$, it contains $P_{2,\varpi}$
 probability law with $Q(\{0,1\}^c)=0$. Differences: the paper's $\bigcap_{r<2}$ ranges over the
 $r\ge1$ for which $\mathcal S_r$ is defined.
 
+In the statements below, $\mathcal S$ is `semiBoundedLaws` (probability measures on $\mathbb R$
+carried by $(-\infty,1]$ with a finite mean), $\mathcal K_{\inf}(P,\mu;\mathcal D)$ is
+`dInf 𝒟 P μ` (the infimum of the relative entropies from $P$ to the laws of $\mathcal D$ of mean
+above $\mu$, in $[0,\infty]$), and $\hat P_s$ is the uniform mixture of the Dirac masses at the
+first $s$ points.
+
+**`kinf_mono`** (`lem:dualfacts`(a)). For $P\in\mathcal S$ and $\mu'\le\mu$:
+$\mathcal K_{\inf}(P,\mu';\mathcal S)\le\mathcal K_{\inf}(P,\mu;\mathcal S)$. Differences: none.
+
+**`kinf_eq_zero_or_top`** (`lem:dualfacts`(b)). For $P\in\mathcal S$ and real $\mu$: if
+$\mu<\int x\,dP$, or $\int x\,dP=\mu<1$, the divergence is $0$; if $\mu\ge1$ it is $\infty$.
+Differences: none.
+
+**`kinf_empirical_dual`** (`lem:dualfacts`(c)). For $\mu<1$, $s\ge1$ and a sequence whose first
+$s$ terms are at most $1$: the divergence of their empirical law at $\mu$ is finite, and
+$\exp(s\cdot\text{its real value})$ is the greatest value of $\lambda\mapsto\prod_{l<s}(1-\lambda
+(x_l-\mu))$ on $[0,1/(1-\mu)]$. Differences: the points are indexed from $0$; the finiteness is
+stated explicitly (it is implied by the paper's identity).
+
+**`kinf_empirical_measurable`** (`lem:dualfacts`(c)). For $s\ge1$ and real $\mu$, the map from
+$\{x\in\mathbb R^s: x_l\le1\ \forall l\}$ (induced σ-algebra) to $[0,\infty]$ sending $x$ to the
+divergence of its empirical law at $\mu$ is measurable. Differences: none.
+
+**`kinf_dirac_zero`** (`lem:dualfacts`(d)). For $0\le\mu<1$:
+$\mathcal K_{\inf}(\delta_0,\mu;\mathcal S)=\log(1/(1-\mu))$. Differences: the standing $P$ of the
+lemma, unused by (d), is absent.
+
+**`dual_max`** (`lem:optimizer`(a)). For $P\in\mathcal S$ and $\int x\,dP<\mu<1$, with $L$ =
+`dualObjective P μ` (positive part minus negative part of $\log(1-\lambda(x-\mu))$, in
+$[-\infty,\infty]$): the positive part has a finite integral for every
+$\lambda\in[0,1/(1-\mu)]$; $L(\lambda)\neq-\infty$ for $\lambda<1/(1-\mu)$; $L$ satisfies the
+two-point concavity inequality on $[0,1/(1-\mu)]$ and is continuous there; the greatest value of
+$L$ on that interval is $\mathcal K_{\inf}(P,\mu;\mathcal S)$, which is positive and finite.
+Differences: "well defined" is read as the finiteness of the positive part (decision 13).
+
+**`dual_maximiser`** (`lem:optimizer`(b)). Same $P,\mu$, and any $\lambda^\star\in[0,1/(1-\mu)]$
+maximising $L$ there: $\lambda^\star>0$; $\int(1-\lambda^\star(x-\mu))^{-1}\,dP\le1$ in
+$[0,\infty]$ (with $1/0=\infty$); $1-\lambda^\star(x-\mu)>0$ for $P$-almost every $x$; and the
+integral is $1$ if $\lambda^\star<1/(1-\mu)$. Differences: none.
+
+**`dual_log_integrable`** (`lem:optimizer`(c)). Same data: $\int e^{-V}\,dP\le1$, $V$ is
+$P$-integrable and $\int V\,dP=\mathcal K_{\inf}(P,\mu;\mathcal S)$ (as a real), where
+$V(x)=\log(1-\lambda^\star(x-\mu))$. Differences: `Real.log`, equal to $\log$ off a null set.
+
+**`kinf_shift`** (`lem:shift`). For $Q\in\mathcal S$ and $\mu'<\mu<1$:
+$\mathcal K_{\inf}(Q,\mu)\le\mathcal K_{\inf}(Q,\mu')+\log\frac{1-\mu'}{1-\mu}\le
+\mathcal K_{\inf}(Q,\mu')+\frac{\mu-\mu'}{1-\mu}$ in $[0,\infty]$. Differences: none.
+
+**`subopt_chernoff`** (`lem:subopt`). On a probability space, let $X_0,X_1,\dots$ be independent
+with law $P\in\mathcal S$, $\int x\,dP<\mu<1$, $s\ge1$. For every real $u$, the probability that
+the divergence at $\mu$ of the empirical law of $X_0,\dots,X_{s-1}$ is at most $u$ (compared in
+$[-\infty,\infty]$) is at most $e^{-s\,\texttt{chernoffRate}(P,\mu,u)}$; and the rate is positive
+for every $u<\mathcal K_{\inf}(P,\mu;\mathcal S)$. Differences: samples indexed from $0$.
+
+**`kinf_moment_class`** (`lem:class`). For $r\ge1$, $P\in\mathcal S_r\setminus\{\delta_1\}$ and
+$\mu<1$: $\mathcal K_{\inf}(P,\mu;\mathcal S_r\setminus\{\delta_1\})=\mathcal K_{\inf}(P,\mu;
+\mathcal S)$. Differences: none.
+
+**`kinf_time_uniform`** (`lem:pa-assumptions`(a)). For $X_0,X_1,\dots$ independent with law
+$P\in\mathcal S_1\setminus\{\delta_1\}$ and every real $x$: the probability that some $n\ge1$ has
+$n\,\mathcal K_{\inf}(\hat P_n,\int y\,dP)-\log(n+1)\ge x$ (in $[-\infty,\infty]$) is at most
+$e^{-x}$. Differences: samples indexed from $0$.
+
+**`kinf_lower_deviation`** (`lem:pa-assumptions`(b)). Same sequence, $\int x\,dP<\mu<1$, and
+$C=\int V^2e^{\max(-V,0)/2}\,dP\in[0,\infty]$ with $V(x)=\log(1-\texttt{dualMaximiser}(P,\mu)
+(x-\mu))$: $0<C<\infty$, and for $n\ge1$ and $0<d\le C/2$, the probability that
+$\mathcal K_{\inf}(\hat P_n,\mu)\le\mathcal K_{\inf}(P,\mu)-d$ is at most $e^{-nd^2/(2C)}$.
+Differences: $C$ is a binder with its definition as hypothesis.
+
+**`kinf_eq_inf_ge`** (`lem:pa-assumptions`(c)). For $Q\in\mathcal S$ and real $\mu$:
+$\mathcal K_{\inf}(Q,\mu;\mathcal S)$ equals the infimum of $\mathrm{KL}(Q,G)$ over
+$G\in\mathcal S_1\setminus\{\delta_1\}$ with $\int x\,dG\ge\mu$. Differences: none.
+
+**`bennett`** (`lem:bennett`). On a probability space, let $\xi_0,\dots,\xi_{s-1}$ be measurable,
+independent, of integral $0$, with $\xi_l\le b$ a.s. for some $b>0$, and
+$\sum_l\int\xi_l^2\le V$ (lower integrals) for some $V>0$. For $x>0$:
+$\mathbb P(\sum_l\xi_l\ge x)\le(eV/(bx))^{x/b}$. Differences: the second moments as lower
+integrals (decision 13).
+
+**`grid_max_le`** (`lem:grid`). For $c>0$, $s\ge1$, $z\in\mathbb R^s$ with $z_l\le c$: for every
+$\lambda\in[0,1/c]$ there is an integer $k\le2s$ with $\prod_l(1-\lambda z_l)\le
+e\prod_l(1-\frac{k}{2cs}z_l)$. Differences: the inequality of maxima written pointwise.
+
+**`goodpart_prod_le`** (`lem:goodpart`). For $c>0$, $s\ge1$, $z\in\mathbb R^s$ with $z_l\le c$,
+a nonempty set $B$ of indices with $z_l<0$ on $B$, and $h>0$ with $\sum_{l\notin B}z_l\ge h$: for
+every $\lambda\in[0,1/c]$, $\prod_l(1-\lambda z_l)\le\prod_{l\in B}\max\{1,|B|\,|z_l|/h\}$.
+Differences: the bound on the maximum written pointwise.
+
 ## Open problems
 
 - None of the nodes frozen so far seems false or ill-posed.
@@ -258,5 +393,7 @@ $r\ge1$ for which $\mathcal S_r$ is defined.
   that `imed` is uniformly fast convergent on $\mathcal M_2$, and gives the joint instance
   ($r=2$, `imed`, $(\delta_{1/2},\delta_0)$ with its suboptimal arm). Once
   `Incognita.P004.imed_isConsistent` is proved, `prove` can add the unconditional witness.
-- The lemmas and the proposition of the appendices are frozen in the next statements pull
-  request.
+- Not yet frozen (next statements pull requests): `lem:three-moments`, `lem:sup`, `prop:key`,
+  `lem:moments` (the remaining tools of Appendix `sec:proof-key`), `lem:decomp`, `lem:termA`,
+  `lem:termB`, `lem:termC` (the run lemmas of Appendix `sec:proof-main`), and `lem:jump`,
+  `lem:explore`, `lem:pairs` (Appendix `sec:proofs-counter`).

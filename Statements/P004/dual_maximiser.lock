@@ -1,0 +1,7 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P004.dual_maximiser
+sha256 cccfe8437b7399861cc7ef059088e60eeee930630ae32ccd0fe227cf41070092
+constant def Incognita.StochasticBandits.dualObjective
+constant def Incognita.StochasticBandits.semiBoundedLaws
+constant theorem Incognita.Statements.P004.dual_maximiser

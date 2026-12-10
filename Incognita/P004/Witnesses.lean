@@ -5,6 +5,7 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.P000.Witnesses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.IMED
 public import Incognita.StochasticBandits.UCB
@@ -29,6 +30,10 @@ LML's `argmax`, `isIMED_imed`).
   tails of order `y^(-2)`; the tail of `P_{q,ϖ}` is `P(X ≤ -y) = ϖ y^(-q)` for `y ≥ 1`
   (`paretoLowerLaw_real_Iic_neg`), and its mean is `1 - ϖ (2q - 1)/(q - 1)`
   (`integral_id_paretoLowerLaw`).
+* the properties of `𝒦_inf` (Appendix `sec:dual`: `lem:dualfacts`, `lem:optimizer`, `lem:shift`,
+  `lem:subopt`, `lem:class`, `lem:pa-assumptions`): the law `δ_0` at the level `1/2`, its dual
+  maximiser `λ⋆ = 2`, and the coordinates of `ℕ → ℝ` under `Measure.infinitePi fun _ ↦ δ_0` as
+  an i.i.d. sequence (P000's `Incognita.P000.iid_coord`).
 -/
 
 @[expose] public section
@@ -374,5 +379,142 @@ lemma pareto_square_satisfiable :
 /-- `cor:pareto`(b), the example class: `ϖ = 1/10`. -/
 lemma pareto_example_class_satisfiable : ∃ ϖ : ℝ, 0 < ϖ ∧ ϖ < 1 / 3 :=
   ⟨1 / 10, by norm_num, by norm_num⟩
+
+/-! ### The properties of `𝒦_inf` (Appendix `sec:dual`)
+
+The law is `δ_0` (mean `0`), the level `μ = 1/2`; the i.i.d. sequences are the coordinates of
+`ℕ → ℝ` under the product measure `Measure.infinitePi fun _ ↦ P`. -/
+
+lemma dirac_zero_mem_moment_one :
+    Measure.dirac (0 : ℝ) ∈ semiBoundedMomentLaws 1 \ {Measure.dirac 1} :=
+  ⟨dirac_mem_semiBoundedMomentLaws (by norm_num) 1, dirac_ne_dirac (by norm_num)⟩
+
+lemma integral_id_dirac_zero_lt_half : ∫ x, id x ∂(Measure.dirac (0 : ℝ)) < 1 / 2 := by
+  simp
+
+/-- `λ = 2 = 1/(1 - 1/2)` maximises the dual function of `δ_0` at the level `1/2`. -/
+lemma dualObjective_dirac_zero_le_two :
+    (2 : ℝ) ∈ Set.Icc 0 (1 / (1 - 1 / 2)) ∧ ∀ lam ∈ Set.Icc (0 : ℝ) (1 / (1 - 1 / 2)),
+      dualObjective (Measure.dirac 0) (1 / 2) lam ≤ dualObjective (Measure.dirac 0) (1 / 2) 2 := by
+  have h2 : (1 : ℝ) / (1 - 1 / 2) = 2 := by norm_num
+  rw [h2]
+  refine ⟨⟨by norm_num, le_rfl⟩, fun lam hl ↦ ?_⟩
+  rw [dualObjective_dirac_zero (by norm_num) hl.1, dualObjective_dirac_zero (by norm_num)
+    (by norm_num), EReal.coe_ennreal_le_coe_ennreal_iff]
+  exact ENNReal.ofReal_le_ofReal (Real.log_le_log (by nlinarith [hl.1]) (by nlinarith [hl.2]))
+
+/-- `lem:dualfacts`(a): `δ_0` and `μ' = μ = 0`. -/
+lemma kinf_mono_satisfiable :
+    ∃ (P : Measure ℝ) (μ' μ : ℝ), P ∈ semiBoundedLaws ∧ μ' ≤ μ :=
+  ⟨_, 0, 0, dirac_mem_semiBoundedLaws (x := 0) (by norm_num), le_rfl⟩
+
+/-- `lem:dualfacts`(b): `δ_0`. -/
+lemma kinf_eq_zero_or_top_satisfiable : ∃ P : Measure ℝ, P ∈ semiBoundedLaws :=
+  ⟨_, dirac_mem_semiBoundedLaws (x := 0) (by norm_num)⟩
+
+/-- `lem:dualfacts`(c), the identity: `μ = 0`, `s = 1` and the points `0`. -/
+lemma kinf_empirical_dual_satisfiable :
+    ∃ (μ : ℝ) (s : ℕ) (x : ℕ → ℝ), μ < 1 ∧ 1 ≤ s ∧ ∀ l < s, x l ≤ 1 :=
+  ⟨0, 1, fun _ ↦ 0, by norm_num, le_rfl, fun _ _ ↦ by norm_num⟩
+
+/-- `lem:dualfacts`(c), measurability: `s = 1`. -/
+lemma kinf_empirical_measurable_satisfiable : ∃ s : ℕ, 1 ≤ s := ⟨1, le_rfl⟩
+
+/-- `lem:dualfacts`(d): `μ = 1/2`. -/
+lemma kinf_dirac_zero_satisfiable : ∃ μ : ℝ, 0 ≤ μ ∧ μ < 1 := ⟨1 / 2, by norm_num, by norm_num⟩
+
+/-- `lem:optimizer`(a): `δ_0` and `μ = 1/2`. -/
+lemma dual_max_satisfiable :
+    ∃ (P : Measure ℝ) (μ : ℝ), P ∈ semiBoundedLaws ∧ ∫ x, id x ∂P < μ ∧ μ < 1 :=
+  ⟨_, 1 / 2, dirac_mem_semiBoundedLaws (x := 0) (by norm_num), integral_id_dirac_zero_lt_half,
+    by norm_num⟩
+
+/-- `lem:optimizer`(b): `δ_0`, `μ = 1/2` and its maximiser `λ⋆ = 2`. -/
+lemma dual_maximiser_satisfiable :
+    ∃ (P : Measure ℝ) (μ lamStar : ℝ), P ∈ semiBoundedLaws ∧ ∫ x, id x ∂P < μ ∧ μ < 1 ∧
+      lamStar ∈ Set.Icc 0 (1 / (1 - μ)) ∧
+      ∀ lam ∈ Set.Icc 0 (1 / (1 - μ)), dualObjective P μ lam ≤ dualObjective P μ lamStar :=
+  ⟨_, 1 / 2, 2, dirac_mem_semiBoundedLaws (x := 0) (by norm_num), integral_id_dirac_zero_lt_half,
+    by norm_num, dualObjective_dirac_zero_le_two.1, dualObjective_dirac_zero_le_two.2⟩
+
+/-- `lem:optimizer`(c): the data of `dual_maximiser_satisfiable`. -/
+lemma dual_log_integrable_satisfiable :
+    ∃ (P : Measure ℝ) (μ lamStar : ℝ), P ∈ semiBoundedLaws ∧ ∫ x, id x ∂P < μ ∧ μ < 1 ∧
+      lamStar ∈ Set.Icc 0 (1 / (1 - μ)) ∧
+      ∀ lam ∈ Set.Icc 0 (1 / (1 - μ)), dualObjective P μ lam ≤ dualObjective P μ lamStar :=
+  dual_maximiser_satisfiable
+
+/-- `lem:shift`: `δ_0`, `μ' = 0` and `μ = 1/2`. -/
+lemma kinf_shift_satisfiable :
+    ∃ (Q : Measure ℝ) (μ' μ : ℝ), Q ∈ semiBoundedLaws ∧ μ' < μ ∧ μ < 1 :=
+  ⟨_, 0, 1 / 2, dirac_mem_semiBoundedLaws (x := 0) (by norm_num), by norm_num, by norm_num⟩
+
+/-- `lem:subopt`: the coordinates of `ℕ → ℝ`, i.i.d. of law `δ_0`, `μ = 1/2` and `s = 1`. -/
+lemma subopt_chernoff_satisfiable :
+    ∃ (Pr : Measure (ℕ → ℝ)) (P : Measure ℝ) (X : ℕ → (ℕ → ℝ) → ℝ) (μ : ℝ) (s : ℕ),
+      IsProbabilityMeasure Pr ∧ P ∈ semiBoundedLaws ∧ (∀ n, HasLaw (X n) P Pr) ∧
+      iIndepFun X Pr ∧ ∫ x, id x ∂P < μ ∧ μ < 1 ∧ 1 ≤ s :=
+  ⟨_, _, _, 1 / 2, 1, inferInstance, dirac_mem_semiBoundedLaws (x := 0) (by norm_num),
+    (P000.iid_coord _).2, (P000.iid_coord _).1,
+    integral_id_dirac_zero_lt_half, by norm_num, le_rfl⟩
+
+/-- `lem:class`: `r = 1`, `δ_0 ∈ ℳ_1` and `μ = 0`. -/
+lemma kinf_moment_class_satisfiable :
+    ∃ (r : ℝ) (P : Measure ℝ) (μ : ℝ), 1 ≤ r ∧
+      P ∈ semiBoundedMomentLaws r \ {Measure.dirac 1} ∧ μ < 1 :=
+  ⟨1, _, 0, le_rfl, dirac_zero_mem_moment_one, by norm_num⟩
+
+/-- `lem:pa-assumptions`(a): the coordinates of `ℕ → ℝ`, i.i.d. of law `δ_0 ∈ ℳ_1`. -/
+lemma kinf_time_uniform_satisfiable :
+    ∃ (Pr : Measure (ℕ → ℝ)) (P : Measure ℝ) (X : ℕ → (ℕ → ℝ) → ℝ),
+      IsProbabilityMeasure Pr ∧ P ∈ semiBoundedMomentLaws 1 \ {Measure.dirac 1} ∧
+      (∀ n, HasLaw (X n) P Pr) ∧ iIndepFun X Pr :=
+  ⟨_, _, _, inferInstance, dirac_zero_mem_moment_one, (P000.iid_coord _).2,
+    (P000.iid_coord _).1⟩
+
+/-- `lem:pa-assumptions`(b): the data of (a), `μ = 1/2`, and `C` its defining integral. -/
+lemma kinf_lower_deviation_satisfiable :
+    ∃ (Pr : Measure (ℕ → ℝ)) (P : Measure ℝ) (X : ℕ → (ℕ → ℝ) → ℝ) (μ : ℝ) (C : ℝ≥0∞),
+      IsProbabilityMeasure Pr ∧ P ∈ semiBoundedMomentLaws 1 \ {Measure.dirac 1} ∧
+      (∀ n, HasLaw (X n) P Pr) ∧ iIndepFun X Pr ∧ ∫ x, id x ∂P < μ ∧ μ < 1 ∧
+      C = ∫⁻ x, ENNReal.ofReal (Real.log (1 - dualMaximiser P μ * (x - μ)) ^ 2 *
+        Real.exp (max (-Real.log (1 - dualMaximiser P μ * (x - μ))) 0 / 2)) ∂P :=
+  ⟨_, _, _, 1 / 2, _, inferInstance, dirac_zero_mem_moment_one,
+    (P000.iid_coord _).2, (P000.iid_coord _).1,
+    integral_id_dirac_zero_lt_half, by norm_num, rfl⟩
+
+/-- `lem:pa-assumptions`(c): `δ_0`. -/
+lemma kinf_eq_inf_ge_satisfiable : ∃ Q : Measure ℝ, Q ∈ semiBoundedLaws :=
+  kinf_eq_zero_or_top_satisfiable
+
+/-! ### The tools of the proof of `prop:key` (Appendix `sec:proof-key`) -/
+
+/-- `lem:bennett`: one variable `ξ = 0` under `δ_0`, `b = V = x = 1`. -/
+lemma bennett_satisfiable :
+    ∃ (Pr : Measure ℝ) (s : ℕ) (ξ : Fin s → ℝ → ℝ) (b V x : ℝ), IsProbabilityMeasure Pr ∧
+      (∀ l, Measurable (ξ l)) ∧ iIndepFun ξ Pr ∧ (∀ l, ∫ ω, ξ l ω ∂Pr = 0) ∧ 0 < b ∧
+      (∀ l, ∀ᵐ ω ∂Pr, ξ l ω ≤ b) ∧ 0 < V ∧
+      ∑ l, ∫⁻ ω, ENNReal.ofReal (ξ l ω ^ 2) ∂Pr ≤ ENNReal.ofReal V ∧ 0 < x :=
+  ⟨Measure.dirac 0, 1, fun _ _ ↦ 0, 1, 1, 1, inferInstance, fun _ ↦ measurable_const,
+    iIndepFun.of_subsingleton, fun _ ↦ by simp, one_pos,
+    fun _ ↦ .of_forall fun _ ↦ zero_le_one, one_pos, by simp, one_pos⟩
+
+/-- `lem:grid`: `c = 1`, `s = 1` and `z = 0`. -/
+lemma grid_max_le_satisfiable :
+    ∃ (c : ℝ) (s : ℕ) (z : Fin s → ℝ), 0 < c ∧ 1 ≤ s ∧ ∀ l, z l ≤ c :=
+  ⟨1, 1, fun _ ↦ 0, one_pos, le_rfl, fun _ ↦ zero_le_one⟩
+
+/-- `lem:goodpart`: `c = 1`, `s = 2`, `z = (-1, 1)`, `B = {0}` (the negative point) and `h = 1`,
+the good part `z 1 = 1`. -/
+lemma goodpart_prod_le_satisfiable :
+    ∃ (c : ℝ) (s : ℕ) (z : Fin s → ℝ) (B : Finset (Fin s)) (h : ℝ), 0 < c ∧ 1 ≤ s ∧
+      (∀ l, z l ≤ c) ∧ B.Nonempty ∧ (∀ l ∈ B, z l < 0) ∧ 0 < h ∧ h ≤ ∑ l ∈ Bᶜ, z l := by
+  refine ⟨1, 2, ![-1, 1], {0}, 1, one_pos, by norm_num, fun l ↦ ?_, Finset.singleton_nonempty _,
+    fun l hl ↦ ?_, one_pos, ?_⟩
+  · fin_cases l <;> simp
+  · rw [Finset.mem_singleton.mp hl]
+    simp
+  · rw [show ({0}ᶜ : Finset (Fin 2)) = {1} from by decide]
+    simp
 
 end Incognita.P004
