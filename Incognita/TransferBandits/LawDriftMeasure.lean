@@ -7,6 +7,7 @@ module
 
 public import Incognita.TransferBandits.LawDriftChecks
 public import TauCeti.InformationTheory.KullbackLeibler.Basic
+public import LMLExplore.MeasureTheory.Measure.Weighted
 
 /-! # Laws carried by a finite support and their vectors
 
@@ -45,21 +46,17 @@ lemma sum_smul_dirac_singleton (q : S → ℝ) (y : S) :
     simp [this]
   · simp
 
-/-- The law `∑_y q(y) δ_y` of a vector `q` on `S` is carried by `S`. -/
+/-- The law `∑_y q(y) δ_y` of a vector `q` on `S` is carried by `S`: the case of
+`LMLExplore.sum_smul_dirac_compl_eq_zero` where the points are those of `S`. -/
 lemma sum_smul_dirac_compl (q : S → ℝ) :
-    (∑ z : S, ENNReal.ofReal (q z) • Measure.dirac (z : ℝ)) (↑S : Set ℝ)ᶜ = 0 := by
-  rw [FunLike.coe_sum, Finset.sum_apply]
-  refine Finset.sum_eq_zero fun z _ ↦ ?_
-  have : (z : ℝ) ∉ (↑S : Set ℝ)ᶜ := fun h ↦ h (Finset.mem_coe.2 z.property)
-  simp [Measure.dirac_apply, this]
+    (∑ z : S, ENNReal.ofReal (q z) • Measure.dirac (z : ℝ)) (↑S : Set ℝ)ᶜ = 0 :=
+  LMLExplore.sum_smul_dirac_compl_eq_zero fun z ↦ z.property
 
-/-- The law `∑_y q(y) δ_y` of a probability vector `q ∈ 𝒫_S` is a probability measure. -/
+/-- The law `∑_y q(y) δ_y` of a probability vector `q ∈ 𝒫_S` is a probability measure: the case
+of `LMLExplore.isProbabilityMeasure_sum_smul_dirac` where the points are those of `S`. -/
 lemma isProbabilityMeasure_sum_smul_dirac {q : S → ℝ} (hq : q ∈ probVecs S) :
-    IsProbabilityMeasure (∑ z : S, ENNReal.ofReal (q z) • Measure.dirac (z : ℝ)) := by
-  constructor
-  rw [FunLike.coe_sum, Finset.sum_apply]
-  simp only [smul_apply, measure_univ, smul_eq_mul, mul_one]
-  rw [← ENNReal.ofReal_sum_of_nonneg fun z _ ↦ hq.1 z, hq.2, ENNReal.ofReal_one]
+    IsProbabilityMeasure (∑ z : S, ENNReal.ofReal (q z) • Measure.dirac (z : ℝ)) :=
+  LMLExplore.isProbabilityMeasure_sum_smul_dirac hq.1 hq.2 _
 
 /-- The vector of the law `∑_y q(y) δ_y` of a nonnegative vector `q` is `q`. -/
 lemma lawVec_sum_smul_dirac {q : S → ℝ} (hq : ∀ y, 0 ≤ q y) :

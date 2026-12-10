@@ -323,3 +323,48 @@ lean = "Incognita.TransferBandits.Relations.bestMean_eq_integral_bestArm"
 justification = "the best mean mu* = max_k mu_k of P002 and P008 (bestMean, a supremum over the arms) is the mean of LML's best arm, bestMean nu = (nu (bestArm nu))[id] (from LMLExplore.Bandits.iSup_integral_eq_integral_bestArm), and LML's gap is mu* - mu_a (Relations.gap_eq_bestMean_sub, rfl): P008's suboptimal arms (mu_a < mu*) are LML's arms of positive gap"
 date = "2026-12-09"
 by = "claude-opus-5-5"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P002.lower_bound"
+to = "Incognita.P002.optimal_tendsto_pulls"
+lean = "Incognita.TransferBandits.Relations.optimal_tendsto_pulls_of_lower_bound_of_upper_bound_transfer"
+justification = "P002 prop:lower (D_a(cbar_a) <= liminf_T E[N_a(T)] / log T for every learner of Cons(N'), cbar_a = limsup_T N'_a(T) / log T < infinity) and thm:main (ii) (Incognita.P002.upper_bound_transfer: limsup_T E[N_a(T)] / log T <= D_a(c) for KL-UCB-d-Transfer when N'_a(T) / log T -> c and an optimal arm i has d(nu_i, nu'_i) < L_i), with the consistency claim of cor:optimal (Incognita.P002.optimal_isLawConsistent), all taken as hypotheses in the form of their frozen statements at the given instance, give the pull counts of cor:optimal (E[N_a(T)] / log T -> D_a(c_a)): on Theta every arm satisfies the drift condition and cbar_a = c_a (the real limit is the limit in [0, infinity]). Same hypotheses, same constant D_a(c_a) on both sides; the lower and upper bounds of the same class meet. The frozen proof of the corollary already goes this way"
+date = "2026-12-10"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P002.tv_strict_gain"
+to = "Incognita.P002.tv_strict_gain_self"
+lean = "Incognita.TransferBandits.Relations.tv_strict_gain_self_of_tv_strict_gain_of_projection"
+justification = "P002 prop:tv (b) (D^TV_a(c) < D^mean_a(c) for 0 < c < 1 / K'_0 when x_max - x_min < 1 or the projections Q*, Q'* differ at an interior point), with lem:projection (Incognita.P002.projection, the tilted form Q(y) = rho(y) / (1 - lambda (y - l)) with 0 < lambda <= 1 / (x_max - l), and Incognita.P002.projection_of_le, K_S(rho, l) = 0 when l <= m(rho)), taken as hypotheses in the form of their frozen statements, gives prop:tv (c) (no drift, nu_a charging two distinct interior points): K'_0 > 0 gives m(nu_a) < mu* - L_a, the denominators are positive below x_max, and agreement of the projections at the two interior atoms y != z would give lambda = lambda' and then lambda' L_a = 0. Same hypotheses (fewer: S in [0, 1], 2 <= |S|, K >= 2, nu' carried by S not used), same conclusion and constants; the frozen proof uses the library's tilt lemma exists_mul_eq_of_isKLProj instead of lem:projection"
+date = "2026-12-10"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P002.criteria_source_helps"
+to = "Incognita.P002.criteria_source_helps_mean"
+lean = "Incognita.TransferBandits.Relations.criteria_source_helps_mean_of_criteria_source_helps"
+justification = "P002 prop:criteria (b) for every test class (D^d_a(c) < 1 / K_0 iff L_a < d(Q*, nu'_a)), at the test class {y -> y} of the mean gap (a test class since S is in [0, 1]; d = |m(q) - m(q')| by ipm_meanClass), with m(Q*) = mu* from lem:projection (Incognita.P002.projection), both taken as hypotheses in the form of their frozen statements, gives its mean-gap case (D^mean_a(c) < 1 / K_0 iff L_a < |m(nu'_a) - mu*|, and iff m(nu'_a) < mu* - L_a when m(nu'_a) <= mu* + L_a). Same hypotheses (fewer: K >= 2, 2 <= |S|, L > 0 not used), same constants; the frozen proof goes through the library lemma ofReal_driftConstant_meanClass_lt_iff instead"
+date = "2026-12-10"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.TransferBandits.probVecs"
+to = "LMLExplore.simplex"
+lean = "Incognita.TransferBandits.Relations.probVecs_eq_simplex"
+justification = "the probability vectors P_S on a finite support S of P002 def:laws (probVecs S = {q | (forall y, 0 <= q y) and sum q = 1}) are LMLExplore's simplex on the points of S, the same defining formula (equal by LMLExplore.mem_simplex_iff); Incognita.TransferBandits.single_mem_probVecs is now proved from LMLExplore.single_mem_simplex"
+date = "2026-12-10"
+by = "claude-opus-5-5"
+
+[[relation]]
+kind = "duplicate"
+from = "Incognita.TransferBandits.isProbabilityMeasure_sum_smul_dirac"
+to = "LMLExplore.isProbabilityMeasure_sum_smul_dirac"
+lean = "Incognita.TransferBandits.isProbabilityMeasure_sum_smul_dirac"
+justification = "the P002 lemma (sum_y q(y) delta_y is a probability measure for q in P_S) is the case of the pinned LMLExplore lemma (weights w >= 0 summing to 1, any points x) at w = q and the points of S; with Incognita.TransferBandits.sum_smul_dirac_compl, the case of LMLExplore.sum_smul_dirac_compl_eq_zero (the law gives no mass outside a finite set containing the points), both re-proved in one line from LMLExplore (Incognita/TransferBandits/LawDriftMeasure.lean). Not deprecated aliases: the P002 statements are specialisations (probVecs hypothesis, coerced points), not copies of the signatures"
+date = "2026-12-10"
+by = "claude-opus-5-5"
