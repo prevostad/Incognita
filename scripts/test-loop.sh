@@ -718,17 +718,17 @@ pass "at the cap: the night stops" "weekly usage 88 % reached the cap 88 %"
 nopass "at the cap: no task starts" "== task:"
 export PATH=$OLDPATH; unset INCOGNITA_WEEKLY_CAP INCOGNITA_USAGE_TTL; rm -f "$INCOGNITA_AGENT_ENV"
 
-# Rotation (AGENTS.md section 3, item 5): one garden or bibliographer task every 40 agent tasks
+# Rotation (AGENTS.md section 3, item 5): one garden or bibliographer task every 80 agent tasks
 # (INCOGNITA_ROTATION_EVERY; owner, 2026-12-10: gardening came too often at 20).
 world "Reviewed by owner: 2026-11-14"
 on_main papers/P001-a/META.toml "$(meta 1 '[]')"
 on_main Statements/P001/a.lock x
 on_main catalogue/results/P001-a.toml "$(printf 'paper = "P001-a"\nlabel = "thm:main"\nstatus = "proved"\n')"
 mkdir -p "$t/home/state/audit" "$t/home/state/lifetime"; printf 'P001 a proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
-echo 39 > "$t/home/state/lifetime/since-rotation"
-nopass "rotation: no garden after 39 tasks" "== task: garden -"
-echo 40 > "$t/home/state/lifetime/since-rotation"
-pass "rotation: a garden after 40 tasks" "== task: garden -"
+echo 79 > "$t/home/state/lifetime/since-rotation"
+nopass "rotation: no garden after 79 tasks" "== task: garden -"
+echo 80 > "$t/home/state/lifetime/since-rotation"
+pass "rotation: a garden after 80 tasks" "== task: garden -"
 rm -f "$t/home/state/lifetime/since-rotation"
 
 # Priority gardening: a Lean-verified paper disputed only by an earlier failed re-check (after its
