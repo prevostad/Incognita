@@ -10,7 +10,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:kinf | definition | LMLExplore.Bandits.dInf, Incognita.BatchedBandits.HY.pseudoKinf | $\mathcal K_{\inf}(\nu_a,\mathbf m^\star)$ in the statements = `dInf unitLaws (ν a) m⋆` (primal form, reused, as in P006); inside HY, `HY.pseudoKinf` (dual form, rational $\lambda$, new) |
 | def:learner | definition | Incognita.BatchedBandits.IsBatched, Incognita.BatchedBandits.IsConsistentAtBatchEnds, Learning.pullCount | reused from P006 and LML; $\mathfrak R(t)$ written inline as `∑ c, gap ν c * E[pullCount … c t]` |
 | def:M0 | definition | Incognita.BatchedBandits.InfoModel | reused from P006, `InfoModel 0` |
-| def:stacks | definition | (not defined) | proof device; LML's `IsAlgEnvSeq` and the array probability space of LML serve the same purpose for `prove` |
+| def:stacks | definition | (not defined) | proof device; LML's `IsAlgEnvSeq` and the array probability space of LML serve the same purpose for `prove`; in `lem:com`, `lem:typ`, the point $(U,X)$ of P003's `Incognita.TransferBandits.SourceSpace` with the law `sourceMeasure` (modelling decision 23) |
 | def:hy | definition | Incognita.BatchedBandits.hyAlg, Incognita.BatchedBandits.hy, Incognita.BatchedBandits.HY.next | new; with the default parameters `Grid.hyOmega`, `Grid.hyTheta`, `Grid.hyGamma` and the grid quantities `Grid.netSize` ($U_j$), `Grid.imedEnd` ($s_\ell$); statistics `HY.count`, `HY.pseudoMean`, `HY.pseudoKinf`, `HY.leader`, `HY.reference`, `HY.imedKinf`, `HY.testKinf`, `HY.imedIndex`, `HY.imedArm`, `HY.threshold`, `HY.target`, `HY.pacedArm` |
 | def:hy-vocab | definition | (not defined) | vocabulary; "activated" is `g.imedEnd θ ℓ < g.t (ℓ + 1)` |
 | thm:lower | frozen | Incognita.Statements.P000.lower_liminf_of_tendsto_ratio_one | (i); proof: Incognita.P000.lower_liminf_of_tendsto_ratio_one |
@@ -56,6 +56,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:twobatches | frozen | Incognita.Statements.P000.two_batches_ahead_tight | (i), tightness written $\forall\eta>0,\exists C$, eventually $p_\ell(C)\le\eta$ (modelling decision 14); proof: Incognita.P000.two_batches_ahead_tight |
 | lem:tilts | frozen | Incognita.Statements.P000.boundary_tilts_kl | (a); the boundary tilt of `def:tilt` written inline (modelling decision 14); proof: Incognita.P000.boundary_tilts_kl |
 | lem:tilts | frozen | Incognita.Statements.P000.boundary_tilts_mix | (b), its three items, with one $D_G$ for both $\rho$; proof: Incognita.P000.boundary_tilts_mix |
+| lem:com | frozen | Incognita.Statements.P000.change_of_measure_stack | (i), (ii); the learner realized on the stacks by a `PriorStrategy` (reused from P003), $\mathbb P_\rho$ = `sourceMeasure` of $\nu^\rho$, $\mathcal H_\ell$ = `histSigma (g.t ℓ)`, $\mathbb Q^G_\ell$ and $\mathcal L_1^\rho$, $\mathcal L_2^\rho$ given by their defining equations (modelling decision 23) |
+| lem:typ | frozen | Incognita.Statements.P000.typical_values | the bound $\mathbb Q(T_b^c)\le p_T(b)$ for every $b>0$, and $p_T(b)\to0$; $D_G$ any positive constant with the interval property of `boundary_tilts_mix` (modelling decision 23) |
 | lem:constA | frozen | Incognita.Statements.P000.constants_xsup | (a)–(d); for every choice of the tilts $\theta_c$ of `lem:theta` at the sub-optimal arms, the constants of `def:constA` given by their defining equations; (b), (c) for i.i.d. sequences of law $\nu_{a^\star}$, $\nu_c$ on any probability space (modelling decision 15); proof: Incognita.P000.constants_xsup |
 | lem:ranksA | frozen | Incognita.Statements.P000.ranks_xsup | the three claims; (R1)–(R3), (T1)–(T4) written out, the last two claims for every rank with the property of $\ell_A$ (equivalent; modelling decision 15); proof: Incognita.P000.ranks_xsup |
 | prop:dyA | frozen | Incognita.Statements.P000.dyadic_upper | the $\limsup$ over all rounds $t$ and $\mathbb E[N_a(t)]=O(\log t)$, for HY with $\omega^{\mathrm{dy}}$ and any $\vartheta_\ell\to0$, $\gamma_\ell\to0$ in the ranges of `def:hy` (modelling decision 15); proof: Incognita.P000.dyadic_upper |
@@ -103,8 +105,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:upperdev | lemma | Incognita.BatchedBandits.measure_exists_add_le_sum_log_le, Incognita.BatchedBandits.log_sub_log_le_abs_div | for every upper bound $K$ of the dual formula of $\mathcal K_{\inf}(\nu,\mu)$, with the event "some $\lambda$ has $F(\lambda)\ge n(K+7\varepsilon'/8)$", which contains $\{\mathcal K_{\inf}(\hat\nu_n,\mu)\ge\mathcal K_{\inf}(\nu,\mu)+\varepsilon'\}$ |
 | def:empkinf | definition | (proof-internal, not defined) | the empirical $\mathcal K_{\inf}$ is `HY.pseudoKinf`; $\Phi$, $\Psi$ are proof-internal |
 | lem:tilts | lemma | Incognita.P000.boundary_tilts_kl, Incognita.P000.boundary_tilts_mix | (a) from `exists_isMaxOn_dual` and `ofReal_dual_le_dInf` (exact-mean boundary tilt `r/(1-λ(X-m⋆)) ν_a + c δ_1`); (b) from `mix_mem_unitLaws`, `klDiv_le_add_ofReal_neg_log_of_smul_le`, `klDiv_le_ofReal_neg_log_of_smul_le`, and Radon-Nikodym bounds off `{0, 1}` and at atoms |
-| lem:com, lem:typ | lemma | (not formalised) | not needed by the Lean route to `lem:twobatches`(ii), see `flem:twobatches` of `formalisation.tex` and the Open problems; not yet frozen |
-| def:tilt, def:Q | definition | (proof-internal, not defined) | |
+| lem:com, lem:typ | lemma | (added by prove) | frozen since 2026-12-10 (modelling decision 23); not needed by the Lean route to `lem:twobatches`(ii), see `flem:twobatches` of `formalisation.tex` |
+| def:tilt, def:Q | definition | (inline) | proof-internal; written in the statements: the boundary tilt as the hypotheses `hG`, `hGmean`, `hGtilt` (modelling decision 14), $\mathbb Q^G_\ell$, $\mathcal L_1^\rho$, $\mathcal L_2^\rho$ as variables with their defining equations (modelling decision 23) |
 | lem:imedround | lemma | Incognita.P000.one_le_pullCount_of_run, Incognita.BatchedBandits.HY.imedIndex_imedArm_lt, Incognita.BatchedBandits.HY.imedKinf_imedArm_ne_top, Incognita.BatchedBandits.HY.mul_toReal_imedKinf_add_lt, Incognita.BatchedBandits.HY.imedKinf_leader, Incognita.BatchedBandits.pullCount_le_max_of_forall, Incognita.BatchedBandits.hyAlg_ae_pullCount_le_max, Incognita.BatchedBandits.ae_feedback_mem_Icc | Steps 1–2 for one round of `HY.imedArm` on a history with rewards in $[0,1]$ (the claim $\tilde K_\ell(c)<\infty$ for $N_c(t-1)\ge1$); the consequence (Step 3) for any sequence of actions, with $g(k)=y_\ell\log(k+1)$, and along almost every run of HY on an instance of $\mathcal P$ (`hyAlg_ae_pullCount_le_max`, for $w_0\ge0$, with $\tilde K_\ell(c)\ge D>0$ frozen at $t_\ell$); along every run of HY (the frozen form, `hrun` in place of almost every run of `hyAlg`): every count at $t_\ell$ is at least $1$ (`one_le_pullCount_of_run`) |
 | lem:service | lemma | Incognita.P000.paced_rule_of_run, Incognita.BatchedBandits.pullCount_le_max_target, Incognita.BatchedBandits.pullCount_sub_le_target, Incognita.BatchedBandits.backlog_le, Incognita.BatchedBandits.target_sub_le_pullCount, Incognita.BatchedBandits.card_le_card_filter_not_mem, Incognita.BatchedBandits.backlog_step, Incognita.BatchedBandits.backlog_lindley, Incognita.BatchedBandits.two_mul_min_ceil_sub_le, Incognita.BatchedBandits.HY.pullCount'_pacedArm_lt_target, Incognita.BatchedBandits.HY.target_le_pullCount'_of_pacedArm_eq, Incognita.BatchedBandits.hyAlg_ae_paced_rule, Incognita.BatchedBandits.hyAlg_ae_backlog_le, Incognita.BatchedBandits.hyAlg_ae_backlog_le_of_le, Incognita.BatchedBandits.HY.two_mul_target_sub_le | abstract form: any sequence of actions in which a pulled non-leader has a demand and the leader is pulled only when no non-leader has one (HY's paced rule; the order is not used), nondecreasing targets at most $B=U_{\ell+1}+K-1$; (b) with the slow arrivals of Step (b2) as a hypothesis, and Step (b2) proved for one target $\min(U,\lceil f\log t\rceil)$ (`two_mul_min_ceil_sub_le`); one round of `HY.pacedArm` satisfies the two hypotheses, and so does almost every run of HY in a paced phase (`hyAlg_ae_paced_rule`, with the statistics frozen at $t_\ell$, `flem:frozen`); (b) along almost every run of HY under the paper's condition $s_\ell\log s_\ell\ge2(K-1)U_{\ell+1}$, with $\vartheta_\ell\ge0$, $(1+\omega_\ell)y_\ell\ge0$, $s_\ell\ge2$, $K\ge2$ (`hyAlg_ae_backlog_le_of_le`); (a) and (c) along a run follow from the abstract lemmas and `hyAlg_ae_paced_rule` (not stated separately); along every run of HY (the frozen form): the paced rule `paced_rule_of_run`, and (a)-(c) assembled in `Incognita.P000.paced_service` |
 | lem:W | lemma | Incognita.BatchedBandits.log_pullCount_le_index, Incognita.BatchedBandits.log_div_card_le_index, Incognita.BatchedBandits.HY.imedIndex_imedArm_le, Incognita.BatchedBandits.hyAlg_ae_log_pullCount_le_imedIndex, Incognita.BatchedBandits.hyAlg_ae_log_le_imedIndex, Incognita.BatchedBandits.hyAlg_ae_log_le_imedIndex', Incognita.BatchedBandits.hyAlg_ae_one_le_pullCount, Incognita.BatchedBandits.hyAlg_ae_mul_log_pullCount_le_imedIndex, Incognita.P000.imedIndex_action_le_of_run, Incognita.P000.mul_log_le_imedIndex_of_run, Incognita.P000.mul_t_le_imedEnd_sub_of_le, Incognita.P000.le_iInf_div_add_of_run, Incognita.P000.coe_le_div_add_of_mul_le | along every run (the frozen form, `Incognita.P000.water_level_lift`): (i) and (ii) in the index form for a batch with a long IMED phase, $Kt_\ell\le s_\ell-t_\ell$ (`mul_log_le_imedIndex_of_run`, which the third condition of $\ell_W$ gives: `mul_t_le_imedEnd_sub_of_le`), then $\Lambda_j$ with the division by $x_{j-1}^2$ in `ℝ≥0∞` (`le_iInf_div_add_of_run`); Steps 1–2 in abstract form: for any sequence of actions and indices $I_t(c)$ nondecreasing in $t$, minimised by the arm pulled at an IMED round and at least $y\log N_c(t-1)$ ($y\ge0$), (W2) at the IMED rounds and $\min_cI_{t_j+1}(c)\ge y\log((s_{j-1}-t_{j-1})/K)$ (given $N_c(t_{j-1})\ge1$); Steps 1–2 along almost every run of HY (`hyAlg_ae_log_pullCount_le_imedIndex`, `hyAlg_ae_log_le_imedIndex`, for a batch $\ell+1$, $\ell\ge1$, with the indices $J_\ell=y_\ell I$; every count at $t_\ell$ is at least $1$, `hyAlg_ae_one_le_pullCount`); (i), (W2) at every round, along almost every run for a batch that is not activated or satisfies the third condition defining $\ell_W$ (`hyAlg_ae_mul_log_pullCount_le_imedIndex`; Step 3 only needs $N_c(t_\ell)\le t_\ell$); the rank $\ell_W$ itself is not formalised |
@@ -792,6 +794,68 @@ the appendix $x=1$ on the stacks are in `Incognita/P000/WitnessesXOne.lean` (mod
       `consistency_test_sum_xone_satisfiable` is `stacks_prob_xone_satisfiable` (the hypotheses of
       `divergence_tail_xone` and the defining equation of `Eamb`).
 
+23. **The change of measure on the stack and the typical values** (statements pull request,
+    2026-12-10): `lem:com` and `lem:typ`, frozen because every result of the paper is. No new
+    definition: the objects of `def:stacks`, `lem:stacks`(iii) and `def:Q` are those of P003's
+    prior games, reused.
+    - **The realized learner.** The appendix fixes a batched learner, consistent on $\mathcal P$,
+      "realized on the stacks and on an internal randomization $U$ as in `lem:stacks`(iii)". The
+      point of the probability space is $\omega=(U,X)$ in
+      `Incognita.TransferBandits.SourceSpace α = (ℕ → [0,1]) × (α → ℕ → ℝ)`, and the realized
+      learner is a strategy `σ : Incognita.TransferBandits.PriorStrategy α` (P003's prior game: at
+      the round $r$, 0-based, the arm `σ.act r (U, h)`, $h$ the pairs (arm, reward) of the rounds
+      $<r$; the $(k+1)$-th pull of $c$ receives `X c k`; `PriorStrategy.state`, `counts`). The
+      link with the learner `alg` (batched: `hb`; consistent: `hc`; kept although unused, as in
+      decision 14) is `hσ`: the action of the round $r$ at the history $h$ is $f(U_r)$ for a map
+      $f$ sending the uniform law to `alg.policy r h`. The paper's realization (proof of
+      `lem:stacks`(iii): the inverse distribution function of the policy at a coordinate of $U$)
+      satisfies it, and the statements hold for every such `σ`. The measurability properties
+      that (iii) claims for the paper's realization are not assumed: `lem:com` and `lem:typ` do
+      not need them, since every strategy reads, up to the round $t_\ell$, only the first
+      $N_a(t_\ell)$ values of $a$ (`PriorStrategy.state_eq_of_eqOn_box`). The frozen
+      `stacks_realization` (decision 19) is the existential form of `lem:stacks`(i), (iii) on an
+      abstract space; no statement links the two forms.
+    - **$\mathbb P_\rho$, $\mathbb P_\nu$, $\mathcal H_\ell$.** $\mathbb P_\rho$ is the law of $(U,X)$
+      on the instance $\nu^\rho$: `sourceMeasure` (P003: $U$ uniform and independent of the stacks,
+      independent values with $X_{c,k}\sim\nu_c$) of
+      `Kernel.ofFunOfCountable (Function.update (fun c ↦ ν c) a ρ)` (the form of P008's
+      `exists_update`); $\mathbb P_\nu$ is `sourceMeasure ν`. The run is `σ` read on the point, so
+      these are the laws of the runs. $\mathcal H_\ell$ is `σ.histSigma (g.t ℓ)`, the σ-algebra of
+      $U$ and of the pairs of the rounds $<t_\ell$ (the paper's rounds $1,\dots,t_\ell$).
+    - **$\mathbb Q^G_\ell$** (`def:Q`) is a variable `Q` with its defining equation `hQ`: the image
+      of $\mathbb P_\nu\otimes G^{\otimes\mathbb N}$ (the law of $((U,X),Y)$) by the map that
+      replaces the stack of $a$ by $(X_{a,0},\dots,X_{a,n_0-1},Y_0,Y_1,\dots)$ (0-based), with
+      $n_0=N_a(t_{\ell-1})$ read on the run on $(U,X)$. It equals the count of the run on the
+      tilted point, since the run up to $t_{\ell-1}$ reads only the first $n_0$ values of $a$ (the
+      paper's "This is well defined"). The map is measurable (`Incognita.P000.measurable_tilt`),
+      so `Measure.map` is the image measure.
+    - **$\mathcal L_1^\rho$, $\mathcal L_2^\rho$** are variables `S₁ ρ`, `S₂ ρ` (functions of the
+      point) with their defining equations: on the realized run the $(j+1)$-th reward of $a$ is
+      the stack value `ω.2 a j`, so $\mathcal L_1^\rho=\sum_{j<n_0}\log\frac{d\nu_a}{d\rho}(\omega_{a,j})$
+      and $\mathcal L_2^\rho=\sum_{n_0\le j<N_a(t_\ell)}\log\frac{dG}{d\rho}(\omega_{a,j})$, with the
+      densities as in `boundary_tilts_mix` (`rnDeriv`, logarithm of the `toReal`). Both statements
+      carry the same hypotheses `hσ`, `hQ`, `hS₁`, `hS₂`, so that `prove` can chain them.
+    - **`lem:com`**: (i) for both $\rho$ and every $F$ measurable for `σ.histSigma (g.t ℓ)`,
+      `∫⁻ ω in F, ofReal (exp (-(S₁ ρ ω + S₂ ρ ω))) ∂Q ≤ P_ρ F` (the expectation as a lower
+      integral in `ℝ≥0∞`); (ii) $\mathbb Q(F)=\mathbb P_\nu(F)$ for $F\in\mathcal H_{\ell-1}$, which
+      does not depend on $\rho$.
+    - **`lem:typ`**: "$D_G$ as in `lem:tilts`(b)" is a constant `D` with the interval property of
+      `boundary_tilts_mix` for both $\rho$ and both densities (`hD`, the existential of that
+      statement), with `0 < D`: $p_T(b)$ divides by $D_G^2$, so $D_G>0$ is the paper's convention
+      (any $D_G$ can be enlarged). $T_b^c$ is the set of points where some
+      $\rho\in\{\rho^-,\rho^+\}$ violates one of the two inequalities (KL through `toReal`, finite
+      here; $M$ the difference of the counts in `ℝ`); the bound is $\mathbb Q(T_b^c)\le$ `ofReal`
+      $p_T(b)$ for every $b>0$, and "tends to $0$ as $b\to\infty$" is a second conjunct. "Does
+      not depend on $\ell$" is the form of $p_T$.
+    - **Witnesses** (`Incognita/P000/WitnessesTilt.lean`): `tilted_measure_satisfiable` (aliases
+      `change_of_measure_stack_satisfiable`, `typical_values_satisfiable`): the grid
+      $\mathsf G_2$ and HY with the default parameters, as for `two_batches_ahead`; its
+      realization `hyGeoTwoStrategy` (HY is deterministic: the action ignores $U$, and the image
+      of the uniform law is the Dirac mass of the policy); the example instance, its sub-optimal
+      arm, `exampleTilt`, $s=\frac12$, $\ell=2$; $\mathbb Q$, $\mathcal L_1$, $\mathcal L_2$ by their
+      defining equations; $D=\max(D_0,1)$ for the $D_0$ of the proved `boundary_tilts_mix`; and
+      $\varepsilon_H=1$.
+
 ## Back-translations
 
 Read from the Lean alone (notation: $\mathbb E[N_c(t)]$ is
@@ -1356,6 +1420,33 @@ $[-\infty,\infty]$.
   $\ell\in[\texttt{l4},L-1]$ with $\ell\ge1$ and $s_\ell<t_{\ell+1}$ of $(U_{\ell+1}+K+16\bar y\log
   t_\ell/\varepsilon^2)\mathbf 1(X\in E_\ell)$. *Differences with `lem:decompC`:* the rank
   unfolded, $\ell_5=$ `l4` $+1$; every outcome and every run on it (modelling decision 22).
+- **`change_of_measure_stack`.** Let `alg` be batched on the grid and consistent at the batch ends
+  on `unitBandits`, $\nu$ an instance, $a$ an arm of positive gap, $G$ a law on $[0,1]$ of mean
+  $\max_b\mathbf m_b$ equal to $h\,\nu_a+c\,\delta_1$ with $e^{-C}\le h\le e^C$ $\nu_a$-a.s.,
+  $s\in(0,1)$, $\rho^-=(1-s)G+s\delta_0$, $\rho^+=(1-s)G+s\delta_1$, and $\ell\ge2$. Let `σ` be a
+  strategy on the points $(U,X)$ (a sequence in $[0,1]$, stacks) whose action at the round $r$
+  and the history $h$ is a function of $U_r$ alone, with image of the uniform law equal to the
+  policy of `alg` at $h$. Let $n_0$, $N$ be the counts of $a$ after $t_{\ell-1}$ and $t_\ell$
+  rounds of `σ`, $Q$ the image of (the law of $(U,X)$ on $\nu$) $\otimes G^{\otimes\mathbb N}$ by
+  "keep the first $n_0$ values of the stack of $a$, then put $Y$",
+  $S_1^\rho=\sum_{j<n_0}\log\frac{d\nu_a}{d\rho}(X_{a,j})$ and
+  $S_2^\rho=\sum_{n_0\le j<N}\log\frac{dG}{d\rho}(X_{a,j})$. Then, for both $\rho$ and every set $F$
+  determined by $U$ and the first $t_\ell$ pairs (action, reward) of `σ`,
+  $\int_F e^{-(S_1^\rho+S_2^\rho)}\,dQ$ is at most the probability of $F$ under the law of $(U,X)$
+  on $\nu$ with $\nu_a$ replaced by $\rho$; and every set determined by $U$ and the first
+  $t_{\ell-1}$ pairs has the same probability under $Q$ as under the law of $(U,X)$ on $\nu$.
+  *Differences with `lem:com`:* the realization is any round-by-round realization of the learner
+  (the paper's is one), without the properties of `lem:stacks`(iii); 0-based rounds and stack
+  indices (modelling decision 23).
+- **`typical_values`.** In the setting of `change_of_measure_stack`, let $D>0$ be such that, for
+  both $\rho$, $\log\frac{d\nu_a}{d\rho}$ ($\nu_a$-a.s.) and $\log\frac{dG}{d\rho}$ ($G$-a.s.) take
+  their values in intervals $[l,l+D]$, and let $\varepsilon_H>0$. For every $b>0$, the
+  $Q$-probability that, for some $\rho\in\{\rho^-,\rho^+\}$,
+  $S_1^\rho>n_0(\mathrm{KL}(\nu_a,\rho)+\varepsilon_H)+b$ or
+  $S_2^\rho>(N-n_0)(\mathrm{KL}(G,\rho)+\varepsilon_H)+b$ is at most
+  $4e^{-4\varepsilon_Hb/D^2}/(1-e^{-2\varepsilon_H^2/D^2})$, and this bound tends to $0$ as
+  $b\to\infty$. *Differences with `lem:typ`:* as for `change_of_measure_stack`; $D_G$ any valid
+  constant, positive (modelling decision 23).
 
 ## Open problems
 
@@ -1378,36 +1469,22 @@ $[-\infty,\infty]$.
 - **Proof-internal definitions** (`def:stacks`, `def:empkinf`, `def:tilt`, `def:Q`,
   `def:backlog`, `def:water`, `def:constA`, `def:ranksA`, `def:H`, `def:constC`,
   `def:ranksC`, `def:amb`, `def:high`, `def:hy-vocab`) are not defined (`def:evA` and `def:evC`
-  are, since 2026-12-08 and 2026-12-09): proof pull
-  requests add only lemmas and theorems, so `prove` will either write them inline or ask for a
-  statements pull request.
-- **Lemma `lem:twobatches`(i) (the form with tightness in probability) and Lemmas `lem:tilts`,
-  `lem:com`, `lem:typ` are not formalised** (prove, 2026-11-17; since 2026-12-03 `lem:twobatches`(i)
-  and `lem:tilts` are frozen, as every result of the paper, and `lem:com`, `lem:typ`, which need
-  the tilted measure $\mathbb Q$ of `def:Q` on the stacks, remain to be frozen): the Lean route to
-  `lem:twobatches`(ii) (`formalisation.tex`, `flem:twobatches`) does not use them. It replaces the
-  boundary tilt and the typical values of the log-likelihood ratios by a one-sided change of
-  measure (`flem:com-one-sided`: $\rho^-\ge(1-s)\rho^+$ costs a factor $1-s$ per pull of $a$ in
-  batch $\ell+1$) and multiplicative data processing (`flem:dp`); no concentration is needed. The
-  paper uses part (i) only to prove part (ii).
-- **Results not yet frozen** (statements pull request, 2026-12-10): `lem:com`, `lem:typ`; they need
-  the tilted measure $\mathbb Q^G_\ell$ of `def:Q`, as described at the end of this item, in a
-  statements pull request of its own. `lem:amb` and `lem:decompC` are frozen since 2026-12-10
-  (modelling decision 22), as planned below.
-  Earlier plan (statements pull request, 2026-12-09): `lem:decompC`, `lem:amb`,
-  `lem:com`, `lem:typ`. The next statements pull request freezes `lem:amb` (two statements: the
-  deterministic part on $E^{\mathrm{amb}}_\ell(\varepsilon)^c$ along a run, and
-  $C_4(\varepsilon)<\infty$ on independent stacks; since every term $c_\ell\mathbb
-  P(E^{\mathrm{amb}}_\ell)$ is finite, the finiteness of the sum does not depend on its first
-  index) and `lem:decompC`, with the events $\mathsf{Acc}_\ell$ (`EvA.accurate ν ζ_ℓ U_(ℓ-1)`),
-  $\mathsf{KC}_\ell$ (as in `divergence_tail_xone`) and their union $E^{\mathrm{amb}}_\ell$, and the
-  rank $\ell_4(\varepsilon)$ unfolded as in decision 21 (witness: `stacks_prob_xone_satisfiable`).
-  `lem:com` and `lem:typ` need the tilted measure $\mathbb Q^G_\ell$ of `def:Q`: the law of a
-  run whose stack of $a$ is $(X_{a,1},\dots,X_{a,n_0},Y_1,Y_2,\dots)$ with $n_0=N_a(t_{\ell-1})$
-  read on the run itself; a faithful Lean object is the realization of `stacks_realization`
-  (decision 19) run on the stacks $X'_{a,k}=X_{a,k}$ for $k<N_a(t_{\ell-1})$ and $Y_{k-N_a(t_{\ell-1})}$
-  after, which is well defined by `lem:stacks`(iii) (the actions up to $t_\ell$ only read the
-  first $N_a(t_{\ell-1})$ values of $a$); it needs a statements pull request of its own.
+  are, since 2026-12-08 and 2026-12-09; `def:tilt` and `def:Q` are written inline in the
+  statements that use them, decisions 14 and 23, and `def:stacks` there is P003's source space):
+  proof pull requests add only lemmas and theorems, so `prove` will either write them inline or
+  ask for a statements pull request.
+- **Lemmas `lem:twobatches`(i), `lem:tilts`, `lem:com`, `lem:typ` and the Lean route to
+  `lem:twobatches`(ii)** (prove, 2026-11-17). The Lean proof of `lem:twobatches`(ii)
+  (`formalisation.tex`, `flem:twobatches`) does not use the boundary tilts, the tilted measure or
+  the typical values: it uses a one-sided change of measure (`flem:com-one-sided`:
+  $\rho^-\ge(1-s)\rho^+$ costs a factor $1-s$ per pull of $a$ in batch $\ell+1$) and
+  multiplicative data processing (`flem:dp`); no concentration is needed. The paper uses part (i)
+  only to prove part (ii). Since every result of the paper is frozen, `lem:twobatches`(i) and
+  `lem:tilts` are frozen since 2026-12-03, `lem:com` and `lem:typ` since 2026-12-10 (modelling
+  decision 23), and each needs its own proof.
+- **All the results of the paper are frozen** (statements pull request, 2026-12-10): `lem:com`
+  and `lem:typ` were the last ones (`lem:amb`, `lem:decompC` were frozen earlier on 2026-12-10,
+  modelling decision 22).
 - **`lem:stacks` and LML's array model** (statements pull request, 2026-12-08). LML's array model
   realizes `lem:stacks`(i) but need not satisfy (iii) pointwise for a batched learner; the frozen
   `stacks_realization` keeps the paper's existential realization (modelling decision 19). `prove`
