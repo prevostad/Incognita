@@ -4,7 +4,9 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 
 The formalisation is split (AGENTS.md §6.1; role `formalize-statements`, Size): the first statements
 pull request adds the definitions with their checks and catalogue entries, and no frozen statement;
-the next ones freeze every result of the paper, in the order of the table below.
+the next ones freeze every result of the paper, in the order of the table below. The second one
+freezes the four main results (`thm:main`, `cor:optimal`, `thm:counter`, `cor:pareto`); the lemmas
+and the proposition of the appendices come next.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -15,12 +17,23 @@ the next ones freeze every result of the paper, in the order of the table below.
 | def:imed | definition | Incognita.StochasticBandits.IsIMED, Incognita.StochasticBandits.imedIndex, Incognita.StochasticBandits.imedDiv, Incognita.StochasticBandits.imedKinf, Incognita.StochasticBandits.imedBestMean, Incognita.StochasticBandits.imedProd, Incognita.StochasticBandits.imed | new (`Incognita/StochasticBandits/IMED.lean`); "IMED with any tie rule" is `IsIMED alg`; `imed` is one instance (planned roadmap name) |
 | def:rate | definition | Incognita.StochasticBandits.dualObjective, Incognita.StochasticBandits.dualMaximiser, Incognita.StochasticBandits.chernoffRate | new; $\mathcal K_i$ and $\tilde\Lambda_i(\delta)$ written inline in the statements |
 | def:dev | definition | Incognita.StochasticBandits.devWeight, Incognita.StochasticBandits.devFunctional | new |
-| thm:main | frozen | (next statements pull request) | |
+| thm:main | frozen | Incognita.Statements.P004.main_constants | the constants: $0<\mathcal K_i<\infty$, and $\tilde\Lambda_i(\delta)>0$, $\Gamma(\nu_j,m^\star-\delta)<\infty$ for every admissible $\delta$; proof: Incognita.P004.main_constants |
+| thm:main | frozen | Incognita.Statements.P004.imed_pullCount_le | the finite-time bound; proof: Incognita.P004.imed_pullCount_le |
 | cite:HT15-thm3 | cited | (not frozen) | compared with, not used |
 | cite:GMS19-thm1 | cited | (not frozen) | used by cor:optimal and cor:pareto; LMLExplore has the consistent form (`eventually_mul_log_le_integral_pullCount_of_isConsistent`); the uniformly fast convergent form is to be proved by `prove` |
-| cor:optimal | frozen | (next statements pull request) | items (a) and (b), one statement per claim |
-| thm:counter | frozen | (next statements pull request) | items (i) and (ii) |
-| cor:pareto | frozen | (next statements pull request) | the law $P_{q,\varpi}$ is `Incognita.StochasticBandits.paretoLowerLaw q ϖ` (new) |
+| cor:optimal | frozen | Incognita.Statements.P004.imed_limsup | (a); proof: Incognita.P004.imed_limsup |
+| cor:optimal | frozen | Incognita.Statements.P004.best_mean_lt_one | (b), every instance of $\mathcal M_r^\alpha$ has $m^\star<1$ |
+| cor:optimal | frozen | Incognita.Statements.P004.imed_isConsistent | (b), consistent and uniformly fast convergent on $\mathcal M_r$ |
+| cor:optimal | frozen | Incognita.Statements.P004.imed_tendsto_pullCount | (b), the limit of $\mathbb E N_i(T)/\log T$ and $\mathcal K_{\inf}(\nu_i,m^\star)=\mathcal K_{\inf}(\nu_i,m^\star;\mathcal M_r)$ |
+| cor:optimal | frozen | Incognita.Statements.P004.imed_tendsto_regret | (b), the limit of $R_T/\log T$ |
+| cor:optimal | frozen | Incognita.Statements.P004.ufc_lower_bound | (b), the lower bounds for the learners uniformly fast convergent on $\mathcal M_r$ (Theorem `cite:GMS19-thm1` on $\mathcal M_r$, and the regret form); witness conditional, see Open problems |
+| thm:counter | frozen | Incognita.Statements.P004.counter_power | (i) |
+| thm:counter | frozen | Incognita.Statements.P004.counter_square | (ii), with the value of $\mathcal K_{\inf}(\delta_0,m(P))$ |
+| cor:pareto | frozen | Incognita.Statements.P004.pareto_law | the law $P_{q,\varpi}$ (`Incognita.StochasticBandits.paretoLowerLaw q ϖ`): in $\mathcal S$, its mean, its moments |
+| cor:pareto | frozen | Incognita.Statements.P004.pareto_regret_power | (a), the regret bound |
+| cor:pareto | frozen | Incognita.Statements.P004.imed_not_isConsistent | (a), not consistent on $\mathcal S_{1+p}$ |
+| cor:pareto | frozen | Incognita.Statements.P004.pareto_square | (b) |
+| cor:pareto | frozen | Incognita.Statements.P004.pareto_example_class | (b), the example $\mathcal C=\bigcap_{r<2}\mathcal S_r$ |
 | lem:three-moments | frozen | (next statements pull request) | |
 | lem:sup | frozen | (next statements pull request) | items (a) and (b) |
 | prop:key | frozen | (next statements pull request) | |
@@ -129,13 +142,121 @@ the next ones freeze every result of the paper, in the order of the table below.
     `Γ` through `ENNReal.toReal` after its finiteness; the "on every run" statements (`lem:sup`,
     `lem:decomp`, `lem:termA`, `lem:termB`) almost surely under `trajMeasure`, or on LML's array
     model with `rewardByCount`.
+11. **Forms of the frozen main results** (second statements pull request). One statement per
+    claim, grouped when the claims share their hypotheses: `thm:main` has two statements (the
+    constants, and the finite-time bound), `cor:optimal` six, `thm:counter` two, `cor:pareto` four.
+    The arms are `[Finite α]` when no sum over the arms appears (the linter
+    `unusedFintypeInType`), `[Fintype α]` for the regret limits; `[Nontrivial α]` is the paper's
+    $K\ge2$. An instance is `ν : Kernel α ℝ` with `[IsMarkovKernel ν]` (needed to form the run;
+    it follows from the membership hypotheses) and `ν ∈ productClass (fun _ ↦ 𝒟)` for
+    $\nu\in\mathcal D^\alpha$ (P007's `productClass`). $m^\star$ is `⨆ a, ∫ x, id x ∂(ν a)`, the
+    term of LML's `gap`. The paper's two-arm instances (`thm:counter`, `cor:pareto`) are a type
+    with two distinct arms `a₁ ≠ a₂` and no other, `a₁` the paper's arm $1$.
+    $\mathcal K_i$ and $\Gamma$ enter the real expressions through `ENNReal.toReal`: each such
+    statement concerns a case where the value is finite (`main_constants`, `best_mean_lt_one`),
+    and for a lower bound a junk value would only weaken the claim. The `liminf`/`limsup` are in
+    eventual form; the limits are Mathlib's `Tendsto` of a real sequence.
+12. **Uniformity in the tie rule.** `thm:counter`(i) says that $T_0$ depends on $P$; its proof
+    gives a $T_0$ depending on $\kappa$, $q$, $y_0$ and the tail of $P$ only. `counter_power`
+    therefore puts `∃ T₀` before the learner. The other "for every large $T$" claims
+    (`cor:pareto`(a)) and the `liminf`/`limsup` are stated for each learner, which is what the
+    corollaries say.
 
 ## Back-translations
 
-None yet: this pull request freezes no statement. Each frozen statement of the next pull requests
-gets its back-translation here.
+Each frozen statement read from the Lean alone, then its differences with the paper's node.
+
+**`main_constants`** (`thm:main`). For a finite type of at least two arms, a Markov kernel `ν` all
+of whose laws are probability measures on $(-\infty,1]$ with a finite mean, with
+$\sup_a\int x\,d\nu_a<1$, an arm `j` of gap $0$ whose law also has $\int|x|^2<\infty$, and an
+arm `i` of positive gap: $0<\mathcal K_{\inf}(\nu_i,m^\star;\mathcal S)<\infty$, and for every
+real $\delta$ with $0<\delta<(1-m^\star)\mathcal K/2$ (with $\mathcal K$ that divergence), the
+rate `chernoffRate (ν i) m⋆ (𝒦 - δ/(1 - m⋆))` is positive and the deviation functional
+`devFunctional (ν j) (m⋆ - δ)` is finite. Differences: none in content; $\delta$ is quantified in
+the conclusion instead of being fixed in the text.
+
+**`imed_pullCount_le`** (`thm:main`). Same instance, arms `i`, `j`, and $\delta$ in the same
+range; for every learner whose policy, after every history, puts mass $1$ on the arms of minimal
+IMED index, and every $T\ge1$: $\mathbb E N_i(T)\le1+\log T/(\mathcal K-2\delta/(1-m^\star))
++1/(1-e^{-\tilde\Lambda})+\Gamma(\nu_j,m^\star-\delta)$, with $\mathcal K$ and $\Gamma$ through
+`toReal` (both finite by `main_constants`). Differences: none in content.
+
+**`imed_limsup`** (`cor:optimal`(a)). Same instance and arms, any IMED learner, and any real
+$c>1/\mathcal K$: eventually $\mathbb E N_i(T)\le c\log T$. Differences: the `limsup` in eventual
+form; the hypotheses are those of `thm:main` without $\delta$, as in the paper.
+
+**`best_mean_lt_one`** (`cor:optimal`(b)). For $r\ge2$ and a kernel all of whose laws lie in
+`semiBoundedMomentLaws r` and differ from $\delta_1$: $\sup_a\int x\,d\nu_a<1$. Differences: none.
+
+**`imed_isConsistent`** (`cor:optimal`(b)). For $r\ge2$, every IMED learner is consistent
+(LMLExplore's `IsConsistent`) and uniformly fast convergent (`IsUniformlyFastConvergent`) on the
+class of kernels with laws in $\mathcal S_r\setminus\{\delta_1\}$. Differences: none.
+
+**`imed_tendsto_pullCount`** (`cor:optimal`(b)). For $r\ge2$, a Markov kernel with laws in
+$\mathcal M_r$, an arm `i` of positive gap and an IMED learner: $\mathbb E N_i(T)/\log T\to
+1/\mathcal K_{\inf}(\nu_i,m^\star)$, and $\mathcal K_{\inf}(\nu_i,m^\star;\mathcal S)=
+\mathcal K_{\inf}(\nu_i,m^\star;\mathcal M_r)$ in $[0,\infty]$. Differences: none.
+
+**`imed_tendsto_regret`** (`cor:optimal`(b)). Same setting without `i`: the expected LML regret
+divided by $\log T$ tends to $\sum_{i:\Delta_i>0}\Delta_i/\mathcal K_{\inf}(\nu_i,m^\star)$.
+Differences: $R_T$ is the expectation of $\sum_{t<T}\Delta_{A_t}$, equal to the paper's
+$\sum_a\Delta_a\mathbb E N_a(T)$.
+
+**`ufc_lower_bound`** (`cor:optimal`(b)). For $r\ge2$, every learner uniformly fast convergent on
+$\mathcal M_r^\alpha$ and every Markov kernel of $\mathcal M_r^\alpha$: for every arm of positive
+gap and every $c<1/\mathcal K_{\inf}(\nu_i,m^\star;\mathcal M_r)$, eventually
+$c\log T\le\mathbb E N_i(T)$; and for every $c<\sum_{i:\Delta_i>0}\Delta_i/\mathcal
+K_{\inf}(\nu_i,m^\star)$, eventually $c\log T\le\mathbb E R_T$. Differences: the "smallest possible
+$\liminf$" sentence is read as this lower bound (its attainment is `imed_tendsto_regret`); "in
+particular every consistent one" is not separate, since consistency implies uniform fast
+convergence.
+
+**`counter_power`** (`thm:counter`(i)). Two arms `a₁ ≠ a₂`, a Markov kernel with
+$\nu_{a_1}\in\mathcal S$ of mean in $(0,1)$ and $\nu_{a_2}=\delta_0$, reals $1<q<2$, $\kappa>0$,
+$y_0>0$ with $\kappa y^{-q}\le\nu_{a_1}((-\infty,-y])$ for $y\ge y_0$: there is $T_0$ such that
+every IMED learner has $\kappa2^q/(64e^q)\,T^{2-q}\le\mathbb E N_{a_2}(T)$ for $T\ge T_0$.
+Differences: $T_0$ is uniform in the tie rule (decision 12).
+
+**`counter_square`** (`thm:counter`(ii)). Same two-arm instance with
+$\kappa y^{-2}\le\nu_{a_1}((-\infty,-y])\le\kappa'y^{-2}$ for $y\ge y_0$, $0<\kappa\le\kappa'$:
+$\mathcal K_{\inf}(\delta_0,m)=\log(1/(1-m))$ for the mean $m$ of $\nu_{a_1}$, and every IMED
+learner has, for every $c<1/\log(1/(1-m))+\kappa/(4e)$, eventually $c\log T\le\mathbb E
+N_{a_2}(T)$. Differences: the `liminf` in eventual form.
+
+**`pareto_law`** (`cor:pareto`). For $q>1$ and $0<\varpi<(q-1)/(2q-1)$: `paretoLowerLaw q ϖ` is in
+$\mathcal S$, its mean is $1-\varpi(2q-1)/(q-1)$, which lies in $(0,1)$, and for every real $r$,
+$|x|^r$ is integrable under it if and only if $r<q$. Differences: $r$ ranges over all reals (the
+paper gives no range; for $r\le0$ both sides hold).
+
+**`pareto_regret_power`** (`cor:pareto`(a)). Two arms, $1<q<2$, $\varpi$ in the range, a Markov
+kernel with $\nu_{a_1}=P_{q,\varpi}$ and $\nu_{a_2}=\delta_0$, and an IMED learner: eventually
+$m\varpi2^qe^{-q}T^{2-q}/64\le\mathbb E R_T$, $m$ the mean of $\nu_{a_1}$. Differences: none.
+
+**`imed_not_isConsistent`** (`cor:pareto`(a)). Two arms and $0<p<1$: no IMED learner is consistent
+on the class of kernels with laws in $\mathcal S_{1+p}$. Differences: none.
+
+**`pareto_square`** (`cor:pareto`(b)). Two arms, $0<\varpi<1/3$, $\nu=(P_{2,\varpi},\delta_0)$ and
+an IMED learner: for every $c<m(1/\log(1/(1-m))+\varpi/(4e))$, eventually $c\log T\le\mathbb E R_T$;
+and for every class $\mathcal C\subseteq\mathcal S$ containing $P_{2,\varpi}$ and every probability
+law with $Q(\{0,1\}^c)=0$: $\mathcal K_{\inf}(\delta_0,m;\mathcal C)=\log(1/(1-m))$, and for every
+$c<1/\mathcal K_{\inf}(\delta_0,m;\mathcal C)+\varpi/(4e)$, eventually $c\log T\le\mathbb E
+N_{a_2}(T)$. Differences: the last sentence of (b) (comparison with the constant of the cited
+Theorem `cite:GMS19-thm1`) is not a separate statement.
+
+**`pareto_example_class`** (`cor:pareto`(b)). For $0<\varpi<1/3$:
+$\bigcap_{r\in[1,2)}\mathcal S_r\subseteq\mathcal S$, it contains $P_{2,\varpi}$ and every
+probability law with $Q(\{0,1\}^c)=0$. Differences: the paper's $\bigcap_{r<2}$ ranges over the
+$r\ge1$ for which $\mathcal S_r$ is defined.
 
 ## Open problems
 
-- None of the nodes seems false or ill-posed so far. The statements are frozen in the next
-  pull requests.
+- None of the nodes frozen so far seems false or ill-posed.
+- **Non-vacuity of `ufc_lower_bound`.** Its hypotheses need a learner uniformly fast convergent
+  on $\mathcal M_r$; the library has none proved on a class of laws unbounded below except through
+  the frozen claim `imed_isConsistent`. The witness
+  `Incognita.P004.ufc_lower_bound_satisfiable` is therefore conditional: it takes as hypothesis
+  that `imed` is uniformly fast convergent on $\mathcal M_2$, and gives the joint instance
+  ($r=2$, `imed`, $(\delta_{1/2},\delta_0)$ with its suboptimal arm). Once
+  `Incognita.P004.imed_isConsistent` is proved, `prove` can add the unconditional witness.
+- The lemmas and the proposition of the appendices are frozen in the next statements pull
+  request.

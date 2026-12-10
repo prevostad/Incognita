@@ -1,0 +1,13 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P004.pareto_regret_power
+sha256 10e1e7cefe64997b030dd65cc1f7250181c7072430062c204c316668c5d7989a
+constant def Incognita.StochasticBandits.IsIMED
+constant def Incognita.StochasticBandits.imedBestMean
+constant def Incognita.StochasticBandits.imedDiv
+constant def Incognita.StochasticBandits.imedIndex
+constant def Incognita.StochasticBandits.imedKinf
+constant def Incognita.StochasticBandits.imedProd
+constant def Incognita.StochasticBandits.paretoLowerLaw
+constant theorem Incognita.Statements.P004.pareto_regret_power
+constant theorem Incognita.StochasticBandits.paretoLowerLaw._proof_1
