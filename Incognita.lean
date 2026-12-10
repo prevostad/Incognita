@@ -176,6 +176,7 @@ public import Incognita.P003.SourceIgnoring
 public import Incognita.P003.TwoArms
 public import Incognita.P003.Wald
 public import Incognita.P003.Witnesses
+public import Incognita.P004.Moments
 public import Incognita.P004.Witnesses
 public import Incognita.P006.Counts
 public import Incognita.P006.ExampleLearners
