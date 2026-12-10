@@ -1052,6 +1052,25 @@ lemma twoArm_tc_lipschitz_batched_satisfiable (hB : IsPreBrownianReal B₁ P₁)
   ⟨isStrongModel_of_brownian P₁ B₁ hBm hBc hB, 3 / 10, (1 / 4 : ℝ≥0), 1, by norm_num,
     by norm_num, by norm_num, one_pos, 1, by norm_num⟩
 
+/-- `twoArm_tc_batched_v2`: a strong model on `Fin 2` (given a Brownian motion), `b = 3/10`,
+`S = 21/100`, `M = 1` (the hypotheses are those of `twoArm_tc_batched`; version 4 of `def:K2-tc`
+changes only the policy `TC_δ(b, S)` and the batch lengths of the limit). -/
+lemma twoArm_tc_batched_v2_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsStrongModel (Fin 2) (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      ∃ (b : ℝ) (S : ℝ≥0) (M : ℝ), 0 < b ∧ 0 < S ∧ (S : ℝ) ≤ 1 / 4 ∧ 0 < M :=
+  twoArm_tc_batched_satisfiable hB hBm hBc
+
+/-- `twoArm_tc_lipschitz_batched_v2`: a strong model on `Fin 2` (given a Brownian motion),
+`b = 3/10`, `S = 21/100` and the batch length `δ = 1/N = 1`, for which `4SN = 0.84 ∉ ℕ` (the grid
+of `TC_δ(b, S)` is then `0, 0.84, 1`). -/
+lemma twoArm_tc_lipschitz_batched_v2_satisfiable (hB : IsPreBrownianReal B₁ P₁)
+    (hBm : ∀ t, Measurable (B₁ t)) (hBc : ∀ ω, Continuous fun t ↦ B₁ t ω) :
+    IsStrongModel (Fin 2) (productModelMeasure P₁) Prod.fst (productModelPaths B₁ hBc) ∧
+      ∃ (b : ℝ) (S : ℝ≥0) (N : ℕ), 0 < b ∧ 0 < S ∧ (S : ℝ) ≤ 1 / 4 ∧ 0 < N :=
+  ⟨isStrongModel_of_brownian P₁ B₁ hBm hBc hB, 3 / 10, (21 / 100 : ℝ≥0), 1, by norm_num,
+    by norm_num, by norm_num, one_pos⟩
+
 end StrongModel
 
 

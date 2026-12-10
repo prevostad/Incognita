@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcGrid"
+module = "Incognita.StochasticBandits.TwoArmGridTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The grid of TC_δ(b, S), δ = 1/N, in version 4 of the paper: the times j/N, j ≤ N, and 4S, in increasing order."
+conventions = "TimeGrid.ofFinset of tcGridSet; N cells when 4SN ∈ ℕ, N + 1 otherwise."
+source = "[INC-P001, def:K2-tc, version 4]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.tcEndTime_mem_range_tcGrid", "Incognita.StochasticBandits.TwoArm.tcGrid_t_tcEndIndex", "Incognita.StochasticBandits.TwoArm.tcGrid_eq_uniform"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_batched_v2_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_batched_v2_satisfiable"]

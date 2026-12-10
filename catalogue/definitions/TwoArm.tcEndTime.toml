@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcEndTime"
+module = "Incognita.StochasticBandits.TwoArmGridTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The time 4S, the end of the test of TC(b, S) (clock S), as a point of [0, 1]."
+conventions = "Set.projIcc: it is 4S when S ≤ 1/4 (coe_tcEndTime), a junk value 1 otherwise."
+source = "[INC-P001, def:K2-tc, version 4]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.coe_tcEndTime"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_batched_v2_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_batched_v2_satisfiable"]

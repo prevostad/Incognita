@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcBatchedEnd"
+module = "Incognita.StochasticBandits.TwoArmGridTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The batched policy TC_δ(b, S), δ = 1/N, of version 4 of the paper: decision times j/N (j ≤ N) and 4S; proportions (½, ½) while the test goes on, the committed arm after it; the test reads Ū at the batch ends of clock < S and at the clock S, stops at the first one where |Ū| ≥ b, or at S, and commits to arm 1 if Ū ≥ 0, to arm 2 otherwise."
+conventions = "Every N ≥ 1 is admissible. TwoArm.tcBatched (version 3, uniform grid, for 4SN ∈ ℕ) is kept for the frozen statements that use it."
+source = "[INC-P001, def:K2-tc, version 4]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.isBatched_tcBatchedEnd", "Incognita.StochasticBandits.TwoArm.tcEndTime_mem_range_tcGrid", "Incognita.StochasticBandits.TwoArm.tcGrid_t_tcEndIndex", "Incognita.StochasticBandits.TwoArm.tcBatchedEnd_eq_tcBatched", "Incognita.StochasticBandits.TwoArm.risk_tcBatchedEnd_eq_risk_tcBatched"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_batched_v2_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_batched_v2_satisfiable"]
