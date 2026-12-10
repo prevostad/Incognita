@@ -82,6 +82,9 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:pullsC | frozen | Incognita.Statements.P000.pulls_xone | (i)–(iii), for every outcome of the stacks and every run of HY on it, with the assumptions of `lem:optW`; the classes $\mathcal G_j$, $\mathcal O_j$ and the verdicts written inline (modelling decision 21); proof: Incognita.P000.pulls_xone ((ii) and (iii) along every run: `Incognita.P000.pullCount_le_card_add_div_of_run`, `Incognita.P000.pullCount_sub_le_of_run`) |
 | lem:controlC | frozen | Incognita.Statements.P000.control_xone | (a)–(d) on independent stacks; (d) as $C_\varepsilon\sum_n n\,\mathbb P(\cdot)$ (modelling decision 21) |
 | lem:KCtail | frozen | Incognita.Statements.P000.divergence_tail_xone | $\mathsf{KC}_\ell^c$ as `EvA.lowDiv ∪ EvA.highDiv`; $\ell\ge\ell_4(\varepsilon)$ unfolded into the conditions (a)–(f) of `def:amb` (modelling decision 21) |
+| lem:amb | frozen | Incognita.Statements.P000.consistency_test_xone | the first sentence ($a\notin\{\hat c_\ell,r_\ell\}$, $\hat K_\ell(a)\ge\varepsilon^2/8$, $a$ rejected at $t_\ell$ on $E^{\mathrm{amb}}_\ell(\varepsilon)^c$), for every outcome of the stacks and every run of HY on it; $E^{\mathrm{amb}}_\ell(\varepsilon)$ the function `Eamb` with its defining equation, a union of events of `EvA` and `EvC`; $\ell\ge\ell_4(\varepsilon)$ unfolded as in `divergence_tail_xone` (modelling decision 22) |
+| lem:amb | frozen | Incognita.Statements.P000.consistency_test_sum_xone | "Moreover, $C_4(\varepsilon)<\infty$": the series over $\ell\in\mathrm{Act}$, $\ell\ge$ `l4`, as a `tsum` in `ℝ≥0∞`, `< ⊤`, on independent stacks (modelling decision 22) |
+| lem:decompC | frozen | Incognita.Statements.P000.decomposition_xone | for every outcome of the stacks and every run of HY on it, every `l4` with the property of $\ell_4(\varepsilon)$ and every $L\ge$ `l4` $+1$; the indicators as `Set.indicator` of the events at the outcome, the class-$\mathcal O$ indicator as an `if` (modelling decision 22) |
 | cite:honda2010asymptotically-primal | cited | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf | both directions, proved for every law on $[0,1]$ (see `lem:primal`, `flem:primal`), as the equality `dInf_unitLaws_eq_iSup_dual` and in the form: the dual formula is at most the primal one, and has $\varepsilon$-optimal $\lambda$ against it |
 | cite:garivier2019explore-dataprocessing | cited | (added by prove) | check first what LMLExplore's `InstanceDependentLowerBound` and `LaiRobbins` provide (roadmap, item F1) |
 | lem:primal | lemma | Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual, Incognita.BatchedBandits.exists_dInf_sub_lt_dual, Incognita.BatchedBandits.ofReal_dual_le_dInf, Incognita.BatchedBandits.exists_isMaxOn_dual, Incognita.BatchedBandits.dual_variation, Incognita.BatchedBandits.exists_unitLaws_integral_id_eq_klDiv_le | the direction "primal $\le$ dual" for every law $P$ on $[0,1]$ and $\mu\in[0,1)$: every $\varepsilon>0$ has some $\lambda\in[0,\frac1{1-\mu})$ with $\E_P[\log(1-\lambda(X-\mu))]>\Kinf(P,\mu)-\varepsilon$ (`formalisation.tex`, `flem:primal`); the other direction, $\E_P[\log(1-\lambda(X-\mu))]\le\Kinf(P,\mu)$ for every $\lambda\ge0$ with $\lambda(1-\mu)<1$ (`ofReal_dual_le_dInf`, every level $\mu$); together: the primal $\Kinf$ of the frozen statements is the supremum of the dual formula (`dInf_unitLaws_eq_iSup_dual`) |
@@ -121,7 +124,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:goodA | lemma | (see flem:goodA-run, flem:goodA-good) | Steps 2-4 along almost every run, with the facts of Step 1 as hypotheses (`formalisation.tex`, `flem:goodA-run`); with Step 1, from the trace of $\mathcal G_\ell(\varepsilon)$ on the run (`flem:goodA-good`, without $\mathcal V_{\ell-1}^c$, $\Pi_{\ell-1}^c$, which only serve the claim that $\hat c_{\ell-1}$ is optimal); the count threshold is any $u\le\mathsf L_{\ell-2}/\kappa_\varepsilon$ |
 | lem:decompA | lemma | (see flem:decompA-run, flem:decompA-DA) | (a) Case 1 is `flem:goodA-run`, Cases 2-3 and (b) are `flem:decompA-run`; (a), the inequality (eq:DA) with the indicators of the traces of $\mathcal G_\ell(\varepsilon)^c$ and $\mathcal F_\ell(\varepsilon')$ on the run, is `flem:decompA-DA` (one level $z$ for both accuracies) |
 | prop:dyA | proposition | Incognita.BatchedBandits.hy_eventually_div_logEnd_lt_of_one_lt, Incognita.BatchedBandits.hyAlg_exists_integral_pullCount_le_of_one_lt, Incognita.BatchedBandits.Grid.tendsto_hyOmega, Incognita.BatchedBandits.exists_hy_net_block_sum_le, Incognita.BatchedBandits.Grid.rpow_neg_quarter_le_hyOmega, Incognita.BatchedBandits.Grid.pow_sixteen_le_logEnd_of_le_floor_logb, Incognita.BatchedBandits.exp_neg_div_one_sub_le_rpow_mul_exp, Incognita.BatchedBandits.ceil_add_one_le_mul_rpow_half, Incognita.BatchedBandits.exp_neg_div_one_sub_le_rpow_quarter_exp, Incognita.BatchedBandits.exists_const_mul_exp_neg_rpow_quarter, Incognita.BatchedBandits.Grid.sum_netSize_sub_mul_exp_neg_le, Incognita.BatchedBandits.Grid.sum_block_starts_le, Incognita.BatchedBandits.sum_block_telescoping | upper bound for $x>1$ at the batch ends (`hy_eventually_div_logEnd_lt_of_one_lt`, proved for every $w_0\ge0$, $\beta\ge2$, $\nu\in\mathcal P$ and sub-optimal arm $a$, in the order form `∀ c > x² / 𝒦_inf, ∀ᶠ ℓ, E[N_a(t_ℓ)] / log t_ℓ < c` expected by `UpperBoundAssembly`; the proposition itself, over all rounds, is frozen as `dyadic_upper` since 2026-12-04, and proved from `hyAlg_exists_integral_pullCount_le_of_one_lt`, the bound of Step 3 for every $j\ge i_0$ at every round $t\in[t_{j+3},t_{j+4}]$, for every $\vartheta$, $\gamma$ in the ranges with limit $0$, and `tendsto_level_div_log`, Lemma `lem:H` over all rounds); `HY/XSup.lean` completes Steps 0–3 and 7 from `HY/XSup/Nets.lean`, `HY/XSup/BlockNet.lean`, `HY/Decomposition.lean` and `HY/LostBatches.lean` |
-| def:constC, def:ranksC, def:amb, def:high | definition | (proof-internal, not defined) | `def:evC` is defined since 2026-12-09 (row above); the ranks of `def:ranksC` are unfolded in the frozen statements (modelling decision 20) |
+| def:constC, def:ranksC, def:amb, def:high | definition | (proof-internal, not defined) | `def:evC` is defined since 2026-12-09 (row above); the ranks of `def:ranksC` are unfolded in the frozen statements (modelling decision 20); the rank $\ell_4(\varepsilon)$ and the events of `def:amb` are unfolded or written with their defining equations (`Eamb`, modelling decisions 21, 22) |
 | def:amb (rank $\ell_4$) | definition | Incognita.BatchedBandits.Grid.eventually_netSize_bounds, Incognita.BatchedBandits.Grid.eventually_mul_logEnd_le_netSize, Incognita.BatchedBandits.Grid.eventually_log_le_hyGamma_mul, Incognita.BatchedBandits.Grid.eventually_le_hyGamma_mul_logEnd, Incognita.BatchedBandits.Grid.eventually_le_hyGamma_mul_netSize, Incognita.BatchedBandits.Grid.eventually_logEnd_le_four_mul, Incognita.BatchedBandits.Grid.eventually_div_four_rpow_le_netSize, Incognita.BatchedBandits.Grid.eventually_hyGamma_eq, Incognita.BatchedBandits.Grid.netSize_succ_le, Incognita.BatchedBandits.Grid.logEnd_monotone, Incognita.BatchedBandits.mul_exp_neg_le_mul_exp_neg_of_le | the rank is proof-internal; its conditions (a)–(e) are each proved for every large batch, on a grid with $x_\ell\to1$, $\beta>1$ and the default $\gamma$ (`formalisation.tex`, `flem:ranksC`); (f) (the monotonicity of $\pi$): $\pi$ is nonincreasing on $[4/(1+\eta),\infty)$ (`mul_exp_neg_le_mul_exp_neg_of_le`, `flem:amb-bounds`), so (f) holds once $\mathsf L_\ell\ge4/(1+\eta)$ |
 | lem:growth | lemma | Incognita.BatchedBandits.Grid.log_t_le_of_growth, Incognita.BatchedBandits.Grid.log_t_add_sub_le | the induction of the proof is `Grid.log_t_add_sub_le` |
 | lem:lowmass | lemma | Incognita.BatchedBandits.exists_card_le_sum_low_le, Incognita.BatchedBandits.t_sub_eq_sum_pullCount_sub, Incognita.BatchedBandits.sum_Ico_pullCount_sub_le, Incognita.P000.exists_card_le_sum_toReal_min_lt_le, Incognita.P000.waterLevel_nonneg_and_log_le_of_run, Incognita.P000.le_toReal_min, Incognita.P000.toReal_min_le | along every run (the frozen form, `Incognita.P000.low_batches_mass`): (W2) from `lem:W`(i) (`waterLevel_nonneg_and_log_le_of_run`), and the abstract form for the real water levels $\min(\Lambda_i,\log t_{i-1})\le\Lambda_i$ (`exists_card_le_sum_toReal_min_lt_le`), whose low batches contain those of $\Lambda$; abstract form: for any sequence of actions and water levels $\Lambda_i$ satisfying (W2) in the batches $[\ell_W,\ell)$ (the hypothesis that Lemma `lem:W`(i) provides for HY) |
@@ -737,6 +740,58 @@ the appendix $x=1$ on the stacks are in `Incognita/P000/WitnessesXOne.lean` (mod
       `mul_exp_neg_le_mul_exp_neg_of_le` (condition (f) from $\log t_{\ell'}\ge4/(1+\eta_0)$);
       `control_xone` is satisfied at the batch $j=$ `l4 - 1`.
 
+22. **The consistency test and the decomposition when $x=1$** (statements pull request,
+    2026-12-10): `lem:amb` (two statements) and `lem:decompC`. No new definition: every event is an
+    event of `EvA` or `EvC` (decisions 17, 20, 21) or a union of them.
+    - **$E^{\mathrm{amb}}_\ell(\varepsilon)$** (`def:amb`) is the function `Eamb : ℕ → Set (α → ℕ →
+      ℝ)` with its defining equation, the union of the eight events of the definition:
+      $\mathcal D_j$, $\mathcal V^\star_j$, $\mathcal V^a_j$ at $j=\ell,\ell+1$ as in `control_xone`
+      (decision 21); $\mathsf{Acc}_\ell^c$ as the complement of `EvA.accurate ν ζ_ℓ U_(ℓ-1)`
+      ($\zeta_\ell=\gamma_\ell d_a(1-\mathbf m^\star)/64$; every count $n\ge1$ with $U_{\ell-1}\le2n$,
+      the paper's $\hat m_{c,n}$ being defined for $n\ge1$); $\mathsf{KC}_\ell^c$ as in
+      `divergence_tail_xone`. The same defining equation is written in the three statements, so
+      that `prove` can identify the events of `lem:amb` and of `lem:decompC`.
+    - **Two statements for `lem:amb`.** Its first sentence is deterministic ("on
+      $E^{\mathrm{amb}}_\ell(\varepsilon)^c$"), its second ("Moreover, $C_4(\varepsilon)<\infty$")
+      is a probability: the first is frozen, as in decision 20, for every outcome `X` of the stacks
+      with values in $[0,1]$ and every run of HY reading it (`consistency_test_xone`, the rank
+      `l10` for the runs on the sample space of the run, as in `pulls_xone`), the second on
+      independent random stacks, as in decision 18 (`consistency_test_sum_xone`, `l10` for the runs
+      on LML's space of trajectories, as in `divergence_tail_xone`). In the first, $\hat c_\ell$,
+      $r_\ell$, $\hat K_\ell$ and "rejected at $t_\ell$" are HY's statistics on the history before
+      $t_\ell$ with the net size $U_\ell$, written as in `pulls_xone` at the index $\ell$ (the
+      threshold $h_\ell$ is `thr` with its defining equation, as in `batch_structure_xsup`).
+    - **The rank $\ell_4(\varepsilon)$** is unfolded as in decision 21 (every `l4` with its
+      property, `hl4₀`, `hl4`). For the first statement of `lem:amb` and for `lem:decompC`, the
+      claim for every such `l4` is the paper's for the least one. For $C_4(\varepsilon)<\infty$,
+      the series from $\ell_4(\varepsilon)$ and from a larger `l4` differ by finitely many terms,
+      each finite ($c_\ell<\infty$, probabilities at most $1$), so the finiteness does not depend on
+      the first index.
+    - **$C_4(\varepsilon)$** is the `tsum` in `ℝ≥0∞` over the subtype
+      $\{\ell : 1\le\ell,\ s_\ell<t_{\ell+1},\ \ell\ge$ `l4`$\}$ ($\mathrm{Act}$ as in
+      `activated_sparse`) of `ofReal c_ℓ` times the probability of the set of outcomes
+      `Eamb ℓ`; "$<\infty$" is `< ⊤`. $c_\ell=U_{\ell+1}+K+16\bar y\log t_\ell/\varepsilon^2$ is
+      written out.
+    - **`lem:decompC`** is deterministic: frozen for every outcome and every run reading it, with
+      $\ell_5(\varepsilon)=$ `l4 + 1`, so $t_{\ell_5-1}$ is `g.t l4`, the "whole batches" sum is
+      over `Finset.Icc (l4 + 1) L` with $B_j=t_j-t_{j-1}$ in `ℝ`, and the "nets" sum over
+      $\ell\in$ `Finset.Ico l4 L` with $\ell\in\mathrm{Act}$. The indicators of events are
+      `Set.indicator` at the outcome (as in `decomposition_xsup`); the class-$\mathcal O$ term
+      $\mathbf 1(\mathcal K_{\inf}(\hat\nu_{a,m},\mathbf m^\star-2\varepsilon)\le D'_\varepsilon)$ is an
+      `if` on the primal `dInf unitLaws` of the empirical law of the first $m$ stack values, against
+      `ofReal D'_ε`, as in `control_xone`(d). $D'_\varepsilon$, $C_\varepsilon$, $C_1=2/d_a+4c^\star/
+      d_a^2$ are variables with their defining equations.
+    - **Witnesses** (`Incognita/P000/WitnessesAmbXOne.lean`): `stacks_amb_xone_satisfiable`
+      (aliases `consistency_test_xone_satisfiable`, `decomposition_xone_satisfiable`) is the
+      conjunction of `stacks_prob_xone_satisfiable` (the setting, the constants and a rank `l4`
+      with the property of $\ell_4(\varepsilon)$, `l10` for the runs on LML's space of trajectories)
+      with the constant stacks $X_{c,k}=\mathbf m_c$ of the Dirac instance and a run of HY on that
+      space reading them (as in `stacks_xone_satisfiable`): the run does not depend on the
+      accuracy nor on the ranks, so the two parts hold together; $\ell=$ `l4`, and `Eamb`, `thr`,
+      $D'_\varepsilon$, $C_\varepsilon$, $C_1$ are given by their defining equations.
+      `consistency_test_sum_xone_satisfiable` is `stacks_prob_xone_satisfiable` (the hypotheses of
+      `divergence_tail_xone` and the defining equation of `Eamb`).
+
 ## Back-translations
 
 Read from the Lean alone (notation: $\mathbb E[N_c(t)]$ is
@@ -1268,6 +1323,39 @@ $[-\infty,\infty]$.
   1/c_{\rm dv})\,y(\log y)^2\exp(-c_{\rm dv}c_u\sqrt y/(\log y)^2)$. *Differences with
   `lem:KCtail`:* the rank $\ell_4(\varepsilon)$ unfolded; $\mathsf{KC}_\ell^c$ as the union of two
   events of `EvA` (modelling decision 21).
+- **`consistency_test_xone`.** In the setting of `pulls_xone` without $j$ and without the
+  conditions on $U_{j-1}$ (an outcome $X$ of the stacks with values in $[0,1]$, a run of HY reading
+  it, the rank `l10` for the runs on the sample space of the run), with $C_0$, $n_\ell$ and a rank
+  `l4` with the properties of `divergence_tail_xone`, a batch $\ell\ge$ `l4`, and $E_\ell$ the union
+  of: some arm $c$ and count $n\ge1$, $n\ge u_j$, with $|\hat m_{c,n}-\mathbf m_c|>\varepsilon$;
+  some $n\in[1,u_j]$ with $n\,\mathcal K_{\inf}(\hat\nu_{a^\star,n},\mathbf m^\star-\Delta+
+  \varepsilon)\ge(1-4\delta)\log t_j$; some $1\le n\le n'\le u_j$ with $n\,\mathcal
+  K_{\inf}(\hat\nu_{a,n},\mathbf m^\star+\varepsilon)\ge(1-4\delta)\log t_j$ and $\hat
+  m_{a,n'}\ge\mathbf m^\star-3\varepsilon$ (each for $j=\ell$ and $j=\ell+1$); some arm $c$ and
+  count $n\ge1$ with $U_{\ell-1}\le2n$ and $|\hat m_{c,n}-\mathbf m_c|>\gamma_\ell d_a(1-\mathbf
+  m^\star)/64$; some count $n\ge n_\ell$ with $\mathcal K_{\inf}(\hat\nu_{a,n},\mathbf m^\star)<d_a-
+  \gamma_\ell d_a/32$ or $>d_a+\gamma_\ell d_a/32$; and $h$ HY's threshold at $t_\ell$
+  ($(1-\gamma_\ell)x_{\ell-1}^2$ times $\log t_1$ if $\ell=1$, otherwise times HY's consistency
+  level at $t_\ell$ with the net sizes $U_\ell$, $U_{\ell-1}$): if $X\notin E_\ell$, then $a$ is
+  neither HY's leader at $t_\ell$ nor its reference (net size $U_\ell$), its test divergence $\hat
+  K$ at $t_\ell$ is at least $\varepsilon^2/8$, $\hat K>0$ and $N_a(t_\ell)\hat K\ge h$.
+  *Differences with `lem:amb` (first sentence):* the rank unfolded; every outcome and every run on
+  it (modelling decision 22).
+- **`consistency_test_sum_xone`.** In the setting of `divergence_tail_xone` (independent stacks
+  with $X_{c,k}\sim\nu_c$, ranks `lW`, `l10`, `l4`), with $E_\ell$ as above: the sum over the
+  batches $\ell\ge1$ with $s_\ell<t_{\ell+1}$ and $\ell\ge$ `l4` of $(U_{\ell+1}+K+16\bar y\log
+  t_\ell/\varepsilon^2)\,\mathbb P(E_\ell)$ is finite. *Differences with `lem:amb` ("Moreover"):*
+  the rank unfolded; the series in `ℝ≥0∞` (modelling decision 22).
+- **`decomposition_xone`.** In the setting of `consistency_test_xone` without $\ell$ and $h$, with
+  $D'_\varepsilon$, $C_\varepsilon$ as in `control_xone` and $C_1=2/d_a+4c^\star/d_a^2$: for every
+  $L\ge$ `l4` $+1$, $N_a(t_L)$ is at most $\log t_L/d_a+C_1\varepsilon\log t_L+t_{\texttt{l4}}+K$,
+  plus the sum over $j\in[\texttt{l4}+1,L]$ of $t_j-t_{j-1}$ times the number of the three events
+  "a mean deviates at a count $\ge u_j$", "$a^\star$ explored", "$a$ explored then climbs" (at
+  $j$) that hold at $X$, plus $C_\varepsilon\sum_{m=1}^{t_L}m\,\mathbf 1(\mathcal
+  K_{\inf}(\hat\nu_{a,m},\mathbf m^\star-2\varepsilon)\le D'_\varepsilon)$, plus the sum over
+  $\ell\in[\texttt{l4},L-1]$ with $\ell\ge1$ and $s_\ell<t_{\ell+1}$ of $(U_{\ell+1}+K+16\bar y\log
+  t_\ell/\varepsilon^2)\mathbf 1(X\in E_\ell)$. *Differences with `lem:decompC`:* the rank
+  unfolded, $\ell_5=$ `l4` $+1$; every outcome and every run on it (modelling decision 22).
 
 ## Open problems
 
@@ -1302,7 +1390,11 @@ $[-\infty,\infty]$.
   measure (`flem:com-one-sided`: $\rho^-\ge(1-s)\rho^+$ costs a factor $1-s$ per pull of $a$ in
   batch $\ell+1$) and multiplicative data processing (`flem:dp`); no concentration is needed. The
   paper uses part (i) only to prove part (ii).
-- **Results not yet frozen** (statements pull request, 2026-12-09): `lem:decompC`, `lem:amb`,
+- **Results not yet frozen** (statements pull request, 2026-12-10): `lem:com`, `lem:typ`; they need
+  the tilted measure $\mathbb Q^G_\ell$ of `def:Q`, as described at the end of this item, in a
+  statements pull request of its own. `lem:amb` and `lem:decompC` are frozen since 2026-12-10
+  (modelling decision 22), as planned below.
+  Earlier plan (statements pull request, 2026-12-09): `lem:decompC`, `lem:amb`,
   `lem:com`, `lem:typ`. The next statements pull request freezes `lem:amb` (two statements: the
   deterministic part on $E^{\mathrm{amb}}_\ell(\varepsilon)^c$ along a run, and
   $C_4(\varepsilon)<\infty$ on independent stacks; since every term $c_\ell\mathbb
