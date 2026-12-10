@@ -191,7 +191,7 @@ lemma deviation_rate_pos {μ ε' : ℝ} (hμ0 : 0 ≤ μ) (hμ : μ < 1) (hε' :
 /-- The geometric tail of the union bounds of Lemma `lem:probasA`(c): if the events `H k` have
 `P (H k) ≤ C e^(-ρ (⌈u⌉ + k))` with `C ≥ 0` and `ρ > 0`, then
 `P (⋃ k, H k) ≤ C e^(-ρ u) / (1 - e^(-ρ))`. -/
-private lemma measure_iUnion_le_geometric {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+lemma measure_iUnion_le_geometric {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {H : ℕ → Set Ω} {C ρ u : ℝ} (hC : 0 ≤ C) (hρ : 0 < ρ)
     (hH : ∀ k : ℕ, P (H k) ≤ ENNReal.ofReal (C * Real.exp (-(ρ * ((⌈u⌉₊ + k : ℕ) : ℝ))))) :
     P (⋃ k, H k) ≤ ENNReal.ofReal (C * Real.exp (-(ρ * u)) / (1 - Real.exp (-ρ))) := by
