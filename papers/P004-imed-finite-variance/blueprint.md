@@ -20,13 +20,13 @@ and the proposition of the appendices come next.
 | thm:main | frozen | Incognita.Statements.P004.main_constants | the constants: $0<\mathcal K_i<\infty$, and $\tilde\Lambda_i(\delta)>0$, $\Gamma(\nu_j,m^\star-\delta)<\infty$ for every admissible $\delta$; proof: Incognita.P004.main_constants |
 | thm:main | frozen | Incognita.Statements.P004.imed_pullCount_le | the finite-time bound; proof: Incognita.P004.imed_pullCount_le |
 | cite:HT15-thm3 | cited | (not frozen) | compared with, not used |
-| cite:GMS19-thm1 | cited | (not frozen) | used by cor:optimal and cor:pareto; LMLExplore has the consistent form (`eventually_mul_log_le_integral_pullCount_of_isConsistent`); the uniformly fast convergent form is to be proved by `prove` |
+| cite:GMS19-thm1 | cited | (not frozen) | used by cor:optimal and cor:pareto; LMLExplore has the consistent form (`eventually_mul_log_le_integral_pullCount_of_isConsistent`); the uniformly fast convergent form: Incognita.StochasticBandits.eventually_mul_log_le_integral_pullCount_of_isUniformlyFastConvergent (and `…_regret_…` for the regret), from LMLExplore's bound through the alternatives, with Incognita.StochasticBandits.IsUniformlyFastConvergent.eventually_integral_sub_pullCount_le_rpow in place of consistency |
 | cor:optimal | frozen | Incognita.Statements.P004.imed_limsup | (a); proof: Incognita.P004.imed_limsup |
 | cor:optimal | frozen | Incognita.Statements.P004.best_mean_lt_one | (b), every instance of $\mathcal M_r^\alpha$ has $m^\star<1$; proof: Incognita.P004.best_mean_lt_one (from Incognita.P004.integral_id_lt_one_of_ne_dirac; $r\ge2$ unused) |
 | cor:optimal | frozen | Incognita.Statements.P004.imed_isConsistent | (b), consistent and uniformly fast convergent on $\mathcal M_r$ |
 | cor:optimal | frozen | Incognita.Statements.P004.imed_tendsto_pullCount | (b), the limit of $\mathbb E N_i(T)/\log T$ and $\mathcal K_{\inf}(\nu_i,m^\star)=\mathcal K_{\inf}(\nu_i,m^\star;\mathcal M_r)$ |
 | cor:optimal | frozen | Incognita.Statements.P004.imed_tendsto_regret | (b), the limit of $R_T/\log T$ |
-| cor:optimal | frozen | Incognita.Statements.P004.ufc_lower_bound | (b), the lower bounds for the learners uniformly fast convergent on $\mathcal M_r$ (Theorem `cite:GMS19-thm1` on $\mathcal M_r$, and the regret form); witness conditional, see Open problems |
+| cor:optimal | frozen | Incognita.Statements.P004.ufc_lower_bound | (b), the lower bounds for the learners uniformly fast convergent on $\mathcal M_r$ (Theorem `cite:GMS19-thm1` on $\mathcal M_r$, and the regret form); witness conditional, see Open problems; proof: Incognita.P004.ufc_lower_bound |
 | thm:counter | frozen | Incognita.Statements.P004.counter_power | (i) |
 | thm:counter | frozen | Incognita.Statements.P004.counter_square | (ii), with the value of $\mathcal K_{\inf}(\delta_0,m(P))$ |
 | cor:pareto | frozen | Incognita.Statements.P004.pareto_law | the law $P_{q,\varpi}$ (`Incognita.StochasticBandits.paretoLowerLaw q ϖ`): in $\mathcal S$, its mean, its moments; proof: Incognita.P004.pareto_law (moments: Incognita.P004.integrable_abs_rpow_paretoLowerLaw_iff) |
@@ -42,7 +42,7 @@ and the proposition of the appendices come next.
 | lem:optimizer | frozen | (next statements pull request) | items (a)–(c) |
 | lem:shift | frozen | (next statements pull request) | |
 | lem:subopt | frozen | (next statements pull request) | |
-| lem:class | frozen | (next statements pull request) | |
+| lem:class | frozen | (next statements pull request) | proved before freezing: Incognita.P004.dInf_moment_eq (for $r\ge0$ and every $\mu$), through the competitor Incognita.P004.exists_mem_klDiv_le (the density $dQ/dP$ capped at $1$ below $-t$, the lost mass moved to $1$; no dual formula) |
 | lem:pa-assumptions | frozen | (next statements pull request) | items (a)–(c) |
 | lem:decomp | frozen | (next statements pull request) | |
 | lem:termA | frozen | (next statements pull request) | |
