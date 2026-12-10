@@ -7,10 +7,13 @@ public import Statements.P000.batch_structure_xsup
 public import Statements.P000.boundary_tilts_kl
 public import Statements.P000.boundary_tilts_mix
 public import Statements.P000.chain
+public import Statements.P000.consistency_test_sum_xone
+public import Statements.P000.consistency_test_xone
 public import Statements.P000.constants_xone
 public import Statements.P000.constants_xsup
 public import Statements.P000.control_xone
 public import Statements.P000.counts_xsup
+public import Statements.P000.decomposition_xone
 public import Statements.P000.decomposition_xsup
 public import Statements.P000.distinct_counts
 public import Statements.P000.divergence_tail_xone
