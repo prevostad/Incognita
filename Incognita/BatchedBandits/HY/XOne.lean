@@ -124,19 +124,6 @@ private lemma netSize_mono_one {K : ℕ} (g : Grid K) {β : ℝ} (hβ : 0 ≤ β
     exact Nat.ceil_le_ceil (Real.rpow_le_rpow (g.logEnd_nonneg _)
       (g.logEnd_monotone (by omega)) hβ)
 
-/-- `Real.log (g.imedEnd g.hyTheta ℓ) ≤ 2 * g.logEnd ℓ` for `ℓ ≥ 1`. -/
-private lemma log_imedEnd_hyTheta_le {K : ℕ} (g : Grid K) {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
-    Real.log (g.imedEnd g.hyTheta ℓ) ≤ 2 * g.logEnd ℓ := by
-  have ht1 : (1 : ℝ) ≤ g.t ℓ := by have := g.two_le_t hℓ; exact_mod_cast (show 1 ≤ g.t ℓ by omega)
-  have ht0 : (0 : ℝ) < g.t ℓ := by linarith
-  have hs0 : (0 : ℝ) < g.imedEnd g.hyTheta ℓ :=
-    lt_of_lt_of_le ht0 (by exact_mod_cast g.t_le_imedEnd (g.hyTheta_mem ℓ).1.le)
-  calc Real.log (g.imedEnd g.hyTheta ℓ)
-      ≤ Real.log ((g.t ℓ : ℝ) ^ (2 : ℝ)) := Real.log_le_log hs0 ((Nat.floor_le
-        (Real.rpow_nonneg ht0.le _)).trans (Real.rpow_le_rpow_of_exponent_le ht1
-          (by linarith [(g.hyTheta_mem ℓ).2])))
-    _ = 2 * g.logEnd ℓ := by rw [Real.log_rpow ht0]; rfl
-
 /-! ### Step 2: the uniform rank `ℓ₄(ε)` (`def:amb`) -/
 
 omit [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α] in
@@ -680,7 +667,7 @@ private lemma hy_xone_ae_decomp [Nonempty α] (g : Grid (Fintype.card α))
       have hp3 := hpulls3 (j - 1) (by omega) (g.hyTheta_mem _).1.le a hneL (ε ^ 2 / 8)
         (by positivity) ((hD8.trans hK1).trans hK2)
       rw [show j - 1 + 1 = j by omega] at hp3
-      have hlog_s := log_imedEnd_hyTheta_le g (ℓ := j - 1) (by omega)
+      have hlog_s := g.log_imedEnd_hyTheta_le (ℓ := j - 1) (by omega)
       have hnet_le := g.netSize_succ_le β (ℓ := j - 1) (by omega)
       rw [show j - 1 + 1 = j by omega] at hnet_le
       have h1 : 1 + g.ratio (j - 1) ^ 2 * Real.log (g.imedEnd g.hyTheta (j - 1)) / (ε ^ 2 / 8) ≤
