@@ -2472,6 +2472,35 @@
     "identifiers": {},
     "version": ""
   },
+  "Csi98": {
+    "uri": "https://doi.org/10.1109/18.720546",
+    "citation": {
+      "id": "Csi98",
+      "type": "article-journal",
+      "title": "The Method of Types",
+      "author": [
+        {
+          "family": "Csiszár",
+          "given": "Imre"
+        }
+      ],
+      "container-title": "IEEE Transactions on Information Theory",
+      "issued": {
+        "date-parts": [
+          [
+            1998
+          ]
+        ]
+      },
+      "volume": "44",
+      "issue": "6",
+      "page": "2505-2523"
+    },
+    "identifiers": {
+      "doi": "10.1109/18.720546"
+    },
+    "version": ""
+  },
   "Cur03": {
     "uri": "https://doi.org/10.2178/bsl/1052669287",
     "citation": {
@@ -3944,6 +3973,40 @@
     },
     "version": ""
   },
+  "GS02": {
+    "uri": "https://doi.org/10.1111/j.1751-5823.2002.tb00178.x",
+    "citation": {
+      "id": "GS02",
+      "type": "article-journal",
+      "title": "On Choosing and Bounding Probability Metrics",
+      "author": [
+        {
+          "family": "Gibbs",
+          "given": "Alison L."
+        },
+        {
+          "family": "Su",
+          "given": "Francis Edward"
+        }
+      ],
+      "container-title": "International Statistical Review",
+      "issued": {
+        "date-parts": [
+          [
+            2002
+          ]
+        ]
+      },
+      "volume": "70",
+      "issue": "3",
+      "page": "419-435"
+    },
+    "identifiers": {
+      "doi": "10.1111/j.1751-5823.2002.tb00178.x",
+      "arxiv": "math/0209021"
+    },
+    "version": "arXiv v1"
+  },
   "GZ09": {
     "uri": "https://doi.org/10.1214/08-AAP589",
     "citation": {
@@ -4361,6 +4424,40 @@
     },
     "identifiers": {},
     "version": ""
+  },
+  "HT11": {
+    "uri": "https://doi.org/10.1007/s10994-011-5257-4",
+    "citation": {
+      "id": "HT11",
+      "type": "article-journal",
+      "title": "An Asymptotically Optimal Policy for Finite Support Models in the Multiarmed Bandit Problem",
+      "author": [
+        {
+          "family": "Honda",
+          "given": "Junya"
+        },
+        {
+          "family": "Takemura",
+          "given": "Akimichi"
+        }
+      ],
+      "container-title": "Machine Learning",
+      "issued": {
+        "date-parts": [
+          [
+            2011
+          ]
+        ]
+      },
+      "volume": "85",
+      "issue": "3",
+      "page": "361-391"
+    },
+    "identifiers": {
+      "doi": "10.1007/s10994-011-5257-4",
+      "arxiv": "0905.2776"
+    },
+    "version": "arXiv v3"
   },
   "HT14": {
     "uri": "https://proceedings.mlr.press/v33/honda14.html",
