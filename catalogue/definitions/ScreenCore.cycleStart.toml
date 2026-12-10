@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.cycleStart"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The first round sum_{j<n} |S_j| of cycle n of Stage 1 of Screen-Core; at n = N, the length sum_k n_k of Stage 1."
+conventions = "0-based cycles (cycle n is the paper's cycle n + 1, which pulls the arms of S_n)."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.ScreenCore.cycleStart_eq_sum_pulls"]
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

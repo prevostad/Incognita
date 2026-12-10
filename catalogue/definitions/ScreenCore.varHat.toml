@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.varHat"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The empirical variance σ̂_k² = (1/N) sum_{n ≤ N} (X_{k,n} - μ̂_k(N))² of arm k: the variance of LMLExplore's empiricalKernel of the first N entries of row k (varHat_eq_variance_empiricalKernel)."
+conventions = "Normalization 1/N, as in the paper."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.ScreenCore.varHat_eq_variance_empiricalKernel"]
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

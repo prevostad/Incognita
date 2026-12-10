@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.expectedRegret"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The regret R_T(SC(δ, A, π°), ν) of Screen-Core: the average over its randomization of the regrets of the deterministic learners algorithm."
+conventions = "In ℝ≥0∞; randomizedRegret with the law randomization."
+source = "[INC-P001, Definitions def:sc and def:regret]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

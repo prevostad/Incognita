@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.obsPathOf"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:u-disc"
+meaning = "The observed path X̂_k(t) = ẑ_k(τ̂_k(t)) of the discretization π_T[m_0, σ] at the start of the batch n, with ẑ_k the linearly interpolated normalized partial sums (σ√T)^{-1} sum (x_{k,i} - m_0)."
+conventions = "An element of C([0,1], ℝ^α), constant after t_n (the path stopped at t_n, as DiscretePolicy's rules read it); ẑ_k written with min(max(uT - (i-1), 0), 1), equal to the paper's formula where it is read."
+source = "[INC-P001, Definition def:u-disc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

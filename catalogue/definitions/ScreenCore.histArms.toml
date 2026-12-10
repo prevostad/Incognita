@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.histArms"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The arms of a history of t rounds, as a sequence."
+conventions = "LML's Hist Unit α ℝ t; arm e.symm 0 after round t. The rewards of a history are LMLExplore's histReward."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

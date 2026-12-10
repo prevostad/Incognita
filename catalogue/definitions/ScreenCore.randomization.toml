@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.randomization"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The law of the randomization (U, (G_t)_t) of Screen-Core: U uniform on [0, 1], independent of the i.i.d. standard Gaussian G_t."
+conventions = "Lebesgue measure on [0, 1] times Mathlib's infinitePi of gaussianReal 0 1."
+source = "[INC-P001, Definition def:sc and Step 1 of the proof of thm:u-upper]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.algorithm"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "Screen-Core(δ, A, π°) at horizon T for a value (u, g) of its randomization: the deterministic LML learner whose action at the round t is nextArm, read from the history."
+conventions = "LML's Algorithm.deterministic; the action maps are proved measurable (measurable_nextArm_hist)."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

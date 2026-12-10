@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.virtualArm"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The map c of the virtual arms: c(k) = k for a survivor, c(k) = i_0 otherwise."
+conventions = "Arms α finite with an enumeration e : α ≃ Fin K for the paper's index order (the paper's arm k is e.symm (k - 1)); rounds 0-based."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

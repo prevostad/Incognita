@@ -112,6 +112,7 @@ public import Statements.P001.local_gaussian_tendsto
 public import Statements.P001.lower_bound
 public import Statements.P001.realize_discrete
 public import Statements.P001.risk_continuous_affine
+public import Statements.P001.screenCore_upper
 public import Statements.P001.screen_cost
 public import Statements.P001.screen_deviation
 public import Statements.P001.screen_survivors

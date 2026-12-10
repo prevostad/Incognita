@@ -210,6 +210,7 @@ public import Incognita.StochasticBandits.LimitGameVariance
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.ScreenCore
+public import Incognita.StochasticBandits.ScreenCorePolicy
 public import Incognita.StochasticBandits.SemiBounded
 public import Incognita.StochasticBandits.TwoArmData
 public import Incognita.StochasticBandits.TwoArmDataChecks

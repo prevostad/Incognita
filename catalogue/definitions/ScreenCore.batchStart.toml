@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.batchStart"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:u-disc"
+meaning = "The first round ⌊t_i T⌋ of the batch i of the discretization of a batched policy at horizon T."
+conventions = "0-based batches (batch i is the paper's batch i + 1, on [t_i, t_{i+1}]); T for i ≥ m."
+source = "[INC-P001, Definition def:u-disc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

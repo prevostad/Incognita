@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.coreProps"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:u-disc"
+meaning = "The proportions of the batches of the discretization with randomization u, by the recursion α̂^{(n)} = F_n(u, X̂ built from the batches < n)."
+conventions = "0-based batches; 0 for the batches not yet decided."
+source = "[INC-P001, Definition def:u-disc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

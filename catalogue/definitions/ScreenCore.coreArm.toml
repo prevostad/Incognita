@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.coreArm"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:u-disc"
+meaning = "The arm pulled at the round s of the discretization π_T[m_0, σ] of a batched policy, with randomization u, when the round s' returns y s' k if it pulls k."
+conventions = "0-based rounds; only y s' k for s' < s is read."
+source = "[INC-P001, Definition def:u-disc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]
