@@ -90,8 +90,8 @@ lemma vecMean_sub_le_mul_ipm_tvClass {b₀ b₁ : ℝ} (hS : ∀ y ∈ S, y ∈ 
   have := mul_ipm_tvClass_sub_vecMean_sub hq hq' b₀ b₁
   have hnn : 0 ≤ ∑ y : S, ((b₁ - y) * max (q y - q' y) 0 + (y - b₀) * max (q' y - q y) 0) :=
     Finset.sum_nonneg fun y _ ↦ add_nonneg
-      (mul_nonneg (by linarith [(hS y y.2).2]) (le_max_right _ _))
-      (mul_nonneg (by linarith [(hS y y.2).1]) (le_max_right _ _))
+      (mul_nonneg (by linarith [(hS y y.property).2]) (le_max_right _ _))
+      (mul_nonneg (by linarith [(hS y y.property).1]) (le_max_right _ _))
   linarith
 
 /-- The equality case of `vecMean_sub_le_mul_ipm_tvClass` [INC-P002, prop:tv (a), proof]: if
@@ -104,11 +104,11 @@ lemma eq_of_vecMean_sub_eq_mul_ipm_tvClass {b₀ b₁ : ℝ} (hS : ∀ y ∈ S, 
   have h := mul_ipm_tvClass_sub_vecMean_sub hq hq' b₀ b₁
   rw [← heq, sub_self, eq_comm,
     Finset.sum_eq_zero_iff_of_nonneg fun z _ ↦ add_nonneg
-      (mul_nonneg (by linarith [(hS z z.2).2]) (le_max_right _ _))
-      (mul_nonneg (by linarith [(hS z z.2).1]) (le_max_right _ _))] at h
+      (mul_nonneg (by linarith [(hS z z.property).2]) (le_max_right _ _))
+      (mul_nonneg (by linarith [(hS z z.property).1]) (le_max_right _ _))] at h
   have hz := h y (Finset.mem_univ y)
-  have h1 : 0 < b₁ - y := sub_pos.2 (lt_of_le_of_ne (hS y y.2).2 hy₁)
-  have h0 : 0 < (y : ℝ) - b₀ := sub_pos.2 (lt_of_le_of_ne (hS y y.2).1 (Ne.symm hy₀))
+  have h1 : 0 < b₁ - y := sub_pos.2 (lt_of_le_of_ne (hS y y.property).2 hy₁)
+  have h0 : 0 < (y : ℝ) - b₀ := sub_pos.2 (lt_of_le_of_ne (hS y y.property).1 (Ne.symm hy₀))
   obtain ⟨hP, hN⟩ := (add_eq_zero_iff_of_nonneg (mul_nonneg h1.le (le_max_right _ _))
     (mul_nonneg h0.le (le_max_right _ _))).1 hz
   rw [mul_eq_zero, or_iff_right h1.ne'] at hP

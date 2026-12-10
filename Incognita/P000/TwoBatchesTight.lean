@@ -233,7 +233,7 @@ private lemma lintegral_exp_sub_le_one_of_ae_mem_Icc {P : Measure ℝ} [IsProbab
   have hmgf := hsub.mgf_le θ
   have hvar : (((‖(l + D) - l‖₊ / 2) ^ 2 : ℝ≥0) : ℝ) = D ^ 2 / 4 := by
     simp only [add_sub_cancel_left, NNReal.coe_pow, NNReal.coe_div, NNReal.coe_ofNat,
-      coe_nnnorm, Real.norm_eq_abs, abs_of_pos hD]; ring
+      coe_nnNorm, Real.norm_eq_abs, abs_of_pos hD]; ring
   rw [mgf, hvar] at hmgf
   have hexp_eq : ∀ y, Real.exp (θ * (f y - μ - ε)) =
       Real.exp (-(θ * ε)) * Real.exp (θ * (f y - μ)) := fun y ↦ by

@@ -180,7 +180,7 @@ lemma vecKs_ne_top {b : ℝ} {y₁ : S} (hy₁ : (y₁ : ℝ) = b) {r : S → �
 
 lemma nonempty_of_vecKs_ne_top {r : S → ℝ} {ℓ : ℝ} (h : vecKs S r ℓ ≠ ∞) :
     {q ∈ probVecs S | ℓ ≤ vecMean q}.Nonempty :=
-  Set.nonempty_iff_ne_empty.2 fun he ↦ h (by rw [vecKs, he]; simp)
+  Set.ne_empty_iff_nonempty.1 fun he ↦ h (by rw [vecKs, he]; simp)
 
 lemma mul_biInf_of_nonempty {ι : Type*} {s : Set ι} (hs : s.Nonempty) {a : ℝ≥0∞} (ha : a ≠ ∞)
     (f : ι → ℝ≥0∞) : a * ⨅ i ∈ s, f i = ⨅ i ∈ s, a * f i := by
@@ -290,7 +290,7 @@ lemma ofReal_sq_div_two_le_vecKL (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {
     (h : vecMean q ≤ vecMean r - δ) : ENNReal.ofReal (δ ^ 2 / 2) ≤ vecKL r q := by
   refine (ENNReal.ofReal_le_ofReal ?_).trans (ofReal_sq_sum_abs_sub_div_two_le_vecKL hr hq)
   have habs : |∑ y : S, (y : ℝ) * (r y - q y)| ≤ ∑ y, |r y - q y| :=
-    abs_sum_le_of_mem_Icc fun y ↦ hS y y.2
+    abs_sum_le_of_mem_Icc fun y ↦ hS y y.property
   have h1 : δ ≤ ∑ y, |r y - q y| := by
     rw [← vecMean_sub] at habs
     linarith [le_abs_self (vecMean r - vecMean q)]

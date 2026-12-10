@@ -130,7 +130,7 @@ lemma klBer_le_search [Fintype α] [Nonempty α] (alg : Algorithm Unit α ℝ) (
     simp_rw [η, Kernel.ofFunOfCountable_apply, hmeas, hU, ← Finset.sum_mul]
   -- the relative entropy between the two mixtures
   have hKL : klDiv μ₀ μ₁ ≤ ENNReal.ofReal (D * t / K) := by
-    rw [klDiv_compProd_right_eq_lintegral, lintegral_fintype]
+    rw [← condKL, condKL_eq_lintegral, lintegral_fintype]
     simp_rw [Kernel.const_apply, η, Kernel.ofFunOfCountable_apply, hU]
     calc ∑ j, klDiv (P₀.map f) ((P j).map f) * (K : ℝ≥0∞)⁻¹
         ≤ ∑ j, (∫⁻ ω, (pullCount IT.action j t ω : ℝ≥0∞) ∂P₀) * ENNReal.ofReal D *
@@ -212,7 +212,7 @@ lemma one_sub_exp_div_le_sum_exp {c : ℝ} (hc : 0 < c) (T : ℕ) :
   have hr1 : exp (-c) < 1 := exp_lt_one_iff.2 (by linarith)
   have hr0 : 1 - exp (-c) ≤ c := by linarith [add_one_le_exp (-c)]
   have hpow (n : ℕ) : exp (-(c * n)) = exp (-c) ^ n := by
-    rw [← exp_nat_mul]; ring_nf
+    rw [← exp_natCast_mul]; ring_nf
   simp_rw [hpow]
   rw [geom_sum_eq hr1.ne,
     show (exp (-c) ^ T - 1) / (exp (-c) - 1) = (1 - exp (-c) ^ T) / (1 - exp (-c)) by

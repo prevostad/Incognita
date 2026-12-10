@@ -69,7 +69,7 @@ lemma ofReal_sq_sub_vecMean_div_two_le_vecKs (hS : ∀ y ∈ S, y ∈ Set.Icc (0
   refine le_iInf₂ fun q hq ↦ le_trans (ENNReal.ofReal_le_ofReal ?_)
     (ofReal_sq_sum_abs_sub_div_two_le_vecKL hr hq.1)
   have habs : |∑ y : S, (y : ℝ) * (q y - r y)| ≤ ∑ y, |q y - r y| :=
-    abs_sum_le_of_mem_Icc fun y ↦ hS y y.2
+    abs_sum_le_of_mem_Icc fun y ↦ hS y y.property
   have h1 : ℓ - vecMean r ≤ ∑ y, |r y - q y| := by
     calc ℓ - vecMean r ≤ vecMean q - vecMean r := by linarith [hq.2]
       _ ≤ |vecMean q - vecMean r| := le_abs_self _
@@ -136,7 +136,7 @@ lemma driftConstant_le_of_ipm_le {𝓕₁ 𝓕₂ : Set (S → ℝ)} {l : ℝ} {
 lemma ipm_mono {𝓕₁ 𝓕₂ : Set (S → ℝ)} (h : 𝓕₁ ⊆ 𝓕₂) (h₁ : 𝓕₁.Nonempty)
     (h₂ : ∀ f ∈ 𝓕₂, ∀ y, f y ∈ Set.Icc 0 1) (q q' : S → ℝ) : ipm 𝓕₁ q q' ≤ ipm 𝓕₂ q q' := by
   have := h₁.to_subtype
-  exact ciSup_le fun f ↦ le_ciSup_of_le (bddAbove_ipm h₂ q q') ⟨f, h f.2⟩ le_rfl
+  exact ciSup_le fun f ↦ le_ciSup_of_le (bddAbove_ipm h₂ q q') ⟨f, h f.property⟩ le_rfl
 
 /-- Abel summation on a finite set `T ⊂ ℝ` [INC-P002, lem:ipm-order, proof]: if `f` is
 `1`-Lipschitz on `T`, `T ⊆ [m, b]` with `b ∈ T`, and every partial sum
@@ -222,7 +222,7 @@ lemma ipm_w1Class_le_ipm_ksClass (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {
     change _ = (if (y : ℝ) ≤ s then (1 : ℝ) else 0) * (q y - q' y)
     split_ifs <;> simp
   have hmain := abs_sum_mul_sub_le S F D (m := S.min' hSne) hK
-    (fun y hy z hz ↦ by simpa [F, hy, hz] using (f : w1Class S).2.2 ⟨y, hy⟩ ⟨z, hz⟩)
+    (fun y hy z hz ↦ by simpa [F, hy, hz] using (f : w1Class S).property.2 ⟨y, hy⟩ ⟨z, hz⟩)
     (fun y hy ↦ S.min'_le y hy) (S.max' hSne) (S.max'_mem hSne) fun y hy ↦ S.le_max' y hy
   have hD0 : ∑ x ∈ S, D x = 0 := by
     rw [← hsum D, Finset.sum_congr rfl fun y _ ↦ hD y, Finset.sum_sub_distrib, hq.2, hq'.2,

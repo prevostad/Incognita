@@ -231,7 +231,7 @@ lemma unitLaws_subset_subGaussClass :
   · have h := hasSubgaussianMGF_of_mem_Icc (X := id) aemeasurable_id hQ01
     refine h.mono (le_of_eq ?_)
     rw [← NNReal.coe_inj, Real.coe_toNNReal _ (sq_nonneg _)]
-    simp [nnnorm_one]
+    simp
 
 /-- **Exclusion**: a law whose mean is outside `[a, b]` is not in `𝒞(a, b, σ̄, σ_p)`. -/
 lemma dirac_not_mem_subGaussClass {a b σbar σp x : ℝ} (hx : b < x) :

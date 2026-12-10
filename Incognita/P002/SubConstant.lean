@@ -252,7 +252,7 @@ lemma lintegral_card_le {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
       (empVec (fun y : S ↦ ∑ j ∈ range m, if z j a = (y : ℝ) then 1 else 0) m) ℓ ≤
         ENNReal.ofReal (explorationRate T)} ≤ H) :
     ∫⁻ z, ((Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧ (z.2 t).1 = a ∧
-        (ℓ₀ : EReal) ≤ statIndex 𝓕 L t (lawStat S t (z.1, Fin.take t t.2.le z.2)) a).card : ℝ≥0∞)
+        (ℓ₀ : EReal) ≤ statIndex 𝓕 L t (lawStat S t (z.1, Fin.take t t.isLt.le z.2)) a).card : ℝ≥0∞)
       ∂(gameMeasure ν' (constSize n) ν (klucbLawTransfer 𝓕 L) T) ≤
     ENNReal.ofReal (x * w) + 1 +
       ∑' m : ℕ, ((m : ℝ≥0∞) + 1) ^ S.card * ENNReal.ofReal (Real.exp (-(m * (ϱ ^ 2 / 2)))) +
@@ -271,13 +271,13 @@ lemma lintegral_card_le {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
     with hB_def
   -- the events `B_T` counts, on the law of the game
   set G : Fin T → Set (Source α × (Fin T → α × ℝ)) := fun t ↦ {z | Fintype.card α ≤ (t : ℕ) ∧
-    (z.2 t).1 = a ∧ (ℓ₀ : EReal) ≤ statIndex 𝓕 L t (lawStat S t (z.1, Fin.take t t.2.le z.2)) a}
+    (z.2 t).1 = a ∧ (ℓ₀ : EReal) ≤ statIndex 𝓕 L t (lawStat S t (z.1, Fin.take t t.isLt.le z.2)) a}
     with hG_def
   have hGm (t : Fin T) : MeasurableSet (G t) := by
     let f : Source α × (Fin T → α × ℝ) → (α → ℕ) × (α → S → ℕ) × (α → ℕ) × (α → S → ℕ) :=
-      fun z ↦ lawStat S t (z.1, Fin.take t t.2.le z.2)
+      fun z ↦ lawStat S t (z.1, Fin.take t t.isLt.le z.2)
     have hf : Measurable f := (measurable_lawStat S t).comp (measurable_fst.prodMk
-      ((Measurable.of_eval fun j ↦ measurable_pi_apply (Fin.castLE t.2.le j)).comp
+      ((Measurable.of_eval fun j ↦ measurable_pi_apply (Fin.castLE t.isLt.le j)).comp
         measurable_snd))
     have h1 := (Set.to_countable {v | Fintype.card α ≤ (t : ℕ) ∧
       (ℓ₀ : EReal) ≤ statIndex 𝓕 L t v a}).measurableSet.preimage hf
@@ -292,7 +292,7 @@ lemma lintegral_card_le {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
     (G t).indicator (1 : Source α × (Fin T → α × ℝ) → ℝ≥0∞) z with hF_def
   have hcard (z : Source α × (Fin T → α × ℝ)) :
       ((Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧ (z.2 t).1 = a ∧
-        (ℓ₀ : EReal) ≤ statIndex 𝓕 L t (lawStat S t (z.1, Fin.take t t.2.le z.2)) a).card :
+        (ℓ₀ : EReal) ≤ statIndex 𝓕 L t (lawStat S t (z.1, Fin.take t t.isLt.le z.2)) a).card :
           ℝ≥0∞) = F z := by
     rw [hF_def, card_filter, Nat.cast_sum]
     refine sum_congr rfl fun t _ ↦ ?_
@@ -370,7 +370,7 @@ lemma lintegral_card_le {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
         (fun r hr hd pr hpr ↦ hball r hr hd (r' ω) hgood.1 hgood.2 pr hpr) hϱ hw hβ hu T
   -- integrate over the source space
   calc ∫⁻ z, ((Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧ (z.2 t).1 = a ∧
-        (ℓ₀ : EReal) ≤ statIndex 𝓕 L t (lawStat S t (z.1, Fin.take t t.2.le z.2)) a).card : ℝ≥0∞)
+        (ℓ₀ : EReal) ≤ statIndex 𝓕 L t (lawStat S t (z.1, Fin.take t t.isLt.le z.2)) a).card : ℝ≥0∞)
       ∂(gameMeasure ν' (constSize n) ν (klucbLawTransfer 𝓕 L) T)
   _ = ∫⁻ s, ∫⁻ h, F (s, h)
         ∂(onlineKernel (klucbLawTransfer 𝓕 L) ν T s) ∂(sourceLaw ν' (constSize n)) := by
@@ -420,7 +420,7 @@ theorem sub_constant
       limsup (fun T : ℕ ↦
           (∫⁻ x, ((Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧ (x.2 t).1 = a ∧
               ((bestMean ν - ε : ℝ) : EReal) ≤
-                statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) a).card : ℝ≥0∞)
+                statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) a).card : ℝ≥0∞)
             ∂(gameMeasure ν' (constSize (N' T)) ν (klucbLawTransfer 𝓕 L) T)) /
           ENNReal.ofReal (Real.log T)) atTop ≤
         ENNReal.ofReal (armConstant 𝓕 L ν ν' a c + γ) := by
@@ -501,7 +501,7 @@ theorem sub_constant
   have hbound : ∀ᶠ T : ℕ in atTop,
       (∫⁻ x, ((Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧ (x.2 t).1 = a ∧
           ((bestMean ν - ε : ℝ) : EReal) ≤
-            statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) a).card : ℝ≥0∞)
+            statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) a).card : ℝ≥0∞)
         ∂(gameMeasure ν' (constSize (N' T)) ν (klucbLawTransfer 𝓕 L) T)) /
         ENNReal.ofReal (Real.log T) ≤ ENNReal.ofReal (g T) := by
     have hβev : ∀ᶠ T : ℕ in atTop, c - ϱ < (N' T a : ℝ) / Real.log T :=

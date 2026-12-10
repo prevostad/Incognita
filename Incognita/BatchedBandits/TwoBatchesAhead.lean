@@ -64,7 +64,7 @@ lemma exp_neg_div_le_of_klBer_le {p q D : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) (hp
   have hpos : 0 < p := lt_of_le_of_ne hp.1 (Ne.symm hp0)
   rw [LMLExplore.klBer_eq_ofReal_klBerReal hq hp hne,
     ENNReal.ofReal_le_ofReal_iff hD,
-    LMLExplore.klBerReal_eq_neg_binEntropy_sub hp0 hp1.ne] at hkl
+    InformationTheory.klBerReal_eq_neg_binEntropy_sub hp0 hp1.ne] at hkl
   have hb := Real.binEntropy_le_log_two (p := q)
   have hl : log (1 - p) ≤ 0 := log_nonpos (by linarith) (by linarith)
   have h1q : 0 ≤ 1 - q := by linarith

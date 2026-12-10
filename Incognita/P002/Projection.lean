@@ -63,8 +63,8 @@ theorem projection
       exact hy.ne this
     exact eq_div_of_mul_eq hw (hQw y)
   · -- off `supp ρ ∪ {x_max}` the weight is positive
-    have hw := tilt_weight_pos (ℓ := ℓ) ht.le htb (hSb y y.2)
-      (Or.inl (lt_of_le_of_ne (hSb y y.2) hyb))
+    have hw := tilt_weight_pos (ℓ := ℓ) ht.le htb (hSb y y.property)
+      (Or.inl (lt_of_le_of_ne (hSb y y.property) hyb))
     have := hQw y
     rw [hy0] at this
     exact (mul_eq_zero.1 this).resolve_right hw.ne'

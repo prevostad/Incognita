@@ -201,7 +201,7 @@ private lemma measure_iUnion_le_geometric {Ω : Type*} [MeasurableSpace Ω] {P :
   -- the bounds are the terms `C q^⌈u⌉ q^k` of a geometric series
   have hterm : ∀ k : ℕ, P (H k) ≤ ENNReal.ofReal (C * q ^ ⌈u⌉₊ * q ^ k) := fun k ↦ by
     refine (hH k).trans_eq ?_
-    rw [mul_assoc, ← pow_add, hq, ← Real.exp_nat_mul]
+    rw [mul_assoc, ← pow_add, hq, ← Real.exp_natCast_mul]
     congr 3
     push_cast
     ring
@@ -213,7 +213,7 @@ private lemma measure_iUnion_le_geometric {Ω : Type*} [MeasurableSpace Ω] {P :
   refine ENNReal.ofReal_le_ofReal ?_
   -- `q^⌈u⌉ ≤ e^(-ρ u)`
   have hqN : q ^ ⌈u⌉₊ ≤ Real.exp (-(ρ * u)) := by
-    rw [hq, ← Real.exp_nat_mul, Real.exp_le_exp]
+    rw [hq, ← Real.exp_natCast_mul, Real.exp_le_exp]
     have : u ≤ ⌈u⌉₊ := Nat.le_ceil u
     nlinarith
   rw [div_eq_mul_inv]

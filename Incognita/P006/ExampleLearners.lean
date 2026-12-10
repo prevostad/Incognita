@@ -232,7 +232,7 @@ lemma div_card_le_pullCount_of_roundRobin (e : Fin (Fintype.card α) ≃ α)
       have hround : IT.action (q * Fintype.card α + j) ω = e j := by
         rw [hω, roundRobinArm]
         congr
-        rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt j.2]
+        rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt j.isLt]
       have h1 := pullCount_mono (A := IT.action) (e j)
         (show q * Fintype.card α ≤ q * Fintype.card α + j by omega) ω
       have h2 : pullCount IT.action (e j) (q * Fintype.card α + j + 1) ω =
@@ -240,7 +240,7 @@ lemma div_card_le_pullCount_of_roundRobin (e : Fin (Fintype.card α) ≃ α)
         simp [pullCount_add_one, hround]
       have h3 := pullCount_mono (A := IT.action) (e j)
         (show q * Fintype.card α + j + 1 ≤ (q + 1) * Fintype.card α by
-          rw [Nat.succ_mul]; have := j.2; omega) ω
+          rw [Nat.succ_mul]; have := j.isLt; omega) ω
       omega
   exact (hq (t / Fintype.card α)).trans
     (pullCount_mono (A := IT.action) _ (Nat.div_mul_le_self t _) ω)

@@ -308,7 +308,7 @@ theorem optimal_arm
         EReal))
     C₂ < ∞ ∧ ∀ (N' : ℕ → α → ℕ) (T : ℕ), 3 ≤ T →
       ∫⁻ x, ((Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧
-          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) i <
+          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) i <
             ((bestMean ν - ε : ℝ) : EReal)).card : ℝ≥0∞)
         ∂(gameMeasure ν' (constSize (N' T)) ν (klucbLawTransfer 𝓕 L) T) ≤
       C₁ * (1 + C₂ * (1 + ENNReal.ofReal (Real.log (Real.log T)))) := by
@@ -348,12 +348,12 @@ theorem optimal_arm
     (fun j ↦ map_eval_sourceMeasure ν' i j) (iIndepFun_stack_sourceMeasure ν' i) hη0 hη1 (n i)
   -- the events `A_T` counts, on the law of the game
   set G : Fin T → Set (Source α × (Fin T → α × ℝ)) := fun t ↦ {x | Fintype.card α ≤ (t : ℕ) ∧
-    statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) i < c} with hG_def
+    statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) i < c} with hG_def
   have hGm (t : Fin T) : MeasurableSet (G t) := by
     let f : Source α × (Fin T → α × ℝ) → (α → ℕ) × (α → S → ℕ) × (α → ℕ) × (α → S → ℕ) :=
-      fun x ↦ lawStat S t (x.1, Fin.take t t.2.le x.2)
+      fun x ↦ lawStat S t (x.1, Fin.take t t.isLt.le x.2)
     have hf : Measurable f := (measurable_lawStat S t).comp (measurable_fst.prodMk
-      ((Measurable.of_eval fun j ↦ measurable_pi_apply (Fin.castLE t.2.le j)).comp
+      ((Measurable.of_eval fun j ↦ measurable_pi_apply (Fin.castLE t.isLt.le j)).comp
         measurable_snd))
     exact (Set.to_countable {z | Fintype.card α ≤ (t : ℕ) ∧ statIndex 𝓕 L t z i < c}).measurableSet
       |>.preimage hf
@@ -361,7 +361,7 @@ theorem optimal_arm
     (G t).indicator (1 : Source α × (Fin T → α × ℝ) → ℝ≥0∞) x with hF_def
   have hcard (x : Source α × (Fin T → α × ℝ)) :
       ((Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧
-          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) i < c).card : ℝ≥0∞) =
+          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) i < c).card : ℝ≥0∞) =
         F x := by
     rw [hF_def, card_filter, Nat.cast_sum]
     refine sum_congr rfl fun t _ ↦ ?_
@@ -455,7 +455,7 @@ theorem optimal_arm
     exact hopt
   -- integrate over the source space, with lem:source
   calc ∫⁻ x, ((Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧
-          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) i < c).card : ℝ≥0∞)
+          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) i < c).card : ℝ≥0∞)
         ∂(gameMeasure ν' (constSize n) ν (klucbLawTransfer 𝓕 L) T)
   _ = ∫⁻ s, ∫⁻ h, F (s, h)
         ∂(onlineKernel (klucbLawTransfer 𝓕 L) ν T s) ∂(sourceLaw ν' (constSize n)) := by

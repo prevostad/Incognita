@@ -75,7 +75,7 @@ lemma measurable_sizeRule_section_lt [Finite α] {N : SourceSpace α → α → 
   set M := ⨆ p ∈ ({(k, j)}ᶜ : Set (α × ℕ)),
     MeasurableSpace.comap (fun z : α → ℕ → ℝ ↦ z p.1 p.2) inferInstance
   have hset : {z : α → ℕ → ℝ | j < N (u, z) k} =
-      (⋃ n : {n : α → ℕ // n k ≤ j}, {z | N (u, z) = n.1})ᶜ := by
+      (⋃ n : {n : α → ℕ // n k ≤ j}, {z | N (u, z) = n.val})ᶜ := by
     ext z
     simp only [Set.mem_ofPred_eq, Set.mem_compl_iff, Set.mem_iUnion, not_exists]
     constructor
@@ -87,11 +87,11 @@ lemma measurable_sizeRule_section_lt [Finite α] {N : SourceSpace α → α → 
       exact h ⟨N (u, z), not_lt.mp h'⟩ rfl
   rw [hset]
   refine MeasurableSet.compl (MeasurableSet.iUnion fun n ↦ ?_)
-  obtain ⟨G, hG, hGeq⟩ := hN.measurableSet_eq n.1
+  obtain ⟨G, hG, hGeq⟩ := hN.measurableSet_eq n.val
   have hbox : Measurable[M] fun z : α → ℕ → ℝ ↦
-      boxRestrict n.1 ((u, z) : SourceSpace α) := by
+      boxRestrict n.val ((u, z) : SourceSpace α) := by
     -- `boxRestrict n.1 (u, z) = (u, fun b i ↦ z b i)`, by definition
-    change Measurable[M] fun z : α → ℕ → ℝ ↦ (u, fun b (i : Fin (n.1 b)) ↦ z b i)
+    change Measurable[M] fun z : α → ℕ → ℝ ↦ (u, fun b (i : Fin (n.val b)) ↦ z b i)
     refine Measurable.prodMk measurable_const ?_
     refine measurable_pi_iff.mpr fun b ↦ ?_
     refine measurable_pi_iff.mpr fun i ↦ ?_
@@ -99,15 +99,15 @@ lemma measurable_sizeRule_section_lt [Finite α] {N : SourceSpace α → α → 
       simp only [Set.mem_compl_iff, Set.mem_singleton_iff, Prod.mk.injEq, not_and]
       intro hb
       subst hb
-      have h1 := i.2
-      have h2 := n.2
+      have h1 := i.isLt
+      have h2 := n.property
       omega
     exact (comap_measurable (fun z : α → ℕ → ℝ ↦ z b i)).mono
       (le_iSup₂ (f := fun p (_ : p ∈ ({(k, j)}ᶜ : Set (α × ℕ))) ↦
         MeasurableSpace.comap (fun z : α → ℕ → ℝ ↦ z p.1 p.2) inferInstance) (b, (i : ℕ)) hmem)
       le_rfl
-  have : {z : α → ℕ → ℝ | N (u, z) = n.1} =
-      (fun z : α → ℕ → ℝ ↦ boxRestrict n.1 ((u, z) : SourceSpace α)) ⁻¹' G := by
+  have : {z : α → ℕ → ℝ | N (u, z) = n.val} =
+      (fun z : α → ℕ → ℝ ↦ boxRestrict n.val ((u, z) : SourceSpace α)) ⁻¹' G := by
     ext z
     have := congrArg (fun s : Set (SourceSpace α) ↦ (u, z) ∈ s) hGeq
     simp only [Set.mem_preimage, eq_iff_iff] at this

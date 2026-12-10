@@ -835,7 +835,7 @@ lemma constants_xsup_satisfiable :
       (Real.log ((1 - ⨆ b, ∫ y, id y ∂(exampleBandit b)) / ∫ y, (1 - y) *
         Real.exp (θ c * (y - ⨆ b, ∫ y, id y ∂(exampleBandit b))) ∂(exampleBandit c))) / 2)))))
   rw [← hc]
-  exact (hpos c c.2).2
+  exact (hpos c c.property).2
 
 /-- The tilt of the sub-optimal arm `false` of the example instance and the positivity of `ε₀`
 (Definition `def:constC`), with `Δ = 1/5`. -/
@@ -1067,7 +1067,7 @@ lemma epsBar_pos {ms Δ : ℝ} (hm1 : ms < 1) (hΔ0 : 0 < Δ) (hne : ∃ c, 0 < 
   have : Nonempty {c : α // 0 < gap ν c} := ⟨⟨c₀, hc₀⟩⟩
   obtain ⟨c, hc⟩ := exists_eq_ciInf_of_finite (f := fun c : {c : α // 0 < gap ν c} ↦ εθ c)
   rw [← hc]
-  exact lt_min (lt_min (by linarith) (by linarith)) (hεθ c c.2)
+  exact lt_min (lt_min (by linarith) (by linarith)) (hεθ c c.property)
 
 /-- The gain `η_g` of [INC-P000, Definition `def:constA`] is positive for `ν ∈ 𝒫`, `Δ` the gap of a
 sub-optimal arm, `ε̄ ∈ (0, min(Δ/5, (1 - m⋆)/2)]` and positive constants `c_(θ,c)` at the
@@ -1090,7 +1090,7 @@ lemma etaG_pos (hν : ν ∈ unitBandits α) {ms Δ εb : ℝ} (hms : ms = ⨆ b
   obtain ⟨c, hc⟩ := exists_eq_ciInf_of_finite
     (f := fun c : {c : α // 0 < gap ν c} ↦ cθ c / (2 * Real.log (1 / (1 - (ms + εb)))))
   rw [← hc]
-  exact div_pos (hcθ c c.2) (by positivity)
+  exact div_pos (hcθ c c.property) (by positivity)
 
 end Constants
 

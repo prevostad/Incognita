@@ -711,7 +711,7 @@ lemma isBatched_sequential_iff_of_grid_batchOf_of_mask {s : ℕ}
   have hself : ∀ n, SeesRewardsUpTo alg n n := fun n ↦ (hmask.1 n n).2.2 fun h ↦ by
     congr 2
     funext i
-    simp [i.2]
+    simp [i.isLt]
   have ht1 : (Grid.sequential s hs).t 1 = s := by simp
   have hb1 : ∀ n < s, (Grid.sequential s hs).batchOf n = 1 := fun n hn ↦
     (hb.2.2.2.2 n).2 (by rw [ht1]; exact hn)

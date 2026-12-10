@@ -31,8 +31,11 @@ name = "Incognita"
 
 # Frozen statements of accepted papers, with `sorry` by design, locked (`lake exe audit`):
 # additions only, any other change is the owner's.
+# Mathlib's linter `numericProjections` (in its standard set since the v4.37 bump) flags `.1`
+# and `.2` in statements frozen before it existed, which cannot be edited: off for this library.
 [[lean_lib]]
 name = "Statements"
+leanOptions.weak.linter.style.numericProjections = false
 
 # Drafts: `sorry` allowed. The library never imports it.
 [[lean_lib]]

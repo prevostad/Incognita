@@ -158,10 +158,10 @@ lemma staircase_eq_formula {α : Type*} [DecidableEq α] {T : ℕ} (a : Fin (T +
     · rw [hG_le r h.le, hG_le (r + 1) h, sum_range_succ, hL]
       simp only [h, h.ne, ↓reduceIte]
       ring
-    · rw [hG_le r h.le, hG_gt (r + 1) (by omega) r.2]
+    · rw [hG_le r h.le, hG_gt (r + 1) (by omega) r.isLt]
       simp only [h, lt_irrefl, ↓reduceIte]
       ring
-    · rw [hG_gt r h r.2.le, hG_gt (r + 1) (by omega) r.2]
+    · rw [hG_gt r h r.isLt.le, hG_gt (r + 1) (by omega) r.isLt]
       simp only [h.ne', (lt_asymm h), ↓reduceIte]
       ring
   change (∑ r : Fin T with r.val < m, ℓ r • Pi.single (a r.castSucc) 1) +
@@ -297,9 +297,9 @@ theorem staircase_properties
   have hc := staircase_continuousOn a hL hL0
   refine ⟨hc, fun k ↦ staircase_monotoneOn a hL hL0 k, fun t ht ↦ sum_staircase a hL hL0 ht,
     ⟨⟨fun t ↦ Incognita.StochasticBandits.LimitGame.staircase a ℓ t,
-      hc.comp_continuous continuous_subtype_val fun t ↦ t.2.1⟩,
-      ⟨fun k s t hst ↦ staircase_monotoneOn a hL hL0 k s.2.1 t.2.1 hst, ?_,
-        fun t ↦ sum_staircase a hL hL0 t.2.1⟩, fun t ↦ rfl⟩, fun ℓ' hℓ' t ht ↦ ?_⟩
+      hc.comp_continuous continuous_subtypeVal fun t ↦ t.property.1⟩,
+      ⟨fun k s t hst ↦ staircase_monotoneOn a hL hL0 k s.property.1 t.property.1 hst, ?_,
+        fun t ↦ sum_staircase a hL hL0 t.property.1⟩, fun t ↦ rfl⟩, fun ℓ' hℓ' t ht ↦ ?_⟩
   · ext k
     simp [staircase_zero a hL hL0]
   · obtain ⟨L', hL', hL0'⟩ := exists_nat_extension hℓ'

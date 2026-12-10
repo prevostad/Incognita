@@ -39,13 +39,13 @@ lemma measurable_card_filter_lawStat {α : Type*} [Finite α] [MeasurableSpace �
     [∀ t z k, Decidable (P t z k)] :
     Measurable fun x : Source α × (Fin T → α × ℝ) ↦
       ((Finset.univ.filter fun t : Fin T ↦
-        P t (lawStat S t (x.1, Fin.take t t.2.le x.2)) (x.2 t).1).card : ℝ≥0∞) := by
+        P t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) (x.2 t).1).card : ℝ≥0∞) := by
   simp_rw [card_filter, Nat.cast_sum]
   refine Finset.measurable_sum _ fun t _ ↦ ?_
   have hf : Measurable fun x : Source α × (Fin T → α × ℝ) ↦
-      (lawStat S t (x.1, Fin.take t t.2.le x.2), (x.2 t).1) :=
+      (lawStat S t (x.1, Fin.take t t.isLt.le x.2), (x.2 t).1) :=
     ((measurable_lawStat S t).comp (measurable_fst.prodMk
-      ((Measurable.of_eval fun j ↦ measurable_pi_apply (Fin.castLE t.2.le j)).comp
+      ((Measurable.of_eval fun j ↦ measurable_pi_apply (Fin.castLE t.isLt.le j)).comp
         measurable_snd))).prodMk (measurable_fst.comp ((measurable_pi_apply t).comp measurable_snd))
   exact (measurable_of_countable (fun w : ((α → ℕ) × (α → S → ℕ) × (α → ℕ) × (α → S → ℕ)) × α ↦
     (((if P t w.1 w.2 then 1 else 0 : ℕ)) : ℝ≥0∞))).comp hf
@@ -68,7 +68,7 @@ lemma inv_vecKs_le_armConstant {α : Type*} [Fintype α] [Nonempty α] [Measurab
     refine ENNReal.le_of_forall_nnreal_lt fun r hr ↦ ?_
     rcases eq_or_ne r 0 with rfl | hr0
     · exact zero_le
-    have hx₀ : 0 < (r : ℝ) := lt_of_le_of_ne r.2 (Ne.symm (by exact_mod_cast hr0))
+    have hx₀ : 0 < (r : ℝ) := lt_of_le_of_ne r.property (Ne.symm (by exact_mod_cast hr0))
     rw [← ENNReal.ofReal_coe_nnreal] at hr ⊢
     have hlt : ENNReal.ofReal r * vecKs S (lawVec S (ν a)) (bestMean ν) < 1 :=
       ENNReal.mul_lt_of_lt_div (by rwa [← one_div] at hr)
@@ -147,7 +147,7 @@ theorem upper_bound_transfer {α : Type*} [Fintype α] [Nonempty α] [Measurable
     obtain ⟨hC₂, hA⟩ := optimal_arm hK hS hS2 h𝓕 hL hν hν' hi hdi ha hε hε1 hεa
     obtain ⟨C₁, C₂, hC₁', hC₂', hA'⟩ : ∃ C₁ C₂ : ℝ≥0∞, C₁ ≠ ∞ ∧ C₂ ≠ ∞ ∧ ∀ T : ℕ, 3 ≤ T →
         ∫⁻ x, ((Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧
-          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) i <
+          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) i <
             ((bestMean ν - ε : ℝ) : EReal)).card : ℝ≥0∞)
           ∂(gameMeasure ν' (constSize (N' T)) ν (klucbLawTransfer 𝓕 L) T) ≤
         C₁ * (1 + C₂ * (1 + ENNReal.ofReal (Real.log (Real.log T)))) :=
@@ -157,7 +157,7 @@ theorem upper_bound_transfer {α : Type*} [Fintype α] [Nonempty α] [Measurable
       ((1 + C₁.toReal * (1 + C₂.toReal * (1 + Real.log (Real.log T)))) / Real.log T) with hu_def
     set v : ℕ → ℝ≥0∞ := fun T ↦ (∫⁻ x, ((Finset.univ.filter fun t : Fin T ↦
         Fintype.card α ≤ (t : ℕ) ∧ (x.2 t).1 = a ∧ ((bestMean ν - ε : ℝ) : EReal) ≤
-          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) a).card : ℝ≥0∞)
+          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) a).card : ℝ≥0∞)
         ∂(gameMeasure ν' (constSize (N' T)) ν (klucbLawTransfer 𝓕 L) T)) /
           ENNReal.ofReal (Real.log T) with hv_def
     have hev : ∀ᶠ T : ℕ in atTop, (∫⁻ x, (onlineCount a x.2 : ℝ≥0∞)
@@ -174,7 +174,7 @@ theorem upper_bound_transfer {α : Type*} [Fintype α] [Nonempty α] [Measurable
       have hdec := decomposition hK hS hS2 h𝓕 hL hν hν' hi hdi N' ha hε hε1 hεa T hTK
       have hAm : Measurable fun x : Source α × (Fin T → α × ℝ) ↦
           ((Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧
-            statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) i <
+            statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) i <
               ((bestMean ν - ε : ℝ) : EReal)).card : ℝ≥0∞) :=
         measurable_card_filter_lawStat (S := S) (T := T) fun t z _ ↦
           Fintype.card α ≤ (t : ℕ) ∧ statIndex 𝓕 L t z i < ((bestMean ν - ε : ℝ) : EReal)
@@ -183,11 +183,11 @@ theorem upper_bound_transfer {α : Type*} [Fintype α] [Nonempty α] [Measurable
         (klucbLawTransfer 𝓕 L) T) (hdec.mono fun x hx ↦ (by exact_mod_cast hx :
           (onlineCount a x.2 : ℝ≥0∞) ≤ ((1 +
             (Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧
-              statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) i <
+              statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) i <
                 ((bestMean ν - ε : ℝ) : EReal)).card +
             (Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧ (x.2 t).1 = a ∧
               ((bestMean ν - ε : ℝ) : EReal) ≤
-                statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) a).card : ℕ) :
+                statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) a).card : ℕ) :
                   ℝ≥0∞)))
       simp only [Nat.cast_add, Nat.cast_one] at hint
       rw [lintegral_add_left (hAm.const_add 1), lintegral_add_left measurable_const,

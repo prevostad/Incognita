@@ -146,7 +146,7 @@ private lemma sum_filter_le_eq_sum_range {M : ℕ} (e : Fin (M + 1) → S)
   have hinj : Function.Injective e := fun i j h ↦ he.injective (congrArg Subtype.val h)
   set E := Equiv.ofBijective e ⟨hinj, he'⟩
   have hE : ∀ i, E i = e i := fun _ ↦ rfl
-  have hk := k.2
+  have hk := k.isLt
   symm
   refine sum_bij' (fun j _ ↦ e ⟨min j M, by omega⟩) (fun z _ ↦ ((E.symm z : Fin (M + 1)) : ℕ))
     (fun j hj ↦ ?_) (fun z hz ↦ ?_) (fun j hj ↦ ?_) (fun z _ ↦ ?_) (fun _ _ ↦ rfl)
@@ -160,7 +160,7 @@ private lemma sum_filter_le_eq_sum_range {M : ℕ} (e : Fin (M + 1) → S)
     rw [← hE, E.symm_apply_apply]
     simp only
     omega
-  · exact (congrArg e (Fin.ext (min_eq_left (Nat.lt_succ_iff.mp (E.symm z).2)))).trans
+  · exact (congrArg e (Fin.ext (min_eq_left (Nat.lt_succ_iff.mp (E.symm z).isLt)))).trans
       (E.apply_symm_apply z)
 
 /-- [INC-P002, lem:ipm-order, Abel identity] For an increasing enumeration `y_0 < ⋯ < y_M`
@@ -181,7 +181,7 @@ theorem ipm_order_abel
   -- the enumerated values, extended to `ℕ`
   set e' : ℕ → S := fun j ↦ e ⟨min j M, by omega⟩
   have he'i : ∀ i : Fin (M + 1), e' i = E i :=
-    fun i ↦ congrArg e (Fin.ext (min_eq_left (Nat.lt_succ_iff.mp i.2)))
+    fun i ↦ congrArg e (Fin.ext (min_eq_left (Nat.lt_succ_iff.mp i.isLt)))
   have hsum : ∀ h : S → ℝ, ∑ y, h y = ∑ j ∈ range (M + 1), h (e' j) := fun h ↦ by
     rw [← E.sum_comp, ← Fin.sum_univ_eq_sum_range (fun j ↦ h (e' j))]
     exact sum_congr rfl fun i _ ↦ by rw [he'i]

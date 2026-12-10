@@ -122,7 +122,7 @@ lemma measure_mul_le_abs_sum_range_sub_le (hind : iIndepFun Z P)
   rw [← ofReal_measureReal]
   refine ENNReal.ofReal_le_ofReal (h.trans_eq ?_)
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
-  rw [← Real.exp_nat_mul]
+  rw [← Real.exp_natCast_mul]
   congr 2
   field_simp
 
@@ -165,7 +165,7 @@ lemma measure_exists_ge_abs_div_sub_gt_le (hind : iIndepFun Z P)
     tsum_geometric_of_lt_one hq0.le hq1]
   refine ENNReal.ofReal_le_ofReal ?_
   have hqN : q ^ N ≤ exp (-(2 * ρ ^ 2 * u)) := by
-    rw [hq, ← Real.exp_nat_mul, Real.exp_le_exp]
+    rw [hq, ← Real.exp_natCast_mul, Real.exp_le_exp]
     have : u ≤ N := Nat.le_ceil u
     nlinarith
   have h1q : 0 < 1 - q := by linarith

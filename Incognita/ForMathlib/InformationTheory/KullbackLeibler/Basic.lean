@@ -121,7 +121,7 @@ lemma klDiv_le_add_ofReal_neg_log_of_smul_le [IsProbabilityMeasure μ] [IsProbab
   have hμQ : μ ≪ Q := hac.trans hνQ
   -- `llr μ Q = llr μ ν + llr ν Q` and `llr ν Q ≤ -log c`, `μ`-almost everywhere
   have hllr : ∀ᵐ x ∂μ, llr μ Q x ≤ llr μ ν x + -log c := by
-    filter_upwards [TauCeti.llr_add_llr hac hνQ, hac.ae_le (ae_llr_le_neg_log_of_smul_le hc h)]
+    filter_upwards [TauCeti.llr_add_llr hac hμQ, hac.ae_le (ae_llr_le_neg_log_of_smul_le hc h)]
       with x hx hb
     rw [← hx, Pi.add_apply]
     linarith

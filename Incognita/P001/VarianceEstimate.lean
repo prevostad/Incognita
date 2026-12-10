@@ -80,7 +80,7 @@ lemma integral_pow_four_le_of_hasSubgaussianMGF {Ω : Type*} {mΩ : MeasurableSp
   have hm1 := h.mgf_le t
   have hm2 := h.mgf_le (-t)
   have hexp : Real.exp ((c : ℝ) * t ^ 2 / 2) = Real.exp 1 ^ 2 := by
-    rw [ht2, ← Real.exp_nat_mul]; congr 1; field_simp; norm_num
+    rw [ht2, ← Real.exp_natCast_mul]; congr 1; field_simp; norm_num
   rw [neg_sq, hexp] at hm2
   rw [hexp] at hm1
   have he : Real.exp 1 ^ 2 < 7.4 := by

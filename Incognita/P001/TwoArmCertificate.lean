@@ -108,7 +108,7 @@ lemma sum_hat_eq_of_node_last_le {h : ℝ} (hh : 0 < h) (umax : ℝ) {N : ℕ}
   · simp
   intro i _ hi
   have hi1 : ((i : ℕ) : ℝ) + 1 ≤ N := by
-    exact_mod_cast Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp i.2) fun e ↦ hi (Fin.ext e)
+    exact_mod_cast Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp i.isLt) fun e ↦ hi (Fin.ext e)
   have e : x - node umax h i = (x - node umax h N) + ((N : ℝ) - (i : ℕ)) * h := by
     rw [show x - node umax h i = x - node umax h N + (node umax h N - node umax h i) by ring,
       node_sub_node]

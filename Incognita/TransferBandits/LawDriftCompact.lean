@@ -78,7 +78,7 @@ lemma abs_ipm_sub_ipm_le {𝓕 : Set (S → ℝ)} (h𝓕 : IsTestClass 𝓕) (q�
     |ipm 𝓕 q₁ q₁' - ipm 𝓕 q₂ q₂'| ≤ ∑ y, |q₁ y - q₂ y| + ∑ y, |q₁' y - q₂' y| := by
   have : Nonempty 𝓕 := h𝓕.1.to_subtype
   have hle : ∀ a b : S → ℝ, ipm 𝓕 a b ≤ ∑ y, |a y - b y| := fun a b ↦
-    ciSup_le fun f ↦ abs_sum_le_of_mem_Icc (h𝓕.2 f f.2)
+    ciSup_le fun f ↦ abs_sum_le_of_mem_Icc (h𝓕.2 f f.property)
   have hs1 : ∑ y, |q₂ y - q₁ y| = ∑ y, |q₁ y - q₂ y| :=
     Finset.sum_congr rfl fun y _ ↦ abs_sub_comm _ _
   have hs2 : ∑ y, |q₂' y - q₁' y| = ∑ y, |q₁' y - q₂' y| :=

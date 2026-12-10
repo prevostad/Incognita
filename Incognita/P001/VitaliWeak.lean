@@ -75,7 +75,7 @@ theorem vitali_weak
   have hμ : Tendsto μs atTop (𝓝 μ) :=
     (ProbabilityMeasure.continuous_prod.tendsto _).comp
       (((continuous_diracProba.tendsto _).comp hp).prodMk_nhds hQ)
-  let F : S × Omega α → ℝ := fun x ↦ f (x.1.1, x.2)
+  let F : S × Omega α → ℝ := fun x ↦ f (x.1.val, x.2)
   have hF : Continuous F := hf.comp (by fun_prop)
   have hmeas : ∀ q : S, Measurable (Prod.mk q : Omega α → S × Omega α) := fun q ↦
     measurable_prodMk_left
@@ -86,12 +86,12 @@ theorem vitali_weak
     exact Measure.dirac_prod q
   have hlint : ∀ (q : S) (P : ProbabilityMeasure (Omega α)),
       ∫⁻ x, ENNReal.ofReal (F x ^ 2) ∂(((diracProba q).prod P : ProbabilityMeasure _) :
-        Measure (S × Omega α)) = ∫⁻ ω, ENNReal.ofReal (f (q.1, ω) ^ 2) ∂(P : Measure _) :=
+        Measure (S × Omega α)) = ∫⁻ ω, ENNReal.ofReal (f (q.val, ω) ^ 2) ∂(P : Measure _) :=
     fun q P ↦ by
       rw [hcoe, lintegral_map (by fun_prop) (hmeas q)]
   have hintg : ∀ (q : S) (P : ProbabilityMeasure (Omega α)),
       ∫ x, F x ∂(((diracProba q).prod P : ProbabilityMeasure _) : Measure (S × Omega α)) =
-        ∫ ω, f (q.1, ω) ∂(P : Measure _) := fun q P ↦ by
+        ∫ ω, f (q.val, ω) ∂(P : Measure _) := fun q P ↦ by
     rw [hcoe, integral_map (hmeas q).aemeasurable hF.aestronglyMeasurable]
   have hB : (⨆ n, ∫⁻ x, ENNReal.ofReal (F x ^ 2) ∂(μs n : Measure (S × Omega α))) < ⊤ := by
     simpa only [μs, hlint] using hbound

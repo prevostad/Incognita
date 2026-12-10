@@ -37,7 +37,7 @@ lemma boxRestrict_eq_of_le_one {α : Type*} {n : α → ℕ} (hn : ∀ a, n a �
       boxRestrict n ((fun _ ↦ 0, fun _ j ↦ if j = 1 then 1 else 0) : SourceSpace α) := by
   simp only [boxRestrict, Prod.mk.injEq, true_and]
   funext a j
-  have : (j : ℕ) ≠ 1 := by have := j.2; have := hn a; omega
+  have : (j : ℕ) ≠ 1 := by have := j.isLt; have := hn a; omega
   simp [this]
 
 /-- [INC-P003, lem:lookahead] The look-ahead map is measurable and bounded, and not a size rule. -/

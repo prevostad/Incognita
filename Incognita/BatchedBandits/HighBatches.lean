@@ -33,7 +33,7 @@ namespace Incognita.BatchedBandits
 
 /-- `(1 + β₀)^h ≤ e^(β₀ h)`. -/
 lemma one_add_pow_le_exp {β₀ : ℝ} (hβ₀ : 0 ≤ β₀) (h : ℕ) : (1 + β₀) ^ h ≤ Real.exp (β₀ * h) := by
-  rw [mul_comm, Real.exp_nat_mul]
+  rw [mul_comm, Real.exp_natCast_mul]
   exact pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp β₀]) h
 
 /-- [INC-P000, Lemma `lem:levelC`, abstract form] On a grid with `x_ℓ → 1`, let `g ∈ (0, 1)`,

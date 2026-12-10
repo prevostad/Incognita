@@ -115,7 +115,7 @@ private lemma exists_mul_eq_of_root {b : ℝ} (hSb : ∀ y ∈ S, y ≤ b) {y₁
   set H := ∑ y : S, ρ y * ((y : ℝ) - ℓ) / w y with hH
   set T : S → ℝ := fun y ↦ ρ y / w y + if y = y₁ then -(t * H) else 0 with hT_def
   have hw0 : ∀ y : S, 0 ≤ w y := fun y ↦ by
-    have := hSb y y.2
+    have := hSb y y.property
     simp only [w]; nlinarith
   have hzero : ∀ y : S, ρ y = 0 ∨ w y ≠ 0 := fun y ↦ by
     rcases (hρ.1 y).eq_or_lt with h | h
@@ -180,7 +180,7 @@ private lemma exists_tilt_root (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {b 
   set h : ℝ → ℝ := fun t ↦ ∑ y : S, ρ y * ((y : ℝ) - ℓ) / (1 - t * ((y : ℝ) - ℓ)) with hh_def
   have hbℓ : 0 < b - ℓ := sub_pos.2 hℓb
   have hlt_b : ∀ y : S, y ≠ y₁ → (y : ℝ) < b := fun y hy ↦
-    lt_of_le_of_ne (hSb y y.2) fun h ↦ hy (Subtype.ext (h.trans hy₁.symm))
+    lt_of_le_of_ne (hSb y y.property) fun h ↦ hy (Subtype.ext (h.trans hy₁.symm))
   have h0 : h 0 < 0 := by
     have e : h 0 = vecMean ρ - ℓ := by
       simp only [h, zero_mul, sub_zero, div_one, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul,
@@ -208,7 +208,7 @@ private lemma exists_tilt_root (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {b 
     have hpos : ∀ y : S, 0 < ρ y → ∀ t ∈ Set.Icc 0 tb, 0 < 1 - t * ((y : ℝ) - ℓ) :=
       fun y hy t ht ↦ by
         have hne : y ≠ y₁ := fun h ↦ by rw [h, ← hρ1] at hy; exact lt_irrefl 0 hy
-        exact tilt_weight_pos ht.1 (by nlinarith [ht.2]) (hSb y y.2) (Or.inl (hlt_b y hne))
+        exact tilt_weight_pos ht.1 (by nlinarith [ht.2]) (hSb y y.property) (Or.inl (hlt_b y hne))
     rcases le_or_gt (h tb) 0 with hle | hgt
     · exact ⟨tb, htb0, htb.le, fun y hy ↦ hpos y hy tb ⟨htb0.le, le_rfl⟩, hle, Or.inr htb⟩
     · obtain ⟨t, ht, hzero, ht0⟩ := hIVT tb htb0.le (hcont tb hpos) hgt.le
@@ -217,7 +217,7 @@ private lemma exists_tilt_root (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {b 
     have hρ1le : ρ y₁ ≤ 1 := by
       rw [← hρ.2]
       exact Finset.single_le_sum (fun y _ ↦ hρ.1 y) (Finset.mem_univ y₁)
-    have hb1 : b ≤ 1 := hy₁ ▸ (hS y₁ y₁.2).2
+    have hb1 : b ≤ 1 := hy₁ ▸ (hS y₁ y₁.property).2
     have hℓ0 : 0 ≤ ℓ := le_trans (vecMean_nonneg hS hρ) hρℓ.le
     set ε := ρ y₁ * (b - ℓ) / 2 with hε
     have hε0 : 0 < ε := by positivity
@@ -229,12 +229,13 @@ private lemma exists_tilt_root (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {b 
       rw [ht₁, mul_right_comm, htb, one_mul]
     have ht₁0 : 0 < t₁ := mul_pos htb0 (by linarith)
     have hpos : ∀ y : S, 0 < ρ y → ∀ t ∈ Set.Icc 0 t₁, 0 < 1 - t * ((y : ℝ) - ℓ) :=
-      fun y _ t ht ↦ tilt_weight_pos ht.1 (by nlinarith [ht.2]) (hSb y y.2)
+      fun y _ t ht ↦ tilt_weight_pos ht.1 (by nlinarith [ht.2]) (hSb y y.property)
         (Or.inr (by nlinarith [ht.2]))
     have hterm : ∀ y : S, -ρ y ≤ ρ y * ((y : ℝ) - ℓ) / (1 - t₁ * ((y : ℝ) - ℓ)) := fun y ↦ by
-      have hw := tilt_weight_pos (ℓ := ℓ) ht₁0.le (by linarith) (hSb y y.2) (Or.inr (by linarith))
+      have hw :=
+        tilt_weight_pos (ℓ := ℓ) ht₁0.le (by linarith) (hSb y y.property) (Or.inr (by linarith))
       rw [le_div_iff₀ hw]
-      have hy0 := (hS y y.2).1
+      have hy0 := (hS y y.property).1
       rcases le_or_gt ℓ y with hy | hy
       · nlinarith [hρ.1 y]
       · nlinarith [mul_nonneg (hρ.1 y) (by linarith : (0 : ℝ) ≤ y - ℓ + 1),
@@ -267,7 +268,7 @@ lemma exists_mul_eq_of_isKLProj (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {b
   obtain ⟨t, ht, htb, hpos, hh, hh'⟩ := exists_tilt_root hS hSb hy₁ hρ hρℓ hℓb
   obtain ⟨T, hT, hTm, hTw⟩ := exists_mul_eq_of_root hSb hy₁ hρ ht htb hpos hh hh'
   have hw : ∀ y : S, 0 ≤ 1 - t * ((y : ℝ) - ℓ) := fun y ↦ by
-    have := hSb y y.2
+    have := hSb y y.property
     nlinarith
   have hTproj : IsKLProj ρ ℓ T :=
     ⟨hT, hTm.ge, fun q hq hqℓ ↦ vecKL_le_of_mul_eq hρ hT ht.le hw hTw hq hqℓ⟩

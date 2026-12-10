@@ -450,7 +450,7 @@ theorem dual_grid {n : ℕ} (hn : 1 ≤ n) {z : ℝ} (hz : 2 ≤ z) {r : ℝ}
         (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, Real.log (1 - lam * (y i - r)) := by
       rw [hGdef, MeasureTheory.integral_smul_measure,
         MeasureTheory.integral_finsetSum_measure
-          fun i _ ↦ MeasureTheory.integrable_dirac enorm_lt_top,
+          fun i _ ↦ MeasureTheory.integrable_dirac eNorm_lt_top,
         Finset.sum_congr rfl fun i _ ↦ MeasureTheory.integral_dirac _ _,
         ENNReal.toReal_inv, ENNReal.toReal_natCast, smul_eq_mul]
     have hzK : z ≤ n * (LMLExplore.Bandits.dInf Incognita.BatchedBandits.unitLaws G r).toReal := by

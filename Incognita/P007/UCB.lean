@@ -216,7 +216,7 @@ lemma sum_Ico_exp_le {Δ : ℝ} (hΔ : 0 < Δ) {u : ℕ} (hu : 1 ≤ u) (n : ℕ
     have hs0 : (s : ℝ) ≠ 0 := by
       have := (Finset.mem_Ico.mp hs).1
       exact_mod_cast (by omega : s ≠ 0)
-    rw [hq, ← Real.exp_nat_mul]
+    rw [hq, ← Real.exp_natCast_mul]
     congr 1
     field_simp
   rw [Finset.sum_congr rfl hterm]

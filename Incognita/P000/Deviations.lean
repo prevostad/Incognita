@@ -61,7 +61,7 @@ lemma integral_empirical (n : ℕ) (y : ℕ → ℝ) (f : ℝ → ℝ) :
     ∫ x, f x ∂((n : ℝ≥0∞)⁻¹ • ∑ i ∈ range n, Measure.dirac (y i)) =
       (n : ℝ)⁻¹ * ∑ i ∈ range n, f (y i) := by
   rw [integral_smul_measure,
-    integral_finsetSum_measure fun i _ ↦ integrable_dirac enorm_lt_top,
+    integral_finsetSum_measure fun i _ ↦ integrable_dirac eNorm_lt_top,
     Finset.sum_congr rfl fun i _ ↦ integral_dirac _ _, ENNReal.toReal_inv,
     ENNReal.toReal_natCast, smul_eq_mul]
 
@@ -118,7 +118,7 @@ lemma measure_congr_seq {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     P {ω | S fun i ↦ Y i ω} = P {ω | S fun i ↦ Y' i ω} := by
   refine measure_congr (h.mono fun ω hω ↦ ?_)
   have : (fun i ↦ Y' i ω) = fun i ↦ Y i ω := funext hω
-  change S (fun i ↦ Y i ω) = S (fun i ↦ Y' i ω)
+  change S (fun i ↦ Y i ω) ↔ S (fun i ↦ Y' i ω)
   rw [this]
 
 /-- The variables of law `ν` on `[0, 1]` lie in `[0, 1]`, almost surely all together. -/

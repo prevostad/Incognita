@@ -824,13 +824,13 @@ private lemma twoDimBrownian_props {ℱ : Filtration ℝ≥0 mΩ₁} {W : ℝ≥
     (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P₁)
     (hcont : ∀ ω, Continuous (W · ω)) (h0 : ∀ ω, W 0 ω = 0) :
     let G : Filtration unitInterval (inferInstance : MeasurableSpace (Ω₁ × Ω₁)) :=
-      { seq t := (ℱ ⟨t, t.2.1⟩).comap Prod.fst ⊔ (ℱ ⟨t, t.2.1⟩).comap Prod.snd
+      { seq t := (ℱ ⟨t, t.property.1⟩).comap Prod.fst ⊔ (ℱ ⟨t, t.property.1⟩).comap Prod.snd
         mono' _ _ hst := sup_le_sup (MeasurableSpace.comap_mono (ℱ.mono hst))
           (MeasurableSpace.comap_mono (ℱ.mono hst))
         le' _ := sup_le ((MeasurableSpace.comap_mono (ℱ.le _)).trans measurable_fst.comap_le)
           ((MeasurableSpace.comap_mono (ℱ.le _)).trans measurable_snd.comap_le) }
     let B : unitInterval → (Ω₁ × Ω₁) → Bool → ℝ :=
-      fun t ω b ↦ if b then W ⟨t, t.2.1⟩ ω.2 else W ⟨t, t.2.1⟩ ω.1
+      fun t ω b ↦ if b then W ⟨t, t.property.1⟩ ω.2 else W ⟨t, t.property.1⟩ ω.1
     Adapted G B ∧ (∀ ω, Continuous fun t ↦ B t ω) ∧ (∀ ω, B 0 ω = 0) ∧
       (∀ s t : unitInterval, s ≤ t →
         Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance)
@@ -841,48 +841,49 @@ private lemma twoDimBrownian_props {ℱ : Filtration ℝ≥0 mΩ₁} {W : ℝ≥
           (P₁.prod P₁)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro t
-    have h₁ : @Measurable (Ω₁ × Ω₁) ℝ ((ℱ ⟨t, t.2.1⟩).comap Prod.fst) _
-        (fun ω ↦ W ⟨t, t.2.1⟩ ω.1) :=
-      (hW.adapted ⟨t, t.2.1⟩).comp (comap_measurable Prod.fst)
-    have h₂ : @Measurable (Ω₁ × Ω₁) ℝ ((ℱ ⟨t, t.2.1⟩).comap Prod.snd) _
-        (fun ω ↦ W ⟨t, t.2.1⟩ ω.2) :=
-      (hW.adapted ⟨t, t.2.1⟩).comp (comap_measurable Prod.snd)
+    have h₁ : @Measurable (Ω₁ × Ω₁) ℝ ((ℱ ⟨t, t.property.1⟩).comap Prod.fst) _
+        (fun ω ↦ W ⟨t, t.property.1⟩ ω.1) :=
+      (hW.adapted ⟨t, t.property.1⟩).comp (comap_measurable Prod.fst)
+    have h₂ : @Measurable (Ω₁ × Ω₁) ℝ ((ℱ ⟨t, t.property.1⟩).comap Prod.snd) _
+        (fun ω ↦ W ⟨t, t.property.1⟩ ω.2) :=
+      (hW.adapted ⟨t, t.property.1⟩).comp (comap_measurable Prod.snd)
     refine @Measurable.of_eval _ _ _
-        ((ℱ ⟨t, t.2.1⟩).comap Prod.fst ⊔ (ℱ ⟨t, t.2.1⟩).comap Prod.snd) _ _ fun b ↦ ?_
+        ((ℱ ⟨t, t.property.1⟩).comap Prod.fst ⊔ (ℱ ⟨t, t.property.1⟩).comap Prod.snd) _ _ fun b ↦ ?_
     cases b
     · exact h₁.mono le_sup_left le_rfl
     · exact h₂.mono le_sup_right le_rfl
   · intro ω
     refine continuous_pi fun b ↦ ?_
-    have hsub : Continuous fun t : unitInterval ↦ (⟨t, t.2.1⟩ : ℝ≥0) := by fun_prop
+    have hsub : Continuous fun t : unitInterval ↦ (⟨t, t.property.1⟩ : ℝ≥0) := by fun_prop
     cases b <;> exact (hcont _).comp hsub
   · intro ω; ext b; cases b <;> exact h0 _
   · intro s t hst
-    have hle : (⟨s, s.2.1⟩ : ℝ≥0) ≤ ⟨t, t.2.1⟩ := hst
+    have hle : (⟨s, s.property.1⟩ : ℝ≥0) ≤ ⟨t, t.property.1⟩ := hst
     have hind := indep_prod_of_indep
-      (MeasurableSpace.comap (W ⟨t, t.2.1⟩ - W ⟨s, s.2.1⟩) inferInstance) (ℱ ⟨s, s.2.1⟩)
+      (MeasurableSpace.comap (W ⟨t, t.property.1⟩ - W ⟨s, s.property.1⟩) inferInstance)
+      (ℱ ⟨s, s.property.1⟩)
       ((hW.measurable _).sub (hW.measurable _)).comap_le (ℱ.le _) (hW.indep_sub hle)
     refine indep_of_indep_of_le_left hind ?_
-    let mΔ := MeasurableSpace.comap (W ⟨t, t.2.1⟩ - W ⟨s, s.2.1⟩) inferInstance
+    let mΔ := MeasurableSpace.comap (W ⟨t, t.property.1⟩ - W ⟨s, s.property.1⟩) inferInstance
     have hmeas : @Measurable (Ω₁ × Ω₁) (Bool → ℝ)
         (mΔ.comap Prod.fst ⊔ mΔ.comap Prod.snd) _
-        (fun ω b ↦ (if b then W ⟨t, t.2.1⟩ ω.2 else W ⟨t, t.2.1⟩ ω.1) -
-          (if b then W ⟨s, s.2.1⟩ ω.2 else W ⟨s, s.2.1⟩ ω.1)) := by
+        (fun ω b ↦ (if b then W ⟨t, t.property.1⟩ ω.2 else W ⟨t, t.property.1⟩ ω.1) -
+          (if b then W ⟨s, s.property.1⟩ ω.2 else W ⟨s, s.property.1⟩ ω.1)) := by
       refine @Measurable.of_eval _ _ _ (mΔ.comap Prod.fst ⊔ mΔ.comap Prod.snd) _ _ fun b ↦ ?_
       cases b
-      · exact ((comap_measurable (W ⟨t, t.2.1⟩ - W ⟨s, s.2.1⟩)).comp
+      · exact ((comap_measurable (W ⟨t, t.property.1⟩ - W ⟨s, s.property.1⟩)).comp
           (comap_measurable Prod.fst)).mono le_sup_left le_rfl
-      · exact ((comap_measurable (W ⟨t, t.2.1⟩ - W ⟨s, s.2.1⟩)).comp
+      · exact ((comap_measurable (W ⟨t, t.property.1⟩ - W ⟨s, s.property.1⟩)).comp
           (comap_measurable Prod.snd)).mono le_sup_right le_rfl
     exact hmeas.comap_le
   · intro s t hst
-    have hle : (⟨s, s.2.1⟩ : ℝ≥0) ≤ ⟨t, t.2.1⟩ := hst
-    have hsub : (⟨t, t.2.1⟩ : ℝ≥0) - ⟨s, s.2.1⟩ = Real.toNNReal ((t : ℝ) - s) := by
+    have hle : (⟨s, s.property.1⟩ : ℝ≥0) ≤ ⟨t, t.property.1⟩ := hst
+    have hsub : (⟨t, t.property.1⟩ : ℝ≥0) - ⟨s, s.property.1⟩ = Real.toNNReal ((t : ℝ) - s) := by
       apply NNReal.coe_injective
-      change ((⟨t, t.2.1⟩ - ⟨s, s.2.1⟩ : ℝ≥0) : ℝ) = _
+      change ((⟨t, t.property.1⟩ - ⟨s, s.property.1⟩ : ℝ≥0) : ℝ) = _
       rw [NNReal.coe_sub hle, Real.coe_toNNReal _ (sub_nonneg.mpr hst)]
       rfl
-    have hlaw : HasLaw (W ⟨t, t.2.1⟩ - W ⟨s, s.2.1⟩)
+    have hlaw : HasLaw (W ⟨t, t.property.1⟩ - W ⟨s, s.property.1⟩)
         (gaussianReal 0 (Real.toNNReal ((t : ℝ) - s))) P₁ :=
       hsub ▸ hW.toIsPreBrownianReal.hasLaw_sub_of_le hle
     convert hasLaw_boolFun_of_hasLaw ((hW.measurable _).sub (hW.measurable _)) hlaw using 1
@@ -919,7 +920,7 @@ lemma realize_discrete_satisfiable {ℱ : Filtration ℝ≥0 mΩ₁} {W : ℝ≥
             √(p i ω k) * (B t ω k - B (g.t i.castSucc) ω k)) := by
   obtain ⟨hBa, hBc, hB0, hBi, hBl⟩ := twoDimBrownian_props hW hcont h0
   let B : unitInterval → (Ω₁ × Ω₁) → Bool → ℝ :=
-    fun t ω b ↦ if b then W ⟨t, t.2.1⟩ ω.2 else W ⟨t, t.2.1⟩ ω.1
+    fun t ω b ↦ if b then W ⟨t, t.property.1⟩ ω.2 else W ⟨t, t.property.1⟩ ω.1
   let g : TimeGrid := TimeGrid.uniform 1 one_pos
   let p : Fin g.m → (Ω₁ × Ω₁) → Bool → ℝ := fun _ _ _ ↦ 1 / 2
   let τ : (Ω₁ × Ω₁) → C(unitInterval, Bool → ℝ) := fun _ ↦ ⟨fun t _ ↦ (t : ℝ) / 2, by fun_prop⟩

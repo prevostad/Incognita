@@ -92,8 +92,8 @@ lemma measurableSet_setOf_run (T : ℕ) :
     MeasurableSet {x : Source α × (Fin T → α × ℝ) | ∀ t : Fin T,
       (∀ ht : (t : ℕ) < Fintype.card α, (x.2 t).1 = (Fintype.equivFin α).symm ⟨t, ht⟩) ∧
       (Fintype.card α ≤ t → ∀ k,
-        statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) k ≤
-          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) (x.2 t).1)} := by
+        statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) k ≤
+          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) (x.2 t).1)} := by
   rw [Set.ofPred_forall]
   refine MeasurableSet.iInter fun t ↦ ?_
   -- the statistics read at round `t` and the arm of round `t`, in a countable space
@@ -101,10 +101,10 @@ lemma measurableSet_setOf_run (T : ℕ) :
     {q | (∀ ht : (t : ℕ) < Fintype.card α, q.2 = (Fintype.equivFin α).symm ⟨t, ht⟩) ∧
       (Fintype.card α ≤ t → ∀ k, statIndex 𝓕 L t q.1 k ≤ statIndex 𝓕 L t q.1 q.2)}
   let f : Source α × (Fin T → α × ℝ) → ((α → ℕ) × (α → S → ℕ) × (α → ℕ) × (α → S → ℕ)) × α :=
-    fun x ↦ (lawStat S t (x.1, Fin.take t t.2.le x.2), (x.2 t).1)
+    fun x ↦ (lawStat S t (x.1, Fin.take t t.isLt.le x.2), (x.2 t).1)
   have hf : Measurable f :=
     ((measurable_lawStat S t).comp (measurable_fst.prodMk
-      ((Measurable.of_eval fun j ↦ measurable_pi_apply (Fin.castLE t.2.le j)).comp
+      ((Measurable.of_eval fun j ↦ measurable_pi_apply (Fin.castLE t.isLt.le j)).comp
         measurable_snd))).prodMk
       (measurable_fst.comp ((measurable_pi_apply t).comp measurable_snd))
   exact (Set.to_countable C).measurableSet.preimage hf
@@ -119,8 +119,8 @@ lemma ae_run_gameMeasure [Nonempty α] (ν' ν : Kernel α ℝ) [IsMarkovKernel 
     ∀ᵐ x ∂(gameMeasure ν' N ν (klucbLawTransfer 𝓕 L) T), ∀ t : Fin T,
       (∀ ht : (t : ℕ) < Fintype.card α, (x.2 t).1 = (Fintype.equivFin α).symm ⟨t, ht⟩) ∧
       (Fintype.card α ≤ t → ∀ k,
-        statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) k ≤
-          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) (x.2 t).1) := by
+        statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) k ≤
+          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) (x.2 t).1) := by
   refine Measure.ae_compProd_of_ae_ae (measurableSet_setOf_run T) (.of_forall fun s ↦ ?_)
   obtain ⟨alg, halg⟩ := exists_algorithm_section (klucbLawTransfer 𝓕 L) s
   have hseq := IT.isAlgEnvSeq_trajMeasure alg (Environment.bandit ν)
@@ -170,11 +170,11 @@ theorem decomposition
     ∀ᵐ x ∂(gameMeasure ν' (constSize (N' T)) ν (klucbLawTransfer 𝓕 L) T),
       onlineCount a x.2 ≤ 1 +
         (Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧
-          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) i <
+          statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) i <
             ((bestMean ν - ε : ℝ) : EReal)).card +
         (Finset.univ.filter fun t : Fin T ↦ Fintype.card α ≤ (t : ℕ) ∧ (x.2 t).1 = a ∧
           ((bestMean ν - ε : ℝ) : EReal) ≤
-            statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)) a).card := by
+            statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)) a).card := by
   have := hν.1
   filter_upwards [ae_run_gameMeasure (S := S) (𝓕 := 𝓕) (L := L) ν' ν (constSize (N' T)) T]
     with x hx
@@ -183,7 +183,7 @@ theorem decomposition
     congr
   rw [hcount]
   exact card_le_one_add_card_add_card (A := fun t ↦ (x.2 t).1)
-    (I := fun t ↦ statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.2.le x.2)))
+    (I := fun t ↦ statIndex 𝓕 L t (lawStat S t (x.1, Fin.take t t.isLt.le x.2)))
     (fun t ↦ (hx t).1) (fun t ↦ (hx t).2) a i _
 
 end Incognita.P002

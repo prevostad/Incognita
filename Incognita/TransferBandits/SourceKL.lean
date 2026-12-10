@@ -51,8 +51,8 @@ lemma integrable_sum_range_sizeRule [Finite α] {N : SourceSpace α → α → �
     (hφ : Integrable φ (ν' k)) :
     Integrable (fun ω ↦ ∑ j ∈ Finset.range (N ω k), φ (ω.2 k j)) (sourceMeasure ν') := by
   refine ⟨(measurable_sum_range_sizeRule hN.measurable k hφm).aestronglyMeasurable, ?_⟩
-  refine (lintegral_mono fun ω ↦ enorm_sum_le _ _).trans_lt ?_
-  rw [lintegral_sum_range_sizeRule hN ν' k hφm.enorm]
+  refine (lintegral_mono fun ω ↦ eNorm_sum_le _ _).trans_lt ?_
+  rw [lintegral_sum_range_sizeRule hN ν' k hφm.eNorm]
   exact ENNReal.mul_lt_top hNk.lt_top hφ.2
 
 /-- **Wald's identity for size rules** [INC-P003, lem:wald], real version: for a size rule with

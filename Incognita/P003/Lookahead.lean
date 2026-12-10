@@ -144,8 +144,8 @@ lemma lintegral_lookahead (a₁ : α) (ν' : Kernel α ℝ) [IsMarkovKernel ν']
     ← lintegral_map (f := fun y : ℝ ↦ ((if (1 / 2 : ℝ) < y then 1 else 2 : ℕ) : ℝ≥0∞)) hf hsnd,
     hmap, h₁, bernoulliMeasure_def, lintegral_add_measure, lintegral_smul_measure,
     lintegral_smul_measure, lintegral_dirac, lintegral_dirac]
-  have hp0 : (0 : ℝ) ≤ p := p.2.1
-  have hp1 : (p : ℝ) ≤ 1 := p.2.2
+  have hp0 : (0 : ℝ) ≤ p := p.property.1
+  have hp1 : (p : ℝ) ≤ 1 := p.property.2
   norm_num
   rw [ENNReal.smul_def, smul_eq_mul, ← ENNReal.ofReal_coe_nnreal,
     ← ENNReal.ofReal_coe_nnreal (p := unitInterval.toNNReal (σ p)),
@@ -193,10 +193,10 @@ theorem lookahead_divergence {α : Type*} [Fintype α] [DecidableEq α] [Measura
   have hpI : (p : ℝ) ∈ Set.Icc 0 1 := ⟨hp.1.le, hp.2.le⟩
   have hqI : (q : ℝ) ∈ Set.Icc 0 1 := ⟨hq.1.le, hq.2.le⟩
   have hK0 : klDiv (Ber((1 : ℝ), 0, p)) (Ber((1 : ℝ), 0, q)) ≠ 0 := by
-    rw [LMLExplore.klDiv_bernoulliMeasure, Ne, LMLExplore.klBer_eq_zero_iff hpI hqI]
+    rw [LMLExplore.klDiv_bernoulliMeasure one_ne_zero, Ne, LMLExplore.klBer_eq_zero_iff hpI hqI]
     exact fun h ↦ hpq (Subtype.ext h)
   have hKtop : klDiv (Ber((1 : ℝ), 0, p)) (Ber((1 : ℝ), 0, q)) ≠ ∞ := by
-    rw [LMLExplore.klDiv_bernoulliMeasure, LMLExplore.klBer_ne_top_iff hpI hqI]
+    rw [LMLExplore.klDiv_bernoulliMeasure one_ne_zero, LMLExplore.klBer_ne_top_iff hpI hqI]
     exact ⟨fun h ↦ absurd h hq.1.ne', fun h ↦ absurd h hq.2.ne⟩
   have hgame := lintegral_sourceCount_gameMeasure hmeas ν' ν π T a₁
   refine ⟨hmeas, hbdd, hnot, ?_, ?_, ?_⟩

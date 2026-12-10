@@ -66,7 +66,7 @@ lemma ofReal_le_vecKL_of_lt_mul_deviation (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : 
   have hθ1 : θ ≤ 1 := (min_le_left _ _).trans hε1
   have hmean : ∀ q ∈ probVecs S, 0 ≤ vecMean q ∧ vecMean q ≤ 1 := fun q hq ↦
     ⟨vecMean_nonneg hS hq, (Finset.sum_le_sum fun y _ ↦
-      mul_le_of_le_one_right (hq.1 y) (hS y y.2).2).trans_eq hq.2⟩
+      mul_le_of_le_one_right (hq.1 y) (hS y y.property).2).trans_eq hq.2⟩
   have hsub : 𝓕 ⊆ tvClass S := fun f hf ↦ h𝓕.2 f hf
   have hipm : ∀ q, ipm 𝓕 q p ≤ ipm (tvClass S) q p := fun q ↦
     ipm_mono hsub h𝓕.1 (fun _ hf ↦ hf) q p

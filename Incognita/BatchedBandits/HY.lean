@@ -561,12 +561,12 @@ of the first batch (the round of index `c` in the enumeration, which is `< K ≤
 constant learner. -/
 lemma hy_exists_next_eq (w₀ β : ℝ) (ω θ γ : ℕ → ℝ) (g : Grid (Fintype.card α)) (c : α) :
     ∃ n, n < g.t 1 ∧ ∀ h : Hist Unit α ℝ n, HY.next w₀ β ω θ γ g n h = c := by
-  refine ⟨Fintype.equivFin α c, lt_of_lt_of_le (Fintype.equivFin α c).2 g.card_le_t_one,
+  refine ⟨Fintype.equivFin α c, lt_of_lt_of_le (Fintype.equivFin α c).isLt g.card_le_t_one,
     fun h ↦ ?_⟩
-  rw [HY.next_of_lt_t_one w₀ β ω θ γ g (lt_of_lt_of_le (Fintype.equivFin α c).2 g.card_le_t_one)]
+  rw [HY.next_of_lt_t_one w₀ β ω θ γ g (lt_of_lt_of_le (Fintype.equivFin α c).isLt g.card_le_t_one)]
   rw [Equiv.symm_apply_eq]
   ext
-  simp [Nat.mod_eq_of_lt (Fintype.equivFin α c).2]
+  simp [Nat.mod_eq_of_lt (Fintype.equivFin α c).isLt]
 
 /-! ### The default parameters -/
 

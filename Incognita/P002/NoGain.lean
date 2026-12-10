@@ -60,8 +60,8 @@ private lemma ipm_le_abs_vecMean_sub_of_zero_one {S : Finset ℝ} {𝓕 : Set (S
     rw [hsum2 _ fun y h0 h1 ↦ by rw [hq01' y h0 h1, hq'01' y h0 h1, sub_self, mul_zero]]
     linear_combination (f : S → ℝ) y₀ * (h1q - h1q')
   have hf1 : |(f : S → ℝ) y₁ - (f : S → ℝ) y₀| ≤ 1 := by
-    have h0 := h𝓕.2 f f.2 y₀
-    have h1 := h𝓕.2 f f.2 y₁
+    have h0 := h𝓕.2 f f.property y₀
+    have h1 := h𝓕.2 f f.property y₁
     exact abs_le.2 ⟨by linarith [h0.2, h1.1], by linarith [h0.1, h1.2]⟩
   rw [hsf, abs_mul, hmq, hmq']
   exact mul_le_of_le_one_left (abs_nonneg _) hf1

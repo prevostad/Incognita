@@ -187,7 +187,7 @@ lemma martingale_bind {Θ : Type*} [MeasurableSpace Θ] {Qθ : Θ → Measure (O
   have hint : ∀ t, Integrable (f t) (lam.bind Qθ) := fun t ↦ by
     refine ⟨(hmeas t).aestronglyMeasurable, ?_⟩
     rw [HasFiniteIntegral, Measure.lintegral_bind hm.aemeasurable
-      (hmeas t).measurable.enorm.aemeasurable]
+      (hmeas t).measurable.eNorm.aemeasurable]
     exact ((lintegral_mono fun θ ↦ hb t θ).trans (by simp)).trans_lt hC.lt_top
   refine (martingale_iff_forall_integral hf).2 fun u t hut Z hZ ⟨c, hc⟩ ↦ ⟨hint t, ?_⟩
   have hZm : StronglyMeasurable Z := (hZ.mono ((filtration α).le u) le_rfl).stronglyMeasurable
@@ -232,7 +232,7 @@ lemma lintegral_enorm_le_of_le {Q : Measure (Omega α)} (hQ : IsLimitPolicy α Q
     {f : Omega α → ℝ} (hf : ∀ ω, ω.2 ∈ allocations α → |f ω| ≤ 1 + ∑ k, ω.1 t k ^ 2) :
     ∫⁻ ω, ‖f ω‖ₑ ∂Q ≤ 1 + Fintype.card α := by
   refine (lintegral_mono_ae (hQ.ae_mem.mono fun ω hω ↦ ?_)).trans (lintegral_bound_le hQ t)
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal (hf ω hω.2)
 
 end Mixture

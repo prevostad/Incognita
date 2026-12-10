@@ -48,7 +48,7 @@ private lemma lintegral_one_sub_le_add {Ω : Type*} [MeasurableSpace Ω] {μ : M
         ENNReal.ofReal (K'.toReal * ((∫ ω, |(f ω : ℝ) - ∫ ω', (f ω' : ℝ) ∂μ| ∂μ) / l)) := by
   have hNf : Integrable (fun ω ↦ (f ω : ℝ)) μ := by
     refine ⟨(measurable_from_top.comp hf).aestronglyMeasurable, ?_⟩
-    simpa only [HasFiniteIntegral, Real.enorm_eq_ofReal (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
+    simpa only [HasFiniteIntegral, Real.eNorm_eq_ofReal (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
       using hfin
   have hlint : ∫⁻ ω, (f ω : ℝ≥0∞) ∂μ = ENNReal.ofReal (∫ ω, (f ω : ℝ) ∂μ) := by
     rw [ofReal_integral_eq_lintegral_ofReal hNf (.of_forall fun _ ↦ Nat.cast_nonneg _)]

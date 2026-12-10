@@ -132,7 +132,7 @@ lemma exists_separating {N : SourceSpace α → α → ℕ} (hN : IsSizeRule N) 
       simp only [boxRestrict, ω'']
       by_cases ha : a = a₁
       · subst ha
-        rw [ite_eq_left rfl, hy2 a j (by have := j.2; have := hω.1; omega)]
+        rw [ite_eq_left rfl, hy2 a j (by have := j.isLt; have := hω.1; omega)]
       · rw [ite_eq_right ha]
     have h2 : N ω'' = N ω' := by
       refine eq_of_boxRestrict_eq hN rfl ?_
@@ -144,7 +144,7 @@ lemma exists_separating {N : SourceSpace α → α → ℕ} (hN : IsSizeRule N) 
       · rw [ite_eq_right ha]
         have ha2 : a = a₂ := (hall a).resolve_left ha
         subst ha2
-        exact hy2 a j (by have := j.2; have := hω'.2; omega)
+        exact hy2 a j (by have := j.isLt; have := hω'.2; omega)
     have := congrFun (h1.symm.trans h2) a₂
     have h3 := hω.2
     have h4 := hω'.2
@@ -206,7 +206,7 @@ theorem two_arms_sizeRule_eq_stoppedCounts {α : Type*} [Fintype α] [DecidableE
     refine Prod.ext rfl (funext fun a ↦ funext fun i ↦ ?_)
     -- `(boxRestrict n ω).2 a i = ω.2 a i`, by definition of `boxRestrict`
     change V r (g.state ω r).2 a i = ω.2 a i
-    rw [hV g ω r a i, ite_eq_left i.2]
+    rw [hV g ω r a i, ite_eq_left i.isLt]
   have hcnt : ∀ ω r, (fun a ↦ (Finset.univ.filter fun i ↦ ((g.state ω r).2 i).1 = a).card) =
       (g.state ω r).1 := fun ω r ↦ funext fun a ↦ (g.state_fst_eq_card ω r a).symm
   have hmemT : ∀ ω r, ((ω.1, (g.state ω r).2) ∈ T r ↔

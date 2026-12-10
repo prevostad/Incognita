@@ -100,7 +100,7 @@ omit [Fintype α] in
 /-- **Relation** with `scaledDriftPath`: on `[0, 1]`, the path `b_k h_k s + √b_k y_k(s)` of
 `lem:g-disc` is `varDrift` with drifts `b_k h_k` and variances `b_k`. -/
 lemma scaledDriftPath_eq_varDrift (h b : α → ℝ) (y : α → C(ℝ≥0, ℝ)) (s : I) (k : α) :
-    scaledDriftPath h b y s k = varDrift α (b * h) b y k ⟨s, s.2.1⟩ :=
+    scaledDriftPath h b y s k = varDrift α (b * h) b y k ⟨s, s.property.1⟩ :=
   rfl
 
 namespace DiscretePolicy

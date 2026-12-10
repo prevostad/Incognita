@@ -46,7 +46,7 @@ lemma meanClass_isTestClass {S : Finset ℝ} (hS : ∀ y ∈ S, y ∈ Set.Icc (0
     IsTestClass (meanClass S) := by
   refine ⟨Set.singleton_nonempty _, fun f hf y ↦ ?_⟩
   rw [Set.mem_singleton_iff.mp hf]
-  exact hS y y.2
+  exact hS y y.property
 
 /-- The point `1` of `S01`. -/
 noncomputable abbrev one01 : S01 := ⟨1, by simp⟩
