@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.meanHat"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The empirical mean μ̂_k(N) of the first N rewards of arm k: the mean of LMLExplore's empiricalKernel of the first N entries of row k (meanHat_eq_integral_empiricalKernel)."
+conventions = "Reward table x : α → ℕ → ℝ, 0-based."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.ScreenCore.meanHat_eq_integral_empiricalKernel"]
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

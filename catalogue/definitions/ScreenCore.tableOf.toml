@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.tableOf"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The reward table read from the first t rounds of a run: tableOf t p r k i is the reward of the (i+1)-th pull of arm k (0 if fewer pulls), LML's rewardByCount on the pulls already made (tableOf_eq); the paper's X_{k,i+1}."
+conventions = "Round s pulled p s and received r s; 0-based indices; the counts are LML's pullCount."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.ScreenCore.tableOf_eq_rewardByCount"]
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

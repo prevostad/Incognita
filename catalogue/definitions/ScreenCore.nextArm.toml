@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.nextArm"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The arm pulled at the round t by Screen-Core(δ, A, π°) at horizon T with the randomization (u, g), from the arms and rewards of the rounds < t: arm 1 if N = ⌊δT/K⌋ = 0, else Stage 1 then Stage 2."
+conventions = "Arms α finite with an enumeration e : α ≃ Fin K for the paper's index order (the paper's arm k is e.symm (k - 1)); rounds 0-based."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.ScreenCore.nextArm_of_eq_zero"]
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

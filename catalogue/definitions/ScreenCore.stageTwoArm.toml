@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.stageTwoArm"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The arm pulled at a round of Stage 2 of Screen-Core: the discretization of π° on the T' remaining rounds, centered at μ̂_ref and scaled by σ̄, on the virtual arms (virtual arm k pulls c(k), its reward returned with the noise √(w_{c(k)}) g_s)."
+conventions = "The noise of the round s of Stage 2 is √(w_{c(k)}) g_s, g the randomization sequence of standard Gaussians."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

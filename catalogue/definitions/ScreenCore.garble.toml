@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.garble"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The garbling variance w_k = (σ̄² - σ̂_k²)_+ of arm k."
+conventions = "Defined for every arm; Screen-Core reads it on the survivors."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

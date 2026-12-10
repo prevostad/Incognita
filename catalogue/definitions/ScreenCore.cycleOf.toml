@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.cycleOf"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The cycle of Stage 1 containing the round t: the number of cycles j < N ending at or before t."
+conventions = "0-based cycles and rounds."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

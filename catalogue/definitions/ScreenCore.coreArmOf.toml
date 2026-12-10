@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.coreArmOf"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:u-disc"
+meaning = "The arm pulled at the round s of the discretization when the batch i has the proportions q i: each arm k is pulled ⌊q_{i,k} R_i⌋ times in a batch of R_i = ⌊t_{i+1}T⌋ - ⌊t_i T⌋ rounds."
+conventions = "Arms α finite with an enumeration e : α ≃ Fin K for the paper's index order (the paper's arm k is e.symm (k - 1)); rounds 0-based."
+source = "[INC-P001, Definition def:u-disc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

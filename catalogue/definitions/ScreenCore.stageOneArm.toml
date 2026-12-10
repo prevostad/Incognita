@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.stageOneArm"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:sc"
+meaning = "The arm pulled at the round t of Stage 1 of Screen-Core: in the cycle n containing t, the arms of S_n are pulled once each in increasing index."
+conventions = "The paper does not fix the order within a cycle; increasing index is chosen (it does not change the regret)."
+source = "[INC-P001, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

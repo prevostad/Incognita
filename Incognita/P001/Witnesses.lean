@@ -1156,6 +1156,13 @@ lemma screen_cost_satisfiable :
   ⟨inferInstance, one_pos, one_pos, le_rfl, fun _ ↦ gaussianReal_zero_mem_subGaussClass,
     fun _ ↦ integral_id_gaussianReal_zero.symm, le_rfl, le_rfl⟩
 
+/-- `screenCore_upper`: two arms (`Bool`, enumerated by `Fintype.equivFin`), `[a, b] = [0, 1]`,
+`σ̄ = σ_p = 1`, `ε = 1`. -/
+lemma screenCore_upper_satisfiable :
+    Nontrivial Bool ∧ Nonempty (Bool ≃ Fin (Fintype.card Bool)) ∧ (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧
+      (1 : ℝ) ≤ 1 ∧ (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 :=
+  ⟨inferInstance, ⟨Fintype.equivFin Bool⟩, one_pos, one_pos, le_rfl, one_pos, le_rfl⟩
+
 end Screening
 
 end Incognita.P001

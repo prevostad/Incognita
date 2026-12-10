@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.clockOf"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:u-disc"
+meaning = "The clock τ̂_k(t) of the discretization at the start of the batch n: τ̂(t_i) = N^{(i)}/T for i ≤ n, linearly interpolated, constant after t_n."
+conventions = "0-based batches."
+source = "[INC-P001, Definition def:u-disc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.randomizedRegret"
+module = "Incognita.StochasticBandits.ScreenCorePolicy"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:regret"
+meaning = "The regret R_T of a learner with an external randomization: the average over the randomization r ~ P of the regrets E[sum_{s<T} Δ_{A_s}] (LML's regret under trajMeasure) of the learners alg r."
+conventions = "In ℝ≥0∞ (lintegral of ofReal); the randomization is drawn once, independently of the rewards; horizon T means rounds 0, ..., T - 1."
+source = "[INC-P001, Definition def:regret]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.randomizedRegret_const"]
+exclusion = []
+non_vacuity = ["Incognita.P001.screenCore_upper_satisfiable"]
