@@ -101,6 +101,7 @@ public import Incognita.P000.WitnessesXOne
 public import Incognita.P001.ActTranslate
 public import Incognita.P001.Actions
 public import Incognita.P001.BoundsGaussian
+public import Incognita.P001.FourInvariant
 public import Incognita.P001.FourLocal
 public import Incognita.P001.FourMinimax
 public import Incognita.P001.FourMono
@@ -120,6 +121,9 @@ public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmCertificate
 public import Incognita.P001.TwoArmScheme
 public import Incognita.P001.TwoArmSemiconcave
+public import Incognita.P001.TwoArmTail
+public import Incognita.P001.UsualAugmentation
+public import Incognita.P001.ValuesAttained
 public import Incognita.P001.VarianceEstimate
 public import Incognita.P001.VitaliWeak
 public import Incognita.P001.Witnesses
