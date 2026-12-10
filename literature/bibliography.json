@@ -3432,7 +3432,7 @@
     "version": ""
   },
   "Fel40": {
-    "uri": "",
+    "uri": "https://archive.org/details/sim_journal-of-parapsychology_1940-12_4_2",
     "citation": {
       "id": "Fel40",
       "type": "article-journal",
@@ -4277,7 +4277,7 @@
     "version": "v1"
   },
   "Gre38": {
-    "uri": "",
+    "uri": "https://archive.org/details/sim_journal-of-parapsychology_1938-09_2_3",
     "citation": {
       "id": "Gre38",
       "type": "article-journal",
@@ -4285,7 +4285,7 @@
       "author": [
         {
           "family": "Greenwood",
-          "given": "Joseph Albert"
+          "given": "J. A."
         }
       ],
       "container-title": "The Journal of Parapsychology",
@@ -4296,8 +4296,8 @@
           ]
         ]
       },
-      "volume": "3",
-      "issue": "2",
+      "volume": "2",
+      "issue": "3",
       "page": "222-230"
     },
     "identifiers": {},

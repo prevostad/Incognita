@@ -35,6 +35,9 @@ An essay; no numbered results are used. What it says on the history of optional 
   *The Journal of Parapsychology* 4(2):271–298 (author printed "Willy K. Feller"); Darling and Robbins
   (1967), "Confidence sequences for mean, variance, and median", *PNAS* 58(1):66–68. (Reference list
   entries as given by the HTML version of v1; the reference pages of the PDF were not rendered.)
+  The journal itself prints Greenwood's paper in Volume 2, Number 3 (September 1938), pp. 222–230, not
+  3(2): Sha23's reference list is wrong on the volume and number (journal scans checked by the
+  bibliographer, 2026-12-10; see `index.md`, row Gre38).
 
 ## Techniques
 
