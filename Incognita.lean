@@ -68,9 +68,11 @@ public import Incognita.ForMathlib.Probability.ProductMeasure
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Martingale
 public import Incognita.P000.BadEvents
 public import Incognita.P000.BoundaryTilts
+public import Incognita.P000.ConsistencyTest
 public import Incognita.P000.Constants
 public import Incognita.P000.Counts
 public import Incognita.P000.Decomposition
+public import Incognita.P000.DecompositionXOne
 public import Incognita.P000.Deviations
 public import Incognita.P000.GoodBatch
 public import Incognita.P000.GoodHigh
