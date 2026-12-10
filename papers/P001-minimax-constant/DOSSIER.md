@@ -1,4 +1,4 @@
-# Dossier of P001-minimax-constant, version 3
+# Dossier of P001-minimax-constant, version 4
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -321,6 +321,38 @@ that the earlier versions printed in the paper:
   EK86, Bil95, Bil99, KS91, RY99, Kal02, Kec95.
 
 ## Changes
+
+**Version 4 (2026-12-09, erratum E2, found by `formalize-statements`; role `revise`, Claude Opus
+5.5).** E2 was a proof gap. `lem:K2-conv` was stated for every $S\in(0,\frac14]$, but its
+convergence ran along the $\delta$ with $1/\delta\in\mathbb N$ and $4S/\delta\in\mathbb N$, and
+there are none when $S$ is irrational. Of the two fixes that E2 proposes, the version takes the
+second, which keeps the statement for every $S$. Node by node:
+
+- `def:K2-tc`: the input of $\mathrm{TC}_\delta(b,S)$ is a $\delta$ with $1/\delta\in\mathbb N$
+  (the condition $4S/\delta\in\mathbb N$ is dropped). Its decision times are the multiples of
+  $\delta$ in $[0,1]$ together with $4S$, so its batch ends in clock are
+  $\frac\delta4\mathbb N\cup\{S\}$. The continuous-time policy $\mathrm{TC}(b,S)$ is unchanged. The
+  paragraph after the definition says the policy is batched (`def:batched` allows any finite
+  grid), that only the two batches adjacent to $4S$ may be shorter, and that the grid is the old one
+  when $4S/\delta\in\mathbb N$.
+- `lem:K2-conv`: the same conclusions, for every $S\in(0,\frac14]$. The convergence runs along all
+  $\delta$ with $1/\delta\in\mathbb N$. Step 1 of the proof now says that the batched stopping clock
+  is at least the continuous one because the batch ends lie in $[0,S]$, takes $\eta$ below $S$ minus
+  the continuous stopping clock, finds a point of
+  $\frac\delta4\mathbb N$ in the interval once $\delta/4$ is less than its length, and notes that $S$ is a batch end for
+  every $\delta$ (the point that failed for irrational $S$). Step 3 says why
+  $\mathrm{TC}_\delta$ is batched (finitely many decision times).
+- Unchanged, but reading the new `def:K2-tc`: `lem:K2-lip`. Its bound for $\mathrm{TC}_\delta$
+  uses only that the commitment clock is a stopping time bounded by $S$, which still holds, and "every
+  admissible $\delta$" now means every $\delta$ with $1/\delta\in\mathbb N$. Also unchanged:
+  `lem:K2-rho`, `lem:K2-series`, `lem:K2-cell` and `lem:K2-tail` (they concern only the
+  continuous-time $\mathrm{TC}(b,S)$), and the remarks `prop:K2` and `prop:K2-Unum` (they apply
+  `lem:K2-conv` with $S=0.21$).
+- Relation to the frozen statement `Incognita.Statements.P001.twoArm_tc_batched`: its convergence
+  claim quantifies over the $N=1/\delta$ with $4SN\in\mathbb N$. For those $N$ the new grid is the old
+  one, so that claim is a special case of the new lemma, and its other two claims are the lemma's
+  conclusions. Whether a new frozen statement is needed is for `formalize-statements`.
+- Text: the version line of the author footnote.
 
 **Version 3 (2026-12-04, erratum E1, owner's decision; role `revise`, Claude Opus 5.5).** A result
 of a paper of the library is proved in exact arithmetic; a bound that rests on floating-point
