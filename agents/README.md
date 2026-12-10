@@ -523,7 +523,7 @@ report in `scripts/test-lib.sh` (fake `gh`).
 | `INCOGNITA_SET_ASIDE_AFTER` | `3` | continuation rounds **in a row without progress** of a new paper (role `write-paper`) still labelled `incomplete`, then the loop closes it with the label `set-aside` (too hard for now; items covered until the owner reopens it; branch kept). No limit on the rounds while it progresses. Progress: a summary line `Progress: <label>` naming the `\label` of a theorem, proposition, lemma or corollary of `paper.tex` that is new at the pushed head (`result_labels`); a round without a commit, refused, or without that line counts as none; sessions cut by a quota, the weekly cap or the deadline, or given less than their role's timeout, do not count |
 | `INCOGNITA_DRAFT_ROUNDS_NIGHT` | `2` | continuation rounds of one paper draft per night (cut sessions aside): one draft never takes the whole night |
 | `INCOGNITA_PARK_AFTER` | `4` | failures of a role on a paper or a pull request, all nights, before it is parked (listed in the night report); a roadmap or `-` is never parked |
-| `INCOGNITA_ROTATION_EVERY` | `20` | one `garden`/`bibliographer` task every n tasks (1 `garden` every 40 tasks) |
+| `INCOGNITA_ROTATION_EVERY` | `80` | one `garden`/`bibliographer` task every n tasks (1 `garden` every 160 tasks; owner, 2026-12-10) |
 | `INCOGNITA_IDLE_SLEEP` | `300` s | sleep when nothing can be done |
 | `INCOGNITA_DRY_RUN` | `0` | `1`: one pass, prints the task, changes nothing |
 | `INCOGNITA_LIBRARY_INDEX_BYTES` | `1000000` | size cap of `.agents/library-index.md` (the library index, above) |

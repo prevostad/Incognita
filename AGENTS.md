@@ -197,7 +197,7 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    that head; statements pull requests get `review-statements`; roadmap proposals get
    `review-roadmap`; all others get `review-pr` (Tau Ceti's rubrics only when the owner turns them
    on, section 6.8);
-5. every 20 agent tasks (`INCOGNITA_ROTATION_EVERY`), one `garden` (once a proof marker exists) or
+5. every 80 agent tasks (`INCOGNITA_ROTATION_EVERY`), one `garden` (once a proof marker exists) or
    `bibliographer` task, alternately (§8);
 6. `prove` for frozen statements still open (not superseded by a correction): first the papers
    that the most library papers depend on, then the oldest (§5.6);

@@ -196,6 +196,13 @@ on_main Statements/P000/defs.lock x
 on_main papers/P001-x/META.toml "$(printf 'roadmap = "BB"\nkind = "internal"\ndirections = ["D1"]\ndepends_on = ["P002v1:thm:main"]\n')"
 on_main papers/P002-y/META.toml "$(printf 'roadmap = "BB"\nkind = "internal"\ndirections = ["D1"]\n')"
 pass "a paper waits for the frozen statements of its dependencies" "== task: formalize-statements P002-y"
+# The definitions paper stays first when it already has frozen statements and still needs some, even
+# if a paper with a lower number is waiting (2026-12-10: P007 behind P001 and P004).
+world "Reviewed by owner: 2026-11-14" P003-setting definitions
+on_main Statements/P003/main_thm.lock x
+on_main papers/P003-setting/statement-corrections.md "$(printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P003.main_thm')"
+on_main papers/P001-x/META.toml "$(printf 'roadmap = "BB"\nkind = "internal"\ndirections = ["D1"]\n')"
+pass "the definitions paper first, also after its first statements" "== task: formalize-statements P003-setting"
 world "Reviewed by owner: 2026-11-14"
 on_main papers/P001-old/META.toml "$(printf 'roadmap = "BB"\nkind = "internal"\ndirections = ["D9"]\n')"
 # Owner, 2026-11-17: by default (INCOGNITA_ACCEPTED_UNVERIFIED_MAX=1) an accepted paper not verified
@@ -710,6 +717,19 @@ echo 88 > "$FAKE/weekly"
 pass "at the cap: the night stops" "weekly usage 88 % reached the cap 88 %"
 nopass "at the cap: no task starts" "== task:"
 export PATH=$OLDPATH; unset INCOGNITA_WEEKLY_CAP INCOGNITA_USAGE_TTL; rm -f "$INCOGNITA_AGENT_ENV"
+
+# Rotation (AGENTS.md section 3, item 5): one garden or bibliographer task every 80 agent tasks
+# (INCOGNITA_ROTATION_EVERY; owner, 2026-12-10: gardening came too often at 20).
+world "Reviewed by owner: 2026-11-14"
+on_main papers/P001-a/META.toml "$(meta 1 '[]')"
+on_main Statements/P001/a.lock x
+on_main catalogue/results/P001-a.toml "$(printf 'paper = "P001-a"\nlabel = "thm:main"\nstatus = "proved"\n')"
+mkdir -p "$t/home/state/audit" "$t/home/state/lifetime"; printf 'P001 a proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+echo 79 > "$t/home/state/lifetime/since-rotation"
+nopass "rotation: no garden after 79 tasks" "== task: garden -"
+echo 80 > "$t/home/state/lifetime/since-rotation"
+pass "rotation: a garden after 80 tasks" "== task: garden -"
+rm -f "$t/home/state/lifetime/since-rotation"
 
 # Priority gardening: a Lean-verified paper disputed only by an earlier failed re-check (after its
 # fix landed, no open errata or statement corrections) triggers garden before waiting for rotation.
