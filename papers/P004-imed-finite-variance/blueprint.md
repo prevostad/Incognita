@@ -40,28 +40,28 @@ the proposition come next.
 | lem:sup | frozen | (next statements pull request) | items (a) and (b) |
 | prop:key | frozen | (next statements pull request) | |
 | cite:HT15-thm2 | cited | (not frozen) | its empirical form is lem:dualfacts(c) |
-| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_mono | (a) |
-| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_eq_zero_or_top | (b) |
+| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_mono | (a); proof: Incognita.P004.kinf_mono |
+| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_eq_zero_or_top | (b); proof: Incognita.P004.kinf_eq_zero_or_top (mixtures with `δ_1`, Incognita.P004.le_of_forall_le_add_neg_log) |
 | lem:dualfacts | frozen | Incognita.Statements.P004.kinf_empirical_dual | (c), the identity; with `imedKinf_eq_pseudoKinf` it identifies `imedKinf` with the primal $\mathcal K_{\inf}$ of the empirical law |
 | lem:dualfacts | frozen | Incognita.Statements.P004.kinf_empirical_measurable | (c), measurability |
-| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_dirac_zero | (d); already the library check `Incognita.StochasticBandits.dInf_semiBoundedLaws_dirac_zero` (its proof is one line) |
+| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_dirac_zero | (d); already the library check `Incognita.StochasticBandits.dInf_semiBoundedLaws_dirac_zero` (its proof is one line); proof: Incognita.P004.kinf_dirac_zero |
 | lem:optimizer | frozen | Incognita.Statements.P004.dual_max | (a) |
 | lem:optimizer | frozen | Incognita.Statements.P004.dual_maximiser | (b) |
 | lem:optimizer | frozen | Incognita.Statements.P004.dual_log_integrable | (c) |
-| lem:shift | frozen | Incognita.Statements.P004.kinf_shift | |
+| lem:shift | frozen | Incognita.Statements.P004.kinf_shift | proof: Incognita.P004.kinf_shift, by mixing a competitor at the level `μ'` with `δ_1` (primal), not by the dual formula of the paper |
 | lem:subopt | frozen | Incognita.Statements.P004.subopt_chernoff | |
 | lem:class | frozen | Incognita.Statements.P004.kinf_moment_class | |
 | lem:pa-assumptions | frozen | Incognita.Statements.P004.kinf_time_uniform | (a) |
 | lem:pa-assumptions | frozen | Incognita.Statements.P004.kinf_lower_deviation | (b) |
-| lem:pa-assumptions | frozen | Incognita.Statements.P004.kinf_eq_inf_ge | (c) |
+| lem:pa-assumptions | frozen | Incognita.Statements.P004.kinf_eq_inf_ge | (c); proof: Incognita.P004.kinf_eq_inf_ge (mixtures with `δ_1` and with `δ_0`; no case `G = δ_1`) |
 | lem:decomp | frozen | (next statements pull request) | |
 | lem:termA | frozen | (next statements pull request) | |
 | lem:termB | frozen | (next statements pull request) | |
 | lem:termC | frozen | (next statements pull request) | |
-| lem:bennett | frozen | Incognita.Statements.P004.bennett | LMLExplore has Bennett's inequality (`ProbabilityTheory.iIndepFun.measureReal_sum_ge_le_exp_neg_mul_log_of_ae_le`), from which `prove` derives this form |
-| lem:grid | frozen | Incognita.Statements.P004.grid_max_le | |
+| lem:bennett | frozen | Incognita.Statements.P004.bennett | LMLExplore has Bennett's inequality (`ProbabilityTheory.iIndepFun.measureReal_sum_ge_le_exp_neg_mul_log_of_ae_le`), from which `prove` derives this form; proof: Incognita.P004.bennett |
+| lem:grid | frozen | Incognita.Statements.P004.grid_max_le | proof: Incognita.P004.grid_max_le, factor by factor against the neighbouring grid point (Incognita.P004.one_sub_mul_le_of_le_half, Incognita.P004.one_sub_mul_le_of_half_le), not by the tangents of the paper |
 | lem:moments | frozen | (next statements pull request) | items (a) and (b) |
-| lem:goodpart | frozen | Incognita.Statements.P004.goodpart_prod_le | |
+| lem:goodpart | frozen | Incognita.Statements.P004.goodpart_prod_le | proof: Incognita.P004.goodpart_prod_le (one variable: Incognita.P004.one_add_mul_mul_exp_neg_le); valid on the closed interval, no continuity step |
 | lem:jump | frozen | (next statements pull request) | |
 | lem:explore | frozen | (next statements pull request) | |
 | lem:pairs | frozen | (next statements pull request) | |
