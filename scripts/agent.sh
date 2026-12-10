@@ -512,8 +512,7 @@ if [ "$role" = write-paper ]; then
     D|C)
       if [ "$how" = drawn ]; then item_note="Item (AGENTS.md §4.1): the script drew the class $cls."
       else item_note="Item (AGENTS.md §4.1): only the class $cls has free items."; fi
-      if [ "$cls" = C ]; then item_note="$item_note Choose one of these free candidates, preferably one rated high: $offered."
-      else item_note="$item_note Choose one of these free directions: $offered."; fi ;;
+      item_note="$item_note Choose one as agents/roles/write-paper.md says (Choose the item): $offered." ;;
     *) log "certify.py draw $roadmap: unreadable output: $(printf '%s' "$drawn" | one_line 300)"
        finish fail draw-failed ;;
   esac

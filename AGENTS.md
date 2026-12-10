@@ -263,8 +263,8 @@ The scope referee rates the interest of each open question `high`, `medium` or `
 draw`). The script names the items in task.md: `F0` alone until a paper on `main` serves it;
 otherwise it draws the class D or C with probability 1/2 (the other class when one has no free
 item) and names every free item of that class. No F item other than `F0` is named: no known result
-becomes a paper of its own (`roadmaps/README.md`, item 6). There is no order among the named items:
-the writer chooses one, and among candidates prefers one rated `high`, without obligation. When no
+becomes a paper of its own (`roadmaps/README.md`, item 6). The writer chooses one
+by the procedure of `agents/roles/write-paper.md` (Choose the item; owner, 2026-12-10). When no
 item is named, no writer is started: if an open pull request takes `F0`, or a D or C item, the
 attempt counts as one of the roadmap's two attempts of the night (§3); otherwise the roadmap counts
 as exhausted (§4.2). A free item is one whose status (below) is open.
