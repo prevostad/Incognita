@@ -105,7 +105,7 @@ Quality pass:
 ```
 
 "Tau Ceti" in Q2 means Incognita here (and Tau Ceti itself, a dependency). The hypotheses of a
-frozen statement, and of its proof (exactly the frozen type), are the paper's: Q3 says "kept
+frozen statement, and of its proof (the frozen type), are the paper's: Q3 says "kept
 (frozen type)" for them and applies to every other lemma and theorem. A check you did not run is
 `declined — not run`; a pull request that changes no Lean declaration answers `n/a` throughout. A
 `fix-pr` round on a Lean pull request writes the whole block again, as the pull request will
@@ -679,7 +679,7 @@ finish the checks and the summary (`Not done` says what remains): the next sessi
 |---|---|---|
 | definition of a roadmap | `Incognita/<Roadmap>/….lean`, plus `catalogue/definitions/<Name>.toml` | `Incognita.<Roadmap>.<Name>` |
 | frozen statement of a paper node | `Statements/<prefix>/<name>.lean`, one theorem per file, and its lock `Statements/<prefix>/<name>.lock` | `Incognita.Statements.<prefix>.<name>` |
-| its proof, exactly the frozen type | a module under `Incognita/` (paper-specific material in `Incognita/<prefix>/`) | `Incognita.<prefix>.<name>` |
+| its proof, the frozen statement's text character for character | a module under `Incognita/` (paper-specific material in `Incognita/<prefix>/`) | `Incognita.<prefix>.<name>` |
 | its refutation | idem | `Incognita.<prefix>.<name>_false : ¬ T` |
 | witnesses that the hypotheses of a frozen statement hold together | `Incognita/<prefix>/Witnesses.lean` | `Incognita.<prefix>.<name>_satisfiable` |
 | general lemmas | `Incognita/ForMathlib/…`, `Incognita/ForLML/…` (mirroring the upstream layout) or `Incognita/<Roadmap>/…` | by their content |
@@ -907,7 +907,8 @@ proof style follow the conventions above, but are never a defect.
 Lean is checked once, when the statements are frozen: `review-statements` checks the
 back-translation of each frozen statement, its definitions (correctness, and reuse of the
 dependencies: LMLExplore, LML, Statlib, TauCeti, Mathlib, section 6.7) and their non-vacuity. After
-that, CI and the audit check mechanically that a proof proves exactly the frozen type, with no
+that, CI and the audit check mechanically that a proof proves the frozen statement (its type is
+the frozen type up to definitional equality, as Lean's kernel decides: owner, 2026-12-10), with no
 `sorry` and only the standard axioms; the truth of the intermediate lemmas is Lean's business.
 So the review of a **proof** pull request is light (`review-pr`, on a cheaper model:
 `INCOGNITA_MODEL_REVIEW_PROOFS`): Incognita's rules (paths, frozen types, proof markers, only
