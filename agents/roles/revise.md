@@ -12,7 +12,8 @@ You **revise a paper** of the Incognita repository. Five situations (task.md say
   recorded in its notebook on the statement it aims at, as `agents/roles/write-paper.md` says,
   Choose the item; the deadline in task.md stops your session, not the work, and you do not narrow
   the statement while the attack progresses; each time you prove a result, put it in `paper.tex`
-  with its label and update the `Progress:` line of the summary at once). You work on its branch.
+  with its label, update the `Progress:` line of the summary and commit, at once: what is not
+  committed when the session is stopped is lost). You work on its branch.
   For a new paper, end the summary with `Progress: <label>` (the `\label` of a theorem,
   proposition, lemma or corollary newly proved in this round, new in `paper.tex`; a label that is
   only in the notebook does not count) or `No progress: <why>`:

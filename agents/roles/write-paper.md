@@ -46,8 +46,9 @@ counts as no progress, and three in a row set the draft aside). The deadline in 
 your session stops, not when the work must be finished: the time of your session is never a reason
 to choose an item or to narrow its statement.
 
-**Before you choose** (D or C), list in `notebook/NOTEBOOK.md` the named items rated `high` and
-those the roadmap's "What would be an important result" names by their id (a range such as
+**Before you choose** (D or C), list in your notebook (the first section of
+`papers/P<nnn>-<slug>/notebook/NOTEBOOK.md`: choose the slug when you choose the item, and create the
+directory then) the named items rated `high` and those the roadmap's "What would be an important result" names by their id (a range such as
 D21–D31 names each item in it; a sub-item such as D4b names D4; a sentence that names no id names
 nothing). If there are more than four, keep the four whose full answer would change the literature
 most, with one line each saying why. For each, write the strongest statement you would aim at and
@@ -62,6 +63,12 @@ be strongest, by the same rule.
 Then write in the notebook why you chose this item and, for a D or C item, the theorem you aim at,
 precisely, and what it would change in the literature (no score: owner, 2026-11-25). Take the
 results accepted since the item was posed into account.
+
+As soon as you have chosen, create `papers/P<nnn>-<slug>/` with `notebook/NOTEBOOK.md` and
+`META.toml` (from `templates/paper/`, filled as under Write: `roadmap`, `kind`, `directions` with the
+item taken, `authors`, `origin = "A"`, `version = 1`), and commit them: a draft without `META.toml`
+does not take its item (`scripts/certify.py` skips it), so another writer could be given the same
+item.
 
 Once you have taken an item, you keep it. Attack the strong statement first, and do not narrow it
 while the attack progresses. If the full answer resists, a declared part of it is the paper, said
