@@ -1,0 +1,378 @@
+/-
+Copyright (c) 2026 Incognita contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Incognita contributors
+-/
+module
+
+public import Incognita.StochasticBandits.GravesLai
+public import Incognita.StochasticBandits.IMED
+public import Incognita.StochasticBandits.UCB
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import TauCeti.Probability.Distributions.Pareto.Basic
+
+/-! # Joint satisfiability of the hypotheses of the frozen statements of P004
+
+For each frozen statement `Incognita.Statements.P004.<name>`, the lemma
+`Incognita.P004.<name>_satisfiable` exhibits an explicit instance that satisfies all its
+hypotheses at once. The arms are `Bool` (two arms); IMED is `imed` (IMED with the tie rule of
+LML's `argmax`, `isIMED_imed`).
+
+* `thm:main`, `cor:optimal`: the instance `diracInst = (δ_{1/2}, δ_0)` (the arm `true` is optimal,
+  the arm `false` has the gap `1/2` and `𝒦_inf(δ_0, 1/2) = log 2`), with `δ = 1/10` and `r = 2`.
+  The lower bound for the learners uniformly fast convergent on `ℳ_r` (`ufc_lower_bound`) needs
+  such a learner: its witness takes as hypothesis that `imed` is one, the claim of the frozen
+  statement `imed_isConsistent`, since the library has no other learner proved uniformly fast
+  convergent on a class of laws unbounded below.
+* `thm:counter`, `cor:pareto`: the instance `paretoInst q ϖ = (P_{q,ϖ}, δ_0)`, with
+  `(q, ϖ) = (3/2, 1/10)` for the tails of order `y^(-q)`, `1 < q < 2`, and `(2, 1/10)` for the
+  tails of order `y^(-2)`; the tail of `P_{q,ϖ}` is `P(X ≤ -y) = ϖ y^(-q)` for `y ≥ 1`
+  (`paretoLowerLaw_real_Iic_neg`), and its mean is `1 - ϖ (2q - 1)/(q - 1)`
+  (`integral_id_paretoLowerLaw`).
+-/
+
+@[expose] public section
+
+open MeasureTheory ProbabilityTheory Learning Bandits LMLExplore.Bandits
+
+open scoped ENNReal
+
+namespace Incognita.P004
+
+open Incognita.StochasticBandits
+
+/-! ### The instance `(δ_{1/2}, δ_0)` -/
+
+/-- The instance `(δ_{1/2}, δ_0)` on `Bool`: the arm `true` is optimal and the arm `false` has the
+gap `1/2`. -/
+noncomputable def diracInst : Kernel Bool ℝ :=
+  Kernel.ofFunOfCountable fun b ↦ if b then Measure.dirac (1 / 2) else Measure.dirac 0
+
+lemma diracInst_apply (b : Bool) :
+    diracInst b = if b then Measure.dirac (1 / 2) else Measure.dirac 0 := rfl
+
+instance : IsMarkovKernel diracInst :=
+  ⟨fun b ↦ by cases b <;> simp only [diracInst_apply] <;> infer_instance⟩
+
+lemma bestMean_diracInst : (⨆ a, ∫ x, id x ∂(diracInst a)) = 1 / 2 := by
+  rw [iSup_bool_real]
+  simp only [diracInst_apply, ↓reduceIte, Bool.false_eq_true, integral_dirac, id]
+  norm_num
+
+lemma gap_diracInst_true : gap diracInst true = 0 := by
+  unfold gap
+  rw [bestMean_diracInst]
+  simp [diracInst_apply]
+
+lemma gap_diracInst_false : gap diracInst false = 1 / 2 := by
+  unfold gap
+  rw [bestMean_diracInst]
+  simp [diracInst_apply]
+
+/-- `(δ_{1/2}, δ_0) ∈ ℳ_r^α` for every `r`. -/
+lemma diracInst_mem (r : ℝ) :
+    diracInst ∈ productClass fun _ : Bool ↦ semiBoundedMomentLaws r \ {Measure.dirac 1} :=
+  fun b ↦ by
+    cases b
+    · exact ⟨dirac_mem_semiBoundedMomentLaws (by norm_num) r,
+        dirac_ne_dirac (by norm_num : (0 : ℝ) ≠ 1)⟩
+    · exact ⟨dirac_mem_semiBoundedMomentLaws (by norm_num) r,
+        dirac_ne_dirac (by norm_num : (1 / 2 : ℝ) ≠ 1)⟩
+
+lemma diracInst_mem_semiBoundedLaws :
+    diracInst ∈ productClass fun _ : Bool ↦ semiBoundedLaws :=
+  fun b ↦ semiBoundedMomentLaws_subset 1 (diracInst_mem 1 b).1
+
+lemma kinf_diracInst_false :
+    (dInf semiBoundedLaws (diracInst false) (⨆ a, ∫ x, id x ∂(diracInst a))).toReal =
+      Real.log 2 := by
+  rw [bestMean_diracInst, diracInst_apply]
+  simp only [Bool.false_eq_true, ↓reduceIte]
+  rw [dInf_semiBoundedLaws_dirac_zero (by norm_num) (by norm_num),
+    ENNReal.toReal_ofReal (Real.log_nonneg (by norm_num))]
+  norm_num
+
+lemma one_tenth_lt_kinf_diracInst :
+    (1 / 10 : ℝ) < (1 - ⨆ a, ∫ x, id x ∂(diracInst a)) *
+      (dInf semiBoundedLaws (diracInst false) (⨆ a, ∫ x, id x ∂(diracInst a))).toReal / 2 := by
+  rw [kinf_diracInst_false, bestMean_diracInst]
+  linarith [Real.log_two_gt_d9]
+
+/-! ### `thm:main` and `cor:optimal` -/
+
+/-- `thm:main`, the constants: `diracInst`, the optimal arm `true`, the suboptimal arm `false`, and
+`δ = 1/10` in the range `(0, (1 - m⋆) 𝒦_i / 2)` of the inner claim. -/
+lemma main_constants_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (j i : Bool) (δ : ℝ), IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ semiBoundedLaws) ∧ (⨆ a, ∫ x, id x ∂(ν a)) < 1 ∧
+      gap ν j = 0 ∧ ν j ∈ semiBoundedMomentLaws 2 ∧ 0 < gap ν i ∧ 0 < δ ∧
+      δ < (1 - ⨆ a, ∫ x, id x ∂(ν a)) *
+        (dInf semiBoundedLaws (ν i) (⨆ a, ∫ x, id x ∂(ν a))).toReal / 2 :=
+  ⟨diracInst, true, false, 1 / 10, inferInstance, diracInst_mem_semiBoundedLaws,
+    by rw [bestMean_diracInst]; norm_num, gap_diracInst_true, (diracInst_mem 2 true).1,
+    by rw [gap_diracInst_false]; norm_num, by norm_num, one_tenth_lt_kinf_diracInst⟩
+
+/-- `thm:main`, the finite-time bound: the data of `main_constants_satisfiable`, `imed` and
+`T = 1`. -/
+lemma imed_pullCount_le_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (j i : Bool) (δ : ℝ) (alg : Algorithm Unit Bool ℝ) (T : ℕ),
+      IsMarkovKernel ν ∧ ν ∈ productClass (fun _ : Bool ↦ semiBoundedLaws) ∧
+      (⨆ a, ∫ x, id x ∂(ν a)) < 1 ∧ gap ν j = 0 ∧ ν j ∈ semiBoundedMomentLaws 2 ∧
+      0 < gap ν i ∧ 0 < δ ∧
+      δ < (1 - ⨆ a, ∫ x, id x ∂(ν a)) *
+        (dInf semiBoundedLaws (ν i) (⨆ a, ∫ x, id x ∂(ν a))).toReal / 2 ∧
+      IsIMED alg ∧ 1 ≤ T := by
+  obtain ⟨ν, j, i, δ, h⟩ := main_constants_satisfiable
+  exact ⟨ν, j, i, δ, imed, 1, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2, isIMED_imed, le_rfl⟩
+
+/-- `cor:optimal`(a): `diracInst`, its arms `true` (optimal) and `false` (suboptimal), `imed`, and
+`c = 2 > 1 / log 2`. -/
+lemma imed_limsup_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (j i : Bool) (alg : Algorithm Unit Bool ℝ) (c : ℝ),
+      IsMarkovKernel ν ∧ ν ∈ productClass (fun _ : Bool ↦ semiBoundedLaws) ∧
+      (⨆ a, ∫ x, id x ∂(ν a)) < 1 ∧ gap ν j = 0 ∧ ν j ∈ semiBoundedMomentLaws 2 ∧
+      0 < gap ν i ∧ IsIMED alg ∧
+      1 / (dInf semiBoundedLaws (ν i) (⨆ a, ∫ x, id x ∂(ν a))).toReal < c := by
+  refine ⟨diracInst, true, false, imed, 2, inferInstance, diracInst_mem_semiBoundedLaws,
+    by rw [bestMean_diracInst]; norm_num, gap_diracInst_true, (diracInst_mem 2 true).1,
+    by rw [gap_diracInst_false]; norm_num, isIMED_imed, ?_⟩
+  rw [kinf_diracInst_false, div_lt_iff₀ (Real.log_pos one_lt_two)]
+  linarith [Real.log_two_gt_d9]
+
+/-- `cor:optimal`(b), `m⋆ < 1`: `r = 2` and `diracInst`. -/
+lemma best_mean_lt_one_satisfiable :
+    ∃ (r : ℝ) (ν : Kernel Bool ℝ), 2 ≤ r ∧
+      ν ∈ productClass fun _ : Bool ↦ semiBoundedMomentLaws r \ {Measure.dirac 1} :=
+  ⟨2, diracInst, le_rfl, diracInst_mem 2⟩
+
+/-- `cor:optimal`(b), consistency: `r = 2` and `imed`. -/
+lemma imed_isConsistent_satisfiable :
+    ∃ (r : ℝ) (alg : Algorithm Unit Bool ℝ), 2 ≤ r ∧ IsIMED alg :=
+  ⟨2, imed, le_rfl, isIMED_imed⟩
+
+/-- `cor:optimal`(b), the limit of `E N_i(T) / log T`: `r = 2`, `diracInst`, its suboptimal arm
+`false` and `imed`. -/
+lemma imed_tendsto_pullCount_satisfiable :
+    ∃ (r : ℝ) (ν : Kernel Bool ℝ) (i : Bool) (alg : Algorithm Unit Bool ℝ), 2 ≤ r ∧
+      IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ semiBoundedMomentLaws r \ {Measure.dirac 1}) ∧
+      0 < gap ν i ∧ IsIMED alg :=
+  ⟨2, diracInst, false, imed, le_rfl, inferInstance, diracInst_mem 2,
+    by rw [gap_diracInst_false]; norm_num, isIMED_imed⟩
+
+/-- `cor:optimal`(b), the limit of `R_T / log T`: `r = 2`, `diracInst` and `imed`. -/
+lemma imed_tendsto_regret_satisfiable :
+    ∃ (r : ℝ) (ν : Kernel Bool ℝ) (alg : Algorithm Unit Bool ℝ), 2 ≤ r ∧ IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ semiBoundedMomentLaws r \ {Measure.dirac 1}) ∧
+      IsIMED alg :=
+  ⟨2, diracInst, imed, le_rfl, inferInstance, diracInst_mem 2, isIMED_imed⟩
+
+/-- `cor:optimal`(b), the lower bounds, **conditional**: if `imed` is uniformly fast convergent on
+`ℳ_2` (a claim of the frozen statement `imed_isConsistent`), then `r = 2`, `imed` and `diracInst`,
+with its suboptimal arm `false`, satisfy the hypotheses of `ufc_lower_bound` at once. The library
+has no learner proved uniformly fast convergent on a class of laws unbounded below, so the
+hypothesis cannot be discharged before `imed_isConsistent` is proved. -/
+lemma ufc_lower_bound_satisfiable
+    (h : IsUniformlyFastConvergent (imed (α := Bool))
+      (productClass fun _ : Bool ↦ semiBoundedMomentLaws 2 \ {Measure.dirac 1})) :
+    ∃ (r : ℝ) (alg : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ), 2 ≤ r ∧
+      IsUniformlyFastConvergent alg
+        (productClass fun _ : Bool ↦ semiBoundedMomentLaws r \ {Measure.dirac 1}) ∧
+      IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ semiBoundedMomentLaws r \ {Measure.dirac 1}) ∧
+      ∃ i, 0 < gap ν i :=
+  ⟨2, imed, diracInst, le_rfl, h, inferInstance, diracInst_mem 2, false,
+    by rw [gap_diracInst_false]; norm_num⟩
+
+/-! ### The law `P_{q,ϖ}` -/
+
+section Pareto
+
+variable {q ϖ : ℝ}
+
+/-- `P_{q,ϖ}` is carried by `(-∞, 1]`: the atom is at `1` and `-V ≤ -1`. -/
+lemma paretoLowerLaw_ae_le_one : ∀ᵐ x ∂(paretoLowerLaw q ϖ), x ≤ 1 := by
+  rw [paretoLowerLaw, ae_add_measure_iff]
+  refine ⟨Measure.ae_smul_measure ((ae_dirac_iff measurableSet_Iic).2 le_rfl) _,
+    Measure.ae_smul_measure ?_ _⟩
+  rw [ae_map_iff measurable_neg.aemeasurable measurableSet_Iic]
+  filter_upwards [TauCeti.Probability.ae_paretoMeasure_mem_Ici 1 q] with v hv
+  linarith
+
+lemma integrable_id_paretoLowerLaw (hq : 1 < q) : Integrable id (paretoLowerLaw q ϖ) := by
+  have := isProbabilityMeasure_paretoMeasure one_pos (by linarith : 0 < q)
+  refine (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top |>.add_measure
+    (Integrable.smul_measure ?_ ENNReal.ofReal_ne_top)
+  rw [integrable_map_measure aestronglyMeasurable_id measurable_neg.aemeasurable]
+  exact ((TauCeti.Probability.integrable_id_paretoMeasure_iff one_pos (by linarith)).2 hq).neg
+
+/-- For `q > 1` and `ϖ ∈ [0, 1]`, `P_{q,ϖ} ∈ 𝒮`. -/
+lemma paretoLowerLaw_mem_semiBoundedLaws (hq : 1 < q) (hϖ0 : 0 ≤ ϖ) (hϖ1 : ϖ ≤ 1) :
+    paretoLowerLaw q ϖ ∈ semiBoundedLaws :=
+  ⟨isProbabilityMeasure_paretoLowerLaw (by linarith) hϖ0 hϖ1, paretoLowerLaw_ae_le_one,
+    integrable_id_paretoLowerLaw hq⟩
+
+/-- The mean of `P_{q,ϖ}` is `(1 - ϖ) - ϖ q/(q - 1) = 1 - ϖ (2q - 1)/(q - 1)`. -/
+lemma integral_id_paretoLowerLaw (hq : 1 < q) (hϖ0 : 0 ≤ ϖ) (hϖ1 : ϖ ≤ 1) :
+    ∫ x, id x ∂(paretoLowerLaw q ϖ) = 1 - ϖ * (2 * q - 1) / (q - 1) := by
+  have := isProbabilityMeasure_paretoMeasure one_pos (by linarith : 0 < q)
+  have hmap : Integrable id ((paretoMeasure 1 q).map fun v ↦ -v) := by
+    rw [integrable_map_measure aestronglyMeasurable_id measurable_neg.aemeasurable]
+    exact ((TauCeti.Probability.integrable_id_paretoMeasure_iff one_pos (by linarith)).2 hq).neg
+  rw [paretoLowerLaw, integral_add_measure
+      ((integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top)
+      (hmap.smul_measure ENNReal.ofReal_ne_top),
+    integral_smul_measure, integral_smul_measure, integral_dirac,
+    integral_map measurable_neg.aemeasurable aestronglyMeasurable_id]
+  have hV : ∫ x, -x ∂(paretoMeasure 1 q) = -(q * 1 / (q - 1)) := by
+    rw [integral_neg (fun x : ℝ ↦ x), TauCeti.Probability.integral_id_paretoMeasure one_pos hq]
+  simp only [id, ENNReal.toReal_ofReal (by linarith : (0 : ℝ) ≤ 1 - ϖ),
+    ENNReal.toReal_ofReal hϖ0, smul_eq_mul]
+  rw [hV]
+  have : q - 1 ≠ 0 := by linarith
+  field_simp
+  ring
+
+/-- The lower tail of `P_{q,ϖ}`: `P(X ≤ -y) = ϖ y^(-q)` for `y ≥ 1`. -/
+lemma paretoLowerLaw_real_Iic_neg {y : ℝ} (hq : 0 < q) (hϖ0 : 0 ≤ ϖ) (hy : 1 ≤ y) :
+    (paretoLowerLaw q ϖ).real (Set.Iic (-y)) = ϖ * y ^ (-q) := by
+  have := isProbabilityMeasure_paretoMeasure one_pos hq
+  have hd : Measure.dirac (1 : ℝ) (Set.Iic (-y)) = 0 := by
+    rw [Measure.dirac_apply' _ measurableSet_Iic, Set.indicator_of_notMem]
+    simp only [Set.mem_Iic, not_le]
+    linarith
+  have hpre : (fun v : ℝ ↦ -v) ⁻¹' Set.Iic (-y) = Set.Ici y := by
+    ext v
+    simp
+  have hna : paretoMeasure 1 q {y} = 0 :=
+    withDensity_absolutelyContinuous _ _ Real.volume_singleton
+  have hle : (1 / y) ^ q ≤ 1 := Real.rpow_le_one (by positivity)
+    ((div_le_one (by linarith)).2 hy) hq.le
+  have hV : paretoMeasure 1 q (Set.Ici y) = ENNReal.ofReal (y ^ (-q)) := by
+    rw [← measure_congr (Ioi_ae_eq_Ici' hna), ← Set.compl_Iic,
+      prob_compl_eq_one_sub measurableSet_Iic, ← ofReal_cdf,
+      TauCeti.Probability.cdf_paretoMeasure_eq one_pos hq]
+    simp only [show ¬ y < 1 from not_lt.2 hy, ↓reduceIte]
+    rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ (by linarith)]
+    congr 1
+    rw [Real.rpow_neg (by linarith), one_div, Real.inv_rpow (by linarith)]
+    ring
+  rw [measureReal_def, paretoLowerLaw, add_apply, smul_apply, smul_apply, hd,
+    Measure.map_apply measurable_neg measurableSet_Iic, hpre, hV, smul_eq_mul, smul_eq_mul,
+    mul_zero, zero_add, ← ENNReal.ofReal_mul hϖ0,
+    ENNReal.toReal_ofReal (mul_nonneg hϖ0 (Real.rpow_nonneg (by linarith) _))]
+
+end Pareto
+
+/-! ### `thm:counter` and `cor:pareto` -/
+
+/-- The instance `(P_{q,ϖ}, δ_0)` on `Bool`: the arm `true` has the law `P_{q,ϖ}`, the arm `false`
+the law `δ_0`. -/
+noncomputable def paretoInst (q ϖ : ℝ) : Kernel Bool ℝ :=
+  Kernel.ofFunOfCountable fun b ↦ if b then paretoLowerLaw q ϖ else Measure.dirac 0
+
+lemma paretoInst_apply (q ϖ : ℝ) (b : Bool) :
+    paretoInst q ϖ b = if b then paretoLowerLaw q ϖ else Measure.dirac 0 := rfl
+
+lemma isMarkovKernel_paretoInst {q ϖ : ℝ} (hq : 0 < q) (hϖ0 : 0 ≤ ϖ) (hϖ1 : ϖ ≤ 1) :
+    IsMarkovKernel (paretoInst q ϖ) :=
+  ⟨fun b ↦ by
+    cases b
+    · simp only [paretoInst_apply, Bool.false_eq_true, ↓reduceIte]
+      infer_instance
+    · simp only [paretoInst_apply, ↓reduceIte]
+      exact isProbabilityMeasure_paretoLowerLaw hq hϖ0 hϖ1⟩
+
+lemma bool_eq_true_or_false (a : Bool) : a = true ∨ a = false := by
+  cases a <;> simp
+
+/-- `thm:counter`(i): `P = P_{3/2, 1/10}` (mean `3/5`), `q = 3/2`, `κ = 1/10` and `y₀ = 1`. -/
+lemma counter_power_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (a₁ a₂ : Bool) (q κ y₀ : ℝ), a₁ ≠ a₂ ∧ (∀ a, a = a₁ ∨ a = a₂) ∧
+      IsMarkovKernel ν ∧ ν a₁ ∈ semiBoundedLaws ∧ 0 < ∫ x, id x ∂(ν a₁) ∧
+      ∫ x, id x ∂(ν a₁) < 1 ∧ ν a₂ = Measure.dirac 0 ∧ 1 < q ∧ q < 2 ∧ 0 < κ ∧ 0 < y₀ ∧
+      ∀ y, y₀ ≤ y → κ * y ^ (-q) ≤ (ν a₁).real (Set.Iic (-y)) := by
+  have hm := integral_id_paretoLowerLaw (q := 3 / 2) (ϖ := 1 / 10) (by norm_num) (by norm_num)
+    (by norm_num)
+  refine ⟨paretoInst (3 / 2) (1 / 10), true, false, 3 / 2, 1 / 10, 1, by decide,
+    bool_eq_true_or_false, isMarkovKernel_paretoInst (by norm_num) (by norm_num)
+    (by norm_num), paretoLowerLaw_mem_semiBoundedLaws (by norm_num) (by norm_num) (by norm_num),
+    ?_, ?_, rfl, by norm_num, by norm_num, by norm_num, by norm_num, fun y hy ↦ ?_⟩
+  · simp only [paretoInst_apply, ↓reduceIte, hm]
+    norm_num
+  · simp only [paretoInst_apply, ↓reduceIte, hm]
+    norm_num
+  · simp only [paretoInst_apply, ↓reduceIte]
+    rw [paretoLowerLaw_real_Iic_neg (by norm_num) (by norm_num) hy]
+
+/-- `thm:counter`(ii): `P = P_{2, 1/10}` (mean `7/10`), `κ = κ' = 1/10` and `y₀ = 1`: the tail is
+exactly `y^(-2)/10` for `y ≥ 1`. -/
+lemma counter_square_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (a₁ a₂ : Bool) (κ κ' y₀ : ℝ), a₁ ≠ a₂ ∧ (∀ a, a = a₁ ∨ a = a₂) ∧
+      IsMarkovKernel ν ∧ ν a₁ ∈ semiBoundedLaws ∧ 0 < ∫ x, id x ∂(ν a₁) ∧
+      ∫ x, id x ∂(ν a₁) < 1 ∧ ν a₂ = Measure.dirac 0 ∧ 0 < κ ∧ κ ≤ κ' ∧ 0 < y₀ ∧
+      ∀ y, y₀ ≤ y → κ * y ^ (-2 : ℝ) ≤ (ν a₁).real (Set.Iic (-y)) ∧
+        (ν a₁).real (Set.Iic (-y)) ≤ κ' * y ^ (-2 : ℝ) := by
+  have hm := integral_id_paretoLowerLaw (q := 2) (ϖ := 1 / 10) (by norm_num) (by norm_num)
+    (by norm_num)
+  refine ⟨paretoInst 2 (1 / 10), true, false, 1 / 10, 1 / 10, 1, by decide,
+    bool_eq_true_or_false, isMarkovKernel_paretoInst (by norm_num) (by norm_num) (by norm_num),
+    paretoLowerLaw_mem_semiBoundedLaws (by norm_num) (by norm_num) (by norm_num), ?_, ?_, rfl,
+    by norm_num, le_rfl, by norm_num, fun y hy ↦ ?_⟩
+  · simp only [paretoInst_apply, ↓reduceIte, hm]
+    norm_num
+  · simp only [paretoInst_apply, ↓reduceIte, hm]
+    norm_num
+  · simp only [paretoInst_apply, ↓reduceIte]
+    rw [paretoLowerLaw_real_Iic_neg (by norm_num) (by norm_num) hy]
+    exact ⟨le_rfl, le_rfl⟩
+
+/-- `cor:pareto`, the law: `q = 2` and `ϖ = 1/10 < 1/3`. -/
+lemma pareto_law_satisfiable :
+    ∃ q ϖ : ℝ, 1 < q ∧ 0 < ϖ ∧ ϖ < (q - 1) / (2 * q - 1) :=
+  ⟨2, 1 / 10, by norm_num, by norm_num, by norm_num⟩
+
+/-- `cor:pareto`(a), the regret: `(P_{3/2, 1/10}, δ_0)` and `imed`. -/
+lemma pareto_regret_power_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (a₁ a₂ : Bool) (q ϖ : ℝ) (alg : Algorithm Unit Bool ℝ), a₁ ≠ a₂ ∧
+      (∀ a, a = a₁ ∨ a = a₂) ∧ 1 < q ∧ q < 2 ∧ 0 < ϖ ∧ ϖ < (q - 1) / (2 * q - 1) ∧
+      IsMarkovKernel ν ∧ ν a₁ = paretoLowerLaw q ϖ ∧ ν a₂ = Measure.dirac 0 ∧ IsIMED alg :=
+  ⟨paretoInst (3 / 2) (1 / 10), true, false, 3 / 2, 1 / 10, imed, by decide,
+    bool_eq_true_or_false, by norm_num, by norm_num, by norm_num, by norm_num,
+    isMarkovKernel_paretoInst (by norm_num) (by norm_num) (by norm_num), rfl, rfl, isIMED_imed⟩
+
+/-- `cor:pareto`(a), not consistent: the arms of `Bool`, `p = 1/2` and `imed`. -/
+lemma imed_not_isConsistent_satisfiable :
+    ∃ (a₁ a₂ : Bool) (p : ℝ) (alg : Algorithm Unit Bool ℝ), a₁ ≠ a₂ ∧
+      (∀ a, a = a₁ ∨ a = a₂) ∧ 0 < p ∧ p < 1 ∧ IsIMED alg :=
+  ⟨true, false, 1 / 2, imed, by decide, bool_eq_true_or_false, by norm_num,
+    by norm_num, isIMED_imed⟩
+
+/-- A probability law supported by `{0, 1}` is a law on `[0, 1]`, hence semi-bounded. -/
+lemma mem_semiBoundedLaws_of_support {Q : Measure ℝ} [IsProbabilityMeasure Q]
+    (hQ : Q ({0, 1} : Set ℝ)ᶜ = 0) : Q ∈ semiBoundedLaws := by
+  refine unitLaws_subset_semiBoundedLaws ⟨inferInstance, ?_⟩
+  filter_upwards [measure_eq_zero_iff_ae_notMem.1 hQ] with x hx
+  simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_not] at hx
+  rcases hx with rfl | rfl <;> norm_num
+
+/-- `cor:pareto`(b): `(P_{2, 1/10}, δ_0)` and `imed`; the class `𝒞 = 𝒮` satisfies the hypotheses
+of the inner claim. -/
+lemma pareto_square_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (a₁ a₂ : Bool) (ϖ : ℝ) (alg : Algorithm Unit Bool ℝ)
+      (C : Set (Measure ℝ)), a₁ ≠ a₂ ∧ (∀ a, a = a₁ ∨ a = a₂) ∧ 0 < ϖ ∧ ϖ < 1 / 3 ∧
+      IsMarkovKernel ν ∧ ν a₁ = paretoLowerLaw 2 ϖ ∧ ν a₂ = Measure.dirac 0 ∧ IsIMED alg ∧
+      C ⊆ semiBoundedLaws ∧ paretoLowerLaw 2 ϖ ∈ C ∧
+      ∀ Q : Measure ℝ, IsProbabilityMeasure Q → Q ({0, 1} : Set ℝ)ᶜ = 0 → Q ∈ C :=
+  ⟨paretoInst 2 (1 / 10), true, false, 1 / 10, imed, semiBoundedLaws,
+    by decide, bool_eq_true_or_false, by norm_num, by norm_num,
+    isMarkovKernel_paretoInst (by norm_num) (by norm_num) (by norm_num), rfl, rfl, isIMED_imed,
+    subset_rfl, paretoLowerLaw_mem_semiBoundedLaws (by norm_num) (by norm_num) (by norm_num),
+    fun _ _ hQ ↦ mem_semiBoundedLaws_of_support hQ⟩
+
+/-- `cor:pareto`(b), the example class: `ϖ = 1/10`. -/
+lemma pareto_example_class_satisfiable : ∃ ϖ : ℝ, 0 < ϖ ∧ ϖ < 1 / 3 :=
+  ⟨1 / 10, by norm_num, by norm_num⟩
+
+end Incognita.P004
