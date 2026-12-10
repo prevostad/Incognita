@@ -90,6 +90,7 @@ public import Incognita.P000.Structure
 public import Incognita.P000.SummableCosts
 public import Incognita.P000.Tools
 public import Incognita.P000.TwoBatchesTight
+public import Incognita.P000.TypicalValues
 public import Incognita.P000.UpperBound
 public import Incognita.P000.WaterLevel
 public import Incognita.P000.Witnesses
