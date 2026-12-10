@@ -56,6 +56,7 @@ public import Incognita.ForLML.InformationTheory.KullbackLeibler.Bernoulli
 public import Incognita.ForLML.InformationTheory.KullbackLeibler.Convex
 public import Incognita.ForLML.Online.Bandit.Algorithms.Regret.UCB
 public import Incognita.ForLML.Probability.HasCondDistrib
+public import Incognita.ForLML.Probability.SubGaussianMaximal
 public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
 public import Incognita.ForMathlib.MeasureTheory.Measure.WeakConvergence
@@ -104,6 +105,7 @@ public import Incognita.P001.LimitPoliciesCompact
 public import Incognita.P001.RiskContinuous
 public import Incognita.P001.RiskSemicontinuous
 public import Incognita.P001.ScreenCost
+public import Incognita.P001.ScreenDeviation
 public import Incognita.P001.ScreenSurvivors
 public import Incognita.P001.Staircase
 public import Incognita.P001.Translate
