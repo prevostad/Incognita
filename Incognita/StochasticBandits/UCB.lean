@@ -36,7 +36,9 @@ StochasticBandits: a learner is an LML `Algorithm Unit α ℝ`, its run on `ν` 
 * `isUniformlySuperFastConvergent_const`, `isUniformlyFastConvergent_const` (witnesses: the
   learner that always pulls `c`, on the instances where `c` is optimal);
   `IsUniformlySuperFastConvergent.isUniformlyFastConvergent` (known case: the inclusion of the
-  classes of [GMS19, Section 2]); `not_isUniformlyFastConvergent_const`,
+  classes of [GMS19, Section 2]); `IsUniformlyFastConvergent.isConsistent` (known case: with
+  finitely many arms, a uniformly fast convergent learner is consistent, so that LMLExplore's
+  Lai–Robbins bounds apply to it [GMS19, Theorem 1]); `not_isUniformlyFastConvergent_const`,
   `not_isUniformlySuperFastConvergent_const` (exclusions: the learner that always pulls `b`, on a
   class with an instance where `b` is suboptimal).
 * `isHoeffdingUCB_hoeffdingUCB` (witness); `hoeffdingIndex_eq_empMean'_add_ucbWidth'` and
@@ -196,6 +198,39 @@ lemma IsUniformlySuperFastConvergent.isConsistent [Finite α] [MeasurableSinglet
           exact h ν hν a h0 n hn
       _ = C / gap ν a * Real.log n := by
           field_simp
+
+/-- A uniformly fast convergent learner (with finitely many arms) is consistent: its expected
+regret is `∑_a Δ_a E[N_a(n)]`, and `E[N_a(n)] / n ^ p ≤ E[N_a(n)] / n ^ min p 1 → 0` for every
+suboptimal arm `a` and every `p > 0`. So LMLExplore's Lai–Robbins bounds
+(`eventually_mul_log_le_integral_pullCount_of_isConsistent`,
+`eventually_mul_log_le_integral_regret_of_isConsistent`) hold for uniformly fast convergent
+learners [GMS19, Theorem 1]. -/
+lemma IsUniformlyFastConvergent.isConsistent [Finite α] [MeasurableSingletonClass α]
+    {alg : Algorithm Unit α ℝ} {E : Set (Kernel α ℝ)} (h : IsUniformlyFastConvergent alg E) :
+    LMLExplore.Bandits.IsConsistent alg E := by
+  have : Fintype α := Fintype.ofFinite α
+  refine (LMLExplore.Bandits.isConsistent_def _ _).2 fun ν hν _ p hp ↦ ?_
+  set P := trajMeasure alg (Environment.bandit ν)
+  have hsum : (fun n : ℕ ↦ (∫ ω, regret ν IT.action n ω ∂P) / (n : ℝ) ^ p) =
+      fun n : ℕ ↦ ∑ a, gap ν a * ((∫ ω, (pullCount IT.action a n ω : ℝ) ∂P) / (n : ℝ) ^ p) := by
+    ext n
+    rw [integral_regret_eq_sum_gap_mul_integral_pullCount
+      (IT.isAlgEnvSeq_trajMeasure alg (Environment.bandit ν)).measurable_action, Finset.sum_div]
+    simp_rw [mul_div_assoc]
+  rw [hsum, ← Finset.sum_const_zero (s := (Finset.univ : Finset α)) (M := ℝ)]
+  refine tendsto_finsetSum _ fun a _ ↦ ?_
+  rcases (gap_nonneg (ν := ν) (a := a)).eq_or_lt with h0 | h0
+  · simp [← h0]
+  rw [← mul_zero (gap ν a)]
+  refine Tendsto.const_mul _ (tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (h ν hν a h0 (min p 1) (lt_min hp one_pos) (min_le_right _ _)) ?_ ?_)
+  · filter_upwards with n
+    exact div_nonneg (integral_nonneg fun _ ↦ Nat.cast_nonneg _) (by positivity)
+  · filter_upwards [eventually_ge_atTop 1] with n hn
+    have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+    exact div_le_div_of_nonneg_left (integral_nonneg fun _ ↦ Nat.cast_nonneg _)
+      (Real.rpow_pos_of_pos (by linarith) _)
+      (Real.rpow_le_rpow_of_exponent_le hn' (min_le_left _ _))
 
 /-- **Exclusion**: on a class that contains an instance where `b` is suboptimal, the learner that
 always pulls `b` is not uniformly super-fast convergent, with any constant. -/
