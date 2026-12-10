@@ -73,7 +73,8 @@
   (\url{https://github.com/prevostad/Incognita}) in interactive sessions started by the owner of the library, who
   contributed no result, and refereed by two AI agents. Version~2 (2026-12-01) corrects the attribution of version~1
   (2026-11-14), which named the owner as its author; the text and the mathematics are unchanged. Version~3 (2026-12-04) states the
-  two-armed bounds that rest on floating-point computations as numerical evidence (remarks) rather than as propositions.}}
+  two-armed bounds that rest on floating-point computations as numerical evidence (remarks) rather than as propositions. Version~4
+  (2026-12-09) adds the time $4S$ to the grid of the batched test-then-commit policy, so that its convergence lemma holds for every clock limit $S$.}}
 \date{2026-11-14}
 
 \begin{document}
@@ -4067,16 +4068,19 @@ $0.6319$ for $\varepsilon=0.02$, $0.01$, $0.005$, $0.0025$. These spectral value
 
 \begin{definition}[algorithm: $\kTC(b,S)$: test, then commit (continuous time); $\kTC_\delta(b,S)$: its batched version]\label{def:K2-tc}\dt{k:tc}
 \leavevmode\par\smallskip\noindent\fbox{\begin{minipage}{0.96\linewidth}\small
-\noindent\hspace*{0.0em}\parbox[t]{\dimexpr\linewidth-0.0em\relax}{\raggedright \textbf{Input:} level $b>0$, clock limit $S\in(0,\frac14]$; for $\kTC_\delta$, a batch length $\delta$ with $1/\delta\in\Nat$ and $4S/\delta\in\Nat$}\par
+\noindent\hspace*{0.0em}\parbox[t]{\dimexpr\linewidth-0.0em\relax}{\raggedright \textbf{Input:} level $b>0$, clock limit $S\in(0,\frac14]$; for $\kTC_\delta$, a batch length $\delta$ with $1/\delta\in\Nat$, and the decision times $\delta\Nat\cap[0,1]$ together with $4S$}\par
 \noindent\hspace*{0.0em}\parbox[t]{\dimexpr\linewidth-0.0em\relax}{\raggedright pull both arms at equal rates; at time $t$ the clock is $s:=\Id=t/4$ and the statistic is $\Ud_s=\big(Y_1(t/2)-Y_2(t/2)\big)/2$}\par
-\noindent\hspace*{0.0em}\parbox[t]{\dimexpr\linewidth-0.0em\relax}{\raggedright $\kH:=\inf\{s\le S:|\Ud_s|\ge b\}$ \quad (for $\kTC_\delta$: the infimum over the batch ends $s\in\frac\delta4\Nat$)}\par
+\noindent\hspace*{0.0em}\parbox[t]{\dimexpr\linewidth-0.0em\relax}{\raggedright $\kH:=\inf\{s\le S:|\Ud_s|\ge b\}$ \quad (for $\kTC_\delta$: the infimum over the batch ends $s\in\frac\delta4\Nat\cup\{S\}$)}\par
 \noindent\hspace*{0.0em}\parbox[t]{\dimexpr\linewidth-0.0em\relax}{\raggedright at clock $\kH\wedge S$ (time $4(\kH\wedge S)$), commit to arm $1$ if $\Ud\ge0$ and to arm $2$ otherwise, until $t=1$}\par
 \end{minipage}}
 \end{definition}
 
 
 \noindent With balanced sampling, $\tau_1=\tau_2=t/2$, so $\Id=t/4$ and $\Ud=(Y_1(t/2)-Y_2(t/2))/2$. By Lemma~\ref{lem:K2-gauss}(iii), $\Ud_s=2vs+B_s$ for a standard
-Brownian motion $B$, whatever the common mean. The policy $\kTC_\delta(b,S)$ is batched: batches of length $\delta$, proportions $\frac12$ during the test and $0$ or $1$ after it.
+Brownian motion $B$, whatever the common mean. The policy $\kTC_\delta(b,S)$ is batched (Definition~\ref{def:batched}): its decision times are the multiples of $\delta$ in $[0,1]$ and the time $4S$, so its batches
+have length $\delta$, except the two adjacent to $4S$ when $4S/\delta\notin\Nat$; the proportions are $\frac12$ during the test and $0$ or $1$ after it. The clock $S$
+is always a batch end, so the test stops at the clock $S$ at the latest, as in $\kTC(b,S)$. When $4S/\delta\in\Nat$, the time $4S$ is already a multiple of $\delta$
+and the batches all have length $\delta$; such $\delta$ exist only for a rational $S$, which is why the time $4S$ is added to the grid.
 
 \paragraph{Its risk.}\dt{k:rho}
 \begin{lemma}[risk of test-then-commit]\label{lem:K2-rho}
@@ -4124,23 +4128,23 @@ Hence $|\kr'(v)|=\big|2\E_v[T_w]+2v\frac d{dv}\E_v[T_w]\big|\le2+4v\sqrt S$.
 
 \begin{lemma}[batched versions]\label{lem:K2-conv}
 \uses{def:risk, def:K2-tc, def:batched}
-Let $b>0$, $S\in(0,\frac14]$ and $M>0$. Then $\sup_{|v|\le M}\big|\rk(\kTC_\delta(b,S),h)-\kr(v)\big|\to0$ as $\delta\to0$ along batch lengths with $1/\delta\in\Nat$
-and $4S/\delta\in\Nat$. Hence $\Vb([-M,M]^2)\le\sup_v\kr(v)$ for every $M$, and $\VK_2\le\sup_v\kr(v)$.
+Let $b>0$, $S\in(0,\frac14]$ and $M>0$. Then $\sup_{|v|\le M}\big|\rk(\kTC_\delta(b,S),h)-\kr(v)\big|\to0$ as $\delta\to0$ along the batch lengths with $1/\delta\in\Nat$
+(Definition~\ref{def:K2-tc}: the grid of $\kTC_\delta(b,S)$ contains the time $4S$). Hence $\Vb([-M,M]^2)\le\sup_v\kr(v)$ for every $M$, and $\VK_2\le\sup_v\kr(v)$.
 \end{lemma}
 \noindent\textit{Role.} It lets us evaluate the continuous-time policy $\kTC$, whose risk has the closed form of Lemma~\ref{lem:K2-series}.
 \begin{proof}
 \uses{lem:K2-lip, lem:K2-rho, prop:four, def:K2-tc, def:risk, def:batched}
 \textit{Step 1: pointwise convergence.} Couple both policies through the same Brownian motion, and let $\kH_\delta$ be the stopping clock of $\kTC_\delta$; then
-$\kH_\delta\ge\kH$. On $\{\kH<S\}$, for every $\eta>0$ there is almost surely an open interval of clocks in $(\kH,\kH+\eta)$ on which $|\Ud|>b$, because a Brownian motion
-with drift that hits a level crosses it immediately. This interval contains a batch end once $\delta$ is small, so $\kH_\delta\to\kH$ and
-$\Ud_{\kH_\delta}\to\Ud_{\kH}=\pm b$: the commitment is eventually the same. On $\{\kH>S\}$ both policies commit at $S$, a batch end, to the sign of $\Ud_S$; and
+$\kH_\delta\ge\kH$, since the batch ends are clocks in $[0,S]$. On $\{\kH<S\}$, for every $\eta\in(0,S-\kH)$ there is almost surely an open interval of clocks in $(\kH,\kH+\eta)$ on which $|\Ud|>b$, because a Brownian motion
+with drift that hits a level crosses it immediately. This interval contains a point of $\frac\delta4\Nat$, hence a batch end, once $\delta/4$ is less than its (positive) length, so $\kH_\delta\to\kH$ and
+$\Ud_{\kH_\delta}\to\Ud_{\kH}=\pm b$: the commitment is eventually the same. On $\{\kH>S\}$ both policies commit at $S$, which is a batch end for every $\delta$ (Definition~\ref{def:K2-tc}), to the sign of $\Ud_S$; and
 $\P(\kH=S)\le\P(|\Ud_S|=b)=0$, while $\P(\Ud_S=0)=0$ makes the commitment at $S$ almost surely unambiguous. The time on the worse arm is a bounded function of the commitment clock and of the commitment, continuous at these limits, so the risks
 converge for each $v$, by dominated convergence.
 
 \textit{Step 2: uniformity.} By Lemma~\ref{lem:K2-lip}, the functions $v\mapsto\rk(\kTC_\delta,h)$ are equi-Lipschitz on $[-M,M]$. Equi-Lipschitz functions that converge
 pointwise on a compact interval converge uniformly.
 
-\textit{Step 3: conclusion.} $\kTC_\delta$ is batched, and $h\in[-M,M]^2$ implies $|v|\le M$. Thus $\Vb([-M,M]^2)\le\sup_{|v|\le M}\rk(\kTC_\delta,h)$, which tends to
+\textit{Step 3: conclusion.} $\kTC_\delta$ is batched (its finitely many decision times are the multiples of $\delta$ in $[0,1]$ and $4S\le1$; Definition~\ref{def:batched}), and $h\in[-M,M]^2$ implies $|v|\le M$. Thus $\Vb([-M,M]^2)\le\sup_{|v|\le M}\rk(\kTC_\delta,h)$, which tends to
 $\sup_{|v|\le M}\kr(v)\le\sup_v\kr(v)$. Letting $M\to\infty$, Proposition~\ref{prop:four}(b) gives $\VK_2\le\sup_v\kr(v)$.
 \end{proof}
 

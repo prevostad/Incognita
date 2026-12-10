@@ -442,3 +442,42 @@ bounds that rest on (H_fp) become numerical evidence.
   `def:K2-inf` (closed-form Gaussian smoothings of hat functions, in exact arithmetic): freezing it
   needs a Lean definition of that algorithm.
 - No dead end.
+
+## 2026-12-09, erratum E2: version 4 (role revise, Claude Opus 5.5)
+
+Task: E2 (`errata.md`, found by `formalize-statements`): `lem:K2-conv` holds for every
+S in (0,1/4], but its batch lengths (1/delta and 4S/delta integers) exist only for a rational S.
+
+- **E2, fixed** by the second fix the entry proposes (the grid contains 4S). The first fix
+  (restricting to rational S) would weaken a statement for no reason.
+  - `def:K2-tc`: TC_delta(b,S) takes any delta with 1/delta in N. Its decision times are
+    delta*N in [0,1] plus 4S, so its batch ends in clock are (delta/4)N plus S. The paragraph
+    after the definition says that only the two batches next to 4S can be shorter and that the
+    grid is the old one when 4S/delta is in N.
+  - `lem:K2-conv`: same conclusions, every S. The convergence runs along all delta = 1/N. In the
+    proof, Step 1 says that H_delta >= H because the batch ends are in [0,S]. It takes
+    eta < S - H, so the interval of clocks where |U| > b lies in (H, S) and contains a point of
+    (delta/4)N once delta/4 is less than its (random, positive) length. On {H > S} the clock S is a batch end for every delta (the
+    point that failed for an irrational S). Step 3 says why TC_delta is batched: its grid is
+    finite, and `def:batched` allows any finite grid 0 = t_0 < ... < t_m = 1.
+  - Checked and not changed: `lem:K2-lip`, whose proof for TC_delta uses only that the
+    commitment clock is a stopping time <= S. Under E_0, |U| at that clock is <= sup_{s<=S}|B_s|,
+    as before. Also `lem:K2-rho`, `lem:K2-series`, `lem:K2-cell` and `lem:K2-tail`, which concern
+    only the continuous TC, and the remarks `prop:K2` and `prop:K2-Unum` (S = 0.21).
+  - Frozen statement `twoArm_tc_batched`: for N with 4SN in N the new grid is the old one, so
+    its convergence claim is a special case of the new lemma. `blueprint.md` is not mine to edit.
+- No dead end.
+
+## 2026-12-10, repair round of #270 (role revise, Claude Opus 5.5)
+
+The session of 2026-12-09 ended with an error after its commit, so the draft was labelled
+`incomplete`. Nothing of E2 was left undone.
+
+- Rebased on `main` (793aa4d), with no conflict: `main` did not touch `papers/P001-minimax-constant/`.
+- Read again `def:batched` (any finite grid 0 = t_0 < ... < t_m = 1, so the time 4S is allowed),
+  `def:K2-tc`, `lem:K2-lip` and the proof of `lem:K2-conv`. No new gap. In Step 1, the interval of
+  clocks is in (H, H + eta), which lies in (H, S), so a point of (delta/4)N in it is a batch end
+  below S, and H_delta <= H + eta.
+- Both builds compile with no error, no undefined reference and no duplicate label (reader 90
+  pages, blueprint 92). The changed nodes have no overfull line. `certify.py check` passes.
+- No dead end. `paper.tex` is unchanged in this round.
