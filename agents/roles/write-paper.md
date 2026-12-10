@@ -31,34 +31,44 @@ results), and leave precise open questions for the next papers.
 
 ## Choose the item
 
-What counts is a strong mathematical result: the library is judged by what its papers change in the
-literature, not by their number (owner, 2026-12-10). You are not the last session on this work: a
-session stopped at its deadline leaves its commits in a draft labelled `incomplete`, continued from
-your notebook as long as it progresses, with no limit on the rounds (AGENTS.md §3). The deadline in
-task.md says when your session stops, not when the work must be finished.
-
 The script names in task.md (Situation) the items you may take, drawn as in AGENTS.md §4.1: `F0`
-alone, or the free items of one class, D or C. Choose one of them yourself; there is no order among
-them. A named item you find already answered (known, or implied by a paper of the library) is not
-taken: say why under Not done (with an `Ask-owner:` line for a direction) and choose another named
-item. If none can be taken, commit nothing and say why for each.
+alone, or the free items of one class, D or C. A named item you find already answered (known, or
+implied by a paper of the library) is not taken: say why under Not done (with an `Ask-owner:` line
+for a direction) and choose another named item. If none can be taken, commit nothing and say why
+for each.
 
-**Before you choose**, for a D or C class, write in `notebook/NOTEBOOK.md`, for each named item
-rated `high` or named in the roadmap's "What would be an important result", the strongest statement
-you would aim at and your first attack on it: the idea of the proof, the tools it needs, the step
-where you expect it to resist. Take one of these items, unless the notebook gives a mathematical
-reason against each: answered (as above), or your attack shows a step out of reach of the library
-and of the known techniques (say which step and why). The time of your session is never a reason.
-If no named item is such, choose freely.
+For a D or C class, what counts is a strong mathematical result: the library is judged by what its
+papers change in the literature, not by their number (owner, 2026-12-10). You are not the last
+session on this work: a session stopped at its deadline leaves its commits in a draft labelled
+`incomplete`, and a later session continues it from your notebook, with no limit on the rounds, as
+long as each round proves a new result in `paper.tex` (AGENTS.md §3: a round that adds only notes
+counts as no progress, and three in a row set the draft aside). The deadline in task.md says when
+your session stops, not when the work must be finished: the time of your session is never a reason
+to choose an item or to narrow its statement.
+
+**Before you choose** (D or C), list in `notebook/NOTEBOOK.md` the named items rated `high` and
+those the roadmap's "What would be an important result" names by their id (a range such as
+D21–D31 names each item in it; a sub-item such as D4b names D4; a sentence that names no id names
+nothing). If there are more than four, keep the four whose full answer would change the literature
+most, with one line each saying why. For each, write the strongest statement you would aim at and
+your first attack: the idea of the proof, the tools it needs, the step where you expect it to
+resist. Take one of them. You may set one aside only if it is answered (as above), or if no part of
+it that a paper could declare is within reach (a special case, one side of a bound, a
+counterexample to a natural conjecture on it): name the step that blocks every such part, and why.
+These are not reasons: the item is open or hard, a known method fails on it, or the time of your
+session. If no named item is rated `high` or named as important, choose the one whose answer would
+be strongest, by the same rule.
 
 Then write in the notebook why you chose this item and, for a D or C item, the theorem you aim at,
 precisely, and what it would change in the literature (no score: owner, 2026-11-25). Take the
 results accepted since the item was posed into account.
 
-Attack the strong statement first. If the full answer resists, a paper may answer a part of it, said
-exactly (which part, what is missing), rated for what it proves; do not fall back on an easier part
-while your attack on the strong statement still progresses. Commit your notebook (attempts, dead
-ends) as you go: a later attempt starts from it.
+Once you have taken an item, you keep it. Attack the strong statement first, and do not narrow it
+while the attack progresses. If the full answer resists, a declared part of it is the paper, said
+exactly (which part, what is missing: its Scope remark and `DOSSIER.md`), rated for what it proves.
+Commit as you go: what is not committed when the session is stopped is lost, and a later attempt
+starts from your notebook (attempts, dead ends). Each time you prove a result, put it in
+`paper.tex` with its label.
 
 ## Research (most of your time)
 
@@ -76,9 +86,8 @@ ends) as you go: a later attempt starts from it.
   algorithms, figures as PDF from a committed script, at most about thirty minutes of runs). Lean drafts:
   `Exploration/<prefix>/` (`sorry` allowed; run `lake exe mk_all --lib Exploration` and
   `scripts/build.sh Exploration` if you add any).
-- Aim at one clean main result, preferably what the roadmap's "What would be an important result"
-  asks for. A negative result or a counterexample is welcome. A weaker variant is acceptable if the
-  paper says exactly what is missing (its Scope remark, and `DOSSIER.md`).
+- Aim at one clean main result on the item you took (Choose the item). A negative result or a
+  counterexample is welcome.
 - **Build on the library.** Use the results of accepted papers rather than reproving them: each one
   you use is a cited node `cite:INC-P<nnn>-<label>` equivalent to that paper's node (in your
   notation, after a line giving the renaming), cited as `\cite[Theorem~2]{INC-P<nnn>}`, and listed

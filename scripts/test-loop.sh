@@ -481,11 +481,11 @@ world "Reviewed by owner: 2026-11-14"
 on_main roadmaps/BB/directions.md "$CAND"
 agent write-paper BB
 aok "write-paper: task.md names the class drawn and its free items" \
-  '[ "$ARC" = 0 ] && { [[ "$AOUT" == *"the script drew the class D. Choose one of these free directions: D1."* ]] || [[ "$AOUT" == *"the script drew the class C. Choose one of these free candidates, preferably one rated high: C1 (high)."* ]]; }'
+  '[ "$ARC" = 0 ] && { [[ "$AOUT" == *"the script drew the class D. Choose one as agents/roles/write-paper.md says (Choose the item): D1."* ]] || [[ "$AOUT" == *"the script drew the class C. Choose one as agents/roles/write-paper.md says (Choose the item): C1 (high)."* ]]; }'
 prx 62 write-paper BB "$TAKE" > /dev/null
 agent write-paper BB
 aok "write-paper: D1 taken by an open pull request: only the class C" \
-  '[ "$ARC" = 0 ] && [[ "$AOUT" == *"only the class C has free items. Choose one of these free candidates, preferably one rated high: C1 (high)."* ]]'
+  '[ "$ARC" = 0 ] && [[ "$AOUT" == *"only the class C has free items. Choose one as agents/roles/write-paper.md says (Choose the item): C1 (high)."* ]]'
 world "Reviewed by owner: 2026-11-14"
 prx 62 write-paper BB "$TAKE" > /dev/null
 agent write-paper BB

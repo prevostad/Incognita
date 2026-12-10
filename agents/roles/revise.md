@@ -8,8 +8,11 @@ You **revise a paper** of the Incognita repository. Five situations (task.md say
   as it is on `main`: answer the reports by changes of presentation only.
 - **Repair** (a fix round, not a revision round): an open paper pull request whose build failed
   (checks "Build and check" or "Compile papers": `ci-log.txt`), that conflicts with `main`, or a
-  draft labelled `incomplete` (an earlier session stopped before the end: finish the paper as
-  `agents/roles/write-paper.md` says, from its notebook and its commits). You work on its branch.
+  draft labelled `incomplete` (an earlier session stopped before the end: continue the attack
+  recorded in its notebook on the statement it aims at, as `agents/roles/write-paper.md` says,
+  Choose the item; the deadline in task.md stops your session, not the work, and you do not narrow
+  the statement while the attack progresses; each time you prove a result, put it in `paper.tex`
+  with its label and update the `Progress:` line of the summary at once). You work on its branch.
   For a new paper, end the summary with `Progress: <label>` (the `\label` of a theorem,
   proposition, lemma or corollary newly proved in this round, new in `paper.tex`; a label that is
   only in the notebook does not count) or `No progress: <why>`:
