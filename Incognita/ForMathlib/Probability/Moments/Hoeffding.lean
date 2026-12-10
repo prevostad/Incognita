@@ -173,4 +173,60 @@ lemma measure_exists_ge_abs_div_sub_gt_le (hind : iIndepFun Z P)
   have := inv_pos.mpr h1q
   gcongr
 
+/-- **Hoeffding's inequality, uniformly in the number of terms** [INC-P000, proof of Lemma
+`lem:typ`]: for independent `Z_i ∈ [a, b]` (`a < b`) of common mean `m`, `ε > 0` and `c ≥ 0`,
+`P(∃ n, S_n > n (m + ε) + c) ≤ e^(-4εc/(b - a)²) / (1 - e^(-2ε²/(b - a)²))`. A union bound over
+`n` of `measureReal_add_le_sum_range_le_of_mem_Icc` at `y = n ε + c`, with
+`(n ε + c)² ≥ n² ε² + 2 n ε c`, and a geometric series. -/
+lemma measure_exists_mul_add_lt_sum_range_le (hind : iIndepFun Z P)
+    (hm : ∀ i, AEMeasurable (Z i) P) {a b : ℝ} (hab : a < b)
+    (hb : ∀ i, ∀ᵐ ω ∂P, Z i ω ∈ Set.Icc a b) (hmean : ∀ i, P[Z i] = m) {ε c : ℝ} (hε : 0 < ε)
+    (hc : 0 ≤ c) :
+    P {ω | ∃ n : ℕ, n * (m + ε) + c < ∑ i ∈ range n, Z i ω} ≤
+      ENNReal.ofReal (exp (-4 * ε * c / (b - a) ^ 2) / (1 - exp (-2 * ε ^ 2 / (b - a) ^ 2))) := by
+  set D := b - a with hD
+  have hD0 : 0 < D ^ 2 := by have : 0 < D := sub_pos.mpr hab; positivity
+  set q := exp (-2 * ε ^ 2 / D ^ 2) with hq
+  set e := exp (-4 * ε * c / D ^ 2) with he
+  have hq0 : 0 < q := Real.exp_pos _
+  have hq1 : q < 1 := Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (by nlinarith) hD0)
+  have hset : {ω | ∃ n : ℕ, n * (m + ε) + c < ∑ i ∈ range n, Z i ω} =
+      ⋃ n : ℕ, {ω | n * (m + ε) + c < ∑ i ∈ range n, Z i ω} := by
+    ext ω
+    simp
+  rw [hset]
+  refine (measure_iUnion_le _).trans ?_
+  have hterm : ∀ n : ℕ, P {ω | n * (m + ε) + c < ∑ i ∈ range n, Z i ω} ≤
+      ENNReal.ofReal (e * q ^ n) := fun n ↦ by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · have : {ω | ((0 : ℕ) : ℝ) * (m + ε) + c < ∑ i ∈ range 0, Z i ω} = ∅ := by
+        ext ω
+        simp only [Nat.cast_zero, zero_mul, zero_add, Finset.range_zero, Finset.sum_empty,
+          Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]
+        exact hc
+      rw [this, measure_empty]
+      exact zero_le
+    have hsub : {ω | n * (m + ε) + c < ∑ i ∈ range n, Z i ω} ⊆
+        {ω | n * m + (n * ε + c) ≤ ∑ i ∈ range n, Z i ω} := fun ω hω ↦ by
+      simp only [Set.mem_ofPred_eq] at hω ⊢
+      linarith
+    refine (measure_mono hsub).trans ?_
+    rw [← ofReal_measureReal]
+    refine ENNReal.ofReal_le_ofReal ((measureReal_add_le_sum_range_le_of_mem_Icc hind hm hb hmean n
+      (by positivity)).trans ?_)
+    rw [he, hq, ← Real.exp_natCast_mul, ← Real.exp_add, Real.exp_le_exp]
+    have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+    have key : -2 * (n * ε + c) ^ 2 / (n * D ^ 2) =
+        -4 * ε * c / D ^ 2 + n * (-2 * ε ^ 2 / D ^ 2) - 2 * c ^ 2 / (n * D ^ 2) := by
+      field_simp
+      ring
+    rw [key]
+    have : 0 ≤ 2 * c ^ 2 / (n * D ^ 2) := by positivity
+    linarith
+  have hsum : Summable fun n : ℕ ↦ e * q ^ n :=
+    (summable_geometric_of_lt_one hq0.le hq1).mul_left _
+  refine (tsum_le_tsum hterm).trans_eq ?_
+  rw [← ENNReal.ofReal_tsum_of_nonneg (fun n ↦ by positivity) hsum, tsum_mul_left,
+    tsum_geometric_of_lt_one hq0.le hq1, div_eq_mul_inv]
+
 end Incognita
