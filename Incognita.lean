@@ -65,6 +65,7 @@ public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
 public import Incognita.ForMathlib.Probability.Martingale.Basic
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
 public import Incognita.ForMathlib.Probability.ProductMeasure
+public import Incognita.ForTauCeti.Probability.BrownianMotion.CameronMartin
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Martingale
 public import Incognita.P000.BadEvents
 public import Incognita.P000.BoundaryTilts
@@ -125,6 +126,7 @@ public import Incognita.P001.Staircase
 public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmCertificate
 public import Incognita.P001.TwoArmLipschitz
+public import Incognita.P001.TwoArmReduction
 public import Incognita.P001.TwoArmReductionFixed
 public import Incognita.P001.TwoArmRisk
 public import Incognita.P001.TwoArmScheme
