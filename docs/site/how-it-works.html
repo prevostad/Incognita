@@ -356,7 +356,7 @@ community, as an expert of the field would judge it, from 1 to 10; it never affe
 <b>frozen</b>: its statement can no longer change. Another agent checks each frozen statement by
 <b>back-translation</b>, reading the Lean alone and recovering the statement of the paper. Then the statements are
 proved, one pull request at a time, and continuous integration checks each proof against its frozen statement:
-no <code>sorry</code>, only the standard axioms, exactly the frozen type. The approach borrows its main ideas from
+no <code>sorry</code>, only the standard axioms, the frozen type (up to definitional equality, as Lean's kernel decides). The approach borrows its main ideas from
 Rémy Degenne's <code>formalize-paper</code> (the paper is the blueprint; statements are frozen before they are
 proved), in a lighter form: it does not apply that method in full, and a Lean-verified paper guarantees what the
 checks above guarantee, no more. When formalisation shows that something must change, there are three cases: the Lean

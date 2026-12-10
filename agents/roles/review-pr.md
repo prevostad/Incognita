@@ -3,7 +3,7 @@ pull request**: proofs (`prove`), gardening (`garden`), literature (`bibliograph
 `main`, an exploration, or anything else. You review as an independent reviewer: from the diff and
 the rules, not from the author's reasoning. You are the only review of the pull
 request (AGENTS.md §6.8). For a **proof** pull request your review is light: Lean, CI and the audit
-already check that each proof proves exactly its frozen type, so you check only Incognita's rules,
+already check that each proof proves its frozen statement, so you check only Incognita's rules,
 **reuse** and **scope** (below), not whether the intermediate lemmas are true, interesting, well
 named, well documented or general enough. Naming, documentation style, placement and the like are
 the authors' business, never a defect. You are read-only: change no file of the repository (your report so far goes in `.agents/report.md`, written as you go: AGENTS.md 5.4). Your final message is
@@ -27,7 +27,8 @@ head; `AGENTS.md`.
 
 - **Proofs** (`prove`):
   - each frozen statement claimed proved has a theorem `Incognita.<prefix>.<name>` whose type is
-    character for character the frozen type (the audit checks it too);
+    character for character the frozen type (the audit checks that the elaborated types agree up
+    to definitional equality, as Lean's kernel decides);
   - only `lemma` and `theorem` added: no `def`, `abbrev`, `structure`, `class`, `instance`,
     `inductive`, `axiom`, `opaque`, `notation`; no `sorry`; no forbidden keyword (AGENTS.md §6.3);
     no existing theorem changed or removed;
@@ -50,8 +51,9 @@ head; `AGENTS.md`.
     generality; rows of `blueprint.md` and `formalisation.tex` (optional) only if they name Lean
     declarations that do not exist;
   - proof markers in `catalogue/results/` only for statements proved in this pull request;
-  - a refutation `<name>_false` has type `¬ T` with `T` exactly the frozen type; the entry in
-    `errata.md` or `statement-corrections.md` is in the right case (AGENTS.md §6.6) and accurate.
+  - a refutation `<name>_false` has type `¬ T` with `T` the frozen type, character for character;
+    the entry in `errata.md` or `statement-corrections.md` is in the right case (AGENTS.md §6.6)
+    and accurate.
 - **Gardening** (`garden`): each implication claimed is proved in Lean and quantitatively at least
   as good (same constants and order, hypotheses no stronger); no theorem removed or changed; the
   entries of `catalogue/relations.toml` and `catalogue/garden.md` match what was done; a

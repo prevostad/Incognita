@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Canaries of the audit (scripts/Audit.lean). In a temporary copy of the repository, a correct
 # example (a definition, three frozen statements: one proved, one refuted, one open, their locks
-# and proof markers) must pass `lake exe audit --check` with the expected statuses, and each
-# scenario breaking one rule must make the audit fail with the expected message. The repository
+# and proof markers) must pass `lake exe audit --check` with the expected statuses, each
+# scenario breaking one rule must make the audit fail with the expected message, and a proof whose
+# type is the frozen type up to definitional unfolding must pass (defeq_type). The repository
 # itself is never modified: the copy shares only `.lake/packages` (read) and starts from a copy of
 # `.lake/build`.
 #
@@ -250,9 +251,20 @@ custom_axiom() {
     "says Incognita.Statements.P999.double_even is proved, but it is open"
 }
 
+# `k + k` and `2 * k` are equal for every `k`, but not definitionally (`Nat.mul` and `Nat.add` are
+# stuck on the variable `k`): the kernel's `isDefEq` says no.
 wrong_type() {
   proofs '⟨n, by unfold Incognita.Canary.double; omega⟩' '∃ k, Incognita.Canary.double n = k + k'
   expect "proofs: Incognita.P999.double_even does not prove Incognita.Statements.P999.double_even: its type differs from the frozen type"
+}
+
+# Must pass: the proof's type is the frozen type with `double n` unfolded to `n + n`, a different
+# term but definitionally the same type, so the kernel accepts it (owner, 2026-12-10, piste 50).
+defeq_type() {
+  proofs '⟨n, by omega⟩' '∃ k, n + n = 2 * k'
+  grep -qF 'theorem double_even (n : Nat) : ∃ k, n + n = 2 * k :=' Incognita/Canary/Proofs.lean ||
+    die "defeq_type: the proof was not written as expected"
+  expect_pass
 }
 
 statement_uses_statements() {
@@ -387,8 +399,9 @@ EOF
 
 all=(sorry_proof changed_definition def_in_statements proof_in_statements removed_proof
   removed_refutation missing_lock orphan_lock edited_lock changed_statement custom_axiom
-  wrong_type statement_uses_statements unknown_marker unsafe_library library_imports_statements
-  library_in_statements_namespace unchecked_declaration refresh_new_locks)
+  wrong_type defeq_type statement_uses_statements unknown_marker unsafe_library
+  library_imports_statements library_in_statements_namespace unchecked_declaration
+  refresh_new_locks)
 
 failures=0
 current=""
@@ -413,6 +426,23 @@ expect() {
   reset
 }
 
+# expect_pass: the audit passes, with the statuses of the correct example (double_even proved).
+expect_pass() {
+  if ! audit --check; then
+    echo "FAIL $current: the audit failed"
+    tail -n 30 "$out"
+    failures=$((failures + 1))
+  elif ! lake exe audit --status > "$out" 2> "$work/err" ||
+      ! diff -q "$work/expected" "$out" > /dev/null; then
+    echo "FAIL $current: unexpected --status output"
+    cat "$out" "$work/err"
+    failures=$((failures + 1))
+  else
+    echo "ok   $current"
+  fi
+  reset
+}
+
 scenarios=("$@")
 [ ${#scenarios[@]} = 0 ] && scenarios=("${all[@]}")
 for s in "${scenarios[@]}"; do
@@ -421,7 +451,7 @@ for s in "${scenarios[@]}"; do
 done
 
 if [ "$failures" = 0 ]; then
-  echo "canaries: the audit passes the correct example and fails all ${#scenarios[@]} scenarios"
+  echo "canaries: the correct example and all ${#scenarios[@]} scenarios behave as expected"
 else
   echo "canaries: $failures of ${#scenarios[@]} scenarios misbehave" >&2
   exit 1

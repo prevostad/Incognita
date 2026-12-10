@@ -34,8 +34,11 @@ generates (`match_n`, `_proof_n`, equation lemmas…).
   `Incognita.<P>.<name>_false` of type `¬ T`, where `T` is the frozen type.
 * Otherwise it is **open**.
 
-"The same type" means `Expr` equality (alpha-equivalence), or, failing that, the same canonical
-serialisation (below), which also ignores metadata.
+"The same type" means definitionally equal as Lean's kernel decides (`Lean.Kernel.isDefEq`, owner,
+2026-12-10, piste 50): `Expr` equality (alpha-equivalence) or the same canonical serialisation
+(below, which also ignores metadata) are the fast paths; otherwise the kernel compares the two
+types. A proof whose type is definitionally the frozen type is a proof of the frozen statement: the
+kernel would accept it at the frozen type (see `sameType`).
 
 ## Locks
 
@@ -646,11 +649,30 @@ def Verdict.toString : Verdict → String
   | .proved => "proved"
   | .refuted => "refuted"
 
-/-- Are two types the same: alpha-equivalent, or with the same canonical serialisation? -/
-def sameType (a b : Expr) : Bool :=
-  a == b || match serExpr a, serExpr b with
-    | .ok x, .ok y => x == y
-    | _, _ => false
+/-- Are two closed types the same, as Lean's kernel decides? Fast paths: equal `Expr`s
+(alpha-equivalence), or the same canonical serialisation (which also ignores metadata). Otherwise
+the kernel's definitional equality `Lean.Kernel.isDefEq` in `env`, with an empty local context; a
+kernel exception counts as "not the same".
+
+Definitional, not syntactic, equality (owner, 2026-12-10, piste 50): since Lean v4.37 and its
+Mathlib, a `⨆` in `ℝ≥0∞` elaborates in a frozen statement (whose module imports less) with the
+`SupSet` instance `ConditionallyCompletePartialOrderSup.toSupSet`, and in the library's proof
+through `CompleteLattice.toCompletePartialOrder`: the same instance once unfolded, not the same
+term, and proofs needed `attribute [-instance] … in`, which proof pull requests may not add.
+
+Soundness: `a` is the type of the theorem `t` (with the frozen statement's universe parameters,
+checked before), `b` the frozen type. The kernel infers exactly `a` for the constant `t`, and checks
+a theorem `T : b := t` by asking `isDefEq a b`: when it answers yes, the kernel would accept `t` as
+a proof of the frozen statement itself. The lock of the frozen statement, hence what it says, does
+not change. -/
+def sameType (env : Environment) (a b : Expr) : Bool :=
+  a == b ||
+    (match serExpr a, serExpr b with
+      | .ok x, .ok y => x == y
+      | _, _ => false) ||
+    match Kernel.isDefEq env {} a b with
+      | .ok r => r
+      | .error _ => false
 
 /-- Check that `target` is a valid proof of `expected` (with universe parameters `lps`): `none` if
 it does not exist, `some (.ok ())` if it is valid, `some (.error why)` otherwise. -/
@@ -663,7 +685,7 @@ def checkProof (env : Environment) (badAxiom : Name → Bool) (target : Name) (l
   let .thmInfo _ := ci | return .error s!"it is a {kindName ci}, not a theorem"
   if ci.levelParams != lps then
     return .error s!"its universe parameters {ci.levelParams} differ from {lps}"
-  if !sameType ci.type expected then
+  if !sameType env ci.type expected then
     return .error "its type differs from the frozen type"
   if badAxiom target then
     return .error s!"it depends on non-standard axioms {badAxiomsOf env target}"
