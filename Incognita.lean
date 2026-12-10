@@ -78,6 +78,8 @@ public import Incognita.P000.InfoModel
 public import Incognita.P000.KInf
 public import Incognita.P000.Leader
 public import Incognita.P000.LowerBound
+public import Incognita.P000.OptWellSampled
+public import Incognita.P000.PullsXOne
 public import Incognita.P000.Ranks
 public import Incognita.P000.Run
 public import Incognita.P000.Stacks

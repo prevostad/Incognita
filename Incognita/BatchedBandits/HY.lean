@@ -648,6 +648,19 @@ lemma t_le_imedEnd {θ : ℕ → ℝ} {ℓ : ℕ} (hθ : 0 ≤ θ ℓ) : g.t ℓ
     _ ≤ (g.t ℓ : ℝ) ^ (1 + θ ℓ) :=
       Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hpos) (by linarith)
 
+/-- For the default exponents (`ϑ_ℓ ≤ 1`, so `s_ℓ ≤ t_ℓ²`), `log s_ℓ ≤ 2 L_ℓ` for `ℓ ≥ 1`. -/
+lemma log_imedEnd_hyTheta_le {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
+    Real.log (g.imedEnd g.hyTheta ℓ) ≤ 2 * g.logEnd ℓ := by
+  have ht1 : (1 : ℝ) ≤ g.t ℓ := by have := g.two_le_t hℓ; exact_mod_cast (show 1 ≤ g.t ℓ by omega)
+  have ht0 : (0 : ℝ) < g.t ℓ := by linarith
+  have hs0 : (0 : ℝ) < g.imedEnd g.hyTheta ℓ :=
+    lt_of_lt_of_le ht0 (by exact_mod_cast g.t_le_imedEnd (g.hyTheta_mem ℓ).1.le)
+  calc Real.log (g.imedEnd g.hyTheta ℓ)
+      ≤ Real.log ((g.t ℓ : ℝ) ^ (2 : ℝ)) := Real.log_le_log hs0 ((Nat.floor_le
+        (Real.rpow_nonneg ht0.le _)).trans (Real.rpow_le_rpow_of_exponent_le ht1
+          (by linarith [(g.hyTheta_mem ℓ).2])))
+    _ = 2 * g.logEnd ℓ := by rw [Real.log_rpow ht0]; rfl
+
 /-- **Known case**: while `L_ℓ ≤ 1` the default parameters are `ω = 1`, `γ = 1/2`. -/
 lemma hyOmega_hyGamma_of_logEnd_le_one {ℓ : ℕ} (h : g.logEnd ℓ ≤ 1) :
     g.hyOmega ℓ = 1 ∧ g.hyGamma ℓ = 1 / 2 := by
