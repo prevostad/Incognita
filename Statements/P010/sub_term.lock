@@ -1,0 +1,34 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P010.sub_term
+sha256 9c6e0bb265ff8e540676886e738ab8693d8d09c41ccbf659489cf5f39670dba0
+constant def Incognita.BatchedBandits.firstArgmax
+constant theorem Incognita.BatchedBandits.isSome_argmax_ofFn
+constant def Incognita.BatchedBandits.ucbIndex
+constant def Incognita.TransferBandits.Source
+constant inductive Incognita.TransferBandits.TransferAlgorithm
+constant def Incognita.TransferBandits.bcucbArm
+constant def Incognita.TransferBandits.bcucbBlock
+constant def Incognita.TransferBandits.bcucbIndex
+constant def Incognita.TransferBandits.bcucbMargin
+constant def Incognita.TransferBandits.bestMean
+constant def Incognita.TransferBandits.blockMean
+constant def Incognita.TransferBandits.meanBand
+constant theorem Incognita.TransferBandits.measurable_bcucbArm
+constant def Incognita.TransferBandits.onlineCount
+constant def Incognita.TransferBandits.onlineKernel
+constant def Incognita.TransferBandits.pairsHist
+constant def Incognita.TransferBandits.stepKernel
+constant def Incognita.TransferBandits.subTerm
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.BatchedBandits.ucbIndex._proof_1
+constant theorem Incognita.Statements.P010.sub_term
+constant def Incognita.TransferBandits.TransferAlgorithm.bcucb
+constant constructor Incognita.TransferBandits.TransferAlgorithm.mk
+constant def Incognita.TransferBandits.TransferAlgorithm.policy
+constant theorem Incognita.TransferBandits.bcucbMargin._proof_1
+constant def Incognita.TransferBandits.onlineKernel._f
+constant def Incognita.TransferBandits.onlineKernel.match_1
+constant theorem Incognita.TransferBandits.onlineTerm._proof_1
+constant theorem Incognita.TransferBandits.stepKernel._proof_1
+constant theorem Incognita.TransferBandits.TransferAlgorithm.bcucb._proof_1

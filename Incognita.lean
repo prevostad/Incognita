@@ -202,6 +202,7 @@ public import Incognita.P008.KnownCases
 public import Incognita.P008.LowerBound
 public import Incognita.P008.PositivePart
 public import Incognita.P008.Witnesses
+public import Incognita.P010.Witnesses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
 public import Incognita.StochasticBandits.IMED
@@ -225,6 +226,7 @@ public import Incognita.StochasticBandits.TwoArmPolicies
 public import Incognita.StochasticBandits.TwoArmScheme
 public import Incognita.StochasticBandits.TwoArmTest
 public import Incognita.StochasticBandits.UCB
+public import Incognita.TransferBandits.BlockCappedUCB
 public import Incognita.TransferBandits.Checks
 public import Incognita.TransferBandits.Consistency
 public import Incognita.TransferBandits.DriftSets
@@ -258,6 +260,7 @@ public import Incognita.TransferBandits.PriorGame
 public import Incognita.TransferBandits.Relations
 public import Incognita.TransferBandits.Setting
 public import Incognita.TransferBandits.SizeRules
+public import Incognita.TransferBandits.SourceClasses
 public import Incognita.TransferBandits.SourceKL
 public import Incognita.TransferBandits.SourceLaw
 public import Incognita.TransferBandits.Wald

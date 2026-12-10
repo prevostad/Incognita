@@ -301,3 +301,12 @@ public import Statements.P008.pos_part_sub
 public import Statements.P008.source_lower_bound_gt
 public import Statements.P008.source_lower_bound_le
 public import Statements.P008.window_alternative
+public import Statements.P010.bcucb_fixed_sizes
+public import Statements.P010.cap_term
+public import Statements.P010.classes_nested
+public import Statements.P010.decomposition
+public import Statements.P010.online_term
+public import Statements.P010.separation
+public import Statements.P010.stack_model
+public import Statements.P010.sub_term
+public import Statements.P010.subpolynomial_sizes

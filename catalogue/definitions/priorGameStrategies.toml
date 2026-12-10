@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.priorGameStrategies"
+module = "Incognita.TransferBandits.SourceClasses"
+roadmap = "TransferBandits"
+paper = "P010-deterministic-vs-adaptive-sources"
+label = "def:classes"
+meaning = "The strategies of prior bandit games: at every horizon T, the size rule is the vector of counts of a prior bandit game g T over T'(T) rounds (the class C^game_L)."
+conventions = "Games and numbers of rounds may depend on T; PriorStrategy.counts of P003 (rounds from 0)."
+source = "[INC-P010, def:classes]"
+
+[checks]
+witness = ["Incognita.TransferBandits.priorCounts_mem_priorGameStrategies"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P010.classes_nested_satisfiable", "Incognita.P010.separation_satisfiable"]

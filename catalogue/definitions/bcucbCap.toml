@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.bcucbCap"
+module = "Incognita.TransferBandits.BlockCappedUCB"
+roadmap = "TransferBandits"
+paper = "P010-deterministic-vs-adaptive-sources"
+label = "def:bcucb"
+meaning = "The cap Gamma_k(t) of BC-UCB: beta_k(t) + L_k + w if n_k >= b_t, and +infinity otherwise."
+conventions = "Values in EReal (top when n_k < b_t)."
+source = "[INC-P010, def:bcucb]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.coe_bcucbIndex"]
+exclusion = []
+non_vacuity = ["Incognita.P010.cap_term_satisfiable", "Incognita.P010.decomposition_satisfiable"]

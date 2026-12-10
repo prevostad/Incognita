@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.bcucbArm"
+module = "Incognita.TransferBandits.BlockCappedUCB"
+roadmap = "TransferBandits"
+paper = "P010-deterministic-vs-adaptive-sources"
+label = "def:bcucb"
+meaning = "The arm of BC-UCB at the round t: c_{t+1} = e t if t < K, and otherwise the first maximiser of U_k(t) in the order c_1, ..., c_K (min argmax)."
+conventions = "Rounds from 0 (the paper's round t + 1 is the round t); arms enumerated by e : Fin K = alpha."
+source = "[INC-P010, def:bcucb]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P010.terms_satisfiable"]

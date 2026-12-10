@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.deterministicStrategies"
+module = "Incognita.TransferBandits.SourceClasses"
+roadmap = "TransferBandits"
+paper = "P010-deterministic-vs-adaptive-sources"
+label = "def:classes"
+meaning = "The deterministic source strategies: at every horizon T the constant size rule N' = n(T), for sizes n : N -> N^K fixed in advance (the class C^det_L)."
+conventions = "Strategies indexed by all T : N."
+source = "[INC-P010, def:classes]"
+
+[checks]
+witness = ["Incognita.TransferBandits.constSize_mem_deterministicStrategies"]
+known_cases = ["Incognita.TransferBandits.deterministicStrategies_subset"]
+exclusion = []
+non_vacuity = ["Incognita.P010.classes_nested_satisfiable", "Incognita.P010.subpolynomial_sizes_satisfiable", "Incognita.P010.separation_satisfiable"]

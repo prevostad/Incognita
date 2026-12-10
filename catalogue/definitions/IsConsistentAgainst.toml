@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsConsistentAgainst"
+module = "Incognita.TransferBandits.SourceClasses"
+roadmap = "TransferBandits"
+paper = "P010-deterministic-vs-adaptive-sources"
+label = "def:classes"
+meaning = "A transfer learner is R-consistent for a set R of source strategies: for every pair of P_L, every strategy of R, every suboptimal arm a and every c > 0, E[N_a(T)] / T^c -> 0 under the law of the game at horizon T. With R = all source strategies it is IsConsistent L (the class C_L)."
+conventions = "Strategies indexed by all T : N; expectations are Bochner integrals of bounded counts, as in IsConsistent."
+source = "[INC-P010, def:classes]"
+
+[checks]
+witness = ["Incognita.TransferBandits.isConsistentAgainst_empty"]
+known_cases = ["Incognita.TransferBandits.isConsistentAgainst_setOf_isSourceStrategy_iff"]
+exclusion = []
+non_vacuity = ["Incognita.P010.classes_nested_satisfiable", "Incognita.P010.bcucb_fixed_sizes_satisfiable", "Incognita.P010.subpolynomial_sizes_satisfiable", "Incognita.P010.separation_satisfiable"]

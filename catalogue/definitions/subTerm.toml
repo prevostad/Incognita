@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.subTerm"
+module = "Incognita.TransferBandits.BlockCappedUCB"
+roadmap = "TransferBandits"
+paper = "P010-deterministic-vs-adaptive-sources"
+label = "def:terms"
+meaning = "The counting term E_sub: the number of rounds t in [K, T) at which the arm a is pulled, had at least l earlier pulls, and has a UCB1 index on the first t rounds at least m."
+conventions = "Rounds from 0 (the paper's round t + 1 is the round t)."
+source = "[INC-P010, def:terms]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P010.sub_term_satisfiable", "Incognita.P010.decomposition_satisfiable"]

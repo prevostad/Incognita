@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.capTerm"
+module = "Incognita.TransferBandits.BlockCappedUCB"
+roadmap = "TransferBandits"
+paper = "P010-deterministic-vs-adaptive-sources"
+label = "def:terms"
+meaning = "The counting term E_cap: the number of rounds t in [K, T) at which the cap Gamma_k(t) of the source data is below the level m."
+conventions = "Depends on the source data only; comparison in EReal."
+source = "[INC-P010, def:terms]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P010.cap_term_satisfiable", "Incognita.P010.decomposition_satisfiable"]
