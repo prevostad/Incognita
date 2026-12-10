@@ -1,0 +1,6 @@
+python3 simulate.py (T = 10000, 50 runs, seed 20261210), 2026-12-10:
+BC-UCB     det   E N_2(T) =     312.4 (sd 10.7)
+UCB1       det   E N_2(T) =     313.3 (sd 11.8)
+KL-UCB     det   E N_2(T) =      88.9 (sd 3.5)
+KL-UCB-Tr  det   E N_2(T) =       1.6 (sd 1.4)
+BC-UCB     game  E N_2(T) =    9999.0 (sd 0.0)

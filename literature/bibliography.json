@@ -718,6 +718,45 @@
     },
     "version": ""
   },
+  "AMR69": {
+    "uri": "https://doi.org/10.2307/2343787",
+    "citation": {
+      "id": "AMR69",
+      "type": "article-journal",
+      "title": "Repeated Significance Tests on Accumulating Data",
+      "author": [
+        {
+          "family": "Armitage",
+          "given": "P."
+        },
+        {
+          "family": "McPherson",
+          "given": "C. K."
+        },
+        {
+          "family": "Rowe",
+          "given": "B. C."
+        }
+      ],
+      "container-title": "Journal of the Royal Statistical Society. Series A (General)",
+      "issued": {
+        "date-parts": [
+          [
+            1969
+          ]
+        ]
+      },
+      "volume": "132",
+      "issue": "2",
+      "page": "235",
+      "DOI": "10.2307/2343787",
+      "note": "end page 244 per the reference list of Lai01 (p. 343), not per Crossref"
+    },
+    "identifiers": {
+      "doi": "10.2307/2343787"
+    },
+    "version": ""
+  },
   "AMS09": {
     "uri": "https://doi.org/10.1016/j.tcs.2009.01.016",
     "citation": {
@@ -912,6 +951,37 @@
       "arxiv": "2112.06363"
     },
     "version": "v16"
+  },
+  "Ans54": {
+    "uri": "https://doi.org/10.2307/3001665",
+    "citation": {
+      "id": "Ans54",
+      "type": "article-journal",
+      "title": "Fixed-Sample-Size Analysis of Sequential Observations",
+      "author": [
+        {
+          "family": "Anscombe",
+          "given": "F. J."
+        }
+      ],
+      "container-title": "Biometrics",
+      "issued": {
+        "date-parts": [
+          [
+            1954,
+            3
+          ]
+        ]
+      },
+      "volume": "10",
+      "issue": "1",
+      "page": "89",
+      "DOI": "10.2307/3001665"
+    },
+    "identifiers": {
+      "doi": "10.2307/3001665"
+    },
+    "version": ""
   },
   "B62": {
     "uri": "https://doi.org/10.1080/01621459.1962.10482149",
@@ -2302,6 +2372,45 @@
     },
     "identifiers": {
       "arxiv": "1405.5096"
+    },
+    "version": ""
+  },
+  "CTTS26": {
+    "uri": "https://arxiv.org/abs/2610.12990",
+    "citation": {
+      "id": "CTTS26",
+      "type": "article",
+      "title": "Gaussian-Width Bounds for Offline-to-Online Linear Bandits",
+      "author": [
+        {
+          "family": "Chandak",
+          "given": "Kushagra"
+        },
+        {
+          "family": "Tkachuk",
+          "given": "Volodymyr"
+        },
+        {
+          "family": "Tan",
+          "given": "Xiaoqi"
+        },
+        {
+          "family": "Szepesvári",
+          "given": "Csaba"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      },
+      "note": "arXiv v1 (9 Oct 2026)"
+    },
+    "identifiers": {
+      "arxiv": "2610.12990"
     },
     "version": ""
   },
@@ -6769,6 +6878,34 @@
     },
     "version": ""
   },
+  "Lai01": {
+    "uri": "https://www3.stat.sinica.edu.tw/statistica/oldpdf/a11n21.pdf",
+    "citation": {
+      "id": "Lai01",
+      "type": "article-journal",
+      "title": "Sequential analysis: some classical problems and new challenges",
+      "author": [
+        {
+          "family": "Lai",
+          "given": "Tze Leung"
+        }
+      ],
+      "container-title": "Statistica Sinica",
+      "issued": {
+        "date-parts": [
+          [
+            2001
+          ]
+        ]
+      },
+      "volume": "11",
+      "issue": "2",
+      "page": "303-408",
+      "note": "Lai's article pp. 303-351, followed by comments"
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "Lai87": {
     "uri": "https://doi.org/10.1214/aos/1176350495",
     "citation": {
@@ -7863,6 +8000,36 @@
     },
     "identifiers": {
       "arxiv": "2303.00950"
+    },
+    "version": ""
+  },
+  "R52": {
+    "uri": "https://doi.org/10.1090/S0002-9904-1952-09620-8",
+    "citation": {
+      "id": "R52",
+      "type": "article-journal",
+      "title": "Some aspects of the sequential design of experiments",
+      "author": [
+        {
+          "family": "Robbins",
+          "given": "Herbert"
+        }
+      ],
+      "container-title": "Bulletin of the American Mathematical Society",
+      "issued": {
+        "date-parts": [
+          [
+            1952
+          ]
+        ]
+      },
+      "volume": "58",
+      "issue": "5",
+      "page": "527-535",
+      "DOI": "10.1090/S0002-9904-1952-09620-8"
+    },
+    "identifiers": {
+      "doi": "10.1090/S0002-9904-1952-09620-8"
     },
     "version": ""
   },
