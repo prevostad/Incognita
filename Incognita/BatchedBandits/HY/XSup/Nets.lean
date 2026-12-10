@@ -21,7 +21,9 @@ block-start sums, and block telescoping for the `𝒱, Π` part.
   properties of `ω^dy`.
 * `exp_neg_div_one_sub_le_rpow_mul_exp`, `ceil_add_one_le_mul_rpow_half`,
   `exp_neg_div_one_sub_le_rpow_quarter_exp`, `exists_const_mul_exp_neg_rpow_quarter`:
-  Step 6, bounding the three deviation terms by `C e^(-c y^(1/4))`.
+  Step 6, bounding the three deviation terms by `C e^(-c y^(1/4))`;
+  `exp_neg_div_one_sub_le_rpow_quarter_exp_of_le`, the bound on `ℒ` and `𝒰` with the constant
+  `C_R` of [INC-P000, Lemma `lem:tailA`].
 * `Grid.sum_netSize_sub_mul_exp_neg_le`, `Grid.sum_block_starts_le`: Step 6, uniform bounds on
   the interior sum (via Lemma `lem:sums`(iii)–(iv)) and on the block-start sum.
 * `sum_block_telescoping`: Step 5, telescoping on one constant-margin block for the `𝒱, Π` part.
@@ -156,25 +158,24 @@ lemma ceil_add_one_le_mul_rpow_half {y c₂ w μ ε : ℝ} (hy : 1 ≤ y) (hc₂
     0 ≤ 8 / (ε * (1 - Real.exp (-(ε / 4))) * (1 - μ)))).le
   nlinarith
 
-/-- [INC-P000, proof of Proposition `prop:dyA`, Step 6, `ℒ` and `𝒰`] For `y ≥ 1`, `c₂ > 0`,
-`κ₀ > 0`, `xp > 0`, `μ ∈ [0, 1)` with `κ(μ) ≤ κ₀`, `c₂ y^(-1/4) ≤ ε ≤ 4` and `u ≥ y / (xp² κ₀)`:
-with `C₆ = κ₀ + |log (8 / c₂)| + 2`, `C₁₀ = 1 + 2 C₆² / c₂²`, `b₁ = c₂² / (2 C₆² κ₀ xp²)` and
+/-- [INC-P000, proof of Lemma `lem:tailA`, Step 3, `ℒ` and `𝒰`] For `y ≥ 1`, `c₂ > 0`, `κ₀ > 0`,
+`xp > 0`, `μ ∈ [0, 1)` with `κ(μ) ≤ κ₀`, `c₂ y^(-1/4) ≤ ε ≤ 4`, `u ≥ y / (xp² κ₀)` and every
+`C₆ ≥ κ₀ + |log (8 / c₂)| + 1`: with `C₁₀ = 1 + 2 C₆² / c₂²`, `b₁ = c₂² / (2 C₆² κ₀ xp²)` and
 `ρ = ε² / (2 (κ(μ) - log (1 - e^(-ε/4)))²)`:
-`e^(-ρ u) / (1 - e^(-ρ)) ≤ C₁₀ y^(3/4) e^(-b₁ y^(1/4))`. -/
-lemma exp_neg_div_one_sub_le_rpow_quarter_exp {y c₂ κ₀ xp μ ε u : ℝ} (hy : 1 ≤ y) (hc₂ : 0 < c₂)
-    (hκ₀ : 0 < κ₀) (hxp : 0 < xp) (hμ0 : 0 ≤ μ) (hμ1 : μ < 1)
+`e^(-ρ u) / (1 - e^(-ρ)) ≤ C₁₀ y^(3/4) e^(-b₁ y^(1/4))`. The paper's `C_R` is the least `C₆`
+(by `(1/4) log y ≤ y^(1/8)`). -/
+lemma exp_neg_div_one_sub_le_rpow_quarter_exp_of_le {y c₂ κ₀ xp μ ε u C₆ : ℝ} (hy : 1 ≤ y)
+    (hc₂ : 0 < c₂) (hκ₀ : 0 < κ₀) (hxp : 0 < xp) (hμ0 : 0 ≤ μ) (hμ1 : μ < 1)
     (hκ : Real.log (1 / (1 - μ)) ≤ κ₀) (hε : c₂ * y ^ (-(1 / 4 : ℝ)) ≤ ε) (hε4 : ε ≤ 4)
-    (hu : y / (xp ^ 2 * κ₀) ≤ u) :
+    (hu : y / (xp ^ 2 * κ₀) ≤ u) (hC₆ : κ₀ + |Real.log (8 / c₂)| + 1 ≤ C₆) :
     Real.exp (-(ε ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
         Real.log (1 - Real.exp (-(ε / 4)))) ^ 2) * u)) /
       (1 - Real.exp (-(ε ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
         Real.log (1 - Real.exp (-(ε / 4)))) ^ 2)))) ≤
-      (1 + 2 * (κ₀ + |Real.log (8 / c₂)| + 2) ^ 2 / c₂ ^ 2) * y ^ (3 / 4 : ℝ) *
-        Real.exp (-(c₂ ^ 2 / (2 * (κ₀ + |Real.log (8 / c₂)| + 2) ^ 2 * κ₀ * xp ^ 2) *
-          y ^ (1 / 4 : ℝ))) := by
+      (1 + 2 * C₆ ^ 2 / c₂ ^ 2) * y ^ (3 / 4 : ℝ) *
+        Real.exp (-(c₂ ^ 2 / (2 * C₆ ^ 2 * κ₀ * xp ^ 2) * y ^ (1 / 4 : ℝ))) := by
   have hy0 : 0 < y := by linarith
   have hε0 : 0 < ε := lt_of_lt_of_le (mul_pos hc₂ (Real.rpow_pos_of_pos hy0 _)) hε
-  set C₆ := κ₀ + |Real.log (8 / c₂)| + 2
   have hC₆pos : 0 < C₆ := by linarith [abs_nonneg (Real.log (8 / c₂))]
   set R := Real.log (1 / (1 - μ)) - Real.log (1 - Real.exp (-(ε / 4)))
   set ρ := ε ^ 2 / (2 * R ^ 2)
@@ -199,9 +200,13 @@ lemma exp_neg_div_one_sub_le_rpow_quarter_exp {y c₂ κ₀ xp μ ε u : ℝ} (h
         _ ≤ Real.log (8 / c₂ * y ^ (1 / 4 : ℝ)) := Real.log_le_log (by positivity) h2
         _ = Real.log (8 / c₂) + (1 / 4 : ℝ) * Real.log y := by
             rw [Real.log_mul (by positivity) (Real.rpow_pos_of_pos hy0 _).ne', Real.log_rpow hy0]
-    have h5 : (1 / 4 : ℝ) * Real.log y ≤ 2 * y ^ (1 / 8 : ℝ) := by
-      have h6 := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hy0 (1 / 8 : ℝ))
-      rw [Real.log_rpow hy0] at h6; linarith
+    -- `(1/4) log y ≤ 4 (y^(1/16) - 1) ≤ y^(1/8)`
+    have h5 : (1 / 4 : ℝ) * Real.log y ≤ y ^ (1 / 8 : ℝ) := by
+      have h6 := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hy0 (1 / 16 : ℝ))
+      rw [Real.log_rpow hy0] at h6
+      have h8 : y ^ (1 / 8 : ℝ) = (y ^ (1 / 16 : ℝ)) ^ 2 := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hy0.le]; norm_num
+      rw [h8]; nlinarith [sq_nonneg (y ^ (1 / 16 : ℝ) - 2)]
     have h1y : 1 ≤ y ^ (1 / 8 : ℝ) := Real.one_le_rpow hy (by norm_num)
     nlinarith [le_abs_self (Real.log (8 / c₂)), abs_nonneg (Real.log (8 / c₂))]
   have hρpos : 0 < ρ := by positivity
@@ -235,6 +240,26 @@ lemma exp_neg_div_one_sub_le_rpow_quarter_exp {y c₂ κ₀ xp μ ε u : ℝ} (h
   rw [div_eq_mul_inv, ← one_div]
   exact (mul_le_mul (Real.exp_le_exp.mpr (neg_le_neg hexp)) hden (by positivity)
     (Real.exp_pos _).le).trans_eq (by ring)
+
+/-- [INC-P000, proof of Proposition `prop:dyA`, Step 6, `ℒ` and `𝒰`] For `y ≥ 1`, `c₂ > 0`,
+`κ₀ > 0`, `xp > 0`, `μ ∈ [0, 1)` with `κ(μ) ≤ κ₀`, `c₂ y^(-1/4) ≤ ε ≤ 4` and `u ≥ y / (xp² κ₀)`:
+with `C₆ = κ₀ + |log (8 / c₂)| + 2`, `C₁₀ = 1 + 2 C₆² / c₂²`, `b₁ = c₂² / (2 C₆² κ₀ xp²)` and
+`ρ = ε² / (2 (κ(μ) - log (1 - e^(-ε/4)))²)`:
+`e^(-ρ u) / (1 - e^(-ρ)) ≤ C₁₀ y^(3/4) e^(-b₁ y^(1/4))`
+(`exp_neg_div_one_sub_le_rpow_quarter_exp_of_le`). -/
+lemma exp_neg_div_one_sub_le_rpow_quarter_exp {y c₂ κ₀ xp μ ε u : ℝ} (hy : 1 ≤ y) (hc₂ : 0 < c₂)
+    (hκ₀ : 0 < κ₀) (hxp : 0 < xp) (hμ0 : 0 ≤ μ) (hμ1 : μ < 1)
+    (hκ : Real.log (1 / (1 - μ)) ≤ κ₀) (hε : c₂ * y ^ (-(1 / 4 : ℝ)) ≤ ε) (hε4 : ε ≤ 4)
+    (hu : y / (xp ^ 2 * κ₀) ≤ u) :
+    Real.exp (-(ε ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
+        Real.log (1 - Real.exp (-(ε / 4)))) ^ 2) * u)) /
+      (1 - Real.exp (-(ε ^ 2 / (2 * (Real.log (1 / (1 - μ)) -
+        Real.log (1 - Real.exp (-(ε / 4)))) ^ 2)))) ≤
+      (1 + 2 * (κ₀ + |Real.log (8 / c₂)| + 2) ^ 2 / c₂ ^ 2) * y ^ (3 / 4 : ℝ) *
+        Real.exp (-(c₂ ^ 2 / (2 * (κ₀ + |Real.log (8 / c₂)| + 2) ^ 2 * κ₀ * xp ^ 2) *
+          y ^ (1 / 4 : ℝ))) :=
+  exp_neg_div_one_sub_le_rpow_quarter_exp_of_le hy hc₂ hκ₀ hxp hμ0 hμ1 hκ hε hε4 hu
+    (by linarith)
 
 /-- [INC-P000, proof of Proposition `prop:dyA`, Step 6, envelope `Ψ`] For `A₁, A₂ ≥ 0` and
 `a₁, b₁ > 0`, there exist `C ≥ 0` and `c > 0` such that every `y ≥ 1` has
