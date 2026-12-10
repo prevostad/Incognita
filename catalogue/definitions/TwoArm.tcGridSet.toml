@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcGridSet"
+module = "Incognita.StochasticBandits.TwoArmGridTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The decision times of TC_δ(b, S), δ = 1/N, in version 4 of the paper: the multiples j/N, j ≤ N, of δ in [0, 1], together with the time 4S."
+conventions = "A Finset of [0, 1]; the time 4S is tcEndTime S."
+source = "[INC-P001, def:K2-tc, version 4]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.zero_mem_tcGridSet", "Incognita.StochasticBandits.TwoArm.one_mem_tcGridSet"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_batched_v2_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_batched_v2_satisfiable"]

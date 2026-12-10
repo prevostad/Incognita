@@ -135,9 +135,11 @@ public import Statements.P001.twoArm_relaxation
 public import Statements.P001.twoArm_semiconcave
 public import Statements.P001.twoArm_step_monotone
 public import Statements.P001.twoArm_tc_batched
+public import Statements.P001.twoArm_tc_batched_v2
 public import Statements.P001.twoArm_tc_cell
 public import Statements.P001.twoArm_tc_lipschitz
 public import Statements.P001.twoArm_tc_lipschitz_batched
+public import Statements.P001.twoArm_tc_lipschitz_batched_v2
 public import Statements.P001.twoArm_tc_risk
 public import Statements.P001.twoArm_tc_series
 public import Statements.P001.twoArm_tc_tail

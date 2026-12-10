@@ -208,6 +208,7 @@ public import Incognita.StochasticBandits.ScreenCore
 public import Incognita.StochasticBandits.SemiBounded
 public import Incognita.StochasticBandits.TwoArmData
 public import Incognita.StochasticBandits.TwoArmDataChecks
+public import Incognita.StochasticBandits.TwoArmGridTest
 public import Incognita.StochasticBandits.TwoArmPolicies
 public import Incognita.StochasticBandits.TwoArmScheme
 public import Incognita.StochasticBandits.TwoArmTest

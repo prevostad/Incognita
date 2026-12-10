@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcGridStat"
+module = "Incognita.StochasticBandits.TwoArmGridTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The statistic Ū = (x_1(t_j) - x_2(t_j))/2 read by a test-then-commit policy at the batch end t_j of a grid g, on the observed path x."
+conventions = "0 for j > m; on the uniform grid it is tcBatchStat (tcBatched_eq_tcOnGrid)."
+source = "[INC-P001, def:K2-tc, version 4]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.tcBatched_eq_tcOnGrid"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_batched_v2_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_batched_v2_satisfiable"]

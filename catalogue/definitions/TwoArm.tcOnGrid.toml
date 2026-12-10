@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcOnGrid"
+module = "Incognita.StochasticBandits.TwoArmGridTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "Test-then-commit on a grid g, testing until the batch end t_L: proportions (½, ½) while the test goes on, the committed arm after it; the test stops at the first batch end t_j, j ≤ L, where |Ū| ≥ b, or at t_L, and commits to arm 1 if Ū ≥ 0 there, to arm 2 otherwise."
+conventions = "Arm 1 of the paper is 0; the state of the test is tcState b L."
+source = "[INC-P001, def:K2-tc, version 4]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.isBatched_tcOnGrid", "Incognita.StochasticBandits.TwoArm.tcBatched_eq_tcOnGrid"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_batched_v2_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_batched_v2_satisfiable"]

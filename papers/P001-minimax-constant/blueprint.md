@@ -51,6 +51,15 @@ batched policy $\mathrm{TC}_\delta(b,S)$ of `def:K2-tc`), and froze `lem:K2-dp`,
 `lem:K2-conv` and the second claim of `lem:K2-lip`. Every result of Appendix `sec:app-K2` is now
 frozen; `thm:u-upper`, `thm:u-transfer`(ii) and the Screen-Core claim of `thm:main`(ii) remain
 (Open problems).
+A twelfth one resolved erratum E2 (version 4 of the paper: the grid of $\mathrm{TC}_\delta(b,S)$
+contains the time $4S$, and every $\delta$ with $1/\delta\in\mathbb N$ is admissible): it defined
+the policy of version 4 (`TwoArm.tcBatchedEnd`, on the grid `TwoArm.tcGrid`, in
+`Incognita/StochasticBandits/TwoArmGridTest.lean`) and froze `lem:K2-conv` again
+(`twoArm_tc_batched_v2`) and the second claim of `lem:K2-lip` for the new policy
+(`twoArm_tc_lipschitz_batched_v2`). The statements of version 3 (`twoArm_tc_batched`,
+`twoArm_tc_lipschitz_batched`) stay and still count: they are the special case $4SN\in\mathbb N$,
+true (E2 is a proof gap), and erratum E2 has no `- Frozen statement:` line (`certify.py check` lets
+a later pull request add only `Revised in` and `Resolved by` lines under an entry).
 Rows marked *planned* name what a later statements pull request freezes; they are not on `main`
 yet. Since the owner's rule of 2026-12-01 (AGENTS.md §6.1, §9), every result
 of the paper is frozen, the appendix results included: the rows *not frozen yet* wait for later
@@ -184,7 +193,8 @@ statements pull requests (or for definitions, Open problems).
 | lem:K2-tail | frozen | Incognita.Statements.P001.twoArm_tc_tail | |
 | lem:K2-cell | frozen | Incognita.Statements.P001.twoArm_tc_cell | |
 | lem:K2-lip | frozen | Incognita.Statements.P001.twoArm_tc_lipschitz | first claim, on $r_{\mathrm{TC}}$ |
-| lem:K2-lip | frozen | Incognita.Statements.P001.twoArm_tc_lipschitz_batched | second claim, on $\mathrm{TC}_\delta(b,S)$ (`TwoArm.tcBatched`), for every admissible $\delta=1/N$ and every common mean $m$ (eleventh statements pull request) |
+| lem:K2-lip | frozen | Incognita.Statements.P001.twoArm_tc_lipschitz_batched | second claim, on $\mathrm{TC}_\delta(b,S)$ (`TwoArm.tcBatched`), for every admissible $\delta=1/N$ and every common mean $m$ (eleventh statements pull request); version 3 of `def:K2-tc` ($4SN\in\mathbb N$), a special case of `twoArm_tc_lipschitz_batched_v2` |
+| lem:K2-lip | frozen | Incognita.Statements.P001.twoArm_tc_lipschitz_batched_v2 | second claim, on $\mathrm{TC}_\delta(b,S)$ of version 4 (`TwoArm.tcBatchedEnd`, grid containing $4S$), for every $\delta=1/N$, $N\ge1$, and every common mean $m$ (erratum E2, twelfth statements pull request) |
 | lem:K2-gauss | definition | Incognita.StochasticBandits.TwoArm.obsLikelihood, Incognita.StochasticBandits.TwoArm.meanPrior, Incognita.StochasticBandits.TwoArm.statU, Incognita.StochasticBandits.TwoArm.noiseStat, Incognita.StochasticBandits.TwoArm.obsSigma, Incognita.StochasticBandits.TwoArm.priorLaw | new (tenth statements pull request); $\ell_h(o)$, $\pi_\lambda$, $U^\lambda(o)$, $N(o)$, $\mathcal K_o$ and $\mathbb P_v$ ($\mathbb Q=\mathbb P_0$), on a strong model with two arms `Fin 2`, in `Incognita/StochasticBandits/TwoArmData.lean`; $I^\lambda$ is `TwoArm.infoClock` |
 | def:K2-prior | definition | Incognita.StochasticBandits.TwoArm.twoPointPrior | new (tenth statements pull request); $\Pi_{\lambda,d}$; $B^\flat(\Pi)$ is written inline as `⨅ π (_ : π.IsBatched), ∫⁻ h, π.risk P U Y h ∂Π` |
 | lem:K2-gauss | frozen | Incognita.Statements.P001.twoArm_reduction_integral | (i), with the posterior claim |
@@ -196,10 +206,12 @@ statements pull requests (or for definitions, Open problems).
 | def:K2-rec | definition | Incognita.StochasticBandits.TwoArm.decisionStat, Incognita.StochasticBandits.TwoArm.IsLatticePolicy | new (eleventh statements pull request); $\bar U$ at a decision time of a discrete policy, and the class $\Pi_\varepsilon$ as a property of a `DiscretePolicy (Fin 2)` |
 | lem:K2-dp | definition | Incognita.StochasticBandits.TwoArm.IsBayesLatticePolicy | new (eleventh statements pull request); the decisions of the Bayes policy of the lemma |
 | def:K2-tc | definition | Incognita.StochasticBandits.TwoArm.balancedStat, Incognita.StochasticBandits.TwoArm.tcStop, Incognita.StochasticBandits.TwoArm.tcArm, Incognita.StochasticBandits.TwoArm.tcAlloc, Incognita.StochasticBandits.TwoArm.tcRun, Incognita.StochasticBandits.TwoArm.tcPolicyRisk | new (eleventh statements pull request); the policy $\mathrm{TC}(b,S)$: $\bar U_s$ under balanced sampling (`statU 0` at $(2s,2s)$, `balancedStat_eq_statU`), $H\wedge S$ (by `tcClock`), the committed arm, $\tau$, the run $(X,\tau)$, and its risk $r(\mathrm{TC}(b,S),h)$ on a strong model |
-| def:K2-tc | definition | Incognita.StochasticBandits.TwoArm.tcState, Incognita.StochasticBandits.TwoArm.tcVec, Incognita.StochasticBandits.TwoArm.tcBatchStat, Incognita.StochasticBandits.TwoArm.tcBatched | new (eleventh statements pull request); the batched policy $\mathrm{TC}_\delta(b,S)$, $\delta=1/N$, a `DiscretePolicy (Fin 2)` on the uniform grid, with its state, proportions and the statistic read at the batch ends |
+| def:K2-tc | definition | Incognita.StochasticBandits.TwoArm.tcState, Incognita.StochasticBandits.TwoArm.tcVec, Incognita.StochasticBandits.TwoArm.tcBatchStat, Incognita.StochasticBandits.TwoArm.tcBatched | new (eleventh statements pull request); the batched policy $\mathrm{TC}_\delta(b,S)$, $\delta=1/N$, a `DiscretePolicy (Fin 2)` on the uniform grid, with its state, proportions and the statistic read at the batch ends; version 3 of the paper ($4S/\delta\in\mathbb N$) |
+| def:K2-tc | definition | Incognita.StochasticBandits.LimitGame.TimeGrid.ofFinset, Incognita.StochasticBandits.TwoArm.tcGridStat, Incognita.StochasticBandits.TwoArm.tcOnGrid, Incognita.StochasticBandits.TwoArm.tcEndTime, Incognita.StochasticBandits.TwoArm.tcGridSet, Incognita.StochasticBandits.TwoArm.tcGrid, Incognita.StochasticBandits.TwoArm.tcEndIndex, Incognita.StochasticBandits.TwoArm.tcBatchedEnd | new (twelfth statements pull request, erratum E2); the batched policy $\mathrm{TC}_\delta(b,S)$ of version 4, $\delta=1/N$: decision times $j/N$, $j\le N$, and $4S$, test until the batch end $4S$ |
 | lem:K2-dp | frozen | Incognita.Statements.P001.twoArm_bayes_recursion | the value of the minimum, the existence of the Bayes policy in $\Pi_\varepsilon$, and its Bayes risk $B_\varepsilon(d)$ |
 | lem:K2-rho | frozen | Incognita.Statements.P001.twoArm_tc_risk | formula `(eq:K2-rho)` for $r(\mathrm{TC}(b,S),h)$ and $r_{\mathrm{TC}}(-v)=r_{\mathrm{TC}}(v)$ |
-| lem:K2-conv | frozen | Incognita.Statements.P001.twoArm_tc_batched | the uniform convergence, $V^\flat([-M,M]^2)\le\sup_vr_{\mathrm{TC}}(v)$ and $V_2\le\sup_vr_{\mathrm{TC}}(v)$; for every $S\in(0,\frac14]$, see erratum E2 |
+| lem:K2-conv | frozen | Incognita.Statements.P001.twoArm_tc_batched | the uniform convergence, $V^\flat([-M,M]^2)\le\sup_vr_{\mathrm{TC}}(v)$ and $V_2\le\sup_vr_{\mathrm{TC}}(v)$; for every $S\in(0,\frac14]$, see erratum E2; version 3 of `def:K2-tc`, a special case of `twoArm_tc_batched_v2` (not superseded: still to prove) |
+| lem:K2-conv | frozen | Incognita.Statements.P001.twoArm_tc_batched_v2 | version 4 (erratum E2): the same three claims for $\mathrm{TC}_\delta(b,S)$ of version 4 (`TwoArm.tcBatchedEnd`), the limit along every $\delta=1/N$, $N\ge1$ (twelfth statements pull request) |
 | cite:GMS19-Lemma1, cite:LS19-Thm6.1 | cited | (added by prove) | |
 
 Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
@@ -361,6 +373,25 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   formula, $(b,S)=(0.30,0.21)$, $v=0$), `twoArm_tc_batched` ($M=1$), `twoArm_tc_lipschitz_batched`
   ($S=\frac14$, $N=1$, $4SN=1$): the strong model of `isStrongModel_of_brownian` with arms `Fin 2`
   (given a Brownian motion).
+- `Incognita/StochasticBandits/TwoArmGridTest.lean` (`def:K2-tc` of version 4, twelfth statements
+  pull request): known cases `range_ofFinset_t` (the decision times of `TimeGrid.ofFinset s` are the
+  points of `s`), `ofFinset_t_card_filter_lt` (a point $x\in s$ is the time of index
+  $\#\{y\in s:y<x\}$), `coe_tcEndTime` ($4S$ for $S\le\frac14$), `zero_mem_tcGridSet`,
+  `one_mem_tcGridSet`, `tcEndTime_mem_range_tcGrid` ($4S$ is a decision time of
+  $\mathrm{TC}_\delta(b,S)$ for every $N\ge1$), `tcGrid_t_tcEndIndex` (the test ends at the batch end
+  of index `tcEndIndex S N`, which is the time $4S$), `isBatched_tcOnGrid` and
+  `isBatched_tcBatchedEnd` (the policy is batched, as the paper says after `def:K2-tc`), and
+  `tcBatched_eq_tcOnGrid` (the policy `tcBatched` of version 3 is `tcOnGrid` on the uniform grid,
+  by `rfl`). The case $4SN=L\in\mathbb N$ ($S\le\frac14$), where the paper says the two versions
+  coincide: `TimeGrid.ofFinset_eq_of_range` (the grid of the set of decision times of a grid $g$ is
+  $g$, by `Finset.orderEmbOfFin_unique`), `tcGrid_eq_uniform` (`tcGrid S N` is the uniform grid),
+  `tcEndIndex_eq` and `tcEndIndex_eq_floor` (the index of $4S$ is $L=\lfloor4SN\rfloor$),
+  `tcBatchedEnd_eq_tcBatched` (`tcBatchedEnd b S N = tcBatched b S N`) and
+  `risk_tcBatchedEnd_eq_risk_tcBatched` (the same risks).
+- `Incognita/P001/Witnesses.lean`, for the twelfth statements pull request: `twoArm_tc_batched_v2`
+  ($b=0.3$, $S=0.21$, $M=1$), `twoArm_tc_lipschitz_batched_v2` ($b=0.3$, $S=0.21$, $N=1$, so
+  $4SN=0.84\notin\mathbb N$: the grid is $0,0.84,1$): the strong model of
+  `isStrongModel_of_brownian` with arms `Fin 2` (given a Brownian motion).
 
 ## Modelling decisions
 
@@ -764,6 +795,26 @@ Checks of the definitions (AGENTS.md §6.4), proved in this pull request:
   mean $m$ is quantified in the statements (the risks do not depend on it), and
   $\sup_vr_{\mathrm{TC}}(v)$ is `⨆ v, tcPolicyRisk P Y b S ![v, -v]`, the risk itself (the formula
   `(eq:K2-rho)`, `tcRisk`, is meant for $v\ge0$ only; `lem:K2-rho` links the two).
+- **Test-then-commit of version 4** (`def:K2-tc`, `lem:K2-conv`, `lem:K2-lip`, erratum E2, twelfth
+  statements pull request). In version 4 the decision times of $\mathrm{TC}_\delta(b,S)$ are
+  $\delta\mathbb N\cap[0,1]$ together with $4S$, for every $\delta=1/N$. `tcBatched` is not changed
+  (frozen statements use it, and a definition on `main` keeps its meaning); a new policy is added.
+  A `TimeGrid` with a point inserted is built generically: `TimeGrid.ofFinset s` enumerates a finite
+  set $s\subseteq[0,1]$ containing $0$ and $1$ in increasing order (Mathlib's
+  `Finset.orderEmbOfFin`; no grid built from a set exists in the library, LMLExplore or Mathlib for
+  `LimitGame.TimeGrid`). `tcGridSet S N` is $\{j/N:j\le N\}\cup\{4S\}$ in $[0,1]$, `tcGrid S N` its
+  grid ($N$ cells when $4SN\in\mathbb N$, $N+1$ otherwise), and $4S$ is `tcEndTime S` (through
+  `Set.projIcc`, $4S$ itself for $S\le\frac14$, `coe_tcEndTime`). The rules are those of
+  `tcBatched` on a general grid: `tcOnGrid b g L` reads $z_j=(x_1(t_j)-x_2(t_j))/2$ at the batch ends
+  (`tcGridStat`) and has the rule `tcVec (tcState b L z i)` on the cell $i$, with `tcState` and
+  `tcVec` of version 3 (`tcBatched_eq_tcOnGrid`: version 3 is `tcOnGrid` on the uniform grid with
+  $L=\lfloor4SN\rfloor$). The policy of version 4 is
+  `tcBatchedEnd b S N = tcOnGrid b (tcGrid S N) (tcEndIndex S N)`, where `tcEndIndex S N` is the
+  number of decision times $<4S$, the index of $4S$ (`tcGrid_t_tcEndIndex`): the test stops at the
+  first batch end $t_j\le4S$ (clock $\le S$) with $|z_j|\ge b$, or at $4S$ (the clock $S$, always a
+  batch end), and commits to the sign of $z_j$, as the paper's $H=\inf$ over the batch ends
+  $s\in\frac\delta4\mathbb N\cup\{S\}$, $s\le S$ (the batch end $0$, where $\bar U=0$, never stops
+  the test since $b>0$). The statements quantify over every $N\ge1$.
 
 ## Back-translations
 
@@ -1205,6 +1256,27 @@ of the expected regret after `T` rounds.
   $v\mapsto r(\mathrm{TC}_{1/N}(b,S),(m+v,m-v))$ (`toReal` of the risk of `tcBatched b S N`) has a
   derivative `r'` within `[0, ∞)` at `v` with `|r'| ≤ 2 + 4v√S`. *Differences*: the derivative
   within `[0, ∞)`, as in `twoArm_tc_lipschitz`; the real value of the risk (finite: at most $2v$).
+  Since version 4 (erratum E2), the paper's admissible $\delta$ are all $\delta=1/N$, for the
+  policy whose grid contains $4S$: this statement is the case $4SN\in\mathbb N$, where the two
+  grids coincide; `twoArm_tc_lipschitz_batched_v2` states the claim of version 4.
+- **`twoArm_tc_batched_v2`** (`lem:K2-conv`, version 4, erratum E2). *Lean*: on a strong model with
+  arms `Fin 2`, for `b > 0`, `0 < S ≤ 1/4` and `M > 0`: (1) for every `ε > 0` there is `N₀` such
+  that for every `N ≥ N₀`, every `m` and every `|v| ≤ M`, the risks at $(m+v,m-v)$ of
+  `tcBatchedEnd b S N` (the test-then-commit policy on the grid $\{j/N:j\le N\}\cup\{4S\}$,
+  testing until the batch end $4S$) and of $\mathrm{TC}(b,S)$ differ by at most `ε`;
+  (2) $V^\flat([-M,M]^2)\le\sup_v r(\mathrm{TC}(b,S),(v,-v))$;
+  (3) $V_2\le\sup_v r(\mathrm{TC}(b,S),(v,-v))$. *Differences*: the limit as $\delta=1/N\to0$
+  written with $\varepsilon$ and $N_0$, along every $N\ge1$ (the paper's batch lengths with
+  $1/\delta\in\mathbb N$), uniform in $m$ as well; $|a-r|\le\varepsilon$ as two inequalities in
+  $[0,\infty]$; $r_{\mathrm{TC}}(v)$ as the risk of the policy at $(v,-v)$. It is the statement of
+  `twoArm_tc_batched` with the policy of version 4 and without the condition $4SN\in\mathbb N$; the
+  claims (2) and (3) are the same.
+- **`twoArm_tc_lipschitz_batched_v2`** (`lem:K2-lip`, second claim, version 4). *Lean*: on a strong
+  model with arms `Fin 2`, for `b > 0`, `0 < S ≤ 1/4`, every `N > 0` and every `m`: for every
+  `v ≥ 0`, $v\mapsto r(\mathrm{TC}_{1/N}(b,S),(m+v,m-v))$ (`toReal` of the risk of
+  `tcBatchedEnd b S N`) has a derivative `r'` within `[0, ∞)` at `v` with `|r'| ≤ 2 + 4v√S`.
+  *Differences*: as `twoArm_tc_lipschitz_batched`: the derivative within `[0, ∞)`, the real value
+  of the risk (finite: at most $2v$); every $\delta=1/N$ is admissible (version 4).
 
 ## Open problems
 
@@ -1226,7 +1298,12 @@ of the expected regret after `T` rounds.
 - **Appendix `sec:app-K2`** is frozen (eleventh statements pull request): `lem:K2-dp`,
   `lem:K2-rho`, `lem:K2-conv` and the second claim of `lem:K2-lip`, with the definitions of
   `def:K2-rec` and `def:K2-tc` (`TwoArmPolicies.lean`). Erratum E2 (`lem:K2-conv` for an irrational
-  $S$) is a proof gap: the frozen statement keeps every $S\in(0,\frac14]$.
+  $S$) is a proof gap: the frozen statement keeps every $S\in(0,\frac14]$. Version 4 of the paper
+  fixes it (the grid of $\mathrm{TC}_\delta(b,S)$ contains $4S$); the twelfth statements pull
+  request froze `twoArm_tc_batched_v2` and `twoArm_tc_lipschitz_batched_v2`. The statements of
+  version 3 stay (the case $4SN\in\mathbb N$; not superseded). Their proofs follow from those of
+  version 4 by `tcBatchedEnd_eq_tcBatched` (`TwoArmGridTest.lean`): when $4SN\in\mathbb N$,
+  `tcBatchedEnd b S N = tcBatched b S N`.
 - **The appendix results not frozen yet** (owner, 2026-12-01: every result is frozen). All of
   Appendix `sec:app-game` (`lem:g-UA`, `lem:g-V`, `lem:g-like`, `lem:g-compact`, `lem:g-cont`,
   `lem:g-min`, `lem:g-disc`, `lem:embed`, `lem:g-real`, `lem:g-step`, `lem:g-dense`, `lem:g-bridge`,

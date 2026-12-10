@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.TimeGrid.ofFinset"
+module = "Incognita.StochasticBandits.TwoArmGridTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The grid of decision times whose times are the points of a finite set s of [0, 1] containing 0 and 1, in increasing order."
+conventions = "#s - 1 cells; the enumeration is Mathlib's Finset.orderEmbOfFin."
+source = "[INC-P001, def:K2-tc, version 4]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.TimeGrid.range_ofFinset_t", "Incognita.StochasticBandits.LimitGame.TimeGrid.ofFinset_t_card_filter_lt", "Incognita.StochasticBandits.LimitGame.TimeGrid.ofFinset_eq_of_range"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_batched_v2_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_batched_v2_satisfiable"]

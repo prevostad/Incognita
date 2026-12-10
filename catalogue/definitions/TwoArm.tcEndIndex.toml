@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.TwoArm.tcEndIndex"
+module = "Incognita.StochasticBandits.TwoArmGridTest"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:K2-tc"
+meaning = "The index of the batch end 4S in the grid tcGrid S N: the number of its decision times < 4S."
+conventions = "The test of tcBatchedEnd ends at this batch end (tcGrid_t_tcEndIndex)."
+source = "[INC-P001, def:K2-tc, version 4]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.TwoArm.tcGrid_t_tcEndIndex", "Incognita.StochasticBandits.TwoArm.tcEndIndex_eq", "Incognita.StochasticBandits.TwoArm.tcEndIndex_eq_floor"]
+exclusion = []
+non_vacuity = ["Incognita.P001.twoArm_tc_batched_v2_satisfiable", "Incognita.P001.twoArm_tc_lipschitz_batched_v2_satisfiable"]
