@@ -76,10 +76,6 @@ lemma exists_bayesRisk_eq_bayesValue {α : Type*} [Fintype α] [Nontrivial α] [
   · exact iInf₂_le (f := fun (Q' : Measure (Omega α)) (_ : IsLimitPolicy α Q') ↦
       ∫⁻ h, risk α Q' h ∂prior) _ hQ
 
--- The frozen statement's `⨆` in `ℝ≥0∞` is elaborated without Mathlib's
--- `CompleteLattice.toCompletePartialOrder` (not imported there): erased here too, so that the
--- `SupSet` instance, hence the type, is the same term (as for `huntStein_average`).
-attribute [-instance] CompleteLattice.toCompletePartialOrder in
 /-- [INC-P001, Lemma `lem:g-min`(iii)] For a nonempty `H ⊆ ℝ^K` and a Borel probability `Π` on
 `ℝ^K`, the infima `V_K(H) = inf_Q sup_{h ∈ H} r(Q, h)` (in particular `V_K = V_K(ℝ^K)`) and
 `B_K(Π) = inf_Q ∫ r(Q, h) Π(dh)` are attained by limit policies. -/

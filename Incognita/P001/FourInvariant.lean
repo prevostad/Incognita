@@ -64,10 +64,6 @@ lemma exists_translate_invariant_le_value {α : Type*} [Fintype α] [Nontrivial 
     isClosed_setOf_isLimitPolicy.mem_of_tendsto hPlim (Eventually.of_forall hPs)
   exact ⟨Q', hQ', hinv, hrisk.trans hQ₀V.le⟩
 
--- The frozen statement's `⨆` in `ℝ≥0∞` is elaborated without Mathlib's
--- `CompleteLattice.toCompletePartialOrder` (not imported there): erased here too, so that the
--- `SupSet` instance, hence the type, is the same term (as for `huntStein_average`).
-attribute [-instance] CompleteLattice.toCompletePartialOrder in
 /-- [INC-P001, Proposition `prop:four`(c), the invariant minimax policy] For every `K ≥ 2` there is
 a minimax limit policy `Q` that is symmetric in the arms and invariant by translation:
 `sup_h r(Q, h) = V_K`, `𝒫_e Q = Q` for every permutation `e` of the arms, and `𝒯_c Q = Q` for
