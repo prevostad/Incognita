@@ -22,6 +22,15 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | cite:INC-P003-lem:prior-game | cited | `Incognita.Statements.P003.constSize_isSizeRule`, `Incognita.Statements.P003.priorCounts_isSizeRule` | not frozen here (cited result); proofs `Incognita.P003.constSize_isSizeRule`, `Incognita.P003.priorCounts_isSizeRule` |
 | cite:INC-P003-lem:mixture | cited | `Incognita.Statements.P003.mixture_over_source` | not frozen here; proof `Incognita.P003.mixture_over_source` |
 
+## Proofs
+
+| Label | Lean proof | Module | Steps (lemmas the paper does not state) |
+|---|---|---|---|
+| thm:main (a) | `Incognita.P010.classes_nested` | `Incognita/P010/ClassesNested.lean` | `Incognita.TransferBandits.PriorStrategy.exists_counts_eq` (constant sizes are the counts of a non-adaptive prior game), `deterministicStrategies_subset_priorGameStrategies` |
+| prop:subpoly | `Incognita.P010.subpolynomial_sizes` | `Incognita/P010/SubpolynomialSizes.lean` | `lintegral_onlineCount_le_card_mul`, `integral_onlineCount_le_card_mul` (the display of the proof, one horizon), `eventually_pow_le_rpow` (`(n̄(T)+1)^K ≤ T^{α/2}` eventually) |
+| lem:termB | `Incognita.P010.cap_term` | `Incognita/P010/CapTerm.lean` | `bcucbMargin_pos`, `measureReal_bcucbCap_lt_le` (the display), `sum_Ico_one_div_sq_le` (`∑_{t≥2} t^{-2} = π²/6 - 1 ≤ 0.65`), `measurable_bcucbCap_constSize` |
+| lem:decomposition | `Incognita.P010.decomposition` | `Incognita/P010/Decomposition.lean` | `take_stackHist`, `stackHist_apply_fst` (the stack model round by round), `onlineCount_take` |
+
 ## Modelling decisions
 
 The conventions of P003 (`papers/P003-transfer-setting/blueprint.md`, decisions 1–11) are kept:
