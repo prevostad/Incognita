@@ -8,6 +8,7 @@ module
 public import Incognita.TransferBandits.LawTransferAlgorithm
 public import Incognita.TransferBandits.Means
 public import Incognita.TransferBandits.Checks
+public import LMLExplore.Analysis.Convex.Simplex
 
 /-! # Checks of the definitions of [INC-P002]
 
@@ -84,11 +85,10 @@ variable {S : Finset ℝ}
 
 /-! ### Probability vectors -/
 
-/-- Witness: a Dirac vector is a probability vector. -/
-lemma single_mem_probVecs (y₀ : S) : Pi.single y₀ (1 : ℝ) ∈ probVecs S := by
-  refine ⟨fun y ↦ ?_, Fintype.sum_pi_single' y₀ 1⟩
-  rw [Pi.single_apply]
-  split_ifs <;> norm_num
+/-- Witness: a Dirac vector is a probability vector (`LMLExplore.single_mem_simplex`: `𝒫_S` is
+LMLExplore's simplex on `S`). -/
+lemma single_mem_probVecs (y₀ : S) : Pi.single y₀ (1 : ℝ) ∈ probVecs S :=
+  LMLExplore.mem_simplex_iff.1 (LMLExplore.single_mem_simplex y₀)
 
 /-- Exclusion: the zero vector is not a probability vector. -/
 lemma zero_not_mem_probVecs : (0 : S → ℝ) ∉ probVecs S := by

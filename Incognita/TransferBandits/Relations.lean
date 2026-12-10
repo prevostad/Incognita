@@ -17,6 +17,7 @@ public import Incognita.TransferBandits.SourceKL
 public import Incognita.TransferBandits.SizeRules
 public import Incognita.TransferBandits.LMLHistory
 public import Incognita.P003.Wald
+public import Incognita.P002.LowerBound
 public import Incognita.ForLML.InformationTheory.KullbackLeibler.Bernoulli
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 
@@ -87,6 +88,19 @@ nodes taken as hypotheses:
   `lem:prior-game` (b)], gives `cor:source` (ii) (Theorem 2(ii) of [PMRM26]).
 * `Relations.source_lower_bound_le_of_lower_bound_lt_of_lower_bound_eq`: `thm:main` (i) and (iii),
   with [INC-P003, `lem:prior-game` (b)], give `cor:source` (i) (Theorem 2(i) of [PMRM26]).
+
+Implications between the nodes of [INC-P002], each from the frozen statements of the stronger
+nodes taken as hypotheses:
+
+* `Relations.optimal_tendsto_pulls_of_lower_bound_of_upper_bound_transfer`: `prop:lower` and
+  `thm:main` (ii), with the consistency claim of `cor:optimal`, give the pull counts of
+  `cor:optimal` (the lower and the upper bound of `Θ` meet).
+* `Relations.tv_strict_gain_self_of_tv_strict_gain_of_projection`: `prop:tv` (b) and
+  `lem:projection` give `prop:tv` (c).
+* `Relations.criteria_source_helps_mean_of_criteria_source_helps`: `prop:criteria` (b) for every
+  test class, with `lem:projection`, gives its case of the mean gap.
+* `Relations.probVecs_eq_simplex` (same object): `𝒫_S` of [INC-P002, `def:laws`] is LMLExplore's
+  `simplex S`.
 
 The same lemma in two papers:
 
@@ -924,5 +938,214 @@ lemma kl_lower_of_kl_ber_lower_bound
     ← one_div] at hk
   rw [← EReal.coe_ennreal_le_coe_ennreal_iff, EReal.coe_ennreal_ofReal, max_eq_left hx]
   exact hk
+
+/-! ### Implications between the nodes of P002 -/
+
+/-- **Same object**: the probability vectors `𝒫_S` on a finite support `S` [INC-P002,
+Definition `def:laws`] (`probVecs S`) are LMLExplore's simplex on the points of `S`
+(`LMLExplore.simplex S`): the same defining formula. -/
+lemma probVecs_eq_simplex (S : Finset ℝ) : probVecs S = LMLExplore.simplex S :=
+  Set.ext fun _ ↦ LMLExplore.mem_simplex_iff.symm
+
+
+omit [DecidableEq α] in
+/-- **Implication** [INC-P002, Proposition `prop:lower` and Theorem `thm:main`(ii) ⇒ Corollary
+`cor:optimal`, pull counts]: on `Θ`, with rates `N'_k(T) / log T → c_k` for the suboptimal arms,
+the lower bound `D_a(c̄_a) ≤ liminf_T E[N_a(T)] / log T` of every learner of `Cons(N')` (the frozen
+statement `Incognita.Statements.P002.lower_bound` at the given instance, hypothesis `hlower`), the
+upper bound `limsup_T E[N_a(T)] / log T ≤ D_a(c)` of KL-UCB-`d`-Transfer when an optimal arm `i`
+has `d(ν_i, ν'_i) < L_i` (`Incognita.Statements.P002.upper_bound_transfer`, hypothesis `hupper`)
+and the consistency of KL-UCB-`d`-Transfer (`Incognita.Statements.P002.optimal_isLawConsistent`,
+hypothesis `hcons`) give `E[N_a(T)] / log T → D_a(c_a)`
+(`Incognita.Statements.P002.optimal_tendsto_pulls`): on `Θ` every arm satisfies the drift
+condition and `c̄_a = c_a`. Same hypotheses and the same constant `D_a(c_a)` on both sides: the
+lower and the upper bound of the same class meet, no contradiction. -/
+lemma optimal_tendsto_pulls_of_lower_bound_of_upper_bound_transfer [Fintype α] [Nonempty α]
+    [MeasurableSingletonClass α] {S : Finset ℝ} {𝓕 : Set (S → ℝ)} {L : α → ℝ} {ν ν' : Kernel α ℝ}
+    {N' : ℕ → α → ℕ}
+    (hcons : ∀ N'' : ℕ → α → ℕ, IsLawConsistent 𝓕 L N'' (klucbLawTransfer 𝓕 L))
+    (hlower : ∀ {π : TransferAlgorithm α}, IsLawConsistent 𝓕 L N' π →
+      ∀ {a : α}, (ν a)[id] < bestMean ν →
+      limsup (fun T : ℕ ↦ (N' T a : ℝ≥0∞) / ENNReal.ofReal (Real.log T)) atTop < ∞ →
+      ENNReal.ofReal (armConstant 𝓕 L ν ν' a
+          (limsup (fun T : ℕ ↦ (N' T a : ℝ≥0∞) / ENNReal.ofReal (Real.log T)) atTop).toReal) ≤
+        liminf (fun T : ℕ ↦ (∫⁻ x, (onlineCount a x.2 : ℝ≥0∞)
+            ∂(gameMeasure ν' (constSize (N' T)) ν π T)) /
+          ENNReal.ofReal (Real.log T)) atTop)
+    (hupper : (∃ i, (ν i)[id] = bestMean ν ∧ ipm 𝓕 (lawVec S (ν i)) (lawVec S (ν' i)) < L i) →
+      ∀ {a : α}, (ν a)[id] < bestMean ν → ∀ {c : ℝ},
+      Tendsto (fun T : ℕ ↦ (N' T a : ℝ) / Real.log T) atTop (𝓝 c) →
+      limsup (fun T : ℕ ↦ (∫⁻ x, (onlineCount a x.2 : ℝ≥0∞) ∂(gameMeasure ν' (constSize (N' T)) ν
+            (klucbLawTransfer 𝓕 L) T)) /
+          ENNReal.ofReal (Real.log T)) atTop ≤
+        ENNReal.ofReal (armConstant 𝓕 L ν ν' a c))
+    (hνν' : (ν, ν') ∈ lawDriftClass 𝓕 L) {c : α → ℝ}
+    (hc : ∀ k, (ν k)[id] < bestMean ν →
+      Tendsto (fun T : ℕ ↦ (N' T k : ℝ) / Real.log T) atTop (𝓝 (c k)))
+    {a : α} (ha : (ν a)[id] < bestMean ν) :
+    Tendsto (fun T : ℕ ↦ (∫⁻ x, (onlineCount a x.2 : ℝ≥0∞) ∂(gameMeasure ν' (constSize (N' T)) ν
+          (klucbLawTransfer 𝓕 L) T)) /
+        ENNReal.ofReal (Real.log T)) atTop
+      (𝓝 (ENNReal.ofReal (armConstant 𝓕 L ν ν' a (c a)))) := by
+  -- the lower bound, with `c̄_a = c_a`
+  have hlim := Incognita.P002.limsup_div_log_eq_ofReal (hc a ha)
+  have hc0 : 0 ≤ c a := ge_of_tendsto' (hc a ha) fun T ↦
+    div_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg T)
+  have hlow := hlower (hcons N') ha (by rw [hlim]; exact ENNReal.ofReal_lt_top)
+  rw [hlim, ENNReal.toReal_ofReal hc0] at hlow
+  -- the upper bound, with an optimal arm, which satisfies the drift condition on `Θ`
+  obtain ⟨i, hi⟩ := exists_eq_ciSup_of_finite (f := fun k ↦ (ν k)[id])
+  exact tendsto_of_le_liminf_of_limsup_le hlow (hupper ⟨i, hi, hνν'.2.2 i⟩ ha (hc a ha))
+
+omit [DecidableEq α] in
+/-- **Implication** [INC-P002, Proposition `prop:tv`(b) and Lemma `lem:projection` ⇒
+Proposition `prop:tv`(c)]: without drift (`ν'_a = ν_a`), if `ν_a` charges two distinct points
+inside `(x_min, x_max)` and `K'_0 > 0`, then `D^TV_a(c) < D^mean_a(c)` for `0 < c < 1 / K'_0`
+(`Incognita.Statements.P002.tv_strict_gain_self`), from the frozen statements
+`Incognita.Statements.P002.tv_strict_gain` at the given instance (hypothesis `htv`),
+`Incognita.Statements.P002.projection` (hypothesis `hproj`) and
+`Incognita.Statements.P002.projection_of_le` (hypothesis `hle`), without the library's tilt lemma
+`exists_mul_eq_of_isKLProj`. `K'_0 > 0` gives `m(ν_a) < μ⋆ - L_a` (`hle`), so both projections
+are given by `hproj`: `Q⋆(y) = ν_a(y) / (1 - λ (y - μ⋆))` and `Q'⋆(y) = ν_a(y) / (1 - λ' (y - μ⋆ +
+L_a))` at the atoms, with positive denominators inside `(x_min, x_max)` (`λ ≤ 1 / (x_max - ℓ)`).
+Equality at the two interior atoms `y ≠ z` would give `λ = λ'` and then `λ' L_a = 0`; so the
+projections differ at an interior atom, and `htv` applies. Same hypotheses, same conclusion. -/
+lemma tv_strict_gain_self_of_tv_strict_gain_of_projection
+    {S : Finset ℝ} (hSne : S.Nonempty) {L : α → ℝ}
+    (hL : ∀ k, 0 < L k) {ν ν' : Kernel α ℝ} (hν : ν ∈ supportBandits S α)
+    {a : α} (ha : (ν a)[id] < bestMean ν) (hmax : bestMean ν < S.max' hSne)
+    (hK'0 : 0 < vecKs S (lawVec S (ν' a)) (bestMean ν - L a))
+    (hsame : ν' a = ν a)
+    (htwo : ∃ y z : ℝ, y ≠ z ∧ S.min' hSne < y ∧ y < S.max' hSne ∧
+      S.min' hSne < z ∧ z < S.max' hSne ∧ 0 < ν a {y} ∧ 0 < ν a {z})
+    (htv : ∀ Q Q' : S → ℝ, IsKLProj (lawVec S (ν a)) (bestMean ν) Q →
+      IsKLProj (lawVec S (ν' a)) (bestMean ν - L a) Q' →
+      (S.max' hSne - S.min' hSne < 1 ∨
+        ∃ y : S, S.min' hSne < y ∧ (y : ℝ) < S.max' hSne ∧ Q y ≠ Q' y) →
+      ∀ c : ℝ, 0 < c → ENNReal.ofReal c * vecKs S (lawVec S (ν' a)) (bestMean ν - L a) < 1 →
+        armConstant (tvClass S) L ν ν' a c < armConstant (meanClass S) L ν ν' a c)
+    (hproj : ∀ {ρ : S → ℝ}, ρ ∈ probVecs S → ∀ {ℓ : ℝ}, vecMean ρ < ℓ → ℓ < S.max' hSne →
+      ∃ (lam : ℝ) (Q : S → ℝ), 0 < lam ∧ lam ≤ 1 / (S.max' hSne - ℓ) ∧ Q ∈ probVecs S ∧
+        (∀ y : S, 0 < ρ y → Q y = ρ y / (1 - lam * ((y : ℝ) - ℓ))) ∧
+        (∀ y : S, ρ y = 0 → (y : ℝ) ≠ S.max' hSne → Q y = 0) ∧
+        (∀ y : S, (y : ℝ) = S.max' hSne → 0 < Q y → ρ y = 0 → lam = 1 / (S.max' hSne - ℓ)) ∧
+        vecMean Q = ℓ ∧
+        IsKLProj ρ ℓ Q ∧ (∀ Q', IsKLProj ρ ℓ Q' → Q' = Q) ∧
+        vecKs S ρ ℓ = vecKL ρ Q ∧ 0 < vecKL ρ Q ∧ vecKL ρ Q < ∞)
+    (hle : ∀ {ρ : S → ℝ}, ρ ∈ probVecs S → ∀ {ℓ : ℝ}, ℓ ≤ vecMean ρ →
+      IsKLProj ρ ℓ ρ ∧ (∀ Q, IsKLProj ρ ℓ Q → Q = ρ) ∧ vecKs S ρ ℓ = 0) :
+    ∀ c : ℝ, 0 < c → ENNReal.ofReal c * vecKs S (lawVec S (ν' a)) (bestMean ν - L a) < 1 →
+      armConstant (tvClass S) L ν ν' a c < armConstant (meanClass S) L ν ν' a c := by
+  intro c hc hcK
+  have := hν.1
+  set μ := bestMean ν
+  set r := lawVec S (ν a) with hr_def
+  have hr : r ∈ probVecs S := lawVec_mem_probVecs (hν.2 a)
+  have hr' : lawVec S (ν' a) = r := by rw [hr_def, hsame]
+  have hmean : vecMean r < μ := by rwa [← integral_id_eq_vecMean (hν.2 a)]
+  have hLa := hL a
+  -- `K'_0 > 0` puts `m(ν_a)` below `μ⋆ - L_a`
+  have hlt : vecMean r < μ - L a := by
+    by_contra hge
+    rw [hr'] at hK'0
+    exact hK'0.ne' (hle hr (not_lt.1 hge)).2.2
+  obtain ⟨t, Q, ht, htle, -, hQt, -, -, -, hQ, -⟩ := hproj hr hmean hmax
+  obtain ⟨t', Q', ht', ht'le, -, hQt', -, -, -, hQ', -⟩ := hproj hr hlt (by linarith)
+  -- the denominators `1 - λ (y - ℓ)` are positive below `x_max`
+  have hden : ∀ (s ℓ : ℝ), 0 < s → ℓ < S.max' hSne → s ≤ 1 / (S.max' hSne - ℓ) →
+      ∀ y : ℝ, y < S.max' hSne → 0 < 1 - s * (y - ℓ) := fun s ℓ hs hℓ hsle y hy ↦ by
+    have hb : 0 < S.max' hSne - ℓ := sub_pos.2 hℓ
+    have h1 : s * (S.max' hSne - ℓ) ≤ 1 := by
+      rwa [le_div_iff₀ hb] at hsle
+    nlinarith
+  -- an atom `y` of `ν_a` is a point of `S` with `r(y) > 0`
+  have hatom : ∀ y : ℝ, 0 < ν a {y} → ∃ hy : y ∈ S, 0 < r ⟨y, hy⟩ := fun y hy ↦ by
+    have hyS : y ∈ S := by
+      by_contra hyS
+      have hle' : ν a {y} ≤ ν a (↑S : Set ℝ)ᶜ :=
+        measure_mono (Set.singleton_subset_iff.2 (by simpa using hyS))
+      rw [hν.2 a] at hle'
+      exact hy.ne' (le_antisymm hle' zero_le)
+    exact ⟨hyS, ENNReal.toReal_pos hy.ne' (measure_ne_top _ _)⟩
+  -- at an interior atom where the two projections agree, the two weights agree
+  have hweq : ∀ x : S, (x : ℝ) < S.max' hSne → 0 < r x → Q x = Q' x →
+      t * ((x : ℝ) - μ) = t' * ((x : ℝ) - (μ - L a)) := fun x hx hrx hQQ ↦ by
+    have hd := hden t μ ht hmax htle x hx
+    have hd' := hden t' (μ - L a) ht' (by linarith) ht'le x hx
+    rw [hQt x hrx, hQt' x hrx, div_eq_div_iff hd.ne' hd'.ne'] at hQQ
+    have := mul_left_cancel₀ hrx.ne' hQQ
+    linarith
+  obtain ⟨y, z, hyz, hy0, hy1, hz0, hz1, hνy, hνz⟩ := htwo
+  obtain ⟨hyS, hry⟩ := hatom y hνy
+  obtain ⟨hzS, hrz⟩ := hatom z hνz
+  have hdiff : ∃ x : S, S.min' hSne < x ∧ (x : ℝ) < S.max' hSne ∧ Q x ≠ Q' x := by
+    by_contra hall
+    simp only [not_exists, not_and, not_not] at hall
+    have h1 := hweq ⟨y, hyS⟩ hy1 hry (hall ⟨y, hyS⟩ hy0 hy1)
+    have h2 := hweq ⟨z, hzS⟩ hz1 hrz (hall ⟨z, hzS⟩ hz0 hz1)
+    simp only at h1 h2
+    have htt : t = t' := by
+      have hm : (t - t') * (y - z) = 0 := by linear_combination h1 - h2
+      rcases mul_eq_zero.1 hm with h | h
+      · linarith
+      · exact absurd (sub_eq_zero.1 h) hyz
+    subst htt
+    have : t * L a = 0 := by linear_combination -h1
+    exact (mul_pos ht hLa).ne' this
+  exact htv Q Q' hQ (by rw [hr']; exact hQ') (Or.inr hdiff) c hc hcK
+
+omit [DecidableEq α] in
+/-- **Implication** [INC-P002, Proposition `prop:criteria`(b), general `d`, and Lemma
+`lem:projection` ⇒ Proposition `prop:criteria`(b), mean gap]: the criterion
+`D^d_a(c) < 1 / K_0 ⟺ d(Q⋆, ν'_a) > L_a` for every test class (the frozen statement
+`Incognita.Statements.P002.criteria_source_helps` at the given instance, hypothesis `hcrit`), at
+the test class `{y ↦ y}` of the mean gap, with `m(Q⋆) = μ⋆` (the frozen statement
+`Incognita.Statements.P002.projection`, hypothesis `hproj`), gives
+`D^mean_a(c) < 1 / K_0 ⟺ |m(ν'_a) - μ⋆| > L_a`, and, when `m(ν'_a) ≤ μ⋆ + L_a`,
+`⟺ m(ν'_a) < μ⋆ - L_a` (`Incognita.Statements.P002.criteria_source_helps_mean`). Same
+hypotheses, same conclusion; the frozen proof goes through the library lemma
+`ofReal_driftConstant_meanClass_lt_iff` instead. -/
+lemma criteria_source_helps_mean_of_criteria_source_helps
+    {S : Finset ℝ} (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) (hSne : S.Nonempty) {L : α → ℝ}
+    {ν ν' : Kernel α ℝ} (hν : ν ∈ supportBandits S α)
+    (hν' : ν' ∈ supportBandits S α) {a : α} (ha : (ν a)[id] < bestMean ν)
+    (hmax : bestMean ν < S.max' hSne) {c : ℝ} (hc : 0 < c)
+    (hcrit : ∀ {𝓕 : Set (S → ℝ)}, IsTestClass 𝓕 → ∀ {c : ℝ}, 0 < c →
+      ∀ Q : S → ℝ, IsKLProj (lawVec S (ν a)) (bestMean ν) Q →
+        (ENNReal.ofReal (armConstant (𝓕) L ν ν' a c) <
+            (vecKs S (lawVec S (ν a)) (bestMean ν))⁻¹ ↔
+          L a < ipm 𝓕 Q (lawVec S (ν' a))))
+    (hproj : ∀ {ρ : S → ℝ}, ρ ∈ probVecs S → ∀ {ℓ : ℝ}, vecMean ρ < ℓ → ℓ < S.max' hSne →
+      ∃ (lam : ℝ) (Q : S → ℝ), 0 < lam ∧ lam ≤ 1 / (S.max' hSne - ℓ) ∧ Q ∈ probVecs S ∧
+        (∀ y : S, 0 < ρ y → Q y = ρ y / (1 - lam * ((y : ℝ) - ℓ))) ∧
+        (∀ y : S, ρ y = 0 → (y : ℝ) ≠ S.max' hSne → Q y = 0) ∧
+        (∀ y : S, (y : ℝ) = S.max' hSne → 0 < Q y → ρ y = 0 → lam = 1 / (S.max' hSne - ℓ)) ∧
+        vecMean Q = ℓ ∧
+        IsKLProj ρ ℓ Q ∧ (∀ Q', IsKLProj ρ ℓ Q' → Q' = Q) ∧
+        vecKs S ρ ℓ = vecKL ρ Q ∧ 0 < vecKL ρ Q ∧ vecKL ρ Q < ∞) :
+    (ENNReal.ofReal (armConstant (meanClass S) L ν ν' a c) <
+        (vecKs S (lawVec S (ν a)) (bestMean ν))⁻¹ ↔ L a < |(ν' a)[id] - bestMean ν|) ∧
+      ((ν' a)[id] ≤ bestMean ν + L a →
+        (ENNReal.ofReal (armConstant (meanClass S) L ν ν' a c) <
+          (vecKs S (lawVec S (ν a)) (bestMean ν))⁻¹ ↔ (ν' a)[id] < bestMean ν - L a)) := by
+  have := hν.1
+  have := hν'.1
+  have hr := lawVec_mem_probVecs (hν.2 a)
+  have hmean : vecMean (lawVec S (ν a)) < bestMean ν := by
+    rwa [← integral_id_eq_vecMean (hν.2 a)]
+  -- the mean gap is the distance of the test class `{y ↦ y}`
+  have hmc : IsTestClass (meanClass S) := ⟨Set.singleton_nonempty _, fun f hf y ↦ by
+    rw [Set.mem_singleton_iff.mp hf]
+    exact hS y y.property⟩
+  obtain ⟨-, Q, -, -, -, -, -, -, hQm, hQ, -⟩ := hproj hr hmean hmax
+  have h1 := hcrit hmc hc Q hQ
+  rw [ipm_meanClass, hQm, ← integral_id_eq_vecMean (hν'.2 a), abs_sub_comm] at h1
+  refine ⟨h1, fun h ↦ h1.trans ?_⟩
+  rw [lt_abs]
+  constructor
+  · rintro (h' | h') <;> linarith
+  · intro h'
+    right
+    linarith
 
 end Incognita.TransferBandits.Relations
