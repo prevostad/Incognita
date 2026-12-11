@@ -244,6 +244,7 @@ public import Incognita.P010.OnlineTerm
 public import Incognita.P010.Separation
 public import Incognita.P010.SeparationGame
 public import Incognita.P010.SeparationOnline
+public import Incognita.P010.StackModel
 public import Incognita.P010.SubTerm
 public import Incognita.P010.SubpolynomialSizes
 public import Incognita.P010.Witnesses
