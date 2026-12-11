@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.HasUpperTailedRegret"
+module = "Incognita.StochasticBandits.LearnerClasses"
+roadmap = "StochasticBandits"
+paper = "P007-stochastic-setting"
+label = "def:tails"
+meaning = "A learner has f-upper tailed pseudo-regret on a class E if there are C, C' > 0 such that, for every Markov instance of E with a unique optimal arm and every n >= 2, P(hat R_n >= C log n / Delta_min) <= C' / f(n)."
+conventions = "Pseudo-regret hat R_n is LML's regret nu IT.action n (the source uses the regret against the rewards of the optimal arm); Delta_min is the infimum of the gaps over the subtype of the arms of positive gap; conventions on f and the probability as in HasUpperTailedPullCount."
+source = "roadmap StochasticBandits, Definitions (planned name HasUpperTailedRegret); [SA11, Definition 1]; [INC-P007, Definition def:tails]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.hasUpperTailedRegret_one"]
+known_cases = []
+exclusion = []
+non_vacuity = []

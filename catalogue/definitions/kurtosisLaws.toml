@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.kurtosisLaws"
+module = "Incognita.StochasticBandits.Models"
+roadmap = "StochasticBandits"
+paper = "P007-stochastic-setting"
+label = "def:models"
+meaning = "The laws with kurtosis at most kappa: H_kappa = {P probability measure on R : int x^4 dP < inf, var(P) > 0, kurt(P) <= kappa}."
+conventions = "The finite fourth moment is Integrable (fun x => x ^ 4) P; the variance is Mathlib's variance id P; the paper takes kappa > 1, the definition takes any real."
+source = "roadmap StochasticBandits, Definitions (planned name kurtosisLaws kappa); [L17, Assumption 1]; [INC-P007, Definition def:models]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.StochasticBandits.dirac_not_mem_kurtosisLaws"]
+non_vacuity = []

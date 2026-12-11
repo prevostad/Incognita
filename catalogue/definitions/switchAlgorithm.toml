@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.switchAlgorithm"
+module = "Incognita.StochasticBandits.LearnerClasses"
+roadmap = "StochasticBandits"
+paper = "P007-stochastic-setting"
+label = "lem:gms-classes"
+meaning = "The learner pi^sw: it pulls b at round 0 and, at every round t >= 1, pulls b if the reward X_0 of round 0 is at most 1/2, and c otherwise."
+conventions = "A deterministic LML Algorithm (Algorithm.deterministic); rounds from 0; the reward of round 0 is the feedback of the first entry of the history."
+source = "[INC-P007, Lemma lem:gms-classes]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

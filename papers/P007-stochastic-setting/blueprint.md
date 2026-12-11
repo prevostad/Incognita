@@ -6,28 +6,28 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 |---|---|---|---|
 | def:laws | definition | MeasureTheory.Measure, InformationTheory.klDiv, LMLExplore.klBer, ProbabilityTheory.bernoulliMeasure | reused: a law is a probability measure on `ℝ`; $\mathcal P_1$ written inline as `IsProbabilityMeasure Q ∧ Integrable id Q`; $m(P)$ = `∫ x, id x ∂P` (`P[id]`); KL = `klDiv`; kl = `LMLExplore.klBer`; Ber(p) = `bernoulliMeasure (1 : ℝ) 0 p` |
 | def:kinf | definition | LMLExplore.Bandits.dInf | reused: $\mathcal K_{\inf}(P,\mu;\mathcal D)$ = `dInf D P μ` (strict inequality, `inf ∅ = ∞`, in `ℝ≥0∞`); a model is a set `D` with `∀ Q ∈ D, IsProbabilityMeasure Q ∧ Integrable id Q` |
-| def:models | definition | Incognita.BatchedBandits.unitLaws | $\mathcal P[0,1]$ reused from P006; $\mathcal B$ = `Set.range fun p : unitInterval ↦ bernoulliMeasure (1 : ℝ) 0 p` (as in LMLExplore's `dInf_range_bernoulliMeasure`); $\mathcal S$, $\mathcal L_{\varepsilon,B}$, $\mathcal H_\kappa$, $\mathcal G$ not defined in this pull request (no frozen statement uses them; see Open problems) |
+| def:models | definition | Incognita.BatchedBandits.unitLaws, Incognita.StochasticBandits.semiBoundedLaws, Incognita.StochasticBandits.momentLaws, ProbabilityTheory.variance, Incognita.StochasticBandits.kurtosis, Incognita.StochasticBandits.kurtosisLaws, ProbabilityTheory.gaussianReal, Incognita.StochasticBandits.gaussianLaws | $\mathcal P[0,1]$ reused from P006; $\mathcal B$ = `Set.range fun p : unitInterval ↦ bernoulliMeasure (1 : ℝ) 0 p` (as in LMLExplore's `dInf_range_bernoulliMeasure`); $\mathcal S$ reused from P004 (`semiBoundedLaws`, the same set); $\sigma^2$ = Mathlib's `variance id P`; $\mathcal N(\mu,v)$ = Mathlib's `gaussianReal μ v`; $\mathcal L_{\varepsilon,B}$, kurt, $\mathcal H_\kappa$, $\mathcal G$ new (`Incognita/StochasticBandits/Models.lean`) |
 | def:instance | definition | ProbabilityTheory.Kernel, Bandits.gap | reused (LML): an instance is `ν : Kernel α ℝ`, arms `[Fintype α] [Nontrivial α]`; $m^\star$ = `⨆ b, (ν b)[id]`; $\Delta_a$ = `gap ν a`; unique optimal arm $a^\star$: `∀ a ≠ aStar, 0 < gap ν a` |
 | def:product | definition | Incognita.StochasticBandits.productClass | new; $\mathcal D^\alpha$ = `productClass (fun _ ↦ D)` |
-| def:learner | definition | Learning.Algorithm | reused (LML): `Algorithm Unit α ℝ` (anytime); horizon-dependent learners not defined in this pull request |
+| def:learner | definition | Learning.Algorithm | reused (LML): `Algorithm Unit α ℝ` (anytime); a horizon-dependent learner is `π : ℕ → Algorithm Unit α ℝ`, `π T` used at the horizon `T` (roadmap's convention; no new definition) |
 | def:run | definition | Learning.trajMeasure, Learning.Environment.bandit | reused (LML): $\mathbb P_{\pi,\nu}$ = `trajMeasure alg (Environment.bandit ν)`; rounds from 0 |
 | def:regret | definition | Learning.pullCount, Bandits.regret | reused (LML): $N_a(t)$ = `pullCount IT.action a t`; $\hat R_T$ = `regret ν IT.action T`; $R_T$ its integral |
-| def:consistent | definition | LMLExplore.Bandits.IsConsistent | reused for consistency (`γ = 0`); `γ`-consistency (`IsAlphaConsistent` in the roadmap) and the horizon-dependent version not defined in this pull request |
+| def:consistent | definition | LMLExplore.Bandits.IsConsistent, Incognita.StochasticBandits.IsAlphaConsistent, Incognita.StochasticBandits.IsAlphaConsistentFamily | consistency reused (LMLExplore); `γ`-consistency new, `IsAlphaConsistent 0` is `IsConsistent` (`isAlphaConsistent_zero_iff`); a consistent horizon-dependent learner is `IsAlphaConsistentFamily 0` (the roadmap's planned `IsConsistentFamily`, not defined separately to avoid a second name for the same predicate) |
 | def:ufc | definition | Incognita.StochasticBandits.IsUniformlyFastConvergent, Incognita.StochasticBandits.IsUniformlySuperFastConvergent | new (`Incognita/StochasticBandits/UCB.lean`) |
-| def:smarter | definition | (not defined in this pull request) | planned `IsSmarterThanUniform` |
+| def:smarter | definition | Incognita.StochasticBandits.IsSmarterThanUniform | new (`Incognita/StochasticBandits/LearnerClasses.lean`) |
 | def:gl | definition | Incognita.StochasticBandits.alt, Incognita.StochasticBandits.gravesLai | new; `alt E ν` is defined for every `ν` (no optimal arm of `ν` optimal in `ν'`) and equals the paper's $\mathrm{Alt}(\nu;\mathcal E)$ under a unique optimal arm (`mem_alt_iff_of_unique`); `gravesLai E ν` in `ℝ≥0∞` |
-| lem:gl-reduction | lemma | (added by prove): not used | the Lean proofs of thm:main and prop:gl-zero work with the weights in `[0, ∞]^α` directly, with the weight `∞` on `a⋆` (formalisation.tex, flem:top-cost, flem:top-constraint) |
+| lem:gl-reduction | lemma | (to be frozen) | $\mathrm{Alt}_0$ and the reduced problem written inline (no new definition); the Lean proofs of thm:main and prop:gl-zero work with the weights in `[0, ∞]^α` directly, with the weight `∞` on `a⋆` (formalisation.tex, flem:top-cost, flem:top-constraint) |
 | thm:main | frozen | Incognita.Statements.P007.gravesLai_productClass | proof: Incognita.P007.gravesLai_productClass |
 | prop:gl-zero | frozen | Incognita.Statements.P007.gravesLai_eq_zero_of_identifies | proof: Incognita.P007.gravesLai_eq_zero_of_identifies |
 | cor:lower | frozen | Incognita.Statements.P007.lower_bound_gravesLai | proof: Incognita.P007.lower_bound_gravesLai; route: thm:main and LMLExplore's `eventually_mul_log_le_integral_regret_of_isConsistent` |
-| lem:kinf-basic | lemma | (added by prove) | (ii) is `Incognita.BatchedBandits.dInf_anti` (already in the library) |
-| lem:kinf-unit | lemma | (added by prove) | the value on $\mathcal B$ is LMLExplore's `dInf_range_bernoulliMeasure`; on $\mathcal P[0,1]$, P006's `kinf_bernoulli` |
-| lem:kinf-p1 | lemma | (added by prove) | |
-| lem:kinf-gauss | lemma | (added by prove) | needs $\mathcal G$ (`gaussianLaws`), not defined here |
-| lem:semi | lemma | (added by prove) | needs $\mathcal S$, $\mathcal L_{\varepsilon,B}$ |
-| lem:kurt | lemma | (added by prove) | needs $\mathcal H_\kappa$ |
-| lem:classes | lemma | Incognita.StochasticBandits.IsUniformlySuperFastConvergent.isConsistent, Incognita.StochasticBandits.IsUniformlySuperFastConvergent.isUniformlyFastConvergent | (iv), the two parts used by prop:ucb; (i) for consistency is LMLExplore's `IsConsistent.mono`, for uniform fast convergence it is immediate (`Incognita.P007.ucb_isUniformlyFastConvergent`, with `Incognita.P007.productClass_bernoulli_subset`) |
-| lem:stack | lemma | (not used) | the proofs of prop:ucb and prop:ucb-tails use LML's `prob_exists_pullCount_eq_and_sumRewards_mem_le` (the array model of `RewardByCountMeasure.lean` and `Concentration.lean`) instead of the enlarged run |
+| lem:kinf-basic | lemma | (to be frozen) | (ii) is `Incognita.BatchedBandits.dInf_anti` (already in the library) |
+| lem:kinf-unit | lemma | (to be frozen) | the value on $\mathcal B$ is LMLExplore's `dInf_range_bernoulliMeasure`; on $\mathcal P[0,1]$, P006's `kinf_bernoulli` |
+| lem:kinf-p1 | lemma | (to be frozen) | |
+| lem:kinf-gauss | lemma | (to be frozen) | uses `gaussianLaws` |
+| lem:semi | lemma | (to be frozen) | uses `semiBoundedLaws`, `momentLaws`; (iv) in part: `dirac_zero_mem_momentLaws`, `dirac_not_mem_momentLaws` |
+| lem:kurt | lemma | (to be frozen) | uses `kurtosis`, `kurtosisLaws`; (iv) for $\delta_x$: `dirac_not_mem_kurtosisLaws` |
+| lem:classes | lemma | (to be frozen) | the library lemmas `Incognita.StochasticBandits.IsUniformlySuperFastConvergent.isConsistent` and `.isUniformlyFastConvergent` are (iv), the two parts used by prop:ucb; (i) for consistency is LMLExplore's `IsConsistent.mono`, for uniform fast convergence it is immediate (`Incognita.P007.ucb_isUniformlyFastConvergent`, with `Incognita.P007.productClass_bernoulli_subset`) |
+| lem:stack | lemma | (to be frozen) | the enlarged run is LML's `rewardByCount` and `stepsUntil` (`FiniteActions.lean`, `RewardByCountMeasure.lean`); the proofs of prop:ucb and prop:ucb-tails use LML's `prob_exists_pullCount_eq_and_sumRewards_mem_le` (the array model of `RewardByCountMeasure.lean` and `Concentration.lean`) instead of the enlarged run |
 | def:ucb | definition | Incognita.StochasticBandits.hoeffdingIndex, Incognita.StochasticBandits.IsHoeffdingUCB, Incognita.StochasticBandits.hoeffdingUCB | new; "UCB with some tie rule" is `IsHoeffdingUCB alg` (every policy kernel concentrated on the argmax of the index (`eq:ucb`)); `hoeffdingUCB` is the instance with LML's `argmax` tie rule |
 | prop:ucb | frozen | Incognita.Statements.P007.ucb_pullCount_le, Incognita.Statements.P007.ucb_isUniformlySuperFastConvergent, Incognita.Statements.P007.ucb_isConsistent, Incognita.Statements.P007.ucb_isUniformlyFastConvergent | one statement per claim: the bound for `T ≥ 1`; super-fast with the constant 13 (which is the bound for `T ≥ 2`); consistent on both classes; uniformly fast convergent on both classes; proofs: `Incognita.P007.` and the same names |
 | lem:constant | frozen | Incognita.Statements.P007.not_isConsistent_const, Incognita.Statements.P007.not_isUniformlyFastConvergent_const, Incognita.Statements.P007.not_isUniformlySuperFastConvergent_const | the three exclusions of `Cons^b` with defined classes: not consistent, not uniformly fast convergent, not uniformly super-fast convergent with any constant; proofs: `Incognita.P007.` and the same names (the last two are the library checks `Incognita.StochasticBandits.not_isUniformlyFastConvergent_const` and `not_isUniformlySuperFastConvergent_const`); not frozen: items (i)–(ii) (computations; the first half of (i) is `Incognita.StochasticBandits.integral_pullCount_const_self`), the non-consistency of the uniform learner, and the claims that need `γ`-consistency for `γ > 0` or def:smarter |
@@ -41,21 +41,21 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | flem:main-upper | lemma (formalisation.tex) | Incognita.StochasticBandits.gravesLai_productClass_le | Step 3 of the proof of thm:main, `δ = 1/n → 0` |
 | flem:main | lemma (formalisation.tex) | Incognita.StochasticBandits.gravesLai_productClass | thm:main for models of finite measures; formal route to thm:main |
 | flem:const-consistent | lemma (formalisation.tex) | Incognita.StochasticBandits.not_isConsistent_const | `Cons^b` is not consistent; formal route to lem:constant (with the existing `not_isUniformlyFastConvergent_const`, `not_isUniformlySuperFastConvergent_const`) |
-| def:pairwise | definition | (not defined in this pull request) | planned `IsPairwiseSymmetricOptimal` |
-| def:monotonic | definition | (not defined in this pull request) | planned `IsMonotonic` |
-| def:tails | definition | (not defined in this pull request) | planned `HasUpperTailedPullCount`, `HasUpperTailedRegret` |
-| def:family | definition | (not defined in this pull request) | planned `IsConsistentFamily` and family versions |
-| lem:gms-classes | lemma | (added by prove) | needs def:pairwise, def:monotonic |
-| lem:tails | lemma | (added by prove) | needs def:tails |
+| def:pairwise | definition | Incognita.StochasticBandits.IsPairwiseSymmetricOptimal | new |
+| def:monotonic | definition | Incognita.StochasticBandits.IsMonotonic | new; $\nu'\preccurlyeq\nu$ written inline as two hypotheses |
+| def:tails | definition | Incognita.StochasticBandits.HasUpperTailedPullCount, Incognita.StochasticBandits.HasUpperTailedRegret | new; $\Delta_{\min}$ written inline |
+| def:family | definition | Incognita.StochasticBandits.IsAlphaConsistentFamily, Incognita.StochasticBandits.IsUniformlyFastConvergentFamily, Incognita.StochasticBandits.IsUniformlySuperFastConvergentFamily, Incognita.StochasticBandits.IsSmarterThanUniformFamily, Incognita.StochasticBandits.IsPairwiseSymmetricOptimalFamily, Incognita.StochasticBandits.IsMonotonicFamily, Incognita.StochasticBandits.HasUpperTailedPullCountFamily, Incognita.StochasticBandits.HasUpperTailedRegretFamily | new; each one is its anytime predicate with the run of `π T` (resp. `π n`) at the horizon `T` (resp. `n`) |
+| lem:gms-classes | lemma | (to be frozen) | $\pi^{\mathrm{u}}$ = LML's `Learning.Algorithm.uniform`, $\pi^{\mathrm{sw}}$ = `Incognita.StochasticBandits.switchAlgorithm b c` (new); (ii) is the check `not_isPairwiseSymmetricOptimal_const` |
+| lem:tails | lemma | (to be frozen) | uses def:tails |
 | prop:ucb-tails | frozen | Incognita.Statements.P007.ucb_tail_pullCount | the display only; the "Hence" sentence needs def:tails (Open problems); proof: Incognita.P007.ucb_tail_pullCount |
-| lem:family | lemma | (added by prove) | needs def:family |
+| lem:family | lemma | (to be frozen) | the checks `*Family_const_iff` of `LearnerClasses.lean` are its eight cases |
 | cite:INC-P006-prop:kinf | cited | Incognita.Statements.P006.kinf_eq_top_of_one_le, Incognita.Statements.P006.kinf_eq_zero_of_lt_mean, Incognita.Statements.P006.kinf_bounds, Incognita.Statements.P006.kinf_bernoulli, Incognita.Statements.P006.kinf_bounds_of_gap_pos | the frozen statements of P006, items (i)–(v) |
 | cite:GMS19-thm1 | cited | LMLExplore.Bandits.eventually_mul_log_le_integral_pullCount_of_isConsistent | reused, in the consistent (not uniformly fast convergent) form, which is what cor:lower uses |
-| lem:mix | lemma | (added by prove) | P006's `klDiv_le_ofReal_neg_log_smul_add_smul` is the mixture bound |
-| lem:kl | lemma | (added by prove) | |
-| lem:ucb-basic | lemma | Incognita.P007.ae_hoeffdingIndex_le_action, Incognita.P007.prob_underestimate_le | (a) and (b); (b) is proved in the form `P(E_t) ≤ t / (t + 1)⁴` (LML's union bound over the counts `prob_exists_empMean_sub_le_neg_sqrt_le`), which implies the paper's `(t + 1)⁻³` |
-| lem:ucb-decomp | lemma | Incognita.P007.pullCount_le_add_sum_indicator | pointwise, along a run whose actions maximise the index; the term `B` is `∑_{s ∈ [u, T)} 1(B_s)`, `B_s` the event that at some round `a` has `s` samples whose sum exceeds `s m_a + s Δ / 2` (no enlarged run) |
-| lem:ucb-terms | lemma | Incognita.P007.prob_underestimate_le, Incognita.P007.sum_Ico_div_pow_four_le, Incognita.P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le, Incognita.P007.sum_Ico_exp_le | `E[A] ≤ 1/4` by telescoping (`∑_{t ≥ 1} t / (t + 1)⁴ ≤ 1/4`) and `E[B] ≤ 2 / Δ²`; assembled in `Incognita.P007.ucb_pullCount_le` |
+| lem:mix | lemma | (to be frozen) | P006's `klDiv_le_ofReal_neg_log_smul_add_smul` is the mixture bound |
+| lem:kl | lemma | (to be frozen) | |
+| lem:ucb-basic | lemma | (to be frozen) | the forms used by the proof of prop:ucb: `Incognita.P007.ae_hoeffdingIndex_le_action`, `Incognita.P007.prob_underestimate_le`: (a) and (b); (b) is proved in the form `P(E_t) ≤ t / (t + 1)⁴` (LML's union bound over the counts `prob_exists_empMean_sub_le_neg_sqrt_le`), which implies the paper's `(t + 1)⁻³` |
+| lem:ucb-decomp | lemma | (to be frozen) | the forms used by the proof of prop:ucb: `Incognita.P007.pullCount_le_add_sum_indicator`: pointwise, along a run whose actions maximise the index; the term `B` is `∑_{s ∈ [u, T)} 1(B_s)`, `B_s` the event that at some round `a` has `s` samples whose sum exceeds `s m_a + s Δ / 2` (no enlarged run) |
+| lem:ucb-terms | lemma | (to be frozen) | the forms used by the proof of prop:ucb: `Incognita.P007.prob_underestimate_le`, `Incognita.P007.sum_Ico_div_pow_four_le`, `Incognita.P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le`, `Incognita.P007.sum_Ico_exp_le`: `E[A] ≤ 1/4` by telescoping (`∑_{t ≥ 1} t / (t + 1)⁴ ≤ 1/4`) and `E[B] ≤ 2 / Δ²`; assembled in `Incognita.P007.ucb_pullCount_le` |
 
 ## Modelling decisions
 
@@ -94,6 +94,30 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
   "for every tie rule" becomes "for every `alg` with `IsHoeffdingUCB alg`", the predicate that
   every policy kernel gives mass 1 to the argmax set. `hoeffdingUCB` (LMLExplore's
   `indexAlgorithm`) is one such learner.
+- **Models of `def:models`** (`Incognita/StochasticBandits/Models.lean`). `momentLaws ε B` bounds
+  the moment by a lower Lebesgue integral, `∫⁻ x, ofReal (|x| ^ (1 + ε)) ∂P ≤ ofReal B`, so that an
+  infinite moment is excluded as in the paper (a Bochner integral would give it the junk value `0`).
+  `kurtosis P` is Mathlib's `centralMoment id 4 P / variance id P ^ 2`, a junk value outside the laws
+  with a finite fourth moment and a positive variance; `kurtosisLaws κ` imposes both conditions, as
+  the paper's $\mathcal H_\kappa$ does. `gaussianLaws` is `{gaussianReal μ v | v > 0}`. The models
+  are stated for every real parameter (the paper takes `ε, B > 0` and `κ > 1`); the statements that
+  use them carry the paper's ranges. $\mathcal S$ is P004's `semiBoundedLaws`, the same set.
+- **Classes of learners** (`Incognita/StochasticBandits/LearnerClasses.lean`). Every class
+  quantifies over the Markov kernels of `E`, as LMLExplore's `IsConsistent` and the existing
+  `IsUniformlyFastConvergent`. Optimal arms are the arms of gap `0`, suboptimal arms those of
+  positive gap; "a unique optimal arm" in `def:tails` is `∃! a, gap ν a = 0`, and
+  $\Delta_{\min}=\min_{a\ne a^\star}\Delta_a$ is `⨅ a : {a // 0 < gap ν a}, gap ν a`. "The same
+  law" in `def:pairwise` is the equality of the images of `trajMeasure` under
+  `ω ↦ (N_a(T), N_{a'}(T))` and its swap. In `def:monotonic`, `ν' ≼ ν` is two hypotheses (the
+  optimal arms of `ν` keep their laws; the other arms have means at most those of `ν`). In
+  `def:tails`, `f : ℕ → ℝ` (only `n ≥ 2` matters) and the bound is `ENNReal.ofReal (C̃ / f n)`.
+- **Horizon-dependent learners.** `π : ℕ → Algorithm Unit α ℝ`, as the roadmap pins; each family
+  predicate is its anytime predicate with the run of `π T` at the horizon `T`. The constant family
+  `fun _ ↦ alg` has a family property exactly when `alg` has the property, by definition
+  (`*Family_const_iff`, which are `lem:family`).
+- **Learners of `lem:constant` and `lem:gms-classes`.** $\pi^{\mathrm u}$ is LML's
+  `Algorithm.uniform` (the constant law `uniformOn Set.univ`); $\pi^{\mathrm{sw}}$ is
+  `switchAlgorithm b c`, a deterministic LML algorithm.
 - **Convergence classes.** `IsUniformlyFastConvergent alg E` and
   `IsUniformlySuperFastConvergent alg E C` quantify over the Markov kernels of `E`, the arms with
   `0 < gap ν a`, and `p ∈ (0, 1]` (resp. `T ≥ 2`), as in Definition `def:ufc`; expectations are
@@ -215,10 +239,9 @@ Differences with the paper's node: the "Hence" sentence (membership in the class
 
 ## Open problems
 
-- **Not defined in this pull request**: `def:smarter`, `def:pairwise`, `def:monotonic`,
-  `def:tails`, `def:family`, `γ`-consistency (`def:consistent` for `γ > 0`) and the models
-  $\mathcal S$, $\mathcal L_{\varepsilon,B}$, $\mathcal H_\kappa$, $\mathcal G$. No frozen
-  statement uses them. The lemmas that need them (lem:kinf-gauss, lem:semi, lem:kurt,
-  lem:gms-classes, lem:tails, lem:family, parts of lem:classes and lem:constant) and the "Hence"
-  sentence of prop:ucb-tails wait for a later statements pull request that defines them.
+- **Not frozen yet** (owner, 2026-12-01: every result is frozen): the seventeen lemmas marked
+  "(to be frozen)" in the table. Their definitions are all in the library now (the pull request
+  of the models and classes of learners); the statements pull requests that follow freeze them.
+  The parts of `lem:constant` that need `γ`-consistency for `γ > 0` or `def:smarter`, and the
+  "Hence" sentence of `prop:ucb-tails` (`def:tails`), are definable now as well.
 - No node seems false or ill-posed.

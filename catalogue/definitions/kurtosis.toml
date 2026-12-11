@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.kurtosis"
+module = "Incognita.StochasticBandits.Models"
+roadmap = "StochasticBandits"
+paper = "P007-stochastic-setting"
+label = "def:models"
+meaning = "The kurtosis of a law P on R: kurt(P) = int (x - m(P))^4 dP / var(P)^2."
+conventions = "Mathlib's centralMoment id 4 P over the square of Mathlib's variance id P; a junk value outside the laws with a finite fourth moment and a positive variance, where every use assumes these conditions (as kurtosisLaws does)."
+source = "[INC-P007, Definition def:models]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

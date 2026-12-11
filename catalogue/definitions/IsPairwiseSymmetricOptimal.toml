@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.IsPairwiseSymmetricOptimal"
+module = "Incognita.StochasticBandits.LearnerClasses"
+roadmap = "StochasticBandits"
+paper = "P007-stochastic-setting"
+label = "def:pairwise"
+meaning = "A learner is pairwise symmetric for optimal arms on a class E if, for every Markov instance of E, every two optimal arms a, a' with the same law and every T >= 1, (N_a(T), N_a'(T)) and (N_a'(T), N_a(T)) have the same law under the run."
+conventions = "Anytime LML Algorithm; the same law is the equality of the images of trajMeasure under the two maps; N_a(T) is pullCount IT.action a T."
+source = "roadmap StochasticBandits, Definitions (planned name IsPairwiseSymmetricOptimal); [GMS19, Definition 3]; [INC-P007, Definition def:pairwise]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.StochasticBandits.not_isPairwiseSymmetricOptimal_const"]
+non_vacuity = []

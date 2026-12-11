@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.HasUpperTailedPullCount"
+module = "Incognita.StochasticBandits.LearnerClasses"
+roadmap = "StochasticBandits"
+paper = "P007-stochastic-setting"
+label = "def:tails"
+meaning = "A learner has f-upper tailed counts on a class E if there are C, C' > 0 such that, for every Markov instance of E with a unique optimal arm, every suboptimal arm a and every n >= 2, P(N_a(n) >= C log n / Delta_a^2) <= C' / f(n)."
+conventions = "Anytime LML Algorithm; f : N -> R, only its values at n >= 2 matter (the paper takes f : {2, 3, ...} -> (0, inf)); the probability is in ENNReal and the bound ENNReal.ofReal (C' / f n); a unique optimal arm is ExistsUnique (gap = 0)."
+source = "roadmap StochasticBandits, Definitions (planned name HasUpperTailedPullCount); [SA11, Definition 1]; [INC-P007, Definition def:tails]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.hasUpperTailedPullCount_one"]
+known_cases = []
+exclusion = []
+non_vacuity = []

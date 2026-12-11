@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.gaussianLaws"
+module = "Incognita.StochasticBandits.Models"
+roadmap = "StochasticBandits"
+paper = "P007-stochastic-setting"
+label = "def:models"
+meaning = "The Gaussian laws with unknown mean and variance: G = {N(mu, v) : mu real, v > 0}."
+conventions = "Mathlib's gaussianReal mu v with v : NNReal and 0 < v (the degenerate variance 0 is excluded, as in the paper)."
+source = "roadmap StochasticBandits, Definitions (planned name gaussianLaws); [HT14, Section 2]; [INC-P007, Definition def:models]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.gaussianReal_mem_gaussianLaws"]
+known_cases = ["Incognita.StochasticBandits.integrable_id_of_mem_gaussianLaws"]
+exclusion = ["Incognita.StochasticBandits.dirac_not_mem_gaussianLaws"]
+non_vacuity = []
