@@ -64,6 +64,7 @@ public import Incognita.ForMathlib.MeasureTheory.Measure.WithDensity
 public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
 public import Incognita.ForMathlib.Probability.Distributions.Gaussian.IsGaussianProcess
 public import Incognita.ForMathlib.Probability.Independence.Basic
+public import Incognita.ForMathlib.Probability.Independence.Freezing
 public import Incognita.ForMathlib.Probability.Martingale.Basic
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
 public import Incognita.ForMathlib.Probability.ProductMeasure
@@ -112,6 +113,7 @@ public import Incognita.P000.WitnessesXOne
 public import Incognita.P001.ActTranslate
 public import Incognita.P001.Actions
 public import Incognita.P001.BoundsGaussian
+public import Incognita.P001.DiscreteCellLaw
 public import Incognita.P001.FourInvariant
 public import Incognita.P001.FourLocal
 public import Incognita.P001.FourMinimax
