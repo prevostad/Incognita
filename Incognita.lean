@@ -202,6 +202,10 @@ public import Incognita.P004.DualMaximiser
 public import Incognita.P004.KInf
 public import Incognita.P004.KInfClass
 public import Incognita.P004.KInfEmpirical
+public import Incognita.P004.Key
+public import Incognita.P004.KeyBound
+public import Incognita.P004.KeyExpect
+public import Incognita.P004.KeyPointwise
 public import Incognita.P004.LowerBound
 public import Incognita.P004.Moments
 public import Incognita.P004.TimeUniform

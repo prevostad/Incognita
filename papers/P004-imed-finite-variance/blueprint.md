@@ -19,7 +19,7 @@ the proposition come next.
 | def:imed | definition | Incognita.StochasticBandits.IsIMED, Incognita.StochasticBandits.imedIndex, Incognita.StochasticBandits.imedDiv, Incognita.StochasticBandits.imedKinf, Incognita.StochasticBandits.imedBestMean, Incognita.StochasticBandits.imedProd, Incognita.StochasticBandits.imed | new (`Incognita/StochasticBandits/IMED.lean`); "IMED with any tie rule" is `IsIMED alg`; `imed` is one instance (planned roadmap name) |
 | def:rate | definition | Incognita.StochasticBandits.dualObjective, Incognita.StochasticBandits.dualMaximiser, Incognita.StochasticBandits.chernoffRate | new; $\mathcal K_i$ and $\tilde\Lambda_i(\delta)$ written inline in the statements |
 | def:dev | definition | Incognita.StochasticBandits.devWeight, Incognita.StochasticBandits.devFunctional | new |
-| thm:main | frozen | Incognita.Statements.P004.main_constants | the constants: $0<\mathcal K_i<\infty$, and $\tilde\Lambda_i(\delta)>0$, $\Gamma(\nu_j,m^\star-\delta)<\infty$ for every admissible $\delta$; proof: Incognita.P004.main_constants |
+| thm:main | frozen | Incognita.Statements.P004.main_constants | the constants: $0<\mathcal K_i<\infty$, and $\tilde\Lambda_i(\delta)>0$, $\Gamma(\nu_j,m^\star-\delta)<\infty$ for every admissible $\delta$; proof: Incognita.P004.main_constants (from dual_max, subopt_chernoff, and prop:key: Incognita.P004.devFunctional_lt_top) |
 | thm:main | frozen | Incognita.Statements.P004.imed_pullCount_le | the finite-time bound; proof: Incognita.P004.imed_pullCount_le |
 | cite:HT15-thm3 | cited | (not frozen) | compared with, not used |
 | cite:GMS19-thm1 | cited | (not frozen) | used by cor:optimal and cor:pareto; LMLExplore has the consistent form (`eventually_mul_log_le_integral_pullCount_of_isConsistent`); the uniformly fast convergent form follows, since with finitely many arms a uniformly fast convergent learner is consistent (Incognita.StochasticBandits.IsUniformlyFastConvergent.isConsistent), from LMLExplore's `eventually_mul_log_le_integral_pullCount_of_isConsistent` (counts) and `eventually_mul_log_le_integral_regret_of_isConsistent` (regret); on $\mathcal M_r$, the first claim of `ufc_lower_bound`: Incognita.P004.ufc_lower_bound_pullCount (its second claim also needs lem:class) |
@@ -38,7 +38,7 @@ the proposition come next.
 | cor:pareto | frozen | Incognita.Statements.P004.pareto_example_class | (b), the example $\mathcal C=\bigcap_{r<2}\mathcal S_r$; proof: Incognita.P004.pareto_example_class |
 | lem:three-moments | frozen | (next statements pull request) | |
 | lem:sup | frozen | (next statements pull request) | items (a) and (b) |
-| prop:key | frozen | (next statements pull request) | |
+| prop:key | frozen | (next statements pull request) | proved before its freezing, for `main_constants`: Incognita.P004.devFunctional_lt_top (`Γ(P, μ) < ∞` for `P ∈ semiBoundedMomentLaws 2` and `μ < m(P)`; finiteness only, not the explicit bound `eq:gammabound`). Decomposition: the pointwise split Incognita.P004.devWeight_le_split (`lem:dualfacts`(c), `lem:grid`, `lem:goodpart`); every number `k ≥ 1` of big jumps with a large good part is handled by independence with the constant `k(1/β + 2/δ)` (Incognita.P004.lintegral_bigJumps_eq, Incognita.P004.sum_choose_mul_pow_le, Incognita.P004.tsum_lintegral_bigJumps_lt_top), so the event `E1_s` and Chebyshev's inequality are not needed; a small good part by Bennett (Incognita.P004.measure_goodPart_lt_le) and Hölder (Incognita.P004.lintegral_indicator_prod_le, Incognita.P004.lintegral_smallGood_le) |
 | cite:HT15-thm2 | cited | (not frozen) | its empirical form is lem:dualfacts(c) |
 | lem:dualfacts | frozen | Incognita.Statements.P004.kinf_mono | (a); proof: Incognita.P004.kinf_mono |
 | lem:dualfacts | frozen | Incognita.Statements.P004.kinf_eq_zero_or_top | (b); proof: Incognita.P004.kinf_eq_zero_or_top (mixtures with `δ_1`, Incognita.P004.le_of_forall_le_add_neg_log) |
@@ -60,7 +60,7 @@ the proposition come next.
 | lem:termC | frozen | (next statements pull request) | |
 | lem:bennett | frozen | Incognita.Statements.P004.bennett | LMLExplore has Bennett's inequality (`ProbabilityTheory.iIndepFun.measureReal_sum_ge_le_exp_neg_mul_log_of_ae_le`), from which `prove` derives this form; proof: Incognita.P004.bennett |
 | lem:grid | frozen | Incognita.Statements.P004.grid_max_le | proof: Incognita.P004.grid_max_le, factor by factor against the neighbouring grid point (Incognita.P004.one_sub_mul_le_of_le_half, Incognita.P004.one_sub_mul_le_of_half_le), not by the tangents of the paper |
-| lem:moments | frozen | (next statements pull request) | items (a) and (b) |
+| lem:moments | frozen | (next statements pull request) | items (a) and (b); not proved as stated: the proof of prop:key uses its steps, the convexity bound `E_P(1 - λ(X-μ))^γ ≤ 1` (Incognita.P004.lintegral_rpow_one_sub_mul_le_one, with the explicit exponent from `u^γ ≤ u + (γ-1)u²` instead of continuity) and the Hölder bound on an event (Incognita.P004.lintegral_indicator_prod_le) |
 | lem:goodpart | frozen | Incognita.Statements.P004.goodpart_prod_le | proof: Incognita.P004.goodpart_prod_le (one variable: Incognita.P004.one_add_mul_mul_exp_neg_le); valid on the closed interval, no continuity step |
 | lem:jump | frozen | (next statements pull request) | |
 | lem:explore | frozen | (next statements pull request) | |
