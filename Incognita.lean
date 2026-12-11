@@ -187,6 +187,8 @@ public import Incognita.P003.TwoArms
 public import Incognita.P003.Wald
 public import Incognita.P003.Witnesses
 public import Incognita.P004.KInf
+public import Incognita.P004.KInfClass
+public import Incognita.P004.KInfEmpirical
 public import Incognita.P004.LowerBound
 public import Incognita.P004.Moments
 public import Incognita.P004.Tools
