@@ -69,6 +69,7 @@ public import Incognita.ForTauCeti.Probability.BrownianMotion.CameronMartin
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Martingale
 public import Incognita.P000.BadEvents
 public import Incognita.P000.BoundaryTilts
+public import Incognita.P000.ChangeOfMeasure
 public import Incognita.P000.ConsistencyTest
 public import Incognita.P000.ConsistencyTestSum
 public import Incognita.P000.Constants
