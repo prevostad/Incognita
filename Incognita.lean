@@ -202,6 +202,7 @@ public import Incognita.P004.KInfClass
 public import Incognita.P004.KInfEmpirical
 public import Incognita.P004.LowerBound
 public import Incognita.P004.Moments
+public import Incognita.P004.TimeUniform
 public import Incognita.P004.Tools
 public import Incognita.P004.Witnesses
 public import Incognita.P006.Counts
