@@ -62,6 +62,8 @@ public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
 public import Incognita.ForMathlib.MeasureTheory.Measure.WeakConvergence
 public import Incognita.ForMathlib.MeasureTheory.Measure.WithDensity
 public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
+public import Incognita.ForMathlib.Probability.Distributions.Gaussian.IsGaussianProcess
+public import Incognita.ForMathlib.Probability.Independence.Basic
 public import Incognita.ForMathlib.Probability.Martingale.Basic
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
 public import Incognita.ForMathlib.Probability.ProductMeasure
@@ -131,6 +133,7 @@ public import Incognita.P001.TwoArmCertificate
 public import Incognita.P001.TwoArmLipschitz
 public import Incognita.P001.TwoArmReduction
 public import Incognita.P001.TwoArmReductionFixed
+public import Incognita.P001.TwoArmReductionPrior
 public import Incognita.P001.TwoArmRisk
 public import Incognita.P001.TwoArmScheme
 public import Incognita.P001.TwoArmSemiconcave
