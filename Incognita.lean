@@ -90,7 +90,9 @@ public import Incognita.P000.OptWellSampled
 public import Incognita.P000.PullsXOne
 public import Incognita.P000.Ranks
 public import Incognita.P000.Run
+public import Incognita.P000.StackRun
 public import Incognita.P000.Stacks
+public import Incognita.P000.StacksRealization
 public import Incognita.P000.Structure
 public import Incognita.P000.SummableCosts
 public import Incognita.P000.TailEnvelope
