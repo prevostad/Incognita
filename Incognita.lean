@@ -191,6 +191,9 @@ public import Incognita.P003.SourceIgnoring
 public import Incognita.P003.TwoArms
 public import Incognita.P003.Wald
 public import Incognita.P003.Witnesses
+public import Incognita.P004.DualIdentity
+public import Incognita.P004.DualMax
+public import Incognita.P004.DualMaximiser
 public import Incognita.P004.KInf
 public import Incognita.P004.KInfClass
 public import Incognita.P004.KInfEmpirical
