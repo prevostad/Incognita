@@ -128,6 +128,7 @@ public import Incognita.P001.ScreenCost
 public import Incognita.P001.ScreenDeviation
 public import Incognita.P001.ScreenSurvivors
 public import Incognita.P001.Staircase
+public import Incognita.P001.TimeChange
 public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmCertificate
 public import Incognita.P001.TwoArmLipschitz
