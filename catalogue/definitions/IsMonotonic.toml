@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.IsMonotonic"
+module = "Incognita.StochasticBandits.LearnerClasses"
+roadmap = "StochasticBandits"
+paper = "P007-stochastic-setting"
+label = "def:monotonic"
+meaning = "A learner is monotonic on a class E if, for all Markov instances nu, nu' of E with nu' below nu (the optimal arms of nu keep their laws, the other arms get means at most their means in nu) and every T >= 1, the sum over the optimal arms of nu' of E_nu'[N_a(T)] is at least the sum over the optimal arms of nu of E_nu[N_a(T)]."
+conventions = "Anytime LML Algorithm; the inequality is required for every T >= 1 (the source states it without a quantifier on T); optimal arms are those with gap 0, suboptimal arms those with a positive gap."
+source = "roadmap StochasticBandits, Definitions (planned name IsMonotonic); [GMS19, Definition 4]; [INC-P007, Definition def:monotonic]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.isMonotonic_const"]
+known_cases = []
+exclusion = []
+non_vacuity = []

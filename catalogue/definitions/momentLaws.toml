@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.momentLaws"
+module = "Incognita.StochasticBandits.Models"
+roadmap = "StochasticBandits"
+paper = "P007-stochastic-setting"
+label = "def:models"
+meaning = "The laws with a bounded moment of order 1 + eps: L_{eps,B} = {P probability measure on R : int |x|^(1+eps) dP <= B}."
+conventions = "The moment is the lower Lebesgue integral of ofReal (|x|^(1+eps)), in [0, inf], compared with ofReal B; the paper takes eps > 0 and B > 0, the definition takes any reals."
+source = "roadmap StochasticBandits, Definitions (planned name momentLaws eps B); [AJK21, Section 2]; [INC-P007, Definition def:models]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.dirac_zero_mem_momentLaws"]
+known_cases = ["Incognita.StochasticBandits.unitLaws_subset_momentLaws"]
+exclusion = ["Incognita.StochasticBandits.dirac_not_mem_momentLaws"]
+non_vacuity = []
