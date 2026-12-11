@@ -131,6 +131,7 @@ public import Incognita.P001.Staircase
 public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmCertificate
 public import Incognita.P001.TwoArmLipschitz
+public import Incognita.P001.TwoArmLipschitzBatched
 public import Incognita.P001.TwoArmReduction
 public import Incognita.P001.TwoArmReductionFixed
 public import Incognita.P001.TwoArmReductionPrior
