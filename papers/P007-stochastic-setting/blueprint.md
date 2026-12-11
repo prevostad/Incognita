@@ -37,7 +37,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | flem:gl-zero | lemma (formalisation.tex) | Incognita.StochasticBandits.gravesLai_eq_zero_of_identifies | prop:gl-zero for finite laws at `a⋆`; formal route to prop:gl-zero |
 | flem:weight-lower | lemma (formalisation.tex) | Incognita.StochasticBandits.inv_dInf_le_of_feasible | Step 1 of the proof of thm:main, without the reduction |
 | flem:main-lower | lemma (formalisation.tex) | Incognita.StochasticBandits.le_gravesLai_productClass | Steps 1–2 of the proof of thm:main |
-| flem:feasible-margin | lemma (formalisation.tex) | Incognita.StochasticBandits.feasible_update_inv_dInf_add | Step 3 of the proof of thm:main with weights `1/𝒦_a + δ`, `δ > 0`; the paper's `δ = 0` fails when `𝒦_b = ∞` and `KL(ν_b, ν'_b) = ∞` (remark in formalisation.tex) |
+| flem:feasible-margin | lemma (formalisation.tex) | Incognita.StochasticBandits.feasible_update_inv_dInf_add | Step 3 of the proof of thm:main with weights `1/𝒦_a + δ`, `δ > 0` (the paper's `θ` since version 2, E1); version 1's `δ = 0` fails when `𝒦_b = ∞` and `KL(ν_b, ν'_b) = ∞` (remark in formalisation.tex) |
 | flem:main-upper | lemma (formalisation.tex) | Incognita.StochasticBandits.gravesLai_productClass_le | Step 3 of the proof of thm:main, `δ = 1/n → 0` |
 | flem:main | lemma (formalisation.tex) | Incognita.StochasticBandits.gravesLai_productClass | thm:main for models of finite measures; formal route to thm:main |
 | flem:const-consistent | lemma (formalisation.tex) | Incognita.StochasticBandits.not_isConsistent_const | `Cons^b` is not consistent; formal route to lem:constant (with the existing `not_isUniformlyFastConvergent_const`, `not_isUniformlySuperFastConvergent_const`) |
