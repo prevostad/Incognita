@@ -230,6 +230,9 @@ public import Incognita.P008.Witnesses
 public import Incognita.P010.CapTerm
 public import Incognita.P010.ClassesNested
 public import Incognita.P010.Decomposition
+public import Incognita.P010.FixedSizes
+public import Incognita.P010.OnlineTerm
+public import Incognita.P010.SubTerm
 public import Incognita.P010.SubpolynomialSizes
 public import Incognita.P010.Witnesses
 public import Incognita.StochasticBandits.GravesLai
