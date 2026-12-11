@@ -1,4 +1,4 @@
-Reviewed by owner: no
+Reviewed by owner: 2026-12-11 (the owner had read the entries; recorded in a conversation with Claude)
 
 # KNOWN: roadmap BatchedBandits
 
