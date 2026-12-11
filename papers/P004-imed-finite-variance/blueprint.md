@@ -28,7 +28,7 @@ the proposition come next.
 | cor:optimal | frozen | Incognita.Statements.P004.imed_isConsistent | (b), consistent and uniformly fast convergent on $\mathcal M_r$ |
 | cor:optimal | frozen | Incognita.Statements.P004.imed_tendsto_pullCount | (b), the limit of $\mathbb E N_i(T)/\log T$ and $\mathcal K_{\inf}(\nu_i,m^\star)=\mathcal K_{\inf}(\nu_i,m^\star;\mathcal M_r)$ |
 | cor:optimal | frozen | Incognita.Statements.P004.imed_tendsto_regret | (b), the limit of $R_T/\log T$ |
-| cor:optimal | frozen | Incognita.Statements.P004.ufc_lower_bound | (b), the lower bounds for the learners uniformly fast convergent on $\mathcal M_r$ (Theorem `cite:GMS19-thm1` on $\mathcal M_r$, and the regret form); witness conditional, see Open problems |
+| cor:optimal | frozen | Incognita.Statements.P004.ufc_lower_bound | (b), the lower bounds for the learners uniformly fast convergent on $\mathcal M_r$ (Theorem `cite:GMS19-thm1` on $\mathcal M_r$, and the regret form); witness conditional, see Open problems; proof: Incognita.P004.ufc_lower_bound (counts: Incognita.P004.ufc_lower_bound_pullCount; regret: LMLExplore's `eventually_mul_log_le_integral_regret_of_isConsistent` with Incognita.P004.kinf_moment_class) |
 | thm:counter | frozen | Incognita.Statements.P004.counter_power | (i) |
 | thm:counter | frozen | Incognita.Statements.P004.counter_square | (ii), with the value of $\mathcal K_{\inf}(\delta_0,m(P))$ |
 | cor:pareto | frozen | Incognita.Statements.P004.pareto_law | the law $P_{q,\varpi}$ (`Incognita.StochasticBandits.paretoLowerLaw q ϖ`): in $\mathcal S$, its mean, its moments; proof: Incognita.P004.pareto_law (moments: Incognita.P004.integrable_abs_rpow_paretoLowerLaw_iff) |
@@ -42,15 +42,15 @@ the proposition come next.
 | cite:HT15-thm2 | cited | (not frozen) | its empirical form is lem:dualfacts(c) |
 | lem:dualfacts | frozen | Incognita.Statements.P004.kinf_mono | (a); proof: Incognita.P004.kinf_mono |
 | lem:dualfacts | frozen | Incognita.Statements.P004.kinf_eq_zero_or_top | (b); proof: Incognita.P004.kinf_eq_zero_or_top (mixtures with `δ_1`, Incognita.P004.le_of_forall_le_add_neg_log) |
-| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_empirical_dual | (c), the identity; with `imedKinf_eq_pseudoKinf` it identifies `imedKinf` with the primal $\mathcal K_{\inf}$ of the empirical law |
-| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_empirical_measurable | (c), measurability |
+| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_empirical_dual | (c), the identity; with `imedKinf_eq_pseudoKinf` it identifies `imedKinf` with the primal $\mathcal K_{\inf}$ of the empirical law; proof: Incognita.P004.kinf_empirical_dual, from the dual formula on $[0,1]$ of P000 (`Incognita.BatchedBandits.dInf_unitLaws_eq_iSup_dual`) after the affine change of variable $y\mapsto(y-m)/(1-m)$, $m=\min(\mu,\min_l x_l)$ (Incognita.P004.dInf_empirical_eq_dInf_unitLaws, by data processing), not from cite:HT15-thm2 |
+| lem:dualfacts | frozen | Incognita.Statements.P004.kinf_empirical_measurable | (c), measurability; proof: Incognita.P004.kinf_empirical_measurable (the maximum of `kinf_empirical_dual` as a supremum over the rational $\lambda$, as in the paper) |
 | lem:dualfacts | frozen | Incognita.Statements.P004.kinf_dirac_zero | (d); already the library check `Incognita.StochasticBandits.dInf_semiBoundedLaws_dirac_zero` (its proof is one line); proof: Incognita.P004.kinf_dirac_zero |
 | lem:optimizer | frozen | Incognita.Statements.P004.dual_max | (a) |
 | lem:optimizer | frozen | Incognita.Statements.P004.dual_maximiser | (b) |
 | lem:optimizer | frozen | Incognita.Statements.P004.dual_log_integrable | (c) |
 | lem:shift | frozen | Incognita.Statements.P004.kinf_shift | proof: Incognita.P004.kinf_shift, by mixing a competitor at the level `μ'` with `δ_1` (primal), not by the dual formula of the paper |
 | lem:subopt | frozen | Incognita.Statements.P004.subopt_chernoff | |
-| lem:class | frozen | Incognita.Statements.P004.kinf_moment_class | |
+| lem:class | frozen | Incognita.Statements.P004.kinf_moment_class | proof: Incognita.P004.kinf_moment_class, primal: a competitor $G\in\mathcal S$ is replaced by $(1-u)H+uP$, $H$ the truncation of $G$ moving its mass below $a$ to $1$ (Incognita.P004.truncate_mem_semiBoundedMomentLaws, Incognita.P004.dInf_moment_le_klDiv), not through the optimal law $G^\star$ of the dual formula (no Lemma `lem:optimizer`); $\mu<1$ unused |
 | lem:pa-assumptions | frozen | Incognita.Statements.P004.kinf_time_uniform | (a) |
 | lem:pa-assumptions | frozen | Incognita.Statements.P004.kinf_lower_deviation | (b) |
 | lem:pa-assumptions | frozen | Incognita.Statements.P004.kinf_eq_inf_ge | (c); proof: Incognita.P004.kinf_eq_inf_ge (mixtures with `δ_1` and with `δ_0`; no case `G = δ_1`) |
