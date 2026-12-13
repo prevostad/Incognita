@@ -208,8 +208,10 @@ public import Incognita.P004.KeyExpect
 public import Incognita.P004.KeyPointwise
 public import Incognita.P004.LowerBound
 public import Incognita.P004.Moments
+public import Incognita.P004.Optimal
 public import Incognita.P004.TimeUniform
 public import Incognita.P004.Tools
+public import Incognita.P004.UpperBound
 public import Incognita.P004.Witnesses
 public import Incognita.P006.Counts
 public import Incognita.P006.ExampleLearners
