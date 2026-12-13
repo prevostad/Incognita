@@ -121,14 +121,11 @@ end Consistency
 
 section KInf
 
-/-- `kl(0, μ) = log (1 / (1 - μ))` for `0 ≤ μ < 1`, from the closed form of `kl`. -/
-lemma klBer_zero_left {μ : ℝ} (h0 : 0 ≤ μ) (h1 : μ < 1) :
+/-- `kl(0, μ) = log (1 / (1 - μ))` for `0 ≤ μ < 1`, from LMLExplore's `klBer_zero_left`. -/
+@[nolint unusedArguments]
+lemma klBer_zero_left {μ : ℝ} (_h0 : 0 ≤ μ) (h1 : μ < 1) :
     klBer 0 μ = ENNReal.ofReal (Real.log (1 / (1 - μ))) := by
-  rcases h0.eq_or_lt with rfl | hpos
-  · simp [klBer_self]
-  · rw [klBer_eq_ofReal_klBerReal ⟨le_rfl, zero_le_one⟩ ⟨h0, h1.le⟩ (klBer_ne_top ⟨hpos, h1⟩)]
-    rw [InformationTheory.klBerReal_apply]
-    simp [Real.log_inv]
+  simpa [one_div, Real.log_inv] using LMLExplore.klBer_zero_left h1
 
 /-- **Known case** [INC-P006, Proposition `prop:kinf`(iv)] at `p = 0`: `Ber(0) = δ_0` and
 `𝒦_inf(δ_0, μ) = kl(0, μ) = log (1 / (1 - μ))` for `0 ≤ μ < 1`. -/

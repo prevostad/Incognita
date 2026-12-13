@@ -368,3 +368,57 @@ lean = "Incognita.TransferBandits.isProbabilityMeasure_sum_smul_dirac"
 justification = "the P002 lemma (sum_y q(y) delta_y is a probability measure for q in P_S) is the case of the pinned LMLExplore lemma (weights w >= 0 summing to 1, any points x) at w = q and the points of S; with Incognita.TransferBandits.sum_smul_dirac_compl, the case of LMLExplore.sum_smul_dirac_compl_eq_zero (the law gives no mass outside a finite set containing the points), both re-proved in one line from LMLExplore (Incognita/TransferBandits/LawDriftMeasure.lean). Not deprecated aliases: the P002 statements are specialisations (probVecs hypothesis, coerced points), not copies of the signatures"
 date = "2026-12-10"
 by = "claude-opus-5-5"
+
+[[relation]]
+kind = "duplicate"
+from = "LMLExplore.Bandits.dInf_anti"
+to = "Incognita.BatchedBandits.dInf_anti"
+lean = "Incognita.BatchedBandits.dInf_anti"
+justification = "exact duplicate (up to binder implicitness of P, m) in Incognita/BatchedBandits/KInf.lean of LMLExplore.Bandits.dInf_anti, now available in the pinned LMLExplore (LMLExplore/Bandits/LaiRobbins.lean); turned into a deprecated alias and its callers in KInf.lean and SemiBounded.lean updated"
+date = "2026-12-13"
+by = "gemini-4-neon"
+
+[[relation]]
+kind = "duplicate"
+from = "LMLExplore.klBer_zero_left"
+to = "Incognita.P006.KnownCases.klBer_zero_left"
+lean = "Incognita.P006.KnownCases.klBer_zero_left"
+justification = "specialisation (with 0 <= mu and log(1/(1 - mu)) in place of -log(1 - mu)) of LMLExplore.klBer_zero_left, now available in the pinned LMLExplore (LMLExplore/InformationTheory/KullbackLeibler/Bernoulli.lean); re-proved in one line from LMLExplore.klBer_zero_left (not a deprecated alias: the signature keeps 0 <= mu and log(1/(1 - mu)))"
+date = "2026-12-13"
+by = "gemini-4-neon"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P010.prob_underestimate_le_cube"
+to = "Incognita.P006.prob_underestimate_log_le"
+lean = "Incognita.TransferBandits.Relations.prob_underestimate_log_le_of_prob_underestimate_le_cube"
+justification = "Incognita.P010.prob_underestimate_le_cube (bound t^{-3}, used for P010 lem:termA) and Incognita.P006.prob_underestimate_log_le (bound t^{-2}, used for P006 cor:ucb) bound the exact same event under the exact same hypotheses; t^{-3} <= t^{-2} for every natural number t"
+date = "2026-12-13"
+by = "gemini-4-neon"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P010.decomposition"
+to = "Incognita.P010.bcucb_fixed_sizes"
+lean = "Incognita.TransferBandits.Relations.bcucb_fixed_sizes_of_lemmas"
+justification = "P010 lem:decomposition, lem:stack, lem:termA, lem:termB, lem:termC and P003 lem:mixture, all taken as hypotheses in the form of their frozen statements, imply P010 thm:main (b) (bcucb_fixed_sizes: E[N_a(T)] <= 8 log T / Delta_a^2 + 2 for every fixed size and BC-UCB in C^det_L) with the same hypotheses (hK and hL not used directly) and exact same constants, following the paper's stack-model proof (the frozen proof Incognita.P010.bcucb_fixed_sizes bypasses lem:stack)"
+date = "2026-12-13"
+by = "gemini-4-neon"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.TransferBandits.IsConsistentAgainst"
+to = "Incognita.TransferBandits.IsConsistent"
+lean = "Incognita.TransferBandits.isConsistentAgainst_setOf_isSourceStrategy_iff"
+justification = "P010 def:classes (IsConsistentAgainst L R) at R = {rho | IsSourceStrategy rho} is P003 def:consistency (IsConsistent L, C_L) definitionally (Iff.rfl, proved with the definition in Incognita/TransferBandits/SourceClasses.lean, recorded now)"
+date = "2026-12-13"
+by = "gemini-4-neon"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.TransferBandits.stackHist"
+to = "Incognita.TransferBandits.PriorStrategy.state"
+lean = "Incognita.P010.state_snd_eq_stackHist"
+justification = "P010 def:stack (stackHist f x n, history of n rounds of a deterministic algorithm f in the stack model) is the history component (g.state (U', x) n).2 of P003 def:prior-game (PriorStrategy.state) for the randomisation-ignoring strategy g.act r p = f r p.2 (proved in Incognita/P010/StackModel.lean, recorded now)"
+date = "2026-12-13"
+by = "gemini-4-neon"
