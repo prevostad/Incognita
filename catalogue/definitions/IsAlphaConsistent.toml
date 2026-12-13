@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.IsAlphaConsistent"
+module = "Incognita.StochasticBandits.LearnerClasses"
+roadmap = "StochasticBandits"
+paper = "P007-stochastic-setting"
+label = "def:consistent"
+meaning = "A learner is gamma-consistent on a class E if, for every Markov instance of E and every p > gamma, R_T / T^p -> 0, R_T the expected pseudo-regret."
+conventions = "Anytime LML Algorithm; R_T is the integral of LML's regret nu IT.action T under trajMeasure (rounds 0, ..., T - 1); the paper takes gamma in [0, 1), the definition takes any real; gamma = 0 is LMLExplore's IsConsistent."
+source = "roadmap StochasticBandits, Definitions (planned name IsAlphaConsistent); [SAE13, Definition 5] (alpha-consistency); [INC-P007, Definition def:consistent]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.isAlphaConsistent_zero_iff"]
+exclusion = []
+non_vacuity = []

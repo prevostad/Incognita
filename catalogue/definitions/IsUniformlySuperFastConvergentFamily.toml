@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.IsUniformlySuperFastConvergentFamily"
+module = "Incognita.StochasticBandits.LearnerClasses"
+roadmap = "StochasticBandits"
+paper = "P007-stochastic-setting"
+label = "def:family"
+meaning = "A horizon-dependent learner (pi^T)_(T >= 1) is uniformly super-fast convergent with the constant C: E_{pi^T}[N_a(T)] <= C log T / Delta_a^2 for every T >= 2."
+conventions = "pi : N -> Algorithm Unit alpha R, pi T used at the horizon T (pi 0 unused); otherwise the conventions of IsUniformlySuperFastConvergent, whose definition it follows with the run of pi T in place of the run of the anytime learner."
+source = "roadmap StochasticBandits, Definitions (family versions); [INC-P007, Definition def:family]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.isUniformlySuperFastConvergentFamily_const_iff"]
+exclusion = []
+non_vacuity = []

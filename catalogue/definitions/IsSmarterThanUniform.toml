@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.IsSmarterThanUniform"
+module = "Incognita.StochasticBandits.LearnerClasses"
+roadmap = "StochasticBandits"
+paper = "P007-stochastic-setting"
+label = "def:smarter"
+meaning = "A learner is smarter than the uniform learner on a class E if, for every Markov instance of E, every optimal arm a and every T >= 1, E[N_a(T)] >= T / K."
+conventions = "Anytime LML Algorithm; N_a(T) is pullCount IT.action a T (rounds 0, ..., T - 1); K = Fintype.card alpha; an optimal arm is one with gap 0."
+source = "roadmap StochasticBandits, Definitions (planned name IsSmarterThanUniform); [GMS19, Definition 2]; [INC-P007, Definition def:smarter]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.StochasticBandits.not_isSmarterThanUniform_const"]
+non_vacuity = []

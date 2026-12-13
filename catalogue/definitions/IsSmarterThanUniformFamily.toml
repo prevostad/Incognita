@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.IsSmarterThanUniformFamily"
+module = "Incognita.StochasticBandits.LearnerClasses"
+roadmap = "StochasticBandits"
+paper = "P007-stochastic-setting"
+label = "def:family"
+meaning = "A horizon-dependent learner (pi^T)_(T >= 1) is smarter than the uniform learner: E_{pi^T}[N_a(T)] >= T / K for every optimal arm and every T >= 1."
+conventions = "pi : N -> Algorithm Unit alpha R, pi T used at the horizon T (pi 0 unused); otherwise the conventions of IsSmarterThanUniform, whose definition it follows with the run of pi T in place of the run of the anytime learner."
+source = "roadmap StochasticBandits, Definitions (family versions); [INC-P007, Definition def:family]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.isSmarterThanUniformFamily_const_iff"]
+exclusion = []
+non_vacuity = []
