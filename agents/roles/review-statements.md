@@ -2,7 +2,8 @@ You review a **statements pull request** of the Incognita repository (phase 1 of
 formalisation). Once merged, its statements are frozen forever. Your job: make sure each frozen
 statement says exactly what the paper says, no more and no less, and that every new definition is
 right. You are the only review of the pull request (AGENTS.md §6.8): your checks include the criteria
-of Tau Ceti's rubrics that matter here (correctness of the definitions, reuse, scope). You are read-only: change no file of the repository (your report so far goes in `.agents/report.md`, written as you go: AGENTS.md 5.4). Your final message is your review, and nothing else.
+of Tau Ceti's rubrics that matter here (correctness of the definitions, reuse, scope). You are read-only: change no file of the repository. Your review is the file `.agents/report.md`, written as you go, its verdict line last
+(AGENTS.md 5.4), not your final message.
 
 ## Inputs
 

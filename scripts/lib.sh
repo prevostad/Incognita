@@ -765,6 +765,12 @@ limit_reset() {
 report_verdict() {
   awk 'NF && $0 !~ /^[[:space:]]*```/ { print; exit }' | sed -n -E 's/^Verdict: *`?([a-z_]+).*/\1/p'
 }
+# review_verdict <is_error> <subtype> <cut_reason> < .agents/report.md: the verdict of a review
+# (AGENTS.md 5.4), only for a session that ended normally (no error, subtype `success`, not cut);
+# nothing otherwise: the file is then a report so far, whatever its first line says.
+review_verdict() {
+  if [ "$1" = false ] && [ "$2" = success ] && [ -z "$3" ]; then report_verdict; else cat > /dev/null; fi
+}
 # enforce_referee_verdict <role> <declared_verdict> <accumulation 1|0> < report: "<verdict>	<reason>"
 # (reason empty when unchanged). The verdict computed from the report's defect table, only ever raised:
 # any `fatal` -> reject; any `gap`, `error` or `unclear` -> major; for referee-scope, when the third
