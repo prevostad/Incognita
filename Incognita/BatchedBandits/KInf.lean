@@ -40,10 +40,9 @@ namespace Incognita.BatchedBandits
 
 variable {P : Measure ℝ} {μ : ℝ}
 
-/-- `dInf` is antitone in the class of laws. -/
-lemma dInf_anti {M M' : Set (Measure ℝ)} (h : M ⊆ M') (P : Measure ℝ) (m : ℝ) :
-    dInf M' P m ≤ dInf M P m :=
-  le_dInf_iff.2 fun _ hQ hm ↦ dInf_le (h hQ) hm
+/-- `dInf` is antitone in the class of laws (deprecated alias of `LMLExplore.Bandits.dInf_anti`). -/
+@[deprecated (since := "2026-12-13")]
+alias dInf_anti := LMLExplore.Bandits.dInf_anti
 
 /-- `dInf M P` is monotone in the level: a competitor at a level is a competitor at every lower
 level. -/
@@ -141,7 +140,7 @@ lemma dInf_unitLaws_bernoulliMeasure {p : I} (hpμ : (p : ℝ) ≤ μ) (hμ : μ
     TauCeti.Probability.integral_id_bernoulliMeasure _
   refine le_antisymm ?_ ?_
   · rw [← dInf_range_bernoulliMeasure hpμ hμ]
-    exact dInf_anti (Set.range_subset_iff.2 bernoulliMeasure_mem_unitLaws) _ _
+    exact LMLExplore.Bandits.dInf_anti (Set.range_subset_iff.2 bernoulliMeasure_mem_unitLaws)
   · simpa [hmean] using
       klBer_le_dInf_unitLaws (bernoulliMeasure_mem_unitLaws p) (hmean.trans_le hpμ)
 

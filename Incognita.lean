@@ -240,6 +240,7 @@ public import Incognita.P010.CapTerm
 public import Incognita.P010.ClassesNested
 public import Incognita.P010.Decomposition
 public import Incognita.P010.FixedSizes
+public import Incognita.P010.KnownCases
 public import Incognita.P010.OnlineTerm
 public import Incognita.P010.Separation
 public import Incognita.P010.SeparationGame
@@ -305,6 +306,7 @@ public import Incognita.TransferBandits.Means
 public import Incognita.TransferBandits.OnlineKL
 public import Incognita.TransferBandits.PriorGame
 public import Incognita.TransferBandits.Relations
+public import Incognita.TransferBandits.RelationsP010
 public import Incognita.TransferBandits.Setting
 public import Incognita.TransferBandits.SizeRules
 public import Incognita.TransferBandits.SourceClasses

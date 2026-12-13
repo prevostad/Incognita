@@ -113,7 +113,7 @@ lemma dInf_semiBoundedLaws_dirac_zero {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ < 
     LMLExplore.Bandits.dInf semiBoundedLaws (Measure.dirac 0) μ =
       ENNReal.ofReal (Real.log (1 / (1 - μ))) := by
   refine le_antisymm ?_ ?_
-  · refine (BatchedBandits.dInf_anti unitLaws_subset_semiBoundedLaws _ _).trans ?_
+  · refine (LMLExplore.Bandits.dInf_anti unitLaws_subset_semiBoundedLaws).trans ?_
     refine (BatchedBandits.dInf_unitLaws_le_ofReal_log
       (BatchedBandits.dirac_mem_unitLaws ⟨le_rfl, zero_le_one⟩) (by simpa using hμ0)
         hμ1).trans_eq ?_
