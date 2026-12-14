@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.Extends"
+module = "Incognita.BatchedBandits.Profile"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:exact"
+meaning = "A grid g extends a prefix p if its first p.len ends are those of p: g.t j = p.t j for 1 <= j <= p.len."
+conventions = "Ends indexed from 1, as in Grid (t 0 = 0 is not an end)."
+source = "[INC-P011, Definition def:exact]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.Grid.extends_self"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P011.exact_continuation_satisfiable", "Incognita.P011.diagonal_satisfiable", "Incognita.P011.main_exists_grid_satisfiable", "Incognita.P011.main_regret_exists_grid_satisfiable", "Incognita.P011.hy_exists_grid_satisfiable"]

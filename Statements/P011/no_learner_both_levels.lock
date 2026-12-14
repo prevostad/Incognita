@@ -1,0 +1,19 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P011.no_learner_both_levels
+sha256 9e1f87d48e0036d81604134af1c8e9af976344931147f84dea8b6a3dd79f99cb
+constant inductive Incognita.BatchedBandits.Grid
+constant inductive Incognita.BatchedBandits.InfoModel
+constant def Incognita.BatchedBandits.IsBatched
+constant def Incognita.BatchedBandits.IsConsistentAtBatchEnds
+constant def Incognita.BatchedBandits.SeesRewardsUpTo
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.t
+constant constructor Incognita.BatchedBandits.InfoModel.mk
+constant theorem Incognita.Statements.P011.no_learner_both_levels

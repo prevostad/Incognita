@@ -365,3 +365,14 @@ public import Statements.P010.separation
 public import Statements.P010.stack_model
 public import Statements.P010.sub_term
 public import Statements.P010.subpolynomial_sizes
+public import Statements.P011.diagonal
+public import Statements.P011.exact_continuation
+public import Statements.P011.hy_exists_grid
+public import Statements.P011.hy_levels
+public import Statements.P011.main_exists_grid
+public import Statements.P011.main_lower
+public import Statements.P011.main_regret_exists_grid
+public import Statements.P011.main_regret_lower
+public import Statements.P011.no_learner_both_levels
+public import Statements.P011.prefix_profile
+public import Statements.P011.trivial_level

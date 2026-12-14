@@ -43,6 +43,7 @@ public import Incognita.BatchedBandits.LowerBound
 public import Incognita.BatchedBandits.LowerBound.Assembly
 public import Incognita.BatchedBandits.MaskedHistory
 public import Incognita.BatchedBandits.OneBatchAhead
+public import Incognita.BatchedBandits.Profile
 public import Incognita.BatchedBandits.Queue
 public import Incognita.BatchedBandits.Relations
 public import Incognita.BatchedBandits.StackEvents
@@ -265,6 +266,7 @@ public import Incognita.P010.StackModel
 public import Incognita.P010.SubTerm
 public import Incognita.P010.SubpolynomialSizes
 public import Incognita.P010.Witnesses
+public import Incognita.P011.Witnesses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
 public import Incognita.StochasticBandits.IMED

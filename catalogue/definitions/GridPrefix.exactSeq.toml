@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.GridPrefix.exactSeq"
+module = "Incognita.BatchedBandits.Profile"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:exact"
+meaning = "The exact continuation E_x(p) of a prefix p: the sequence t 0 = 0, t j = p.t j for 1 <= j <= p.len, and t (l + 1) = ceil(t l ^ x) for l >= p.len."
+conventions = "A sequence Nat -> Nat (real power, Nat.ceil); that it is a grid when x > 1 is the frozen statement Incognita.Statements.P011.exact_continuation (lem:exact)."
+source = "[INC-P011, Definition def:exact]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.GridPrefix.exactSeq_of_le", "Incognita.BatchedBandits.GridPrefix.exactSeq_succ_of_le"]
+exclusion = []
+non_vacuity = ["Incognita.P011.exact_continuation_satisfiable"]
