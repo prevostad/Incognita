@@ -8,6 +8,7 @@ module
 public import Incognita.StochasticBandits.Models
 public import LMLExplore.Bandits.LaiRobbins
 public import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
+public import TauCeti.Probability.Distributions.Affine
 public import TauCeti.Probability.Distributions.Bernoulli.Basic
 public import TauCeti.Probability.Distributions.Gaussian.Moments
 
@@ -22,7 +23,9 @@ Proofs of the four frozen statements of [INC-P007, Lemma `lem:kurt`], each with 
   direction for every affine map (`kurtosis_map_affine`, `map_affine_mem_kurtosisLaws`,
   `dInf_kurtosisLaws_map_affine_le`), and the other direction is the same claim for the inverse
   map `y ↦ -c / b + b⁻¹ y` (`map_affine_map_affine_inv`). The invariance of `KL` is Mathlib's data
-  processing inequality `klDiv_map_le` applied to `φ` and to its inverse;
+  processing inequality `klDiv_map_le` applied to `φ` and to its inverse. The mean, variance and
+  central moments of `φ_# P` are Tau Ceti's `integral_id_map_affine`, `variance_id_map_affine`
+  and `centralMoment_id_map_affine`;
 * (iii) `kurtosisLaws_witnesses`: `kurt(Ber(1/2)) = 1`, and `kurt(𝒩(μ₀, v)) = 3` (Tau Ceti's
   `integral_sub_pow_four_gaussianReal`);
 * (iv) `kurtosisLaws_exclusions`: `δ_x` has variance `0` (`dirac_not_mem_kurtosisLaws`), and
@@ -94,39 +97,14 @@ theorem kurtosis_ge_one {P : MeasureTheory.Measure ℝ}
 
 /-! ### Item (ii): affine maps -/
 
-/-- The mean of `φ_# P`, `φ(x) = c + b x`, is `c + b m(P)`. -/
-lemma integral_id_map_affine {P : Measure ℝ} [IsProbabilityMeasure P] (hP : Integrable id P)
-    (c b : ℝ) :
-    ∫ y, id y ∂(P.map fun x ↦ c + b * x) = c + b * ∫ x, id x ∂P := by
-  have hP' : Integrable (fun x : ℝ ↦ x) P := hP
-  rw [integral_map (by fun_prop) (by fun_prop)]
-  simp only [id]
-  rw [integral_add (integrable_const c) (hP'.const_mul b), integral_const, integral_const_mul]
-  simp
-
-/-- The variance of `φ_# P`, `φ(x) = c + b x`, is `b² σ²(P)`. -/
-lemma variance_id_map_affine {P : Measure ℝ} [IsProbabilityMeasure P] (c b : ℝ) :
-    variance id (P.map fun x ↦ c + b * x) = b ^ 2 * variance id P := by
-  rw [variance_id_map (by fun_prop), variance_const_add (by fun_prop) c]
-  exact variance_const_mul b id P
-
 /-- `kurt(φ_# P) = kurt(P)` for `φ(x) = c + b x`, `b ≠ 0`, when `∫ x⁴ dP < ∞`: the centred fourth
 moment is multiplied by `b⁴` and the variance by `b²`. -/
 lemma kurtosis_map_affine {P : Measure ℝ} [IsProbabilityMeasure P]
     (h4 : Integrable (fun x ↦ x ^ 4) P) (c : ℝ) {b : ℝ} (hb : b ≠ 0) :
     kurtosis (P.map fun x ↦ c + b * x) = kurtosis P := by
   have hP := integrable_id_of_integrable_pow_four h4
-  have hc4 : centralMoment id 4 (P.map fun x ↦ c + b * x) = b ^ 4 * centralMoment id 4 P := by
-    change ∫ y, (y - ∫ z, id z ∂(P.map fun x ↦ c + b * x)) ^ 4 ∂(P.map fun x ↦ c + b * x) =
-      b ^ 4 * ∫ x, (x - ∫ z, id z ∂P) ^ 4 ∂P
-    rw [integral_id_map_affine hP, integral_map (by fun_prop) (by fun_prop),
-      ← integral_const_mul (b ^ 4)]
-    congr 1
-    funext x
-    simp only [id]
-    ring
-  rw [kurtosis, kurtosis, hc4, variance_id_map_affine, mul_pow, ← pow_mul,
-    mul_div_mul_left _ _ (pow_ne_zero _ hb)]
+  rw [kurtosis, kurtosis, centralMoment_id_map_affine hP 4, variance_id_map_affine, mul_pow,
+    ← pow_mul, mul_div_mul_left _ _ (pow_ne_zero _ hb)]
 
 /-- `φ_# P ∈ 𝓗_κ` for `P ∈ 𝓗_κ` and `φ(x) = c + b x`, `b ≠ 0`. -/
 lemma map_affine_mem_kurtosisLaws {κ : ℝ} {P : Measure ℝ} (hP : P ∈ kurtosisLaws κ) (c : ℝ)
@@ -159,6 +137,7 @@ lemma dInf_kurtosisLaws_map_affine_le {κ : ℝ} (P : Measure ℝ) [IsProbabilit
   have hQi := integrable_id_of_integrable_pow_four hQ.2.1
   refine (dInf_le (map_affine_mem_kurtosisLaws hQ c hb.ne') ?_).trans
     (klDiv_map_le P Q (by fun_prop))
+  simp only [id] at hQμ ⊢
   rw [integral_id_map_affine hQi]
   have := mul_lt_mul_of_pos_left hQμ hb
   linarith
@@ -192,13 +171,6 @@ theorem kurtosis_affine {κ : ℝ} (_hκ : 1 < κ) (c : ℝ) {b : ℝ}
     rwa [hinv, hμ] at h
 
 /-! ### Items (iii) and (iv): Bernoulli and Gaussian laws -/
-
-/-- A Bernoulli law on `{0, 1}` has a finite fourth moment. -/
-lemma integrable_pow_four_bernoulliMeasure (p : I) :
-    Integrable (fun x : ℝ ↦ x ^ 4) Ber((1 : ℝ), 0, p) := by
-  rw [bernoulliMeasure_def]
-  exact (integrable_dirac (by simp)).smul_measure_nnreal.add_measure
-    (integrable_dirac (by simp)).smul_measure_nnreal
 
 /-- `kurt(Ber(p)) = (1 - 3 v) / v` with `v = p (1 - p)`: the centred fourth moment is
 `p (1 - p)⁴ + (1 - p) p⁴ = v (1 - 3 v)`, the variance `v`. -/
@@ -239,7 +211,7 @@ theorem kurtosisLaws_witnesses {κ : ℝ} (hκ : 1 < κ) :
     have hp : (p : ℝ) = 1 / 2 := by
       change ((Set.projIcc (0 : ℝ) 1 zero_le_one (1 / 2) : Set.Icc (0 : ℝ) 1) : ℝ) = 1 / 2
       rw [Set.projIcc_of_mem _ (by norm_num : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1)]
-    refine ⟨inferInstance, integrable_pow_four_bernoulliMeasure p, ?_, ?_⟩
+    refine ⟨inferInstance, integrable_bernoulliMeasure 1 0 p _, ?_, ?_⟩
     · rw [variance_id_bernoulliMeasure, hp]
       norm_num
     · rw [kurtosis_bernoulliMeasure, hp]
