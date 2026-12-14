@@ -238,11 +238,16 @@ public import Incognita.P006.Witnesses
 public import Incognita.P007.Classes
 public import Incognita.P007.Constant
 public import Incognita.P007.Gaussian
+public import Incognita.P007.GmsClasses
 public import Incognita.P007.GravesLai
 public import Incognita.P007.KInf
 public import Incognita.P007.Kurtosis
 public import Incognita.P007.Semi
+public import Incognita.P007.Stack
+public import Incognita.P007.Tails
 public import Incognita.P007.UCB
+public import Incognita.P007.UCBBasic
+public import Incognita.P007.Uniform
 public import Incognita.P007.Witnesses
 public import Incognita.P008.Alternative
 public import Incognita.P008.Appendix
