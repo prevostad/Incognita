@@ -114,6 +114,8 @@ public import Incognita.P001.ActTranslate
 public import Incognita.P001.Actions
 public import Incognita.P001.BoundsGaussian
 public import Incognita.P001.DiscreteCellLaw
+public import Incognita.P001.DiscreteIsLimitPolicy
+public import Incognita.P001.DiscreteLikelihood
 public import Incognita.P001.FourInvariant
 public import Incognita.P001.FourLocal
 public import Incognita.P001.FourMinimax
