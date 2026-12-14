@@ -15,6 +15,8 @@ A draft kept in `Exploration/` until `four_batched` (`prop:four`(b)) is proved: 
 uses it yet. When `four_batched` is proved, these lemmas move to `Incognita/P001/` with the proof of
 `twoArm_box_prior`, which is then the term
 `(bayes_twoPointPrior_le_iSup_batchedValueOn hP lam d hd).trans (four_batched P U Y hP).2.ge`.
+`Exploration/P001/FourBatched.lean` proves it under the density of batched policies
+(`twoArm_box_prior_of_dense`), the first claim of the frozen statement `batched_dense`.
 
 The paper's proof of `lem:K2-box` (the frozen statement
 `Incognita.Statements.P001.twoArm_box_prior`) up to its last line, which is `prop:four`(b):
