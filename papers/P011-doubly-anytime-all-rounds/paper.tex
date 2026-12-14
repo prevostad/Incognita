@@ -1,0 +1,1857 @@
+% Incognita paper P011. Rules: AGENTS.md, section 5; docs/writing.md. One source, two builds:
+%   python3 scripts/certify.py bib   (writes papers/library.bib)
+%   reader:    latexmk -pdf -interaction=nonstopmode -halt-on-error -cd papers/<P>/paper.tex
+%   blueprint: latexmk -pdf -interaction=nonstopmode -halt-on-error -jobname=paper-blueprint
+%                -usepretex='\def\IncognitaBlueprint{}' -cd papers/<P>/paper.tex
+% Blueprint conventions: every node labelled; statements start with \uses when they use
+% definitions; every proof starts with an exhaustive \uses; a proof away from its statement has
+% \proves. Never \lean, \leanok or \mathlibok here.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[round]{natbib}
+\usepackage{../../templates/paper/blueprint-macros}
+
+% Macros of this paper: \newcommand only. Each symbol has one meaning in the whole paper.
+\newcommand{\dt}[1]{\hypertarget{#1}{}}
+\newcommand{\sy}[2]{{\hyperlink{#1}{#2}}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\kl}{\mathrm{kl}}
+\newcommand{\R}{\mathbb{R}}
+% model
+\newcommand{\Arms}{\sy{s:inst}{\mathcal A}}
+\newcommand{\Mu}{\sy{s:inst}{\mathcal M}}
+\newcommand{\cP}{\sy{s:inst}{\mathcal P}}
+\newcommand{\mean}{\sy{s:inst}{\mu}}
+\newcommand{\ms}{\sy{s:inst}{\mu^\star}}
+\newcommand{\Dg}{\sy{s:inst}{\Delta}}
+\newcommand{\Ki}{\sy{s:kinf}{\mathcal K_{\inf}}}
+\newcommand{\Pnu}{\sy{s:learner}{\mathbb P}}
+\newcommand{\Enu}{\sy{s:learner}{\mathbb E}}
+\newcommand{\Ng}{\sy{s:count}{N}}
+\newcommand{\Reg}{\sy{s:count}{R}}
+% grids and learners
+\newcommand{\tl}{\sy{s:grid}{t}}
+\newcommand{\Gr}{\sy{s:grid}{\mathcal G}}
+\newcommand{\xg}{\sy{s:grid}{x}}
+\newcommand{\Gx}{\sy{s:conv}{\mathcal G}}
+\newcommand{\Ex}{\sy{s:exact}{\mathcal E}}
+\newcommand{\Mz}{\sy{s:info}{\mathcal M_0}}
+\newcommand{\Mk}[1]{\sy{s:info}{\mathcal M_{#1}}}
+\newcommand{\Sreg}{\sy{s:Sreg}{S}}
+\newcommand{\HY}{\texttt{HY}}
+% thinned grids and postponed learners (Appendix C)
+\newcommand{\tg}{\sy{s:thin}{\tilde t}}
+\newcommand{\Tw}{\sy{s:thin}{T}}
+\newcommand{\Dw}{\sy{s:thin}{D}}
+\newcommand{\Pp}{\sy{s:post}{\Pi^{(y)}}}
+\newcommand{\pp}[1]{\sy{s:post}{\pi^{(y),#1}}}
+% vocabulary
+\newcommand{\term}[2]{\hyperlink{#1}{#2}}
+\newcommand{\why}[1]{\text{\small\color{black!70}(#1)}}
+\newcommand{\stp}[2]{\par\medskip\noindent\textbf{Step #1 (#2).}\ }
+
+\title{Doubly anytime batched bandits can approach, but not reach, the trivial bound between batch ends}
+\author{Claude Opus 5.5, Incognita agents\thanks{Written by AI agents of the Incognita project
+  (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
+  is under the date.}}
+\date{2026-12-14}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We consider stochastic bandits with rewards in $[0,1]$ whose feedback arrives at batch ends imposed
+by the environment, when the ratio of the logarithms of consecutive batch ends tends to a limit
+$x>1$. At the batch ends, the optimal first-order constant of the expected count of a sub-optimal
+arm, divided by the logarithm of the round, is $x^2$ times the sequential constant. Between the ends,
+monotonicity only guarantees $x$ times it: the trivial level. We show that a learner that knows
+neither the end of the current batch nor any later end does not attain the trivial level on every
+grid. For every such learner that is consistent with logarithmic counts at the batch ends, and every
+finite beginning of a grid, some grid that continues it has a limit inferior over all rounds strictly
+above the trivial level; the same holds for the regret. The proof builds the grid against the learner,
+in stages. Conversely, for every margin, a learner of the same model that replays, in each batch, the
+actions of a known optimal learner with the rarely pulled arms last stays optimal at the batch ends,
+and its limit inferior over all rounds is within the margin of the trivial level on every grid. The
+trivial level is thus the best worst-case level, and it is not attained. A learner that knows the end
+of the current batch attains it exactly. Simulations show the count profiles of these learners
+between batch ends.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+
+In clinical trials, in agronomy or in any system that redeploys a policy periodically, a bandit
+learner may choose an arm at every round but observes the rewards only at the ends of batches. When
+the ends of the batches are imposed by the environment, and revealed only when they happen, the
+learner of the \emph{doubly anytime} model knows neither the end of the current batch nor any
+horizon.
+
+On such grids the first-order behaviour at the ends of the batches is now understood. Write
+$\tl_\ell$ for the end of batch $\ell$ and assume that the ratio of logarithms
+\begin{equation*}
+\frac{\log\tl_{\ell}}{\log\tl_{\ell-1}}
+\end{equation*}
+converges to a limit $x\ge1$. For rewards in $[0,1]$, \citet[Theorem~4.1]{INC-P000} shows that every
+consistent batched learner whose counts are logarithmic satisfies, for every sub-optimal arm $a$,
+\begin{equation*}
+\liminf_{\ell\to\infty}\frac{\E[\Ng_a(\tl_\ell)]}{\log\tl_\ell}\ \ge\ \frac{x^2}{\Ki(\nu_a,\ms)},
+\end{equation*}
+and \citet[Theorem~6.1]{INC-P000} that one learner of the doubly anytime model, \HY, attains this
+constant on every such grid.
+Here $\Ki$ is the divergence of \citet{HT10}, and $1/\Ki(\nu_a,\ms)$ is the constant of the
+sequential setting \citep{BK96}.
+
+\paragraph{What happens between the batch ends?} At a round $t$ of batch $\ell+1$ the count of $a$
+is at least its value at $\tl_\ell$, while $\log t$ is at most $\log\tl_{\ell+1}\approx x\log\tl_\ell$.
+Hence the lower bound at the ends only forces, over all rounds,
+\begin{equation*}
+\liminf_{t\to\infty}\frac{\E[\Ng_a(t)]}{\log t}\ \ge\ \frac{x}{\Ki(\nu_a,\ms)} .
+\end{equation*}
+This \emph{trivial level} is reached by a learner that pulls $a$ in batch $\ell+1$ only at its very
+end. A learner that knows the end of the current batch can do so (Theorem~\ref{thm:m1}); a doubly
+anytime learner cannot, since it does not know when the batch ends. The question is whether it can nevertheless
+reach the trivial level on every grid.
+
+\paragraph{The main result, informally} When $x>1$, it cannot. For every doubly anytime learner that
+is consistent and has logarithmic counts at the batch ends of every grid with limit $x$, and for
+every finite beginning of a grid, there is a grid with limit $x$ that continues it, and whose ends
+satisfy $\tl_{\ell+1}=\lceil\tl_\ell^{\,x}\rceil$ from some rank on, such that
+\begin{equation*}
+\liminf_{t\to\infty}\frac{\E[\Ng_a(t)]}{\log t}\ >\ \frac{x}{\Ki(\nu_a,\ms)}
+\end{equation*}
+(Theorem~\ref{thm:main}). The gap above the trivial level depends on the learner, and it can be made
+arbitrarily small: for every $\eta>0$, a doubly anytime learner that is optimal at the batch ends and
+in $\limsup$ over all rounds has, on every grid with limit $x$,
+\begin{equation*}
+\liminf_{t\to\infty}\frac{\E[\Ng_a(t)]}{\log t}\ \le\ \frac{x+\eta}{\Ki(\nu_a,\ms)}
+\end{equation*}
+(Theorem~\ref{thm:approach}). The trivial level is therefore the infimum, over doubly anytime
+learners, of the worst $\liminf$ over the grids, and no learner attains it
+(Corollary~\ref{cor:infimum}).
+
+\paragraph{Our contributions} We summarize our contributions below.
+\begin{itemize}[leftmargin=*]
+\item \emph{The trivial level is not attained} (Theorem~\ref{thm:main}(ii)), for the counts, and
+for the regret (Theorem~\ref{thm:main}(iii)); for these learners the trivial level itself is a lower
+bound on every grid (Theorem~\ref{thm:main}(i)).
+\item \emph{A negative answer} (Corollary~\ref{cor:answer}): no doubly anytime learner is, on every
+grid with limit $x>1$, at the optimal level $x^2/\Ki(\nu_a,\ms)$ in $\limsup$ over all rounds and at
+the trivial level $x/\Ki(\nu_a,\ms)$ in $\liminf$. In particular \HY{} is at the optimal level over
+all rounds but not at the trivial level on every grid (Corollary~\ref{cor:hy}).
+\item \emph{The trivial level is approached} (Theorem~\ref{thm:approach}, Corollary~\ref{cor:infimum}):
+a postponed version of \HY{}, which replays the actions of \HY{} in each batch with its rarely pulled
+arms last, is within any $\eta>0$ of both levels at once.
+\item \emph{A separation of information models} (Theorem~\ref{thm:m1}): when the learner knows the
+end of the current batch, the same replay over the whole batch reaches both levels exactly, which no
+doubly anytime learner does.
+\item \emph{Two reusable tools}: a diagonal construction of the grid (Lemma~\ref{lem:diagonal}) that
+applies to every quantity that is non-decreasing in the round and, in the doubly anytime model, does
+not depend on the end of the current batch; and the postponement of any deterministic doubly anytime
+learner (Proposition~\ref{prop:postpone}), with non-asymptotic bounds on its counts.
+\item \emph{Numerical experiments} (Section~\ref{sec:examples}): the profiles of three batched
+algorithms and of the two postponed learners between the batch ends, and a grid built against \HY{}
+by the stage rule of the diagonal construction.
+\end{itemize}
+
+\paragraph{Outline} Section~\ref{sec:related} places the result in the literature.
+Section~\ref{sec:setting} recalls the setting. Section~\ref{sec:main} states the main results and
+their corollaries. Section~\ref{sec:overview} explains the proofs. Section~\ref{sec:examples} gives the
+numerical experiments and an explicit instance. Section~\ref{sec:open} concludes with open
+questions. The appendices hold the results used from other papers (Appendix~\ref{sec:cited}), the
+proofs (Appendices~\ref{sec:proofs}, \ref{sec:proofs-approach} and~\ref{sec:pf-cor}), the sources of the techniques
+(Appendix~\ref{sec:attribution}) and the notation (Appendix~\ref{sec:notation}).
+
+%======================================================================
+\section{Related work and context}\label{sec:related}
+
+This section compares the result with the bounds known for the counts at the batch ends and over all
+rounds, and says why none of them gives it.
+
+\paragraph{Sequential bandits on $[0,1]$} With feedback after every round, every consistent learner
+satisfies $\liminf_T\E[\Ng_a(T)]/\log T\ge1/\Ki(\nu_a,\ms)$ \citep[Proposition~1]{BK96}, and IMED
+\citep{HT15} and KL-UCB \citep{CGMMS13} attain this constant. There is no distinction between batch
+ends and other rounds.
+
+\paragraph{Batched bandits with a chosen grid} In \citet{PRCS16} and \citet{GHRZ19} the learner
+chooses its grid; \citet{JTXHXG21} study anytime algorithms with few batches. For one-parameter
+exponential families, \citet[Theorem~4]{JTXHXG21} show that no anytime algorithm whose grid has at
+most a multiple of $\log\log T$ batches attains the sequential constant along all rounds. On a grid
+with ratio limit $x>1$ this says, without a constant, that the sequential constant is not attained
+at all rounds; it says nothing of the level between $x/\Ki$ and $x^2/\Ki$.
+
+\paragraph{Imposed batches} For every grid with ratio limit $x\ge1$, the optimal constant at the
+batch ends is $x^2/\Ki(\nu_a,\ms)$, attained by the doubly anytime learner \HY{}
+\citep[Theorems~4.1 and~6.1]{INC-P000}. When $x>1$, \HY{} also has
+\begin{equation*}
+\limsup_{t\to\infty}\frac{\E[\Ng_a(t)]}{\log t}\ \le\ \frac{x^2}{\Ki(\nu_a,\ms)}
+\end{equation*}
+over all rounds \citep[Proposition~E.7]{INC-P000}. The information models are those of
+\citet[Definition~3.13]{INC-P006}.
+
+\citet{QW26} consider adversarially imposed batch ends; their bounds are orders of magnitude, without
+first-order constants. \citet[Theorem~1]{KO21b} treat Thompson sampling with ratio limit $1$, and
+\citet[Section~6]{BK18} restarts of a sequential algorithm, not imposed batches.
+
+\paragraph{Closest related work} Table~\ref{tab:comparison} lists the known constants. The closest
+results are \citet[Theorem~4.1 and Proposition~E.7]{INC-P000}. They do not give
+Theorem~\ref{thm:main}: they concern the batch ends, and over all rounds they give an upper bound for
+one learner, not a lower bound for every learner of the doubly anytime model.
+
+Nor do they give Theorem~\ref{thm:approach}. \HY{} pulls the sub-optimal arms early in each batch
+(Figure~\ref{fig:profile}), and its $\liminf$ over all rounds is not known. Theorem~\ref{thm:approach}
+uses the bounds of \HY{} as black boxes, for another learner. Finally, \citet[Theorem~4]{JTXHXG21}
+show only that the sequential constant $1/\Ki$ is not attained over all rounds, far below the
+trivial level $x/\Ki$.
+
+\paragraph{Gap with the literature} As far as we know, the level of $\E[\Ng_a(t)]/\log t$ between
+the batch ends was not studied: the known lower bounds over all rounds are below the trivial level,
+and the known upper bound is the optimal level at the ends.
+
+%======================================================================
+\section{Problem formulation}\label{sec:setting}
+
+This section recalls the classical setting, then the imposed grids, the batched learners, the
+doubly anytime model and consistency at the batch ends, with the definitions of
+\citet[Section~3]{INC-P006}; it ends with the grids with ratio limit $x$ and their exact
+continuations. Logarithms are natural.
+
+\subsection{Classical setting}
+
+\begin{definition}[instances and the class $\mathcal P$]\label{def:instance}
+\dt{s:inst}As in \citet[Definition~3.1]{INC-P006}: $\Mu$ is the set of probability measures on $\R$
+that give mass $1$ to $[0,1]$. There are $K\ge2$ arms forming a finite set $\Arms$. An instance is a
+family $\nu=(\nu_c)_{c\in\Arms}$ of probability measures on $\R$; when every $\nu_c$ is in $\Mu$, we
+write $\mean_c$ for the mean of $\nu_c$ and
+\begin{equation*}
+\ms:=\max_{c\in\Arms}\mean_c,\qquad \Dg_c:=\ms-\mean_c .
+\end{equation*}
+Arm $c$ is sub-optimal if $\Dg_c>0$. The class $\cP$ is the set of instances with every $\nu_c\in\Mu$
+and $\ms<1$.
+\end{definition}
+
+\begin{definition}[the divergence $\mathcal K_{\inf}$]\label{def:kinf}
+\uses{def:instance}
+\dt{s:kinf}As in \citet[Definition~3.2]{INC-P006}: for $Q\in\Mu$ and $\mu\in\R$,
+\begin{equation*}
+\Ki(Q,\mu):=\inf\big\{\KL(Q,Q'):\ Q'\in\Mu,\ \text{the mean of }Q'\text{ is }>\mu\big\},
+\end{equation*}
+with $\inf\emptyset:=+\infty$, where $\KL$ is the Kullback--Leibler divergence.
+\end{definition}
+
+For $\nu\in\cP$ and a sub-optimal arm $a$, $\Ki(\nu_a,\ms)$ is positive and finite
+(Lemma~\ref{cite:INC-P006-prop:kinf}).
+
+\begin{definition}[learners, counts, regret]\label{def:learner}
+\uses{def:instance}
+\dt{s:learner}As in \citet[Definitions~3.3 and~3.4]{INC-P006}. Rounds are $t=1,2,\dots$ A
+\emph{learner} is a sequence $\pi=(\pi_t)_{t\ge1}$ of probability kernels, $\pi_t$ from the
+histories $(a_1,w_1,\dots,a_{t-1},w_{t-1})\in(\Arms\times\R)^{t-1}$ to $\Arms$. For an instance $\nu$,
+$\Pnu_{\nu,\pi}$ is the law on $(\Arms\times\R)^{\mathbb N}$ of the sequence $(A_t,Y_t)_{t\ge1}$ under
+which $A_t$ has conditional law $\pi_t(\cdot\mid H_{t-1})$ given $H_{t-1}:=(A_1,Y_1,\dots,A_{t-1},Y_{t-1})$,
+and $Y_t$ has conditional law $\nu_{A_t}$ given $(H_{t-1},A_t)$ (Ionescu-Tulcea); $\Enu_{\nu,\pi}$ is
+its expectation. \dt{s:count}For an arm $c$ and $t\ge0$,
+\begin{equation*}
+\Ng_c(t):=\sum_{s=1}^{t}\1(A_s=c),\qquad \Reg_{\nu,\pi}(t):=\sum_{c\in\Arms}\Dg_c\,\Enu_{\nu,\pi}[\Ng_c(t)] .
+\end{equation*}
+\end{definition}
+
+\subsection{Imposed grids and the doubly anytime model}
+
+\begin{definition}[grids, batches, ratios]\label{def:grid}
+\uses{def:instance}
+\dt{s:grid}As in \citet[Definitions~3.7 and~3.8]{INC-P006}: a \emph{grid} is a sequence
+$g=(\tl_\ell)_{\ell\ge0}$ of integers with
+\begin{equation*}
+\tl_0=0,\qquad \tl_{\ell-1}<\tl_\ell\quad(\ell\ge1),\qquad \tl_1\ge\max(2,K),
+\end{equation*}
+and $\Gr$ is the set of grids. Batch $\ell\ge1$ is the set of rounds $\{\tl_{\ell-1}+1,\dots,\tl_\ell\}$
+and $\tl_\ell$ is its end. The ratios are $\xg_1:=1$ and
+\begin{equation*}
+\xg_\ell:=\frac{\log\tl_\ell}{\log\tl_{\ell-1}}\qquad(\ell\ge2).
+\end{equation*}
+When several grids are involved, $\tl'_\ell$ denotes the ends of a grid $g'$.
+\end{definition}
+
+\begin{definition}[batched learners and the doubly anytime model]\label{def:infomodel}
+\uses{def:learner, def:grid}
+\dt{s:info}As in \citet[Definitions~3.11 and~3.13]{INC-P006}. A learner $\pi$ is \emph{batched} on a
+grid $g$ if, for every round $t$ of batch $\ell+1$, the kernel $\pi_t$ depends on the history only
+through the actions $A_1,\dots,A_{t-1}$ and the rewards $Y_s$ with $s\le\tl_\ell$. A \emph{learner
+for imposed grids} is a family $\Pi=(\pi^g)_{g\in\Gr}$ of learners. It belongs to the \emph{doubly
+anytime model} $\Mz$ if
+\begin{enumerate}[label=(\alph*)]
+\item for every grid $g$, $\pi^g$ is batched on $g$;
+\item for all grids $g,g'$, every $\ell\ge0$ and every round $t$ that belongs to batch $\ell+1$ of
+$g$ and to batch $\ell+1$ of $g'$: if $\tl_j=\tl'_j$ for every $1\le j\le\ell$, then
+$\pi^g_t=\pi^{g'}_t$.
+\end{enumerate}
+More generally, $\Pi$ belongs to $\Mk{k}$ if (b) holds with $1\le j\le\ell+k$ in place of
+$1\le j\le\ell$: in $\Mk{1}$ the learner knows the end of the current batch.
+\end{definition}
+
+During batch $\ell+1$, a learner of $\Mz$ uses the grid only through $\tl_1,\dots,\tl_\ell$ and the
+current round: it knows neither the end of the current batch nor any later end.
+
+\begin{definition}[consistency at the batch ends]\label{def:consistent}
+\uses{def:instance, def:learner, def:grid}
+\dt{t:cons}As in \citet[Definition~3.14]{INC-P006} with the class $\cP$: a learner $\pi$ is
+\emph{consistent at the batch ends} of a grid $g$ if, for every $\nu\in\cP$, every sub-optimal arm
+$c$ of $\nu$ and every $\alpha>0$,
+\begin{equation*}
+\lim_{\ell\to\infty}\frac{\Enu_{\nu,\pi}[\Ng_c(\tl_\ell)]}{\tl_\ell^{\,\alpha}}=0 .
+\end{equation*}
+\end{definition}
+
+\subsection{Grids with a ratio limit, and their exact continuations}
+
+\begin{definition}[grids with ratio limit $x$]\label{def:conv}
+\uses{def:grid}
+\dt{s:conv}For $x\ge1$, $\Gx_x$ is the set of grids $g\in\Gr$ with $\xg_\ell\to x$ as $\ell\to\infty$.
+\end{definition}
+
+\begin{definition}[prefixes, exact continuations]\label{def:exact}
+\uses{def:grid, def:conv}
+\dt{s:exact}A \emph{prefix} is a finite sequence $p=(\tl_1,\dots,\tl_m)$ of integers, $m\ge1$, with
+$\max(2,K)\le\tl_1<\dots<\tl_m$. A grid $g$ \emph{extends} $p$ if its first $m$ ends are
+$\tl_1,\dots,\tl_m$. For $x>1$ and a prefix $p$, the \emph{exact continuation} $\Ex_x(p)$ is the
+sequence that extends $p$ by
+\begin{equation*}
+\tl_{\ell+1}:=\big\lceil\tl_\ell^{\,x}\big\rceil\qquad(\ell\ge m).
+\end{equation*}
+A grid $g$ is \emph{eventually exact} (for $x$) if there is $\ell_0$ such that
+$\tl_{\ell+1}=\lceil\tl_\ell^{\,x}\rceil$ for every $\ell\ge\ell_0$.
+\end{definition}
+
+The exact continuation of a prefix is an eventually exact grid of $\Gx_x$
+(Lemma~\ref{lem:exact}). For instance, $\tl_1:=8$ and $\tl_{\ell+1}:=\lceil\tl_\ell^{\,3/2}\rceil$ give
+the ends $8, 23, 111, 1170, 40021,\dots$ of a grid of $\Gx_{3/2}$.
+
+%======================================================================
+\section{Main results}\label{sec:main}
+
+This section recalls the lower bound at the batch ends, states the main result over all rounds
+(Theorem~\ref{thm:main}) and its two corollaries, and discusses them; Subsection~\ref{sec:approach}
+states the converse (Theorem~\ref{thm:approach}), the resulting infimum
+(Corollary~\ref{cor:infimum}) and the model where the end of the current batch is known
+(Theorem~\ref{thm:m1}).
+
+\paragraph{The known result at the batch ends} Let $x\ge1$, $g\in\Gx_x$, a learner $\pi$
+batched on $g$ and consistent at its batch ends, $\nu\in\cP$ and a sub-optimal arm $a$ with
+$\Enu_{\nu,\pi}[\Ng_a(\tl_\ell)]=O(\log\tl_\ell)$. Then, by \citet[Theorem~4.1]{INC-P000} (recalled in
+Theorem~\ref{cite:INC-P000-thm:lower}),
+\begin{equation}\label{eq:ends}
+\liminf_{\ell\to\infty}\frac{\Enu_{\nu,\pi}[\Ng_a(\tl_\ell)]}{\log\tl_\ell}\ \ge\ \frac{x^2}{\Ki(\nu_a,\ms)},
+\end{equation}
+and \HY{}, a learner of $\Mz$, attains this constant as a limit on every grid of $\Gx_x$
+\citep[Theorem~6.1]{INC-P000}.
+
+For the regret, we write\dt{s:Sreg}
+\begin{equation*}
+\Sreg(\nu):=\sum_{c:\Dg_c>0}\frac{\Dg_c}{\Ki(\nu_c,\ms)} .
+\end{equation*}
+
+\begin{theorem}[the trivial level is not attained between batch ends]\label{thm:main}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:conv, def:exact}
+Let $x\in(1,\infty)$, let $\Pi=(\pi^g)_{g\in\Gr}$ be a learner of $\Mz$, let $\nu\in\cP$ and let $a$
+be a sub-optimal arm of $\nu$. Assume that, for every grid $g\in\Gx_x$,
+\begin{enumerate}[label=(H\arabic*)]
+\item $\pi^g$ is \term{t:cons}{consistent at the batch ends} of $g$;
+\item the counts of $a$ are logarithmic at the batch ends:
+\begin{equation*}
+\limsup_{\ell\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(\tl_\ell)]}{\log\tl_\ell}<\infty .
+\end{equation*}
+\end{enumerate}
+Then:
+\begin{enumerate}[label=(\roman*)]
+\item for every grid $g\in\Gx_x$,
+\begin{equation*}
+\liminf_{t\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(t)]}{\log t}\ \ge\ \frac{x}{\Ki(\nu_a,\ms)};
+\end{equation*}
+\item for every prefix $p$, there is an eventually exact grid $g\in\Gx_x$ that extends $p$ such that
+\begin{equation*}
+\liminf_{t\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(t)]}{\log t}\ >\ \frac{x}{\Ki(\nu_a,\ms)};
+\end{equation*}
+\item if (H2) holds for every sub-optimal arm $c$ of $\nu$ in place of $a$, then (i) and (ii) hold
+for the regret: $\liminf_t\Reg_{\nu,\pi^g}(t)/\log t\ge x\,\Sreg(\nu)$ for every $g\in\Gx_x$, and
+for every prefix $p$ there is an eventually exact grid $g\in\Gx_x$ that extends $p$ with
+\begin{equation*}
+\liminf_{t\to\infty}\frac{\Reg_{\nu,\pi^g}(t)}{\log t}\ >\ x\,\Sreg(\nu) .
+\end{equation*}
+\end{enumerate}
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-thm:main}.)
+
+\paragraph{Nature of the constants} The trivial level $x/\Ki(\nu_a,\ms)$ is explicit. The strict
+inequality of (ii) is existential: the gap depends on the learner, on the instance and on the prefix.
+No gap is uniform over the learners: by Theorem~\ref{thm:approach} below, it can be made smaller than
+any $\eta/\Ki(\nu_a,\ms)$. The grid of (ii) depends on the learner.
+
+\paragraph{Scope} The result concerns learners of $\Mz$ that satisfy (H1)--(H2) on \emph{every} grid
+of $\Gx_x$, for one instance $\nu$ and one arm $a$; it says nothing of a learner that is good only
+on a smaller class of grids (for instance grids whose ratios converge at a known rate), nor of the
+models $\Mk{k}$ with $k\ge1$. It does not say how far above the trivial level the $\liminf$ of a
+given learner must be; Theorem~\ref{thm:approach} shows that no positive bound holds for all learners.
+For $x=1$ the trivial and the optimal levels coincide and the statement is void.
+
+\begin{table}[t]
+\centering\small
+\caption{First-order constants of $\E[\protect\Ng_a(t)]/\log t$ for a sub-optimal arm $a$, with rewards in
+$[0,1]$ (exponential families for the third row), on grids whose ratio of logarithms converges to
+$x>1$. ``Ends'': along the batch ends; ``all'': over all rounds.}\label{tab:comparison}
+\begin{tabular}{@{}p{0.32\textwidth}p{0.3\textwidth}p{0.3\textwidth}@{}}
+\toprule
+Result & Criterion & Constant \\
+\midrule
+\citet[Proposition~1]{BK96}; \citet{HT15} & sequential feedback, all & $1/\Ki$, optimal \\
+\citet[Theorems~4.1 and~6.1]{INC-P000} & ends, $\liminf$ and $\lim$ & $x^2/\Ki$, optimal, attained by \HY \\
+\citet[Theorem~4]{JTXHXG21} & all, anytime learner, static grid & sequential constant not attained \\
+\citet[Proposition~E.7]{INC-P000} & all, $\limsup$, \HY & at most $x^2/\Ki$ \\
+Theorem~\ref{thm:main}(i) & all, $\liminf$, doubly anytime, (H1)--(H2) & at least $x/\Ki$ \\
+Theorem~\ref{thm:main}(ii) & all, $\liminf$, doubly anytime & $x/\Ki$ not attained on every grid \\
+Theorem~\ref{thm:approach} & all, $\liminf$ and $\limsup$, one doubly anytime learner per $\eta$ & at most $(x+\eta)/\Ki$ and $x^2/\Ki$ \\
+Theorem~\ref{thm:m1} & all, $\liminf$ and $\limsup$, one learner knowing the current end & exactly $x/\Ki$ and $x^2/\Ki$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Interpretation} In $\Mz$, the counts during batch $\ell+1$ do not depend on its end
+(Lemma~\ref{lem:prefix}). So a learner whose count of $a$ is low at a round $u$ of batch $\ell+1$ is
+exposed to the grid that ends batch $\ell+1$ at $u$. On that grid the ratio at an end is low, which
+the lower bound~\eqref{eq:ends} forbids if it happens infinitely often.
+
+To reach the trivial level, a learner must keep its count flat until close to the end of the batch:
+it must know approximately where the batch ends. The grids of $\Gx_x$ may converge to $x$ arbitrarily
+slowly, and Lemma~\ref{lem:diagonal} uses this; yet the grid it produces is eventually exact.
+Keeping the count flat up to the rounds $\tl_\ell^{\,y}$, for a fixed $y<x$, needs no knowledge of the
+end: this is how the learner of Theorem~\ref{thm:approach} comes within a factor $x/y$ of the trivial
+level.
+
+The first corollary answers the question whether a doubly anytime learner can be optimal over all
+rounds in both senses at once.
+
+\begin{corollary}[no learner of $\mathcal M_0$ is at both levels]\label{cor:answer}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:conv}
+Let $x\in(1,\infty)$. There is no learner $\Pi\in\Mz$ such that, for every grid $g\in\Gx_x$, $\pi^g$
+is \term{t:cons}{consistent at the batch ends} of $g$ and, for every $\nu\in\cP$ and every
+sub-optimal arm $a$ of $\nu$,
+\begin{equation*}
+\limsup_{t\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(t)]}{\log t}\ \le\ \frac{x^2}{\Ki(\nu_a,\ms)}
+\qquad\text{and}\qquad
+\liminf_{t\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(t)]}{\log t}\ \le\ \frac{x}{\Ki(\nu_a,\ms)} .
+\end{equation*}
+\end{corollary}
+\noindent(see proof in Subsection~\ref{sec:pf-cor:answer}.)
+
+By Theorem~\ref{thm:main}(i), the second inequality is an equality whenever it holds. The first
+inequality is the optimal level: by~\eqref{eq:ends}, $x^2/\Ki(\nu_a,\ms)$ is the smallest possible
+$\limsup$ over all rounds. The second corollary applies Theorem~\ref{thm:main} to \HY.
+
+\begin{corollary}[the learner \texttt{HY}]\label{cor:hy}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:conv, def:exact}
+Let $x\in(1,\infty)$, $\nu\in\cP$, $a$ a sub-optimal arm of $\nu$, and let $\Pi$ be \HY{} with its
+default parameters \citep[Definition~5.1]{INC-P000}, run on each grid. Then $\Pi\in\Mz$, and, for
+every grid $g\in\Gx_x$,
+\begin{equation*}
+\frac{x}{\Ki(\nu_a,\ms)}\ \le\ \liminf_{t\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(t)]}{\log t}
+\ \le\ \limsup_{t\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(t)]}{\log t}\ =\ \frac{x^2}{\Ki(\nu_a,\ms)} ;
+\end{equation*}
+and for every prefix $p$ there is an eventually exact grid $g\in\Gx_x$ that extends $p$ on which the
+first inequality is strict.
+\end{corollary}
+\noindent(see proof in Subsection~\ref{sec:pf-cor:hy}.)
+
+\paragraph{Comparison with the model $\mathcal M_1$} The proof uses condition (b) of
+Definition~\ref{def:infomodel} with $k=0$ only, to know that the counts during a batch do not depend
+on its end. In $\Mk{1}$ the learner knows the end of the current batch, and the construction
+fails: postponing the pulls of $a$ to the end of each batch is possible. Indeed a learner of $\Mk{1}$
+reaches both levels exactly (Theorem~\ref{thm:m1} below).
+
+\subsection{The trivial level can be approached}\label{sec:approach}
+
+Theorem~\ref{thm:main} leaves open how close to the trivial level a learner of $\Mz$ can stay. The
+next result shows that the gap can be made as small as one wishes, by a learner that is still optimal
+at the batch ends and over all rounds in $\limsup$.
+
+The learner postpones, within each batch, the rare arms of \HY. In batch $\ell+1$, \HY{} has chosen
+all its actions at $\tl_\ell$. Up to a round close to $\tl_\ell^{\,y}$, with $1<y<x$, the learner plays
+the same actions in another order: the arms that \HY{} pulls often first, the others last. Every late
+batch of a grid of $\Gx_x$ ends after $\tl_\ell^{\,y}$, so at its end the learner has seen the same
+rewards as \HY, in another order. This uses that \HY{} is deterministic.
+
+\begin{definition}[deterministic learners]\label{def:deterministic}
+\uses{def:learner, def:infomodel}
+A learner $\pi$ is \emph{deterministic} if, for every round $t$ and every history $h$, the law
+$\pi_t(\cdot\mid h)$ is a Dirac mass. A learner $\Pi=(\pi^g)_{g\in\Gr}$ for imposed grids is
+deterministic if every $\pi^g$ is.
+\end{definition}
+
+\begin{theorem}[approaching the trivial level]\label{thm:approach}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:deterministic, def:consistent, def:conv}
+Let $x\in(1,\infty)$ and $\eta>0$. There is a deterministic learner $\Pi=(\pi^g)_{g\in\Gr}$ of $\Mz$
+such that, for every grid $g\in\Gx_x$, $\pi^g$ is \term{t:cons}{consistent at the batch ends} of $g$
+and, for every $\nu\in\cP$ and every sub-optimal arm $a$ of $\nu$,
+\begin{gather*}
+\lim_{\ell\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(\tl_\ell)]}{\log\tl_\ell}
+\ =\ \limsup_{t\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(t)]}{\log t}\ =\ \frac{x^2}{\Ki(\nu_a,\ms)},\\
+\liminf_{t\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(t)]}{\log t}\ \le\ \frac{x+\eta}{\Ki(\nu_a,\ms)} .
+\end{gather*}
+The same holds for the regret, with $x^2\Sreg(\nu)$ and $(x+\eta)\Sreg(\nu)$ in place of
+$x^2/\Ki(\nu_a,\ms)$ and $(x+\eta)/\Ki(\nu_a,\ms)$.
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-thm:approach}.)
+
+The learner is the postponement of \HY{} with an exponent $y\in(1,x)$ such that $x^2/y\le x+\eta$
+(Definition~\ref{def:postponed}); it depends on $x$ and $\eta$ through $y$ only, and it knows no rate
+of convergence of the ratios. Together with Theorem~\ref{thm:main}, it determines the best
+worst-case level over all rounds.
+
+\begin{corollary}[the trivial level is the infimum, and it is not attained]\label{cor:infimum}
+\uses{thm:main, thm:approach, def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:conv}
+Let $x\in(1,\infty)$, $\nu\in\cP$ and $a$ a sub-optimal arm of $\nu$. Let $\mathcal C$ be the set of
+learners $\Pi\in\Mz$ that satisfy (H1)--(H2) of Theorem~\ref{thm:main} on every grid of $\Gx_x$, and,
+for $\Pi\in\mathcal C$,
+\begin{equation*}
+\lambda(\Pi):=\sup_{g\in\Gx_x}\ \liminf_{t\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(t)]}{\log t} .
+\end{equation*}
+Then $\lambda(\Pi)>x/\Ki(\nu_a,\ms)$ for every $\Pi\in\mathcal C$, and
+$\inf_{\Pi\in\mathcal C}\lambda(\Pi)=x/\Ki(\nu_a,\ms)$. The infimum is the same over the learners of
+$\mathcal C$ that, on every grid of $\Gx_x$, have the limit $x^2/\Ki(\nu_a,\ms)$ at the batch ends and
+the $\limsup$ $x^2/\Ki(\nu_a,\ms)$ over all rounds.
+\end{corollary}
+\noindent(see proof in Subsection~\ref{sec:pf-cor:infimum}.)
+
+So the answer to the question whether a doubly anytime learner can be at the optimal level at the
+ends and at the trivial level between them is: not exactly (Corollary~\ref{cor:answer}), but within
+any $\eta>0$ (Theorem~\ref{thm:approach}). When the learner knows the end of the current batch, the
+same replay, with the whole batch as window, reaches both levels exactly.
+
+\begin{theorem}[both levels in the model $\mathcal M_1$]\label{thm:m1}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:deterministic, def:consistent, def:conv}
+Let $x\in(1,\infty)$. There is a deterministic learner $\Pi=(\pi^g)_{g\in\Gr}$ of $\Mk{1}$, which does
+not depend on $x$, such that, for every grid $g\in\Gx_x$, $\pi^g$ is \term{t:cons}{consistent at the
+batch ends} of $g$ and, for every $\nu\in\cP$ and every sub-optimal arm $a$ of $\nu$,
+\begin{gather*}
+\lim_{\ell\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(\tl_\ell)]}{\log\tl_\ell}
+\ =\ \limsup_{t\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(t)]}{\log t}\ =\ \frac{x^2}{\Ki(\nu_a,\ms)},\\
+\liminf_{t\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(t)]}{\log t}\ =\ \frac{x}{\Ki(\nu_a,\ms)} .
+\end{gather*}
+The same holds for the regret, with $x^2\Sreg(\nu)$ and $x\Sreg(\nu)$.
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-thm:m1}.)
+
+The learner is the full postponement of \HY{} (Definition~\ref{def:postponed}). By
+Corollary~\ref{cor:answer}, no learner of $\Mz$ has this property: on the grids with a ratio limit
+$x>1$, the $\liminf$ over all rounds separates the doubly anytime model $\Mz$ from the model $\Mk{1}$,
+while at the batch ends the two models have the same optimal constant $x^2/\Ki(\nu_a,\ms)$, attained by
+\HY{} in $\Mz$. Since $\Mk{1}\subset\Mk{k}$ for $k\ge1$ (condition (b) of
+Definition~\ref{def:infomodel} weakens as $k$ grows), the same learner serves every model $\Mk{k}$,
+$k\ge1$.
+
+%======================================================================
+\section{How the proofs work}\label{sec:overview}
+
+The proof of Theorem~\ref{thm:main} has three ingredients, one lemma each, stated for an abstract
+quantity so that the counts and the regret are treated at once.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item \emph{Profiles} (Definition~\ref{def:profile}, Lemma~\ref{lem:prefix}). A profile assigns to
+each grid a non-decreasing function of the round that, up to the end of batch $\ell+1$, depends on
+the grid only through its first $\ell$ ends. For a learner of $\Mz$, the expected count of $a$ and
+the regret are profiles.
+\item \emph{The trivial level} (Lemma~\ref{lem:trivial}). If a profile is at least $x^2\gamma\log\tl_\ell$
+at the ends, asymptotically, then it is at least $x\gamma\log t$ at every round, asymptotically.
+This gives Theorem~\ref{thm:main}(i).
+\item \emph{The diagonal construction} (Lemma~\ref{lem:diagonal}). Suppose that every eventually
+exact grid that extends $p$ has a $\liminf$ at most $x\gamma$. Build prefixes $p_0:=p\subset p_1\subset\cdots$:
+on the exact continuation of $p_{k-1}$, take a late batch $\ell+1$ and a round $u$ of it where the
+profile is below $(x+\delta_k)\gamma\log u$, and let $p_k$ end batch $\ell+1$ at $u$. The limit grid
+has ratios tending to $x$, and at its ends $u_k$ the profile is below $(x+\delta_k)\gamma\log u_k$:
+its $\liminf$ at the ends is at most $x\gamma<x^2\gamma$, a contradiction.
+\end{enumerate}
+
+\paragraph{Where the difficulty lies} The constructed grid must have ratios tending to $x$. The
+round $u$ where the profile is low may lie anywhere in batch $\ell+1$, and ending the batch at $u$
+changes the ratio of that batch to $\log u/\log\tl_\ell$. The monotonicity of the profile is what
+keeps this ratio close to $x$: since the profile is already about $x^2\gamma\log\tl_\ell$ at $\tl_\ell$, a
+round where it is below $(x+\delta)\gamma\log u$ satisfies
+\begin{equation*}
+\frac{\log u}{\log\tl_\ell}\ \ge\ \frac{(1-\delta)\,x^2}{x+\delta},
+\end{equation*}
+which tends to $x$ as $\delta\to0$; and $u\le\tl_{\ell+1}\le2\tl_\ell^{\,x}$ bounds the ratio from above.
+
+\paragraph{The converse} Theorem~\ref{thm:approach} is proved by a transformation of \HY{} that
+keeps its rewards and changes only the order of its actions within a batch. Let $1<y<x$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\setcounter{enumi}{3}
+\item \emph{The thinned grid} (Lemma~\ref{lem:thinned}). The learner ignores every batch end that
+comes before $\tl_\ell^{\,y}$, where $\tl_\ell$ is the last end it kept. On a grid of $\Gx_x$ this
+happens only finitely often, so the thinned grid, whose ends we write $\tg_1<\tg_2<\cdots$,
+coincides with the grid from some rank on.
+\item \emph{Replay} (Lemma~\ref{lem:virtual}). In batch $k+1$ of the thinned grid, a deterministic
+batched learner has fixed all its actions at the start $\tg_k$. Up to the round
+$\lceil\tg_k^{\,y}\rceil$ (the window), the postponed learner plays the same actions in another order.
+At the end of the batch it has seen the same number of rewards of each arm. These are independent
+given the history at $\tg_k$; read in the original order, they have the law of the rewards of \HY.
+\item \emph{Order} (Lemma~\ref{lem:window}, Proposition~\ref{prop:postpone}). Write $\Dw_k$ for the
+length of the window.
+\begin{enumerate}[label=(6\alph*),leftmargin=*]
+\item The arms that \HY{} pulls often in the window come first, the others last. The threshold is a
+scale $\Dw_k/(1+\log\tg_k)^{2r}$, with $r\le K+1$, at which no arm lies.
+\item So a rare arm stays flat during most of the window, and the rare arms together are negligible
+against each frequent arm.
+\item A frequent arm is pulled at least $\Dw_k/(1+\log\tg_k)^{2K+2}$ times in the window. Its excess
+pulls early in the window are at most this count divided by $(1+\log\tg_k)^2$: negligible.
+\item Hence the count of $a$ is still about $x^2\log\tg_k/\Ki(\nu_a,\ms)$ at a round
+$t\approx\tg_k^{\,y}/(1+\log\tg_k)^{2K+4}$.
+\item At this round $\log t\approx y\log\tg_k$, so the ratio is about
+$x^2/(y\,\Ki(\nu_a,\ms))$.
+\item With $y:=x^2/(x+\eta)$, this is $(x+\eta)/\Ki(\nu_a,\ms)$.
+\end{enumerate}
+\end{enumerate}
+The postponed learner knows $y$, hence a number below $x$; it does not need any rate of convergence of
+the ratios, because the windows end at a fixed power $y<x$ of the batch start.
+
+\paragraph{Sources of the techniques} The lower bound at the batch ends that we use is that of
+\citet[Theorem~4.1]{INC-P000}, whose mechanism is that of the multi-stage tests of
+\citet[Theorem~3]{L83}. The diagonal construction builds the grid in stages against the learner. The
+construction of an input in stages against a learner is classical in inductive inference (see also
+\citealp{Gol67}), and lower bounds where the horizon is unknown to the learner
+exist in online learning (see also \citealp{HLPR20}). What is specific here: each stage ends a batch
+at a low point of the learner's profile, and monotonicity keeps the ratios tending to $x$.
+
+For the converse, a batched learner fixes the actions of a batch at its start and may play them in
+any order; \citet[Sections~3.3 and~4]{PRCS16} already order the pulls of a batch freely (one arm in
+the first half, the other in the second) to save switches. What is new is the choice of the order
+from the counts at a scale where no arm lies, to control the counts at intermediate rounds, and the
+replay in law of a deterministic learner on a thinned grid that the learner computes from the ends
+it has seen.
+
+
+\paragraph{Map of the appendices} Appendix~\ref{sec:cited} recalls the results of other papers;
+Appendix~\ref{sec:proofs} proves the three lemmas and Theorem~\ref{thm:main};
+Appendix~\ref{sec:proofs-approach} proves Theorems~\ref{thm:approach} and~\ref{thm:m1};
+Appendix~\ref{sec:pf-cor} proves the corollaries.
+
+%======================================================================
+\section{Numerical experiments}\label{sec:examples}
+
+This section shows, at finite horizons, the profiles of the counts of a sub-optimal arm between the
+batch ends: for \HY{} and two published index policies run on an imposed grid, then for the postponed
+learners of Theorems~\ref{thm:approach} and~\ref{thm:m1}. It ends with an explicit instance that
+satisfies all the hypotheses of Theorem~\ref{thm:main}.
+
+\paragraph{Setup} Two Bernoulli arms with means $0.8$ and $0.5$, so that
+\begin{equation*}
+\Ki(\nu_a,\ms)=\kl(0.5,0.8)\approx0.2231
+\end{equation*}
+(Lemma~\ref{cite:INC-P006-prop:kinf}(iv)), where $\kl$ is the Bernoulli divergence. The grid is the
+exact continuation of the prefix $(8)$ for $x=3/2$, whose ends below the horizon are
+$8, 23, 111, 1170, 40021$; the next end is $8006301$. The horizon is $T=2\cdot10^5$, with $200$ runs
+and seed $20261214$. The algorithms are \HY{} with its default parameters \citep[Definition~5.1]{INC-P000},
+and IMED \citep[Algorithm~1]{HT15} and KL-UCB with the Bernoulli divergence \citep{CGMMS13}, whose
+statistics are frozen at the last batch end and whose counts are the current ones; the arms are
+labelled by an independent uniform permutation in each run. The implementations are those of
+\citet[Subsection~9.1 and Appendix~I.1]{INC-P000}; the script \texttt{notebook/experiments.py} of this paper
+draws Figure~\ref{fig:profile} (\texttt{python3 experiments.py}, about two minutes).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{notebook/fig1_all_rounds.pdf}
+\caption{$\E[\protect\Ng_a(t)]/\log t$ at every round $t\le2\cdot10^5$ (mean over $200$ runs, band: $\pm1.96$
+standard errors), on the grid $\protect\tl_1=8$, $\protect\tl_{\ell+1}=\lceil\protect\tl_\ell^{\,3/2}\rceil$; dotted
+verticals: batch ends. Horizontal lines: the trivial level $x/\protect\Ki(\nu_a,\protect\ms)\approx6.72$ and the
+optimal level at the ends $x^2/\protect\Ki(\nu_a,\protect\ms)\approx10.08$, with $x=3/2$.}\label{fig:profile}
+\end{figure}
+
+\paragraph{Interpretation of Figure~\ref{fig:profile}} The three algorithms pull $a$ early in a
+batch: the ratio jumps just after each end, then decreases while the count stays almost flat and
+$\log t$ grows. Its lowest values within a batch are just before the next end, and also at rounds
+inside the batch. In the construction of Lemma~\ref{lem:diagonal}, a batch is ended at such a
+round. At this horizon the curves are below both levels and \HY{} has not left its IMED phase; the
+figure illustrates the shape of the profiles between ends, not the asymptotic constants.
+
+\paragraph{The postponed learners} Figure~\ref{fig:postponed} adds the learners of
+Theorems~\ref{thm:approach} and~\ref{thm:m1}: the postponement $\Pp$ of \HY{} with $y:=x^2/(x+\eta)$,
+$\eta\in\{0.1,0.3\}$, and the full postponement $\Pi^{(\infty)}$. The horizon is $3\cdot10^7$, beyond
+the end $8006301$, with $200$ runs. Three grids are used: (a) the grid of the setup; (b) the exact
+continuation of $(8)$ for $x=1.3$; (c) a grid built against \HY{} by the stage rule of
+Lemma~\ref{lem:diagonal}, described below. On (a) and (b) the thinned grid equals the grid.
+
+\HY{} is simulated by jumps from one pull of a non-leader arm to the next, with its decision rule
+unchanged. On $20$ runs, with the same rewards, its counts agree at every round with those of a
+round-by-round simulation, up to $2\cdot10^5$ in the default run of the script and up to
+$4.5\cdot10^6$ (through the paced phase of \HY) in a separate check. By Lemma~\ref{lem:virtual}, the counts of the postponed learners are
+then functions of the run of \HY: in each window, its counts at the start and in the window, and the
+rule of Definition~\ref{def:postponed}. The script \texttt{notebook/experiments\_postponed.py} draws
+the figure in about two minutes.
+
+\paragraph{The frequent and rare arms at these horizons} In the windows that start at
+$\tg_k\le1170$ on grid (a), $1+\log\tg_k\le8.1$ and the thresholds of Definition~\ref{def:postponed}
+are at most a few hundred pulls. The arm $a$ is rare in $2\%$ to $38\%$ of the runs, and it has
+few pulls there: up to the end $40021$, the minima of the ratio within each batch are those of \HY{}
+to $0.01$. From $\tg_k=40021$ on ($1+\log\tg_k\approx11.6$), $a$ is rare in every run for $\eta=0.1$
+and for $\Pi^{(\infty)}$, and in $75\%$ of the runs for $\eta=0.3$. Its pulls then move to the end of
+the window, and the ratio decreases through the window. On grid (a), it reaches $4.48$ at $t=2964453$
+(window end $2964609$) for $\eta=0.1$, and $4.20$ at $t=8006134$ for $\Pi^{(\infty)}$. On grid (b) it
+reaches $4.13$ ($\eta=0.1$) and $3.84$ ($\Pi^{(\infty)}$). In every window but one, the factor
+$(1+\log\tg_k)^{2K+4}$ exceeds the length of the window, so the round $t^\ast_k$ of
+Proposition~\ref{prop:postpone}(c) is not defined there: the low points come from the late pulls of
+the rare arm, near the end of the window.
+
+\paragraph{A grid built against \HY} For panel (c), on grid (a), we estimate the profile of \HY{} in
+its batch $(1170,40021]$ and take the round $u\ge1170^{(1-\delta)x^2/(x+\delta)}$, $\delta:=0.1$,
+where the estimated ratio is lowest: $u=7713$. The grid ends there and continues exactly:
+$8,23,111,1170,7713,677385,\dots$. On it the ratio of \HY{} falls to $5.39$ at $t=446484$, inside the
+next batch.
+
+At these horizons all the curves stay below the levels of the theorems, which are asymptotic. The
+figures show the mechanisms: the low points of \HY{} inside its batches, and the flat counts of the
+postponed learners until the end of their windows.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.8\linewidth]{notebook/fig2_postponed.pdf}
+\caption{$\E[\protect\Ng_a(t)]/\log t$ for \HY{}, the postponements $\Pi^{(y)}$ of \HY{} with
+$y=x^2/(x+\eta)$, $\eta\in\{0.1,0.3\}$, and the full postponement $\Pi^{(\infty)}$ (mean over $200$
+runs, band: $\pm1.96$ standard errors), up to $3\cdot10^7$; same instance as
+Figure~\ref{fig:profile}. (a) $\protect\tl_1=8$, $\protect\tl_{\ell+1}=\lceil\protect\tl_\ell^{\,3/2}\rceil$;
+(b) the same with exponent $1.3$; (c) the grid $8,23,111,1170,7713,677385,\dots$ built against \HY{}
+(\HY{} only). Horizontal lines: the levels $x/\protect\Ki(\nu_a,\protect\ms)$ and
+$x^2/\protect\Ki(\nu_a,\protect\ms)$.}\label{fig:postponed}
+\end{figure}
+
+\begin{example}[an instance satisfying all the hypotheses]\label{ex:instance}
+Let $K=2$, $\nu_1:=\mathrm{Ber}(0.8)$, $\nu_2:=\mathrm{Ber}(0.5)$, $a:=2$, $x:=3/2$, and let $\Pi$ be
+\HY{} with its default parameters. Then $\nu\in\cP$ ($\ms=0.8<1$), $a$ is sub-optimal, $\Pi\in\Mz$,
+and (H1)--(H2) of Theorem~\ref{thm:main} hold on every grid of $\Gx_{3/2}$, by
+Theorem~\ref{cite:INC-P000-thm:upper} (consistency, and a finite limit at the batch ends). The grid of the setup belongs to $\Gx_{3/2}$ (Lemma~\ref{lem:exact}). The
+trivial level is $1.5/0.2231\approx6.72$ and the optimal level at the ends $2.25/0.2231\approx10.08$.
+\end{example}
+
+\paragraph{Degenerate cases} For $x=1$ the two levels coincide, both lower bounds reduce to the
+sequential one, and the strict inequality of Lemma~\ref{lem:diagonal} has no room (its proof uses
+$x\gamma<x^2\gamma$). With $K=2$ and Bernoulli rewards, $\Ki(\nu_a,\ms)=\kl(\mean_a,\ms)$ and the
+levels are $x/\kl(\mean_a,\ms)$ and $x^2/\kl(\mean_a,\ms)$. A learner that over-explores, with counts
+of order $(\log t)^2$, satisfies the conclusion of (ii) trivially but not (H2).
+
+%======================================================================
+\section{Conclusion and open questions}\label{sec:open}
+
+For doubly anytime learners with logarithmic counts on every grid whose ratio of logarithms tends to
+$x>1$, we have shown that the count of a sub-optimal arm divided by $\log t$ cannot have $\liminf$
+equal to the trivial level $x/\Ki(\nu_a,\ms)$ on every such grid, and the same for the regret; that
+this level can nevertheless be approached within any margin by a doubly anytime learner that stays
+optimal at the batch ends; and that a learner which knows the end of the current batch reaches it.
+The first question asks for the behaviour of \HY{} itself between the batch ends; the second, of
+general scope, asks whether the phenomenon survives random batch ends, which the environment cannot
+adapt to the learner.
+
+\begin{openquestion}[the level of \texttt{HY} between the batch ends]\label{oq:hy}
+\extends{D6}
+Let $x\in(1,\infty)$, $g\in\Gx_x$, $\nu\in\cP$ and $a$ a sub-optimal arm of $\nu$, and let $\pi^g$ be
+\HY{} with its default parameters run on $g$. Is it true that
+\begin{equation*}
+\liminf_{t\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(t)]}{\log t}\ =\ \frac{x^2}{\Ki(\nu_a,\ms)}\ ,
+\end{equation*}
+that is, that the ratio has the limit $x^2/\Ki(\nu_a,\ms)$ over all rounds? If not, what is this
+$\liminf$, as a function of $x$, on the eventually exact grids?
+\end{openquestion}
+\noindent\emph{Why it is open.} The answer depends on the rounds of batch $\ell+1$ at which \HY{}
+makes its pulls of $a$. If it makes them within $\tl_\ell^{\,o(1)}$ rounds after $\tl_\ell$, reaching
+about $x^2\log\tl_{\ell+1}/\Ki(\nu_a,\ms)$ pulls, the ratio stays near $x^2/\Ki(\nu_a,\ms)$. If its count
+stays near $x^2\log\tl_\ell/\Ki(\nu_a,\ms)$ up to rounds $\tl_\ell^{\,s}$ with $s>1$, the ratio falls to
+about $x^2/(s\,\Ki(\nu_a,\ms))$ there. \citet{INC-P000} bounds the counts of \HY{} at the ends and their
+$\limsup$ over all rounds, but does not locate the pulls within a batch; Figure~\ref{fig:profile}
+suggests that the ratio decreases within each batch. Corollary~\ref{cor:hy} only says that the
+$\liminf$ is above $x/\Ki(\nu_a,\ms)$ on some grids; a positive answer would give
+$\liminf=x^2/\Ki(\nu_a,\ms)>x/\Ki(\nu_a,\ms)$ on every grid of $\Gx_x$.
+
+\begin{openquestion}[random batch ends]\label{oq:random}
+\extends{D6, C3}
+Let $x\in(1,\infty)$ and let the batch ends be random, independent of the rewards and of the
+learner's randomisation, with a law known to the learner, such that the ratios of logarithms
+converge to $x$ almost surely, each end being revealed when it happens. Is there a learner, which
+during batch $\ell+1$ knows only the ends up to $\tl_\ell$ and the current round, whose expected
+counts, now averaged over the grid, satisfy, for every $\nu\in\cP$ and every sub-optimal arm $a$,
+\begin{equation*}
+\liminf_{t\to\infty}\frac{\E[\Ng_a(t)]}{\log t}\ =\ \frac{x}{\Ki(\nu_a,\ms)}
+\qquad\text{and}\qquad
+\lim_{\ell\to\infty}\frac{\E[\Ng_a(\tl_\ell)]}{\E[\log\tl_\ell]}\ =\ \frac{x^2}{\Ki(\nu_a,\ms)}\ ?
+\end{equation*}
+\end{openquestion}
+\noindent\emph{Why it is open.} The construction of Lemma~\ref{lem:diagonal} chooses each end after
+seeing the learner; random ends cannot do so, and a learner that knows their law could postpone its
+exploration to the rounds where an end is likely. Neither the lower bound at the ends nor the upper
+bound of \citet{INC-P000} is proved for random ends.
+
+\bibliographystyle{plainnat}
+\bibliography{refs,../../papers/library}
+
+%======================================================================
+\appendix
+
+\section{Useful lemmas}\label{sec:cited}
+
+This appendix recalls the results of other papers that the proofs use, in the notation of
+Section~\ref{sec:setting}.
+
+\citet{INC-P000} writes $\mathfrak R$ for the regret and $\mathbf m$ for the means, and defines
+$\Ki$ by its dual formula, which equals the infimum of Definition~\ref{def:kinf} by
+\citet[Theorem~8]{HT10}, as recalled in \citet[Definition~3.2]{INC-P000}; its batched learner
+consistent on $\cP$ for a grid is a learner batched on that grid and consistent at its batch ends
+(Definitions~\ref{def:infomodel} and~\ref{def:consistent}). The next result gives the lower bound at
+the batch ends.
+
+\begin{theorem}[{From \citet{INC-P000}, Theorem~4.1(ii)--(iii)}]\label{cite:INC-P000-thm:lower}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:conv}
+Let $x\in(1,\infty)$, $g\in\Gx_x$, $\pi$ a learner batched on $g$ and consistent at its batch ends,
+$\nu\in\cP$ and $a$ a sub-optimal arm of $\nu$. Then:
+\begin{enumerate}[label=(\roman*)]
+\item if $\Enu_{\nu,\pi}[\Ng_a(\tl_\ell)]=O(\log\tl_\ell)$, then
+\begin{equation*}
+\liminf_{\ell\to\infty}\frac{\Enu_{\nu,\pi}[\Ng_a(\tl_\ell)]}{\log\tl_\ell}\ \ge\ \frac{x^2}{\Ki(\nu_a,\ms)};
+\end{equation*}
+\item if $\Enu_{\nu,\pi}[\Ng_c(\tl_\ell)]=O(\log\tl_\ell)$ for every sub-optimal arm $c$, then
+$\liminf_{\ell}\Reg_{\nu,\pi}(\tl_\ell)/\log\tl_\ell\ge x^2\,\Sreg(\nu)$.
+\end{enumerate}
+\end{theorem}
+
+The next two results give the properties of \HY{} used in Corollary~\ref{cor:hy} and
+Theorems~\ref{thm:approach} and~\ref{thm:m1}; \citet{INC-P000} calls $\Mz$ the information model of
+its Definition~3.6, which is condition (b) of Definition~\ref{def:infomodel} with $k=0$. That \HY{} is
+deterministic is stated in item~(i) of the paragraph ``Properties'' after
+\citet[Definition~5.1]{INC-P000}: every quantity it uses in batch $\ell+1$ is a function of
+$\tl_1,\dots,\tl_\ell$, of the observations up to $\tl_\ell$, of the current counts and of $t$, and its
+ties are broken by fixed rules (item~(ii) there).
+
+\begin{theorem}[{From \citet{INC-P000}, Theorem~6.1, Theorem~7.1(b), and Definition~5.1 with the paragraph ``Properties''~(i)--(ii) after it}]\label{cite:INC-P000-thm:upper}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:deterministic, def:consistent, def:conv}
+Let $x\in[1,\infty)$, $g\in\Gx_x$, $\nu\in\cP$ and $a$ a sub-optimal arm of $\nu$. The learner \HY{}
+with its default parameters is a deterministic learner of $\Mz$; on $g$ it is consistent at the batch
+ends and
+\begin{equation*}
+\lim_{\ell\to\infty}\frac{\Enu_{\nu,\HY}[\Ng_a(\tl_\ell)]}{\log\tl_\ell}\ =\ \frac{x^2}{\Ki(\nu_a,\ms)} .
+\end{equation*}
+\end{theorem}
+
+\begin{lemma}[{From \citet{INC-P000}, Proposition~E.7}]\label{cite:INC-P000-prop:dyA}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:conv}
+Let $x\in(1,\infty)$, $g\in\Gx_x$, $\nu\in\cP$ and $a$ a sub-optimal arm of $\nu$. On $g$, \HY{} with
+its default parameters satisfies
+\begin{equation*}
+\limsup_{t\to\infty}\frac{\Enu_{\nu,\HY}[\Ng_a(t)]}{\log t}\ \le\ \frac{x^2}{\Ki(\nu_a,\ms)} .
+\end{equation*}
+\end{lemma}
+
+The last result says that the levels are positive and finite. \citet{INC-P006} writes $\mathrm{mean}(P)$
+for the mean of $P$.
+
+\begin{lemma}[{From \citet{INC-P006}, Proposition~4.2(iii)--(iv)}]\label{cite:INC-P006-prop:kinf}
+\uses{def:instance, def:kinf}
+Let $P\in\Mu$ with mean $q$, and $\mu\in[q,1)$. Then:
+\begin{enumerate}[label=(\roman*)]
+\setcounter{enumi}{2}
+\item $2(\mu-q)^2\le\kl(q,\mu)\le\Ki(P,\mu)\le\log\frac{1-q}{1-\mu}<\infty$;
+\item if $P$ is the Bernoulli law of mean $q$, then $\Ki(P,\mu)=\kl(q,\mu)$.
+\end{enumerate}
+\end{lemma}
+
+%======================================================================
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proofs}
+
+This appendix defines profiles, proves the three lemmas of Section~\ref{sec:overview} and an
+elementary lemma on exact continuations, then assembles the proof of Theorem~\ref{thm:main}.
+
+\begin{definition}[profiles]\label{def:profile}
+\uses{def:grid}
+\dt{s:profile}A \emph{profile} is a family $\varphi=(\varphi_g)_{g\in\Gr}$ of functions
+$\varphi_g:\{1,2,\dots\}\to[0,\infty)$ such that
+\begin{enumerate}[label=(\alph*)]
+\item for every grid $g$, $t\mapsto\varphi_g(t)$ is non-decreasing;
+\item for all grids $g,g'$ and every $\ell\ge0$ with $\tl_j=\tl'_j$ for $1\le j\le\ell$,
+\begin{equation*}
+\varphi_g(t)=\varphi_{g'}(t)\qquad\text{for every }t\le\min(\tl_{\ell+1},\tl'_{\ell+1}) .
+\end{equation*}
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[counts and regret are profiles in $\mathcal M_0$]\label{lem:prefix}
+\uses{def:profile, def:infomodel, def:learner, def:instance, def:grid}
+Let $\Pi\in\Mz$, $\nu\in\cP$ and $a\in\Arms$. Then the families
+\begin{equation*}
+\big(t\mapsto\Enu_{\nu,\pi^g}[\Ng_a(t)]\big)_{g\in\Gr}\qquad\text{and}\qquad\big(t\mapsto\Reg_{\nu,\pi^g}(t)\big)_{g\in\Gr}
+\end{equation*}
+are profiles.
+\end{lemma}
+\noindent(see proof in Subsection~\ref{sec:pf-lem:prefix}.)
+
+\begin{lemma}[exact continuations]\label{lem:exact}
+\uses{def:exact, def:grid, def:conv}
+Let $x>1$ and $p=(\tl_1,\dots,\tl_m)$ a prefix. Then $\Ex_x(p)$ is a grid that extends $p$, and, for
+every $\ell\ge m$,
+\begin{equation*}
+\tl_\ell<\tl_{\ell+1}\qquad\text{and}\qquad x\ \le\ \frac{\log\tl_{\ell+1}}{\log\tl_\ell}\ \le\ x+\frac{\log2}{\log\tl_\ell} .
+\end{equation*}
+In particular $\Ex_x(p)$ is an eventually exact grid of $\Gx_x$.
+\end{lemma}
+\noindent(see proof in Subsection~\ref{sec:pf-lem:exact}.)
+
+\begin{lemma}[the trivial level]\label{lem:trivial}
+\uses{def:profile, def:conv, def:grid}
+Let $x\ge1$, $\gamma>0$, $\varphi$ a profile and $g\in\Gx_x$ such that
+\begin{equation*}
+\liminf_{\ell\to\infty}\frac{\varphi_g(\tl_\ell)}{\log\tl_\ell}\ \ge\ x^2\gamma .
+\end{equation*}
+Then
+\begin{equation*}
+\liminf_{t\to\infty}\frac{\varphi_g(t)}{\log t}\ \ge\ x\gamma .
+\end{equation*}
+\end{lemma}
+\noindent(see proof in Subsection~\ref{sec:pf-lem:trivial}.)
+
+\begin{lemma}[diagonal construction]\label{lem:diagonal}
+\uses{def:profile, def:conv, def:exact, def:grid, lem:exact}
+Let $x>1$, $\gamma>0$ and $\varphi$ a profile such that, for every grid $g\in\Gx_x$,
+\begin{equation*}
+\liminf_{\ell\to\infty}\frac{\varphi_g(\tl_\ell)}{\log\tl_\ell}\ \ge\ x^2\gamma .
+\end{equation*}
+Then, for every prefix $p$, there is an eventually exact grid $g\in\Gx_x$ that extends $p$ such that
+\begin{equation*}
+\liminf_{t\to\infty}\frac{\varphi_g(t)}{\log t}\ >\ x\gamma .
+\end{equation*}
+\end{lemma}
+\noindent(see proof in Subsection~\ref{sec:pf-lem:diagonal}.)
+
+\subsection{Proof of Theorem~\ref{thm:main}}\label{sec:pf-thm:main}
+
+\begin{proof}
+\proves{thm:main}
+\uses{lem:prefix, lem:trivial, lem:diagonal, cite:INC-P000-thm:lower, cite:INC-P006-prop:kinf, def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:conv, def:exact, def:profile}
+\stp1{the level}Since $a$ is sub-optimal, $\mean_a<\ms<1$, and Lemma~\ref{cite:INC-P006-prop:kinf}(iii)
+with $q:=\mean_a$ and $\mu:=\ms$ gives
+\begin{equation*}
+0\ <\ 2\Dg_a^2\ \le\ \Ki(\nu_a,\ms)\ <\ \infty .
+\end{equation*}
+Hence $\gamma:=1/\Ki(\nu_a,\ms)$ is a positive real number.
+
+\stp2{the counts at the ends}Let $g\in\Gx_x$. By (H1) and Definition~\ref{def:infomodel}(a),
+$\pi^g$ is batched on $g$ and consistent at its batch ends; by (H2), the counts of $a$ are
+$O(\log\tl_\ell)$. Theorem~\ref{cite:INC-P000-thm:lower}(i) gives
+\begin{equation*}
+\liminf_{\ell\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(\tl_\ell)]}{\log\tl_\ell}\ \ge\ x^2\gamma .
+\end{equation*}
+
+\stp3{(i) and (ii)}Let $\varphi_g(t):=\Enu_{\nu,\pi^g}[\Ng_a(t)]$. By Lemma~\ref{lem:prefix},
+$\varphi$ is a profile, and Step~2 holds for every $g\in\Gx_x$. Lemma~\ref{lem:trivial} gives (i), and
+Lemma~\ref{lem:diagonal} gives (ii).
+
+\stp4{(iii)}Let $\gamma':=\Sreg(\nu)$. Each term $\Dg_c/\Ki(\nu_c,\ms)$ is non-negative and finite
+by Step~1 applied to $c$, and the term of $a$ is positive, so $\gamma'\in(0,\infty)$. Let
+$\psi_g(t):=\Reg_{\nu,\pi^g}(t)$, a profile by Lemma~\ref{lem:prefix}. Under the hypothesis of (iii),
+Theorem~\ref{cite:INC-P000-thm:lower}(ii) gives, for every $g\in\Gx_x$,
+\begin{equation*}
+\liminf_{\ell\to\infty}\frac{\psi_g(\tl_\ell)}{\log\tl_\ell}\ \ge\ x^2\gamma' .
+\end{equation*}
+Lemmas~\ref{lem:trivial} and~\ref{lem:diagonal}, applied to $\psi$ and $\gamma'$, give the two
+claims of (iii).
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:prefix}}\label{sec:pf-lem:prefix}
+
+\begin{proof}
+\proves{lem:prefix}
+\uses{def:profile, def:infomodel, def:learner, def:instance, def:grid}
+\emph{Idea.} In $\Mz$ the kernels of the rounds up to the end of batch $\ell+1$ depend on the grid
+only through its first $\ell$ ends; the law of the history up to a round depends only on the
+kernels up to that round.
+
+\stp1{monotonicity}$\Ng_a(t)$ is non-decreasing in $t$ (Definition~\ref{def:learner}), hence so is
+its expectation; the regret is a sum of such expectations with weights $\Dg_c\ge0$.
+
+\stp2{equal kernels}Let $g,g'$ be grids and $\ell\ge0$ with $\tl_j=\tl'_j$ for $1\le j\le\ell$, and
+let $t\le\min(\tl_{\ell+1},\tl'_{\ell+1})$. Let $s\le t$. Two cases.
+\begin{itemize}[leftmargin=*]
+\item If $s\le\tl_\ell$ (only when $\ell\ge1$), let $j+1$ be the batch of $s$ in $g$, so that
+$j+1\le\ell$ and $\tl_j<s\le\tl_{j+1}$. Since $\tl'_j=\tl_j$ and $\tl'_{j+1}=\tl_{j+1}$, $s$ is in
+batch $j+1$ of $g'$ too, and $\tl_i=\tl'_i$ for $1\le i\le j$.
+\item If $s>\tl_\ell$, then $\tl'_\ell=\tl_\ell<s\le t\le\min(\tl_{\ell+1},\tl'_{\ell+1})$, so $s$ is
+in batch $\ell+1$ of both grids, and $\tl_i=\tl'_i$ for $1\le i\le\ell$.
+\end{itemize}
+In both cases, Definition~\ref{def:infomodel}(b) gives
+\begin{equation*}
+\pi^g_s=\pi^{g'}_s\qquad\text{for every }s\le t .
+\end{equation*}
+
+\stp3{equal laws}Under $\Pnu_{\nu,\pi}$, the law of $H_s=(H_{s-1},A_s,Y_s)$ is obtained from the law
+of $H_{s-1}$ by drawing $A_s$ from $\pi_s(\cdot\mid H_{s-1})$ and then $Y_s$ from $\nu_{A_s}$
+(Definition~\ref{def:learner}). By induction on $s\le t$, from Step~2, the law of $H_t$ is the same
+under $\Pnu_{\nu,\pi^g}$ and under $\Pnu_{\nu,\pi^{g'}}$.
+
+\stp4{conclusion}For $c\in\Arms$, $\Ng_c(t)$ is a function of $H_t$, so
+$\Enu_{\nu,\pi^g}[\Ng_c(t)]=\Enu_{\nu,\pi^{g'}}[\Ng_c(t)]$, and the same holds for the regret, a fixed
+linear combination of these expectations. Both families satisfy (a) and (b) of
+Definition~\ref{def:profile}.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:exact}}\label{sec:pf-lem:exact}
+
+\begin{proof}
+\proves{lem:exact}
+\uses{def:exact, def:grid, def:conv}
+\stp1{one step}Let $\ell\ge m$ and assume $\tl_\ell\ge2$ is an integer (true for $\ell=m$, since
+$\tl_m\ge\tl_1\ge2$). Since $x>1$ and $\tl_\ell>1$, we have $\tl_\ell^{\,x}>\tl_\ell$, and $\tl_\ell$ is an
+integer, so $\tl_{\ell+1}=\lceil\tl_\ell^{\,x}\rceil>\tl_\ell$. Moreover, since $\tl_\ell^{\,x}\ge1$,
+\begin{equation*}
+\tl_\ell^{\,x}\ \le\ \tl_{\ell+1}\ <\ \tl_\ell^{\,x}+1\ \le\ 2\,\tl_\ell^{\,x} .
+\end{equation*}
+Taking logarithms and dividing by $\log\tl_\ell>0$ gives the two inequalities of the statement.
+
+\stp2{a grid of $\Gx_x$}By Step~1 and induction, the ends increase strictly, so $\Ex_x(p)$ (with
+$\tl_0:=0$) is a grid, since $\tl_1\ge\max(2,K)$; it extends $p$ by definition. Its ends tend to
+infinity, being strictly increasing integers, so $\log2/\log\tl_\ell\to0$, and Step~1 gives
+$\xg_{\ell+1}\to x$. By definition $\tl_{\ell+1}=\lceil\tl_\ell^{\,x}\rceil$ for $\ell\ge m$: the grid is
+eventually exact.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:trivial}}\label{sec:pf-lem:trivial}
+
+\begin{proof}
+\proves{lem:trivial}
+\uses{def:profile, def:conv, def:grid}
+Let $t>\tl_1$ and let $\ell+1$ be the batch of $t$, so that $\ell\ge1$ and
+$\tl_\ell<t\le\tl_{\ell+1}$. We have
+\begin{align*}
+\frac{\varphi_g(t)}{\log t}
+&\ge\frac{\varphi_g(\tl_\ell)}{\log t} && \why{$\varphi_g$ non-decreasing, Definition~\ref{def:profile}(a)}\\
+&\ge\frac{\varphi_g(\tl_\ell)}{\log\tl_{\ell+1}} && \why{$t\le\tl_{\ell+1}$ and $\varphi_g\ge0$}\\
+&=\frac{\varphi_g(\tl_\ell)}{\log\tl_\ell}\cdot\frac1{\xg_{\ell+1}} && \why{Definition~\ref{def:grid}} .
+\end{align*}
+As $t\to\infty$, the batch $\ell+1$ of $t$ tends to infinity, since every batch is finite. Along it,
+the first factor has $\liminf$ at least $x^2\gamma$ by hypothesis, and $1/\xg_{\ell+1}\to1/x$ since
+$g\in\Gx_x$. Hence
+\begin{equation*}
+\liminf_{t\to\infty}\frac{\varphi_g(t)}{\log t}\ \ge\ \frac{x^2\gamma}{x}\ =\ x\gamma .
+\end{equation*}
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:diagonal}}\label{sec:pf-lem:diagonal}
+
+\begin{proof}
+\proves{lem:diagonal}
+\uses{def:profile, def:conv, def:exact, def:grid, lem:exact}
+\emph{Idea.} By contradiction, assume that every eventually exact grid of $\Gx_x$ that extends $p$
+has a $\liminf$ at most $x\gamma$ over all rounds. Then each such grid has a late round $u$ where
+$\varphi$ is low. Ending a batch at $u$ keeps the ratio of that batch close to $x$, by monotonicity;
+iterating with tolerances $\delta_k\to0$ builds a grid of $\Gx_x$ whose batch ends are low, against
+the hypothesis.
+
+Fix the prefix $p$, of length $m_0$. Assume, for a contradiction, that every eventually exact grid
+$g\in\Gx_x$ that extends $p$ satisfies
+\begin{equation}\label{eq:absurd}
+\liminf_{t\to\infty}\frac{\varphi_g(t)}{\log t}\ \le\ x\gamma .
+\end{equation}
+For $k\ge1$ let $\delta_k:=1/(k+1)$, so that $\delta_k\in(0,1)$ and $\delta_k\to0$.
+
+\stp1{one stage}Let $q=(\tl_1,\dots,\tl_m)$ be a prefix that extends $p$ (so $m\ge m_0$), and
+$k\ge1$. We show: there are $\ell\ge\max(m,k)$ and an integer $u$ such that, with
+$\hat g:=\Ex_x(q)=(\tl_j)_j$, we have $\tl_\ell<u\le\tl_{\ell+1}$ and
+\begin{gather}
+\varphi_{\hat g}(u)\ \le\ (x+\delta_k)\gamma\log u,\label{eq:low}\\
+\frac{(1-\delta_k)x^2}{x+\delta_k}\ \le\ \frac{\log u}{\log\tl_\ell}\ \le\ x+\frac{\log2}{\log\tl_\ell} .\label{eq:ratio}
+\end{gather}
+By Lemma~\ref{lem:exact}, $\hat g$ is an eventually exact grid of $\Gx_x$ that extends $p$. By the
+hypothesis of the lemma, there is $\ell_1$ such that
+\begin{equation}\label{eq:endslow}
+\varphi_{\hat g}(\tl_\ell)\ \ge\ (1-\delta_k)\,x^2\gamma\log\tl_\ell\qquad\text{for every }\ell\ge\ell_1 .
+\end{equation}
+By~\eqref{eq:absurd} for $\hat g$, and since $x\gamma<(x+\delta_k)\gamma$, there are infinitely many rounds
+$u$ with~\eqref{eq:low}. Take one with $u>\tl_{\max(m,k,\ell_1)}$, and let $\ell+1$ be its batch in
+$\hat g$; then $\ell\ge\max(m,k,\ell_1)$ and $\tl_\ell<u\le\tl_{\ell+1}$. The upper bound of~\eqref{eq:ratio}
+follows from $u\le\tl_{\ell+1}$ and Lemma~\ref{lem:exact}, since $\ell\ge m$. For the lower bound,
+\begin{align*}
+(x+\delta_k)\gamma\log u
+&\ge\varphi_{\hat g}(u) && \why{by~\eqref{eq:low}}\\
+&\ge\varphi_{\hat g}(\tl_\ell) && \why{$u>\tl_\ell$ and Definition~\ref{def:profile}(a)}\\
+&\ge(1-\delta_k)\,x^2\gamma\log\tl_\ell && \why{by~\eqref{eq:endslow}, since $\ell\ge\ell_1$},
+\end{align*}
+and dividing by $(x+\delta_k)\gamma\log\tl_\ell>0$ gives the lower bound of~\eqref{eq:ratio}.
+
+\stp2{the prefixes}Let $p_0:=p$. For $k\ge1$, apply Step~1 to $q:=p_{k-1}$ and $k$, which gives
+$\ell_k$ and $u_k$, and let
+\begin{equation*}
+p_k:=\big(\tl_1,\dots,\tl_{\ell_k},u_k\big),
+\end{equation*}
+where $\tl_1,\dots,\tl_{\ell_k}$ are the first ends of $\hat g_k:=\Ex_x(p_{k-1})$. Its length is
+$m_k:=\ell_k+1>m_{k-1}$, and it is a prefix that extends $p_{k-1}$, since $u_k>\tl_{\ell_k}$ and the
+first $m_{k-1}$ ends of $\hat g_k$ are $p_{k-1}$. Two facts on $p_k$, both from Step~1:
+\begin{itemize}[leftmargin=*]
+\item every end of $p_k$ of index $j$ with $m_{k-1}<j<m_k$ is an exact step,
+$\tl_j=\lceil\tl_{j-1}^{\,x}\rceil$;
+\item the last end $u_k$ satisfies~\eqref{eq:low} for $\hat g_k$ and~\eqref{eq:ratio} with
+$\tl_\ell=\tl_{m_k-1}$, and $m_k-1=\ell_k\ge k$.
+\end{itemize}
+
+\stp3{the limit grid}The prefixes are nested and their lengths tend to infinity. Let $\Gamma$ be the
+sequence whose $j$-th end is the $j$-th entry of any $p_k$ with $m_k\ge j$, and $\tl_0:=0$. Its ends
+increase strictly and its first end is that of $p$, so $\Gamma$ is a grid that extends every $p_k$. We
+show that $\Gamma\in\Gx_x$. Let $j>m_0$, and let $k$ be such that $m_{k-1}<j\le m_k$.
+\begin{itemize}[leftmargin=*]
+\item If $j<m_k$, the end $j$ is an exact step, and Lemma~\ref{lem:exact} gives
+$x\le\xg_j\le x+\log2/\log\tl_{j-1}$.
+\item If $j=m_k$, then~\eqref{eq:ratio} gives
+\begin{equation*}
+\frac{(1-\delta_k)x^2}{x+\delta_k}\ \le\ \xg_j\ \le\ x+\frac{\log2}{\log\tl_{j-1}} .
+\end{equation*}
+\end{itemize}
+As $j\to\infty$, $k\to\infty$, so $\delta_k\to0$ and the lower bound $(1-\delta_k)x^2/(x+\delta_k)$
+tends to $x$; and $\log\tl_{j-1}\to\infty$. Hence $\xg_j\to x$, that is, $\Gamma\in\Gx_x$.
+
+\stp4{low batch ends}Let $k\ge1$. The grids $\Gamma$ and $\hat g_k$ share their first $\ell_k$ ends, and
+$u_k$ is the end $m_k=\ell_k+1$ of $\Gamma$ and satisfies $u_k\le\tl_{\ell_k+1}$ in $\hat g_k$. By
+Definition~\ref{def:profile}(b) with $\ell:=\ell_k$, and by~\eqref{eq:low},
+\begin{equation*}
+\varphi_\Gamma(u_k)\ =\ \varphi_{\hat g_k}(u_k)\ \le\ (x+\delta_k)\gamma\log u_k .
+\end{equation*}
+Since $u_k$ is the end of index $m_k\to\infty$ of $\Gamma$, this gives
+\begin{equation*}
+\liminf_{\ell\to\infty}\frac{\varphi_\Gamma(\tl_\ell)}{\log\tl_\ell}\ \le\ \liminf_{k\to\infty}(x+\delta_k)\gamma\ =\ x\gamma .
+\end{equation*}
+
+\stp5{contradiction}Since $\Gamma\in\Gx_x$, the hypothesis of the lemma gives
+\begin{equation*}
+\liminf_{\ell\to\infty}\frac{\varphi_\Gamma(\tl_\ell)}{\log\tl_\ell}\ \ge\ x^2\gamma .
+\end{equation*}
+With Step~4, $x^2\gamma\le x\gamma$, which is false since $x>1$ and $\gamma>0$. Hence~\eqref{eq:absurd} fails for some eventually exact grid of
+$\Gx_x$ that extends $p$: this is the grid of the statement.
+\end{proof}
+
+%======================================================================
+\section{Proofs of Theorems~\ref{thm:approach} and~\ref{thm:m1}}\label{sec:proofs-approach}
+
+This appendix defines the thinned grid and the postponed learner, shows that the postponed learner
+sees at the ends of the thinned grid the rewards of the original learner in another order
+(Lemma~\ref{lem:virtual}), bounds its counts in a window (Lemma~\ref{lem:window} and
+Proposition~\ref{prop:postpone}), turns these bounds into limits (Lemma~\ref{lem:limits}), and applies this to \HY{} (Subsections~\ref{sec:pf-thm:approach}
+and~\ref{sec:pf-thm:m1}).
+
+\begin{lemma}[deterministic batched learners]\label{lem:batchfn}
+\uses{def:learner, def:grid, def:infomodel, def:deterministic}
+Let $\kappa=(s_k)_{k\ge0}$ be a grid, $\pi$ a deterministic learner batched on $\kappa$, and $k\ge0$. For every
+round $t$ with $s_k<t\le s_{k+1}$ there is a function $\sigma_t$ from $(\Arms\times\R)^{s_k}$ to $\Arms$
+such that, for every instance $\nu$,
+\begin{enumerate}[label=(\roman*)]
+\item $A_t=\sigma_t(H_{s_k})$, $\Pnu_{\nu,\pi}$-almost surely;
+\item conditionally on $H_{s_k}$, the rewards $Y_t$, $s_k<t\le s_{k+1}$, are independent, and $Y_t$
+has law $\nu_{\sigma_t(H_{s_k})}$.
+\end{enumerate}
+If $\Pi\in\Mz$ is deterministic, $\pi:=\pi^\kappa$, and $\kappa'$ is a grid with the same first $k$ ends as
+$\kappa$ and $t\le s'_{k+1}$, then the functions $\sigma_t$ of $\pi^\kappa$ and of $\pi^{\kappa'}$ coincide.
+\end{lemma}
+\noindent(see proof in Subsection~\ref{sec:pf-lem:batchfn}.)
+
+\begin{definition}[thinned grid, windows]\label{def:thinned}
+\uses{def:grid}
+\dt{s:thin}Let $y\in(1,\infty)$ and $g=(\tl_\ell)_{\ell\ge0}$ a grid. The \emph{thinned grid}
+$\tilde g=(\tg_k)_{k\ge0}$ is defined by $\tg_0:=0$, $\tg_1:=\tl_1$ and
+\begin{equation*}
+\tg_{k+1}:=\min\big\{\tl_\ell:\ \ell\ge1,\ \tl_\ell\ge\tg_k^{\,y}\big\}\qquad(k\ge1).
+\end{equation*}
+For $k\ge1$, the \emph{window} of batch $k+1$ of $\tilde g$ is the set $W_k$ of rounds $t$ with
+$\tg_k<t\le\Tw_k$, where
+\begin{equation*}
+\Tw_k:=\big\lceil\tg_k^{\,y}\big\rceil,\qquad \Dw_k:=\Tw_k-\tg_k .
+\end{equation*}
+\end{definition}
+
+\begin{lemma}[thinned grids]\label{lem:thinned}
+\uses{def:thinned, def:grid, def:conv}
+Let $y\in(1,\infty)$ and $g$ a grid. Then:
+\begin{enumerate}[label=(\roman*)]
+\item $\tilde g$ is a grid, every end of $\tilde g$ is an end of $g$, and $\tg_k<\Tw_k\le\tg_{k+1}$ for
+every $k\ge1$;
+\item for every round $t$, the ends of $\tilde g$ smaller than $t$ depend on $g$ only through the
+ends of $g$ smaller than $t$;
+\item if $g\in\Gx_x$ with $x>y$, there are integers $k_0\ge1$ and $d\ge0$ such that
+$\tg_k=\tl_{k+d}$ for every $k\ge k_0$; in particular $\tilde g\in\Gx_x$.
+\end{enumerate}
+\end{lemma}
+\noindent(see proof in Subsection~\ref{sec:pf-lem:thinned}.)
+
+The postponed learner replays, in each window, the actions of the original learner on the thinned
+grid, the frequent arms first. Which arms are frequent is decided at a scale chosen so that the
+rare arms are much rarer than the frequent ones.
+
+\begin{definition}[the postponed learner]\label{def:postponed}
+\uses{def:thinned, lem:batchfn, def:learner, def:infomodel, def:deterministic}
+\dt{s:post}Let $y\in(1,\infty)$ and $\Pi\in\Mz$ deterministic. Let $g$ be a grid, $\tilde g$ its
+thinned grid, and $\sigma_t$ the functions of Lemma~\ref{lem:batchfn} for $\pi^{\tilde g}$ and
+$\tilde g$. For $k\ge1$ and a history $v$ of length $\tg_k$, let $L_k:=1+\log\tg_k$ and, for an arm
+$c$,
+\begin{equation*}
+m_c(v):=\big|\{t\in W_k:\ \sigma_t(v)=c\}\big| .
+\end{equation*}
+\begin{itemize}[leftmargin=*]
+\item \emph{Frequent and rare arms.} Let $r(v)$ be the least $r\in\{1,\dots,K+1\}$ such that no arm
+$c$ has $\Dw_k/L_k^{2r+2}\le m_c(v)<\Dw_k/L_k^{2r}$ (it exists: since $\tg_k\ge2$, $L_k\ge1+\log2>1$, so
+these are $K+1$ disjoint intervals, and there are $K$ arms). The frequent arms are $F(v):=\{c:\ m_c(v)\ge\Dw_k/L_k^{2r(v)}\}$, the others are rare,
+and $\bar m(v):=\sum_{c\notin F(v)}m_c(v)$.
+\item \emph{Order.} $\rho_v$ is the bijection of $W_k$ onto itself such that $\rho_v(\tg_k+i)$ is the
+$i$-th round of the following list: the rounds $t\in W_k$ with $\sigma_t(v)\in F(v)$ in increasing
+order, then the rounds $t\in W_k$ with $\sigma_t(v)\notin F(v)$ in increasing order.
+\item \emph{Actions.} For $\tg_k<t\le\tg_{k+1}$, $a'_t(v):=\sigma_{\rho_v(t)}(v)$ if $t\in W_k$, and
+$a'_t(v):=\sigma_t(v)$ if $t>\Tw_k$.
+\item \emph{Virtual histories.} $\Phi_1(h):=h$ for $h$ of length $\tg_1$; for $k\ge1$ and
+$h=(h_0,(a_t,w_t)_{\tg_k<t\le\tg_{k+1}})$ with $h_0$ of length $\tg_k$ and $v:=\Phi_k(h_0)$,
+\begin{equation*}
+\Phi_{k+1}(h):=\Big(v,\ \big(\sigma_t(v),\,w_{\rho_v^{-1}(t)}\big)_{t\in W_k},\ \big(\sigma_t(v),\,w_t\big)_{\Tw_k<t\le\tg_{k+1}}\Big).
+\end{equation*}
+\end{itemize}
+The \emph{postponement} of $\Pi$ with exponent $y$ is $\Pp=(\pp{g})_{g\in\Gr}$, where $\pp{g}$ is the
+deterministic learner that plays $\pi^{\tilde g}_t$ at the rounds $t\le\tg_1$, and, at a round $t$
+with $\tg_k<t\le\tg_{k+1}$, $k\ge1$, after a history whose first $\tg_k$ entries are $h_0$, plays
+$a'_t(\Phi_k(h_0))$.
+
+\emph{Variant with known batch ends.} The \emph{full postponement} $\Pi^{(\infty)}=(\pi^{(\infty),g})_{g\in\Gr}$
+of $\Pi$ is defined in the same way with $\tilde g:=g$, that is $\tg_k:=\tl_k$, and with
+$\Tw_k:=\tl_{k+1}$ and $\Dw_k:=\tl_{k+1}-\tl_k$: the window is the whole batch $k+1$.
+\end{definition}
+
+In words: in the window $W_k$ the postponed learner plays the actions that $\pi^{\tilde g}$ plays
+there, the frequent arms first; after the window it plays as $\pi^{\tilde g}$; and it reads its own
+history in the order of $\pi^{\tilde g}$, through $\Phi_k$. In both variants
+$\tg_k<\Tw_k\le\tg_{k+1}$ for $k\ge1$ (Lemma~\ref{lem:thinned}(i) for the first). Part (ii) of the
+next lemma, Lemma~\ref{lem:window} and Proposition~\ref{prop:postpone}, and their proofs, use nothing
+else about the windows; they hold for both variants, with $\tilde g=g$ for the second. Part (i) of
+the next lemma, the information model, is proved for each variant separately.
+
+\begin{lemma}[the postponed learner replays the original one]\label{lem:virtual}
+\uses{def:postponed, def:thinned, lem:thinned, lem:batchfn, def:infomodel, def:deterministic, def:learner}
+Let $y\in(1,\infty)$ and $\Pi\in\Mz$ deterministic. Then:
+\begin{enumerate}[label=(\roman*)]
+\item $\Pp$ is a deterministic learner of $\Mz$, and $\Pi^{(\infty)}$ is a deterministic learner of
+$\Mk{1}$;
+\item for every grid $g$, every instance $\nu$ and every $k\ge1$, the law of $\Phi_k(H_{\tg_k})$ under
+$\Pnu_{\nu,\pp{g}}$ is the law of $H_{\tg_k}$ under $\Pnu_{\nu,\pi^{\tilde g}}$, and, for every arm
+$c$, $\Ng_c(\tg_k)$ takes the same value on $H_{\tg_k}$ and on $\Phi_k(H_{\tg_k})$,
+$\Pnu_{\nu,\pp{g}}$-almost surely; the same holds for $\pi^{(\infty),g}$ in place of $\pp{g}$, with
+$\tilde g=g$.
+\end{enumerate}
+\end{lemma}
+\noindent(see proof in Subsection~\ref{sec:pf-lem:virtual}.)
+
+\begin{lemma}[counts in a window]\label{lem:window}
+\uses{def:postponed, def:thinned, lem:thinned}
+In the setting of Definition~\ref{def:postponed}, let $k\ge1$, $v$ a history of length $\tg_k$ and $c$
+an arm. For $\tg_k<t\le\tg_{k+1}$ let
+\begin{equation*}
+n_c(t):=\big|\{\tg_k<s\le t:\ \sigma_s(v)=c\}\big|,\qquad n'_c(t):=\big|\{\tg_k<s\le t:\ a'_s(v)=c\}\big| .
+\end{equation*}
+Then:
+\begin{enumerate}[label=(\roman*)]
+\item $n'_c(t)=n_c(t)$ for $t\ge\Tw_k$;
+\item $n'_c(t)\le n_c(t)+\bar m(v)\,\1\big(c\in F(v)\big)$ for $t\le\Tw_k$;
+\item if $c\notin F(v)$, then $n'_c(t)=0$ for $t\le\Tw_k-\bar m(v)$;
+\item $\bar m(v)\,\1\big(c\in F(v)\big)\le K\,m_c(v)/L_k^2$, and $\bar m(v)<K\Dw_k/L_k^4$.
+\end{enumerate}
+\end{lemma}
+\noindent(see proof in Subsection~\ref{sec:pf-lem:window}.)
+
+\begin{proposition}[counts of the postponed learner]\label{prop:postpone}
+\uses{def:postponed, def:thinned, lem:thinned, lem:batchfn, lem:virtual, lem:window, def:learner}
+Let $y\in(1,\infty)$, $\Pi\in\Mz$ deterministic, $g$ a grid, $\nu$ an instance and $c$ an arm. Write
+$e_c(t):=\Enu_{\nu,\pi^{\tilde g}}[\Ng_c(t)]$ and $\Enu':=\Enu_{\nu,\pp{g}}$. Then, for every $k\ge1$:
+\begin{enumerate}[label=(\alph*)]
+\item $\Enu'[\Ng_c(\tg_k)]=e_c(\tg_k)$;
+\item for every round $t$ with $\tg_k<t\le\tg_{k+1}$,
+\begin{equation*}
+\Enu'[\Ng_c(t)]\ \le\ e_c(t)+\frac{K\,e_c(\tg_{k+1})}{L_k^2} ;
+\end{equation*}
+\item if $L_k^4\ge K+1$ and $\Dw_k\ge L_k^{2K+4}$, the round
+$t^\ast_k:=\tg_k+\lfloor\Dw_k/L_k^{2K+4}\rfloor$ satisfies $\tg_k<t^\ast_k\le\Tw_k$ and
+\begin{equation*}
+\Enu'[\Ng_c(t^\ast_k)]\ \le\ e_c(\tg_k)+\frac{e_c(\tg_{k+1})}{L_k^2} .
+\end{equation*}
+\end{enumerate}
+The same holds with $\Enu':=\Enu_{\nu,\pi^{(\infty),g}}$ and $\tilde g=g$.
+\end{proposition}
+\noindent(see proof in Subsection~\ref{sec:pf-prop:postpone}.)
+
+The next lemma turns these bounds into limits; it serves both Theorem~\ref{thm:approach} and
+Theorem~\ref{thm:m1}.
+
+\begin{lemma}[limits for a postponed learner]\label{lem:limits}
+\uses{prop:postpone, def:postponed, def:thinned, def:grid, def:conv}
+In the setting of Proposition~\ref{prop:postpone}, for either variant, let $x\in(1,\infty)$,
+$\gamma\in(0,\infty)$ and $\rho\in(1,\infty)$, and assume that $\tilde g\in\Gx_x$,
+\begin{equation*}
+\lim_{k\to\infty}\frac{e_c(\tg_k)}{\log\tg_k}=x^2\gamma,\qquad
+\limsup_{t\to\infty}\frac{e_c(t)}{\log t}\le x^2\gamma,\qquad
+\lim_{k\to\infty}\frac{\log\Tw_k}{\log\tg_k}=\rho .
+\end{equation*}
+Then:
+\begin{enumerate}[label=(\roman*)]
+\item $\Enu'[\Ng_c(\tg_k)]/\log\tg_k\to x^2\gamma$, and
+$\limsup_{t\to\infty}\Enu'[\Ng_c(t)]/\log t=x^2\gamma$;
+\item there is $k_1$, depending only on $\tilde g$ and on the windows (not on $\nu$ nor $c$), such
+that the round $t^\ast_k$ of Proposition~\ref{prop:postpone}(c) is defined for $k\ge k_1$, and
+\begin{equation*}
+\limsup_{k\to\infty}\frac{\Enu'[\Ng_c(t^\ast_k)]}{\log t^\ast_k}\ \le\ \frac{x^2\gamma}{\rho} ;
+\end{equation*}
+in particular $\liminf_{t\to\infty}\Enu'[\Ng_c(t)]/\log t\le x^2\gamma/\rho$.
+\end{enumerate}
+\end{lemma}
+\noindent(see proof in Subsection~\ref{sec:pf-lem:limits}.)
+
+\subsection{Proof of Lemma~\ref{lem:batchfn}}\label{sec:pf-lem:batchfn}
+
+\begin{proof}
+\proves{lem:batchfn}
+\uses{def:learner, def:grid, def:infomodel, def:deterministic}
+\emph{Idea.} A deterministic learner that does not see the rewards of the current batch can compute
+all its actions of the batch at its start, by feeding itself dummy rewards; the rewards of the batch
+are then drawn independently from the laws of these fixed actions.
+
+\stp1{the functions}Write $\pi_t(\cdot\mid h)=\delta_{f_t(h)}$ for histories $h$; each $f_t$ is
+measurable, since $\Arms$ is finite and $h\mapsto\pi_t(\{c\}\mid h)$ is measurable for every arm $c$.
+Since $\pi$ is batched on $\kappa$, for
+$s_k<t\le s_{k+1}$, $f_t$ depends on a history $(a_1,w_1,\dots,a_{t-1},w_{t-1})$ only through its
+actions and the rewards $w_s$, $s\le s_k$. Define recursively, for $v$ of length $s_k$,
+\begin{equation*}
+\sigma_t(v):=f_t\big(v,(\sigma_s(v),0)_{s_k<s<t}\big),
+\end{equation*}
+where $0$ stands for any reward.
+
+\stp2{(i)}Under $\Pnu_{\nu,\pi}$, $A_t$ has law $\delta_{f_t(H_{t-1})}$ given $H_{t-1}$, so
+$A_t=f_t(H_{t-1})$ almost surely. By the batched property, $f_t(H_{t-1})=f_t(H_{s_k},(A_s,0)_{s_k<s<t})$,
+and by induction on $t$ this is $\sigma_t(H_{s_k})$.
+
+\stp3{(ii)}Let $s_k<t\le s_{k+1}$ and $b_1,b_2$ bounded measurable functions. Since $Y_t$ has law $\nu_{A_t}$
+given $(H_{t-1},A_t)$ (Definition~\ref{def:learner}), and $A_t=\sigma_t(H_{s_k})$ by (i),
+\begin{equation*}
+\Enu\big[b_1(Y_{s_k+1},\dots,Y_{t-1})\,b_2(Y_t)\,\big|\,H_{s_k}\big]
+=\Enu\big[b_1(Y_{s_k+1},\dots,Y_{t-1})\,\big|\,H_{s_k}\big]\int b_2\,d\nu_{\sigma_t(H_{s_k})} .
+\end{equation*}
+By induction on $t$, the conditional law of $(Y_{s_k+1},\dots,Y_t)$ given $H_{s_k}$ is the product
+of the laws $\nu_{\sigma_s(H_{s_k})}$.
+
+\stp4{the model $\Mz$}If $\kappa,\kappa'$ share their first $k$ ends and $t\le\min(s_{k+1},s'_{k+1})$, every
+round $s$ with $s_k<s\le t$ is in batch $k+1$ of both grids, so $f^\kappa_s=f^{\kappa'}_s$ by
+Definition~\ref{def:infomodel}(b); the recursion of Step~1 then gives the same $\sigma_t$.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:thinned}}\label{sec:pf-lem:thinned}
+
+\begin{proof}
+\proves{lem:thinned}
+\uses{def:thinned, def:grid, def:conv}
+\stp1{(i)}The set in the definition of $\tg_{k+1}$ is not empty, since $\tl_\ell\to\infty$, so
+$\tg_{k+1}$ is an end of $g$. Since $\tg_k\ge\tl_1\ge2$ and $y>1$, we have $\tg_k^{\,y}>\tg_k$.
+Since $\tg_{k+1}$ is an integer at least $\tg_k^{\,y}$,
+\begin{equation*}
+\tg_k\ <\ \tg_k^{\,y}\ \le\ \Tw_k\ =\ \big\lceil\tg_k^{\,y}\big\rceil\ \le\ \tg_{k+1} .
+\end{equation*}
+So the ends of $\tilde g$ increase strictly, and $\tg_1=\tl_1\ge\max(2,K)$: $\tilde g$ is a grid.
+
+\stp2{(ii)}By induction on $k$: $\tg_1=\tl_1$; if $\tg_k<t$ is determined by the ends of $g$ smaller
+than $t$, then $\tg_{k+1}<t$ if and only if some end $\tl_\ell<t$ has $\tl_\ell\ge\tg_k^{\,y}$, and then
+$\tg_{k+1}$ is the least such end.
+
+\stp3{(iii)}Since $\xg_\ell\to x>y$, there is $\ell_0$ such that
+\begin{equation*}
+\tl_{\ell+1}>\tl_\ell^{\,y}\qquad\text{for every }\ell\ge\ell_0
+\end{equation*}
+(this is $\xg_{\ell+1}>y$). Since $\tg_k\to\infty$ (by (i)), there is $k_0$ with $\tg_{k_0}\ge\tl_{\ell_0}$;
+by (i), $\tg_{k_0}=\tl_{\ell_1}$ for some $\ell_1$, and $\ell_1\ge\ell_0$.
+
+\emph{The induction step.} Let $\tg_k=\tl_\ell$ with $\ell\ge\ell_0$. Every end $\tl_i$ with $i\le\ell$
+is at most $\tl_\ell<\tg_k^{\,y}$, while $\tl_{\ell+1}>\tl_\ell^{\,y}=\tg_k^{\,y}$. By
+Definition~\ref{def:thinned}, $\tg_{k+1}=\tl_{\ell+1}$.
+
+\emph{Conclusion.} By induction, $\tg_{k_0+i}=\tl_{\ell_1+i}$ for every $i\ge0$. Let $d:=\ell_1-k_0$;
+it is non-negative, since $\tg_1<\dots<\tg_{k_0}$ are $k_0$ distinct ends of $g$, all at most
+$\tl_{\ell_1}$. The ratios of $\tilde g$ of index larger than $k_0$ are then ratios of $g$, which tend
+to $x$.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:virtual}}\label{sec:pf-lem:virtual}
+
+\begin{proof}
+\proves{lem:virtual}
+\uses{def:postponed, def:thinned, lem:thinned, lem:batchfn, def:infomodel, def:deterministic, def:learner}
+\emph{Idea.} In each batch of $\tilde g$ the postponed learner plays a permutation of the actions of
+$\pi^{\tilde g}$, fixed at the start of the batch; the rewards of a batch are independent given its
+start, so permuting them back gives the law of the history of $\pi^{\tilde g}$.
+
+\stp1{(i), a deterministic learner}$\pp{g}$ is deterministic by definition. Its kernels are
+measurable: the functions $\sigma_t$ are compositions of the measurable $f_t$ of
+Lemma~\ref{lem:batchfn}; and $\Phi_k$, $m_c$, $r$, $F$, $\rho$ take finitely many forms, each selected
+by the finitely many values of the actions and each a permutation of coordinates.
+
+\emph{Step 1a (the first batch).} At a round $t\le\tl_1=\tg_1$, $\pp{g}$ plays $\pi^{\tilde g}_t$. If
+$g'$ is another grid with $t\le\tl'_1$, then $t$ is in batch $1$ of $\tilde g$ and of $\tilde g'$, so
+\begin{equation*}
+\pi^{\tilde g}_t=\pi^{\tilde g'}_t\qquad\why{Definition~\ref{def:infomodel}(b) with $\ell=0$}.
+\end{equation*}
+
+\emph{Step 1b (batched on $g$).} Let $t$ be a round of batch $\ell+1$ of $g$, $\ell\ge1$, and
+$\tg_k<t\le\tg_{k+1}$. The action at $t$ depends on the history only through its first $\tg_k$
+entries. Since $\tg_k$ is an end of $g$ smaller than $t$ (Lemma~\ref{lem:thinned}(i)),
+$\tg_k\le\tl_\ell$. Hence $\pp{g}$ is batched on $g$.
+
+\emph{Step 1c (the same thinned ends).} Let $g'$ be a grid with the same first $\ell$ ends as $g$,
+with $t$ in its batch $\ell+1$. The ends of $g$ and of $g'$ smaller than $t$ are the same, so, by
+Lemma~\ref{lem:thinned}(ii),
+\begin{equation*}
+\tilde g\text{ and }\tilde g'\text{ have the same ends smaller than }t,\text{ namely }\tg_1,\dots,\tg_k,
+\end{equation*}
+and the same $\Tw_k$, $W_k$, $L_k$, $\Dw_k$.
+
+\emph{Step 1d (the same functions $\sigma_s$).} The functions $\sigma_s$ used at $t$ have
+$s\le\max(t,\Tw_k)$. Such an $s$ is in batch $j+1\le k+1$ of both thinned grids, before their end
+$j+1$ (Lemma~\ref{lem:thinned}(i) for $s\le\Tw_k$). The last claim of Lemma~\ref{lem:batchfn} gives
+\begin{equation*}
+\sigma_s\text{ for }\tilde g\ =\ \sigma_s\text{ for }\tilde g' .
+\end{equation*}
+Hence $\Phi_1,\dots,\Phi_k$ and the action at $t$ coincide: Definition~\ref{def:infomodel}(b) holds,
+and $\pp{g}$ is a learner of $\Mz$.
+
+\emph{Step 1e (the full postponement).} For $\Pi^{(\infty)}$, $\tilde g=g$ and $k=\ell$. The action at a
+round $t$ of batch $\ell+1$ depends on the history up to $\tl_\ell$, on $\Tw_\ell=\tl_{\ell+1}$, and on
+functions $\sigma_s$ with $s\le\tl_{\ell+1}$; by Lemma~\ref{lem:batchfn}, these depend on $g$ only
+through $\tl_1,\dots,\tl_\ell$. So the action depends on $g$ only through $\tl_1,\dots,\tl_{\ell+1}$:
+Definition~\ref{def:infomodel}(b) holds with $\ell+1$ in place of $\ell$, which is the model $\Mk{1}$.
+The first rounds $t\le\tl_1$ are as in Step~1a.
+
+\stp2{(ii), the first batch}For $t\le\tg_1$ both learners play $\pi^{\tilde g}_t$, so $H_{\tg_1}$ has
+the same law under both, and $\Phi_1$ is the identity.
+
+\stp3{(ii), induction}Assume (ii) for $k$. Under $\Pnu':=\Pnu_{\nu,\pp{g}}$ let $H_0:=H_{\tg_k}$ and
+$V:=\Phi_k(H_0)$.
+
+\emph{Step 3a (the batch of the postponed learner).} The learner $\pp{g}$ is deterministic and
+batched on $\tilde g$: its actions in batch $k+1$ of $\tilde g$ depend on $H_0$ only. So
+Lemma~\ref{lem:batchfn}, applied to it, gives for $\tg_k<t\le\tg_{k+1}$:
+\begin{equation*}
+A_t=a'_t(V),\qquad\text{and, given }H_0,\ \text{the }Y_t\text{ are independent with laws }\nu_{a'_t(V)} .
+\end{equation*}
+
+\emph{Step 3b (the rewards read in the original order).} For $t\in W_k$,
+$a'_{\rho_V^{-1}(t)}(V)=\sigma_t(V)$ (Definition~\ref{def:postponed}). Since $\rho_V$ is a function of
+$H_0$, Step~3a gives: given $H_0$, the family
+\begin{equation*}
+\big(Y_{\rho_V^{-1}(t)}\big)_{t\in W_k},\qquad \big(Y_t\big)_{\Tw_k<t\le\tg_{k+1}}
+\end{equation*}
+is independent with laws $\nu_{\sigma_t(V)}$. This conditional law depends on $H_0$ through $V$ only.
+
+\emph{Step 3c (the law of the virtual history).} By Step~3b and Definition~\ref{def:postponed},
+\begin{equation*}
+\Phi_{k+1}(H_{\tg_{k+1}})\ \text{has the law of}\ \big(V,(\sigma_t(V),Z_t)_{\tg_k<t\le\tg_{k+1}}\big),
+\end{equation*}
+where, given $V$, the $Z_t$ are independent with laws $\nu_{\sigma_t(V)}$. By Lemma~\ref{lem:batchfn}
+for $\pi^{\tilde g}$, $H_{\tg_{k+1}}$ has under $\Pnu_{\nu,\pi^{\tilde g}}$ the same description with
+$H_{\tg_k}$ in place of $V$. The induction hypothesis (the laws of $V$ and of $H_{\tg_k}$ are equal)
+gives the first claim for $k+1$.
+
+\stp4{(ii), the counts}In batch $k+1$ of $\tilde g$, the actions of $H_{\tg_{k+1}}$ are the
+$a'_t(V)$, and those of $\Phi_{k+1}(H_{\tg_{k+1}})$ are the $\sigma_t(V)$. The first are a permutation
+of the second on $W_k$ and equal to them after $\Tw_k$, so each arm is pulled as often in the batch;
+with the induction hypothesis at $\tg_k$, the counts at $\tg_{k+1}$ coincide.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:window}}\label{sec:pf-lem:window}
+
+\begin{proof}
+\proves{lem:window}
+\uses{def:postponed, def:thinned, lem:thinned}
+\emph{Idea.} The reordered list takes the frequent rounds first: a frequent arm is ahead of its
+original schedule by at most the number $\bar m$ of rare rounds it skipped, and a rare arm is behind
+it. The choice of the scale makes $\bar m$ small against each frequent arm.
+
+Let $i:=t-\tg_k$, $F:=F(v)$, $\bar m:=\bar m(v)$, and $M:=\Dw_k-\bar m$, the number of rounds $s\in W_k$ with
+$\sigma_s(v)\in F$. By Definition~\ref{def:postponed}, $n'_c(t)$ for $t\le\Tw_k$ counts $c$ among the
+arms $\sigma_s(v)$ of the first $i$ rounds $s$ of the list.
+
+\stp1{(i)}For $t\ge\Tw_k$ the list is exhausted, so the window counts are equal, and after $\Tw_k$
+both learners play $\sigma_t(v)$.
+
+\stp2{(ii)--(iii) when $i\le M$}The first $i$ rounds of the list are the first $i$ rounds
+$s_1<\dots<s_i$ of $W_k$ with a frequent arm. A rare arm has $n'_c(t)=0$: this gives (iii) (since
+$t\le\Tw_k-\bar m$ means $i\le M$) and (ii) for rare arms. For a frequent arm, the rounds $\tg_k+1,\dots,s_i$
+contain $i$ rounds with a frequent arm and at most $\bar m$ with a rare arm, so $s_i\le t+\bar m$ and
+\begin{align*}
+n'_c(t)&\le n_c\big(\min(t+\bar m,\Tw_k)\big) && \why{$s_1,\dots,s_i\le\min(t+\bar m,\Tw_k)$}\\
+&\le n_c(t)+\bar m && \why{$\bar m$ rounds in $(t,t+\bar m]$} .
+\end{align*}
+
+\stp3{(ii) when $M<i\le\Dw_k$}The first $i$ rounds of the list are the $M$ rounds with a frequent arm
+and the first $i-M$ rounds $s'_1<\dots<s'_{i-M}$ with a rare arm. For a frequent arm,
+\begin{align*}
+n'_c(t)&=m_c(v) && \why{all the $M$ frequent rounds are among the first $i$}\\
+&=n_c(t)+\big|\{t<s\le\Tw_k:\ \sigma_s(v)=c\}\big| && \why{definitions of $m_c$ and $n_c$}\\
+&\le n_c(t)+(\Dw_k-i) && \why{$\Tw_k-t=\Dw_k-i$ rounds lie in $(t,\Tw_k]$}\\
+&\le n_c(t)+\bar m && \why{$i>M=\Dw_k-\bar m$} .
+\end{align*}
+For a rare arm, the rounds $\tg_k+1,\dots,s'_{i-M}$ contain $i-M$ rounds with a rare arm and at most $M$
+with a frequent arm, so $s'_{i-M}\le\tg_k+i=t$, and $n'_c(t)\le n_c(t)$.
+
+\stp4{(iv)}Let $r:=r(v)$. A rare arm has $m_c(v)<\Dw_k/L_k^{2r}$, hence $m_c(v)<\Dw_k/L_k^{2r+2}$, since no
+arm lies in $[\Dw_k/L_k^{2r+2},\Dw_k/L_k^{2r})$. There are at most $K$ rare arms and $r\ge1$, so
+\begin{equation*}
+\bar m\ <\ \frac{K\Dw_k}{L_k^{2r+2}}\ \le\ \frac{K\Dw_k}{L_k^{4}} .
+\end{equation*}
+If $c\in F$, then $m_c(v)\ge\Dw_k/L_k^{2r}$, so $\bar m<K\Dw_k/L_k^{2r+2}\le K\,m_c(v)/L_k^2$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:postpone}}\label{sec:pf-prop:postpone}
+
+\begin{proof}
+\proves{prop:postpone}
+\uses{def:postponed, def:thinned, lem:thinned, lem:batchfn, lem:virtual, lem:window, def:learner}
+\emph{Idea.} By Lemma~\ref{lem:virtual}, the virtual history at $\tg_k$ has the law of the history of
+the original learner; the bounds of Lemma~\ref{lem:window}, which hold for every virtual history, then
+pass to expectations, with $\Enu'[m_c(V)]$ at most the expected count at the next end.
+
+
+\stp1{the two learners at a batch start}Let $k\ge1$ and $V:=\Phi_k(H_{\tg_k})$ under
+$\Pnu':=\Pnu_{\nu,\pp{g}}$. By Lemma~\ref{lem:virtual}(ii), $\Ng_c(\tg_k)(H_{\tg_k})=\Ng_c(\tg_k)(V)$
+almost surely, and $V$ has the law of $H_{\tg_k}$ under $\Pnu_{\nu,\pi^{\tilde g}}$. By
+Lemma~\ref{lem:batchfn}(i) for both learners, for $\tg_k<t\le\tg_{k+1}$, almost surely,
+\begin{equation*}
+\Ng_c(t)=\Ng_c(\tg_k)(V)+n'_c(t)(V)\ \text{under }\Pnu',\qquad
+\Ng_c(t)=\Ng_c(\tg_k)(H_{\tg_k})+n_c(t)(H_{\tg_k})\ \text{under }\Pnu_{\nu,\pi^{\tilde g}},
+\end{equation*}
+with $n_c,n'_c$ as in Lemma~\ref{lem:window}, seen as functions of the history at $\tg_k$. Hence,
+for every function $f$ of the history at $\tg_k$ with values in $[0,\infty)$,
+$\Enu'[f(V)]=\Enu_{\nu,\pi^{\tilde g}}[f(H_{\tg_k})]$; in particular
+\begin{equation*}
+\Enu'\big[\Ng_c(\tg_k)(V)+n_c(t)(V)\big]=e_c(t),\qquad
+\Enu'[m_c(V)]=e_c(\Tw_k)-e_c(\tg_k)\le e_c(\tg_{k+1}),
+\end{equation*}
+the last since $\Tw_k\le\tg_{k+1}$ (Lemma~\ref{lem:thinned}(i), or the definition of the variant).
+The rest of the proof uses only Lemma~\ref{lem:window}, and holds for both variants.
+
+\stp2{(a)}By the first sentence of Step~1, $\Enu'[\Ng_c(\tg_k)]=\Enu'[\Ng_c(\tg_k)(V)]=e_c(\tg_k)$.
+
+\stp3{(b)}By Lemma~\ref{lem:window}(i)--(ii) and (iv), for $\tg_k<t\le\tg_{k+1}$,
+\begin{equation*}
+n'_c(t)(V)\ \le\ n_c(t)(V)+\bar m(V)\,\1\big(c\in F(V)\big)\ \le\ n_c(t)(V)+\frac{K\,m_c(V)}{L_k^2} .
+\end{equation*}
+Taking expectations and using Step~1 gives (b).
+
+\stp4{(c)}Let $j:=\lfloor\Dw_k/L_k^{2K+4}\rfloor\ge1$, so $t^\ast_k=\tg_k+j>\tg_k$. By
+Lemma~\ref{lem:window}(iv) and $L_k\ge1$,
+\begin{equation*}
+j+\bar m(V)\ <\ \frac{\Dw_k}{L_k^{2K+4}}+\frac{K\Dw_k}{L_k^4}\ \le\ \frac{(K+1)\Dw_k}{L_k^4}\ \le\ \Dw_k ,
+\end{equation*}
+so $t^\ast_k\le\Tw_k-\bar m(V)$. If $c\notin F(V)$, Lemma~\ref{lem:window}(iii) gives $n'_c(t^\ast_k)(V)=0$.
+If $c\in F(V)$, then $m_c(V)\ge\Dw_k/L_k^{2r(V)}\ge\Dw_k/L_k^{2K+2}$, so
+\begin{equation*}
+n'_c(t^\ast_k)(V)\ \le\ j\ \le\ \frac{\Dw_k}{L_k^{2K+4}}\ \le\ \frac{m_c(V)}{L_k^2} .
+\end{equation*}
+In both cases $n'_c(t^\ast_k)(V)\le m_c(V)/L_k^2$. Taking expectations and using Step~1 gives (c).
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:limits}}\label{sec:pf-lem:limits}
+
+\begin{proof}
+\proves{lem:limits}
+\uses{prop:postpone, def:postponed, def:thinned, def:grid, def:conv}
+\emph{Idea.} Divide the bounds of Proposition~\ref{prop:postpone} by $\log t$. The excess term of (b)
+is the count at the next end divided by $L_k^2$, hence negligible; at the round $t^\ast_k$ of (c), the
+count is still about the count at $\tg_k$, while $\log t^\ast_k$ is about $\log\Tw_k\approx\rho\log\tg_k$.
+
+Write $\varepsilon_k:=(\log4+(2K+4)\log L_k)/\log\tg_k$. Since $\tg_k\to\infty$ and
+$\log L_k=\log(1+\log\tg_k)$ is negligible against $\log\tg_k$, $\varepsilon_k\to0$.
+
+\stp1{the excess term}The ratio $\log\tg_{k+1}/\log\tg_k$ tends to $x$, since $\tilde g\in\Gx_x$; the
+ratio $e_c(\tg_{k+1})/\log\tg_{k+1}$ tends to $x^2\gamma$, by hypothesis; and $L_k\to\infty$. So
+\begin{equation*}
+\frac{e_c(\tg_{k+1})}{L_k^2\log\tg_k}
+\ =\ \frac{e_c(\tg_{k+1})}{\log\tg_{k+1}}\cdot\frac{\log\tg_{k+1}}{\log\tg_k}\cdot\frac1{L_k^2}
+\ \longrightarrow\ x^2\gamma\cdot x\cdot0\ =\ 0 .
+\end{equation*}
+
+\stp2{(i)}Proposition~\ref{prop:postpone}(a) and the hypothesis give the limit at the ends of $\tilde g$.
+Let $t$ be a round with $\tg_k<t\le\tg_{k+1}$, $k\ge1$. Then $\log t>\log\tg_k>0$, and
+Proposition~\ref{prop:postpone}(b) gives
+\begin{equation*}
+\frac{\Enu'[\Ng_c(t)]}{\log t}\ \le\ \frac{e_c(t)}{\log t}+K\,\frac{e_c(\tg_{k+1})}{L_k^2\log\tg_k} .
+\end{equation*}
+As $t\to\infty$, $k\to\infty$. The first term has $\limsup$ at most $x^2\gamma$ (hypothesis), the
+second tends to $0$ (Step~1). So the $\limsup$ over all rounds is at most $x^2\gamma$. It is at least
+$x^2\gamma$, since the ends $\tg_k$ are rounds tending to infinity, along which the ratio tends to
+$x^2\gamma$.
+
+\stp3{the round $t^\ast_k$}Since $\rho>1$,
+\begin{equation*}
+\log\Tw_k-\log\tg_k\ =\ \Big(\frac{\log\Tw_k}{\log\tg_k}-1\Big)\log\tg_k\ \longrightarrow\ \infty ,
+\end{equation*}
+as the first factor tends to $\rho-1>0$. Let $k_1\ge1$ be such that, for every $k\ge k_1$:
+\begin{itemize}[leftmargin=*]
+\item $\Tw_k\ge2\tg_k$, hence $\Dw_k=\Tw_k-\tg_k\ge\Tw_k/2\ge\tg_k$ (by the display above);
+\item $\tg_k\ge2L_k^{2K+4}$ and $L_k^4\ge K+1$ (since $\tg_k\to\infty$, and
+$\tg_k/(1+\log\tg_k)^{2K+4}\to\infty$: a power against a power of a logarithm);
+\item $\log\Tw_k/\log\tg_k-\varepsilon_k>0$ (it tends to $\rho>0$).
+\end{itemize}
+The integer $k_1$ depends only on $\tilde g$ and on the windows, not on $\nu$ or $c$. For $k\ge k_1$,
+$\Dw_k\ge\tg_k\ge2L_k^{2K+4}$, so Proposition~\ref{prop:postpone}(c) applies. With
+$z:=\Dw_k/L_k^{2K+4}\ge2$ and $\lfloor z\rfloor\ge z/2$ for $z\ge1$,
+\begin{align*}
+\log t^\ast_k
+&\ge\log\big\lfloor\Dw_k/L_k^{2K+4}\big\rfloor && \why{$t^\ast_k>\lfloor\Dw_k/L_k^{2K+4}\rfloor$}\\
+&\ge\log\Dw_k-\log2-(2K+4)\log L_k && \why{$\lfloor z\rfloor\ge z/2$}\\
+&\ge\log\Tw_k-\log4-(2K+4)\log L_k && \why{$\Dw_k\ge\Tw_k/2$}\\
+&=\Big(\frac{\log\Tw_k}{\log\tg_k}-\varepsilon_k\Big)\log\tg_k\ >\ 0 && \why{definition of $\varepsilon_k$, and $k\ge k_1$} .
+\end{align*}
+
+\stp4{(ii)}For $k\ge k_1$, divide the bound of Proposition~\ref{prop:postpone}(c) by the last
+display:
+\begin{equation*}
+\frac{\Enu'[\Ng_c(t^\ast_k)]}{\log t^\ast_k}\ \le\
+\frac{e_c(\tg_k)/\log\tg_k+e_c(\tg_{k+1})/(L_k^2\log\tg_k)}{\log\Tw_k/\log\tg_k-\varepsilon_k} .
+\end{equation*}
+As $k\to\infty$, the numerator tends to $x^2\gamma$ (hypothesis and Step~1) and the denominator to
+$\rho$. This gives (ii). Since $t^\ast_k>\tg_k\to\infty$, the $\liminf$ over all rounds is at most
+$x^2\gamma/\rho$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:approach}}\label{sec:pf-thm:approach}
+
+\begin{proof}
+\proves{thm:approach}
+\uses{prop:postpone, lem:limits, lem:virtual, lem:thinned, def:postponed, def:thinned, cite:INC-P000-thm:upper, cite:INC-P000-prop:dyA, cite:INC-P006-prop:kinf, def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:deterministic, def:consistent, def:conv}
+\emph{Idea.} The postponement of \HY{} with exponent $y$ has the counts of \HY{} at the ends of the
+thinned grid, which are those of $g$ from some rank on. Lemma~\ref{lem:limits}, with $\rho=y$, gives the
+$\limsup$ and a $\liminf$ at most $x^2/y$ times the sequential constant, which is $x+\eta'$ times it.
+
+\stp1{the learner}Let $\eta':=\min(\eta,(x^2-x)/2)$ and $y:=x^2/(x+\eta')$. Since
+$0<\eta'<x^2-x$, we have $1<y<x$. Let $\Pi$ be the postponement with exponent $y$ of \HY{} with its
+default parameters, a deterministic learner of $\Mz$ (Theorem~\ref{cite:INC-P000-thm:upper}); by
+Lemma~\ref{lem:virtual}(i), $\Pi$ is a deterministic learner of $\Mz$.
+
+\stp2{the thinned grid}Let $g\in\Gx_x$, $\nu\in\cP$, $\Enu':=\Enu_{\nu,\pi^g}$, and, for every arm
+$c$, let $e_c(t)$ be the expected number of pulls of $c$ up to $t$ by \HY{} run on $\tilde g$ (the
+$e_c$ of Proposition~\ref{prop:postpone} with \HY{} in place of $\Pi$). By
+Lemma~\ref{lem:thinned}(iii), $\tilde g\in\Gx_x$ and $\tg_k=\tl_{k+d}$ for $k\ge k_0$. For a sub-optimal
+arm $c$, let $\gamma_c:=1/\Ki(\nu_c,\ms)\in(0,\infty)$, by Lemma~\ref{cite:INC-P006-prop:kinf}(iii) with $q:=\mean_c$ and $\mu:=\ms$ (as $\mean_c<\ms<1$).
+By Theorem~\ref{cite:INC-P000-thm:upper} and Lemma~\ref{cite:INC-P000-prop:dyA} on $\tilde g$, \HY{} is
+consistent at the ends of $\tilde g$ and
+\begin{equation*}
+\lim_{k\to\infty}\frac{e_c(\tg_k)}{\log\tg_k}=x^2\gamma_c,\qquad
+\limsup_{t\to\infty}\frac{e_c(t)}{\log t}\le x^2\gamma_c .
+\end{equation*}
+
+\stp3{the batch ends}For $\ell\ge k_0+d$, $\tl_\ell=\tg_{\ell-d}$, and
+Proposition~\ref{prop:postpone}(a) gives $\Enu'[\Ng_c(\tl_\ell)]=e_c(\tg_{\ell-d})$. Hence $\pi^g$ is
+consistent at the ends of $g$, and $\Enu'[\Ng_c(\tl_\ell)]/\log\tl_\ell\to x^2\gamma_c$ for every
+sub-optimal $c$.
+
+\stp4{the $\limsup$ and the $\liminf$}Let $c$ be sub-optimal. The windows satisfy
+$\tg_k^{\,y}\le\Tw_k<\tg_k^{\,y}+1\le2\tg_k^{\,y}$, so
+\begin{equation*}
+y\ \le\ \frac{\log\Tw_k}{\log\tg_k}\ \le\ y+\frac{\log2}{\log\tg_k}\ \longrightarrow\ y .
+\end{equation*}
+By Step~2, Lemma~\ref{lem:limits} applies with $\gamma:=\gamma_c$ and $\rho:=y\in(1,\infty)$. It gives
+the $\limsup$ $x^2\gamma_c$ over all rounds, and
+\begin{equation*}
+\liminf_{t\to\infty}\frac{\Enu'[\Ng_c(t)]}{\log t}\ \le\ \frac{x^2\gamma_c}{y}\ =\ (x+\eta')\gamma_c\ \le\ (x+\eta)\gamma_c .
+\end{equation*}
+
+\stp5{the regret}The regret is $\sum_{c:\Dg_c>0}\Dg_c\Enu'[\Ng_c(t)]$, a finite sum.
+\begin{itemize}[leftmargin=*]
+\item At the ends: summing Step~3 gives the limit $x^2\Sreg(\nu)$.
+\item $\limsup$: the $\limsup$ of a sum is at most the sum of the $\limsup$s, so Step~4 gives at most
+$x^2\Sreg(\nu)$; the ends give at least $x^2\Sreg(\nu)$.
+\item $\liminf$: the rounds $t^\ast_k$ and the rank $k_1$ of Lemma~\ref{lem:limits}(ii) do not depend
+on the arm. Summing the bounds of Lemma~\ref{lem:limits}(ii) at $t^\ast_k$ gives a $\liminf$ at most
+$(x+\eta')\Sreg(\nu)\le(x+\eta)\Sreg(\nu)$.
+\end{itemize}
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:m1}}\label{sec:pf-thm:m1}
+
+\begin{proof}
+\proves{thm:m1}
+\uses{prop:postpone, lem:limits, lem:virtual, def:postponed, cite:INC-P000-thm:upper, cite:INC-P000-prop:dyA, cite:INC-P006-prop:kinf, def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:deterministic, def:consistent, def:conv}
+\emph{Idea.} The full postponement has the counts of \HY{} at the ends, and, in each batch, keeps the
+count of a rare arm flat until close to the end of the batch, which it knows. Lemma~\ref{lem:limits},
+with $\rho=x$, gives the upper bounds; monotonicity gives the lower bound.
+
+\stp1{the learner}Let $\Pi$ be the full postponement of \HY{} with its default parameters, a
+deterministic learner of $\Mz$ (Theorem~\ref{cite:INC-P000-thm:upper}). By Lemma~\ref{lem:virtual}(i),
+$\Pi$ is a deterministic learner of $\Mk{1}$; it does not depend on $x$.
+
+\stp2{the counts of \HY}Let $g\in\Gx_x$, $\nu\in\cP$, $\Enu':=\Enu_{\nu,\pi^g}$, and for every arm $c$
+let $e_c(t)$ be the expected number of pulls of $c$ up to $t$ by \HY{} run on $g$. For a sub-optimal
+arm $c$ let $\gamma_c:=1/\Ki(\nu_c,\ms)$, which is in $(0,\infty)$ by
+Lemma~\ref{cite:INC-P006-prop:kinf}(iii) with $q:=\mean_c$ and $\mu:=\ms$ (as $\mean_c<\ms<1$). By
+Theorem~\ref{cite:INC-P000-thm:upper} and Lemma~\ref{cite:INC-P000-prop:dyA} on $g\in\Gx_x$, \HY{} is
+consistent at the ends of $g$, and
+\begin{equation*}
+\lim_{k\to\infty}\frac{e_c(\tl_k)}{\log\tl_k}=x^2\gamma_c,\qquad
+\limsup_{t\to\infty}\frac{e_c(t)}{\log t}\le x^2\gamma_c .
+\end{equation*}
+
+\stp3{the batch ends and the $\limsup$}Proposition~\ref{prop:postpone}(a) for the full postponement
+gives $\Enu'[\Ng_c(\tl_k)]=e_c(\tl_k)$ for every $k\ge1$: $\pi^g$ is consistent at the ends of $g$, with
+the limit $x^2\gamma_c$ there. For the full postponement, $\tilde g=g$ and $\Tw_k=\tl_{k+1}$, so
+$\log\Tw_k/\log\tg_k=\xg_{k+1}\to x$. By Step~2, Lemma~\ref{lem:limits} applies with
+$\gamma:=\gamma_c$ and $\rho:=x\in(1,\infty)$; part (i) gives the $\limsup$ $x^2\gamma_c$ over all
+rounds.
+
+\stp4{the $\liminf$, lower bound}Let $c$ be sub-optimal and $\tl_k<t\le\tl_{k+1}$, $k\ge1$. Since
+$\Ng_c$ is non-decreasing and $\log t\le\log\tl_{k+1}$,
+\begin{equation*}
+\frac{\Enu'[\Ng_c(t)]}{\log t}\ \ge\ \frac{\Enu'[\Ng_c(\tl_k)]}{\log\tl_{k+1}}
+\ =\ \frac{\Enu'[\Ng_c(\tl_k)]}{\log\tl_k}\cdot\frac1{\xg_{k+1}} ,
+\end{equation*}
+which tends to $x^2\gamma_c/x=x\gamma_c$ by Step~3 and $\xg_{k+1}\to x$.
+
+\stp5{the $\liminf$, upper bound}Lemma~\ref{lem:limits}(ii), applied as in Step~3, gives
+\begin{equation*}
+\liminf_{t\to\infty}\frac{\Enu'[\Ng_c(t)]}{\log t}\ \le\ \frac{x^2\gamma_c}{x}\ =\ x\gamma_c .
+\end{equation*}
+With Step~4, the $\liminf$ equals $x\gamma_c$.
+
+\stp6{the regret}Sum over the sub-optimal arms $c$ with the weights $\Dg_c\ge0$.
+\begin{itemize}[leftmargin=*]
+\item The limit at the ends and the $\limsup$: as in Step~5 of the proof of Theorem~\ref{thm:approach},
+from Step~3.
+\item $\liminf$, lower bound: the $\liminf$ of a sum of non-negative terms is at least the sum of the
+$\liminf$s, which gives at least $x\Sreg(\nu)$ by Step~4.
+\item $\liminf$, upper bound: the rounds $t^\ast_k$ of Lemma~\ref{lem:limits}(ii) do not depend on the
+arm, which gives at most $x\Sreg(\nu)$.
+\end{itemize}
+\end{proof}
+
+%======================================================================
+\section{Proofs of the corollaries}\label{sec:pf-cor}
+
+\subsection{Proof of Corollary~\ref{cor:answer}}\label{sec:pf-cor:answer}
+
+\begin{proof}
+\proves{cor:answer}
+\uses{thm:main, cite:INC-P006-prop:kinf, def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:conv, def:exact}
+Assume, for a contradiction, that $\Pi\in\Mz$ has the properties of the statement. Let $\nu$ be the
+instance whose arms are Bernoulli laws, of mean $1/2$ for one arm $c_0$ and $1/4$ for the others,
+and let $a\ne c_0$; then $\nu\in\cP$ and $a$ is sub-optimal.
+
+\stp1{hypotheses of Theorem~\ref{thm:main}}(H1) holds by assumption. Let $g\in\Gx_x$. Since the
+batch ends tend to infinity, the first inequality of the statement gives
+\begin{equation*}
+\limsup_{\ell\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(\tl_\ell)]}{\log\tl_\ell}\ \le\
+\limsup_{t\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(t)]}{\log t}\ \le\ \frac{x^2}{\Ki(\nu_a,\ms)}\ <\ \infty,
+\end{equation*}
+the last since $\Ki(\nu_a,\ms)\ge2\Dg_a^2>0$ (Lemma~\ref{cite:INC-P006-prop:kinf}(iii) with
+$q:=\mean_a$ and $\mu:=\ms$, as $\mean_a<\ms<1$). This is (H2).
+
+\stp2{contradiction}Theorem~\ref{thm:main}(ii), with the prefix $(\max(2,K))$, gives a grid
+$g\in\Gx_x$ with $\liminf_t\Enu_{\nu,\pi^g}[\Ng_a(t)]/\log t>x/\Ki(\nu_a,\ms)$, against the second
+inequality of the statement on this grid.
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{cor:hy}}\label{sec:pf-cor:hy}
+
+\begin{proof}
+\proves{cor:hy}
+\uses{thm:main, cite:INC-P000-thm:upper, cite:INC-P000-prop:dyA, def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:conv, def:exact}
+\stp1{membership and hypotheses}By Theorem~\ref{cite:INC-P000-thm:upper}, $\Pi\in\Mz$ and, on every
+$g\in\Gx_x$, $\pi^g$ is consistent at the batch ends of $g$ with
+$\Enu_{\nu,\pi^g}[\Ng_a(\tl_\ell)]/\log\tl_\ell\to x^2/\Ki(\nu_a,\ms)$, a finite limit: (H1) and (H2)
+of Theorem~\ref{thm:main} hold.
+
+\stp2{the $\limsup$}Let $g\in\Gx_x$. Lemma~\ref{cite:INC-P000-prop:dyA} gives the upper bound
+$x^2/\Ki(\nu_a,\ms)$ on the $\limsup$ over all rounds. Since the batch ends are rounds tending to
+infinity, the $\limsup$ over all rounds is at least the limit along the ends, which is
+$x^2/\Ki(\nu_a,\ms)$ by Step~1. Hence the $\limsup$ equals $x^2/\Ki(\nu_a,\ms)$.
+
+\stp3{the $\liminf$}Theorem~\ref{thm:main}(i) gives the first inequality on every $g\in\Gx_x$, and
+Theorem~\ref{thm:main}(ii) gives, for every prefix, an eventually exact grid that extends it on
+which it is strict. The middle inequality holds since a $\liminf$ is at most the $\limsup$.
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{cor:infimum}}\label{sec:pf-cor:infimum}
+
+\begin{proof}
+\proves{cor:infimum}
+\uses{thm:main, thm:approach, def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:conv}
+\stp1{the strict lower bound}Let $\Pi\in\mathcal C$. Theorem~\ref{thm:main}(ii), with the prefix
+$(\max(2,K))$, gives a grid $g\in\Gx_x$ on which the $\liminf$ is larger than $x/\Ki(\nu_a,\ms)$; the
+supremum $\lambda(\Pi)$ is at least this $\liminf$. Hence $\lambda(\Pi)>x/\Ki(\nu_a,\ms)$, and the
+infimum over $\mathcal C$ is at least $x/\Ki(\nu_a,\ms)$.
+
+\stp2{the upper bound}Let $\eta>0$ and $\Pi_\eta$ the learner of Theorem~\ref{thm:approach}. On every
+grid of $\Gx_x$ it is consistent at the batch ends, and its counts of $a$ at the ends divided by
+$\log\tl_\ell$ have a finite limit: $\Pi_\eta$ satisfies (H1)--(H2), so $\Pi_\eta\in\mathcal C$. It has
+the limit and the $\limsup$ of the statement, and
+\begin{equation*}
+\lambda(\Pi_\eta)\ \le\ \frac{x+\eta}{\Ki(\nu_a,\ms)} .
+\end{equation*}
+Letting $\eta\to0$, the infimum over the learners of $\mathcal C$ with this limit and this $\limsup$ is at
+most $x/\Ki(\nu_a,\ms)$; by Step~1 it is at least that, and so is the infimum over $\mathcal C$.
+\end{proof}
+
+%======================================================================
+\section{Sources of the techniques}\label{sec:attribution}
+
+\begin{center}
+\begin{tabular}{@{}p{0.45\textwidth}p{0.45\textwidth}@{}}
+\toprule
+Technique (where) & Earliest source found \\
+\midrule
+Lower bound at the batch ends (Step~2 of the proof of Theorem~\ref{thm:main}) & \citet[Theorem~4.1]{INC-P000}; its mechanism is that of \citet[Theorem~3]{L83} \\
+Information models; the law of the history determined by the kernels (Lemma~\ref{lem:prefix}) & \citet[Definitions~3.3 and~3.13]{INC-P006} \\
+Trivial level from monotonicity (Lemma~\ref{lem:trivial}) & elementary; source not known \\
+Diagonal construction of the grid against the learner, in stages with vanishing tolerances (Lemma~\ref{lem:diagonal}) & the construction of an input in stages against a learner is classical in inductive inference (see also \citealp{Gol67}); related: lower bounds with a horizon unknown to the learner (see also \citealp{HLPR20}); new here: each stage ends a batch at a low point of the profile, and monotonicity keeps the ratios tending to $x$ \\
+Upper bounds for \HY{} (Corollary~\ref{cor:hy}, Theorems~\ref{thm:approach} and~\ref{thm:m1}) & \citet[Theorem~6.1 and Proposition~E.7]{INC-P000} \\
+Reordering the pulls of a batch without changing the counts at its end (Definition~\ref{def:postponed}, Lemma~\ref{lem:virtual}) & \citet[Sections~3.3 and~4]{PRCS16} (one arm in the first half of a batch, the other in the second, against switching costs); new here: the order chosen from the counts to control the counts at intermediate rounds, and the replay in law of a deterministic learner; a related device: the reward stacks of \citet[Appendix~B]{INC-P000} \\
+Thinned grid: ignoring the batch ends before a power of the last kept end (Definition~\ref{def:thinned}, Lemma~\ref{lem:thinned}) & elementary; source not known \\
+Frequent and rare arms separated at a scale where no arm lies (Lemma~\ref{lem:window}) & elementary (pigeonhole over $K+1$ scales); source not known \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{Notation}\label{sec:notation}
+
+Every symbol is a link to its definition.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Meaning & Defined in \\
+\midrule
+$\Arms$, $K$ & the arms, their number & Definition~\ref{def:instance}\\
+$\Mu$, $\cP$ & laws on $[0,1]$; instances with $\ms<1$ & Definition~\ref{def:instance}\\
+$\mean_c$, $\ms$, $\Dg_c$ & mean of arm $c$, best mean, gap & Definition~\ref{def:instance}\\
+$\Ki$ & the divergence $\mathcal K_{\inf}$ & Definition~\ref{def:kinf}\\
+$\Pnu_{\nu,\pi}$, $\Enu_{\nu,\pi}$ & law and expectation of the interaction & Definition~\ref{def:learner}\\
+$\Ng_c(t)$, $\Reg_{\nu,\pi}(t)$ & pulls of $c$ up to $t$; regret & Definition~\ref{def:learner}\\
+$\Gr$, $\tl_\ell$, $\xg_\ell$ & grids, batch ends, ratios & Definition~\ref{def:grid}\\
+$\Mz$, $\Mk{k}$ & information models & Definition~\ref{def:infomodel}\\
+$\Gx_x$ & grids with ratio limit $x$ & Definition~\ref{def:conv}\\
+$\Ex_x(p)$ & exact continuation of a prefix $p$ & Definition~\ref{def:exact}\\
+$\Sreg(\nu)$ & the constant of the regret & Section~\ref{sec:main}\\
+$\varphi$ & a profile & Definition~\ref{def:profile}\\
+$\tilde g$, $\tg_k$ & thinned grid and its ends & Definition~\ref{def:thinned}\\$W_k$, $\Tw_k$, $\Dw_k$ & window of batch $k+1$, its last round, its length & Definition~\ref{def:thinned}\\
+$\Pp$, $\Pi^{(\infty)}$ & postponement, full postponement & Definition~\ref{def:postponed}\\
+$L_k$, $F$, $\bar m$, $\Phi_k$ & $1+\log\tg_k$; frequent arms; rare pulls; virtual history & Definition~\ref{def:postponed}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

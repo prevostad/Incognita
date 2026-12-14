@@ -4276,6 +4276,34 @@
     },
     "version": "v1"
   },
+  "Gol67": {
+    "uri": "https://doi.org/10.1016/S0019-9958(67)91165-5",
+    "citation": {
+      "id": "Gol67",
+      "type": "article-journal",
+      "title": "Language identification in the limit",
+      "author": [
+        {
+          "family": "Gold",
+          "given": "E Mark"
+        }
+      ],
+      "container-title": "Information and Control",
+      "issued": {
+        "date-parts": [
+          [
+            1967
+          ]
+        ]
+      },
+      "volume": "10",
+      "issue": "5",
+      "page": "447-474",
+      "DOI": "10.1016/S0019-9958(67)91165-5"
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "Gre38": {
     "uri": "https://archive.org/details/sim_journal-of-parapsychology_1938-09_2_3",
     "citation": {
@@ -4471,6 +4499,45 @@
       "arxiv": "2412.06126"
     },
     "version": ""
+  },
+  "HLPR20": {
+    "uri": "https://arxiv.org/abs/2002.08994",
+    "citation": {
+      "id": "HLPR20",
+      "type": "article",
+      "title": "Optimal anytime regret with two experts",
+      "author": [
+        {
+          "family": "Harvey",
+          "given": "Nicholas J. A."
+        },
+        {
+          "family": "Liaw",
+          "given": "Christopher"
+        },
+        {
+          "family": "Perkins",
+          "given": "Edwin"
+        },
+        {
+          "family": "Randhawa",
+          "given": "Sikander"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "DOI": "10.48550/arXiv.2002.08994",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2002.08994"
+    },
+    "version": "v2"
   },
   "HLS15": {
     "uri": "https://arxiv.org/abs/1509.07927",
