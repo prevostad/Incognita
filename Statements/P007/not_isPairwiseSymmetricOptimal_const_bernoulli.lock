@@ -1,0 +1,7 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P007.not_isPairwiseSymmetricOptimal_const_bernoulli
+sha256 8395e24ce817a19141d690d84c43f55624406bd7a3466749ccdc92ef91e81ad3
+constant def Incognita.StochasticBandits.IsPairwiseSymmetricOptimal
+constant def Incognita.StochasticBandits.productClass
+constant theorem Incognita.Statements.P007.not_isPairwiseSymmetricOptimal_const_bernoulli

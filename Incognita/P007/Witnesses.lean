@@ -5,7 +5,9 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.P007.UCB
 public import Incognita.StochasticBandits.GravesLai
+public import Incognita.StochasticBandits.LearnerClasses
 public import Incognita.StochasticBandits.Models
 public import Incognita.StochasticBandits.UCB
 public import LMLExplore.Bandits.AsymptoticOptimality
@@ -32,6 +34,12 @@ Bernoulli instance `exampleInst = (Ber(7/10), Ber(1/2))` (arm `true` is the uniq
   `isHoeffdingUCB_hoeffdingUCB`), and for the finite-time bound the instance `exampleInst`.
 * Area-1 lemmas (`lem:gl-reduction`, Section 5, Appendix C): `exampleInst`, `unitLaws`,
   `semiBoundedLaws`, `δ_0`, `δ_1`, `𝒩(0, 1)`, and elementary parameter values.
+* Area-2 lemmas (Section 6, Appendix D): LML's run of `hoeffdingUCB` on `exampleInst`
+  (`lem:stack`); `hoeffdingUCB`, `exampleInst`, its arms `false` (suboptimal) and `true` (optimal)
+  (`lem:ucb-basic`, `lem:ucb-decomp`, `lem:ucb-terms`); `hoeffdingUCB`, consistent and uniformly
+  super-fast convergent on `𝒫[0, 1]^Bool` (`lem:classes`); `exampleHalf = (Ber(1/2), Ber(1/2))`
+  (`lem:gms-classes`(ii)); `hoeffdingUCB` with `f(n) = (log n)²`, `C = 10`, `C̃ = 1`, whose tail
+  bound is `prop:ucb-tails` (`lem:tails`(i)); `f(n) = n` and `{exampleInst}` (`lem:tails`(ii)).
 -/
 
 @[expose] public section
@@ -343,5 +351,176 @@ lemma kurtosisLaws_witnesses_satisfiable : ∃ κ : ℝ, 1 < κ :=
 /-- `lem:kurt`(iv): `κ = 3`. -/
 lemma kurtosisLaws_exclusions_satisfiable : ∃ κ : ℝ, 1 < κ :=
   ⟨3, by norm_num⟩
+
+/-! ### Area-2 lemmas (Section 6 and Appendix D) -/
+
+lemma gap_exampleInst_true : gap exampleInst true = 0 := by
+  rw [gap_bernoulliBandit_bool]; simp [pSeven, pFive]; norm_num
+
+/-- `lem:stack`: LML's run `trajMeasure` of `hoeffdingUCB` on `exampleInst`. -/
+lemma rewardByCount_stack_satisfiable :
+    ∃ π : Algorithm Unit Bool ℝ,
+      IsAlgEnvSeq IT.obs IT.action IT.feedback π (Environment.bandit exampleInst)
+        (trajMeasure π (Environment.bandit exampleInst)) :=
+  ⟨hoeffdingUCB, IT.isAlgEnvSeq_trajMeasure _ _⟩
+
+/-- `lem:ucb-basic`(a): `hoeffdingUCB` and `exampleInst`. -/
+lemma ucb_ae_action_mem_argmax_satisfiable :
+    ∃ (alg : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ), IsHoeffdingUCB alg ∧ IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ unitLaws) :=
+  ⟨hoeffdingUCB, exampleInst, isHoeffdingUCB_hoeffdingUCB, inferInstance,
+    bernoulliBandit_mem_productClass _⟩
+
+/-- `lem:ucb-basic`(b): `hoeffdingUCB`, `exampleInst`, its optimal arm `true` and `t = 1`. -/
+lemma ucb_prob_underestimate_le_satisfiable :
+    ∃ (alg : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ) (aStar : Bool) (t : ℕ),
+      IsHoeffdingUCB alg ∧ IsMarkovKernel ν ∧ ν ∈ productClass (fun _ : Bool ↦ unitLaws) ∧
+        gap ν aStar = 0 ∧ 1 ≤ t :=
+  ⟨hoeffdingUCB, exampleInst, true, 1, isHoeffdingUCB_hoeffdingUCB, inferInstance,
+    bernoulliBandit_mem_productClass _, gap_exampleInst_true, le_rfl⟩
+
+/-- `lem:ucb-decomp`: `hoeffdingUCB`, `exampleInst`, the suboptimal arm `false`, the optimal arm
+`true`, `T = 1` and its `u`. -/
+lemma ucb_pullCount_decomp_satisfiable :
+    ∃ (alg : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ) (a aStar : Bool) (T u : ℕ),
+      IsHoeffdingUCB alg ∧ IsMarkovKernel ν ∧ ν ∈ productClass (fun _ : Bool ↦ unitLaws) ∧
+        0 < gap ν a ∧ gap ν aStar = 0 ∧ 1 ≤ T ∧
+        u = max 1 ⌈8 * Real.log T / gap ν a ^ 2⌉₊ :=
+  ⟨hoeffdingUCB, exampleInst, false, true, 1, _, isHoeffdingUCB_hoeffdingUCB, inferInstance,
+    bernoulliBandit_mem_productClass _, exampleInst_unique false (by decide), gap_exampleInst_true,
+    le_rfl, rfl⟩
+
+/-- `lem:ucb-terms`: the same data as for `lem:ucb-decomp`. -/
+lemma ucb_terms_le_satisfiable :
+    ∃ (alg : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ) (a aStar : Bool) (T u : ℕ),
+      IsHoeffdingUCB alg ∧ IsMarkovKernel ν ∧ ν ∈ productClass (fun _ : Bool ↦ unitLaws) ∧
+        0 < gap ν a ∧ gap ν aStar = 0 ∧ 1 ≤ T ∧
+        u = max 1 ⌈8 * Real.log T / gap ν a ^ 2⌉₊ :=
+  ucb_pullCount_decomp_satisfiable
+
+/-- `UCB` is consistent on `𝒫[0, 1]^Bool` (`prop:ucb`). -/
+lemma isConsistent_hoeffdingUCB :
+    IsConsistent (hoeffdingUCB : Algorithm Unit Bool ℝ) (productClass fun _ : Bool ↦ unitLaws) :=
+  (ucb_isConsistent isHoeffdingUCB_hoeffdingUCB).1
+
+/-- `lem:classes`(i): `𝒫[0, 1]^Bool ⊆ 𝒫[0, 1]^Bool`, `hoeffdingUCB`, `C = 13`, `γ = 0`. -/
+lemma classes_mono_satisfiable :
+    ∃ (E E' : Set (Kernel Bool ℝ)) (_ : Algorithm Unit Bool ℝ) (C γ : ℝ),
+      E ⊆ E' ∧ 0 < C ∧ 0 ≤ γ ∧ γ < 1 :=
+  ⟨productClass fun _ ↦ unitLaws, productClass fun _ ↦ unitLaws, hoeffdingUCB, 13, 0,
+    subset_rfl, by norm_num, le_rfl, one_pos⟩
+
+/-- `lem:classes`(ii): `hoeffdingUCB` is `0`-consistent on `𝒫[0, 1]^Bool`; `γ = 0`,
+`γ' = 1 / 2`. -/
+lemma isAlphaConsistent_mono_satisfiable :
+    ∃ (E : Set (Kernel Bool ℝ)) (π : Algorithm Unit Bool ℝ) (γ γ' : ℝ),
+      0 ≤ γ ∧ γ ≤ γ' ∧ γ' < 1 ∧ IsAlphaConsistent γ π E :=
+  ⟨productClass fun _ ↦ unitLaws, hoeffdingUCB, 0, 1 / 2, le_rfl, by norm_num, by norm_num,
+    isAlphaConsistent_zero_iff.mpr isConsistent_hoeffdingUCB⟩
+
+/-- `lem:classes`(iii): `hoeffdingUCB` is consistent on `𝒫[0, 1]^Bool`. -/
+lemma isConsistent_isUniformlyFastConvergent_satisfiable :
+    ∃ (E : Set (Kernel Bool ℝ)) (π : Algorithm Unit Bool ℝ), IsConsistent π E :=
+  ⟨_, _, isConsistent_hoeffdingUCB⟩
+
+/-- `lem:classes`(iv): `hoeffdingUCB` is uniformly super-fast convergent on `𝒫[0, 1]^Bool` with
+the constant `13`. -/
+lemma isUniformlySuperFastConvergent_isConsistent_satisfiable :
+    ∃ (E : Set (Kernel Bool ℝ)) (π : Algorithm Unit Bool ℝ) (C : ℝ),
+      0 < C ∧ IsUniformlySuperFastConvergent π E C :=
+  ⟨_, _, 13, by norm_num, ucb_isUniformlySuperFastConvergent isHoeffdingUCB_hoeffdingUCB⟩
+
+/-- `lem:classes`(v): `hoeffdingUCB` is consistent on `𝒫[0, 1]^Bool`. -/
+lemma isConsistentFamily_const_satisfiable :
+    ∃ (E : Set (Kernel Bool ℝ)) (π : Algorithm Unit Bool ℝ), IsConsistent π E :=
+  isConsistent_isUniformlyFastConvergent_satisfiable
+
+/-- `lem:gms-classes`(i), `lem:gms-classes`(ii) (the example on `ℬ^α`) and `lem:family` have no
+hypothesis besides the instances on the arms, which `Bool` satisfies; their witnesses below are
+this lemma. -/
+lemma bool_arms_satisfiable :
+    Nontrivial Bool ∧ MeasurableSingletonClass Bool :=
+  ⟨inferInstance, inferInstance⟩
+
+/-- `lem:gms-classes`(i): the arms `Bool`. -/
+lemma uniform_isPairwiseSymmetricOptimal_isMonotonic_satisfiable :
+    Nontrivial Bool ∧ MeasurableSingletonClass Bool :=
+  bool_arms_satisfiable
+
+/-- `lem:gms-classes`(ii), the example on `ℬ^α`: the arms `Bool`. -/
+lemma not_isPairwiseSymmetricOptimal_const_bernoulli_satisfiable :
+    Nontrivial Bool ∧ MeasurableSingletonClass Bool :=
+  bool_arms_satisfiable
+
+/-- `lem:family`: the arms `Bool`, and parameters in the paper's ranges: `γ = 0`, `C = 13`,
+`f(n) = (log n)²` (positive on `n ≥ 2`). -/
+lemma family_const_iff_satisfiable :
+    (Nontrivial Bool ∧ MeasurableSingletonClass Bool) ∧
+      ∃ (γ C : ℝ) (f : ℕ → ℝ), 0 ≤ γ ∧ γ < 1 ∧ 0 < C ∧ ∀ n, 2 ≤ n → 0 < f n := by
+  refine ⟨bool_arms_satisfiable, 0, 13, fun n ↦ Real.log n ^ 2, le_rfl, one_pos, by norm_num,
+    fun n hn ↦ ?_⟩
+  have : 0 < Real.log n := Real.log_pos (by exact_mod_cast hn)
+  positivity
+
+/-- The instance `(Ber(1/2), Ber(1/2))`. -/
+noncomputable abbrev exampleHalf : Kernel Bool ℝ :=
+  bernoulliBandit (fun _ : Bool ↦ pFive)
+
+lemma gap_exampleHalf (a : Bool) : gap exampleHalf a = 0 := by
+  rw [gap_bernoulliBandit_bool]; simp
+
+/-- `lem:gms-classes`(ii): the class `{(Ber(1/2), Ber(1/2))}`, in which both arms are optimal
+with the same law, and `a = true`, `b = false`. -/
+lemma not_isPairwiseSymmetricOptimal_const_satisfiable :
+    ∃ (E : Set (Kernel Bool ℝ)) (ν : Kernel Bool ℝ) (a b : Bool), IsMarkovKernel ν ∧ ν ∈ E ∧
+      (∀ a, Integrable id (ν a)) ∧ a ≠ b ∧ gap ν a = 0 ∧ gap ν b = 0 ∧ ν a = ν b :=
+  ⟨{exampleHalf}, exampleHalf, true, false, inferInstance, rfl,
+    fun a ↦ (bernoulliBandit_bool_mem _ a).2, by decide, gap_exampleHalf _, gap_exampleHalf _,
+    by simp [bernoulliBandit_apply]⟩
+
+/-- `lem:gms-classes`(iii): the arms `b = true ≠ c = false`. -/
+lemma not_isMonotonic_switch_satisfiable : ∃ b c : Bool, b ≠ c :=
+  ⟨true, false, by decide⟩
+
+/-- `lem:tails`(i): `hoeffdingUCB` on `𝒫[0, 1]^Bool`, with `f(n) = (log n)²` and the constants
+`C = 10`, `C̃ = 1` of `prop:ucb-tails`. -/
+lemma upperTailedRegret_of_pullCount_satisfiable :
+    ∃ (E : Set (Kernel Bool ℝ)) (f : ℕ → ℝ) (π : Algorithm Unit Bool ℝ) (C C' : ℝ),
+      (∀ n, 2 ≤ n → 0 < f n) ∧ 0 < C ∧ 0 < C' ∧
+      ∀ ν ∈ E, ∀ [IsMarkovKernel ν], (∃! a, gap ν a = 0) → ∀ a, 0 < gap ν a → ∀ n : ℕ, 2 ≤ n →
+        trajMeasure π (Environment.bandit ν)
+            {ω | C * Real.log n / gap ν a ^ 2 ≤ (pullCount IT.action a n ω : ℝ)} ≤
+          ENNReal.ofReal (C' / f n) := by
+  refine ⟨productClass fun _ ↦ unitLaws, fun n ↦ Real.log n ^ 2, hoeffdingUCB, 10, 1,
+    fun n hn ↦ ?_, by norm_num, one_pos, fun ν hν _ _ a ha n hn ↦
+      ucb_tail_pullCount isHoeffdingUCB_hoeffdingUCB hν ha hn⟩
+  have : 0 < Real.log n := Real.log_pos (by exact_mod_cast hn)
+  positivity
+
+/-- The function `f(n) = n` is positive on `n ≥ 2` and unbounded. -/
+lemma natCast_pos_unbounded :
+    (∀ n : ℕ, 2 ≤ n → (0 : ℝ) < (n : ℝ)) ∧ ¬ BddAbove ((fun n : ℕ ↦ (n : ℝ)) '' Set.Ici 2) := by
+  refine ⟨fun n hn ↦ by exact_mod_cast (by omega : 0 < n), fun ⟨M, hM⟩ ↦ ?_⟩
+  have h := hM ⟨⌈M⌉₊ + 2, Set.mem_Ici.mpr (by omega), rfl⟩
+  push_cast at h
+  linarith [Nat.le_ceil M]
+
+/-- `lem:tails`(ii): `f(n) = n`, the class `{exampleInst}`, whose unique optimal arm is `true`,
+and `b = false`. -/
+lemma not_hasUpperTailed_const_satisfiable :
+    ∃ (f : ℕ → ℝ) (E : Set (Kernel Bool ℝ)) (ν : Kernel Bool ℝ) (b : Bool),
+      (∀ n, 2 ≤ n → 0 < f n) ∧ ¬ BddAbove (f '' Set.Ici 2) ∧ IsMarkovKernel ν ∧ ν ∈ E ∧
+      (∀ a, Integrable id (ν a)) ∧ (∃! a, gap ν a = 0) ∧ 0 < gap ν b :=
+  ⟨fun n ↦ n, {exampleInst}, exampleInst, false, natCast_pos_unbounded.1,
+    natCast_pos_unbounded.2, inferInstance, rfl, fun a ↦ (bernoulliBandit_bool_mem _ a).2,
+    ⟨true, gap_exampleInst_true, fun a ha ↦ by
+      by_contra h
+      exact (exampleInst_unique a h).ne' ha⟩,
+    exampleInst_unique false (by decide)⟩
+
+/-- `lem:tails`(ii), the example on `ℬ^α`: `f(n) = n`. -/
+lemma not_hasUpperTailed_const_bernoulli_satisfiable :
+    ∃ f : ℕ → ℝ, (∀ n, 2 ≤ n → 0 < f n) ∧ ¬ BddAbove (f '' Set.Ici 2) :=
+  ⟨fun n ↦ n, natCast_pos_unbounded⟩
 
 end Incognita.P007
