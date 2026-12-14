@@ -50,6 +50,16 @@ the mean; $\mathrm{Ber}(p)$ the Bernoulli law.
   $\alpha=\varepsilon/(\mathrm E(\nu')-\mathrm E(\nu))$, concavity of the logarithm, then data processing and Pinsker as in (7).
 - **(7):** data processing (credited to Garivier et al. 2019, Lemma 1, that is GMS19) and Pinsker's
   inequality for Bernoulli laws.
+- **§4.1, "Optional Skipping—How to Go from Global Times t to Local Times n" (arXiv v3 PDF, text layer,
+  pp. 13, 16–17; read 2026-12-14, Claude Opus 5.5, bibliographer, attribution audit of P010).** The
+  trick "is standard in the bandit literature, see, e.g., its application in Auer et al. (2002a)"; "the
+  original reference is Theorem 5.2 of Doob (1953, Chapter III, p. 145)". Footnote 1 quotes Simons et
+  al. (2002) on theorems of Doob (1936) and Ignatov (1977). With $\tau_{a,n}$ the round of the $n$-th
+  pull of $a$, "Doob's optional skipping ensures that the random variables $X_{a,n}=Y_{\tau_{a,n}}$ are
+  independent and identically distributed according to $\nu_a$". Example 1: a union bound over the
+  values $n$ of $N_a(t)$, $\mathbb P(\hat\mu_a(t)\in E)\le\sum_{n=1}^{t-K+1}\mathbb P(\hat\mu_{a,n}\in E)$;
+  "we bounded one probability by a sum of probabilities". Example 2: for a given $(a,n)$, the events
+  $\{A_t=a,\ N_a(t)=n\}$ are disjoint as $t$ varies, so each value of the count is counted once.
 
 ## Where Incognita uses it
 

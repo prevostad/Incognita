@@ -9655,6 +9655,39 @@
     },
     "version": "v1"
   },
+  "ZB17": {
+    "uri": "https://doi.org/10.24963/ijcai.2017/186",
+    "citation": {
+      "id": "ZB17",
+      "type": "paper-conference",
+      "title": "Transfer Learning in Multi-Armed Bandits: A Causal Approach",
+      "author": [
+        {
+          "family": "Zhang",
+          "given": "Junzhe"
+        },
+        {
+          "family": "Bareinboim",
+          "given": "Elias"
+        }
+      ],
+      "container-title": "Proceedings of the Twenty-Sixth International Joint Conference on Artificial Intelligence (IJCAI-17)",
+      "publisher": "International Joint Conferences on Artificial Intelligence Organization",
+      "page": "1340-1346",
+      "DOI": "10.24963/ijcai.2017/186",
+      "issued": {
+        "date-parts": [
+          [
+            2017
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.24963/ijcai.2017/186"
+    },
+    "version": "IJCAI-17 proceedings PDF (ijcai.org/proceedings/2017/0186.pdf)"
+  },
   "ZHC25": {
     "uri": "https://proceedings.mlr.press/v291/zhang25b.html",
     "citation": {
