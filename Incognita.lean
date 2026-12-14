@@ -245,9 +245,12 @@ public import Incognita.P007.KInf
 public import Incognita.P007.Kurtosis
 public import Incognita.P007.Semi
 public import Incognita.P007.Stack
+public import Incognita.P007.Switch
 public import Incognita.P007.Tails
 public import Incognita.P007.UCB
 public import Incognita.P007.UCBBasic
+public import Incognita.P007.UCBDecomp
+public import Incognita.P007.UCBTerms
 public import Incognita.P007.Uniform
 public import Incognita.P007.Witnesses
 public import Incognita.P008.Alternative

@@ -237,8 +237,8 @@ omit [MeasurableSpace α] in
 /-- [INC-P007, proof of Lemma `lem:ucb-decomp`, second sum] Along a run in which the pulled arm
 always has maximal index, if `a` is pulled at a round `t < T` at which it has `s ≥ 1` samples,
 `8 log T ≤ s Δ²` with `Δ = m⋆ - m_a ≥ 0`, and the arm `a⋆` is not underestimated at round `t`, then
-the sum of the `s` rewards of `a` exceeds `s m_a` by at least `s Δ / 2`. -/
-lemma le_sumRewards_sub_of_not_underestimate
+the sum of the `s` rewards of `a` exceeds `s m_a` by more than `s Δ / 2`. -/
+lemma lt_sumRewards_sub_of_not_underestimate
     (hω : ∀ n b, hoeffdingIndex n (history O A R n ω) b ≤
       hoeffdingIndex n (history O A R n ω) (A n ω))
     {a aStar : α} {mStar m : ℝ} (hm : m ≤ mStar) {T t s : ℕ} (ht : t < T) (hA : A t ω = a)
@@ -246,7 +246,7 @@ lemma le_sumRewards_sub_of_not_underestimate
     (hsT : 8 * Real.log T ≤ s * (mStar - m) ^ 2)
     (hE : ¬ (pullCount A aStar t ω ≠ 0 ∧
       empMean A R aStar t ω + √(2 * Real.log (t + 1) / pullCount A aStar t ω) ≤ mStar)) :
-    s * (mStar - m) / 2 ≤ sumRewards A R a t ω - s * m := by
+    s * (mStar - m) / 2 < sumRewards A R a t ω - s * m := by
   have hle := hω t aStar
   rw [hA, hoeffdingIndex_history_of_ne_zero (b := a) (by omega)] at hle
   have hStar : pullCount A aStar t ω ≠ 0 := by
@@ -271,6 +271,19 @@ lemma le_sumRewards_sub_of_not_underestimate
     rw [← hmean]; linarith
   rw [lt_div_iff₀ hs'] at h1
   linarith
+
+omit [MeasurableSpace α] in
+/-- The non-strict form of `lt_sumRewards_sub_of_not_underestimate`. -/
+lemma le_sumRewards_sub_of_not_underestimate
+    (hω : ∀ n b, hoeffdingIndex n (history O A R n ω) b ≤
+      hoeffdingIndex n (history O A R n ω) (A n ω))
+    {a aStar : α} {mStar m : ℝ} (hm : m ≤ mStar) {T t s : ℕ} (ht : t < T) (hA : A t ω = a)
+    (hs : pullCount A a t ω = s) (hs0 : s ≠ 0)
+    (hsT : 8 * Real.log T ≤ s * (mStar - m) ^ 2)
+    (hE : ¬ (pullCount A aStar t ω ≠ 0 ∧
+      empMean A R aStar t ω + √(2 * Real.log (t + 1) / pullCount A aStar t ω) ≤ mStar)) :
+    s * (mStar - m) / 2 ≤ sumRewards A R a t ω - s * m :=
+  (lt_sumRewards_sub_of_not_underestimate hω hm ht hA hs hs0 hsT hE).le
 
 omit [MeasurableSpace α] in
 /-- The map `t ↦ N_a(t)` is injective on the rounds at which `a` is pulled. -/
