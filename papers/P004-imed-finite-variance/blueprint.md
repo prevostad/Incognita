@@ -29,11 +29,11 @@ the proposition come next.
 | cor:optimal | frozen | Incognita.Statements.P004.imed_tendsto_pullCount | (b), the limit of $\mathbb E N_i(T)/\log T$ and $\mathcal K_{\inf}(\nu_i,m^\star)=\mathcal K_{\inf}(\nu_i,m^\star;\mathcal M_r)$; proof: Incognita.P004.imed_tendsto_pullCount (`Incognita/P004/Optimal.lean`, pairing `imed_limsup` with `ufc_lower_bound_pullCount` via `imed_isConsistent` and `kinf_moment_class`) |
 | cor:optimal | frozen | Incognita.Statements.P004.imed_tendsto_regret | (b), the limit of $R_T/\log T$; proof: Incognita.P004.imed_tendsto_regret (`Incognita/P004/Optimal.lean`, from `imed_tendsto_pullCount` and `integral_regret_eq_sum_gap_mul_integral_pullCount`) |
 | cor:optimal | frozen | Incognita.Statements.P004.ufc_lower_bound | (b), the lower bounds for the learners uniformly fast convergent on $\mathcal M_r$ (Theorem `cite:GMS19-thm1` on $\mathcal M_r$, and the regret form); witness conditional, see Open problems; proof: Incognita.P004.ufc_lower_bound (counts: Incognita.P004.ufc_lower_bound_pullCount; regret: LMLExplore's `eventually_mul_log_le_integral_regret_of_isConsistent` with Incognita.P004.kinf_moment_class) |
-| thm:counter | frozen | Incognita.Statements.P004.counter_power | (i) |
+| thm:counter | frozen | Incognita.Statements.P004.counter_power | (i); proof: Incognita.P004.counter_power (`Incognita/P004/Counterexample.lean`, in LML's array model using `jump_index_le`, `sum_sub_sum_min_le_fold_max`, `indepFun_snd_apply_pullCount_ge`, `min_div_exp_le_pullCount_of_jump`, and `dichotomy_pullCount_half`; `hm0`, `hm1`, `hq2`, `hy₀` unused) |
 | thm:counter | frozen | Incognita.Statements.P004.counter_square | (ii), with the value of $\mathcal K_{\inf}(\delta_0,m(P))$ |
 | cor:pareto | frozen | Incognita.Statements.P004.pareto_law | the law $P_{q,\varpi}$ (`Incognita.StochasticBandits.paretoLowerLaw q ϖ`): in $\mathcal S$, its mean, its moments; proof: Incognita.P004.pareto_law (moments: Incognita.P004.integrable_abs_rpow_paretoLowerLaw_iff) |
-| cor:pareto | frozen | Incognita.Statements.P004.pareto_regret_power | (a), the regret bound |
-| cor:pareto | frozen | Incognita.Statements.P004.imed_not_isConsistent | (a), not consistent on $\mathcal S_{1+p}$ |
+| cor:pareto | frozen | Incognita.Statements.P004.pareto_regret_power | (a), the regret bound; proof: Incognita.P004.pareto_regret_power (`Incognita/P004/Pareto.lean`, from `counter_power`, `pareto_law`, `paretoLowerLaw_real_Iic_neg`, and `integral_regret_two_arm_dirac_zero`) |
+| cor:pareto | frozen | Incognita.Statements.P004.imed_not_isConsistent | (a), not consistent on $\mathcal S_{1+p}$; proof: Incognita.P004.imed_not_isConsistent (`Incognita/P004/Pareto.lean`, from `pareto_regret_power` with $q=(3+p)/2$) |
 | cor:pareto | frozen | Incognita.Statements.P004.pareto_square | (b) |
 | cor:pareto | frozen | Incognita.Statements.P004.pareto_example_class | (b), the example $\mathcal C=\bigcap_{r<2}\mathcal S_r$; proof: Incognita.P004.pareto_example_class |
 | lem:three-moments | frozen | (next statements pull request) | |
@@ -62,9 +62,9 @@ the proposition come next.
 | lem:grid | frozen | Incognita.Statements.P004.grid_max_le | proof: Incognita.P004.grid_max_le, factor by factor against the neighbouring grid point (Incognita.P004.one_sub_mul_le_of_le_half, Incognita.P004.one_sub_mul_le_of_half_le), not by the tangents of the paper |
 | lem:moments | frozen | (next statements pull request) | items (a) and (b); not proved as stated: the proof of prop:key uses its steps, the convexity bound `E_P(1 - λ(X-μ))^γ ≤ 1` (Incognita.P004.lintegral_rpow_one_sub_mul_le_one, with the explicit exponent from `u^γ ≤ u + (γ-1)u²` instead of continuity) and the Hölder bound on an event (Incognita.P004.lintegral_indicator_prod_le) |
 | lem:goodpart | frozen | Incognita.Statements.P004.goodpart_prod_le | proof: Incognita.P004.goodpart_prod_le (one variable: Incognita.P004.one_add_mul_mul_exp_neg_le); valid on the closed interval, no continuity step |
-| lem:jump | frozen | (next statements pull request) | |
+| lem:jump | frozen | (next statements pull request) | proved in `Incognita/P004/Counterexample.lean` as `Incognita.P004.jump_index_le` (from `kinf_empirical_dual` at $\lambda=1/s$ and $(1-1/s)^{s-1}\ge e^{-1}$, unified for $s\ge1$) |
 | lem:explore | frozen | (next statements pull request) | |
-| lem:pairs | frozen | (next statements pull request) | |
+| lem:pairs | frozen | (next statements pull request) | proved in `Incognita/P004/Counterexample.lean` as `Incognita.P004.sum_sub_sum_min_le_fold_max` (by induction on $n$ using `max_add_min`, without sorting) |
 
 ## Modelling decisions
 
