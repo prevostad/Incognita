@@ -198,6 +198,7 @@ public import Incognita.P003.TwoArms
 public import Incognita.P003.Wald
 public import Incognita.P003.Witnesses
 public import Incognita.P004.Chernoff
+public import Incognita.P004.Counterexample
 public import Incognita.P004.DualIdentity
 public import Incognita.P004.DualMax
 public import Incognita.P004.DualMaximiser
@@ -211,6 +212,7 @@ public import Incognita.P004.KeyPointwise
 public import Incognita.P004.LowerBound
 public import Incognita.P004.Moments
 public import Incognita.P004.Optimal
+public import Incognita.P004.Pareto
 public import Incognita.P004.TimeUniform
 public import Incognita.P004.Tools
 public import Incognita.P004.UpperBound
