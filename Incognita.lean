@@ -200,6 +200,7 @@ public import Incognita.P003.Wald
 public import Incognita.P003.Witnesses
 public import Incognita.P004.Chernoff
 public import Incognita.P004.Counterexample
+public import Incognita.P004.CounterexampleSquare
 public import Incognita.P004.DualIdentity
 public import Incognita.P004.DualMax
 public import Incognita.P004.DualMaximiser
