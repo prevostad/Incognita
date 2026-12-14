@@ -1,0 +1,8 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P007.not_hasUpperTailed_const_bernoulli
+sha256 05c265769efe18a274b6366aba0494e686edcb3bedef3c8bd6367ed4fa37b62e
+constant def Incognita.StochasticBandits.HasUpperTailedPullCount
+constant def Incognita.StochasticBandits.HasUpperTailedRegret
+constant def Incognita.StochasticBandits.productClass
+constant theorem Incognita.Statements.P007.not_hasUpperTailed_const_bernoulli

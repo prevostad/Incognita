@@ -1,0 +1,21 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P007.family_const_iff
+sha256 58e7eaf1d6e20d797c5bf21b647d6ce19fc4a951b74d8f5669eb707d2f93d3bc
+constant def Incognita.StochasticBandits.HasUpperTailedPullCount
+constant def Incognita.StochasticBandits.HasUpperTailedPullCountFamily
+constant def Incognita.StochasticBandits.HasUpperTailedRegret
+constant def Incognita.StochasticBandits.HasUpperTailedRegretFamily
+constant def Incognita.StochasticBandits.IsAlphaConsistent
+constant def Incognita.StochasticBandits.IsAlphaConsistentFamily
+constant def Incognita.StochasticBandits.IsMonotonic
+constant def Incognita.StochasticBandits.IsMonotonicFamily
+constant def Incognita.StochasticBandits.IsPairwiseSymmetricOptimal
+constant def Incognita.StochasticBandits.IsPairwiseSymmetricOptimalFamily
+constant def Incognita.StochasticBandits.IsSmarterThanUniform
+constant def Incognita.StochasticBandits.IsSmarterThanUniformFamily
+constant def Incognita.StochasticBandits.IsUniformlyFastConvergent
+constant def Incognita.StochasticBandits.IsUniformlyFastConvergentFamily
+constant def Incognita.StochasticBandits.IsUniformlySuperFastConvergent
+constant def Incognita.StochasticBandits.IsUniformlySuperFastConvergentFamily
+constant theorem Incognita.Statements.P007.family_const_iff

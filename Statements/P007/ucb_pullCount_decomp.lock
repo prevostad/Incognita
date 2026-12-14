@@ -1,0 +1,10 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P007.ucb_pullCount_decomp
+sha256 4533a8b94cab55b8e1de5aae5853def03416166ec4ce3a4b1de445f8c9d5c8cd
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.StochasticBandits.IsHoeffdingUCB
+constant def Incognita.StochasticBandits.hoeffdingIndex
+constant def Incognita.StochasticBandits.productClass
+constant theorem Incognita.Statements.P007.ucb_pullCount_decomp
+constant theorem Incognita.StochasticBandits.hoeffdingIndex._proof_1

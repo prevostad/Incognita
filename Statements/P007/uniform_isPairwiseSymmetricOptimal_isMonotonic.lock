@@ -1,0 +1,7 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P007.uniform_isPairwiseSymmetricOptimal_isMonotonic
+sha256 af120030b59f68530f0e2e86250a13e2bde7c3a3b0fe1fe3ffe895a56f0ee534
+constant def Incognita.StochasticBandits.IsMonotonic
+constant def Incognita.StochasticBandits.IsPairwiseSymmetricOptimal
+constant theorem Incognita.Statements.P007.uniform_isPairwiseSymmetricOptimal_isMonotonic

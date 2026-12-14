@@ -1,0 +1,10 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P007.not_isMonotonic_switch
+sha256 f5f0f0eddea8823370281df0f253d3382d20df3ec3906d22dcef5207c96e253e
+constant def Incognita.StochasticBandits.IsMonotonic
+constant def Incognita.StochasticBandits.productClass
+constant def Incognita.StochasticBandits.switchAlgorithm
+constant theorem Incognita.Statements.P007.not_isMonotonic_switch
+constant theorem Incognita.StochasticBandits.switchAlgorithm._proof_1
+constant theorem Incognita.StochasticBandits.switchAlgorithm._proof_2
