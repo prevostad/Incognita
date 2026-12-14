@@ -232,7 +232,11 @@ public import Incognita.P006.Regret
 public import Incognita.P006.UCB
 public import Incognita.P006.Witnesses
 public import Incognita.P007.Constant
+public import Incognita.P007.Gaussian
 public import Incognita.P007.GravesLai
+public import Incognita.P007.KInf
+public import Incognita.P007.Kurtosis
+public import Incognita.P007.Semi
 public import Incognita.P007.UCB
 public import Incognita.P007.Witnesses
 public import Incognita.P008.Alternative
