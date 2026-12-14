@@ -10,11 +10,11 @@ public import Incognita.P004.Chernoff
 public import Incognita.P004.KInf
 public import Incognita.P004.KInfEmpirical
 public import Incognita.P004.Key
-public import Incognita.P007.UCB
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.IMED
 public import LMLExplore.Bandits.ArrayModel.AlgEnvSeq
 public import LMLExplore.Bandits.ArrayModel.Basic
+public import LMLExplore.SequentialLearning.FiniteActions
 public import Mathlib.Algebra.Order.Field.GeomSum
 
 /-! # P004, Theorem `thm:main`: the finite-time bound for IMED
@@ -272,49 +272,18 @@ variable {α : Type*} [Fintype α] [Nonempty α] [DecidableEq α] [MeasurableSpa
   [StandardBorelSpace α] {alg : Algorithm Unit α ℝ} {ω : ProbSpace α ℝ}
 
 /-- If IMED minimizes the index at every round, then in every round `t < |α|` the arm pulled has
-not been pulled before. -/
-lemma pullCount_action_eq_zero_of_lt_card
+not been pulled before, so every arm is pulled once during the first `|α|` rounds. -/
+lemma pullCount_card_eq_one
     (hω : ∀ n b, imedIndex n (hist alg ω n) (action alg n ω) ≤ imedIndex n (hist alg ω n) b)
-    {t : ℕ} (ht : t < Fintype.card α) :
-    pullCount (action alg) (action alg t ω) t ω = 0 := by
-  have hsum : ∑ b : α, pullCount (action alg) b t ω < ∑ _b : α, 1 := by
-    rw [sum_pullCount, Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one]
-    exact ht
-  obtain ⟨b, -, hb⟩ := Finset.exists_lt_of_sum_lt hsum
-  have hb0 : pullCount' t (hist alg ω t) b = 0 := by
-    rw [← pullCount_action_eq]; omega
-  have hle := hω t b
-  rw [imedIndex_eq_bot_iff.mpr hb0, le_bot_iff, imedIndex_eq_bot_iff, ← pullCount_action_eq] at hle
-  exact hle
-
-/-- During the first `|α|` rounds, each arm is pulled at most once. -/
-lemma pullCount_le_one_of_le_card
-    (hω : ∀ n b, imedIndex n (hist alg ω n) (action alg n ω) ≤ imedIndex n (hist alg ω n) b)
-    (a : α) {n : ℕ} (hn : n ≤ Fintype.card α) :
-    pullCount (action alg) a n ω ≤ 1 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    by_cases ha : action alg n ω = a
-    · have h0 := pullCount_action_eq_zero_of_lt_card hω (by omega : n < Fintype.card α)
-      rw [ha] at h0
-      simp [pullCount_add_one, ha, h0]
-    · rw [pullCount_eq_pullCount_of_action_ne ha]
-      exact ih (by omega)
-
-/-- From round `|α|` onwards, every arm has been pulled at least once. -/
-lemma one_le_pullCount_of_card_le
-    (hω : ∀ n b, imedIndex n (hist alg ω n) (action alg n ω) ≤ imedIndex n (hist alg ω n) b)
-    (a : α) {t : ℕ} (ht : Fintype.card α ≤ t) :
-    1 ≤ pullCount (action alg) a t ω := by
-  refine le_trans ?_ (pullCount_mono (A := action alg) a ht ω)
-  by_contra hlt
-  have ha0 : pullCount (action alg) a (Fintype.card α) ω = 0 := by omega
-  have hsum : ∑ b : α, pullCount (action alg) b (Fintype.card α) ω < ∑ _b : α, 1 := by
-    refine Finset.sum_lt_sum (fun b _ ↦ pullCount_le_one_of_le_card hω b le_rfl)
-      ⟨a, Finset.mem_univ a, by omega⟩
-  rw [sum_pullCount, Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one] at hsum
-  exact lt_irrefl _ hsum
+    (a : α) :
+    pullCount (action alg) a (Fintype.card α) ω = 1 :=
+  LMLExplore.pullCount_card_eq_one_of_forall_pullCount_action_eq_zero (fun t ht ↦ by
+    obtain ⟨b, hb⟩ := LMLExplore.exists_pullCount_eq_zero_of_lt_card (A := action alg) (ω := ω) ht
+    have hb0 : pullCount' t (hist alg ω t) b = 0 := by rw [← pullCount_action_eq]; exact hb
+    have hle := hω t b
+    rw [imedIndex_eq_bot_iff.mpr hb0, le_bot_iff, imedIndex_eq_bot_iff,
+      ← pullCount_action_eq] at hle
+    exact hle) a
 
 /-- [INC-P004, Lemma `lem:decomp`] On a run where IMED minimizes the index at every round,
 `N_i(T) ≤ 1 + |{K ≤ t < T : A_t = i, m̂⋆(t) ≤ μ}| + |{K ≤ t < T : A_t = i, m̂⋆(t) > μ}|`. -/
@@ -327,8 +296,9 @@ lemma pullCount_le_one_add_card_add_card
           ((Ico (Fintype.card α) T).filter fun t ↦
             action alg t ω = i ∧ μ < imedBestMean t (hist alg ω t)).card := by
   set K := Fintype.card α
+  have hK : pullCount (action alg) i K ω = 1 := pullCount_card_eq_one hω i
   rcases le_or_gt T K with hTK | hTK
-  · exact (pullCount_le_one_of_le_card hω i hTK).trans (by omega)
+  · exact ((pullCount_mono (A := action alg) i hTK ω).trans_eq hK).trans (by omega)
   have hsplit : range T = range K ∪ Ico K T := by
     ext t; simp only [mem_range, mem_union, mem_Ico]; omega
   have hdisj : Disjoint (range K) (Ico K T) := by
@@ -345,7 +315,6 @@ lemma pullCount_le_one_add_card_add_card
     · congr 1; ext t; simp only [mem_filter, mem_union]; grind
     · rw [Finset.disjoint_left]; intro t ht1 ht2
       simp only [mem_filter] at ht1 ht2; linarith
-  have hK : pullCount (action alg) i K ω ≤ 1 := pullCount_le_one_of_le_card hω i le_rfl
   omega
 
 /-- [INC-P004, Lemmas `lem:sup`(b) and `lem:termA`, pathwise] On a run where IMED minimizes the
@@ -368,19 +337,20 @@ lemma card_filter_bestMean_le_le_iSup_devWeight
   have ht₀μ : imedBestMean t₀ (hist alg ω t₀) ≤ μ := (mem_filter.1 ht₀).2.2
   set nᵢ := pullCount (action alg) i t₀ ω with hnᵢ_def
   set s := pullCount (action alg) j t₀ ω with hs_def
-  have hnᵢ : 1 ≤ nᵢ := one_le_pullCount_of_card_le hω i ht₀K
-  have hs : 1 ≤ s := one_le_pullCount_of_card_le hω j ht₀K
+  have hnᵢ : 1 ≤ nᵢ := (pullCount_card_eq_one hω i).symm.trans_le (pullCount_mono _ ht₀K ω)
+  have hs : 1 ≤ s := (pullCount_card_eq_one hω j).symm.trans_le (pullCount_mono _ ht₀K ω)
   -- `|S| ≤ N_i(t₀)` since `t ↦ N_i(t)` injects `S` into `Icc 1 (N_i(t₀))`
   have hcard : S.card ≤ nᵢ := by
     have hinj : Set.InjOn (fun t ↦ pullCount (action alg) i t ω) (S : Set ℕ) :=
-      (P007.injOn_pullCount (A := action alg) (ω := ω) i T).mono fun t ht ↦ by
-        have ht' := mem_filter.1 (Finset.mem_coe.1 ht)
-        simp only [coe_filter, mem_range, Set.mem_ofPred_eq]
-        exact ⟨(mem_Ico.1 ht'.1).2, ht'.2.1⟩
+      fun t₁ ht₁ t₂ ht₂ h ↦ LMLExplore.injective_pullCount_action (action alg) ω <| by
+        have h1 := (mem_filter.1 (Finset.mem_coe.1 ht₁)).2.1
+        have h2 := (mem_filter.1 (Finset.mem_coe.1 ht₂)).2.1
+        exact Prod.ext (by dsimp only; rwa [h1, h2]) (h1.trans h2.symm)
     rw [← Finset.card_image_of_injOn hinj]
     refine (Finset.card_le_card (s := S.image _) (t := Icc 1 nᵢ) fun m hm ↦ ?_).trans (by simp)
     obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hm
-    exact mem_Icc.2 ⟨one_le_pullCount_of_card_le hω i (mem_Ico.1 (mem_filter.1 ht).1).1,
+    exact mem_Icc.2 ⟨(pullCount_card_eq_one hω i).symm.trans_le
+        (pullCount_mono _ (mem_Ico.1 (mem_filter.1 ht).1).1 ω),
       pullCount_mono (A := action alg) i (S.le_max' t ht) ω⟩
   -- Compare indices at `t₀`: `log nᵢ ≤ I_i(t₀) ≤ I_j(t₀) ≤ s 𝒦_inf(P̂_{j,s}, μ) + log s`
   have hle_idx := hω t₀ j
@@ -457,11 +427,12 @@ lemma mul_dInf_le_ofReal_log_of_lt_bestMean
           ∑ l ∈ range (pullCount (action alg) i t ω), Measure.dirac (ω.2 l i)) μ ≤
       ENNReal.ofReal (Real.log T) := by
   set s := pullCount (action alg) i t ω with hs_def
-  have hs : 1 ≤ s := one_le_pullCount_of_card_le hω i htK
+  have hs : 1 ≤ s := (pullCount_card_eq_one hω i).symm.trans_le (pullCount_mono _ htK ω)
   have hP := empirical_mem_semiBoundedLaws hs (fun l _ ↦ hle1 l i)
   -- Pick an empirical leader `a`
   obtain ⟨a, ha⟩ := exists_eq_ciSup_of_finite (f := fun b ↦ empMean' t (hist alg ω t) b)
-  have ha_pull : 1 ≤ pullCount (action alg) a t ω := one_le_pullCount_of_card_le hω a htK
+  have ha_pull : 1 ≤ pullCount (action alg) a t ω :=
+    (pullCount_card_eq_one hω a).symm.trans_le (pullCount_mono _ htK ω)
   have ha_le_T : pullCount (action alg) a t ω ≤ T :=
     (pullCount_le (A := action alg) a t ω).trans htT.le
   have hidx_a : imedIndex t (hist alg ω t) a =
@@ -552,7 +523,8 @@ lemma card_filter_lt_bestMean_le
     have htT := (mem_Ico.1 htIco).2
     have hA := (mem_filter.1 ht).2.1
     have hμ := (mem_filter.1 ht).2.2
-    have hs1 : 1 ≤ pullCount (action alg) i t ω := one_le_pullCount_of_card_le hω i htK
+    have hs1 : 1 ≤ pullCount (action alg) i t ω :=
+      (pullCount_card_eq_one hω i).symm.trans_le (pullCount_mono _ htK ω)
     have hsT : pullCount (action alg) i t ω < T :=
       (pullCount_le (A := action alg) i t ω).trans_lt htT
     have hsIco : pullCount (action alg) i t ω ∈ Ico 1 T := mem_Ico.2 ⟨hs1, hsT⟩
@@ -623,10 +595,10 @@ lemma card_filter_lt_bestMean_le
     simp only [Set.indicator_apply, Set.mem_ofPred_eq]
     split_ifs <;> simp
   have hinj : Set.InjOn (fun t ↦ pullCount (action alg) i t ω) (S : Set ℕ) :=
-    (P007.injOn_pullCount (A := action alg) (ω := ω) i T).mono fun t ht ↦ by
-      have ht' := mem_filter.1 (Finset.mem_coe.1 ht)
-      simp only [coe_filter, mem_range, Set.mem_ofPred_eq]
-      exact ⟨(mem_Ico.1 ht'.1).2, ht'.2.1⟩
+    fun t₁ ht₁ t₂ ht₂ h ↦ LMLExplore.injective_pullCount_action (action alg) ω <| by
+      have h1 := (mem_filter.1 (Finset.mem_coe.1 ht₁)).2.1
+      have h2 := (mem_filter.1 (Finset.mem_coe.1 ht₂)).2.1
+      exact Prod.ext (by dsimp only; rwa [h1, h2]) (h1.trans h2.symm)
   calc (S.card : ℝ≥0∞) = ((S.image (fun t ↦ pullCount (action alg) i t ω)).card : ℝ≥0∞) := by
         rw [Finset.card_image_of_injOn hinj]
     _ ≤ ((A ∪ B).card : ℝ≥0∞) := Nat.cast_le.2 (Finset.card_le_card hsub)
@@ -726,18 +698,6 @@ theorem imed_pullCount_le {α : Type*} [Finite α] [Nontrivial α]
   have hC0 : 0 ≤ 1 / (1 - Real.exp (-Λ)) := by
     have : Real.exp (-Λ) < 1 := Real.exp_lt_one_iff.2 (by linarith)
     exact div_nonneg zero_le_one (by linarith)
-  -- Transfer expected pull count from `trajMeasure` to `arrayMeasure`
-  have htraj_eq : ∫ ω, (pullCount IT.action i T ω : ℝ)
-      ∂(trajMeasure alg (Environment.bandit ν)) =
-      (∫⁻ ω, (pullCount (action alg) i T ω : ℝ≥0∞) ∂(arrayMeasure ν)).toReal := by
-    have hmeas : Measurable fun ω ↦ (pullCount IT.action i T ω : ℝ) :=
-      measurable_from_nat.comp (measurable_pullCount
-        (IT.isAlgEnvSeq_trajMeasure alg (Environment.bandit ν)).measurable_action i T)
-    rw [integral_eq_lintegral_of_nonneg_ae (.of_forall fun _ ↦ Nat.cast_nonneg _)
-      hmeas.aestronglyMeasurable]
-    simp_rw [ENNReal.ofReal_natCast]
-    rw [(IT.isAlgEnvSeq_trajMeasure alg (Environment.bandit ν)).lintegral_pullCount_eq_arrayMeasure
-      alg ν i T]
   -- Pointwise bound in `ℝ≥0∞` along almost every array-model run
   set E : ℕ → Set (ProbSpace α ℝ) := fun s ↦
     {ω | ((dInf semiBoundedLaws
@@ -762,32 +722,24 @@ theorem imed_pullCount_le {α : Type*} [Finite α] [Nontrivial α]
             (ENNReal.ofReal M_T + ∑ s ∈ Ico 1 T, (E s).indicator (fun _ ↦ (1 : ℝ≥0∞)) ω) := by
           gcongr
       _ = _ := by rw [← add_assoc]
+  -- Row projections and almost-sure reward upper bound on `Measure.infinitePi`
+  have hmp : ∀ a : α, MeasurePreserving (fun ω : ProbSpace α ℝ ↦ fun l ↦ ω.2 l a)
+      (arrayMeasure ν) (Measure.infinitePi fun _ : ℕ ↦ ν a) :=
+    fun a ↦ ⟨by fun_prop, (hasLaw_row_arrayMeasure ν a).map_eq⟩
+  have hae_arm : ∀ a : α, ∀ᵐ x ∂(Measure.infinitePi fun _ : ℕ ↦ ν a), ∀ l, x l ≤ 1 := fun a ↦
+    ae_all_iff.2 fun l ↦ by
+      have hlaw := hasLaw_eval_infinitePi (fun _ : ℕ ↦ ν a) l
+      exact ae_of_ae_map hlaw.aemeasurable (hlaw.map_eq.symm ▸ (hν a).2.1)
   -- Term A expectation: `∫⁻ sup_s w_s = Γ(ν_j, m⋆ - δ)`
-  have hmp_j : MeasurePreserving (fun ω : ProbSpace α ℝ ↦ fun l ↦ ω.2 l j) (arrayMeasure ν)
-      (Measure.infinitePi fun _ : ℕ ↦ ν j) :=
-    ⟨by fun_prop, (hasLaw_row_arrayMeasure ν j).map_eq⟩
-  have hae_j : ∀ᵐ x ∂(Measure.infinitePi fun _ : ℕ ↦ ν j), ∀ l, x l ≤ 1 := by
-    rw [ae_all_iff]
-    intro l
-    have hlaw := hasLaw_eval_infinitePi (fun _ : ℕ ↦ ν j) l
-    exact ae_of_ae_map hlaw.aemeasurable (hlaw.map_eq.symm ▸ (hν j).2.1)
   have hmeas_sup : AEMeasurable (fun x : ℕ → ℝ ↦ ⨆ s : ℕ, devWeight (mStar - δ) (s + 1) x)
       (Measure.infinitePi fun _ : ℕ ↦ ν j) :=
     AEMeasurable.iSup fun s ↦ aemeasurable_devWeight (Nat.succ_pos s) (mStar - δ)
-      (hae_j.mono fun x hx l _ ↦ hx l)
+      ((hae_arm j).mono fun x hx l _ ↦ hx l)
   have htermA : ∫⁻ ω, (⨆ s : ℕ, devWeight (mStar - δ) (s + 1) (fun l ↦ ω.2 l j))
       ∂(arrayMeasure ν) = devFunctional (ν j) (mStar - δ) := by
-    rw [devFunctional, ← hmp_j.map_eq]
-    exact (lintegral_map' (hmp_j.map_eq.symm ▸ hmeas_sup) (by fun_prop)).symm
+    rw [devFunctional, ← (hmp j).map_eq]
+    exact (lintegral_map' ((hmp j).map_eq.symm ▸ hmeas_sup) (by fun_prop)).symm
   -- Term C expectation: each indicator is `AEMeasurable`
-  have hmp_i : MeasurePreserving (fun ω : ProbSpace α ℝ ↦ fun l ↦ ω.2 l i) (arrayMeasure ν)
-      (Measure.infinitePi fun _ : ℕ ↦ ν i) :=
-    ⟨by fun_prop, (hasLaw_row_arrayMeasure ν i).map_eq⟩
-  have hae_i : ∀ᵐ x ∂(Measure.infinitePi fun _ : ℕ ↦ ν i), ∀ l, x l ≤ 1 := by
-    rw [ae_all_iff]
-    intro l
-    have hlaw := hasLaw_eval_infinitePi (fun _ : ℕ ↦ ν i) l
-    exact ae_of_ae_map hlaw.aemeasurable (hlaw.map_eq.symm ▸ (hν i).2.1)
   have htermC_ind : ∀ s ∈ Ico 1 T,
       AEMeasurable ((E s).indicator (fun _ ↦ (1 : ℝ≥0∞))) (arrayMeasure ν) ∧
         ∫⁻ ω, (E s).indicator (fun _ ↦ (1 : ℝ≥0∞)) ω ∂(arrayMeasure ν) =
@@ -796,12 +748,12 @@ theorem imed_pullCount_le {α : Type*} [Finite α] [Nontrivial α]
     have hd_inf : AEMeasurable (fun x : ℕ → ℝ ↦
         dInf semiBoundedLaws ((s : ℝ≥0∞)⁻¹ • ∑ l ∈ range s, Measure.dirac (x l)) mStar)
         (Measure.infinitePi fun _ : ℕ ↦ ν i) :=
-      aemeasurable_dInf_empirical (mem_Ico.1 hs).1 mStar (hae_i.mono fun x hx l _ ↦ hx l)
+      aemeasurable_dInf_empirical (mem_Ico.1 hs).1 mStar ((hae_arm i).mono fun x hx l _ ↦ hx l)
     have hd_arr : AEMeasurable (fun ω : ProbSpace α ℝ ↦
         ((dInf semiBoundedLaws ((s : ℝ≥0∞)⁻¹ • ∑ l ∈ range s, Measure.dirac (ω.2 l i)) mStar :
           ℝ≥0∞) : EReal)) (arrayMeasure ν) :=
       measurable_coe_ennreal_ereal.comp_aemeasurable
-        (hd_inf.comp_quasiMeasurePreserving hmp_i.quasiMeasurePreserving)
+        (hd_inf.comp_quasiMeasurePreserving (hmp i).quasiMeasurePreserving)
     have hEs : NullMeasurableSet (E s) (arrayMeasure ν) :=
       hd_arr.nullMeasurable measurableSet_Iic
     exact ⟨aemeasurable_const.indicator₀ hEs, lintegral_indicator_one₀ hEs⟩
@@ -812,7 +764,7 @@ theorem imed_pullCount_le {α : Type*} [Finite α] [Nontrivial α]
     refine (lintegral_mono_ae h_ae).trans ?_
     have hsupm : AEMeasurable (fun ω : ProbSpace α ℝ ↦
         ⨆ s : ℕ, devWeight (mStar - δ) (s + 1) (fun l ↦ ω.2 l j)) (arrayMeasure ν) :=
-      hmeas_sup.comp_quasiMeasurePreserving hmp_j.quasiMeasurePreserving
+      hmeas_sup.comp_quasiMeasurePreserving (hmp j).quasiMeasurePreserving
     have hsum_m : AEMeasurable (fun ω : ProbSpace α ℝ ↦
         ∑ s ∈ Ico 1 T, (E s).indicator (fun _ ↦ (1 : ℝ≥0∞)) ω) (arrayMeasure ν) :=
       Finset.aemeasurable_fun_sum _ fun s hs ↦ (htermC_ind s hs).1
@@ -827,13 +779,19 @@ theorem imed_pullCount_le {α : Type*} [Finite α] [Nontrivial α]
     gcongr
     have hmi : ∫ x, id x ∂(ν i) < mStar := by rw [Bandits.gap] at hi; linarith
     exact sum_measure_dInf_le_le (hν i) hmi hm (sub_lt_self Kval (div_pos hδ h1m)) T
-  -- Convert back to `ℝ`
-  rw [htraj_eq]
+  -- Transfer back to `trajMeasure` and convert to `ℝ`
+  have hseq := IT.isAlgEnvSeq_trajMeasure alg (Environment.bandit ν)
+  have hlint_traj : ∫⁻ ω, (pullCount IT.action i T ω : ℝ≥0∞)
+      ∂(trajMeasure alg (Environment.bandit ν)) ≤
+      1 + devFunctional (ν j) (mStar - δ) + ENNReal.ofReal M_T +
+        ENNReal.ofReal (1 / (1 - Real.exp (-Λ))) := by
+    rwa [hseq.lintegral_pullCount_eq_arrayMeasure alg ν i T]
   have hrhs_ne : 1 + devFunctional (ν j) (mStar - δ) + ENNReal.ofReal M_T +
       ENNReal.ofReal (1 / (1 - Real.exp (-Λ))) ≠ ⊤ :=
     ENNReal.add_ne_top.2 ⟨ENNReal.add_ne_top.2 ⟨ENNReal.add_ne_top.2
       ⟨ENNReal.one_ne_top, hΓ_lt.ne⟩, ENNReal.ofReal_ne_top⟩, ENNReal.ofReal_ne_top⟩
-  refine (ENNReal.toReal_mono hrhs_ne hlint).trans_eq ?_
+  refine (LMLExplore.integral_pullCount_le_toReal hseq.measurable_action hlint_traj
+    hrhs_ne).trans_eq ?_
   rw [ENNReal.toReal_add (ENNReal.add_ne_top.2 ⟨ENNReal.add_ne_top.2
         ⟨ENNReal.one_ne_top, hΓ_lt.ne⟩, ENNReal.ofReal_ne_top⟩) ENNReal.ofReal_ne_top,
     ENNReal.toReal_add (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hΓ_lt.ne⟩)
