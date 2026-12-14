@@ -134,6 +134,7 @@ public import Incognita.P001.ScreenSurvivors
 public import Incognita.P001.Staircase
 public import Incognita.P001.TimeChange
 public import Incognita.P001.Translate
+public import Incognita.P001.TwoArmBatched
 public import Incognita.P001.TwoArmCertificate
 public import Incognita.P001.TwoArmLipschitz
 public import Incognita.P001.TwoArmLipschitzBatched
