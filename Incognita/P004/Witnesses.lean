@@ -34,6 +34,11 @@ LML's `argmax`, `isIMED_imed`).
   `lem:subopt`, `lem:class`, `lem:pa-assumptions`): the law `δ_0` at the level `1/2`, its dual
   maximiser `λ⋆ = 2`, and the coordinates of `ℕ → ℝ` under `Measure.infinitePi fun _ ↦ δ_0` as
   an i.i.d. sequence (P000's `Incognita.P000.iid_coord`).
+* the run lemmas (`lem:sup`, `lem:decomp`, `lem:termA`, `lem:termB`, `lem:termC`): `diracInst`,
+  `imed`, `δ = 1/10` and `T = 1`; `lem:explore`: `diracInst` with `a₁ = true` (mean `1/2`).
+* `prop:key` and `lem:moments`: `δ_0` at the level `-1` (with `γ = 2` and `γ₀ = 2`);
+  `lem:three-moments`: `P_{2, 1/10}` at the level `0`, whose negative part has an infinite third
+  moment (`lintegral_negPart_cube_paretoLowerLaw`); `lem:jump` and `lem:pairs`: one point.
 -/
 
 @[expose] public section
@@ -516,5 +521,166 @@ lemma goodpart_prod_le_satisfiable :
     simp
   · rw [show ({0}ᶜ : Finset (Fin 2)) = {1} from by decide]
     simp
+
+/-! ### The run lemmas of Appendix `sec:proof-main` and `lem:sup` -/
+
+/-- `lem:sup`(a): `diracInst ∈ 𝒮^Bool` and `imed`. -/
+lemma imed_count_index_le_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (alg : Algorithm Unit Bool ℝ), IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ semiBoundedLaws) ∧ IsIMED alg :=
+  ⟨diracInst, imed, inferInstance, diracInst_mem_semiBoundedLaws, isIMED_imed⟩
+
+/-- `lem:sup`(b): the data of (a). -/
+lemma imed_count_bestMean_le_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (alg : Algorithm Unit Bool ℝ), IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ semiBoundedLaws) ∧ IsIMED alg :=
+  imed_count_index_le_satisfiable
+
+/-- `lem:decomp`: the data of `lem:sup`(a) and `T = 1`. -/
+lemma imed_decomp_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (alg : Algorithm Unit Bool ℝ) (T : ℕ), IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ semiBoundedLaws) ∧ 1 ≤ T ∧ IsIMED alg :=
+  ⟨diracInst, imed, 1, inferInstance, diracInst_mem_semiBoundedLaws, le_rfl, isIMED_imed⟩
+
+/-- `lem:termA`: the data of `lem:decomp`. -/
+lemma imed_termA_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (alg : Algorithm Unit Bool ℝ) (T : ℕ), IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ semiBoundedLaws) ∧ 1 ≤ T ∧ IsIMED alg :=
+  imed_decomp_satisfiable
+
+/-- `lem:termC`: `diracInst`, its suboptimal arm `false` and `δ = 1/10`. -/
+lemma imed_termC_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (i : Bool) (δ : ℝ), IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ semiBoundedLaws) ∧ (⨆ a, ∫ x, id x ∂(ν a)) < 1 ∧
+      0 < gap ν i ∧ 0 < δ ∧
+      δ < (1 - ⨆ a, ∫ x, id x ∂(ν a)) *
+        (dInf semiBoundedLaws (ν i) (⨆ a, ∫ x, id x ∂(ν a))).toReal / 2 :=
+  ⟨diracInst, false, 1 / 10, inferInstance, diracInst_mem_semiBoundedLaws,
+    by rw [bestMean_diracInst]; norm_num, by rw [gap_diracInst_false]; norm_num, by norm_num,
+    one_tenth_lt_kinf_diracInst⟩
+
+/-- `lem:termB`: the data of `lem:termC`, `imed` and `T = 1`. -/
+lemma imed_termB_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (i : Bool) (δ : ℝ) (T : ℕ) (alg : Algorithm Unit Bool ℝ),
+      IsMarkovKernel ν ∧ ν ∈ productClass (fun _ : Bool ↦ semiBoundedLaws) ∧
+      (⨆ a, ∫ x, id x ∂(ν a)) < 1 ∧ 0 < gap ν i ∧ 0 < δ ∧
+      δ < (1 - ⨆ a, ∫ x, id x ∂(ν a)) *
+        (dInf semiBoundedLaws (ν i) (⨆ a, ∫ x, id x ∂(ν a))).toReal / 2 ∧
+      1 ≤ T ∧ IsIMED alg := by
+  obtain ⟨ν, i, δ, h⟩ := imed_termC_satisfiable
+  exact ⟨ν, i, δ, 1, imed, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2, le_rfl,
+    isIMED_imed⟩
+
+/-! ### `prop:key`, `lem:moments` and `lem:three-moments` -/
+
+/-- `δ_0 ∈ 𝒮_r` for every `r`, and its mean `0` is above the level `-1`. -/
+lemma dirac_zero_mem_moment (r : ℝ) : Measure.dirac (0 : ℝ) ∈ semiBoundedMomentLaws r :=
+  dirac_mem_semiBoundedMomentLaws (by norm_num) r
+
+lemma neg_one_lt_integral_id_dirac_zero : (-1 : ℝ) < ∫ x, id x ∂(Measure.dirac (0 : ℝ)) := by
+  simp
+
+/-- `prop:key`, finiteness: `δ_0 ∈ 𝒮_2` and `μ = -1`. -/
+lemma gamma_lt_top_satisfiable :
+    ∃ (P : Measure ℝ) (μ : ℝ), P ∈ semiBoundedMomentLaws 2 ∧ μ < ∫ x, id x ∂P :=
+  ⟨_, -1, dirac_zero_mem_moment 2, neg_one_lt_integral_id_dirac_zero⟩
+
+/-- `prop:key`, the explicit bound: `δ_0`, `μ = -1` and `γ = 2`, where
+`E[((1 - X)/2)^2] = 1/4 ≤ 1`; the constants are their defining expressions. -/
+lemma gamma_le_bound_satisfiable :
+    ∃ (P : Measure ℝ) (μ γ δ c v w y₁ β C₁ C₂ s₁ s₃ : ℝ) (k₀ : ℕ),
+      P ∈ semiBoundedMomentLaws 2 ∧ μ < ∫ x, id x ∂P ∧ 1 < γ ∧ γ ≤ 2 ∧
+      ∫⁻ x, ENNReal.ofReal ((1 - x) / (1 - μ)) ^ γ ∂P ≤ 1 ∧
+      δ = ∫ x, id x ∂P - μ ∧ c = 1 - μ ∧ v = ∫ x, (x - μ) ^ 2 ∂P ∧
+      w = ∫ x, max (μ - x) 0 ^ 2 ∂P ∧ y₁ = ∫ x, max (μ - x) 0 ∂P ∧
+      k₀ = ⌈4 * γ / (γ - 1)⌉₊ ∧ β = min 1 (δ / (4 * k₀)) ∧ C₁ = 1 / β + 2 * k₀ / δ ∧
+      C₂ = C₁ ^ 2 / 2 + ∑ k ∈ Finset.Ico 3 k₀, C₁ ^ k * y₁ ^ (k - 2) / k.factorial ∧
+      s₁ = max (c / β) (2 * Real.exp 1 * v / (δ * β)) ∧ s₃ = w / β ^ 2 := by
+  refine ⟨Measure.dirac 0, -1, 2, _, _, _, _, _, _, _, _, _, _, _, dirac_zero_mem_moment 2,
+    neg_one_lt_integral_id_dirac_zero, one_lt_two, le_rfl, ?_, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+    rfl, rfl, rfl, rfl⟩
+  rw [lintegral_dirac]
+  refine ENNReal.rpow_le_one ?_ (by norm_num)
+  rw [ENNReal.ofReal_le_one]
+  norm_num
+
+/-- `lem:moments`(a): the coordinates of `ℕ → ℝ`, i.i.d. of law `δ_0`, and `μ = -1`. -/
+lemma moments_exp_kinf_satisfiable :
+    ∃ (Pr : Measure (ℕ → ℝ)) (P : Measure ℝ) (X : ℕ → (ℕ → ℝ) → ℝ) (μ : ℝ),
+      IsProbabilityMeasure Pr ∧ P ∈ semiBoundedLaws ∧ μ < ∫ x, id x ∂P ∧
+      (∀ n, HasLaw (X n) P Pr) ∧ iIndepFun X Pr :=
+  ⟨_, _, _, -1, inferInstance, semiBoundedMomentLaws_subset 1 (dirac_zero_mem_moment 1),
+    neg_one_lt_integral_id_dirac_zero, (P000.iid_coord _).2, (P000.iid_coord _).1⟩
+
+/-- `lem:moments`(b): the data of (a) and `γ₀ = 2`. -/
+lemma moments_holder_satisfiable :
+    ∃ (Pr : Measure (ℕ → ℝ)) (P : Measure ℝ) (X : ℕ → (ℕ → ℝ) → ℝ) (μ γ₀ : ℝ),
+      IsProbabilityMeasure Pr ∧ P ∈ semiBoundedLaws ∧ μ < ∫ x, id x ∂P ∧
+      (∀ n, HasLaw (X n) P Pr) ∧ iIndepFun X Pr ∧ 1 < γ₀ ∧
+      Integrable (fun x ↦ |x| ^ γ₀) P :=
+  ⟨_, _, _, -1, 2, inferInstance, semiBoundedMomentLaws_subset 1 (dirac_zero_mem_moment 1),
+    neg_one_lt_integral_id_dirac_zero, (P000.iid_coord _).2, (P000.iid_coord _).1, one_lt_two,
+    (dirac_zero_mem_moment 2).2⟩
+
+/-- `P_{2, 1/10}` has an infinite third moment of its negative part: `E[(X⁻)³] = (1/10) E V³` with
+`V` of Pareto law of index `2`, and `V³` is not integrable. -/
+lemma lintegral_negPart_cube_paretoLowerLaw :
+    ∫⁻ x, ENNReal.ofReal (max (-x) 0) ^ 3 ∂(paretoLowerLaw 2 (1 / 10)) = ⊤ := by
+  have := isProbabilityMeasure_paretoMeasure one_pos (by norm_num : (0 : ℝ) < 2)
+  have hmeas : Measurable fun x : ℝ ↦ ENNReal.ofReal (max (-x) 0) ^ 3 :=
+    (ENNReal.measurable_ofReal.comp (measurable_neg.max measurable_const)).pow_const 3
+  have hnot : ¬ Integrable (fun v : ℝ ↦ v ^ (3 : ℝ)) (paretoMeasure 1 2) := by
+    rw [TauCeti.Probability.integrable_rpow_paretoMeasure_iff one_pos (by norm_num) 3]
+    norm_num
+  rw [paretoLowerLaw, lintegral_add_measure, lintegral_smul_measure, lintegral_smul_measure,
+    lintegral_map hmeas measurable_neg]
+  refine ENNReal.add_eq_top.2 (Or.inr (ENNReal.mul_eq_top.2 (Or.inl
+    ⟨(ENNReal.ofReal_pos.2 (by norm_num)).ne', ?_⟩)))
+  by_contra h
+  refine hnot ((lintegral_ofReal_ne_top_iff_integrable
+    (by fun_prop) ?_).1 ?_)
+  · filter_upwards [TauCeti.Probability.ae_paretoMeasure_mem_Ici 1 2] with v hv
+    exact Real.rpow_nonneg (by linarith) _
+  · refine ne_of_eq_of_ne (lintegral_congr_ae ?_) h
+    filter_upwards [TauCeti.Probability.ae_paretoMeasure_mem_Ici 1 2] with v hv
+    rw [neg_neg, max_eq_left (by linarith), ← ENNReal.ofReal_pow (by linarith)]
+    norm_cast
+
+/-- `lem:three-moments`: the coordinates of `ℕ → ℝ`, i.i.d. of law `P_{2, 1/10}` (mean `7/10`),
+and `μ = 0`. -/
+lemma three_moments_satisfiable :
+    ∃ (Pr : Measure (ℕ → ℝ)) (P : Measure ℝ) (X : ℕ → (ℕ → ℝ) → ℝ) (μ : ℝ),
+      IsProbabilityMeasure Pr ∧ P ∈ semiBoundedLaws ∧ μ < ∫ x, id x ∂P ∧
+      (∀ n, HasLaw (X n) P Pr) ∧ iIndepFun X Pr ∧
+      ∫⁻ x, ENNReal.ofReal (max (-x) 0) ^ 3 ∂P = ⊤ := by
+  have hP := paretoLowerLaw_mem_semiBoundedLaws (q := 2) (ϖ := 1 / 10) (by norm_num) (by norm_num)
+    (by norm_num)
+  have := hP.1
+  refine ⟨_, _, _, 0, inferInstance, hP, ?_, (P000.iid_coord _).2, (P000.iid_coord _).1,
+    lintegral_negPart_cube_paretoLowerLaw⟩
+  rw [integral_id_paretoLowerLaw (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
+
+/-! ### The lemmas of Appendix `sec:proofs-counter` -/
+
+/-- `lem:jump`: `s = 1` and `y = 0`. -/
+lemma jump_index_ge_satisfiable :
+    ∃ (s : ℕ) (x : ℕ → ℝ) (y : ℝ), 1 ≤ s ∧ (∀ l < s - 1, x l ≤ 1) ∧ 0 ≤ y :=
+  ⟨1, fun _ ↦ 0, 0, le_rfl, fun _ _ ↦ zero_le_one, le_rfl⟩
+
+/-- `lem:explore`: `diracInst = (δ_{1/2}, δ_0)` with `a₁ = true` (mean `1/2`), `a₂ = false`, and
+`imed`. -/
+lemma imed_explore_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (a₁ a₂ : Bool) (alg : Algorithm Unit Bool ℝ), a₁ ≠ a₂ ∧
+      (∀ a, a = a₁ ∨ a = a₂) ∧ IsMarkovKernel ν ∧ ν a₁ ∈ semiBoundedLaws ∧
+      0 < ∫ x, id x ∂(ν a₁) ∧ ∫ x, id x ∂(ν a₁) < 1 ∧ ν a₂ = Measure.dirac 0 ∧ IsIMED alg :=
+  ⟨diracInst, true, false, imed, by decide, bool_eq_true_or_false, inferInstance,
+    diracInst_mem_semiBoundedLaws true, by simp [diracInst_apply],
+    by simp only [diracInst_apply, ↓reduceIte, integral_dirac, id]; norm_num, rfl, isIMED_imed⟩
+
+/-- `lem:pairs`: `n = 1` and `u = 0`. -/
+lemma max_ge_sum_sub_pairs_satisfiable :
+    ∃ (n : ℕ) (u : Fin n → ℝ), 1 ≤ n ∧ ∀ k, 0 ≤ u k :=
+  ⟨1, fun _ ↦ 0, le_rfl, fun _ ↦ le_rfl⟩
 
 end Incognita.P004
