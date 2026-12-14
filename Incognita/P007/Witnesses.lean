@@ -6,6 +6,7 @@ Authors: Incognita contributors
 module
 
 public import Incognita.StochasticBandits.GravesLai
+public import Incognita.StochasticBandits.Models
 public import Incognita.StochasticBandits.UCB
 public import LMLExplore.Bandits.AsymptoticOptimality
 
@@ -29,6 +30,8 @@ Bernoulli instance `exampleInst = (Ber(7/10), Ber(1/2))` (arm `true` is the uniq
   instance, with the suboptimal arm `false`.
 * `prop:ucb`: the learner `hoeffdingUCB` (`UCB` with the tie rule of LML's `argmax`,
   `isHoeffdingUCB_hoeffdingUCB`), and for the finite-time bound the instance `exampleInst`.
+* Area-1 lemmas (`lem:gl-reduction`, Section 5, Appendix C): `exampleInst`, `unitLaws`,
+  `semiBoundedLaws`, `δ_0`, `δ_1`, `𝒩(0, 1)`, and elementary parameter values.
 -/
 
 @[expose] public section
@@ -221,5 +224,124 @@ lemma ucb_isConsistent_satisfiable : ∃ alg : Algorithm Unit Bool ℝ, IsHoeffd
 lemma ucb_isUniformlyFastConvergent_satisfiable :
     ∃ alg : Algorithm Unit Bool ℝ, IsHoeffdingUCB alg :=
   exists_isHoeffdingUCB
+
+/-! ### Area-1 lemmas (`lem:gl-reduction`, Section 5, Appendix C) -/
+
+/-- `lem:gl-reduction`: the unstructured class of laws on `[0, 1]` and `exampleInst`. -/
+lemma gravesLai_reduction_satisfiable :
+    ∃ (E : Set (Kernel Bool ℝ)) (ν : Kernel Bool ℝ) (aStar : Bool),
+      (∀ ν' ∈ E, ∀ a, IsProbabilityMeasure (ν' a) ∧ Integrable id (ν' a)) ∧
+      (∀ a, IsProbabilityMeasure (ν a) ∧ Integrable id (ν a)) ∧
+      (∀ a ≠ aStar, 0 < gap ν a) :=
+  ⟨productClass fun _ ↦ unitLaws, exampleInst, true,
+    fun _ hν' a ↦ unitLaws_subset_finiteMean _ (hν' a), bernoulliBandit_bool_mem _,
+    exampleInst_unique⟩
+
+/-- `lem:mix`: `δ_0`, `x = 1`, `η = 1 / 2`. -/
+lemma mix_dirac_satisfiable :
+    ∃ (P : Measure ℝ) (_ : ℝ) (η : ℝ),
+      IsProbabilityMeasure P ∧ 0 ≤ η ∧ η < 1 ∧ Integrable id P :=
+  ⟨Measure.dirac 0, 1, 1 / 2, inferInstance, by norm_num, by norm_num, integrable_dirac (by simp)⟩
+
+/-- `lem:kl`: `p = 1 / 2`. -/
+lemma klBer_basic_satisfiable : ∃ p : ℝ, 0 ≤ p ∧ p < 1 :=
+  ⟨1 / 2, by norm_num, by norm_num⟩
+
+/-- `lem:kinf-basic`(i): `unitLaws`, `δ_0`, `0 ≤ 1`. -/
+lemma kinf_mono_satisfiable :
+    ∃ (D : Set (Measure ℝ)) (P : Measure ℝ) (μ μ' : ℝ),
+      (∀ Q ∈ D, IsProbabilityMeasure Q ∧ Integrable id Q) ∧ IsProbabilityMeasure P ∧ μ ≤ μ' :=
+  ⟨unitLaws, Measure.dirac 0, 0, 1, unitLaws_subset_finiteMean, inferInstance, zero_le_one⟩
+
+/-- `lem:kinf-basic`(ii): `unitLaws ⊆ semiBoundedLaws`, `δ_0`, `μ = 1 / 2`. -/
+lemma kinf_anti_satisfiable :
+    ∃ (D D' : Set (Measure ℝ)) (P : Measure ℝ) (_ : ℝ),
+      (∀ Q ∈ D, IsProbabilityMeasure Q ∧ Integrable id Q) ∧
+      (∀ Q ∈ D', IsProbabilityMeasure Q ∧ Integrable id Q) ∧
+      D ⊆ D' ∧ IsProbabilityMeasure P :=
+  ⟨unitLaws, semiBoundedLaws, Measure.dirac 0, 1 / 2, unitLaws_subset_finiteMean,
+    fun _ hQ ↦ ⟨hQ.1, hQ.2.2⟩, unitLaws_subset_semiBoundedLaws, inferInstance⟩
+
+/-- `lem:kinf-basic`(iii): `unitLaws`, `δ_0`, `μ = 1`. -/
+lemma kinf_eq_top_satisfiable :
+    ∃ (D : Set (Measure ℝ)) (P : Measure ℝ) (μ : ℝ),
+      (∀ Q ∈ D, IsProbabilityMeasure Q ∧ Integrable id Q) ∧ IsProbabilityMeasure P ∧
+      ∀ Q ∈ D, ∫ x, id x ∂Q ≤ μ :=
+  ⟨unitLaws, Measure.dirac 0, 1, unitLaws_subset_finiteMean, inferInstance,
+    fun _ hQ ↦ (integral_id_mem_Icc_of_mem_unitLaws hQ).2⟩
+
+/-- `lem:kinf-basic`(iv): `unitLaws`, `δ_1`, `μ = 0`. -/
+lemma kinf_eq_zero_satisfiable :
+    ∃ (D : Set (Measure ℝ)) (P : Measure ℝ) (μ : ℝ),
+      (∀ Q ∈ D, IsProbabilityMeasure Q ∧ Integrable id Q) ∧ IsProbabilityMeasure P ∧
+      P ∈ D ∧ μ < ∫ x, id x ∂P :=
+  ⟨unitLaws, Measure.dirac 1, 0, unitLaws_subset_finiteMean, inferInstance,
+    dirac_mem_unitLaws ⟨zero_le_one, le_rfl⟩, by simp⟩
+
+/-- `lem:kinf-unit`(i), first claim: `δ_0 ∈ unitLaws`, `0 < 1 / 2 < 1`. -/
+lemma kinf_unit_pos_lt_top_satisfiable :
+    ∃ (P : Measure ℝ) (μ : ℝ), P ∈ unitLaws ∧ ∫ x, id x ∂P < μ ∧ μ < 1 :=
+  ⟨Measure.dirac 0, 1 / 2, dirac_mem_unitLaws ⟨le_rfl, zero_le_one⟩, by simp, by norm_num⟩
+
+/-- `lem:kinf-unit`(i), second claim: `δ_0 ∈ unitLaws`, `m(δ_0) < 1`. -/
+lemma kinf_unit_mean_satisfiable : ∃ P : Measure ℝ, P ∈ unitLaws ∧ ∫ x, id x ∂P < 1 :=
+  ⟨Measure.dirac 0, dirac_mem_unitLaws ⟨le_rfl, zero_le_one⟩, by simp⟩
+
+/-- `lem:kinf-unit`(ii): `p = 1 / 2`, `μ = 7 / 10`. -/
+lemma kinf_bernoulli_satisfiable : ∃ (p : I) (μ : ℝ), (p : ℝ) ≤ μ ∧ μ < 1 :=
+  ⟨pFive, 7 / 10, by simp [pFive]; norm_num, by norm_num⟩
+
+/-- `lem:kinf-p1`: `δ_0 ∈ 𝒫_1`, `μ = 1`. -/
+lemma kinf_finiteMean_satisfiable :
+    ∃ (P : Measure ℝ) (_ : ℝ), IsProbabilityMeasure P ∧ Integrable id P :=
+  ⟨Measure.dirac 0, 1, inferInstance, integrable_dirac (by simp)⟩
+
+/-- `lem:kinf-gauss`: `μ₀ = 0`, `v = 1`, `μ = 1`. -/
+lemma kinf_gaussian_satisfiable : ∃ (μ₀ : ℝ) (v : NNReal) (μ : ℝ), 0 < v ∧ μ₀ ≤ μ :=
+  ⟨0, 1, 1, one_pos, zero_le_one⟩
+
+/-- `lem:semi`(i): `δ_0 ∈ 𝒮`, `μ = 1 / 2` (satisfies `m(P) ≤ μ < 1` as well). -/
+lemma kinf_semiBounded_satisfiable :
+    ∃ (P : Measure ℝ) (μ : ℝ), P ∈ semiBoundedLaws ∧ ∫ x, id x ∂P ≤ μ ∧ μ < 1 :=
+  ⟨Measure.dirac 0, 1 / 2, dirac_mem_semiBoundedLaws zero_le_one, by simp, by norm_num⟩
+
+/-- `lem:semi`(ii): `exampleInst ∈ 𝒮^Bool`. -/
+lemma semiBounded_bestMean_lt_one_iff_satisfiable :
+    ∃ ν : Kernel Bool ℝ, ν ∈ productClass fun _ : Bool ↦ semiBoundedLaws :=
+  ⟨exampleInst, fun a ↦ unitLaws_subset_semiBoundedLaws (bernoulliBandit_mem_productClass _ a)⟩
+
+/-- `lem:semi`(iii): `δ_0 ∈ unitLaws`, `μ = 1 / 2`. -/
+lemma kinf_semiBounded_le_unit_satisfiable : ∃ (P : Measure ℝ) (_ : ℝ), P ∈ unitLaws :=
+  ⟨Measure.dirac 0, 1 / 2, dirac_mem_unitLaws ⟨le_rfl, zero_le_one⟩⟩
+
+/-- `lem:semi`(iv): `ε = 1`, `B = 1`. -/
+lemma momentLaws_basic_satisfiable : ∃ ε B : ℝ, 0 < ε ∧ 0 < B :=
+  ⟨1, 1, one_pos, one_pos⟩
+
+/-- `lem:kurt`(i): `𝒩(0, 1)` has a finite fourth moment and positive variance. -/
+lemma kurtosis_ge_one_satisfiable :
+    ∃ P : Measure ℝ, IsProbabilityMeasure P ∧ Integrable (fun x ↦ x ^ 4) P ∧
+      0 < variance id P := by
+  refine ⟨gaussianReal 0 1, inferInstance, ?_, ?_⟩
+  · have h := (memLp_id_gaussianReal (μ := 0) (v := 1) 4).integrable_norm_pow (by norm_num)
+    refine h.congr (Filter.Eventually.of_forall fun x ↦ ?_)
+    simpa [Real.norm_eq_abs] using Even.pow_abs (by decide : Even 4) x
+  · rw [variance_id_gaussianReal]
+    norm_num
+
+/-- `lem:kurt`(ii): `κ = 3`, `c = 1`, `b = 2`, `P = 𝒩(0, 1)`. -/
+lemma kurtosis_affine_satisfiable :
+    ∃ (κ _ b : ℝ) (P : Measure ℝ), 1 < κ ∧ 0 < b ∧ IsProbabilityMeasure P ∧
+      Integrable (fun x ↦ x ^ 4) P ∧ 0 < variance id P := by
+  obtain ⟨P, hP, h4, hv⟩ := kurtosis_ge_one_satisfiable
+  exact ⟨3, 1, 2, P, by norm_num, by norm_num, hP, h4, hv⟩
+
+/-- `lem:kurt`(iii): `κ = 3`. -/
+lemma kurtosisLaws_witnesses_satisfiable : ∃ κ : ℝ, 1 < κ :=
+  ⟨3, by norm_num⟩
+
+/-- `lem:kurt`(iv): `κ = 3`. -/
+lemma kurtosisLaws_exclusions_satisfiable : ∃ κ : ℝ, 1 < κ :=
+  ⟨3, by norm_num⟩
 
 end Incognita.P007

@@ -16,16 +16,16 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:ufc | definition | Incognita.StochasticBandits.IsUniformlyFastConvergent, Incognita.StochasticBandits.IsUniformlySuperFastConvergent | new (`Incognita/StochasticBandits/UCB.lean`) |
 | def:smarter | definition | Incognita.StochasticBandits.IsSmarterThanUniform | new (`Incognita/StochasticBandits/LearnerClasses.lean`) |
 | def:gl | definition | Incognita.StochasticBandits.alt, Incognita.StochasticBandits.gravesLai | new; `alt E ν` is defined for every `ν` (no optimal arm of `ν` optimal in `ν'`) and equals the paper's $\mathrm{Alt}(\nu;\mathcal E)$ under a unique optimal arm (`mem_alt_iff_of_unique`); `gravesLai E ν` in `ℝ≥0∞` |
-| lem:gl-reduction | lemma | (to be frozen) | $\mathrm{Alt}_0$ and the reduced problem written inline (no new definition); the Lean proofs of thm:main and prop:gl-zero work with the weights in `[0, ∞]^α` directly, with the weight `∞` on `a⋆` (formalisation.tex, flem:top-cost, flem:top-constraint) |
+| lem:gl-reduction | frozen | Incognita.Statements.P007.gravesLai_reduction | $\mathrm{Alt}_0$ and the reduced problem written inline (`w : α → NNReal` summed over `Finset.univ.erase aStar`, no new definition); the Lean proofs of thm:main and prop:gl-zero work with the weights in `[0, ∞]^α` directly, with the weight `∞` on `a⋆` (formalisation.tex, flem:top-cost, flem:top-constraint) |
 | thm:main | frozen | Incognita.Statements.P007.gravesLai_productClass | proof: Incognita.P007.gravesLai_productClass |
 | prop:gl-zero | frozen | Incognita.Statements.P007.gravesLai_eq_zero_of_identifies | proof: Incognita.P007.gravesLai_eq_zero_of_identifies |
 | cor:lower | frozen | Incognita.Statements.P007.lower_bound_gravesLai | proof: Incognita.P007.lower_bound_gravesLai; route: thm:main and LMLExplore's `eventually_mul_log_le_integral_regret_of_isConsistent` |
-| lem:kinf-basic | lemma | (to be frozen) | (ii) is `Incognita.BatchedBandits.dInf_anti` (already in the library) |
-| lem:kinf-unit | lemma | (to be frozen) | the value on $\mathcal B$ is LMLExplore's `dInf_range_bernoulliMeasure`; on $\mathcal P[0,1]$, P006's `kinf_bernoulli` |
-| lem:kinf-p1 | lemma | (to be frozen) | |
-| lem:kinf-gauss | lemma | (to be frozen) | uses `gaussianLaws` |
-| lem:semi | lemma | (to be frozen) | uses `semiBoundedLaws`, `momentLaws`; (iv) in part: `dirac_zero_mem_momentLaws`, `dirac_not_mem_momentLaws` |
-| lem:kurt | lemma | (to be frozen) | uses `kurtosis`, `kurtosisLaws`; (iv) for $\delta_x$: `dirac_not_mem_kurtosisLaws` |
+| lem:kinf-basic | frozen | Incognita.Statements.P007.kinf_mono, Incognita.Statements.P007.kinf_anti, Incognita.Statements.P007.kinf_eq_top, Incognita.Statements.P007.kinf_eq_zero | items (i)–(iv); (ii) is LMLExplore's `dInf_anti` |
+| lem:kinf-unit | frozen | Incognita.Statements.P007.kinf_unit_pos_lt_top, Incognita.Statements.P007.kinf_unit_mean, Incognita.Statements.P007.kinf_bernoulli | items (i) (two claims) and (ii); the value on $\mathcal B$ is LMLExplore's `dInf_range_bernoulliMeasure`; on $\mathcal P[0,1]$, P006's `kinf_bernoulli` |
+| lem:kinf-p1 | frozen | Incognita.Statements.P007.kinf_finiteMean | $\mathcal P_1$ written inline |
+| lem:kinf-gauss | frozen | Incognita.Statements.P007.kinf_gaussian | uses `gaussianLaws` |
+| lem:semi | frozen | Incognita.Statements.P007.kinf_semiBounded, Incognita.Statements.P007.semiBounded_bestMean_lt_one_iff, Incognita.Statements.P007.kinf_semiBounded_le_unit, Incognita.Statements.P007.momentLaws_basic | items (i)–(iv); uses `semiBoundedLaws`, `momentLaws`; (iv) in part: `dirac_zero_mem_momentLaws`, `dirac_not_mem_momentLaws` |
+| lem:kurt | frozen | Incognita.Statements.P007.kurtosis_ge_one, Incognita.Statements.P007.kurtosis_affine, Incognita.Statements.P007.kurtosisLaws_witnesses, Incognita.Statements.P007.kurtosisLaws_exclusions | items (i)–(iv); uses `kurtosis`, `kurtosisLaws`; (iv) for $\delta_x$: `dirac_not_mem_kurtosisLaws` |
 | lem:classes | lemma | (to be frozen) | the library lemmas `Incognita.StochasticBandits.IsUniformlySuperFastConvergent.isConsistent` and `.isUniformlyFastConvergent` are (iv), the two parts used by prop:ucb; (i) for consistency is LMLExplore's `IsConsistent.mono`, for uniform fast convergence it is immediate (`Incognita.P007.ucb_isUniformlyFastConvergent`, with `Incognita.P007.productClass_bernoulli_subset`) |
 | lem:stack | lemma | (to be frozen) | the enlarged run is LML's `rewardByCount` and `stepsUntil` (`FiniteActions.lean`, `RewardByCountMeasure.lean`); the proofs of prop:ucb and prop:ucb-tails use LML's `prob_exists_pullCount_eq_and_sumRewards_mem_le` (the array model of `RewardByCountMeasure.lean` and `Concentration.lean`) instead of the enlarged run |
 | def:ucb | definition | Incognita.StochasticBandits.hoeffdingIndex, Incognita.StochasticBandits.IsHoeffdingUCB, Incognita.StochasticBandits.hoeffdingUCB | new; "UCB with some tie rule" is `IsHoeffdingUCB alg` (every policy kernel concentrated on the argmax of the index (`eq:ucb`)); `hoeffdingUCB` is the instance with LML's `argmax` tie rule |
@@ -51,8 +51,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:family | lemma | (to be frozen) | the checks `*Family_const_iff` of `LearnerClasses.lean` are its eight cases |
 | cite:INC-P006-prop:kinf | cited | Incognita.Statements.P006.kinf_eq_top_of_one_le, Incognita.Statements.P006.kinf_eq_zero_of_lt_mean, Incognita.Statements.P006.kinf_bounds, Incognita.Statements.P006.kinf_bernoulli, Incognita.Statements.P006.kinf_bounds_of_gap_pos | the frozen statements of P006, items (i)–(v) |
 | cite:GMS19-thm1 | cited | LMLExplore.Bandits.eventually_mul_log_le_integral_pullCount_of_isConsistent | reused, in the consistent (not uniformly fast convergent) form, which is what cor:lower uses |
-| lem:mix | lemma | (to be frozen) | P006's `klDiv_le_ofReal_neg_log_smul_add_smul` is the mixture bound |
-| lem:kl | lemma | (to be frozen) | |
+| lem:mix | frozen | Incognita.Statements.P007.mix_dirac | P006's `klDiv_le_ofReal_neg_log_smul_add_smul` is the mixture bound |
+| lem:kl | frozen | Incognita.Statements.P007.klBer_basic | |
 | lem:ucb-basic | lemma | (to be frozen) | the forms used by the proof of prop:ucb: `Incognita.P007.ae_hoeffdingIndex_le_action`, `Incognita.P007.prob_underestimate_le`: (a) and (b); (b) is proved in the form `P(E_t) ≤ t / (t + 1)⁴` (LML's union bound over the counts `prob_exists_empMean_sub_le_neg_sqrt_le`), which implies the paper's `(t + 1)⁻³` |
 | lem:ucb-decomp | lemma | (to be frozen) | the forms used by the proof of prop:ucb: `Incognita.P007.pullCount_le_add_sum_indicator`: pointwise, along a run whose actions maximise the index; the term `B` is `∑_{s ∈ [u, T)} 1(B_s)`, `B_s` the event that at some round `a` has `s` samples whose sum exceeds `s m_a + s Δ / 2` (no enlarged run) |
 | lem:ucb-terms | lemma | (to be frozen) | the forms used by the proof of prop:ucb: `Incognita.P007.prob_underestimate_le`, `Incognita.P007.sum_Ico_div_pow_four_le`, `Incognita.P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le`, `Incognita.P007.sum_Ico_exp_le`: `E[A] ≤ 1/4` by telescoping (`∑_{t ≥ 1} t / (t + 1)⁴ ≤ 1/4`) and `E[B] ≤ 2 / Δ²`; assembled in `Incognita.P007.ucb_pullCount_le` |
@@ -126,6 +126,31 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
   `IsUniformlySuperFastConvergent alg E C` quantify over the Markov kernels of `E`, the arms with
   `0 < gap ν a`, and `p ∈ (0, 1]` (resp. `T ≥ 2`), as in Definition `def:ufc`; expectations are
   integrals of `pullCount IT.action a T` under `trajMeasure`.
+- **Area-1 lemmas (`lem:gl-reduction`, Section 5, Appendix C).** No new definitions are needed.
+  - `lem:gl-reduction`: `Alt₀(ν; E)` is written inline as `ν' ∈ alt E ν` with `ν' aStar = ν aStar`,
+    and finite nonnegative weights on `α \ {a⋆}` are written as `w : α → ℝ≥0` with sums over
+    `Finset.univ.erase aStar` (the coordinate `w aStar` appears nowhere, so the infimum is
+    identical to that over `{a // a ≠ aStar} → ℝ≥0`).
+  - `lem:mix`: `(1 - η) P + η δ_x` is `ENNReal.ofReal (1 - η) • P + ENNReal.ofReal η • Measure.dirac x`,
+    with `η ∈ [0, 1)`.
+  - `lem:kl`: `kl(p, q)` is LMLExplore's `klBer p q` in `ℝ≥0∞`; finiteness on `[p, 1)` is
+    `klBer p q ≠ ⊤`, and continuity/monotonicity on `[p, 1)` are in `ℝ≥0∞` (equivalent to real
+    continuity/monotonicity on the finite values).
+  - `lem:kinf-basic` and `lem:kinf-unit`: split by item (`kinf_mono`, `kinf_anti`, `kinf_eq_top`,
+    `kinf_eq_zero`; `kinf_unit_pos_lt_top`, `kinf_unit_mean`, `kinf_bernoulli`) so each frozen
+    statement carries only the hypotheses its item uses.
+  - `lem:kinf-p1`: `𝒫_1` is written inline as `{Q : Measure ℝ | IsProbabilityMeasure Q ∧ Integrable id Q}`.
+  - `lem:kinf-gauss`: variance `v : NNReal` with `0 < v`, `𝒩(μ₀, v)` is Mathlib's
+    `gaussianReal μ₀ v`, matching `gaussianLaws`.
+  - `lem:semi`: split by item (`kinf_semiBounded`, `semiBounded_bestMean_lt_one_iff`,
+    `kinf_semiBounded_le_unit`, `momentLaws_basic`). In (ii), `m⋆` is `⨆ a, ∫ x, id x ∂(ν a)`.
+    In (iv), `Q ∈ 𝒫_1` is `IsProbabilityMeasure Q ∧ Integrable id Q`, so the Bochner integral
+    `∫ x, |x| ∂Q` is genuine.
+  - `lem:kurt`: split by item (`kurtosis_ge_one`, `kurtosis_affine`, `kurtosisLaws_witnesses`,
+    `kurtosisLaws_exclusions`). In (i), the unused global `κ > 1` is omitted. In (iii), `Ber(1/2)`
+    uses `Set.projIcc 0 1 zero_le_one (1 / 2)` as the `unitInterval` parameter, avoiding tactic
+    proof terms in the frozen type, and `𝒩(μ₀, v)` quantifies over `μ₀ : ℝ` and `v : NNReal` with
+    `0 < v` (Definition `def:models`).
 
 ## Back-translations
 
@@ -241,12 +266,173 @@ of positive gap and every `T ≥ 2`, the probability under the run that
 Differences with the paper's node: the "Hence" sentence (membership in the classes of Definition
 `def:tails`) is not frozen, since those classes are not defined in this pull request.
 
+### Incognita.Statements.P007.gravesLai_reduction (lem:gl-reduction)
+
+Read from the Lean: for a finite type `α` with at least two elements, decidable equality and a
+measurable space, a set `E` of kernels whose laws are probability measures with finite mean, a
+kernel `ν` with the same property and a unique optimal arm `aStar` (`∀ a ≠ aStar, 0 < gap ν a`),
+`gravesLai E ν` equals the infimum over `w : α → ℝ≥0` such that
+`1 ≤ ∑_{a ≠ aStar} (w a : ℝ≥0∞) * klDiv (ν a) (ν' a)` for every `ν' ∈ alt E ν` with
+`ν' aStar = ν aStar`, of `∑_{a ≠ aStar} (w a : ℝ≥0∞) * ofReal (gap ν a)`.
+
+Differences with the paper's node: `w ∈ [0, ∞)^{α \ {a⋆}}` is written as `w : α → ℝ≥0` summed over
+`Finset.univ.erase aStar`, which yields the identical infimum because `w aStar` never appears.
+
+### Incognita.Statements.P007.mix_dirac (lem:mix)
+
+Read from the Lean: for a probability measure `P` on `ℝ`, a real `x` and `η ∈ [0, 1)`, the mixture
+`Q := ofReal (1 - η) • P + ofReal η • dirac x` is a probability measure with
+`klDiv P Q ≤ ofReal (log (1 / (1 - η)))`; and if `id` is `P`-integrable, then `id` is
+`Q`-integrable with `∫ y, id y ∂Q = (1 - η) * ∫ y, id y ∂P + η * x`.
+
+Differences with the paper's node: none; `IsProbabilityMeasure Q` is made explicit in the
+conclusion.
+
+### Incognita.Statements.P007.klBer_basic (lem:kl)
+
+Read from the Lean: for `p ∈ [0, 1)`, `LMLExplore.klBer p` is finite (`≠ ⊤`), continuous and
+monotone on `[p, 1)`, vanishes at `p`, and is strictly positive on `(p, 1]`.
+
+Differences with the paper's node: continuity and monotonicity are in `ℝ≥0∞`, agreeing with real
+continuity and monotonicity on the finite values of `[p, 1)`.
+
+### Incognita.Statements.P007.kinf_mono (lem:kinf-basic(i))
+
+Read from the Lean: for a set `D` of probability measures on `ℝ` with finite mean, a probability
+measure `P` on `ℝ` and reals `μ ≤ μ'`, `dInf D P μ ≤ dInf D P μ'`.
+
+Differences with the paper's node: the unused second model `D'` of the preamble is omitted.
+
+### Incognita.Statements.P007.kinf_anti (lem:kinf-basic(ii))
+
+Read from the Lean: for sets `D ⊆ D'` of probability measures on `ℝ` with finite mean, a
+probability measure `P` on `ℝ` and `μ ∈ ℝ`, `dInf D' P μ ≤ dInf D P μ`.
+
+Differences with the paper's node: the unused `μ'` of the preamble is omitted.
+
+### Incognita.Statements.P007.kinf_eq_top (lem:kinf-basic(iii))
+
+Read from the Lean: for a set `D` of probability measures on `ℝ` with finite mean, a probability
+measure `P` on `ℝ` and `μ ∈ ℝ` such that every `Q ∈ D` has `∫ x, id x ∂Q ≤ μ`, `dInf D P μ = ⊤`.
+
+Differences with the paper's node: the unused `D'` and `μ'` of the preamble are omitted.
+
+### Incognita.Statements.P007.kinf_eq_zero (lem:kinf-basic(iv))
+
+Read from the Lean: for a set `D` of probability measures on `ℝ` with finite mean, a probability
+measure `P ∈ D` and `μ < ∫ x, id x ∂P`, `dInf D P μ = 0`.
+
+Differences with the paper's node: the unused `D'` and `μ'` of the preamble are omitted.
+
+### Incognita.Statements.P007.kinf_unit_pos_lt_top (lem:kinf-unit(i), first claim)
+
+Read from the Lean: for `P ∈ unitLaws` and `∫ x, id x ∂P < μ < 1`,
+`0 < dInf unitLaws P μ` and `dInf unitLaws P μ < ⊤`.
+
+Differences with the paper's node: none.
+
+### Incognita.Statements.P007.kinf_unit_mean (lem:kinf-unit(i), second claim)
+
+Read from the Lean: for `P ∈ unitLaws` with `∫ x, id x ∂P < 1`,
+`dInf unitLaws P (∫ x, id x ∂P) = 0`.
+
+Differences with the paper's node: the unused `μ` of the preamble is omitted.
+
+### Incognita.Statements.P007.kinf_bernoulli (lem:kinf-unit(ii))
+
+Read from the Lean: for `p : unitInterval` and `μ ∈ ℝ` with `(p : ℝ) ≤ μ < 1`, both
+`dInf unitLaws (bernoulliMeasure 1 0 p) μ` and
+`dInf (Set.range fun q : unitInterval ↦ bernoulliMeasure 1 0 q) (bernoulliMeasure 1 0 p) μ` equal
+`klBer p μ`.
+
+Differences with the paper's node: none (`Ber(p)` is automatically in `unitLaws`).
+
+### Incognita.Statements.P007.kinf_finiteMean (lem:kinf-p1)
+
+Read from the Lean: for every probability measure `P` on `ℝ` with `Integrable id P` and every
+`μ ∈ ℝ`, `dInf {Q | IsProbabilityMeasure Q ∧ Integrable id Q} P μ = 0`.
+
+Differences with the paper's node: none.
+
+### Incognita.Statements.P007.kinf_gaussian (lem:kinf-gauss)
+
+Read from the Lean: for every `μ₀ : ℝ`, `v : NNReal` with `0 < v`, and `μ ≥ μ₀`,
+`dInf gaussianLaws (gaussianReal μ₀ v) μ = ofReal (1 / 2 * log (1 + (μ - μ₀)^2 / v))`.
+
+Differences with the paper's node: none (`v : NNReal` with `0 < v` is the paper's `v > 0`).
+
+### Incognita.Statements.P007.kinf_semiBounded (lem:semi(i))
+
+Read from the Lean: for `P ∈ semiBoundedLaws` and `μ : ℝ`, `dInf semiBoundedLaws P μ = ⊤ ↔ 1 ≤ μ`;
+and if `∫ x, id x ∂P ≤ μ` and `μ < 1`, then
+`dInf semiBoundedLaws P μ ≤ ofReal (log ((1 - ∫ x, id x ∂P) / (1 - μ)))`.
+
+Differences with the paper's node: the unused `ε` and `B` of the preamble are omitted.
+
+### Incognita.Statements.P007.semiBounded_bestMean_lt_one_iff (lem:semi(ii))
+
+Read from the Lean: for a finite type `α` with at least two elements and a measurable space, and a
+kernel `ν` with `ν a ∈ semiBoundedLaws` for every `a`, `(⨆ a, ∫ x, id x ∂(ν a)) < 1` if and only
+if `ν a ≠ dirac 1` for every `a`.
+
+Differences with the paper's node: the unused `P`, `μ`, `ε` and `B` of the preamble are omitted.
+
+### Incognita.Statements.P007.kinf_semiBounded_le_unit (lem:semi(iii))
+
+Read from the Lean: for `P ∈ unitLaws` and `μ : ℝ`,
+`dInf semiBoundedLaws P μ ≤ dInf unitLaws P μ`.
+
+Differences with the paper's node: the unused `ε` and `B` of the preamble are omitted.
+
+### Incognita.Statements.P007.momentLaws_basic (lem:semi(iv))
+
+Read from the Lean: for `ε > 0` and `B > 0`, every `Q ∈ momentLaws ε B` is a probability measure
+with `Integrable id Q` and `∫ x, |x| ∂Q ≤ B ^ (1 / (1 + ε))`; `dirac 0 ∈ momentLaws ε B`; and for
+every `x` with `B < |x| ^ (1 + ε)`, `dirac x ∉ momentLaws ε B`.
+
+Differences with the paper's node: the unused `P` and `μ` of the preamble are omitted.
+
+### Incognita.Statements.P007.kurtosis_ge_one (lem:kurt(i))
+
+Read from the Lean: for every probability measure `P` on `ℝ` with `Integrable (fun x ↦ x ^ 4) P`
+and `0 < variance id P`, `1 ≤ kurtosis P`.
+
+Differences with the paper's node: the unused `κ > 1` of the preamble is omitted.
+
+### Incognita.Statements.P007.kurtosis_affine (lem:kurt(ii))
+
+Read from the Lean: for `κ > 1`, `c : ℝ`, `b > 0`, a probability measure `P` on `ℝ`, and
+`φ x := c + b * x`: if `Integrable (fun x ↦ x ^ 4) P` and `0 < variance id P`, then
+`kurtosis (P.map φ) = kurtosis P`; `P.map φ ∈ kurtosisLaws κ ↔ P ∈ kurtosisLaws κ`; and for every
+`μ : ℝ`, `dInf (kurtosisLaws κ) (P.map φ) (φ μ) = dInf (kurtosisLaws κ) P μ`.
+
+Differences with the paper's node: none.
+
+### Incognita.Statements.P007.kurtosisLaws_witnesses (lem:kurt(iii))
+
+Read from the Lean: for `κ > 1`, `bernoulliMeasure 1 0 (Set.projIcc 0 1 zero_le_one (1 / 2))` lies
+in `kurtosisLaws κ`, and for every `μ₀ : ℝ` and `v : NNReal` with `0 < v`,
+`gaussianReal μ₀ v ∈ kurtosisLaws κ ↔ 3 ≤ κ`.
+
+Differences with the paper's node: none (`Set.projIcc 0 1 zero_le_one (1 / 2)` is the `unitInterval`
+parameter `1 / 2`, avoiding tactic proofs in the type).
+
+### Incognita.Statements.P007.kurtosisLaws_exclusions (lem:kurt(iv))
+
+Read from the Lean: for `κ > 1`, `dirac x ∉ kurtosisLaws κ` for every `x : ℝ`, and
+`bernoulliMeasure 1 0 p ∉ kurtosisLaws κ` for every `p : unitInterval` with `0 < p < 1` and
+`p (1 - p) < 1 / (κ + 3)`.
+
+Differences with the paper's node: none.
+
 ## Open problems
 
-- **Not frozen yet** (owner, 2026-12-01: every result is frozen): the seventeen lemmas marked
-  "(to be frozen)" in the table. Their definitions are all in the library now (the pull request
-  of the models and classes of learners); the statements pull requests that follow freeze them.
-  The remaining parts of `lem:constant` (items (i)–(ii), $\pi^{\mathrm u}$, `γ`-consistency for
-  `γ > 0`, `def:smarter`) and the "Hence" sentence of `prop:ucb-tails` (`def:tails`) are definable
-  now as well and belong to the area-2 (Section 5) statements pull request.
+- **Not frozen yet** (owner, 2026-12-01: every result is frozen): the eight remaining Area-2 lemmas
+  (Section 6 and Appendix D) marked "(to be frozen)" in the table: `lem:classes`, `lem:stack`,
+  `lem:gms-classes`, `lem:tails`, `lem:family`, `lem:ucb-basic`, `lem:ucb-decomp` and
+  `lem:ucb-terms`. The remaining parts of `lem:constant` (items (i)–(ii), $\pi^{\mathrm u}$,
+  `γ`-consistency for `γ > 0`, `def:smarter`) and the "Hence" sentence of `prop:ucb-tails`
+  (`def:tails`) are definable now as well and belong to the Area-2 statements pull request(s).
+  Their definitions are already in the library, and the next statements pull request(s) will freeze
+  them (staying under the 800-line pull-request size budget).
 - No node seems false or ill-posed.
