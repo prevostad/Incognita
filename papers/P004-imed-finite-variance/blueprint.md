@@ -7,8 +7,10 @@ pull request adds the definitions with their checks and catalogue entries, and n
 the next ones freeze every result of the paper, in the order of the table below. The second one
 freezes the four main results (`thm:main`, `cor:optimal`, `thm:counter`, `cor:pareto`); the third
 one the properties of $\mathcal K_{\inf}$ (Appendix `sec:dual`) and the three tools of the proof of
-`prop:key` that use no run (`lem:bennett`, `lem:grid`, `lem:goodpart`); the remaining lemmas and
-the proposition come next.
+`prop:key` that use no run (`lem:bennett`, `lem:grid`, `lem:goodpart`); the fourth one the
+remaining lemmas and the proposition (`lem:three-moments`, `lem:sup`, `prop:key`, `lem:decomp`,
+`lem:termA`, `lem:termB`, `lem:termC`, `lem:moments`, `lem:jump`, `lem:explore`, `lem:pairs`),
+after which every result of the paper has its frozen statements.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -36,9 +38,11 @@ the proposition come next.
 | cor:pareto | frozen | Incognita.Statements.P004.imed_not_isConsistent | (a), not consistent on $\mathcal S_{1+p}$; proof: Incognita.P004.imed_not_isConsistent (`Incognita/P004/Pareto.lean`, from `pareto_regret_power` with $q=(3+p)/2$) |
 | cor:pareto | frozen | Incognita.Statements.P004.pareto_square | (b); proof: Incognita.P004.pareto_square (`Incognita/P004/Pareto.lean`, from `counter_square`, `pareto_law`, `paretoLowerLaw_real_Iic_neg`, `integral_regret_two_arm_dirac_zero`, `dInf_semiBoundedLaws_dirac_zero`, and `{0, 1}` mixtures via `Incognita.klDiv_le_ofReal_neg_log_smul_add_smul`) |
 | cor:pareto | frozen | Incognita.Statements.P004.pareto_example_class | (b), the example $\mathcal C=\bigcap_{r<2}\mathcal S_r$; proof: Incognita.P004.pareto_example_class |
-| lem:three-moments | frozen | (next statements pull request) | |
-| lem:sup | frozen | (next statements pull request) | items (a) and (b); the finite-horizon pathwise bound of (b) is proved in `Incognita/P004/UpperBound.lean` as `Incognita.P004.card_filter_bestMean_le_le_iSup_devWeight` (directly at the last counted round `t₀`, without forming the random level `M`) |
-| prop:key | frozen | (next statements pull request) | proved before its freezing, for `main_constants`: Incognita.P004.devFunctional_lt_top (`Γ(P, μ) < ∞` for `P ∈ semiBoundedMomentLaws 2` and `μ < m(P)`; finiteness only, not the explicit bound `eq:gammabound`). Decomposition: the pointwise split Incognita.P004.devWeight_le_split (`lem:dualfacts`(c), `lem:grid`, `lem:goodpart`); every number `k ≥ 1` of big jumps with a large good part is handled by independence with the constant `k(1/β + 2/δ)` (Incognita.P004.lintegral_bigJumps_eq, Incognita.P004.sum_choose_mul_pow_le, Incognita.P004.tsum_lintegral_bigJumps_lt_top), so the event `E1_s` and Chebyshev's inequality are not needed; a small good part by Bennett (Incognita.P004.measure_goodPart_lt_le) and Hölder (Incognita.P004.lintegral_indicator_prod_le, Incognita.P004.lintegral_smallGood_le) |
+| lem:three-moments | frozen | Incognita.Statements.P004.three_moments | both claims (the comparison of the sums, and the divergence) |
+| lem:sup | frozen | Incognita.Statements.P004.imed_count_index_le | (a), almost surely in LML's array model (decision 14); proof: Incognita.P004.imed_count_index_le |
+| lem:sup | frozen | Incognita.Statements.P004.imed_count_bestMean_le | (b), idem; the finite-horizon pathwise bound is already proved in `Incognita/P004/UpperBound.lean` as `Incognita.P004.card_filter_bestMean_le_le_iSup_devWeight` (directly at the last counted round `t₀`, without forming the random level `M`), the statement over all rounds `t ≥ K` follows by letting `T → ∞`; proof: Incognita.P004.imed_count_bestMean_le |
+| prop:key | frozen | Incognita.Statements.P004.gamma_lt_top | finiteness; already proved, for `main_constants`, as Incognita.P004.devFunctional_lt_top (same hypotheses and claim). Decomposition: the pointwise split Incognita.P004.devWeight_le_split (`lem:dualfacts`(c), `lem:grid`, `lem:goodpart`); every number `k ≥ 1` of big jumps with a large good part is handled by independence with the constant `k(1/β + 2/δ)` (Incognita.P004.lintegral_bigJumps_eq, Incognita.P004.sum_choose_mul_pow_le, Incognita.P004.tsum_lintegral_bigJumps_lt_top), so the event `E1_s` and Chebyshev's inequality are not needed; a small good part by Bennett (Incognita.P004.measure_goodPart_lt_le) and Hölder (Incognita.P004.lintegral_indicator_prod_le, Incognita.P004.lintegral_smallGood_le); proof: Incognita.P004.gamma_lt_top |
+| prop:key | frozen | Incognita.Statements.P004.gamma_le_bound | the explicit bound (`eq:gammabound`) that the proposition announces, for every exponent `γ ∈ (1, 2]` of Step 1 of its proof; not yet proved (the proof of `devFunctional_lt_top` does not track the constants); proof: Incognita.P004.gamma_le_bound |
 | cite:HT15-thm2 | cited | (not frozen) | its empirical form is lem:dualfacts(c) |
 | lem:dualfacts | frozen | Incognita.Statements.P004.kinf_mono | (a); proof: Incognita.P004.kinf_mono |
 | lem:dualfacts | frozen | Incognita.Statements.P004.kinf_eq_zero_or_top | (b); proof: Incognita.P004.kinf_eq_zero_or_top (mixtures with `δ_1`, Incognita.P004.le_of_forall_le_add_neg_log) |
@@ -54,17 +58,18 @@ the proposition come next.
 | lem:pa-assumptions | frozen | Incognita.Statements.P004.kinf_time_uniform | (a); proof: Incognita.P004.kinf_time_uniform, Steps 1–4 on the canonical space `ℕ → ℝ` with the law `P^ℕ` of the sequence: the bets are e-variables (Incognita.P004.isEVar_bet), their products and the uniform mixture over `θ ∈ [0, 1]` (written as the uniform law of `(1 - θ, θ)` on the simplex, LMLExplore's `dirichletMeasurePi` of parameters `1`) are LMLExplore test supermartingales (`IsEVar.isTestSupermartingale_prod_piLT`, `isTestSupermartingale_lintegral`), Ville's inequality (`IsTestSupermartingale.measure_exists_le_le`) replaces Doob's; Step 3 is LMLExplore's bound for Cover's universal portfolio with the uniform prior, two assets (`portfolioWealth_const_le_choose_mul_portfolioWealth_dirichletMeasurePi_one`, through Incognita.P004.ofReal_div_le_lintegral_prod), as the paper's Idea says |
 | lem:pa-assumptions | frozen | Incognita.Statements.P004.kinf_lower_deviation | (b); proof: Incognita.P004.kinf_lower_deviation, Steps 5–7: $C<\infty$ from $V^2e^{V^-/2}\le4e^V+8e^{-V}$ (Incognita.P004.devConst_lt_top, instead of $\lambda^\star\lvert X-\mu\rvert+16/e^2$), $C>0$ (Incognita.P004.devConst_pos), the quadratic bound (Incognita.P004.log_integral_exp_mul_le) and Incognita.P004.le_chernoffRate; only $P\in\mathcal S$ is used |
 | lem:pa-assumptions | frozen | Incognita.Statements.P004.kinf_eq_inf_ge | (c); proof: Incognita.P004.kinf_eq_inf_ge (mixtures with `δ_1` and with `δ_0`; no case `G = δ_1`) |
-| lem:decomp | frozen | (next statements pull request) | proved in `Incognita/P004/UpperBound.lean` as `Incognita.P004.pullCount_le_one_add_card_add_card` (pathwise in the array model) |
-| lem:termA | frozen | (next statements pull request) | proved in `Incognita/P004/UpperBound.lean` (`Incognita.P004.card_filter_bestMean_le_le_iSup_devWeight`, integrated via `Bandits.ArrayModel.hasLaw_row_arrayMeasure` inside `imed_pullCount_le`) |
-| lem:termB | frozen | (next statements pull request) | proved in `Incognita/P004/UpperBound.lean` (`Incognita.P004.mul_dInf_le_ofReal_log_of_lt_bestMean`, `Incognita.P004.card_filter_lt_bestMean_le`, using a finite sum over `1 ≤ s < T`) |
-| lem:termC | frozen | (next statements pull request) | proved in `Incognita/P004/UpperBound.lean` as `Incognita.P004.sum_measure_dInf_le_le` (from `subopt_chernoff` and `geom_sum_Ico_le_of_lt_one`) |
+| lem:decomp | frozen | Incognita.Statements.P004.imed_decomp | almost surely in LML's array model (decision 14); the pathwise bound is proved in `Incognita/P004/UpperBound.lean` as `Incognita.P004.pullCount_le_one_add_card_add_card`, and holds on the almost sure event of `Incognita.P004.ae_imedIndex_le_arrayMeasure`; proof: Incognita.P004.imed_decomp |
+| lem:termA | frozen | Incognita.Statements.P004.imed_termA | the pathwise bound, the expectation, and the finiteness under `ν_j ∈ 𝒮_2`; the first two are proved in `Incognita/P004/UpperBound.lean` (`Incognita.P004.card_filter_bestMean_le_le_iSup_devWeight`, integrated via `Bandits.ArrayModel.hasLaw_row_arrayMeasure` inside `imed_pullCount_le`), the third is `gamma_lt_top`; proof: Incognita.P004.imed_termA |
+| lem:termB | frozen | Incognita.Statements.P004.imed_termB | both inequalities, almost surely in the array model, with the sums over all `s ≥ 1`; `Incognita/P004/UpperBound.lean` has the step (`Incognita.P004.mul_dInf_le_ofReal_log_of_lt_bestMean`) and the composite bound over `1 ≤ s < T` (`Incognita.P004.card_filter_lt_bestMean_le`); proof: Incognita.P004.imed_termB |
+| lem:termC | frozen | Incognita.Statements.P004.imed_termC | the positivity of the rate and `E T_C`, with `T_C` over all `s ≥ 1`; `Incognita/P004/UpperBound.lean` has the sum over `1 ≤ s < T` (`Incognita.P004.sum_measure_dInf_le_le`, from `subopt_chernoff` and `geom_sum_Ico_le_of_lt_one`); proof: Incognita.P004.imed_termC |
 | lem:bennett | frozen | Incognita.Statements.P004.bennett | LMLExplore has Bennett's inequality (`ProbabilityTheory.iIndepFun.measureReal_sum_ge_le_exp_neg_mul_log_of_ae_le`), from which `prove` derives this form; proof: Incognita.P004.bennett |
 | lem:grid | frozen | Incognita.Statements.P004.grid_max_le | proof: Incognita.P004.grid_max_le, factor by factor against the neighbouring grid point (Incognita.P004.one_sub_mul_le_of_le_half, Incognita.P004.one_sub_mul_le_of_half_le), not by the tangents of the paper |
-| lem:moments | frozen | (next statements pull request) | items (a) and (b); not proved as stated: the proof of prop:key uses its steps, the convexity bound `E_P(1 - λ(X-μ))^γ ≤ 1` (Incognita.P004.lintegral_rpow_one_sub_mul_le_one, with the explicit exponent from `u^γ ≤ u + (γ-1)u²` instead of continuity) and the Hölder bound on an event (Incognita.P004.lintegral_indicator_prod_le) |
+| lem:moments | frozen | Incognita.Statements.P004.moments_exp_kinf | (a), both bounds; not proved as stated so far: the proof of prop:key uses its steps, the convexity bound `E_P(1 - λ(X-μ))^γ ≤ 1` (Incognita.P004.lintegral_rpow_one_sub_mul_le_one, with the explicit exponent from `u^γ ≤ u + (γ-1)u²` instead of continuity) and the Hölder bound on an event (Incognita.P004.lintegral_indicator_prod_le); proof: Incognita.P004.moments_exp_kinf |
+| lem:moments | frozen | Incognita.Statements.P004.moments_holder | (b), the existence of `γ ∈ (1, γ₀]` with `φ(γ) ≤ 1` and the Hölder bound for every such `γ`; proof: Incognita.P004.moments_holder |
 | lem:goodpart | frozen | Incognita.Statements.P004.goodpart_prod_le | proof: Incognita.P004.goodpart_prod_le (one variable: Incognita.P004.one_add_mul_mul_exp_neg_le); valid on the closed interval, no continuity step |
-| lem:jump | frozen | (next statements pull request) | proved in `Incognita/P004/Counterexample.lean` as `Incognita.P004.jump_index_le` (from `kinf_empirical_dual` at $\lambda=1/s$ and $(1-1/s)^{s-1}\ge e^{-1}$, unified for $s\ge1$) |
-| lem:explore | frozen | (next statements pull request) | proved in `Incognita/P004/CounterexampleSquare.lean` as `Incognita.P004.tendsto_measureReal_pullCount_ge` (using `log_sub_le_pullCount_of_empMean_le`, `strong_law_ae_real`, and dominated convergence, via a fixed upper threshold $m'\in(m,1)$ instead of the running supremum $\bar m_T$) |
-| lem:pairs | frozen | (next statements pull request) | proved in `Incognita/P004/Counterexample.lean` as `Incognita.P004.sum_sub_sum_min_le_fold_max` (by induction on $n$ using `max_add_min`, without sorting) |
+| lem:jump | frozen | Incognita.Statements.P004.jump_index_ge | with `y ≥ 0` and `log 0 = -∞` (`ENNReal.log`); the case `y > 0` is proved in `Incognita/P004/Counterexample.lean` as `Incognita.P004.jump_index_le` (from `kinf_empirical_dual` at $\lambda=1/s$ and $(1-1/s)^{s-1}\ge e^{-1}$, unified for $s\ge1$), in sequence form with the last point `x (s - 1) = -y`; proof: Incognita.P004.jump_index_ge |
+| lem:explore | frozen | Incognita.Statements.P004.imed_explore | almost surely under `trajMeasure`, as the paper states; `Incognita/P004/CounterexampleSquare.lean` proves the weaker form in probability that the proof of thm:counter uses, `Incognita.P004.tendsto_measureReal_pullCount_ge` (using `log_sub_le_pullCount_of_empMean_le`, `strong_law_ae_real`, and dominated convergence, via a fixed upper threshold $m'\in(m,1)$ instead of the running supremum $\bar m_T$); proof: Incognita.P004.imed_explore |
+| lem:pairs | frozen | Incognita.Statements.P004.max_ge_sum_sub_pairs | for `u : Fin n → ℝ`; the form with `u : ℕ → ℝ`, `range n` and `fold max 0` is proved in `Incognita/P004/Counterexample.lean` as `Incognita.P004.sum_sub_sum_min_le_fold_max` (by induction on $n$ using `max_add_min`, without sorting); proof: Incognita.P004.max_ge_sum_sub_pairs |
 
 ## Modelling decisions
 
@@ -208,6 +213,37 @@ the proposition come next.
     - *Second moments* (`lem:bennett`, the constant $C$ of `lem:pa-assumptions`(b)) are lower
       integrals in `ℝ≥0∞`, which also say that they are finite; a Bochner integral would be `0`
       for a variable that is not square integrable.
+14. **Forms of the remaining lemmas** (fourth statements pull request).
+    - *Runs in the array model.* The lemmas "on every run" (`lem:sup`, `lem:decomp`,
+      `lem:termA`, `lem:termB`) and `lem:termC` use the samples $X_{a,s}$ of Definition `def:run`
+      directly (the row $X_{j,\cdot}$ in `lem:sup`(b), the empirical laws $\hat\nu_{i,s}$), which
+      `trajMeasure` does not carry. They are stated in LML's array model, which is the paper's
+      model of a run: the outcome `ω : Bandits.ArrayModel.ProbSpace α ℝ` is the pair of the
+      uniform seeds and the reward array, $X_{a,s}$ is `ω.2 (s - 1) a`, the law is
+      `Bandits.ArrayModel.arrayMeasure ν`, and `action alg t ω`, `hist alg ω t` are the arm and
+      the history of round `t`. LMLExplore's `isAlgEnvSeq_bandit` and
+      `lintegral_pullCount_eq_arrayMeasure` tie it to `trajMeasure` (as in the proof of
+      `imed_pullCount_le`).
+    - *"On every run" is "almost surely".* For a learner with `IsIMED alg`, the policy is a kernel
+      concentrated on the minimisers of the index, so the drawn arm is a minimiser only almost
+      surely, and the rewards are at most `1` only almost surely; the hypotheses are the paper's
+      ($\nu\in\mathcal S^\alpha$, IMED with any tie rule) and the conclusion holds `∀ᵐ ω`. The
+      quantifiers that the paper puts after "for every outcome" (`lem:sup`: the arms and the
+      reals $x,\mu$) are inside the almost sure event.
+    - *Counts.* A count of rounds $t\in\{K,\dots,T-1\}$ is the number of elements of a filter of
+      `Finset.Ico K T` (`K = Fintype.card α`); a count over all $t\ge K$ or all $s\ge1$ (a set
+      that may be infinite a priori) is `Set.encard`, in `ℕ∞ ⊆ ℝ≥0∞`. Expectations are lower
+      integrals against `arrayMeasure ν`.
+    - *`lem:explore`* concerns the counts $N_2(T)$ only, so it is stated under `trajMeasure`, as
+      `counter_square`; its `liminf` is in eventual form inside the almost sure event.
+    - *Exponentials and logarithms in $[-\infty,\infty]$.* $\exp(\gamma s\mathcal K_{\inf})$
+      (`lem:moments`) is Mathlib's `EReal.exp` of the product in `EReal` (`exp(+∞) = +∞`), and
+      $\log y$ with $\log0=-\infty$ (`lem:jump`) is `ENNReal.log (ENNReal.ofReal y)`.
+    - *`prop:key`* has two statements: the finiteness, and the explicit bound (`eq:gammabound`)
+      that the proposition announces, for every exponent $\gamma$ of Step 1 of its proof, with the
+      constants as binders defined by hypotheses.
+    - *`lem:termC`* is about $T_C$, a function of the reward array only: the learner and the
+      horizon of the hypotheses of `lem:termB` are not arguments.
 
 ## Back-translations
 
@@ -383,6 +419,89 @@ a nonempty set $B$ of indices with $z_l<0$ on $B$, and $h>0$ with $\sum_{l\notin
 every $\lambda\in[0,1/c]$, $\prod_l(1-\lambda z_l)\le\prod_{l\in B}\max\{1,|B|\,|z_l|/h\}$.
 Differences: the bound on the maximum written pointwise.
 
+In the run lemmas below, the arms are a finite type with at least two elements ($K$ of them), the
+instance is a Markov kernel all of whose laws lie in $\mathcal S$, the learner is any LML learner
+whose policy, after every history, puts mass $1$ on the arms of minimal IMED index, and the run is
+LML's array model: an outcome is the pair (uniform seeds, reward array $X_{a,s}$, row $a$ read in
+order), drawn from the product law in which the row of $a$ is i.i.d. of law $\nu_a$; $A_t$, the
+history, $N_a(t)$, $\hat m^\star(t)$ (the largest empirical mean) and the index are those of this
+run, rounds from $0$.
+
+**`imed_count_index_le`** (`lem:sup`(a)). Almost surely, for every arm $i$ and real $x$: the
+number of rounds $t\ge K$ with $A_t=i$ and $\min_aI_a(t)\le x$ is at most $e^x$ (in
+$[0,\infty]$). Differences: "for every outcome" read as "almost surely" (decision 14).
+
+**`imed_count_bestMean_le`** (`lem:sup`(b)). Almost surely, for all arms $i,j$ and every real
+$\mu$: the number of rounds $t\ge K$ with $A_t=i$ and $\hat m^\star(t)\le\mu$ is at most
+$\sup_{s\ge1}w_s(X_{j,\cdot};\mu)$, the row of $j$ of the reward array being the sequence.
+Differences: "almost surely" (decision 14); the sequence indexed from $0$.
+
+**`imed_decomp`** (`lem:decomp`). For an arm $i$, a real $\mu$ and $T\ge1$, almost surely
+$N_i(T)\le1+|\{K\le t<T:A_t=i,\ \hat m^\star(t)\le\mu\}|+|\{K\le t<T:A_t=i,\ \hat m^\star(t)>\mu\}|$.
+Differences: "almost surely".
+
+**`imed_termA`** (`lem:termA`). For arms $i,j$, a real $\mu$ and $T\ge1$, with $T_A$ the first
+count of `imed_decomp`: almost surely $T_A\le\sup_{s\ge1}w_s(X_{j,\cdot};\mu)$; the expectation of
+$T_A$ under the law of the run is at most $\Gamma(\nu_j,\mu)$; and if $\nu_j\in\mathcal S_2$ and
+$\mu<m_j$, then $\Gamma(\nu_j,\mu)<\infty$. Differences: "almost surely"; expectation as a lower
+integral.
+
+**`imed_termB`** (`lem:termB`). Assume moreover $m^\star<1$, an arm $i$ of positive gap and
+$0<\delta<(1-m^\star)\mathcal K_i/2$ ($\mathcal K_i=\mathcal K_{\inf}(\nu_i,m^\star)$, through
+`toReal`), and $T\ge1$. Almost surely: the number of rounds $K\le t<T$ with $A_t=i$ and
+$\hat m^\star(t)>m^\star-\delta$ is at most the number of $s\ge1$ with
+$s\,\mathcal K_{\inf}(\hat\nu_{i,s},m^\star-\delta)\le\log T$, which is at most
+$\log T/(\mathcal K_i-2\delta/(1-m^\star))$ plus the number of $s\ge1$ with
+$\mathcal K_{\inf}(\hat\nu_{i,s},m^\star)\le\mathcal K_i-\delta/(1-m^\star)$; here
+$\hat\nu_{i,s}$ is the empirical law of the first $s$ entries of the row of $i$. Differences:
+"almost surely"; the sums of indicators over $s\ge1$ written as numbers of elements.
+
+**`imed_termC`** (`lem:termC`). Same instance, $i$, $\delta$ (no learner, no $T$): the rate
+`chernoffRate`$(\nu_i,m^\star,\mathcal K_i-\delta/(1-m^\star))$ is positive, and the expectation
+under the array law of the number of $s\ge1$ with
+$\mathcal K_{\inf}(\hat\nu_{i,s},m^\star)\le\mathcal K_i-\delta/(1-m^\star)$ is at most
+$1/(1-e^{-\text{rate}})$. Differences: the learner and $T$ of the hypotheses of `lem:termB` are
+not arguments (they do not enter $T_C$).
+
+**`gamma_lt_top`** (`prop:key`, finiteness). For $P\in\mathcal S_2$ and $\mu<m(P)$:
+$\Gamma(P,\mu)<\infty$. Differences: none.
+
+**`gamma_le_bound`** (`prop:key`, `eq:gammabound`). For $P\in\mathcal S_2$, $\mu<m(P)$, and every
+$\gamma\in(1,2]$ with $\int((1-x)/(1-\mu))^\gamma\,dP\le1$: with $\delta,c,v,w,y_1,k_0,\beta,C_1,
+C_2,s_1,s_3$ given by the formulas of Step 7 of the proof (moments as Bochner integrals, $k_0$ the
+natural ceiling, sums over $3\le k<k_0$ and over the integers $1\le s<s_1$, $1\le s<s_3$),
+$\Gamma(P,\mu)$ is at most the real number $2w/(\beta\delta)+C_2w^2/\beta^2+e\sum s(2s+1)+6es_1^3+
+e\sum s(2s+1)+6es_3^3$. Differences: stated for every such $\gamma$ ("the exponent of Step 1").
+
+**`moments_exp_kinf`** (`lem:moments`(a)). For $P\in\mathcal S$, $\mu<m(P)$, an i.i.d. sequence of
+law $P$, every $s\ge1$: for every $\gamma\ge1$, $\mathbb E\exp(\gamma s\,\mathcal K_{\inf}(\hat
+P_s,\mu))\le e^\gamma(2s+1)\max\{1,\varphi(\gamma)\}^s$ in $[0,\infty]$, and $\mathbb E\exp(s\,
+\mathcal K_{\inf}(\hat P_s,\mu))\le e(2s+1)$. Differences: samples indexed from $0$; $\exp$ of
+$[0,\infty]$-valued exponents through `EReal.exp`.
+
+**`moments_holder`** (`lem:moments`(b)). Same data and $\gamma_0>1$ with $|x|^{\gamma_0}$
+integrable: some $\gamma\in(1,\gamma_0]$ has $\varphi(\gamma)\le1$; and for every such $\gamma$,
+every $s\ge1$ and every measurable event $E$,
+$\int_E s\exp(s\,\mathcal K_{\inf}(\hat P_s,\mu))\,d\mathbb P\le e\,s(2s+1)^{1/\gamma}
+\mathbb P(E)^{1-1/\gamma}$. Differences: none beyond the conventions of (a).
+
+**`three_moments`** (`lem:three-moments`). For $P\in\mathcal S$, $\mu<m(P)$, an i.i.d. sequence of
+law $P$ and $\int(x^-)^3\,dP=\infty$: $\sum_{s\ge1}s\,\mathbb P(\bar X_s\le\mu)\le\sum_{s\ge1}
+\mathbb E\,w_s(X;\mu)$ and the left-hand side is $\infty$. Differences: samples indexed from $0$.
+
+**`jump_index_ge`** (`lem:jump`). For $s\ge1$, reals $x_0,\dots,x_{s-2}\le1$ and $y\ge0$, with
+$\hat Q$ the uniform mixture of the Dirac masses at $x_0,\dots,x_{s-2},-y$:
+$\log y-1\le s\,\mathcal K_{\inf}(\hat Q,0)+\log s$ in $[-\infty,\infty]$, with $\log0=-\infty$.
+Differences: points indexed from $0$.
+
+**`imed_explore`** (`lem:explore`). Two arms $a_1\ne a_2$, $\nu_{a_1}\in\mathcal S$ of mean
+$m\in(0,1)$, $\nu_{a_2}=\delta_0$, any IMED learner: for almost every trajectory (`trajMeasure`)
+and every $c<1/\log(1/(1-m))$, eventually $c\log T\le N_{a_2}(T)$. Differences: the `liminf` in
+eventual form.
+
+**`max_ge_sum_sub_pairs`** (`lem:pairs`). For $n\ge1$ and nonnegative $u_0,\dots,u_{n-1}$:
+$\sum_ku_k-\sum_{k<k'}\min\{u_k,u_{k'}\}\le\max_ku_k$. Differences: indices from $0$.
+
 ## Open problems
 
 - None of the nodes frozen so far seems false or ill-posed.
@@ -393,7 +512,4 @@ Differences: the bound on the maximum written pointwise.
   that `imed` is uniformly fast convergent on $\mathcal M_2$, and gives the joint instance
   ($r=2$, `imed`, $(\delta_{1/2},\delta_0)$ with its suboptimal arm). Once
   `Incognita.P004.imed_isConsistent` is proved, `prove` can add the unconditional witness.
-- Not yet frozen (next statements pull requests): `lem:three-moments`, `lem:sup`, `prop:key`,
-  `lem:moments` (the remaining tools of Appendix `sec:proof-key`), `lem:decomp`, `lem:termA`,
-  `lem:termB`, `lem:termC` (the run lemmas of Appendix `sec:proof-main`), and `lem:jump`,
-  `lem:explore`, `lem:pairs` (Appendix `sec:proofs-counter`).
+- Every result of the paper now has its frozen statements (fourth statements pull request).
