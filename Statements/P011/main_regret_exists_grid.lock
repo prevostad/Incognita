@@ -1,0 +1,25 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P011.main_regret_exists_grid
+sha256 c380889e4e4714ab8bda0c0c98b8fdfc180218e3ed76520a65599f0fd3101758
+constant inductive Incognita.BatchedBandits.Grid
+constant inductive Incognita.BatchedBandits.GridPrefix
+constant inductive Incognita.BatchedBandits.InfoModel
+constant def Incognita.BatchedBandits.IsBatched
+constant def Incognita.BatchedBandits.IsConsistentAtBatchEnds
+constant def Incognita.BatchedBandits.SeesRewardsUpTo
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.BatchedBandits.Grid.Extends
+constant def Incognita.BatchedBandits.Grid.IsEventuallyExact
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.t
+constant def Incognita.BatchedBandits.GridPrefix.len
+constant constructor Incognita.BatchedBandits.GridPrefix.mk
+constant def Incognita.BatchedBandits.GridPrefix.t
+constant constructor Incognita.BatchedBandits.InfoModel.mk
+constant theorem Incognita.Statements.P011.main_regret_exists_grid

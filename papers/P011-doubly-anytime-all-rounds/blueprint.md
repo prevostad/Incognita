@@ -1,0 +1,197 @@
+# Blueprint of P011-doubly-anytime-all-rounds
+
+Lean names of the paper's nodes. Statuses are computed by the audit, not stored here.
+
+| Label | Kind | Lean name | Notes |
+|---|---|---|---|
+| def:instance | definition | Incognita.BatchedBandits.unitBandits, Incognita.BatchedBandits.unitLaws | reused from P006; $\mu^\star$ = `⨆ b, ∫ y, id y ∂(ν b)`, $\Delta_c$ = `Bandits.gap ν c` (LML) |
+| def:kinf | definition | LMLExplore.Bandits.dInf | reused (P006): $\mathcal K_{\inf}(\nu_a,\mu^\star)$ = `(dInf unitLaws (ν a) μ⋆).toReal` |
+| def:learner | definition | Learning.Algorithm, Learning.trajMeasure, Learning.pullCount | reused (LML, as in P006); $N_c(t)$ = `pullCount IT.action c t` (no shift); $R_{\nu,\pi}(t)$ written inline as `∑ c, gap ν c * E[pullCount … c t]` |
+| def:grid | definition | Incognita.BatchedBandits.Grid, Incognita.BatchedBandits.Grid.ratio | reused from P006; $x_\ell$ = `g.ratio ℓ` |
+| def:infomodel | definition | Incognita.BatchedBandits.InfoModel, Incognita.BatchedBandits.IsBatched | reused from P006; $\mathcal M_0$ = `InfoModel 0`, $\mathcal M_k$ = `InfoModel k`; a learner for imposed grids is `π : Grid (Fintype.card α) → Algorithm Unit α ℝ` |
+| def:consistent | definition | Incognita.BatchedBandits.IsConsistentAtBatchEnds | reused from P006, with the class `unitBandits α` |
+| def:conv | definition | (inline) | $g\in\mathcal G_x$ = `Filter.Tendsto g.ratio Filter.atTop (nhds x)`, as in P000 (`def:ass-x`) |
+| def:exact | definition | Incognita.BatchedBandits.GridPrefix, Incognita.BatchedBandits.Grid.Extends, Incognita.BatchedBandits.GridPrefix.exactSeq, Incognita.BatchedBandits.Grid.IsEventuallyExact | new (`Incognita/BatchedBandits/Profile.lean`); decisions 3–4 |
+| def:deterministic | definition | Learning.Algorithm.IsDeterministic | reused (LML), decision 6; used by the statements of the next pull request |
+| def:profile | definition | Incognita.BatchedBandits.IsProfile | new (`Incognita/BatchedBandits/Profile.lean`); decision 5 |
+| def:thinned | definition | (next statements pull request) | |
+| def:postponed | definition | (next statements pull request) | |
+| thm:main | frozen | Incognita.Statements.P011.main_lower | (i) |
+| thm:main | frozen | Incognita.Statements.P011.main_exists_grid | (ii) |
+| thm:main | frozen | Incognita.Statements.P011.main_regret_lower | (iii), item (i) for the regret |
+| thm:main | frozen | Incognita.Statements.P011.main_regret_exists_grid | (iii), item (ii) for the regret |
+| cor:answer | frozen | Incognita.Statements.P011.no_learner_both_levels | |
+| cor:hy | frozen | Incognita.Statements.P011.hy_levels | membership in $\mathcal M_0$ and the levels on every grid |
+| cor:hy | frozen | Incognita.Statements.P011.hy_exists_grid | the strict inequality on some grid extending any prefix |
+| thm:approach | frozen | (next statements pull request) | draft: `Incognita.Exploration.P011.approach` (`Exploration/P011/Drafts.lean`) |
+| cor:infimum | frozen | (next statements pull request) | draft: `Incognita.Exploration.P011.infimum` |
+| thm:m1 | frozen | (next statements pull request) | draft: `Incognita.Exploration.P011.m1_levels` |
+| lem:prefix | frozen | Incognita.Statements.P011.prefix_profile | counts and regret, one statement |
+| lem:exact | frozen | Incognita.Statements.P011.exact_continuation | |
+| lem:trivial | frozen | Incognita.Statements.P011.trivial_level | |
+| lem:diagonal | frozen | Incognita.Statements.P011.diagonal | |
+| lem:batchfn | frozen | (next statements pull request) | |
+| lem:thinned | frozen | (next statements pull request) | |
+| lem:virtual | frozen | (next statements pull request) | |
+| lem:window | frozen | (next statements pull request) | |
+| prop:postpone | frozen | (next statements pull request) | |
+| lem:limits | frozen | (next statements pull request) | |
+| cite:INC-P000-thm:lower | cited | Incognita.Statements.P000.lower_liminf, Incognita.Statements.P000.lower_regret_liminf | (i) and (ii) of the cited node; proved in the library (`Incognita.P000.lower_liminf`, `Incognita.P000.lower_regret_liminf`); (H2) gives their `IsBigO` hypothesis since `log t_ℓ > 0` |
+| cite:INC-P000-thm:upper | cited | Incognita.Statements.P000.hy_infoModel_zero, Incognita.Statements.P000.hy_isConsistent, Incognita.Statements.P000.hy_tendsto_count | proved in the library; HY is deterministic by construction (`hyAlg` is an `Algorithm.deterministic`) |
+| cite:INC-P000-prop:dyA | cited | Incognita.Statements.P000.dyadic_upper | proved in the library; stated for `hyAlg w₀ β g.hyOmega θ γ g` with any `θ, γ → 0` in the ranges of `def:hy`, which contains `hy 1 2 g` (`Grid.hyTheta_mem`, `Grid.hyGamma_mem`, `Grid.tendsto_hyTheta`, `Grid.tendsto_hyGamma`) |
+| cite:INC-P006-prop:kinf | cited | Incognita.Statements.P006.kinf_bounds, Incognita.Statements.P006.kinf_bernoulli, Incognita.Statements.P006.kinf_bounds_of_gap_pos | proved in the library |
+
+## Modelling decisions
+
+1. **Common setting, reused.** Arms, instances, $\mathcal K_{\inf}$, learners, counts, grids,
+   batched learners, information models and consistency at the batch ends are those of P006 and
+   P000, with their conventions (P006 blueprint, decisions 1–9; P000 blueprint): `α` a finite type
+   with measurable singletons and `K = Fintype.card α ≥ 2` (`hK`); an instance is a Markov kernel
+   `ν ∈ unitBandits α`; $\mathcal K_{\inf}(\nu_a,\mu^\star)$ is the `toReal` of LMLExplore's `dInf`
+   (in $(0,\infty)$ for a sub-optimal arm, P006 `prop:kinf`(v)); `Grid (Fintype.card α)`;
+   `InfoModel k π` for a family `π` indexed by the grids. No object of the setting is redefined.
+2. **Rounds.** P011 works with rounds $t=1,2,\dots$ and $N_a(t)$, the pulls in the rounds
+   $1,\dots,t$: this is LML's `pullCount IT.action a t` (pulls in the 0-based rounds
+   $0,\dots,t-1$) with no shift, so every quantity of the paper is evaluated at the paper's `t`;
+   $\log t$ is `Real.log t` for `t : ℕ` (junk values at `t = 0, 1`, irrelevant for limits).
+3. **Prefixes.** A prefix $p=(t_1,\dots,t_m)$ is a structure `GridPrefix K` with `len = m ≥ 1`,
+   `t : ℕ → ℕ`, `max 2 K ≤ t 1` and `t j < t (j + 1)` for `1 ≤ j < len`. The values of `t` outside
+   `1..len` are not part of the prefix and are never read; this avoids a dependent type `Fin m → ℕ`
+   with a shifted index. `Grid.Extends g p` is `g.t j = p.t j` for `1 ≤ j ≤ p.len`. Every prefix is
+   the beginning of a grid (Lemma `lem:exact`), and every grid gives prefixes
+   (`Grid.extends_self`).
+4. **Exact continuation, eventually exact.** $\mathcal E_x(p)$ is the sequence
+   `GridPrefix.exactSeq p x : ℕ → ℕ`, defined by recursion (`t 0 = 0`; the prefix; then
+   `⌈t ℓ ^ x⌉₊`, real power and `Nat.ceil`). It is a sequence, not a `Grid`, because that it is a
+   grid is the content of Lemma `lem:exact` (frozen as `exact_continuation`: there is a grid whose
+   `t` is this sequence). `Grid.IsEventuallyExact g x` is
+   `∃ ℓ₀, ∀ ℓ ≥ ℓ₀, g.t (ℓ + 1) = ⌈(g.t ℓ) ^ x⌉₊`. Witness: the doubly exponential grid is
+   eventually exact for `x = 2`; exclusion: the sequential grid is not.
+5. **Profiles.** `IsProfile φ` for `φ : Grid K → ℕ → ℝ`, a structure with three fields: (a)
+   `φ g t ≥ 0` for `t ≥ 1`, (a) `MonotoneOn (φ g) (Set.Ici 1)`, (b) if `g.t j = g'.t j` for
+   `1 ≤ j ≤ ℓ`, then `φ g t = φ g' t` for `1 ≤ t ≤ min (g.t (ℓ + 1)) (g'.t (ℓ + 1))`. The argument is
+   the paper's round (decision 2), whose domain $\{1,2,\dots\}$ is kept by restricting (a) and (b)
+   to `t ≥ 1`; `φ g 0` is free. Witness: a grid-independent family (`isProfile_const`, e.g.
+   `c log t`); exclusion: `φ g t = t 1` (it reads the end of the current batch).
+6. **Deterministic learners.** Definition `def:deterministic` (every $\pi_t(\cdot\mid h)$ a Dirac
+   mass) is LML's `Learning.Algorithm.IsDeterministic` (every policy is `Kernel.deterministic f`
+   for a measurable `f`); on a finite discrete set of arms the two agree (the measurability of `f`
+   is Step 1 of the paper's proof of `lem:batchfn`). A deterministic learner for imposed grids is
+   `∀ g, (π g).IsDeterministic`. Used only by the statements of the next pull request.
+7. **Lower and upper limits.** As in P000 (its decision 7), no `Filter.liminf`/`limsup` in `ℝ` (junk
+   values for unbounded sequences): `liminf u ≥ L` is `∀ c < L, ∀ᶠ t in atTop, c < u t`;
+   `liminf u > L` is `∃ c > L, ∀ᶠ t in atTop, c < u t`; `liminf u ≤ L` is
+   `∀ c > L, ∃ᶠ t in atTop, u t < c`; `limsup u ≤ L` is `∀ c > L, ∀ᶠ t in atTop, u t < c`;
+   `limsup u ≥ L` is `∀ c < L, ∃ᶠ t in atTop, c < u t`; (H2) `limsup_ℓ u_ℓ < ∞` (a non-negative
+   sequence) is `∃ C, ∀ᶠ ℓ in atTop, u_ℓ ≤ C`. The supremum over the grids of lower limits in
+   `cor:infimum` (next pull request; draft in `Exploration/P011/Drafts.lean`) is computed in
+   `EReal`, where `Filter.liminf` has no junk value.
+8. **(H1)–(H2) on every grid.** The hypotheses of `thm:main` are kept as in the paper: for every
+   grid `g` with `Tendsto g.ratio atTop (nhds x)`, consistency (`hcons`) and (H2) (`hlog`). In
+   (iii), (H2) is assumed for every sub-optimal arm `c`, which contains (H2) for `a`; the
+   sub-optimal arm `a` is kept (`ha`): without it the strict inequality of (iii) would fail
+   ($S(\nu)=0$, regret $0$).
+9. **Splitting.** `thm:main` gives four statements: (i), (ii), and (iii) split into its two claims.
+   `cor:hy` gives two: membership and the levels on every grid (`hy_levels`; the middle inequality
+   `liminf ≤ limsup`, true for every real sequence, is not written), and the strict inequality
+   (`hy_exists_grid`). `lem:prefix` is one statement (a conjunction for the counts and the regret).
+   HY with its default parameters is `hy 1 2 g` (P000: `w₀ = 1`, `β = 2`, default `ω^dy`, `ϑ`, `γ`).
+10. **Number of arms in the grid lemmas.** `lem:exact`, `lem:trivial` and `lem:diagonal` do not
+    involve arms; they are stated for grids `Grid K` with any `K : ℕ`, as P006 and P000 state
+    their grid lemmas (`grid_logEnd`, `sums_grid`).
+11. **Scope of this pull request.** The results of Section 4 that rest on Theorem `thm:main` and the
+    lemmas of its proof (Appendix B) are frozen here. Theorem `thm:approach`, Corollary
+    `cor:infimum` and Theorem `thm:m1`, and the lemmas of Appendix C with the thinned grid and the
+    postponed learner (`def:thinned`, `def:postponed`, `lem:batchfn`, `lem:thinned`, `lem:virtual`,
+    `lem:window`, `prop:postpone`, `lem:limits`), are left to the next statements pull request
+    (size, AGENTS.md 6.1). Compiled drafts of the three statements of Section 4.1 are in
+    `Exploration/P011/Drafts.lean`; their encodings: in `thm:m1`, the learner is quantified before
+    `x` ("which does not depend on `x`"); in `thm:approach` and `thm:m1` one statement holds the
+    counts and the regret, so that the same learner serves both; `cor:infimum` is written with
+    `let` and `EReal`.
+
+## Back-translations
+
+Each reading is from the Lean alone, unfolding the definitions; then the differences with the node.
+Common to all: `α` is a finite type with measurable singletons and at least two elements; a grid is
+a strictly increasing `t : ℕ → ℕ` with `t 0 = 0` and `max 2 |α| ≤ t 1`; a learner for imposed grids
+is a function `π` from the grids to LML algorithms (Markov kernels `policy n` from the histories of
+`n` rounds to `α`); `InfoModel 0 π` says that each `π g` is batched on `g` (during batch `ℓ + 1` the
+policy depends on the rewards of the rounds `< t ℓ` only) and that, if two grids have the same ends
+`t 1, …, t ℓ` and the round `n` is in batch `ℓ + 1` of both, their policies at `n` are equal;
+`E[N_a(t)]` is the expected number of pulls of `a` in the first `t` rounds under the law of the
+interaction of `π g` with the bandit `ν`; `K_a` is `(dInf unitLaws (ν a) m⋆).toReal`; "`g` converges
+to `x`" is `g.ratio → x`, where `g.ratio ℓ = log t ℓ / log t (ℓ - 1)` for `ℓ ≥ 2`.
+
+### Incognita.Statements.P011.main_lower (thm:main (i))
+From the Lean: let `x > 1`, `π` with `InfoModel 0 π`, `ν ∈ unitBandits α` and `a` with
+`gap ν a > 0`. Assume that, for every grid converging to `x`, `π g` is consistent at the batch ends
+on `unitBandits α`, and `E[N_a(t ℓ)] / log t ℓ` is eventually bounded above. Then, for every grid
+`g` converging to `x` and every `c < x / K_a`, eventually in `t`, `c < E[N_a(t)] / log t`; that is,
+`liminf_t E[N_a(t)] / log t ≥ x / K_a`.
+Differences with the node: none of substance; the liminf and limsup are encoded as in decision 7.
+
+### Incognita.Statements.P011.main_exists_grid (thm:main (ii))
+From the Lean: same hypotheses. For every prefix `p` there is a grid `g` converging to `x`, with
+`g.t (ℓ + 1) = ⌈g.t ℓ ^ x⌉₊` from some `ℓ₀` on, whose first `p.len` ends are those of `p`, and a
+`c > x / K_a` such that eventually `c < E[N_a(t)] / log t` under `π g`: `liminf > x / K_a`.
+Differences with the node: none (prefix as a structure, decision 3).
+
+### Incognita.Statements.P011.main_regret_lower (thm:main (iii), first claim)
+From the Lean: as `main_lower`, with the eventual bound of `E[N_c(t ℓ)] / log t ℓ` for every arm `c`
+with `gap ν c > 0`. Then for every grid `g` converging to `x` and every
+`c' < x ∑_{c : Δ_c > 0} Δ_c / K_c`, eventually `c' < (∑_c Δ_c E[N_c(t)]) / log t`.
+Differences with the node: (H2) for `a` is not repeated, being contained in (H2) for every
+sub-optimal arm (decision 8).
+
+### Incognita.Statements.P011.main_regret_exists_grid (thm:main (iii), second claim)
+From the Lean: the hypotheses of `main_regret_lower`; for every prefix `p` there is an eventually
+exact grid converging to `x` extending `p` on which `liminf_t R(t) / log t > x S(ν)`.
+Differences with the node: as for `main_regret_lower`.
+
+### Incognita.Statements.P011.no_learner_both_levels (cor:answer)
+From the Lean: for `x > 1`, there is no `π` with `InfoModel 0 π` such that, for every grid `g`
+converging to `x`, `π g` is consistent at the batch ends on `unitBandits α` and, for every
+`ν ∈ unitBandits α` and every arm `a` with `gap ν a > 0`, both `limsup_t E[N_a(t)] / log t ≤ x² / K_a`
+and `liminf_t E[N_a(t)] / log t ≤ x / K_a`.
+Differences with the node: none.
+
+### Incognita.Statements.P011.hy_levels (cor:hy, membership and levels)
+From the Lean: for `x > 1`, `ν ∈ unitBandits α`, `a` sub-optimal, the family `g ↦ hy 1 2 g` is in
+`InfoModel 0`, and, for every grid converging to `x`, under `hy 1 2 g`:
+`liminf_t E[N_a(t)] / log t ≥ x / K_a`, `limsup_t ≤ x² / K_a` and `limsup_t ≥ x² / K_a`.
+Differences with the node: the middle inequality `liminf ≤ limsup` is omitted (always true); HY
+with its default parameters is `hy 1 2` (decision 9).
+
+### Incognita.Statements.P011.hy_exists_grid (cor:hy, strict inequality)
+From the Lean: same setting; for every prefix `p`, some eventually exact grid converging to `x` and
+extending `p` has, under `hy 1 2 g`, `liminf_t E[N_a(t)] / log t > x / K_a`.
+Differences with the node: none.
+
+### Incognita.Statements.P011.prefix_profile (lem:prefix)
+From the Lean: for `π` in `InfoModel 0`, `ν ∈ unitBandits α` and any arm `a`, the families
+`(g, t) ↦ E_{π g}[N_a(t)]` and `(g, t) ↦ ∑_c Δ_c E_{π g}[N_c(t)]` are profiles: non-negative and
+non-decreasing in `t ≥ 1`, and equal for two grids sharing `t 1, …, t ℓ` at every round
+`1 ≤ t ≤ min (t (ℓ + 1)) (t' (ℓ + 1))`.
+Differences with the node: none (decision 5).
+
+### Incognita.Statements.P011.exact_continuation (lem:exact)
+From the Lean: for `x > 1` and a prefix `p` (for any number of arms), there is a grid `g` with
+`g.t = p.exactSeq x`; it extends `p`; for every `ℓ ≥ p.len`, `t ℓ < t (ℓ + 1)` and
+`x ≤ log t (ℓ + 1) / log t ℓ ≤ x + log 2 / log t ℓ`; `g.ratio → x`; `g` is eventually exact for `x`.
+Differences with the node: any `K` (decision 10).
+
+### Incognita.Statements.P011.trivial_level (lem:trivial)
+From the Lean: for `x ≥ 1`, `γ > 0`, a profile `φ`, a grid `g` converging to `x`, if
+`liminf_ℓ φ g (t ℓ) / log t ℓ ≥ x² γ`, then `liminf_t φ g t / log t ≥ x γ`.
+Differences with the node: any `K` (decision 10).
+
+### Incognita.Statements.P011.diagonal (lem:diagonal)
+From the Lean: for `x > 1`, `γ > 0`, a profile `φ` with `liminf_ℓ φ g (t ℓ) / log t ℓ ≥ x² γ` on
+every grid converging to `x`: for every prefix `p` there is a grid converging to `x`, eventually
+exact for `x`, extending `p`, with `liminf_t φ g t / log t > x γ`.
+Differences with the node: any `K` (decision 10).
+
+## Open problems
+
+None for the nodes frozen here.

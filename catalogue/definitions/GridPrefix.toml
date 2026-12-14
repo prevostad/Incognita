@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.GridPrefix"
+module = "Incognita.BatchedBandits.Profile"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:exact"
+meaning = "A prefix of a grid for K arms: a finite sequence of batch ends t 1 < t 2 < ... < t len, with len >= 1 and max 2 K <= t 1."
+conventions = "A structure with fields len and t : Nat -> Nat; only the values t j with 1 <= j <= len are part of the prefix, the others are never read."
+source = "[INC-P011, Definition def:exact]"
+
+[checks]
+witness = ["Incognita.P011.prefixTwo"]
+known_cases = ["Incognita.BatchedBandits.Grid.extends_self"]
+exclusion = []
+non_vacuity = ["Incognita.P011.exact_continuation_satisfiable"]

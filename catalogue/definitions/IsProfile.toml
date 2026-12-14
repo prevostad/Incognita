@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsProfile"
+module = "Incognita.BatchedBandits.Profile"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:profile"
+meaning = "A profile: a family phi : Grid K -> Nat -> R, indexed by the grids, of functions of the round t >= 1 that are non-negative and non-decreasing, and such that, when two grids share their ends t 1, ..., t l, they are equal on the rounds 1 <= t <= min (g.t (l + 1)) (g'.t (l + 1))."
+conventions = "The argument is the paper's round t >= 1 (a count N_a(t) is pullCount IT.action a t, no shift); the value at t = 0 is not constrained."
+source = "[INC-P011, Definition def:profile]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.isProfile_const", "Incognita.P011.isProfile_mul_log"]
+known_cases = []
+exclusion = ["Incognita.BatchedBandits.not_isProfile_t_one"]
+non_vacuity = ["Incognita.P011.trivial_level_satisfiable", "Incognita.P011.diagonal_satisfiable", "Incognita.P011.prefix_profile_satisfiable"]

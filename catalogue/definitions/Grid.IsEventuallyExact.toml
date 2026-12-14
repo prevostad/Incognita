@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.IsEventuallyExact"
+module = "Incognita.BatchedBandits.Profile"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:exact"
+meaning = "A grid is eventually exact for x if there is l0 such that t (l + 1) = ceil(t l ^ x) for every l >= l0."
+conventions = "Real power of the end cast to R, ceiling in Nat (Nat.ceil)."
+source = "[INC-P011, Definition def:exact]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.Grid.isEventuallyExact_doublyExp"]
+known_cases = []
+exclusion = ["Incognita.BatchedBandits.Grid.not_isEventuallyExact_sequential"]
+non_vacuity = ["Incognita.P011.exact_continuation_satisfiable", "Incognita.P011.diagonal_satisfiable", "Incognita.P011.main_exists_grid_satisfiable", "Incognita.P011.main_regret_exists_grid_satisfiable", "Incognita.P011.hy_exists_grid_satisfiable"]
