@@ -233,6 +233,7 @@ public import Incognita.P006.Mask
 public import Incognita.P006.Regret
 public import Incognita.P006.UCB
 public import Incognita.P006.Witnesses
+public import Incognita.P007.Classes
 public import Incognita.P007.Constant
 public import Incognita.P007.Gaussian
 public import Incognita.P007.GravesLai
