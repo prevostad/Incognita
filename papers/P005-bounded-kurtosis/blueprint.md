@@ -4,16 +4,17 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 
 The formalisation is split (AGENTS.md §6.1; role `formalize-statements`, Size): the paper has 28
 results to freeze (4 with six, four, four and three items), about 60 frozen statements, far beyond
-one pull request. The first statements pull request (this one) adds the definitions with their
-checks and catalogue entries, and no frozen statement. The next ones freeze every result, in this
-order (see Open problems for the reason of the order):
+one pull request. The first statements pull request added the definitions with their checks and
+catalogue entries, and no frozen statement. The second (this one) freezes the information function,
+the index and the escape lemma: `prop:dual`, `prop:kinfty`, `prop:regularity`, `cor:largegap`,
+`lem:index`, `lem:escape` (20 statements). The next ones freeze the rest, in this order (see Open
+problems for the reason of the order):
 
-1. the information function and the concentration: `prop:dual`, `prop:kinfty`,
-   `prop:regularity`, `cor:largegap`, `lem:index`, `thm:deviation`, `cor:confseq`, `lem:escape`;
-2. the appendix lemmas on $\mathcal K$: `lem:G`, `lem:repr`, `lem:strict`, `lem:lsc`, `lem:lambda`,
-   `lem:weak`, `lem:finite`, `lem:alllaws`, `lem:mixkl`, `lem:atom`, `lem:mixture`,
-   `lem:expansion`, `lem:tail`, `lem:mixbound`;
-3. the regret: `thm:main`, `cor:exact`, `lem:decomp`, `lem:termA`, `lem:termB`, `lem:termC`.
+1. the concentration and the appendix lemmas on $\mathcal K$: `thm:deviation`, `cor:confseq`,
+   `lem:G`, `lem:repr`, `lem:strict`, `lem:lsc`, `lem:lambda`, `lem:weak`, `lem:finite`,
+   `lem:alllaws`, `lem:mixkl`, `lem:atom`, `lem:mixture`, `lem:expansion`, `lem:tail`,
+   `lem:mixbound` (split again if they do not fit in one pull request);
+2. the regret: `thm:main`, `cor:exact`, `lem:decomp`, `lem:termA`, `lem:termB`, `lem:termC`.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -28,38 +29,52 @@ order (see Open problems for the reason of the order):
 | def:algorithm | definition | Incognita.StochasticBandits.IsKLUCBKurt, Incognita.StochasticBandits.klucbKurtIndex, Incognita.StochasticBandits.klucbKurtThreshold | new (`Incognita/StochasticBandits/KLUCBKurt.lean`); "KL-UCB-Kurt with any order of the first pulls and any tie rule" is `IsKLUCBKurt κ alg` |
 | (prop:dual(iv)) | definition | Incognita.StochasticBandits.kurtDualObjective | new (`KurtosisDual.lean`): $\mathbb E_R\log h_\lambda(Y)\in[-\infty,\infty)$, in `EReal`; it is the paper's notation, not a node |
 | cite:LS-16.2 | cited | (not frozen) | LMLExplore has the consistent form (`eventually_mul_log_le_integral_pullCount_of_isConsistent`, `eventually_mul_log_le_integral_regret_of_isConsistent`) |
-| prop:dual | frozen | (next statements pull request) | items (i)–(vi) |
-| prop:kinfty | frozen | (next statements pull request) | items (i)–(iv) |
-| prop:regularity | frozen | (next statements pull request) | items (i)–(iii) |
-| cor:largegap | frozen | (next statements pull request) | |
-| lem:index | frozen | (next statements pull request) | items (i)–(iii); (i) includes the existence of a learner with `IsKLUCBKurt κ alg` (the paper's "a well-defined algorithm") |
-| thm:main | frozen | (third statements pull request) | items (i)–(ii) |
-| cor:exact | frozen | (third statements pull request) | items (i)–(iv) |
-| thm:deviation | frozen | (next statements pull request) | items (i)–(ii) |
-| cor:confseq | frozen | (next statements pull request) | |
-| lem:escape | frozen | (next statements pull request) | |
+| prop:dual | frozen | Incognita.Statements.P005.kinf_eq_normalised | (i), the formulas: $\mathcal K=\mathcal K^{\ge}$ and the two infima over $(c,s)$ |
+| prop:dual | frozen | Incognita.Statements.P005.kinf_mono_rightContinuous | (i), non-decreasing and right-continuous in $\mu$ |
+| prop:dual | frozen | Incognita.Statements.P005.normalised_class | (ii) |
+| prop:dual | frozen | Incognita.Statements.P005.dual_set | (iii) |
+| prop:dual | frozen | Incognita.Statements.P005.normalisedKinf_dual | (iv), both cases |
+| prop:dual | frozen | Incognita.Statements.P005.kinf_dual | (v), (`eq:dual`) |
+| prop:dual | frozen | Incognita.Statements.P005.normalisedKinf_finite_support | (vi) |
+| prop:kinfty | frozen | Incognita.Statements.P005.largest_atom | (i) |
+| prop:kinfty | frozen | Incognita.Statements.P005.kinf_le_kinfInfty | (ii) |
+| prop:kinfty | frozen | Incognita.Statements.P005.kinf_dirac | (iii) |
+| prop:kinfty | frozen | Incognita.Statements.P005.kinfInfty_bounds | (iv) |
+| prop:regularity | frozen | Incognita.Statements.P005.kinf_lowerSemicontinuous | (i) |
+| prop:regularity | frozen | Incognita.Statements.P005.kinf_continuous_level | (ii) |
+| prop:regularity | frozen | Incognita.Statements.P005.kinf_pos | (iii) |
+| cor:largegap | frozen | Incognita.Statements.P005.kinf_large_gap |  |
+| lem:index | frozen | Incognita.Statements.P005.kinf_empirical_usc | (i), the empirical $\mathcal K$ is upper semicontinuous, hence Borel |
+| lem:index | frozen | Incognita.Statements.P005.klucbKurt_wellDefined | (i), the index is Borel in the history, and some learner has `IsKLUCBKurt κ alg` (the paper's "a well-defined algorithm") |
+| lem:index | frozen | Incognita.Statements.P005.klucbKurtIndex_eq_top | (ii) |
+| lem:index | frozen | Incognita.Statements.P005.klucbKurtIndex_const_rewards | (iii) |
+| thm:main | frozen | (fourth statements pull request) | items (i)–(ii) |
+| cor:exact | frozen | (fourth statements pull request) | items (i)–(iv) |
+| thm:deviation | frozen | (third statements pull request) | items (i)–(ii) |
+| cor:confseq | frozen | (third statements pull request) | |
+| lem:escape | frozen | Incognita.Statements.P005.escape |  |
 | cite:L17-thm2 | cited | (not frozen) | compared with, not used |
 | cite:L17-thm9 | cited | (not frozen) | compared with, not used |
 | cite:AJK21-cor2 | cited | (not frozen) | compared with, not used |
 | cite:PA26-thm3.1 | cited | (not frozen) | compared with, not used |
-| lem:G | frozen | (second statements pull request) | items (a)–(d) |
-| lem:repr | frozen | (second statements pull request) | |
-| lem:strict | frozen | (second statements pull request) | items (a)–(b) |
-| lem:lsc | frozen | (second statements pull request) | |
-| lem:lambda | frozen | (second statements pull request) | items (a)–(d) |
-| lem:weak | frozen | (second statements pull request) | |
-| lem:finite | frozen | (second statements pull request) | |
-| lem:alllaws | frozen | (second statements pull request) | |
-| lem:mixkl | frozen | (second statements pull request) | |
-| lem:atom | frozen | (second statements pull request) | |
-| lem:mixture | frozen | (second statements pull request) | |
-| lem:expansion | frozen | (second statements pull request) | |
-| lem:tail | frozen | (second statements pull request) | |
-| lem:decomp | frozen | (third statements pull request) | |
-| lem:termA | frozen | (third statements pull request) | |
-| lem:termB | frozen | (third statements pull request) | |
-| lem:termC | frozen | (third statements pull request) | |
-| lem:mixbound | frozen | (second statements pull request) | |
+| lem:G | frozen | (third statements pull request) | items (a)–(d) |
+| lem:repr | frozen | (third statements pull request) | |
+| lem:strict | frozen | (third statements pull request) | items (a)–(b) |
+| lem:lsc | frozen | (third statements pull request) | |
+| lem:lambda | frozen | (third statements pull request) | items (a)–(d) |
+| lem:weak | frozen | (third statements pull request) | |
+| lem:finite | frozen | (third statements pull request) | |
+| lem:alllaws | frozen | (third statements pull request) | |
+| lem:mixkl | frozen | (third statements pull request) | |
+| lem:atom | frozen | (third statements pull request) | |
+| lem:mixture | frozen | (third statements pull request) | |
+| lem:expansion | frozen | (third statements pull request) | |
+| lem:tail | frozen | (third statements pull request) | |
+| lem:decomp | frozen | (fourth statements pull request) | |
+| lem:termA | frozen | (fourth statements pull request) | |
+| lem:termB | frozen | (fourth statements pull request) | |
+| lem:termC | frozen | (fourth statements pull request) | |
+| lem:mixbound | frozen | (third statements pull request) | |
 
 ## Modelling decisions
 
@@ -144,24 +159,145 @@ order (see Open problems for the reason of the order):
 9. **The threshold** `klucbKurtThreshold t n` is (`eq:threshold`) for natural numbers, with
    `max t 3` cast to `ℝ`; it is at least 1 (`klucbKurtThreshold_ge_one`).
 10. **Weak topology.** Statements about weak convergence and weak compactness (`prop:dual`(ii),
-    `prop:regularity`(i), `lem:lsc`, `lem:escape`) will use Mathlib's `ProbabilityMeasure ℝ` with its
-    topology of weak convergence, which is the paper's (convergence of $\int f\,dP$ for bounded
-    continuous $f$).
+    `prop:regularity`(i), `lem:escape`, and later `lem:lsc`) use Mathlib's `ProbabilityMeasure ℝ`
+    with its topology of weak convergence, which is the paper's (convergence of $\int f\,dP$ for
+    bounded continuous $f$); a sequence is indexed by `ℕ`, and its convergence is `Tendsto … atTop`.
+    The statements about a single law use `P : Measure ℝ` with `[IsProbabilityMeasure P]`.
+11. **Items split into several statements.** An item whose claims are of different kinds is
+    frozen as several statements, each citing the item and its part: `prop:dual`(i) (the formulas;
+    the monotonicity and right-continuity in $\mu$) and `lem:index`(i) (the empirical $\mathcal K$ on
+    $\mathbb R^n$; the index and the existence of the learner). Every other item is one statement,
+    its claims joined by `∧`.
+12. **Small forms.** "Not a Dirac mass" is `∀ x, P ≠ Measure.dirac x`; "finitely supported" is
+    `∃ S : Finset ℝ, R (↑S)ᶜ = 0`, and the support of such a law is the set of its atoms (its
+    complement is `{y | R {y} = 0}`); "a subsequence" is a strictly increasing `φ : ℕ → ℕ`; a
+    `liminf` of values of $\mathcal K$ or $\mathcal K_{\mathcal G}$ is `Filter.liminf` in the complete
+    lattice `ℝ≥0∞`, where it is never a junk value; $\kappa^{-1/2}$ is `(√κ)⁻¹`; the asymptotic
+    expansion of `prop:kinfty`(iv) is `Asymptotics.IsBigO` along `atTop`; the maximum of the dual
+    objective is `IsGreatest` of the image of $\Lambda$; a supremum over $\mathrm{int}\,\Lambda$ is
+    `⨆ lam ∈ interior (kurtDualSet κ), …` in `EReal`.
+13. **For the next statements pull request (`thm:deviation`, `cor:confseq`).** As P004's
+    `kinf_time_uniform` and `kinf_lower_deviation`: the sample is `X : ℕ → Ω → ℝ` with
+    `∀ i, HasLaw (X i) P ℙ` and `iIndepFun X ℙ`, $\hat P_n$ is
+    `(n : ℝ≥0∞)⁻¹ • ∑ l ∈ Finset.range n, Measure.dirac (X l ω)`, and `n 𝒦` is the product in
+    `ℝ≥0∞`, compared with `ENNReal.ofReal` of the real level. In `thm:deviation`(ii) the constants
+    $\delta,J,\eta$ "depend only on $P,\mu,\varepsilon,\kappa$": they are chosen before the probability
+    space (`∃ δ J η, ∀ (Ω : Type u) …`, with an explicit universe `u`), and the event
+    $\mathcal K(\hat P_n,\mu-\delta)\le\mathcal K(P,\mu)-\varepsilon$ is
+    `dInf … (μ - δ) + ENNReal.ofReal ε ≤ dInf … P μ` (decision 2). In `cor:confseq` the suprema
+    $U^\pm_n$ are `sSup` in `EReal` of the images of the sets of reals, as `klucbKurtIndex`.
 
 ## Back-translations
 
-None yet: this pull request freezes no statement.
+Each frozen statement read from the Lean alone, then its differences with the paper's node. Every
+statement assumes `1 < κ`; "a law" is a probability measure on `ℝ`, $\mathcal K(P,\mu)$ is
+`dInf (kurtosisLaws κ) P μ` in $[0,\infty]$, $\mathcal K_{\mathcal G}$ is `normalisedKinf κ`, and
+$\tau_{c,s}P$ is the image of $P$ by $x\mapsto(x-c)/s$.
+
+**`kinf_eq_normalised`** (`prop:dual`(i), formulas). For every law $P$ and real $\mu$:
+$\mathcal K(P,\mu)$ equals the infimum of $\mathrm{KL}(P,Q)$ over the laws $Q$ of `kurtosisLaws κ`
+with $\int x\,dQ\ge\mu$, equals $\inf_{c>\mu}\inf_{s>0}\mathcal K_{\mathcal G}(\tau_{c,s}P)$, and equals
+the same with $c\ge\mu$. Differences: none in content.
+
+**`kinf_mono_rightContinuous`** (`prop:dual`(i), in the level). For every law $P$, the map
+$\mu\mapsto\mathcal K(P,\mu)\in[0,\infty]$ is monotone, and continuous within $[\mu,\infty)$ at every
+$\mu$. Differences: none.
+
+**`normalised_class`** (`prop:dual`(ii)). Every mixture $tQ_1+(1-t)Q_2$, $t\in[0,1]$, of two laws of
+$\mathcal G$ is in $\mathcal G$; the set of probability measures whose measure is in $\mathcal G$ is
+compact for the weak topology; $\mathcal G\subseteq$ `kurtosisLaws κ`; $R\mapsto\mathcal K_{\mathcal G}(R)$
+is lower semicontinuous on `ProbabilityMeasure ℝ`; and for every law $R$ with
+$\mathcal K_{\mathcal G}(R)<\infty$ some $Q\in\mathcal G$ has $\mathrm{KL}(R,Q)=\mathcal K_{\mathcal G}(R)$.
+Differences: none in content (convexity written out).
+
+**`dual_set`** (`prop:dual`(iii)). `kurtDualSet κ` $\subseteq\mathbb R\times\mathbb R$ is compact, convex,
+contained in $[-1/\sqrt\kappa,1/\sqrt\kappa]\times[0,1/(\kappa(\kappa-1))]$, has a non-empty interior, and
+equals $\{\lambda:0\le\lambda_2\le1/(\kappa(\kappa-1)),\ |\lambda_1|\le$ `kurtDualHalfWidth κ λ₂`$\}$.
+Differences: none.
+
+**`normalisedKinf_dual`** (`prop:dual`(iv)). For every law $R$: if
+$\int^-\log(1+|y|)\,dR=\infty$, then $\mathcal K_{\mathcal G}(R)=\infty$ and the supremum over the
+interior of $\Lambda$ of `kurtDualObjective κ R λ` is $+\infty$; if it is finite, then for every
+$\lambda\in\Lambda$ the lower integral of $(\log h_\lambda)^+$ is finite, $\mathcal K_{\mathcal G}(R)$ (in
+`EReal`) is the greatest value of the objective on $\Lambda$ and its supremum on the interior, and
+$\mathcal K_{\mathcal G}(R)<\infty$. Differences: "well defined with values in $[-\infty,\infty)$" is read as
+the integrability of the positive part, the convention of `kurtDualObjective` (decision 5).
+
+**`kinf_dual`** (`prop:dual`(v)). For every law $P$ and real $\mu$, $\mathcal K(P,\mu)$ (in `EReal`) is
+$\inf_{c>\mu}\inf_{s>0}\sup_{\lambda\in\mathrm{int}\,\Lambda}$ of `kurtDualObjective κ (τ_{c,s} P) λ`.
+Differences: the paper's $\mathbb E_P\log h_\lambda((X-c)/s)$ is written as the objective of the image law
+$\tau_{c,s}P$ (a change of variables).
+
+**`normalisedKinf_finite_support`** (`prop:dual`(vi)). For every law $R$ carried by a finite set, some
+$Q\in\mathcal G$ has $\mathrm{KL}(R,Q)=\mathcal K_{\mathcal G}(R)$, and a set $A$ of at most two points
+carries all the mass that $Q$ gives to the non-atoms of $R$. Differences: "at most two atoms outside
+the support of $R$" is read as in `lem:finite`: outside the support of $R$, $Q$ is carried by at most
+two points.
+
+**`largest_atom`** (`prop:kinfty`(i)). Every $Q\in$ `kurtosisLaws κ` has $Q\{y\}\le q_\kappa$ for every
+$y$; for $y'\ne y$, the law $q_\kappa\delta_y+(1-q_\kappa)\delta_{y'}$ is in `kurtosisLaws κ`, gives the
+mass $q_\kappa$ to $y$, and has kurtosis $\kappa$. Differences: none (masses in `ℝ≥0∞`).
+
+**`kinf_le_kinfInfty`** (`prop:kinfty`(ii)). For every law $P$ with $x^4$ integrable and every $\mu$,
+$\mathcal K(P,\mu)\le\mathcal K_\infty(\kappa)$. Differences: none.
+
+**`kinf_dirac`** (`prop:kinfty`(iii)). For all reals $y,\mu$, $\mathcal K(\delta_y,\mu)=\mathcal K_\infty(\kappa)$.
+Differences: none.
+
+**`kinfInfty_bounds`** (`prop:kinfty`(iv)). For every $\kappa>1$,
+$\kappa<1/\mathcal K_\infty(\kappa)<\kappa+2$, and $1/\mathcal K_\infty(\kappa)-\kappa-3/2=O(1/\kappa)$ as
+$\kappa\to\infty$. Differences: none.
+
+**`kinf_lowerSemicontinuous`** (`prop:regularity`(i)). For a probability measure $P$ with $x^4$
+integrable and not a Dirac mass, a real $\mu$, a sequence $P_n\to P$ in `ProbabilityMeasure ℝ` and reals
+$\mu_n\to\mu$: $\mathcal K(P,\mu)\le\liminf_n\mathcal K(P_n,\mu_n)$. Differences: none.
+
+**`kinf_continuous_level`** (`prop:regularity`(ii)). For such a law $P$, $\mu'\mapsto\mathcal K(P,\mu')$
+is continuous from $\mathbb R$ to $[0,\infty]$ and tends to $\mathcal K_\infty(\kappa)$ as
+$\mu'\to\infty$. Differences: the unused standing $\mu$ of the proposition is omitted.
+
+**`kinf_pos`** (`prop:regularity`(iii)). For such a law $P$ and $\mu>\int x\,dP$,
+$\mathcal K(P,\mu)>0$. Differences: none.
+
+**`kinf_large_gap`** (`cor:largegap`). For $P\in$ `kurtosisLaws κ` with $m=\int x\,dP$ and
+$\sigma=\sqrt{\mathrm{Var}P}$: $\mathcal K(P,m+\Delta)=\mathcal K(\tau_{m,\sigma}P,\Delta/\sigma)$ for every
+$\Delta$, and $\Delta\mapsto\mathcal K(P,m+\Delta)$ is continuous, monotone, $0$ for $\Delta\le0$, positive
+for $\Delta>0$, and tends to $\mathcal K_\infty(\kappa)$. Differences: none.
+
+**`kinf_empirical_usc`** (`lem:index`(i), first claim). For $n\ge1$ and real $\mu$, the map
+$x\in\mathbb R^n\mapsto\mathcal K(\frac1n\sum_i\delta_{x_i},\mu)$ is upper semicontinuous and measurable.
+Differences: none.
+
+**`klucbKurt_wellDefined`** (`lem:index`(i), second claim). For a finite type of arms with at least two
+elements, measurable singletons: for every $n$ and arm $a$, `klucbKurtIndex κ n h a` is a measurable
+function of the history $h$; and some LML learner satisfies `IsKLUCBKurt κ`. Differences: "the index is
+a Borel function of the rewards observed up to round $t$" is measurability in the whole history (the
+arms pulled and the rewards); "a well-defined algorithm" is the existence of a learner (decision 7).
+
+**`klucbKurtIndex_eq_top`** (`lem:index`(ii)). For every history $h$ of $n$ rounds and arm $a$ pulled at
+least once in it, with $N_a\mathcal K_\infty(\kappa)\le g(n,N_a)$: the index is $+\infty$. Differences: the
+hypothesis $N_a\ge1$ is the lemma's $n\ge1$ (the paper's index is defined at the rounds $t\ge K$).
+
+**`klucbKurtIndex_const_rewards`** (`lem:index`(iii)). Same history and arm, all the rewards of $a$ in
+$h$ equal: the index is $+\infty$ when $N_a\mathcal K_\infty(\kappa)\le g(n,N_a)$, and $-\infty$ when
+$g(n,N_a)<N_a\mathcal K_\infty(\kappa)$. Differences: as for (ii).
+
+**`escape`** (`lem:escape`). For $P$ in `ProbabilityMeasure ℝ` not a Dirac mass, $P_n\to P$, reals $c_n$
+bounded below and $s_n>0$: there is a strictly increasing $\varphi$ such that either
+$(c_{\varphi n},s_{\varphi n})\to(c_0,s_0)$ with $s_0>0$ and
+$\mathcal K_{\mathcal G}(\tau_{c_0,s_0}P)\le\liminf_n\mathcal K_{\mathcal G}(\tau_{c_{\varphi n},s_{\varphi n}}P_{\varphi n})$,
+or $\mathcal K_\infty(\kappa)\le$ that $\liminf$. Differences: none.
 
 ## Open problems
 
-- None of the nodes seems false or ill-posed so far: the definitions follow the paper's.
+- None of the nodes frozen so far seems false or ill-posed.
 - **Non-vacuity of the statements about KL-UCB-Kurt.** The hypotheses of `thm:main`, `cor:exact`(ii),
   `lem:decomp` and `lem:termA`–`lem:termC` include a learner with `IsKLUCBKurt κ alg` and at least two
   arms. Such a learner needs a measurable index (an LML policy is a measurable kernel), which is the
-  paper's `lem:index`(i): the empirical $\mathcal K$ is upper semicontinuous, hence Borel. The library
-  has no such learner yet (with one arm, the constant learner is one:
-  `isKLUCBKurt_const_of_subsingleton`). Hence the order above: `lem:index` is frozen in the next
-  statements pull request, with trivial witnesses; the statements about the learner come last, so that
-  `prove` can prove `lem:index`(i) first and their witnesses are unconditional; otherwise they take
-  the existence of the learner as a hypothesis, as P004's `ufc_lower_bound_satisfiable`. The same
-  holds for `cor:exact`(i), whose hypothesis is a learner consistent over $\mathcal H_\kappa^\alpha$.
+  paper's `lem:index`(i), now frozen as `klucbKurt_wellDefined` (whose conclusion includes the
+  existence of such a learner). The library has no such learner yet (with one arm, the constant
+  learner is one: `isKLUCBKurt_const_of_subsingleton`). Hence the order above: the statements about
+  the learner come last, so that `prove` can prove `klucbKurt_wellDefined` first and their witnesses
+  are unconditional; otherwise they take the existence of the learner as a hypothesis, as P004's
+  `ufc_lower_bound_satisfiable`. The same holds for `cor:exact`(i), whose hypothesis is a learner
+  consistent over $\mathcal H_\kappa^\alpha$.

@@ -233,6 +233,7 @@ public import Incognita.P004.TimeUniform
 public import Incognita.P004.Tools
 public import Incognita.P004.UpperBound
 public import Incognita.P004.Witnesses
+public import Incognita.P005.Witnesses
 public import Incognita.P006.Counts
 public import Incognita.P006.ExampleLearners
 public import Incognita.P006.Examples
