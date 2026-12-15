@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.thin"
+module = "Incognita.BatchedBandits.Thinned"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:thinned"
+meaning = "The thinned grid of a grid g with exponent y > 1: the grid whose ends are Grid.thinSeq g y (it keeps t 1, then after a kept end t~ k the first end of g at least t~ k ^ y)."
+conventions = "Takes the proof hy : 1 < y; the window end T_k = ceil(t~ k ^ y) of the paper is written inline where it is used (Nat.ceil of the real power)."
+source = "[INC-P011, Definition def:thinned]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.thin_doublyExp"]
+exclusion = ["Incognita.BatchedBandits.Grid.thin_sequential_two"]
+non_vacuity = ["Incognita.P011.thinned_grid_satisfiable", "Incognita.P011.thinned_ends_lt_satisfiable", "Incognita.P011.thinned_eventually_eq_satisfiable"]

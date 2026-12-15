@@ -12,9 +12,9 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:consistent | definition | Incognita.BatchedBandits.IsConsistentAtBatchEnds | reused from P006, with the class `unitBandits α` |
 | def:conv | definition | (inline) | $g\in\mathcal G_x$ = `Filter.Tendsto g.ratio Filter.atTop (nhds x)`, as in P000 (`def:ass-x`) |
 | def:exact | definition | Incognita.BatchedBandits.GridPrefix, Incognita.BatchedBandits.Grid.Extends, Incognita.BatchedBandits.GridPrefix.exactSeq, Incognita.BatchedBandits.Grid.IsEventuallyExact | new (`Incognita/BatchedBandits/Profile.lean`); decisions 3–4 |
-| def:deterministic | definition | Learning.Algorithm.IsDeterministic | reused (LML), decision 6; used by the statements of the next pull request |
+| def:deterministic | definition | Learning.Algorithm.IsDeterministic | reused (LML), decision 6 |
 | def:profile | definition | Incognita.BatchedBandits.IsProfile | new (`Incognita/BatchedBandits/Profile.lean`); decision 5 |
-| def:thinned | definition | (next statements pull request) | |
+| def:thinned | definition | Incognita.BatchedBandits.Grid.thinSeq, Incognita.BatchedBandits.Grid.thin | new (`Incognita/BatchedBandits/Thinned.lean`); decision 12; the window end $T_k$ is written inline |
 | def:postponed | definition | (next statements pull request) | |
 | thm:main | frozen | Incognita.Statements.P011.main_lower | (i); proof: Incognita.P011.main_lower (`Incognita.P000.lower_liminf` at the batch ends, (H2) as `IsBigO` by `Incognita.BatchedBandits.isBigO_log_t_of_eventually_div_lt`, then `eventually_lt_div_log_of_monotoneOn`: only the monotonicity of the counts, not `lem:prefix`) |
 | thm:main | frozen | Incognita.Statements.P011.main_exists_grid | (ii); proof: Incognita.P011.main_exists_grid (`Incognita.P011.diagonal` for the profile of the counts, `prefix_profile`, with `γ = 1 / 𝒦_inf(ν_a, m⋆)`, positive by `Incognita.P000.toReal_dInf_pos`; the level `x² γ` at the ends by `Incognita.P000.lower_liminf`) |
@@ -23,15 +23,18 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | cor:answer | frozen | Incognita.Statements.P011.no_learner_both_levels | proof: Incognita.P011.no_learner_both_levels (the instance of `Incognita.P006.exists_mem_unitBandits_gap_pos` in place of the paper's Bernoulli instance `(1/2, 1/4, …)`; (H2) from the `limsup` bound, along `g.t ℓ → ∞`; `main_exists_grid` with the prefix `(max 2 K)`) |
 | cor:hy | frozen | Incognita.Statements.P011.hy_levels | membership in $\mathcal M_0$ and the levels on every grid; proof: Incognita.P011.hy_levels (`Incognita.P000.hy_infoModel_zero`, `hy_isConsistent`, `hy_tendsto_count`, `dyadic_upper`, `Incognita.P011.main_lower`, `frequently_lt_of_tendsto_ends`) |
 | cor:hy | frozen | Incognita.Statements.P011.hy_exists_grid | the strict inequality on some grid extending any prefix; proof: Incognita.P011.hy_exists_grid (`main_exists_grid`, with (H1)–(H2) from `Incognita.P000.hy_isConsistent` and `hy_tendsto_count`) |
-| thm:approach | frozen | (next statements pull request) | draft: `Incognita.Exploration.P011.approach` (`Exploration/P011/Drafts.lean`) |
-| cor:infimum | frozen | (next statements pull request) | draft: `Incognita.Exploration.P011.infimum` |
-| thm:m1 | frozen | (next statements pull request) | draft: `Incognita.Exploration.P011.m1_levels` |
+| thm:approach | frozen | Incognita.Statements.P011.approach | counts and regret in one statement, so that one learner serves both (decision 11) |
+| cor:infimum | frozen | Incognita.Statements.P011.infimum | the suprema and infima in `EReal` (decision 7) |
+| thm:m1 | frozen | Incognita.Statements.P011.m1_levels | the learner is chosen before `x` (decision 11) |
 | lem:prefix | frozen | Incognita.Statements.P011.prefix_profile | counts and regret, one statement; proof: Incognita.P011.prefix_profile (Step 2: `policy_eq_of_t_eq`; Steps 3–4: `integral_pullCount_eq_of_policy_eq`, from LML's `IsAlgEnvSeq.isAlgEnvSeqUntil_of_policy_eq` and `IsAlgEnvSeqUntil.map_history`) |
 | lem:exact | frozen | Incognita.Statements.P011.exact_continuation | proof: Incognita.P011.exact_continuation (Step 1: `ceil_rpow_bounds`; `two_le_exactSeq`, `exactSeq_strictMono`) |
 | lem:trivial | frozen | Incognita.Statements.P011.trivial_level | proof: Incognita.P011.trivial_level (`eventually_lt_div_log_of_monotoneOn`, for one function: property (a) of a profile on the grid `g`) |
 | lem:diagonal | frozen | Incognita.Statements.P011.diagonal | proof: Incognita.P011.diagonal (Step 1: `diagonal_stage`, with the tolerance `η_k = 1/(k+2)` and the lower bound `x (1 - η) / (1 + η)` on the ratio of the low end in place of `(1 - δ_k) x² / (x + δ_k)`) |
-| lem:batchfn | frozen | (next statements pull request) | |
-| lem:thinned | frozen | (next statements pull request) | |
+| lem:batchfn | frozen | Incognita.Statements.P011.batch_actions | items (i)–(ii), for one deterministic learner batched on a grid (decision 13) |
+| lem:batchfn | frozen | Incognita.Statements.P011.batch_actions_model | last claim: in $\mathcal M_0$ the functions of two grids with the same first $k$ ends coincide (decision 13) |
+| lem:thinned | frozen | Incognita.Statements.P011.thinned_grid | (i); that $\tilde g$ is a grid is part of `Grid.thin` |
+| lem:thinned | frozen | Incognita.Statements.P011.thinned_ends_lt | (ii) |
+| lem:thinned | frozen | Incognita.Statements.P011.thinned_eventually_eq | (iii) |
 | lem:virtual | frozen | (next statements pull request) | |
 | lem:window | frozen | (next statements pull request) | |
 | prop:postpone | frozen | (next statements pull request) | |
@@ -77,15 +80,15 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
    mass) is LML's `Learning.Algorithm.IsDeterministic` (every policy is `Kernel.deterministic f`
    for a measurable `f`); on a finite discrete set of arms the two agree (the measurability of `f`
    is Step 1 of the paper's proof of `lem:batchfn`). A deterministic learner for imposed grids is
-   `∀ g, (π g).IsDeterministic`. Used only by the statements of the next pull request.
+   `∀ g, (π g).IsDeterministic`. Used by `approach`, `m1_levels`, `batch_actions` and
+   `batch_actions_model`.
 7. **Lower and upper limits.** As in P000 (its decision 7), no `Filter.liminf`/`limsup` in `ℝ` (junk
    values for unbounded sequences): `liminf u ≥ L` is `∀ c < L, ∀ᶠ t in atTop, c < u t`;
    `liminf u > L` is `∃ c > L, ∀ᶠ t in atTop, c < u t`; `liminf u ≤ L` is
    `∀ c > L, ∃ᶠ t in atTop, u t < c`; `limsup u ≤ L` is `∀ c > L, ∀ᶠ t in atTop, u t < c`;
    `limsup u ≥ L` is `∀ c < L, ∃ᶠ t in atTop, c < u t`; (H2) `limsup_ℓ u_ℓ < ∞` (a non-negative
    sequence) is `∃ C, ∀ᶠ ℓ in atTop, u_ℓ ≤ C`. The supremum over the grids of lower limits in
-   `cor:infimum` (next pull request; draft in `Exploration/P011/Drafts.lean`) is computed in
-   `EReal`, where `Filter.liminf` has no junk value.
+   `cor:infimum` (`infimum`) is computed in `EReal`, where `Filter.liminf` has no junk value.
 8. **(H1)–(H2) on every grid.** The hypotheses of `thm:main` are kept as in the paper: for every
    grid `g` with `Tendsto g.ratio atTop (nhds x)`, consistency (`hcons`) and (H2) (`hlog`). In
    (iii), (H2) is assumed for every sub-optimal arm `c`, which contains (H2) for `a`; the
@@ -99,16 +102,40 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 10. **Number of arms in the grid lemmas.** `lem:exact`, `lem:trivial` and `lem:diagonal` do not
     involve arms; they are stated for grids `Grid K` with any `K : ℕ`, as P006 and P000 state
     their grid lemmas (`grid_logEnd`, `sums_grid`).
-11. **Scope of this pull request.** The results of Section 4 that rest on Theorem `thm:main` and the
-    lemmas of its proof (Appendix B) are frozen here. Theorem `thm:approach`, Corollary
-    `cor:infimum` and Theorem `thm:m1`, and the lemmas of Appendix C with the thinned grid and the
-    postponed learner (`def:thinned`, `def:postponed`, `lem:batchfn`, `lem:thinned`, `lem:virtual`,
-    `lem:window`, `prop:postpone`, `lem:limits`), are left to the next statements pull request
-    (size, AGENTS.md 6.1). Compiled drafts of the three statements of Section 4.1 are in
-    `Exploration/P011/Drafts.lean`; their encodings: in `thm:m1`, the learner is quantified before
-    `x` ("which does not depend on `x`"); in `thm:approach` and `thm:m1` one statement holds the
-    counts and the regret, so that the same learner serves both; `cor:infimum` is written with
-    `let` and `EReal`.
+11. **Section 4.1 and the order of the statements pull requests.** The first statements pull
+    request froze the results of Section 4 that rest on Theorem `thm:main` and the lemmas of its
+    proof (Appendix B). The second freezes Theorem `thm:approach`, Corollary `cor:infimum`, Theorem
+    `thm:m1` (from the drafts of the first, now removed from `Exploration/`), `lem:batchfn` and,
+    with the thinned grid, `lem:thinned`. Their encodings: in `thm:m1`, the learner is quantified
+    before `x` ("which does not depend on `x`"); in `thm:approach` and `thm:m1` one statement holds
+    the counts and the regret, so that the same learner serves both; "`lim_ℓ = limsup_t = L`" is
+    `Tendsto` at the ends together with `limsup ≤ L` and `limsup ≥ L`; `cor:infimum` is written with
+    `let` and `EReal`. These three statements are existential in the learner: they use neither the
+    thinned grid nor the postponed learner. The postponed learner (`def:postponed`) and the results
+    stated with it (`lem:virtual`, `lem:window`, `prop:postpone`, `lem:limits`) are left to a third
+    statements pull request (size, AGENTS.md 6.1).
+12. **Thinned grids.** $\tilde g$ is `g.thin hy : Grid K` for `hy : 1 < y`, whose ends are the
+    sequence `g.thinSeq y` (defined for every `y`, by recursion and `Nat.find`: `t̃ (k + 1) = t ℓ`
+    for the least `ℓ ≥ 1` with `t̃ k ^ y ≤ t ℓ`, which is the least end of `g` that is at least
+    `t̃ k ^ y` since the ends increase). Unlike the exact continuation (decision 4), the thinned grid
+    is a `Grid` by definition, because the postponed learner runs `π^{g̃}` on it: the definition
+    carries the proof that its ends increase strictly (`t̃ k ≥ 2` and `y > 1` give
+    `t̃ k < t̃ k ^ y ≤ t̃ (k + 1)`), so Lemma `lem:thinned`(i) keeps its two other claims. The window
+    end `T_k = ⌈t̃_k ^ y⌉` is written inline (`Nat.ceil` of the real power). Known case: for
+    `1 < y ≤ 2` the doubly exponential grid is its own thinned grid (`Grid.thin_doublyExp`);
+    exclusion: for `y = 2` the thinned grid of `𝖲_2` skips its end `3` (`Grid.thin_sequential_two`).
+    "The ends of `g` smaller than `t`" (`lem:thinned`(ii)) is the set `Set.range g.t ∩ Set.Iio t`.
+13. **Lemma `lem:batchfn`.** Rounds from `0`: the paper's rounds `s_k < t ≤ s_(k+1)` are the `n`
+    with `κ.t k ≤ n < κ.t (k + 1)`, `A_t` is `IT.action n`, `Y_t` is `IT.feedback n`, and `H_(s_k)`
+    is `IT.hist (κ.t k) : Hist Unit α ℝ (κ.t k)` (LML's history of the rounds `0, …, κ.t k - 1`).
+    The functions `σ_t` are one function `σ : ℕ → Hist Unit α ℝ (κ.t k) → α` (index `n`), chosen
+    before the instance; each `σ n` is measurable (the proof builds them from measurable action
+    functions, and the postponed learner needs it). Item (ii) is
+    `condDistrib (i ↦ IT.feedback (κ.t k + i)) (IT.hist (κ.t k)) P h = Measure.pi (i ↦ ν (σ (κ.t k + i) h))`
+    for `P.map (IT.hist (κ.t k))`-almost every `h`, `i : Fin (κ.t (k + 1) - κ.t k)`. The last claim
+    is a second statement, about a family `σ κ m n` (grid, length of the history, round) that
+    satisfies (i)–(ii) for every `π^κ` at every batch and the coincidence: the length is an argument
+    so that the functions of two grids have the same type.
 
 ## Back-translations
 
@@ -191,6 +218,70 @@ From the Lean: for `x > 1`, `γ > 0`, a profile `φ` with `liminf_ℓ φ g (t �
 every grid converging to `x`: for every prefix `p` there is a grid converging to `x`, eventually
 exact for `x`, extending `p`, with `liminf_t φ g t / log t > x γ`.
 Differences with the node: any `K` (decision 10).
+
+### Incognita.Statements.P011.approach (thm:approach)
+From the Lean: for `x > 1` and `η > 0` there is a family `π` of learners, one per grid, each
+deterministic (every policy a Dirac kernel of a measurable function), in `InfoModel 0`, such that for
+every grid `g` converging to `x`: `π g` is consistent at the batch ends on `unitBandits α`, and for
+every `ν ∈ unitBandits α`: for every arm `a` with `gap ν a > 0`, `E[N_a(t ℓ)] / log t ℓ → x² / K_a`,
+`limsup_t E[N_a(t)] / log t ≤ x² / K_a` and `≥ x² / K_a`, and `liminf_t ≤ (x + η) / K_a`; and the
+regret `∑_c Δ_c E[N_c(t)]` has the same four properties with `x² S(ν)` and `(x + η) S(ν)`,
+`S(ν) = ∑_{c : Δ_c > 0} Δ_c / K_c`.
+Differences with the node: none of substance (decisions 7 and 11); the regret claims hold for every
+`ν`, including those without a sub-optimal arm, where they are trivial, as in the paper.
+
+### Incognita.Statements.P011.m1_levels (thm:m1)
+From the Lean: there is one family `π` of deterministic learners in `InfoModel 1` (during batch
+`ℓ + 1` the policy depends on the grid only through `t 1, …, t (ℓ + 1)`) such that for every `x > 1`
+and every grid `g` converging to `x`: `π g` is consistent at the batch ends on `unitBandits α`, and,
+for every `ν ∈ unitBandits α` and sub-optimal `a`, the limit at the ends and the `limsup` over all
+rounds are `x² / K_a` and the `liminf` over all rounds is `x / K_a` (`≥` and `≤`); the regret has the
+same properties with `x² S(ν)` and `x S(ν)`.
+Differences with the node: the learner is quantified before `x`, which is the paper's "which does
+not depend on `x`" (decision 11).
+
+### Incognita.Statements.P011.infimum (cor:infimum)
+From the Lean: for `x > 1`, `ν ∈ unitBandits α`, `a` sub-optimal, let `C` be the families `π` in
+`InfoModel 0` that, on every grid converging to `x`, are consistent at the batch ends and have
+`E[N_a(t ℓ)] / log t ℓ` eventually bounded; `λ(π) ∈ EReal` the supremum, over the grids converging to
+`x`, of `liminf_t E[N_a(t)] / log t` (in `EReal`); `C'` the members of `C` with, on every grid
+converging to `x`, the limit `x² / K_a` at the ends and the `limsup` `x² / K_a` over all rounds.
+Then `x / K_a < λ(π)` for every `π ∈ C`, and `⨅_{π ∈ C} λ(π) = ⨅_{π ∈ C'} λ(π) = x / K_a`.
+Differences with the node: none (`EReal`, decision 7).
+
+### Incognita.Statements.P011.batch_actions (lem:batchfn, (i)–(ii))
+From the Lean: for a grid `κ`, a deterministic learner `π` batched on `κ` and `k`, there is
+`σ : ℕ → Hist Unit α ℝ (κ.t k) → α` with every `σ n` measurable such that, for every Markov kernel
+`ν`, under `trajMeasure π (bandit ν)`: for every round `n` (from `0`) with `κ.t k ≤ n < κ.t (k + 1)`,
+the action at `n` is almost surely `σ n` of the history of the first `κ.t k` rounds; and, for almost
+every value `h` of that history, the conditional law of the rewards of the rounds
+`κ.t k, …, κ.t (k + 1) - 1` given it is the product of the laws `ν (σ n h)`.
+Differences with the node: rounds from `0`; the measurability of `σ` is added to the conclusion
+(decision 13); `hK` (`K ≥ 2`) is the setting and is not used.
+
+### Incognita.Statements.P011.batch_actions_model (lem:batchfn, last claim)
+From the Lean: for a family `π` of deterministic learners in `InfoModel 0`, there is
+`σ κ m n : Hist Unit α ℝ m → α`, all measurable, such that for every grid `κ`, every `k` and every
+`ν`, `σ κ (κ.t k)` satisfies the two properties of `batch_actions` for `π κ` at batch `k + 1`, and,
+whenever `κ, κ'` have the same ends `t 1, …, t k` and `κ.t k ≤ n < min (κ.t (k + 1)) (κ'.t (k + 1))`,
+`σ κ (κ.t k) n = σ κ' (κ.t k) n`.
+Differences with the node: "the functions of Lemma `lem:batchfn` coincide" is the existence of one
+choice of these functions for all grids that coincide (decision 13).
+
+### Incognita.Statements.P011.thinned_grid (lem:thinned (i))
+From the Lean: for `y > 1` and a grid `g`, every end of the grid `g.thin hy` is an end of `g`, and,
+for `k ≥ 1`, `t̃ k < ⌈t̃ k ^ y⌉₊ ≤ t̃ (k + 1)`.
+Differences with the node: "`g̃` is a grid" is the type of `g.thin hy` (decision 12).
+
+### Incognita.Statements.P011.thinned_ends_lt (lem:thinned (ii))
+From the Lean: for `y > 1`, grids `g, g'` and `t : ℕ`, if the ends of `g` and of `g'` smaller than
+`t` form the same set, so do the ends of `g.thin hy` and `g'.thin hy` smaller than `t`.
+Differences with the node: "depend only through" as this implication (decision 12).
+
+### Incognita.Statements.P011.thinned_eventually_eq (lem:thinned (iii))
+From the Lean: for `1 < y < x` and a grid `g` converging to `x`, there are `k₀ ≥ 1` and `d` with
+`t̃ k = t (k + d)` for every `k ≥ k₀`, and the thinned grid converges to `x`.
+Differences with the node: none.
 
 ## Open problems
 

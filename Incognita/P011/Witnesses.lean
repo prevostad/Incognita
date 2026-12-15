@@ -9,6 +9,7 @@ public import Incognita.P000.InfoModel
 public import Incognita.P000.UpperBound
 public import Incognita.P000.Witnesses
 public import Incognita.BatchedBandits.Profile
+public import Incognita.BatchedBandits.Thinned
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P011
 
@@ -178,5 +179,72 @@ lemma diagonal_satisfiable :
         ∀ c < x ^ 2 * γ, ∀ᶠ ℓ in atTop, c < φ g (g.t ℓ) / Real.log (g.t ℓ) :=
   ⟨2, 1, fun _ t ↦ 4 * Real.log t, one_lt_two, zero_lt_one, isProfile_mul_log (by norm_num),
     fun g _ _ hc ↦ eventually_lt_mul_log_div g (by norm_num at hc ⊢; linarith)⟩
+
+/-! ### Section 4.1: Theorems `thm:approach`, `thm:m1` and Corollary `cor:infimum` -/
+
+/-- `Incognita.Statements.P011.approach`: two arms, `x = 2` and `η = 1`. -/
+lemma approach_satisfiable : ∃ x η : ℝ, 2 ≤ Fintype.card Bool ∧ 1 < x ∧ 0 < η :=
+  ⟨2, 1, two_le_card_bool, one_lt_two, one_pos⟩
+
+/-- `Incognita.Statements.P011.m1_levels`: two arms. -/
+lemma m1_levels_satisfiable : 2 ≤ Fintype.card Bool := two_le_card_bool
+
+/-- `Incognita.Statements.P011.infimum`: two arms, `x = 2`, the example instance and its
+sub-optimal arm `false`. -/
+lemma infimum_satisfiable :
+    ∃ (x : ℝ) (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν) (a : Bool), 2 ≤ Fintype.card Bool ∧
+      1 < x ∧ ν ∈ unitBandits Bool ∧ 0 < gap ν a :=
+  ⟨2, exampleBandit, inferInstance, false, two_le_card_bool, one_lt_two, example_instance.1,
+    example_instance.2.2⟩
+
+/-! ### Appendix C: Lemmas `lem:batchfn` and `lem:thinned` -/
+
+/-- The learner `firstRewardAlg true false g` (`Incognita.BatchedBandits.firstRewardAlg`) is
+deterministic: it is an `Algorithm.deterministic`. -/
+lemma firstRewardAlg_isDeterministic {K : ℕ} (g : Grid K) :
+    (firstRewardAlg true false g : Algorithm Unit Bool ℝ).IsDeterministic := by
+  unfold firstRewardAlg
+  infer_instance
+
+/-- `Incognita.Statements.P011.batch_actions`: the sequential grid `𝖲_2` and the deterministic
+learner `firstRewardAlg true false 𝖲_2`, batched on it, which uses the rewards. -/
+lemma batch_actions_satisfiable :
+    ∃ (κ : Grid (Fintype.card Bool)) (π : Algorithm Unit Bool ℝ) (_ : ℕ),
+      2 ≤ Fintype.card Bool ∧ π.IsDeterministic ∧ IsBatched π κ :=
+  ⟨seqTwo, firstRewardAlg true false seqTwo, 0, two_le_card_bool,
+    firstRewardAlg_isDeterministic seqTwo,
+    isBatched_firstRewardAlg true false seqTwo⟩
+
+/-- `Incognita.Statements.P011.batch_actions_model`: the deterministic family
+`κ ↦ firstRewardAlg true false κ`, in `𝓜_0`. -/
+lemma batch_actions_model_satisfiable :
+    ∃ π : Grid (Fintype.card Bool) → Algorithm Unit Bool ℝ, 2 ≤ Fintype.card Bool ∧
+      (∀ κ, (π κ).IsDeterministic) ∧ InfoModel (0 : ℕ∞) π :=
+  ⟨fun κ ↦ firstRewardAlg true false κ, two_le_card_bool, firstRewardAlg_isDeterministic,
+    infoModel_firstRewardAlg true false⟩
+
+/-- `Incognita.Statements.P011.thinned_grid`: `y = 2` and the sequential grid `𝖲_2`. -/
+lemma thinned_grid_satisfiable : ∃ (y : ℝ) (_ : Grid (Fintype.card Bool)), 1 < y :=
+  ⟨2, seqTwo, one_lt_two⟩
+
+/-- `Incognita.Statements.P011.thinned_ends_lt`: `y = 2`, the grid `𝖲_2` twice, and the round
+`t = 3`. -/
+lemma thinned_ends_lt_satisfiable :
+    ∃ (y : ℝ) (g g' : Grid (Fintype.card Bool)) (t : ℕ), 1 < y ∧
+      Set.range g.t ∩ Set.Iio t = Set.range g'.t ∩ Set.Iio t :=
+  ⟨2, seqTwo, seqTwo, 3, one_lt_two, rfl⟩
+
+/-- The ratios of the doubly exponential grid tend to `2` (they are all `2` from `ℓ = 2` on). -/
+lemma tendsto_ratio_doublyExp {K s : ℕ} (hs : max 2 K ≤ s) :
+    Tendsto (Grid.doublyExp s hs).ratio atTop (nhds 2) :=
+  tendsto_const_nhds.congr' (eventually_atTop.2 ⟨2, fun _ hℓ ↦ (Grid.ratio_doublyExp hℓ).symm⟩)
+
+/-- `Incognita.Statements.P011.thinned_eventually_eq`: `y = 3 / 2`, `x = 2` and the doubly
+exponential grid `t ℓ = 2 ^ 2 ^ (ℓ - 1)`, whose ratios tend to `2`. -/
+lemma thinned_eventually_eq_satisfiable :
+    ∃ (x y : ℝ) (g : Grid (Fintype.card Bool)), 1 < y ∧ y < x ∧
+      Tendsto g.ratio atTop (nhds x) :=
+  ⟨2, 3 / 2, Grid.doublyExp 2 max_two_card_bool_le, by norm_num, by norm_num,
+    tendsto_ratio_doublyExp _⟩
 
 end Incognita.P011
