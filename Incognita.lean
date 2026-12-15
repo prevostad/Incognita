@@ -295,6 +295,7 @@ public import Incognita.P011.HYLevels
 public import Incognita.P011.MainExists
 public import Incognita.P011.MainLower
 public import Incognita.P011.Prefix
+public import Incognita.P011.Thinned
 public import Incognita.P011.TrivialLevel
 public import Incognita.P011.Witnesses
 public import Incognita.StochasticBandits.GravesLai
