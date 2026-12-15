@@ -17,7 +17,8 @@ Proof of the frozen statement `Incognita.Statements.P004.counter_square`
 `liminf_{T → ∞} E N₂(T) / log T ≥ 1 / log (1/(1 - m)) + κ / (4e)` (in eventual form).
 
 The proof builds on the shared Steps 1–3 of `Incognita/P004/Counterexample.lean` and adds:
-* `tendsto_measureReal_pullCount_ge` ([INC-P004, Lemma `lem:explore`]);
+* `ae_eventually_pullCount_ge` ([INC-P004, Lemma `lem:explore`], almost surely in the array
+  model) and its consequence in probability `tendsto_measureReal_pullCount_ge`;
 * the tail-integral and harmonic/quadratic-sum bounds of Steps (5c)–(5d);
 * `Incognita.P004.counter_square` (Step 5).
 -/
@@ -295,19 +296,20 @@ lemma log_sub_le_pullCount_of_empMean_le {a₁ a₂ : α} (h12 : a₁ ≠ a₂) 
   have : (4 : ℝ) ≤ T := by exact_mod_cast hT4
   exact (Real.log_le_log (by linarith) hN1ℓ_ge_real).trans hlog_ineq
 
-/-- [INC-P004, Lemma `lem:explore`] In the setting of Theorem `thm:counter`, with
-`m = m(ν a₁) ∈ (0, 1)`, `d⋆ = log (1 / (1 - m))`, and `0 < ε < 1`, the probability under
-`arrayMeasure ν` that `N₂(T) ≥ (1 - ε) log T / d⋆` tends to `1` as `T → ∞`. -/
-lemma tendsto_measureReal_pullCount_ge {a₁ a₂ : α} (h12 : a₁ ≠ a₂) (hα : ∀ a, a = a₁ ∨ a = a₂)
+/-- [INC-P004, Lemma `lem:explore`], almost surely in the array model: in the setting of Theorem
+`thm:counter`, with `m = m(ν a₁) ∈ (0, 1)`, `d⋆ = log (1 / (1 - m))` and `0 < ε < 1`, along almost
+every run of an IMED learner in `arrayMeasure ν`, eventually `N₂(T) ≥ (1 - ε) log T / d⋆`. The
+paper's Steps 1–4, with a fixed upper threshold `m' ∈ (m, 1)` of the empirical means of arm `a₁`
+(from the strong law of large numbers) instead of the running supremum `m̄_T`.
+-/
+lemma ae_eventually_pullCount_ge {a₁ a₂ : α} (h12 : a₁ ≠ a₂) (hα : ∀ a, a = a₁ ∨ a = a₂)
     {ν : Kernel α ℝ} [IsMarkovKernel ν]
     (h1 : ν a₁ ∈ semiBoundedLaws) (hm0 : 0 < ∫ x, id x ∂(ν a₁)) (hm1 : ∫ x, id x ∂(ν a₁) < 1)
     (h2 : ν a₂ = Measure.dirac 0) {alg : Algorithm Unit α ℝ} (halg : IsIMED alg)
     {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
-    Tendsto (fun T : ℕ ↦ (arrayMeasure ν).real
-        {ω : ProbSpace α ℝ |
-          (1 - ε) * Real.log T / Real.log (1 / (1 - ∫ x, id x ∂(ν a₁))) ≤
-            (pullCount (action alg) a₂ T ω : ℝ)})
-      atTop (𝓝 1) := by
+    ∀ᵐ ω : ProbSpace α ℝ ∂(arrayMeasure ν),
+      ∀ᶠ T : ℕ in atTop, (1 - ε) * Real.log T / Real.log (1 / (1 - ∫ x, id x ∂(ν a₁))) ≤
+        (pullCount (action alg) a₂ T ω : ℝ) := by
   have : Fintype α := Fintype.ofFinite α
   set m := ∫ x, id x ∂(ν a₁)
   set dStar := Real.log (1 / (1 - m))
@@ -405,36 +407,52 @@ lemma tendsto_measureReal_pullCount_ge {a₁ a₂ : α} (h12 : a₁ ≠ a₂) (h
     have heq : (1 - ε) * d' / dStar * Real.log T * dStar = (1 - ε) * Real.log T * d' := by
       field_simp
     nlinarith
-  have hae_ev : ∀ᵐ ω : ProbSpace α ℝ ∂(arrayMeasure ν),
-      ∀ᶠ T : ℕ in atTop, (1 - ε) * Real.log T / dStar ≤ (pullCount (action alg) a₂ T ω : ℝ) := by
-    have hcard : Fintype.card α = 2 := by
-      have huniv : (Finset.univ : Finset α) = {a₁, a₂} := by ext a; simp [hα a]
-      rw [Fintype.card, huniv, Finset.card_pair h12]
-    filter_upwards [ae_imedIndex_le_arrayMeasure halg ν, ae_rewards_eq_zero_of_dirac_zero h2, hSLLN]
-      with ω hω hzero2 hlim
-    obtain ⟨S₀, hS₀⟩ := eventually_atTop.1 (hlim.eventually (gt_mem_nhds hm_lt_m'))
-    filter_upwards [eventually_ge_atTop (max 4 (2 * (S₀ + 1))), hev_log_div, hev_log_sq, hev_main]
-      with T hT hdiv hsq hmain
-    have hT4 : 4 ≤ T := le_trans (le_max_left _ _) hT
-    have hS₀T : S₀ + 1 ≤ T / 2 := by
-      have : 2 * (S₀ + 1) ≤ T := le_trans (le_max_right _ _) hT; omega
-    by_cases hbig : min ((T : ℝ) / 2) ((Real.log T) ^ 2) ≤ (pullCount (action alg) a₂ T ω : ℝ)
-    · exact (le_min hdiv hsq).trans hbig
-    · push Not at hbig
-      have hlt_half : (pullCount (action alg) a₂ T ω : ℝ) < (T : ℝ) / 2 := by
-        by_contra hge; exact not_lt.2 ((min_le_left _ _).trans (not_lt.1 hge)) hbig
-      have hlt_sq : (pullCount (action alg) a₂ T ω : ℝ) < (Real.log T) ^ 2 := by
-        by_contra hge; exact not_lt.2 ((min_le_right _ _).trans (not_lt.1 hge)) hbig
-      have hN2_pos : (0 : ℝ) < (pullCount (action alg) a₂ T ω : ℝ) := by
-        have hinit2 : pullCount (action alg) a₂ 2 ω = 1 := hcard ▸ pullCount_card_eq_one hω a₂
-        exact_mod_cast (hinit2 ▸ pullCount_mono a₂ (by omega) ω : 1 ≤ pullCount (action alg) a₂ T ω)
-      have hlogN2 : Real.log (pullCount (action alg) a₂ T ω : ℝ) ≤ 2 * Real.log (Real.log T) := by
-        calc Real.log (pullCount (action alg) a₂ T ω : ℝ)
-            ≤ Real.log ((Real.log T) ^ 2) := Real.log_le_log hN2_pos hlt_sq.le
-          _ = 2 * Real.log (Real.log T) := by rw [Real.log_pow]; norm_num
-      have hcore := log_sub_le_pullCount_of_empMean_le h12 hα hω hzero2 hm'0 hm'1 hS₀T hT4
-        (fun s hs ↦ (hS₀ s hs).le) hlt_half
-      exact hmain.trans ((div_le_iff₀ hd'_pos).2 (by linarith))
+  have hcard : Fintype.card α = 2 := by
+    have huniv : (Finset.univ : Finset α) = {a₁, a₂} := by ext a; simp [hα a]
+    rw [Fintype.card, huniv, Finset.card_pair h12]
+  filter_upwards [ae_imedIndex_le_arrayMeasure halg ν, ae_rewards_eq_zero_of_dirac_zero h2, hSLLN]
+    with ω hω hzero2 hlim
+  obtain ⟨S₀, hS₀⟩ := eventually_atTop.1 (hlim.eventually (gt_mem_nhds hm_lt_m'))
+  filter_upwards [eventually_ge_atTop (max 4 (2 * (S₀ + 1))), hev_log_div, hev_log_sq, hev_main]
+    with T hT hdiv hsq hmain
+  have hT4 : 4 ≤ T := le_trans (le_max_left _ _) hT
+  have hS₀T : S₀ + 1 ≤ T / 2 := by
+    have : 2 * (S₀ + 1) ≤ T := le_trans (le_max_right _ _) hT; omega
+  by_cases hbig : min ((T : ℝ) / 2) ((Real.log T) ^ 2) ≤ (pullCount (action alg) a₂ T ω : ℝ)
+  · exact (le_min hdiv hsq).trans hbig
+  · push Not at hbig
+    have hlt_half : (pullCount (action alg) a₂ T ω : ℝ) < (T : ℝ) / 2 := by
+      by_contra hge; exact not_lt.2 ((min_le_left _ _).trans (not_lt.1 hge)) hbig
+    have hlt_sq : (pullCount (action alg) a₂ T ω : ℝ) < (Real.log T) ^ 2 := by
+      by_contra hge; exact not_lt.2 ((min_le_right _ _).trans (not_lt.1 hge)) hbig
+    have hN2_pos : (0 : ℝ) < (pullCount (action alg) a₂ T ω : ℝ) := by
+      have hinit2 : pullCount (action alg) a₂ 2 ω = 1 := hcard ▸ pullCount_card_eq_one hω a₂
+      exact_mod_cast (hinit2 ▸ pullCount_mono a₂ (by omega) ω : 1 ≤ pullCount (action alg) a₂ T ω)
+    have hlogN2 : Real.log (pullCount (action alg) a₂ T ω : ℝ) ≤ 2 * Real.log (Real.log T) := by
+      calc Real.log (pullCount (action alg) a₂ T ω : ℝ)
+          ≤ Real.log ((Real.log T) ^ 2) := Real.log_le_log hN2_pos hlt_sq.le
+        _ = 2 * Real.log (Real.log T) := by rw [Real.log_pow]; norm_num
+    have hcore := log_sub_le_pullCount_of_empMean_le h12 hα hω hzero2 hm'0 hm'1 hS₀T hT4
+      (fun s hs ↦ (hS₀ s hs).le) hlt_half
+    exact hmain.trans ((div_le_iff₀ hd'_pos).2 (by linarith))
+
+/-- [INC-P004, Lemma `lem:explore`] In the setting of Theorem `thm:counter`, with
+`m = m(ν a₁) ∈ (0, 1)`, `d⋆ = log (1 / (1 - m))`, and `0 < ε < 1`, the probability under
+`arrayMeasure ν` that `N₂(T) ≥ (1 - ε) log T / d⋆` tends to `1` as `T → ∞`: dominated convergence
+from `ae_eventually_pullCount_ge`. -/
+lemma tendsto_measureReal_pullCount_ge {a₁ a₂ : α} (h12 : a₁ ≠ a₂) (hα : ∀ a, a = a₁ ∨ a = a₂)
+    {ν : Kernel α ℝ} [IsMarkovKernel ν]
+    (h1 : ν a₁ ∈ semiBoundedLaws) (hm0 : 0 < ∫ x, id x ∂(ν a₁)) (hm1 : ∫ x, id x ∂(ν a₁) < 1)
+    (h2 : ν a₂ = Measure.dirac 0) {alg : Algorithm Unit α ℝ} (halg : IsIMED alg)
+    {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
+    Tendsto (fun T : ℕ ↦ (arrayMeasure ν).real
+        {ω : ProbSpace α ℝ |
+          (1 - ε) * Real.log T / Real.log (1 / (1 - ∫ x, id x ∂(ν a₁))) ≤
+            (pullCount (action alg) a₂ T ω : ℝ)})
+      atTop (𝓝 1) := by
+  have hae_ev := ae_eventually_pullCount_ge h12 hα h1 hm0 hm1 h2 halg hε0 hε1
+  set m := ∫ x, id x ∂(ν a₁)
+  set dStar := Real.log (1 / (1 - m))
   set G : ℕ → Set (ProbSpace α ℝ) := fun T ↦
     {ω | (1 - ε) * Real.log T / dStar ≤ (pullCount (action alg) a₂ T ω : ℝ)}
   have hG_meas : ∀ T, MeasurableSet (G T) := fun T ↦
