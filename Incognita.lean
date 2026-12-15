@@ -305,6 +305,7 @@ public import Incognita.P011.BatchFn
 public import Incognita.P011.Diagonal
 public import Incognita.P011.Exact
 public import Incognita.P011.HYLevels
+public import Incognita.P011.Infimum
 public import Incognita.P011.MainExists
 public import Incognita.P011.MainLower
 public import Incognita.P011.Prefix
