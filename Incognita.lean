@@ -71,6 +71,7 @@ public import Incognita.ForMathlib.Probability.Moments.Hoeffding
 public import Incognita.ForMathlib.Probability.ProductMeasure
 public import Incognita.ForTauCeti.Probability.BrownianMotion.CameronMartin
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Martingale
+public import Incognita.ForTauCeti.Probability.BrownianMotion.Quartic
 public import Incognita.P000.BadEvents
 public import Incognita.P000.BoundaryTilts
 public import Incognita.P000.ChangeOfMeasure
@@ -135,6 +136,8 @@ public import Incognita.P001.ScreenCost
 public import Incognita.P001.ScreenDeviation
 public import Incognita.P001.ScreenSurvivors
 public import Incognita.P001.Skorokhod
+public import Incognita.P001.SkorokhodIteration
+public import Incognita.P001.SkorokhodMoment
 public import Incognita.P001.Staircase
 public import Incognita.P001.TimeChange
 public import Incognita.P001.TransferContinuous
