@@ -1,0 +1,31 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P011.window
+sha256 07d1c0cafbedf560d8a50f5ca6856f9641ad5632d736e1d79db890c99e25bec2
+constant inductive Incognita.BatchedBandits.Grid
+constant inductive Incognita.BatchedBandits.InfoModel
+constant def Incognita.BatchedBandits.IsBatched
+constant def Incognita.BatchedBandits.SeesRewardsUpTo
+constant def Incognita.BatchedBandits.batchActions
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_le_t
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant theorem Incognita.BatchedBandits.Grid.le_t_one
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.t
+constant def Incognita.BatchedBandits.Grid.thin
+constant def Incognita.BatchedBandits.Grid.thinSeq
+constant theorem Incognita.BatchedBandits.Grid.thinSeq_strictMono
+constant constructor Incognita.BatchedBandits.InfoModel.mk
+constant def Incognita.BatchedBandits.Postponed.arm
+constant def Incognita.BatchedBandits.Postponed.dummyHist
+constant def Incognita.BatchedBandits.Postponed.frequent
+constant def Incognita.BatchedBandits.Postponed.order
+constant def Incognita.BatchedBandits.Postponed.rareCount
+constant def Incognita.BatchedBandits.Postponed.reorder
+constant def Incognita.BatchedBandits.Postponed.scale
+constant def Incognita.BatchedBandits.Postponed.windowCount
+constant theorem Incognita.Statements.P011.window
+constant theorem Incognita.BatchedBandits.Grid.thin._proof_1
+constant def Incognita.BatchedBandits.Grid.thinSeq._f
+constant def Incognita.BatchedBandits.Grid.thinSeq.match_1

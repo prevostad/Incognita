@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Postponed.virtual"
+module = "Incognita.BatchedBandits.Postponed"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:postponed"
+meaning = "The virtual histories Phi_k: Phi_0, Phi_1 the identity; Phi_{k+1}(h) is v = Phi_k(h_0) followed, at the rounds kappa.t k <= i < kappa.t (k + 1), by the action sigma_i(v) and the reward of h at the round rho_v^{-1}(i)."
+conventions = "Rounds from 0 (LML): the paper's round t is the round n = t - 1. Phi_k maps Hist (kappa.t k) to itself; the grid kappa and the window ends T are arguments (both variants)."
+source = "[INC-P011, Definition def:postponed]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P011.virtual_satisfiable", "Incognita.P011.virtual_full_satisfiable"]

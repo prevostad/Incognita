@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.postponedAlg"
+module = "Incognita.BatchedBandits.Postponed"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:postponed"
+meaning = "The postponed learner of a deterministic learner alg on the grid kappa with the window ends T k: the deterministic learner that plays Postponed.action alg hdet kappa T n at the round n."
+conventions = "Its policy is the Dirac mass at the action when the action function is measurable, the policy of alg otherwise; Lemma lem:virtual(i) (frozen statements virtual, virtual_full) states the measurability, so the second branch is never taken."
+source = "[INC-P011, Definition def:postponed]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P011.virtual_satisfiable", "Incognita.P011.window_satisfiable", "Incognita.P011.postpone_satisfiable", "Incognita.P011.limits_satisfiable", "Incognita.P011.virtual_full_satisfiable", "Incognita.P011.window_full_satisfiable", "Incognita.P011.postpone_full_satisfiable", "Incognita.P011.limits_full_satisfiable"]

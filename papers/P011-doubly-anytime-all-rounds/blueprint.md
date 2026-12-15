@@ -15,7 +15,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:deterministic | definition | Learning.Algorithm.IsDeterministic | reused (LML), decision 6 |
 | def:profile | definition | Incognita.BatchedBandits.IsProfile | new (`Incognita/BatchedBandits/Profile.lean`); decision 5 |
 | def:thinned | definition | Incognita.BatchedBandits.Grid.thinSeq, Incognita.BatchedBandits.Grid.thin | new (`Incognita/BatchedBandits/Thinned.lean`); decision 12; the window end $T_k$ is written inline |
-| def:postponed | definition | (next statements pull request) | |
+| def:postponed | definition | Incognita.BatchedBandits.postponement, Incognita.BatchedBandits.fullPostponement, Incognita.BatchedBandits.postponedAlg, Incognita.BatchedBandits.batchActions, Incognita.BatchedBandits.Postponed.virtual, Incognita.BatchedBandits.Postponed.action, Incognita.BatchedBandits.Postponed.arm (with `windowCount`, `scale`, `frequent`, `rareCount`, `order`, `reorder`, `reorderInv`, `dummyHist`) | new (`Incognita/BatchedBandits/Postponed.lean`); decision 14 |
 | thm:main | frozen | Incognita.Statements.P011.main_lower | (i); proof: Incognita.P011.main_lower (`Incognita.P000.lower_liminf` at the batch ends, (H2) as `IsBigO` by `Incognita.BatchedBandits.isBigO_log_t_of_eventually_div_lt`, then `eventually_lt_div_log_of_monotoneOn`: only the monotonicity of the counts, not `lem:prefix`) |
 | thm:main | frozen | Incognita.Statements.P011.main_exists_grid | (ii); proof: Incognita.P011.main_exists_grid (`Incognita.P011.diagonal` for the profile of the counts, `prefix_profile`, with `γ = 1 / 𝒦_inf(ν_a, m⋆)`, positive by `Incognita.P000.toReal_dInf_pos`; the level `x² γ` at the ends by `Incognita.P000.lower_liminf`) |
 | thm:main | frozen | Incognita.Statements.P011.main_regret_lower | (iii), item (i) for the regret; proof: Incognita.P011.main_regret_lower (`Incognita.P000.lower_regret_liminf`, then `eventually_lt_div_log_of_monotoneOn`) |
@@ -35,10 +35,14 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:thinned | frozen | Incognita.Statements.P011.thinned_grid | (i); that $\tilde g$ is a grid is part of `Grid.thin`; proof: Incognita.P011.thinned_grid (`Grid.thinSeq_mem_range`, `Grid.rpow_le_thinSeq_succ_succ`) |
 | lem:thinned | frozen | Incognita.Statements.P011.thinned_ends_lt | (ii); proof: Incognita.P011.thinned_ends_lt (`t̃ (k + 1)` the least end of `g` above `1` or `t̃ k ^ y`: `isLeast_thinSeq_one`, `isLeast_thinSeq_succ_succ`; the induction of Step 2: `thinSeq_eq_of_inter_Iio`) |
 | lem:thinned | frozen | Incognita.Statements.P011.thinned_eventually_eq | (iii); proof: Incognita.P011.thinned_eventually_eq (`eventually_rpow_lt_t_succ`, `thinSeq_succ_eq_of_rpow_lt`; `d ≥ 0` from `exists_thinSeq_eq_t`: `t̃ k = t ℓ` with `ℓ ≥ k`) |
-| lem:virtual | frozen | (next statements pull request) | |
-| lem:window | frozen | (next statements pull request) | |
-| prop:postpone | frozen | (next statements pull request) | |
-| lem:limits | frozen | (next statements pull request) | |
+| lem:virtual | frozen | Incognita.Statements.P011.virtual | (i)–(ii) for the postponement `Π^y`; (i) with the measurability of the actions (decision 14) |
+| lem:virtual | frozen | Incognita.Statements.P011.virtual_full | (i)–(ii) for the full postponement `Π^(∞)` |
+| lem:window | frozen | Incognita.Statements.P011.window | (i)–(iv) for `Π^y` (decision 14) |
+| lem:window | frozen | Incognita.Statements.P011.window_full | (i)–(iv) for `Π^(∞)` |
+| prop:postpone | frozen | Incognita.Statements.P011.postpone | (a)–(c) for `Π^y` |
+| prop:postpone | frozen | Incognita.Statements.P011.postpone_full | (a)–(c) for `Π^(∞)` (the last sentence) |
+| lem:limits | frozen | Incognita.Statements.P011.limits | (i)–(ii) for `Π^y`; `k₁` before `ν`, `c` (decision 14) |
+| lem:limits | frozen | Incognita.Statements.P011.limits_full | (i)–(ii) for `Π^(∞)` |
 | cite:INC-P000-thm:lower | cited | Incognita.Statements.P000.lower_liminf, Incognita.Statements.P000.lower_regret_liminf | (i) and (ii) of the cited node; proved in the library (`Incognita.P000.lower_liminf`, `Incognita.P000.lower_regret_liminf`); (H2) gives their `IsBigO` hypothesis since `log t_ℓ > 0` |
 | cite:INC-P000-thm:upper | cited | Incognita.Statements.P000.hy_infoModel_zero, Incognita.Statements.P000.hy_isConsistent, Incognita.Statements.P000.hy_tendsto_count | proved in the library; HY is deterministic by construction (`hyAlg` is an `Algorithm.deterministic`) |
 | cite:INC-P000-prop:dyA | cited | Incognita.Statements.P000.dyadic_upper | proved in the library; stated for `hyAlg w₀ β g.hyOmega θ γ g` with any `θ, γ → 0` in the ranges of `def:hy`, which contains `hy 1 2 g` (`Grid.hyTheta_mem`, `Grid.hyGamma_mem`, `Grid.tendsto_hyTheta`, `Grid.tendsto_hyGamma`) |
@@ -136,6 +140,47 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
     is a second statement, about a family `σ κ m n` (grid, length of the history, round) that
     satisfies (i)–(ii) for every `π^κ` at every batch and the coincidence: the length is an argument
     so that the functions of two grids have the same type.
+14. **The postponed learner (third statements pull request).** `Incognita/BatchedBandits/Postponed.lean`.
+    * *The functions `σ_t`.* Definition `def:postponed` uses "the functions of Lemma `lem:batchfn`",
+      which the lemma only asserts to exist; a definition cannot use the frozen (unproved) lemma, so
+      `batchActions alg hdet v n` is the construction of its proof (Step 1):
+      `σ n v = f_n(v, (σ i v, 0)_(m ≤ i < n))`, `f_n` LML's `Algorithm.nextAction` (canonical: a Dirac
+      kernel determines its point on a space with measurable singletons), by well-founded recursion
+      on `n`. That these are the functions of the lemma for a batched learner is the proof of
+      `batch_actions`; the frozen statements of Appendix C need no more than this definition.
+    * *One construction, two variants.* `postponedAlg alg hdet κ T` takes the original learner, the grid
+      `κ` and the window ends `T k`; `postponement π hdet hy g` is it with `π g̃`, `κ = g̃ = g.thin hy`,
+      `T_k = ⌈t̃_k ^ y⌉₊`, and `fullPostponement π hdet g` with `π g`, `κ = g`, `T_k = t (k + 1)`.
+      Every result of Appendix C after the definition is stated "for both variants", so each gets two
+      frozen statements (`<name>` and `<name>_full`), both citing the node.
+    * *Window data.* `windowCount σ s T c` (`m_c(v)` for `T = T_k`, and `n_c(t)`, `n'_c(t)` of
+      `lem:window` for `T = t`; `windowCount_eq_pullCount_sub` relates it to LML's `pullCount`), `scale` (`r(v)`, the `sInf` of `{r | 1 ≤ r ≤ K + 1, no arm in the
+      interval}`, non-empty by the paper's pigeonhole argument), `frequent` (`F(v)`), `rareCount`
+      (`m̄(v)`), `order` (the window, frequent rounds first, each group increasing), `reorder` (`ρ_v`)
+      and `reorderInv` (`ρ_v⁻¹`), `arm` (`a'_t(v) = σ (ρ_v n)`), for any `σ : ℕ → α`, `s`, `T`, `L`;
+      the learner uses `σ = batchActions alg hdet v`, `s = κ.t k`, `T = T k`, `L = 1 + log (κ.t k)`.
+      Rounds from `0`: the paper's window `t̃_k < t ≤ T_k` is `κ.t k ≤ n < T k`, its `ρ_v(t̃_k + i)`
+      (the `i`-th round of the list, `i ≥ 1`) is `(order).getD (n - s)` for `n = t̃_k + i - 1`.
+    * *Virtual histories.* `Postponed.virtual alg hdet κ T k : Hist (κ.t k) → Hist (κ.t k)`, by
+      recursion on `k` (`Φ_0 = Φ_1 = id`); the first rounds of a history are Mathlib's `Fin.take`, and
+      the reward at `ρ_v⁻¹ i` is read with LMLExplore's `histReward` (total, `0` outside the
+      history, never read there).
+    * *Measurability.* An LML algorithm needs measurable kernels. Proving the measurability of the
+      action function is Step 1 of the paper's proof of `lem:virtual`, so `postponedAlg` plays the
+      Dirac mass at `Postponed.action … n` when this function is measurable, and `alg.policy n`
+      otherwise; the frozen statements `virtual` and `virtual_full` state, as part of "`Π^y` is a
+      deterministic learner", that every `Postponed.action … n` is measurable, so the second branch
+      is never taken in a proved library.
+    * *Quantifiers of `lem:limits`.* "`k₁` depends only on `g̃` and on the windows (not on `ν` nor `c`)"
+      is the order `x, ρ, hg, hT, ∃ k₁, ∀ ν c γ`; "`t*_k` is defined for `k ≥ k₁`" is the two
+      hypotheses of `prop:postpone`(c) for every `k ≥ k₁`.
+    * *Witnesses.* `virtual`, `window`, `postpone` and their `_full`: the family
+      `κ ↦ firstRewardAlg true false κ` (deterministic, in `𝓜_0`); for `postpone` the hypotheses of
+      (c) also hold at `k = 1` (`y = 10`, `𝖲_2`: `t̃_1 = 2`, `Δ_1 = 1022 ≥ (1 + log 2)⁸`), and for
+      `postpone_full` on `𝖲_2` thinned with exponent `10`. `limits` and `limits_full`: HY with its
+      default parameters on the doubly exponential grid `2 ^ 2 ^ (ℓ - 1)` (its own thinned grid for
+      `y = 2`), `x = ρ = 2`, the example instance and `γ = 1 / 𝒦_inf`, the hypotheses on `e_c` coming
+      from the proved `Incognita.P000.hy_tendsto_count` and `Incognita.P011.hy_levels`.
 
 ## Back-translations
 
@@ -282,6 +327,82 @@ Differences with the node: "depend only through" as this implication (decision 1
 From the Lean: for `1 < y < x` and a grid `g` converging to `x`, there are `k₀ ≥ 1` and `d` with
 `t̃ k = t (k + d)` for every `k ≥ k₀`, and the thinned grid converges to `x`.
 Differences with the node: none.
+
+### Common reading of the postponed learner (Appendix C)
+From the Lean (`Incognita/BatchedBandits/Postponed.lean`): for a deterministic learner `alg`,
+`batchActions alg hdet v n` is the action of `alg` at round `n` (from `0`) after the history `v` of
+`m` rounds followed by the rounds `m, …, n - 1` with the actions `batchActions … i` and reward `0`.
+Given a window `s ≤ n < T` and `L`: `windowCount σ s T c` counts the `n ∈ [s, T)` with `σ n = c`;
+`scale` is the least `r ∈ [1, K + 1]` with no arm count in `[Δ / L^(2r+2), Δ / L^(2r))`
+(`Δ = T - s`); `frequent` the arms with count `≥ Δ / L^(2r)`; `rareCount` the total count of the
+other arms; `order` the window's rounds with a frequent arm, increasing, then the others, increasing;
+`arm σ s T L n = σ (order[n - s])` in the window and `σ n` outside. `virtual … k` maps a history of
+`κ.t k` rounds to the history that keeps the virtual history of its first `κ.t (k - 1)` rounds and
+then, in batch `k`, the actions `σ i v` and the rewards of the original history permuted back. The
+postponed learner plays `alg` in the first batch of `κ`, and in batch `k + 1 ≥ 2` the action
+`arm (batchActions alg (virtual k h₀)) (κ.t k) (T k) (1 + log κ.t k) n` (as a Dirac mass, if this
+action is measurable in the history). `postponement π hdet hy g` runs this with `π g̃`, `κ = g̃`,
+`T_k = ⌈t̃_k ^ y⌉₊`; `fullPostponement π hdet g` with `π g`, `κ = g`, `T_k = t (k + 1)`.
+Differences with `def:postponed`: the functions `σ_t` are the construction of the proof of
+`lem:batchfn` (decision 14), not "the functions of the lemma"; the fallback branch of the policy
+(decision 14).
+
+### Incognita.Statements.P011.virtual (lem:virtual (i)–(ii), `Π^y`)
+From the Lean: for `y > 1` and `π` deterministic in `InfoModel 0`: (i) every action function of the
+postponement is measurable, each learner `postponement π hdet hy g` is deterministic, and the family is
+in `InfoModel 0`; (ii) for every grid `g`, Markov kernel `ν` and `k ≥ 1`, the image of the law of the
+interaction of the postponed learner with `ν` under `ω ↦ Φ_k(history of the first t̃_k rounds)` is the
+law of the history of the first `t̃_k` rounds under `π g̃`, and almost surely each arm is pulled as
+often in that history as in its image by `Φ_k`.
+Differences with the node: "deterministic learner" includes the measurability of the actions,
+written out (decision 14); the variant `Π^(∞)` is `virtual_full`.
+
+### Incognita.Statements.P011.virtual_full (lem:virtual (i)–(ii), `Π^(∞)`)
+From the Lean: as `virtual`, for `fullPostponement π hdet` (`g̃ = g`, `T_k = t (k + 1)`), with
+`InfoModel 1` in (i) and `π g`, `g.t k` in (ii).
+Differences with the node: as for `virtual`.
+
+### Incognita.Statements.P011.window (lem:window, `Π^y`)
+From the Lean: for `y > 1`, `π` deterministic in `InfoModel 0`, a grid `g`, `k ≥ 1`, a history `v`
+of `t̃_k` rounds and an arm `c`, with `σ = batchActions (π g̃) v`, `s = t̃_k`, `T = ⌈t̃_k ^ y⌉₊`,
+`L = 1 + log t̃_k`, `a' = arm σ s T L`, `F`, `m̄`: (i) for `T ≤ t ≤ t̃_(k+1)` the counts of `c` in
+`[s, t)` under `a'` and `σ` agree; (ii) for `s < t ≤ T`, the count under `a'` is at most the count under
+`σ` plus `m̄` if `c ∈ F`; (iii) if `c ∉ F`, the count under `a'` is `0` for `s < t` with `t + m̄ ≤ T`;
+(iv) `m̄ 1(c ∈ F) ≤ K m_c / L²` and `m̄ < K (T - s) / L⁴`.
+Differences with the node: rounds from `0` (the paper's rounds `t̃_k < s ≤ t` are `[t̃_k, t)`);
+`t ≤ T_k - m̄` written `t + m̄ ≤ T_k`.
+
+### Incognita.Statements.P011.window_full (lem:window, `Π^(∞)`)
+From the Lean: as `window` with `π g`, `s = t_k`, `T = t_(k+1)`, `L = 1 + log t_k`.
+Differences with the node: as for `window`.
+
+### Incognita.Statements.P011.postpone (prop:postpone, `Π^y`)
+From the Lean: for `y > 1`, `π` deterministic in `InfoModel 0`, a grid `g`, a Markov kernel `ν` and
+an arm `c`, with `e t` and `e' t` the expected pulls of `c` in the first `t` rounds under `π g̃` and
+under the postponement: for every `k ≥ 1`, (a) `e' t̃_k = e t̃_k`; (b) for `t̃_k < t ≤ t̃_(k+1)`,
+`e' t ≤ e t + K e(t̃_(k+1)) / L_k²`; (c) if `K + 1 ≤ L_k⁴` and `L_k^(2K+4) ≤ T_k - t̃_k`, then
+`t* = t̃_k + ⌊(T_k - t̃_k) / L_k^(2K+4)⌋₊` satisfies `t̃_k < t* ≤ T_k` and
+`e' t* ≤ e t̃_k + e(t̃_(k+1)) / L_k²`.
+Differences with the node: none of substance (`N_c(t)` is LML's `pullCount`, no shift, decision 2).
+
+### Incognita.Statements.P011.postpone_full (prop:postpone, `Π^(∞)`)
+From the Lean: as `postpone` with `π g`, the full postponement, `t_k`, `T_k = t_(k+1)`.
+Differences with the node: none.
+
+### Incognita.Statements.P011.limits (lem:limits, `Π^y`)
+From the Lean: for `y > 1`, `π` deterministic in `InfoModel 0`, a grid `g`, `x, ρ > 1`, if the
+thinned grid's ratios tend to `x` and `log ⌈t̃_k ^ y⌉₊ / log t̃_k → ρ`, there is `k₁ ≥ 1` such that
+`K + 1 ≤ L_k⁴` and `L_k^(2K+4) ≤ T_k - t̃_k` for every `k ≥ k₁`, and, for every Markov kernel `ν`,
+arm `c` and `γ > 0` with `e(t̃_k) / log t̃_k → x² γ` and `limsup_t e t / log t ≤ x² γ`:
+`e'(t̃_k) / log t̃_k → x² γ`, `limsup_t e' t / log t ≤ x² γ` and `≥ x² γ`,
+`limsup_k e'(t*_k) / log t*_k ≤ x² γ / ρ`, and `liminf_t e' t / log t ≤ x² γ / ρ`.
+Differences with the node: `k₁` is chosen before `ν`, `c` and `γ` (the paper's "not on `ν` nor `c`");
+`k₁ ≥ 1` is stated; limits encoded as in decision 7.
+
+### Incognita.Statements.P011.limits_full (lem:limits, `Π^(∞)`)
+From the Lean: as `limits` with `g` (ratios tending to `x`), `T_k = t_(k+1)`
+(`log t_(k+1) / log t_k → ρ`), `π g` and the full postponement.
+Differences with the node: as for `limits`.
 
 ## Open problems
 

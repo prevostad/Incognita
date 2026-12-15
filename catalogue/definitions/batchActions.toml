@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.batchActions"
+module = "Incognita.BatchedBandits.Postponed"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "lem:batchfn"
+meaning = "The actions sigma_t(v) of a deterministic learner after the history v, when every later round gets the dummy reward 0: sigma n v = f_n(v, (sigma i v, 0)_{m <= i < n}), f_n the action function of the learner (proof of Lemma lem:batchfn, Step 1). For a learner batched on kappa and v of length kappa.t k, these are the functions sigma_t of Lemma lem:batchfn for the batch k + 1."
+conventions = "Rounds from 0 (LML): the paper's round t is the round n = t - 1. f_n is LML's Algorithm.nextAction; the determinism is an explicit argument hdet; well-founded recursion on n."
+source = "[INC-P011, Lemma lem:batchfn]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.batchActions_deterministic_const"]
+exclusion = []
+non_vacuity = ["Incognita.P011.virtual_satisfiable", "Incognita.P011.window_satisfiable", "Incognita.P011.postpone_satisfiable", "Incognita.P011.limits_satisfiable", "Incognita.P011.virtual_full_satisfiable", "Incognita.P011.window_full_satisfiable", "Incognita.P011.postpone_full_satisfiable", "Incognita.P011.limits_full_satisfiable"]

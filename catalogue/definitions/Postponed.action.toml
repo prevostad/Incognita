@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Postponed.action"
+module = "Incognita.BatchedBandits.Postponed"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:postponed"
+meaning = "The action of the postponed learner at the round n: the action of the original learner in the first batch of kappa, and a'_n(Phi_k(h_0)) in the batch k + 1 >= 2."
+conventions = "Rounds from 0 (LML): the paper's round t is the round n = t - 1. The batch index is Grid.batchOf; its measurability is part of the frozen statements of Lemma lem:virtual."
+source = "[INC-P011, Definition def:postponed]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P011.virtual_satisfiable", "Incognita.P011.virtual_full_satisfiable"]

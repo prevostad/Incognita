@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.postponement"
+module = "Incognita.BatchedBandits.Postponed"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:postponed"
+meaning = "The postponement Pi^y of a family of deterministic learners: on the grid g, the postponed learner of pi (g.thin hy) on the thinned grid, with the window ends T_k = ceil(t~_k ^ y)."
+conventions = "Takes the proof hy : 1 < y and the determinism hdet : forall g, (pi g).IsDeterministic."
+source = "[INC-P011, Definition def:postponed]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P011.virtual_satisfiable", "Incognita.P011.window_satisfiable", "Incognita.P011.postpone_satisfiable", "Incognita.P011.limits_satisfiable"]
