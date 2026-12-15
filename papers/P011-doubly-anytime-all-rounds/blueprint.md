@@ -17,12 +17,12 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:thinned | definition | (next statements pull request) | |
 | def:postponed | definition | (next statements pull request) | |
 | thm:main | frozen | Incognita.Statements.P011.main_lower | (i); proof: Incognita.P011.main_lower (`Incognita.P000.lower_liminf` at the batch ends, (H2) as `IsBigO` by `Incognita.BatchedBandits.isBigO_log_t_of_eventually_div_lt`, then `eventually_lt_div_log_of_monotoneOn`: only the monotonicity of the counts, not `lem:prefix`) |
-| thm:main | frozen | Incognita.Statements.P011.main_exists_grid | (ii) |
+| thm:main | frozen | Incognita.Statements.P011.main_exists_grid | (ii); proof: Incognita.P011.main_exists_grid (`Incognita.P011.diagonal` for the profile of the counts, `prefix_profile`, with `γ = 1 / 𝒦_inf(ν_a, m⋆)`, positive by `Incognita.P000.toReal_dInf_pos`; the level `x² γ` at the ends by `Incognita.P000.lower_liminf`) |
 | thm:main | frozen | Incognita.Statements.P011.main_regret_lower | (iii), item (i) for the regret; proof: Incognita.P011.main_regret_lower (`Incognita.P000.lower_regret_liminf`, then `eventually_lt_div_log_of_monotoneOn`) |
-| thm:main | frozen | Incognita.Statements.P011.main_regret_exists_grid | (iii), item (ii) for the regret |
-| cor:answer | frozen | Incognita.Statements.P011.no_learner_both_levels | |
+| thm:main | frozen | Incognita.Statements.P011.main_regret_exists_grid | (iii), item (ii) for the regret; proof: Incognita.P011.main_regret_exists_grid (`Incognita.P011.diagonal` for the profile of the regret with `γ = S(ν) > 0`; the level at the ends by `Incognita.P000.lower_regret_liminf`) |
+| cor:answer | frozen | Incognita.Statements.P011.no_learner_both_levels | proof: Incognita.P011.no_learner_both_levels (the instance of `Incognita.P006.exists_mem_unitBandits_gap_pos` in place of the paper's Bernoulli instance `(1/2, 1/4, …)`; (H2) from the `limsup` bound, along `g.t ℓ → ∞`; `main_exists_grid` with the prefix `(max 2 K)`) |
 | cor:hy | frozen | Incognita.Statements.P011.hy_levels | membership in $\mathcal M_0$ and the levels on every grid; proof: Incognita.P011.hy_levels (`Incognita.P000.hy_infoModel_zero`, `hy_isConsistent`, `hy_tendsto_count`, `dyadic_upper`, `Incognita.P011.main_lower`, `frequently_lt_of_tendsto_ends`) |
-| cor:hy | frozen | Incognita.Statements.P011.hy_exists_grid | the strict inequality on some grid extending any prefix |
+| cor:hy | frozen | Incognita.Statements.P011.hy_exists_grid | the strict inequality on some grid extending any prefix; proof: Incognita.P011.hy_exists_grid (`main_exists_grid`, with (H1)–(H2) from `Incognita.P000.hy_isConsistent` and `hy_tendsto_count`) |
 | thm:approach | frozen | (next statements pull request) | draft: `Incognita.Exploration.P011.approach` (`Exploration/P011/Drafts.lean`) |
 | cor:infimum | frozen | (next statements pull request) | draft: `Incognita.Exploration.P011.infimum` |
 | thm:m1 | frozen | (next statements pull request) | draft: `Incognita.Exploration.P011.m1_levels` |
