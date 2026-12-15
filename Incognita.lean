@@ -122,6 +122,7 @@ public import Incognita.P001.DiscreteCellLaw
 public import Incognita.P001.DiscreteIsLimitPolicy
 public import Incognita.P001.DiscreteLikelihood
 public import Incognita.P001.EmbedGaussian
+public import Incognita.P001.ExamplesGaussianBox
 public import Incognita.P001.FourInvariant
 public import Incognita.P001.FourLocal
 public import Incognita.P001.FourMinimax
