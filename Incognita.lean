@@ -67,6 +67,7 @@ public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
 public import Incognita.ForMathlib.Probability.Distributions.Gaussian.IsGaussianProcess
 public import Incognita.ForMathlib.Probability.Independence.Basic
 public import Incognita.ForMathlib.Probability.Independence.Freezing
+public import Incognita.ForMathlib.Probability.Kernel.Pi
 public import Incognita.ForMathlib.Probability.Martingale.Basic
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
 public import Incognita.ForMathlib.Probability.Process.Stopping
@@ -292,6 +293,7 @@ public import Incognita.P010.SubTerm
 public import Incognita.P010.SubpolynomialSizes
 public import Incognita.P010.Witnesses
 public import Incognita.P011.Answer
+public import Incognita.P011.BatchFn
 public import Incognita.P011.Diagonal
 public import Incognita.P011.Exact
 public import Incognita.P011.HYLevels
