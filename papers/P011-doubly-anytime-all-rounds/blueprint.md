@@ -32,9 +32,9 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:diagonal | frozen | Incognita.Statements.P011.diagonal | proof: Incognita.P011.diagonal (Step 1: `diagonal_stage`, with the tolerance `η_k = 1/(k+2)` and the lower bound `x (1 - η) / (1 + η)` on the ratio of the low end in place of `(1 - δ_k) x² / (x + δ_k)`) |
 | lem:batchfn | frozen | Incognita.Statements.P011.batch_actions | items (i)–(ii), for one deterministic learner batched on a grid (decision 13) |
 | lem:batchfn | frozen | Incognita.Statements.P011.batch_actions_model | last claim: in $\mathcal M_0$ the functions of two grids with the same first $k$ ends coincide (decision 13) |
-| lem:thinned | frozen | Incognita.Statements.P011.thinned_grid | (i); that $\tilde g$ is a grid is part of `Grid.thin` |
-| lem:thinned | frozen | Incognita.Statements.P011.thinned_ends_lt | (ii) |
-| lem:thinned | frozen | Incognita.Statements.P011.thinned_eventually_eq | (iii) |
+| lem:thinned | frozen | Incognita.Statements.P011.thinned_grid | (i); that $\tilde g$ is a grid is part of `Grid.thin`; proof: Incognita.P011.thinned_grid (`Grid.thinSeq_mem_range`, `Grid.rpow_le_thinSeq_succ_succ`) |
+| lem:thinned | frozen | Incognita.Statements.P011.thinned_ends_lt | (ii); proof: Incognita.P011.thinned_ends_lt (`t̃ (k + 1)` the least end of `g` above `1` or `t̃ k ^ y`: `isLeast_thinSeq_one`, `isLeast_thinSeq_succ_succ`; the induction of Step 2: `thinSeq_eq_of_inter_Iio`) |
+| lem:thinned | frozen | Incognita.Statements.P011.thinned_eventually_eq | (iii); proof: Incognita.P011.thinned_eventually_eq (`eventually_rpow_lt_t_succ`, `thinSeq_succ_eq_of_rpow_lt`; `d ≥ 0` from `exists_thinSeq_eq_t`: `t̃ k = t ℓ` with `ℓ ≥ k`) |
 | lem:virtual | frozen | (next statements pull request) | |
 | lem:window | frozen | (next statements pull request) | |
 | prop:postpone | frozen | (next statements pull request) | |
