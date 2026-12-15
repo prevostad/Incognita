@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.kurtQuartic"
+module = "Incognita.StochasticBandits.KurtosisDual"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "def:normalised"
+meaning = "The quartic of the kurtosis constraint: phi_kappa(y) = y^4 - 2 kappa y^2 + kappa = (y^2 - kappa)^2 - kappa (kappa - 1)."
+conventions = "A real function of (kappa, y); for Y of mean 0 and variance 1, E phi_kappa(Y) = E Y^4 - kappa."
+source = "[INC-P005, Definition def:normalised]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.kurtQuartic_eq"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.kurtDualObjective"
+module = "Incognita.StochasticBandits.KurtosisDual"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "prop:dual"
+meaning = "The dual objective E_R log h_lambda(Y) in [-inf, inf): the lower integral of the positive part of log h_lambda minus that of its negative part, in EReal, the logarithm of a nonpositive number counting as -inf."
+conventions = "log 0 = -inf as in the paper; EReal's top - top = bot when both parts are infinite (a case the paper does not use)."
+source = "[INC-P005, Proposition prop:dual(iv)]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.kurtDualObjective_zero", "Incognita.StochasticBandits.kurtDualObjective_snd_eq_zero"]
+exclusion = []
+non_vacuity = []

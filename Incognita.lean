@@ -290,6 +290,8 @@ public import Incognita.P011.Witnesses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
 public import Incognita.StochasticBandits.IMED
+public import Incognita.StochasticBandits.KLUCBKurt
+public import Incognita.StochasticBandits.KurtosisDual
 public import Incognita.StochasticBandits.LearnerClasses
 public import Incognita.StochasticBandits.LimitGame
 public import Incognita.StochasticBandits.LimitGameChecks

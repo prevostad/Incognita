@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.kurtDualSet"
+module = "Incognita.StochasticBandits.KurtosisDual"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "def:dualset"
+meaning = "The dual set Lambda = {lambda in R x [0, inf) : h_lambda(y) >= 0 for every real y}."
+conventions = "A subset of R x R."
+source = "[INC-P005, Definition def:dualset]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.zero_mem_kurtDualSet"]
+known_cases = []
+exclusion = ["Incognita.StochasticBandits.not_mem_kurtDualSet_one_zero"]
+non_vacuity = []
