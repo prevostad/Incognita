@@ -23,9 +23,10 @@ The expectations, under the law `P^ℕ` of an i.i.d. sequence, of the three term
 * `lintegral_indicator_prod_le`: `E[∏_{l<s} (1 - λ(X_l - μ)) 1_E] ≤ ℙ(E)^θ` for `λ ∈ [0, 1/(1-μ)]`,
   by Hölder's inequality with the exponents `γ = 1/(1-θ)` and `1/θ` ([INC-P004, Lemma
   `lem:moments`(b)]), independence and `lintegral_rpow_one_sub_mul_le_one`.
-* `measure_goodPart_lt_le`: Bennett's inequality ([INC-P004, Lemma `lem:bennett`]) for the good
-  part: once `βs ≥ 1 - μ` and `ρ = 2ev/(δβs) ≤ 1`, `ℙ(G_s < sδ/2) ≤ ρ^{δ/(4β)}`, with
-  `δ = m(P) - μ` and `v = 2(1-μ)² + 2E(X-μ)²` (Step 6).
+* `measure_goodPart_lt_le_of_le`: Bennett's inequality ([INC-P004, Lemma `lem:bennett`]) for the
+  good part: once `βs ≥ 1 - μ` and `ρ = 2ev/(δβs) ≤ 1`, `ℙ(G_s < sδ/2) ≤ ρ^{δ/(4β)}`, with
+  `δ = m(P) - μ` and any `v > 0` with `E(X-μ)² ≤ v` (Step 6); `measure_goodPart_lt_le` is the case
+  `v = 2(1-μ)² + 2E(X-μ)²`.
 -/
 
 @[expose] public section
@@ -151,26 +152,20 @@ lemma lintegral_bigJumps_eq [IsProbabilityMeasure P] {s : ℕ} {D : ℝ} (hD : 0
   simp only [ENNReal.ofReal_natCast]
   ring
 
-/-- **The Hölder bound** [INC-P004, proof of Lemma `lem:moments`(b), Step 3]: for an exponent
-`γ = 1/(1-θ) ∈ [1, 2]` as in `lintegral_rpow_one_sub_mul_le_one`, a measurable event `E` of the
-canonical space and `λ ∈ [0, 1/(1-μ)]`,
+/-- **The Hölder bound** [INC-P004, proof of Lemma `lem:moments`(b), Step 3]: for a probability
+`P`, `θ ∈ (0, 1)`, `γ = 1/(1-θ)` and `λ` with `E_P (1 - λ(X - μ))^γ ≤ 1` (in `[0, ∞]`, through
+`ENNReal.ofReal`), and a measurable event `E` of the canonical space,
 `E[∏_{l<s} (1 - λ(X_l - μ)) 1_E] ≤ (E ∏_{l<s} (1 - λ(X_l - μ))^γ)^{1/γ} ℙ(E)^θ ≤ ℙ(E)^θ`. -/
-lemma lintegral_indicator_prod_le (hP : P ∈ semiBoundedLaws) (hμ : μ < ∫ x, id x ∂P)
-    (h2 : Integrable (fun x ↦ (1 - x) ^ 2) P) {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1)
-    (hγ2 : (1 - θ)⁻¹ ≤ 2)
-    (hγ : ((1 - θ)⁻¹ - 1) * ∫ x, (1 - x) ^ 2 ∂P ≤ (1 - μ) * (∫ x, id x ∂P - μ))
-    {E : Set (ℕ → ℝ)} (hE : MeasurableSet E) {lam : ℝ} (hlam : lam ∈ Icc 0 (1 / (1 - μ)))
-    (s : ℕ) :
+lemma lintegral_indicator_prod_le_of_lintegral [IsProbabilityMeasure P] {θ : ℝ} (hθ0 : 0 < θ)
+    (hθ1 : θ < 1) {lam : ℝ}
+    (hf1 : ∫⁻ y, ENNReal.ofReal (1 - lam * (y - μ)) ^ (1 - θ)⁻¹ ∂P ≤ 1)
+    {E : Set (ℕ → ℝ)} (hE : MeasurableSet E) (s : ℕ) :
     ∫⁻ x, E.indicator (fun x ↦ ∏ l ∈ range s, ENNReal.ofReal (1 - lam * (x l - μ))) x
         ∂(Measure.infinitePi fun _ : ℕ ↦ P) ≤
       (Measure.infinitePi (fun _ : ℕ ↦ P) E) ^ θ := by
-  have := hP.1
   set Q := Measure.infinitePi fun _ : ℕ ↦ P with hQ
   set γ := (1 - θ)⁻¹ with hγdef
-  have hγ1 : 1 ≤ γ := by
-    rw [hγdef]
-    exact one_le_inv₀ (by linarith) |>.2 (by linarith)
-  have hγ0 : 0 ≤ γ := by linarith
+  have hγ0 : 0 ≤ γ := inv_nonneg.2 (by linarith)
   have hhol := Real.HolderConjugate.one_sub_inv_inv hθ0 hθ1
   set f : (ℕ → ℝ) → ℝ≥0∞ := fun x ↦ ∏ l ∈ range s, ENNReal.ofReal (1 - lam * (x l - μ)) with hf
   set g : (ℕ → ℝ) → ℝ≥0∞ := E.indicator 1 with hg
@@ -189,16 +184,7 @@ lemma lintegral_indicator_prod_le (hP : P ∈ semiBoundedLaws) (hμ : μ < ∫ x
       ext x
       rw [hf, ENNReal.prod_rpow_of_nonneg hγ0]
     rw [heq, lintegral_prod_infinitePi (hbm.pow_const γ)]
-    refine pow_le_one₀ bot_le ?_
-    refine le_trans (le_of_eq ?_) (lintegral_rpow_one_sub_mul_le_one hP hμ h2 hγ1 hγ2 hγ hlam)
-    refine lintegral_congr_ae ?_
-    filter_upwards [hP.2.1] with y hy
-    have hc : 0 < 1 - μ := by linarith [integral_id_le_one hP]
-    have hyc : lam * (y - μ) ≤ lam * (1 - μ) := mul_le_mul_of_nonneg_left (by linarith) hlam.1
-    have h1 : lam * (1 - μ) ≤ 1 := by
-      have := mul_le_mul_of_nonneg_right hlam.2 hc.le
-      rwa [one_div, inv_mul_cancel₀ hc.ne'] at this
-    exact ENNReal.ofReal_rpow_of_nonneg (by linarith) hγ0
+    exact pow_le_one₀ bot_le hf1
   have hg1 : ∫⁻ x, g x ^ θ⁻¹ ∂Q = Q E := by
     have heq : (fun x ↦ g x ^ θ⁻¹) = g := by
       ext x
@@ -209,15 +195,41 @@ lemma lintegral_indicator_prod_le (hP : P ∈ semiBoundedLaws) (hμ : μ < ∫ x
         gcongr
     _ = Q E ^ θ := by rw [ENNReal.one_rpow, one_mul]
 
+/-- **The Hölder bound** [INC-P004, proof of Lemma `lem:moments`(b), Step 3]: for an exponent
+`γ = 1/(1-θ) ∈ [1, 2]` as in `lintegral_rpow_one_sub_mul_le_one`, a measurable event `E` of the
+canonical space and `λ ∈ [0, 1/(1-μ)]`, `E[∏_{l<s} (1 - λ(X_l - μ)) 1_E] ≤ ℙ(E)^θ`
+(`lintegral_indicator_prod_le_of_lintegral`). -/
+lemma lintegral_indicator_prod_le (hP : P ∈ semiBoundedLaws) (hμ : μ < ∫ x, id x ∂P)
+    (h2 : Integrable (fun x ↦ (1 - x) ^ 2) P) {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1)
+    (hγ2 : (1 - θ)⁻¹ ≤ 2)
+    (hγ : ((1 - θ)⁻¹ - 1) * ∫ x, (1 - x) ^ 2 ∂P ≤ (1 - μ) * (∫ x, id x ∂P - μ))
+    {E : Set (ℕ → ℝ)} (hE : MeasurableSet E) {lam : ℝ} (hlam : lam ∈ Icc 0 (1 / (1 - μ)))
+    (s : ℕ) :
+    ∫⁻ x, E.indicator (fun x ↦ ∏ l ∈ range s, ENNReal.ofReal (1 - lam * (x l - μ))) x
+        ∂(Measure.infinitePi fun _ : ℕ ↦ P) ≤
+      (Measure.infinitePi (fun _ : ℕ ↦ P) E) ^ θ := by
+  have := hP.1
+  have hγ1 : 1 ≤ (1 - θ)⁻¹ := one_le_inv₀ (by linarith) |>.2 (by linarith)
+  refine lintegral_indicator_prod_le_of_lintegral hθ0 hθ1 ?_ hE s
+  refine le_trans (le_of_eq ?_) (lintegral_rpow_one_sub_mul_le_one hP hμ h2 hγ1 hγ2 hγ hlam)
+  refine lintegral_congr_ae ?_
+  filter_upwards [hP.2.1] with y hy
+  have hc : 0 < 1 - μ := by linarith [integral_id_le_one hP]
+  have hyc : lam * (y - μ) ≤ lam * (1 - μ) := mul_le_mul_of_nonneg_left (by linarith) hlam.1
+  have h1 : lam * (1 - μ) ≤ 1 := by
+    have := mul_le_mul_of_nonneg_right hlam.2 hc.le
+    rwa [one_div, inv_mul_cancel₀ hc.ne'] at this
+  exact ENNReal.ofReal_rpow_of_nonneg (by linarith) (by linarith)
+
 /-- **A small good part** [INC-P004, proof of Proposition `prop:key`, Step 6]: for `P ∈ 𝒮` with a
-second moment, `μ < m(P)`, `δ = m(P) - μ`, `v = 2(1-μ)² + 2E(X-μ)²`, `β > 0` and `s ≥ 1` with
+second moment, `μ < m(P)`, `δ = m(P) - μ`, `v > 0` with `E(X-μ)² ≤ v`, `β > 0` and `s ≥ 1` with
 `1 - μ ≤ βs` and `ρ = 2ev/(δβs) ≤ 1`: `ℙ(G_s < sδ/2) ≤ ρ^{δ/(4β)}`, where
 `G_s = ∑_{l<s} Z_l 1{Z_l ≥ -βs}`. Bennett's inequality ([INC-P004, Lemma `lem:bennett`]) for
-`ξ_l = E Z^{(s)} - Z_l^{(s)} ≤ (1 - μ) + βs`, with `E ξ_l² ≤ v` (from `(a - b)² ≤ 2a² + 2b²`,
-instead of the variance) and `E Z^{(s)} ≥ δ`. -/
-lemma measure_goodPart_lt_le (hP : P ∈ semiBoundedLaws)
+`ξ_l = E Z^{(s)} - Z_l^{(s)} ≤ (1 - μ) + βs`, with `E ξ_l² = Var Z^{(s)} ≤ E Z² ≤ v` and
+`E Z^{(s)} ≥ δ`. -/
+lemma measure_goodPart_lt_le_of_le (hP : P ∈ semiBoundedLaws)
     (h2 : Integrable (fun y ↦ (y - μ) ^ 2) P) (hμ : μ < ∫ x, id x ∂P) {δ v : ℝ}
-    (hδ : δ = ∫ x, id x ∂P - μ) (hv : v = 2 * (1 - μ) ^ 2 + 2 * ∫ y, (y - μ) ^ 2 ∂P)
+    (hδ : δ = ∫ x, id x ∂P - μ) (hv : ∫ y, (y - μ) ^ 2 ∂P ≤ v) (hv0 : 0 < v)
     {β : ℝ} (hβ : 0 < β) {s : ℕ} (hs : 1 ≤ s) (hcs : 1 - μ ≤ β * s)
     (hρ : 2 * Real.exp 1 * v / (δ * β * s) ≤ 1) :
     Measure.infinitePi (fun _ : ℕ ↦ P)
@@ -285,23 +297,27 @@ lemma measure_goodPart_lt_le (hP : P ∈ semiBoundedLaws)
       rw [show (fun x ↦ ENNReal.ofReal (ξ l x ^ 2)) =
           fun x ↦ ENNReal.ofReal ((m - g (x l)) ^ 2) from rfl,
         (hlaw l).lintegral_comp hmeas.aemeasurable]
-      have hvint : Integrable (fun y ↦ 2 * c ^ 2 + 2 * (y - μ) ^ 2) P :=
-        (integrable_const _).add (h2.const_mul 2)
-      calc ∫⁻ y, ENNReal.ofReal ((m - g y) ^ 2) ∂P
-          ≤ ∫⁻ y, ENNReal.ofReal (2 * c ^ 2 + 2 * (y - μ) ^ 2) ∂P := by
-            refine lintegral_mono fun y ↦ ENNReal.ofReal_le_ofReal ?_
-            have hm2 : m ^ 2 ≤ c ^ 2 := by nlinarith
-            nlinarith [hg_sq y, sq_nonneg (m + g y)]
-        _ = ENNReal.ofReal v := by
-            rw [← ofReal_integral_eq_lintegral_ofReal hvint
-              (ae_of_all _ fun y ↦ by positivity), integral_add (integrable_const _)
-              (h2.const_mul 2), integral_const, integral_const_mul, probReal_univ, one_smul, hv]
+      have hg2 : Integrable (fun y ↦ g y ^ 2) P :=
+        h2.mono' (hgm.pow_const 2).aestronglyMeasurable (ae_of_all _ fun y ↦ by
+          rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]; exact hg_sq y)
+      have hlin : Integrable (fun y ↦ m ^ 2 - 2 * m * g y) P :=
+        (integrable_const _).sub (hgint.const_mul _)
+      have heq : (fun y ↦ (m - g y) ^ 2) = fun y ↦ (m ^ 2 - 2 * m * g y) + g y ^ 2 := by
+        ext y; ring
+      have hval : ∫ y, (m - g y) ^ 2 ∂P = ∫ y, g y ^ 2 ∂P - m ^ 2 := by
+        rw [heq, integral_add hlin hg2, integral_sub (integrable_const _) (hgint.const_mul _),
+          integral_const, integral_const_mul, ← hm, probReal_univ, one_smul]
+        ring
+      rw [← ofReal_integral_eq_lintegral_ofReal (heq ▸ hlin.add hg2)
+        (ae_of_all _ fun y ↦ sq_nonneg _), hval]
+      refine ENNReal.ofReal_le_ofReal ?_
+      have := integral_mono hg2 h2 hg_sq
+      nlinarith [sq_nonneg m]
     calc ∑ l, ∫⁻ x, ENNReal.ofReal (ξ l x ^ 2) ∂Q ≤ ∑ _l : Fin s, ENNReal.ofReal v :=
           Finset.sum_le_sum fun l _ ↦ hone l
       _ = ENNReal.ofReal (s * v) := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
             ENNReal.ofReal_mul hs0.le, ENNReal.ofReal_natCast]
-  have hv0 : 0 < v := by rw [hv]; positivity
   have hben := bennett hξm hind hcent (by positivity : 0 < c + β * s) hξb
     (by positivity : 0 < s * v) hVar (by positivity : 0 < s * δ / 2)
   -- the event
@@ -332,5 +348,20 @@ lemma measure_goodPart_lt_le (hP : P ∈ semiBoundedLaws)
       ≤ ρ ^ (s * δ / 2 / (c + β * s)) :=
         Real.rpow_le_rpow (by positivity) hbase (by positivity)
     _ ≤ ρ ^ (δ / (4 * β)) := Real.rpow_le_rpow_of_exponent_ge hρ0 hρ hexp
+
+/-- **A small good part** [INC-P004, proof of Proposition `prop:key`, Step 6], with
+`v = 2(1-μ)² + 2E(X-μ)²` (`measure_goodPart_lt_le_of_le`). -/
+lemma measure_goodPart_lt_le (hP : P ∈ semiBoundedLaws)
+    (h2 : Integrable (fun y ↦ (y - μ) ^ 2) P) (hμ : μ < ∫ x, id x ∂P) {δ v : ℝ}
+    (hδ : δ = ∫ x, id x ∂P - μ) (hv : v = 2 * (1 - μ) ^ 2 + 2 * ∫ y, (y - μ) ^ 2 ∂P)
+    {β : ℝ} (hβ : 0 < β) {s : ℕ} (hs : 1 ≤ s) (hcs : 1 - μ ≤ β * s)
+    (hρ : 2 * Real.exp 1 * v / (δ * β * s) ≤ 1) :
+    Measure.infinitePi (fun _ : ℕ ↦ P)
+        {x | ∑ l ∈ range s, (if β * s < μ - x l then 0 else x l - μ) < s * δ / 2} ≤
+      ENNReal.ofReal ((2 * Real.exp 1 * v / (δ * β * s)) ^ (δ / (4 * β))) := by
+  have hc : 0 < 1 - μ := by linarith [integral_id_le_one hP]
+  have hW : 0 ≤ ∫ y, (y - μ) ^ 2 ∂P := integral_nonneg fun y ↦ sq_nonneg _
+  exact measure_goodPart_lt_le_of_le hP h2 hμ hδ (by rw [hv]; nlinarith)
+    (by rw [hv]; positivity) hβ hs hcs hρ
 
 end Incognita.P004
