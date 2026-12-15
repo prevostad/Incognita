@@ -73,6 +73,7 @@ public import Incognita.ForMathlib.Probability.Martingale.Basic
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
 public import Incognita.ForMathlib.Probability.Process.Stopping
 public import Incognita.ForMathlib.Probability.ProductMeasure
+public import Incognita.ForMathlib.Topology.Algebra.InfiniteSum.Tail
 public import Incognita.ForTauCeti.Probability.BrownianMotion.CameronMartin
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Martingale
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Quartic
@@ -150,6 +151,7 @@ public import Incognita.P001.TransferContinuous
 public import Incognita.P001.TransferPerturbation
 public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmBatched
+public import Incognita.P001.TwoArmCell
 public import Incognita.P001.TwoArmCertificate
 public import Incognita.P001.TwoArmLipschitz
 public import Incognita.P001.TwoArmLipschitzBatched
@@ -159,6 +161,7 @@ public import Incognita.P001.TwoArmReductionPrior
 public import Incognita.P001.TwoArmRisk
 public import Incognita.P001.TwoArmScheme
 public import Incognita.P001.TwoArmSemiconcave
+public import Incognita.P001.TwoArmSeries
 public import Incognita.P001.TwoArmTail
 public import Incognita.P001.UsualAugmentation
 public import Incognita.P001.ValuesAttained
