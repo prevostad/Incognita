@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.normalisedKinf"
+module = "Incognita.StochasticBandits.KurtosisDual"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "def:normalised"
+meaning = "The information function of the normalised class: K_G(R) = inf over Q in G of KL(R, Q)."
+conventions = "In [0, inf] (ENNReal), with Mathlib's klDiv as in LMLExplore's dInf; the infimum of the empty set is inf."
+source = "[INC-P005, Definition def:normalised]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.normalisedKinf_eq_zero_of_mem", "Incognita.StochasticBandits.normalisedKinf_eq_dInf"]
+exclusion = []
+non_vacuity = []

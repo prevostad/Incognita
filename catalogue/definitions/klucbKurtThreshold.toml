@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.klucbKurtThreshold"
+module = "Incognita.StochasticBandits.KLUCBKurt"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "def:algorithm"
+meaning = "The threshold of KL-UCB-Kurt (that of KL_inf-UCB): g(t, n) = log(t v 3) + 2 log log(t v 3) + 2 log(1 + n) + 1."
+conventions = "t (rounds played) and n (pulls of the arm) are natural numbers; the paper's t is the Lean round n of the policy."
+source = "[INC-P005, Definition def:algorithm]; [AJK21, Algorithm 1] (the KL_inf-UCB template and threshold)"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.klucbKurtThreshold_ge_one"]
+exclusion = []
+non_vacuity = []

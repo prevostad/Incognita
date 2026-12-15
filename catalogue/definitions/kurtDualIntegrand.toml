@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.kurtDualIntegrand"
+module = "Incognita.StochasticBandits.KurtosisDual"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "def:dualset"
+meaning = "The dual integrand h_lambda(y) = 1 + lambda_1 y + lambda_2 phi_kappa(y), for lambda = (lambda_1, lambda_2) in R x R."
+conventions = "lambda is a pair of reals (lam.1, lam.2); affine in lambda."
+source = "[INC-P005, Definition def:dualset]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

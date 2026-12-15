@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.klucbKurtIndex"
+module = "Incognita.StochasticBandits.KLUCBKurt"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "def:algorithm"
+meaning = "The index of KL-UCB-Kurt at Lean round n after the history h: top for an arm not yet pulled, and otherwise sup {mu real : N_a K(P_a, mu) <= g(n, N_a)} in EReal (the supremum of the empty set is bot), with K = dInf (kurtosisLaws kappa) and P_a the empirical law of the rewards of a in h."
+conventions = "N_a = pullCount' n h a; P_a is LMLExplore's empiricalLaw; N_a K is computed in ENNReal (N times infinity is infinity for N >= 1) and compared with ofReal g."
+source = "[INC-P005, Definition def:algorithm]; [AJK21, Algorithm 1] (the KL_inf-UCB template and threshold)"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.klucbKurtIndex_of_pullCount'_eq_zero"]
+exclusion = []
+non_vacuity = []

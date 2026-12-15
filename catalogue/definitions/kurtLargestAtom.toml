@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.kurtLargestAtom"
+module = "Incognita.StochasticBandits.KurtosisDual"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "def:kinfty"
+meaning = "The largest atom of a law of kurtosis at most kappa: q_kappa = (1 + sqrt((kappa - 1)/(kappa + 3))) / 2."
+conventions = "Real; the paper takes kappa > 1 (junk value otherwise)."
+source = "[INC-P005, Definition def:kinfty]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.kurtLargestAtom_mem_Ioo", "Incognita.StochasticBandits.kurtLargestAtom_mul_one_sub"]
+exclusion = []
+non_vacuity = []

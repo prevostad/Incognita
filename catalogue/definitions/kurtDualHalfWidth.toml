@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.kurtDualHalfWidth"
+module = "Incognita.StochasticBandits.KurtosisDual"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "def:dualset"
+meaning = "The half-width of the dual set: L(lambda_2) = inf over y > 0 of (1 + lambda_2 phi_kappa(y)) / y."
+conventions = "Real infimum over the subtype Set.Ioi 0; bounded below for lambda_2 >= 0 (the paper's range), a junk value otherwise."
+source = "[INC-P005, Definition def:dualset]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.kurtDualHalfWidth_zero"]
+exclusion = []
+non_vacuity = []

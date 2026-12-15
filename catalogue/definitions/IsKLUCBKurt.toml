@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.IsKLUCBKurt"
+module = "Incognita.StochasticBandits.KLUCBKurt"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "def:algorithm"
+meaning = "KL-UCB-Kurt with some order of the first pulls and some tie rule: after every history in which some arm has not been pulled, the policy gives mass 1 to the arms not yet pulled; after every history in which every arm has been pulled, it gives mass 1 to the arms of maximal klucbKurtIndex."
+conventions = "Anytime LML Algorithm Unit alpha R; the order of the first pulls and the tie rule are the policy (it may randomise); the conditions are imposed after every history. A learner with this property and two arms or more needs a measurable index, Lemma lem:index(i) of P005."
+source = "[INC-P005, Definition def:algorithm]; [AJK21, Algorithm 1] (the KL_inf-UCB template and threshold)"
+
+[checks]
+witness = ["Incognita.StochasticBandits.isKLUCBKurt_const_of_subsingleton"]
+known_cases = []
+exclusion = ["Incognita.StochasticBandits.not_isKLUCBKurt_const"]
+non_vacuity = []

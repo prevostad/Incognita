@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.kurtKinfInfty"
+module = "Incognita.StochasticBandits.KurtosisDual"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "def:kinfty"
+meaning = "The value at infinity K_inf(kappa) = log(1 / q_kappa)."
+conventions = "Real; compared with the ENNReal-valued information function through ENNReal.ofReal."
+source = "[INC-P005, Definition def:kinfty]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.kurtKinfInfty_pos", "Incognita.StochasticBandits.kurtKinfInfty_lt_log_two"]
+exclusion = []
+non_vacuity = []

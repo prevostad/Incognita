@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.normalisedKurtosisLaws"
+module = "Incognita.StochasticBandits.KurtosisDual"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "def:normalised"
+meaning = "The normalised class G = {Q probability measure on R : int y^4 dQ < inf, int y dQ = 0, int phi_kappa dQ <= 0}."
+conventions = "The fourth moment is Integrable (fun y => y ^ 4) Q, as in kurtosisLaws; the mean and int phi_kappa dQ are Bochner integrals; any real kappa (the paper takes kappa > 1)."
+source = "[INC-P005, Definition def:normalised]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.twoPoint_mem_normalisedKurtosisLaws"]
+known_cases = ["Incognita.StochasticBandits.normalisedKurtosisLaws_subset_kurtosisLaws"]
+exclusion = ["Incognita.StochasticBandits.dirac_zero_not_mem_normalisedKurtosisLaws"]
+non_vacuity = []
