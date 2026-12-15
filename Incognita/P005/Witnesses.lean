@@ -5,6 +5,7 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.P000.Witnesses
 public import Incognita.P007.Kurtosis
 public import Incognita.StochasticBandits.KLUCBKurt
 public import Incognita.StochasticBandits.KurtosisDual
@@ -23,7 +24,12 @@ hypotheses at once. Throughout `κ = 3`.
 * Statements about the index (`lem:index`(ii)–(iii)): the arms `Bool` and the history of one round
   that pulls `true` and receives `0`, with `N = 1 ≤ g(1, 1) / 𝒦_∞(3)` (since `𝒦_∞(3) < log 2 < 1`
   and `g ≥ 1`); `lem:index`(i): the arms `Bool` and `n = 1`.
-* `prop:kinfty`(iv) has no hypothesis but `κ > 1`, inside the statement.
+* `prop:kinfty`(iv) and `lem:expansion` have no hypothesis but `κ > 1`, inside the statement.
+* The appendix lemmas on `𝒢` and `Λ`: `½ δ_{-1} + ½ δ_1 ∈ 𝒢` (with `R = Q` for `lem:weak`) and
+  `λ = 0 ∈ Λ`; `lem:finite`: the one-point law `δ_0`; `lem:mixkl`: `P = Q = Q' = δ_0`, `θ = 1`;
+  `lem:mixbound`: one point `y_1 = 0`.
+* The concentration statements (`thm:deviation`, `cor:confseq`): the coordinates of the infinite
+  product `Ber(1/2)^ℕ` (P000's `iid_coord`), `x = 0`, `ε = 1`.
 -/
 
 @[expose] public section
@@ -186,5 +192,128 @@ lemma escape_satisfiable :
         Filter.Tendsto Pseq Filter.atTop (nhds P) ∧ (∀ n, 0 < s n) ∧ BddBelow (Set.range c) :=
   ⟨3, bernHalfPM, fun _ ↦ bernHalfPM, fun _ ↦ 0, fun _ ↦ 1, by norm_num, bernHalf_ne_dirac,
     tendsto_const_nhds, fun _ ↦ one_pos, ⟨0, by rintro _ ⟨n, rfl⟩; exact le_rfl⟩⟩
+
+/-! ### The lemmas of the proof of `prop:dual` (`lem:G` to `lem:alllaws`, `lem:mixkl`) -/
+
+/-- `lem:G`(a), `lem:G`(c), `lem:lsc`, `lem:lambda`, `lem:atom`, `lem:expansion`, `lem:tail`:
+`κ = 3`, their only hypothesis. -/
+lemma kappa_satisfiable : ∃ κ : ℝ, 1 < κ := ⟨3, by norm_num⟩
+
+/-- `lem:G`(a). -/
+lemma normalised_moments_satisfiable : ∃ κ : ℝ, 1 < κ := kappa_satisfiable
+
+/-- `lem:G`(b): `κ = 3`, `Q = δ_0` (and any `c`). -/
+lemma kurtosisLaws_iff_normalised_satisfiable :
+    ∃ (κ : ℝ) (Q : Measure ℝ), 1 < κ ∧ IsProbabilityMeasure Q :=
+  kinf_eq_normalised_satisfiable
+
+/-- `lem:G`(c). -/
+lemma normalised_convex_compact_satisfiable : ∃ κ : ℝ, 1 < κ := kappa_satisfiable
+
+/-- `lem:G`(d): `κ = 3`, `P = δ_0`, `s = 1` (and any `c`). -/
+lemma kinf_affine_satisfiable :
+    ∃ (κ : ℝ) (P : Measure ℝ) (s : ℝ), 1 < κ ∧ IsProbabilityMeasure P ∧ 0 < s :=
+  ⟨3, Measure.dirac 0, 1, by norm_num, inferInstance, one_pos⟩
+
+/-- `lem:repr`: `κ = 3`, `P = δ_0`. -/
+lemma kinf_repr_satisfiable : ∃ (κ : ℝ) (P : Measure ℝ), 1 < κ ∧ IsProbabilityMeasure P :=
+  kinf_eq_normalised_satisfiable
+
+/-- `lem:strict`(a): `κ = 3`, `P = δ_0`. -/
+lemma kinf_eq_kinf_ge_satisfiable :
+    ∃ (κ : ℝ) (P : Measure ℝ), 1 < κ ∧ IsProbabilityMeasure P :=
+  kinf_eq_normalised_satisfiable
+
+/-- `lem:strict`(b): `κ = 3`, `P = δ_0`. -/
+lemma kinf_strict_class_satisfiable :
+    ∃ (κ : ℝ) (P : Measure ℝ), 1 < κ ∧ IsProbabilityMeasure P :=
+  kinf_eq_normalised_satisfiable
+
+/-- `lem:lsc`. -/
+lemma normalisedKinf_lsc_satisfiable : ∃ κ : ℝ, 1 < κ := kappa_satisfiable
+
+/-- `lem:lambda`. -/
+lemma dual_set_structure_satisfiable : ∃ κ : ℝ, 1 < κ := kappa_satisfiable
+
+/-- `lem:weak`: `κ = 3`, `R = Q = ½ δ_{-1} + ½ δ_1 ∈ 𝒢`, so that `KL(R, Q) = 0 < ∞`, and
+`λ = 0 ∈ Λ`. -/
+lemma weak_duality_satisfiable :
+    ∃ (κ : ℝ) (R Q : Measure ℝ) (lam : ℝ × ℝ), 1 < κ ∧ IsProbabilityMeasure R ∧
+      Q ∈ normalisedKurtosisLaws κ ∧ InformationTheory.klDiv R Q < ⊤ ∧ lam ∈ kurtDualSet κ := by
+  have hQ := twoPoint_mem_normalisedKurtosisLaws (κ := 3) (by norm_num)
+  have := hQ.1
+  refine ⟨3, _, _, 0, by norm_num, this, hQ, ?_, zero_mem_kurtDualSet 3⟩
+  rw [InformationTheory.klDiv_self]
+  exact ENNReal.zero_lt_top
+
+/-- `lem:finite`: `κ = 3`, the one-point law `R = δ_0` (`k = 1`, `y_1 = 0`, `p_1 = 1`), and `Φ`
+its definition. -/
+lemma finite_duality_satisfiable :
+    ∃ (κ : ℝ) (k : ℕ) (y : Fin k → ℝ) (p : Fin k → ℝ) (R : Measure ℝ) (Φ : ℝ × ℝ → EReal),
+      1 < κ ∧ Function.Injective y ∧ (∀ i, 0 < p i) ∧ ∑ i, p i = 1 ∧
+      R = ∑ i, ENNReal.ofReal (p i) • Measure.dirac (y i) ∧
+      ∀ lam, Φ lam = ∑ i, ((p i : ℝ) : EReal) *
+        (if 0 < kurtDualIntegrand κ lam (y i) then
+          ((Real.log (kurtDualIntegrand κ lam (y i)) : ℝ) : EReal) else ⊥) :=
+  ⟨3, 1, fun _ ↦ 0, fun _ ↦ 1, _, _, by norm_num, Function.injective_of_subsingleton _,
+    fun _ ↦ one_pos, by simp, rfl, fun _ ↦ rfl⟩
+
+/-- `lem:alllaws`: `κ = 3`, `R = δ_0`. -/
+lemma duality_all_laws_satisfiable :
+    ∃ (κ : ℝ) (R : Measure ℝ), 1 < κ ∧ IsProbabilityMeasure R :=
+  kinf_eq_normalised_satisfiable
+
+/-- `lem:mixkl`: `P = Q = Q' = δ_0` and `θ = 1`. -/
+lemma klDiv_mixture_le_satisfiable :
+    ∃ (P Q Q' : Measure ℝ) (θ : ℝ), IsProbabilityMeasure P ∧ IsProbabilityMeasure Q ∧
+      IsProbabilityMeasure Q' ∧ θ ∈ Set.Ioc 0 1 ∧ ENNReal.ofReal θ • Q ≤ Q' :=
+  ⟨Measure.dirac 0, Measure.dirac 0, Measure.dirac 0, 1, inferInstance, inferInstance,
+    inferInstance, ⟨one_pos, le_rfl⟩, by simp⟩
+
+/-! ### The lemmas of the proof of `prop:kinfty` and of `lem:escape` -/
+
+/-- `lem:atom`. -/
+lemma atom_le_satisfiable : ∃ κ : ℝ, 1 < κ := kappa_satisfiable
+
+/-- `lem:mixture`: `κ = 3`, `P = δ_0`. -/
+lemma kinf_le_far_atom_satisfiable :
+    ∃ (κ : ℝ) (P : Measure ℝ), 1 < κ ∧ IsProbabilityMeasure P ∧ Integrable (fun x ↦ x ^ 4) P :=
+  kinf_le_kinfInfty_satisfiable
+
+/-- `lem:expansion` (the only hypothesis, `κ > 1`, is inside the statement). -/
+lemma kinfInfty_expansion_satisfiable : ∃ κ : ℝ, 1 < κ := kappa_satisfiable
+
+/-- `lem:tail`. -/
+lemma normalisedKinf_tail_satisfiable : ∃ κ : ℝ, 1 < κ := kappa_satisfiable
+
+/-! ### `thm:deviation`, `cor:confseq` and `lem:mixbound` -/
+
+/-- `lem:mixbound`: `κ = 3`, `n = 1`, `y_1 = 0`. -/
+lemma mixture_dual_set_satisfiable :
+    ∃ (κ : ℝ) (n : ℕ) (y : Fin n → ℝ) (M : ℝ × ℝ → ℝ), 1 < κ ∧ 1 ≤ n ∧
+      ∀ lam, M lam = ∏ i, kurtDualIntegrand κ lam (y i) :=
+  ⟨3, 1, fun _ ↦ 0, _, by norm_num, le_rfl, fun _ ↦ rfl⟩
+
+/-- `thm:deviation`(i): `κ = 3`, `P = Ber(1/2)`, and the coordinates of `Ber(1/2)^ℕ`. -/
+lemma kinf_upper_deviation_satisfiable :
+    ∃ (κ : ℝ) (Pr : Measure (ℕ → ℝ)) (P : Measure ℝ) (X : ℕ → (ℕ → ℝ) → ℝ),
+      1 < κ ∧ IsProbabilityMeasure Pr ∧ P ∈ kurtosisLaws κ ∧ (∀ n, HasLaw (X n) P Pr) ∧
+      iIndepFun X Pr :=
+  ⟨3, _, _, _, by norm_num, inferInstance, bernHalf_mem, (P000.iid_coord bernHalf).2,
+    (P000.iid_coord bernHalf).1⟩
+
+/-- `thm:deviation`(ii): `κ = 3`, `P = Ber(1/2)`, `ε = 1` (the sample is quantified inside the
+conclusion; `kinf_upper_deviation_satisfiable` gives one). -/
+lemma kinf_lower_deviation_satisfiable :
+    ∃ (κ : ℝ) (P : Measure ℝ) (ε : ℝ), 1 < κ ∧ P ∈ kurtosisLaws κ ∧ 0 < ε :=
+  ⟨3, bernHalf, 1, by norm_num, bernHalf_mem, one_pos⟩
+
+/-- `cor:confseq`: the data of `thm:deviation`(i) and `x = 0`. -/
+lemma confidence_sequence_satisfiable :
+    ∃ (κ : ℝ) (Pr : Measure (ℕ → ℝ)) (P : Measure ℝ) (X : ℕ → (ℕ → ℝ) → ℝ) (x : ℝ),
+      1 < κ ∧ IsProbabilityMeasure Pr ∧ P ∈ kurtosisLaws κ ∧ (∀ n, HasLaw (X n) P Pr) ∧
+      iIndepFun X Pr ∧ 0 ≤ x :=
+  ⟨3, _, _, _, 0, by norm_num, inferInstance, bernHalf_mem, (P000.iid_coord bernHalf).2,
+    (P000.iid_coord bernHalf).1, le_rfl⟩
 
 end Incognita.P005

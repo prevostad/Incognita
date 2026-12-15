@@ -1,0 +1,10 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P005.normalised_moments
+sha256 316816b5f9c8f85ecb343e563cabba621ded8981449f1f1d78314146f63e7297
+constant def Incognita.StochasticBandits.kurtQuartic
+constant def Incognita.StochasticBandits.kurtosis
+constant def Incognita.StochasticBandits.kurtosisLaws
+constant def Incognita.StochasticBandits.normalisedKurtosisLaws
+constant theorem Incognita.Statements.P005.normalised_moments
+constant theorem Incognita.StochasticBandits.kurtQuartic._proof_1

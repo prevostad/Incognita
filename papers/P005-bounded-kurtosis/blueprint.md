@@ -5,16 +5,14 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 The formalisation is split (AGENTS.md §6.1; role `formalize-statements`, Size): the paper has 28
 results to freeze (4 with six, four, four and three items), about 60 frozen statements, far beyond
 one pull request. The first statements pull request added the definitions with their checks and
-catalogue entries, and no frozen statement. The second (this one) freezes the information function,
-the index and the escape lemma: `prop:dual`, `prop:kinfty`, `prop:regularity`, `cor:largegap`,
-`lem:index`, `lem:escape` (20 statements). The next ones freeze the rest, in this order (see Open
-problems for the reason of the order):
-
-1. the concentration and the appendix lemmas on $\mathcal K$: `thm:deviation`, `cor:confseq`,
-   `lem:G`, `lem:repr`, `lem:strict`, `lem:lsc`, `lem:lambda`, `lem:weak`, `lem:finite`,
-   `lem:alllaws`, `lem:mixkl`, `lem:atom`, `lem:mixture`, `lem:expansion`, `lem:tail`,
-   `lem:mixbound` (split again if they do not fit in one pull request);
-2. the regret: `thm:main`, `cor:exact`, `lem:decomp`, `lem:termA`, `lem:termB`, `lem:termC`.
+catalogue entries, and no frozen statement. The second froze the information function, the index
+and the escape lemma: `prop:dual`, `prop:kinfty`, `prop:regularity`, `cor:largegap`, `lem:index`,
+`lem:escape` (20 statements). The third (this one) freezes the concentration and the appendix
+lemmas: `thm:deviation`, `cor:confseq`, `lem:G`, `lem:repr`, `lem:strict`, `lem:lsc`,
+`lem:lambda`, `lem:weak`, `lem:finite`, `lem:alllaws`, `lem:mixkl`, `lem:atom`, `lem:mixture`,
+`lem:expansion`, `lem:tail`, `lem:mixbound` (21 statements). The fourth will freeze the regret:
+`thm:main`, `cor:exact`, `lem:decomp`, `lem:termA`, `lem:termB`, `lem:termC` (see Open problems for
+the reason of the order).
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -50,31 +48,36 @@ problems for the reason of the order):
 | lem:index | frozen | Incognita.Statements.P005.klucbKurtIndex_const_rewards | (iii) |
 | thm:main | frozen | (fourth statements pull request) | items (i)–(ii) |
 | cor:exact | frozen | (fourth statements pull request) | items (i)–(iv) |
-| thm:deviation | frozen | (third statements pull request) | items (i)–(ii) |
-| cor:confseq | frozen | (third statements pull request) | |
+| thm:deviation | frozen | Incognita.Statements.P005.kinf_upper_deviation | (i), with its consequence at a fixed $n$ |
+| thm:deviation | frozen | Incognita.Statements.P005.kinf_lower_deviation | (ii) |
+| cor:confseq | frozen | Incognita.Statements.P005.confidence_sequence | |
 | lem:escape | frozen | Incognita.Statements.P005.escape |  |
 | cite:L17-thm2 | cited | (not frozen) | compared with, not used |
 | cite:L17-thm9 | cited | (not frozen) | compared with, not used |
 | cite:AJK21-cor2 | cited | (not frozen) | compared with, not used |
 | cite:PA26-thm3.1 | cited | (not frozen) | compared with, not used |
-| lem:G | frozen | (third statements pull request) | items (a)–(d) |
-| lem:repr | frozen | (third statements pull request) | |
-| lem:strict | frozen | (third statements pull request) | items (a)–(b) |
-| lem:lsc | frozen | (third statements pull request) | |
-| lem:lambda | frozen | (third statements pull request) | items (a)–(d) |
-| lem:weak | frozen | (third statements pull request) | |
-| lem:finite | frozen | (third statements pull request) | |
-| lem:alllaws | frozen | (third statements pull request) | |
-| lem:mixkl | frozen | (third statements pull request) | |
-| lem:atom | frozen | (third statements pull request) | |
-| lem:mixture | frozen | (third statements pull request) | |
-| lem:expansion | frozen | (third statements pull request) | |
-| lem:tail | frozen | (third statements pull request) | |
+| lem:G | frozen | Incognita.Statements.P005.normalised_moments | (a) |
+| lem:G | frozen | Incognita.Statements.P005.kurtosisLaws_iff_normalised | (b) |
+| lem:G | frozen | Incognita.Statements.P005.normalised_convex_compact | (c) |
+| lem:G | frozen | Incognita.Statements.P005.kinf_affine | (d) |
+| lem:repr | frozen | Incognita.Statements.P005.kinf_repr | |
+| lem:strict | frozen | Incognita.Statements.P005.kinf_eq_kinf_ge | (a) |
+| lem:strict | frozen | Incognita.Statements.P005.kinf_strict_class | (b) |
+| lem:lsc | frozen | Incognita.Statements.P005.normalisedKinf_lsc | |
+| lem:lambda | frozen | Incognita.Statements.P005.dual_set_structure | (a)–(d), one conjunct each |
+| lem:weak | frozen | Incognita.Statements.P005.weak_duality | |
+| lem:finite | frozen | Incognita.Statements.P005.finite_duality | |
+| lem:alllaws | frozen | Incognita.Statements.P005.duality_all_laws | |
+| lem:mixkl | frozen | Incognita.Statements.P005.klDiv_mixture_le | |
+| lem:atom | frozen | Incognita.Statements.P005.atom_le | |
+| lem:mixture | frozen | Incognita.Statements.P005.kinf_le_far_atom | same claim as `prop:kinfty`(ii) |
+| lem:expansion | frozen | Incognita.Statements.P005.kinfInfty_expansion | same claims as `prop:kinfty`(iv) |
+| lem:tail | frozen | Incognita.Statements.P005.normalisedKinf_tail | |
 | lem:decomp | frozen | (fourth statements pull request) | |
 | lem:termA | frozen | (fourth statements pull request) | |
 | lem:termB | frozen | (fourth statements pull request) | |
 | lem:termC | frozen | (fourth statements pull request) | |
-| lem:mixbound | frozen | (third statements pull request) | |
+| lem:mixbound | frozen | Incognita.Statements.P005.mixture_dual_set | |
 
 ## Modelling decisions
 
@@ -176,7 +179,7 @@ problems for the reason of the order):
     expansion of `prop:kinfty`(iv) is `Asymptotics.IsBigO` along `atTop`; the maximum of the dual
     objective is `IsGreatest` of the image of $\Lambda$; a supremum over $\mathrm{int}\,\Lambda$ is
     `⨆ lam ∈ interior (kurtDualSet κ), …` in `EReal`.
-13. **For the next statements pull request (`thm:deviation`, `cor:confseq`).** As P004's
+13. **The samples (`thm:deviation`, `cor:confseq`).** As P004's
     `kinf_time_uniform` and `kinf_lower_deviation`: the sample is `X : ℕ → Ω → ℝ` with
     `∀ i, HasLaw (X i) P ℙ` and `iIndepFun X ℙ`, $\hat P_n$ is
     `(n : ℝ≥0∞)⁻¹ • ∑ l ∈ Finset.range n, Measure.dirac (X l ω)`, and `n 𝒦` is the product in
@@ -186,6 +189,18 @@ problems for the reason of the order):
     $\mathcal K(\hat P_n,\mu-\delta)\le\mathcal K(P,\mu)-\varepsilon$ is
     `dInf … (μ - δ) + ENNReal.ofReal ε ≤ dInf … P μ` (decision 2). In `cor:confseq` the suprema
     $U^\pm_n$ are `sSup` in `EReal` of the images of the sets of reals, as `klucbKurtIndex`.
+14. **The appendix lemmas.** Each lemma is frozen as the paper states it, even when a proposition
+    already frozen contains it (`lem:mixture` is `prop:kinfty`(ii), `lem:expansion` is
+    `prop:kinfty`(iv), `lem:alllaws` is `prop:dual`(iv) with the upper semicontinuity in
+    $\lambda$, `lem:lsc` is part of `prop:dual`(ii)): the proof of one is then one line from the
+    other, never a second copy. A function that the lemma names ($\Phi$ of `lem:finite`, $M$ of
+    `lem:mixbound`) is a binder with its definition as a hypothesis, as P004's `C`; $\Phi$ is written
+    with the paper's formula $\sum_ip_i\log h_\lambda(y_i)$ in `EReal` (`log` of a nonpositive number
+    is `⊥`), not through `kurtDualObjective`. The finitely supported law of `lem:finite` is given by
+    an injective `y : Fin k → ℝ` and weights `p i > 0` of sum `1`. The uniform law $\pi$ on
+    $\Lambda$ is `(volume Λ)⁻¹ • volume.restrict Λ` (decision 4). The four items of `lem:lambda`
+    share their hypothesis `κ > 1` and are one statement, one conjunct per item, citing each item;
+    the items of `lem:G` and `lem:strict` have different shapes and are one statement each.
 
 ## Back-translations
 
@@ -287,6 +302,106 @@ bounded below and $s_n>0$: there is a strictly increasing $\varphi$ such that ei
 $(c_{\varphi n},s_{\varphi n})\to(c_0,s_0)$ with $s_0>0$ and
 $\mathcal K_{\mathcal G}(\tau_{c_0,s_0}P)\le\liminf_n\mathcal K_{\mathcal G}(\tau_{c_{\varphi n},s_{\varphi n}}P_{\varphi n})$,
 or $\mathcal K_\infty(\kappa)\le$ that $\liminf$. Differences: none.
+
+**`normalised_moments`** (`lem:G`(a)). $\mathcal G\subseteq$ `kurtosisLaws κ`, and every $Q\in\mathcal G$
+has, with $v_2=\int y^2\,dQ$ (Bochner), $\kappa-\sqrt{\kappa^2-\kappa}\le v_2\le\kappa+\sqrt{\kappa^2-\kappa}$,
+$\int y^4\,dQ\le2\kappa v_2-\kappa$, $2\kappa v_2-\kappa<4\kappa^2$, `kurtosis Q ≤ κ` and $\int y\,dQ=0$.
+Differences: none in content.
+
+**`kurtosisLaws_iff_normalised`** (`lem:G`(b)). For every law $Q$ and real $c$: ($Q\in$ `kurtosisLaws κ`
+and $\int x\,dQ=c$) iff some $s>0$ has $\tau_{c,s}Q\in\mathcal G$; and if $Q\in$ `kurtosisLaws κ` has
+mean $c$, then $\tau_{c,\sigma}Q\in\mathcal G$ with $\sigma=\sqrt{\mathrm{Var}\,Q}$. Differences: none.
+
+**`normalised_convex_compact`** (`lem:G`(c)). Every mixture $tQ_1+(1-t)Q_2$, $t\in[0,1]$, of two laws
+of $\mathcal G$ is in $\mathcal G$, and the set of probability measures whose measure is in
+$\mathcal G$ is compact in `ProbabilityMeasure ℝ`. Differences: none in content.
+
+**`kinf_affine`** (`lem:G`(d)). For every law $P$, reals $c$, $s>0$ and $\mu$, $\mathcal K$ of the image of
+$P$ by $x\mapsto c+sx$ at the level $c+s\mu$ equals $\mathcal K(P,\mu)$. Differences: none.
+
+**`kinf_repr`** (`lem:repr`). For every law $P$ and real $\mu$: the infimum of $\mathrm{KL}(P,Q)$ over
+$Q\in$ `kurtosisLaws κ` with $\int x\,dQ\ge\mu$ equals $\inf_{c\ge\mu}\inf_{s>0}\mathcal K_{\mathcal G}(\tau_{c,s}P)$,
+and $\mathcal K(P,\mu)=\inf_{c>\mu}\inf_{s>0}\mathcal K_{\mathcal G}(\tau_{c,s}P)$. Differences: none.
+
+**`kinf_eq_kinf_ge`** (`lem:strict`(a)). For every law $P$: for every $\mu$, $\mathcal K(P,\mu)$ equals the
+infimum of $\mathrm{KL}(P,Q)$ over $Q\in$ `kurtosisLaws κ` with $\int x\,dQ\ge\mu$; $\mu\mapsto\mathcal K(P,\mu)$
+is monotone and continuous within $[\mu,\infty)$ at every $\mu$. Differences: none.
+
+**`kinf_strict_class`** (`lem:strict`(b)). For every law $P$ and real $\mu$, `dInf` over the laws of
+`kurtosisLaws κ` with kurtosis $<\kappa$ equals $\mathcal K(P,\mu)$. Differences: none.
+
+**`normalisedKinf_lsc`** (`lem:lsc`). $R\mapsto\mathcal K_{\mathcal G}(R)$ is lower semicontinuous on
+`ProbabilityMeasure ℝ`, and for every law $R$ with $\mathcal K_{\mathcal G}(R)<\infty$ some $Q\in\mathcal G$
+has $\mathrm{KL}(R,Q)=\mathcal K_{\mathcal G}(R)$. Differences: none.
+
+**`dual_set_structure`** (`lem:lambda`). (a) $\Lambda$ is closed, convex, contained in
+$[-1/\sqrt\kappa,1/\sqrt\kappa]\times[0,1/(\kappa(\kappa-1))]$, and compact; (b) $\Lambda$ is the set of
+$\lambda$ with $0\le\lambda_2\le1/(\kappa(\kappa-1))$ and $|\lambda_1|\le L(\lambda_2)$, $L$ is concave on
+$(0,1/(\kappa(\kappa-1)))$ and positive there, and $\mathrm{int}\,\Lambda\ne\emptyset$; (c) every
+$\lambda\in\mathrm{int}\,\Lambda$ has $\lambda_2>0$ and $h_\lambda\ge\varepsilon$ on $\mathbb R$ for some
+$\varepsilon>0$; (d) some real $C$ bounds $h_\lambda(y)/(1+y^4)$ for all $\lambda\in\Lambda$ and $y$.
+Differences: $\inf h_\lambda>0$ and $C_\Lambda<\infty$ are written with an explicit positive lower
+bound and an explicit real upper bound (equivalent).
+
+**`weak_duality`** (`lem:weak`). For a law $R$, $Q\in\mathcal G$ with $\mathrm{KL}(R,Q)<\infty$ and
+$\lambda\in\Lambda$: $\int^-(\log h_\lambda)^+\,dR<\infty$ and `kurtDualObjective κ R λ` $\le\mathrm{KL}(R,Q)$
+in `EReal`. Differences: $\mathbb E_R\log h_\lambda(Y)$ is the objective of decision 5.
+
+**`finite_duality`** (`lem:finite`). For an injective $y:\mathrm{Fin}\,k\to\mathbb R$, weights $p_i>0$
+of sum $1$, $R=\sum_ip_i\delta_{y_i}$ and $\Phi(\lambda)=\sum_ip_i\log h_\lambda(y_i)\in[-\infty,\infty)$:
+$\mathcal K_{\mathcal G}(R)$ is the greatest value of $\Phi$ on $\Lambda$; and for every maximiser
+$\lambda^\star\in\Lambda$ of $\Phi$ on $\Lambda$, the set $A$ of zeros of $h_{\lambda^\star}$ has at most
+two points, and some $Q\in\mathcal G$ with $\mathrm{KL}(R,Q)=\mathcal K_{\mathcal G}(R)$ is carried by
+$\{y_i\}\cup A$. Differences: "a law of the form $\sum_iw_i\delta_{y_i}+\sum_{u\in A}\beta_u\delta_u$" is
+"a law carried by $\{y_i\}\cup A$" (the same laws); "for any maximiser" is read as "for every
+maximiser", which is what the proof gives (Step 1: "let $\lambda^\star$ be any maximiser").
+
+**`duality_all_laws`** (`lem:alllaws`). The statement `normalisedKinf_dual` (`prop:dual`(iv)), with,
+in the case $\int^-\log(1+|y|)\,dR<\infty$, the upper semicontinuity of $\lambda\mapsto$
+`kurtDualObjective κ R λ` on $\Lambda$ (`UpperSemicontinuousOn`, `EReal`). Differences: those of
+`normalisedKinf_dual`.
+
+**`klDiv_mixture_le`** (`lem:mixkl`). For probability measures $P,Q,Q'$ on $\mathbb R$ and
+$\theta\in(0,1]$ with $\theta Q\le Q'$: $\mathrm{KL}(P,Q')\le\mathrm{KL}(P,Q)+\log(1/\theta)$ in $[0,\infty]$.
+Differences: none.
+
+**`atom_le`** (`lem:atom`). Every $Q\in$ `kurtosisLaws κ` has $Q\{y\}\le q_\kappa$; for $y'\ne y$, the
+law $q_\kappa\delta_y+(1-q_\kappa)\delta_{y'}$ has kurtosis $\kappa$. Differences: none.
+
+**`kinf_le_far_atom`** (`lem:mixture`). As `kinf_le_kinfInfty`. Differences: none.
+
+**`kinfInfty_expansion`** (`lem:expansion`). As `kinfInfty_bounds`. Differences: "with an absolute
+constant" is the constant of `IsBigO`, a number, since nothing but $\kappa$ varies.
+
+**`normalisedKinf_tail`** (`lem:tail`). For every law $R$ and measurable $A$, in `EReal`,
+$R(A)\cdot(-\log s)-\log2\le\mathcal K_{\mathcal G}(R)$ with $s=\sup_{Q\in\mathcal G}Q(A)$ and `ENNReal.log`
+($-\log0=+\infty$, $0\cdot\infty=0$); and $\sup_{Q\in\mathcal G}Q([-M,M]^c)\le4\kappa^2/M^4$ for $M>0$.
+Differences: $\log(1/s)$ is $-\log s$, with the conventions of `EReal` at $s=0$.
+
+**`mixture_dual_set`** (`lem:mixbound`). For $n\ge1$, $y:\mathrm{Fin}\,n\to\mathbb R$ and
+$M(\lambda)=\prod_ih_\lambda(y_i)$: some $\lambda^\star\in\Lambda$ maximises $M$ on $\Lambda$, and
+$M(\lambda^\star)/(e(n+1)^2)\le\int M\,d\pi$ with $\pi=(\mathrm{vol}\,\Lambda)^{-1}\mathrm{vol}|_\Lambda$.
+Differences: none in content.
+
+**`kinf_upper_deviation`** (`thm:deviation`(i)). For $P\in$ `kurtosisLaws κ` and an independent
+sequence $X_0,X_1,\dots$ of law $P$ on a probability space: for every $x\ge0$, the probability that
+some $n\ge1$ has $x+1+2\log(n+1)\le n\,\mathcal K(\hat P_n,m(P))$ is at most $e^{-x}$, with
+$\hat P_n=\frac1n\sum_{l<n}\delta_{X_l}$; and for every $n\ge1$ and real $x$,
+$\mathbb P(\max(x,0)\le n\,\mathcal K(\hat P_n,m(P)))\le e(n+1)^2e^{-x}$. Differences: indices from $0$;
+`ofReal x` is $\max(x,0)$, the same event as $n\mathcal K\ge x$ since $n\mathcal K\ge0$.
+
+**`kinf_lower_deviation`** (`thm:deviation`(ii)). For $P\in$ `kurtosisLaws κ`, $\mu$ and $\varepsilon>0$,
+there are $\delta>0$, $J\in\mathbb N$ and $\eta>0$ such that for every probability space (in the
+universe `u`) and independent sequence of law $P$ on it, and every $n\ge1$,
+$\mathbb P(\mathcal K(\hat P_n,\mu-\delta)+\varepsilon\le\mathcal K(P,\mu))\le2Je^{-2n\eta^2}$.
+Differences: the event is written with an addition in $[0,\infty]$ (decision 2); the constants come
+before the probability space (decision 13).
+
+**`confidence_sequence`** (`cor:confseq`). For $P\in$ `kurtosisLaws κ`, an independent sequence of
+law $P$, and $x\ge0$: with $b_n=x+1+2\log(n+1)$, $U^+_n$ the supremum in $[-\infty,\infty]$ of the
+$\mu$ with $n\,\mathcal K(\hat P_n,\mu)\le b_n$ and $U^-_n$ the same for the empirical law of the
+$-X_l$, the probability that $-U^-_n\le m(P)\le U^+_n$ for every $n\ge1$ is at least
+$1-2e^{-x}$ (truncated at $0$). Differences: none in content.
 
 ## Open problems
 
