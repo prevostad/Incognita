@@ -209,6 +209,7 @@ public import Incognita.P004.CounterexampleSquare
 public import Incognita.P004.DualIdentity
 public import Incognita.P004.DualMax
 public import Incognita.P004.DualMaximiser
+public import Incognita.P004.Elementary
 public import Incognita.P004.KInf
 public import Incognita.P004.KInfClass
 public import Incognita.P004.KInfEmpirical
@@ -220,6 +221,7 @@ public import Incognita.P004.LowerBound
 public import Incognita.P004.Moments
 public import Incognita.P004.Optimal
 public import Incognita.P004.Pareto
+public import Incognita.P004.Terms
 public import Incognita.P004.TimeUniform
 public import Incognita.P004.Tools
 public import Incognita.P004.UpperBound

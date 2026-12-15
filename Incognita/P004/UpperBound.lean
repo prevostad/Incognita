@@ -482,6 +482,63 @@ lemma mul_dInf_le_ofReal_log_of_lt_bestMean
         _ ≤ ((Real.log T : ℝ) : EReal) := hidx_i
     exact EReal.coe_ennreal_le_coe_ennreal_iff.1 hle_er
 
+omit [Fintype α] [Nonempty α] [DecidableEq α] [MeasurableSpace α] [StandardBorelSpace α] in
+/-- [INC-P004, proof of Lemma `lem:termB`, Step 2] Let `s ≥ 1` points `x_0, …, x_{s-1} ≤ 1` with
+empirical law `P̂`, `m⋆ < 1` and `δ ∈ (0, (1 - m⋆) 𝒦 / 2)`. If `s 𝒦_inf(P̂, m⋆ - δ) ≤ log T` and
+`s ≥ M_T = log T / (𝒦 - 2δ/(1 - m⋆))`, then `𝒦_inf(P̂, m⋆) ≤ 𝒦 - δ/(1 - m⋆)` (by `kinf_shift`). -/
+lemma dInf_le_of_mul_dInf_le_log {s : ℕ} (hs : 1 ≤ s) {x : ℕ → ℝ} (hx : ∀ l < s, x l ≤ 1)
+    {mStar Kval δ : ℝ} (hm : mStar < 1) (hδ : 0 < δ) (hδK : δ < (1 - mStar) * Kval / 2)
+    {T : ℕ} (hT : 1 ≤ T)
+    (hmul : (s : ℝ≥0∞) * dInf semiBoundedLaws
+        ((s : ℝ≥0∞)⁻¹ • ∑ l ∈ range s, Measure.dirac (x l)) (mStar - δ) ≤
+      ENNReal.ofReal (Real.log T))
+    (hsM : Real.log T / (Kval - 2 * δ / (1 - mStar)) ≤ s) :
+    ((dInf semiBoundedLaws ((s : ℝ≥0∞)⁻¹ • ∑ l ∈ range s, Measure.dirac (x l)) mStar :
+        ℝ≥0∞) : EReal) ≤ ((Kval - δ / (1 - mStar) : ℝ) : EReal) := by
+  have h1m : 0 < 1 - mStar := by linarith
+  have h2 : 2 * δ / (1 - mStar) = 2 * (δ / (1 - mStar)) := mul_div_assoc 2 δ (1 - mStar)
+  have hden : 0 < Kval - 2 * δ / (1 - mStar) := by
+    have : 2 * δ / (1 - mStar) < Kval := by rw [div_lt_iff₀ h1m]; linarith
+    linarith
+  have hu_pos : 0 < Kval - δ / (1 - mStar) := by
+    have : 0 < δ / (1 - mStar) := div_pos hδ h1m
+    linarith
+  have hlogT : 0 ≤ Real.log T := Real.log_nonneg (by exact_mod_cast hT)
+  have hsR : (0 : ℝ) < s := by exact_mod_cast (show 0 < s by omega)
+  have hd_le : dInf semiBoundedLaws
+      ((s : ℝ≥0∞)⁻¹ • ∑ l ∈ range s, Measure.dirac (x l)) (mStar - δ) ≤
+      ENNReal.ofReal (Real.log T / s) := by
+    have hEq : (s : ℝ≥0∞) * ENNReal.ofReal (Real.log T / s) = ENNReal.ofReal (Real.log T) := by
+      rw [← ENNReal.ofReal_natCast s, ← ENNReal.ofReal_mul (Nat.cast_nonneg s),
+        mul_div_cancel₀ _ hsR.ne']
+    rw [← hEq] at hmul
+    exact (ENNReal.mul_le_mul_iff_right (by exact_mod_cast (show s ≠ 0 by omega))
+      (ENNReal.natCast_ne_top s)).1 hmul
+  have hshift := kinf_shift (empirical_mem_semiBoundedLaws hs hx)
+    (show mStar - δ < mStar by linarith) hm
+  have hlog_div : Real.log T / s ≤ Kval - 2 * δ / (1 - mStar) := by
+    rw [div_le_iff₀ hsR]
+    have := (div_le_iff₀ hden).1 hsM
+    linarith
+  have hcomb : dInf semiBoundedLaws ((s : ℝ≥0∞)⁻¹ • ∑ l ∈ range s, Measure.dirac (x l)) mStar ≤
+      ENNReal.ofReal (Kval - δ / (1 - mStar)) := by
+    calc dInf semiBoundedLaws ((s : ℝ≥0∞)⁻¹ • ∑ l ∈ range s, Measure.dirac (x l)) mStar
+        ≤ dInf semiBoundedLaws
+            ((s : ℝ≥0∞)⁻¹ • ∑ l ∈ range s, Measure.dirac (x l)) (mStar - δ) +
+            ENNReal.ofReal ((mStar - (mStar - δ)) / (1 - mStar)) :=
+          hshift.1.trans hshift.2
+      _ ≤ ENNReal.ofReal (Real.log T / s) + ENNReal.ofReal (δ / (1 - mStar)) := by
+          rw [sub_sub_cancel]; gcongr
+      _ = ENNReal.ofReal (Real.log T / s + δ / (1 - mStar)) :=
+          (ENNReal.ofReal_add (div_nonneg hlogT hsR.le) (div_nonneg hδ.le h1m.le)).symm
+      _ ≤ ENNReal.ofReal (Kval - δ / (1 - mStar)) := ENNReal.ofReal_le_ofReal (by linarith)
+  calc ((dInf semiBoundedLaws ((s : ℝ≥0∞)⁻¹ • ∑ l ∈ range s, Measure.dirac (x l)) mStar :
+          ℝ≥0∞) : EReal)
+      ≤ ((ENNReal.ofReal (Kval - δ / (1 - mStar)) : ℝ≥0∞) : EReal) :=
+        EReal.coe_ennreal_le_coe_ennreal_iff.2 hcomb
+    _ = ((Kval - δ / (1 - mStar) : ℝ) : EReal) := by
+        rw [EReal.coe_ennreal_ofReal, max_eq_left hu_pos.le]
+
 /-- [INC-P004, Lemma `lem:termB`, pathwise] Bounding the number of rounds `t ∈ [K, T)` with
 `A_t = i` and `m̂⋆(t) > m⋆ - δ` by `M_T` plus the count of `s ∈ [1, T)` where
 `𝒦_inf(P̂_{i,s}, m⋆) ≤ u_i`. -/
@@ -499,10 +556,6 @@ lemma card_filter_lt_bestMean_le
   have h1m : 0 < 1 - mStar := by linarith
   have hden : 0 < Kval - 2 * δ / (1 - mStar) := by
     have : 2 * δ / (1 - mStar) < Kval := by rw [div_lt_iff₀ h1m]; linarith
-    linarith
-  have hu_pos : 0 < Kval - δ / (1 - mStar) := by
-    have : 0 < δ / (1 - mStar) := div_pos hδ h1m
-    have h2 : 2 * δ / (1 - mStar) = 2 * (δ / (1 - mStar)) := mul_div_assoc 2 δ (1 - mStar)
     linarith
   set M_T := Real.log T / (Kval - 2 * δ / (1 - mStar)) with hMT
   have hlogT : 0 ≤ Real.log T := Real.log_nonneg (by exact_mod_cast hT)
@@ -533,47 +586,8 @@ lemma card_filter_lt_bestMean_le
     · exact Or.inl (mem_filter.2 ⟨hsIco, hlt⟩)
     · refine Or.inr (mem_filter.2 ⟨hsIco, ?_⟩)
       push Not at hlt
-      set s' := pullCount (action alg) i t ω
-      have hs'R : (0 : ℝ) < s' := by exact_mod_cast (show 0 < s' by omega)
-      have hmul := mul_dInf_le_ofReal_log_of_lt_bestMean hω hle1 htK htT hA hμ
-      have hd_le : dInf semiBoundedLaws
-          ((s' : ℝ≥0∞)⁻¹ • ∑ l ∈ range s', Measure.dirac (ω.2 l i)) (mStar - δ) ≤
-          ENNReal.ofReal (Real.log T / s') := by
-        have hEq : (s' : ℝ≥0∞) * ENNReal.ofReal (Real.log T / s') =
-            ENNReal.ofReal (Real.log T) := by
-          rw [← ENNReal.ofReal_natCast s', ← ENNReal.ofReal_mul (Nat.cast_nonneg s'),
-            mul_div_cancel₀ _ hs'R.ne']
-        rw [← hEq] at hmul
-        exact (ENNReal.mul_le_mul_iff_right (by exact_mod_cast (show s' ≠ 0 by omega))
-          (ENNReal.natCast_ne_top s')).1 hmul
-      have hP := empirical_mem_semiBoundedLaws hs1 (fun l _ ↦ hle1 l i)
-      have hshift := kinf_shift hP (show mStar - δ < mStar by linarith) hm
-      have hlog_div : Real.log T / s' ≤ Kval - 2 * δ / (1 - mStar) := by
-        rw [div_le_iff₀ hs'R]
-        have := (div_le_iff₀ hden).1 hlt
-        linarith
-      have h2 : 2 * δ / (1 - mStar) = 2 * (δ / (1 - mStar)) := mul_div_assoc 2 δ (1 - mStar)
-      have hcomb : dInf semiBoundedLaws
-          ((s' : ℝ≥0∞)⁻¹ • ∑ l ∈ range s', Measure.dirac (ω.2 l i)) mStar ≤
-          ENNReal.ofReal (Kval - δ / (1 - mStar)) := by
-        calc dInf semiBoundedLaws
-              ((s' : ℝ≥0∞)⁻¹ • ∑ l ∈ range s', Measure.dirac (ω.2 l i)) mStar
-            ≤ dInf semiBoundedLaws
-              ((s' : ℝ≥0∞)⁻¹ • ∑ l ∈ range s', Measure.dirac (ω.2 l i)) (mStar - δ) +
-              ENNReal.ofReal ((mStar - (mStar - δ)) / (1 - mStar)) :=
-              hshift.1.trans hshift.2
-          _ ≤ ENNReal.ofReal (Real.log T / s') + ENNReal.ofReal (δ / (1 - mStar)) := by
-              rw [sub_sub_cancel]; gcongr
-          _ = ENNReal.ofReal (Real.log T / s' + δ / (1 - mStar)) :=
-              (ENNReal.ofReal_add (div_nonneg hlogT hs'R.le) (div_nonneg hδ.le h1m.le)).symm
-          _ ≤ ENNReal.ofReal (Kval - δ / (1 - mStar)) :=
-              ENNReal.ofReal_le_ofReal (by linarith)
-      calc ((dInf semiBoundedLaws
-              ((s' : ℝ≥0∞)⁻¹ • ∑ l ∈ range s', Measure.dirac (ω.2 l i)) mStar : ℝ≥0∞) : EReal)
-          ≤ ((ENNReal.ofReal (Kval - δ / (1 - mStar)) : ℝ≥0∞) : EReal) :=
-            EReal.coe_ennreal_le_coe_ennreal_iff.2 hcomb
-        _ = ((Kval - δ / (1 - mStar) : ℝ) : EReal) := by
-            rw [EReal.coe_ennreal_ofReal, max_eq_left hu_pos.le]
+      exact dInf_le_of_mul_dInf_le_log hs1 (fun l _ ↦ hle1 l i) hm hδ hδK hT
+        (mul_dInf_le_ofReal_log_of_lt_bestMean hω hle1 htK htT hA hμ) hlt
   -- Bound `|A| ≤ M_T` and `|B| = ∑_{s ∈ Ico 1 T} indicator`
   have hA_card : (A.card : ℝ≥0∞) ≤ ENNReal.ofReal M_T := by
     have hA_sub : A ⊆ Icc 1 (Nat.floor M_T) := fun s hs ↦ by
