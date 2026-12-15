@@ -34,10 +34,10 @@ the reason of the order).
 | prop:dual | frozen | Incognita.Statements.P005.normalisedKinf_dual | (iv), both cases |
 | prop:dual | frozen | Incognita.Statements.P005.kinf_dual | (v), (`eq:dual`) |
 | prop:dual | frozen | Incognita.Statements.P005.normalisedKinf_finite_support | (vi) |
-| prop:kinfty | frozen | Incognita.Statements.P005.largest_atom | (i) |
-| prop:kinfty | frozen | Incognita.Statements.P005.kinf_le_kinfInfty | (ii) |
-| prop:kinfty | frozen | Incognita.Statements.P005.kinf_dirac | (iii) |
-| prop:kinfty | frozen | Incognita.Statements.P005.kinfInfty_bounds | (iv) |
+| prop:kinfty | frozen | Incognita.Statements.P005.largest_atom | (i); proof `Incognita.P005.largest_atom` (`Incognita/P005/LargestAtom.lean`) |
+| prop:kinfty | frozen | Incognita.Statements.P005.kinf_le_kinfInfty | (ii); proof `Incognita.P005.kinf_le_kinfInfty` (`Incognita/P005/Mixture.lean`) |
+| prop:kinfty | frozen | Incognita.Statements.P005.kinf_dirac | (iii); proof `Incognita.P005.kinf_dirac` (`Incognita/P005/ValueAtInfinity.lean`), directly on the class: lower bound by data processing on the atom, upper bound attained by the two-point law (no `lem:G`, `lem:repr`, `lem:mixture`) |
+| prop:kinfty | frozen | Incognita.Statements.P005.kinfInfty_bounds | (iv); proof `Incognita.P005.kinfInfty_bounds` (`Incognita/P005/KinfInftyBounds.lean`), with the explicit constant `|1/𝒦_∞(κ) - κ - 3/2| ≤ 10/κ` for `κ > 1` |
 | prop:regularity | frozen | Incognita.Statements.P005.kinf_lowerSemicontinuous | (i) |
 | prop:regularity | frozen | Incognita.Statements.P005.kinf_continuous_level | (ii) |
 | prop:regularity | frozen | Incognita.Statements.P005.kinf_pos | (iii) |
@@ -69,9 +69,9 @@ the reason of the order).
 | lem:finite | frozen | Incognita.Statements.P005.finite_duality | |
 | lem:alllaws | frozen | Incognita.Statements.P005.duality_all_laws | |
 | lem:mixkl | frozen | Incognita.Statements.P005.klDiv_mixture_le | |
-| lem:atom | frozen | Incognita.Statements.P005.atom_le | |
-| lem:mixture | frozen | Incognita.Statements.P005.kinf_le_far_atom | same claim as `prop:kinfty`(ii) |
-| lem:expansion | frozen | Incognita.Statements.P005.kinfInfty_expansion | same claims as `prop:kinfty`(iv) |
+| lem:atom | frozen | Incognita.Statements.P005.atom_le | proof `Incognita.P005.atom_le` (`Incognita/P005/LargestAtom.lean`), from `measure_singleton_le_kurtLargestAtom` and `twoPoint_kurtLargestAtom` |
+| lem:mixture | frozen | Incognita.Statements.P005.kinf_le_far_atom | same claim as `prop:kinfty`(ii); proof `Incognita.P005.kinf_le_far_atom` (`Incognita/P005/Mixture.lean`) |
+| lem:expansion | frozen | Incognita.Statements.P005.kinfInfty_expansion | same claims as `prop:kinfty`(iv); proof `Incognita.P005.kinfInfty_expansion` (`Incognita/P005/KinfInftyBounds.lean`) |
 | lem:tail | frozen | Incognita.Statements.P005.normalisedKinf_tail | |
 | lem:decomp | frozen | (fourth statements pull request) | |
 | lem:termA | frozen | (fourth statements pull request) | |
