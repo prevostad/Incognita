@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.fullPostponement"
+module = "Incognita.BatchedBandits.Postponed"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:postponed"
+meaning = "The full postponement Pi^(infty): on the grid g, the postponed learner of pi g on g itself, with the window ends T_k = t (k + 1) (the window is the whole batch k + 1)."
+conventions = "Takes the determinism hdet : forall g, (pi g).IsDeterministic."
+source = "[INC-P011, Definition def:postponed]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P011.virtual_full_satisfiable", "Incognita.P011.window_full_satisfiable", "Incognita.P011.postpone_full_satisfiable", "Incognita.P011.limits_full_satisfiable"]

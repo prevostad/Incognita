@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Postponed.rareCount"
+module = "Incognita.BatchedBandits.Postponed"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:postponed"
+meaning = "m-bar(v): the number of rounds of the window whose arm is rare (the sum of m_c over the rare arms)."
+conventions = "Defined for any sigma : Nat -> alpha, window start s, window end T and real L (the rounds s <= n < T, rounds from 0); the postponed learner uses sigma = batchActions alg hdet v, s = kappa.t k, T = T k, L = 1 + log (kappa.t k)."
+source = "[INC-P011, Definition def:postponed]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P011.window_satisfiable", "Incognita.P011.window_full_satisfiable"]

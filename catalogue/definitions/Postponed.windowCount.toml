@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Postponed.windowCount"
+module = "Incognita.BatchedBandits.Postponed"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:postponed"
+meaning = "The number of rounds s <= n < T with sigma n = c: the paper's m_c(v) for T = T_k, and the counts n_c(t), n'_c(t) of Lemma lem:window for T = t."
+conventions = "Defined for any sigma : Nat -> alpha, window start s, window end T and real L (the rounds s <= n < T, rounds from 0); the postponed learner uses sigma = batchActions alg hdet v, s = kappa.t k, T = T k, L = 1 + log (kappa.t k)."
+source = "[INC-P011, Definition def:postponed]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P011.window_satisfiable", "Incognita.P011.window_full_satisfiable"]

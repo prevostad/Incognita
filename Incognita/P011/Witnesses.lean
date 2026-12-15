@@ -10,6 +10,7 @@ public import Incognita.P000.UpperBound
 public import Incognita.P000.Witnesses
 public import Incognita.BatchedBandits.Profile
 public import Incognita.BatchedBandits.Thinned
+public import Incognita.P011.HYLevels
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P011
 
@@ -246,5 +247,201 @@ lemma thinned_eventually_eq_satisfiable :
       Tendsto g.ratio atTop (nhds x) :=
   ⟨2, 3 / 2, Grid.doublyExp 2 max_two_card_bool_le, by norm_num, by norm_num,
     tendsto_ratio_doublyExp _⟩
+
+/-! ### Appendix C: the postponed learner -/
+
+/-- `Incognita.Statements.P011.virtual`: `y = 2` and the deterministic family
+`κ ↦ firstRewardAlg true false κ`, in `𝓜_0`. -/
+lemma virtual_satisfiable :
+    ∃ (y : ℝ) (π : Grid (Fintype.card Bool) → Algorithm Unit Bool ℝ), 2 ≤ Fintype.card Bool ∧
+      1 < y ∧ (∀ κ, (π κ).IsDeterministic) ∧ InfoModel (0 : ℕ∞) π :=
+  ⟨2, fun κ ↦ firstRewardAlg true false κ, two_le_card_bool, one_lt_two,
+    firstRewardAlg_isDeterministic, infoModel_firstRewardAlg true false⟩
+
+/-- `Incognita.Statements.P011.virtual_full` has the hypotheses of `batch_actions_model`. -/
+alias virtual_full_satisfiable := batch_actions_model_satisfiable
+
+/-- `Incognita.Statements.P011.window`: `y = 2`, the family `κ ↦ firstRewardAlg true false κ` and
+`k = 1` (the grid, the history `v` and the arm `c` are arbitrary). -/
+lemma window_satisfiable :
+    ∃ (y : ℝ) (π : Grid (Fintype.card Bool) → Algorithm Unit Bool ℝ) (k : ℕ),
+      2 ≤ Fintype.card Bool ∧ 1 < y ∧ (∀ κ, (π κ).IsDeterministic) ∧ InfoModel (0 : ℕ∞) π ∧
+      1 ≤ k :=
+  ⟨2, fun κ ↦ firstRewardAlg true false κ, 1, two_le_card_bool, one_lt_two,
+    firstRewardAlg_isDeterministic, infoModel_firstRewardAlg true false, le_rfl⟩
+
+/-- `Incognita.Statements.P011.window_full`: the family `κ ↦ firstRewardAlg true false κ` and
+`k = 1`. -/
+lemma window_full_satisfiable :
+    ∃ (π : Grid (Fintype.card Bool) → Algorithm Unit Bool ℝ) (k : ℕ), 2 ≤ Fintype.card Bool ∧
+      (∀ κ, (π κ).IsDeterministic) ∧ InfoModel (0 : ℕ∞) π ∧ 1 ≤ k :=
+  ⟨fun κ ↦ firstRewardAlg true false κ, 1, two_le_card_bool, firstRewardAlg_isDeterministic,
+    infoModel_firstRewardAlg true false, le_rfl⟩
+
+/-- With `t̃_1 = 2` (two arms), `L_1 = 1 + log 2` satisfies `L_1⁴ ≥ K + 1 = 3` and
+`L_1 ^ (2K + 4) = L_1⁸ ≤ 1022`. -/
+lemma one_add_log_two_bounds :
+    (Fintype.card Bool : ℝ) + 1 ≤ (1 + Real.log 2) ^ 4 ∧
+      (1 + Real.log 2) ^ (2 * Fintype.card Bool + 4) ≤ 1022 := by
+  have h1 : (3 / 2 : ℝ) ≤ 1 + Real.log 2 := by linarith [Real.log_two_gt_d9]
+  have h2 : 1 + Real.log 2 ≤ 2 := by linarith [Real.log_two_lt_d9]
+  rw [Fintype.card_bool]
+  refine ⟨?_, ?_⟩
+  · calc ((2 : ℕ) : ℝ) + 1 ≤ (3 / 2) ^ 4 := by norm_num
+      _ ≤ _ := pow_le_pow_left₀ (by norm_num) h1 4
+  · calc (1 + Real.log 2) ^ (2 * 2 + 4) ≤ 2 ^ (2 * 2 + 4) :=
+          pow_le_pow_left₀ (by linarith) h2 _
+      _ ≤ 1022 := by norm_num
+
+/-- The first end of the thinned grid of `𝖲_2` is `2`. -/
+lemma thin_seqTwo_t_one {y : ℝ} (hy : 1 < y) : (seqTwo.thin hy).t 1 = 2 := by
+  rw [Grid.thin_t, Grid.thinSeq_one]
+  change (Grid.sequential 2 max_two_card_bool_le).t 1 = 2
+  rw [Grid.sequential_t le_rfl]
+
+/-- `2 ^ 10 = 1024` for the real power. -/
+lemma two_rpow_ten : (2 : ℝ) ^ (10 : ℝ) = 1024 := by
+  rw [show (10 : ℝ) = ((10 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  norm_num
+
+/-- `Incognita.Statements.P011.postpone`: `y = 10`, the family `κ ↦ firstRewardAlg true false κ`,
+the grid `𝖲_2` and `k = 1`, at which the hypotheses of (c) hold too: `t̃_1 = 2`, `T_1 = 2 ^ 10`,
+`Δ_1 = 1022 ≥ L_1⁸` and `L_1⁴ ≥ 3` (`ν` and `c` are arbitrary). -/
+lemma postpone_satisfiable :
+    ∃ (y : ℝ) (hy : 1 < y) (π : Grid (Fintype.card Bool) → Algorithm Unit Bool ℝ)
+      (g : Grid (Fintype.card Bool)) (k : ℕ), 2 ≤ Fintype.card Bool ∧
+      (∀ κ, (π κ).IsDeterministic) ∧ InfoModel (0 : ℕ∞) π ∧ 1 ≤ k ∧
+      (Fintype.card Bool : ℝ) + 1 ≤ (1 + Real.log ((g.thin hy).t k)) ^ 4 ∧
+      (1 + Real.log ((g.thin hy).t k)) ^ (2 * Fintype.card Bool + 4) ≤
+        ((⌈((g.thin hy).t k : ℝ) ^ y⌉₊ - (g.thin hy).t k : ℕ) : ℝ) := by
+  refine ⟨10, by norm_num, fun κ ↦ firstRewardAlg true false κ, seqTwo, 1, two_le_card_bool,
+    firstRewardAlg_isDeterministic, infoModel_firstRewardAlg true false, le_rfl, ?_⟩
+  rw [thin_seqTwo_t_one]
+  have hT : ⌈((2 : ℕ) : ℝ) ^ (10 : ℝ)⌉₊ = 1024 := by
+    rw [show (10 : ℝ) = ((10 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    norm_num
+  rw [hT]
+  refine ⟨by exact_mod_cast one_add_log_two_bounds.1, ?_⟩
+  exact_mod_cast one_add_log_two_bounds.2.trans (by norm_num)
+
+/-- `Incognita.Statements.P011.postpone_full`: the family `κ ↦ firstRewardAlg true false κ`, the
+grid `g = 𝖲_2` thinned with exponent `10` (`t_1 = 2`, `t_2 ≥ 2 ^ 10`) and `k = 1`, at which the
+hypotheses of (c) hold too (`Δ_1 = t_2 - 2 ≥ 1022 ≥ L_1⁸`, `L_1⁴ ≥ 3`). -/
+lemma postpone_full_satisfiable :
+    ∃ (π : Grid (Fintype.card Bool) → Algorithm Unit Bool ℝ) (g : Grid (Fintype.card Bool))
+      (k : ℕ), 2 ≤ Fintype.card Bool ∧ (∀ κ, (π κ).IsDeterministic) ∧ InfoModel (0 : ℕ∞) π ∧
+      1 ≤ k ∧ (Fintype.card Bool : ℝ) + 1 ≤ (1 + Real.log (g.t k)) ^ 4 ∧
+      (1 + Real.log (g.t k)) ^ (2 * Fintype.card Bool + 4) ≤ ((g.t (k + 1) - g.t k : ℕ) : ℝ) := by
+  have hy : (1 : ℝ) < 10 := by norm_num
+  refine ⟨fun κ ↦ firstRewardAlg true false κ, seqTwo.thin hy, 1, two_le_card_bool,
+    firstRewardAlg_isDeterministic, infoModel_firstRewardAlg true false, le_rfl, ?_⟩
+  have h2' : (1024 : ℝ) ≤ (seqTwo.thin hy).t 2 := by
+    have h := seqTwo.rpow_le_thinSeq_succ_succ 10 0
+    have h1 : ((seqTwo.thinSeq 10 1 : ℕ) : ℝ) = 2 := by
+      rw [← Grid.thin_t _ hy, thin_seqTwo_t_one]
+      norm_num
+    rw [h1, two_rpow_ten] at h
+    exact h
+  rw [thin_seqTwo_t_one]
+  refine ⟨by exact_mod_cast one_add_log_two_bounds.1, ?_⟩
+  refine one_add_log_two_bounds.2.trans ?_
+  have h2'' : 2 ≤ (seqTwo.thin hy).t 2 := by
+    have : (2 : ℝ) ≤ ((seqTwo.thin hy).t 2 : ℝ) := by linarith
+    exact_mod_cast this
+  rw [Nat.cast_sub h2'']
+  push_cast
+  linarith
+
+/-- HY with its default parameters is deterministic on every grid (an `Algorithm.deterministic`). -/
+lemma hyFamily_isDeterministic (g : Grid (Fintype.card Bool)) : (hyFamily g).IsDeterministic := by
+  unfold hyFamily hy hyAlg
+  infer_instance
+
+/-- The doubly exponential grid `t ℓ = 2 ^ 2 ^ (ℓ - 1)` for two arms. -/
+noncomputable abbrev dexpTwo : Grid (Fintype.card Bool) := Grid.doublyExp 2 max_two_card_bool_le
+
+/-- `log ⌈t_k ^ 2⌉ / log t_k = 2` for `k ≥ 1` on every grid: `⌈t_k ^ 2⌉ = t_k ^ 2` and
+`log t_k > 0`. -/
+lemma tendsto_log_ceil_sq_div {K : ℕ} (g : Grid K) :
+    Tendsto (fun k : ℕ ↦ Real.log (⌈(g.t k : ℝ) ^ (2 : ℝ)⌉₊ : ℕ) / Real.log (g.t k)) atTop
+      (nhds 2) := by
+  refine tendsto_const_nhds.congr' (eventually_atTop.2 ⟨1, fun k hk ↦ ?_⟩)
+  have hpos : 0 < Real.log (g.t k) := g.logEnd_pos hk
+  dsimp only
+  rw [Real.rpow_two, show ((g.t k : ℝ) ^ 2) = ((g.t k ^ 2 : ℕ) : ℝ) by push_cast; ring,
+    Nat.ceil_natCast, Nat.cast_pow, Real.log_pow]
+  field_simp
+  norm_num
+
+/-- `Incognita.Statements.P011.limits`: `y = 2`, HY with its default parameters, the doubly
+exponential grid `t ℓ = 2 ^ 2 ^ (ℓ - 1)` (its own thinned grid for `y = 2`, with ratios `2`),
+`x = ρ = 2`, the example instance, its sub-optimal arm `false` and `γ = 1 / 𝒦_inf(ν_false, m⋆)`:
+the hypotheses on `e_c` are the limit at the ends of HY (`Incognita.P000.hy_tendsto_count`) and its
+`limsup` (`Incognita.P011.hy_levels`). -/
+lemma limits_satisfiable :
+    ∃ (y : ℝ) (hy : 1 < y) (π : Grid (Fintype.card Bool) → Algorithm Unit Bool ℝ)
+      (g : Grid (Fintype.card Bool)) (x ρ : ℝ) (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν)
+      (c : Bool) (γ : ℝ), 2 ≤ Fintype.card Bool ∧ (∀ κ, (π κ).IsDeterministic) ∧
+      InfoModel (0 : ℕ∞) π ∧ 1 < x ∧ 1 < ρ ∧ Tendsto (g.thin hy).ratio atTop (nhds x) ∧
+      Tendsto (fun k : ℕ ↦ Real.log (⌈((g.thin hy).t k : ℝ) ^ y⌉₊ : ℕ) /
+        Real.log ((g.thin hy).t k)) atTop (nhds ρ) ∧ 0 < γ ∧
+      Tendsto (fun k ↦ (∫ ω, (pullCount IT.action c ((g.thin hy).t k) ω : ℝ)
+          ∂(trajMeasure (π (g.thin hy)) (Environment.bandit ν))) /
+          Real.log ((g.thin hy).t k)) atTop (nhds (x ^ 2 * γ)) ∧
+      (∀ c' > x ^ 2 * γ, ∀ᶠ t : ℕ in atTop,
+        (∫ ω, (pullCount IT.action c t ω : ℝ)
+          ∂(trajMeasure (π (g.thin hy)) (Environment.bandit ν))) / Real.log t < c') := by
+  have hthin : dexpTwo.thin one_lt_two = dexpTwo := Grid.thin_doublyExp one_lt_two le_rfl
+  have hK := toReal_dInf_pos example_instance.1 example_instance.2.2
+  refine ⟨2, one_lt_two, hyFamily, dexpTwo, 2, 2, exampleBandit, inferInstance, false,
+    (LMLExplore.Bandits.dInf unitLaws (exampleBandit false)
+      (⨆ b, ∫ y, id y ∂(exampleBandit b))).toReal⁻¹,
+    two_le_card_bool, hyFamily_isDeterministic,
+    Incognita.P000.hy_infoModel_zero two_le_card_bool zero_le_one le_rfl, one_lt_two, one_lt_two,
+    ?_, ?_, inv_pos.2 hK, ?_, ?_⟩ <;> rw [hthin]
+  · exact tendsto_ratio_doublyExp _
+  · exact tendsto_log_ceil_sq_div dexpTwo
+  · rw [← div_eq_mul_inv]
+    exact Incognita.P000.hy_tendsto_count two_le_card_bool dexpTwo one_le_two
+      (tendsto_ratio_doublyExp _) zero_le_one le_rfl exampleBandit example_instance.1
+      example_instance.2.2
+  · rw [← div_eq_mul_inv]
+    exact ((Incognita.P011.hy_levels two_le_card_bool one_lt_two exampleBandit
+      example_instance.1 example_instance.2.2).2 dexpTwo (tendsto_ratio_doublyExp _)).2.1
+
+/-- `Incognita.Statements.P011.limits_full`: HY with its default parameters, the doubly
+exponential grid `t ℓ = 2 ^ 2 ^ (ℓ - 1)` (`log t_(k+1) / log t_k = 2`), `x = ρ = 2`, the example
+instance, its sub-optimal arm `false` and `γ = 1 / 𝒦_inf(ν_false, m⋆)`. -/
+lemma limits_full_satisfiable :
+    ∃ (π : Grid (Fintype.card Bool) → Algorithm Unit Bool ℝ)
+      (g : Grid (Fintype.card Bool)) (x ρ : ℝ) (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν)
+      (c : Bool) (γ : ℝ), 2 ≤ Fintype.card Bool ∧ (∀ κ, (π κ).IsDeterministic) ∧
+      InfoModel (0 : ℕ∞) π ∧ 1 < x ∧ 1 < ρ ∧ Tendsto g.ratio atTop (nhds x) ∧
+      Tendsto (fun k : ℕ ↦ Real.log (g.t (k + 1)) / Real.log (g.t k)) atTop (nhds ρ) ∧
+      0 < γ ∧
+      Tendsto (fun k ↦ (∫ ω, (pullCount IT.action c (g.t k) ω : ℝ)
+          ∂(trajMeasure (π g) (Environment.bandit ν))) / Real.log (g.t k)) atTop
+        (nhds (x ^ 2 * γ)) ∧
+      (∀ c' > x ^ 2 * γ, ∀ᶠ t : ℕ in atTop,
+        (∫ ω, (pullCount IT.action c t ω : ℝ)
+          ∂(trajMeasure (π g) (Environment.bandit ν))) / Real.log t < c') := by
+  have hK := toReal_dInf_pos example_instance.1 example_instance.2.2
+  refine ⟨hyFamily, dexpTwo, 2, 2, exampleBandit, inferInstance, false,
+    (LMLExplore.Bandits.dInf unitLaws (exampleBandit false)
+      (⨆ b, ∫ y, id y ∂(exampleBandit b))).toReal⁻¹,
+    two_le_card_bool, hyFamily_isDeterministic,
+    Incognita.P000.hy_infoModel_zero two_le_card_bool zero_le_one le_rfl, one_lt_two, one_lt_two,
+    tendsto_ratio_doublyExp _, ?_, inv_pos.2 hK, ?_, ?_⟩
+  · refine ((tendsto_ratio_doublyExp max_two_card_bool_le).comp (tendsto_add_atTop_nat 1)).congr'
+      (eventually_atTop.2 ⟨1, fun k hk ↦ ?_⟩)
+    rw [Function.comp_apply, dexpTwo.ratio_of_two_le (show 2 ≤ k + 1 by omega)]
+    simp [Grid.logEnd]
+  · rw [← div_eq_mul_inv]
+    exact Incognita.P000.hy_tendsto_count two_le_card_bool dexpTwo one_le_two
+      (tendsto_ratio_doublyExp _) zero_le_one le_rfl exampleBandit example_instance.1
+      example_instance.2.2
+  · rw [← div_eq_mul_inv]
+    exact ((Incognita.P011.hy_levels two_le_card_bool one_lt_two exampleBandit
+      example_instance.1 example_instance.2.2).2 dexpTwo (tendsto_ratio_doublyExp _)).2.1
 
 end Incognita.P011

@@ -1,0 +1,42 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P011.virtual
+sha256 599ba43b976e37d093d8d5b1a829a243f139f98b5f8afc08b5d79d316eb9b30c
+constant inductive Incognita.BatchedBandits.Grid
+constant inductive Incognita.BatchedBandits.InfoModel
+constant def Incognita.BatchedBandits.IsBatched
+constant def Incognita.BatchedBandits.SeesRewardsUpTo
+constant def Incognita.BatchedBandits.batchActions
+constant def Incognita.BatchedBandits.postponedAlg
+constant def Incognita.BatchedBandits.postponement
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_le_t
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant theorem Incognita.BatchedBandits.Grid.le_t_one
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant theorem Incognita.BatchedBandits.Grid.strictMono
+constant def Incognita.BatchedBandits.Grid.t
+constant theorem Incognita.BatchedBandits.Grid.t_batchOf_sub_one_le
+constant def Incognita.BatchedBandits.Grid.thin
+constant def Incognita.BatchedBandits.Grid.thinSeq
+constant theorem Incognita.BatchedBandits.Grid.thinSeq_strictMono
+constant constructor Incognita.BatchedBandits.InfoModel.mk
+constant def Incognita.BatchedBandits.Postponed.action
+constant def Incognita.BatchedBandits.Postponed.arm
+constant def Incognita.BatchedBandits.Postponed.dummyHist
+constant def Incognita.BatchedBandits.Postponed.frequent
+constant def Incognita.BatchedBandits.Postponed.order
+constant def Incognita.BatchedBandits.Postponed.reorder
+constant def Incognita.BatchedBandits.Postponed.reorderInv
+constant def Incognita.BatchedBandits.Postponed.scale
+constant def Incognita.BatchedBandits.Postponed.virtual
+constant def Incognita.BatchedBandits.Postponed.windowCount
+constant theorem Incognita.BatchedBandits.postponedAlg._proof_2
+constant theorem Incognita.BatchedBandits.postponement._proof_1
+constant theorem Incognita.Statements.P011.virtual
+constant theorem Incognita.BatchedBandits.Grid.thin._proof_1
+constant def Incognita.BatchedBandits.Grid.thinSeq._f
+constant def Incognita.BatchedBandits.Grid.thinSeq.match_1
+constant def Incognita.BatchedBandits.Postponed.virtual._f
+constant theorem Incognita.BatchedBandits.Postponed.virtual._proof_4
+constant def Incognita.BatchedBandits.Postponed.virtual.match_1

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Postponed.dummyHist"
+module = "Incognita.BatchedBandits.Postponed"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "lem:batchfn"
+meaning = "The history (v, (a_i, 0)_{m <= i < n}): the history v of m rounds continued with the actions a_i and the dummy reward 0 (proof of Lemma lem:batchfn, Step 1)."
+conventions = "Rounds from 0 (LML): the paper's round t is the round n = t - 1."
+source = "[INC-P011, Lemma lem:batchfn]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P011.window_satisfiable", "Incognita.P011.window_full_satisfiable"]

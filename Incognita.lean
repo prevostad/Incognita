@@ -43,6 +43,7 @@ public import Incognita.BatchedBandits.LowerBound
 public import Incognita.BatchedBandits.LowerBound.Assembly
 public import Incognita.BatchedBandits.MaskedHistory
 public import Incognita.BatchedBandits.OneBatchAhead
+public import Incognita.BatchedBandits.Postponed
 public import Incognita.BatchedBandits.Profile
 public import Incognita.BatchedBandits.Queue
 public import Incognita.BatchedBandits.Relations

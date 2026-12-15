@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Postponed.scale"
+module = "Incognita.BatchedBandits.Postponed"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:postponed"
+meaning = "The scale r(v): the least r in {1, ..., K + 1} such that no arm c has Delta / L^(2r+2) <= m_c < Delta / L^(2r), Delta = T - s."
+conventions = "Defined for any sigma : Nat -> alpha, window start s, window end T and real L (the rounds s <= n < T, rounds from 0); the postponed learner uses sigma = batchActions alg hdet v, s = kappa.t k, T = T k, L = 1 + log (kappa.t k). Written as the sInf of this set of naturals; the set is not empty (the paper's pigeonhole argument, K + 1 disjoint intervals and K arms), which the proofs establish."
+source = "[INC-P011, Definition def:postponed]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P011.window_satisfiable", "Incognita.P011.window_full_satisfiable"]
