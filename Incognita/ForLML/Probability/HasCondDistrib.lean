@@ -7,7 +7,7 @@ module
 
 public import LeanMachineLearning.ForMathlib.Probability.HasCondDistrib
 
-/-! # Conditional distribution of a constant
+/-! # Conditional distribution of a constant; conditioning on a graph
 
 Complements to LML's `LeanMachineLearning.ForMathlib.Probability.HasCondDistrib`.
 
@@ -16,6 +16,9 @@ Complements to LML's `LeanMachineLearning.ForMathlib.Probability.HasCondDistrib`
 * `Incognita.hasCondDistrib_const_dirac`: a constant random variable `c` has the
   conditional law `δ_c` given any measurable random variable (formerly in LML's namespace
   `ProbabilityTheory`, where the old name is a deprecated alias).
+* `Incognita.HasCondDistrib.of_prodMk_comp`: conditioning on `(X, f X)` is conditioning on `X`
+  (a converse of Mathlib's `HasCondDistrib.comp_right` for the graph of `f`, which need not be a
+  measurable embedding).
 -/
 
 @[expose] public section
@@ -32,6 +35,37 @@ lemma hasCondDistrib_const_dirac {Ω β γ : Type*} {mΩ : MeasurableSpace Ω} [
   map_eq := by
     rw [Measure.compProd_const, Measure.prod_dirac, Measure.map_map measurable_prodMk_right hX]
     rfl
+
+/-- Conditioning on the pair `(X, f X)`, for a measurable `f`, is conditioning on `X`: if `Y` has
+the conditional law `η` given `(X, f X)`, it has the conditional law `x ↦ η (x, f x)` given `X`. -/
+lemma HasCondDistrib.of_prodMk_comp {Ω β γ 𝓨 : Type*} {mΩ : MeasurableSpace Ω}
+    [MeasurableSpace β] [MeasurableSpace γ] [MeasurableSpace 𝓨] {P : Measure Ω} [SFinite P]
+    {X : Ω → β} {Y : Ω → 𝓨} {f : β → γ} (hf : Measurable f) {η : Kernel (β × γ) 𝓨}
+    [IsSFiniteKernel η] (h : HasCondDistrib Y (fun ω ↦ (X ω, f (X ω))) η P) :
+    HasCondDistrib Y X (η.comap (fun x ↦ (x, f x)) (measurable_id.prodMk hf)) P := by
+  have hX : AEMeasurable X P := measurable_fst.comp_aemeasurable h.aemeasurable_fst
+  have hg : Measurable (fun x : β ↦ (x, f x)) := measurable_id.prodMk hf
+  have hgi : Measurable (Prod.map (fun x : β ↦ (x, f x)) (id : 𝓨 → 𝓨)) :=
+    hg.prodMap measurable_id
+  have hq : Measurable (fun q : (β × γ) × 𝓨 ↦ (q.1.1, q.2)) := by fun_prop
+  refine ⟨hX.prodMk h.aemeasurable_snd, ?_⟩
+  calc P.map (fun ω ↦ (X ω, Y ω))
+      = (P.map (fun ω ↦ ((X ω, f (X ω)), Y ω))).map (fun q ↦ (q.1.1, q.2)) := by
+        rw [AEMeasurable.map_map_of_aemeasurable hq.aemeasurable h.aemeasurable]
+        rfl
+    _ = ((P.map X).map (fun x ↦ (x, f x)) ⊗ₘ η).map (fun q ↦ (q.1.1, q.2)) := by
+        rw [h.map_eq, AEMeasurable.map_map_of_aemeasurable hg.aemeasurable hX]
+        rfl
+    _ = ((P.map X ⊗ₘ η.comap _ hg).map (Prod.map (fun x ↦ (x, f x)) id)).map
+          (fun q ↦ (q.1.1, q.2)) := by
+        congr 1
+        ext s hs
+        rw [Measure.map_apply hgi hs, Measure.compProd_apply (hs.preimage hgi),
+          Measure.compProd_apply hs, lintegral_map (Kernel.measurable_kernel_prodMk_left hs) hg]
+        rfl
+    _ = P.map X ⊗ₘ η.comap _ hg := by
+        rw [Measure.map_map hq hgi]
+        exact Measure.map_id
 
 end Incognita
 
