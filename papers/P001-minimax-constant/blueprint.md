@@ -1409,6 +1409,17 @@ of the expected regret after `T` rounds.
   version 3 stay (the case $4SN\in\mathbb N$; not superseded). Their proofs follow from those of
   version 4 by `tcBatchedEnd_eq_tcBatched` (`TwoArmGridTest.lean`): when $4SN\in\mathbb N$,
   `tcBatchedEnd b S N = tcBatched b S N`.
+- **`lem:K2-series`, Steps 1–3** (open; `twoArm_tc_series` and, through it, `twoArm_tc_cell`).
+  Step 4 is proved: `Incognita.P001.twoArm_tc_series_remainders`
+  (`Incognita/P001/TwoArmSeries.lean`) is the last claim of `twoArm_tc_series` (the three
+  remainders) from its first three (the sums),
+  and `Incognita.P001.twoArm_tc_cell_of_series` (`Incognita/P001/TwoArmCell.lean`) is the
+  conclusion of `twoArm_tc_cell` from the first three claims of `twoArm_tc_series` at every
+  $v\ge0$ (with `twoArm_tc_lipschitz` for the cell bound). What remains are the sums: the
+  eigenfunction expansion of the density of Brownian motion killed at $\pm b$ (Step 1), the
+  integrations term by term (Step 2) and, for $E_-$, the Abel argument and the partial fractions
+  of $\mathrm{sech}$ (Step 3). Then `twoArm_tc_series` is the sums and
+  `twoArm_tc_series_remainders`, and `twoArm_tc_cell` is `twoArm_tc_cell_of_series`.
 - **The appendix results not frozen yet** (owner, 2026-12-01: every result is frozen). All of
   Appendix `sec:app-game` (`lem:g-UA`, `lem:g-V`, `lem:g-like`, `lem:g-compact`, `lem:g-cont`,
   `lem:g-min`, `lem:g-disc`, `lem:embed`, `lem:g-real`, `lem:g-step`, `lem:g-dense`, `lem:g-bridge`,
