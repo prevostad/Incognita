@@ -229,6 +229,7 @@ public import Incognita.P004.MomentsDual
 public import Incognita.P004.Optimal
 public import Incognita.P004.Pareto
 public import Incognita.P004.Terms
+public import Incognita.P004.ThreeMoments
 public import Incognita.P004.TimeUniform
 public import Incognita.P004.Tools
 public import Incognita.P004.UpperBound
