@@ -8,4 +8,3 @@ public import Exploration.P001.TwoArmBoxPrior
 public import Exploration.P004.Counter
 public import Exploration.P004.KInf
 public import Exploration.P006.DoubleFormalisation
-public import Exploration.P011.Drafts

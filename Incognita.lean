@@ -49,6 +49,7 @@ public import Incognita.BatchedBandits.Relations
 public import Incognita.BatchedBandits.StackEvents
 public import Incognita.BatchedBandits.StackEventsXOne
 public import Incognita.BatchedBandits.Sums
+public import Incognita.BatchedBandits.Thinned
 public import Incognita.BatchedBandits.Tilt
 public import Incognita.BatchedBandits.TwoBatchesAhead
 public import Incognita.BatchedBandits.UpperBoundAssembly

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.thinSeq"
+module = "Incognita.BatchedBandits.Thinned"
+roadmap = "BatchedBandits"
+paper = "P011-doubly-anytime-all-rounds"
+label = "def:thinned"
+meaning = "The ends of the thinned grid with exponent y: t~ 0 = 0, t~ 1 = t 1, and t~ (k + 1) = the least end t l (l >= 1) of g with t l >= t~ k ^ y, for k >= 1."
+conventions = "A sequence Nat -> Nat defined for every real y (real power, Nat.find over the index l >= 1, the ends being strictly increasing); it is the sequence of ends of the grid Grid.thin when 1 < y."
+source = "[INC-P011, Definition def:thinned]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.thin_doublyExp"]
+exclusion = ["Incognita.BatchedBandits.Grid.thin_sequential_two"]
+non_vacuity = ["Incognita.P011.thinned_grid_satisfiable", "Incognita.P011.thinned_ends_lt_satisfiable", "Incognita.P011.thinned_eventually_eq_satisfiable"]
