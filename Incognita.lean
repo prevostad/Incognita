@@ -224,6 +224,8 @@ public import Incognita.P004.KInfEmpirical
 public import Incognita.P004.Key
 public import Incognita.P004.KeyBound
 public import Incognita.P004.KeyExpect
+public import Incognita.P004.KeyExplicit
+public import Incognita.P004.KeyExplicitTools
 public import Incognita.P004.KeyPointwise
 public import Incognita.P004.LowerBound
 public import Incognita.P004.Moments
