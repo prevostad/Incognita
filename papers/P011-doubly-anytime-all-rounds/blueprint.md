@@ -16,20 +16,20 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:profile | definition | Incognita.BatchedBandits.IsProfile | new (`Incognita/BatchedBandits/Profile.lean`); decision 5 |
 | def:thinned | definition | (next statements pull request) | |
 | def:postponed | definition | (next statements pull request) | |
-| thm:main | frozen | Incognita.Statements.P011.main_lower | (i) |
+| thm:main | frozen | Incognita.Statements.P011.main_lower | (i); proof: Incognita.P011.main_lower (`Incognita.P000.lower_liminf` at the batch ends, (H2) as `IsBigO` by `Incognita.BatchedBandits.isBigO_log_t_of_eventually_div_lt`, then `eventually_lt_div_log_of_monotoneOn`: only the monotonicity of the counts, not `lem:prefix`) |
 | thm:main | frozen | Incognita.Statements.P011.main_exists_grid | (ii) |
-| thm:main | frozen | Incognita.Statements.P011.main_regret_lower | (iii), item (i) for the regret |
+| thm:main | frozen | Incognita.Statements.P011.main_regret_lower | (iii), item (i) for the regret; proof: Incognita.P011.main_regret_lower (`Incognita.P000.lower_regret_liminf`, then `eventually_lt_div_log_of_monotoneOn`) |
 | thm:main | frozen | Incognita.Statements.P011.main_regret_exists_grid | (iii), item (ii) for the regret |
 | cor:answer | frozen | Incognita.Statements.P011.no_learner_both_levels | |
-| cor:hy | frozen | Incognita.Statements.P011.hy_levels | membership in $\mathcal M_0$ and the levels on every grid |
+| cor:hy | frozen | Incognita.Statements.P011.hy_levels | membership in $\mathcal M_0$ and the levels on every grid; proof: Incognita.P011.hy_levels (`Incognita.P000.hy_infoModel_zero`, `hy_isConsistent`, `hy_tendsto_count`, `dyadic_upper`, `Incognita.P011.main_lower`, `frequently_lt_of_tendsto_ends`) |
 | cor:hy | frozen | Incognita.Statements.P011.hy_exists_grid | the strict inequality on some grid extending any prefix |
 | thm:approach | frozen | (next statements pull request) | draft: `Incognita.Exploration.P011.approach` (`Exploration/P011/Drafts.lean`) |
 | cor:infimum | frozen | (next statements pull request) | draft: `Incognita.Exploration.P011.infimum` |
 | thm:m1 | frozen | (next statements pull request) | draft: `Incognita.Exploration.P011.m1_levels` |
-| lem:prefix | frozen | Incognita.Statements.P011.prefix_profile | counts and regret, one statement |
-| lem:exact | frozen | Incognita.Statements.P011.exact_continuation | |
-| lem:trivial | frozen | Incognita.Statements.P011.trivial_level | |
-| lem:diagonal | frozen | Incognita.Statements.P011.diagonal | |
+| lem:prefix | frozen | Incognita.Statements.P011.prefix_profile | counts and regret, one statement; proof: Incognita.P011.prefix_profile (Step 2: `policy_eq_of_t_eq`; Steps 3–4: `integral_pullCount_eq_of_policy_eq`, from LML's `IsAlgEnvSeq.isAlgEnvSeqUntil_of_policy_eq` and `IsAlgEnvSeqUntil.map_history`) |
+| lem:exact | frozen | Incognita.Statements.P011.exact_continuation | proof: Incognita.P011.exact_continuation (Step 1: `ceil_rpow_bounds`; `two_le_exactSeq`, `exactSeq_strictMono`) |
+| lem:trivial | frozen | Incognita.Statements.P011.trivial_level | proof: Incognita.P011.trivial_level (`eventually_lt_div_log_of_monotoneOn`, for one function: property (a) of a profile on the grid `g`) |
+| lem:diagonal | frozen | Incognita.Statements.P011.diagonal | proof: Incognita.P011.diagonal (Step 1: `diagonal_stage`, with the tolerance `η_k = 1/(k+2)` and the lower bound `x (1 - η) / (1 + η)` on the ratio of the low end in place of `(1 - δ_k) x² / (x + δ_k)`) |
 | lem:batchfn | frozen | (next statements pull request) | |
 | lem:thinned | frozen | (next statements pull request) | |
 | lem:virtual | frozen | (next statements pull request) | |

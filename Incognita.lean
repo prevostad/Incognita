@@ -272,6 +272,12 @@ public import Incognita.P010.StackModel
 public import Incognita.P010.SubTerm
 public import Incognita.P010.SubpolynomialSizes
 public import Incognita.P010.Witnesses
+public import Incognita.P011.Diagonal
+public import Incognita.P011.Exact
+public import Incognita.P011.HYLevels
+public import Incognita.P011.MainLower
+public import Incognita.P011.Prefix
+public import Incognita.P011.TrivialLevel
 public import Incognita.P011.Witnesses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
