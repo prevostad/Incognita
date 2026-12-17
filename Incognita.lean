@@ -254,6 +254,7 @@ public import Incognita.P005.Index
 public import Incognita.P005.KinfInftyBounds
 public import Incognita.P005.LargestAtom
 public import Incognita.P005.Mixture
+public import Incognita.P005.MixtureDualSet
 public import Incognita.P005.NormalisedClass
 public import Incognita.P005.Strict
 public import Incognita.P005.Tail
