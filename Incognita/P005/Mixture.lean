@@ -145,31 +145,33 @@ lemma exists_mixture_fourth_le {κ p s M₃ M₄ a : ℝ} (hp0 : 0 < p) (hp : p 
     exact mul_nonneg (sq_nonneg D) (by linarith)
   linarith
 
-/-- [INC-P005, proof of Lemma `lem:mixture`, Steps 1–2] Let `κ > 1`, `P` a law with a finite
-fourth moment, `μ ∈ ℝ` and `p ∈ (0, 1/2]` with `p (1 - p) (κ + 3) > 1`. Some `x` makes
-`Q_x = (1 - p) P + p δ_x` a law of `𝓗_κ` with mean above `μ`: with `D = x - m(P)`, its mean is
-`m(P) + p D`, its variance `(1 - p) σ²(P) + p (1 - p) D²`, and its fourth central moment is that of
-`exists_mixture_fourth_le`. -/
-lemma exists_mixture_mem_kurtosisLaws {κ : ℝ} {P : Measure ℝ}
-    [IsProbabilityMeasure P] (h4 : Integrable (fun x ↦ x ^ 4) P) (μ : ℝ) {p : ℝ} (hp0 : 0 < p)
-    (hp : p ≤ 1 / 2) (hpk : 1 < p * (1 - p) * (κ + 3)) :
-    ∃ x : ℝ, ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac x ∈ kurtosisLaws κ ∧
-      μ < ∫ y, id y ∂(ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac x) := by
-  obtain ⟨m, hm⟩ : ∃ m, m = ∫ x, id x ∂P := ⟨_, rfl⟩
-  have hs0 : 0 ≤ ∫ y, (y - m) ^ 2 ∂P := integral_nonneg fun y ↦ sq_nonneg _
-  obtain ⟨D, hD1, hDμ, hD4⟩ := exists_mixture_fourth_le (M₃ := ∫ y, (y - m) ^ 3 ∂P)
-    (M₄ := ∫ y, (y - m) ^ 4 ∂P) (a := μ - m) (s := ∫ y, (y - m) ^ 2 ∂P) hp0 hp hpk
+/-- The moments of the mixture `Q_D = (1 - p) P + p δ_{m + D}`, `m = m(P)`, `p ∈ [0, 1)`, for a
+law `P` with a finite fourth moment: `Q_D` is a probability measure with a finite fourth moment,
+its mean is `m + p D`, its variance `(1 - p) σ²(P) + p (1 - p) D²`, and its fourth central moment
+`(1 - p) (M₄ - 4 p D M₃ + 6 (p D)² σ²(P) + (p D)⁴) + p ((1 - p) D)⁴`, with
+`M_k = ∫ (y - m)^k dP`. -/
+lemma mixture_dirac_moments {P : Measure ℝ} [IsProbabilityMeasure P]
+    (h4 : Integrable (fun x ↦ x ^ 4) P) {m : ℝ} (hm : m = ∫ x, id x ∂P) {p : ℝ} (hp0 : 0 ≤ p)
+    (hp1 : p < 1) (D : ℝ) :
+    IsProbabilityMeasure
+        (ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac (m + D)) ∧
+      Integrable (fun x ↦ x ^ 4)
+        (ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac (m + D)) ∧
+      ∫ y, id y ∂(ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac (m + D))
+        = m + p * D ∧
+      variance id (ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac (m + D)) =
+        (1 - p) * ∫ y, (y - m) ^ 2 ∂P + p * (1 - p) * D ^ 2 ∧
+      centralMoment id 4
+        (ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac (m + D)) =
+        (1 - p) * (∫ y, (y - m) ^ 4 ∂P - 4 * (p * D) * ∫ y, (y - m) ^ 3 ∂P +
+          6 * (p * D) ^ 2 * ∫ y, (y - m) ^ 2 ∂P + (p * D) ^ 4) + p * ((1 - p) * D) ^ 4 := by
   have hmean : ∫ y, id y ∂(ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac (m + D))
       = m + p * D := by
-    rw [integral_mixture_dirac hp0.le (by linarith) _
+    rw [integral_mixture_dirac hp0 hp1.le _
       (Incognita.P007.integrable_id_of_integrable_pow_four h4), ← hm]
     change (1 - p) * m + p * (m + D) = m + p * D
     ring
-  refine ⟨m + D, ?_, ?_⟩
-  swap
-  · rw [hmean]
-    linarith [le_abs_self (μ - m)]
-  have hprob := (Incognita.P007.mix_dirac (P := P) (m + D) (η := p) hp0.le (by linarith)).1
+  have hprob := (Incognita.P007.mix_dirac (P := P) (m + D) (η := p) hp0 hp1).1
   have hint : Integrable (fun x ↦ x ^ 4)
       (ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac (m + D)) :=
     (h4.smul_measure ENNReal.ofReal_ne_top).add_measure
@@ -181,22 +183,36 @@ lemma exists_mixture_mem_kurtosisLaws {κ : ℝ} {P : Measure ℝ}
   have e : ∀ k : ℕ, (fun y ↦ (y - (m + p * D)) ^ k) = fun y ↦ (y - m - p * D) ^ k := fun k ↦ by
     ext y
     ring
-  have hvar : variance id
-      (ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac (m + D)) =
-        (1 - p) * ∫ y, (y - m) ^ 2 ∂P + p * (1 - p) * D ^ 2 := by
-    rw [variance_eq_integral measurable_id.aemeasurable, hmean]
+  refine ⟨hprob, hint, hmean, ?_, ?_⟩
+  · rw [variance_eq_integral measurable_id.aemeasurable, hmean]
     change ∫ y, (y - (m + p * D)) ^ 2 ∂_ = _
-    rw [e, integral_mixture_dirac hp0.le (by linarith) _ (hi 2 (by norm_num)), hm2]
+    rw [e, integral_mixture_dirac hp0 hp1.le _ (hi 2 (by norm_num)), hm2]
     ring
-  have hc4 : centralMoment id 4
-      (ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac (m + D)) =
-        (1 - p) * (∫ y, (y - m) ^ 4 ∂P - 4 * (p * D) * ∫ y, (y - m) ^ 3 ∂P +
-          6 * (p * D) ^ 2 * ∫ y, (y - m) ^ 2 ∂P + (p * D) ^ 4) + p * ((1 - p) * D) ^ 4 := by
-    simp only [centralMoment, Pi.sub_apply, Pi.pow_apply, id_eq]
+  · simp only [centralMoment, Pi.sub_apply, Pi.pow_apply, id_eq]
     rw [show (∫ x, x ∂(ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac (m + D)))
         = m + p * D from hmean]
-    rw [e, integral_mixture_dirac hp0.le (by linarith) _ (hi 4 le_rfl), hm4]
+    rw [e, integral_mixture_dirac hp0 hp1.le _ (hi 4 le_rfl), hm4]
     ring
+
+/-- [INC-P005, proof of Lemma `lem:mixture`, Steps 1–2] Let `κ > 1`, `P` a law with a finite
+fourth moment, `μ ∈ ℝ` and `p ∈ (0, 1/2]` with `p (1 - p) (κ + 3) > 1`. Some `x` makes
+`Q_x = (1 - p) P + p δ_x` a law of `𝓗_κ` with mean above `μ`: with `D = x - m(P)`, its mean is
+`m(P) + p D`, its variance `(1 - p) σ²(P) + p (1 - p) D²`, and its fourth central moment is that of
+`exists_mixture_fourth_le` (`mixture_dirac_moments`). -/
+lemma exists_mixture_mem_kurtosisLaws {κ : ℝ} {P : Measure ℝ}
+    [IsProbabilityMeasure P] (h4 : Integrable (fun x ↦ x ^ 4) P) (μ : ℝ) {p : ℝ} (hp0 : 0 < p)
+    (hp : p ≤ 1 / 2) (hpk : 1 < p * (1 - p) * (κ + 3)) :
+    ∃ x : ℝ, ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac x ∈ kurtosisLaws κ ∧
+      μ < ∫ y, id y ∂(ENNReal.ofReal (1 - p) • P + ENNReal.ofReal p • Measure.dirac x) := by
+  obtain ⟨m, hm⟩ : ∃ m, m = ∫ x, id x ∂P := ⟨_, rfl⟩
+  have hs0 : 0 ≤ ∫ y, (y - m) ^ 2 ∂P := integral_nonneg fun y ↦ sq_nonneg _
+  obtain ⟨D, hD1, hDμ, hD4⟩ := exists_mixture_fourth_le (M₃ := ∫ y, (y - m) ^ 3 ∂P)
+    (M₄ := ∫ y, (y - m) ^ 4 ∂P) (a := μ - m) (s := ∫ y, (y - m) ^ 2 ∂P) hp0 hp hpk
+  obtain ⟨hprob, hint, hmean, hvar, hc4⟩ := mixture_dirac_moments h4 hm hp0.le (by linarith) D
+  refine ⟨m + D, ?_, ?_⟩
+  swap
+  · rw [hmean]
+    linarith [le_abs_self (μ - m)]
   have hvar0 : 0 < (1 - p) * ∫ y, (y - m) ^ 2 ∂P + p * (1 - p) * D ^ 2 := by
     have : 0 ≤ (1 - p) * ∫ y, (y - m) ^ 2 ∂P := mul_nonneg (by linarith) hs0
     have : 0 < p * (1 - p) * D ^ 2 := by
