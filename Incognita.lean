@@ -68,6 +68,7 @@ public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
 public import Incognita.ForMathlib.Probability.Distributions.Gaussian.IsGaussianProcess
 public import Incognita.ForMathlib.Probability.Independence.Basic
 public import Incognita.ForMathlib.Probability.Independence.Freezing
+public import Incognita.ForMathlib.Probability.Kernel.CompProdMap
 public import Incognita.ForMathlib.Probability.Kernel.Pi
 public import Incognita.ForMathlib.Probability.Martingale.Basic
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
@@ -320,6 +321,8 @@ public import Incognita.P011.Prefix
 public import Incognita.P011.Thinned
 public import Incognita.P011.TrivialLevel
 public import Incognita.P011.Virtual
+public import Incognita.P011.VirtualLaw
+public import Incognita.P011.VirtualModel
 public import Incognita.P011.Window
 public import Incognita.P011.Witnesses
 public import Incognita.StochasticBandits.GravesLai
