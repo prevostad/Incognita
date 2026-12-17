@@ -64,15 +64,13 @@ lemma integral_kurtQuartic {κ : ℝ} {Q : Measure ℝ} [IsProbabilityMeasure Q]
     integral_const_mul]
   simp
 
-/-- For a law of mean `0`, the variance is `∫ y² dQ` and the centred fourth moment `∫ y⁴ dQ`. -/
+/-- For a law of mean `0`, the variance is `∫ y² dQ` (Mathlib's `variance_of_integral_eq_zero`) and
+the centred fourth moment `∫ y⁴ dQ`. -/
 lemma variance_centralMoment_of_mean_zero {Q : Measure ℝ}
     (h1 : ∫ y, y ∂Q = 0) :
-    variance id Q = ∫ y, y ^ 2 ∂Q ∧ centralMoment id 4 Q = ∫ y, y ^ 4 ∂Q := by
-  have hmean : ∫ y, id y ∂Q = 0 := h1
-  refine ⟨?_, ?_⟩
-  · rw [variance_eq_integral measurable_id.aemeasurable, hmean]
-    simp
-  · simp only [centralMoment, Pi.sub_apply, Pi.pow_apply, id_eq, h1, sub_zero]
+    variance id Q = ∫ y, y ^ 2 ∂Q ∧ centralMoment id 4 Q = ∫ y, y ^ 4 ∂Q :=
+  ⟨variance_of_integral_eq_zero measurable_id.aemeasurable h1,
+    by simp only [centralMoment, Pi.sub_apply, Pi.pow_apply, id_eq, h1, sub_zero]⟩
 
 /-- [INC-P005, Lemma `lem:G`(a)] Let `κ > 1`. Every `Q ∈ 𝒢` has
 `v₂ := ∫ y² dQ ∈ [κ - √(κ² - κ), κ + √(κ² - κ)]`, `∫ y⁴ dQ ≤ 2 κ v₂ - κ < 4 κ²` and
@@ -114,26 +112,30 @@ lemma map_normalise_map_affine (Q : Measure ℝ) (c : ℝ) {s : ℝ} (hs : s ≠
   field_simp
   ring
 
-/-- `y ↦ c + s y` followed by `τ_{c,s}` is the identity on laws, `s ≠ 0`. -/
-lemma map_affine_map_normalise (Q : Measure ℝ) (c : ℝ) {s : ℝ} (hs : s ≠ 0) :
-    (Q.map fun y ↦ c + s * y).map (fun x ↦ (x - c) / s) = Q := by
-  rw [Measure.map_map (by fun_prop) (by fun_prop)]
-  convert Measure.map_id (μ := Q)
+/-- `τ_{c,s}` written as the affine map `y ↦ -c / s + s⁻¹ y` of P007. -/
+lemma normalise_eq_affine (c s : ℝ) :
+    (fun x : ℝ ↦ (x - c) / s) = fun x ↦ -c / s + s⁻¹ * x := by
   funext x
-  simp only [Function.comp_apply, id_eq]
-  field_simp
   ring
 
-/-- `KL(τ_{c,s} P, τ_{c,s} Q) = KL(P, Q)` for `s ≠ 0`: data processing both ways, `τ_{c,s}` having
-the measurable inverse `y ↦ c + s y`. -/
+/-- `y ↦ c + s y` followed by `τ_{c,s}` is the identity on laws, `s ≠ 0`: P007's
+`map_affine_map_affine_inv`. -/
+lemma map_affine_map_normalise (Q : Measure ℝ) (c : ℝ) {s : ℝ} (hs : s ≠ 0) :
+    (Q.map fun y ↦ c + s * y).map (fun x ↦ (x - c) / s) = Q := by
+  rw [normalise_eq_affine]
+  exact Incognita.P007.map_affine_map_affine_inv Q c hs
+
+/-- `τ_{c,s}` is a measurable embedding for `s ≠ 0`. -/
+lemma measurableEmbedding_normalise (c : ℝ) {s : ℝ} (hs : s ≠ 0) :
+    MeasurableEmbedding fun x : ℝ ↦ (x - c) / s := by
+  simpa only [div_eq_mul_inv, Function.comp_def] using
+    (measurableEmbedding_mulRight₀ (inv_ne_zero hs)).comp (measurableEmbedding_subRight c)
+
+/-- `KL(τ_{c,s} P, τ_{c,s} Q) = KL(P, Q)` for `s ≠ 0`: `klDiv_map_measurableEmbedding`. -/
 lemma klDiv_map_normalise (P Q : Measure ℝ) [IsFiniteMeasure P] [IsFiniteMeasure Q] (c : ℝ)
     {s : ℝ} (hs : s ≠ 0) :
-    klDiv (P.map fun x ↦ (x - c) / s) (Q.map fun x ↦ (x - c) / s) = klDiv P Q := by
-  refine le_antisymm (klDiv_map_le P Q (by fun_prop)) ?_
-  calc klDiv P Q = klDiv ((P.map fun x ↦ (x - c) / s).map (fun y ↦ c + s * y))
-        ((Q.map fun x ↦ (x - c) / s).map (fun y ↦ c + s * y)) := by
-        rw [map_normalise_map_affine P c hs, map_normalise_map_affine Q c hs]
-    _ ≤ _ := klDiv_map_le _ _ (by fun_prop)
+    klDiv (P.map fun x ↦ (x - c) / s) (Q.map fun x ↦ (x - c) / s) = klDiv P Q :=
+  klDiv_map_measurableEmbedding P Q (measurableEmbedding_normalise c hs)
 
 /-- A law of `𝓗_κ` with mean `0` and variance `1` is in `𝒢`: its fourth moment is its kurtosis, so
 `∫ φ_κ = kurt - 2 κ + κ ≤ 0`. -/
@@ -152,13 +154,8 @@ lemma map_normalise_sigma_mem {κ : ℝ} {Q : Measure ℝ} (hQ : Q ∈ kurtosisL
     Q.map (fun x ↦ (x - c) / √(variance id Q)) ∈ normalisedKurtosisLaws κ := by
   have := hQ.1
   have hσ : 0 < √(variance id Q) := Real.sqrt_pos.2 hQ.2.2.1
-  have hτ : (fun x : ℝ ↦ (x - c) / √(variance id Q)) =
-      fun x ↦ -c / √(variance id Q) + (√(variance id Q))⁻¹ * x := by
-    funext x
-    field_simp
-    ring
   have hQi := Incognita.P007.integrable_id_of_integrable_pow_four hQ.2.1
-  rw [hτ]
+  rw [normalise_eq_affine]
   refine mem_normalisedKurtosisLaws_of_mem
     (Incognita.P007.map_affine_mem_kurtosisLaws hQ _ (inv_ne_zero hσ.ne')) ?_ ?_
   · rw [TauCeti.Probability.integral_id_map_affine hQi]
