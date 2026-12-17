@@ -79,6 +79,7 @@ public import Incognita.ForMathlib.Topology.Algebra.InfiniteSum.Tail
 public import Incognita.ForTauCeti.Probability.BrownianMotion.CameronMartin
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Martingale
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Quartic
+public import Incognita.ForTauCeti.Probability.Moments.DeterminacyPi
 public import Incognita.P000.BadEvents
 public import Incognita.P000.BoundaryTilts
 public import Incognita.P000.ChangeOfMeasure
@@ -124,6 +125,7 @@ public import Incognita.P001.Actions
 public import Incognita.P001.BoundsGaussian
 public import Incognita.P001.BridgeBatched
 public import Incognita.P001.ClockGrid
+public import Incognita.P001.ClockRestart
 public import Incognita.P001.DiscreteCellLaw
 public import Incognita.P001.DiscreteIsLimitPolicy
 public import Incognita.P001.DiscreteLikelihood
@@ -139,6 +141,7 @@ public import Incognita.P001.IsLimitPolicyIff
 public import Incognita.P001.Likelihood
 public import Incognita.P001.LimitPoliciesClosed
 public import Incognita.P001.LimitPoliciesCompact
+public import Incognita.P001.RestartLevel
 public import Incognita.P001.RiskContinuous
 public import Incognita.P001.RiskSemicontinuous
 public import Incognita.P001.ScreenCost
