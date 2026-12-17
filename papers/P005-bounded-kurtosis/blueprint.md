@@ -77,7 +77,7 @@ the reason of the order).
 | lem:termA | frozen | (fourth statements pull request) | |
 | lem:termB | frozen | (fourth statements pull request) | |
 | lem:termC | frozen | (fourth statements pull request) | |
-| lem:mixbound | frozen | Incognita.Statements.P005.mixture_dual_set | |
+| lem:mixbound | frozen | Incognita.Statements.P005.mixture_dual_set | proof `Incognita.P005.mixture_dual_set` (`Incognita/P005/MixtureDualSet.lean`), as in the paper; the measure of the homothetic copy is Mathlib's `Measure.addHaar_image_homothety` |
 
 ## Modelling decisions
 
