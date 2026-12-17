@@ -1420,6 +1420,16 @@ of the expected regret after `T` rounds.
   integrations term by term (Step 2) and, for $E_-$, the Abel argument and the partial fractions
   of $\mathrm{sech}$ (Step 3). Then `twoArm_tc_series` is the sums and
   `twoArm_tc_series_remainders`, and `twoArm_tc_cell` is `twoArm_tc_cell_of_series`.
+- **`lem:simW`** (open; `simulated_isLimitPolicy`). Step 2, the measurability of the decisions of
+  the discretized simulated policy, is proved: `Incognita.P001.exists_decisions_round`
+  (`Incognita/P001/SimulatedDecisions.lean`; the arm of the first round not complete at the own
+  times `o` is a Borel function of `U` and of the paths stopped at `o`,
+  `Incognita.P001.exists_measurable_arm_first_incomplete`, and these stopped paths are values of
+  the observed path, `Incognita.P001.exists_measurable_stop_of_obsFrom`). With it, the draft
+  `Exploration/P001/SimulatedPolicy.lean` has no `sorry` left: its
+  `simulated_isLimitPolicy_of_exists` has the frozen type and uses only the standard axioms. What
+  remains is to move that draft (Steps 1, 3, 4 and the realization of the decisions, about 600
+  lines) to `Incognita/P001/` and to prove the frozen statement there.
 - **The appendix results not frozen yet** (owner, 2026-12-01: every result is frozen). All of
   Appendix `sec:app-game` (`lem:g-UA`, `lem:g-V`, `lem:g-like`, `lem:g-compact`, `lem:g-cont`,
   `lem:g-min`, `lem:g-disc`, `lem:embed`, `lem:g-real`, `lem:g-step`, `lem:g-dense`, `lem:g-bridge`,

@@ -9,28 +9,32 @@ public import Incognita.P001.DiscreteIsLimitPolicy
 public import Incognita.P001.DiscreteLikelihood
 public import Incognita.P001.LimitPoliciesClosed
 public import Incognita.P001.RiskSemicontinuous
+public import Incognita.P001.SimulatedDecisions
 public import Incognita.P001.Staircase
 public import Incognita.StochasticBandits.LimitGameSim
 
 /-! # P001, `lem:simW`: simulated policies are limit policies (draft)
 
 A draft of the frozen statement `simulated_isLimitPolicy` [INC-P001, Lemma `lem:simW`], kept in
-`Exploration/` until the measurability of the decisions of Step 2 is proved: **every lemma below
-is proved except `exists_decisions_round`** (with `sorry`), and the frozen statement is proved from
-it (`simulated_isLimitPolicy_of_exists`, whose type is the frozen one). When
-`exists_decisions_round` is proved, these lemmas move to `Incognita/P001/` and the proof of the
-frozen statement is `simulated_isLimitPolicy_of_exists`.
+`Exploration/` because the whole proof exceeds the size of one pull request (AGENTS.md §6.1):
+**every lemma below is proved, with no `sorry`**, and so is the frozen statement
+(`simulated_isLimitPolicy_of_exists`, whose type is the frozen one). The measurability of the
+decisions of Step 2 (`Incognita.P001.exists_decisions_round`), with the combinatorics it needs
+(`findGreatest_first_incomplete`, `allocFrom_eq_staircase`, `sum_range_lengths_eq`,
+`action_eq_of_eq_pulled`), is already in `Incognita/P001/SimulatedDecisions.lean`; what remains is
+to move the lemmas below to `Incognita/P001/` (about 850 lines, in two pull requests) and to prove
+the frozen statement there by `simulated_isLimitPolicy_of_exists`.
 
 * Step 1 (`le_ceil_div_pow`, `tendsto_ceil_div_pow`, `ceil_div_pow_mono`,
-  `sum_range_lengths_eq`): the marks rounded up to `2^{-m} ℕ`,
+  `Incognita.P001.sum_range_lengths_eq`): the marks rounded up to `2^{-m} ℕ`,
   `ϱ^{k,m}_j = ⌈2^m ϱ^k_j⌉ 2^{-m}`; the rounded round lengths `ℓ^m → ℓ`, and the rounds start and
   end on the grid (telescoping over the rounds of each arm).
 * Step 2 (`exists_discrete_round`): a discrete policy `π^m` on the grid `(i 2^{-m})_i` whose
-  allocation is, almost surely, the staircase path `Γ(A, ℓ^m)` (same arms `A`). Proved from
-  `exists_decisions_round` (**not proved**: the arm `κ_i` that `Γ(A, ℓ^m)` runs at `t_i` is a Borel
+  allocation is, almost surely, the staircase path `Γ(A, ℓ^m)` (same arms `A`). From
+  `Incognita.P001.exists_decisions_round` (the arm `κ_i` that `Γ(A, ℓ^m)` runs at `t_i` is a Borel
   function of `U` and of the path observed up to `t_i`), by `exists_policy_of_decisions` (Borel
-  decisions are the rules of a discrete policy) and `allocFrom_eq_staircase` (the allocation of
-  the cell arms is the staircase path when the rounds start and end on the grid).
+  decisions are the rules of a discrete policy) and `Incognita.P001.allocFrom_eq_staircase` (the
+  allocation of the cell arms is the staircase path when the rounds start and end on the grid).
 * Step 3 (`tendsto_run_of_alloc_eq_staircase`, `exists_discrete_tendsto_simRun`): by
   `lem:staircase` (`staircase_properties`), `sup_t ‖Γ(A, ℓ^m)(t) - Γ(A, ℓ)(t)‖_1 → 0` on the event
   `F` that all the marks are finite, and the observed path is a continuous function of the
@@ -40,26 +44,14 @@ frozen statement is `simulated_isLimitPolicy_of_exists`.
   `E_0[M_h φ_h(τ(1))]` (`lem:g-disc`(c), continuity of the risk on `𝒲`, Cameron–Martin on
   `[0, 1]`: `risk_eq_lintegral_mul_loss`, and dominated convergence).
 
-What `exists_decisions_round` needs (the paper's Step 2). The combinatorics are proved:
-`findGreatest_first_incomplete` shows that `κ_i` is the arm of the first round that is not complete
-at `t_i` (`ϱ^k_{N_k(n)+1} ≤ τ^m_k(t_i)` fails), and `hist_eq_of_eq_pulled`,
-`action_eq_of_eq_pulled` that the learner's actions up to that round only read the rewards of the
-complete rounds. What remains is measurability, by induction on `i` over the finitely many arm
-sequences `c` of the cells before `i` (own times `o_k(c) ∈ 2^{-m} ℕ`): the completion events
-`{ϱ^k_j ≤ o_k}` and the rewards read are `𝒢^k_{o_k}`-measurable, hence Borel functions of `U` and of
-`(Y_k(q ∧ o_k))_{q ∈ ℚ}` (Mathlib's `Measurable.exists_eq_measurable_comp`); and on the event that
-the cells before `i` went to `c`, each `Y_k(q ∧ o_k)` is the observed path at a deterministic time.
-Then `f_i(u, x) = φ_{c(u, x)}(u, …)`, with `c(u, x)` given by `f_0, …, f_{i-1}`.
-
 ## Main statements
 
 * `Incognita.Exploration.P001.risk_eq_lintegral_mul_loss`: for a discrete policy,
   `r(π, h) = E_0[M_h φ_h(τ(1))]`, with `M_h = ∏_k exp(h_k Y_k(1) - h_k²/2)`.
 * `Incognita.Exploration.P001.isLimitPolicy_map_of_tendsto_run`: Step 4.
-* `Incognita.Exploration.P001.allocFrom_eq_staircase`, `exists_policy_of_decisions`: Step 2.
+* `Incognita.Exploration.P001.exists_policy_of_decisions`, `exists_discrete_round`: Step 2.
 * `Incognita.Exploration.P001.exists_discrete_tendsto_simRun`: Steps 1–3.
-* `Incognita.Exploration.P001.simulated_isLimitPolicy_of_exists`: the frozen statement, from
-  `exists_decisions_round` (`sorry`).
+* `Incognita.Exploration.P001.simulated_isLimitPolicy_of_exists`: the frozen statement.
 -/
 
 @[expose] public section
@@ -372,156 +364,6 @@ lemma tendsto_run_of_alloc_eq_staircase {T : ℕ} (hT : 1 ≤ T) (a : Fin (T + 1
   simp_rw [hrun]
   exact ((ContinuousMap.continuous_postcomp g).tendsto τ |>.comp halloc).prodMk_nhds halloc
 
-omit [Fintype α] [Nontrivial α] [DecidableEq α] in
-/-- On the uniform grid, `t_j = j / N` for `j ≤ N`. -/
-lemma time_uniform {N : ℕ} (hN : 0 < N) {j : ℕ} (hj : j ≤ N) :
-    (TimeGrid.uniform N hN).time j = j / N := by
-  simp [TimeGrid.time, TimeGrid.uniform, min_eq_left hj]
-
-/-- **The allocation of the cell arms is the staircase path** (Step 2 of [INC-P001, Lemma
-`lem:simW`], second part): on the uniform grid `(j / N)_j`, if the rounds of a staircase path
-start and end on the grid, the policy that gives the cell `j` to the arm that the staircase path
-runs at `t_j` has the staircase path as allocation. -/
-lemma allocFrom_eq_staircase {N : ℕ} (hN : 0 < N) (π : DiscretePolicy α)
-    (hπ : π.grid = TimeGrid.uniform N hN) {T : ℕ} (hT : 1 ≤ T) (a : Fin (T + 1) → α)
-    (ℓ : Fin T → ℝ) (hℓ : ∀ r, 0 ≤ ℓ r)
-    (hgrid : ∀ n ≤ T, ∃ c : ℕ, ∑ r : Fin T with r.val < n, ℓ r = c / N) (t : I) :
-    π.allocFrom (fun j ↦ Pi.single (a ⟨Nat.findGreatest
-        (fun n ↦ ∑ r : Fin T with r.val < n, ℓ r ≤ (j : ℝ) / N) T,
-        Nat.lt_succ_of_le (Nat.findGreatest_le T)⟩) 1) N t = staircase a ℓ t := by
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
-  set s : ℕ → ℝ := fun n ↦ ∑ r : Fin T with r.val < n, ℓ r with hs_def
-  set a' : ℕ → α := fun n ↦ if h : n < T + 1 then a ⟨n, h⟩ else a 0 with ha'
-  have ha'_eq : ∀ n (h : n < T + 1), a ⟨n, h⟩ = a' n := fun n h ↦ by
-    simp only [ha']
-    rw [dite_eq_left h]
-  set FG : ℝ → ℕ := fun t ↦ Nat.findGreatest (fun n ↦ s n ≤ t) T with hFG
-  set W : ℕ → α → ℝ := fun n ↦ ∑ r : Fin T with r.val < n, ℓ r • Pi.single (a r.castSucc) 1
-    with hW
-  set κ : ℕ → α := fun j ↦ a' (FG ((j : ℝ) / N)) with hκ
-  have hq : (fun j : ℕ ↦ (Pi.single (a ⟨Nat.findGreatest
-        (fun n ↦ ∑ r : Fin T with r.val < n, ℓ r ≤ (j : ℝ) / N) T,
-        Nat.lt_succ_of_le (Nat.findGreatest_le T)⟩) 1 : α → ℝ)) =
-      fun j ↦ (Pi.single (κ j) 1 : α → ℝ) := by
-    funext j
-    rw [ha'_eq]
-  rw [hq]
-  have hstair : ∀ t, staircase a ℓ t = W (FG t) + (t - s (FG t)) • Pi.single (a' (FG t)) 1 :=
-    fun t ↦ by
-      simp only [staircase]
-      rw [ha'_eq]
-  -- the partial sums are on the grid
-  have hs : ∀ n, ∃ c : ℕ, s n = c / N := fun n ↦ by
-    rcases le_or_gt n T with hn | hn
-    · exact hgrid n hn
-    · obtain ⟨c, hc⟩ := hgrid T le_rfl
-      refine ⟨c, ?_⟩
-      rw [← hc]
-      refine Finset.sum_congr (Finset.filter_congr fun r _ ↦ ?_) fun _ _ ↦ rfl
-      have := r.isLt
-      constructor <;> intro <;> omega
-  -- inside a cell, the staircase path runs one arm
-  have hkey : ∀ i : ℕ, ∀ t : ℝ, (i : ℝ) / N ≤ t → t < ((i : ℝ) + 1) / N →
-      ∀ n, (s n ≤ t ↔ s n ≤ (i : ℝ) / N) := by
-    intro i t h1 h2 n
-    obtain ⟨c, hc⟩ := hs n
-    rw [hc]
-    refine ⟨fun h ↦ ?_, fun h ↦ h.trans h1⟩
-    have h3 : (c : ℝ) / N < ((i : ℝ) + 1) / N := h.trans_lt h2
-    rw [div_lt_div_iff_of_pos_right hNpos] at h3
-    have h4 : c < i + 1 := by exact_mod_cast h3
-    exact div_le_div_of_nonneg_right (by exact_mod_cast Nat.lt_succ_iff.1 h4) hNpos.le
-  have hcell : ∀ i : ℕ, ∀ t : ℝ, (i : ℝ) / N ≤ t → t < ((i : ℝ) + 1) / N →
-      staircase a ℓ t = staircase a ℓ ((i : ℝ) / N) + (t - (i : ℝ) / N) • Pi.single (κ i) 1 := by
-    intro i t h1 h2
-    have hFGeq : FG t = FG ((i : ℝ) / N) := by
-      simp only [hFG, hkey i t h1 h2]
-    rw [hstair t, hstair ((i : ℝ) / N), hFGeq, add_assoc, ← add_smul]
-    congr 2
-    ring
-  -- the allocation of the policy inside a cell
-  set G : ℝ → α → ℝ := fun t ↦ π.allocFrom (fun j ↦ Pi.single (κ j) 1) N t with hGdef
-  have hG : ∀ i < N, ∀ t : ℝ, (i : ℝ) / N ≤ t → t ≤ ((i : ℝ) + 1) / N →
-      G t = G ((i : ℝ) / N) + (t - (i : ℝ) / N) • Pi.single (κ i) 1 := by
-    intro i hi t h1 h2
-    have hterm : ∀ j ∈ Finset.range N,
-        π.grid.cellTime j t • (Pi.single (κ j) 1 : α → ℝ) =
-          π.grid.cellTime j ((i : ℝ) / N) • Pi.single (κ j) 1 +
-            if j = i then (t - (i : ℝ) / N) • Pi.single (κ i) 1 else 0 := by
-      intro j hj
-      have hjN : j < N := Finset.mem_range.1 hj
-      have htj : π.grid.time j = j / N := by rw [hπ]; exact time_uniform hN hjN.le
-      have htj1 : π.grid.time (j + 1) = ((j : ℝ) + 1) / N := by
-        rw [hπ, time_uniform hN hjN]
-        push_cast
-        ring
-      rcases lt_trichotomy j i with hji | rfl | hji
-      · have hle : ((j : ℝ) + 1) / N ≤ (i : ℝ) / N :=
-          div_le_div_of_nonneg_right (by exact_mod_cast hji) hNpos.le
-        rw [cellTime_of_ge _ (by rw [htj1]; exact hle.trans h1),
-          cellTime_of_ge _ (by rw [htj1]; exact hle), ite_eq_right hji.ne, add_zero]
-      · rw [cellTime_of_mem _ (by rw [htj]; exact h1) (by rw [htj1]; exact h2),
-          cellTime_of_le _ (by rw [htj]), htj, ite_eq_left rfl, zero_smul, zero_add]
-      · have hle : ((i : ℝ) + 1) / N ≤ (j : ℝ) / N :=
-          div_le_div_of_nonneg_right (by exact_mod_cast hji) hNpos.le
-        have hle' : (i : ℝ) / N ≤ (j : ℝ) / N :=
-          div_le_div_of_nonneg_right (by exact_mod_cast hji.le) hNpos.le
-        rw [cellTime_of_le _ (by rw [htj]; exact h2.trans hle),
-          cellTime_of_le _ (by rw [htj]; exact hle'), ite_eq_right hji.ne', add_zero]
-    simp only [hGdef, DiscretePolicy.allocFrom]
-    rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, Finset.sum_ite_eq',
-      ite_eq_left (Finset.mem_range.2 hi)]
-  -- at the time `0`
-  have hF0 : staircase a ℓ 0 = 0 := by
-    obtain ⟨τ, hτ, hτeq⟩ := (staircase_properties T hT a ℓ hℓ).2.2.2.1
-    have h := hτeq 0
-    rw [hτ.2.1] at h
-    simpa using h.symm
-  have hG0 : G 0 = 0 := by
-    simp only [hGdef, DiscretePolicy.allocFrom]
-    refine Finset.sum_eq_zero fun j _ ↦ ?_
-    rw [cellTime_of_le _ (by simp only [TimeGrid.time]; exact (π.grid.t _).property.1), zero_smul]
-  -- at the decision times
-  have hpts : ∀ i ≤ N, G ((i : ℝ) / N) = staircase a ℓ ((i : ℝ) / N) := by
-    intro i
-    induction i with
-    | zero => intro _; simp [hG0, hF0]
-    | succ i ih =>
-      intro hi
-      have hiN : i < N := hi
-      have hlt : (i : ℝ) / N < ((i : ℝ) + 1) / N :=
-        div_lt_div_of_pos_right (by linarith) hNpos
-      have hcast : ((i + 1 : ℕ) : ℝ) / N = ((i : ℝ) + 1) / N := by push_cast; ring
-      rw [hcast, hG i hiN _ hlt.le le_rfl, ih hiN.le]
-      -- the staircase path at the end of the cell, by continuity
-      have hcont : ContinuousOn (staircase a ℓ) (Set.Icc ((i : ℝ) / N) (((i : ℝ) + 1) / N)) :=
-        (staircase_properties T hT a ℓ hℓ).1.mono fun x hx ↦
-          (div_nonneg (Nat.cast_nonneg _) hNpos.le).trans hx.1
-      have hEq : Set.EqOn (staircase a ℓ)
-          (fun t ↦ staircase a ℓ ((i : ℝ) / N) + (t - (i : ℝ) / N) • Pi.single (κ i) 1)
-          (Set.Icc ((i : ℝ) / N) (((i : ℝ) + 1) / N)) :=
-        Set.EqOn.of_subset_closure
-          (s := Set.Ico ((i : ℝ) / N) (((i : ℝ) + 1) / N)) (fun t ht ↦ hcell i t ht.1 ht.2) hcont
-          (by fun_prop) Set.Ico_subset_Icc_self (by rw [closure_Ico hlt.ne])
-      exact (hEq ⟨hlt.le, le_rfl⟩).symm
-  -- every time
-  rcases eq_or_lt_of_le t.property.2 with h1 | h1
-  · have hN1 : (t : ℝ) = (N : ℝ) / N := by rw [h1, div_self hNpos.ne']
-    rw [hN1]
-    exact hpts N le_rfl
-  · set i := ⌊(t : ℝ) * N⌋₊ with hi
-    have ht0 : 0 ≤ (t : ℝ) * N := mul_nonneg t.property.1 hNpos.le
-    have hi1 : (i : ℝ) / N ≤ t := by
-      rw [div_le_iff₀ hNpos]
-      exact Nat.floor_le ht0
-    have hi2 : (t : ℝ) < ((i : ℝ) + 1) / N := by
-      rw [lt_div_iff₀ hNpos]
-      exact Nat.lt_floor_add_one _
-    have hiN : i < N := by
-      have : (i : ℝ) < N := (Nat.floor_le ht0).trans_lt (by nlinarith)
-      exact_mod_cast this
-    change G t = _
-    rw [hG i hiN t hi1 hi2.le, hpts i hiN.le, ← hcell i t hi1 hi2]
 
 end Staircase
 
@@ -592,294 +434,12 @@ lemma exists_policy_of_decisions (π₀ : DiscretePolicy α) (κ : ℕ → Ω �
     rw [obsFrom_congr π (Y ω) (q' := fun j ↦ Pi.single (κ j ω) 1) fun i hi ↦ ih i hi (hi.trans hj)]
     exact congrArg (fun a : α ↦ (Pi.single a 1 : α → ℝ)) (hS ω hω ⟨j, hj⟩).symm
 
-omit [Fintype α] [Nontrivial α] [MeasurableSpace α] [MeasurableSingletonClass α] in
-/-- **Telescoping** (Step 1 of [INC-P001, Lemma `lem:simW`]): the round `r` runs the arm `A_r`
-from its mark number `N_{A_r}(r)` to the next one, so the rounds before `n` last
-`∑_k ρ(k, N_k(n))` in total, for any marks `ρ` with `ρ(k, 0) = 0`. -/
-lemma sum_range_lengths_eq [Fintype α] {X : Type*} (A : ℕ → X → α) (x : X) (ρ : α → ℕ → ℝ)
-    (hρ0 : ∀ k, ρ k 0 = 0) (n : ℕ) :
-    ∑ r ∈ Finset.range n, (ρ (A r x) (Learning.pullCount A (A r x) r x + 1) -
-        ρ (A r x) (Learning.pullCount A (A r x) r x)) =
-      ∑ k, ρ k (Learning.pullCount A k n x) := by
-  induction n with
-  | zero => simp [hρ0]
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ih]
-    have h : ∀ k, ρ k (Learning.pullCount A k (n + 1) x) = ρ k (Learning.pullCount A k n x) +
-        if A n x = k then ρ k (Learning.pullCount A k n x + 1) - ρ k (Learning.pullCount A k n x)
-        else 0 := fun k ↦ by
-      rw [Learning.pullCount_add_one]
-      split_ifs <;> simp
-    simp_rw [h, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-
-omit [Fintype α] [Nontrivial α] [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α] in
-lemma sum_fin_filter_lt {T n : ℕ} (hn : n ≤ T) (f : ℕ → ℝ) :
-    ∑ r : Fin T with r.val < n, f r = ∑ r ∈ Finset.range n, f r := by
-  rw [Finset.sum_filter, Fin.sum_univ_eq_sum_range (fun r ↦ if r < n then f r else 0) T,
-    ← Finset.sum_filter]
-  congr 1
-  ext r
-  simp only [Finset.mem_filter, Finset.mem_range]
-  omega
-
-/-! ### Step 2: the arm of a cell is the arm of the first incomplete round -/
-
-omit [Fintype α] [Nontrivial α] [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α] in
-/-- **Telescoping for one arm**: the rounds of the arm `k` before `n` last `ρ(k, N_k(n))` in
-total. -/
-lemma sum_range_lengths_arm [DecidableEq α] {X : Type*} (A : ℕ → X → α) (x : X)
-    (ρ : α → ℕ → ℝ) (hρ0 : ∀ k, ρ k 0 = 0) (k : α) (n : ℕ) :
-    ∑ r ∈ Finset.range n, (if A r x = k then ρ k (Learning.pullCount A k r x + 1) -
-        ρ k (Learning.pullCount A k r x) else 0) = ρ k (Learning.pullCount A k n x) := by
-  induction n with
-  | zero => simp [hρ0]
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ih, Learning.pullCount_add_one]
-    split_ifs <;> simp
-
-omit [Fintype α] [Nontrivial α] [MeasurableSingletonClass α] in
-/-- **The arm of the staircase path at a decision time is the arm of the first incomplete round**
-(Step 2 of [INC-P001, Lemma `lem:simW`]): with the marks `ϱ` rounded up to `2^{-m} ℕ` (here
-`1/N ℕ`), let `n_i` be the round that the staircase path `Γ(A, ℓ^m)` runs at `t_i = i/N` and `o`
-its own times there. Every round before `n_i` is complete (`ϱ^k_{N_k(n)+1} ≤ o_k` for its arm
-`k`), and the round `n_i`, if `n_i < T`, is not. -/
-lemma findGreatest_first_incomplete [StandardBorelSpace α] [Nonempty α] {N : ℕ} (hN : 0 < N)
-    {T : ℕ} (alg : Learning.Algorithm Unit α ℝ) (x : Bandits.ArrayModel.ProbSpace α ℝ)
-    (ϱr : α → ℕ → ℝ) (hϱr0 : ∀ k, ϱr k 0 = 0) (hϱr_nonneg : ∀ k j, 0 ≤ ϱr k j)
-    (hϱr_mono : ∀ k j, j < T → ϱr k j ≤ ϱr k (j + 1))
-    (a : Fin (T + 1) → α)
-    (ha : ∀ n (hn : n < T), a ⟨n, by omega⟩ = Bandits.ArrayModel.action alg n x)
-    (ℓ : Fin T → ℝ) (hℓ : ∀ n : Fin T, ℓ n =
-      (⌈(N : ℝ) * ϱr (Bandits.ArrayModel.action alg n x) (Learning.pullCount
-        (Bandits.ArrayModel.action alg) (Bandits.ArrayModel.action alg n x) n x + 1)⌉₊ : ℝ) / N -
-      (⌈(N : ℝ) * ϱr (Bandits.ArrayModel.action alg n x) (Learning.pullCount
-        (Bandits.ArrayModel.action alg) (Bandits.ArrayModel.action alg n x) n x)⌉₊ : ℝ) / N)
-    (i : ℕ) :
-    (∀ n < Nat.findGreatest (fun n ↦ ∑ r : Fin T with r.val < n, ℓ r ≤ (i : ℝ) / N) T,
-      ϱr (Bandits.ArrayModel.action alg n x) (Learning.pullCount (Bandits.ArrayModel.action alg)
-          (Bandits.ArrayModel.action alg n x) n x + 1) ≤
-        staircase a ℓ ((i : ℝ) / N) (Bandits.ArrayModel.action alg n x)) ∧
-    (Nat.findGreatest (fun n ↦ ∑ r : Fin T with r.val < n, ℓ r ≤ (i : ℝ) / N) T < T →
-      ¬ ϱr (Bandits.ArrayModel.action alg
-          (Nat.findGreatest (fun n ↦ ∑ r : Fin T with r.val < n, ℓ r ≤ (i : ℝ) / N) T) x)
-          (Learning.pullCount (Bandits.ArrayModel.action alg) (Bandits.ArrayModel.action alg
-            (Nat.findGreatest (fun n ↦ ∑ r : Fin T with r.val < n, ℓ r ≤ (i : ℝ) / N) T) x)
-            (Nat.findGreatest (fun n ↦ ∑ r : Fin T with r.val < n, ℓ r ≤ (i : ℝ) / N) T) x + 1) ≤
-        staircase a ℓ ((i : ℝ) / N) (Bandits.ArrayModel.action alg
-          (Nat.findGreatest (fun n ↦ ∑ r : Fin T with r.val < n, ℓ r ≤ (i : ℝ) / N) T) x)) := by
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
-  set Act : ℕ → Bandits.ArrayModel.ProbSpace α ℝ → α := Bandits.ArrayModel.action alg with hAct
-  set pc : α → ℕ → ℕ := fun k n ↦ Learning.pullCount Act k n x with hpc
-  set ρ : α → ℕ → ℝ := fun k j ↦ (⌈(N : ℝ) * ϱr k j⌉₊ : ℝ) / N with hρ
-  have hρ0 : ∀ k, ρ k 0 = 0 := fun k ↦ by simp [hρ, hϱr0]
-  have hρ_ge : ∀ k j, ϱr k j ≤ ρ k j := fun k j ↦ by
-    rw [hρ, le_div_iff₀ hNpos, mul_comm]
-    exact Nat.le_ceil _
-  have hρ_mono : ∀ k j j', j ≤ j' → j' ≤ T → ρ k j ≤ ρ k j' := by
-    intro k j j' hjj' hj'
-    induction j', hjj' using Nat.le_induction with
-    | base => exact le_rfl
-    | succ j' hj ih =>
-      refine (ih (by omega)).trans ?_
-      simp only [hρ]
-      gcongr
-      exact hϱr_mono k j' (by omega)
-  set t : ℝ := (i : ℝ) / N with ht
-  have ht0 : 0 ≤ t := by positivity
-  set s : ℕ → ℝ := fun n ↦ ∑ r : Fin T with r.val < n, ℓ r with hs
-  set ni := Nat.findGreatest (fun n ↦ s n ≤ t) T with hni
-  have hniT : ni ≤ T := Nat.findGreatest_le T
-  have hℓ_nonneg : ∀ r, 0 ≤ ℓ r := fun r ↦ by
-    rw [hℓ r, sub_nonneg]
-    exact hρ_mono _ _ _ (Nat.le_succ _)
-      ((Learning.pullCount_le (A := Act) _ _ _).trans_lt r.isLt)
-  -- the partial sums: `s n = ∑_k ρ(k, N_k(n))`, and per arm
-  have hsum : ∀ n ≤ T, s n = ∑ r ∈ Finset.range n, (ρ (Act r x) (pc (Act r x) r + 1) -
-      ρ (Act r x) (pc (Act r x) r)) := fun n hn ↦ by
-    rw [← sum_fin_filter_lt hn
-      (fun r ↦ ρ (Act r x) (pc (Act r x) r + 1) - ρ (Act r x) (pc (Act r x) r))]
-    exact Finset.sum_congr rfl fun r _ ↦ hℓ r
-  have hs_mono : Monotone s := fun n n' h ↦ Finset.sum_le_sum_of_subset_of_nonneg
-    (fun r hr ↦ by
-      simp only [Finset.mem_filter] at hr ⊢
-      exact ⟨hr.1, hr.2.trans_le h⟩)
-    fun r _ _ ↦ hℓ_nonneg r
-  have hs_ni : s ni ≤ t :=
-    Nat.findGreatest_spec (P := fun n ↦ s n ≤ t) (Nat.zero_le _) (by simp [hs, ht0])
-  -- the own times at `t`
-  have hown : ∀ k, staircase a ℓ t k =
-      ρ k (pc k ni) + if a ⟨ni, by omega⟩ = k then t - s ni else 0 := by
-    intro k
-    have e1 : staircase a ℓ t = (∑ r : Fin T with r.val < ni, ℓ r • Pi.single (a r.castSucc) 1) +
-        (t - s ni) • Pi.single (a ⟨ni, by omega⟩) 1 := rfl
-    rw [e1, Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    congr 1
-    · have e2 : ∀ r : Fin T, (ℓ r • (Pi.single (a r.castSucc) 1 : α → ℝ)) k =
-          if Act r x = k then ρ k (pc k r + 1) - ρ k (pc k r) else 0 := fun r ↦ by
-        have har : a r.castSucc = Act r x := ha r r.isLt
-        simp only [Pi.smul_apply, smul_eq_mul, Pi.single_apply, har]
-        by_cases hk : Act r x = k
-        · rw [ite_eq_left hk.symm, ite_eq_left hk, mul_one, hℓ r]
-          subst hk
-          rfl
-        · rw [ite_eq_right (Ne.symm hk), ite_eq_right hk, mul_zero]
-      rw [Finset.sum_congr rfl fun r _ ↦ e2 r, sum_fin_filter_lt hniT
-        (fun r ↦ if Act r x = k then ρ k (pc k r + 1) - ρ k (pc k r) else 0)]
-      exact sum_range_lengths_arm Act x ρ hρ0 k ni
-    · simp only [Pi.single_apply]
-      by_cases hk : a ⟨ni, by omega⟩ = k
-      · rw [ite_eq_left hk.symm, ite_eq_left hk, mul_one]
-      · rw [ite_eq_right (Ne.symm hk), ite_eq_right hk, mul_zero]
-  have hown_ge : ∀ k, ρ k (pc k ni) ≤ staircase a ℓ t k := fun k ↦ by
-    rw [hown k]
-    split_ifs
-    · linarith
-    · linarith
-  have hpc_ni : ∀ k, pc k ni ≤ T := fun k ↦
-    (Learning.pullCount_le (A := Act) _ _ _).trans hniT
-  refine ⟨fun n hn ↦ ?_, fun hni_lt hle ↦ ?_⟩
-  · -- a round before `n_i` is complete
-    set k := Act n x
-    have h1 : pc k (n + 1) = pc k n + 1 := Learning.pullCount_action_eq_pullCount_add_one n x
-    have h2 : pc k (n + 1) ≤ pc k ni :=
-      Learning.pullCount_mono (A := Act) k (Nat.succ_le_of_lt hn) x
-    calc ϱr k (pc k n + 1) ≤ ρ k (pc k n + 1) := hρ_ge _ _
-      _ ≤ ρ k (pc k ni) := hρ_mono k _ _ (h1 ▸ h2) (hpc_ni k)
-      _ ≤ staircase a ℓ t k := hown_ge k
-  · -- the round `n_i` is not complete
-    set k := Act ni x with hk
-    have hak : a ⟨ni, by omega⟩ = k := ha ni hni_lt
-    have hok : staircase a ℓ t k = ρ k (pc k ni) + (t - s ni) := by
-      rw [hown k, ite_eq_left hak]
-    have hnext : ¬ s (ni + 1) ≤ t :=
-      Nat.findGreatest_is_greatest (P := fun n ↦ s n ≤ t) (Nat.lt_succ_self ni)
-        (Nat.succ_le_of_lt hni_lt)
-    have hsucc : s (ni + 1) = s ni + (ρ k (pc k ni + 1) - ρ k (pc k ni)) := by
-      rw [hsum _ hni_lt, hsum _ hniT, Finset.sum_range_succ]
-    have hlt : staircase a ℓ t k < ρ k (pc k ni + 1) := by
-      rw [hok]
-      linarith [not_le.1 hnext]
-    -- the own time is on the grid
-    set D : ℤ := (⌈(N : ℝ) * ϱr k (pc k ni)⌉₊ : ℤ) + i -
-      ∑ r ∈ Finset.range ni, ((⌈(N : ℝ) * ϱr (Act r x) (pc (Act r x) r + 1)⌉₊ : ℤ) -
-        ⌈(N : ℝ) * ϱr (Act r x) (pc (Act r x) r)⌉₊) with hD
-    have hDo : staircase a ℓ t k = (D : ℝ) / N := by
-      rw [hok, hsum _ hniT, hD, ht]
-      simp only [hρ]
-      push_cast
-      rw [eq_div_iff hNpos.ne']
-      have hS : ∑ r ∈ Finset.range ni,
-          ((⌈(N : ℝ) * ϱr (Act r x) (pc (Act r x) r + 1)⌉₊ : ℝ) / N -
-            (⌈(N : ℝ) * ϱr (Act r x) (pc (Act r x) r)⌉₊ : ℝ) / N) =
-          (∑ r ∈ Finset.range ni, ((⌈(N : ℝ) * ϱr (Act r x) (pc (Act r x) r + 1)⌉₊ : ℝ) -
-            (⌈(N : ℝ) * ϱr (Act r x) (pc (Act r x) r)⌉₊ : ℝ))) / N := by
-        rw [Finset.sum_div]
-        exact Finset.sum_congr rfl fun r _ ↦ (sub_div _ _ _).symm
-      rw [hS]
-      field_simp
-      ring
-    have hD0 : (0 : ℝ) ≤ D := by
-      have : 0 ≤ staircase a ℓ t k := (hρ_ge k _).trans' (hϱr_nonneg _ _) |>.trans (hown_ge k)
-      rw [hDo] at this
-      exact (div_nonneg_iff.1 this).elim (fun h ↦ h.1) fun h ↦ absurd h.2 (not_le.2 hNpos)
-    have hceil : (⌈(N : ℝ) * ϱr k (pc k ni + 1)⌉₊ : ℝ) ≤ D := by
-      have hy : (N : ℝ) * ϱr k (pc k ni + 1) ≤ D := by
-        rw [hDo, le_div_iff₀ hNpos, mul_comm] at hle
-        exact hle
-      have h1 : ⌈(N : ℝ) * ϱr k (pc k ni + 1)⌉ ≤ D := Int.ceil_le.2 hy
-      rw [← Int.natCast_ceil_eq_ceil (mul_nonneg hNpos.le (hϱr_nonneg _ _))] at h1
-      exact_mod_cast h1
-    have : ρ k (pc k ni + 1) ≤ staircase a ℓ t k := by
-      rw [hDo]
-      exact div_le_div_of_nonneg_right hceil hNpos.le
-    exact absurd hlt (not_lt.2 this)
-
-/-! ### Step 2: the learner only reads the rewards already pulled -/
-
-omit [Fintype α] [Nontrivial α] [MeasurableSingletonClass α] in
-/-- In LML's array model, the history before the round `n` only reads the entries `(j, k)` of the
-reward array with `j` below the number of pulls of `k` before `n`: two arrays that agree there (and
-the same randomization) give the same history. -/
-lemma hist_eq_of_eq_pulled [StandardBorelSpace α] [Nonempty α]
-    (alg : Learning.Algorithm Unit α ℝ) (u : ℕ → I) (Z Z' : ℕ → α → ℝ) (n : ℕ)
-    (h : ∀ k j, j < Learning.pullCount (Bandits.ArrayModel.action alg) k n (u, Z) →
-      Z j k = Z' j k) :
-    Bandits.ArrayModel.hist alg (u, Z) n = Bandits.ArrayModel.hist alg (u, Z') n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    have hn := ih fun k j hj ↦ h k j (hj.trans_le
-      (Learning.pullCount_mono (A := Bandits.ArrayModel.action alg) k n.le_succ _))
-    rw [Bandits.ArrayModel.hist_add_one, Bandits.ArrayModel.hist_add_one, ← hn]
-    congr 3
-    set a := Bandits.ArrayModel.algFunction alg n (Bandits.ArrayModel.hist alg (u, Z) n) (u n)
-    have ha : Bandits.ArrayModel.action alg n (u, Z) = a := rfl
-    refine h a _ ?_
-    have h1 := Learning.pullCount_action_eq_pullCount_add_one
-      (A := Bandits.ArrayModel.action alg) n (u, Z)
-    rw [ha, ← Bandits.ArrayModel.pullCount_action_eq] at *
-    omega
-
-omit [Fintype α] [Nontrivial α] [MeasurableSingletonClass α] in
-/-- The actions and the pull counts up to the round `n` only read the rewards already pulled. -/
-lemma action_eq_of_eq_pulled [StandardBorelSpace α] [Nonempty α]
-    (alg : Learning.Algorithm Unit α ℝ) (u : ℕ → I) (Z Z' : ℕ → α → ℝ) (n : ℕ)
-    (h : ∀ k j, j < Learning.pullCount (Bandits.ArrayModel.action alg) k n (u, Z) →
-      Z j k = Z' j k) :
-    Bandits.ArrayModel.action alg n (u, Z) = Bandits.ArrayModel.action alg n (u, Z') ∧
-      ∀ k, Learning.pullCount (Bandits.ArrayModel.action alg) k n (u, Z) =
-        Learning.pullCount (Bandits.ArrayModel.action alg) k n (u, Z') := by
-  have hh := hist_eq_of_eq_pulled alg u Z Z' n h
-  refine ⟨?_, fun k ↦ ?_⟩
-  · simp only [Bandits.ArrayModel.action, hh]
-  · rw [Bandits.ArrayModel.pullCount_action_eq, Bandits.ArrayModel.pullCount_action_eq, hh]
-
-/-- **Step 2 of [INC-P001, Lemma `lem:simW`], the measurability of the decisions** (not proved):
-on the uniform grid `(i 2^{-m})_i`, the arm `κ_i` that the staircase path `Γ(A, ℓ^m)` runs at
-`t_i` (`A` the simulated arms, `ℓ^m` the round lengths of the marks rounded up to `2^{-m} ℕ`) is,
-almost surely, a Borel function `f_i` of `U` and of the path observed up to `t_i` when the cells
-`0, …, i - 1` are given to `κ_0, …, κ_{i-1}`.
-
-The paper's proof: at `t_i` the rule runs the learner while the current round is complete
-(`ϱ^k_{N_k(n)+1} ≤ τ^m_k(t_i)`, a `𝒢^k`-event of the own time `τ^m_k(t_i) ∈ 2^{-m} ℕ`), reading
-the rewards of the complete rounds (the learner's action at round `n` reads only the rewards
-already pulled: LML's `measurable_hist_truncRowPullCount`), and gives the cell to the arm of the
-first incomplete round, which is `κ_i` (`Nat.findGreatest`: the last round started by `t_i`). The
-stopping-time events and the rewards are `𝒢^k_s`-measurable, hence Borel functions of `U` and of
-`Y_k` on `[0, s]` (Doob–Dynkin), and on the event that the cells before `i` went to a given
-sequence of arms, `Y_k` on `[0, τ^m_k(t_i)]` is a continuous function of the observed path. -/
-lemma exists_decisions_round (P : Measure Ω) (U : Ω → ℝ) (Y : Ω → α → C(ℝ≥0, ℝ))
-    (hM : IsStrongModel α P U Y) (T : ℕ) (hT : 1 ≤ T) (alg : Learning.Algorithm Unit α ℝ)
-    (k₀ : α) (ϱ : α → ℕ → Ω → WithTop ℝ≥0) (hϱ0 : ∀ k ω, ϱ k 0 ω = 0)
-    (hϱ_mono : ∀ k j, j < T → ∀ ω, ϱ k j ω ≤ ϱ k (j + 1) ω)
-    (hϱ_stop : ∀ k j, j ≤ T →
-      IsStoppingTime (armFiltration U Y hM.measurable_U hM.measurable_Y k) (ϱ k j))
-    (hϱ_fin : ∀ k j, j ≤ T → ∀ᵐ ω ∂P, ϱ k j ω ≠ ⊤)
-    (z : ℝ × ℝ → ℝ) (hz : Measurable z) (u₀ : ℝ → ℕ → I) (hu₀ : Measurable u₀)
-    (u' : α → ℕ → ℝ → ℝ) (hu' : ∀ k j, Measurable (u' k j)) (m : ℕ)
-    (ℓm : Ω → Fin T → ℝ) (hℓm : ∀ ω n, ℓm ω n =
-      let ap : Bandits.ArrayModel.ProbSpace α ℝ := (u₀ (U ω), simReward T U Y ϱ z u' ω)
-      let k := Bandits.ArrayModel.action alg n.val ap
-      let cnt := Learning.pullCount (Bandits.ArrayModel.action alg) k n.val ap
-      (⌈(2 : ℝ) ^ m * ((WithTop.untopD 0 (ϱ k (cnt + 1) ω) : ℝ≥0) : ℝ)⌉₊ : ℝ) / 2 ^ m -
-        (⌈(2 : ℝ) ^ m * ((WithTop.untopD 0 (ϱ k cnt ω) : ℝ≥0) : ℝ)⌉₊ : ℝ) / 2 ^ m)
-    (π₀ : DiscretePolicy α) (hπ₀ : π₀.grid = TimeGrid.uniform (2 ^ m) (by positivity)) :
-    ∃ f : Fin π₀.grid.m → ℝ × C(I, α → ℝ) → α, (∀ i, Measurable (f i)) ∧
-      ∀ᵐ ω ∂P, ∀ i : Fin π₀.grid.m,
-        simArms T alg k₀ U Y ϱ z u₀ u' ω ⟨Nat.findGreatest
-            (fun n ↦ ∑ r : Fin T with r.val < n, ℓm ω r ≤ ((i : ℕ) : ℝ) / ((2 ^ m : ℕ) : ℝ)) T,
-            Nat.lt_succ_of_le (Nat.findGreatest_le T)⟩ =
-          f i (U ω, π₀.obsFrom (Y ω) (fun j ↦ Pi.single (simArms T alg k₀ U Y ϱ z u₀ u' ω
-            ⟨Nat.findGreatest
-              (fun n ↦ ∑ r : Fin T with r.val < n, ℓm ω r ≤ (j : ℝ) / ((2 ^ m : ℕ) : ℝ)) T,
-              Nat.lt_succ_of_le (Nat.findGreatest_le T)⟩) 1) i) := by
-  sorry
 
 /-- **Step 2 of [INC-P001, Lemma `lem:simW`]**: for every `m`, a discrete policy `π^m` on the grid
 `(i 2^{-m})_{i ≤ 2^m}` whose allocation is, almost surely, the staircase path `Γ(A, ℓ^m)` of the
 simulated arms `A` and of the round lengths `ℓ^m` computed with the marks rounded up to
 `2^{-m} ℕ` (the rewards, hence the arms, are still read at the true marks). From the measurability
-of the decisions (`exists_decisions_round`, not proved): the realization of the decisions
+of the decisions (`Incognita.P001.exists_decisions_round`): the realization of the decisions
 (`exists_policy_of_decisions`) and, since the rounds start and end on the grid
 (`sum_range_lengths_eq`), the identity of the allocation with the staircase path
 (`allocFrom_eq_staircase`). -/
@@ -949,7 +509,8 @@ lemma exists_discrete_round (P : Measure Ω) (U : Ω → ℝ) (Y : Ω → α →
     intro n hn
     refine ⟨∑ k, ⌈(2 : ℝ) ^ m * ((WithTop.untopD 0 (ϱ k
       (Learning.pullCount (Bandits.ArrayModel.action alg) k n ap) ω) : ℝ≥0) : ℝ)⌉₊, ?_⟩
-    rw [sum_fin_filter_lt hn (fun r ↦ ρ (Bandits.ArrayModel.action alg r ap)
+    rw [sum_filter_lt_eq_sum_range (fun _ ↦ rfl) hn
+        (L := fun r ↦ ρ (Bandits.ArrayModel.action alg r ap)
         (Learning.pullCount (Bandits.ArrayModel.action alg) (Bandits.ArrayModel.action alg r ap) r
           ap + 1) - ρ (Bandits.ArrayModel.action alg r ap)
         (Learning.pullCount (Bandits.ArrayModel.action alg) (Bandits.ArrayModel.action alg r ap) r
@@ -964,8 +525,8 @@ lemma exists_discrete_round (P : Measure Ω) (U : Ω → ℝ) (Y : Ω → α →
   rw [allocFrom_congr π hprops, hm]
   exact allocFrom_eq_staircase hN π (hπg.trans rfl) hT (A ω) (ℓm ω) hℓ hgrid t
 
-/-- **Steps 1–3 of [INC-P001, Lemma `lem:simW`]**, from Step 2 (`exists_discrete_round`, not
-proved): there are discrete policies whose runs converge almost surely to the simulated run
+/-- **Steps 1–3 of [INC-P001, Lemma `lem:simW`]**, from Step 2 (`exists_discrete_round`):
+there are discrete policies whose runs converge almost surely to the simulated run
 `(X, τ)`. On the event `F` that all the marks are finite, the round lengths are nonnegative (the
 marks are nondecreasing), the rounded lengths converge to them (`tendsto_ceil_div_pow`), and
 `tendsto_run_of_alloc_eq_staircase` applies. -/
@@ -1014,8 +575,8 @@ lemma exists_discrete_tendsto_simRun (P : Measure Ω) (U : Ω → ℝ) (Y : Ω �
     rw [dite_eq_left_of_eq_true (eq_true ⟨hω, hc⟩)]
     rfl
 
-/-- [INC-P001, Lemma `lem:simW`], from Steps 1–3 (`exists_discrete_tendsto_simRun`, not proved)
-and Step 4 (`isLimitPolicy_map_of_tendsto_run`). The type is the frozen statement
+/-- [INC-P001, Lemma `lem:simW`], from Steps 1–3 (`exists_discrete_tendsto_simRun`) and
+Step 4 (`isLimitPolicy_map_of_tendsto_run`). The type is the frozen statement
 `Incognita.Statements.P001.simulated_isLimitPolicy`. -/
 theorem simulated_isLimitPolicy_of_exists
     (P : Measure Ω) (U : Ω → ℝ) (Y : Ω → α → C(ℝ≥0, ℝ))
