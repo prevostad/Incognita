@@ -62,6 +62,7 @@ public import Incognita.ForLML.Probability.HasCondDistrib
 public import Incognita.ForLML.Probability.SubGaussianMaximal
 public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
+public import Incognita.ForMathlib.MeasureTheory.Integral.LintegralSq
 public import Incognita.ForMathlib.MeasureTheory.Measure.WeakConvergence
 public import Incognita.ForMathlib.MeasureTheory.Measure.WithDensity
 public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
@@ -122,6 +123,7 @@ public import Incognita.P001.ActTranslate
 public import Incognita.P001.Actions
 public import Incognita.P001.BoundsGaussian
 public import Incognita.P001.BridgeBatched
+public import Incognita.P001.ClockGrid
 public import Incognita.P001.DiscreteCellLaw
 public import Incognita.P001.DiscreteIsLimitPolicy
 public import Incognita.P001.DiscreteLikelihood
