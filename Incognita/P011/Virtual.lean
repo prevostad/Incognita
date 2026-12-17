@@ -40,9 +40,9 @@ window is the reward of `h` at a round that takes countably many values (`measur
   first batch the postponed learner plays as `alg`, so `H_(κ.t 1)` has the same law under both
   (item (ii) for `k = 1`, Step 2).
 
-What remains of Lemma `lem:virtual` (its frozen statements `Incognita.Statements.P011.virtual` and
-`virtual_full`): item (b) of the information model (Steps 1c–1e: two grids with the same first ends
-give the same actions) and the induction step of item (ii) (Steps 3–4).
+Item (b) of the information model (Steps 1c–1e) and the counts of item (ii) (Step 4) are in
+`Incognita.P011.VirtualModel`; the induction step of item (ii) (Step 3) and the frozen statements
+`Incognita.P011.virtual` and `virtual_full` are in `Incognita.P011.VirtualLaw`.
 -/
 
 @[expose] public section
