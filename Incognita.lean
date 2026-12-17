@@ -142,6 +142,7 @@ public import Incognita.P001.ScreenCost
 public import Incognita.P001.ScreenDeviation
 public import Incognita.P001.ScreenSurvivors
 public import Incognita.P001.SimulatedDecisions
+public import Incognita.P001.SimulatedPolicy
 public import Incognita.P001.Skorokhod
 public import Incognita.P001.SkorokhodIid
 public import Incognita.P001.SkorokhodIteration

@@ -24,7 +24,7 @@ pulled, Doob–Dynkin (`Measurable.exists_eq_measurable_comp`) factors the arm t
 `(U, (Y_k(v ∧ o_k))_{k, v})`, and these stopped paths are values of the observed path.
 
 The rest of the proof of `lem:simW` (Steps 1, 3, 4, and the realization of the decisions by a
-discrete policy) is the draft `Exploration/P001/SimulatedPolicy.lean`, which has no `sorry` left.
+discrete policy) is in `Incognita/P001/SimulatedPolicy.lean`.
 
 ## Main statements
 

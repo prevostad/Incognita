@@ -13,19 +13,14 @@ public import Incognita.P001.SimulatedDecisions
 public import Incognita.P001.Staircase
 public import Incognita.StochasticBandits.LimitGameSim
 
-/-! # P001, `lem:simW`: simulated policies are limit policies (draft)
+/-! # P001, `lem:simW`: simulated policies are limit policies
 
-A draft of the frozen statement `simulated_isLimitPolicy` [INC-P001, Lemma `lem:simW`], kept in
-`Exploration/` because the whole proof exceeds the size of one pull request (AGENTS.md §6.1):
-**every lemma below is proved, with no `sorry`**, and so is the frozen statement
-(`simulated_isLimitPolicy_of_exists`, whose type is the frozen one). The measurability of the
-decisions of Step 2 (`Incognita.P001.exists_decisions_round`), with the combinatorics it needs
-(`findGreatest_first_incomplete`, `allocFrom_eq_staircase`, `sum_range_lengths_eq`,
-`action_eq_of_eq_pulled`), is already in `Incognita/P001/SimulatedDecisions.lean`; what remains is
-to move the lemmas below to `Incognita/P001/` (about 850 lines, in two pull requests) and to prove
-the frozen statement there by `simulated_isLimitPolicy_of_exists`.
+The proof of the frozen statement `simulated_isLimitPolicy` [INC-P001, Lemma `lem:simW`]. The
+measurability of the decisions of Step 2 (`Incognita.P001.exists_decisions_round`), with the
+combinatorics it needs (`findGreatest_first_incomplete`, `allocFrom_eq_staircase`,
+`sum_range_lengths_eq`, `action_eq_of_eq_pulled`), is in `Incognita/P001/SimulatedDecisions.lean`.
 
-* Step 1 (`le_ceil_div_pow`, `tendsto_ceil_div_pow`, `ceil_div_pow_mono`,
+* Step 1 (`tendsto_ceil_div_pow`, `ceil_div_pow_mono`,
   `Incognita.P001.sum_range_lengths_eq`): the marks rounded up to `2^{-m} ℕ`,
   `ϱ^{k,m}_j = ⌈2^m ϱ^k_j⌉ 2^{-m}`; the rounded round lengths `ℓ^m → ℓ`, and the rounds start and
   end on the grid (telescoping over the rounds of each arm).
@@ -46,12 +41,12 @@ the frozen statement there by `simulated_isLimitPolicy_of_exists`.
 
 ## Main statements
 
-* `Incognita.Exploration.P001.risk_eq_lintegral_mul_loss`: for a discrete policy,
-  `r(π, h) = E_0[M_h φ_h(τ(1))]`, with `M_h = ∏_k exp(h_k Y_k(1) - h_k²/2)`.
-* `Incognita.Exploration.P001.isLimitPolicy_map_of_tendsto_run`: Step 4.
-* `Incognita.Exploration.P001.exists_policy_of_decisions`, `exists_discrete_round`: Step 2.
-* `Incognita.Exploration.P001.exists_discrete_tendsto_simRun`: Steps 1–3.
-* `Incognita.Exploration.P001.simulated_isLimitPolicy_of_exists`: the frozen statement.
+* `risk_eq_lintegral_mul_loss`: for a discrete policy, `r(π, h) = E_0[M_h φ_h(τ(1))]`, with
+  `M_h = ∏_k exp(h_k Y_k(1) - h_k²/2)`.
+* `isLimitPolicy_map_of_tendsto_run`: Step 4.
+* `exists_policy_of_decisions`, `exists_discrete_round`: Step 2.
+* `exists_discrete_tendsto_simRun`: Steps 1–3.
+* `simulated_isLimitPolicy`: the frozen statement.
 -/
 
 @[expose] public section
@@ -60,9 +55,9 @@ open MeasureTheory ProbabilityTheory Filter Topology
 
 open scoped ENNReal NNReal unitInterval
 
-namespace Incognita.Exploration.P001
+namespace Incognita.P001
 
-open Incognita.StochasticBandits Incognita.StochasticBandits.LimitGame Incognita.P001
+open Incognita.StochasticBandits Incognita.StochasticBandits.LimitGame
 
 section Stop
 
@@ -136,11 +131,6 @@ lemma measurable_stop_one :
     Measurable fun y : α → C(ℝ≥0, ℝ) ↦
       fun k ↦ (⟨fun s ↦ y k (min s 1), by fun_prop⟩ : C(ℝ≥0, ℝ)) :=
   measurable_stopPaths.comp (measurable_const.prodMk measurable_id)
-
-omit [Fintype α] in
-lemma measurable_drift_fun (h : α → ℝ) : Measurable fun y : α → C(ℝ≥0, ℝ) ↦ drift α h y :=
-  measurable_pi_continuousMap_of_eval fun k s ↦ measurable_const.add
-    ((continuous_eval_const s).measurable.comp (measurable_pi_apply k))
 
 /-- **Cameron–Martin on `[0, 1]`, with the randomization**: integrating `F(U, ·)` on the drifted
 arms stopped at `1` is integrating `M_h F(U, ·)` on the arms stopped at `1`, where
@@ -275,21 +265,9 @@ lemma isLimitPolicy_map_of_tendsto_run (hM : IsStrongModel α P U Y) (π : ℕ �
     rw [← risk_eq_lintegral_mul_loss hM (π m) h]
     exact ((discrete_likelihood P U Y hM (π m) h).2.2).symm
   -- dominated convergence: `0 ≤ φ_h ≤ C` on the allocations
-  set C : ℝ := ∑ k, ((⨆ i, h i) - h k) with hC
-  have hloss_le : ∀ m ω, loss α h ((π m).run (U ω) (Y ω)) ≤ C := fun m ω ↦ by
-    obtain ⟨hmon, h0, hsum⟩ := alloc_mem_allocations (π m) (U ω) (Y ω)
-    have hnn : ∀ i, 0 ≤ (π m).alloc (U ω) (Y ω) 1 i := fun i ↦ by
-      simpa [h0] using hmon i (unitInterval.nonneg' (t := 1))
-    have hle1 : ∀ i, (π m).alloc (U ω) (Y ω) 1 i ≤ 1 := fun i ↦ by
-      have := Finset.single_le_sum (fun j _ ↦ hnn j) (Finset.mem_univ i)
-      rw [hsum 1] at this
-      simpa using this
-    simp only [loss, DiscretePolicy.run, hC]
-    refine Finset.sum_le_sum fun k _ ↦ ?_
-    have hk : 0 ≤ (⨆ i, h i) - h k := sub_nonneg.2 (le_ciSup (Finite.bddAbove_range h) k)
-    calc ((⨆ i, h i) - h k) * (π m).alloc (U ω) (Y ω) 1 k ≤ ((⨆ i, h i) - h k) * 1 :=
-          mul_le_mul_of_nonneg_left (hle1 k) hk
-      _ = _ := mul_one _
+  set C : ℝ := (⨆ k, h k) - ⨅ k, h k
+  have hloss_le : ∀ m ω, loss α h ((π m).run (U ω) (Y ω)) ≤ C := fun m ω ↦
+    loss_le (alloc_mem_allocations (π m) (U ω) (Y ω)) h
   have hlossc : Continuous (loss α h) := by unfold loss; fun_prop
   have hlim : Tendsto (fun m ↦ ∫⁻ ω, ENNReal.ofReal (Mh ω * loss α h ((π m).run (U ω) (Y ω))) ∂P)
       atTop (𝓝 (∫⁻ ω, ENNReal.ofReal (Mh ω * loss α h (G ω)) ∂P)) := by
@@ -364,7 +342,6 @@ lemma tendsto_run_of_alloc_eq_staircase {T : ℕ} (hT : 1 ≤ T) (a : Fin (T + 1
   simp_rw [hrun]
   exact ((ContinuousMap.continuous_postcomp g).tendsto τ |>.comp halloc).prodMk_nhds halloc
 
-
 end Staircase
 
 section Simulated
@@ -372,37 +349,18 @@ section Simulated
 variable {α : Type*} [Fintype α] [Nontrivial α] [DecidableEq α] [MeasurableSpace α]
   [MeasurableSingletonClass α] {Ω : Type*} [MeasurableSpace Ω]
 
-/-- The marks rounded up to `2^{-m} ℕ`: `x ≤ ⌈2^m x⌉ 2^{-m} ≤ x + 2^{-m}` (Step 1 of [INC-P001,
-Lemma `lem:simW`]). -/
-lemma le_ceil_div_pow (m : ℕ) {x : ℝ} (hx : 0 ≤ x) :
-    x ≤ (⌈(2 : ℝ) ^ m * x⌉₊ : ℝ) / 2 ^ m ∧ (⌈(2 : ℝ) ^ m * x⌉₊ : ℝ) / 2 ^ m ≤ x + (1 / 2) ^ m := by
-  have h2 : (0 : ℝ) < 2 ^ m := by positivity
-  constructor
-  · rw [le_div_iff₀ h2, mul_comm]
-    exact Nat.le_ceil _
-  · rw [div_le_iff₀ h2, add_mul, one_div_pow, one_div, inv_mul_cancel₀ h2.ne', mul_comm x]
-    exact (Nat.ceil_lt_add_one (by positivity)).le
-
+/-- The marks rounded up to `2^{-m} ℕ` converge: `⌈2^m x⌉ 2^{-m} → x` (Step 1 of [INC-P001,
+Lemma `lem:simW`]); Mathlib's `tendsto_nat_ceil_mul_div_atTop` along `2^m → ∞`. -/
 lemma tendsto_ceil_div_pow {x : ℝ} (hx : 0 ≤ x) :
     Tendsto (fun m : ℕ ↦ (⌈(2 : ℝ) ^ m * x⌉₊ : ℝ) / 2 ^ m) atTop (𝓝 x) := by
-  have hup : Tendsto (fun m : ℕ ↦ x + (1 / 2 : ℝ) ^ m) atTop (𝓝 x) := by
-    simpa using tendsto_const_nhds.add
-      (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num))
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hup
-    (fun m ↦ (le_ceil_div_pow m hx).1) fun m ↦ (le_ceil_div_pow m hx).2
+  simpa only [Function.comp_def, mul_comm] using
+    (tendsto_nat_ceil_mul_div_atTop hx).comp (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)
 
 lemma ceil_div_pow_mono (m : ℕ) {x y : ℝ} (hxy : x ≤ y) :
     (⌈(2 : ℝ) ^ m * x⌉₊ : ℝ) / 2 ^ m ≤ (⌈(2 : ℝ) ^ m * y⌉₊ : ℝ) / 2 ^ m := by
   gcongr
 
 /-! ### Step 2: the pieces that do not need the measurability of the decisions -/
-
-omit [Nontrivial α] [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α] in
-/-- The observed path `obsFrom` only depends on the grid of the policy. -/
-lemma obsFrom_eq_of_grid_eq {π π' : DiscretePolicy α} (h : π.grid = π'.grid)
-    (y : α → C(ℝ≥0, ℝ)) (q : ℕ → α → ℝ) (n : ℕ) : π.obsFrom y q n = π'.obsFrom y q n := by
-  ext s k
-  simp [DiscretePolicy.obsFrom, DiscretePolicy.allocFrom, h]
 
 omit [Nontrivial α] [MeasurableSpace Ω] in
 /-- **Realization of Borel decisions** (Step 2 of [INC-P001, Lemma `lem:simW`], first part): if
@@ -433,7 +391,6 @@ lemma exists_policy_of_decisions (π₀ : DiscretePolicy α) (κ : ℕ → Ω �
     change Pi.single (f ⟨j, hj⟩ (U ω, π.obsFrom (Y ω) (π.props (U ω) (Y ω)) j)) 1 = _
     rw [obsFrom_congr π (Y ω) (q' := fun j ↦ Pi.single (κ j ω) 1) fun i hi ↦ ih i hi (hi.trans hj)]
     exact congrArg (fun a : α ↦ (Pi.single a 1 : α → ℝ)) (hS ω hω ⟨j, hj⟩).symm
-
 
 /-- **Step 2 of [INC-P001, Lemma `lem:simW`]**: for every `m`, a discrete policy `π^m` on the grid
 `(i 2^{-m})_{i ≤ 2^m}` whose allocation is, almost surely, the staircase path `Γ(A, ℓ^m)` of the
@@ -575,27 +532,46 @@ lemma exists_discrete_tendsto_simRun (P : Measure Ω) (U : Ω → ℝ) (Y : Ω �
     rw [dite_eq_left_of_eq_true (eq_true ⟨hω, hc⟩)]
     rfl
 
-/-- [INC-P001, Lemma `lem:simW`], from Steps 1–3 (`exists_discrete_tendsto_simRun`) and
-Step 4 (`isLimitPolicy_map_of_tendsto_run`). The type is the frozen statement
-`Incognita.Statements.P001.simulated_isLimitPolicy`. -/
-theorem simulated_isLimitPolicy_of_exists
-    (P : Measure Ω) (U : Ω → ℝ) (Y : Ω → α → C(ℝ≥0, ℝ))
-    (hM : IsStrongModel α P U Y) (T : ℕ) (hT : 1 ≤ T) (alg : Learning.Algorithm Unit α ℝ)
-    (k₀ : α) (ϱ : α → ℕ → Ω → WithTop ℝ≥0) (hϱ0 : ∀ k ω, ϱ k 0 ω = 0)
+end Simulated
+
+/-- [INC-P001, Lemma `lem:simW`] Let `T ≥ 1`, `π` a `T`-round policy, `(ϱ^k_j)_{0 ≤ j ≤ T}`
+nondecreasing a.s. finite `𝒢^k`-stopping times with `ϱ^k_0 = 0`, `z` a Borel reward map, and
+`τ`, `X`, `Q` the simulated allocation, observation process and limit policy of Definition
+`def:lowsim`. Then `Q ∈ 𝒲` and, for every `h ∈ ℝ^K`, `r(Q, h) = E_0[M_h φ_h(τ(1))]`, where
+`M_h = ∏_k exp(h_k Y_k(1) - h_k² / 2)` and `φ_h(τ(1)) = ∑_k (max_i h_i - h_k) τ_k(1)`.
+
+Proof: Steps 1–3 (`exists_discrete_tendsto_simRun`) give discrete policies whose runs converge
+almost surely to the simulated run, and Step 4 (`isLimitPolicy_map_of_tendsto_run`) concludes. -/
+theorem simulated_isLimitPolicy
+    {α : Type*} [Fintype α] [Nontrivial α] [DecidableEq α] [MeasurableSpace α]
+    [MeasurableSingletonClass α]
+    {Ω : Type*} [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) (U : Ω → ℝ)
+    (Y : Ω → α → C(NNReal, ℝ))
+    (hM : Incognita.StochasticBandits.LimitGame.IsStrongModel α P U Y)
+    (T : ℕ) (hT : 1 ≤ T) (alg : Learning.Algorithm Unit α ℝ) (k₀ : α)
+    (ϱ : α → ℕ → Ω → WithTop NNReal)
+    (hϱ0 : ∀ k ω, ϱ k 0 ω = 0)
     (hϱ_mono : ∀ k j, j < T → ∀ ω, ϱ k j ω ≤ ϱ k (j + 1) ω)
     (hϱ_stop : ∀ k j, j ≤ T →
-      IsStoppingTime (armFiltration U Y hM.measurable_U hM.measurable_Y k) (ϱ k j))
+      MeasureTheory.IsStoppingTime
+        (Incognita.StochasticBandits.LimitGame.armFiltration U Y
+          hM.measurable_U hM.measurable_Y k)
+        (ϱ k j))
     (hϱ_fin : ∀ k j, j ≤ T → ∀ᵐ ω ∂P, ϱ k j ω ≠ ⊤)
-    (z : ℝ × ℝ → ℝ) (hz : Measurable z) (u₀ : ℝ → ℕ → I) (hu₀ : Measurable u₀)
+    (z : ℝ × ℝ → ℝ) (hz : Measurable z)
+    (u₀ : ℝ → ℕ → unitInterval) (hu₀ : Measurable u₀)
     (u' : α → ℕ → ℝ → ℝ) (hu' : ∀ k j, Measurable (u' k j)) :
-    IsLimitPolicy α (simLaw P T alg k₀ U Y ϱ z u₀ u') ∧
-      ∀ h : α → ℝ, risk α (simLaw P T alg k₀ U Y ϱ z u₀ u') h =
-        ∫⁻ ω, ENNReal.ofReal ((∏ k, Real.exp (h k * Y ω k 1 - h k ^ 2 / 2)) *
-          loss α h (simRun T alg k₀ U Y ϱ z u₀ u' ω)) ∂P := by
+    Incognita.StochasticBandits.LimitGame.IsLimitPolicy α
+        (Incognita.StochasticBandits.LimitGame.simLaw P T alg k₀ U Y ϱ z u₀ u') ∧
+      ∀ h : α → ℝ,
+        Incognita.StochasticBandits.LimitGame.risk α
+            (Incognita.StochasticBandits.LimitGame.simLaw P T alg k₀ U Y ϱ z u₀ u') h =
+          ∫⁻ ω, ENNReal.ofReal
+            ((∏ k, Real.exp (h k * Y ω k 1 - h k ^ 2 / 2)) *
+              Incognita.StochasticBandits.LimitGame.loss α h
+                (Incognita.StochasticBandits.LimitGame.simRun T alg k₀ U Y ϱ z u₀ u' ω)) ∂P := by
   obtain ⟨π, hπ⟩ := exists_discrete_tendsto_simRun P U Y hM T hT alg k₀ ϱ hϱ0 hϱ_mono hϱ_stop
     hϱ_fin z hz u₀ hu₀ u' hu'
   exact isLimitPolicy_map_of_tendsto_run hM π _ hπ
 
-end Simulated
-
-end Incognita.Exploration.P001
+end Incognita.P001
