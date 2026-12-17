@@ -315,6 +315,8 @@ public import Incognita.P011.MainLower
 public import Incognita.P011.Prefix
 public import Incognita.P011.Thinned
 public import Incognita.P011.TrivialLevel
+public import Incognita.P011.Virtual
+public import Incognita.P011.Window
 public import Incognita.P011.Witnesses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
