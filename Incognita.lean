@@ -322,8 +322,10 @@ public import Incognita.P011.Diagonal
 public import Incognita.P011.Exact
 public import Incognita.P011.HYLevels
 public import Incognita.P011.Infimum
+public import Incognita.P011.Limits
 public import Incognita.P011.MainExists
 public import Incognita.P011.MainLower
+public import Incognita.P011.Postpone
 public import Incognita.P011.Prefix
 public import Incognita.P011.Thinned
 public import Incognita.P011.TrivialLevel
