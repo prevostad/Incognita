@@ -2496,6 +2496,51 @@
     },
     "version": ""
   },
+  "CY80": {
+    "uri": "https://www.numdam.org/item/SPS_1980__14__496_0/",
+    "citation": {
+      "id": "CY80",
+      "type": "article-journal",
+      "title": "Démonstration d'un théorème de F. Knight à l'aide de martingales exponentielles",
+      "author": [
+        {
+          "family": "Cocozza",
+          "given": "C."
+        },
+        {
+          "family": "Yor",
+          "given": "M."
+        }
+      ],
+      "container-title": "Séminaire de probabilités de Strasbourg",
+      "volume": "14",
+      "collection-title": "Lecture Notes in Mathematics",
+      "collection-number": "784",
+      "editor": [
+        {
+          "family": "Azéma",
+          "given": "J."
+        },
+        {
+          "family": "Yor",
+          "given": "M."
+        }
+      ],
+      "publisher": "Springer",
+      "page": "496-499",
+      "DOI": "10.1007/BFb0089511",
+      "URL": "https://www.numdam.org/item/SPS_1980__14__496_0/",
+      "issued": {
+        "date-parts": [
+          [
+            1980
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "Cat12": {
     "uri": "https://doi.org/10.1214/11-AIHP454",
     "citation": {
@@ -5207,6 +5252,44 @@
     "identifiers": {},
     "version": ""
   },
+  "JWW11": {
+    "uri": "https://doi.org/10.1214/10-AAP737",
+    "citation": {
+      "id": "JWW11",
+      "type": "article-journal",
+      "title": "Minimizing the time to a decision",
+      "author": [
+        {
+          "family": "Jacka",
+          "given": "Saul"
+        },
+        {
+          "family": "Warren",
+          "given": "Jon"
+        },
+        {
+          "family": "Windridge",
+          "given": "Peter"
+        }
+      ],
+      "container-title": "The Annals of Applied Probability",
+      "volume": "21",
+      "issue": "5",
+      "page": "1795-1826",
+      "DOI": "10.1214/10-AAP737",
+      "issued": {
+        "date-parts": [
+          [
+            2011
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "0911.5413"
+    },
+    "version": ""
+  },
   "JXSXG21": {
     "uri": "https://proceedings.mlr.press/v139/jin21d.html",
     "citation": {
@@ -6220,6 +6303,35 @@
         "date-parts": [
           [
             1957
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
+  "Kni71": {
+    "uri": "https://doi.org/10.1007/BFb0065888",
+    "citation": {
+      "id": "Kni71",
+      "type": "chapter",
+      "title": "A reduction of continuous square-integrable martingales to Brownian motion",
+      "author": [
+        {
+          "family": "Knight",
+          "given": "Frank B."
+        }
+      ],
+      "container-title": "Martingales",
+      "collection-title": "Lecture Notes in Mathematics",
+      "collection-number": "190",
+      "publisher": "Springer",
+      "page": "19-31",
+      "DOI": "10.1007/BFb0065888",
+      "issued": {
+        "date-parts": [
+          [
+            1971
           ]
         ]
       }
@@ -7498,6 +7610,36 @@
         "date-parts": [
           [
             1987
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
+  "Mey71": {
+    "uri": "https://www.numdam.org/item/SPS_1971__5__191_0/",
+    "citation": {
+      "id": "Mey71",
+      "type": "article-journal",
+      "title": "Démonstration simplifiée d'un théorème de Knight",
+      "author": [
+        {
+          "family": "Meyer",
+          "given": "Paul-André"
+        }
+      ],
+      "container-title": "Séminaire de probabilités de Strasbourg",
+      "volume": "5",
+      "collection-title": "Lecture Notes in Mathematics",
+      "collection-number": "191",
+      "publisher": "Springer",
+      "page": "191-195",
+      "URL": "https://www.numdam.org/item/SPS_1971__5__191_0/",
+      "issued": {
+        "date-parts": [
+          [
+            1971
           ]
         ]
       }

@@ -481,3 +481,68 @@ The session of 2026-12-09 ended with an error after its commit, so the draft was
 - Both builds compile with no error, no undefined reference and no duplicate label (reader 90
   pages, blueprint 92). The changed nodes have no overfull line. `certify.py check` passes.
 - No dead end. `paper.tex` is unchanged in this round.
+
+## 2026-12-16, version 5: another proof of lem:g-step (session of the owner, Claude Opus 5.5)
+
+Task (owner): a proof of `lem:g-step` that does not need the representation of continuous martingales
+as stochastic integrals, so that the paper and the Lean carry the same proof.
+
+- **Idea.** X_k is a Brownian motion read at the own clock tau_k. At the start of a cell one does not
+  know how much Q plays each arm in this cell. Taking a lead of 1/n on every arm solves it: the
+  policy has then already observed what Q sees before the end of its next step.
+- **Invertible clocks.** Adding an independent noise of variance t/n makes the clocks increasing with
+  slopes in [1/n, 1 + 1/n]. This avoids stopping times and generalised inverses.
+- **Sum of the proportions.** With the noise, sum_k theta_k(t) = (1 + K delta) t, so the replay runs at the
+  speed delta' = delta/(1 + K delta) to keep proportions of sum 1. The total delay stays of order K/n.
+- **Step 4.** `lem:g-real` is frozen with a Brownian motion B on the whole space. B is built from X^n divided by
+  sqrt(p). The added noise makes every p positive (p >= delta'), so there is no case p = 0, and `lem:g-real` is used
+  as it stands. A formaliser may
+  prefer the common core of its proof: what it uses is only the conditional law of each cell path.
+- **For the Lean.** Already proved and used here: `likelihood_martingale` (`lem:g-like`(a)),
+  `discrete_cell_law` and `discrete_isLimitPolicy` (`lem:g-disc`), `isClosed_setOf_isLimitPolicy`
+  (`lem:g-compact`).
+- First sketch, dropped: the same policy with Knight's theorem and stopping times of the filtration of Q.
+  The stopping times made the measurability of the history much heavier.
+
+## 2026-12-17, version 5, revision round 1 of #361 (role revise, Claude Opus 5.5)
+
+Reports: referee-scope (major: SC1.1–SC1.7) and referee-proofs (accept: PF1.1, PF1.2, style) on d7b2814. Branch rebased
+on main (cfba1ef, P011 Lean only), no conflict. No statement of `main` changes.
+
+- **SC1.1 (error), fixed.** Sources of the techniques: Knight's theorem credited to Knight (1971), its first simplified proof to
+  Meyer (1971), both "not read" and credited through CY80; CY80 kept for the proof by exponential martingales. Idea of
+  `lem:g-time` cites Kni71. Kni71, Mey71 added to `refs.bib`, `bibliography.json`, `index.md` (Crossref / Numdam records).
+- **SC1.2 (error), fixed.** Read JWW11 (arXiv:0911.5413v3): §1 (strategies = optional increasing paths), Definition 3.3,
+  Appendix A, Lemma A.3 and the sentence after it. Man87 could not be fetched (Project Euclid: empty pages). New item of the
+  sources of the techniques: the approximation is Man87 Theorem 7 as stated in JWW11 Lemma A.3; its part (b), the lead
+  C(t) ⪯ C^ε(t+Mε), is the lead used here; the differences of setting (given independent processes and pathwise
+  approximation there; laws of (X,τ) under martingale constraints, independence from `lem:g-time`, all arms at once with
+  proportions, convergence in law here). We do not claim that the construction is or is not Mandelbaum's: not read.
+  "source not known" removed. JWW11 added to the three files; the `index.md` row of Man87 records the failed fetch.
+- **SC1.3 (unclear), fixed** in `lem:g-time` and `lem:g-step` (nodes changed: their proofs, and the Setting of
+  `lem:g-time`, with the same content): hypothesis displayed (eq:g-expmart); the conditional identity of Step 2 displayed;
+  the bound on A_N displayed; δ, δ' and ρ_n defined apart; the induction q_{j+1}=q_j+δp_j ⇒ τ^n(jδ)=q_j a displayed claim
+  with its three cases; (iii) and the two chains of Step 5 in `align` with a reason on each line; the long paragraphs of
+  Step 1 (now four bullets: the hypotheses of `lem:g-time`) and Step 3 (first claim, second claim in four bullets) split.
+- **SC1.4 (style), fixed.** λ̄, D and w_l inlined (w_l appears only as "(w_{lk})_k"); the Δ_l notation dropped; W → β;
+  D_N → A_N; 𝒦_j → 𝓘_j. A new symbol ε_l (the factor of cell l) and Ŷ^{(j)} (the process restarted at q_j) shorten
+  Steps 2–4; each is used at least three times.
+- **SC1.5 (style), fixed.** Clocks θ_k → C_k; α, β of `lem:g-time` → c_-, c_+; S no longer abbreviates S_j. The levels r_j
+  are kept, with one sentence in the Idea saying that they are levels of the clocks, not the risk (every other single letter
+  is taken in the appendix: a is an allocation, x a path, ℓ the likelihood, ϱ the marks of def:lowsim).
+- **SC1.6 (style), fixed.** CY80: LNM 784, eds. Azéma and Yor, Springer, DOI 10.1007/BFb0089511 (Crossref), in the three
+  files.
+- **SC1.7 (style) and PF1.1 (style), fixed.** New node `lem:g-restart` (an inline step made a lemma): restart at a
+  𝒢-measurable level (a), and scaling by 𝒢-measurable factors (b), for a Brownian motion independent of 𝒢. Used in Steps 3
+  and 4 of `lem:g-step`. Not used in `lem:g-disc` Step 1 or `lem:g-real` Step 1, as PF1.1 suggested: those accepted nodes and
+  their Lean proofs (`discrete_cell_law`, `realize_discrete`) stay unchanged; the new lemma says that its proof is the
+  argument of `lem:g-disc` Step 1. Lemmas named where cited (Lemma g-like(a) "likelihoods", g-UA "usual augmentation").
+  The broken sentence (PF1.1(b)) is rewritten: the time C_k^{-1}(r)∧S_j is 𝓗_{S_j}-measurable, the path (Z_k(u))_{u≤S_j} is
+  an 𝓗_{S_j}-measurable element of C([0,S_j]), evaluation is continuous. No stopping-time theory is needed.
+- **PF1.2 (style), fixed.** Step 1 of `lem:g-time`: finite moment generating functions extend to entire functions; agreeing
+  on R^{K×J} they agree at iξ, so the characteristic functions agree.
+- Checked again after the rewrite: (i) for the lead-to-copy step q_{K-1}+δ𝟙/K = δ𝟙 = q_K; Σ_k p_jk = 1 needs
+  (i+1)δ' ≤ (n−K)δ ≤ 1; (iii) with p_jk ≤ 1; in Step 3 only 𝓘_j ⊂ 𝓗_{S_j} ∨ σ(Ŷ^{S_j}(·∧b)) is needed (the inclusion is
+  stated, not the equality); in Step 5, |τ^n_k(t) − C_k(t)| ≤ 2δ + 2(2K+1)δ = ρ_n.
+- No dead end. Not done: the question of the scope referee to the owner (whether §5.6 should list proof revisions) is
+  the owner's.

@@ -1,4 +1,4 @@
-# Dossier of P001-minimax-constant, version 4
+# Dossier of P001-minimax-constant, version 5
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -248,6 +248,10 @@ would be the hardest to see, most doubtful first.
 2. The identification of the value (appendix "The limit game"): the compactness of $\mathcal W$, the
    continuity of the risk, and the density of batched policies (`lem:g-compact`, `lem:g-cont`,
    `lem:g-dense`, `lem:g-bridge`), which use measurable selections and the Brownian-bridge argument.
+   Since version 5, the step of `lem:g-step` to check first is (iii) of its Step 2,
+   $C_k(S_j)\le q_{jk}$ for all the arms at once (the discrete policy has already observed what the
+   limit policy sees before $S_j$), then the filtration of its Step 4. (The clocks were written
+   $\theta_k$ before revision round 1 of #361.)
    The minimax step (`prop:four`(a)) now uses Sion's theorem as proved in Mathlib
    (`Sion.minimax'`), with the topologies chosen in its proof.
 3. The transfer of the lower bound (`thm:lowEF`): the Skorokhod embedding of each arm's rewards and
@@ -293,6 +297,30 @@ would be the hardest to see, most doubtful first.
   source `Mathlib/Topology/Sion.lean` (Sion's minimax theorem, `Sion.minimax'`), read in the
   repository's `.lake` at the pinned revision.
 
+Version 5, 2026-12-16 (results read as search results, not the papers, except CY80, read in full):
+
+- "Knight 1971 A reduction of continuous square-integrable martingales to Brownian motion": found Cocozza and Yor (1980).
+- "Karatzas Shreve Knight theorem orthogonal continuous local martingales time change independent Brownian
+  motions", and "Knight's theorem orthogonal continuous martingales time change Brownian motions independent of sigma-field,
+  proof by exponential martingales, deterministic grid Riemann sums": statements of Knight's theorem only.
+- "approximate continuous-time bandit allocation strategy by discrete-time batched strategy with delay, replay
+  allocation after initial exploration of each arm, time-changed Brownian motions multiparameter time change density of
+  simple strategies": El Karoui and Karatzas (1994) and a section on batched updates of arXiv:2105.09232; nothing on a lead
+  followed by a replay.
+
+Version 5, revision round 1 of #361 (2026-12-17), after the scope referee's queries (recorded in its report), which found
+Knight (1971), Meyer (1971), Mandelbaum (1987, Theorem 7) and Jacka, Warren and Windridge (2011, Lemma A.3):
+
+- Crossref records of DOI 10.1007/BFb0065888 (Knight 1971, LNM "Martingales", pp. 19–31), 10.1007/BFb0089511 (CY80, LNM,
+  Séminaire de Probabilités XIV), 10.1214/aop/1176991992 (Man87) and 10.1214/10-AAP737 (JWW11); the Numdam record
+  SPS_1971__5__191_0 (Meyer 1971). Knight and Meyer are not read; CY80 credits both.
+- arXiv:0911.5413v3 (JWW11), read: §1 (a strategy is an optional increasing path, (C1)–(C3)), Definition 3.3
+  (ε-strategies, one process at a time), Appendix A from Theorem A.2 on: Lemma A.3, (a) uniform approximation of every
+  strategy by ε-strategies, "exactly Theorem 7 of Mandelbaum [18]", (b) $C(t)\preceq C^\varepsilon(t+M\varepsilon)$, "from
+  the constructive proof of (a)", details omitted.
+- Man87 on Project Euclid (the article page and its PDF link): empty pages, so Theorem 7 and its proof are not read. What
+  the paper takes from Man87 and JWW11, and what differs, is in its section "Sources of the techniques".
+
 ## Reading notes
 
 What was read of each cited source is in `literature/index.md` and `literature/notes/`. Caveats
@@ -316,11 +344,71 @@ that the earlier versions printed in the paper:
   theorem in the form of Mathlib (`Sion.minimax'`, whose statement was read in
   `.lake/packages/mathlib/Mathlib/Topology/Sion.lean`); Sio58 (OCR, Theorem 3.4 and its corollary)
   is cited as the original source of that theorem.
+- Man87 (Theorem 7) is cited through [JWW11, Lemma A.3], which was read; Kni71 and Mey71 through CY80, which was read.
 - Unread works cited only as "see also" for context: Man87, EKNJ87, Kie57, Hal69, Ste56, Obl04, DP16,
   FG21, KW24, KZ21, CB97, Cov66, GPS16, BEZ20, BCZ97, BP13, Rod78. Textbooks used for standard facts:
   EK86, Bil95, Bil99, KS91, RY99, Kal02, Kec95.
 
 ## Changes
+
+**Version 5, revision round 1 of #361 (2026-12-17, role `revise`, Claude Opus 5.5).** Presentation and
+attribution only; no statement of `main` changes, and the mathematics of the proof of `lem:g-step` is the same.
+- `lem:g-time`: the clocks are written $C_k$ (not $\theta_k$, which is the shift of `lem:g-disc` and the natural
+  parameter of §2), the slope constants $c_-\le c_+$ (not $\alpha,\beta$), the compensator $A_N$ (not $D_N$); the
+  exponential martingale of the hypothesis is displayed as (eq:g-expmart). Same hypotheses and conclusion. In the proof: the
+  conditional identity of Step 2 is displayed; the constants $\bar\lambda$, $D$ and the vector $w_l$ are inlined; uniqueness
+  of the law from the moment generating function is argued (analytic continuation to the characteristic function); each line
+  of the telescoped sum of Step 4 has its reason.
+- `lem:g-restart` (new, a lemma that was an inline step): a Brownian motion independent of $\mathcal G$, restarted at a
+  $\mathcal G$-measurable level, is a Brownian motion independent of $\mathcal G$ and of the stopped path; scaled by
+  $\mathcal G$-measurable factors, it is a Brownian motion independent of $\mathcal G$. Proved by freezing, as Step 1 of the
+  proof of `lem:g-disc` (whose text is unchanged; it is not rewritten to use the new lemma, so that the accepted node and
+  its Lean proof stay as they are). Used in Steps 3 and 4 of `lem:g-step`, which cited "as in Step 1 of the proof of
+  Lemma B.9". Uses no node. A new result to freeze.
+- `lem:g-step`: statement unchanged. Proof: the noise is written $\beta$ (not $W$, next to $\mathcal W$), the
+  $\sigma$-algebras $\mathcal I_j$ (not $\mathcal K_j$), and $S$ no longer abbreviates $S_j$; $\delta$, $\delta'$ and
+  $\rho_n$ are defined apart; the hypotheses of `lem:g-time` are checked one by one; the induction
+  $q_{j+1}=q_j+\delta p_j\Rightarrow\tau^n(j\delta)=q_j$ is a displayed claim with its reasons; the chains of (iii) and of
+  (eq:g-delay) are in `align`, a reason on each line; the measurability of $\hat Y_k(r\wedge C_k(S_j))$ is completed (the time
+  $C_k^{-1}(r)\wedge S_j$ is $\mathcal H_{S_j}$-measurable, and evaluation of the stopped path is continuous); the cited
+  lemmas are named. `\uses` gains `lem:g-restart`.
+- Sources of the techniques: Knight (1971) and Meyer (1971) for Knight's theorem; Mandelbaum (1987, Theorem 7) as stated in
+  Jacka, Warren and Windridge (2011, Lemma A.3) for the approximation by discrete strategies with a lead, with the
+  differences of setting. References Kni71, Mey71, JWW11 added; CY80 completed (series, volume, editors, DOI).
+- Text: the dependency table and the author footnote name `lem:g-restart`; the appendix lemmas after `lem:g-time` are
+  numbered one more.
+
+**Version 5 (2026-12-16, owner's decision; proof revision, Claude Opus 5.5 in a session of the owner).**
+This is not an erratum: the proof of `lem:g-step` in version 4 is correct. It rests on the
+representation of a continuous martingale as a stochastic integral, on Itô's isometry and on Doob's
+inequality. The representation theorem is not in the Lean libraries used here, and formalising it is
+a long work for this single use, on which 18 of the 26 statements still open on 2026-12-16 wait. The
+owner prefers that the paper and the Lean carry the same proof, hence a new version rather than another route
+in `formalisation.tex`. AGENTS.md §5.6 lists presentation revisions and errata; a proof replaced by a
+simpler one is neither, and is submitted as the owner's decision. Node by node:
+
+- `lem:g-time` (new): if $\exp(\langle h,Z\rangle-\frac12\sum_kh_k^2\theta_k)$ is a martingale for every $h$
+  and the clocks $\theta_k$ have slopes between two positive constants, the processes
+  $Z_k\circ\theta_k^{-1}$ are independent Brownian motions, and so are their increments after
+  $\theta(s)$, independently of the past at $s$. It is a form of Knight's theorem. The proof is that of
+  Cocozza and Yor (1980), with sums over a deterministic grid in place of stochastic integrals. It uses
+  no other node.
+- `lem:g-step`: **the statement is unchanged**; the proof is new. The policy takes a lead of $1/n$ on every
+  arm, then replays the proportions of the limit policy, which it has already observed. Its Step 4 writes
+  the result in the form required by `lem:g-real`, whose statement and proof are unchanged. Its `\uses`
+  gains `lem:g-time`, `lem:g-like` and `def:risk`.
+- Unchanged, but using `lem:g-step`: `lem:g-dense` and `prop:four`(b). They use its statement only (and, for the last claim of
+  `lem:g-dense`, the last sentence of its proof, which is unchanged).
+- Text: the Role line of `lem:g-like` (one use added); the sentence after `lem:g-UA` no longer lists the martingale representation among the tools;
+  the table of dependencies of the appendix on the limit game; one item added to the sources of the
+  techniques; the version line of the author footnote; the reference `CY80`.
+- Relation to the frozen statements: `Incognita.Statements.P001.discrete_dense` (`lem:g-step`) and
+  `Incognita.Statements.P001.realize_discrete` (`lem:g-real`) are unchanged. `lem:g-time` is a new result to
+  freeze.
+- Verification: a first version of the argument (a note in French, outside the repository) was checked
+  step by step by an independent AI agent, which found no error, tested the cells numerically and simulated
+  the law of `lem:g-time`. A second independent agent checked the text of this version: no error; its remarks
+  (among them, that the proportions $p_{jk}$ are always positive, which removed a case of Step 4) are included.
 
 **Version 4 (2026-12-09, erratum E2, found by `formalize-statements`; role `revise`, Claude Opus
 5.5).** E2 was a proof gap. `lem:K2-conv` was stated for every $S\in(0,\frac14]$, but its
