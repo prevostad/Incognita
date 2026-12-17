@@ -79,6 +79,7 @@ public import Statements.P001.bayesRisk_semicontinuous
 public import Statements.P001.bounds
 public import Statements.P001.bounds_gaussian
 public import Statements.P001.bridge_batched
+public import Statements.P001.clock_brownian
 public import Statements.P001.discrete_cell_law
 public import Statements.P001.discrete_dense
 public import Statements.P001.discrete_isLimitPolicy
@@ -111,6 +112,8 @@ public import Statements.P001.local_gaussian_lower_batched
 public import Statements.P001.local_gaussian_tendsto
 public import Statements.P001.lower_bound
 public import Statements.P001.realize_discrete
+public import Statements.P001.restart_level
+public import Statements.P001.restart_scaling
 public import Statements.P001.risk_continuous_affine
 public import Statements.P001.screenCore_upper
 public import Statements.P001.screen_cost

@@ -1,0 +1,5 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P001.restart_level
+sha256 e0d8b6f40e4f9fcb0c25f6161d669395db18351c292de9cd26e2a244da16f97f
+constant theorem Incognita.Statements.P001.restart_level

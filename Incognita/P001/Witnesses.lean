@@ -23,6 +23,8 @@ public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.Probability.Moments.SubGaussian
 public import Mathlib.Probability.Process.Stopping
+public import TauCeti.Probability.BrownianMotion.ExponentialMartingale
+public import TauCeti.Probability.BrownianMotion.WienerMeasure
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P001
 
@@ -1164,5 +1166,96 @@ lemma screenCore_upper_satisfiable :
   ⟨inferInstance, ⟨Fintype.equivFin Bool⟩, one_pos, one_pos, le_rfl, one_pos, le_rfl⟩
 
 end Screening
+
+section Restart
+
+/-! ### Witnesses of `lem:g-time` and `lem:g-restart`
+
+Each witness has one arm (`α = Unit`) and lives on Wiener measure (Tau Ceti's
+`TauCeti.wienerMeasure` on `C(ℝ≥0, ℝ)`, under which the coordinate process `ω ↦ ω t` is a Brownian
+motion: `TauCeti.isPreBrownianReal_eval_wienerMeasure`).
+
+For `lem:g-restart`: `Y t ω = ω t`, the trivial σ-algebra `𝒢 = ⊥` (independent of everything),
+the level `b = 0` and the proportion `c = 1`.
+
+For `lem:g-time`: the Brownian motion `W t ω = ω t - ω 0` (`0` at time `0` for every `ω`) with its
+natural filtration (`IsPreBrownianReal.isFilteredPreBrownianReal_natural`), `Z = W`, the clock
+`C t = t`, the slopes `c₋ = c₊ = 1` and `Ŷ x = W x⁺`. With one arm, `(eq:g-expmart)` for `h` is
+the exponential martingale `exp(h W_t - h² t / 2)` of `W`
+(`IsFilteredPreBrownianReal.martingale_exponentialMartingale` with `θ = h ()`). -/
+
+/-- `restart_level`: one arm, `Y` the coordinate process of Wiener measure, `𝒢 = ⊥`, `b = 0`. -/
+lemma restart_level_satisfiable :
+    (⊥ : MeasurableSpace C(ℝ≥0, ℝ)) ≤ (inferInstance : MeasurableSpace C(ℝ≥0, ℝ)) ∧
+    (∀ t, Measurable fun (ω : C(ℝ≥0, ℝ)) (_ : Unit) ↦ ω t) ∧
+    (∀ ω : C(ℝ≥0, ℝ), Continuous fun t (_ : Unit) ↦ ω t) ∧
+    (∀ _ : Unit, IsPreBrownianReal (fun t (ω : C(ℝ≥0, ℝ)) ↦ ω t) TauCeti.wienerMeasure) ∧
+    iIndepFun (fun (_ : Unit) (ω : C(ℝ≥0, ℝ)) (t : ℝ≥0) ↦ ω t) TauCeti.wienerMeasure ∧
+    Indep (MeasurableSpace.comap (fun (ω : C(ℝ≥0, ℝ)) (t : ℝ≥0) (_ : Unit) ↦ ω t) inferInstance)
+      ⊥ TauCeti.wienerMeasure ∧
+    @Measurable C(ℝ≥0, ℝ) (Unit → ℝ≥0) ⊥ _ (fun _ _ ↦ 0) :=
+  ⟨bot_le, fun t ↦ Measurable.of_eval fun _ ↦ (continuous_eval_const t).measurable,
+    fun ω ↦ continuous_pi fun _ ↦ ω.continuous,
+    fun _ ↦ TauCeti.isPreBrownianReal_eval_wienerMeasure, iIndepFun.of_subsingleton,
+    indep_bot_right _, @measurable_const _ _ _ ⊥ _⟩
+
+/-- `restart_scaling`: one arm, `Y` the coordinate process of Wiener measure, `𝒢 = ⊥`,
+`c = 1`. -/
+lemma restart_scaling_satisfiable :
+    (⊥ : MeasurableSpace C(ℝ≥0, ℝ)) ≤ (inferInstance : MeasurableSpace C(ℝ≥0, ℝ)) ∧
+    (∀ t, Measurable fun (ω : C(ℝ≥0, ℝ)) (_ : Unit) ↦ ω t) ∧
+    (∀ ω : C(ℝ≥0, ℝ), Continuous fun t (_ : Unit) ↦ ω t) ∧
+    (∀ _ : Unit, IsPreBrownianReal (fun t (ω : C(ℝ≥0, ℝ)) ↦ ω t) TauCeti.wienerMeasure) ∧
+    iIndepFun (fun (_ : Unit) (ω : C(ℝ≥0, ℝ)) (t : ℝ≥0) ↦ ω t) TauCeti.wienerMeasure ∧
+    Indep (MeasurableSpace.comap (fun (ω : C(ℝ≥0, ℝ)) (t : ℝ≥0) (_ : Unit) ↦ ω t) inferInstance)
+      ⊥ TauCeti.wienerMeasure ∧
+    @Measurable C(ℝ≥0, ℝ) (Unit → ℝ≥0) ⊥ _ (fun _ _ ↦ 1) ∧
+    ∀ (_ : C(ℝ≥0, ℝ)) (_ : Unit), (0 : ℝ≥0) < 1 :=
+  let h := restart_level_satisfiable
+  ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1, @measurable_const _ _ _ ⊥ _,
+    fun _ _ ↦ one_pos⟩
+
+/-- `clock_brownian`: one arm, the Brownian motion `W t ω = ω t - ω 0` of Wiener measure with its
+natural filtration `H`, `Z = W`, the clock `C t = t`, `c₋ = c₊ = 1`, `Ŷ x = W x⁺`. -/
+lemma clock_brownian_satisfiable :
+    let W : ℝ≥0 → C(ℝ≥0, ℝ) → ℝ := fun t ω ↦ ω t - ω 0
+    ∃ H : Filtration ℝ≥0 (inferInstance : MeasurableSpace C(ℝ≥0, ℝ)),
+      let Z : ℝ≥0 → C(ℝ≥0, ℝ) → Unit → ℝ := fun t ω _ ↦ W t ω
+      let C : ℝ≥0 → C(ℝ≥0, ℝ) → Unit → ℝ := fun t _ _ ↦ t
+      let Yhat : ℝ → C(ℝ≥0, ℝ) → Unit → ℝ := fun x ω _ ↦ W x.toNNReal ω
+      Adapted H Z ∧ Adapted H C ∧ (∀ ω, Continuous fun t ↦ Z t ω) ∧
+      (∀ ω, Continuous fun t ↦ C t ω) ∧ (∀ ω, Z 0 ω = 0) ∧ (∀ ω, C 0 ω = 0) ∧
+      (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧
+      (∀ ω k (u t : ℝ≥0), u ≤ t →
+        1 * ((t : ℝ) - u) ≤ C t ω k - C u ω k ∧ C t ω k - C u ω k ≤ 1 * ((t : ℝ) - u)) ∧
+      (∀ h : Unit → ℝ, Martingale
+        (fun t ω ↦ Real.exp (∑ k, h k * Z t ω k - 1 / 2 * ∑ k, h k ^ 2 * C t ω k)) H
+          TauCeti.wienerMeasure) ∧
+      ∀ t ω k, Yhat (C t ω k) ω k = Z t ω k := by
+  intro W
+  have hmeas : ∀ t, StronglyMeasurable (W t) := fun t ↦
+    ((continuous_eval_const t).sub (continuous_eval_const 0)).stronglyMeasurable
+  have hB : IsPreBrownianReal W TauCeti.wienerMeasure :=
+    TauCeti.isPreBrownianReal_eval_wienerMeasure.congr fun _ ↦
+      TauCeti.ae_eval_zero_wienerMeasure.mono fun ω h ↦ by simp [W, h]
+  have hW := hB.isFilteredPreBrownianReal_natural hmeas
+  refine ⟨Filtration.natural W hmeas, ?_⟩
+  intro Z C Yhat
+  refine ⟨fun t ↦ (Measurable.of_eval fun _ ↦ measurable_id).comp (hW.adapted t),
+    fun _ ↦ measurable_const,
+    fun ω ↦ continuous_pi fun _ ↦ ω.continuous.sub continuous_const,
+    fun _ ↦ continuous_pi fun _ ↦ NNReal.continuous_coe, fun _ ↦ funext fun _ ↦ sub_self _,
+    fun _ ↦ funext fun _ ↦ NNReal.coe_zero, one_pos, le_rfl, fun _ _ _ _ _ ↦ by simp [C],
+    fun h ↦ ?_, fun t ω k ↦ by simp [Yhat, C, Z]⟩
+  have heq : (fun t ω ↦ Real.exp (∑ k, h k * Z t ω k - 1 / 2 * ∑ k, h k ^ 2 * C t ω k)) =
+      TauCeti.Probability.exponentialMartingale (h ()) W := by
+    funext t ω
+    simp only [Z, C, Fintype.univ_unit, Finset.sum_singleton,
+      TauCeti.Probability.exponentialMartingale_def]
+    ring_nf
+  rw [heq]
+  exact hW.martingale_exponentialMartingale (h ())
+
+end Restart
 
 end Incognita.P001
