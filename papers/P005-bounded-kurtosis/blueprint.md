@@ -30,7 +30,7 @@ the reason of the order).
 | prop:dual | frozen | Incognita.Statements.P005.kinf_eq_normalised | (i), the formulas: $\mathcal K=\mathcal K^{\ge}$ and the two infima over $(c,s)$; proof `Incognita.P005.kinf_eq_normalised` (`Incognita/P005/Strict.lean`), from `lem:strict`(a) and `lem:repr` |
 | prop:dual | frozen | Incognita.Statements.P005.kinf_mono_rightContinuous | (i), non-decreasing and right-continuous in $\mu$; proof `Incognita.P005.kinf_mono_rightContinuous` (`Incognita/P005/Strict.lean`), from `lem:strict`(a) |
 | prop:dual | frozen | Incognita.Statements.P005.normalised_class | (ii) |
-| prop:dual | frozen | Incognita.Statements.P005.dual_set | (iii) |
+| prop:dual | frozen | Incognita.Statements.P005.dual_set | (iii); proof `Incognita.P005.dual_set` (`Incognita/P005/DualSet.lean`), items (a)–(b) of `lem:lambda` |
 | prop:dual | frozen | Incognita.Statements.P005.normalisedKinf_dual | (iv), both cases |
 | prop:dual | frozen | Incognita.Statements.P005.kinf_dual | (v), (`eq:dual`) |
 | prop:dual | frozen | Incognita.Statements.P005.normalisedKinf_finite_support | (vi) |
@@ -44,8 +44,8 @@ the reason of the order).
 | cor:largegap | frozen | Incognita.Statements.P005.kinf_large_gap |  |
 | lem:index | frozen | Incognita.Statements.P005.kinf_empirical_usc | (i), the empirical $\mathcal K$ is upper semicontinuous, hence Borel |
 | lem:index | frozen | Incognita.Statements.P005.klucbKurt_wellDefined | (i), the index is Borel in the history, and some learner has `IsKLUCBKurt κ alg` (the paper's "a well-defined algorithm") |
-| lem:index | frozen | Incognita.Statements.P005.klucbKurtIndex_eq_top | (ii) |
-| lem:index | frozen | Incognita.Statements.P005.klucbKurtIndex_const_rewards | (iii) |
+| lem:index | frozen | Incognita.Statements.P005.klucbKurtIndex_eq_top | (ii); proof `Incognita.P005.klucbKurtIndex_eq_top` (`Incognita/P005/Index.lean`), from `kinf_le_kinfInfty` (the empirical law has a finite fourth moment) |
+| lem:index | frozen | Incognita.Statements.P005.klucbKurtIndex_const_rewards | (iii); proof `Incognita.P005.klucbKurtIndex_const_rewards` (`Incognita/P005/Index.lean`), the empirical law is `δ_y` and `kinf_dirac` |
 | thm:main | frozen | (fourth statements pull request) | items (i)–(ii) |
 | cor:exact | frozen | (fourth statements pull request) | items (i)–(iv) |
 | thm:deviation | frozen | Incognita.Statements.P005.kinf_upper_deviation | (i), with its consequence at a fixed $n$ |
@@ -64,8 +64,8 @@ the reason of the order).
 | lem:strict | frozen | Incognita.Statements.P005.kinf_eq_kinf_ge | (a); proof `Incognita.P005.kinf_eq_kinf_ge` (`Incognita/P005/Strict.lean`); Steps 1 and 3 are `exists_kurtosis_lt` and `exists_mean_gt` (each at a cost $\varepsilon$ in KL), the limits $\eta,\eta'\to0$ are `ENNReal.le_of_forall_pos_le_add` |
 | lem:strict | frozen | Incognita.Statements.P005.kinf_strict_class | (b); proof `Incognita.P005.kinf_strict_class` (`Incognita/P005/Strict.lean`) |
 | lem:lsc | frozen | Incognita.Statements.P005.normalisedKinf_lsc | |
-| lem:lambda | frozen | Incognita.Statements.P005.dual_set_structure | (a)–(d), one conjunct each |
-| lem:weak | frozen | Incognita.Statements.P005.weak_duality | |
+| lem:lambda | frozen | Incognita.Statements.P005.dual_set_structure | (a)–(d), one conjunct each; proof `Incognita.P005.dual_set_structure` (`Incognita/P005/DualSet.lean`); the positivity of `L` and the interior from the explicit bound `min ((1 - λ₂ b)/(2κ + 1)) (λ₂/4) ≤ L(λ₂)` (`min_le_kurtDualHalfWidth`), (c) from `(1 + δ) λ ∈ Λ` |
+| lem:weak | frozen | Incognita.Statements.P005.weak_duality | proof `Incognita.P005.weak_duality` (`Incognita/P005/WeakDuality.lean`), by TauCeti's variational formula of `klDiv` (truncations of `(log h_λ)⁺` and monotone convergence for the positive part) instead of `dR/dQ` and Jensen |
 | lem:finite | frozen | Incognita.Statements.P005.finite_duality | |
 | lem:alllaws | frozen | Incognita.Statements.P005.duality_all_laws | |
 | lem:mixkl | frozen | Incognita.Statements.P005.klDiv_mixture_le | proof `Incognita.P005.klDiv_mixture_le` (`Incognita/P005/NormalisedClass.lean`), from `Incognita.klDiv_le_add_ofReal_neg_log_of_smul_le` |

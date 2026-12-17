@@ -246,6 +246,8 @@ public import Incognita.P004.TimeUniform
 public import Incognita.P004.Tools
 public import Incognita.P004.UpperBound
 public import Incognita.P004.Witnesses
+public import Incognita.P005.DualSet
+public import Incognita.P005.Index
 public import Incognita.P005.KinfInftyBounds
 public import Incognita.P005.LargestAtom
 public import Incognita.P005.Mixture
@@ -253,6 +255,7 @@ public import Incognita.P005.NormalisedClass
 public import Incognita.P005.Strict
 public import Incognita.P005.Tail
 public import Incognita.P005.ValueAtInfinity
+public import Incognita.P005.WeakDuality
 public import Incognita.P005.Witnesses
 public import Incognita.P006.Counts
 public import Incognita.P006.ExampleLearners
