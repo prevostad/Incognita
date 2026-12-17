@@ -27,8 +27,8 @@ the reason of the order).
 | def:algorithm | definition | Incognita.StochasticBandits.IsKLUCBKurt, Incognita.StochasticBandits.klucbKurtIndex, Incognita.StochasticBandits.klucbKurtThreshold | new (`Incognita/StochasticBandits/KLUCBKurt.lean`); "KL-UCB-Kurt with any order of the first pulls and any tie rule" is `IsKLUCBKurt κ alg` |
 | (prop:dual(iv)) | definition | Incognita.StochasticBandits.kurtDualObjective | new (`KurtosisDual.lean`): $\mathbb E_R\log h_\lambda(Y)\in[-\infty,\infty)$, in `EReal`; it is the paper's notation, not a node |
 | cite:LS-16.2 | cited | (not frozen) | LMLExplore has the consistent form (`eventually_mul_log_le_integral_pullCount_of_isConsistent`, `eventually_mul_log_le_integral_regret_of_isConsistent`) |
-| prop:dual | frozen | Incognita.Statements.P005.kinf_eq_normalised | (i), the formulas: $\mathcal K=\mathcal K^{\ge}$ and the two infima over $(c,s)$ |
-| prop:dual | frozen | Incognita.Statements.P005.kinf_mono_rightContinuous | (i), non-decreasing and right-continuous in $\mu$ |
+| prop:dual | frozen | Incognita.Statements.P005.kinf_eq_normalised | (i), the formulas: $\mathcal K=\mathcal K^{\ge}$ and the two infima over $(c,s)$; proof `Incognita.P005.kinf_eq_normalised` (`Incognita/P005/Strict.lean`), from `lem:strict`(a) and `lem:repr` |
+| prop:dual | frozen | Incognita.Statements.P005.kinf_mono_rightContinuous | (i), non-decreasing and right-continuous in $\mu$; proof `Incognita.P005.kinf_mono_rightContinuous` (`Incognita/P005/Strict.lean`), from `lem:strict`(a) |
 | prop:dual | frozen | Incognita.Statements.P005.normalised_class | (ii) |
 | prop:dual | frozen | Incognita.Statements.P005.dual_set | (iii) |
 | prop:dual | frozen | Incognita.Statements.P005.normalisedKinf_dual | (iv), both cases |
@@ -56,23 +56,23 @@ the reason of the order).
 | cite:L17-thm9 | cited | (not frozen) | compared with, not used |
 | cite:AJK21-cor2 | cited | (not frozen) | compared with, not used |
 | cite:PA26-thm3.1 | cited | (not frozen) | compared with, not used |
-| lem:G | frozen | Incognita.Statements.P005.normalised_moments | (a) |
-| lem:G | frozen | Incognita.Statements.P005.kurtosisLaws_iff_normalised | (b) |
+| lem:G | frozen | Incognita.Statements.P005.normalised_moments | (a); proof `Incognita.P005.normalised_moments` (`Incognita/P005/NormalisedClass.lean`), Jensen's step by P007's `kurtosis_ge_one` |
+| lem:G | frozen | Incognita.Statements.P005.kurtosisLaws_iff_normalised | (b); proof `Incognita.P005.kurtosisLaws_iff_normalised` (`Incognita/P005/NormalisedClass.lean`) |
 | lem:G | frozen | Incognita.Statements.P005.normalised_convex_compact | (c) |
-| lem:G | frozen | Incognita.Statements.P005.kinf_affine | (d) |
-| lem:repr | frozen | Incognita.Statements.P005.kinf_repr | |
-| lem:strict | frozen | Incognita.Statements.P005.kinf_eq_kinf_ge | (a) |
-| lem:strict | frozen | Incognita.Statements.P005.kinf_strict_class | (b) |
+| lem:G | frozen | Incognita.Statements.P005.kinf_affine | (d); proof `Incognita.P005.kinf_affine` (`Incognita/P005/NormalisedClass.lean`), from P007's `kurtosis_affine` |
+| lem:repr | frozen | Incognita.Statements.P005.kinf_repr | proof `Incognita.P005.kinf_repr` (`Incognita/P005/NormalisedClass.lean`); both identities from `iInf_klDiv_mean_mem_eq` (a set `C` of admissible means) |
+| lem:strict | frozen | Incognita.Statements.P005.kinf_eq_kinf_ge | (a); proof `Incognita.P005.kinf_eq_kinf_ge` (`Incognita/P005/Strict.lean`); Steps 1 and 3 are `exists_kurtosis_lt` and `exists_mean_gt` (each at a cost $\varepsilon$ in KL), the limits $\eta,\eta'\to0$ are `ENNReal.le_of_forall_pos_le_add` |
+| lem:strict | frozen | Incognita.Statements.P005.kinf_strict_class | (b); proof `Incognita.P005.kinf_strict_class` (`Incognita/P005/Strict.lean`) |
 | lem:lsc | frozen | Incognita.Statements.P005.normalisedKinf_lsc | |
 | lem:lambda | frozen | Incognita.Statements.P005.dual_set_structure | (a)–(d), one conjunct each |
 | lem:weak | frozen | Incognita.Statements.P005.weak_duality | |
 | lem:finite | frozen | Incognita.Statements.P005.finite_duality | |
 | lem:alllaws | frozen | Incognita.Statements.P005.duality_all_laws | |
-| lem:mixkl | frozen | Incognita.Statements.P005.klDiv_mixture_le | |
+| lem:mixkl | frozen | Incognita.Statements.P005.klDiv_mixture_le | proof `Incognita.P005.klDiv_mixture_le` (`Incognita/P005/NormalisedClass.lean`), from `Incognita.klDiv_le_add_ofReal_neg_log_of_smul_le` |
 | lem:atom | frozen | Incognita.Statements.P005.atom_le | proof `Incognita.P005.atom_le` (`Incognita/P005/LargestAtom.lean`), from `measure_singleton_le_kurtLargestAtom` and `twoPoint_kurtLargestAtom` |
 | lem:mixture | frozen | Incognita.Statements.P005.kinf_le_far_atom | same claim as `prop:kinfty`(ii); proof `Incognita.P005.kinf_le_far_atom` (`Incognita/P005/Mixture.lean`) |
 | lem:expansion | frozen | Incognita.Statements.P005.kinfInfty_expansion | same claims as `prop:kinfty`(iv); proof `Incognita.P005.kinfInfty_expansion` (`Incognita/P005/KinfInftyBounds.lean`) |
-| lem:tail | frozen | Incognita.Statements.P005.normalisedKinf_tail | |
+| lem:tail | frozen | Incognita.Statements.P005.normalisedKinf_tail | proof `Incognita.P005.normalisedKinf_tail` (`Incognita/P005/Tail.lean`), the bound on `kl` by P008's `kl_ber_lower_bound` |
 | lem:decomp | frozen | (fourth statements pull request) | |
 | lem:termA | frozen | (fourth statements pull request) | |
 | lem:termB | frozen | (fourth statements pull request) | |
