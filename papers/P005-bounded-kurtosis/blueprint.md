@@ -29,7 +29,7 @@ the reason of the order).
 | cite:LS-16.2 | cited | (not frozen) | LMLExplore has the consistent form (`eventually_mul_log_le_integral_pullCount_of_isConsistent`, `eventually_mul_log_le_integral_regret_of_isConsistent`) |
 | prop:dual | frozen | Incognita.Statements.P005.kinf_eq_normalised | (i), the formulas: $\mathcal K=\mathcal K^{\ge}$ and the two infima over $(c,s)$; proof `Incognita.P005.kinf_eq_normalised` (`Incognita/P005/Strict.lean`), from `lem:strict`(a) and `lem:repr` |
 | prop:dual | frozen | Incognita.Statements.P005.kinf_mono_rightContinuous | (i), non-decreasing and right-continuous in $\mu$; proof `Incognita.P005.kinf_mono_rightContinuous` (`Incognita/P005/Strict.lean`), from `lem:strict`(a) |
-| prop:dual | frozen | Incognita.Statements.P005.normalised_class | (ii) |
+| prop:dual | frozen | Incognita.Statements.P005.normalised_class | (ii); proof `Incognita.P005.normalised_class` (`Incognita/P005/NormalisedCompact.lean`), from `lem:G`(a), (c) and `lem:lsc` |
 | prop:dual | frozen | Incognita.Statements.P005.dual_set | (iii); proof `Incognita.P005.dual_set` (`Incognita/P005/DualSet.lean`), items (a)–(b) of `lem:lambda` |
 | prop:dual | frozen | Incognita.Statements.P005.normalisedKinf_dual | (iv), both cases |
 | prop:dual | frozen | Incognita.Statements.P005.kinf_dual | (v), (`eq:dual`) |
@@ -58,12 +58,12 @@ the reason of the order).
 | cite:PA26-thm3.1 | cited | (not frozen) | compared with, not used |
 | lem:G | frozen | Incognita.Statements.P005.normalised_moments | (a); proof `Incognita.P005.normalised_moments` (`Incognita/P005/NormalisedClass.lean`), Jensen's step by P007's `kurtosis_ge_one` |
 | lem:G | frozen | Incognita.Statements.P005.kurtosisLaws_iff_normalised | (b); proof `Incognita.P005.kurtosisLaws_iff_normalised` (`Incognita/P005/NormalisedClass.lean`) |
-| lem:G | frozen | Incognita.Statements.P005.normalised_convex_compact | (c) |
+| lem:G | frozen | Incognita.Statements.P005.normalised_convex_compact | (c); proof `Incognita.P005.normalised_convex_compact` (`Incognita/P005/NormalisedCompact.lean`), Prokhorov's theorem (Mathlib's `isCompact_closure_of_isTightMeasureSet`); closedness through the bounded continuous truncations `min (φ_κ + κ(κ - 1)) n` (monotone convergence) and the clippings `max (-N) (min y N)` (`|y - clip_N y| ≤ y⁴/N³`) instead of the uniform integrability of `y` |
 | lem:G | frozen | Incognita.Statements.P005.kinf_affine | (d); proof `Incognita.P005.kinf_affine` (`Incognita/P005/NormalisedClass.lean`), from P007's `kurtosis_affine` |
 | lem:repr | frozen | Incognita.Statements.P005.kinf_repr | proof `Incognita.P005.kinf_repr` (`Incognita/P005/NormalisedClass.lean`); both identities from `iInf_klDiv_mean_mem_eq` (a set `C` of admissible means) |
 | lem:strict | frozen | Incognita.Statements.P005.kinf_eq_kinf_ge | (a); proof `Incognita.P005.kinf_eq_kinf_ge` (`Incognita/P005/Strict.lean`); Steps 1 and 3 are `exists_kurtosis_lt` and `exists_mean_gt` (each at a cost $\varepsilon$ in KL), the limits $\eta,\eta'\to0$ are `ENNReal.le_of_forall_pos_le_add` |
 | lem:strict | frozen | Incognita.Statements.P005.kinf_strict_class | (b); proof `Incognita.P005.kinf_strict_class` (`Incognita/P005/Strict.lean`) |
-| lem:lsc | frozen | Incognita.Statements.P005.normalisedKinf_lsc | |
+| lem:lsc | frozen | Incognita.Statements.P005.normalisedKinf_lsc | proof `Incognita.P005.normalisedKinf_lsc` (`Incognita/P005/NormalisedCompact.lean`), TauCeti's `lowerSemicontinuous_klDiv_probabilityMeasure` (Donsker–Varadhan) and the tube lemma over the compact `𝒢` instead of subsequences; the attainment holds for every law (`exists_klDiv_eq_normalisedKinf`, no use of `𝒦_𝒢(R) < ∞`) |
 | lem:lambda | frozen | Incognita.Statements.P005.dual_set_structure | (a)–(d), one conjunct each; proof `Incognita.P005.dual_set_structure` (`Incognita/P005/DualSet.lean`); the positivity of `L` and the interior from the explicit bound `min ((1 - λ₂ b)/(2κ + 1)) (λ₂/4) ≤ L(λ₂)` (`min_le_kurtDualHalfWidth`), (c) from `(1 + δ) λ ∈ Λ` |
 | lem:weak | frozen | Incognita.Statements.P005.weak_duality | proof `Incognita.P005.weak_duality` (`Incognita/P005/WeakDuality.lean`), by TauCeti's variational formula of `klDiv` (truncations of `(log h_λ)⁺` and monotone convergence for the positive part) instead of `dR/dQ` and Jensen |
 | lem:finite | frozen | Incognita.Statements.P005.finite_duality | |
