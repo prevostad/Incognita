@@ -74,7 +74,8 @@
   contributed no result, and refereed by two AI agents. Version~2 (2026-12-01) corrects the attribution of version~1
   (2026-11-14), which named the owner as its author; the text and the mathematics are unchanged. Version~3 (2026-12-04) states the
   two-armed bounds that rest on floating-point computations as numerical evidence (remarks) rather than as propositions. Version~4
-  (2026-12-09) adds the time $4S$ to the grid of the batched test-then-commit policy, so that its convergence lemma holds for every clock limit $S$.}}
+  (2026-12-09) adds the time $4S$ to the grid of the batched test-then-commit policy, so that its convergence lemma holds for every clock limit $S$. Version~5
+  (2026-12-16) gives a more elementary proof of the density of discrete policies (Lemma~\ref{lem:g-step}), through the new Lemmas~\ref{lem:g-time} and~\ref{lem:g-restart}; no existing statement changes.}}
 \date{2026-11-14}
 
 \begin{document}
@@ -790,7 +791,8 @@ Lem.~\ref{lem:g-like} $\to$ Lem.~\ref{lem:g-compact}, \ref{lem:g-cont} $\to$ Lem
 Lem.~\ref{lem:g-compact} $\to$ Lem.~\ref{lem:g-disc} $\to$ Lem.~\ref{lem:embed};\quad
 Lem.~\ref{lem:g-disc} $\to$ Lem.~\ref{lem:g-bridge};\\[1mm]
 Lem.~\ref{lem:g-disc} $\to$ Lem.~\ref{lem:g-real} $\to$ Lem.~\ref{lem:g-step} $\to$ Lem.~\ref{lem:g-dense} $\to$ Cor.~\ref{cor:g-cont};\\[1mm]
-Lem.~\ref{lem:g-min}, \ref{lem:g-step}, \ref{lem:g-bridge} $\to$ Prop.~\ref{prop:four}(b);\quad
+Lem.~\ref{lem:g-like}, \ref{lem:g-time}, \ref{lem:g-restart} $\to$ Lem.~\ref{lem:g-step};\quad
+Lem.~\ref{lem:g-min}, \ref{lem:g-step}, \ref{lem:g-bridge} $\to$ Prop.~\ref{prop:four}(b);\\[1mm]
 Lem.~\ref{lem:g-like}, \ref{lem:g-compact} $\to$ Lem.~\ref{lem:g-act} $\to$ Lem.~\ref{lem:g-avg} $\to$ Prop.~\ref{prop:four}(c).
 \end{tabular}
 \end{center}
@@ -824,7 +826,7 @@ $(\mathcal F^Q_t,Q)$-martingale.
 ``If'' is the tower property. ``Only if'': for $s<t$ and $A\in\bigcap_{v>s}\mathcal F_v$, $\E_Q[(M_t-M_{s+1/n})\1_A]=0$ for $n$ large;
 $M_{s+1/n}=\E_Q[M_t\mid\mathcal F_{s+1/n}]$ is uniformly integrable and tends to $M_s$ pointwise, hence in $L^1$; and null sets do not matter.
 \end{proof}
-\noindent All the stochastic calculus below (brackets, Burkholder--Davis--Gundy, Novikov, Girsanov, martingale representation) is done on $(\Om,(\mathcal F^Q_t),Q)$.
+\noindent All the stochastic calculus below (brackets, Burkholder--Davis--Gundy, Novikov, Girsanov) is done on $(\Om,(\mathcal F^Q_t),Q)$.
 
 \begin{lemma}[(V): Vitali under weak convergence]\label{lem:g-V}
 \uses{def:alloc}
@@ -873,7 +875,8 @@ Proposition~\ref{prop:four}(b) hold for discrete policies as well).
 
 \begin{lemma}[likelihoods]\label{lem:g-like}
 \uses{def:alloc, def:risk}
-\textit{Role.} Finiteness and uniform integrability of the risk (Lemma~\ref{lem:g-cont}); change of instance (Lemma~\ref{lem:g-act}).
+\textit{Role.} Finiteness and uniform integrability of the risk (Lemma~\ref{lem:g-cont}); change of instance (Lemma~\ref{lem:g-act});
+exponential martingales in the proof of Lemma~\ref{lem:g-step}.
 
 \noindent\textit{Setting.} $Q\in\Wc$, $h\in\R^K$, $p\ge1$.
 
@@ -1173,6 +1176,151 @@ $H_{i+1}$ and $H'_{i+1}$ are the same function of (previous history, proportions
 function of $H_m$ and $H'_m$, so $\gQp\pi=\mathrm{Law}_{\tilde\P}(X,\tau)$.
 \end{proof}
 
+\begin{lemma}[arms read at their own clocks are independent Brownian motions]\label{lem:g-time}
+\textit{Role.} Writes a limit policy as independent Brownian motions read at the own times of the arms, and gives their law after any fixed time; used in
+Lemma~\ref{lem:g-step}.
+
+\noindent\textit{Setting.} A probability space with a filtration $(\mathcal H_t)_{t\ge0}$ (no completeness or right-continuity is needed) carries adapted
+continuous processes $Z=(Z_k)_{k\in[K]}$ and $C=(C_k)_{k\in[K]}$ (the \emph{clocks}) with $Z(0)=C(0)=0$. There are constants $0<c_-\le c_+$ such that
+\begin{equation}\label{eq:g-slopes}
+c_-(t-u)\le C_k(t)-C_k(u)\le c_+(t-u)\qquad\text{for all }k\in[K]\text{ and }0\le u\le t,
+\end{equation}
+and, for every $h\in\R^K$,
+\begin{equation}\label{eq:g-expmart}
+\mathcal E_h(t):=\exp\Big(\sum_kh_kZ_k(t)-\frac12\sum_kh_k^2C_k(t)\Big),\quad t\ge0,\qquad\text{is an }(\mathcal H_t)\text{-martingale.}
+\end{equation}
+By \eqref{eq:g-slopes}, $C_k$ is an increasing bijection of $[0,\infty)$; let $\hat Y_k:=Z_k\circ C_k^{-1}$.
+
+\noindent Then, for every $s\ge0$, the processes
+\[
+\hat Y^s_k(r):=\hat Y_k\big(C_k(s)+r\big)-\hat Y_k\big(C_k(s)\big),\qquad r\ge0,\ k\in[K],
+\]
+are $K$ independent standard Brownian motions, and they are independent of $\mathcal H_s$. In particular ($s=0$) $\hat Y_1,\dots,\hat Y_K$ are independent standard
+Brownian motions.
+\end{lemma}
+\begin{proof}
+\textit{Idea.} On a deterministic grid of times, test $Z$ against weights known at the start of each cell. The exponential martingales give an expectation equal to
+$1$ exactly. When the grid is refined, the weights select the increments of $\hat Y$ between fixed levels of the clocks. This is the argument of \citet{CY80} for
+Knight's theorem \citep{Kni71}, with sums over a grid in place of stochastic integrals. Here $r$ and the $r_j$ are levels of the clocks, not the risk.
+
+Step 1: \emph{what to prove.} Let $s\ge0$, let $0=r_0<r_1<\dots<r_J$ be levels, $(\lambda_{kj})_{k\in[K],1\le j\le J}$ real numbers, and $G\ge0$ a bounded
+$\mathcal H_s$-measurable variable with $\E[G]>0$. We show that
+\begin{equation}\label{eq:g-laplace}
+\E\Big[G\exp\Big(\sum_{k,j}\lambda_{kj}\big(\hat Y^s_k(r_j)-\hat Y^s_k(r_{j-1})\big)\Big)\Big]=\E[G]\,\exp\Big(\frac12\sum_{k,j}\lambda_{kj}^2(r_j-r_{j-1})\Big).
+\end{equation}
+This is enough, for the following reasons.
+\begin{itemize}
+\item Under the probability $\P_G:=G\cdot\P/\E[G]$, \eqref{eq:g-laplace} says that the vector of the increments $\hat Y^s_k(r_j)-\hat Y^s_k(r_{j-1})$ has the moment
+generating function of independent centred Gaussian variables with variances $r_j-r_{j-1}$, at every $\lambda\in\R^{K\times J}$.
+\item Two moment generating functions that are finite on the whole of $\R^{K\times J}$ extend to entire functions on $\mathbb C^{K\times J}$ (differentiate under
+the expectation). If they agree on $\R^{K\times J}$, they agree on $\mathbb C^{K\times J}$ (one variable at a time), in particular at the points $i\xi$: the two laws
+have the same characteristic function, hence are equal.
+\item So, under $\P_G$, the increments are independent and Gaussian, with variances $r_j-r_{j-1}$. The $\hat Y^s_k$ are continuous and vanish at $0$, so this gives
+their law on $C([0,\infty),\R^K)$: $K$ independent standard Brownian motions. The law does not depend on $G$; taking $G=\1_F$ with $F\in\mathcal H_s$ and
+$\P(F)>0$ gives the independence from $\mathcal H_s$.
+\end{itemize}
+
+Step 2: \emph{weights on a grid.} Let $L:=r_J/c_-$ and, for $N\ge1$, $u_l:=s+lL/N$ for $0\le l\le N$. For $0\le l<N$ and $k\in[K]$ let
+\[
+w_{lk}:=\sum_{j=1}^J\lambda_{kj}\,\1\big\{r_{j-1}\le C_k(u_l)-C_k(s)<r_j\big\},
+\]
+which is $\mathcal H_{u_l}$-measurable and takes finitely many values. Let
+\[
+M_N:=\sum_{l<N}\sum_kw_{lk}\big(Z_k(u_{l+1})-Z_k(u_l)\big),\qquad A_N:=\frac12\sum_{l<N}\sum_kw_{lk}^2\big(C_k(u_{l+1})-C_k(u_l)\big).
+\]
+We show that
+\begin{equation}\label{eq:g-exact}
+\E\big[G\,e^{M_N-A_N}\big]=\E[G].
+\end{equation}
+Write $e^{M_N-A_N}=\varepsilon_0\cdots\varepsilon_{N-1}$, where $\varepsilon_l$ is the factor of the cell $[u_l,u_{l+1}]$. For a fixed $h\in\R^K$, divide the
+martingale identity $\E[\mathcal E_h(u_{l+1})\mid\mathcal H_{u_l}]=\mathcal E_h(u_l)$ of \eqref{eq:g-expmart} by its positive, $\mathcal H_{u_l}$-measurable right-hand side:
+\[
+\E\Big[\exp\Big(\sum_kh_k\big(Z_k(u_{l+1})-Z_k(u_l)\big)-\frac12\sum_kh_k^2\big(C_k(u_{l+1})-C_k(u_l)\big)\Big)\,\Big|\,\mathcal H_{u_l}\Big]=1 .
+\]
+On each of the finitely many events $\{(w_{lk})_k=h\}$, which belong to $\mathcal H_{u_l}$, the variable $\varepsilon_l$ is the exponential of this display. Hence
+$\E[\varepsilon_l\mid\mathcal H_{u_l}]=1$. The variable $G\varepsilon_0\cdots\varepsilon_{l-1}$ is nonnegative and $\mathcal H_{u_l}$-measurable, so
+$\E[G\varepsilon_0\cdots\varepsilon_l]=\E[G\varepsilon_0\cdots\varepsilon_{l-1}]$ (conditional expectations of nonnegative variables). Going down from $l=N-1$ to
+$l=0$ gives \eqref{eq:g-exact}.
+
+Step 3: \emph{uniform integrability.} Each $|w_{lk}|$ is at most $\max_{k,j}|\lambda_{kj}|$, and $\sum_{l<N}\big(C_k(u_{l+1})-C_k(u_l)\big)=C_k(s+L)-C_k(s)\le c_+L$
+by \eqref{eq:g-slopes}. Hence
+\[
+0\le A_N\le\frac12\,K\,c_+L\,\max_{k,j}\lambda_{kj}^2\qquad\text{for every }N\ge1 .
+\]
+Replacing every $\lambda_{kj}$ by $2\lambda_{kj}$ replaces $M_N$ by $2M_N$ and $A_N$ by $4A_N$. So
+\begin{align*}
+\E\big[e^{2(M_N-A_N)}\big]&=\E\big[e^{2M_N-4A_N}\,e^{2A_N}\big]\\
+&\le e^{Kc_+L\max_{k,j}\lambda_{kj}^2}\,\E\big[e^{2M_N-4A_N}\big] &&\text{(the bound on }A_N\text{)}\\
+&=e^{Kc_+L\max_{k,j}\lambda_{kj}^2} &&\text{(\eqref{eq:g-exact} for the }2\lambda_{kj}\text{ and }G=1\text{)}.
+\end{align*}
+So $(e^{M_N-A_N})_{N\ge1}$ is bounded in $L^2$, hence uniformly integrable, and so is $(G\,e^{M_N-A_N})_{N\ge1}$, because $G$ is bounded.
+
+Step 4: \emph{limit.} Let $v_{kj}:=C_k^{-1}(C_k(s)+r_j)$, the time at which the clock of arm $k$ has advanced by $r_j$ since time $s$; by
+\eqref{eq:g-slopes}, $s\le v_{kj}\le s+r_j/c_-\le s+L$. Let $v^N_{kj}$ be the first point of the grid $(u_l)_{l\le N}$ with $v^N_{kj}\ge v_{kj}$; then
+$v^N_{k0}=s=u_0$ and $v^N_{kj}-v_{kj}<L/N$. Since $C_k$ is increasing, $r_{j-1}\le C_k(u_l)-C_k(s)<r_j$ if and only if $v_{k,j-1}\le u_l<v_{kj}$; and for a point
+$u_l$ of the grid, $u_l<v_{kj}$ if and only if $u_l<v^N_{kj}$. So
+\[
+w_{lk}=\sum_j\lambda_{kj}\,\1\{v^N_{k,j-1}\le u_l<v^N_{kj}\}.
+\]
+Hence
+\begin{align*}
+M_N&=\sum_{k,j}\lambda_{kj}\sum_{l:\,v^N_{k,j-1}\le u_l<v^N_{kj}}\big(Z_k(u_{l+1})-Z_k(u_l)\big) &&\text{(the formula for }w_{lk}\text{)}\\
+&=\sum_{k,j}\lambda_{kj}\big(Z_k(v^N_{kj})-Z_k(v^N_{k,j-1})\big) &&\text{(the inner sum telescopes)}\\
+&\longrightarrow\sum_{k,j}\lambda_{kj}\big(Z_k(v_{kj})-Z_k(v_{k,j-1})\big) &&\text{(}v^N_{kj}\to v_{kj}\text{, }Z_k\text{ is continuous)}\\
+&=\sum_{k,j}\lambda_{kj}\big(\hat Y^s_k(r_j)-\hat Y^s_k(r_{j-1})\big) &&\text{(}Z_k(v_{kj})=\hat Y_k(C_k(s)+r_j)\text{)}.
+\end{align*}
+In the same way $A_N\to\frac12\sum_{k,j}\lambda_{kj}^2(r_j-r_{j-1})$, which is deterministic, since $C_k(v_{kj})-C_k(v_{k,j-1})=r_j-r_{j-1}$. So
+$G\,e^{M_N-A_N}$ converges pointwise. By Step~3 the expectations converge (Vitali's theorem), and \eqref{eq:g-exact} gives \eqref{eq:g-laplace} in the limit.
+\end{proof}
+
+\begin{lemma}[restarting a Brownian motion at a level known in advance]\label{lem:g-restart}
+\textit{Role.} The independence after a random level and the Brownian scaling by random proportions, in Steps~3 and~4 of the proof of Lemma~\ref{lem:g-step}.
+
+\noindent\textit{Setting.} A probability space carries a $\sigma$-algebra $\mathcal G$ and a $K$-dimensional standard Brownian motion $Y=(Y_k)_{k\in[K]}$
+independent of $\mathcal G$; the random vectors $b\in[0,\infty)^K$ and $c\in(0,\infty)^K$ are $\mathcal G$-measurable.
+
+\noindent Then:
+\begin{enumerate}
+\item[(a)] the process $\big(Y_k(b_k+r)-Y_k(b_k)\big)_{r\ge0,k\in[K]}$ is a $K$-dimensional standard Brownian motion, independent of
+$\mathcal G\vee\sigma\big(Y_k(r\wedge b_k):r\ge0,k\in[K]\big)$;
+\item[(b)] the process $\big(Y_k(c_kr)/\sqrt{c_k}\big)_{r\ge0,k\in[K]}$ is a $K$-dimensional standard Brownian motion, independent of $\mathcal G$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\textit{Idea.} By independence, $b$ and $c$ may be frozen; for constant $b$ and $c$, (a) is the independence of the increments of a Brownian motion and (b) is
+Brownian scaling. The argument is that of Step~1 of the proof of Lemma~\ref{lem:g-disc}.
+
+Write $C_\infty:=C([0,\infty),\R^K)$, with the topology of uniform convergence on compacts, and let $\mathbb W^K$ be the law of $Y$ on $C_\infty$ (the Wiener
+measure).
+
+Step 1: \emph{freezing.} For every bounded measurable $g:[0,\infty)^K\times(0,\infty)^K\times C_\infty\to\R$ and every bounded $\mathcal G$-measurable $\Phi$,
+\begin{equation}\label{eq:g-freeze}
+\E\big[\Phi\,g(b,c,Y)\big]=\E\Big[\Phi\int g(b,c,y)\,\mathbb W^K(dy)\Big].
+\end{equation}
+For $g=\1_{E\times E'\times F}$, both sides equal $\E[\Phi\1_E(b)\1_{E'}(c)]\,\P(Y\in F)$, because $Y$ is independent of $\mathcal G$. These product sets form a
+$\pi$-system that generates the Borel $\sigma$-algebra of the product, and both sides are linear in $g$ and pass to bounded monotone limits; the monotone class
+theorem gives \eqref{eq:g-freeze}.
+
+Step 2: \emph{(a).} For $\bar b\in[0,\infty)^K$ and $y\in C_\infty$ let
+\[
+y^{\wedge\bar b}:=\big(y_k(\cdot\wedge\bar b_k)\big)_k\quad\text{(the stopped path)},\qquad y^{+\bar b}:=\big(y_k(\bar b_k+\cdot)-y_k(\bar b_k)\big)_k\quad\text{(the restarted path)}.
+\]
+Both maps are continuous in $(\bar b,y)$, hence Borel. For a fixed $\bar b$, under $\mathbb W^K$, the paths $y^{\wedge\bar b}$ and $y^{+\bar b}$ are independent and
+$y^{+\bar b}$ has law $\mathbb W^K$ (independent increments of each coordinate, independent coordinates). Let $\Phi$ be bounded and $\mathcal G$-measurable, and
+$\psi_1,\psi_2$ bounded and measurable on $C_\infty$. Then
+\begin{align*}
+\E\big[\Phi\,\psi_1(Y^{\wedge b})\,\psi_2(Y^{+b})\big]&=\E\Big[\Phi\int\psi_1(y^{\wedge b})\,\psi_2(y^{+b})\,\mathbb W^K(dy)\Big] &&\text{(\eqref{eq:g-freeze})}\\
+&=\E\Big[\Phi\int\psi_1(y^{\wedge b})\,\mathbb W^K(dy)\Big]\int\psi_2\,d\mathbb W^K &&\text{(at a fixed level)}\\
+&=\E\big[\Phi\,\psi_1(Y^{\wedge b})\big]\int\psi_2\,d\mathbb W^K &&\text{(\eqref{eq:g-freeze} again).}
+\end{align*}
+The products $\Phi\,\psi_1(Y^{\wedge b})$ of indicators form a $\pi$-system that generates $\mathcal G\vee\sigma(Y^{\wedge b})$. So $Y^{+b}$ has law $\mathbb W^K$
+and is independent of $\mathcal G\vee\sigma(Y^{\wedge b})$, which is (a).
+
+Step 3: \emph{(b).} For a fixed $\bar c\in(0,\infty)^K$, the path $(y_k(\bar c_k\cdot)/\sqrt{\bar c_k})_k$ has law $\mathbb W^K$ under $\mathbb W^K$ (Brownian
+scaling, coordinate by coordinate), and it depends continuously on $(\bar c,y)$. By \eqref{eq:g-freeze}, for bounded measurable $\psi$,
+$\E\big[\Phi\,\psi\big((Y_k(c_k\cdot)/\sqrt{c_k})_k\big)\big]=\E[\Phi]\int\psi\,d\mathbb W^K$, which is (b).
+\end{proof}
+
 \begin{lemma}[discrete policies are dense]\label{lem:g-step}
 \uses{def:alloc, def:g-pol}
 \textit{Role.} Density of discrete policies, used in Proposition~\ref{prop:four}(b) and in Lemma~\ref{lem:g-dense}.
@@ -1183,51 +1331,178 @@ function of $H_m$ and $H'_m$, so $\gQp\pi=\mathrm{Law}_{\tilde\P}(X,\tau)$.
 $\{\gQp\pi:\pi\in\gDc\}$.
 \end{lemma}
 \begin{proof}
-\uses{lem:g-real, lem:g-disc, lem:g-compact, lem:g-UA, def:alloc, def:g-pol}
-\textit{Idea.} Represent $X$ as a stochastic integral $\int\sqrt u\,dB$ against a Brownian motion; replace the rate $u$ by its average over the previous cell of a grid,
-which is adapted and piecewise constant; keep the same $B$; realize the result as a discrete policy (Lemma~\ref{lem:g-real}).
+\uses{lem:g-time, lem:g-restart, lem:g-real, lem:g-like, lem:g-UA, lem:g-disc, lem:g-compact, def:alloc, def:risk, def:g-pol}
+\textit{Idea.} See $X_k$ as a Brownian motion $\hat Y_k$ read at the own clock $\tau_k$. To copy $\tau$ on a grid, one must know at the start of a cell how much $Q$
+plays each arm during this cell. We take a lead: each arm is first played during $1/n$. From then on, all that $Q$ sees before the end of its next step has already been
+observed, so its next proportions are known and can be replayed. The result follows $\tau$ with a delay of order $1/n$, and $\hat Y_k$ is continuous. A discrete
+strategy that runs ahead of a continuous one is also how continuous-time allocation strategies are approximated in the bandit literature
+(Section~\ref{sec:attribution}).
 
-Step 1: \emph{rate and representation.} Each $\tau_k$ is nondecreasing and $\sum_k\tau_k(t)=t$, so $0\le\tau_k(t)-\tau_k(s)\le t-s$: $\tau$ is Lipschitz and
-$\tau(t)=\int_0^tu(r)\,dr$ with $u(r)\in\gSmp$ for a.e.\ $r$. A progressive version is
+Let $n>K$; for $n\le K$ take any $\pi_n\in\gDc$ with grid $(i/n)_{i\le n}$, for example the constant proportions $\1/K$. Let
 \[
-u(t):=\iota\Big(\limsup_{n\to\infty}n\big(\tau(t)-\tau((t-1/n)\vee0)\big)\Big),
+\delta:=\frac1n,\qquad\delta':=\frac{\delta}{1+K\delta}<\delta .
 \]
-with the $\limsup$ taken coordinatewise and $\iota:[-\infty,\infty]^K\to\gSmp$ the Borel map equal to the identity on $\gSmp$ and to $\frac1K\1$ elsewhere; at every
-point of differentiability of $\tau$, which is a.e., the $\limsup$ is the derivative, which lies in $\gSmp$. So $\langle X_k,X_j\rangle_t=\1\{k=j\}\int_0^tu_k(r)\,dr$. By the
-representation theorem for continuous martingales \citep[Thm~3.4.2]{KS91}, there is an extension $(\tilde\Omega,\tilde{\mathcal F},(\tilde{\mathcal G}_t),\tilde\P)$ of
-$(\Om,\mathcal F_1^Q,(\mathcal F^Q_t),Q)$ carrying a $K$-dimensional $(\tilde{\mathcal G}_t)$-Brownian motion $B$ with $X_k=\int_0^\cdot\sqrt{u_k}\,dB_k$. On it, $(X,\tau)$
-has law $Q$ and $\tau$ is $(\tilde{\mathcal G}_t)$-adapted.
+The discrete policy decides at the multiples of $\delta$; it reads the limit policy at the multiples of $\delta'$.
 
-Step 2: \emph{delayed averages.} For $n\ge2$ let $\delta:=1/n$ and
+Step 1: \emph{invertible clocks.} Enlarge $(\Om,\mathcal F_1,Q)$ into a probability space $(\tilde\Omega,\tilde{\mathcal F},\tilde\P)$ which also carries a
+$K$-dimensional standard Brownian motion $\beta$ independent of $(X,\tau)$. For $t\ge0$ let
 \[
-u^n(t):=\tfrac1K\1\ \text{ on }[0,\delta),\qquad u^n(t):=\frac{\tau(i\delta)-\tau((i-1)\delta)}\delta\ \text{ on }[i\delta,(i+1)\delta),\quad1\le i\le n-1 .
+Z_k(t):=X_k(t\wedge1)+\sqrt\delta\,\beta_k(t),\qquad C_k(t):=\tau_k(t\wedge1)+\delta t,\qquad\mathcal H_t:=\mathcal F_{t\wedge1}\vee\sigma(\beta(r):r\le t).
 \]
-Then $u^n$ is $\gSmp$-valued, and its value on the cell $[i\delta,(i+1)\delta)$ is $\tilde{\mathcal G}_{i\delta}$-measurable. We
-show
-\begin{equation}\label{eq:g-L1}
-\tilde\E\int_0^1|u^n(t)-u(t)|_1\,dt\ \longrightarrow\ 0 .
+We check the hypotheses of Lemma~\ref{lem:g-time}, with $c_-:=\delta$ and $c_+:=1+\delta$.
+\begin{itemize}
+\item $Z$ and $C$ are continuous, $(\mathcal H_t)$-adapted, and vanish at $0$.
+\item \emph{Slopes.} The coordinates of $\tau(t)$ are nondecreasing and sum to $t$, so each $\tau_k$ is nondecreasing and $1$-Lipschitz, and \eqref{eq:g-slopes}
+holds.
+\item \emph{Exponential martingales.} For $h\in\R^K$,
+\[
+\exp\Big(\sum_kh_kZ_k(t)-\frac12\sum_kh_k^2C_k(t)\Big)=\lh_h(t\wedge1)\cdot\exp\Big(\sqrt\delta\,\langle h,\beta(t)\rangle-\frac\delta2|h|^2t\Big).
+\]
+By Lemma~\ref{lem:g-like}(a) (likelihoods), $(\lh_h(t))_{t\le1}$ is a $Q$-martingale for the augmented filtration $(\mathcal F^Q_t)$. It is
+$(\mathcal F_t)$-adapted, continuous and integrable, so by Lemma~\ref{lem:g-UA} (usual augmentation) it is also an $(\mathcal F_t)$-martingale; hence the first factor
+is an $(\mathcal F_{t\wedge1})$-martingale. The second factor is a martingale for the filtration of $\beta$.
+\item \emph{The product is an $(\mathcal H_t)$-martingale.} Let $u\le t$, $F\in\mathcal F_{u\wedge1}$ and $F'\in\sigma(\beta(r):r\le u)$. Since $(X,\tau)$ and
+$\beta$ are independent, the expectation of the product on $F\cap F'$ is the product of the expectations of the two factors on $F$ and on $F'$, and neither
+changes when $t$ is replaced by $u$. The events $F\cap F'$ form a $\pi$-system that generates $\mathcal H_u$, and the events on which the identity holds form a
+$\lambda$-system (the variables are integrable).
+\end{itemize}
+So Lemma~\ref{lem:g-time} applies. The processes $\hat Y_k:=Z_k\circ C_k^{-1}$, $k\in[K]$, are independent standard Brownian motions. For every $s\ge0$, the
+restarted processes $\hat Y^s_k=\hat Y_k(C_k(s)+\cdot)-\hat Y_k(C_k(s))$ form a $K$-dimensional standard Brownian motion $\hat Y^s$, independent of $\mathcal H_s$.
+
+Step 2: \emph{cells.} For each cell $[j\delta,(j+1)\delta]$, $0\le j<n$, define a time $S_j$, a level $q_j\in[0,\infty)^K$ and proportions $p_j\in\R^K$:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & $S_j$ & $q_{jk}$ & $p_{jk}$\\
+\midrule
+lead: $0\le j<K$ & $0$ & $j\delta/K$ & $1/K$\\
+copy: $j=K+i$, $i\ge0$ & $(i+1)\delta'$ & $C_k(i\delta')+\delta$ & $\big(C_k((i+1)\delta')-C_k(i\delta')\big)/\delta$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $\tau^n(0):=0$ and let $\tau^n$ be affine with slope $p_j$ on the cell $j$; let $X^n_k:=\hat Y_k\circ\tau^n_k$. We claim that, for every $j<n$,
+\begin{enumerate}
+\item[(i)] $p_j\in\gSmp$, $p_{jk}>0$ for every $k$, and $\tau^n(j\delta)=q_j$;
+\item[(ii)] $q_j$ and $p_0,\dots,p_j$ are $\mathcal H_{S_j}$-measurable;
+\item[(iii)] $C_k(S_j)\le q_{jk}$ for every $k$: what $Q$ has seen before $S_j$ is already observed.
+\end{enumerate}
+In the lead ($j<K$), $q_j$ and $p_j$ are deterministic. In the copy, we write $j=K+i$, with $0\le i<n-K$.
+
+(i), \emph{proportions.} In the lead, $p_j=\1/K$. In the copy, the clock $C_k$ has slope at least $\delta$: this is what the added noise $\sqrt\delta\,\beta$ gives, even if $Q$ never plays arm $k$. So
+$p_{jk}\ge\delta\delta'/\delta=\delta'>0$. Moreover $(i+1)\delta'\le(n-K)\delta\le1$, and $\sum_kC_k(t)=t+K\delta t$ for $t\le1$; so
+\[
+\sum_kp_{jk}=\frac{(1+K\delta)\big((i+1)\delta'-i\delta'\big)}\delta=\frac{(1+K\delta)\,\delta'}\delta=1 .
+\]
+Hence $p_j\in\gSmp$, and in particular $p_{jk}\le1$.
+
+(i), \emph{levels.} For every $0\le j<n-1$,
+\[
+q_{j+1}=q_j+\delta p_j .
+\]
+In the lead, $(j+1)\delta/K=j\delta/K+\delta/K$; from the last lead cell to the first copy cell, $q_{K-1}+\delta\1/K=\delta\1=C(0)+\delta\1=q_K$; in the copy,
+$q_{j+1,k}=C_k((i+1)\delta')+\delta=C_k(i\delta')+\delta+\delta p_{jk}=q_{jk}+\delta p_{jk}$. Since $\tau^n(0)=0=q_0$ and
+$\tau^n((j+1)\delta)=\tau^n(j\delta)+\delta p_j$, induction on $j$ gives $\tau^n(j\delta)=q_j$ for every $j<n$.
+
+(ii) In the lead, these variables are deterministic. In the copy, $q_j$ and $p_0,\dots,p_j$ involve $C$ only at times at most $(i+1)\delta'=S_j$, because
+$S_0\le S_1\le\cdots$; and $C$ is $(\mathcal H_t)$-adapted.
+
+(iii) In the lead, $C_k(S_j)=C_k(0)=0\le q_{jk}$. In the copy, for every $k$,
+\begin{align*}
+C_k(S_j)&=C_k(i\delta')+\delta p_{jk} &&\text{(definition of }p_{jk}\text{, and }S_j=(i+1)\delta'\text{)}\\
+&\le C_k(i\delta')+\delta &&\text{(}p_{jk}\le1\text{ by (i))}\\
+&=q_{jk} &&\text{(definition of }q_{jk}\text{)}.
+\end{align*}
+
+Step 3: \emph{nothing is read from the future.} For $j<n$ let
+\[
+\mathcal I_j:=\mathcal H_{S_j}\vee\sigma\big(\hat Y_k(r\wedge q_{jk}):r\ge0,k\in[K]\big),\qquad \hat Y^{(j)}_k(r):=\hat Y_k(q_{jk}+r)-\hat Y_k(q_{jk})\quad(r\ge0).
+\]
+We show two claims: $X^n$ and $\tau^n$ on $[0,j\delta]$ are $\mathcal I_j$-measurable; and $\hat Y^{(j)}=(\hat Y^{(j)}_k)_k$ is a $K$-dimensional standard Brownian
+motion, independent of $\mathcal I_j$.
+
+\emph{First claim.} On $[0,j\delta]$, $\tau^n$ depends only on $p_0,\dots,p_{j-1}$, which are $\mathcal H_{S_j}$-measurable by (ii); and
+$\tau^n_k\le\tau^n_k(j\delta)=q_{jk}$ there, by (i). So $X^n_k(t)=\hat Y_k\big(\tau^n_k(t)\wedge q_{jk}\big)$ is the path $(\hat Y_k(r\wedge q_{jk}))_{r\ge0}$
+evaluated at an $\mathcal I_j$-measurable time, and evaluation is continuous.
+
+\emph{Second claim.} Let $b_k:=q_{jk}-C_k(S_j)$; it is nonnegative by (iii) and $\mathcal H_{S_j}$-measurable by (ii). We cut the path of $\hat Y_k$ stopped at
+$q_{jk}$ at the level $C_k(S_j)$.
+\begin{itemize}
+\item \emph{Before $C_k(S_j)$, all is known at time $S_j$.} For $r\ge0$, $\hat Y_k(r\wedge C_k(S_j))=Z_k\big(C_k^{-1}(r)\wedge S_j\big)$, and this variable is
+$\mathcal H_{S_j}$-measurable. Indeed, the time $C_k^{-1}(r)\wedge S_j$ is $\mathcal H_{S_j}$-measurable: for $u<S_j$,
+$\{C_k^{-1}(r)\wedge S_j\le u\}=\{C_k(u)\ge r\}\in\mathcal H_u\subset\mathcal H_{S_j}$, and this event is the whole space for $u\ge S_j$. The path $(Z_k(u))_{u\le S_j}$ is an $\mathcal H_{S_j}$-measurable random
+element of $C([0,S_j])$, since $Z_k$ is adapted and the Borel $\sigma$-algebra of $C([0,S_j])$ is generated by the evaluations. Evaluation is continuous.
+\item \emph{After $C_k(S_j)$.} By Step~1 (Lemma~\ref{lem:g-time} at $s=S_j$), $\hat Y^{S_j}$ is a $K$-dimensional standard Brownian motion independent of
+$\mathcal H_{S_j}$.
+\item \emph{The two pieces.} For every $r\ge0$ (check the cases $r\le C_k(S_j)$ and $r>C_k(S_j)$),
+\[
+\hat Y_k(r\wedge q_{jk})=\hat Y_k\big(r\wedge C_k(S_j)\big)+\hat Y^{S_j}_k\big((r-C_k(S_j))^+\wedge b_k\big).
+\]
+With the first point, and since $b$ is $\mathcal H_{S_j}$-measurable, this gives
+$\mathcal I_j\subset\mathcal H_{S_j}\vee\sigma\big(\hat Y^{S_j}_k(r\wedge b_k):r\ge0,k\in[K]\big)$.
+\item \emph{Conclusion.} Lemma~\ref{lem:g-restart}(a) (restart at a level known in advance), with $\mathcal G=\mathcal H_{S_j}$, $Y=\hat Y^{S_j}$ and the level $b$,
+shows that $\big(\hat Y^{S_j}_k(b_k+r)-\hat Y^{S_j}_k(b_k)\big)_{r,k}$ is a $K$-dimensional standard Brownian motion independent of $\mathcal I_j$. Since
+$C_k(S_j)+b_k=q_{jk}$, this process is $\hat Y^{(j)}$.
+\end{itemize}
+
+Step 4: \emph{realization.} We write $(X^n,\tau^n)$ in the form required by Lemma~\ref{lem:g-real}. Since $p_{jk}>0$, we can define $B$ by $B(0):=0$ and
+\[
+B_k(t)-B_k(j\delta):=\frac{X^n_k(t)-X^n_k(j\delta)}{\sqrt{p_{jk}}}=\frac{\hat Y^{(j)}_k\big((t-j\delta)p_{jk}\big)}{\sqrt{p_{jk}}},\qquad t\in[j\delta,(j+1)\delta],
+\]
+where the second equality is $X^n_k(t)=\hat Y_k(q_{jk}+(t-j\delta)p_{jk})$ on the cell $j$, by (i). Let
+$\tilde{\mathcal G}_t:=\mathcal I_j\vee\sigma(X^n(r):j\delta\le r\le t)$ for $t\in[j\delta,(j+1)\delta)$, and also for $t=1$ when $j=n-1$.
+\begin{itemize}
+\item \emph{$(\tilde{\mathcal G}_t)$ is a filtration, and $B$ is adapted to it.} By the first claim of Step~3, $\tilde{\mathcal G}_{j\delta}=\mathcal I_j$. Moreover
+$\mathcal I_j\subset\mathcal I_{j+1}$, because $S_j\le S_{j+1}$, $q_j\le q_{j+1}$ and $q_j$ is $\mathcal H_{S_j}$-measurable; and $X^n$ on $[0,(j+1)\delta]$ is
+$\mathcal I_{j+1}$-measurable, by the first claim of Step~3. So $\tilde{\mathcal G}_t\subset\tilde{\mathcal G}_{(j+1)\delta}$ for $t$ in the cell $j$. By (ii),
+$p_j$ is $\tilde{\mathcal G}_{j\delta}$-measurable, and so is $X^n(j\delta)$; hence $B$ is adapted.
+\item \emph{$B$ is a Brownian motion for it.} Lemma~\ref{lem:g-restart}(b) (Brownian scaling by proportions known in advance), with $\mathcal G=\mathcal I_j$,
+$Y=\hat Y^{(j)}$ (Step~3) and $c=p_j$, shows that $\big(B(t)-B(j\delta)\big)_{t\in[j\delta,(j+1)\delta]}$ is a $K$-dimensional Brownian motion independent of
+$\mathcal I_j$. For $u\le t$ in this cell, $\tilde{\mathcal G}_u=\mathcal I_j\vee\sigma(B(r)-B(j\delta):j\delta\le r\le u)$, so $B(t)-B(u)$ is independent of
+$\tilde{\mathcal G}_u$, with independent $\mathcal N(0,t-u)$ coordinates. For $u\le t$ in different cells, cut $B(t)-B(u)$ at the grid points between them and
+apply this to each piece, conditioning from the last piece to the first (tower property for the characteristic function).
+\end{itemize}
+Finally, in the cell $j$,
+\[
+\tau^n(t)=\tau^n(j\delta)+(t-j\delta)\,p_j,\qquad X^n_k(t)=X^n_k(j\delta)+\sqrt{p_{jk}}\,\big(B_k(t)-B_k(j\delta)\big).
+\]
+Lemma~\ref{lem:g-real} gives $\pi_n\in\gDc$ with grid $(j/n)_{j\le n}$ and $\gQp{\pi_n}=\mathrm{Law}(X^n,\tau^n)$.
+
+Step 5: \emph{convergence.} Let
+\[
+\rho_n:=\frac{4(K+1)}n .
+\]
+First, the clocks are close: for all $k$ and $t\in[0,1]$,
+\begin{equation}\label{eq:g-delay}
+|\tau^n_k(t)-C_k(t)|\le\rho_n .
 \end{equation}
-Fix $\omega$. For $v\in L^1([0,1],\R^K)$ let $A_nv$ be the function equal on $[i\delta,(i+1)\delta)$ to the average of $v$ over $[(i-1)\delta,i\delta)$, $i\ge1$; so $u^n=A_nu$
-on $[\delta,1]$. The operator $A_n$ is a contraction from $L^1([0,1])$ to $L^1([\delta,1])$, and $|A_nv(t)-v(t)|\le\varpi_v(2\delta)$ for $t\ge\delta$ when $v$ is continuous with modulus
-of continuity $\varpi_v$. Given $\varepsilon>0$, choose a continuous $v$ with $\int_0^1|u-v|_1\le\varepsilon$. Then
+If $t\le K\delta$, then $0\le\tau^n_k(t)\le\delta$ and $0\le C_k(t)\le(1+\delta)K\delta\le2K\delta$, so the difference is at most $2K\delta\le\rho_n$. Otherwise $t$ is in
+a cell $j=K+i$. Then $i\delta'\le j\delta\le t$, and
 \begin{align*}
-\int_0^1|u^n-u|_1&\le2\delta+\int_\delta^1|A_nu-A_nv|_1+\int_\delta^1|A_nv-v|_1+\int_\delta^1|v-u|_1 &&\text{(}|\cdot|_1\le2\text{ on }\gSmp\text{)}\\
-&\le2\delta+2\varepsilon+\varpi_v(2\delta) &&\text{(contraction, continuity)}.
+t-i\delta'&\le(j+1)\delta-i\delta' &&\text{(}t\text{ is in the cell }j\text{)}\\
+&=(K+1)\delta+i(\delta-\delta') &&\text{(}j=K+i\text{)}\\
+&\le(K+1)\delta+nK\delta^2 &&\text{(}\delta-\delta'=K\delta^2/(1+K\delta)\le K\delta^2\text{, }i\le n\text{)}\\
+&=(2K+1)\delta &&\text{(}n\delta=1\text{)}.
 \end{align*}
-So $\int_0^1|u^n-u|_1\to0$ for every $\omega$, and dominated convergence (the integrand is at most $2$) gives \eqref{eq:g-L1}.
-
-Step 3: \emph{convergence.} Let $\tau^n:=\int_0^\cdot u^n$ and $X^n_k:=\int_0^\cdot\sqrt{u^n_k}\,dB_k$. We bound the distance to $(X,\tau)$:
+The new clock is within $2\delta$ above $C_k(i\delta')$:
 \begin{align*}
-\tilde\E\Big[\sup_t|X^n(t)-X(t)|^2\Big]&\le\sum_k\tilde\E\Big[\sup_t|X^n_k(t)-X_k(t)|^2\Big] &&\\
-&\le4\sum_k\tilde\E\int_0^1\big(\sqrt{u^n_k}-\sqrt{u_k}\big)^2dt &&\text{(Doob, Itô isometry)}\\
-&\le4\,\tilde\E\int_0^1|u^n-u|_1\,dt\ \longrightarrow\ 0 &&\text{(}(\sqrt a-\sqrt b)^2\le|a-b|\text{; \eqref{eq:g-L1})},
+C_k(i\delta')&\le C_k(i\delta')+\delta=q_{jk} &&\text{(definition of }q_{jk}\text{)}\\
+&=\tau^n_k(j\delta)\le\tau^n_k(t) &&\text{(by (i); }\tau^n_k\text{ is nondecreasing)}\\
+&\le q_{jk}+\delta p_{jk}\le q_{jk}+\delta &&\text{(slope }p_{jk}\le1\text{ on the cell }j\text{)}\\
+&=C_k(i\delta')+2\delta .
 \end{align*}
-and $\sup_t|\tau^n(t)-\tau(t)|_1\le\int_0^1|u^n-u|_1\,dt\to0$ in $L^1(\tilde\P)$. Hence $(X^n,\tau^n)\to(X,\tau)$ in probability in $\Om$, and
-$\mathrm{Law}(X^n,\tau^n)\to Q$ weakly.
+And $0\le C_k(t)-C_k(i\delta')\le(1+\delta)(t-i\delta')\le2(2K+1)\delta$, by \eqref{eq:g-slopes} with $c_+=1+\delta\le2$. So
+$|\tau^n_k(t)-C_k(t)|\le2\delta+2(2K+1)\delta=\rho_n$.
 
-Step 4: \emph{realization.} On the cell $[i\delta,(i+1)\delta]$, $\tau^n$ moves linearly with the $\tilde{\mathcal G}_{i\delta}$-measurable proportions $p_i:=u^n(i\delta)$,
-and $X^n_k(t)-X^n_k(i\delta)=\sqrt{p_{ik}}\,(B_k(t)-B_k(i\delta))$. Lemma~\ref{lem:g-real} gives $\pi_n\in\gDc$ with $\gQp{\pi_n}=\mathrm{Law}(X^n,\tau^n)$. The last claim
-follows with Lemma~\ref{lem:g-disc}(b) and the closedness of $\Wc$ (Lemma~\ref{lem:g-compact}).
+Second, the paths are close. For $t\le1$, $X_k(t)=Z_k(t)-\sqrt\delta\,\beta_k(t)=\hat Y_k(C_k(t))-\sqrt\delta\,\beta_k(t)$, and $X^n_k(t)=\hat Y_k(\tau^n_k(t))$,
+with $\tau^n_k(t)\le1$ and $C_k(t)\le1+\delta\le2$. With \eqref{eq:g-delay},
+\[
+\sup_{t\le1}|X^n_k(t)-X_k(t)|\le\sup_{\substack{r,r'\in[0,2]\\|r-r'|\le\rho_n}}|\hat Y_k(r)-\hat Y_k(r')|+\frac1{\sqrt n}\sup_{t\le1}|\beta_k(t)| .
+\]
+The process $\hat Y_k$ depends on $n$, but its law does not: it is a Brownian motion by Step~1. So the first term has the law of the modulus of continuity on $[0,2]$, at the scale
+$\rho_n\to0$, of a fixed Brownian motion, and it tends to $0$ in probability; so does the second. Moreover $\sup_{t\le1}|\tau^n_k(t)-\tau_k(t)|\le\rho_n+\delta\to0$. Hence
+$(X^n,\tau^n)\to(X,\tau)$ in probability in $\Om$. Since $(X,\tau)$ has law $Q$, $\gQp{\pi_n}=\mathrm{Law}(X^n,\tau^n)\to Q$ weakly.
+
+The last claim follows with Lemma~\ref{lem:g-disc}(b) and the closedness of $\Wc$ (Lemma~\ref{lem:g-compact}).
 \end{proof}
 
 \begin{lemma}[batched policies with continuous rules are dense]\label{lem:g-dense}
@@ -4384,6 +4659,21 @@ calls an open question.
 \item \emph{Density of discrete and batched policies} (Lemmas~\ref{lem:g-step}, \ref{lem:g-dense}): for the Bayes value, piecewise-constant
 (batched) policies approximate the continuous-time value in \citet[Section~3.3, Theorem~3]{Adu25} (one-armed Gaussian bandit, error $C(\Delta t)^{1/4}$).
 \emph{The Brownian-bridge argument} (Lemma~\ref{lem:g-bridge}): source not known.
+\item \emph{Each arm as a Brownian motion read at its own clock} (Lemma~\ref{lem:g-time}): a form of Knight's theorem on orthogonal continuous local martingales
+\citep{Kni71}, whose first simplified proof is \citet{Mey71} (we read neither; we read the theorem as Theorem~1 of \citealp{CY80}, which credits both). The proof by
+exponential martingales, with weights that are functions of the clocks, is that of \citet{CY80}; here the hypothesis bears on the exponential martingales themselves, the
+clocks have slopes bounded above and below, and the stochastic integrals are replaced by sums over a deterministic grid, with real instead of
+imaginary exponents (hence the uniform integrability of Step~3), and the independence from the past $\mathcal H_s$ is added. The restart at a level known in advance
+(Lemma~\ref{lem:g-restart}) is the argument of Step~1 of the proof of Lemma~\ref{lem:g-disc}.
+\item \emph{A discrete policy that runs ahead of the limit policy} (Lemma~\ref{lem:g-step}): for continuous-time bandits, the approximation of an allocation
+strategy by discrete strategies is \citet[Theorem~7]{Man87}, as stated in \citet[Appendix~A, Lemma~A.3]{JWW11}. Part~(b) of that lemma, which
+\citet{JWW11} derive from the constructive proof of Mandelbaum's theorem without giving the details, says that the discrete strategy is ahead of the continuous
+one by a time of order $\varepsilon$, the length of its steps; this is the lead used here. We did not read \citet{Man87}, so we do not know whether its construction is
+the one used here. The settings differ. There, the arms are given independent processes, a strategy is an optional increasing path of their multiparameter
+filtration, a discrete strategy plays one arm at a time on each step, and the approximation is pathwise. Here, a limit policy is a law of $(X,\tau)$ defined by
+martingale constraints, with an external randomization. The independent Brownian motions and the independence from the past come from
+Lemma~\ref{lem:g-time}. The lead is taken on all the arms at once, and the policy then replays the proportions of the limit policy; an added noise makes every
+proportion positive. The convergence is in law. The construction is therefore written out in full in the proof of Lemma~\ref{lem:g-step}.
 \item \emph{Hunt--Stein averaging over translations, then over relabellings} (Lemma~\ref{lem:g-avg}, Proposition~\ref{prop:four}(c)): see \citet{Kie57}
 for sequential problems; in bandits, Kolnogorov's worst prior is uniform in the common mean \citep[(10)]{Kol17}, and the invariances of the two-armed
 game under swapping the arms and shifting the means are \citet[Lemma~1]{Kol11}.
