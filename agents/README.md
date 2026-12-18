@@ -313,7 +313,8 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    the night is; within `INCOGNITA_CAP_MARGIN` (3) points of the cap: only short tasks of that CLI
    start (the reviews and both referees; never `write-paper`, `prove`, `revise`,
    `formalize-statements`, `fix-pr`, `propose-roadmap`, `bibliographer`, `garden`); five-hour
-   window exhausted: blocked until its reset; usage unreadable: with a cap, blocked 10 min; without
+   window exhausted: blocked until its reset; the weekly limit itself (100 %), cap or not: blocked
+   until its weekly reset, or to the end of the night (then counted as at the cap); usage unreadable: with a cap, blocked 10 min; without
    one, the task starts (logged); a rate-limited session blocks its CLI until the reset. A task whose
    CLI is blocked is skipped, the other CLI's tasks go on; when every task that could start is
    blocked, the loop records a `quota-wait` and sleeps until the earliest reset (at most

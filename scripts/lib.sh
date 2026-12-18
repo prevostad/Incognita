@@ -630,7 +630,7 @@ usage_gate() {
     n=$(( n + 1 ))
     printf -v "CAP_SHORT_$c" 0
     if b=$(cli_blocked "$c"); then
-      [ "${b#* }" = cap ] && capped=$(( capped + 1 ))
+      night_long "$b" && capped=$(( capped + 1 ))
       continue
     fi
     rc=0; u=$(with_cli "$c" usage_now "$INCOGNITA_USAGE_TTL") || rc=$?
@@ -650,6 +650,17 @@ usage_gate() {
       log "== quota: the five-hour window of $c is exhausted ($s %): its tasks wait until $(date -d "@$until" '+%F %T')"
       cli_block "$c" "$until" "five-hour window exhausted"
       with_cli "$c" usage_forget
+      continue
+    fi
+    # The weekly limit itself (100 %), with or without a cap (Gemini's review of #383): its sessions
+    # would be refused at their start; the CLI waits for its weekly reset, at most until the end.
+    if [[ "$w" =~ ^[0-9.]+$ ]] && awk -v w="$w" 'BEGIN { exit !(w + 0 >= 100) }'; then
+      until=$(( ${DEADLINE:-0} > 0 ? ${DEADLINE:-0} : $(now) + 86400 ))
+      [[ "$wr" =~ ^[0-9]+$ ]] && [ "$wr" -gt "$(now)" ] && [ $(( wr + 60 )) -lt "$until" ] && until=$(( wr + 60 ))
+      log "== quota: the weekly limit of $c is exhausted ($w %): its tasks wait until $(date -d "@$until" '+%F %T')"
+      cli_block "$c" "$until" "weekly limit exhausted"
+      with_cli "$c" usage_forget
+      night_long "$until weekly limit exhausted" && capped=$(( capped + 1 ))
       continue
     fi
     case "$(cap_decision "$w" "$INCOGNITA_WEEKLY_CAP")" in
@@ -673,11 +684,16 @@ usage_gate() {
     fi
   done
   if [ "$n" -gt 0 ] && [ "$capped" -ge "$n" ]; then
-    log "== every CLI of the night reached the weekly cap $INCOGNITA_WEEKLY_CAP %: the night stops"
-    record_event weekly-cap - - "weekly usage >= cap $INCOGNITA_WEEKLY_CAP % ($(night_clis | tr ' ' '+'))"
+    log "== every CLI of the night reached the weekly cap ${INCOGNITA_WEEKLY_CAP:-100} % until the end of the night: the night stops"
+    record_event weekly-cap - - "weekly usage >= cap ${INCOGNITA_WEEKLY_CAP:-100} % ($(night_clis | tr ' ' '+'))"
     return 6
   fi
   return 0
+}
+# night_long "<until> <reason>": a CLI out of the night: at its weekly cap or its weekly limit, until
+# the end of the night (a weekly reset before the end is not).
+night_long() {
+  case "${1#* }" in cap) return 0 ;; "weekly limit exhausted") [ "${1%% *}" -ge "${DEADLINE:-0}" ] && [ "${DEADLINE:-0}" -gt 0 ] ;; *) return 1 ;; esac
 }
 usage_source() { case "$1" in lean) echo "lean's Claude login (tauceti status)" ;; agy) echo "lean's Gemini login (agy /usage)" ;; *) echo "the agents' token" ;; esac; }
 # usage_text <usage_now line or reason>: "39 %", "53 % (lean's Claude login...)" or "unknown (HTTP

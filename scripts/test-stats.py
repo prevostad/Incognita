@@ -607,5 +607,22 @@ with tempfile.TemporaryDirectory() as t:
        and not os.path.exists(os.path.join(out2, "how-it-works.html"))
        and "how-it-works" not in open(os.path.join(out2, "sitemap.xml"), encoding="utf-8").read())
 
+# ---- a crossed night (owner, 2026-12-18): one usage line per CLI in the report; the dollars per
+# point of Claude's weekly usage count Claude's sessions and Claude's points only (Gemini's review of #383).
+crossed = ("# Night report 2026-12-20\n\n2026-12-20 21:00 → 2026-12-21 05:00 (server time). Stopped: deadline.\n\n"
+           "Weekly usage of the subscription (Google Antigravity, agy /usage): 30 % at the start, 70 % at the end; cap none.\n\n"
+           "Weekly usage of the subscription (claude.ai, Settings, Usage): 40 % at the start, 50 % at the end; cap none.\n\n")
+rc = S.parse_report(crossed)
+ok("report of a crossed night: Claude's usage line is read", rc["usage_start"] == 40 and rc["usage_end"] == 50 and rc["usage_cli"] == "claude")
+rg = S.parse_report(crossed.split("\n\nWeekly usage of the subscription (claude.ai")[0] + "\n")
+ok("report of a Gemini night: its only line, marked agy", rg["usage_start"] == 30 and rg["usage_cli"] == "agy")
+ev_x = [("2026-12-20", "2026-12-20 21:05:00", "task", "write-paper", "BB", "ok pr #1 (turns 10, 3600s, $20, model opus)", "events"),
+        ("2026-12-20", "2026-12-20 22:05:00", "task", "referee-scope", "1", "ok verdict major (turns 5, 900s, $30, model gemini-4-neon)", "events")]
+cx = S.cost(ev_x, [rc], {}, {})
+ok("crossed night: Claude's dollars per point of Claude's usage", cx["per_night"]["2026-12-20"]["usd_claude"] == 20
+   and cx["usd_per_weekly_point"] == 2.0)
+cg = S.cost([e[:5] + (e[5].replace("opus", "gemini-4-neon"),) + e[6:] for e in ev_x], [rg], {}, {})
+ok("Gemini night: no dollars per point of Claude's usage", cg["usd_per_weekly_point"] is None)
+
 print("%d failure(s)" % fails)
 sys.exit(1 if fails else 0)

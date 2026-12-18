@@ -968,7 +968,7 @@ if [ "$is_error" = true ] && [ -z "$cut_reason" ]; then
     # limit, usage_scoped) is a limit; otherwise the first refusal in a row waits 10 min, and from
     # the second the refusal is a failure (an invalid model or option would loop all night).
     usage_now 0 >/dev/null 2>&1
-    if read -r sp srs sn 2>/dev/null < "$INCOGNITA_STATE/usage-scoped" && [[ "$sp" =~ ^[0-9.]+$ ]] \
+    if ! is_agy && read -r sp srs sn 2>/dev/null < "$INCOGNITA_STATE/usage-scoped" && [[ "$sp" =~ ^[0-9.]+$ ]] \
         && awk -v s="$sp" 'BEGIN { exit !(s + 0 >= 100) }'; then
       limited=true
       [[ "$srs" =~ ^[0-9]+$ ]] && reset=$srs

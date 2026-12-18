@@ -167,7 +167,21 @@ gate 88 "50 - 100 $r" "50 - 10 -"
 ok "gate, crossed: one five-hour window exhausted: only its CLI waits" '[ "$G_RC" = 0 ] && [ -n "$G_BLOCK" ] && [ -z "$G_BLOCK_AGY" ]'
 gate 88 "88 - 10 -" "90 - 10 -"
 ok "gate, crossed: both at the cap: the night stops (6)" '[ "$G_RC" = 6 ] && [ "${G_BLOCK_AGY#* }" = cap ]'
+# The weekly limit itself (100 %), without a cap (Gemini's review of #383): the CLI waits for its
+# weekly reset (before the end), or the whole night (the reset after the end: out of the night).
+wr=$(( $(now) + 3600 ))
+gate "" "50 - 10 -" "100 $wr 10 -"
+ok "gate, crossed, no cap: a weekly limit at 100 % blocks its CLI until its reset, the other goes on" '[ "$G_RC" = 0 ] && [ -z "$G_BLOCK" ] && [ "$G_BLOCK_AGY" = "$(( wr + 60 )) weekly limit exhausted" ] && [ -z "$G_SLEPT" ]'
+wr=$(( $(now) + 86400 ))
+gate "" "100 $wr 10 -" "50 - 10 -"
+ok "gate, crossed, no cap: a weekly limit at 100 % until after the end: blocked until the end" '[ "$G_RC" = 0 ] && [ "${G_BLOCK#* }" = "weekly limit exhausted" ] && [ "${G_BLOCK%% *}" -le "$(( $(now) + 36000 ))" ] && [ -z "$G_BLOCK_AGY" ]'
+gate "" "100 $wr 10 -" "100 - 10 -"
+ok "gate, crossed, no cap: both weekly limits at 100 % until the end: the night stops (6)" '[ "$G_RC" = 6 ]'
 INCOGNITA_CLI_REVIEWER=claude
+gate "" "100 $(( $(now) + 3600 )) 10 -"
+ok "gate, no cap: the weekly reset comes before the end: the CLI waits, the night goes on" '[ "$G_RC" = 0 ] && [ "${G_BLOCK#* }" = "weekly limit exhausted" ]'
+gate "" "100 - 10 -"
+ok "gate, no cap: the weekly limit at 100 % until the end: the night stops (6)" '[ "$G_RC" = 6 ]'
 ok "model_fits: each CLI its own models" 'model_fits claude opus && model_fits agy gemini-4-neon-high && model_fits agy gemini-3-orchestrator && ! model_fits agy opus && ! model_fits claude gemini-4-neon && ! model_fits claude ""'
 unset -f usage_now sleep_bounded
 
