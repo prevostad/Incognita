@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ucb2lDropCount"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "alg:ucb2l"
+meaning = "The count n_1 = floor(l_h (l_h - log log T + 4 log log log T) / (2 log log log T)^2) at which the level of UCB-2L drops."
+conventions = "Nat.floor (0 for a negative value)."
+source = "[INC-P009, Section 3, the two-level index]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

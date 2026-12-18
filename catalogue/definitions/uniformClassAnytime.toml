@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.uniformClassAnytime"
+module = "Incognita.StochasticBandits.ExpFamilyClasses"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "def:values"
+meaning = "The class U_c^any of anytime learners: the bound of U_c holds for the learner at every round t >= T0, with t in place of T."
+conventions = "As uniformClass, for one learner alg : Algorithm Unit alpha R."
+source = "[INC-P009, Definition def:values]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

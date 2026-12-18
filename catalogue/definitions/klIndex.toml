@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.klIndex"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "alg:klucb"
+meaning = "The index of KL-UCB_A and KL-UCB-R_A: top if the arm has not been pulled, else glrIndex with the level l(n, N_a), N_a samples and their empirical mean."
+conventions = "EReal-valued; the arms are compared by the parameter index, as in the paper."
+source = "[INC-P009, Algorithms alg:klucb and alg:klucbr]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

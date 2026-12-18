@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.constantLevel"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "alg:ucbc"
+meaning = "The constant level log T - beta log log T - kappa at the horizon T."
+conventions = "Real.log of the natural number T."
+source = "[INC-P009, Algorithms alg:ucbc and alg:klucb]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

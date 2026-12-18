@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ucbpLevel"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "alg:ucbp"
+meaning = "The level of UCB-P at the horizon T and the count n: min {log T, log T - (3/2 + p) log log T - kappa + c0 log T / n}."
+conventions = ""
+source = "[INC-P009, Algorithm alg:ucbp]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

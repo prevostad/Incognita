@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.glrIndex"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "eq:index-glr"
+meaning = "The restricted index of the family on [a1, a2]: max {lambda in [a1, a2] : n sup_{t in [a1, lambda]} [(t - lambda) m - psi(t) + psi(lambda)] <= l}, m the empirical mean, psi = cgf id m."
+conventions = "The maximum is sSup, the supremum over [a1, lambda] an indexed supremum over the subtype (real-valued)."
+source = "[INC-P009, (eq:index-glr)]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

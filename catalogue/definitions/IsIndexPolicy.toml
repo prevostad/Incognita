@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.IsIndexPolicy"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "alg:klucb"
+meaning = "An index policy for the index I: at every round n, after every history h, the policy gives mass 1 to the arms of largest index I n h (any tie rule; the policy is the tie rule)."
+conventions = "LML rounds from 0, after the history of the rounds 0..n-1 (the paper's round n+1); imposed after every history, as P007's IsHoeffdingUCB."
+source = "[INC-P009, Section 3, Algorithms alg:klucb, alg:ucb2l, alg:ucbr, alg:ma3, alg:ucbc, alg:ucbp]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.isIndexPolicy_indexAlgorithm"]
+known_cases = ["Incognita.StochasticBandits.isIndexPolicy_gaussianIndex_log_iff"]
+exclusion = ["Incognita.StochasticBandits.not_isIndexPolicy_const"]
+non_vacuity = []

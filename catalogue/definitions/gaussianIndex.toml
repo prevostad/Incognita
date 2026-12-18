@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.gaussianIndex"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "alg:ucba"
+meaning = "The Gaussian index with the level l(t, N): top if the arm has not been pulled, else empirical mean + sqrt(2 l(n, N_a) / N_a)."
+conventions = "EReal-valued; level evaluated at the round t = n (LML round n, after n rounds) and at the count N_a = pullCount' n h a; a negative level gives the bonus 0."
+source = "[INC-P009, Algorithms alg:ucba, alg:ucbr, alg:ucb2l, alg:ma3, alg:ucbc, alg:ucbp]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.gaussianIndex_log_eq_hoeffdingIndex", "Incognita.StochasticBandits.gaussianIndex_eq_ucbFIndex", "Incognita.StochasticBandits.gaussianIndex_eq_mossIndex"]
+exclusion = []
+non_vacuity = []

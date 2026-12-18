@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ucb2lLevel"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "alg:ucb2l"
+meaning = "The level of UCB-2L at the count n: l_h for n <= n_1, l_h - log log T + 4 log log log T beyond."
+conventions = ""
+source = "[INC-P009, Algorithm alg:ucb2l]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

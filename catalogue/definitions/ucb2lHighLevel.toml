@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ucb2lHighLevel"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "alg:ucb2l"
+meaning = "The high level l_h of UCB-2L: the solution larger than log log T - 4 log log log T of T e^{-l} / (4 sqrt(pi) l^{3/2}) = log log T - 4 log log log T - 1."
+conventions = "Defined as the infimum of the l > ucb2lDrop T with ucb2lFun T l <= ucb2lDrop T - 1, which is the solution when it exists (the function is decreasing); junk value for small T."
+source = "[INC-P009, Section 3, the two-level index]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.ucb2lHighLevel_eq"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ma3Plateau"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "alg:ma3"
+meaning = "The plateau of MA-3: max {c_M + 1/2, log T - (3/2) log log T - log_+ log log T - y}."
+conventions = "log_+ is Mathlib's Real.posLog."
+source = "[INC-P009, Section sec:ma3]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

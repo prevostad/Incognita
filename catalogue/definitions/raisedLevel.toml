@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.raisedLevel"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "eq:raise"
+meaning = "The raised level l(t) + theta log_+(l(t) / n) of round t at the count n."
+conventions = "log_+ is Mathlib's Real.posLog."
+source = "[INC-P009, (eq:raise)]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

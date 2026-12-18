@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.uniformClass"
+module = "Incognita.StochasticBandits.ExpFamilyClasses"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "def:values"
+meaning = "The class U_c of horizon-dependent learners: there are C and T0 >= 3 such that for every T >= T0, every theta in A^K and every sub-optimal arm a, E_theta[N_a(T)] <= (log T + c log log T + C) / K_inf + 1 under pi T."
+conventions = "pi : N -> Algorithm Unit alpha R, pi T used at the horizon T; rounds from 0 (LML's pullCount a T counts the rounds 0..T-1, the paper's N_a(T)); K_inf through ENNReal.toReal; the instances are quantified with [IsMarkovKernel], automatic for parameters in Theta."
+source = "[INC-P009, Definition def:values]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.StochasticBandits.const_not_mem_uniformClass"]
+non_vacuity = []
