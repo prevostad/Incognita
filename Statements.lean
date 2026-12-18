@@ -283,6 +283,8 @@ public import Statements.P004.three_moments
 public import Statements.P004.ufc_lower_bound
 public import Statements.P005.atom_le
 public import Statements.P005.confidence_sequence
+public import Statements.P005.cstar_lower_bound
+public import Statements.P005.cstar_term_ge
 public import Statements.P005.dual_set
 public import Statements.P005.dual_set_structure
 public import Statements.P005.duality_all_laws
@@ -310,6 +312,14 @@ public import Statements.P005.kinf_upper_deviation
 public import Statements.P005.klDiv_mixture_le
 public import Statements.P005.klucbKurtIndex_const_rewards
 public import Statements.P005.klucbKurtIndex_eq_top
+public import Statements.P005.klucbKurt_decomp
+public import Statements.P005.klucbKurt_limsup
+public import Statements.P005.klucbKurt_pullCount_le
+public import Statements.P005.klucbKurt_strict_class
+public import Statements.P005.klucbKurt_tendsto_regret
+public import Statements.P005.klucbKurt_termA
+public import Statements.P005.klucbKurt_termB
+public import Statements.P005.klucbKurt_termC
 public import Statements.P005.klucbKurt_wellDefined
 public import Statements.P005.kurtosisLaws_iff_normalised
 public import Statements.P005.largest_atom
@@ -321,6 +331,7 @@ public import Statements.P005.normalisedKinf_tail
 public import Statements.P005.normalised_class
 public import Statements.P005.normalised_convex_compact
 public import Statements.P005.normalised_moments
+public import Statements.P005.strict_class_lower_bound
 public import Statements.P005.weak_duality
 public import Statements.P006.grid_batchOf
 public import Statements.P006.grid_logEnd

@@ -10,9 +10,10 @@ and the escape lemma: `prop:dual`, `prop:kinfty`, `prop:regularity`, `cor:largeg
 `lem:escape` (20 statements). The third (this one) freezes the concentration and the appendix
 lemmas: `thm:deviation`, `cor:confseq`, `lem:G`, `lem:repr`, `lem:strict`, `lem:lsc`,
 `lem:lambda`, `lem:weak`, `lem:finite`, `lem:alllaws`, `lem:mixkl`, `lem:atom`, `lem:mixture`,
-`lem:expansion`, `lem:tail`, `lem:mixbound` (21 statements). The fourth will freeze the regret:
-`thm:main`, `cor:exact`, `lem:decomp`, `lem:termA`, `lem:termB`, `lem:termC` (see Open problems for
-the reason of the order).
+`lem:expansion`, `lem:tail`, `lem:mixbound` (21 statements). The fourth froze the regret:
+`thm:main`, `cor:exact`, `lem:decomp`, `lem:termA`, `lem:termB`, `lem:termC` (11 statements; see
+Open problems for the reason of the order). Every result of the paper now has its frozen
+statements.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -46,8 +47,13 @@ the reason of the order).
 | lem:index | frozen | Incognita.Statements.P005.klucbKurt_wellDefined | (i), the index is Borel in the history, and some learner has `IsKLUCBKurt κ alg` (the paper's "a well-defined algorithm") |
 | lem:index | frozen | Incognita.Statements.P005.klucbKurtIndex_eq_top | (ii); proof `Incognita.P005.klucbKurtIndex_eq_top` (`Incognita/P005/Index.lean`), from `kinf_le_kinfInfty` (the empirical law has a finite fourth moment) |
 | lem:index | frozen | Incognita.Statements.P005.klucbKurtIndex_const_rewards | (iii); proof `Incognita.P005.klucbKurtIndex_const_rewards` (`Incognita/P005/Index.lean`), the empirical law is `δ_y` and `kinf_dirac` |
-| thm:main | frozen | (fourth statements pull request) | items (i)–(ii) |
-| cor:exact | frozen | (fourth statements pull request) | items (i)–(iv) |
+| thm:main | frozen | Incognita.Statements.P005.klucbKurt_pullCount_le | (i), the constant chosen before the arms, the instance, the learner and `T` (decision 15); "$k_\varepsilon\in(0,1)$" is not a conjunct ($k_\varepsilon<1$ by `kinf_le_kinfInfty` and `kinfInfty_bounds`) |
+| thm:main | frozen | Incognita.Statements.P005.klucbKurt_limsup | (ii), both `limsup`, in eventual form |
+| cor:exact | frozen | Incognita.Statements.P005.cstar_lower_bound | (i) |
+| cor:exact | frozen | Incognita.Statements.P005.klucbKurt_tendsto_regret | (ii) |
+| cor:exact | frozen | Incognita.Statements.P005.cstar_term_ge | (iii) |
+| cor:exact | frozen | Incognita.Statements.P005.strict_class_lower_bound | (iv), the identity and item (i) for $\mathcal H^<_\kappa$ |
+| cor:exact | frozen | Incognita.Statements.P005.klucbKurt_strict_class | (iv), item (ii) for $\mathcal H^<_\kappa$ |
 | thm:deviation | frozen | Incognita.Statements.P005.kinf_upper_deviation | (i), with its consequence at a fixed $n$ |
 | thm:deviation | frozen | Incognita.Statements.P005.kinf_lower_deviation | (ii) |
 | cor:confseq | frozen | Incognita.Statements.P005.confidence_sequence | |
@@ -73,10 +79,10 @@ the reason of the order).
 | lem:mixture | frozen | Incognita.Statements.P005.kinf_le_far_atom | same claim as `prop:kinfty`(ii); proof `Incognita.P005.kinf_le_far_atom` (`Incognita/P005/Mixture.lean`) |
 | lem:expansion | frozen | Incognita.Statements.P005.kinfInfty_expansion | same claims as `prop:kinfty`(iv); proof `Incognita.P005.kinfInfty_expansion` (`Incognita/P005/KinfInftyBounds.lean`) |
 | lem:tail | frozen | Incognita.Statements.P005.normalisedKinf_tail | proof `Incognita.P005.normalisedKinf_tail` (`Incognita/P005/Tail.lean`), the bound on `kl` by P008's `kl_ber_lower_bound` |
-| lem:decomp | frozen | (fourth statements pull request) | |
-| lem:termA | frozen | (fourth statements pull request) | |
-| lem:termB | frozen | (fourth statements pull request) | |
-| lem:termC | frozen | (fourth statements pull request) | |
+| lem:decomp | frozen | Incognita.Statements.P005.klucbKurt_decomp | LML's array model, almost surely (decision 16) |
+| lem:termA | frozen | Incognita.Statements.P005.klucbKurt_termA | |
+| lem:termB | frozen | Incognita.Statements.P005.klucbKurt_termB | for every `ω` of the array model; the boundedness of the set defining $n_T(\varepsilon)$ is a conjunct |
+| lem:termC | frozen | Incognita.Statements.P005.klucbKurt_termC | $(\delta,J,\eta)$: every triple satisfying the conclusion of `kinf_lower_deviation` (decision 16) |
 | lem:mixbound | frozen | Incognita.Statements.P005.mixture_dual_set | proof `Incognita.P005.mixture_dual_set` (`Incognita/P005/MixtureDualSet.lean`), as in the paper; the measure of the homothetic copy is Mathlib's `Measure.addHaar_image_homothety` |
 
 ## Modelling decisions
@@ -201,6 +207,44 @@ the reason of the order).
     $\Lambda$ is `(volume Λ)⁻¹ • volume.restrict Λ` (decision 4). The four items of `lem:lambda`
     share their hypothesis `κ > 1` and are one statement, one conjunct per item, citing each item;
     the items of `lem:G` and `lem:strict` have different shapes and are one statement each.
+15. **The constant of `thm:main`(i).** "There is a constant $C_a(\varepsilon)\in[0,\infty)$,
+    depending only on $\nu_a$, $m^\star$, $\varepsilon$ and $\kappa$, such that for every $T\ge3$
+    the algorithm satisfies …" is written by the order of the quantifiers, as the constants of
+    `thm:deviation`(ii) (decision 13): the law $P=\nu_a$, the best mean $m=m^\star$ (with
+    $m(P)<m$: the arm is suboptimal) and $\varepsilon$ are arguments, then `∃ C, 0 ≤ C ∧`, and only
+    then `∀` the arms (`α : Type u`, an explicit universe), the instance, the arm `a` with
+    `ν a = P` and `⨆ b, ∫ x, id x ∂(ν b) = m`, the learner and $T$. So $C$ depends on none of these.
+    $n_T(\varepsilon)$ is the `sSup` in `ℕ` of the set it maximises (which contains $0$); that this
+    set is bounded, the paper's "max", is a conjunct of `lem:termB`.
+16. **The regret statements.** As P004's: the expectations of `thm:main` and `cor:exact` are
+    integrals under LML's `trajMeasure alg (Environment.bandit ν)`, $R_T$ is the expectation of
+    LML's `regret ν IT.action T` ($=\sum_a\Delta_a\mathbb E N_a(T)$), consistency is LMLExplore's
+    `IsConsistent alg (productClass fun _ ↦ D)`, and every `limsup`/`liminf` is in eventual form
+    (for every real `c` beyond the constant, eventually …). $C^\star(\nu)$ (`eq:cstar`) is
+    `∑ a ∈ univ.filter (0 < gap ν ·), ofReal (gap ν a) / dInf D (ν a) m⋆` in `ℝ≥0∞`, the constant
+    of LMLExplore's Lai–Robbins bound (`eventually_mul_log_le_integral_regret_of_isConsistent`), so
+    that "$0<C^\star(\nu)<\infty$" is a statement in `ℝ≥0∞` and an upper bound by $C^\star=\infty$
+    says nothing (no junk `toReal`); it is used through `toReal` only in the limits of
+    `cor:exact`(ii) and (iv), where (i) proves it finite. $\mathcal K_a$ is used through `toReal`
+    where the paper subtracts from it ($\varepsilon<\mathcal K_a$, $k_\varepsilon$, $n_T$); it is at most
+    $\mathcal K_\infty(\kappa)<\infty$ (`kinf_le_kinfInfty`). The lemmas of the proof
+    (`lem:decomp`–`lem:termC`) need the stack $X_{a,j}$: they are stated in LML's array model
+    `Bandits.ArrayModel.arrayMeasure ν` (entry `ω.2 j a` = the $(j+1)$-th reward of $a$, arm of
+    the Lean round $t$ = `action alg t ω`, the paper's $A_{t+1}$; history `hist alg ω t`), as P004's
+    `imed_decomp`–`imed_termC`; "every run" of a learner is "almost surely" (the drawn arm is in the
+    set of mass $1$ prescribed by `IsKLUCBKurt` only almost surely), and the claims that do not
+    involve the learner (`lem:termB`) hold for every `ω`. $\hat P_{a,s}$ is
+    `(s : ℝ≥0∞)⁻¹ • ∑_{l < s} δ_{ω.2 l a}` (decision 13); $A$ and $B$ are numbers of elements of
+    filters of `Finset.Ico K T` and `Finset.Icc 1 T`, $C$ the `Set.encard` of a set of `s ≥ 1`;
+    $\mathbb E[A]$, $\mathbb E[C]$ are lower integrals in `ℝ≥0∞`. The condition
+    $\mathcal K(\hat P_{a,s},m^\star-\delta)\le\mathcal K_a-\varepsilon$ is written with an addition
+    (decision 2). In `lem:termC`, "$(\delta,J,\eta)$ given by `thm:deviation`(ii)" is every triple
+    satisfying the conclusion of `kinf_lower_deviation` at $(\nu_a,m^\star,\varepsilon)$, a hypothesis
+    of the statement, with the arms in the universe of its probability spaces (so that the array
+    model is one of them); `prove` obtains such a triple from `kinf_lower_deviation`. The standing
+    hypotheses of the appendix that a lemma's claim does not involve are not arguments of its
+    statement ($\varepsilon$ in `lem:decomp`; $a$, $\varepsilon$, $\delta$ in `lem:termA`; the learner
+    and $T$ in `lem:termC`).
 
 ## Back-translations
 
@@ -403,6 +447,83 @@ $\mu$ with $n\,\mathcal K(\hat P_n,\mu)\le b_n$ and $U^-_n$ the same for the emp
 $-X_l$, the probability that $-U^-_n\le m(P)\le U^+_n$ for every $n\ge1$ is at least
 $1-2e^{-x}$ (truncated at $0$). Differences: none in content.
 
+For the regret statements, the arms are a finite type `α` with at least two elements, an instance
+is a Markov kernel `ν : Kernel α ℝ` all of whose laws are in a class ($\mathcal H_\kappa$ unless
+said otherwise), $m^\star=\max_b\int x\,d\nu_b$, $\Delta_b=m^\star-\int x\,d\nu_b$,
+$\mathcal K_a=\mathcal K(\nu_a,m^\star)$, "KL-UCB-Kurt" is any learner with `IsKLUCBKurt κ`, its
+run is `trajMeasure alg (Environment.bandit ν)` (rounds from $0$), $N_a(T)$ counts the pulls of the
+rounds $0,\dots,T-1$, $R_T$ is the expected regret, and
+$C^\star(\nu)=\sum_{b:\Delta_b>0}\Delta_b/\mathcal K(\nu_b,m^\star)\in[0,\infty]$.
+
+**`klucbKurt_pullCount_le`** (`thm:main`(i)). Given $\kappa>1$, $P\in\mathcal H_\kappa$, a real
+$m>\int x\,dP$ and $0<\varepsilon<\mathcal K(P,m)$, there is a real $C\ge0$ such that for every type of
+arms (in a fixed universe) with at least two elements, every instance $\nu\in\mathcal H_\kappa^\alpha$,
+every arm $a$ with $\nu_a=P$ and $m^\star=m$, every KL-UCB-Kurt learner and every $T\ge3$:
+$\mathbb E N_a(T)\le n_T+5/2+C\le(L_T+2\log(1+2(L_T+2\log(4/k))/k))/k+5/2+C$, with $k=\mathcal K(P,m)-\varepsilon$,
+$L_T=\log T+2\log\log T+1$ and $n_T$ the supremum of the $n\in\mathbb N$ with $n k\le g(T,n)$.
+Differences: "depending only on $\nu_a,m^\star,\varepsilon,\kappa$" is the order of the quantifiers
+(decision 15); the suboptimal arm is $a$ with $\nu_a=P$, $m^\star=m>m(P)$; $n_T$ is a `sSup`
+(the set is bounded by `lem:termB`); the paper's "$k_\varepsilon\in(0,1)$" is not a conjunct:
+$k_\varepsilon>0$ is the hypothesis $\varepsilon<\mathcal K(P,m)$, and $k_\varepsilon<1$ follows from
+$\mathcal K(P,m)\le\mathcal K_\infty(\kappa)$ (`kinf_le_kinfInfty`) and
+$\mathcal K_\infty(\kappa)<1/\kappa<1$ (`kinfInfty_bounds`, `prop:kinfty`(iv)).
+
+**`klucbKurt_limsup`** (`thm:main`(ii)). For $\nu\in\mathcal H_\kappa^\alpha$, a suboptimal arm $a$ and a
+KL-UCB-Kurt learner: for every real $c$ with $1/\mathcal K_a<c$ (in $[0,\infty]$), eventually
+$\mathbb E N_a(T)\le c\log T$; and for every real $c$ with $C^\star(\nu)<c$, eventually
+$R_T\le c\log T$. Differences: the `limsup` in eventual form; $\varepsilon$ does not enter (ii).
+
+**`cstar_lower_bound`** (`cor:exact`(i)). For $\nu\in\mathcal H_\kappa^\alpha$ with a suboptimal arm:
+$0<C^\star(\nu)<\infty$, and for every learner consistent over $\mathcal H_\kappa^\alpha$ (LMLExplore's
+`IsConsistent`) and every real $c$ with $c<C^\star(\nu)$, eventually $c\log T\le R_T$. Differences:
+the `liminf` in eventual form.
+
+**`klucbKurt_tendsto_regret`** (`cor:exact`(ii)). For such a $\nu$ and every KL-UCB-Kurt learner: the
+learner is consistent over $\mathcal H_\kappa^\alpha$, and $R_T/\log T\to C^\star(\nu)$ (as a real
+number, finite by (i)). Differences: none in content.
+
+**`cstar_term_ge`** (`cor:exact`(iii)). For $\nu\in\mathcal H_\kappa^\alpha$ and a suboptimal arm $a$:
+$\Delta_a/\mathcal K_\infty(\kappa)\le\Delta_a/\mathcal K_a$ (in $[0,\infty]$) and
+$\kappa\Delta_a<\Delta_a/\mathcal K_\infty(\kappa)$. Differences: none.
+
+**`strict_class_lower_bound`** (`cor:exact`(iv), identity and (i)). With
+$\mathcal H^<_\kappa=\{Q\in\mathcal H_\kappa:\mathrm{kurt}\,Q<\kappa\}$: $\mathcal K_{\inf}(P,\mu;\mathcal H^<_\kappa)=\mathcal K(P,\mu)$
+for every law $P$ and $\mu$; and for $\nu\in(\mathcal H^<_\kappa)^\alpha$ with a suboptimal arm, the
+statement `cstar_lower_bound` with $\mathcal H^<_\kappa$ in place of $\mathcal H_\kappa$ (in the class, in
+$C^\star$ and in the consistency). Differences: none in content.
+
+**`klucbKurt_strict_class`** (`cor:exact`(iv), (ii)). For $\nu\in(\mathcal H^<_\kappa)^\alpha$ with a
+suboptimal arm and every KL-UCB-Kurt learner (the algorithm of $\mathcal H_\kappa$): it is consistent
+over $(\mathcal H^<_\kappa)^\alpha$ and $R_T/\log T\to\sum_{b:\Delta_b>0}\Delta_b/\mathcal K_{\inf}(\nu_b,m^\star;\mathcal H^<_\kappa)$.
+Differences: none in content.
+
+**`klucbKurt_decomp`** (`lem:decomp`). For $\nu\in\mathcal H_\kappa^\alpha$, a suboptimal $a$, an
+optimal $a^\star$, $\delta>0$, $T\ge3$ and a KL-UCB-Kurt learner, almost surely in LML's array
+model: $N_a(T)\le1+\#\{t\in[K,T):U_{a^\star}(t)<m^\star\}+\#\{s\in[1,T]:s\,\mathcal K(\hat P_{a,s},m^\star-\delta)\le g(T,s)\}$,
+where $U_{a^\star}(t)$ is the index after the history of the first $t$ rounds and $\hat P_{a,s}$ the
+empirical law of the first $s$ entries of the row $a$ of the reward array. Differences: "every run"
+is "almost surely"; $\varepsilon$ is not an argument (decision 16).
+
+**`klucbKurt_termA`** (`lem:termA`). For $\nu\in\mathcal H_\kappa^\alpha$, an optimal $a^\star$,
+$T\ge3$ and a KL-UCB-Kurt learner, the lower integral under the array measure of
+$\#\{t\in[K,T):U_{a^\star}(t)<m^\star\}$ is at most $3/2$. Differences: $\mathbb E$ is the lower integral.
+
+**`klucbKurt_termB`** (`lem:termB`). For $\nu\in\mathcal H_\kappa^\alpha$, a suboptimal $a$ and
+$0<\varepsilon<\mathcal K_a$: for every $\delta>0$, $T\ge3$ and every point $\omega$ of the array model,
+the $B$ of `klucbKurt_decomp` is at most $n_T+\#\{s\ge1:\mathcal K(\hat P_{a,s},m^\star-\delta)+\varepsilon\le\mathcal K_a\}$
+(in $\mathbb N\cup\{\infty\}$); for $T\ge3$ the set defining $n_T$ is bounded and $n_T$ is at most the
+explicit bound of `thm:main`(i); and for every $c>1/k_\varepsilon$, eventually $n_T\le c\log T$.
+Differences: "every run" is every $\omega$ ($B$ and $C$ depend on the rewards only); the bounded set
+is stated.
+
+**`klucbKurt_termC`** (`lem:termC`). For $\nu\in\mathcal H_\kappa^\alpha$ (arms in the universe $u$), a
+suboptimal $a$, $0<\varepsilon<\mathcal K_a$, and $\delta>0$, $J\in\mathbb N$, $\eta>0$ such that for
+every probability space in the universe $u$, every i.i.d. sequence of law $\nu_a$ and every $n\ge1$,
+$\mathbb P(\mathcal K(\hat P_n,m^\star-\delta)+\varepsilon\le\mathcal K_a)\le2Je^{-2n\eta^2}$: the lower
+integral under the array measure of $\#\{s\ge1:\mathcal K(\hat P_{a,s},m^\star-\delta)+\varepsilon\le\mathcal K_a\}$ is
+at most $2J/(e^{2\eta^2}-1)$. Differences: "given by `thm:deviation`(ii)" is every triple with the
+property of its conclusion (decision 16).
+
 ## Open problems
 
 - None of the nodes frozen so far seems false or ill-posed.
@@ -416,3 +537,13 @@ $1-2e^{-x}$ (truncated at $0$). Differences: none in content.
   are unconditional; otherwise they take the existence of the learner as a hypothesis, as P004's
   `ufc_lower_bound_satisfiable`. The same holds for `cor:exact`(i), whose hypothesis is a learner
   consistent over $\mathcal H_\kappa^\alpha$.
+- When the fourth statements pull request was written, `klucbKurt_wellDefined` was still open: the
+  witnesses of `klucbKurt_pullCount_le`, `klucbKurt_limsup`, `klucbKurt_tendsto_regret`,
+  `klucbKurt_strict_class`, `klucbKurt_decomp` and `klucbKurt_termA` therefore assume a learner with
+  `IsKLUCBKurt 4` on `Bool` (their hypothesis `h`); every other hypothesis is discharged
+  (`gaussianExampleInst`, $\kappa=4$). In `cstar_lower_bound` and `strict_class_lower_bound` the
+  consistent learners are quantified inside the conclusion (no consistent learner over
+  $\mathcal H_\kappa^\alpha$ is in the library yet; `klucbKurt_tendsto_regret` gives one). The witness
+  of `klucbKurt_termC` assumes the constants of `thm:deviation`(ii) (`kinf_lower_deviation`, open).
+  These hypotheses are exactly the conclusions of frozen statements of the paper; once they are
+  proved, the witnesses become unconditional.
