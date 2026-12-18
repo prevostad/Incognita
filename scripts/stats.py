@@ -1087,7 +1087,9 @@ def formalisation(repo, C, audit=None):
 REPORT_HEAD = re.compile(r"^# Night report (\S+)\s*$", re.M)
 REPORT_SPAN = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) → (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \(server time\)\. "
                          r"Stopped: (.*?)\.?\s*$", re.M)
-REPORT_USAGE = re.compile(r"^Weekly usage of the subscription[^:]*: (.*?) at the start, (.*?) at the end; "
+# One line per CLI of the night since 2026-12-18 (crossed nights): the Claude line (claude.ai) is read
+# when there is one, so that the usage figures stay Claude's; otherwise the only line (a Gemini night).
+REPORT_USAGE = re.compile(r"^Weekly usage of the subscription([^:]*): (.*?) at the start, (.*?) at the end; "
                           r"cap ([^;]*?)(?:; weekly reset ([^;]*?))?\.\s*$", re.M)
 REPORT_TASK = re.compile(r"^- (\d{2}):(\d{2}) (\S+) (\S+): (.*)$")
 # The session of a task event: "(turns N, Ss, $C)" or "(exit R, Ss)", since 2026-11-19 with ", model M"
@@ -1162,9 +1164,10 @@ def parse_report(body):
     s = REPORT_SPAN.search(body)
     if s:
         rep["start"], rep["end"], rep["stopped"] = s.group(1), s.group(2), s.group(3)
-    u = REPORT_USAGE.search(body)
+    us = list(REPORT_USAGE.finditer(body))
+    u = next((x for x in us if "claude.ai" in x.group(1)), us[0] if us else None)
     if u:
-        rep["usage_start"], rep["usage_end"], rep["cap"] = pct(u.group(1)), pct(u.group(2)), pct(u.group(3))
+        rep["usage_start"], rep["usage_end"], rep["cap"] = pct(u.group(2)), pct(u.group(3)), pct(u.group(4))
     lines = body.split("\n")
     if "Tasks:" in lines and rep["start"]:
         # The task list of a night report is the whole events.tsv of its night (every run of it),
@@ -1411,8 +1414,12 @@ def cost(events, reports, prinfo, merged_prs):
                     why = ("rate limit" if why.startswith("rate limit") else "usage unknown" if why.startswith("usage unknown")
                            else "five-hour window" if "five-hour" in why else why)
                     waits[why] += int(m.group(1))
-        readings = [float(e[5].split()[1]) for e in ne if e[2] == "usage" and e[5].startswith("ok ")
+        readings = [(float(e[5].split()[1]), e[5].split()[-1]) for e in ne if e[2] == "usage" and e[5].startswith("ok ")
                     and re.match(r"^\d+(\.\d+)?$", e[5].split()[1] if len(e[5].split()) > 1 else "")]
+        # A crossed night reads both CLIs: Claude's readings only (source agent or lean), as the report line.
+        if any(src != "agy" for _, src in readings):
+            readings = [r for r in readings if r[1] != "agy"]
+        readings = [w for w, _ in readings]
         deltas = [r["usage_end"] - r["usage_start"] for r in runs
                   if r["usage_start"] is not None and r["usage_end"] is not None and r["usage_end"] >= r["usage_start"]]
         sources = sorted({e[6] for e in ne})

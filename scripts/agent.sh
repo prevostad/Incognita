@@ -18,7 +18,8 @@
 # Environment from the loop: INCOGNITA_HEAD (the PR head the task was chosen for), INCOGNITA_TASK_TIMEOUT
 # (seconds), INCOGNITA_NOTE (extra situation line for task.md), and the variables of scripts/lib.sh.
 # Exit: 0 task done (whatever the outcome; recorded in the state), 1 error, 2 usage,
-# 3 Claude is logged out (stop the night), 4 rate limited (reset time in state/rate-limit-until),
+# 3 the session's CLI is logged out (stop the night; the CLI in state/logged-out), 4 rate limited
+# (the CLI blocked until the reset: state/blocked-<cli>, cli_block in scripts/lib.sh),
 # 5 the infrastructure failed before the session (not counted against the target), 7 the agent's
 # ~/work could not be prepared even after one repair (stop the night).
 set -u -o pipefail
@@ -30,6 +31,10 @@ die() { log "fatal: $*"; exit 5; }   # before the session: an infrastructure fai
 role=${1:-}
 target=${2:--}
 is_role "$role" || { echo "usage: scripts/agent.sh <role> [target]; roles: $ROLES" >&2; exit 2; }
+# The CLI of this session: the one of the role's side (INCOGNITA_CLI_AUTHOR or INCOGNITA_CLI_REVIEWER;
+# owner, 2026-12-18). Everything below (is_agy, agent_cli_bin, usage_now) reads it.
+INCOGNITA_AGENT_CLI=$(role_cli "$role")
+cli_valid "$INCOGNITA_AGENT_CLI" || { echo "unknown CLI $INCOGNITA_AGENT_CLI for $role (claude or agy)" >&2; exit 2; }
 init_state || die "cannot create $INCOGNITA_STATE"
 owner_login >/dev/null || die "gh is not logged in (gh api user failed)"
 DEADLINE=$(deadline_epoch) || exit 2
@@ -62,7 +67,7 @@ v=INCOGNITA_MODEL_$upper; [ -n "${!v:-}" ] && model=${!v}
 v=INCOGNITA_TIMEOUT_$upper; [ -n "${!v:-}" ] && timeout_s=${!v}
 nominal_s=$timeout_s   # the role's own time; a session given less (the deadline is near) is "short"
 [ -n "${INCOGNITA_TASK_TIMEOUT:-}" ] && [ "$INCOGNITA_TASK_TIMEOUT" -lt "$timeout_s" ] && timeout_s=$INCOGNITA_TASK_TIMEOUT
-effort=$INCOGNITA_EFFORT
+if is_review_role "$role"; then effort=$INCOGNITA_EFFORT_REVIEWER; else effort=$INCOGNITA_EFFORT_AUTHOR; fi
 turns=$INCOGNITA_MAX_TURNS
 
 web="WebSearch,WebFetch"
@@ -790,8 +795,9 @@ EOF
   cli_cmd=(bash -c 'p=$(cat); exec "$1" "${@:2}" -p "$p"' _ "$AGENT_AGY" "${agy_args[@]}")
   use_token=no
 else
-  claude_args=(-p --output-format json --model "$model" --effort "$effort" --max-turns "$turns"
+  claude_args=(-p --output-format json --model "$model" --max-turns "$turns"
     --permission-mode acceptEdits --allowedTools "$tools")
+  [ -n "$effort" ] && claude_args+=(--effort "$effort")
   cli_cmd=("$AGENT_CLAUDE" "${claude_args[@]}")
   use_token=yes
 fi
@@ -945,6 +951,7 @@ if [ "$is_error" = true ] && [ -z "$cut_reason" ]; then
   log "session error text: $(printf '%s' "$errtext" | one_line 300)"
   if printf '%s' "$errtext" | grep -qiE "$LOGOUT_RE"; then
     record_event stop "$role" "$target" "$INCOGNITA_AGENT_CLI logged out"
+    printf '%s\n' "$INCOGNITA_AGENT_CLI" > "$INCOGNITA_STATE/logged-out"   # read by loop.sh and night.sh
     if is_agy; then
       log "Antigravity CLI (agy) is logged out: run \`agy\` as the loop user to sign in again"
     else
@@ -966,20 +973,20 @@ if [ "$is_error" = true ] && [ -z "$cut_reason" ]; then
       limited=true
       [[ "$srs" =~ ^[0-9]+$ ]] && reset=$srs
       log "refused at the start: the scoped limit $sn is at $sp %"
-    elif [ "$(counter_inc refused-start)" -lt 2 ]; then
+    elif [ "$(counter_inc "refused-start $INCOGNITA_AGENT_CLI")" -lt 2 ]; then
       limited=true reset=$(( $(now) + 600 ))
     else
       log "refused at the start again, without a recognised limit (an invalid model or option?): counted as a failure"
       record_event refused-start "$role" "$target" "$(printf '%s' "$errtext" | one_line 300)"
-      finish fail "refused-at-start ($(counter_get refused-start) in a row, $subtype)"
+      finish fail "refused-at-start ($(counter_get "refused-start $INCOGNITA_AGENT_CLI") in a row, $subtype)"
     fi
   fi
   if [ "$limited" = true ]; then
     [ -n "$reset" ] || reset=$(( $(now) + 1800 ))
     [ "$reset" -gt $(( $(now) + INCOGNITA_RESET_MAX )) ] && reset=$(( $(now) + INCOGNITA_RESET_MAX ))
-    printf '%s\n' "$reset" > "$INCOGNITA_STATE/rate-limit-until"
-    record_event quota "$role" "$target" "rate limited until $(date -d "@$reset" '+%H:%M')"
-    log "rate limited until $(date -d "@$reset" '+%F %T')"
+    cli_block "$INCOGNITA_AGENT_CLI" "$reset" "rate limit"
+    record_event quota "$role" "$target" "rate limited until $(date -d "@$reset" '+%H:%M') ($INCOGNITA_AGENT_CLI)"
+    log "rate limited until $(date -d "@$reset" '+%F %T'): no task of $INCOGNITA_AGENT_CLI starts before"
     quota_cut=true cut_reason=quota
     if [ "$refused_at_start" = true ]; then
       record_attempt "$role" "$target" skip rate-limited
@@ -987,7 +994,7 @@ if [ "$is_error" = true ] && [ -z "$cut_reason" ]; then
     fi
   fi
 fi
-[ "$refused_at_start" = true ] || counter_set refused-start 0
+[ "$refused_at_start" = true ] || counter_set "refused-start $INCOGNITA_AGENT_CLI" 0
 # Out of time with less than the role's own timeout: the deadline cut it (not a failure; see above).
 [ -z "$cut_reason" ] && [ "$subtype" = timeout ] && [ "$short_budget" = true ] && cut_reason=deadline
 # A repair of a paper pull request's failed build (not a referee's round): counted, in a row, for

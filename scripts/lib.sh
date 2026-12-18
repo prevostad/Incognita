@@ -16,19 +16,32 @@ INCOGNITA_LOGS=$INCOGNITA_HOME/logs
 : "${INCOGNITA_EXCHANGE:=/srv/incognita}"
 : "${INCOGNITA_AGENT_ENV:=/etc/incognita/agent.env}"
 : "${INCOGNITA_AGY_AUTH:=/etc/incognita/agy-auth}"
-: "${INCOGNITA_AGENT_CLI:=claude}"             # claude | agy (Antigravity CLI)
+# The two sides of a night (owner, 2026-12-18: crossed nights, to compare the model families): the
+# authors (every role that is not a review role) and the reviewers (REVIEW_ROLES, below) each run
+# with one CLI, claude (Claude Code) or agy (Antigravity CLI, Gemini). Both the same: a night of one
+# family. role_cli gives the CLI of a role; INCOGNITA_AGENT_CLI is only the CLI of the current
+# session or reading (agent.sh sets it from the role; with_cli sets it for one call), never a setting.
+: "${INCOGNITA_CLI_AUTHOR:=claude}"
+: "${INCOGNITA_CLI_REVIEWER:=$INCOGNITA_CLI_AUTHOR}"
+unset INCOGNITA_AGENT_CLI   # never inherited from the environment (it is not a setting)
+INCOGNITA_AGENT_CLI=$INCOGNITA_CLI_AUTHOR
 : "${INCOGNITA_AGENT_MEMORY:=6G}"
 : "${INCOGNITA_MAX_TASKS:=0}"                  # 0: unlimited; >0: stop the night after this many tasks
-: "${INCOGNITA_MODEL_AUTHOR:=opus}"
-: "${INCOGNITA_MODEL_REVIEWER:=sonnet}"
-# review-statements freezes the statements that Lean will hold the paper to (their fidelity is not
-# checked again after the merge): the strongest model by default (owner, 2026-11-25).
-# INCOGNITA_MODEL_REVIEW_STATEMENTS, when set, wins (the per-role variable of agent.sh).
-: "${INCOGNITA_MODEL_FREEZE:=opus}"
-# review-pr of a proof PR (role prove): Lean checks the frozen statement, the review only looks for
-# duplicates and scope (owner, 2026-11-23); INCOGNITA_MODEL_REVIEW_PR, when set, wins.
-: "${INCOGNITA_MODEL_REVIEW_PROOFS:=sonnet}"
+# The model of each side, by default the strongest of its family at the high level (owner,
+# 2026-12-18: Opus high or Gemini 4 Neon high for every role). review-statements freezes the
+# statements that Lean will hold the paper to (owner, 2026-11-25: the strongest model) and review-pr
+# of a proof PR only looks for duplicates and scope (owner, 2026-11-23): both are reviews, on the
+# reviewers' side. A per-role variable of agent.sh (INCOGNITA_MODEL_REVIEW_STATEMENTS,
+# INCOGNITA_MODEL_REVIEW_PR...), when set, wins.
+cli_default_model() { case "$1" in agy) echo gemini-4-neon ;; *) echo opus ;; esac; }
+: "${INCOGNITA_MODEL_AUTHOR:=$(cli_default_model "$INCOGNITA_CLI_AUTHOR")}"
+: "${INCOGNITA_MODEL_REVIEWER:=$(cli_default_model "$INCOGNITA_CLI_REVIEWER")}"
+: "${INCOGNITA_MODEL_FREEZE:=$INCOGNITA_MODEL_REVIEWER}"
+: "${INCOGNITA_MODEL_REVIEW_PROOFS:=$INCOGNITA_MODEL_REVIEWER}"
+# The reasoning level of each side; empty: none passed (an agy model whose slug holds the level).
 : "${INCOGNITA_EFFORT:=high}"
+: "${INCOGNITA_EFFORT_AUTHOR=$INCOGNITA_EFFORT}"
+: "${INCOGNITA_EFFORT_REVIEWER=$INCOGNITA_EFFORT}"
 : "${INCOGNITA_MAX_TURNS:=1000}"
 # Time per task (seconds): long on purpose (owner, 2026-11-14), capped by the night's end; the
 # weekly cap is also checked during a session (INCOGNITA_CAP_WATCH). A per-role override is
@@ -112,6 +125,33 @@ now() { date +%s; }
 is_dry() { [ "$INCOGNITA_DRY_RUN" = 1 ]; }
 is_agy() { [ "${INCOGNITA_AGENT_CLI:-claude}" = agy ]; }
 agent_cli_bin() { if is_agy; then printf '%s\n' "$AGENT_AGY"; else printf '%s\n' "$AGENT_CLAUDE"; fi; }
+# The CLI of each side of the night (INCOGNITA_CLI_AUTHOR, INCOGNITA_CLI_REVIEWER, at the top).
+cli_valid() { case "$1" in claude|agy) return 0 ;; *) return 1 ;; esac; }
+# role_cli <role>: the CLI that runs this role tonight (the reviews: the reviewers' side).
+role_cli() { if is_review_role "$1"; then echo "$INCOGNITA_CLI_REVIEWER"; else echo "$INCOGNITA_CLI_AUTHOR"; fi; }
+# night_clis: the CLIs of the night, each once (the authors' first).
+night_clis() {
+  if [ "$INCOGNITA_CLI_AUTHOR" = "$INCOGNITA_CLI_REVIEWER" ]; then echo "$INCOGNITA_CLI_AUTHOR"
+  else echo "$INCOGNITA_CLI_AUTHOR $INCOGNITA_CLI_REVIEWER"; fi
+}
+# with_cli <cli> <command...>: run a function of this file for this CLI (is_agy, usage_now, auth_set,
+# reset_auth, agent_cli_bin read INCOGNITA_AGENT_CLI; bash scopes the local to the call).
+with_cli() { local INCOGNITA_AGENT_CLI=$1; shift; "$@"; }
+# cli_model <cli> / cli_effort <cli>: the model and level of the side that uses this CLI (the
+# authors' when both do): for the startup probe of the CLI.
+cli_model() { if [ "$INCOGNITA_CLI_AUTHOR" = "$1" ]; then echo "$INCOGNITA_MODEL_AUTHOR"; else echo "$INCOGNITA_MODEL_REVIEWER"; fi; }
+cli_effort() { if [ "$INCOGNITA_CLI_AUTHOR" = "$1" ]; then echo "$INCOGNITA_EFFORT_AUTHOR"; else echo "$INCOGNITA_EFFORT_REVIEWER"; fi; }
+# model_fits <cli> <model>: the model is one of this CLI's (agy: Gemini models and Orchestrator;
+# claude: the others). A Claude model sent to agy, or the reverse, would be refused at every start.
+model_fits() {
+  case "$2" in
+    gemini*|*orchestrator*) [ "$1" = agy ] ;;
+    "") return 1 ;;
+    *) [ "$1" = claude ] ;;
+  esac
+}
+# cli_name <cli>: for the owner and the reports.
+cli_name() { case "$1" in agy) echo "Gemini (agy)" ;; *) echo "Claude" ;; esac; }
 in_list() { case " $2 " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 is_review_role() { in_list "$1" "$REVIEW_ROLES"; }
 is_role() { in_list "$1" "$ROLES"; }
@@ -308,6 +348,8 @@ reset_agy_auth() {
 }
 auth_set() { if is_agy; then agy_auth_set; else token_set; fi; }
 reset_auth() { if is_agy; then reset_agy_auth; else reset_token; fi; }
+# reset_night_auth: the credentials of every CLI of the night are removed (night.sh, at its end).
+reset_night_auth() { local c rc=0; for c in $(night_clis); do with_cli "$c" reset_auth || rc=1; done; return "$rc"; }
 # tauceti_running: the Tau Ceti worker of this user runs (never at the same time as a night).
 tauceti_running() { pgrep -u "$(id -u)" -f 'tauceti .*work' >/dev/null; }
 
@@ -489,19 +531,23 @@ print(week[0], week[1], session[0], session[1])
 # source `agent`: the agents' token, `lean`: the Tau Ceti pacer, `agy`: agy /usage), from a reading
 # at most max-age seconds old (default 0: a new one; failures are cached too). Non-zero, with the
 # reason on stdout ("HTTP 403", "no token"...), when it cannot be read either way.
+usage_file() { if is_agy; then echo "$INCOGNITA_STATE/usage-last-agy"; else echo "$INCOGNITA_STATE/usage-last"; fi; }
+# usage_forget: the next reading of this CLI's usage is a new one (after one of its tasks).
+usage_forget() { rm -f "$(usage_file)"; }
 usage_now() {
-  local age=${1:-0} f=$INCOGNITA_STATE/usage-last t kind rest tmp code line
-  is_agy && f=$INCOGNITA_STATE/usage-last-agy
+  local age=${1:-0} f t kind rest tmp code line
+  f=$(usage_file)
   if [ "$age" -gt 0 ] && read -r t kind rest 2>/dev/null < "$f" && [[ "$t" =~ ^[0-9]+$ ]] \
       && [ $(( $(now) - t )) -le "$age" ]; then
     echo "$rest"
     [ "$kind" = ok ]; return
   fi
-  rm -f "$INCOGNITA_STATE/usage-scoped"
   if is_agy; then
     if rest=$(usage_agy); then kind=ok line="$rest agy"
     else kind=err line="unreadable answer of agy /usage"; fi
   else
+    # usage-scoped (one model's weekly limit) is Claude's only: an agy reading never touches it.
+    rm -f "$INCOGNITA_STATE/usage-scoped"
     tmp=$(mktemp) || return 1
     code=$(usage_fetch "$tmp")
     if [ "$code" = 200 ] && line=$(usage_parse < "$tmp"); then kind=ok line="$line agent"
@@ -547,65 +593,91 @@ cap_decision() {
 # (write-paper, prove, revise, formalize-statements, fix-pr, propose-roadmap, and bibliographer and
 # garden, whose sessions may last hours: 2026-12-04, a bibliographer at 95 % of the cap spent 10 $).
 short_role() { is_review_role "$1"; }
-# usage_gate: before every task of the loop. 0: a task may start, with CAP_SHORT_ONLY=1 when the
-# weekly usage is within INCOGNITA_CAP_MARGIN points of INCOGNITA_WEEKLY_CAP (pick then takes short
-# roles only). 6: the weekly usage reached the cap (the night stops). 1: the deadline came while
-# waiting. Waits, never past the deadline: until the reset of the five-hour window when it is
-# exhausted; 10 min when the usage cannot be read and a cap is set (without a cap, the task starts
-# anyway). A dry run reads the usage (with the token, if there is one) but never waits.
-CAP_SHORT_ONLY=0
-USAGE_NOTE="" SCOPED_NOTE=""
-usage_note() { [ "$USAGE_NOTE" = "$1" ] || { USAGE_NOTE=$1; log "== $1"; }; }
+# The quota of each CLI of the night (owner, 2026-12-18: in a crossed night, one family waiting for
+# its quota never stops the other). One state per CLI, state/blocked-<cli> ("<until> <reason>"): no
+# task of this CLI starts before <until>. It is written by usage_gate (the five-hour window is
+# exhausted; the usage cannot be read while a cap is set; the weekly cap is reached, until the end of
+# the night) and by agent.sh (a session cut or refused by a limit). pick (scripts/loop.sh) reads it;
+# when every task it could start is blocked, the loop sleeps (one_pass, exit 13). A dry run blocks
+# nothing.
+cli_block() {  # cli until reason
+  if is_dry; then log "dry run: $1 would be blocked until $(date -d "@$2" '+%F %T') ($3)"; return 0; fi
+  printf '%s %s\n' "$2" "$3" > "$INCOGNITA_STATE/blocked-$1"
+}
+# cli_blocked <cli>: 0, and "<until> <reason>" on stdout, while this CLI is blocked.
+cli_blocked() {
+  local u r
+  read -r u r 2>/dev/null < "$INCOGNITA_STATE/blocked-$1" || return 1
+  if [[ "$u" =~ ^[0-9]+$ ]] && [ "$u" -gt "$(now)" ]; then echo "$u $r"; return 0; fi
+  rm -f "$INCOGNITA_STATE/blocked-$1"
+  return 1
+}
+# cap_short <cli>: 1 when this CLI's weekly usage is within INCOGNITA_CAP_MARGIN points of the cap
+# (usage_gate): pick then takes its short roles only.
+cap_short() { local v=CAP_SHORT_$1; echo "${!v:-0}"; }
+# usage_gate: before every task of the loop, for every CLI of the night: reads its usage (at most
+# INCOGNITA_USAGE_TTL seconds old) and updates its state. INCOGNITA_WEEKLY_CAP applies to each CLI's
+# own weekly figure (claude.ai, Settings, Usage; agy /usage). Never sleeps. 0: go on (pick reads the
+# states); 6: every CLI of the night reached the cap (the night stops).
+USAGE_NOTE_claude="" USAGE_NOTE_agy="" SCOPED_NOTE=""
+usage_note() {  # cli message: logged once while it stays the same
+  local v=USAGE_NOTE_$1
+  [ "${!v}" = "$2" ] || { printf -v "$v" '%s' "$2"; log "== $2"; }
+}
 usage_gate() {
-  local u rc w wr s sr src secs
-  CAP_SHORT_ONLY=0
-  while [ "$(remaining)" -gt 0 ]; do
-    rc=0; u=$(usage_now "$INCOGNITA_USAGE_TTL") || rc=$?
+  local c u rc w wr s sr src until n=0 capped=0 b
+  for c in $(night_clis); do
+    n=$(( n + 1 ))
+    printf -v "CAP_SHORT_$c" 0
+    if b=$(cli_blocked "$c"); then
+      [ "${b#* }" = cap ] && capped=$(( capped + 1 ))
+      continue
+    fi
+    rc=0; u=$(with_cli "$c" usage_now "$INCOGNITA_USAGE_TTL") || rc=$?
     if [ "$rc" != 0 ]; then
       if [ -z "$INCOGNITA_WEEKLY_CAP" ]; then
-        usage_note "usage: cannot be read ($u); no weekly cap is set: tasks start anyway"
-        return 0
+        usage_note "$c" "usage of $c: cannot be read ($u); no weekly cap is set: its tasks start anyway"
+        continue
       fi
-      usage_note "usage: cannot be read ($u): the weekly cap cannot be checked; looking again every 10 min"
-      is_dry && { log "dry run: would wait 10 min"; return 0; }
-      set_activity "usage unknown ($u): waiting"
-      record_event quota-wait - - "600s (usage unknown: $u)"
-      sleep_bounded 600
+      usage_note "$c" "usage of $c: cannot be read ($u): the weekly cap cannot be checked; its tasks wait, looking again every 10 min"
+      cli_block "$c" $(( $(now) + 600 )) "usage unknown: $u"
       continue
     fi
     read -r w wr s sr src <<< "$u"
     if [[ "$s" =~ ^[0-9.]+$ ]] && awk -v s="$s" 'BEGIN { exit !(s + 0 >= 100) }'; then
-      secs=600
-      [[ "$sr" =~ ^[0-9]+$ ]] && [ "$sr" -gt "$(now)" ] && secs=$(( sr - $(now) + 60 ))
-      is_dry && { log "dry run: the five-hour window is exhausted ($s %): would wait ${secs}s"; return 0; }
-      log "== quota: the five-hour window is exhausted ($s %); waiting ${secs}s for its reset"
-      set_activity "five-hour window exhausted: waiting"
-      record_event quota-wait - - "${secs}s (five-hour window exhausted)"
-      sleep_bounded "$secs"
-      rm -f "$INCOGNITA_STATE/usage-last" "$INCOGNITA_STATE/usage-last-agy"
+      until=$(( $(now) + 600 ))
+      [[ "$sr" =~ ^[0-9]+$ ]] && [ "$sr" -gt "$(now)" ] && until=$(( sr + 60 ))
+      log "== quota: the five-hour window of $c is exhausted ($s %): its tasks wait until $(date -d "@$until" '+%F %T')"
+      cli_block "$c" "$until" "five-hour window exhausted"
+      with_cli "$c" usage_forget
       continue
     fi
     case "$(cap_decision "$w" "$INCOGNITA_WEEKLY_CAP")" in
       stop)
-        log "== weekly usage $w % reached the cap $INCOGNITA_WEEKLY_CAP %: no task starts any more, the night stops"
-        record_event weekly-cap - - "weekly usage $w % >= cap $INCOGNITA_WEEKLY_CAP %"
-        return 6 ;;
+        log "== weekly usage of $c $w % reached the cap $INCOGNITA_WEEKLY_CAP %: no task of $c starts any more tonight"
+        cli_block "$c" $(( ${DEADLINE:-0} > 0 ? ${DEADLINE:-0} : $(now) + 86400 )) cap   # until the end of the night
+        capped=$(( capped + 1 ))
+        continue ;;
       short)
-        CAP_SHORT_ONLY=1
-        usage_note "weekly usage $w %, within $INCOGNITA_CAP_MARGIN points of the cap $INCOGNITA_WEEKLY_CAP %: only reviews and referees start" ;;
-      *) usage_note "weekly usage $w % (cap ${INCOGNITA_WEEKLY_CAP:-none}), five-hour window ${s} %, read with $(usage_source "$src")" ;;
+        printf -v "CAP_SHORT_$c" 1
+        usage_note "$c" "weekly usage of $c $w %, within $INCOGNITA_CAP_MARGIN points of the cap $INCOGNITA_WEEKLY_CAP %: only its reviews and referees start" ;;
+      *) usage_note "$c" "weekly usage of $c $w % (cap ${INCOGNITA_WEEKLY_CAP:-none}), five-hour window ${s} %, read with $(usage_source "$src")" ;;
     esac
-    # A scoped limit (one model's weekly limit) at 100 %: its sessions are refused at their start
-    # (scripts/agent.sh waits for its reset); logged here, once.
+    # A scoped limit (one model's weekly limit, Claude only) at 100 %: its sessions are refused at
+    # their start (scripts/agent.sh blocks the CLI until its reset); logged here, once.
     local sp srs sn
-    if read -r sp srs sn 2>/dev/null < "$INCOGNITA_STATE/usage-scoped" && [[ "$sp" =~ ^[0-9.]+$ ]] \
+    if [ "$c" = claude ] && read -r sp srs sn 2>/dev/null < "$INCOGNITA_STATE/usage-scoped" && [[ "$sp" =~ ^[0-9.]+$ ]] \
         && awk -v s="$sp" 'BEGIN { exit !(s + 0 >= 100) }' && [ "$SCOPED_NOTE" != "$sn $srs" ]; then
       SCOPED_NOTE="$sn $srs"
       log "== the scoped limit $sn is at $sp %$([[ "$srs" =~ ^[0-9]+$ ]] && date -d "@$srs" '+ (reset %F %H:%M)'): the sessions it covers are refused until its reset"
     fi
-    return 0
   done
-  return 1
+  if [ "$n" -gt 0 ] && [ "$capped" -ge "$n" ]; then
+    log "== every CLI of the night reached the weekly cap $INCOGNITA_WEEKLY_CAP %: the night stops"
+    record_event weekly-cap - - "weekly usage >= cap $INCOGNITA_WEEKLY_CAP % ($(night_clis | tr ' ' '+'))"
+    return 6
+  fi
+  return 0
 }
 usage_source() { case "$1" in lean) echo "lean's Claude login (tauceti status)" ;; agy) echo "lean's Gemini login (agy /usage)" ;; *) echo "the agents' token" ;; esac; }
 # usage_text <usage_now line or reason>: "39 %", "53 % (lean's Claude login...)" or "unknown (HTTP

@@ -6,8 +6,8 @@
 # Usage: scripts/loop.sh            in the loop's clone of main (on branch main, never edited by hand)
 #        INCOGNITA_DRY_RUN=1 scripts/loop.sh    one pass: print what would be done, change nothing
 #
-# Exit: 0 deadline reached (or dry run done), 3 Claude logged out, 6 the weekly usage reached
-# INCOGNITA_WEEKLY_CAP, 7 the agent's ~/work could not be prepared even after a repair, 1 fatal
+# Exit: 0 deadline reached (or dry run done), 3 a CLI is logged out (state/logged-out), 6 the weekly
+# usage of every CLI of the night reached INCOGNITA_WEEKLY_CAP, 7 the agent's ~/work could not be prepared even after a repair, 1 fatal
 # error. Never exits on its own otherwise: no `set -e`; every call is
 # checked.
 set -u -o pipefail
@@ -50,23 +50,16 @@ until owner_login >/dev/null; do
   [ "$(remaining)" -le 120 ] && exit 0
   sleep 120
 done
-log "== loop start (pid $$), owner $OWNER, deadline $([ "$DEADLINE" = 0 ] && echo none || date -d "@$DEADLINE" '+%F %T'), pace ${INCOGNITA_PACE:-default}, weekly cap ${INCOGNITA_WEEKLY_CAP:-none}${INCOGNITA_WEEKLY_CAP:+ %}, automerge ${INCOGNITA_AUTOMERGE:-none}"
+log "== loop start (pid $$), owner $OWNER, authors $INCOGNITA_CLI_AUTHOR, reviewers $INCOGNITA_CLI_REVIEWER, deadline $([ "$DEADLINE" = 0 ] && echo none || date -d "@$DEADLINE" '+%F %T'), pace ${INCOGNITA_PACE:-default}, weekly cap ${INCOGNITA_WEEKLY_CAP:-none}${INCOGNITA_WEEKLY_CAP:+ %}, automerge ${INCOGNITA_AUTOMERGE:-none}"
 
 # ---------------------------------------------------------------- quota
-# The weekly cap and the five-hour window: usage_gate (scripts/lib.sh), before every task.
-# INCOGNITA_PACE=0:100 (the owner's rule) or off: no pacing; rate-limit errors of a session make the
-# loop wait until the reset. Otherwise, v1's Tau Ceti pacer (`tauceti status --json`).
+# The weekly cap, the five-hour window and the limits that cut a session: one state per CLI
+# (cli_block, usage_gate in scripts/lib.sh), read by pick; when every task that could start is
+# blocked, the pass returns 13 and the loop sleeps (main loop, below).
+# INCOGNITA_PACE=0:100 (the owner's rule) or off: no pacing. Otherwise, v1's Tau Ceti pacer
+# (`tauceti status --json`, Claude's quota only), before every task.
 tauceti_conf=${INCOGNITA_TAUCETI_CONF:-https://raw.githubusercontent.com/LeanMachineLearning/LMLExplore/main/tauceti.toml}
 wait_for_quota() {
-  local until
-  until=$(cat "$INCOGNITA_STATE/rate-limit-until" 2>/dev/null || echo 0)
-  if [[ "$until" =~ ^[0-9]+$ ]] && [ "$until" -gt "$(now)" ]; then
-    log "== quota: rate limited until $(date -d "@$until" '+%F %T'); waiting"
-    set_activity "rate limited until $(date -d "@$until" '+%H:%M')"
-    record_event quota-wait - - "$(( until - $(now) ))s (rate limit)"
-    sleep_bounded $(( until - $(now) + 30 ))
-  fi
-  rm -f "$INCOGNITA_STATE/rate-limit-until"
   case "${INCOGNITA_PACE:-}" in 0:100|off) return 0 ;; esac
   local q ok next s
   while [ "$(remaining)" -gt 0 ]; do
@@ -177,13 +170,25 @@ task_budget() {  # role: seconds a task of this role may take now (0 if it does 
   echo "$b"
 }
 T_ROLE="" T_TARGET="" T_HEAD="" T_NOTE="" T_BUDGET=0
+# QUOTA_SKIP: "<until>\t<cli>\t<reason>" of the earliest blocked CLI whose task pick refused in this
+# choice (empty: none); one_pass returns 13 when nothing else could start.
+QUOTA_SKIP=""
 pick() {  # role target head note: select this task if allowed and it fits before the deadline
-  local b
-  # Near the weekly cap (usage_gate), only short tasks: the reviews and the referees (short_role).
-  [ "$CAP_SHORT_ONLY" = 1 ] && ! short_role "$1" && return 1
+  local b c q
+  c=$(role_cli "$1")
+  # Near the weekly cap of its CLI (usage_gate), only short tasks: the reviews and the referees.
+  [ "$(cap_short "$c")" = 1 ] && ! short_role "$1" && return 1
   can_try "$1" "$2" "$3" || return 1
   b=$(task_budget "$1")
   [ "$b" -gt 0 ] || return 1
+  # Its CLI is blocked (quota): the next task is looked at, so that the other CLI of a crossed night
+  # keeps working (owner, 2026-12-18).
+  if q=$(cli_blocked "$c"); then
+    if [ -z "$QUOTA_SKIP" ] || [ "${q%% *}" -lt "${QUOTA_SKIP%%$'\t'*}" ]; then
+      QUOTA_SKIP="${q%% *}"$'\t'"$c"$'\t'"${q#* }"
+    fi
+    return 1
+  fi
   T_ROLE=$1 T_TARGET=$2 T_HEAD=$3 T_NOTE=$4 T_BUDGET=$b
   return 0
 }
@@ -770,7 +775,7 @@ pick_write_paper() {  # cap: fewer than this many papers in review in the roadma
 }
 
 choose_task() {
-  T_ROLE="" T_TARGET="" T_HEAD="" T_NOTE="" T_BUDGET=0
+  T_ROLE="" T_TARGET="" T_HEAD="" T_NOTE="" T_BUDGET=0 QUOTA_SKIP=""
   local n H br draft mg role target labels ci kind cie sc pv rv rounds fixes fixer reopened lean rb lr bh
   local fixes_list="" reviews_list=""
   # 1. main is red: one fix-main task. Until it is green again, no other task starts but the work on
@@ -1033,7 +1038,7 @@ choose_task() {
 
 # ---------------------------------------------------------------- one pass
 MAIN_RED=0 AUDIT="" AUDIT_OK=0 MAIN_SHA="" UNFROZEN="" UNFROZEN_OK=0
-one_pass() {  # 0 did something, 10 idle, 11 GitHub unknown, 12 infrastructure failure, 3 logged out, 6 weekly cap
+one_pass() {  # 0 did something, 10 idle, 13 every possible task waits for its CLI's quota (QUOTA_SKIP), 11 GitHub unknown, 12 infrastructure failure, 3 logged out, 6 weekly cap
   STS=() LEAN=()
   NEEDS_REBASE=""
   set_activity "pass: reading GitHub"
@@ -1082,9 +1087,9 @@ one_pass() {  # 0 did something, 10 idle, 11 GitHub unknown, 12 infrastructure f
     k=$(( k + 1 ))
     [ "$rc" = 0 ] && { did=1; REBASED="$REBASED $n"; }
   done < "$ROWS"
-  # The weekly cap and the five-hour window, read before every task (a dry run never waits).
+  # The weekly cap and the five-hour window of every CLI, read before every task (never waits).
   rc=0; usage_gate || rc=$?
-  case "$rc" in 0) ;; 6) return 6 ;; *) return 0 ;; esac   # 1: the deadline came while waiting
+  [ "$rc" = 6 ] && return 6
   if ! is_dry && [ "${INCOGNITA_MAX_TASKS:-0}" -gt 0 ]; then
     local done_tasks
     done_tasks=$(awk -F'\t' '$2 == "task" && $5 !~ /^skip /' "$NIGHT_DIR/events.tsv" 2>/dev/null | wc -l | tr -d ' ')
@@ -1096,6 +1101,7 @@ one_pass() {  # 0 did something, 10 idle, 11 GitHub unknown, 12 infrastructure f
   # One agent task.
   if ! choose_task; then
     [ "$did" = 1 ] && return 0
+    [ -n "$QUOTA_SKIP" ] && return 13
     return 10
   fi
   log "== task: $T_ROLE $T_TARGET${T_HEAD:+ (head ${T_HEAD:0:12})}, budget ${T_BUDGET}s${T_NOTE:+ — $T_NOTE}"
@@ -1119,7 +1125,7 @@ one_pass() {  # 0 did something, 10 idle, 11 GitHub unknown, 12 infrastructure f
   AGENT_PID=$!
   wait "$AGENT_PID" || rc=$?
   AGENT_PID=""
-  rm -f "$INCOGNITA_STATE/usage-last"   # the next task reads the usage again
+  with_cli "$(role_cli "$T_ROLE")" usage_forget   # the next task reads this CLI's usage again
   case "$rc" in
     0) ;;
     3) return 3 ;;
@@ -1148,13 +1154,23 @@ while :; do
   is_dry && { log "dry run: one pass done (rc $rc)"; exit 0; }
   case "$rc" in
     0) backoff=60 ;;
-    3) log "== $INCOGNITA_AGENT_CLI is logged out: the loop stops"; record_event stop - - "$INCOGNITA_AGENT_CLI logged out"; exit 3 ;;
+    3) lo=$(cat "$INCOGNITA_STATE/logged-out" 2>/dev/null || echo "a CLI")
+       log "== $lo is logged out: the loop stops"; record_event stop - - "$lo logged out"; exit 3 ;;
     6) log "== the weekly cap is reached: the loop stops"; record_event stop - - "weekly cap"; exit 6 ;;
     7) log "== the agent's ~/work could not be prepared, even after a repair: the loop stops"
        record_event stop - - "agent work broken"; exit 7 ;;
     8) log "== task limit reached ($INCOGNITA_MAX_TASKS): the loop stops"; record_event stop - - "task limit ($INCOGNITA_MAX_TASKS)"; exit 8 ;;
     10) log "== nothing to do: sleeping $(( INCOGNITA_IDLE_SLEEP / 60 )) min"; set_activity "idle"
         record_event idle - - "${INCOGNITA_IDLE_SLEEP}s"; sleep_bounded "$INCOGNITA_IDLE_SLEEP" ;;
+    # Every task that could start waits for the quota of its CLI: sleep until the first reset, at
+    # most INCOGNITA_IDLE_SLEEP (a task of a free CLI may become possible meanwhile: a CI run ends).
+    # The reason starts as before (stats.py classifies it by its start), the CLI at its end.
+    13) IFS=$'\t' read -r qu qc qr <<< "$QUOTA_SKIP"
+        qs=$(( qu - $(now) + 30 )); [ "$qs" -gt "$INCOGNITA_IDLE_SLEEP" ] && qs=$INCOGNITA_IDLE_SLEEP
+        [ "$qs" -lt 30 ] && qs=30
+        log "== quota: every task that could start waits ($qc: $qr, until $(date -d "@$qu" '+%F %T')): sleeping ${qs}s"
+        set_activity "quota of $qc: waiting until $(date -d "@$qu" '+%H:%M')"
+        record_event quota-wait - - "${qs}s ($qr, $qc)"; sleep_bounded "$qs" ;;
     11|12) log "$([ "$rc" = 11 ] && echo "GitHub or git unknown" || echo "infrastructure failure"): retrying in ${backoff}s"; set_activity "backoff"
         sleep_bounded "$backoff"; backoff=$(( backoff * 2 )); [ "$backoff" -gt 1200 ] && backoff=1200 ;;
     *) sleep_bounded 60 ;;

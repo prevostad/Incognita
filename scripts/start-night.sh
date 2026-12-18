@@ -2,41 +2,67 @@
 # One command to start a night of Incognita (the owner's routine: CONTRIBUTING.md section 6,
 # agents/README.md "Launching a night"). In the loop's clone of main (~/Incognita), as `lean`:
 #
-#   bash scripts/start-night.sh 02:45 88%     until the next 02:45 in Paris; weekly cap 88 %
-#   bash scripts/start-night.sh 6h45 88%      for 6 h 45 min (also 8h, 6h45m, 45m)
-#   bash scripts/start-night.sh --stop        stop the running night (report written, token removed)
+#   bash scripts/start-night.sh 8h claude                 Claude (Opus, high) for every role, 8 h
+#   bash scripts/start-night.sh 8h gemini                 Gemini (4 Neon, high) for every role
+#   bash scripts/start-night.sh 8h claude gemini          authors Claude, reviewers Gemini (crossed)
+#   bash scripts/start-night.sh 8h gemini claude          authors Gemini, reviewers Claude (crossed)
+#   bash scripts/start-night.sh 02:45 claude:opus:xhigh   until the next 02:45 in Paris; model and level
+#   bash scripts/start-night.sh 8h gemini:gemini-4-neon-high   an agy slug that holds the level
+#   bash scripts/start-night.sh 8h claude --cap 88%       no task starts once a CLI's weekly usage is at 88 %
+#   bash scripts/start-night.sh --stop                    stop the running night (report written, credentials removed)
 #
-# The night ends at the end time or when the weekly usage of the owner's subscription (the figure of
-# claude.ai, Settings, Usage) reaches the cap, whichever comes first. Steps: (1) print what was
-# understood and ask for confirmation; (2) create the agents' token with `claude setup-token` (the
-# owner follows the link and pastes the code; the token is captured from the output, never shown,
-# and written to /etc/incognita/agent.env, root, mode 600); (3) read the weekly usage with it; (4) start
-# scripts/night.sh in the tmux session `incognita` with INCOGNITA_PACE=0:100, the deadline and
-# INCOGNITA_WEEKLY_CAP, and follow its startup checks.
+# The first family runs the authors' roles (write-paper, revise, formalize-statements, prove, fix-pr,
+# bibliographer, garden, propose-roadmap), the second the reviews (referee-scope, referee-proofs,
+# review-statements, review-pr, review-roadmap, the rubrics); without a second, the same family
+# (owner, 2026-12-18: crossed nights, to compare the families). A family is claude or gemini, with an
+# optional :model and :level (low, medium, high, xhigh, max; default high; none for an agy slug that
+# holds its level). INCOGNITA_MODEL_* of the environment are used for a side whose model is not
+# given, if they are models of its CLI.
 #
-# Options: --yes (no question: confirmation assumed, and no launch without a cap the usage endpoint
-# can check), --keep-token (reuse the token already in agent.env), --dry-run (the startup checks and
-# one dry pass of the loop, in the foreground: no tmux, no new token).
-# The other INCOGNITA_* variables of the environment (e.g. INCOGNITA_PRIVATE_KNOWN) are passed on.
+# The night ends at the end time; with --cap, a CLI whose weekly usage (claude.ai, Settings, Usage;
+# agy /usage) reaches it starts no task any more, and the night ends when every CLI of the night did.
+# Steps: (1) print what was understood and ask for confirmation; (2) for Gemini, check that `agy` is
+# signed in and stage its auth in /etc/incognita/agy-auth (root, mode 700); (3) for Claude, create the
+# agents' token with `claude setup-token` (the owner follows the link and pastes the code; the token
+# is captured from the output, never shown, and written to /etc/incognita/agent.env, root, mode 600);
+# (4) read the weekly usage of each CLI; (5) start scripts/night.sh in the tmux session `incognita`
+# with INCOGNITA_PACE=0:100, the deadline and the two sides, and follow its startup checks.
 #
-# Exit: 0 started (or stopped); 1 refused or failed (nothing runs, and a token created here is
-# removed); 2 usage.
+# Options: --cap N% (optional weekly cap of each CLI), --max-tasks N (stop after N tasks), --yes (no
+# question: confirmation assumed, and no launch with a cap the usage endpoint cannot check),
+# --keep-token (reuse the Claude token already in agent.env), --dry-run (the startup checks and one
+# dry pass of the loop, in the foreground: no tmux, no new credentials).
+# The other INCOGNITA_* variables of the environment (e.g. INCOGNITA_MIN_WRITE_PAPER) are passed on.
+#
+# Exit: 0 started (or stopped); 1 refused or failed (nothing runs, and the credentials prepared here
+# are removed); 2 usage.
 set -u -o pipefail
+# The caller's own models, read before lib.sh gives the defaults of a Claude night.
+USER_MODEL_AUTHOR=${INCOGNITA_MODEL_AUTHOR:-}
+USER_MODEL_REVIEWER=${INCOGNITA_MODEL_REVIEWER:-}
+USER_MODEL_FREEZE=${INCOGNITA_MODEL_FREEZE:-}
+USER_MODEL_REVIEW_PROOFS=${INCOGNITA_MODEL_REVIEW_PROOFS:-}
+USER_EFFORT=${INCOGNITA_EFFORT:-}
+USER_AGENT_CLI=${INCOGNITA_AGENT_CLI:-}
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=scripts/lib.sh
 . "$here/lib.sh"
 
 SESSION=${INCOGNITA_TMUX_SESSION:-incognita}
 CLAUDE_BIN=${INCOGNITA_CLAUDE_BIN:-$(command -v claude || echo "$HOME/.local/bin/claude")}
+AGY_BIN=${INCOGNITA_AGY_BIN:-$(command -v agy || echo "$HOME/.local/bin/agy")}
 LOCK=$INCOGNITA_HOME/night.lock
 
 say() { printf '%s\n' "$*"; }
 err() { printf '%s\n' "$*" >&2; }
 usage() {
-  err "Usage : bash scripts/start-night.sh <fin> <plafond> [--yes] [--keep-token] [--dry-run]"
+  err "Usage : bash scripts/start-night.sh <fin> <auteurs> [<rapporteurs>] [--cap N%] [--max-tasks N] [--yes] [--keep-token] [--dry-run]"
   err "        bash scripts/start-night.sh --stop"
-  err "  <fin>      HH:MM (prochaine occurrence, heure de Paris) ou une durée : 8h, 6h45, 6h45m, 45m"
-  err "  <plafond>  utilisation hebdomadaire (claude.ai, Settings, Usage) à laquelle aucune tâche ne démarre plus : 88%"
+  err "  <fin>          HH:MM (prochaine occurrence, heure de Paris) ou une durée : 8h, 6h45, 6h45m, 45m"
+  err "  <auteurs>      claude ou gemini, éventuellement :modèle:niveau (claude:opus:high, gemini:gemini-4-neon:xhigh)"
+  err "  <rapporteurs>  idem (défaut : la famille des auteurs) ; défauts : Opus high, Gemini 4 Neon high"
+  err "  --cap N%       plafond hebdomadaire de chaque outil (optionnel ; défaut : aucun, seule l'heure de fin compte)"
+  err "  --max-tasks N  arrête la nuit après N tâches (défaut : illimité)"
   exit 2
 }
 night_running() { [ -e "$LOCK" ] && ! flock -n "$LOCK" true; }
@@ -48,13 +74,18 @@ ask() {  # question: 0 if the owner answers yes (y, o, yes, oui)
   case "$a" in y|Y|yes|o|O|oui) return 0 ;; *) return 1 ;; esac
 }
 
-yes=0 keep=0 dry=0 stop=0 pos=()
-for a in "$@"; do
+yes=0 keep=0 dry=0 stop=0 max_tasks=0 cap="" pos=()
+while [ "$#" -gt 0 ]; do
+  a=$1; shift
   case "$a" in
     --yes|-y) yes=1 ;;
     --keep-token) keep=1 ;;
     --dry-run) dry=1 ;;
     --stop) stop=1 ;;
+    --cap) [ "$#" -ge 1 ] || { err "--cap attend un pourcentage (ex. 88%)"; usage; }; cap=$1; shift ;;
+    --cap=*) cap=${a#--cap=} ;;
+    --max-tasks) [ "$#" -ge 1 ] || { err "--max-tasks attend un entier positif"; usage; }; max_tasks=$1; shift ;;
+    --max-tasks=*) max_tasks=${a#--max-tasks=} ;;
     -h|--help) usage ;;
     -*) err "option inconnue : $a"; usage ;;
     *) pos+=("$a") ;;
@@ -71,7 +102,7 @@ if [ "$stop" = 1 ]; then
   fi
   session_exists || { err "Une nuit tourne (verrou $LOCK) hors de la session tmux « $SESSION » : arrêtez-la par Ctrl-C là où elle tourne."; exit 1; }
   tmux send-keys -t "$SESSION" C-c
-  say "Ctrl-C envoyé à la nuit ; attente de la fin (session arrêtée, rapport écrit, jeton retiré)…"
+  say "Ctrl-C envoyé à la nuit ; attente de la fin (session arrêtée, rapport écrit, identifiants retirés)…"
   for _ in $(seq 1 120); do
     night_running || { say "Nuit arrêtée. Rapport : $INCOGNITA_LOGS/<date>-report.md (et l'issue « Night reports »)."; exit 0; }
     sleep 2
@@ -81,10 +112,64 @@ if [ "$stop" = 1 ]; then
 fi
 
 # ---------------------------------------------------------------- what was asked
-[ "${#pos[@]}" = 2 ] || usage
+[ "${#pos[@]}" -ge 1 ] && [ "${#pos[@]}" -le 3 ] || usage
+if [ "${#pos[@]}" -ge 2 ] && [[ "${pos[1]}" =~ ^[0-9]{1,3}%?$ ]]; then
+  err "L'ancienne forme « <fin> <plafond> » n'existe plus (18/12/2026) : la famille vient après la fin, le plafond est une option."
+  err "  Par exemple : bash scripts/start-night.sh ${pos[0]} claude --cap ${pos[1]%\%}%"
+  exit 2
+fi
+[ "${#pos[@]}" -ge 2 ] || { err "Indiquez la famille des auteurs : claude ou gemini (ex. bash scripts/start-night.sh ${pos[0]} claude)."; usage; }
+if [ -n "$USER_AGENT_CLI" ]; then
+  err "INCOGNITA_AGENT_CLI n'est plus lu (18/12/2026) : l'outil se choisit par famille sur la ligne de commande. Retirez-le de l'environnement."
+  exit 2
+fi
 NOW=$(now)
 END=$(end_epoch "${pos[0]}" "$NOW") || { err "Fin non comprise : « ${pos[0]} » (HH:MM à Paris, ou une durée comme 8h, 6h45, 45m)."; exit 2; }
-CAP=$(parse_cap "${pos[1]}") || { err "Plafond non compris : « ${pos[1]} » (un pourcentage de 1 à 100, comme 88%)."; exit 2; }
+CAP=""
+if [ -n "$cap" ]; then
+  CAP=$(parse_cap "$cap") || { err "Plafond --cap non compris : « $cap » (un pourcentage de 1 à 100, comme 88%)."; exit 2; }
+fi
+[[ "$max_tasks" =~ ^[0-9]+$ ]] || { err "--max-tasks doit être un entier positif ou nul, pas « $max_tasks »."; exit 2; }
+
+# side <spec> <model from the environment>: sets S_CLI, S_MODEL, S_EFFORT (family[:model[:level]]).
+side() {
+  local fam rest model effort
+  fam=${1%%:*}; rest=""; [ "$fam" = "$1" ] || rest=${1#*:}
+  model=${rest%%:*}; effort=""; [ "$model" = "$rest" ] || effort=${rest#*:}
+  case "$fam" in
+    claude) S_CLI=claude ;;
+    gemini|agy) S_CLI=agy ;;
+    *) err "Famille non comprise : « $fam » (claude ou gemini)."; return 2 ;;
+  esac
+  S_MODEL=${model:-${2:-$(cli_default_model "$S_CLI")}}
+  if [ -n "$effort" ]; then S_EFFORT=$effort
+  else
+    case "$S_MODEL" in
+      *orchestrator*|*-low|*-medium|*-high|*-xhigh|*-max) S_EFFORT="" ;;
+      *) S_EFFORT=${USER_EFFORT:-high} ;;
+    esac
+  fi
+  case "$S_EFFORT" in
+    ""|low|medium|high|xhigh|max) ;;
+    *) err "Niveau non compris : « $S_EFFORT » (low, medium, high, xhigh ou max)."; return 2 ;;
+  esac
+  if [ "$S_CLI" = claude ] && [ -z "$S_EFFORT" ]; then err "Un modèle Claude prend un niveau (ex. claude:opus:high)."; return 2; fi
+  model_fits "$S_CLI" "$S_MODEL" || { err "« $S_MODEL » n'est pas un modèle de $(cli_name "$S_CLI") (vérifiez aussi INCOGNITA_MODEL_* dans l'environnement)."; return 2; }
+}
+side "${pos[1]}" "$USER_MODEL_AUTHOR" || exit 2
+CLI_A=$S_CLI MODEL_A=$S_MODEL EFFORT_A=$S_EFFORT
+spec_r=${pos[2]:-${pos[1]}}
+# The reviewers of the authors' family: the authors' model and level unless given.
+if [ "${#pos[@]}" -lt 3 ]; then side "$spec_r" "${USER_MODEL_REVIEWER:-$MODEL_A}" || exit 2
+else side "$spec_r" "$USER_MODEL_REVIEWER" || exit 2; fi
+CLI_R=$S_CLI MODEL_R=$S_MODEL EFFORT_R=$S_EFFORT
+MODEL_FREEZE=${USER_MODEL_FREEZE:-$MODEL_R} MODEL_PROOFS=${USER_MODEL_REVIEW_PROOFS:-$MODEL_R}
+for m in "$MODEL_FREEZE" "$MODEL_PROOFS"; do
+  model_fits "$CLI_R" "$m" || { err "« $m » (INCOGNITA_MODEL_FREEZE ou INCOGNITA_MODEL_REVIEW_PROOFS) n'est pas un modèle de $(cli_name "$CLI_R"), l'outil des rapporteurs."; exit 2; }
+done
+INCOGNITA_CLI_AUTHOR=$CLI_A INCOGNITA_CLI_REVIEWER=$CLI_R
+CLIS=$(night_clis)
+uses() { in_list "$1" "$CLIS"; }
 
 # Refusals before anything is asked or created.
 if night_running; then
@@ -101,31 +186,64 @@ if [ "$dry" = 0 ]; then
     err "La session tmux « $SESSION » existe déjà (sans nuit en cours) : fermez-la (tmux kill-session -t $SESSION), puis relancez."
     exit 1
   fi
-  sudo -n true 2>/dev/null || { err "sudo sans mot de passe est nécessaire (écriture du jeton dans $INCOGNITA_AGENT_ENV)."; exit 1; }
-  if [ "$keep" = 0 ] && [ ! -x "$CLAUDE_BIN" ]; then
+  sudo -n true 2>/dev/null || { err "sudo sans mot de passe est nécessaire (identifiants dans /etc/incognita)."; exit 1; }
+  if uses claude && [ "$keep" = 0 ] && [ ! -x "$CLAUDE_BIN" ]; then
     err "Claude Code est introuvable ($CLAUDE_BIN) : nécessaire pour claude setup-token."; exit 1
+  fi
+  if uses agy && [ ! -x "$AGY_BIN" ]; then
+    err "Antigravity CLI (agy) introuvable ($AGY_BIN) : installez-le avec \`curl -fsSL https://antigravity.google/cli/install.sh | bash\`."
+    exit 1
   fi
 fi
 
-if [ "$dry" = 1 ]; then tokw="aucun nouveau (essai à blanc)"
-elif [ "$keep" = 1 ]; then tokw="celui déjà dans $INCOGNITA_AGENT_ENV"
-else tokw="un nouveau, créé par claude setup-token"; fi
-say "Fin prévue : $(describe_end "$END" "$NOW") ; plafond hebdomadaire : $CAP %"
-say "  (serveur : $(date -u -d "@$END" '+%F %H:%M UTC') ; INCOGNITA_PACE=0:100 ; jeton : $tokw)"
+side_fr() { printf '%s, %s%s' "$(cli_name "$1")" "$2" "${3:+ $3}"; }
+say "Fin prévue : $(describe_end "$END" "$NOW")"
+say "  Auteurs : $(side_fr "$CLI_A" "$MODEL_A" "$EFFORT_A") ; rapporteurs : $(side_fr "$CLI_R" "$MODEL_R" "$EFFORT_R")"
+[ "$MODEL_FREEZE" = "$MODEL_R" ] && [ "$MODEL_PROOFS" = "$MODEL_R" ] \
+  || say "  (gel des énoncés : $MODEL_FREEZE ; relecture des preuves : $MODEL_PROOFS)"
+say "  Plafond hebdomadaire : ${CAP:+$CAP % pour chaque outil}${CAP:-aucun} ; plafond de tâches : $([ "$max_tasks" -gt 0 ] && echo "$max_tasks" || echo "aucun")"
+if uses claude; then
+  if [ "$dry" = 1 ]; then tokw="aucun nouveau (essai à blanc)"
+  elif [ "$keep" = 1 ]; then tokw="celui déjà dans $INCOGNITA_AGENT_ENV"
+  else tokw="un nouveau, créé par claude setup-token"; fi
+  say "  Jeton Claude : $tokw"
+fi
+say "  (serveur : $(date -u -d "@$END" '+%F %H:%M UTC') ; INCOGNITA_PACE=0:100)"
 if [ "$dry" = 1 ]; then
   say "Essai à blanc : vérifications de démarrage, puis une passe de la boucle qui ne fait qu'afficher."
 elif [ "$yes" = 0 ]; then
   ask "Confirmer ?" || { say "Rien n'a été lancé."; exit 1; }
 fi
 
-# From here on, a token written by this script is removed again unless night.sh takes it over.
-TOKEN_CREATED=0 LAUNCHED=0
-on_exit() { if [ "$TOKEN_CREATED" = 1 ] && [ "$LAUNCHED" = 0 ]; then reset_token >/dev/null 2>&1 && say "Jeton retiré de $INCOGNITA_AGENT_ENV."; fi; }
+# From here on, the credentials prepared by this script are removed again unless night.sh takes
+# them over.
+TOKEN_CREATED=0 AUTH_STAGED=0 LAUNCHED=0
+on_exit() {
+  [ "$LAUNCHED" = 0 ] || return 0
+  if [ "$AUTH_STAGED" = 1 ]; then reset_agy_auth >/dev/null 2>&1 && say "Identifiants agy retirés de $INCOGNITA_AGY_AUTH."; fi
+  if [ "$TOKEN_CREATED" = 1 ]; then reset_token >/dev/null 2>&1 && say "Jeton retiré de $INCOGNITA_AGENT_ENV."; fi
+}
 trap on_exit EXIT
 trap 'exit 130' INT TERM HUP
 
-# ---------------------------------------------------------------- the token
-if [ "$dry" = 0 ] && [ "$keep" = 0 ]; then
+# ---------------------------------------------------------------- Gemini: agy signed in, auth staged
+# First: it asks nothing, and a missing sign-in stops here before the token is created.
+if uses agy && [ "$dry" = 0 ]; then
+  say "Vérification de la connexion Antigravity CLI (agy models)…"
+  if ! run_no_tty 30 "$AGY_BIN" models >/dev/null 2>&1; then
+    err "Antigravity CLI (agy) n'est pas connecté : lancez \`agy\`, ouvrez le lien Google, validez le code, quittez (Ctrl-C), puis relancez."
+    exit 1
+  fi
+  if ! stage_agy_auth "$HOME/.gemini"; then
+    err "Impossible de préparer les identifiants agy dans $INCOGNITA_AGY_AUTH : rien n'a été lancé."
+    exit 1
+  fi
+  AUTH_STAGED=1
+  say "Identifiants agy copiés dans $INCOGNITA_AGY_AUTH (root, mode 700 ; effacés en fin de nuit)."
+fi
+
+# ---------------------------------------------------------------- Claude: the token
+if uses claude && [ "$dry" = 0 ] && [ "$keep" = 0 ]; then
   say ""
   say "Création du jeton des agents (claude setup-token) : ouvrez le lien qui s'affiche, connectez-vous"
   say "avec le compte de l'abonnement, puis collez le code ici. Le jeton est masqué à l'écran et n'est"
@@ -152,30 +270,42 @@ if [ "$dry" = 0 ] && [ "$keep" = 0 ]; then
   tok=""; unset tok
   token_set || { err "Le jeton n'est pas lisible dans $INCOGNITA_AGENT_ENV : rien n'a été lancé."; exit 1; }
   say "Jeton capturé (masqué) et écrit dans $INCOGNITA_AGENT_ENV."
-elif [ "$dry" = 0 ]; then
+elif uses claude && [ "$dry" = 0 ]; then
   token_set || { err "Aucun jeton dans $INCOGNITA_AGENT_ENV (--keep-token) : relancez sans --keep-token."; exit 1; }
 fi
 
-# ---------------------------------------------------------------- the weekly usage, with this token
-if token_set; then
-  if u=$(usage_now 0); then
+# ---------------------------------------------------------------- the weekly usage of each CLI
+if uses agy; then
+  if u=$(INCOGNITA_AGY_BIN="$AGY_BIN" with_cli agy usage_now 0 2>/dev/null); then
+    read -r w wr s sr _src <<< "$u"
+    line="Quota hebdomadaire Gemini actuel : $w %"
+    [[ "$wr" =~ ^[0-9]+$ ]] && line="$line (remise à zéro $(paris_time "$wr"), heure de Paris)"
+    [[ "$s" =~ ^[0-9.]+$ ]] && line="$line ; fenêtre de 5 h : $s %"
+    say "$line."
+    if [ "$(cap_decision "$w" "$CAP")" = stop ]; then err "Le plafond Gemini est déjà atteint ($w % ≥ $CAP %) : rien n'a été lancé."; exit 1; fi
+  else
+    say "Quota Gemini illisible pour l'instant : la boucle le relira avant chaque tâche."
+  fi
+fi
+if uses claude && token_set; then
+  if u=$(with_cli claude usage_now 0); then
     read -r w wr s sr src <<< "$u"
-    line="Utilisation hebdomadaire actuelle : $w %"
+    line="Utilisation hebdomadaire Claude actuelle : $w %"
     [[ "$wr" =~ ^[0-9]+$ ]] && line="$line (remise à zéro $(paris_time "$wr"), heure de Paris)"
     [[ "$s" =~ ^[0-9.]+$ ]] && line="$line ; fenêtre de 5 h : $s %"
     say "$line."
     if [ "$src" = lean ]; then
       say "  (Lue par tauceti status avec la connexion Claude de lean : le point d'accès refuse le jeton des agents,"
-      say "  dont la portée est user:inference. Si cette connexion expire pendant la nuit, la boucle attend 10 min"
-      say "  par essai faute de pouvoir vérifier le plafond ; la renouveler avant : claude auth login.)"
+      say "  dont la portée est user:inference. Si cette connexion expire pendant la nuit et qu'un plafond est fixé,"
+      say "  les tâches Claude attendent 10 min par essai ; la renouveler avant : claude auth login.)"
     fi
     case "$(cap_decision "$w" "$CAP")" in
-      stop) err "Le plafond est déjà atteint ($w % ≥ $CAP %) : la nuit ne démarre pas."; exit 1 ;;
-      short) say "À moins de $INCOGNITA_CAP_MARGIN points du plafond : seules des relectures démarreront." ;;
+      stop) err "Le plafond Claude est déjà atteint ($w % ≥ $CAP %) : la nuit ne démarre pas."; exit 1 ;;
+      short) say "À moins de $INCOGNITA_CAP_MARGIN points du plafond : seules des relectures Claude démarreront." ;;
     esac
   elif [[ "$u" == "HTTP 401"* ]]; then
     err "Le jeton est refusé (HTTP 401) : rien n'a été lancé."; exit 1
-  elif usage_persistent "$u"; then
+  elif [ -n "$CAP" ] && usage_persistent "$u"; then
     say "Le point d'accès de l'utilisation refuse ce jeton ($u) : le plafond hebdomadaire ne peut pas être vérifié pendant la nuit."
     say "(Solution de repli : la connexion Claude de lean, lue par tauceti status ; la renouveler avec claude auth login, puis relancer.)"
     if [ "$dry" = 1 ]; then :
@@ -185,17 +315,23 @@ if token_set; then
       say "Rien n'a été lancé."; exit 1
     fi
   else
-    say "Utilisation illisible pour l'instant ($u) : la boucle la relira avant chaque tâche (et attendra 10 min tant qu'elle reste illisible)."
+    say "Utilisation Claude illisible pour l'instant ($u) : la boucle la relira avant chaque tâche."
   fi
 fi
 
 # ---------------------------------------------------------------- night.sh
 NIGHT=$(date +%F)
 envs=(INCOGNITA_PACE=0:100 "INCOGNITA_DEADLINE=$(date -d "@$END" +%H:%M)" "INCOGNITA_DEADLINE_EPOCH=$END"
-      "INCOGNITA_WEEKLY_CAP=$CAP" "INCOGNITA_NIGHT=$NIGHT")
+      "INCOGNITA_WEEKLY_CAP=$CAP" "INCOGNITA_MAX_TASKS=$max_tasks" "INCOGNITA_NIGHT=$NIGHT"
+      "INCOGNITA_CLI_AUTHOR=$CLI_A" "INCOGNITA_CLI_REVIEWER=$CLI_R"
+      "INCOGNITA_MODEL_AUTHOR=$MODEL_A" "INCOGNITA_MODEL_REVIEWER=$MODEL_R"
+      "INCOGNITA_MODEL_FREEZE=$MODEL_FREEZE" "INCOGNITA_MODEL_REVIEW_PROOFS=$MODEL_PROOFS"
+      "INCOGNITA_EFFORT_AUTHOR=$EFFORT_A" "INCOGNITA_EFFORT_REVIEWER=$EFFORT_R")
 while IFS= read -r v; do
   case "$v" in
-    INCOGNITA_PACE|INCOGNITA_DEADLINE|INCOGNITA_DEADLINE_EPOCH|INCOGNITA_WEEKLY_CAP|INCOGNITA_NIGHT|INCOGNITA_DRY_RUN) ;;
+    INCOGNITA_PACE|INCOGNITA_DEADLINE|INCOGNITA_DEADLINE_EPOCH|INCOGNITA_WEEKLY_CAP|INCOGNITA_MAX_TASKS|INCOGNITA_NIGHT|INCOGNITA_DRY_RUN) ;;
+    INCOGNITA_CLI_AUTHOR|INCOGNITA_CLI_REVIEWER|INCOGNITA_AGENT_CLI|INCOGNITA_EFFORT|INCOGNITA_EFFORT_AUTHOR|INCOGNITA_EFFORT_REVIEWER) ;;
+    INCOGNITA_MODEL_AUTHOR|INCOGNITA_MODEL_REVIEWER|INCOGNITA_MODEL_FREEZE|INCOGNITA_MODEL_REVIEW_PROOFS) ;;
     *) envs+=("$v=${!v}") ;;
   esac
 done < <(compgen -e | grep '^INCOGNITA_')
@@ -211,7 +347,7 @@ off=0; [ -f "$logf" ] && off=$(wc -c < "$logf")
 if ! tmux new-session -d -s "$SESSION" -c "$INCOGNITA_REPO" env "${envs[@]}" bash "$here/night.sh"; then
   err "tmux n'a pas pu créer la session « $SESSION » : rien n'a été lancé."; exit 1
 fi
-LAUNCHED=1   # night.sh owns the token now: it removes it at the end, whatever the way out
+LAUNCHED=1   # night.sh owns the credentials now: it removes them at the end, whatever the way out
 say ""
 say "Nuit lancée dans tmux (session « $SESSION »). Vérifications de démarrage (jusqu'à 3 min)…"
 started=""
@@ -225,13 +361,13 @@ case "$started" in
   yes) say "Démarrage réussi : la boucle tourne." ;;
   no) err "La nuit s'est arrêtée au démarrage :"
       printf '%s\n' "$new" | grep -E 'FAILED|fatal|another scripts/night.sh|cannot' | sed 's/^/  /' >&2
-      err "Journal : $logf ; rapport : $INCOGNITA_LOGS/$NIGHT-report.md (le jeton a été retiré)."
+      err "Journal : $logf ; rapport : $INCOGNITA_LOGS/$NIGHT-report.md (les identifiants ont été retirés)."
       exit 1 ;;
-  *) say "Les vérifications continuent (connexion Claude dans le bac à sable, synchronisation) : suivez-les ci-dessous." ;;
+  *) say "Les vérifications continuent (connexions dans le bac à sable, synchronisation) : suivez-les ci-dessous." ;;
 esac
 say ""
 say "  Suivre :     tmux attach -t $SESSION      (se détacher : Ctrl-b puis d)"
 say "  Journal :    tail -f $logf"
 say "  Arrêter :    bash scripts/start-night.sh --stop   (ou Ctrl-C dans la session tmux) :"
-say "               la tâche en cours est arrêtée, le rapport écrit, le jeton retiré."
+say "               la tâche en cours est arrêtée, le rapport écrit, les identifiants retirés."
 exit 0
