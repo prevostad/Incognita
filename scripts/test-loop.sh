@@ -714,9 +714,31 @@ nopass "within 3 points of the cap: no bibliographer (a long session)" "== task:
 h=$(pr 61 write-paper BB)
 pass "within 3 points of the cap: the referees still work" "== task: referee-scope 61"
 echo 88 > "$FAKE/weekly"
-pass "at the cap: the night stops" "weekly usage 88 % reached the cap 88 %"
+pass "at the cap: the night stops" "weekly usage of claude 88 % reached the cap 88 %"
 nopass "at the cap: no task starts" "== task:"
 export PATH=$OLDPATH; unset INCOGNITA_WEEKLY_CAP INCOGNITA_USAGE_TTL; rm -f "$INCOGNITA_AGENT_ENV"
+
+# The quota of each CLI (owner, 2026-12-18): a blocked CLI's tasks are skipped, the other CLI of a
+# crossed night keeps working; when every task that could start is blocked, the pass returns 13.
+export INCOGNITA_AGY_BIN=/nonexistent/agy
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 61 write-paper BB)
+block() { mkdir -p "$t/home/state"; printf '%s %s\n' "$(( $(date +%s) + 3600 ))" "$2" > "$t/home/state/blocked-$1"; }
+pass "one family: a referee first" "== task: referee-scope 61"
+block claude "five-hour window exhausted"
+pass "one family, its CLI blocked: every task waits (13)" "dry run: one pass done (rc 13)"
+nopass "one family, its CLI blocked: no task" "== task:"
+rm -f "$t/home/state/blocked-claude"
+export INCOGNITA_CLI_REVIEWER=agy
+block agy "rate limit"
+nopass "crossed, the reviewers' CLI blocked: no referee" "== task: referee-scope 61"
+pass "crossed, the reviewers' CLI blocked, no author task ready (one paper at a time before L6): every task waits (13)" "dry run: one pass done (rc 13)"
+rm -f "$t/home/state/blocked-agy"; block claude "five-hour window exhausted"
+pass "crossed, the authors' CLI blocked: the referee still works" "== task: referee-scope 61"
+world "Reviewed by owner: 2026-11-14"
+block agy "rate limit"
+pass "crossed, the reviewers' CLI blocked: the authors work" "== task: write-paper BB"
+unset INCOGNITA_CLI_REVIEWER INCOGNITA_AGY_BIN
 
 # Rotation (AGENTS.md section 3, item 5): one garden or bibliographer task every 80 agent tasks
 # (INCOGNITA_ROTATION_EVERY; owner, 2026-12-10: gardening came too often at 20).

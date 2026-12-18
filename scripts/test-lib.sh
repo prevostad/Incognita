@@ -948,6 +948,10 @@ EOF
 chmod +x "$t/fake-agy"
 ok "usage_agy: parses weekly and 5h Gemini quota from agy /usage JSON" \
   '[ "$(INCOGNITA_AGENT_CLI=agy INCOGNITA_AGY_BIN="$t/fake-agy" usage_now 0)" = "60.9 1796717081 38.8 1796220245 agy" ]'
+echo "50 1 x seven_day_opus" > "$INCOGNITA_STATE/usage-scoped"
+ok "usage_now through with_cli agy: its own cache, Claude's scoped limit untouched" \
+  '[ "$(INCOGNITA_AGY_BIN="$t/fake-agy" with_cli agy usage_now 0)" = "60.9 1796717081 38.8 1796220245 agy" ] && grep -q " ok 60.9 " "$INCOGNITA_STATE/usage-last-agy" && [ -s "$INCOGNITA_STATE/usage-scoped" ] && [ "$INCOGNITA_AGENT_CLI" = claude ]'
+rm -f "$INCOGNITA_STATE/usage-scoped"
 ok "run_no_tty: runs detached and propagates timeout exit code 124" \
   '[ "$(run_no_tty 5 echo ok)" = ok ] && { run_no_tty 1 sleep 10; [ "$?" = 124 ]; }'
 # Progress of a paper draft: the label of a result of paper.tex, not a string anywhere (2026-11-25).

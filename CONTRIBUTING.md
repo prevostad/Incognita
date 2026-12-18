@@ -154,20 +154,26 @@ On the server (`ssh tauceti`, never while the Tau Ceti worker runs), as `lean`:
 
 ```
 cd ~/Incognita
-bash scripts/start-night.sh 02:45 88%      # until the next 02:45 in Paris, weekly cap 88 %
+bash scripts/start-night.sh 8h claude          # Claude (Opus, high) for every role, for 8 h
+bash scripts/start-night.sh 8h gemini          # Gemini (4 Neon, high) for every role
+bash scripts/start-night.sh 8h claude gemini   # authors Claude, reviewers Gemini
+bash scripts/start-night.sh 8h gemini claude   # authors Gemini, reviewers Claude
 ```
 
 The end is a time in Paris (`02:45`: Monday 02:45 when launched on Sunday evening) or a duration
-(`8h`, `6h45`, `45m`); the cap is the weekly figure of claude.ai (Settings, Usage). The night stops
-at the end time or when the weekly usage reaches the cap, whichever comes first; within 3 points of
-the cap only reviews (and the bibliographer and garden) start. The script:
+(`8h`, `6h45`, `45m`). Then the authors' family (it also freezes the statements) and, optionally,
+the reviewers' one (the reviews only; by default the same family), each `claude` or `gemini` with an
+optional `:model:level`; by default Opus high or Gemini 4 Neon high for every task. Optional, for a
+night of Claude alone only: `--cap 88%`, the weekly figure of claude.ai (Settings, Usage) at which
+the night stops (within 3 points of it, only reviews start); a Gemini or a crossed night has its end
+time only. The script:
 
-1. prints what it understood (`Fin prévue : lundi 16/11 à 02:45 (heure de Paris), dans 6 h 47 ;
-   plafond hebdomadaire : 88 %`): answer `y`;
-2. runs `claude setup-token`: open the link, sign in with the subscription's account, paste the
+1. prints what it understood (the end, the two sides, the cap): answer `y`;
+2. for Gemini, checks that `agy` is signed in (run `agy` once to sign in otherwise) and stages its
+   login for the agents; for Claude, runs `claude setup-token`: open the link, sign in with the subscription's account, paste the
    code, exactly as for `claude auth login`. The new token is captured and masked: it is never shown,
    and is written only to `/etc/incognita/agent.env` (root, mode 600);
-3. prints the current weekly usage, and refuses to start at the cap. A token of `claude setup-token`
+3. prints the current weekly usage of each CLI, and refuses to start at the cap. A token of `claude setup-token`
    may not be allowed to read the usage (its scope is `user:inference`): the script then reads it
    through `tauceti status`, with lean's own Claude login (the one of the Tau Ceti worker, `claude
    auth login`), which must stay valid all night (about 8 h); if neither works, it asks whether to

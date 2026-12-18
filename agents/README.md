@@ -301,26 +301,36 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    task: never a `garden` or `bibliographer` without a target). At most one proposal at a time;
    when `INCOGNITA_ROADMAPS_WAITING_MAX` approved roadmaps wait for the owner's review of their
    KNOWN.md, the task asks for an extension only.
-7. Quota. **Weekly cap** (`INCOGNITA_WEEKLY_CAP`, set by `scripts/start-night.sh`): before every
-   task, the loop reads the usage of the owner's subscription, the figures of claude.ai (Settings,
-   Usage) (`usage_gate` in `scripts/lib.sh`; at most `INCOGNITA_USAGE_TTL` = 5 min old, always new
-   after a task). Weekly usage at the cap or above: no task starts any more and the night stops
-   (`loop.sh` exits 6; report, token removed). Within `INCOGNITA_CAP_MARGIN` (3) points of the cap:
-   only short tasks start (the reviews and both referees; never `write-paper`, `prove`, `revise`,
-   `formalize-statements`, `fix-pr`, `propose-roadmap`, `bibliographer`, `garden`), else the
-   loop idles. Five-hour window exhausted: wait until its reset. Usage unreadable: with a cap, wait
-   10 min and read again; without one, the task starts (logged). The usage is read from the endpoint
+7. Quota, **per CLI** (owner, 2026-12-18: crossed nights). The authors' roles and the freeze
+   (`review-statements`) run on `INCOGNITA_CLI_AUTHOR`, the reviews only (`referee-scope`,
+   `referee-proofs`, `review-pr`, `review-roadmap`, the rubrics) on `INCOGNITA_CLI_REVIEWER` (`role_side`, `role_cli` in
+   `scripts/lib.sh`); each CLI of the night (`claude`, `agy`) has its own quota state,
+   `state/blocked-<cli>` (`<until> <reason>`). Before every task the loop reads the usage of each
+   CLI (`usage_gate`; at most `INCOGNITA_USAGE_TTL` = 5 min old, always new after a task of that
+   CLI); the gate never sleeps, it blocks a CLI: **weekly cap** (`INCOGNITA_WEEKLY_CAP`, set by
+   `scripts/start-night.sh --cap`, for a night of Claude alone: never on a Gemini or a crossed night) reached: the CLI is blocked until the
+   deadline, and the night stops (`loop.sh` exits 6; report, credentials removed) when every CLI of
+   the night is; within `INCOGNITA_CAP_MARGIN` (3) points of the cap: only short tasks of that CLI
+   start (the reviews and both referees; never `write-paper`, `prove`, `revise`,
+   `formalize-statements`, `fix-pr`, `propose-roadmap`, `bibliographer`, `garden`); five-hour
+   window exhausted: blocked until its reset; the weekly limit itself (100 %), cap or not: blocked
+   until its weekly reset, or to the end of the night (then counted as at the cap); usage unreadable: with a cap, blocked 10 min; without
+   one, the task starts (logged); a rate-limited session blocks its CLI until the reset. A task whose
+   CLI is blocked is skipped, the other CLI's tasks go on; when every task that could start is
+   blocked, the loop records a `quota-wait` and sleeps until the earliest reset (at most
+   `INCOGNITA_IDLE_SLEEP`), still merging and rebasing at each pass. Claude's usage is read from the endpoint
    of the Tau Ceti pacer (`https://api.anthropic.com/api/oauth/usage`, fields `limits[]` of kind
    `weekly_all` and `session`, else `seven_day` and `five_hour`, `utilization` in percent) with the
    agents' token, read through `sudo` and given to `curl` on its standard input (never in an argument,
    a file or the log). A token of `claude setup-token` has the scope `user:inference` only: if the
    endpoint refuses it, the same figures are read through `tauceti status --json` (lean's own Claude
    login, the one of the Tau Ceti worker; it must then be valid for the whole night: `claude auth
-   login`). A dry run reads the usage but never waits. Pacing: with `INCOGNITA_PACE=0:100` (the
-   owner's rule) or `off`, none; otherwise the Tau Ceti pacer of v1. A rate-limited session makes the
-   loop wait until the reset; a logged-out session stops the night. All waits end at the deadline.
+   login`). Gemini's (`agy`) comes from `agy /usage` (weekly and five-hour buckets). A dry run reads
+   the usage but never blocks. Pacing: with `INCOGNITA_PACE=0:100` (the owner's rule) or `off`, none;
+   otherwise the Tau Ceti pacer of v1. A logged-out session stops the night (`state/logged-out`
+   names the CLI). All waits end at the deadline.
 
-Exits of `scripts/loop.sh`: 0 deadline, 3 Claude logged out, 6 weekly cap reached, 7 the agent's
+Exits of `scripts/loop.sh`: 0 deadline, 3 a CLI logged out, 6 weekly cap reached by every CLI, 7 the agent's
 `~/work` could not be prepared even after a repair, 1 fatal (night.sh restarts it). Exits of
 `scripts/agent.sh`: 0 done (whatever the outcome), 3 Claude logged out (the night stops),
 4 rate limited, 5 the infrastructure failed before the session (GitHub, git, a process of the agent
@@ -385,9 +395,10 @@ target, `events.tsv` for the report and the statistics, `usage.tsv`: every readi
 row without a commit per role and target: `<state> <count> <first night> <role> <target>`),
 `state/pending-statuses/` (statuses to set again), `state/audit/<sha>.failed` (a failed audit
 build: not tried again on that commit for `INCOGNITA_AUDIT_RETRY`), `state/saved-at` (the time of
-the state last saved or restored), `state/usage-last` (the latest
-reading of the usage: time, `ok` or `err`, figures or reason; never the token), `state/usage-scoped`
-(the most used scoped limit of that reading, if any), `logs/<night>.log`,
+the state last saved or restored), `state/usage-last` and `state/usage-last-agy` (the latest
+reading of the usage of each CLI: time, `ok` or `err`, figures or reason; never the token),
+`state/usage-scoped` (the most used scoped limit of Claude's reading, if any), `state/blocked-<cli>`
+(the quota state of a CLI: until when, and why; removed once past), `logs/<night>.log`,
 `heartbeat` (one line a minute: time and activity).
 
 **The state across nights.** The owner deletes the server between nights (the next one starts from
@@ -494,15 +505,16 @@ report in `scripts/test-lib.sh` (fake `gh`).
 |---|---|---|
 | `INCOGNITA_DEADLINE` | (required by night.sh) | `HH:MM`, server time (UTC): no task starts if it cannot end before; start-night.sh sets it from the end in Paris time |
 | `INCOGNITA_DEADLINE_EPOCH` | unset | the exact end (seconds since 1970), wins over `INCOGNITA_DEADLINE`; set by start-night.sh |
-| `INCOGNITA_WEEKLY_CAP` | unset | weekly usage of the subscription (percent, as on claude.ai, Settings, Usage) at which no task starts and the night stops; empty: no cap; set by start-night.sh |
+| `INCOGNITA_WEEKLY_CAP` | unset | weekly usage (percent, as on claude.ai, Settings, Usage, or `agy /usage`) at which no task starts any more and the night stops; for a night of Claude alone (owner, 2026-12-18: none on a Gemini or a crossed night, refused at the start); empty: no cap; set by `start-night.sh --cap` |
 | `INCOGNITA_CAP_MARGIN` | `3` | within this many points of the cap, only short tasks (reviews, referees) |
 | `INCOGNITA_USAGE_TTL` | `300` s | how long a reading of the usage serves between two tasks (a new one after every task) |
 | `INCOGNITA_USAGE_URL`, `INCOGNITA_TAUCETI_BIN`, `INCOGNITA_TAUCETI_CONF` | the endpoint of the Tau Ceti pacer, `tauceti` in PATH, LMLExplore's `tauceti.toml` | where the usage is read (tests point them at fakes) |
 | `INCOGNITA_PACE` | unset | `0:100` (always, the owner's rule; start-night.sh sets it): no pacing; `off`; else a Tau Ceti pace curve |
-| `INCOGNITA_MODEL_AUTHOR` / `_REVIEWER` | `opus` / `sonnet` | models; per role: `INCOGNITA_MODEL_<ROLE>` (e.g. `INCOGNITA_MODEL_REFEREE_PROOFS`) |
-| `INCOGNITA_MODEL_FREEZE` | `opus` | model of `review-statements`, the freeze (whatever `INCOGNITA_MODEL_REVIEWER` says): the frozen statements are what Lean holds the paper to, and their fidelity is not reviewed again after the merge (owner, 2026-11-25); `INCOGNITA_MODEL_REVIEW_STATEMENTS`, when set, wins |
-| `INCOGNITA_MODEL_REVIEW_PROOFS` | `sonnet` | model of `review-pr` on a proof PR (role `prove`), whatever `INCOGNITA_MODEL_REVIEWER` says: the review only looks for duplicates and unused lemmas (AGENTS.md 6.8); `INCOGNITA_MODEL_REVIEW_PR`, when set, wins |
-| `INCOGNITA_EFFORT`, `INCOGNITA_MAX_TURNS` | `high`, `1000` | for every session |
+| `INCOGNITA_CLI_AUTHOR` / `_REVIEWER` | `claude` / the authors' | the CLI (`claude` or `agy`) of the authors' roles and of the reviews; set by start-night.sh |
+| `INCOGNITA_MODEL_AUTHOR` / `_REVIEWER` | `opus` for `claude`, `gemini-4-neon` for `agy` | models of each side (a model of the side's CLI); per role: `INCOGNITA_MODEL_<ROLE>` (e.g. `INCOGNITA_MODEL_REFEREE_PROOFS`) |
+| `INCOGNITA_MODEL_FREEZE` | the authors' model | model of `review-statements`, the freeze, run by the first family (a model of the authors' CLI; owner, 2026-12-18): the frozen statements are what Lean holds the paper to, and their fidelity is not reviewed again after the merge (owner, 2026-11-25); `INCOGNITA_MODEL_REVIEW_STATEMENTS`, when set, wins |
+| `INCOGNITA_MODEL_REVIEW_PROOFS` | the reviewers' model | model of `review-pr` on a proof PR (role `prove`), a model of the reviewers' CLI: the review only looks for duplicates and unused lemmas (AGENTS.md 6.8); `INCOGNITA_MODEL_REVIEW_PR`, when set, wins |
+| `INCOGNITA_EFFORT_AUTHOR` / `_REVIEWER`, `INCOGNITA_MAX_TURNS` | `high` (`INCOGNITA_EFFORT`), `1000` | the level of each side (empty: none, for an `agy` slug that holds its level), and the turns of every session |
 | `INCOGNITA_TIMEOUT_REVIEW` / `_WRITE` | `3600` / `14400` s | per role: `INCOGNITA_TIMEOUT_<ROLE>` (for example `INCOGNITA_TIMEOUT_WRITE_PAPER`); `INCOGNITA_TIMEOUT_REFEREE_SCOPE` is `7200`, `_REFEREE_PROOFS` `14400`; always capped by the night's end |
 | `INCOGNITA_CAP_WATCH` | `600` s | during a session, the weekly usage is read this often; at the cap the session is stopped (its commits kept as an `incomplete` draft); `0`: never |
 | `INCOGNITA_MIN_REVIEW` / `_MIN_WRITE` | `900` / `2400` s | a task starts only with this much time left |
@@ -593,25 +605,41 @@ One command, as `lean` in `~/Incognita` on `main` (an SSH session; tmux is not n
 gets its own), never at the same time as the Tau Ceti worker:
 
 ```
-bash scripts/start-night.sh 02:45 88%     # until the next 02:45 in Paris; weekly cap 88 %
-bash scripts/start-night.sh 6h45 88%      # for 6 h 45 min (also 8h, 6h45m, 45m; at most 24 h)
+bash scripts/start-night.sh 8h claude            # Claude (Opus, high) for every role, for 8 h
+bash scripts/start-night.sh 8h gemini            # Gemini (4 Neon, high) for every role
+bash scripts/start-night.sh 8h claude gemini     # crossed: authors Claude, reviewers Gemini
+bash scripts/start-night.sh 8h gemini claude     # crossed: authors Gemini, reviewers Claude
+bash scripts/start-night.sh 02:45 claude:opus:xhigh --cap 88%   # until the next 02:45 in Paris
 ```
+
+The first family runs the authors' roles and the freeze (`review-statements`), the second the
+reviews only; without a second, the first runs both. Every role takes its side's model at the high
+level, whatever the task (Opus for Claude, Gemini 4 Neon for Gemini), unless given. A family is `claude` or `gemini`, with an
+optional `:model` and `:level` (`low` to `max`, default `high`; none for an `agy` slug that holds
+its level, e.g. `gemini:gemini-4-neon-high`). The crossed nights (owner, 2026-12-18) compare the two
+families on the same work, as in the witness paper.
 
 The end is a time `HH:MM` in Paris (its next occurrence: Monday 02:45 when launched on Sunday
 evening; the changes of hour are handled, and a time that does not exist that night is refused) or a
 duration; the server runs in UTC, `night.sh` gets both `INCOGNITA_DEADLINE` (UTC) and the exact
-`INCOGNITA_DEADLINE_EPOCH`. The cap is the weekly figure of claude.ai (Settings, Usage): the night
-stops at the end time or at the cap, whichever comes first. Steps:
+`INCOGNITA_DEADLINE_EPOCH`. The cap (`--cap`, optional) is for a night of Claude alone, as before (owner,
+2026-12-18): the weekly figure of claude.ai (Settings, Usage) at which the night stops; a Gemini or a
+crossed night has its end time only (`--cap` refused). A CLI at its weekly or five-hour limit waits
+for its reset, the other side's tasks go on. Steps:
 
-1. it prints what it understood, e.g. `Fin prévue : lundi 16/11 à 02:45 (heure de Paris), dans 6 h
-   47 ; plafond hebdomadaire : 88 %`, and asks for confirmation (`--yes`: no question). It refuses at
+1. it prints what it understood (the end, the authors' and the reviewers' family, model and level,
+   the cap), and asks for confirmation (`--yes`: no question). It refuses at
    once if a night runs (lock, or the tmux session `incognita` exists) or if the Tau Ceti worker runs;
-2. it creates the token (see "The token"; `--keep-token` reuses the one in the env file);
-3. it reads the weekly usage with it and prints it; at the cap or above, nothing starts. If the
+2. for Gemini, it checks that `agy` is signed in and stages its auth in `/etc/incognita/agy-auth`
+   (root, mode 700; installed in the agent's home before each `agy` session, wiped at the end of
+   the night); for Claude, it creates the token (see "The token"; `--keep-token` reuses the one in
+   the env file);
+3. it reads the weekly usage of each CLI and prints it; at the cap or above, nothing starts. If the
    endpoint refuses the token and `tauceti status` cannot read it either, it asks whether to launch
    without a cap (`--yes`: no launch);
 4. it starts `scripts/night.sh` in the tmux session `incognita` (with `INCOGNITA_PACE=0:100`, the
-   deadline, `INCOGNITA_WEEKLY_CAP`, and the other `INCOGNITA_*` variables of its environment, e.g.
+   deadline, `INCOGNITA_CLI_*`, `INCOGNITA_MODEL_*`, `INCOGNITA_EFFORT_*`, `INCOGNITA_WEEKLY_CAP`, and
+   the other `INCOGNITA_*` variables of its environment, e.g.
    `INCOGNITA_PRIVATE_KNOWN`), follows the startup checks for up to 3 minutes, and says whether the
    loop started (or which checks failed: the night then ended, report written, token removed).
 
@@ -619,6 +647,6 @@ To follow: `tmux attach -t incognita` (detach: Ctrl-b then d), `tail -f ~/.incog
 `cat ~/.incognita/heartbeat`. To stop early: `bash scripts/start-night.sh --stop` (Ctrl-C in the
 session: the running session is stopped, the report written, the token removed). Dry run (startup
 checks, then one pass that only prints, in the foreground, no new token): `bash
-scripts/start-night.sh 02:45 88% --dry-run`. By hand, without the launcher: in `tmux`, after putting
-a new token in the env file, `INCOGNITA_PACE=0:100 INCOGNITA_DEADLINE=02:45 INCOGNITA_WEEKLY_CAP=88
-bash scripts/night.sh` (`INCOGNITA_DEADLINE` is then server time).
+scripts/start-night.sh 8h claude gemini --dry-run`. By hand, without the launcher: in `tmux`, after
+putting a new token in the env file, `INCOGNITA_PACE=0:100 INCOGNITA_DEADLINE=02:45
+INCOGNITA_CLI_AUTHOR=claude INCOGNITA_WEEKLY_CAP=88 bash scripts/night.sh` (`INCOGNITA_DEADLINE` is then server time).

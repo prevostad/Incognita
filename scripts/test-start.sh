@@ -125,36 +125,64 @@ rm -f "$t/bin/tauceti"
 printf 'CLAUDE_CODE_OAUTH_TOKEN=REPLACE_ME\n' > "$INCOGNITA_AGENT_ENV"; rm -f "$t/curl.args"
 ok "usage_now: no token, no request" '[ "$(usage_now 0)" = "no token in $INCOGNITA_AGENT_ENV" ] && [ ! -e "$t/curl.args" ] && ! token_set'
 
-# ---- usage_gate: a fake usage (one line per reading) and a fake sleep
+# ---- usage_gate: a fake usage (one line per reading, every CLI of the night in turn); it never
+# sleeps: it writes the quota state of each CLI (state/blocked-<cli>), which pick reads.
 FAKE_LINES=$t/readings
 usage_now() {  # pops the next reading: "<w> <wr> <s> <sr>" or "ERR <reason>"
   local l; l=$(head -n 1 "$FAKE_LINES"); sed -i 1d "$FAKE_LINES"
-  case "$l" in ERR\ *) echo "${l#ERR }"; return 1 ;; *) echo "$l" ;; esac
+  case "$l" in ERR\ *) echo "${l#ERR }"; return 1 ;; *) echo "$l agent" ;; esac
 }
-sleep_bounded() { echo "$1" >> "$t/slept"; [ "${FAKE_DEADLINE_AFTER_SLEEP:-}" = 1 ] && DEADLINE=1; return 0; }
-gate() {  # cap readings...: runs usage_gate, sets G_RC, G_SHORT, G_SLEPT
+sleep_bounded() { echo "$1" >> "$t/slept"; return 0; }
+gate() {  # cap readings...: runs usage_gate, sets G_RC, G_SHORT (claude), G_SLEPT, G_BLOCK (claude), G_BLOCK_AGY
   local c=$1; shift
-  printf '%s\n' "$@" > "$FAKE_LINES"; : > "$t/slept"
+  printf '%s\n' "$@" > "$FAKE_LINES"; : > "$t/slept"; rm -f "$INCOGNITA_STATE"/blocked-*
   DEADLINE=$(( $(now) + 36000 )) INCOGNITA_WEEKLY_CAP=$c
   G_RC=0; usage_gate 2>>"$t/gate.log" || G_RC=$?
-  G_SHORT=$CAP_SHORT_ONLY G_SLEPT=$(tr '\n' ' ' < "$t/slept")
+  G_SHORT=$(cap_short claude) G_SLEPT=$(tr '\n' ' ' < "$t/slept")
+  G_BLOCK=$(cli_blocked claude) G_BLOCK_AGY=$(cli_blocked agy)
 }
 gate 88 "50 - 10 -"
-ok "gate: far from the cap, any task" '[ "$G_RC" = 0 ] && [ "$G_SHORT" = 0 ] && [ -z "$G_SLEPT" ]'
+ok "gate: far from the cap, any task" '[ "$G_RC" = 0 ] && [ "$G_SHORT" = 0 ] && [ -z "$G_BLOCK" ] && [ -z "$G_SLEPT" ]'
 gate 88 "86 - 10 -"
 ok "gate: within 3 points of the cap, short tasks only" '[ "$G_RC" = 0 ] && [ "$G_SHORT" = 1 ]'
 gate 88 "88 - 10 -"
-ok "gate: at the cap, the night stops (6), recorded for the report" '[ "$G_RC" = 6 ] && grep -q "weekly-cap.*weekly usage 88 % >= cap 88 %" "$NIGHT_DIR/events.tsv"'
-gate 88 "ERR HTTP 503" "ERR HTTP 403" "50 - 10 -"
-ok "gate: usage unknown with a cap: 10 min waits, then the task" '[ "$G_RC" = 0 ] && [ "$G_SLEPT" = "600 600 " ]'
+ok "gate: at the cap, the night stops (6), recorded for the report" '[ "$G_RC" = 6 ] && grep -q "weekly-cap.*weekly usage >= cap 88 %" "$NIGHT_DIR/events.tsv" && [ "${G_BLOCK#* }" = cap ]'
+gate 88 "ERR HTTP 503"
+ok "gate: usage unknown with a cap: the CLI waits 10 min, the gate does not sleep" '[ "$G_RC" = 0 ] && [ -z "$G_SLEPT" ] && [ "${G_BLOCK#* }" = "usage unknown: HTTP 503" ] && u=${G_BLOCK%% *} && [ $(( u - $(now) )) -ge 590 ] && [ $(( u - $(now) )) -le 600 ]'
 gate "" "ERR HTTP 403"
-ok "gate: usage unknown without a cap: the task starts" '[ "$G_RC" = 0 ] && [ -z "$G_SLEPT" ]'
-gate 88 "50 - 100 $(( $(now) + 7200 ))" "50 - 2 -"
-ok "gate: five-hour window exhausted: wait for its reset (+1 min)" '[ "$G_RC" = 0 ] && s=${G_SLEPT% } && [ "$s" -ge 7255 ] && [ "$s" -le 7260 ]'
-FAKE_DEADLINE_AFTER_SLEEP=1 gate 88 "ERR HTTP 000" "50 - 10 -"
-ok "gate: the deadline comes while waiting (1)" '[ "$G_RC" = 1 ]'
-INCOGNITA_DRY_RUN=1 gate 88 "ERR HTTP 403" "50 - 10 -"
-ok "gate: a dry run never waits" '[ "$G_RC" = 0 ] && [ -z "$G_SLEPT" ]'
+ok "gate: usage unknown without a cap: the task starts" '[ "$G_RC" = 0 ] && [ -z "$G_BLOCK" ]'
+r=$(( $(now) + 7200 ))
+gate 88 "50 - 100 $r"
+ok "gate: five-hour window exhausted: the CLI waits for its reset (+1 min)" '[ "$G_RC" = 0 ] && [ -z "$G_SLEPT" ] && [ "$G_BLOCK" = "$(( r + 60 )) five-hour window exhausted" ]'
+INCOGNITA_DRY_RUN=1 gate 88 "ERR HTTP 403"
+ok "gate: a dry run blocks nothing" '[ "$G_RC" = 0 ] && [ -z "$G_BLOCK" ]'
+printf '%s five-hour window exhausted\n' "$(( $(now) - 5 ))" > "$INCOGNITA_STATE/blocked-claude"
+ok "cli_blocked: a reset in the past is forgotten" '! cli_blocked claude >/dev/null && [ ! -e "$INCOGNITA_STATE/blocked-claude" ]'
+# A crossed night: the readings come in the order of night_clis (authors, then reviewers).
+INCOGNITA_CLI_REVIEWER=agy
+ok "night_clis and role_cli of a crossed night" '[ "$(night_clis)" = "claude agy" ] && [ "$(role_cli prove)" = claude ] && [ "$(role_cli review-statements)" = claude ] && [ "$(role_side review-statements)" = author ] && [ "$(role_cli review-pr)" = agy ] && [ "$(role_cli referee-scope)" = agy ] && [ "$(role_cli garden)" = claude ]'
+gate 88 "88 - 10 -" "50 - 10 -"
+ok "gate, crossed: one CLI at the cap: only it waits, the night goes on" '[ "$G_RC" = 0 ] && [ "${G_BLOCK#* }" = cap ] && [ -z "$G_BLOCK_AGY" ]'
+gate 88 "50 - 100 $r" "50 - 10 -"
+ok "gate, crossed: one five-hour window exhausted: only its CLI waits" '[ "$G_RC" = 0 ] && [ -n "$G_BLOCK" ] && [ -z "$G_BLOCK_AGY" ]'
+gate 88 "88 - 10 -" "90 - 10 -"
+ok "gate, crossed: both at the cap: the night stops (6)" '[ "$G_RC" = 6 ] && [ "${G_BLOCK_AGY#* }" = cap ]'
+# The weekly limit itself (100 %), without a cap (Gemini's review of #383): the CLI waits for its
+# weekly reset (before the end), or the whole night (the reset after the end: out of the night).
+wr=$(( $(now) + 3600 ))
+gate "" "50 - 10 -" "100 $wr 10 -"
+ok "gate, crossed, no cap: a weekly limit at 100 % blocks its CLI until its reset, the other goes on" '[ "$G_RC" = 0 ] && [ -z "$G_BLOCK" ] && [ "$G_BLOCK_AGY" = "$(( wr + 60 )) weekly limit exhausted" ] && [ -z "$G_SLEPT" ]'
+wr=$(( $(now) + 86400 ))
+gate "" "100 $wr 10 -" "50 - 10 -"
+ok "gate, crossed, no cap: a weekly limit at 100 % until after the end: blocked until the end" '[ "$G_RC" = 0 ] && [ "${G_BLOCK#* }" = "weekly limit exhausted" ] && [ "${G_BLOCK%% *}" -le "$(( $(now) + 36000 ))" ] && [ -z "$G_BLOCK_AGY" ]'
+gate "" "100 $wr 10 -" "100 - 10 -"
+ok "gate, crossed, no cap: both weekly limits at 100 % until the end: the night stops (6)" '[ "$G_RC" = 6 ]'
+INCOGNITA_CLI_REVIEWER=claude
+gate "" "100 $(( $(now) + 3600 )) 10 -"
+ok "gate, no cap: the weekly reset comes before the end: the CLI waits, the night goes on" '[ "$G_RC" = 0 ] && [ "${G_BLOCK#* }" = "weekly limit exhausted" ]'
+gate "" "100 - 10 -"
+ok "gate, no cap: the weekly limit at 100 % until the end: the night stops (6)" '[ "$G_RC" = 6 ]'
+ok "model_fits: each CLI its own models" 'model_fits claude opus && model_fits agy gemini-4-neon-high && model_fits agy gemini-3-orchestrator && ! model_fits agy opus && ! model_fits claude gemini-4-neon && ! model_fits claude ""'
 unset -f usage_now sleep_bounded
 
 # ---- the capture of the token (scripts/capture-token.py) from a fake `claude setup-token`
@@ -203,34 +231,31 @@ ok "capture: without the token descriptor: usage (3)" 'python3 -I "$here/capture
 
 # ---- start-night.sh: arguments
 ok "start-night: usage without arguments (2)" '[ "$(exit_code bash "$here/start-night.sh")" = 2 ]'
-ok "start-night: a bad end or cap (2)" '[ "$(exit_code bash "$here/start-night.sh" 25:00 88%)" = 2 ] && [ "$(exit_code bash "$here/start-night.sh" 02:45 120%)" = 2 ]'
-ok "start-night: an unknown option (2)" '[ "$(exit_code bash "$here/start-night.sh" 02:45 88% --force)" = 2 ]'
+ok "start-night: a bad end, family, level or cap (2)" '[ "$(exit_code bash "$here/start-night.sh" 25:00 claude)" = 2 ] && [ "$(exit_code bash "$here/start-night.sh" 8h mistral)" = 2 ] && [ "$(exit_code bash "$here/start-night.sh" 8h claude:opus:bogus)" = 2 ] && [ "$(exit_code bash "$here/start-night.sh" 8h claude --cap 120%)" = 2 ]'
+ok "start-night: an unknown option or a bad --max-tasks (2)" '[ "$(exit_code bash "$here/start-night.sh" 8h claude --force)" = 2 ] && [ "$(exit_code bash "$here/start-night.sh" 8h claude --max-tasks abc)" = 2 ]'
+ok "start-night: the old form <end> <cap> is refused with the new one" '[[ "$(bash "$here/start-night.sh" 02:45 88% 2>&1)" == *"bash scripts/start-night.sh 02:45 claude --cap 88%"* ]] && [ "$(exit_code bash "$here/start-night.sh" 02:45 88%)" = 2 ]'
+ok "start-night: no family (2)" '[ "$(exit_code bash "$here/start-night.sh" 8h)" = 2 ]'
+ok "start-night: INCOGNITA_AGENT_CLI in the environment is refused (2)" '[ "$(INCOGNITA_AGENT_CLI=agy exit_code bash "$here/start-night.sh" 8h gemini)" = 2 ]'
+ok "start-night: a model of the other CLI is refused (2)" '[ "$(exit_code bash "$here/start-night.sh" 8h gemini:opus)" = 2 ] && [ "$(INCOGNITA_MODEL_REVIEWER=opus exit_code bash "$here/start-night.sh" 8h claude gemini)" = 2 ] && [ "$(INCOGNITA_MODEL_FREEZE=gemini-4-neon exit_code bash "$here/start-night.sh" 8h claude gemini)" = 2 ]'
 ok "start-night --stop without a night" '[[ "$(bash "$here/start-night.sh" --stop 2>&1)" == *"Aucune nuit ne tourne."* ]]'
-
-# ---- start-night-gemini.sh: arguments
-ok "start-night-gemini: usage without arguments (2)" '[ "$(exit_code bash "$here/start-night-gemini.sh")" = 2 ]'
-ok "start-night-gemini: a bad end or effort (2)" '[ "$(exit_code bash "$here/start-night-gemini.sh" 25:00)" = 2 ] && [ "$(exit_code bash "$here/start-night-gemini.sh" 02:45 gemini-4-neon bogus)" = 2 ]'
-ok "start-night-gemini: a bad --max-tasks or unknown option (2)" '[ "$(exit_code bash "$here/start-night-gemini.sh" 02:45 --max-tasks abc)" = 2 ] && [ "$(exit_code bash "$here/start-night-gemini.sh" 02:45 --force)" = 2 ]'
-ok "start-night-gemini --stop without a night" '[[ "$(bash "$here/start-night-gemini.sh" --stop 2>&1)" == *"Aucune nuit ne tourne."* ]]'
-# Verify start-night-gemini.sh never leaks lib.sh Claude defaults (opus/sonnet) into INCOGNITA_MODEL_*
-cat > "$t/fake-night-env.sh" <<'EOF'
-#!/usr/bin/env bash
-printf 'CLI=%s AUTHOR=%s REVIEWER=%s FREEZE=%s PROOFS=%s EFFORT=%s\n' \
-  "$INCOGNITA_AGENT_CLI" "$INCOGNITA_MODEL_AUTHOR" "$INCOGNITA_MODEL_REVIEWER" \
-  "$INCOGNITA_MODEL_FREEZE" "$INCOGNITA_MODEL_REVIEW_PROOFS" "$INCOGNITA_EFFORT"
-EOF
-mkdir -p "$t/gemdir"
-cp "$here/lib.sh" "$here/start-night-gemini.sh" "$t/gemdir/"
-cp "$t/fake-night-env.sh" "$t/gemdir/night.sh"
-gem_out=$(INCOGNITA_HOME="$t/gemhome" INCOGNITA_REPO="$t" bash "$t/gemdir/start-night-gemini.sh" 8h --dry-run 2>&1)
-ok "start-night-gemini: default sets all 4 models to gemini-4-neon + effort high" \
-  '[[ "$gem_out" == *"CLI=agy AUTHOR=gemini-4-neon REVIEWER=gemini-4-neon FREEZE=gemini-4-neon PROOFS=gemini-4-neon EFFORT=high"* ]]'
-gem_out2=$(INCOGNITA_HOME="$t/gemhome" INCOGNITA_REPO="$t" bash "$t/gemdir/start-night-gemini.sh" 8h gemini-5-pro xhigh --dry-run 2>&1)
-ok "start-night-gemini: custom model + effort override all 4 models" \
-  '[[ "$gem_out2" == *"CLI=agy AUTHOR=gemini-5-pro REVIEWER=gemini-5-pro FREEZE=gemini-5-pro PROOFS=gemini-5-pro EFFORT=xhigh"* ]]'
-gem_out3=$(INCOGNITA_HOME="$t/gemhome" INCOGNITA_REPO="$t" INCOGNITA_MODEL_REVIEW_PROOFS=gemini-4-hydrogen-high bash "$t/gemdir/start-night-gemini.sh" 8h --dry-run 2>&1)
-ok "start-night-gemini: explicit env override is preserved" \
-  '[[ "$gem_out3" == *"AUTHOR=gemini-4-neon REVIEWER=gemini-4-neon FREEZE=gemini-4-neon PROOFS=gemini-4-hydrogen-high EFFORT=high"* ]]'
+# The four kinds of night, as night.sh receives them (a fake night.sh prints its environment; a dry
+# run: no credential is made, no agy is called).
+printf '%s\n' '#!/usr/bin/env bash' \
+  'printf "A=%s:%s:%s R=%s:%s:%s FREEZE=%s PROOFS=%s CAP=%s AGENT_CLI=%s EXTRA=%s\n" "$INCOGNITA_CLI_AUTHOR" "$INCOGNITA_MODEL_AUTHOR" "$INCOGNITA_EFFORT_AUTHOR" "$INCOGNITA_CLI_REVIEWER" "$INCOGNITA_MODEL_REVIEWER" "$INCOGNITA_EFFORT_REVIEWER" "$INCOGNITA_MODEL_FREEZE" "$INCOGNITA_MODEL_REVIEW_PROOFS" "${INCOGNITA_WEEKLY_CAP:-}" "${INCOGNITA_AGENT_CLI:-}" "${INCOGNITA_MIN_WRITE_PAPER:-}"' \
+  > "$t/fake-night-env.sh"
+mkdir -p "$t/sndir"
+cp "$here/lib.sh" "$here/start-night.sh" "$t/sndir/"
+cp "$t/fake-night-env.sh" "$t/sndir/night.sh"
+sn() { INCOGNITA_HOME="$t/snhome" INCOGNITA_REPO="$t" INCOGNITA_AGY_BIN=/nonexistent/agy bash "$t/sndir/start-night.sh" "$@" --dry-run 2>&1 | grep '^A='; }
+ok "start-night 8h claude: Opus high for every role, no cap" '[ "$(sn 8h claude)" = "A=claude:opus:high R=claude:opus:high FREEZE=opus PROOFS=opus CAP= AGENT_CLI= EXTRA=" ]'
+ok "start-night 8h gemini: Gemini 4 Neon high for every role" '[ "$(sn 8h gemini)" = "A=agy:gemini-4-neon:high R=agy:gemini-4-neon:high FREEZE=gemini-4-neon PROOFS=gemini-4-neon CAP= AGENT_CLI= EXTRA=" ]'
+ok "start-night 8h claude gemini: authors Claude (the freeze too), reviewers Gemini" '[ "$(sn 8h claude gemini)" = "A=claude:opus:high R=agy:gemini-4-neon:high FREEZE=opus PROOFS=gemini-4-neon CAP= AGENT_CLI= EXTRA=" ]'
+ok "start-night 8h gemini claude: authors Gemini, reviewers Claude" '[ "$(sn 8h gemini claude)" = "A=agy:gemini-4-neon:high R=claude:opus:high FREEZE=gemini-4-neon PROOFS=opus CAP= AGENT_CLI= EXTRA=" ]'
+ok "start-night: model and level per family, an agy slug that holds its level" '[ "$(sn 8h claude:sonnet:xhigh gemini:gemini-4-neon-high)" = "A=claude:sonnet:xhigh R=agy:gemini-4-neon-high: FREEZE=sonnet PROOFS=gemini-4-neon-high CAP= AGENT_CLI= EXTRA=" ]'
+ok "start-night: a cap on a night of Claude alone" '[ "$(sn 8h claude --cap 88%)" = "A=claude:opus:high R=claude:opus:high FREEZE=opus PROOFS=opus CAP=88 AGENT_CLI= EXTRA=" ]'
+ok "start-night: no cap on a Gemini or a crossed night (2)" '[ "$(exit_code bash "$here/start-night.sh" 8h gemini --cap 88%)" = 2 ] && [ "$(exit_code bash "$here/start-night.sh" 8h claude gemini --cap 88%)" = 2 ] && [ "$(exit_code bash "$here/start-night.sh" 8h gemini claude --cap 88%)" = 2 ]'
+ok "start-night: one family with a model: the reviewers take it too" '[ "$(sn 8h claude:sonnet)" = "A=claude:sonnet:high R=claude:sonnet:high FREEZE=sonnet PROOFS=sonnet CAP= AGENT_CLI= EXTRA=" ]'
+ok "start-night: an INCOGNITA_MODEL_* of the right CLI is kept, other INCOGNITA_* are passed on" '[ "$(INCOGNITA_MODEL_REVIEW_PROOFS=gemini-4-hydrogen-high INCOGNITA_MIN_WRITE_PAPER=10800 sn 8h claude gemini)" = "A=claude:opus:high R=agy:gemini-4-neon:high FREEZE=opus PROOFS=gemini-4-hydrogen-high CAP= AGENT_CLI= EXTRA=10800" ]'
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]
