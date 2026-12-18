@@ -41,7 +41,9 @@ its level of round `t` is taken at `t = n`.
 ## Main statements (checks, AGENTS.md §6.4)
 
 * `isIndexPolicy_indexAlgorithm` (witness): LMLExplore's index policy with a measurable index `I`
-  satisfies `IsIndexPolicy _ I`; `measurable_gaussianIndex` makes it apply to every Gaussian index.
+  satisfies `IsIndexPolicy _ I`; `measurable_gaussianIndex` makes it apply to every Gaussian index,
+  and `measurable_klIndex` (from `monotone_glrIndex`: the restricted index is nondecreasing in the
+  empirical mean) to the index of `KL-UCB_𝒜` on a segment of natural parameters.
 * `gaussianIndex_log_eq_hoeffdingIndex` (known case): with the level `log (t + 1)`, the Gaussian
   index is the index of P007's `UCB`, so that `IsIndexPolicy alg (gaussianIndex …)` is
   `IsHoeffdingUCB alg` (`isIndexPolicy_gaussianIndex_log_iff`).
@@ -301,5 +303,77 @@ lemma klIndex_eq_top_iff {𝔪 : Measure ℝ} {a₁ a₂ : ℝ} {ℓ : ℕ → �
   by_cases h0 : pullCount' n h a = 0
   · simp [klIndex, h0]
   · simp [klIndex, h0]
+
+omit [DecidableEq α] [MeasurableSpace α] in
+/-- On a segment `[a₁, a₂]` of natural parameters, the restricted index is nondecreasing in the
+empirical mean `m`: for `t ≤ λ`, `(t - λ) m` decreases in `m`, so every condition
+`n sup_{t ∈ [a₁, λ]} [(t - λ) m - ψ(t) + ψ(λ)] ≤ ℓ` is easier for a larger mean. The set of the `λ`
+satisfying it contains `a₁` as soon as it is not empty (its supremum is at least `0`, at `t = λ`),
+so it is empty for every mean or for none. -/
+lemma monotone_glrIndex {𝔪 : Measure ℝ} {a₁ a₂ : ℝ}
+    (hA : Set.Icc a₁ a₂ ⊆ interior (integrableExpSet id 𝔪)) (ℓ : ℝ) (n : ℕ) :
+    Monotone (glrIndex 𝔪 a₁ a₂ ℓ n) := by
+  set f : ℝ → ℝ → ℝ → ℝ := fun m l t ↦ (t - l) * m - cgf id 𝔪 t + cgf id 𝔪 l with hf
+  have hbdd : ∀ m, ∀ l ∈ Set.Icc a₁ a₂, BddAbove (Set.range fun t : Set.Icc a₁ l ↦ f m l t) := by
+    intro m l hl
+    have hc : ContinuousOn (f m l) (Set.Icc a₁ l) :=
+      (((continuousOn_id.sub continuousOn_const).mul continuousOn_const).sub
+        (analyticOn_cgf.continuousOn.mono
+          ((Set.Icc_subset_Icc le_rfl hl.2).trans hA))).add continuousOn_const
+    rw [← Set.image_eq_range]
+    exact (isCompact_Icc.image_of_continuousOn hc).bddAbove
+  have hzero : ∀ m, ∀ l ∈ Set.Icc a₁ a₂, 0 ≤ ⨆ t : Set.Icc a₁ l, f m l t := fun m l hl ↦
+    (le_ciSup (hbdd m l hl) ⟨l, hl.1, le_rfl⟩).trans_eq' (by simp [hf])
+  have hmono : ∀ m m', m ≤ m' → ∀ l ∈ Set.Icc a₁ a₂,
+      (⨆ t : Set.Icc a₁ l, f m' l t) ≤ ⨆ t : Set.Icc a₁ l, f m l t := by
+    intro m m' hm l hl
+    have : Nonempty (Set.Icc a₁ l) := ⟨⟨l, hl.1, le_rfl⟩⟩
+    refine ciSup_mono (hbdd m l hl) fun t ↦ ?_
+    have := mul_le_mul_of_nonpos_left hm (sub_nonpos.mpr t.prop.2)
+    simp only [hf]
+    linarith
+  have hfirst : ∀ m, a₁ ≤ a₂ → (⨆ t : Set.Icc a₁ a₁, f m a₁ t) = 0 := by
+    intro m _
+    have : Nonempty (Set.Icc a₁ a₁) := ⟨⟨a₁, le_rfl, le_rfl⟩⟩
+    have hc : (fun t : Set.Icc a₁ a₁ ↦ f m a₁ t) = fun _ ↦ 0 := by
+      ext t
+      rw [le_antisymm t.prop.2 t.prop.1]
+      simp [hf]
+    rw [hc, ciSup_const]
+  intro m m' hm
+  simp only [glrIndex]
+  change sSup {l ∈ Set.Icc a₁ a₂ | n * (⨆ t : Set.Icc a₁ l, f m l t) ≤ ℓ} ≤
+    sSup {l ∈ Set.Icc a₁ a₂ | n * (⨆ t : Set.Icc a₁ l, f m' l t) ≤ ℓ}
+  have hsub : {l ∈ Set.Icc a₁ a₂ | n * (⨆ t : Set.Icc a₁ l, f m l t) ≤ ℓ} ⊆
+      {l ∈ Set.Icc a₁ a₂ | n * (⨆ t : Set.Icc a₁ l, f m' l t) ≤ ℓ} := fun l hl ↦
+    ⟨hl.1, (mul_le_mul_of_nonneg_left (hmono m m' hm l hl.1) (Nat.cast_nonneg n)).trans hl.2⟩
+  rcases Set.eq_empty_or_nonempty {l ∈ Set.Icc a₁ a₂ | n * (⨆ t : Set.Icc a₁ l, f m l t) ≤ ℓ}
+    with hempty | hne
+  · have hempty' : {l ∈ Set.Icc a₁ a₂ | n * (⨆ t : Set.Icc a₁ l, f m' l t) ≤ ℓ} = ∅ := by
+      refine Set.eq_empty_of_forall_notMem fun l hl ↦ ?_
+      have hℓ : 0 ≤ ℓ := (mul_nonneg (Nat.cast_nonneg n) (hzero m' l hl.1)).trans hl.2
+      have hle : a₁ ≤ a₂ := hl.1.1.trans hl.1.2
+      refine (Set.eq_empty_iff_forall_notMem.mp hempty) a₁ ⟨⟨le_rfl, hle⟩, ?_⟩
+      rw [hfirst m hle, mul_zero]
+      exact hℓ
+    rw [hempty, hempty']
+  · exact csSup_le_csSup ⟨a₂, fun l hl ↦ hl.1.2⟩ hne hsub
+
+/-- On a segment `[a₁, a₂]` of natural parameters, the index of `KL-UCB_𝒜` is a measurable
+function of the history, so that LMLExplore's `indexAlgorithm` gives a learner of this index. -/
+lemma measurable_klIndex [MeasurableSingletonClass α] {𝔪 : Measure ℝ} {a₁ a₂ : ℝ}
+    (hA : Set.Icc a₁ a₂ ⊆ interior (integrableExpSet id 𝔪)) (ℓ : ℕ → ℕ → ℝ) (n : ℕ) :
+    Measurable (klIndex (α := α) 𝔪 a₁ a₂ ℓ n) := by
+  refine Measurable.of_eval fun a ↦ ?_
+  have hg : Measurable fun p : ℕ × ℝ ↦ glrIndex 𝔪 a₁ a₂ (ℓ n p.1) p.1 p.2 :=
+    measurable_from_prod_countable_right fun k ↦ (monotone_glrIndex hA (ℓ n k) k).measurable
+  have hp : Measurable fun h : Hist Unit α ℝ n ↦ (pullCount' n h a, empMean' n h a) :=
+    (measurable_pullCount' n a).prodMk (measurable_empMean' n a)
+  have hh := hg.comp hp
+  simp only [Function.comp_def] at hh
+  simp_rw [klIndex]
+  refine Measurable.ite ?_ measurable_const ?_
+  · exact (measurableSet_singleton 0).preimage (measurable_pullCount' n a)
+  · exact hh.coe_real_ereal
 
 end Incognita.StochasticBandits

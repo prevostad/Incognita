@@ -4,9 +4,10 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 
 The definitions of the model and of the classes are in
 `Incognita/StochasticBandits/ExpFamilyClasses.lean`, the index learners of Section 3 in
-`Incognita/StochasticBandits/SecondOrderIndices.lean`. The frozen statements come in the next
-statements pull requests (Size rule of `formalize-statements`); their rows say "(next statements
-pull request)" until then.
+`Incognita/StochasticBandits/SecondOrderIndices.lean`. The frozen statements of `thm:main` and `thm:ma3`
+are in `Statements/P009/`, their witnesses in `Incognita/P009/Witnesses.lean`; the other results
+come in the next statements pull requests (Size rule of `formalize-statements`), and their rows say
+"(next statements pull request)" until then.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -23,8 +24,8 @@ pull request)" until then.
 | alg:ma3 | definition | Incognita.StochasticBandits.IsIndexPolicy with Incognita.StochasticBandits.gaussianIndex and Incognita.StochasticBandits.ma3Level (Incognita.StochasticBandits.ma3Plateau) | `K = Fintype.card α` |
 | alg:ucbc | definition | Incognita.StochasticBandits.IsIndexPolicy with Incognita.StochasticBandits.gaussianIndex and Incognita.StochasticBandits.constantLevel | |
 | alg:ucbp | definition | Incognita.StochasticBandits.IsIndexPolicy with Incognita.StochasticBandits.gaussianIndex and Incognita.StochasticBandits.ucbpLevel | |
-| thm:main | frozen | (next statements pull request) | parts (i)–(iv) |
-| thm:ma3 | frozen | (next statements pull request) | parts (i)–(ii) |
+| thm:main | frozen | Incognita.Statements.P009.klucb_upper, Incognita.Statements.P009.ucb2l_upper, Incognita.Statements.P009.lower_bound, Incognita.Statements.P009.uniformClass_nonempty, Incognita.Statements.P009.uniformClass_eq_empty (part (i)); Incognita.Statements.P009.ucb2l_upper_third, Incognita.Statements.P009.lower_bound_third (part (ii)); Incognita.Statements.P009.klucbR_upper_anytime, Incognita.Statements.P009.ucbR_upper_anytime, Incognita.Statements.P009.lower_bound_anytime, Incognita.Statements.P009.uniformClassAnytime_nonempty, Incognita.Statements.P009.uniformClassAnytime_eq_empty (part (iii)); Incognita.Statements.P009.lower_bound_anytime_third (part (iv)) | proofs: the same names under `Incognita.P009`; decisions 10–12 |
+| thm:ma3 | frozen | Incognita.Statements.P009.ma3_minimax (part (i)), Incognita.Statements.P009.ma3_upper_third (part (ii)) | proofs: the same names under `Incognita.P009` |
 | prop:fixed | frozen | (next statements pull request) | parts (i)–(iii) |
 | thm:sc | frozen | (next statements pull request) | parts (i)–(iv) |
 | thm:price | frozen | (next statements pull request) | parts (i)–(iii) |
@@ -154,10 +155,106 @@ pull request)" until then.
    solution whenever it exists, a junk value otherwise (the statements on `UCB-2L` hold above a
    threshold only); `ucb2lHighLevel_eq` checks that it is the solution when one exists. `n₁` is
    `Nat.floor` of the paper's expression.
+10. **What the constants depend on.** The paper says on what each constant and threshold depends;
+    the frozen statements say it by the order of the quantifiers. A constant "depending only on `ψ`
+    and `𝒜`" (`C₁`, `C₂`, `C₃`) is an existential after `𝔪` and `𝒜` and before the type of arms
+    `α` (`∃ C, ∀ (α : Type*) [Fintype α] …`), a threshold "depending on `(ψ, 𝒜, K)`" an
+    existential after `α`; the sequence `ε_T` of `thm:main`(ii), "depending on `T` only", comes
+    before `α`; those of `thm:ma3`(ii) after `α` and the parameters. Where nothing depends on `K`
+    and no constant is existential, `α` is an implicit argument (`[Finite α]` where no sum over the
+    arms or `K` appears, a lint requirement).
+11. **Learners in the statements.** "A learner using the horizon `T`" (lower bounds) is any LML
+    `Algorithm Unit α ℝ`, quantified after `T`; "an anytime learner" is one `Algorithm`
+    quantified before the round. An algorithm of Section 3 at the horizon `T` is any learner `alg`
+    with `IsIndexPolicy alg I_T`, quantified after `T`, so that the statements cover every tie rule
+    and the bounds are stated at the horizon where they hold, without a family `π`. The witnesses
+    check that such learners exist at every horizon (`isIndexPolicy_indexAlgorithm`, with
+    `measurable_gaussianIndex` and the new `measurable_klIndex`).
+12. **Existential instances.** A lower bound "there are an instance `θ ∈ 𝒜^K` and a sub-optimal arm
+    `a` with …" is `∃ θ, (∀ k, θ k ∈ 𝒜) ∧ ∃ a, θ a < ⨆ k, θ k ∧ ∀ [IsMarkovKernel …], bound`: the
+    kernel is Markov for every `θ ∈ 𝒜^K` (`isMarkovKernel_expFamilyBandit`), so the `∀` over the
+    instance proof neither weakens nor strengthens the bound. For the Gaussian family the instance
+    is global and no binder is needed. A round "`t ∈ [√T, T]`" is a natural `t` with
+    `√T ≤ t ∧ t ≤ T`, and "`ε_T → 0`" is `Tendsto ε atTop (𝓝 0)` for `ε : ℕ → ℝ`.
 
 ## Back-translations
 
-None yet: this pull request freezes no statement.
+Read from the Lean alone, then compared with the paper's node. Common reading: `E[N_a(T)]` is the
+expectation of LML's pull count of `a` in the rounds `0, …, T - 1` under the run of the learner on
+the instance `expFamilyBandit 𝔪 θ` (the arm `k` draws from the tilt of `𝔪` by `θ_k`); `𝒦_inf` is
+`(expFamilyKinf 𝔪 θ a).toReal`; "sub-optimal" is `θ a < ⨆ k, θ k`. The Gaussian statements fix
+`𝔪 = 𝒩(0, 1)`, whose instance has the laws `𝒩(θ_k, 1)` and `𝒦_inf = Δ_a² / 2`.
+
+**`klucb_upper`** (`thm:main`(i), upper bound, compact case). For a σ-finite non-zero `𝔪` not a.e.
+constant and `a₁ < a₂` with `[a₁, a₂]` inside the interior of the natural parameters, there is a
+real `C₂` such that for every finite type of arms with at least two elements there is `T₀` with:
+for every `T ≥ T₀` and every learner whose policy, after every history, is concentrated on the arms
+of largest restricted index (`klIndex` at the constant level `log T - (3/2) log log T`), every
+`θ ∈ [a₁, a₂]^K` and every sub-optimal `a`, `E[N_a(T)] ≤ (log T - (3/2) log log T + C₂) / 𝒦_inf + 1`.
+Differences: none of substance; `κ = 0` as the paper's part (i) says; the tie rule is free.
+
+**`ucb2l_upper`** (`thm:main`(i), upper bound, `𝒜 = ℝ`). There is `C₂` such that for every `K ≥ 2`
+there is `T₀` with: for `T ≥ T₀`, every learner concentrated on the arms of largest Gaussian index
+with the two-level level `ucb2lLevel T` satisfies, for every `θ ∈ ℝ^K` and sub-optimal `a`,
+`E[N_a(T)] ≤ (log T - (3/2) log log T + C₂) / 𝒦_inf + 1`. Differences: none of substance; the high
+level is the paper's solution above the threshold (decision 9).
+
+**`lower_bound`** (`thm:main`(i), lower bound). For `𝔪` as above and a parameter set `𝒜`, there
+is `C₁` such that for every `K ≥ 2` there is `T₀` with: for every `T ≥ T₀`, every learner and every
+`ε > 0`, some `θ ∈ 𝒜^K` and sub-optimal `a` have
+`(log T - (3/2) log log T - log log log T - C₁ - ε) / 𝒦_inf + 1 ≤ E[N_a(T)]`. Differences: none.
+
+**`uniformClass_nonempty`**, **`uniformClass_eq_empty`** (`thm:main`(i), "in particular"). For `𝔪`
+as above, a parameter set `𝒜` and `K ≥ 2` arms, `uniformClass 𝔪 𝒜 (-3/2)` is not empty, and
+`uniformClass 𝔪 𝒜 c = ∅` for every `c < -3/2`. Differences: none (`𝒰_c` is decision 5).
+
+**`ucb2l_upper_third`** (`thm:main`(ii), upper bound). There is `ε : ℕ → ℝ` tending to `0` such
+that for every `K ≥ 2` there is `T₀` with: for `T ≥ T₀`, every `UCB-2L` learner (as in
+`ucb2l_upper`) satisfies, for every `θ ∈ ℝ^K` and sub-optimal `a`,
+`E[N_a(T)] ≤ (log T - (3/2) log log T - log log log T - log (4 √π) + 1/2 + ε_T) / 𝒦_inf + 1`.
+Differences: none; `ε` is chosen before `K`, as "depending on `T` only" says.
+
+**`lower_bound_third`** (`thm:main`(ii), lower bound). For every `K ≥ 2` there is `T₀` with: for
+`T ≥ T₀`, every learner and every `ε > 0`, some Gaussian `θ ∈ ℝ^K` and sub-optimal `a` have
+`(log T - (3/2) log log T - log log log T - 31 - ε) / 𝒦_inf + 1 ≤ E[N_a(T)]`. Differences: none.
+
+**`klucbR_upper_anytime`** (`thm:main`(iii), upper bound, compact case). For `𝔪`, `a₁ < a₂` as in
+`klucb_upper`, there is `C₃` such that for every `K ≥ 2`, every learner concentrated on the arms of
+largest restricted index at the raised level `raisedLevel (1/2) 0 1 1` (`β = 1/2`, `κ = 0`,
+`ℓ_min = 1`, `ϑ = 1`, taken at the round and the count of the arm) satisfies, for every round
+`t ≥ 3`, every `θ ∈ [a₁, a₂]^K` and sub-optimal `a`,
+`E[N_a(t)] ≤ (log t - (1/2) log log t + C₃) / 𝒦_inf + 1`. Differences: none; no threshold, as in the
+paper ("every round `t ≥ 3`"), and `C₃` before `K`.
+
+**`ucbR_upper_anytime`** (`thm:main`(iii), upper bound, `𝒜 = ℝ`). The same with the Gaussian family,
+`θ ∈ ℝ^K` and the Gaussian index at the raised level. Differences: none.
+
+**`lower_bound_anytime`** (`thm:main`(iii), lower bound). For `𝔪`, `𝒜` as in `lower_bound`, `K ≥ 2`,
+`c < -1/2` and `C ∈ ℝ`, there is `T₀` with: for `T ≥ T₀` and every learner there are a natural
+`t` with `√T ≤ t ≤ T`, `θ ∈ 𝒜^K` and a sub-optimal `a` with
+`(log t + c log log t + C) / 𝒦_inf + 1 < E[N_a(t)]`. Differences: none (strict inequality as in
+the paper).
+
+**`uniformClassAnytime_nonempty`**, **`uniformClassAnytime_eq_empty`** (`thm:main`(iii), "in
+particular"). `uniformClassAnytime 𝔪 𝒜 (-1/2)` is not empty, and `uniformClassAnytime 𝔪 𝒜 c = ∅`
+for `c < -1/2`. Differences: none.
+
+**`lower_bound_anytime_third`** (`thm:main`(iv)). For every `K ≥ 2` there is `T₀` with: for
+`T ≥ T₀`, every learner and every `ε > 0` there are `t` with `√T ≤ t ≤ T`, a Gaussian `θ ∈ ℝ^K` and
+a sub-optimal `a` with `(log t - (1/2) log log t - log log log T - 32 - ε) / 𝒦_inf + 1 ≤ E[N_a(t)]`.
+Differences: none; `t` is chosen after `ε`, the order of the paper's sentence.
+
+**`ma3_minimax`** (`thm:ma3`(i)). For `K ≥ 2`, `T ≥ 3`, every learner concentrated on the arms of
+largest Gaussian index with the level `ma3Level 16 (1/2) 1 3 0 1 K T` (a function of the count) and
+every `θ ∈ ℝ^K`, the expected LML regret at `T` is at most `∑_a gap a + 51.1 √(K T)`. Differences:
+`R_T` is LML's regret (`∑_a Δ_a E[N_a(T)]`, P007's `def:regret`); `51.1` is the paper's rounding up
+of `C_HK ≤ 51.051` (proof of `thm:ma3`(i), Step 4), so the frozen bound is the paper's.
+
+**`ma3_upper_third`** (`thm:ma3`(ii)). For `K ≥ 2` and `k_M > 0`, `c_M ≥ 0`, `γ ≥ 0`, `Y₀ ≥ 0`,
+`ϑ ∈ [0, 1]`, `e^y < 2 √π`, there are `T₀` and `ε → 0` with: for `T ≥ T₀`, every `MA-3` learner with
+these parameters satisfies, for every `θ ∈ ℝ^K` and sub-optimal `a`,
+`E[N_a(T)] ≤ (log T - (3/2) log log T - log log log T - y + 5.2 + 31 k_M K e^{-c_M} + ε_T) / 𝒦_inf + 1`.
+Differences: none.
 
 ## Open problems
 

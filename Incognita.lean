@@ -324,6 +324,7 @@ public import Incognita.P008.KnownCases
 public import Incognita.P008.LowerBound
 public import Incognita.P008.PositivePart
 public import Incognita.P008.Witnesses
+public import Incognita.P009.Witnesses
 public import Incognita.P010.CapTerm
 public import Incognita.P010.ClassesNested
 public import Incognita.P010.Decomposition
