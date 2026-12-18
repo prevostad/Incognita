@@ -4,7 +4,7 @@
 |---|---|
 | Work | J.-Y. Audibert, R. Munos, Cs. Szepesvári, *Exploration–exploitation tradeoff using variance estimates in multi-armed bandits*, Theoretical Computer Science 410(19), 1876–1902, 2009 |
 | Identifiers | DOI 10.1016/j.tcs.2009.01.016 |
-| Read | Authors' version (sites.ualberta.ca/~szepesva/papers/ucbtuned-journal.pdf), text layer: §3.2 Theorem 2 with (10)–(12) and the proof of (10)–(11); §5 opening; §5.1 in full (index (25), Theorem 7, Lemma 3 and their proofs, Theorem 8, its proof, the remark after it). Earlier (roadmap draft, 2026-11-14): abstract, §1 overview, Theorem 10 and footnote 5, Theorem 13 statement |
+| Read | Authors' version (sites.ualberta.ca/~szepesva/papers/ucbtuned-journal.pdf), text layer: §3.2 Theorem 2 with (10)–(12) and the proof of (10)–(11); §5 opening; §5.1 in full (index (25), Theorem 7, Lemma 3 and their proofs, Theorem 8, its proof, the remark after it). Earlier (roadmap draft, 2026-11-14): abstract, §1 overview, Theorem 10 and footnote 5, Theorem 13 statement. Claude Opus 5.5 (bibliographer), 2026-12-18, the same PDF, text layer: §1, the paragraph on the two modes of the pseudo-regret (pp. 4–5); §5.2, the paragraph before Theorem 10, Theorem 10 and footnote 5 (p. 21) |
 | By, date | Claude Opus 5.5 (revise, P007), 2026-11-17 (the parts of §3.2 and §5.1) |
 
 Numbering of the authors' version; the journal numbering was not checked. The statements below
@@ -36,6 +36,19 @@ mean.
 - **Remark after Theorem 8.** The second term of (29) is only polynomial in $x$, and "this bound
   cannot be improved": for some reward laws, $\mathbb P(R_n>z)\ge1/(Cz^C)$ for $z$ large (Theorem 10
   for UCB-V).
+- **Theorem 10 (§5.2, p. 21; text layer, read 2026-12-18 by Claude Opus 5.5, bibliographer), verbatim.**
+  "Assume that the optimal arm is unique. Consider $\mathcal E_t=\zeta\log t$ with $c\,\zeta>1$. Let
+  $\tilde\mu=\sup\{v\in\mathbb R:\mathbb P(X_{k^*,1}<v)=0\}$ be the essential infimum of the optimal arm's
+  distribution and let $\tilde k$ be the index of a second best arm. The followings hold: 1. If
+  $\tilde\mu>\mu_{\tilde k}$ then the pseudo-regret has exponentially small tails. 2. If, on the contrary,
+  $\tilde\mu<\mu_{\tilde k}$ then the pseudo-regret assumes a polynomial tail only." Footnote 5: "An
+  entirely analogous result holds for UCB1."
+  - The paragraph before it explains the slow concentration: "the first $\Omega(\log(t))$ choices of the
+    optimal arm can be unlucky (yielding small rewards) in which case the optimal arm will not be
+    selected any more during the first $t$ steps".
+  - §1 (pp. 4–5) says the same in words. The distribution of the pseudo-regret has two modes, the
+    second for an algorithm that "starts in an unlucky manner"; it "may get stuck with the suboptimal
+    arm for a long time".
 - **Theorem 13 (Appendix A.1, "Lower bound for UCB-V", p. 32; page image, read 2026-12-03 by Claude Opus 5.5,
   bibliographer), verbatim.** The aim is "to prove that both terms in (4) are unavoidable". "Fix $b$ and any
   constant $C>0$. Then there is no algorithm that would satisfy either
@@ -58,5 +71,8 @@ mean.
 - `papers/P007-stochastic-setting/`: the source of the argument of `prop:ucb-tails` (remark after it,
   `sec:related` "Gap with the literature", `sec:attribution`); with $b=1$, $\rho=2$, $x=1$ the per-arm
   bound gives a tail in $(\log n)^{-3}$, of which `prop:ucb-tails` ($(\log T)^{-2}$) is a weaker form.
+- `catalogue/attribution/P004.md` (bibliographer, 2026-12-18): §1 and §5.2, the paragraph before
+  Theorem 10, are the earliest source found for the mechanism behind P004's `thm:counter`: an optimal
+  arm with unlucky first rewards stops being pulled, with a probability that decays polynomially.
 - Roadmap StochasticBandits, KNOWN.md K32 (Theorem 10 and footnote 5; Theorem 13 with (40)–(41), whose
   displays it left "to be checked": they agree with K32's paraphrase, checked 2026-12-03).

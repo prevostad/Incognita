@@ -433,6 +433,52 @@
     "identifiers": {},
     "version": ""
   },
+  "AJG20": {
+    "uri": "https://proceedings.mlr.press/v117/agrawal20a.html",
+    "citation": {
+      "id": "AJG20",
+      "type": "paper-conference",
+      "title": "Optimal δ-Correct Best-Arm Selection for Heavy-Tailed Distributions",
+      "author": [
+        {
+          "family": "Agrawal",
+          "given": "Shubhada"
+        },
+        {
+          "family": "Juneja",
+          "given": "Sandeep"
+        },
+        {
+          "family": "Glynn",
+          "given": "Peter"
+        }
+      ],
+      "container-title": "Proceedings of the 31st International Conference on Algorithmic Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "117",
+      "page": "61-110",
+      "publisher": "PMLR",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "editor": [
+        {
+          "family": "Kontorovich",
+          "given": "Aryeh"
+        },
+        {
+          "family": "Neu",
+          "given": "Gergely"
+        }
+      ]
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "AJK21": {
     "uri": "https://proceedings.mlr.press/v134/agrawal21a.html",
     "citation": {
@@ -2809,6 +2855,37 @@
       "arxiv": "1906.10431"
     },
     "version": ""
+  },
+  "DN26": {
+    "uri": "https://arxiv.org/abs/2611.12140",
+    "citation": {
+      "id": "DN26",
+      "type": "article",
+      "title": "Visible Tails: Characterizing Adaptation to Unknown Moments in Heavy-Tailed Bandits",
+      "author": [
+        {
+          "family": "Do",
+          "given": "Tuan Ngoc"
+        },
+        {
+          "family": "Nguyen",
+          "given": "Hai Duc"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      },
+      "note": "The arXiv page lists the authors as Tuan Ngoc Do and Hai Duc Nguyen; the PDF prints Do Ngoc Tuan and Nguyen Duc Hai"
+    },
+    "identifiers": {
+      "arxiv": "2611.12140"
+    },
+    "version": "v2"
   },
   "DP16": {
     "uri": "https://proceedings.mlr.press/v48/degenne16.html",
@@ -9074,6 +9151,99 @@
     },
     "identifiers": {
       "arxiv": "2112.13838"
+    },
+    "version": ""
+  },
+  "SMM20": {
+    "uri": "https://arxiv.org/abs/2006.16569",
+    "citation": {
+      "id": "SMM20",
+      "type": "article",
+      "title": "Forced-exploration free Strategies for Unimodal Bandits",
+      "author": [
+        {
+          "family": "Saber",
+          "given": "Hassan"
+        },
+        {
+          "family": "Ménard",
+          "given": "Pierre"
+        },
+        {
+          "family": "Maillard",
+          "given": "Odalric-Ambrym"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2006.16569"
+    },
+    "version": "v1"
+  },
+  "SMM21": {
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2021/hash/3c88c1db16b9523b4dcdcd572aa1e16a-Abstract.html",
+    "citation": {
+      "id": "SMM21",
+      "type": "paper-conference",
+      "title": "Indexed Minimum Empirical Divergence for Unimodal Bandits",
+      "author": [
+        {
+          "family": "Saber",
+          "given": "Hassan"
+        },
+        {
+          "family": "Ménard",
+          "given": "Pierre"
+        },
+        {
+          "family": "Maillard",
+          "given": "Odalric-Ambrym"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "volume": "34",
+      "page": "7346-7356",
+      "publisher": "Curran Associates, Inc.",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      },
+      "editor": [
+        {
+          "family": "Ranzato",
+          "given": "M."
+        },
+        {
+          "family": "Beygelzimer",
+          "given": "A."
+        },
+        {
+          "family": "Dauphin",
+          "given": "Y."
+        },
+        {
+          "family": "Liang",
+          "given": "P. S."
+        },
+        {
+          "family": "Wortman Vaughan",
+          "given": "J."
+        }
+      ]
+    },
+    "identifiers": {
+      "arxiv": "2112.01452"
     },
     "version": ""
   },
