@@ -41,6 +41,9 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | thm:hk-upper | frozen | (next statements pull request) | |
 | lem:reduction | frozen | (next statements pull request) | |
 | lem:glr-index | frozen | (next statements pull request) | |
+| lem:glr-index | proved | Incognita.P009.glrIndex_lt_iff | (i), in `Incognita/P009/GlrIndex.lean`: (`eq:2a-event`) for `ℓ ≥ 0`, any `n`; with `Incognita.P009.glrSup_mono` (monotonicity of `R(x; ·)` by the convexity of `ψ`, LMLExplore's `convexOn_cgf`), `glrSup_left` (`R(x; a₁) = 0`), `glrIndex_mem_Icc` (`U ∈ 𝒜`, so `{U < a₁} = ∅`), `glrIndex_mono_level` (`ℓ ↦ U` non-decreasing). The continuity of `R(x; ·)` is not proved: the proof of (`eq:2a-event`) uses only its lower semicontinuity at `w`, from the continuity of `ψ` at `w` for a fixed `t < w` |
+| lem:glr-index | proved | Incognita.P009.glrSup_deriv_cgf_eq_klDiv | (ii), in `Incognita/P009/GlrIndex.lean`: `R(ψ'(t); λ) = KL(P_t, P_λ)` (Bregman form `glrSup_deriv_cgf`); `le_glrSup`, `antitone_glrSup`, `glrSup_of_le_deriv` are the other three claims |
+| lem:glr-index | proved | Incognita.P009.exists_glr_halfLine | (iii), in `Incognita/P009/GlrIndex.lean`: `λ*` and `z` are existential (no new definition); the event by `lt_glrSup_iff_of_isMax`, for any maximiser of `s_n`; the maximiser comes from tangent lines of `ψ` (and, in the Gaussian zone, the intermediate value theorem for `t ↦ I(t, w)`) instead of the paper's computation of `s_n'`; the uniqueness of the maximiser is not stated |
 | lem:mills | frozen | (next statements pull request) | |
 | lem:sum-failures | frozen | (next statements pull request) | |
 | lem:blocks-kl | frozen | (next statements pull request) | |
