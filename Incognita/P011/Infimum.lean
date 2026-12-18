@@ -18,11 +18,11 @@ over `𝒞`, and over the learners of `𝒞` with the limit and the `limsup` `x�
 The proof is that of the paper. The strict inequality is Theorem `thm:main`(ii)
 (`Incognita.P011.main_exists_grid`, on a grid extending any prefix). The infima are at least
 `x / 𝒦_inf(ν_a, m⋆)` by the strict inequality, and at most `(x + η) / 𝒦_inf(ν_a, m⋆)` for every
-`η > 0` by the learner of Theorem `thm:approach`. That theorem is not proved yet (its learner, the
-postponement of HY, Definition `def:postponed`, is not defined in Lean): this file proves the
-corollary from its conclusion, `infimum_of_approach`, whose hypothesis is what the proof uses of
+`η > 0` by the learner of Theorem `thm:approach`. This file proves the corollary from the
+conclusion of that theorem, `infimum_of_approach`, whose hypothesis is what the proof uses of
 Theorem `thm:approach`: for every `η > 0`, a learner of `𝒞'` whose `liminf_t` is at most
-`(x + η) / 𝒦_inf(ν_a, m⋆)` on every grid of `𝒢_x`.
+`(x + η) / 𝒦_inf(ν_a, m⋆)` on every grid of `𝒢_x`; `Incognita.P011.infimum`
+(`Incognita/P011/Approach.lean`) applies it to `Incognita.P011.approach`.
 
 ## Main statements
 
