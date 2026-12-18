@@ -264,8 +264,10 @@ public import Incognita.P004.TimeUniform
 public import Incognita.P004.Tools
 public import Incognita.P004.UpperBound
 public import Incognita.P004.Witnesses
+public import Incognita.P005.Decomp
 public import Incognita.P005.DualSet
 public import Incognita.P005.Escape
+public import Incognita.P005.Exact
 public import Incognita.P005.FiniteDuality
 public import Incognita.P005.FiniteSupport
 public import Incognita.P005.Index
@@ -278,6 +280,8 @@ public import Incognita.P005.NormalisedCompact
 public import Incognita.P005.Regularity
 public import Incognita.P005.Strict
 public import Incognita.P005.Tail
+public import Incognita.P005.TermB
+public import Incognita.P005.TermC
 public import Incognita.P005.ValueAtInfinity
 public import Incognita.P005.WeakDuality
 public import Incognita.P005.WellDefined

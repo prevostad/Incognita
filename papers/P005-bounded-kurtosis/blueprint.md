@@ -49,10 +49,10 @@ statements.
 | lem:index | frozen | Incognita.Statements.P005.klucbKurtIndex_const_rewards | (iii); proof `Incognita.P005.klucbKurtIndex_const_rewards` (`Incognita/P005/Index.lean`), the empirical law is `δ_y` and `kinf_dirac` |
 | thm:main | frozen | Incognita.Statements.P005.klucbKurt_pullCount_le | (i), the constant chosen before the arms, the instance, the learner and `T` (decision 15); "$k_\varepsilon\in(0,1)$" is not a conjunct ($k_\varepsilon<1$ by `kinf_le_kinfInfty` and `kinfInfty_bounds`) |
 | thm:main | frozen | Incognita.Statements.P005.klucbKurt_limsup | (ii), both `limsup`, in eventual form |
-| cor:exact | frozen | Incognita.Statements.P005.cstar_lower_bound | (i) |
+| cor:exact | frozen | Incognita.Statements.P005.cstar_lower_bound | (i); proof `Incognita.P005.cstar_lower_bound` (`Incognita/P005/Exact.lean`): every term of $C^\star(\nu)$ is positive and finite (`kinf_best_mean_pos_lt_top`, from `prop:regularity`(iii) and `prop:kinfty`(ii)), and the lower bound is LMLExplore's `eventually_mul_log_le_integral_regret_of_isConsistent` |
 | cor:exact | frozen | Incognita.Statements.P005.klucbKurt_tendsto_regret | (ii) |
-| cor:exact | frozen | Incognita.Statements.P005.cstar_term_ge | (iii) |
-| cor:exact | frozen | Incognita.Statements.P005.strict_class_lower_bound | (iv), the identity and item (i) for $\mathcal H^<_\kappa$ |
+| cor:exact | frozen | Incognita.Statements.P005.cstar_term_ge | (iii); proof `Incognita.P005.cstar_term_ge` (`Incognita/P005/Exact.lean`), from `prop:kinfty`(ii) and (iv) |
+| cor:exact | frozen | Incognita.Statements.P005.strict_class_lower_bound | (iv), the identity and item (i) for $\mathcal H^<_\kappa$; proof `Incognita.P005.strict_class_lower_bound` (`Incognita/P005/Exact.lean`): the identity is `lem:strict`(b), then as (i) |
 | cor:exact | frozen | Incognita.Statements.P005.klucbKurt_strict_class | (iv), item (ii) for $\mathcal H^<_\kappa$ |
 | thm:deviation | frozen | Incognita.Statements.P005.kinf_upper_deviation | (i), with its consequence at a fixed $n$ |
 | thm:deviation | frozen | Incognita.Statements.P005.kinf_lower_deviation | (ii) |
@@ -79,10 +79,10 @@ statements.
 | lem:mixture | frozen | Incognita.Statements.P005.kinf_le_far_atom | same claim as `prop:kinfty`(ii); proof `Incognita.P005.kinf_le_far_atom` (`Incognita/P005/Mixture.lean`) |
 | lem:expansion | frozen | Incognita.Statements.P005.kinfInfty_expansion | same claims as `prop:kinfty`(iv); proof `Incognita.P005.kinfInfty_expansion` (`Incognita/P005/KinfInftyBounds.lean`) |
 | lem:tail | frozen | Incognita.Statements.P005.normalisedKinf_tail | proof `Incognita.P005.normalisedKinf_tail` (`Incognita/P005/Tail.lean`), the bound on `kl` by P008's `kl_ber_lower_bound` |
-| lem:decomp | frozen | Incognita.Statements.P005.klucbKurt_decomp | LML's array model, almost surely (decision 16) |
+| lem:decomp | frozen | Incognita.Statements.P005.klucbKurt_decomp | LML's array model, almost surely (decision 16); proof `Incognita.P005.klucbKurt_decomp` (`Incognita/P005/Decomp.lean`), as in the paper: the run follows `IsKLUCBKurt` almost surely (`ae_isKLUCBKurt_action`), the empirical law of the history is that of the row of the array (`empiricalLaw_hist_eq`), the monotonicity in the level is `Incognita.BatchedBandits.dInf_mono` (no use of `lem:strict`(a)) |
 | lem:termA | frozen | Incognita.Statements.P005.klucbKurt_termA | |
-| lem:termB | frozen | Incognita.Statements.P005.klucbKurt_termB | for every `ω` of the array model; the boundedness of the set defining $n_T(\varepsilon)$ is a conjunct |
-| lem:termC | frozen | Incognita.Statements.P005.klucbKurt_termC | $(\delta,J,\eta)$: every triple satisfying the conclusion of `kinf_lower_deviation` (decision 16) |
+| lem:termB | frozen | Incognita.Statements.P005.klucbKurt_termB | for every `ω` of the array model; the boundedness of the set defining $n_T(\varepsilon)$ is a conjunct; proof `Incognita.P005.klucbKurt_termB` (`Incognita/P005/TermB.lean`), as in the paper (`le_of_mul_le_add_two_log`, the tangent bound; `eventually_nT_bound_le`, `log u = o(u)`); the paper's $k_\varepsilon<1$ is used as $k_\varepsilon\le4$ |
+| lem:termC | frozen | Incognita.Statements.P005.klucbKurt_termC | $(\delta,J,\eta)$: every triple satisfying the conclusion of `kinf_lower_deviation` (decision 16); proof `Incognita.P005.klucbKurt_termC` (`Incognita/P005/TermC.lean`), as in the paper, the events measurable by `lem:index`(i) (`measurable_dInf_empirical_range`), the geometric sum `tsum_two_mul_exp_le` |
 | lem:mixbound | frozen | Incognita.Statements.P005.mixture_dual_set | proof `Incognita.P005.mixture_dual_set` (`Incognita/P005/MixtureDualSet.lean`), as in the paper; the measure of the homothetic copy is Mathlib's `Measure.addHaar_image_homothety` |
 
 ## Modelling decisions
