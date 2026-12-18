@@ -17,9 +17,9 @@ INCOGNITA_LOGS=$INCOGNITA_HOME/logs
 : "${INCOGNITA_AGENT_ENV:=/etc/incognita/agent.env}"
 : "${INCOGNITA_AGY_AUTH:=/etc/incognita/agy-auth}"
 # The two sides of a night (owner, 2026-12-18: crossed nights, to compare the model families): the
-# authors (every role that is not a review role) and the reviewers (REVIEW_ROLES, below) each run
-# with one CLI, claude (Claude Code) or agy (Antigravity CLI, Gemini). Both the same: a night of one
-# family. role_cli gives the CLI of a role; INCOGNITA_AGENT_CLI is only the CLI of the current
+# authors (every role that is not a review role, and the freeze, review-statements) and the reviewers
+# (the other REVIEW_ROLES, below: the reviews only) each run with one CLI, claude (Claude Code) or agy
+# (Antigravity CLI, Gemini). Both the same: a night of one family. role_cli gives the CLI of a role; INCOGNITA_AGENT_CLI is only the CLI of the current
 # session or reading (agent.sh sets it from the role; with_cli sets it for one call), never a setting.
 : "${INCOGNITA_CLI_AUTHOR:=claude}"
 : "${INCOGNITA_CLI_REVIEWER:=$INCOGNITA_CLI_AUTHOR}"
@@ -27,16 +27,15 @@ unset INCOGNITA_AGENT_CLI   # never inherited from the environment (it is not a 
 INCOGNITA_AGENT_CLI=$INCOGNITA_CLI_AUTHOR
 : "${INCOGNITA_AGENT_MEMORY:=6G}"
 : "${INCOGNITA_MAX_TASKS:=0}"                  # 0: unlimited; >0: stop the night after this many tasks
-# The model of each side, by default the strongest of its family at the high level (owner,
-# 2026-12-18: Opus high or Gemini 4 Neon high for every role). review-statements freezes the
-# statements that Lean will hold the paper to (owner, 2026-11-25: the strongest model) and review-pr
-# of a proof PR only looks for duplicates and scope (owner, 2026-11-23): both are reviews, on the
-# reviewers' side. A per-role variable of agent.sh (INCOGNITA_MODEL_REVIEW_STATEMENTS,
-# INCOGNITA_MODEL_REVIEW_PR...), when set, wins.
+# The model of each side, by default the strongest of its family at the high level, whatever the
+# task (owner, 2026-12-18: Opus high or Gemini 4 Neon high, unless given). review-statements freezes
+# the statements that Lean will hold the paper to: the authors' family (owner, 2026-12-18; 2026-11-25:
+# the strongest model); review-pr of a proof PR, the reviewers'. A per-role variable of agent.sh
+# (INCOGNITA_MODEL_REVIEW_STATEMENTS, INCOGNITA_MODEL_REVIEW_PR...), when set, wins.
 cli_default_model() { case "$1" in agy) echo gemini-4-neon ;; *) echo opus ;; esac; }
 : "${INCOGNITA_MODEL_AUTHOR:=$(cli_default_model "$INCOGNITA_CLI_AUTHOR")}"
 : "${INCOGNITA_MODEL_REVIEWER:=$(cli_default_model "$INCOGNITA_CLI_REVIEWER")}"
-: "${INCOGNITA_MODEL_FREEZE:=$INCOGNITA_MODEL_REVIEWER}"
+: "${INCOGNITA_MODEL_FREEZE:=$INCOGNITA_MODEL_AUTHOR}"
 : "${INCOGNITA_MODEL_REVIEW_PROOFS:=$INCOGNITA_MODEL_REVIEWER}"
 # The reasoning level of each side; empty: none passed (an agy model whose slug holds the level).
 : "${INCOGNITA_EFFORT:=high}"
@@ -127,8 +126,11 @@ is_agy() { [ "${INCOGNITA_AGENT_CLI:-claude}" = agy ]; }
 agent_cli_bin() { if is_agy; then printf '%s\n' "$AGENT_AGY"; else printf '%s\n' "$AGENT_CLAUDE"; fi; }
 # The CLI of each side of the night (INCOGNITA_CLI_AUTHOR, INCOGNITA_CLI_REVIEWER, at the top).
 cli_valid() { case "$1" in claude|agy) return 0 ;; *) return 1 ;; esac; }
-# role_cli <role>: the CLI that runs this role tonight (the reviews: the reviewers' side).
-role_cli() { if is_review_role "$1"; then echo "$INCOGNITA_CLI_REVIEWER"; else echo "$INCOGNITA_CLI_AUTHOR"; fi; }
+# role_side <role>: author or reviewer. The second family does the reviews only: the freeze of the
+# statements (review-statements) is the first family's, the authors' (owner, 2026-12-18).
+role_side() { if is_review_role "$1" && [ "$1" != review-statements ]; then echo reviewer; else echo author; fi; }
+# role_cli <role>: the CLI that runs this role tonight.
+role_cli() { if [ "$(role_side "$1")" = reviewer ]; then echo "$INCOGNITA_CLI_REVIEWER"; else echo "$INCOGNITA_CLI_AUTHOR"; fi; }
 # night_clis: the CLIs of the night, each once (the authors' first).
 night_clis() {
   if [ "$INCOGNITA_CLI_AUTHOR" = "$INCOGNITA_CLI_REVIEWER" ]; then echo "$INCOGNITA_CLI_AUTHOR"

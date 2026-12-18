@@ -8,19 +8,21 @@
 #   bash scripts/start-night.sh 8h gemini claude          authors Gemini, reviewers Claude (crossed)
 #   bash scripts/start-night.sh 02:45 claude:opus:xhigh   until the next 02:45 in Paris; model and level
 #   bash scripts/start-night.sh 8h gemini:gemini-4-neon-high   an agy slug that holds the level
-#   bash scripts/start-night.sh 8h claude --cap 88%       no task starts once a CLI's weekly usage is at 88 %
+#   bash scripts/start-night.sh 8h claude --cap 88%       Claude alone: the night stops at 88 % of the weekly usage
 #   bash scripts/start-night.sh --stop                    stop the running night (report written, credentials removed)
 #
 # The first family runs the authors' roles (write-paper, revise, formalize-statements, prove, fix-pr,
-# bibliographer, garden, propose-roadmap), the second the reviews (referee-scope, referee-proofs,
-# review-statements, review-pr, review-roadmap, the rubrics); without a second, the same family
+# bibliographer, garden, propose-roadmap, and the freeze, review-statements), the second the reviews
+# only (referee-scope, referee-proofs, review-pr, review-roadmap, the rubrics); without a second, the
+# same family
 # (owner, 2026-12-18: crossed nights, to compare the families). A family is claude or gemini, with an
 # optional :model and :level (low, medium, high, xhigh, max; default high; none for an agy slug that
 # holds its level). INCOGNITA_MODEL_* of the environment are used for a side whose model is not
 # given, if they are models of its CLI.
 #
-# The night ends at the end time; with --cap, a CLI whose weekly usage (claude.ai, Settings, Usage;
-# agy /usage) reaches it starts no task any more, and the night ends when every CLI of the night did.
+# The night ends at the end time; with --cap (a night of Claude alone), also when the weekly usage
+# (claude.ai, Settings, Usage) reaches the cap. A weekly or five-hour limit of a CLI always makes its
+# tasks wait for the reset, the other side's go on.
 # Steps: (1) print what was understood and ask for confirmation; (2) for Gemini, check that `agy` is
 # signed in and stage its auth in /etc/incognita/agy-auth (root, mode 700); (3) for Claude, create the
 # agents' token with `claude setup-token` (the owner follows the link and pastes the code; the token
@@ -28,7 +30,7 @@
 # (4) read the weekly usage of each CLI; (5) start scripts/night.sh in the tmux session `incognita`
 # with INCOGNITA_PACE=0:100, the deadline and the two sides, and follow its startup checks.
 #
-# Options: --cap N% (optional weekly cap of each CLI), --max-tasks N (stop after N tasks), --yes (no
+# Options: --cap N% (optional weekly cap, a night of Claude alone), --max-tasks N (stop after N tasks), --yes (no
 # question: confirmation assumed, and no launch with a cap the usage endpoint cannot check),
 # --keep-token (reuse the Claude token already in agent.env), --dry-run (the startup checks and one
 # dry pass of the loop, in the foreground: no tmux, no new credentials).
@@ -61,7 +63,7 @@ usage() {
   err "  <fin>          HH:MM (prochaine occurrence, heure de Paris) ou une durée : 8h, 6h45, 6h45m, 45m"
   err "  <auteurs>      claude ou gemini, éventuellement :modèle:niveau (claude:opus:high, gemini:gemini-4-neon:xhigh)"
   err "  <rapporteurs>  idem (défaut : la famille des auteurs) ; défauts : Opus high, Gemini 4 Neon high"
-  err "  --cap N%       plafond hebdomadaire de chaque outil (optionnel ; défaut : aucun, seule l'heure de fin compte)"
+  err "  --cap N%       plafond hebdomadaire, nuit tout Claude seulement (optionnel ; défaut : aucun, seule l'heure de fin compte)"
   err "  --max-tasks N  arrête la nuit après N tâches (défaut : illimité)"
   exit 2
 }
@@ -163,10 +165,15 @@ spec_r=${pos[2]:-${pos[1]}}
 if [ "${#pos[@]}" -lt 3 ]; then side "$spec_r" "${USER_MODEL_REVIEWER:-$MODEL_A}" || exit 2
 else side "$spec_r" "$USER_MODEL_REVIEWER" || exit 2; fi
 CLI_R=$S_CLI MODEL_R=$S_MODEL EFFORT_R=$S_EFFORT
-MODEL_FREEZE=${USER_MODEL_FREEZE:-$MODEL_R} MODEL_PROOFS=${USER_MODEL_REVIEW_PROOFS:-$MODEL_R}
-for m in "$MODEL_FREEZE" "$MODEL_PROOFS"; do
-  model_fits "$CLI_R" "$m" || { err "« $m » (INCOGNITA_MODEL_FREEZE ou INCOGNITA_MODEL_REVIEW_PROOFS) n'est pas un modèle de $(cli_name "$CLI_R"), l'outil des rapporteurs."; exit 2; }
-done
+# The freeze is the authors' (the first family), the review of a proof PR the reviewers'.
+MODEL_FREEZE=${USER_MODEL_FREEZE:-$MODEL_A} MODEL_PROOFS=${USER_MODEL_REVIEW_PROOFS:-$MODEL_R}
+model_fits "$CLI_A" "$MODEL_FREEZE" || { err "« $MODEL_FREEZE » (INCOGNITA_MODEL_FREEZE) n'est pas un modèle de $(cli_name "$CLI_A"), l'outil des auteurs, qui gèle les énoncés."; exit 2; }
+model_fits "$CLI_R" "$MODEL_PROOFS" || { err "« $MODEL_PROOFS » (INCOGNITA_MODEL_REVIEW_PROOFS) n'est pas un modèle de $(cli_name "$CLI_R"), l'outil des rapporteurs."; exit 2; }
+# The weekly cap: a night of Claude alone (owner, 2026-12-18: none for a Gemini or a crossed night).
+if [ -n "$CAP" ] && { [ "$CLI_A" != claude ] || [ "$CLI_R" != claude ]; }; then
+  err "Le plafond --cap ne vaut que pour une nuit tout Claude : une nuit Gemini ou croisée n'a que l'heure de fin."
+  exit 2
+fi
 INCOGNITA_CLI_AUTHOR=$CLI_A INCOGNITA_CLI_REVIEWER=$CLI_R
 CLIS=$(night_clis)
 uses() { in_list "$1" "$CLIS"; }
@@ -199,9 +206,9 @@ fi
 side_fr() { printf '%s, %s%s' "$(cli_name "$1")" "$2" "${3:+ $3}"; }
 say "Fin prévue : $(describe_end "$END" "$NOW")"
 say "  Auteurs : $(side_fr "$CLI_A" "$MODEL_A" "$EFFORT_A") ; rapporteurs : $(side_fr "$CLI_R" "$MODEL_R" "$EFFORT_R")"
-[ "$MODEL_FREEZE" = "$MODEL_R" ] && [ "$MODEL_PROOFS" = "$MODEL_R" ] \
+[ "$MODEL_FREEZE" = "$MODEL_A" ] && [ "$MODEL_PROOFS" = "$MODEL_R" ] \
   || say "  (gel des énoncés : $MODEL_FREEZE ; relecture des preuves : $MODEL_PROOFS)"
-say "  Plafond hebdomadaire : ${CAP:+$CAP % pour chaque outil}${CAP:-aucun} ; plafond de tâches : $([ "$max_tasks" -gt 0 ] && echo "$max_tasks" || echo "aucun")"
+say "  Plafond hebdomadaire : ${CAP:+$CAP %}${CAP:-aucun} ; plafond de tâches : $([ "$max_tasks" -gt 0 ] && echo "$max_tasks" || echo "aucun")"
 if uses claude; then
   if [ "$dry" = 1 ]; then tokw="aucun nouveau (essai à blanc)"
   elif [ "$keep" = 1 ]; then tokw="celui déjà dans $INCOGNITA_AGENT_ENV"

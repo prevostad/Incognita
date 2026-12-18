@@ -301,14 +301,14 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    task: never a `garden` or `bibliographer` without a target). At most one proposal at a time;
    when `INCOGNITA_ROADMAPS_WAITING_MAX` approved roadmaps wait for the owner's review of their
    KNOWN.md, the task asks for an extension only.
-7. Quota, **per CLI** (owner, 2026-12-18: crossed nights). The authors' roles run on
-   `INCOGNITA_CLI_AUTHOR`, the reviews (`referee-scope`, `referee-proofs`, `review-statements`,
-   `review-pr`, `review-roadmap`, the rubrics) on `INCOGNITA_CLI_REVIEWER` (`role_cli` in
+7. Quota, **per CLI** (owner, 2026-12-18: crossed nights). The authors' roles and the freeze
+   (`review-statements`) run on `INCOGNITA_CLI_AUTHOR`, the reviews only (`referee-scope`,
+   `referee-proofs`, `review-pr`, `review-roadmap`, the rubrics) on `INCOGNITA_CLI_REVIEWER` (`role_side`, `role_cli` in
    `scripts/lib.sh`); each CLI of the night (`claude`, `agy`) has its own quota state,
    `state/blocked-<cli>` (`<until> <reason>`). Before every task the loop reads the usage of each
    CLI (`usage_gate`; at most `INCOGNITA_USAGE_TTL` = 5 min old, always new after a task of that
-   CLI); the gate never sleeps, it blocks a CLI: **weekly cap** (`INCOGNITA_WEEKLY_CAP`, the same
-   figure for each CLI, set by `scripts/start-night.sh --cap`) reached: the CLI is blocked until the
+   CLI); the gate never sleeps, it blocks a CLI: **weekly cap** (`INCOGNITA_WEEKLY_CAP`, set by
+   `scripts/start-night.sh --cap`, for a night of Claude alone: never on a Gemini or a crossed night) reached: the CLI is blocked until the
    deadline, and the night stops (`loop.sh` exits 6; report, credentials removed) when every CLI of
    the night is; within `INCOGNITA_CAP_MARGIN` (3) points of the cap: only short tasks of that CLI
    start (the reviews and both referees; never `write-paper`, `prove`, `revise`,
@@ -505,14 +505,14 @@ report in `scripts/test-lib.sh` (fake `gh`).
 |---|---|---|
 | `INCOGNITA_DEADLINE` | (required by night.sh) | `HH:MM`, server time (UTC): no task starts if it cannot end before; start-night.sh sets it from the end in Paris time |
 | `INCOGNITA_DEADLINE_EPOCH` | unset | the exact end (seconds since 1970), wins over `INCOGNITA_DEADLINE`; set by start-night.sh |
-| `INCOGNITA_WEEKLY_CAP` | unset | weekly usage (percent, as on claude.ai, Settings, Usage, or `agy /usage`) at which a CLI starts no task any more; the night stops when every CLI of the night reached it; empty: no cap; set by `start-night.sh --cap` |
+| `INCOGNITA_WEEKLY_CAP` | unset | weekly usage (percent, as on claude.ai, Settings, Usage, or `agy /usage`) at which no task starts any more and the night stops; for a night of Claude alone (owner, 2026-12-18: none on a Gemini or a crossed night, refused at the start); empty: no cap; set by `start-night.sh --cap` |
 | `INCOGNITA_CAP_MARGIN` | `3` | within this many points of the cap, only short tasks (reviews, referees) |
 | `INCOGNITA_USAGE_TTL` | `300` s | how long a reading of the usage serves between two tasks (a new one after every task) |
 | `INCOGNITA_USAGE_URL`, `INCOGNITA_TAUCETI_BIN`, `INCOGNITA_TAUCETI_CONF` | the endpoint of the Tau Ceti pacer, `tauceti` in PATH, LMLExplore's `tauceti.toml` | where the usage is read (tests point them at fakes) |
 | `INCOGNITA_PACE` | unset | `0:100` (always, the owner's rule; start-night.sh sets it): no pacing; `off`; else a Tau Ceti pace curve |
 | `INCOGNITA_CLI_AUTHOR` / `_REVIEWER` | `claude` / the authors' | the CLI (`claude` or `agy`) of the authors' roles and of the reviews; set by start-night.sh |
 | `INCOGNITA_MODEL_AUTHOR` / `_REVIEWER` | `opus` for `claude`, `gemini-4-neon` for `agy` | models of each side (a model of the side's CLI); per role: `INCOGNITA_MODEL_<ROLE>` (e.g. `INCOGNITA_MODEL_REFEREE_PROOFS`) |
-| `INCOGNITA_MODEL_FREEZE` | the reviewers' model | model of `review-statements`, the freeze (a model of the reviewers' CLI): the frozen statements are what Lean holds the paper to, and their fidelity is not reviewed again after the merge (owner, 2026-11-25); `INCOGNITA_MODEL_REVIEW_STATEMENTS`, when set, wins |
+| `INCOGNITA_MODEL_FREEZE` | the authors' model | model of `review-statements`, the freeze, run by the first family (a model of the authors' CLI; owner, 2026-12-18): the frozen statements are what Lean holds the paper to, and their fidelity is not reviewed again after the merge (owner, 2026-11-25); `INCOGNITA_MODEL_REVIEW_STATEMENTS`, when set, wins |
 | `INCOGNITA_MODEL_REVIEW_PROOFS` | the reviewers' model | model of `review-pr` on a proof PR (role `prove`), a model of the reviewers' CLI: the review only looks for duplicates and unused lemmas (AGENTS.md 6.8); `INCOGNITA_MODEL_REVIEW_PR`, when set, wins |
 | `INCOGNITA_EFFORT_AUTHOR` / `_REVIEWER`, `INCOGNITA_MAX_TURNS` | `high` (`INCOGNITA_EFFORT`), `1000` | the level of each side (empty: none, for an `agy` slug that holds its level), and the turns of every session |
 | `INCOGNITA_TIMEOUT_REVIEW` / `_WRITE` | `3600` / `14400` s | per role: `INCOGNITA_TIMEOUT_<ROLE>` (for example `INCOGNITA_TIMEOUT_WRITE_PAPER`); `INCOGNITA_TIMEOUT_REFEREE_SCOPE` is `7200`, `_REFEREE_PROOFS` `14400`; always capped by the night's end |
@@ -612,8 +612,9 @@ bash scripts/start-night.sh 8h gemini claude     # crossed: authors Gemini, revi
 bash scripts/start-night.sh 02:45 claude:opus:xhigh --cap 88%   # until the next 02:45 in Paris
 ```
 
-The first family runs the authors' roles, the second the reviews (`review-statements`, the freeze,
-included); without a second, the first runs both. A family is `claude` or `gemini`, with an
+The first family runs the authors' roles and the freeze (`review-statements`), the second the
+reviews only; without a second, the first runs both. Every role takes its side's model at the high
+level, whatever the task (Opus for Claude, Gemini 4 Neon for Gemini), unless given. A family is `claude` or `gemini`, with an
 optional `:model` and `:level` (`low` to `max`, default `high`; none for an `agy` slug that holds
 its level, e.g. `gemini:gemini-4-neon-high`). The crossed nights (owner, 2026-12-18) compare the two
 families on the same work, as in the witness paper.
@@ -621,9 +622,10 @@ families on the same work, as in the witness paper.
 The end is a time `HH:MM` in Paris (its next occurrence: Monday 02:45 when launched on Sunday
 evening; the changes of hour are handled, and a time that does not exist that night is refused) or a
 duration; the server runs in UTC, `night.sh` gets both `INCOGNITA_DEADLINE` (UTC) and the exact
-`INCOGNITA_DEADLINE_EPOCH`. The cap (`--cap`, optional) is the weekly figure of each CLI (claude.ai,
-Settings, Usage; `agy /usage`): a CLI at the cap starts no task any more, and the night stops at
-the end time or when every CLI of the night is at the cap. Steps:
+`INCOGNITA_DEADLINE_EPOCH`. The cap (`--cap`, optional) is for a night of Claude alone, as before (owner,
+2026-12-18): the weekly figure of claude.ai (Settings, Usage) at which the night stops; a Gemini or a
+crossed night has its end time only (`--cap` refused). A CLI at its weekly or five-hour limit waits
+for its reset, the other side's tasks go on. Steps:
 
 1. it prints what it understood (the end, the authors' and the reviewers' family, model and level,
    the cap), and asks for confirmation (`--yes`: no question). It refuses at

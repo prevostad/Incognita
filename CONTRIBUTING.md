@@ -161,11 +161,12 @@ bash scripts/start-night.sh 8h gemini claude   # authors Gemini, reviewers Claud
 ```
 
 The end is a time in Paris (`02:45`: Monday 02:45 when launched on Sunday evening) or a duration
-(`8h`, `6h45`, `45m`). Then the authors' family and, optionally, the reviewers' one (by default the
-same), each `claude` or `gemini` with an optional `:model:level` (`claude:sonnet:xhigh`). Optional
-`--cap 88%`: the weekly figure of each CLI (claude.ai, Settings, Usage; `agy /usage`) at which it
-starts no task any more; the night stops at the end time, or when every CLI of the night is at the
-cap; within 3 points of it, only that CLI's reviews start. The script:
+(`8h`, `6h45`, `45m`). Then the authors' family (it also freezes the statements) and, optionally,
+the reviewers' one (the reviews only; by default the same family), each `claude` or `gemini` with an
+optional `:model:level`; by default Opus high or Gemini 4 Neon high for every task. Optional, for a
+night of Claude alone only: `--cap 88%`, the weekly figure of claude.ai (Settings, Usage) at which
+the night stops (within 3 points of it, only reviews start); a Gemini or a crossed night has its end
+time only. The script:
 
 1. prints what it understood (the end, the two sides, the cap): answer `y`;
 2. for Gemini, checks that `agy` is signed in (run `agy` once to sign in otherwise) and stages its

@@ -56,7 +56,7 @@ fi
 # ---------------------------------------------------------------- parameters of the role
 upper=$(printf '%s' "$role" | tr 'a-z-' 'A-Z_')
 if [ "$role" = review-statements ]; then
-  # The freeze: the statements Lean will hold the paper to (INCOGNITA_MODEL_FREEZE, opus by default).
+  # The freeze: the statements Lean will hold the paper to (INCOGNITA_MODEL_FREEZE, the authors' model).
   model=$INCOGNITA_MODEL_FREEZE timeout_s=$INCOGNITA_TIMEOUT_REVIEW
 elif is_review_role "$role"; then
   model=$INCOGNITA_MODEL_REVIEWER timeout_s=$INCOGNITA_TIMEOUT_REVIEW
@@ -67,7 +67,7 @@ v=INCOGNITA_MODEL_$upper; [ -n "${!v:-}" ] && model=${!v}
 v=INCOGNITA_TIMEOUT_$upper; [ -n "${!v:-}" ] && timeout_s=${!v}
 nominal_s=$timeout_s   # the role's own time; a session given less (the deadline is near) is "short"
 [ -n "${INCOGNITA_TASK_TIMEOUT:-}" ] && [ "$INCOGNITA_TASK_TIMEOUT" -lt "$timeout_s" ] && timeout_s=$INCOGNITA_TASK_TIMEOUT
-if is_review_role "$role"; then effort=$INCOGNITA_EFFORT_REVIEWER; else effort=$INCOGNITA_EFFORT_AUTHOR; fi
+if [ "$(role_side "$role")" = reviewer ]; then effort=$INCOGNITA_EFFORT_REVIEWER; else effort=$INCOGNITA_EFFORT_AUTHOR; fi
 turns=$INCOGNITA_MAX_TURNS
 
 web="WebSearch,WebFetch"

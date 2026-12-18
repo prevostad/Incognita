@@ -160,7 +160,7 @@ printf '%s five-hour window exhausted\n' "$(( $(now) - 5 ))" > "$INCOGNITA_STATE
 ok "cli_blocked: a reset in the past is forgotten" '! cli_blocked claude >/dev/null && [ ! -e "$INCOGNITA_STATE/blocked-claude" ]'
 # A crossed night: the readings come in the order of night_clis (authors, then reviewers).
 INCOGNITA_CLI_REVIEWER=agy
-ok "night_clis and role_cli of a crossed night" '[ "$(night_clis)" = "claude agy" ] && [ "$(role_cli prove)" = claude ] && [ "$(role_cli review-statements)" = agy ] && [ "$(role_cli referee-scope)" = agy ] && [ "$(role_cli garden)" = claude ]'
+ok "night_clis and role_cli of a crossed night" '[ "$(night_clis)" = "claude agy" ] && [ "$(role_cli prove)" = claude ] && [ "$(role_cli review-statements)" = claude ] && [ "$(role_side review-statements)" = author ] && [ "$(role_cli review-pr)" = agy ] && [ "$(role_cli referee-scope)" = agy ] && [ "$(role_cli garden)" = claude ]'
 gate 88 "88 - 10 -" "50 - 10 -"
 ok "gate, crossed: one CLI at the cap: only it waits, the night goes on" '[ "$G_RC" = 0 ] && [ "${G_BLOCK#* }" = cap ] && [ -z "$G_BLOCK_AGY" ]'
 gate 88 "50 - 100 $r" "50 - 10 -"
@@ -236,7 +236,7 @@ ok "start-night: an unknown option or a bad --max-tasks (2)" '[ "$(exit_code bas
 ok "start-night: the old form <end> <cap> is refused with the new one" '[[ "$(bash "$here/start-night.sh" 02:45 88% 2>&1)" == *"bash scripts/start-night.sh 02:45 claude --cap 88%"* ]] && [ "$(exit_code bash "$here/start-night.sh" 02:45 88%)" = 2 ]'
 ok "start-night: no family (2)" '[ "$(exit_code bash "$here/start-night.sh" 8h)" = 2 ]'
 ok "start-night: INCOGNITA_AGENT_CLI in the environment is refused (2)" '[ "$(INCOGNITA_AGENT_CLI=agy exit_code bash "$here/start-night.sh" 8h gemini)" = 2 ]'
-ok "start-night: a model of the other CLI is refused (2)" '[ "$(exit_code bash "$here/start-night.sh" 8h gemini:opus)" = 2 ] && [ "$(INCOGNITA_MODEL_REVIEWER=opus exit_code bash "$here/start-night.sh" 8h claude gemini)" = 2 ]'
+ok "start-night: a model of the other CLI is refused (2)" '[ "$(exit_code bash "$here/start-night.sh" 8h gemini:opus)" = 2 ] && [ "$(INCOGNITA_MODEL_REVIEWER=opus exit_code bash "$here/start-night.sh" 8h claude gemini)" = 2 ] && [ "$(INCOGNITA_MODEL_FREEZE=gemini-4-neon exit_code bash "$here/start-night.sh" 8h claude gemini)" = 2 ]'
 ok "start-night --stop without a night" '[[ "$(bash "$here/start-night.sh" --stop 2>&1)" == *"Aucune nuit ne tourne."* ]]'
 # The four kinds of night, as night.sh receives them (a fake night.sh prints its environment; a dry
 # run: no credential is made, no agy is called).
@@ -249,11 +249,13 @@ cp "$t/fake-night-env.sh" "$t/sndir/night.sh"
 sn() { INCOGNITA_HOME="$t/snhome" INCOGNITA_REPO="$t" INCOGNITA_AGY_BIN=/nonexistent/agy bash "$t/sndir/start-night.sh" "$@" --dry-run 2>&1 | grep '^A='; }
 ok "start-night 8h claude: Opus high for every role, no cap" '[ "$(sn 8h claude)" = "A=claude:opus:high R=claude:opus:high FREEZE=opus PROOFS=opus CAP= AGENT_CLI= EXTRA=" ]'
 ok "start-night 8h gemini: Gemini 4 Neon high for every role" '[ "$(sn 8h gemini)" = "A=agy:gemini-4-neon:high R=agy:gemini-4-neon:high FREEZE=gemini-4-neon PROOFS=gemini-4-neon CAP= AGENT_CLI= EXTRA=" ]'
-ok "start-night 8h claude gemini: authors Claude, reviewers Gemini (the freeze too)" '[ "$(sn 8h claude gemini)" = "A=claude:opus:high R=agy:gemini-4-neon:high FREEZE=gemini-4-neon PROOFS=gemini-4-neon CAP= AGENT_CLI= EXTRA=" ]'
-ok "start-night 8h gemini claude: authors Gemini, reviewers Claude" '[ "$(sn 8h gemini claude)" = "A=agy:gemini-4-neon:high R=claude:opus:high FREEZE=opus PROOFS=opus CAP= AGENT_CLI= EXTRA=" ]'
-ok "start-night: model and level per family, an agy slug that holds its level, a cap" '[ "$(sn 8h claude:sonnet:xhigh gemini:gemini-4-neon-high --cap 88%)" = "A=claude:sonnet:xhigh R=agy:gemini-4-neon-high: FREEZE=gemini-4-neon-high PROOFS=gemini-4-neon-high CAP=88 AGENT_CLI= EXTRA=" ]'
+ok "start-night 8h claude gemini: authors Claude (the freeze too), reviewers Gemini" '[ "$(sn 8h claude gemini)" = "A=claude:opus:high R=agy:gemini-4-neon:high FREEZE=opus PROOFS=gemini-4-neon CAP= AGENT_CLI= EXTRA=" ]'
+ok "start-night 8h gemini claude: authors Gemini, reviewers Claude" '[ "$(sn 8h gemini claude)" = "A=agy:gemini-4-neon:high R=claude:opus:high FREEZE=gemini-4-neon PROOFS=opus CAP= AGENT_CLI= EXTRA=" ]'
+ok "start-night: model and level per family, an agy slug that holds its level" '[ "$(sn 8h claude:sonnet:xhigh gemini:gemini-4-neon-high)" = "A=claude:sonnet:xhigh R=agy:gemini-4-neon-high: FREEZE=sonnet PROOFS=gemini-4-neon-high CAP= AGENT_CLI= EXTRA=" ]'
+ok "start-night: a cap on a night of Claude alone" '[ "$(sn 8h claude --cap 88%)" = "A=claude:opus:high R=claude:opus:high FREEZE=opus PROOFS=opus CAP=88 AGENT_CLI= EXTRA=" ]'
+ok "start-night: no cap on a Gemini or a crossed night (2)" '[ "$(exit_code bash "$here/start-night.sh" 8h gemini --cap 88%)" = 2 ] && [ "$(exit_code bash "$here/start-night.sh" 8h claude gemini --cap 88%)" = 2 ] && [ "$(exit_code bash "$here/start-night.sh" 8h gemini claude --cap 88%)" = 2 ]'
 ok "start-night: one family with a model: the reviewers take it too" '[ "$(sn 8h claude:sonnet)" = "A=claude:sonnet:high R=claude:sonnet:high FREEZE=sonnet PROOFS=sonnet CAP= AGENT_CLI= EXTRA=" ]'
-ok "start-night: an INCOGNITA_MODEL_* of the right CLI is kept, other INCOGNITA_* are passed on" '[ "$(INCOGNITA_MODEL_REVIEW_PROOFS=gemini-4-hydrogen-high INCOGNITA_MIN_WRITE_PAPER=10800 sn 8h claude gemini)" = "A=claude:opus:high R=agy:gemini-4-neon:high FREEZE=gemini-4-neon PROOFS=gemini-4-hydrogen-high CAP= AGENT_CLI= EXTRA=10800" ]'
+ok "start-night: an INCOGNITA_MODEL_* of the right CLI is kept, other INCOGNITA_* are passed on" '[ "$(INCOGNITA_MODEL_REVIEW_PROOFS=gemini-4-hydrogen-high INCOGNITA_MIN_WRITE_PAPER=10800 sn 8h claude gemini)" = "A=claude:opus:high R=agy:gemini-4-neon:high FREEZE=opus PROOFS=gemini-4-hydrogen-high CAP= AGENT_CLI= EXTRA=10800" ]'
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

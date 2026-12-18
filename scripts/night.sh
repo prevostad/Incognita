@@ -61,7 +61,8 @@ disk_ok() { [ "$(df -Pk "$1" | awk 'NR == 2 { print int($4 / 1048576) }')" -ge "
 on_main() { [ "$(repo_git rev-parse --abbrev-ref HEAD)" = main ]; }
 clean_tree() { [ -z "$(repo_git status --porcelain --untracked-files=no)" ]; }
 no_worker() { ! tauceti_running; }
-cap_valid() { [ -z "$INCOGNITA_WEEKLY_CAP" ] || parse_cap "$INCOGNITA_WEEKLY_CAP"; }
+# The weekly cap is for a night of Claude alone (owner, 2026-12-18: none for a Gemini or a crossed night).
+cap_valid() { [ -z "$INCOGNITA_WEEKLY_CAP" ] || { parse_cap "$INCOGNITA_WEEKLY_CAP" >/dev/null && [ "$(night_clis)" = claude ]; }; }
 pacer_ok() { case "${INCOGNITA_PACE:-}" in 0:100|off) return 0 ;; *) command -v tauceti ;; esac; }
 agent_ok() {
   # ~/work: a directory (each task rebuilds its repository from the bundle, and repairs it once).
@@ -100,7 +101,7 @@ sides_ok() {  # each side: a known CLI, and a model of that CLI
   cli_valid "$INCOGNITA_CLI_AUTHOR" && cli_valid "$INCOGNITA_CLI_REVIEWER" \
     && model_fits "$INCOGNITA_CLI_AUTHOR" "$INCOGNITA_MODEL_AUTHOR" \
     && model_fits "$INCOGNITA_CLI_REVIEWER" "$INCOGNITA_MODEL_REVIEWER" \
-    && model_fits "$INCOGNITA_CLI_REVIEWER" "$INCOGNITA_MODEL_FREEZE" \
+    && model_fits "$INCOGNITA_CLI_AUTHOR" "$INCOGNITA_MODEL_FREEZE" \
     && model_fits "$INCOGNITA_CLI_REVIEWER" "$INCOGNITA_MODEL_REVIEW_PROOFS"
 }
 side_text() { printf '%s (%s%s)' "$1" "$2" "${3:+, $3}"; }
@@ -135,7 +136,7 @@ rm -f "$INCOGNITA_STATE/rate-limit-until" "$INCOGNITA_STATE/logged-out"
 for c in claude agy; do cli_blocked "$c" >/dev/null || true; done
 check "the quota pacer is available (or INCOGNITA_PACE=0:100)" pacer_ok
 check "the Tau Ceti worker is not running (never both at once)" no_worker
-check "the weekly cap INCOGNITA_WEEKLY_CAP is empty or a percentage from 1 to 100" cap_valid
+check "the weekly cap INCOGNITA_WEEKLY_CAP is empty, or a percentage from 1 to 100 on a night of Claude alone" cap_valid
 # The weekly usage of each CLI at the start (night report). With a cap, a usage the CLI's endpoint
 # refuses, or a usage already at the cap, stops the night here. USAGE_START_<cli>.
 for c in $(night_clis); do
