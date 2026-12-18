@@ -63,6 +63,7 @@ public import Incognita.ForLML.Probability.SubGaussianMaximal
 public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
 public import Incognita.ForMathlib.MeasureTheory.Integral.LintegralSq
+public import Incognita.ForMathlib.MeasureTheory.Measure.ProbabilityMeasureNhds
 public import Incognita.ForMathlib.MeasureTheory.Measure.WeakConvergence
 public import Incognita.ForMathlib.MeasureTheory.Measure.WithDensity
 public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
@@ -267,6 +268,7 @@ public import Incognita.P004.TimeUniform
 public import Incognita.P004.Tools
 public import Incognita.P004.UpperBound
 public import Incognita.P004.Witnesses
+public import Incognita.P005.ConfidenceSequence
 public import Incognita.P005.Decomp
 public import Incognita.P005.DualSet
 public import Incognita.P005.Escape
@@ -276,6 +278,7 @@ public import Incognita.P005.FiniteSupport
 public import Incognita.P005.Index
 public import Incognita.P005.KinfInftyBounds
 public import Incognita.P005.LargestAtom
+public import Incognita.P005.LowerDeviation
 public import Incognita.P005.Mixture
 public import Incognita.P005.MixtureDualSet
 public import Incognita.P005.NormalisedClass
@@ -285,6 +288,7 @@ public import Incognita.P005.Strict
 public import Incognita.P005.Tail
 public import Incognita.P005.TermB
 public import Incognita.P005.TermC
+public import Incognita.P005.UpperDeviation
 public import Incognita.P005.ValueAtInfinity
 public import Incognita.P005.WeakDuality
 public import Incognita.P005.WellDefined
