@@ -732,9 +732,12 @@ rm -f "$t/home/state/blocked-claude"
 export INCOGNITA_CLI_REVIEWER=agy
 block agy "rate limit"
 nopass "crossed, the reviewers' CLI blocked: no referee" "== task: referee-scope 61"
-pass "crossed, the reviewers' CLI blocked: the authors work" "== task: write-paper BB"
+pass "crossed, the reviewers' CLI blocked, no author task ready (one paper at a time before L6): every task waits (13)" "dry run: one pass done (rc 13)"
 rm -f "$t/home/state/blocked-agy"; block claude "five-hour window exhausted"
 pass "crossed, the authors' CLI blocked: the referee still works" "== task: referee-scope 61"
+world "Reviewed by owner: 2026-11-14"
+block agy "rate limit"
+pass "crossed, the reviewers' CLI blocked: the authors work" "== task: write-paper BB"
 unset INCOGNITA_CLI_REVIEWER INCOGNITA_AGY_BIN
 
 # Rotation (AGENTS.md section 3, item 5): one garden or bibliographer task every 80 agent tasks
