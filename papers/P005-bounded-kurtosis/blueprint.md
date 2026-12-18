@@ -38,10 +38,10 @@ the reason of the order).
 | prop:kinfty | frozen | Incognita.Statements.P005.kinf_le_kinfInfty | (ii); proof `Incognita.P005.kinf_le_kinfInfty` (`Incognita/P005/Mixture.lean`) |
 | prop:kinfty | frozen | Incognita.Statements.P005.kinf_dirac | (iii); proof `Incognita.P005.kinf_dirac` (`Incognita/P005/ValueAtInfinity.lean`), directly on the class: lower bound by data processing on the atom, upper bound attained by the two-point law (no `lem:G`, `lem:repr`, `lem:mixture`) |
 | prop:kinfty | frozen | Incognita.Statements.P005.kinfInfty_bounds | (iv); proof `Incognita.P005.kinfInfty_bounds` (`Incognita/P005/KinfInftyBounds.lean`), with the explicit constant `|1/𝒦_∞(κ) - κ - 3/2| ≤ 10/κ` for `κ > 1` |
-| prop:regularity | frozen | Incognita.Statements.P005.kinf_lowerSemicontinuous | (i) |
-| prop:regularity | frozen | Incognita.Statements.P005.kinf_continuous_level | (ii) |
-| prop:regularity | frozen | Incognita.Statements.P005.kinf_pos | (iii) |
-| cor:largegap | frozen | Incognita.Statements.P005.kinf_large_gap |  |
+| prop:regularity | frozen | Incognita.Statements.P005.kinf_lowerSemicontinuous | (i); proof `Incognita.P005.kinf_lowerSemicontinuous` (`Incognita/P005/Regularity.lean`), by contradiction along a subsequence with `𝒦(P_n, μ_n) < b`, through `exists_subseq_of_kinf_lt` (`lem:repr`, `lem:strict`(a), `lem:escape`) |
+| prop:regularity | frozen | Incognita.Statements.P005.kinf_continuous_level | (ii); proof `Incognita.P005.kinf_continuous_level` (`Incognita/P005/Regularity.lean`); left-continuity from (i) with `P_n = P` (`kinf_continuousWithinAt_Iic`), the limit from `exists_subseq_of_kinf_lt` at the levels `μ_n = n` |
+| prop:regularity | frozen | Incognita.Statements.P005.kinf_pos | (iii); proof `Incognita.P005.kinf_pos` (`Incognita/P005/Regularity.lean`), `exists_subseq_of_kinf_lt` with `b_n = 1/(n+1)`; the hypothesis `∫ x⁴ dP < ∞` is not used |
+| cor:largegap | frozen | Incognita.Statements.P005.kinf_large_gap | proof `Incognita.P005.kinf_large_gap` (`Incognita/P005/Regularity.lean`), as in the paper |
 | lem:index | frozen | Incognita.Statements.P005.kinf_empirical_usc | (i), the empirical $\mathcal K$ is upper semicontinuous, hence Borel |
 | lem:index | frozen | Incognita.Statements.P005.klucbKurt_wellDefined | (i), the index is Borel in the history, and some learner has `IsKLUCBKurt κ alg` (the paper's "a well-defined algorithm") |
 | lem:index | frozen | Incognita.Statements.P005.klucbKurtIndex_eq_top | (ii); proof `Incognita.P005.klucbKurtIndex_eq_top` (`Incognita/P005/Index.lean`), from `kinf_le_kinfInfty` (the empirical law has a finite fourth moment) |
@@ -51,7 +51,7 @@ the reason of the order).
 | thm:deviation | frozen | Incognita.Statements.P005.kinf_upper_deviation | (i), with its consequence at a fixed $n$ |
 | thm:deviation | frozen | Incognita.Statements.P005.kinf_lower_deviation | (ii) |
 | cor:confseq | frozen | Incognita.Statements.P005.confidence_sequence | |
-| lem:escape | frozen | Incognita.Statements.P005.escape |  |
+| lem:escape | frozen | Incognita.Statements.P005.escape | proof `Incognita.P005.escape` (`Incognita/P005/Escape.lean`); the subsequence makes `1/s_n`, `-c_n/s_n` and `c_n` converge in `EReal` (instead of `c_n`, `s_n`, `c_n/s_n`), so that the cases are exhaustive by construction; the weak limits by the affine case of Slutsky's lemma (`tendsto_map_affine`, through `P_n ⊗ δ_(a_n, b_n)`), and the mass on a fixed interval by the portmanteau theorem instead of tightness |
 | cite:L17-thm2 | cited | (not frozen) | compared with, not used |
 | cite:L17-thm9 | cited | (not frozen) | compared with, not used |
 | cite:AJK21-cor2 | cited | (not frozen) | compared with, not used |
