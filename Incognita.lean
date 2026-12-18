@@ -124,6 +124,7 @@ public import Incognita.P001.ActTranslate
 public import Incognita.P001.Actions
 public import Incognita.P001.BoundsGaussian
 public import Incognita.P001.BridgeBatched
+public import Incognita.P001.ClockFrozen
 public import Incognita.P001.ClockGrid
 public import Incognita.P001.ClockRestart
 public import Incognita.P001.DiscreteCellLaw
@@ -141,6 +142,7 @@ public import Incognita.P001.IsLimitPolicyIff
 public import Incognita.P001.Likelihood
 public import Incognita.P001.LimitPoliciesClosed
 public import Incognita.P001.LimitPoliciesCompact
+public import Incognita.P001.RestartFrozen
 public import Incognita.P001.RestartLevel
 public import Incognita.P001.RiskContinuous
 public import Incognita.P001.RiskSemicontinuous
