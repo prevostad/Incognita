@@ -6,7 +6,9 @@ Authors: Incognita contributors
 module
 
 public import Incognita.P000.Witnesses
+public import Incognita.P005.Regularity
 public import Incognita.P007.Kurtosis
+public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.KLUCBKurt
 public import Incognita.StochasticBandits.KurtosisDual
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
@@ -30,11 +32,20 @@ hypotheses at once. Throughout `κ = 3`.
   `lem:mixbound`: one point `y_1 = 0`.
 * The concentration statements (`thm:deviation`, `cor:confseq`): the coordinates of the infinite
   product `Ber(1/2)^ℕ` (P000's `iid_coord`), `x = 0`, `ε = 1`.
+* The regret statements (`thm:main`, `cor:exact`, `lem:decomp`, `lem:termA`–`lem:termC`): here
+  `κ = 4`, the arms `Bool` and the Gaussian instance `gaussianExampleInst = (𝒩(1, 1), 𝒩(0, 1))`
+  (arm `true` optimal, arm `false` suboptimal with gap `1`), in `𝓗_4^Bool` and in the strict class
+  `(𝓗_4^<)^Bool` (kurtosis `3 < 4`); `ε = 𝒦_false / 2` with `𝒦_false = 𝒦(𝒩(0, 1), 1) ∈ (0, ∞)`
+  (`kinf_pos`, `kinf_le_kinfInfty`). A learner with `IsKLUCBKurt 4` on two arms needs the
+  measurable index of `lem:index`(i) (`klucbKurt_wellDefined`, open): the witnesses of the
+  statements that take such a learner assume one (the hypothesis `h`), as P004's
+  `ufc_lower_bound_satisfiable`; that of `lem:termC` assumes the constants of
+  `thm:deviation`(ii) (`kinf_lower_deviation`, open) at `(𝒩(0, 1), 1, ε)`.
 -/
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Learning
+open MeasureTheory ProbabilityTheory Learning Bandits
 
 open scoped ENNReal
 
@@ -315,5 +326,189 @@ lemma confidence_sequence_satisfiable :
       iIndepFun X Pr ∧ 0 ≤ x :=
   ⟨3, _, _, _, 0, by norm_num, inferInstance, bernHalf_mem, (P000.iid_coord bernHalf).2,
     (P000.iid_coord bernHalf).1, le_rfl⟩
+
+/-! ### `thm:main`, `cor:exact`, `lem:decomp` and `lem:termA`–`lem:termC` -/
+
+/-- `𝒩(μ₀, 1)` is in the strict class `𝓗_4^<`: its kurtosis is `3 < 4`. -/
+lemma gaussianReal_mem_strict (μ₀ : ℝ) :
+    gaussianReal μ₀ 1 ∈ {Q ∈ kurtosisLaws 4 | kurtosis Q < 4} := by
+  refine ⟨((P007.kurtosisLaws_witnesses (by norm_num : (1 : ℝ) < 4)).2 μ₀ 1 one_pos).2
+    (by norm_num), ?_⟩
+  rw [(P007.kurtosis_gaussianReal μ₀ one_pos).2]
+  norm_num
+
+lemma gaussianExampleInst_mem_strict : gaussianExampleInst ∈
+    productClass (fun _ : Bool ↦ {Q ∈ kurtosisLaws 4 | kurtosis Q < 4}) := fun b ↦ by
+  rw [LMLExplore.Bandits.gaussianBandit_apply]
+  exact gaussianReal_mem_strict _
+
+lemma gaussianExampleInst_mem :
+    gaussianExampleInst ∈ productClass (fun _ : Bool ↦ kurtosisLaws 4) :=
+  fun b ↦ (gaussianExampleInst_mem_strict b).1
+
+lemma gaussianExampleInst_false : gaussianExampleInst false = gaussianReal 0 1 := by
+  simp
+
+lemma bestMean_gaussianExampleInst : (⨆ b, ∫ x, id x ∂(gaussianExampleInst b)) = 1 := by
+  simp only [LMLExplore.Bandits.integral_id_gaussianBandit, iSup_bool_real]
+  norm_num
+
+/-- `𝒦_false = 𝒦(𝒩(0, 1), 1)` is positive and finite (`kinf_pos`, `kinf_le_kinfInfty`). -/
+lemma kinf_gaussian_toReal_pos :
+    0 < (LMLExplore.Bandits.dInf (kurtosisLaws 4) (gaussianReal 0 1) 1).toReal := by
+  have hmem := (gaussianReal_mem_strict 0).1
+  refine ENNReal.toReal_pos (kinf_pos (by norm_num) _ hmem.2.1
+    (fun x h ↦ dirac_not_mem_kurtosisLaws 4 x (h ▸ hmem)) ?_).ne' ?_
+  · simp
+  · exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top
+      (kinf_le_kinfInfty (by norm_num) _ hmem.2.1 1)
+
+/-- `𝒦_false`, through `toReal`, for the instance `gaussianExampleInst`. -/
+lemma kinf_gaussianExampleInst_false :
+    (LMLExplore.Bandits.dInf (kurtosisLaws 4) (gaussianExampleInst false)
+      (⨆ b, ∫ x, id x ∂(gaussianExampleInst b))).toReal =
+    (LMLExplore.Bandits.dInf (kurtosisLaws 4) (gaussianReal 0 1) 1).toReal := by
+  rw [gaussianExampleInst_false, bestMean_gaussianExampleInst]
+
+/-- `thm:main`(i): `κ = 4`, `P = 𝒩(0, 1)`, `m = 1`, `ε = 𝒦(𝒩(0, 1), 1)/2`; inside the conclusion,
+the arms `Bool`, `gaussianExampleInst`, its arm `false`, and a learner with `IsKLUCBKurt 4`
+(assumed, `h`). -/
+lemma klucbKurt_pullCount_le_satisfiable
+    (h : ∃ alg : Algorithm Unit Bool ℝ, IsKLUCBKurt 4 alg) :
+    ∃ (κ : ℝ) (P : Measure ℝ) (m ε : ℝ), 1 < κ ∧ P ∈ kurtosisLaws κ ∧ ∫ x, id x ∂P < m ∧
+      0 < ε ∧ ε < (LMLExplore.Bandits.dInf (kurtosisLaws κ) P m).toReal ∧
+      ∃ (ν : Kernel Bool ℝ) (a : Bool) (alg : Algorithm Unit Bool ℝ), IsMarkovKernel ν ∧
+        ν ∈ productClass (fun _ : Bool ↦ kurtosisLaws κ) ∧ ν a = P ∧
+        (⨆ b, ∫ x, id x ∂(ν b)) = m ∧ IsKLUCBKurt κ alg := by
+  obtain ⟨alg, halg⟩ := h
+  have hK := kinf_gaussian_toReal_pos
+  exact ⟨4, gaussianReal 0 1, 1, _, by norm_num, (gaussianReal_mem_strict 0).1, by simp,
+    half_pos hK, half_lt_self hK, gaussianExampleInst, false, alg, inferInstance,
+    gaussianExampleInst_mem, gaussianExampleInst_false, bestMean_gaussianExampleInst, halg⟩
+
+/-- `thm:main`(ii): `κ = 4`, `gaussianExampleInst`, its arm `false`, and a learner with
+`IsKLUCBKurt 4` (assumed, `h`). -/
+lemma klucbKurt_limsup_satisfiable (h : ∃ alg : Algorithm Unit Bool ℝ, IsKLUCBKurt 4 alg) :
+    ∃ (κ : ℝ) (ν : Kernel Bool ℝ) (a : Bool) (alg : Algorithm Unit Bool ℝ), 1 < κ ∧
+      IsMarkovKernel ν ∧ ν ∈ productClass (fun _ : Bool ↦ kurtosisLaws κ) ∧ 0 < gap ν a ∧
+      IsKLUCBKurt κ alg := by
+  obtain ⟨alg, halg⟩ := h
+  exact ⟨4, gaussianExampleInst, false, alg, by norm_num, inferInstance, gaussianExampleInst_mem,
+    by rw [gap_gaussianExampleInst_false]; norm_num, halg⟩
+
+/-- `cor:exact`(i): `κ = 4` and `gaussianExampleInst`, with its suboptimal arm `false` (the
+consistent learners are quantified inside the conclusion). -/
+lemma cstar_lower_bound_satisfiable :
+    ∃ (κ : ℝ) (ν : Kernel Bool ℝ), 1 < κ ∧ IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ kurtosisLaws κ) ∧ ∃ a, 0 < gap ν a :=
+  ⟨4, gaussianExampleInst, by norm_num, inferInstance, gaussianExampleInst_mem, false,
+    by rw [gap_gaussianExampleInst_false]; norm_num⟩
+
+/-- `cor:exact`(ii): `κ = 4`, `gaussianExampleInst` (arm `false` suboptimal), and a learner with
+`IsKLUCBKurt 4` (assumed, `h`). -/
+lemma klucbKurt_tendsto_regret_satisfiable
+    (h : ∃ alg : Algorithm Unit Bool ℝ, IsKLUCBKurt 4 alg) :
+    ∃ (κ : ℝ) (ν : Kernel Bool ℝ) (alg : Algorithm Unit Bool ℝ), 1 < κ ∧ IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ kurtosisLaws κ) ∧ (∃ a, 0 < gap ν a) ∧
+      IsKLUCBKurt κ alg := by
+  obtain ⟨κ, ν, a, alg, hκ, hν, hmem, ha, halg⟩ := klucbKurt_limsup_satisfiable h
+  exact ⟨κ, ν, alg, hκ, hν, hmem, ⟨a, ha⟩, halg⟩
+
+/-- `cor:exact`(iii): `κ = 4`, `gaussianExampleInst` and its arm `false`. -/
+lemma cstar_term_ge_satisfiable :
+    ∃ (κ : ℝ) (ν : Kernel Bool ℝ) (a : Bool), 1 < κ ∧ IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ kurtosisLaws κ) ∧ 0 < gap ν a :=
+  ⟨4, gaussianExampleInst, false, by norm_num, inferInstance, gaussianExampleInst_mem,
+    by rw [gap_gaussianExampleInst_false]; norm_num⟩
+
+/-- `cor:exact`(iv), item (i): `κ = 4` and `gaussianExampleInst ∈ (𝓗_4^<)^Bool`, with its
+suboptimal arm `false`. -/
+lemma strict_class_lower_bound_satisfiable :
+    ∃ (κ : ℝ) (ν : Kernel Bool ℝ), 1 < κ ∧ IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ {Q ∈ kurtosisLaws κ | kurtosis Q < κ}) ∧
+      ∃ a, 0 < gap ν a :=
+  ⟨4, gaussianExampleInst, by norm_num, inferInstance, gaussianExampleInst_mem_strict, false,
+    by rw [gap_gaussianExampleInst_false]; norm_num⟩
+
+/-- `cor:exact`(iv), item (ii): `κ = 4`, `gaussianExampleInst ∈ (𝓗_4^<)^Bool` (arm `false`
+suboptimal), and a learner with `IsKLUCBKurt 4` (assumed, `h`). -/
+lemma klucbKurt_strict_class_satisfiable
+    (h : ∃ alg : Algorithm Unit Bool ℝ, IsKLUCBKurt 4 alg) :
+    ∃ (κ : ℝ) (ν : Kernel Bool ℝ) (alg : Algorithm Unit Bool ℝ), 1 < κ ∧ IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ {Q ∈ kurtosisLaws κ | kurtosis Q < κ}) ∧
+      (∃ a, 0 < gap ν a) ∧ IsKLUCBKurt κ alg := by
+  obtain ⟨alg, halg⟩ := h
+  exact ⟨4, gaussianExampleInst, alg, by norm_num, inferInstance, gaussianExampleInst_mem_strict,
+    ⟨false, by rw [gap_gaussianExampleInst_false]; norm_num⟩, halg⟩
+
+/-- `lem:decomp`: `κ = 4`, `gaussianExampleInst`, `a = false`, `a⋆ = true`, `δ = 1`, `T = 3`, and
+a learner with `IsKLUCBKurt 4` (assumed, `h`). -/
+lemma klucbKurt_decomp_satisfiable (h : ∃ alg : Algorithm Unit Bool ℝ, IsKLUCBKurt 4 alg) :
+    ∃ (κ : ℝ) (ν : Kernel Bool ℝ) (a aStar : Bool) (δ : ℝ) (T : ℕ)
+      (alg : Algorithm Unit Bool ℝ), 1 < κ ∧ IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ kurtosisLaws κ) ∧ 0 < gap ν a ∧ gap ν aStar = 0 ∧
+      0 < δ ∧ 3 ≤ T ∧ IsKLUCBKurt κ alg := by
+  obtain ⟨alg, halg⟩ := h
+  exact ⟨4, gaussianExampleInst, false, true, 1, 3, alg, by norm_num, inferInstance,
+    gaussianExampleInst_mem, by rw [gap_gaussianExampleInst_false]; norm_num,
+    gap_gaussianExampleInst_true, one_pos, le_rfl, halg⟩
+
+/-- `lem:termA`: `κ = 4`, `gaussianExampleInst`, `a⋆ = true`, `T = 3`, and a learner with
+`IsKLUCBKurt 4` (assumed, `h`). -/
+lemma klucbKurt_termA_satisfiable (h : ∃ alg : Algorithm Unit Bool ℝ, IsKLUCBKurt 4 alg) :
+    ∃ (κ : ℝ) (ν : Kernel Bool ℝ) (aStar : Bool) (T : ℕ) (alg : Algorithm Unit Bool ℝ),
+      1 < κ ∧ IsMarkovKernel ν ∧ ν ∈ productClass (fun _ : Bool ↦ kurtosisLaws κ) ∧
+      gap ν aStar = 0 ∧ 3 ≤ T ∧ IsKLUCBKurt κ alg := by
+  obtain ⟨alg, halg⟩ := h
+  exact ⟨4, gaussianExampleInst, true, 3, alg, by norm_num, inferInstance,
+    gaussianExampleInst_mem, gap_gaussianExampleInst_true, le_rfl, halg⟩
+
+/-- `lem:termB`: `κ = 4`, `gaussianExampleInst`, its arm `false` and `ε = 𝒦_false / 2`. -/
+lemma klucbKurt_termB_satisfiable :
+    ∃ (κ : ℝ) (ν : Kernel Bool ℝ) (a : Bool) (ε : ℝ), 1 < κ ∧ IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ kurtosisLaws κ) ∧ 0 < gap ν a ∧ 0 < ε ∧
+      ε < (LMLExplore.Bandits.dInf (kurtosisLaws κ) (ν a) (⨆ b, ∫ x, id x ∂(ν b))).toReal := by
+  have hK := kinf_gaussian_toReal_pos
+  refine ⟨4, gaussianExampleInst, false, _, by norm_num, inferInstance, gaussianExampleInst_mem,
+    by rw [gap_gaussianExampleInst_false]; norm_num, half_pos hK, ?_⟩
+  rw [kinf_gaussianExampleInst_false]
+  exact half_lt_self hK
+
+/-- `lem:termC`: the data of `lem:termB` (`κ = 4`, `gaussianExampleInst`, `a = false`,
+`ε = 𝒦_false / 2`), and constants `(δ, J, η)` of `thm:deviation`(ii) at `(𝒩(0, 1), 1, ε)`: assumed
+(`h`, the conclusion of `kinf_lower_deviation` at this point, in the universe of `Bool`). -/
+lemma klucbKurt_termC_satisfiable
+    (h : ∃ δ : ℝ, 0 < δ ∧ ∃ J : ℕ, ∃ η : ℝ, 0 < η ∧
+      ∀ (Ω : Type) [MeasurableSpace Ω] (Pr : Measure Ω) [IsProbabilityMeasure Pr]
+        (X : ℕ → Ω → ℝ), (∀ n, HasLaw (X n) (gaussianExampleInst false) Pr) → iIndepFun X Pr →
+        ∀ n : ℕ, 1 ≤ n →
+          Pr {ω | LMLExplore.Bandits.dInf (kurtosisLaws 4)
+              ((n : ℝ≥0∞)⁻¹ • ∑ l ∈ Finset.range n, Measure.dirac (X l ω))
+              ((⨆ b, ∫ x, id x ∂(gaussianExampleInst b)) - δ) +
+                ENNReal.ofReal ((LMLExplore.Bandits.dInf (kurtosisLaws 4)
+                  (gaussianExampleInst false)
+                  (⨆ b, ∫ x, id x ∂(gaussianExampleInst b))).toReal / 2) ≤
+            LMLExplore.Bandits.dInf (kurtosisLaws 4) (gaussianExampleInst false)
+              (⨆ b, ∫ x, id x ∂(gaussianExampleInst b))} ≤
+          ENNReal.ofReal (2 * J * Real.exp (-(2 * n * η ^ 2)))) :
+    ∃ (κ : ℝ) (ν : Kernel Bool ℝ) (a : Bool) (ε δ : ℝ) (J : ℕ) (η : ℝ), 1 < κ ∧
+      IsMarkovKernel ν ∧ ν ∈ productClass (fun _ : Bool ↦ kurtosisLaws κ) ∧ 0 < gap ν a ∧
+      0 < ε ∧
+      ε < (LMLExplore.Bandits.dInf (kurtosisLaws κ) (ν a) (⨆ b, ∫ x, id x ∂(ν b))).toReal ∧
+      0 < δ ∧ 0 < η ∧
+      ∀ (Ω : Type) [MeasurableSpace Ω] (Pr : Measure Ω) [IsProbabilityMeasure Pr]
+        (X : ℕ → Ω → ℝ), (∀ n, HasLaw (X n) (ν a) Pr) → iIndepFun X Pr →
+        ∀ n : ℕ, 1 ≤ n →
+          Pr {ω | LMLExplore.Bandits.dInf (kurtosisLaws κ)
+              ((n : ℝ≥0∞)⁻¹ • ∑ l ∈ Finset.range n, Measure.dirac (X l ω))
+              ((⨆ b, ∫ x, id x ∂(ν b)) - δ) + ENNReal.ofReal ε ≤
+            LMLExplore.Bandits.dInf (kurtosisLaws κ) (ν a) (⨆ b, ∫ x, id x ∂(ν b))} ≤
+          ENNReal.ofReal (2 * J * Real.exp (-(2 * n * η ^ 2))) := by
+  obtain ⟨δ, hδ, J, η, hη, hdev⟩ := h
+  have hK := kinf_gaussian_toReal_pos
+  rw [← kinf_gaussianExampleInst_false] at hK
+  exact ⟨4, gaussianExampleInst, false, _, δ, J, η, by norm_num, inferInstance,
+    gaussianExampleInst_mem, by rw [gap_gaussianExampleInst_false]; norm_num, half_pos hK,
+    half_lt_self hK, hδ, hη, hdev⟩
 
 end Incognita.P005
