@@ -4546,10 +4546,10 @@
     "version": ""
   },
   "HLPR20": {
-    "uri": "https://arxiv.org/abs/2002.08994",
+    "uri": "https://doi.org/10.4171/MSL/38",
     "citation": {
       "id": "HLPR20",
-      "type": "article",
+      "type": "article-journal",
       "title": "Optimal anytime regret with two experts",
       "author": [
         {
@@ -4569,18 +4569,23 @@
           "given": "Sikander"
         }
       ],
-      "container-title": "arXiv preprint",
-      "DOI": "10.48550/arXiv.2002.08994",
+      "container-title": "Mathematical Statistics and Learning",
+      "volume": "6",
+      "issue": "1-2",
+      "page": "87-142",
+      "DOI": "10.4171/MSL/38",
       "issued": {
         "date-parts": [
           [
-            2020
+            2023
           ]
         ]
-      }
+      },
+      "publisher": "EMS Press"
     },
     "identifiers": {
-      "arxiv": "2002.08994"
+      "arxiv": "2002.08994",
+      "doi": "10.4171/MSL/38"
     },
     "version": "v2"
   },
