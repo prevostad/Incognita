@@ -163,9 +163,12 @@ public import Incognita.P001.SkorokhodIid
 public import Incognita.P001.SkorokhodIteration
 public import Incognita.P001.SkorokhodMoment
 public import Incognita.P001.Staircase
+public import Incognita.P001.StepBrownian
 public import Incognita.P001.StepCells
 public import Incognita.P001.StepConvergence
 public import Incognita.P001.StepExponential
+public import Incognita.P001.StepRealize
+public import Incognita.P001.StepRestart
 public import Incognita.P001.TimeChange
 public import Incognita.P001.TransferContinuous
 public import Incognita.P001.TransferPerturbation
