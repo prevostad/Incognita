@@ -129,6 +129,9 @@ public import Incognita.P001.BridgeBatched
 public import Incognita.P001.ClockFrozen
 public import Incognita.P001.ClockGrid
 public import Incognita.P001.ClockRestart
+public import Incognita.P001.DenseBatched
+public import Incognita.P001.DenseLusin
+public import Incognita.P001.DenseRefine
 public import Incognita.P001.DiscreteCellLaw
 public import Incognita.P001.DiscreteIsLimitPolicy
 public import Incognita.P001.DiscreteLikelihood
