@@ -142,6 +142,8 @@ public import Incognita.P001.IsLimitPolicyIff
 public import Incognita.P001.Likelihood
 public import Incognita.P001.LimitPoliciesClosed
 public import Incognita.P001.LimitPoliciesCompact
+public import Incognita.P001.RealizeCell
+public import Incognita.P001.RealizeDiscrete
 public import Incognita.P001.RestartFrozen
 public import Incognita.P001.RestartLevel
 public import Incognita.P001.RiskContinuous
