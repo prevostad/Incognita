@@ -5,6 +5,7 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.P001.LimitPoliciesCompact
 public import Incognita.P001.StepConvergence
 public import Incognita.P001.StepCopyLaw
 public import Incognita.P001.StepExponential
@@ -40,17 +41,6 @@ open scoped NNReal unitInterval
 namespace Incognita.P001
 
 open Incognita.StochasticBandits.LimitGame
-
-/-- The coordinates of an allocation increase by at most the elapsed time. -/
-lemma allocations_sub_le {α : Type*} [Fintype α] {τ : C(I, α → ℝ)} (hτ : τ ∈ allocations α)
-    {a b : I} (hab : a ≤ b) (k : α) :
-    0 ≤ τ b k - τ a k ∧ τ b k - τ a k ≤ (b : ℝ) - a := by
-  have h0 : ∀ j, 0 ≤ τ b j - τ a j := fun j ↦ sub_nonneg.2 (hτ.1 j hab)
-  refine ⟨h0 k, ?_⟩
-  have hs : ∑ j, (τ b j - τ a j) = (b : ℝ) - a := by
-    rw [Finset.sum_sub_distrib, hτ.2.2, hτ.2.2]
-  rw [← hs]
-  exact Finset.single_le_sum (f := fun j ↦ τ b j - τ a j) (fun j _ ↦ h0 j) (Finset.mem_univ k)
 
 /-- `t ↦ t ∧ 1` on `[0, ∞)` with values in `[0, 1]`. -/
 lemma coe_projIcc_nnreal (t : ℝ≥0) :
@@ -198,9 +188,9 @@ theorem exists_seq_discretePolicy {α : Type*} [Fintype α] [Nontrivial α] [Dec
     have hslope : ∀ x k (u t : ℝ≥0), u ≤ t →
         δ * ((t : ℝ) - u) ≤ C t x k - C u x k ∧ C t x k - C u x k ≤ (1 + δ) * ((t : ℝ) - u) := by
       intro x k u t hut
-      have h := allocations_sub_le (hgood x).2 (Set.monotone_projIcc zero_le_one
+      have h := sub_mem_Icc_of_mem_allocations (hgood x).2 (Set.monotone_projIcc zero_le_one
         (NNReal.coe_le_coe.2 hut)) k
-      rw [coe_projIcc_nnreal, coe_projIcc_nnreal] at h
+      rw [Set.mem_Icc, coe_projIcc_nnreal, coe_projIcc_nnreal] at h
       have hm := abs_min_sub_min_le_max (t : ℝ) 1 u 1
       rw [sub_self, abs_zero, abs_of_nonneg (sub_nonneg.2 (NNReal.coe_le_coe.2 hut)),
         max_eq_left (sub_nonneg.2 (NNReal.coe_le_coe.2 hut))] at hm
