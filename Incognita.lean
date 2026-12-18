@@ -277,12 +277,14 @@ public import Incognita.P005.Decomp
 public import Incognita.P005.DualSet
 public import Incognita.P005.Escape
 public import Incognita.P005.Exact
+public import Incognita.P005.ExactUpper
 public import Incognita.P005.FiniteDuality
 public import Incognita.P005.FiniteSupport
 public import Incognita.P005.Index
 public import Incognita.P005.KinfInftyBounds
 public import Incognita.P005.LargestAtom
 public import Incognita.P005.LowerDeviation
+public import Incognita.P005.Main
 public import Incognita.P005.Mixture
 public import Incognita.P005.MixtureDualSet
 public import Incognita.P005.NormalisedClass
@@ -290,6 +292,7 @@ public import Incognita.P005.NormalisedCompact
 public import Incognita.P005.Regularity
 public import Incognita.P005.Strict
 public import Incognita.P005.Tail
+public import Incognita.P005.TermA
 public import Incognita.P005.TermB
 public import Incognita.P005.TermC
 public import Incognita.P005.UpperDeviation
