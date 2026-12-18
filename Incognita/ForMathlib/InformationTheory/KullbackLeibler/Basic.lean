@@ -23,6 +23,8 @@ If `c • μ ≤ ν` for probability measures `μ`, `ν` and a constant `c > 0`,
 * `Incognita.klDiv_le_add_ofReal_neg_log_of_smul_le`: `KL(μ ‖ Q) ≤ KL(μ ‖ ν) - log c` when
   `c • ν ≤ Q` (by Tau Ceti's chain rule `TauCeti.llr_add_llr`); the other bounds are its cases.
 * `Incognita.klDiv_le_ofReal_neg_log_of_smul_le`: `KL(μ ‖ ν) ≤ -log c` when `c • μ ≤ ν`.
+* `Incognita.klDiv_le_ofReal_integral_neg_log_of_withDensity_le`: `KL(P ‖ Q) ≤ ∫ -log f dP` when
+  `P.withDensity f ≤ Q`.
 * `Incognita.klDiv_smul_add_smul_le_add`: `KL(μ ‖ (1 - u) • ν + u • ρ) ≤ KL(μ ‖ ν) - log (1 - u)`
   for probability measures `μ`, `ν`, `ρ` and `u ∈ [0, 1)`.
 * `Incognita.klDiv_le_ofReal_neg_log_smul_add_smul`: for the mixture
@@ -146,6 +148,24 @@ lemma klDiv_le_ofReal_neg_log_of_smul_le [IsProbabilityMeasure μ] [IsProbabilit
     {c : ℝ≥0} (hc : 0 < c) (h : c • μ ≤ ν) :
     klDiv μ ν ≤ ENNReal.ofReal (-log c) := by
   simpa [klDiv_self] using klDiv_le_add_ofReal_neg_log_of_smul_le (μ := μ) hc h
+
+/-- **Relative entropy under a density bound**: if `P.withDensity f ≤ Q` for probability measures
+`P`, `Q` and a measurable `f : α → ℝ≥0` with `f ≠ 0` `P`-almost everywhere, and `-log f` is
+`P`-integrable, then `KL(P ‖ Q) ≤ ∫ -log f dP` (by `ae_llr_le_neg_log_of_withDensity_le`). -/
+lemma klDiv_le_ofReal_integral_neg_log_of_withDensity_le {P Q : Measure α}
+    [IsProbabilityMeasure P] [IsProbabilityMeasure Q] {f : α → ℝ≥0} (hf : Measurable f)
+    (hf0 : ∀ᵐ x ∂P, f x ≠ 0) (hle : P.withDensity (fun x ↦ (f x : ℝ≥0∞)) ≤ Q)
+    (hint : Integrable (fun x ↦ -log (f x)) P) :
+    klDiv P Q ≤ ENNReal.ofReal (∫ x, -log (f x) ∂P) := by
+  have hllr := ae_llr_le_neg_log_of_withDensity_le hf hf0 hle
+  have hf0' : ∀ᵐ x ∂P, (f x : ℝ≥0∞) ≠ 0 := hf0.mono fun x hx ↦ ENNReal.coe_ne_zero.mpr hx
+  have hPQ : P ≪ Q :=
+    (withDensity_absolutelyContinuous' hf.coe_nnreal_ennreal.aemeasurable hf0').trans
+      (Measure.absolutelyContinuous_of_le hle)
+  have hint' := TauCeti.integrable_llr_of_ae_le hPQ hint hllr
+  rw [klDiv_of_ac_of_integrable hPQ hint']
+  simp only [probReal_univ, add_sub_cancel_right]
+  exact ENNReal.ofReal_le_ofReal (integral_mono_ae hint' hint hllr)
 
 /-- **Relative entropy to a mixture**: for probability measures `μ`, `ρ` and `u ∈ [0, 1)`, the
 mixture `ν_u = (1 - u) • μ + u • ρ` satisfies `KL(μ ‖ ν_u) ≤ log (1 / (1 - u))`, since
