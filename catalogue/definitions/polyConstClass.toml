@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.polyConstClass"
+module = "Incognita.StochasticBandits.ExpFamilyClasses"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "def:price"
+meaning = "The class C_{T0}(c, p, B) of horizon-dependent learners of the Gaussian family: for every T >= T0, every theta in R^K and every sub-optimal arm a, E_theta[N_a(T)] <= (log T + c log log T + B Delta_a^{-p}) / K_inf + 1."
+conventions = "Gaussian family as expFamilyBandit (gaussianReal 0 1); Delta_a is LML's gap; Delta_a^{-p} a real power; the ranges p >= 0, B >= 0, T0 >= 3 are hypotheses of the statements."
+source = "[INC-P009, Definition def:price]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

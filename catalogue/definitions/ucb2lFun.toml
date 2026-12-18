@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ucb2lFun"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "alg:ucb2l"
+meaning = "The function l -> T e^{-l} / (4 sqrt(pi) l^{3/2}) whose level set defines the high level of UCB-2L."
+conventions = "Real power l^{3/2}."
+source = "[INC-P009, Section 3, the two-level index]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

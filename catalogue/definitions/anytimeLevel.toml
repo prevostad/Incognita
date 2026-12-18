@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.anytimeLevel"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "eq:level"
+meaning = "The anytime level of round t: max {l_min, log t - beta log log t - kappa} for t >= 3, and its value at 3 for t < 3."
+conventions = "Evaluated at max t 3; the value at t = 0 is never used."
+source = "[INC-P009, (eq:level)]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.anytimeLevel_of_three_le"]
+exclusion = []
+non_vacuity = []

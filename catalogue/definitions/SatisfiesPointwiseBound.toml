@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.SatisfiesPointwiseBound"
+module = "Incognita.StochasticBandits.ExpFamilyClasses"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "def:sc"
+meaning = "The pointwise bound with the coefficient c at the instance theta and the arm a: there are C' and T' >= 3 (depending on theta and a) with E_theta[N_a(T)] <= (log T + c log log T + C') / K_inf + 1 for every T >= T'."
+conventions = "Horizon-dependent learner pi : N -> Algorithm Unit alpha R; the hypotheses that a is sub-optimal and theta in (A')^K are carried by the statements."
+source = "[INC-P009, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

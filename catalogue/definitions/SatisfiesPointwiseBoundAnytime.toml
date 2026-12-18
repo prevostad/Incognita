@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.SatisfiesPointwiseBoundAnytime"
+module = "Incognita.StochasticBandits.ExpFamilyClasses"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "def:sc"
+meaning = "The anytime pointwise bound with the coefficient c at the instance theta and the arm a: the bound of SatisfiesPointwiseBound for one learner at every round t >= T'."
+conventions = "As SatisfiesPointwiseBound, for one learner alg : Algorithm Unit alpha R."
+source = "[INC-P009, Definition def:sc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.IsParameterSet"
+module = "Incognita.StochasticBandits.ExpFamilyClasses"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "def:family"
+meaning = "A parameter set: a compact interval [a1, a2] with a1 < a2 contained in the interior Theta of the natural parameters, or R for the Gaussian family with unit variance (m = N(0, 1))."
+conventions = "The Gaussian base measure is Mathlib's gaussianReal 0 1, whose family is N(theta, 1)."
+source = "[INC-P009, Definition def:family]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.isParameterSet_gaussian"]
+known_cases = []
+exclusion = []
+non_vacuity = []

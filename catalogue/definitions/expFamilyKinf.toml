@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.expFamilyKinf"
+module = "Incognita.StochasticBandits.ExpFamilyClasses"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "def:model"
+meaning = "K_inf of the arm a of the instance theta: inf {KL(nu_a, P_lambda) : lambda in Theta, mu(lambda) > mu*}, mu* the mean of P_{theta*}, theta* = max_k theta_k."
+conventions = "LMLExplore's dInf on the laws m.expFamily id '' interior (integrableExpSet id m), in [0, inf] (ENNReal)."
+source = "[INC-P009, Definition def:model]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.expFamilyKinf_gaussian"]
+exclusion = []
+non_vacuity = []

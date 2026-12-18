@@ -349,6 +349,7 @@ public import Incognita.P011.VirtualLaw
 public import Incognita.P011.VirtualModel
 public import Incognita.P011.Window
 public import Incognita.P011.Witnesses
+public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
 public import Incognita.StochasticBandits.IMED
@@ -368,6 +369,7 @@ public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.Models
 public import Incognita.StochasticBandits.ScreenCore
 public import Incognita.StochasticBandits.ScreenCorePolicy
+public import Incognita.StochasticBandits.SecondOrderIndices
 public import Incognita.StochasticBandits.SemiBounded
 public import Incognita.StochasticBandits.TwoArmData
 public import Incognita.StochasticBandits.TwoArmDataChecks

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ucb2lDrop"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "alg:ucb2l"
+meaning = "log log T - 4 log log log T: the lower end of the range of the high level and the drop of the level of UCB-2L."
+conventions = ""
+source = "[INC-P009, Section 3, the two-level index]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

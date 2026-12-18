@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ma3Level"
+module = "Incognita.StochasticBandits.SecondOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "alg:ma3"
+meaning = "The level of MA-3 at the count n: the smaller of the raised plateau and of the MOSS-type branch c_M + log(1 + T/(k_M K n)) + gamma log(1 + min {log(1 + T/(k_M K n)), Y_0})."
+conventions = "K is passed as a natural number (the number of arms)."
+source = "[INC-P009, Section sec:ma3]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

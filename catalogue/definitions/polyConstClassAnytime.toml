@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.polyConstClassAnytime"
+module = "Incognita.StochasticBandits.ExpFamilyClasses"
+roadmap = "StochasticBandits"
+paper = "P009-regret-beyond-log"
+label = "def:price"
+meaning = "The anytime class C_{T0}(c, p, B) of the Gaussian family: the bound of polyConstClass for one learner at every round t >= T0."
+conventions = "As polyConstClass, for one learner alg : Algorithm Unit alpha R."
+source = "[INC-P009, Definition def:price]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []
