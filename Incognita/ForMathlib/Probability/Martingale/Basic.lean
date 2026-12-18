@@ -18,10 +18,16 @@ read through the same change (`Incognita.Martingale.comp_monotone`): for example
 `[0, 1]` stopped at `1` and read on `[0, ∞)`, as in Step 1 of the proof of [INC-P001, Lemma
 `lem:g-step`].
 
+A martingale restricted to a measurable set of full measure (the subtype, with the image filtration
+and the measure `μ.comap (↑)`) is a martingale (`Incognita.Martingale.comp_subtype_val`), as in
+Step 1 of the proof of [INC-P001, Lemma `lem:g-step`], where the processes of a limit policy are
+read on the paths it charges.
+
 ## Main statements
 
 * `Incognita.Martingale.integral_sub_mul_eq_zero`.
 * `Incognita.Martingale.comp_monotone`.
+* `Incognita.Martingale.comp_subtype_val`.
 -/
 
 @[expose] public section
@@ -67,5 +73,46 @@ lemma Martingale.comp_monotone {κ : Type*} [Preorder κ] (hf : Martingale f ℱ
     exact hf.1 (φ t)
   · rw [h𝒢 u]
     exact hf.condExp_ae_eq (hφ hut)
+
+omit [IsFiniteMeasure μ] in
+/-- The restriction `μ.comap (↑)` of a measure to a measurable set `S` of full measure has image
+`μ` under the inclusion (Mathlib's `map_comap_subtypeVal` and `μ.restrict S = μ`). -/
+lemma map_comap_subtype_val_of_measure_compl {S : Set Ω} (hS : MeasurableSet S)
+    (hSc : μ Sᶜ = 0) : (μ.comap (Subtype.val : S → Ω)).map Subtype.val = μ := by
+  rw [map_comap_subtypeVal hS, Measure.restrict_eq_self_of_ae_mem (ae_iff.2 hSc)]
+
+/-- **A martingale restricted to a set of full measure**: if `f` is a martingale for `ℱ` under
+`μ` and `S` is a measurable set with `μ Sᶜ = 0`, then `f` read on the subtype `S` is a martingale
+under `μ.comap (↑)` for the filtration `(ℱ t).comap (↑)`. -/
+lemma Martingale.comp_subtype_val (hf : Martingale f ℱ μ) {S : Set Ω} (hS : MeasurableSet S)
+    (hSc : μ Sᶜ = 0) (𝒢 : Filtration ι (inferInstance : MeasurableSpace S))
+    (h𝒢 : ∀ t, 𝒢 t = (ℱ t).comap Subtype.val) :
+    Martingale (fun t (x : S) ↦ f t x) 𝒢 (μ.comap Subtype.val) := by
+  set ν := μ.comap (Subtype.val : S → Ω) with hνdef
+  have hν : ν.map Subtype.val = μ := map_comap_subtype_val_of_measure_compl hS hSc
+  have hval : Measurable (Subtype.val : S → Ω) := measurable_subtypeVal
+  have : IsFiniteMeasure ν := ⟨by
+    rw [← Set.preimage_univ (f := (Subtype.val : S → Ω)), ← Measure.map_apply hval
+      MeasurableSet.univ, hν]
+    exact measure_lt_top μ _⟩
+  have hint : ∀ s, Integrable (fun x : S ↦ f s x) ν := fun s ↦ by
+    have h := hf.integrable s
+    rw [← hν] at h
+    exact h.comp_measurable hval
+  refine ⟨fun t ↦ ?_, fun u t hut ↦ ?_⟩
+  · rw [h𝒢 t]
+    exact (hf.stronglyAdapted t).comp_measurable (comap_measurable _)
+  · refine (ae_eq_condExp_of_forall_setIntegral_eq (𝒢.le u) (hint t)
+      (fun s _ _ ↦ (hint u).integrableOn) (fun s hs _ ↦ ?_) ?_).symm
+    · rw [h𝒢 u] at hs
+      obtain ⟨A, hA, rfl⟩ := hs
+      have hAm : MeasurableSet A := ℱ.le u A hA
+      have hfa : ∀ s, AEStronglyMeasurable (f s) (ν.map Subtype.val) := fun s ↦
+        hν ▸ (hf.integrable s).aestronglyMeasurable
+      rw [← setIntegral_map hAm (hfa u) hval.aemeasurable,
+        ← setIntegral_map hAm (hfa t) hval.aemeasurable, hν]
+      exact hf.setIntegral_eq hut hA
+    · rw [h𝒢 u]
+      exact ((hf.stronglyAdapted u).comp_measurable (comap_measurable _)).aestronglyMeasurable
 
 end Incognita

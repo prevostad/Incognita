@@ -12,7 +12,8 @@ public import Incognita.P001.Likelihood
 /-! # P001, `lem:g-step`, Step 1: the exponential martingales of the enlarged space
 
 Step 1 of the paper's proof of `lem:g-step` (the frozen statement
-`Incognita.Statements.P001.discrete_dense`, not proved yet) enlarges the space `(Ω, Q)` of a
+`Incognita.Statements.P001.discrete_dense`, proved in `DiscreteDense.lean`)
+enlarges the space `(Ω, Q)` of a
 limit policy by a `K`-dimensional Brownian motion `β` independent of `(X, τ)`, and reads the arms
 on the clocks `C_k(t) = τ_k(t ∧ 1) + δ t`, with the paths `Z_k(t) = X_k(t ∧ 1) + √δ β_k(t)`. To
 apply `lem:g-time` (`clock_brownian`) it checks that, for every `h ∈ ℝ^K`,

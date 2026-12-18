@@ -125,6 +125,7 @@ public import Incognita.P000.WitnessesTilt
 public import Incognita.P000.WitnessesXOne
 public import Incognita.P001.ActTranslate
 public import Incognita.P001.Actions
+public import Incognita.P001.BatchedDense
 public import Incognita.P001.BoundsGaussian
 public import Incognita.P001.BridgeBatched
 public import Incognita.P001.ClockFrozen
@@ -134,6 +135,7 @@ public import Incognita.P001.DenseBatched
 public import Incognita.P001.DenseLusin
 public import Incognita.P001.DenseRefine
 public import Incognita.P001.DiscreteCellLaw
+public import Incognita.P001.DiscreteDense
 public import Incognita.P001.DiscreteIsLimitPolicy
 public import Incognita.P001.DiscreteLikelihood
 public import Incognita.P001.EmbedGaussian
@@ -167,6 +169,8 @@ public import Incognita.P001.Staircase
 public import Incognita.P001.StepBrownian
 public import Incognita.P001.StepCells
 public import Incognita.P001.StepConvergence
+public import Incognita.P001.StepCopy
+public import Incognita.P001.StepCopyLaw
 public import Incognita.P001.StepExponential
 public import Incognita.P001.StepRealize
 public import Incognita.P001.StepRestart

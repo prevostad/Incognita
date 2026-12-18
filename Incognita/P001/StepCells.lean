@@ -11,7 +11,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-! # P001, `lem:g-step`, Steps 2 and 5: the cells of the copy and the delay of the clocks
 
 Deterministic steps of the paper's proof of `lem:g-step` (the frozen statement
-`Incognita.Statements.P001.discrete_dense`, not proved yet). Fix `n > K ≥ 1`, `δ = 1/n` and
+`Incognita.Statements.P001.discrete_dense`, proved in `DiscreteDense.lean`).
+Fix `n > K ≥ 1`, `δ = 1/n` and
 `δ' = δ/(1 + Kδ)`. The clocks `C_k(t) = τ_k(t ∧ 1) + δ t` of Step 1 have slopes in `[δ, 1 + δ]`
 and `∑_k C_k(t) = (1 + Kδ) t` for `t ≤ 1`. In the copy, the cell `j = K + i` (`0 ≤ i < n - K`)
 has the level `q_{jk} = C_k(iδ') + δ` and the proportions
