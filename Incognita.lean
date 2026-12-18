@@ -258,6 +258,7 @@ public import Incognita.P004.UpperBound
 public import Incognita.P004.Witnesses
 public import Incognita.P005.DualSet
 public import Incognita.P005.Escape
+public import Incognita.P005.FiniteDuality
 public import Incognita.P005.Index
 public import Incognita.P005.KinfInftyBounds
 public import Incognita.P005.LargestAtom
