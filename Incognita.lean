@@ -72,11 +72,13 @@ public import Incognita.ForMathlib.Probability.Independence.Freezing
 public import Incognita.ForMathlib.Probability.Kernel.CompProdMap
 public import Incognita.ForMathlib.Probability.Kernel.Pi
 public import Incognita.ForMathlib.Probability.Martingale.Basic
+public import Incognita.ForMathlib.Probability.Martingale.Prod
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
 public import Incognita.ForMathlib.Probability.Process.Stopping
 public import Incognita.ForMathlib.Probability.ProductMeasure
 public import Incognita.ForMathlib.Topology.Algebra.InfiniteSum.Tail
 public import Incognita.ForTauCeti.Probability.BrownianMotion.CameronMartin
+public import Incognita.ForTauCeti.Probability.BrownianMotion.ExponentialPi
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Martingale
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Quartic
 public import Incognita.ForTauCeti.Probability.Moments.DeterminacyPi
@@ -158,6 +160,9 @@ public import Incognita.P001.SkorokhodIid
 public import Incognita.P001.SkorokhodIteration
 public import Incognita.P001.SkorokhodMoment
 public import Incognita.P001.Staircase
+public import Incognita.P001.StepCells
+public import Incognita.P001.StepConvergence
+public import Incognita.P001.StepExponential
 public import Incognita.P001.TimeChange
 public import Incognita.P001.TransferContinuous
 public import Incognita.P001.TransferPerturbation
