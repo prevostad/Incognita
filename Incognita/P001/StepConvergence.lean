@@ -13,7 +13,8 @@ public import Mathlib.MeasureTheory.Integral.Indicator
 /-! # P001, `lem:g-step`, Step 5: a clock with a small delay gives a weak limit
 
 The last step of the paper's proof of `lem:g-step` (the frozen statement
-`Incognita.Statements.P001.discrete_dense`, not proved yet): on one probability space, the pairs
+`Incognita.Statements.P001.discrete_dense`, proved in `DiscreteDense.lean`):
+on one probability space, the pairs
 `(X^n, τ^n)` built in Steps 1–4 converge in probability to `(X, τ)` in `Ω = C([0, 1], ℝ^α)²`, so
 their laws converge weakly. The steps before it give, for every `n`, a process `Ŷ^n` whose law does
 not depend on `n` (a `K`-dimensional Brownian motion, by `lem:g-time`) and the bounds

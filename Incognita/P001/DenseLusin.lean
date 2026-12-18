@@ -13,7 +13,8 @@ public import TauCeti.MeasureTheory.Function.Lusin
 /-! # P001, `lem:g-dense`, Step 1: continuous decision maps
 
 Step 1 of the paper's proof of `lem:g-dense` (the frozen statement
-`Incognita.Statements.P001.batched_dense`, not proved yet): the rules of a discrete policy `π` can
+`Incognita.Statements.P001.batched_dense`, proved in `BatchedDense.lean`):
+the rules of a discrete policy `π` can
 be made continuous at the price of an event of small probability. For `η > 0`, Lusin's theorem
 (Tau Ceti's `Measurable.exists_isClosed_measure_sdiff_lt_continuousOn`) gives, for each cell `i`,
 a closed set `C_i` of inputs `(u, x)` of the rule `F_i`, of mass at least `1 - η/m` under the law

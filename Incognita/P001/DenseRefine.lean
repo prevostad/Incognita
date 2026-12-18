@@ -12,7 +12,8 @@ public import Incognita.P001.TransferContinuous
 /-! # P001, `lem:g-dense`, Step 2: refinement
 
 Step 2 of the paper's proof of `lem:g-dense` (the frozen statement
-`Incognita.Statements.P001.batched_dense`, not proved yet): a discrete policy `π̃` with continuous
+`Incognita.Statements.P001.batched_dense`, proved in `BatchedDense.lean`):
+a discrete policy `π̃` with continuous
 rules `F_i` on a grid `(t_i)_{i ≤ m}` is the limit of batched policies with continuous rules. The
 batched policy `π_N` lives on a grid that cuts every cell `[t_i, t_{i+1}]` into `N` equal parts
 (`exists_refine`; the paper takes `{t_i} ∪ {j/N}`, any grid of mesh at most `1/N` containing the

@@ -12,7 +12,7 @@ public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 /-! # P001, `lem:g-dense`: batched policies with continuous rules are dense around discrete ones
 
 Step 2 of the paper's proof of `lem:g-dense` (the frozen statement
-`Incognita.Statements.P001.batched_dense`, not proved yet), after the construction of
+`Incognita.Statements.P001.batched_dense`, proved in `BatchedDense.lean`), after the construction of
 `Incognita.P001.DenseRefine`, and its combination with Step 1 (`Incognita.P001.DenseLusin`).
 
 * `tendsto_props_refine`: the paper's induction on the cells. If the proportions `P^n_i` are the
