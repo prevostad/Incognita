@@ -321,6 +321,7 @@ public import Incognita.P010.SubTerm
 public import Incognita.P010.SubpolynomialSizes
 public import Incognita.P010.Witnesses
 public import Incognita.P011.Answer
+public import Incognita.P011.Approach
 public import Incognita.P011.BatchFn
 public import Incognita.P011.Diagonal
 public import Incognita.P011.Exact
