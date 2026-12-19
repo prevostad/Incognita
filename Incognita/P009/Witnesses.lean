@@ -635,6 +635,20 @@ lemma sum_unimodal_le_integral_satisfiable :
     · subst h
       exact Set.indicator_le_self' (fun _ _ ↦ zero_le_one) y |>.trans (by simp)
 
+/-- `Incognita.Statements.P009.sum_unimodal_le_integral_v2` (correction SC1, the hypotheses of
+`sum_unimodal_le_integral`): `φ = 1_{(0, 1]}`, bounded by `1`, of mode `x* = 1`, and `x_j = j + 1`,
+`h = 1`. -/
+lemma sum_unimodal_le_integral_v2_satisfiable :
+    (∀ x : ℝ, 0 < x → 0 ≤ (Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ)) x) ∧
+    MeasureTheory.IntegrableOn ((Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ))) (Set.Ioi 0) ∧
+    BddAbove ((Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ)) '' Set.Ioi 0) ∧
+    MonotoneOn ((Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ))) (Set.Ioc 0 1) ∧
+    AntitoneOn ((Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ))) (Set.Ici 1 ∩ Set.Ioi 0) ∧
+    (0 : ℝ) < 1 ∧
+    (0 : ℝ) < (fun j : ℕ ↦ (j : ℝ) + 1) 0 ∧
+    ∀ j : ℕ, (fun j : ℕ ↦ (j : ℝ) + 1) j + 1 ≤ (fun j : ℕ ↦ (j : ℝ) + 1) (j + 1) :=
+  sum_unimodal_le_integral_satisfiable
+
 /-- An i.i.d. sequence of law `𝒩(0, 1)`, measurable: the coordinates of the product measure. -/
 lemma exists_iid_gaussian :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
