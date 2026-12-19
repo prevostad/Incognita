@@ -476,6 +476,7 @@ public import Statements.P009.sum_failures
 public import Statements.P009.sum_normal_tail
 public import Statements.P009.sum_rpow_exp_neg_sqrt
 public import Statements.P009.sum_unimodal_le_integral
+public import Statements.P009.sum_unimodal_le_integral_v2
 public import Statements.P009.ucb2l_upper
 public import Statements.P009.ucb2l_upper_third
 public import Statements.P009.ucbA_sc_upper_anytime

@@ -60,6 +60,7 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | lem:2a-sums | frozen | Incognita.Statements.P009.sum_exp_neg_sqrt (a), Incognita.Statements.P009.sum_rpow_exp_neg_sqrt (b), Incognita.Statements.P009.sum_unimodal_le_integral (c) | proofs: the same names under `Incognita.P009`; decision 20 |
 | lem:2a-sums | proved | Incognita.P009.sum_exp_neg_sqrt (a), Incognita.P009.sum_rpow_exp_neg_sqrt (b) | in `Incognita/P009/ElementarySums.lean`: (a) is `lem:2b-gauss`(b), `tsum_exp_neg_mul_sqrt_le`; (b) compares the term `n` with `∫_{n-1}^n (1 + x^ζ) e^{-c √x} dx` (`sum_range_rpow_exp_neg_sqrt_le`), as the paper, and evaluates the two integrals by Mathlib's `integral_rpow_mul_exp_neg_mul_rpow` (`integral_rpow_mul_exp_neg_mul_sqrt`) instead of the substitution `x = u²` |
 | lem:2a-sums | refuted | Incognita.P009.sum_unimodal_le_integral_false | (c): the frozen statement `sum_unimodal_le_integral` is false as written: its right-hand side parses as `∫_0^∞ (φ + 2 h sup φ)`, which is `0` when `sup φ > 0` (statement correction `SC1`); the paper's statement, with the frozen hypotheses, is proved in `Exploration/P009/UnimodalSums.lean` (`Incognita.P009.Exploration.sum_unimodal_le_integral_corrected`), to move to `Incognita/P009/` once the corrected statement is frozen |
+| lem:2a-sums (SC1) | frozen | Incognita.Statements.P009.sum_unimodal_le_integral_v2 (c) | correction SC1: the integral in parentheses, `(∫_0^∞ φ) + 2 h sup φ`; supersedes `sum_unimodal_le_integral`; witness `Incognita.P009.sum_unimodal_le_integral_v2_satisfiable`; proof: `Incognita.P009.sum_unimodal_le_integral_v2`; decision 20 |
 | thm:anytime-upper | frozen | (next statements pull request) | |
 | lem:decomposition | frozen | (next statements pull request) | |
 | lem:crossing | frozen | Incognita.Statements.P009.crossing_drift (i), Incognita.Statements.P009.crossing_sqrt (ii), Incognita.Statements.P009.psi2_neg_le (iii), Incognita.Statements.P009.sum_normal_tail (iv) | proofs: the same names under `Incognita.P009`, from the lemmas of `Incognita/P009/Crossing.lean` and `CrossingTail.lean` below; decision 21 |
@@ -535,7 +536,18 @@ above on `(0, ∞)`, monotone on `(0, x*]` and antitone on `[x*, ∞) ∩ (0, �
 `h ∑_j φ(x_j) ≤ ∫_{(0,∞)} φ + 2h sup_{(0,∞)} φ`. Differences: `φ` bounded above on `(0, ∞)` is
 assumed (it follows from the other hypotheses when `x* > 0`; when `φ` is unbounded the paper's
 right-hand side is `+∞` and its claim void, while Lean's `⨆` has a junk value); an infinite sequence (a finite one is continued with the gap
-`h`, which adds non-negative terms).
+`h`, which adds non-negative terms). Superseded (SC1): read from the Lean, the right-hand side is
+`∫_{(0,∞)} (φ + 2h sup φ)`, since the integral notation extends to the end of the expression; that
+integrand is not integrable when `sup φ > 0`, so the Bochner integral is `0` and the statement is
+false (`Incognita.P009.sum_unimodal_le_integral_false`).
+
+**`sum_unimodal_le_integral_v2`** (`lem:2a-sums`(c), correction SC1). For `φ : ℝ → ℝ`
+non-negative on `(0, ∞)`, integrable on `(0, ∞)`, with `φ((0, ∞))` bounded above, monotone on
+`(0, x*]` and antitone on `[x*, ∞) ∩ (0, ∞)` for some real `x*`, for `h > 0` and `x : ℕ → ℝ` with
+`0 < x 0` and `x j + h ≤ x (j + 1)` for every `j`: the series `∑_j φ(x j)` is summable and
+`h ∑_j φ(x j) ≤ (∫_{(0,∞)} φ) + 2h · sup_{t > 0} φ(t)`. Differences with the paper's node: those of
+`sum_unimodal_le_integral` (`φ` bounded above on `(0, ∞)` assumed, an infinite sequence, the
+summability stated); the right-hand side is now the paper's, the integral of `φ` plus the constant.
 
 **`mixture_lower`** (`lem:mixture`(i)). For the family `𝔪`, `ϑ ∈ Θ`, `0 < u₀ < u₁`,
 `ε ∈ (0, 1]`, `ℓ̄ > 0`, `δ ∈ [0, u₀/ℓ̄]`, `W = [ϑ - (1+ε)u₁, ϑ + δ] ⊆ Θ`, `0 < v₋ ≤ ψ'' ≤ v₊` on
