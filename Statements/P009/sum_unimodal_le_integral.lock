@@ -1,0 +1,5 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P009.sum_unimodal_le_integral
+sha256 11237a8759c687aeec81fd3bfd1d71e80db9021c6fcc7986457e9d82800b5c87
+constant theorem Incognita.Statements.P009.sum_unimodal_le_integral

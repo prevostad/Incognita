@@ -6,7 +6,9 @@ The definitions of the model and of the classes are in
 `Incognita/StochasticBandits/ExpFamilyClasses.lean`, the index learners of Section 3 in
 `Incognita/StochasticBandits/SecondOrderIndices.lean`. The frozen statements of `thm:main`, `thm:ma3`
 and of Section 5 (`prop:fixed`, `thm:sc`, `thm:price`, with `prop:sc-empty` and `lem:continuity`)
-are in `Statements/P009/`, their witnesses in `Incognita/P009/Witnesses.lean`; the other results
+and the tools of the known-horizon upper bounds (Appendix `sec:pf-hk`: `lem:glr-index`, `lem:mills`,
+`lem:sum-failures`, `lem:blocks-kl`, `lem:normal-kl`, `lem:2a-gauss-mixture`, `lem:2a-sums`) are in
+`Statements/P009/`, their witnesses in `Incognita/P009/Witnesses.lean`; the other results
 come in the next statements pull requests (Size rule of `formalize-statements`), and their rows say
 "(next statements pull request)" until then.
 
@@ -41,16 +43,16 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | lem:ghosts | frozen | (next statements pull request) | |
 | thm:hk-upper | frozen | (next statements pull request) | |
 | lem:reduction | frozen | (next statements pull request) | |
-| lem:glr-index | frozen | (next statements pull request) | |
+| lem:glr-index | frozen | Incognita.Statements.P009.glr_index_event (i), Incognita.Statements.P009.glr_index_compare (ii), Incognita.Statements.P009.glr_index_halfLine (iii) | proofs: the same names under `Incognita.P009`, from the lemmas of `Incognita/P009/GlrIndex.lean` below; decisions 17, 18 |
 | lem:glr-index | proved | Incognita.P009.glrIndex_lt_iff | (i), in `Incognita/P009/GlrIndex.lean`: (`eq:2a-event`) for `ℓ ≥ 0`, any `n`; with `Incognita.P009.glrSup_mono` (monotonicity of `R(x; ·)` by the convexity of `ψ`, LMLExplore's `convexOn_cgf`), `glrSup_left` (`R(x; a₁) = 0`), `glrIndex_mem_Icc` (`U ∈ 𝒜`, so `{U < a₁} = ∅`), `glrIndex_mono_level` (`ℓ ↦ U` non-decreasing). The continuity of `R(x; ·)` is not proved: the proof of (`eq:2a-event`) uses only its lower semicontinuity at `w`, from the continuity of `ψ` at `w` for a fixed `t < w` |
 | lem:glr-index | proved | Incognita.P009.glrSup_deriv_cgf_eq_klDiv | (ii), in `Incognita/P009/GlrIndex.lean`: `R(ψ'(t); λ) = KL(P_t, P_λ)` (Bregman form `glrSup_deriv_cgf`); `le_glrSup`, `antitone_glrSup`, `glrSup_of_le_deriv` are the other three claims |
 | lem:glr-index | proved | Incognita.P009.exists_glr_halfLine | (iii), in `Incognita/P009/GlrIndex.lean`: `λ*` and `z` are existential (no new definition); the event by `lt_glrSup_iff_of_isMax`, for any maximiser of `s_n`; the maximiser comes from tangent lines of `ψ` (and, in the Gaussian zone, the intermediate value theorem for `t ↦ I(t, w)`) instead of the paper's computation of `s_n'`; the uniqueness of the maximiser is not stated |
-| lem:mills | frozen | (next statements pull request) | |
-| lem:sum-failures | frozen | (next statements pull request) | |
-| lem:blocks-kl | frozen | (next statements pull request) | |
-| lem:normal-kl | frozen | (next statements pull request) | |
-| lem:2a-gauss-mixture | frozen | (next statements pull request) | |
-| lem:2a-sums | frozen | (next statements pull request) | |
+| lem:mills | frozen | Incognita.Statements.P009.mills_identity (a), Incognita.Statements.P009.mills_bound (b), Incognita.Statements.P009.mills_gaussian_zone (c), Incognita.Statements.P009.mills_restricted_zone (d); the last sentence ("for `w = a₁` the event is empty") is part of Incognita.Statements.P009.glr_index_event | proofs: the same names under `Incognita.P009`; decisions 17–19 |
+| lem:sum-failures | frozen | Incognita.Statements.P009.sum_failures | proof: the same name under `Incognita.P009`; decisions 17, 19, 20 |
+| lem:blocks-kl | frozen | Incognita.Statements.P009.blocks_kl_window (i), Incognita.Statements.P009.blocks_kl_horizon (ii) | proofs: the same names under `Incognita.P009`; decisions 17, 20 |
+| lem:normal-kl | frozen | Incognita.Statements.P009.normal_kl_passage (a), Incognita.Statements.P009.normal_kl_returns (b) | proofs: the same names under `Incognita.P009`; decisions 17, 19, 20 |
+| lem:2a-gauss-mixture | frozen | Incognita.Statements.P009.gauss_mixture_martingale | proof: the same name under `Incognita.P009`; decision 17 |
+| lem:2a-sums | frozen | Incognita.Statements.P009.sum_exp_neg_sqrt (a), Incognita.Statements.P009.sum_rpow_exp_neg_sqrt (b), Incognita.Statements.P009.sum_unimodal_le_integral (c) | proofs: the same names under `Incognita.P009`; decision 20 |
 | thm:anytime-upper | frozen | (next statements pull request) | |
 | lem:decomposition | frozen | (next statements pull request) | |
 | lem:crossing | frozen | (next statements pull request) | |
@@ -222,6 +224,40 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
     a Markov instance, built in the statement by `letI` from `isMarkovKernel_expFamilyBandit`.
     "Lipschitz in each coordinate with the constant `T^{3/2}/2`" is the bound
     `|E_θ[N_k(T)] - E_{θ'}[N_k(T)]| ≤ T^{3/2}/2 · |θ_j - x|` for `θ' = Function.update θ j x`.
+17. **One stack of samples (Appendix `sec:pf-hk`).** "`X_1, X_2, …` i.i.d. of law `P_θ`" is a
+    sequence `X : ℕ → Ω → ℝ` on a probability space `(Ω, ℙ)` with `HasLaw (X i) P_θ ℙ` and
+    `iIndepFun X ℙ` (the form of P005's `confidence_sequence`), `X_i` being `X (i - 1)`; it applies
+    to the stack of an arm in the bandit run (P007's `rewardByCount_stack`) as to the coordinates of
+    a product measure. `S_n = ∑_{i < n} X i`, `x̄_n = S_n / n`, and the index of the first `n`
+    samples is `glrIndex 𝔪 a₁ a₂ ℓ n x̄_n`. `R_𝒜(x; λ)` is the indexed supremum over the subtype
+    `[a₁, λ]` of `(t - λ) x - ψ(t) + ψ(λ)`, as in `GlrIndex.lean`. A deterministic claim on the
+    index of `x̄_n` (`lem:glr-index`) is stated for every real mean `x` (or sum `S`), hence on every
+    sample. Probabilities are the measure `ℙ` of the event in `ℝ≥0∞` (`ℙ.real` for the identity of
+    `lem:mills`(a)). The expectation `E_{λ*}` of `lem:mills` under another law is taken over a
+    second i.i.d. sequence `Y` of law `P_{λ*}` on `(Ω', ℙ')`, `Q_n` depending only on the law of the
+    sample; the log-likelihood ratio `log (dP_{λ*}/dP_θ)|_{𝓕_n}` is written out by (`eq:1a-lr`).
+    The walk of `lem:2a-gauss-mixture` has measurable steps (the paper's random variables are
+    measurable), so that its natural filtration (`Filtration.natural`, `𝓕_n = σ(B_0, …, B_n)`) is
+    defined; "martingale" is Mathlib's `Martingale` for it.
+18. **The maximiser `λ*_n` of `lem:glr-index`(iii).** "The maximum of `s_n` on `[a₁, w)` is
+    attained at a point `λ*_n`" is frozen as the existence of a maximiser and the conclusions for
+    every maximiser: the paper's proof shows that it is unique (`ψ` is strictly convex), so the two
+    readings coincide. `lem:mills` takes a maximiser `λ*` and `z = s_n(λ*)` as hypotheses (the
+    paper's "as in `lem:glr-index`(iii)"); the Gaussian and restricted zones are the hypotheses
+    `ℓ/n < I(a₁, w)` and `I(a₁, w) ≤ ℓ/n`.
+19. **The constants of a compact `𝒜` (`s:curv`, `s:2a-const`).** No new definition: the
+    statements define them by `let`. `ψ''` is `iteratedDeriv 2 (cgf id 𝔪)` (the variance of `P_t`,
+    LMLExplore's `variance_expFamily`), `v₋ = min_𝒜 ψ''` and `v₊ = max_𝒜 ψ''` are the `sInf` and
+    `sSup` of the image of `[a₁, a₂]`, `r = v₊ / v₋`, `ρ̄` is the `sSup` of the image of `[a₁, a₂]`
+    by `t ↦ ∫ |x - ψ'(t)|³ dP_t`, `|𝒜| = a₂ - a₁`; these maxima and minima are attained (continuous
+    functions on the compact `𝒜 ⊆ Θ`). `C_J` and `A_F` are the paper's formulas in these terms.
+20. **Sums and expectations of counts.** A sum of probabilities over the counts `n ≥ 1` is a
+    `tsum` in `ℝ≥0∞` over `n + 1`, `n ∈ ℕ`, so that it needs no summability; the stopping count
+    `τ_a(w)` is the infimum in `ℕ∞` of the counts (`⊤` for none), `G_a(w)` the cardinal
+    `Set.encard`, and their expectations lower Lebesgue integrals; a bound `I · E[…] ≤ b` of the
+    paper is the inequality in `ℝ≥0∞` with `ENNReal.ofReal I` and `ENNReal.ofReal b`, which also
+    asserts the finiteness of the expectation (`I > 0`). The real series of `lem:2a-sums` are
+    `tsum`s stated with their summability (a `tsum` of a series that is not summable is `0`).
 
 ## Back-translations
 
@@ -386,6 +422,84 @@ least two arms, `T`, `alg` and `k`, the map `θ ↦ E_θ[N_k(T)]` from the subty
 least two arms, `T`, `alg`, `k`, every Gaussian `θ ∈ ℝ^K`, arm `j` and `x ∈ ℝ`, the expected counts
 of `k` at `θ` and at `θ` with its `j`-th parameter replaced by `x` differ by at most
 `T^{3/2}/2 · |θ_j - x|`. Differences: none.
+
+**`glr_index_event`** (`lem:glr-index`(i); `lem:mills`, last sentence). For `𝔪` as in
+`klucb_upper`, a compact `[a₁, a₂] ⊆ Θ` with `a₁ < a₂` and every real `x`, the function
+`R(x; ·) = sup_{t ∈ [a₁, ·]} [(t - ·) x - ψ(t) + ψ(·)]` is continuous and monotone on `[a₁, a₂]`
+and `0` at `a₁`; for `n ≥ 1`, `ℓ ↦ glrIndex 𝔪 a₁ a₂ ℓ n x` is monotone on `(0, ∞)`, and for `ℓ > 0`
+the index lies in `[a₁, a₂]` and satisfies `n R(x; index) ≤ ℓ`, is not below `a₁`, and is below
+`w ∈ (a₁, a₂]` if and only if `ℓ < n R(x; w)`. Differences: none of substance (decision 17);
+"well defined" is "the supremum is attained".
+
+**`glr_index_compare`** (`lem:glr-index`(ii)). For `λ ∈ [a₁, a₂]`: each term `f_x(t; λ)`,
+`t ∈ [a₁, λ]`, is at most `R(x; λ)`; `x ↦ R(x; λ)` is antitone; `R(ψ'(t); λ) = KL(P_t, P_λ)` for
+`t ∈ [a₁, λ]`; and `R(x; λ) = f_x(a₁; λ)` when `x ≤ ψ'(a₁)`. Differences: none.
+
+**`glr_index_halfLine`** (`lem:glr-index`(iii)). For `ℓ > 0`, `n ≥ 1`, `w ∈ (a₁, a₂]` and
+`s(t) = (ψ(w) - ψ(t) - ℓ/n) / (w - t)`: some `λ ∈ [a₁, w)` maximises `s` on `[a₁, w)`; every such
+maximiser satisfies, for every real `S`, `ℓ < n R(S/n; w) ↔ S < n s(λ)`, and
+`ψ(λ) = ψ(w) - (w - λ) s(λ) - ℓ/n`, `s(λ) < ψ'(w)`, `λ = a₁` if `KL(P_{a₁}, P_w) ≤ ℓ/n`, and
+otherwise `a₁ < λ`, `s(λ) = ψ'(λ)` and `KL(P_λ, P_w) = ℓ/n`. Differences: every maximiser
+(decision 18).
+
+**`mills_identity`** (`lem:mills`(a)). For `a₁ < w < θ ≤ a₂`, `ℓ > 0`, `n ≥ 1`, a maximiser `λ`
+of `s` with `z = s(λ)`, `X` i.i.d. of law `P_θ` on `(Ω, ℙ)` and `Y` i.i.d. of law `P_λ` on
+`(Ω', ℙ')`, with `γ = θ - λ`, `D = n KL(P_w, P_θ) + n (θ - w)(ψ'(w) - z)` and
+`Q = E'[e^{-γ (n z - S'_n)} 1{S'_n < n z}]`: `D ≥ 0`,
+`ℙ(glrIndex … n (S_n / n) < w) = e^{-ℓ} e^{-D} Q`, and every `ω` with `S_n(ω) < n z` has
+`ℓ + D < (λ - θ) S_n(ω) - n (ψ(λ) - ψ(θ))`. Differences: decision 17 (the second sequence `Y`, the
+log-likelihood ratio written out); `D ≥ 0`, claimed in the paper's definition of `D_n`, is a
+conjunct.
+
+**`mills_bound`** (`lem:mills`(b)). In the same setting (without `X`),
+`Q ≤ min {1, C_J / (γ √n)}` with `C_J = e/(e-1) (1/√(2π v₋) + 2 · 0.4748 ρ̄ (a₂ - a₁) / v₋^{3/2})`.
+Differences: decision 19.
+
+**`mills_gaussian_zone`** (`lem:mills`(c)). If moreover `ℓ/n < KL(P_{a₁}, P_w)`:
+`Q ≤ C_J √(v₊/(2ℓ))` and `n KL(P_w, P_θ) + (θ - w) v₋ √(2ℓn/v₊) ≤ D`. Differences: decisions 18,
+19.
+
+**`mills_restricted_zone`** (`lem:mills`(d)). If `KL(P_{a₁}, P_w) ≤ ℓ/n`:
+`(θ - w) ℓ / (w - a₁) ≤ D` and `θ - λ = (θ - w) + (w - a₁)`. Differences: decision 18.
+
+**`sum_failures`** (`lem:sum-failures`). For `a₁ ≤ w < θ ≤ a₂`, `ℓ > 0` and `X` i.i.d. of law
+`P_θ`: `KL(P_w, P_θ) ∑_{n ≥ 1} ℙ(glrIndex … n (S_n/n) < w) ≤ A_F e^{-ℓ} ℓ^{-3/2}` in `ℝ≥0∞`, with
+`A_F = C_J [v₊^{5/2}/(2√2 v₋²) + 4√2 v₊/(e² √v₋)]`. Differences: decisions 19, 20.
+
+**`blocks_kl_window`** (`lem:blocks-kl`(i)). For `λ ∈ [a₁, a₂]`, `X` i.i.d. of law `P_λ`, `ℓ > 0`,
+`η > 0` and a real `N ≥ 1`: the probability that some natural `n` with `N ≤ n < (1 + η) N` has
+`ℓ < n R(S_n/n; λ)` is at most `e^{-ℓ/(1+η)}`. Differences: `N` real (decision 17).
+
+**`blocks_kl_horizon`** (`lem:blocks-kl`(ii)). For `T ≥ 3`: the probability that some
+`1 ≤ n ≤ T` has `glrIndex … n (S_n/n) < λ` is at most `min {1, e ((ℓ + 1) log T + 1) e^{-ℓ}}`.
+Differences: the counts start at `1`.
+
+**`normal_kl_passage`** (`lem:normal-kl`(a)). For `θ_a < w` in `[a₁, a₂]`, `ℓ > 0`, `X` i.i.d. of
+law `P_{θ_a}` and `τ` the first `n ≥ 1` with `glrIndex … n (S_n/n) < w` (`⊤` if none):
+`KL(P_{θ_a}, P_w) (E τ - 1) ≤ ℓ + 2 v₊/v₋` in `ℝ≥0∞`. Differences: decision 20.
+
+**`normal_kl_returns`** (`lem:normal-kl`(b)). With `G` the number of `n ≥ 1` with
+`w ≤ glrIndex … n (S_n/n)`: `KL(P_{θ_a}, P_w) E G ≤ ℓ + 6 v₊/v₋` in `ℝ≥0∞`. Differences:
+decision 20.
+
+**`gauss_mixture_martingale`** (`lem:2a-gauss-mixture`). For measurable i.i.d. `𝒩(0, 1)` steps
+`ξ`, `B_n = ∑_{i<n} ξ_i` and `ϱ > 0`, `M_n = √(ϱ/(n+ϱ)) exp(B_n²/(2(n+ϱ)))` is positive, equals
+`1` at `n = 0`, is a martingale for the natural filtration of `B`, and
+`ℙ(∃ n, e^y ≤ M_n) ≤ e^{-y}` for `y ≥ 0`. Differences: decision 17.
+
+**`sum_exp_neg_sqrt`**, **`sum_rpow_exp_neg_sqrt`** (`lem:2a-sums`(a), (b)). For `y > 0`, the
+series `∑_{k ≥ 1} e^{-y√k}` is summable with sum at most `e^{-y}(1 + 2(1+y)/y²)`; for `c > 0` and
+`ζ ∈ [0, 1]`, `∑_{n ≥ 1} n^ζ e^{-c√n}` is summable with sum at most `2/c² + 2Γ(2ζ+2)/c^{2ζ+2}`.
+Differences: decision 20.
+
+**`sum_unimodal_le_integral`** (`lem:2a-sums`(c)). For `φ` non-negative, integrable and bounded
+above on `(0, ∞)`, monotone on `(0, x*]` and antitone on `[x*, ∞) ∩ (0, ∞)` (`x*` real), and
+`x : ℕ → ℝ` with
+`0 < x 0` and gaps at least `h > 0`: `∑_j φ(x_j)` is summable and
+`h ∑_j φ(x_j) ≤ ∫_{(0,∞)} φ + 2h sup_{(0,∞)} φ`. Differences: `φ` bounded above on `(0, ∞)` is
+assumed (it follows from the other hypotheses when `x* > 0`; when `φ` is unbounded the paper's
+right-hand side is `+∞` and its claim void, while Lean's `⨆` has a junk value); an infinite sequence (a finite one is continued with the gap
+`h`, which adds non-negative terms).
 
 ## Open problems
 
