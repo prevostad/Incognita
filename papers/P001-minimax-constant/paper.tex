@@ -75,7 +75,9 @@
   (2026-11-14), which named the owner as its author; the text and the mathematics are unchanged. Version~3 (2026-12-04) states the
   two-armed bounds that rest on floating-point computations as numerical evidence (remarks) rather than as propositions. Version~4
   (2026-12-09) adds the time $4S$ to the grid of the batched test-then-commit policy, so that its convergence lemma holds for every clock limit $S$. Version~5
-  (2026-12-16) gives a more elementary proof of the density of discrete policies (Lemma~\ref{lem:g-step}), through the new Lemmas~\ref{lem:g-time} and~\ref{lem:g-restart}; no existing statement changes.}}
+  (2026-12-16) gives a more elementary proof of the density of discrete policies (Lemma~\ref{lem:g-step}), through the new Lemmas~\ref{lem:g-time} and~\ref{lem:g-restart}; no existing statement changes. Version~6
+  (2026-12-19) completes a step of the proof of Lemma~\ref{lem:g-dense}: the approximating batched policies no longer read the observation at time~$0$; no
+  statement changes.}}
 \date{2026-11-14}
 
 \begin{document}
@@ -1528,10 +1530,13 @@ the same proportions in cell $i$ if the input of $\pi$ lies in $C_i$. Hence the 
 $\sum_i\mu_i(E_i\setminus C_i)\le\eta$, and $|\E_{\gQp\pi}\varphi-\E_{\gQp{\tilde\pi}}\varphi|\le2\|\varphi\|_\infty\eta$ for every bounded measurable $\varphi$.
 
 Step 2: \emph{refinement.} Let $\tilde\pi\in\gDc$ have continuous maps $\tilde F_i$ on the grid $(t_i)$. For $n\ge1$ let $G_n:=\{t_i\}_{i\le m}\cup\{j/n\}_{j\le n}$, a grid of
-mesh at most $1/n$. For a path $x$ let $\iota^i_nx\in C([0,t_i],\R^K)$ be the linear interpolation of the values $x(s)$, $s\in G_n\cap[0,t_i]$. Let $\pi_n$ be the batched
+mesh at most $1/n$. For a path $x$ let $\iota^i_nx\in C([0,t_i],\R^K)$ be the linear interpolation of the value $0$ at time $0$ and of the values $x(s)$,
+$s\in G_n\cap(0,t_i]$ (the value $x(0)$ is not read: a batched policy does not observe it). Let $\pi_n$ be the batched
 policy on the grid $G_n$ which, on every cell of $G_n$ contained in $[t_i,t_{i+1}]$, plays the proportions $\tilde F_i(U,\iota^i_nX)$. These proportions are continuous
-functions of $U$ and of the values $X(s)$, $s\in G_n$, $s\le t_i$, which are known at the start of the cell; so $\pi_n\in\gBc$ has continuous rules. Run $\tilde\pi$ and $\pi_n$
-on the same $(U,Y)$, with paths $(\tilde X,\tilde\tau)$ and $(X^n,\tau^n)$. We show by induction on $i$ that, for every $\omega$,
+functions of $U$ and of the values $X(s)$, $s\in G_n\cap(0,t_i]$, which are among the values of $X$ at the points of $G_n$ in $(0,r]$, where $r\ge t_i$ is
+the start of the cell (for $i=0$, of $U$ alone); so $\pi_n\in\gBc$ has continuous rules (Definition~\ref{def:g-pol}(b),~(c)). Run $\tilde\pi$ and $\pi_n$
+on the same $(U,Y)$, with paths $(\tilde X,\tilde\tau)$ and $(X^n,\tau^n)$, and let $\omega$ be such that $Y(0)=0$. Then $X^n(0)=\tilde X(0)=Y(0)=0$, so
+$\iota^i_nx$ interpolates the values of $x$ on $G_n\cap[0,t_i]$ for $x\in\{X^n,\tilde X\}$. We show by induction on $i$ that
 $\|X^n-\tilde X\|_{[0,t_i]}+\|\tau^n-\tilde\tau\|_{[0,t_i]}\to0$. This holds for $i=0$. If it holds for $i$, then
 \begin{align*}
 \|\iota^i_nX^n-\tilde X\|_{[0,t_i]}&\le\|\iota^i_nX^n-\iota^i_n\tilde X\|_{[0,t_i]}+\|\iota^i_n\tilde X-\tilde X\|_{[0,t_i]} &&\text{(triangle inequality)}\\
@@ -1539,8 +1544,9 @@ $\|X^n-\tilde X\|_{[0,t_i]}+\|\tau^n-\tilde\tau\|_{[0,t_i]}\to0$. This holds for
 \end{align*}
 where $\varpi_{\tilde X}$ is the modulus of continuity of $\tilde X$ on $[0,1]$, and the second term bounds the interpolation error on a grid of mesh at most $1/n$. By continuity of $\tilde F_i$, the proportions $p^n_i:=\tilde F_i(U,\iota^i_nX^n)$ tend to
 $\tilde p_i:=\tilde F_i(U,\tilde X|_{[0,t_i]})$. So $\tau^n\to\tilde\tau$ uniformly on $[0,t_{i+1}]$, and $X^n_k=Y_k\circ\tau^n_k\to Y_k\circ\tilde\tau_k=\tilde X_k$ uniformly
-on $[0,t_{i+1}]$ ($Y_k$ is uniformly continuous on $[0,1]$). At $i=m$, $(X^n,\tau^n)\to(\tilde X,\tilde\tau)$ in $\Om$ for every $\omega$, so
-$\gQp{\pi_n}\to\gQp{\tilde\pi}$ weakly.
+on $[0,t_{i+1}]$ ($Y_k$ is uniformly continuous on $[0,1]$). At $i=m$, $(X^n,\tau^n)\to(\tilde X,\tilde\tau)$ in $\Om$ for every $\omega$ with $Y(0)=0$. Under
+$\gPh_0$, each $Y_k$ is a standard Brownian motion, so $Y(0)=0$ almost surely and the convergence holds almost surely. For every bounded continuous
+$\varphi$ on $\Om$, dominated convergence gives $\E\varphi(X^n,\tau^n)\to\E\varphi(\tilde X,\tilde\tau)$, that is, $\gQp{\pi_n}\to\gQp{\tilde\pi}$ weakly.
 
 Step 3: \emph{diagonal argument.} Let $d$ be the bounded-Lipschitz metric on $\mathcal P(\Om)$, which metrizes the weak topology; by Step~1, $d(\gQp\pi,\gQp{\tilde\pi})\le2\eta$.
 By Lemma~\ref{lem:g-step} there are $\pi_n\in\gDc$ with $d(\gQp{\pi_n},Q)\le1/n$. Step~1 with $\eta=1/n$ gives $\tilde\pi_n$ with continuous maps and

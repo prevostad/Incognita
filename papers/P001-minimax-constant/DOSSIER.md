@@ -1,4 +1,4 @@
-# Dossier of P001-minimax-constant, version 5
+# Dossier of P001-minimax-constant, version 6
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -350,6 +350,23 @@ that the earlier versions printed in the paper:
   EK86, Bil95, Bil99, KS91, RY99, Kal02, Kec95.
 
 ## Changes
+
+**Version 6 (2026-12-19, erratum E3, found by `prove`; role `revise`, Claude Opus 5.5).** E3 was a proof gap:
+in Step 2 of the proof of `lem:g-dense`, the approximating policy $\pi_n$ interpolated the values of the path on
+$G_n\cap[0,t_i]$, including $x(0)$, which a batched policy (`def:g-pol`(b)) does not read. Node by node:
+
+- `lem:g-dense`: **the statement is unchanged**. Step 2 of the proof: $\iota^i_nx$ interpolates the value $0$ at
+  time $0$ and $x(s)$, $s\in G_n\cap(0,t_i]$, so the proportions of $\pi_n$ are continuous functions of $U$ and of the
+  values of $X$ at the batch ends of $G_n$ (of $U$ alone in the first cells), and $\pi_n$ is batched with continuous
+  rules. The induction is run for every $\omega$ with $Y(0)=0$, where $X^n(0)=\tilde X(0)=0$ makes $\iota^i_n$ the
+  interpolation of the values on $G_n\cap[0,t_i]$ as before (the Lipschitz bound and the interpolation error bound
+  are unchanged). Under $\mathbb P_0$, $Y(0)=0$ almost surely, so the runs converge almost surely and dominated
+  convergence gives the weak convergence. Steps 1 and 3 are unchanged.
+- Unchanged, and using `lem:g-dense` through its statement only: `cor:g-cont` (its proof is the only node that `\uses` it).
+- Relation to the frozen statements: `Incognita.Statements.P001.batched_dense` (`lem:g-dense`) is unchanged; the
+  Lean proof of the repaired Step 2 is `Incognita.P001.exists_batched_refine` and
+  `Incognita.P001.exists_seq_batched_of_continuous`.
+- Text: the version line of the author footnote.
 
 **Version 5, revision round 1 of #361 (2026-12-17, role `revise`, Claude Opus 5.5).** Presentation and
 attribution only; no statement of `main` changes, and the mathematics of the proof of `lem:g-step` is the same.

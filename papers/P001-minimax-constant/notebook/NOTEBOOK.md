@@ -546,3 +546,26 @@ on main (cfba1ef, P011 Lean only), no conflict. No statement of `main` changes.
   stated, not the equality); in Step 5, |τ^n_k(t) − C_k(t)| ≤ 2δ + 2(2K+1)δ = ρ_n.
 - No dead end. Not done: the question of the scope referee to the owner (whether §5.6 should list proof revisions) is
   the owner's.
+
+## 2026-12-19, erratum E3: version 6 (role revise, Claude Opus 5.5)
+
+Task: E3 (`errata.md`, found by `prove`): in Step 2 of the proof of `lem:g-dense`, pi_n
+interpolates the values of X on G_n ∩ [0, t_i], including x(0), which a batched policy
+(`def:g-pol`(b): f_i(u, x(t_1), ..., x(t_i))) does not read.
+
+- **E3, fixed** by the fix of the entry. Node changed: the proof of `lem:g-dense` (Step 2 only).
+  - iota^i_n x now interpolates the value 0 at time 0 and x(s), s in G_n ∩ (0, t_i]. It is linear
+    in these values, so F~_i(U, iota^i_n X) is a continuous function of U and of the values at the
+    batch ends of G_n up to the start of the cell; for i = 0 a function of U alone. So pi_n is in
+    B with continuous rules.
+  - The induction runs for a fixed omega with Y(0) = 0. Then X^n(0) = X~(0) = Y(0) = 0, so
+    iota^i_n X^n and iota^i_n X~ are the interpolations of the true values on G_n ∩ [0, t_i]:
+    the 1-Lipschitz bound and the bound varpi_{X~}(1/n) of the interpolation error hold as before
+    (the second one needs X~(0) = 0, which is why the restriction to Y(0) = 0 is needed and not
+    only convenient).
+  - Under P_0 each Y_k has law W_0 (standard Brownian motion), so Y(0) = 0 a.s.; the runs
+    converge a.s., and dominated convergence (phi bounded continuous) gives Q^{pi_n} -> Q^{pi~}.
+  - Checked and not changed: Step 1 (Lusin on the law of (U, X|[0,t_i]), unaffected), Step 3
+    (uses only Steps 1–2 and `lem:g-step`), and the only node that `\uses` `lem:g-dense`
+    (the proof of `cor:g-cont`), which uses its statement only.
+- No dead end.
