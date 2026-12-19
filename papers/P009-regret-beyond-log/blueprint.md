@@ -7,7 +7,10 @@ The definitions of the model and of the classes are in
 `Incognita/StochasticBandits/SecondOrderIndices.lean`. The frozen statements of `thm:main`, `thm:ma3`
 and of Section 5 (`prop:fixed`, `thm:sc`, `thm:price`, with `prop:sc-empty` and `lem:continuity`)
 and the tools of the known-horizon upper bounds (Appendix `sec:pf-hk`: `lem:glr-index`, `lem:mills`,
-`lem:sum-failures`, `lem:blocks-kl`, `lem:normal-kl`, `lem:2a-gauss-mixture`, `lem:2a-sums`) are in
+`lem:sum-failures`, `lem:blocks-kl`, `lem:normal-kl`, `lem:2a-gauss-mixture`, `lem:2a-sums`), the
+lemmas on the likelihood ratio of Appendix `sec:pf-mixture` (`lem:mixture`, `lem:maximal`,
+`cor:maximal`, `lem:robbins`), the crossing bounds of Section `sec:pf-anytime` (`lem:crossing`,
+`lem:3-pstar`) and the Gaussian tools of `MA-3` (`lem:2b-gauss`, `lem:blocks`, `lem:ma3-blocks`) are in
 `Statements/P009/`, their witnesses in `Incognita/P009/Witnesses.lean`; the other results
 come in the next statements pull requests (Size rule of `formalize-statements`), and their rows say
 "(next statements pull request)" until then.
@@ -34,10 +37,10 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | thm:price | frozen | Incognita.Statements.P009.polyConstClass_eq_empty (part (i)), Incognita.Statements.P009.polyConstClassAnytime_eq_empty (part (ii)), Incognita.Statements.P009.ucbP_price_upper (part (iii)) | proofs: the same names under `Incognita.P009`; decision 15 |
 | lem:stack-U | frozen | (next statements pull request) | |
 | lem:stopping | frozen | (next statements pull request) | |
-| lem:mixture | frozen | (next statements pull request) | |
-| lem:maximal | frozen | (next statements pull request) | |
-| cor:maximal | frozen | (next statements pull request) | |
-| lem:robbins | frozen | (next statements pull request) | |
+| lem:mixture | frozen | Incognita.Statements.P009.mixture_lower (i), Incognita.Statements.P009.mixture_lower_localized (ii), Incognita.Statements.P009.mixture_constants_gaussian (last sentence) | proofs: the same names under `Incognita.P009`; decisions 1, 19, 20, 23 |
+| lem:maximal | frozen | Incognita.Statements.P009.glr_window_maximal | proof: the same name under `Incognita.P009`; decision 22 |
+| cor:maximal | frozen | Incognita.Statements.P009.glr_window_expected_max | proof: the same name under `Incognita.P009`; decisions 20, 22 |
+| lem:robbins | frozen | Incognita.Statements.P009.robbins_mixture (i), Incognita.Statements.P009.robbins_expected_excess (ii) | proofs: the same names under `Incognita.P009`; decisions 19, 20, 22 |
 | thm:lower | frozen | (next statements pull request) | |
 | lem:explosion | frozen | (next statements pull request) | |
 | lem:ghosts | frozen | (next statements pull request) | |
@@ -55,12 +58,12 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | lem:2a-sums | frozen | Incognita.Statements.P009.sum_exp_neg_sqrt (a), Incognita.Statements.P009.sum_rpow_exp_neg_sqrt (b), Incognita.Statements.P009.sum_unimodal_le_integral (c) | proofs: the same names under `Incognita.P009`; decision 20 |
 | thm:anytime-upper | frozen | (next statements pull request) | |
 | lem:decomposition | frozen | (next statements pull request) | |
-| lem:crossing | frozen | (next statements pull request) | |
+| lem:crossing | frozen | Incognita.Statements.P009.crossing_drift (i), Incognita.Statements.P009.crossing_sqrt (ii), Incognita.Statements.P009.psi2_neg_le (iii), Incognita.Statements.P009.sum_normal_tail (iv) | proofs: the same names under `Incognita.P009`, from the lemmas of `Incognita/P009/Crossing.lean` and `CrossingTail.lean` below; decision 21 |
 | lem:crossing | proved | Incognita.P009.measureReal_exists_crossing_le | (i), in `Incognita/P009/Crossing.lean`: the walk is `S_n = ∑_{i < n} X_i` with `X_i` independent of law `𝒩(0, 1)`; for every `n ≥ 1` (no bound `m`, as the paper notes) and every `b` (the paper's `b > 0` is not used); the middle term `∑_{n ≥ 1} Φ̄(b + γ √n)` is `measureReal_exists_crossing_le_tsum`. The sum-integral comparison is replaced by a pointwise count, `#{n ≥ 1 : c √n < Y} ≤ Y₊² / c²` (`tsum_measure_mul_sqrt_lt_le` in `Incognita/P009/CrossingTail.lean`) |
 | lem:crossing | proved | Incognita.P009.measureReal_exists_le_neg_mul_sqrt_le_iInf | (ii), for `b ≥ 0`, with `p*(b, m)` written as the infimum over `η ∈ (0, ∞)`; the bound at a fixed `η` is `measureReal_exists_le_neg_mul_sqrt_le`, Lévy's inequality `measureReal_exists_le_le_two_mul` (first crossing time, symmetry of `S_N - S_n`). These two lemmas also assume the steps measurable (`Measurable (X i)`), which the paper's random walk is |
 | lem:crossing | proved | Incognita.P009.integral_max_sub_sq_le | (iii), `Ψ₂(-b) = ∫ max (z - b) 0 ^ 2 ∂𝒩(0, 1)`, in `Incognita/P009/CrossingTail.lean`: the paper's closed form of `Ψ₂(-b)` and Mills' bound are merged into one comparison with the derivative of `-φ(z) ((1 + b²)(1/z - 1/z³ + 3/z⁵) + z - 2b)` (`hasDerivAt_millsAntideriv`) |
 | lem:crossing | proved | Incognita.P009.tsum_cdf_sub_mul_sqrt_le_sq_add_one | (iv), `Φ̄(√s Δ - b)` written `cdf (gaussianReal 0 1) (b - Δ √s)`, for every `b`; with the summability of the series |
-| lem:3-pstar | frozen | (next statements pull request) | |
+| lem:3-pstar | frozen | Incognita.Statements.P009.pstar_bound | proof: the same name under `Incognita.P009`, from `Incognita.P009.pstar_le` below; decision 21 |
 | lem:3-pstar | proved | Incognita.P009.pstar_le | in `Incognita/P009/Crossing.lean`: `√e` is `exp (1 / 2)`; the entry `1` is the value at `η = m` (one block) instead of the limit `η → ∞`; the tail factor is `cdf_neg_div_sqrt_le` |
 | prop:ucba | frozen | (next statements pull request) | |
 | lem:monotone | frozen | (next statements pull request) | |
@@ -71,11 +74,11 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | lem:normal-raised | frozen | (next statements pull request) | |
 | lem:normal-raised-kl | frozen | (next statements pull request) | |
 | lem:raised-crossing-kl | frozen | (next statements pull request) | |
-| lem:2b-gauss | frozen | (next statements pull request) | |
+| lem:2b-gauss | frozen | Incognita.Statements.P009.gauss_tail_shift (a), Incognita.Statements.P009.gauss_tail_sums (b), Incognita.Statements.P009.pstar_bound_sharp (c) | proofs: the same names under `Incognita.P009`, from the lemmas of `Incognita/P009/GaussianTails.lean` below; the first claim of (b) is also `lem:2a-sums`(a) (`sum_exp_neg_sqrt`); decision 21 |
 | lem:2b-gauss | proved | Incognita.P009.cdf_neg_add_le (a), Incognita.P009.tsum_exp_neg_mul_sqrt_le and Incognita.P009.mul_tsum_cdf_neg_add_mul_sqrt_le (b), Incognita.P009.pstar_le_two_mul_sqrt_two_mul_exp (c) | in `Incognita/P009/GaussianTails.lean`: `∑_{k ≥ 1}` is `∑' k : ℕ` at `k + 1`; in (b) `χ(bx)` is written out and `T ≥ 0` (the paper's `T ≥ 1` is not used); the sum is compared with `∫_1^{1+M}` by Mathlib's `AntitoneOn.sum_le_integral`; in (c) `√(2e)` is `√(2 * exp 1)`; `tsum_exp_neg_mul_sqrt_le` is also `lem:2a-sums`(a), the same inequality |
 | lem:ma3-normal | frozen | (next statements pull request) | |
-| lem:blocks | frozen | (next statements pull request) | |
-| lem:ma3-blocks | frozen | (next statements pull request) | |
+| lem:blocks | frozen | Incognita.Statements.P009.concave_boundary_crossing | proof: the same name under `Incognita.P009`; decision 21 |
+| lem:ma3-blocks | frozen | Incognita.Statements.P009.gaussian_index_blocks | proof: the same name under `Incognita.P009`; decision 21 |
 | lem:ma3-tail | frozen | (next statements pull request) | |
 | lem:2b-decomp | frozen | (next statements pull request) | |
 | prop:sc-empty | frozen | Incognita.Statements.P009.scClass_empty_gaussian (first sentence), Incognita.Statements.P009.scClass_empty_gaussian_class ("in particular") | proofs: the same names under `Incognita.P009` |
@@ -261,6 +264,32 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
     paper is the inequality in `ℝ≥0∞` with `ENNReal.ofReal I` and `ENNReal.ofReal b`, which also
     asserts the finiteness of the expectation (`I > 0`). The real series of `lem:2a-sums` are
     `tsum`s stated with their summability (a `tsum` of a series that is not summable is `0`).
+
+21. **Gaussian random walks and tails (Sections `sec:pf-anytime`, `MA-3`).** "A random walk
+    with `𝒩(0, 1)` steps" and "the sum of `s` i.i.d. variables of law `𝒩(0, 1)`" are, as in
+    decision 17, a sequence `ξ : ℕ → Ω → ℝ` on a probability space `(Ω, ℙ)` with
+    `HasLaw (ξ i) (gaussianReal 0 1) ℙ` and `iIndepFun ξ ℙ`, and `S_n = ∑_{i < n} ξ i` (the paper's
+    times `n ≥ 1`; measurable steps where a proof needs a filtration, `crossing_sqrt`). `Φ̄(x)` is
+    `cdf (gaussianReal 0 1) (-x)`, `φ` is `gaussianPDFReal 0 1`, and
+    `Ψ₂(-b) = E[(Z - b)₊²]` is `∫ z, max (z - b) 0 ^ 2 ∂gaussianReal 0 1`. The crossing bound
+    `p*(b, m)` of `s:3-pstar` is written out (no new definition): the indexed infimum over the
+    subtype `Ioi 0` of `2 (⌊log m / log (1 + η)⌋₊ + 1) Φ̄(b / √(1 + η))`, `m` natural. Probabilities
+    are measures in `ℝ≥0∞` and series of reals are stated with their summability (decision 20).
+22. **The windowed likelihood ratio (Appendix `sec:pf-mixture`).** `Λ_x(λ'; λ)` (`eq:1a-f`) is
+    written out, and `𝒢_n(λ)` is the indexed supremum over the subtype `[w₋, w₊]` of
+    `n Λ_{x̄_n}(t; λ)`, `x̄_n = S_n / n` (`= 0` at `n = 0`, the paper's `𝒢_0 = 0`); the samples are
+    as in decision 17. The log-likelihood ratio `log dP_η/dP_λ|_{𝓕_n}` is written out by
+    (`eq:1a-lr`). The subscript-minus names `w₋, w₊, v₋, v₊` are `wm, wp, vm, vp` in Lean (`₋` is
+    not an identifier character). The martingale `(M_n)_{n ≥ 1}` of `lem:robbins`(i) is
+    `k ↦ M_{k+1}` for the natural filtration of `k ↦ S_{k+1}`.
+23. **The setting of the mixture lemma.** Under `ℙ_λ` the samples are i.i.d. of law `P_λ`, `U` is
+    independent of them and its law does not depend on `λ`: a measurable space `Ω` with a
+    probability measure `ℙ t` for each `t ∈ W` (the parameters the lemma uses), measurable
+    `X : ℕ → Ω → ℝ` and `U : Ω → 𝒰` with `HasLaw (X i) P_t (ℙ t)`, `iIndepFun X (ℙ t)`,
+    `IndepFun U X (ℙ t)` and `(ℙ t).map U = (ℙ ϑ).map U`. The stopping time `τ : Ω → ℕ∞` of
+    `𝓕_n = σ(U, X_1, …, X_n)` is Mathlib's `IsStoppingTime` unfolded: `{τ ≤ n}` is measurable for
+    the σ-algebra induced by `(U, X_1, …, X_n)`. (`eq:H`) is an inequality in `ℝ≥0∞` with the lower
+    Lebesgue integral of `τ` (decision 20), and `{τ ≤ n*}` is `{(τ : ℝ≥0∞) ≤ ENNReal.ofReal n*}`.
 
 ## Back-translations
 
@@ -503,6 +532,81 @@ above on `(0, ∞)`, monotone on `(0, x*]` and antitone on `[x*, ∞) ∩ (0, �
 assumed (it follows from the other hypotheses when `x* > 0`; when `φ` is unbounded the paper's
 right-hand side is `+∞` and its claim void, while Lean's `⨆` has a junk value); an infinite sequence (a finite one is continued with the gap
 `h`, which adds non-negative terms).
+
+**`mixture_lower`** (`lem:mixture`(i)). For the family `𝔪`, `ϑ ∈ Θ`, `0 < u₀ < u₁`,
+`ε ∈ (0, 1]`, `ℓ̄ > 0`, `δ ∈ [0, u₀/ℓ̄]`, `W = [ϑ - (1+ε)u₁, ϑ + δ] ⊆ Θ`, `0 < v₋ ≤ ψ'' ≤ v₊` on
+`W`, `n* = 4ℓ̄²/(v₋u₀²) ≥ 1`, measures `ℙ t` (`t ∈ W`) under which `X` is i.i.d. of law `P_t` and
+independent of `U`, whose law does not depend on `t`, and a stopping time `τ` of `σ(U, X_1..X_n)`
+with `KL(P_{ϑ-u}, P_ϑ) E_{ϑ-u}[τ] ≤ ℓ̄` for `u ∈ [u₀, u₁]`: if `ℓ̄ ≥ 1/q_ε` and
+`log(u₁/u₀)√ℓ̄ ≤ e^{q_ε ℓ̄/2}`, then `ℙ(ϑ+δ)(τ ≤ n*) ≥ (c_E(r)/ϖ(n*)) log(u₁/u₀)√ℓ̄ e^{-ℓ̄}`, all
+constants written out. Differences: decision 23; the conditions of (i) are premises of the
+conclusion.
+
+**`mixture_lower_localized`** (`lem:mixture`(ii)). The same setting with `ε = 1`
+(`W = [ϑ - 2u₁, ϑ + δ]`): if `ℓ̄ ≥ max {24r, 20}`, `log(u₁/u₀)√ℓ̄ ≤ e^{ℓ̄/(8r)}` and
+`2J(n*) ≤ e^{ℓ̄/(64r)}`, then `ℙ(ϑ+δ)(τ ≤ n*) ≥ c'_E(r) e^{-1.1ε_A - ε_B log ℓ̄} log(u₁/u₀)√ℓ̄
+e^{-ℓ̄}`. Differences: decision 23.
+
+**`mixture_constants_gaussian`** (`lem:mixture`, last sentence). `c_E(1) ≥ 2.5·10⁻⁵` and
+`c'_E(1) ≥ 4.0·10⁻⁹`, the constants written out at `r = 1`. Differences: "`r = 1` for the Gaussian
+family" is not stated (it is `ψ'' = 1`).
+
+**`glr_window_maximal`** (`lem:maximal`). For `w₋ ≤ λ ≤ w₊` in `Θ`, `X` i.i.d. of law `P_λ`,
+`N ≥ 1` and `y > 0`: the probability that some `n ∈ [N, 2N)` has `y ≤ 𝒢_n(λ)` is at most
+`2e^{-y/2}`. Differences: decision 22.
+
+**`glr_window_expected_max`** (`cor:maximal`). In the same setting, for real `n̄ ≥ 1`, the lower
+integral of `max_{n ≤ n̄} 𝒢_n(λ)` is at most `2 log(2J(n̄)) + 2`, and
+`exp(2(2 log(2J(n̄)) + 2)) = 16e⁴J(n̄)⁴`. Differences: decisions 20, 22.
+
+**`robbins_mixture`** (`lem:robbins`(i)). For `[w₋, w₊] ⊆ Θ` with `w₋ < w₊`, `0 < v₋ ≤ ψ'' ≤ v₊`
+on it, `λ` in it, measurable `X` i.i.d. of law `P_λ` and `n₁ > 0`: with
+`M_n = ∫_{w₋}^{w₊} exp(n Λ_{x̄_n}(η; λ)) φ_{σ₁}(η - λ) dη`, `M_n > 0` and `E M_n ≤ 1` for `n ≥ 1`,
+`(M_{k+1})_k` is a martingale for the natural filtration of `(S_{k+1})_k`, and for `n ≥ 1`, if
+`Λ_{x̄_n}(·; λ)` has a maximiser over `[w₋, w₊]` in `(w₋, w₊)`, then
+`M_n ≥ p₁ (1 + rn/n₁)^{-1/2} exp(𝒢_n(λ)(1 - n₁/n))`. Differences: decision 22; the paper's
+"the maximiser lies in `(w₋, w₊)`" is the existence of an interior maximiser (it is unique).
+
+**`robbins_expected_excess`** (`lem:robbins`(ii)). In the same setting, for `n₀ > 0` with
+`n₀ ≥ 8/(v₋(w₊ - w₋)²)`, the lower integral of `sup_{n ≥ n₀} (𝒢_n(λ) - ½ log(n/n₀))₊` is at most
+`6.16 + log(1 + 2r)`. Differences: decisions 20, 22.
+
+**`crossing_drift`** (`lem:crossing`(i)). For i.i.d. `𝒩(0, 1)` steps, `b, γ > 0` and `m ≥ 1`: the
+series `∑_{n ≥ 1} Φ̄(b + γ√n)` is summable, `ℙ(∃ n ∈ [1, m], S_n ≤ -γn - b√n)` is at most its sum,
+and its sum is at most `Ψ₂(-b)/γ²`. Differences: decision 21.
+
+**`crossing_sqrt`** (`lem:crossing`(ii)). For measurable i.i.d. `𝒩(0, 1)` steps, `b > 0` and
+`m ≥ 1`: `ℙ(∃ n ∈ [1, m], S_n ≤ -b√n) ≤ p*(b, m)`. Differences: decision 21.
+
+**`psi2_neg_le`** (`lem:crossing`(iii)). For `b > 0`, `Ψ₂(-b) ≤ φ(b)(2/b³ + 3/b⁵)`. Differences:
+decision 21.
+
+**`sum_normal_tail`** (`lem:crossing`(iv)). For `b, Δ > 0`, `∑_{s ≥ 1} Φ̄(√s Δ - b)` is summable
+with sum at most `(b² + 1)/Δ²`. Differences: decision 21.
+
+**`pstar_bound`** (`lem:3-pstar`). For `b ≥ 1` and natural `m ≥ 1`,
+`p*(b, m) ≤ min {1, 4e^{1/2}((b² + 1) log m + 1) φ(b)/b}`. Differences: decision 21.
+
+**`gauss_tail_shift`** (`lem:2b-gauss`(a)). For `b > 0` and `u ≥ 0`,
+`Φ̄(b + u) ≤ (φ(b)/b) e^{-bu}`. Differences: decision 21.
+
+**`gauss_tail_sums`** (`lem:2b-gauss`(b)). For `b > 0`: for every `ξ > 0`, `∑_{k ≥ 1} e^{-ξ√k}` is
+summable with sum at most `e^{-ξ}(1 + 2(1+ξ)/ξ²)`; for every `x > 0` and natural `T ≥ 1`,
+`∑_{k ≥ 1} Φ̄(b + x√k)` is summable and `Tx² ∑ ≤ (2Tφ(b)/b³) χ(bx)`, `χ` written out.
+Differences: decision 21; `T` natural (the horizon).
+
+**`pstar_bound_sharp`** (`lem:2b-gauss`(c)). For `b ≥ 1` and natural `m ≥ 1`,
+`p*(b, m) ≤ 2√(2e)((b² + 1) log m + 1) φ(b)/b`. Differences: decision 21.
+
+**`concave_boundary_crossing`** (`lem:blocks`). For `κ_M > 0`, natural `K ≥ 2`, `c_M ≥ 0`,
+natural `T ≥ 3`, `ℓ > c_M`, i.i.d. `𝒩(0, 1)` variables and `x > 0`: with `Λ̃`, `B` and `s_p` written
+out, `Tx² ℙ(∃ s ∈ ℕ, s > s_p, S'_s ≤ -B(s) - xs) ≤ 62κ_M K e^{-c_M}` in `ℝ≥0∞`. Differences:
+decision 21.
+
+**`gaussian_index_blocks`** (`lem:ma3-blocks`). For `X` i.i.d. of law `𝒩(θ₀, 1)`, `x > 0`, `G`
+nonnegative and non-increasing on `[1, ∞)` and real `1 ≤ m ≤ M`: the probability that some natural
+`n ∈ [m, M]` has `S_n/n + √(2G(n)/n) < θ₀ - x` is at most `exp(-(m/M)G(M) - mx²/2)`.
+Differences: decision 21; `G : ℝ → ℝ`, its values below `1` do not enter.
 
 ## Open problems
 

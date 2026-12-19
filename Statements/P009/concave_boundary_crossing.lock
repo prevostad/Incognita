@@ -1,0 +1,5 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P009.concave_boundary_crossing
+sha256 c8f6fcc99914032d9aaa06122184408338accaabea76537f95cb9c1a1d8645f6
+constant theorem Incognita.Statements.P009.concave_boundary_crossing

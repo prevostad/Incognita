@@ -1,0 +1,5 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P009.crossing_sqrt
+sha256 3dfb125f6f4e6a3f5fc5fce8ddc0734f9925e2aa8bce6c3e5f6bafdacf02d22e
+constant theorem Incognita.Statements.P009.crossing_sqrt
