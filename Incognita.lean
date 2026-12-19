@@ -183,6 +183,7 @@ public import Incognita.P001.TransferExpFamily
 public import Incognita.P001.TransferLikelihood
 public import Incognita.P001.TransferPerturbation
 public import Incognita.P001.TransferRegret
+public import Incognita.P001.TransferStack
 public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmBatched
 public import Incognita.P001.TwoArmBoxPrior
