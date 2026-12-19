@@ -1,0 +1,6 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P009.sum_failures
+sha256 77a147be44c04084cdba65eeb132ed2fb6c372716f1433f27d77f3874a450864
+constant def Incognita.StochasticBandits.glrIndex
+constant theorem Incognita.Statements.P009.sum_failures

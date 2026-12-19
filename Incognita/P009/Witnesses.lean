@@ -5,8 +5,10 @@ Authors: Incognita contributors
 -/
 module
 
-public import Incognita.StochasticBandits.SecondOrderIndices
+public import Incognita.P009.GlrIndex
 public import LMLExplore.Bandits.UCB
+public import LMLExplore.InformationTheory.KullbackLeibler.Gaussian
+public import Mathlib.Probability.Independence.InfinitePi
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P009
 
@@ -363,5 +365,270 @@ lemma counts_continuous_satisfiable :
 /-- `Incognita.Statements.P009.counts_lipschitz_gaussian`: its only hypothesis is `K ≥ 2`;
 `Bool`. -/
 lemma counts_lipschitz_gaussian_satisfiable : Nontrivial Bool := inferInstance
+
+/-! ### The tools of Appendix `sec:pf-hk` -/
+
+/-- The divergence of two laws of the Gaussian family: `I(t, w) = (t - w)² / 2`. -/
+lemma toReal_klDiv_expFamily_gaussian (t w : ℝ) :
+    (InformationTheory.klDiv ((gaussianReal 0 1).expFamily id t)
+      ((gaussianReal 0 1).expFamily id w)).toReal = (t - w) ^ 2 / 2 := by
+  rw [LMLExplore.expFamily_gaussianReal, LMLExplore.expFamily_gaussianReal,
+    LMLExplore.klDiv_gaussianReal_gaussianReal_same_var one_ne_zero,
+    ENNReal.toReal_ofReal (by positivity)]
+  simp
+
+/-- An i.i.d. sequence of law `P_θ` of the Gaussian family: the coordinates of the product
+measure (`iIndepFun_infinitePi`, `Measure.infinitePi_map_eval`). -/
+lemma exists_iid_expFamily_gaussian (θ : ℝ) :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) ((gaussianReal 0 1).expFamily id θ) P) ∧ iIndepFun X P := by
+  have : IsProbabilityMeasure ((gaussianReal 0 1).expFamily id θ) := by
+    rw [LMLExplore.expFamily_gaussianReal]
+    infer_instance
+  exact ⟨ℕ → ℝ, inferInstance, Measure.infinitePi fun _ ↦ (gaussianReal 0 1).expFamily id θ,
+    inferInstance, fun i ω ↦ ω i, fun i ↦ measurable_pi_apply i,
+    fun i ↦ ⟨(measurable_pi_apply i).aemeasurable, Measure.infinitePi_map_eval _ i⟩,
+    iIndepFun_infinitePi (X := fun _ x ↦ x) fun _ ↦ measurable_id⟩
+
+/-- On `[0, 1]`, for `w = 1/2`, every level `ℓ > 0` and every `n ≥ 1`, the function `s_n` of
+`lem:glr-index`(iii) has a maximiser `λ* ∈ [0, 1/2)` (`exists_glr_halfLine`), and an i.i.d.
+sequence of law `P_{λ*}` exists. -/
+lemma exists_maximiser_iid_gaussian {ℓ : ℝ} (hℓ : 0 < ℓ) {n : ℕ} (hn : 1 ≤ n) :
+    ∃ lam ∈ Set.Ico (0 : ℝ) (1 / 2), (∀ t ∈ Set.Ico (0 : ℝ) (1 / 2),
+      (cgf id (gaussianReal 0 1) (1 / 2) - cgf id (gaussianReal 0 1) t - ℓ / n) / (1 / 2 - t) ≤
+        (cgf id (gaussianReal 0 1) (1 / 2) - cgf id (gaussianReal 0 1) lam - ℓ / n) /
+          (1 / 2 - lam)) ∧
+      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+        (Y : ℕ → Ω → ℝ),
+        (∀ i, HasLaw (Y i) ((gaussianReal 0 1).expFamily id lam) P) ∧ iIndepFun Y P := by
+  obtain ⟨lam, hlam, z, hmax, hz, -⟩ := exists_glr_halfLine Icc_subset_interior_gaussian hℓ hn
+    (w := 1 / 2) ⟨by norm_num, by norm_num⟩
+  obtain ⟨Ω, mΩ, P, hP, Y, -, hY, hind⟩ := exists_iid_expFamily_gaussian lam
+  exact ⟨lam, hlam, fun t ht ↦ hz ▸ hmax t ht, Ω, mΩ, P, hP, Y, hY, hind⟩
+
+/-- `Incognita.Statements.P009.glr_index_event`: `𝒩(0, 1)` and `[0, 1]` (the conclusion
+quantifies over the mean, the count and the level). -/
+lemma glr_index_event_satisfiable :
+    SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1)) :=
+  gaussian_compact_hyps
+
+/-- `Incognita.Statements.P009.glr_index_compare`: `𝒩(0, 1)`, `[0, 1]` and `λ = 1`. -/
+lemma glr_index_compare_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨gaussian_compact_hyps, by norm_num⟩
+
+/-- `Incognita.Statements.P009.glr_index_halfLine`: `𝒩(0, 1)`, `[0, 1]`, `ℓ = 1`, `n = 1` and
+`w = 1`. -/
+lemma glr_index_halfLine_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (0 : ℝ) < 1 ∧ 1 ≤ 1 ∧ (1 : ℝ) ∈ Set.Ioc (0 : ℝ) 1 :=
+  ⟨gaussian_compact_hyps, one_pos, le_rfl, by norm_num⟩
+
+/-- `Incognita.Statements.P009.mills_identity`: `𝒩(0, 1)`, `[0, 1]`, `w = 1/2`, `θ = 1`, `ℓ = 1`,
+`n = 1`, a maximiser `λ*`, and i.i.d. sequences of laws `P_1` and `P_{λ*}`. -/
+lemma mills_identity_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧ (0 : ℝ) < 1 ∧ 1 ≤ 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) ((gaussianReal 0 1).expFamily id 1) P) ∧ iIndepFun X P) ∧
+    ∃ lam ∈ Set.Ico (0 : ℝ) (1 / 2), (∀ t ∈ Set.Ico (0 : ℝ) (1 / 2),
+      (cgf id (gaussianReal 0 1) (1 / 2) - cgf id (gaussianReal 0 1) t - 1 / (1 : ℕ)) /
+          (1 / 2 - t) ≤
+        (cgf id (gaussianReal 0 1) (1 / 2) - cgf id (gaussianReal 0 1) lam - 1 / (1 : ℕ)) /
+          (1 / 2 - lam)) ∧
+      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+        (Y : ℕ → Ω → ℝ),
+        (∀ i, HasLaw (Y i) ((gaussianReal 0 1).expFamily id lam) P) ∧ iIndepFun Y P :=
+  ⟨gaussian_compact_hyps, by norm_num, by norm_num, le_rfl, one_pos, le_rfl,
+    exists_iid_expFamily_gaussian 1, exists_maximiser_iid_gaussian one_pos le_rfl⟩
+
+/-- `Incognita.Statements.P009.mills_bound`: the instance of `mills_identity_satisfiable` without
+the sequence of law `P_θ`: `𝒩(0, 1)`, `[0, 1]`, `w = 1/2`, `θ = 1`, `ℓ = 1`, `n = 1`, a maximiser
+`λ*`, and an i.i.d. sequence of law `P_{λ*}`. -/
+lemma mills_bound_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧ (0 : ℝ) < 1 ∧ 1 ≤ 1 ∧
+    ∃ lam ∈ Set.Ico (0 : ℝ) (1 / 2), (∀ t ∈ Set.Ico (0 : ℝ) (1 / 2),
+      (cgf id (gaussianReal 0 1) (1 / 2) - cgf id (gaussianReal 0 1) t - 1 / (1 : ℕ)) /
+          (1 / 2 - t) ≤
+        (cgf id (gaussianReal 0 1) (1 / 2) - cgf id (gaussianReal 0 1) lam - 1 / (1 : ℕ)) /
+          (1 / 2 - lam)) ∧
+      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+        (Y : ℕ → Ω → ℝ),
+        (∀ i, HasLaw (Y i) ((gaussianReal 0 1).expFamily id lam) P) ∧ iIndepFun Y P :=
+  ⟨gaussian_compact_hyps, by norm_num, by norm_num, le_rfl, one_pos, le_rfl,
+    exists_maximiser_iid_gaussian one_pos le_rfl⟩
+
+/-- `Incognita.Statements.P009.mills_gaussian_zone`: `𝒩(0, 1)`, `[0, 1]`, `w = 1/2`, `θ = 1`,
+`ℓ = 1/16`, `n = 1`, in the Gaussian zone `ℓ/n = 1/16 < I(0, 1/2) = 1/8`, a maximiser `λ*`, and an
+i.i.d. sequence of law `P_{λ*}`. -/
+lemma mills_gaussian_zone_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧ (0 : ℝ) < 1 / 16 ∧ 1 ≤ 1 ∧
+    (1 / 16 : ℝ) / (1 : ℕ) < (InformationTheory.klDiv ((gaussianReal 0 1).expFamily id 0)
+      ((gaussianReal 0 1).expFamily id (1 / 2))).toReal ∧
+    ∃ lam ∈ Set.Ico (0 : ℝ) (1 / 2), (∀ t ∈ Set.Ico (0 : ℝ) (1 / 2),
+      (cgf id (gaussianReal 0 1) (1 / 2) - cgf id (gaussianReal 0 1) t - 1 / 16 / (1 : ℕ)) /
+          (1 / 2 - t) ≤
+        (cgf id (gaussianReal 0 1) (1 / 2) - cgf id (gaussianReal 0 1) lam - 1 / 16 / (1 : ℕ)) /
+          (1 / 2 - lam)) ∧
+      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+        (Y : ℕ → Ω → ℝ),
+        (∀ i, HasLaw (Y i) ((gaussianReal 0 1).expFamily id lam) P) ∧ iIndepFun Y P :=
+  ⟨gaussian_compact_hyps, by norm_num, by norm_num, le_rfl, by norm_num, le_rfl,
+    by rw [toReal_klDiv_expFamily_gaussian]; norm_num,
+    exists_maximiser_iid_gaussian (by norm_num) le_rfl⟩
+
+/-- `Incognita.Statements.P009.mills_restricted_zone`: `𝒩(0, 1)`, `[0, 1]`, `w = 1/2`, `θ = 1`,
+`ℓ = 1`, `n = 1`, a maximiser `λ*`, in the restricted zone `I(0, 1/2) = 1/8 ≤ ℓ/n = 1`. -/
+lemma mills_restricted_zone_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧ (0 : ℝ) < 1 ∧ 1 ≤ 1 ∧
+    (∃ lam ∈ Set.Ico (0 : ℝ) (1 / 2), (∀ t ∈ Set.Ico (0 : ℝ) (1 / 2),
+      (cgf id (gaussianReal 0 1) (1 / 2) - cgf id (gaussianReal 0 1) t - 1 / (1 : ℕ)) /
+          (1 / 2 - t) ≤
+        (cgf id (gaussianReal 0 1) (1 / 2) - cgf id (gaussianReal 0 1) lam - 1 / (1 : ℕ)) /
+          (1 / 2 - lam))) ∧
+    (InformationTheory.klDiv ((gaussianReal 0 1).expFamily id 0)
+      ((gaussianReal 0 1).expFamily id (1 / 2))).toReal ≤ (1 : ℝ) / (1 : ℕ) := by
+  obtain ⟨lam, hlam, hmax, -⟩ := exists_maximiser_iid_gaussian one_pos (le_refl 1)
+  refine ⟨gaussian_compact_hyps, by norm_num, by norm_num, le_rfl, one_pos, le_rfl,
+    ⟨lam, hlam, hmax⟩, ?_⟩
+  rw [toReal_klDiv_expFamily_gaussian]
+  norm_num
+
+/-- `Incognita.Statements.P009.sum_failures`: `𝒩(0, 1)`, `[0, 1]`, `w = 1/2`, `θ = 1`, `ℓ = 1`,
+and an i.i.d. sequence of law `P_1`. -/
+lemma sum_failures_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (0 : ℝ) ≤ 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧ (0 : ℝ) < 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) ((gaussianReal 0 1).expFamily id 1) P) ∧ iIndepFun X P) :=
+  ⟨gaussian_compact_hyps, by norm_num, by norm_num, le_rfl, one_pos,
+    exists_iid_expFamily_gaussian 1⟩
+
+/-- `Incognita.Statements.P009.blocks_kl_window`: `𝒩(0, 1)`, `[0, 1]`, `λ = 1/2`, `ℓ = 1`, an
+i.i.d. sequence of law `P_{1/2}`, `η = 1` and `N = 1`. -/
+lemma blocks_kl_window_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧ (0 : ℝ) < 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) ((gaussianReal 0 1).expFamily id (1 / 2)) P) ∧ iIndepFun X P) ∧
+    (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 :=
+  ⟨gaussian_compact_hyps, by norm_num, one_pos, exists_iid_expFamily_gaussian (1 / 2), one_pos,
+    le_rfl⟩
+
+/-- `Incognita.Statements.P009.blocks_kl_horizon`: `𝒩(0, 1)`, `[0, 1]`, `λ = 1/2`, `ℓ = 1`, an
+i.i.d. sequence of law `P_{1/2}`, and `T = 3`. -/
+lemma blocks_kl_horizon_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧ (0 : ℝ) < 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) ((gaussianReal 0 1).expFamily id (1 / 2)) P) ∧ iIndepFun X P) ∧
+    3 ≤ 3 :=
+  ⟨gaussian_compact_hyps, by norm_num, one_pos, exists_iid_expFamily_gaussian (1 / 2), le_rfl⟩
+
+/-- `Incognita.Statements.P009.normal_kl_passage`: `𝒩(0, 1)`, `[0, 1]`, `θ_a = 1/2`, `w = 1`,
+`ℓ = 1`, and an i.i.d. sequence of law `P_{1/2}`. -/
+lemma normal_kl_passage_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧ (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧ (1 / 2 : ℝ) < 1 ∧
+    (0 : ℝ) < 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) ((gaussianReal 0 1).expFamily id (1 / 2)) P) ∧ iIndepFun X P) :=
+  ⟨gaussian_compact_hyps, by norm_num, by norm_num, by norm_num, one_pos,
+    exists_iid_expFamily_gaussian (1 / 2)⟩
+
+/-- `Incognita.Statements.P009.normal_kl_returns`: the instance of `normal_kl_passage_satisfiable`
+(the two statements have the same hypotheses). -/
+lemma normal_kl_returns_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧ (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧ (1 / 2 : ℝ) < 1 ∧
+    (0 : ℝ) < 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) ((gaussianReal 0 1).expFamily id (1 / 2)) P) ∧ iIndepFun X P) :=
+  normal_kl_passage_satisfiable
+
+/-- `Incognita.Statements.P009.gauss_mixture_martingale`: the coordinates of the product of
+`𝒩(0, 1)` (the law `P_0` of the Gaussian family), measurable, and `ϱ = 1`. -/
+lemma gauss_mixture_martingale_satisfiable :
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (ξ : ℕ → Ω → ℝ), (∀ i, Measurable (ξ i)) ∧
+        (∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) ∧ iIndepFun ξ P) ∧ (0 : ℝ) < 1 := by
+  refine ⟨?_, one_pos⟩
+  have h := exists_iid_expFamily_gaussian 0
+  simp only [LMLExplore.expFamily_gaussianReal, mul_zero, add_zero] at h
+  exact h
+
+/-- `Incognita.Statements.P009.sum_exp_neg_sqrt`: `y = 1`. -/
+lemma sum_exp_neg_sqrt_satisfiable : (0 : ℝ) < 1 :=
+  one_pos
+
+/-- `Incognita.Statements.P009.sum_rpow_exp_neg_sqrt`: `c = 1` and `ζ = 1`. -/
+lemma sum_rpow_exp_neg_sqrt_satisfiable : (0 : ℝ) < 1 ∧ (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨one_pos, by norm_num⟩
+
+/-- `Incognita.Statements.P009.sum_unimodal_le_integral`: `φ = 1_{(0, 1]}`, bounded by `1`, of mode
+`x* = 1`, and
+`x_j = j + 1`, `h = 1`. -/
+lemma sum_unimodal_le_integral_satisfiable :
+    (∀ x : ℝ, 0 < x → 0 ≤ (Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ)) x) ∧
+    MeasureTheory.IntegrableOn ((Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ))) (Set.Ioi 0) ∧
+    BddAbove ((Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ)) '' Set.Ioi 0) ∧
+    MonotoneOn ((Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ))) (Set.Ioc 0 1) ∧
+    AntitoneOn ((Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ))) (Set.Ici 1 ∩ Set.Ioi 0) ∧
+    (0 : ℝ) < 1 ∧
+    (0 : ℝ) < (fun j : ℕ ↦ (j : ℝ) + 1) 0 ∧
+    ∀ j : ℕ, (fun j : ℕ ↦ (j : ℝ) + 1) j + 1 ≤ (fun j : ℕ ↦ (j : ℝ) + 1) (j + 1) := by
+  refine ⟨fun x _ ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) x, ?_,
+    ⟨1, by rintro _ ⟨y, -, rfl⟩; exact Set.indicator_le_self' (fun _ _ ↦ zero_le_one) y⟩, ?_, ?_,
+    one_pos,
+    by norm_num, fun j ↦ by push_cast; linarith⟩
+  · refine MeasureTheory.Integrable.integrableOn ?_
+    rw [MeasureTheory.integrable_indicator_iff measurableSet_Ioc]
+    exact MeasureTheory.integrableOn_const (C := (1 : ℝ)) (by simp)
+  · intro x hx y hy _
+    simp [Set.indicator_of_mem hx, Set.indicator_of_mem hy]
+  · intro x hx y hy hxy
+    replace hx := hx.1
+    replace hy := hy.1
+    rcases (Set.mem_Ici.mp hx).lt_or_eq with h | h
+    · simp [Set.indicator_of_notMem (show y ∉ Set.Ioc (0 : ℝ) 1 from fun h' ↦ by
+        have := h'.2; linarith [Set.mem_Ici.mp hy]),
+        Set.indicator_of_notMem (show x ∉ Set.Ioc (0 : ℝ) 1 from fun h' ↦ by linarith [h'.2])]
+    · subst h
+      exact Set.indicator_le_self' (fun _ _ ↦ zero_le_one) y |>.trans (by simp)
 
 end Incognita.P009
