@@ -177,9 +177,12 @@ public import Incognita.P001.StepExponential
 public import Incognita.P001.StepRealize
 public import Incognita.P001.StepRestart
 public import Incognita.P001.TimeChange
+public import Incognita.P001.TransferAlloc
 public import Incognita.P001.TransferContinuous
 public import Incognita.P001.TransferExpFamily
+public import Incognita.P001.TransferLikelihood
 public import Incognita.P001.TransferPerturbation
+public import Incognita.P001.TransferRegret
 public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmBatched
 public import Incognita.P001.TwoArmBoxPrior
