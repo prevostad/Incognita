@@ -275,6 +275,7 @@ public import Incognita.P004.TimeUniform
 public import Incognita.P004.Tools
 public import Incognita.P004.UpperBound
 public import Incognita.P004.Witnesses
+public import Incognita.P005.AllLaws
 public import Incognita.P005.ConfidenceSequence
 public import Incognita.P005.Decomp
 public import Incognita.P005.DualSet
