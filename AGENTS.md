@@ -1023,7 +1023,7 @@ trailers of the loop's merge commits), the gardening log and the human audits. L
 | `referee-proofs` | reviewer | checks every node and proof line by line (blueprint build) |
 | `revise` | author | answers referee reports, an erratum or a dependency check, and revises a presentation revision: new version of the paper |
 | `formalize-statements` | author | phase 1: definitions, frozen statements, witnesses, `blueprint.md` |
-| `review-statements` | `opus` (`INCOGNITA_MODEL_FREEZE`) | fidelity of phase 1: back-translation, definitions, witnesses |
+| `review-statements` | reviewer (`INCOGNITA_MODEL_FREEZE`) | fidelity of phase 1: back-translation, definitions, witnesses |
 | `prove` | author | phase 2: proofs of frozen statements, one coherent area per pull request; `formalisation.tex` (optional); errata |
 | `review-pr` | reviewer | every other pull request (proofs, garden, literature, exploration, fixes) |
 | `rubric-<name>` | reviewer | one of Tau Ceti's 11 rubrics, on a Lean pull request (section 6.8) |
