@@ -193,6 +193,9 @@ public import Incognita.P001.TwoArmLipschitzBatched
 public import Incognita.P001.TwoArmReduction
 public import Incognita.P001.TwoArmReductionFixed
 public import Incognita.P001.TwoArmReductionPrior
+public import Incognita.P001.TwoArmRelaxLattice
+public import Incognita.P001.TwoArmRelaxPath
+public import Incognita.P001.TwoArmRelaxation
 public import Incognita.P001.TwoArmRisk
 public import Incognita.P001.TwoArmScheme
 public import Incognita.P001.TwoArmSemiconcave
