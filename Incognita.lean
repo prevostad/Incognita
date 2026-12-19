@@ -140,6 +140,7 @@ public import Incognita.P001.DiscreteIsLimitPolicy
 public import Incognita.P001.DiscreteLikelihood
 public import Incognita.P001.EmbedGaussian
 public import Incognita.P001.ExamplesGaussianBox
+public import Incognita.P001.FourBatched
 public import Incognita.P001.FourInvariant
 public import Incognita.P001.FourLocal
 public import Incognita.P001.FourMinimax
@@ -150,6 +151,7 @@ public import Incognita.P001.IsLimitPolicyIff
 public import Incognita.P001.Likelihood
 public import Incognita.P001.LimitPoliciesClosed
 public import Incognita.P001.LimitPoliciesCompact
+public import Incognita.P001.LocalGaussianBatched
 public import Incognita.P001.RealizeCell
 public import Incognita.P001.RealizeDiscrete
 public import Incognita.P001.RestartFrozen
@@ -179,6 +181,7 @@ public import Incognita.P001.TransferContinuous
 public import Incognita.P001.TransferPerturbation
 public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmBatched
+public import Incognita.P001.TwoArmBoxPrior
 public import Incognita.P001.TwoArmCell
 public import Incognita.P001.TwoArmCertificate
 public import Incognita.P001.TwoArmLipschitz

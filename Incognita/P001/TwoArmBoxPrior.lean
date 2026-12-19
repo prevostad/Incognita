@@ -6,20 +6,11 @@ Authors: Incognita contributors
 module
 
 public import Incognita.StochasticBandits.TwoArmData
-public import Incognita.P001.DiscreteIsLimitPolicy
-public import Incognita.P001.RiskContinuous
+public import Incognita.P001.FourBatched
 
-/-! # P001, `lem:K2-box`: the proper prior is almost carried by boxes (draft)
+/-! # P001, `lem:K2-box`: the proper prior is almost carried by boxes
 
-A draft kept in `Exploration/` until `four_batched` (`prop:four`(b)) is proved: no frozen statement
-uses it yet. When `four_batched` is proved, these lemmas move to `Incognita/P001/` with the proof of
-`twoArm_box_prior`, which is then the term
-`(bayes_twoPointPrior_le_iSup_batchedValueOn hP lam d hd).trans (four_batched P U Y hP).2.ge`.
-`Exploration/P001/FourBatched.lean` proves it under the density of batched policies
-(`twoArm_box_prior_of_dense`), the first claim of the frozen statement `batched_dense`.
-
-The paper's proof of `lem:K2-box` (the frozen statement
-`Incognita.Statements.P001.twoArm_box_prior`) up to its last line, which is `prop:four`(b):
+The proof of the frozen statement `Incognita.Statements.P001.twoArm_box_prior`, as in the paper:
 
 * on the support of `Π_{λ,d}` the gap is `2d`, so the risk of a discrete policy is at most `2d`
   (`risk_le_ofReal_spread`, `spread_le_of_mem_Icc`), and `|m| ≤ M - d` puts `h = (m + v, m - v)`
@@ -29,15 +20,14 @@ The paper's proof of `lem:K2-box` (the frozen statement
 * taking the infimum over the batched policies and letting `M → ∞`,
   `B^♭(Π_{λ,d}) ≤ sup_M V^♭(H_M)` (`bayes_twoPointPrior_le_iSup_batchedValueOn`).
 
-With `V_2 = sup_M V^♭(H_M)`, the second claim of `prop:four`(b) (the frozen statement
-`four_batched`, not proved yet), this gives `twoArm_box_prior`.
+* the last line, `V_2 = sup_M V^♭(H_M)`, is the second claim of `prop:four`(b)
+  (`Incognita.P001.four_batched`).
 
 ## Main statements
 
-* `Incognita.Exploration.P001.lintegral_risk_twoPointPrior_le`, the inequality of the paper's
-  proof.
-* `Incognita.Exploration.P001.bayes_twoPointPrior_le_iSup_batchedValueOn`:
-  `B^♭(Π_{λ,d}) ≤ sup_M V^♭(H_M)`.
+* `Incognita.P001.lintegral_risk_twoPointPrior_le`, the inequality of the paper's proof.
+* `Incognita.P001.bayes_twoPointPrior_le_iSup_batchedValueOn`: `B^♭(Π_{λ,d}) ≤ sup_M V^♭(H_M)`.
+* `Incognita.P001.twoArm_box_prior` [INC-P001, Lemma `lem:K2-box`].
 -/
 
 @[expose] public section
@@ -46,9 +36,9 @@ open MeasureTheory ProbabilityTheory Filter Topology
 
 open scoped ENNReal NNReal unitInterval
 
-namespace Incognita.Exploration.P001
+namespace Incognita.P001
 
-open Incognita.P001 Incognita.StochasticBandits Incognita.StochasticBandits.LimitGame
+open Incognita.StochasticBandits Incognita.StochasticBandits.LimitGame
 
 /-- The risk of a discrete policy is at most the spread `max h - min h` (the time on the arms sums
 to `1`). -/
@@ -195,4 +185,21 @@ lemma bayes_twoPointPrior_le_iSup_batchedValueOn {Ω : Type*} [MeasurableSpace �
   rw [mul_zero, add_zero] at htend
   exact ge_of_tendsto' htend hstep
 
-end Incognita.Exploration.P001
+/-- [INC-P001, Lemma `lem:K2-box`] Let `λ, d > 0`. Then `V_2 ≥ B^♭(Π_{λ,d})`, where `Π_{λ,d}` is the
+law of `h = (m + v, m - v)` when `m ∼ 𝒩(0, 1/λ)` and `v = ±d` with probability `½` each,
+independently, and `B^♭(Π) = inf_{π batched} ∫ r(π, h) Π(dh)`. As in the paper:
+`B^♭(Π_{λ,d}) ≤ sup_M V^♭([-M, M]²)` (`bayes_twoPointPrior_le_iSup_batchedValueOn`) `= V_2`
+(`four_batched`). The hypothesis `0 < λ` is not used (`nolint unusedArguments`: the signature is
+fixed by the frozen statement). -/
+@[nolint unusedArguments]
+theorem twoArm_box_prior
+    {Ω : Type*} [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) (U : Ω → ℝ)
+    (Y : Ω → Fin 2 → ContinuousMap NNReal ℝ)
+    (hP : Incognita.StochasticBandits.LimitGame.IsStrongModel (Fin 2) P U Y)
+    (lam d : ℝ) (_hlam : 0 < lam) (hd : 0 < d) :
+    ⨅ (π : Incognita.StochasticBandits.LimitGame.DiscretePolicy (Fin 2)) (_ : π.IsBatched),
+        ∫⁻ h, π.risk P U Y h ∂Incognita.StochasticBandits.TwoArm.twoPointPrior lam d ≤
+      Incognita.StochasticBandits.LimitGame.value (Fin 2) :=
+  (bayes_twoPointPrior_le_iSup_batchedValueOn hP lam d hd).trans (four_batched P U Y hP).2.ge
+
+end Incognita.P001
