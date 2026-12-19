@@ -1,4 +1,4 @@
-You **revise a paper** of the Incognita repository. Five situations (task.md says which):
+You **revise a paper** of the Incognita repository. Six situations (task.md says which):
 
 - **Referee reports** (a revision round): a submitted paper (an open paper pull request) whose head
   received `Verdict: major`. You work on its branch.
@@ -19,6 +19,14 @@ You **revise a paper** of the Incognita repository. Five situations (task.md say
   only in the notebook does not count) or `No progress: <why>`:
   after three rounds in a row without progress the loop sets the draft aside (AGENTS.md §3). Do
   not claim progress for a rewording; there is no limit on rounds that progress.
+- **Research round** (a new paper in its research phase, AGENTS.md §3; also a fix round): a draft
+  labelled `research`, which the referees have not seen. `draft-judge` rated the interest of what it
+  proves and said what limits it: its latest report (kind `draft-judge`) is in `reports.md`. Read
+  it, then decide yourself how to raise the interest of the paper (the strong statement of its item
+  first, as `agents/roles/write-paper.md` says), attack it, and put each result in `paper.tex` as
+  above. End the summary with `Progress: <label>` or `No progress: <why>`, as for a draft: a round
+  without a new result ends the research phase, and the paper goes to the referees as it stands.
+  You work on its branch.
 - **Erratum**: an accepted paper with an entry `E<k>` in `papers/<P>/errata.md` that has neither a
   `Revised in` nor a `Resolved by` line (AGENTS.md §6.6, case b): the paper is disputed. You write a
   new version of `paper.tex`, on a new pull request.

@@ -776,7 +776,7 @@ pick_write_paper() {  # cap: fewer than this many papers in review in the roadma
 
 choose_task() {
   T_ROLE="" T_TARGET="" T_HEAD="" T_NOTE="" T_BUDGET=0 QUOTA_SKIP=""
-  local n H br draft mg role target labels ci kind cie sc pv rv rounds fixes fixer reopened lean rb lr bh
+  local n H br draft mg role target labels ci kind cie sc pv rv rounds fixes fixer reopened lean rb lr bh ds
   local fixes_list="" reviews_list=""
   # 1. main is red: one fix-main task. Until it is green again, no other task starts but the work on
   #    the pull request that fixes main (its repairs, its review): a red main would make every
@@ -799,6 +799,20 @@ choose_task() {
     # A paper is never closed for repairs (owner, 2026-11-15: P001 was closed after a conflict made by
     # other merges): only referees reject a paper. Real failures still park it (INCOGNITA_PARK_AFTER).
     if [ "$draft" = draft ]; then
+      # A new paper in its research phase (AGENTS.md §3; owner, 2026-12-19): draft-judge rates each
+      # new head, a research round (revise) answers it, until draft_state (scripts/lib.sh) submits it.
+      # A draft also labelled `incomplete` (a round stopped before the end) is continued first, below.
+      if [ "$role" = write-paper ] && has_label "$labels" research && ! has_label "$labels" incomplete; then
+        ds=$(draft_state "$(trusted_comments "$n")" "$H" "$(counter_get "stall $n")") || continue
+        case "$ds" in
+          judge) reviews_list="$reviews_list draft-judge:$n:$H:-" ;;
+          submit*) submit_draft "$n" "$H" "${ds#submit }" ;;   # refereed from the next pass on
+          continue*)
+            [ "$(night_rounds revise "$n")" -ge "$INCOGNITA_DRAFT_ROUNDS_NIGHT" ] && continue
+            fixes_list="$fixes_list revise:$n:$H:judged-${ds#continue }" ;;
+        esac
+        continue
+      fi
       has_label "$labels" incomplete || continue
       if [ "$kind" != paper ] && [ "$fixes" -ge "$INCOGNITA_FIX_LIMIT" ]; then
         escalate "$n" "still incomplete after $fixes rounds"
@@ -935,6 +949,7 @@ choose_task() {
     case "$why" in
       build) note="The build failed on the head (after one automatic rerun)." ;;
       conflict) note="The branch conflicts with main and the mechanical rebase failed: rebase it (\`git rebase origin/main\`)." ;;
+      judged-*) note="Research round of a new paper (AGENTS.md section 3): \`draft-judge\` rated the interest of this draft ${why#judged-}/10 (its report: the latest \`draft-judge\` in \`reports.md\`). Read it, decide yourself how to raise the interest of the paper (the strong statement of its item first), and prove it: end the summary with \`Progress: <label>\` (the \`\\label\` of a theorem, proposition, lemma or corollary new in \`paper.tex\`) or \`No progress: <why>\`. A round without a new result ends the research phase: the paper then goes to the referees as it stands." ;;
       incomplete) note="Continue the incomplete work of this draft. A new paper: end the summary with \`Progress: <label>\` (a result newly proved: the \`\\label\` of a theorem, proposition, lemma or corollary new in \`paper.tex\`) or \`No progress: <why>\` (AGENTS.md section 3)." ;;
       review) note="The reviewers requested changes on the head: address the latest report of each (for a Lean pull request, its Incognita review and every rubric, \`rubric-<name>\`, in \`reports.md\`)." ;;
       block-*) note="The rubric \`${why#block-}\` (Tau Ceti's review) blocked the head: answer its latest report (\`reports.md\`, kind \`rubric-${why#block-}\`). Fix the problem within the purpose of the pull request; if it cannot be fixed there, or the finding is wrong, change nothing it concerns and say why in the summary (an \`Ask-owner:\` line if the owner must decide)." ;;

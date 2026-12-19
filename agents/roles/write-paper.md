@@ -42,7 +42,9 @@ papers change in the literature, not by their number (owner, 2026-12-10). You ar
 session on this work: a session stopped at its deadline leaves its commits in a draft labelled
 `incomplete`, and a later session continues it from your notebook, with no limit on the rounds, as
 long as each round proves a new result in `paper.tex` (AGENTS.md §3: a round that adds only notes
-counts as no progress, and three in a row set the draft aside). The deadline in task.md says when
+counts as no progress, and three in a row set the draft aside). A session that ends normally opens
+its pull request as a draft too, in its **research phase**: `draft-judge` rates the interest of
+what it proves, and research rounds continue it until it goes to the referees (AGENTS.md §3). The deadline in task.md says when
 your session stops, not when the work must be finished: the time of your session is never a reason
 to choose an item or to narrow its statement.
 

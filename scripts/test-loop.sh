@@ -267,6 +267,40 @@ pass "a draft two rounds without progress is still continued" "== task: revise 1
 echo 3 > "$t/home/state/lifetime/stall_11"
 pass "a draft three rounds in a row without progress is set aside" "would set #11 aside"
 rm -f "$t/home/state/lifetime/stall_11"
+# The research phase of a new paper (AGENTS.md §3; owner, 2026-12-19): a draft labelled `research`.
+research() {  # <pr> <labels, comma-separated>: the pull request is a draft with these labels
+  jq --argjson n "$1" --arg l "$2" \
+    'map(if .number == $n then (.isDraft = true | .labels = ($l | split(",") | map(select(. != "")) | map({name: .}))) else . end)' \
+    "$FAKE/prs.json" > "$FAKE/p.tmp" && mv "$FAKE/p.tmp" "$FAKE/prs.json"
+}
+judged() {  # <pr> <sha> <score> <created_at>: a draft-judge report on that head
+  comment "$1" owner "<!-- incognita:draft-judge:$2 -->" "$(printf 'Verdict: %s/10\n\nreport' "$3")" "$4"
+}
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 15 write-paper BB); research 15 research
+pass "a research draft not judged on its head: draft-judge" "== task: draft-judge 15"
+nopass "a research draft is not refereed" "== task: referee-scope 15"
+judged 15 "$h" 5 2026-12-20T01:00:00Z
+pass "judged 5/10: a research round" "== task: revise 15"
+pass "the research round reads the judge's score" 'rated the interest of this draft 5/10'
+judged 15 "$h" 7 2026-12-20T02:00:00Z
+pass "judged 7/10: submitted to the referees" "would submit #15 to the referees (draft-judge rated its interest 7/10)"
+nopass "judged 7/10: no research round" "== task: revise 15"
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 16 write-paper BB); research 16 research
+judged 16 0000000000000000000000000000000000000000 3 2026-12-20T01:00:00Z
+pass "judged on an earlier head only: the new head is judged" "== task: draft-judge 16"
+mkdir -p "$t/home/state/lifetime"; echo 1 > "$t/home/state/lifetime/stall_16"
+pass "a research round without a new result after a judgement: submitted" "would submit #16 to the referees (a research round after a judgement found no new result)"
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 17 write-paper BB); research 17 research
+for i in 1 2 3; do judged 17 0000000000000000000000000000000000000000 3 "2026-12-20T0$i:00:00Z"; done
+judged 17 "$h" 4 2026-12-20T05:00:00Z
+pass "the fourth judgement: submitted as it stands" "would submit #17 to the referees (4 judgements (last: 4/10))"
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 18 write-paper BB); research 18 research,incomplete
+pass "a research draft cut before the end: continued first" "== task: revise 18"
+pass "a research draft cut before the end: continued as an incomplete draft" "Continue the incomplete work of this draft"
 world "Reviewed by owner: 2026-11-14"
 h=$(pr 12 write-paper BB)
 check 12 "Build and check" FAILURE
