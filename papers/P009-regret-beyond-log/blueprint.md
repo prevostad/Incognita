@@ -4,7 +4,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 
 The definitions of the model and of the classes are in
 `Incognita/StochasticBandits/ExpFamilyClasses.lean`, the index learners of Section 3 in
-`Incognita/StochasticBandits/SecondOrderIndices.lean`. The frozen statements of `thm:main` and `thm:ma3`
+`Incognita/StochasticBandits/SecondOrderIndices.lean`. The frozen statements of `thm:main`, `thm:ma3`
+and of Section 5 (`prop:fixed`, `thm:sc`, `thm:price`, with `prop:sc-empty` and `lem:continuity`)
 are in `Statements/P009/`, their witnesses in `Incognita/P009/Witnesses.lean`; the other results
 come in the next statements pull requests (Size rule of `formalize-statements`), and their rows say
 "(next statements pull request)" until then.
@@ -26,9 +27,9 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | alg:ucbp | definition | Incognita.StochasticBandits.IsIndexPolicy with Incognita.StochasticBandits.gaussianIndex and Incognita.StochasticBandits.ucbpLevel | |
 | thm:main | frozen | Incognita.Statements.P009.klucb_upper, Incognita.Statements.P009.ucb2l_upper, Incognita.Statements.P009.lower_bound, Incognita.Statements.P009.uniformClass_nonempty, Incognita.Statements.P009.uniformClass_eq_empty (part (i)); Incognita.Statements.P009.ucb2l_upper_third, Incognita.Statements.P009.lower_bound_third (part (ii)); Incognita.Statements.P009.klucbR_upper_anytime, Incognita.Statements.P009.ucbR_upper_anytime, Incognita.Statements.P009.lower_bound_anytime, Incognita.Statements.P009.uniformClassAnytime_nonempty, Incognita.Statements.P009.uniformClassAnytime_eq_empty (part (iii)); Incognita.Statements.P009.lower_bound_anytime_third (part (iv)) | proofs: the same names under `Incognita.P009`; decisions 10–12 |
 | thm:ma3 | frozen | Incognita.Statements.P009.ma3_minimax (part (i)), Incognita.Statements.P009.ma3_upper_third (part (ii)) | proofs: the same names under `Incognita.P009` |
-| prop:fixed | frozen | (next statements pull request) | parts (i)–(iii) |
-| thm:sc | frozen | (next statements pull request) | parts (i)–(iv) |
-| thm:price | frozen | (next statements pull request) | parts (i)–(iii) |
+| prop:fixed | frozen | Incognita.Statements.P009.ucbC_pointwise (part (i)), Incognita.Statements.P009.ucbC_not_uniform (part (ii)), Incognita.Statements.P009.ucbC_price (part (iii)) | proofs: the same names under `Incognita.P009` |
+| thm:sc | frozen | Incognita.Statements.P009.sc_lower_null (part (i)), Incognita.Statements.P009.sc_lower_null_anytime (part (ii)), Incognita.Statements.P009.sc_upper_pointwise (part (iii)), Incognita.Statements.P009.ucbA_sc_upper_anytime (part (iv)) | proofs: the same names under `Incognita.P009`; decisions 13, 14 |
+| thm:price | frozen | Incognita.Statements.P009.polyConstClass_eq_empty (part (i)), Incognita.Statements.P009.polyConstClassAnytime_eq_empty (part (ii)), Incognita.Statements.P009.ucbP_price_upper (part (iii)) | proofs: the same names under `Incognita.P009`; decision 15 |
 | lem:stack-U | frozen | (next statements pull request) | |
 | lem:stopping | frozen | (next statements pull request) | |
 | lem:mixture | frozen | (next statements pull request) | |
@@ -67,8 +68,8 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | lem:ma3-blocks | frozen | (next statements pull request) | |
 | lem:ma3-tail | frozen | (next statements pull request) | |
 | lem:2b-decomp | frozen | (next statements pull request) | |
-| prop:sc-empty | frozen | (next statements pull request) | |
-| lem:continuity | frozen | (next statements pull request) | |
+| prop:sc-empty | frozen | Incognita.Statements.P009.scClass_empty_gaussian (first sentence), Incognita.Statements.P009.scClass_empty_gaussian_class ("in particular") | proofs: the same names under `Incognita.P009` |
+| lem:continuity | frozen | Incognita.Statements.P009.counts_continuity_bound (the bound), Incognita.Statements.P009.counts_continuous (continuity on `Θ^K`), Incognita.Statements.P009.counts_lipschitz_gaussian (Gaussian family) | proofs: the same names under `Incognita.P009`; decision 16 |
 | lem:mixture-set | frozen | (next statements pull request) | |
 | lem:3-unif | frozen | (next statements pull request) | |
 | lem:3-pointwise | frozen | (next statements pull request) | |
@@ -179,6 +180,41 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
     instance proof neither weakens nor strengthens the bound. For the Gaussian family the instance
     is global and no binder is needed. A round "`t ∈ [√T, T]`" is a natural `t` with
     `√T ≤ t ∧ t ≤ T`, and "`ε_T → 0`" is `Tendsto ε atTop (𝓝 0)` for `ε : ℕ → ℝ`.
+13. **Open intervals and the class `𝒮_C` (`thm:sc`).** "`𝒜' ⊆ Θ` is an open interval" is
+    `IsOpen 𝒜' ∧ 𝒜'.OrdConnected` with `𝒜' ⊆ interior (integrableExpSet id 𝔪)`: the open intervals of
+    `ℝ`, bounded or not, as the word says; the proof of parts (i) and (ii) uses no bound on `𝒜'`
+    (only segments inside it and the openness of `Θ`), and for the Gaussian family with `𝒜' = ℝ`
+    the class is empty (`prop:sc-empty`). `𝒮_C(𝒜')` is P007's class on `expFamilyClass 𝔪 𝒜'`
+    (decision 6); the class is defined for `C > 0`, so the existential `C_A` of part (iv) comes with
+    `0 < C_A`, and "`𝒮_C(𝒜') ≠ ∅`" in part (iii) is the existence of a family in the class.
+14. **Null and meagre sets.** The set of part (i) (and (ii)) is
+    `G = {θ | (∀ k, θ k ∈ 𝒜') ∧ θ a < ⨆ k, θ k ∧ SatisfiesPointwiseBound 𝔪 c π θ a}`. "Lebesgue-null"
+    is `volume G = 0` for the Lebesgue measure of `α → ℝ` (Mathlib's product measure,
+    `[Fintype α]`). "Meagre in `(𝒜')^K`" is `IsMeagre G` in `α → ℝ`: `G ⊆ (𝒜')^K`, an open set, and a
+    subset of an open set `U` is meagre in `U` if and only if it is meagre in the whole space (a set
+    nowhere dense in `U` is nowhere dense in the space, since a non-empty open set inside its closure
+    would meet `U`; conversely the trace on `U` of a nowhere dense set is nowhere dense in `U`). The
+    paper's proof shows the second form directly (Step 6, "also nowhere dense in `(𝒜')^K`").
+15. **Lower bounds of `thm:price` as emptiness; the learners of Section 5.** Parts (i) and (ii)
+    say "a learner in `𝒞_{T₀}(c, p, B)` has `c ≥ -3/2 - p`" (resp. `-1/2 - p`). They are frozen in
+    the contrapositive form "`𝒞_{T₀}(c, p, B) = ∅` for `c < -3/2 - p`, `B ≥ 0`, `T₀ ≥ 3`", the form of
+    `thm:main`'s `uniformClass_eq_empty`, logically equivalent. The non-vacuity of the classes is
+    the content of part (iii) (`ucbP_price_upper`: `UCB-P` is in `𝒞_{T₀}(-3/2 - p, p, B_F)`), not of
+    a cheap witness: a learner of such a class must pull a far sub-optimal arm `1 + o(1)` times,
+    uniformly, which no learner of the library is proved to do. The learners `UCB-C`, `UCB-A` and
+    `UCB-P` are predicates on `π T` (or on one `alg`) as in decision 11; when the statement is a
+    property of the family `(π_T)` (a class, a pointwise bound as `T → ∞`), the family is
+    quantified with `∀ T ≥ 3, IsIndexPolicy (π T) …` (the paper's `(π_T)_{T ≥ 3}`; the class and
+    the pointwise bound use only `T ≥ 3`); otherwise the learner at the horizon `T` is quantified
+    after `T`. The two-armed instance of `prop:fixed`(iii) is on `Bool`, the paper's arm `1` being
+    `true`.
+16. **`lem:continuity`.** `I(θ_j, θ'_j)` is Mathlib's `klDiv` of the two laws, taken in `ℝ` by
+    `ENNReal.toReal` (finite on `Θ`, LMLExplore's `klDiv_expFamily`). The bound is stated under
+    `∀ [IsMarkovKernel …]` for both instances (decision 12). "Continuous on `Θ^K`" is the continuity
+    of the map on the subtype `{θ // ∀ j, θ j ∈ Θ}`, which is `ContinuousOn` on `Θ^K`: the run needs
+    a Markov instance, built in the statement by `letI` from `isMarkovKernel_expFamilyBandit`.
+    "Lipschitz in each coordinate with the constant `T^{3/2}/2`" is the bound
+    `|E_θ[N_k(T)] - E_{θ'}[N_k(T)]| ≤ T^{3/2}/2 · |θ_j - x|` for `θ' = Function.update θ j x`.
 
 ## Back-translations
 
@@ -258,6 +294,91 @@ of `C_HK ≤ 51.051` (proof of `thm:ma3`(i), Step 4), so the frozen bound is the
 these parameters satisfies, for every `θ ∈ ℝ^K` and sub-optimal `a`,
 `E[N_a(T)] ≤ (log T - (3/2) log log T - log log log T - y + 5.2 + 31 k_M K e^{-c_M} + ε_T) / 𝒦_inf + 1`.
 Differences: none.
+
+**`ucbC_pointwise`** (`prop:fixed`(i)). For every finite type of at least two arms, `β ≥ 0`, `κ`,
+and every family `π` such that, at every horizon `T ≥ 3`, `π T` is concentrated on the arms of
+largest Gaussian index at the constant level `log T - β log log T - κ`: for every Gaussian instance
+`θ ∈ ℝ^K` and sub-optimal `a`, (1) there is `ε : ℕ → ℝ` tending to `0` such that, for every large
+`T`, `E[N_a(T)] ≤ (log T - β log log T + 1/2 - κ + ε_T) / 𝒦_inf + 1` under `π T`, and (2)
+`SatisfiesPointwiseBound (gaussianReal 0 1) (-β) π θ a`: there are `C'` and `T' ≥ 3` with
+`E[N_a(T)] ≤ (log T - β log log T + C') / 𝒦_inf + 1` for every `T ≥ T'`. Differences: the `o(1)` is
+the sequence `ε`, chosen after `θ` and `a` (it depends on `θ`), the bound holding eventually; the
+"hence" of the paper is the conjunct (2).
+
+**`ucbC_not_uniform`** (`prop:fixed`(ii)). For every finite type of at least two arms: the class
+`𝒰_c` of the Gaussian family with the parameter set `ℝ` is empty for every `c < -3/2`; and for every
+`β > 3/2`, `κ` and every `UCB-C` family `π` (as above), `π ∉ 𝒰_c` for every `c < -3/2`.
+Differences: none (the second conjunct, the paper's "hence", follows from the first).
+
+**`ucbC_price`** (`prop:fixed`(iii)). For `β ≥ 0` and `κ` there is `T₀` such that for every `T ≥ T₀`
+and every learner on the two arms `Bool` concentrated on the arms of largest Gaussian index at the
+level `ℓ_C = log T - β log log T - κ`, on the Gaussian instance `θ_true = (2 ℓ_C)^{-1/2}`,
+`θ_false = 0`, `e^κ (log T)^{β - 3/2} / (175 𝒦_inf(false)) + 1 ≤ E[N_false(T)]`. Differences: the
+paper's arms `1, 2` are `true, false`; the threshold depends only on `(β, κ)`, as in the paper.
+
+**`sc_lower_null`** (`thm:sc`(i)). For `𝔪` as in `lower_bound` and an open interval `𝒜'` (open,
+order-connected, possibly unbounded) inside `Θ`: for every finite type of at least two arms, `C > 0`,
+every family `π` with `E[N_a(T)] ≤ C log T / Δ_a²` at every instance of `(𝒜')^K`, every arm of
+positive gap and every `T ≥ 2` (P007's `𝒮_C`), every `c < -5/2` and every arm `a`, the set of the
+`θ ∈ (𝒜')^K` with `θ_a < θ⋆` at which `π` satisfies the pointwise bound with the coefficient `c` for
+`a` has Lebesgue measure `0` in `ℝ^K` and is meagre in `ℝ^K`. Differences: "meagre in `(𝒜')^K`" is
+meagre in `ℝ^K`, equivalent for a subset of the open set `(𝒜')^K` (decision 14); open intervals as
+in decision 13.
+
+**`sc_lower_null_anytime`** (`thm:sc`(ii)). The same for one anytime learner `alg` in P007's anytime
+`𝒮_C(𝒜')`, the anytime pointwise bound (every round `t ≥ T'`) and every `c < -3/2`. Differences: as
+for `sc_lower_null`.
+
+**`sc_upper_pointwise`** (`thm:sc`(iii)). For every finite type of at least two arms, `M > 0` and
+`C > 2`: if some family is in `𝒮_C((-M, M))` of the Gaussian family, then some family is in
+`𝒮_C((-M, M))` and satisfies the pointwise bound with the coefficient `-5/2` at every
+`θ ∈ (-M, M)^K` and every sub-optimal `a`. Differences: none.
+
+**`ucbA_sc_upper_anytime`** (`thm:sc`(iv)). For `M > 0`, `κ` and `ℓ_min ≥ max {1, 1 - κ}` there is
+`C_A > 0` such that for every finite type of at least two arms, every learner concentrated on the arms
+of largest Gaussian index at the anytime level `anytimeLevel (3/2) κ ℓ_min t` (round `t`) is in the
+anytime `𝒮_{C_A}((-M, M))` and satisfies the anytime pointwise bound with the coefficient `-3/2` at
+every `θ ∈ (-M, M)^K` and every sub-optimal `a`. Differences: `C_A > 0` is stated, the class being
+defined for positive constants; `C_A` is before `α`, as "depending only on `(M, κ, ℓ_min)`" says.
+
+**`polyConstClass_eq_empty`** (`thm:price`(i)). For every finite type of at least two arms, `p ≥ 0`,
+`c < -3/2 - p`, `B ≥ 0` and `T₀ ≥ 3`, no family `π` satisfies, for every `T ≥ T₀`, every Gaussian
+`θ ∈ ℝ^K` and sub-optimal `a`, `E[N_a(T)] ≤ (log T + c log log T + B Δ_a^{-p}) / 𝒦_inf + 1`.
+Differences: the contrapositive of the paper's implication (decision 15).
+
+**`polyConstClassAnytime_eq_empty`** (`thm:price`(ii)). The same for one anytime learner at every
+round `t ≥ T₀`, with `c < -1/2 - p`. Differences: as for `polyConstClass_eq_empty`.
+
+**`ucbP_price_upper`** (`thm:price`(iii)). For `p ≥ 0`, `κ ≥ 2`, `0 < c₀ ≤ 1/500` there is `T₀ ≥ 3`
+such that for every finite type of at least two arms, every family `π` with, at every `T ≥ 3`, `π T`
+concentrated on the arms of largest Gaussian index at the level
+`min {log T, log T - (3/2 + p) log log T - κ + c₀ log T / n}` (count `n`), is in
+`polyConstClass T₀ (-3/2 - p) p B_F`, `B_F = e^κ (p / (2 e c₀))^{p/2} 2^{p/2} Γ(p + 2) 2^{p+2} / √(2π)`.
+Differences: none; `0^0 = 1` gives the paper's convention at `p = 0`, and `T₀` comes before `α`
+("depending only on `(p, κ, c₀)`").
+
+**`scClass_empty_gaussian`** (`prop:sc-empty`, first sentence). For every finite type of at least
+two arms, `C > 0`, `T₀ ≥ 2` and every family `π`, it is false that `E[N_k(T)] ≤ C log T / Δ_k²`
+under `π T` for every `T ≥ T₀`, every Gaussian `θ ∈ ℝ^K` and every sub-optimal `k` (`Δ_k` LML's
+gap). Differences: none.
+
+**`scClass_empty_gaussian_class`** (`prop:sc-empty`, "in particular"). For every finite type of at
+least two arms and `C > 0`, no family and no anytime learner is in P007's `𝒮_C` on the Gaussian
+instances with parameters in `ℝ`. Differences: none.
+
+**`counts_continuity_bound`** (`lem:continuity`, the bound). For `𝔪` as in `lower_bound`, every
+finite type of at least two arms, every horizon `T`, learner `alg`, arm `k` and `θ, θ' ∈ Θ^K`,
+`|E_θ[N_k(T)] - E_{θ'}[N_k(T)]| ≤ T √(T/2 · ∑_j KL(P_{θ_j}, P_{θ'_j}))`, the expectations under the
+runs of `alg` on the two instances. Differences: none (`KL` in `ℝ` by `toReal`, finite here).
+
+**`counts_continuous`** (`lem:continuity`, continuity). For `𝔪` as above, every finite type of at
+least two arms, `T`, `alg` and `k`, the map `θ ↦ E_θ[N_k(T)]` from the subtype of the `θ ∈ Θ^K` to
+`ℝ` is continuous. Differences: continuity on the subtype is `ContinuousOn` on `Θ^K` (decision 16).
+
+**`counts_lipschitz_gaussian`** (`lem:continuity`, Gaussian family). For every finite type of at
+least two arms, `T`, `alg`, `k`, every Gaussian `θ ∈ ℝ^K`, arm `j` and `x ∈ ℝ`, the expected counts
+of `k` at `θ` and at `θ` with its `j`-th parameter replaced by `x` differ by at most
+`T^{3/2}/2 · |θ_j - x|`. Differences: none.
 
 ## Open problems
 
