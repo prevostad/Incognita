@@ -4301,6 +4301,40 @@
     },
     "version": "arXiv v1"
   },
+  "GSA26": {
+    "uri": "https://arxiv.org/abs/2610.18055",
+    "citation": {
+      "id": "GSA26",
+      "type": "article",
+      "title": "Reliable Scale-Free Bandits via Empirical Likelihood",
+      "author": [
+        {
+          "family": "Gupta",
+          "given": "Pratham"
+        },
+        {
+          "family": "Sethi",
+          "given": "Alhad"
+        },
+        {
+          "family": "Agrawal",
+          "given": "Shubhada"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2610.18055"
+    },
+    "version": "v1"
+  },
   "GZ09": {
     "uri": "https://doi.org/10.1214/08-AAP589",
     "citation": {
@@ -6891,6 +6925,44 @@
     },
     "version": ""
   },
+  "LHJG26": {
+    "uri": "https://arxiv.org/abs/2607.05226",
+    "citation": {
+      "id": "LHJG26",
+      "type": "article",
+      "title": "The Exact Worst-Case Tail Probability under Bounded Kurtosis",
+      "author": [
+        {
+          "family": "Li",
+          "given": "Xiaoyu"
+        },
+        {
+          "family": "Han",
+          "given": "Andi"
+        },
+        {
+          "family": "Jiang",
+          "given": "Jiaojiao"
+        },
+        {
+          "family": "Gao",
+          "given": "Junbin"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2607.05226"
+    },
+    "version": "v2"
+  },
   "LLWZ21": {
     "uri": "https://proceedings.mlr.press/v139/lee21h.html",
     "citation": {
@@ -8751,6 +8823,32 @@
     },
     "version": ""
   },
+  "Ram26": {
+    "uri": "https://arxiv.org/abs/2612.15875",
+    "citation": {
+      "id": "Ram26",
+      "type": "article",
+      "title": "Asymptotically optimal regret in stochastic bandits via log-optimal asymptotic e-values",
+      "author": [
+        {
+          "family": "Ramdas",
+          "given": "Aaditya"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2612.15875"
+    },
+    "version": "v1"
+  },
   "Rio23": {
     "uri": "https://doi.org/10.1007/978-3-031-38271-0_29",
     "citation": {
@@ -8918,6 +9016,48 @@
       "page": "187-207"
     },
     "identifiers": {},
+    "version": ""
+  },
+  "SAMN26": {
+    "uri": "https://doi.org/10.1007/s41096-026-00311-w",
+    "citation": {
+      "id": "SAMN26",
+      "type": "article-journal",
+      "title": "Coupled Block-Medians for Time-Uniform Inference Without Variance Knowledge",
+      "author": [
+        {
+          "family": "Sheikh",
+          "given": "Sajad A."
+        },
+        {
+          "family": "Alsubie",
+          "given": "Abdelaziz"
+        },
+        {
+          "family": "Manzoor",
+          "given": "Salim"
+        },
+        {
+          "family": "Nazir",
+          "given": "Peerzada Asif"
+        }
+      ],
+      "container-title": "Journal of the Indian Society for Probability and Statistics",
+      "volume": "27",
+      "issue": "2",
+      "page": "1459-1481",
+      "DOI": "10.1007/s41096-026-00311-w",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1007/s41096-026-00311-w"
+    },
     "version": ""
   },
   "SGJC13": {
