@@ -161,8 +161,8 @@ bash scripts/start-night.sh 8h gemini claude   # authors Gemini, reviewers Claud
 ```
 
 The end is a time in Paris (`02:45`: Monday 02:45 when launched on Sunday evening) or a duration
-(`8h`, `6h45`, `45m`). Then the authors' family (it also freezes the statements) and, optionally,
-the reviewers' one (the reviews only; by default the same family), each `claude` or `gemini` with an
+(`8h`, `6h45`, `45m`). Then the authors' family and, optionally,
+the reviewers' one (every review, the freeze of the statements included; by default the same family), each `claude` or `gemini` with an
 optional `:model:level`; by default Opus high or Gemini 4 Neon high for every task. Optional, for a
 night of Claude alone only: `--cap 88%`, the weekly figure of claude.ai (Settings, Usage) at which
 the night stops (within 3 points of it, only reviews start); a Gemini or a crossed night has its end
