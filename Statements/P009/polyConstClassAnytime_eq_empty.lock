@@ -1,0 +1,9 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P009.polyConstClassAnytime_eq_empty
+sha256 ca427a61556ea5d7320afa256d5ce338a2a2752b674819a143e2bfbca71e0377
+constant def Incognita.StochasticBandits.expFamilyBandit
+constant def Incognita.StochasticBandits.expFamilyKinf
+constant theorem Incognita.StochasticBandits.instIsMarkovKernelRealExpFamilyBanditGaussianRealOfNatNNReal
+constant def Incognita.StochasticBandits.polyConstClassAnytime
+constant theorem Incognita.Statements.P009.polyConstClassAnytime_eq_empty
