@@ -64,12 +64,15 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | lem:3-pstar | proved | Incognita.P009.pstar_le | in `Incognita/P009/Crossing.lean`: `√e` is `exp (1 / 2)`; the entry `1` is the value at `η = m` (one block) instead of the limit `η → ∞`; the tail factor is `cdf_neg_div_sqrt_le` |
 | prop:ucba | frozen | (next statements pull request) | |
 | lem:monotone | frozen | (next statements pull request) | |
+| lem:monotone | proved | Incognita.P009.antitoneOn_raisedBoundary_sub, Incognita.P009.monotoneOn_raisedBoundary_sub | in `Incognita/P009/RaisedBoundary.lean`: `B(ℓ, m)` is `√(2 (ℓ + ϑ log₊(ℓ / m)))`, `n`, `s` positive reals, `ϑ > 0` (`ϑ ≤ 1` not used); without derivatives, by `√x' - √x = (x' - x) / (√x' + √x)` (`sqrt_mul_raisedBoundary_sub_le`) and the paper's two facts, `d_{m'} ≤ d_m` (`posLog_div_sub_posLog_div_le`) and Step 2 (`mul_add_posLog_div_le`, by `log x ≤ x - 1`) |
 | lem:decomp-raised | frozen | (next statements pull request) | |
+| lem:decomp-raised | proved | Incognita.P009.raisedBoundary_sub_le_of_le, Incognita.P009.raisedBoundary_sub_le_of_lt, Incognita.P009.sqrt_two_mul_raisedLevel_le | the hypotheses only, in `Incognita/P009/RaisedBoundary.lean`: (`eq:3-D`) and `G(s, s) ≤ G(T, s)` for `G(t, n) = √(2 raisedLevel β κ ℓ_min ϑ t n)`, `β ≤ 1`, `0 < ϑ ≤ ℓ_min`; the level is non-decreasing by `monotone_anytimeLevel` (`β ≤ 1`, by `log x ≤ x - 1` and `log 3 > 1`); the conclusion, that of `lem:decomposition`, is not proved yet |
 | lem:raised-crossing | frozen | (next statements pull request) | |
 | lem:normal-raised | frozen | (next statements pull request) | |
 | lem:normal-raised-kl | frozen | (next statements pull request) | |
 | lem:raised-crossing-kl | frozen | (next statements pull request) | |
 | lem:2b-gauss | frozen | (next statements pull request) | |
+| lem:2b-gauss | proved | Incognita.P009.cdf_neg_add_le (a), Incognita.P009.tsum_exp_neg_mul_sqrt_le and Incognita.P009.mul_tsum_cdf_neg_add_mul_sqrt_le (b), Incognita.P009.pstar_le_two_mul_sqrt_two_mul_exp (c) | in `Incognita/P009/GaussianTails.lean`: `∑_{k ≥ 1}` is `∑' k : ℕ` at `k + 1`; in (b) `χ(bx)` is written out and `T ≥ 0` (the paper's `T ≥ 1` is not used); the sum is compared with `∫_1^{1+M}` by Mathlib's `AntitoneOn.sum_le_integral`; in (c) `√(2e)` is `√(2 * exp 1)`; `tsum_exp_neg_mul_sqrt_le` is also `lem:2a-sums`(a), the same inequality |
 | lem:ma3-normal | frozen | (next statements pull request) | |
 | lem:blocks | frozen | (next statements pull request) | |
 | lem:ma3-blocks | frozen | (next statements pull request) | |
