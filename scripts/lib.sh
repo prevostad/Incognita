@@ -53,7 +53,7 @@ cli_default_model() { case "$1" in agy) echo gemini-4-neon ;; *) echo opus ;; es
 : "${INCOGNITA_AGENT_BIN:=/opt/incognita/bin}"   # Claude Code for the sessions: root-owned, outside the agent's home
 : "${INCOGNITA_BUNDLE_MAX:=50000000}"       # bytes: the largest output bundle of a session
 : "${INCOGNITA_MIN_REVIEW:=900}"            # a task is started only with at least this much time...
-: "${INCOGNITA_MIN_WRITE:=2400}"            # ...left before the deadline (seconds)
+: "${INCOGNITA_MIN_WRITE:=1800}"            # ...left before the deadline (seconds; owner, 2026-12-19: 30 min, not 40)
 : "${INCOGNITA_MIN_REFEREE_SCOPE:=1800}"    # per role (INCOGNITA_MIN_<ROLE>): the referees read a whole
 : "${INCOGNITA_MIN_REFEREE_PROOFS:=3600}"   # paper; a shorter session mostly re-reads (2026-11-25 audit)
 : "${INCOGNITA_AUTOMERGE=papers,literature,proofs,exploration,directions,statements,corrections}"   # D15; statements since 2026-11-17, corrections since 2026-11-25 (owner)

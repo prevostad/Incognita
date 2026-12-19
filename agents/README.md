@@ -517,7 +517,7 @@ report in `scripts/test-lib.sh` (fake `gh`).
 | `INCOGNITA_EFFORT_AUTHOR` / `_REVIEWER`, `INCOGNITA_MAX_TURNS` | `high` (`INCOGNITA_EFFORT`), `1000` | the level of each side (empty: none, for an `agy` slug that holds its level), and the turns of every session |
 | `INCOGNITA_TIMEOUT_REVIEW` / `_WRITE` | `3600` / `14400` s | per role: `INCOGNITA_TIMEOUT_<ROLE>` (for example `INCOGNITA_TIMEOUT_WRITE_PAPER`); `INCOGNITA_TIMEOUT_REFEREE_SCOPE` is `7200`, `_REFEREE_PROOFS` `14400`; always capped by the night's end |
 | `INCOGNITA_CAP_WATCH` | `600` s | during a session, the weekly usage is read this often; at the cap the session is stopped (its commits kept as an `incomplete` draft); `0`: never |
-| `INCOGNITA_MIN_REVIEW` / `_MIN_WRITE` | `900` / `2400` s | a task starts only with this much time left |
+| `INCOGNITA_MIN_REVIEW` / `_MIN_WRITE` | `900` / `1800` s | a task starts only with this much time left (and 5 min more, `task_budget` in `loop.sh`) |
 | `INCOGNITA_MIN_<ROLE>` | `INCOGNITA_MIN_REFEREE_SCOPE=1800`, `INCOGNITA_MIN_REFEREE_PROOFS=3600` s | the same, per role (e.g. `INCOGNITA_MIN_FIX_PR`): a 4 h `referee-proofs` does not start with 15 min left. A session given less than its role's timeout that runs out of time is a deadline cut, never a failure nor a round without progress |
 | `INCOGNITA_AUDIT_RETRY` | `14400` s | a failed audit build of `main` is tried again on the same commit only after this long |
 | `INCOGNITA_MARKS_DAYS` | `30` | marks set at most this many days ago are saved with the state across nights |
