@@ -301,9 +301,9 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    task: never a `garden` or `bibliographer` without a target). At most one proposal at a time;
    when `INCOGNITA_ROADMAPS_WAITING_MAX` approved roadmaps wait for the owner's review of their
    KNOWN.md, the task asks for an extension only.
-7. Quota, **per CLI** (owner, 2026-12-18: crossed nights). The authors' roles and the freeze
-   (`review-statements`) run on `INCOGNITA_CLI_AUTHOR`, the reviews only (`referee-scope`,
-   `referee-proofs`, `review-pr`, `review-roadmap`, the rubrics) on `INCOGNITA_CLI_REVIEWER` (`role_side`, `role_cli` in
+7. Quota, **per CLI** (owner, 2026-12-18: crossed nights). The authors' roles run on
+   `INCOGNITA_CLI_AUTHOR`, every review (`referee-scope`, `referee-proofs`, `review-statements`,
+   `review-pr`, `review-roadmap`, the rubrics) on `INCOGNITA_CLI_REVIEWER` (`role_side`, `role_cli` in
    `scripts/lib.sh`); each CLI of the night (`claude`, `agy`) has its own quota state,
    `state/blocked-<cli>` (`<until> <reason>`). Before every task the loop reads the usage of each
    CLI (`usage_gate`; at most `INCOGNITA_USAGE_TTL` = 5 min old, always new after a task of that
@@ -512,7 +512,7 @@ report in `scripts/test-lib.sh` (fake `gh`).
 | `INCOGNITA_PACE` | unset | `0:100` (always, the owner's rule; start-night.sh sets it): no pacing; `off`; else a Tau Ceti pace curve |
 | `INCOGNITA_CLI_AUTHOR` / `_REVIEWER` | `claude` / the authors' | the CLI (`claude` or `agy`) of the authors' roles and of the reviews; set by start-night.sh |
 | `INCOGNITA_MODEL_AUTHOR` / `_REVIEWER` | `opus` for `claude`, `gemini-4-neon` for `agy` | models of each side (a model of the side's CLI); per role: `INCOGNITA_MODEL_<ROLE>` (e.g. `INCOGNITA_MODEL_REFEREE_PROOFS`) |
-| `INCOGNITA_MODEL_FREEZE` | the authors' model | model of `review-statements`, the freeze, run by the first family (a model of the authors' CLI; owner, 2026-12-18): the frozen statements are what Lean holds the paper to, and their fidelity is not reviewed again after the merge (owner, 2026-11-25); `INCOGNITA_MODEL_REVIEW_STATEMENTS`, when set, wins |
+| `INCOGNITA_MODEL_FREEZE` | the reviewers' model | model of `review-statements`, the freeze, run by the second family like every review (a model of the reviewers' CLI; owner, 2026-12-18 17:15): the frozen statements are what Lean holds the paper to, and their fidelity is not reviewed again after the merge (owner, 2026-11-25); `INCOGNITA_MODEL_REVIEW_STATEMENTS`, when set, wins |
 | `INCOGNITA_MODEL_REVIEW_PROOFS` | the reviewers' model | model of `review-pr` on a proof PR (role `prove`), a model of the reviewers' CLI: the review only looks for duplicates and unused lemmas (AGENTS.md 6.8); `INCOGNITA_MODEL_REVIEW_PR`, when set, wins |
 | `INCOGNITA_EFFORT_AUTHOR` / `_REVIEWER`, `INCOGNITA_MAX_TURNS` | `high` (`INCOGNITA_EFFORT`), `1000` | the level of each side (empty: none, for an `agy` slug that holds its level), and the turns of every session |
 | `INCOGNITA_TIMEOUT_REVIEW` / `_WRITE` | `3600` / `14400` s | per role: `INCOGNITA_TIMEOUT_<ROLE>` (for example `INCOGNITA_TIMEOUT_WRITE_PAPER`); `INCOGNITA_TIMEOUT_REFEREE_SCOPE` is `7200`, `_REFEREE_PROOFS` `14400`; always capped by the night's end |
@@ -612,8 +612,8 @@ bash scripts/start-night.sh 8h gemini claude     # crossed: authors Gemini, revi
 bash scripts/start-night.sh 02:45 claude:opus:xhigh --cap 88%   # until the next 02:45 in Paris
 ```
 
-The first family runs the authors' roles and the freeze (`review-statements`), the second the
-reviews only; without a second, the first runs both. Every role takes its side's model at the high
+The first family runs the authors' roles, the second every review, the freeze (`review-statements`)
+included; without a second, the first runs both. Every role takes its side's model at the high
 level, whatever the task (Opus for Claude, Gemini 4 Neon for Gemini), unless given. A family is `claude` or `gemini`, with an
 optional `:model` and `:level` (`low` to `max`, default `high`; none for an `agy` slug that holds
 its level, e.g. `gemini:gemini-4-neon-high`). The crossed nights (owner, 2026-12-18) compare the two
