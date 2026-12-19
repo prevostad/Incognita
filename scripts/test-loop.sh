@@ -289,7 +289,10 @@ nopass "judged 7/10: no research round" "== task: revise 15"
 world "Reviewed by owner: 2026-11-14"
 h=$(pr 16 write-paper BB); research 16 research
 judged 16 0000000000000000000000000000000000000000 3 2026-12-20T01:00:00Z
-pass "judged on an earlier head only: the new head is judged" "== task: draft-judge 16"
+comment 16 owner "<!-- incognita:rebase:$h -->" "Rebased on main." 2026-12-20T02:00:00Z
+pass "a mechanical rebase since the judgement: not judged again" "== task: revise 16"
+comment 16 owner "<!-- incognita:revise-fix:$h -->" "Research round: pushed." 2026-12-20T03:00:00Z
+pass "a research round pushed since the judgement: judged again" "== task: draft-judge 16"
 mkdir -p "$t/home/state/lifetime"; echo 1 > "$t/home/state/lifetime/stall_16"
 pass "a research round without a new result after a judgement: submitted" "would submit #16 to the referees (a research round after a judgement found no new result)"
 world "Reviewed by owner: 2026-11-14"
@@ -301,6 +304,10 @@ world "Reviewed by owner: 2026-11-14"
 h=$(pr 18 write-paper BB); research 18 research,incomplete
 pass "a research draft cut before the end: continued first" "== task: revise 18"
 pass "a research draft cut before the end: continued as an incomplete draft" "Continue the incomplete work of this draft"
+judged 18 "$h" 4 2026-12-20T01:00:00Z
+mkdir -p "$t/home/state/lifetime"; echo 3 > "$t/home/state/lifetime/stall_18"
+pass "a rated draft three rounds without progress: submitted, not set aside" "would submit #18 to the referees (3 rounds in a row without a new result after a judgement)"
+nopass "a rated draft three rounds without progress: not set aside" "would set #18 aside"
 world "Reviewed by owner: 2026-11-14"
 h=$(pr 12 write-paper BB)
 check 12 "Build and check" FAILURE

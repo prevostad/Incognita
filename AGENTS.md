@@ -192,15 +192,19 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    notebook kept, its items counted as covered as for a rejected paper (§5.4) until the owner
    reopens it (rounds cut by a quota, the weekly cap or the deadline, and rounds given less than
    their role's time, are not counted). **The research phase of a new paper** (owner,
-   2026-12-19): a `write-paper` session that ends normally opens its pull request as a draft
-   labelled `research`, which goes to the referees only at the end of the phase. `draft-judge`
-   (read-only, the authors' model) rates the interest of each new head of the draft from 1 to 10
+   2026-12-19): `write-paper` opens its pull request as a draft labelled `research` (and
+   `incomplete` too if its session was cut), which goes to the referees only at the end of the
+   phase; the label is set only then, so a paper already with the referees never goes back to it.
+   `draft-judge` (read-only, the authors' model) rates the interest of the draft's work from 1 to 10
    (`agents/roles/draft-judge.md`, the scale of `referee-scope`) and says what limits it; a
    research round (`revise`) reads that report, decides how to raise the interest, and ends its
    summary with `Progress:` or `No progress:` as above. The draft goes to the referees, as it
    stands, when `draft-judge` rates it `INCOGNITA_DRAFT_INTEREST` (7) or more, after
    `INCOGNITA_DRAFT_JUDGEMENTS` (4) judgements, or after a research round without a new result
-   (the research no longer pays; `draft_state` in `scripts/lib.sh`). The `draft-judge` reports
+   (no such label, no commit, or refused, as above; `draft_state` in `scripts/lib.sh`); a draft
+   already rated is then submitted, never set aside. It is judged again only after a research
+   round has pushed (a mechanical rebase is not new work). A judge that gives no verdict is
+   handled as any review (partial reports continued; `needs-human` after repeated failures). The `draft-judge` reports
    are for the authors and the loop only: the referees judge the paper from scratch, and only
    their interest score is published. A draft also labelled `incomplete` is continued first;
 4. reviews of agent pull requests with a green build and no trusted verdict on their head for the

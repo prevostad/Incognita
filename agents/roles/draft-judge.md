@@ -13,11 +13,13 @@ line last (AGENTS.md 5.4), not your final message.
 - The paper: `papers/<P>/paper.tex` (its abstract, introduction, main statements and scope remarks;
   read a proof only to see what it really uses), `DOSSIER.md` (roadmap correspondence, closest
   known, weak points, searches), `META.toml`. **Do not read `papers/<P>/notebook/`**, nor its part
-  of `pr.diff`: you judge what the paper proves, not what its authors meant to do.
+  of `pr.diff` (the diff holds it: skip those files): you judge what the paper proves, not what its
+  authors meant to do.
 - `roadmaps/<Roadmap>/ROADMAP.md` (the item the paper serves, as it is posed, and "What would be an
   important result"); KNOWN.md (path in task.md) and every private file listed in task.md.
-- `.agents/reports.md`: your earlier judgements of this draft and the authors' research rounds
-  since, and the reports on the roadmap's rejected papers. `.agents/revision.diff` (when task.md
+- `.agents/reports.md`: your earlier judgements of this draft and the summaries of the authors'
+  research rounds since (read them for what changed; judge the paper, not their claims), and the
+  reports on the roadmap's rejected papers. `.agents/revision.diff` (when task.md
   lists it): the change since your last judgement.
 - `literature/` (`bibliography.json`, `index.md`, `notes/`) and the accepted papers under `papers/`.
 

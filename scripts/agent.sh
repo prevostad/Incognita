@@ -1318,7 +1318,7 @@ if [ -n "$pr" ]; then
     title="Revision round $(( rounds + 1 )) of $INCOGNITA_REVISION_ROUNDS: pushed \`${sq:0:12}\`."
   else
     title="Fix round: pushed \`${sq:0:12}\`."
-    is_draft_round && title="Research round: pushed \`${sq:0:12}\`."
+    is_draft_round && [[ ",$pr_labels," == *",research,"* ]] && title="Research round: pushed \`${sq:0:12}\`."
     is_fix_round && counter_inc "fix-rounds $pr" >/dev/null
     note_progress "$sq"
   fi
@@ -1343,12 +1343,11 @@ if [ -n "$pr" ]; then
     # counts for tonight's limit, never for parking; a cut one counts for nothing).
     finish skip pushed-incomplete "#$pr ($subtype)"
   fi
-  if [ "$pr_role" = write-paper ] && [ "$pr_draft" = true ]; then
-    # A new paper's draft after a complete round: in its research phase, draft-judge rates the new
-    # head next and the loop decides (draft_state; AGENTS.md §3).
-    ensure_labels
+  if [ "$pr_draft" = true ] && [[ ",$pr_labels," == *",research,"* ]]; then
+    # A new paper in its research phase (label set only when write-paper opened it): it stays a
+    # draft; draft-judge rates the new work next and the loop decides (draft_state; AGENTS.md §3).
+    # A paper already with the referees, made a draft by a cut round, goes back to them below.
     [[ ",$pr_labels," == *",incomplete,"* ]] && gh pr edit "$pr" --remove-label incomplete >/dev/null 2>&1
-    [[ ",$pr_labels," == *",research,"* ]] || gh pr edit "$pr" --add-label research >/dev/null 2>&1
   else
     case ",$pr_labels," in
       *,incomplete,*) gh pr edit "$pr" --remove-label incomplete >/dev/null 2>&1; gh pr ready "$pr" >/dev/null 2>&1 ;;
@@ -1372,9 +1371,11 @@ title=$(repo_git log -1 --format=%s "$new" | one_line 120)
   printf '\n\nOpened by `scripts/agent.sh` (see agents/README.md).\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n'
 } > "$tmp/prbody.md"
 draft=()
-if [ "$failed_session" = true ]; then ensure_labels; draft=(--draft --label incomplete)
-# A new paper starts its research phase (AGENTS.md §3): a draft, judged before the referees.
-elif [ "$role" = write-paper ]; then ensure_labels; draft=(--draft --label research); fi
+# A new paper starts its research phase (AGENTS.md §3): a draft labelled `research`, judged before
+# the referees; a session cut before the end makes it `incomplete` too (continued first).
+if [ "$role" = write-paper ]; then ensure_labels; draft=(--draft --label research)
+  [ "$failed_session" = true ] && draft+=(--label incomplete)
+elif [ "$failed_session" = true ]; then ensure_labels; draft=(--draft --label incomplete); fi
 # Not retried blindly: a creation that timed out may have worked (then the PR of the branch is used).
 create_pr() {
   local i url

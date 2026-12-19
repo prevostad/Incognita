@@ -776,7 +776,7 @@ pick_write_paper() {  # cap: fewer than this many papers in review in the roadma
 
 choose_task() {
   T_ROLE="" T_TARGET="" T_HEAD="" T_NOTE="" T_BUDGET=0 QUOTA_SKIP=""
-  local n H br draft mg role target labels ci kind cie sc pv rv rounds fixes fixer reopened lean rb lr bh ds
+  local n H br draft mg role target labels ci kind cie sc pv rv rounds fixes fixer reopened lean rb lr bh ds tc
   local fixes_list="" reviews_list=""
   # 1. main is red: one fix-main task. Until it is green again, no other task starts but the work on
   #    the pull request that fixes main (its repairs, its review): a red main would make every
@@ -803,7 +803,8 @@ choose_task() {
       # new head, a research round (revise) answers it, until draft_state (scripts/lib.sh) submits it.
       # A draft also labelled `incomplete` (a round stopped before the end) is continued first, below.
       if [ "$role" = write-paper ] && has_label "$labels" research && ! has_label "$labels" incomplete; then
-        ds=$(draft_state "$(trusted_comments "$n")" "$H" "$(counter_get "stall $n")") || continue
+        tc=$(trusted_comments "$n") || continue   # unknown, not "never judged"
+        ds=$(draft_state "$tc" "$(counter_get "stall $n")") || continue
         case "$ds" in
           judge) reviews_list="$reviews_list draft-judge:$n:$H:-" ;;
           submit*) submit_draft "$n" "$H" "${ds#submit }" ;;   # refereed from the next pass on
@@ -822,7 +823,14 @@ choose_task() {
       # a hard question needs many); after INCOGNITA_SET_ASIDE_AFTER rounds in a row without progress
       # (scripts/agent.sh, note_progress) it is set aside. Cuts by the quota do not count.
       if [ "$role" = write-paper ] && [ "$(counter_get "stall $n")" -ge "$INCOGNITA_SET_ASIDE_AFTER" ]; then
-        close_set_aside "$n" "$H" "$(counter_get "stall $n") continuation rounds in a row without progress" "$(pr_title_of "$n")"
+        # A draft that draft-judge has rated has a paper: it goes to the referees as it stands; a draft
+        # never rated is set aside (AGENTS.md §3).
+        if has_label "$labels" research && tc=$(trusted_comments "$n") \
+            && jq -e 'any(.[]; .kind == "draft-judge")' <<<"$tc" >/dev/null; then
+          submit_draft "$n" "$H" "$(counter_get "stall $n") rounds in a row without a new result after a judgement"
+        else
+          close_set_aside "$n" "$H" "$(counter_get "stall $n") continuation rounds in a row without progress" "$(pr_title_of "$n")"
+        fi
         continue
       fi
       # At most INCOGNITA_DRAFT_ROUNDS_NIGHT rounds of one paper draft per night (cut rounds aside).

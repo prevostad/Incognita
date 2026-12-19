@@ -1271,10 +1271,12 @@ close_set_aside() {
 }
 
 # The research phase of a new paper (AGENTS.md §3; owner, 2026-12-19): its pull request stays a draft
-# labelled `research`; draft-judge rates the interest of each new head (comment kind `draft-judge`,
-# first line `Verdict: <n>/10`), and a research round (revise) answers it with a new result.
-# draft_state <trusted comments> <head> <rounds without progress since the last judgement>:
-#   judge             the head has no judgement yet;
+# labelled `research` (set only when write-paper opens it); draft-judge rates the interest of its
+# work (comment kind `draft-judge`, first line `Verdict: <n>/10`), and a research round (revise,
+# comment kind `revise-fix` when it pushes) answers it with a new result.
+# draft_state <trusted comments> <rounds without progress since the last judgement>:
+#   judge             never judged, or a research round pushed since the last judgement (a mechanical
+#                     rebase, comment kind `rebase`, changes the head but not the work: not judged again);
 #   continue <score>  judged below INCOGNITA_DRAFT_INTEREST, fewer than INCOGNITA_DRAFT_JUDGEMENTS times;
 #   submit <reason>   to the referees: rated high enough, judged INCOGNITA_DRAFT_JUDGEMENTS times, or a
 #                     research round after a judgement found no new result (the counter `stall <pr>`
@@ -1283,11 +1285,15 @@ close_set_aside() {
 draft_state() {
   local n score
   n=$(jq "$SINCE_REJECTED_JQ"' since_rejected | [.[] | select(.kind == "draft-judge")] | length' <<<"$1") || return 1
-  if [ "$n" -gt 0 ] && [ "${3:-0}" -gt 0 ]; then
+  [[ "$n" =~ ^[0-9]+$ ]] || return 1
+  if [ "$n" -gt 0 ] && [ "${2:-0}" -gt 0 ]; then
     echo "submit a research round after a judgement found no new result"; return 0
   fi
-  score=$(jq -r --arg h "$2" '[.[] | select(.kind == "draft-judge" and .sha == $h)] | last | .body // empty' <<<"$1" \
-    | report_verdict)
+  score=$(jq -r "$SINCE_REJECTED_JQ"' since_rejected
+      | ([.[] | select(.kind == "draft-judge")] | last) as $j
+      | ([.[] | select(.kind == "revise-fix")] | last) as $r
+      | if $j == null or ($r != null and $r.created_at > $j.created_at) then "" else $j.body end' <<<"$1" \
+    | report_verdict) || return 1
   score=${score%/10}
   if ! [[ "$score" =~ ^[0-9]+$ ]]; then echo judge
   elif [ "$score" -ge "$INCOGNITA_DRAFT_INTEREST" ]; then echo "submit draft-judge rated its interest $score/10"
