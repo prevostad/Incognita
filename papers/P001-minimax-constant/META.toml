@@ -2,10 +2,11 @@
 # Version 3: erratum E1 (the two-armed bounds that rest on floating-point computations become remarks).
 # Version 4: erratum E2 (the grid of the batched test-then-commit policy contains the time 4S).
 # Version 5: proof revision (lem:g-step proved without stochastic integrals, through the new lem:g-time; no existing statement changes).
+# Version 6: erratum E3 (the batched policies of Step 2 of the proof of lem:g-dense do not read the value at time 0; no statement changes).
 roadmap = "StochasticBandits"
 kind = "internal"
 directions = ["D19"]
 authors = ["claude-opus-5-5"]
-version = 5
+version = 6
 origin = "B"
 depends_on = []
