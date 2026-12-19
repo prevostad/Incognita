@@ -54,7 +54,12 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | thm:anytime-upper | frozen | (next statements pull request) | |
 | lem:decomposition | frozen | (next statements pull request) | |
 | lem:crossing | frozen | (next statements pull request) | |
+| lem:crossing | proved | Incognita.P009.measureReal_exists_crossing_le | (i), in `Incognita/P009/Crossing.lean`: the walk is `S_n = ∑_{i < n} X_i` with `X_i` independent of law `𝒩(0, 1)`; for every `n ≥ 1` (no bound `m`, as the paper notes) and every `b` (the paper's `b > 0` is not used); the middle term `∑_{n ≥ 1} Φ̄(b + γ √n)` is `measureReal_exists_crossing_le_tsum`. The sum-integral comparison is replaced by a pointwise count, `#{n ≥ 1 : c √n < Y} ≤ Y₊² / c²` (`tsum_measure_mul_sqrt_lt_le` in `Incognita/P009/CrossingTail.lean`) |
+| lem:crossing | proved | Incognita.P009.measureReal_exists_le_neg_mul_sqrt_le_iInf | (ii), for `b ≥ 0`, with `p*(b, m)` written as the infimum over `η ∈ (0, ∞)`; the bound at a fixed `η` is `measureReal_exists_le_neg_mul_sqrt_le`, Lévy's inequality `measureReal_exists_le_le_two_mul` (first crossing time, symmetry of `S_N - S_n`). These two lemmas also assume the steps measurable (`Measurable (X i)`), which the paper's random walk is |
+| lem:crossing | proved | Incognita.P009.integral_max_sub_sq_le | (iii), `Ψ₂(-b) = ∫ max (z - b) 0 ^ 2 ∂𝒩(0, 1)`, in `Incognita/P009/CrossingTail.lean`: the paper's closed form of `Ψ₂(-b)` and Mills' bound are merged into one comparison with the derivative of `-φ(z) ((1 + b²)(1/z - 1/z³ + 3/z⁵) + z - 2b)` (`hasDerivAt_millsAntideriv`) |
+| lem:crossing | proved | Incognita.P009.tsum_cdf_sub_mul_sqrt_le_sq_add_one | (iv), `Φ̄(√s Δ - b)` written `cdf (gaussianReal 0 1) (b - Δ √s)`, for every `b`; with the summability of the series |
 | lem:3-pstar | frozen | (next statements pull request) | |
+| lem:3-pstar | proved | Incognita.P009.pstar_le | in `Incognita/P009/Crossing.lean`: `√e` is `exp (1 / 2)`; the entry `1` is the value at `η = m` (one block) instead of the limit `η → ∞`; the tail factor is `cdf_neg_div_sqrt_le` |
 | prop:ucba | frozen | (next statements pull request) | |
 | lem:monotone | frozen | (next statements pull request) | |
 | lem:decomp-raised | frozen | (next statements pull request) | |
