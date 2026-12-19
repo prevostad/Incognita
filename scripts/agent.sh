@@ -1224,6 +1224,9 @@ is_draft_round() {   # a continuation of an incomplete draft, or a research roun
   [ "$ckind" = revise-fix ] && [ "$pr_role" = write-paper ] && [ "$pr_draft" = true ] \
     && [[ ",$pr_labels," == *",incomplete,"* || ",$pr_labels," == *",research,"* ]]
 }
+# progress_label: the result this round newly proved, when note_progress found one (the first line of
+# the round's comment then says `New result:`, which draft_state reads in scripts/lib.sh).
+progress_label=""
 note_progress() {  # [new head]: updates the counter "stall <pr>" of a draft round
   is_draft_round || return 0
   local l d
@@ -1233,8 +1236,12 @@ note_progress() {  # [new head]: updates the counter "stall <pr>" of a draft rou
       && result_labels "$1" "$d" | grep -qxF -e "$l" \
       && ! result_labels "$H" "$d" | grep -qxF -e "$l"; then
     counter_set "stall $pr" 0
+    progress_label=$l
     record_event progress "$role" "$pr" "$l"
-  elif [ -z "$cut_reason" ] && [ "$short_budget" != true ]; then
+  elif [ -z "$cut_reason" ] && [ "$short_budget" != true ] \
+      && ! { [ "$failed_session" = true ] && [[ ",$pr_labels," == *",research,"* ]]; }; then
+    # A research round that failed (an error, not a judgement of the work) does not end the
+    # research phase: one round without a new result does (draft_state); failures park as any task.
     counter_inc "stall $pr" >/dev/null
   fi
 }
@@ -1321,6 +1328,7 @@ if [ -n "$pr" ]; then
     is_draft_round && [[ ",$pr_labels," == *",research,"* ]] && title="Research round: pushed \`${sq:0:12}\`."
     is_fix_round && counter_inc "fix-rounds $pr" >/dev/null
     note_progress "$sq"
+    [ -n "$progress_label" ] && title="$title New result: \`$progress_label\`."
   fi
   [ "$failed_session" = true ] && title="$title The session stopped before the end ($subtype): the pull request is marked \`incomplete\`."
   { printf '%s\n\n' "$title"; cat "$summary"; footer "$sq"; } > "$tmp/body.md"

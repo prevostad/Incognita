@@ -201,14 +201,18 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    summary with `Progress:` or `No progress:` as above. The draft goes to the referees, as it
    stands, when `draft-judge` rates it `INCOGNITA_DRAFT_INTEREST` (7) or more, after
    `INCOGNITA_DRAFT_JUDGEMENTS` (4) judgements, or after a research round without a new result
-   (no such label, no commit, or refused, as above; `draft_state` in `scripts/lib.sh`); a draft
-   already rated is then submitted, never set aside. It is judged again only after a research
-   round has pushed (a mechanical rebase is not new work). A judge that gives no verdict is
-   handled as any review (partial reports continued; `needs-human` after repeated failures). The `draft-judge` reports
+   (no such label, no commit, or refused, as above, measured by the script against the round's
+   starting head; a round that fails with an error does not count; `draft_state` in
+   `scripts/lib.sh`); a draft already rated is then submitted, never set aside. It is judged again
+   only after a round proved a new result (the script then writes `New result:` in the first
+   line of the round's comment; a mechanical rebase, a repair or a round without one is not new
+   work), whatever its build: the research round repairs its build and conflicts itself, and the
+   referees get it green. A judge that gives no verdict is handled as any review (partial reports
+   continued; `needs-human` after repeated failures). The `draft-judge` reports
    are for the authors and the loop only: the referees judge the paper from scratch, and only
    their interest score is published. A draft also labelled `incomplete` is continued first;
 4. reviews of agent pull requests with a green build and no trusted verdict on their head for the
-   needed role, and `draft-judge` on a new head of a draft in its research phase (item 3): paper pull requests (the owner's too: branches `owner/*`, a new paper or a
+   needed role, and `draft-judge` on a draft in its research phase not yet judged since its last new result (item 3): paper pull requests (the owner's too: branches `owner/*`, a new paper or a
    presentation revision, §5.6) get `referee-scope`, then `referee-proofs` once scope accepted
    that head; statements pull requests get `review-statements`; roadmap proposals get
    `review-roadmap`; all others get `review-pr` (Tau Ceti's rubrics only when the owner turns them

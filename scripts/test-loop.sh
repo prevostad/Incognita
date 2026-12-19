@@ -291,8 +291,11 @@ h=$(pr 16 write-paper BB); research 16 research
 judged 16 0000000000000000000000000000000000000000 3 2026-12-20T01:00:00Z
 comment 16 owner "<!-- incognita:rebase:$h -->" "Rebased on main." 2026-12-20T02:00:00Z
 pass "a mechanical rebase since the judgement: not judged again" "== task: revise 16"
-comment 16 owner "<!-- incognita:revise-fix:$h -->" "Research round: pushed." 2026-12-20T03:00:00Z
-pass "a research round pushed since the judgement: judged again" "== task: draft-judge 16"
+comment 16 owner "<!-- incognita:revise-fix:$h -->" "Research round: pushed \`$h\`." 2026-12-20T03:00:00Z
+pass "a round pushed without a new result: not judged again" "== task: revise 16"
+comment 16 owner "<!-- incognita:revise-fix:$h -->" "Research round: pushed \`$h\`. New result: \`thm:b\`." 2026-12-20T04:00:00Z
+pass "a new result since the judgement: judged again" "== task: draft-judge 16"
+judged 16 "$h" 4 2026-12-20T05:00:00Z
 mkdir -p "$t/home/state/lifetime"; echo 1 > "$t/home/state/lifetime/stall_16"
 pass "a research round without a new result after a judgement: submitted" "would submit #16 to the referees (a research round after a judgement found no new result)"
 world "Reviewed by owner: 2026-11-14"

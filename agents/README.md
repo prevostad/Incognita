@@ -126,8 +126,8 @@ and `scripts/agent.sh` refuses to start without it.
    branch with `--force-with-lease` against `H` (`fix-pr`, `revise`) and a comment. A writing session
    that fails (timeout, `error_max_turns`…) with commits gives a **draft PR labelled `incomplete`**,
    continued later by `revise` (a paper PR) or `fix-pr` (any other). A `write-paper` session that
-   ends normally gives a **draft PR labelled `research`** (AGENTS.md §3): `draft-judge` rates each
-   new head, `revise` continues it (a research round), and the loop marks it ready for the referees
+   ends normally gives a **draft PR labelled `research`** (AGENTS.md §3): `draft-judge` rates it
+   (again after each new result), `revise` continues it (a research round), and the loop marks it ready for the referees
    (`submit_draft`, comment `draft-submitted`) when `draft_state` (`scripts/lib.sh`) says so. Reviewers: the report (the file `.agents/report.md` of the session, read only when it ended
    normally; its first line is the verdict, AGENTS.md 5.4) is posted as a comment whose first line is the
    hidden marker `<!-- incognita:<role>:<H> -->`, then the commit statuses are set on `H` with the
@@ -282,7 +282,7 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    revisions — `revise` for paper PRs (referees' `major`, failed build, failed rebase, incomplete
    draft, research round of a draft labelled `research`), `fix-pr` for the others (changes requested, failed build, failed rebase, incomplete draft;
    for a Lean PR, once every rubric judged the head, or at once after a rubric's `block`);
-   reviews (`draft-judge` on a new head of a draft labelled `research`; `referee-scope`, then `referee-proofs`; `review-statements`; `review-pr`; then, for a
+   reviews (`draft-judge` on a draft labelled `research` not judged since its last new result; `referee-scope`, then `referee-proofs`; `review-statements`; `review-pr`; then, for a
    Lean PR, the first rubric without a verdict on the head, `rubric-<name>`); every
    `INCOGNITA_ROTATION_EVERY` tasks a `garden` (only once a proof marker `catalogue/results/*.toml`
    exists) or `bibliographer` task; `prove` (frozen statements still open and not superseded; the

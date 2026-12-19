@@ -825,8 +825,10 @@ choose_task() {
       if [ "$role" = write-paper ] && [ "$(counter_get "stall $n")" -ge "$INCOGNITA_SET_ASIDE_AFTER" ]; then
         # A draft that draft-judge has rated has a paper: it goes to the referees as it stands; a draft
         # never rated is set aside (AGENTS.md §3).
-        if has_label "$labels" research && tc=$(trusted_comments "$n") \
-            && jq -e 'any(.[]; .kind == "draft-judge")' <<<"$tc" >/dev/null; then
+        if has_label "$labels" research; then
+          tc=$(trusted_comments "$n") || continue   # unknown: decided at a later pass
+        else tc='[]'; fi
+        if jq -e 'any(.[]; .kind == "draft-judge")' <<<"$tc" >/dev/null; then
           submit_draft "$n" "$H" "$(counter_get "stall $n") rounds in a row without a new result after a judgement"
         else
           close_set_aside "$n" "$H" "$(counter_get "stall $n") continuation rounds in a row without progress" "$(pr_title_of "$n")"

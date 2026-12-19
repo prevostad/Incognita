@@ -1070,19 +1070,22 @@ cs() { jq -s . ; }
 none=$(printf '' | cs)
 j5=$( { jc draft-judge "$H1" 2026-12-20T01:00:00Z "$(printf 'Verdict: 5/10\n\nx')"; } | cs)
 j7=$( { jc draft-judge "$H1" 2026-12-20T01:00:00Z "$(printf 'Verdict: 7/10\n\nx')"; } | cs)
-jround=$( { jc draft-judge "$H2" 2026-12-20T01:00:00Z "$(printf 'Verdict: 3/10\n\nx')"; jc revise-fix "$H1" 2026-12-20T02:00:00Z "Research round: pushed"; } | cs)
+jround=$( { jc draft-judge "$H2" 2026-12-20T01:00:00Z "$(printf 'Verdict: 3/10\n\nx')"; jc revise-fix "$H1" 2026-12-20T02:00:00Z "$(printf 'Research round: pushed `1111`. New result: `thm:b`.\n\nsummary')"; } | cs)
+jnores=$( { jc draft-judge "$H2" 2026-12-20T01:00:00Z "$(printf 'Verdict: 3/10\n\nx')"; jc revise-fix "$H1" 2026-12-20T02:00:00Z "$(printf 'Research round: pushed `1111`.\n\nProgress: `thm:b` (claimed in the summary only)')"; } | cs)
 jrebase=$( { jc draft-judge "$H2" 2026-12-20T01:00:00Z "$(printf 'Verdict: 3/10\n\nx')"; jc rebase "$H1" 2026-12-20T02:00:00Z "Rebased"; } | cs)
 jpart=$( { jc draft-judge-partial "$H1" 2026-12-20T01:00:00Z "$(printf 'Partial report: ...\n\nx')"; } | cs)
 j4=$( { jc draft-judge "$H2" 2026-12-20T01:00:00Z "Verdict: 3/10"; jc draft-judge "$H2" 2026-12-20T02:00:00Z "Verdict: 4/10"
         jc draft-judge "$H2" 2026-12-20T03:00:00Z "Verdict: 4/10"; jc draft-judge "$H1" 2026-12-20T04:00:00Z "Verdict: 5/10"; } | cs)
-ok "draft_state: never judged, or a research round pushed since: judge (a partial report is not a judgement)" \
+ok "draft_state: never judged, or a new result since the judgement: judge (a partial report is not a judgement)" \
   '[ "$(draft_state "$none" 0)" = judge ] && [ "$(draft_state "$jround" 0)" = judge ] && [ "$(draft_state "$jpart" 0)" = judge ]'
 ok "draft_state: a mechanical rebase since the judgement: not judged again" '[ "$(draft_state "$jrebase" 0)" = "continue 3" ]'
 ok "draft_state: judged below the threshold: a research round" '[ "$(draft_state "$j5" 0)" = "continue 5" ]'
 ok "draft_state: judged 7/10: submitted" '[[ "$(draft_state "$j7" 0)" == "submit draft-judge rated its interest 7/10" ]]'
 ok "draft_state: INCOGNITA_DRAFT_INTEREST is the threshold" '[[ "$(INCOGNITA_DRAFT_INTEREST=5 draft_state "$j5" 0)" == submit* ]]'
 ok "draft_state: the fourth judgement: submitted as it stands" '[[ "$(draft_state "$j4" 0)" == "submit 4 judgements (last: 5/10)" ]]'
-ok "draft_state: a research round without a new result after a judgement: submitted" '[[ "$(draft_state "$jround" 1)" == "submit a research round"* ]]'
+ok "draft_state: a round pushed without a new result (the script's first line, not the summary): not judged again" '[ "$(draft_state "$jnores" 0)" = "continue 3" ]'
+ok "draft_state: a research round without a new result after a judgement: submitted" '[[ "$(draft_state "$jnores" 1)" == "submit a research round"* ]]'
+ok "draft_state: a new result not judged yet (a cut round), then a round without one: judged first" '[ "$(draft_state "$jround" 1)" = judge ]'
 ok "draft_state: rounds without progress before any judgement do not submit" '[ "$(draft_state "$none" 2)" = judge ]'
 ok "draft_state: comments that cannot be read: no answer (not \"never judged\")" '! draft_state "" 0 >/dev/null 2>&1'
 # Deterministic verdict enforcement from the referee defect table (including round-1 style accumulation).

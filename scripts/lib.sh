@@ -1275,8 +1275,9 @@ close_set_aside() {
 # work (comment kind `draft-judge`, first line `Verdict: <n>/10`), and a research round (revise,
 # comment kind `revise-fix` when it pushes) answers it with a new result.
 # draft_state <trusted comments> <rounds without progress since the last judgement>:
-#   judge             never judged, or a research round pushed since the last judgement (a mechanical
-#                     rebase, comment kind `rebase`, changes the head but not the work: not judged again);
+#   judge             never judged, or a round proved a new result since the last judgement (first line
+#                     of its comment `revise-fix`: `New result:`, written by scripts/agent.sh after
+#                     note_progress; a round without one, or a mechanical rebase, is not judged again);
 #   continue <score>  judged below INCOGNITA_DRAFT_INTEREST, fewer than INCOGNITA_DRAFT_JUDGEMENTS times;
 #   submit <reason>   to the referees: rated high enough, judged INCOGNITA_DRAFT_JUDGEMENTS times, or a
 #                     research round after a judgement found no new result (the counter `stall <pr>`
@@ -1286,16 +1287,14 @@ draft_state() {
   local n score
   n=$(jq "$SINCE_REJECTED_JQ"' since_rejected | [.[] | select(.kind == "draft-judge")] | length' <<<"$1") || return 1
   [[ "$n" =~ ^[0-9]+$ ]] || return 1
-  if [ "$n" -gt 0 ] && [ "${2:-0}" -gt 0 ]; then
-    echo "submit a research round after a judgement found no new result"; return 0
-  fi
   score=$(jq -r "$SINCE_REJECTED_JQ"' since_rejected
       | ([.[] | select(.kind == "draft-judge")] | last) as $j
-      | ([.[] | select(.kind == "revise-fix")] | last) as $r
+      | ([.[] | select(.kind == "revise-fix" and (.body | split("\n")[0] | test("New result: ")))] | last) as $r
       | if $j == null or ($r != null and $r.created_at > $j.created_at) then "" else $j.body end' <<<"$1" \
     | report_verdict) || return 1
   score=${score%/10}
   if ! [[ "$score" =~ ^[0-9]+$ ]]; then echo judge
+  elif [ "${2:-0}" -gt 0 ]; then echo "submit a research round after a judgement found no new result"
   elif [ "$score" -ge "$INCOGNITA_DRAFT_INTEREST" ]; then echo "submit draft-judge rated its interest $score/10"
   elif [ "$n" -ge "$INCOGNITA_DRAFT_JUDGEMENTS" ]; then echo "submit $n judgements (last: $score/10)"
   else echo "continue $score"; fi
@@ -1305,13 +1304,15 @@ draft_state() {
 submit_draft() {
   local n=$1 sha=$2 why=$3 f
   if is_dry; then log "dry run: would submit #$n to the referees ($why)"; return 0; fi
+  # Both labels go (a draft submitted from the incomplete path keeps no `incomplete`: try_merge skips it).
+  gh pr edit "$n" --remove-label incomplete >/dev/null 2>&1
   gh pr ready "$n" >/dev/null 2>&1 || { log "could not mark #$n ready for review: tried again at the next pass"; return 1; }
   gh pr edit "$n" --remove-label research >/dev/null 2>&1 || log "could not remove the label research of #$n"
   f=$(mktemp)
   printf 'End of the research phase (AGENTS.md section 3): %s. The paper goes to the referees.\n' "$why" > "$f"
   post_comment "$n" draft-submitted "$sha" "$f" >/dev/null
   rm -f "$f"
-  counter_set "stall $n" 0
+  counter_set "stall $n" 0; counter_set "build-repairs $n" 0
   record_event draft-submitted - "$n" "$why"
   log "submitted #$n to the referees: $why"
 }
