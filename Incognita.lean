@@ -60,6 +60,7 @@ public import Incognita.ForLML.InformationTheory.KullbackLeibler.Convex
 public import Incognita.ForLML.Online.Bandit.Algorithms.Regret.UCB
 public import Incognita.ForLML.Probability.HasCondDistrib
 public import Incognita.ForLML.Probability.SubGaussianMaximal
+public import Incognita.ForLML.Probability.VilleIID
 public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
 public import Incognita.ForMathlib.MeasureTheory.Integral.LintegralSq
@@ -349,10 +350,13 @@ public import Incognita.P008.KnownCases
 public import Incognita.P008.LowerBound
 public import Incognita.P008.PositivePart
 public import Incognita.P008.Witnesses
+public import Incognita.P009.BlocksKl
 public import Incognita.P009.Continuity
 public import Incognita.P009.Crossing
+public import Incognita.P009.CrossingProofs
 public import Incognita.P009.CrossingTail
 public import Incognita.P009.ElementarySums
+public import Incognita.P009.GaussianBlocks
 public import Incognita.P009.GaussianTails
 public import Incognita.P009.GlrIndex
 public import Incognita.P009.GlrIndexProofs
