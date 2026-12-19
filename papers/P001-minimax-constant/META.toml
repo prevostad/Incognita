@@ -7,5 +7,5 @@ kind = "internal"
 directions = ["D19"]
 authors = ["claude-opus-5-5"]
 version = 5
-origin = "B"
+origin = "B2"
 depends_on = []
