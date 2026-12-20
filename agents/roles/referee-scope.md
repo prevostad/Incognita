@@ -193,16 +193,12 @@ style defects, or 5 or more different criteria W1–W18, or 3 or more on one cri
 row). Your report, in this order (IDs `SC<round>.<n>`). It starts with
 a **rubric**, one row per criterion, for the reader who wants the state at a glance: ✅ no defect
 (or style only), ⚠️ gap, error or unclear defects to fix, ❌ a fatal defect; the summary is one sentence and names the
-defect IDs. The **interest score** rates the significance of the result for the research community,
-as an expert of the field would judge it: not for the owner, not for the roadmap or this library.
-From 1 to 10 (the owner's scale, 2026-11-15): 1–2 a correct but minor result, of interest to few
-specialists; 3–4 a useful technical result or tool that specialists of the topic would reuse; 5–6
-a solid contribution, of the level of a good specialized journal or conference of the field; 7–8 a
-strong result, of the level of the best venues of the field; 9–10 a result of interest beyond its
-field. Use the whole scale: inside a band, the higher score for the more general or more surprising
-result. Justify it in the summary by what the
-result changes in the published literature. It never changes the verdict, and it is not a reward:
-do not inflate it.
+defect IDs. Give the **interest score** from 1 to 10 following the scale and library rule of
+`AGENTS.md` §5.4 (treat accepted papers of this library as already published: never discount a
+paper because an accepted library paper it builds on is unpublished outside this repository, and
+judge its incremental contribution beyond both the published literature and those library papers).
+Justify it in the summary by what the result changes in the literature. It never changes the
+verdict, and it is not a reward: do not inflate it.
 
 ```
 Verdict: accept | major | reject

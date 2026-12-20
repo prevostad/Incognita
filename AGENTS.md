@@ -196,7 +196,7 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    `incomplete` too if its session was cut), which goes to the referees only at the end of the
    phase; the label is set only then, so a paper already with the referees never goes back to it.
    `draft-judge` (read-only, the authors' model) rates the interest of the draft's work from 1 to 10
-   (`agents/roles/draft-judge.md`, the scale of `referee-scope`) and says what limits it; a
+   (`agents/roles/draft-judge.md`, the scale of §5.4) and says what limits it; a
    research round (`revise`) reads that report, decides how to raise the interest, and ends its
    summary with `Progress:` or `No progress:` as above. The draft goes to the referees, as it
    stands, when `draft-judge` rates it `INCOGNITA_DRAFT_INTEREST` (7) or more, after
@@ -563,9 +563,22 @@ the figures and how to run it (criterion W16).
   criterion (scope: novelty, roadmap fit, interest, bibliography, attribution, presentation, the
   last one summarising the criteria W1–W18; proofs: correctness, completeness, ready for Lean), its
   state (✅ no defect or style only, ⚠️ gap, error or unclear, ❌ fatal) and a one-sentence summary naming the defect
-  IDs. The scope referee also gives an
-  **interest score** from 1 to 10: the significance of the result for the research community, as an expert of the field would judge it, not for the owner or the roadmap (the scale is in its role file). The rubric is
-  a summary: the verdict is still computed from the defect table.
+  IDs. The scope referee (and `draft-judge`, §3) also gives an **interest score** from 1 to 10 (the
+  owner's scale, 2026-11-15; library rule, 2026-12-20): the significance of what the paper proves
+  for the research community, as an expert of the field would judge it **if the accepted papers of
+  this library it builds on were already published** — not for the owner or the roadmap. Never
+  discount a result merely because an accepted library paper it extends (such as `INC-P000` or
+  `INC-P002`) is not yet published outside this repository; conversely, judge its incremental
+  contribution *beyond* both the published literature and those accepted library papers (a routine
+  corollary of an accepted library paper still rates low). Scale: **1–2** a correct but minor
+  result, of interest to few specialists; **3–4** a useful technical result or tool that
+  specialists of the topic would reuse; **5–6** a solid contribution, of the level of a good
+  specialized journal or conference of the field; **7–8** a strong result, of the level of the best
+  venues of the field; **9–10** a result of interest beyond its field. Use the whole scale (inside
+  a band, the higher score for the more general or more surprising result), justify it in the
+  summary by what the result changes in the literature (treating accepted library papers as
+  published), and never inflate it; it never changes the verdict. The rubric is a summary: the
+  verdict is still computed from the defect table.
 - **Defect classes** (words since 2026-12-01, owner; before: F, G, L, R, P, in that order, still read
   in old reports). **fatal**: the main statement is false, already known, a corollary of KNOWN.md or
   of the literature, out of the roadmap, or re-derives a private entry. **gap**: an unjustified step

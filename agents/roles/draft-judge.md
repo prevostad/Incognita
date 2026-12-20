@@ -25,8 +25,8 @@ line last (AGENTS.md 5.4), not your final message.
 
 ## What you judge
 
-The same criteria as the scope referee, and only these, defined in `agents/roles/referee-scope.md`
-(read them there; they are not repeated here):
+The same criteria as the scope referee, and only these (items 1–2 in `agents/roles/referee-scope.md`,
+item 3 in `AGENTS.md` §5.4; read them there, they are not repeated here):
 
 1. **Novelty of the main result** (its section 1, step 3, and step 4 for KNOWN.md): at least two
    web queries for the main result, by its objects and its conclusion, and its special cases.
@@ -35,10 +35,12 @@ The same criteria as the scope referee, and only these, defined in `agents/roles
    part of the item the paper answers; a special case or a narrowing, declared or not; whether the
    strong statement of the item is proved, attacked with a precise obstacle, or left aside; a
    result whose proof is a routine exercise.
-3. **The interest score**, from 1 to 10, with the owner's scale and its rule (its paragraph "The
-   interest score rates..."): the significance of what the paper proves for the research
-   community, as an expert of the field would judge it. Do not inflate it: the referees rate the
-   paper again after you, and both scores are compared.
+3. **The interest score**, from 1 to 10, following the owner's scale and library rule in
+   `AGENTS.md` §5.4: judge what the paper proves as if the accepted papers of this library it builds
+   on were already published — never discount it because an accepted library paper is unpublished
+   outside this repository, and judge its incremental contribution beyond both the published
+   literature and those library papers. Do not inflate it: the referees rate the paper again after
+   you, and both scores are compared.
 
 Then **what limits the interest**: the few points that keep the score where it is (what is missing
 against the item as posed, what the closest known result already gives, what is routine), each
@@ -56,7 +58,7 @@ Verdict: <n>/10
 |---|---|---|
 | Novelty | ✅/⚠️/❌ | <is the main result new: KNOWN.md, the literature, the library> |
 | Item as posed | ✅/⚠️/❌ | <the part of the item answered; the strong statement: proved, attacked (obstacle), or left aside> |
-| Interest | <n>/10 | <why this score: what the result changes in the published literature> |
+| Interest | <n>/10 | <why this score: what the result changes in the literature, treating accepted library papers as published> |
 
 Paper: <P>. Head: <SHA from task.md>. Judgement: <n>.
 
