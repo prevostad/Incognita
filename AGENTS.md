@@ -36,7 +36,7 @@ example the errata entries to resolve), and the list of context files the script
 | `open-prs.md` | the open pull requests with their role and target: those targets are busy, never work on them |
 | `pr.diff` | the diff of the pull request (from its merge base with `main` to the head named in task.md) |
 | `pr.txt` | its title and description |
-| `reports.md` | previous trusted reports on the pull request (referee reports, reviews, fix rounds), oldest first; for `write-paper` and `referee-scope`, also the referee reports of the roadmap's rejected papers; for `bibliographer` on a paper, the scope referees' reports on the pull request that added it |
+| `reports.md` | previous trusted reports on the pull request (referee reports, reviews, fix rounds), oldest first; for `write-paper`, `draft-judge` and `referee-scope`, also the referee reports of the roadmap's rejected papers; for `bibliographer` on a paper, the scope referees' reports on the pull request that added it |
 | `revision.diff` | for a reviewer who already reported on this pull request: the diff from the head of its last report to the current head (for a paper, its directory only) |
 | `papers.md` | for `write-paper`: the papers of the roadmap and the items they serve, on `main`, in open pull requests, rejected, and set aside |
 | `items.md` | for `write-paper` and `propose-roadmap`: the items of the roadmap (D, F, C) and their status: open, taken (an open pull request), covered (a paper on `main`, a rejected paper, a set-aside draft), closed or dropped (`scripts/certify.py items`; for `propose-roadmap`, from `main` only) |
@@ -59,7 +59,7 @@ experiments); `ls`, `grep`, `wc`, `mkdir`; local git `add`, `commit`, `rm`, `mv`
 pushes your commits and opens or updates the pull request. Python never downloads anything. The web
 is for reading only: never post, sign up or submit anything.
 
-**Reviewers** (`referee-scope`, `referee-proofs`, `review-statements`, `review-pr`, `review-roadmap`,
+**Reviewers** (`draft-judge`, `referee-scope`, `referee-proofs`, `review-statements`, `review-pr`, `review-roadmap`,
 and the rubrics `rubric-<name>` of Tau Ceti's review, section 6.8) are read-only:
 they change no file of the repository and make no commit (the referees compile the paper, and
 `referee-proofs` may write numerical experiments in `.agents/scratch/`: none of this is
@@ -191,9 +191,28 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    or refused), the draft is **set aside**: closed with the label `set-aside`, its branch and
    notebook kept, its items counted as covered as for a rejected paper (§5.4) until the owner
    reopens it (rounds cut by a quota, the weekly cap or the deadline, and rounds given less than
-   their role's time, are not counted);
+   their role's time, are not counted). **The research phase of a new paper** (owner,
+   2026-12-19): `write-paper` opens its pull request as a draft labelled `research` (and
+   `incomplete` too if its session was cut), which goes to the referees only at the end of the
+   phase; the label is set only then, so a paper already with the referees never goes back to it.
+   `draft-judge` (read-only, the authors' model) rates the interest of the draft's work from 1 to 10
+   (`agents/roles/draft-judge.md`, the scale of `referee-scope`) and says what limits it; a
+   research round (`revise`) reads that report, decides how to raise the interest, and ends its
+   summary with `Progress:` or `No progress:` as above. The draft goes to the referees, as it
+   stands, when `draft-judge` rates it `INCOGNITA_DRAFT_INTEREST` (7) or more, after
+   `INCOGNITA_DRAFT_JUDGEMENTS` (4) judgements, or after a research round without a new result
+   (no such label, no commit, or refused, as above, measured by the script against the round's
+   starting head; a round that fails with an error before pushing anything does not count; `draft_state` in
+   `scripts/lib.sh`); a draft already rated is then submitted, never set aside. It is judged again
+   only after a round proved a new result (the script then writes `New result:` in the first
+   line of the round's comment; a mechanical rebase, a repair or a round without one is not new
+   work), whatever its build: the research round repairs its build and conflicts itself, and the
+   referees get it green. A judge that gives no verdict is handled as any review (partial reports
+   continued; `needs-human` after repeated failures). The `draft-judge` reports
+   are for the authors and the loop only: the referees judge the paper from scratch, and only
+   their interest score is published. A draft also labelled `incomplete` is continued first;
 4. reviews of agent pull requests with a green build and no trusted verdict on their head for the
-   needed role: paper pull requests (the owner's too: branches `owner/*`, a new paper or a
+   needed role, and `draft-judge` on a draft in its research phase not yet judged since its last new result (item 3): paper pull requests (the owner's too: branches `owner/*`, a new paper or a
    presentation revision, §5.6) get `referee-scope`, then `referee-proofs` once scope accepted
    that head; statements pull requests get `review-statements`; roadmap proposals get
    `review-roadmap`; all others get `review-pr` (Tau Ceti's rubrics only when the owner turns them
@@ -526,7 +545,7 @@ the figures and how to run it (criterion W16).
   judges the presentation on the **reader build** (the text of its PDF, with the criteria W1–W18
   of [docs/writing.md](docs/writing.md)), `referee-proofs` checks the proofs on the **blueprint
   build**.
-- **The report is a file, and every review can be resumed.** Every reviewer (referees, `review-pr`,
+- **The report is a file, and every review can be resumed.** Every reviewer (referees, `draft-judge`, `review-pr`,
   `review-statements`, `review-roadmap`, the rubrics of section 6.8) writes its report in
   `.agents/report.md` (not in the repository), as it goes: after each node, section or check, what
   was checked and what was found. When the review is complete, the file becomes the final report
@@ -1019,6 +1038,7 @@ trailers of the loop's merge commits), the gardening log and the human audits. L
 | Role | Model | Does |
 |---|---|---|
 | `write-paper` | author | writes a paper for an open item of an approved roadmap |
+| `draft-judge` | author | rates the interest of a new paper's draft in its research phase, for its authors (§3); read-only |
 | `referee-scope` | reviewer | novelty and bibliography (technique by technique), KNOWN.md, roadmap fit, interest, attribution, presentation (reader build) |
 | `referee-proofs` | reviewer | checks every node and proof line by line (blueprint build) |
 | `revise` | author | answers referee reports, an erratum or a dependency check, and revises a presentation revision: new version of the paper |

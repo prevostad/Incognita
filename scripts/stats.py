@@ -1286,7 +1286,7 @@ def category(role):
 # The stages of a paper's way (AGENTS.md 5.5): the role of a session gives its stage; a review, a
 # rubric or a fix round belongs to the stage of the pull request it works on.
 STAGES = ("writing", "refereeing", "acceptance", "statements", "proofs", "gardening", "bibliography", "other")
-STAGE_OF_ROLE = {"write-paper": "writing", "referee-scope": "refereeing", "referee-proofs": "refereeing",
+STAGE_OF_ROLE = {"write-paper": "writing", "draft-judge": "writing", "referee-scope": "refereeing", "referee-proofs": "refereeing",
                  "revise": "refereeing", "formalize-statements": "statements", "review-statements": "statements",
                  "prove": "proofs", "garden": "gardening", "bibliographer": "bibliography"}
 

@@ -4,7 +4,8 @@
 #
 # Usage: scripts/agent.sh <role> [target]
 #   write-paper <Roadmap>          formalize-statements <Paper>     prove <Paper>
-#   referee-scope <PR>             referee-proofs <PR>              review-statements <PR>
+#   draft-judge <PR>               referee-scope <PR>               referee-proofs <PR>
+#   review-statements <PR>
 #   review-pr <PR>                 revise <PR> | revise <Paper>     fix-pr <PR> | fix-pr main
 #   bibliographer [<Paper>|-]      garden                           propose-roadmap <Roadmap> | -
 #   review-roadmap <PR>             rubric-<name> <PR> (Tau Ceti's rubric <name>, a Lean PR)
@@ -55,14 +56,16 @@ fi
 
 # ---------------------------------------------------------------- parameters of the role
 upper=$(printf '%s' "$role" | tr 'a-z-' 'A-Z_')
+# The model is its side's (draft-judge: the authors'); the time, a review's for every read-only role.
 if [ "$role" = review-statements ]; then
   # The freeze: the statements Lean will hold the paper to (INCOGNITA_MODEL_FREEZE, the reviewers' model).
-  model=$INCOGNITA_MODEL_FREEZE timeout_s=$INCOGNITA_TIMEOUT_REVIEW
-elif is_review_role "$role"; then
-  model=$INCOGNITA_MODEL_REVIEWER timeout_s=$INCOGNITA_TIMEOUT_REVIEW
+  model=$INCOGNITA_MODEL_FREEZE
+elif [ "$(role_side "$role")" = reviewer ]; then
+  model=$INCOGNITA_MODEL_REVIEWER
 else
-  model=$INCOGNITA_MODEL_AUTHOR timeout_s=$INCOGNITA_TIMEOUT_WRITE
+  model=$INCOGNITA_MODEL_AUTHOR
 fi
+if is_review_role "$role"; then timeout_s=$INCOGNITA_TIMEOUT_REVIEW; else timeout_s=$INCOGNITA_TIMEOUT_WRITE; fi
 v=INCOGNITA_MODEL_$upper; [ -n "${!v:-}" ] && model=${!v}
 v=INCOGNITA_TIMEOUT_$upper; [ -n "${!v:-}" ] && timeout_s=${!v}
 nominal_s=$timeout_s   # the role's own time; a session given less (the deadline is near) is "short"
@@ -85,7 +88,8 @@ rebase_tools="Bash(git rebase origin/main),Bash(git rebase --continue),Bash(git 
 case "$role" in
   # The scope referee compiles the reader build and reads its text (pdftotext); its files are never
   # collected.
-  referee-scope) tools="$read_tools,$exec_tools,Write,Edit" ;;
+  # draft-judge reads the draft as the scope referee does.
+  referee-scope|draft-judge) tools="$read_tools,$exec_tools,Write,Edit" ;;
   # Numerical experiments in .agents/scratch/ (a reviewer's files are never collected).
   referee-proofs) tools="$read_tools,$exec_tools,Write,Edit,Bash(mkdir:*)" ;;
   review-statements|review-pr) tools="$read_tools,$lean_tools,Write,Edit" ;;
@@ -156,7 +160,7 @@ paper_of_ref() {  # ref: the paper directories a PR adds or changes (merge-base(
 case "$role:$target" in
   fix-pr:main)
     eff_role=fix-main ;;
-  referee-*:*|review-*:*|rubric-*:*|fix-pr:*|revise:[0-9]*)
+  referee-*:*|review-*:*|rubric-*:*|draft-judge:*|fix-pr:*|revise:[0-9]*)
     [[ "$target" =~ ^[0-9]+$ ]] || { echo "$role needs a pull request number" >&2; exit 2; }
     pr=$target
     info=$(ghr pr view "$pr" --json number,title,body,headRefName,headRefOid,isCrossRepository,state,isDraft,labels,author,baseRefName) \
@@ -187,6 +191,7 @@ case "$role:$target" in
     [ "$kind" = scripted ] && finish skip "a-scripted-pull-request-of-the-loop"
     case "$role" in
       referee-scope|referee-proofs|revise) [ "$kind" = paper ] || finish skip "not-a-paper-pr" ;;
+      draft-judge) [ "$pr_role" = write-paper ] && [ "$pr_draft" = true ] || finish skip "not-a-paper-draft" ;;
       review-statements) [ "$kind" = statements ] || finish skip "not-a-statements-pr" ;;
       review-roadmap) [ "$kind" = roadmap ] || finish skip "not-a-roadmap-pr" ;;
       review-pr) [ "$kind" = generic ] || finish skip "not-a-generic-pr" ;;
@@ -284,7 +289,10 @@ if [ -n "$pr" ]; then
     if [ "$(jq 'length' <<<"$comments")" -gt 0 ]; then
       { echo "# Earlier reports on this pull request (written by the loop's sessions, oldest first)"
         echo
-        jq -r --arg h "$H" '.[] | "## \(.kind) on `\(.sha[0:12])`\(if .sha == $h then " (the current head)" else "" end), \(.created_at)\n\n\(.body)\n"' <<<"$comments"
+        # The referees judge a paper from scratch: draft-judge's reports are for the authors (AGENTS.md §3).
+        jq -r --arg h "$H" --argjson rev "$([ "$(role_side "$role")" = reviewer ] && echo true || echo false)" \
+          '.[] | select(($rev and (.kind | startswith("draft-judge"))) | not)
+           | "## \(.kind) on `\(.sha[0:12])`\(if .sha == $h then " (the current head)" else "" end), \(.created_at)\n\n\(.body)\n"' <<<"$comments"
       } | head -c 400000 > "$ctx/reports.md"
       files="$files reports.md"
     fi
@@ -549,7 +557,7 @@ if [ "$role" = propose-roadmap ]; then
   } > "$ctx/roadmaps.md"
   files="$files roadmaps.md"
 fi
-if [ "$role" = write-paper ] || [ "$role" = referee-scope ]; then
+if [ "$role" = write-paper ] || [ "$role" = referee-scope ] || [ "$role" = draft-judge ]; then
   if [ -n "$roadmap" ]; then
     # write-paper has read the list already (or stopped); for referee-scope, a list that cannot be
     # read gives no reports of rejected papers, logged.
@@ -602,6 +610,7 @@ add_situation() { situation="$situation- $*
 "; }
 [ -n "${INCOGNITA_NOTE:-}" ] && add_situation "$INCOGNITA_NOTE"
 [ -n "$item_note" ] && add_situation "$item_note"
+[ "$role" = write-paper ] && add_situation "Your paper opens in its research phase (AGENTS.md section 3): \`draft-judge\`, an independent judge, will rate the interest of what it proves out of 10. At $INCOGNITA_DRAFT_INTEREST/10 or more it goes straight to the referees; below, research rounds continue it, for at most $INCOGNITA_DRAFT_JUDGEMENTS judgements, and a round without a new result ends the phase. Write the strongest paper you can now: the strong statement of your item first."
 case "$ci_state" in FAILURE|TIMED_OUT|STARTUP_FAILURE|ERROR) add_situation "The build failed on the head (check \"Build and check\" of the workflow CI, or \"Compile papers\" of the workflow Papers): see \`ci-log.txt\`." ;; esac
 if [ -n "$H" ] && ! is_review_role "$role" && ! repo_git merge-base --is-ancestor "$M" "$H"; then
   add_situation "The branch is behind \`origin/main\`. If it conflicts, or for a Lean change, rebase it: \`git rebase origin/main\`."
@@ -614,6 +623,8 @@ fi
 if [ "$role" = revise ] && [ -n "$pr" ]; then
   if [ "$referee_round" = 1 ]; then
     add_situation "Revision round $(( rounds + 1 )) of $INCOGNITA_REVISION_ROUNDS: address the referees' latest reports (\`reports.md\`)."
+  elif [ "$pr_draft" = true ] && [[ ",$pr_labels," == *",research,"* ]] && [[ ",$pr_labels," != *",incomplete,"* ]]; then
+    add_situation "Research round of a new paper (AGENTS.md section 3), before the referees: the draft-judge reports are in \`reports.md\` (kind \`draft-judge\`)."
   else
     add_situation "Repair of a paper pull request (failed build, conflict with \`main\`, or an incomplete draft), not a revision round: no referee asked for changes on this head."
   fi
@@ -689,19 +700,22 @@ in_list owner-answers.md "$files" && add_situation "The owner's answers to earli
 "
 if is_review_role "$role"; then
   case "$role" in
-    referee-*) vlist='accept|major|reject' ;;
-    rubric-*) vlist='approve|request_changes|block' ;;
-    *) vlist='approve|request_changes|reject' ;;
+    referee-*) vline='Verdict: <accept|major|reject>' ;;
+    rubric-*) vline='Verdict: <approve|request_changes|block>' ;;
+    draft-judge) vline='Verdict: <n>/10' ;;   # n: the interest score, 1 to 10 (agents/roles/draft-judge.md)
+    *) vline='Verdict: <approve|request_changes|reject>' ;;
   esac
+  stat_note="sets the commit status of the head \`${H:0:12}\` from its verdict"
+  [ "$role" = draft-judge ] && stat_note="gives its score to the loop, which decides whether the draft goes to the referees (no commit status)"
   vrule=""
   case "$role" in referee-*) vrule="
 - The verdict is computed from your defect table: \`reject\` if any \`fatal\`, \`major\` if any \`gap\`, \`error\` or \`unclear\` (or, for \`referee-scope\`, once per pull request, style accumulation: 6+ \`style\` defects, 5+ W1–W18 criteria, or 3+ on one criterion), otherwise \`accept\`. The script checks the defect table and raises the verdict if needed." ;; esac
   scratch=""
   [ "$role" = referee-proofs ] && scratch=" (numerical experiments only in \`.agents/scratch/\`, never collected)"
   contract="- You change no file of the repository and make no commit$scratch.
-- **Your report is the file \`.agents/report.md\`** (not in the repository; AGENTS.md 5.4): the script posts it on pull request #$pr as a comment and sets the commit status of the head \`${H:0:12}\` from its verdict. Your final answer is never read.
+- **Your report is the file \`.agents/report.md\`** (not in the repository; AGENTS.md 5.4): the script posts it on pull request #$pr as a comment and $stat_note. Your final answer is never read.
 - Write it as you go: after each node, section or check, add what you checked and what you found. The session is stopped at its deadline; then the script posts the file as a partial report (no verdict) and the next \`$role\` session on this head continues from it.
-- When your review is complete, make the file your final report (remove the notes and defects that no longer hold: the script reads its defect table), and only then make its first line exactly \`Verdict: <$vlist>\`; the script reads that first line only (a \`Verdict:\` line further down is never read), and only when the session ended normally.$vrule
+- When your review is complete, make the file your final report (remove the notes and defects that no longer hold: the script reads its defect table), and only then make its first line exactly \`$vline\`; the script reads that first line only (a \`Verdict:\` line further down is never read), and only when the session ended normally.$vrule
 - A question only the owner can answer goes on its own line of the report, starting with \`Ask-owner: \`; the script forwards it."
 else
   contract="- Commit your work on the current branch (\`incognita-task\`). You cannot push: the script pushes.
@@ -1044,6 +1058,7 @@ if is_review_role "$role"; then
     referee-*:minor) verdict=major ;;   # reject if any fatal, major if any gap/error/unclear, accept if style only
     review-*:approve|review-*:request_changes|review-*:reject) ;;
     rubric-*:approve|rubric-*:request_changes|rubric-*:block) ;;
+    draft-judge:[1-9]/10|draft-judge:10/10) ;;
     *)
       log "no verdict: session $subtype${cut_reason:+ (cut: $cut_reason)}; .agents/report.md: $(wc -c < "$report") bytes; first line: \"$(awk 'NF { print; exit }' "$report" | one_line 200)\"; final answer (not read): $(wc -c < "$tmp/result.txt") bytes"
       # A review stopped before its verdict hands its report so far to the next session of the
@@ -1145,6 +1160,8 @@ open(path, "w", encoding="utf-8").write("".join(out))
   esac
   counter_set "review-fail $pr" 0
   counter_set "review-partial $pr" 0
+  # A judgement of a draft starts the count of research rounds without a new result again (draft_state).
+  [ "$role" = draft-judge ] && counter_set "stall $pr" 0
   # Questions for the owner.
   forward_questions "$report" "#$pr" "$H"
   # Papers: a rejection, or a major after the last revision round, closes the PR (D2). The round
@@ -1207,9 +1224,13 @@ is_fix_round() { [ -z "$cut_reason" ] && { [ "$ckind" = fix-pr ] || [ "$ckind" =
 # (result_labels: a `\label` inside a result environment, not the string anywhere in the directory,
 # notebook included: 2026-11-25 audit). A round without a commit, refused, or without such a line
 # counts as no progress, unless it was cut or given less than its role's timeout (short_budget).
-is_draft_round() {
-  [ "$ckind" = revise-fix ] && [ "$pr_role" = write-paper ] && [[ ",$pr_labels," == *",incomplete,"* ]]
+is_draft_round() {   # a continuation of an incomplete draft, or a research round (AGENTS.md §3)
+  [ "$ckind" = revise-fix ] && [ "$pr_role" = write-paper ] && [ "$pr_draft" = true ] \
+    && [[ ",$pr_labels," == *",incomplete,"* || ",$pr_labels," == *",research,"* ]]
 }
+# progress_label: the result this round newly proved, when note_progress found one (the first line of
+# the round's comment then says `New result:`, which draft_state reads in scripts/lib.sh).
+progress_label=""
 note_progress() {  # [new head]: updates the counter "stall <pr>" of a draft round
   is_draft_round || return 0
   local l d
@@ -1219,8 +1240,13 @@ note_progress() {  # [new head]: updates the counter "stall <pr>" of a draft rou
       && result_labels "$1" "$d" | grep -qxF -e "$l" \
       && ! result_labels "$H" "$d" | grep -qxF -e "$l"; then
     counter_set "stall $pr" 0
+    progress_label=$l
     record_event progress "$role" "$pr" "$l"
-  elif [ -z "$cut_reason" ] && [ "$short_budget" != true ]; then
+  elif [ -z "$cut_reason" ] && [ "$short_budget" != true ] \
+      && ! { [ "$failed_session" = true ] && [ -z "${1:-}" ] && [[ ",$pr_labels," == *",research,"* ]]; }; then
+    # A research round that failed with nothing pushed (an error, not a judgement of the work) does
+    # not end the research phase (draft_state): such failures park as any task. One that failed after
+    # pushing counts (the draft is then `incomplete`, and three such rounds bound it, as before).
     counter_inc "stall $pr" >/dev/null
   fi
 }
@@ -1304,8 +1330,10 @@ if [ -n "$pr" ]; then
     title="Revision round $(( rounds + 1 )) of $INCOGNITA_REVISION_ROUNDS: pushed \`${sq:0:12}\`."
   else
     title="Fix round: pushed \`${sq:0:12}\`."
+    is_draft_round && [[ ",$pr_labels," == *",research,"* ]] && title="Research round: pushed \`${sq:0:12}\`."
     is_fix_round && counter_inc "fix-rounds $pr" >/dev/null
     note_progress "$sq"
+    [ -n "$progress_label" ] && title="$title New result: \`$progress_label\`."
   fi
   [ "$failed_session" = true ] && title="$title The session stopped before the end ($subtype): the pull request is marked \`incomplete\`."
   { printf '%s\n\n' "$title"; cat "$summary"; footer "$sq"; } > "$tmp/body.md"
@@ -1328,9 +1356,16 @@ if [ -n "$pr" ]; then
     # counts for tonight's limit, never for parking; a cut one counts for nothing).
     finish skip pushed-incomplete "#$pr ($subtype)"
   fi
-  case ",$pr_labels," in
-    *,incomplete,*) gh pr edit "$pr" --remove-label incomplete >/dev/null 2>&1; gh pr ready "$pr" >/dev/null 2>&1 ;;
-  esac
+  if [ "$pr_draft" = true ] && [[ ",$pr_labels," == *",research,"* ]]; then
+    # A new paper in its research phase (label set only when write-paper opened it): it stays a
+    # draft; draft-judge rates the new work next and the loop decides (draft_state; AGENTS.md §3).
+    # A paper already with the referees, made a draft by a cut round, goes back to them below.
+    [[ ",$pr_labels," == *",incomplete,"* ]] && gh pr edit "$pr" --remove-label incomplete >/dev/null 2>&1
+  else
+    case ",$pr_labels," in
+      *,incomplete,*) gh pr edit "$pr" --remove-label incomplete >/dev/null 2>&1; gh pr ready "$pr" >/dev/null 2>&1 ;;
+    esac
+  fi
   finish ok "pushed #$pr ${sq:0:12}"
 fi
 
@@ -1342,12 +1377,18 @@ title=$(repo_git log -1 --format=%s "$new" | one_line 120)
 { printf 'Role: `%s`. Target: `%s`. Model: `%s`.\n\n' "$role" "$target" "$model"
   if [ "$failed_session" = true ]; then
     printf '> **Incomplete**: the session stopped before the end (`%s`). Its work is kept in this draft; an agent continues it.\n\n' "$subtype"
+  elif [ "$role" = write-paper ]; then
+    printf '> **Research phase** (AGENTS.md section 3): `draft-judge` rates this draft before the referees; research rounds continue it until it goes to them.\n\n'
   fi
   cat "$summary"
   printf '\n\nOpened by `scripts/agent.sh` (see agents/README.md).\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n'
 } > "$tmp/prbody.md"
 draft=()
-[ "$failed_session" = true ] && { ensure_labels; draft=(--draft --label incomplete); }
+# A new paper starts its research phase (AGENTS.md §3): a draft labelled `research`, judged before
+# the referees; a session cut before the end makes it `incomplete` too (continued first).
+if [ "$role" = write-paper ]; then ensure_labels; draft=(--draft --label research)
+  [ "$failed_session" = true ] && draft+=(--label incomplete)
+elif [ "$failed_session" = true ]; then ensure_labels; draft=(--draft --label incomplete); fi
 # Not retried blindly: a creation that timed out may have worked (then the PR of the branch is used).
 create_pr() {
   local i url

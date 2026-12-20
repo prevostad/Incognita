@@ -75,7 +75,7 @@ ok "usage: no weekly figure, not JSON, not an object, a bad figure: unreadable" 
 # ---- decisions before a task
 ok "cap: 50 go, 84.9 go, 85 short, 87 short, 88 stop, 93 stop (cap 88, margin 3)" '[ "$(cap_decision 50 88)$(cap_decision 84.9 88)$(cap_decision 85 88)$(cap_decision 87 88)$(cap_decision 88 88)$(cap_decision 93 88)" = gogoshortshortstopstop ]'
 ok "cap: none set, always go" '[ "$(cap_decision 99 "")" = go ]'
-ok "short roles near the cap: reviews and referees" 'all_short referee-scope referee-proofs review-statements review-pr review-roadmap'
+ok "short roles near the cap: reviews and referees" 'all_short referee-scope referee-proofs review-statements review-pr review-roadmap draft-judge'
 ok "long roles near the cap: write-paper, prove, revise, formalize-statements, fix-pr, propose-roadmap, bibliographer, garden" '! short_role write-paper && ! short_role prove && ! short_role revise && ! short_role formalize-statements && ! short_role fix-pr && ! short_role propose-roadmap && ! short_role bibliographer && ! short_role garden'
 ok "usage failures that waiting does not cure" 'usage_persistent "HTTP 401" && usage_persistent "HTTP 403" && usage_persistent "no token in x" && ! usage_persistent "HTTP 429" && ! usage_persistent "HTTP 000" && ! usage_persistent "HTTP 503"'
 
@@ -160,7 +160,7 @@ printf '%s five-hour window exhausted\n' "$(( $(now) - 5 ))" > "$INCOGNITA_STATE
 ok "cli_blocked: a reset in the past is forgotten" '! cli_blocked claude >/dev/null && [ ! -e "$INCOGNITA_STATE/blocked-claude" ]'
 # A crossed night: the readings come in the order of night_clis (authors, then reviewers).
 INCOGNITA_CLI_REVIEWER=agy
-ok "night_clis and role_cli of a crossed night" '[ "$(night_clis)" = "claude agy" ] && [ "$(role_cli prove)" = claude ] && [ "$(role_cli review-statements)" = agy ] && [ "$(role_side review-statements)" = reviewer ] && [ "$(role_cli review-pr)" = agy ] && [ "$(role_cli referee-scope)" = agy ] && [ "$(role_cli garden)" = claude ]'
+ok "night_clis and role_cli of a crossed night" '[ "$(night_clis)" = "claude agy" ] && [ "$(role_cli prove)" = claude ] && [ "$(role_cli review-statements)" = agy ] && [ "$(role_side review-statements)" = reviewer ] && [ "$(role_cli review-pr)" = agy ] && [ "$(role_cli referee-scope)" = agy ] && [ "$(role_cli garden)" = claude ] && [ "$(role_cli draft-judge)" = claude ]'
 gate 88 "88 - 10 -" "50 - 10 -"
 ok "gate, crossed: one CLI at the cap: only it waits, the night goes on" '[ "$G_RC" = 0 ] && [ "${G_BLOCK#* }" = cap ] && [ -z "$G_BLOCK_AGY" ]'
 gate 88 "50 - 100 $r" "50 - 10 -"

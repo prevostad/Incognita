@@ -776,7 +776,7 @@ pick_write_paper() {  # cap: fewer than this many papers in review in the roadma
 
 choose_task() {
   T_ROLE="" T_TARGET="" T_HEAD="" T_NOTE="" T_BUDGET=0 QUOTA_SKIP=""
-  local n H br draft mg role target labels ci kind cie sc pv rv rounds fixes fixer reopened lean rb lr bh
+  local n H br draft mg role target labels ci kind cie sc pv rv rounds fixes fixer reopened lean rb lr bh ds tc
   local fixes_list="" reviews_list=""
   # 1. main is red: one fix-main task. Until it is green again, no other task starts but the work on
   #    the pull request that fixes main (its repairs, its review): a red main would make every
@@ -799,6 +799,22 @@ choose_task() {
     # A paper is never closed for repairs (owner, 2026-11-15: P001 was closed after a conflict made by
     # other merges): only referees reject a paper. Real failures still park it (INCOGNITA_PARK_AFTER).
     if [ "$draft" = draft ]; then
+      # A new paper in its research phase (AGENTS.md §3; owner, 2026-12-19): draft-judge rates each
+      # new head, a research round (revise) answers it, until draft_state (scripts/lib.sh) submits it.
+      # A draft also labelled `incomplete` (a round stopped before the end) is continued first, below.
+      if [ "$role" = write-paper ] && has_label "$labels" research && ! has_label "$labels" incomplete; then
+        tc=$(trusted_comments "$n") || continue   # unknown, not "never judged"
+        ds=$(draft_state "$tc" "$(counter_get "stall $n")") || continue
+        case "$ds" in
+          judge) reviews_list="$reviews_list draft-judge:$n:$H:-" ;;
+          submit*) submit_draft "$n" "$H" "${ds#submit }" ;;   # refereed from the next pass on
+          continue*)
+            [ "$(night_rounds revise "$n")" -ge "$INCOGNITA_DRAFT_ROUNDS_NIGHT" ] && continue
+            ds=${ds#continue }   # "<score> <judgements>"
+            fixes_list="$fixes_list revise:$n:$H:judged-${ds% *}-${ds#* }" ;;
+        esac
+        continue
+      fi
       has_label "$labels" incomplete || continue
       if [ "$kind" != paper ] && [ "$fixes" -ge "$INCOGNITA_FIX_LIMIT" ]; then
         escalate "$n" "still incomplete after $fixes rounds"
@@ -808,7 +824,16 @@ choose_task() {
       # a hard question needs many); after INCOGNITA_SET_ASIDE_AFTER rounds in a row without progress
       # (scripts/agent.sh, note_progress) it is set aside. Cuts by the quota do not count.
       if [ "$role" = write-paper ] && [ "$(counter_get "stall $n")" -ge "$INCOGNITA_SET_ASIDE_AFTER" ]; then
-        close_set_aside "$n" "$H" "$(counter_get "stall $n") continuation rounds in a row without progress" "$(pr_title_of "$n")"
+        # A draft that draft-judge has rated has a paper: it goes to the referees as it stands; a draft
+        # never rated is set aside (AGENTS.md §3).
+        if has_label "$labels" research; then
+          tc=$(trusted_comments "$n") || continue   # unknown: decided at a later pass
+        else tc='[]'; fi
+        if jq -e 'any(.[]; .kind == "draft-judge")' <<<"$tc" >/dev/null; then
+          submit_draft "$n" "$H" "$(counter_get "stall $n") rounds in a row without a new result after a judgement"
+        else
+          close_set_aside "$n" "$H" "$(counter_get "stall $n") continuation rounds in a row without progress" "$(pr_title_of "$n")"
+        fi
         continue
       fi
       # At most INCOGNITA_DRAFT_ROUNDS_NIGHT rounds of one paper draft per night (cut rounds aside).
@@ -929,12 +954,14 @@ choose_task() {
       reviews_list="$reviews_list rubric-${rb#next }:$n:$H:-"
     fi
   done < "$ROWS"
-  local it r t h why note
+  local it r t h why note jd
   for it in $fixes_list $reviews_list; do
     IFS=: read -r r t h why <<< "$it"
     case "$why" in
       build) note="The build failed on the head (after one automatic rerun)." ;;
       conflict) note="The branch conflicts with main and the mechanical rebase failed: rebase it (\`git rebase origin/main\`)." ;;
+      judged-*) jd=${why#judged-}   # <score>-<judgements>
+        note="Research round of a new paper (AGENTS.md section 3): \`draft-judge\` rated the interest of this draft ${jd%-*}/10, judgement ${jd#*-} of at most $INCOGNITA_DRAFT_JUDGEMENTS (its report: the latest \`draft-judge\` in \`reports.md\`). The research phase ends when \`draft-judge\` rates the paper $INCOGNITA_DRAFT_INTEREST/10 or more, after its judgement $INCOGNITA_DRAFT_JUDGEMENTS, or after a round without a new result; the paper then goes to the referees as it stands, who judge it from scratch. Read the report, decide yourself how to raise the interest of the paper (the strong statement of its item first), and prove it: end the summary with \`Progress: <label>\` (the \`\\label\` of a theorem, proposition, lemma or corollary new in \`paper.tex\`) or \`No progress: <why>\`." ;;
       incomplete) note="Continue the incomplete work of this draft. A new paper: end the summary with \`Progress: <label>\` (a result newly proved: the \`\\label\` of a theorem, proposition, lemma or corollary new in \`paper.tex\`) or \`No progress: <why>\` (AGENTS.md section 3)." ;;
       review) note="The reviewers requested changes on the head: address the latest report of each (for a Lean pull request, its Incognita review and every rubric, \`rubric-<name>\`, in \`reports.md\`)." ;;
       block-*) note="The rubric \`${why#block-}\` (Tau Ceti's review) blocked the head: answer its latest report (\`reports.md\`, kind \`rubric-${why#block-}\`). Fix the problem within the purpose of the pull request; if it cannot be fixed there, or the finding is wrong, change nothing it concerns and say why in the summary (an \`Ask-owner:\` line if the owner must decide)." ;;

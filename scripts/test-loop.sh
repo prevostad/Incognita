@@ -267,6 +267,51 @@ pass "a draft two rounds without progress is still continued" "== task: revise 1
 echo 3 > "$t/home/state/lifetime/stall_11"
 pass "a draft three rounds in a row without progress is set aside" "would set #11 aside"
 rm -f "$t/home/state/lifetime/stall_11"
+# The research phase of a new paper (AGENTS.md §3; owner, 2026-12-19): a draft labelled `research`.
+research() {  # <pr> <labels, comma-separated>: the pull request is a draft with these labels
+  jq --argjson n "$1" --arg l "$2" \
+    'map(if .number == $n then (.isDraft = true | .labels = ($l | split(",") | map(select(. != "")) | map({name: .}))) else . end)' \
+    "$FAKE/prs.json" > "$FAKE/p.tmp" && mv "$FAKE/p.tmp" "$FAKE/prs.json"
+}
+judged() {  # <pr> <sha> <score> <created_at>: a draft-judge report on that head
+  comment "$1" owner "<!-- incognita:draft-judge:$2 -->" "$(printf 'Verdict: %s/10\n\nreport' "$3")" "$4"
+}
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 15 write-paper BB); research 15 research
+pass "a research draft not judged on its head: draft-judge" "== task: draft-judge 15"
+nopass "a research draft is not refereed" "== task: referee-scope 15"
+judged 15 "$h" 5 2026-12-20T01:00:00Z
+pass "judged 5/10: a research round" "== task: revise 15"
+pass "the research round reads the judge's score, the judgement number and the rule" 'rated the interest of this draft 5/10, judgement 1 of at most 4'
+pass "the research round is told when the phase ends" 'rates the paper 7/10 or more, after its judgement 4'
+judged 15 "$h" 7 2026-12-20T02:00:00Z
+pass "judged 7/10: submitted to the referees" "would submit #15 to the referees (draft-judge rated its interest 7/10)"
+nopass "judged 7/10: no research round" "== task: revise 15"
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 16 write-paper BB); research 16 research
+judged 16 0000000000000000000000000000000000000000 3 2026-12-20T01:00:00Z
+comment 16 owner "<!-- incognita:rebase:$h -->" "Rebased on main." 2026-12-20T02:00:00Z
+pass "a mechanical rebase since the judgement: not judged again" "== task: revise 16"
+comment 16 owner "<!-- incognita:revise-fix:$h -->" "Research round: pushed \`$h\`." 2026-12-20T03:00:00Z
+pass "a round pushed without a new result: not judged again" "== task: revise 16"
+comment 16 owner "<!-- incognita:revise-fix:$h -->" "Research round: pushed \`$h\`. New result: \`thm:b\`." 2026-12-20T04:00:00Z
+pass "a new result since the judgement: judged again" "== task: draft-judge 16"
+judged 16 "$h" 4 2026-12-20T05:00:00Z
+mkdir -p "$t/home/state/lifetime"; echo 1 > "$t/home/state/lifetime/stall_16"
+pass "a research round without a new result after a judgement: submitted" "would submit #16 to the referees (a research round after a judgement found no new result)"
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 17 write-paper BB); research 17 research
+for i in 1 2 3; do judged 17 0000000000000000000000000000000000000000 3 "2026-12-20T0$i:00:00Z"; done
+judged 17 "$h" 4 2026-12-20T05:00:00Z
+pass "the fourth judgement: submitted as it stands" "would submit #17 to the referees (4 judgements (last: 4/10))"
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 18 write-paper BB); research 18 research,incomplete
+pass "a research draft cut before the end: continued first" "== task: revise 18"
+pass "a research draft cut before the end: continued as an incomplete draft" "Continue the incomplete work of this draft"
+judged 18 "$h" 4 2026-12-20T01:00:00Z
+mkdir -p "$t/home/state/lifetime"; echo 3 > "$t/home/state/lifetime/stall_18"
+pass "a rated draft three rounds without progress: submitted, not set aside" "would submit #18 to the referees (3 rounds in a row without a new result after a judgement)"
+nopass "a rated draft three rounds without progress: not set aside" "would set #18 aside"
 world "Reviewed by owner: 2026-11-14"
 h=$(pr 12 write-paper BB)
 check 12 "Build and check" FAILURE
@@ -489,6 +534,8 @@ on_main roadmaps/BB/directions.md "$CAND"
 agent write-paper BB
 aok "write-paper: task.md names the class drawn and its free items" \
   '[ "$ARC" = 0 ] && { [[ "$AOUT" == *"the script drew the class D. Choose one as agents/roles/write-paper.md says (Choose the item): D1."* ]] || [[ "$AOUT" == *"the script drew the class C. Choose one as agents/roles/write-paper.md says (Choose the item): C1 (high)."* ]]; }'
+aok "write-paper: task.md says how the research phase ends (7/10, 4 judgements)" \
+  '[[ "$AOUT" == *"At 7/10 or more it goes straight to the referees; below, research rounds continue it, for at most 4 judgements"* ]]'
 prx 62 write-paper BB "$TAKE" > /dev/null
 agent write-paper BB
 aok "write-paper: D1 taken by an open pull request: only the class C" \

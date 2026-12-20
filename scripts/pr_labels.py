@@ -8,7 +8,8 @@ State labels (exactly one per open pull request of this repository, none when it
   ci-failed        the build failed on the last commit
   awaiting-review  the build is green; the needed reviews of the last commit are not all there
   awaiting-author  a reviewer or referee asked for changes (or rejected) on the last commit, or the
-                   pull request is a draft labelled incomplete (an agent continues it)
+                   pull request is a draft labelled incomplete (an agent continues it) or research
+                   (a new paper in its research phase, AGENTS.md section 3)
   ready-to-merge   build green and the needed reviews accept the last commit
   veto-window      a roadmap proposal approved by review-roadmap, waiting for the end of its veto
                    window or for the owner's approval (the loop then approves and merges it)
@@ -53,6 +54,7 @@ STATES = {
 FORK = ("fork", "BFD4F2", "From a fork: ignored by the agents")
 LOOP_LABELS = {  # same as ensure_labels in scripts/lib.sh
     "incomplete": ("FBCA04", "A session stopped before the end: its work is kept, an agent continues it"),
+    "research": ("0E8A16", "A new paper in its research phase: draft-judge rates its draft, an agent continues it, then it goes to the referees"),
     "rejected": ("B60205", "Paper rejected by the referees (reports kept); the owner may reopen it"),
     "needs-human": ("B60205", "The agents cannot go further: the owner decides"),
     "veto": ("B60205", "The owner vetoes this roadmap proposal (or comments: veto)"),
@@ -145,7 +147,7 @@ def build_of(pr, role):
 def state_of(pr, role, repo, me):
     if pr.get("mergeable") == "CONFLICTING":
         return "merge-conflict"
-    if pr.get("isDraft") and "incomplete" in {label["name"] for label in pr.get("labels") or []}:
+    if pr.get("isDraft") and {"incomplete", "research"} & {label["name"] for label in pr.get("labels") or []}:
         return "awaiting-author"
     build = build_of(pr, role)
     if build is None:
