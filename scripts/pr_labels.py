@@ -54,7 +54,7 @@ STATES = {
 FORK = ("fork", "BFD4F2", "From a fork: ignored by the agents")
 LOOP_LABELS = {  # same as ensure_labels in scripts/lib.sh
     "incomplete": ("FBCA04", "A session stopped before the end: its work is kept, an agent continues it"),
-    "research": ("0E8A16", "A new paper in its research phase: draft-judge rates its draft, an agent continues it, then it goes to the referees"),
+    "research": ("0E8A16", "New paper in its research phase: draft-judge rates it, agents continue it, then the referees"),
     "rejected": ("B60205", "Paper rejected by the referees (reports kept); the owner may reopen it"),
     "needs-human": ("B60205", "The agents cannot go further: the owner decides"),
     "veto": ("B60205", "The owner vetoes this roadmap proposal (or comments: veto)"),
