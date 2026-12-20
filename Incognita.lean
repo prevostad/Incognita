@@ -180,6 +180,7 @@ public import Incognita.P001.StepRestart
 public import Incognita.P001.TimeChange
 public import Incognita.P001.TransferAlloc
 public import Incognita.P001.TransferContinuous
+public import Incognita.P001.TransferCoupling
 public import Incognita.P001.TransferExpFamily
 public import Incognita.P001.TransferLikelihood
 public import Incognita.P001.TransferPerturbation
