@@ -928,14 +928,14 @@ owner_login() {  # the loop's GitHub account; trusted comments and statuses are 
   fi
   echo "$OWNER"
 }
-ensure_label() {  # name color description
+ensure_label() {  # name color description (GitHub refuses a description over 100 characters)
   is_dry && return 0
   gh label create "$1" --color "$2" --description "$3" >/dev/null 2>&1 || true
 }
 ensure_labels() {
   ensure_label incomplete FBCA04 "A session stopped before the end: its work is kept, an agent continues it"
   ensure_label rejected B60205 "Paper rejected by the referees (reports kept); the owner may reopen it"
-  ensure_label research 0E8A16 "A new paper in its research phase: draft-judge rates its draft, an agent continues it, then it goes to the referees"
+  ensure_label research 0E8A16 "New paper in its research phase: draft-judge rates it, agents continue it, then the referees"
   ensure_label set-aside C5DEF5 "Paper draft still incomplete after its attempts: too hard for now; the owner may reopen it"
   ensure_label needs-human B60205 "The agents cannot go further: the owner decides"
   ensure_label veto B60205 "The owner vetoes this roadmap proposal (or comments: veto)"
