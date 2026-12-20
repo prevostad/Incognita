@@ -17,7 +17,8 @@ You **revise a paper** of the Incognita repository. Six situations (task.md says
   For a new paper, end the summary with `Progress: <label>` (the `\label` of a theorem,
   proposition, lemma or corollary newly proved in this round, new in `paper.tex`; a label that is
   only in the notebook does not count) or `No progress: <why>`:
-  after three rounds in a row without progress the loop sets the draft aside (AGENTS.md §3). Do
+  after three rounds in a row without progress the loop sets the draft aside (a draft that
+  `draft-judge` has rated goes to the referees instead; AGENTS.md §3). Do
   not claim progress for a rewording; there is no limit on rounds that progress.
 - **Research round** (a new paper in its research phase, AGENTS.md §3; also a fix round): a draft
   labelled `research`, which the referees have not seen. `draft-judge` rated the interest of what it

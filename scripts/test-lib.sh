@@ -1060,6 +1060,7 @@ ok "review_verdict: nothing without a first-line verdict (a report written as yo
 
 # ---- the research phase of a new paper (AGENTS.md §3; owner, 2026-12-19): draft-judge and draft_state
 ok "report_verdict: a score n/10 (draft-judge)" '[ "$(printf "Verdict: 6/10\n\n| x |\n" | report_verdict)" = 6/10 ] && [ "$(printf "Verdict: 10/10\n" | report_verdict)" = 10/10 ]'
+ok "report_verdict: not a score out of 100, words followed by punctuation" '[ -z "$(printf "Verdict: 7/100\n" | report_verdict)" ] && [ "$(printf "Verdict: 7/10.\n" | report_verdict)" = 7/10 ] && [ "$(printf "Verdict: \`accept\` (see below)\r\n" | report_verdict)" = accept ]'
 ok "draft-judge: read-only (a review's time, short near the cap), on the authors' side" \
   'is_role draft-judge && is_review_role draft-judge && short_role draft-judge && [ "$(role_side draft-judge)" = author ] && [ "$(role_side referee-scope)" = reviewer ] && [ "$(role_side write-paper)" = author ]'
 H1=1111111111111111111111111111111111111111 H2=2222222222222222222222222222222222222222

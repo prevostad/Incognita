@@ -863,7 +863,7 @@ limit_reset() {
 # report_verdict < report: the word of the report's first line `Verdict: <word>` (blank lines and a
 # code fence before it skipped); nothing if the first line is not a verdict.
 report_verdict() {   # a word, or a score n/10 (draft-judge)
-  awk 'NF && $0 !~ /^[[:space:]]*```/ { print; exit }' | sed -n -E 's#^Verdict: *`?([a-z_]+|[0-9]+/10).*#\1#p'
+  awk 'NF && $0 !~ /^[[:space:]]*```/ { print; exit }' | sed -n -E 's#^Verdict: *`?([a-z_]+|[0-9]+/10)([^0-9a-z_].*)?$#\1#p'
 }
 # review_verdict <is_error> <subtype> <cut_reason> < .agents/report.md: the verdict of a review
 # (AGENTS.md 5.4), only for a session that ended normally (no error, subtype `success`, not cut);
@@ -1307,7 +1307,10 @@ submit_draft() {
   # Both labels go (a draft submitted from the incomplete path keeps no `incomplete`: try_merge skips it).
   gh pr edit "$n" --remove-label incomplete >/dev/null 2>&1
   gh pr ready "$n" >/dev/null 2>&1 || { log "could not mark #$n ready for review: tried again at the next pass"; return 1; }
-  gh pr edit "$n" --remove-label research >/dev/null 2>&1 || log "could not remove the label research of #$n"
+  # The label must go: a ready paper made a draft again by a cut round stays in the research phase
+  # if it keeps it (scripts/agent.sh). Tried twice.
+  gh pr edit "$n" --remove-label research >/dev/null 2>&1 || { sleep 5; gh pr edit "$n" --remove-label research >/dev/null 2>&1; } \
+    || log "could not remove the label research of #$n: remove it by hand"
   f=$(mktemp)
   printf 'End of the research phase (AGENTS.md section 3): %s. The paper goes to the referees.\n' "$why" > "$f"
   post_comment "$n" draft-submitted "$sha" "$f" >/dev/null

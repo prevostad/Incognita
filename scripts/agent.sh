@@ -289,7 +289,10 @@ if [ -n "$pr" ]; then
     if [ "$(jq 'length' <<<"$comments")" -gt 0 ]; then
       { echo "# Earlier reports on this pull request (written by the loop's sessions, oldest first)"
         echo
-        jq -r --arg h "$H" '.[] | "## \(.kind) on `\(.sha[0:12])`\(if .sha == $h then " (the current head)" else "" end), \(.created_at)\n\n\(.body)\n"' <<<"$comments"
+        # The referees judge a paper from scratch: draft-judge's reports are for the authors (AGENTS.md §3).
+        jq -r --arg h "$H" --argjson rev "$([ "$(role_side "$role")" = reviewer ] && echo true || echo false)" \
+          '.[] | select(($rev and (.kind | startswith("draft-judge"))) | not)
+           | "## \(.kind) on `\(.sha[0:12])`\(if .sha == $h then " (the current head)" else "" end), \(.created_at)\n\n\(.body)\n"' <<<"$comments"
       } | head -c 400000 > "$ctx/reports.md"
       files="$files reports.md"
     fi
@@ -1239,9 +1242,10 @@ note_progress() {  # [new head]: updates the counter "stall <pr>" of a draft rou
     progress_label=$l
     record_event progress "$role" "$pr" "$l"
   elif [ -z "$cut_reason" ] && [ "$short_budget" != true ] \
-      && ! { [ "$failed_session" = true ] && [[ ",$pr_labels," == *",research,"* ]]; }; then
-    # A research round that failed (an error, not a judgement of the work) does not end the
-    # research phase: one round without a new result does (draft_state); failures park as any task.
+      && ! { [ "$failed_session" = true ] && [ -z "${1:-}" ] && [[ ",$pr_labels," == *",research,"* ]]; }; then
+    # A research round that failed with nothing pushed (an error, not a judgement of the work) does
+    # not end the research phase (draft_state): such failures park as any task. One that failed after
+    # pushing counts (the draft is then `incomplete`, and three such rounds bound it, as before).
     counter_inc "stall $pr" >/dev/null
   fi
 }
