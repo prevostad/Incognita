@@ -25,8 +25,10 @@ You **revise a paper** of the Incognita repository. Six situations (task.md says
   proves and said what limits it: its latest report (kind `draft-judge`) is in `reports.md`. Read
   it, then decide yourself how to raise the interest of the paper (the strong statement of its item
   first, as `agents/roles/write-paper.md` says), attack it, and put each result in `paper.tex` as
-  above. End the summary with `Progress: <label>` or `No progress: <why>`, as for a draft: a round
-  without a new result ends the research phase, and the paper goes to the referees as it stands.
+  above. End the summary with `Progress: <label>` or `No progress: <why>`, as for a draft. The
+  phase ends when the judge rates the paper 7/10 or more, after its 4th judgement, or after a round
+  without a new result (task.md gives the score, the judgement number and the numbers that apply):
+  the paper then goes to the referees as it stands, who judge it from scratch.
   You work on its branch.
 - **Erratum**: an accepted paper with an entry `E<k>` in `papers/<P>/errata.md` that has neither a
   `Revised in` nor a `Resolved by` line (AGENTS.md §6.6, case b): the paper is disputed. You write a

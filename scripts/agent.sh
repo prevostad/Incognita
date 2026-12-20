@@ -610,6 +610,7 @@ add_situation() { situation="$situation- $*
 "; }
 [ -n "${INCOGNITA_NOTE:-}" ] && add_situation "$INCOGNITA_NOTE"
 [ -n "$item_note" ] && add_situation "$item_note"
+[ "$role" = write-paper ] && add_situation "Your paper opens in its research phase (AGENTS.md section 3): \`draft-judge\`, an independent judge, will rate the interest of what it proves out of 10. At $INCOGNITA_DRAFT_INTEREST/10 or more it goes straight to the referees; below, research rounds continue it, for at most $INCOGNITA_DRAFT_JUDGEMENTS judgements, and a round without a new result ends the phase. Write the strongest paper you can now: the strong statement of your item first."
 case "$ci_state" in FAILURE|TIMED_OUT|STARTUP_FAILURE|ERROR) add_situation "The build failed on the head (check \"Build and check\" of the workflow CI, or \"Compile papers\" of the workflow Papers): see \`ci-log.txt\`." ;; esac
 if [ -n "$H" ] && ! is_review_role "$role" && ! repo_git merge-base --is-ancestor "$M" "$H"; then
   add_situation "The branch is behind \`origin/main\`. If it conflicts, or for a Lean change, rebase it: \`git rebase origin/main\`."

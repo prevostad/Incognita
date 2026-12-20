@@ -282,7 +282,8 @@ pass "a research draft not judged on its head: draft-judge" "== task: draft-judg
 nopass "a research draft is not refereed" "== task: referee-scope 15"
 judged 15 "$h" 5 2026-12-20T01:00:00Z
 pass "judged 5/10: a research round" "== task: revise 15"
-pass "the research round reads the judge's score" 'rated the interest of this draft 5/10'
+pass "the research round reads the judge's score, the judgement number and the rule" 'rated the interest of this draft 5/10, judgement 1 of at most 4'
+pass "the research round is told when the phase ends" 'rates the paper 7/10 or more, after its judgement 4'
 judged 15 "$h" 7 2026-12-20T02:00:00Z
 pass "judged 7/10: submitted to the referees" "would submit #15 to the referees (draft-judge rated its interest 7/10)"
 nopass "judged 7/10: no research round" "== task: revise 15"
@@ -533,6 +534,8 @@ on_main roadmaps/BB/directions.md "$CAND"
 agent write-paper BB
 aok "write-paper: task.md names the class drawn and its free items" \
   '[ "$ARC" = 0 ] && { [[ "$AOUT" == *"the script drew the class D. Choose one as agents/roles/write-paper.md says (Choose the item): D1."* ]] || [[ "$AOUT" == *"the script drew the class C. Choose one as agents/roles/write-paper.md says (Choose the item): C1 (high)."* ]]; }'
+aok "write-paper: task.md says how the research phase ends (7/10, 4 judgements)" \
+  '[[ "$AOUT" == *"At 7/10 or more it goes straight to the referees; below, research rounds continue it, for at most 4 judgements"* ]]'
 prx 62 write-paper BB "$TAKE" > /dev/null
 agent write-paper BB
 aok "write-paper: D1 taken by an open pull request: only the class C" \

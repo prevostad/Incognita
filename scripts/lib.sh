@@ -1297,7 +1297,7 @@ draft_state() {
   elif [ "${2:-0}" -gt 0 ]; then echo "submit a research round after a judgement found no new result"
   elif [ "$score" -ge "$INCOGNITA_DRAFT_INTEREST" ]; then echo "submit draft-judge rated its interest $score/10"
   elif [ "$n" -ge "$INCOGNITA_DRAFT_JUDGEMENTS" ]; then echo "submit $n judgements (last: $score/10)"
-  else echo "continue $score"; fi
+  else echo "continue $score $n"; fi
 }
 # submit_draft <pr> <sha> <reason>: the end of the research phase: the draft is marked ready for the
 # referees (who judge it as any paper), its label `research` removed, and a comment says why.

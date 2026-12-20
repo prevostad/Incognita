@@ -810,7 +810,8 @@ choose_task() {
           submit*) submit_draft "$n" "$H" "${ds#submit }" ;;   # refereed from the next pass on
           continue*)
             [ "$(night_rounds revise "$n")" -ge "$INCOGNITA_DRAFT_ROUNDS_NIGHT" ] && continue
-            fixes_list="$fixes_list revise:$n:$H:judged-${ds#continue }" ;;
+            ds=${ds#continue }   # "<score> <judgements>"
+            fixes_list="$fixes_list revise:$n:$H:judged-${ds% *}-${ds#* }" ;;
         esac
         continue
       fi
@@ -953,13 +954,14 @@ choose_task() {
       reviews_list="$reviews_list rubric-${rb#next }:$n:$H:-"
     fi
   done < "$ROWS"
-  local it r t h why note
+  local it r t h why note jd
   for it in $fixes_list $reviews_list; do
     IFS=: read -r r t h why <<< "$it"
     case "$why" in
       build) note="The build failed on the head (after one automatic rerun)." ;;
       conflict) note="The branch conflicts with main and the mechanical rebase failed: rebase it (\`git rebase origin/main\`)." ;;
-      judged-*) note="Research round of a new paper (AGENTS.md section 3): \`draft-judge\` rated the interest of this draft ${why#judged-}/10 (its report: the latest \`draft-judge\` in \`reports.md\`). Read it, decide yourself how to raise the interest of the paper (the strong statement of its item first), and prove it: end the summary with \`Progress: <label>\` (the \`\\label\` of a theorem, proposition, lemma or corollary new in \`paper.tex\`) or \`No progress: <why>\`. A round without a new result ends the research phase: the paper then goes to the referees as it stands." ;;
+      judged-*) jd=${why#judged-}   # <score>-<judgements>
+        note="Research round of a new paper (AGENTS.md section 3): \`draft-judge\` rated the interest of this draft ${jd%-*}/10, judgement ${jd#*-} of at most $INCOGNITA_DRAFT_JUDGEMENTS (its report: the latest \`draft-judge\` in \`reports.md\`). The research phase ends when \`draft-judge\` rates the paper $INCOGNITA_DRAFT_INTEREST/10 or more, after its judgement $INCOGNITA_DRAFT_JUDGEMENTS, or after a round without a new result; the paper then goes to the referees as it stands, who judge it from scratch. Read the report, decide yourself how to raise the interest of the paper (the strong statement of its item first), and prove it: end the summary with \`Progress: <label>\` (the \`\\label\` of a theorem, proposition, lemma or corollary new in \`paper.tex\`) or \`No progress: <why>\`." ;;
       incomplete) note="Continue the incomplete work of this draft. A new paper: end the summary with \`Progress: <label>\` (a result newly proved: the \`\\label\` of a theorem, proposition, lemma or corollary new in \`paper.tex\`) or \`No progress: <why>\` (AGENTS.md section 3)." ;;
       review) note="The reviewers requested changes on the head: address the latest report of each (for a Lean pull request, its Incognita review and every rubric, \`rubric-<name>\`, in \`reports.md\`)." ;;
       block-*) note="The rubric \`${why#block-}\` (Tau Ceti's review) blocked the head: answer its latest report (\`reports.md\`, kind \`rubric-${why#block-}\`). Fix the problem within the purpose of the pull request; if it cannot be fixed there, or the finding is wrong, change nothing it concerns and say why in the summary (an \`Ask-owner:\` line if the owner must decide)." ;;
