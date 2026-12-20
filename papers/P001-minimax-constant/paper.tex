@@ -77,7 +77,8 @@
   (2026-12-09) adds the time $4S$ to the grid of the batched test-then-commit policy, so that its convergence lemma holds for every clock limit $S$. Version~5
   (2026-12-16) gives a more elementary proof of the density of discrete policies (Lemma~\ref{lem:g-step}), through the new Lemmas~\ref{lem:g-time} and~\ref{lem:g-restart}; no existing statement changes. Version~6
   (2026-12-19) completes a step of the proof of Lemma~\ref{lem:g-dense}: the approximating batched policies no longer read the observation at time~$0$; no
-  statement changes.}}
+  statement changes. Version~7 (2026-12-19) completes Step~1 of the proof of Proposition~\ref{prop:K2-relax}: the completed blocks are ordered by their
+  completion times, so that they form a lattice path; no statement changes.}}
 \date{2026-11-14}
 
 \begin{document}
@@ -4032,12 +4033,26 @@ changes neither the observations at the decision times nor the regret, so we may
 polygonal path through $\tau^{(0)},\dots,\tau^{(q)}$: a continuous monotone path in $[0,1]^2$ from $0$ to the segment $\{o_1+o_2=1\}$. The data are drawn under
 $\kP{\pm d}$. \textit{Goal.} Show that $\int\rk(\pi,h)\,\kPri(dh)\ge\kL(d,\lambda)$.
 
-\textit{Step 1: the lattice path of completed blocks.} For $i\ge0$, block $i$ of arm~$1$ is $[i\varepsilon,(i+1)\varepsilon]$; it is \emph{completed} if $\gamma$ reaches
-$\{\tau_1=(i+1)\varepsilon\}$. Let $R_{ij}$ (``right at $(i,j)$'') be the event that it is completed and that the second coordinate of the first such point lies in
-$[j\varepsilon,(j+1)\varepsilon)$. Symmetrically, $A_{ij}$ (``up at $(i,j)$'') is the event that block $j$ of arm~$2$ is completed while the first coordinate lies in
-$[i\varepsilon,(i+1)\varepsilon)$. If $\gamma$ passes exactly through a corner $((i+1)\varepsilon,(j+1)\varepsilon)$ we count $R_{ij}$, then $A_{i+1,j}$. The completed blocks, in
-the order in which they are completed, form a lattice path $(0,0)=p_0,p_1,\dots$ with unit steps: from $p=(i,j)$ the step is to the right on $R_{ij}$ and upward on
-$A_{ij}$. At the end $\tau_1+\tau_2=1=n\varepsilon$, so at least $\lfloor\tau_1/\varepsilon\rfloor+\lfloor\tau_2/\varepsilon\rfloor\ge n-1$ blocks are completed: the path has at least
+\textit{Step 1: the lattice path of completed blocks.} For $t\in[0,1]$ let $\tau(t)$ be the observation point at time $t$:
+$\tau(t):=\tau^{(i)}+(t-t_i)(\alpha^{(i)},1-\alpha^{(i)})$ for $t\in[t_i,t_{i+1}]$. Then $\tau_1(t)+\tau_2(t)=t$, both coordinates are continuous and non-decreasing,
+and $\gamma$ is the path $t\mapsto\tau(t)$. For $i\ge0$, block $i$ of arm~$1$ is $[i\varepsilon,(i+1)\varepsilon]$. It is \emph{completed} if
+$\tau_1(1)\ge(i+1)\varepsilon$, at the time $\sigma_{1,i}:=\min\{t\in[0,1]:\tau_1(t)=(i+1)\varepsilon\}$; otherwise we set $\sigma_{1,i}:=\infty$. The blocks of
+arm~$2$ and their completion times $\sigma_{2,j}$ are defined in the same way, and we set $\sigma_{1,-1}=\sigma_{2,-1}:=-\infty$. Since $\tau_1$ is continuous,
+$\sigma_{1,i}<\sigma_{1,i+1}$ whenever $\sigma_{1,i}<\infty$, and the same holds for arm~$2$. We order the completed blocks by their completion times; when a block of
+arm~$1$ and a block of arm~$2$ are completed at the same time, the block of arm~$1$ comes first. Let
+\[
+R_{ij}:=\big\{\sigma_{1,i}<\infty,\ \sigma_{2,j-1}<\sigma_{1,i}\le\sigma_{2,j}\big\},\qquad A_{ij}:=\big\{\sigma_{2,j}<\infty,\ \sigma_{1,i-1}\le\sigma_{2,j}<\sigma_{1,i}\big\}.
+\]
+So $R_{ij}$ (``right at $(i,j)$'') is the event that block $i$ of arm~$1$ is completed and exactly $j$ blocks of arm~$2$ are completed strictly before it. $A_{ij}$
+(``up at $(i,j)$'') is the event that block $j$ of arm~$2$ is completed and exactly $i$ blocks of arm~$1$ are completed at or before it. In this order, the blocks
+that precede block $i$ of arm~$1$ are blocks $0,\dots,i-1$ of arm~$1$ and the blocks of arm~$2$ completed strictly before it. The blocks that precede block $j$ of
+arm~$2$ are blocks $0,\dots,j-1$ of arm~$2$ and the blocks of arm~$1$ completed at or before it. Let $p_k$ be the pair (number of blocks of arm~$1$, number of
+blocks of arm~$2$) among the first $k$ completed blocks. Then $(0,0)=p_0,p_1,\dots$ is a lattice path with unit steps, and on the event that it visits $(i,j)$,
+its step from $(i,j)$ is to the right exactly on $R_{ij}$ and upward exactly on $A_{ij}$. In particular $R_{ij}$ and $A_{ij}$ are disjoint, and the path
+visits $(i,j)$ on each of them. For example, suppose that $\gamma$ first meets the line $\{\tau_2=(j+1)\varepsilon\}$ at a point $(x,(j+1)\varepsilon)$ with
+$i\varepsilon\le x<(i+1)\varepsilon$, and then runs along this line to the corner $((i+1)\varepsilon,(j+1)\varepsilon)$. Then the steps are $A_{ij}$, then $R_{i,j+1}$.
+If instead $\gamma$ reaches the corner with both coordinates at the same time, the steps are $R_{ij}$, then $A_{i+1,j}$. At the end
+$\tau_1+\tau_2=1=n\varepsilon$, so at least $\lfloor\tau_1/\varepsilon\rfloor+\lfloor\tau_2/\varepsilon\rfloor\ge n-1$ blocks are completed: the path has at least
 $n-1$ steps.
 
 \textit{Step 2: the steps are measurable with respect to the revealed information.} Let $o:=o_{i+1,j+1}$ and $B_o:=[0,o_1]\times[0,o_2]$. We show that $R_{ij}$, $A_{ij}$
@@ -4045,7 +4060,11 @@ and the event $V_{ij}$ that the lattice path visits $(i,j)$ belong to $\kF_o$. W
 proportion $\alpha^{(l)}$ is a Borel function of $\zeta$ and of the paths $Y_k$ on $[0,\tau^{(l')}_k]$, $l'\le l$. These are $\kF_o$-measurable because
 $\tau^{(l')}\in B_o$ and the paths are continuous, so that the restriction of a path to a random interval is jointly measurable. Hence $\tau^{(l+1)}$ and the event
 $\{\tau^{(l+1)}\in B_o\}$ are $\kF_o$-measurable on this event. So the part of $\gamma$ inside $B_o$, up to its first exit, is $\kF_o$-measurable. Since $\gamma$ is
-monotone, the events $R_{ij}$, $A_{ij}$ and $V_{ij}$ are determined by this part of $\gamma$.
+monotone, the events $R_{ij}$, $A_{ij}$ and $V_{ij}$ are determined by this part of $\gamma$. Indeed, $\gamma$ stays in $B_o$ up to the time
+$\sigma_{1,i}\wedge\sigma_{2,j}$ (up to the end if both are infinite). Both $R_{ij}$ and $A_{ij}$ are determined by which of $\sigma_{1,i}$ and $\sigma_{2,j}$ comes
+first, with ties counted for $R_{ij}$, and by the comparison of the earlier time with $\sigma_{2,j-1}$ or $\sigma_{1,i-1}$. Finally, $V_{00}$ is sure, and for
+$(i,j)\ne(0,0)$ we have $V_{ij}=R_{i-1,j}\cup A_{i,j-1}$, where an event with a negative index is empty. These two events are determined in the same way by the
+parts of $\gamma$ inside the smaller boxes $B_{o_{i,j+1}}$ and $B_{o_{i+1,j}}$.
 
 \textit{Step 3: cost of the completed blocks.} The time spent on arm~$1$ is at least $\varepsilon$ times the number of completed blocks of arm~$1$, and each such block
 corresponds to exactly one right step; the same holds for arm~$2$ and up steps. Let $\iota_k\in\{1,2\}$ be the direction of the step leaving $p_k$ ($1$ for right),
