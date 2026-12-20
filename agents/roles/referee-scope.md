@@ -194,11 +194,9 @@ row). Your report, in this order (IDs `SC<round>.<n>`). It starts with
 a **rubric**, one row per criterion, for the reader who wants the state at a glance: ✅ no defect
 (or style only), ⚠️ gap, error or unclear defects to fix, ❌ a fatal defect; the summary is one sentence and names the
 defect IDs. Give the **interest score** from 1 to 10 following the scale and library rule of
-`AGENTS.md` §5.4 (treat accepted papers of this library as already published: never discount a
-paper because an accepted library paper it builds on is unpublished outside this repository, and
-judge its incremental contribution beyond both the published literature and those library papers).
-Justify it in the summary by what the result changes in the literature. It never changes the
-verdict, and it is not a reward: do not inflate it.
+`AGENTS.md` §5.4 (read them there; they are not repeated here). Justify it in the summary by what
+the result changes in the literature. It never changes the verdict, and it is not a reward: do not
+inflate it.
 
 ```
 Verdict: accept | major | reject

@@ -8,6 +8,8 @@ line last (AGENTS.md 5.4), not your final message.
 
 ## Inputs
 
+- `AGENTS.md` §5.4 (the 1–10 interest scale and library rule) and `agents/roles/referee-scope.md`
+  §§1–2 (novelty and the item as posed).
 - `.agents/task.md`: pull request number, head SHA, paper id, roadmap, deadline, context files.
 - `.agents/pr.diff`, `.agents/pr.txt`; the working tree is the pull request's head.
 - The paper: `papers/<P>/paper.tex` (its abstract, introduction, main statements and scope remarks;
@@ -36,11 +38,8 @@ item 3 in `AGENTS.md` §5.4; read them there, they are not repeated here):
    strong statement of the item is proved, attacked with a precise obstacle, or left aside; a
    result whose proof is a routine exercise.
 3. **The interest score**, from 1 to 10, following the owner's scale and library rule in
-   `AGENTS.md` §5.4: judge what the paper proves as if the accepted papers of this library it builds
-   on were already published — never discount it because an accepted library paper is unpublished
-   outside this repository, and judge its incremental contribution beyond both the published
-   literature and those library papers. Do not inflate it: the referees rate the paper again after
-   you, and both scores are compared.
+   `AGENTS.md` §5.4 (read them there; they are not repeated here). Do not inflate it: the referees
+   rate the paper again after you, and both scores are compared.
 
 Then **what limits the interest**: the few points that keep the score where it is (what is missing
 against the item as posed, what the closest known result already gives, what is routine), each
