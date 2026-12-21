@@ -26,7 +26,8 @@ You **revise a paper** of the Incognita repository. Six situations (task.md says
   it, then decide yourself how to raise the interest of the paper (the strong statement of its item
   first, as `agents/roles/write-paper.md` says), attack it, and put each result in `paper.tex` as
   above. End the summary with `Progress: <label>` or `No progress: <why>`, as for a draft. The
-  phase ends when the judge rates the paper 7/10 or more, after its 4th judgement, or after a round
+  phase ends when the judge rates the paper 7/10 or more on the interest scale of `AGENTS.md` §5.4
+  (read that scale so you know what each band means), after its 4th judgement, or after a round
   without a new result (task.md gives the score, the judgement number and the numbers that apply):
   the paper then goes to the referees as it stands, who judge it from scratch.
   You work on its branch.

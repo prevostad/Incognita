@@ -45,7 +45,8 @@ long as each round proves a new result in `paper.tex` (AGENTS.md §3: a round th
 counts as no progress, and three in a row set the draft aside). A session that ends normally opens
 its pull request as a draft too, in its **research phase**: `draft-judge` rates the interest of
 what it proves, and research rounds continue it until it goes to the referees: at once if the judge
-rates it 7/10 or more, otherwise after at most 4 judgements or a round without a new result (the
+rates it 7/10 or more on the interest scale of `AGENTS.md` §5.4 (read that scale before choosing
+and writing so you know what each band means, without scoring your own work), otherwise after at most 4 judgements or a round without a new result (the
 numbers in task.md are the ones that apply; AGENTS.md §3). Write the strongest paper you can now:
 the research rounds are not there to finish it for you. The deadline in task.md says when
 your session stops, not when the work must be finished: the time of your session is never a reason
