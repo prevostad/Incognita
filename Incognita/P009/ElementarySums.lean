@@ -24,7 +24,8 @@ public import Mathlib.MeasureTheory.Integral.Gamma
   right-hand side `∫ t in Set.Ioi 0, φ t + 2 * h * ⨆ …` is the integral of `φ + 2 h sup φ` (the
   integral notation extends to the right), which is `0` when `sup φ > 0`
   (`statement-corrections.md`, `SC1`). The paper's statement, with `(∫_0^∞ φ) + 2 h sup φ`, is
-  proved in `Exploration/P009/UnimodalSums.lean`, ready for the corrected frozen statement.
+  the corrected frozen statement, proved in `Incognita/P009/UnimodalSums.lean`
+  (`sum_unimodal_le_integral_v2`).
 -/
 
 @[expose] public section
@@ -141,7 +142,7 @@ side is `∫_0^∞ (φ + 2 h sup φ)`, not the paper's `∫_0^∞ φ + 2 h sup �
 integrand is not integrable on `(0, ∞)` and its Bochner integral is `0`. Counterexample:
 `φ = 1_{(0, 1]}`, `x* = 1`, `h = 1`, `x_j = j + 1` (the witness
 `sum_unimodal_le_integral_satisfiable`), where `h ∑_j φ(x_j) ≥ 1 > 0`. The paper's
-statement itself holds (draft proof in `Exploration/P009/UnimodalSums.lean`). -/
+statement itself holds (`sum_unimodal_le_integral_v2`). -/
 theorem sum_unimodal_le_integral_false :
     ¬ ∀ {φ : ℝ → ℝ}, (∀ x, 0 < x → 0 ≤ φ x) → MeasureTheory.IntegrableOn φ (Set.Ioi 0) →
       BddAbove (φ '' Set.Ioi 0) → ∀ {xs : ℝ}, MonotoneOn φ (Set.Ioc 0 xs) →

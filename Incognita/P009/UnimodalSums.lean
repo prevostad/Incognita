@@ -9,26 +9,26 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
-/-! # P009, `lem:2a-sums`(c): the corrected statement (draft for `SC1`)
+/-! # P009, `lem:2a-sums`(c): a sum of a unimodal function on a separated sequence
 
-The frozen statement `Incognita.Statements.P009.sum_unimodal_le_integral` reads its right-hand side
-as `∫ t in Ioi 0, (φ t + 2 h sup φ)`: the integral notation extends to the right, so the constant
-`2 h sup φ` falls under the integral (`papers/P009-regret-beyond-log/statement-corrections.md`,
-`SC1`; refuted by `Incognita.P009.sum_unimodal_le_integral_false`). This file proves the paper's
-statement, `h ∑_j φ(x_j) ≤ (∫_0^∞ φ) + 2 h sup φ`, with the frozen statement's hypotheses, as
-`sum_unimodal_le_integral_corrected`: once the corrected statement is frozen, its proof moves to
-`Incognita/P009/`.
+[INC-P009, Lemma `lem:2a-sums`(c)]: `sum_unimodal_le_integral_v2`, the frozen statement of the
+correction `SC1` (`papers/P009-regret-beyond-log/statement-corrections.md`):
+`h ∑_j φ(x_j) ≤ (∫_0^∞ φ) + 2 h sup φ`. The first frozen statement,
+`Incognita.Statements.P009.sum_unimodal_le_integral`, read its right-hand side as
+`∫_0^∞ (φ + 2 h sup φ)` and is refuted by `Incognita.P009.sum_unimodal_le_integral_false`.
 
-With `J` the first index with `x_J ≥ x*` (if any), the terms `j ≤ J - 2` are bounded by the
-integrals over `[x_j, x_{j+1}]` (`φ` non-decreasing there), the terms `j ≥ J + 1` by the integrals
-over `[x_{j-1}, x_j]` (`φ` non-increasing there), and the two terms `j = J - 1, J` by `sup φ`.
+The paper's proof: with `J` the first index with `x_J ≥ x*` (if any), the terms `j ≤ J - 2` are
+bounded by the integrals over `[x_j, x_{j+1}]` (`φ` non-decreasing there,
+`mul_sum_range_le_integral_of_monotoneOn`), the terms `j ≥ J + 1` by the integrals over
+`[x_{j-1}, x_j]` (`φ` non-increasing there, `mul_sum_range_le_integral_of_antitoneOn`), and the two
+terms `j = J - 1, J` by `sup φ`.
 -/
 
 @[expose] public section
 
 open MeasureTheory Real Set
 
-namespace Incognita.P009.Exploration
+namespace Incognita.P009
 
 section Unimodal
 
@@ -36,7 +36,7 @@ variable {φ : ℝ → ℝ} {h : ℝ} {x : ℕ → ℝ}
 
 /-- One step of the series–integral comparison: if `0 < a`, `0 < h ≤ b - a` and `0 ≤ v ≤ φ` on
 `[a, b]`, with `φ` integrable on `(0, ∞)`, then `h v ≤ ∫_a^b φ`. -/
-lemma mul_le_intervalIntegral_of_le (hφi : IntegrableOn φ (Ioi 0)) (hh : 0 < h) {a b v : ℝ}
+private lemma mul_le_intervalIntegral_of_le (hφi : IntegrableOn φ (Ioi 0)) (hh : 0 < h) {a b v : ℝ}
     (ha : 0 < a) (hab : h ≤ b - a) (hv : 0 ≤ v) (hle : ∀ t ∈ Icc a b, v ≤ φ t) :
     h * v ≤ ∫ t in a..b, φ t := by
   have hab' : a ≤ b := by linarith
@@ -50,7 +50,7 @@ lemma mul_le_intervalIntegral_of_le (hφi : IntegrableOn φ (Ioi 0)) (hh : 0 < h
         intervalIntegral.integral_mono_on hab' (by simp) hint hle
 
 /-- A function integrable on `(0, ∞)` is interval integrable between two positive points. -/
-lemma intervalIntegrable_of_integrableOn_Ioi (hφi : IntegrableOn φ (Ioi 0)) {a b : ℝ}
+private lemma intervalIntegrable_of_integrableOn_Ioi (hφi : IntegrableOn φ (Ioi 0)) {a b : ℝ}
     (ha : 0 < a) (hb : 0 < b) : IntervalIntegrable φ volume a b := by
   refine intervalIntegrable_iff.mpr (hφi.mono_set fun t ht ↦ ?_)
   rw [uIoc, mem_Ioc] at ht
@@ -109,13 +109,13 @@ lemma mul_sum_range_le_integral_of_antitoneOn (hφ0 : ∀ t, 0 < t → 0 ≤ φ 
 
 /-- [INC-P009, Lemma `lem:2a-sums`(c)] Let `φ ≥ 0` be integrable on `(0, ∞)`, non-decreasing on
 `(0, x*]` and non-increasing on `[x*, ∞)`, and let `0 < x₁ < x₂ < ⋯` with `x_{j+1} - x_j ≥ h > 0`.
-Then `h ∑_j φ(x_j) ≤ ∫_0^∞ φ + 2 h sup φ`, and the series converges.
+Then `h ∑_j φ(x_j) ≤ (∫_0^∞ φ) + 2 h sup φ`, and the series converges (correction `SC1`).
 
 With `J` the first index with `x_J ≥ x*` (if any), the terms `j ≤ J - 2` are bounded by the
 integrals over `[x_j, x_{j+1}]` (`mul_sum_range_le_integral_of_monotoneOn`), the terms
 `j ≥ J + 1` by the integrals over `[x_{j-1}, x_j]` (`mul_sum_range_le_integral_of_antitoneOn`), and
 the two terms `j = J - 1, J` by `sup φ`; the intervals do not overlap, and lie in `(0, ∞)`. -/
-theorem sum_unimodal_le_integral_corrected {φ : ℝ → ℝ}
+theorem sum_unimodal_le_integral_v2 {φ : ℝ → ℝ}
     (hφ0 : ∀ x, 0 < x → 0 ≤ φ x) (hφi : MeasureTheory.IntegrableOn φ (Set.Ioi 0))
     (hbdd : BddAbove (φ '' Set.Ioi 0)) {xs : ℝ} (hmono : MonotoneOn φ (Set.Ioc 0 xs))
     (hanti : AntitoneOn φ (Set.Ici xs ∩ Set.Ioi 0)) {h : ℝ} (hh : 0 < h) {x : ℕ → ℝ}
@@ -196,4 +196,4 @@ theorem sum_unimodal_le_integral_corrected {φ : ℝ → ℝ}
 
 end Unimodal
 
-end Incognita.P009.Exploration
+end Incognita.P009
