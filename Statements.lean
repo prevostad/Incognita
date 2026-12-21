@@ -425,6 +425,8 @@ public import Statements.P008.pos_part_sub
 public import Statements.P008.source_lower_bound_gt
 public import Statements.P008.source_lower_bound_le
 public import Statements.P008.window_alternative
+public import Statements.P009.anytime_upper_klucbR
+public import Statements.P009.anytime_upper_ucbR
 public import Statements.P009.blocks_kl_horizon
 public import Statements.P009.blocks_kl_window
 public import Statements.P009.concave_boundary_crossing
@@ -433,6 +435,9 @@ public import Statements.P009.counts_continuous
 public import Statements.P009.counts_lipschitz_gaussian
 public import Statements.P009.crossing_drift
 public import Statements.P009.crossing_sqrt
+public import Statements.P009.decomp_raised
+public import Statements.P009.decomposition
+public import Statements.P009.decomposition_margins
 public import Statements.P009.gauss_mixture_martingale
 public import Statements.P009.gauss_tail_shift
 public import Statements.P009.gauss_tail_sums
@@ -459,11 +464,16 @@ public import Statements.P009.mixture_lower
 public import Statements.P009.mixture_lower_localized
 public import Statements.P009.normal_kl_passage
 public import Statements.P009.normal_kl_returns
+public import Statements.P009.normal_raised
+public import Statements.P009.normal_raised_kl
 public import Statements.P009.polyConstClassAnytime_eq_empty
 public import Statements.P009.polyConstClass_eq_empty
 public import Statements.P009.psi2_neg_le
 public import Statements.P009.pstar_bound
 public import Statements.P009.pstar_bound_sharp
+public import Statements.P009.raised_boundary_monotone
+public import Statements.P009.raised_crossing
+public import Statements.P009.raised_crossing_kl
 public import Statements.P009.robbins_expected_excess
 public import Statements.P009.robbins_mixture
 public import Statements.P009.scClass_empty_gaussian
@@ -485,6 +495,8 @@ public import Statements.P009.ucbC_pointwise
 public import Statements.P009.ucbC_price
 public import Statements.P009.ucbP_price_upper
 public import Statements.P009.ucbR_upper_anytime
+public import Statements.P009.ucba_upper
+public import Statements.P009.ucba_upper_anytime
 public import Statements.P009.uniformClassAnytime_eq_empty
 public import Statements.P009.uniformClassAnytime_nonempty
 public import Statements.P009.uniformClass_eq_empty
