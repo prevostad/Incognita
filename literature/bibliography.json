@@ -1887,6 +1887,34 @@
     "identifiers": {},
     "version": ""
   },
+  "Bha43": {
+    "uri": "https://zbmath.org/?q=an:0063.00364",
+    "citation": {
+      "id": "Bha43",
+      "type": "article-journal",
+      "title": "On a measure of divergence between two statistical populations defined by their probability distributions",
+      "author": [
+        {
+          "family": "Bhattacharyya",
+          "given": "A."
+        }
+      ],
+      "container-title": "Bulletin of the Calcutta Mathematical Society",
+      "volume": "35",
+      "page": "99-109",
+      "issued": {
+        "date-parts": [
+          [
+            1943
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "zbmath": "0063.00364"
+    },
+    "version": ""
+  },
   "Bil95": {
     "uri": "",
     "citation": {
@@ -2421,6 +2449,40 @@
     },
     "version": ""
   },
+  "CT06": {
+    "uri": "https://doi.org/10.1002/047174882X",
+    "citation": {
+      "id": "CT06",
+      "type": "book",
+      "title": "Elements of Information Theory",
+      "edition": "2",
+      "author": [
+        {
+          "family": "Cover",
+          "given": "Thomas M."
+        },
+        {
+          "family": "Thomas",
+          "given": "Joy A."
+        }
+      ],
+      "publisher": "Wiley",
+      "publisher-place": "Hoboken, NJ",
+      "ISBN": "9780471241959",
+      "DOI": "10.1002/047174882X",
+      "issued": {
+        "date-parts": [
+          [
+            2006
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1002/047174882X"
+    },
+    "version": ""
+  },
   "CTTS26": {
     "uri": "https://arxiv.org/abs/2610.12990",
     "citation": {
@@ -2615,6 +2677,37 @@
     "identifiers": {
       "doi": "10.1214/11-AIHP454",
       "arxiv": "1009.2048"
+    },
+    "version": ""
+  },
+  "Che52": {
+    "uri": "https://doi.org/10.1214/aoms/1177729330",
+    "citation": {
+      "id": "Che52",
+      "type": "article-journal",
+      "title": "A Measure of Asymptotic Efficiency for Tests of a Hypothesis Based on the sum of Observations",
+      "author": [
+        {
+          "family": "Chernoff",
+          "given": "Herman"
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "volume": "23",
+      "issue": "4",
+      "page": "493-507",
+      "DOI": "10.1214/aoms/1177729330",
+      "issued": {
+        "date-parts": [
+          [
+            1952,
+            12
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177729330"
     },
     "version": ""
   },
@@ -8619,6 +8712,73 @@
     },
     "identifiers": {},
     "version": ""
+  },
+  "RJX24": {
+    "uri": "https://proceedings.mlr.press/v235/ren24a.html",
+    "citation": {
+      "id": "RJX24",
+      "type": "paper-conference",
+      "title": "Optimal Batched Linear Bandits",
+      "author": [
+        {
+          "family": "Ren",
+          "given": "Xuanfei"
+        },
+        {
+          "family": "Jin",
+          "given": "Tianyuan"
+        },
+        {
+          "family": "Xu",
+          "given": "Pan"
+        }
+      ],
+      "container-title": "Proceedings of the 41st International Conference on Machine Learning",
+      "issued": {
+        "date-parts": [
+          [
+            2024
+          ]
+        ]
+      },
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "235",
+      "page": "42391-42416",
+      "editor": [
+        {
+          "family": "Salakhutdinov",
+          "given": "Ruslan"
+        },
+        {
+          "family": "Kolter",
+          "given": "Zico"
+        },
+        {
+          "family": "Heller",
+          "given": "Katherine"
+        },
+        {
+          "family": "Weller",
+          "given": "Adrian"
+        },
+        {
+          "family": "Oliver",
+          "given": "Nuria"
+        },
+        {
+          "family": "Scarlett",
+          "given": "Jonathan"
+        },
+        {
+          "family": "Berkenkamp",
+          "given": "Felix"
+        }
+      ]
+    },
+    "identifiers": {
+      "arxiv": "2406.04137"
+    },
+    "version": "arXiv:2406.04137v1 (6 Jun 2024)"
   },
   "RS70": {
     "uri": "https://doi.org/10.1214/aoms/1177696787",
