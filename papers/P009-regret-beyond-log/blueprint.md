@@ -10,7 +10,9 @@ and the tools of the known-horizon upper bounds (Appendix `sec:pf-hk`: `lem:glr-
 `lem:sum-failures`, `lem:blocks-kl`, `lem:normal-kl`, `lem:2a-gauss-mixture`, `lem:2a-sums`), the
 lemmas on the likelihood ratio of Appendix `sec:pf-mixture` (`lem:mixture`, `lem:maximal`,
 `cor:maximal`, `lem:robbins`), the crossing bounds of Section `sec:pf-anytime` (`lem:crossing`,
-`lem:3-pstar`) and the Gaussian tools of `MA-3` (`lem:2b-gauss`, `lem:blocks`, `lem:ma3-blocks`) are in
+`lem:3-pstar`), the anytime upper bounds of the same appendix (`thm:anytime-upper`,
+`lem:decomposition`, `prop:ucba`, `lem:monotone`, `lem:decomp-raised`, `lem:raised-crossing`,
+`lem:normal-raised`, `lem:normal-raised-kl`, `lem:raised-crossing-kl`) and the Gaussian tools of `MA-3` (`lem:2b-gauss`, `lem:blocks`, `lem:ma3-blocks`) are in
 `Statements/P009/`, their witnesses in `Incognita/P009/Witnesses.lean`; the other results
 come in the next statements pull requests (Size rule of `formalize-statements`), and their rows say
 "(next statements pull request)" until then.
@@ -69,8 +71,8 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | lem:2a-sums | refuted | Incognita.P009.sum_unimodal_le_integral_false | (c): the frozen statement `sum_unimodal_le_integral` is false as written: its right-hand side parses as `∫_0^∞ (φ + 2 h sup φ)`, which is `0` when `sup φ > 0` (statement correction `SC1`); the paper's statement, with the frozen hypotheses, is proved as `Incognita.P009.sum_unimodal_le_integral_v2` (`Incognita/P009/UnimodalSums.lean`) |
 | lem:2a-sums (SC1) | frozen | Incognita.Statements.P009.sum_unimodal_le_integral_v2 (c) | correction SC1: the integral in parentheses, `(∫_0^∞ φ) + 2 h sup φ`; supersedes `sum_unimodal_le_integral`; witness `Incognita.P009.sum_unimodal_le_integral_v2_satisfiable`; proof: `Incognita.P009.sum_unimodal_le_integral_v2`; decision 20 |
 | lem:2a-sums (SC1) | proved | Incognita.P009.sum_unimodal_le_integral_v2 (c) | in `Incognita/P009/UnimodalSums.lean` (the draft of `Exploration/P009/UnimodalSums.lean`, moved), the paper's proof: with `J` the first index with `x_J ≥ x*`, the terms before `J - 1` against `∫_{x_j}^{x_{j+1}} φ` (`mul_sum_range_le_integral_of_monotoneOn`), those after `J` against `∫_{x_{j-1}}^{x_j} φ` (`mul_sum_range_le_integral_of_antitoneOn`), the two terms `J - 1`, `J` by `sup φ`; summability from the bounded partial sums |
-| thm:anytime-upper | frozen | (next statements pull request) | |
-| lem:decomposition | frozen | (next statements pull request) | |
+| thm:anytime-upper | frozen | Incognita.Statements.P009.anytime_upper_ucbR (part (i)), Incognita.Statements.P009.anytime_upper_klucbR (part (ii)) | proofs: the same names under `Incognita.P009`; decisions 24, 27 |
+| lem:decomposition | frozen | Incognita.Statements.P009.decomposition (the bound), Incognita.Statements.P009.decomposition_margins ("Moreover") | proofs: the same names under `Incognita.P009`; decisions 24, 25 |
 | lem:crossing | frozen | Incognita.Statements.P009.crossing_drift (i), Incognita.Statements.P009.crossing_sqrt (ii), Incognita.Statements.P009.psi2_neg_le (iii), Incognita.Statements.P009.sum_normal_tail (iv) | proofs: the same names under `Incognita.P009`, from the lemmas of `Incognita/P009/Crossing.lean` and `CrossingTail.lean` below; decision 21 |
 | lem:crossing | proved | Incognita.P009.measureReal_exists_crossing_le | (i), in `Incognita/P009/Crossing.lean`: the walk is `S_n = ∑_{i < n} X_i` with `X_i` independent of law `𝒩(0, 1)`; for every `n ≥ 1` (no bound `m`, as the paper notes) and every `b` (the paper's `b > 0` is not used); the middle term `∑_{n ≥ 1} Φ̄(b + γ √n)` is `measureReal_exists_crossing_le_tsum`. The sum-integral comparison is replaced by a pointwise count, `#{n ≥ 1 : c √n < Y} ≤ Y₊² / c²` (`tsum_measure_mul_sqrt_lt_le` in `Incognita/P009/CrossingTail.lean`) |
 | lem:crossing | proved | Incognita.P009.measureReal_exists_le_neg_mul_sqrt_le_iInf | (ii), for `b ≥ 0`, with `p*(b, m)` written as the infimum over `η ∈ (0, ∞)`; the bound at a fixed `η` is `measureReal_exists_le_neg_mul_sqrt_le`, Lévy's inequality `measureReal_exists_le_le_two_mul` (first crossing time, symmetry of `S_N - S_n`). These two lemmas also assume the steps measurable (`Measurable (X i)`), which the paper's random walk is |
@@ -80,15 +82,15 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | lem:3-pstar | frozen | Incognita.Statements.P009.pstar_bound | proof: the same name under `Incognita.P009`, from `Incognita.P009.pstar_le` below; decision 21 |
 | lem:3-pstar | proved | Incognita.P009.pstar_le | in `Incognita/P009/Crossing.lean`: `√e` is `exp (1 / 2)`; the entry `1` is the value at `η = m` (one block) instead of the limit `η → ∞`; the tail factor is `cdf_neg_div_sqrt_le` |
 | lem:3-pstar | proved | Incognita.P009.pstar_bound | the frozen statement, in `Incognita/P009/CrossingProofs.lean`: `pstar_le` |
-| prop:ucba | frozen | (next statements pull request) | |
-| lem:monotone | frozen | (next statements pull request) | |
+| prop:ucba | frozen | Incognita.Statements.P009.ucba_upper (part (i)), Incognita.Statements.P009.ucba_upper_anytime (part (ii)) | proofs: the same names under `Incognita.P009`; decisions 24, 26, 27 |
+| lem:monotone | frozen | Incognita.Statements.P009.raised_boundary_monotone | proof: the same name under `Incognita.P009`, from the two theorems of the next row (`n`, `s` cast to `ℝ`); decision 24 |
 | lem:monotone | proved | Incognita.P009.antitoneOn_raisedBoundary_sub, Incognita.P009.monotoneOn_raisedBoundary_sub | in `Incognita/P009/RaisedBoundary.lean`: `B(ℓ, m)` is `√(2 (ℓ + ϑ log₊(ℓ / m)))`, `n`, `s` positive reals, `ϑ > 0` (`ϑ ≤ 1` not used); without derivatives, by `√x' - √x = (x' - x) / (√x' + √x)` (`sqrt_mul_raisedBoundary_sub_le`) and the paper's two facts, `d_{m'} ≤ d_m` (`posLog_div_sub_posLog_div_le`) and Step 2 (`mul_add_posLog_div_le`, by `log x ≤ x - 1`) |
-| lem:decomp-raised | frozen | (next statements pull request) | |
+| lem:decomp-raised | frozen | Incognita.Statements.P009.decomp_raised | proof: the same name under `Incognita.P009`, from the theorems of the next row and `decomposition`; decisions 24, 25 |
 | lem:decomp-raised | proved | Incognita.P009.raisedBoundary_sub_le_of_le, Incognita.P009.raisedBoundary_sub_le_of_lt, Incognita.P009.sqrt_two_mul_raisedLevel_le | the hypotheses only, in `Incognita/P009/RaisedBoundary.lean`: (`eq:3-D`) and `G(s, s) ≤ G(T, s)` for `G(t, n) = √(2 raisedLevel β κ ℓ_min ϑ t n)`, `β ≤ 1`, `0 < ϑ ≤ ℓ_min`; the level is non-decreasing by `monotone_anytimeLevel` (`β ≤ 1`, by `log x ≤ x - 1` and `log 3 > 1`); the conclusion, that of `lem:decomposition`, is not proved yet |
-| lem:raised-crossing | frozen | (next statements pull request) | |
-| lem:normal-raised | frozen | (next statements pull request) | |
-| lem:normal-raised-kl | frozen | (next statements pull request) | |
-| lem:raised-crossing-kl | frozen | (next statements pull request) | |
+| lem:raised-crossing | frozen | Incognita.Statements.P009.raised_crossing | proof: the same name under `Incognita.P009`; decisions 21, 24 |
+| lem:normal-raised | frozen | Incognita.Statements.P009.normal_raised | proof: the same name under `Incognita.P009`; decisions 21, 24 |
+| lem:normal-raised-kl | frozen | Incognita.Statements.P009.normal_raised_kl | proof: the same name under `Incognita.P009`; decisions 19, 20, 28 |
+| lem:raised-crossing-kl | frozen | Incognita.Statements.P009.raised_crossing_kl | proof: the same name under `Incognita.P009`; decisions 19, 28 |
 | lem:2b-gauss | frozen | Incognita.Statements.P009.gauss_tail_shift (a), Incognita.Statements.P009.gauss_tail_sums (b), Incognita.Statements.P009.pstar_bound_sharp (c) | proofs: the same names under `Incognita.P009`, from the lemmas of `Incognita/P009/GaussianTails.lean` below; the first claim of (b) is also `lem:2a-sums`(a) (`sum_exp_neg_sqrt`); decision 21 |
 | lem:2b-gauss | proved | Incognita.P009.cdf_neg_add_le (a), Incognita.P009.tsum_exp_neg_mul_sqrt_le and Incognita.P009.mul_tsum_cdf_neg_add_mul_sqrt_le (b), Incognita.P009.pstar_le_two_mul_sqrt_two_mul_exp (c) | in `Incognita/P009/GaussianTails.lean`: `∑_{k ≥ 1}` is `∑' k : ℕ` at `k + 1`; in (b) `χ(bx)` is written out and `T ≥ 0` (the paper's `T ≥ 1` is not used); the sum is compared with `∫_1^{1+M}` by Mathlib's `AntitoneOn.sum_le_integral`; in (c) `√(2e)` is `√(2 * exp 1)`; `tsum_exp_neg_mul_sqrt_le` is also `lem:2a-sums`(a), the same inequality |
 | lem:2b-gauss | proved | Incognita.P009.gauss_tail_shift (a), Incognita.P009.gauss_tail_sums (b), Incognita.P009.pstar_bound_sharp (c) | the frozen statements, in `Incognita/P009/CrossingProofs.lean`, from the lemmas above (in (b), `T` natural, cast to `ℝ`) |
@@ -307,6 +309,42 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
     `𝓕_n = σ(U, X_1, …, X_n)` is Mathlib's `IsStoppingTime` unfolded: `{τ ≤ n}` is measurable for
     the σ-algebra induced by `(U, X_1, …, X_n)`. (`eq:H`) is an inequality in `ℝ≥0∞` with the lower
     Lebesgue integral of `τ` (decision 20), and `{τ ≤ n*}` is `{(τ : ℝ≥0∞) ≤ ENNReal.ofReal n*}`.
+24. **Boundaries and levels (Appendix `sec:pf-anytime`).** "The index policy with boundary
+    `G : ℕ_{≥1}² → (0, ∞)`" is given by its level `ℓ = G² / 2`: `IsIndexPolicy alg (gaussianIndex ℓ)`
+    with `ℓ(t, n) > 0` for `t, n ≥ 1`, and `G(t, n) = √(2 ℓ(t, n))`; every positive boundary is of
+    this form, and the Gaussian index `μ̂ + √(2 ℓ(t, N) / N)` is `μ̂ + G(t, N) / √N` (decision 8 for
+    the round). `UCB-A` with a level `ℓ(t)` of the round only is `gaussianIndex fun t _ ↦ ℓ t` (its
+    boundary `b_t = √(2 ℓ(t))`), and `UCB-R` is `gaussianIndex (raisedLevel (1/2) κ ℓ_min ϑ)`, whose
+    boundary `√(2 λ(t, n))` is the paper's `B(ℓ(t), n)`. The raised boundary
+    `B(ℓ, n) = √(2ℓ + 2ϑ log₊(ℓ / n))` of a real level `ℓ` is written out as
+    `√(2 (ℓ + ϑ log₊(ℓ / n)))` (`Real.posLog`), with `ϑ ∈ (0, 1]`, the standing range of the
+    appendix (Algorithm `alg:ucbr`), as a hypothesis. (`eq:3-D`) is written out for counts and
+    rounds `n, s, t ≥ 1`.
+25. **The decomposition (`lem:decomposition`).** It is stated for a Gaussian instance `θ`, a
+    sub-optimal arm `a`, `Δ = θ⋆ - θ_a` and a walk `S_n = ∑_{i < n} ξ i` as in decision 21; the
+    times `n ≤ s` of `q_s` and `n ≤ T - 1` of `r_T` start at `1`. The expectation over the
+    independent `Z ∼ 𝒩(0, 1)` is the lower Lebesgue integral against `gaussianReal 0 1` of
+    `z ↦ 1{z < c_s} (q_s(g_s(z)) + r_T(g'_s(z)))`, `q_s` and `r_T` being the measures `ℙ` of the events
+    in `ℝ≥0∞`; the bound is in `ℝ≥0∞` with `ENNReal.ofReal (E N_a(T) - 1)` on the left (its right-hand
+    side is finite). The "Moreover" facts are deterministic and form a statement of their own
+    (`decomposition_margins`).
+26. **The remainder `Γ(T)` of `prop:ucba` (`eq:3-Gamma`).** No new definition: it is written out by
+    `let`, with `Ψ₂(-x) = ∫ z, max (z - x) 0 ^ 2 ∂𝒩(0, 1)` and `p*` as in decision 21; the sum over
+    `s < T` is over `1 ≤ s ≤ T - 1`. "The first entry of the minimum is `+∞` if `b_s = b_T`" is
+    `if b_s < b_T then min … else (second entry)`, the level being non-decreasing (`b_s ≤ b_T`).
+    `Γ̄ = sup_{T ≥ 3} Γ(T) < ∞` is `BddAbove (Γ '' Ici 3)` and `Γ̄ = sSup (Γ '' Ici 3)`.
+27. **Bounds `𝒦_inf (E N_a(t) - 1) ≤ X`.** `thm:anytime-upper` and `prop:ucba` are stated in the
+    paper's form, the product of `(expFamilyKinf 𝔪 θ a).toReal` and `E N_a(t) - 1` in `ℝ`
+    (equivalent to `E N_a(t) ≤ X / 𝒦_inf + 1`, `𝒦_inf > 0` at a sub-optimal arm); "the learner is in
+    `𝒰_{-1/2}^any`" is a conjunct `alg ∈ uniformClassAnytime 𝔪 𝒜 (-1/2)`. A constant "depending only
+    on" the parameters comes before the type of arms (decision 10).
+28. **The raised level at a count, restricted index (Subsection `sec:pf-anytime-kl`).** The frozen
+    index of `lem:normal-raised-kl` and the index of `lem:raised-crossing-kl` at the count `n` are
+    `glrIndex 𝔪 a₁ a₂ (ℓ + ϑ log₊(ℓ / n)) n (S_n / n)` (the paper's `Λ^r_ℓ(n) = ℓ + ϑ log₊(ℓ / n)`);
+    `Ī = max_{θ, λ ∈ 𝒜} I(θ, λ)` is the `sSup` of the image of `𝒜 × 𝒜` by
+    `(θ, λ) ↦ (klDiv P_θ P_λ).toReal`; the other constants as in decision 19. The samples are
+    measurable (the proofs use their natural filtration: Wald's identity, the strong Markov
+    property, the mixture martingale of `lem:robbins`).
 
 ## Back-translations
 
@@ -635,6 +673,87 @@ decision 21.
 nonnegative and non-increasing on `[1, ∞)` and real `1 ≤ m ≤ M`: the probability that some natural
 `n ∈ [m, M]` has `S_n/n + √(2G(n)/n) < θ₀ - x` is at most `exp(-(m/M)G(M) - mx²/2)`.
 Differences: decision 21; `G : ℝ → ℝ`, its values below `1` do not enter.
+
+**`raised_boundary_monotone`** (`lem:monotone`). For `0 < ϑ ≤ 1` and natural `n, s ≥ 1`, the map
+`ℓ ↦ √(2(ℓ + ϑ log₊(ℓ/s))) √(n/s) - √(2(ℓ + ϑ log₊(ℓ/n)))` is antitone on `[ϑ, ∞)` if `n ≤ s` and
+monotone there if `s < n`. Differences: decision 24 (`ϑ ≤ 1` is the standing range).
+
+**`normal_raised`** (`lem:normal-raised`). For `0 < ϑ ≤ 1`, `ℓ > 0`, `Δ > 0`, the series
+`∑_{s ≥ 1} Φ̄(√s Δ - √(2(ℓ + ϑ log₊(ℓ/s))))` is summable and `Δ²/2` times its sum is at most
+`ℓ + 5.2`. Differences: decisions 20, 21, 24.
+
+**`raised_crossing`** (`lem:raised-crossing`). For measurable i.i.d. `𝒩(0, 1)` steps,
+`0 < ϑ ≤ 1`, `ℓ > 0`, `γ > 0`, with `b = √(2ℓ)`, `y = b²γ`, `υ = b²/(b² + 1)` and `M` the minimum
+of `ℓ/(ϑ+1) + 2` and `4ℓ^{1-ϑ}/y² + 2^{ϑ+2} Γ(2ϑ+2) ℓ / y^{2ϑ+2}`:
+`ℙ(∃ n ≥ 1, S_n ≤ -γn - √(2(ℓ + ϑ log₊(ℓ/n))) √n)` is at most
+`φ(b)/b [M + (ℓ+1) e^{-y/√2} + 2 √e √(1 + 1/b²) (1 + 2(b²+1) log(1 + 1/(υy))) e^{-υy}]`.
+Differences: decisions 21, 24.
+
+**`decomposition`** (`lem:decomposition`, the bound). For a finite type of at least two arms,
+measurable i.i.d. `𝒩(0, 1)` steps `ξ` (walk `S`), a level `ℓ(t, n) > 0` (`t, n ≥ 1`), `T ≥ 2`, the
+two inequalities (`eq:3-D`) on `G = √(2ℓ)`, every learner concentrated on the arms of largest
+Gaussian index with the level `ℓ`, every `θ` and sub-optimal `a`: with `Δ = θ⋆ - θ_a`,
+`c_s = √s Δ - G(T, s)`, `g_s(z) = Δ - (z + G(s, s))/√s`, `g'_s(z) = Δ - (z + G(T, s))/√s`,
+`q_s(γ) = ℙ(∃ 1 ≤ n ≤ s, S_n ≤ -γn - G(s, n)√n)` and `r(γ) = ℙ(∃ 1 ≤ n ≤ T-1, S_n ≤ -γn - G(T, n)√n)`,
+`ofReal(E N_a(T) - 1) ≤ ∑_{s=1}^{T-1} (ofReal Φ̄(c_s) + ∫⁻ 1{z < c_s} (q_s(g_s(z)) + r(g'_s(z))) d𝒩(0,1)(z))`.
+Differences: decisions 24, 25.
+
+**`decomposition_margins`** (`lem:decomposition`, "Moreover"). (1) For every level `ℓ`, real `Δ`,
+`z`, natural `T` and `1 ≤ s ≤ T - 1` with `z < √s Δ - √(2ℓ(T, s))`:
+`0 < Δ - (z + √(2ℓ(T, s)))/√s`, and if `√(2ℓ(s, s)) ≤ √(2ℓ(T, s))` then
+`Δ - (z + √(2ℓ(T, s)))/√s ≤ Δ - (z + √(2ℓ(s, s)))/√s`. (2) For every level `ℓ(t)` positive and
+non-decreasing on `t ≥ 1` and every `T ≥ 2`, the boundary `G(t, n) = √(2ℓ(t))` satisfies both
+inequalities (`eq:3-D`) and `G(s, s) ≤ G(T, s)` for `1 ≤ s ≤ T - 1`. Differences: decision 25 (the
+facts are deterministic; `z` is a value of `Z`).
+
+**`decomp_raised`** (`lem:decomp-raised`). For `0 < ϑ ≤ 1`, `κ`, `0 < ℓ_min` with `ϑ ≤ ℓ_min`, in
+the setting of `decomposition` (walk, `T ≥ 2`, `θ`, sub-optimal `a`) and every learner concentrated
+on the arms of largest Gaussian index with the level `raisedLevel (1/2) κ ℓ_min ϑ`, with
+`G(t, n) = √(2 raisedLevel … t n)`: the two inequalities (`eq:3-D`) and `G(s, s) ≤ G(T, s)` for
+`1 ≤ s ≤ T - 1`; for such `s` and every `z < c_s`, `0 < g'_s(z) ≤ g_s(z)`; and the bound of
+`decomposition` with this `G`. Differences: decisions 24, 25; the ranges of `ϑ`, `κ`, `ℓ_min` are
+those of Algorithm `alg:ucbr`.
+
+**`ucba_upper`** (`prop:ucba`(i)). For a finite type of at least two arms, a level `ℓ(t)` positive
+and non-decreasing on `t ≥ 1`, every learner concentrated on the arms of largest Gaussian index
+with the level `ℓ(t)`, every Gaussian `θ`, sub-optimal `a` and `T ≥ 2`:
+`𝒦_inf (E N_a(T) - 1) ≤ ℓ(T) + 1/2 + Γ(T)`, `Γ(T)` written out as in (`eq:3-Gamma`).
+Differences: decisions 24, 26, 27.
+
+**`ucba_upper_anytime`** (`prop:ucba`(ii)). For `0 ≤ β < 1/2`, `κ` and `ℓ_min > 0`, with
+`ℓ = anytimeLevel β κ ℓ_min` and `Γ` of (`eq:3-Gamma`) for it: `ℓ` is monotone, `Γ` is bounded above
+on `T ≥ 3`, and for every finite type of at least two arms and every learner concentrated on the
+arms of largest Gaussian index with the level `ℓ(t)`: for every Gaussian `θ`, sub-optimal `a` and
+`t ≥ 3`, `𝒦_inf (E N_a(t) - 1) ≤ log t - β log log t + max {ℓ_min, -κ} + 1/2 + sup_{T ≥ 3} Γ(T)`,
+and the learner is in `uniformClassAnytime (gaussianReal 0 1) univ (-β)`. Differences: decisions
+26, 27.
+
+**`anytime_upper_ucbR`** (`thm:anytime-upper`(i)). For `0 < ϑ ≤ 1`, `κ ≥ 0` and
+`ℓ_min ∈ [ϑ, 2]` there is `C_R` such that for every finite type of at least two arms, every learner
+concentrated on the arms of largest Gaussian index with the level `raisedLevel (1/2) κ ℓ_min ϑ`
+satisfies `𝒦_inf (E N_a(t) - 1) ≤ log t - (1/2) log log t + C_R` for every Gaussian `θ`, sub-optimal
+`a` and `t ≥ 3`, and is in `uniformClassAnytime (gaussianReal 0 1) univ (-1/2)`. Differences:
+decisions 24, 27; `C_R` before the arms.
+
+**`anytime_upper_klucbR`** (`thm:anytime-upper`(ii)). For `𝔪` as in `klucb_upper`, `a₁ < a₂` with
+`[a₁, a₂] ⊆ Θ`, `0 < ϑ ≤ 1`, `κ` and `ℓ_min > 0` there is `C_R` such that for every finite type of
+at least two arms, every learner concentrated on the arms of largest restricted index with the level
+`raisedLevel (1/2) κ ℓ_min ϑ` satisfies `𝒦_inf (E N_a(t) - 1) ≤ log t - (1/2) log log t + C_R` for
+every `θ ∈ [a₁, a₂]^K`, sub-optimal `a` and `t ≥ 3`, and is in
+`uniformClassAnytime 𝔪 (Icc a₁ a₂) (-1/2)`. Differences: decisions 1, 27; `C_R` before the arms.
+
+**`normal_raised_kl`** (`lem:normal-raised-kl`). For `𝔪` and `[a₁, a₂]` as above, `0 < ϑ ≤ 1`,
+`θ_a < w` in `[a₁, a₂]`, `ℓ ≥ 4 Ī` (`Ī` the largest divergence of two laws of `[a₁, a₂]`) and
+measurable i.i.d. `X` of law `P_{θ_a}`: with `G` the number of `n ≥ 1` with
+`w ≤ glrIndex … (ℓ + ϑ log₊(ℓ/n)) n (S_n/n)`, `KL(P_{θ_a}, P_w) E G ≤ ℓ + ϑ log₊(e Ī) + 6.82 v₊/v₋`
+in `ℝ≥0∞`. Differences: decisions 19, 20, 28.
+
+**`raised_crossing_kl`** (`lem:raised-crossing-kl`). For `𝔪` and `[a₁, a₂]` as above,
+`0 < ϑ ≤ 1`, `θ⋆ ∈ [a₁, a₂]`, `g > 0` with `w = θ⋆ - g > a₁`, `ℓ ≥ 1` and measurable i.i.d. `X` of
+law `P_{θ⋆}`: `KL(P_w, P_{θ⋆}) ℙ(∃ n ≥ 1, glrIndex … (ℓ + ϑ log₊(ℓ/n)) n (S_n/n) < w)` is at most
+`e^{-ℓ} ℓ^{-3/2} [C_a (min {2x², 2Γ(2ϑ+2) x^{-2ϑ}} + 2ℓ^{-ϑ} + 2x² e^{-x}) + C_b x² (1 + log₊(1/x)) e^{-x}
++ C_c ℓ^{-1/2} y² e^{-y}]`, with `x`, `y`, `C_a`, `C_b`, `C_c`, `C_J`, `m_𝒜` written out as in the
+paper. Differences: decisions 19, 28.
 
 ## Open problems
 
