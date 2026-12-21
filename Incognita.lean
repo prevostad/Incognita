@@ -65,6 +65,7 @@ public import Incognita.ForLML.Probability.SubGaussianMaximal
 public import Incognita.ForLML.Probability.VilleIID
 public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
+public import Incognita.ForMathlib.MeasureTheory.Integral.ExpTail
 public import Incognita.ForMathlib.MeasureTheory.Integral.LintegralSq
 public import Incognita.ForMathlib.MeasureTheory.Measure.ProbabilityMeasureNhds
 public import Incognita.ForMathlib.MeasureTheory.Measure.WeakConvergence
@@ -371,6 +372,7 @@ public import Incognita.P009.GlrIndexProofs
 public import Incognita.P009.Mills
 public import Incognita.P009.MixtureConstants
 public import Incognita.P009.RaisedBoundary
+public import Incognita.P009.RobbinsExcess
 public import Incognita.P009.RobbinsMixture
 public import Incognita.P009.ScEmpty
 public import Incognita.P009.UnimodalSums
