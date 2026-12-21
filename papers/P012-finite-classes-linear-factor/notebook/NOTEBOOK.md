@@ -471,3 +471,23 @@ origin/main (no conflict).
   `\uses` of the proofs of `lem:twoahead` and `lem:fluct`, `def:tilted` to that of `thm:fluct`.
 - PF2.2 (style): fixed. In `def:bsp` the targets n_{l,b}(t) are defined for every integer t >= 1 (as HY's
   for every t >= t_l); the pulling rule is restricted to batch l+1.
+
+# Revision round 3 (2026-12-21, revise, claude-opus-5-5)
+
+Reports answered: referee-scope round 3 (SC3.1–SC3.2, verdict major, presentation only) and
+referee-proofs round 3 (PF3.1, verdict accept, style). No defect disputed; no statement changed.
+
+## Defect by defect
+- SC3.1 (unclear, W14): fixed. Appendix J (`sec:attribution`) is now three tables (finite classes;
+  lower bounds at the boundary, structured classes, full support; BSP, the structured upper bound and
+  its corollaries), the 22 rows unchanged and in their order, after one sentence that names the parts.
+  The overfull vbox (458 pt) is gone: no blank page, every row in pdftotext. Appendix K
+  (`sec:notation`) has wrapped columns p{0.27}, p{0.44}, p{0.23}\textwidth (the 176 pt overfull hbox
+  is gone), and the duplicate hat-m_b is dropped from the BSP row (it has its own row, `def:empmean`).
+- SC3.2 (style, W14): fixed. The four wide justifications moved into the following sentence:
+  `lem:hoeffding-stack` (parameters of P000 Lemma B.3(b)), `lem:bsp-good` Step 5 (both justifications of the
+  bound on P(c-hat_i = a, A_i^c)), `cor:linear` Step 3 (monotonicity of kl, Lemma kinf-ber(i), now
+  before the display), `thm:fluct` Step 4 (the signs from Step 1, j_eta, the grid identity). No box of 71 pt (the
+  margin) or more remains in either build; the widest left is 70.2 pt (proof of `lem:bsp-leader`,
+  Step 3), within the margin, in a node no report concerns, so left as is.
+- PF3.1 (style): fixed. `\uses` of `def:tilted` now has `def:instance` and `def:infomodel`.

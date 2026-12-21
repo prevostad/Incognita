@@ -2937,7 +2937,7 @@ Lemma~\ref{lem:censored}: the actions and rewards up to $\tl_\ell$, then the act
 \subsection{The tilted measure}
 
 \begin{definition}[the tilted measure and the log-likelihood ratios]\label{def:tilted}
-\uses{def:learner, def:grid, def:boundary, def:kinf, ass:class}
+\uses{def:instance, def:learner, def:grid, def:infomodel, def:boundary, def:kinf, ass:class}
 \dt{s:Q}Fix a class $\Th$ satisfying Assumption~\ref{ass:class}, a grid, a learner batched on it,
 $\theta\in\Th$, $a:=\opt(\theta)$, and a \emph{tilt}: a family $\lambda^0=(\lambda^0_b)_{b\in\Arms}$ of laws
 $\lambda^0_b\in\Mu$ with $\lambda^0_a=\theta_a$. For $\ell\ge2$ and an arm $c$, the number of pulls of $c$ in
@@ -3771,9 +3771,10 @@ For every $\omega'\in(0,\omega)$,
   &\le\Pt_\theta\big(\exists n\ge n_0:\ |S_n/n-\mean_b(\theta)|>\omega'\big)
      &&\why{take $n:=\Ng_b(t)$}\\
   &\le\frac{2e^{-2\omega'^2n_0}}{1-e^{-2\omega'^2}}
-     &&\why{Lemma~\ref{cite:INC-P000-lem:hoeffding}(b), $Z_k:=X_{b,k}$, $\rho:=\omega'$, $u:=n_0$}.
+     &&\why{Lemma~\ref{cite:INC-P000-lem:hoeffding}(b)}.
 \end{align*}
-The right-hand side is continuous in $\omega'$; letting $\omega'\to\omega$ and setting $y:=2\omega^2$,
+The second inequality is Lemma~\ref{cite:INC-P000-lem:hoeffding}(b) with $Z_k:=X_{b,k}$, $\rho:=\omega'$ and
+$u:=n_0$. The right-hand side is continuous in $\omega'$; letting $\omega'\to\omega$ and setting $y:=2\omega^2$,
 \begin{align*}
   \Pt_\theta\big(\Ng_b(t)\ge n_0,\ |\hm_b(t)-\mean_b(\theta)|\ge\omega\big)
   &\le\frac{2e^{-2\omega^2n_0}}{1-e^{-y}}\\
@@ -4295,12 +4296,12 @@ $\omega:=\frac12\rhor_i=\frac12(\log\tl_i)^{-1/4}$,
 \begin{align*}
   \Pt_\theta(\hc_i=a,\ \mathcal A_i^c)
   &\le K\Big(2+\frac1{\delta_0^2}\Big)e^{-\delta_0^2(\log\tl_i)^{3/4}}
-      +\big(2+4(\log\tl_i)^{1/2}\big)e^{-\frac14(\log\tl_i)^{-1/2}(\log\tl_{i-1})^2}
-      &&\why{sample sizes above, union bound}\\
+      +\big(2+4(\log\tl_i)^{1/2}\big)e^{-\frac14(\log\tl_i)^{-1/2}(\log\tl_{i-1})^2}\\
   &\le K\Big(2+\frac1{\delta_0^2}\Big)e^{-\delta_0^2(\log\tl_i)^{3/4}}
-      +\big(2+4(\log\tl_i)^{1/2}\big)e^{-\frac{(\log\tl_i)^{3/2}}{16x^2}}
-      &&\why{$\log\tl_{i-1}\ge\frac{\log\tl_i}{2x}$, (G3)}.
+      +\big(2+4(\log\tl_i)^{1/2}\big)e^{-\frac{(\log\tl_i)^{3/2}}{16x^2}}.
 \end{align*}
+The first inequality uses the sample sizes above and a union bound; the second uses
+$\log\tl_{i-1}\ge\frac{\log\tl_i}{2x}$, which is (G3).
 By (G3), the weights $K+\Unet_{i+1}$ and $K+\Unet_{i+2}$ are at most $K+1+4x^2(\log\tl_i)^2$, while
 $\log\tl_i$ grows at least geometrically with ratio $r>1$ (Lemma~\ref{lem:bsp-grid}). Hence
 \begin{equation*}
@@ -4517,10 +4518,10 @@ $Z:=\{b\ne a:\ f_b(t_0)=0\}$, which is not empty. Each $b\in Z$ has $f_b(0)<0=f_
 positive and $f_b(t)>0$ for $t>t_0$. Let $\lambda^0:=(\Ber(m_b(t_0)))_{b\in\Arms}$, a family of laws in which
 $a$ ties with the arms of $Z$.
 
-\stp3{the divergences decrease}For every $b$, $m_b(t_0)$ lies between $m_b(0)$ and $m_b(1)$, so
+\stp3{the divergences decrease}For every $b$, $m_b(t_0)$ lies between $m_b(0)$ and $m_b(1)$, and
+$\kl(m_b(0),\cdot)$ is monotone on each side of $m_b(0)$ (Lemma~\ref{lem:kinf-ber}(i)), so
 \begin{equation*}
-  \KL(\theta_b,\lambda^0_b)\ =\ \kl\big(m_b(0),m_b(t_0)\big)\ \le\ \kl\big(m_b(0),m_b(1)\big)\ =\ \KL(\theta_b,\lambda_b)
-  \qquad\why{Lemma~\ref{lem:kinf-ber}(i), monotone on each side of $m_b(0)$}.
+  \KL(\theta_b,\lambda^0_b)\ =\ \kl\big(m_b(0),m_b(t_0)\big)\ \le\ \kl\big(m_b(0),m_b(1)\big)\ =\ \KL(\theta_b,\lambda_b).
 \end{equation*}
 These divergences are finite, the means being in $(0,1)$, and $\lambda^0_a=\Ber(\ms)=\theta_a$. So
 $\lambda^0$ satisfies Definition~\ref{def:boundary}(a).
@@ -5183,11 +5184,12 @@ and let $\eta>0$. There is $j_\eta$ with $n_j\le(\varsigma+\eta)\log\tl_j$ for e
 \begin{align*}
   n_{\ell-1}\mathsf v+(n_\ell-n_{\ell-1})\,2\mathsf k
   &=n_{\ell-1}(\mathsf v-2\mathsf k)+2\mathsf k\,n_\ell && \why{rearranging}\\
-  &\le(\varsigma+\eta)\big((\mathsf v-2\mathsf k)\log\tl_{\ell-1}+2\mathsf k\log\tl_\ell\big) && \why{$\mathsf v-2\mathsf k\ge0$, $\mathsf k\ge0$ (Step~1); $\ell-1\ge j_\eta$}\\
+  &\le(\varsigma+\eta)\big((\mathsf v-2\mathsf k)\log\tl_{\ell-1}+2\mathsf k\log\tl_\ell\big) && \why{Step~1; $\ell-1\ge j_\eta$}\\
   &=(\varsigma+\eta)\Big(\frac{\mathsf v-2\mathsf k}{\xg_{\ell+1}\xg_\ell}+\frac{2\mathsf k}{\xg_{\ell+1}}\Big)\log\tl_{\ell+1}
-  && \why{$\log\tl_{\ell+1}=\xg_{\ell+1}\log\tl_\ell=\xg_{\ell+1}\xg_\ell\log\tl_{\ell-1}$, Definition~\ref{def:grid}}.
+  && \why{Definition~\ref{def:grid}}.
 \end{align*}
-Dividing by $\log\tl_{\ell+1}$, taking the $\liminf$ and using $\xg_\ell\to x$, \eqref{eq:fluct-lemma} gives the key
+The inequality uses $\mathsf v-2\mathsf k\ge0$ and $\mathsf k\ge0$ (Step~1) and $\ell-1\ge j_\eta$; the last equality
+uses $\log\tl_{\ell+1}=\xg_{\ell+1}\log\tl_\ell=\xg_{\ell+1}\xg_\ell\log\tl_{\ell-1}$ (Definition~\ref{def:grid}). Dividing by $\log\tl_{\ell+1}$, taking the $\liminf$ and using $\xg_\ell\to x$, \eqref{eq:fluct-lemma} gives the key
 inequality
 \begin{equation*}
   1\ \le\ (\varsigma+\eta)\Big(\frac{\mathsf v-2\mathsf k}{x^2}+\frac{2\mathsf k}{x}\Big)
@@ -5284,9 +5286,15 @@ with $1-\mu:=\frac{1/2}{s^\star}\ge\frac12$.
 %======================================================================
 \section{Sources of the techniques}\label{sec:attribution}
 
+The table is in three parts: the finite classes (Section~\ref{sec:main}), the lower bounds at the boundary,
+the structured classes and full support (Sections~\ref{sec:infinite} and~\ref{sec:fullsupport}), and the
+learner \BSP{}.
+
 \begin{center}
 \begin{tabular}{@{}p{0.45\textwidth}p{0.45\textwidth}@{}}
 \toprule
+\multicolumn{2}{@{}l}{\emph{Finite classes}}\\
+\midrule
 Technique (where) & Earliest source found \\
 \midrule
 Change of measure through the expectation of a $[0,1]$-valued variable (Proposition~\ref{prop:lower}) &
@@ -5300,6 +5308,17 @@ Forced exploration followed by certainty equivalence (Definition~\ref{def:feml})
 Exploration level $(\log t)^2/\log\tl_\ell$, anticipating the next batch end in $\Mz$ (Definition~\ref{def:mle}) & source not known; it plays the role of the weight $\xg_\ell^2$ of the learner \texttt{HY} of \citet[Section~5]{INC-P000} \\
 Queue (Lindley) recursion for the deficit of forced pulls (Lemma~\ref{lem:tracking}) & source not known (classical in queueing theory) \\
 Chernoff bound on a power of the likelihood ratio, with adaptive counts (Lemma~\ref{lem:mle}) & the Chernoff coefficients: see also \citet{Che52}; no source found for the bound with adaptive counts \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}p{0.45\textwidth}p{0.45\textwidth}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\emph{Lower bounds at the boundary, structured classes, full support}}\\
+\midrule
+Technique (where) & Earliest source found \\
+\midrule
 Two batches ahead: rewards of one batch tilted towards a law at the decision boundary, compared with two instances on both sides (Lemma~\ref{lem:twoahead}) & \citet[Theorem~4.1(ii) and its proof]{INC-P000}, for one arm of the class $\cP$; here the whole instance is tilted, inside a structured class \\
 Typical values of log-likelihood ratios along reward stacks by the strong law of large numbers (Lemma~\ref{lem:typical}) & reward stacks: \citet[Section~4.6]{LS}; the use of the strong law in place of bounded ratios: source not known \\
 Normalised counts along a convergent subsequence, plugged into a linear program with infinitely many constraints (Theorems~\ref{thm:boundary} and~\ref{thm:twolevel}) & the semi-infinite linear program is that of \citet[Theorem~1]{CMP17}; the subsequence argument: source not known (a routine compactness step) \\
@@ -5307,6 +5326,17 @@ Two levels of constraints in one linear program, $x$ for the confusing instances
 Constants of unimodal and Lipschitz bandits (Corollaries~\ref{cor:unimodal} and~\ref{cor:lipschitz}) & \citet[Theorem~4.1]{CP14}, \citet[Theorem~1]{MCP14}; the tents are their ``most confusing'' vectors \\
 Rerouting the increasing paths of a unimodal instance through an edge of the optimal arm (Corollary~\ref{cor:unimodal}) & source not known \\
 Tilting one batch towards the normalised geometric mean of two laws, and comparing with the truth itself (Lemma~\ref{lem:fluct}, Theorem~\ref{thm:fluct}) & no earlier use of this change of measure in a bandit lower bound was found; the normalised geometric mean $H$ of two laws, with $\KL(H,P)+\KL(H,Q)=2\Ch_{1/2}(P,Q)$ (Lemma~\ref{lem:midpoint}), belongs to the theory of the Chernoff information (see also \citealp{Che52}, \citealp{CT06}); the Bhattacharyya distance: see also \citet{Bha43} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}p{0.45\textwidth}p{0.45\textwidth}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\emph{The learner \BSP{}, the structured upper bound and its corollaries}}\\
+\midrule
+Technique (where) & Earliest source found \\
+\midrule
 Well-sampled set $\Wset_\ell$ with a reference arm, verdict threshold of order $\xg_{\ell-1}^2\log\tl_\ell$ with an ambiguous outcome, net of polylogarithmic size on ambiguity (Definition~\ref{def:bsp}, Lemmas~\ref{lem:bsp-leader}--\ref{lem:bsp-good}) & the learner \HY{} of \citet[Section~5]{INC-P000} \\
 Exploit test by a generalised likelihood ratio against the instances with another optimal arm (Definition~\ref{def:bsp}, (V1)) & \citet[Algorithm~1 and (15)]{DSK20}, who credit it to OSSB \citep{CMP17}; new here: the test against the whole class, with the leader restricted to $\Wset_\ell$ \\
 Paced targets $K+\min(\Unet_{\ell+1},\lceil c\,\xg_\ell^2\log t\rceil)$ with the cap $\Unet_{\ell+1}$, and the rule ``first arm below its target, else the leader'' (Definition~\ref{def:bsp}) & the paced phase of \HY{} \citep[Section~5, definition of \HY{}, items (6)--(7)]{INC-P000}, where $c$ is a margin divided by an estimated $\Ki$; new here: the structured allocation, $c=(1+\frac{3\varepsilon}{4})\heta_{\ell,b}$, and the floor $(\log t)^{3/4}$ (the latter in the spirit of the forced exploration of OSSB, \citet[Algorithm~1]{CMP17}) \\
@@ -5322,7 +5352,7 @@ Affine rescaling of mean vectors fixing the optimal arm at $\ms$ to check bounda
 
 Every symbol is a link to its definition.
 \begin{center}
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}p{0.27\textwidth}p{0.44\textwidth}p{0.23\textwidth}@{}}
 \toprule
 Symbol & Meaning & Defined in \\
 \midrule
@@ -5349,7 +5379,7 @@ $\Ch_s$ & Chernoff coefficients & Definition~\ref{def:chernoff} \\
 $\cw_w(\theta)$ & cost of a covering allocation & Definition~\ref{def:covering} \\
 $\Lik_t$, $\thh_\ell$, $\lev(t)$ & likelihood, maximum-likelihood instance, exploration level & Definition~\ref{def:mle} \\
 \FEML$(w,\varepsilon)$ & the finite-class learner & Definition~\ref{def:feml} \\
-\BSP$(\varepsilon)$, $\hm_b$, $\Unet_\ell$, $\Wset_\ell$, $\hc_\ell$ & the structured learner, means, net, well-sampled arms, leader & Definition~\ref{def:bsp} \\
+\BSP$(\varepsilon)$, $\Unet_\ell$, $\Wset_\ell$, $\hc_\ell$ & the structured learner, net, well-sampled arms, leader & Definition~\ref{def:bsp} \\
 $\Zglr_\ell$, $\hthr_\ell$, $\rhor_\ell$, $\heta_\ell$ & GLR statistic, threshold, radius, surrogate allocation & Definition~\ref{def:bsp} \\
 $\hm_b(t)$ & empirical mean of arm $b$ at round $t$ & Definition~\ref{def:empmean} \\
 $\Alt_\rho(\vartheta,a)$, $\mathcal F(\vartheta,a,\rho)$, $F_\sigma$ & nearby confusing instances, feasible allocations, surrogate objective & Definition~\ref{def:bsp-feasible} \\
