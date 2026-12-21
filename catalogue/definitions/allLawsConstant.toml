@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.allLawsConstant"
+module = "Incognita.BatchedBandits.StructuredClass"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:cp"
+meaning = "The constant of the class of all laws on [0, 1]: C_𝒫(θ) = sum over the arms with Δ_b(θ) > 0 of Δ_b(θ) / 𝒦_inf(θ_b, m⋆(θ))."
+conventions = "𝒦_inf is LMLExplore's dInf unitLaws; valued in ℝ≥0∞."
+source = "[INC-P012, Definition def:cp]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.P012.allLawsConstant_eq_zero_of_forall_gap_eq_zero"]
+exclusion = []
+non_vacuity = []

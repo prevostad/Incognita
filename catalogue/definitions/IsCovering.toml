@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsCovering"
+module = "Incognita.BatchedBandits.StructuredClass"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:covering"
+meaning = "A covering allocation w ∈ [0, ∞)^α for Θ: every ordered pair (θ, λ) ∈ Θ² with a⋆(θ) ≠ a⋆(λ) has some s ∈ [0, 1] with sum_b w_b Ch_s(θ_b, λ_b) ≥ 1."
+conventions = "w : α → ℝ≥0; the sum in ℝ≥0∞ (0 * ∞ = 0); a⋆ = bestArm."
+source = "[INC-P012, Definition def:covering]"
+
+[checks]
+witness = ["Incognita.P012.isCovering_singleton"]
+known_cases = []
+exclusion = ["Incognita.P012.not_isCovering_zero_twoInstance"]
+non_vacuity = []

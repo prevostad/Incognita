@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.confusing"
+module = "Incognita.BatchedBandits.StructuredClass"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:gl"
+meaning = "The confusing instances Λ(θ): the λ ∈ Θ with λ_{a⋆(θ)} = θ_{a⋆(θ)} and a⋆(λ) ≠ a⋆(θ)."
+conventions = "Written as P007's alt (sameOptLaw Θ θ) θ (no optimal arm of θ optimal in λ), equal to the paper's set under Assumption ass:class."
+source = "[INC-P012, Definition def:gl]"
+
+[checks]
+witness = ["Incognita.P012.twoArmInstance_mem_confusing"]
+known_cases = []
+exclusion = ["Incognita.P012.not_mem_confusing_self"]
+non_vacuity = ["Incognita.P012.boundary_eq_structured_of_path_satisfiable"]

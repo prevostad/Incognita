@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.allocationCost"
+module = "Incognita.BatchedBandits.StructuredClass"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:covering"
+meaning = "The cost c_w(θ) = sum_b w_b Δ_b(θ) of an allocation w at θ."
+conventions = "Real valued; Δ_b is LML's gap."
+source = "[INC-P012, Definition def:covering]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.P012.allocationCost_twoArmInstance_zero"]
+exclusion = []
+non_vacuity = []

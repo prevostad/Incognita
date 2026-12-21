@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.unimodalClass"
+module = "Incognita.BatchedBandits.BernoulliClasses"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:unimodal"
+meaning = "Unimodal Bernoulli bandits Θ_U(G): the instances of Θ_B in which every arm c ≠ c⋆ is joined to the best arm c⋆ by a path of the graph G along which the means increase strictly."
+conventions = "G a SimpleGraph α; the path is a Relation.TransGen chain of the relation 'adjacent and smaller mean'; c⋆ = bestArm θ."
+source = "[INC-P012, Definition def:unimodal]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.P012.unimodalClass_top"]
+exclusion = []
+non_vacuity = []

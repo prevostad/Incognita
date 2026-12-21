@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.linearClass"
+module = "Incognita.BatchedBandits.BernoulliClasses"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:linear"
+meaning = "Linear Bernoulli bandits Θ_lin: the instances (Ber(⟨φ_b, β⟩))_b, β ∈ D, whose mean vector has a unique maximiser."
+conventions = "Written as the instances of Θ_B with mean vector (⟨φ_b, β⟩)_b for some β ∈ D, φ_b ∈ EuclideanSpace ℝ (Fin d); the paper's hypotheses on D (non-empty, open, convex, ⟨φ_b, β⟩ ∈ (0, 1)) are hypotheses of the statements, under which this is the paper's set."
+source = "[INC-P012, Definition def:linear]"
+
+[checks]
+witness = ["Incognita.P012.twoArmInstance_mem_linearClass"]
+known_cases = []
+exclusion = []
+non_vacuity = []

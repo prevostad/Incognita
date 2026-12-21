@@ -1,0 +1,10 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P012.boundary_of_finite
+sha256 5802e865fa6655a2c3ab01e9de64a197a2fcd982ebce8d40fd59dcfd3a6ce310
+constant def Incognita.BatchedBandits.IsStructuredClass
+constant def Incognita.BatchedBandits.boundaryAlternatives
+constant def Incognita.BatchedBandits.boundaryConstant
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant theorem Incognita.Statements.P012.boundary_of_finite

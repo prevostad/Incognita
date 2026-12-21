@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsRegularIn"
+module = "Incognita.BatchedBandits.BernoulliClasses"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:regular"
+meaning = "A regular instance θ of a class Θ ⊆ Θ_B: the closure of the mean vectors of the instances of Θ with another optimal arm, cut by the hyperplane v_a = m⋆(θ), is in the closure of the mean vectors of the confusing instances."
+conventions = "Closures in ℝ^α (product topology), equal to those in [0, 1]^α since the sets lie in that closed set; a = bestArm θ."
+source = "[INC-P012, Definition def:regular]"
+
+[checks]
+witness = ["Incognita.P012.isRegularIn_of_forall_bestArm_eq"]
+known_cases = []
+exclusion = []
+non_vacuity = []

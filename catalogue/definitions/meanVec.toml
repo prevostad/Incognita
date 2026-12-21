@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.meanVec"
+module = "Incognita.BatchedBandits.BernoulliClasses"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bernoulli"
+meaning = "The vector of means μ(θ) = (m_b(θ))_b of an instance, m_b(θ) = ∫ y d(θ b)."
+conventions = "Bochner integral of id."
+source = "[INC-P012, Definition def:bernoulli]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []
