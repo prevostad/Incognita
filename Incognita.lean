@@ -366,7 +366,9 @@ public import Incognita.P009.GaussianTails
 public import Incognita.P009.GlrIndex
 public import Incognita.P009.GlrIndexProofs
 public import Incognita.P009.Mills
+public import Incognita.P009.MixtureConstants
 public import Incognita.P009.RaisedBoundary
+public import Incognita.P009.RobbinsMixture
 public import Incognita.P009.ScEmpty
 public import Incognita.P009.UnimodalSums
 public import Incognita.P009.WindowMaximal
