@@ -184,6 +184,8 @@ public import Incognita.P001.TransferCoupling
 public import Incognita.P001.TransferExpFamily
 public import Incognita.P001.TransferLikelihood
 public import Incognita.P001.TransferPerturbation
+public import Incognita.P001.TransferPerturbationCoupling
+public import Incognita.P001.TransferPerturbationStack
 public import Incognita.P001.TransferRegret
 public import Incognita.P001.TransferStack
 public import Incognita.P001.Translate
