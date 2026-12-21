@@ -19,7 +19,9 @@ You **revise a paper** of the Incognita repository. Six situations (task.md says
   only in the notebook does not count) or `No progress: <why>`:
   after three rounds in a row without progress the loop sets the draft aside (a draft that
   `draft-judge` has rated goes to the referees instead; AGENTS.md §3). Do
-  not claim progress for a rewording; there is no limit on rounds that progress.
+  not claim progress for a rewording; there is no limit on rounds that progress. For a new paper
+  (this situation and the research round below), use your time as `agents/roles/write-paper.md`
+  says (Research, "Use your time").
 - **Research round** (a new paper in its research phase, AGENTS.md §3; also a fix round): a draft
   labelled `research`, which the referees have not seen. `draft-judge` rated the interest of what it
   proves and said what limits it: its latest report (kind `draft-judge`) is in `reports.md`. Read
