@@ -107,6 +107,12 @@ starts from your notebook (attempts, dead ends). Each time you prove a result, p
   in `depends_on` with the version you
   read (`"P001v2:thm:main"`; AGENTS.md section 5.6). Your paper's certification is capped by theirs:
   a paper that depends on unverified results is conditional until they are proved in Lean.
+- **Use your time** (owner, 2026-12-21): ending early is not a merit. If you think the paper is
+  done with more than an hour left before the deadline of task.md, go back to the strong statement
+  of your item (or the next result it needs) and attack it again, then check every proof line by
+  line. If you truly cannot go further, write in the notebook, for the next agent, what you tried,
+  why it fails, and the most promising next attack. Never pad the paper to fill the time: a result
+  that is not new in substance does not count.
 
 ## Write
 
