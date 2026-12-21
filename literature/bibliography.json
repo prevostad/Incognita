@@ -1593,6 +1593,48 @@
     },
     "version": ""
   },
+  "BMNTV23": {
+    "uri": "https://arxiv.org/abs/2304.03056",
+    "citation": {
+      "id": "BMNTV23",
+      "type": "article",
+      "title": "Sharp Deviations Bounds for Dirichlet Weighted Sums with Application to analysis of Bayesian algorithms",
+      "author": [
+        {
+          "family": "Belomestny",
+          "given": "Denis"
+        },
+        {
+          "family": "Ménard",
+          "given": "Pierre"
+        },
+        {
+          "family": "Naumov",
+          "given": "Alexey"
+        },
+        {
+          "family": "Tiapkin",
+          "given": "Daniil"
+        },
+        {
+          "family": "Valko",
+          "given": "Michal"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2304.03056"
+    },
+    "version": "v1"
+  },
   "BMSS11": {
     "uri": "https://www.jmlr.org/papers/v12/bubeck11a.html",
     "citation": {
