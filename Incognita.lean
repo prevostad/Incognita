@@ -393,12 +393,14 @@ public import Incognita.P009.GaussianBlocks
 public import Incognita.P009.GaussianTails
 public import Incognita.P009.GlrIndex
 public import Incognita.P009.GlrIndexProofs
+public import Incognita.P009.Ma3NormalCost
 public import Incognita.P009.Mills
 public import Incognita.P009.MixtureConstants
 public import Incognita.P009.MixtureLaplace
 public import Incognita.P009.MixtureLocalized
 public import Incognita.P009.MixtureLower
 public import Incognita.P009.MixtureStopping
+public import Incognita.P009.NormalCost
 public import Incognita.P009.NormalRaised
 public import Incognita.P009.RaisedBoundary
 public import Incognita.P009.RobbinsExcess
