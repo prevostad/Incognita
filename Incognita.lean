@@ -55,6 +55,7 @@ public import Incognita.BatchedBandits.StructuredClass
 public import Incognita.BatchedBandits.Sums
 public import Incognita.BatchedBandits.Thinned
 public import Incognita.BatchedBandits.Tilt
+public import Incognita.BatchedBandits.TiltedMeasure
 public import Incognita.BatchedBandits.TwoBatchesAhead
 public import Incognita.BatchedBandits.UpperBoundAssembly
 public import Incognita.BatchedBandits.WaterLevel
@@ -462,6 +463,7 @@ public import Incognita.P012.TwoAhead
 public import Incognita.P012.TwoInstance
 public import Incognita.P012.TwoLevel
 public import Incognita.P012.Witnesses
+public import Incognita.P012.WitnessesTilt
 public import Incognita.P013.Witnesses
 public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai

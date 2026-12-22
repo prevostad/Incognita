@@ -674,6 +674,24 @@ lemma boundaryConstant_pos_satisfiable :
   ⟨_, _, isStructuredClass_bernoulliClass, twoArmInstance_oneQuarter_mem, _,
     twoArmInstance_half_mem_boundaryAlternatives⟩
 
+/-- Under HY on `𝖣_2`, one constant `c'` bounds the counts of the sub-optimal arm of
+`(Ber(1/2), Ber(1/4))` by `c' log t_ℓ` at every `ℓ ≥ 1`. -/
+lemma exists_hyDExpTwo_count_le :
+    ∃ c' : ℝ, ∀ ℓ : ℕ, 1 ≤ ℓ → ∀ b, b ≠ bestArm (twoArmInstance oneQuarter) →
+      ∫ ω, (pullCount IT.action b (dExpTwo.t ℓ) ω : ℝ)
+        ∂(trajMeasure hyDExpTwo (Environment.bandit (twoArmInstance oneQuarter))) ≤
+          c' * Real.log (dExpTwo.t ℓ) := by
+  have hb := bestArm_of_lt_half oneQuarter_lt_half
+  obtain ⟨C, -, hC⟩ := Asymptotics.bound_of_isBigO_nat_atTop
+    (hyDExpTwo_log_of_lt_half oneQuarter_lt_half false (by rw [hb]; decide))
+  refine ⟨C, fun ℓ hℓ b hbne ↦ ?_⟩
+  rw [hb] at hbne
+  obtain rfl : b = false := by simpa using hbne
+  have hlog : 0 < Real.log (dExpTwo.t ℓ) := dExpTwo.logEnd_pos hℓ
+  have := hC hlog.ne'
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hlog] at this
+  exact (le_abs_self _).trans this
+
 /-- `lem:twoahead`: as for `boundary_alternative_liminf`; one constant `c'` bounds the counts at
 every `ℓ ≥ 1`. -/
 lemma two_batches_ahead_of_le_log_satisfiable :
@@ -685,18 +703,9 @@ lemma two_batches_ahead_of_le_log_satisfiable :
       ∀ ℓ : ℕ, 1 ≤ ℓ → ∀ b, b ≠ bestArm θ → ∫ ω, (pullCount IT.action b (g.t ℓ) ω : ℝ)
         ∂(trajMeasure alg (Environment.bandit θ)) ≤ c' * Real.log (g.t ℓ) := by
   have h := bernoulli_hypotheses
-  have hb := bestArm_of_lt_half oneQuarter_lt_half
-  obtain ⟨C, -, hC⟩ := Asymptotics.bound_of_isBigO_nat_atTop
-    (hyDExpTwo_log_of_lt_half oneQuarter_lt_half false (by rw [hb]; decide))
-  refine ⟨_, dExpTwo, 2, hyDExpTwo, twoArmInstance oneQuarter, inferInstance, _, C, h.1, h.2.1,
-    h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2, twoArmInstance_half_mem_boundaryAlternatives,
-    fun ℓ hℓ b hbne ↦ ?_⟩
-  rw [hb] at hbne
-  obtain rfl : b = false := by simpa using hbne
-  have hlog : 0 < Real.log (dExpTwo.t ℓ) := dExpTwo.logEnd_pos hℓ
-  have := hC hlog.ne'
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hlog] at this
-  exact (le_abs_self _).trans this
+  obtain ⟨C, hC⟩ := exists_hyDExpTwo_count_le
+  exact ⟨_, dExpTwo, 2, hyDExpTwo, twoArmInstance oneQuarter, inferInstance, _, C, h.1, h.2.1,
+    h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2, twoArmInstance_half_mem_boundaryAlternatives, hC⟩
 
 /-- `lem:kinf-ber`(i): `p' = 1/2`. -/
 lemma klBer_continuousOn_monotone_satisfiable : ∃ p' : ℝ, p' ∈ Set.Ioo (0 : ℝ) 1 :=
