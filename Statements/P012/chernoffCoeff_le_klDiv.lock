@@ -1,0 +1,7 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P012.chernoffCoeff_le_klDiv
+sha256 9aa0576678eef2df0bebee7908910d0000617b854eb861e449b7a547a26d923d
+constant def Incognita.BatchedBandits.chernoffCoeff
+constant def Incognita.BatchedBandits.unitLaws
+constant theorem Incognita.Statements.P012.chernoffCoeff_le_klDiv
