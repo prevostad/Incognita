@@ -16,9 +16,10 @@ lemmas on the likelihood ratio of Appendix `sec:pf-mixture` (`lem:mixture`, `lem
 `Statements/P009/`, their witnesses in `Incognita/P009/Witnesses.lean`; so are the known-horizon
 theorem `thm:hk-upper`, the lemmas of the proof of `thm:ma3` (`lem:ma3-normal`, `lem:ma3-tail`,
 `lem:2b-decomp`), `lem:mixture-set`, and the remainders of Section `sec:pf-sc-upper`
-(`lem:3-unif`, `lem:3-pointwise`); the other results
-come in the next statements pull requests (Size rule of `formalize-statements`), and their rows say
-"(next statements pull request)" until then.
+(`lem:3-unif`, `lem:3-pointwise`). The frozen statements on the stacks of rewards (`lem:stack-U`,
+`lem:stopping`, `lem:reduction`), of the lower bounds on a segment (`thm:lower`, `lem:explosion`,
+`lem:ghosts`) and of the two terms of `UCB-P` (`lem:2b-pn`, `lem:2b-pf`) are in the same folder,
+with their witnesses in `Incognita/P009/WitnessesLower.lean`.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -40,8 +41,8 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | prop:fixed | frozen | Incognita.Statements.P009.ucbC_pointwise (part (i)), Incognita.Statements.P009.ucbC_not_uniform (part (ii)), Incognita.Statements.P009.ucbC_price (part (iii)) | proofs: the same names under `Incognita.P009` |
 | thm:sc | frozen | Incognita.Statements.P009.sc_lower_null (part (i)), Incognita.Statements.P009.sc_lower_null_anytime (part (ii)), Incognita.Statements.P009.sc_upper_pointwise (part (iii)), Incognita.Statements.P009.ucbA_sc_upper_anytime (part (iv)) | proofs: the same names under `Incognita.P009`; decisions 13, 14 |
 | thm:price | frozen | Incognita.Statements.P009.polyConstClass_eq_empty (part (i)), Incognita.Statements.P009.polyConstClassAnytime_eq_empty (part (ii)), Incognita.Statements.P009.ucbP_price_upper (part (iii)) | proofs: the same names under `Incognita.P009`; decision 15 |
-| lem:stack-U | frozen | (next statements pull request) | |
-| lem:stopping | frozen | (next statements pull request) | |
+| lem:stack-U | frozen | Incognita.Statements.P009.stacks_indep_randomization | proof: the same name under `Incognita.P009`; decision 33 |
+| lem:stopping | frozen | Incognita.Statements.P009.counts_stopping_time | proof: the same name under `Incognita.P009`; decisions 33, 34 |
 | lem:mixture | frozen | Incognita.Statements.P009.mixture_lower (i), Incognita.Statements.P009.mixture_lower_localized (ii), Incognita.Statements.P009.mixture_constants_gaussian (last sentence) | proofs: the same names under `Incognita.P009`; decisions 1, 19, 20, 23 |
 | lem:mixture | proved | Incognita.P009.mixture_lower (i) | in `Incognita/P009/MixtureLower.lean`: the case `S = [u₀, u₁]` of `mixture_lower_set`, with `∫_{u₀}^{u₁} du/u = log (u₁/u₀)` |
 | lem:mixture | proved | Incognita.P009.mixture_lower_localized (ii) | in `Incognita/P009/MixtureLocalized.lean`, the paper's proof, on the steps shared with (i) (`mixture_pointwise`, `mixture_transfer`). The cost carries the event: `δ|s̃| + 1{𝒢 ≥ ℓ̄/2} (𝒢 - ½ log 𝒢 + ½ log (ℓ̄/(18r)))`, so that (`eq:1a-M1`) is one expectation without `P(B)` (`lintegral_stopped_localized_cost_le`). Step 3b is `glrWindow_bracket`, with the first-order conditions of `deriv_eq_of_isMax_window` (`MixtureLaplace.lean`); Step 3c is `exists_stopped_cost_bound` (Wald, `MixtureStopping.lean`), `lintegral_iSup_sum_llr_le_one` (Ville) and `robbins_expected_excess`; Step 3d is `measure_exists_le_glrWindow_le` (`glr_window_maximal` on the dyadic blocks) and `lintegral_ofReal_sub_le_of_tail`; the constants of Step 6' are `mixture_localized_constant_le`. `ϑ ∈ Θ` is not used (implied by `W ⊆ Θ`) |
@@ -53,11 +54,11 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | lem:robbins | frozen | Incognita.Statements.P009.robbins_mixture (i), Incognita.Statements.P009.robbins_expected_excess (ii) | proofs: the same names under `Incognita.P009`; decisions 19, 20, 22 |
 | lem:robbins | proved | Incognita.P009.robbins_mixture (i) | in `Incognita/P009/RobbinsMixture.lean`, the paper's proof: the martingale property is checked step by step (as in `gauss_mixture_martingale`) instead of mixing the martingales `dP_η/dP_λ`: `M_n = F_n(S_n)` and `∫ F_{n+1}(s + x) dP_λ(x) = F_n(s)` by Fubini's theorem (`integral_intervalIntegral_mixture`) and `∫ e^{(η - λ) x} dP_λ = e^{ψ(η) - ψ(λ)}` (`integral_exp_mul_expFamily`, from LMLExplore's `mgf_expFamily`); `E M_n = E M_1 = ∫_{W⁻} φ_{σ₁}(η - λ) dη ≤ 1`; integrability from `F_n(s) ≤ C (e^{(w₋ - λ) s} + e^{(w₊ - λ) s})`. (`eq:robbins-K1`) is `mixture_lower_of_isMaxOn`: Taylor's formula with the bounds on `ψ''` (`sub_sub_deriv_mul_le`), the Gaussian integral as a completion of the square (`exp_mul_gaussianPDFReal_eq`) and the mass `p₁` kept by the window (`measureReal_Icc_le_intervalIntegral_gaussianPDFReal`, through the law of `m ± s Z`); the non-degeneracy of `𝔪` is not used |
 | lem:robbins | proved | Incognita.P009.robbins_expected_excess (ii) | in `Incognita/P009/RobbinsExcess.lean`, the paper's proof with `n₁ = n₀/2` in `robbins_mixture`, for a measurable modification of the samples (`Incognita.P000.exists_measurable_hasLaw`; `robbins_expected_excess_of_measurable`): Step 3 for one count is `excess_le_of_mixture`, where the monotonicity of `g(s) = log (1 + 2rs)/(2s - 1)` is replaced by Bernoulli's inequality `1 + 2rs ≤ (1 + 2r)^{2s - 1}` (so `r ≥ 1` is not used); `log (1/p₁) ≤ 1.076` is rounded up to `1.08`, which the constant `6.16` still allows, from `P(0 ≤ Z ≤ 1) ≥ 0.34` (`measureReal_gaussian_Icc_zero_one_ge`: the Taylor bound of `e^{-u}` at order 3 integrated on `[0, 1]`, `π < 3.15`) and `e^{-1.08} ≤ 0.34`; `E Q ≤ 1` and `E V_± ≤ 1` by the layer cake formula with an exponential tail (`MeasureTheory.lintegral_le_one_of_measure_lt_le_exp`) and Ville's inequality, for the mixture martingale (LMLExplore's `Supermartingale.measure_exists_le_le`) and for the likelihood ratio of `w_±` (`lintegral_iSup_sum_llr_le_one`) |
-| thm:lower | frozen | (next statements pull request) | |
-| lem:explosion | frozen | (next statements pull request) | |
-| lem:ghosts | frozen | (next statements pull request) | |
+| thm:lower | frozen | Incognita.Statements.P009.lower_segment (part (i), the bound), Incognita.Statements.P009.lower_constant_gaussian (part (i), last sentence), Incognita.Statements.P009.lower_segment_anytime (part (ii)), Incognita.Statements.P009.lower_segment_anytime_third (part (iii)) | proofs: the same names under `Incognita.P009`; decisions 12, 35 |
+| lem:explosion | frozen | Incognita.Statements.P009.explosion | proof: the same name under `Incognita.P009`; decisions 23, 35, 36 |
+| lem:ghosts | frozen | Incognita.Statements.P009.ghosts | proof: the same name under `Incognita.P009`; decisions 33, 35, 36 |
 | thm:hk-upper | frozen | Incognita.Statements.P009.hk_upper_klucb (part (i), the explicit bound), Incognita.Statements.P009.hk_upper_klucb_const (part (i), "Hence": the constant `C₂`), Incognita.Statements.P009.hk_klucb_uniformClass (part (i), the class `𝒰_{-3/2}`), Incognita.Statements.P009.hk_upper_ucb2l (part (ii)) | proofs: the same names under `Incognita.P009`; decisions 19, 27, 29 |
-| lem:reduction | frozen | (next statements pull request) | |
+| lem:reduction | frozen | Incognita.Statements.P009.frozen_index_reduction | proof: the same name under `Incognita.P009`; decisions 20, 37 |
 | lem:glr-index | frozen | Incognita.Statements.P009.glr_index_event (i), Incognita.Statements.P009.glr_index_compare (ii), Incognita.Statements.P009.glr_index_halfLine (iii) | proofs: the same names under `Incognita.P009`, from the lemmas of `Incognita/P009/GlrIndex.lean` below; decisions 17, 18 |
 | lem:glr-index | proved | Incognita.P009.glrIndex_lt_iff | (i), in `Incognita/P009/GlrIndex.lean`: (`eq:2a-event`) for `ℓ ≥ 0`, any `n`; with `Incognita.P009.glrSup_mono` (monotonicity of `R(x; ·)` by the convexity of `ψ`, LMLExplore's `convexOn_cgf`), `glrSup_left` (`R(x; a₁) = 0`), `glrIndex_mem_Icc` (`U ∈ 𝒜`, so `{U < a₁} = ∅`), `glrIndex_mono_level` (`ℓ ↦ U` non-decreasing). The continuity of `R(x; ·)` is not proved: the proof of (`eq:2a-event`) uses only its lower semicontinuity at `w`, from the continuity of `ψ` at `w` for a fixed `t < w` |
 | lem:glr-index | proved | Incognita.P009.glrSup_deriv_cgf_eq_klDiv | (ii), in `Incognita/P009/GlrIndex.lean`: `R(ψ'(t); λ) = KL(P_t, P_λ)` (Bregman form `glrSup_deriv_cgf`); `le_glrSup`, `antitone_glrSup`, `glrSup_of_le_deriv` are the other three claims |
@@ -123,8 +124,8 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | lem:3-unif | frozen | Incognita.Statements.P009.constant_level_remainder | proof: the same name under `Incognita.P009`; decisions 21, 27 |
 | lem:3-unif | proved | Incognita.P009.constant_level_remainder | in `Incognita/P009/ConstantLevel.lean`, from `decomposition` with the constant boundary `b = √(2ℓ)`: Step 1 of the proof of `prop:ucba` is `sum_cdf_normal_le` and Step 4 is `sum_lintegral_final_failure_le`, both for one real boundary value `b`; the anytime failures are at most the final ones (`q_s ≤ r_T` and `g_s = g_s'` at a constant level) |
 | lem:3-pointwise | frozen | Incognita.Statements.P009.ucba_pointwise_remainder | proof: the same name under `Incognita.P009`; decisions 21, 24, 27 |
-| lem:2b-pn | frozen | (next statements pull request) | |
-| lem:2b-pf | frozen | (next statements pull request) | |
+| lem:2b-pn | frozen | Incognita.Statements.P009.ucbP_normal_term | proof: the same name under `Incognita.P009`; decisions 20, 21, 38 |
+| lem:2b-pf | frozen | Incognita.Statements.P009.ucbP_failure_term | proof: the same name under `Incognita.P009`; decisions 20, 21, 38 |
 | cite:INC-P007-lem:stack | cited | Incognita.Statements.P007.rewardByCount_stack | the frozen statement of P007 |
 | cite:Lor70-thm1 | cited | (not frozen) | Lorden's bound on the overshoot |
 | cite:She11-be | cited | (not frozen) | Berry–Esseen bound of Shevtsova |
@@ -401,6 +402,50 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
     `MeasurableSet S`, `Λ_S = ∫_S du/u` is the set integral `∫ u in S, u⁻¹`, and (`eq:H`) is assumed
     for `u ∈ S` only. The conditions of part (i) of `lem:mixture` keep `log (u₁/u₀)`, as the paper
     says.
+33. **A run with its randomization (`lem:stack-U`, `lem:stopping`).** These two lemmas speak of the
+    variable `U` of `def:model`, which LML's `Algorithm` (a kernel at each round) does not carry.
+    The statements take the paper's definition literally: `U : Ω → 𝒰` and maps `f t` on
+    `𝒰 × Hist Unit α ℝ t`, measurable, `A t ω = f t (U ω, H_t ω)` at every `ω`, and the reward of
+    the round `t` has the conditional law `ν_{f_t(U, H_t)}` given `(U, H_t)`: LML's `HasCondDistrib`
+    with the kernel of the instance composed with `f t` (`Kernel.comap`). No new definition: `H_t`
+    is LML's `history` with the trivial observation `noObs`. The stacks are LML's
+    `rewardByCount A R k (s + 1)` (the paper's `X_{k,s+1}`) on the enlarged space
+    `P.prod (streamMeasure ν)`, as in P007's `rewardByCount_stack`. "`A_{t+1}` is a measurable
+    function of `U` and of the `X_{k,s}`, `s ≤ N_k(t)`" is a measurable `g` applied to `U` and to
+    the array whose entries beyond the counts are replaced by `0`: `g` cannot read them.
+34. **Counts as stopping times (`lem:stopping`).** `(𝓕_n)` is written by its generators
+    (`MeasurableSpace.comap`), as in decision 23, and "the law of `(U, (X_{k',i})_{k' ≠ k})` does
+    not depend on `θ_k`" by the explicit law `(P.map U) ⊗ ⨂_{k' ≠ k, i} P_{θ_{k'}}`, in which `θ_k`
+    does not occur. This is what the paper's proof gives (`lem:stack-U`(i)), and it implies the
+    equality of the laws for two values of `θ_k`.
+35. **The segment of `thm:lower`.** `v₋ = vmin(𝒜₀)` and `v₊ = vmax(𝒜₀)` are the `sInf` and the
+    `sSup` of the image of `[ϑ₀ - 4w₀, ϑ₀ + w₀]` by `iteratedDeriv 2 (cgf id 𝔪)`, given by equations
+    `sInf … = vm`, `sSup … = vp`, so that they can be quantified before the family. The dependences
+    `L_E(K; v₋, r, w₀)` and `L₂(c, C, K; v₋, r, w₀)` are the order of the quantifiers: the arms `α`,
+    then `vm`, `vp`, `w₀` (`r = vp / vm`), then the threshold, then `𝔪`, `𝒜` and `ϑ₀`. The constants
+    `c'_E(r)`, `c₁`, `C_LB` are written out by `let`. In part (iii) the arms `1` and `2` are any two
+    distinct arms, chosen after the threshold `T₃`.
+36. **The instances of the two stages (`lem:explosion`, `lem:ghosts`).** The arms `1` and `2` are
+    two distinct arms `i₁`, `i₂`, and an instance is a function defined by cases (`i₁`, `i₂`, the
+    ghosts at `ϑ₀ - 4w₀`). The quantities `X_T`, `δ'`, `n₁`, `n₂`, `n̄₃`, `c_X`, `ϖ`, `ℓ_r`, `R̄`,
+    `K̄` are written by `let`; `ℓ_r` is the `sInf` of the set of admissible `y₀`, which is non-empty
+    and closed. The events `E_x` of `lem:explosion` are measurable sets of trajectories of LML's
+    canonical run: the paper's proofs use events on the counts only. In `lem:ghosts`, "the same law
+    under all these instances" is the explicit law `⨂ P_{ϑ₀ - 4w₀}` of the ghost stacks on each
+    instance (as in decision 34), and the last clause of (iv), a remark on the use of
+    `lem:stopping`, is not a separate claim.
+37. **Frozen indices (`lem:reduction`).** `I_k(n) = J k n (X_{k,1}, …, X_{k,n})` with `J k n`
+    measurable on `Fin n → ℝ`. `IsIndexPolicy` is not used: the lemma is for any function of the
+    samples, not only of their mean. The rule of the learner (forced pulls, then a maximal index,
+    any tie rule) is a hypothesis on the run that holds almost surely. `τ_a(γ)` is an infimum in
+    `ℕ∞` (decision 20) and `G_a(γ)` the cardinal `Set.encard`. The independence from `M_⋆` is stated
+    for the pair of the two families, as the proof gives it.
+38. **The terms `𝒩` and `ℰ` of `UCB-P` (`lem:2b-pn`, `lem:2b-pf`).** They are written on a random
+    walk with `𝒩(0, 1)` steps (decision 21), with the level `ucbpLevel p κ c₀ T n`: the exit of the
+    index below `θ⋆` is `S_n / n + b_n / √n < Δ`, and `D'` is a maximum over `Fin T`. `ℓ_C` and `b_C`
+    are written by `let`. The bounds are in `ℝ≥0∞`, so that the first one asserts that `E τ` is
+    finite. The paper's "so that `ℓ_C < log T`" is a consequence of the hypotheses and is not
+    assumed.
 
 ## Back-translations
 
@@ -890,6 +935,75 @@ i.i.d. `𝒩(0, 1)` steps defining `D`:
 `𝒦_inf (E N_a(T) - 1) ≤ Ψ(Δ) (1 + (2/η³) E[min (max D 0) Δ] / Δ) + (Δ²/2) T ℙ(D > (1 - η) Δ)`.
 Differences: `D` on an auxiliary walk (decision 31). The two hypotheses on `T` are the
 `T ≥ max {3, K}` of version 2 of the paper (decision 30, erratum `E1`).
+
+**`stacks_indep_randomization`** (`lem:stack-U`). For a σ-finite non-zero `𝔪` not carried by a
+point, a finite type of at least two arms, `θ` with values in `Θ`, a probability space with a
+measurable `U`, measurable maps `f_t`, actions `A_t = f_t(U, H_t)` and measurable rewards `R_t` of
+conditional law `P_{θ_{A_t}}` given `(U, H_t)`: on the product with an independent array of rewards,
+the array `(X_{k,s+1})_{k,s}` of the rewards by count is independent of `U` and has the law
+`⨂ P_{θ_k}`; and for every `t` there is a measurable `g` with
+`A_t = g(U, (X_{k,s+1} 1{s < N_k(t)})_{k,s})` everywhere. Differences: decision 33.
+
+**`counts_stopping_time`** (`lem:stopping`). In the same setting, for an arm `k` and `T : ℕ`: for
+every `n`, the event `{N_k(T) ≤ n}` belongs to the σ-algebra of `U`, the stacks of the other arms
+and the first `n` rewards of `k`; `N_k(T) ≤ T`; and `(U, stacks of the other arms)` has the law
+`(law of U) ⊗ ⨂_{j ≠ k, s} P_{θ_j}`. Differences: decisions 33, 34.
+
+**`lower_segment`** (`thm:lower`(i), the bound). For a finite type of at least two arms and reals
+`v₋`, `v₊`, `w₀ > 0`, there is `L_E` such that for every family, parameter set `𝒜` and `ϑ₀` with
+`[ϑ₀ - 4w₀, ϑ₀ + w₀] ⊆ 𝒜` on which `ψ''` has the infimum `v₋` and the supremum `v₊`, every natural
+`T` with `log T ≥ L_E`, every learner and every `ε > 0`, some `θ` with values in the segment and
+some sub-optimal `a` have
+`𝒦_a (E N_a(T) - 1) ≥ log T - (3/2) log log T - log log log T - log (8/c₁) - ε`. Differences:
+decisions 12, 35.
+
+**`lower_constant_gaussian`** (`thm:lower`(i), last sentence). At `v₋ = v₊ = w₀ = 1`,
+`log (8/c₁) ≤ 31` (the value is about `30.42`). Differences: the constants are written out.
+
+**`lower_segment_anytime`** (`thm:lower`(ii)). For the arms, `c < -1/2`, `C`, `v₋`, `v₊`, `w₀ > 0`,
+there is `L₂` such that, for every family and segment as above, every natural `T` with
+`log T ≥ L₂` and every learner, it is false that `𝒦_a (E N_a(t) - 1) ≤ log t + c log log t + C` for
+all natural `t ∈ [√T, T]`, all `θ` with values in the segment and all sub-optimal `a`. Differences:
+decision 35.
+
+**`lower_segment_anytime_third`** (`thm:lower`(iii)). For the arms there is `T₃` such that, for all
+distinct `i₁`, `i₂`, `T ≥ T₃`, learners and `ε > 0`, some natural `t ∈ [√T, T]`, Gaussian `θ` with
+`|θ_{i₁} - θ_{i₂}| ≤ 1` and sub-optimal `a` have
+`𝒦_a (E N_a(t) - 1) - log t + (1/2) log log t ≥ - log log log T - 32 - ε`. Differences: decisions
+12, 35.
+
+**`explosion`** (`lem:explosion`). For a family and a segment as in `thm:lower`, distinct arms `i₁`,
+`i₂`, `T ≥ 3`, a learner, `λ̃ ≤ log T - 1`, and sets `E x` of trajectories: if `ℓ_r ≤ log T / 2`,
+`n₁ ≥ 1`, `n₂ + 1 ≤ T / 2` and, for `x ∈ X_T`, `E x` is measurable,
+`I(ϑ₀ - x, ϑ₀) ∫_{(E x)ᶜ} N_{i₂}(T) ≤ λ̃` and `I(ϑ₀ - x, ϑ₀) n̄₃ P(E x) ≤ 1` on `ν_x`, then on `ν'`
+the cost `I(ϑ₀, ϑ₀ + δ') E N_{i₁}(T)` is at least
+`(c_X / ϖ(n₂)) (log T)^{-7/2} min {T e^{-λ̃-1}, √T} - I(ϑ₀, ϑ₀ + δ') E ∑_{j ≠ i₁, i₂} N_j(T)`.
+Differences: decision 36.
+
+**`ghosts`** (`lem:ghosts`). For a family and a segment as in `thm:lower`, at least three arms, two
+distinct ones `i₁`, `i₂`, `T ≥ 3`, a learner and `t ≤ T`: on each instance `ν_x`, `ν_{x,u}`, `ν'`,
+an arm with the largest parameter is `i₁` or `i₂`, `θ⋆` is in `[ϑ₀ - w₀/(2e log T), ϑ₀ + δ']`, the
+other arms have `𝒦_j ≥ 9 v₋ w₀² / 2`, their expected total count at `t` is at most `R̄` if each has
+`𝒦_j (E N_j(t) - 1) ≤ log T`, and their stacks have the law `⨂ P_{ϑ₀ - 4w₀}`; the two bounds of
+(iii) hold; and `N_{i₁}(t) + N_{i₂}(t) = t - ∑_{j ≠ i₁, i₂} N_j(t)` on every trajectory.
+Differences: decision 36.
+
+**`frozen_index_reduction`** (`lem:reduction`). For an instance `θ` with values in `Θ`, `T ≥ K`, a
+run, measurable `J k n`, `s` with `θ_s = θ⋆` and `a ≠ s`: if almost surely the arm of each round
+`t < K` is new and the arm of each round `K ≤ t < T` has the largest index
+`J k N_k(t) (X_{k,1}, …)`, then almost surely `N_a(T) ≤ min {T, τ_a(M)}`, `M` the minimum of the
+index of `s` over the counts `1, …, T`; `γ ↦ τ_a(γ)` is non-increasing everywhere; and
+`((τ_a(γ))_γ, (G_a(γ))_γ)` is independent of `M`. Differences: decision 37.
+
+**`ucbP_normal_term`** (`lem:2b-pn`). For `p ≥ 0`, `κ ≥ 2`, `0 < c₀ ≤ 1/500`, `T ≥ 3`, a walk with
+i.i.d. `𝒩(0, 1)` steps and the conditions of the paper on `ℓ_C`, `b_C` and `log T`: for every
+`Δ > 0`, `(Δ²/2)(E τ - 1) ≤ ℓ_C + 1` in `ℝ≥0∞`, `τ` the first `n ≥ 1` with `S_n/n + b_n/√n < Δ`.
+Differences: decision 38.
+
+**`ucbP_failure_term`** (`lem:2b-pf`). For `p ≥ 0`, `κ ≥ 2`, `c₀ > 0`, `T ≥ 3`, such a walk,
+`ℓ_C ≥ log T / 2` and `c₀ log T / (log T - ℓ_C) ≥ 2`: for every `Δ > 0`,
+`(Δ²/2) T ℙ(D' > Δ/2) ≤ 4 / (√(2π) b_C³) + B_F Δ^{-p}` in `ℝ≥0∞`, `D'` the maximum over
+`1 ≤ k ≤ T` of `-S_k/k - b_k/√k`. Differences: decision 38.
 
 ## Open problems
 
