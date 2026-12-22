@@ -67,6 +67,7 @@ public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForLML.SequentialLearning.AlgorithmMixture
 public import Incognita.ForMathlib.Analysis.Fourier.AddCircle
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
+public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.CommonMinorant
 public import Incognita.ForMathlib.MeasureTheory.Integral.ExpTail
 public import Incognita.ForMathlib.MeasureTheory.Integral.LintegralSq
 public import Incognita.ForMathlib.MeasureTheory.Measure.ProbabilityMeasureNhds
@@ -430,9 +431,11 @@ public import Incognita.P011.VirtualModel
 public import Incognita.P011.Window
 public import Incognita.P011.Witnesses
 public import Incognita.P012.Boundary
+public import Incognita.P012.BoundaryRegret
 public import Incognita.P012.Checks
 public import Incognita.P012.Chernoff
 public import Incognita.P012.Lower
+public import Incognita.P012.TwoAhead
 public import Incognita.P012.TwoLevel
 public import Incognita.P012.Witnesses
 public import Incognita.StochasticBandits.ExpFamilyClasses
