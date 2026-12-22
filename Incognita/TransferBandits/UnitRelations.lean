@@ -7,6 +7,7 @@ module
 
 public import Incognita.TransferBandits.DriftSets
 public import Incognita.TransferBandits.LawDriftChecks
+public import Incognita.TransferBandits.LawDriftMeasure
 public import Incognita.TransferBandits.SourceClasses
 public import Incognita.TransferBandits.UnitDriftChecks
 public import Incognita.TransferBandits.UnitRounding
@@ -29,13 +30,18 @@ dependencies.
 * `unitDriftClass_unitMeanClass`: for the mean gap, `Θ` is `strictMeanBand L` of [INC-P008].
 * `isConsistentAgainst_iff_isConsistentOnSizes` and `IsConsistentOn.isConsistentOnSizes`:
   `IsConsistentOnSizes` against the consistency classes of [INC-P010] and [INC-P008].
+* `unitProgramme_le_programme`, `driftConstant_le_unitDriftConstant`: for two laws carried by a
+  finite `S ⊆ [0, 1]`, the programme `J_a(x, c)` is at most that of [INC-P002] on `S`, and the
+  constant `D_a(c)` at least that of [INC-P002].
+* `unitProgramme_zero_right`: `J_a(x, 0) = x 𝒦_inf(ν_a, μ⋆)` for `x > 0`, with LMLExplore's
+  `kInfUpper` for `𝒦_inf`.
 * `ofReal_roundPoint_eq_stochasticRound`: `r_M(x, w)` is LMLExplore's `stochasticRound` between the
   two neighbours of `x` on the grid, except at `w = M x - j`, where one uses `<` and the other `≤`.
 -/
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Filter
+open MeasureTheory ProbabilityTheory Filter InformationTheory LMLExplore.Identification
 
 open scoped ENNReal Topology
 
@@ -214,6 +220,75 @@ lemma IsConsistentOn.isConsistentOnSizes {I : Set (Kernel α ℝ × Kernel α �
     h ν ν' hνν' _ (fun T ↦ isSizeRule_constSize (N' T)) a (exists_lt_of_lt_ciSup ha)
 
 end Consistency
+
+/-! ### The programme and the constant -/
+
+section Programme
+
+/-- A law carried by a finite set `S ⊆ [0, 1]` is a law of `𝒫`. -/
+lemma mem_unitIntervalLaws_of_compl_eq_zero {S : Finset ℝ} (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1)
+    {Q : ProbabilityMeasure ℝ} (hQ : (Q : Measure ℝ) (↑S : Set ℝ)ᶜ = 0) :
+    Q ∈ unitIntervalLaws := by
+  have h : ∀ᵐ x ∂(Q : Measure ℝ), x ∈ (↑S : Set ℝ) := by rw [ae_iff]; exact hQ
+  exact mem_unitIntervalLaws_iff.2 (h.mono fun x hx ↦ hS x hx)
+
+/-- Every probability vector on `S` is the vector of a probability measure carried by `S`. -/
+lemma exists_probabilityMeasure_lawVec_eq {S : Finset ℝ} {q : S → ℝ} (hq : q ∈ probVecs S) :
+    ∃ Q : ProbabilityMeasure ℝ, (Q : Measure ℝ) (↑S : Set ℝ)ᶜ = 0 ∧ lawVec S Q = q :=
+  ⟨⟨_, isProbabilityMeasure_sum_smul_dirac hq⟩, sum_smul_dirac_compl q,
+    lawVec_sum_smul_dirac hq.1⟩
+
+variable {P P' : Measure ℝ}
+
+/-- Relation with [INC-P002, def:constant]: for two laws carried by a finite set `S ⊆ [0, 1]`, the
+programme `J_a(x, c)` is at most the programme of [INC-P002] on `S` between their vectors, for the
+restrictions to `S` of the test functions. It is an inequality because the alternatives on `[0, 1]`
+include those on `S`. -/
+lemma unitProgramme_le_programme {S : Finset ℝ} (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1)
+    [IsProbabilityMeasure P] [IsProbabilityMeasure P'] (hP : P (↑S : Set ℝ)ᶜ = 0)
+    (hP' : P' (↑S : Set ℝ)ᶜ = 0) (𝓕 : Set (ℝ → ℝ)) (l μ x c : ℝ) :
+    unitProgramme 𝓕 l P P' μ x c ≤
+      programme ((fun f (y : S) ↦ f y) '' 𝓕) l (lawVec S P) (lawVec S P') μ x c := by
+  refine le_iInf₂ fun ⟨q, q'⟩ ⟨hq, hq', hm, hd⟩ ↦ ?_
+  obtain ⟨Q, hQ, rfl⟩ := exists_probabilityMeasure_lawVec_eq hq
+  obtain ⟨Q', hQ', rfl⟩ := exists_probabilityMeasure_lawVec_eq hq'
+  have hmem : (Q, Q') ∈ unitAltPairs 𝓕 l μ :=
+    ⟨mem_unitIntervalLaws_of_compl_eq_zero hS hQ, mem_unitIntervalLaws_of_compl_eq_zero hS hQ',
+      by rw [integral_id_eq_vecMean hQ]; exact hm, by rw [unitIpm_eq_ipm_lawVec hQ hQ']; exact hd⟩
+  refine (iInf₂_le (Q, Q') hmem).trans_eq ?_
+  rw [klDiv_eq_vecKL hP, klDiv_eq_vecKL hP']
+
+/-- Relation with [INC-P002, def:constant]: for two laws carried by a finite set `S ⊆ [0, 1]`, the
+constant `D_a(c)` is at least that of [INC-P002] on `S`, when the set of its infimum is nonempty
+(as for a suboptimal arm). With `P = ν a`, `P' = ν' a`, `l = L a` and `μ = bestMean ν`, this is by
+definition the inequality between `armConstant` and `unitArmConstant`. -/
+lemma driftConstant_le_unitDriftConstant {S : Finset ℝ} (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1)
+    [IsProbabilityMeasure P] [IsProbabilityMeasure P'] (hP : P (↑S : Set ℝ)ᶜ = 0)
+    (hP' : P' (↑S : Set ℝ)ᶜ = 0) (𝓕 : Set (ℝ → ℝ)) (l μ c : ℝ)
+    (hne : {x : ℝ | 0 < x ∧ 1 ≤ unitProgramme 𝓕 l P P' μ x c}.Nonempty) :
+    driftConstant ((fun f (y : S) ↦ f y) '' 𝓕) l (lawVec S P) (lawVec S P') μ c ≤
+      unitDriftConstant 𝓕 l P P' μ c :=
+  csInf_le_csInf ⟨0, fun _ hx ↦ hx.1.le⟩ hne fun x hx ↦
+    ⟨hx.1, hx.2.trans (unitProgramme_le_programme hS hP hP' 𝓕 l μ x c)⟩
+
+/-- Known case [INC-P013, remark after def:constant]: without source data, `J_a(x, 0)` is
+`x 𝒦_inf(ν_a, μ⋆)` for `x > 0`, where `𝒦_inf(P, μ)`, the infimum of `KL(P, Q)` over the laws `Q` on
+`[0, 1]` of mean at least `μ`, is LMLExplore's `kInfUpper` over `unitIntervalLaws`. (At `x = 0` and
+`μ > 1` the left side is `∞` and the right side `0 · ∞ = 0`.) -/
+lemma unitProgramme_zero_right (𝓕 : Set (ℝ → ℝ)) {l x : ℝ} (hl : 0 ≤ l) (hx : 0 < x)
+    (P : ProbabilityMeasure ℝ) (P' : Measure ℝ) (μ : ℝ) :
+    unitProgramme 𝓕 l P P' μ x 0 =
+      ENNReal.ofReal x * kInfUpper ProbabilityMeasure.toMeasure unitIntervalLaws
+        (fun Q ↦ (Q : Measure ℝ)[id]) P μ := by
+  have hx0 : ENNReal.ofReal x ≠ 0 := (ENNReal.ofReal_pos.2 hx).ne'
+  simp only [unitProgramme, kInfUpper_def, ENNReal.ofReal_zero, zero_mul, add_zero,
+    ENNReal.mul_iInf_of_ne hx0 ENNReal.ofReal_ne_top]
+  refine le_antisymm (le_iInf₂ fun Q hQ ↦ ?_) (le_iInf₂ fun p hp ↦ ?_)
+  · -- the pair `(Q, Q)` is an alternative pair
+    exact iInf₂_le (Q, Q) ⟨hQ.1, hQ.1, hQ.2, (unitIpm_self 𝓕 _).trans_le hl⟩
+  · exact iInf₂_le p.1 ⟨hp.1, hp.2.2.1⟩
+
+end Programme
 
 /-! ### The rounding -/
 

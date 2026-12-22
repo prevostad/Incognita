@@ -6,7 +6,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 |---|---|---|---|
 | def:laws | definition | laws: `Incognita.TransferBandits.unitBandits` (instances, P003), `LMLExplore.Identification.unitIntervalLaws` (alternatives); `KL`: Mathlib's `InformationTheory.klDiv`; mean: `P[id]` | `𝒦_inf(P, μ)`: `LMLExplore.Identification.kInfUpper ProbabilityMeasure.toMeasure unitIntervalLaws (fun Q ↦ (Q : Measure ℝ)[id]) P μ` (decision 7) |
 | def:distances | definition | `Incognita.TransferBandits.unitIpm`, `unitTvClass`, `unitKsClass`, `unitW1Class`, `unitMeanClass`, `unitDistanceClasses` | `Incognita/TransferBandits/UnitDrift.lean`; relations with `tvDist`, `wassersteinEDist` and P002's `ipm`: decision 9 |
-| def:model | definition | reused from P003: `TransferAlgorithm`, `gameMeasure`, `constSize`, `onlineCount`, size rules; `bestMean` (P002) | random source sizes: decision 6 |
+| def:model | definition | reused from P003: `TransferAlgorithm`, `gameMeasure`, `constSize`, `onlineCount`; `bestMean` (P002) | source sizes: decision 6 (random sizes are measurable size maps, not P003's `IsSizeRule`) |
 | def:class | definition | `Incognita.TransferBandits.unitDriftClass`, `IsConsistentOnSizes` | `Cons(N')` is `IsConsistentOnSizes (unitDriftClass 𝓕 L) N'` |
 | def:constant | definition | `Incognita.TransferBandits.unitAltPairs`, `unitProgramme`, `unitDriftConstant`, `unitArmConstant` | |
 | def:rounding | definition | `Incognita.TransferBandits.unitGrid`, `roundPoint`, `roundLaw` | `S_M`, `r_M`, `P ρ_M` (the law of `r_M(X, W)`, an image of `P ⊗ Leb|_{[0,1]}`); the kernel `ρ_M(x, ·)` is `roundLaw M (Measure.dirac x)`; `r_M(x, w) ∈ S_M`: `roundPoint_mem_unitGrid`; `𝒫_M` written inline (laws of `unitIntervalLaws` with `P (S_M)ᶜ = 0`); `Incognita/TransferBandits/UnitRounding.lean` |
@@ -82,8 +82,19 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
    size rule `constSize (N' T)` of [INC-P003]; consistency for one sequence of sizes is
    `IsConsistentOnSizes (unitDriftClass 𝓕 L) N' π`, a generalisation to any set of pairs of
    P002's `IsLawConsistent` (`isLawConsistent_iff_isConsistentOnSizes`). Random sizes (thm:refined,
-   thm:fast): the size rules of [INC-P003] (measurable in the source stacks and `U'`), to be fixed
-   in the statements pull request.
+   thm:fast, and the lemmas that hold for every sequence of random sizes): any
+   `N' : ℕ → SourceSpace α → α → ℕ` with `∀ T, Measurable (N' T)`, since def:model asks only that the
+   sizes be measurable functions of the source stacks and `U'`; `gameMeasure` takes any size map.
+   The hypothesis is **not** `IsSizeRule` (nor `IsSourceStrategy`) of [INC-P003], which also asks
+   that `{N' = n}` depend only on `U'` and on the values in the box of `n`: that class is strictly
+   narrower (the look-ahead map is measurable and is not a size rule, `lookahead_not_isSizeRule` in
+   `Incognita/P003/Exclusions.lean`), so the statements would be weaker than the paper's. The `U'` of
+   [INC-P003] is a sequence of independent uniform variables, where the paper has a variable with
+   values in any measurable space. This loses nothing: the statements bear on the game at each
+   horizon `T` separately, the sizes `N'(T)` take countably many values, and so their conditional law
+   given the source stacks is realised by a measurable function of the stacks and of one uniform
+   variable, with the same law of the game (a modelling remark, not formalised). If decision 8 adds
+   the uniforms `W'_{k,i}` to the source space, the sizes must still not depend on them.
 7. **`𝒦_inf`.** The paper's `𝒦_inf(P, μ)` (constraint `m(Q) ≥ μ`) is LMLExplore's
    `Identification.kInfUpper ProbabilityMeasure.toMeasure unitIntervalLaws
    (fun Q ↦ (Q : Measure ℝ)[id]) P μ`, with `P : ProbabilityMeasure ℝ`, already used in
@@ -94,7 +105,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
    `μ = 1` they differ only for `P = δ_1` (`0` for `𝒦_inf`, `∞` for `dInf`). `𝒦_inf` occurs in the
    statements of thm:refined, prop:gain, prop:splitting, thm:main, prop:fixed-grid, prop:rate,
    prop:dirac, lem:lsc-unit, lem:sub-sched, lem:strict-loss, lem:growth and lem:projection, and in
-   the remark after def:constant (`J_a(x, 0) = x 𝒦_inf(ν_a, μ⋆)`). In lem:lsc-unit the constraint
+   the remark after def:constant (`J_a(x, 0) = x 𝒦_inf(ν_a, μ⋆)`, proved for `x > 0`:
+   `unitProgramme_zero_right`). In lem:lsc-unit the constraint
    `≥` matters: `dInf` is not lower semicontinuous at `(δ_1, 1)`.
 8. **Online randomisation (open, next pull request).** `Rounded-Transfer` rounds the `s`-th
    observation of arm `k` with its own uniform `W_{k,s}` and, with a grid schedule, rounds all
@@ -106,7 +118,11 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
    `[0, 1]`: `TV` is half of Mathlib's `tvDist` (`unitIpm_unitTvClass_eq_tvDist_div_two`) and `W₁` is
    Tau Ceti's `wassersteinEDist 1` (`unitIpm_unitW1Class_eq_toReal_wassersteinEDist`). On laws
    carried by a finite `S`, `d_𝓕` is P002's `ipm` between vectors (`unitIpm_eq_ipm_lawVec`), for
-   def:algo and lem:reduction on `S_M`. For the mean gap, `Θ` is P008's `strictMeanBand L`
+   def:algo and lem:reduction on `S_M`. For laws carried by a finite `S ⊆ [0, 1]`, `J_a(x, c)` is at
+   most P002's `programme` on `S` (`unitProgramme_le_programme`), and `D_a(c)` is at least P002's
+   `driftConstant` (`driftConstant_le_unitDriftConstant`, when the set of the infimum is nonempty):
+   inequalities, because the alternatives on `[0, 1]` include those on `S`; for def:constant-M. For
+   the mean gap, `Θ` is P008's `strictMeanBand L`
    (`unitDriftClass_unitMeanClass`). `IsConsistentOnSizes` is P010's `IsConsistentAgainst` for one
    deterministic strategy on `meanBand L` (`isConsistentAgainst_iff_isConsistentOnSizes`) and follows
    from P008's `IsConsistentOn` (`IsConsistentOn.isConsistentOnSizes`). `r_M` is LMLExplore's

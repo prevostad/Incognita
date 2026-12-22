@@ -9,6 +9,6 @@ source = "roadmap TransferBandits, direction C1; [INC-P013, def:constant]"
 
 [checks]
 witness = []
-known_cases = []
+known_cases = ["Incognita.TransferBandits.driftConstant_le_unitDriftConstant"]
 exclusion = ["Incognita.TransferBandits.unitDriftConstant_eq_zero_of_one_lt"]
 non_vacuity = []
