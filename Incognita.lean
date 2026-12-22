@@ -66,6 +66,7 @@ public import Incognita.ForLML.Probability.VilleIID
 public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForLML.SequentialLearning.AlgorithmMixture
 public import Incognita.ForMathlib.Analysis.Fourier.AddCircle
+public import Incognita.ForMathlib.Analysis.PSeries
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.CommonMinorant
 public import Incognita.ForMathlib.MeasureTheory.Integral.ExpTail
@@ -371,6 +372,7 @@ public import Incognita.P008.KnownCases
 public import Incognita.P008.LowerBound
 public import Incognita.P008.PositivePart
 public import Incognita.P008.Witnesses
+public import Incognita.P009.AnytimeUpper
 public import Incognita.P009.BlocksKl
 public import Incognita.P009.ConstantLevel
 public import Incognita.P009.Continuity
@@ -394,6 +396,7 @@ public import Incognita.P009.NormalRaised
 public import Incognita.P009.RaisedBoundary
 public import Incognita.P009.RobbinsExcess
 public import Incognita.P009.RobbinsMixture
+public import Incognita.P009.RoundLevel
 public import Incognita.P009.ScEmpty
 public import Incognita.P009.UnimodalSums
 public import Incognita.P009.WindowMaximal
