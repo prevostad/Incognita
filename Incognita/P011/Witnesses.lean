@@ -10,6 +10,7 @@ public import Incognita.P000.UpperBound
 public import Incognita.P000.Witnesses
 public import Incognita.BatchedBandits.Profile
 public import Incognita.BatchedBandits.Thinned
+public import Incognita.P011.Approach
 public import Incognita.P011.HYLevels
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P011
@@ -352,10 +353,10 @@ lemma postpone_full_satisfiable :
   push_cast
   linarith
 
-/-- HY with its default parameters is deterministic on every grid (an `Algorithm.deterministic`). -/
-lemma hyFamily_isDeterministic (g : Grid (Fintype.card Bool)) : (hyFamily g).IsDeterministic := by
-  unfold hyFamily hy hyAlg
-  infer_instance
+/-- HY with its default parameters is deterministic on every grid (an `Algorithm.deterministic`):
+the case `α = Bool` of `Incognita.P011.isDeterministic_hy`. -/
+lemma hyFamily_isDeterministic (g : Grid (Fintype.card Bool)) : (hyFamily g).IsDeterministic :=
+  isDeterministic_hy g
 
 /-- The doubly exponential grid `t ℓ = 2 ^ 2 ^ (ℓ - 1)` for two arms. -/
 noncomputable abbrev dexpTwo : Grid (Fintype.card Bool) := Grid.doublyExp 2 max_two_card_bool_le

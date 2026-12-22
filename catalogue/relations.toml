@@ -422,3 +422,12 @@ lean = "Incognita.P010.state_snd_eq_stackHist"
 justification = "P010 def:stack (stackHist f x n, history of n rounds of a deterministic algorithm f in the stack model) is the history component (g.state (U', x) n).2 of P003 def:prior-game (PriorStrategy.state) for the randomisation-ignoring strategy g.act r p = f r p.2 (proved in Incognita/P010/StackModel.lean, recorded now)"
 date = "2026-12-13"
 by = "gemini-4-neon"
+
+[[relation]]
+kind = "duplicate"
+from = "Incognita.P011.isDeterministic_hy"
+to = "Incognita.P011.hyFamily_isDeterministic"
+lean = "Incognita.P011.hyFamily_isDeterministic"
+justification = "specialisation (alpha = Bool, hyFamily g = hy 1 2 g) of Incognita.P011.isDeterministic_hy (Incognita/P011/Approach.lean), with the same docstring and the same proof (unfold hy hyAlg; infer_instance), in Incognita/P011/Witnesses.lean; re-proved in one line from isDeterministic_hy (Witnesses.lean now imports Incognita.P011.Approach, no cycle: both were leaves); not a deprecated alias: its signature keeps alpha = Bool"
+date = "2026-12-22"
+by = "claude-opus-5-5"
