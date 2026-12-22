@@ -8,6 +8,9 @@ Lean each). The first one (this table's first version) adds the definitions of S
 not involve the learners, their checks, and the statements of Lemmas `lem:boundary` and `lem:path`.
 The rows marked "not yet frozen" are frozen by the next ones; the learners `FEML` and `BSP`
 (Definitions `def:mle`, `def:feml`, `def:bsp`) and the definitions of the appendices come with them.
+The second one adds the statements that need no new definition: Lemmas `lem:chernoff` and
+`lem:twolevel`(i)–(iii), Proposition `prop:lower`, Theorems `thm:main`(i), `thm:boundary` (except
+the first claim of (i)) and `thm:twolevel`.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -26,16 +29,26 @@ The rows marked "not yet frozen" are frozen by the next ones; the learners `FEML
 | def:kappa | definition | Incognita.BatchedBandits.batchEndConstant | new |
 | def:chernoff | definition | Incognita.BatchedBandits.chernoffCoeff | new |
 | def:covering | definition | Incognita.BatchedBandits.IsCovering, Incognita.BatchedBandits.allocationCost | new |
-| lem:chernoff | lemma | (not yet frozen) | (i)–(iv) |
-| thm:main | theorem | (not yet frozen) | (i)–(iii) |
-| prop:lower | proposition | (not yet frozen) | (i)–(ii) |
+| lem:chernoff | frozen | Incognita.Statements.P012.chernoff_lintegral_eq_exp | (i) |
+| lem:chernoff | frozen | Incognita.Statements.P012.chernoffCoeff_le_klDiv | (ii) |
+| lem:chernoff | frozen | Incognita.Statements.P012.chernoffCoeff_half_pos | (iii) |
+| lem:chernoff | frozen | Incognita.Statements.P012.exists_isCovering | (iv), existence |
+| lem:chernoff | frozen | Incognita.Statements.P012.structuredConstant_le_allocationCost | (iv), the bound |
+| thm:main | frozen | Incognita.Statements.P012.regret_lower_finite | (i) |
+| thm:main | frozen | Incognita.Statements.P012.structuredConstant_le_allocationCost | (iii), first claim $C\le c_w<\infty$ |
+| thm:main | theorem | (not yet frozen) | (ii) and the rest of (iii), with `FEML` |
+| prop:lower | frozen | Incognita.Statements.P012.one_batch_ahead | (i) |
+| prop:lower | frozen | Incognita.Statements.P012.regret_one_batch_ahead | (ii), first claim |
+| prop:lower | frozen | Incognita.Statements.P012.regret_lower_of_finite_confusing | (ii), second claim (ratio limit $x$) |
 | def:mle | definition | (next statements pull request) | with `FEML` |
 | def:feml | definition | (next statements pull request) | |
 | thm:upper | theorem | (not yet frozen) | |
 | def:two | definition | Incognita.BatchedBandits.twoArmInstance | new; $\Theta_p$ = `{twoArmInstance 0, twoArmInstance p}`, $k_p$ = `Real.log (1 / (1 - p))` inline |
 | cor:two | corollary | (not yet frozen) | |
 | cor:contrast | corollary | (not yet frozen) | |
-| thm:boundary | theorem | (not yet frozen) | |
+| thm:boundary | theorem | (not yet frozen) | (i), first claim: next statements pull request (its witness needs a class with an alternative at the boundary) |
+| thm:boundary | frozen | Incognita.Statements.P012.regret_liminf_boundary | (i), second claim |
+| thm:boundary | frozen | Incognita.Statements.P012.regret_limsup_boundary | (ii) |
 | def:bernoulli | definition | Incognita.BatchedBandits.bernoulliClass, Incognita.BatchedBandits.meanVec | new |
 | cor:bernoulli | corollary | (not yet frozen) | |
 | def:regular | definition | Incognita.BatchedBandits.IsRegularIn | new |
@@ -48,8 +61,12 @@ The rows marked "not yet frozen" are frozen by the next ones; the learners `FEML
 | def:lipschitz | definition | Incognita.BatchedBandits.lipschitzClass, Incognita.BatchedBandits.tent | new |
 | cor:lipschitz | corollary | (not yet frozen) | |
 | def:twolevel | definition | Incognita.BatchedBandits.twoLevelConstant | new |
-| lem:twolevel | lemma | (not yet frozen) | (i)–(iv) |
-| thm:twolevel | theorem | (not yet frozen) | |
+| lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_bounds | (i) |
+| lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_empty | (ii) |
+| lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_eq | (iii) |
+| lem:twolevel | lemma | (not yet frozen) | (iv): next statements pull request (its witness needs a class with an alternative at the boundary) |
+| thm:twolevel | frozen | Incognita.Statements.P012.regret_liminf_twoLevel | (i) |
+| thm:twolevel | frozen | Incognita.Statements.P012.regret_limsup_twoLevel | (ii) |
 | def:cp | definition | Incognita.BatchedBandits.allLawsConstant | new |
 | cor:order | corollary | (not yet frozen) | |
 | thm:fluct | theorem | (not yet frozen) | |
@@ -175,6 +192,30 @@ Non-vacuity of the frozen statements: `Incognita/P012/Witnesses.lean` (`<name>_s
     `{twoArmInstance q, twoArmInstance r}`.
 12. **Ratio limit** (Definition `def:grid`): `Tendsto g.ratio atTop (𝓝 x)` with `1 ≤ x`, as in
     P000's frozen statements; grids are `Grid (Fintype.card α)`.
+13. **Learners and regret in the statements** (as in P000 and P006). A learner is an LML
+    `Algorithm Unit α ℝ`, batched on the grid (`IsBatched alg g`) and consistent at its batch ends
+    on `Θ` (`IsConsistentAtBatchEnds alg g Θ`); rounds are numbered from `0`, and the quantities at
+    the batch ends are unchanged: $\mathbb E_\theta[N_b(t_\ell)]$ is the integral of
+    `pullCount IT.action b (g.t ℓ)` under `trajMeasure alg (Environment.bandit θ)` and
+    $R_\theta(t_\ell)=\sum_b\Delta_b(\theta)\,\mathbb E_\theta[N_b(t_\ell)]$. The statements carry
+    `[IsMarkovKernel θ]`, implied by `θ ∈ Θ ⊆ 𝒫`, and the arms carry the discrete σ-algebra.
+14. **`liminf` and `limsup` in `ℝ≥0∞`.** The constants ($C$, $C_\partial$, $C_x$) are in `ℝ≥0∞`
+    and may be infinite, so the bounds are stated with `Filter.liminf` and `Filter.limsup` in
+    `ℝ≥0∞` of `ENNReal.ofReal (R_θ(t_ℓ) / log t_ℓ)` (the ratio is nonnegative), which exist without
+    junk values (AGENTS.md §6.5); the factors $x$, $x^2$ are `ENNReal.ofReal x`,
+    `ENNReal.ofReal (x ^ 2)`. The information sums $\sum_b\mathbb E_\theta[N_b]\,\mathrm{KL}(\theta_b,\cdot)$
+    are in `ℝ≥0∞` with `0 · ∞ = 0`. "The counts are logarithmic" is `Asymptotics.IsBigO atTop` of
+    $\mathbb E_\theta[N_b(t_\ell)]$ against $\log t_\ell$ for every $b\ne a^\star(\theta)$.
+15. **Hypotheses an item does not use.** A statement keeps the hypotheses of the result's preamble
+    that its item is stated under (for `thm:main`(i), the covering allocation $w$ and the margin
+    $\varepsilon$); it omits the objects of the preamble that do not occur in the item (the laws
+    $P, Q$ and the order $s$ in `lem:chernoff`(iv), the order $s$ in `lem:chernoff`(iii)). The
+    first claim of `thm:main`(iii) is the bound of `lem:chernoff`(iv): one statement,
+    `structuredConstant_le_allocationCost`, cites both.
+16. **Densities in `lem:chernoff`(i).** "A σ-finite $\gamma$ dominating $P$ and $Q$ with densities
+    $f_P$, $f_Q$" is `P = γ.withDensity fP`, `Q = γ.withDensity fQ` with measurable
+    `fP fQ : ℝ → ℝ≥0∞`, so that every version of the densities is covered; $e^{-\mathrm{Ch}}$ is
+    Mathlib's `EReal.exp (-Ch)` ($e^{-\infty}=0$).
 
 ## Back-translations
 
@@ -206,6 +247,127 @@ structuredConstant Θ θ`.
 
 Difference with the paper's node: none (the paper's hypothesis, conclusion and quantifiers are
 kept; $C$ as in modelling decision 3).
+
+### `Incognita.Statements.P012.chernoff_lintegral_eq_exp` (lem:chernoff (i))
+
+From the Lean alone: let `P`, `Q` be probability measures on `ℝ` carried by `[0, 1]`,
+`s ∈ [0, 1]`, `γ` a σ-finite measure and `fP`, `fQ` measurable functions with
+`P = γ.withDensity fP` and `Q = γ.withDensity fQ`. Then the lower integral over
+`{fP > 0, fQ > 0}` of `fP^(1-s) fQ^s` with respect to `γ` equals `exp(-chernoffCoeff s P Q)`
+(computed in `EReal`, so `0` when the coefficient is `∞`), and this value is at most `1`.
+
+Difference with the paper's node: none in content (modelling decision 16).
+
+### `Incognita.Statements.P012.chernoffCoeff_le_klDiv` (lem:chernoff (ii))
+
+From the Lean alone: for `P`, `Q` probability measures carried by `[0, 1]` and `s ∈ [0, 1]`,
+`chernoffCoeff s P Q ≤ klDiv P Q` in `ℝ≥0∞`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.chernoffCoeff_half_pos` (lem:chernoff (iii))
+
+From the Lean alone: for two different probability measures `P ≠ Q` carried by `[0, 1]`,
+`0 < chernoffCoeff (1/2) P Q`.
+
+Difference with the paper's node: the order $s$ of the preamble, unused, is omitted.
+
+### `Incognita.Statements.P012.exists_isCovering` (lem:chernoff (iv), existence)
+
+From the Lean alone: for a finite class `Θ` satisfying `IsStructuredClass`, some
+`w : α → ℝ≥0` covers `Θ`.
+
+Difference with the paper's node: none (the unused $P, Q, s$ are omitted).
+
+### `Incognita.Statements.P012.structuredConstant_le_allocationCost` (lem:chernoff (iv), bound; thm:main (iii), first claim)
+
+From the Lean alone: for a finite class `Θ` satisfying `IsStructuredClass`, every allocation `w`
+covering `Θ` and every `θ ∈ Θ`, `structuredConstant Θ θ ≤ ENNReal.ofReal (allocationCost w θ)`.
+
+Difference with the paper's node: "$c_w(\theta)<\infty$" holds because the cost is real and is not
+written; the hypotheses of `thm:main` that this claim does not use ($\varepsilon$, $x$, the grid)
+are omitted.
+
+### `Incognita.Statements.P012.one_batch_ahead` (prop:lower (i))
+
+From the Lean alone: let `Θ` satisfy `IsStructuredClass`, `g` a grid, `alg` batched on `g` and
+consistent at its batch ends on `Θ`, `θ ∈ Θ`, and `λ ∈ Θ` with another best arm. Then the
+`liminf` in `ℝ≥0∞` of `(∑_b E_θ[N_b(t_ℓ)] · KL(θ_b, λ_b)) / log t_{ℓ+1}` is at least `1`.
+
+Difference with the paper's node: none in content (modelling decisions 13 and 14).
+
+### `Incognita.Statements.P012.regret_one_batch_ahead` (prop:lower (ii), first claim)
+
+From the Lean alone: same setting; if `confusing Θ θ` is finite, then
+`structuredConstant Θ θ ≤ liminf_ℓ ofReal (R_θ(t_ℓ) / log t_{ℓ+1})` in `ℝ≥0∞`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.regret_lower_of_finite_confusing` (prop:lower (ii), second claim)
+
+From the Lean alone: same setting, with moreover `g.ratio → x`, `1 ≤ x`; if `confusing Θ θ` is
+finite, then `ofReal x * structuredConstant Θ θ ≤ liminf_ℓ ofReal (R_θ(t_ℓ) / log t_ℓ)`.
+
+Difference with the paper's node: none in content ($x\in[1,\infty)$ by Definition `def:grid`).
+
+### `Incognita.Statements.P012.regret_lower_finite` (thm:main (i))
+
+From the Lean alone: let `Θ` be finite and satisfy `IsStructuredClass`, `w` cover `Θ`, `ε > 0`,
+`1 ≤ x`, `g.ratio → x`, `θ ∈ Θ`, and `alg` batched on `g` and consistent at its batch ends on
+`Θ`. Then `ofReal x * structuredConstant Θ θ ≤ liminf_ℓ ofReal (R_θ(t_ℓ) / log t_ℓ)`.
+
+Difference with the paper's node: none ($w$ and $\varepsilon$ are kept although unused).
+
+### `Incognita.Statements.P012.regret_liminf_boundary` (thm:boundary (i), second claim)
+
+From the Lean alone: let `Θ` satisfy `IsStructuredClass`, `1 < x`, `g.ratio → x`, `alg` batched
+and consistent at the batch ends on `Θ`, `θ ∈ Θ`, and assume `E_θ[N_b(t_ℓ)] = O(log t_ℓ)` for every
+`b ≠ bestArm θ`. Then `ofReal (x²) * boundaryConstant Θ θ ≤ liminf_ℓ ofReal (R_θ(t_ℓ) / log t_ℓ)`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.regret_limsup_boundary` (thm:boundary (ii))
+
+From the Lean alone: same setting without the logarithmic counts;
+`ofReal (x²) * boundaryConstant Θ θ ≤ limsup_ℓ ofReal (R_θ(t_ℓ) / log t_ℓ)`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.regret_liminf_twoLevel` (thm:twolevel (i))
+
+From the Lean alone: as `regret_liminf_boundary` with `1 ≤ x` instead of `1 < x`; then
+`twoLevelConstant Θ x θ ≤ liminf_ℓ ofReal (R_θ(t_ℓ) / log t_ℓ)`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.regret_limsup_twoLevel` (thm:twolevel (ii))
+
+From the Lean alone: as `regret_limsup_boundary` with `1 ≤ x`; then
+`twoLevelConstant Θ x θ ≤ limsup_ℓ ofReal (R_θ(t_ℓ) / log t_ℓ)`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.twoLevelConstant_bounds` (lem:twolevel (i))
+
+From the Lean alone: for `Θ` satisfying `IsStructuredClass`, `θ ∈ Θ` and `1 ≤ x`,
+`max (ofReal x * C(θ)) (ofReal (x²) * C_∂(θ)) ≤ C_x(θ) ≤ ofReal (x²) * C(θ)` in `ℝ≥0∞`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_empty` (lem:twolevel (ii))
+
+From the Lean alone: same setting; if `boundaryAlternatives Θ θ = ∅` or `Θ` is finite, then
+`C_x(θ) = ofReal x * C(θ)`.
+
+Difference with the paper's node: none ("in particular if $\Theta$ is finite" is the second
+disjunct).
+
+### `Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_eq` (lem:twolevel (iii))
+
+From the Lean alone: same setting; if `C_∂(θ) = C(θ)` then `C_x(θ) = ofReal (x²) * C(θ)`; and
+`C_1(θ) = C(θ)`.
+
+Difference with the paper's node: none.
 
 ## Open problems
 

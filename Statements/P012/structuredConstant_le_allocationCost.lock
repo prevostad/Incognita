@@ -1,0 +1,15 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P012.structuredConstant_le_allocationCost
+sha256 81fe8879480489c8ceefec730419fd93de603c17a3ddb6564376772a980db72d
+constant def Incognita.BatchedBandits.IsCovering
+constant def Incognita.BatchedBandits.IsStructuredClass
+constant def Incognita.BatchedBandits.allocationCost
+constant def Incognita.BatchedBandits.chernoffCoeff
+constant def Incognita.BatchedBandits.sameOptLaw
+constant def Incognita.BatchedBandits.structuredConstant
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.StochasticBandits.alt
+constant def Incognita.StochasticBandits.gravesLai
+constant theorem Incognita.Statements.P012.structuredConstant_le_allocationCost
