@@ -377,12 +377,14 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
     `let` with `ℓ_T = ma3Plateau cM y T` and `Λ_T(n) = ma3Level kM cM γ Y₀ y ϑ K T n`. The parameters
     satisfy the setting of Appendix `sec:pf-ma3` (`k_M > 0`, `c_M ≥ 0`, `γ ≥ 0`, `Y₀ ≥ 0`,
     `ϑ ∈ [0, 1]`, `e^y < 2 √π`), all kept as hypotheses; `K ≥ 2` and the horizon `T` are natural
-    numbers. The horizon is `T ≥ 3` (in `lem:2b-decomp`, `T ≥ 3` beside the paper's `T ≥ K`), which
-    the paper does not state (erratum `E1`): `ℓ_T`, `Λ_T` and `√(2 log log T)` contain `log log T`,
-    undefined at `T = 1`, and `√(2 log log 2)` is not real, where Mathlib's junk values
-    (`Real.log 0 = 0`, `√x = 0` for `x < 0`) would change the statement; `T ≥ 3` is the horizon of
-    `thm:ma3`(i) and `lem:blocks`. The monotonicity of the two terms of `Ψ` that depend on `w` is
-    `MonotoneOn … (Ioi 0)`; the first term is constant.
+    numbers. The horizon is `T ≥ 3` (in `lem:2b-decomp`, `T ≥ K` and `T ≥ 3`, that is
+    `T ≥ max {3, K}`), as in version 2 of the paper; version 1 did not state it (erratum `E1`,
+    resolved: no frozen statement changes), and the docstrings of `ma3_normal_cost` and
+    `ma3_decomp`, frozen before version 2, still say that the paper does not. `ℓ_T`, `Λ_T` and
+    `√(2 log log T)` contain `log log T`, undefined at `T = 1`, and `√(2 log log 2)` is not real,
+    where Mathlib's junk values (`Real.log 0 = 0`, `√x = 0` for `x < 0`) would change the statement;
+    `T ≥ 3` is the horizon of `thm:ma3`(i) and `lem:blocks`. The monotonicity of the two terms of
+    `Ψ` that depend on `w` is `MonotoneOn … (Ioi 0)`; the first term is constant.
 31. **The fall of the optimal index (`lem:ma3-tail`, `lem:2b-decomp`).** `D`, `D_p` and `D_b`
     depend only on the samples of an optimal arm, a random walk with `𝒩(0, 1)` steps: they are
     computed from a walk `S'_k = ∑_{i < k} ξ i` as in decision 21 (in `lem:2b-decomp`, a walk
@@ -391,8 +393,8 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
     counts of their ranges (`⊥` for an empty range, the maximum of an empty family), so that
     (o) `D ≤ max {D_p, D_b}` is an inequality in `EReal`, stated almost surely as the paper does;
     `P(D_p > x)` is `ℙ {x < D_p}` in `ℝ≥0∞` and `E[(D_p)_+ ∧ z]` the integral of the real number
-    `min (max D_p 0) z`. `lem:ma3-tail` takes `T ≥ 3`, the range of `lem:blocks`, which its part (ii)
-    applies, and where `ℓ_T` is defined (erratum `E1`, decision 30).
+    `min (max D_p 0) z`. `lem:ma3-tail` takes `T ≥ 3`, as in version 2 of the paper (erratum `E1`,
+    decision 30): the range of `lem:blocks`, which its part (ii) applies, and where `ℓ_T` is defined.
 32. **`lem:mixture-set`.** The setting is that of `lem:mixture` (decision 23); "`S` Borel" is
     `MeasurableSet S`, `Λ_S = ∫_S du/u` is the set integral `∫ u in S, u⁻¹`, and (`eq:H`) is assumed
     for `u ∈ S` only. The conditions of part (i) of `lem:mixture` keep `log (u₁/u₀)`, as the paper
@@ -863,7 +865,8 @@ setting, natural `K ≥ 2`, `T ≥ 3` and a walk `S_n` with i.i.d. `𝒩(0, 1)` 
 `b_n = √(2 Λ_T(n))`, `τ(w)` the first `n ≥ 1` with `S_n/n + b_n/√n < w` (`⊤` if none), `k̃(w)` and
 `Ψ(w)` as in the paper: for every `w > 0`, `(w²/2)(E τ(w) - 1) ≤ Ψ(w)` in `ℝ≥0∞`, and the second and
 third terms of `Ψ` are non-decreasing on `(0, ∞)`. Differences: decision 30 (the first term is
-constant; `K ≥ 2` the paper's convention; `T ≥ 3`, not stated in the paper, erratum `E1`).
+constant; `K ≥ 2` the paper's convention). The horizon `T ≥ 3` is that of version 2 of the paper
+(erratum `E1`).
 
 **`ma3_fall_split`** (`lem:ma3-tail`(o)). For the parameters of `MA-3`, natural `K ≥ 2`, `T ≥ 3` and
 a walk `S'_k` with i.i.d. `𝒩(0, 1)` steps: almost surely,
@@ -883,8 +886,8 @@ Differences: decision 31.
 every Gaussian `θ`, sub-optimal `a` (`Δ = θ⋆ - θ_a`), `η ∈ (0, 1)` and an auxiliary walk with
 i.i.d. `𝒩(0, 1)` steps defining `D`:
 `𝒦_inf (E N_a(T) - 1) ≤ Ψ(Δ) (1 + (2/η³) E[min (max D 0) Δ] / Δ) + (Δ²/2) T ℙ(D > (1 - η) Δ)`.
-Differences: `D` on an auxiliary walk (decision 31); `T ≥ 3`, not stated in the paper (decision 30,
-erratum `E1`).
+Differences: `D` on an auxiliary walk (decision 31). The two hypotheses on `T` are the
+`T ≥ max {3, K}` of version 2 of the paper (decision 30, erratum `E1`).
 
 ## Open problems
 
