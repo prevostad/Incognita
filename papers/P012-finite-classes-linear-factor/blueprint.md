@@ -17,9 +17,9 @@ The rows marked "not yet frozen" are frozen by the next ones; the learners `FEML
 | ass:class | assumption | Incognita.BatchedBandits.IsStructuredClass | new |
 | def:gl | definition | Incognita.BatchedBandits.confusing, Incognita.BatchedBandits.structuredConstant, Incognita.BatchedBandits.sameOptLaw | new names over P007's `Incognita.StochasticBandits.alt` and `Incognita.StochasticBandits.gravesLai` (reused) |
 | def:boundary | definition | Incognita.BatchedBandits.boundaryAlternatives, Incognita.BatchedBandits.boundaryConstant | new |
-| lem:boundary | frozen | Incognita.Statements.P012.boundary_le_structured | (i) |
-| lem:boundary | frozen | Incognita.Statements.P012.boundary_of_finite | (ii) |
-| lem:path | frozen | Incognita.Statements.P012.boundary_eq_structured_of_path | |
+| lem:boundary | frozen | Incognita.Statements.P012.boundary_le_structured | (i); proved by `Incognita.P012.boundary_le_structured` (`Incognita/P012/Boundary.lean`), with `Incognita.P012.mem_confusing_of` (the instance λ⁺ of def:boundary(b) is confusing) |
+| lem:boundary | frozen | Incognita.Statements.P012.boundary_of_finite | (ii); proved by `Incognita.P012.boundary_of_finite` (one δ > 0 below every positive KL(λ⁰_b, ρ_b), ρ ∈ Θ, instead of the paper's extraction of a pair for infinitely many δ = 1/n) |
+| lem:path | frozen | Incognita.Statements.P012.boundary_eq_structured_of_path | proved by `Incognita.P012.boundary_eq_structured_of_path` |
 | def:grid | definition | Incognita.BatchedBandits.Grid, Incognita.BatchedBandits.Grid.ratio, Incognita.BatchedBandits.Grid.logEnd, Incognita.BatchedBandits.Grid.batchOf | reused from P006; ratio limit $x$: `Tendsto g.ratio atTop (𝓝 x)` |
 | def:infomodel | definition | Incognita.BatchedBandits.IsBatched, Incognita.BatchedBandits.InfoModel | reused from P006; $\mathcal M_0$ = `InfoModel 0` |
 | def:consistent | definition | Incognita.BatchedBandits.IsConsistentAtBatchEnds | reused from P006 (`gap θ b > 0` is `b ≠ a⋆(θ)` under ass:class) |
