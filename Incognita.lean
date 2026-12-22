@@ -423,6 +423,9 @@ public import Incognita.P011.Window
 public import Incognita.P011.Witnesses
 public import Incognita.P012.Boundary
 public import Incognita.P012.Checks
+public import Incognita.P012.Chernoff
+public import Incognita.P012.Lower
+public import Incognita.P012.TwoLevel
 public import Incognita.P012.Witnesses
 public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai
