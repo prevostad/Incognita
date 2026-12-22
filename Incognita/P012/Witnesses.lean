@@ -5,7 +5,8 @@ Authors: Incognita contributors
 -/
 module
 
-public import Incognita.P012.Checks
+public import Incognita.BatchedBandits.FEML
+public import Incognita.P012.Chernoff
 public import Incognita.P000.Witnesses
 
 /-! # P012: joint satisfiability of the hypotheses of the frozen statements
@@ -18,7 +19,9 @@ class `{θ°}` of a single instance. The statements about a learner use the doub
 every grid (`isBatched_hyAlg`) and consistent on `𝒫` at the batch ends of every convergent grid
 (`Incognita.P000.hy_isConsistent`), hence on every class `Θ ⊆ 𝒫`; its counts are logarithmic
 (`Incognita.P000.hy_tendsto_count`). The laws of the statements on Chernoff coefficients are Dirac
-masses on `[0, 1]`.
+masses on `[0, 1]`. The statements about FEML use the class `Θ_{3/4}` with the allocation
+`w^p = (0, 1 / log (1 / (1 - p)))` of [INC-P012, Corollary `cor:two`], which covers it
+(`isCovering_allocThreeQuarters`).
 -/
 
 @[expose] public section
@@ -278,5 +281,247 @@ lemma twoLevelConstant_eq_of_boundary_eq_satisfiable :
     ∃ (Θ : Set (Kernel Bool ℝ)) (θ : Kernel Bool ℝ) (x : ℝ), IsStructuredClass Θ ∧ θ ∈ Θ ∧
       1 ≤ x :=
   twoLevelConstant_bounds_satisfiable
+
+/-! ### `FEML`: `thm:upper`, `thm:main`(ii)–(iii) and the lemmas of their proof -/
+
+/-- `Ch_1(Ber(0), Ber(p)) = log (1 / (1 - p))` for `p < 1`: the two laws share only the atom `0`
+[INC-P012, proof of Corollary `cor:two`, Step 3]. -/
+lemma chernoffCoeff_one_dirac_bernoulliMeasure {p : I} (hp : (p : ℝ) < 1) :
+    chernoffCoeff 1 (Measure.dirac (0 : ℝ)) (bernoulliMeasure 1 0 p) =
+      ENNReal.ofReal (-Real.log (1 - p)) := by
+  set fP : ℝ → ℝ≥0∞ := fun y ↦ if y = 0 then 1 else 0
+  set fQ : ℝ → ℝ≥0∞ := fun y ↦ if y = 0 then ENNReal.ofReal (1 - p) else ENNReal.ofReal p
+  have hfP : Measurable fP := Measurable.ite (measurableSet_singleton 0) measurable_const
+    measurable_const
+  have hfQ : Measurable fQ := Measurable.ite (measurableSet_singleton 0) measurable_const
+    measurable_const
+  have hP : Measure.dirac (0 : ℝ) =
+      (Measure.dirac (0 : ℝ) + Measure.dirac 1).withDensity fP := by
+    rw [withDensity_add_measure, dirac_withDensity, dirac_withDensity]
+    simp [fP]
+  have hQ : bernoulliMeasure (1 : ℝ) 0 p =
+      (Measure.dirac (0 : ℝ) + Measure.dirac 1).withDensity fQ := by
+    rw [withDensity_add_measure, dirac_withDensity, dirac_withDensity, bernoulliMeasure_def,
+      add_comm]
+    simp only [fQ, ite_true, one_ne_zero, ite_false]
+    have hr (q : I) (μ : Measure ℝ) :
+        unitInterval.toNNReal q • μ = ENNReal.ofReal (q : ℝ) • μ := by
+      rw [ENNReal.ofReal_eq_coe_nnreal (unitInterval.nonneg q)]
+      rfl
+    rw [hr, hr, unitInterval.coe_symm_eq]
+  have h := (chernoff_lintegral_eq_exp Incognita.P000.dirac_zero_mem_unitLaws
+    (bernoulliMeasure_mem_unitLaws p) (s := 1) ⟨zero_le_one, le_rfl⟩ _ hfP hfQ hP hQ).1
+  rw [Measure.restrict_add, lintegral_add_measure, setLIntegral_dirac, setLIntegral_dirac] at h
+  have h1 : 0 < 1 - (p : ℝ) := by linarith
+  simp only [fP, fQ, Set.mem_ofPred_eq, ite_true, one_ne_zero, ite_false, zero_lt_one,
+    ENNReal.ofReal_pos, h1, and_self, lt_self_iff_false, false_and, sub_self, ENNReal.rpow_zero,
+    ENNReal.rpow_one, one_mul, add_zero] at h
+  have h2 : ENNReal.ofReal (1 - p) = EReal.exp (-(ENNReal.ofReal (-Real.log (1 - p)) : EReal)) := by
+    rw [EReal.coe_ennreal_ofReal, max_eq_left (by
+      linarith [Real.log_nonpos h1.le (by linarith [unitInterval.nonneg p])]), ← EReal.coe_neg,
+      neg_neg, EReal.exp_coe, Real.exp_log h1]
+  have h3 := EReal.exp_strictMono.injective (h.symm.trans h2)
+  exact_mod_cast neg_injective h3
+
+/-- The allocation `w^p = (0, 1 / k_p)`, `k_p = log (1 / (1 - p))`, at `p = 3/4` (`k_p = log 4`)
+[INC-P012, Corollary `cor:two`]. -/
+noncomputable abbrev allocThreeQuarters : Bool → ℝ≥0 :=
+  fun b ↦ if b then 0 else (Real.log 4).toNNReal⁻¹
+
+lemma log_four_pos : 0 < Real.log 4 := Real.log_pos (by norm_num)
+
+lemma neg_log_one_sub_threeQuarters : -Real.log (1 - (threeQuarters : ℝ)) = Real.log 4 := by
+  rw [← Real.log_inv]
+  norm_num
+
+/-- `w^p` covers `Θ_p` at `p = 3/4`, with `s = 1` for `(θ°, θ^p)` and `s = 0` for `(θ^p, θ°)`
+[INC-P012, proof of Corollary `cor:two`, Step 3]. -/
+lemma isCovering_allocThreeQuarters : IsCovering classThreeQuarters allocThreeQuarters := by
+  have h1 : chernoffCoeff 1 (twoArmInstance 0 false) (twoArmInstance threeQuarters false) =
+      ENNReal.ofReal (Real.log 4) := by
+    rw [← neg_log_one_sub_threeQuarters,
+      ← chernoffCoeff_one_dirac_bernoulliMeasure threeQuarters_lt_one]
+    simp [twoArmInstance]
+  have h0 : chernoffCoeff 0 (twoArmInstance threeQuarters false) (twoArmInstance 0 false) =
+      ENNReal.ofReal (Real.log 4) := by
+    rw [chernoffCoeff_comm, sub_zero, h1]
+  have hk : (((Real.log 4).toNNReal⁻¹ : ℝ≥0) : ℝ≥0∞) * ENNReal.ofReal (Real.log 4) = 1 := by
+    have hne : (Real.log 4).toNNReal ≠ 0 := by simpa using log_four_pos
+    rw [ENNReal.ofReal, ← ENNReal.coe_mul, inv_mul_cancel₀ hne, ENNReal.coe_one]
+  rintro θ (rfl | rfl) l (rfl | rfl) hne
+  · exact absurd rfl hne
+  · refine ⟨1, by norm_num, ?_⟩
+    rw [Fintype.sum_bool, h1]
+    simp only [allocThreeQuarters, Bool.false_eq_true, ite_false, hk]
+    exact le_add_self
+  · refine ⟨0, by norm_num, ?_⟩
+    rw [Fintype.sum_bool, h0]
+    simp only [allocThreeQuarters, Bool.false_eq_true, ite_false, hk]
+    exact le_add_self
+  · exact absurd rfl hne
+
+instance : Nonempty classThreeQuarters := ⟨⟨_, Or.inl rfl⟩⟩
+
+/-- An order of the finite class `Θ_{3/4}`. -/
+noncomputable abbrev orderThreeQuarters :
+    Fin (Nat.card classThreeQuarters) ≃ classThreeQuarters :=
+  (Finite.equivFin classThreeQuarters).symm
+
+/-- An order of the two arms. -/
+noncomputable abbrev orderBool : Fin (Fintype.card Bool) ≃ Bool := (Fintype.equivFin Bool).symm
+
+/-- `thm:upper`, `thm:main`(ii), membership in `𝓜_0`: the class `Θ_{3/4}`, ordered by
+`orderThreeQuarters` (and the arms by `orderBool`), the allocation `w^p` and `ε = 1/2`. The other
+statements about FEML use the same class, orders, allocation and margin. -/
+lemma feml_infoModel_zero_satisfiable :
+    IsStructuredClass classThreeQuarters ∧ IsCovering classThreeQuarters allocThreeQuarters ∧
+      (0 : ℝ) < 1 / 2 :=
+  ⟨isStructuredClass_threeQuarters, isCovering_allocThreeQuarters, by norm_num⟩
+
+/-- `thm:upper`(ii), `thm:main`(ii), consistency: the class, orders, allocation and margin of
+`feml_infoModel_zero_satisfiable` on the grid `𝖣_2`, with ratio limit `x = 2`. -/
+lemma feml_isConsistent_satisfiable :
+    (IsStructuredClass classThreeQuarters ∧ IsCovering classThreeQuarters allocThreeQuarters ∧
+      (0 : ℝ) < 1 / 2) ∧ (1 : ℝ) ≤ 2 ∧ Filter.Tendsto dExpTwo.ratio Filter.atTop (nhds 2) :=
+  ⟨feml_infoModel_zero_satisfiable, by norm_num, tendsto_ratio_dExpTwo⟩
+
+/-- `thm:upper`(i): as `feml_isConsistent_satisfiable`, at `θ°`. -/
+lemma feml_count_le_satisfiable :
+    (IsStructuredClass classThreeQuarters ∧ IsCovering classThreeQuarters allocThreeQuarters ∧
+      (0 : ℝ) < 1 / 2) ∧ ((1 : ℝ) ≤ 2 ∧ Filter.Tendsto dExpTwo.ratio Filter.atTop (nhds 2)) ∧
+      IsMarkovKernel (twoArmInstance 0) ∧ twoArmInstance 0 ∈ classThreeQuarters :=
+  ⟨feml_infoModel_zero_satisfiable, feml_isConsistent_satisfiable.2, inferInstance, Or.inl rfl⟩
+
+/-- The arm `false` is not the optimal arm of `θ°`. -/
+lemma false_ne_bestArm : false ≠ bestArm (twoArmInstance 0) := by
+  rw [bestArm_of_lt_half (by simp)]
+  decide
+
+/-- `thm:upper`(ii), the counts: as `feml_count_le_satisfiable`, with the sub-optimal arm `false`
+of `θ°`. -/
+lemma feml_limsup_count_satisfiable :
+    (IsStructuredClass classThreeQuarters ∧ IsCovering classThreeQuarters allocThreeQuarters ∧
+      (0 : ℝ) < 1 / 2) ∧ ((1 : ℝ) ≤ 2 ∧ Filter.Tendsto dExpTwo.ratio Filter.atTop (nhds 2)) ∧
+      IsMarkovKernel (twoArmInstance 0) ∧ twoArmInstance 0 ∈ classThreeQuarters ∧
+      false ≠ bestArm (twoArmInstance 0) :=
+  ⟨feml_infoModel_zero_satisfiable, feml_isConsistent_satisfiable.2, inferInstance, Or.inl rfl,
+    false_ne_bestArm⟩
+
+/-- `thm:upper`(ii), `thm:main`(ii), the regret: the hypotheses of `thm:upper`(i). -/
+lemma feml_limsup_regret_satisfiable :
+    (IsStructuredClass classThreeQuarters ∧ IsCovering classThreeQuarters allocThreeQuarters ∧
+      (0 : ℝ) < 1 / 2) ∧ ((1 : ℝ) ≤ 2 ∧ Filter.Tendsto dExpTwo.ratio Filter.atTop (nhds 2)) ∧
+      IsMarkovKernel (twoArmInstance 0) ∧ twoArmInstance 0 ∈ classThreeQuarters :=
+  feml_count_le_satisfiable
+
+/-- `thm:main`(iii), second claim: as `feml_limsup_regret_satisfiable`; at `θ°`,
+`c_{w^p}(θ°) = 1 / (2 log 4) ≤ C(θ°)` and `x = 2 > 1 + ε = 3/2`. -/
+lemma feml_limsup_lt_sq_satisfiable :
+    (IsStructuredClass classThreeQuarters ∧ IsCovering classThreeQuarters allocThreeQuarters ∧
+      (0 : ℝ) < 1 / 2) ∧ ((1 : ℝ) ≤ 2 ∧ Filter.Tendsto dExpTwo.ratio Filter.atTop (nhds 2)) ∧
+      IsMarkovKernel (twoArmInstance 0) ∧ twoArmInstance 0 ∈ classThreeQuarters ∧
+      0 < structuredConstant classThreeQuarters (twoArmInstance 0) ∧
+      ENNReal.ofReal ((1 + 1 / 2) * allocationCost allocThreeQuarters (twoArmInstance 0)) /
+        structuredConstant classThreeQuarters (twoArmInstance 0) < ENNReal.ofReal 2 := by
+  have hpos := pos_iff_ne_zero.2
+    (structuredConstant_twoInstance_ne_zero half_lt_threeQuarters threeQuarters_lt_one)
+  refine ⟨feml_infoModel_zero_satisfiable, feml_isConsistent_satisfiable.2, inferInstance,
+    Or.inl rfl, hpos, ?_⟩
+  -- `c_{w^p}(θ°) ≤ C(θ°)`: the constraint of the confusing instance `θ^p`
+  have hle : ENNReal.ofReal (allocationCost allocThreeQuarters (twoArmInstance 0)) ≤
+      structuredConstant classThreeQuarters (twoArmInstance 0) := by
+    have h := div_klDiv_le_structuredConstant (twoArmInstance_mem_confusing half_lt_threeQuarters)
+      (b := false) (fun a ha ↦ by
+        cases a with
+        | false => exact absurd rfl ha
+        | true => exact twoArmInstance_true _ _)
+    refine le_trans (le_of_eq ?_) h
+    have hkl : klDiv (twoArmInstance 0 false) (twoArmInstance threeQuarters false) =
+        ENNReal.ofReal (Real.log 4) := by
+      simp only [twoArmInstance, LMLExplore.Bandits.bernoulliBandit_apply, Bool.false_eq_true,
+        ite_false]
+      rw [LMLExplore.klDiv_bernoulliMeasure one_ne_zero, Set.Icc.coe_zero,
+        LMLExplore.klBer_zero_left threeQuarters_lt_one, neg_log_one_sub_threeQuarters]
+    rw [hkl, ← ENNReal.ofReal_div_of_pos log_four_pos, allocationCost_twoArmInstance_zero,
+      gap_twoArmInstance]
+    congr 1
+    simp only [allocThreeQuarters, Bool.false_eq_true, ite_false, Set.Icc.coe_zero, NNReal.coe_inv,
+      Real.coe_toNNReal _ log_four_pos.le]
+    norm_num
+    ring
+  have htop : structuredConstant classThreeQuarters (twoArmInstance 0) ≠ ∞ :=
+    ne_top_of_le_ne_top ENNReal.ofReal_ne_top (structuredConstant_le_allocationCost
+      isStructuredClass_threeQuarters (Set.toFinite _) isCovering_allocThreeQuarters (Or.inl rfl))
+  rw [ENNReal.div_lt_iff (Or.inl hpos.ne') (Or.inl htop), ENNReal.ofReal_mul (by norm_num)]
+  calc ENNReal.ofReal (1 + 1 / 2) *
+        ENNReal.ofReal (allocationCost allocThreeQuarters (twoArmInstance 0))
+      ≤ ENNReal.ofReal (1 + 1 / 2) * structuredConstant classThreeQuarters (twoArmInstance 0) := by
+        gcongr
+    _ < ENNReal.ofReal 2 * structuredConstant classThreeQuarters (twoArmInstance 0) :=
+        ENNReal.mul_lt_mul_left hpos.ne' htop
+          ((ENNReal.ofReal_lt_ofReal_iff (by norm_num)).2 (by norm_num))
+
+/-- FEML has a run on every grid: almost every trajectory on the instance `θ°` is one. -/
+lemma exists_feml_run (g : Grid (Fintype.card Bool)) :
+    ∃ ω : ℕ → Unit × Bool × ℝ, ∀ n, IT.action n ω =
+      FEML.next orderThreeQuarters orderBool allocThreeQuarters (1 / 2) g n
+        (history IT.obs IT.action IT.feedback n ω) :=
+  (IT.isAlgEnvSeq_trajMeasure (feml orderThreeQuarters orderBool allocThreeQuarters (1 / 2) g)
+    (Environment.bandit (twoArmInstance 0))).action_ae_all_eq_deterministic.exists
+
+/-- `lem:decomp`: the setting of `feml_infoModel_zero_satisfiable`, a run of FEML on the grid `𝖣_2`,
+`ℓ = 2`, `θ°` and its sub-optimal arm `false`. -/
+lemma feml_count_decomposition_satisfiable :
+    (IsStructuredClass classThreeQuarters ∧ IsCovering classThreeQuarters allocThreeQuarters ∧
+      (0 : ℝ) < 1 / 2) ∧ (∃ ω : ℕ → Unit × Bool × ℝ, ∀ n, IT.action n ω =
+        FEML.next orderThreeQuarters orderBool allocThreeQuarters (1 / 2) dExpTwo n
+          (history IT.obs IT.action IT.feedback n ω)) ∧ 2 ≤ 2 ∧
+      twoArmInstance 0 ∈ classThreeQuarters ∧ false ≠ bestArm (twoArmInstance 0) :=
+  ⟨feml_infoModel_zero_satisfiable, exists_feml_run _, le_rfl, Or.inl rfl, false_ne_bestArm⟩
+
+/-- `lem:tracking`: as `feml_count_decomposition_satisfiable`; the ratios of `𝖣_2` are bounded,
+`r_0` and `c_0` are given by their defining equations, and there is an allowed round `t` for every
+value of `r_0`. -/
+lemma feml_tracking_satisfiable :
+    (IsStructuredClass classThreeQuarters ∧ IsCovering classThreeQuarters allocThreeQuarters ∧
+      (0 : ℝ) < 1 / 2) ∧ (∃ ω : ℕ → Unit × Bool × ℝ, ∀ n, IT.action n ω =
+        FEML.next orderThreeQuarters orderBool allocThreeQuarters (1 / 2) dExpTwo n
+          (history IT.obs IT.action IT.feedback n ω)) ∧ BddAbove (Set.range dExpTwo.ratio) ∧
+      ∀ r₀ : ℕ, ∃ t : ℕ, max (r₀ - 1) (dExpTwo.t 1 + 1) ≤ t :=
+  ⟨feml_infoModel_zero_satisfiable, exists_feml_run _, tendsto_ratio_dExpTwo.bddAbove_range,
+    fun _ ↦ ⟨_, le_rfl⟩⟩
+
+/-- `lem:wrong`: the setting of `feml_infoModel_zero_satisfiable`, the grid `𝖣_2` and `θ°`. -/
+lemma feml_wrong_decision_satisfiable :
+    (IsStructuredClass classThreeQuarters ∧ IsCovering classThreeQuarters allocThreeQuarters ∧
+      (0 : ℝ) < 1 / 2) ∧ BddAbove (Set.range dExpTwo.ratio) ∧
+      IsMarkovKernel (twoArmInstance 0) ∧ twoArmInstance 0 ∈ classThreeQuarters :=
+  ⟨feml_infoModel_zero_satisfiable, tendsto_ratio_dExpTwo.bddAbove_range, inferInstance,
+    Or.inl rfl⟩
+
+/-- `lem:mle`: the finite class `Θ_{3/4}`, `θ = θ°`, `λ = θ^{3/4}`, `s = 1/2` and `t = 1`; the
+counts `n` and the learner are arbitrary. -/
+lemma likelihood_ratio_tail_satisfiable :
+    IsStructuredClass classThreeQuarters ∧ classThreeQuarters.Finite ∧
+      IsMarkovKernel (twoArmInstance 0) ∧ twoArmInstance 0 ∈ classThreeQuarters ∧
+      twoArmInstance threeQuarters ∈ classThreeQuarters ∧ (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧
+      1 ≤ 1 :=
+  ⟨isStructuredClass_threeQuarters, Set.toFinite _, inferInstance, Or.inl rfl, Or.inr rfl,
+    by norm_num, le_rfl⟩
+
+/-- `lem:level`, first claim: the grid `𝖣_2` and `ℓ = 2`. -/
+lemma explorationLevel_t_eq_satisfiable : ∃ (K : ℕ) (_ : Grid K) (ℓ : ℕ), 2 ≤ ℓ :=
+  ⟨_, dExpTwo, 2, le_rfl⟩
+
+/-- `lem:level`, second claim: the grid `𝖣_2`, with ratio limit `x = 2`. -/
+lemma explorationLevel_limsup_le_satisfiable :
+    ∃ (K : ℕ) (g : Grid K) (x : ℝ), 1 ≤ x ∧ Filter.Tendsto g.ratio Filter.atTop (nhds x) :=
+  ⟨_, dExpTwo, 2, by norm_num, tendsto_ratio_dExpTwo⟩
+
+/-- `lem:sum`: the grid `𝖣_2`, with ratio limit `x = 2`, and `ε = 1`. -/
+lemma summable_wrong_batches_satisfiable :
+    ∃ (K : ℕ) (g : Grid K) (x ε : ℝ), 1 ≤ x ∧ Filter.Tendsto g.ratio Filter.atTop (nhds x) ∧
+      0 < ε :=
+  ⟨_, dExpTwo, 2, 1, by norm_num, tendsto_ratio_dExpTwo, one_pos⟩
 
 end Incognita.P012

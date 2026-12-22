@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.FEML.next"
+module = "Incognita.BatchedBandits.FEML"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:feml"
+meaning = "The arm pulled by FEML(w, ε) on the grid g at the round n: round robin in batch 1; afterwards the first arm below its target (1 + ε) w_b lev(n + 1) if there is one, and otherwise the optimal arm of the maximum-likelihood instance of the last batch end."
+conventions = "Rounds numbered from 0, l = g.batchOf n - 1; the order of the arms is an enumeration e : Fin K ≃ α."
+source = "[INC-P012, Definition def:feml]"
+
+[checks]
+witness = ["Incognita.P012.exists_feml_run"]
+known_cases = ["Incognita.BatchedBandits.FEML.next_of_lt", "Incognita.BatchedBandits.FEML.next_of_exists", "Incognita.BatchedBandits.FEML.next_of_forall_not"]
+exclusion = []
+non_vacuity = ["Incognita.P012.feml_count_decomposition_satisfiable", "Incognita.P012.feml_tracking_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.FEML.likelihood"
+module = "Incognita.BatchedBandits.FEML"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:mle"
+meaning = "The likelihood Lik_r(θ) = product over u ≤ r of f_(θ,A_u)(Y_u) of the instance θ at the cutoff r."
+conventions = "Rounds numbered from 0: the product over the rounds i < r of the history h of the rounds 0, ..., n - 1."
+source = "[INC-P012, Definition def:mle]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.FEML.likelihood_zero", "Incognita.P012.likelihood_eq_histLikelihoodRatio"]
+exclusion = []
+non_vacuity = ["Incognita.P012.likelihood_ratio_tail_satisfiable"]

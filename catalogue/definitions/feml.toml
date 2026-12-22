@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.feml"
+module = "Incognita.BatchedBandits.FEML"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:feml"
+meaning = "The learner FEML(w, ε) on the grid g, the deterministic LML algorithm with the rule FEML.next; the learner for imposed grids is the family g ↦ feml eΘ e w ε g."
+conventions = "Parameters: the orders eΘ of Θ and e of the arms, w : α → ℝ≥0, ε : ℝ; w covering and ε > 0 are hypotheses of the statements."
+source = "[INC-P012, Definition def:feml]"
+
+[checks]
+witness = ["Incognita.P012.exists_feml_run"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.feml_infoModel_zero_satisfiable", "Incognita.P012.feml_count_le_satisfiable", "Incognita.P012.feml_limsup_lt_sq_satisfiable"]

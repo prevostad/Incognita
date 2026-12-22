@@ -6,6 +6,8 @@ Authors: Incognita contributors
 module
 
 public import Incognita.BatchedBandits.BernoulliClasses
+public import Incognita.BatchedBandits.FEML
+public import LMLExplore.SequentialLearning.HistoryDensity
 public import Statlib.Divergence.Renyi.Basic
 public import Statlib.ForMathlib.MeasureTheory.Measure.Decomposition.IntegralRPowRNDeriv
 public import TauCeti.InformationTheory.Hellinger.Basic
@@ -20,7 +22,8 @@ The checks of AGENTS.md §6.4 (witness, known case, exclusion) of the definition
 class `Θ_p = {twoArmInstance 0, twoArmInstance p}` of Definition `def:two`. The Chernoff
 coefficient is related to Statlib's Rényi divergence `renyiDiv` (`chernoffCoeff_eq_mul_renyiDiv`,
 `chernoffCoeff_eq_mul_renyiDiv_one_sub`) and to Tau Ceti's Hellinger affinity
-(`chernoffCoeff_half`).
+(`chernoffCoeff_half`), and the likelihood of `FEML` to LMLExplore's `histLikelihoodRatio`
+(`likelihood_eq_histLikelihoodRatio`).
 -/
 
 @[expose] public section
@@ -465,5 +468,16 @@ lemma isRegularIn_of_forall_bestArm_eq {Θ : Set (Kernel α ℝ)} {θ : Kernel �
   simp [IsRegularIn, this]
 
 end Classes
+
+/-! ### `FEML.likelihood` -/
+
+/-- **Known case** for `FEML.likelihood`: over a whole history it is LMLExplore's likelihood ratio
+of the history between `θ` and the sum of the instances of `Θ`, as a real number. -/
+lemma likelihood_eq_histLikelihoodRatio {α : Type*} [MeasurableSpace α] (Θ : Set (Kernel α ℝ))
+    (θ : Kernel α ℝ) [Countable Θ] {n : ℕ} (h : Hist Unit α ℝ n) :
+    FEML.likelihood Θ θ h n = (LMLExplore.histLikelihoodRatio θ
+      (Kernel.sum fun θ' : Θ ↦ (θ' : Kernel α ℝ)) n h).toReal := by
+  simp [FEML.likelihood, FEML.armDensity, LMLExplore.histLikelihoodRatio_def, ENNReal.toReal_prod,
+    LMLExplore.toReal_armLikelihoodRatio, Kernel.sum_apply]
 
 end Incognita.P012

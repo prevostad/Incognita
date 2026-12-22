@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.explorationLevel"
+module = "Incognita.BatchedBandits.FEML"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:mle"
+meaning = "The exploration level lev(t) = max over t_1 < u ≤ t of (log u)² / log t_(b(u)-1), at the paper's round t > t_1."
+conventions = "The paper's round t (numbered from 1); b(u) = g.batchOf (u - 1); a real supremum over a finite set, with the value 0 for t ≤ t_1, where the paper does not define it."
+source = "[INC-P012, Definition def:mle]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.explorationLevel_of_le"]
+exclusion = []
+non_vacuity = ["Incognita.P012.explorationLevel_t_eq_satisfiable", "Incognita.P012.explorationLevel_limsup_le_satisfiable"]
