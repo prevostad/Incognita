@@ -414,6 +414,7 @@ public import Incognita.P009.ScEmpty
 public import Incognita.P009.UnimodalSums
 public import Incognita.P009.WindowMaximal
 public import Incognita.P009.Witnesses
+public import Incognita.P009.WitnessesLower
 public import Incognita.P010.CapTerm
 public import Incognita.P010.ClassesNested
 public import Incognita.P010.Decomposition

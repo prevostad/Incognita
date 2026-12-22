@@ -434,15 +434,19 @@ public import Statements.P009.constant_level_remainder
 public import Statements.P009.counts_continuity_bound
 public import Statements.P009.counts_continuous
 public import Statements.P009.counts_lipschitz_gaussian
+public import Statements.P009.counts_stopping_time
 public import Statements.P009.crossing_drift
 public import Statements.P009.crossing_sqrt
 public import Statements.P009.decomp_raised
 public import Statements.P009.decomposition
 public import Statements.P009.decomposition_margins
+public import Statements.P009.explosion
+public import Statements.P009.frozen_index_reduction
 public import Statements.P009.gauss_mixture_martingale
 public import Statements.P009.gauss_tail_shift
 public import Statements.P009.gauss_tail_sums
 public import Statements.P009.gaussian_index_blocks
+public import Statements.P009.ghosts
 public import Statements.P009.glr_index_compare
 public import Statements.P009.glr_index_event
 public import Statements.P009.glr_index_halfLine
@@ -458,6 +462,10 @@ public import Statements.P009.lower_bound
 public import Statements.P009.lower_bound_anytime
 public import Statements.P009.lower_bound_anytime_third
 public import Statements.P009.lower_bound_third
+public import Statements.P009.lower_constant_gaussian
+public import Statements.P009.lower_segment
+public import Statements.P009.lower_segment_anytime
+public import Statements.P009.lower_segment_anytime_third
 public import Statements.P009.ma3_decomp
 public import Statements.P009.ma3_fall_branch
 public import Statements.P009.ma3_fall_plateau
@@ -493,6 +501,7 @@ public import Statements.P009.scClass_empty_gaussian_class
 public import Statements.P009.sc_lower_null
 public import Statements.P009.sc_lower_null_anytime
 public import Statements.P009.sc_upper_pointwise
+public import Statements.P009.stacks_indep_randomization
 public import Statements.P009.sum_exp_neg_sqrt
 public import Statements.P009.sum_failures
 public import Statements.P009.sum_normal_tail
@@ -505,6 +514,8 @@ public import Statements.P009.ucbA_sc_upper_anytime
 public import Statements.P009.ucbC_not_uniform
 public import Statements.P009.ucbC_pointwise
 public import Statements.P009.ucbC_price
+public import Statements.P009.ucbP_failure_term
+public import Statements.P009.ucbP_normal_term
 public import Statements.P009.ucbP_price_upper
 public import Statements.P009.ucbR_upper_anytime
 public import Statements.P009.ucba_pointwise_remainder
