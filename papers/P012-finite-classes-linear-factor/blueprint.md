@@ -29,17 +29,17 @@ the first claim of (i)) and `thm:twolevel`.
 | def:kappa | definition | Incognita.BatchedBandits.batchEndConstant | new |
 | def:chernoff | definition | Incognita.BatchedBandits.chernoffCoeff | new |
 | def:covering | definition | Incognita.BatchedBandits.IsCovering, Incognita.BatchedBandits.allocationCost | new |
-| lem:chernoff | frozen | Incognita.Statements.P012.chernoff_lintegral_eq_exp | (i) |
-| lem:chernoff | frozen | Incognita.Statements.P012.chernoffCoeff_le_klDiv | (ii) |
-| lem:chernoff | frozen | Incognita.Statements.P012.chernoffCoeff_half_pos | (iii) |
-| lem:chernoff | frozen | Incognita.Statements.P012.exists_isCovering | (iv), existence |
-| lem:chernoff | frozen | Incognita.Statements.P012.structuredConstant_le_allocationCost | (iv), the bound |
-| thm:main | frozen | Incognita.Statements.P012.regret_lower_finite | (i) |
-| thm:main | frozen | Incognita.Statements.P012.structuredConstant_le_allocationCost | (iii), first claim $C\le c_w<\infty$ |
+| lem:chernoff | frozen | Incognita.Statements.P012.chernoff_lintegral_eq_exp | (i); proved by `Incognita.P012.chernoff_lintegral_eq_exp` (`Incognita/P012/Chernoff.lean`), with `Incognita.P012.setLIntegral_rnDeriv_eq_exp_neg_chernoffCoeff` |
+| lem:chernoff | frozen | Incognita.Statements.P012.chernoffCoeff_le_klDiv | (ii); proved by `Incognita.P012.chernoffCoeff_le_klDiv` (monotonicity of the Rényi divergence in its order instead of Jensen's inequality) |
+| lem:chernoff | frozen | Incognita.Statements.P012.chernoffCoeff_half_pos | (iii); proved by `Incognita.P012.chernoffCoeff_half_pos` (Hellinger affinity) |
+| lem:chernoff | frozen | Incognita.Statements.P012.exists_isCovering | (iv), existence; proved by `Incognita.P012.exists_isCovering` |
+| lem:chernoff | frozen | Incognita.Statements.P012.structuredConstant_le_allocationCost | (iv), the bound; proved by `Incognita.P012.structuredConstant_le_allocationCost` |
+| thm:main | frozen | Incognita.Statements.P012.regret_lower_finite | (i); proved by `Incognita.P012.regret_lower_finite` (`Incognita/P012/Lower.lean`) |
+| thm:main | frozen | Incognita.Statements.P012.structuredConstant_le_allocationCost | (iii), first claim $C\le c_w<\infty$; proved by `Incognita.P012.structuredConstant_le_allocationCost` |
 | thm:main | theorem | (not yet frozen) | (ii) and the rest of (iii), with `FEML` |
-| prop:lower | frozen | Incognita.Statements.P012.one_batch_ahead | (i) |
-| prop:lower | frozen | Incognita.Statements.P012.regret_one_batch_ahead | (ii), first claim |
-| prop:lower | frozen | Incognita.Statements.P012.regret_lower_of_finite_confusing | (ii), second claim (ratio limit $x$) |
+| prop:lower | frozen | Incognita.Statements.P012.one_batch_ahead | (i); proved by `Incognita.P012.one_batch_ahead` (`Incognita/P012/Lower.lean`), with the change of measure `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo`: Bretagnolle–Huber at the arm a⋆(λ) instead of the paper's binary relative entropy at a⋆(θ) |
+| prop:lower | frozen | Incognita.Statements.P012.regret_one_batch_ahead | (ii), first claim; proved by `Incognita.P012.regret_one_batch_ahead`, with `Incognita.P012.mul_structuredConstant_le` |
+| prop:lower | frozen | Incognita.Statements.P012.regret_lower_of_finite_confusing | (ii), second claim (ratio limit $x$); proved by `Incognita.P012.regret_lower_of_finite_confusing` |
 | def:mle | definition | (next statements pull request) | with `FEML` |
 | def:feml | definition | (next statements pull request) | |
 | thm:upper | theorem | (not yet frozen) | |
@@ -61,9 +61,9 @@ the first claim of (i)) and `thm:twolevel`.
 | def:lipschitz | definition | Incognita.BatchedBandits.lipschitzClass, Incognita.BatchedBandits.tent | new |
 | cor:lipschitz | corollary | (not yet frozen) | |
 | def:twolevel | definition | Incognita.BatchedBandits.twoLevelConstant | new |
-| lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_bounds | (i) |
-| lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_empty | (ii) |
-| lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_eq | (iii) |
+| lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_bounds | (i); proved by `Incognita.P012.twoLevelConstant_bounds` (`Incognita/P012/TwoLevel.lean`), with `Incognita.P012.le_sum_mul_klDiv_of_mem_boundaryAlternatives` (from the confusing instances to the boundary) and `Incognita.P007.gravesLai_reduction` (finite weights) |
+| lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_empty | (ii); proved by `Incognita.P012.twoLevelConstant_eq_of_boundary_empty` |
+| lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_eq | (iii); proved by `Incognita.P012.twoLevelConstant_eq_of_boundary_eq` |
 | lem:twolevel | lemma | (not yet frozen) | (iv): next statements pull request (its witness needs a class with an alternative at the boundary) |
 | thm:twolevel | frozen | Incognita.Statements.P012.regret_liminf_twoLevel | (i) |
 | thm:twolevel | frozen | Incognita.Statements.P012.regret_limsup_twoLevel | (ii) |
@@ -73,7 +73,7 @@ the first claim of (i)) and `thm:twolevel`.
 | def:qr | definition | Incognita.BatchedBandits.twoArmInstance | $\Theta_{q,r}$ = `{twoArmInstance q, twoArmInstance r}`; $\mathrm{Bh}_{q,r}$ = `chernoffCoeff (1/2) (Ber q) (Ber r)` and $\mathrm{Ch}^\star_{q,r}$ = `⨆ s ∈ [0, 1], chernoffCoeff s …` inline |
 | cor:twofull | corollary | (not yet frozen) | |
 | cite:GMS19-Lemma1, cite:GMS19-kl, cite:CMP17-thm1, cite:CP14-thm41, cite:MCP14-thm1, cite:INC-P000-thm:lower, cite:INC-P000-thm:main, cite:INC-P000-lem:hoeffding | cited | (not frozen) | cited results are not frozen; the P000 nodes are P000's frozen statements |
-| lem:censored | lemma | (not yet frozen) | |
+| lem:censored | lemma | (not yet frozen) | the divergence of the first $r$ rounds is `Incognita.P012.klDiv_map_hist_eq_sum` (`Incognita/P012/Lower.lean`), without the actions of batch $\ell+1$, which `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo` accounts for |
 | lem:decomp | lemma | (not yet frozen) | |
 | lem:level | lemma | (not yet frozen) | |
 | lem:tracking | lemma | (not yet frozen) | |
