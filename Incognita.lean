@@ -458,6 +458,7 @@ public import Incognita.P012.Lower
 public import Incognita.P012.TwoAhead
 public import Incognita.P012.TwoLevel
 public import Incognita.P012.Witnesses
+public import Incognita.P013.Witnesses
 public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
@@ -530,6 +531,7 @@ public import Incognita.TransferBandits.SourceKL
 public import Incognita.TransferBandits.SourceLaw
 public import Incognita.TransferBandits.UnitDrift
 public import Incognita.TransferBandits.UnitDriftChecks
+public import Incognita.TransferBandits.UnitGridConstant
 public import Incognita.TransferBandits.UnitRelations
 public import Incognita.TransferBandits.UnitRounding
 public import Incognita.TransferBandits.Wald

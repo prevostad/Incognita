@@ -1,0 +1,14 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P013.rounding
+sha256 6eefabb1485ceccbedd2b8df56d001496a269cb2a516120537ee0f493fcacd24
+constant theorem Incognita.TransferBandits.isProbabilityMeasure_roundLaw
+constant def Incognita.TransferBandits.roundLaw
+constant def Incognita.TransferBandits.roundPoint
+constant def Incognita.TransferBandits.unitDistanceClasses
+constant def Incognita.TransferBandits.unitIpm
+constant def Incognita.TransferBandits.unitKsClass
+constant def Incognita.TransferBandits.unitMeanClass
+constant def Incognita.TransferBandits.unitTvClass
+constant def Incognita.TransferBandits.unitW1Class
+constant theorem Incognita.Statements.P013.rounding

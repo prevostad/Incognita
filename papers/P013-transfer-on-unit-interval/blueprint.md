@@ -15,42 +15,45 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:schedule | definition | (next pull request) | |
 | def:fast-schedule | definition | (next pull request) | |
 | def:naive | definition | (next pull request) | |
-| def:constant-M | definition | (next pull request) | |
+| def:constant-M | definition | `Incognita.TransferBandits.unitGridProgramme`, `unitGridDriftConstant`, `unitGridKs` | `J^(M)`, `D^(M)`, `𝒦^(M)`; `Incognita/TransferBandits/UnitGridConstant.lean`; decision 12 |
 | prop:lower | frozen | (next pull request) | |
-| lem:rounding | frozen | (next pull request) | (a)–(d) |
+| lem:rounding | frozen | `Incognita.Statements.P013.rounding` | (a)–(d); proof: `Incognita.P013.rounding` |
 | thm:refined | frozen | (next pull request) | |
 | thm:fast | frozen | (next pull request) | |
 | cor:exact | frozen | (next pull request) | |
-| prop:gain | frozen | (next pull request) | |
+| prop:gain | frozen | `Incognita.Statements.P013.gain_criterion` | (a); proof: `Incognita.P013.gain_criterion` |
+| prop:gain | frozen | `Incognita.Statements.P013.gain_many_samples` | (b); proof: `Incognita.P013.gain_many_samples` |
+| prop:gain | frozen | `Incognita.Statements.P013.gain_mean_comparison` | (c); proof: `Incognita.P013.gain_mean_comparison` |
 | thm:tv-dual | frozen | (next pull request) | |
 | prop:splitting | frozen | (next pull request) | |
 | prop:naive | frozen | (next pull request) | |
 | prop:grid-barrier | frozen | (next pull request) | |
-| thm:main | frozen | (next pull request) | (i)–(iii) |
+| thm:main | frozen | `Incognita.Statements.P013.grid_constant_limit` | (iii) only; proof: `Incognita.P013.grid_constant_limit` |
+| thm:main | frozen | (next pull request) | (i) and (ii), on the learner: still to freeze |
 | cor:optimal | frozen | (next pull request) | |
 | prop:fixed-grid | frozen | (next pull request) | |
-| prop:rate | frozen | (next pull request) | |
+| prop:rate | frozen | `Incognita.Statements.P013.grid_rate` | proof: `Incognita.P013.grid_rate` |
 | prop:dirac | frozen | (next pull request) | |
-| lem:hat | frozen | (next pull request) | |
+| lem:hat | frozen | `Incognita.Statements.P013.hat_functions` | proof: `Incognita.P013.hat_functions` |
 | lem:types-count | frozen | (next pull request) | |
 | lem:types-source | frozen | (next pull request) | |
 | lem:types-dev | frozen | (next pull request) | |
 | lem:opt-sched | frozen | (next pull request) | |
 | lem:opt-fast | frozen | (next pull request) | |
 | lem:w1-emp | frozen | (next pull request) | |
-| lem:lsc-unit | frozen | (next pull request) | |
-| lem:D-cont | frozen | (next pull request) | |
+| lem:lsc-unit | frozen | `Incognita.Statements.P013.programme_lsc` | `Ψ_x` is `unitProgramme` (decision 5); proof: `Incognita.P013.programme_lsc` |
+| lem:D-cont | frozen | `Incognita.Statements.P013.constant_continuous` | proof: `Incognita.P013.constant_continuous` |
 | lem:sub-sched | frozen | (next pull request) | |
 | lem:reduction | frozen | (next pull request) | |
-| lem:J-order | frozen | (next pull request) | |
-| lem:lsc-d | frozen | (next pull request) | |
-| lem:J-limit | frozen | (next pull request) | |
-| lem:D-limit | frozen | (next pull request) | |
-| lem:strict-loss | frozen | (next pull request) | |
-| lem:unround | frozen | (next pull request) | |
-| lem:growth | frozen | (next pull request) | |
+| lem:J-order | frozen | `Incognita.Statements.P013.programme_order` | proof: `Incognita.P013.programme_order` |
+| lem:lsc-d | frozen | `Incognita.Statements.P013.distance_lsc` | proof: `Incognita.P013.distance_lsc` |
+| lem:J-limit | frozen | `Incognita.Statements.P013.programme_limit` | proof: `Incognita.P013.programme_limit` |
+| lem:D-limit | frozen | `Incognita.Statements.P013.programme_shape` | proof: `Incognita.P013.programme_shape` |
+| lem:strict-loss | frozen | `Incognita.Statements.P013.grid_strict_loss` | proof: `Incognita.P013.grid_strict_loss` |
+| lem:unround | frozen | `Incognita.Statements.P013.unrounding` | proof: `Incognita.P013.unrounding` |
+| lem:growth | frozen | `Incognita.Statements.P013.programme_growth` | proof: `Incognita.P013.programme_growth` |
 | lem:perturb | frozen | (next pull request) | |
-| lem:projection | frozen | (next pull request) | |
+| lem:projection | frozen | `Incognita.Statements.P013.projection` | proof: `Incognita.P013.projection` |
 | lem:tv-max-mean | frozen | (next pull request) | |
 | lem:empty | frozen | (next pull request) | |
 | lem:almost-empty | frozen | (next pull request) | |
@@ -128,11 +131,205 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
    from P008's `IsConsistentOn` (`IsConsistentOn.isConsistentOnSizes`). `r_M` is LMLExplore's
    `ProbabilityTheory.stochasticRound` between the two neighbours of `x`, except at `w = M x - j`
    (`ofReal_roundPoint_eq_stochasticRound`).
+10. **Statements on one arm.** The results on the programme and the constant depend on the instance
+    only through `P = ν_a`, `P' = ν'_a`, `l = L_a` and `μ = μ⋆`. They are stated for all laws `P, P'`
+    of `unitIntervalLaws`, all `l > 0` and all `μ` with `m(P) < μ ≤ 1` (`μ < 1` when the paper
+    assumes `μ⋆ < 1`), without the other arms. This is the paper's generality: in an instance,
+    `μ⋆ ≤ 1` and `μ_a < μ⋆`; conversely, `P, P', l, μ` are the data of an arm of the two-armed
+    instance whose other arm has the law `δ_μ` in both games. `unitArmConstant 𝓕 L ν ν' a c` is
+    `unitDriftConstant` at these data, by definition.
+11. **Names for `𝒦_inf` and `Q⋆`.** A statement that uses `𝒦_inf` either writes `kInfUpper …`
+    (decision 7) or has a variable (`K`, `Kinf`) with a hypothesis that it equals `kInfUpper …`.
+    `K.toReal` occurs only when `m(P) < μ < 1`, where `𝒦_inf(P, μ) ∈ (0, ∞)` (lem:projection,
+    `projection`), so it is its value. `Q⋆_a` is a variable `Q` of `unitIntervalLaws` with
+    `m(Q) ≥ μ` and `KL(P, Q) = K`: by the same lemma there is exactly one. `𝒦^∞_a` is `kInfUpper`
+    over the laws within `L_a` of `ν'_a`.
+12. **Constants on the grid.** `J^(M)`, `D^(M)` and `𝒦^(M)` are P002's `programme`, `driftConstant`
+    and `vecKs` on the finite set `S_M`, at the vectors of the rounded laws and for the restrictions
+    to `S_M` of the test functions, so that the results of [INC-P002] apply to them. The formulas of
+    the paper (infima over laws of `[0, 1]` carried by `S_M`, with `d_𝓕` and `klDiv`) are
+    `unitGridProgramme_eq_iInf` and `unitGridKs_eq_iInf`
+    (`Incognita/TransferBandits/UnitRelations.lean`). `D^(M)_a(c)` is a real `sInf`, as `D_a(c)`
+    (decision 5). `M = 0` is not a grid of the paper: each statement has `1 ≤ M` (or `j + 2 ≤ M`),
+    or is a limit `M → ∞`.
 
 ## Back-translations
 
-None yet: no frozen statement in this pull request.
+Conventions of this section. "A law" is a probability measure on `ℝ` carried by `[0, 1]` (an element
+of `unitIntervalLaws`), `m` its mean, `KL` Mathlib's `klDiv`. "One of the four distances" is `d_𝓕`
+for some `𝓕 ∈ unitDistanceClasses` (total variation, Kolmogorov, `W₁`, mean gap). "Arm data" are laws
+`P, P'`, a real `l > 0` and a real `μ` with `m(P) < μ`. `J(x, c)` is `unitProgramme 𝓕 l P P' μ x c`:
+the infimum over pairs of laws `(Q, Q')` with `m(Q) ≥ μ` and `d(Q, Q') ≤ l` of
+`x KL(P, Q) + c KL(P', Q')`, in `[0, ∞]`; `D(c)` is the infimum of the `x > 0` with `J(x, c) ≥ 1`;
+`𝒦_inf(P, μ)` is the infimum of `KL(P, Q)` over the laws `Q` with `m(Q) ≥ μ`; `J_M`, `D_M`, `𝒦_M` are
+the same for the rounded laws `P ρ_M`, `P' ρ_M` and alternatives carried by `S_M = {i/M}`. The form
+with arm data instead of an instance and an arm is decision 10; it is not repeated below.
+
+### `Incognita.Statements.P013.hat_functions` (lem:hat)
+
+From the Lean alone: let `M ≥ 1`. For `x ∈ [0, 1]` and `i ≤ M`, the rounding of the Dirac mass at `x`
+gives the point `i/M` the mass `max(1 - |M x - i|, 0)`. Let `f : ℝ → ℝ` be measurable and bounded on
+`[0, 1]`. The integral of `f` against the rounding of `δ_x` is
+`∑_{i ≤ M} max(1 - |M x - i|, 0) f(i/M)`; at `x = (i + θ)/M` with `i < M` and `θ ∈ [0, 1]` it is
+`(1 - θ) f(i/M) + θ f((i+1)/M)`; and for every law `P`, the integral of `f` against the rounding of
+`P` is the `P`-integral of `x ↦ ∫ f d(rounding of δ_x)`.
+
+Difference with the paper's node: none in content. The kernel `ρ_M(x, ·)` is the rounding of `δ_x`;
+"piecewise linear interpolation" is the formula on each `[i/M, (i+1)/M]`.
+
+### `Incognita.Statements.P013.rounding` (lem:rounding)
+
+From the Lean alone: let `P, Q` be laws. For every `M ≥ 1`: the rounding of `δ_x` has mean `x` for
+`x ∈ [0, 1]`; the rounding of `P` has the mean of `P`; rounding both laws does not increase any of
+the four distances, nor `KL`; if `M` divides `M' ≥ 1`, rounding `P` on `S_{M'}` and then on `S_M` is
+rounding it on `S_M`; the `W₁` distance between `P` and its rounding is at most `1/M`. As `M → ∞`,
+the rounding of `P` tends weakly to `P`.
+
+Difference with the paper's node: none. All of (a)–(d) are in one conjunction.
+
+### `Incognita.Statements.P013.distance_lsc` (lem:lsc-d)
+
+From the Lean alone: for each of the four distances `d` and all sequences of laws `P_n → P`,
+`Q_n → Q` (weakly, the limits being laws of `[0, 1]`), `d(P, Q) ≤ liminf_n d(P_n, Q_n)`.
+
+Difference with the paper's node: none. The `liminf` is that of a real sequence in `[0, 1]`.
+
+### `Incognita.Statements.P013.projection` (lem:projection)
+
+From the Lean alone: let `P` be a law and `m(P) < μ < 1`. Then `0 < 𝒦_inf(P, μ) < ∞`, and there is a
+law `Q` with `m(Q) = μ` and `KL(P, Q) = 𝒦_inf(P, μ)` such that every law `Q'` with `m(Q') ≥ μ` and
+`KL(P, Q') = 𝒦_inf(P, μ)` is `Q`.
+
+Difference with the paper's node: none in content. The paper says "exactly one law with `m ≥ μ`, and
+it has `m = μ`": this is existence with `m = μ` and uniqueness among `m ≥ μ`.
+
+### `Incognita.Statements.P013.programme_lsc` (lem:lsc-unit)
+
+From the Lean alone: fix one of the four distances, `l > 0` and `x ≥ 0`. (1) As a function of
+`(P, P', c, μ)`, with `P, P'` laws (weak topology), `c ≥ 0` and `μ` real, `J(x, c)` is lower
+semicontinuous. (2) So is `(P, μ) ↦ 𝒦_inf(P, μ)`, on laws and reals. (3) `𝒦_inf(r, μ)` is `J(1, 0)`
+for `P = P' = r`. (4) If `ℓ ∈ [0, ∞]` is less than the value of the function of (1) at a point,
+there is `ϱ > 0` such that its value is more than `ℓ` at every point of the domain whose laws are
+within `ϱ` in `W₁` and whose reals are within `ϱ`. (5) The same for `𝒦_inf`.
+
+Difference with the paper's node: the identity `Ψ_x(ν_a, ν'_a, c, μ⋆) = J_a(x, c)` is not stated,
+because `Ψ_x` and `J_a` are the same Lean function, `unitProgramme`. The level `ℓ` is in `[0, ∞]`;
+for a real `ℓ < 0` the claim is trivial.
+
+### `Incognita.Statements.P013.programme_order` (lem:J-order)
+
+From the Lean alone: for one of the four distances, arm data with `μ ≤ 1`, `x, c ≥ 0`, `M, M' ≥ 1`
+and `M` dividing `M'`: `J_M(x, c) ≤ J_{M'}(x, c) ≤ J(x, c)`.
+
+Difference with the paper's node: none in content. `m(P) < μ` is the standing hypothesis of the
+section of the paper ("we fix the instance and the arm `a` with `μ_a < μ⋆`").
+
+### `Incognita.Statements.P013.programme_limit` (lem:J-limit)
+
+From the Lean alone: for one of the four distances, arm data with `μ ≤ 1` and `x, c ≥ 0`:
+`J_M(x, c) → J(x, c)` in `[0, ∞]` as `M → ∞`.
+
+Difference with the paper's node: none in content; same standing hypothesis as lem:J-order. The
+limit may be `∞`.
+
+### `Incognita.Statements.P013.programme_shape` (lem:D-limit)
+
+From the Lean alone: for one of the four distances, arm data with `μ ≤ 1` and `c ≥ 0`: either
+`J(x, c) = ∞` for every `x > 0`, or `J(·, c)` is finite on `(0, ∞)`, its real values are concave
+there and it is strictly increasing there. In both cases some `x > 0` has `J(x, c) ≥ 1`, and
+`J(x, c) > 1` for every `x > D(c)`.
+
+Difference with the paper's node: `D_a(c) < ∞` is written as the nonemptiness of the set of the
+infimum, because `D` is a real `sInf`. "Nondecreasing" is implied by "strictly increasing".
+
+### `Incognita.Statements.P013.programme_growth` (lem:growth)
+
+From the Lean alone: for one of the four distances, arm data with `μ ≤ 1`, and `c ≥ 0` such that
+`J(x, c) < ∞` for every `x > 0`: every `x > D(c)` has `1 + (x - D(c)) 𝒦_inf(P, μ) ≤ J(x, c)`, in
+`[0, ∞]`.
+
+Difference with the paper's node: none. The inequality is in `[0, ∞]`, with a positive factor
+`x - D(c)`, so no convention on `0 · ∞` is used.
+
+### `Incognita.Statements.P013.constant_continuous` (lem:D-cont)
+
+From the Lean alone: for one of the four distances and arm data with `μ < 1`, `c ↦ D(c)` is
+continuous and nonincreasing on `[0, ∞)`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P013.gain_criterion` (prop:gain (a))
+
+From the Lean alone: for one of the four distances, arm data with `μ < 1`, and a law `Q` with
+`m(Q) ≥ μ` and `KL(P, Q) = 𝒦_inf(P, μ)`: for every `c > 0`, `D(c) < 1/𝒦_inf(P, μ)` if and only if
+`l < d(Q, P')`; if `d(Q, P') ≤ l`, then `D(c) = 1/𝒦_inf(P, μ)` for every `c ≥ 0`; and
+`D(0) = 1/𝒦_inf(P, μ)`.
+
+Difference with the paper's node: none in content; `Q` is the paper's `Q⋆_a` (decision 11).
+
+### `Incognita.Statements.P013.gain_many_samples` (prop:gain (b))
+
+From the Lean alone: for one of the four distances and arm data with `μ < 1`, let `𝒦^∞` be the
+infimum of `KL(P, Q)` over the laws `Q` with `d(Q, P') ≤ l` and `m(Q) ≥ μ`. Then `1/𝒦^∞ ≤ D(c)` for
+every `c ≥ 0`, and `D(c) → 1/𝒦^∞` as `c → ∞`; both in `[0, ∞]`, with `1/∞ = 0`.
+
+Difference with the paper's node: the claims are in `[0, ∞]` through `ENNReal.ofReal`, which loses
+nothing since `D(c) ≥ 0` and `𝒦^∞ ≥ 𝒦_inf(P, μ) > 0`.
+
+### `Incognita.Statements.P013.gain_mean_comparison` (prop:gain (c))
+
+From the Lean alone: for arm data with `μ < 1` and a law `Q` with `m(Q) ≥ μ` and
+`KL(P, Q) = 𝒦_inf(P, μ)`: `|μ - m(P')| ≤ d(Q, P')` for each of the four distances, with equality for
+the mean gap; and if `l < |μ - m(P')|`, then `D(c) < 1/𝒦_inf(P, μ)` for each of the four distances
+and every `c > 0`.
+
+Difference with the paper's node: "the source data help" is the left side of the criterion of (a),
+`D_a(c) < 1/𝒦_inf(ν_a, μ⋆)` for every `c > 0`.
+
+### `Incognita.Statements.P013.grid_constant_limit` (thm:main (iii))
+
+From the Lean alone: for one of the four distances and arm data with `μ ≤ 1`: for every `c ≥ 0`,
+`D(c) ≤ D_{M'}(c) ≤ D_M(c)` when `M, M' ≥ 1` and `M` divides `M'`, and `D_M(c) → D(c)` as `M → ∞`;
+`𝒦_M ≤ 𝒦_{M'} ≤ 𝒦_inf(P, μ)` for the same `M, M'`, and `𝒦_M → 𝒦_inf(P, μ)`, in `[0, ∞]`.
+
+Difference with the paper's node: only item (iii); items (i) and (ii), on the learner, are not
+frozen yet. The hypothesis `d(ν_{i⋆}, ν'_{i⋆}) < L_{i⋆}` of the theorem is absent: item (iii) does
+not involve `i⋆`, and the instance of decision 10 satisfies it (`d(δ_μ, δ_μ) = 0`), so the statement
+is equivalent to the paper's item.
+
+### `Incognita.Statements.P013.grid_strict_loss` (lem:strict-loss)
+
+From the Lean alone: let `j + 2 ≤ M`, `u = j/M`, `v = (j+1)/M`, `u < x < v`, `v ≤ μ₁ < 1` and
+`θ = M x - j`. For the law `δ_x` and the level `μ₁`,
+`𝒦_M ≤ (1-θ) log((1-u)/(1-μ₁)) + θ log((1-v)/(1-μ₁))`; the right side is less than
+`log((1-x)/(1-μ₁))`; and `𝒦_inf(δ_x, μ₁) = log((1-x)/(1-μ₁))`.
+
+Difference with the paper's node: none in content. "The notation above" (`M ≥ 2`,
+`j ∈ {0, …, M-2}`, `ν₁ = δ_{μ₁}`, `ν₂ = δ_x`) is in the hypotheses; `μ₁` is the largest mean, so
+`𝒦^(M)_2` is `𝒦_M` at `δ_x` and `μ₁`. The two relations with a value of `[0, ∞]` go through
+`ENNReal.ofReal` of nonnegative reals.
+
+### `Incognita.Statements.P013.unrounding` (lem:unround)
+
+From the Lean alone: let `M ≥ 1`, `P` a law and `q` a probability measure on `ℝ` carried by `S_M`
+with `KL(P ρ_M, q) < ∞`. Some law `Q` has `KL(P, Q) ≤ KL(P ρ_M, q)`, `W₁(Q, q) ≤ 1/M` and
+`|m(Q) - m(q)| ≤ 1/M`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P013.grid_rate` (prop:rate)
+
+From the Lean alone: let `d` be `W₁` or the mean gap, `P, P'` laws, `m(P) < μ < 1`, `d(P, P') < l`
+and `M ≥ 1`. Put `g = l - d(P, P')`, `ε = (1/M)(2/g + (1 + 2/g)/(1 - μ))` and `η = log(1/(1 - ε))`.
+If `ε < 1` and `η < 𝒦_inf(P, μ)`, then for every `c ≥ 0`,
+`D(c) ≤ D_M(c) ≤ D(c) + η (D(c) + c)/(𝒦_inf(P, μ) - η)`.
+
+Difference with the paper's node: none in content. `g_a`, `ε_M`, `η_M` are defined in the text of
+the paper before the proposition; `l > 0` is not a hypothesis because it follows from
+`0 ≤ d(P, P') < l`.
 
 ## Open problems
 
-None yet.
+None: no node read so far is ambiguous or seems false. One modelling choice remains open, decision 8
+(the uniforms of the online rounding); it is settled with the learner, before its statements are
+frozen.

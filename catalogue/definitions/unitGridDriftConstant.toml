@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitGridDriftConstant"
+module = "Incognita.TransferBandits.UnitGridConstant"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:constant-M"
+meaning = "The constant on the grid D^(M)_a(c) = inf of the x > 0 with J^(M)_a(x, c) >= 1."
+conventions = "The driftConstant of [INC-P002] on S_M: a real infimum, of a nonempty set for a suboptimal arm."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:constant-M]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P013.grid_constant_limit_satisfiable", "Incognita.P013.grid_rate_satisfiable"]
