@@ -381,6 +381,9 @@ public import Incognita.P009.GlrIndex
 public import Incognita.P009.GlrIndexProofs
 public import Incognita.P009.Mills
 public import Incognita.P009.MixtureConstants
+public import Incognita.P009.MixtureLaplace
+public import Incognita.P009.MixtureLower
+public import Incognita.P009.MixtureStopping
 public import Incognita.P009.NormalRaised
 public import Incognita.P009.RaisedBoundary
 public import Incognita.P009.RobbinsExcess
