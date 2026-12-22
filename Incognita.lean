@@ -64,6 +64,7 @@ public import Incognita.ForLML.Probability.HasCondDistrib
 public import Incognita.ForLML.Probability.SubGaussianMaximal
 public import Incognita.ForLML.Probability.VilleIID
 public import Incognita.ForLML.SequentialLearning.Algorithm
+public import Incognita.ForLML.SequentialLearning.AlgorithmMixture
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
 public import Incognita.ForMathlib.MeasureTheory.Integral.ExpTail
 public import Incognita.ForMathlib.MeasureTheory.Integral.LintegralSq
@@ -137,6 +138,7 @@ public import Incognita.P001.BridgeBatched
 public import Incognita.P001.ClockFrozen
 public import Incognita.P001.ClockGrid
 public import Incognita.P001.ClockRestart
+public import Incognita.P001.CoreRun
 public import Incognita.P001.DenseBatched
 public import Incognita.P001.DenseLusin
 public import Incognita.P001.DenseRefine
@@ -158,6 +160,7 @@ public import Incognita.P001.Likelihood
 public import Incognita.P001.LimitPoliciesClosed
 public import Incognita.P001.LimitPoliciesCompact
 public import Incognita.P001.LocalGaussianBatched
+public import Incognita.P001.LocalGaussianTendsto
 public import Incognita.P001.LowerBound
 public import Incognita.P001.RealizeCell
 public import Incognita.P001.RealizeDiscrete
@@ -440,6 +443,7 @@ public import Incognita.StochasticBandits.LimitGameVariance
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.Models
+public import Incognita.StochasticBandits.RandomizedMinimax
 public import Incognita.StochasticBandits.ScreenCore
 public import Incognita.StochasticBandits.ScreenCorePolicy
 public import Incognita.StochasticBandits.SecondOrderIndices
