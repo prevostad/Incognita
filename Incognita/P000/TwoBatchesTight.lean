@@ -174,7 +174,7 @@ private lemma withDensity_exp_neg_llr_le {μ ρ : Measure ℝ} [IsProbabilityMea
     _ = ρ A := setLIntegral_one A
 
 /-- **Exponential supermartingale bound along histories.** -/
-private lemma lintegral_prod_map_hist_le_one (alg : Algorithm Unit 𝓐 𝓨)
+lemma lintegral_prod_map_hist_le_one (alg : Algorithm Unit 𝓐 𝓨)
     (e : Environment Unit 𝓐 𝓨) {w : ℕ → 𝓐 → 𝓨 → ℝ≥0∞}
     (hw : ∀ n, Measurable fun p : 𝓐 × 𝓨 ↦ w n p.1 p.2)
     (hint : ∀ n z, ∫⁻ y, w n z.2 y ∂(e.feedback n z) ≤ 1) (n : ℕ) :
