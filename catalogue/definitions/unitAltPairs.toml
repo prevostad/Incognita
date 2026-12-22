@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitAltPairs"
+module = "Incognita.TransferBandits.UnitDrift"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:constant"
+meaning = "The alternative pairs {(Q, Q') laws on [0,1] : m(Q) >= mu, d(Q, Q') <= l}."
+conventions = "Pairs of ProbabilityMeasure R in LMLExplore's unitIntervalLaws."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:constant]"
+
+[checks]
+witness = ["Incognita.TransferBandits.diracProba_one_mem_unitAltPairs"]
+known_cases = []
+exclusion = ["Incognita.TransferBandits.unitAltPairs_eq_empty_of_one_lt"]
+non_vacuity = []

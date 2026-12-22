@@ -484,4 +484,8 @@ public import Incognita.TransferBandits.SizeRules
 public import Incognita.TransferBandits.SourceClasses
 public import Incognita.TransferBandits.SourceKL
 public import Incognita.TransferBandits.SourceLaw
+public import Incognita.TransferBandits.UnitDrift
+public import Incognita.TransferBandits.UnitDriftChecks
+public import Incognita.TransferBandits.UnitRelations
+public import Incognita.TransferBandits.UnitRounding
 public import Incognita.TransferBandits.Wald

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitKsClass"
+module = "Incognita.TransferBandits.UnitDrift"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:distances"
+meaning = "The test functions of the Kolmogorov distance: the indicators of (-inf, s], s in [0,1]."
+conventions = "On [0,1] these are the paper's indicators of [0, s]."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:distances]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []
