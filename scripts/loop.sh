@@ -673,6 +673,13 @@ statements_ready() {
   done
   return 0
 }
+pick_statements() {  # paper: a formalize-statements task on it, if it is not disputed and may start (one
+                     # statements pull request per roadmap, the dependencies first: statements_ready)
+  paper_open_errata "$1" && return 1
+  is_busy formalize-statements "$1" && return 1
+  statements_ready "$1" || return 1
+  pick formalize-statements "$1" "" ""
+}
 accepted_unverified() {  # roadmap: papers on main not verified yet (D5 cap)
   local r=$1 p c=0
   for p in $(papers_on_main); do
@@ -992,7 +999,36 @@ choose_task() {
   if [ "$(counter_get since-rotation)" -ge "$INCOGNITA_ROTATION_EVERY" ]; then
     pick_rotation && return 0
   fi
-  # 5. prove: frozen, unproved statements (D5: formalisation first); the papers that more library
+  # 5. Corrections of accepted papers, before any new proof (owner, 2026-12-22: an erratum may change
+  #    statements that `prove` would still work on; AGENTS.md section 3, item 6).
+  #    5a. revise: disputed papers (an errata entry neither revised nor resolved).
+  for p in $(papers_on_main); do
+    paper_open_errata "$p" || continue
+    is_busy revise "$p" && continue
+    pick revise "$p" "" "The paper is disputed: write its next version." && return 0
+  done
+  #    5b. formalize-statements: corrected statements to freeze (an erratum revised in a new version,
+  #    a statement correction). The definitions papers come first in 5b and 7, not only while they
+  #    have no frozen statement (owner, 2026-12-10: P007 waited behind P001 and P004).
+  local defs="" rest=""
+  for p in $(papers_on_main); do
+    if [ "$(meta_get "$p" kind)" = definitions ]; then defs="$defs $p"; else rest="$rest $p"; fi
+  done
+  for p in $defs $rest; do
+    [ -n "$(freeze_entries "$p")" ] || continue
+    pick_statements "$p" && return 0
+  done
+  #    5c. revise: dependency checks, for papers that depend on a library paper revised since they
+  #    cited it (an erratum propagates: AGENTS.md section 5.6).
+  local dc
+  dchecks=$(certify_py depchecks 2>/dev/null) || { log "certify.py depchecks failed: no dependency check in this pass"; dchecks=""; }
+  for p in $(printf '%s\n' "$dchecks" | cut -d' ' -f1 | sort -u); do
+    paper_open_errata "$p" && continue
+    is_busy revise "$p" && continue
+    dc=$(printf '%s\n' "$dchecks" | awk -v p="$p" '$1 == p { printf "%s ", $2 }')
+    pick revise "$p" "" "Dependency check: ${dc}changed since this paper cited them." && return 0
+  done
+  # 6. prove: frozen, unproved statements (D5: formalisation first); the papers that more library
   #    papers depend on first, then the oldest (AGENTS.md section 5.6).
   # (A failing certify.py is logged and skips its step: never read as an empty list.)
   if [ "$AUDIT_OK" = 1 ]; then
@@ -1003,37 +1039,11 @@ choose_task() {
       pick prove "$p" "" "" && return 0
     done
   fi
-  # 6. formalize-statements: accepted papers without frozen statements, or with corrected statements
-  #    to freeze (an erratum revised in a new version, a statement correction), not disputed.
-  #    One statements pull request per roadmap; the definitions paper and the dependencies first
-  #    (AGENTS.md section 3, item 7): the definitions papers come first in the order, not only while
-  #    they have no frozen statement (owner, 2026-12-10: P007 waited behind P001 and P004).
-  local defs="" rest=""
-  for p in $(papers_on_main); do
-    if [ "$(meta_get "$p" kind)" = definitions ]; then defs="$defs $p"; else rest="$rest $p"; fi
-  done
+  # 7. formalize-statements: accepted papers without frozen statements, or with results not frozen
+  #    yet (corrected statements: 5b).
   for p in $defs $rest; do
-    paper_open_errata "$p" && continue
     needs_statements "$p" || continue
-    is_busy formalize-statements "$p" && continue
-    statements_ready "$p" || continue
-    pick formalize-statements "$p" "" "" && return 0
-  done
-  # 7. revise: disputed papers (an errata entry neither revised nor resolved).
-  for p in $(papers_on_main); do
-    paper_open_errata "$p" || continue
-    is_busy revise "$p" && continue
-    pick revise "$p" "" "The paper is disputed: write its next version." && return 0
-  done
-  # 7b. revise: dependency checks, for papers that depend on a library paper revised since they
-  #     cited it (an erratum propagates: AGENTS.md section 5.6).
-  local dc
-  dchecks=$(certify_py depchecks 2>/dev/null) || { log "certify.py depchecks failed: no dependency check in this pass"; dchecks=""; }
-  for p in $(printf '%s\n' "$dchecks" | cut -d' ' -f1 | sort -u); do
-    paper_open_errata "$p" && continue
-    is_busy revise "$p" && continue
-    dc=$(printf '%s\n' "$dchecks" | awk -v p="$p" '$1 == p { printf "%s ", $2 }')
-    pick revise "$p" "" "Dependency check: ${dc}changed since this paper cited them." && return 0
+    pick_statements "$p" && return 0
   done
   # 8. bibliographer when a paper waits for it (its source notes, or its attribution audit).
   if ! is_busy bibliographer "*"; then

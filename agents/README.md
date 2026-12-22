@@ -285,14 +285,15 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    reviews (`draft-judge` on a draft labelled `research` not judged since its last new result; `referee-scope`, then `referee-proofs`; `review-statements`; `review-pr`; then, for a
    Lean PR, the first rubric without a verdict on the head, `rubric-<name>`); every
    `INCOGNITA_ROTATION_EVERY` tasks a `garden` (only once a proof marker `catalogue/results/*.toml`
-   exists) or `bibliographer` task; `prove` (frozen statements still open and not superseded; the
-   papers with the most dependants first, then the oldest: `certify.py dependants`);
-   `formalize-statements` (accepted papers without locks, or with errata entries revised but not
-   resolved, or unresolved statement corrections; at most one statements PR open per roadmap; the
-   roadmap's `definitions` paper first, then a paper only once that paper and all its dependencies
-   have locks on `main`); `revise` of disputed papers (errata entries neither revised nor
-   resolved), then `revise` for dependency checks (`certify.py depchecks`: a dependency has a newer
-   version than the one cited); `bibliographer <P>` for a paper that waits for it (an external paper
+   exists) or `bibliographer` task; the corrections of accepted papers: `revise` of disputed papers
+   (errata entries neither revised nor resolved), `formalize-statements` for the corrected
+   statements (errata entries revised but not resolved, unresolved statement corrections), `revise`
+   for dependency checks (`certify.py depchecks`: a dependency has a newer version than the one
+   cited); `prove` (frozen statements still open and not superseded; the papers with the most
+   dependants first, then the oldest: `certify.py dependants`); `formalize-statements` (accepted
+   papers without locks, or with results not frozen yet); every `formalize-statements`: at most one
+   statements PR open per roadmap; the roadmap's `definitions` paper first, then a paper only once
+   that paper and all its dependencies have locks on `main`; `bibliographer <P>` for a paper that waits for it (an external paper
    without its source note, a verified internal paper without `catalogue/attribution/<P>.md`);
    `propose-roadmap <R>` for an approved roadmap whose KNOWN.md is
    reviewed and that has no free item (`certify.py items --free`, or a write-paper task whose draw,

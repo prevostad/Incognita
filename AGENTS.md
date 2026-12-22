@@ -219,15 +219,18 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    on, section 6.8);
 5. every 80 agent tasks (`INCOGNITA_ROTATION_EVERY`), one `garden` (once a proof marker exists) or
    `bibliographer` task, alternately (§8);
-6. `prove` for frozen statements still open (not superseded by a correction): first the papers
+6. corrections of accepted papers, before any new proof (owner, 2026-12-22: an erratum may change
+   statements that `prove` would still work on), in this order: `revise` for a disputed paper (an
+   errata entry neither revised nor resolved): a new version; `formalize-statements` for entries
+   waiting for corrected statements (an erratum revised in a new version, a statement correction;
+   §6.6), under the conditions of item 8; `revise` for a dependency check: a paper that depends on
+   a library paper revised since it cited it (§5.6);
+7. `prove` for frozen statements still open (not superseded by a correction): first the papers
    that the most library papers depend on, then the oldest (§5.6);
-7. `formalize-statements` for an accepted paper without frozen statements, or with entries waiting
-   for corrected statements (an erratum revised in a new version, a statement correction; §6.6):
-   at most one statements pull request open per roadmap, the roadmap's `definitions` paper first,
-   then a paper only once that paper and every paper it depends on have frozen statements;
-8. `revise` for a disputed paper (an errata entry neither revised nor resolved): a new version;
-   then `revise` for a dependency check: a paper that depends on a library paper revised since it
-   cited it (§5.6);
+8. `formalize-statements` for an accepted paper without frozen statements, or with results not
+   frozen yet: at most one statements pull request open per roadmap, the roadmap's `definitions`
+   paper first, then a paper only once that paper and every paper it depends on have frozen
+   statements;
 9. `bibliographer` on a paper that waits for it: an external paper without its source note, or a
    verified internal paper without its attribution audit;
 10. `propose-roadmap` for an approved roadmap (KNOWN.md reviewed) with no free item left (§4);

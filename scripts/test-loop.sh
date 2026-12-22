@@ -347,6 +347,29 @@ world "Reviewed by owner: 2026-11-14" P001-old definitions
 on_main Statements/P001/main_thm.lock "x"
 on_main papers/P001-old/statement-corrections.md "$(printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.main_thm\nResolved by Incognita.Statements.P001.main_thm_v2')"
 nopass "a resolved correction needs nothing" "== task: formalize-statements P001-old"
+# The corrections of accepted papers come before any new proof (owner, 2026-12-22; P009's erratum
+# waited behind `prove` for a whole night). In each world a frozen statement is still open.
+open_statement() {  # P001's main_thm is frozen and open
+  on_main Statements/P001/main_thm.lock "x"
+}
+audited() {  # the audit of main as it stands (its last commit): P001's main_thm is open
+  mkdir -p "$t/home/state/audit"
+  printf 'P001 main_thm open\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+}
+world "Reviewed by owner: 2026-11-14" P001-old definitions
+open_statement; audited
+pass "no correction waits: the open statement is proved" "== task: prove P001-old"
+on_main papers/P001-old/errata.md "$(printf '## E1 (d)\n- Node: thm:main')"; audited
+pass "a disputed paper with an open statement: revised before it is proved" "== task: revise P001-old"
+nopass "a disputed paper with an open statement: no proof first" "== task: prove P001-old"
+mkdir -p "$t/home/state/nights/$(date +%F)/attempts"
+printf '1 fail x\n2 fail x\n' > "$t/home/state/nights/$(date +%F)/attempts/revise_P001-old"
+pass "its revision failed twice tonight: the proofs go on" "== task: prove P001-old"
+rm -f "$t/home/state/nights/$(date +%F)/attempts/revise_P001-old"
+on_main papers/P001-old/errata.md "$(printf '## E1 (d)\n- Node: thm:main\nRevised in the version of d: x')"; audited
+pass "a revised erratum with an open statement: the corrected statement is frozen first" "== task: formalize-statements P001-old"
+on_main papers/P001-old/errata.md "$(printf '## E1 (d)\n- Node: thm:main\nRevised in the version of d: x\nResolved by the version of d: no frozen statement changes')"; audited
+pass "a resolved erratum: the proofs go on" "== task: prove P001-old"
 
 # A presentation revision of an accepted paper by the owner (branch owner/*, role revise, AGENTS.md
 # 5.6): refereed, revised and merged like a paper pull request; its paper is busy meanwhile.
@@ -561,6 +584,8 @@ on_main Statements/P001/a.lock x
 on_main Statements/P002/b.lock x
 pass "a dependency revised since it was cited: revise (dependency check)" "== task: revise P002-b"
 pass "task.md explains the dependency check" "Dependency check (AGENTS.md section 5.6)"
+mkdir -p "$t/home/state/audit"; printf 'P001 a open\nP002 b open\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+pass "a dependency check comes before the open statements (owner, 2026-12-22)" "== task: revise P002-b"
 world "Reviewed by owner: 2026-11-14"
 on_main papers/P001-a/META.toml "$(meta 1 '["P002v1:thm:main"]')"
 on_main papers/P002-b/META.toml "$(meta 1 '[]')"
