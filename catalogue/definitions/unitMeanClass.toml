@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitMeanClass"
+module = "Incognita.TransferBandits.UnitDrift"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:distances"
+meaning = "The test function of the mean gap: {x -> x}, so that d(P, Q) = |m(P) - m(Q)|."
+conventions = "The identity of R."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:distances]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.unitIpm_unitMeanClass"]
+exclusion = []
+non_vacuity = []

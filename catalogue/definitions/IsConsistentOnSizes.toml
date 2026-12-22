@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsConsistentOnSizes"
+module = "Incognita.TransferBandits.UnitDrift"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:class"
+meaning = "The consistency class Cons(N') on a set I of pairs, for one sequence N' of deterministic source sizes: E[N_k(T)] = o(T^c) for every pair of I, every arm k with mu_k < mu_star and every c > 0."
+conventions = "Expectation under gameMeasure of P003 with the constant size rule constSize (N' T); rounds from 0; mu_star is bestMean."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:class]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.isLawConsistent_iff_isConsistentOnSizes", "Incognita.TransferBandits.isConsistentAgainst_iff_isConsistentOnSizes", "Incognita.TransferBandits.IsConsistentOn.isConsistentOnSizes"]
+exclusion = []
+non_vacuity = []

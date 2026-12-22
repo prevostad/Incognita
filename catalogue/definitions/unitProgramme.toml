@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitProgramme"
+module = "Incognita.TransferBandits.UnitDrift"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:constant"
+meaning = "The programme J_a(x, c) = inf over the alternative pairs of x KL(nu_a, Q) + c KL(nu'_a, Q')."
+conventions = "In ENNReal, KL is Mathlib's klDiv, x and c enter through ENNReal.ofReal, inf of the empty set is infinity, 0 * infinity = 0."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:constant]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.unitProgramme_zero_zero"]
+exclusion = ["Incognita.TransferBandits.unitProgramme_eq_top_of_one_lt"]
+non_vacuity = []
