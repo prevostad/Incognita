@@ -444,6 +444,10 @@ public import Incognita.P012.Boundary
 public import Incognita.P012.BoundaryRegret
 public import Incognita.P012.Checks
 public import Incognita.P012.Chernoff
+public import Incognita.P012.FEML.Level
+public import Incognita.P012.FEML.Likelihood
+public import Incognita.P012.FEML.Run
+public import Incognita.P012.FEML.Upper
 public import Incognita.P012.Lower
 public import Incognita.P012.TwoAhead
 public import Incognita.P012.TwoLevel

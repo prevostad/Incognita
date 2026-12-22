@@ -38,20 +38,20 @@ the first claim of (i)) and `thm:twolevel`. The third one adds the learner `FEML
 | lem:chernoff | frozen | Incognita.Statements.P012.structuredConstant_le_allocationCost | (iv), the bound; proved by `Incognita.P012.structuredConstant_le_allocationCost` |
 | thm:main | frozen | Incognita.Statements.P012.regret_lower_finite | (i); proved by `Incognita.P012.regret_lower_finite` (`Incognita/P012/Lower.lean`) |
 | thm:main | frozen | Incognita.Statements.P012.structuredConstant_le_allocationCost | (iii), first claim $C\le c_w<\infty$; proved by `Incognita.P012.structuredConstant_le_allocationCost` |
-| thm:main | frozen | Incognita.Statements.P012.feml_infoModel_zero | (ii), "deterministic, in $\mathcal M_0$, does not depend on $x$" |
-| thm:main | frozen | Incognita.Statements.P012.feml_isConsistent | (ii), consistency |
-| thm:main | frozen | Incognita.Statements.P012.feml_limsup_regret | (ii), the regret |
-| thm:main | frozen | Incognita.Statements.P012.feml_limsup_lt_sq | (iii), second claim (the factor $x^2$ fails) |
+| thm:main | frozen | Incognita.Statements.P012.feml_infoModel_zero | (ii), "deterministic, in $\mathcal M_0$, does not depend on $x$"; proved by `Incognita.P012.feml_infoModel_zero` (`Incognita/P012/FEML/Run.lean`) |
+| thm:main | frozen | Incognita.Statements.P012.feml_isConsistent | (ii), consistency; proved by `Incognita.P012.feml_isConsistent` |
+| thm:main | frozen | Incognita.Statements.P012.feml_limsup_regret | (ii), the regret; proved by `Incognita.P012.feml_limsup_regret` |
+| thm:main | frozen | Incognita.Statements.P012.feml_limsup_lt_sq | (iii), second claim (the factor $x^2$ fails); proved by `Incognita.P012.feml_limsup_lt_sq` |
 | prop:lower | frozen | Incognita.Statements.P012.one_batch_ahead | (i); proved by `Incognita.P012.one_batch_ahead` (`Incognita/P012/Lower.lean`), with the change of measure `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo`: Bretagnolle–Huber at the arm a⋆(λ) instead of the paper's binary relative entropy at a⋆(θ) |
 | prop:lower | frozen | Incognita.Statements.P012.regret_one_batch_ahead | (ii), first claim; proved by `Incognita.P012.regret_one_batch_ahead`, with `Incognita.P012.mul_structuredConstant_le` |
 | prop:lower | frozen | Incognita.Statements.P012.regret_lower_of_finite_confusing | (ii), second claim (ratio limit $x$); proved by `Incognita.P012.regret_lower_of_finite_confusing` |
 | def:mle | definition | Incognita.BatchedBandits.FEML.armDensity, Incognita.BatchedBandits.FEML.likelihood, Incognita.BatchedBandits.FEML.mle, Incognita.BatchedBandits.Grid.explorationLevel | new (`Incognita/BatchedBandits/FEML.lean`); modelling decisions 17 and 18 |
 | def:feml | definition | Incognita.BatchedBandits.feml, Incognita.BatchedBandits.FEML.next, Incognita.BatchedBandits.FEML.IsUnderexplored | new; batch 1 is P006's `roundRobinArm` |
-| thm:upper | frozen | Incognita.Statements.P012.feml_infoModel_zero | first claim (with `thm:main`(ii)) |
-| thm:upper | frozen | Incognita.Statements.P012.feml_count_le | (i) |
-| thm:upper | frozen | Incognita.Statements.P012.feml_isConsistent | (ii), consistency (with `thm:main`(ii)) |
-| thm:upper | frozen | Incognita.Statements.P012.feml_limsup_count | (ii), the counts |
-| thm:upper | frozen | Incognita.Statements.P012.feml_limsup_regret | (ii), the regret (with `thm:main`(ii)) |
+| thm:upper | frozen | Incognita.Statements.P012.feml_infoModel_zero | first claim (with `thm:main`(ii)); proved by `Incognita.P012.feml_infoModel_zero` (`Incognita/P012/FEML/Run.lean`) |
+| thm:upper | frozen | Incognita.Statements.P012.feml_count_le | (i); proved by `Incognita.P012.feml_count_le` (`Incognita/P012/FEML/Upper.lean`) |
+| thm:upper | frozen | Incognita.Statements.P012.feml_isConsistent | (ii), consistency (with `thm:main`(ii)); proved by `Incognita.P012.feml_isConsistent` |
+| thm:upper | frozen | Incognita.Statements.P012.feml_limsup_count | (ii), the counts; proved by `Incognita.P012.feml_limsup_count` |
+| thm:upper | frozen | Incognita.Statements.P012.feml_limsup_regret | (ii), the regret (with `thm:main`(ii)); proved by `Incognita.P012.feml_limsup_regret` |
 | def:two | definition | Incognita.BatchedBandits.twoArmInstance | new; $\Theta_p$ = `{twoArmInstance 0, twoArmInstance p}`, $k_p$ = `Real.log (1 / (1 - p))` inline |
 | cor:two | corollary | (not yet frozen) | |
 | cor:contrast | corollary | (not yet frozen) | |
@@ -83,13 +83,13 @@ the first claim of (i)) and `thm:twolevel`. The third one adds the learner `FEML
 | cor:twofull | corollary | (not yet frozen) | |
 | cite:GMS19-Lemma1, cite:GMS19-kl, cite:CMP17-thm1, cite:CP14-thm41, cite:MCP14-thm1, cite:INC-P000-thm:lower, cite:INC-P000-thm:main, cite:INC-P000-lem:hoeffding | cited | (not frozen) | cited results are not frozen; the P000 nodes are P000's frozen statements |
 | lem:censored | lemma | (not yet frozen) | the divergence of the first $r$ rounds is `Incognita.P012.klDiv_map_hist_eq_sum` (`Incognita/P012/Lower.lean`), without the actions of batch $\ell+1$, which `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo` accounts for |
-| lem:decomp | frozen | Incognita.Statements.P012.feml_count_decomposition | pathwise (modelling decision 19) |
-| lem:level | frozen | Incognita.Statements.P012.explorationLevel_t_eq | first claim |
-| lem:level | frozen | Incognita.Statements.P012.explorationLevel_limsup_le | second claim (ratio limit $x$) |
-| lem:tracking | frozen | Incognita.Statements.P012.feml_tracking | pathwise (modelling decision 19) |
-| lem:mle | frozen | Incognita.Statements.P012.likelihood_ratio_tail | |
-| lem:wrong | frozen | Incognita.Statements.P012.feml_wrong_decision | |
-| lem:sum | frozen | Incognita.Statements.P012.summable_wrong_batches | |
+| lem:decomp | frozen | Incognita.Statements.P012.feml_count_decomposition | pathwise (modelling decision 19); proved by `Incognita.P012.feml_count_decomposition` (`Incognita/P012/FEML/Run.lean`), by induction on the rounds |
+| lem:level | frozen | Incognita.Statements.P012.explorationLevel_t_eq | first claim; proved by `Incognita.P012.explorationLevel_t_eq` (`Incognita/P012/FEML/Level.lean`) |
+| lem:level | frozen | Incognita.Statements.P012.explorationLevel_limsup_le | second claim (ratio limit $x$); proved by `Incognita.P012.explorationLevel_limsup_le`, from the limit `Incognita.P012.tendsto_explorationLevel_div` |
+| lem:tracking | frozen | Incognita.Statements.P012.feml_tracking | pathwise (modelling decision 19); proved by `Incognita.P012.feml_tracking` (`Incognita/P012/FEML/Run.lean`); Step 4 is `Incognita.P012.explorationLevel_succ_le`; Steps 3 and 5 are one induction on the total deficit minus its rounding |
+| lem:mle | frozen | Incognita.Statements.P012.likelihood_ratio_tail | proved by `Incognita.P012.likelihood_ratio_tail` (`Incognita/P012/FEML/Likelihood.lean`), with `Incognita.P000.lintegral_prod_map_hist_le_one` |
+| lem:wrong | frozen | Incognita.Statements.P012.feml_wrong_decision | proved by `Incognita.P012.feml_wrong_decision` (`Incognita/P012/FEML/Upper.lean`) |
+| lem:sum | frozen | Incognita.Statements.P012.summable_wrong_batches | proved by `Incognita.P012.summable_wrong_batches` (`Incognita/P012/FEML/Level.lean`), with P000's `Grid.sum_mul_rpow_le` |
 | def:tilted | definition | (next statements pull requests) | |
 | lem:tilted | lemma | (not yet frozen) | |
 | lem:stackQ | lemma | (not yet frozen) | |
