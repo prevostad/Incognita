@@ -1825,6 +1825,11 @@ def axis_ticks(top):
     return [step * k for k in range(-(-max(top, 1) // step) + 1)]
 
 
+def tick_label(v, top):
+    """In thousands on an axis that reaches 10,000 (its ticks are then multiples of 1,000: axis_ticks)."""
+    return "%dk" % (v // 1000) if top >= 10000 and v else "{:,}".format(v)
+
+
 def svg_project_size(series):
     """Lines over time: Lean, LaTeX, infrastructure (its parts stacked). Three plots side by side, each with
     its own scale, over the same dates (a day without a commit keeps its place on the axis)."""
@@ -1866,7 +1871,7 @@ def svg_project_size(series):
                 text(x + 13, 43, "{:,}".format(series[-1][k]))
         for v in ticks:
             out.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="var(--line)"/>' % (x0 + L, py(v), x0 + L + pw, py(v)))
-            text(x0 + L - 6, py(v) + 3, "{:,}".format(v), anchor="end")
+            text(x0 + L - 6, py(v) + 3, tick_label(v, ticks[-1]), anchor="end")
         base = [0] * len(series)
         for k, _, col in parts:
             upper = [b + r[k] for b, r in zip(base, series)]
@@ -1888,6 +1893,37 @@ def svg_project_size(series):
                        % (a, T, max(b - a, 1), ph, html.escape("\n".join(tip))))
     out.append("</svg></div>")
     return "".join(out)
+
+
+def html_size(size):
+    """The section "Size of the project"."""
+    if not size or not size["series"]:
+        return ""
+    e, out = html.escape, []
+    z = size["series"][-1]
+    out.append('<section><h2 id="size">Size of the project</h2>'
+               "<p>Lines on <code>main</code> (comments and blank lines included), at the end of each day with a "
+               "commit. The infrastructure is what runs "
+               "the loop: the scripts and workflows, their tests, and the rules and role files the agents follow "
+               "(not counted: roadmaps, literature, catalogue, and the copy of Tau Ceti's rubrics). Each plot has its "
+               "own scale. Today: one line of infrastructure for %s lines of Lean and LaTeX, and %s lines of tests "
+               "for 100 lines of scripts.</p>"
+               % ("%.1f" % ((z["lean"] + z["latex"]) / z["infrastructure"]) if z["infrastructure"] else "–",
+                  round(100 * z["tests"] / z["scripts"]) if z["scripts"] else "–"))
+    out.append(svg_project_size(size["series"]))
+    out.append("<p>Size alone does not tell whether the infrastructure is well built; long files and long "
+               "functions are where it gets hard to change.</p>")
+    out.append(table(["Longest functions of the scripts", "File", "Lines"],
+                     [["<code>%s</code>" % e(x["name"]), e(x["file"]), fmt(x["lines"])]
+                      for x in size["longest_functions"]], num=(2,)))
+    z_det = [table(["Longest files of the infrastructure", "Lines"],
+                   [[e(x["file"]), fmt(x["lines"])] for x in size["longest_files"]], num=(1,)),
+             table(["Day", "Lean", "LaTeX", "Infrastructure"] + [n for _, n in INFRA_PARTS],
+                   [[e(r["day"]), fmt(r["lean"]), fmt(r["latex"]), fmt(r["infrastructure"])]
+                    + [fmt(r[k]) for k, _ in INFRA_PARTS] for r in size["series"]], num=range(1, 7))]
+    out.append(fold("Longest files, and lines per day", "".join(z_det)))
+    out.append("</section>")
+    return "\n".join(out)
 
 
 def html_fragment(d):
@@ -2188,30 +2224,7 @@ def html_fragment(d):
                           for k, v in ru["papers"].items()]))
         out.append("</section>")
 
-    size = d.get("size")
-    if size and size["series"]:
-        z = size["series"][-1]
-        out.append('<section><h2 id="size">Size of the project</h2>'
-                   "<p>Lines on <code>main</code>, at the end of each day with a commit. The infrastructure is what runs "
-                   "the loop: the scripts and workflows, their tests, and the rules and role files the agents follow "
-                   "(not counted: roadmaps, literature, catalogue, and the copy of Tau Ceti's rubrics). Each plot has its "
-                   "own scale. Today: one line of infrastructure for %s lines of Lean and LaTeX, and %s lines of tests "
-                   "for 100 lines of scripts.</p>"
-                   % ("%.1f" % ((z["lean"] + z["latex"]) / z["infrastructure"]) if z["infrastructure"] else "–",
-                      round(100 * z["tests"] / z["scripts"]) if z["scripts"] else "–"))
-        out.append(svg_project_size(size["series"]))
-        out.append("<p>Size alone does not tell whether the infrastructure is well built; long files and long "
-                   "functions are where it gets hard to change.</p>")
-        out.append(table(["Longest functions of the scripts", "File", "Lines"],
-                         [["<code>%s</code>" % e(x["name"]), e(x["file"]), fmt(x["lines"])]
-                          for x in size["longest_functions"]], num=(2,)))
-        z_det = [table(["Longest files of the infrastructure", "Lines"],
-                       [[e(x["file"]), fmt(x["lines"])] for x in size["longest_files"]], num=(1,)),
-                 table(["Day", "Lean", "LaTeX", "Infrastructure"] + [n for _, n in INFRA_PARTS],
-                       [[e(r["day"]), fmt(r["lean"]), fmt(r["latex"]), fmt(r["infrastructure"])]
-                        + [fmt(r[k]) for k, _ in INFRA_PARTS] for r in size["series"]], num=range(1, 7))]
-        out.append(fold("Longest files, and lines per day", "".join(z_det)))
-        out.append("</section>")
+    out.append(html_size(d.get("size")))
 
     if lean and lean["series"]:
         last_l = lean["series"][-1]

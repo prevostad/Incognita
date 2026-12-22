@@ -491,6 +491,10 @@ with tempfile.TemporaryDirectory() as t:
        == [("f", 4), ("m", 2)] and S.function_lengths("a.py", "def (") == [])
     ok("size: round ticks that cover the maximum",
        S.axis_ticks(185379) == [0, 50000, 100000, 150000, 200000] and S.axis_ticks(0) == [0, 1] and S.axis_ticks(4) == [0, 1, 2, 3, 4])
+    ok("size: tick labels, in thousands from 10,000 on",
+       [S.tick_label(v, 200000) for v in (0, 50000, 200000)] == ["0", "50k", "200k"]
+       and [S.tick_label(v, 8000) for v in (0, 2000, 8000)] == ["0", "2,000", "8,000"]
+       and all(v % 1000 == 0 for m in range(10000, 300000, 777) for v in S.axis_ticks(m) if S.axis_ticks(m)[-1] >= 10000))
     ef = d["efficiency"]
     ok("efficiency: open to merge by kind of pull request",
        ef["open_to_merge_hours"]["paper"]["median"] == 48.0 and ef["open_to_merge_hours"]["statements"]["median"] == 48.0
