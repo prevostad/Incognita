@@ -143,6 +143,8 @@ public import Incognita.P001.BridgeBatched
 public import Incognita.P001.ClockFrozen
 public import Incognita.P001.ClockGrid
 public import Incognita.P001.ClockRestart
+public import Incognita.P001.CoreBound
+public import Incognita.P001.CoreLaw
 public import Incognita.P001.CoreRun
 public import Incognita.P001.DenseBatched
 public import Incognita.P001.DenseLusin
@@ -176,6 +178,8 @@ public import Incognita.P001.RiskContinuous
 public import Incognita.P001.RiskSemicontinuous
 public import Incognita.P001.ScreenCost
 public import Incognita.P001.ScreenDeviation
+public import Incognita.P001.ScreenLaw
+public import Incognita.P001.ScreenRun
 public import Incognita.P001.ScreenSurvivors
 public import Incognita.P001.SimulatedDecisions
 public import Incognita.P001.SimulatedPolicy
