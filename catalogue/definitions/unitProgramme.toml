@@ -11,4 +11,4 @@ source = "roadmap TransferBandits, direction C1; [INC-P013, def:constant]"
 witness = []
 known_cases = ["Incognita.TransferBandits.unitProgramme_zero_zero", "Incognita.TransferBandits.unitProgramme_le_programme", "Incognita.TransferBandits.unitProgramme_zero_right"]
 exclusion = ["Incognita.TransferBandits.unitProgramme_eq_top_of_one_lt"]
-non_vacuity = []
+non_vacuity = ["Incognita.P013.programme_lsc_satisfiable", "Incognita.P013.programme_shape_satisfiable", "Incognita.P013.programme_growth_satisfiable", "Incognita.P013.programme_order_satisfiable", "Incognita.P013.programme_limit_satisfiable"]

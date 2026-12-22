@@ -1,0 +1,14 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P013.grid_strict_loss
+sha256 27b509bcafe294519c58d402ce61f40af9872adc7eb8651a0b322f965aa53c7e
+constant def Incognita.TransferBandits.lawVec
+constant def Incognita.TransferBandits.probVecs
+constant def Incognita.TransferBandits.roundLaw
+constant def Incognita.TransferBandits.roundPoint
+constant def Incognita.TransferBandits.unitGrid
+constant def Incognita.TransferBandits.unitGridKs
+constant def Incognita.TransferBandits.vecKL
+constant def Incognita.TransferBandits.vecKs
+constant def Incognita.TransferBandits.vecMean
+constant theorem Incognita.Statements.P013.grid_strict_loss

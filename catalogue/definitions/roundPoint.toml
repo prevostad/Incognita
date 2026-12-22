@@ -11,4 +11,4 @@ source = "roadmap TransferBandits, direction C1; [INC-P013, def:rounding]"
 witness = []
 known_cases = ["Incognita.TransferBandits.roundPoint_zero", "Incognita.TransferBandits.roundPoint_mem_unitGrid", "Incognita.TransferBandits.ofReal_roundPoint_eq_stochasticRound"]
 exclusion = ["Incognita.TransferBandits.roundPoint_one_half"]
-non_vacuity = []
+non_vacuity = ["Incognita.P013.hat_functions_satisfiable", "Incognita.P013.rounding_satisfiable", "Incognita.P013.unrounding_satisfiable"]

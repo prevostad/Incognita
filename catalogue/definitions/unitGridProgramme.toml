@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitGridProgramme"
+module = "Incognita.TransferBandits.UnitGridConstant"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:constant-M"
+meaning = "The programme on the grid J^(M)_a(x, c) = inf of x KL(nu_a rho_M, q) + c KL(nu'_a rho_M, q') over the pairs of laws on S_M with m(q) >= mu* and d(q, q') <= L_a."
+conventions = "The programme of [INC-P002] on S_M at the vectors of the rounded laws, for the restrictions to S_M of the test functions; values in ENNReal; meaningful for M >= 1."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:constant-M]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.unitGridProgramme_eq_iInf"]
+exclusion = []
+non_vacuity = ["Incognita.P013.programme_order_satisfiable", "Incognita.P013.programme_limit_satisfiable"]

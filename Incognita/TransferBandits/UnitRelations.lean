@@ -10,7 +10,7 @@ public import Incognita.TransferBandits.LawDriftChecks
 public import Incognita.TransferBandits.LawDriftMeasure
 public import Incognita.TransferBandits.SourceClasses
 public import Incognita.TransferBandits.UnitDriftChecks
-public import Incognita.TransferBandits.UnitRounding
+public import Incognita.TransferBandits.UnitGridConstant
 public import LMLExplore.EValues.MultipleTesting.Rounding.Scheme
 public import LMLExplore.MeasureTheory.Measure.TotalVariation.Basic
 public import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
@@ -35,6 +35,9 @@ dependencies.
   constant `D_a(c)` at least that of [INC-P002].
 * `unitProgramme_zero_right`: `J_a(x, 0) = x 𝒦_inf(ν_a, μ⋆)` for `x > 0`, with LMLExplore's
   `kInfUpper` for `𝒦_inf`.
+* `roundLaw_compl_unitGrid` (`P ρ_M` is carried by `S_M`), `unitGridProgramme_eq_iInf` and
+  `unitGridKs_eq_iInf`: the grid programme and the grid divergence, defined with the objects of
+  [INC-P002] on `S_M`, are the infima of [INC-P013, def:constant-M] over laws carried by `S_M`.
 * `ofReal_roundPoint_eq_stochasticRound`: `r_M(x, w)` is LMLExplore's `stochasticRound` between the
   two neighbours of `x` on the grid, except at `w = M x - j`, where one uses `<` and the other `≤`.
 -/
@@ -289,6 +292,68 @@ lemma unitProgramme_zero_right (𝓕 : Set (ℝ → ℝ)) {l x : ℝ} (hl : 0 �
   · exact iInf₂_le p.1 ⟨hp.1, hp.2.2.1⟩
 
 end Programme
+
+/-! ### The constants on the grid -/
+
+section Grid
+
+variable (M : ℕ) (P P' : Measure ℝ)
+
+/-- The rounded law `P ρ_M` is carried by the grid `S_M`. -/
+lemma roundLaw_compl_unitGrid : roundLaw M P (↑(unitGrid M) : Set ℝ)ᶜ = 0 := by
+  rw [roundLaw, Measure.map_apply (measurable_roundPoint M) (unitGrid M).measurableSet.compl]
+  convert measure_empty (μ := P.prod (volume.restrict (Set.Icc (0 : ℝ) 1)))
+  exact Set.eq_empty_of_forall_notMem fun p hp ↦ hp (roundPoint_mem_unitGrid M p.1 p.2)
+
+/-- The points of the grid `S_M` are in `[0, 1]`. -/
+lemma mem_Icc_of_mem_unitGrid {y : ℝ} (hy : y ∈ unitGrid M) : y ∈ Set.Icc (0 : ℝ) 1 := by
+  obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hy
+  have hi' : (i : ℝ) ≤ M := Nat.cast_le.2 (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))
+  exact ⟨by positivity, div_le_one_of_le₀ hi' (Nat.cast_nonneg M)⟩
+
+variable [IsProbabilityMeasure P] [IsProbabilityMeasure P']
+
+/-- Known case: `J^(M)_a(x, c)` as written in [INC-P013, def:constant-M], an infimum over the
+alternative pairs of laws on `[0, 1]` that are carried by `S_M`. -/
+lemma unitGridProgramme_eq_iInf (𝓕 : Set (ℝ → ℝ)) (l μ x c : ℝ) :
+    unitGridProgramme M 𝓕 l P P' μ x c =
+      ⨅ p ∈ {p ∈ unitAltPairs 𝓕 l μ | (p.1 : Measure ℝ) (↑(unitGrid M) : Set ℝ)ᶜ = 0 ∧
+        (p.2 : Measure ℝ) (↑(unitGrid M) : Set ℝ)ᶜ = 0},
+        ENNReal.ofReal x * klDiv (roundLaw M P) p.1 +
+          ENNReal.ofReal c * klDiv (roundLaw M P') p.2 := by
+  have := isProbabilityMeasure_roundLaw M P
+  have := isProbabilityMeasure_roundLaw M P'
+  have hcost (Q Q' : ProbabilityMeasure ℝ) := congrArg₂ (· + ·)
+    (congrArg (ENNReal.ofReal x * ·) (klDiv_eq_vecKL (Q := Q) (roundLaw_compl_unitGrid M P)))
+    (congrArg (ENNReal.ofReal c * ·) (klDiv_eq_vecKL (Q := Q') (roundLaw_compl_unitGrid M P')))
+  refine le_antisymm (le_iInf₂ fun ⟨Q, Q'⟩ ⟨⟨_, _, hm, hd⟩, hQ, hQ'⟩ ↦ ?_)
+    (le_iInf₂ fun ⟨q, q'⟩ ⟨hq, hq', hm, hd⟩ ↦ ?_)
+  · refine (iInf₂_le (lawVec _ Q, lawVec _ Q') ⟨lawVec_mem_probVecs hQ, lawVec_mem_probVecs hQ',
+      ?_, ?_⟩).trans_eq (hcost Q Q').symm
+    · rwa [← integral_id_eq_vecMean hQ]
+    · rwa [← unitIpm_eq_ipm_lawVec hQ hQ']
+  · obtain ⟨Q, hQ, rfl⟩ := exists_probabilityMeasure_lawVec_eq hq
+    obtain ⟨Q', hQ', rfl⟩ := exists_probabilityMeasure_lawVec_eq hq'
+    have hS := fun y ↦ mem_Icc_of_mem_unitGrid M (y := y)
+    exact (iInf₂_le (Q, Q') ⟨⟨mem_unitIntervalLaws_of_compl_eq_zero hS hQ,
+      mem_unitIntervalLaws_of_compl_eq_zero hS hQ', by rwa [integral_id_eq_vecMean hQ],
+      by rwa [unitIpm_eq_ipm_lawVec hQ hQ']⟩, hQ, hQ'⟩).trans_eq (hcost Q Q')
+
+/-- Known case: `𝒦^(M)_a` as written in [INC-P013, def:constant-M], an infimum over the laws carried
+by `S_M` of mean at least `μ`. -/
+lemma unitGridKs_eq_iInf (μ : ℝ) :
+    unitGridKs M P μ =
+      ⨅ Q ∈ {Q : ProbabilityMeasure ℝ | (Q : Measure ℝ) (↑(unitGrid M) : Set ℝ)ᶜ = 0 ∧
+        μ ≤ (Q : Measure ℝ)[id]}, klDiv (roundLaw M P) Q := by
+  have := isProbabilityMeasure_roundLaw M P
+  refine le_antisymm (le_iInf₂ fun Q ⟨hQ, hm⟩ ↦ ?_) (le_iInf₂ fun q ⟨hq, hm⟩ ↦ ?_)
+  · rw [klDiv_eq_vecKL (roundLaw_compl_unitGrid M P)]
+    exact iInf₂_le (lawVec _ Q) ⟨lawVec_mem_probVecs hQ, by rwa [← integral_id_eq_vecMean hQ]⟩
+  · obtain ⟨Q, hQ, rfl⟩ := exists_probabilityMeasure_lawVec_eq hq
+    rw [← klDiv_eq_vecKL (roundLaw_compl_unitGrid M P)]
+    exact iInf₂_le Q ⟨hQ, by rwa [integral_id_eq_vecMean hQ]⟩
+
+end Grid
 
 /-! ### The rounding -/
 

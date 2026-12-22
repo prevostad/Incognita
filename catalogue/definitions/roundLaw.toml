@@ -9,6 +9,6 @@ source = "roadmap TransferBandits, direction C1; [INC-P013, def:rounding]"
 
 [checks]
 witness = ["Incognita.TransferBandits.isProbabilityMeasure_roundLaw"]
-known_cases = []
+known_cases = ["Incognita.TransferBandits.roundLaw_compl_unitGrid"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P013.hat_functions_satisfiable", "Incognita.P013.rounding_satisfiable", "Incognita.P013.unrounding_satisfiable", "Incognita.P013.programme_order_satisfiable", "Incognita.P013.programme_limit_satisfiable", "Incognita.P013.grid_constant_limit_satisfiable", "Incognita.P013.grid_strict_loss_satisfiable", "Incognita.P013.grid_rate_satisfiable"]
