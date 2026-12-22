@@ -131,6 +131,8 @@ public import Incognita.P001.ActTranslate
 public import Incognita.P001.Actions
 public import Incognita.P001.BatchedDense
 public import Incognita.P001.BoundsGaussian
+public import Incognita.P001.BoundsValue
+public import Incognita.P001.BoundsValueLower
 public import Incognita.P001.BridgeBatched
 public import Incognita.P001.ClockFrozen
 public import Incognita.P001.ClockGrid
@@ -439,6 +441,7 @@ public import Incognita.StochasticBandits.ScreenCore
 public import Incognita.StochasticBandits.ScreenCorePolicy
 public import Incognita.StochasticBandits.SecondOrderIndices
 public import Incognita.StochasticBandits.SemiBounded
+public import Incognita.StochasticBandits.SmallLossRegret
 public import Incognita.StochasticBandits.TwoArmData
 public import Incognita.StochasticBandits.TwoArmDataChecks
 public import Incognita.StochasticBandits.TwoArmGridTest
