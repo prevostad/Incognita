@@ -65,6 +65,7 @@ public import Incognita.ForLML.Probability.SubGaussianMaximal
 public import Incognita.ForLML.Probability.VilleIID
 public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForLML.SequentialLearning.AlgorithmMixture
+public import Incognita.ForMathlib.Analysis.Fourier.AddCircle
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
 public import Incognita.ForMathlib.MeasureTheory.Integral.ExpTail
 public import Incognita.ForMathlib.MeasureTheory.Integral.LintegralSq
@@ -84,6 +85,7 @@ public import Incognita.ForMathlib.Probability.Process.Stopping
 public import Incognita.ForMathlib.Probability.ProductMeasure
 public import Incognita.ForMathlib.Topology.Algebra.InfiniteSum.Tail
 public import Incognita.ForTauCeti.Probability.BrownianMotion.CameronMartin
+public import Incognita.ForTauCeti.Probability.BrownianMotion.Cosine
 public import Incognita.ForTauCeti.Probability.BrownianMotion.ExponentialPi
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Martingale
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Quartic
@@ -204,6 +206,8 @@ public import Incognita.P001.TwoArmBayesLattice
 public import Incognita.P001.TwoArmBoxPrior
 public import Incognita.P001.TwoArmCell
 public import Incognita.P001.TwoArmCertificate
+public import Incognita.P001.TwoArmFourier
+public import Incognita.P001.TwoArmKilled
 public import Incognita.P001.TwoArmLipschitz
 public import Incognita.P001.TwoArmLipschitzBatched
 public import Incognita.P001.TwoArmReduction
@@ -216,6 +220,7 @@ public import Incognita.P001.TwoArmRisk
 public import Incognita.P001.TwoArmScheme
 public import Incognita.P001.TwoArmSemiconcave
 public import Incognita.P001.TwoArmSeries
+public import Incognita.P001.TwoArmSeriesSum
 public import Incognita.P001.TwoArmTail
 public import Incognita.P001.UsualAugmentation
 public import Incognita.P001.ValuesAttained

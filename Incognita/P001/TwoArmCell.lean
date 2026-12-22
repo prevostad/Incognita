@@ -13,8 +13,8 @@ public import Incognita.P001.TwoArmSeries
 
 The proof of the frozen statement `Incognita.Statements.P001.twoArm_tc_cell` [INC-P001, Lemma
 `lem:K2-cell`] from the first three claims of `lem:K2-series` (the sums of the three series of
-`E[H ∧ S]`, `E_-` and `P_0`, frozen as `twoArm_tc_series`, not proved yet: Steps 1–3 of its proof
-need the eigenfunction expansion of the density of Brownian motion killed at `±b`).
+`E[H ∧ S]`, `E_-` and `P_0`, frozen as `twoArm_tc_series`). They are proved in
+`Incognita.P001.TwoArmSeriesSum`, with the frozen statement itself.
 
 * `tcRisk_le_tcRiskTrunc_add_tcRiskErr`: `r_TC(v) ≤ r_{TC,J}(v) + ε_J(v)`, from
   `r_TC(v) = 2v [2E[H ∧ S] + E_- + (1 - 4S) P_0]` and the remainders of the series
@@ -95,8 +95,8 @@ lemma le_max_add_of_lipschitz {r : ℝ → ℝ} {L v w A A' : ℝ}
   linarith
 
 /-- [INC-P001, Lemma `lem:K2-cell`], from the sums of the three series of `lem:K2-series` at
-every `v ≥ 0` (the first three claims of the frozen statement `twoArm_tc_series`, not proved
-yet). The conclusion is that of the frozen statement `Incognita.Statements.P001.twoArm_tc_cell`.
+every `v ≥ 0` (the first three claims of the frozen statement `twoArm_tc_series`). The
+conclusion is that of the frozen statement `Incognita.Statements.P001.twoArm_tc_cell`.
 The Lipschitz constant `2 + 16√S` on `[0, 4]` is `lem:K2-lip` (`twoArm_tc_lipschitz`). -/
 theorem twoArm_tc_cell_of_series
     {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : MeasureTheory.Measure Ω)
