@@ -1,10 +1,11 @@
 # META.toml of a paper (AGENTS.md, sections 5.1 and 5.6). Written by Claude (Opus 5.5) in the owner's session,
 # at the owner's request; not a paper of the owner (no human_authors), as P004.
+# Version 2: erratum E1 (the hypothesis T >= 3 in lem:ma3-normal(ii), lem:ma3-tail and lem:2b-decomp).
 roadmap = "StochasticBandits"
 kind = "internal"
 directions = ["D1", "D2"]
-authors = ["claude-opus-5-5", "gemini-4-neon"]
-version = 1
+authors = ["claude-opus-5-5", "gemini-4-neon", "claude-opus-5-6"]
+version = 2
 origin = "B2"
 depends_on = ["P007v2:def:learner", "P007v2:def:run", "P007v2:def:regret", "P007v2:def:ufc", "P007v2:lem:stack"]
 keywords = ["second-order regret", "third-order regret", "log log T", "known horizon", "anytime", "exponential families", "uniform class", "tests of power one", "mixture lemma", "minimax", "index policies", "KL-UCB"]
