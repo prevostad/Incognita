@@ -1,12 +1,13 @@
-# Dossier of P009-regret-beyond-log, version 1
+# Dossier of P009-regret-beyond-log, version 2
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the owner need and the
 reader does not. Written by Claude (Opus 5.5) in the owner's interactive session, at the owner's request, from
 research pistes run by agents of that session; not a paper of the owner (no `human_authors`), as P004.
 Every proof was checked by at least one independent AI agent before the paper was written, and the whole paper was
 refereed once by three agents on 2026-11-30 (scope, proofs of Appendices A–E, proofs of Appendices F–H and of the
-simulations; verdict `major`, answered in this version). None is formalised in Lean, and no human referee has read
-the proofs.
+simulations; verdict `major`, answered in version 1). The formalisation in Lean is in progress: most statements are
+frozen and part of the lemmas are proved (`blueprint.md`; the proof markers `catalogue/results/P009-*.toml`), but not
+the main theorems. No human referee has read the proofs.
 
 ## Roadmap correspondence
 
@@ -138,6 +139,12 @@ the proofs.
 - **$N=0$, forced pull, $T<K$.** Learners pull each arm once; the "$-1$" removes it; lower bounds hold for all learners.
   $T<K$ is treated in `thm:hk-upper`(i) (Step 0), `thm:price`(iii) (Step 2), and `thm:ma3`(ii) ($T_0\ge\max\{K,3\}$).
   The case $\tau=0$ in the mixture lemma is treated (convention $G_0:=0$).
+- **Horizons $T\le2$ (erratum E1, version 2).** \texttt{MA-3} is defined for $T\ge3$ only: at $T=1$, $\log\log T$ is
+  undefined; at $T=2$, $\log\log2\approx-0.367$, so $\log_+\log\log T$ and $\sqrt{2\log\log T}$ are undefined; at
+  $T=3$, $\log\log3\approx0.094>0$. The lemmas of Appendix `sec:pf-ma3` that contain $\ell_T$ now assume $T\ge3$. The
+  other levels need no change: `alg:klucb` is used for $T\ge3$ (`thm:hk-upper`(i)), \texttt{UCB-2L} for $\log T$
+  large, the anytime level has $\mathrm{lev}(1)=\mathrm{lev}(2):=\mathrm{lev}(3)$, `lem:2b-pn` and `lem:2b-pf` assume
+  $T\ge3$, and the level of `lem:3-unif` ($T\ge2$) contains $\log\log T$ but no logarithm or root of it.
 - **Ties.** Several optimal arms: the class bounds concern sub-optimal arms only; the lower-bound instances have a
   unique optimal arm; tie rules are arbitrary (independent of the stacks) in the upper bounds.
 - **Infinite divergences.** None: the parameter sets are in $\Theta^\circ$.
@@ -152,7 +159,9 @@ the proofs.
 
 1. **`lem:mixture`, proof of (ii), and the Gaussian constants of `thm:lower`(i), (iii).** Checked line by line by
    the proofs referee of 30/11 (constants $c'_{\rm E}(1)=4.0139\cdot10^{-9}$, $C_{\rm LB}=30.418$, $C_{\rm any}=30.968$
-   recomputed); the rounding of the paper is now $30.43$ and $30.98$. Still not formalised.
+   recomputed); the rounding of the paper is now $30.43$ and $30.98$. Since then `lem:mixture` is proved in Lean, its
+   Gaussian constants included (`mixture_lower`, `mixture_lower_localized`, `mixture_constants_gaussian`);
+   `thm:lower` is not formalised.
 2. **`lem:stack-U`** (new in this version): the disintegration of the run given $U=u$ (Ionescu-Tulcea with a
    parameter) is written in three steps; it should be the first node formalised, with P007's `lem:stack`.
 3. **`thm:ma3` and `lem:blocks`.** $C_{\rm HK}\le51.1$ is a floating-point evaluation without interval arithmetic
@@ -230,7 +239,24 @@ non-asymptotic, moving-window form of Pollak's principle; the thresholds are ast
 
 ## Changes
 
-Version 1, before submission.
+### Version 2 (2026-12-22, revise, claude-opus-5-6, erratum E1)
+
+A missing hypothesis: the horizon $T\ge3$ in the lemmas on \texttt{MA-3}. Conclusions and constants are unchanged, and
+no label is added or removed. Node by node:
+- `lem:ma3-normal`: (ii) now begins "Let $T\ge3$"; (i), which has no horizon, is unchanged. Proof of (ii): the setting
+  says $T\ge3$, and Step "the second term" says that $z_0=\sqrt{2\log\log T}$ is positive for this reason (item (i)
+  needs $z_0\ge0$).
+- `lem:ma3-tail`: "Let $T\ge3$, $x>0$ and $z>0$". Proof of (ii): $T\ge3$ is the hypothesis of `lem:blocks`.
+- `lem:2b-decomp`: $T\ge\max\{3,K\}$ instead of $T\ge K$. Proof unchanged.
+- `thm:ma3`: statement unchanged ((i) has $T\ge3$, (ii) $T\ge T_0$). Proof of (ii), Step 1: "valid since
+  $T\ge T_0\ge\max\{3,K\}$" (it said $T\ge T_0\ge K$; the choice $T_0\ge\max\{K,3\}$ was already in its setting).
+- Not nodes: the setting of Appendix `sec:pf-ma3` states $T\ge3$ and why; in Section `sec:ma3` the plateau $\ell_T$ and
+  Algorithm `alg:ma3` are for $T\ge3$; the author footnote and the date name version 2.
+- To re-check: the three lemmas, and `thm:ma3`, the only result that uses them (`lem:2b-gauss`, also in this appendix
+  and used elsewhere, is unchanged and keeps its own range $T\ge1$).
+- This dossier: the state of the formalisation (introduction, weak point 1) and the sanity check on $T\le2$.
+
+### Version 1, before submission
 
 2026-11-30 (morning), presentation revision at the owner's request; no statement or proof changed in substance, no
 label removed: main statements on $\mathbb E[N_a(T)]$; abbreviations $L$, $\ell_2$, $\ell_3$, $\Lambda$, $Z$, $B$, $y_n$
