@@ -194,6 +194,8 @@ public import Incognita.P001.TransferRegret
 public import Incognita.P001.TransferStack
 public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmBatched
+public import Incognita.P001.TwoArmBayesChange
+public import Incognita.P001.TwoArmBayesLattice
 public import Incognita.P001.TwoArmBoxPrior
 public import Incognita.P001.TwoArmCell
 public import Incognita.P001.TwoArmCertificate
