@@ -12,7 +12,10 @@ The second one adds the statements that need no new definition: Lemmas `lem:cher
 `lem:twolevel`(i)–(iii), Proposition `prop:lower`, Theorems `thm:main`(i), `thm:boundary` (except
 the first claim of (i)) and `thm:twolevel`. The third one adds the learner `FEML` (Definitions
 `def:mle` and `def:feml`), Theorem `thm:upper`, the rest of `thm:main` and the lemmas of their proof
-(`lem:decomp`, `lem:level`, `lem:tracking`, `lem:mle`, `lem:wrong`, `lem:sum`).
+(`lem:decomp`, `lem:level`, `lem:tracking`, `lem:mle`, `lem:wrong`, `lem:sum`). The fourth one adds
+what needs no new definition on the two-instance class `Θ_p`, on the Bernoulli class `Θ_B` and at the
+boundary: Corollaries `cor:two`, `cor:contrast` and `cor:bernoulli`, the first claim of
+`thm:boundary`(i), and Lemmas `lem:twolevel`(iv), `lem:twoahead` and `lem:kinf-ber`.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -53,13 +56,20 @@ the first claim of (i)) and `thm:twolevel`. The third one adds the learner `FEML
 | thm:upper | frozen | Incognita.Statements.P012.feml_limsup_count | (ii), the counts; proved by `Incognita.P012.feml_limsup_count` |
 | thm:upper | frozen | Incognita.Statements.P012.feml_limsup_regret | (ii), the regret (with `thm:main`(ii)); proved by `Incognita.P012.feml_limsup_regret` |
 | def:two | definition | Incognita.BatchedBandits.twoArmInstance | new; $\Theta_p$ = `{twoArmInstance 0, twoArmInstance p}`, $k_p$ = `Real.log (1 / (1 - p))` inline |
-| cor:two | corollary | (not yet frozen) | |
-| cor:contrast | corollary | (not yet frozen) | |
-| thm:boundary | theorem | (not yet frozen) | (i), first claim: next statements pull request (its witness needs a class with an alternative at the boundary) |
+| cor:two | frozen | Incognita.Statements.P012.twoInstance_constants | the class, $C(\theta^\circ)$, $C(\theta^p)$, $w^p$ and its cost |
+| cor:two | frozen | Incognita.Statements.P012.twoInstance_regret_lower | (i) |
+| cor:two | frozen | Incognita.Statements.P012.twoInstance_feml | (ii) |
+| cor:two | frozen | Incognita.Statements.P012.twoInstance_feml_lt_sq | (iii) |
+| cor:contrast | frozen | Incognita.Statements.P012.contrast_count_lower | first claim (consistency on $\mathcal P$) |
+| cor:contrast | frozen | Incognita.Statements.P012.contrast_feml_count | second claim (`FEML`) |
+| thm:boundary | frozen | Incognita.Statements.P012.boundary_alternative_liminf | (i), first claim |
 | thm:boundary | frozen | Incognita.Statements.P012.regret_liminf_boundary | (i), second claim; proved by `Incognita.P012.regret_liminf_boundary` (`Incognita/P012/BoundaryRegret.lean`), from `thm:twolevel`(i) and $x^2C_\partial(\theta)\le C_x(\theta)$ (`Incognita.P012.mul_boundaryConstant_le_twoLevelConstant`) |
 | thm:boundary | frozen | Incognita.Statements.P012.regret_limsup_boundary | (ii); proved by `Incognita.P012.regret_limsup_boundary`, from `thm:twolevel`(ii) in the same way |
 | def:bernoulli | definition | Incognita.BatchedBandits.bernoulliClass, Incognita.BatchedBandits.meanVec | new |
-| cor:bernoulli | corollary | (not yet frozen) | |
+| cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_constants | the class $\Theta_{\mathrm B}$ and $C_\partial=C=\sum_{b\ne a}\Delta_b/\mathrm{kl}(m_b,m^\star)$ |
+| cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_regret_lower | (i) |
+| cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_regret_lower_one | (ii) |
+| cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_hy | (iii) |
 | def:regular | definition | Incognita.BatchedBandits.IsRegularIn | new |
 | def:bsp | definition | (next statements pull request) | |
 | thm:struct-upper | theorem | (not yet frozen) | |
@@ -73,7 +83,7 @@ the first claim of (i)) and `thm:twolevel`. The third one adds the learner `FEML
 | lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_bounds | (i); proved by `Incognita.P012.twoLevelConstant_bounds` (`Incognita/P012/TwoLevel.lean`), with `Incognita.P012.le_sum_mul_klDiv_of_mem_boundaryAlternatives` (from the confusing instances to the boundary) and `Incognita.P007.gravesLai_reduction` (finite weights) |
 | lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_empty | (ii); proved by `Incognita.P012.twoLevelConstant_eq_of_boundary_empty` |
 | lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_eq | (iii); proved by `Incognita.P012.twoLevelConstant_eq_of_boundary_eq` |
-| lem:twolevel | lemma | (not yet frozen) | (iv): next statements pull request (its witness needs a class with an alternative at the boundary) |
+| lem:twolevel | frozen | Incognita.Statements.P012.boundaryConstant_pos | (iv) |
 | thm:twolevel | frozen | Incognita.Statements.P012.regret_liminf_twoLevel | (i); proved by `Incognita.P012.regret_liminf_twoLevel` (`Incognita/P012/BoundaryRegret.lean`): the constraints of a limit of the normalised counts are `Incognita.P012.le_sum_mul_of_tendsto`; the case $x=1$ is not apart, since `Incognita.P012.two_batches_ahead` holds for every grid |
 | thm:twolevel | frozen | Incognita.Statements.P012.regret_limsup_twoLevel | (ii); proved by `Incognita.P012.regret_limsup_twoLevel`, with `Incognita.BatchedBandits.frequently_lt_regret_div_log_t_of_not_isBigO` (counts that are not logarithmic) |
 | def:cp | definition | Incognita.BatchedBandits.allLawsConstant | new |
@@ -94,8 +104,9 @@ the first claim of (i)) and `thm:twolevel`. The third one adds the learner `FEML
 | lem:tilted | lemma | (not yet frozen) | |
 | lem:stackQ | lemma | (not yet frozen) | |
 | lem:typical | lemma | (not yet frozen) | |
-| lem:twoahead | lemma | (not yet frozen) | proved, at the index $\ell+1$ and without a ratio limit $x>1$, by `Incognita.P012.two_batches_ahead` (`Incognita/P012/TwoAhead.lean`), without the tilted measure of `def:tilted` nor `lem:tilted`, `lem:stackQ`, `lem:typical`: the instances $\lambda^\pm$ of `def:boundary`(b) have a common minorant $\kappa$, $\lambda^\pm_b\ge(1-\eta)\kappa_b$ with $\mathrm{KL}(\theta_b,\kappa_b)\le\mathrm{KL}(\theta_b,\lambda^0_b)+\eta$ (`Incognita.P012.exists_minorant_of_mem_boundaryAlternatives`, from `Incognita.exists_smul_le_and_klDiv_le_add`), and the change of measure of P000's `pow_mul_exp_neg_le_integral_pullCount_div_add` is applied to whole instances (`Incognita.P012.pow_mul_exp_neg_le_of_common_minorant`) |
-| lem:kinf-ber | lemma | (not yet frozen) | |
+| lem:twoahead | frozen | Incognita.Statements.P012.two_batches_ahead_of_le_log | a stronger form is proved, at the index $\ell+1$ and without a ratio limit $x>1$, by `Incognita.P012.two_batches_ahead` (`Incognita/P012/TwoAhead.lean`), without the tilted measure of `def:tilted` nor `lem:tilted`, `lem:stackQ`, `lem:typical`: the instances $\lambda^\pm$ of `def:boundary`(b) have a common minorant $\kappa$, $\lambda^\pm_b\ge(1-\eta)\kappa_b$ with $\mathrm{KL}(\theta_b,\kappa_b)\le\mathrm{KL}(\theta_b,\lambda^0_b)+\eta$ (`Incognita.P012.exists_minorant_of_mem_boundaryAlternatives`, from `Incognita.exists_smul_le_and_klDiv_le_add`), and the change of measure of P000's `pow_mul_exp_neg_le_integral_pullCount_div_add` is applied to whole instances (`Incognita.P012.pow_mul_exp_neg_le_of_common_minorant`) |
+| lem:kinf-ber | frozen | Incognita.Statements.P012.klBer_continuousOn_monotone | (i) |
+| lem:kinf-ber | frozen | Incognita.Statements.P012.kinf_bernoulli_eq_klBer | (ii); a case of P006's `Incognita.P006.kinf_bernoulli` |
 | def:bsp-feasible | definition | (next statements pull requests) | |
 | lem:bsp-alloc | lemma | (not yet frozen) | |
 | lem:bsp-continuity | lemma | (not yet frozen) | |
@@ -118,7 +129,7 @@ the first claim of (i)) and `thm:twolevel`. The third one adds the learner `FEML
 | `IsStructuredClass` | `isStructuredClass_twoInstance` ($\Theta_p$, $p\in(1/2,1)$) | | `not_isStructuredClass_twoArmInstance_half` (two optimal arms) |
 | `confusing` | `twoArmInstance_mem_confusing` ($\theta^p\in\Lambda(\theta^\circ)$) | | `not_mem_confusing_self` |
 | `structuredConstant` | `structuredConstant_eq_zero_of_confusing_eq_empty` | `div_klDiv_le_structuredConstant` (Lai–Robbins constraint) | `structuredConstant_twoInstance_ne_zero` |
-| `boundaryAlternatives` | | | `boundaryAlternatives_singleton` (a single instance has none) |
+| `boundaryAlternatives` | `twoArmInstance_half_mem_boundaryAlternatives` ($(\mathrm{Ber}(\frac12),\mathrm{Ber}(\frac12))$ at $(\mathrm{Ber}(\frac12),\mathrm{Ber}(\frac14))$ in $\Theta_{\mathrm B}$; `Witnesses.lean`) | | `boundaryAlternatives_singleton` (a single instance has none) |
 | `boundaryConstant` | `boundaryConstant_eq_zero_of_eq_empty` | | |
 | `twoLevelConstant` | `twoLevelConstant_eq_zero_of_eq_empty` | | |
 | `allLawsConstant` | | `allLawsConstant_eq_zero_of_forall_gap_eq_zero` (no sub-optimal arm) | |
@@ -257,6 +268,14 @@ Non-vacuity of the frozen statements: `Incognita/P012/Witnesses.lean` (`<name>_s
 21. **Constants.** The constant of `thm:upper`(i) is chosen after $\Theta$, $w$, $\varepsilon$,
     $\theta$ and the grid, and before $b$ and $\ell$. The $r_0$ and $c_0$ of `lem:tracking` are the
     paper's explicit ones, $\bar x$ is `⨆ j, g.ratio j` with bounded ratios.
+22. **The two-instance statements** (`cor:two`, `cor:contrast`) name $\Theta_p$, $k_p$ and $w^p$ by
+    variables `Θ`, `k`, `w` with their defining equations as hypotheses (`hΘ`, `hk`, `hw`): each
+    equation has exactly one solution, so nothing is assumed. `[Nonempty Θ]` follows from `hΘ`; it is
+    an argument because `feml` needs it as an instance.
+23. **Limits of ratios.** $\lim_\ell R_\theta(t_\ell)/\log t_\ell=x^2C(\theta)$ is a limit in `ℝ≥0∞`,
+    since $C(\theta)$ is in `ℝ≥0∞`; a limit equal to $0$ is one of real numbers.
+24. **The tilt of `lem:twoahead`** is the alternative at the boundary $\lambda^0\in\partial\Lambda(\theta)$,
+    as the plan of the appendix says; the tilted measure of `def:tilted` does not occur in the statement.
 
 ## Back-translations
 
@@ -514,6 +533,124 @@ From the Lean alone: for a grid with `g.ratio → x`, `1 ≤ x`, and `ε > 0`, t
 `(t_{j+2} - t_{j+1}) t_{j+1}^(-(1 + ε) x_{j+1})` is summable.
 
 Difference with the paper's node: the index is shifted by one.
+
+### `Incognita.Statements.P012.twoInstance_constants` (cor:two, the class and the constants)
+
+From the Lean alone: let `1/2 < p < 1`, `Θ = {(Ber(1/2), Ber(0)), (Ber(1/2), Ber(p))}` on the arms
+`true`, `false`, `k = log (1 / (1 - p))` and `w = (0, 1/k)`. Then `Θ` satisfies `IsStructuredClass`,
+the structured constant is `1 / (2 k)` at the first instance and `0` at the second, `w` covers `Θ`, and
+the cost of `w` equals the structured constant at both instances.
+
+Difference with the paper's node: none in content (modelling decisions 11 and 22).
+
+### `Incognita.Statements.P012.twoInstance_regret_lower` (cor:two (i))
+
+From the Lean alone: same `p`, `Θ`, `k`; on a grid with `g.ratio → x`, `1 ≤ x`, for `alg` batched and
+consistent at the batch ends on `Θ`, `ofReal (x / (2 k)) ≤ liminf_ℓ ofReal (R(t_ℓ) / log t_ℓ)`, `R` the
+regret at `(Ber(1/2), Ber(0))`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.twoInstance_feml` (cor:two (ii))
+
+From the Lean alone: same `p`, `Θ`, `k`, `w`, any enumerations of `Θ` and of the arms, `ε > 0`. The family
+`g ↦ feml eΘ e w ε g` is in `InfoModel 0`; on every grid with `g.ratio → x`, `1 ≤ x`, it is consistent at
+the batch ends on `Θ`, its regret at `(Ber(1/2), Ber(0))` over `log t_ℓ` has `limsup` at most
+`(1 + ε) x / (2 k)` in `ℝ≥0∞`, and its regret at `(Ber(1/2), Ber(p))` over `log t_ℓ` tends to `0` in `ℝ`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.twoInstance_feml_lt_sq` (cor:two (iii))
+
+From the Lean alone: same setting on a grid with `g.ratio → x`, `1 < x` and `0 < ε < x - 1`; the `limsup`
+of the regret at `(Ber(1/2), Ber(0))` over `log t_ℓ` is `<` `ofReal (x²) * structuredConstant Θ θ°`.
+
+Difference with the paper's node: none; `ε > 0` is that of item (ii).
+
+### `Incognita.Statements.P012.contrast_count_lower` (cor:contrast, first claim)
+
+From the Lean alone: two arms, a grid with `g.ratio → x`, `1 < x`, `alg` batched and consistent at the batch
+ends on `unitBandits Bool`. Then `ofReal (x² / log 2)` is at most the `limsup` of
+`ofReal (E[N_false(t_ℓ)] / log t_ℓ)` under `(Ber(1/2), Ber(0))`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.contrast_feml_count` (cor:contrast, second claim)
+
+From the Lean alone: setting of `twoInstance_feml` on a grid with `g.ratio → x`, `1 < x`; `feml` is
+consistent at the batch ends on `Θ` and the `limsup` of `ofReal (E[N_false(t_ℓ)] / log t_ℓ)` under
+`(Ber(1/2), Ber(0))` is at most `ofReal ((1 + ε) x / k)`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.boundary_alternative_liminf` (thm:boundary (i), first claim)
+
+From the Lean alone: setting of `regret_liminf_boundary` (`1 < x`, logarithmic counts); for every
+alternative at the boundary `λ⁰` of `θ`,
+`ofReal (x²) ≤ liminf_ℓ (∑_b E_θ[N_b(t_ℓ)] · KL(θ_b, λ⁰_b)) / log t_ℓ` in `ℝ≥0∞`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.boundaryConstant_pos` (lem:twolevel (iv))
+
+From the Lean alone: for `Θ` satisfying `IsStructuredClass` and `θ ∈ Θ`, if `boundaryAlternatives Θ θ` is
+nonempty then `0 < boundaryConstant Θ θ`.
+
+Difference with the paper's node: the unused `x` is omitted.
+
+### `Incognita.Statements.P012.two_batches_ahead_of_le_log` (lem:twoahead)
+
+From the Lean alone: `Θ` satisfies `IsStructuredClass`, `g.ratio → x`, `1 < x`, `alg` is batched and
+consistent at the batch ends on `Θ`, `θ ∈ Θ`, `λ⁰` is an alternative at the boundary of `θ`, and a real `c'`
+bounds `E_θ[N_b(t_ℓ)]` by `c' log t_ℓ` for every `ℓ ≥ 1` and `b ≠ bestArm θ`. Then
+`1 ≤ liminf_ℓ (∑_b E_θ[N_b(t_{ℓ-1})] · KL(θ_b, λ⁰_b)) / log t_{ℓ+1}`.
+
+Difference with the paper's node: none in content (modelling decision 24).
+
+### `Incognita.Statements.P012.klBer_continuousOn_monotone` (lem:kinf-ber (i))
+
+From the Lean alone: for `0 < p' < 1`, `klBer p'` is continuous on `(0, 1)`, antitone on `(0, p']` and
+monotone on `[p', 1)`, with values in `ℝ≥0∞`.
+
+Difference with the paper's node: none in content (the values are finite there).
+
+### `Incognita.Statements.P012.kinf_bernoulli_eq_klBer` (lem:kinf-ber (ii))
+
+From the Lean alone: for `p` in the unit interval with `0 < p < m < 1`, the infimum of `KL(Ber(p), Q)` over
+the laws `Q` on `[0, 1]` of mean `> m` is `klBer p m`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.bernoulli_constants` (cor:bernoulli, the class and the constants)
+
+From the Lean alone: for a finite type of at least two arms, `bernoulliClass α` satisfies
+`IsStructuredClass`, and for every `θ` in it `boundaryConstant = structuredConstant`, and
+`structuredConstant` is the sum over `b ≠ bestArm θ` of `ofReal (gap θ b) / klBer (m_b(θ)) (max_c m_c(θ))`.
+
+Difference with the paper's node: none ("included in $\mathcal P$" is part of `IsStructuredClass`).
+
+### `Incognita.Statements.P012.bernoulli_regret_lower` (cor:bernoulli (i))
+
+From the Lean alone: a grid with `g.ratio → x`, `1 < x`, `alg` batched and consistent at the batch ends on
+`bernoulliClass α`, `θ` in this class. Then `ofReal (x²) * structuredConstant ≤ limsup_ℓ ofReal
+(R_θ(t_ℓ) / log t_ℓ)`; and if `E_θ[N_b(t_ℓ)] = O(log t_ℓ)` for every `b ≠ bestArm θ`, the same with `liminf`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.bernoulli_regret_lower_one` (cor:bernoulli (ii))
+
+From the Lean alone: same setting with `g.ratio → 1`; `structuredConstant ≤ liminf_ℓ ofReal
+(R_θ(t_ℓ) / log t_ℓ)`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.bernoulli_hy` (cor:bernoulli (iii))
+
+From the Lean alone: the family `g ↦ hy 1 2 g` is in `InfoModel 0`; on every grid with `g.ratio → x`,
+`1 ≤ x`, it is consistent at the batch ends on `bernoulliClass α`, and for `θ` in this class
+`ofReal (R_θ(t_ℓ) / log t_ℓ)` tends to `ofReal (x²) * structuredConstant` in `ℝ≥0∞`.
+
+Difference with the paper's node: none in content (modelling decision 23).
 
 ## Open problems
 
