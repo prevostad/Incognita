@@ -446,7 +446,9 @@ public import Incognita.P011.VirtualLaw
 public import Incognita.P011.VirtualModel
 public import Incognita.P011.Window
 public import Incognita.P011.Witnesses
+public import Incognita.P012.Bernoulli
 public import Incognita.P012.Boundary
+public import Incognita.P012.BoundaryInfo
 public import Incognita.P012.BoundaryRegret
 public import Incognita.P012.Checks
 public import Incognita.P012.Chernoff
@@ -456,6 +458,7 @@ public import Incognita.P012.FEML.Run
 public import Incognita.P012.FEML.Upper
 public import Incognita.P012.Lower
 public import Incognita.P012.TwoAhead
+public import Incognita.P012.TwoInstance
 public import Incognita.P012.TwoLevel
 public import Incognita.P012.Witnesses
 public import Incognita.P013.Witnesses

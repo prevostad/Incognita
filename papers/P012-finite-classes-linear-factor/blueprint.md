@@ -56,20 +56,20 @@ boundary: Corollaries `cor:two`, `cor:contrast` and `cor:bernoulli`, the first c
 | thm:upper | frozen | Incognita.Statements.P012.feml_limsup_count | (ii), the counts; proved by `Incognita.P012.feml_limsup_count` |
 | thm:upper | frozen | Incognita.Statements.P012.feml_limsup_regret | (ii), the regret (with `thm:main`(ii)); proved by `Incognita.P012.feml_limsup_regret` |
 | def:two | definition | Incognita.BatchedBandits.twoArmInstance | new; $\Theta_p$ = `{twoArmInstance 0, twoArmInstance p}`, $k_p$ = `Real.log (1 / (1 - p))` inline |
-| cor:two | frozen | Incognita.Statements.P012.twoInstance_constants | the class, $C(\theta^\circ)$, $C(\theta^p)$, $w^p$ and its cost |
-| cor:two | frozen | Incognita.Statements.P012.twoInstance_regret_lower | (i) |
-| cor:two | frozen | Incognita.Statements.P012.twoInstance_feml | (ii) |
-| cor:two | frozen | Incognita.Statements.P012.twoInstance_feml_lt_sq | (iii) |
-| cor:contrast | frozen | Incognita.Statements.P012.contrast_count_lower | first claim (consistency on $\mathcal P$) |
-| cor:contrast | frozen | Incognita.Statements.P012.contrast_feml_count | second claim (`FEML`) |
-| thm:boundary | frozen | Incognita.Statements.P012.boundary_alternative_liminf | (i), first claim |
+| cor:two | frozen | Incognita.Statements.P012.twoInstance_constants | the class, $C(\theta^\circ)$, $C(\theta^p)$, $w^p$ and its cost; proved by `Incognita.P012.twoInstance_constants` (`Incognita/P012/TwoInstance.lean`); $w^p$ covers by `Incognita.P012.isCovering_twoInstance`, and the upper bounds of $C$ are `lem:chernoff`(iv) |
+| cor:two | frozen | Incognita.Statements.P012.twoInstance_regret_lower | (i); proved by `Incognita.P012.twoInstance_regret_lower`, from `thm:main`(i) |
+| cor:two | frozen | Incognita.Statements.P012.twoInstance_feml | (ii); proved by `Incognita.P012.twoInstance_feml`, from `thm:upper` |
+| cor:two | frozen | Incognita.Statements.P012.twoInstance_feml_lt_sq | (iii); proved by `Incognita.P012.twoInstance_feml_lt_sq`, from (ii) |
+| cor:contrast | frozen | Incognita.Statements.P012.contrast_count_lower | first claim (consistency on $\mathcal P$); proved by `Incognita.P012.contrast_count_lower` (`Incognita/P012/TwoInstance.lean`), from `Incognita.P000.lower_limsup` |
+| cor:contrast | frozen | Incognita.Statements.P012.contrast_feml_count | second claim (`FEML`); proved by `Incognita.P012.contrast_feml_count`, from `thm:upper`(ii) |
+| thm:boundary | frozen | Incognita.Statements.P012.boundary_alternative_liminf | (i), first claim; proved by `Incognita.P012.boundary_alternative_liminf` (`Incognita/P012/BoundaryInfo.lean`), from `Incognita.P012.two_batches_ahead` |
 | thm:boundary | frozen | Incognita.Statements.P012.regret_liminf_boundary | (i), second claim; proved by `Incognita.P012.regret_liminf_boundary` (`Incognita/P012/BoundaryRegret.lean`), from `thm:twolevel`(i) and $x^2C_\partial(\theta)\le C_x(\theta)$ (`Incognita.P012.mul_boundaryConstant_le_twoLevelConstant`) |
 | thm:boundary | frozen | Incognita.Statements.P012.regret_limsup_boundary | (ii); proved by `Incognita.P012.regret_limsup_boundary`, from `thm:twolevel`(ii) in the same way |
 | def:bernoulli | definition | Incognita.BatchedBandits.bernoulliClass, Incognita.BatchedBandits.meanVec | new |
-| cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_constants | the class $\Theta_{\mathrm B}$ and $C_\partial=C=\sum_{b\ne a}\Delta_b/\mathrm{kl}(m_b,m^\star)$ |
-| cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_regret_lower | (i) |
-| cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_regret_lower_one | (ii) |
-| cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_hy | (iii) |
+| cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_constants | the class $\Theta_{\mathrm B}$ and $C_\partial=C=\sum_{b\ne a}\Delta_b/\mathrm{kl}(m_b,m^\star)$; proved by `Incognita.P012.bernoulli_constants` (`Incognita/P012/Bernoulli.lean`), with `Incognita.P012.exists_klBer_le_klDiv_of_mem_confusing` (Step 2) and `Incognita.P012.update_mem_boundaryAlternatives` (Step 3) |
+| cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_regret_lower | (i); proved by `Incognita.P012.bernoulli_regret_lower`, from `thm:boundary` |
+| cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_regret_lower_one | (ii); proved by `Incognita.P012.bernoulli_regret_lower_one`, with `Incognita.P012.one_le_liminf_klBer_mul_count` (Step 6); it holds on every grid |
+| cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_hy | (iii); proved by `Incognita.P012.bernoulli_hy`, from P000's `thm:main` |
 | def:regular | definition | Incognita.BatchedBandits.IsRegularIn | new |
 | def:bsp | definition | (next statements pull request) | |
 | thm:struct-upper | theorem | (not yet frozen) | |
@@ -83,7 +83,7 @@ boundary: Corollaries `cor:two`, `cor:contrast` and `cor:bernoulli`, the first c
 | lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_bounds | (i); proved by `Incognita.P012.twoLevelConstant_bounds` (`Incognita/P012/TwoLevel.lean`), with `Incognita.P012.le_sum_mul_klDiv_of_mem_boundaryAlternatives` (from the confusing instances to the boundary) and `Incognita.P007.gravesLai_reduction` (finite weights) |
 | lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_empty | (ii); proved by `Incognita.P012.twoLevelConstant_eq_of_boundary_empty` |
 | lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_eq | (iii); proved by `Incognita.P012.twoLevelConstant_eq_of_boundary_eq` |
-| lem:twolevel | frozen | Incognita.Statements.P012.boundaryConstant_pos | (iv) |
+| lem:twolevel | frozen | Incognita.Statements.P012.boundaryConstant_pos | (iv); proved by `Incognita.P012.boundaryConstant_pos` (`Incognita/P012/BoundaryInfo.lean`), with $C_\partial(\theta)\ge1/\sum_{b\ne a}\mathrm{KL}(\theta_b,\lambda^0_b)/\Delta_b(\theta)$; the paper's step $k>0$ is not needed ($\inf\emptyset=\infty$) |
 | thm:twolevel | frozen | Incognita.Statements.P012.regret_liminf_twoLevel | (i); proved by `Incognita.P012.regret_liminf_twoLevel` (`Incognita/P012/BoundaryRegret.lean`): the constraints of a limit of the normalised counts are `Incognita.P012.le_sum_mul_of_tendsto`; the case $x=1$ is not apart, since `Incognita.P012.two_batches_ahead` holds for every grid |
 | thm:twolevel | frozen | Incognita.Statements.P012.regret_limsup_twoLevel | (ii); proved by `Incognita.P012.regret_limsup_twoLevel`, with `Incognita.BatchedBandits.frequently_lt_regret_div_log_t_of_not_isBigO` (counts that are not logarithmic) |
 | def:cp | definition | Incognita.BatchedBandits.allLawsConstant | new |
@@ -104,9 +104,9 @@ boundary: Corollaries `cor:two`, `cor:contrast` and `cor:bernoulli`, the first c
 | lem:tilted | lemma | (not yet frozen) | |
 | lem:stackQ | lemma | (not yet frozen) | |
 | lem:typical | lemma | (not yet frozen) | |
-| lem:twoahead | frozen | Incognita.Statements.P012.two_batches_ahead_of_le_log | a stronger form is proved, at the index $\ell+1$ and without a ratio limit $x>1$, by `Incognita.P012.two_batches_ahead` (`Incognita/P012/TwoAhead.lean`), without the tilted measure of `def:tilted` nor `lem:tilted`, `lem:stackQ`, `lem:typical`: the instances $\lambda^\pm$ of `def:boundary`(b) have a common minorant $\kappa$, $\lambda^\pm_b\ge(1-\eta)\kappa_b$ with $\mathrm{KL}(\theta_b,\kappa_b)\le\mathrm{KL}(\theta_b,\lambda^0_b)+\eta$ (`Incognita.P012.exists_minorant_of_mem_boundaryAlternatives`, from `Incognita.exists_smul_le_and_klDiv_le_add`), and the change of measure of P000's `pow_mul_exp_neg_le_integral_pullCount_div_add` is applied to whole instances (`Incognita.P012.pow_mul_exp_neg_le_of_common_minorant`) |
-| lem:kinf-ber | frozen | Incognita.Statements.P012.klBer_continuousOn_monotone | (i) |
-| lem:kinf-ber | frozen | Incognita.Statements.P012.kinf_bernoulli_eq_klBer | (ii); a case of P006's `Incognita.P006.kinf_bernoulli` |
+| lem:twoahead | frozen | Incognita.Statements.P012.two_batches_ahead_of_le_log | a stronger form is proved, at the index $\ell+1$ and without a ratio limit $x>1$, by `Incognita.P012.two_batches_ahead` (`Incognita/P012/TwoAhead.lean`), without the tilted measure of `def:tilted` nor `lem:tilted`, `lem:stackQ`, `lem:typical`: the instances $\lambda^\pm$ of `def:boundary`(b) have a common minorant $\kappa$, $\lambda^\pm_b\ge(1-\eta)\kappa_b$ with $\mathrm{KL}(\theta_b,\kappa_b)\le\mathrm{KL}(\theta_b,\lambda^0_b)+\eta$ (`Incognita.P012.exists_minorant_of_mem_boundaryAlternatives`, from `Incognita.exists_smul_le_and_klDiv_le_add`), and the change of measure of P000's `pow_mul_exp_neg_le_integral_pullCount_div_add` is applied to whole instances (`Incognita.P012.pow_mul_exp_neg_le_of_common_minorant`); proved by `Incognita.P012.two_batches_ahead_of_le_log` (`Incognita/P012/BoundaryInfo.lean`) |
+| lem:kinf-ber | frozen | Incognita.Statements.P012.klBer_continuousOn_monotone | (i); proved by `Incognita.P012.klBer_continuousOn_monotone` (`Incognita/P012/Bernoulli.lean`), from LMLExplore's lemmas on `klBer` |
+| lem:kinf-ber | frozen | Incognita.Statements.P012.kinf_bernoulli_eq_klBer | (ii); a case of P006's `Incognita.P006.kinf_bernoulli`; proved by `Incognita.P012.kinf_bernoulli_eq_klBer` (`Incognita/P012/Bernoulli.lean`) |
 | def:bsp-feasible | definition | (next statements pull requests) | |
 | lem:bsp-alloc | lemma | (not yet frozen) | |
 | lem:bsp-continuity | lemma | (not yet frozen) | |
