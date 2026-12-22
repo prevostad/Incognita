@@ -205,11 +205,14 @@ public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmBatched
 public import Incognita.P001.TwoArmBayesChange
 public import Incognita.P001.TwoArmBayesLattice
+public import Incognita.P001.TwoArmBayesPolicy
 public import Incognita.P001.TwoArmBoxPrior
 public import Incognita.P001.TwoArmCell
 public import Incognita.P001.TwoArmCertificate
 public import Incognita.P001.TwoArmFourier
 public import Incognita.P001.TwoArmKilled
+public import Incognita.P001.TwoArmLatticePath
+public import Incognita.P001.TwoArmLatticeRisk
 public import Incognita.P001.TwoArmLipschitz
 public import Incognita.P001.TwoArmLipschitzBatched
 public import Incognita.P001.TwoArmReduction
