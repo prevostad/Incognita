@@ -13,7 +13,10 @@ lemmas on the likelihood ratio of Appendix `sec:pf-mixture` (`lem:mixture`, `lem
 `lem:3-pstar`), the anytime upper bounds of the same appendix (`thm:anytime-upper`,
 `lem:decomposition`, `prop:ucba`, `lem:monotone`, `lem:decomp-raised`, `lem:raised-crossing`,
 `lem:normal-raised`, `lem:normal-raised-kl`, `lem:raised-crossing-kl`) and the Gaussian tools of `MA-3` (`lem:2b-gauss`, `lem:blocks`, `lem:ma3-blocks`) are in
-`Statements/P009/`, their witnesses in `Incognita/P009/Witnesses.lean`; the other results
+`Statements/P009/`, their witnesses in `Incognita/P009/Witnesses.lean`; so are the known-horizon
+theorem `thm:hk-upper`, the lemmas of the proof of `thm:ma3` (`lem:ma3-normal`, `lem:ma3-tail`,
+`lem:2b-decomp`), `lem:mixture-set`, and the remainders of Section `sec:pf-sc-upper`
+(`lem:3-unif`, `lem:3-pointwise`); the other results
 come in the next statements pull requests (Size rule of `formalize-statements`), and their rows say
 "(next statements pull request)" until then.
 
@@ -51,7 +54,7 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | thm:lower | frozen | (next statements pull request) | |
 | lem:explosion | frozen | (next statements pull request) | |
 | lem:ghosts | frozen | (next statements pull request) | |
-| thm:hk-upper | frozen | (next statements pull request) | |
+| thm:hk-upper | frozen | Incognita.Statements.P009.hk_upper_klucb (part (i), the explicit bound), Incognita.Statements.P009.hk_upper_klucb_const (part (i), "Hence": the constant `C₂`), Incognita.Statements.P009.hk_klucb_uniformClass (part (i), the class `𝒰_{-3/2}`), Incognita.Statements.P009.hk_upper_ucb2l (part (ii)) | proofs: the same names under `Incognita.P009`; decisions 19, 27, 29 |
 | lem:reduction | frozen | (next statements pull request) | |
 | lem:glr-index | frozen | Incognita.Statements.P009.glr_index_event (i), Incognita.Statements.P009.glr_index_compare (ii), Incognita.Statements.P009.glr_index_halfLine (iii) | proofs: the same names under `Incognita.P009`, from the lemmas of `Incognita/P009/GlrIndex.lean` below; decisions 17, 18 |
 | lem:glr-index | proved | Incognita.P009.glrIndex_lt_iff | (i), in `Incognita/P009/GlrIndex.lean`: (`eq:2a-event`) for `ℓ ≥ 0`, any `n`; with `Incognita.P009.glrSup_mono` (monotonicity of `R(x; ·)` by the convexity of `ψ`, LMLExplore's `convexOn_cgf`), `glrSup_left` (`R(x; a₁) = 0`), `glrIndex_mem_Icc` (`U ∈ 𝒜`, so `{U < a₁} = ∅`), `glrIndex_mono_level` (`ℓ ↦ U` non-decreasing). The continuity of `R(x; ·)` is not proved: the proof of (`eq:2a-event`) uses only its lower semicontinuity at `w`, from the continuity of `ψ` at `w` for a fixed `t < w` |
@@ -95,19 +98,19 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
 | lem:2b-gauss | frozen | Incognita.Statements.P009.gauss_tail_shift (a), Incognita.Statements.P009.gauss_tail_sums (b), Incognita.Statements.P009.pstar_bound_sharp (c) | proofs: the same names under `Incognita.P009`, from the lemmas of `Incognita/P009/GaussianTails.lean` below; the first claim of (b) is also `lem:2a-sums`(a) (`sum_exp_neg_sqrt`); decision 21 |
 | lem:2b-gauss | proved | Incognita.P009.cdf_neg_add_le (a), Incognita.P009.tsum_exp_neg_mul_sqrt_le and Incognita.P009.mul_tsum_cdf_neg_add_mul_sqrt_le (b), Incognita.P009.pstar_le_two_mul_sqrt_two_mul_exp (c) | in `Incognita/P009/GaussianTails.lean`: `∑_{k ≥ 1}` is `∑' k : ℕ` at `k + 1`; in (b) `χ(bx)` is written out and `T ≥ 0` (the paper's `T ≥ 1` is not used); the sum is compared with `∫_1^{1+M}` by Mathlib's `AntitoneOn.sum_le_integral`; in (c) `√(2e)` is `√(2 * exp 1)`; `tsum_exp_neg_mul_sqrt_le` is also `lem:2a-sums`(a), the same inequality |
 | lem:2b-gauss | proved | Incognita.P009.gauss_tail_shift (a), Incognita.P009.gauss_tail_sums (b), Incognita.P009.pstar_bound_sharp (c) | the frozen statements, in `Incognita/P009/CrossingProofs.lean`, from the lemmas above (in (b), `T` natural, cast to `ℝ`) |
-| lem:ma3-normal | frozen | (next statements pull request) | |
+| lem:ma3-normal | frozen | Incognita.Statements.P009.normal_cost_level (i), Incognita.Statements.P009.ma3_normal_cost (ii) | proofs: the same names under `Incognita.P009`; decisions 20, 21, 30 |
 | lem:blocks | frozen | Incognita.Statements.P009.concave_boundary_crossing | proof: the same name under `Incognita.P009`; decision 21 |
 | lem:ma3-blocks | frozen | Incognita.Statements.P009.gaussian_index_blocks | proof: the same name under `Incognita.P009`; decision 21 |
 | lem:ma3-blocks | proved | Incognita.P009.gaussian_index_blocks | in `Incognita/P009/GaussianBlocks.lean`, the paper's proof: Ville's inequality for the exponential supermartingale `d ∑_{k<n} (θ₀ - X_k) - d² n/2`, `d = x + √(2G(M)/M)` (the log-likelihood ratio of `𝒩(θ₀ - d, 1)` to `𝒩(θ₀, 1)`), from `Incognita.measure_exists_le_mul_sum_sub_le_of_iIndepFun` (LMLExplore's time-uniform sub-Gaussian bound, for independent variables) |
-| lem:ma3-tail | frozen | (next statements pull request) | |
-| lem:2b-decomp | frozen | (next statements pull request) | |
+| lem:ma3-tail | frozen | Incognita.Statements.P009.ma3_fall_split (o), Incognita.Statements.P009.ma3_fall_plateau (i), Incognita.Statements.P009.ma3_fall_branch (ii) | proofs: the same names under `Incognita.P009`; decisions 21, 31 |
+| lem:2b-decomp | frozen | Incognita.Statements.P009.ma3_decomp | proof: the same name under `Incognita.P009`; decisions 27, 30, 31 |
 | prop:sc-empty | frozen | Incognita.Statements.P009.scClass_empty_gaussian (first sentence), Incognita.Statements.P009.scClass_empty_gaussian_class ("in particular") | proofs: the same names under `Incognita.P009` |
 | prop:sc-empty | proved | Incognita.P009.scClass_empty_gaussian, Incognita.P009.scClass_empty_gaussian_class | in `Incognita/P009/ScEmpty.lean`: the first action has the law `alg.policyZero ()` on every instance (`hasLaw_action_zero_trajMeasure`), so `E_θ[N_k(T)] ≥ p_k` (`measureReal_policyZero_le_integral_pullCount`); the arm `k` is one with `p_k > 0` instead of `p_k ≥ 1/K`, and the bound fails at `T = T₀` |
 | lem:continuity | frozen | Incognita.Statements.P009.counts_continuity_bound (the bound), Incognita.Statements.P009.counts_continuous (continuity on `Θ^K`), Incognita.Statements.P009.counts_lipschitz_gaussian (Gaussian family) | proofs: the same names under `Incognita.P009`; decision 16 |
 | lem:continuity | proved | Incognita.P009.counts_continuity_bound, Incognita.P009.counts_continuous, Incognita.P009.counts_lipschitz_gaussian | in `Incognita/P009/Continuity.lean`, through `Incognita.P009.abs_integral_pullCount_sub_le` (any two bandits with finite divergences arm by arm): the count is a function of the history of the first `T` rounds with values in `[0, T]`, so Pinsker's inequality is applied to the laws of the histories, whose divergence is `∑_j E_θ[N_j(T)] I(θ_j, θ'_j) ≤ T ∑_j I(θ_j, θ'_j)` (LMLExplore's divergence decomposition), instead of the laws of the first `T` samples of each stack (Step 1 of the paper's proof is not needed); continuity by the Bregman form of `I` and the analyticity of `ψ` on `Θ` |
-| lem:mixture-set | frozen | (next statements pull request) | |
-| lem:3-unif | frozen | (next statements pull request) | |
-| lem:3-pointwise | frozen | (next statements pull request) | |
+| lem:mixture-set | frozen | Incognita.Statements.P009.mixture_lower_set | proof: the same name under `Incognita.P009`; decisions 19, 20, 23, 32 |
+| lem:3-unif | frozen | Incognita.Statements.P009.constant_level_remainder | proof: the same name under `Incognita.P009`; decisions 21, 27 |
+| lem:3-pointwise | frozen | Incognita.Statements.P009.ucba_pointwise_remainder | proof: the same name under `Incognita.P009`; decisions 21, 24, 27 |
 | lem:2b-pn | frozen | (next statements pull request) | |
 | lem:2b-pf | frozen | (next statements pull request) | |
 | cite:INC-P007-lem:stack | cited | Incognita.Statements.P007.rewardByCount_stack | the frozen statement of P007 |
@@ -346,6 +349,44 @@ come in the next statements pull requests (Size rule of `formalize-statements`),
     `(θ, λ) ↦ (klDiv P_θ P_λ).toReal`; the other constants as in decision 19. The samples are
     measurable (the proofs use their natural filtration: Wald's identity, the strong Markov
     property, the mixture martingale of `lem:robbins`).
+29. **`thm:hk-upper`.** Part (i) is three statements: the explicit bound at every `T ≥ 3` with
+    `ℓ > 0` (`hk_upper_klucb`, no existential, `[Finite α]`), the constant `C₂ = C₂(ψ, 𝒜, κ)`
+    (`hk_upper_klucb_const`, `C₂` before the arms, decision 10) and the class
+    (`hk_klucb_uniformClass`: every family `π` with `IsIndexPolicy (π T) …` for `T ≥ 3` is in
+    `uniformClass 𝔪 (Icc a₁ a₂) (-3/2)`, decision 15). `A_F`, `C_J`, `v₋`, `v₊`, `ρ̄` are written out
+    as in `sum_failures` (decision 19). In part (ii), the absolute threshold `T₂` and the sequence
+    `ε` come before the arms; the paper's "`ℓ_h + 1/2 + ε_T = log T - (3/2) log log T - log log log T
+    - log (4 √π) + 1/2 + o(1)`" is, since `ε_T → 0`, the claim that
+    `ℓ_h - (log T - (3/2) log log T - log log log T - log (4 √π))` tends to `0`, a conjunct of the
+    statement.
+30. **The normal cost of `MA-3` (`lem:ma3-normal`, `lem:2b-decomp`).** The counts `k(z)` and
+    `k̃(w)` are the cardinals `Set.ncard` of their sets, which are finite (`Δ √s - β_s → ∞`); a
+    sequence `(β_s)_{s ≥ 1}` is `β : ℕ → ℝ` with the hypotheses on `s ≥ 1`. The exit time `τ(w)` is
+    the infimum in `ℕ∞` of the counts of a random walk with `𝒩(0, 1)` steps (decisions 20, 21), and
+    `(w²/2)(E τ(w) - 1) ≤ Ψ(w)` an inequality in `ℝ≥0∞`. The cost function `Ψ` is written out by
+    `let` with `ℓ_T = ma3Plateau cM y T` and `Λ_T(n) = ma3Level kM cM γ Y₀ y ϑ K T n`. The parameters
+    satisfy the setting of Appendix `sec:pf-ma3` (`k_M > 0`, `c_M ≥ 0`, `γ ≥ 0`, `Y₀ ≥ 0`,
+    `ϑ ∈ [0, 1]`, `e^y < 2 √π`), all kept as hypotheses; `K ≥ 2` and the horizon `T` are natural
+    numbers. The horizon is `T ≥ 3` (in `lem:2b-decomp`, `T ≥ 3` beside the paper's `T ≥ K`), which
+    the paper does not state (erratum `E1`): `ℓ_T`, `Λ_T` and `√(2 log log T)` contain `log log T`,
+    undefined at `T = 1`, and `√(2 log log 2)` is not real, where Mathlib's junk values
+    (`Real.log 0 = 0`, `√x = 0` for `x < 0`) would change the statement; `T ≥ 3` is the horizon of
+    `thm:ma3`(i) and `lem:blocks`. The monotonicity of the two terms of `Ψ` that depend on `w` is
+    `MonotoneOn … (Ioi 0)`; the first term is constant.
+31. **The fall of the optimal index (`lem:ma3-tail`, `lem:2b-decomp`).** `D`, `D_p` and `D_b`
+    depend only on the samples of an optimal arm, a random walk with `𝒩(0, 1)` steps: they are
+    computed from a walk `S'_k = ∑_{i < k} ξ i` as in decision 21 (in `lem:2b-decomp`, a walk
+    independent of the run, which carries their law, as in `decomposition`). `D` is the real
+    supremum of its finite family over `k ∈ [1, T]`; `D_p` and `D_b` are suprema in `EReal` over the
+    counts of their ranges (`⊥` for an empty range, the maximum of an empty family), so that
+    (o) `D ≤ max {D_p, D_b}` is an inequality in `EReal`, stated almost surely as the paper does;
+    `P(D_p > x)` is `ℙ {x < D_p}` in `ℝ≥0∞` and `E[(D_p)_+ ∧ z]` the integral of the real number
+    `min (max D_p 0) z`. `lem:ma3-tail` takes `T ≥ 3`, the range of `lem:blocks`, which its part (ii)
+    applies, and where `ℓ_T` is defined (erratum `E1`, decision 30).
+32. **`lem:mixture-set`.** The setting is that of `lem:mixture` (decision 23); "`S` Borel" is
+    `MeasurableSet S`, `Λ_S = ∫_S du/u` is the set integral `∫ u in S, u⁻¹`, and (`eq:H`) is assumed
+    for `u ∈ S` only. The conditions of part (i) of `lem:mixture` keep `log (u₁/u₀)`, as the paper
+    says.
 
 ## Back-translations
 
@@ -755,6 +796,85 @@ law `P_{θ⋆}`: `KL(P_w, P_{θ⋆}) ℙ(∃ n ≥ 1, glrIndex … (ℓ + ϑ log
 `e^{-ℓ} ℓ^{-3/2} [C_a (min {2x², 2Γ(2ϑ+2) x^{-2ϑ}} + 2ℓ^{-ϑ} + 2x² e^{-x}) + C_b x² (1 + log₊(1/x)) e^{-x}
 + C_c ℓ^{-1/2} y² e^{-y}]`, with `x`, `y`, `C_a`, `C_b`, `C_c`, `C_J`, `m_𝒜` written out as in the
 paper. Differences: decisions 19, 28.
+
+**`hk_upper_klucb`** (`thm:hk-upper`(i), the bound). For `𝔪` σ-finite, non-zero, not a.e.
+constant, `a₁ < a₂` with `[a₁, a₂] ⊆ Θ`, a finite type of at least two arms, `κ ∈ ℝ` and a natural
+`T ≥ 3` with `ℓ = log T - (3/2) log log T - κ > 0`: every learner concentrated on the arms of largest
+restricted index at the constant level `ℓ` satisfies, for every `θ ∈ [a₁, a₂]^K` (Markov instance)
+and every sub-optimal `a`, `𝒦_inf (E N_a(T) - 1) ≤ ℓ + 2r + 4r (ℓ + 2r) p̄_T + 4r A_F e^κ
+(log T / ℓ)^{3/2}`, with `r = v₊/v₋`, `p̄_T = min {1, e ((ℓ + 1) log T + 1) e^{-ℓ}}` and `A_F` written
+out as in `sum_failures`. Differences: none (decisions 19, 27, 29).
+
+**`hk_upper_klucb_const`** (`thm:hk-upper`(i), "Hence"). For `𝔪`, `a₁ < a₂` as above and `κ ∈ ℝ`
+there is `C₂` such that for every finite type of at least two arms, every `T ≥ 3` with `ℓ > 0`,
+every learner as above, every `θ ∈ [a₁, a₂]^K` and sub-optimal `a`,
+`𝒦_inf (E N_a(T) - 1) ≤ log T - (3/2) log log T + C₂`. Differences: none; `C₂` before the arms.
+
+**`hk_klucb_uniformClass`** (`thm:hk-upper`(i), the class). For `𝔪`, `a₁ < a₂` as above, a finite
+type of at least two arms and `κ ∈ ℝ`, every family `π` whose member `π T`, for `T ≥ 3`, is
+concentrated on the arms of largest restricted index at the level `log T - (3/2) log log T - κ` is
+in `uniformClass 𝔪 (Icc a₁ a₂) (-3/2)`. Differences: none (decisions 5, 15).
+
+**`hk_upper_ucb2l`** (`thm:hk-upper`(ii)). There are a natural `T₂` and `ε : ℕ → ℝ` with `ε → 0`
+such that `ucb2lHighLevel T - (log T - (3/2) log log T - log log log T - log (4 √π)) → 0`, and, for
+every finite type of at least two arms and every `T ≥ max {T₂, K}`, every learner concentrated on
+the arms of largest Gaussian index at the level `ucb2lLevel T` satisfies, for every Gaussian `θ` and
+sub-optimal `a`, `𝒦_inf (E N_a(T) - 1) ≤ ucb2lHighLevel T + 1/2 + ε_T`. Differences: the `o(1)` of
+the paper's last equality is written as the convergence of the difference (decision 29).
+
+**`mixture_lower_set`** (`lem:mixture-set`). With every hypothesis of `mixture_lower` except
+(`eq:H`), and a measurable `S ⊆ [u₀, u₁]` with `Λ_S = ∫_S u⁻¹ du > 0` such that
+`I(ϑ - u, ϑ) E_{ϑ-u}[τ] ≤ ℓ̄` (in `ℝ≥0∞`) for every `u ∈ S`: if `ℓ̄ ≥ 1/q_ε` and
+`log (u₁/u₀) √ℓ̄ ≤ e^{q_ε ℓ̄/2}`, then `ℙ_{ϑ+δ}(τ ≤ n*) ≥ (c_E(r)/ϖ(n*)) Λ_S √ℓ̄ e^{-ℓ̄}`. Differences:
+those of `mixture_lower` (decisions 20, 23, 32).
+
+**`constant_level_remainder`** (`lem:3-unif`). For a finite type of at least two arms, `ℓ > 0` and
+`T ≥ 2`, every learner concentrated on the arms of largest Gaussian index at the constant level `ℓ`
+satisfies, for every Gaussian `θ` and sub-optimal `a`,
+`𝒦_inf (E N_a(T) - 1) ≤ ℓ + 1/2 + 4T Ψ₂(-b) + 4 (b² + 1) p*(b, T - 1)`, `b = √(2ℓ)`, with `Ψ₂(-·)`
+and `p*` written out as in `ucba_upper`. Differences: the learner follows the index at every round,
+not only up to `T` (decision 11); none of substance.
+
+**`ucba_pointwise_remainder`** (`lem:3-pointwise`). For a finite type of at least two arms, a level
+`ℓ(t)` positive and non-decreasing on `t ≥ 1`, every learner concentrated on the arms of largest
+Gaussian index at the level `ℓ(t)`, every Gaussian `θ`, sub-optimal `a` (`Δ = θ⋆ - θ_a`) and `T ≥ 2`:
+`𝒦_inf (E N_a(T) - 1) ≤ ℓ(T) + 1/2 + R_T(Δ)`, `R_T(Δ)` the paper's sum over `1 ≤ s ≤ T - 1` and
+final terms, with `h₁(x) = 1 + 4/x + 8/x²`, `b_t = √(2 ℓ(t))`, `Φ̄` and `p*` written out. Differences:
+none (decisions 21, 24).
+
+**`normal_cost_level`** (`lem:ma3-normal`(i)). For `β` positive and non-increasing on `s ≥ 1` and
+`Δ > 0`, with `α(s) = Δ √s - β_s` and `k(z)` the number of `s ≥ 1` with `α(s) < z`: the series
+`∑_{s ≥ 1} Φ̄(α(s))` is summable, `(Δ²/2) ∑ Φ̄(α(s)) ≤ 1/2 + (1/2) ∫ β_{max {k(z), 1}}² d𝒩(0, 1)(z)`,
+and for every `z₀ ≥ 0` it is at most `1/2 + (1/2) β_{max {k(-z₀), 1}}² + (1/2) β₁² Φ̄(z₀)`.
+Differences: the summability is added (decision 20).
+
+**`ma3_normal_cost`** (`lem:ma3-normal`(ii)). For the parameters of `MA-3` in the appendix's
+setting, natural `K ≥ 2`, `T ≥ 3` and a walk `S_n` with i.i.d. `𝒩(0, 1)` steps, with
+`b_n = √(2 Λ_T(n))`, `τ(w)` the first `n ≥ 1` with `S_n/n + b_n/√n < w` (`⊤` if none), `k̃(w)` and
+`Ψ(w)` as in the paper: for every `w > 0`, `(w²/2)(E τ(w) - 1) ≤ Ψ(w)` in `ℝ≥0∞`, and the second and
+third terms of `Ψ` are non-decreasing on `(0, ∞)`. Differences: decision 30 (the first term is
+constant; `K ≥ 2` the paper's convention; `T ≥ 3`, not stated in the paper, erratum `E1`).
+
+**`ma3_fall_split`** (`lem:ma3-tail`(o)). For the parameters of `MA-3`, natural `K ≥ 2`, `T ≥ 3` and
+a walk `S'_k` with i.i.d. `𝒩(0, 1)` steps: almost surely,
+`max_{1 ≤ k ≤ T} (-S'_k/k - b_k/√k) ≤ max {D_p, D_b}`, the suprema in `EReal` of
+`-S'_k/k - √(2 Λ̲(k)/k)` over `1 ≤ k ≤ n_p` and over `n_p < k ≤ T`. Differences: decision 31.
+
+**`ma3_fall_plateau`** (`lem:ma3-tail`(i)). In the same setting, for `x, z > 0`,
+`T x² ℙ(D_p > x) ≤ 2 F χ(b x)` (in `ℝ≥0∞`) and `E[min (max D_p 0) z] ≤ z n_p φ(b)/b`, with
+`b = √(2 ℓ_T)`, `F = T φ(b)/b³`, `χ(u) = (u²/2 + u + 1) e^{-u}`. Differences: decision 31.
+
+**`ma3_fall_branch`** (`lem:ma3-tail`(ii)). In the same setting, for `x, z > 0`,
+`T x² ℙ(D_b > x) ≤ 62 k_M K e^{-c_M}` and `E[min (max D_b 0) z] ≤ 2 √(62 k_M K e^{-c_M} / T)`.
+Differences: decision 31.
+
+**`ma3_decomp`** (`lem:2b-decomp`). For a finite type of `K ≥ 2` arms, the parameters of `MA-3`,
+`T ≥ K` and `T ≥ 3`, every learner concentrated on the arms of largest Gaussian index at the level of `MA-3`,
+every Gaussian `θ`, sub-optimal `a` (`Δ = θ⋆ - θ_a`), `η ∈ (0, 1)` and an auxiliary walk with
+i.i.d. `𝒩(0, 1)` steps defining `D`:
+`𝒦_inf (E N_a(T) - 1) ≤ Ψ(Δ) (1 + (2/η³) E[min (max D 0) Δ] / Δ) + (Δ²/2) T ℙ(D > (1 - η) Δ)`.
+Differences: `D` on an auxiliary walk (decision 31); `T ≥ 3`, not stated in the paper (decision 30,
+erratum `E1`).
 
 ## Open problems
 

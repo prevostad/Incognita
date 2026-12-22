@@ -430,6 +430,7 @@ public import Statements.P009.anytime_upper_ucbR
 public import Statements.P009.blocks_kl_horizon
 public import Statements.P009.blocks_kl_window
 public import Statements.P009.concave_boundary_crossing
+public import Statements.P009.constant_level_remainder
 public import Statements.P009.counts_continuity_bound
 public import Statements.P009.counts_continuous
 public import Statements.P009.counts_lipschitz_gaussian
@@ -447,13 +448,22 @@ public import Statements.P009.glr_index_event
 public import Statements.P009.glr_index_halfLine
 public import Statements.P009.glr_window_expected_max
 public import Statements.P009.glr_window_maximal
+public import Statements.P009.hk_klucb_uniformClass
+public import Statements.P009.hk_upper_klucb
+public import Statements.P009.hk_upper_klucb_const
+public import Statements.P009.hk_upper_ucb2l
 public import Statements.P009.klucbR_upper_anytime
 public import Statements.P009.klucb_upper
 public import Statements.P009.lower_bound
 public import Statements.P009.lower_bound_anytime
 public import Statements.P009.lower_bound_anytime_third
 public import Statements.P009.lower_bound_third
+public import Statements.P009.ma3_decomp
+public import Statements.P009.ma3_fall_branch
+public import Statements.P009.ma3_fall_plateau
+public import Statements.P009.ma3_fall_split
 public import Statements.P009.ma3_minimax
+public import Statements.P009.ma3_normal_cost
 public import Statements.P009.ma3_upper_third
 public import Statements.P009.mills_bound
 public import Statements.P009.mills_gaussian_zone
@@ -462,6 +472,8 @@ public import Statements.P009.mills_restricted_zone
 public import Statements.P009.mixture_constants_gaussian
 public import Statements.P009.mixture_lower
 public import Statements.P009.mixture_lower_localized
+public import Statements.P009.mixture_lower_set
+public import Statements.P009.normal_cost_level
 public import Statements.P009.normal_kl_passage
 public import Statements.P009.normal_kl_returns
 public import Statements.P009.normal_raised
@@ -495,6 +507,7 @@ public import Statements.P009.ucbC_pointwise
 public import Statements.P009.ucbC_price
 public import Statements.P009.ucbP_price_upper
 public import Statements.P009.ucbR_upper_anytime
+public import Statements.P009.ucba_pointwise_remainder
 public import Statements.P009.ucba_upper
 public import Statements.P009.ucba_upper_anytime
 public import Statements.P009.uniformClassAnytime_eq_empty
