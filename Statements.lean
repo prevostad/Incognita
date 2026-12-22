@@ -557,6 +557,18 @@ public import Statements.P012.chernoffCoeff_half_pos
 public import Statements.P012.chernoffCoeff_le_klDiv
 public import Statements.P012.chernoff_lintegral_eq_exp
 public import Statements.P012.exists_isCovering
+public import Statements.P012.explorationLevel_limsup_le
+public import Statements.P012.explorationLevel_t_eq
+public import Statements.P012.feml_count_decomposition
+public import Statements.P012.feml_count_le
+public import Statements.P012.feml_infoModel_zero
+public import Statements.P012.feml_isConsistent
+public import Statements.P012.feml_limsup_count
+public import Statements.P012.feml_limsup_lt_sq
+public import Statements.P012.feml_limsup_regret
+public import Statements.P012.feml_tracking
+public import Statements.P012.feml_wrong_decision
+public import Statements.P012.likelihood_ratio_tail
 public import Statements.P012.one_batch_ahead
 public import Statements.P012.regret_liminf_boundary
 public import Statements.P012.regret_liminf_twoLevel
@@ -566,6 +578,7 @@ public import Statements.P012.regret_lower_finite
 public import Statements.P012.regret_lower_of_finite_confusing
 public import Statements.P012.regret_one_batch_ahead
 public import Statements.P012.structuredConstant_le_allocationCost
+public import Statements.P012.summable_wrong_batches
 public import Statements.P012.twoLevelConstant_bounds
 public import Statements.P012.twoLevelConstant_eq_of_boundary_empty
 public import Statements.P012.twoLevelConstant_eq_of_boundary_eq

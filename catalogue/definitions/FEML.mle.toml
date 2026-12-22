@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.FEML.mle"
+module = "Incognita.BatchedBandits.FEML"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:mle"
+meaning = "The maximum-likelihood instance: the first element of the finite ordered class Θ that maximises the likelihood at the cutoff r; θ̂_l is its value at r = t_l."
+conventions = "The order of Θ is an enumeration eΘ : Fin M ≃ Θ; the first maximiser is firstArgmax."
+source = "[INC-P012, Definition def:mle]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.FEML.likelihood_le_mle"]
+exclusion = []
+non_vacuity = ["Incognita.P012.feml_wrong_decision_satisfiable"]

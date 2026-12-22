@@ -1,0 +1,11 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P012.likelihood_ratio_tail
+sha256 b610cf8d0744169bcf5b81803abe003a49ecdb6e61c5e8c4f87d3b258c0e730e
+constant def Incognita.BatchedBandits.IsStructuredClass
+constant def Incognita.BatchedBandits.chernoffCoeff
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.BatchedBandits.FEML.armDensity
+constant def Incognita.BatchedBandits.FEML.likelihood
+constant theorem Incognita.Statements.P012.likelihood_ratio_tail

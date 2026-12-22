@@ -6,11 +6,13 @@ The paper has 43 results (theorems, propositions, corollaries and lemmas, cited 
 They are frozen over several statements pull requests (AGENTS.md §6.1, at most about 800 lines of
 Lean each). The first one (this table's first version) adds the definitions of Sections 2–4 that do
 not involve the learners, their checks, and the statements of Lemmas `lem:boundary` and `lem:path`.
-The rows marked "not yet frozen" are frozen by the next ones; the learners `FEML` and `BSP`
-(Definitions `def:mle`, `def:feml`, `def:bsp`) and the definitions of the appendices come with them.
+The rows marked "not yet frozen" are frozen by the next ones; the learner `BSP` (Definition
+`def:bsp`) and the definitions of the appendices come with them.
 The second one adds the statements that need no new definition: Lemmas `lem:chernoff` and
 `lem:twolevel`(i)–(iii), Proposition `prop:lower`, Theorems `thm:main`(i), `thm:boundary` (except
-the first claim of (i)) and `thm:twolevel`.
+the first claim of (i)) and `thm:twolevel`. The third one adds the learner `FEML` (Definitions
+`def:mle` and `def:feml`), Theorem `thm:upper`, the rest of `thm:main` and the lemmas of their proof
+(`lem:decomp`, `lem:level`, `lem:tracking`, `lem:mle`, `lem:wrong`, `lem:sum`).
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -36,13 +38,20 @@ the first claim of (i)) and `thm:twolevel`.
 | lem:chernoff | frozen | Incognita.Statements.P012.structuredConstant_le_allocationCost | (iv), the bound; proved by `Incognita.P012.structuredConstant_le_allocationCost` |
 | thm:main | frozen | Incognita.Statements.P012.regret_lower_finite | (i); proved by `Incognita.P012.regret_lower_finite` (`Incognita/P012/Lower.lean`) |
 | thm:main | frozen | Incognita.Statements.P012.structuredConstant_le_allocationCost | (iii), first claim $C\le c_w<\infty$; proved by `Incognita.P012.structuredConstant_le_allocationCost` |
-| thm:main | theorem | (not yet frozen) | (ii) and the rest of (iii), with `FEML` |
+| thm:main | frozen | Incognita.Statements.P012.feml_infoModel_zero | (ii), "deterministic, in $\mathcal M_0$, does not depend on $x$" |
+| thm:main | frozen | Incognita.Statements.P012.feml_isConsistent | (ii), consistency |
+| thm:main | frozen | Incognita.Statements.P012.feml_limsup_regret | (ii), the regret |
+| thm:main | frozen | Incognita.Statements.P012.feml_limsup_lt_sq | (iii), second claim (the factor $x^2$ fails) |
 | prop:lower | frozen | Incognita.Statements.P012.one_batch_ahead | (i); proved by `Incognita.P012.one_batch_ahead` (`Incognita/P012/Lower.lean`), with the change of measure `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo`: Bretagnolle–Huber at the arm a⋆(λ) instead of the paper's binary relative entropy at a⋆(θ) |
 | prop:lower | frozen | Incognita.Statements.P012.regret_one_batch_ahead | (ii), first claim; proved by `Incognita.P012.regret_one_batch_ahead`, with `Incognita.P012.mul_structuredConstant_le` |
 | prop:lower | frozen | Incognita.Statements.P012.regret_lower_of_finite_confusing | (ii), second claim (ratio limit $x$); proved by `Incognita.P012.regret_lower_of_finite_confusing` |
-| def:mle | definition | (next statements pull request) | with `FEML` |
-| def:feml | definition | (next statements pull request) | |
-| thm:upper | theorem | (not yet frozen) | |
+| def:mle | definition | Incognita.BatchedBandits.FEML.armDensity, Incognita.BatchedBandits.FEML.likelihood, Incognita.BatchedBandits.FEML.mle, Incognita.BatchedBandits.Grid.explorationLevel | new (`Incognita/BatchedBandits/FEML.lean`); modelling decisions 17 and 18 |
+| def:feml | definition | Incognita.BatchedBandits.feml, Incognita.BatchedBandits.FEML.next, Incognita.BatchedBandits.FEML.IsUnderexplored | new; batch 1 is P006's `roundRobinArm` |
+| thm:upper | frozen | Incognita.Statements.P012.feml_infoModel_zero | first claim (with `thm:main`(ii)) |
+| thm:upper | frozen | Incognita.Statements.P012.feml_count_le | (i) |
+| thm:upper | frozen | Incognita.Statements.P012.feml_isConsistent | (ii), consistency (with `thm:main`(ii)) |
+| thm:upper | frozen | Incognita.Statements.P012.feml_limsup_count | (ii), the counts |
+| thm:upper | frozen | Incognita.Statements.P012.feml_limsup_regret | (ii), the regret (with `thm:main`(ii)) |
 | def:two | definition | Incognita.BatchedBandits.twoArmInstance | new; $\Theta_p$ = `{twoArmInstance 0, twoArmInstance p}`, $k_p$ = `Real.log (1 / (1 - p))` inline |
 | cor:two | corollary | (not yet frozen) | |
 | cor:contrast | corollary | (not yet frozen) | |
@@ -74,12 +83,13 @@ the first claim of (i)) and `thm:twolevel`.
 | cor:twofull | corollary | (not yet frozen) | |
 | cite:GMS19-Lemma1, cite:GMS19-kl, cite:CMP17-thm1, cite:CP14-thm41, cite:MCP14-thm1, cite:INC-P000-thm:lower, cite:INC-P000-thm:main, cite:INC-P000-lem:hoeffding | cited | (not frozen) | cited results are not frozen; the P000 nodes are P000's frozen statements |
 | lem:censored | lemma | (not yet frozen) | the divergence of the first $r$ rounds is `Incognita.P012.klDiv_map_hist_eq_sum` (`Incognita/P012/Lower.lean`), without the actions of batch $\ell+1$, which `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo` accounts for |
-| lem:decomp | lemma | (not yet frozen) | |
-| lem:level | lemma | (not yet frozen) | |
-| lem:tracking | lemma | (not yet frozen) | |
-| lem:mle | lemma | (not yet frozen) | |
-| lem:wrong | lemma | (not yet frozen) | |
-| lem:sum | lemma | (not yet frozen) | |
+| lem:decomp | frozen | Incognita.Statements.P012.feml_count_decomposition | pathwise (modelling decision 19) |
+| lem:level | frozen | Incognita.Statements.P012.explorationLevel_t_eq | first claim |
+| lem:level | frozen | Incognita.Statements.P012.explorationLevel_limsup_le | second claim (ratio limit $x$) |
+| lem:tracking | frozen | Incognita.Statements.P012.feml_tracking | pathwise (modelling decision 19) |
+| lem:mle | frozen | Incognita.Statements.P012.likelihood_ratio_tail | |
+| lem:wrong | frozen | Incognita.Statements.P012.feml_wrong_decision | |
+| lem:sum | frozen | Incognita.Statements.P012.summable_wrong_batches | |
 | def:tilted | definition | (next statements pull requests) | |
 | lem:tilted | lemma | (not yet frozen) | |
 | lem:stackQ | lemma | (not yet frozen) | |
@@ -122,6 +132,16 @@ the first claim of (i)) and `thm:twolevel`.
 | `lipschitzClass` | | `lipschitzClass_discrete` ($d=1$ off the diagonal, $L=1$: $\Theta_{\mathrm{Lip}}=\Theta_{\mathrm B}$) | |
 | `tent` | | `tent_self` ($\tau^c_c=m^\star$) | |
 | `IsRegularIn` | `isRegularIn_of_forall_bestArm_eq` | | |
+| `Grid.explorationLevel` | | `Grid.explorationLevel_of_le` ($0$ in batch 1) | |
+| `FEML.armDensity` | | `FEML.armDensity_singleton` (one instance: density $1$) | |
+| `FEML.likelihood` | | `FEML.likelihood_zero` (no observation: $1$); `likelihood_eq_histLikelihoodRatio` (LMLExplore's likelihood ratio of the history, with respect to the sum of the instances) | |
+| `FEML.mle` | | `FEML.likelihood_le_mle` (it maximises the likelihood) | |
+| `FEML.IsUnderexplored` | | | `FEML.not_isUnderexplored_zero` ($w=0$: never) |
+| `FEML.next`, `feml` | `exists_feml_run` (a run on every grid) | `FEML.next_of_lt`, `FEML.next_of_exists`, `FEML.next_of_forall_not` (the three branches of Algorithm 1) | |
+
+The checks of `FEML` are in `Incognita/BatchedBandits/FEML.lean`, except
+`likelihood_eq_histLikelihoodRatio` (`Checks.lean`) and `exists_feml_run`
+(`Incognita/P012/Witnesses.lean`).
 
 Non-vacuity of the frozen statements: `Incognita/P012/Witnesses.lean` (`<name>_satisfiable`).
 
@@ -216,6 +236,27 @@ Non-vacuity of the frozen statements: `Incognita/P012/Witnesses.lean` (`<name>_s
     $f_P$, $f_Q$" is `P = γ.withDensity fP`, `Q = γ.withDensity fQ` with measurable
     `fP fQ : ℝ → ℝ≥0∞`, so that every version of the densities is covered; $e^{-\mathrm{Ch}}$ is
     Mathlib's `EReal.exp (-Ch)` ($e^{-\infty}=0$).
+17. **Orders and densities of `def:mle`.** "$\Theta$ finite and ordered" is an enumeration
+    `eΘ : Fin M ≃ Θ` and the order of the arms an enumeration `e : Fin K ≃ α`; the statements hold
+    for all of them. "The first element that maximises" is P006's `firstArgmax`. The densities
+    $f_{\theta,b}$ with respect to $\sum_{\theta'\in\Theta}\theta'_b$ are Mathlib's `rnDeriv`, as real
+    numbers: one fixed version of the paper's densities. LMLExplore's `histLikelihoodRatio` is the
+    same product without the cutoff (`likelihood_eq_histLikelihoodRatio`).
+    The likelihood is a function of the history and of a cutoff `r` (the paper's $t_\ell$).
+    `lem:mle` needs no order: it assumes `Θ.Finite`.
+18. **The exploration level** `g.explorationLevel t` takes the paper's round $t$ (numbered from 1):
+    a real supremum over the finite set $t_1<u\le t$, with $b(u)$ = `g.batchOf (u - 1)`; it is $0$
+    for $t\le t_1$, where the paper does not define it. In `FEML.next`, at the round `n = t - 1`,
+    the level is `g.explorationLevel (n + 1)` and $N_b(t-1)$ is `pullCount' n h b`.
+19. **"Pathwise, under every instance"** (`lem:decomp`, `lem:tracking`), as in P000: a trajectory
+    `(O, A, Y)` at an outcome `ω` such that every action is `FEML.next` of the history, with
+    arbitrary real rewards; no probability is involved.
+20. **`FEML` as a learner for imposed grids** is the family `g ↦ feml eΘ e w ε g`; $\mathcal M_0$ is
+    `InfoModel 0` of this family, "deterministic" is LML's `Algorithm.IsDeterministic` on every
+    grid, and "does not depend on $x$" is visible: the family has no such parameter.
+21. **Constants.** The constant of `thm:upper`(i) is chosen after $\Theta$, $w$, $\varepsilon$,
+    $\theta$ and the grid, and before $b$ and $\ell$. The $r_0$ and $c_0$ of `lem:tracking` are the
+    paper's explicit ones, $\bar x$ is `⨆ j, g.ratio j` with bounded ratios.
 
 ## Back-translations
 
@@ -368,6 +409,111 @@ From the Lean alone: same setting; if `C_∂(θ) = C(θ)` then `C_x(θ) = ofReal
 `C_1(θ) = C(θ)`.
 
 Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.feml_infoModel_zero` (thm:upper, first claim; thm:main (ii), first claim)
+
+From the Lean alone: let `Θ` satisfy `IsStructuredClass` and be enumerated by `eΘ : Fin M ≃ Θ`, let
+`e` enumerate the arms, `w` cover `Θ` and `ε > 0`. On every grid the algorithm `feml eΘ e w ε g` is
+deterministic, and the family `g ↦ feml eΘ e w ε g` belongs to the information model with `0`
+batch ends known ahead.
+
+Difference with the paper's node: none in content (modelling decision 20).
+
+### `Incognita.Statements.P012.feml_count_le` (thm:upper (i))
+
+From the Lean alone: same setting, `g` a grid with `g.ratio → x`, `1 ≤ x`, `θ ∈ Θ`. There is a real `c`
+such that for every arm `b ≠ bestArm θ` and every `ℓ ≥ 2`, the expected number of pulls of `b` in the
+rounds `< t_ℓ` under `feml` is at most `(1 + ε) w_b max_{2 ≤ i ≤ ℓ} (x_i log t_i) + c`.
+
+Difference with the paper's node: none in content; one `c` serves all the arms `b` (modelling decision 21).
+
+### `Incognita.Statements.P012.feml_limsup_count` (thm:upper (ii), the counts)
+
+From the Lean alone: same setting; for every arm `b ≠ bestArm θ`, the `limsup` in `ℝ≥0∞` of
+`ofReal (E_θ[N_b(t_ℓ)] / log t_ℓ)` is at most `ofReal ((1 + ε) x w_b)`.
+
+Difference with the paper's node: none in content (modelling decision 14).
+
+### `Incognita.Statements.P012.feml_limsup_regret` (thm:upper (ii), the regret; thm:main (ii))
+
+From the Lean alone: same setting; the `limsup` in `ℝ≥0∞` of `ofReal (R_θ(t_ℓ) / log t_ℓ)` is at most
+`ofReal ((1 + ε) x c_w(θ))`, with `c_w(θ) = allocationCost w θ`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.feml_isConsistent` (thm:upper (ii), consistency; thm:main (ii))
+
+From the Lean alone: same setting without `θ`; `feml eΘ e w ε g` is consistent at the batch ends of `g`
+on `Θ`.
+
+Difference with the paper's node: none (the unused `θ` and `b` are omitted).
+
+### `Incognita.Statements.P012.feml_limsup_lt_sq` (thm:main (iii), second claim)
+
+From the Lean alone: same setting with `θ ∈ Θ`; if `0 < structuredConstant Θ θ` and
+`ofReal ((1 + ε) c_w(θ)) / structuredConstant Θ θ < ofReal x`, then `feml` is consistent at the batch
+ends on `Θ` and `limsup_ℓ ofReal (R_θ(t_ℓ) / log t_ℓ) < ofReal (x²) * structuredConstant Θ θ`.
+
+Difference with the paper's node: none in content: $0<C(\theta)\le c_w(\theta)<\infty$, so the quotient in `ℝ≥0∞`
+is the paper's.
+
+### `Incognita.Statements.P012.feml_count_decomposition` (lem:decomp)
+
+From the Lean alone: same class, orders, `w` and `ε`, any grid; let the actions of a trajectory be those
+of `FEML.next` on its history. For `ℓ ≥ 2`, `θ ∈ Θ` and `b ≠ bestArm θ`, the number of pulls of `b`
+in the rounds `< t_ℓ` is at most `t_1 + 1 + (1 + ε) w_b lev(t_ℓ)` plus the sum over `1 ≤ j ≤ ℓ - 1` of
+`t_{j+1} - t_j` for the indices `j` at which the best arm of `FEML.mle` at the cutoff `t_j` is not
+`bestArm θ`.
+
+Difference with the paper's node: none in content (modelling decision 19).
+
+### `Incognita.Statements.P012.explorationLevel_t_eq` (lem:level, first claim)
+
+From the Lean alone: for a grid and `ℓ ≥ 2`, `lev(t_ℓ)` equals the maximum of `x_i log t_i` over
+`2 ≤ i ≤ ℓ`, and is at least `x_ℓ log t_ℓ`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.explorationLevel_limsup_le` (lem:level, second claim)
+
+From the Lean alone: for a grid with `g.ratio → x`, `1 ≤ x`, the `limsup` in `ℝ≥0∞` of
+`ofReal (lev(t_ℓ) / log t_ℓ)` is at most `ofReal x`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.feml_tracking` (lem:tracking)
+
+From the Lean alone: setting of `feml_count_decomposition`, on a grid with bounded ratios. Let
+`r₀ = max (t_1 + 1) ⌈4 (1 + ε) (∑_c w_c) sup_j x_j⌉` and `c₀ = (1 + ε) (∑_c w_c) lev(r₀) + 2K + 1`. For
+every `t ≥ max (r₀ - 1) (t_1 + 1)` and every arm `c`, the number of pulls of `c` in the rounds `< t`
+is at least `(1 + ε) w_c lev(t) - c₀`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.likelihood_ratio_tail` (lem:mle)
+
+From the Lean alone: let `Θ` be finite and satisfy `IsStructuredClass`, `θ, λ ∈ Θ`, `s ∈ [0, 1]`,
+`t ≥ 1`, `n : α → ℕ` and `alg` any algorithm. Under `θ`, the event that the likelihood of `λ` on the
+rounds `< t` is at least that of `θ` and that every arm `c` is pulled at least `n_c` times in these
+rounds has probability at most `exp(-∑_c n_c Ch_s(θ_c, λ_c))`, in `ℝ≥0∞`.
+
+Difference with the paper's node: none in content (modelling decision 17).
+
+### `Incognita.Statements.P012.feml_wrong_decision` (lem:wrong)
+
+From the Lean alone: setting of `feml_infoModel_zero`, a grid with bounded ratios and `θ ∈ Θ`. There are
+`ℓ₀ ≥ 2` and a real `c₁` such that for every `ℓ ≥ ℓ₀` the probability under `feml` and `θ` that the
+best arm of the maximum-likelihood instance at `t_ℓ` is not `bestArm θ` is at most
+`c₁ t_ℓ^(-(1 + ε) x_ℓ)`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.summable_wrong_batches` (lem:sum)
+
+From the Lean alone: for a grid with `g.ratio → x`, `1 ≤ x`, and `ε > 0`, the series over `j ≥ 0` of
+`(t_{j+2} - t_{j+1}) t_{j+1}^(-(1 + ε) x_{j+1})` is summable.
+
+Difference with the paper's node: the index is shifted by one.
 
 ## Open problems
 
