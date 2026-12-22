@@ -47,8 +47,8 @@ the first claim of (i)) and `thm:twolevel`.
 | cor:two | corollary | (not yet frozen) | |
 | cor:contrast | corollary | (not yet frozen) | |
 | thm:boundary | theorem | (not yet frozen) | (i), first claim: next statements pull request (its witness needs a class with an alternative at the boundary) |
-| thm:boundary | frozen | Incognita.Statements.P012.regret_liminf_boundary | (i), second claim |
-| thm:boundary | frozen | Incognita.Statements.P012.regret_limsup_boundary | (ii) |
+| thm:boundary | frozen | Incognita.Statements.P012.regret_liminf_boundary | (i), second claim; proved by `Incognita.P012.regret_liminf_boundary` (`Incognita/P012/BoundaryRegret.lean`), from `thm:twolevel`(i) and $x^2C_\partial(\theta)\le C_x(\theta)$ (`Incognita.P012.mul_boundaryConstant_le_twoLevelConstant`) |
+| thm:boundary | frozen | Incognita.Statements.P012.regret_limsup_boundary | (ii); proved by `Incognita.P012.regret_limsup_boundary`, from `thm:twolevel`(ii) in the same way |
 | def:bernoulli | definition | Incognita.BatchedBandits.bernoulliClass, Incognita.BatchedBandits.meanVec | new |
 | cor:bernoulli | corollary | (not yet frozen) | |
 | def:regular | definition | Incognita.BatchedBandits.IsRegularIn | new |
@@ -65,8 +65,8 @@ the first claim of (i)) and `thm:twolevel`.
 | lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_empty | (ii); proved by `Incognita.P012.twoLevelConstant_eq_of_boundary_empty` |
 | lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_eq | (iii); proved by `Incognita.P012.twoLevelConstant_eq_of_boundary_eq` |
 | lem:twolevel | lemma | (not yet frozen) | (iv): next statements pull request (its witness needs a class with an alternative at the boundary) |
-| thm:twolevel | frozen | Incognita.Statements.P012.regret_liminf_twoLevel | (i) |
-| thm:twolevel | frozen | Incognita.Statements.P012.regret_limsup_twoLevel | (ii) |
+| thm:twolevel | frozen | Incognita.Statements.P012.regret_liminf_twoLevel | (i); proved by `Incognita.P012.regret_liminf_twoLevel` (`Incognita/P012/BoundaryRegret.lean`): the constraints of a limit of the normalised counts are `Incognita.P012.le_sum_mul_of_tendsto`; the case $x=1$ is not apart, since `Incognita.P012.two_batches_ahead` holds for every grid |
+| thm:twolevel | frozen | Incognita.Statements.P012.regret_limsup_twoLevel | (ii); proved by `Incognita.P012.regret_limsup_twoLevel`, with `Incognita.BatchedBandits.frequently_lt_regret_div_log_t_of_not_isBigO` (counts that are not logarithmic) |
 | def:cp | definition | Incognita.BatchedBandits.allLawsConstant | new |
 | cor:order | corollary | (not yet frozen) | |
 | thm:fluct | theorem | (not yet frozen) | |
@@ -84,7 +84,7 @@ the first claim of (i)) and `thm:twolevel`.
 | lem:tilted | lemma | (not yet frozen) | |
 | lem:stackQ | lemma | (not yet frozen) | |
 | lem:typical | lemma | (not yet frozen) | |
-| lem:twoahead | lemma | (not yet frozen) | |
+| lem:twoahead | lemma | (not yet frozen) | proved, at the index $\ell+1$ and without a ratio limit $x>1$, by `Incognita.P012.two_batches_ahead` (`Incognita/P012/TwoAhead.lean`), without the tilted measure of `def:tilted` nor `lem:tilted`, `lem:stackQ`, `lem:typical`: the instances $\lambda^\pm$ of `def:boundary`(b) have a common minorant $\kappa$, $\lambda^\pm_b\ge(1-\eta)\kappa_b$ with $\mathrm{KL}(\theta_b,\kappa_b)\le\mathrm{KL}(\theta_b,\lambda^0_b)+\eta$ (`Incognita.P012.exists_minorant_of_mem_boundaryAlternatives`, from `Incognita.exists_smul_le_and_klDiv_le_add`), and the change of measure of P000's `pow_mul_exp_neg_le_integral_pullCount_div_add` is applied to whole instances (`Incognita.P012.pow_mul_exp_neg_le_of_common_minorant`) |
 | lem:kinf-ber | lemma | (not yet frozen) | |
 | def:bsp-feasible | definition | (next statements pull requests) | |
 | lem:bsp-alloc | lemma | (not yet frozen) | |
