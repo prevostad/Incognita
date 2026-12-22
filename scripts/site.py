@@ -183,9 +183,11 @@ def stages(c):
 
 CSS = """
 :root{--bg:#fbfaf7;--fg:#1d1d1f;--muted:#5f6368;--card:#fff;--line:#e3e1db;--ok:#1a7f37;--part:#9a6700;
---todo:#8c8c8c;--bad:#cf222e;--link:#0b57d0;--accent:#205ca4;--human:#b0481e;--soft:#f3f1eb}
+--todo:#8c8c8c;--bad:#cf222e;--link:#0b57d0;--accent:#205ca4;--human:#b0481e;--soft:#f3f1eb;
+--s1:#257de0;--s2:#f47230;--s3:#00b894}
 @media (prefers-color-scheme:dark){:root{--bg:#141414;--fg:#ececec;--muted:#a0a0a0;--card:#1e1e1e;
---line:#333;--ok:#3fb950;--part:#d29922;--todo:#7d7d7d;--bad:#f85149;--link:#8ab4f8;--accent:#6ca0dc;--human:#e0865c;--soft:#252525}}
+--line:#333;--ok:#3fb950;--part:#d29922;--todo:#7d7d7d;--bad:#f85149;--link:#8ab4f8;--accent:#6ca0dc;--human:#e0865c;--soft:#252525;
+--s1:#338ced;--s2:#e76624;--s3:#00a888}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
 font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:980px;margin:0 auto;padding:32px 16px 64px}h1{font-size:1.7rem;margin:0 0 4px}
@@ -221,6 +223,7 @@ th{color:var(--muted);font-weight:600}.n{text-align:right;font-variant-numeric:t
 .legend-box b{color:var(--fg)}
 .fig-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 18px}
 .fig-card svg{display:block;width:100%;height:auto}
+.fig-card .hit{fill:transparent}.fig-card .hit:hover{fill:var(--fg);fill-opacity:.08}
 .fig-card.wide{overflow-x:auto}.fig-card.wide svg{min-width:640px}
 .fig-cap{font-size:.83rem;color:var(--muted);margin:8px 0 0}
 .charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;margin:0 0 16px}

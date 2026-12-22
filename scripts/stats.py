@@ -42,7 +42,7 @@ Usage:
 
 The metrics (agents/README.md, "Statistics"): production, quality, formalisation, cost (by role,
 night, paper, Lean pull request, stage, model; to acceptance and to Lean verification),
-contributors, interest scores, the Lean library over time, loop efficiency (open to merge, duration
+contributors, interest scores, the size of the project and the Lean library over time, loop efficiency (open to merge, duration
 of "Build and check"), literature and candidate directions. Extended on 2026-11-19 (owner).
     stats.py events-read FILE...
         The events stored in comment bodies (Markdown files), one TSV line each, the night first.
@@ -51,6 +51,7 @@ Reads only text files, git objects and the GitHub API; never runs anything from 
 Written by Claude for the owner, 2026-11-19. Python 3.11+.
 """
 import argparse
+import ast
 import collections
 import datetime
 import html
@@ -869,25 +870,22 @@ def proof_lengths(text):
     return out
 
 
-def lean_history(repo):
-    """The Lean library under Incognita/ and Statements/: per day (the last commit of the day on the
-    first-parent line of HEAD) files, lines, theorems and lemmas, defs, deprecated aliases; and the
-    distribution of the proof lengths now."""
-    days = collections.OrderedDict()
+def daily_files(repo, wanted, *paths):
+    """The text files of the last commit of each day on the first-parent line of HEAD, oldest day first:
+    ([(day, {path: blob})], {blob: text}), for the paths that `wanted` accepts (under `paths`, if given)."""
+    days = {}
     for line in git(repo, "log", "--first-parent", "--format=%H %ct", "HEAD").splitlines():
         sha, ct = line.split()
-        d = utc(int(ct))[:10]
-        if d not in days:
-            days[d] = sha   # newest first: the day's last commit
-    trees, blobs = {}, set()
-    for d, sha in days.items():
-        files = []
-        for row in git(repo, "ls-tree", "-r", sha, "--", "Incognita", "Statements").splitlines():
+        days.setdefault(utc(int(ct))[:10], sha)   # newest first: the day's last commit
+    trees, blobs = [], set()
+    for d in sorted(days):
+        files = {}
+        for row in git(repo, "ls-tree", "-r", days[d], "--", *paths).splitlines():
             meta, path = row.split("\t", 1)
-            if path.endswith(".lean"):
-                files.append((path, meta.split()[2]))
-                blobs.add(meta.split()[2])
-        trees[d] = files
+            if meta.split()[1] == "blob" and wanted(path):
+                files[path] = meta.split()[2]
+        blobs.update(files.values())
+        trees.append((d, files))
     texts = {}
     if blobs:
         r = subprocess.run(["git", "-C", repo, "cat-file", "--batch"],
@@ -901,18 +899,26 @@ def lean_history(repo):
             size = int(head[2])
             texts[head[0]] = data[nl + 1:nl + 1 + size].decode("utf-8", "replace")
             k = nl + 1 + size + 1
+    return trees, texts
+
+
+def lean_history(repo):
+    """The Lean library under Incognita/ and Statements/: per day (the last commit of the day on the
+    first-parent line of HEAD) files, lines, theorems and lemmas, defs, deprecated aliases; and the
+    distribution of the proof lengths now."""
+    trees, texts = daily_files(repo, lambda p: p.endswith(".lean"), "Incognita", "Statements")
     counts = {b: lean_counts(t) for b, t in texts.items()}
     series = []
-    for d in sorted(trees):
+    for d, files in trees:
         row = {"day": d}
         for part in ("Incognita", "Statements"):
-            c = sum((counts.get(b, collections.Counter()) for p, b in trees[d] if p.startswith(part + "/")),
+            c = sum((counts.get(b, collections.Counter()) for p, b in files.items() if p.startswith(part + "/")),
                     collections.Counter())
             row[part] = {k: c.get(k, 0) for k in ("files", "lines", "theorems", "defs", "deprecated")}
         series.append(row)
     lengths = []
     if series:
-        for p, b in trees[max(trees)]:
+        for p, b in trees[-1][1].items():
             if p.startswith("Incognita/"):
                 lengths += [(p, n, k) for n, k in proof_lengths(texts.get(b, ""))]
     ks = sorted(k for _, _, k in lengths)
@@ -925,6 +931,77 @@ def lean_history(repo):
                                          "buckets": dict(buckets),
                                          "longest": [{"name": n, "file": p, "lines": k} for p, n, k in
                                                      sorted(lengths, key=lambda x: -x[2])[:5]]}}
+
+
+# The size of the project, by part (owner, 2026-12-22): what it produces (Lean, LaTeX) and its
+# infrastructure, i.e. what runs the loop: scripts, their tests, and the texts the agents follow.
+INFRA_PARTS = (("scripts", "Scripts"), ("tests", "Tests"), ("rules", "Rules and roles"))
+TEXT_EXT = (".py", ".sh", ".lean", ".yml", ".yaml", ".md", ".tex", ".sty", ".toml", ".html")
+
+
+def size_part(path):
+    """The part of the project a file counts in (None: data, texts about the literature, copies)."""
+    top, name = path.split("/")[0], path.split("/")[-1]
+    if not path.endswith(TEXT_EXT) or path.startswith("agents/rubrics/tauceti/"):   # a copy of Tau Ceti's
+        return None
+    if top in ("Incognita", "Statements"):
+        return "lean" if path.endswith(".lean") else None
+    if top == "papers":
+        return "latex" if path.endswith(".tex") else None
+    if top == "tests" or (top == "scripts" and name.startswith("test-")):
+        return "tests"
+    if top in ("scripts", ".github"):
+        return "scripts"
+    if top in ("agents", "templates") or path in ("AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "docs/writing.md"):
+        return "rules"
+    return None
+
+
+def function_lengths(path, text):
+    """[(name, lines)] of the functions of a script: Python (top level and methods), or shell: from
+    `name() {` at the start of a line to the first line not indented that ends with `}`."""
+    out = []
+    if path.endswith(".py"):
+        try:
+            tree = ast.parse(text)
+        except (SyntaxError, ValueError):
+            return out
+        for x in tree.body:
+            for f in (x.body if isinstance(x, ast.ClassDef) else [x]):
+                if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    out.append((f.name, f.end_lineno - f.lineno + 1))
+    elif path.endswith(".sh"):
+        lines, i = text.splitlines(), 0
+        while i < len(lines):
+            m = re.match(r"([A-Za-z_][A-Za-z0-9_-]*)\(\) *\{", lines[i])
+            j = i
+            if m and not re.search(r"\}\s*(#.*)?$", lines[i]):
+                j = next((k for k in range(i + 1, len(lines)) if re.match(r"\}|\S.*\}\s*$", lines[k])), i)
+            if m:
+                out.append((m.group(1), j - i + 1))
+            i = j + 1
+    return out
+
+
+def project_size(repo):
+    """Lines per day of the Lean library, the papers' LaTeX and the infrastructure (INFRA_PARTS); and,
+    now, the longest files of the infrastructure and the longest functions of its scripts."""
+    trees, texts = daily_files(repo, size_part)
+    count = {b: len(t.splitlines()) for b, t in texts.items()}
+    series = []
+    for d, files in trees:
+        row = dict({"day": d, "lean": 0, "latex": 0}, **{k: 0 for k, _ in INFRA_PARTS})
+        for p, b in files.items():
+            row[size_part(p)] += count.get(b, 0)
+        row["infrastructure"] = sum(row[k] for k, _ in INFRA_PARTS)
+        series.append(row)
+    now_files = trees[-1][1] if trees else {}
+    infra = [(p, b) for p, b in now_files.items() if size_part(p) in dict(INFRA_PARTS)]
+    files = sorted(((count.get(b, 0), p) for p, b in infra), key=lambda x: (-x[0], x[1]))
+    funcs = sorted(((n, name, p) for p, b in infra if size_part(p) == "scripts"
+                    for name, n in function_lengths(p, texts.get(b, ""))), key=lambda x: (-x[0], x[1]))
+    return {"series": series, "longest_files": [{"file": p, "lines": n} for n, p in files[:5]],
+            "longest_functions": [{"name": f, "file": p, "lines": n} for n, f, p in funcs[:5]]}
 
 
 TO_CHECK_RE = re.compile(r"\(\s*to be checked\s*\)", re.I)
@@ -1550,6 +1627,7 @@ def collect(repo=".", fixtures=None, audit=None):
         data["contributors"]["models"] = (data["cost"] or {}).get("by_model")
     data["efficiency"] = efficiency(all_prs, src if gh_ok else None, tasks, events, data["warnings"]) if gh_ok else None
     data["lean"] = lean_history(repo)
+    data["size"] = project_size(repo)
     data["literature"] = literature(repo)
     data["directions"] = directions(repo, C, prs if gh_ok else None)
     if gh_ok:
@@ -1739,48 +1817,77 @@ def svg_hbar(items, title, caption="", fmt_val=str, color="var(--accent)"):
     return "".join(parts)
 
 
-def svg_lean_growth(series):
-    """Line chart SVG of Lean theorems/lemmas in Incognita/ and frozen statements in Statements/ over time."""
-    if not series or len(series) < 2:
+def axis_ticks(top):
+    """Round ticks from 0 to at least `top`, at most five."""
+    step = 1
+    while step * 4 < top:
+        step = next(m * 10 ** k for k in range(12) for m in (1, 2, 5) if m * 10 ** k > step)
+    return [step * k for k in range(-(-max(top, 1) // step) + 1)]
+
+
+def svg_project_size(series):
+    """Lines over time: Lean, LaTeX, infrastructure (its parts stacked). Three plots side by side, each with
+    its own scale, over the same dates (a day without a commit keeps its place on the axis)."""
+    if len(series) < 2:
         return ""
-    W, H = 900, 195
-    pad_l, pad_r, pad_t, pad_b = 46, 22, 26, 30
-    pw, ph = W - pad_l - pad_r, H - pad_t - pad_b
-    thms = [r["Incognita"]["theorems"] for r in series]
-    stmts = [r["Statements"]["theorems"] for r in series]
-    ymax = max(max(thms), max(stmts), 1)
-    n = len(series)
+    day = [datetime.date.fromisoformat(r["day"]).toordinal() for r in series]
+    W, H, PW, GAP, L, T, B = 960, 250, 300, 30, 40, 66, 24
+    ph = H - T - B
+    panels = (("Lean", "library and frozen statements", (("lean", "Lean", "var(--s1)"),)),
+              ("LaTeX", "papers", (("latex", "LaTeX", "var(--s1)"),)),
+              ("Infrastructure", "what runs the loop", tuple(
+                  (k, n, "var(--s%d)" % (i + 1)) for i, (k, n) in enumerate(INFRA_PARTS))))
+    out = ['<div class="fig-card wide"><svg viewBox="0 0 %d %d" role="img" aria-label="Lines of Lean, LaTeX and '
+           'infrastructure over time">' % (W, H)]
 
-    def pt(i, v):
-        x = pad_l + pw * i / (n - 1)
-        y = pad_t + ph - ph * v / ymax
-        return x, y
+    def text(x, y, s, size=10, anchor="start", fill="var(--muted)", extra=""):
+        out.append('<text x="%.1f" y="%.1f" font-size="%s" text-anchor="%s" fill="%s"%s>%s</text>'
+                   % (x, y, size, anchor, fill, extra, html.escape(s)))
+    for n, (title, sub, parts) in enumerate(panels):
+        x0 = n * (PW + GAP)
+        pw = PW - L - 6
+        total = [sum(r[k] for k, _, _ in parts) for r in series]
+        ticks = axis_ticks(max(total))
 
-    parts = ['<div class="fig-card"><svg viewBox="0 0 %d %d" role="img" aria-label="Lean library growth over time">' % (W, H)]
-    parts.append('<text x="%d" y="15" font-size="12" font-weight="700" fill="var(--fg)">Lean library growth on main</text>' % pad_l)
-    for k in range(5):
-        val = round(ymax * k / 4)
-        y = pad_t + ph - ph * k / 4
-        parts.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="var(--line)" stroke-width="1"/>' % (pad_l, y, W - pad_r, y))
-        parts.append('<text x="%d" y="%.1f" font-size="10" text-anchor="end" fill="var(--muted)">%d</text>' % (pad_l - 6, y + 3, val))
-    for vals, col, label in ((thms, "var(--accent)", "Library theorems & lemmas"), (stmts, "var(--ok)", "Frozen statements")):
-        pts = " ".join("%.1f,%.1f" % pt(i, v) for i, v in enumerate(vals))
-        parts.append('<polyline fill="none" stroke="%s" stroke-width="2.2" points="%s"/>' % (col, pts))
-        lx, ly = pt(n - 1, vals[-1])
-        parts.append('<circle cx="%.1f" cy="%.1f" r="3.5" fill="%s"/>' % (lx, ly, col))
-    # X-axis ticks (up to 6 evenly spaced dates)
-    idxs = sorted({0, n - 1} | {round(k * (n - 1) / min(5, n - 1)) for k in range(min(6, n))})
-    for i in idxs:
-        x, _ = pt(i, 0)
-        parts.append('<text x="%.1f" y="%d" font-size="10" text-anchor="middle" fill="var(--muted)">%s</text>'
-                     % (x, H - 10, html.escape(series[i]["day"][5:])))
-    # Inline legend top-right
-    parts.append('<line x1="600" y1="12" x2="618" y2="12" stroke="var(--accent)" stroke-width="2.5"/>')
-    parts.append('<text x="624" y="15" font-size="10.5" fill="var(--muted)">Library theorems (%d)</text>' % thms[-1])
-    parts.append('<line x1="760" y1="12" x2="778" y2="12" stroke="var(--ok)" stroke-width="2.5"/>')
-    parts.append('<text x="784" y="15" font-size="10.5" fill="var(--muted)">Frozen statements (%d)</text>' % stmts[-1])
-    parts.append("</svg></div>")
-    return "".join(parts)
+        def px(i):
+            return x0 + L + pw * (day[i] - day[0]) / (day[-1] - day[0])
+
+        def py(v):
+            return T + ph - ph * v / ticks[-1]
+        text(x0, 14, title, 12, fill="var(--fg)", extra=' font-weight="700"')
+        text(x0 + PW - 6, 14, "{:,} lines".format(total[-1]), 12, "end", "var(--fg)")
+        if len(parts) == 1:
+            text(x0, 30, sub)
+        else:
+            for i, (k, name, col) in enumerate(parts):   # the legend, with the values of the last day
+                x = x0 + (0, 92, 172)[i]
+                out.append('<rect x="%d" y="22" width="9" height="9" rx="2" fill="%s"/>' % (x, col))
+                text(x + 13, 30, name)
+                text(x + 13, 43, "{:,}".format(series[-1][k]))
+        for v in ticks:
+            out.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="var(--line)"/>' % (x0 + L, py(v), x0 + L + pw, py(v)))
+            text(x0 + L - 6, py(v) + 3, "{:,}".format(v), anchor="end")
+        base = [0] * len(series)
+        for k, _, col in parts:
+            upper = [b + r[k] for b, r in zip(base, series)]
+            line = " ".join("%.1f,%.1f" % (px(i), py(v)) for i, v in enumerate(upper))
+            back = " ".join("%.1f,%.1f" % (px(i), py(base[i])) for i in reversed(range(len(series))))
+            out.append('<polygon points="%s %s" fill="%s" fill-opacity="%s"/>'
+                       % (line, back, col, "0.12" if len(parts) == 1 else "0.35"))
+            out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="2" stroke-linejoin="round"/>' % (line, col))
+            base = upper
+        for i, anchor in ((0, "start"), (len(series) - 1, "end")):
+            text(px(i), H - 8, series[i]["day"][5:], anchor=anchor)
+        for i, r in enumerate(series):   # the values of a day, on hover (the page has no script)
+            a = px(i) if i == 0 else (px(i - 1) + px(i)) / 2
+            b = px(i) if i == len(series) - 1 else (px(i) + px(i + 1)) / 2
+            tip = ["%s: %s lines" % (r["day"], "{:,}".format(total[i]))]
+            if len(parts) > 1:
+                tip += ["%s: %s" % (name, "{:,}".format(r[k])) for k, name, _ in parts]
+            out.append('<rect class="hit" x="%.1f" y="%d" width="%.1f" height="%d"><title>%s</title></rect>'
+                       % (a, T, max(b - a, 1), ph, html.escape("\n".join(tip))))
+    out.append("</svg></div>")
+    return "".join(out)
 
 
 def html_fragment(d):
@@ -2081,6 +2188,31 @@ def html_fragment(d):
                           for k, v in ru["papers"].items()]))
         out.append("</section>")
 
+    size = d.get("size")
+    if size and size["series"]:
+        z = size["series"][-1]
+        out.append('<section><h2 id="size">Size of the project</h2>'
+                   "<p>Lines on <code>main</code>, at the end of each day with a commit. The infrastructure is what runs "
+                   "the loop: the scripts and workflows, their tests, and the rules and role files the agents follow "
+                   "(not counted: roadmaps, literature, catalogue, and the copy of Tau Ceti's rubrics). Each plot has its "
+                   "own scale. Today: one line of infrastructure for %s lines of Lean and LaTeX, and %s lines of tests "
+                   "for 100 lines of scripts.</p>"
+                   % ("%.1f" % ((z["lean"] + z["latex"]) / z["infrastructure"]) if z["infrastructure"] else "–",
+                      round(100 * z["tests"] / z["scripts"]) if z["scripts"] else "–"))
+        out.append(svg_project_size(size["series"]))
+        out.append("<p>Size alone does not tell whether the infrastructure is well built; long files and long "
+                   "functions are where it gets hard to change.</p>")
+        out.append(table(["Longest functions of the scripts", "File", "Lines"],
+                         [["<code>%s</code>" % e(x["name"]), e(x["file"]), fmt(x["lines"])]
+                          for x in size["longest_functions"]], num=(2,)))
+        z_det = [table(["Longest files of the infrastructure", "Lines"],
+                       [[e(x["file"]), fmt(x["lines"])] for x in size["longest_files"]], num=(1,)),
+                 table(["Day", "Lean", "LaTeX", "Infrastructure"] + [n for _, n in INFRA_PARTS],
+                       [[e(r["day"]), fmt(r["lean"]), fmt(r["latex"]), fmt(r["infrastructure"])]
+                        + [fmt(r[k]) for k, _ in INFRA_PARTS] for r in size["series"]], num=range(1, 7))]
+        out.append(fold("Longest files, and lines per day", "".join(z_det)))
+        out.append("</section>")
+
     if lean and lean["series"]:
         last_l = lean["series"][-1]
         pf = lean["proofs"]
@@ -2092,7 +2224,6 @@ def html_fragment(d):
                       last_l["Incognita"]["theorems"], last_l["Incognita"]["defs"],
                       last_l["Statements"]["files"], last_l["Statements"]["theorems"],
                       fmt(pf["median"]), fmt(pf["max"])))
-        out.append(svg_lean_growth(lean["series"]))
         l_det = []
         rows = []
         for r in lean["series"]:

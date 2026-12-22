@@ -471,6 +471,26 @@ with tempfile.TemporaryDirectory() as t:
     ok("Lean library: proof lengths now",
        lean["proofs"]["count"] == 3 and lean["proofs"]["buckets"]["1-5"] == 3 and lean["proofs"]["max"] == 3
        and lean["proofs"]["longest"][0]["name"] == "f_pos")
+    z = d["size"]
+    ok("size: lines of Lean, LaTeX and each part of the infrastructure per day",
+       [r["day"] for r in z["series"]] == ["2026-11-16", "2026-11-17", "2026-11-18"]
+       and z["series"][0] == {"day": "2026-11-16", "lean": 0, "latex": 3, "scripts": 0, "tests": 0, "rules": 0,
+                              "infrastructure": 0}
+       and z["series"][2]["lean"] == LEAN_A.count("\n") + 3)
+    ok("size: the part of each file",
+       [S.size_part(p) for p in ("scripts/loop.sh", "scripts/test-loop.sh", "scripts/server/test-sandbox.sh",
+                                 "tests/canaries/run.sh", ".github/workflows/ci.yml", "agents/roles/prove.md", "AGENTS.md",
+                                 "scripts/Audit.lean", "papers/P001-a/paper.tex", "Statements/P001/a.lean")]
+       == ["scripts", "tests", "tests", "tests", "scripts", "rules", "rules", "scripts", "latex", "lean"]
+       and {S.size_part(p) for p in ("agents/rubrics/tauceti/a.md", "Statements/P001/a.lock", "papers/P001-a/DOSSIER.md",
+                                     "literature/notes/A20.md", "catalogue/x.toml", "roadmaps/BB/ROADMAP.md")} == {None})
+    ok("size: length of the functions, shell and Python",
+       S.function_lengths("a.sh", "a() { echo x; }\nb() {  # note\n  c() { :; }\n  if x; then y; fi\n}\nz=1\nd() {\n}\ne() { s=\"$s\n\"; }\n")
+       == [("a", 1), ("b", 4), ("d", 2), ("e", 2)]
+       and S.function_lengths("a.py", "def f():\n    def g():\n        pass\n    return g\n\n\nclass A:\n    def m(self):\n        pass\n")
+       == [("f", 4), ("m", 2)] and S.function_lengths("a.py", "def (") == [])
+    ok("size: round ticks that cover the maximum",
+       S.axis_ticks(185379) == [0, 50000, 100000, 150000, 200000] and S.axis_ticks(0) == [0, 1] and S.axis_ticks(4) == [0, 1, 2, 3, 4])
     ef = d["efficiency"]
     ok("efficiency: open to merge by kind of pull request",
        ef["open_to_merge_hours"]["paper"]["median"] == 48.0 and ef["open_to_merge_hours"]["statements"]["median"] == 48.0
@@ -507,7 +527,7 @@ with tempfile.TemporaryDirectory() as t:
        and fe.count("(≈, 1 estimated)") >= 5 and "(≈, 1 estimated)" in me
        and "Of which ≈" in fe and "≈ $0.90" in fe)
     ok("html: every section", all('id="%s"' % x in frag for x in (
-        "production", "quality", "formalisation", "cost", "stages", "contributors", "interest", "lean",
+        "production", "quality", "formalisation", "cost", "stages", "contributors", "interest", "size", "lean",
         "efficiency", "literature", "reuse", "details")))
     ok("html: KPI cards, chart SVGs, folded operational tables; the pipeline diagram is on How it works",
        'class="kpis"' in frag and "<svg " in frag and 'class="fold"' in frag and 'id="pipeline"' not in frag

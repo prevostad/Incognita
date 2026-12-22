@@ -485,6 +485,9 @@ the locks and proof markers on `main` with their history, `certify.py` (levels),
   `stats.py events-block --log`);
 - the interest score of each paper (the scope referee's /10 on the pull request that added it, its
   last report that gives one; the same reader as the site's cards) and their distribution;
+- the size of the project over time (`project_size`; owner, 2026-12-22): lines of Lean, of the papers'
+  LaTeX, and of the infrastructure (scripts and workflows, their tests, the rules and role files),
+  with the longest files and functions of the infrastructure;
 - the Lean library over time (the last commit of each day on `main`): files, lines, theorems and
   lemmas, definitions and deprecated aliases under `Incognita/` and `Statements/`; the lengths of the
   proofs now (lines from a theorem to the next top-level line);
