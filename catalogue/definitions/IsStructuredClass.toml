@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsStructuredClass"
+module = "Incognita.BatchedBandits.StructuredClass"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "ass:class"
+meaning = "A class Θ of instances with unique optimal arms: Θ ⊆ 𝒫 (unitBandits α) and every θ ∈ Θ has an arm a with gap θ b > 0 for every b ≠ a."
+conventions = "Optimality through LML's gap; the optimal arm a⋆(θ) is then LML's bestArm θ (bestArm_eq_of_forall_gap_pos)."
+source = "[INC-P012, Assumption ass:class]"
+
+[checks]
+witness = ["Incognita.P012.isStructuredClass_twoInstance"]
+known_cases = []
+exclusion = ["Incognita.P012.not_isStructuredClass_twoArmInstance_half"]
+non_vacuity = ["Incognita.P012.boundary_le_structured_satisfiable", "Incognita.P012.boundary_of_finite_satisfiable", "Incognita.P012.boundary_eq_structured_of_path_satisfiable"]

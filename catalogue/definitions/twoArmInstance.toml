@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.twoArmInstance"
+module = "Incognita.BatchedBandits.BernoulliClasses"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:two"
+meaning = "The two-armed instance (Ber(1/2), Ber(q)); Θ_p = {twoArmInstance 0, twoArmInstance p} (Definition def:two) and Θ_{q,r} = {twoArmInstance q, twoArmInstance r} (Definition def:qr)."
+conventions = "Arms Bool: arm 1 of the paper is true, arm 2 is false."
+source = "[INC-P012, Definition def:two]"
+
+[checks]
+witness = ["Incognita.P012.isStructuredClass_twoInstance"]
+known_cases = []
+exclusion = []
+non_vacuity = []

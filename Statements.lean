@@ -537,3 +537,6 @@ public import Statements.P011.virtual
 public import Statements.P011.virtual_full
 public import Statements.P011.window
 public import Statements.P011.window_full
+public import Statements.P012.boundary_eq_structured_of_path
+public import Statements.P012.boundary_le_structured
+public import Statements.P012.boundary_of_finite

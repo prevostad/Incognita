@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.lipschitzClass"
+module = "Incognita.BatchedBandits.BernoulliClasses"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:lipschitz"
+meaning = "Lipschitz Bernoulli bandits Θ_Lip(d, L): the instances of Θ_B with |m_b - m_c| ≤ L d(b, c) for all arms b, c."
+conventions = "d : α → α → ℝ (a metric, L > 0: hypotheses of the statements)."
+source = "[INC-P012, Definition def:lipschitz]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.P012.lipschitzClass_discrete"]
+exclusion = []
+non_vacuity = []

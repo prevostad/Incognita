@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.structuredConstant"
+module = "Incognita.BatchedBandits.StructuredClass"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:gl"
+meaning = "The structured constant C(θ): inf of sum_b η_b Δ_b(θ) over η ≥ 0 with sum_b η_b KL(θ_b, λ_b) ≥ 1 for every confusing λ."
+conventions = "Reuses P007's gravesLai on sameOptLaw Θ θ; valued in ℝ≥0∞ (0 * ∞ = 0, inf ∅ = ∞); weights in [0, ∞] give the same value as the paper's [0, ∞) under ass:class (Incognita.P007.gravesLai_reduction)."
+source = "[INC-P012, Definition def:gl]"
+
+[checks]
+witness = ["Incognita.P012.structuredConstant_eq_zero_of_confusing_eq_empty"]
+known_cases = ["Incognita.P012.div_klDiv_le_structuredConstant"]
+exclusion = ["Incognita.P012.structuredConstant_twoInstance_ne_zero"]
+non_vacuity = ["Incognita.P012.boundary_le_structured_satisfiable", "Incognita.P012.boundary_eq_structured_of_path_satisfiable"]

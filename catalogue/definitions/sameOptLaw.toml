@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.sameOptLaw"
+module = "Incognita.BatchedBandits.StructuredClass"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:gl"
+meaning = "The instances λ of Θ that give the optimal arm bestArm θ of θ the law of θ."
+conventions = "Auxiliary class: confusing Θ θ and structuredConstant Θ θ are P007's alt and gravesLai of this class."
+source = "[INC-P012, Definition def:gl]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.boundary_le_structured_satisfiable", "Incognita.P012.boundary_eq_structured_of_path_satisfiable"]

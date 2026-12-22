@@ -2,6 +2,7 @@ module  -- shake: keep-all --deprecated_module: ignore
 
 public import Incognita.Basic
 public import Incognita.BatchedBandits.Batched
+public import Incognita.BatchedBandits.BernoulliClasses
 public import Incognita.BatchedBandits.ChangeOfMeasure
 public import Incognita.BatchedBandits.Consistency
 public import Incognita.BatchedBandits.Counting
@@ -49,6 +50,7 @@ public import Incognita.BatchedBandits.Queue
 public import Incognita.BatchedBandits.Relations
 public import Incognita.BatchedBandits.StackEvents
 public import Incognita.BatchedBandits.StackEventsXOne
+public import Incognita.BatchedBandits.StructuredClass
 public import Incognita.BatchedBandits.Sums
 public import Incognita.BatchedBandits.Thinned
 public import Incognita.BatchedBandits.Tilt
@@ -406,6 +408,8 @@ public import Incognita.P011.VirtualLaw
 public import Incognita.P011.VirtualModel
 public import Incognita.P011.Window
 public import Incognita.P011.Witnesses
+public import Incognita.P012.Checks
+public import Incognita.P012.Witnesses
 public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct

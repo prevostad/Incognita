@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.batchEndConstant"
+module = "Incognita.BatchedBandits.StructuredClass"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:kappa"
+meaning = "The optimal batch-end constant κ(θ) of a class on a grid: the infimum over the learners batched on the grid and consistent at its batch ends on the class of limsup_ℓ R_θ(t_ℓ) / log t_ℓ, R_θ(t) = sum_b Δ_b(θ) E_θ[N_b(t)]."
+conventions = "The ratio is taken in ℝ≥0∞ through ENNReal.ofReal, so that the limsup and the infimum have no junk values; counts are LML's pullCount (no shift at the batch ends)."
+source = "[INC-P012, Definition def:kappa]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.P012.batchEndConstant_le"]
+exclusion = []
+non_vacuity = []
