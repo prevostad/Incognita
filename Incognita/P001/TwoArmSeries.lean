@@ -15,8 +15,8 @@ Step 4 of the proof of the frozen statement `Incognita.Statements.P001.twoArm_tc
 [INC-P001, Lemma `lem:K2-series`]: the remainders after `J ≥ 1` terms of the three series of
 `E[H ∧ S]`, `E_-` and `P_0` are at most `(4 cosh(μb)/b) c_J`, `(1/(2b))(16 c_J + 2g_J/ω_J)` and
 `g_J (μ + ω_J)/(b ω_J²)`. This is the last claim of the frozen statement, from its first three
-(the sums of the series, Steps 1–3 of the paper's proof, not proved yet: they need the
-eigenfunction expansion of the density of Brownian motion killed at `±b`).
+(the sums of the series, Steps 1–3 of the paper's proof, proved in
+`Incognita.P001.TwoArmSeriesSum`).
 
 * The two tail sums: `sum_range_inv_tcFreq_pow_three_le` (`∑_{j ≥ J} ω_j^{-3} ≤ c_J`, by
   telescoping: `(2k + 1)^{-3} ≤ ((2k - 1)^{-2} - (2k + 1)^{-2})/4`, the paper's comparison with
@@ -355,8 +355,8 @@ lemma abs_sub_sum_tcEndTerm_le (hb : 0 < b) {S : ℝ} (hS : 0 < S) {μ x : ℝ} 
 `v ≥ 0`. If the three series sum to `x_C`, `x_E - 1/(1 + e^{2μb})` and `x_P` (`μ = 2v`), their
 remainders after `J ≥ 1` terms are at most `(4 cosh(μb)/b) c_J`, `(1/(2b))(16 c_J + 2g_J/ω_J)`
 and `g_J (μ + ω_J)/(b ω_J²)`. With `x_C = E[H ∧ S]`, `x_E = E_-` and `x_P = P_0` (the first three
-claims of the frozen statement `Incognita.Statements.P001.twoArm_tc_series`, not proved yet),
-this is its last claim, in its form. -/
+claims of the frozen statement `Incognita.Statements.P001.twoArm_tc_series`), this is its last
+claim, in its form. -/
 theorem twoArm_tc_series_remainders (hb : 0 < b) {S : ℝ} (hS : 0 < S) {v : ℝ} (hv : 0 ≤ v)
     {xC xE xP : ℝ} (hC : HasSum (tcClockTerm (2 * v) b S) xC)
     (hE : HasSum (tcExitTerm (2 * v) b S) (xE - 1 / (1 + exp (2 * (2 * v) * b))))
