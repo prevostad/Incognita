@@ -268,13 +268,13 @@ lemma glrWindow_attained {ψ : ℝ → ℝ} {wm wp : ℝ} (hw : wm ≤ wp) (hψ 
     ⟨_, by rintro _ ⟨s, rfl⟩; exact hmax s.property⟩ ⟨s, hs⟩
   exact ⟨hle, t, ht, le_antisymm (hle t ht) (ciSup_le fun s ↦ hmax s.property)⟩
 
-/-- **The expected cost under an alternative** (Steps 3 and 4 of the proof of [INC-P009, Lemma
+/-- **Wald's identities for the cost** (Steps 3 and 4 of the proof of [INC-P009, Lemma
 `lem:mixture`(i)]): under `P_{ϑ - u}`, for a bounded time `σ ≤ n̄` with `{n < σ} ∈ 𝓕_n` and
-`I(ϑ - u, ϑ) E[σ] ≤ L`, `E[δ |S_σ - σ ψ'(ϑ)| + 𝒢_σ(ϑ)] ≤ L + 2 log (2 J(n̄)) + 2 + 2 r + 1` when
-`0 ≤ δ ≤ u / L` and `L ≥ 4 r`; `𝒢` is the likelihood ratio on the window `[ϑ - ū, ϑ]`, `u ≤ ū`. -/
-lemma lintegral_stopped_cost_le (𝔪 : Measure ℝ) [SigmaFinite 𝔪] [NeZero 𝔪]
-    (h𝔪 : ∀ c : ℝ, ¬ id =ᵐ[𝔪] fun _ ↦ c) {ϑ u ub δ vm vp L : ℝ} (hu : 0 < u) (huub : u ≤ ub)
-    (hW : Icc (ϑ - ub) ϑ ⊆ interior (integrableExpSet id 𝔪)) (hvm : 0 < vm)
+`I(ϑ - u, ϑ) E[σ] ≤ L`, the sum of `δ |S_σ - σ ψ'(ϑ)|`, `0 ≤ δ ≤ u / L`, and of the log-likelihood
+ratio `-u S_σ + σ (ψ(ϑ) - ψ(ϑ - u))` of `P_{ϑ - u}` against `P_ϑ` is at most an integrable variable
+of expectation at most `L + 2 r + 1`, when `L ≥ 4 r`. -/
+lemma exists_stopped_cost_bound (𝔪 : Measure ℝ) {ϑ u ub δ vm vp L : ℝ} (hu : 0 < u)
+    (huub : u ≤ ub) (hW : Icc (ϑ - ub) ϑ ⊆ interior (integrableExpSet id 𝔪)) (hvm : 0 < vm)
     (hvmW : ∀ t ∈ Icc (ϑ - ub) ϑ, vm ≤ iteratedDeriv 2 (cgf id 𝔪) t)
     (hvpW : ∀ t ∈ Icc (ϑ - ub) ϑ, iteratedDeriv 2 (cgf id 𝔪) t ≤ vp)
     (hL : 4 * (vp / vm) ≤ L) (hδ0 : 0 ≤ δ) (hδ : δ ≤ u / L)
@@ -283,13 +283,12 @@ lemma lintegral_stopped_cost_le (𝔪 : Measure ℝ) [SigmaFinite 𝔪] [NeZero 
     (hX : ∀ i, HasLaw (X i) (𝔪.expFamily id (ϑ - u)) P) (hXind : iIndepFun X P)
     (hU : IndepFun U (fun ω i ↦ X i ω) P) {σ : Ω → ℕ} (hσm : Measurable σ)
     (hσ : ∀ n : ℕ, MeasurableSet[MeasurableSpace.comap (fun ω ↦ (U ω, fun i : Fin n ↦ X i ω))
-      inferInstance] {ω | n < σ ω}) {nbar : ℝ} (hnbar : 1 ≤ nbar) (hσn : ∀ ω, (σ ω : ℝ) ≤ nbar)
+      inferInstance] {ω | n < σ ω}) {nbar : ℝ} (hσn : ∀ ω, (σ ω : ℝ) ≤ nbar)
     (hcost : (InformationTheory.klDiv (𝔪.expFamily id (ϑ - u)) (𝔪.expFamily id ϑ)).toReal *
       ∫ ω, (σ ω : ℝ) ∂P ≤ L) :
-    ∫⁻ ω, ENNReal.ofReal (δ * |∑ i ∈ Finset.range (σ ω), X i ω - σ ω * deriv (cgf id 𝔪) ϑ| +
-        ⨆ t : Icc (ϑ - ub) ϑ, (σ ω : ℝ) * ((t - ϑ) * ((∑ i ∈ Finset.range (σ ω), X i ω) / σ ω) -
-          cgf id 𝔪 t + cgf id 𝔪 ϑ)) ∂P ≤
-      ENNReal.ofReal (L + (2 * log (2 * (⌊logb 2 nbar⌋₊ + 1)) + 2) + 2 * (vp / vm) + 1) := by
+    ∃ H : Ω → ℝ, Integrable H P ∧ ∫ ω, H ω ∂P ≤ L + 2 * (vp / vm) + 1 ∧
+      ∀ ω, δ * |∑ i ∈ Finset.range (σ ω), X i ω - σ ω * deriv (cgf id 𝔪) ϑ| +
+        (-u * ∑ i ∈ Finset.range (σ ω), X i ω + σ ω * (cgf id 𝔪 ϑ - cgf id 𝔪 (ϑ - u))) ≤ H ω := by
   set ψ := cgf id 𝔪 with hψdef
   set s := ϑ - u with hs
   have hsW : s ∈ Icc (ϑ - ub) ϑ := ⟨by linarith, by linarith⟩
@@ -342,66 +341,9 @@ lemma lintegral_stopped_cost_le (𝔪 : Measure ℝ) [SigmaFinite 𝔪] [NeZero 
   have hEsL : Es ≤ 2 * L / (vm * u ^ 2) := by
     rw [le_div_iff₀ (by positivity)]
     linarith [mul_le_mul_of_nonneg_right hT1.1 hEs0]
-  -- the expected maximum
-  set g : Ω → ℝ≥0∞ := fun ω ↦ ⨆ (n : ℕ) (_ : (n : ℝ) ≤ nbar), ENNReal.ofReal
-    (⨆ t : Icc (ϑ - ub) ϑ, n * ((t - s) * ((∑ i ∈ Finset.range n, X i ω) / n) - ψ t + ψ s))
-    with hg
-  set k := 2 * log (2 * (⌊logb 2 nbar⌋₊ + 1)) + 2 with hk
-  have hgk : ∫⁻ ω, g ω ∂P ≤ ENNReal.ofReal k :=
-    (glr_window_expected_max 𝔪 h𝔪 (hW ⟨le_rfl, by linarith⟩) (hW hϑW) hsW.1 hsW.2 hX hXind
-      hnbar).1
-  have hk0 : 0 ≤ k := by
-    have := log_nonneg (show 1 ≤ 2 * ((⌊logb 2 nbar⌋₊ : ℝ) + 1) by
-      linarith [(Nat.cast_nonneg ⌊logb 2 nbar⌋₊ : (0 : ℝ) ≤ _)])
-    linarith
-  have hgm : Measurable g := by
-    refine .iSup fun n ↦ .iSup fun _ ↦ ENNReal.measurable_ofReal.comp ?_
-    exact (measurable_iSup_glrWindow hψa.continuousOn n s).comp (by fun_prop)
-  have hgtop : ∫⁻ ω, g ω ∂P ≠ ∞ := (hgk.trans_lt ENNReal.ofReal_lt_top).ne
-  have hgint : Integrable (fun ω ↦ (g ω).toReal) P :=
-    integrable_toReal_of_lintegral_ne_top hgm.aemeasurable hgtop
-  have hgE : ∫ ω, (g ω).toReal ∂P ≤ k := by
-    rw [integral_toReal hgm.aemeasurable (ae_lt_top hgm hgtop)]
-    exact ENNReal.toReal_le_of_le_ofReal hk0 hgk
   -- the pointwise bound
   set H : Ω → ℝ := fun ω ↦ 1 / 2 + δ ^ 2 / 2 * M ω ^ 2 + (-u * M ω) + (δ * (vp * u) + I) * σ ω
     with hH
-  have hne : Nonempty (Icc (ϑ - ub) ϑ) := ⟨⟨ϑ, hϑW⟩⟩
-  have hG0 : ∀ ω, 0 ≤ ⨆ t : Icc (ϑ - ub) ϑ, (σ ω : ℝ) *
-      ((t - ϑ) * ((∑ i ∈ Finset.range (σ ω), X i ω) / σ ω) - ψ t + ψ ϑ) := fun ω ↦ by
-    simpa using (glrWindow_attained hϑW.1 hψa.continuousOn (σ ω : ℝ)
-      ((∑ i ∈ Finset.range (σ ω), X i ω) / σ ω) ϑ).1 ϑ hϑW
-  have hpt : ∀ᵐ ω ∂P, δ * |∑ i ∈ Finset.range (σ ω), X i ω - σ ω * deriv ψ ϑ| +
-      (⨆ t : Icc (ϑ - ub) ϑ, (σ ω : ℝ) * ((t - ϑ) *
-        ((∑ i ∈ Finset.range (σ ω), X i ω) / σ ω) - ψ t + ψ ϑ)) ≤ H ω + (g ω).toReal := by
-    filter_upwards [ae_lt_top hgm hgtop] with ω hω
-    set n := (σ ω : ℝ) with hn
-    have hn0 : 0 ≤ n := Nat.cast_nonneg _
-    set S := ∑ i ∈ Finset.range (σ ω), X i ω with hS
-    have hSM : S = M ω + n * deriv ψ s := hMS ω
-    have hnS : n * (S / n) = S :=
-      mul_div_cancel_of_imp' fun h ↦ by simp [hS, Nat.cast_eq_zero.1 (hn ▸ h)]
-    have h2 : |S - n * deriv ψ ϑ| ≤ |M ω| + vp * u * n := by
-      rw [show S - n * deriv ψ ϑ = M ω - n * (deriv ψ ϑ - deriv ψ s) by rw [hSM]; ring]
-      refine (abs_sub _ _).trans (add_le_add le_rfl ?_)
-      rw [abs_of_nonneg (mul_nonneg hn0 hd0), mul_comm]
-      gcongr
-    have h3 : δ * |M ω| ≤ 1 / 2 + δ ^ 2 / 2 * M ω ^ 2 := by
-      nlinarith [sq_nonneg (δ * |M ω| - 1), sq_abs (M ω)]
-    have h4 := mul_le_mul_of_nonneg_left h2 hδ0
-    have h5 : (⨆ t : Icc (ϑ - ub) ϑ, n * ((t - ϑ) * (S / n) - ψ t + ψ ϑ)) ≤
-        (-u * M ω + I * n) + (g ω).toReal := by
-      refine ciSup_le fun t ↦ ?_
-      have h6 : n * ((t - s) * (S / n) - ψ t + ψ s) ≤ (g ω).toReal :=
-        (ENNReal.ofReal_le_iff_le_toReal hω.ne).1 ((ENNReal.ofReal_le_ofReal
-          ((glrWindow_attained hϑW.1 hψa.continuousOn n (S / n) s).1 t t.property)).trans
-            (le_iSup₂_of_le (σ ω) (hσn ω) le_rfl))
-      have h8 : n * ((t - ϑ) * (S / n) - ψ t + ψ ϑ) = -u * (n * (S / n)) +
-          n * (ψ ϑ - ψ s) + n * ((t - s) * (S / n) - ψ t + ψ s) := by rw [hs]; ring
-      rw [h8, hnS, show -u * S = -u * M ω - u * n * deriv ψ s by rw [hSM]; ring, hI]
-      linarith
-    simp only [hH]
-    linarith
   -- the expectation of the bound
   have hMsqi : Integrable (fun ω ↦ M ω ^ 2) P := hM2.integrable_sq
   have hMi : Integrable M P := hM2.integrable one_le_two
@@ -429,6 +371,100 @@ lemma lintegral_stopped_cost_le (𝔪 : Measure ℝ) [SigmaFinite 𝔪] [NeZero 
       calc δ * (vp * u) * Es ≤ u / L * (vp * u) * (2 * L / (vm * u ^ 2)) := by gcongr
         _ = 2 * (vp / vm) := by field_simp
     linarith
+  refine ⟨H, hHi, hHE, fun ω ↦ ?_⟩
+  set n := (σ ω : ℝ) with hn
+  have hn0 : 0 ≤ n := Nat.cast_nonneg _
+  set S := ∑ i ∈ Finset.range (σ ω), X i ω with hS
+  have hSM : S = M ω + n * deriv ψ s := hMS ω
+  have h2 : |S - n * deriv ψ ϑ| ≤ |M ω| + vp * u * n := by
+    rw [show S - n * deriv ψ ϑ = M ω - n * (deriv ψ ϑ - deriv ψ s) by rw [hSM]; ring]
+    refine (abs_sub _ _).trans (add_le_add le_rfl ?_)
+    rw [abs_of_nonneg (mul_nonneg hn0 hd0), mul_comm]
+    gcongr
+  have h3 : δ * |M ω| ≤ 1 / 2 + δ ^ 2 / 2 * M ω ^ 2 := by
+    nlinarith [sq_nonneg (δ * |M ω| - 1), sq_abs (M ω)]
+  have h4 := mul_le_mul_of_nonneg_left h2 hδ0
+  have h5 : -u * S + n * (ψ ϑ - ψ s) = -u * M ω + I * n := by rw [hSM, hI]; ring
+  simp only [hH]
+  linarith
+
+/-- **The expected cost under an alternative** (Steps 3 and 4 of the proof of [INC-P009, Lemma
+`lem:mixture`(i)]): under `P_{ϑ - u}`, for a bounded time `σ ≤ n̄` with `{n < σ} ∈ 𝓕_n` and
+`I(ϑ - u, ϑ) E[σ] ≤ L`, `E[δ |S_σ - σ ψ'(ϑ)| + 𝒢_σ(ϑ)] ≤ L + 2 log (2 J(n̄)) + 2 + 2 r + 1` when
+`0 ≤ δ ≤ u / L` and `L ≥ 4 r`; `𝒢` is the likelihood ratio on the window `[ϑ - ū, ϑ]`, `u ≤ ū`. -/
+lemma lintegral_stopped_cost_le (𝔪 : Measure ℝ) [SigmaFinite 𝔪] [NeZero 𝔪]
+    (h𝔪 : ∀ c : ℝ, ¬ id =ᵐ[𝔪] fun _ ↦ c) {ϑ u ub δ vm vp L : ℝ} (hu : 0 < u) (huub : u ≤ ub)
+    (hW : Icc (ϑ - ub) ϑ ⊆ interior (integrableExpSet id 𝔪)) (hvm : 0 < vm)
+    (hvmW : ∀ t ∈ Icc (ϑ - ub) ϑ, vm ≤ iteratedDeriv 2 (cgf id 𝔪) t)
+    (hvpW : ∀ t ∈ Icc (ϑ - ub) ϑ, iteratedDeriv 2 (cgf id 𝔪) t ≤ vp)
+    (hL : 4 * (vp / vm) ≤ L) (hδ0 : 0 ≤ δ) (hδ : δ ≤ u / L)
+    {Ω 𝒰 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒰] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → Ω → ℝ} {U : Ω → 𝒰} (hXm : ∀ i, Measurable (X i)) (hUm : Measurable U)
+    (hX : ∀ i, HasLaw (X i) (𝔪.expFamily id (ϑ - u)) P) (hXind : iIndepFun X P)
+    (hU : IndepFun U (fun ω i ↦ X i ω) P) {σ : Ω → ℕ} (hσm : Measurable σ)
+    (hσ : ∀ n : ℕ, MeasurableSet[MeasurableSpace.comap (fun ω ↦ (U ω, fun i : Fin n ↦ X i ω))
+      inferInstance] {ω | n < σ ω}) {nbar : ℝ} (hnbar : 1 ≤ nbar) (hσn : ∀ ω, (σ ω : ℝ) ≤ nbar)
+    (hcost : (InformationTheory.klDiv (𝔪.expFamily id (ϑ - u)) (𝔪.expFamily id ϑ)).toReal *
+      ∫ ω, (σ ω : ℝ) ∂P ≤ L) :
+    ∫⁻ ω, ENNReal.ofReal (δ * |∑ i ∈ Finset.range (σ ω), X i ω - σ ω * deriv (cgf id 𝔪) ϑ| +
+        ⨆ t : Icc (ϑ - ub) ϑ, (σ ω : ℝ) * ((t - ϑ) * ((∑ i ∈ Finset.range (σ ω), X i ω) / σ ω) -
+          cgf id 𝔪 t + cgf id 𝔪 ϑ)) ∂P ≤
+      ENNReal.ofReal (L + (2 * log (2 * (⌊logb 2 nbar⌋₊ + 1)) + 2) + 2 * (vp / vm) + 1) := by
+  obtain ⟨H, hHi, hHE, hHpt⟩ := exists_stopped_cost_bound 𝔪 hu huub hW hvm hvmW hvpW hL hδ0 hδ hXm
+    hUm hX hXind hU hσm hσ hσn hcost
+  set ψ := cgf id 𝔪 with hψdef
+  set s := ϑ - u with hs
+  have hsW : s ∈ Icc (ϑ - ub) ϑ := ⟨by linarith, by linarith⟩
+  have hϑW : ϑ ∈ Icc (ϑ - ub) ϑ := ⟨by linarith, le_rfl⟩
+  have hψa : AnalyticOnNhd ℝ ψ (Icc (ϑ - ub) ϑ) := fun t ht ↦
+    ProbabilityTheory.analyticOnNhd_cgf t (hW ht)
+  -- the expected maximum
+  set g : Ω → ℝ≥0∞ := fun ω ↦ ⨆ (n : ℕ) (_ : (n : ℝ) ≤ nbar), ENNReal.ofReal
+    (⨆ t : Icc (ϑ - ub) ϑ, n * ((t - s) * ((∑ i ∈ Finset.range n, X i ω) / n) - ψ t + ψ s))
+    with hg
+  set k := 2 * log (2 * (⌊logb 2 nbar⌋₊ + 1)) + 2 with hk
+  have hgk : ∫⁻ ω, g ω ∂P ≤ ENNReal.ofReal k :=
+    (glr_window_expected_max 𝔪 h𝔪 (hW ⟨le_rfl, by linarith⟩) (hW hϑW) hsW.1 hsW.2 hX hXind
+      hnbar).1
+  have hk0 : 0 ≤ k := by
+    have := log_nonneg (show 1 ≤ 2 * ((⌊logb 2 nbar⌋₊ : ℝ) + 1) by
+      linarith [(Nat.cast_nonneg ⌊logb 2 nbar⌋₊ : (0 : ℝ) ≤ _)])
+    linarith
+  have hgm : Measurable g := by
+    refine .iSup fun n ↦ .iSup fun _ ↦ ENNReal.measurable_ofReal.comp ?_
+    exact (measurable_iSup_glrWindow hψa.continuousOn n s).comp (by fun_prop)
+  have hgtop : ∫⁻ ω, g ω ∂P ≠ ∞ := (hgk.trans_lt ENNReal.ofReal_lt_top).ne
+  have hgint : Integrable (fun ω ↦ (g ω).toReal) P :=
+    integrable_toReal_of_lintegral_ne_top hgm.aemeasurable hgtop
+  have hgE : ∫ ω, (g ω).toReal ∂P ≤ k := by
+    rw [integral_toReal hgm.aemeasurable (ae_lt_top hgm hgtop)]
+    exact ENNReal.toReal_le_of_le_ofReal hk0 hgk
+  -- the pointwise bound
+  have hne : Nonempty (Icc (ϑ - ub) ϑ) := ⟨⟨ϑ, hϑW⟩⟩
+  have hG0 : ∀ ω, 0 ≤ ⨆ t : Icc (ϑ - ub) ϑ, (σ ω : ℝ) *
+      ((t - ϑ) * ((∑ i ∈ Finset.range (σ ω), X i ω) / σ ω) - ψ t + ψ ϑ) := fun ω ↦ by
+    simpa using (glrWindow_attained hϑW.1 hψa.continuousOn (σ ω : ℝ)
+      ((∑ i ∈ Finset.range (σ ω), X i ω) / σ ω) ϑ).1 ϑ hϑW
+  have hpt : ∀ᵐ ω ∂P, δ * |∑ i ∈ Finset.range (σ ω), X i ω - σ ω * deriv ψ ϑ| +
+      (⨆ t : Icc (ϑ - ub) ϑ, (σ ω : ℝ) * ((t - ϑ) *
+        ((∑ i ∈ Finset.range (σ ω), X i ω) / σ ω) - ψ t + ψ ϑ)) ≤ H ω + (g ω).toReal := by
+    filter_upwards [ae_lt_top hgm hgtop] with ω hω
+    set n := (σ ω : ℝ) with hn
+    set S := ∑ i ∈ Finset.range (σ ω), X i ω with hS
+    have hnS : n * (S / n) = S :=
+      mul_div_cancel_of_imp' fun h ↦ by simp [hS, Nat.cast_eq_zero.1 (hn ▸ h)]
+    have h5 : (⨆ t : Icc (ϑ - ub) ϑ, n * ((t - ϑ) * (S / n) - ψ t + ψ ϑ)) ≤
+        (-u * S + n * (ψ ϑ - ψ s)) + (g ω).toReal := by
+      refine ciSup_le fun t ↦ ?_
+      have h6 : n * ((t - s) * (S / n) - ψ t + ψ s) ≤ (g ω).toReal :=
+        (ENNReal.ofReal_le_iff_le_toReal hω.ne).1 ((ENNReal.ofReal_le_ofReal
+          ((glrWindow_attained hϑW.1 hψa.continuousOn n (S / n) s).1 t t.property)).trans
+            (le_iSup₂_of_le (σ ω) (hσn ω) le_rfl))
+      have h8 : n * ((t - ϑ) * (S / n) - ψ t + ψ ϑ) = -u * (n * (S / n)) +
+          n * (ψ ϑ - ψ s) + n * ((t - s) * (S / n) - ψ t + ψ s) := by rw [hs]; ring
+      rw [h8, hnS]
+      linarith
+    linarith [hHpt ω]
   calc _ ≤ ∫⁻ ω, ENNReal.ofReal (H ω + (g ω).toReal) ∂P :=
         lintegral_mono_ae (hpt.mono fun ω h ↦ ENNReal.ofReal_le_ofReal h)
     _ = ENNReal.ofReal (∫ ω, (H ω + (g ω).toReal) ∂P) := by
