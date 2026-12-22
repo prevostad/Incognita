@@ -10,8 +10,9 @@ public import Incognita.P009.RobbinsMixture
 /-! # P009, `lem:mixture`: the Laplace bound on the log-uniform mixture
 
 Step 2 of the proof of [INC-P009, Lemma `lem:mixture`(i)], with the mixing law on a Borel set of
-[INC-P009, Lemma `lem:mixture-set`]: `laplace_dichotomy` is the case analysis on the maximiser of
-the log-likelihood ratio `E(u) = n (-u x - ψ(ϑ - u) + ψ(ϑ))`, and `lintegral_mixture_le` the bound
+[INC-P009, Lemma `lem:mixture-set`]: `deriv_eq_of_isMax_window` is the first-order condition at
+the maximiser of the log-likelihood ratio `E(u) = n (-u x - ψ(ϑ - u) + ψ(ϑ))`, `laplace_dichotomy`
+the case analysis on this maximiser, and `lintegral_mixture_le` the bound
 `eq:mix-laplace` on the mixture. `mixture_constant_le` compares the constants.
 -/
 
@@ -30,6 +31,29 @@ private lemma nonpos_of_forall_mul_le_sq {e c h₀ : ℝ} (hh₀ : 0 < h₀)
     simpa using ((continuous_const_mul c).tendsto 0).mono_left nhdsWithin_le_nhds
   refine ge_of_tendsto hlim (Filter.eventually_of_mem (Ioc_mem_nhdsGT hh₀) fun t ht ↦ ?_)
   exact le_of_mul_le_mul_right (by linarith [h t ht, sq t]) ht.1
+
+/-- **The first-order conditions at the maximiser** of `E(u) = n (-u x - ψ(ϑ - u) + ψ(ϑ))` over
+`[0, ū]` (Steps 2 and 3a of the proof of [INC-P009, Lemma `lem:mixture`]): at a maximiser `v > 0`,
+`x ≤ ψ'(ϑ - v)`, with equality when `v < ū`. -/
+lemma deriv_eq_of_isMax_window {ψ : ℝ → ℝ} {ϑ ub vm vp n x v : ℝ}
+    (hψ : AnalyticOnNhd ℝ ψ (Icc (ϑ - ub) ϑ))
+    (hvmW : ∀ t ∈ Icc (ϑ - ub) ϑ, vm ≤ iteratedDeriv 2 ψ t)
+    (hvpW : ∀ t ∈ Icc (ϑ - ub) ϑ, iteratedDeriv 2 ψ t ≤ vp) (hn : 0 < n) (hv : v ∈ Ioc 0 ub)
+    (hmax : ∀ u ∈ Icc 0 ub, n * (-u * x - ψ (ϑ - u) + ψ ϑ) ≤ n * (-v * x - ψ (ϑ - v) + ψ ϑ)) :
+    x ≤ deriv ψ (ϑ - v) ∧ (v < ub → deriv ψ (ϑ - v) = x) := by
+  have hmem : ∀ u ∈ Icc 0 ub, ϑ - u ∈ Icc (ϑ - ub) ϑ := fun u hu ↦
+    ⟨by linarith [hu.2], by linarith [hu.1]⟩
+  have hfo : ∀ u ∈ Icc 0 ub, (deriv ψ (ϑ - v) - x) * (u - v) ≤ vp / 2 * (v - u) ^ 2 := by
+    intro u hu
+    have h1 := (sub_sub_deriv_mul_le hψ hvmW hvpW (hmem v ⟨hv.1.le, hv.2⟩) (hmem u hu)).2
+    rw [show ϑ - u - (ϑ - v) = v - u by ring] at h1
+    linarith [le_of_mul_le_mul_left (hmax u hu) hn]
+  have h0 : x ≤ deriv ψ (ϑ - v) := by
+    linarith [nonpos_of_forall_mul_le_sq (e := -(deriv ψ (ϑ - v) - x)) (c := vp / 2) hv.1
+      fun t ht ↦ by linarith [hfo (v - t) ⟨by linarith [ht.2], by linarith [hv.2, ht.1]⟩]]
+  refine ⟨h0, fun hvub ↦ le_antisymm ?_ h0⟩
+  linarith [nonpos_of_forall_mul_le_sq (e := deriv ψ (ϑ - v) - x) (c := vp / 2) (sub_pos.2 hvub)
+    fun t ht ↦ by linarith [hfo (v + t) ⟨by linarith [ht.1, hv.1], by linarith [ht.2]⟩]]
 
 /-- **The two cases of the Laplace bound** (Step 2 of the proof of [INC-P009, Lemma
 `lem:mixture`(i)]): with `E(u) = n (-u x - ψ(ϑ - u) + ψ(ϑ))` on `[0, ū]`, `ū = (1 + ε) u₁`, where
@@ -64,16 +88,9 @@ lemma laplace_dichotomy {ψ : ℝ → ℝ} {ϑ u₁ ε vm vp n x G : ℝ} (hu₁
   set e := deriv ψ (ϑ - v) - x with he
   have hv0 : 0 < v := hv.1.lt_of_ne' fun h ↦ by
     rw [h] at hvG; simp at hvG; linarith
-  -- the first-order conditions at the maximiser
-  have hfo : ∀ u ∈ Icc 0 ub, e * (u - v) ≤ vp * (v - u) ^ 2 / 2 := by
-    intro u hu
-    have h1 := (hT v hv u hu).2
-    have h3 := le_of_mul_le_mul_left ((hle u hu).trans_eq hvG.symm) hn
-    simp only [he]
-    linarith
-  have he0 : 0 ≤ e := neg_nonpos.1 <|
-    nonpos_of_forall_mul_le_sq (e := -e) (c := vp / 2) hv0 fun t ht ↦ by
-      linarith [hfo (v - t) ⟨by linarith [ht.2], by linarith [hv.2, ht.1]⟩]
+  obtain ⟨hx, hxeq⟩ := deriv_eq_of_isMax_window hψ hvmW hvpW hn ⟨hv0, hv.2⟩ fun u hu ↦
+    (hle u hu).trans_eq hvG.symm
+  have he0 : 0 ≤ e := sub_nonneg.2 hx
   rcases hv.2.eq_or_lt with hvub | hvub
   · -- the maximiser is `ū`
     right
@@ -121,9 +138,7 @@ lemma laplace_dichotomy {ψ : ℝ → ℝ} {ϑ u₁ ε vm vp n x G : ℝ} (hu₁
     linarith [mul_le_mul_of_nonneg_left h5 hn.le]
   · -- an interior maximiser
     left
-    have he1 : e ≤ 0 := nonpos_of_forall_mul_le_sq (c := vp / 2) (sub_pos.2 hvub) fun t ht ↦ by
-      linarith [hfo (v + t) ⟨by linarith [ht.1], by linarith [ht.2]⟩]
-    have he2 : deriv ψ (ϑ - v) = x := by linarith
+    have he2 : deriv ψ (ϑ - v) = x := hxeq hvub
     refine ⟨v, hv0, ?_, fun u hu ↦ ?_⟩
     · have h := (hT v hv 0 ⟨le_rfl, hub0.le⟩).2
       rw [sub_zero, sub_zero, he2] at h
