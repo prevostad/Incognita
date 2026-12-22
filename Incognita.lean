@@ -171,6 +171,7 @@ public import Incognita.P001.RealizeCell
 public import Incognita.P001.RealizeDiscrete
 public import Incognita.P001.RestartFrozen
 public import Incognita.P001.RestartLevel
+public import Incognita.P001.RewardEmbedding
 public import Incognita.P001.RiskContinuous
 public import Incognita.P001.RiskSemicontinuous
 public import Incognita.P001.ScreenCost
@@ -195,6 +196,7 @@ public import Incognita.P001.TimeChange
 public import Incognita.P001.TransferAlloc
 public import Incognita.P001.TransferContinuous
 public import Incognita.P001.TransferCoupling
+public import Incognita.P001.TransferDiscretization
 public import Incognita.P001.TransferExpFamily
 public import Incognita.P001.TransferLikelihood
 public import Incognita.P001.TransferPerturbation

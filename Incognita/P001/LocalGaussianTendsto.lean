@@ -19,7 +19,8 @@ bound is `prop:u-local`(i) (`local_gaussian_lower`). For the upper bound, take a
 with continuous rules and `sup_H r(π, ·) < c` (`iInf_iSup_risk_le_valueOn`), and play its
 discretization `π_T[0, 1]` (`ScreenCore.coreArm`).
 
-* **Rewards read on Brownian paths** (`regret_gaussian_stack`): by the stack model
+* **Rewards read on Brownian paths** (`regret_gaussian_stack`, from `regret_eq_lintegral_stack`,
+  the regret of any instance read on its stacks): by the stack model
   (`Incognita.P010.onlineKernel_apply_eq_map_stackHist`), the rewards of the arm `k` are the
   increments `√T (Y^h_k((i + 1)/T) - Y^h_k(i/T))` of the paths `Y^h_k(s) = h_k s + Y_k(s)` of a
   strong model. No invariance principle is needed.
@@ -159,6 +160,52 @@ lemma stackHist_apply (f : (n : ℕ) → (Fin n → α × ℝ) → α) (X : α �
 variable [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α] {Ω : Type*}
   [MeasurableSpace Ω] {P : Measure Ω} {U : Ω → ℝ} {Y : Ω → α → C(ℝ≥0, ℝ)}
 
+/-- **The regret read on stacks.** Let `f` be the choices of a deterministic learner, and let the
+rewards be read on random stacks `X`, where `X k i` are independent of law `ν k`. The regret of the
+learner on `ν` at horizon `T` is the mean of `∑_k Δ_k N_k(T)`, where the pulls `N(T)` are those of
+the stack model on `X`. -/
+lemma regret_eq_lintegral_stack {ν : Kernel α ℝ} [IsMarkovKernel ν] {X : Ω → α → ℕ → ℝ}
+    (hXm : Measurable X)
+    (hXlaw : P.map X = Measure.infinitePi fun k : α ↦ Measure.infinitePi fun _ : ℕ ↦ ν k) (T : ℕ)
+    {f : (n : ℕ) → (Fin n → α × ℝ) → α} (hf : ∀ n, Measurable (f n)) {v : Ω → ℕ → α}
+    (hv : ∀ ω s, v ω s = f s (stackHist f (X ω) s)) :
+    (Measurable fun ω ↦ ∑ k, Bandits.gap ν k * pullCount (fun j (_ : Unit) ↦ v ω j) k T ()) ∧
+    ENNReal.ofReal (∫ ω, Bandits.regret ν IT.action T ω
+        ∂(trajMeasure (Algorithm.deterministic (fun n p ↦ f n (histPairs p.1))
+          fun n ↦ (hf n).comp ((measurable_histPairs n).comp measurable_fst))
+          (Environment.bandit ν))) =
+      ∫⁻ ω, ENNReal.ofReal
+        (∑ k, Bandits.gap ν k * pullCount (fun j (_ : Unit) ↦ v ω j) k T ()) ∂P := by
+  set alg : Algorithm Unit α ℝ := Algorithm.deterministic (fun n p ↦ f n (histPairs p.1))
+    fun n ↦ (hf n).comp ((measurable_histPairs n).comp measurable_fst) with halg
+  set G : (Fin T → α × ℝ) → ℝ := fun x ↦ ∑ i, Bandits.gap ν (x i).1 with hG
+  have hGmeas : Measurable G := Finset.measurable_sum _ fun i _ ↦
+    (measurable_of_finite (Bandits.gap ν)).comp (measurable_fst.comp (measurable_pi_apply i))
+  have hSm : Measurable fun ω ↦ stackHist f (X ω) T := (P010.measurable_stackHist hf T).comp hXm
+  -- in terms of the pulls
+  have hGv : ∀ ω, G (stackHist f (X ω) T) =
+      ∑ k, Bandits.gap ν k * pullCount (fun j (_ : Unit) ↦ v ω j) k T () := fun ω ↦ by
+    have h1 : G (stackHist f (X ω) T) = ∑ s ∈ range T, Bandits.gap ν (v ω s) := by
+      rw [← Fin.sum_univ_eq_sum_range (fun s ↦ Bandits.gap ν (v ω s))]
+      exact Finset.sum_congr rfl fun i _ ↦ by rw [stackHist_apply, hv]
+    rw [h1, ← sum_pullCount_mul (A := fun j (_ : Unit) ↦ v ω j) () (Bandits.gap ν) T]
+    exact Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
+  simp_rw [← hGv]
+  refine ⟨hGmeas.comp hSm, ?_⟩
+  have h1 := onlineKernel_ofAlgorithm_apply (IT.isAlgEnvSeq_trajMeasure alg
+    (Environment.bandit ν)) T ((fun _ ↦ 0, fun _ _ ↦ 0) : Source α)
+  rw [P010.onlineKernel_apply_eq_map_stackHist (f := f) hf (fun n x ↦ by
+    simp [TransferAlgorithm.ofAlgorithm, alg, Kernel.deterministic_apply]) ν T, ← hXlaw,
+    Measure.map_map (P010.measurable_stackHist hf T) hXm] at h1
+  have hhm : Measurable fun ω : ℕ → Round Unit α ℝ ↦ histPairs (history IT.obs IT.action
+      IT.feedback T ω) := (measurable_histPairs T).comp (IT.measurable_hist T)
+  rw [ofReal_integral_regret_eq_lintegral]
+  have hGo : Measurable fun x ↦ ENNReal.ofReal (G x) := ENNReal.measurable_ofReal.comp hGmeas
+  have h2 := lintegral_map (μ := P) (g := fun ω ↦ stackHist f (X ω) T) hGo hSm
+  rw [show (fun ω ↦ stackHist f (X ω) T) = (fun x ↦ stackHist f x T) ∘ X from rfl, h1,
+    lintegral_map hGo hhm] at h2
+  exact h2
+
 /-- **The regret read on Brownian paths.** Let `f` be the choices of a deterministic learner. On
 the instance `(𝒩(h_k/√T, 1))_k`, its regret at horizon `T ≥ 1` is `√T` times the mean of
 `∑_k (max h - h_k) N_k(T)/T`, where the pulls `N(T)` are those of the stack model on the increments
@@ -180,8 +227,6 @@ lemma regret_gaussian_stack (hM : IsStrongModel α P U Y) {T : ℕ} (hT : 0 < T)
   have hP := hM.isProbabilityMeasure
   have hsq : 0 < √(T : ℝ) := Real.sqrt_pos.2 (Nat.cast_pos.2 hT)
   set ν := LMLExplore.Bandits.gaussianBandit (fun k ↦ h k / √T) 1 with hν
-  set alg : Algorithm Unit α ℝ := Algorithm.deterministic (fun n p ↦ f n (histPairs p.1))
-    fun n ↦ (hf n).comp ((measurable_histPairs n).comp measurable_fst) with halg
   set X : Ω → α → ℕ → ℝ := fun ω k i ↦ √T * (drift α h (Y ω) k (Real.toNNReal ((i + 1) / T)) -
     drift α h (Y ω) k (Real.toNNReal (i / T))) with hX
   -- the law of the stacks
@@ -202,49 +247,24 @@ lemma regret_gaussian_stack (hM : IsStrongModel α P U Y) {T : ℕ} (hT : 0 < T)
     simp only [zero_add, one_mul, one_pow, Real.toNNReal_one] at h1
     rw [hν, LMLExplore.Bandits.gaussianBandit_apply, ← h1]
     rfl
-  -- the regret is an integral over the stacks
-  set G : (Fin T → α × ℝ) → ℝ := fun x ↦ ∑ i, Bandits.gap ν (x i).1 with hG
-  have hGmeas : Measurable G := Finset.measurable_sum _ fun i _ ↦
-    (measurable_of_finite (Bandits.gap ν)).comp (measurable_fst.comp (measurable_pi_apply i))
-  have hSm : Measurable fun ω ↦ stackHist f (X ω) T := (P010.measurable_stackHist hf T).comp hXm
-  have hstack : ENNReal.ofReal (∫ ω, Bandits.regret ν IT.action T ω
-      ∂(trajMeasure alg (Environment.bandit ν))) =
-        ∫⁻ ω, ENNReal.ofReal (G (stackHist f (X ω) T)) ∂P := by
-    have h1 := onlineKernel_ofAlgorithm_apply (IT.isAlgEnvSeq_trajMeasure alg
-      (Environment.bandit ν)) T ((fun _ ↦ 0, fun _ _ ↦ 0) : Source α)
-    rw [P010.onlineKernel_apply_eq_map_stackHist (f := f) hf (fun n x ↦ by
-      simp [TransferAlgorithm.ofAlgorithm, alg, Kernel.deterministic_apply]) ν T, ← hXlaw,
-      Measure.map_map (P010.measurable_stackHist hf T) hXm] at h1
-    have hhm : Measurable fun ω : ℕ → Round Unit α ℝ ↦ histPairs (history IT.obs IT.action
-        IT.feedback T ω) := (measurable_histPairs T).comp (IT.measurable_hist T)
-    rw [ofReal_integral_regret_eq_lintegral]
-    have hGo : Measurable fun x ↦ ENNReal.ofReal (G x) := ENNReal.measurable_ofReal.comp hGmeas
-    have h2 := lintegral_map (μ := P) (g := fun ω ↦ stackHist f (X ω) T) hGo hSm
-    rw [show (fun ω ↦ stackHist f (X ω) T) = (fun x ↦ stackHist f x T) ∘ X from rfl, h1,
-      lintegral_map hGo hhm] at h2
-    exact h2
-  -- in terms of the pulls
-  set S : Ω → ℝ := fun ω ↦ ∑ k, ((⨆ i, h i) - h k) *
-    ((pullCount (fun j (_ : Unit) ↦ v ω j) k T () : ℝ) / T) with hS
+  obtain ⟨hm, hreg⟩ := regret_eq_lintegral_stack hXm hXlaw T hf hv
+  -- in terms of the local parameters
   have hgap : ∀ k, Bandits.gap ν k = (√T)⁻¹ * ((⨆ i, h i) - h k) := fun k ↦ by
     simp only [Bandits.gap, hν, LMLExplore.Bandits.integral_id_gaussianBandit, div_eq_mul_inv]
     rw [← Real.iSup_mul_of_nonneg (inv_nonneg.2 hsq.le)]
     ring
-  have hGv : ∀ ω, G (stackHist f (X ω) T) = √T * S ω := fun ω ↦ by
-    have h1 : G (stackHist f (X ω) T) = ∑ s ∈ range T, Bandits.gap ν (v ω s) := by
-      rw [← Fin.sum_univ_eq_sum_range (fun s ↦ Bandits.gap ν (v ω s))]
-      exact Finset.sum_congr rfl fun i _ ↦ by rw [stackHist_apply, hv]
-    rw [h1, ← sum_pullCount_mul (A := fun j (_ : Unit) ↦ v ω j) () (Bandits.gap ν) T, mul_sum]
+  have hS : ∀ ω, ∑ k, Bandits.gap ν k * pullCount (fun j (_ : Unit) ↦ v ω j) k T () =
+      √T * ∑ k, ((⨆ i, h i) - h k) *
+        ((pullCount (fun j (_ : Unit) ↦ v ω j) k T () : ℝ) / T) := fun ω ↦ by
+    rw [mul_sum]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [hgap, show (√(T : ℝ))⁻¹ = √T / T by rw [Real.sqrt_div_self', one_div]]
     ring
-  refine ⟨?_, ?_⟩
-  · have h1 : S = fun ω ↦ (√T)⁻¹ * G (stackHist f (X ω) T) := funext fun ω ↦ by
-      rw [hGv, inv_mul_cancel_left₀ hsq.ne']
-    have h2 : Measurable S := h1 ▸ measurable_const.mul (hGmeas.comp hSm)
-    exact ENNReal.measurable_ofReal.comp h2
-  · rw [hstack]
-    simp_rw [hGv, ENNReal.ofReal_mul hsq.le]
+  simp_rw [hS] at hm hreg
+  refine ⟨ENNReal.measurable_ofReal.comp ?_, ?_⟩
+  · simpa only [inv_mul_cancel_left₀ hsq.ne'] using hm.const_mul (√T)⁻¹
+  · rw [hreg]
+    simp_rw [ENNReal.ofReal_mul hsq.le]
     exact lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
 
 end Stack
