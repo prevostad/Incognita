@@ -8,7 +8,7 @@ conventions = "A family of laws indexed by the arms is a Kernel α ℝ; δ is re
 source = "[INC-P012, Definition def:boundary]"
 
 [checks]
-witness = []
+witness = ["Incognita.P012.twoArmInstance_half_mem_boundaryAlternatives"]
 known_cases = []
 exclusion = ["Incognita.P012.boundaryAlternatives_singleton"]
-non_vacuity = ["Incognita.P012.boundary_le_structured_satisfiable", "Incognita.P012.boundary_of_finite_satisfiable", "Incognita.P012.boundary_eq_structured_of_path_satisfiable"]
+non_vacuity = ["Incognita.P012.boundary_le_structured_satisfiable", "Incognita.P012.boundary_of_finite_satisfiable", "Incognita.P012.boundary_eq_structured_of_path_satisfiable", "Incognita.P012.boundary_alternative_liminf_satisfiable", "Incognita.P012.boundaryConstant_pos_satisfiable", "Incognita.P012.two_batches_ahead_of_le_log_satisfiable"]

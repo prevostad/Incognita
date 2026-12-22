@@ -21,7 +21,10 @@ every grid (`isBatched_hyAlg`) and consistent on `𝒫` at the batch ends of eve
 (`Incognita.P000.hy_tendsto_count`). The laws of the statements on Chernoff coefficients are Dirac
 masses on `[0, 1]`. The statements about FEML use the class `Θ_{3/4}` with the allocation
 `w^p = (0, 1 / log (1 / (1 - p)))` of [INC-P012, Corollary `cor:two`], which covers it
-(`isCovering_allocThreeQuarters`).
+(`isCovering_allocThreeQuarters`). The statements about an alternative at the boundary and about the
+Bernoulli class `Θ_B` use `Θ_B` on two arms and `(Ber(1/2), Ber(1/4))`, for which
+`(Ber(1/2), Ber(1/2))` is an alternative at the boundary
+(`twoArmInstance_half_mem_boundaryAlternatives`).
 -/
 
 @[expose] public section
@@ -93,23 +96,32 @@ lemma hyDExpTwo_isConsistent {Θ : Set (Kernel Bool ℝ)} (hΘ : Θ ⊆ unitBand
   (Incognita.P000.hy_isConsistent two_le_card_bool dExpTwo (by norm_num) tendsto_ratio_dExpTwo
     zero_le_one le_rfl).mono hΘ
 
-/-- Under HY on `𝖣_2`, the counts of the sub-optimal arm `false` of `θ°` are `O(log t_ℓ)`. -/
-lemma hyDExpTwo_log :
-    ∀ b, b ≠ bestArm (twoArmInstance 0) → Asymptotics.IsBigO Filter.atTop
+/-- Under HY on `𝖣_2`, the counts of the sub-optimal arm `false` of `(Ber(1/2), Ber(q))`,
+`q < 1/2`, are `O(log t_ℓ)`. -/
+lemma hyDExpTwo_log_of_lt_half {q : I} (hq : (q : ℝ) < 1 / 2) :
+    ∀ b, b ≠ bestArm (twoArmInstance q) → Asymptotics.IsBigO Filter.atTop
       (fun ℓ : ℕ ↦ ∫ ω, (pullCount IT.action b (dExpTwo.t ℓ) ω : ℝ)
-        ∂(trajMeasure hyDExpTwo (Environment.bandit (twoArmInstance 0))))
+        ∂(trajMeasure hyDExpTwo (Environment.bandit (twoArmInstance q))))
       (fun ℓ : ℕ ↦ Real.log (dExpTwo.t ℓ)) := by
   intro b hb
-  rw [bestArm_of_lt_half (by simp)] at hb
-  have hgap : 0 < gap (twoArmInstance 0) b := gap_pos_of_lt_half (q := 0) (by simp) b hb
+  rw [bestArm_of_lt_half hq] at hb
+  have hgap : 0 < gap (twoArmInstance q) b := gap_pos_of_lt_half hq b hb
   have hT := Incognita.P000.hy_tendsto_count two_le_card_bool dExpTwo (by norm_num)
-    tendsto_ratio_dExpTwo zero_le_one le_rfl (twoArmInstance 0)
-    (twoArmInstance_mem_unitBandits (by simp)) hgap
+    tendsto_ratio_dExpTwo zero_le_one le_rfl (twoArmInstance q)
+    (twoArmInstance_mem_unitBandits (by linarith)) hgap
   refine Asymptotics.isBigO_of_div_tendsto_nhds ?_ _ hT
   filter_upwards [Filter.eventually_ge_atTop 1] with ℓ hℓ hlog
   exfalso
   have h2 : (2 : ℝ) ≤ dExpTwo.t ℓ := by exact_mod_cast dExpTwo.two_le_t hℓ
   exact (Real.log_pos (by linarith)).ne' hlog
+
+/-- Under HY on `𝖣_2`, the counts of the sub-optimal arm `false` of `θ°` are `O(log t_ℓ)`. -/
+lemma hyDExpTwo_log :
+    ∀ b, b ≠ bestArm (twoArmInstance 0) → Asymptotics.IsBigO Filter.atTop
+      (fun ℓ : ℕ ↦ ∫ ω, (pullCount IT.action b (dExpTwo.t ℓ) ω : ℝ)
+        ∂(trajMeasure hyDExpTwo (Environment.bandit (twoArmInstance 0))))
+      (fun ℓ : ℕ ↦ Real.log (dExpTwo.t ℓ)) :=
+  hyDExpTwo_log_of_lt_half (by simp)
 
 /-- The class `Θ_{3/4}` as a set. -/
 noncomputable abbrev classThreeQuarters : Set (Kernel Bool ℝ) :=
@@ -523,5 +535,277 @@ lemma summable_wrong_batches_satisfiable :
     ∃ (K : ℕ) (g : Grid K) (x ε : ℝ), 1 ≤ x ∧ Filter.Tendsto g.ratio Filter.atTop (nhds x) ∧
       0 < ε :=
   ⟨_, dExpTwo, 2, 1, by norm_num, tendsto_ratio_dExpTwo, one_pos⟩
+
+/-! ### The Bernoulli class: `cor:bernoulli`, `lem:kinf-ber`, `thm:boundary`(i), first claim,
+`lem:twoahead` and `lem:twolevel`(iv)
+
+The class is `Θ_B` on two arms and the instance `(Ber(1/2), Ber(1/4))`, for which the family
+`(Ber(1/2), Ber(1/2))` is an alternative at the boundary. -/
+
+/-- The parameter `q = 1/4` of the instance `(Ber(1/2), Ber(1/4))` of `Θ_B`. -/
+noncomputable abbrev oneQuarter : I := ⟨1 / 4, by norm_num, by norm_num⟩
+
+lemma oneQuarter_lt_half : (oneQuarter : ℝ) < 1 / 2 := by norm_num
+
+/-- The Bernoulli class satisfies Assumption `ass:class`. -/
+lemma isStructuredClass_bernoulliClass {α : Type*} [Finite α] [Nonempty α] [MeasurableSpace α]
+    [MeasurableSingletonClass α] : IsStructuredClass (bernoulliClass α) := by
+  have := Fintype.ofFinite α
+  refine ⟨?_, fun θ hθ ↦ ⟨bestArm θ, fun b hb ↦ ?_⟩⟩
+  · rintro θ ⟨p, hp, -, rfl⟩
+    exact bernoulliBandit_mem_unitBandits_of_lt_one p fun b ↦ (hp b).2
+  · rw [gap_eq_bestArm_sub]
+    exact sub_pos.2 (meanVec_lt_bestArm_of_mem_bernoulliClass hθ hb)
+
+lemma twoArmInstance_oneQuarter_mem : twoArmInstance oneQuarter ∈ bernoulliClass Bool :=
+  twoArmInstance_mem_bernoulliClass (by norm_num) oneQuarter_lt_half
+
+/-- `(Ber(1/2), Ber(q))` with `1/2 < q < 1` is in `Θ_B`. -/
+lemma twoArmInstance_mem_bernoulliClass_of_half_lt {q : I} (hq : 1 / 2 < (q : ℝ))
+    (hq1 : (q : ℝ) < 1) : twoArmInstance q ∈ bernoulliClass Bool := by
+  refine ⟨_, fun b ↦ ?_, ⟨false, fun b hb ↦ ?_⟩, rfl⟩
+  · cases b
+    · simp only [Bool.false_eq_true, ite_false]
+      exact ⟨by linarith, hq1⟩
+    · norm_num
+  · cases b
+    · exact absurd rfl hb
+    · simpa using hq
+
+/-- The divergences between two instances `(Ber(1/2), Ber(q))`: `0` on the arm `true`,
+`kl(q, q')` on the arm `false`. -/
+lemma klDiv_twoArmInstance (q q' : I) (b : Bool) :
+    klDiv (twoArmInstance q b) (twoArmInstance q' b) =
+      if b then 0 else LMLExplore.klBer q q' := by
+  cases b with
+  | true => rw [twoArmInstance_true q q', klDiv_self, ite_eq_left rfl]
+  | false => simp [twoArmInstance]
+
+/-- **Witness** for `boundaryAlternatives`: in `Θ_B`, the family `(Ber(1/2), Ber(1/2))` is an
+alternative at the boundary of `(Ber(1/2), Ber(1/4))` [INC-P012, proof of Corollary
+`cor:bernoulli`, Step 3]: `λ^± = (Ber(1/2), Ber(1/2 ± s))` with `s` small. -/
+lemma twoArmInstance_half_mem_boundaryAlternatives :
+    twoArmInstance half ∈ boundaryAlternatives (bernoulliClass Bool)
+      (twoArmInstance oneQuarter) := by
+  have hb := bestArm_of_lt_half oneQuarter_lt_half
+  have hcont (p : I) : ContinuousAt (LMLExplore.klBer p) (1 / 2) :=
+    (LMLExplore.continuousOn_klBer.comp (f := fun q : ℝ ↦ ((p : ℝ), q)) (by fun_prop)
+      fun q hq ↦ ⟨p.property, hq⟩ : ContinuousOn (LMLExplore.klBer p) (Set.Ioo 0 1)).continuousAt
+        (Ioo_mem_nhds (by norm_num) (by norm_num))
+  have hfin : LMLExplore.klBer oneQuarter (1 / 2) ≠ ∞ :=
+    LMLExplore.klBer_ne_top ⟨by norm_num, by norm_num⟩
+  refine ⟨fun b ↦ (twoArmInstance_mem_unitBandits (q := half) (by norm_num)).1 b, ?_, fun b ↦ ?_,
+    fun δ hδ ↦ ?_⟩
+  · rw [hb]
+    exact twoArmInstance_true _ _
+  · rw [klDiv_twoArmInstance]
+    split_ifs
+    · simp
+    · exact hfin
+  have h1 : ∀ᶠ q in nhds (1 / 2 : ℝ), LMLExplore.klBer half q ≤ ENNReal.ofReal δ :=
+    ((hcont half).eventually_lt continuousAt_const (by
+      simpa [LMLExplore.klBer_self] using hδ)).mono fun _ h ↦ h.le
+  have h2 : ∀ᶠ q in nhds (1 / 2 : ℝ), LMLExplore.klBer oneQuarter q ≤
+      LMLExplore.klBer oneQuarter (1 / 2) + ENNReal.ofReal δ :=
+    ((hcont oneQuarter).eventually_lt continuousAt_const
+      (ENNReal.lt_add_right hfin (ENNReal.ofReal_pos.2 hδ).ne')).mono fun _ h ↦ h.le
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 (h1.and h2)
+  obtain ⟨s, hs0, hs1, hsε⟩ : ∃ s : ℝ, 0 < s ∧ s ≤ 1 / 4 ∧ s < ε :=
+    ⟨min (ε / 2) (1 / 4), lt_min (by linarith) (by norm_num), min_le_right _ _,
+      (min_le_left _ _).trans_lt (by linarith)⟩
+  obtain ⟨qm, hqm⟩ : ∃ q : I, (q : ℝ) = 1 / 2 - s := ⟨⟨_, by linarith, by linarith⟩, rfl⟩
+  obtain ⟨qp, hqp⟩ : ∃ q : I, (q : ℝ) = 1 / 2 + s := ⟨⟨_, by linarith, by linarith⟩, rfl⟩
+  have hqm' : (qm : ℝ) < 1 / 2 := by linarith
+  have hqp' : 1 / 2 < (qp : ℝ) := by linarith
+  have key (q : I) (hq : dist (q : ℝ) (1 / 2) < ε) (b : Bool) :
+      klDiv (twoArmInstance half b) (twoArmInstance q b) ≤ ENNReal.ofReal δ ∧
+        klDiv (twoArmInstance oneQuarter b) (twoArmInstance q b) ≤
+          klDiv (twoArmInstance oneQuarter b) (twoArmInstance half b) + ENNReal.ofReal δ := by
+    simp only [klDiv_twoArmInstance]
+    split_ifs
+    · simp
+    · exact hball hq
+  refine ⟨twoArmInstance qm, twoArmInstance_mem_bernoulliClass (by linarith) hqm',
+    twoArmInstance qp, twoArmInstance_mem_bernoulliClass_of_half_lt hqp' (by linarith), ?_, ?_,
+    ?_, ?_, ?_⟩
+  · rw [hb]
+    exact twoArmInstance_true _ _
+  · rw [hb]
+    exact twoArmInstance_true _ _
+  · rw [hb, bestArm_of_lt_half hqm']
+  · rw [hb, bestArm_of_half_lt hqp']
+    decide
+  · rintro ρ (rfl | rfl) b
+    · refine key qm ?_ b
+      rwa [Real.dist_eq, hqm, sub_sub_cancel_left, abs_neg, abs_of_pos hs0]
+    · refine key qp ?_ b
+      rwa [Real.dist_eq, hqp, add_sub_cancel_left, abs_of_pos hs0]
+
+/-- The hypotheses shared by the statements about a learner on `Θ_B`: the class `Θ_B` on two arms,
+the grid `𝖣_2` with ratio limit `x = 2`, HY, and `θ = (Ber(1/2), Ber(1/4))`. -/
+lemma bernoulli_hypotheses :
+    IsStructuredClass (bernoulliClass Bool) ∧ (1 : ℝ) < 2 ∧
+      Filter.Tendsto dExpTwo.ratio Filter.atTop (nhds 2) ∧ IsBatched hyDExpTwo dExpTwo ∧
+      IsConsistentAtBatchEnds hyDExpTwo dExpTwo (bernoulliClass Bool) ∧
+      twoArmInstance oneQuarter ∈ bernoulliClass Bool :=
+  ⟨isStructuredClass_bernoulliClass, by norm_num, tendsto_ratio_dExpTwo, hyDExpTwo_isBatched,
+    hyDExpTwo_isConsistent isStructuredClass_bernoulliClass.1, twoArmInstance_oneQuarter_mem⟩
+
+/-- `thm:boundary`(i), first claim: the setting of `bernoulli_hypotheses`, whose sub-optimal arm has
+logarithmic counts, and `λ⁰ = (Ber(1/2), Ber(1/2))`. -/
+lemma boundary_alternative_liminf_satisfiable :
+    ∃ (Θ : Set (Kernel Bool ℝ)) (g : Grid (Fintype.card Bool)) (x : ℝ)
+      (alg : Algorithm Unit Bool ℝ) (θ : Kernel Bool ℝ) (_ : IsMarkovKernel θ)
+      (l0 : Kernel Bool ℝ), IsStructuredClass Θ ∧ 1 < x ∧
+      Filter.Tendsto g.ratio Filter.atTop (nhds x) ∧
+      IsBatched alg g ∧ IsConsistentAtBatchEnds alg g Θ ∧ θ ∈ Θ ∧
+      (∀ b, b ≠ bestArm θ → Asymptotics.IsBigO Filter.atTop
+        (fun ℓ : ℕ ↦ ∫ ω, (pullCount IT.action b (g.t ℓ) ω : ℝ)
+          ∂(trajMeasure alg (Environment.bandit θ)))
+        (fun ℓ : ℕ ↦ Real.log (g.t ℓ))) ∧ l0 ∈ boundaryAlternatives Θ θ :=
+  have h := bernoulli_hypotheses
+  ⟨_, _, 2, _, _, inferInstance, _, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2,
+    hyDExpTwo_log_of_lt_half oneQuarter_lt_half, twoArmInstance_half_mem_boundaryAlternatives⟩
+
+/-- `lem:twolevel`(iv): the class `Θ_B` on two arms and `(Ber(1/2), Ber(1/4))`. -/
+lemma boundaryConstant_pos_satisfiable :
+    ∃ (Θ : Set (Kernel Bool ℝ)) (θ : Kernel Bool ℝ), IsStructuredClass Θ ∧ θ ∈ Θ ∧
+      (boundaryAlternatives Θ θ).Nonempty :=
+  ⟨_, _, isStructuredClass_bernoulliClass, twoArmInstance_oneQuarter_mem, _,
+    twoArmInstance_half_mem_boundaryAlternatives⟩
+
+/-- `lem:twoahead`: as for `boundary_alternative_liminf`; one constant `c'` bounds the counts at
+every `ℓ ≥ 1`. -/
+lemma two_batches_ahead_of_le_log_satisfiable :
+    ∃ (Θ : Set (Kernel Bool ℝ)) (g : Grid (Fintype.card Bool)) (x : ℝ)
+      (alg : Algorithm Unit Bool ℝ) (θ : Kernel Bool ℝ) (_ : IsMarkovKernel θ)
+      (l0 : Kernel Bool ℝ) (c' : ℝ), IsStructuredClass Θ ∧ 1 < x ∧
+      Filter.Tendsto g.ratio Filter.atTop (nhds x) ∧
+      IsBatched alg g ∧ IsConsistentAtBatchEnds alg g Θ ∧ θ ∈ Θ ∧ l0 ∈ boundaryAlternatives Θ θ ∧
+      ∀ ℓ : ℕ, 1 ≤ ℓ → ∀ b, b ≠ bestArm θ → ∫ ω, (pullCount IT.action b (g.t ℓ) ω : ℝ)
+        ∂(trajMeasure alg (Environment.bandit θ)) ≤ c' * Real.log (g.t ℓ) := by
+  have h := bernoulli_hypotheses
+  have hb := bestArm_of_lt_half oneQuarter_lt_half
+  obtain ⟨C, -, hC⟩ := Asymptotics.bound_of_isBigO_nat_atTop
+    (hyDExpTwo_log_of_lt_half oneQuarter_lt_half false (by rw [hb]; decide))
+  refine ⟨_, dExpTwo, 2, hyDExpTwo, twoArmInstance oneQuarter, inferInstance, _, C, h.1, h.2.1,
+    h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2, twoArmInstance_half_mem_boundaryAlternatives,
+    fun ℓ hℓ b hbne ↦ ?_⟩
+  rw [hb] at hbne
+  obtain rfl : b = false := by simpa using hbne
+  have hlog : 0 < Real.log (dExpTwo.t ℓ) := dExpTwo.logEnd_pos hℓ
+  have := hC hlog.ne'
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hlog] at this
+  exact (le_abs_self _).trans this
+
+/-- `lem:kinf-ber`(i): `p' = 1/2`. -/
+lemma klBer_continuousOn_monotone_satisfiable : ∃ p' : ℝ, p' ∈ Set.Ioo (0 : ℝ) 1 :=
+  ⟨1 / 2, by norm_num, by norm_num⟩
+
+/-- `lem:kinf-ber`(ii): `p = 1/4` and `m = 1/2`. -/
+lemma kinf_bernoulli_eq_klBer_satisfiable :
+    ∃ (p : I) (m : ℝ), 0 < (p : ℝ) ∧ (p : ℝ) < m ∧ m < 1 :=
+  ⟨oneQuarter, 1 / 2, by norm_num, by norm_num, by norm_num⟩
+
+/-- `cor:bernoulli`, the class and the constants: `Θ_B` on two arms has the instance
+`(Ber(1/2), Ber(1/4))`. -/
+lemma bernoulli_constants_satisfiable :
+    Nontrivial Bool ∧ ∃ θ : Kernel Bool ℝ, θ ∈ bernoulliClass Bool :=
+  ⟨inferInstance, _, twoArmInstance_oneQuarter_mem⟩
+
+/-- `cor:bernoulli`(i): the setting of `bernoulli_hypotheses`; the counts are logarithmic. -/
+lemma bernoulli_regret_lower_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (x : ℝ) (alg : Algorithm Unit Bool ℝ) (θ : Kernel Bool ℝ)
+      (_ : IsMarkovKernel θ), 1 < x ∧ Filter.Tendsto g.ratio Filter.atTop (nhds x) ∧
+      IsBatched alg g ∧ IsConsistentAtBatchEnds alg g (bernoulliClass Bool) ∧
+      θ ∈ bernoulliClass Bool ∧ ∀ b, b ≠ bestArm θ → Asymptotics.IsBigO Filter.atTop
+        (fun ℓ : ℕ ↦ ∫ ω, (pullCount IT.action b (g.t ℓ) ω : ℝ)
+          ∂(trajMeasure alg (Environment.bandit θ)))
+        (fun ℓ : ℕ ↦ Real.log (g.t ℓ)) :=
+  have h := bernoulli_hypotheses
+  ⟨_, 2, _, _, inferInstance, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2,
+    hyDExpTwo_log_of_lt_half oneQuarter_lt_half⟩
+
+/-- `cor:bernoulli`(ii): the grid `𝖲_2` (ratio limit `x = 1`), HY and `(Ber(1/2), Ber(1/4))`. -/
+lemma bernoulli_regret_lower_one_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (alg : Algorithm Unit Bool ℝ) (θ : Kernel Bool ℝ)
+      (_ : IsMarkovKernel θ), Filter.Tendsto g.ratio Filter.atTop (nhds 1) ∧
+      IsBatched alg g ∧ IsConsistentAtBatchEnds alg g (bernoulliClass Bool) ∧
+      θ ∈ bernoulliClass Bool :=
+  ⟨seqTwo, hy 1 2 seqTwo, _, inferInstance, tendsto_ratio_seqTwo,
+    isBatched_hyAlg 1 2 _ _ _ seqTwo,
+    (Incognita.P000.hy_isConsistent two_le_card_bool seqTwo le_rfl tendsto_ratio_seqTwo
+      zero_le_one le_rfl).mono isStructuredClass_bernoulliClass.1, twoArmInstance_oneQuarter_mem⟩
+
+/-- `cor:bernoulli`(iii): the grid `𝖣_2`, `x = 2` and `(Ber(1/2), Ber(1/4))`. -/
+lemma bernoulli_hy_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (x : ℝ) (θ : Kernel Bool ℝ), 1 ≤ x ∧
+      Filter.Tendsto g.ratio Filter.atTop (nhds x) ∧ IsMarkovKernel θ ∧
+      θ ∈ bernoulliClass Bool :=
+  ⟨dExpTwo, 2, _, by norm_num, tendsto_ratio_dExpTwo, inferInstance,
+    twoArmInstance_oneQuarter_mem⟩
+
+/-! ### `cor:two` and `cor:contrast` -/
+
+/-- `cor:two`, the class and the constants: `p = 3/4`; `Θ_p`, `k_p` and `w^p` are given by their
+defining equations. -/
+lemma twoInstance_constants_satisfiable :
+    ∃ (p : I) (Θ : Set (Kernel Bool ℝ)) (k : ℝ) (w : Bool → ℝ≥0), 1 / 2 < (p : ℝ) ∧
+      (p : ℝ) < 1 ∧ Θ = {twoArmInstance 0, twoArmInstance p} ∧
+      k = Real.log (1 / (1 - (p : ℝ))) ∧ w = fun b ↦ if b then 0 else k.toNNReal⁻¹ :=
+  ⟨threeQuarters, _, _, _, half_lt_threeQuarters, threeQuarters_lt_one, rfl, rfl, rfl⟩
+
+/-- `cor:two`(i): `p = 3/4`, the grid `𝖣_2` with `x = 2` and HY. -/
+lemma twoInstance_regret_lower_satisfiable :
+    ∃ (p : I) (Θ : Set (Kernel Bool ℝ)) (k : ℝ) (g : Grid (Fintype.card Bool)) (x : ℝ)
+      (alg : Algorithm Unit Bool ℝ), 1 / 2 < (p : ℝ) ∧ (p : ℝ) < 1 ∧
+      Θ = {twoArmInstance 0, twoArmInstance p} ∧ k = Real.log (1 / (1 - (p : ℝ))) ∧ 1 ≤ x ∧
+      Filter.Tendsto g.ratio Filter.atTop (nhds x) ∧ IsBatched alg g ∧
+      IsConsistentAtBatchEnds alg g Θ :=
+  have h := learner_hypotheses
+  ⟨threeQuarters, _, _, _, 2, _, half_lt_threeQuarters, threeQuarters_lt_one, rfl, rfl, h.2.2.1.le,
+    h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1⟩
+
+/-- `cor:two`(iii): `p = 3/4`, orders of `Θ_p` and of the arms, `ε = 1/2` and the grid `𝖣_2` with
+`x = 2`. -/
+lemma twoInstance_feml_lt_sq_satisfiable :
+    ∃ (p : I) (Θ : Set (Kernel Bool ℝ)) (_ : Nonempty Θ) (k : ℝ) (w : Bool → ℝ≥0) (M : ℕ)
+      (_ : Fin M ≃ Θ) (_ : Fin (Fintype.card Bool) ≃ Bool) (ε : ℝ) (g : Grid (Fintype.card Bool))
+      (x : ℝ), 1 / 2 < (p : ℝ) ∧ (p : ℝ) < 1 ∧ Θ = {twoArmInstance 0, twoArmInstance p} ∧
+      k = Real.log (1 / (1 - (p : ℝ))) ∧ (w = fun b ↦ if b then 0 else k.toNNReal⁻¹) ∧ 0 < ε ∧
+      1 < x ∧ Filter.Tendsto g.ratio Filter.atTop (nhds x) ∧ ε < x - 1 :=
+  ⟨threeQuarters, classThreeQuarters, inferInstance, _, _, _, orderThreeQuarters, orderBool, 1 / 2,
+    dExpTwo, 2, half_lt_threeQuarters, threeQuarters_lt_one, rfl, rfl, rfl, by norm_num,
+    by norm_num, tendsto_ratio_dExpTwo, by norm_num⟩
+
+/-- `cor:contrast`, second claim: as `twoInstance_feml_lt_sq_satisfiable`. -/
+lemma contrast_feml_count_satisfiable :
+    ∃ (p : I) (Θ : Set (Kernel Bool ℝ)) (_ : Nonempty Θ) (k : ℝ) (w : Bool → ℝ≥0) (M : ℕ)
+      (_ : Fin M ≃ Θ) (_ : Fin (Fintype.card Bool) ≃ Bool) (ε : ℝ) (g : Grid (Fintype.card Bool))
+      (x : ℝ), 1 / 2 < (p : ℝ) ∧ (p : ℝ) < 1 ∧ Θ = {twoArmInstance 0, twoArmInstance p} ∧
+      k = Real.log (1 / (1 - (p : ℝ))) ∧ (w = fun b ↦ if b then 0 else k.toNNReal⁻¹) ∧ 0 < ε ∧
+      1 < x ∧ Filter.Tendsto g.ratio Filter.atTop (nhds x) := by
+  obtain ⟨p, Θ, h, k, w, M, eΘ, e, ε, g, x, h1, h2, h3, h4, h5, h6, h7, h8, -⟩ :=
+    twoInstance_feml_lt_sq_satisfiable
+  exact ⟨p, Θ, h, k, w, M, eΘ, e, ε, g, x, h1, h2, h3, h4, h5, h6, h7, h8⟩
+
+/-- `cor:two`(ii): as `contrast_feml_count_satisfiable` (`x = 2 ≥ 1`). -/
+lemma twoInstance_feml_satisfiable :
+    ∃ (p : I) (Θ : Set (Kernel Bool ℝ)) (_ : Nonempty Θ) (k : ℝ) (w : Bool → ℝ≥0) (M : ℕ)
+      (_ : Fin M ≃ Θ) (_ : Fin (Fintype.card Bool) ≃ Bool) (ε : ℝ) (g : Grid (Fintype.card Bool))
+      (x : ℝ), 1 / 2 < (p : ℝ) ∧ (p : ℝ) < 1 ∧ Θ = {twoArmInstance 0, twoArmInstance p} ∧
+      k = Real.log (1 / (1 - (p : ℝ))) ∧ (w = fun b ↦ if b then 0 else k.toNNReal⁻¹) ∧ 0 < ε ∧
+      1 ≤ x ∧ Filter.Tendsto g.ratio Filter.atTop (nhds x) := by
+  obtain ⟨p, Θ, h, k, w, M, eΘ, e, ε, g, x, h1, h2, h3, h4, h5, h6, h7, h8⟩ :=
+    contrast_feml_count_satisfiable
+  exact ⟨p, Θ, h, k, w, M, eΘ, e, ε, g, x, h1, h2, h3, h4, h5, h6, h7.le, h8⟩
+
+/-- `cor:contrast`, first claim: the grid `𝖣_2` with `x = 2` and HY, consistent on `𝒫`. -/
+lemma contrast_count_lower_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (x : ℝ) (alg : Algorithm Unit Bool ℝ), 1 < x ∧
+      Filter.Tendsto g.ratio Filter.atTop (nhds x) ∧ IsBatched alg g ∧
+      IsConsistentAtBatchEnds alg g (unitBandits Bool) :=
+  ⟨dExpTwo, 2, _, by norm_num, tendsto_ratio_dExpTwo, hyDExpTwo_isBatched,
+    hyDExpTwo_isConsistent subset_rfl⟩
 
 end Incognita.P012

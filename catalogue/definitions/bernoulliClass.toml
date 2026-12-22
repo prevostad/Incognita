@@ -11,4 +11,4 @@ source = "[INC-P012, Definition def:bernoulli]"
 witness = ["Incognita.P012.twoArmInstance_mem_bernoulliClass"]
 known_cases = []
 exclusion = ["Incognita.P012.twoArmInstance_zero_not_mem_bernoulliClass"]
-non_vacuity = []
+non_vacuity = ["Incognita.P012.bernoulli_constants_satisfiable", "Incognita.P012.bernoulli_regret_lower_satisfiable", "Incognita.P012.bernoulli_regret_lower_one_satisfiable", "Incognita.P012.bernoulli_hy_satisfiable"]

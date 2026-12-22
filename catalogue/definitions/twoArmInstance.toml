@@ -11,4 +11,4 @@ source = "[INC-P012, Definition def:two]"
 witness = ["Incognita.P012.isStructuredClass_twoInstance"]
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P012.twoInstance_constants_satisfiable", "Incognita.P012.twoInstance_regret_lower_satisfiable", "Incognita.P012.twoInstance_feml_satisfiable", "Incognita.P012.twoInstance_feml_lt_sq_satisfiable", "Incognita.P012.contrast_count_lower_satisfiable", "Incognita.P012.contrast_feml_count_satisfiable"]
