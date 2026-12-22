@@ -363,10 +363,12 @@ public import Incognita.P008.LowerBound
 public import Incognita.P008.PositivePart
 public import Incognita.P008.Witnesses
 public import Incognita.P009.BlocksKl
+public import Incognita.P009.ConstantLevel
 public import Incognita.P009.Continuity
 public import Incognita.P009.Crossing
 public import Incognita.P009.CrossingProofs
 public import Incognita.P009.CrossingTail
+public import Incognita.P009.Decomposition
 public import Incognita.P009.DecompositionMargins
 public import Incognita.P009.ElementarySums
 public import Incognita.P009.GaussMixture
@@ -423,6 +425,7 @@ public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
 public import Incognita.StochasticBandits.IMED
+public import Incognita.StochasticBandits.IndexPolicyRun
 public import Incognita.StochasticBandits.KLUCBKurt
 public import Incognita.StochasticBandits.KurtosisDual
 public import Incognita.StochasticBandits.LearnerClasses
