@@ -19,6 +19,9 @@ class: `B` is the cost left to a sub-optimal arm by the class bound at one round
 * `ghosts_cost_le`: the cost of the ghosts, from `lem:ghosts` (for every `K ≥ 2`).
 * `stage_one_prob`: stage 1, the probability that the arm `1` is abandoned on `ν_x`.
 * `stage_two_le`: stage 2, `lem:explosion` with the budget `B - Γ`, against the class bound on `ν'`.
+
+The lemmas `…_of_close` assume the class bound only on the instances whose two useful arms differ by
+at most `w₀`, as part (iii) of the theorem needs.
 -/
 
 @[expose] public section
@@ -128,11 +131,12 @@ variable (h𝔪 : ∀ c : ℝ, ¬ id =ᵐ[𝔪] fun _ ↦ c) (hw₀ : 0 < w₀)
 include h𝔪 hw₀ hvm hvp
 
 omit [SigmaFinite 𝔪] [NeZero 𝔪] in
-/-- (F1) for the arm `2` of the instance `(y, z, ϑ₀ - 4w₀, …)`, `z < y ≤ z + w₀` [INC-P009, proof of
-Theorem `thm:lower`(i), Step 0]. -/
-lemma arm_two_cost_le (hJ : Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) ⊆ interior (integrableExpSet id 𝔪))
+/-- `arm_two_cost_le` when the class bound is assumed only on the instances whose arms `i₁` and `i₂`
+differ by at most `w₀`, as in [INC-P009, Theorem `thm:lower`(iii)]. -/
+lemma arm_two_cost_le_of_close (hJ : Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) ⊆ interior (integrableExpSet id 𝔪))
     [Finite α] (hi : i₁ ≠ i₂) {t : ℕ} (alg : Algorithm Unit α ℝ) {B : ℝ}
     (hcl : ∀ θ : α → ℝ, (∀ k, θ k ∈ Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀)) →
+      |θ i₁ - θ i₂| ≤ w₀ →
       ∀ [IsMarkovKernel (expFamilyBandit 𝔪 θ)], ∀ a, θ a < (⨆ k, θ k) →
         (expFamilyKinf 𝔪 θ a).toReal * (∫ ω, (pullCount IT.action a t ω : ℝ)
           ∂(trajMeasure alg (Environment.bandit (expFamilyBandit 𝔪 θ))) - 1) ≤
@@ -148,15 +152,33 @@ lemma arm_two_cost_le (hJ : Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) ⊆ interior (
   have hsup : (⨆ k, if k = i₁ then y else if k = i₂ then z else ϑ₀ - 4 * w₀) = y := by
     rw [iSup_ite_ite_eq_max hi (by linarith), max_eq_left hzy.le]
   have h := klDiv_mul_count_le h𝔪 hJ hvm hvp hθ (i := i₂) (s := z) (by simp [hi.symm]) hsup hyz
-    (hcl _ hθ i₂ (by rw [hsup]; simpa [hi.symm] using hzy))
+    (hcl _ hθ (by simpa [hi.symm, abs_of_pos (sub_pos.2 hzy)] using hyz) i₂
+      (by rw [hsup]; simpa [hi.symm] using hzy))
   rwa [sub_add_cancel] at h
 
 omit [SigmaFinite 𝔪] [NeZero 𝔪] in
-/-- (F1) for the arm `1` of the instance `(y, z, ϑ₀ - 4w₀, …)`, `y < z ≤ y + w₀` [INC-P009, proof of
+/-- (F1) for the arm `2` of the instance `(y, z, ϑ₀ - 4w₀, …)`, `z < y ≤ z + w₀` [INC-P009, proof of
 Theorem `thm:lower`(i), Step 0]. -/
-lemma arm_one_cost_le (hJ : Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) ⊆ interior (integrableExpSet id 𝔪))
+lemma arm_two_cost_le (hJ : Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) ⊆ interior (integrableExpSet id 𝔪))
     [Finite α] (hi : i₁ ≠ i₂) {t : ℕ} (alg : Algorithm Unit α ℝ) {B : ℝ}
     (hcl : ∀ θ : α → ℝ, (∀ k, θ k ∈ Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀)) →
+      ∀ [IsMarkovKernel (expFamilyBandit 𝔪 θ)], ∀ a, θ a < (⨆ k, θ k) →
+        (expFamilyKinf 𝔪 θ a).toReal * (∫ ω, (pullCount IT.action a t ω : ℝ)
+          ∂(trajMeasure alg (Environment.bandit (expFamilyBandit 𝔪 θ))) - 1) ≤
+            B - vp * w₀ ^ 2 / 2)
+    {y z : ℝ} (hz : ϑ₀ - 4 * w₀ ≤ z) (hzy : z < y) (hyz : y - z ≤ w₀) (hy : y ≤ ϑ₀ + w₀) :
+    let ν := expFamilyBandit 𝔪 fun k ↦ if k = i₁ then y else if k = i₂ then z else ϑ₀ - 4 * w₀
+    ∀ [IsMarkovKernel ν], (InformationTheory.klDiv (𝔪.expFamily id z) (𝔪.expFamily id y)).toReal *
+      ∫ ω, (pullCount IT.action i₂ t ω : ℝ) ∂(trajMeasure alg (Environment.bandit ν)) ≤ B :=
+  arm_two_cost_le_of_close h𝔪 hw₀ hvm hvp hJ hi alg (fun θ hθ _ _ ↦ hcl θ hθ) hz hzy hyz hy
+
+omit [SigmaFinite 𝔪] [NeZero 𝔪] in
+/-- `arm_one_cost_le` when the class bound is assumed only on the instances whose arms `i₁` and `i₂`
+differ by at most `w₀`. -/
+lemma arm_one_cost_le_of_close (hJ : Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) ⊆ interior (integrableExpSet id 𝔪))
+    [Finite α] (hi : i₁ ≠ i₂) {t : ℕ} (alg : Algorithm Unit α ℝ) {B : ℝ}
+    (hcl : ∀ θ : α → ℝ, (∀ k, θ k ∈ Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀)) →
+      |θ i₁ - θ i₂| ≤ w₀ →
       ∀ [IsMarkovKernel (expFamilyBandit 𝔪 θ)], ∀ a, θ a < (⨆ k, θ k) →
         (expFamilyKinf 𝔪 θ a).toReal * (∫ ω, (pullCount IT.action a t ω : ℝ)
           ∂(trajMeasure alg (Environment.bandit (expFamilyBandit 𝔪 θ))) - 1) ≤
@@ -172,17 +194,34 @@ lemma arm_one_cost_le (hJ : Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) ⊆ interior (
   have hsup : (⨆ k, if k = i₁ then y else if k = i₂ then z else ϑ₀ - 4 * w₀) = z := by
     rw [iSup_ite_ite_eq_max hi hy, max_eq_right hyz.le]
   have h := klDiv_mul_count_le h𝔪 hJ hvm hvp hθ (i := i₁) (s := y) (by simp) hsup hzy
-    (hcl _ hθ i₁ (by rw [hsup]; simpa using hyz))
+    (hcl _ hθ (by simpa [hi.symm, abs_sub_comm y, abs_of_pos (sub_pos.2 hyz)] using hzy) i₁
+      (by rw [hsup]; simpa using hyz))
   rwa [sub_add_cancel] at h
 
-/-- **The cost of the ghosts** [INC-P009, Lemma `lem:ghosts`(ii), (iii)], for every `K ≥ 2`: under
-the class bound at the round `t`, with a right side at most `log T`, the ghosts cost at most
-`K̄ / log T` on `ν_x` and `K̄ / (log T)³` on `ν'`. -/
-lemma ghosts_cost_le {A : Set ℝ} (hA : IsParameterSet 𝔪 A)
+omit [SigmaFinite 𝔪] [NeZero 𝔪] in
+/-- (F1) for the arm `1` of the instance `(y, z, ϑ₀ - 4w₀, …)`, `y < z ≤ y + w₀` [INC-P009, proof of
+Theorem `thm:lower`(i), Step 0]. -/
+lemma arm_one_cost_le (hJ : Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) ⊆ interior (integrableExpSet id 𝔪))
+    [Finite α] (hi : i₁ ≠ i₂) {t : ℕ} (alg : Algorithm Unit α ℝ) {B : ℝ}
+    (hcl : ∀ θ : α → ℝ, (∀ k, θ k ∈ Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀)) →
+      ∀ [IsMarkovKernel (expFamilyBandit 𝔪 θ)], ∀ a, θ a < (⨆ k, θ k) →
+        (expFamilyKinf 𝔪 θ a).toReal * (∫ ω, (pullCount IT.action a t ω : ℝ)
+          ∂(trajMeasure alg (Environment.bandit (expFamilyBandit 𝔪 θ))) - 1) ≤
+            B - vp * w₀ ^ 2 / 2)
+    {y z : ℝ} (hy : ϑ₀ - 4 * w₀ < y) (hyz : y < z) (hzy : z - y ≤ w₀) (hz : z ≤ ϑ₀ + w₀) :
+    let ν := expFamilyBandit 𝔪 fun k ↦ if k = i₁ then y else if k = i₂ then z else ϑ₀ - 4 * w₀
+    ∀ [IsMarkovKernel ν], (InformationTheory.klDiv (𝔪.expFamily id y) (𝔪.expFamily id z)).toReal *
+      ∫ ω, (pullCount IT.action i₁ t ω : ℝ) ∂(trajMeasure alg (Environment.bandit ν)) ≤ B :=
+  arm_one_cost_le_of_close h𝔪 hw₀ hvm hvp hJ hi alg (fun θ hθ _ _ ↦ hcl θ hθ) hy hyz hzy hz
+
+/-- `ghosts_cost_le` when the class bound is assumed only on the instances whose arms `i₁` and `i₂`
+differ by at most `w₀`. -/
+lemma ghosts_cost_le_of_close {A : Set ℝ} (hA : IsParameterSet 𝔪 A)
     (hseg : Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) ⊆ A)
     [Fintype α] (hi : i₁ ≠ i₂) {T t : ℕ} (hT : 3 ≤ T) (ht : t ≤ T) (alg : Algorithm Unit α ℝ)
     {Y : ℝ} (hY : Y ≤ Real.log T)
     (hcl : ∀ θ : α → ℝ, (∀ k, θ k ∈ Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀)) →
+      |θ i₁ - θ i₂| ≤ w₀ →
       ∀ [IsMarkovKernel (expFamilyBandit 𝔪 θ)], ∀ a, θ a < (⨆ k, θ k) →
         (expFamilyKinf 𝔪 θ a).toReal * (∫ ω, (pullCount IT.action a t ω : ℝ)
           ∂(trajMeasure alg (Environment.bandit (expFamilyBandit 𝔪 θ))) - 1) ≤ Y) :
@@ -226,13 +265,14 @@ lemma ghosts_cost_le {A : Set ℝ} (hA : IsParameterSet 𝔪 A)
     have hδw : δ' ≤ w₀ := div_le_self hw₀.le (by nlinarith [one_le_pow₀ hL (n := 2)])
     have hϑ : ϑ₀ ∈ Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) := ⟨by linarith, by linarith⟩
     -- the ghosts of an instance `(ϑ₀, z)` satisfy the class bound
-    have key : ∀ z ∈ Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀),
+    have key : ∀ z ∈ Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀), |ϑ₀ - z| ≤ w₀ →
         ∀ [IsMarkovKernel (expFamilyBandit 𝔪 (inst z))], ∀ j, j ≠ i₁ → j ≠ i₂ →
           (expFamilyKinf 𝔪 (inst z) j).toReal * (∫ ω, (pullCount IT.action j t ω : ℝ)
             ∂(trajMeasure alg (Environment.bandit (expFamilyBandit 𝔪 (inst z)))) - 1) ≤
               Real.log T := by
-      intro z hz _ j hj1 hj2
-      refine (hcl (inst z) (instance_mem_segment hw₀ hϑ hz) j ?_).trans hY
+      intro z hz hzw _ j hj1 hj2
+      refine (hcl (inst z) (instance_mem_segment hw₀ hϑ hz)
+        (by simpa [inst, hi.symm] using hzw) j ?_).trans hY
       rw [iSup_ite_ite_eq_max hi (by linarith)]
       simp only [inst, hj1, hj2, ite_false]
       exact lt_max_of_lt_left (by linarith)
@@ -240,12 +280,40 @@ lemma ghosts_cost_le {A : Set ℝ} (hA : IsParameterSet 𝔪 A)
     · have hx0 : 0 ≤ x := le_trans (by positivity) hx.1
       have hxw : x ≤ w₀ := hx.2.trans (div_le_self hw₀.le (by nlinarith))
       have h4 := (h1 ϑ₀ (ϑ₀ - x) (Or.inl ⟨x, hx, Or.inl rfl⟩)).2.2.2.1
-        (key (ϑ₀ - x) ⟨by linarith, by linarith⟩)
+        (key (ϑ₀ - x) ⟨by linarith, by linarith⟩ (by rw [abs_le]; constructor <;> linarith))
       exact (mul_le_mul_of_nonneg_left h4 ENNReal.toReal_nonneg).trans (h2 x hx)
     · intro _
       have h4 := (h1 ϑ₀ (ϑ₀ + δ') (Or.inr rfl)).2.2.2.1
-        (key (ϑ₀ + δ') ⟨by linarith, by linarith⟩)
+        (key (ϑ₀ + δ') ⟨by linarith, by linarith⟩ (by rw [abs_le]; constructor <;> linarith))
       exact (mul_le_mul_of_nonneg_left h4 ENNReal.toReal_nonneg).trans h3
+
+/-- **The cost of the ghosts** [INC-P009, Lemma `lem:ghosts`(ii), (iii)], for every `K ≥ 2`: under
+the class bound at the round `t`, with a right side at most `log T`, the ghosts cost at most
+`K̄ / log T` on `ν_x` and `K̄ / (log T)³` on `ν'`. -/
+lemma ghosts_cost_le {A : Set ℝ} (hA : IsParameterSet 𝔪 A)
+    (hseg : Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) ⊆ A)
+    [Fintype α] (hi : i₁ ≠ i₂) {T t : ℕ} (hT : 3 ≤ T) (ht : t ≤ T) (alg : Algorithm Unit α ℝ)
+    {Y : ℝ} (hY : Y ≤ Real.log T)
+    (hcl : ∀ θ : α → ℝ, (∀ k, θ k ∈ Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀)) →
+      ∀ [IsMarkovKernel (expFamilyBandit 𝔪 θ)], ∀ a, θ a < (⨆ k, θ k) →
+        (expFamilyKinf 𝔪 θ a).toReal * (∫ ω, (pullCount IT.action a t ω : ℝ)
+          ∂(trajMeasure alg (Environment.bandit (expFamilyBandit 𝔪 θ))) - 1) ≤ Y) :
+    let δ' := w₀ / (4 * Real.exp 2 * Real.log T ^ 2)
+    let Kbar := ((Fintype.card α : ℝ) - 2) *
+      (vp * w₀ ^ 2 / (8 * Real.exp 2) + vp / vm / (36 * Real.exp 2))
+    let I : ℝ → ℝ → ℝ := fun s t ↦
+      (InformationTheory.klDiv (𝔪.expFamily id s) (𝔪.expFamily id t)).toReal
+    let inst : ℝ → α → ℝ := fun y k ↦ if k = i₁ then ϑ₀ else if k = i₂ then y else ϑ₀ - 4 * w₀
+    let G : (ℕ → Round Unit α ℝ) → ℝ :=
+      fun ω ↦ ∑ j with j ≠ i₁ ∧ j ≠ i₂, (pullCount IT.action j t ω : ℝ)
+    (∀ x ∈ Icc (w₀ / (2 * Real.exp 2 * Real.log T)) (w₀ / (2 * Real.exp 1 * Real.log T)),
+      ∀ [IsMarkovKernel (expFamilyBandit 𝔪 (inst (ϑ₀ - x)))], I (ϑ₀ - x) ϑ₀ * ∫ ω, G ω
+        ∂(trajMeasure alg (Environment.bandit (expFamilyBandit 𝔪 (inst (ϑ₀ - x))))) ≤
+          Kbar / Real.log T) ∧
+    ∀ [IsMarkovKernel (expFamilyBandit 𝔪 (inst (ϑ₀ + δ')))], I ϑ₀ (ϑ₀ + δ') * ∫ ω, G ω
+      ∂(trajMeasure alg (Environment.bandit (expFamilyBandit 𝔪 (inst (ϑ₀ + δ'))))) ≤
+        Kbar / Real.log T ^ 3 :=
+  ghosts_cost_le_of_close h𝔪 hw₀ hvm hvp hA hseg hi hT ht alg hY fun θ hθ _ _ ↦ hcl θ hθ
 
 /-- **Stage 1** [INC-P009, proof of Theorem `thm:lower`(i), Steps 1a and 1b]: if the arm `1` has a
 cost at most `B ∈ [L / 4, L]` on the instances `ν_{x,u}`, then on `ν_x` it is pulled at most `n₁`
@@ -368,15 +436,14 @@ lemma stage_one_prob (hJ : Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) ⊆ interior (i
   calc cE / 2 * √B * Real.exp (-B) = cE * (1 / 2) * 1 * √B * Real.exp (-B) := by ring
     _ ≤ _ := by gcongr
 
-/-- **Stage 2** [INC-P009, proof of Theorem `thm:lower`(i), Steps 2 and 3]: under the class bound at
-the horizon `T`, which leaves the budget `B ≤ log T - 1` to a sub-optimal arm, if the events `E_x`
-cost at least `Γ ≥ 0` to the arm `2` on `ν_x`, then `lem:explosion` with the budget `B - Γ` bounds
-the cost of the arm `1` on `ν'` below, and the class bound bounds it above. -/
-lemma stage_two_le {A : Set ℝ} (hA : IsParameterSet 𝔪 A)
+/-- `stage_two_le` when the class bound is assumed only on the instances whose arms `i₁` and `i₂`
+differ by at most `w₀`. -/
+lemma stage_two_le_of_close {A : Set ℝ} (hA : IsParameterSet 𝔪 A)
     (hseg : Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) ⊆ A)
     [Fintype α] (hi : i₁ ≠ i₂) {T : ℕ} (hT : 3 ≤ T) (alg : Algorithm Unit α ℝ)
     {B Γ : ℝ} (hΓ0 : 0 ≤ Γ) (hB : B ≤ Real.log T - 1)
     (hcl : ∀ θ : α → ℝ, (∀ k, θ k ∈ Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀)) →
+      |θ i₁ - θ i₂| ≤ w₀ →
       ∀ [IsMarkovKernel (expFamilyBandit 𝔪 θ)], ∀ a, θ a < (⨆ k, θ k) →
         (expFamilyKinf 𝔪 θ a).toReal * (∫ ω, (pullCount IT.action a T ω : ℝ)
           ∂(trajMeasure alg (Environment.bandit (expFamilyBandit 𝔪 θ))) - 1) ≤
@@ -430,7 +497,7 @@ lemma stage_two_le {A : Set ℝ} (hA : IsParameterSet 𝔪 A)
       -- the budget left to the arm `2` on `ν_x`
       have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx.1
       have hxw : x ≤ w₀ := hx.2.trans (div_le_self hw₀.le (by nlinarith))
-      have h1 := arm_two_cost_le h𝔪 hw₀ hvm hvp hJ hi alg hcl (y := ϑ₀) (z := ϑ₀ - x)
+      have h1 := arm_two_cost_le_of_close h𝔪 hw₀ hvm hvp hJ hi alg hcl (y := ϑ₀) (z := ϑ₀ - x)
         (by linarith) (by linarith) (by linarith) (by linarith)
       have h2 := hΓ x hx
       have h3 := integral_add_compl (hEm x hx) (integrable_pullCount
@@ -438,10 +505,47 @@ lemma stage_two_le {A : Set ℝ} (hA : IsParameterSet 𝔪 A)
       rw [← h3, mul_add] at h1
       linarith) hX2
   -- the class bound on `ν'`
-  have h1 := arm_one_cost_le h𝔪 hw₀ hvm hvp hJ hi alg hcl (y := ϑ₀) (z := ϑ₀ + δ')
+  have h1 := arm_one_cost_le_of_close h𝔪 hw₀ hvm hvp hJ hi alg hcl (y := ϑ₀) (z := ϑ₀ + δ')
     (by linarith) (by linarith) (by linarith) hδJ.2
-  have h2 := (ghosts_cost_le h𝔪 hw₀ hvm hvp hA hseg hi hT le_rfl alg (by linarith) hcl).2
+  have h2 := (ghosts_cost_le_of_close h𝔪 hw₀ hvm hvp hA hseg hi hT le_rfl alg (by linarith) hcl).2
   exact (sub_le_iff_le_add.1 hexp).trans (add_le_add h1 h2)
+
+/-- **Stage 2** [INC-P009, proof of Theorem `thm:lower`(i), Steps 2 and 3]: under the class bound at
+the horizon `T`, which leaves the budget `B ≤ log T - 1` to a sub-optimal arm, if the events `E_x`
+cost at least `Γ ≥ 0` to the arm `2` on `ν_x`, then `lem:explosion` with the budget `B - Γ` bounds
+the cost of the arm `1` on `ν'` below, and the class bound bounds it above. -/
+lemma stage_two_le {A : Set ℝ} (hA : IsParameterSet 𝔪 A)
+    (hseg : Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀) ⊆ A)
+    [Fintype α] (hi : i₁ ≠ i₂) {T : ℕ} (hT : 3 ≤ T) (alg : Algorithm Unit α ℝ)
+    {B Γ : ℝ} (hΓ0 : 0 ≤ Γ) (hB : B ≤ Real.log T - 1)
+    (hcl : ∀ θ : α → ℝ, (∀ k, θ k ∈ Icc (ϑ₀ - 4 * w₀) (ϑ₀ + w₀)) →
+      ∀ [IsMarkovKernel (expFamilyBandit 𝔪 θ)], ∀ a, θ a < (⨆ k, θ k) →
+        (expFamilyKinf 𝔪 θ a).toReal * (∫ ω, (pullCount IT.action a T ω : ℝ)
+          ∂(trajMeasure alg (Environment.bandit (expFamilyBandit 𝔪 θ))) - 1) ≤
+            B - vp * w₀ ^ 2 / 2)
+    (E : ℝ → Set (ℕ → Round Unit α ℝ)) :
+    let r := vp / vm
+    let XT := Icc (w₀ / (2 * Real.exp 2 * Real.log T)) (w₀ / (2 * Real.exp 1 * Real.log T))
+    let n₂ : ℝ := 16 * Real.exp 4 * Real.log T ^ 4 / (vm * w₀ ^ 2)
+    let cE := 3 * Real.exp (-3.5) / (4 * 2.4 * √(2 * Real.pi)) * Real.exp (-(5 * r)) / √r
+    let cX := vm * w₀ ^ 2 * cE / (64 * √2 * Real.exp 4)
+    let Kbar := ((Fintype.card α : ℝ) - 2) *
+      (vp * w₀ ^ 2 / (8 * Real.exp 2) + r / (36 * Real.exp 2))
+    let I : ℝ → ℝ → ℝ := fun s t ↦
+      (InformationTheory.klDiv (𝔪.expFamily id s) (𝔪.expFamily id t)).toReal
+    let ν : ℝ → ProbabilityTheory.Kernel α ℝ := fun y ↦ expFamilyBandit 𝔪 fun k ↦
+      if k = i₁ then ϑ₀ else if k = i₂ then y else ϑ₀ - 4 * w₀
+    sInf {y₀ : ℝ | 4 * r ≤ y₀ ∧ ∀ y : ℝ, y₀ ≤ y → 2 * √y ≤ Real.exp (y / (8 * r))} ≤
+      Real.log T / 2 → 1 ≤ 4 * Real.exp 4 * Real.log T ^ 2 / (vm * w₀ ^ 2) → n₂ + 1 ≤ T / 2 →
+    (∀ x ∈ XT, MeasurableSet (E x)) →
+    (∀ x ∈ XT, ∀ [IsMarkovKernel (ν (ϑ₀ - x))], Γ ≤ I (ϑ₀ - x) ϑ₀ *
+      ∫ ω in E x, (pullCount IT.action i₂ T ω : ℝ)
+        ∂(trajMeasure alg (Environment.bandit (ν (ϑ₀ - x))))) →
+    (∀ x ∈ XT, ∀ [IsMarkovKernel (ν (ϑ₀ - x))], I (ϑ₀ - x) ϑ₀ * (⌊n₂⌋₊ + 1) *
+      (trajMeasure alg (Environment.bandit (ν (ϑ₀ - x)))).real (E x) ≤ 1) →
+    cX / (16 * Real.exp 4 * ((⌊Real.logb 2 n₂⌋₊ : ℝ) + 1) ^ 4) * Real.log T ^ (-7 / 2 : ℝ) *
+        min (T * Real.exp (-(B - Γ) - 1)) √(T : ℝ) ≤ B + Kbar / Real.log T ^ 3 :=
+  stage_two_le_of_close h𝔪 hw₀ hvm hvp hA hseg hi hT alg hΓ0 hB (fun θ hθ _ _ ↦ hcl θ hθ) E
 
 end Segment
 

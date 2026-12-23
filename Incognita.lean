@@ -408,6 +408,8 @@ public import Incognita.P009.GaussianTails
 public import Incognita.P009.Ghosts
 public import Incognita.P009.GlrIndex
 public import Incognita.P009.GlrIndexProofs
+public import Incognita.P009.LowerAnytime
+public import Incognita.P009.LowerBlocks
 public import Incognita.P009.LowerBound
 public import Incognita.P009.LowerConstant
 public import Incognita.P009.LowerSegment
