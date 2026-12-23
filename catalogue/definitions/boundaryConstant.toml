@@ -11,4 +11,4 @@ source = "[INC-P012, Definition def:boundary]"
 witness = ["Incognita.P012.boundaryConstant_eq_zero_of_eq_empty"]
 known_cases = []
 exclusion = []
-non_vacuity = ["Incognita.P012.boundary_le_structured_satisfiable", "Incognita.P012.boundary_of_finite_satisfiable", "Incognita.P012.boundary_eq_structured_of_path_satisfiable", "Incognita.P012.boundaryConstant_pos_satisfiable", "Incognita.P012.bernoulli_constants_satisfiable"]
+non_vacuity = ["Incognita.P012.boundary_le_structured_satisfiable", "Incognita.P012.boundary_of_finite_satisfiable", "Incognita.P012.boundary_eq_structured_of_path_satisfiable", "Incognita.P012.boundaryConstant_pos_satisfiable", "Incognita.P012.bernoulli_constants_satisfiable", "Incognita.P012.order_batchEndConstant_satisfiable", "Incognita.P012.order_classes_satisfiable"]

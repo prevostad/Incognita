@@ -11,4 +11,4 @@ source = "[INC-P012, Definition def:cp]"
 witness = []
 known_cases = ["Incognita.P012.allLawsConstant_eq_zero_of_forall_gap_eq_zero"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P012.order_hy_satisfiable", "Incognita.P012.order_batchEndConstant_satisfiable"]

@@ -11,4 +11,4 @@ source = "[INC-P012, Definition def:lipschitz]"
 witness = []
 known_cases = ["Incognita.P012.tent_self"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P012.lipschitz_constants_satisfiable"]
