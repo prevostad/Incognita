@@ -855,7 +855,7 @@ section (§6.8); `scripts/stats.py` counts it (Statistics page).
 
 - **(a) The Lean statement mistranslates the paper** (an implicit hypothesis left out, a junk value
   such as `x / 0 = 0` or a real `liminf` of an unbounded sequence, a convention such as 0-based
-  rounds): add an entry `SC<n>` to `papers/<P>/statement-corrections.md` (frozen name, what is
+  rounds): add an entry `SC<n>` to `papers/<P>/statement-corrections.md` (node, frozen name, what is
   wrong, the corrected Lean statement in words, relation `closeMatch`). The loop then runs
   `formalize-statements`, whose new statements pull request freezes the corrected statement under a
   new name and adds the line `Resolved by …` under the entry. The paper is unchanged; the old frozen
@@ -907,7 +907,9 @@ that statement is superseded (it no longer counts for `prove` nor for "verified"
 request merges like a statements pull request, after `review-statements` (owner, 2026-11-25), which
 checks that the correction is justified; the certification line lists the superseded statements, so
 nothing is replaced silently. Entries are never
-renumbered, edited or deleted: later roles only add their line under them.
+renumbered, edited or deleted: later roles only add their line under them. CI refuses an entry it
+cannot read: after adding one or a line under one, commit, then run `python3 scripts/certify.py check
+--base origin/main`.
 
 ### 6.7 Building and searching
 
