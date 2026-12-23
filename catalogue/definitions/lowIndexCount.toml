@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.lowIndexCount"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "sec:proof-refined"
+meaning = "The count A_T = sum_{t=K}^{T-1} 1(U_k(t) < m), with k = i* and m = mu* - epsilon in the paper."
+conventions = "Read on a seed and on a game of T rounds; t indexes the history of the first t rounds."
+source = "roadmap TransferBandits, direction C1; [INC-P013, sec:proof-refined]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P013.fast_optimal_arm_satisfiable", "Incognita.P013.optimal_arm_schedule_satisfiable", "Incognita.P013.optimal_arm_bonus_satisfiable"]

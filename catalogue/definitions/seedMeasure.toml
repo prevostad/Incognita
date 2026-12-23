@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.seedMeasure"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:model"
+meaning = "The law of the rounding seed: all the variables W'_{k,i} and W_{k,s} are independent and uniform on [0,1]."
+conventions = "Product of two copies of the countable product of the uniform law of the unit interval; independent of the source phase, of the rewards and of the ties."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:model]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.lintegral_gameMeasure_roundedTransfer"]
+exclusion = []
+non_vacuity = ["Incognita.P013.fast_optimal_arm_satisfiable", "Incognita.P013.optimal_arm_schedule_satisfiable", "Incognita.P013.optimal_arm_bonus_satisfiable", "Incognita.P013.suboptimal_arm_count_satisfiable", "Incognita.P013.suboptimal_arm_constant_satisfiable", "Incognita.P013.reduction_satisfiable"]

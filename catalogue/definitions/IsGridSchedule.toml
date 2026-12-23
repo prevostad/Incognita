@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsGridSchedule"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:schedule"
+meaning = "A grid schedule: (M_t)_{t >= 1} nondecreasing, M_t >= 1, M_t -> infinity and M_t / log log t -> 0."
+conventions = "M : N -> N; the value M 0 plays no role."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:schedule]"
+
+[checks]
+witness = ["Incognita.TransferBandits.isGridSchedule_sqrt_log_log"]
+known_cases = []
+exclusion = ["Incognita.TransferBandits.not_isGridSchedule_const"]
+non_vacuity = ["Incognita.P013.refined_upper_bound_satisfiable", "Incognita.P013.optimal_arm_schedule_satisfiable", "Incognita.P013.suboptimal_arm_count_satisfiable", "Incognita.P013.suboptimal_arm_constant_satisfiable"]

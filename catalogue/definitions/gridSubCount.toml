@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.gridSubCount"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "lem:sub-sched"
+meaning = "The count B^0_T = sum_{s=1}^T 1(there is m >= M_s with s K_inf(hat nu^m_{a,s}, mu) <= delta), with mu = mu* - epsilon and delta = bar delta_T in the paper."
+conventions = "Read on the stack of the arm and its rounding variables; the empirical law is a ProbabilityMeasure since s >= 1; K_inf is kInfUpper over unitIntervalLaws."
+source = "roadmap TransferBandits, direction C1; [INC-P013, lem:sub-sched]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P013.suboptimal_arm_count_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.seededTransfer"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:schedule"
+meaning = "The rounded learner for a fixed seed w: arm t at the rounds t = 1..K, then an arm drawn uniformly among the maximisers of gridIndex."
+conventions = "A TransferAlgorithm of [INC-P003]; the first K rounds follow Fintype.equivFin, as for klucbLawTransfer; grid sequence M and rate delta are arguments."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:schedule]"
+
+[checks]
+witness = ["Incognita.TransferBandits.seededTransfer_policy"]
+known_cases = ["Incognita.TransferBandits.seededTransfer_policy_const"]
+exclusion = []
+non_vacuity = ["Incognita.P013.fast_optimal_arm_satisfiable", "Incognita.P013.optimal_arm_schedule_satisfiable", "Incognita.P013.optimal_arm_bonus_satisfiable", "Incognita.P013.suboptimal_arm_count_satisfiable", "Incognita.P013.suboptimal_arm_constant_satisfiable"]

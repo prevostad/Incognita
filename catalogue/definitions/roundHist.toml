@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.roundHist"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:algo"
+meaning = "The online history rounded to S_M: the reward of a pull of k that follows s earlier pulls of k is rounded with W_{k,s}, that is, R_{k,s} = r_M(X_{k,s}, W_{k,s})."
+conventions = "The index s is the number of earlier pulls of k in the history, from 0; the arms are unchanged."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:algo]"
+
+[checks]
+witness = ["Incognita.TransferBandits.measurable_roundHist"]
+known_cases = ["Incognita.TransferBandits.seededTransfer_policy_const"]
+exclusion = []
+non_vacuity = ["Incognita.P013.refined_upper_bound_satisfiable", "Incognita.P013.grid_upper_bound_satisfiable", "Incognita.P013.reduction_satisfiable"]
