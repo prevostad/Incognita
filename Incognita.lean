@@ -541,11 +541,14 @@ public import Incognita.P013.ProgrammeLSC
 public import Incognita.P013.ProgrammeShape
 public import Incognita.P013.Projection
 public import Incognita.P013.Rounding
+public import Incognita.P013.SourceExponent
 public import Incognita.P013.Splitting
 public import Incognita.P013.StrictAlternatives
 public import Incognita.P013.StrictLoss
+public import Incognita.P013.TvDensities
 public import Incognita.P013.TvDualIntegrand
 public import Incognita.P013.TvMaxMean
+public import Incognita.P013.TvMultipliers
 public import Incognita.P013.TypesCount
 public import Incognita.P013.TypesDeviation
 public import Incognita.P013.Unrounding
