@@ -629,8 +629,11 @@ public import Statements.P012.twoLevelConstant_eq_of_boundary_empty
 public import Statements.P012.twoLevelConstant_eq_of_boundary_eq
 public import Statements.P012.two_batches_ahead_of_le_log
 public import Statements.P012.two_mul_chernoffCoeff_half_le_klDiv
+public import Statements.P013.almost_empty_index
 public import Statements.P013.constant_continuous
+public import Statements.P013.dirac_constant
 public import Statements.P013.distance_lsc
+public import Statements.P013.empty_index
 public import Statements.P013.gain_criterion
 public import Statements.P013.gain_many_samples
 public import Statements.P013.gain_mean_comparison
@@ -638,6 +641,7 @@ public import Statements.P013.grid_constant_limit
 public import Statements.P013.grid_rate
 public import Statements.P013.grid_strict_loss
 public import Statements.P013.hat_functions
+public import Statements.P013.lower_bound
 public import Statements.P013.programme_growth
 public import Statements.P013.programme_limit
 public import Statements.P013.programme_lsc
@@ -645,4 +649,15 @@ public import Statements.P013.programme_order
 public import Statements.P013.programme_shape
 public import Statements.P013.projection
 public import Statements.P013.rounding
+public import Statements.P013.splitting_criterion
+public import Statements.P013.splitting_source_exponent
+public import Statements.P013.splitting_strict_coupling
+public import Statements.P013.strict_alternatives
+public import Statements.P013.tv_dual
+public import Statements.P013.tv_dual_integrand
+public import Statements.P013.tv_max_mean
+public import Statements.P013.types_count
+public import Statements.P013.types_dev
+public import Statements.P013.types_source
 public import Statements.P013.unrounding
+public import Statements.P013.w1_empirical

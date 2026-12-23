@@ -5,7 +5,11 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.P002.Witnesses
+public import Incognita.P008.Classes
+public import Incognita.P013.DistanceLSC
 public import Incognita.TransferBandits.UnitRelations
+public import Incognita.TransferBandits.UnitTvDual
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P013
 
@@ -14,6 +18,8 @@ an explicit instance satisfying all its hypotheses at once (AGENTS.md §6.4). Fo
 about an arm, the instance is `ν_a = ν'_a = Ber(0)` (the Dirac mass at `0`), `μ⋆ = 1/2`, `L_a = 1`
 and the mean gap; the projection `Q⋆_a` is then `Ber(1/2)`, with
 `𝒦_inf(ν_a, μ⋆) = kl(0, 1/2) = log 2` (LMLExplore's `kInfUpper_unitIntervalLaws_bernoulliMeasure`).
+For the lower bound, the learner is the source-ignoring KL-UCB of LMLExplore, as for [INC-P002]; the
+i.i.d. sequences are those of `Incognita.P002.iid_satisfiable`.
 -/
 
 @[expose] public section
@@ -249,5 +255,236 @@ lemma grid_rate_satisfiable :
   rw [← klDiv_lawZero_lawHalf_eq_kInfUpper, klDiv_lawZero_lawHalf,
     ENNReal.toReal_ofReal (Real.log_nonneg one_le_two)]
   exact Real.log_lt_log (by norm_num) (by norm_num)
+
+/-! ### The lower bound -/
+
+/-- The instance `nu01` of [INC-P002] (`δ_1` on arm `true`, `δ_0` on arm `false`) has its laws on
+`[0, 1]`. -/
+lemma nu01_mem_unitBandits : P002.nu01 ∈ unitBandits Bool := by
+  refine ⟨P002.nu01_mem.1, fun b ↦ ?_⟩
+  rw [Kernel.deterministic_apply]
+  exact (ae_dirac_iff measurableSet_Icc).2 (P002.S01_subset _ (Subtype.property _))
+
+/-- Hypotheses of `lower_bound` (prop:lower): the instance `nu01`, the mean gap, `N' = 0` and
+KL-UCB, which is consistent on all pairs of instances. -/
+lemma lower_bound_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (N' : ℕ → Bool → ℕ) (π : TransferAlgorithm Bool)
+      (ν ν' : Kernel Bool ℝ) (a : Bool), 2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧
+      (∀ k, 0 < L k) ∧ IsConsistentOnSizes (unitDriftClass 𝓕 L) N' π ∧
+      (ν, ν') ∈ unitDriftClass 𝓕 L ∧ (ν a)[id] < bestMean ν ∧
+      limsup (fun T : ℕ ↦ (N' T a : ℝ≥0∞) / ENNReal.ofReal (Real.log T)) atTop < ∞ :=
+  ⟨unitMeanClass, fun _ ↦ 1, fun _ _ ↦ 0, TransferAlgorithm.ofAlgorithm Bandits.klucb,
+    P002.nu01, P002.nu01, false, P002.card_bool, unitMeanClass_mem, fun _ ↦ one_pos,
+    (P008.isConsistentOn_anti (I₁ := unitDriftClass unitMeanClass fun _ : Bool ↦ (1 : ℝ))
+      (I₂ := unitBandits Bool ×ˢ unitBandits Bool) (fun _ hp ↦ ⟨hp.1, hp.2.1⟩)
+      (P008.ofAlgorithm_isConsistentOn_unitBandits P002.card_bool
+        Relations.isConsistentOnUnit_klucb)).isConsistentOnSizes _,
+    mem_unitDriftClass_self (fun _ ↦ one_pos) nu01_mem_unitBandits, P002.false_suboptimal,
+    P002.limsup_zero_div_log⟩
+
+/-- Hypotheses of `strict_alternatives` (lem:perturb): `Q = Q' = Ber(1/2)`, `s = 1/4`. -/
+lemma strict_alternatives_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (l : ℝ) (P P' : ProbabilityMeasure ℝ) (μ : ℝ)
+      (Q Q' : ProbabilityMeasure ℝ) (s t : ℝ) (Qs Qs' : Measure ℝ), 𝓕 ∈ unitDistanceClasses ∧
+      P ∈ unitIntervalLaws ∧ P' ∈ unitIntervalLaws ∧ unitIpm 𝓕 P P' < l ∧
+      (P : Measure ℝ)[id] < μ ∧ μ < 1 ∧ Q ∈ unitIntervalLaws ∧ Q' ∈ unitIntervalLaws ∧
+      μ ≤ (Q : Measure ℝ)[id] ∧ unitIpm 𝓕 Q Q' ≤ l ∧ klDiv (P : Measure ℝ) Q < ∞ ∧
+      s ∈ Set.Ioo (0 : ℝ) (1 / 2) ∧ t = s * (1 - μ) / 2 ∧
+      Qs = ENNReal.ofReal (1 - t - s) • (Q : Measure ℝ) + ENNReal.ofReal t • (P : Measure ℝ) +
+        ENNReal.ofReal s • Measure.dirac 1 ∧
+      Qs' = ENNReal.ofReal (1 - t - s) • (Q' : Measure ℝ) +
+        ENNReal.ofReal t • (P' : Measure ℝ) + ENNReal.ofReal s • Measure.dirac 1 :=
+  ⟨unitMeanClass, 1, lawZero, lawZero, 1 / 2, lawHalf, lawHalf, 1 / 4, _, _, _,
+    unitMeanClass_mem, lawZero_mem, lawZero_mem, by rw [unitIpm_self]; exact one_pos,
+    mean_lawZero_lt, by norm_num, lawHalf_mem, lawHalf_mem, mean_lawHalf.ge,
+    by rw [unitIpm_self]; exact zero_le_one,
+    by rw [klDiv_lawZero_lawHalf]; exact ENNReal.ofReal_lt_top, by norm_num, rfl, rfl, rfl⟩
+
+/-! ### Total variation: the dual and the splitting criterion -/
+
+/-- Hypotheses of `tv_dual_integrand` (thm:tv-dual (a)): all the data equal to `1`. -/
+lemma tv_dual_integrand_satisfiable :
+    ∃ x c p p' A v η : ℝ, 0 < x ∧ 0 < c ∧ 0 ≤ p ∧ 0 ≤ p' ∧ 0 ≤ η ∧ 0 ≤ v ∧ 0 ≤ A + η ∧
+      0 ≤ A + v :=
+  ⟨1, 1, 1, 1, 1, 1, 1, by norm_num⟩
+
+/-- Hypotheses of `tv_dual` (thm:tv-dual (b)). -/
+lemma tv_dual_satisfiable :
+    ∃ (P P' : ProbabilityMeasure ℝ) (μ l x c : ℝ) (G : ℝ × ℝ × ℝ → EReal),
+      P ∈ unitIntervalLaws ∧ P' ∈ unitIntervalLaws ∧ μ ∈ Set.Ico (0 : ℝ) 1 ∧
+      l ∈ Set.Ioo (0 : ℝ) 1 ∧ 0 < x ∧ 0 < c ∧
+      G = tvDualObjective l μ x c P P' ((P : Measure ℝ) + (P' : Measure ℝ)) :=
+  ⟨lawZero, lawHalf, 1 / 2, 1 / 2, 1, 1, _, lawZero_mem, lawHalf_mem, by norm_num, by norm_num,
+    one_pos, one_pos, rfl⟩
+
+/-- Hypotheses of `tv_max_mean` (lem:tv-max-mean). -/
+lemma tv_max_mean_satisfiable :
+    ∃ (Q' : ProbabilityMeasure ℝ) (L : ℝ), Q' ∈ unitIntervalLaws ∧ L ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨lawZero, 1 / 2, lawZero_mem, by norm_num⟩
+
+/-- Hypotheses of `splitting_source_exponent` (prop:splitting (a)). -/
+lemma splitting_source_exponent_satisfiable :
+    ∃ (l : ℝ) (P P' : ProbabilityMeasure ℝ) (μ : ℝ) (Lam : ℝ≥0∞) (mTV : ℝ),
+      l ∈ Set.Ioo (0 : ℝ) 1 ∧ P ∈ unitIntervalLaws ∧ P' ∈ unitIntervalLaws ∧
+      (P : Measure ℝ)[id] < μ ∧ μ < 1 ∧
+      Lam = ⨅ p ∈ unitAltPairs unitTvClass l μ, klDiv (P' : Measure ℝ) p.2 ∧
+      mTV = ⨅ t : Set.Icc (0 : ℝ) 1,
+        ((1 - (t : ℝ)) * l + ∫ y, max y (t : ℝ) ∂(P' : Measure ℝ)) :=
+  ⟨1 / 2, lawZero, lawZero, 1 / 2, _, _, by norm_num, lawZero_mem, lawZero_mem, mean_lawZero_lt,
+    by norm_num, rfl, rfl⟩
+
+/-- Hypotheses of `splitting_criterion` (prop:splitting (b)): `Q⋆_a = Ber(1/2)`. -/
+lemma splitting_criterion_satisfiable :
+    ∃ (l : ℝ) (P P' : ProbabilityMeasure ℝ) (μ : ℝ) (K : ℝ≥0∞) (Q : ProbabilityMeasure ℝ)
+      (Lam : ℝ≥0∞), l ∈ Set.Ioo (0 : ℝ) 1 ∧ P ∈ unitIntervalLaws ∧ P' ∈ unitIntervalLaws ∧
+      (P : Measure ℝ)[id] < μ ∧ μ < 1 ∧
+      K = kInfUpper ProbabilityMeasure.toMeasure unitIntervalLaws
+        (fun Q ↦ (Q : Measure ℝ)[id]) P μ ∧
+      Q ∈ unitIntervalLaws ∧ μ ≤ (Q : Measure ℝ)[id] ∧ klDiv (P : Measure ℝ) Q = K ∧
+      Lam = ⨅ p ∈ unitAltPairs unitTvClass l μ, klDiv (P' : Measure ℝ) p.2 :=
+  ⟨1 / 2, lawZero, lawZero, 1 / 2, _, lawHalf, _, by norm_num, lawZero_mem, lawZero_mem,
+    mean_lawZero_lt, by norm_num, rfl, lawHalf_mem, mean_lawHalf.ge,
+    klDiv_lawZero_lawHalf_eq_kInfUpper, rfl⟩
+
+/-- The Dirac mass at a point of `[0, 1]` is a law on `[0, 1]`. -/
+lemma diracProba_mem {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) : diracProba x ∈ unitIntervalLaws :=
+  mem_unitIntervalLaws_iff.2 ((ae_dirac_iff measurableSet_Icc).2 hx)
+
+/-- Hypotheses of `splitting_strict_coupling` (prop:splitting (c)): `ν_a = Ber(0)`,
+`ν'_a = δ_{1/2}` and `μ⋆ = L_a = 1/2`. The source law has the mean `μ⋆`, and is at total variation
+`1` from `Q⋆_a = Ber(1/2)`. -/
+lemma splitting_strict_coupling_satisfiable :
+    ∃ (l : ℝ) (P P' : ProbabilityMeasure ℝ) (μ : ℝ) (K : ℝ≥0∞) (Q : ProbabilityMeasure ℝ)
+      (Lam : ℝ≥0∞) (mTV : ℝ), l ∈ Set.Ioo (0 : ℝ) 1 ∧ P ∈ unitIntervalLaws ∧
+      P' ∈ unitIntervalLaws ∧ (P : Measure ℝ)[id] < μ ∧ μ < 1 ∧
+      K = kInfUpper ProbabilityMeasure.toMeasure unitIntervalLaws
+        (fun Q ↦ (Q : Measure ℝ)[id]) P μ ∧
+      Q ∈ unitIntervalLaws ∧ μ ≤ (Q : Measure ℝ)[id] ∧ klDiv (P : Measure ℝ) Q = K ∧
+      Lam = ⨅ p ∈ unitAltPairs unitTvClass l μ, klDiv (P' : Measure ℝ) p.2 ∧
+      mTV = ⨅ t : Set.Icc (0 : ℝ) 1,
+        ((1 - (t : ℝ)) * l + ∫ y, max y (t : ℝ) ∂(P' : Measure ℝ)) ∧
+      l < unitIpm unitTvClass Q P' ∧ μ ≤ mTV := by
+  have hd : diracProba (1 / 2 : ℝ) ∈ unitIntervalLaws := diracProba_mem (by norm_num)
+  refine ⟨1 / 2, lawZero, diracProba (1 / 2), 1 / 2, _, lawHalf, _, _, by norm_num, lawZero_mem,
+    hd, mean_lawZero_lt, by norm_num, rfl, lawHalf_mem, mean_lawHalf.ge,
+    klDiv_lawZero_lawHalf_eq_kInfUpper, rfl, rfl, ?_, le_ciInf fun t ↦ ?_⟩
+  · -- the test function `y ↦ |2 y - 1|` is `1` on `{0, 1}` and `0` at `1/2`
+    have hf : (fun y : ℝ ↦ |2 * y - 1|) ∈ unitTvClass :=
+      ⟨by fun_prop, fun y hy ↦ ⟨abs_nonneg _, abs_le.2 ⟨by linarith [hy.1], by linarith [hy.2]⟩⟩⟩
+    have h1 : ∫ y, |2 * y - 1| ∂(lawHalf : Measure ℝ) = 1 := by
+      refine (integral_bernoulliMeasure _ _ _ _).trans ?_
+      norm_num
+    have h2 : ∫ y, |2 * y - 1| ∂(diracProba (1 / 2 : ℝ) : Measure ℝ) = 0 := by
+      refine (integral_dirac _ _).trans ?_
+      norm_num
+    have h := abs_integral_sub_le_unitIpm subset_rfl lawHalf_mem hd hf
+    rw [h1, h2] at h
+    norm_num at h
+    exact lt_of_lt_of_le (by norm_num) h
+  · have h : ∫ y, max y (t : ℝ) ∂(diracProba (1 / 2 : ℝ) : Measure ℝ) = max (1 / 2) (t : ℝ) :=
+      integral_dirac _ _
+    rw [h]
+    rcases le_total (1 / 2 : ℝ) t with ht | ht
+    · rw [max_eq_right ht]; linarith
+    · rw [max_eq_left ht]; linarith [t.property.2]
+
+/-- Hypotheses of `dirac_constant` (prop:dirac), those of its last claim included: `z = 1/4`,
+`μ₁ = 1/2` and `L = 1/4 < (μ₁ - z)/(1 - z) = 1/3`. -/
+lemma dirac_constant_satisfiable :
+    ∃ (i a : Bool) (z μ₁ : ℝ) (L : Bool → ℝ) (ν : Kernel Bool ℝ), Fintype.card Bool = 2 ∧ i ≠ a ∧
+      0 < z ∧ z < μ₁ ∧ μ₁ < 1 ∧ (∀ k, 0 < L k) ∧ ν i = Measure.dirac μ₁ ∧
+      ν a = Measure.dirac z ∧ μ₁ - z ≤ L a ∧ L a < (μ₁ - z) / (1 - z) :=
+  ⟨true, false, 1 / 4, 1 / 2, fun _ ↦ 1 / 4,
+    Kernel.deterministic (fun b ↦ if b then 1 / 2 else 1 / 4) (measurable_of_countable _),
+    by simp, by simp, by norm_num, by norm_num, by norm_num, fun _ ↦ by norm_num,
+    by simp [Kernel.deterministic_apply], by simp [Kernel.deterministic_apply], by norm_num,
+    by norm_num⟩
+
+/-! ### Empty indices -/
+
+/-- Hypotheses of `empty_index` (lem:empty): `δ_0` and `δ_1`, `n = n' = 1`, `δ = 1/8`,
+`L = 1/2`. -/
+lemma empty_index_satisfiable :
+    ∃ (Ph Ph' : ProbabilityMeasure ℝ) (A A' : Finset ℝ) (n n' : ℕ) (δ L : ℝ),
+      Ph ∈ unitIntervalLaws ∧ Ph' ∈ unitIntervalLaws ∧ (Ph : Measure ℝ) (↑A : Set ℝ)ᶜ = 0 ∧
+      (Ph' : Measure ℝ) (↑A' : Set ℝ)ᶜ = 0 ∧ Disjoint A A' ∧ 1 ≤ n ∧ 1 ≤ n' ∧ 0 < δ ∧
+      L ∈ Set.Ioo (0 : ℝ) 1 ∧ δ / n + δ / n' < 1 - L :=
+  ⟨diracProba 0, diracProba 1, {0}, {1}, 1, 1, 1 / 8, 1 / 2, diracProba_mem (by simp),
+    diracProba_mem (by simp), by simp [diracProba], by simp [diracProba], by simp, le_rfl, le_rfl,
+    by norm_num, by norm_num, by norm_num⟩
+
+/-- Hypotheses of `almost_empty_index` (lem:almost-empty): `δ_0` and `δ_1`, `A' = {1}`, `ϑ = 0`,
+`n = n' = 1`, `δ = 1/8`, `L = 1/2`. -/
+lemma almost_empty_index_satisfiable :
+    ∃ (Ph Ph' : ProbabilityMeasure ℝ) (A' : Set ℝ) (ϑ : ℝ) (n n' : ℕ) (δ L : ℝ),
+      Ph ∈ unitIntervalLaws ∧ Ph' ∈ unitIntervalLaws ∧ MeasurableSet A' ∧
+      A' ⊆ Set.Icc (0 : ℝ) 1 ∧ ϑ ∈ Set.Ico (0 : ℝ) 1 ∧ 1 ≤ n ∧ 1 ≤ n' ∧ 0 < δ ∧
+      L ∈ Set.Ioo (0 : ℝ) 1 ∧ (Ph' : Measure ℝ).real A' = 1 ∧ (Ph : Measure ℝ).real A' ≤ ϑ ∧
+      ϑ + √(δ / (2 * n)) + δ / n' < 1 - L := by
+  refine ⟨diracProba 0, diracProba 1, {1}, 0, 1, 1, 1 / 8, 1 / 2, diracProba_mem (by simp),
+    diracProba_mem (by simp), measurableSet_singleton _, by simp, by simp, le_rfl, le_rfl,
+    by norm_num, by norm_num, by simp [diracProba, Measure.real],
+    by simp [diracProba, Measure.real], ?_⟩
+  have h : √((1 / 8 : ℝ) / (2 * (1 : ℕ))) = 1 / 4 := by
+    rw [show (1 / 8 : ℝ) / (2 * (1 : ℕ)) = (1 / 4) ^ 2 by norm_num]
+    exact Real.sqrt_sq (by norm_num)
+  rw [h]
+  norm_num
+
+/-! ### Types on the grid and empirical laws -/
+
+/-- An i.i.d. sequence with values in the grid `S_1 = {0, 1}`. -/
+lemma grid_iid_satisfiable :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (P : Measure ℝ) (X : ℕ → Ω → ℝ),
+      IsProbabilityMeasure μ ∧ IsProbabilityMeasure P ∧ P (↑(unitGrid 1) : Set ℝ)ᶜ = 0 ∧
+      (∀ j, Measurable (X j)) ∧ (∀ j, μ.map (X j) = P) ∧ iIndepFun X μ := by
+  have h : unitGrid 1 = P002.S01 := by
+    ext y
+    simp [unitGrid, P002.S01, Finset.range_add_one, or_comm]
+  rw [h]
+  exact P002.iid_satisfiable
+
+/-- Hypotheses of `types_count` (lem:types-count): `m = n = 1`, `b = 1`. -/
+lemma types_count_satisfiable :
+    ∃ (m : ℕ) (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (P : Measure ℝ)
+      (X : ℕ → Ω → ℝ) (n : ℕ) (b : ℝ), 1 ≤ m ∧ IsProbabilityMeasure μ ∧ IsProbabilityMeasure P ∧
+      P (↑(unitGrid m) : Set ℝ)ᶜ = 0 ∧ (∀ j, Measurable (X j)) ∧ (∀ j, μ.map (X j) = P) ∧
+      iIndepFun X μ ∧ 1 ≤ n ∧ 0 < b := by
+  obtain ⟨Ω, mΩ, μ, P, X, h1, h2, h3, h4, h5, h6⟩ := grid_iid_satisfiable
+  exact ⟨1, Ω, mΩ, μ, P, X, 1, 1, le_rfl, h1, h2, h3, h4, h5, h6, le_rfl, one_pos⟩
+
+/-- Hypotheses of `types_source` (lem:types-source): `m = 1`, the mean gap, `η = 1`. -/
+lemma types_source_satisfiable :
+    ∃ (m : ℕ) (𝓕 : Set (ℝ → ℝ)) (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω)
+      (P : Measure ℝ) (X : ℕ → Ω → ℝ) (η : ℝ), 1 ≤ m ∧ 𝓕 ∈ unitDistanceClasses ∧
+      IsProbabilityMeasure μ ∧ IsProbabilityMeasure P ∧ P (↑(unitGrid m) : Set ℝ)ᶜ = 0 ∧
+      (∀ j, Measurable (X j)) ∧ (∀ j, μ.map (X j) = P) ∧ iIndepFun X μ ∧ 0 < η ∧ η ≤ 1 := by
+  obtain ⟨Ω, mΩ, μ, P, X, h1, h2, h3, h4, h5, h6⟩ := grid_iid_satisfiable
+  exact ⟨1, unitMeanClass, Ω, mΩ, μ, P, X, 1, le_rfl, unitMeanClass_mem, h1, h2, h3, h4, h5, h6,
+    one_pos, le_rfl⟩
+
+/-- Hypotheses of `types_dev` (lem:types-dev): `m = 1`, the mean gap, `ε = ϱ = 1`, `u = 0`. -/
+lemma types_dev_satisfiable :
+    ∃ (m : ℕ) (𝓕 : Set (ℝ → ℝ)) (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω)
+      (P : Measure ℝ) (X : ℕ → Ω → ℝ) (ε ϱ θ u : ℝ), 1 ≤ m ∧ 𝓕 ∈ unitDistanceClasses ∧
+      IsProbabilityMeasure μ ∧ IsProbabilityMeasure P ∧ P (↑(unitGrid m) : Set ℝ)ᶜ = 0 ∧
+      (∀ j, Measurable (X j)) ∧ (∀ j, μ.map (X j) = P) ∧ iIndepFun X μ ∧
+      ε ∈ Set.Ioc (0 : ℝ) 1 ∧ ϱ ∈ Set.Ioc (0 : ℝ) 1 ∧ θ = min ε ϱ ∧ 0 ≤ u := by
+  obtain ⟨Ω, mΩ, μ, P, X, h1, h2, h3, h4, h5, h6⟩ := grid_iid_satisfiable
+  exact ⟨1, unitMeanClass, Ω, mΩ, μ, P, X, 1, 1, _, 0, le_rfl, unitMeanClass_mem, h1, h2, h3, h4,
+    h5, h6, by simp, by simp, rfl, le_rfl⟩
+
+/-- Hypotheses of `w1_empirical` (lem:w1-emp), (a) and (b): the points `x i = w i = 0`, `M = n = 1`,
+and an i.i.d. sequence with values in `{0, 1}`, `ϱ = 1`. -/
+lemma w1_empirical_satisfiable :
+    ∃ (x w : ℕ → ℝ) (M n : ℕ) (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω)
+      (P : ProbabilityMeasure ℝ) (X : ℕ → Ω → ℝ) (ϱ : ℝ), (∀ i, x i ∈ Set.Icc (0 : ℝ) 1) ∧
+      (∀ i, w i ∈ Set.Icc (0 : ℝ) 1) ∧ 1 ≤ M ∧ 1 ≤ n ∧ IsProbabilityMeasure μ ∧
+      P ∈ unitIntervalLaws ∧ (∀ i, Measurable (X i)) ∧ (∀ i, μ.map (X i) = P) ∧ iIndepFun X μ ∧
+      ϱ ∈ Set.Ioc (0 : ℝ) 1 := by
+  obtain ⟨Ω, mΩ, μ, P, X, h1, h2, h3, h4, h5, h6⟩ := P002.iid_satisfiable
+  refine ⟨fun _ ↦ 0, fun _ ↦ 0, 1, 1, Ω, mΩ, μ, ⟨P, h2⟩, X, 1, by simp, by simp, le_rfl, le_rfl,
+    h1, ?_, h4, h5, h6, by simp⟩
+  exact mem_unitIntervalLaws_of_compl_eq_zero P002.S01_subset h3
 
 end Incognita.P013
