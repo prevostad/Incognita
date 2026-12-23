@@ -524,7 +524,10 @@ public import Incognita.P013.Projection
 public import Incognita.P013.Rounding
 public import Incognita.P013.StrictAlternatives
 public import Incognita.P013.StrictLoss
+public import Incognita.P013.TypesCount
+public import Incognita.P013.TypesDeviation
 public import Incognita.P013.Unrounding
+public import Incognita.P013.WassersteinEmpirical
 public import Incognita.P013.Witnesses
 public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai
