@@ -385,6 +385,7 @@ public import Incognita.P008.PositivePart
 public import Incognita.P008.Witnesses
 public import Incognita.P009.AnytimeUpper
 public import Incognita.P009.BlocksKl
+public import Incognita.P009.ConcaveBoundary
 public import Incognita.P009.ConstantLevel
 public import Incognita.P009.Continuity
 public import Incognita.P009.Crossing
@@ -399,6 +400,7 @@ public import Incognita.P009.GaussianTails
 public import Incognita.P009.GlrIndex
 public import Incognita.P009.GlrIndexProofs
 public import Incognita.P009.Ma3NormalCost
+public import Incognita.P009.Ma3Tail
 public import Incognita.P009.Mills
 public import Incognita.P009.MixtureConstants
 public import Incognita.P009.MixtureLaplace
