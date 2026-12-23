@@ -88,6 +88,7 @@ public import Incognita.ForMathlib.Probability.Martingale.Prod
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
 public import Incognita.ForMathlib.Probability.Process.Stopping
 public import Incognita.ForMathlib.Probability.ProductMeasure
+public import Incognita.ForMathlib.Probability.StrongLawDeviation
 public import Incognita.ForMathlib.Topology.Algebra.InfiniteSum.Tail
 public import Incognita.ForTauCeti.Probability.BrownianMotion.CameronMartin
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Cosine
@@ -470,10 +471,13 @@ public import Incognita.P012.FEML.Run
 public import Incognita.P012.FEML.Upper
 public import Incognita.P012.Lower
 public import Incognita.P012.Midpoint
+public import Incognita.P012.StackQ
+public import Incognita.P012.Tilted
 public import Incognita.P012.TwoAhead
 public import Incognita.P012.TwoFull
 public import Incognita.P012.TwoInstance
 public import Incognita.P012.TwoLevel
+public import Incognita.P012.Typical
 public import Incognita.P012.Witnesses
 public import Incognita.P012.WitnessesTilt
 public import Incognita.P013.DistanceLSC
