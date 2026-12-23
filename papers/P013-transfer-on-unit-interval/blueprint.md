@@ -47,12 +47,16 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:dirac | proved | `Incognita.P013.dirac_constant` | in `Incognita/P013/DiracConstant.lean`. The two cases of the paper are one lemma, `unitProgramme_dirac`, with the decrease of the mean allowed by the constraint as a parameter (`L_2 (1 - z)` for `TV` and the Kolmogorov distance, `L_2` for `W₁` and the mean gap); the optimal pairs are those of `exists_competitor_dirac` (lem:strict-loss). From the programme to `D_2(c)`: `unitDriftConstant_eq_max_div` |
 | lem:hat | frozen | `Incognita.Statements.P013.hat_functions` | proof: `Incognita.P013.hat_functions` |
 | lem:hat | proved | `Incognita.P013.hat_functions` | in `Incognita/P013/HatFunctions.lean`; the formula on a cell, its two ends included, is `integral_roundLaw_dirac_div` |
-| lem:types-count | frozen | `Incognita.Statements.P013.types_count` | (a) and (b); decision 15 |
-| lem:types-source | frozen | `Incognita.Statements.P013.types_source` | decision 15 |
-| lem:types-dev | frozen | `Incognita.Statements.P013.types_dev` | decision 15 |
+| lem:types-count | frozen | `Incognita.Statements.P013.types_count` | (a) and (b); decision 15; proof: `Incognita.P013.types_count` |
+| lem:types-count | proved | `Incognita.P013.types_count` | in `Incognita/P013/TypesCount.lean`. The number of types is LMLExplore's `Finset.card_piAntidiag_nat_eq_choose` (stars and bars), through the counts (`ncard_types`); the bound on one type is `Incognita.P002.measure_empVec_eq_le_ereal_exp` ([INC-P002, lem:types]); (b) is Mathlib's `hasSum_choose_mul_geometric_of_norm_lt_one`. `lintegral_comp_empVec_le` is the sum over the types used by the next two lemmas |
+| lem:types-source | frozen | `Incognita.Statements.P013.types_source` | decision 15; proof: `Incognita.P013.types_source` |
+| lem:types-source | proved | `Incognita.P013.types_source` | in `Incognita/P013/TypesDeviation.lean`, as in the paper. The contribution of one type far from `p'` is `exp_mul_vecKL_mix_mul_le`; Pinsker's inequality with the constant `2 TV²` is `ofReal_two_mul_sq_le_vecKL` |
+| lem:types-dev | frozen | `Incognita.Statements.P013.types_dev` | decision 15; proof: `Incognita.P013.types_dev` |
+| lem:types-dev | proved | `Incognita.P013.types_dev` | in `Incognita/P013/TypesDeviation.lean`, as in the paper; the bound for one type is `add_le_mul_vecKL_of_lt_mul_iInf`. Hypotheses not used: `ϱ ≤ 1`, `u ≥ 0` |
 | lem:opt-sched | frozen | (next pull request) | |
 | lem:opt-fast | frozen | (next pull request) | |
-| lem:w1-emp | frozen | `Incognita.Statements.P013.w1_empirical` | (a) and (b); decision 15 |
+| lem:w1-emp | frozen | `Incognita.Statements.P013.w1_empirical` | (a) and (b); decision 15; proof: `Incognita.P013.w1_empirical` |
+| lem:w1-emp | proved | `Incognita.P013.w1_empirical` | in `Incognita/P013/WassersteinEmpirical.lean`. Steps 1 and 2 of (b) are one finite computation, `unitIpm_unitW1Class_le_of_forall_Iic`, without the integral of the distribution functions: a `1`-Lipschitz function is within `1/(2k)` of a step function with jumps of at most `1/k` at the interior points of the grid, so `W₁ ≤ Δ + 1/k` with `k - 1` levels instead of `k + 1`. Step 3 as in the paper. Hypothesis not used: `ϱ ≤ 1` |
 | lem:lsc-unit | frozen | `Incognita.Statements.P013.programme_lsc` | `Ψ_x` is `unitProgramme` (decision 5); proof: `Incognita.P013.programme_lsc` |
 | lem:lsc-unit | proved | `Incognita.P013.programme_lsc` | in `Incognita/P013/ProgrammeLSC.lean`. The objective with the value `∞` off the constraint set is lower semicontinuous and the infimum is over a compact set; LMLExplore's Berge theorem replaces the extraction of a subsequence. `lowerSemicontinuousOn_unitProgramme` is the first claim; `exists_forall_unitIpm_unitW1Class_le_mem`: small `W₁` balls are inside weak neighbourhoods (Tau Ceti's comparison of `W₁` with the Lévy–Prokhorov distance) |
 | lem:D-cont | frozen | `Incognita.Statements.P013.constant_continuous` | proof: `Incognita.P013.constant_continuous` |
