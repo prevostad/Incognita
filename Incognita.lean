@@ -370,6 +370,7 @@ public import Incognita.P007.Gaussian
 public import Incognita.P007.GmsClasses
 public import Incognita.P007.GravesLai
 public import Incognita.P007.KInf
+public import Incognita.P007.KnownCases
 public import Incognita.P007.Kurtosis
 public import Incognita.P007.Semi
 public import Incognita.P007.Stack
@@ -570,6 +571,7 @@ public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.Models
 public import Incognita.StochasticBandits.RandomizedMinimax
+public import Incognita.StochasticBandits.Relations
 public import Incognita.StochasticBandits.ScreenCore
 public import Incognita.StochasticBandits.ScreenCorePolicy
 public import Incognita.StochasticBandits.SecondOrderIndices

@@ -431,3 +431,39 @@ lean = "Incognita.P011.hyFamily_isDeterministic"
 justification = "specialisation (alpha = Bool, hyFamily g = hy 1 2 g) of Incognita.P011.isDeterministic_hy (Incognita/P011/Approach.lean), with the same docstring and the same proof (unfold hy hyAlg; infer_instance), in Incognita/P011/Witnesses.lean; re-proved in one line from isDeterministic_hy (Witnesses.lean now imports Incognita.P011.Approach, no cycle: both were leaves); not a deprecated alias: its signature keeps alpha = Bool"
 date = "2026-12-22"
 by = "claude-opus-5-5"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P007.kurtosis_affine"
+to = "Incognita.P005.kinf_affine"
+lean = "Incognita.StochasticBandits.Relations.kinf_affine_of_kurtosis_affine"
+justification = "the third claim of P007 lem:kurt (affine invariance of K_inf on H_kappa) is P005's kinf_affine, with the same hypotheses (kappa > 1, any probability law P, any level mu, scale s > 0); equalities, no constants. The frozen proof of P005.kinf_affine already uses it"
+date = "2026-12-23"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P007.kinf_semiBounded"
+to = "Incognita.P004.kinf_eq_zero_or_top"
+lean = "Incognita.StochasticBandits.Relations.kinf_eq_zero_or_top_of_kinf_semiBounded"
+justification = "together with Incognita.P007.kinf_eq_zero (lem:kinf-basic), both taken as hypotheses in the form of their frozen statements: K_inf = infinity on S iff mu >= 1, and the bound log((1 - m(P)) / (1 - mu)) is 0 at mu = m(P) < 1. Same hypotheses (P in S); P007 adds the converse for infinity and the bound at every level. The implication is between the statements: the frozen proof of P007.kinf_semiBounded uses P004's result"
+date = "2026-12-23"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P007.kinf_mono"
+to = "Incognita.P004.kinf_mono"
+lean = "Incognita.StochasticBandits.Relations.kinf_semiBounded_mono_of_kinf_mono"
+justification = "P004's statement is the case D = S (semiBoundedLaws) of P007 lem:kinf-basic (monotone in the level, for every class of laws with a finite mean); no constants"
+date = "2026-12-23"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P007.kinf_anti"
+to = "Incognita.P007.kinf_semiBounded_le_unit"
+lean = "Incognita.StochasticBandits.Relations.kinf_semiBounded_le_unit_of_kinf_anti"
+justification = "the case D = P[0,1], D' = S of the antitonicity in the class (P007 lem:kinf-basic), since P[0,1] is contained in S; same hypotheses, no constants"
+date = "2026-12-23"
+by = "claude-opus-5-6"
