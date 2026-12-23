@@ -32,11 +32,12 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:gain | proved | `Incognita.P013.gain_many_samples` | (b); in `Incognita/P013/Gain.lean`: `exists_one_le_unitProgramme` at the weights `(x, n)`, instead of a subsequence and Pinsker's inequality. Hypothesis not used: `l > 0` |
 | prop:gain | proved | `Incognita.P013.gain_mean_comparison` | (c); in `Incognita/P013/Gain.lean`. Each distance is at least the mean gap (`abs_integral_id_sub_le_unitIpm`); for the Kolmogorov distance, by lem:rounding on the grid `{0, 1}` |
 | thm:tv-dual | frozen | `Incognita.Statements.P013.tv_dual_integrand` | (a); proof: `Incognita.P013.tv_dual_integrand`; definitions `Incognita.TransferBandits.tvDualFeasible`, `tvDualIntegrand` (`Φ_{x,c}`) in `Incognita/TransferBandits/UnitTvDual.lean`; decision 13 |
-| thm:tv-dual | frozen | `Incognita.Statements.P013.tv_dual` | (b); definitions `Incognita.TransferBandits.tvDualPolytope` (`𝒟_{x,c}(μ)`), `tvDualObjective` (`G`), same file; decision 13; still to prove: "Proof plan of thm:tv-dual (b)" below |
+| thm:tv-dual | frozen | `Incognita.Statements.P013.tv_dual` | (b); definitions `Incognita.TransferBandits.tvDualPolytope` (`𝒟_{x,c}(μ)`), `tvDualObjective` (`G`), same file; proof: `Incognita.P013.tv_dual`; decision 13 |
 | prop:splitting | frozen | `Incognita.Statements.P013.splitting_source_exponent` | (a); proof: `Incognita.P013.splitting_source_exponent`; decision 14 |
 | prop:splitting | frozen | `Incognita.Statements.P013.splitting_criterion` | (b); proof: `Incognita.P013.splitting_criterion`; decision 14 |
 | prop:splitting | frozen | `Incognita.Statements.P013.splitting_strict_coupling` | (c); proof: `Incognita.P013.splitting_strict_coupling`; decision 14 |
 | thm:tv-dual | proved | `Incognita.P013.tv_dual_integrand` | (a); in `Incognita/P013/TvDualIntegrand.lean`. One variable `r = A + η g` in `[A, A + η] ∩ [0, A + v]` (`tvDualIntegrand_eq`), and optimality in each regime by `log t ≤ t - 1` (`mul_log_add_mul_log_le`), instead of the sign of the derivative; no separate cases `η = 0` and `A + v = 0` |
+| thm:tv-dual | proved | `Incognita.P013.tv_dual` | (b); in `Incognita/P013/TvDualAttained.lean`. Compactness, concavity and independence of `σ` in `TvDualObjective.lean`: one formula for the three regimes, the critical point clipped to the feasible interval (`tvDualIntegrand_eq_clip`), gives the measurability in `y`; concavity because a mixture of maximisers is feasible (`tvDualIntegrand_mix_le`). Weak duality in `TvDual.lean`, as in the paper, with a measure that dominates `Q` and `Q'` too instead of their Lebesgue decompositions (`tvDualObjective_le_unitProgramme`). Attainment: the multipliers are those of `exists_tvDual_multipliers` (LMLExplore's Lagrange duality instead of a separating hyperplane in `ℝ⁵`; the rescaling of Step 5 disappears); the perturbation by `ζ > 0` is the paper's, with the weights `x p`, `c p'` increased by `ζ` too, so that both densities are bounded below (`clip_first_order`, `le_eintegral_of_forall_le_lagrangian`), then `ζ ↓ 0` by Statlib's Fatou lemma instead of monotone convergence. Hypothesis not used: `μ ≥ 0` |
 | prop:splitting | proved | `Incognita.P013.splitting_source_exponent` | (a); in `Incognita/P013/SourceExponent.lean`. Steps 1, 2 and 4 as in the paper. Step 3 without thm:tv-dual and without limit points of its maximisers: `c Λ_TV` is the programme at `x = 0`, which has Lagrange multipliers in the polytope `𝒟_{0,c}(μ)` too (`exists_tvDual_multipliers`, `Incognita/P013/TvMultipliers.lean`), and one explicit pair of densities in the Lagrangian gives `Λ_TV ≤ E log(1 - λ(T_t(X') - μ_t))` up to a vanishing error (`toReal_iInf_klDiv_le_integral_log`); the level `t` is `exists_clip_level` |
 | prop:splitting | proved | `Incognita.P013.splitting_criterion` | (b); in `Incognita/P013/Splitting.lean`. The programme is attained (`exists_unitProgramme_eq`) and the projection is unique, as in the paper. Strictness: `J_a(x, c) > 1` implies `D_a(c) < x` (`unitDriftConstant_lt`), from the concavity inequality between `0` and `x` alone, without finiteness or continuity of the programme |
 | prop:splitting | proved | `Incognita.P013.splitting_strict_coupling` | (c); same file. `Λ_TV = 0` by lem:tv-max-mean and `D_a(c) < 1/𝒦_inf` by prop:gain (a), as in the paper; `D_a(c) > 0` by Step 1 (`eventually_unitProgramme_lt`, `unitDriftConstant_pos`). thm:tv-dual is not used |
@@ -250,28 +251,6 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
     (cor:exact) and those on the regret need it for every suboptimal arm. In cor:optimal the paper
     uses the letter `N'` for the sizes of the instance and for "every sequence of sizes" of the
     consistency: the second one is a separate variable `N''`.
-
-## Proof plan of thm:tv-dual (b)
-
-Step 3 of the paper, and Step 5 (which disappears), are proved: `exists_tvDual_multipliers`
-(`Incognita/P013/TvMultipliers.lean`). For `σ = ν_a + ν'_a + δ_1`, it gives a point `z` of the
-polytope with `J_a(x, c) + (x + c) ≤ ∫ Lag(z; q, q') dσ` for all measurable `q, q'` with values in
-some `[ε, B]`, `ε > 0`, where, with `p, p'` the densities of `ν_a, ν'_a`,
-`Lag = x p (log p - log q) + c p' (log p' - log q') + A q + v q' + η (q - q')_+`. It also says that
-`J_a(x, c)` is finite. What remains, not formalised yet:
-
-1. Pointwise bound: `Φ_{x,c}(p, p'; A, v, η) ≤ Lag - (x p + c p')` for all `q, q' ≥ 0` with `q > 0`
-   where `p > 0` and `q' > 0` where `p' > 0`, by `mul_log_le` at `r₀ = x p / q`. With `σ` replaced by
-   `ν_a + ν'_a + Q + Q'` and `integrable_and_integral_mul_log_sub_log`, it gives weak duality.
-2. Converse on the polytope: a real `b` with `b + (x + c) ≤ ∫ Lag(z; q, q') dσ` for all such pairs is
-   at most `G(z)`. Take the densities of the three regimes at `(A + ζ, v + ζ, η)`, plus `ζ`; then
-   `ζ ↓ 0` by Statlib's `limsup_eintegral_le`. The continuity in `ζ` and the measurability come from
-   the value of `Φ` at the point of `[max(A, 0), min(A + η, A + v)]` closest to
-   `x p (A + v)/(x p + c p')`, a reformulation of `tv_dual_integrand`.
-3. By 1 and 2, `G` is an infimum of affine functions of `z` on the polytope: this gives the concavity,
-   without the joint concavity of `Φ`. With `exists_tvDual_multipliers`, it gives the attainment.
-4. `G` does not depend on `σ`: homogeneity of `Φ` in `(p, p')` and `Measure.rnDeriv_mul_rnDeriv`.
-5. Compactness: closed, and bounded by the inequalities of Step 2 of the paper.
 
 ## Back-translations
 
