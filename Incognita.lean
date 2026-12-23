@@ -500,6 +500,7 @@ public import Incognita.P012.BSP.MultiKL
 public import Incognita.P012.BSP.Upper
 public import Incognita.P012.BatchObs
 public import Incognita.P012.Bernoulli
+public import Incognita.P012.BernoulliBoundary
 public import Incognita.P012.Boundary
 public import Incognita.P012.BoundaryInfo
 public import Incognita.P012.BoundaryRegret
@@ -511,6 +512,7 @@ public import Incognita.P012.FEML.Run
 public import Incognita.P012.FEML.Upper
 public import Incognita.P012.LastBatch
 public import Incognita.P012.LastBatchRegret
+public import Incognita.P012.Linear
 public import Incognita.P012.Lower
 public import Incognita.P012.Midpoint
 public import Incognita.P012.StackQ
@@ -520,6 +522,7 @@ public import Incognita.P012.TwoFull
 public import Incognita.P012.TwoInstance
 public import Incognita.P012.TwoLevel
 public import Incognita.P012.Typical
+public import Incognita.P012.Unimodal
 public import Incognita.P012.Witnesses
 public import Incognita.P012.WitnessesBSP
 public import Incognita.P012.WitnessesClasses

@@ -85,15 +85,15 @@ either, adds Corollaries `cor:lipschitz` and `cor:order`: every result of the pa
 | thm:struct-upper | frozen | Incognita.Statements.P012.bsp_limsup_regret | (ii); proved by `Incognita.P012.bsp_limsup_regret` (`Incognita/P012/BSP/Upper.lean`): the choice of $\delta_1$ (Step 3) is `Incognita.P012.BSP.exists_margin`, the expectation of `lem:bsp-decomp` (Step 4) is `Incognita.P012.BSP.exists_integral_pullCount_le` |
 | thm:struct-upper | frozen | Incognita.Statements.P012.batchEndConstant_eq_of_regular | last claim, $\kappa(\theta)=x^2C(\theta)$ when $C_\partial(\theta)=C(\theta)$; proved by `Incognita.P012.batchEndConstant_eq_of_regular` (`Incognita/P012/BSP/Upper.lean`), from `thm:boundary`(ii) and the claims above |
 | def:linear | definition | Incognita.BatchedBandits.linearClass | new |
-| cor:linear | frozen | Incognita.Statements.P012.linear_constants | the class, and $C_\partial=C$ |
-| cor:linear | frozen | Incognita.Statements.P012.linear_regret_lower | (i) |
-| cor:linear | frozen | Incognita.Statements.P012.linear_bsp | (ii) |
-| cor:linear | frozen | Incognita.Statements.P012.linear_isRegularIn | (iii), the general condition and the case of an intercept on the maximal domain |
+| cor:linear | frozen | Incognita.Statements.P012.linear_constants | the class, and $C_\partial=C$; proved by `Incognita.P012.linear_constants` (`Incognita/P012/Linear.lean`), with `Incognita.P012.exists_boundary_klDiv_le` (Steps 2–4) and `Incognita.P012.mem_closure_confusing` (Step 4, the ties): one direction orthogonal to $\phi_a$ (`Incognita.P012.exists_separating_direction`) replaces the paper's finite union of closed sets; an alternative at the boundary is recognised on its means by `Incognita.P012.mem_boundaryAlternatives_of_mem_closure` (`Incognita/P012/BernoulliBoundary.lean`) |
+| cor:linear | frozen | Incognita.Statements.P012.linear_regret_lower | (i); proved by `Incognita.P012.linear_regret_lower` (`Incognita/P012/Linear.lean`), from `thm:boundary` |
+| cor:linear | frozen | Incognita.Statements.P012.linear_bsp | (ii); proved by `Incognita.P012.linear_bsp` (`Incognita/P012/Linear.lean`), from `thm:struct-upper` |
+| cor:linear | frozen | Incognita.Statements.P012.linear_isRegularIn | (iii), the general condition and the case of an intercept on the maximal domain; proved by `Incognita.P012.linear_isRegularIn` (`Incognita/P012/Linear.lean`), with `Incognita.P012.isRegularIn_linearClass` (Step 6) and `Incognita.P012.isRegularIn_linearClass_of_intercept` (Step 7) |
 | def:unimodal | definition | Incognita.BatchedBandits.unimodalClass | new |
-| cor:unimodal | frozen | Incognita.Statements.P012.unimodal_constants | the class, the regularity of every instance, and $C_\partial=C=\sum_{b\in N(a)}\Delta_b/\mathrm{kl}(m_b,m^\star)$ |
-| cor:unimodal | frozen | Incognita.Statements.P012.unimodal_regret_lower | (i) |
-| cor:unimodal | frozen | Incognita.Statements.P012.unimodal_hy | (ii) |
-| cor:unimodal | frozen | Incognita.Statements.P012.unimodal_bsp | (iii) |
+| cor:unimodal | frozen | Incognita.Statements.P012.unimodal_constants | the class, the regularity of every instance, and $C_\partial=C=\sum_{b\in N(a)}\Delta_b/\mathrm{kl}(m_b,m^\star)$; proved by `Incognita.P012.unimodal_constants` (`Incognita/P012/Unimodal.lean`), with `Incognita.P012.exists_adj_klBer_le_klDiv` (Step 2), `Incognita.P012.update_mem_unimodalClass` and `Incognita.P012.update_mem_boundaryAlternatives_unimodalClass` (Step 3), `Incognita.P012.isRegularIn_unimodalClass` (Step 4) |
+| cor:unimodal | frozen | Incognita.Statements.P012.unimodal_regret_lower | (i); proved by `Incognita.P012.unimodal_regret_lower` (`Incognita/P012/Unimodal.lean`), from `thm:boundary` |
+| cor:unimodal | frozen | Incognita.Statements.P012.unimodal_hy | (ii); proved by `Incognita.P012.unimodal_hy` (`Incognita/P012/Unimodal.lean`), from `Incognita.P012.bernoulli_hy` |
+| cor:unimodal | frozen | Incognita.Statements.P012.unimodal_bsp | (iii); proved by `Incognita.P012.unimodal_bsp` (`Incognita/P012/Unimodal.lean`), from `thm:struct-upper` |
 | def:lipschitz | definition | Incognita.BatchedBandits.lipschitzClass, Incognita.BatchedBandits.tent | new |
 | cor:lipschitz | frozen | Incognita.Statements.P012.lipschitz_constants | the class, the regularity of every instance, and $C_\partial=C$ = the value of the linear program of the tents |
 | cor:lipschitz | frozen | Incognita.Statements.P012.lipschitz_regret_lower | (i) |
