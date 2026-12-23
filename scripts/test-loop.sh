@@ -851,11 +851,14 @@ printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w
 nopass "confirmed re-check: no priority garden" "== task: garden -"
 # A claim without a frozen statement (owner, 2026-12-23): every frozen statement is proved, but an open
 # SC keeps the paper below level 2, as in scripts/certify.py: statements first, no gardening of it.
+# (P001-a is a definitions paper here: nothing is frozen in a roadmap without one.)
+on_main papers/P001-a/META.toml "$(meta 1 '[]' | sed 's/^kind = .*/kind = "definitions"/')"
 on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-11-20)\n- Frozen statement: Incognita.Statements.P001.a\n- Problem: weak\nResolved by Incognita.Statements.P001.a_v2\n\n## SC2 (2026-12-23)\n- Node: thm:main\n- Problem: item (ii) is in no frozen statement.\n')"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 pass "a claim without a frozen statement: formalize-statements" "== task: formalize-statements P001-a"
 nopass "a claim without a frozen statement: no attribution audit yet (not Lean-verified)" "== task: bibliographer P001-a"
 on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-11-20)\n- Frozen statement: Incognita.Statements.P001.a\n- Problem: weak\nResolved by Incognita.Statements.P001.a_v2\n')"
+on_main papers/P001-a/META.toml "$(meta 1 '[]')"
 # The incident of 2026-12-07 as on main that day: a Lean-verified paper (something to garden), another
 # accepted paper not verified (writing blocked), its statements pull request waiting for CI, nothing
 # else ready: no untargeted garden or bibliographer, the loop sleeps (owner, 2026-12-07).
