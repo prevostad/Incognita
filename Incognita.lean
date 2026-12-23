@@ -71,6 +71,7 @@ public import Incognita.ForMathlib.Analysis.Fourier.AddCircle
 public import Incognita.ForMathlib.Analysis.PSeries
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.CommonMinorant
+public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.StrictConvex
 public import Incognita.ForMathlib.MeasureTheory.Integral.ExpTail
 public import Incognita.ForMathlib.MeasureTheory.Integral.LintegralSq
 public import Incognita.ForMathlib.MeasureTheory.Measure.ProbabilityMeasureNhds
@@ -475,6 +476,10 @@ public import Incognita.P012.TwoInstance
 public import Incognita.P012.TwoLevel
 public import Incognita.P012.Witnesses
 public import Incognita.P012.WitnessesTilt
+public import Incognita.P013.DistanceLSC
+public import Incognita.P013.ProgrammeLSC
+public import Incognita.P013.ProgrammeShape
+public import Incognita.P013.Projection
 public import Incognita.P013.Witnesses
 public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai
