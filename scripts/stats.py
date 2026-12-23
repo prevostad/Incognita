@@ -1980,7 +1980,7 @@ def html_fragment(d):
                "and Lean progress counted in <b>results</b> of the paper (each theorem, proposition, corollary and lemma, "
                "cited results excepted): green = proved (all its frozen statements proved: the green box of the PDF), "
                "amber = frozen but not all proved, grey = not frozen yet (%d frozen statements, %d proved in all). "
-               "Level 2 requires every result frozen and proved.</p>" % (f["frozen"], f["proved"]))
+               "Level 2 requires every claim of every result frozen and proved.</p>" % (f["frozen"], f["proved"]))
     int_map = {x["paper"]: x for x in (interest_d or {}).get("papers", [])}
     ru_map = (ru or {}).get("papers") or {}
     ms_map = (c or {}).get("milestones") or {}

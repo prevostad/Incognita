@@ -24,7 +24,7 @@ badges), computed by `scripts/certify.py` (AGENTS.md, section 9).
 | `blueprint.md` | Lean name of each node, modelling decisions, back-translations | `formalize-statements`, `prove` | grows |
 | `formalisation.tex` | blueprint extension: lemmas the Lean proof needs that the paper does not state (labels `flem:…`, with `\lean` and `\uses`); not refereed, because Lean checks it | `prove` | grows |
 | `errata.md` | `E1`, `E2`, …: the paper is wrong (never renumbered); `revise` adds `Revised in` lines, `formalize-statements` adds `Resolved by` lines | entries: `prove`, `formalize-statements` | grows |
-| `statement-corrections.md` | `SC1`, `SC2`, …: a frozen Lean statement mistranslates the paper (never renumbered); `formalize-statements` adds `Resolved by` lines | entries: `prove`, `formalize-statements` | grows |
+| `statement-corrections.md` | `SC1`, `SC2`, …: a frozen Lean statement mistranslates the paper, or a claim of the paper is in no frozen statement (never renumbered); `formalize-statements` adds `Resolved by` lines | entries: `prove`, `formalize-statements`, `garden` | grows |
 | `dependency-checks.md` | one line per dependency check: `- <date>, <model>: P001v1 -> v2: not affected: <reason>` (or `affected, see E<k>`) | `revise` | grows |
 | `withdrawn.md` | the owner's veto, with the reason | the owner only | |
 | `human-audits.md` | the owner's audits: `- <who>, <YYYY-MM-DD>, v<k>: <what was checked>` (badge "audited by a human") | the owner only | grows |
@@ -41,7 +41,7 @@ directory is ever deleted.
 | rejected | that pull request was closed with the label `rejected` (its reports stay on it; only the owner reopens it) |
 | accepted | the directory is on `main` |
 | formalising | lock files exist in `Statements/<prefix>/` |
-| verified | every frozen statement of the paper is proved, except those superseded by a resolved entry (`SC<n>` or `E<k>` with a `Resolved by` line, naming the old statement in `- Frozen statement:`); a resolved entry supersedes that statement only when its `Resolved by` line names another frozen statement of the same paper (a lock file), otherwise the old statement still counts |
+| verified | every claim of every result is in a frozen statement (no `SC<n>` without `Resolved by`, no `E<k>` revised but not resolved), and every frozen statement of the paper is proved, except those superseded by a resolved entry (`SC<n>` or `E<k>` with a `Resolved by` line, naming the old statement in `- Frozen statement:`); a resolved entry supersedes that statement only when its `Resolved by` line names another frozen statement of the same paper (a lock file), otherwise the old statement still counts |
 | disputed | `errata.md` has an entry `E<k>` with neither a `Revised in` nor a `Resolved by` line (`revise` writes a new version), a frozen statement is refuted (`Incognita.<prefix>.<name>_false` proved), or the last re-check of gardening failed: exactly `scripts/certify.py` (`open_errata` and the certification, AGENTS.md §9). An entry revised but not resolved no longer disputes the paper: it waits for `formalize-statements` |
 | withdrawn | `withdrawn.md` exists |
 
@@ -115,7 +115,7 @@ Resolved by Incognita.Statements.P001.lower_bound_v2 (statements pull request #4
 | `E<k>` | none | the paper is disputed | `revise <P>`: a new version, `Revised in …` |
 | `E<k>` | `Revised in …` | corrected statements to freeze | `formalize-statements <P>`: `Resolved by …` |
 | `SC<n>` | none | corrected or missing statement to freeze: the paper is at most at level 1 | `formalize-statements <P>`: `Resolved by …` |
-| either | `Resolved by …` | resolved; the `Frozen statement` is superseded when the line names its replacement, `Incognita.Statements.<prefix>.<new name>` (a frozen statement of the same paper); the owner merges the pull request that adds the line | — |
+| either | `Resolved by …` | resolved; the `Frozen statement` is superseded when the line names its replacement, `Incognita.Statements.<prefix>.<new name>` (a frozen statement of the same paper); the loop merges the pull request that adds the line once `review-statements` approves | — |
 
 ## Compiling
 

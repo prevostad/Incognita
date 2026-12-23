@@ -636,7 +636,7 @@ the figures and how to run it (criterion W16).
 Accepted paper (its accepted open questions become candidate directions, §4.1) →
 `formalize-statements` (statements pull request, reviewed by `review-statements`, section 6.8,
 merged by the loop once it approves) → statements frozen → `prove` (proof pull requests, reviewed by
-`review-pr`) → verified when every frozen statement of the paper is proved → re-verified by
+`review-pr`) → verified when every claim is frozen and every frozen statement proved → re-verified by
 gardening (§8). Its certification (§9) follows these steps.
 
 **An accepted `paper.tex` is never edited**, except by a new version (§5.6): after an erratum
@@ -998,7 +998,7 @@ Lean does not check citations, and models invent plausible references. So:
 
 ## 8. Gardening
 
-The `garden` role revisits the **Lean-verified papers** (level 2 or 3, §9: every result frozen,
+The `garden` role revisits the **Lean-verified papers** (level 2 or 3, §9: every claim frozen,
 every frozen statement proved) and their results, oldest revisit first, and records each pass in `catalogue/garden.md`.
 Before any paper is entirely Lean-verified, the loop runs no gardening pass (the owner,
 2026-11-17: the quota goes to formalisation first). A pass covers:

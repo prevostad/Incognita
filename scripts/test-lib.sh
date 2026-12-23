@@ -682,7 +682,7 @@ printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|-
 printf '# Errata of P001\n\n## E1 (2026-11-20, prove, m)\n- Node: thm:main\n- Problem: false.\n' > papers/P001-first/errata.md
 git add -A; git commit -qm "log and errata"; base=$(git rev-parse HEAD)
 printf '| 2026-11-22 | m2 | P001 | known-cases | confirmed | y |\n' >> catalogue/garden.md
-printf 'Revised in the version of 2026-11-22: fixed.\n\n## E2 (2026-11-23, garden, m)\n- Node: lem:a\n' >> papers/P001-first/errata.md
+printf 'Revised in the version of 2026-11-22: fixed.\n\n## E2 (2026-11-23, garden, m)\n- Node: thm:main\n' >> papers/P001-first/errata.md
 ok "certify: rows appended to garden.md, a line under an erratum, a new erratum" 'C check --base "$base" >/dev/null'
 git checkout -q -- .
 sed -i 's/| confirmed | x |/| failed | x |/' catalogue/garden.md
@@ -694,6 +694,13 @@ git checkout -q -- .
 printf -- '- Note: something else.\n' >> papers/P001-first/errata.md
 ok "certify: under an erratum, only Revised in / Resolved by lines" '[[ "$(C check --base "$base" 2>&1)" == *"only a line \"Revised in"* ]]'
 git checkout -q -- .
+# New entries that the certification or the loop would not read as meant.
+sc=papers/P001-first/statement-corrections.md
+bad() { printf '# SC\n\n%b' "$1" > $sc; C check --base "$base" 2>&1; rm -f $sc; }
+ok "certify: a new SC on a result of the paper" '[[ "$(bad "## SC1 (2026-12-23, garden, m)\n- Node: thm:main\n- Problem: x.\n")" != *statement-corrections* ]]'
+ok "certify: a heading that is not an entry" '[[ "$(bad "## SC 1 (2026-12-23)\n- Node: thm:main\n")" == *"is not an entry"* && "$(bad "## SC1b (2026-12-23)\n- Node: thm:main\n")" == *"is not an entry"* && "$(bad "## E1 (2026-12-23)\n- Node: thm:main\n")" == *"is not an entry"* ]]'
+ok "certify: a new entry without a label of the paper" '[[ "$(bad "## SC1 (2026-12-23)\n- Problem: x.\n")" == *"needs a line"* && "$(bad "## SC1 (2026-12-23)\n- Node: thm:nowhere\n")" == *"no label thm:nowhere"* ]]'
+ok "certify: an entry resolved by nothing" '[[ "$(bad "## SC1 (2026-12-23)\n- Node: thm:main\nResolved by Incognita.Statements.P001.nowhere.\n")" == *"names no frozen statement"* ]]'
 printf '# Errata of P001\n' > papers/P001-first/errata.md
 ok "certify: an erratum is never deleted" '[[ "$(C check --base "$base" 2>&1)" == *"entries were removed"* ]]'
 git checkout -q -- .

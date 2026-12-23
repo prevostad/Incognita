@@ -1181,6 +1181,10 @@ def check_tree(tree, base=None):
                 old = bt.read("papers/%s/%s" % (d, f))
                 if old is not None:
                     errors += entries_append_only(old, tree.read("papers/%s/%s" % (d, f)), "papers/%s/%s" % (d, f))
+        for p in ps:
+            for f, kind in (("errata.md", "E"), ("statement-corrections.md", "SC")):
+                where = "papers/%s/%s" % (p.dir, f)
+                errors += entries_well_formed(tree, p, bt.read(where) or "", tree.read(where) or "", kind, where)
     # Sub-roadmaps: the parent exists, has the same domain, and the tree has no cycle.
     for r in tree.ls("roadmaps"):
         text = tree.read("roadmaps/%s/ROADMAP.md" % r)
@@ -1226,6 +1230,32 @@ def lines_append_only(old, new, where):
     if n[:len(o)] != o:
         return ["%s: existing lines were changed or removed (it is append-only)" % where]
     return []
+
+
+def entries_well_formed(tree, p, old, new, kind, where):
+    """The entries a pull request adds or resolves can be read by the certification and by the loop: a
+    heading `## <kind><n> (…`, a line `- Node:` whose labels are in paper.tex, and a `Resolved by` line that
+    names a frozen statement (its lock exists) or `the version of <date>`."""
+    errs, had = [], set(old.splitlines())
+    for line in new.splitlines():
+        if line not in had and re.match(r"^#+\s*(E|SC)\s*\d", line) and not re.match(r"^## %s\d+ \(" % kind, line):
+            errs.append('%s: "%s" is not an entry: write "## %s<n> (<date>, <role>, <model>)"' % (where, line[:40], kind))
+    before = {e[0]: e for e in entries(old, (kind,))}
+    for e in entries(new, (kind,)):
+        if e[0] not in before:
+            node = next((x for x in e[4] if x.startswith("- Node:")), "")
+            labels = NODE_LABEL.findall(node)
+            for lab in labels:
+                if "\\label{%s}" % lab not in p.tex:
+                    errs.append("%s: %s: no label %s in paper.tex" % (where, e[0], lab))
+            if kind == "SC" and not labels:   # an erratum may be about a remark or a sentence
+                errs.append('%s: %s needs a line "- Node: <label>" with a label of paper.tex' % (where, e[0]))
+        if e[2] and not (e[0] in before and before[e[0]][2]):
+            lines = [re.sub(r"^- ", "", x) for x in e[4]]
+            named = any(tree.exists("Statements/%s/%s.lock" % n) for n in e[5])
+            if not named and not any(x.startswith("Resolved by the version of ") for x in lines):
+                errs.append('%s: %s: "Resolved by" names no frozen statement of the library' % (where, e[0]))
+    return errs
 
 
 def entries_append_only(old, new, where):
