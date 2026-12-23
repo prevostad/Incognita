@@ -14,6 +14,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:hy | definition | Incognita.BatchedBandits.hyAlg, Incognita.BatchedBandits.hy, Incognita.BatchedBandits.HY.next | new; with the default parameters `Grid.hyOmega`, `Grid.hyTheta`, `Grid.hyGamma` and the grid quantities `Grid.netSize` ($U_j$), `Grid.imedEnd` ($s_\ell$); statistics `HY.count`, `HY.pseudoMean`, `HY.pseudoKinf`, `HY.leader`, `HY.reference`, `HY.imedKinf`, `HY.testKinf`, `HY.imedIndex`, `HY.imedArm`, `HY.threshold`, `HY.target`, `HY.pacedArm` |
 | def:hy-vocab | definition | (not defined) | vocabulary; "activated" is `g.imedEnd θ ℓ < g.t (ℓ + 1)` |
 | thm:lower | frozen | Incognita.Statements.P000.lower_liminf_of_tendsto_ratio_one | (i); proof: Incognita.P000.lower_liminf_of_tendsto_ratio_one |
+| thm:lower | frozen | Incognita.Statements.P000.lower_liminf_every_grid | (i), "this holds on every grid, convergent or not" (SC2, modelling decision 24); the general form `Incognita.BatchedBandits.eventually_lt_integral_pullCount_div_log_t` is already proved on every grid |
 | thm:lower | frozen | Incognita.Statements.P000.lower_limsup | (ii), first claim, through thm:main(a) for every $x\ge1$; proof: Incognita.P000.lower_limsup |
 | thm:lower | frozen | Incognita.Statements.P000.lower_liminf | (ii), second claim, through thm:main(a) for every $x\ge1$; proof: Incognita.P000.lower_liminf |
 | thm:lower | frozen | Incognita.Statements.P000.lower_regret_liminf | (iii); proof: Incognita.P000.lower_regret_liminf |
@@ -63,6 +64,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:dyA | frozen | Incognita.Statements.P000.dyadic_upper | the $\limsup$ over all rounds $t$ and $\mathbb E[N_a(t)]=O(\log t)$, for HY with $\omega^{\mathrm{dy}}$ and any $\vartheta_\ell\to0$, $\gamma_\ell\to0$ in the ranges of `def:hy` (modelling decision 15); proof: Incognita.P000.dyadic_upper |
 | lem:constC | frozen | Incognita.Statements.P000.constants_xone | (a)–(d); for every choice of the tilt of `lem:theta` for $\nu_a$, the constants of `def:constC` given by their defining equations; (a) for every batch end $t_\ell$ (modelling decision 15); proof: Incognita.P000.constants_xone |
 | prop:fixedC | frozen | Incognita.Statements.P000.fixed_accuracy_upper | the bound for every $L\ge1$, with $\exists R$ (independent of $L$) in place of the explicit $R(\varepsilon)$ (modelling decision 15); proof: Incognita.P000.fixed_accuracy_upper |
+| prop:fixedC | frozen | Incognita.Statements.P000.fixed_accuracy_explicit | the bound with the explicit remainder $R(\varepsilon)=t_{\ell_5(\varepsilon)-1}+K+C_\pi(\varepsilon)+C_\varepsilon/\rho_\varepsilon^2+C_4(\varepsilon)$ and $C_4(\varepsilon)<\infty$ (SC1, modelling decision 24) |
 | lem:structA | frozen | Incognita.Statements.P000.batch_structure_xsup | (S1)–(S4) and "in particular $\rr_\ell\in\Wg_{\ell+1}$", along every run, for every rank with the property of $\ell_A$ (modelling decision 16); (S4) without division; proof: Incognita.P000.batch_structure_xsup |
 | lem:thrA | frozen | Incognita.Statements.P000.threshold_xsup | $\hat\Lambda_\ell=\log t_\ell$ and $h_\ell=\bar h_\ell$, along every run, for every rank with the property of $\ell_A$ (modelling decision 16); proof: Incognita.P000.threshold_xsup |
 | lem:highC | frozen | Incognita.Statements.P000.high_batch_evidence | along every run of HY in the setting of the appendix $x=1$; $D$ is HY's `HY.pseudoKinf` of $\tilde\nu_c(t_{i-1})$ (modelling decision 16); proof: Incognita.P000.high_batch_evidence |
@@ -186,7 +188,8 @@ The satisfiability witnesses are in `Incognita/P000/Witnesses.lean`
 the events on the stacks (modelling decision 18), in its continuation
 `Incognita/P000/WitnessesStacks.lean` (the first file is at the length limit of a file); those of
 the appendix $x=1$ on the stacks are in `Incognita/P000/WitnessesXOne.lean` (modelling decision
-20) and `Incognita/P000/WitnessesProbXOne.lean` (modelling decision 21).
+20), `Incognita/P000/WitnessesProbXOne.lean` (modelling decision 21) and
+`Incognita/P000/WitnessesAmbXOne.lean` (modelling decisions 22, 24).
 
 ## Modelling decisions
 
@@ -858,6 +861,33 @@ the appendix $x=1$ on the stacks are in `Incognita/P000/WitnessesXOne.lean` (mod
       defining equations; $D=\max(D_0,1)$ for the $D_0$ of the proved `boundary_tilts_mix`; and
       $\varepsilon_H=1$.
 
+24. **The explicit remainder of `prop:fixedC` and `thm:lower`(i) on every grid** (statements pull
+    request, 2026-12-23): the claims of the entries SC1 and SC2 of `statement-corrections.md`, two
+    new statements; no frozen statement is replaced and no definition is added.
+    - **`fixed_accuracy_explicit`** has the hypotheses of `consistency_test_sum_xone` (decision 22:
+      the setting, $a^\star$, the tilt and the constants of `def:constC`, `Eamb`, independent
+      stacks on a probability space, the ranks `lW`, `l10` for the runs on LML's space of
+      trajectories, `l4`), so that `prove` can apply that statement, `control_xone` and, through
+      `stacks_realization` and `stacks_hy_run`, `decomposition_xone` with the same constants.
+      $C_1$, $C_\varepsilon$, $R_\varepsilon$, $\rho_\varepsilon$ (`r`), $C_\pi(\varepsilon)$ and
+      $C_4(\varepsilon)$ are variables with their defining equations. The expectation is that of
+      the run of `hyAlg` on $\nu$, as in `fixed_accuracy_upper`.
+    - **The remainder** is written out in the bound: `g.t l4 + K + Cpi + Ce / r ^ 2 + C4.toReal`,
+      with $t_{\ell_5(\varepsilon)-1}=$ `g.t l4`. "$R(\varepsilon)<\infty$" is the conjunct
+      `C4 < ⊤` (the other terms are real), which also makes `C4.toReal` faithful.
+    - **Choices.** The statement holds for every tilt of `lem:theta`(i) and all ranks with the
+      properties of $\ell_W$, $\ell_{1,0}(\varepsilon)$, $\ell_4(\varepsilon)$, the remainder being
+      built from the same choices; the least `l4` gives the paper's $\ell_4(\varepsilon)$. A larger
+      `l4` increases $t_{\ell_5-1}$ and shortens the series: the paper's proof uses only the
+      property, so it covers every `l4`.
+    - **`lower_liminf_every_grid`** has the hypotheses of `one_batch_ahead` (none on the ratios)
+      and the conclusion of `lower_liminf_of_tendsto_ratio_one`, which it contains.
+    - **Witnesses**: `fixed_accuracy_explicit_satisfiable` is `stacks_prob_xone_satisfiable` (in
+      `Incognita/P000/WitnessesAmbXOne.lean`; every added variable is given by its defining
+      equation); `lower_liminf_every_grid_satisfiable` is `one_batch_ahead_satisfiable`, on
+      $\mathsf S_2$ (a convergent grid: the library has no batched learner proved consistent on a
+      grid whose ratios do not converge).
+
 ## Back-translations
 
 Read from the Lean alone (notation: $\mathbb E[N_c(t)]$ is
@@ -874,7 +904,13 @@ the grid and consistent at its batch ends on `unitBandits α`).
   beyond the conventions (liminf written with $c<1/K_a$; $\mathcal K_{\inf}$ in primal form).
 - **`lower_liminf_of_tendsto_ratio_one`.** On every grid whose ratios tend to 1, for every such
   learner, $\nu$ and $a$: for every $c<1/K_a$, eventually $c<\mathbb E[N_a(t_\ell)]/\log t_\ell$.
-  *Differences with `thm:lower`(i):* none (its "on every grid" remark is `one_batch_ahead`).
+  *Differences with `thm:lower`(i):* none (its "on every grid" sentence is
+  `lower_liminf_every_grid`).
+- **`lower_liminf_every_grid`.** For every grid, with no condition on its ratios, every batched
+  learner consistent on $\mathcal P$, every $\nu\in\mathcal P$ and every arm $a$ with positive gap:
+  for every $c<1/K_a$, eventually in $\ell$, $c<\mathbb E[N_a(t_\ell)]/\log t_\ell$. *Differences
+  with the sentence "this holds on every grid, convergent or not" of `thm:lower`(i):* none beyond
+  the conventions.
 - **`lower_limsup`.** For every $x\ge1$ and every grid whose ratios tend to $x$, every such learner,
   $\nu$, $a$: for every $c<x^2/K_a$, frequently $c<\mathbb E[N_a(t_\ell)]/\log t_\ell$, i.e.
   $\limsup\ge x^2/K_a$. *Differences:* it is `thm:main`(a) first claim verbatim; for `thm:lower`(ii)
@@ -1136,6 +1172,20 @@ $[-\infty,\infty]$.
   `constants_xone`: for every $\varepsilon\in(0,\varepsilon_0]$ there is $R$ such that every
   $L\ge1$ has $\mathbb E[N_a(t_L)]\le\log t_L/K_a+C_1\varepsilon\log t_L+R$. *Differences with
   `prop:fixedC`:* $\exists R$ in place of the explicit $R(\varepsilon)$ (modelling decision 15).
+- **`fixed_accuracy_explicit`.** In the setting of `consistency_test_sum_xone` (grid with
+  $x_\ell\to1$, $w_0\ge0$, $\beta\ge2$, margins as above, $\nu\in\mathcal P$, $a^\star$ of gap $0$,
+  $a$ of positive gap, a tilt and its constants, $\varepsilon\in(0,\varepsilon_0]$, stacks
+  independent with $X_{c,k}\sim\nu_c$, ranks `lW`, `l10`, `l4` with their properties, the events
+  $E_\ell$), let $C_1=2/d_a+4c^\star/d_a^2$, $C_\varepsilon=K+16\bar y(\kappa(\mathbf
+  m^\star+\varepsilon)+1)/((1-\delta)\varepsilon^2)$, $R=\kappa(\mathbf m^\star-2\varepsilon)-\log(1-
+  e^{-\varepsilon/4})$, $r=\varepsilon^2/(2R^2)$, $C_\pi=(2K(1+\frac1{2\varepsilon^2})+2C_0)(1+
+  \frac2{\eta_0})+2C_0(\frac{1+\eta_0}{2\varepsilon^2})^4(\frac8{e\eta_0})^4(1+\frac2{\eta_0})$ and
+  $C_4$ the sum over the batches $\ell\ge1$ with $s_\ell<t_{\ell+1}$ and $\ell\ge$ `l4` of
+  $(U_{\ell+1}+K+16\bar y\log t_\ell/\varepsilon^2)\,\mathbb P(E_\ell)$. Then $C_4<\infty$ and, for
+  every $L\ge1$, HY run on $\nu$ has $\mathbb E[N_a(t_L)]\le\log t_L/d_a+C_1\varepsilon\log
+  t_L+(t_{\texttt{l4}}+K+C_\pi+C_\varepsilon/r^2+C_4)$. *Differences with `prop:fixedC`:* the rank
+  $\ell_4(\varepsilon)$ unfolded, $\ell_5=$ `l4` $+1$; every choice of the tilt and of the ranks
+  (modelling decision 24).
 
 - **`batch_structure_xsup`.** For every grid with $x_\ell\to x>1$, $w_0\ge0$, $\beta\ge2$, margins
   $\omega_\ell\in(0,1]$ non-increasing, $\vartheta_\ell\in(0,1]$, $\gamma_\ell\in(0,\frac12]$
@@ -1487,7 +1537,9 @@ $[-\infty,\infty]$.
   `typical_values`, `change_of_measure_stack`).
 - **All the results of the paper are frozen** (statements pull request, 2026-12-10): `lem:com`
   and `lem:typ` were the last ones (`lem:amb`, `lem:decompC` were frozen earlier on 2026-12-10,
-  modelling decision 22).
+  modelling decision 22). Two claims inside them were still missing, the explicit remainder of
+  `prop:fixedC` and `thm:lower`(i) on every grid (SC1, SC2): frozen on 2026-12-23 (modelling
+  decision 24).
 - **`lem:stacks` and LML's array model** (statements pull request, 2026-12-08). LML's array model
   realizes `lem:stacks`(i) but need not satisfy (iii) pointwise for a batched learner; the frozen
   `stacks_realization` keeps the paper's existential realization (modelling decision 19). `prove`

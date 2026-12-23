@@ -23,6 +23,7 @@ public import Statements.P000.dyadic_upper
 public import Statements.P000.exists_good_tilt
 public import Statements.P000.exists_seq_tendsto_zero
 public import Statements.P000.few_observations_xone
+public import Statements.P000.fixed_accuracy_explicit
 public import Statements.P000.fixed_accuracy_upper
 public import Statements.P000.good_batch_xsup
 public import Statements.P000.good_high_batches_xone
@@ -43,6 +44,7 @@ public import Statements.P000.log_count_xone
 public import Statements.P000.log_t_le_of_growth
 public import Statements.P000.low_batches_mass
 public import Statements.P000.lower_liminf
+public import Statements.P000.lower_liminf_every_grid
 public import Statements.P000.lower_liminf_of_tendsto_ratio_one
 public import Statements.P000.lower_limsup
 public import Statements.P000.lower_regret_liminf
