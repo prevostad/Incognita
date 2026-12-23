@@ -990,10 +990,10 @@ choose_task() {
     rlist=""
     for p in $(printf '%s\n' "$recheck" | cut -d' ' -f1); do
       lean_verified "$p" || continue
-      rlist="${rlist:+$rlist, }$p"
+      rlist="${rlist:+$rlist, }$p ($(printf '%s\n' "$recheck" | awk -v p="$p" '$1 == p { print $2; exit }'))"
     done
     if [ -n "$rlist" ]; then
-      pick garden - "" "Priority re-verification after fix: $rlist (every frozen statement is proved, no open errata or statement corrections, still disputed only on an earlier failed re-check: re-verify first)." && return 0
+      pick garden - "" "Priority re-verification after fix: $rlist (every frozen statement is proved, no open errata or statement corrections, still disputed only on an earlier failed re-check: do that check again first, on the same item or the whole paper)." && return 0
     fi
   fi
   # 4. Rotation: garden and bibliographer, regularly (D6, D7).

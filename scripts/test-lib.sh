@@ -566,6 +566,32 @@ printf '%s\n| 2026-11-24 | m2 | P001 | numerical | failed: E1 | %s |\n' "$gfull"
 ok "certify: a wrong number disputes the paper" '[[ "$(lv P001)" == "0 disputed"* ]]'
 printf '%s\n| 2026-11-24 | m2 | P001 | coverage | incomplete: SC1 | %s |\n' "$gfull" "$m1" > catalogue/garden.md
 ok "certify: a missing claim does not dispute it, but coverage is to redo" '[ "$(lv P001)" = "2 Lean-verified" ]'
+# Which rows are on the whole paper, and what clears a failure (independent review, 2026-12-23).
+g3() { printf '%s\n' "$gkeep" > catalogue/garden.md; printf "$1" >> catalogue/garden.md; lv P001; }
+row() { printf '| 2026-11-25 | m3 | %s | %s | %s | %s |\\n' "$1" "$2" "$3" "${4:-$m1}"; }
+cov=$(row P001 coverage confirmed)
+for it in '(thm:main)' '(partial: 3 of 46 statements)' '(3 frozen statements added since 2026-12-01)' '(v3 to v4)' '(since 0123456789ab)'; do
+  ok "certify: $it is not the whole paper" '[ "$(g3 "$cov$(row "P001 $it" numerical confirmed)")" = "2 Lean-verified" ]'
+done
+ok "certify: a check since the last pass over the whole paper is on the whole paper" '[ "$(g3 "$cov$(row P001 numerical "failed: E1")$(row "P001 (since ${m1:0:12})" numerical confirmed)")" = "3 re-verified" ]'
+ok "certify: since a commit without a pass over the whole paper, it is not" '[ "$(g3 "$cov$(row "P001 (since ${m1:0:12})" numerical confirmed)")" = "2 Lean-verified" ]'
+full="$cov$(row P001 numerical confirmed)"
+ok "certify: a failure is not cleared by another item" '[[ "$(g3 "$full$(row "P001 fig:a" numerical "failed: E1")$(row "P001 fig:b" numerical confirmed)")" == "0 disputed"* && "$(g3 "$full$(row "P001 thm:a" back-translation "failed: SC1")$(row "P001 thm:b" known-cases confirmed)")" == "0 disputed"* ]]'
+ok "certify: it is by the same item" '[ "$(g3 "$full$(row "P001 fig:a" numerical "failed: E1")$(row "P001 fig:a" numerical confirmed)")" = "3 re-verified" ]'
+stmt P001 later '[INC-P001, Theorem `thm:main`, item (b)]'
+printf 'paper = "P001-first"\nlabel = "thm:main"\nstatement = "Incognita.Statements.P001.later"\nproof = "Incognita.P001.later"\nstatus = "proved"\n' > catalogue/results/P001-later.toml
+ok "certify: a new frozen statement asks for the statements and the coverage again, not for the numbers" '[ "$(g3 "$full")" = "2 Lean-verified" ] && C report | grep -F "[P001]" | grep -q "level 3: back-translation, coverage |"'
+rm -f Statements/P001/later.* catalogue/results/P001-later.toml
+git add -A; git commit -qm "after the check"
+printf 'x\n' > papers/P001-first/notes.txt; git add -A; git commit -qm "a fix"; m2=$(git rev-parse HEAD)
+g3 "$full$(row P001 numerical "failed: E1")" >/dev/null
+ok "certify: a failed numerical check after a fix is to redo" '[[ "$(C recheck-needed)" == "P001-first numerical "* ]]'
+g3 "$full$(row P001 numerical "failed: E1")$(row "P001 fig:a" numerical "not checked: too long" "$m2")" >/dev/null
+ok "certify: tried since on the same state, it is not asked again without end" '[ -z "$(C recheck-needed)" ]'
+git checkout -q -- catalogue/garden.md; g0=$(git rev-parse HEAD)
+gn() { row "$@" | sed 's/\\n$//' >> catalogue/garden.md; echo >> catalogue/garden.md; C check --base "$g0" 2>&1; git checkout -q -- catalogue/garden.md; }
+ok "certify: rows garden may add" '[[ "$(gn P001 coverage "incomplete: SC1")$(gn "P001 fig:a, tab:b" numerical "not checked: too long")$(gn P001 numerical "failed: 0.3, not 0.4 (E1)")" != *garden.md* ]]'
+ok "certify: rows it may not add" '[[ "$(gn "P001 (v3 to v4)" numerical confirmed)" == *"the item is"* && "$(gn "P001 v1" numerical confirmed)" == *"the item is"* && "$(gn P001 Numerical confirmed)" == *"six columns"* && "$(gn P001 numerical "failed: wrong")" == *"the outcome is"* && "$(gn P001 numerical confirmed x)" == *"commit of main"* ]]'
 printf '%s\n| 2026-11-23 | m2 | P001 | coverage | confirmed | %s |\n| 2026-11-23 | m2 | P001 | numerical | confirmed | %s |\n' "$gkeep" "$m1" "$m1" > catalogue/garden.md
 ok "certify: used by a verified paper" 'C report | grep -F "[P001]" | grep -q "used by 1 (P002)"'
 printf -- '- A. Owner, 2026-11-25, v1: read thm:main.\n' > papers/P001-first/human-audits.md
@@ -701,7 +727,7 @@ git checkout -q -- .
 printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-21 | m1 | P001 | back-translation | confirmed | x |\n' > catalogue/garden.md
 printf '# Errata of P001\n\n## E1 (2026-11-20, prove, m)\n- Node: thm:main\n- Problem: false.\n' > papers/P001-first/errata.md
 git add -A; git commit -qm "log and errata"; base=$(git rev-parse HEAD)
-printf '| 2026-11-22 | m2 | P001 | known-cases | confirmed | y |\n' >> catalogue/garden.md
+printf '| 2026-11-22 | m2 | P001 | known-cases | confirmed | %s |\n' "$base" >> catalogue/garden.md
 printf 'Revised in the version of 2026-11-22: fixed.\n\n## E2 (2026-11-23, garden, m)\n- Node: thm:main\n' >> papers/P001-first/errata.md
 ok "certify: rows appended to garden.md, a line under an erratum, a new erratum" 'C check --base "$base" >/dev/null'
 git checkout -q -- .

@@ -72,7 +72,11 @@ REPO_URL = "https://github.com/prevostad/Incognita"
 LEAN_CHECKS = ("back-translation", "double-formalisation", "known-cases")
 LEVEL3_CHECKS = ("back-translation", "coverage", "numerical")
 RECHECK_TYPES = LEAN_CHECKS + ("coverage", "numerical")
-WHOLE_PAPER = re.compile(r"^P\d{3}( \([^)]*\))?$")   # an Item of garden.md: "P001", "P001 (50 frozen statements)"
+GARDEN_CHECKS = RECHECK_TYPES + ("implication", "contradiction", "duplicate", "same-object", "directions")
+# The Item of a check of the whole paper in garden.md: "P001", "P001 (50 frozen statements)"; or, of
+# what changed since the last pass over the whole paper for the same check, "P001 (since <its Main>)".
+WHOLE_PAPER = re.compile(r"^P\d{3}( \(\d+ (active )?frozen statements\))?$")
+SINCE = re.compile(r"^P\d{3} \(since ([0-9a-f]{7,40})\)$")
 LEVEL_NAMES = {0: "submitted", 1: "accepted", 2: "Lean-verified", 3: "re-verified"}
 # Who did the research of a paper (AGENTS.md 5.1, owner 2026-12-02): A the autonomous loop; B1 an
 # interactive session with no human content; B2 a session guided by a human; C a session from human
@@ -551,11 +555,13 @@ def markers(tree):
 
 
 # ---------------------------------------------------------------- gardening log
-def garden_rows(tree):
-    """[(date, model, paper prefix, check, outcome, main sha, on the whole paper)] of the re-check rows
-    of catalogue/garden.md (columns Date | Model | Item | Check | Outcome | Main)."""
-    rows = []
-    for line in (tree.read("catalogue/garden.md") or "").splitlines():
+def garden_rows(text):
+    """[(date, model, paper prefix, check, outcome, main sha, on the whole paper, item)] of the re-check
+    rows of catalogue/garden.md (columns Date | Model | Item | Check | Outcome | Main). A row "since"
+    a commit is on the whole paper only when that commit is the one of the last pass over the whole
+    paper for the same check (its other parts were examined there); otherwise it is on a part."""
+    rows, last = [], {}
+    for line in (text or "").splitlines():
         if not line.startswith("|"):
             continue
         c = [x.strip().strip("`") for x in line.strip().strip("|").split("|")]
@@ -565,11 +571,46 @@ def garden_rows(tree):
         if not m:
             continue
         # The details may contain "|" (a norm, a conditional law): the commit is the last column.
-        # The documented format: "confirmed: <details>" or "failed: <details>" (catalogue/README.md).
-        o = re.match(r"(confirmed|failed)\b", c[4].strip().lower())
-        outcome = o.group(1) if o else ""
-        rows.append((c[0], c[1], m.group(1), c[3], outcome, c[-1], bool(WHOLE_PAPER.match(c[2]))))
+        # The documented format: "confirmed: <details>", "failed: <details>" or "incomplete: SC<n>"
+        # (catalogue/README.md); anything else is a check not done.
+        o = re.match(r"(confirmed|failed)\b|(incomplete): *sc\d", c[4].strip().lower())
+        outcome = (o.group(1) or o.group(2)) if o else ""
+        key, since = (m.group(1), c[3]), SINCE.match(c[2])
+        whole = bool(WHOLE_PAPER.match(c[2])) or bool(since and same_commit(last.get(key), since.group(1)))
+        if whole and outcome:
+            last[key] = c[-1]
+        rows.append((c[0], c[1], m.group(1), c[3], outcome, c[-1], whole, c[2]))
     return rows
+
+
+def same_commit(a, b):
+    return bool(a and b) and re.match(r"^[0-9a-f]{7,40}$", a) is not None and (a.startswith(b) or b.startswith(a))
+
+
+def garden_well_formed(old, new):
+    """The rows a pull request adds to garden.md are read as they are meant (catalogue/README.md)."""
+    errs, had = [], (old or "").splitlines()
+    for line in (new or "").splitlines()[len(trim(had)):]:
+        if not line.startswith("|"):
+            continue
+        c = [x.strip().strip("`") for x in line.strip().strip("|").split("|")]
+        where = 'catalogue/garden.md: "%s"' % line[:60]
+        if len(c) < 6 or c[3] not in GARDEN_CHECKS:
+            errs.append("%s: six columns, the fourth one of %s" % (where, ", ".join(GARDEN_CHECKS)))
+            continue
+        if c[3] not in RECHECK_TYPES:
+            continue
+        if not re.match(r"^[0-9a-f]{7,40}$", c[-1]):
+            errs.append("%s: the last column is the commit of main" % where)
+        if not re.match(r"^P\d{3}( [^( ].*[a-z]:[A-Za-z0-9].*| [a-z]+:[A-Za-z0-9].*)?$", c[2]) and not WHOLE_PAPER.match(c[2]):
+            row = garden_rows((new or "")[:(new or "").index(line) + len(line)])[-1:] if SINCE.match(c[2]) else []
+            if not (row and row[0][6]):
+                errs.append('%s: the item is "P001", "P001 <labels>", or "P001 (since <commit>)" with the commit of '
+                            'the last pass of this check over the whole paper' % where)
+        if not re.match(r"confirmed\b|failed\b.*\b(E|SC)\d|incomplete: *SC\d|not checked: *\S", c[4]):
+            errs.append('%s: the outcome is "confirmed: ...", "failed: ..." with its entry E<k> or SC<n>, '
+                        '"incomplete: SC<n>" or "not checked: <why>"' % where)
+    return errs
 
 
 def lib_tree(tree, sha):
@@ -598,14 +639,23 @@ def counted_rechecks(tree, rows):
     return counted
 
 
-def failed_recheck(rows):
-    """The failed re-check that disputes the paper, or None: the last Lean re-check, the last coverage
-    check or the last numerical check. A numerical check never clears a failed back-translation."""
+def failed_rechecks(rows):
+    """The failed re-checks that dispute the paper. A failure is cleared by a later confirmed re-check
+    of the same item or of the whole paper: for a Lean re-check, by any Lean re-check; for coverage
+    and numerical, by the same check only."""
+    out = []
     for types in (LEAN_CHECKS, ("coverage",), ("numerical",)):
-        last = [r for r in rows if r[3] in types and r[4]][-1:]
-        if last and last[0][4] == "failed":
-            return last[0]
-    return None
+        open_ = {}
+        for r in rows:
+            if r[3] not in types:
+                continue
+            item = r[2] if r[6] else r[7]
+            if r[4] == "failed":
+                open_[item] = r
+            elif r[4] == "confirmed":
+                open_ = {} if r[6] else {k: v for k, v in open_.items() if k != item}
+        out += open_.values()
+    return out
 
 
 def level3_missing(tree, p, frozen, rows):
@@ -614,7 +664,7 @@ def level3_missing(tree, p, frozen, rows):
     the frozen statements, where every current one existed."""
     out = []
     for t in LEVEL3_CHECKS:
-        last = [r for r in rows if r[3] == t and r[6]][-1:]
+        last = [r for r in rows if r[3] == t and r[6] and r[4]][-1:]
         ok = bool(last) and last[0][4] == "confirmed" and re.match(r"^[0-9a-f]{7,40}$", last[0][5]) is not None
         if ok:
             old = Tree(tree.repo, last[0][5])
@@ -681,7 +731,7 @@ def certify(tree, audit_file=None):
     ps = papers(tree)
     idx = by_prefix(ps)
     st = lean_status(tree, audit_file)
-    rows = garden_rows(tree)
+    rows = garden_rows(tree.read("catalogue/garden.md"))
     certs = {}
     for p in ps:
         c = Cert()
@@ -712,8 +762,9 @@ def certify(tree, audit_file=None):
         c.verified = c.frozen_proved and not c.missing and not c.waiting
         prows = [r for r in rows if r[2] == p.prefix]
         c.rechecks = counted_rechecks(tree, prows)
-        c.failed_recheck = failed_recheck(prows)
-        c.recheck_failed = c.failed_recheck is not None
+        c.garden = prows
+        c.failed_rechecks = failed_rechecks(prows)
+        c.recheck_failed = bool(c.failed_rechecks)
         # Level 3: the checks still to do on the whole paper (only read once the paper is at level 2).
         c.level3_missing = level3_missing(tree, p, frozen, prows) if c.verified else list(LEVEL3_CHECKS)
         refuted = [n for n, s in frozen.items() if s == "refuted"]
@@ -723,7 +774,7 @@ def certify(tree, audit_file=None):
         if refuted:
             c.disputed_why.append("refuted " + " ".join(sorted(refuted)))
         if c.recheck_failed:
-            c.disputed_why.append("re-check failed (%s, %s)" % (c.failed_recheck[3], c.failed_recheck[0]))
+            c.disputed_why += ["re-check failed (%s, %s)" % (r[3], r[0]) for r in c.failed_rechecks]
         c.referees = referees(tree, p)
         if p.withdrawn:
             c.own = 0
@@ -1215,6 +1266,7 @@ def check_tree(tree, base=None):
         old = bt.read("catalogue/garden.md")
         if old is not None:
             errors += lines_append_only(old, tree.read("catalogue/garden.md"), "catalogue/garden.md")
+            errors += garden_well_formed(old, tree.read("catalogue/garden.md"))
         # Errata and statement corrections: entries never edited, renumbered or deleted; under an
         # entry, only the lines of later roles (`Revised in …`, `Resolved by …`).
         for d in bt.ls("papers"):
@@ -1644,7 +1696,7 @@ def _tree_oid(repo, ref, path):
     return r.stdout.strip() if r.returncode == 0 else None
 
 
-def _changed_since_recheck(tree, sha, p):
+def _changed_since_recheck(tree, sha, p, paths=("Incognita",)):
     """True when Incognita/, Statements/<P>/ or papers/<dir>/ changed since `sha` (or `sha` is unknown)."""
     if not re.match(r"^[0-9a-f]{7,40}$", sha or ""):
         return True
@@ -1653,7 +1705,7 @@ def _changed_since_recheck(tree, sha, p):
     if r.returncode != 0:
         return True
     cur = tree.ref or "HEAD"
-    paths = ("Incognita", "Statements/" + p.prefix, "papers/" + p.dir)
+    paths += ("Statements/" + p.prefix, "papers/" + p.dir)
     return any(_tree_oid(tree.repo, sha, path) != _tree_oid(tree.repo, cur, path) for path in paths)
 
 
@@ -1676,10 +1728,17 @@ def cmd_recheck_needed(args, tree):
             continue
         if any(s == "refuted" for s in c.frozen.values()):
             continue
-        last = c.failed_recheck
-        if not _changed_since_recheck(tree, last[5] if last else "", p):
-            continue
-        out.append((-dep_count[p.prefix], p.num, p.dir, last[3], last[0]))
+        for r in c.failed_rechecks:
+            if not _changed_since_recheck(tree, r[5], p):
+                continue
+            # Tried since on this state of the paper, without clearing it (another item, a number not
+            # checked): the same task again would change nothing, the rotation takes it.
+            types = LEAN_CHECKS if r[3] in LEAN_CHECKS else (r[3],)
+            later = c.garden[c.garden.index(r) + 1:]
+            if any(x[3] in types and not _changed_since_recheck(tree, x[5], p, ()) for x in later):
+                continue
+            out.append((-dep_count[p.prefix], p.num, p.dir, r[3], r[0]))
+            break
     for _d, _n, pdir, chk, dt in sorted(out):
         print("%s %s %s" % (pdir, chk, dt))
 

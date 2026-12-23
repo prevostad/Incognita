@@ -841,7 +841,7 @@ on_main catalogue/results/P001-a_v2.toml "$(printf 'paper = "P001-a"\nlabel = "t
 on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-11-20)\n- Frozen statement: Incognita.Statements.P001.a\n- Problem: weak\nResolved by Incognita.Statements.P001.a_v2\n')"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 pass "failed re-check fixed and proved: priority garden runs" "== task: garden -"
-pass "priority garden task.md names the paper to re-verify" "Priority re-verification after fix: P001-a"
+pass "priority garden task.md names the paper to re-verify" "Priority re-verification after fix: P001-a (back-translation)"
 same_sha=$(git -C "$t/w" rev-parse --short=12 main)
 on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-20 | m | P001 | back-translation | failed: SC1 | %s |\n| 2026-11-30 | m | P001 | back-translation | failed: still bad | %s |\n' "$fail_sha" "$same_sha")"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"

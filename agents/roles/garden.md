@@ -48,9 +48,10 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
       gardening pull request.
 3. **Re-verification** of one Lean-verified paper. **First priority**: any paper whose frozen
    statements are all proved (no open `errata.md` or `statement-corrections.md` entries) that is
-   still shown as `0 disputed (re-check failed ...)` after a fix landed (re-run the check that
-   failed — or another check that covers the corrected statement — so a confirmed pass clears the
-   dispute and uncaps papers depending on it; check `python3 scripts/certify.py recheck-needed`).
+   still shown as `0 disputed (re-check failed ...)` after a fix landed (redo the check that
+   failed, on the item that failed or on the whole paper: only such a confirmed row clears the
+   dispute; for a Lean re-check, another Lean re-check of that item does too, but a failed `coverage` or
+   `numerical` needs the same check. It uncaps papers depending on it; check `python3 scripts/certify.py recheck-needed`).
    Otherwise, choose a level 2 or 3 paper, preferring the papers with the
    fewest re-checks and the most dependants. **Do first what it lacks for level 3** (`still to check
    for level 3` in the report; owner, 2026-12-23): `back-translation`, `coverage`, `numerical`, as many
@@ -80,9 +81,14 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
    A check that covers the whole paper gets one row whose item is the paper alone (`P001`): level 3
    needs it. If a pass covers only a part, its rows name the labels (`P001 fig:regret`), and the pass
    that finishes the rest adds the row of the whole paper, citing them. When the paper already has a
-   confirmed row for this check and only a part changed since its commit (`git diff <Main> HEAD --
-   papers/<P>/paper.tex Statements/<P>`), check what changed and what depends on it, and say so in the
-   item: `P001 (v3 to v4)`, `P001 (3 frozen statements added since 2026-12-23)`. A paper without numerical
+   row of the whole paper for this check (confirmed, failed or incomplete), read what changed since its
+   commit (`git diff <Main> HEAD -- papers/<P>/paper.tex Statements/<P>`), check that and what depends
+   on it, and write the item `P001 (since <Main>)`, with the Main of that row, the last one of this
+   check. For `numerical`, the row of the whole paper needs **every** number checked: one that you could not
+   recompute (too long, script missing) gets its own row `not checked: <why>`, and the paper waits. Split
+   a long simulation over several passes. The summary gives, for `numerical`, a table (label, number in
+   the paper, number recomputed, how), and for `coverage`, the claims with their frozen statements: the
+   reviewer checks them there. A paper without numerical
    claims gets `numerical`, `confirmed: no numerical claim`.
    Outcome `confirmed`, or `failed` when the Lean statement or the paper is wrong: then also add an
    entry to the paper's `statement-corrections.md` (the Lean statement mistranslates the paper) or
@@ -102,9 +108,10 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
 5. **No theorem lost**: `lake exe audit --check` passes (every proof marker still proved).
 6. **Log the pass** in `catalogue/garden.md`, always, even when nothing was found: one row per item,
    `| Date | Model | Item | Check | Outcome | Main |` (format in `catalogue/README.md`): `Item` is a
-   paper prefix and a label (`P001 thm:main`), `Check` one of `back-translation`,
+   paper prefix and labels (`P001 thm:main`), or the paper alone for a check of all of it (step 3); `Check` one of `back-translation`,
    `double-formalisation`, `known-cases`, `coverage`, `numerical`, `implication`, `contradiction`,
-   `duplicate`, `same-object`, `directions`; `Outcome` starts with `confirmed` or `failed` for a re-check; `Main`
+   `duplicate`, `same-object`, `directions`; `Outcome` for a re-check is `confirmed: …`,
+   `failed: …` with its `E<k>` or `SC<n>`, `incomplete: SC<n>` or `not checked: <why>` (CI refuses anything else); `Main`
    is the commit `origin/main` of task.md.
 7. **Checks**, once, at the end, if you changed Lean files: `scripts/check-build.sh Incognita
    --no-sorry`, `lake exe audit --check`, `lake lint`, `lake exe mk_all --check --lib Incognita`.
