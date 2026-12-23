@@ -85,21 +85,35 @@ lemma exists_one_le_unitProgramme (h𝓕 : 𝓕 ∈ unitDistanceClasses) (P P' :
       (mul_le_mul_left (ENNReal.ofReal_le_ofReal (hc hmn)) _)))
   exact ⟨n, le_iInf₂ fun p hp ↦ (hn hp).le⟩
 
+/-- [INC-P013, proofs of Propositions `prop:dirac` and `prop:splitting`(b)] If
+`J_a(x, c) = x K + b` for every `x > 0`, with `b ≥ 0`, then `D_a(c) = (1 - b)_+ / K`. -/
+lemma unitDriftConstant_eq_max_div {P P' : Measure ℝ} {b c : ℝ} (hb : 0 ≤ b) {K : ℝ≥0∞}
+    (hK0 : K ≠ 0) (hK : K ≠ ∞) (h : ∀ x : ℝ, 0 < x →
+      unitProgramme 𝓕 l P P' μ x c = ENNReal.ofReal x * K + ENNReal.ofReal b) :
+    unitDriftConstant 𝓕 l P P' μ c = max (1 - b) 0 / K.toReal := by
+  have hk : 0 < K.toReal := ENNReal.toReal_pos hK0 hK
+  have hiff : ∀ {x : ℝ}, 0 < x →
+      (1 ≤ unitProgramme 𝓕 l P P' μ x c ↔ (1 - b) / K.toReal ≤ x) := fun {x} hx ↦ by
+    rw [h x hx, ← ENNReal.ofReal_toReal hK, ← ENNReal.ofReal_mul hx.le,
+      ← ENNReal.ofReal_add (by positivity) hb, ENNReal.one_le_ofReal,
+      ENNReal.toReal_ofReal hk.le, div_le_iff₀ hk, sub_le_iff_le_add]
+  rcases lt_or_ge b 1 with hb1 | hb1
+  · have hset : {x : ℝ | 0 < x ∧ 1 ≤ unitProgramme 𝓕 l P P' μ x c} =
+        Set.Ici ((1 - b) / K.toReal) := Set.ext fun x ↦ ⟨fun hx ↦ (hiff hx.1).1 hx.2, fun hx ↦
+      have hx0 : 0 < x := (div_pos (sub_pos.2 hb1) hk).trans_le hx
+      ⟨hx0, (hiff hx0).2 hx⟩⟩
+    rw [unitDriftConstant, hset, csInf_Ici, max_eq_left (sub_pos.2 hb1).le]
+  · have hset : {x : ℝ | 0 < x ∧ 1 ≤ unitProgramme 𝓕 l P P' μ x c} = Set.Ioi 0 :=
+      Set.ext fun x ↦ ⟨fun hx ↦ hx.1, fun hx ↦ ⟨hx, (hiff hx).2
+        ((div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 hb1) hk.le).trans (Set.mem_Ioi.1 hx).le)⟩⟩
+    rw [unitDriftConstant, hset, csInf_Ioi, max_eq_right (sub_nonpos.2 hb1), zero_div]
+
 /-- [INC-P013, proof of Proposition `prop:gain`(a)] If `J_a(x, c) = x K` for every `x > 0`, then
 `D_a(c) = 1/K`. -/
 lemma unitDriftConstant_eq_one_div {P P' : Measure ℝ} {c : ℝ} {K : ℝ≥0∞} (hK0 : K ≠ 0)
     (hK : K ≠ ∞) (h : ∀ x : ℝ, 0 < x → unitProgramme 𝓕 l P P' μ x c = ENNReal.ofReal x * K) :
     unitDriftConstant 𝓕 l P P' μ c = 1 / K.toReal := by
-  have hk : 0 < K.toReal := ENNReal.toReal_pos hK0 hK
-  have hset : {x : ℝ | 0 < x ∧ 1 ≤ unitProgramme 𝓕 l P P' μ x c} = Set.Ici (1 / K.toReal) := by
-    ext x
-    have hiff : 0 < x → (1 ≤ unitProgramme 𝓕 l P P' μ x c ↔ 1 / K.toReal ≤ x) := fun hx ↦ by
-      rw [h x hx, ← ENNReal.ofReal_toReal hK, ← ENNReal.ofReal_mul hx.le, ENNReal.one_le_ofReal,
-        ENNReal.toReal_ofReal hk.le, div_le_iff₀ hk]
-    exact ⟨fun hx ↦ (hiff hx.1).1 hx.2, fun hx ↦
-      have hx0 : 0 < x := (one_div_pos.2 hk).trans_le hx
-      ⟨hx0, (hiff hx0).2 hx⟩⟩
-  rw [unitDriftConstant, hset, csInf_Ici]
+  simpa using unitDriftConstant_eq_max_div le_rfl hK0 hK fun x hx ↦ by simpa using h x hx
 
 /-- [INC-P013, Proposition `prop:gain`(a)] The source data improve the constant exactly when
 `d(Q⋆_a, ν'_a) > L_a`. -/

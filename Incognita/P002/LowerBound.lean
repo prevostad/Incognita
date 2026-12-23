@@ -20,12 +20,11 @@ consequence for the regret, claim 4 of [INC-P002, cor:optimal].
 For `0 < x < D_a(c̄_a)`, the programme satisfies `J_a(x, c̄_a; μ⋆) < 1`, so some pair `(q, q')` of
 `Γ_a(μ⋆)` has `x KL(ν_a, q) + c̄_a KL(ν'_a, q') < 1`. Moving it towards `δ_{x_max}` and towards
 `(ν_a + ν'_a)/2` (Step 3 of the proof of [INC-P002, lem:D]) gives a strict pair: `m(q) > μ⋆`,
-`d(q, q') < L_a`, finite divergences, and still `x KL(ν_a, q) + c KL(ν'_a, q') < 1` for some
-`c > c̄_a` (`exists_strict_pair`). Replacing `(ν_a, ν'_a)` by the laws of `(q, q')` gives an
-instance of `Θ` in which `a` is the only optimal arm, and
-`Incognita.P002.eventually_mul_log_le_integral_onlineCount` gives `x log T ≤ E N_a(T)` eventually;
-`Incognita.P002.ofReal_le_liminf_div_log` concludes. The paper's route through the supremum form
-of `D_a` (lem:D (a)) is not needed: only the strict pairs of its proof are.
+`d(q, q') < L_a`, finite divergences, and still `x KL(ν_a, q) + c̄_a KL(ν'_a, q') < 1`
+(`exists_strict_pair`). Replacing `(ν_a, ν'_a)` by the laws of `(q, q')` gives an instance of `Θ` in
+which `a` is the only optimal arm, and `Incognita.P002.ofReal_le_liminf_of_exists_alternative`
+concludes. The paper's route through the supremum form of `D_a` (lem:D (a)) is not needed: only the
+strict pairs of its proof are.
 
 ## Main statements
 
@@ -282,9 +281,9 @@ lemma exists_update_mem_lawDriftClass {α : Type*} [Countable α] [MeasurableSpa
 /-- [INC-P002, prop:lower] Every learner of `Cons(N')` pulls a suboptimal arm `a` at least
 `(D_a(c̄_a) - o(1)) log T` times in expectation: `liminf_T E[N_a(T)] / log T ≥ D_a(c̄_a)`, where
 `c̄_a = limsup_T N'_a(T) / log T < ∞`. For `0 < x < D_a(c̄_a)`, `J_a(x, c̄_a) < 1`; a strict pair
-(`exists_strict_pair`) with `x K + c K' < 1` for some `c > c̄_a` gives an instance of `Θ` in which
+(`exists_strict_pair`) with `x K + c̄_a K' < 1` gives an instance of `Θ` in which
 `a` is the only optimal arm (`exists_update_mem_lawDriftClass`), and
-`eventually_mul_log_le_integral_onlineCount` gives `x log T ≤ E N_a(T)` eventually.
+`ofReal_le_liminf_of_exists_alternative` concludes.
 The hypothesis `|S| ≥ 2` (`_hS2`) is not used. -/
 theorem lower_bound {α : Type*} [Fintype α] [MeasurableSpace α]
     [MeasurableSingletonClass α] (hK : 2 ≤ Fintype.card α) {S : Finset ℝ}
@@ -309,11 +308,9 @@ theorem lower_bound {α : Type*} [Fintype α] [MeasurableSpace α]
   have hr' := lawVec_mem_probVecs (hν'.2 a)
   have hrμ : vecMean (lawVec S (ν a)) < bestMean ν := by
     rw [← integral_id_eq_vecMean (hν.2 a)]; exact ha
-  refine ofReal_le_liminf_div_log fun x hx ↦ ?_
-  rcases le_or_gt x 0 with hx0 | hx0
-  · refine Eventually.of_forall fun T ↦ ?_
-    rw [ENNReal.ofReal_of_nonpos (mul_nonpos_of_nonpos_of_nonneg hx0 (Real.log_natCast_nonneg T))]
-    exact zero_le
+  have hU := supportBandits_subset_unitBandits (α := α) hS
+  refine ofReal_le_liminf_of_exists_alternative hK (I := lawDriftClass 𝓕 L)
+    (fun _ hp ↦ ⟨hU hp.1, hU hp.2.1⟩) hπ hνν' ha hcbar_def.symm hcbar.ne fun x hx0 hx ↦ ?_
   -- `J_a(x, c̄_a) < 1`, as `x < D_a(c̄_a)`.
   have hJ :
       programme 𝓕 (L a) (lawVec S (ν a)) (lawVec S (ν' a)) (bestMean ν) x cbar.toReal < 1 := by
@@ -321,50 +318,19 @@ theorem lower_bound {α : Type*} [Fintype α] [MeasurableSpace α]
     exact hx.not_ge (csInf_le ⟨0, fun _ hy ↦ hy.1.le⟩ ⟨hx0, not_lt.1 h⟩)
   obtain ⟨q, q', hq, hq', hμq, hd, K, K', hK0, hK'0, hKq, hKq', hxK⟩ :=
     exists_strict_pair hS h𝓕 (hL a) hr hr' hrμ hx0 ENNReal.toReal_nonneg hJ
-  -- A rate `c > c̄_a` with `x K + c K' < 1`, and `N'_a(T) ≤ c log T` eventually.
-  obtain ⟨c, hcc, hcK⟩ : ∃ c, cbar.toReal < c ∧ x * K + c * K' < 1 := by
-    refine ⟨cbar.toReal + (1 - (x * K + cbar.toReal * K')) / (K' + 1), ?_, ?_⟩
-    · have : 0 < (1 - (x * K + cbar.toReal * K')) / (K' + 1) :=
-        div_pos (by linarith) (by linarith)
-      linarith
-    · have h1 : (1 - (x * K + cbar.toReal * K')) / (K' + 1) * K' <
-          1 - (x * K + cbar.toReal * K') := by
-        rw [div_mul_eq_mul_div, div_lt_iff₀ (by linarith)]
-        nlinarith
-      nlinarith
-  have hc0 : 0 < c := ENNReal.toReal_nonneg.trans_lt hcc
-  have hN' : ∀ᶠ T : ℕ in atTop, (N' T a : ℝ) ≤ c * Real.log T := by
-    have hlt : cbar < ENNReal.ofReal c := by
-      rw [← ENNReal.ofReal_toReal hcbar.ne]
-      exact (ENNReal.ofReal_lt_ofReal_iff hc0).2 hcc
-    have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_gt_atTop 0
-    filter_upwards [eventually_lt_of_limsup_lt hlt, hlog] with T hT hlogT
-    simp only [Function.comp_apply] at hlogT
-    rw [ENNReal.div_lt_iff (Or.inl (ENNReal.ofReal_pos.2 hlogT).ne') (Or.inl ENNReal.ofReal_ne_top),
-      ← ENNReal.ofReal_mul hc0.le, ← ENNReal.ofReal_natCast,
-      ENNReal.ofReal_lt_ofReal_iff (by positivity)] at hT
-    exact hT.le
-  -- The alternative instance, in which `a` is the only optimal arm.
+  -- The alternative instance.
   obtain ⟨ν₂, ν₂', hθ₂, hνa, hν'a, hq₂, hq₂'⟩ := exists_update_mem_lawDriftClass hνν' a hq hq' hd
   have := hθ₂.1.1
   have := hθ₂.2.1.1
-  have hopt : ∀ k ≠ a, (ν₂ k)[id] < bestMean ν₂ := fun k hk ↦ by
-    rw [hνa k hk]
-    calc (ν k)[id] ≤ bestMean ν :=
-          le_ciSup (f := fun k ↦ (ν k)[id]) (Set.finite_range _).bddAbove k
-      _ < vecMean q := hμq
-      _ = (ν₂ a)[id] := by rw [integral_id_eq_vecMean (hθ₂.1.2 a), hq₂]
-      _ ≤ bestMean ν₂ := le_ciSup (f := fun k ↦ (ν₂ k)[id]) (Set.finite_range _).bddAbove a
   have hKν : klDiv (ν a) (ν₂ a) = ENNReal.ofReal K := by
     rw [klDiv_eq_vecKL (hν.2 a), hq₂, hKq]
   have hK'ν : klDiv (ν' a) (ν₂' a) = ENNReal.ofReal K' := by
     rw [klDiv_eq_vecKL (hν'.2 a), hq₂', hKq']
-  filter_upwards [eventually_mul_log_le_integral_onlineCount hK hS hπ hνν' hθ₂ ha hopt hνa hν'a
-    hK0 hK'0 hKν hK'ν hN' hcK] with T hT
-  refine (ENNReal.ofReal_le_ofReal hT).trans_eq ?_
-  rw [ofReal_integral_eq_lintegral_ofReal (integrable_onlineCount a _)
-    (ae_of_all _ fun _ ↦ Nat.cast_nonneg _)]
-  simp
+  refine ⟨ν₂, ν₂', hθ₂, hνa, hν'a, by rwa [integral_id_eq_vecMean (hθ₂.1.2 a), hq₂],
+    hK'ν ▸ ENNReal.ofReal_ne_top, ?_⟩
+  rwa [hKν, hK'ν, ← ENNReal.ofReal_toReal hcbar.ne, ← ENNReal.ofReal_mul hx0.le,
+    ← ENNReal.ofReal_mul ENNReal.toReal_nonneg, ← ENNReal.ofReal_add (by positivity)
+      (mul_nonneg ENNReal.toReal_nonneg hK'0), ENNReal.ofReal_lt_one]
 
 /-! ### The regret lower bound of cor:optimal -/
 
