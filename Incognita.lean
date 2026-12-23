@@ -468,6 +468,8 @@ public import Incognita.P011.VirtualLaw
 public import Incognita.P011.VirtualModel
 public import Incognita.P011.Window
 public import Incognita.P011.Witnesses
+public import Incognita.P012.BSP.Allocation
+public import Incognita.P012.BSP.Continuity
 public import Incognita.P012.BatchObs
 public import Incognita.P012.Bernoulli
 public import Incognita.P012.Boundary
