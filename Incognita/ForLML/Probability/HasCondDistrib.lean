@@ -6,6 +6,7 @@ Authors: Incognita contributors
 module
 
 public import LeanMachineLearning.ForMathlib.Probability.HasCondDistrib
+public import LMLExplore.Probability.HasCondDistrib
 
 /-! # Conditional distribution of a constant; conditioning on a graph
 
@@ -19,6 +20,9 @@ Complements to LML's `LeanMachineLearning.ForMathlib.Probability.HasCondDistrib`
 * `Incognita.HasCondDistrib.of_prodMk_comp`: conditioning on `(X, f X)` is conditioning on `X`
   (a converse of Mathlib's `HasCondDistrib.comp_right` for the graph of `f`, which need not be a
   measurable embedding).
+* `ProbabilityTheory.HasCondDistrib.cond_preimage`: a conditional law given `X` is unchanged when
+  the measure is conditioned on an event `{X ∈ s}` (from LMLExplore's
+  `HasCondDistrib.restrict_preimage`).
 -/
 
 @[expose] public section
@@ -66,6 +70,18 @@ lemma HasCondDistrib.of_prodMk_comp {Ω β γ 𝓨 : Type*} {mΩ : MeasurableSpa
     _ = P.map X ⊗ₘ η.comap _ hg := by
         rw [Measure.map_map hq hgi]
         exact Measure.map_id
+
+/-- A conditional law given `X` is unchanged when the measure is conditioned on an event
+`{X ∈ s}` of `X`: LMLExplore's `HasCondDistrib.restrict_preimage`, up to the normalisation. -/
+lemma _root_.ProbabilityTheory.HasCondDistrib.cond_preimage {Ω β 𝓨 : Type*}
+    {mΩ : MeasurableSpace Ω} [MeasurableSpace β] [MeasurableSpace 𝓨] {P : Measure Ω}
+    [IsFiniteMeasure P] {X : Ω → β} {Y : Ω → 𝓨} {κ : Kernel β 𝓨} [IsSFiniteKernel κ]
+    (h : HasCondDistrib Y X κ P) {s : Set β} (hs : MeasurableSet s) :
+    HasCondDistrib Y X κ (P[|X ⁻¹' s]) := by
+  have h' := h.restrict_preimage hs
+  refine ⟨h'.aemeasurable.smul_measure _, ?_⟩
+  rw [ProbabilityTheory.cond, Measure.map_smul _ h'.aemeasurable, h'.map_eq,
+    Measure.map_smul _ h'.aemeasurable_fst, Measure.compProd_smul_left]
 
 end Incognita
 
