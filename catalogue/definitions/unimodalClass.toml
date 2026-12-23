@@ -11,4 +11,4 @@ source = "[INC-P012, Definition def:unimodal]"
 witness = []
 known_cases = ["Incognita.P012.unimodalClass_top"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P012.unimodal_constants_satisfiable", "Incognita.P012.unimodal_regret_lower_satisfiable", "Incognita.P012.unimodal_hy_satisfiable", "Incognita.P012.unimodal_bsp_satisfiable"]

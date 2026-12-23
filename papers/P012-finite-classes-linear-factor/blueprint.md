@@ -21,9 +21,10 @@ Lemmas `lem:censored`, `lem:tilted`, `lem:stackQ`, `lem:typical`, `lem:fluct` an
 Theorem `thm:fluct` and Corollary `cor:twofull`. The sixth one adds the
 learner `BSP` (Definitions `def:bsp` and `def:bsp-feasible`) and the lemmas of the proof of Theorem
 `thm:struct-upper`: `lem:bsp-alloc`, `lem:bsp-continuity`, `lem:hoeffding-stack`, `lem:multi-kl`,
-`lem:bsp-service`, `lem:bsp-grid`, `lem:bsp-leader`, `lem:bsp-good` and `lem:bsp-decomp`. The next
-one adds Theorem `thm:struct-upper`, Lemma `lem:affine-regular` and Corollaries `cor:order`,
-`cor:linear`, `cor:unimodal` and `cor:lipschitz`.
+`lem:bsp-service`, `lem:bsp-grid`, `lem:bsp-leader`, `lem:bsp-good` and `lem:bsp-decomp`. The seventh
+one, which needs no new definition, adds Theorem `thm:struct-upper`, Lemma `lem:affine-regular` and
+Corollaries `cor:linear` and `cor:unimodal`. The next one, the last, adds Corollaries `cor:lipschitz`
+and `cor:order` (modelling decision 36).
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -80,11 +81,20 @@ one adds Theorem `thm:struct-upper`, Lemma `lem:affine-regular` and Corollaries 
 | cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_hy | (iii); proved by `Incognita.P012.bernoulli_hy`, from P000's `thm:main` |
 | def:regular | definition | Incognita.BatchedBandits.IsRegularIn | new |
 | def:bsp | definition | Incognita.BatchedBandits.bsp, Incognita.BatchedBandits.BSP.next, Incognita.BatchedBandits.BSP.IsBelowTarget, Incognita.BatchedBandits.BSP.target, Incognita.BatchedBandits.BSP.batchAllocation, Incognita.BatchedBandits.BSP.IsCertified, Incognita.BatchedBandits.BSP.testStat, Incognita.BatchedBandits.BSP.leader, Incognita.BatchedBandits.BSP.IsBinary, Incognita.BatchedBandits.BSP.threshold, Incognita.BatchedBandits.BSP.radius, Incognita.BatchedBandits.BSP.exponent | new (`Incognita/BatchedBandits/BSP.lean`); the net $U_j$, the well-sampled set and the empirical means at $t_\ell$ are P000's `Grid.netSize 2`, `HY.IsWellSampled` and `HY.pseudoMean 0`; modelling decisions 29 to 32 |
-| thm:struct-upper | theorem | (not yet frozen) | |
+| thm:struct-upper | frozen | Incognita.Statements.P012.bsp_infoModel_zero | first claim: deterministic, in $\mathcal M_0$, does not depend on $x$ |
+| thm:struct-upper | frozen | Incognita.Statements.P012.bsp_isConsistent | (i) |
+| thm:struct-upper | frozen | Incognita.Statements.P012.bsp_limsup_regret | (ii) |
+| thm:struct-upper | frozen | Incognita.Statements.P012.batchEndConstant_eq_of_regular | last claim, $\kappa(\theta)=x^2C(\theta)$ when $C_\partial(\theta)=C(\theta)$ |
 | def:linear | definition | Incognita.BatchedBandits.linearClass | new |
-| cor:linear | corollary | (not yet frozen) | |
+| cor:linear | frozen | Incognita.Statements.P012.linear_constants | the class, and $C_\partial=C$ |
+| cor:linear | frozen | Incognita.Statements.P012.linear_regret_lower | (i) |
+| cor:linear | frozen | Incognita.Statements.P012.linear_bsp | (ii) |
+| cor:linear | frozen | Incognita.Statements.P012.linear_isRegularIn | (iii), the general condition and the case of an intercept on the maximal domain |
 | def:unimodal | definition | Incognita.BatchedBandits.unimodalClass | new |
-| cor:unimodal | corollary | (not yet frozen) | |
+| cor:unimodal | frozen | Incognita.Statements.P012.unimodal_constants | the class, the regularity of every instance, and $C_\partial=C=\sum_{b\in N(a)}\Delta_b/\mathrm{kl}(m_b,m^\star)$ |
+| cor:unimodal | frozen | Incognita.Statements.P012.unimodal_regret_lower | (i) |
+| cor:unimodal | frozen | Incognita.Statements.P012.unimodal_hy | (ii) |
+| cor:unimodal | frozen | Incognita.Statements.P012.unimodal_bsp | (iii) |
 | def:lipschitz | definition | Incognita.BatchedBandits.lipschitzClass, Incognita.BatchedBandits.tent | new |
 | cor:lipschitz | corollary | (not yet frozen) | |
 | def:twolevel | definition | Incognita.BatchedBandits.twoLevelConstant | new |
@@ -130,7 +140,7 @@ one adds Theorem `thm:struct-upper`, Lemma `lem:affine-regular` and Corollaries 
 | lem:bsp-leader | frozen | Incognita.Statements.P012.bsp_wrong_leader_summable | proved by `Incognita.P012.bsp_wrong_leader_summable` (`Incognita/P012/BSP/Leader.lean`): the deterministic Steps 1 and 2 are `Incognita.P012.BSP.wrong_leader_cases` and `Incognita.P012.BSP.threshold_le_sum_of_isCertified`; both series are bounded by series $\sum_j(\log\tl_j)^\beta e^{-c(\log\tl_j)^p}$ (`Incognita.P012.Grid.summable_rpow_mul_exp_neg`) |
 | lem:bsp-good | frozen | Incognita.Statements.P012.bsp_good_batches | the event $\mathcal G_j$ is `Incognita.BatchedBandits.BSP.IsGood`; proved by `Incognita.P012.bsp_good_batches` (`Incognita/P012/BSP/Good.lean`), with $\ell_2=3$ (the summability does not depend on the rank): the setting (P1)–(P2) is `Incognita.P012.exists_accuracy`, Steps 1 to 4 are `Incognita.P012.BSP.isGood_of_accurate` (its lemmas are in `Incognita/P012/BSP/GoodStep.lean`), the inaccurate means of Step 5 are `Incognita.P012.BSP.exists_inaccurate_le` |
 | lem:bsp-decomp | frozen | Incognita.Statements.P012.bsp_count_decomposition | pathwise; $\ell_3\ge\ell_2$ is $\ell_3\ge3$ (modelling decision 32); proved by `Incognita.P012.bsp_count_decomposition` (`Incognita/P012/BSP/Batch.lean`), from `Incognita.P012.BSP.pullCount_le_max` on each batch |
-| lem:affine-regular | lemma | (not yet frozen) | |
+| lem:affine-regular | frozen | Incognita.Statements.P012.isRegularIn_of_affine_rescaling | both claims |
 | lem:fluct | frozen | Incognita.Statements.P012.last_batch_both_instances | proved by `Incognita.P012.last_batch_both_instances` (`Incognita/P012/LastBatch.lean`), by the paper's route: `lem:tilted` and `lem:typical` at a fixed $\ell$ (`Incognita.P012.measureReal_le_of_logLikelihoodRatio_le`), then the goal $\mathbf P_\theta(G_\ell)\to0$ for any two instances of the class (`Incognita.P012.eventually_measureReal_forall_sum_le`); the split of Step 3 is on $t_{\ell+1}\le2N_a(t_{\ell+1})$ instead of the pulls of $a$ in batch $\ell+1$, so that $x>1$ is not used |
 | lem:midpoint | frozen | Incognita.Statements.P012.bhattacharyya_midpoint | (i) and (ii); proved by `Incognita.P012.bhattacharyya_midpoint` (`Incognita/P012/Midpoint.lean`), with $H$ as Mathlib's `Measure.tilted` of $P$ by $-\frac12\log(dP/dQ)$ |
 
@@ -150,11 +160,11 @@ one adds Theorem `thm:struct-upper`, Lemma `lem:affine-regular` and Corollaries 
 | `allocationCost` | | `allocationCost_twoArmInstance_zero` ($c_w(\theta^\circ)=w_2/2$) | |
 | `batchEndConstant` | | `batchEndConstant_le` ($\kappa$ is at most the constant of each admissible learner) | |
 | `bernoulliClass` | `twoArmInstance_mem_bernoulliClass` | | `twoArmInstance_zero_not_mem_bernoulliClass` ($\theta^\circ\notin\Theta_{\mathrm B}$) |
-| `linearClass` | `twoArmInstance_mem_linearClass` (canonical features of $\mathbb R^2$) | | |
+| `linearClass` | `twoArmInstance_mem_linearClass` (canonical features of $\mathbb R^2$) | `linearClass_canonical` (canonical features on their maximal domain: $\Theta_{\mathrm{lin}}=\Theta_{\mathrm B}$; `WitnessesClasses.lean`) | |
 | `unimodalClass` | | `unimodalClass_top` (complete graph: $\Theta_{\mathrm U}=\Theta_{\mathrm B}$) | |
 | `lipschitzClass` | | `lipschitzClass_discrete` ($d=1$ off the diagonal, $L=1$: $\Theta_{\mathrm{Lip}}=\Theta_{\mathrm B}$) | |
 | `tent` | | `tent_self` ($\tau^c_c=m^\star$) | |
-| `IsRegularIn` | `isRegularIn_of_forall_bestArm_eq` | | |
+| `IsRegularIn` | `isRegularIn_of_forall_bestArm_eq`; `isRegularIn_bernoulliClass_bool` ($(\mathrm{Ber}(\frac12),\mathrm{Ber}(\frac14))$ in $\Theta_{\mathrm B}$ on two arms, with confusing instances; `WitnessesClasses.lean`) | | |
 | `Grid.explorationLevel` | | `Grid.explorationLevel_of_le` ($0$ in batch 1) | |
 | `FEML.armDensity` | | `FEML.armDensity_singleton` (one instance: density $1$) | |
 | `FEML.likelihood` | | `FEML.likelihood_zero` (no observation: $1$); `likelihood_eq_histLikelihoodRatio` (LMLExplore's likelihood ratio of the history, with respect to the sum of the instances) | |
@@ -178,8 +188,9 @@ which also has a second witness for `IsRegularIn`, with a confusing instance
 (`isRegularIn_classQuarters`).
 
 Non-vacuity of the frozen statements: `Incognita/P012/Witnesses.lean` and, for those on the tilted
-measure and the last batch, `Incognita/P012/WitnessesTilt.lean`, for those on `BSP`,
-`Incognita/P012/WitnessesBSP.lean` (`<name>_satisfiable`).
+measure and the last batch, `Incognita/P012/WitnessesTilt.lean`, for the lemmas on `BSP`,
+`Incognita/P012/WitnessesBSP.lean`, and for `thm:struct-upper`, `lem:affine-regular`, `cor:linear` and
+`cor:unimodal`, `Incognita/P012/WitnessesClasses.lean` (`<name>_satisfiable`).
 
 ## Modelling decisions
 
@@ -338,6 +349,29 @@ measure and the last batch, `Incognita/P012/WitnessesTilt.lean`, for those on `B
     which fixes $\ell_3\ge\ell_2$ and is pathwise, is stated for every $\ell_3\ge3$. The number
     $\delta_1$ is a variable with the paper's conditions in the two cases $\Lambda(\theta)\ne\emptyset$
     and $\Lambda(\theta)=\emptyset$.
+33. **The structured classes in the statements** (`cor:linear`, `cor:unimodal`). The class is a variable
+    `Θ` with its defining equation (`Θ = linearClass φ D`, `Θ = unimodalClass G`), as in decision 22.
+    For $\Theta_{\mathrm{lin}}$, the conditions of `def:linear` on $D$ (non-empty, open, convex, inner
+    products in $(0,1)$) and the distinct features (`Function.Injective φ`) are hypotheses of the four
+    statements; $d\ge1$ is not written, since it follows from distinct features and two arms.
+    The neighbours $N(a)$ are `G.neighborFinset a`.
+34. **$\kappa(\theta)$ in the corollaries.** "Hence $\kappa(\theta)=x^2C(\theta)$" is a conclusion of the
+    statement on `BSP`, under its $\varepsilon$ and order `e`: such objects exist and $\kappa$ does not
+    depend on them, so nothing is assumed. In `thm:struct-upper` it is a statement of its own, without
+    $\varepsilon$.
+35. **The rescaling** (`lem:affine-regular`). $a$, $m^\star$, $\gamma$ and $\tilde m$ are variables with their
+    defining equations; $\gamma$ and $\tilde m$ are functions of $m'$, defined for every real vector and used
+    on $(0,1)^{\mathcal A}$. The instance $(\mathrm{Ber}(\tilde m_c))_c$ is `bernoulliBandit p` for the `p`
+    with values in `unitInterval` whose coordinates are the $\tilde m_c$ (one and only one exists).
+36. **Left for the last statements pull request**: `cor:lipschitz` and `cor:order`; every definition they
+    use exists. Intended shape: `cor:lipschitz` as `cor:unimodal`, in four statements, with
+    `Θ = lipschitzClass d L`, the metric given by `d b c = 0 ↔ b = c`, symmetry and the triangle
+    inequality, `0 < L`, and $C(\theta)$ equal to the infimum over `η : α → ℝ≥0` under the constraints of
+    the tents (`tent d L θ c`, `c ≠ bestArm θ`); `cor:order` in three statements: $0<C_{\mathcal P}<\infty$
+    with the claims on HY, the bounds $x^2C_\partial\le C_x\le\kappa\le x^2C_{\mathcal P}$ with their
+    quotient by $x^2$, and $C_\partial=C>0$ on the four Bernoulli classes. On two arms the distance $1$
+    with $L=1$ gives $\Theta_{\mathrm{Lip}}=\Theta_{\mathrm B}$ (`lipschitzClass_discrete`), so the
+    witnesses of `WitnessesClasses.lean` serve again.
 
 ## Back-translations
 
@@ -930,6 +964,115 @@ for the `j` at which the leader is `bestArm θ` and `BSP.IsGood` fails, plus the
 
 Difference with the paper's node: `ℓ₃ ≥ 3` instead of `ℓ₃ ≥ ℓ₂` (modelling decision 32); the paper's case is
 included, since `ℓ₂ ≥ 3`.
+
+### `Incognita.Statements.P012.bsp_infoModel_zero` (thm:struct-upper, first claim)
+
+From the Lean alone: `Θ ⊆ bernoulliClass α`, at least two arms, an order `e` of the arms, `ε ∈ (0, 1)`. On
+every grid `bsp Θ e ε g` is a deterministic algorithm, and the family `g ↦ bsp Θ e ε g` is in `InfoModel 0`:
+batched on every grid, with the same kernel at a round of batch `ℓ + 1` of two grids that share their first
+`ℓ` ends.
+
+Difference with the paper's node: none in content; the family has no parameter $x$.
+
+### `Incognita.Statements.P012.bsp_isConsistent` (thm:struct-upper (i))
+
+From the Lean alone: same `Θ`, `e`, `ε`; on every grid with `g.ratio → x`, `1 < x`, `bsp Θ e ε g` is
+consistent at the batch ends of `g` on `Θ`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.bsp_limsup_regret` (thm:struct-upper (ii))
+
+From the Lean alone: same setting, and `θ ∈ Θ` regular in `Θ`. The `limsup` in `ℝ≥0∞` of
+`ofReal (R_θ(t_ℓ) / log t_ℓ)` under `bsp Θ e ε g` is at most `ofReal ((1 + ε) x²) * structuredConstant Θ θ`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.batchEndConstant_eq_of_regular` (thm:struct-upper, last claim)
+
+From the Lean alone: `Θ ⊆ bernoulliClass α`, a grid with `g.ratio → x`, `1 < x`, `θ ∈ Θ` regular in `Θ` with
+`boundaryConstant Θ θ = structuredConstant Θ θ`. Then the infimum of the `limsup` of the normalised regret at
+`θ`, over the learners batched on `g` and consistent at its batch ends on `Θ`, is
+`ofReal (x²) * structuredConstant Θ θ`.
+
+Difference with the paper's node: none in content; $\varepsilon$ does not occur in the claim.
+
+### `Incognita.Statements.P012.isRegularIn_of_affine_rescaling` (lem:affine-regular)
+
+From the Lean alone: `θ ∈ Θ ⊆ bernoulliClass α`, `a` its best arm, `M` its largest mean, `γ` the function
+`m' ↦ min(M / m'_a, (1 - M) / (1 - m'_a))` and `mt m' c = M + γ(m') (m'_c - m'_a)`. Then `M ∈ (0, 1)`; for every
+`m'` with coordinates in `(0, 1)`, `γ(m') ∈ (0, 1]`, `mt m'` has its coordinates in `(0, 1)`, takes the value
+`M` at `a`, keeps every strict inequality between two coordinates, and an arm strictly above all the others
+for `m'` is so for `mt m'`. If, for every `λ ∈ Θ` whose best arm is not `a`, the Bernoulli instance of means
+`mt (meanVec λ)` is in `Θ`, then `θ` is regular in `Θ`.
+
+Difference with the paper's node: none in content (modelling decision 35).
+
+### `Incognita.Statements.P012.linear_constants` (cor:linear, the class and the constants)
+
+From the Lean alone: features `φ : α → ℝ^d` pairwise distinct, `D ⊆ ℝ^d` non-empty, open and convex with
+`⟨φ_b, β⟩ ∈ (0, 1)` for all `b` and `β ∈ D`, and `Θ = linearClass φ D`, the instances of `bernoulliClass α`
+whose means are `(⟨φ_b, β⟩)_b` for some `β ∈ D`. Then `Θ ⊆ bernoulliClass α`, `Θ` satisfies
+`IsStructuredClass`, and `boundaryConstant Θ θ = structuredConstant Θ θ` for every `θ ∈ Θ`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.linear_regret_lower` (cor:linear (i))
+
+From the Lean alone: same class, a grid with `g.ratio → x`, `1 < x`, `alg` batched and consistent at the
+batch ends on `Θ`, `θ ∈ Θ`. Then `ofReal (x²) * structuredConstant Θ θ ≤ limsup_ℓ ofReal (R_θ(t_ℓ) / log t_ℓ)`;
+and if `E_θ[N_b(t_ℓ)] = O(log t_ℓ)` for every `b ≠ bestArm θ`, the same with `liminf`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.linear_bsp` (cor:linear (ii))
+
+From the Lean alone: same class, an order of the arms, `ε ∈ (0, 1)`. The family `g ↦ bsp Θ e ε g` is in
+`InfoModel 0`; on every grid with `g.ratio → x`, `1 < x`, it is consistent at the batch ends on `Θ`, and at
+every `θ ∈ Θ` regular in `Θ` the `limsup` of its normalised regret is at most
+`ofReal ((1 + ε) x²) * structuredConstant Θ θ` and
+`batchEndConstant Θ g θ = ofReal (x²) * structuredConstant Θ θ`.
+
+Difference with the paper's node: none in content (modelling decision 34).
+
+### `Incognita.Statements.P012.linear_isRegularIn` (cor:linear (iii))
+
+From the Lean alone: same class. First, `θ ∈ Θ` with best arm `a` and largest mean `m⋆` is regular in `Θ` if,
+for every `c ≠ a` such that some `v` in the closure of `{(⟨φ_b, β⟩)_b : β ∈ D}` has `v_a = m⋆` and `m⋆ ≤ v_c`,
+there is `β ∈ D` with `⟨φ_a, β⟩ = m⋆ < ⟨φ_c, β⟩`. Second, if some `u ∈ ℝ^d` has `⟨φ_b, u⟩ = 1` for every `b`
+and `D` is the set of all `β` with `⟨φ_b, β⟩ ∈ (0, 1)` for every `b`, every `θ ∈ Θ` is regular in `Θ`.
+
+Difference with the paper's node: none in content; the closure is in $\mathbb R^{\mathcal A}$ (modelling decision 10).
+
+### `Incognita.Statements.P012.unimodal_constants` (cor:unimodal, the class and the constants)
+
+From the Lean alone: a simple graph `G` on the arms and `Θ = unimodalClass G`. Then `Θ ⊆ bernoulliClass α`,
+`Θ` satisfies `IsStructuredClass`, and every `θ ∈ Θ` is regular in `Θ` with
+`boundaryConstant Θ θ = structuredConstant Θ θ`, equal to the sum over the neighbours `b` of `bestArm θ` in `G`
+of `ofReal (gap θ b) / klBer (m_b(θ)) (max_c m_c(θ))`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.unimodal_regret_lower` (cor:unimodal (i))
+
+From the Lean alone: `linear_regret_lower` with `Θ = unimodalClass G`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.unimodal_hy` (cor:unimodal (ii))
+
+From the Lean alone: `Θ = unimodalClass G`. The family `g ↦ hy 1 2 g` is in `InfoModel 0`; on every grid with
+`g.ratio → x`, `1 < x`, it is consistent at the batch ends on `Θ`, and for `θ ∈ Θ`
+`ofReal (R_θ(t_ℓ) / log t_ℓ)` tends in `ℝ≥0∞` to `ofReal (x²)` times the sum over all `b ≠ bestArm θ` of
+`ofReal (gap θ b) / klBer (m_b(θ)) (max_c m_c(θ))`.
+
+Difference with the paper's node: none in content (modelling decision 23).
+
+### `Incognita.Statements.P012.unimodal_bsp` (cor:unimodal (iii))
+
+From the Lean alone: `linear_bsp` with `Θ = unimodalClass G` and without the hypothesis that `θ` is regular.
+
+Difference with the paper's node: none in content (modelling decision 34).
 
 ## Open problems
 

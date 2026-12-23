@@ -8,7 +8,7 @@ conventions = "Closures in ℝ^α (product topology), equal to those in [0, 1]^�
 source = "[INC-P012, Definition def:regular]"
 
 [checks]
-witness = ["Incognita.P012.isRegularIn_of_forall_bestArm_eq"]
+witness = ["Incognita.P012.isRegularIn_of_forall_bestArm_eq", "Incognita.P012.isRegularIn_bernoulliClass_bool"]
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P012.bsp_limsup_regret_satisfiable", "Incognita.P012.batchEndConstant_eq_of_regular_satisfiable", "Incognita.P012.linear_bsp_satisfiable"]
