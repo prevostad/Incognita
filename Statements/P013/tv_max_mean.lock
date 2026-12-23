@@ -1,0 +1,7 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P013.tv_max_mean
+sha256 48c9580623ecc807adae3e8357356200d382479c9d4bc6e9a10f3a1dfdcfa8b4
+constant def Incognita.TransferBandits.unitIpm
+constant def Incognita.TransferBandits.unitTvClass
+constant theorem Incognita.Statements.P013.tv_max_mean

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.tvDualObjective"
+module = "Incognita.TransferBandits.UnitTvDual"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "thm:tv-dual"
+meaning = "The dual objective G(lambda, eta, v): the integral over [0, 1] of Phi_{x,c} at the densities of nu_a and nu'_a with respect to a dominating measure sigma."
+conventions = "In EReal, with Statlib's integral (positive part minus negative part); densities are Mathlib's rnDeriv, as reals; sigma is an argument (nu_a + nu'_a in the paper)."
+source = "roadmap TransferBandits, direction C1; [INC-P013, Theorem thm:tv-dual(b)]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.tvDualObjective_eq_mul_dualObjective"]
+exclusion = []
+non_vacuity = ["Incognita.P013.tv_dual_satisfiable"]

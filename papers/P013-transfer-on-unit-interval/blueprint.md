@@ -16,7 +16,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:fast-schedule | definition | (next pull request) | |
 | def:naive | definition | (next pull request) | |
 | def:constant-M | definition | `Incognita.TransferBandits.unitGridProgramme`, `unitGridDriftConstant`, `unitGridKs` | `J^(M)`, `D^(M)`, `𝒦^(M)`; `Incognita/TransferBandits/UnitGridConstant.lean`; decision 12 |
-| prop:lower | frozen | (next pull request) | |
+| prop:lower | frozen | `Incognita.Statements.P013.lower_bound` | |
 | lem:rounding | frozen | `Incognita.Statements.P013.rounding` | (a)–(d); proof: `Incognita.P013.rounding` |
 | lem:rounding | proved | `Incognita.P013.rounding` | in `Incognita/P013/Rounding.lean`. (b): for `TV` and the Kolmogorov distance, `x ↦ f(r_M(x, w))` is a test function for each `w` (`abs_integral_roundLaw_sub_le`; `roundPoint_le_iff`: `r_M(x, w) ≤ s` iff `x ≤ (⌊M s⌋ + w)/M`), then an average over `w`; for `W₁`, the interpolation of a `1`-Lipschitz function is `1`-Lipschitz because `r_M(·, w)` is nondecreasing and keeps the means, without slopes. (d): the weak limit uses the `W₁` neighbourhoods of lem:lsc-unit |
 | thm:refined | frozen | (next pull request) | |
@@ -28,8 +28,11 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:gain | proved | `Incognita.P013.gain_criterion` | (a); in `Incognita/P013/Gain.lean`. The strict gain and the limit of (b) come from one compactness argument, `exists_one_le_unitProgramme`: along nondecreasing weights, if every alternative pair costs more than `1` at some term, then the programme is at least `1` at one term. No minimising pair, no continuity of `J_a(·, c)` |
 | prop:gain | proved | `Incognita.P013.gain_many_samples` | (b); in `Incognita/P013/Gain.lean`: `exists_one_le_unitProgramme` at the weights `(x, n)`, instead of a subsequence and Pinsker's inequality. Hypothesis not used: `l > 0` |
 | prop:gain | proved | `Incognita.P013.gain_mean_comparison` | (c); in `Incognita/P013/Gain.lean`. Each distance is at least the mean gap (`abs_integral_id_sub_le_unitIpm`); for the Kolmogorov distance, by lem:rounding on the grid `{0, 1}` |
-| thm:tv-dual | frozen | (next pull request) | |
-| prop:splitting | frozen | (next pull request) | |
+| thm:tv-dual | frozen | `Incognita.Statements.P013.tv_dual_integrand` | (a); definitions `Incognita.TransferBandits.tvDualFeasible`, `tvDualIntegrand` (`Φ_{x,c}`) in `Incognita/TransferBandits/UnitTvDual.lean`; decision 13 |
+| thm:tv-dual | frozen | `Incognita.Statements.P013.tv_dual` | (b); definitions `Incognita.TransferBandits.tvDualPolytope` (`𝒟_{x,c}(μ)`), `tvDualObjective` (`G`), same file; decision 13 |
+| prop:splitting | frozen | `Incognita.Statements.P013.splitting_source_exponent` | (a); decision 14 |
+| prop:splitting | frozen | `Incognita.Statements.P013.splitting_criterion` | (b); decision 14 |
+| prop:splitting | frozen | `Incognita.Statements.P013.splitting_strict_coupling` | (c); decision 14 |
 | prop:naive | frozen | (next pull request) | |
 | prop:grid-barrier | frozen | (next pull request) | |
 | thm:main | frozen | `Incognita.Statements.P013.grid_constant_limit` | (iii) only; proof: `Incognita.P013.grid_constant_limit` |
@@ -39,15 +42,15 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:fixed-grid | frozen | (next pull request) | |
 | prop:rate | frozen | `Incognita.Statements.P013.grid_rate` | proof: `Incognita.P013.grid_rate` |
 | prop:rate | proved | `Incognita.P013.grid_rate` | in `Incognita/P013/GridRate.lean`, as in the paper; the bound on the programmes (Steps 1 and 2) is `unitProgramme_le_unitGridProgramme_add`. The case of a zero weight with an infinite divergence needs no separate treatment, since `exists_unround` does not ask for a finite divergence |
-| prop:dirac | frozen | (next pull request) | |
+| prop:dirac | frozen | `Incognita.Statements.P013.dirac_constant` | |
 | lem:hat | frozen | `Incognita.Statements.P013.hat_functions` | proof: `Incognita.P013.hat_functions` |
 | lem:hat | proved | `Incognita.P013.hat_functions` | in `Incognita/P013/HatFunctions.lean`; the formula on a cell, its two ends included, is `integral_roundLaw_dirac_div` |
-| lem:types-count | frozen | (next pull request) | |
-| lem:types-source | frozen | (next pull request) | |
-| lem:types-dev | frozen | (next pull request) | |
+| lem:types-count | frozen | `Incognita.Statements.P013.types_count` | (a) and (b); decision 15 |
+| lem:types-source | frozen | `Incognita.Statements.P013.types_source` | decision 15 |
+| lem:types-dev | frozen | `Incognita.Statements.P013.types_dev` | decision 15 |
 | lem:opt-sched | frozen | (next pull request) | |
 | lem:opt-fast | frozen | (next pull request) | |
-| lem:w1-emp | frozen | (next pull request) | |
+| lem:w1-emp | frozen | `Incognita.Statements.P013.w1_empirical` | (a) and (b); decision 15 |
 | lem:lsc-unit | frozen | `Incognita.Statements.P013.programme_lsc` | `Ψ_x` is `unitProgramme` (decision 5); proof: `Incognita.P013.programme_lsc` |
 | lem:lsc-unit | proved | `Incognita.P013.programme_lsc` | in `Incognita/P013/ProgrammeLSC.lean`. The objective with the value `∞` off the constraint set is lower semicontinuous and the infimum is over a compact set; LMLExplore's Berge theorem replaces the extraction of a subsequence. `lowerSemicontinuousOn_unitProgramme` is the first claim; `exists_forall_unitIpm_unitW1Class_le_mem`: small `W₁` balls are inside weak neighbourhoods (Tau Ceti's comparison of `W₁` with the Lévy–Prokhorov distance) |
 | lem:D-cont | frozen | `Incognita.Statements.P013.constant_continuous` | proof: `Incognita.P013.constant_continuous` |
@@ -68,12 +71,12 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:unround | proved | `Incognita.P013.unrounding` | in `Incognita/P013/Unrounding.lean`. The conditional laws `P^(i)` are Mathlib's `condKernel` of the law of `(r_M(X, W), X)`, replaced by a Dirac mass where they are not carried by the points within `1/M` (`exists_unrounding_kernel`); the divergence is bounded by data processing for this kernel. Hypothesis not used: `KL(P ρ_M, q) < ∞` (`exists_unround`) |
 | lem:growth | frozen | `Incognita.Statements.P013.programme_growth` | proof: `Incognita.P013.programme_growth` |
 | lem:growth | proved | `Incognita.P013.programme_growth` | in `Incognita/P013/ProgrammeShape.lean`: `unitProgramme_add_le` at points `x₀ ↓ D_a(c)` with `J_a(x₀, c) ≥ 1`, without the limit `y → ∞` of the paper. Hypotheses not used: `𝓕 ∈ unitDistanceClasses`, `l > 0`, `P' ∈ unitIntervalLaws`, `c ≥ 0` |
-| lem:perturb | frozen | (next pull request) | |
+| lem:perturb | frozen | `Incognita.Statements.P013.strict_alternatives` | |
 | lem:projection | frozen | `Incognita.Statements.P013.projection` | proof: `Incognita.P013.projection` |
 | lem:projection | proved | `Incognita.P013.projection` | in `Incognita/P013/Projection.lean`. Existence and mean as in the paper. Uniqueness: two minimisers coincide on a set `A` with `P(A) = 1` (`Incognita.exists_restrict_eq_of_klDiv_add_klDiv_le`, the equality case of the convexity of `KL(P, ·)`); the map equal to the identity on `A` and to `1` off `A` fixes `P`, so by data processing it maps a minimiser to a minimiser, and as all minimisers have mean `μ`, both are carried by `{1}` off `A`. No Lebesgue decomposition, and no case on `P({1})` |
-| lem:tv-max-mean | frozen | (next pull request) | |
-| lem:empty | frozen | (next pull request) | |
-| lem:almost-empty | frozen | (next pull request) | |
+| lem:tv-max-mean | frozen | `Incognita.Statements.P013.tv_max_mean` | |
+| lem:empty | frozen | `Incognita.Statements.P013.empty_index` | |
+| lem:almost-empty | frozen | `Incognita.Statements.P013.almost_empty_index` | |
 
 ## Modelling decisions
 
@@ -169,6 +172,29 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
     (`Incognita/TransferBandits/UnitRelations.lean`). `D^(M)_a(c)` is a real `sInf`, as `D_a(c)`
     (decision 5). `M = 0` is not a grid of the paper: each statement has `1 ≤ M` (or `j + 2 ≤ M`),
     or is a limit `M → ∞`.
+13. **The dual for total variation.** `Φ_{x,c}` and `G` take values in `EReal`, with `ENNReal.log`:
+    `log 0 = -∞` and `0 · (-∞) = 0` are the paper's conventions `0 log(·) = 0` and `a log 0 = -∞`.
+    The integral of `G` is Statlib's `∫ᵉ` (positive part minus negative part), so `G = -∞` is a
+    value and not a junk `0`. The densities are Mathlib's `rnDeriv`. The dominating measure is an
+    argument `σ` of `tvDualObjective`; `G` is its value at `ν_a + ν'_a`, and "does not depend on the
+    dominating measure" is a claim over all `σ`-finite `σ` that dominate both laws. Concavity is
+    written as an inequality in `EReal`, because Mathlib's `ConcaveOn` asks for a module structure
+    that `EReal` does not have. **Relation with the one-dimensional dual**: at `η = 0`, `v = c`,
+    `G(λ, 0, c) = x L(λ/x)` when `(λ, 0, c) ∈ 𝒟_{x,c}(μ)`, where `L` is [INC-P004]'s dual function of
+    `𝒦_inf` (`Incognita.StochasticBandits.dualObjective`):
+    `Incognita.TransferBandits.tvDualObjective_eq_mul_dualObjective`, for every law `P` on `[0, 1]`
+    and every `σ`-finite `σ` that dominates it. It comes from the value of `Φ_{x,c}` at `η = 0`,
+    `v = c` (`tvDualIntegrand_zero_right`).
+14. **Names for `Λ_TV` and `m^TV`.** They occur only in prop:splitting, so they are variables with a
+    hypothesis giving their formula, not definitions: `Lam`, the infimum in `[0, ∞]` of `KL(ν'_a, Q')`
+    over `unitAltPairs unitTvClass l μ`; `mTV`, a real infimum over `t ∈ [0, 1]`.
+15. **Empirical laws.** On the grid `S_m`, laws are the vectors of [INC-P002] (`probVecs`, `lawVec`,
+    `vecKL`, `ipm` for the restrictions of the test functions), and the empirical law is `empVec` of
+    the counts, as in `Incognita.Statements.P002.types` and `source_moment`: the results of
+    [INC-P002] apply, and `unitIpm_eq_ipm_lawVec` links the distances to `unitIpm`. On `[0, 1]`
+    (lem:w1-emp) it is the measure `n⁻¹ ∑ δ_{x_i}`, as in
+    `Incognita.Statements.P004.kinf_empirical_dual`. The draws are random variables on an arbitrary
+    probability space, not the stacks of the game, so the lemmas apply to any arm, target or source.
 
 ## Back-translations
 
@@ -345,8 +371,165 @@ Difference with the paper's node: none in content. `g_a`, `ε_M`, `η_M` are def
 the paper before the proposition; `l > 0` is not a hypothesis because it follows from
 `0 ≤ d(P, P') < l`.
 
+### `Incognita.Statements.P013.lower_bound` (prop:lower)
+
+From the Lean alone: let there be a finite set of at least two arms, one of the four distances and
+bounds `L_k > 0`. Let `N'(T)` be deterministic source sizes and `π` a learner consistent, for these
+sizes, on all pairs of instances on `[0, 1]` with `d(ν_k, ν'_k) < L_k` for every `k`. Let `(ν, ν')`
+be such a pair, `a` an arm with `m(ν_a) < μ⋆`, and suppose `c̄ = limsup_T N'_a(T)/log T < ∞`. Then
+`D_a(c̄) ≤ liminf_T E[N_a(T)]/log T`, in `[0, ∞]`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P013.strict_alternatives` (lem:perturb)
+
+From the Lean alone: for one of the four distances, laws `P, P'` with `d(P, P') < l` and
+`m(P) < μ < 1`, and laws `Q, Q'` with `m(Q) ≥ μ`, `d(Q, Q') ≤ l` and `KL(P, Q) < ∞`: let
+`s ∈ (0, 1/2)`, `t = s(1 - μ)/2`, `Q_s = (1 - t - s) Q + t P + s δ_1` and
+`Q'_s = (1 - t - s) Q' + t P' + s δ_1`. Then `m(Q_s) > μ`, `d(Q_s, Q'_s) < l`,
+`KL(P, Q_s) ≤ KL(P, Q) + log(1/(1 - t - s))`, and `KL(P', Q'_s)` is at most `log(1/t)` and at most
+`KL(P', Q') + log(1/(1 - t - s))`.
+
+Difference with the paper's node: none in content; `(ν, ν') ∈ Θ` enters through `d(P, P') < l`.
+
+### `Incognita.Statements.P013.tv_dual_integrand` (thm:tv-dual (a))
+
+From the Lean alone: let `x, c > 0`, `p, p', η, v ≥ 0`, `A + η ≥ 0` and `A + v ≥ 0`. Some
+`g ∈ [0, 1]` has `A + η g ≥ 0` and `v - η g ≥ 0`. Let `Φ` be the supremum over these `g` of
+`x p log((A + η g)/x) + c p' log((v - η g)/c)`, in `[-∞, ∞]` with `log 0 = -∞` and
+`0 · (-∞) = 0`. If `v > η` and `(v - η) x p > (A + η) c p'`, `Φ` is the value at `g = 1`; if `A > 0`
+and `v x p < A c p'`, it is the value at `g = 0`; if neither holds,
+`Φ = x p log(p (A + v)/(x p + c p')) + c p' log(p' (A + v)/(x p + c p'))`.
+
+Difference with the paper's node: none in content. For `x p + c p' = 0` the last formula is `0` by
+the conventions, which is the paper's reading.
+
+### `Incognita.Statements.P013.tv_dual` (thm:tv-dual (b))
+
+From the Lean alone: let `P, P'` be laws, `μ ∈ [0, 1)`, `l ∈ (0, 1)` and `x, c > 0`. Let `𝒟` be the
+set of `(λ, η, v) ∈ [0, ∞)³` such that, with `u = x + c - v - η l`, `u - λ(1 - μ) + η ≥ 0` and
+`u - λ(1 - μ) + v ≥ 0`. For a measure `σ`, let `G_σ(λ, η, v)` be the integral over `[0, 1]`, against
+`σ`, of `Φ(p(y), p'(y); u - λ(y - μ), v, η)`, `p` and `p'` being the densities of `P` and `P'`; let
+`G = G_{P + P'}`. Then `𝒟` is compact; `a G(z) + b G(z') ≤ G(a z + b z')` for `z, z' ∈ 𝒟` and
+weights `a, b ≥ 0` of sum `1`; `G_σ = G` on `𝒟` for every `σ`-finite `σ` with `P, P' ≪ σ`; and the
+largest value of `G` on `𝒟` exists and is `J(x, c)` for the total variation.
+
+Difference with the paper's node: none in content. The last sentence of the item (`μ = μ⋆`) is the
+same claim, `J_a(x, c)` being `unitProgramme` at `μ⋆`. "The dominating measure" is `σ`-finite.
+
+### `Incognita.Statements.P013.tv_max_mean` (lem:tv-max-mean)
+
+From the Lean alone: for a law `Q'` and `L ∈ [0, 1]`, the largest mean of a law `Q` with
+`TV(Q, Q') ≤ L` exists and is `inf_{t ∈ [0,1]} ((1 - t) L + ∫ max(y, t) dQ'(y))`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P013.splitting_source_exponent` (prop:splitting (a))
+
+From the Lean alone: for the total variation, `l ∈ (0, 1)` and arm data with `μ < 1`, let `Λ` be the
+infimum of `KL(P', Q')` over the pairs of laws with `m(Q) ≥ μ` and `TV(Q, Q') ≤ l`, and
+`m^TV = inf_{t ∈ [0,1]} ((1 - t) l + ∫ max(y, t) dP'(y))`. Then `J(x, 1) → Λ` as `x ↓ 0`; `Λ` is the
+supremum over `t ∈ [0, 1]` of `𝒦_inf(P'_t, μ - (1 - t) l)`, `P'_t` being the image of `P'` by
+`y ↦ max(y, t)`; `Λ > 0` if and only if `m^TV < μ`; and for `c ≥ 0`, `D(c) = 0` if and only if
+`c Λ ≥ 1`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P013.splitting_criterion` (prop:splitting (b))
+
+From the Lean alone: with the data and `Λ` of (a), and a law `Q` with `m(Q) ≥ μ` and
+`KL(P, Q) = 𝒦_inf(P, μ)`, consider the condition "some law `Q'` has `KL(P', Q') = Λ` and
+`TV(Q, Q') ≤ l`". For all `x, c > 0`, `J(x, c) = x 𝒦_inf(P, μ) + c Λ` if and only if the condition
+holds. If it holds, `D(c) = (1 - c Λ)_+/𝒦_inf(P, μ)` for every `c ≥ 0`. If it fails,
+`D(c) < (1 - c Λ)_+/𝒦_inf(P, μ)` for every `c > 0` with `c Λ < 1`.
+
+Difference with the paper's node: the paper's "either … or …" is attached to the condition, as its
+proof does. `Λ` is finite, so its real value is exact.
+
+### `Incognita.Statements.P013.splitting_strict_coupling` (prop:splitting (c))
+
+From the Lean alone: with the data, `Λ`, `m^TV` and `Q` of (a) and (b), suppose `TV(Q, P') > l` and
+`m^TV ≥ μ`. Then `Λ = 0`, and for every `c > 0`,
+`0 < D(c) < 1/𝒦_inf(P, μ) = (1 - c Λ)_+/𝒦_inf(P, μ)`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P013.dirac_constant` (prop:dirac)
+
+From the Lean alone: let there be two arms `i ≠ a`, `0 < z < μ₁ < 1`, `L_k > 0`, `ν_i = δ_{μ₁}` and
+`ν_a = δ_z`; the source instance is `ν` too. Then `(ν, ν)` is in the class of pairs for each of the
+four distances, `μ⋆ = μ₁`, and `𝒦_inf(δ_z, μ₁) = κ` with `κ = log((1 - z)/(1 - μ₁))`. For every
+`c ≥ 0`, `D_a(c) = (1 - c Λ₁)_+/κ` for the total variation and the Kolmogorov distance, with
+`Λ₁ = (log((1 - z)/(1 - μ₁ + L_a(1 - z))))_+`, and `D_a(c) = (1 - c Λ₂)_+/κ` for `W₁` and the mean
+gap, with `Λ₂ = (log((1 - z)/(1 - μ₁ + L_a)))_+`. If `μ₁ - z ≤ L_a < (μ₁ - z)/(1 - z)`, then
+`D_a(c) = 1/κ` for every `c ≥ 0` for `W₁` and the mean gap; for the two others, `D_a(c) < 1/κ` for
+every `c > 0` and `D_a(c) = 0` for every `c ≥ 1/Λ₁`.
+
+Difference with the paper's node: none in content. The arms are the elements of any two-element
+type.
+
+### `Incognita.Statements.P013.types_count` (lem:types-count)
+
+From the Lean alone: let `m ≥ 1`. (1) Let `P` be a probability measure carried by `S_m`, `X_j`
+independent random variables of law `P`, and `n ≥ 1`. Almost surely the vector of the frequencies of
+the points of `S_m` among `X_0, …, X_{n-1}` is in the set of the probability vectors `r` on `S_m`
+with all `n r(y)` integers; this set is finite, with `binom(n + m, m)` elements; and each of its
+elements `r` is the vector of frequencies with probability at most `e^{-n KL(r, P)}`. (2) For
+`b > 0`, `∑_{n ≥ 0} binom(n + m, m) e^{-b n} = 1/(1 - e^{-b})^{m+1}`.
+
+Difference with the paper's node: none in content. The set of types is described by integrality.
+
+### `Incognita.Statements.P013.types_source` (lem:types-source)
+
+From the Lean alone: let `m ≥ 1`, one of the four distances (computed on `S_m`), `X_j` independent
+of law `p'` carried by `S_m`, `p̂_n` the vector of frequencies of the first `n`, and `η ∈ (0, 1]`.
+Let `q̄_0 = p'` and, for `n ≥ 1`, `q̄_n = p̂_n` if `d(p̂_n, p') ≤ η/2` and
+`q̄_n = (1 - η/2) p' + (η/2) p̂_n` otherwise. Almost surely `d(q̄_n, p') ≤ η/2` for every `n`, and
+`E[sup_{n ≥ 0} e^{n KL(p̂_n, q̄_n)}] ≤ 1/(1 - e^{-η³/4})^{m+1}`.
+
+Difference with the paper's node: the first claim is almost sure, because the draws are in `S_m`
+almost surely only. The term `n = 0` of the supremum is `e^0 = 1`.
+
+### `Incognita.Statements.P013.types_dev` (lem:types-dev)
+
+From the Lean alone: let `m ≥ 1`, one of the four distances (computed on `S_m`), `X_j` independent of
+law `p` carried by `S_m`, `p̂_s` the vector of frequencies of the first `s`, `ε, ϱ ∈ (0, 1]`,
+`θ = min(ε, ϱ)` and `u ≥ 0`. Let `H(r)` be the infimum of `KL(r, q)` over the probability vectors `q`
+on `S_m` with `m(q) ≥ m(p) - ε` and `d(q, p) ≤ ϱ`. Then
+`∑_{s ≥ 1} P(s H(p̂_s) > u) ≤ e^{-u} (1/(1 - e^{-2θ³})^{m+1} - 1)`.
+
+Difference with the paper's node: `H` is an infimum, equal to the paper's minimum.
+
+### `Incognita.Statements.P013.w1_empirical` (lem:w1-emp)
+
+From the Lean alone: (1) for numbers `x_i, w_i ∈ [0, 1]` and `M, n ≥ 1`, the empirical laws of
+`r_M(x_0, w_0), …, r_M(x_{n-1}, w_{n-1})` and of `x_0, …, x_{n-1}` are within `1/M` in `W₁`. (2) For
+a law `P`, independent `X_i` of law `P` and `ϱ ∈ (0, 1]`, the empirical law `P̂_n` of the first `n`
+has `P(W₁(P̂_n, P) ≥ ϱ) ≤ (8/ϱ) e^{-n ϱ²/2}` for every `n ≥ 1`, and the sum of these probabilities
+over `n ≥ 1` is at most `16/ϱ³`.
+
+Difference with the paper's node: (a) is stated for all sequences of numbers, which contains the
+target observations and the source values of every arm, at every outcome.
+
+### `Incognita.Statements.P013.empty_index` (lem:empty)
+
+From the Lean alone: let `P̂, P̂'` be laws carried by disjoint finite sets, `n, n' ≥ 1` integers,
+`δ > 0` and `L ∈ (0, 1)` with `δ/n + δ/n' < 1 - L`. No laws `q, q'` satisfy both
+`n KL(P̂, q) + n' KL(P̂', q') ≤ δ` and `TV(q, q') ≤ L`.
+
+Difference with the paper's node: `n`, `n'` are integers, the sample sizes of its use.
+
+### `Incognita.Statements.P013.almost_empty_index` (lem:almost-empty)
+
+From the Lean alone: let `P̂, P̂'` be laws, `A' ⊆ [0, 1]` measurable with `P̂'(A') = 1` and
+`P̂(A') ≤ ϑ`, `ϑ ∈ [0, 1)`, `n, n' ≥ 1` integers, `δ > 0` and `L ∈ (0, 1)` with
+`ϑ + √(δ/(2n)) + δ/n' < 1 - L`. No laws `q, q'` satisfy both
+`n KL(P̂, q) + n' KL(P̂', q') ≤ δ` and `TV(q, q') ≤ L`.
+
+Difference with the paper's node: as for lem:empty, `n` and `n'` are integers.
+
 ## Open problems
 
 None: no node read so far is ambiguous or seems false. One modelling choice remains open, decision 8
 (the uniforms of the online rounding); it is settled with the learner, before its statements are
-frozen.
+frozen. The nodes still marked "(next pull request)" are the learners and the results about them.

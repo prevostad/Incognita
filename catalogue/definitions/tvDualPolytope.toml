@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.tvDualPolytope"
+module = "Incognita.TransferBandits.UnitTvDual"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "thm:tv-dual"
+meaning = "The polytope D_{x,c}(mu) of the dual variables (lambda, eta, v) >= 0 with A(1) + eta >= 0 and A(1) + v >= 0, where u = x + c - v - eta L_a and A(y) = u - lambda (y - mu)."
+conventions = "Triples of reals in the order z = (lambda, eta, v) of the paper; l is L_a."
+source = "roadmap TransferBandits, direction C1; [INC-P013, sec:tv-dual]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P013.tv_dual_satisfiable"]
