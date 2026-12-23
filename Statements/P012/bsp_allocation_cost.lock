@@ -1,0 +1,18 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P012.bsp_allocation_cost
+sha256 8fcda5809d99a78b19ff7fb20dc83863852e33083ca82f389cd4f8f0b2499a25
+constant def Incognita.BatchedBandits.bernoulliClass
+constant def Incognita.BatchedBandits.confusing
+constant def Incognita.BatchedBandits.meanVec
+constant def Incognita.BatchedBandits.sameOptLaw
+constant def Incognita.BatchedBandits.structuredConstant
+constant def Incognita.StochasticBandits.alt
+constant def Incognita.StochasticBandits.gravesLai
+constant def Incognita.BatchedBandits.BSP.allocation
+constant def Incognita.BatchedBandits.BSP.exponent
+constant def Incognita.BatchedBandits.BSP.feasible
+constant def Incognita.BatchedBandits.BSP.localAlternatives
+constant def Incognita.BatchedBandits.BSP.objective
+constant theorem Incognita.Statements.P012.bsp_allocation_cost
+constant theorem Incognita.BatchedBandits.BSP.exponent._proof_1

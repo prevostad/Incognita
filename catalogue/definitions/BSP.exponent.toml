@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.exponent"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bsp"
+meaning = "The exponent σ = log(1 + ε/10) / log K."
+conventions = "Positive for ε > 0 and K ≥ 2, the case of the paper."
+source = "[INC-P012, Definition def:bsp]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_allocation_unique_satisfiable", "Incognita.P012.bsp_allocation_cost_satisfiable", "Incognita.P012.bsp_allocation_continuity_satisfiable", "Incognita.P012.bsp_good_batches_satisfiable", "Incognita.P012.bsp_count_decomposition_satisfiable"]

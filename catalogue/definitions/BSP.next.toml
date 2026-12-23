@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.next"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bsp"
+meaning = "The arm pulled by BSP(ε) on the grid g at the round n: round robin in batch 1; afterwards the first arm below its target if there is one, and otherwise the leader of the last batch end."
+conventions = "Rounds numbered from 0, l = g.batchOf n - 1; the order of the arms is an enumeration e : Fin K ≃ α."
+source = "[INC-P012, Definition def:bsp]"
+
+[checks]
+witness = ["Incognita.P012.exists_bsp_run"]
+known_cases = ["Incognita.BatchedBandits.BSP.next_of_lt", "Incognita.BatchedBandits.BSP.next_of_exists", "Incognita.BatchedBandits.BSP.next_of_forall_not"]
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_batch_bounds_satisfiable", "Incognita.P012.bsp_wrong_leader_summable_satisfiable", "Incognita.P012.bsp_good_batches_satisfiable", "Incognita.P012.bsp_count_decomposition_satisfiable"]

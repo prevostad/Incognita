@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.IsGood"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "lem:bsp-good"
+meaning = "The good event 𝒢_l at the instance θ: the leader at t_l is the optimal arm of θ, it is certified, and η̂_{l,b} ≤ η⋆_b + δ₁ for every other arm b."
+conventions = "A property of the history at t_l; η⋆ = BSP.allocation Θ σ (meanVec θ) (bestArm θ) 0."
+source = "[INC-P012, Lemma lem:bsp-good]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_good_batches_satisfiable", "Incognita.P012.bsp_count_decomposition_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.localAlternatives"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bsp-feasible"
+meaning = "The localised alternatives Λ_ρ(ϑ, a): the instances of Θ whose optimal arm is not a and whose mean at a is within ρ of ϑ_a."
+conventions = "ϑ is a vector v : α → ℝ; Θ ⊆ Θ_B, ϑ ∈ (0, 1)^α and ρ ≥ 0 are hypotheses of the statements."
+source = "[INC-P012, Definition def:bsp-feasible]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.BSP.confusing_subset_localAlternatives"]
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_allocation_unique_satisfiable", "Incognita.P012.bsp_allocation_cost_satisfiable", "Incognita.P012.bsp_allocation_continuity_satisfiable"]

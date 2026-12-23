@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.IsBinary"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bsp"
+meaning = "The rewards of the rounds < r of a history are all 0 or 1."
+conventions = "At r = t l these are the paper's Y_1, …, Y_{t_l}."
+source = "[INC-P012, Definition def:bsp]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_batch_bounds_satisfiable", "Incognita.P012.bsp_wrong_leader_summable_satisfiable", "Incognita.P012.bsp_good_batches_satisfiable", "Incognita.P012.bsp_count_decomposition_satisfiable"]

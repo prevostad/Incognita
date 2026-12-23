@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.batchAllocation"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bsp"
+meaning = "The allocation η̂_l = η_σ(m̂(t_l), ĉ_l, ρ_l) of batch l + 1."
+conventions = "Defined for every history; the learner uses it only when the leader is certified."
+source = "[INC-P012, Definition def:bsp]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_batch_bounds_satisfiable", "Incognita.P012.bsp_wrong_leader_summable_satisfiable", "Incognita.P012.bsp_good_batches_satisfiable", "Incognita.P012.bsp_count_decomposition_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.threshold"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bsp"
+meaning = "The threshold h_l = (1 + ε/4) x_{l-1}² log t_l of the verdict."
+conventions = "x_0 = 1, the value of g.ratio 0; used for l ≥ 1."
+source = "[INC-P012, Definition def:bsp]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_grid_ranks_satisfiable", "Incognita.P012.bsp_batch_bounds_satisfiable", "Incognita.P012.bsp_wrong_leader_summable_satisfiable", "Incognita.P012.bsp_good_batches_satisfiable", "Incognita.P012.bsp_count_decomposition_satisfiable"]
