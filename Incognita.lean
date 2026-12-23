@@ -389,6 +389,7 @@ public import Incognita.P008.KnownCases
 public import Incognita.P008.LowerBound
 public import Incognita.P008.PositivePart
 public import Incognita.P008.Witnesses
+public import Incognita.P009.AnytimeRaised
 public import Incognita.P009.AnytimeUpper
 public import Incognita.P009.BlocksKl
 public import Incognita.P009.ConcaveBoundary
@@ -427,6 +428,8 @@ public import Incognita.P009.MixtureStopping
 public import Incognita.P009.NormalCost
 public import Incognita.P009.NormalRaised
 public import Incognita.P009.RaisedBoundary
+public import Incognita.P009.RaisedCrossing
+public import Incognita.P009.RaisedSum
 public import Incognita.P009.RandomizedStacks
 public import Incognita.P009.RobbinsExcess
 public import Incognita.P009.RobbinsMixture

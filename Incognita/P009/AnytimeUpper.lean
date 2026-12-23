@@ -218,6 +218,39 @@ lemma anytime_term_le {b₁ b B Ψ p : ℝ} (hb₁ : 0 < b₁) (h₁b : b₁ ≤
     · exact (min_le_right _ _).trans hsec
     · exact hsec
 
+/-- [INC-P009, proof of Proposition `prop:ucba`, Steps 6a and 6c] The final failure for `β ≤ 1`: for
+large `T`, `2 T Ψ₂(-b_T) ≤ 10 e^κ` and `2 (b_T² + 1) p*(b_T, T - 1) ≤ 480 e^κ`. -/
+lemma eventually_final_failure_le {β κ ℓmin : ℝ} (hβ : 0 ≤ β) (hβ1 : β ≤ 1) :
+    ∀ᶠ T : ℕ in atTop,
+      2 * T * (∫ z, max (z - √(2 * StochasticBandits.anytimeLevel β κ ℓmin T)) 0 ^ 2
+        ∂gaussianReal 0 1) ≤ 10 * Real.exp κ ∧
+      2 * (√(2 * StochasticBandits.anytimeLevel β κ ℓmin T) ^ 2 + 1) *
+        (⨅ η : Set.Ioi (0 : ℝ), 2 * (⌊Real.log (T - 1 : ℕ) / Real.log (1 + (η : ℝ))⌋₊ + 1) *
+          cdf (gaussianReal 0 1)
+            (-(√(2 * StochasticBandits.anytimeLevel β κ ℓmin T) / √(1 + (η : ℝ))))) ≤
+        480 * Real.exp κ := by
+  filter_upwards [eventually_anytimeLevel_bounds (κ := κ) (ℓmin := ℓmin) hβ,
+    eventually_psi_le (κ := κ) (ℓmin := ℓmin) hβ,
+    eventually_pstar_le (κ := κ) (ℓmin := ℓmin) hβ hβ1,
+    eventually_ge_atTop 2] with T ⟨h1, _, h3, _, h5⟩ hΨ hp hT
+  set b := √(2 * StochasticBandits.anytimeLevel β κ ℓmin T)
+  have hT1 : (1 : ℝ) ≤ T := by exact_mod_cast (by omega : 1 ≤ T)
+  have hT0 : (0 : ℝ) < T := by linarith
+  constructor
+  · have hpow : 1 ≤ Real.log T ^ (3 / 2 - β) := Real.one_le_rpow h1 (by linarith)
+    calc _ ≤ 2 * T * (5 * Real.exp κ * ((T : ℝ) * Real.log T ^ (3 / 2 - β))⁻¹) := by gcongr
+      _ = 10 * Real.exp κ * (Real.log T ^ (3 / 2 - β))⁻¹ := by field_simp; ring
+      _ ≤ _ := mul_le_of_le_one_right (by positivity) (inv_le_one_of_one_le₀ hpow)
+  · have hsqrt : (T : ℝ) ^ (1 / 2 : ℝ) ≤ T := Real.rpow_le_self_of_one_le hT1 (by norm_num)
+    have hb2 : b ^ 2 + 1 ≤ 5 * Real.log T := by linarith
+    have hL0 : 0 < Real.log T := by linarith
+    calc _ ≤ 2 * (5 * Real.log T) * (48 * Real.exp κ * Real.log T ^ 3 / T) := by
+          gcongr
+          · exact pstar_nonneg _ _
+          · exact hp (T - 1) (by omega) (by omega)
+      _ = 480 * Real.exp κ * (Real.log T ^ 4 / T) := by ring
+      _ ≤ _ := mul_le_of_le_one_right (by positivity) ((div_le_one hT0).2 (h5.trans hsqrt))
+
 /-- [INC-P009, proof of Proposition `prop:ucba`, Step 6] `sup_T Γ(T) < ∞` for the level (`eq:level`)
 with `0 ≤ β < 1/2`, `Γ` of (`eq:3-Gamma`). -/
 lemma bddAbove_gamma {β κ ℓmin : ℝ} (hβ : 0 ≤ β) (hβ' : β < 1 / 2) (hℓmin : 0 < ℓmin) :
@@ -251,38 +284,12 @@ lemma bddAbove_gamma {β κ ℓmin : ℝ} (hβ : 0 ≤ β) (hβ' : β < 1 / 2) (
     have := hΨ0 (b s); have := hp0 (b s) s; positivity
   refine IsBoundedUnder.bddAbove_range ⟨∑' s, f s + 10 * Real.exp κ + 480 * Real.exp κ, ?_⟩
   rw [eventually_map]
-  filter_upwards [eventually_anytimeLevel_bounds (κ := κ) (ℓmin := ℓmin) hβ,
-    eventually_psi_le (κ := κ) (ℓmin := ℓmin) hβ,
-    eventually_pstar_le (κ := κ) (ℓmin := ℓmin) hβ (by linarith),
-    eventually_ge_atTop 2] with T ⟨h1, _, h3, _, h5⟩ hΨ hp hT
-  have hT1 : (1 : ℝ) ≤ T := by exact_mod_cast (by omega : 1 ≤ T)
-  have hT0 : (0 : ℝ) < T := by linarith
-  refine add_le_add (add_le_add ?_ ?_) ?_
-  · refine (sum_le_sum fun s hs ↦ ?_).trans (hfsum.sum_le_tsum (Ico 1 T) fun s _ ↦ hf0 s)
-    obtain ⟨hs1, hsT⟩ := mem_Ico.1 hs
-    exact anytime_term_le (hbpos 1) (hbmono hs1) (hbmono hsT.le) (hΨ0 _) (hp0 _ _) s
-  · have hpow : 1 ≤ Real.log T ^ (3 / 2 - β) := Real.one_le_rpow h1 (by linarith)
-    calc 2 * T * Ψ₂neg (b T)
-        ≤ 2 * T * (5 * Real.exp κ * ((T : ℝ) * Real.log T ^ (3 / 2 - β))⁻¹) := by gcongr
-      _ = 10 * Real.exp κ * (Real.log T ^ (3 / 2 - β))⁻¹ := by field_simp; ring
-      _ ≤ 10 * Real.exp κ * 1 := by gcongr; exact inv_le_one_of_one_le₀ hpow
-      _ = _ := mul_one _
-  · have hsqrt : (T : ℝ) ^ (1 / 2 : ℝ) ≤ T := by
-      calc (T : ℝ) ^ (1 / 2 : ℝ) ≤ (T : ℝ) ^ (1 : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le hT1 (by norm_num)
-        _ = T := Real.rpow_one _
-    have hb2 : b T ^ 2 + 1 ≤ 5 * Real.log T := by linarith
-    have hL0 : 0 < Real.log T := by linarith
-    calc 2 * (b T ^ 2 + 1) * pstar (b T) (T - 1)
-        ≤ 2 * (5 * Real.log T) * (48 * Real.exp κ * Real.log T ^ 3 / T) := by
-          gcongr
-          · exact hp0 _ _
-          · exact hp (T - 1) (by omega) (by omega)
-      _ = 480 * Real.exp κ * (Real.log T ^ 4 / T) := by ring
-      _ ≤ 480 * Real.exp κ * 1 := by
-          gcongr
-          exact (div_le_one hT0).2 (h5.trans hsqrt)
-      _ = _ := mul_one _
+  filter_upwards [eventually_final_failure_le (κ := κ) (ℓmin := ℓmin) hβ (by linarith)]
+    with T ⟨hΨ, hp⟩
+  refine add_le_add (add_le_add ?_ hΨ) hp
+  refine (sum_le_sum fun s hs ↦ ?_).trans (hfsum.sum_le_tsum (Ico 1 T) fun s _ ↦ hf0 s)
+  obtain ⟨hs1, hsT⟩ := mem_Ico.1 hs
+  exact anytime_term_le (hbpos 1) (hbmono hs1) (hbmono hsT.le) (hΨ0 _) (hp0 _ _) s
 
 /-- [INC-P009, proof of Proposition `prop:ucba`, Step 7] For `t ≥ 3` and `0 ≤ β ≤ 1`,
 `ℓ(t) ≤ log t - β log log t + max {ℓ_min, -κ}`. -/

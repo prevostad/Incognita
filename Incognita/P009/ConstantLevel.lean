@@ -101,17 +101,20 @@ lemma measure_crossing_margin_le (hξm : ∀ i, Measurable (ξ i))
           field_simp
           ring
 
-/-- [INC-P009, proof of Proposition `prop:ucba`, Step 4] The final failures at the boundary `b`:
-`∑_{s < T} E[1{Z < √s Δ - b} r_T(Δ - (Z + b) / √s)] ≤ (4 T Ψ₂(-b) + 4 (b² + 1) p*(b, T - 1)) / Δ²`,
-where `r_T(γ) = P(∃ n ≤ T - 1, S_n ≤ -γ n - b √n)`. -/
-lemma sum_lintegral_final_failure_le (hξm : ∀ i, Measurable (ξ i))
-    (hξ : ∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) (hξind : iIndepFun ξ P) {b Δ : ℝ} (hb : 0 < b)
-    (hΔ : 0 < Δ) {T : ℕ} (hT : 2 ≤ T) :
-    ∑ s ∈ Ico 1 T, ∫⁻ z, (Set.Iio (√(s : ℝ) * Δ - b)).indicator (fun z ↦
+/-- [INC-P009, proofs of Proposition `prop:ucba`, Step 4, and of Theorem `thm:anytime-upper`(i),
+Step 6] The final failures at a boundary `G(n) ∈ [b, B]` that depends on the count:
+`∑_{s < T} E[1{Z < √s Δ - G(s)} r_T(Δ - (Z + G(s)) / √s)]` is at most
+`(4 T Ψ₂(-b) + 4 (B² + 1) p*(b, T - 1)) / Δ²`, where
+`r_T(γ) = P(∃ n ≤ T - 1, S_n ≤ -γ n - G(n) √n)`. -/
+lemma sum_lintegral_final_failure_le_of_le (hξm : ∀ i, Measurable (ξ i))
+    (hξ : ∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) (hξind : iIndepFun ξ P) {b B Δ : ℝ} (hb : 0 < b)
+    (hΔ : 0 < Δ) {G : ℕ → ℝ} (hG : ∀ n, 1 ≤ n → b ≤ G n) (hGB : ∀ n, 1 ≤ n → G n ≤ B) {T : ℕ}
+    (hT : 2 ≤ T) :
+    ∑ s ∈ Ico 1 T, ∫⁻ z, (Set.Iio (√(s : ℝ) * Δ - G s)).indicator (fun z ↦
         P {ω | ∃ n : ℕ, 1 ≤ n ∧ n ≤ T - 1 ∧ ∑ i ∈ range n, ξ i ω ≤
-          -(Δ - (z + b) / √(s : ℝ)) * n - b * √(n : ℝ)}) z ∂gaussianReal 0 1 ≤
+          -(Δ - (z + G s) / √(s : ℝ)) * n - G n * √(n : ℝ)}) z ∂gaussianReal 0 1 ≤
       ENNReal.ofReal ((4 * T * (∫ z, max (z - b) 0 ^ 2 ∂gaussianReal 0 1) +
-        4 * (b ^ 2 + 1) * ⨅ η : Set.Ioi (0 : ℝ),
+        4 * (B ^ 2 + 1) * ⨅ η : Set.Ioi (0 : ℝ),
           2 * (⌊Real.log (T - 1 : ℕ) / Real.log (1 + (η : ℝ))⌋₊ + 1) *
             cdf (gaussianReal 0 1) (-(b / √(1 + (η : ℝ))))) / Δ ^ 2) := by
   set Ψ := ∫ z, max (z - b) 0 ^ 2 ∂gaussianReal 0 1 with hΨ
@@ -120,30 +123,43 @@ lemma sum_lintegral_final_failure_le (hξm : ∀ i, Measurable (ξ i))
   have hΨ0 : 0 ≤ Ψ := integral_nonneg fun _ ↦ sq_nonneg _
   have hp0 : 0 ≤ p := pstar_nonneg b (T - 1)
   -- one count
-  have hterm : ∀ s ∈ Ico 1 T, ∫⁻ z, (Set.Iio (√(s : ℝ) * Δ - b)).indicator (fun z ↦
+  have hterm : ∀ s ∈ Ico 1 T, ∫⁻ z, (Set.Iio (√(s : ℝ) * Δ - G s)).indicator (fun z ↦
         P {ω | ∃ n : ℕ, 1 ≤ n ∧ n ≤ T - 1 ∧ ∑ i ∈ range n, ξ i ω ≤
-          -(Δ - (z + b) / √(s : ℝ)) * n - b * √(n : ℝ)}) z ∂gaussianReal 0 1 ≤
+          -(Δ - (z + G s) / √(s : ℝ)) * n - G n * √(n : ℝ)}) z ∂gaussianReal 0 1 ≤
       ENNReal.ofReal (4 * Ψ / Δ ^ 2 +
-        p * cdf (gaussianReal 0 1) (-(√(s : ℝ) * (Δ / 2) - b))) := by
+        p * cdf (gaussianReal 0 1) (-(√(s : ℝ) * (Δ / 2) - B))) := by
     intro s hs
     have hs1 := (mem_Ico.1 hs).1
-    have htail : gaussianReal 0 1 (Set.Ioi (Δ / 2 * √(s : ℝ) - b)) =
-        ENNReal.ofReal (cdf (gaussianReal 0 1) (-(√(s : ℝ) * (Δ / 2) - b))) := by
+    have htail : gaussianReal 0 1 (Set.Ioi (Δ / 2 * √(s : ℝ) - B)) =
+        ENNReal.ofReal (cdf (gaussianReal 0 1) (-(√(s : ℝ) * (Δ / 2) - B))) := by
       rw [← ofReal_measureReal (measure_ne_top _ _),
         TauCeti.Probability.measureReal_Ioi_gaussianReal_eq_cdf 0 one_ne_zero]
       congr 2
       simp [mul_comm]
     calc _ ≤ ∫⁻ z, (ENNReal.ofReal (4 * Ψ / Δ ^ 2) +
-            (Set.Ioi (Δ / 2 * √(s : ℝ) - b)).indicator (fun _ ↦ ENNReal.ofReal p) z)
+            (Set.Ioi (Δ / 2 * √(s : ℝ) - B)).indicator (fun _ ↦ ENNReal.ofReal p) z)
               ∂gaussianReal 0 1 := by
           refine lintegral_mono fun z ↦ ?_
-          by_cases hz : z ∈ Set.Iio (√(s : ℝ) * Δ - b)
+          by_cases hz : z ∈ Set.Iio (√(s : ℝ) * Δ - G s)
           · rw [Set.indicator_of_mem hz]
-            exact measure_crossing_margin_le hξm hξ hξind hb hΔ (by omega) hs1 hz
+            -- the boundary `b` at the shifted value `z + G(s) - b`
+            have hz' : z + G s - b < √(s : ℝ) * Δ - b := by linarith [Set.mem_Iio.1 hz]
+            refine (measure_mono ?_).trans ((measure_crossing_margin_le hξm hξ hξind hb hΔ
+              (show 1 ≤ T - 1 by omega) hs1 hz').trans (add_le_add le_rfl ?_))
+            · rintro ω ⟨n, hn, hnT, hle⟩
+              refine ⟨n, hn, hnT, hle.trans ?_⟩
+              rw [sub_add_cancel]
+              have := mul_le_mul_of_nonneg_right (hG n hn) (Real.sqrt_nonneg (n : ℝ))
+              linarith
+            · by_cases hmem : z + G s - b ∈ Set.Ioi (Δ / 2 * √(s : ℝ) - b)
+              · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem (Set.mem_Ioi.2 (by
+                  linarith [Set.mem_Ioi.1 hmem, hGB s hs1]))]
+              · rw [Set.indicator_of_notMem hmem]
+                exact zero_le
           · rw [Set.indicator_of_notMem hz]
             exact zero_le
       _ = ENNReal.ofReal (4 * Ψ / Δ ^ 2) +
-            ENNReal.ofReal p * gaussianReal 0 1 (Set.Ioi (Δ / 2 * √(s : ℝ) - b)) := by
+            ENNReal.ofReal p * gaussianReal 0 1 (Set.Ioi (Δ / 2 * √(s : ℝ) - B)) := by
           rw [lintegral_add_left measurable_const, lintegral_const, measure_univ, mul_one,
             lintegral_indicator_const measurableSet_Ioi]
       _ = _ := by
@@ -154,13 +170,30 @@ lemma sum_lintegral_final_failure_le (hξm : ∀ i, Measurable (ξ i))
     add_nonneg (by positivity) (mul_nonneg hp0 (ProbabilityTheory.cdf_nonneg _ _))]
   refine ENNReal.ofReal_le_ofReal ?_
   rw [sum_add_distrib, sum_const, Nat.card_Ico, nsmul_eq_mul, ← mul_sum]
-  have h1 := mul_le_mul_of_nonneg_left (sum_cdf_normal_le b (half_pos hΔ) T) hp0
+  have h1 := mul_le_mul_of_nonneg_left (sum_cdf_normal_le B (half_pos hΔ) T) hp0
   have h2 : ((T - 1 : ℕ) : ℝ) * (4 * Ψ / Δ ^ 2) ≤ T * (4 * Ψ / Δ ^ 2) :=
     mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.sub_le T 1) (by positivity)
-  calc _ ≤ T * (4 * Ψ / Δ ^ 2) + p * ((b ^ 2 + 1) / (Δ / 2) ^ 2) := add_le_add h2 h1
-    _ = (4 * T * Ψ + 4 * (b ^ 2 + 1) * p) / Δ ^ 2 := by
+  calc _ ≤ T * (4 * Ψ / Δ ^ 2) + p * ((B ^ 2 + 1) / (Δ / 2) ^ 2) := add_le_add h2 h1
+    _ = (4 * T * Ψ + 4 * (B ^ 2 + 1) * p) / Δ ^ 2 := by
         field_simp
         ring
+
+/-- [INC-P009, proof of Proposition `prop:ucba`, Step 4] The final failures at the boundary `b`:
+`∑_{s < T} E[1{Z < √s Δ - b} r_T(Δ - (Z + b) / √s)] ≤ (4 T Ψ₂(-b) + 4 (b² + 1) p*(b, T - 1)) / Δ²`,
+where `r_T(γ) = P(∃ n ≤ T - 1, S_n ≤ -γ n - b √n)`: the constant boundary in
+`sum_lintegral_final_failure_le_of_le`. -/
+lemma sum_lintegral_final_failure_le (hξm : ∀ i, Measurable (ξ i))
+    (hξ : ∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) (hξind : iIndepFun ξ P) {b Δ : ℝ} (hb : 0 < b)
+    (hΔ : 0 < Δ) {T : ℕ} (hT : 2 ≤ T) :
+    ∑ s ∈ Ico 1 T, ∫⁻ z, (Set.Iio (√(s : ℝ) * Δ - b)).indicator (fun z ↦
+        P {ω | ∃ n : ℕ, 1 ≤ n ∧ n ≤ T - 1 ∧ ∑ i ∈ range n, ξ i ω ≤
+          -(Δ - (z + b) / √(s : ℝ)) * n - b * √(n : ℝ)}) z ∂gaussianReal 0 1 ≤
+      ENNReal.ofReal ((4 * T * (∫ z, max (z - b) 0 ^ 2 ∂gaussianReal 0 1) +
+        4 * (b ^ 2 + 1) * ⨅ η : Set.Ioi (0 : ℝ),
+          2 * (⌊Real.log (T - 1 : ℕ) / Real.log (1 + (η : ℝ))⌋₊ + 1) *
+            cdf (gaussianReal 0 1) (-(b / √(1 + (η : ℝ))))) / Δ ^ 2) :=
+  sum_lintegral_final_failure_le_of_le hξm hξ hξind hb hΔ (G := fun _ ↦ b) (fun _ _ ↦ le_rfl)
+    (fun _ _ ↦ le_rfl) hT
 
 end Failure
 
