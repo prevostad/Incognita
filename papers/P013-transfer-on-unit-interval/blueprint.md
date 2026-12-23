@@ -11,17 +11,18 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:constant | definition | `Incognita.TransferBandits.unitAltPairs`, `unitProgramme`, `unitDriftConstant`, `unitArmConstant` | |
 | def:rounding | definition | `Incognita.TransferBandits.unitGrid`, `roundPoint`, `roundLaw` | `S_M`, `r_M`, `P ρ_M` (the law of `r_M(X, W)`, an image of `P ⊗ Leb|_{[0,1]}`); the kernel `ρ_M(x, ·)` is `roundLaw M (Measure.dirac x)`; `r_M(x, w) ∈ S_M`: `roundPoint_mem_unitGrid`; `𝒫_M` written inline (laws of `unitIntervalLaws` with `P (S_M)ᶜ = 0`); `Incognita/TransferBandits/UnitRounding.lean` |
 | def:p002-algo | definition | reused from P002: `Incognita.TransferBandits.klucbLawTransfer` | |
-| def:algo | definition | (next pull request) | decision 8 |
-| def:schedule | definition | (next pull request) | |
-| def:fast-schedule | definition | (next pull request) | |
+| def:algo | definition | `Incognita.TransferBandits.roundedTransfer 𝓕 L (fun _ ↦ M) explorationRate` | decision 8; `Incognita/TransferBandits/RoundedTransfer.lean`; rounded data: `roundSource`, `roundHist`; it plays P002's `klucbLawTransfer` on the rounded data (`seededTransfer_policy_const`) |
+| def:schedule | definition | `Incognita.TransferBandits.IsGridSchedule`, `gridIndex`, `seededTransfer`, `roundedTransfer 𝓕 L M explorationRate` | decision 8; `ν̂^M_{k,s}` occurs only through counts (`gridStat`) and in `gridSubCount` |
+| def:fast-schedule | definition | `Incognita.TransferBandits.IsBonus`, `IsFastGridSchedule`, `bonusRate`, `roundedTransfer 𝓕 L M (bonusRate ψ M)` | decision 8; `IsRoundedSchedule M δ`: one of the two learners |
 | def:naive | definition | (next pull request) | |
 | def:constant-M | definition | `Incognita.TransferBandits.unitGridProgramme`, `unitGridDriftConstant`, `unitGridKs` | `J^(M)`, `D^(M)`, `𝒦^(M)`; `Incognita/TransferBandits/UnitGridConstant.lean`; decision 12 |
 | prop:lower | frozen | `Incognita.Statements.P013.lower_bound` | proof: `Incognita.P013.lower_bound` |
 | prop:lower | proved | `Incognita.P013.lower_bound` | in `Incognita/P013/LowerBound.lean`, as in the paper: Step 1 is `Incognita.BatchedBandits.integral_id_lt_one_of_klDiv_ne_top` (a finite divergence forces `μ⋆ < 1`), Step 2 is `exists_strict_pair`. Steps 3 to 5 are shared with [INC-P002, prop:lower]: `Incognita.P002.ofReal_le_liminf_of_exists_alternative`, for the consistency on any set of pairs of instances with laws on `[0, 1]`. Hypothesis not used: `L_k > 0` (it follows from `(ν, ν') ∈ Θ`) |
 | lem:rounding | frozen | `Incognita.Statements.P013.rounding` | (a)–(d); proof: `Incognita.P013.rounding` |
 | lem:rounding | proved | `Incognita.P013.rounding` | in `Incognita/P013/Rounding.lean`. (b): for `TV` and the Kolmogorov distance, `x ↦ f(r_M(x, w))` is a test function for each `w` (`abs_integral_roundLaw_sub_le`; `roundPoint_le_iff`: `r_M(x, w) ≤ s` iff `x ≤ (⌊M s⌋ + w)/M`), then an average over `w`; for `W₁`, the interpolation of a `1`-Lipschitz function is `1`-Lipschitz because `r_M(·, w)` is nondecreasing and keeps the means, without slopes. (d): the weak limit uses the `W₁` neighbourhoods of lem:lsc-unit |
-| thm:refined | frozen | (next pull request) | |
-| thm:fast | frozen | (next pull request) | |
+| thm:refined | frozen | `Incognita.Statements.P013.refined_upper_bound` | (i) and (ii), with thm:fast (i) and (ii); decisions 6, 8, 16 |
+| thm:fast | frozen | `Incognita.Statements.P013.refined_upper_bound` | (i) and (ii), with thm:refined |
+| thm:fast | frozen | `Incognita.Statements.P013.fast_optimal_arm` | the last claim, on the optimal arm |
 | cor:exact | frozen | (next pull request) | |
 | prop:gain | frozen | `Incognita.Statements.P013.gain_criterion` | (a); proof: `Incognita.P013.gain_criterion` |
 | prop:gain | frozen | `Incognita.Statements.P013.gain_many_samples` | (b); proof: `Incognita.P013.gain_many_samples` |
@@ -41,7 +42,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:grid-barrier | frozen | (next pull request) | |
 | thm:main | frozen | `Incognita.Statements.P013.grid_constant_limit` | (iii) only; proof: `Incognita.P013.grid_constant_limit` |
 | thm:main | proved | `Incognita.P013.grid_constant_limit` | (iii) only; in `Incognita/P013/GridLimit.lean`, as in the paper |
-| thm:main | frozen | (next pull request) | (i) and (ii), on the learner: still to freeze |
+| thm:main | frozen | `Incognita.Statements.P013.grid_upper_bound` | (i) and (ii) |
 | cor:optimal | frozen | (next pull request) | |
 | prop:fixed-grid | frozen | (next pull request) | |
 | prop:rate | frozen | `Incognita.Statements.P013.grid_rate` | proof: `Incognita.P013.grid_rate` |
@@ -56,16 +57,17 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:types-source | proved | `Incognita.P013.types_source` | in `Incognita/P013/TypesDeviation.lean`, as in the paper. The contribution of one type far from `p'` is `exp_mul_vecKL_mix_mul_le`; Pinsker's inequality with the constant `2 TV²` is `ofReal_two_mul_sq_le_vecKL` |
 | lem:types-dev | frozen | `Incognita.Statements.P013.types_dev` | decision 15; proof: `Incognita.P013.types_dev` |
 | lem:types-dev | proved | `Incognita.P013.types_dev` | in `Incognita/P013/TypesDeviation.lean`, as in the paper; the bound for one type is `add_le_mul_vecKL_of_lt_mul_iInf`. Hypotheses not used: `ϱ ≤ 1`, `u ≥ 0` |
-| lem:opt-sched | frozen | (next pull request) | |
-| lem:opt-fast | frozen | (next pull request) | |
+| lem:opt-sched | frozen | `Incognita.Statements.P013.optimal_arm_schedule` | `𝒜_T`: `lowIndexCount`; decision 16 |
+| lem:opt-fast | frozen | `Incognita.Statements.P013.optimal_arm_bonus` | `𝒜_T`: `lowIndexCount`; decision 16 |
 | lem:w1-emp | frozen | `Incognita.Statements.P013.w1_empirical` | (a) and (b); decision 15; proof: `Incognita.P013.w1_empirical` |
 | lem:w1-emp | proved | `Incognita.P013.w1_empirical` | in `Incognita/P013/WassersteinEmpirical.lean`. Steps 1 and 2 of (b) are one finite computation, `unitIpm_unitW1Class_le_of_forall_Iic`, without the integral of the distribution functions: a `1`-Lipschitz function is within `1/(2k)` of a step function with jumps of at most `1/k` at the interior points of the grid, so `W₁ ≤ Δ + 1/k` with `k - 1` levels instead of `k + 1`. Step 3 as in the paper. Hypothesis not used: `ϱ ≤ 1` |
 | lem:lsc-unit | frozen | `Incognita.Statements.P013.programme_lsc` | `Ψ_x` is `unitProgramme` (decision 5); proof: `Incognita.P013.programme_lsc` |
 | lem:lsc-unit | proved | `Incognita.P013.programme_lsc` | in `Incognita/P013/ProgrammeLSC.lean`. The objective with the value `∞` off the constraint set is lower semicontinuous and the infimum is over a compact set; LMLExplore's Berge theorem replaces the extraction of a subsequence. `lowerSemicontinuousOn_unitProgramme` is the first claim; `exists_forall_unitIpm_unitW1Class_le_mem`: small `W₁` balls are inside weak neighbourhoods (Tau Ceti's comparison of `W₁` with the Lévy–Prokhorov distance) |
 | lem:D-cont | frozen | `Incognita.Statements.P013.constant_continuous` | proof: `Incognita.P013.constant_continuous` |
 | lem:D-cont | proved | `Incognita.P013.constant_continuous` | in `Incognita/P013/ConstantContinuity.lean`. Step 1 (`continuousOn_unitProgramme`): lower semicontinuity from lem:lsc-unit, upper semicontinuity pair by pair, instead of concavity; at `c = 0`, a pair with an infinite source divergence is replaced by a mixture (`exists_mix_klDiv_lt`). Step 2 as in the paper |
-| lem:sub-sched | frozen | (next pull request) | |
-| lem:reduction | frozen | (next pull request) | |
+| lem:sub-sched | frozen | `Incognita.Statements.P013.suboptimal_arm_count` | (a); `𝓑_T`: `highPullCount`, `𝓑⁰_T`: `gridSubCount`; decision 16 |
+| lem:sub-sched | frozen | `Incognita.Statements.P013.suboptimal_arm_constant` | (b) |
+| lem:reduction | frozen | `Incognita.Statements.P013.reduction` | (a), (b), (c); decision 8 |
 | lem:J-order | frozen | `Incognita.Statements.P013.programme_order` | proof: `Incognita.P013.programme_order` |
 | lem:J-order | proved | `Incognita.P013.programme_order` | in `Incognita/P013/GridLimit.lean`. Hypotheses not used: `l > 0`, `m(P) < μ ≤ 1`, `x, c ≥ 0` |
 | lem:lsc-d | frozen | `Incognita.Statements.P013.distance_lsc` | proof: `Incognita.P013.distance_lsc` |
@@ -129,8 +131,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
    values in any measurable space. This loses nothing: the statements bear on the game at each
    horizon `T` separately, the sizes `N'(T)` take countably many values, and so their conditional law
    given the source stacks is realised by a measurable function of the stacks and of one uniform
-   variable, with the same law of the game (a modelling remark, not formalised). If decision 8 adds
-   the uniforms `W'_{k,i}` to the source space, the sizes must still not depend on them.
+   variable, with the same law of the game (a modelling remark, not formalised). The
+   uniforms `W'_{k,i}` are not in the source space (decision 8), so the sizes do not depend on them.
 7. **`𝒦_inf`.** The paper's `𝒦_inf(P, μ)` (constraint `m(Q) ≥ μ`) is LMLExplore's
    `Identification.kInfUpper ProbabilityMeasure.toMeasure unitIntervalLaws
    (fun Q ↦ (Q : Measure ℝ)[id]) P μ`, with `P : ProbabilityMeasure ℝ`, already used in
@@ -144,12 +146,22 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
    the remark after def:constant (`J_a(x, 0) = x 𝒦_inf(ν_a, μ⋆)`, proved for `x > 0`:
    `unitProgramme_zero_right`). In lem:lsc-unit the constraint
    `≥` matters: `dInf` is not lower semicontinuous at `(δ_1, 1)`.
-8. **Online randomisation (open, next pull request).** `Rounded-Transfer` rounds the `s`-th
-   observation of arm `k` with its own uniform `W_{k,s}` and, with a grid schedule, rounds all
-   past observations again with the same `W_{k,s}` at every round. The learners of [INC-P003] are
-   kernels from the history; the variables `W_{k,s}`, `W'_{k,i}` must be part of the model (as a
-   stack of uniforms drawn with the source data, or as an extension of the reward space to
-   `ℝ × [0,1]`). This is decided with the learner, before its statements are frozen.
+8. **Online randomisation.** The rounding variables `(W', W)` are a *seed* `w : RoundingSeed α` of
+   law `seedMeasure α`, drawn once, independently of the source phase, the rewards and the ties, and
+   read again at every round: `w.1 k i` rounds the `i`-th source value of the arm `k`, `w.2 k s` the
+   reward of the pull of `k` that follows `s` earlier pulls of `k`. For a fixed seed the learner is a
+   transfer learner of [INC-P003], `seededTransfer 𝓕 L M δ w`, for any sequence of grids `M` and rate
+   `δ` (one definition for def:algo, def:schedule, def:fast-schedule and prop:grid-barrier). The
+   learner of the paper is the mixture over the seed. A transfer learner of [INC-P003] has no hidden
+   variable, and `Cons(N')` and prop:lower are about these learners. By Kuhn's theorem
+   (`exists_transferAlgorithm_mixture`, from `Learning.exists_algorithm_lintegral_hist_eq`), one of
+   them has, given the source data, the law of the online history of the mixture, for every bandit
+   and horizon: this is `roundedTransfer 𝓕 L M δ`, with `lintegral_gameMeasure_roundedTransfer`. It
+   is given by a choice, which is immaterial: every statement about it depends only on its law of the
+   game. The statements on numbers of pulls are about `roundedTransfer`; an event on the indices also
+   reads the seed, and its probability is the integral over `w` of its probability in the game of
+   `seededTransfer 𝓕 L M δ w`. The variables `V_t` of the ties are in the kernels, as in [INC-P002].
+   Rejected: rewards in `ℝ × [0, 1]`, which would change the class of learners and the lower bound.
 9. **Relations with existing notions** (`Incognita/TransferBandits/UnitRelations.lean`). On laws of
    `[0, 1]`: `TV` is half of Mathlib's `tvDist` (`unitIpm_unitTvClass_eq_tvDist_div_two`) and `W₁` is
    Tau Ceti's `wassersteinEDist 1` (`unitIpm_unitW1Class_eq_toReal_wassersteinEDist`). On laws
@@ -208,6 +220,11 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
     (lem:w1-emp) it is the measure `n⁻¹ ∑ δ_{x_i}`, as in
     `Incognita.Statements.P004.kinf_empirical_dual`. The draws are random variables on an arbitrary
     probability space, not the stacks of the game, so the lemmas apply to any arm, target or source.
+16. **Counts and `o(log T)`.** `𝒜_T`, `𝓑_T` and `𝓑⁰_T` are the definitions `lowIndexCount`,
+    `highPullCount` and `gridSubCount`: the first two occur in several statements. A sum of
+    probabilities over the rounds is the expectation of the count. An `o(log T)`, or a `limsup` of a
+    difference, is written "for every `κ > 0`, eventually, up to `κ log T`", with all terms in
+    `[0, ∞]`.
 
 ## Back-translations
 
@@ -541,8 +558,113 @@ From the Lean alone: let `P̂, P̂'` be laws, `A' ⊆ [0, 1]` measurable with `P
 
 Difference with the paper's node: as for lem:empty, `n` and `n'` are integers.
 
+### `Incognita.Statements.P013.refined_upper_bound` (thm:refined (i), (ii); thm:fast (i), (ii))
+
+Setting, for this statement and the next ones. The arms are a finite set of at least two elements,
+`d` is one of the four distances, `L_k > 0`, `ν` and `ν'` are instances with laws on `[0, 1]`, and `i`
+is an arm of maximal mean `μ⋆` with `d(ν_i, ν'_i) < L_i`; nothing is asked of the other arms. "Random
+sizes" is a measurable function of the source stacks and of the source randomisation. "The rounded
+learner with `(M, δ)`" draws independent uniform variables, one per source value and one per possible
+reward, and pulls each arm once; then, after `t` rounds, it rounds all its data to `S_{M_t}` with
+these variables and pulls an arm drawn uniformly among those of maximal index of
+KL-UCB-`d`-Transfer at the rate `δ_t`.
+
+From the Lean alone: let `(M, δ)` be either a grid schedule with the rate
+`δ_t = log(t ∨ 3) + log log(t ∨ 3)`, or a fast grid schedule for a function `ψ`, with the rate
+`δ_t + (M_t + 1) ψ(M_t)`. Let `N'(T)` be random sizes for each `T`, and `a` an arm with `μ_a < μ⋆`.
+For the rounded learner with `(M, δ)`: the `limsup` of `E N_a(T) / log T` is at most
+`1/𝒦_inf(ν_a, μ⋆)`; for every `ε > 0`, for `T` large,
+`E N_a(T) / log T ≤ E[D_a(N'_a(T) / log T)] + ε`; and if `N'_a(T) / log T` tends to `c ≥ 0` in
+probability, the `limsup` is at most `D_a(c)`.
+
+Difference with the paper's nodes: the two theorems are one statement, by cases on the learner. The
+`limsup` in (ii) is unfolded (decision 16). Otherwise none in content.
+
+### `Incognita.Statements.P013.fast_optimal_arm` (thm:fast, last claim)
+
+From the Lean alone: let `ψ` be nonnegative and nondecreasing on the integers `m ≥ 1`, with limit
+`∞`, `ε ∈ (0, 1]` and `g > 0`. There is a real `C` such that, for every setting with
+`L_i - d(ν_i, ν'_i) = g`, every fast grid schedule `M` for `ψ`, every `T ≥ 3` and all random sizes,
+the expected number of rounds `t`, `K ≤ t < T`, at which the index of `i` is below `μ⋆ - ε` is at
+most `C (1 + log log T)`, for the rounded learner with the rate `δ_t + (M_t + 1) ψ(M_t)`.
+
+Difference with the paper's node: the sum of probabilities is the expectation of the count.
+
+### `Incognita.Statements.P013.optimal_arm_schedule` (lem:opt-sched)
+
+From the Lean alone: let `M` be a grid schedule, `a` an arm with `μ_a < μ⋆`, `0 < ε ≤ 1` with
+`ε < μ⋆ - μ_a`, `η = min(1, L_i - d(ν_i, ν'_i))`, `θ = min(ε, η/2)`,
+`C₁(m) = (1 - e^{-η³/4})^{-(m+1)}` and `C₂(m) = (1 - e^{-2θ³})^{-(m+1)} - 1`. For the rounded learner
+with the rate `δ_t` and random sizes `N'(T)`, the expected number `E 𝒜_T` of rounds `K ≤ t < T` with
+the index of `i` below `μ⋆ - ε` is at most `M_T C₁(M_T) + C₁(M_T) C₂(M_T) (1 + log log T)` for every
+`T ≥ 3`, and `E 𝒜_T / log T → 0`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P013.optimal_arm_bonus` (lem:opt-fast)
+
+From the Lean alone: let `ψ` be as in `fast_optimal_arm`, `M` any nondecreasing sequence of integers
+`≥ 1`, `ε ∈ (0, 1]`, `η`, `θ` as above, `A = log(1/((1 - e^{-η³/4})(1 - e^{-2θ³})))` and `C` the
+supremum over `m ≥ 1` of `exp((m + 1)(A - ψ(m)))`. Then `C < ∞`. For the rounded learner with the
+rate `δ_t + (M_t + 1) ψ(M_t)`: for every `t ≥ K` and all random sizes, in the game of `t` rounds, the
+index of `i` after these rounds is below `μ⋆ - ε` with probability at most `C e^{-δ_t}`; for every
+`T ≥ 3` and all random sizes, `E 𝒜_T ≤ C (1 + log log T)`.
+
+Difference with the paper's node: the probability at round `t` is computed at the horizon `t`; the
+law of the first `t` rounds does not depend on the horizon.
+
+### `Incognita.Statements.P013.suboptimal_arm_count` (lem:sub-sched (a))
+
+From the Lean alone: let `(M, δ)` be as in `refined_upper_bound`, `a` an arm with `μ_a < μ⋆`,
+`0 < ε ≤ 1` with `ε < μ⋆ - μ_a`, and `𝒦_ε = 𝒦_inf(ν_a, μ⋆ - ε)`. For every `T` and all values of the
+rounding variables and of the source data, almost surely in the stack model of the online phase, the
+number of rounds `K ≤ t < T` at which `a` is pulled with an index at least `μ⋆ - ε` is at most
+`𝓑⁰_T`, the number of `s ∈ [1, T]` for which some `m ≥ M_s` has `s 𝒦_inf(r, μ⋆ - ε) ≤ δ_T`, where
+`r` is the empirical law of the first `s` values of the stack of `a` rounded to `S_m`. Moreover
+`0 < 𝒦_ε < ∞`, and for every `ξ > 0` with `ξ < 𝒦_ε` there are `ϱ ∈ (0, 1]` and `T₁` such that
+`E 𝓑⁰_T ≤ δ_T/(𝒦_ε - ξ) + 128/ϱ³` for `T ≥ T₁`.
+
+Difference with the paper's node: the first inequality holds almost surely and for all fixed source
+data, as in `Incognita.Statements.P002.sub_reduction`. The second one has no source sizes because
+`𝓑⁰_T` does not read them.
+
+### `Incognita.Statements.P013.suboptimal_arm_constant` (lem:sub-sched (b))
+
+From the Lean alone: let `(M, δ)` be as in `refined_upper_bound`, `μ_a < μ⋆ < 1` and `γ > 0`. There
+is `ε₀`, `0 < ε₀ < min(1, μ⋆ - μ_a)`, such that for `0 < ε < ε₀`, all random sizes `N'(T)` and every
+`κ > 0`, for `T` large, the expected number of rounds `K ≤ t < T` at which `a` is pulled with an
+index at least `μ⋆ - ε` is at most `E[D_a(N'_a(T) / log T)] log T + (2γ + κ) log T`.
+
+Difference with the paper's node: `o(log T)` is unfolded (decision 16).
+
+### `Incognita.Statements.P013.grid_upper_bound` (thm:main (i), (ii))
+
+From the Lean alone: let `M ≥ 1`, `N'(T)` deterministic sizes and `μ_a < μ⋆`. For the rounded learner
+on the fixed grid `S_M` with the rate `δ_t`, the `limsup` of `E N_a(T) / log T` is at most `1/𝒦_M`,
+with `𝒦_M > 0`; and if `N'_a(T) / log T → c ≥ 0`, it is at most `D_M(c)`.
+
+Difference with the paper's node: none. Item (iii) is `grid_constant_limit`.
+
+### `Incognita.Statements.P013.reduction` (lem:reduction)
+
+From the Lean alone: let `M ≥ 1`, `ν, ν'` instances with laws on `[0, 1]`, and `ν_r`, `ν'_r` the
+instances of their rounded laws. Under the product of the laws of the rounding variables, of the
+source space of `ν'` and of the target stacks of `ν`, the source randomisation, the rounded source
+stacks and the rounded target stacks have the joint law of the source space of `ν'_r` and of
+independent target stacks of `ν_r`. For two laws carried by `S_M`, `d_𝓕` is the metric of the
+restrictions to `S_M` of the test functions. For all deterministic sizes and every `T`, the first `T`
+arms have the same law for the rounded learner on `S_M` against `(ν, ν')` and for
+KL-UCB-`d`-Transfer on `S_M` against `(ν_r, ν'_r)`.
+
+Difference with the paper's node: the `V_t` of (a) are in the kernels of the learners (decision 8).
+No condition on the number of arms or on the drift.
+
 ## Open problems
 
-None: no node read so far is ambiguous or seems false. One modelling choice remains open, decision 8
-(the uniforms of the online rounding); it is settled with the learner, before its statements are
-frozen. The nodes still marked "(next pull request)" are the learners and the results about them.
+None: no node read so far is ambiguous or seems false, and no modelling choice is open for the nodes
+stated. The nodes still marked "(next pull request)" are def:naive, cor:exact, cor:optimal,
+prop:naive, prop:grid-barrier and prop:fixed-grid. The learner of cor:exact, cor:optimal,
+prop:grid-barrier and prop:fixed-grid is `roundedTransfer` (decision 8). For def:naive, the index is
+a supremum over pairs of laws on `[0, 1]` of a function of real data, so the measurability of the
+kernels of the learner has to be proved; the route is that, for given counts, the index is upper
+semicontinuous in the data (lem:lsc-d, the lower semicontinuity of `KL`, and compactness).

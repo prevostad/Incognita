@@ -610,11 +610,13 @@ public import Incognita.TransferBandits.LawTransferRun
 public import Incognita.TransferBandits.LawTransferSource
 public import Incognita.TransferBandits.LawTransferSubKL
 public import Incognita.TransferBandits.LawTransferUpper
+public import Incognita.TransferBandits.LearnerMixture
 public import Incognita.TransferBandits.Means
 public import Incognita.TransferBandits.OnlineKL
 public import Incognita.TransferBandits.PriorGame
 public import Incognita.TransferBandits.Relations
 public import Incognita.TransferBandits.RelationsP010
+public import Incognita.TransferBandits.RoundedTransfer
 public import Incognita.TransferBandits.Setting
 public import Incognita.TransferBandits.SizeRules
 public import Incognita.TransferBandits.SourceClasses

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.RoundingSeed"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:model"
+meaning = "The rounding seeds w = (W', W): the uniform variables W'_{k,i} that round the source values, then the W_{k,s} that round the rewards."
+conventions = "Functions of the arm and of the index, from 0, with values in the unit interval."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:model]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P013.fast_optimal_arm_satisfiable", "Incognita.P013.optimal_arm_schedule_satisfiable", "Incognita.P013.optimal_arm_bonus_satisfiable", "Incognita.P013.suboptimal_arm_count_satisfiable", "Incognita.P013.suboptimal_arm_constant_satisfiable", "Incognita.P013.reduction_satisfiable"]

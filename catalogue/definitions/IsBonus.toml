@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsBonus"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:fast-schedule"
+meaning = "The functions psi of the exploration bonus: nonnegative and nondecreasing on the integers m >= 1, with psi(m) -> infinity."
+conventions = "psi : N -> R; the value psi 0 plays no role."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:fast-schedule]"
+
+[checks]
+witness = ["Incognita.TransferBandits.isBonus_natCast"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P013.refined_upper_bound_satisfiable", "Incognita.P013.fast_optimal_arm_satisfiable", "Incognita.P013.optimal_arm_bonus_satisfiable", "Incognita.P013.suboptimal_arm_count_satisfiable", "Incognita.P013.suboptimal_arm_constant_satisfiable"]

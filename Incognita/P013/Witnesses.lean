@@ -8,6 +8,7 @@ module
 public import Incognita.P002.Witnesses
 public import Incognita.P008.Classes
 public import Incognita.P013.DistanceLSC
+public import Incognita.TransferBandits.RoundedTransfer
 public import Incognita.TransferBandits.UnitRelations
 public import Incognita.TransferBandits.UnitTvDual
 
@@ -486,5 +487,140 @@ lemma w1_empirical_satisfiable :
   refine ⟨fun _ ↦ 0, fun _ ↦ 0, 1, 1, Ω, mΩ, μ, ⟨P, h2⟩, X, 1, by simp, by simp, le_rfl, le_rfl,
     h1, ?_, h4, h5, h6, by simp⟩
   exact mem_unitIntervalLaws_of_compl_eq_zero P002.S01_subset h3
+
+/-! ### The rounded learners
+
+The instance is `nu3` of [INC-P002] (`δ_{1/2}` on arm `true`, `δ_0` on arm `false`) for both games,
+with the mean gap and `L ≡ 1`: `i⋆ = true`, `a = false`, `μ⋆ = 1/2 < 1` and `μ⋆ - μ_a = 1/2`. The
+grid schedule is `⌈(log log (t ∨ 3))^{1/2}⌉`; it is a fast grid schedule for `ψ(m) = m`. -/
+
+lemma nu3_mem_unitBandits : P002.nu3 ∈ unitBandits Bool := by
+  refine ⟨P002.nu3_mem.1, fun b ↦ ?_⟩
+  rw [Kernel.deterministic_apply]
+  exact (ae_dirac_iff measurableSet_Icc).2 (P002.S3_subset _ (Subtype.property _))
+
+/-- The setting of thm:refined, shared by the statements on the rounded learners. -/
+lemma rounded_setting : 2 ≤ Fintype.card Bool ∧ unitMeanClass ∈ unitDistanceClasses ∧
+    (∀ k, 0 < (fun _ : Bool ↦ (1 : ℝ)) k) ∧ P002.nu3 ∈ unitBandits Bool ∧
+    (P002.nu3 true)[id] = bestMean P002.nu3 ∧
+    unitIpm unitMeanClass (P002.nu3 true) (P002.nu3 true) < (fun _ : Bool ↦ (1 : ℝ)) true ∧
+    (P002.nu3 false)[id] < bestMean P002.nu3 :=
+  ⟨P002.card_bool, unitMeanClass_mem, fun _ ↦ one_pos, nu3_mem_unitBandits,
+    P002.true_optimal_mean3, by rw [unitIpm_self]; exact one_pos, P002.false_suboptimal3⟩
+
+lemma quarter_admissible : (1 / 4 : ℝ) ∈ Set.Ioc (0 : ℝ) 1 ∧
+    (1 / 4 : ℝ) < bestMean P002.nu3 - (P002.nu3 false)[id] := by
+  rw [P002.mean_nu3, P002.bestMean_nu3]
+  constructor <;> norm_num
+
+/-- Hypotheses of `refined_upper_bound` (thm:refined and thm:fast, (i) and (ii)), for each of the
+two learners `δ`, with the sizes `N' = 0` (`c = 0`). -/
+lemma refined_upper_bound_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (i a : Bool) (M : ℕ → ℕ) (ψ : ℕ → ℝ)
+      (N' : ℕ → SourceSpace Bool → Bool → ℕ) (P : ProbabilityMeasure ℝ),
+      2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧ ν ∈ unitBandits Bool ∧
+      ν' ∈ unitBandits Bool ∧ (ν i)[id] = bestMean ν ∧ unitIpm 𝓕 (ν i) (ν' i) < L i ∧
+      IsRoundedSchedule M explorationRate ∧ IsRoundedSchedule M (bonusRate ψ M) ∧
+      (∀ T, Measurable (N' T)) ∧ (ν a)[id] < bestMean ν ∧ (P : Measure ℝ) = ν a ∧
+      TendstoInMeasure (sourceMeasure ν') (fun (T : ℕ) ω ↦ (N' T ω a : ℝ) / Real.log T) atTop
+        (fun _ ↦ 0) := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := rounded_setting
+  have := h4.1
+  have hM := isGridSchedule_sqrt_log_log.isRoundedSchedule
+  exact ⟨unitMeanClass, _, P002.nu3, P002.nu3, true, false, _, _, fun _ _ _ ↦ 0,
+    ⟨P002.nu3 false, inferInstance⟩, h1, h2, h3, h4, h4, h5, h6, hM.1, hM.2,
+    fun _ ↦ measurable_const, h7, rfl, fun ε hε ↦ by simp [hε.not_ge]⟩
+
+/-- Hypotheses of `fast_optimal_arm` (thm:fast, last claim): `ε = 1/4` and the margin `g = 1`. -/
+lemma fast_optimal_arm_satisfiable :
+    ∃ (ψ : ℕ → ℝ) (ε g : ℝ) (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (i : Bool)
+      (M : ℕ → ℕ) (N : SourceSpace Bool → Bool → ℕ), IsBonus ψ ∧ ε ∈ Set.Ioc (0 : ℝ) 1 ∧ 0 < g ∧
+      2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧ ν ∈ unitBandits Bool ∧
+      ν' ∈ unitBandits Bool ∧ (ν i)[id] = bestMean ν ∧ L i - unitIpm 𝓕 (ν i) (ν' i) = g ∧
+      IsFastGridSchedule ψ M ∧ Measurable N := by
+  obtain ⟨h1, h2, h3, h4, h5, -, -⟩ := rounded_setting
+  exact ⟨_, 1 / 4, 1, unitMeanClass, _, P002.nu3, P002.nu3, true, _, fun _ _ ↦ 0, isBonus_natCast,
+    quarter_admissible.1, one_pos, h1, h2, h3, h4, h4, h5, by rw [unitIpm_self, sub_zero],
+    isGridSchedule_sqrt_log_log.isFastGridSchedule, measurable_const⟩
+
+/-- Hypotheses of `optimal_arm_schedule` (lem:opt-sched): `ε = 1/4`, `N' = 0` (`η`, `θ`, `C₁` and
+`C₂` are given by their formulas). -/
+lemma optimal_arm_schedule_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (i a : Bool) (M : ℕ → ℕ)
+      (N' : ℕ → SourceSpace Bool → Bool → ℕ) (ε : ℝ),
+      2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧ ν ∈ unitBandits Bool ∧
+      ν' ∈ unitBandits Bool ∧ (ν i)[id] = bestMean ν ∧ unitIpm 𝓕 (ν i) (ν' i) < L i ∧
+      IsGridSchedule M ∧ (∀ T, Measurable (N' T)) ∧ (ν a)[id] < bestMean ν ∧
+      ε ∈ Set.Ioc (0 : ℝ) 1 ∧ ε < bestMean ν - (ν a)[id] := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := rounded_setting
+  exact ⟨unitMeanClass, _, P002.nu3, P002.nu3, true, false, _, fun _ _ _ ↦ 0, 1 / 4, h1, h2, h3, h4,
+    h4, h5, h6, isGridSchedule_sqrt_log_log, fun _ ↦ measurable_const, h7, quarter_admissible⟩
+
+/-- Hypotheses of `optimal_arm_bonus` (lem:opt-fast): `ψ(m) = m`, `ε = 1/4` (`η`, `θ`, `A` and `C⋆`
+are given by their formulas). -/
+lemma optimal_arm_bonus_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (i : Bool) (ψ : ℕ → ℝ) (M : ℕ → ℕ)
+      (ε : ℝ), 2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧
+      ν ∈ unitBandits Bool ∧ ν' ∈ unitBandits Bool ∧ (ν i)[id] = bestMean ν ∧
+      unitIpm 𝓕 (ν i) (ν' i) < L i ∧ IsBonus ψ ∧ MonotoneOn M (Set.Ici 1) ∧
+      (∀ t, 1 ≤ t → 1 ≤ M t) ∧ ε ∈ Set.Ioc (0 : ℝ) 1 := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, -⟩ := rounded_setting
+  exact ⟨unitMeanClass, _, P002.nu3, P002.nu3, true, _, _, 1 / 4, h1, h2, h3, h4, h4, h5, h6,
+    isBonus_natCast, isGridSchedule_sqrt_log_log.monotoneOn, isGridSchedule_sqrt_log_log.one_le,
+    quarter_admissible.1⟩
+
+/-- Hypotheses of `suboptimal_arm_count` (lem:sub-sched (a)): `ε = 1/4`, any seed `w` and source
+data `s` (`K_ε` is given by its formula). -/
+lemma suboptimal_arm_count_satisfiable (w : RoundingSeed Bool) (s : Source Bool) :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (i a : Bool) (M : ℕ → ℕ) (δ : ℕ → ℝ)
+      (ε : ℝ) (P : ProbabilityMeasure ℝ) (alg : Learning.Algorithm Unit Bool ℝ),
+      2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧ ν ∈ unitBandits Bool ∧
+      ν' ∈ unitBandits Bool ∧ (ν i)[id] = bestMean ν ∧ unitIpm 𝓕 (ν i) (ν' i) < L i ∧
+      IsRoundedSchedule M δ ∧ (ν a)[id] < bestMean ν ∧ ε ∈ Set.Ioc (0 : ℝ) 1 ∧
+      ε < bestMean ν - (ν a)[id] ∧ (P : Measure ℝ) = ν a ∧ ∀ n (x : Fin n → Bool × ℝ),
+        alg.policy n (pairsHist x, ()) = (seededTransfer 𝓕 L M δ w).policy n (s, x) := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := rounded_setting
+  have := h4.1
+  have hM := isGridSchedule_sqrt_log_log.isRoundedSchedule.1
+  obtain ⟨alg, halg⟩ := exists_algorithm_section (seededTransfer unitMeanClass (fun _ ↦ 1)
+    (fun t ↦ ⌈√(Real.log (Real.log (max (t : ℝ) 3)))⌉₊) explorationRate w) s
+  exact ⟨unitMeanClass, _, P002.nu3, P002.nu3, true, false, _, _, 1 / 4,
+    ⟨P002.nu3 false, inferInstance⟩, alg, h1, h2, h3, h4, h4, h5, h6, hM, h7, quarter_admissible.1,
+    quarter_admissible.2, rfl, halg⟩
+
+/-- Hypotheses of `suboptimal_arm_constant` (lem:sub-sched (b)): `μ⋆ = 1/2 < 1`, `γ = 1`. -/
+lemma suboptimal_arm_constant_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (i a : Bool) (M : ℕ → ℕ) (δ : ℕ → ℝ)
+      (γ : ℝ), 2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧
+      ν ∈ unitBandits Bool ∧ ν' ∈ unitBandits Bool ∧ (ν i)[id] = bestMean ν ∧
+      unitIpm 𝓕 (ν i) (ν' i) < L i ∧ IsRoundedSchedule M δ ∧ (ν a)[id] < bestMean ν ∧
+      bestMean ν < 1 ∧ 0 < γ := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := rounded_setting
+  exact ⟨unitMeanClass, _, P002.nu3, P002.nu3, true, false, _, _, 1, h1, h2, h3, h4, h4, h5, h6,
+    isGridSchedule_sqrt_log_log.isRoundedSchedule.2, h7, by rw [P002.bestMean_nu3]; norm_num,
+    one_pos⟩
+
+/-- Hypotheses of `grid_upper_bound` (thm:main (i) and (ii)): `M = 1`, `N' = 0` (`c = 0`). -/
+lemma grid_upper_bound_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (i a : Bool) (M : ℕ)
+      (N' : ℕ → Bool → ℕ), 2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧
+      ν ∈ unitBandits Bool ∧ ν' ∈ unitBandits Bool ∧ (ν i)[id] = bestMean ν ∧
+      unitIpm 𝓕 (ν i) (ν' i) < L i ∧ 1 ≤ M ∧ (ν a)[id] < bestMean ν ∧
+      Tendsto (fun T : ℕ ↦ (N' T a : ℝ) / Real.log T) atTop (𝓝 0) := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := rounded_setting
+  exact ⟨unitMeanClass, _, P002.nu3, P002.nu3, true, false, 1, fun _ _ ↦ 0, h1, h2, h3, h4, h4, h5,
+    h6, le_rfl, h7, P002.tendsto_zero_div_log⟩
+
+/-- Hypotheses of `reduction` (lem:reduction): `M = 1`; the rounded instance is a kernel since the
+arms are finite. -/
+lemma reduction_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (ν ν' νr νr' : Kernel Bool ℝ) (M : ℕ), 𝓕 ∈ unitDistanceClasses ∧
+      ν ∈ unitBandits Bool ∧ ν' ∈ unitBandits Bool ∧ 1 ≤ M ∧ (∀ k, νr k = roundLaw M (ν k)) ∧
+      (∀ k, νr' k = roundLaw M (ν' k)) := by
+  obtain ⟨-, h2, -, h4, -, -, -⟩ := rounded_setting
+  exact ⟨unitMeanClass, P002.nu3, P002.nu3,
+    ⟨fun k ↦ roundLaw 1 (P002.nu3 k), measurable_of_finite _⟩,
+    ⟨fun k ↦ roundLaw 1 (P002.nu3 k), measurable_of_finite _⟩, 1, h2, h4, h4, le_rfl, fun _ ↦ rfl,
+    fun _ ↦ rfl⟩
 
 end Incognita.P013

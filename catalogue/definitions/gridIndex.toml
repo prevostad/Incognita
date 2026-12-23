@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.gridIndex"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:schedule"
+meaning = "The index U_k(t) of the rounded learner: the index (eq:index) on S_{M_t}, for the restrictions of the test functions and the rate delta_t, computed from all the source data and the history of t rounds, rounded to S_{M_t} with the seed."
+conventions = "Values in EReal (sup of the empty set = bottom); a general rate delta : N -> R, which covers delta_t, delta_t + omega(M_t) and the rates of prop:grid-barrier."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:schedule]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.statIndex_eq_rateIndex", "Incognita.TransferBandits.seededTransfer_policy_const"]
+exclusion = []
+non_vacuity = ["Incognita.P013.fast_optimal_arm_satisfiable", "Incognita.P013.optimal_arm_schedule_satisfiable", "Incognita.P013.optimal_arm_bonus_satisfiable", "Incognita.P013.suboptimal_arm_count_satisfiable", "Incognita.P013.suboptimal_arm_constant_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.highPullCount"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "sec:proof-refined"
+meaning = "The count B_T = sum_{t=K}^{T-1} 1(A_{t+1} = a, U_a(t) >= m), with m = mu* - epsilon in the paper."
+conventions = "Read on a seed and on a game of T rounds; the paper's A_{t+1} is the arm of the round t, from 0."
+source = "roadmap TransferBandits, direction C1; [INC-P013, sec:proof-refined]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P013.suboptimal_arm_count_satisfiable", "Incognita.P013.suboptimal_arm_constant_satisfiable"]
