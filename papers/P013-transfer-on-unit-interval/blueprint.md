@@ -42,18 +42,23 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:opt-fast | frozen | (next pull request) | |
 | lem:w1-emp | frozen | (next pull request) | |
 | lem:lsc-unit | frozen | `Incognita.Statements.P013.programme_lsc` | `Ψ_x` is `unitProgramme` (decision 5); proof: `Incognita.P013.programme_lsc` |
+| lem:lsc-unit | proved | `Incognita.P013.programme_lsc` | in `Incognita/P013/ProgrammeLSC.lean`. The objective with the value `∞` off the constraint set is lower semicontinuous and the infimum is over a compact set; LMLExplore's Berge theorem replaces the extraction of a subsequence. `lowerSemicontinuousOn_unitProgramme` is the first claim; `exists_forall_unitIpm_unitW1Class_le_mem`: small `W₁` balls are inside weak neighbourhoods (Tau Ceti's comparison of `W₁` with the Lévy–Prokhorov distance) |
 | lem:D-cont | frozen | `Incognita.Statements.P013.constant_continuous` | proof: `Incognita.P013.constant_continuous` |
 | lem:sub-sched | frozen | (next pull request) | |
 | lem:reduction | frozen | (next pull request) | |
 | lem:J-order | frozen | `Incognita.Statements.P013.programme_order` | proof: `Incognita.P013.programme_order` |
 | lem:lsc-d | frozen | `Incognita.Statements.P013.distance_lsc` | proof: `Incognita.P013.distance_lsc` |
+| lem:lsc-d | proved | `Incognita.P013.distance_lsc` | in `Incognita/P013/DistanceLSC.lean`, from `eventually_lt_unitIpm`, the same claim along any filter. Total variation: density of the bounded continuous functions in `L¹(P + Q)` instead of a Hahn set and Urysohn's lemma. Kolmogorov: for `s < u`, `P(Iio u) ≤ liminf P_n(Iio u)` and `limsup Q_n(Iic u) ≤ Q(Iic u)`, then `u ↓ s`; atoms need no separate treatment |
 | lem:J-limit | frozen | `Incognita.Statements.P013.programme_limit` | proof: `Incognita.P013.programme_limit` |
 | lem:D-limit | frozen | `Incognita.Statements.P013.programme_shape` | proof: `Incognita.P013.programme_shape` |
+| lem:D-limit | proved | `Incognita.P013.programme_shape` | in `Incognita/P013/ProgrammeShape.lean`. The strict increase and the crossing come from `unitProgramme_add_le`, `J_a(x₀, c) + (x - x₀) 𝒦_inf(ν_a, μ⋆) ≤ J_a(x, c)` for `0 ≤ x₀ ≤ x`, which holds pair by pair, instead of the chord bound; `𝒦_inf(ν_a, μ⋆) > 0` (`kInfUpper_unitIntervalLaws_pos`) by LMLExplore's `klBer` bound instead of Pinsker's inequality. Hypotheses not used: `𝓕 ∈ unitDistanceClasses`, `l > 0`, `P' ∈ unitIntervalLaws`, `c ≥ 0` |
 | lem:strict-loss | frozen | `Incognita.Statements.P013.grid_strict_loss` | proof: `Incognita.P013.grid_strict_loss` |
 | lem:unround | frozen | `Incognita.Statements.P013.unrounding` | proof: `Incognita.P013.unrounding` |
 | lem:growth | frozen | `Incognita.Statements.P013.programme_growth` | proof: `Incognita.P013.programme_growth` |
+| lem:growth | proved | `Incognita.P013.programme_growth` | in `Incognita/P013/ProgrammeShape.lean`: `unitProgramme_add_le` at points `x₀ ↓ D_a(c)` with `J_a(x₀, c) ≥ 1`, without the limit `y → ∞` of the paper. Hypotheses not used: `𝓕 ∈ unitDistanceClasses`, `l > 0`, `P' ∈ unitIntervalLaws`, `c ≥ 0` |
 | lem:perturb | frozen | (next pull request) | |
 | lem:projection | frozen | `Incognita.Statements.P013.projection` | proof: `Incognita.P013.projection` |
+| lem:projection | proved | `Incognita.P013.projection` | in `Incognita/P013/Projection.lean`. Existence and mean as in the paper. Uniqueness: two minimisers coincide on a set `A` with `P(A) = 1` (`Incognita.exists_restrict_eq_of_klDiv_add_klDiv_le`, the equality case of the convexity of `KL(P, ·)`); the map equal to the identity on `A` and to `1` off `A` fixes `P`, so by data processing it maps a minimiser to a minimiser, and as all minimisers have mean `μ`, both are carried by `{1}` off `A`. No Lebesgue decomposition, and no case on `P({1})` |
 | lem:tv-max-mean | frozen | (next pull request) | |
 | lem:empty | frozen | (next pull request) | |
 | lem:almost-empty | frozen | (next pull request) | |
