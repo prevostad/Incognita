@@ -29,11 +29,14 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:gain | proved | `Incognita.P013.gain_criterion` | (a); in `Incognita/P013/Gain.lean`. The strict gain and the limit of (b) come from one compactness argument, `exists_one_le_unitProgramme`: along nondecreasing weights, if every alternative pair costs more than `1` at some term, then the programme is at least `1` at one term. No minimising pair, no continuity of `J_a(·, c)` |
 | prop:gain | proved | `Incognita.P013.gain_many_samples` | (b); in `Incognita/P013/Gain.lean`: `exists_one_le_unitProgramme` at the weights `(x, n)`, instead of a subsequence and Pinsker's inequality. Hypothesis not used: `l > 0` |
 | prop:gain | proved | `Incognita.P013.gain_mean_comparison` | (c); in `Incognita/P013/Gain.lean`. Each distance is at least the mean gap (`abs_integral_id_sub_le_unitIpm`); for the Kolmogorov distance, by lem:rounding on the grid `{0, 1}` |
-| thm:tv-dual | frozen | `Incognita.Statements.P013.tv_dual_integrand` | (a); definitions `Incognita.TransferBandits.tvDualFeasible`, `tvDualIntegrand` (`Φ_{x,c}`) in `Incognita/TransferBandits/UnitTvDual.lean`; decision 13 |
+| thm:tv-dual | frozen | `Incognita.Statements.P013.tv_dual_integrand` | (a); proof: `Incognita.P013.tv_dual_integrand`; definitions `Incognita.TransferBandits.tvDualFeasible`, `tvDualIntegrand` (`Φ_{x,c}`) in `Incognita/TransferBandits/UnitTvDual.lean`; decision 13 |
 | thm:tv-dual | frozen | `Incognita.Statements.P013.tv_dual` | (b); definitions `Incognita.TransferBandits.tvDualPolytope` (`𝒟_{x,c}(μ)`), `tvDualObjective` (`G`), same file; decision 13 |
 | prop:splitting | frozen | `Incognita.Statements.P013.splitting_source_exponent` | (a); decision 14 |
-| prop:splitting | frozen | `Incognita.Statements.P013.splitting_criterion` | (b); decision 14 |
-| prop:splitting | frozen | `Incognita.Statements.P013.splitting_strict_coupling` | (c); decision 14 |
+| prop:splitting | frozen | `Incognita.Statements.P013.splitting_criterion` | (b); proof: `Incognita.P013.splitting_criterion`; decision 14 |
+| prop:splitting | frozen | `Incognita.Statements.P013.splitting_strict_coupling` | (c); proof: `Incognita.P013.splitting_strict_coupling`; decision 14 |
+| thm:tv-dual | proved | `Incognita.P013.tv_dual_integrand` | (a); in `Incognita/P013/TvDualIntegrand.lean`. One variable `r = A + η g` in `[A, A + η] ∩ [0, A + v]` (`tvDualIntegrand_eq`), and optimality in each regime by `log t ≤ t - 1` (`mul_log_add_mul_log_le`), instead of the sign of the derivative; no separate cases `η = 0` and `A + v = 0` |
+| prop:splitting | proved | `Incognita.P013.splitting_criterion` | (b); in `Incognita/P013/Splitting.lean`. The programme is attained (`exists_unitProgramme_eq`) and the projection is unique, as in the paper. Strictness: `J_a(x, c) > 1` implies `D_a(c) < x` (`unitDriftConstant_lt`), from the concavity inequality between `0` and `x` alone, without finiteness or continuity of the programme |
+| prop:splitting | proved | `Incognita.P013.splitting_strict_coupling` | (c); same file. `Λ_TV = 0` by lem:tv-max-mean and `D_a(c) < 1/𝒦_inf` by prop:gain (a), as in the paper; `D_a(c) > 0` by Step 1 (`eventually_unitProgramme_lt`, `unitDriftConstant_pos`). thm:tv-dual is not used |
 | prop:naive | frozen | (next pull request) | |
 | prop:grid-barrier | frozen | (next pull request) | |
 | thm:main | frozen | `Incognita.Statements.P013.grid_constant_limit` | (iii) only; proof: `Incognita.P013.grid_constant_limit` |
@@ -81,7 +84,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:perturb | proved | `Incognita.P013.strict_alternatives` | in `Incognita/P013/StrictAlternatives.lean`, as in the paper; the mixtures are described by `mix_dirac_one`, also used by `exists_repair` (prop:rate). Hypothesis not used: `KL(ν_a, Q) < ∞` |
 | lem:projection | frozen | `Incognita.Statements.P013.projection` | proof: `Incognita.P013.projection` |
 | lem:projection | proved | `Incognita.P013.projection` | in `Incognita/P013/Projection.lean`. Existence and mean as in the paper. Uniqueness: two minimisers coincide on a set `A` with `P(A) = 1` (`Incognita.exists_restrict_eq_of_klDiv_add_klDiv_le`, the equality case of the convexity of `KL(P, ·)`); the map equal to the identity on `A` and to `1` off `A` fixes `P`, so by data processing it maps a minimiser to a minimiser, and as all minimisers have mean `μ`, both are carried by `{1}` off `A`. No Lebesgue decomposition, and no case on `P({1})` |
-| lem:tv-max-mean | frozen | `Incognita.Statements.P013.tv_max_mean` | |
+| lem:tv-max-mean | frozen | `Incognita.Statements.P013.tv_max_mean` | proof: `Incognita.P013.tv_max_mean` |
+| lem:tv-max-mean | proved | `Incognita.P013.tv_max_mean` | in `Incognita/P013/TvMaxMean.lean`, as in the paper; the moved mass is given by its density `h : ℝ → [0, 1]` with respect to `Q'` (`exists_lowest_fraction`), and the level by Tau Ceti's `Measure.quantile` for `0 < L < 1` |
 | lem:empty | frozen | `Incognita.Statements.P013.empty_index` | proof: `Incognita.P013.empty_index` |
 | lem:empty | proved | `Incognita.P013.empty_index` | in `Incognita/P013/EmptyIndex.lean`, as in the paper (`exp_neg_le_measureReal`: an event of probability `1` for `P` has mass at least `e^{-d}` for the laws at divergence at most `d`). Hypotheses not used: the laws are on `[0, 1]`, `L ∈ (0, 1)` |
 | lem:almost-empty | frozen | `Incognita.Statements.P013.almost_empty_index` | proof: `Incognita.P013.almost_empty_index` |
