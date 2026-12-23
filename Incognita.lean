@@ -407,7 +407,11 @@ public import Incognita.P009.GaussianTails
 public import Incognita.P009.Ghosts
 public import Incognita.P009.GlrIndex
 public import Incognita.P009.GlrIndexProofs
+public import Incognita.P009.LowerBound
 public import Incognita.P009.LowerConstant
+public import Incognita.P009.LowerSegment
+public import Incognita.P009.LowerStages
+public import Incognita.P009.LowerThresholds
 public import Incognita.P009.Ma3NormalCost
 public import Incognita.P009.Ma3Tail
 public import Incognita.P009.Mills
