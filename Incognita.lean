@@ -75,6 +75,7 @@ public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.CommonMinor
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.StrictConvex
 public import Incognita.ForMathlib.MeasureTheory.Integral.ExpTail
 public import Incognita.ForMathlib.MeasureTheory.Integral.LintegralSq
+public import Incognita.ForMathlib.MeasureTheory.Measure.NullSections
 public import Incognita.ForMathlib.MeasureTheory.Measure.ProbabilityMeasureNhds
 public import Incognita.ForMathlib.MeasureTheory.Measure.WeakConvergence
 public import Incognita.ForMathlib.MeasureTheory.Measure.WithDensity
@@ -428,6 +429,8 @@ public import Incognita.P009.MixtureLower
 public import Incognita.P009.MixtureStopping
 public import Incognita.P009.NormalCost
 public import Incognita.P009.NormalRaised
+public import Incognita.P009.PriceLower
+public import Incognita.P009.PriceThresholds
 public import Incognita.P009.RaisedBoundary
 public import Incognita.P009.RaisedCrossing
 public import Incognita.P009.RaisedSum
@@ -436,6 +439,7 @@ public import Incognita.P009.RobbinsExcess
 public import Incognita.P009.RobbinsMixture
 public import Incognita.P009.RoundLevel
 public import Incognita.P009.ScEmpty
+public import Incognita.P009.ScLower
 public import Incognita.P009.TwoLevelCost
 public import Incognita.P009.TwoLevelCrossing
 public import Incognita.P009.Ucb2l

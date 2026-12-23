@@ -15,7 +15,8 @@ costs add up [INC-P009, proofs of Theorem `thm:lower`(ii), Steps 1 and 2, and (i
 
 * `sum_blocks_le`, `sum_blocks_prob_le`, `mul_prob_iUnion_blocks_le`: (`eq:1a-blocks`), pointwise
   and in expectation.
-* `exists_dyadic_blocks`: the blocks, and their number.
+* `exists_dyadic_blocks`: the blocks, and their number; `exists_blocks_event`: failures of
+  probability `K / t` at their ends cost at least `K log T / 8` rounds.
 * `not_class_bound_anytime`: the class bound is contradicted, for every family.
 
 The two parts have one proof here, that of (iii) (the localized mixture lemma on each block) for a
@@ -167,6 +168,45 @@ lemma exists_dyadic_blocks {T : ℕ} (hL : 96 ≤ Real.log T) :
   · rw [Nat.card_Ico, div_le_iff₀ (by positivity)]
     have h3 : (n : ℝ) ≤ 2 * ((n - (n + 2) / 2 : ℕ) : ℝ) + 2 := by exact_mod_cast (by omega)
     nlinarith
+
+/-- The failures at the ends of the dyadic blocks of `[√T, T]` add up [INC-P009, proofs of Theorems
+`thm:sc`(ii), Steps 7b and 7c, and `thm:price`(ii)]: if the arm `i₁` has at most `n₁ ≤ √T / 4` pulls
+at each round `t ∈ [√T, T]` with probability at least `K / t`, the union `E` of these failures costs
+the arm `i₂` at least `K log T / 8` rounds, up to the ghosts, and `P(E)` is small. -/
+lemma exists_blocks_event {α : Type*} [Fintype α] [DecidableEq α] [MeasurableSpace α]
+    [MeasurableSingletonClass α] {i₁ i₂ : α} (hi : i₁ ≠ i₂) (alg : Algorithm Unit α ℝ) {T : ℕ}
+    (hL : 96 ≤ Real.log T) {n₁ : ℝ} (hn₁ : n₁ ≤ √(T : ℝ) / 4) :
+    ∃ E : Set (ℕ → Round Unit α ℝ), MeasurableSet E ∧
+      ∀ (ν : ProbabilityTheory.Kernel α ℝ) [IsMarkovKernel ν] (K : ℝ), 0 ≤ K →
+      let P := trajMeasure alg (Environment.bandit ν)
+      let G : (ℕ → Round Unit α ℝ) → ℝ :=
+        fun ω ↦ ∑ j with j ≠ i₁ ∧ j ≠ i₂, (pullCount IT.action j T ω : ℝ)
+      (∀ t : ℕ, √(T : ℝ) ≤ t → t ≤ T →
+        K ≤ t * P.real {ω | (pullCount IT.action i₁ t ω : ℝ) ≤ n₁}) →
+      Real.log T / 8 * K ≤ ∫ ω in E, (pullCount IT.action i₂ T ω : ℝ) ∂P + ∫ ω, G ω ∂P ∧
+        √(T : ℝ) / 4 * P.real E ≤ ∫ ω, (pullCount IT.action i₂ T ω : ℝ) ∂P + ∫ ω, G ω ∂P := by
+  obtain ⟨m, n, hmn, hnT, hmT, hcard⟩ := exists_dyadic_blocks hL
+  have hs0 : 0 ≤ √(T : ℝ) := Real.sqrt_nonneg _
+  have hblock : ∀ j ∈ Finset.Ico m n, 2 * √(T : ℝ) ≤ 2 ^ (j + 1) := fun j hj ↦
+    hmT.trans (pow_le_pow_right₀ one_le_two (by have := (Finset.mem_Ico.1 hj).1; omega))
+  have hn₁b : ∀ j ∈ Finset.Ico m n, n₁ ≤ 2 ^ (j + 1) / 4 := fun j hj ↦ by linarith [hblock j hj]
+  refine ⟨_, Finset.measurableSet_biUnion (Finset.Ico m n) fun j _ ↦
+    measurableSet_pullCount_le_real i₁ (2 ^ (j + 1)) n₁, ?_⟩
+  intro ν _ K hK P G h
+  refine ⟨?_, mul_prob_iUnion_blocks_le hi alg ν hmn hnT hn₁b hs0 (by linarith)⟩
+  refine le_trans ?_ ((Finset.card_nsmul_le_sum _ _ (K / 4) fun j hj ↦ ?_).trans
+    (sum_blocks_prob_le hi alg ν hmn hnT hn₁b))
+  · have hl2 : Real.log 2 < 0.6931471808 := Real.log_two_lt_d9
+    have h6 : Real.log T / 2 ≤ ((Finset.Ico m n).card : ℝ) := by
+      refine le_trans ?_ hcard
+      rw [div_le_div_iff₀ two_pos (by positivity)]
+      nlinarith
+    rw [nsmul_eq_mul]
+    nlinarith [mul_le_mul_of_nonneg_right h6 hK]
+  · have h1 := h (2 ^ (j + 1)) (by push_cast; linarith [hblock j hj])
+      ((Nat.pow_le_pow_right two_pos (Finset.mem_Ico.1 hj).2).trans hnT)
+    push_cast at h1
+    linarith
 
 /-- The arithmetic of [INC-P009, proof of Theorem `thm:lower`(iii), Step 1a]: at the end `t` of a
 block, `l = log t ≥ L / 2`, a failure has a probability at least `C q L log L / (4 √2 t)`. -/
