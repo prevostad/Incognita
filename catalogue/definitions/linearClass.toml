@@ -9,6 +9,6 @@ source = "[INC-P012, Definition def:linear]"
 
 [checks]
 witness = ["Incognita.P012.twoArmInstance_mem_linearClass"]
-known_cases = []
+known_cases = ["Incognita.P012.linearClass_canonical"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P012.linear_constants_satisfiable", "Incognita.P012.linear_regret_lower_satisfiable", "Incognita.P012.linear_bsp_satisfiable", "Incognita.P012.linear_isRegularIn_satisfiable"]
