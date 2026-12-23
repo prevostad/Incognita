@@ -402,6 +402,7 @@ public import Incognita.P009.Decomposition
 public import Incognita.P009.DecompositionMargins
 public import Incognita.P009.ElementarySums
 public import Incognita.P009.Explosion
+public import Incognita.P009.FrozenDecomposition
 public import Incognita.P009.FrozenReduction
 public import Incognita.P009.GaussMixture
 public import Incognita.P009.GaussianBlocks
@@ -435,6 +436,9 @@ public import Incognita.P009.RobbinsExcess
 public import Incognita.P009.RobbinsMixture
 public import Incognita.P009.RoundLevel
 public import Incognita.P009.ScEmpty
+public import Incognita.P009.TwoLevelCost
+public import Incognita.P009.TwoLevelCrossing
+public import Incognita.P009.Ucb2l
 public import Incognita.P009.UnimodalSums
 public import Incognita.P009.WindowMaximal
 public import Incognita.P009.Witnesses
