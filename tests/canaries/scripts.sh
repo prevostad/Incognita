@@ -158,7 +158,7 @@ lcase() {
 lcase "a consistent library" pass "true"
 lcase "a roadmap that does not exist" fail "sed -i 's/^roadmap = .*/roadmap = \"Nope\"/' papers/P001-one/META.toml"
 lcase "a roadmap name that is a path" fail "sed -i 's#^roadmap = .*#roadmap = \"../RB\"#' papers/P001-one/META.toml"
-lcase "a row of garden.md appended" pass "echo '| d | m2 | P001 | known-cases | confirmed: again | y |' >> catalogue/garden.md"
+lcase "a row of garden.md appended" pass "echo '| d | m2 | P001 | known-cases | confirmed: again | 0123456789ab |' >> catalogue/garden.md"
 lcase "a row of garden.md changed" fail "sed -i 's/confirmed: ok/failed: no/' catalogue/garden.md"
 lcase "an erratum revised" pass "echo 'Revised in the version of d: fixed.' >> papers/P001-one/errata.md"
 lcase "an erratum edited" fail "sed -i 's/Problem: p./Problem: q./' papers/P001-one/errata.md"
@@ -181,7 +181,7 @@ echo '| d | m3 | P001 | known-cases | confirmed: later | z |' >> catalogue/garde
 echo 'Revised in the version of d2: fixed.' >> papers/P001-one/errata.md
 echo x >> papers/P001-one/paper.tex; sed -i 's/^version = 1/version = 2/' papers/P001-one/META.toml
 g add -A && g commit -qm "the base moves"; lmain=$(git rev-parse HEAD)
-g checkout -q -f -B l-behind "$lbase" && echo '| d | m2 | P001 | known-cases | confirmed: again | y |' >> catalogue/garden.md && g commit -qam behind
+g checkout -q -f -B l-behind "$lbase" && echo '| d | m2 | P001 | known-cases | confirmed: again | 0123456789ab |' >> catalogue/garden.md && g commit -qam behind
 if python3 "$root/scripts/certify.py" check --base "$lmain" > "$work/lib.out" 2>&1; then pass "certify check: a branch behind its base (pass)"
 else fail "certify check: a branch behind its base (expected pass, got fail)"; cat "$work/lib.out"; fi
 g checkout -q -f -B l-behind2 "$lbase" && sed -i 's/confirmed: ok/failed: no/' catalogue/garden.md && g commit -qam behind2
