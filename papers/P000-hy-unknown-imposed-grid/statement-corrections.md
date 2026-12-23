@@ -6,7 +6,7 @@ a claim without a frozen statement. Append-only.
 ## SC1 (2026-12-23, owner, claude-opus-5-6)
 - Node: prop:fixedC
 - Problem: the paper gives the remainder explicitly, `R¹(ε) = t_(ℓ₅(ε)-1) + K + C_π(ε) + C_ε/ρ_ε² + C₄(ε) < ∞`. `fixed_accuracy_upper` only says that some `R`, independent of `L`, exists (modelling decision 15 of the blueprint).
-- Corrected statement: the bound with this `R¹(ε)`, each constant as the paper defines it (new statement; no frozen statement is replaced). The frozen statements `decomposition_xone`, `control_xone`, `sum_batch_pi_le` and `consistency_test_sum_xone` are the ingredients of the paper's proof; the current Lean proof uses other constants.
+- Corrected statement: the bound with this `R¹(ε)`, each constant as the paper defines it, and `C₄(ε) < ∞`; for the choices the paper leaves open (the tilt, the ranks), the bound holds for every choice with the property the paper states (new statement; no frozen statement is replaced). The frozen statements `decomposition_xone`, `control_xone`, `sum_batch_pi_le` and `consistency_test_sum_xone` are the main ingredients of the paper's proof, with `stacks_realization` and `stacks_hy_run` to pass from the stacks to the run; the current Lean proof uses other constants.
 
 ## SC2 (2026-12-23, owner, claude-opus-5-6)
 - Node: thm:lower
