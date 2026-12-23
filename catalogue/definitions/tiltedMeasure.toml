@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.tiltedMeasure"
+module = "Incognita.BatchedBandits.TiltedMeasure"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:tilted"
+meaning = "The tilted measure Q_l: the law of the trajectory of the learner when the rewards are drawn from θ at the rounds up to t_(l-1) and from the tilt λ⁰ afterwards."
+conventions = "Rounds numbered from 0 (θ at the rounds n < t_(l-1)); LML's trajMeasure against LML's banditSeq."
+source = "[INC-P012, Definition def:tilted]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.tiltedMeasure_self"]
+exclusion = []
+non_vacuity = ["Incognita.P012.tiltedMeasure_change_of_measure_satisfiable", "Incognita.P012.exists_stacks_tiltedMeasure_satisfiable", "Incognita.P012.tilted_typical_values_satisfiable"]

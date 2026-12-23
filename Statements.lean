@@ -565,6 +565,7 @@ public import Statements.P012.bernoulli_constants
 public import Statements.P012.bernoulli_hy
 public import Statements.P012.bernoulli_regret_lower
 public import Statements.P012.bernoulli_regret_lower_one
+public import Statements.P012.bhattacharyya_midpoint
 public import Statements.P012.boundaryConstant_pos
 public import Statements.P012.boundary_alternative_liminf
 public import Statements.P012.boundary_eq_structured_of_path
@@ -576,6 +577,7 @@ public import Statements.P012.chernoff_lintegral_eq_exp
 public import Statements.P012.contrast_count_lower
 public import Statements.P012.contrast_feml_count
 public import Statements.P012.exists_isCovering
+public import Statements.P012.exists_stacks_tiltedMeasure
 public import Statements.P012.explorationLevel_limsup_le
 public import Statements.P012.explorationLevel_t_eq
 public import Statements.P012.feml_count_decomposition
@@ -589,10 +591,13 @@ public import Statements.P012.feml_tracking
 public import Statements.P012.feml_wrong_decision
 public import Statements.P012.kinf_bernoulli_eq_klBer
 public import Statements.P012.klBer_continuousOn_monotone
+public import Statements.P012.klDiv_batchObs
+public import Statements.P012.last_batch_both_instances
 public import Statements.P012.likelihood_ratio_tail
 public import Statements.P012.one_batch_ahead
 public import Statements.P012.regret_liminf_boundary
 public import Statements.P012.regret_liminf_twoLevel
+public import Statements.P012.regret_limsup_bhattacharyya
 public import Statements.P012.regret_limsup_boundary
 public import Statements.P012.regret_limsup_twoLevel
 public import Statements.P012.regret_lower_finite
@@ -600,6 +605,11 @@ public import Statements.P012.regret_lower_of_finite_confusing
 public import Statements.P012.regret_one_batch_ahead
 public import Statements.P012.structuredConstant_le_allocationCost
 public import Statements.P012.summable_wrong_batches
+public import Statements.P012.tiltedMeasure_change_of_measure
+public import Statements.P012.tilted_typical_values
+public import Statements.P012.twoFull_constants
+public import Statements.P012.twoFull_feml
+public import Statements.P012.twoFull_regret_lower
 public import Statements.P012.twoInstance_constants
 public import Statements.P012.twoInstance_feml
 public import Statements.P012.twoInstance_feml_lt_sq
@@ -608,6 +618,7 @@ public import Statements.P012.twoLevelConstant_bounds
 public import Statements.P012.twoLevelConstant_eq_of_boundary_empty
 public import Statements.P012.twoLevelConstant_eq_of_boundary_eq
 public import Statements.P012.two_batches_ahead_of_le_log
+public import Statements.P012.two_mul_chernoffCoeff_half_le_klDiv
 public import Statements.P013.constant_continuous
 public import Statements.P013.distance_lsc
 public import Statements.P013.gain_criterion

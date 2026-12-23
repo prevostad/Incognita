@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.batchObs"
+module = "Incognita.BatchedBandits.TiltedMeasure"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "lem:censored"
+meaning = "The observations O_l of the next decision: the actions and rewards up to t_l, followed by the actions (without the rewards) of batch l + 1."
+conventions = "Rounds numbered from 0: r = t_l and M = t_(l+1); a pair (Fin r -> arm x reward, Fin (M - r) -> arm). The sigma-algebra sigma(O_l) is its comap."
+source = "[INC-P012, Lemma lem:censored]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.klDiv_batchObs_satisfiable", "Incognita.P012.tiltedMeasure_change_of_measure_satisfiable", "Incognita.P012.exists_stacks_tiltedMeasure_satisfiable", "Incognita.P012.tilted_typical_values_satisfiable"]

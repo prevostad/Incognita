@@ -15,7 +15,12 @@ the first claim of (i)) and `thm:twolevel`. The third one adds the learner `FEML
 (`lem:decomp`, `lem:level`, `lem:tracking`, `lem:mle`, `lem:wrong`, `lem:sum`). The fourth one adds
 what needs no new definition on the two-instance class `Θ_p`, on the Bernoulli class `Θ_B` and at the
 boundary: Corollaries `cor:two`, `cor:contrast` and `cor:bernoulli`, the first claim of
-`thm:boundary`(i), and Lemmas `lem:twolevel`(iv), `lem:twoahead` and `lem:kinf-ber`.
+`thm:boundary`(i), and Lemmas `lem:twolevel`(iv), `lem:twoahead` and `lem:kinf-ber`. The fifth one
+adds the tilted measure (Definition `def:tilted`) and the results on the last batch before a decision:
+Lemmas `lem:censored`, `lem:tilted`, `lem:stackQ`, `lem:typical`, `lem:fluct` and `lem:midpoint`,
+Theorem `thm:fluct` and Corollary `cor:twofull`. The next ones add what needs no learner `BSP`
+(Corollary `cor:order`, Lemma `lem:affine-regular`), then `BSP` with its lemmas, Theorem
+`thm:struct-upper` and Corollaries `cor:linear`, `cor:unimodal` and `cor:lipschitz`.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -88,11 +93,14 @@ boundary: Corollaries `cor:two`, `cor:contrast` and `cor:bernoulli`, the first c
 | thm:twolevel | frozen | Incognita.Statements.P012.regret_limsup_twoLevel | (ii); proved by `Incognita.P012.regret_limsup_twoLevel`, with `Incognita.BatchedBandits.frequently_lt_regret_div_log_t_of_not_isBigO` (counts that are not logarithmic) |
 | def:cp | definition | Incognita.BatchedBandits.allLawsConstant | new |
 | cor:order | corollary | (not yet frozen) | |
-| thm:fluct | theorem | (not yet frozen) | |
+| thm:fluct | frozen | Incognita.Statements.P012.regret_limsup_bhattacharyya | the lower bound |
+| thm:fluct | frozen | Incognita.Statements.P012.two_mul_chernoffCoeff_half_le_klDiv | $b\ne a^\star(\theta)$, $2\mathrm{Ch}_{1/2}\le\mathrm{KL}$, the case of equality, the strict inequalities |
 | def:qr | definition | Incognita.BatchedBandits.twoArmInstance | $\Theta_{q,r}$ = `{twoArmInstance q, twoArmInstance r}`; $\mathrm{Bh}_{q,r}$ = `chernoffCoeff (1/2) (Ber q) (Ber r)` and $\mathrm{Ch}^\star_{q,r}$ = `⨆ s ∈ [0, 1], chernoffCoeff s …` inline |
-| cor:twofull | corollary | (not yet frozen) | |
+| cor:twofull | frozen | Incognita.Statements.P012.twoFull_constants | the class, $C(\theta^q)$, $0<2\mathrm{Bh}_{q,r}<\mathrm{kl}(q,r)$, and (iii) |
+| cor:twofull | frozen | Incognita.Statements.P012.twoFull_regret_lower | (i) |
+| cor:twofull | frozen | Incognita.Statements.P012.twoFull_feml | (ii) |
 | cite:GMS19-Lemma1, cite:GMS19-kl, cite:CMP17-thm1, cite:CP14-thm41, cite:MCP14-thm1, cite:INC-P000-thm:lower, cite:INC-P000-thm:main, cite:INC-P000-lem:hoeffding | cited | (not frozen) | cited results are not frozen; the P000 nodes are P000's frozen statements |
-| lem:censored | lemma | (not yet frozen) | the divergence of the first $r$ rounds is `Incognita.P012.klDiv_map_hist_eq_sum` (`Incognita/P012/Lower.lean`), without the actions of batch $\ell+1$, which `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo` accounts for |
+| lem:censored | frozen | Incognita.Statements.P012.klDiv_batchObs | $O_\ell$ is `Incognita.BatchedBandits.batchObs`; the divergence of the first $r$ rounds is `Incognita.P012.klDiv_map_hist_eq_sum` (`Incognita/P012/Lower.lean`), without the actions of batch $\ell+1$, which `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo` accounts for |
 | lem:decomp | frozen | Incognita.Statements.P012.feml_count_decomposition | pathwise (modelling decision 19); proved by `Incognita.P012.feml_count_decomposition` (`Incognita/P012/FEML/Run.lean`), by induction on the rounds |
 | lem:level | frozen | Incognita.Statements.P012.explorationLevel_t_eq | first claim; proved by `Incognita.P012.explorationLevel_t_eq` (`Incognita/P012/FEML/Level.lean`) |
 | lem:level | frozen | Incognita.Statements.P012.explorationLevel_limsup_le | second claim (ratio limit $x$); proved by `Incognita.P012.explorationLevel_limsup_le`, from the limit `Incognita.P012.tendsto_explorationLevel_div` |
@@ -100,10 +108,10 @@ boundary: Corollaries `cor:two`, `cor:contrast` and `cor:bernoulli`, the first c
 | lem:mle | frozen | Incognita.Statements.P012.likelihood_ratio_tail | proved by `Incognita.P012.likelihood_ratio_tail` (`Incognita/P012/FEML/Likelihood.lean`), with `Incognita.P000.lintegral_prod_map_hist_le_one` |
 | lem:wrong | frozen | Incognita.Statements.P012.feml_wrong_decision | proved by `Incognita.P012.feml_wrong_decision` (`Incognita/P012/FEML/Upper.lean`) |
 | lem:sum | frozen | Incognita.Statements.P012.summable_wrong_batches | proved by `Incognita.P012.summable_wrong_batches` (`Incognita/P012/FEML/Level.lean`), with P000's `Grid.sum_mul_rpow_le` |
-| def:tilted | definition | (next statements pull requests) | |
-| lem:tilted | lemma | (not yet frozen) | |
-| lem:stackQ | lemma | (not yet frozen) | |
-| lem:typical | lemma | (not yet frozen) | |
+| def:tilted | definition | Incognita.BatchedBandits.tiltedMeasure, Incognita.BatchedBandits.logLikelihoodRatio, Incognita.BatchedBandits.IsTiltComparable | new (`Incognita/BatchedBandits/TiltedMeasure.lean`); modelling decisions 25 and 26 |
+| lem:tilted | frozen | Incognita.Statements.P012.tiltedMeasure_change_of_measure | (i) and (ii) |
+| lem:stackQ | frozen | Incognita.Statements.P012.exists_stacks_tiltedMeasure | one existential realization, as in P000 |
+| lem:typical | frozen | Incognita.Statements.P012.tilted_typical_values | $p_T$ is chosen before the grid, the learner and $\ell$ |
 | lem:twoahead | frozen | Incognita.Statements.P012.two_batches_ahead_of_le_log | a stronger form is proved, at the index $\ell+1$ and without a ratio limit $x>1$, by `Incognita.P012.two_batches_ahead` (`Incognita/P012/TwoAhead.lean`), without the tilted measure of `def:tilted` nor `lem:tilted`, `lem:stackQ`, `lem:typical`: the instances $\lambda^\pm$ of `def:boundary`(b) have a common minorant $\kappa$, $\lambda^\pm_b\ge(1-\eta)\kappa_b$ with $\mathrm{KL}(\theta_b,\kappa_b)\le\mathrm{KL}(\theta_b,\lambda^0_b)+\eta$ (`Incognita.P012.exists_minorant_of_mem_boundaryAlternatives`, from `Incognita.exists_smul_le_and_klDiv_le_add`), and the change of measure of P000's `pow_mul_exp_neg_le_integral_pullCount_div_add` is applied to whole instances (`Incognita.P012.pow_mul_exp_neg_le_of_common_minorant`); proved by `Incognita.P012.two_batches_ahead_of_le_log` (`Incognita/P012/BoundaryInfo.lean`) |
 | lem:kinf-ber | frozen | Incognita.Statements.P012.klBer_continuousOn_monotone | (i); proved by `Incognita.P012.klBer_continuousOn_monotone` (`Incognita/P012/Bernoulli.lean`), from LMLExplore's lemmas on `klBer` |
 | lem:kinf-ber | frozen | Incognita.Statements.P012.kinf_bernoulli_eq_klBer | (ii); a case of P006's `Incognita.P006.kinf_bernoulli`; proved by `Incognita.P012.kinf_bernoulli_eq_klBer` (`Incognita/P012/Bernoulli.lean`) |
@@ -119,8 +127,8 @@ boundary: Corollaries `cor:two`, `cor:contrast` and `cor:bernoulli`, the first c
 | lem:bsp-good | lemma | (not yet frozen) | |
 | lem:bsp-decomp | lemma | (not yet frozen) | |
 | lem:affine-regular | lemma | (not yet frozen) | |
-| lem:fluct | lemma | (not yet frozen) | |
-| lem:midpoint | lemma | (not yet frozen) | |
+| lem:fluct | frozen | Incognita.Statements.P012.last_batch_both_instances | |
+| lem:midpoint | frozen | Incognita.Statements.P012.bhattacharyya_midpoint | (i) and (ii) |
 
 ### Checks of the definitions (`Incognita/P012/Checks.lean`)
 
@@ -149,12 +157,17 @@ boundary: Corollaries `cor:two`, `cor:contrast` and `cor:bernoulli`, the first c
 | `FEML.mle` | | `FEML.likelihood_le_mle` (it maximises the likelihood) | |
 | `FEML.IsUnderexplored` | | | `FEML.not_isUnderexplored_zero` ($w=0$: never) |
 | `FEML.next`, `feml` | `exists_feml_run` (a run on every grid) | `FEML.next_of_lt`, `FEML.next_of_exists`, `FEML.next_of_forall_not` (the three branches of Algorithm 1) | |
+| `tiltedMeasure` | | `tiltedMeasure_self` (the tilt $\theta$ gives $\mathbb P_\theta$) | |
+| `logLikelihoodRatio` | | `logLikelihoodRatio_one`; `logLikelihoodRatio_eq_log_histLikelihoodRatio` (over the first $n$ rounds, with Mathlib's `rnDeriv`: $\log$ of LMLExplore's `histLikelihoodRatio`) | `logLikelihoodRatio_singleton_eq_bot` ($\log0=-\infty$, not $0$) |
+| `IsTiltComparable` | `exists_isTiltComparable` (the densities exist for every $\rho$ with finite divergences) | | |
 
 The checks of `FEML` are in `Incognita/BatchedBandits/FEML.lean`, except
 `likelihood_eq_histLikelihoodRatio` (`Checks.lean`) and `exists_feml_run`
-(`Incognita/P012/Witnesses.lean`).
+(`Incognita/P012/Witnesses.lean`). Those of `tiltedMeasure`, `logLikelihoodRatio` and
+`IsTiltComparable` are in `Incognita/BatchedBandits/TiltedMeasure.lean`.
 
-Non-vacuity of the frozen statements: `Incognita/P012/Witnesses.lean` (`<name>_satisfiable`).
+Non-vacuity of the frozen statements: `Incognita/P012/Witnesses.lean` and, for those on the tilted
+measure and the last batch, `Incognita/P012/WitnessesTilt.lean` (`<name>_satisfiable`).
 
 ## Modelling decisions
 
@@ -276,6 +289,24 @@ Non-vacuity of the frozen statements: `Incognita/P012/Witnesses.lean` (`<name>_s
     since $C(\theta)$ is in `ℝ≥0∞`; a limit equal to $0$ is one of real numbers.
 24. **The tilt of `lem:twoahead`** is the alternative at the boundary $\lambda^0\in\partial\Lambda(\theta)$,
     as the plan of the appendix says; the tilted measure of `def:tilted` does not occur in the statement.
+25. **The tilted measure** (`def:tilted`). $\mathbf Q_\ell$ is a law of trajectories, LML's
+    `trajMeasure` against LML's `Environment.banditSeq` (a bandit whose reward laws depend on the
+    round): $\theta$ at the rounds `n < g.t (ℓ - 1)`, the tilt afterwards. P000 has another tilted
+    measure, on the reward stacks and for one arm; the paper's Definition `def:tilted` is on the
+    trajectories and for the whole instance. $O_\ell$ is `batchObs` at $r=t_\ell$, $M=t_{\ell+1}$,
+    and $\sigma(O_\ell)$ is its comap.
+26. **The log-likelihood ratios.** The versions of the densities are arbitrary measurable functions
+    to `ℝ≥0` satisfying `IsTiltComparable` (equal to $1$ at $a^\star(\theta)$), as in the paper, and
+    not Mathlib's `rnDeriv`. $S^\rho\in[-\infty,\infty)$ is in `EReal` with `ENNReal.log`, because
+    `Real.log 0 = 0` would give a wrong value where a density vanishes; $e^{-S^\rho}$ is
+    `EReal.exp (-S)`.
+27. **One arm changed** (`thm:fluct`): "$\lambda$ differs from $\theta$ on one arm $b$ only" is
+    `l b ≠ θ b` and `l c = θ c` for `c ≠ b`. "$\lambda_b$ coincides on the set where the density of
+    $\theta_b$ is positive with a multiple of $\theta_b$" is the equality of the restriction of `l b`
+    to this set with `c • θ b`, `c : ℝ≥0`.
+28. **The class $\Theta_{q,r}$** (`cor:twofull`) and the constants $\mathrm{Bh}_{q,r}$,
+    $\mathrm{Ch}^\star_{q,r}$ and $w$ are variables with their defining equations, as in decision 22.
+    The maximum over $s\in[0,1]$ is a supremum in `ℝ≥0∞`; `twoFull_constants` says that it is attained.
 
 ## Back-translations
 
@@ -651,6 +682,119 @@ From the Lean alone: the family `g ↦ hy 1 2 g` is in `InfoModel 0`; on every g
 `ofReal (R_θ(t_ℓ) / log t_ℓ)` tends to `ofReal (x²) * structuredConstant` in `ℝ≥0∞`.
 
 Difference with the paper's node: none in content (modelling decision 23).
+
+### `Incognita.Statements.P012.klDiv_batchObs` (lem:censored)
+
+From the Lean alone: two instances `θ`, `l` with laws on `[0, 1]`, a learner batched on a grid `g` and
+`ℓ ≥ 1`. Map a trajectory to its actions and rewards at the rounds `n < t_ℓ` and its actions at the rounds
+`t_ℓ ≤ n < t_(ℓ+1)`. The divergence between the images of the laws of the trajectory under `θ` and `l` is
+`∑_b E_θ[N_b(t_ℓ)] · KL(θ_b, l_b)`, in `ℝ≥0∞`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.tiltedMeasure_change_of_measure` (lem:tilted)
+
+From the Lean alone: `Θ` satisfies `IsStructuredClass`, `θ ∈ Θ`, a tilt `l0` with laws on `[0, 1]` that gives
+`bestArm θ` the law of `θ`, a learner batched on `g`, `ℓ ≥ 2`; `Q` is the law of the trajectory when the
+rewards follow `θ` at the rounds `n < t_(ℓ-1)` and `l0` afterwards. `ρ` is an instance with the same law at
+`bestArm θ`, finite divergences from `θ` and `l0`, and versions `gd`, `hd` of the densities, equal to `1` at
+`bestArm θ`; `Sr` is the sum of `log gd` over the rounds `n < t_(ℓ-1)` plus the sum of `log hd` over
+`t_(ℓ-1) ≤ n < t_ℓ`. Then (i) the actions and rewards before `t_(ℓ-1)` with the actions before `t_ℓ` have the
+same law under `Q` and `P_θ`; (ii) `Sr` is measurable for the σ-algebra of the actions and rewards before
+`t_ℓ` and the actions before `t_(ℓ+1)`, it is finite `Q`-almost surely, and `∫_F e^(-Sr) dQ ≤ P_ρ(F)` for
+every event `F` of this σ-algebra.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.exists_stacks_tiltedMeasure` (lem:stackQ)
+
+From the Lean alone: same setting (without `ρ`). There are a probability space, two families `X`, `X'`
+indexed by arms and `ℕ`, all independent, with `X c k` of law `θ_c` and `X' c k` of law `l0_c`, and measurable
+processes `A`, `Y` whose first `t_(ℓ+1)` rounds have the law of those of `Q`, such that `Y n` is
+`X (A n) (N_(A n)(n))` for `n < t_(ℓ-1)` and `X' (A n) (N_(A n)(n) - N_(A n)(t_(ℓ-1)))` for
+`t_(ℓ-1) ≤ n < t_(ℓ+1)`. For every `ρ` and versions of the densities as above, at every point, the two sums of
+log-densities are the sums over the arms `c ≠ bestArm θ` and the first `N_c(t_(ℓ-1))` values of `X c`,
+respectively the first `N_c(t_ℓ) - N_c(t_(ℓ-1))` values of `X' c`.
+
+Difference with the paper's node: none in content; stacks indexed from `0`.
+
+### `Incognita.Statements.P012.tilted_typical_values` (lem:typical)
+
+From the Lean alone: `θ ∈ Θ`, a tilt `l0`, two instances `ρ 0`, `ρ 1` with the law of `θ` at `bestArm θ` and
+finite divergences from `θ` and `l0`, and `εH > 0`. There is `pT : ℝ → ℝ` with limit `0` at `+∞` such that for
+every grid, every learner batched on it, `ℓ ≥ 2`, `β > 0` and versions of the densities, the event `Tb` on
+which, for both `i`, the first sum of log-densities is at most
+`∑_(c ≠ bestArm θ) N_c(t_(ℓ-1)) (KL(θ_c, ρ_c) + εH) + K β` and the second at most
+`∑_(c ≠ bestArm θ) (N_c(t_ℓ) - N_c(t_(ℓ-1))) (KL(l0_c, ρ_c) + εH) + K β` is in `σ(O_ℓ)`, and
+`Q(Tbᶜ) ≤ pT β`.
+
+Difference with the paper's node: none in content; `pT` depends on neither the grid nor the versions either.
+
+### `Incognita.Statements.P012.last_batch_both_instances` (lem:fluct)
+
+From the Lean alone: `Θ` satisfies `IsStructuredClass`, `g.ratio → x`, `1 < x`, `alg` is batched and
+consistent at the batch ends on `Θ`, `θ ∈ Θ`, a real `c'` bounds `E_θ[N_b(t_ℓ)]` by `c' log t_ℓ` for `ℓ ≥ 1`
+and `b ≠ bestArm θ`; `l` is confusing for `θ` with finite divergences `KL(θ_c, l_c)`; `l0` has laws on
+`[0, 1]`, the law of `θ` at `bestArm θ`, and finite `KL(l0_c, θ_c)`, `KL(l0_c, l_c)`. Then `1` is at most the
+`liminf` of `∑_c (E_θ[N_c(t_(ℓ-1))] KL(θ_c, l_c) + E_θ[N_c(t_ℓ) - N_c(t_(ℓ-1))] (KL(l0_c, θ_c) + KL(l0_c, l_c)))`
+over `log t_(ℓ+1)`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.bhattacharyya_midpoint` (lem:midpoint)
+
+From the Lean alone: `P`, `Q` laws on `[0, 1]` with `KL(P, Q) < ∞` and measurable densities `p`, `q` with
+respect to `P + Q`; `Z = ∫ (p q)^(1/2) d(P + Q)` and `H` has the density `(p q)^(1/2) / Z`. Then
+`Z = e^(-Ch_(1/2)(P, Q))`, `0 < Z ≤ 1`, `H` is a probability measure; `KL(H, P)` and `KL(H, Q)` are finite
+with sum `2 Ch_(1/2)(P, Q)`; `KL(P, Q) = 2 KL(P, H) + 2 Ch_(1/2)(P, Q)`; `2 Ch_(1/2)(P, Q) ≤ KL(P, Q)`, with
+equality iff `P = H`, iff `q = Z² p` for `(P + Q)`-almost every point where `p > 0`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.regret_limsup_bhattacharyya` (thm:fluct, the lower bound)
+
+From the Lean alone: the setting of `last_batch_both_instances` without the bound on the counts nor the tilt;
+`l` is confusing for `θ`, `l_b ≠ θ_b`, `l_c = θ_c` for `c ≠ b`, `KL(θ_b, l_b) < ∞`. Then
+`x² Δ_b(θ) / (KL(θ_b, l_b) + 2 (x - 1) Ch_(1/2)(θ_b, l_b))` is at most the `limsup` of
+`R_θ(t_ℓ) / log t_ℓ`, in `ℝ≥0∞`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.two_mul_chernoffCoeff_half_le_klDiv` (thm:fluct, the other claims)
+
+From the Lean alone: `θ ∈ Θ`, `1 < x`, `l` and `b` as above. Then `b ≠ bestArm θ`;
+`2 Ch_(1/2)(θ_b, l_b) ≤ KL(θ_b, l_b)`; equality holds iff the restriction of `l_b` to the set where the
+density of `θ_b` with respect to `θ_b + l_b` is positive is a finite multiple of `θ_b`; and if `θ_b` and `l_b`
+are mutually absolutely continuous, the inequality is strict and
+`x Δ_b(θ) / KL(θ_b, l_b) < x² Δ_b(θ) / (KL(θ_b, l_b) + 2 (x - 1) Ch_(1/2)(θ_b, l_b))`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.twoFull_constants` (cor:twofull, the class, the constants and (iii))
+
+From the Lean alone: `0 < q < 1/2 < r < 1`, `Θ = {(Ber(1/2), Ber(q)), (Ber(1/2), Ber(r))}`,
+`Bh = Ch_(1/2)(Ber(q), Ber(r))` and `Chs = sup_(s ∈ [0, 1]) Ch_s(Ber(q), Ber(r))`. Then `Θ` satisfies
+`IsStructuredClass`, `structuredConstant Θ θ^q = (1/2 - q) / klBer q r`, `0 < 2 Bh < klBer q r`, the supremum
+is attained, and `Bh ≤ Chs ≤ 2 Bh`.
+
+Difference with the paper's node: the attainment is the "max" of Definition `def:qr`.
+
+### `Incognita.Statements.P012.twoFull_regret_lower` (cor:twofull (i))
+
+From the Lean alone: same class, a grid with `g.ratio → x`, `1 < x`, `alg` batched and consistent at the batch
+ends on `Θ`. Then `x² (1/2 - q) / (klBer q r + 2 (x - 1) Bh)` is at most the `limsup` of the regret at
+`(Ber(1/2), Ber(q))` over `log t_ℓ`, and it is strictly larger than `x · structuredConstant Θ θ^q`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.twoFull_feml` (cor:twofull (ii))
+
+From the Lean alone: same class with orders of `Θ` and of the arms, `w = (0, 1 / Chs)` (arm `true` first),
+`ε > 0`. Then `w` is covering, `g ↦ feml eΘ e w ε g` is in `InfoModel 0`, and on every grid with
+`g.ratio → x`, `1 < x`, it is consistent at the batch ends on `Θ` and the `limsup` of its regret at
+`(Ber(1/2), Ber(q))` over `log t_ℓ` is at most `(1 + ε) x (1/2 - q) / Chs`.
+
+Difference with the paper's node: none in content.
 
 ## Open problems
 
