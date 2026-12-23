@@ -12,3 +12,8 @@ a claim without a frozen statement. Append-only.
 - Node: thm:u-transfer
 - Problem: no frozen statement says (ii), the uniform convergence of the regret of the discretization `π_T[m_0, σ]` (`def:u-disc`) to the risk of `π`; `transfer_continuous` is (i) only. The library lemma `transfer_discretization` is weaker than the paper: it assumes fourth moments at most `C_4 σ^4` and local variances in `[v_min, v_max]` with `v_min > 0`, where the paper assumes third moments at most `C_3 σ^3` and a compact subset of `ℝ^K × [0, ∞)^K` (variances may be `0`).
 - Corrected statement: (ii) with the paper's hypotheses (new statement; no frozen statement is replaced). It needs the discretization of `def:u-disc` as a learner (blueprint, Open problems).
+
+## SC3 (2026-12-23, owner, claude-opus-5-6)
+- Node: prop:four
+- Problem: no frozen statement says the limit in (b), `V_K = lim_(M → ∞) V^♭([-M, M]^K)`. `four_batched` gives `V_K = sup_(M > 0) V^♭([-M, M]^K)`.
+- Corrected statement: the limit, for `M → ∞` in `ℝ` (new statement; no frozen statement is replaced). The function is monotone in `M`.
