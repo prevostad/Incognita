@@ -419,8 +419,10 @@ public import Incognita.P009.LowerConstant
 public import Incognita.P009.LowerSegment
 public import Incognita.P009.LowerStages
 public import Incognita.P009.LowerThresholds
+public import Incognita.P009.Ma3Decomp
 public import Incognita.P009.Ma3NormalCost
 public import Incognita.P009.Ma3Tail
+public import Incognita.P009.Ma3Upper
 public import Incognita.P009.Mills
 public import Incognita.P009.MixtureBandit
 public import Incognita.P009.MixtureConstants
