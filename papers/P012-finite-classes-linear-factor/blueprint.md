@@ -94,13 +94,13 @@ Theorem `thm:fluct` and Corollary `cor:twofull`. The next ones add what needs no
 | def:cp | definition | Incognita.BatchedBandits.allLawsConstant | new |
 | cor:order | corollary | (not yet frozen) | |
 | thm:fluct | frozen | Incognita.Statements.P012.regret_limsup_bhattacharyya | the lower bound |
-| thm:fluct | frozen | Incognita.Statements.P012.two_mul_chernoffCoeff_half_le_klDiv | $b\ne a^\star(\theta)$, $2\mathrm{Ch}_{1/2}\le\mathrm{KL}$, the case of equality, the strict inequalities |
+| thm:fluct | frozen | Incognita.Statements.P012.two_mul_chernoffCoeff_half_le_klDiv | $b\ne a^\star(\theta)$, $2\mathrm{Ch}_{1/2}\le\mathrm{KL}$, the case of equality, the strict inequalities; proved by `Incognita.P012.two_mul_chernoffCoeff_half_le_klDiv` (`Incognita/P012/Midpoint.lean`), from `lem:midpoint`(ii) |
 | def:qr | definition | Incognita.BatchedBandits.twoArmInstance | $\Theta_{q,r}$ = `{twoArmInstance q, twoArmInstance r}`; $\mathrm{Bh}_{q,r}$ = `chernoffCoeff (1/2) (Ber q) (Ber r)` and $\mathrm{Ch}^\star_{q,r}$ = `⨆ s ∈ [0, 1], chernoffCoeff s …` inline |
-| cor:twofull | frozen | Incognita.Statements.P012.twoFull_constants | the class, $C(\theta^q)$, $0<2\mathrm{Bh}_{q,r}<\mathrm{kl}(q,r)$, and (iii) |
+| cor:twofull | frozen | Incognita.Statements.P012.twoFull_constants | the class, $C(\theta^q)$, $0<2\mathrm{Bh}_{q,r}<\mathrm{kl}(q,r)$, and (iii); proved by `Incognita.P012.twoFull_constants` (`Incognita/P012/TwoFull.lean`); $\mathrm{Ch}^\star_{q,r}\le2\mathrm{Bh}_{q,r}$ by the monotonicity of the Rényi divergence in its order (`Incognita.P012.chernoffCoeff_le_two_mul_half`) instead of the concavity of $s\mapsto\mathrm{Ch}_s$ |
 | cor:twofull | frozen | Incognita.Statements.P012.twoFull_regret_lower | (i) |
-| cor:twofull | frozen | Incognita.Statements.P012.twoFull_feml | (ii) |
+| cor:twofull | frozen | Incognita.Statements.P012.twoFull_feml | (ii); proved by `Incognita.P012.twoFull_feml` (`Incognita/P012/TwoFull.lean`), from `thm:upper` |
 | cite:GMS19-Lemma1, cite:GMS19-kl, cite:CMP17-thm1, cite:CP14-thm41, cite:MCP14-thm1, cite:INC-P000-thm:lower, cite:INC-P000-thm:main, cite:INC-P000-lem:hoeffding | cited | (not frozen) | cited results are not frozen; the P000 nodes are P000's frozen statements |
-| lem:censored | frozen | Incognita.Statements.P012.klDiv_batchObs | $O_\ell$ is `Incognita.BatchedBandits.batchObs`; the divergence of the first $r$ rounds is `Incognita.P012.klDiv_map_hist_eq_sum` (`Incognita/P012/Lower.lean`), without the actions of batch $\ell+1$, which `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo` accounts for |
+| lem:censored | frozen | Incognita.Statements.P012.klDiv_batchObs | $O_\ell$ is `Incognita.BatchedBandits.batchObs`; the divergence of the first $r$ rounds is `Incognita.P012.klDiv_map_hist_eq_sum` (`Incognita/P012/Lower.lean`), without the actions of batch $\ell+1$, which `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo` accounts for; proved by `Incognita.P012.klDiv_batchObs` (`Incognita/P012/BatchObs.lean`): both inequalities by data processing, one of them through the environment that follows $\lambda$ before $t_\ell$ and $\theta$ afterwards (`Incognita.P012.map_batchObs_eq`), instead of the chain rule on $O_\ell$ |
 | lem:decomp | frozen | Incognita.Statements.P012.feml_count_decomposition | pathwise (modelling decision 19); proved by `Incognita.P012.feml_count_decomposition` (`Incognita/P012/FEML/Run.lean`), by induction on the rounds |
 | lem:level | frozen | Incognita.Statements.P012.explorationLevel_t_eq | first claim; proved by `Incognita.P012.explorationLevel_t_eq` (`Incognita/P012/FEML/Level.lean`) |
 | lem:level | frozen | Incognita.Statements.P012.explorationLevel_limsup_le | second claim (ratio limit $x$); proved by `Incognita.P012.explorationLevel_limsup_le`, from the limit `Incognita.P012.tendsto_explorationLevel_div` |
@@ -128,7 +128,7 @@ Theorem `thm:fluct` and Corollary `cor:twofull`. The next ones add what needs no
 | lem:bsp-decomp | lemma | (not yet frozen) | |
 | lem:affine-regular | lemma | (not yet frozen) | |
 | lem:fluct | frozen | Incognita.Statements.P012.last_batch_both_instances | |
-| lem:midpoint | frozen | Incognita.Statements.P012.bhattacharyya_midpoint | (i) and (ii) |
+| lem:midpoint | frozen | Incognita.Statements.P012.bhattacharyya_midpoint | (i) and (ii); proved by `Incognita.P012.bhattacharyya_midpoint` (`Incognita/P012/Midpoint.lean`), with $H$ as Mathlib's `Measure.tilted` of $P$ by $-\frac12\log(dP/dQ)$ |
 
 ### Checks of the definitions (`Incognita/P012/Checks.lean`)
 
