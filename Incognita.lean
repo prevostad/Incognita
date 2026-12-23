@@ -446,6 +446,9 @@ public import Incognita.P009.TwoLevelCrossing
 public import Incognita.P009.Ucb2l
 public import Incognita.P009.UcbAClass
 public import Incognita.P009.UcbC
+public import Incognita.P009.UcbPFailure
+public import Incognita.P009.UcbPNormal
+public import Incognita.P009.UcbPPrice
 public import Incognita.P009.UnimodalSums
 public import Incognita.P009.WindowMaximal
 public import Incognita.P009.Witnesses
