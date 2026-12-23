@@ -132,7 +132,7 @@ modified only.
 | `formalize-statements` | `Statements/P<nnn>/*.lean` and `*.lock` (additions only), `Statements.lean` (added imports only); `Incognita/` (no deletion), `Incognita.lean`; `catalogue/definitions/` (no deletion); its paper's `blueprint.md`, `errata.md`, `statement-corrections.md`; `Exploration/`, `Exploration.lean` |
 | `prove` | `Incognita/` (no deletion), `Incognita.lean`; `catalogue/results/P<nnn>-<name>.toml` (additions only); its paper's `blueprint.md`, `formalisation.tex`, `errata.md`, `statement-corrections.md`; `Exploration/`, `Exploration.lean` |
 | `bibliographer` | `literature/` and `catalogue/attribution/` (no deletion); `refs.bib` of any paper (metadata fields only) |
-| `garden` | `Incognita/` (no deletion; lemmas and theorems only), `Incognita.lean`; `catalogue/relations.toml`, `catalogue/garden.md` (rows appended only); `Dropped` lines under existing entries of a `roadmaps/<R>/directions.md` (never a new entry); entries of `papers/*/errata.md` and `papers/*/statement-corrections.md` after a failed re-check (§8); `Exploration/`, `Exploration.lean` |
+| `garden` | `Incognita/` (no deletion; lemmas and theorems only), `Incognita.lean`; `catalogue/relations.toml`, `catalogue/garden.md` (rows appended only); `Dropped` lines under existing entries of a `roadmaps/<R>/directions.md` (never a new entry); entries of `papers/*/errata.md` and `papers/*/statement-corrections.md` after a failed re-check or for a claim without a frozen statement (§8, §6.6); `Exploration/`, `Exploration.lean` |
 | `propose-roadmap` | either one new roadmap, `roadmaps/<Name>/ROADMAP.md` and `KNOWN.md` (status `proposed`, first line of KNOWN.md `Reviewed by owner: no`), or one new extension `roadmaps/<Roadmap>/extensions/X<k>.md` of an approved roadmap (status `proposed`); `literature/` (no deletion) |
 | `fix-pr` | the paths of the role that opened the pull request; on `main`: `Incognita/` (no deletion), `Incognita.lean`, `Statements.lean` (added imports only), `Exploration/`, `Exploration.lean` |
 | reviewers | nothing |
@@ -696,7 +696,7 @@ any paper after the fact (`withdrawn.md`).
 
 Rémy Degenne's `formalize-paper` method: the paper is the blueprint; phase 1 freezes **every result of
 the paper** (owner, 2026-12-01: every theorem, proposition, corollary and lemma, the lemmas other
-results use included; cited results excepted; §9) as statements (with `sorry`), phase 2 proves them lemma by lemma following the `\uses` graph, one
+results use included, with all their claims; cited results excepted; §9) as statements (with `sorry`), phase 2 proves them lemma by lemma following the `\uses` graph, one
 coherent area per pull request. Prove the paper's statement directly (owner, 2026-11-23: the
 research before the library): state a lemma more generally only when it costs nothing, or when a
 second use is in sight; a lemma that already exists in a general form in the dependencies is used,
@@ -860,6 +860,15 @@ section (§6.8); `scripts/stats.py` counts it (Statistics page).
   `formalize-statements`, whose new statements pull request freezes the corrected statement under a
   new name and adds the line `Resolved by …` under the entry. The paper is unchanged; the old frozen
   statement stays (superseded).
+  **A claim without a frozen statement** (owner, 2026-12-23) is recorded the same way: a result has
+  frozen statements, but one of its items, or a sentence outside them ("Hence…", "moreover…"), is in
+  none, or only in a weaker form. Its entry `SC<n>` has the line `- Node: <label>` and **no**
+  `- Frozen statement:` line (nothing is replaced); its `- Problem:` quotes the claim and its
+  `Resolved by …` line names the statement that says it. Whoever sees one (`formalize-statements`,
+  `review-statements`, `prove`, `garden`) records it or asks for the entry, never only under
+  `Not done` or in `blueprint.md`, which no script reads. It is not a mistake of the paper: no row
+  under `## Paper issues`. A result with no frozen statement at all needs no entry (`certify.py
+  unfrozen` finds it).
 - **(b) The paper is wrong** (a false statement, a real gap, an extra hypothesis that is needed):
   add an entry `E<k>` to `papers/<P>/errata.md` (node, what is wrong, why), with the Lean
   counterexample `Incognita.<prefix>.<name>_false : ¬ T` when the statement is false. The paper is
@@ -1006,7 +1015,9 @@ Before any paper is entirely Lean-verified, the loop runs no gardening pass (the
   (stated again and proved equivalent), or `known-cases` (instances proved in Lean). A re-check
   counts for the certification (§9) only if it brings something new: a check type or a model not
   yet used for that paper, or a library changed since its last counted re-check. A failed re-check
-  comes with an erratum or a statement correction of the paper (§6.6), and disputes the paper;
+  comes with an erratum or a statement correction of the paper (§6.6), and disputes the paper; a
+  claim that no frozen statement says gets its entry `SC<n>` (§6.6 (a)) and the paper goes back to
+  level 1 until it is frozen and proved;
 - **candidate directions**: a candidate answered by a paper of the library, or known, gets a
   `Dropped` line (§4.1).
 
@@ -1023,7 +1034,7 @@ trailers of the loop's merge commits), the gardening log and the human audits. L
 |---|---|---|
 | 0 | submitted | an open pull request (also: disputed, withdrawn, or capped at 0 by a dependency) |
 | 1 | accepted | on `main`, after both referees accepted (or merged by the owner) |
-| 2 | Lean-verified | **every result of the paper frozen** (each theorem, proposition, corollary and lemma, used by other results or not; cited results excepted) and every frozen statement proved (not superseded), audit OK (owner, 2026-12-01: Lean-verified means the whole paper) |
+| 2 | Lean-verified | **every claim of every result of the paper frozen** (each theorem, proposition, corollary and lemma, used by other results or not; cited results excepted), every frozen statement proved (not superseded), and no entry of §6.6 waiting for a statement (an `SC<n>` not resolved, an `E<k>` revised but not resolved), audit OK (owner, 2026-12-01 and 2026-12-23: Lean-verified means every theoretical claim of the paper) |
 | 3 | re-verified | level 2, and at least one counted re-check by gardening (§8) |
 
 - The **level is capped** by the levels of the papers it depends on (§5.6); the paper is
@@ -1035,8 +1046,9 @@ trailers of the loop's merge commits), the gardening log and the human audits. L
   version: `papers/<P>/human-audits.md`, the owner's file, lines `- <who>, <YYYY-MM-DD>, v<k>:
   <what was checked>`).
 - Both PDFs of a paper (workflow Papers, the reader and the blueprint builds) show the green box
-  "LEAN APPROVED" under each result whose frozen statements are **all** proved, a grey mark
-  "k of n frozen statements proved" under a result with only some proved, and under the title its
+  "LEAN APPROVED" under each result whose frozen statements are **all** proved and that no entry of
+  §6.6 waits for, a grey mark "k of n statements proved" under a result with only some proved (a
+  claim that waits for its frozen statement counts in n), and under the title its
   certification in plain words (for example "Incognita library, P002 version 2. Refereed and
   accepted by two AI referees; not yet formalised in Lean."), with the **coverage** (how many
   of the results level 2 requires have frozen statements, and which do not yet) and the

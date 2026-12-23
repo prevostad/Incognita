@@ -625,10 +625,11 @@ has_unfrozen() {
 unfrozen_results() {
   [ "$UNFROZEN_OK" = 1 ] && printf '%s\n' "$UNFROZEN" | awk -v p="$1" '$1 == p { $1 = ""; sub(/^ /, ""); print }'
 }
-# lean_verified <paper>: level 2 (AGENTS.md section 9): every frozen statement proved and every result
-# of the paper frozen. Unknown counts as not verified.
+# lean_verified <paper>: level 2 (AGENTS.md section 9): every frozen statement proved, every result of
+# the paper frozen and no entry waiting for a statement. Unknown counts as not verified.
 lean_verified() {
-  [ "$(statements_state "$1")" = verified ] && [ "$UNFROZEN_OK" = 1 ] && ! has_unfrozen "$1"
+  [ "$(statements_state "$1")" = verified ] && [ "$UNFROZEN_OK" = 1 ] && ! has_unfrozen "$1" \
+    && [ -z "$(freeze_entries "$1")" ]
 }
 # statements_state <paper>: none | open | verified | settled, from the audit status of main. Frozen
 # statements superseded by a resolved erratum or correction (papers/README.md) do not count.

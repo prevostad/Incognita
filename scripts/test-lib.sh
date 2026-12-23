@@ -600,6 +600,25 @@ printf '%s\n' '\makeatletter\incognita@leanoktrue\makeatother' > papers/P001-fir
 ok "certify: so does a macro incognita@ (only \\ifincognita@blueprint is read)" '! C check >/dev/null 2>&1'
 printf '%s\n' '\makeatletter\ifincognita@blueprint x\fi\makeatother' > papers/P001-first/formalisation.tex
 ok "certify: \\ifincognita@blueprint may be read" 'C check >/dev/null'
+rm -f Statements/P001/extra.* Statements/P001/loose.* Statements/P001/old.*
+# A claim without a frozen statement (owner, 2026-12-23): on main that day P001 and P007 had results with
+# an item in no frozen statement, admitted in blueprint.md only, and were shown Lean-verified. Its
+# entry SC<n> keeps the paper at level 1 and its node without the green box, until it is resolved.
+printf '## SC1 (d)\n- Node: thm:main\n- Problem: item (ii) is in no frozen statement.\n' > papers/P001-first/statement-corrections.md
+C leanok >/dev/null
+ok "certify: a claim waiting for a frozen statement keeps the paper at level 1, and is named" '[ "$(lv P001)" = "1 accepted (by the owner)" ] && C report | grep -F "[P001]" | grep -qF "waiting for a frozen statement: SC1 (thm:main)"'
+ok "certify: its node gets the grey mark, not the green box, and is not a proved result of the site" 'grep -qF "\\incognitapartial{thm:main}{1}{2}{Incognita.P001.main}" papers/P001-first/certification.tex && ! grep -qF "\\incognitaverified{thm:main}" papers/P001-first/certification.tex && [ "$(greens P001-first P001)" = 0 ]'
+ok "certify: the PDF line says it too" 'grep -qF "frozen: 1 of 1 result; waiting for a frozen statement: SC1 (thm:main)); re-checked" papers/P001-first/certification.tex'
+printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.main\n- Problem: too weak.\n' > papers/P001-first/statement-corrections.md
+C leanok >/dev/null
+ok "certify: so does an acknowledged mistranslation, whose old statement no longer counts as proved" '[ "$(lv P001)" = "1 accepted (by the owner)" ] && ! grep -qE "incognita(verified|partial)\{thm:main\}" papers/P001-first/certification.tex'
+printf '## E1 (d)\n- Node: thm:main\nRevised in the version of 2026-11-22: x.\n' > papers/P001-first/errata.md
+rm -f papers/P001-first/statement-corrections.md
+ok "certify: and an erratum revised but not resolved" '[ "$(lv P001)" = "1 accepted (by the owner)" ]'
+rm -f papers/P001-first/errata.md
+printf '## SC1 (d)\n- Node: thm:main\n- Problem: item (ii) is in no frozen statement.\nResolved by Incognita.Statements.P001.main (statements pull request).\n' > papers/P001-first/statement-corrections.md
+C leanok >/dev/null
+ok "certify: once resolved and proved, the paper is back at its level with its green box" '[ "$(lv P001)" = "3 re-verified" ] && grep -qF "\\incognitaverified{thm:main}" papers/P001-first/certification.tex'
 rm -f papers/P001-first/formalisation.tex papers/P001-first/statement-corrections.md Statements/P001/extra.* Statements/P001/loose.* Statements/P001/old.*
 C leanok >/dev/null
 C leanok --base "$base" >/dev/null

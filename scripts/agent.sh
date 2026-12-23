@@ -678,13 +678,14 @@ fi
 if [ "$role" = formalize-statements ] && [ -n "$paper" ]; then
   fe=$(freeze_entries "$paper" | tr '\n' ' ')
   if [ -n "$fe" ]; then
-    add_situation "Entries to resolve: $fe(\`papers/$paper/errata.md\` revised in a new version, or \`statement-corrections.md\`): freeze the corrected statements under new names and add the \`Resolved by\` lines (AGENTS.md §6.6)."
+    add_situation "Entries to resolve: $fe(\`papers/$paper/errata.md\` revised in a new version, or \`statement-corrections.md\`): freeze the corrected or missing statements under new names and add the \`Resolved by\` lines (AGENTS.md §6.6)."
   elif [ -n "$(locks_of "$paper")" ]; then
     # The results still without a frozen statement (owner, 2026-12-01: Lean-verified means the whole
-    # paper), from scripts/certify.py unfrozen on main.
+    # paper), from scripts/certify.py unfrozen on main. Its list is by result: "only those" made the
+    # agents leave out the missing items of the other results (P001, P007; owner, 2026-12-23).
     um=$(certify_py unfrozen 2>/dev/null | awk -v p="$paper" '$1 == p { $1 = ""; sub(/^ /, ""); print }')
     if [ -n "$um" ]; then
-      add_situation "The paper already has frozen statements. Freeze the results that have none yet, and only those: $um (AGENTS.md §6.1 and §9: the paper is Lean-verified only when every result is frozen and proved)."
+      add_situation "The paper already has frozen statements. Freeze the results that have none yet: $um. Do not freeze again what is frozen; but a claim of a result that no frozen statement says (an item, a sentence \"Hence...\") is frozen too, or gets its entry \`SC<n>\` if it does not fit in this pull request (AGENTS.md §6.1, §6.6 (a) and §9: the paper is Lean-verified only when every claim is frozen and proved)."
     else
       add_situation "The paper already has frozen statements: freeze only what is missing."
     fi

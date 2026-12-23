@@ -57,7 +57,7 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
    re-check: only such passes count):
    - `back-translation`: from the Lean alone (frozen statements, definitions unfolded, without
      reading `blueprint.md` or the paper first), write each frozen statement in mathematics, then
-     compare with the paper's node;
+     compare with the paper's node, claim by claim, items and sentences outside them;
    - `double-formalisation`: state the main result again in Lean, independently (in
      `Exploration/<prefix>/`), and prove it equivalent to the frozen statement, or find where they
      differ;
@@ -67,6 +67,10 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
    entry to the paper's `statement-corrections.md` (the Lean statement mistranslates the paper) or
    `errata.md` (the paper is wrong), as AGENTS.md §6.6 says. A failed re-check disputes the paper and
    caps every paper that depends on it.
+   A claim of a result that no frozen statement says is not a failed re-check (what is frozen may be
+   right), but the paper is not entirely in Lean: add an entry `SC<n>` without a `- Frozen
+   statement:` line (AGENTS.md §6.6 (a), owner 2026-12-23), never only a line under Not done. The
+   paper goes back to level 1 until the claim is frozen and proved.
 4. **Candidate directions** (`roadmaps/<Roadmap>/directions.md`): a candidate that a paper of the
    library now answers, or that is known in the literature, gets a line under its entry
    `Dropped (<date>, garden, <model>): <reason, with the paper and label or [KEY, part]>`. Never
@@ -88,8 +92,8 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
 
 You may change only `Incognita/` (lemmas and theorems, no deletion), `Incognita.lean`,
 `catalogue/relations.toml`, `catalogue/garden.md`, `Dropped` lines in `roadmaps/*/directions.md`,
-new entries of `papers/*/errata.md` and `papers/*/statement-corrections.md` after a failed
-re-check, and drafts in `Exploration/` (AGENTS.md §2).
+new entries of `papers/*/errata.md` and `papers/*/statement-corrections.md` (a failed re-check, or a
+claim without a frozen statement), and drafts in `Exploration/` (AGENTS.md §2).
 Formats of `relations.toml` and `garden.md`: `catalogue/README.md`. Commit with a message
 `Garden: <what was examined>`. Summary (AGENTS.md §1): Results (each relation proved, in mathematics,
 with its Lean name), Frozen statements (None), Sources read, Not done (`Ask-owner:` lines),
@@ -100,5 +104,5 @@ or its formalisation), and Quality pass only if task.md asks for it.
 
 Delete or change a theorem, a statement or a proof marker; record a subsumption without a Lean proof
 and a quantitative comparison; add a definition (only `lemma` and `theorem`); edit papers (other
-than an erratum or a statement correction after a failed re-check); log a re-check you did not
+than a new entry of errata or statement corrections, as above); log a re-check you did not
 complete; edit or delete a line of `garden.md` or of `directions.md`.

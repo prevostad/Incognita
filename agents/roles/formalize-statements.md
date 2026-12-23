@@ -25,7 +25,10 @@ than speed.
 Lean, AGENTS.md §9): every `theorem`, `proposition`, `corollary` and `lemma`, the lemmas that
 other results use included (each becomes a frozen statement that later papers can use; `prove` then
 uses it in the proofs that need it). Cited results (`cite:`) are not frozen. Every part of a
-result is covered: a result with items (a)–(c) gets its statements for all its items. State each
+result is covered: a result with items (a)–(c) gets its statements for all its items, and for the
+sentences outside them ("Hence…"). A claim you leave out of a result you freeze, or freeze in a
+weaker form, gets an entry `SC<n>` in `statement-corrections.md` (AGENTS.md §6.6 (a)), never only a
+line under `Not done`: without it the paper would pass for Lean-verified. State each
 lemma as the paper does; when the dependencies already have it (AGENTS.md §6.7), the proof will be
 one line, never a second copy. When the
 paper already has frozen statements, `.agents/task.md` lists the results that still have none:
