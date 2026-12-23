@@ -59,9 +59,12 @@ head; `AGENTS.md`.
   entries of `catalogue/relations.toml` and `catalogue/garden.md` match what was done; a new entry
   `SC<n>` quotes a claim of the paper that no frozen statement says (search them all); a
   contradiction is reported with an `Ask-owner:` line. A re-check (`back-translation`,
-  `double-formalisation`, `known-cases`) logged `confirmed` was really done (its Lean or its
-  back-translation is in the pull request or its description) and brings something new for that
-  paper (AGENTS.md §9); a `failed` one comes with its erratum or statement correction. A `Dropped`
+  `double-formalisation`, `known-cases`, `coverage`, `numerical`) logged `confirmed` was really done:
+  its Lean, its back-translation, its list of claims or its table of recomputed numbers is in the pull
+  request or its description (check two or three of them). It is useful if level 3 lacks it for the
+  paper as it is now (report of `scripts/certify.py`), or if it brings something new (AGENTS.md §9). A row of
+  the whole paper covers all of it, or all that changed since the commit it names; a `failed` one
+  comes with its erratum or statement correction, an `incomplete` one with its `SC<n>`. A `Dropped`
   line in `directions.md` gives a checkable reason (a paper and label, or `[KEY, part]` you check);
   `garden.md` and `directions.md` only gain lines.
 - **Literature** (`bibliographer`): check at least two notes or metadata entries against the source

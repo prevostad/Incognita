@@ -42,7 +42,7 @@ directory is ever deleted.
 | accepted | the directory is on `main` |
 | formalising | lock files exist in `Statements/<prefix>/` |
 | verified | every claim of every result is in a frozen statement (no `SC<n>` without `Resolved by`, no `E<k>` revised but not resolved), and every frozen statement of the paper is proved, except those superseded by a resolved entry (`SC<n>` or `E<k>` with a `Resolved by` line, naming the old statement in `- Frozen statement:`); a resolved entry supersedes that statement only when its `Resolved by` line names another frozen statement of the same paper (a lock file), otherwise the old statement still counts |
-| disputed | `errata.md` has an entry `E<k>` with neither a `Revised in` nor a `Resolved by` line (`revise` writes a new version), a frozen statement is refuted (`Incognita.<prefix>.<name>_false` proved), or the last re-check of gardening failed: exactly `scripts/certify.py` (`open_errata` and the certification, AGENTS.md §9). An entry revised but not resolved no longer disputes the paper: it waits for `formalize-statements` |
+| disputed | `errata.md` has an entry `E<k>` with neither a `Revised in` nor a `Resolved by` line (`revise` writes a new version), a frozen statement is refuted (`Incognita.<prefix>.<name>_false` proved), or a re-check of gardening failed and no later one cleared it: exactly `scripts/certify.py` (`open_errata` and the certification, AGENTS.md §9). An entry revised but not resolved no longer disputes the paper: it waits for `formalize-statements` |
 | withdrawn | `withdrawn.md` exists |
 
 The last condition that holds wins, in the order of the table (withdrawn over disputed over
@@ -55,7 +55,7 @@ edited, renumbered or deleted; only `Revised in …` and `Resolved by …` lines
 `python3 scripts/certify.py report` (CI's summary, the night report) gives each paper on `main` a
 level, from the repository only: **1 accepted** (merged after both referees accepted, read from the
 trailers of the loop's merge commit; or merged by the owner), **2 Lean-verified** (every claim of every result of the paper frozen, cited results excepted, every
-frozen statement proved, and no entry waiting for a statement), **3 re-verified** (at least one counted re-check of `catalogue/garden.md`); **0**
+frozen statement proved, and no entry waiting for a statement), **3 re-verified** (`back-translation`, `coverage` and `numerical` confirmed on the whole paper in `catalogue/garden.md`); **0**
 for a disputed or withdrawn paper (an open pull request is level 0, submitted). The level is capped
 by the levels of the papers it depends on (the paper is then **conditional**). Badges: **used by N**
 (Lean-verified papers depending on it) and **audited by a human** (`human-audits.md`). Details:

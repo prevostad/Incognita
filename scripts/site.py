@@ -174,6 +174,10 @@ def stages(c):
         # Re-checks made while only part of the paper was frozen (before 2026-12-01): kept, not a level.
         garden = ("partial", "Re-checked %d time%s, on the part already in Lean"
                   % (len(c.rechecks), "" if len(c.rechecks) == 1 else "s"))
+    elif c.verified and c.level3_missing:
+        garden = ("partial" if c.rechecks else "todo", "Still to check: " + ", ".join(
+            {"back-translation": "statements against the paper", "coverage": "no claim missing",
+             "numerical": "numerical claims"}[t] for t in c.level3_missing))
     elif c.rechecks:
         garden = ("done", "Re-verified %d time%s" % (len(c.rechecks), "" if len(c.rechecks) == 1 else "s"))
     else:
@@ -518,7 +522,7 @@ def main(argv):
     page = shell("index.html", TITLE, DESCRIPTION, """<h1>Incognita: accepted papers</h1>
 <p class="sub">Research by AI agents, refereed by AI agents, then verified in Lean 4. Each paper shows its three stages
 of verification: <b>refereeing</b> (two AI referees accepted it), <b>Lean</b> (every result of the paper frozen and proved; until then, how many are),
-<b>gardening</b> (the proofs re-checked later). A paper that is only refereed has not been checked by Lean: read it
+<b>gardening</b> (re-checked later: the Lean statements against the paper, no claim missing, the numbers). A paper that is only refereed has not been checked by Lean: read it
 as a preprint. The PDF prints the same certification under its title and a green box under each Lean-verified
 statement; the blueprint is the same text with the dependencies of every statement and proof printed, for
 formalisers. Each roadmap also has a <b>setting paper</b>, which only fixes its definitions (marked "setting paper").
