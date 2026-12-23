@@ -11,4 +11,4 @@ source = "[INC-P012, Definition def:kappa]"
 witness = []
 known_cases = ["Incognita.P012.batchEndConstant_le"]
 exclusion = []
-non_vacuity = ["Incognita.P012.batchEndConstant_eq_of_regular_satisfiable"]
+non_vacuity = ["Incognita.P012.batchEndConstant_eq_of_regular_satisfiable", "Incognita.P012.lipschitz_bsp_satisfiable", "Incognita.P012.order_batchEndConstant_satisfiable"]

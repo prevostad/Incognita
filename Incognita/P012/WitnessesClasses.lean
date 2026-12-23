@@ -6,15 +6,17 @@ Authors: Incognita contributors
 module
 
 public import Incognita.P012.Bernoulli
+public import Incognita.P012.BoundaryInfo
 public import Incognita.P012.WitnessesBSP
 
 /-! # P012: joint satisfiability of the statements on the structured Bernoulli classes
 
 The lemma `<name>_satisfiable` says that explicit objects satisfy all the hypotheses of
 `Incognita.Statements.P012.<name>` at once (AGENTS.md §6.4), for Theorem `thm:struct-upper`, Lemma
-`lem:affine-regular` and Corollaries `cor:linear` and `cor:unimodal`. On two arms the class `Θ_B` is
-at once a linear class (canonical features of `ℝ²` on their maximal domain, `linearClass_canonical`)
-and a unimodal class (complete graph, `unimodalClass_top`). The instance is
+`lem:affine-regular` and Corollaries `cor:linear`, `cor:unimodal`, `cor:lipschitz` and `cor:order`.
+On two arms the class `Θ_B` is at once a linear class (canonical features of `ℝ²` on their maximal
+domain, `linearClass_canonical`), a unimodal class (complete graph, `unimodalClass_top`) and a
+Lipschitz class (distance `1` between the arms, `L = 1`, `lipschitzClass_discrete`). The instance is
 `θ = (Ber(1/2), Ber(1/4))`, regular in `Θ_B` and with confusing instances, the grid is `𝖣_2` (ratio
 limit `x = 2`), the learner of the lower bounds is HY and the margin is `ε = 1/2`. -/
 
@@ -250,5 +252,93 @@ lemma unimodal_hy_satisfiable : (1 : ℝ) < 2 ∧ Tendsto dExpTwo.ratio atTop (n
 lemma unimodal_bsp_satisfiable : (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 ∧ (1 : ℝ) < 2 ∧
     Tendsto dExpTwo.ratio atTop (nhds 2) ∧ thetaQuarter ∈ unimodalClass (⊤ : SimpleGraph Bool) :=
   ⟨by norm_num, unimodal_hy_satisfiable⟩
+
+/-! ### `cor:lipschitz`: the distance `1` between two arms and `L = 1`, for which the class is `Θ_B`
+-/
+
+/-- The distance `1` between the two arms. -/
+abbrev discreteDist (b c : Bool) : ℝ := if b = c then 0 else 1
+
+/-- `cor:lipschitz`, the class and the constants. -/
+lemma lipschitz_constants_satisfiable :
+    ((∀ b c, discreteDist b c = 0 ↔ b = c) ∧ (∀ b c, discreteDist b c = discreteDist c b) ∧
+      (∀ b c c', discreteDist b c' ≤ discreteDist b c + discreteDist c c') ∧ (0 : ℝ) < 1) ∧
+    thetaQuarter ∈ lipschitzClass discreteDist 1 := by
+  refine ⟨⟨fun b c ↦ by simp [discreteDist], fun b c ↦ by simp [discreteDist, eq_comm],
+    fun b c c' ↦ ?_, one_pos⟩, ?_⟩
+  · cases b <;> cases c <;> cases c' <;> norm_num [discreteDist]
+  · exact lipschitzClass_discrete (α := Bool) ▸ twoArmInstance_oneQuarter_mem
+
+/-- `cor:lipschitz`(i): HY on the grid `𝖣_2`, `x = 2`; the counts are logarithmic. -/
+lemma lipschitz_regret_lower_satisfiable :
+    ((∀ b c, discreteDist b c = 0 ↔ b = c) ∧ (∀ b c, discreteDist b c = discreteDist c b) ∧
+      (∀ b c c', discreteDist b c' ≤ discreteDist b c + discreteDist c c') ∧ (0 : ℝ) < 1) ∧
+    (1 : ℝ) < 2 ∧ Tendsto dExpTwo.ratio atTop (nhds 2) ∧ IsBatched hyDExpTwo dExpTwo ∧
+    IsConsistentAtBatchEnds hyDExpTwo dExpTwo (lipschitzClass discreteDist 1) ∧
+    thetaQuarter ∈ lipschitzClass discreteDist 1 ∧
+    ∀ b, b ≠ bestArm thetaQuarter → Asymptotics.IsBigO atTop
+      (fun ℓ : ℕ ↦ ∫ ω, (pullCount IT.action b (dExpTwo.t ℓ) ω : ℝ)
+        ∂(trajMeasure hyDExpTwo (Environment.bandit thetaQuarter)))
+      (fun ℓ : ℕ ↦ Real.log (dExpTwo.t ℓ)) := by
+  have ⟨_, h1, h2, h3, h4, _⟩ := bernoulli_hypotheses
+  exact ⟨lipschitz_constants_satisfiable.1, h1, h2, h3,
+    lipschitzClass_discrete (α := Bool) ▸ h4, lipschitz_constants_satisfiable.2,
+    hyDExpTwo_log_of_lt_half oneQuarter_lt_half⟩
+
+/-- `cor:lipschitz`(ii): the grid `𝖣_2`, `x = 2`. -/
+lemma lipschitz_hy_satisfiable :
+    ((∀ b c, discreteDist b c = 0 ↔ b = c) ∧ (∀ b c, discreteDist b c = discreteDist c b) ∧
+      (∀ b c c', discreteDist b c' ≤ discreteDist b c + discreteDist c c') ∧ (0 : ℝ) < 1) ∧
+    (1 : ℝ) < 2 ∧ Tendsto dExpTwo.ratio atTop (nhds 2) ∧
+    thetaQuarter ∈ lipschitzClass discreteDist 1 :=
+  ⟨lipschitz_constants_satisfiable.1, by norm_num, tendsto_ratio_dExpTwo,
+    lipschitz_constants_satisfiable.2⟩
+
+/-- `cor:lipschitz`(iii): moreover `ε = 1/2`. -/
+lemma lipschitz_bsp_satisfiable :
+    (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 ∧
+    ((∀ b c, discreteDist b c = 0 ↔ b = c) ∧ (∀ b c, discreteDist b c = discreteDist c b) ∧
+      (∀ b c c', discreteDist b c' ≤ discreteDist b c + discreteDist c c') ∧ (0 : ℝ) < 1) ∧
+    (1 : ℝ) < 2 ∧ Tendsto dExpTwo.ratio atTop (nhds 2) ∧
+    thetaQuarter ∈ lipschitzClass discreteDist 1 :=
+  ⟨by norm_num, lipschitz_hy_satisfiable⟩
+
+/-! ### `cor:order` -/
+
+/-- `cor:order`, the constant `C_𝒫` and HY: `Θ_B`, its instance `(Ber(1/2), Ber(1/4))` and the grid
+`𝖣_2`, `x = 2`. -/
+lemma order_hy_satisfiable : IsStructuredClass (bernoulliClass Bool) ∧ (1 : ℝ) ≤ 2 ∧
+    Tendsto dExpTwo.ratio atTop (nhds 2) ∧ thetaQuarter ∈ bernoulliClass Bool :=
+  ⟨isStructuredClass_bernoulliClass, by norm_num, tendsto_ratio_dExpTwo,
+    twoArmInstance_oneQuarter_mem⟩
+
+/-- `cor:order`, the bounds on `κ`: moreover `C_∂(θ) > 0`, since `θ` has an alternative at the
+boundary. -/
+lemma order_batchEndConstant_satisfiable :
+    IsStructuredClass (bernoulliClass Bool) ∧ (1 : ℝ) ≤ 2 ∧
+    Tendsto dExpTwo.ratio atTop (nhds 2) ∧ thetaQuarter ∈ bernoulliClass Bool ∧
+    0 < boundaryConstant (bernoulliClass Bool) thetaQuarter :=
+  ⟨isStructuredClass_bernoulliClass, by norm_num, tendsto_ratio_dExpTwo,
+    twoArmInstance_oneQuarter_mem, boundaryConstant_pos isStructuredClass_bernoulliClass
+      twoArmInstance_oneQuarter_mem ⟨_, twoArmInstance_half_mem_boundaryAlternatives⟩⟩
+
+/-- `cor:order`, the four classes: `(Ber(1/2), Ber(1/4))` is in each of them, and it has a confusing
+instance in the linear one, `(Ber(1/2), Ber(3/4))`. -/
+lemma order_classes_satisfiable :
+    thetaQuarter ∈ bernoulliClass Bool ∧ thetaQuarter ∈ unimodalClass (⊤ : SimpleGraph Bool) ∧
+    (((∀ b c, discreteDist b c = 0 ↔ b = c) ∧ (∀ b c, discreteDist b c = discreteDist c b) ∧
+      (∀ b c c', discreteDist b c' ≤ discreteDist b c + discreteDist c c') ∧ (0 : ℝ) < 1) ∧
+      thetaQuarter ∈ lipschitzClass discreteDist 1) ∧
+    ((Function.Injective canonicalFeature ∧ canonicalDomain.Nonempty ∧ IsOpen canonicalDomain ∧
+      Convex ℝ canonicalDomain ∧
+      ∀ b, ∀ β ∈ canonicalDomain, inner ℝ (canonicalFeature b) β ∈ Set.Ioo (0 : ℝ) 1) ∧
+      thetaQuarter ∈ linearClass canonicalFeature canonicalDomain) ∧
+    (confusing (linearClass canonicalFeature canonicalDomain) thetaQuarter).Nonempty := by
+  refine ⟨twoArmInstance_oneQuarter_mem, unimodal_constants_satisfiable,
+    lipschitz_constants_satisfiable, linear_constants_satisfiable, ?_⟩
+  rw [linearClass_canonical]
+  exact ⟨twoArmInstance threeQuarters, twoArmInstance_mem_confusing_of_mem oneQuarter_lt_half
+    half_lt_threeQuarters (twoArmInstance_mem_bernoulliClass_of_half_lt half_lt_threeQuarters
+      (by norm_num))⟩
 
 end Incognita.P012

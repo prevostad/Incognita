@@ -612,8 +612,15 @@ public import Statements.P012.linear_bsp
 public import Statements.P012.linear_constants
 public import Statements.P012.linear_isRegularIn
 public import Statements.P012.linear_regret_lower
+public import Statements.P012.lipschitz_bsp
+public import Statements.P012.lipschitz_constants
+public import Statements.P012.lipschitz_hy
+public import Statements.P012.lipschitz_regret_lower
 public import Statements.P012.multi_arm_klBer_tail
 public import Statements.P012.one_batch_ahead
+public import Statements.P012.order_batchEndConstant
+public import Statements.P012.order_classes
+public import Statements.P012.order_hy
 public import Statements.P012.regret_liminf_boundary
 public import Statements.P012.regret_liminf_twoLevel
 public import Statements.P012.regret_limsup_bhattacharyya

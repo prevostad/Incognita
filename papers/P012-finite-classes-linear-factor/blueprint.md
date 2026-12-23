@@ -6,8 +6,7 @@ The paper has 43 results (theorems, propositions, corollaries and lemmas, cited 
 They are frozen over several statements pull requests (AGENTS.md §6.1, at most about 800 lines of
 Lean each). The first one (this table's first version) adds the definitions of Sections 2–4 that do
 not involve the learners, their checks, and the statements of Lemmas `lem:boundary` and `lem:path`.
-The rows marked "not yet frozen" are frozen by the next ones; the learner `BSP` (Definition
-`def:bsp`) and the definitions of the appendices come with them.
+The learner `BSP` (Definition `def:bsp`) and the definitions of the appendices come with the next ones.
 The second one adds the statements that need no new definition: Lemmas `lem:chernoff` and
 `lem:twolevel`(i)–(iii), Proposition `prop:lower`, Theorems `thm:main`(i), `thm:boundary` (except
 the first claim of (i)) and `thm:twolevel`. The third one adds the learner `FEML` (Definitions
@@ -23,8 +22,8 @@ learner `BSP` (Definitions `def:bsp` and `def:bsp-feasible`) and the lemmas of t
 `thm:struct-upper`: `lem:bsp-alloc`, `lem:bsp-continuity`, `lem:hoeffding-stack`, `lem:multi-kl`,
 `lem:bsp-service`, `lem:bsp-grid`, `lem:bsp-leader`, `lem:bsp-good` and `lem:bsp-decomp`. The seventh
 one, which needs no new definition, adds Theorem `thm:struct-upper`, Lemma `lem:affine-regular` and
-Corollaries `cor:linear` and `cor:unimodal`. The next one, the last, adds Corollaries `cor:lipschitz`
-and `cor:order` (modelling decision 36).
+Corollaries `cor:linear` and `cor:unimodal`. The eighth one, the last, which needs no new definition
+either, adds Corollaries `cor:lipschitz` and `cor:order`: every result of the paper is frozen.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -96,7 +95,10 @@ and `cor:order` (modelling decision 36).
 | cor:unimodal | frozen | Incognita.Statements.P012.unimodal_hy | (ii) |
 | cor:unimodal | frozen | Incognita.Statements.P012.unimodal_bsp | (iii) |
 | def:lipschitz | definition | Incognita.BatchedBandits.lipschitzClass, Incognita.BatchedBandits.tent | new |
-| cor:lipschitz | corollary | (not yet frozen) | |
+| cor:lipschitz | frozen | Incognita.Statements.P012.lipschitz_constants | the class, the regularity of every instance, and $C_\partial=C$ = the value of the linear program of the tents |
+| cor:lipschitz | frozen | Incognita.Statements.P012.lipschitz_regret_lower | (i) |
+| cor:lipschitz | frozen | Incognita.Statements.P012.lipschitz_hy | (ii) |
+| cor:lipschitz | frozen | Incognita.Statements.P012.lipschitz_bsp | (iii) |
 | def:twolevel | definition | Incognita.BatchedBandits.twoLevelConstant | new |
 | lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_bounds | (i); proved by `Incognita.P012.twoLevelConstant_bounds` (`Incognita/P012/TwoLevel.lean`), with `Incognita.P012.le_sum_mul_klDiv_of_mem_boundaryAlternatives` (from the confusing instances to the boundary) and `Incognita.P007.gravesLai_reduction` (finite weights) |
 | lem:twolevel | frozen | Incognita.Statements.P012.twoLevelConstant_eq_of_boundary_empty | (ii); proved by `Incognita.P012.twoLevelConstant_eq_of_boundary_empty` |
@@ -105,7 +107,9 @@ and `cor:order` (modelling decision 36).
 | thm:twolevel | frozen | Incognita.Statements.P012.regret_liminf_twoLevel | (i); proved by `Incognita.P012.regret_liminf_twoLevel` (`Incognita/P012/BoundaryRegret.lean`): the constraints of a limit of the normalised counts are `Incognita.P012.le_sum_mul_of_tendsto`; the case $x=1$ is not apart, since `Incognita.P012.two_batches_ahead` holds for every grid |
 | thm:twolevel | frozen | Incognita.Statements.P012.regret_limsup_twoLevel | (ii); proved by `Incognita.P012.regret_limsup_twoLevel`, with `Incognita.BatchedBandits.frequently_lt_regret_div_log_t_of_not_isBigO` (counts that are not logarithmic) |
 | def:cp | definition | Incognita.BatchedBandits.allLawsConstant | new |
-| cor:order | corollary | (not yet frozen) | |
+| cor:order | frozen | Incognita.Statements.P012.order_hy | $0<C_{\mathcal P}(\theta)<\infty$, and the claims on HY |
+| cor:order | frozen | Incognita.Statements.P012.order_batchEndConstant | the two displays: the bounds on $\kappa(\theta)$ and on $\kappa(\theta)/x^2$ |
+| cor:order | frozen | Incognita.Statements.P012.order_classes | $C_\partial=C>0$ on the four Bernoulli classes |
 | thm:fluct | frozen | Incognita.Statements.P012.regret_limsup_bhattacharyya | the lower bound; proved by `Incognita.P012.regret_limsup_bhattacharyya` (`Incognita/P012/LastBatchRegret.lean`), from `lem:fluct` and `lem:midpoint`(i): the tilt is `Incognita.P012.exists_bhattacharyya_midpoint_tilt`, the shift of one and two indices `Incognita.P012.sq_le_mul_of_one_le_liminf` |
 | thm:fluct | frozen | Incognita.Statements.P012.two_mul_chernoffCoeff_half_le_klDiv | $b\ne a^\star(\theta)$, $2\mathrm{Ch}_{1/2}\le\mathrm{KL}$, the case of equality, the strict inequalities; proved by `Incognita.P012.two_mul_chernoffCoeff_half_le_klDiv` (`Incognita/P012/Midpoint.lean`), from `lem:midpoint`(ii) |
 | def:qr | definition | Incognita.BatchedBandits.twoArmInstance | $\Theta_{q,r}$ = `{twoArmInstance q, twoArmInstance r}`; $\mathrm{Bh}_{q,r}$ = `chernoffCoeff (1/2) (Ber q) (Ber r)` and $\mathrm{Ch}^\star_{q,r}$ = `⨆ s ∈ [0, 1], chernoffCoeff s …` inline |
@@ -189,8 +193,9 @@ which also has a second witness for `IsRegularIn`, with a confusing instance
 
 Non-vacuity of the frozen statements: `Incognita/P012/Witnesses.lean` and, for those on the tilted
 measure and the last batch, `Incognita/P012/WitnessesTilt.lean`, for the lemmas on `BSP`,
-`Incognita/P012/WitnessesBSP.lean`, and for `thm:struct-upper`, `lem:affine-regular`, `cor:linear` and
-`cor:unimodal`, `Incognita/P012/WitnessesClasses.lean` (`<name>_satisfiable`).
+`Incognita/P012/WitnessesBSP.lean`, and for `thm:struct-upper`, `lem:affine-regular`, `cor:linear`,
+`cor:unimodal`, `cor:lipschitz` and `cor:order`, `Incognita/P012/WitnessesClasses.lean`
+(`<name>_satisfiable`).
 
 ## Modelling decisions
 
@@ -363,15 +368,19 @@ measure and the last batch, `Incognita/P012/WitnessesTilt.lean`, for the lemmas 
     defining equations; $\gamma$ and $\tilde m$ are functions of $m'$, defined for every real vector and used
     on $(0,1)^{\mathcal A}$. The instance $(\mathrm{Ber}(\tilde m_c))_c$ is `bernoulliBandit p` for the `p`
     with values in `unitInterval` whose coordinates are the $\tilde m_c$ (one and only one exists).
-36. **Left for the last statements pull request**: `cor:lipschitz` and `cor:order`; every definition they
-    use exists. Intended shape: `cor:lipschitz` as `cor:unimodal`, in four statements, with
-    `Θ = lipschitzClass d L`, the metric given by `d b c = 0 ↔ b = c`, symmetry and the triangle
-    inequality, `0 < L`, and $C(\theta)$ equal to the infimum over `η : α → ℝ≥0` under the constraints of
-    the tents (`tent d L θ c`, `c ≠ bestArm θ`); `cor:order` in three statements: $0<C_{\mathcal P}<\infty$
-    with the claims on HY, the bounds $x^2C_\partial\le C_x\le\kappa\le x^2C_{\mathcal P}$ with their
-    quotient by $x^2$, and $C_\partial=C>0$ on the four Bernoulli classes. On two arms the distance $1$
-    with $L=1$ gives $\Theta_{\mathrm{Lip}}=\Theta_{\mathrm B}$ (`lipschitzClass_discrete`), so the
-    witnesses of `WitnessesClasses.lean` serve again.
+36. **Lipschitz bandits** (`cor:lipschitz`). The class is a variable `Θ` with its defining equation
+    `Θ = lipschitzClass d L`, as in decision 33. The metric is a function `d : α → α → ℝ` with the axioms
+    of a metric as hypotheses (`d b c = 0 ↔ b = c`, symmetry, the triangle inequality; $d\ge0$ follows), and
+    `0 < L`; they are hypotheses of the four statements, although items (i) and (ii) could do with less.
+    The linear program of the tents is written with finite weights in `ℝ≥0∞`, like $C_\partial$
+    (decision 4). On two arms the distance $1$ with $L=1$ gives $\Theta_{\mathrm{Lip}}=\Theta_{\mathrm B}$
+    (`lipschitzClass_discrete`), which is the witness.
+37. **The order $x^2$** (`cor:order`), in three statements. $\kappa(\theta)/x^2$ is a quotient in `ℝ≥0∞` by
+    `ENNReal.ofReal (x ^ 2)`, which is in $[1,\infty)$. "The optimal batch-end constant grows exactly as
+    $x^2$" is not a separate claim: it is the second display, whose bounds depend neither on $x$ nor on the
+    grid. The last sentence, on the four classes, is one conjunction, each side being for every graph,
+    metric and $L$, or features and $D$, under the hypotheses of Definitions `def:unimodal`,
+    `def:lipschitz` and `def:linear`.
 
 ## Back-translations
 
@@ -1073,6 +1082,63 @@ Difference with the paper's node: none in content (modelling decision 23).
 From the Lean alone: `linear_bsp` with `Θ = unimodalClass G` and without the hypothesis that `θ` is regular.
 
 Difference with the paper's node: none in content (modelling decision 34).
+
+### `Incognita.Statements.P012.lipschitz_constants` (cor:lipschitz, the class and the constants)
+
+From the Lean alone: a function `d` of two arms with `d b c = 0` iff `b = c`, symmetric and satisfying the
+triangle inequality, `L > 0`, and `Θ = lipschitzClass d L`, the instances of `bernoulliClass α` with
+`|m_b - m_c| ≤ L d(b, c)` for all `b`, `c`. Then `Θ ⊆ bernoulliClass α`, `Θ` satisfies `IsStructuredClass`, and
+every `θ ∈ Θ` is regular in `Θ` with `boundaryConstant Θ θ = structuredConstant Θ θ`, equal to the infimum of
+`∑_b η_b gap θ b` over the finite nonnegative weights `η` such that, for every arm `c ≠ bestArm θ`,
+`∑_b η_b klBer (m_b(θ)) (max (m_b(θ)) (max_a m_a(θ) - L d(b, c))) ≥ 1`.
+
+Difference with the paper's node: none in content (modelling decision 36).
+
+### `Incognita.Statements.P012.lipschitz_regret_lower` (cor:lipschitz (i))
+
+From the Lean alone: `linear_regret_lower` with `Θ = lipschitzClass d L`, `d` and `L` as above.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.lipschitz_hy` (cor:lipschitz (ii))
+
+From the Lean alone: `unimodal_hy` with `Θ = lipschitzClass d L`, `d` and `L` as above; the sum of the limit is
+over all the arms `b ≠ bestArm θ`.
+
+Difference with the paper's node: none in content (modelling decision 23).
+
+### `Incognita.Statements.P012.lipschitz_bsp` (cor:lipschitz (iii))
+
+From the Lean alone: `unimodal_bsp` with `Θ = lipschitzClass d L`, `d` and `L` as above.
+
+Difference with the paper's node: none in content (modelling decision 34).
+
+### `Incognita.Statements.P012.order_hy` (cor:order, the constant and HY)
+
+From the Lean alone: at least two arms, `Θ` satisfying `IsStructuredClass`. For every `θ ∈ Θ`, the sum over the
+arms of positive gap of `ofReal (gap θ b) / dInf unitLaws (θ b) (max_c mean_c(θ))` is in `(0, ∞)`. The family
+`g ↦ hy 1 2 g` is in `InfoModel 0`; on every grid with `g.ratio → x`, `1 ≤ x`, it is consistent at the batch
+ends on `Θ`, and for `θ ∈ Θ`, `ofReal (R_θ(t_ℓ) / log t_ℓ)` tends in `ℝ≥0∞` to `ofReal (x²)` times this sum.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.order_batchEndConstant` (cor:order, the two displays)
+
+From the Lean alone: `Θ` satisfying `IsStructuredClass`, a grid with `g.ratio → x`, `1 ≤ x`, `θ ∈ Θ`. In `ℝ≥0∞`,
+`ofReal (x²) * boundaryConstant Θ θ ≤ twoLevelConstant Θ x θ ≤ batchEndConstant Θ g θ ≤
+ofReal (x²) * allLawsConstant θ`; and if `0 < boundaryConstant Θ θ`, then
+`boundaryConstant Θ θ ≤ batchEndConstant Θ g θ / ofReal (x²) ≤ allLawsConstant θ`.
+
+Difference with the paper's node: none in content (modelling decision 37).
+
+### `Incognita.Statements.P012.order_classes` (cor:order, the four classes)
+
+From the Lean alone: at least two arms. `boundaryConstant Θ θ = structuredConstant Θ θ` and
+`0 < structuredConstant Θ θ` in each of these cases: `Θ = bernoulliClass α` and `θ ∈ Θ`; `Θ = unimodalClass G`
+for a simple graph `G` and `θ ∈ Θ`; `Θ = lipschitzClass d L` for `d` and `L` as in `lipschitz_constants` and
+`θ ∈ Θ`; `Θ = linearClass φ D` for `φ` and `D` as in `linear_constants` and `θ ∈ Θ` with a confusing instance.
+
+Difference with the paper's node: none in content.
 
 ## Open problems
 
