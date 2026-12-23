@@ -111,7 +111,7 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
    paper prefix and labels (`P001 thm:main`), or the paper alone for a check of all of it (step 3); `Check` one of `back-translation`,
    `double-formalisation`, `known-cases`, `coverage`, `numerical`, `implication`, `contradiction`,
    `duplicate`, `same-object`, `directions`; `Outcome` for a re-check is `confirmed: …`,
-   `failed: …` with its `E<k>` or `SC<n>`, `incomplete: SC<n>` or `not checked: <why>` (CI refuses anything else); `Main`
+   `failed: …` with its `E<k>` or `SC<n>`, `incomplete: SC<n>` or `not checked: <why>` (CI refuses anything else: after the commit, run `python3 scripts/certify.py check --base origin/main`); `Main`
    is the commit `origin/main` of task.md.
 7. **Checks**, once, at the end, if you changed Lean files: `scripts/check-build.sh Incognita
    --no-sorry`, `lake exe audit --check`, `lake lint`, `lake exe mk_all --check --lib Incognita`.
