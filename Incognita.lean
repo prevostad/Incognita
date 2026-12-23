@@ -155,6 +155,7 @@ public import Incognita.P001.DiscreteDense
 public import Incognita.P001.DiscreteIsLimitPolicy
 public import Incognita.P001.DiscreteLikelihood
 public import Incognita.P001.EmbedGaussian
+public import Incognita.P001.Examples
 public import Incognita.P001.ExamplesGaussianBox
 public import Incognita.P001.FourBatched
 public import Incognita.P001.FourInvariant
@@ -170,6 +171,7 @@ public import Incognita.P001.LimitPoliciesCompact
 public import Incognita.P001.LocalGaussianBatched
 public import Incognita.P001.LocalGaussianTendsto
 public import Incognita.P001.LowerBound
+public import Incognita.P001.MainTheorem
 public import Incognita.P001.RealizeCell
 public import Incognita.P001.RealizeDiscrete
 public import Incognita.P001.RestartFrozen
@@ -177,6 +179,7 @@ public import Incognita.P001.RestartLevel
 public import Incognita.P001.RewardEmbedding
 public import Incognita.P001.RiskContinuous
 public import Incognita.P001.RiskSemicontinuous
+public import Incognita.P001.ScreenCoreUpper
 public import Incognita.P001.ScreenCost
 public import Incognita.P001.ScreenDeviation
 public import Incognita.P001.ScreenLaw
