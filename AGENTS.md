@@ -1012,12 +1012,17 @@ Before any paper is entirely Lean-verified, the loop runs no gardening pass (the
 - **no theorem lost**: every proof marker is still proved;
 - **re-verification** of a Lean-verified paper, independently of its formalisers: a
   `back-translation` of its frozen statements from the Lean alone, a `double-formalisation`
-  (stated again and proved equivalent), or `known-cases` (instances proved in Lean). A re-check
-  counts for the certification (§9) only if it brings something new: a check type or a model not
+  (stated again and proved equivalent), `known-cases` (instances proved in Lean), `coverage`
+  (every claim of every result, items and sentences outside them, is in a frozen statement) or
+  `numerical` (the numbers of the remarks, examples, tables and figures, recomputed: they are not
+  formalised; a number inside a theorem, proposition, corollary or lemma is a theoretical claim,
+  proved in Lean). Level 3 needs `back-translation`, `coverage` and `numerical`, each confirmed on
+  the whole paper (owner, 2026-12-23); the two others are done in addition. A re-check counts in
+  the counter of re-checks (§9) only if it brings something new: a check type or a model not
   yet used for that paper, or a library changed since its last counted re-check. A failed re-check
   comes with an erratum or a statement correction of the paper (§6.6), and disputes the paper; a
-  claim that no frozen statement says gets its entry `SC<n>` (§6.6 (a)) and the paper goes back to
-  level 1 until it is frozen and proved;
+  claim that no frozen statement says gets its entry `SC<n>` (§6.6 (a)), logged `incomplete`, not
+  `failed`, and the paper goes back to level 1 until it is frozen and proved;
 - **candidate directions**: a candidate answered by a paper of the library, or known, gets a
   `Dropped` line (§4.1).
 
@@ -1035,12 +1040,12 @@ trailers of the loop's merge commits), the gardening log and the human audits. L
 | 0 | submitted | an open pull request (also: disputed, withdrawn, or capped at 0 by a dependency) |
 | 1 | accepted | on `main`, after both referees accepted (or merged by the owner) |
 | 2 | Lean-verified | **every claim of every result of the paper frozen** (each theorem, proposition, corollary and lemma, used by other results or not; cited results excepted), every frozen statement proved (not superseded), and no entry of §6.6 waiting for a statement (an `SC<n>` not resolved, an `E<k>` revised but not resolved), audit OK (owner, 2026-12-01 and 2026-12-23: Lean-verified means every theoretical claim of the paper) |
-| 3 | re-verified | level 2, and at least one counted re-check by gardening (§8) |
+| 3 | re-verified | level 2, and gardening confirmed on the **whole paper**, as it is now (§8): each frozen statement says what the paper says (`back-translation`), no theoretical claim is missing (`coverage`), the numerical claims hold (`numerical`) (owner, 2026-12-23). A new version of `paper.tex` asks for the three again, a new frozen statement for the first two |
 
 - The **level is capped** by the levels of the papers it depends on (§5.6); the paper is
   **conditional** while a dependency is below level 2.
-- A **disputed** paper (an erratum not revised, a refuted frozen statement, or a last re-check that
-  failed) is at level 0, and so caps every paper built on it.
+- A **disputed** paper (an erratum not revised, a refuted frozen statement, or a failed re-check
+  not yet redone) is at level 0, and so caps every paper built on it.
 - A **counter** of the counted re-checks, and two **badges**, independent of the level: **used by
   N** (the Lean-verified papers that depend on it) and **audited by a human** (who, when, which
   version: `papers/<P>/human-audits.md`, the owner's file, lines `- <who>, <YYYY-MM-DD>, v<k>:

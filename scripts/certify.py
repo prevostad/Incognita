@@ -66,7 +66,13 @@ import sys
 import tomllib
 
 REPO_URL = "https://github.com/prevostad/Incognita"
-RECHECK_TYPES = ("back-translation", "double-formalisation", "known-cases")
+# The re-checks of gardening (AGENTS.md 8). A paper reaches level 3 when each check of LEVEL3_CHECKS
+# is confirmed on the whole paper (owner, 2026-12-23): the frozen statements say what the paper
+# says, no claim is missing, the numbers hold.
+LEAN_CHECKS = ("back-translation", "double-formalisation", "known-cases")
+LEVEL3_CHECKS = ("back-translation", "coverage", "numerical")
+RECHECK_TYPES = LEAN_CHECKS + ("coverage", "numerical")
+WHOLE_PAPER = re.compile(r"^P\d{3}( \([^)]*\))?$")   # an Item of garden.md: "P001", "P001 (50 frozen statements)"
 LEVEL_NAMES = {0: "submitted", 1: "accepted", 2: "Lean-verified", 3: "re-verified"}
 # Who did the research of a paper (AGENTS.md 5.1, owner 2026-12-02): A the autonomous loop; B1 an
 # interactive session with no human content; B2 a session guided by a human; C a session from human
@@ -546,8 +552,8 @@ def markers(tree):
 
 # ---------------------------------------------------------------- gardening log
 def garden_rows(tree):
-    """[(date, model, paper prefix, check, outcome, main sha)] of the re-check rows of
-    catalogue/garden.md (columns Date | Model | Item | Check | Outcome | Main)."""
+    """[(date, model, paper prefix, check, outcome, main sha, on the whole paper)] of the re-check rows
+    of catalogue/garden.md (columns Date | Model | Item | Check | Outcome | Main)."""
     rows = []
     for line in (tree.read("catalogue/garden.md") or "").splitlines():
         if not line.startswith("|"):
@@ -558,10 +564,11 @@ def garden_rows(tree):
         m = re.match(r"^(P\d{3})", c[2])
         if not m:
             continue
+        # The details may contain "|" (a norm, a conditional law): the commit is the last column.
         # The documented format: "confirmed: <details>" or "failed: <details>" (catalogue/README.md).
         o = re.match(r"(confirmed|failed)\b", c[4].strip().lower())
         outcome = o.group(1) if o else ""
-        rows.append((c[0], c[1], m.group(1), c[3], outcome, c[5]))
+        rows.append((c[0], c[1], m.group(1), c[3], outcome, c[-1], bool(WHOLE_PAPER.match(c[2]))))
     return rows
 
 
@@ -589,6 +596,35 @@ def counted_rechecks(tree, rows):
             if t is not None:
                 last_tree = t
     return counted
+
+
+def failed_recheck(rows):
+    """The failed re-check that disputes the paper, or None: the last Lean re-check, the last coverage
+    check or the last numerical check. A numerical check never clears a failed back-translation."""
+    for types in (LEAN_CHECKS, ("coverage",), ("numerical",)):
+        last = [r for r in rows if r[3] in types and r[4]][-1:]
+        if last and last[0][4] == "failed":
+            return last[0]
+    return None
+
+
+def level3_missing(tree, p, frozen, rows):
+    """The checks of LEVEL3_CHECKS still to do: the last one on the whole paper must be confirmed, at a
+    commit where paper.tex was the same (the author block aside) and, for the two checks that read
+    the frozen statements, where every current one existed."""
+    out = []
+    for t in LEVEL3_CHECKS:
+        last = [r for r in rows if r[3] == t and r[6]][-1:]
+        ok = bool(last) and last[0][4] == "confirmed" and re.match(r"^[0-9a-f]{7,40}$", last[0][5]) is not None
+        if ok:
+            old = Tree(tree.repo, last[0][5])
+            then, now = [(x.read("papers/%s/paper.tex" % p.dir) or "").replace("\r\n", "\n") for x in (old, tree)]
+            ok = bool(then) and (then == now or attribution_only(then, now))
+            if ok and t != "numerical":
+                ok = {n + ".lock" for n in frozen} <= set(old.ls("Statements/" + p.prefix))
+        if not ok:
+            out.append(t)
+    return out
 
 
 # ---------------------------------------------------------------- referees (merge trailers)
@@ -676,9 +712,10 @@ def certify(tree, audit_file=None):
         c.verified = c.frozen_proved and not c.missing and not c.waiting
         prows = [r for r in rows if r[2] == p.prefix]
         c.rechecks = counted_rechecks(tree, prows)
-        last = prows[-1] if prows else None
-        c.last_recheck = last
-        c.recheck_failed = bool(last and last[4] == "failed")
+        c.failed_recheck = failed_recheck(prows)
+        c.recheck_failed = c.failed_recheck is not None
+        # Level 3: the checks still to do on the whole paper (only read once the paper is at level 2).
+        c.level3_missing = level3_missing(tree, p, frozen, prows) if c.verified else list(LEVEL3_CHECKS)
         refuted = [n for n, s in frozen.items() if s == "refuted"]
         c.disputed_why = []
         if open_errata(p):
@@ -686,7 +723,7 @@ def certify(tree, audit_file=None):
         if refuted:
             c.disputed_why.append("refuted " + " ".join(sorted(refuted)))
         if c.recheck_failed:
-            c.disputed_why.append("re-check failed (%s, %s)" % (last[3], last[0]))
+            c.disputed_why.append("re-check failed (%s, %s)" % (c.failed_recheck[3], c.failed_recheck[0]))
         c.referees = referees(tree, p)
         if p.withdrawn:
             c.own = 0
@@ -695,7 +732,7 @@ def certify(tree, audit_file=None):
             c.own = 0
             c.status = "disputed"
         else:
-            c.own = 3 if c.verified and c.rechecks else 2 if c.verified else 1
+            c.own = 3 if c.verified and not c.level3_missing else 2 if c.verified else 1
             c.status = LEVEL_NAMES[c.own]
         certs[p.prefix] = c
     # Caps by dependencies (a dependency missing from the library caps at 0).
@@ -766,6 +803,8 @@ def notes(c):
             n.append("not frozen yet: " + ", ".join(c.missing))
         if c.waiting:
             n.append(waiting_text(c))
+        if c.verified and c.level3_missing:
+            n.append("still to check for level 3: " + ", ".join(c.level3_missing))
         if c.unattached:
             n.append("attached to no result: " + ", ".join(c.unattached))
     elif c.status != "withdrawn":
@@ -831,7 +870,8 @@ def cmd_report(args, tree):
         "Levels: 0 submitted (open pull request), disputed or withdrawn; 1 accepted; 2 Lean-verified "
         "(every claim of every result of the paper frozen, cited results excepted, and every frozen "
         "statement proved); "
-        "3 re-verified by gardening. A paper's level is capped by "
+        "3 re-verified by gardening (back-translation, coverage and numerical claims confirmed on the whole "
+        "paper as it is now). A paper's level is capped by "
         "the levels of the papers it depends on.",
         "",
         "| Paper | Version | Roadmap | Level | Re-checks | Badges | Notes |",
@@ -900,7 +940,8 @@ def plain_certification(c, certs, submitted=False):
     parts = [review, lean]
     if c.rechecks:
         r = len(c.rechecks)
-        parts.append("%s %s by gardening" % ("re-verified" if c.verified else "re-checked on its frozen part",
+        parts.append("%s %s by gardening" % ("re-verified" if c.own == 3 else "re-checked" if c.verified
+                                             else "re-checked on its frozen part",
                                              "once" if r == 1 else "%d times" % r))
     text = "%s %s.%s" % (head, "; ".join(parts), frozen_notes(c))
     if c.conditional:
@@ -1605,7 +1646,7 @@ def cmd_recheck_needed(args, tree):
             continue
         if any(s == "refuted" for s in c.frozen.values()):
             continue
-        last = c.last_recheck
+        last = c.failed_recheck
         if not _changed_since_recheck(tree, last[5] if last else "", p):
             continue
         out.append((-dep_count[p.prefix], p.num, p.dir, last[3], last[0]))

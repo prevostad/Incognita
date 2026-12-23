@@ -174,6 +174,10 @@ def stages(c):
         # Re-checks made while only part of the paper was frozen (before 2026-12-01): kept, not a level.
         garden = ("partial", "Re-checked %d time%s, on the part already in Lean"
                   % (len(c.rechecks), "" if len(c.rechecks) == 1 else "s"))
+    elif c.verified and c.level3_missing:
+        garden = ("partial" if c.rechecks else "todo", "Still to check: " + ", ".join(
+            {"back-translation": "statements against the paper", "coverage": "no claim missing",
+             "numerical": "numerical claims"}[t] for t in c.level3_missing))
     elif c.rechecks:
         garden = ("done", "Re-verified %d time%s" % (len(c.rechecks), "" if len(c.rechecks) == 1 else "s"))
     else:

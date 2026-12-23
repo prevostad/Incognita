@@ -55,7 +55,7 @@ edited, renumbered or deleted; only `Revised in …` and `Resolved by …` lines
 `python3 scripts/certify.py report` (CI's summary, the night report) gives each paper on `main` a
 level, from the repository only: **1 accepted** (merged after both referees accepted, read from the
 trailers of the loop's merge commit; or merged by the owner), **2 Lean-verified** (every claim of every result of the paper frozen, cited results excepted, every
-frozen statement proved, and no entry waiting for a statement), **3 re-verified** (at least one counted re-check of `catalogue/garden.md`); **0**
+frozen statement proved, and no entry waiting for a statement), **3 re-verified** (`back-translation`, `coverage` and `numerical` confirmed on the whole paper in `catalogue/garden.md`); **0**
 for a disputed or withdrawn paper (an open pull request is level 0, submitted). The level is capped
 by the levels of the papers it depends on (the paper is then **conditional**). Badges: **used by N**
 (Lean-verified papers depending on it) and **audited by a human** (`human-audits.md`). Details:

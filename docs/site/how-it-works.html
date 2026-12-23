@@ -376,7 +376,8 @@ under the title of both its PDFs and on its card on the site.</p>
 <tr><td>1</td><td>accepted</td><td class="wrap">both referees accepted it</td></tr>
 <tr><td>2</td><td>Lean-verified</td><td class="wrap">every claim of every theorem, proposition, corollary and lemma of the paper (cited
 results excepted) has a frozen statement, and every frozen statement is proved</td></tr>
-<tr><td>3</td><td>re-verified</td><td class="wrap">level 2, and a later independent re-check by gardening succeeded</td></tr>
+<tr><td>3</td><td>re-verified</td><td class="wrap">level 2, and gardening confirmed on the whole paper that each
+frozen statement says what the paper says, that no claim is missing, and that the numerical claims hold</td></tr>
 </table></div>
 <p>A paper's level is capped by the levels of the papers it uses; it is <b>conditional</b> while one of them is
 below level 2. A paper with an open erratum is <b>disputed</b>, at level 0. A paper that is only refereed has not
@@ -391,7 +392,8 @@ grey, not frozen yet. In the PDF, a green box “LEAN APPROVED” marks each pro
 <h2 id="gardening">Gardening and literature</h2>
 <p><b>Gardening</b> revisits the Lean-verified papers, oldest first: implications between results, bounds that
 contradict each other (Lean then proves <code>False</code>: a definition is wrong), duplicates, and independent
-re-checks (a new back-translation, a second formalisation, known special cases), counted only when new. A
+re-checks (a new back-translation, a second formalisation, known special cases), counted only when new. It also
+looks for claims missing in Lean and recomputes the numerical claims, which are not formalised. A
 <b>bibliographer</b> reads the original sources, never from memory: it writes notes of the external results a paper
 cites (exact hypotheses, conclusions, constants), checks the bibliographic data, and audits the attribution of
 every verified result, classifying each as new, a rediscovery, or known

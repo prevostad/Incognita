@@ -544,16 +544,36 @@ stmt P002 main '[INC-P002, Theorem (thm:main), item (a)]'
 printf 'paper = "P002-second"\nlabel = "thm:main (a)"\nstatus = "proved"\n' > catalogue/results/P002-main.toml
 m1=$(git rev-parse HEAD)
 printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-21 | m1 | P001 | back-translation | confirmed: the Lean says the statement | %s |\n| 2026-11-22 | m1 | P001 thm:main | back-translation | confirmed | %s |\n' "$m1" "$m1" > catalogue/garden.md
-ok "certify: level 3 after a re-check (documented format \"confirmed: ...\"); a repeated pass brings nothing new" '[[ "$(lv P001)" == "3 re-verified" ]] && C report | grep -q "| 1 (back-translation by m1) |"'
+ok "certify: one re-check (documented format \"confirmed: ...\") is not level 3; a repeated pass brings nothing new" '[[ "$(lv P001)" == "2 Lean-verified" ]] && C report | grep -F "[P001]" | grep -qF "still to check for level 3: coverage, numerical" && C report | grep -q "| 1 (back-translation by m1) |"'
 printf '| 2026-11-23 | m2 | P001 | back-translation | Confirmed: again | %s |\n' "$m1" >> catalogue/garden.md
 ok "certify: another model counts" 'C report | grep -q "| 2 (back-translation by m1, back-translation by m2) |"'
+# Level 3 (owner, 2026-12-23): back-translation, coverage and numerical, each confirmed on the whole
+# paper as it is now; a row on one label, or a check of an older paper.tex, is not enough.
+gkeep=$(cat catalogue/garden.md)
+printf '| 2026-11-23 | m2 | P001 | coverage | confirmed | %s |\n| 2026-11-23 | m2 | P001 fig:a | numerical | confirmed | %s |\n' "$m1" "$m1" >> catalogue/garden.md
+ok "certify: a numerical check of one figure is not the whole paper: level 2" '[ "$(lv P001)" = "2 Lean-verified" ] && C report | grep -F "[P001]" | grep -q "still to check for level 3: numerical |"'
+printf '| 2026-11-23 | m2 | P001 | numerical | not checked: too long | %s |\n' "$m1" >> catalogue/garden.md
+ok "certify: nor is a numerical check not done" '[ "$(lv P001)" = "2 Lean-verified" ]'
+printf '| 2026-11-23 | m2 | P001 | numerical | confirmed: 3 numbers, P(A | B) = 1/2 | %s |\n' "$m1" >> catalogue/garden.md
+ok "certify: level 3 with the three checks on the whole paper" '[ "$(lv P001)" = "3 re-verified" ]'
+cp papers/P001-first/paper.tex "$t/p1l3.tex"; printf 'A new sentence.\n' >> papers/P001-first/paper.tex
+ok "certify: a changed paper.tex asks for the three checks again" '[[ "$(lv P001)" == 2* ]] && C report | grep -F "[P001]" | grep -q "level 3: back-translation, coverage, numerical"'
+cp "$t/p1l3.tex" papers/P001-first/paper.tex
+gfull=$(cat catalogue/garden.md)
+printf '| 2026-11-24 | m2 | P001 | back-translation | failed: SC1 | %s |\n| 2026-11-24 | m2 | P001 | numerical | confirmed | %s |\n' "$m1" "$m1" >> catalogue/garden.md
+ok "certify: a numerical check never clears a failed back-translation" '[[ "$(lv P001)" == "0 disputed"* ]]'
+printf '%s\n| 2026-11-24 | m2 | P001 | numerical | failed: E1 | %s |\n' "$gfull" "$m1" > catalogue/garden.md
+ok "certify: a wrong number disputes the paper" '[[ "$(lv P001)" == "0 disputed"* ]]'
+printf '%s\n| 2026-11-24 | m2 | P001 | coverage | incomplete: SC1 | %s |\n' "$gfull" "$m1" > catalogue/garden.md
+ok "certify: a missing claim does not dispute it, but coverage is to redo" '[ "$(lv P001)" = "2 Lean-verified" ]'
+printf '%s\n| 2026-11-23 | m2 | P001 | coverage | confirmed | %s |\n| 2026-11-23 | m2 | P001 | numerical | confirmed | %s |\n' "$gkeep" "$m1" "$m1" > catalogue/garden.md
 ok "certify: used by a verified paper" 'C report | grep -F "[P001]" | grep -q "used by 1 (P002)"'
 printf -- '- A. Owner, 2026-11-25, v1: read thm:main.\n' > papers/P001-first/human-audits.md
 ok "certify: audited by a human (of an older version)" 'C report | grep -F "[P001]" | grep -q "audited by a human: A. Owner, 2026-11-25, v1 (current: v2)"'
 C leanok >/dev/null
 ok "certify: the PDF gets the verified node" 'grep -qF "\\incognitaverified{thm:main}{Incognita.P001.main}" papers/P001-first/certification.tex'
 ok "certify: a part of a node (label \"thm:main (a)\" in the marker) is found from the docstring" 'grep -qF "\\incognitaverified{thm:main}{Incognita.P002.main}" papers/P002-second/certification.tex'
-ok "certify: the certification line in plain words, with the coverage, badges only when there are some" 'grep -qF "{Incognita library, P001 version 2. Accepted by the owner; Lean-verified (its frozen statement proved; frozen: 1 of 1 result); re-verified 2 times by gardening. Used by 1 Lean-verified paper (P002). Audited by a human: A. Owner, 2026-11-25, version 1 (now version 2).}" papers/P001-first/certification.tex && grep -qF "{Incognita library, P002 version 1. Refereed and accepted by two AI referees; Lean-verified (its frozen statement proved; frozen: 1 of 1 result).}" papers/P002-second/certification.tex'
+ok "certify: the certification line in plain words, with the coverage, badges only when there are some" 'grep -qF "{Incognita library, P001 version 2. Accepted by the owner; Lean-verified (its frozen statement proved; frozen: 1 of 1 result); re-verified 4 times by gardening. Used by 1 Lean-verified paper (P002). Audited by a human: A. Owner, 2026-11-25, version 1 (now version 2).}" papers/P001-first/certification.tex && grep -qF "{Incognita library, P002 version 1. Refereed and accepted by two AI referees; Lean-verified (its frozen statement proved; frozen: 1 of 1 result).}" papers/P002-second/certification.tex'
 # The site's Lean progress (owner, 2026-12-04) counts as proved the results of proved_results: they
 # must be exactly the results with a green box in the PDF. greens <dir> <prefix>: their number, or why not.
 greens() {
@@ -576,12 +596,12 @@ printf '%s\n' '\begin{proposition}\label{prop:extra} P. \end{proposition}' '\beg
 ok "certify: a result without a frozen statement keeps the paper at level 1, and is named" '[ "$(lv P001)" = "1 accepted (by the owner)" ] && C report | grep -F "[P001]" | grep -qF "frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used"'
 ok "certify: unfrozen names them, the used lemma too; a cited result is not required" '[ "$(C unfrozen)" = "P001-first prop:extra lem:used" ]'
 C leanok >/dev/null
-ok "certify: the PDF line says what is not frozen yet, and re-checks are not a level" 'grep -qF "being formalised in Lean (1 of 1 frozen statements proved; frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used); re-checked on its frozen part 2 times by gardening." papers/P001-first/certification.tex'
+ok "certify: the PDF line says what is not frozen yet, and re-checks are not a level" 'grep -qF "being formalised in Lean (1 of 1 frozen statements proved; frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used); re-checked on its frozen part 4 times by gardening." papers/P001-first/certification.tex'
 stmt P001 extra2 '[INC-P001, Proposition `prop:extra`]'
 printf 'paper = "P001-first"\nlabel = "prop:extra"\nstatement = "Incognita.Statements.P001.extra2"\nproof = "Incognita.P001.extra2"\nstatus = "proved"\n' > catalogue/results/P001-extra2.toml
 stmt P001 used2 '[INC-P001, Lemma `lem:used`]'
 printf 'paper = "P001-first"\nlabel = "lem:used"\nstatement = "Incognita.Statements.P001.used2"\nproof = "Incognita.P001.used2"\nstatus = "proved"\n' > catalogue/results/P001-used2.toml
-ok "certify: once it is frozen and proved, the paper is back at its level" '[ "$(lv P001)" = "3 re-verified" ] && [ -z "$(C unfrozen)" ]'
+ok "certify: once it is frozen and proved, the paper is Lean-verified, its re-checks to redo for level 3" '[ "$(lv P001)" = "2 Lean-verified" ] && [ -z "$(C unfrozen)" ]'
 cp "$t/p1keep.tex" papers/P001-first/paper.tex; rm -f Statements/P001/extra2.* Statements/P001/used2.* catalogue/results/P001-extra2.toml catalogue/results/P001-used2.toml
 C leanok >/dev/null
 # A node with two frozen statements, one proved: the grey mark, never the green box; a statement
@@ -593,7 +613,7 @@ printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.old\nResolved 
 C leanok >/dev/null
 ok "certify: a node with only some frozen statements proved gets the mark k of n, not the box" 'grep -qF "\\incognitapartial{thm:main}{1}{2}{Incognita.P001.main}" papers/P001-first/certification.tex && ! grep -qF "\\incognitaverified{thm:main}" papers/P001-first/certification.tex'
 ok "certify: k of n is not a proved result of the site either" '[ "$(greens P001-first P001)" = 0 ]'
-ok "certify: unattached and superseded statements are named in the line" 'grep -qF "being formalised in Lean (1 of 3 frozen statements proved; frozen: 1 of 1 result); re-checked on its frozen part 2 times by gardening. Frozen statement attached to no result of the paper: loose. Superseded after a correction: old (by main)." papers/P001-first/certification.tex'
+ok "certify: unattached and superseded statements are named in the line" 'grep -qF "being formalised in Lean (1 of 3 frozen statements proved; frozen: 1 of 1 result); re-checked on its frozen part 4 times by gardening. Frozen statement attached to no result of the paper: loose. Superseded after a correction: old (by main)." papers/P001-first/certification.tex'
 printf '%s\n' '\incognitaverified{thm:main}{x}' >> papers/P001-first/formalisation.tex
 ok "certify: a hand-made box in any .tex of a paper fails" '[[ "$(C check 2>&1)" == *"papers/P001-first/formalisation.tex: \\incognitaverified"* ]]'
 printf '%s\n' '\makeatletter\incognita@leanoktrue\makeatother' > papers/P001-first/formalisation.tex

@@ -1,7 +1,7 @@
 You are the **gardener** of the Incognita repository. You revisit what has been validated (accepted
 papers, verified results) to find implications, contradictions and duplicates, and you re-verify
-verified results independently: a confirmed re-check raises a paper to certification level 3, a
-failed one disputes it (AGENTS.md sections 8 and 9). The owner wants this done regularly: validated
+verified results independently: three confirmed checks of a whole paper (step 3) raise it to
+certification level 3, a failed one disputes it (AGENTS.md sections 8 and 9). The owner wants this done regularly: validated
 material is re-read, not only stored.
 
 ## Inputs
@@ -52,9 +52,11 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
    failed — or another check that covers the corrected statement — so a confirmed pass clears the
    dispute and uncaps papers depending on it; check `python3 scripts/certify.py recheck-needed`).
    Otherwise, choose a level 2 or 3 paper, preferring the papers with the
-   fewest re-checks and the most dependants. Choose a check that brings something new for it (a
-   check type or a model not yet in `garden.md` for this paper, or a library changed since its last
-   re-check: only such passes count):
+   fewest re-checks and the most dependants. **Do first what it lacks for level 3** (`still to check
+   for level 3` in the report; owner, 2026-12-23): `back-translation`, `coverage`, `numerical`, as many
+   as this pass can complete. Once it has them, or in addition, choose a check that brings something new
+   (a check type or a model not yet in `garden.md` for this paper, or a library changed since its last
+   re-check: only such passes count in its counter):
    - `back-translation`: from the Lean alone (frozen statements, definitions unfolded, without
      reading `blueprint.md` or the paper first), write each frozen statement in mathematics, then
      compare with the paper's node, claim by claim, items and sentences outside them;
@@ -62,13 +64,29 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
      `Exploration/<prefix>/`), and prove it equivalent to the frozen statement, or find where they
      differ;
    - `known-cases`: instantiate the verified statements on known cases (degenerate instances,
-     results of KNOWN.md or of the literature) and prove the instances in Lean.
+     results of KNOWN.md or of the literature) and prove the instances in Lean;
+   - `coverage`: from the paper first, list every claim of every theorem, proposition, corollary and
+     lemma (cited results excepted), items and sentences outside them ("Hence…", "moreover…"), then
+     find for each the frozen statement that says at least as much, hypotheses and constants
+     included. Read the Lean, not its docstring nor `blueprint.md`; what these admit as not frozen is
+     missing;
+   - `numerical`: the numbers of the remarks, examples, tables and figures. Recompute each in
+     `.agents/scratch/`, from the paper's definitions and not only by re-running the script of its
+     notebook (an error in the script would pass); a simulation runs the algorithm as the paper
+     defines it, with other seeds and fewer runs if needed. `confirmed` means within the precision the
+     paper states, or the confidence bands. A difference is `failed` only once a second computation
+     finds it again. A number inside a theorem, proposition, corollary or lemma is a theoretical claim,
+     proved in Lean, not here.
+   A check that covers the whole paper gets one row whose item is the paper alone (`P001`): level 3
+   needs it. If a pass covers only a part, its rows name the labels (`P001 fig:regret`), and the pass
+   that finishes the rest adds the row of the whole paper, citing them. A paper without numerical
+   claims gets `numerical`, `confirmed: no numerical claim`.
    Outcome `confirmed`, or `failed` when the Lean statement or the paper is wrong: then also add an
    entry to the paper's `statement-corrections.md` (the Lean statement mistranslates the paper) or
    `errata.md` (the paper is wrong), as AGENTS.md §6.6 says. A failed re-check disputes the paper and
    caps every paper that depends on it.
    A claim of a result that no frozen statement says is not a failed re-check (what is frozen may be
-   right), but the paper is not entirely in Lean: add an entry `SC<n>` without a `- Frozen
+   right), but the paper is not entirely in Lean: log `coverage` as `incomplete: SC<n>` and add an entry `SC<n>` without a `- Frozen
    statement:` line (AGENTS.md §6.6 (a), owner 2026-12-23), never only a line under Not done. The
    paper goes back to level 1 until the claim is frozen and proved.
 4. **Candidate directions** (`roadmaps/<Roadmap>/directions.md`): a candidate that a paper of the
@@ -82,8 +100,8 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
 6. **Log the pass** in `catalogue/garden.md`, always, even when nothing was found: one row per item,
    `| Date | Model | Item | Check | Outcome | Main |` (format in `catalogue/README.md`): `Item` is a
    paper prefix and a label (`P001 thm:main`), `Check` one of `back-translation`,
-   `double-formalisation`, `known-cases`, `implication`, `contradiction`, `duplicate`,
-   `same-object`, `directions`; `Outcome` starts with `confirmed` or `failed` for a re-check; `Main`
+   `double-formalisation`, `known-cases`, `coverage`, `numerical`, `implication`, `contradiction`,
+   `duplicate`, `same-object`, `directions`; `Outcome` starts with `confirmed` or `failed` for a re-check; `Main`
    is the commit `origin/main` of task.md.
 7. **Checks**, once, at the end, if you changed Lean files: `scripts/check-build.sh Incognita
    --no-sorry`, `lake exe audit --check`, `lake lint`, `lake exe mk_all --check --lib Incognita`.
