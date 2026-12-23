@@ -1234,9 +1234,13 @@ def lines_append_only(old, new, where):
 
 def entries_well_formed(tree, p, old, new, kind, where):
     """The entries a pull request adds or resolves can be read by the certification and by the loop: a
-    heading `## <kind><n> (…`, a line `- Node:` whose labels are in paper.tex, and a `Resolved by` line that
+    heading `## <kind><n> (…` with a number of its own, a line `- Node:` whose labels are in paper.tex, and a `Resolved by` line that
     names a frozen statement (its lock exists) or `the version of <date>`."""
     errs, had = [], set(old.splitlines())
+    was, ids = [e[0] for e in entries(old, (kind,))], [e[0] for e in entries(new, (kind,))]
+    for i in sorted(set(ids)):   # two pull requests that took the same number
+        if ids.count(i) > max(1, was.count(i)):
+            errs.append("%s: %s is used twice: take the next free number" % (where, i))
     for line in new.splitlines():
         if line not in had and re.match(r"^#+\s*(E|SC)\s*\d", line) and not re.match(r"^## %s\d+ \(" % kind, line):
             errs.append('%s: "%s" is not an entry: write "## %s<n> (<date>, <role>, <model>)"' % (where, line[:40], kind))

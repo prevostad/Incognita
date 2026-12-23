@@ -103,6 +103,7 @@ Resolved by Incognita.Statements.P001.lower_bound_v2 (statements pull request #4
 
 ```
 ## SC1 (2026-11-20, prove, claude-opus-5-5)
+- Node: thm:main
 - Frozen statement: Incognita.Statements.P001.lower_bound
 - Problem: the liminf is taken in ℝ, where an unbounded sequence has a junk liminf.
 - Corrected statement: the same, with the liminf in EReal.

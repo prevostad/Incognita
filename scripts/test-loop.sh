@@ -343,6 +343,8 @@ on_main Statements/P001/main_thm.lock "x"
 on_main papers/P001-old/statement-corrections.md "$(printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.main_thm')"
 pass "a statement correction: corrected statement to freeze" "== task: formalize-statements P001-old"
 pass "task.md names the entries to resolve" "Entries to resolve: SC1"
+on_main papers/P001-old/paper.tex "$(printf '\\begin{document}\n\\begin{theorem}\\label{thm:main}x\\end{theorem}\n\\begin{proposition}\\label{prop:b}y\\end{proposition}\n\\end{document}')"
+pass "an entry does not hide the results without a frozen statement" "none yet: thm:main prop:b"
 world "Reviewed by owner: 2026-11-14" P001-old definitions
 on_main Statements/P001/main_thm.lock "x"
 on_main papers/P001-old/statement-corrections.md "$(printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.main_thm\nResolved by Incognita.Statements.P001.main_thm_v2')"
