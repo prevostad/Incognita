@@ -5,9 +5,12 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.P002.UpperBound
 public import Incognita.P002.Witnesses
 public import Incognita.P008.Classes
 public import Incognita.P013.DistanceLSC
+public import Incognita.TransferBandits.EmpiricalTransfer
+public import Incognita.TransferBandits.LawTransferReduction
 public import Incognita.TransferBandits.RoundedTransfer
 public import Incognita.TransferBandits.UnitRelations
 public import Incognita.TransferBandits.UnitTvDual
@@ -266,6 +269,15 @@ lemma nu01_mem_unitBandits : P002.nu01 ∈ unitBandits Bool := by
   rw [Kernel.deterministic_apply]
   exact (ae_dirac_iff measurableSet_Icc).2 (P002.S01_subset _ (Subtype.property _))
 
+/-- The source-ignoring KL-UCB is consistent on the class of the mean gap with `L ≡ 1`. -/
+lemma klucb_isConsistentOnSizes (N' : ℕ → Bool → ℕ) :
+    IsConsistentOnSizes (unitDriftClass unitMeanClass fun _ : Bool ↦ (1 : ℝ)) N'
+      (TransferAlgorithm.ofAlgorithm Bandits.klucb) :=
+  (P008.isConsistentOn_anti (I₁ := unitDriftClass unitMeanClass fun _ : Bool ↦ (1 : ℝ))
+    (I₂ := unitBandits Bool ×ˢ unitBandits Bool) (fun _ hp ↦ ⟨hp.1, hp.2.1⟩)
+    (P008.ofAlgorithm_isConsistentOn_unitBandits P002.card_bool
+      Relations.isConsistentOnUnit_klucb)).isConsistentOnSizes _
+
 /-- Hypotheses of `lower_bound` (prop:lower): the instance `nu01`, the mean gap, `N' = 0` and
 KL-UCB, which is consistent on all pairs of instances. -/
 lemma lower_bound_satisfiable :
@@ -276,10 +288,7 @@ lemma lower_bound_satisfiable :
       limsup (fun T : ℕ ↦ (N' T a : ℝ≥0∞) / ENNReal.ofReal (Real.log T)) atTop < ∞ :=
   ⟨unitMeanClass, fun _ ↦ 1, fun _ _ ↦ 0, TransferAlgorithm.ofAlgorithm Bandits.klucb,
     P002.nu01, P002.nu01, false, P002.card_bool, unitMeanClass_mem, fun _ ↦ one_pos,
-    (P008.isConsistentOn_anti (I₁ := unitDriftClass unitMeanClass fun _ : Bool ↦ (1 : ℝ))
-      (I₂ := unitBandits Bool ×ˢ unitBandits Bool) (fun _ hp ↦ ⟨hp.1, hp.2.1⟩)
-      (P008.ofAlgorithm_isConsistentOn_unitBandits P002.card_bool
-        Relations.isConsistentOnUnit_klucb)).isConsistentOnSizes _,
+    klucb_isConsistentOnSizes _,
     mem_unitDriftClass_self (fun _ ↦ one_pos) nu01_mem_unitBandits, P002.false_suboptimal,
     P002.limsup_zero_div_log⟩
 
@@ -622,5 +631,170 @@ lemma reduction_satisfiable :
     ⟨fun k ↦ roundLaw 1 (P002.nu3 k), measurable_of_finite _⟩,
     ⟨fun k ↦ roundLaw 1 (P002.nu3 k), measurable_of_finite _⟩, 1, h2, h4, h4, le_rfl, fun _ ↦ rfl,
     fun _ ↦ rfl⟩
+
+/-! ### The exact constants and the negative results -/
+
+/-- Hypotheses of `exact_constant` (cor:exact, consistency and counts), for each of the two learners
+`δ`: `N' = 0`, `c = 0`, and KL-UCB as the competitor `π`. -/
+lemma exact_constant_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (M : ℕ → ℕ) (ψ : ℕ → ℝ) (N' : ℕ → Bool → ℕ)
+      (ν ν' : Kernel Bool ℝ) (a : Bool) (c : ℝ) (π : TransferAlgorithm Bool),
+      2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧
+      IsRoundedSchedule M explorationRate ∧ IsRoundedSchedule M (bonusRate ψ M) ∧
+      (ν, ν') ∈ unitDriftClass 𝓕 L ∧ (ν a)[id] < bestMean ν ∧ 0 ≤ c ∧
+      Tendsto (fun T : ℕ ↦ (N' T a : ℝ) / Real.log T) atTop (𝓝 c) ∧
+      IsConsistentOnSizes (unitDriftClass 𝓕 L) N' π := by
+  obtain ⟨h1, h2, h3, h4, -, -, h7⟩ := rounded_setting
+  have hM := isGridSchedule_sqrt_log_log.isRoundedSchedule
+  exact ⟨unitMeanClass, _, _, _, fun _ _ ↦ 0, P002.nu3, P002.nu3, false, 0, _, h1, h2, h3, hM.1,
+    hM.2, mem_unitDriftClass_self h3 h4, h7, le_rfl, P002.tendsto_zero_div_log,
+    klucb_isConsistentOnSizes _⟩
+
+/-- Hypotheses of `exact_regret` (cor:exact, regret), for each of the two learners `δ`: `N' = 0`,
+`c = 0`. -/
+lemma exact_regret_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (M : ℕ → ℕ) (ψ : ℕ → ℝ) (N' : ℕ → Bool → ℕ)
+      (ν ν' : Kernel Bool ℝ) (c : Bool → ℝ), 2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧
+      (∀ k, 0 < L k) ∧ IsRoundedSchedule M explorationRate ∧ IsRoundedSchedule M (bonusRate ψ M) ∧
+      (ν, ν') ∈ unitDriftClass 𝓕 L ∧ ∀ k, (ν k)[id] < bestMean ν →
+        Tendsto (fun T : ℕ ↦ (N' T k : ℝ) / Real.log T) atTop (𝓝 (c k)) := by
+  obtain ⟨h1, h2, h3, h4, -, -, -⟩ := rounded_setting
+  have hM := isGridSchedule_sqrt_log_log.isRoundedSchedule
+  exact ⟨unitMeanClass, _, _, _, fun _ _ ↦ 0, P002.nu3, P002.nu3, fun _ ↦ 0, h1, h2, h3, hM.1, hM.2,
+    mem_unitDriftClass_self h3 h4, fun _ _ ↦ P002.tendsto_zero_div_log⟩
+
+/-- Hypotheses of `grid_optimal_constant` (cor:optimal, consistency and counts), those on `M` and
+on the arm `a` included: `M = 1`, `N' = 0`, `c = 0`. -/
+lemma grid_optimal_constant_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (N' : ℕ → Bool → ℕ) (c : Bool → ℝ)
+      (M : ℕ) (a : Bool), 2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧
+      (ν, ν') ∈ unitDriftClass 𝓕 L ∧ (∀ k, (ν k)[id] < bestMean ν →
+        Tendsto (fun T : ℕ ↦ (N' T k : ℝ) / Real.log T) atTop (𝓝 (c k))) ∧ 1 ≤ M ∧
+      (ν a)[id] < bestMean ν := by
+  obtain ⟨h1, h2, h3, h4, -, -, h7⟩ := rounded_setting
+  exact ⟨unitMeanClass, _, P002.nu3, P002.nu3, fun _ _ ↦ 0, fun _ ↦ 0, 1, false, h1, h2, h3,
+    mem_unitDriftClass_self h3 h4, fun _ _ ↦ P002.tendsto_zero_div_log, le_rfl, h7⟩
+
+/-- Hypotheses of `grid_optimal_regret` (cor:optimal, regret): `N' = 0`, `c = 0`, and KL-UCB as the
+competitor `π`. -/
+lemma grid_optimal_regret_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (N' : ℕ → Bool → ℕ) (c : Bool → ℝ)
+      (π : TransferAlgorithm Bool), 2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧
+      (∀ k, 0 < L k) ∧ (ν, ν') ∈ unitDriftClass 𝓕 L ∧ (∀ k, (ν k)[id] < bestMean ν →
+        Tendsto (fun T : ℕ ↦ (N' T k : ℝ) / Real.log T) atTop (𝓝 (c k))) ∧
+      IsConsistentOnSizes (unitDriftClass 𝓕 L) N' π := by
+  obtain ⟨h1, h2, h3, h4, -, -, -⟩ := rounded_setting
+  exact ⟨unitMeanClass, _, P002.nu3, P002.nu3, fun _ _ ↦ 0, fun _ ↦ 0, _, h1, h2, h3,
+    mem_unitDriftClass_self h3 h4, fun _ _ ↦ P002.tendsto_zero_div_log,
+    klucb_isConsistentOnSizes _⟩
+
+/-- Hypotheses of `grid_suboptimal` (prop:fixed-grid): `M = 2`, `j = 0`, `x = 1/4`, `μ₁ = 1/2`. -/
+lemma grid_suboptimal_satisfiable :
+    ∃ (i a : Bool) (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (M j : ℕ) (x μ₁ : ℝ) (ν : Kernel Bool ℝ)
+      (K : ℝ≥0∞), Fintype.card Bool = 2 ∧ i ≠ a ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧
+      j + 2 ≤ M ∧ x ∈ Set.Ioo ((j : ℝ) / M) (((j : ℝ) + 1) / M) ∧
+      μ₁ ∈ Set.Ico (((j : ℝ) + 1) / M) 1 ∧ ν i = Measure.dirac μ₁ ∧ ν a = Measure.dirac x ∧
+      K = kInfUpper ProbabilityMeasure.toMeasure unitIntervalLaws
+        (fun Q ↦ (Q : Measure ℝ)[id]) (diracProba x) μ₁ :=
+  ⟨true, false, unitMeanClass, fun _ ↦ 1, 2, 0, 1 / 4, 1 / 2,
+    Kernel.deterministic (fun b ↦ if b then 1 / 2 else 1 / 4) (measurable_of_countable _), _,
+    by simp, by simp, unitMeanClass_mem, fun _ ↦ one_pos, le_rfl, by norm_num, by norm_num,
+    by simp [Kernel.deterministic_apply], by simp [Kernel.deterministic_apply], rfl⟩
+
+/-- Two laws on `[0, 1]` with densities at most `2` and different means: the uniform laws on
+`[0, 1]` (arm `true`) and on `[0, 1/2]` (arm `false`). -/
+lemma exists_uniform_bandit : ∃ (f : Bool → ℝ → ℝ≥0∞) (ν : Kernel Bool ℝ),
+    (∀ k, Measurable (f k)) ∧ (∀ k x, f k x ≤ ENNReal.ofReal 2) ∧
+    (∀ k, ν k = volume.withDensity (f k)) ∧ ν ∈ unitBandits Bool ∧
+    (ν false)[id] < (ν true)[id] := by
+  let r : Bool → ℝ := fun b ↦ if b then 1 else 1 / 2
+  have hr : ∀ b, 0 < r b ∧ r b ≤ 1 ∧ (r b)⁻¹ ≤ 2 := fun b ↦ by cases b <;> norm_num [r]
+  let f : Bool → ℝ → ℝ≥0∞ := fun b ↦ (Set.Icc 0 (r b)).indicator fun _ ↦ ENNReal.ofReal (r b)⁻¹
+  have hf : ∀ b, volume.withDensity (f b) =
+      ENNReal.ofReal (r b)⁻¹ • volume.restrict (Set.Icc 0 (r b)) := fun b ↦ by
+    rw [withDensity_indicator measurableSet_Icc, withDensity_const]
+  have hmean : ∀ b, (volume.withDensity (f b))[id] = r b / 2 := fun b ↦ by
+    have h0 := (hr b).1
+    rw [hf, integral_smul_measure, integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le h0.le, ENNReal.toReal_ofReal (inv_pos.2 h0).le]
+    simp only [id_eq, integral_id, smul_eq_mul]
+    field_simp
+    ring
+  refine ⟨f, ⟨fun b ↦ volume.withDensity (f b), measurable_of_countable _⟩,
+    fun b ↦ measurable_const.indicator measurableSet_Icc, fun b x ↦ ?_, fun _ ↦ rfl,
+    ⟨⟨fun b ↦ ⟨?_⟩⟩, fun b ↦ ?_⟩, ?_⟩
+  · exact (Set.indicator_le_self _ _ x).trans (ENNReal.ofReal_le_ofReal (hr b).2.2)
+  · change volume.withDensity (f b) Set.univ = 1
+    rw [hf, smul_apply, Measure.restrict_apply_univ, Real.volume_Icc, sub_zero, smul_eq_mul,
+      ← ENNReal.ofReal_mul (inv_pos.2 (hr b).1).le, inv_mul_cancel₀ (hr b).1.ne',
+      ENNReal.ofReal_one]
+  · change ∀ᵐ x ∂(volume.withDensity (f b)), x ∈ Set.Icc 0 1
+    rw [hf]
+    refine Measure.ae_smul_measure ?_ _
+    filter_upwards [ae_restrict_mem measurableSet_Icc] with x hx
+    exact ⟨hx.1, hx.2.trans (hr b).2.1⟩
+  · change (volume.withDensity (f false))[id] < (volume.withDensity (f true))[id]
+    rw [hmean, hmean]
+    norm_num [r]
+
+lemma half_mem_Ioo : (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 := by norm_num
+
+/-- Hypotheses of `empirical_linear_regret` (prop:naive), those on `T`, `N` and `N'` included: two
+uniform laws, `L = 1/2`, `T = 3` and `N'_k(T) = ⌈2 δ_T / (1 - L)⌉`. -/
+lemma empirical_linear_regret_satisfiable :
+    ∃ (i a : Bool) (l : ℝ) (ν : Kernel Bool ℝ) (T : ℕ) (N : SourceSpace Bool → Bool → ℕ)
+      (N' : ℕ → Bool → ℕ), Fintype.card Bool = 2 ∧ i ≠ a ∧ l ∈ Set.Ioo (0 : ℝ) 1 ∧
+      ν ∈ unitBandits Bool ∧ (∀ k x, ν k {x} = 0) ∧ (ν a)[id] < (ν i)[id] ∧ 3 ≤ T ∧ Measurable N ∧
+      (∀ᵐ ω ∂(sourceMeasure ν), ∀ k, 2 * explorationRate T / (1 - l) ≤ N ω k) ∧
+      ∀ T k, N' T k = ⌈2 * explorationRate T / (1 - l)⌉₊ := by
+  obtain ⟨f, ν, -, -, h3, h4, h5⟩ := exists_uniform_bandit
+  exact ⟨true, false, 1 / 2, ν, 3, fun _ _ ↦ ⌈2 * explorationRate 3 / (1 - 1 / 2)⌉₊, _, by simp,
+    by simp, half_mem_Ioo, h4,
+    fun k x ↦ by rw [h3]; exact withDensity_absolutelyContinuous _ _ (measure_singleton x),
+    h5, le_rfl, measurable_const, .of_forall fun _ _ ↦ Nat.le_ceil _, fun _ _ ↦ rfl⟩
+
+/-- Hypotheses of `grid_size_barrier` (prop:grid-barrier): two uniform laws, `B = 2`, `L = 1/2`,
+the rate `δ_t` with `α = 1`, `c = 4`, `η = 1/4`, and the grids `M_t = ⌈200 log t⌉ + 1`, above the
+threshold `6 B c / η = 192`. -/
+lemma grid_size_barrier_satisfiable :
+    ∃ (i a : Bool) (l : ℝ) (ν : Kernel Bool ℝ) (B : ℝ) (f : Bool → ℝ → ℝ≥0∞) (M : ℕ → ℕ)
+      (δ : ℕ → ℝ) (A c η : ℝ) (N' : ℕ → Bool → ℕ), Fintype.card Bool = 2 ∧ i ≠ a ∧
+      l ∈ Set.Ioo (0 : ℝ) 1 ∧ ν ∈ unitBandits Bool ∧ 1 ≤ B ∧ (∀ k, Measurable (f k)) ∧
+      (∀ k x, f k x ≤ ENNReal.ofReal B) ∧ (∀ k, ν k = volume.withDensity (f k)) ∧
+      (ν a)[id] < (ν i)[id] ∧ MonotoneOn M (Set.Ici 1) ∧ (∀ t, 1 ≤ t → 1 ≤ M t) ∧
+      MonotoneOn δ (Set.Ici 1) ∧ (∀ t, 1 ≤ t → 0 < δ t) ∧ 1 ≤ A ∧
+      limsup (fun t : ℕ ↦ ENNReal.ofReal (δ t) / ENNReal.ofReal (Real.log t)) atTop ≤
+        ENNReal.ofReal A ∧
+      A / (1 - l) < c ∧ η = 1 - l - A / c ∧
+      ENNReal.ofReal (6 * B * c / η) <
+        liminf (fun t : ℕ ↦ (M t : ℝ≥0∞) / ENNReal.ofReal (Real.log t)) atTop ∧
+      ∀ T k, N' T k = ⌈c * Real.log T⌉₊ := by
+  obtain ⟨f, ν, h1, h2, h3, h4, h5⟩ := exists_uniform_bandit
+  have hlog : ∀ᶠ t : ℕ in atTop, 0 < Real.log t := by
+    filter_upwards [eventually_gt_atTop 1] with t ht
+    exact Real.log_pos (by exact_mod_cast ht)
+  refine ⟨true, false, 1 / 2, ν, 2, f, fun t ↦ ⌈200 * Real.log t⌉₊ + 1, explorationRate, 1, 4,
+    1 / 4, _, by simp, by simp, half_mem_Ioo, h4, one_le_two, h1, h2, h3, h5, fun s hs t _ hst ↦ ?_,
+    fun _ _ ↦ Nat.le_add_left _ _, explorationRate_mono.monotoneOn _, fun t _ ↦ ?_, le_rfl, ?_,
+    by norm_num, by norm_num, ?_, fun _ _ ↦ rfl⟩
+  · have hs0 : (0 : ℝ) < s := by exact_mod_cast Set.mem_Ici.1 hs
+    have h := Real.log_le_log hs0 (Nat.cast_le.2 hst)
+    exact Nat.add_le_add_right (Nat.ceil_mono (by linarith)) 1
+  · have h : 1 < Real.log (max (t : ℝ) 3) :=
+      ((Real.lt_log_iff_exp_lt (by norm_num)).2 (by linarith [Real.exp_one_lt_d9])).trans_le
+        (Real.log_le_log (by norm_num) (le_max_right _ _))
+    exact add_pos (one_pos.trans h) (Real.log_pos h)
+  · refine (Tendsto.limsup_eq ?_).le
+    refine (ENNReal.tendsto_ofReal P002.tendsto_explorationRate_div_log).congr' ?_
+    filter_upwards [hlog] with t ht
+    exact ENNReal.ofReal_div_of_pos ht
+  · refine lt_of_lt_of_le ((ENNReal.ofReal_lt_ofReal_iff (q := 200) (by norm_num)).2 (by norm_num))
+      (le_liminf_of_le (by isBoundedDefault) ?_)
+    filter_upwards [hlog] with t ht
+    rw [ENNReal.le_div_iff_mul_le (.inl (ENNReal.ofReal_pos.2 ht).ne') (.inl ENNReal.ofReal_ne_top),
+      ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_natCast]
+    refine ENNReal.ofReal_le_ofReal ((Nat.le_ceil _).trans ?_)
+    push_cast
+    linarith
 
 end Incognita.P013

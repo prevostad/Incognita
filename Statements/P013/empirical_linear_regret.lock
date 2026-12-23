@@ -1,0 +1,41 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P013.empirical_linear_regret
+sha256 2d425b937dbf85c97613fd88186526d8be71da6d018e24fa00b7f251d95df993
+constant def Incognita.TransferBandits.IsConsistentOnSizes
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceSpace
+constant inductive Incognita.TransferBandits.TransferAlgorithm
+constant def Incognita.TransferBandits.bestMean
+constant def Incognita.TransferBandits.constSize
+constant def Incognita.TransferBandits.empiricalIndex
+constant def Incognita.TransferBandits.empiricalTransfer
+constant def Incognita.TransferBandits.explorationRate
+constant def Incognita.TransferBandits.gameMeasure
+constant def Incognita.TransferBandits.indexPolicyMeasure
+constant def Incognita.TransferBandits.onlineCount
+constant def Incognita.TransferBandits.onlineKernel
+constant def Incognita.TransferBandits.sourceCount
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.sourceLaw
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.TransferBandits.stepKernel
+constant def Incognita.TransferBandits.unitBandits
+constant def Incognita.TransferBandits.unitDistanceClasses
+constant def Incognita.TransferBandits.unitDriftClass
+constant def Incognita.TransferBandits.unitIpm
+constant def Incognita.TransferBandits.unitKsClass
+constant def Incognita.TransferBandits.unitLawIndex
+constant def Incognita.TransferBandits.unitMeanClass
+constant def Incognita.TransferBandits.unitTvClass
+constant theorem Incognita.TransferBandits.unitTvClass_mem_unitDistanceClasses
+constant def Incognita.TransferBandits.unitW1Class
+constant theorem Incognita.Statements.P013.empirical_linear_regret
+constant constructor Incognita.TransferBandits.TransferAlgorithm.mk
+constant def Incognita.TransferBandits.TransferAlgorithm.policy
+constant theorem Incognita.TransferBandits.empiricalTransfer._proof_1
+constant theorem Incognita.TransferBandits.empiricalTransfer._proof_2
+constant theorem Incognita.TransferBandits.explorationRate._proof_1
+constant def Incognita.TransferBandits.onlineKernel._f
+constant def Incognita.TransferBandits.onlineKernel.match_1
+constant theorem Incognita.TransferBandits.stepKernel._proof_1

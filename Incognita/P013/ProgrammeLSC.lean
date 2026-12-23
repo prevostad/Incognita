@@ -47,13 +47,12 @@ lemma eventually_lt_ofReal_mul_klDiv {ι : Type*} {L : Filter ι} {βn : ι → 
       (TauCeti.lowerSemicontinuous_klDiv_probabilityMeasure (r, q) k hk)] with n h1 h2
   exact hak.trans (ENNReal.mul_lt_mul h1 h2)
 
-/-- [INC-P013, Lemma `lem:lsc-unit`], first claim: the programme is lower semicontinuous on
-`𝒫 × 𝒫 × [0, ∞) × ℝ`. -/
-lemma lowerSemicontinuousOn_unitProgramme {𝓕 : Set (ℝ → ℝ)} (h𝓕 : 𝓕 ∈ unitDistanceClasses)
+/-- The programme is lower semicontinuous in the two laws, the weight of the source and the level,
+at every point: the laws `P`, `P'` need not be on `[0, 1]`, only the alternatives are. -/
+lemma lowerSemicontinuous_unitProgramme {𝓕 : Set (ℝ → ℝ)} (h𝓕 : 𝓕 ∈ unitDistanceClasses)
     (l x : ℝ) :
-    LowerSemicontinuousOn (fun z : ProbabilityMeasure ℝ × ProbabilityMeasure ℝ × ℝ × ℝ ↦
-        unitProgramme 𝓕 l z.1 z.2.1 z.2.2.2 x z.2.2.1)
-      (unitIntervalLaws ×ˢ unitIntervalLaws ×ˢ Set.Ici 0 ×ˢ Set.univ) := by
+    LowerSemicontinuous fun z : ProbabilityMeasure ℝ × ProbabilityMeasure ℝ × ℝ × ℝ ↦
+        unitProgramme 𝓕 l z.1 z.2.1 z.2.2.2 x z.2.2.1 := by
   classical
   -- the objective, with the value `∞` off the constraint set
   set f : (ProbabilityMeasure ℝ × ProbabilityMeasure ℝ × ℝ × ℝ) →
@@ -69,7 +68,7 @@ lemma lowerSemicontinuousOn_unitProgramme {𝓕 : Set (ℝ → ℝ)} (h𝓕 : �
       · simpa only [unitProgramme, hf, ite_eq_left h] using iInf₂_le p h
       · simp only [hf, ite_eq_right h, le_top]
     · exact (iInf₂_le p ⟨hp.1, hp.2.1⟩).trans (by simp only [hf, ite_eq_left hp, le_refl])
-  rw [heq]
+  rw [heq, ← lowerSemicontinuousOn_univ_iff]
   intro z _
   refine UpperHemicontinuousWithinAt.const.lowerSemicontinuousWithinAt_biInf
     (isCompact_unitIntervalLaws.prod isCompact_unitIntervalLaws) fun p hp ↦ ?_
@@ -121,6 +120,15 @@ lemma lowerSemicontinuousOn_unitProgramme {𝓕 : Set (ℝ → ℝ)} (h𝓕 : �
       filter_upwards [hmean.eventually_lt (t1.fst_nhds.snd_nhds.snd_nhds.snd_nhds.mono_left
         inf_le_left) (not_le.1 hm)] with w hw hw'
       exact hw.not_ge hw'.2.2.1
+
+/-- [INC-P013, Lemma `lem:lsc-unit`], first claim: the programme is lower semicontinuous on
+`𝒫 × 𝒫 × [0, ∞) × ℝ`. -/
+lemma lowerSemicontinuousOn_unitProgramme {𝓕 : Set (ℝ → ℝ)} (h𝓕 : 𝓕 ∈ unitDistanceClasses)
+    (l x : ℝ) :
+    LowerSemicontinuousOn (fun z : ProbabilityMeasure ℝ × ProbabilityMeasure ℝ × ℝ × ℝ ↦
+        unitProgramme 𝓕 l z.1 z.2.1 z.2.2.2 x z.2.2.1)
+      (unitIntervalLaws ×ˢ unitIntervalLaws ×ˢ Set.Ici 0 ×ˢ Set.univ) :=
+  (lowerSemicontinuous_unitProgramme h𝓕 l x).lowerSemicontinuousOn _
 
 /-- On the laws of `[0, 1]`, a small ball for `W₁` is inside any given weak neighbourhood. -/
 lemma exists_forall_unitIpm_unitW1Class_le_mem {r₀ : ProbabilityMeasure ℝ}

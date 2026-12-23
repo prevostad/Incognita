@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.empiricalTransfer"
+module = "Incognita.TransferBandits.EmpiricalTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:naive"
+meaning = "The learner Empirical-Transfer: the rule of KL-UCB-d-Transfer (each arm once, then an arm drawn uniformly among the maximisers of the index) with the index empiricalIndex F L."
+conventions = "A TransferAlgorithm, built from indexPolicyMeasure as the rounded learners; the hypothesis that F is one of the four classes of the paper is an argument, because the measurability of the index is proved from it."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:naive]"
+
+[checks]
+witness = ["Incognita.TransferBandits.measurable_empiricalIndex"]
+known_cases = ["Incognita.TransferBandits.empiricalTransfer_policy"]
+exclusion = []
+non_vacuity = ["Incognita.P013.empirical_linear_regret_satisfiable"]
