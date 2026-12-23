@@ -8,9 +8,9 @@
         papers/<P>/certification.tex for each paper (never committed): the results of paper.tex
         whose frozen statements (attached to them at the freeze, by the first citation of the paper
         in each statement's docstring) are all proved (green "LEAN APPROVED" box), those with only
-        some proved ("k of n" mark), and the certification line of the PDF, in plain words, with
-        the coverage (results with frozen statements) and the superseded statements. --base (a
-        pull request): a paper whose paper.tex differs from REF is "submitted".
+        some proved, or with a claim that waits for a frozen statement ("k of n" mark), and the
+        certification line of the PDF, in plain words, with the coverage (results with frozen
+        statements) and the superseded statements. --base (a pull request): a paper whose paper.tex differs from REF is "submitted".
     certify.py [--repo DIR] bib [--check]
         papers/library.bib (keys INC-P<nnn>, with the version): generated, never committed
         (.gitignore); written before compiling a paper. --check: fail if out of date.
@@ -438,6 +438,20 @@ def open_corrections(p):
     return [e[0] for e in entries(p.corrections, ("SC",)) if not e[2]]
 
 
+def waiting_entries(p):
+    """[(id, old frozen statement (short name) or None, labels of its `- Node:` line)]: the entries that
+    wait for a statements pull request (freeze_entries of scripts/lib.sh): errata revised but not
+    resolved, statement corrections not resolved. Until then a claim of the paper has no correct
+    frozen statement: the paper is not Lean-verified and the nodes have no green box (AGENTS.md 9)."""
+    out = []
+    for e in [e for e in entries(p.errata) if e[1] and not e[2]] + \
+             [e for e in entries(p.corrections, ("SC",)) if not e[2]]:
+        old = re.sub(r"^Incognita\.Statements\.[^.]*\.", "", e[3]) if e[3] else None
+        node = next((x for x in e[4] if x.startswith("- Node:")), "")
+        out.append((e[0], old, NODE_LABEL.findall(node)))
+    return out
+
+
 # ---------------------------------------------------------------- Lean status
 def lean_status(tree, audit_file):
     """{(prefix, name): open|proved|refuted}, frozen statements (lock files) only."""
@@ -653,11 +667,13 @@ def certify(tree, audit_file=None):
                 c.nodes.setdefault(lab, []).append((n, part))
             if not labs:
                 c.unattached.append(n)
-        # Level 2 needs the whole paper (owner, 2026-12-01): every frozen statement proved, and every
-        # result the paper must cover (required_results) with a frozen statement attached.
+        # Level 2 needs the whole paper (owner, 2026-12-01 and 2026-12-23): every frozen statement
+        # proved, every result the paper must cover (required_results) with a frozen statement
+        # attached, and no entry waiting for a statement (a claim mistranslated or not frozen).
         c.required = p.required_results()
         c.missing = [lab for lab in c.required if lab not in c.nodes]
-        c.verified = c.frozen_proved and not c.missing
+        c.waiting = waiting_entries(p)
+        c.verified = c.frozen_proved and not c.missing and not c.waiting
         prows = [r for r in rows if r[2] == p.prefix]
         c.rechecks = counted_rechecks(tree, prows)
         last = prows[-1] if prows else None
@@ -748,6 +764,8 @@ def notes(c):
         n.append("frozen: " + coverage(c))
         if c.missing:
             n.append("not frozen yet: " + ", ".join(c.missing))
+        if c.waiting:
+            n.append(waiting_text(c))
         if c.unattached:
             n.append("attached to no result: " + ", ".join(c.unattached))
     elif c.status != "withdrawn":
@@ -768,13 +786,35 @@ def coverage(c):
     return "%d of %d %s" % (m - len(c.missing), m, "result" if m == 1 else "results")
 
 
+def waiting_text(c):
+    """"waiting for a frozen statement: SC1 (thm:main), SC2 (lem:tail)"."""
+    return "waiting for a frozen statement: " + ", ".join(
+        "%s (%s)" % (e, ", ".join(labs)) if labs else e for e, _old, labs in c.waiting)
+
+
+def node_proved(c, label):
+    """(proved, k, n) of a node: its frozen statements [(name, part)] that are proved and say what the
+    paper says, their number k, and the number n of statements the node needs. An entry that waits for
+    a statement (waiting_entries) counts in n: it replaces the frozen statement it names, or, when it
+    names none, adds the missing one. The node is proved, with its green box, when k = n."""
+    sts = c.nodes.get(label, [])
+    wrong = {old for _e, old, _labs in c.waiting if old}
+    proved = [(s, part) for s, part in sts if c.frozen.get(s) == "proved" and s not in wrong]
+    added = sum(1 for _e, old, labs in c.waiting if label in labs and old not in {s for s, _part in sts})
+    return proved, len(proved), len(sts) + added
+
+
 def proved_results(c):
     """The results the paper must cover (Paper.required_results) that are proved: those with a node
-    all of whose frozen statements (superseded ones excluded) are proved. The rule of the green box
-    "LEAN APPROVED" of the PDF (AGENTS.md 9, cmd_leanok); read by the site's Lean progress bar
-    (scripts/stats.py, scripts/site.py)."""
-    return [lab for lab in c.required
-            if lab in c.nodes and all(c.frozen.get(n) == "proved" for n, _part in c.nodes[lab])]
+    all of whose statements are (node_proved). The rule of the green box "LEAN APPROVED" of the PDF
+    (AGENTS.md 9, cmd_leanok); read by the site's Lean progress bar (scripts/stats.py,
+    scripts/site.py)."""
+    out = []
+    for lab in c.required:
+        _proved, k, n = node_proved(c, lab)
+        if lab in c.nodes and k == n:
+            out.append(lab)
+    return out
 
 
 def cmd_report(args, tree):
@@ -789,7 +829,8 @@ def cmd_report(args, tree):
             "`lake exe audit --status`" if args.audit else "the proof markers (`catalogue/results/`)"),
         "",
         "Levels: 0 submitted (open pull request), disputed or withdrawn; 1 accepted; 2 Lean-verified "
-        "(every result of the paper frozen, cited results excepted, and every frozen statement proved); "
+        "(every claim of every result of the paper frozen, cited results excepted, and every frozen "
+        "statement proved); "
         "3 re-verified by gardening. A paper's level is capped by "
         "the levels of the papers it depends on.",
         "",
@@ -851,8 +892,9 @@ def plain_certification(c, certs, submitted=False):
         lean = "Lean-verified (%s; frozen: %s)" % ("its frozen statement proved" if n == 1
                                                    else "all %d frozen statements proved" % n, coverage(c))
     elif n:
-        lean = "being formalised in Lean (%d of %d frozen statements proved; frozen: %s%s)" % (
-            k, n, coverage(c), "; not frozen yet: " + ", ".join(c.missing) if c.missing else "")
+        lean = "being formalised in Lean (%d of %d frozen statements proved; frozen: %s%s%s)" % (
+            k, n, coverage(c), "; not frozen yet: " + ", ".join(c.missing) if c.missing else "",
+            "; " + waiting_text(c) if c.waiting else "")
     else:
         lean = "not yet formalised in Lean"
     parts = [review, lean]
@@ -887,12 +929,12 @@ def cmd_leanok(args, tree):
         c = certs[p.prefix]
         out = ["% Generated by scripts/certify.py leanok for the PDF; never committed (.gitignore).",
                "% Never write \\leanok by hand: it comes from here (proof markers checked by the audit)."]
-        # A node gets the green box only when every frozen statement attached to it (not
-        # superseded) is proved; a node with some proved gets the grey mark "k of n" instead.
+        # A node gets the green box only when every statement it needs is frozen and proved
+        # (node_proved); a node with some proved gets the grey mark "k of n" instead.
         for label, sts in sorted(c.nodes.items()):
             if not TEX_LABEL.match(label):
                 continue
-            proved = [(n, part) for n, part in sts if c.frozen.get(n) == "proved"]
+            proved, k, needed = node_proved(c, label)
             if not proved:
                 continue
             names = []
@@ -902,11 +944,11 @@ def cmd_leanok(args, tree):
                     proof = "Incognita.%s.%s" % (p.prefix, n)
                 if not LEAN_NAME.match(proof):
                     continue
-                names.append(("(%s) " % part if part and len(proved) < len(sts) else "") + proof)
-            if len(proved) == len(sts):
+                names.append(("(%s) " % part if part and k < needed else "") + proof)
+            if k == needed:
                 out.append("\\incognitaverified{%s}{%s}" % (label, ", ".join(names)))
             else:
-                out.append("\\incognitapartial{%s}{%d}{%d}{%s}" % (label, len(proved), len(sts), ", ".join(names)))
+                out.append("\\incognitapartial{%s}{%d}{%d}{%s}" % (label, k, needed, ", ".join(names)))
         submitted = bidx is not None and (p.prefix not in bidx or bidx[p.prefix].tex != p.tex)
         line = plain_certification(c, certs, submitted)
         out.append("\\incognitacertification{%s}" % tex_escape(line))
@@ -1139,6 +1181,10 @@ def check_tree(tree, base=None):
                 old = bt.read("papers/%s/%s" % (d, f))
                 if old is not None:
                     errors += entries_append_only(old, tree.read("papers/%s/%s" % (d, f)), "papers/%s/%s" % (d, f))
+        for p in ps:
+            for f, kind in (("errata.md", "E"), ("statement-corrections.md", "SC")):
+                where = "papers/%s/%s" % (p.dir, f)
+                errors += entries_well_formed(tree, p, bt.read(where) or "", tree.read(where) or "", kind, where)
     # Sub-roadmaps: the parent exists, has the same domain, and the tree has no cycle.
     for r in tree.ls("roadmaps"):
         text = tree.read("roadmaps/%s/ROADMAP.md" % r)
@@ -1184,6 +1230,36 @@ def lines_append_only(old, new, where):
     if n[:len(o)] != o:
         return ["%s: existing lines were changed or removed (it is append-only)" % where]
     return []
+
+
+def entries_well_formed(tree, p, old, new, kind, where):
+    """The entries a pull request adds or resolves can be read by the certification and by the loop: a
+    heading `## <kind><n> (…` with a number of its own, a line `- Node:` whose labels are in paper.tex, and a `Resolved by` line that
+    names a frozen statement (its lock exists) or `the version of <date>`."""
+    errs, had = [], set(old.splitlines())
+    was, ids = [e[0] for e in entries(old, (kind,))], [e[0] for e in entries(new, (kind,))]
+    for i in sorted(set(ids)):   # two pull requests that took the same number
+        if ids.count(i) > max(1, was.count(i)):
+            errs.append("%s: %s is used twice: take the next free number" % (where, i))
+    for line in new.splitlines():
+        if line not in had and re.match(r"^#+\s*(E|SC)\s*\d", line) and not re.match(r"^## %s\d+ \(" % kind, line):
+            errs.append('%s: "%s" is not an entry: write "## %s<n> (<date>, <role>, <model>)"' % (where, line[:40], kind))
+    before = {e[0]: e for e in entries(old, (kind,))}
+    for e in entries(new, (kind,)):
+        if e[0] not in before:
+            node = next((x for x in e[4] if x.startswith("- Node:")), "")
+            labels = NODE_LABEL.findall(node)
+            for lab in labels:
+                if "\\label{%s}" % lab not in p.tex:
+                    errs.append("%s: %s: no label %s in paper.tex" % (where, e[0], lab))
+            if kind == "SC" and not labels:   # an erratum may be about a remark or a sentence
+                errs.append('%s: %s needs a line "- Node: <label>" with a label of paper.tex' % (where, e[0]))
+        if e[2] and not (e[0] in before and before[e[0]][2]):
+            lines = [re.sub(r"^- ", "", x) for x in e[4]]
+            named = any(tree.exists("Statements/%s/%s.lock" % n) for n in e[5])
+            if not named and not any(x.startswith("Resolved by the version of ") for x in lines):
+                errs.append('%s: %s: "Resolved by" names no frozen statement of the library' % (where, e[0]))
+    return errs
 
 
 def entries_append_only(old, new, where):

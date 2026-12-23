@@ -343,6 +343,8 @@ on_main Statements/P001/main_thm.lock "x"
 on_main papers/P001-old/statement-corrections.md "$(printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.main_thm')"
 pass "a statement correction: corrected statement to freeze" "== task: formalize-statements P001-old"
 pass "task.md names the entries to resolve" "Entries to resolve: SC1"
+on_main papers/P001-old/paper.tex "$(printf '\\begin{document}\n\\begin{theorem}\\label{thm:main}x\\end{theorem}\n\\begin{proposition}\\label{prop:b}y\\end{proposition}\n\\end{document}')"
+pass "an entry does not hide the results without a frozen statement" "none yet: thm:main prop:b"
 world "Reviewed by owner: 2026-11-14" P001-old definitions
 on_main Statements/P001/main_thm.lock "x"
 on_main papers/P001-old/statement-corrections.md "$(printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.main_thm\nResolved by Incognita.Statements.P001.main_thm_v2')"
@@ -849,6 +851,15 @@ nopass "failed re-check on current tree (no fix since): no garden loop" "== task
 on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-20 | m | P001 | back-translation | failed: SC1 | %s |\n| 2026-11-30 | m | P001 | back-translation | confirmed: ok | %s |\n' "$fail_sha" "$same_sha")"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 nopass "confirmed re-check: no priority garden" "== task: garden -"
+# A claim without a frozen statement (owner, 2026-12-23): every frozen statement is proved, but an open
+# SC keeps the paper below level 2, as in scripts/certify.py: statements first, no gardening of it.
+# (P001-a is a definitions paper here: nothing is frozen in a roadmap without one.)
+on_main papers/P001-a/META.toml "$(meta 1 '[]' | sed 's/^kind = .*/kind = "definitions"/')"
+on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-11-20)\n- Frozen statement: Incognita.Statements.P001.a\n- Problem: weak\nResolved by Incognita.Statements.P001.a_v2\n\n## SC2 (2026-12-23)\n- Node: thm:main\n- Problem: item (ii) is in no frozen statement.\n')"
+printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+pass "a claim without a frozen statement: formalize-statements" "== task: formalize-statements P001-a"
+on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-11-20)\n- Frozen statement: Incognita.Statements.P001.a\n- Problem: weak\nResolved by Incognita.Statements.P001.a_v2\n')"
+on_main papers/P001-a/META.toml "$(meta 1 '[]')"
 # The incident of 2026-12-07 as on main that day: a Lean-verified paper (something to garden), another
 # accepted paper not verified (writing blocked), its statements pull request waiting for CI, nothing
 # else ready: no untargeted garden or bibliographer, the loop sleeps (owner, 2026-12-07).
@@ -860,6 +871,20 @@ check 48 "Build and check" IN_PROGRESS
 printf 'P001 a proved
 P001 a_v2 proved
 ' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+# The same paper without its attribution audit: due, unless one of its claims has no frozen statement.
+keep=$(git -C "$t/w" rev-parse main)
+git -C "$t/w" rm -q catalogue/attribution/P001.md
+on_main catalogue/x.md x
+printf 'P001 a proved
+P001 a_v2 proved
+' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+pass "Lean-verified paper without an attribution audit: bibliographer" "== task: bibliographer P001-a"
+on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-12-23)\n- Node: thm:main\n- Problem: (ii) is in no frozen statement\n')"
+printf 'P001 a proved
+P001 a_v2 proved
+' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+nopass "a claim without a frozen statement: no attribution audit yet (not Lean-verified)" "== task: bibliographer P001-a"
+git -C "$t/w" reset -q --hard "$keep"; git -C "$t/w" push -qf "$t/origin.git" main; git -C "$t/repo" fetch -q origin
 pass "Lean-verified paper on main, writing blocked, Lean PR waiting for CI: the loop sleeps" "dry run: one pass done (rc 10)"
 nopass "Lean-verified paper on main, nothing ready: no fallback garden" "== task: garden"
 nopass "Lean-verified paper on main, nothing ready: no fallback bibliographer" "== task: bibliographer"

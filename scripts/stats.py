@@ -1980,7 +1980,7 @@ def html_fragment(d):
                "and Lean progress counted in <b>results</b> of the paper (each theorem, proposition, corollary and lemma, "
                "cited results excepted): green = proved (all its frozen statements proved: the green box of the PDF), "
                "amber = frozen but not all proved, grey = not frozen yet (%d frozen statements, %d proved in all). "
-               "Level 2 requires every result frozen and proved.</p>" % (f["frozen"], f["proved"]))
+               "Level 2 requires every claim of every result frozen and proved.</p>" % (f["frozen"], f["proved"]))
     int_map = {x["paper"]: x for x in (interest_d or {}).get("papers", [])}
     ru_map = (ru or {}).get("papers") or {}
     ms_map = (c or {}).get("milestones") or {}
@@ -2043,7 +2043,7 @@ def html_fragment(d):
         prod_parts.append(table(["Day"] + papers_tl, rows, num=range(1, len(papers_tl) + 1)))
     prod_parts.append("<h3>Errata &amp; statement corrections</h3>")
     prod_parts.append(table(["Paper", "Version", "Roadmap", "Level", "Frozen", "Proved", "Refuted",
-                             "Errata (open)", "Statement corrections (resolved)"],
+                             "Errata (open)", "Statement corrections, claims added (resolved)"],
                             [[e(x["paper"]), fmt(x["version"]), e(x["roadmap"] or "–"), e("%d %s" % (x["level"], x["status"])),
                               fmt(x["frozen"]), fmt(x["proved"]), fmt(x["refuted"]), "%d (%d)" % (x["errata"], x["errata_open"]),
                               "%d (%d)" % (x["corrections"], x["corrections_resolved"])] for x in f["papers"]],

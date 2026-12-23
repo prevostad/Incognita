@@ -21,8 +21,8 @@
 %   \incognitaverified{<label>}{<Lean names>}  every frozen statement of the node <label> is
 %                                              proved in Lean: the green box "LEAN APPROVED" is
 %                                              printed under it;
-%   \incognitapartial{<label>}{<k>}{<n>}{<Lean names>}  only k of the n frozen statements of the
-%                                              node are proved: a grey box "LEAN: k OF n FROZEN
+%   \incognitapartial{<label>}{<k>}{<n>}{<Lean names>}  only k of the n statements the node needs
+%                                              are frozen and proved: a grey box "LEAN: k OF n
 %                                              STATEMENTS PROVED", never the green one;
 %   \incognitacertification{<text>}            the certification line of the paper, printed
 %                                              under the date of the title.
@@ -84,7 +84,7 @@
 \newcommand{\incognitaverified}[2]{\expandafter\def\csname incognita@ok@#1\endcsname{#2}}
 \def\incognita@cert{}
 \newcommand{\incognitacertification}[1]{\def\incognita@cert{#1}}
-% A node with only some of its frozen statements proved (certification.tex): a distinct grey mark.
+% A node with only some of its statements frozen and proved (certification.tex): a distinct grey mark.
 \newcommand{\incognitapartial}[4]{\expandafter\def\csname incognita@part@#1\endcsname{{#2}{#3}{#4}}}
 \def\incognita@setpartial#1#2#3{\def\incognita@partk{#1}\def\incognita@partn{#2}\def\incognita@partnames{#3}}
 \newcommand{\incognita@checklabel}[1]{%
@@ -135,9 +135,9 @@
     \incognita@greyline{Lean: \incognita@leannamesline}%
   \fi\fi}
 
-% The mark of a node with only some frozen statements proved: grey, never "LEAN APPROVED".
+% The mark of a node with only some of its statements frozen and proved: grey, never "LEAN APPROVED".
 \newcommand{\incognita@partialbox}{%
-  \incognita@badge{incognitaGrey}{white}{LEAN: \incognita@partk\ OF \incognita@partn\ FROZEN STATEMENTS PROVED}%
+  \incognita@badge{incognitaGrey}{white}{LEAN: \incognita@partk\ OF \incognita@partn\ STATEMENTS PROVED}%
   \ifincognita@blueprint\ifx\incognita@partnames\@empty\else
     \incognita@greyline{Lean, proved: \texttt{\detokenize\expandafter{\incognita@partnames}}}%
   \fi\fi}

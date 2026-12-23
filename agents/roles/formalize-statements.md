@@ -25,7 +25,10 @@ than speed.
 Lean, AGENTS.md §9): every `theorem`, `proposition`, `corollary` and `lemma`, the lemmas that
 other results use included (each becomes a frozen statement that later papers can use; `prove` then
 uses it in the proofs that need it). Cited results (`cite:`) are not frozen. Every part of a
-result is covered: a result with items (a)–(c) gets its statements for all its items. State each
+result is covered: a result with items (a)–(c) gets its statements for all its items, and for the
+sentences outside them ("Hence…"). A claim you leave out of a result you freeze, or freeze in a
+weaker form, gets an entry `SC<n>` in `statement-corrections.md` (AGENTS.md §6.6 (a)), never only a
+line under `Not done`: without it the paper would pass for Lean-verified. State each
 lemma as the paper does; when the dependencies already have it (AGENTS.md §6.7), the proof will be
 one line, never a second copy. When the
 paper already has frozen statements, `.agents/task.md` lists the results that still have none:
@@ -82,11 +85,14 @@ runs `formalize-statements` again on the paper once this one is merged.
    `E<k>` of `errata.md` revised in a new version of the paper, case b): freeze the corrected
    statement under a new name (`<name>_v2`, …), never touching the old file or lock, and add under
    the entry the line `Resolved by Incognita.Statements.<prefix>.<name>_v2 (statements pull
-   request)`; if the entry has no line `- Frozen statement: <old Lean name>` yet and replaces a
-   frozen statement, add that line too (the old statement is then superseded). If the new version
+   request)`. Only this line may be added under an entry of `main`: if it replaces a frozen statement
+   and has no line `- Frozen statement: <old Lean name>`, open a new entry `SC<n>` that has it, with
+   its own `Resolved by` line (the old statement is then superseded). If the new version
    changes no frozen statement, add `Resolved by the version of <date>: no frozen statement
    changes`. Every entry task.md names gets its `Resolved by` line in this pull request, or a reason
-   under Not done.
+   under Not done. An entry without a `- Frozen statement:` line that asks for a **missing** claim
+   replaces nothing: freeze the claim under a name of its own; resolve the entry only when every
+   claim it lists is frozen. If a frozen statement already says the claim, resolve it by that name.
 9. **Checks**, once, at the end: `scripts/check-build.sh Incognita --no-sorry`,
    `scripts/check-build.sh Statements`, `lake exe audit --check`, `lake lint`,
    `lake exe mk_all --check --lib Incognita`, `lake exe mk_all --check --lib Statements`.
@@ -96,7 +102,9 @@ runs `formalize-statements` again on the paper once this one is merged.
 
 If a node cannot be formalised faithfully (ambiguous, ill-typed) or seems false, do not guess: freeze
 nothing for it, explain it in `blueprint.md` under "Open problems", and, if the paper is wrong, add
-an entry `E<k>` to `papers/<P>/errata.md` (AGENTS.md §6.6, case b).
+an entry `E<k>` to `papers/<P>/errata.md` (AGENTS.md §6.6, case b). When task.md names an entry you
+cannot freeze and you have nothing else to add, commit nothing and say why in the summary: a pull
+request that only changes `blueprint.md` would start the same task again, without end.
 
 ## blueprint.md
 

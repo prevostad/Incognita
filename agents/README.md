@@ -21,7 +21,7 @@ settings, the setup and the launch.
 | `review-pr` | `review-pr <PR>` | report + status `Incognita review` | reviewer | 30 min |
 | `fix-pr` | `fix-pr <PR>` or `fix-pr main` | the PR's branch, within the paths of the role that opened it; on main: `Incognita/`, `Incognita.lean`, `Statements.lean` (imports) | author | 90 min |
 | `bibliographer` | `bibliographer <Paper>` (a paper that waits for its source notes or its attribution audit) or `bibliographer -` | `literature/`, `catalogue/attribution/`, papers' `refs.bib` | author | 90 min |
-| `garden` | `garden` | `Incognita/` (theorems), `catalogue/relations.toml`, `catalogue/garden.md` (rows appended); `Dropped` lines under existing entries of `roadmaps/*/directions.md`; entries of `papers/*/errata.md`, `statement-corrections.md` after a failed re-check | author | 90 min |
+| `garden` | `garden` | `Incognita/` (theorems), `catalogue/relations.toml`, `catalogue/garden.md` (rows appended); `Dropped` lines under existing entries of `roadmaps/*/directions.md`; entries of `papers/*/errata.md`, `statement-corrections.md` after a failed re-check or for a claim without a frozen statement | author | 90 min |
 | `propose-roadmap` | `propose-roadmap <Roadmap>` (no free item left) or `propose-roadmap -` (periodic) | one new `roadmaps/<Name>/ROADMAP.md` + `KNOWN.md`, or one new `roadmaps/<Roadmap>/extensions/X<k>.md` (status `proposed`); `literature/` | author | 90 min |
 | `review-roadmap` | `review-roadmap <PR>` | report + status `Incognita review` | reviewer | 30 min |
 | `rubric-<name>` | `rubric-<name> <PR>` (a Lean PR; `<name>` one of Tau Ceti's 11 rubrics, [rubrics/](rubrics/README.md)) | report + status `Incognita rubric/<name>` | reviewer | 60 min |

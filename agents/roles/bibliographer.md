@@ -30,7 +30,7 @@ or none: then choose below), `literature/` (`README.md`,
    Never search again a key marked `not found` or `unpublished` (`literature/README.md`).
 3. **Attribution audit of a verified result**: an internal paper (`kind = "internal"`) whose frozen
    statements are all proved (each has a proof marker in `catalogue/results/`, statements superseded
-   by a resolved correction aside), with no `catalogue/attribution/<prefix>.md` yet. Novelty is
+   by a resolved correction aside) and which has no open `SC<n>`, with no `catalogue/attribution/<prefix>.md` yet. Novelty is
    recorded only there, never in a proof marker (markers are additions only). This is a second,
    independent pass after the scope referee's: do your own search first.
    1. List the techniques of the proofs (`paper.tex` and `formalisation.tex`), with their nodes.

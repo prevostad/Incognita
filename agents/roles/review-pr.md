@@ -56,7 +56,8 @@ head; `AGENTS.md`.
     and accurate.
 - **Gardening** (`garden`): each implication claimed is proved in Lean and quantitatively at least
   as good (same constants and order, hypotheses no stronger); no theorem removed or changed; the
-  entries of `catalogue/relations.toml` and `catalogue/garden.md` match what was done; a
+  entries of `catalogue/relations.toml` and `catalogue/garden.md` match what was done; a new entry
+  `SC<n>` quotes a claim of the paper that no frozen statement says (search them all); a
   contradiction is reported with an `Ask-owner:` line. A re-check (`back-translation`,
   `double-formalisation`, `known-cases`) logged `confirmed` was really done (its Lean or its
   back-translation is in the pull request or its description) and brings something new for that
