@@ -397,9 +397,11 @@ public import Incognita.P009.CrossingTail
 public import Incognita.P009.Decomposition
 public import Incognita.P009.DecompositionMargins
 public import Incognita.P009.ElementarySums
+public import Incognita.P009.FrozenReduction
 public import Incognita.P009.GaussMixture
 public import Incognita.P009.GaussianBlocks
 public import Incognita.P009.GaussianTails
+public import Incognita.P009.Ghosts
 public import Incognita.P009.GlrIndex
 public import Incognita.P009.GlrIndexProofs
 public import Incognita.P009.Ma3NormalCost
@@ -413,6 +415,7 @@ public import Incognita.P009.MixtureStopping
 public import Incognita.P009.NormalCost
 public import Incognita.P009.NormalRaised
 public import Incognita.P009.RaisedBoundary
+public import Incognita.P009.RandomizedStacks
 public import Incognita.P009.RobbinsExcess
 public import Incognita.P009.RobbinsMixture
 public import Incognita.P009.RoundLevel
