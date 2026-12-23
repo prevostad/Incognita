@@ -484,9 +484,13 @@ public import Incognita.P012.Typical
 public import Incognita.P012.Witnesses
 public import Incognita.P012.WitnessesTilt
 public import Incognita.P013.DistanceLSC
+public import Incognita.P013.GridLimit
+public import Incognita.P013.HatFunctions
 public import Incognita.P013.ProgrammeLSC
 public import Incognita.P013.ProgrammeShape
 public import Incognita.P013.Projection
+public import Incognita.P013.Rounding
+public import Incognita.P013.StrictLoss
 public import Incognita.P013.Witnesses
 public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai

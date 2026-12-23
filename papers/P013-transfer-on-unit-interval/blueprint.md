@@ -18,6 +18,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:constant-M | definition | `Incognita.TransferBandits.unitGridProgramme`, `unitGridDriftConstant`, `unitGridKs` | `J^(M)`, `D^(M)`, `𝒦^(M)`; `Incognita/TransferBandits/UnitGridConstant.lean`; decision 12 |
 | prop:lower | frozen | (next pull request) | |
 | lem:rounding | frozen | `Incognita.Statements.P013.rounding` | (a)–(d); proof: `Incognita.P013.rounding` |
+| lem:rounding | proved | `Incognita.P013.rounding` | in `Incognita/P013/Rounding.lean`. (b): for `TV` and the Kolmogorov distance, `x ↦ f(r_M(x, w))` is a test function for each `w` (`abs_integral_roundLaw_sub_le`; `roundPoint_le_iff`: `r_M(x, w) ≤ s` iff `x ≤ (⌊M s⌋ + w)/M`), then an average over `w`; for `W₁`, the interpolation of a `1`-Lipschitz function is `1`-Lipschitz because `r_M(·, w)` is nondecreasing and keeps the means, without slopes. (d): the weak limit uses the `W₁` neighbourhoods of lem:lsc-unit |
 | thm:refined | frozen | (next pull request) | |
 | thm:fast | frozen | (next pull request) | |
 | cor:exact | frozen | (next pull request) | |
@@ -29,12 +30,14 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:naive | frozen | (next pull request) | |
 | prop:grid-barrier | frozen | (next pull request) | |
 | thm:main | frozen | `Incognita.Statements.P013.grid_constant_limit` | (iii) only; proof: `Incognita.P013.grid_constant_limit` |
+| thm:main | proved | `Incognita.P013.grid_constant_limit` | (iii) only; in `Incognita/P013/GridLimit.lean`, as in the paper |
 | thm:main | frozen | (next pull request) | (i) and (ii), on the learner: still to freeze |
 | cor:optimal | frozen | (next pull request) | |
 | prop:fixed-grid | frozen | (next pull request) | |
 | prop:rate | frozen | `Incognita.Statements.P013.grid_rate` | proof: `Incognita.P013.grid_rate` |
 | prop:dirac | frozen | (next pull request) | |
 | lem:hat | frozen | `Incognita.Statements.P013.hat_functions` | proof: `Incognita.P013.hat_functions` |
+| lem:hat | proved | `Incognita.P013.hat_functions` | in `Incognita/P013/HatFunctions.lean`; the formula on a cell, its two ends included, is `integral_roundLaw_dirac_div` |
 | lem:types-count | frozen | (next pull request) | |
 | lem:types-source | frozen | (next pull request) | |
 | lem:types-dev | frozen | (next pull request) | |
@@ -47,12 +50,15 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:sub-sched | frozen | (next pull request) | |
 | lem:reduction | frozen | (next pull request) | |
 | lem:J-order | frozen | `Incognita.Statements.P013.programme_order` | proof: `Incognita.P013.programme_order` |
+| lem:J-order | proved | `Incognita.P013.programme_order` | in `Incognita/P013/GridLimit.lean`. Hypotheses not used: `l > 0`, `m(P) < μ ≤ 1`, `x, c ≥ 0` |
 | lem:lsc-d | frozen | `Incognita.Statements.P013.distance_lsc` | proof: `Incognita.P013.distance_lsc` |
 | lem:lsc-d | proved | `Incognita.P013.distance_lsc` | in `Incognita/P013/DistanceLSC.lean`, from `eventually_lt_unitIpm`, the same claim along any filter. Total variation: density of the bounded continuous functions in `L¹(P + Q)` instead of a Hahn set and Urysohn's lemma. Kolmogorov: for `s < u`, `P(Iio u) ≤ liminf P_n(Iio u)` and `limsup Q_n(Iic u) ≤ Q(Iic u)`, then `u ↓ s`; atoms need no separate treatment |
 | lem:J-limit | frozen | `Incognita.Statements.P013.programme_limit` | proof: `Incognita.P013.programme_limit` |
+| lem:J-limit | proved | `Incognita.P013.programme_limit` | in `Incognita/P013/GridLimit.lean`. `J^(M)` is at least the programme on `[0, 1]` of the rounded laws (`unitProgramme_roundLaw_le`), which is lower semicontinuous (lem:lsc-unit): no extraction of a subsequence of near-optimal pairs. Hypotheses not used: `l > 0`, `m(P) < μ ≤ 1`, `x ≥ 0` |
 | lem:D-limit | frozen | `Incognita.Statements.P013.programme_shape` | proof: `Incognita.P013.programme_shape` |
 | lem:D-limit | proved | `Incognita.P013.programme_shape` | in `Incognita/P013/ProgrammeShape.lean`. The strict increase and the crossing come from `unitProgramme_add_le`, `J_a(x₀, c) + (x - x₀) 𝒦_inf(ν_a, μ⋆) ≤ J_a(x, c)` for `0 ≤ x₀ ≤ x`, which holds pair by pair, instead of the chord bound; `𝒦_inf(ν_a, μ⋆) > 0` (`kInfUpper_unitIntervalLaws_pos`) by LMLExplore's `klBer` bound instead of Pinsker's inequality. Hypotheses not used: `𝓕 ∈ unitDistanceClasses`, `l > 0`, `P' ∈ unitIntervalLaws`, `c ≥ 0` |
 | lem:strict-loss | frozen | `Incognita.Statements.P013.grid_strict_loss` | proof: `Incognita.P013.grid_strict_loss` |
+| lem:strict-loss | proved | `Incognita.P013.grid_strict_loss` | in `Incognita/P013/StrictLoss.lean`. The paper's competitor `q` is the mixture, with weights `1 - θ` and `θ`, of the competitors `p δ_y + (1 - p) δ_1` of mean `μ₁` at `y = u` and `y = v` (`exists_competitor_dirac`); its cost is bounded by the joint convexity of `KL`. The lower bound on `𝒦_inf(δ_x, μ₁)` is data processing on `{x}` |
 | lem:unround | frozen | `Incognita.Statements.P013.unrounding` | proof: `Incognita.P013.unrounding` |
 | lem:growth | frozen | `Incognita.Statements.P013.programme_growth` | proof: `Incognita.P013.programme_growth` |
 | lem:growth | proved | `Incognita.P013.programme_growth` | in `Incognita/P013/ProgrammeShape.lean`: `unitProgramme_add_le` at points `x₀ ↓ D_a(c)` with `J_a(x₀, c) ≥ 1`, without the limit `y → ∞` of the paper. Hypotheses not used: `𝓕 ∈ unitDistanceClasses`, `l > 0`, `P' ∈ unitIntervalLaws`, `c ≥ 0` |
