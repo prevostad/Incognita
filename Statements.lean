@@ -359,7 +359,9 @@ public import Statements.P006.witnesses_class
 public import Statements.P006.witnesses_consistency
 public import Statements.P006.witnesses_grids
 public import Statements.P006.witnesses_infoModel
+public import Statements.P007.bernoulli_exists_suboptimal
 public import Statements.P007.classes_mono
+public import Statements.P007.const_pullCount_regret
 public import Statements.P007.family_const_iff
 public import Statements.P007.gravesLai_eq_zero_of_identifies
 public import Statements.P007.gravesLai_productClass
@@ -367,6 +369,7 @@ public import Statements.P007.gravesLai_reduction
 public import Statements.P007.isAlphaConsistent_mono
 public import Statements.P007.isConsistentFamily_const
 public import Statements.P007.isConsistent_isUniformlyFastConvergent
+public import Statements.P007.isSmarterThanUniform_uniform
 public import Statements.P007.isUniformlySuperFastConvergent_isConsistent
 public import Statements.P007.kinf_anti
 public import Statements.P007.kinf_bernoulli
@@ -389,10 +392,13 @@ public import Statements.P007.mix_dirac
 public import Statements.P007.momentLaws_basic
 public import Statements.P007.not_hasUpperTailed_const
 public import Statements.P007.not_hasUpperTailed_const_bernoulli
+public import Statements.P007.not_isAlphaConsistent_const
+public import Statements.P007.not_isAlphaConsistent_uniform
 public import Statements.P007.not_isConsistent_const
 public import Statements.P007.not_isMonotonic_switch
 public import Statements.P007.not_isPairwiseSymmetricOptimal_const
 public import Statements.P007.not_isPairwiseSymmetricOptimal_const_bernoulli
+public import Statements.P007.not_isSmarterThanUniform_const
 public import Statements.P007.not_isUniformlyFastConvergent_const
 public import Statements.P007.not_isUniformlySuperFastConvergent_const
 public import Statements.P007.rewardByCount_stack
@@ -405,8 +411,10 @@ public import Statements.P007.ucb_prob_underestimate_le
 public import Statements.P007.ucb_pullCount_decomp
 public import Statements.P007.ucb_pullCount_le
 public import Statements.P007.ucb_tail_pullCount
+public import Statements.P007.ucb_tail_regret
 public import Statements.P007.ucb_terms_le
 public import Statements.P007.uniform_isPairwiseSymmetricOptimal_isMonotonic
+public import Statements.P007.uniform_pullCount_regret
 public import Statements.P007.upperTailedRegret_of_pullCount
 public import Statements.P008.alternative_in_drift_set
 public import Statements.P008.change_of_measure

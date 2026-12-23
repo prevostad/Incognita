@@ -1,0 +1,6 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P007.not_isAlphaConsistent_uniform
+sha256 6cb859037548f85b08b80d3d6fd984ef7213c7cbddf5185a497ce9201d776f16
+constant def Incognita.StochasticBandits.IsAlphaConsistent
+constant theorem Incognita.Statements.P007.not_isAlphaConsistent_uniform
