@@ -856,7 +856,6 @@ on_main papers/P001-a/META.toml "$(meta 1 '[]' | sed 's/^kind = .*/kind = "defin
 on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-11-20)\n- Frozen statement: Incognita.Statements.P001.a\n- Problem: weak\nResolved by Incognita.Statements.P001.a_v2\n\n## SC2 (2026-12-23)\n- Node: thm:main\n- Problem: item (ii) is in no frozen statement.\n')"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 pass "a claim without a frozen statement: formalize-statements" "== task: formalize-statements P001-a"
-nopass "a claim without a frozen statement: no attribution audit yet (not Lean-verified)" "== task: bibliographer P001-a"
 on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-11-20)\n- Frozen statement: Incognita.Statements.P001.a\n- Problem: weak\nResolved by Incognita.Statements.P001.a_v2\n')"
 on_main papers/P001-a/META.toml "$(meta 1 '[]')"
 # The incident of 2026-12-07 as on main that day: a Lean-verified paper (something to garden), another
@@ -870,6 +869,20 @@ check 48 "Build and check" IN_PROGRESS
 printf 'P001 a proved
 P001 a_v2 proved
 ' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+# The same paper without its attribution audit: due, unless one of its claims has no frozen statement.
+keep=$(git -C "$t/w" rev-parse main)
+git -C "$t/w" rm -q catalogue/attribution/P001.md
+on_main catalogue/x.md x
+printf 'P001 a proved
+P001 a_v2 proved
+' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+pass "Lean-verified paper without an attribution audit: bibliographer" "== task: bibliographer P001-a"
+on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-12-23)\n- Node: thm:main\n- Problem: (ii) is in no frozen statement\n')"
+printf 'P001 a proved
+P001 a_v2 proved
+' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+nopass "a claim without a frozen statement: no attribution audit yet (not Lean-verified)" "== task: bibliographer P001-a"
+git -C "$t/w" reset -q --hard "$keep"; git -C "$t/w" push -qf "$t/origin.git" main; git -C "$t/repo" fetch -q origin
 pass "Lean-verified paper on main, writing blocked, Lean PR waiting for CI: the loop sleeps" "dry run: one pass done (rc 10)"
 nopass "Lean-verified paper on main, nothing ready: no fallback garden" "== task: garden"
 nopass "Lean-verified paper on main, nothing ready: no fallback bibliographer" "== task: bibliographer"
