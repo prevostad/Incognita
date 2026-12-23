@@ -429,6 +429,7 @@ public import Incognita.P009.MixtureLower
 public import Incognita.P009.MixtureStopping
 public import Incognita.P009.NormalCost
 public import Incognita.P009.NormalRaised
+public import Incognita.P009.PointwiseRemainder
 public import Incognita.P009.PriceLower
 public import Incognita.P009.PriceThresholds
 public import Incognita.P009.RaisedBoundary
@@ -443,6 +444,8 @@ public import Incognita.P009.ScLower
 public import Incognita.P009.TwoLevelCost
 public import Incognita.P009.TwoLevelCrossing
 public import Incognita.P009.Ucb2l
+public import Incognita.P009.UcbAClass
+public import Incognita.P009.UcbC
 public import Incognita.P009.UnimodalSums
 public import Incognita.P009.WindowMaximal
 public import Incognita.P009.Witnesses
