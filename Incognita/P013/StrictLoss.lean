@@ -57,6 +57,38 @@ lemma exists_competitor_dirac {y μ₁ : ℝ} (hy : y ∈ Set.Icc 0 μ₁) (hμ�
       (hQe ▸ Measure.le_add_right le_rfl)).trans_eq ?_
     rw [hpr, ← Real.log_inv, inv_div]
 
+/-- [INC-P013, proof of Proposition `prop:dirac`] A law `Q` on `[0, 1]` has mass at most
+`(1 - m(Q)) / (1 - x)` on `[0, x]`. -/
+lemma measureReal_Iic_le {Q : ProbabilityMeasure ℝ} (hQ : Q ∈ unitIntervalLaws) {x : ℝ}
+    (hx : x < 1) : (Q : Measure ℝ).real (Set.Iic x) ≤ (1 - (Q : Measure ℝ)[id]) / (1 - x) := by
+  have hid := integrable_id_of_mem_unitIntervalLaws hQ
+  rw [le_div_iff₀ (sub_pos.2 hx)]
+  calc (Q : Measure ℝ).real (Set.Iic x) * (1 - x)
+      = ∫ y, (Set.Iic x).indicator (fun _ ↦ 1 - x) y ∂(Q : Measure ℝ) := by
+        rw [integral_indicator_const _ measurableSet_Iic, smul_eq_mul]
+    _ ≤ ∫ y, (1 - id y) ∂(Q : Measure ℝ) := by
+        refine integral_mono_ae ((integrable_const _).indicator measurableSet_Iic)
+          ((integrable_const _).sub hid) ((mem_unitIntervalLaws_iff.1 hQ).mono fun y hy ↦ ?_)
+        exact Set.indicator_apply_le' (fun h ↦ sub_le_sub_left (Set.mem_Iic.1 h) 1)
+          (fun _ ↦ sub_nonneg.2 hy.2)
+    _ = 1 - (Q : Measure ℝ)[id] := by
+        rw [integral_sub (integrable_const _) hid, integral_const, probReal_univ, one_smul]
+
+/-- [INC-P013, proofs of Lemma `lem:empty` and Proposition `prop:dirac`] Data processing for the
+indicator of an event `A` of `P`-probability `1`: if `Q(A) ≤ r`, then `KL(P, Q) ≥ log (1 / r)`. -/
+lemma ofReal_neg_log_le_klDiv {P Q : Measure ℝ} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
+    {A : Set ℝ} (hA : MeasurableSet A) (hPA : P.real A = 1) {r : ℝ} (hr : r ∈ Set.Ioc (0 : ℝ) 1)
+    (hQA : Q.real A ≤ r) : ENNReal.ofReal (-Real.log r) ≤ klDiv P Q := by
+  have hr' : r ∈ Set.Icc (0 : ℝ) 1 := ⟨hr.1.le, hr.2⟩
+  have h1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  calc ENNReal.ofReal (-Real.log r) = LMLExplore.klBer 1 r := by
+        rw [LMLExplore.klBer_eq_ofReal_klBerReal h1 hr' ((LMLExplore.klBer_ne_top_iff h1 hr').2
+          ⟨fun h ↦ absurd h hr.1.ne', fun _ ↦ rfl⟩), InformationTheory.klBerReal_one_left]
+    _ ≤ LMLExplore.klBer 1 (Q.real A) := (LMLExplore.strictAntiOn_klBer h1).antitoneOn
+        ⟨measureReal_nonneg, measureReal_le_one⟩ hr' hQA
+    _ = LMLExplore.klBer (P.real A) (Q.real A) := by rw [hPA]
+    _ ≤ klDiv P Q := LMLExplore.klBer_measureReal_le_klDiv hA
+
 /-- [INC-P013, Lemma `lem:strict-loss`], the value of `𝒦_inf(δ_x, μ₁)`. -/
 lemma kInfUpper_diracProba {x μ₁ : ℝ} (hx : x ∈ Set.Icc 0 μ₁) (hμ₁ : μ₁ < 1) :
     kInfUpper ProbabilityMeasure.toMeasure unitIntervalLaws (fun Q ↦ (Q : Measure ℝ)[id])
@@ -66,37 +98,13 @@ lemma kInfUpper_diracProba {x μ₁ : ℝ} (hx : x ∈ Set.Icc 0 μ₁) (hμ₁ 
   refine le_antisymm ?_ (le_kInfUpper_iff.2 fun Q hQ hQμ ↦ ?_)
   · obtain ⟨Q, hQ, hQm, -, hQK⟩ := exists_competitor_dirac hx hμ₁
     exact (kInfUpper_le hQ hQm.ge).trans hQK
-  have hQ' := mem_unitIntervalLaws_iff.1 hQ
-  have hid := integrable_id_of_mem_unitIntervalLaws hQ
   -- the mass at `x` of a law of mean at least `μ₁`
-  have hmass : (Q : Measure ℝ).real {x} ≤ (1 - μ₁) / (1 - x) := by
-    rw [le_div_iff₀ h1x]
-    calc (Q : Measure ℝ).real {x} * (1 - x)
-        = ∫ y, ({x} : Set ℝ).indicator (fun _ ↦ 1 - x) y ∂(Q : Measure ℝ) := by
-          rw [integral_indicator_const _ (measurableSet_singleton x), smul_eq_mul]
-      _ ≤ ∫ y, (1 - id y) ∂(Q : Measure ℝ) := by
-          refine integral_mono_ae ((integrable_const _).indicator (measurableSet_singleton x))
-            ((integrable_const _).sub hid) (hQ'.mono fun y hy ↦ ?_)
-          by_cases h : y = x
-          · simp [h]
-          · simpa [h] using hy.2
-      _ = 1 - (Q : Measure ℝ)[id] := by
-          rw [integral_sub (integrable_const _) hid, integral_const, probReal_univ, one_smul]
-      _ ≤ 1 - μ₁ := by linarith
-  have hr : (1 - μ₁) / (1 - x) ∈ Set.Icc (0 : ℝ) 1 :=
-    ⟨(div_pos h1μ h1x).le, (div_le_one h1x).2 (by linarith [hx.2])⟩
-  have h1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
-  calc ENNReal.ofReal (Real.log ((1 - x) / (1 - μ₁)))
-      = LMLExplore.klBer 1 ((1 - μ₁) / (1 - x)) := by
-        rw [LMLExplore.klBer_eq_ofReal_klBerReal h1 hr ((LMLExplore.klBer_ne_top_iff h1 hr).2
-          ⟨fun h ↦ absurd h (div_pos h1μ h1x).ne', fun _ ↦ rfl⟩),
-          InformationTheory.klBerReal_one_left, ← Real.log_inv, inv_div]
-    _ ≤ LMLExplore.klBer 1 ((Q : Measure ℝ).real {x}) :=
-        (LMLExplore.strictAntiOn_klBer h1).antitoneOn ⟨measureReal_nonneg, measureReal_le_one⟩
-          hr hmass
-    _ = LMLExplore.klBer ((Measure.dirac x).real {x}) ((Q : Measure ℝ).real {x}) := by simp
-    _ ≤ klDiv (Measure.dirac x) Q :=
-        LMLExplore.klBer_measureReal_le_klDiv (measurableSet_singleton x)
+  have hmass : (Q : Measure ℝ).real {x} ≤ (1 - μ₁) / (1 - x) :=
+    (measureReal_mono (Set.singleton_subset_iff.2 Set.self_mem_Iic)).trans
+      ((measureReal_Iic_le hQ (by linarith)).trans (by gcongr))
+  rw [← inv_div, Real.log_inv]
+  exact ofReal_neg_log_le_klDiv (P := Measure.dirac x) (measurableSet_singleton x) (by simp)
+    ⟨div_pos h1μ h1x, (div_le_one h1x).2 (by linarith [hx.2])⟩ hmass
 
 /-- [INC-P013, sec:proof-fixed-grid] The rounded law of a point of a cell:
 `δ_x ρ_M = (1 - θ) δ_u + θ δ_v`. -/

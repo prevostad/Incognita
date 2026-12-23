@@ -8,6 +8,7 @@ module
 public import Incognita.P003.Divergence
 public import Incognita.TransferBandits.Checks
 public import Incognita.TransferBandits.LawDriftChecks
+public import Incognita.TransferBandits.UnitDrift
 public import Incognita.BatchedBandits.TwoBatchesAhead
 
 /-! # P002, prop:lower: the change of measure (Steps 2 to 4 of the proof)
@@ -28,15 +29,20 @@ transfer game [INC-P003, cor:fundamental] (`Incognita.P003.fundamental_inequalit
 Steps 3 and 4, for one alternative pair (`eventually_mul_log_le_integral_onlineCount`): the
 consistency of the learner on both pairs gives `E N_a(T) = o(T)` and `T - Ẽ N_a(T) = o(T^α)`,
 hence, eventually, `x log T ≤ E N_a(T)` for every `x` with `x KL(ν_a, ν̃_a) + c KL(ν'_a, ν̃'_a) < 1`
-when `N'_a(T) ≤ c log T` eventually. A fixed margin replaces the paper's `α → 0`.
+when `N'_a(T) ≤ c log T` eventually. A fixed margin replaces the paper's `α → 0`. These steps, and
+the passage to the `liminf`, hold for the consistency on any set of pairs of instances with laws on
+`[0, 1]` (`IsConsistentOnSizes`); [INC-P013, prop:lower] uses them too.
 
 ## Main statements
 
 * `onlineCount_le`, `sum_onlineCount`, `integrable_onlineCount`: `N_a(T) ≤ T`, `∑_k N_k(T) = T`.
 * `exp_neg_le_one_sub_integral_onlineCount`: Step 2 of the proof of prop:lower.
-* `eventually_mul_log_le_integral_onlineCount`: Steps 3 and 4, for one alternative pair.
+* `eventually_mul_log_le_integral_onlineCount_of_isConsistentOnSizes` and its case
+  `eventually_mul_log_le_integral_onlineCount`: Steps 3 and 4, for one alternative pair.
 * `ofReal_le_liminf_div_log`: the passage from eventual bounds `x log T ≤ f(T)` to the `liminf`
   of `f(T) / log T` in `ℝ≥0∞`.
+* `ofReal_le_liminf_of_exists_alternative`: the lower bound on the `liminf` when every `x < X` has
+  an alternative pair.
 -/
 
 @[expose] public section
@@ -140,17 +146,18 @@ lemma integrable_onlineCount {T : ℕ} (k : α) (P : Measure (Source α × (Fin 
     (measurable_from_top.comp ((measurable_onlineCount k).comp measurable_snd)).aestronglyMeasurable
     (ae_of_all _ fun x ↦ by rw [Real.norm_natCast]; exact_mod_cast onlineCount_le k x.2)
 
-/-- [INC-P002, prop:lower, Steps 3 and 4] **One alternative instance.** Let `π ∈ Cons(N')`,
-`(ν, ν') ∈ Θ`, `a` a suboptimal arm of `ν`, and `(ν₂, ν₂') ∈ Θ` an instance that agrees with
-`(ν, ν')` outside `a` and in which every other arm is suboptimal. Let `K = KL(ν_a, ν₂_a)` and
-`K' = KL(ν'_a, ν₂'_a)` be finite, and let `N'_a(T) ≤ c log T` eventually. Then for every real `x`
-with `x K + c K' < 1`, eventually `x log T ≤ E N_a(T)`. From Step 2
-(`exp_neg_le_one_sub_integral_onlineCount`) and the consistency of `π` on both instances
-(`E N_a(T) = o(T)`, `T - E₂ N_a(T) = ∑_{k ≠ a} E₂ N_k(T) = o(T^α)`). -/
-theorem eventually_mul_log_le_integral_onlineCount (hK : 2 ≤ Fintype.card α) {S : Finset ℝ}
-    (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {𝓕 : Set (S → ℝ)} {L : α → ℝ} {N' : ℕ → α → ℕ}
-    {π : TransferAlgorithm α} (hπ : IsLawConsistent 𝓕 L N' π) {ν ν' ν₂ ν₂' : Kernel α ℝ}
-    (hνν' : (ν, ν') ∈ lawDriftClass 𝓕 L) (hνν₂ : (ν₂, ν₂') ∈ lawDriftClass 𝓕 L) {a : α}
+/-- [INC-P002, prop:lower, Steps 3 and 4] **One alternative instance**, for any set `I` of pairs of
+instances of `𝒫^K` on which `π` is consistent. Let `(ν, ν') ∈ I`, `a` a suboptimal arm of `ν`, and
+`(ν₂, ν₂') ∈ I` an instance that agrees with `(ν, ν')` outside `a` and in which every other arm is
+suboptimal. Let `K = KL(ν_a, ν₂_a)` and `K' = KL(ν'_a, ν₂'_a)` be finite, and let
+`N'_a(T) ≤ c log T` eventually. Then for every real `x` with `x K + c K' < 1`, eventually
+`x log T ≤ E N_a(T)`. From Step 2 (`exp_neg_le_one_sub_integral_onlineCount`) and the consistency of
+`π` on both instances (`E N_a(T) = o(T)`, `T - E₂ N_a(T) = ∑_{k ≠ a} E₂ N_k(T) = o(T^α)`). -/
+theorem eventually_mul_log_le_integral_onlineCount_of_isConsistentOnSizes
+    (hK : 2 ≤ Fintype.card α) {I : Set (Kernel α ℝ × Kernel α ℝ)}
+    (hI : ∀ p ∈ I, p.1 ∈ unitBandits α ∧ p.2 ∈ unitBandits α) {N' : ℕ → α → ℕ}
+    {π : TransferAlgorithm α} (hπ : IsConsistentOnSizes I N' π) {ν ν' ν₂ ν₂' : Kernel α ℝ}
+    (hνν' : (ν, ν') ∈ I) (hνν₂ : (ν₂, ν₂') ∈ I) {a : α}
     (ha : (ν a)[id] < bestMean ν) (hopt : ∀ k ≠ a, (ν₂ k)[id] < bestMean ν₂)
     (hνa : ∀ k ≠ a, ν₂ k = ν k) (hν'a : ∀ k ≠ a, ν₂' k = ν' k) {K K' : ℝ} (hK0 : 0 ≤ K)
     (hK'0 : 0 ≤ K') (hKν : klDiv (ν a) (ν₂ a) = ENNReal.ofReal K)
@@ -160,11 +167,8 @@ theorem eventually_mul_log_le_integral_onlineCount (hK : 2 ≤ Fintype.card α) 
     ∀ᶠ T : ℕ in Filter.atTop,
       x * Real.log T ≤ ∫ p, (onlineCount a p.2 : ℝ) ∂(gameMeasure ν' (constSize (N' T)) ν π T) := by
   classical
-  have hU := supportBandits_subset_unitBandits (α := α) hS
-  have hν := hU hνν'.1
-  have hν' := hU hνν'.2.1
-  have hν₂ := hU hνν₂.1
-  have hν₂' := hU hνν₂.2.1
+  obtain ⟨hν, hν'⟩ := hI _ hνν'
+  obtain ⟨hν₂, hν₂'⟩ := hI _ hνν₂
   have : IsMarkovKernel ν := hν.1
   have : IsMarkovKernel ν' := hν'.1
   have : IsMarkovKernel ν₂ := hν₂.1
@@ -278,6 +282,29 @@ theorem eventually_mul_log_le_integral_onlineCount (hK : 2 ≤ Fintype.card α) 
   · subst hKz
     simp at hEK
 
+/-- [INC-P002, prop:lower, Steps 3 and 4] **One alternative instance.** Let `π ∈ Cons(N')`,
+`(ν, ν') ∈ Θ`, `a` a suboptimal arm of `ν`, and `(ν₂, ν₂') ∈ Θ` an instance that agrees with
+`(ν, ν')` outside `a` and in which every other arm is suboptimal. Let `K = KL(ν_a, ν₂_a)` and
+`K' = KL(ν'_a, ν₂'_a)` be finite, and let `N'_a(T) ≤ c log T` eventually. Then for every real `x`
+with `x K + c K' < 1`, eventually `x log T ≤ E N_a(T)`. The case `I = Θ` of
+`eventually_mul_log_le_integral_onlineCount_of_isConsistentOnSizes`. -/
+theorem eventually_mul_log_le_integral_onlineCount (hK : 2 ≤ Fintype.card α) {S : Finset ℝ}
+    (hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) {𝓕 : Set (S → ℝ)} {L : α → ℝ} {N' : ℕ → α → ℕ}
+    {π : TransferAlgorithm α} (hπ : IsLawConsistent 𝓕 L N' π) {ν ν' ν₂ ν₂' : Kernel α ℝ}
+    (hνν' : (ν, ν') ∈ lawDriftClass 𝓕 L) (hνν₂ : (ν₂, ν₂') ∈ lawDriftClass 𝓕 L) {a : α}
+    (ha : (ν a)[id] < bestMean ν) (hopt : ∀ k ≠ a, (ν₂ k)[id] < bestMean ν₂)
+    (hνa : ∀ k ≠ a, ν₂ k = ν k) (hν'a : ∀ k ≠ a, ν₂' k = ν' k) {K K' : ℝ} (hK0 : 0 ≤ K)
+    (hK'0 : 0 ≤ K') (hKν : klDiv (ν a) (ν₂ a) = ENNReal.ofReal K)
+    (hK'ν : klDiv (ν' a) (ν₂' a) = ENNReal.ofReal K') {c x : ℝ}
+    (hN' : ∀ᶠ T : ℕ in Filter.atTop, (N' T a : ℝ) ≤ c * Real.log T)
+    (hx : x * K + c * K' < 1) :
+    ∀ᶠ T : ℕ in Filter.atTop,
+      x * Real.log T ≤ ∫ p, (onlineCount a p.2 : ℝ) ∂(gameMeasure ν' (constSize (N' T)) ν π T) :=
+  have hU := supportBandits_subset_unitBandits (α := α) hS
+  eventually_mul_log_le_integral_onlineCount_of_isConsistentOnSizes hK
+    (I := lawDriftClass 𝓕 L) (fun _ hp ↦ ⟨hU hp.1, hU hp.2.1⟩) hπ hνν' hνν₂ ha hopt hνa hν'a hK0
+    hK'0 hKν hK'ν hN' hx
+
 omit [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α] in
 /-- [INC-P002, prop:lower, Step 4] **Passage to the `liminf`.** If, for every `x < X`, eventually
 `x log T ≤ f(T)`, then `X ≤ liminf_T f(T) / log T`, in `ℝ≥0∞`. -/
@@ -295,5 +322,85 @@ lemma ofReal_le_liminf_div_log {f : ℕ → ℝ≥0∞} {X : ℝ}
   calc y * ENNReal.ofReal (Real.log T) = ENNReal.ofReal (y.toReal * Real.log T) := by
         rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hyt]
     _ ≤ f T := hT
+
+/-- [INC-P002, prop:lower, proof] **The lower bound from alternative instances**, for any set `I` of
+pairs of instances of `𝒫^K`. Let `π` be consistent on `I` for the sizes `N'`, `(ν, ν') ∈ I`, `a` a
+suboptimal arm and `c̄ = limsup_T N'_a(T) / log T < ∞`. Suppose that for every `x ∈ (0, X)` some
+pair `(ν₂, ν₂') ∈ I` agrees with `(ν, ν')` outside `a`, has `m(ν₂_a) > μ⋆`,
+`KL(ν'_a, ν₂'_a) < ∞` and `x KL(ν_a, ν₂_a) + c̄ KL(ν'_a, ν₂'_a) < 1`. Then
+`liminf_T E N_a(T) / log T ≥ X`. -/
+theorem ofReal_le_liminf_of_exists_alternative (hK : 2 ≤ Fintype.card α)
+    {I : Set (Kernel α ℝ × Kernel α ℝ)}
+    (hI : ∀ p ∈ I, p.1 ∈ unitBandits α ∧ p.2 ∈ unitBandits α) {N' : ℕ → α → ℕ}
+    {π : TransferAlgorithm α} (hπ : IsConsistentOnSizes I N' π) {ν ν' : Kernel α ℝ}
+    (hνν' : (ν, ν') ∈ I) {a : α} (ha : (ν a)[id] < bestMean ν) {cbar : ℝ≥0∞}
+    (hcbar : Filter.limsup (fun T : ℕ ↦ (N' T a : ℝ≥0∞) / ENNReal.ofReal (Real.log T))
+      Filter.atTop = cbar) (hcfin : cbar ≠ ∞) {X : ℝ}
+    (halt : ∀ x, 0 < x → x < X → ∃ ν₂ ν₂' : Kernel α ℝ, (ν₂, ν₂') ∈ I ∧ (∀ k ≠ a, ν₂ k = ν k) ∧
+      (∀ k ≠ a, ν₂' k = ν' k) ∧ bestMean ν < (ν₂ a)[id] ∧ klDiv (ν' a) (ν₂' a) ≠ ∞ ∧
+      ENNReal.ofReal x * klDiv (ν a) (ν₂ a) + cbar * klDiv (ν' a) (ν₂' a) < 1) :
+    ENNReal.ofReal X ≤
+      Filter.liminf (fun T : ℕ ↦ (∫⁻ x, (onlineCount a x.2 : ℝ≥0∞)
+          ∂(gameMeasure ν' (constSize (N' T)) ν π T)) / ENNReal.ofReal (Real.log T))
+        Filter.atTop := by
+  have := (hI _ hνν').1.1
+  have := (hI _ hνν').2.1
+  refine ofReal_le_liminf_div_log fun x hx ↦ ?_
+  rcases le_or_gt x 0 with hx0 | hx0
+  · refine Filter.Eventually.of_forall fun T ↦ ?_
+    rw [ENNReal.ofReal_of_nonpos (mul_nonpos_of_nonpos_of_nonneg hx0 (Real.log_natCast_nonneg T))]
+    exact zero_le
+  obtain ⟨ν₂, ν₂', hI₂, hνa, hν'a, hμ₂, hfin', hlt⟩ := halt x hx0 hx
+  have hfin : klDiv (ν a) (ν₂ a) ≠ ∞ := fun h ↦ by
+    rw [h, ENNReal.mul_top (ENNReal.ofReal_pos.2 hx0).ne', top_add] at hlt
+    exact absurd hlt not_top_lt
+  obtain ⟨K, hKdef⟩ : ∃ K : ℝ, K = (klDiv (ν a) (ν₂ a)).toReal := ⟨_, rfl⟩
+  obtain ⟨K', hK'def⟩ : ∃ K' : ℝ, K' = (klDiv (ν' a) (ν₂' a)).toReal := ⟨_, rfl⟩
+  have hK0 : 0 ≤ K := hKdef ▸ ENNReal.toReal_nonneg
+  have hK'0 : 0 ≤ K' := hK'def ▸ ENNReal.toReal_nonneg
+  have hKν : klDiv (ν a) (ν₂ a) = ENNReal.ofReal K := by rw [hKdef, ENNReal.ofReal_toReal hfin]
+  have hK'ν : klDiv (ν' a) (ν₂' a) = ENNReal.ofReal K' := by
+    rw [hK'def, ENNReal.ofReal_toReal hfin']
+  have hc0 : 0 ≤ cbar.toReal := ENNReal.toReal_nonneg
+  have hxK : x * K + cbar.toReal * K' < 1 := by
+    rwa [hKν, hK'ν, ← ENNReal.ofReal_toReal hcfin, ← ENNReal.ofReal_mul hx0.le,
+      ← ENNReal.ofReal_mul hc0, ← ENNReal.ofReal_add (by positivity) (by positivity),
+      ENNReal.ofReal_lt_one] at hlt
+  -- A rate `c > c̄_a` with `x K + c K' < 1`, and `N'_a(T) ≤ c log T` eventually.
+  obtain ⟨c, hcc, hcK⟩ : ∃ c, cbar.toReal < c ∧ x * K + c * K' < 1 := by
+    refine ⟨cbar.toReal + (1 - (x * K + cbar.toReal * K')) / (K' + 1), ?_, ?_⟩
+    · have : 0 < (1 - (x * K + cbar.toReal * K')) / (K' + 1) :=
+        div_pos (by linarith) (by linarith)
+      linarith
+    · have h1 : (1 - (x * K + cbar.toReal * K')) / (K' + 1) * K' <
+          1 - (x * K + cbar.toReal * K') := by
+        rw [div_mul_eq_mul_div, div_lt_iff₀ (by linarith)]
+        nlinarith
+      nlinarith
+  have hcpos : 0 < c := hc0.trans_lt hcc
+  have hN' : ∀ᶠ T : ℕ in Filter.atTop, (N' T a : ℝ) ≤ c * Real.log T := by
+    have hlt : cbar < ENNReal.ofReal c := by
+      rw [← ENNReal.ofReal_toReal hcfin]
+      exact (ENNReal.ofReal_lt_ofReal_iff hcpos).2 hcc
+    have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_gt_atTop 0
+    filter_upwards [Filter.eventually_lt_of_limsup_lt (hcbar.trans_lt hlt), hlog] with T hT hlogT
+    simp only [Function.comp_apply] at hlogT
+    rw [ENNReal.div_lt_iff (Or.inl (ENNReal.ofReal_pos.2 hlogT).ne') (Or.inl ENNReal.ofReal_ne_top),
+      ← ENNReal.ofReal_mul hcpos.le, ← ENNReal.ofReal_natCast,
+      ENNReal.ofReal_lt_ofReal_iff (by positivity)] at hT
+    exact hT.le
+  -- In the alternative instance, `a` is the only optimal arm.
+  have hopt : ∀ k ≠ a, (ν₂ k)[id] < bestMean ν₂ := fun k hk ↦ by
+    rw [hνa k hk]
+    calc (ν k)[id] ≤ bestMean ν :=
+          le_ciSup (f := fun k ↦ (ν k)[id]) (Set.finite_range _).bddAbove k
+      _ < (ν₂ a)[id] := hμ₂
+      _ ≤ bestMean ν₂ := le_ciSup (f := fun k ↦ (ν₂ k)[id]) (Set.finite_range _).bddAbove a
+  filter_upwards [eventually_mul_log_le_integral_onlineCount_of_isConsistentOnSizes hK hI hπ hνν'
+    hI₂ ha hopt hνa hν'a hK0 hK'0 hKν hK'ν hN' hcK] with T hT
+  refine (ENNReal.ofReal_le_ofReal hT).trans_eq ?_
+  rw [ofReal_integral_eq_lintegral_ofReal (integrable_onlineCount a _)
+    (ae_of_all _ fun _ ↦ Nat.cast_nonneg _)]
+  simp
 
 end Incognita.P002

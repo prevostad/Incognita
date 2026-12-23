@@ -7,6 +7,7 @@ module
 
 public import Incognita.P013.GridLimit
 public import Incognita.P013.Projection
+public import Incognita.P013.StrictAlternatives
 public import Incognita.P013.Unrounding
 
 /-! # P013: the price of the grid for `W₁` and the mean gap
@@ -41,36 +42,15 @@ lemma exists_repair {Q : ProbabilityMeasure ℝ} (hQ : Q ∈ unitIntervalLaws)
         (1 - t - s) * ∫ x, f x ∂(Q : Measure ℝ) + t * ∫ x, f x ∂(P : Measure ℝ) + s * f 1) ∧
       ∀ R : ProbabilityMeasure ℝ, klDiv (R : Measure ℝ) S ≤
         klDiv (R : Measure ℝ) Q + ENNReal.ofReal (Real.log (1 / (1 - (t + s)))) := by
-  have hε : 0 < t + s := by linarith
-  have hint : ∀ {R : ProbabilityMeasure ℝ}, R ∈ unitIntervalLaws → ∀ {f : ℝ → ℝ},
-      f ∈ unitTvClass → Integrable f (R : Measure ℝ) := fun hR _ hf ↦
-    .of_mem_Icc 0 1 hf.1.aemeasurable ((mem_unitIntervalLaws_iff.1 hR).mono hf.2)
-  have hmix : ∀ {A B S : ProbabilityMeasure ℝ} {a b : ℝ≥0}, A ∈ unitIntervalLaws →
-      B ∈ unitIntervalLaws → (S : Measure ℝ) = a • (A : Measure ℝ) + b • (B : Measure ℝ) →
-      ∀ f ∈ unitTvClass, ∫ x, f x ∂(S : Measure ℝ) =
-        a * ∫ x, f x ∂(A : Measure ℝ) + b * ∫ x, f x ∂(B : Measure ℝ) := by
-    intro A B S a b hA hB h f hf
-    rw [h, integral_add_measure ((hint hA hf).smul_measure_nnreal)
-      ((hint hB hf).smul_measure_nnreal), integral_smul_nnreal_measure,
-      integral_smul_nnreal_measure, NNReal.smul_def, NNReal.smul_def, smul_eq_mul, smul_eq_mul]
-  -- `ε = t + s` is the total weight of the correction, `t / ε` the share of `P` in it
-  obtain ⟨ε, hεdef⟩ : ∃ ε : ℝ≥0, (ε : ℝ) = t + s := ⟨⟨t + s, hε.le⟩, rfl⟩
-  have hε1 : ε < 1 := NNReal.coe_lt_coe.1 (hεdef.trans_lt hts)
-  obtain ⟨v, hvdef⟩ : ∃ v : ℝ≥0, (v : ℝ) = t / (t + s) := ⟨⟨t / (t + s), by positivity⟩, rfl⟩
-  have hv1 : v ≤ 1 := NNReal.coe_le_coe.1 (hvdef.trans_le ((div_le_one hε).2 (by linarith)))
-  obtain ⟨C, hC, hCeq, -⟩ := exists_mem_unitIntervalLaws_mix hP diracProba_one_mem_unitIntervalLaws
-    (add_tsub_cancel_of_le hv1)
-  obtain ⟨S, hS, hSeq, -⟩ := exists_mem_unitIntervalLaws_mix hQ hC (tsub_add_cancel_of_le hε1.le)
-  refine ⟨S, hS, fun f hf ↦ ?_, fun R ↦ ?_⟩
-  · have hvε : (t + s) * (t / (t + s)) = t := mul_div_cancel₀ _ hε.ne'
-    have h1 : ∫ x, f x ∂((diracProba 1 : ProbabilityMeasure ℝ) : Measure ℝ) = f 1 := by
-      simp [diracProba]
-    rw [hmix hQ hC hSeq f hf, hmix hP diracProba_one_mem_unitIntervalLaws hCeq f hf, h1,
-      NNReal.coe_sub hε1.le, NNReal.coe_sub hv1, NNReal.coe_one, hεdef, hvdef]
-    linear_combination (∫ x, f x ∂(P : Measure ℝ) - f 1) * hvε
-  · have h := klDiv_smul_add_smul_le_add (μ := (R : Measure ℝ)) (ν := (Q : Measure ℝ))
-      (C : Measure ℝ) hε1
-    rwa [← hSeq, NNReal.coe_sub hε1.le, NNReal.coe_one, ← Real.log_inv, ← one_div, hεdef] at h
+  have ha : 0 < 1 - t - s := by linarith
+  obtain ⟨S, hSeq⟩ : ∃ S : Measure ℝ, S = ENNReal.ofReal (1 - t - s) • (Q : Measure ℝ) +
+    ENNReal.ofReal t • (P : Measure ℝ) + ENNReal.ofReal s • Measure.dirac 1 := ⟨_, rfl⟩
+  obtain ⟨hS, hSI, hSf⟩ := mix_dirac_one hQ hP ha.le ht hs.le (by ring) hSeq
+  refine ⟨⟨S, hS⟩, mem_unitIntervalLaws_iff.2 hSI, hSf, fun R ↦ ?_⟩
+  have h := klDiv_le_add_ofReal_neg_log_of_smul_le (μ := (R : Measure ℝ)) (ν := (Q : Measure ℝ))
+    (Q := S) (c := (1 - t - s).toNNReal) (Real.toNNReal_pos.2 ha)
+    (by rw [hSeq, add_assoc]; exact Measure.le_add_right le_rfl)
+  rwa [Real.coe_toNNReal _ ha.le, ← Real.log_inv, ← one_div, sub_sub] at h
 
 /-- [INC-P013, proof of Proposition `prop:rate`, Steps 1 and 2]
 `J_a(x, c) ≤ J^(M)_a(x, c) + (x + c) η_M`. -/

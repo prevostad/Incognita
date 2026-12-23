@@ -16,7 +16,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:fast-schedule | definition | (next pull request) | |
 | def:naive | definition | (next pull request) | |
 | def:constant-M | definition | `Incognita.TransferBandits.unitGridProgramme`, `unitGridDriftConstant`, `unitGridKs` | `J^(M)`, `D^(M)`, `𝒦^(M)`; `Incognita/TransferBandits/UnitGridConstant.lean`; decision 12 |
-| prop:lower | frozen | `Incognita.Statements.P013.lower_bound` | |
+| prop:lower | frozen | `Incognita.Statements.P013.lower_bound` | proof: `Incognita.P013.lower_bound` |
+| prop:lower | proved | `Incognita.P013.lower_bound` | in `Incognita/P013/LowerBound.lean`, as in the paper: Step 1 is `Incognita.BatchedBandits.integral_id_lt_one_of_klDiv_ne_top` (a finite divergence forces `μ⋆ < 1`), Step 2 is `exists_strict_pair`. Steps 3 to 5 are shared with [INC-P002, prop:lower]: `Incognita.P002.ofReal_le_liminf_of_exists_alternative`, for the consistency on any set of pairs of instances with laws on `[0, 1]`. Hypothesis not used: `L_k > 0` (it follows from `(ν, ν') ∈ Θ`) |
 | lem:rounding | frozen | `Incognita.Statements.P013.rounding` | (a)–(d); proof: `Incognita.P013.rounding` |
 | lem:rounding | proved | `Incognita.P013.rounding` | in `Incognita/P013/Rounding.lean`. (b): for `TV` and the Kolmogorov distance, `x ↦ f(r_M(x, w))` is a test function for each `w` (`abs_integral_roundLaw_sub_le`; `roundPoint_le_iff`: `r_M(x, w) ≤ s` iff `x ≤ (⌊M s⌋ + w)/M`), then an average over `w`; for `W₁`, the interpolation of a `1`-Lipschitz function is `1`-Lipschitz because `r_M(·, w)` is nondecreasing and keeps the means, without slopes. (d): the weak limit uses the `W₁` neighbourhoods of lem:lsc-unit |
 | thm:refined | frozen | (next pull request) | |
@@ -42,7 +43,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:fixed-grid | frozen | (next pull request) | |
 | prop:rate | frozen | `Incognita.Statements.P013.grid_rate` | proof: `Incognita.P013.grid_rate` |
 | prop:rate | proved | `Incognita.P013.grid_rate` | in `Incognita/P013/GridRate.lean`, as in the paper; the bound on the programmes (Steps 1 and 2) is `unitProgramme_le_unitGridProgramme_add`. The case of a zero weight with an infinite divergence needs no separate treatment, since `exists_unround` does not ask for a finite divergence |
-| prop:dirac | frozen | `Incognita.Statements.P013.dirac_constant` | |
+| prop:dirac | frozen | `Incognita.Statements.P013.dirac_constant` | proof: `Incognita.P013.dirac_constant` |
+| prop:dirac | proved | `Incognita.P013.dirac_constant` | in `Incognita/P013/DiracConstant.lean`. The two cases of the paper are one lemma, `unitProgramme_dirac`, with the decrease of the mean allowed by the constraint as a parameter (`L_2 (1 - z)` for `TV` and the Kolmogorov distance, `L_2` for `W₁` and the mean gap); the optimal pairs are those of `exists_competitor_dirac` (lem:strict-loss). From the programme to `D_2(c)`: `unitDriftConstant_eq_max_div` |
 | lem:hat | frozen | `Incognita.Statements.P013.hat_functions` | proof: `Incognita.P013.hat_functions` |
 | lem:hat | proved | `Incognita.P013.hat_functions` | in `Incognita/P013/HatFunctions.lean`; the formula on a cell, its two ends included, is `integral_roundLaw_dirac_div` |
 | lem:types-count | frozen | `Incognita.Statements.P013.types_count` | (a) and (b); decision 15 |
@@ -71,12 +73,15 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:unround | proved | `Incognita.P013.unrounding` | in `Incognita/P013/Unrounding.lean`. The conditional laws `P^(i)` are Mathlib's `condKernel` of the law of `(r_M(X, W), X)`, replaced by a Dirac mass where they are not carried by the points within `1/M` (`exists_unrounding_kernel`); the divergence is bounded by data processing for this kernel. Hypothesis not used: `KL(P ρ_M, q) < ∞` (`exists_unround`) |
 | lem:growth | frozen | `Incognita.Statements.P013.programme_growth` | proof: `Incognita.P013.programme_growth` |
 | lem:growth | proved | `Incognita.P013.programme_growth` | in `Incognita/P013/ProgrammeShape.lean`: `unitProgramme_add_le` at points `x₀ ↓ D_a(c)` with `J_a(x₀, c) ≥ 1`, without the limit `y → ∞` of the paper. Hypotheses not used: `𝓕 ∈ unitDistanceClasses`, `l > 0`, `P' ∈ unitIntervalLaws`, `c ≥ 0` |
-| lem:perturb | frozen | `Incognita.Statements.P013.strict_alternatives` | |
+| lem:perturb | frozen | `Incognita.Statements.P013.strict_alternatives` | proof: `Incognita.P013.strict_alternatives` |
+| lem:perturb | proved | `Incognita.P013.strict_alternatives` | in `Incognita/P013/StrictAlternatives.lean`, as in the paper; the mixtures are described by `mix_dirac_one`, also used by `exists_repair` (prop:rate). Hypothesis not used: `KL(ν_a, Q) < ∞` |
 | lem:projection | frozen | `Incognita.Statements.P013.projection` | proof: `Incognita.P013.projection` |
 | lem:projection | proved | `Incognita.P013.projection` | in `Incognita/P013/Projection.lean`. Existence and mean as in the paper. Uniqueness: two minimisers coincide on a set `A` with `P(A) = 1` (`Incognita.exists_restrict_eq_of_klDiv_add_klDiv_le`, the equality case of the convexity of `KL(P, ·)`); the map equal to the identity on `A` and to `1` off `A` fixes `P`, so by data processing it maps a minimiser to a minimiser, and as all minimisers have mean `μ`, both are carried by `{1}` off `A`. No Lebesgue decomposition, and no case on `P({1})` |
 | lem:tv-max-mean | frozen | `Incognita.Statements.P013.tv_max_mean` | |
-| lem:empty | frozen | `Incognita.Statements.P013.empty_index` | |
-| lem:almost-empty | frozen | `Incognita.Statements.P013.almost_empty_index` | |
+| lem:empty | frozen | `Incognita.Statements.P013.empty_index` | proof: `Incognita.P013.empty_index` |
+| lem:empty | proved | `Incognita.P013.empty_index` | in `Incognita/P013/EmptyIndex.lean`, as in the paper (`exp_neg_le_measureReal`: an event of probability `1` for `P` has mass at least `e^{-d}` for the laws at divergence at most `d`). Hypotheses not used: the laws are on `[0, 1]`, `L ∈ (0, 1)` |
+| lem:almost-empty | frozen | `Incognita.Statements.P013.almost_empty_index` | proof: `Incognita.P013.almost_empty_index` |
+| lem:almost-empty | proved | `Incognita.P013.almost_empty_index` | in `Incognita/P013/EmptyIndex.lean`; the test function is the indicator of `A'` instead of that of its complement, and Pinsker's inequality is used for this event only. Hypotheses not used: the laws `P̂`, `P̂'` and the set `A'` are on `[0, 1]`, `ϑ ∈ [0, 1)`, `L ∈ (0, 1)` |
 
 ## Modelling decisions
 
