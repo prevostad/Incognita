@@ -56,7 +56,7 @@ lemma toReal_expFamilyKinf_pos {𝔪 : Measure ℝ} (h𝔪 : ∀ c : ℝ, ¬ id 
   positivity
 
 /-- A horizon above `e^x` has `log T ≥ x`. -/
-private lemma le_log_of_ceil_exp_le {x : ℝ} {T : ℕ} (h : ⌈Real.exp x⌉₊ ≤ T) : x ≤ Real.log T :=
+lemma le_log_of_ceil_exp_le {x : ℝ} {T : ℕ} (h : ⌈Real.exp x⌉₊ ≤ T) : x ≤ Real.log T :=
   (Real.le_log_iff_exp_le ((Real.exp_pos _).trans_le (Nat.ceil_le.1 h))).2 (Nat.ceil_le.1 h)
 
 /-- For `c < -3/2`, the bound of the class `𝒰_c` is eventually below the lower bound of
