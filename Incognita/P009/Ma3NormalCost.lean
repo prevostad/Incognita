@@ -19,9 +19,10 @@ public import Mathlib.Topology.Instances.ENat
 * `ofReal_mul_lintegral_exit_sub_one_le`: for a Gaussian walk `S` and the exit time
   `τ = min {n ≥ 1 : S_n / n + b_n / √n < w}`,
   `(w² / 2) (E τ - 1) ≤ (w² / 2) ∑_{n ≥ 1} Φ̄(w √n - b_n)`;
+* `ma3_normal_sum_le`: the sum of tails, times `w² / 2`, is at most `Ψ(w)`;
 * `ma3_normal_cost`: the frozen statement of [INC-P009, Lemma `lem:ma3-normal`(ii)]. Its three
-  bounds are `lem:normal-raised` at `ℓ_T`, `lem:ma3-normal`(i) at `z₀ = √(2 log log T)`, and
-  `lem:crossing`(iv) at the boundary value of the count `⌈1 / w²⌉`.
+  bounds, proved in `ma3_normal_sum_le`, are `lem:normal-raised` at `ℓ_T`, `lem:ma3-normal`(i) at
+  `z₀ = √(2 log log T)`, and `lem:crossing`(iv) at the boundary value of the count `⌈1 / w²⌉`.
 -/
 
 @[expose] public section
@@ -238,6 +239,67 @@ lemma mul_tsum_cdf_le_one_add {β : ℕ → ℝ} (hβmono : ∀ s s', 1 ≤ s �
 
 end Exit
 
+/-- [INC-P009, proof of Lemma `lem:ma3-normal`(ii)] The sum of tails behind the normal cost of
+`MA-3`: with `b_n = √(2 Λ_T(n))`, for `w > 0` the series `∑_{n ≥ 1} Φ̄(w √n - b_n)` converges, and
+`w² / 2` times its sum is at most `Ψ(w)`, the minimum of the three bounds of `ma3_normal_cost`. -/
+lemma ma3_normal_sum_le {kM cM γ Y₀ y ϑ : ℝ} (hkM : 0 < kM) (hcM : 0 ≤ cM) (hγ : 0 ≤ γ)
+    (hY₀ : 0 ≤ Y₀) (hϑ : ϑ ∈ Set.Icc 0 1) {K T : ℕ} (hK1 : 1 ≤ K) (hT : 1 ≤ T) {w : ℝ}
+    (hw : 0 < w) :
+    let Λ : ℕ → ℝ := fun n ↦ ma3Level kM cM γ Y₀ y ϑ K T n
+    let b : ℕ → ℝ := fun n ↦ √(2 * Λ n)
+    let Φbar : ℝ → ℝ := fun x ↦ ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) (-x)
+    (Summable fun n : ℕ ↦ Φbar (w * √((n + 1 : ℕ) : ℝ) - b (n + 1))) ∧
+      w ^ 2 / 2 * ∑' n : ℕ, Φbar (w * √((n + 1 : ℕ) : ℝ) - b (n + 1)) ≤
+        min (min (ma3Plateau cM y T + 5.2) (1 / 2 +
+          Λ (max {s : ℕ | 1 ≤ s ∧ w * √(s : ℝ) - b s < -√(2 * log (log T))}.ncard 1) +
+            Λ 1 * Φbar (√(2 * log (log T)))))
+          (1 + (cM + γ * log (1 + Y₀)) + log (1 + T * w ^ 2 / (kM * K))) := by
+  intro Λ b Φbar
+  set ℓT := ma3Plateau cM y T
+  have hK0 : (0 : ℝ) < K := by exact_mod_cast hK1
+  have hℓT : 0 < ℓT := ma3Plateau_pos hcM y T
+  have hΛ : ∀ n, 1 ≤ n → 0 < Λ n := fun n hn ↦ ma3Level_pos hkM hcM hγ hY₀ hϑ.1 hK1 hT hn
+  have hΛmono : ∀ n n', 1 ≤ n → n ≤ n' → Λ n' ≤ Λ n := fun n n' hn hnn ↦
+    ma3Level_le_of_le hkM hcM hγ hY₀ hϑ.1 hK1 hn hnn
+  have hb : ∀ n, 1 ≤ n → 0 < b n := fun n hn ↦ sqrt_pos.2 (by linarith [hΛ n hn])
+  have hbsq : ∀ n, 1 ≤ n → b n ^ 2 = 2 * Λ n := fun n hn ↦ sq_sqrt (by linarith [hΛ n hn])
+  have hbmono : ∀ n n', 1 ≤ n → n ≤ n' → b n' ≤ b n := fun n n' hn hnn ↦
+    sqrt_le_sqrt (by linarith [hΛmono n n' hn hnn])
+  obtain ⟨hsum, -, h2⟩ := normal_cost_level b hb hbmono hw
+  refine ⟨hsum, le_min (le_min ?_ ?_) ?_⟩
+  · -- the plateau: `lem:normal-raised` at the level `ℓ_T`, with the slope `1 ≥ ϑ`
+    obtain ⟨hs, hle⟩ := normal_raised one_pos le_rfl hℓT hw
+    refine le_trans ?_ hle
+    refine mul_le_mul_of_nonneg_left (hsum.tsum_le_tsum (fun n ↦
+      ProbabilityTheory.monotone_cdf _ ?_) hs)
+      (by positivity)
+    have h : b (n + 1) ≤ √(2 * (ℓT + 1 * log⁺ (ℓT / ((n : ℝ) + 1)))) := by
+      refine sqrt_le_sqrt (mul_le_mul_of_nonneg_left ?_ zero_le_two)
+      simpa only [Nat.cast_add, Nat.cast_one] using ma3Level_le_plateau hϑ.2 (n + 1)
+    rw [Nat.cast_add, Nat.cast_one, mul_comm w]
+    linarith
+  · -- the level at the exit count: `lem:ma3-normal`(i)
+    refine (h2 _ (sqrt_nonneg (2 * log (log T)))).trans (le_of_eq ?_)
+    rw [hbsq _ (le_max_right _ _), hbsq 1 le_rfl]
+    ring
+  · -- the branch: `lem:crossing`(iv) at the count `⌈1 / w²⌉`
+    refine (mul_tsum_cdf_le_one_add hbmono hw hsum).trans ?_
+    have hn₀ : 1 ≤ ⌈1 / w ^ 2⌉₊ := Nat.ceil_pos.2 (by positivity)
+    have hn₀' : (0 : ℝ) < ⌈1 / w ^ 2⌉₊ := by exact_mod_cast hn₀
+    rw [hbsq _ hn₀]
+    have h3 : Λ ⌈1 / w ^ 2⌉₊ ≤ cM + γ * log (1 + Y₀) + log (1 + T / (kM * K * ⌈1 / w ^ 2⌉₊)) :=
+      ma3Level_le_upper hkM hγ hY₀ _
+    have h4 : (T : ℝ) / (kM * K * ⌈1 / w ^ 2⌉₊) ≤ T * w ^ 2 / (kM * K) := by
+      have h5 : 1 ≤ w ^ 2 * ⌈1 / w ^ 2⌉₊ := by
+        have := mul_le_mul_of_nonneg_left (Nat.le_ceil (1 / w ^ 2)) (sq_nonneg w)
+        rwa [mul_one_div_cancel (by positivity)] at this
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      have : (0 : ℝ) ≤ T * (kM * K) := by positivity
+      nlinarith
+    have h6 : log (1 + T / (kM * K * ⌈1 / w ^ 2⌉₊)) ≤ log (1 + T * w ^ 2 / (kM * K)) :=
+      log_le_log (by positivity) (by linarith)
+    linarith
+
 /-- [INC-P009, Lemma `lem:ma3-normal`(ii)] The cost function of `MA-3`: with
 `τ(w) = min {n ≥ 1 : S_n / n + b_n / √n < w}`, `b_n = √(2 Λ_T(n))` and
 `Ψ(w) = min {ℓ_T + 5.2, 1/2 + Λ_T(max {k̃(w), 1}) + Λ_T(1) Φ̄(√(2 log log T)),
@@ -281,43 +343,10 @@ theorem ma3_normal_cost {kM cM γ Y₀ y ϑ : ℝ} (hkM : 0 < kM)
   have hbmono : ∀ n n', 1 ≤ n → n ≤ n' → b n' ≤ b n := fun n n' hn hnn ↦
     sqrt_le_sqrt (by linarith [hΛmono n n' hn hnn])
   refine ⟨fun w hw ↦ ?_, fun w hw w' hw' hww ↦ ?_, fun w hw w' hw' hww ↦ ?_⟩
-  · obtain ⟨hsum, -, h2⟩ := normal_cost_level b hb hbmono hw
-    refine (ofReal_mul_lintegral_exit_sub_one_le hξ hξind b w hsum).trans
-      (ENNReal.ofReal_le_ofReal (le_min (le_min ?_ ?_) ?_))
-    · -- the plateau: `lem:normal-raised` at the level `ℓ_T`, with the slope `1 ≥ ϑ`
-      obtain ⟨hs, hle⟩ := normal_raised one_pos le_rfl hℓT hw
-      refine le_trans ?_ hle
-      refine mul_le_mul_of_nonneg_left (hsum.tsum_le_tsum (fun n ↦
-        ProbabilityTheory.monotone_cdf _ ?_) hs)
-        (by positivity)
-      have h : b (n + 1) ≤ √(2 * (ℓT + 1 * log⁺ (ℓT / ((n : ℝ) + 1)))) := by
-        refine sqrt_le_sqrt (mul_le_mul_of_nonneg_left ?_ zero_le_two)
-        simpa only [Nat.cast_add, Nat.cast_one] using ma3Level_le_plateau hϑ.2 (n + 1)
-      rw [Nat.cast_add, Nat.cast_one, mul_comm w]
-      linarith
-    · -- the level at the exit count: `lem:ma3-normal`(i)
-      refine (h2 _ (sqrt_nonneg (2 * log (log T)))).trans (le_of_eq ?_)
-      rw [hbsq _ (le_max_right _ _), hbsq 1 le_rfl]
-      simp only [second, kt, Φbar]
-      ring
-    · -- the branch: `lem:crossing`(iv) at the count `⌈1 / w²⌉`
-      refine (mul_tsum_cdf_le_one_add hbmono hw hsum).trans ?_
-      have hn₀ : 1 ≤ ⌈1 / w ^ 2⌉₊ := Nat.ceil_pos.2 (by positivity)
-      have hn₀' : (0 : ℝ) < ⌈1 / w ^ 2⌉₊ := by exact_mod_cast hn₀
-      rw [hbsq _ hn₀]
-      have h3 : Λ ⌈1 / w ^ 2⌉₊ ≤ cbar + log (1 + T / (kM * K * ⌈1 / w ^ 2⌉₊)) :=
-        ma3Level_le_upper hkM hγ hY₀ _
-      have h4 : (T : ℝ) / (kM * K * ⌈1 / w ^ 2⌉₊) ≤ T * w ^ 2 / (kM * K) := by
-        have h5 : 1 ≤ w ^ 2 * ⌈1 / w ^ 2⌉₊ := by
-          have := mul_le_mul_of_nonneg_left (Nat.le_ceil (1 / w ^ 2)) (sq_nonneg w)
-          rwa [mul_one_div_cancel (by positivity)] at this
-        rw [div_le_div_iff₀ (by positivity) (by positivity)]
-        have : (0 : ℝ) ≤ T * (kM * K) := by positivity
-        nlinarith
-      have h6 : log (1 + T / (kM * K * ⌈1 / w ^ 2⌉₊)) ≤ log (1 + T * w ^ 2 / (kM * K)) :=
-        log_le_log (by positivity) (by linarith)
-      simp only [third]
-      linarith
+  · obtain ⟨hsum, hle⟩ := ma3_normal_sum_le (y := y) hkM hcM hγ hY₀ hϑ hK1
+      (by omega : 1 ≤ T) hw
+    exact (ofReal_mul_lintegral_exit_sub_one_le hξ hξind b w hsum).trans
+      (ENNReal.ofReal_le_ofReal hle)
   · -- the exit count `k̃` is non-increasing in `w`
     have hkt : kt w' ≤ kt w := by
       rcases Nat.eq_zero_or_pos (kt w') with h | h
