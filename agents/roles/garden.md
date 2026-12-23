@@ -79,7 +79,10 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
      proved in Lean, not here.
    A check that covers the whole paper gets one row whose item is the paper alone (`P001`): level 3
    needs it. If a pass covers only a part, its rows name the labels (`P001 fig:regret`), and the pass
-   that finishes the rest adds the row of the whole paper, citing them. A paper without numerical
+   that finishes the rest adds the row of the whole paper, citing them. When the paper already has a
+   confirmed row for this check and only a part changed since its commit (`git diff <Main> HEAD --
+   papers/<P>/paper.tex Statements/<P>`), check what changed and what depends on it, and say so in the
+   item: `P001 (v3 to v4)`, `P001 (3 frozen statements added since 2026-12-23)`. A paper without numerical
    claims gets `numerical`, `confirmed: no numerical claim`.
    Outcome `confirmed`, or `failed` when the Lean statement or the paper is wrong: then also add an
    entry to the paper's `statement-corrections.md` (the Lean statement mistranslates the paper) or

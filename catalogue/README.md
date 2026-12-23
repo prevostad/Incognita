@@ -90,7 +90,8 @@ the file only grows: `scripts/certify.py check --base`):
 ```
 
 - `Item`: a paper prefix and a label, or the paper alone (`P001`, `P001 (50 frozen statements)`): only
-  a row of the second form says that the **whole paper** was checked, which level 3 needs.
+  a row of the second form says that the **whole paper** was checked, which level 3 needs. When an
+  earlier row of the same check is confirmed, checking what changed since is enough: `P001 (v3 to v4)`.
 - `Check`: `back-translation`, `double-formalisation`, `known-cases`, `coverage`, `numerical` (the
   **re-checks**, AGENTS.md §8), or `implication`, `contradiction`, `duplicate`, `same-object`,
   `directions`.
