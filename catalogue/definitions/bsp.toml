@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.bsp"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bsp"
+meaning = "The learner BSP(ε) for the class Θ on the grid g, the deterministic LML algorithm with the rule BSP.next; the learner for imposed grids is the family g ↦ bsp Θ e ε g."
+conventions = "Parameters: the class Θ, the order e of the arms and ε : ℝ; Θ ⊆ Θ_B and ε ∈ (0, 1) are hypotheses of the statements."
+source = "[INC-P012, Definition def:bsp]"
+
+[checks]
+witness = ["Incognita.P012.exists_bsp_run"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_batch_bounds_satisfiable", "Incognita.P012.bsp_wrong_leader_summable_satisfiable", "Incognita.P012.bsp_good_batches_satisfiable", "Incognita.P012.bsp_count_decomposition_satisfiable"]

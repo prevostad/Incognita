@@ -1,0 +1,7 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P012.multi_arm_klBer_tail
+sha256 90d90b26706cb77325101e5bc10e4fb8de4ea15aef9a1a928188babd73e3af34
+constant def Incognita.BatchedBandits.bernoulliClass
+constant def Incognita.BatchedBandits.meanVec
+constant theorem Incognita.Statements.P012.multi_arm_klBer_tail

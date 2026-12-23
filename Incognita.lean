@@ -1,6 +1,7 @@
 module  -- shake: keep-all --deprecated_module: ignore
 
 public import Incognita.Basic
+public import Incognita.BatchedBandits.BSP
 public import Incognita.BatchedBandits.Batched
 public import Incognita.BatchedBandits.BernoulliClasses
 public import Incognita.BatchedBandits.ChangeOfMeasure
@@ -488,6 +489,7 @@ public import Incognita.P012.TwoInstance
 public import Incognita.P012.TwoLevel
 public import Incognita.P012.Typical
 public import Incognita.P012.Witnesses
+public import Incognita.P012.WitnessesBSP
 public import Incognita.P012.WitnessesTilt
 public import Incognita.P013.DistanceLSC
 public import Incognita.P013.GridLimit

@@ -18,9 +18,12 @@ boundary: Corollaries `cor:two`, `cor:contrast` and `cor:bernoulli`, the first c
 `thm:boundary`(i), and Lemmas `lem:twolevel`(iv), `lem:twoahead` and `lem:kinf-ber`. The fifth one
 adds the tilted measure (Definition `def:tilted`) and the results on the last batch before a decision:
 Lemmas `lem:censored`, `lem:tilted`, `lem:stackQ`, `lem:typical`, `lem:fluct` and `lem:midpoint`,
-Theorem `thm:fluct` and Corollary `cor:twofull`. The next ones add what needs no learner `BSP`
-(Corollary `cor:order`, Lemma `lem:affine-regular`), then `BSP` with its lemmas, Theorem
-`thm:struct-upper` and Corollaries `cor:linear`, `cor:unimodal` and `cor:lipschitz`.
+Theorem `thm:fluct` and Corollary `cor:twofull`. The sixth one adds the
+learner `BSP` (Definitions `def:bsp` and `def:bsp-feasible`) and the lemmas of the proof of Theorem
+`thm:struct-upper`: `lem:bsp-alloc`, `lem:bsp-continuity`, `lem:hoeffding-stack`, `lem:multi-kl`,
+`lem:bsp-service`, `lem:bsp-grid`, `lem:bsp-leader`, `lem:bsp-good` and `lem:bsp-decomp`. The next
+one adds Theorem `thm:struct-upper`, Lemma `lem:affine-regular` and Corollaries `cor:order`,
+`cor:linear`, `cor:unimodal` and `cor:lipschitz`.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -76,7 +79,7 @@ Theorem `thm:fluct` and Corollary `cor:twofull`. The next ones add what needs no
 | cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_regret_lower_one | (ii); proved by `Incognita.P012.bernoulli_regret_lower_one`, with `Incognita.P012.one_le_liminf_klBer_mul_count` (Step 6); it holds on every grid |
 | cor:bernoulli | frozen | Incognita.Statements.P012.bernoulli_hy | (iii); proved by `Incognita.P012.bernoulli_hy`, from P000's `thm:main` |
 | def:regular | definition | Incognita.BatchedBandits.IsRegularIn | new |
-| def:bsp | definition | (next statements pull request) | |
+| def:bsp | definition | Incognita.BatchedBandits.bsp, Incognita.BatchedBandits.BSP.next, Incognita.BatchedBandits.BSP.IsBelowTarget, Incognita.BatchedBandits.BSP.target, Incognita.BatchedBandits.BSP.batchAllocation, Incognita.BatchedBandits.BSP.IsCertified, Incognita.BatchedBandits.BSP.testStat, Incognita.BatchedBandits.BSP.leader, Incognita.BatchedBandits.BSP.IsBinary, Incognita.BatchedBandits.BSP.threshold, Incognita.BatchedBandits.BSP.radius, Incognita.BatchedBandits.BSP.exponent | new (`Incognita/BatchedBandits/BSP.lean`); the net $U_j$, the well-sampled set and the empirical means at $t_\ell$ are P000's `Grid.netSize 2`, `HY.IsWellSampled` and `HY.pseudoMean 0`; modelling decisions 29 to 32 |
 | thm:struct-upper | theorem | (not yet frozen) | |
 | def:linear | definition | Incognita.BatchedBandits.linearClass | new |
 | cor:linear | corollary | (not yet frozen) | |
@@ -115,17 +118,18 @@ Theorem `thm:fluct` and Corollary `cor:twofull`. The next ones add what needs no
 | lem:twoahead | frozen | Incognita.Statements.P012.two_batches_ahead_of_le_log | a stronger form is proved, at the index $\ell+1$ and without a ratio limit $x>1$, by `Incognita.P012.two_batches_ahead` (`Incognita/P012/TwoAhead.lean`), without the tilted measure of `def:tilted` nor `lem:tilted`, `lem:stackQ`, `lem:typical`: the instances $\lambda^\pm$ of `def:boundary`(b) have a common minorant $\kappa$, $\lambda^\pm_b\ge(1-\eta)\kappa_b$ with $\mathrm{KL}(\theta_b,\kappa_b)\le\mathrm{KL}(\theta_b,\lambda^0_b)+\eta$ (`Incognita.P012.exists_minorant_of_mem_boundaryAlternatives`, from `Incognita.exists_smul_le_and_klDiv_le_add`), and the change of measure of P000's `pow_mul_exp_neg_le_integral_pullCount_div_add` is applied to whole instances (`Incognita.P012.pow_mul_exp_neg_le_of_common_minorant`); proved by `Incognita.P012.two_batches_ahead_of_le_log` (`Incognita/P012/BoundaryInfo.lean`) |
 | lem:kinf-ber | frozen | Incognita.Statements.P012.klBer_continuousOn_monotone | (i); proved by `Incognita.P012.klBer_continuousOn_monotone` (`Incognita/P012/Bernoulli.lean`), from LMLExplore's lemmas on `klBer` |
 | lem:kinf-ber | frozen | Incognita.Statements.P012.kinf_bernoulli_eq_klBer | (ii); a case of P006's `Incognita.P006.kinf_bernoulli`; proved by `Incognita.P012.kinf_bernoulli_eq_klBer` (`Incognita/P012/Bernoulli.lean`) |
-| def:bsp-feasible | definition | (next statements pull requests) | |
-| lem:bsp-alloc | lemma | (not yet frozen) | |
-| lem:bsp-continuity | lemma | (not yet frozen) | |
-| def:empmean | definition | (next statements pull requests) | |
-| lem:hoeffding-stack | lemma | (not yet frozen) | |
-| lem:multi-kl | lemma | (not yet frozen) | |
-| lem:bsp-service | lemma | (not yet frozen) | |
-| lem:bsp-grid | lemma | (not yet frozen) | |
-| lem:bsp-leader | lemma | (not yet frozen) | |
-| lem:bsp-good | lemma | (not yet frozen) | |
-| lem:bsp-decomp | lemma | (not yet frozen) | |
+| def:bsp-feasible | definition | Incognita.BatchedBandits.BSP.localAlternatives, Incognita.BatchedBandits.BSP.feasible, Incognita.BatchedBandits.BSP.objective | new; the minimiser $\eta_\sigma$ of `lem:bsp-alloc` is `Incognita.BatchedBandits.BSP.allocation` (modelling decision 29) |
+| lem:bsp-alloc | frozen | Incognita.Statements.P012.bsp_allocation_unique | (i) and (ii) |
+| lem:bsp-alloc | frozen | Incognita.Statements.P012.bsp_allocation_cost | (iii) |
+| lem:bsp-continuity | frozen | Incognita.Statements.P012.bsp_allocation_continuity | (i)–(iii), with $\Delta>0$ and $d_0>0$ |
+| def:empmean | definition | Learning.empMean | reused (LML); inside `BSP`, at the batch ends, it is P000's `HY.pseudoMean 0` of the history |
+| lem:hoeffding-stack | frozen | Incognita.Statements.P012.empMean_deviation | |
+| lem:multi-kl | frozen | Incognita.Statements.P012.multi_arm_klBer_tail | |
+| lem:bsp-service | frozen | Incognita.Statements.P012.bsp_batch_bounds | (i)–(iv), pathwise (modelling decision 31) |
+| lem:bsp-grid | frozen | Incognita.Statements.P012.bsp_grid_ranks | (G1)–(G7) and the growth of $\log t_j$ |
+| lem:bsp-leader | frozen | Incognita.Statements.P012.bsp_wrong_leader_summable | |
+| lem:bsp-good | frozen | Incognita.Statements.P012.bsp_good_batches | the event $\mathcal G_j$ is `Incognita.BatchedBandits.BSP.IsGood` |
+| lem:bsp-decomp | frozen | Incognita.Statements.P012.bsp_count_decomposition | pathwise; $\ell_3\ge\ell_2$ is $\ell_3\ge3$ (modelling decision 32) |
 | lem:affine-regular | lemma | (not yet frozen) | |
 | lem:fluct | frozen | Incognita.Statements.P012.last_batch_both_instances | proved by `Incognita.P012.last_batch_both_instances` (`Incognita/P012/LastBatch.lean`), by the paper's route: `lem:tilted` and `lem:typical` at a fixed $\ell$ (`Incognita.P012.measureReal_le_of_logLikelihoodRatio_le`), then the goal $\mathbf P_\theta(G_\ell)\to0$ for any two instances of the class (`Incognita.P012.eventually_measureReal_forall_sum_le`); the split of Step 3 is on $t_{\ell+1}\le2N_a(t_{\ell+1})$ instead of the pulls of $a$ in batch $\ell+1$, so that $x>1$ is not used |
 | lem:midpoint | frozen | Incognita.Statements.P012.bhattacharyya_midpoint | (i) and (ii); proved by `Incognita.P012.bhattacharyya_midpoint` (`Incognita/P012/Midpoint.lean`), with $H$ as Mathlib's `Measure.tilted` of $P$ by $-\frac12\log(dP/dQ)$ |
@@ -160,14 +164,22 @@ Theorem `thm:fluct` and Corollary `cor:twofull`. The next ones add what needs no
 | `tiltedMeasure` | | `tiltedMeasure_self` (the tilt $\theta$ gives $\mathbb P_\theta$) | |
 | `logLikelihoodRatio` | | `logLikelihoodRatio_one`; `logLikelihoodRatio_eq_log_histLikelihoodRatio` (over the first $n$ rounds, with Mathlib's `rnDeriv`: $\log$ of LMLExplore's `histLikelihoodRatio`) | `logLikelihoodRatio_singleton_eq_bot` ($\log0=-\infty$, not $0$) |
 | `IsTiltComparable` | `exists_isTiltComparable` (the densities exist for every $\rho$ with finite divergences) | | |
+| `BSP.localAlternatives` | | `BSP.confusing_subset_localAlternatives` (at $\mu(\theta)$ and $\rho=0$ it contains $\Lambda(\theta)$) | |
+| `BSP.feasible` | | `BSP.zero_mem_feasible` (no localised alternative: $0$ is feasible) | `BSP.zero_notMem_feasible` (one localised alternative: $0$ is not) |
+| `BSP.leader` | | `BSP.leader_of_exists`, `BSP.leader_of_forall_not` (first maximiser over the well-sampled arms, or over all the arms); `BSP.pseudoMean_leader_eq_reference` (same empirical mean as P000's `HY.reference 0` at $t_\ell$ and $U_\ell$; only the tie rule differs) | |
+| `BSP.next`, `bsp` | `exists_bsp_run` (a run on every grid) | `BSP.next_of_lt`, `BSP.next_of_exists`, `BSP.next_of_forall_not` (the three branches of Algorithm 2) | |
 
 The checks of `FEML` are in `Incognita/BatchedBandits/FEML.lean`, except
 `likelihood_eq_histLikelihoodRatio` (`Checks.lean`) and `exists_feml_run`
 (`Incognita/P012/Witnesses.lean`). Those of `tiltedMeasure`, `logLikelihoodRatio` and
-`IsTiltComparable` are in `Incognita/BatchedBandits/TiltedMeasure.lean`.
+`IsTiltComparable` are in `Incognita/BatchedBandits/TiltedMeasure.lean`. Those of `BSP` are in
+`Incognita/BatchedBandits/BSP.lean`, except `exists_bsp_run` (`Incognita/P012/WitnessesBSP.lean`),
+which also has a second witness for `IsRegularIn`, with a confusing instance
+(`isRegularIn_classQuarters`).
 
 Non-vacuity of the frozen statements: `Incognita/P012/Witnesses.lean` and, for those on the tilted
-measure and the last batch, `Incognita/P012/WitnessesTilt.lean` (`<name>_satisfiable`).
+measure and the last batch, `Incognita/P012/WitnessesTilt.lean`, for those on `BSP`,
+`Incognita/P012/WitnessesBSP.lean` (`<name>_satisfiable`).
 
 ## Modelling decisions
 
@@ -307,6 +319,25 @@ measure and the last batch, `Incognita/P012/WitnessesTilt.lean` (`<name>_satisfi
 28. **The class $\Theta_{q,r}$** (`cor:twofull`) and the constants $\mathrm{Bh}_{q,r}$,
     $\mathrm{Ch}^\star_{q,r}$ and $w$ are variables with their defining equations, as in decision 22.
     The maximum over $s\in[0,1]$ is a supremum in `ℝ≥0∞`; `twoFull_constants` says that it is attained.
+29. **The strictly convex allocation** (`def:bsp-feasible`, `lem:bsp-alloc`). Allocations are real
+    vectors `η : α → ℝ`, non-negative by the definition of `BSP.feasible`; the constraints are in
+    `ℝ≥0∞` with LMLExplore's `klBer`. $\eta_\sigma(\vartheta,a,\rho)$ is `BSP.allocation Θ σ v a ρ`,
+    a chosen minimiser if there is one and `0` otherwise; that it exists and is unique is
+    `bsp_allocation_unique`, so the choice does not matter where the paper uses it.
+30. **`BSP`** (`def:bsp`). The quantities at $t_\ell$ are functions of a history of at least $t_\ell$
+    rounds, cut off at `g.t ℓ`, as for P000's `HY` in the same roadmap. $Z_\ell$ is in `ℝ≥0∞`, the
+    comparison $Z_\ell\ge h_\ell$ is with `ENNReal.ofReal h_ℓ`. The round `n` is the paper's
+    $t=n+1$: the target is taken at `n + 1` and $N_b(t-1)$ is `pullCount' n h b`. The targets are
+    natural numbers. The class `Θ`, the order `e` of the arms and `ε` are the parameters; the learner
+    for imposed grids is the family `g ↦ bsp Θ e ε g`.
+31. **"Pathwise" for `BSP`** (`lem:bsp-service`, `lem:bsp-decomp`): as in decision 19, with
+    `BSP.next`. The rewards are arbitrary reals: if one is not in $\{0,1\}$ the leader is ambiguous,
+    by definition.
+32. **The ranks of the appendix.** $\ell_2$ of `lem:bsp-good` is a rank $\ge3$ from which a series
+    with finite terms converges, a property that does not depend on the rank. So `lem:bsp-decomp`,
+    which fixes $\ell_3\ge\ell_2$ and is pathwise, is stated for every $\ell_3\ge3$. The number
+    $\delta_1$ is a variable with the paper's conditions in the two cases $\Lambda(\theta)\ne\emptyset$
+    and $\Lambda(\theta)=\emptyset$.
 
 ## Back-translations
 
@@ -795,6 +826,110 @@ From the Lean alone: same class with orders of `Θ` and of the arms, `w = (0, 1 
 `(Ber(1/2), Ber(q))` over `log t_ℓ` is at most `(1 + ε) x (1/2 - q) / Chs`.
 
 Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.bsp_allocation_unique` (lem:bsp-alloc (i), (ii))
+
+From the Lean alone: `Θ ⊆ bernoulliClass α`, at least two arms, `ε ∈ (0, 1)`, `σ = log(1 + ε/10) / log K`,
+an arm `a`, a vector `v` with values in `(0, 1)`, `Δ` the infimum of `v a - v b` over `b ≠ a`, `Δ > 0`, and
+`0 ≤ ρ < Δ/2`. Then the set of the `η ≥ 0` with `η a = 0` and `∑_{b ≠ a} η_b klBer(v_b, m_b(λ)) ≥ 1` for every
+`λ ∈ Θ` with `bestArm λ ≠ a` and `|m_a(λ) - v_a| ≤ ρ` is non-empty, closed and convex; `BSP.allocation` is in
+this set, minimises `∑_{b ≠ a} (η_b (v_a - v_b))^(1 + σ)` on it, and is the only element that does; it is `0`
+if there is no such `λ`.
+
+Difference with the paper's node: none in content (modelling decision 29).
+
+### `Incognita.Statements.P012.bsp_allocation_cost` (lem:bsp-alloc (iii))
+
+From the Lean alone: same `Θ`, `ε`, `σ`; `θ ∈ Θ` and `η` the allocation at the means of `θ`, its best arm and
+`ρ = 0`. Then `structuredConstant Θ θ < ∞`; it is positive if `θ` has a confusing instance; the cost
+`∑_{b ≠ bestArm θ} η_b gap θ b` is at most `K^(σ/(1+σ))` times it; and if `θ` has a confusing instance, the cost
+is smaller than `(1 + ε/10)` times it. The inequalities are in `ℝ≥0∞`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.bsp_allocation_continuity` (lem:bsp-continuity)
+
+From the Lean alone: same `Θ`, `ε`, `σ`; `θ ∈ Θ` regular in `Θ`, `a` its best arm, `m` its means, `Δ` the
+infimum of `m a - m b` over `b ≠ a`, `η` the allocation at `(m, a, 0)`, `d₀` the minimum of `Δ/4`, of the
+`m_b/2` and of the `(1 - m_b)/2`. Then `Δ > 0` and `d₀ > 0`. If `θ` has no confusing instance, some
+`δ₀ ∈ (0, d₀)` is such that for every `v` within `δ₀` of `m` in each coordinate and every `ρ ∈ [0, δ₀]` there is
+no localised alternative at `(v, a, ρ)` and the allocation is `0`. For every `γ ∈ (0, 1)`, some `δ₀ ∈ (0, d₀)`
+is such that for `v ∈ (0, 1)^α` within `δ₀` of `m` and `ρ ∈ [0, δ₀]`, `∑_{b ≠ a} η_b klBer(v_b, m_b(λ)) ≥ 1 - γ`
+in infimum over the localised alternatives `λ`. For every `δ₁ > 0`, some `δ₀ ∈ (0, d₀)` is such that for such
+`v` and `ρ` with `|v_a - m_a| ≤ ρ/2`, the allocation at `(v, a, ρ)` is within `δ₁` of `η` at every `b ≠ a`.
+
+Difference with the paper's node: none in content.
+
+### `Incognita.Statements.P012.empMean_deviation` (lem:hoeffding-stack)
+
+From the Lean alone: `θ ∈ bernoulliClass α`, any algorithm, an arm `b`, `t ≥ 1`, reals `n₀ > 0` and `w > 0`.
+Under `θ`, the probability that `b` is pulled at least `n₀` times in the rounds `< t` and that its empirical
+mean over these rounds is at distance at least `w` from its mean is at most `(2 + 1/w²) exp(-2 w² n₀)`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.multi_arm_klBer_tail` (lem:multi-kl)
+
+From the Lean alone: `θ ∈ bernoulliClass α`, any algorithm, `t ≥ 2`, `δ > 0`, `c ∈ (0, 1)`. Under `θ`, the
+probability that the sum over the arms of the count times `klBer(empirical mean, mean)`, over the rounds
+`< t`, is at least `δ` is at most
+`(4K/c)^K (log t / log(1 + c) + 2)^K exp(-(1 - c)/(1 + c) δ)`.
+
+Difference with the paper's node: none in content; the paper's `α` is `c`.
+
+### `Incognita.Statements.P012.bsp_batch_bounds` (lem:bsp-service)
+
+From the Lean alone: `Θ ⊆ bernoulliClass α`, an order of the arms, `ε ∈ (0, 1)`, any grid; let the actions of
+a trajectory be those of `BSP.next` on its history, `ℓ ≥ 1` and `c` the leader at `t_ℓ`. Every `b ≠ c` has, in
+the rounds `< t_{ℓ+1}`, at most the maximum of its count at `t_ℓ` and of its target at `t_{ℓ+1}`, and at most
+`K + U_{ℓ+1}` pulls more than at `t_ℓ`. If `2K (K + U_{ℓ+1}) ≤ t_{ℓ+1} - t_ℓ`, then: `c` has at least
+`(t_{ℓ+1} - t_ℓ)/2` pulls at `t_{ℓ+1}`, this number is at least `U_{ℓ+1}`, and `c` is well sampled there; if the
+leader is not certified at `t_ℓ`, every arm has at least `K + U_{ℓ+1}` pulls at `t_{ℓ+1}` and is well sampled; if
+it is certified, every `b ≠ c` has at `t_{ℓ+1}` at least its target at the round `⌈t_{ℓ+1}/2⌉`.
+
+Difference with the paper's node: none in content (modelling decision 31).
+
+### `Incognita.Statements.P012.bsp_grid_ranks` (lem:bsp-grid)
+
+From the Lean alone: `ε ∈ (0, 1)`, a grid (any `K`) with `g.ratio → x`, `1 < x`, and `r = (1 + x)/2`. Then
+`r > 1` and there is `ℓ₀ ≥ 3` such that for every `j ≥ ℓ₀`: `2K (K + U_j)` and `K + U_{j+1}` are at most
+`t_j - t_{j-1}`; `r ≤ x_j ≤ 2x`; `(1 + ε/8) log t_{j+1} ≤ h_{j-1}`; `(1 - ε/20) log t_j ≤ log(t_j/2)` and
+`(log t_j)^(3/4) / 2 ≤ (log(t_j/2))^(3/4)`; `⌈(log t_j)^(3/4)⌉ ≤ U_j`; `h_j ≤ (t_j - t_{j-1}) (log t_j)^(-1/2)`;
+and `r^(j'-j) log t_j ≤ log t_{j'}` for every `j' ≥ j`.
+
+Difference with the paper's node: none in content; the number of arms of the grid is arbitrary, as in
+`summable_wrong_batches`.
+
+### `Incognita.Statements.P012.bsp_wrong_leader_summable` (lem:bsp-leader)
+
+From the Lean alone: `Θ ⊆ bernoulliClass α`, an order of the arms, `ε ∈ (0, 1)`, a grid with `g.ratio → x`,
+`1 < x`, and `θ ∈ Θ`. The series over `j ≥ 0` of `(t_{j+2} - t_{j+1})` times the probability, under `bsp` and
+`θ`, that the leader at `t_{j+1}` is not `bestArm θ` converges.
+
+Difference with the paper's node: none; the paper's index is `j + 1`.
+
+### `Incognita.Statements.P012.bsp_good_batches` (lem:bsp-good)
+
+From the Lean alone: the setting of `bsp_wrong_leader_summable` with `θ` regular in `Θ`, `η` the allocation at
+its means and `ρ = 0`, and a real `δ₁`: if `θ` has a confusing instance, `δ₁ > 0` and `δ₁ ≤ (ε/20) η_b` for
+every `b ≠ bestArm θ` with `η_b > 0`; if it has none, `δ₁ = 0`. There is `ℓ₂ ≥ 3` such that the series over
+`j ≥ ℓ₂` of `K + U_{j+1}` times the probability that the leader at `t_j` is `bestArm θ` and `BSP.IsGood` fails
+there converges. `BSP.IsGood`: the leader is `bestArm θ`, it is certified, and the allocation of the batch is
+at most `η_b + δ₁` at every other arm.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P012.bsp_count_decomposition` (lem:bsp-decomp)
+
+From the Lean alone: `Θ`, `ε`, the grid, `θ`, `η` and `δ₁` as in `bsp_good_batches`, a trajectory whose actions
+are those of `BSP.next`; `ℓ₃ ≥ 3`, `X ≥ 1` with `x_j ≤ X` for `j ≥ ℓ₃`, `L ≥ ℓ₃` and `b ≠ bestArm θ`. The number
+of pulls of `b` in the rounds `< t_L` is at most `t_{ℓ₃}` plus
+`K + max(⌈(log t_L)^(3/4)⌉, ⌈(1 + 3ε/4) X² (η_b + δ₁) log t_L⌉)`, plus the sum over `ℓ₃ ≤ j < L` of `K + U_{j+1}`
+for the `j` at which the leader is `bestArm θ` and `BSP.IsGood` fails, plus the sum of `t_{j+1} - t_j` for the
+`j` at which the leader is not `bestArm θ`.
+
+Difference with the paper's node: `ℓ₃ ≥ 3` instead of `ℓ₃ ≥ ℓ₂` (modelling decision 32); the paper's case is
+included, since `ℓ₂ ≥ 3`.
 
 ## Open problems
 

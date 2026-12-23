@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.leader"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bsp"
+meaning = "The leader ĉ_l: the first maximiser of the empirical means at t_l over the arms pulled at least U_l / 2 times, over all the arms if there is none."
+conventions = "h is a history of rounds numbered from 0, of which only the rounds < t l are used; counts and empirical means are P000's HY.count and HY.pseudoMean 0; the net U_j is g.netSize 2 j. The order of the arms is an enumeration e : Fin K ≃ α."
+source = "[INC-P012, Definition def:bsp]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.BSP.leader_of_exists", "Incognita.BatchedBandits.BSP.leader_of_forall_not", "Incognita.BatchedBandits.BSP.pseudoMean_leader_eq_reference"]
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_batch_bounds_satisfiable", "Incognita.P012.bsp_wrong_leader_summable_satisfiable", "Incognita.P012.bsp_good_batches_satisfiable", "Incognita.P012.bsp_count_decomposition_satisfiable"]

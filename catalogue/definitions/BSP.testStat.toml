@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.testStat"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bsp"
+meaning = "The test statistic Z_l: the infimum over the instances λ of Θ whose optimal arm is not the leader of ∑_b N_b(t_l) kl(m̂_b(t_l), m_b(λ)), and 0 if some reward up to t_l is not in {0, 1}."
+conventions = "Values in ℝ≥0∞, inf ∅ = ∞. h is a history of rounds numbered from 0, of which only the rounds < t l are used; counts and empirical means are P000's HY.count and HY.pseudoMean 0; the net U_j is g.netSize 2 j."
+source = "[INC-P012, Definition def:bsp]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_batch_bounds_satisfiable", "Incognita.P012.bsp_wrong_leader_summable_satisfiable", "Incognita.P012.bsp_good_batches_satisfiable", "Incognita.P012.bsp_count_decomposition_satisfiable"]

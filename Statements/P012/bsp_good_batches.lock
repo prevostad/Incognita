@@ -1,0 +1,50 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P012.bsp_good_batches
+sha256 02c9507c76635e2d3abe4355c479d758cbbd23a00022d1037c7272b38e3224e5
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.IsRegularIn
+constant def Incognita.BatchedBandits.bernoulliClass
+constant def Incognita.BatchedBandits.bsp
+constant def Incognita.BatchedBandits.confusing
+constant def Incognita.BatchedBandits.firstArgmax
+constant theorem Incognita.BatchedBandits.isSome_argmax_ofFn
+constant def Incognita.BatchedBandits.meanVec
+constant def Incognita.BatchedBandits.roundRobinArm
+constant def Incognita.BatchedBandits.sameOptLaw
+constant def Incognita.StochasticBandits.alt
+constant def Incognita.BatchedBandits.BSP.IsBelowTarget
+constant def Incognita.BatchedBandits.BSP.IsBinary
+constant inductive Incognita.BatchedBandits.BSP.IsCertified
+constant def Incognita.BatchedBandits.BSP.IsGood
+constant def Incognita.BatchedBandits.BSP.allocation
+constant def Incognita.BatchedBandits.BSP.batchAllocation
+constant def Incognita.BatchedBandits.BSP.exponent
+constant def Incognita.BatchedBandits.BSP.feasible
+constant def Incognita.BatchedBandits.BSP.leader
+constant def Incognita.BatchedBandits.BSP.localAlternatives
+constant def Incognita.BatchedBandits.BSP.next
+constant def Incognita.BatchedBandits.BSP.objective
+constant def Incognita.BatchedBandits.BSP.radius
+constant def Incognita.BatchedBandits.BSP.target
+constant def Incognita.BatchedBandits.BSP.testStat
+constant def Incognita.BatchedBandits.BSP.threshold
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.netSize
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.t
+constant def Incognita.BatchedBandits.HY.IsWellSampled
+constant def Incognita.BatchedBandits.HY.count
+constant def Incognita.BatchedBandits.HY.ind
+constant def Incognita.BatchedBandits.HY.pseudoMean
+constant theorem Incognita.BatchedBandits.bsp._proof_1
+constant theorem Incognita.BatchedBandits.roundRobinArm._proof_1
+constant theorem Incognita.Statements.P012.bsp_good_batches
+constant constructor Incognita.BatchedBandits.BSP.IsCertified.mk
+constant theorem Incognita.BatchedBandits.BSP.exponent._proof_1
+constant theorem Incognita.BatchedBandits.BSP.leader._proof_1
+constant theorem Incognita.BatchedBandits.BSP.target._proof_1
+constant theorem Incognita.BatchedBandits.BSP.threshold._proof_1

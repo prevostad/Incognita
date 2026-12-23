@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.objective"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bsp-feasible"
+meaning = "The strictly convex objective F_σ(η; ϑ, a) = ∑_{b ≠ a} (η_b (ϑ_a - ϑ_b))^{1 + σ}."
+conventions = "Real powers; the bases are non-negative for η in [0, ∞)^α when a is optimal for ϑ."
+source = "[INC-P012, Definition def:bsp-feasible]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_allocation_unique_satisfiable", "Incognita.P012.bsp_allocation_cost_satisfiable", "Incognita.P012.bsp_allocation_continuity_satisfiable"]
