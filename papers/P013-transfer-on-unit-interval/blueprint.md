@@ -25,6 +25,9 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:gain | frozen | `Incognita.Statements.P013.gain_criterion` | (a); proof: `Incognita.P013.gain_criterion` |
 | prop:gain | frozen | `Incognita.Statements.P013.gain_many_samples` | (b); proof: `Incognita.P013.gain_many_samples` |
 | prop:gain | frozen | `Incognita.Statements.P013.gain_mean_comparison` | (c); proof: `Incognita.P013.gain_mean_comparison` |
+| prop:gain | proved | `Incognita.P013.gain_criterion` | (a); in `Incognita/P013/Gain.lean`. The strict gain and the limit of (b) come from one compactness argument, `exists_one_le_unitProgramme`: along nondecreasing weights, if every alternative pair costs more than `1` at some term, then the programme is at least `1` at one term. No minimising pair, no continuity of `J_a(·, c)` |
+| prop:gain | proved | `Incognita.P013.gain_many_samples` | (b); in `Incognita/P013/Gain.lean`: `exists_one_le_unitProgramme` at the weights `(x, n)`, instead of a subsequence and Pinsker's inequality. Hypothesis not used: `l > 0` |
+| prop:gain | proved | `Incognita.P013.gain_mean_comparison` | (c); in `Incognita/P013/Gain.lean`. Each distance is at least the mean gap (`abs_integral_id_sub_le_unitIpm`); for the Kolmogorov distance, by lem:rounding on the grid `{0, 1}` |
 | thm:tv-dual | frozen | (next pull request) | |
 | prop:splitting | frozen | (next pull request) | |
 | prop:naive | frozen | (next pull request) | |
@@ -35,6 +38,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | cor:optimal | frozen | (next pull request) | |
 | prop:fixed-grid | frozen | (next pull request) | |
 | prop:rate | frozen | `Incognita.Statements.P013.grid_rate` | proof: `Incognita.P013.grid_rate` |
+| prop:rate | proved | `Incognita.P013.grid_rate` | in `Incognita/P013/GridRate.lean`, as in the paper; the bound on the programmes (Steps 1 and 2) is `unitProgramme_le_unitGridProgramme_add`. The case of a zero weight with an infinite divergence needs no separate treatment, since `exists_unround` does not ask for a finite divergence |
 | prop:dirac | frozen | (next pull request) | |
 | lem:hat | frozen | `Incognita.Statements.P013.hat_functions` | proof: `Incognita.P013.hat_functions` |
 | lem:hat | proved | `Incognita.P013.hat_functions` | in `Incognita/P013/HatFunctions.lean`; the formula on a cell, its two ends included, is `integral_roundLaw_dirac_div` |
@@ -47,6 +51,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:lsc-unit | frozen | `Incognita.Statements.P013.programme_lsc` | `Ψ_x` is `unitProgramme` (decision 5); proof: `Incognita.P013.programme_lsc` |
 | lem:lsc-unit | proved | `Incognita.P013.programme_lsc` | in `Incognita/P013/ProgrammeLSC.lean`. The objective with the value `∞` off the constraint set is lower semicontinuous and the infimum is over a compact set; LMLExplore's Berge theorem replaces the extraction of a subsequence. `lowerSemicontinuousOn_unitProgramme` is the first claim; `exists_forall_unitIpm_unitW1Class_le_mem`: small `W₁` balls are inside weak neighbourhoods (Tau Ceti's comparison of `W₁` with the Lévy–Prokhorov distance) |
 | lem:D-cont | frozen | `Incognita.Statements.P013.constant_continuous` | proof: `Incognita.P013.constant_continuous` |
+| lem:D-cont | proved | `Incognita.P013.constant_continuous` | in `Incognita/P013/ConstantContinuity.lean`. Step 1 (`continuousOn_unitProgramme`): lower semicontinuity from lem:lsc-unit, upper semicontinuity pair by pair, instead of concavity; at `c = 0`, a pair with an infinite source divergence is replaced by a mixture (`exists_mix_klDiv_lt`). Step 2 as in the paper |
 | lem:sub-sched | frozen | (next pull request) | |
 | lem:reduction | frozen | (next pull request) | |
 | lem:J-order | frozen | `Incognita.Statements.P013.programme_order` | proof: `Incognita.P013.programme_order` |
@@ -60,6 +65,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:strict-loss | frozen | `Incognita.Statements.P013.grid_strict_loss` | proof: `Incognita.P013.grid_strict_loss` |
 | lem:strict-loss | proved | `Incognita.P013.grid_strict_loss` | in `Incognita/P013/StrictLoss.lean`. The paper's competitor `q` is the mixture, with weights `1 - θ` and `θ`, of the competitors `p δ_y + (1 - p) δ_1` of mean `μ₁` at `y = u` and `y = v` (`exists_competitor_dirac`); its cost is bounded by the joint convexity of `KL`. The lower bound on `𝒦_inf(δ_x, μ₁)` is data processing on `{x}` |
 | lem:unround | frozen | `Incognita.Statements.P013.unrounding` | proof: `Incognita.P013.unrounding` |
+| lem:unround | proved | `Incognita.P013.unrounding` | in `Incognita/P013/Unrounding.lean`. The conditional laws `P^(i)` are Mathlib's `condKernel` of the law of `(r_M(X, W), X)`, replaced by a Dirac mass where they are not carried by the points within `1/M` (`exists_unrounding_kernel`); the divergence is bounded by data processing for this kernel. Hypothesis not used: `KL(P ρ_M, q) < ∞` (`exists_unround`) |
 | lem:growth | frozen | `Incognita.Statements.P013.programme_growth` | proof: `Incognita.P013.programme_growth` |
 | lem:growth | proved | `Incognita.P013.programme_growth` | in `Incognita/P013/ProgrammeShape.lean`: `unitProgramme_add_le` at points `x₀ ↓ D_a(c)` with `J_a(x₀, c) ≥ 1`, without the limit `y → ∞` of the paper. Hypotheses not used: `𝓕 ∈ unitDistanceClasses`, `l > 0`, `P' ∈ unitIntervalLaws`, `c ≥ 0` |
 | lem:perturb | frozen | (next pull request) | |
