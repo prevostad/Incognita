@@ -105,7 +105,7 @@ the file only grows: `scripts/certify.py check --base`):
 
 `scripts/certify.py` reads the re-checks: a paper reaches level 3 when its last `back-translation`,
 `coverage` and `numerical` rows on the whole paper are confirmed, for the current `paper.tex` and (the
-first two) the current frozen statements, and its counter counts only the re-checks that bring something new (a check type or a model not yet
-used for it, or a library, `Incognita/`, changed since its last counted re-check); if a
+first two) the current frozen statements, and its counter counts the confirmed re-checks of the current `paper.tex`, one per check type and model
+(both ignore what was confirmed before the last row `reset`, which the owner adds when the checks change); if a
 re-check failed, the paper is disputed (level 0) and caps its dependants until a later one confirms the
 same item or the whole paper (any Lean re-check for a Lean re-check, the same check for `coverage` and `numerical`).
