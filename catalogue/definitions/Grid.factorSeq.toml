@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.factorSeq"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:thinned"
+meaning = "The ends s_k of the thinned grid for the factors y: s_0 = 0, s_1 = t_1, and s_(k+1) is the first end of g at least s_k + 2 K U_(k+1)."
+conventions = "The grid, the levels and the nets are defined together, as in the paper; the recursion is Grid.factorSeq_succ."
+source = "[INC-P014, Definition def:thinned]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.factorSeq_one", "Incognita.BatchedBandits.Grid.factorSeq_succ"]
+exclusion = []
+non_vacuity = []

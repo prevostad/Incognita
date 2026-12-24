@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.TwoAhead.margin"
+module = "Incognita.BatchedBandits.TwoAhead"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:algo"
+meaning = "The margin omega_l = h_l ^ (-1/3), h_l = lev (t l)."
+conventions = "Real power; used for h_l >= 1."
+source = "[INC-P014, Definition def:algo]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

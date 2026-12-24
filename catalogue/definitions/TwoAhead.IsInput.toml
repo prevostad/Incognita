@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.TwoAhead.IsInput"
+module = "Incognita.BatchedBandits.TwoAhead"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:algo"
+meaning = "The conditions on the inputs of TwoAhead: levels at least 1 and non-decreasing from t_1 on, nets positive with U 1 = 1 and U (l + 1) <= ceil(h_l^2), h_l = lev (t l)."
+conventions = "The levels are indexed by the paper's rounds t (t = n + 1 for the Lean round n). The learner is defined without these conditions; its properties assume them."
+source = "[INC-P014, Definition def:algo]"
+
+[checks]
+witness = ["Incognita.P014.isInput_levelThree", "Incognita.P014.isInput_levelTwo", "Incognita.P014.isInput_factorLevel"]
+known_cases = []
+exclusion = []
+non_vacuity = []

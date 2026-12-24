@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.TwoAhead.leader"
+module = "Incognita.BatchedBandits.TwoAhead"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:algo"
+meaning = "The leader b_l at the end t l: the best empirical mean among the arms with at least U l pulls, or among all the arms if there is none."
+conventions = "bestSampled at r = t l and U = U l; ties by the first arm in the order e."
+source = "[INC-P014, Definition def:algo]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

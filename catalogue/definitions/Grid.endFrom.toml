@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.endFrom"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:thinned"
+meaning = "The first end t l, l >= 1, of the grid that is at least m."
+conventions = "m is a natural number; Nat.find on Grid.exists_le_t."
+source = "[INC-P014, Definition def:thinned]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.endFrom_eq", "Incognita.BatchedBandits.Grid.le_endFrom", "Incognita.BatchedBandits.Grid.thinSeq_succ_succ_eq_endFrom"]
+exclusion = []
+non_vacuity = []

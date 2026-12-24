@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.lastRatio"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:thinned"
+meaning = "The factors of TA_0: y_1 = 1 and y_k = log s_k / log s_(k-1) for k >= 2."
+conventions = "The argument i of s : Fin k -> N is s_(i+1); also 1 for k = 0, never used."
+source = "[INC-P014, Definition def:thinned]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.factorLevel"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:thinned"
+meaning = "The levels lev_t of the uninformed learner with factors y, at every paper's round t."
+conventions = "levelOn at the batch of t in the thinned grid; for t < s_1, where the paper defines none, the level at s_1."
+source = "[INC-P014, Definition def:thinned]"
+
+[checks]
+witness = ["Incognita.P014.isInput_factorLevel"]
+known_cases = []
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.taThinned"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:thinned"
+meaning = "The uninformed learner with the factors y: TwoAhead on the thinned grid, with its levels and nets."
+conventions = "The learner for imposed grids is the family of the taThinned e y g; the paper takes y_k >= 1."
+source = "[INC-P014, Definition def:thinned]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.isBatched_taThinned"]
+known_cases = []
+exclusion = []
+non_vacuity = []

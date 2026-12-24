@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.TwoAhead.IsRejected"
+module = "Incognita.BatchedBandits.TwoAhead"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:algo"
+meaning = "The arm c is rejected at the end t l: it is not the leader and N_c(t l) times its estimated divergence is at least h_l."
+conventions = "The product is in [0, +infinity]; an arm is open when it is neither the leader nor rejected."
+source = "[INC-P014, Definition def:algo]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.TwoAhead.kinfHat_pos_of_isRejected"]
+exclusion = ["Incognita.BatchedBandits.TwoAhead.not_isRejected_leader"]
+non_vacuity = []

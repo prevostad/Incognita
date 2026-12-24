@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.TwoAhead.next"
+module = "Incognita.BatchedBandits.TwoAhead"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:algo"
+meaning = "The arm pulled by TwoAhead at the round n: in turn during batch 1; then the first arm below its target if there is one, and the leader otherwise."
+conventions = "Rounds from 0; the round n is in batch g.batchOf n = l + 1; first in the order e."
+source = "[INC-P014, Definition def:algo]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.TwoAhead.next_of_lt", "Incognita.BatchedBandits.TwoAhead.next_of_exists", "Incognita.BatchedBandits.TwoAhead.next_of_forall_not"]
+exclusion = []
+non_vacuity = []
