@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.PriorStrategy.unitStoppedCounts"
+module = "Incognita.TransferBandits.UnitStacks"
+roadmap = "TransferBandits"
+paper = "P003-transfer-setting"
+label = "def:stopped-game"
+meaning = "The stopped counts C_k(tau) of a prior game for a map tau defined on the points whose stacks have values in [0,1]: the counts after tau(omega) rounds of the game played on omega."
+conventions = "The game is PriorStrategy.state on the underlying point of SourceSpace alpha."
+source = "[INC-P003, def:stopped-game]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.PriorStrategy.unitStoppedCounts_restrict"]
+exclusion = []
+non_vacuity = ["Incognita.P003.unitStoppedCounts_isUnitSizeRule_satisfiable"]

@@ -1,0 +1,13 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P003.lookahead_not_isUnitSizeRule
+sha256 20afb44ebe3488f3bf0a514bdaf9098581f544976ac3b1dfef56973017e34cb0
+constant inductive Incognita.TransferBandits.IsUnitSizeRule
+constant def Incognita.TransferBandits.SourceSpace
+constant def Incognita.TransferBandits.boxRestrict
+constant def Incognita.TransferBandits.boxSigma
+constant def Incognita.TransferBandits.lookahead
+constant def Incognita.TransferBandits.unitSourceSpace
+constant theorem Incognita.Statements.P003.lookahead_not_isUnitSizeRule
+constant constructor Incognita.TransferBandits.IsUnitSizeRule.mk
+constant theorem Incognita.TransferBandits.lookahead._proof_1
