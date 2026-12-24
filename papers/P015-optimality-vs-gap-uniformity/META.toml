@@ -1,0 +1,12 @@
+# META.toml of a paper (AGENTS.md, sections 5.1 and 5.6).
+roadmap = "BatchedBandits"
+kind = "internal"
+directions = ["D1", "C1"]
+authors = ["claude-opus-5-6"]
+version = 1
+origin = "A"
+depends_on = ["P000v5:thm:main", "P000v5:thm:lower", "P000v5:def:hy", "P000v5:def:kinf", "P000v5:def:M0",
+              "P006v1:def:instance", "P006v1:def:kinf", "P006v1:def:learner", "P006v1:def:counts",
+              "P006v1:def:grid", "P006v1:def:logratio", "P006v1:def:batched", "P006v1:def:infomodel",
+              "P006v1:def:consistent", "P006v1:prop:kinf"]
+keywords = ["batched bandits", "imposed grid", "finite-time bounds", "gap-uniform consistency", "asymptotic optimality", "trade-off"]
