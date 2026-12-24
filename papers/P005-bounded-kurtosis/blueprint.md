@@ -13,7 +13,8 @@ lemmas: `thm:deviation`, `cor:confseq`, `lem:G`, `lem:repr`, `lem:strict`, `lem:
 `lem:expansion`, `lem:tail`, `lem:mixbound` (21 statements). The fourth froze the regret:
 `thm:main`, `cor:exact`, `lem:decomp`, `lem:termA`, `lem:termB`, `lem:termC` (11 statements; see
 Open problems for the reason of the order). Every result of the paper now has its frozen
-statements.
+statements. The fifth froze the last sentence of `thm:deviation`, "the events are measurable"
+(statement correction SC1, 1 statement).
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -56,6 +57,7 @@ statements.
 | cor:exact | frozen | Incognita.Statements.P005.klucbKurt_strict_class | (iv), item (ii) for $\mathcal H^<_\kappa$; proof `Incognita.P005.klucbKurt_strict_class` (`Incognita/P005/ExactUpper.lean`), as in the paper: `(𝓗_κ^<)^α ⊆ 𝓗_κ^α`, and the constant by the identity of `strict_class_lower_bound` |
 | thm:deviation | frozen | Incognita.Statements.P005.kinf_upper_deviation | (i), with its consequence at a fixed $n$; proof `Incognita.P005.kinf_upper_deviation` (`Incognita/P005/UpperDeviation.lean`), Steps 1 and 2 of the paper: the bets $h_\lambda(Y_i)$ are e-variables (`isEVar_dualBet`; the constant $1$ for $\lambda\notin\Lambda$), their products and their mixture over $\pi$ are test supermartingales on the canonical space (LMLExplore's `IsEVar.isTestSupermartingale_prod_piLT`, `isTestSupermartingale_lintegral`), Ville's inequality; Step 2 is `ofReal_exp_le_lintegral_dualBet`, through `kinf_le_normalisedKinf` (`lem:repr`, `lem:strict`(a)), `isGreatest_empirical` (`lem:finite`) and `mixture_dual_set` |
 | thm:deviation | frozen | Incognita.Statements.P005.kinf_lower_deviation | (ii); proof `Incognita.P005.kinf_lower_deviation` (`Incognita/P005/LowerDeviation.lean`), Steps 3 and 4 of the paper: the neighbourhood from `prop:regularity`(i) (`kinf_gt_mem_nhds`, first countability), the basic weak neighbourhood with test functions in $[0,1]$ (`Incognita.ProbabilityMeasure.exists_finset_of_mem_nhds`), Hoeffding and a union bound; the events are bounded in outer measure, so `lem:index`(i) is not used |
+| thm:deviation | frozen | Incognita.Statements.P005.deviation_measurableSet | the last sentence, "the events are measurable" (SC1): the two events of (i) and the event of (ii), for measurable `X n`; to be proved from `kinf_empirical_usc` (through `measurable_dInf_empirical_range`, `Incognita/P005/TermC.lean`) and, for the first event, a countable union |
 | cor:confseq | frozen | Incognita.Statements.P005.confidence_sequence | proof `Incognita.P005.confidence_sequence` (`Incognita/P005/ConfidenceSequence.lean`), as in the paper: the law of $-X_1$ is in $\mathcal H_\kappa$ (P007's `map_affine_mem_kurtosisLaws`), a union bound on the events of `kinf_upper_deviation` for $X$ and $-X$ |
 | lem:escape | frozen | Incognita.Statements.P005.escape | proof `Incognita.P005.escape` (`Incognita/P005/Escape.lean`); the subsequence makes `1/s_n`, `-c_n/s_n` and `c_n` converge in `EReal` (instead of `c_n`, `s_n`, `c_n/s_n`), so that the cases are exhaustive by construction; the weak limits by the affine case of Slutsky's lemma (`tendsto_map_affine`, through `P_n ⊗ δ_(a_n, b_n)`), and the mass on a fixed interval by the portmanteau theorem instead of tightness |
 | cite:L17-thm2 | cited | (not frozen) | compared with, not used |
@@ -195,6 +197,12 @@ statements.
     $\mathcal K(\hat P_n,\mu-\delta)\le\mathcal K(P,\mu)-\varepsilon$ is
     `dInf … (μ - δ) + ENNReal.ofReal ε ≤ dInf … P μ` (decision 2). In `cor:confseq` the suprema
     $U^\pm_n$ are `sSup` in `EReal` of the images of the sets of reals, as `klucbKurtIndex`.
+    `HasLaw` gives only the almost everywhere measurability of `X i`, enough for the bounds on the
+    (outer) measure of the events but not for their measurability: `deviation_measurableSet` has the
+    additional hypothesis `∀ i, Measurable (X i)`, which the paper's random variables satisfy. It
+    keeps the hypotheses on the law and the independence, those of the theorem, although the claim
+    does not depend on them, and states the event of (ii) for every $\delta>0$, hence for the
+    existential one of `kinf_lower_deviation`.
 14. **The appendix lemmas.** Each lemma is frozen as the paper states it, even when a proposition
     already frozen contains it (`lem:mixture` is `prop:kinfty`(ii), `lem:expansion` is
     `prop:kinfty`(iv), `lem:alllaws` is `prop:dual`(iv) with the upper semicontinuity in
@@ -440,6 +448,16 @@ universe `u`) and independent sequence of law $P$ on it, and every $n\ge1$,
 $\mathbb P(\mathcal K(\hat P_n,\mu-\delta)+\varepsilon\le\mathcal K(P,\mu))\le2Je^{-2n\eta^2}$.
 Differences: the event is written with an addition in $[0,\infty]$ (decision 2); the constants come
 before the probability space (decision 13).
+
+**`deviation_measurableSet`** (`thm:deviation`, last sentence). For $P\in$ `kurtosisLaws κ` and an
+independent sequence of measurable $X_0,X_1,\dots$ of law $P$ on a probability space, these subsets
+of the space are measurable: for every $x\ge0$, the set where some $n\ge1$ has
+$x+1+2\log(n+1)\le n\,\mathcal K(\hat P_n,m(P))$; for every $n\ge1$ and real $x$, the set where
+$\max(x,0)\le n\,\mathcal K(\hat P_n,m(P))$; for all real $\mu$, $\varepsilon>0$, $\delta>0$ and
+$n\ge1$, the set where $\mathcal K(\hat P_n,\mu-\delta)+\varepsilon\le\mathcal K(P,\mu)$. Differences:
+the measurability of the $X_n$ is a hypothesis of its own, next to `HasLaw` (decision 13); $\delta$ is
+any positive real, not only the one given by (ii); the events are those of `kinf_upper_deviation`
+and `kinf_lower_deviation`.
 
 **`confidence_sequence`** (`cor:confseq`). For $P\in$ `kurtosisLaws κ`, an independent sequence of
 law $P$, and $x\ge0$: with $b_n=x+1+2\log(n+1)$, $U^+_n$ the supremum in $[-\infty,\infty]$ of the

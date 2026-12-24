@@ -299,6 +299,7 @@ public import Statements.P005.atom_le
 public import Statements.P005.confidence_sequence
 public import Statements.P005.cstar_lower_bound
 public import Statements.P005.cstar_term_ge
+public import Statements.P005.deviation_measurableSet
 public import Statements.P005.dual_set
 public import Statements.P005.dual_set_structure
 public import Statements.P005.duality_all_laws
