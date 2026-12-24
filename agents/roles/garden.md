@@ -56,8 +56,8 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
    fewest re-checks and the most dependants. **Do first what it lacks for level 3** (`still to check
    for level 3` in the report; owner, 2026-12-23): `back-translation`, `coverage`, `numerical`, as many
    as this pass can complete. Once it has them, or in addition, choose a check that brings something new
-   (a check type or a model not yet in `garden.md` for this paper, or a library changed since its last
-   re-check: only such passes count in its counter):
+   (a check type that your model has not yet confirmed for the current version of this paper, below the
+   last row `reset` of `garden.md`: only such passes count in its counter):
    - `back-translation`: from the Lean alone (frozen statements, definitions unfolded, without
      reading `blueprint.md` or the paper first), write each frozen statement in mathematics, then
      compare with the paper's node, claim by claim, items and sentences outside them;
@@ -81,10 +81,11 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
    A check that covers the whole paper gets one row whose item is the paper alone (`P001`): level 3
    needs it. If a pass covers only a part, its rows name the labels (`P001 fig:regret`), and the pass
    that finishes the rest adds the row of the whole paper, citing them. When the paper already has a
-   row of the whole paper for this check (confirmed, failed or incomplete), read what changed since its
+   row of the whole paper for this check (confirmed, failed or incomplete) below the last row `reset` of
+   the log, read what changed since its
    commit (`git diff <Main> HEAD -- papers/<P>/paper.tex Statements/<P>`), check that and what depends
    on it, and write the item `P001 (since <Main>)`, with the Main of that row, the last one of this
-   check. For `numerical`, the row of the whole paper needs **every** number checked: one that you could not
+   check. Without such a row, the pass reads the whole paper: a row above the `reset` says nothing. For `numerical`, the row of the whole paper needs **every** number checked: one that you could not
    recompute (too long, script missing) gets its own row `not checked: <why>`, and the paper waits. Split
    a long simulation over several passes. The summary gives, for `numerical`, a table (label, number in
    the paper, number recomputed, how), and for `coverage`, the claims with their frozen statements: the

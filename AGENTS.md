@@ -1019,9 +1019,11 @@ Before any paper is entirely Lean-verified, the loop runs no gardening pass (the
   `numerical` (the numbers of the remarks, examples, tables and figures, recomputed: they are not
   formalised; a number inside a theorem, proposition, corollary or lemma is a theoretical claim,
   proved in Lean). Level 3 needs `back-translation`, `coverage` and `numerical`, each confirmed on
-  the whole paper (owner, 2026-12-23); the two others are done in addition. A re-check counts in
-  the counter of re-checks (§9) only if it brings something new: a check type or a model not
-  yet used for that paper, or a library changed since its last counted re-check. A failed re-check
+  the whole paper (owner, 2026-12-23); the two others are done in addition. The
+  counter of re-checks (§9) starts again from zero at each new version of `paper.tex` (a change of the `\author` block alone
+  is not one; owner, 2026-12-24): it counts the confirmed re-checks of the current version, one per check type and
+  model. The re-checks confirmed before the last change of these checks (the last row `reset` of
+  `catalogue/garden.md`, written by the owner) count neither there nor for level 3. A failed re-check
   comes with an erratum or a statement correction of the paper (§6.6), and disputes the paper; a
   claim that no frozen statement says gets its entry `SC<n>` (§6.6 (a)), logged `incomplete`, not
   `failed`, and the paper goes back to level 1 until it is frozen and proved;
@@ -1048,7 +1050,7 @@ trailers of the loop's merge commits), the gardening log and the human audits. L
   **conditional** while a dependency is below level 2.
 - A **disputed** paper (an erratum not revised, a refuted frozen statement, or a failed re-check
   not yet redone) is at level 0, and so caps every paper built on it.
-- A **counter** of the counted re-checks, and two **badges**, independent of the level: **used by
+- A **counter** of the re-checks of the current version (§8), and two **badges**, independent of the level: **used by
   N** (the Lean-verified papers that depend on it) and **audited by a human** (who, when, which
   version: `papers/<P>/human-audits.md`, the owner's file, lines `- <who>, <YYYY-MM-DD>, v<k>:
   <what was checked>`).

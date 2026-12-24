@@ -558,6 +558,7 @@ printf '| 2026-11-23 | m2 | P001 | numerical | confirmed: 3 numbers, P(A | B) = 
 ok "certify: level 3 with the three checks on the whole paper" '[ "$(lv P001)" = "3 re-verified" ]'
 cp papers/P001-first/paper.tex "$t/p1l3.tex"; printf 'A new sentence.\n' >> papers/P001-first/paper.tex
 ok "certify: a changed paper.tex asks for the three checks again" '[[ "$(lv P001)" == 2* ]] && C report | grep -F "[P001]" | grep -q "level 3: back-translation, coverage, numerical"'
+ok "certify: and the counter starts again from zero (owner, 2026-12-24)" 'C report | grep -F "[P001]" | grep -qF "| 2 Lean-verified | 0 |"'
 cp "$t/p1l3.tex" papers/P001-first/paper.tex
 gfull=$(cat catalogue/garden.md)
 printf '| 2026-11-24 | m2 | P001 | back-translation | failed: SC1 | %s |\n| 2026-11-24 | m2 | P001 | numerical | confirmed | %s |\n' "$m1" "$m1" >> catalogue/garden.md
@@ -578,6 +579,14 @@ ok "certify: since a commit without a pass over the whole paper, it is not" '[ "
 full="$cov$(row P001 numerical confirmed)"
 ok "certify: a failure is not cleared by another item" '[[ "$(g3 "$full$(row "P001 fig:a" numerical "failed: E1")$(row "P001 fig:b" numerical confirmed)")" == "0 disputed"* && "$(g3 "$full$(row "P001 thm:a" back-translation "failed: SC1")$(row "P001 thm:b" known-cases confirmed)")" == "0 disputed"* ]]'
 ok "certify: it is by the same item" '[ "$(g3 "$full$(row "P001 fig:a" numerical "failed: E1")$(row "P001 fig:a" numerical confirmed)")" = "3 re-verified" ]'
+# What was confirmed before a row `reset` (owner, 2026-12-24) counts neither for level 3 nor in the counter.
+rst='| 2026-11-25 | owner | all papers | reset | the checks changed | 0123456 |\n'; bt=$(row P001 back-translation confirmed)
+g3only() { sed -n '1,2p' <<< "$gkeep" > catalogue/garden.md; printf "$1" >> catalogue/garden.md; lv P001; }
+ok "certify: the three checks, without a reset" '[ "$(g3only "$bt$full")" = "3 re-verified" ] && C report | grep -F "[P001]" | grep -qF "| 3 re-verified | 3 ("'
+ok "certify: a reset puts the level and the counter back" '[ "$(g3only "$bt$full$rst")" = "2 Lean-verified" ] && C report | grep -F "[P001]" | grep -qF "| 2 Lean-verified | 0 |"'
+ok "certify: the same checks after it count" '[ "$(g3only "$bt$full$rst$bt$full")" = "3 re-verified" ] && C report | grep -F "[P001]" | grep -qF "| 3 re-verified | 3 ("'
+ok "certify: no check since a pass confirmed before the reset" '[ "$(g3only "$full$rst$bt$cov$(row "P001 (since ${m1:0:12})" numerical confirmed)")" = "2 Lean-verified" ]'
+ok "certify: a failure before the reset still disputes the paper, one already cleared does not come back" '[[ "$(g3only "$(row P001 numerical "failed: E1")$rst")" == "0 disputed"* && "$(g3only "$(row P001 numerical "failed: E1")$full$rst")" == 2* ]]'
 stmt P001 later '[INC-P001, Theorem `thm:main`, item (b)]'
 printf 'paper = "P001-first"\nlabel = "thm:main"\nstatement = "Incognita.Statements.P001.later"\nproof = "Incognita.P001.later"\nstatus = "proved"\n' > catalogue/results/P001-later.toml
 ok "certify: a new frozen statement asks for the statements and the coverage again, not for the numbers" '[ "$(g3 "$full")" = "2 Lean-verified" ] && C report | grep -F "[P001]" | grep -q "level 3: back-translation, coverage |"'
@@ -591,6 +600,10 @@ ok "certify: tried since on the same state, it is not asked again without end" '
 git checkout -q -- catalogue/garden.md; g0=$(git rev-parse HEAD)
 gn() { row "$@" | sed 's/\\n$//' >> catalogue/garden.md; echo >> catalogue/garden.md; C check --base "$g0" 2>&1; git checkout -q -- catalogue/garden.md; }
 ok "certify: rows garden may add" '[[ "$(gn P001 coverage "incomplete: SC1")$(gn "P001 fig:a, tab:b" numerical "not checked: too long")$(gn P001 numerical "failed: 0.3, not 0.4 (E1)")" != *garden.md* ]]'
+gr() { printf "$rst" >> catalogue/garden.md; C check --base "$g0" 2>&1; }
+ok "certify: a reset is refused in a pull request that does not change the checks" '[[ "$(gr)" == *garden.md*"six columns"* ]]'; git checkout -q -- catalogue/garden.md
+mkdir -p scripts; echo '# changed' >> scripts/certify.py
+ok "certify: and accepted in one that changes scripts/certify.py" '[[ "$(gr)" != *garden.md* ]]'; git checkout -q -- .; git clean -qfd scripts
 ok "certify: rows it may not add" '[[ "$(gn "P001 (v3 to v4)" numerical confirmed)" == *"the item is"* && "$(gn "P001 v1" numerical confirmed)" == *"the item is"* && "$(gn P001 Numerical confirmed)" == *"six columns"* && "$(gn P001 numerical "failed: wrong")" == *"the outcome is"* && "$(gn P001 numerical confirmed x)" == *"commit of main"* ]]'
 printf '%s\n| 2026-11-23 | m2 | P001 | coverage | confirmed | %s |\n| 2026-11-23 | m2 | P001 | numerical | confirmed | %s |\n' "$gkeep" "$m1" "$m1" > catalogue/garden.md
 ok "certify: used by a verified paper" 'C report | grep -F "[P001]" | grep -q "used by 1 (P002)"'
@@ -622,7 +635,7 @@ printf '%s\n' '\begin{proposition}\label{prop:extra} P. \end{proposition}' '\beg
 ok "certify: a result without a frozen statement keeps the paper at level 1, and is named" '[ "$(lv P001)" = "1 accepted (by the owner)" ] && C report | grep -F "[P001]" | grep -qF "frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used"'
 ok "certify: unfrozen names them, the used lemma too; a cited result is not required" '[ "$(C unfrozen)" = "P001-first prop:extra lem:used" ]'
 C leanok >/dev/null
-ok "certify: the PDF line says what is not frozen yet, and re-checks are not a level" 'grep -qF "being formalised in Lean (1 of 1 frozen statements proved; frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used); re-checked on its frozen part 4 times by gardening." papers/P001-first/certification.tex'
+ok "certify: the PDF line says what is not frozen yet, and re-checks are not a level" 'grep -qF "being formalised in Lean (1 of 1 frozen statements proved; frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used)." papers/P001-first/certification.tex'
 stmt P001 extra2 '[INC-P001, Proposition `prop:extra`]'
 printf 'paper = "P001-first"\nlabel = "prop:extra"\nstatement = "Incognita.Statements.P001.extra2"\nproof = "Incognita.P001.extra2"\nstatus = "proved"\n' > catalogue/results/P001-extra2.toml
 stmt P001 used2 '[INC-P001, Lemma `lem:used`]'

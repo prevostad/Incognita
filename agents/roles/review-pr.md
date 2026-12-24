@@ -62,7 +62,8 @@ head; `AGENTS.md`.
   `double-formalisation`, `known-cases`, `coverage`, `numerical`) logged `confirmed` was really done:
   its Lean, its back-translation, its list of claims or its table of recomputed numbers is in the pull
   request or its description (check two or three of them). It is useful if level 3 lacks it for the
-  paper as it is now (report of `scripts/certify.py`), or if it brings something new (AGENTS.md §9). A row of
+  paper as it is now (report of `scripts/certify.py`), or if the current version has no confirmed re-check of this
+  type by this model below the last row `reset` (AGENTS.md §8). A row of
   the whole paper covers all of it, or all that changed since the commit it names; a `failed` one
   comes with its erratum or statement correction, an `incomplete` one with its `SC<n>`. A `Dropped`
   line in `directions.md` gives a checkable reason (a paper and label, or `[KEY, part]` you check);
