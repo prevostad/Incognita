@@ -32,9 +32,14 @@ samples, $K$ the dimension of the family (not the number of arms), $f$ the level
   $f^{K/2}$, explicit constant $C(K,b,\rho,p,\eta)$). Not copied. Remark 5: the same for the constant level $f(t)$.
 - **Corollaries 1 and 2 (p. 12).** For the level $f(t)$, a bound of order
   $t^{-1}\log(t)^{-\xi+K/2}e^{-\chi_\varepsilon\sqrt{\log(t)+\xi\log\log(t)}}$ at a fixed gap; for $f(t/n)$, $\xi\ge\max(K/2-1,0)$, a bound of order
-  $\frac1{t\log t}\log(t)^{K/2-\xi}$ if $\xi\in[K/2-1,K/2]$.
-- **Remarks 10–11 (pp. 12–13).** $K/2-1$ "appears to be a critical value for $\xi$": the bounds are summable in $t$ above it and not at or below
-  it. In experiments KL-ucb+ has linear regret for $\xi<0$ and logarithmic regret for $\xi=0$; for KL-ucb the transition is at a negative
+  $\frac1{t\log t}\log(t)^{K/2-\xi}$ if $\xi\in[K/2-1,K/2]$, and $\frac1{t\log t}$ if $\xi\ge K/2$ (the bracket keeps a constant term).
+- **Remark 10 (p. 12).** $K/2-1$ "(when it is non-negative)", hence for $K\ge2$ only, "appears to be a critical value for $\xi$": the source
+  says that the crossing probabilities are summable in $t$ above it and not at or below it. It says nothing there for $K=1$, the case of P009.
+  *Reader's remark, not in the source:* the printed bounds for the level $f(t/n)$ do not give this summability. Above $K/2-1$ the bound of
+  Corollary 2 is $o(1/t)$, but it is at least of order $\frac1{t\log t}$ for every $\xi$, so its sum over $t$ diverges. The order in
+  Theorem 2 with $\alpha=1$, at a fixed gap, is $t^{-1}(\log t)^{K/2-1-\xi}$, summable if and only if $\xi>K/2$: for $K=1$ the threshold is
+  $\xi>\frac12$, as in item 2 of `catalogue/attribution/P009.md`, not $\xi>-\frac12$.
+- **Remark 11 (p. 13).** In experiments with $K=1$, KL-ucb+ has linear regret for $\xi<0$ and logarithmic regret for $\xi=0$; for KL-ucb the transition is at a negative
   $\xi$ that depends on the problem.
 
 ## Techniques
