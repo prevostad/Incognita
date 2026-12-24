@@ -69,8 +69,8 @@ You **revise a paper** of the Incognita repository. Six situations (task.md says
      and in the summary.
    - **On a presentation revision**, never change the mathematical content of a node: the same
      labels, hypotheses and conclusions (a statement may be reworded, never strengthened or
-     weakened), no node removed, new nodes only for restated cited results or for lemmas that were
-     inline steps; proofs reorganised or expanded, not changed in substance. A defect that needs a
+     weakened), no node removed, new nodes only for restated cited results, for lemmas that were
+     inline steps or for results that were only in prose (W12); proofs reorganised or expanded, not changed in substance. A defect that needs a
      change of a statement (a G or an F on the mathematics) is not answered there: dispute it, or
      write it under Not done with an `Ask-owner:` line (the version on `main` then needs an
      erratum, §6.6).
@@ -96,7 +96,9 @@ You **revise a paper** of the Incognita repository. Six situations (task.md says
    committed) and `python3 scripts/certify.py check --base origin/main`.
 7. **Labels**: a changed node keeps its label; a new node gets a new label; a removed label is never
    reused. The referees re-check exactly the changed nodes and those that `\uses` them, so change
-   nothing else. Stay within 150 pages; update `\uses`, the comparison of the introduction, the
+   nothing else, except that a new version of an accepted paper (an erratum, an affected
+   dependency) also meets W12 of `docs/writing.md` in its whole text: a result left in prose is
+   numbered and proved, or said not to be proved. Stay within 150 pages; update `\uses`, the comparison of the introduction, the
    examples, the open questions and the appendix of sources of the techniques where the changes
    require it, and `DOSSIER.md` (closest known, sanity checks, weak points, searches, and Changes
    for a new version). Nothing of `DOSSIER.md` goes into `paper.tex` (AGENTS.md §5.2): a paper

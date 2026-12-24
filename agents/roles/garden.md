@@ -73,7 +73,9 @@ steps 5 to 8. Otherwise:
      lemma (cited results excepted), items and sentences outside them ("Hence…", "moreover…"), then
      find for each the frozen statement that says at least as much, hypotheses and constants
      included. Read the Lean, not its docstring nor `blueprint.md`; what these admit as not frozen is
-     missing;
+     missing. List apart, in the summary, the results left in prose (criterion W12 of `docs/writing.md`;
+     papers written before 2026-12-24 have some): they do not change the outcome, the next version of
+     the paper settles them;
    - `numerical`: the numbers of the remarks, examples, tables and figures. Recompute each in
      `.agents/scratch/`, from the paper's definitions and not only by re-running the script of its
      notebook (an error in the script would pass); a simulation runs the algorithm as the paper

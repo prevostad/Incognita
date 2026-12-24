@@ -47,7 +47,8 @@ rewrites an accepted paper as its next version, AGENTS.md §5.6) is judged on it
 with the whole reader build and the eighteen criteria, as a new paper. Novelty and interest are not
 judged again; instead, check against the version on `main` (`git show
 origin/main:papers/<P>/paper.tex`, and its `DOSSIER.md` or former sections) that **nothing else
-changed in scope**: the same main results and claims (no claim added, strengthened or weakened),
+changed in scope**: the same main results and claims (no claim added, strengthened or weakened; a claim
+of the prose that becomes a numbered result, or is now said not to be proved, W12, is not a change),
 the comparison with prior work and the attribution not lost (they may move, from `paper.tex` to
 `DOSSIER.md` or to the introduction), the same open questions with the same labels. A change of
 scope is **gap** (to be undone). New citations are checked as below.
