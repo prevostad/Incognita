@@ -366,6 +366,7 @@ public import Incognita.P006.UCB
 public import Incognita.P006.Witnesses
 public import Incognita.P007.Classes
 public import Incognita.P007.Constant
+public import Incognita.P007.ConstantUniform
 public import Incognita.P007.Gaussian
 public import Incognita.P007.GmsClasses
 public import Incognita.P007.GravesLai
@@ -379,6 +380,7 @@ public import Incognita.P007.Tails
 public import Incognita.P007.UCB
 public import Incognita.P007.UCBBasic
 public import Incognita.P007.UCBDecomp
+public import Incognita.P007.UCBTailRegret
 public import Incognita.P007.UCBTerms
 public import Incognita.P007.Uniform
 public import Incognita.P007.Witnesses
