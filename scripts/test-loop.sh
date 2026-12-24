@@ -899,14 +899,10 @@ h=$(pr 51 write-paper BB); check 51 "Build and check" IN_PROGRESS
 nopass "a paper in review: no second one in this roadmap" "== task: write-paper BB"
 pass "a paper in review and nothing else ready: the loop sleeps" "dry run: one pass done (rc 10)"
 INCOGNITA_PAPERS_IN_REVIEW=2 pass "the limit is a setting" "== task: write-paper BB"
-relabel() {  # <draft> <label>: the state of #51
-  jq --argjson d "$1" --arg l "$2" 'map(if .number == 51 then (.isDraft = $d | .labels = [{name: $l}]) else . end)' \
-    "$FAKE/prs.json" > "$FAKE/p.tmp" && mv "$FAKE/p.tmp" "$FAKE/prs.json"
-}
-relabel true needs-human
+jq 'map(.isDraft = true | .labels = [{name: "needs-human"}])' "$FAKE/prs.json" > "$FAKE/p.tmp" && mv "$FAKE/p.tmp" "$FAKE/prs.json"
 nopass "a draft that waits for the owner: no second paper" "== task: write-paper BB"
-relabel false rejected
-pass "a rejected paper frees the roadmap" "== task: write-paper BB"
+echo '[]' > "$FAKE/prs.json"
+pass "its pull request closed (rejected, set aside): the roadmap is free" "== task: write-paper BB"
 h=$(pr 52 write-paper OTHER); check 52 "Build and check" IN_PROGRESS
 jq 'map(select(.number == 52))' "$FAKE/prs.json" > "$FAKE/p.tmp" && mv "$FAKE/p.tmp" "$FAKE/prs.json"
 pass "a paper in review in another roadmap does not count" "== task: write-paper BB"
@@ -918,10 +914,13 @@ on_main Statements/P001/main_thm.lock x
 mkdir -p "$t/home/state/audit"
 proved() { printf 'P001 main_thm proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"; }
 proved
+h=$(pr 55 bibliographer P001-old); check 55 "Build and check" IN_PROGRESS   # its audit is under way
 pass "the accepted paper is verified: a new paper" "== task: write-paper BB"
 on_main papers/P001-old/errata.md "$(printf '## E1 (d)\n- Node: thm:main')"; proved
 h=$(pr 54 revise P001-old); check 54 "Build and check" IN_PROGRESS
-nopass "a disputed paper under revision: no new paper in its roadmap" "== task: write-paper BB"
+nopass "a verified paper disputed, under revision: no new paper in its roadmap" "== task: write-paper BB"
+rm -rf "$t/home/state/audit"
+nopass "a disputed paper not verified, under revision: no new paper either" "== task: write-paper BB"
 
 # Automerge: formalize-statements may add definitions (reviewed by review-statements), while prove
 # adding a definition still waits for the owner; prove adding an erratum auto-merges (`corrections`).
