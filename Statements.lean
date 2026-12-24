@@ -95,6 +95,7 @@ public import Statements.P001.examples_gaussian_box
 public import Statements.P001.examples_interval
 public import Statements.P001.examples_unitLaws
 public import Statements.P001.four_batched
+public import Statements.P001.four_batched_tendsto
 public import Statements.P001.four_invariant
 public import Statements.P001.four_local
 public import Statements.P001.four_minimax
@@ -130,6 +131,7 @@ public import Statements.P001.timechange_errors
 public import Statements.P001.transfer_continuous
 public import Statements.P001.transfer_expFamily
 public import Statements.P001.transfer_perturbation
+public import Statements.P001.transfer_uniform
 public import Statements.P001.twoArm_bayes_recursion
 public import Statements.P001.twoArm_box_prior
 public import Statements.P001.twoArm_certificate
@@ -152,6 +154,7 @@ public import Statements.P001.twoArm_tc_risk
 public import Statements.P001.twoArm_tc_series
 public import Statements.P001.twoArm_tc_tail
 public import Statements.P001.upper_bound
+public import Statements.P001.upper_bound_screenCore
 public import Statements.P001.usual_augmentation
 public import Statements.P001.values_attained
 public import Statements.P001.variance_estimate

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.coreRegret"
+module = "Incognita.StochasticBandits.ScreenCoreDiscretization"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:u-disc"
+meaning = "The regret R_T(π_T[m_0, σ], ν) of the discretization at its horizon T: the average over u uniform on [0, 1] of the regrets of the deterministic learners coreAlgorithm."
+conventions = "In ℝ≥0∞; randomizedRegret with the Lebesgue measure on [0, 1]."
+source = "[INC-P001, Definitions def:u-disc and def:regret]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.transfer_uniform_satisfiable"]
