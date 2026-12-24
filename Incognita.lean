@@ -404,6 +404,7 @@ public import Incognita.P009.Decomposition
 public import Incognita.P009.DecompositionMargins
 public import Incognita.P009.ElementarySums
 public import Incognita.P009.Explosion
+public import Incognita.P009.FejerMajorant
 public import Incognita.P009.FrozenDecomposition
 public import Incognita.P009.FrozenReduction
 public import Incognita.P009.GaussMixture
@@ -424,6 +425,7 @@ public import Incognita.P009.Ma3NormalCost
 public import Incognita.P009.Ma3Tail
 public import Incognita.P009.Ma3Upper
 public import Incognita.P009.Mills
+public import Incognita.P009.MillsBound
 public import Incognita.P009.MixtureBandit
 public import Incognita.P009.MixtureConstants
 public import Incognita.P009.MixtureLaplace
@@ -452,6 +454,7 @@ public import Incognita.P009.UcbC
 public import Incognita.P009.UcbPFailure
 public import Incognita.P009.UcbPNormal
 public import Incognita.P009.UcbPPrice
+public import Incognita.P009.Undershoot
 public import Incognita.P009.UnimodalSums
 public import Incognita.P009.WindowMaximal
 public import Incognita.P009.Witnesses
