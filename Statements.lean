@@ -198,9 +198,12 @@ public import Statements.P002.source_moment
 public import Statements.P002.sub_constant
 public import Statements.P002.sub_kl
 public import Statements.P002.sub_reduction
+public import Statements.P002.sub_reduction_attained
+public import Statements.P002.threshold_attained
 public import Statements.P002.threshold_iff
 public import Statements.P002.threshold_mean_w1
 public import Statements.P002.threshold_tv
+public import Statements.P002.threshold_tv_attained
 public import Statements.P002.tv_projections
 public import Statements.P002.tv_strict_gain
 public import Statements.P002.tv_strict_gain_self
