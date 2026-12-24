@@ -89,6 +89,7 @@ public import Incognita.ForMathlib.Probability.Kernel.Pi
 public import Incognita.ForMathlib.Probability.Martingale.Basic
 public import Incognita.ForMathlib.Probability.Martingale.Prod
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
+public import Incognita.ForMathlib.Probability.Process.Lorden
 public import Incognita.ForMathlib.Probability.Process.Stopping
 public import Incognita.ForMathlib.Probability.ProductMeasure
 public import Incognita.ForMathlib.Probability.StrongLawDeviation
@@ -438,6 +439,7 @@ public import Incognita.P009.MixtureLocalized
 public import Incognita.P009.MixtureLower
 public import Incognita.P009.MixtureStopping
 public import Incognita.P009.NormalCost
+public import Incognita.P009.NormalKl
 public import Incognita.P009.NormalRaised
 public import Incognita.P009.PointwiseRemainder
 public import Incognita.P009.PriceLower
@@ -451,6 +453,7 @@ public import Incognita.P009.RobbinsMixture
 public import Incognita.P009.RoundLevel
 public import Incognita.P009.ScEmpty
 public import Incognita.P009.ScLower
+public import Incognita.P009.SumFailures
 public import Incognita.P009.TwoLevelCost
 public import Incognita.P009.TwoLevelCrossing
 public import Incognita.P009.Ucb2l

@@ -5,17 +5,13 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.BatchedBandits.Sums
 public import Incognita.P009.GaussianTails
 public import Incognita.P009.MillsBound
 public import LMLExplore.Analysis.Real.Sqrt
 public import Mathlib.Probability.HasLawExists
 
 /-! # P009, `lem:sum-failures`: the sum of the failure probabilities of the restricted index
-
-Draft (not reviewed, namespace `Incognita.Exploration.P009`): complete proof of
-`Incognita.Statements.P009.sum_failures`, kept here only because of the size limit of the pull
-request of `mills_bound` and `mills_gaussian_zone`. The next proof pull request moves it to
-`Incognita/P009/SumFailures.lean`, in the namespace `Incognita.P009`.
 
 `sum_failures` [INC-P009, Lemma `lem:sum-failures`]: `I(w, θ) ∑_{n ≥ 1} P_θ(U^ℓ_n < w)` is at most
 `A_F e^{-ℓ} ℓ^{-3/2}`. As in the paper, each probability is `e^{-ℓ} e^{-D_n} Q_n`
@@ -29,9 +25,7 @@ with `∑_{n ≤ N} n^{-1/2} ≤ 2 √N`.
 
 open MeasureTheory
 
-namespace Incognita.Exploration.P009
-
-open Incognita.P009
+namespace Incognita.P009
 
 section Elementary
 
@@ -67,16 +61,12 @@ private lemma sum_range_ite_inv_sqrt_le {I ℓ : ℝ} (hI : 0 < I) (hℓ : 0 < �
   gcongr
   exact Nat.floor_le (by positivity)
 
-/-- `y² e^{-y} ≤ 4 / e²` for `y ≥ 0`. -/
+/-- `y² e^{-y} ≤ 4 / e²` for `y ≥ 0`: the case `p = 2`, `c = 1` of
+`Incognita.BatchedBandits.rpow_mul_exp_neg_mul_le`. -/
 private lemma sq_mul_exp_neg_le {y : ℝ} (hy : 0 ≤ y) : y ^ 2 * exp (-y) ≤ 4 / exp 1 ^ 2 := by
-  have h2 : y / 2 * exp (-(y / 2)) ≤ (exp 1)⁻¹ :=
-    exp_neg 1 ▸ mul_exp_neg_le_exp_neg_one _
-  have h3 := pow_le_pow_left₀ (by positivity) h2 2
-  have h4 : exp (-y) = exp (-(y / 2)) ^ 2 := by rw [← exp_natCast_mul]; congr 1; push_cast; ring
-  rw [h4]
-  calc y ^ 2 * exp (-(y / 2)) ^ 2 = 4 * (y / 2 * exp (-(y / 2))) ^ 2 := by ring
-    _ ≤ 4 * (exp 1)⁻¹ ^ 2 := by gcongr
-    _ = _ := by field_simp
+  have h := BatchedBandits.rpow_mul_exp_neg_mul_le hy one_pos two_pos
+  norm_num [div_pow] at h
+  simpa [div_pow] using h
 
 /-- The final computation of [INC-P009, proof of Lemma `lem:sum-failures`]: with `I ≤ v₊ g² / 2`,
 the two sums give `A_F e^{-ℓ} ℓ^{-3/2}`. -/
@@ -301,4 +291,4 @@ theorem sum_failures (𝔪 : MeasureTheory.Measure ℝ)
   exact ENNReal.ofReal_le_ofReal
     (failure_constants_le hv0 hvp hCJ hℓ hg0 hd0 (hquad w hwA θ hθA).2)
 
-end Incognita.Exploration.P009
+end Incognita.P009
