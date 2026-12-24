@@ -14,7 +14,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:algo | definition | `Incognita.TransferBandits.roundedTransfer 𝓕 L (fun _ ↦ M) explorationRate` | decision 8; `Incognita/TransferBandits/RoundedTransfer.lean`; rounded data: `roundSource`, `roundHist`; it plays P002's `klucbLawTransfer` on the rounded data (`seededTransfer_policy_const`) |
 | def:schedule | definition | `Incognita.TransferBandits.IsGridSchedule`, `gridIndex`, `seededTransfer`, `roundedTransfer 𝓕 L M explorationRate` | decision 8; `ν̂^M_{k,s}` occurs only through counts (`gridStat`) and in `gridSubCount` |
 | def:fast-schedule | definition | `Incognita.TransferBandits.IsBonus`, `IsFastGridSchedule`, `bonusRate`, `roundedTransfer 𝓕 L M (bonusRate ψ M)` | decision 8; `IsRoundedSchedule M δ`: one of the two learners |
-| def:naive | definition | (next pull request) | |
+| def:naive | definition | `Incognita.TransferBandits.unitLawIndex`, `empiricalIndex` (`U^emp_k(t)`), `empiricalTransfer` | `Incognita/TransferBandits/EmpiricalTransfer.lean`; decision 17 |
 | def:constant-M | definition | `Incognita.TransferBandits.unitGridProgramme`, `unitGridDriftConstant`, `unitGridKs` | `J^(M)`, `D^(M)`, `𝒦^(M)`; `Incognita/TransferBandits/UnitGridConstant.lean`; decision 12 |
 | prop:lower | frozen | `Incognita.Statements.P013.lower_bound` | proof: `Incognita.P013.lower_bound` |
 | prop:lower | proved | `Incognita.P013.lower_bound` | in `Incognita/P013/LowerBound.lean`, as in the paper: Step 1 is `Incognita.BatchedBandits.integral_id_lt_one_of_klDiv_ne_top` (a finite divergence forces `μ⋆ < 1`), Step 2 is `exists_strict_pair`. Steps 3 to 5 are shared with [INC-P002, prop:lower]: `Incognita.P002.ofReal_le_liminf_of_exists_alternative`, for the consistency on any set of pairs of instances with laws on `[0, 1]`. Hypothesis not used: `L_k > 0` (it follows from `(ν, ν') ∈ Θ`) |
@@ -23,7 +23,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | thm:refined | frozen | `Incognita.Statements.P013.refined_upper_bound` | (i) and (ii), with thm:fast (i) and (ii); decisions 6, 8, 16 |
 | thm:fast | frozen | `Incognita.Statements.P013.refined_upper_bound` | (i) and (ii), with thm:refined |
 | thm:fast | frozen | `Incognita.Statements.P013.fast_optimal_arm` | the last claim, on the optimal arm |
-| cor:exact | frozen | (next pull request) | |
+| cor:exact | frozen | `Incognita.Statements.P013.exact_constant` | consistency and numbers of pulls; decision 18 |
+| cor:exact | frozen | `Incognita.Statements.P013.exact_regret` | regret, and its least value over `Cons(N')`; decision 18 |
 | prop:gain | frozen | `Incognita.Statements.P013.gain_criterion` | (a); proof: `Incognita.P013.gain_criterion` |
 | prop:gain | frozen | `Incognita.Statements.P013.gain_many_samples` | (b); proof: `Incognita.P013.gain_many_samples` |
 | prop:gain | frozen | `Incognita.Statements.P013.gain_mean_comparison` | (c); proof: `Incognita.P013.gain_mean_comparison` |
@@ -39,13 +40,14 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:splitting | proved | `Incognita.P013.splitting_source_exponent` | (a); in `Incognita/P013/SourceExponent.lean`. Steps 1, 2 and 4 as in the paper. Step 3 without thm:tv-dual and without limit points of its maximisers: `c Λ_TV` is the programme at `x = 0`, which has Lagrange multipliers in the polytope `𝒟_{0,c}(μ)` too (`exists_tvDual_multipliers`, `Incognita/P013/TvMultipliers.lean`), and one explicit pair of densities in the Lagrangian gives `Λ_TV ≤ E log(1 - λ(T_t(X') - μ_t))` up to a vanishing error (`toReal_iInf_klDiv_le_integral_log`); the level `t` is `exists_clip_level` |
 | prop:splitting | proved | `Incognita.P013.splitting_criterion` | (b); in `Incognita/P013/Splitting.lean`. The programme is attained (`exists_unitProgramme_eq`) and the projection is unique, as in the paper. Strictness: `J_a(x, c) > 1` implies `D_a(c) < x` (`unitDriftConstant_lt`), from the concavity inequality between `0` and `x` alone, without finiteness or continuity of the programme |
 | prop:splitting | proved | `Incognita.P013.splitting_strict_coupling` | (c); same file. `Λ_TV = 0` by lem:tv-max-mean and `D_a(c) < 1/𝒦_inf` by prop:gain (a), as in the paper; `D_a(c) > 0` by Step 1 (`eventually_unitProgramme_lt`, `unitDriftConstant_pos`). thm:tv-dual is not used |
-| prop:naive | frozen | (next pull request) | |
-| prop:grid-barrier | frozen | (next pull request) | |
+| prop:naive | frozen | `Incognita.Statements.P013.empirical_linear_regret` | for all random sizes; decisions 6, 17 |
+| prop:grid-barrier | frozen | `Incognita.Statements.P013.grid_size_barrier` | `roundedTransfer unitTvClass (fun _ ↦ l) M δ`; decision 8 |
 | thm:main | frozen | `Incognita.Statements.P013.grid_constant_limit` | (iii) only; proof: `Incognita.P013.grid_constant_limit` |
 | thm:main | proved | `Incognita.P013.grid_constant_limit` | (iii) only; in `Incognita/P013/GridLimit.lean`, as in the paper |
 | thm:main | frozen | `Incognita.Statements.P013.grid_upper_bound` | (i) and (ii) |
-| cor:optimal | frozen | (next pull request) | |
-| prop:fixed-grid | frozen | (next pull request) | |
+| cor:optimal | frozen | `Incognita.Statements.P013.grid_optimal_constant` | consistency and numbers of pulls; decision 18 |
+| cor:optimal | frozen | `Incognita.Statements.P013.grid_optimal_regret` | regret; decision 18 |
+| prop:fixed-grid | frozen | `Incognita.Statements.P013.grid_suboptimal` | `𝒦^(M)_2`: `unitGridKs`; decisions 7, 8, 12 |
 | prop:rate | frozen | `Incognita.Statements.P013.grid_rate` | proof: `Incognita.P013.grid_rate` |
 | prop:rate | proved | `Incognita.P013.grid_rate` | in `Incognita/P013/GridRate.lean`, as in the paper; the bound on the programmes (Steps 1 and 2) is `unitProgramme_le_unitGridProgramme_add`. The case of a zero weight with an infinite divergence needs no separate treatment, since `exists_unround` does not ask for a finite divergence |
 | prop:dirac | frozen | `Incognita.Statements.P013.dirac_constant` | proof: `Incognita.P013.dirac_constant` |
@@ -63,7 +65,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:w1-emp | frozen | `Incognita.Statements.P013.w1_empirical` | (a) and (b); decision 15; proof: `Incognita.P013.w1_empirical` |
 | lem:w1-emp | proved | `Incognita.P013.w1_empirical` | in `Incognita/P013/WassersteinEmpirical.lean`. Steps 1 and 2 of (b) are one finite computation, `unitIpm_unitW1Class_le_of_forall_Iic`, without the integral of the distribution functions: a `1`-Lipschitz function is within `1/(2k)` of a step function with jumps of at most `1/k` at the interior points of the grid, so `W₁ ≤ Δ + 1/k` with `k - 1` levels instead of `k + 1`. Step 3 as in the paper. Hypothesis not used: `ϱ ≤ 1` |
 | lem:lsc-unit | frozen | `Incognita.Statements.P013.programme_lsc` | `Ψ_x` is `unitProgramme` (decision 5); proof: `Incognita.P013.programme_lsc` |
-| lem:lsc-unit | proved | `Incognita.P013.programme_lsc` | in `Incognita/P013/ProgrammeLSC.lean`. The objective with the value `∞` off the constraint set is lower semicontinuous and the infimum is over a compact set; LMLExplore's Berge theorem replaces the extraction of a subsequence. `lowerSemicontinuousOn_unitProgramme` is the first claim; `exists_forall_unitIpm_unitW1Class_le_mem`: small `W₁` balls are inside weak neighbourhoods (Tau Ceti's comparison of `W₁` with the Lévy–Prokhorov distance) |
+| lem:lsc-unit | proved | `Incognita.P013.programme_lsc` | in `Incognita/P013/ProgrammeLSC.lean`. The objective with the value `∞` off the constraint set is lower semicontinuous and the infimum is over a compact set; LMLExplore's Berge theorem replaces the extraction of a subsequence. `lowerSemicontinuousOn_unitProgramme` is the first claim, a case of `lowerSemicontinuous_unitProgramme` (at every point, for all probability measures `P`, `P'` on `ℝ`), which def:naive uses; `exists_forall_unitIpm_unitW1Class_le_mem`: small `W₁` balls are inside weak neighbourhoods (Tau Ceti's comparison of `W₁` with the Lévy–Prokhorov distance) |
 | lem:D-cont | frozen | `Incognita.Statements.P013.constant_continuous` | proof: `Incognita.P013.constant_continuous` |
 | lem:D-cont | proved | `Incognita.P013.constant_continuous` | in `Incognita/P013/ConstantContinuity.lean`. Step 1 (`continuousOn_unitProgramme`): lower semicontinuity from lem:lsc-unit, upper semicontinuity pair by pair, instead of concavity; at `c = 0`, a pair with an infinite source divergence is replaced by a mixture (`exists_mix_klDiv_lt`). Step 2 as in the paper |
 | lem:sub-sched | frozen | `Incognita.Statements.P013.suboptimal_arm_count` | (a); `𝓑_T`: `highPullCount`, `𝓑⁰_T`: `gridSubCount`; decision 16 |
@@ -226,6 +228,28 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
     probabilities over the rounds is the expectation of the count. An `o(log T)`, or a `limsup` of a
     difference, is written "for every `κ > 0`, eventually, up to `κ log T`", with all terms in
     `[0, ∞]`.
+17. **The empirical index.** `empiricalTransfer h𝓕 L` is a transfer learner of [INC-P003] with the
+    rule of def:p002-algo (`indexPolicyMeasure`, as for the rounded learners) and the index
+    `empiricalIndex 𝓕 L`, a supremum in `EReal` over pairs of laws of `unitIntervalLaws`, with
+    `sup ∅ = -∞`. The empirical laws are LMLExplore's `empiricalLaw`; that of an empty sample is
+    multiplied by `0`. **Relation with P002's index**: for laws carried by a finite `S ⊆ [0, 1]`,
+    P002's `lawIndex` on `S` is at most `unitLawIndex` (`lawIndex_le_unitLawIndex`), an inequality
+    because the alternatives on `[0, 1]` include those on `S`, as for the programme (decision 9). A
+    kernel must be measurable in the data, and this is a claim, since the index is
+    a supremum over an uncountable set: the index is above `b` if and only if some rational `q > b` has
+    `J(N_k(t), N'_k) ≤ δ_t` at the level `q` (`lt_unitLawIndex_iff`; the programme is attained), the
+    programme is lower semicontinuous in the two laws (`lowerSemicontinuous_unitProgramme`), and the
+    empirical laws are measurable in the data. The proof uses that `𝓕` is one of the four classes, so
+    `empiricalTransfer` takes this fact as an argument; no value depends on it. Rejected: a definition
+    for every `𝓕`, with a default learner when the index is not measurable, which would hide the
+    question. In prop:naive the sizes may be random, as in def:model: the bound at the horizon `T` is
+    stated for every measurable size map that satisfies the condition almost surely.
+18. **Regret in the corollaries.** As in [INC-P002] (`optimal_tendsto_regret`), `R_T` is
+    `∑_k (μ⋆ - μ_k) E N_k(T)` in `[0, ∞]`, with LML's `Bandits.gap`. cor:exact and cor:optimal are two
+    statements each, because their claims on one arm need the limit of `N'_a(T) / log T` for this arm
+    (cor:exact) and those on the regret need it for every suboptimal arm. In cor:optimal the paper
+    uses the letter `N'` for the sizes of the instance and for "every sequence of sizes" of the
+    consistency: the second one is a separate variable `N''`.
 
 ## Proof plan of thm:tv-dual (b)
 
@@ -388,8 +412,8 @@ From the Lean alone: for one of the four distances and arm data with `μ ≤ 1`:
 `D(c) ≤ D_{M'}(c) ≤ D_M(c)` when `M, M' ≥ 1` and `M` divides `M'`, and `D_M(c) → D(c)` as `M → ∞`;
 `𝒦_M ≤ 𝒦_{M'} ≤ 𝒦_inf(P, μ)` for the same `M, M'`, and `𝒦_M → 𝒦_inf(P, μ)`, in `[0, ∞]`.
 
-Difference with the paper's node: only item (iii); items (i) and (ii), on the learner, are not
-frozen yet. The hypothesis `d(ν_{i⋆}, ν'_{i⋆}) < L_{i⋆}` of the theorem is absent: item (iii) does
+Difference with the paper's node: only item (iii); items (i) and (ii), on the learner, are
+`grid_upper_bound`. The hypothesis `d(ν_{i⋆}, ν'_{i⋆}) < L_{i⋆}` of the theorem is absent: item (iii) does
 not involve `i⋆`, and the instance of decision 10 satisfies it (`d(δ_μ, δ_μ) = 0`), so the statement
 is equivalent to the paper's item.
 
@@ -682,12 +706,87 @@ KL-UCB-`d`-Transfer on `S_M` against `(ν_r, ν'_r)`.
 Difference with the paper's node: the `V_t` of (a) are in the kernels of the learners (decision 8).
 No condition on the number of arms or on the drift.
 
+### `Incognita.Statements.P013.exact_constant` (cor:exact, consistency and numbers of pulls)
+
+From the Lean alone: let there be a finite set of at least two arms, one of the four distances,
+`L_k > 0`, and `π₀` the rounded learner with `(M, δ)` as in `refined_upper_bound`. Let `N'(T)` be
+deterministic sizes. Then `π₀` is consistent for these sizes on the class `Θ` of the pairs of
+instances on `[0, 1]` with `d(ν_k, ν'_k) < L_k` for every `k`. For every `(ν, ν') ∈ Θ`, every arm `a`
+with `μ_a < μ⋆` and every `c ≥ 0` with `N'_a(T) / log T → c`: `E N_a(T) / log T → D_a(c)` for `π₀`, and
+`D_a(c) ≤ liminf_T E N_a(T) / log T` for every learner consistent on `Θ` for these sizes.
+
+Difference with the paper's node: none. The claims on the regret are the next statement.
+
+### `Incognita.Statements.P013.exact_regret` (cor:exact, regret)
+
+From the Lean alone: in the same setting, let `(ν, ν') ∈ Θ` and suppose `N'_k(T) / log T → c_k` for
+every arm `k` with `μ_k < μ⋆`. Let `𝓡 = ∑_{k : μ_k < μ⋆} (μ⋆ - μ_k) D_k(c_k)`. For `π₀`,
+`∑_k (μ⋆ - μ_k) E N_k(T) / log T → 𝓡`; and `𝓡` is the least element of the set of the values
+`liminf_T ∑_k (μ⋆ - μ_k) E N_k(T) / log T` over the learners consistent on `Θ` for the sizes `N'`.
+
+Difference with the paper's node: none in content. `c_k ≥ 0` is not a hypothesis because it follows
+from the limit.
+
+### `Incognita.Statements.P013.grid_optimal_constant` (cor:optimal, consistency and numbers of pulls)
+
+From the Lean alone: let there be at least two arms, one of the four distances, `L_k > 0`,
+`(ν, ν') ∈ Θ`, and deterministic sizes with `N'_k(T) / log T → c_k` for every arm `k` with `μ_k < μ⋆`.
+For every `M ≥ 1`, the rounded learner on the fixed grid `S_M` with the rate `δ_t` is consistent on `Θ`
+for every sequence of deterministic sizes. For every arm `a` with `μ_a < μ⋆` and every `M ≥ 1`, its
+ratio `E N_a(T) / log T`, for the sizes `N'`, has a `liminf` at least `D_a(c_a)` and a `limsup` at most
+`D_M(c_a)`; and `D_M(c_a) → D_a(c_a)` as `M → ∞`.
+
+Difference with the paper's node: none in content; the inequality `liminf ≤ limsup` of the paper's
+chain is stated too.
+
+### `Incognita.Statements.P013.grid_optimal_regret` (cor:optimal, regret)
+
+From the Lean alone: with the same hypotheses and `𝓡 = ∑_{a : μ_a < μ⋆} (μ⋆ - μ_a) D_a(c_a)`: every
+learner consistent on `Θ` for the sizes `N'` has
+`liminf_T ∑_k (μ⋆ - μ_k) E N_k(T) / log T ≥ 𝓡`; and the `limsup` in `T` of the same ratio, for the
+rounded learner on `S_M` with the rate `δ_t`, tends to `𝓡` as `M → ∞`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P013.grid_suboptimal` (prop:fixed-grid)
+
+From the Lean alone: let there be two arms `i ≠ a`, one of the four distances, `L_k > 0`,
+`j + 2 ≤ M`, `j/M < x < (j+1)/M`, `(j+1)/M ≤ μ₁ < 1`, `ν_i = δ_{μ₁}` and `ν_a = δ_x`; the source
+instance is `ν` too. Then `(ν, ν) ∈ Θ`, `D_a(0) = 1/𝒦_inf(δ_x, μ₁)`, and without source data the
+rounded learner on `S_M` with the rate `δ_t` has `E N_a(T) / log T → 1/𝒦_M`, where `𝒦_M` is taken at
+`ν_a` and `μ⋆`; moreover `1/𝒦_inf(δ_x, μ₁) < 1/𝒦_M`.
+
+Difference with the paper's node: none in content. The arms are the elements of any two-element type.
+
+### `Incognita.Statements.P013.empirical_linear_regret` (prop:naive)
+
+From the Lean alone: let there be two arms `i ≠ a`, the total variation with the bound `l ∈ (0, 1)`
+for both arms, and an instance `ν` with laws on `[0, 1]`, without atoms, and `m(ν_a) < m(ν_i)`; the
+source instance is `ν` too. Then `(ν, ν) ∈ Θ`. For every `T ≥ 3` and all random sizes that are almost
+surely at least `2 δ_T/(1 - l)` for both arms, the learner that pulls each arm once, then an arm drawn
+uniformly among those of maximal index, the index of `k` after `t` rounds being the supremum of `m(q)`
+over the pairs of laws with `TV(q, q') ≤ l` and
+`N_k(t) KL(ν̂_k(t), q) + N'_k KL(ν̂'_k, q') ≤ δ_t` (`-∞` if there is none), satisfies
+`E N_a(T) ≥ T/2 - 4 δ_T/(1 - l) - 2`. For the sizes `N'_k(T) = ⌈2 δ_T/(1 - l)⌉`,
+`N'_k(T) / log T → 2/(1 - l)` and this learner is not consistent on `Θ`.
+
+Difference with the paper's node: none in content. The bound is compared in `[0, ∞]`; it is trivial
+when the right side is negative.
+
+### `Incognita.Statements.P013.grid_size_barrier` (prop:grid-barrier)
+
+From the Lean alone: let there be two arms `i ≠ a`, the total variation with the bound `l ∈ (0, 1)`
+for both arms, and an instance `ν` with laws on `[0, 1]` that have densities at most `B`, `B ≥ 1`, with
+`m(ν_a) < m(ν_i)`; the source instance is `ν` too. Let `(M_t)` and `(δ_t)` be nondecreasing on `t ≥ 1`,
+with `M_t ≥ 1` an integer, `δ_t > 0` and `limsup_t δ_t / log t ≤ A`, `A ≥ 1`. Let `c > A/(1 - l)`,
+`η = 1 - l - A/c`, and suppose `liminf_t M_t / log t > 6 B c/η`. Then `(ν, ν) ∈ Θ`, and for the sizes
+`N'_k(T) = ⌈c log T⌉` the rounded learner with `(M, δ)` satisfies `liminf_T E N_a(T) / T ≥ 1/2` and is
+not consistent on `Θ`.
+
+Difference with the paper's node: none in content. `A` is the paper's `α` and `δ` its `δ̄`. The
+density is bounded everywhere; a density bounded almost everywhere has such a version.
+
 ## Open problems
 
-None: no node read so far is ambiguous or seems false, and no modelling choice is open for the nodes
-stated. The nodes still marked "(next pull request)" are def:naive, cor:exact, cor:optimal,
-prop:naive, prop:grid-barrier and prop:fixed-grid. The learner of cor:exact, cor:optimal,
-prop:grid-barrier and prop:fixed-grid is `roundedTransfer` (decision 8). For def:naive, the index is
-a supremum over pairs of laws on `[0, 1]` of a function of real data, so the measurability of the
-kernels of the learner has to be proved; the route is that, for given counts, the index is upper
-semicontinuous in the data (lem:lsc-d, the lower semicontinuity of `KL`, and compactness).
+None: every definition of the paper has a Lean name and every result has a frozen statement; no node
+is ambiguous or seems false, and no modelling choice is open.

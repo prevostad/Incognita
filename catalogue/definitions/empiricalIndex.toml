@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.empiricalIndex"
+module = "Incognita.TransferBandits.EmpiricalTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:naive"
+meaning = "The index U^emp_k(t) of def:naive: unitLawIndex for the number of pulls N_k(t), the empirical law of the rewards of k in the first t rounds, the source size N'_k, the empirical law of the N'_k source values of k, the bound L_k and the rate delta_t."
+conventions = "The empirical laws are LMLExplore's empiricalLaw, of the raw observations (no rounding); the empirical law of an empty sample is irrelevant, since its divergence is multiplied by 0."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:naive]"
+
+[checks]
+witness = ["Incognita.TransferBandits.measurable_empiricalIndex"]
+known_cases = ["Incognita.TransferBandits.unitLawIndex_eq_bot", "Incognita.TransferBandits.le_unitLawIndex_self"]
+exclusion = []
+non_vacuity = ["Incognita.P013.empirical_linear_regret_satisfiable"]

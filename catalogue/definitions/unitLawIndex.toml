@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitLawIndex"
+module = "Incognita.TransferBandits.EmpiricalTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:naive"
+meaning = "The index of Empirical-Transfer for given sizes n, n', laws P, P', bound l and rate delta: the supremum of the means m(q) over the pairs (q, q') of laws on [0,1] with d_F(q, q') <= l and n KL(P, q) + n' KL(P', q') <= delta."
+conventions = "Values in EReal (sup of the empty set = bottom); the divergences and their products with the sizes are in [0, infinity], so a size 0 makes its law irrelevant; delta is compared through ENNReal.ofReal."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:naive]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.lt_unitLawIndex_iff", "Incognita.TransferBandits.unitLawIndex_eq_bot", "Incognita.TransferBandits.le_unitLawIndex_self", "Incognita.TransferBandits.lawIndex_le_unitLawIndex"]
+exclusion = []
+non_vacuity = ["Incognita.P013.empirical_linear_regret_satisfiable"]

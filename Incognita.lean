@@ -595,6 +595,7 @@ public import Incognita.TransferBandits.BlockCappedUCB
 public import Incognita.TransferBandits.Checks
 public import Incognita.TransferBandits.Consistency
 public import Incognita.TransferBandits.DriftSets
+public import Incognita.TransferBandits.EmpiricalTransfer
 public import Incognita.TransferBandits.Examples
 public import Incognita.TransferBandits.LMLHistory
 public import Incognita.TransferBandits.LawDrift
