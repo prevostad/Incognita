@@ -550,6 +550,7 @@ public import Statements.P009.uniformClass_eq_empty
 public import Statements.P009.uniformClass_nonempty
 public import Statements.P010.bcucb_fixed_sizes
 public import Statements.P010.cap_term
+public import Statements.P010.cap_term_sum
 public import Statements.P010.classes_nested
 public import Statements.P010.decomposition
 public import Statements.P010.online_term
