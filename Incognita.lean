@@ -403,6 +403,7 @@ public import Incognita.P008.LowerBound
 public import Incognita.P008.PositivePart
 public import Incognita.P008.Witnesses
 public import Incognita.P009.AnytimeRaised
+public import Incognita.P009.AnytimeRaisedKl
 public import Incognita.P009.AnytimeUpper
 public import Incognita.P009.BlocksKl
 public import Incognita.P009.ConcaveBoundary
@@ -413,6 +414,7 @@ public import Incognita.P009.CrossingProofs
 public import Incognita.P009.CrossingTail
 public import Incognita.P009.Decomposition
 public import Incognita.P009.DecompositionMargins
+public import Incognita.P009.DyadicDecomposition
 public import Incognita.P009.ElementarySums
 public import Incognita.P009.Explosion
 public import Incognita.P009.FejerMajorant
@@ -455,6 +457,7 @@ public import Incognita.P009.RaisedBoundary
 public import Incognita.P009.RaisedCrossing
 public import Incognita.P009.RaisedCrossingKl
 public import Incognita.P009.RaisedEvents
+public import Incognita.P009.RaisedLevelSum
 public import Incognita.P009.RaisedSum
 public import Incognita.P009.RandomizedStacks
 public import Incognita.P009.RobbinsExcess
