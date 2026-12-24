@@ -16,6 +16,9 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
 
 ## Steps
 
+When task.md says "Level 3 of <paper>", do only step 3 on that paper, with the checks it names, then
+steps 5 to 8. Otherwise:
+
 1. **Choose** 2 to 4 related items (same roadmap, same quantity or the same class): items never
    examined in `catalogue/garden.md` first, then those examined longest ago. Items are the
    **Lean-verified papers** (every claim frozen and every frozen statement proved: own certification level 2 or 3, even when a dependency caps it, and also
@@ -85,9 +88,12 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
    the log, read what changed since its
    commit (`git diff <Main> HEAD -- papers/<P>/paper.tex Statements/<P>`), check that and what depends
    on it, and write the item `P001 (since <Main>)`, with the Main of that row, the last one of this
-   check. Without such a row, the pass reads the whole paper: a row above the `reset` says nothing. For `numerical`, the row of the whole paper needs **every** number checked: one that you could not
-   recompute (too long, script missing) gets its own row `not checked: <why>`, and the paper waits. Split
-   a long simulation over several passes. The summary gives, for `numerical`, a table (label, number in
+   check. Without such a row, the pass reads the whole paper: a row above the `reset` says nothing. For
+   `numerical`, the row of the whole paper needs **every** number checked. One that cannot be recomputed
+   (hours of computation, script missing) gets its own row `not checked: <why>`, below the others, and an
+   `Ask-owner:` line: the loop does not ask for this check again until the paper changes. Lack of time in
+   this session is not a reason: write only the rows of the labels done, and the next pass does
+   the rest. The summary gives, for `numerical`, a table (label, number in
    the paper, number recomputed, how), and for `coverage`, the claims with their frozen statements: the
    reviewer checks them there. A paper without numerical
    claims gets `numerical`, `confirmed: no numerical claim`.

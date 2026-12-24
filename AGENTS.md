@@ -232,7 +232,9 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    paper first, then a paper only once that paper and every paper it depends on have frozen
    statements;
 9. `bibliographer` on a paper that waits for it: an external paper without its source note, or a
-   verified internal paper without its attribution audit;
+   verified internal paper without its attribution audit; then `garden` on a Lean-verified paper that
+   lacks a check for level 3 (§9), the papers that the most library papers depend on first (owner,
+   2026-12-24);
 10. `propose-roadmap` for an approved roadmap (KNOWN.md reviewed) with no free item left (§4);
 11. `write-paper`, in an approved roadmap whose `KNOWN.md` is reviewed and which has a free item,
     while the roadmap has fewer than 3 papers in open pull requests (1 while its `definitions` paper
