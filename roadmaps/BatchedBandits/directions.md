@@ -53,3 +53,24 @@ it), dropped.
 - Extends: C4
 - Source: papers/P012-finite-classes-linear-factor, version 1, label oq:finite
 - Rating: interest medium; novelty open (round-1 queries: "finite hypothesis class bandit regret lower bound multi-stage tests large deviations Chernoff information batched"; "group sequential test fixed analysis times geometric spacing asymptotic expected sample size factor relative to SPRT"); fit C4 (referee-scope, pull request #417, head 006cbb23edbb)
+
+## C8 (2026-12-24, from P014v1 oq:horizon)
+- Title: a horizon, on all grids with bounded ratios
+- Statement: Let $X>1$, $Y>1$ and, on every grid, let $\vartheta_\ell:=\log(3+\log\tl_\ell)$. Let $\nu\in\cP$ have a sub-optimal arm. For a learner $\Pi$ that sees up to the power $Y$ and is consistent at the batch ends of every grid with $\limsup_\ell\xg_\ell\le X$, let \begin{equation*} p(\Pi):=\sup\Big\{\limsup_{\ell\to\infty}\frac{\Reg_{\nu,\pi^g}(\tl_\ell)}{\Gam_\ell(\vartheta)}:\ g\in\Gr,\ \limsup_\ell\xg_\ell\le X\Big\} . \end{equation*} What is the infimum of $p(\Pi)$ over these learners, as a function of $X$, $Y$ and $\nu$? Is it $X^2/Y$ for $Y\le X$?
+- Extends: D3
+- Source: papers/P014-grid-by-grid, version 1, label oq:horizon
+- Rating: interest medium; novelty open (queries of this round "bandit learner sees batch ends within a time window…" and of round 2 "online decision learner sees future observation times within window t^Y…"); fit yes: advance notice of imposed batch ends is the subject of the roadmap; extends D3 (referee-scope, pull request #531, head 1ce5dd5cb6de)
+
+## C9 (2026-12-24, from P014v1 oq:size)
+- Title: a remainder of moderate size
+- Statement: Fix $X\ge1$, $\tl_1$ and an upper bound on $\ms$ smaller than $1$. Is there a learner of $\Mk{3}$ that satisfies the bound of Corollary~\ref{cor:uniform}, on the same grids, with a remainder at most polynomial in $1/\Dm$ in place of $e^{7X^3/\Dm^2}$?
+- Extends: D1, D2, C1
+- Source: papers/P014-grid-by-grid, version 1, label oq:size
+- Rating: interest medium; novelty open (queries of this round "explore-then-commit batched bandit finite-time bound leading constant 1/KL-inf…" and of round 2 "finite-time regret bound asymptotically optimal bandit remainder polynomial in inverse gap…"); fit yes: explicit bounds on imposed grids; extends D1, D2, C1 (referee-scope, pull request #531, head 1ce5dd5cb6de)
+
+## C10 (2026-12-24, from P014v1 oq:structured)
+- Title: the price of information in structured problems
+- Statement: Let $\Arms$ be the set of vertices of a graph, and consider the unimodal Bernoulli bandits on this graph \citep[Definition~5.9]{INC-P012}: there is one best arm $c^\star$, and every other arm is joined to it by a path along which the means increase. For such an instance $\nu$, the sequential constant of the regret is \begin{equation*} S'(\nu):=\sum_{b\text{ neighbour of }c^\star}\frac{\Dg_b}{\kl(\mean_b,\ms)} . \end{equation*} Let $X\ge1$ and $k\in\{0,1,2,3\}$. For $\Pi\in\Mk{k}$ that is consistent for the unimodal instances at the batch ends of every grid of $\GX_X$, let \begin{equation*} p'(\Pi):=\sup_{g\in\GX_X}\ \limsup_{\ell\to\infty}\ \frac{\Reg_{\nu,\pi^g}(\tl_\ell)}{S'(\nu)\,\log\tl_{\ell+2}} . \end{equation*} Is the infimum of $p'(\Pi)$ over these learners $X^2$, $X^2$, $X$ and $1$ for $k=0,1,2,3$, as in Theorem~\ref{thm:price}(iii)?
+- Extends: D3, D5, C4
+- Source: papers/P014-grid-by-grid, version 1, label oq:structured
+- Rating: interest medium; novelty open (queries of this round "unimodal bandit graph structure batched or delayed feedback…" and of round 2 "unimodal bandits batched feedback imposed batch ends…"); P012 answers it only for convergent grids and learners that know no future end; fit yes: imposed grids, and unimodal bandits are not among the excluded settings; extends D3, C4 (referee-scope, pull request #531, head 1ce5dd5cb6de)
