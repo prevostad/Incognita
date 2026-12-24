@@ -558,6 +558,7 @@ public import Incognita.P013.HatFunctions
 public import Incognita.P013.LowerBound
 public import Incognita.P013.OptimalArm
 public import Incognita.P013.OptimalArmRound
+public import Incognita.P013.OptimalArmSchedule
 public import Incognita.P013.ProgrammeLSC
 public import Incognita.P013.ProgrammeShape
 public import Incognita.P013.Projection
@@ -567,6 +568,7 @@ public import Incognita.P013.SourceExponent
 public import Incognita.P013.Splitting
 public import Incognita.P013.StrictAlternatives
 public import Incognita.P013.StrictLoss
+public import Incognita.P013.SuboptimalArm
 public import Incognita.P013.TvDensities
 public import Incognita.P013.TvDual
 public import Incognita.P013.TvDualAttained
