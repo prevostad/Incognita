@@ -1,13 +1,16 @@
-"""Sanity check of the learner Prepare (Definition def:prepare), two Bernoulli arms.
+"""The learner Prepare (Definition def:prepare), two Bernoulli arms: figure of the plans, sanity checks.
 
-    python3 check_prepare.py      # a few seconds; writes results/prepare.txt
+    python3 check_prepare.py      # a few seconds; writes results/plans.csv, fig3_plans.pdf, results/prepare.txt
 
 Batch by batch: in each batch the played arm comes first, the other arm is brought to its request in the
-last rounds, so the counts have a closed form given the statistics at the start of the batch. Not used
-in the paper: it checks the definition (requests fit, invariants of Lemma lem:prep-service) and shows
-the counts of the two plans on a grid whose ratios grow, and on the grid of Corollary cor:logbatch.
-Batch ends are Python integers; rewards of batches above 10^15 rounds use a normal approximation.
+last rounds, so the counts have a closed form given the statistics at the start of the batch.
+  plans.csv, fig3_plans.pdf: the figure of the paper, mean counts of three plans on a grid whose ratios grow;
+  prepare.txt: not used in the paper. It checks the definition (requests fit, invariants of Lemma
+  lem:prep-service) and gives medians on a grid with growing ratios and on the grid of Corollary cor:logbatch.
+Batch ends are Python integers; rewards of batches above 10^15 rounds use a normal approximation,
+and above 10^300 rounds their mean.
 """
+import csv
 import math
 import os
 
@@ -84,7 +87,72 @@ def mean_counts(grid, psi, gamma, inside=None):
     return [np.median([float(r[k][i]) for r in runs]) for k in (0, 1) for i in range(len(runs[0][k]))], len(runs[0][0])
 
 
+# ------------------------------------------------------------------ the figure of the paper
+RUNS_FIG, FIRST_END, ENDS_FIG, LAST_RANK = 2000, 64, 10, 8
+HERE = os.path.dirname(os.path.abspath(__file__))
+PLANS = ["pay now", "always hurried", "hurried at even ranks"]
+
+
+def growing_grid(first, ends):
+    """t_1 = first and t_{l+1} = floor(t_l^(l/2+1)): the ratios tend to infinity."""
+    grid = [0, first]
+    for l in range(1, ends):
+        t = grid[-1]
+        grid.append(t ** (l // 2 + 1) if l % 2 == 0 else math.isqrt(t ** (l + 2)))
+    return grid
+
+
+def run_plans():
+    grid = growing_grid(FIRST_END, ENDS_FIG)
+    lt = [0.0] + [math.log(t) for t in grid[1:]]
+    n = len(grid)
+    # beyond the last known end psi is cut, which no count at a rank up to LAST_RANK uses
+    two = [0] + [lt[min(l + 2, n - 1)] for l in range(1, n)]
+    one = [0] + [lt[min(l + 1, n - 1)] for l in range(1, n)]
+    psis = [two, one, [0] + [two[l] if l % 2 else one[l] for l in range(1, n)]]
+    gamma = [1.0, 1.0, 1.0] + [min(1 + lt[l - 2], 1 + math.log(l)) for l in range(3, n)]
+    with open(os.path.join(HERE, "results", "plans.csv"), "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["plan", "ell", "log10_t_ell", "mean", "se", "log_t_ell+1", "log_t_ell+2", "K_a"])
+        for name, psi in zip(PLANS, psis):
+            rng = np.random.default_rng(20261224)
+            runs = [prepare(grid, psi, gamma, rng)[0] for _ in range(RUNS_FIG)]
+            for l in range(2, LAST_RANK + 1):
+                c = np.array([float(r[l - 1]) for r in runs])
+                w.writerow([name, l, round(lt[l] / math.log(10), 2), round(c.mean(), 3),
+                            round(c.std(ddof=1) / math.sqrt(RUNS_FIG), 3), round(lt[l + 1], 4),
+                            round(lt[l + 2], 4), round(KA, 6)])
+
+
+def figure():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
+    with open(os.path.join(HERE, "results", "plans.csv")) as f:
+        rows = list(csv.DictReader(f))
+    fig, ax = plt.subplots(figsize=(5.6, 3.2))
+    for name, col, mark, ls in zip(PLANS, ["#257de0", "#f47230", "#00b894"], "os^", ["-", "-", ":"]):
+        q = [r for r in rows if r["plan"] == name]
+        ell = [int(r["ell"]) for r in q]
+        scale = np.array([float(r["K_a"]) / float(r["log_t_ell+2"]) for r in q])
+        y, s = np.array([float(r["mean"]) for r in q]), 1.96 * np.array([float(r["se"]) for r in q])
+        ax.plot(ell, scale * y, marker=mark, ls=ls, ms=5, lw=1.6, color=col, label=name)
+        ax.fill_between(ell, scale * (y - s), scale * (y + s), color=col, alpha=0.2, lw=0)
+    ax.axhline(1, color="k", ls="--", lw=1, label="two ends ahead")
+    ax.plot(ell, [float(r["log_t_ell+1"]) / float(r["log_t_ell+2"]) for r in q], color="0.45", ls="-.", lw=1,
+            label="one end ahead")
+    ax.set_xlabel("batch $\\ell$")
+    ax.set_ylabel(r"count $\times\ \mathcal{K}_{\inf}/\log t_{\ell+2}$")
+    ax.set_ylim(0, 1.2)
+    ax.legend(fontsize=7.5, frameon=False, loc="center left", bbox_to_anchor=(1.0, 0.5))
+    fig.tight_layout()
+    fig.savefig(os.path.join(HERE, "fig3_plans.pdf"))
+
+
 def main():
+    run_plans()
+    figure()
     out = []
     # 1. growing ratios: t_{l+1} = t_l^(l/2+1)
     grid = [0, 16]

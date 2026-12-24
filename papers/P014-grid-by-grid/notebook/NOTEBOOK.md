@@ -199,3 +199,38 @@ all nets are 1 and there is never a request. If the first rewards are 0 for the 
 - `oq:structured`: take the lower bound of P012 (it tilts the whole instance) end by end, as `thm:short` does for one
   arm: does its proof use the limit of the ratios anywhere else than in the choice of the horizon?
 - `oq:horizon`, `oq:size`: as in the previous section.
+
+# 2026-12-24, revise, claude-opus-5-6 (revision round 2, referee reports)
+
+Scope referee: accept, with four style defects. Proof referee: major, for one error. No defect is disputed.
+
+## Defects
+
+| ID | State | What changed |
+|---|---|---|
+| PF2.1 | fixed | New node `def:plan`: a plan is a pair of non-decreasing sequences with `psi_l > 0` and `gamma_l >= 1`; "hurried" is defined there, for every plan. `def:prepare` and `lem:prep-service` hold for every grid and every plan. `ass:plan` is a condition on a plan and serves only the lemmas that bound the counts. `thm:adapt`(iii) checks that its sequences are a plan on every grid. `def:horizonlearner` says the same of its own |
+| PF2.2 | fixed | `def:informed` added to `thm:main`, `def:const` to the proof of `thm:allgrids`. "Hurried" now comes from `def:plan`, so this node (not `ass:plan`) is added to `lem:sharing`, `def:horizonlearner` and every other node that uses the word |
+| SC2.1 | fixed | Abstract: about 215 words; the sentence on the two options is cut, the long one is split |
+| SC2.2 | fixed | `lem:service`, proof of (ii): one inequality per line, each with its reason |
+| SC2.3 | fixed | New figure `fig:plans` (counts of `Prepare` for three plans), from `check_prepare.py`; "What is not simulated" names `Prepare_{Y,Z}` and `TwoAhead_0` |
+| SC2.4 | fixed | `oq:horizon`: the two benchmarks and the factor are displayed. `lem:prep-path`, Step 4: the two inequalities and the limit are displayed |
+
+## The figure of the plans
+
+- `python3 check_prepare.py` writes `results/plans.csv` and `fig3_plans.pdf`; `results/prepare.txt` is unchanged.
+- First end 64 and not 16 as in `prepare.txt`. With 16, up to 50 runs of 2000 give arm $a$ more than $t_2/4$ pulls at rank 2, and
+  these runs move the mean at the first ranks: at rank 3, "always hurried" has mean 0.48 and median 0.27 (counts times
+  $K_a/\log t_{\ell+2}$). With 64 there is no such run, and mean and median agree. This comparison comes from a scratch script
+  that is not committed; `run_plans` with `FIRST_END = 16` gives the same runs.
+- "Always hurried" has standard error 0: its count is the small net, which is deterministic.
+- The count of "always hurried" is $\gamma_\ell\log t_{\ell+1}$. For $\ell\le5$, $\gamma_\ell<1/K_a=2.62$, so it is below
+  $\log t_{\ell+1}/K_a$ there and above it later.
+
+## Dead ends and corrections
+
+- *Restricting the domain of `def:prepare`* (revision round 1, to answer PF1.1) broke `thm:adapt`(iii), whose learner must exist on
+  every grid. Lesson: a hypothesis belongs to the lemmas that use it, not to the definition of the learner.
+
+## Next attacks
+
+Unchanged: see the previous section.

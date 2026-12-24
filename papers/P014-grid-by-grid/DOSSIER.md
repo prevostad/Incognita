@@ -45,8 +45,8 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
      Sanity checks. Met.
   4. Lower bound, class of learners: batched on $g$, consistent at the batch ends on $\mathcal P$, counts of
      $a$ in $O(\log t_\ell)$; it may know the whole grid. Met.
-  5. Upper bound, algorithm by its formula: `def:algo`, `def:informed`, `def:thinned`, `def:prepare` (inputs
-     under `ass:plan`, with the rank $k_0$ from which the rules are followed), `def:horizonlearner` (parameters,
+  5. Upper bound, algorithm by its formula: `def:algo`, `def:informed`, `def:thinned`, `def:prepare` (any grid,
+     any plan in the sense of `def:plan`, and the rank $k_0$ from which the rules are followed), `def:horizonlearner` (parameters,
      ties, initialisation); information used: `lem:member`, `lem:sees`. Met.
   6. First-order constant explicit; second-order terms explicit under `ass:level`, with an explicit
      rank for $M_3$ in `cor:uniform`; the rank is existential in `thm:main`(ii), `thm:price`, `thm:conv`. Met.
@@ -134,9 +134,15 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
 - `cor:infinite` against `cor:liminf`: same mechanism; for $x\to\infty$ the ratio $x^2/x$ of the two plans diverges.
 - `Prepare` with $\psi_\ell=\log t_{\ell+2}$: no hurried end, the bound of `thm:main`. The played arm and the reference
   coincide unless the previous end is hurried.
-- Numerical checks of the definitions (`notebook/check_prepare.py`, `notebook/check_sharing.py`, outputs in
-  `notebook/results/`): the requests fit in the batches; the counts of the two plans follow
-  $\log t_{\ell+2}$ and $\log t_{\ell+1}$; with three arms and a batch of $2\log t$ rounds the regret at the end before it
+- Counts of the two plans of `thm:dichotomy` on a grid whose ratios tend to infinity: in the paper since revision
+  round 2 (`fig:plans`, from `notebook/check_prepare.py`; 2000 runs, ends up to $10^{2560}$). They follow
+  $\log t_{\ell+2}$ and $\gamma_\ell\log t_{\ell+1}$. Limits: two arms, and a normal approximation of the rewards of the
+  batches with at least $10^{15}$ pulls of an arm, replaced by the mean beyond $10^{300}$ pulls.
+- `Prepare` on a grid with short batches, where `ass:plan` fails (for example $t_\ell=K+\ell$): all nets are 1, no request
+  is made, and the learner is still defined and batched (`lem:prep-service`). `thm:adapt`(iii) needs this, since a learner
+  for imposed grids is a family over all grids.
+- Numerical checks of the definitions, not in the paper (`notebook/check_prepare.py`, `notebook/check_sharing.py`,
+  outputs in `notebook/results/`): the requests fit in the batches; with three arms and a batch of $2\log t$ rounds the regret at the end before it
   decreases towards $v(\nu)=4.10$ from above (4.67 at $t\approx10^{198}$, the excess being the finite-size margin), and
   the reversed order of the arms costs 0.28 more, where the program predicts 0.26.
 - $N=0$: impossible after batch 1 (round-robin, $t_1\ge K$). Ties: first arm in the fixed order.
@@ -167,16 +173,18 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
 7. `lem:prep-counts` (new in revision round 1): the former Step 1 of the proof of `lem:prep-bad`, now for every arm.
    To check: the ranks at which `lem:prep-service` is used ($j-1$ and $j-2$, both at least $k_0$).
 
-The hypotheses of the lemmas on `Prepare` are now in a node, `ass:plan`. They are needed: with $K=2$,
+The hypotheses of the lemmas on `Prepare` that bound its counts are in a node, `ass:plan`. They are needed: with $K=2$,
 $t_\ell=\ell+1$, $\psi_\ell=\log t_{\ell+2}$, $\gamma_\ell=1$ all nets are 1, and the learner keeps a wrong arm for
-ever with positive probability (example of the proof referee).
+ever with positive probability (example of the proof referee). The learner itself (`def:prepare`) and `lem:prep-service` need
+only a plan (`def:plan`, new in revision round 2): non-decreasing $\psi_\ell>0$ and $\gamma_\ell\ge1$.
 
-The proof referee read every node of the text before revision round 1 and found no false statement under the
-intended hypotheses. That round then rewrote the statements and proofs of `lem:prep-service` to `lem:prep-path`,
-and the proofs of `thm:short`, `thm:allgrids`(ii) and `thm:horizon`. The author reread all of them
-after the rewriting; nobody else has read the new text.
+The proof referee checked every node before revision round 1, then the 20 nodes changed in that round and the 14 that use them.
+No false statement was found; the one error, the domain of `def:prepare` in `thm:adapt`(iii), is corrected in revision round 2.
+Nobody but the author has read the text changed in revision round 2: `def:plan`, `ass:plan`, `def:prepare`,
+`lem:prep-service`, the last lines of `lem:service`, Step 4 of `lem:prep-path`, the definition of the learner in the proof of
+`thm:adapt`(iii), and the wording of `thm:dichotomy`(ii), `lem:sharing` and `def:horizonlearner`.
 
-Before that round, two independent agents (same model, fresh contexts) read line by line, each a part, the proofs of `thm:short`,
+Before revision round 1, two independent agents (same model, fresh contexts) read line by line, each a part, the proofs of `thm:short`,
 `thm:dichotomy`, `cor:infinite`, `cor:liminf`, `thm:groups`, `thm:allgrids`, `cor:logbatch`, `thm:units`,
 `thm:horizon`, `thm:adapt`, `cor:three` and their lemmas in Appendix E, and found no error in them. Two of these proofs
 (`lem:sharing`, `lem:sees`) were cut out of longer ones after this reading, with the same text. They found
@@ -188,7 +196,7 @@ that was false for $X<Y<X^2$; all are corrected. They are not referees. The expl
 
 All on 2026-12-24. The first five at the submission; the research round of the same day made no new search. The
 queries of the draft-judge and of the scope referee, in their reports, found no constant either. The last two in
-revision round 1, for the source of the greedy sharing.
+revision round 1, for the source of the greedy sharing. Revision round 2 made no search.
 
 - "batched bandits imposed batch grid unknown to learner instance-dependent asymptotically optimal
   constant regret lower bound batch ends": JTXHXG21, batched linear bandits; nothing on imposed grids.
@@ -224,3 +232,4 @@ revision round 1, for the source of the greedy sharing.
   - Notes of the repository: HT10, MCP14, CMP17, Gol67, PRCS16.
   - Not opened: LR85, KCG16, GMS19, GHRZ19, JTXHXG21 (attributions as in the table of sources of INC-P000 and
     `literature/index.md`), HLPR20 and Gol67 ("see also", as in the table of sources of INC-P011).
+- In revision round 2 (2026-12-24) no source was read.

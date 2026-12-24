@@ -117,18 +117,18 @@
 \begin{abstract}
 We study stochastic bandits with rewards in $[0,1]$ whose feedback arrives at batch ends imposed by
 the environment. Optimal constants were known when the ratio of the logarithms of consecutive batch
-ends converges. We treat arbitrary grids. When this ratio is bounded and the batches are longer than
-logarithmic, the optimal number of pulls of a sub-optimal arm at a batch end, among learners with logarithmic counts, is the logarithm of the end
-two batches later, divided by the usual information divergence. One learner that knows three ends in
-advance attains it on all these grids. With short batches, a linear program that shares them between the arms gives nearly matching bounds. On any grid, a consistent learner has two options at each end: pay for the
-horizon two ends later, or make many more pulls before the next end.
+ends converges. We only assume that this ratio is bounded. If the batches are longer than
+logarithmic, the optimal number of pulls of a sub-optimal arm at a batch end is the logarithm of the
+end two batches later, divided by the usual information divergence. This holds among learners with
+logarithmic counts. One learner that knows three ends in advance attains it on all these grids. With
+short batches, a linear program that shares them between the arms gives nearly matching bounds.
 
-We then measure the loss of a learner that knows fewer ends. If the ratios are asymptotically at most $X$,
-the best worst-case factor is $X^2$ when at most the current end is
-known, $X$ when the next one is known too, and one with three ends. If negligible groups of short batches are allowed, no fixed number of known ends improves on $X^2$, but
-seeing at round $t$ the ends up to $t^Y$ gives the factor $\max(1,X^2/Y)$. The bound $X$ must be known:
-a learner that knows at most the current end and is consistent for every $X$ has an infinite
-worst-case factor, even over the grids whose ratios tend to one.
+We then measure the loss of a learner that knows fewer ends. If the ratios are asymptotically at most
+$X$, the best worst-case factor is $X^2$ when at most the current end is known, $X$ when the next one
+is known too, and one with three ends. If negligible groups of short batches are allowed, no fixed
+number of known ends improves on $X^2$, but seeing at round $t$ the ends up to $t^Y$ gives the factor
+$\max(1,X^2/Y)$. Finally, the bound $X$ must be known: a learner that knows at most the current end and is
+consistent for every $X$ has an infinite worst-case factor.
 \end{abstract}
 
 %======================================================================
@@ -210,7 +210,7 @@ Section~\ref{sec:beyond} treats arbitrary grids. Section~\ref{sec:algo} gives th
 information. Section~\ref{sec:overview} explains the proofs,
 Section~\ref{sec:examples} gives simulations, and Section~\ref{sec:open} open questions. The appendices
 hold the results used from other papers (Appendix~\ref{sec:cited}), the proofs
-(Appendices~\ref{sec:pf-lower} to~\ref{sec:pf-any}), a further simulation (Appendix~\ref{sec:moreexp}), the sources of the
+(Appendices~\ref{sec:pf-lower} to~\ref{sec:pf-any}), two further simulations (Appendix~\ref{sec:moreexp}), the sources of the
 techniques (Appendix~\ref{sec:attribution}) and the notation (Appendix~\ref{sec:notation}).
 
 %======================================================================
@@ -397,7 +397,7 @@ This section states the main result: a lower bound for every consistent learner 
 attains it on all grids at once. It then shows which batches may be neglected.
 
 \begin{theorem}[the optimal count is read two ends ahead]\label{thm:main}
-\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:informed}
 Let $g\in\Gr$ be a grid with $\limsup_\ell\xg_\ell<\infty$.
 \begin{enumerate}[label=(\roman*)]
 \item Let $\pi$ be a learner batched on $g$ and \term{t:cons}{consistent at the batch ends} of $g$, let
@@ -489,22 +489,25 @@ and Subsection~\ref{sec:allgrids} treats short batches.
 \subsection{Pay now, or pay more at the next end}\label{sec:any}
 
 Theorem~\ref{thm:short} with $q_\ell=\ell+1$ needs one hypothesis: the count at the \emph{next} end is $O(\log\tl_{\ell+2})$. The next
-theorem shows that a learner can escape the price $\log\tl_{\ell+2}/\Ka$, and that violating this hypothesis is the only way to do so. Such a learner follows a plan $\ps$: at $\tl_\ell$
-it prepares the counts for the logarithmic horizon $\ps_\ell$.
+theorem shows that a learner can escape the price $\log\tl_{\ell+2}/\Ka$, and that violating this hypothesis is the only way to do so. Such a learner follows a plan: at $\tl_\ell$
+it prepares the counts for a logarithmic horizon $\ps_\ell$, and a speed $\gam_\ell$ says by which factor it may explore more.
+
+\begin{definition}[plans and hurried ends]\label{def:plan}
+\uses{def:grid}
+\dt{s:plan}Let $g\in\Gr$. A \emph{plan} on $g$ is a pair $(\ps,\gam)$ of non-decreasing sequences $\ps=(\ps_\ell)_{\ell\ge1}$ and $\gam=(\gam_\ell)_{\ell\ge1}$ of real numbers with $\ps_\ell>0$ and $\gam_\ell\ge1$ for every $\ell\ge1$. For such a plan, the end $\tl_\ell$ is called \emph{hurried} if $\ps_\ell<\log\tl_{\ell+2}$.
+\end{definition}
 
 \begin{assumption}[the plan fits the grid from rank $k_0$]\label{ass:plan}
-\uses{def:grid}
-\dt{s:plan}Let $g\in\Gr$, let $k_0\ge1$ and let $\ps=(\ps_\ell)_{\ell\ge1}$ and $\gam=(\gam_\ell)_{\ell\ge1}$ be non-decreasing real sequences. For every $\ell\ge k_0$,
+\uses{def:grid, def:plan}
+Let $g\in\Gr$, let $(\ps,\gam)$ be a \term{s:plan}{plan} on $g$ and let $k_0\ge1$. For every $\ell\ge k_0$,
 \begin{equation*}
-\ps_\ell\ge\log\tl_{\ell+1}\qquad\text{and}\qquad 1\le\gam_\ell\le1+\log\tl_{\max(\ell-2,1)} .
+\ps_\ell\ge\log\tl_{\ell+1}\qquad\text{and}\qquad \gam_\ell\le1+\log\tl_{\max(\ell-2,1)} .
 \end{equation*}
-Moreover $\Bl_\ell/\ps_\ell\to\infty$ and $\gam_\ell\to\infty$ as $\ell\to\infty$. The end $\tl_\ell$ is called \emph{hurried} if $\ps_\ell<\log\tl_{\ell+2}$.
+Moreover $\Bl_\ell/\ps_\ell\to\infty$ and $\gam_\ell\to\infty$ as $\ell\to\infty$.
 \end{assumption}
 
-The number $\gam_\ell$ says by which factor the learner may explore more than its plan.
-
 \begin{theorem}[two ways to prepare a batch]\label{thm:dichotomy}
-\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, ass:plan}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:plan, ass:plan}
 Let $g\in\Gr$ be any grid.
 \begin{enumerate}[label=(\roman*)]
 \item Let $\pi$ be a learner batched on $g$ and \term{t:cons}{consistent at the batch ends} of $g$, let
@@ -513,7 +516,7 @@ $\Enu_{\nu,\pi}[\Ng_a(\tl_{\ell+1})]=O(\log\tl_{\ell+2})$ as $\ell\to\infty$ in 
 \begin{equation*}
 \liminf_{\ell\to\infty,\ \ell\in J}\frac{\Enu_{\nu,\pi}[\Ng_a(\tl_\ell)]}{\log\tl_{\ell+2}}\ \ge\ \frac1{\Ka} .
 \end{equation*}
-\item Let $\ps$ and $\gam$ satisfy Assumption~\ref{ass:plan} with $k_0=1$. There is a learner batched on $g$ such that, for every $\nu\in\cP$ and every sub-optimal arm $a$ of $\nu$,
+\item Let $(\ps,\gam)$ be a plan on $g$ that satisfies Assumption~\ref{ass:plan} with $k_0=1$. There is a learner batched on $g$ such that, for every $\nu\in\cP$ and every sub-optimal arm $a$ of $\nu$,
 \begin{equation*}
 \limsup_{\ell\to\infty}\ \Enu_\nu[\Ng_a(\tl_\ell)]\Big/\max\Big(\frac{\ps_\ell}{\Ka},\ \max_{\substack{2\le j\le\ell\\ \tl_{j-1}\text{ hurried}}}2\gam_j\log\tl_{j+1}\Big)\ \le\ 1,
 \end{equation*}
@@ -973,15 +976,16 @@ Theorem~\ref{thm:dichotomy}(i) applies.
 %======================================================================
 \section{Numerical experiments}\label{sec:examples}
 
-This section shows the three levels of information on an alternating grid. All the figures come from the script \texttt{notebook/experiments.py}
-(\texttt{python3 experiments.py}, a few minutes), which runs the algorithms of
-Definitions~\ref{def:informed} and~\ref{def:thinned} exactly as defined.
+This section shows the three levels of information on an alternating grid. Figures~\ref{fig:counts} and~\ref{fig:regret} come from the script \texttt{notebook/experiments.py}
+(\texttt{python3 experiments.py}, a few minutes), and Figure~\ref{fig:plans} from \texttt{notebook/check\_prepare.py} (a few seconds). They run the algorithms of
+Definitions~\ref{def:informed}, \ref{def:thinned} and~\ref{def:prepare} exactly as defined.
 
 \paragraph{Regret at small horizons} Appendix~\ref{sec:moreexp} compares the regret of \TwoAhead{} with that of published algorithms up to $10^5$ rounds. At this horizon IMED and the algorithm HY of \citet{INC-P000}, which know no future end, have a smaller regret than $\TA{3}$. The theorems are asymptotic and say nothing of this
 ranking.
 
-\paragraph{What is not simulated} The learners \Prep{} and $\PrepY$ are not in the figures. They serve to prove which values can be attained, and their bounds have no explicit remainder. The two plans of Theorem~\ref{thm:dichotomy} differ only by the factor $\xg_{\ell+2}$, and the counts of Figure~\ref{fig:counts} are still
-$40\%$ to $70\%$ above their limit. A figure would need large ratios over several batches, hence ends far beyond $10^{18}$.
+\paragraph{The two plans of Theorem~\ref{thm:dichotomy}} Figure~\ref{fig:plans} in Appendix~\ref{sec:moreexp} shows the counts of \Prep{} on a grid whose ratios grow. The learner that pays now follows the benchmark two ends ahead. The one that hurries makes $4.8$ times fewer pulls at the last end shown.
+
+\paragraph{What is not simulated} We have not run $\PrepY$, which is \Prep{} with a plan read on the ends up to $t^Y$, nor $\TA{0}$, the learner of Theorem~\ref{thm:conv}. The latter is $\TA{0}^X$ with the last observed ratio in place of $X$.
 
 \paragraph{Counts at the batch ends} Two Bernoulli arms have means $0.8$ and $0.4$, so that
 $\Ka=\kl(0.4,0.8)\approx0.382$ (Lemma~\ref{cite:INC-P006-prop:kinf}). The grid starts at $64$ and repeats
@@ -1047,9 +1051,18 @@ p(\Pi):=\sup\Big\{\limsup_{\ell\to\infty}\frac{\Reg_{\nu,\pi^g}(\tl_\ell)}{\Gam_
 \end{equation*}
 What is the infimum of $p(\Pi)$ over these learners, as a function of $X$, $Y$ and $\nu$? Is it $X^2/Y$ for $Y\le X$?
 \end{openquestion}
-\noindent\emph{Why it is open.} Theorem~\ref{thm:horizon} gives $\max(1,X^2/Y)$ on the class $\GS_X$, for the counts. For $X<Y<X^2$, groups of length of order $\log\tl_\ell$ make the infimum larger. Suppose that $a$ is the only sub-optimal arm, and that $\lceil(Y-X)\log u/\Ka\rceil$ rounds after an end $u$ there is another end, followed by a batch that ends near $u^X$. If the
-next end is just after $u^Y$, the benchmark at $u$ is $\Dg_aX\log u/\Ka$ at first order. If it is near $u^{X^2}$, the benchmark is $\Dg_a(X^2-Y+X)\log u/\Ka$. The learner cannot distinguish the two cases before $u$, so its factor is at least $X+1-Y/X$, which is larger than $X^2/Y$. We have no matching learner: it would have to share a short batch between the arms before it
-knows how many pulls are needed.
+\noindent\emph{Why it is open.} Theorem~\ref{thm:horizon} gives $\max(1,X^2/Y)$ on the class $\GS_X$, for the counts. For $X<Y<X^2$, groups of length of order $\log\tl_\ell$ make the infimum larger, as the following sketch shows.
+
+Suppose that $a$ is the only sub-optimal arm. After an end $u$, let the next batch have $\lceil(Y-X)\log u/\Ka\rceil$ rounds, and let the second one end near $u^X$. The third one ends either just after $u^Y$ or near $u^{X^2}$: before $u$, the learner cannot distinguish these two cases. At first order, the benchmark at $u$ is
+\begin{equation*}
+\frac{\Dg_aX\log u}{\Ka}\ \text{ in the first case,}\qquad
+\frac{\Dg_a(X^2-Y+X)\log u}{\Ka}\ \text{ in the second one.}
+\end{equation*}
+The learner must pay the second value in both cases. Its factor is therefore at least the ratio
+\begin{equation*}
+\frac{X^2-Y+X}X\ =\ X+1-\frac YX\ >\ \frac{X^2}Y .
+\end{equation*}
+We have no matching learner: it would have to share a short batch between the arms before it knows how many pulls are needed.
 
 \begin{openquestion}[a remainder of moderate size]\label{oq:size}
 \extends{D1, D2, C1}
@@ -1430,8 +1443,10 @@ For (ii), let $c$ be rejected and write $\widehat k:=\Kh_\ell(c)$. If $\nt_{\ell
 $(1+\om_\ell)\lev_v/\widehat k+2\le\Ul_{\ell+1}$, and
 \begin{align*}
 \frac{(1+\om_\ell)\hl_{\ell+1}}{\widehat k}
-&\le\Big(1+\frac2{\Ul_{\ell+1}}\Big)\frac{(1+\om_\ell)\lev_v}{\widehat k} && \why{condition C4}\\
-&\le\frac{(1+\om_\ell)\lev_v}{\widehat k}+2\ \le\ \nt_{\ell,c}(v)\ \le\ \Ng_c(\tl_{\ell+1}) .
+&\le\Big(1+\frac2{\Ul_{\ell+1}}\Big)\frac{(1+\om_\ell)\lev_v}{\widehat k} && \why{condition (C4)}\\
+&\le\frac{(1+\om_\ell)\lev_v}{\widehat k}+2 && \why{the fraction is at most $\Ul_{\ell+1}$, in this case}\\
+&\le\nt_{\ell,c}(v) && \why{definition of the target, which is not $\Ul_{\ell+1}$}\\
+&\le\Ng_c(\tl_{\ell+1}) && \why{$c$ has reached its target at round $v$}.
 \end{align*}
 \end{proof}
 
@@ -1935,8 +1950,8 @@ Theorems~\ref{thm:groups}, \ref{thm:units}, \ref{thm:horizon} and~\ref{thm:adapt
 \subsection{The learner}
 
 \begin{definition}[the learner \texttt{Prepare}]\label{def:prepare}
-\uses{def:instance, def:kinf, def:learner, def:grid, ass:plan}
-\dt{s:prep}The inputs are $g\in\Gr$, a rank $k_0\ge1$ and two sequences $\ps$ and $\gam$ that satisfy Assumption~\ref{ass:plan}. \dt{s:nets}The nets are $\Vm_1:=\Vm^-_1:=1$ and, for $\ell\ge2$,
+\uses{def:instance, def:kinf, def:learner, def:grid, def:plan}
+\dt{s:prep}The inputs are any grid $g\in\Gr$, any \term{s:plan}{plan} $(\ps,\gam)$ on $g$ (Definition~\ref{def:plan}) and a rank $k_0\ge1$. \dt{s:nets}The nets are $\Vm_1:=\Vm^-_1:=1$ and, for $\ell\ge2$,
 \begin{equation*}
 \Vm_\ell:=\max\Big(1,\min\Big(\lceil\gam_\ell\ps_\ell\rceil,\Big\lfloor\frac{\Bl_\ell}{2K}\Big\rfloor\Big)\Big),\qquad
 \Vm^-_\ell:=\min\big(\Vm_\ell,\lceil\gam_\ell\log\tl_{\ell+1}\rceil\big) .
@@ -1959,11 +1974,11 @@ and $\zt_\ell(c)$ is the maximum of this number and of $\Vm^-_{\ell+1}$ if $\tl_
 \end{enumerate}
 \end{definition}
 
-For $\ell\ge k_0$, $\ps_\ell\ge\log\tl_2\ge\log3>1$. A quotient by $+\infty$ is $0$. The starting rank $k_0$ serves the proof of Theorem~\ref{thm:horizon}, where the learner follows the rules only after some rank, which depends on the grid.
+The learner is defined for every plan. Assumption~\ref{ass:plan} is needed only to bound its counts, from Subsection~\ref{sec:prep-leader} on. A rejected arm has $\qh_\ell(c)>0$, since $\ps_\ell>0$, and a quotient by $+\infty$ is $0$. The starting rank $k_0$ serves the proof of Theorem~\ref{thm:horizon}, where the learner follows the rules only after some rank, which depends on the grid.
 
 \begin{lemma}[what every arm receives]\label{lem:prep-service}
-\uses{def:prepare}
-The learner \Prep{} is batched on $g$. For a learner that follows \Prep{} from rank $k_0$ and for every $\ell\ge k_0$, at the end $\tl_{\ell+1}$:
+\uses{def:prepare, def:plan}
+Let $g\in\Gr$ be any grid and $(\ps,\gam)$ any plan on $g$. The learner \Prep{} is batched on $g$. For a learner that follows \Prep{} from rank $k_0$ and for every $\ell\ge k_0$, at the end $\tl_{\ell+1}$:
 \begin{enumerate}[label=(\roman*)]
 \item $\dm_\ell$, $\dm_\ell^\circ$ and every open arm have at least $\Vm_{\ell+1}$ pulls;
 \item every rejected arm $c$ has at least $\min\big(\Vm_{\ell+1},(1+\ps_\ell^{-1/3})\ps_{\ell+1}/\qh_\ell(c)\big)$ pulls;
@@ -1973,8 +1988,8 @@ The learner \Prep{} is batched on $g$. For a learner that follows \Prep{} from r
 In particular some arm has $\Vm_{\ell+1}$ pulls at $\tl_{\ell+1}$, so $\dm^\circ_{\ell+1}$ has at least $\Vm_{\ell+1}$ pulls there.
 \end{lemma}
 \begin{proof}
-\uses{def:prepare}
-Every arm has at least one pull at $\tl_\ell$; for \Prep{} this holds after batch $1$, since $\tl_1\ge K$. If $\Vm_{\ell+1}=1$, all the requests are at most $1$ and $\dm_\ell$ is pulled during the whole batch. All the claims hold.
+\uses{def:prepare, def:plan}
+All the nets are at least $1$. Every arm has at least one pull at $\tl_\ell$; for \Prep{} this holds after batch $1$, since $\tl_1\ge K$. If $\Vm_{\ell+1}=1$, all the requests are at most $1$ and $\dm_\ell$ is pulled during the whole batch. All the claims hold.
 
 If $\Vm_{\ell+1}\ge2$, then $2K\Vm_{\ell+1}\le\Bl_{\ell+1}$. The arms $c\ne\dm_\ell$ take at most $(K-1)\Vm_{\ell+1}\le\Bl_{\ell+1}/2$ rounds in total, so all the requests are met, which is (iv), and $\dm_\ell$ receives at least $\Bl_{\ell+1}/2\ge\Vm_{\ell+1}$ pulls.
 Claims (i)--(iii) follow from the definition of the requests, since $\Vm^-_{\ell+1}\le\Vm_{\ell+1}$.
@@ -1982,7 +1997,7 @@ Claims (i)--(iii) follow from the definition of the requests, since $\Vm^-_{\ell
 By (i), $\dm_\ell$ has at least $\Vm_{\ell+1}$ pulls at $\tl_{\ell+1}$, which is the last claim. All the choices of batch $\ell+1$ use the rewards up to $\tl_\ell$ only, so \Prep{} is batched on $g$.
 \end{proof}
 
-\paragraph{Setting of Subsections~\ref{sec:prep-leader} to~\ref{sec:prep-path}} The grid $g$, the rank $k_0$ and the sequences $\ps$ and $\gam$ satisfy Assumption~\ref{ass:plan}. The learner is batched on $g$ and follows \Prep{} from rank $k_0$. We fix $\nu\in\cP$ and a sub-optimal arm $a$ of $\nu$, and $\PP$ and $\E$ are
+\paragraph{Setting of Subsections~\ref{sec:prep-leader} to~\ref{sec:prep-path}} The grid $g$, the plan $(\ps,\gam)$ and the rank $k_0$ satisfy Assumption~\ref{ass:plan}. In particular $\ps_\ell\ge\log\tl_2\ge\log3>1$ for $\ell\ge k_0$. The learner is batched on $g$ and follows \Prep{} from rank $k_0$. We fix $\nu\in\cP$ and a sub-optimal arm $a$ of $\nu$, and $\PP$ and $\E$ are
 $\Pnu_\nu$ and $\Enu_\nu$ for this learner.
 
 The letters $C$ and $c_0$ denote positive constants that depend on $\nu$, $K$, $g$, $k_0$, $\ps$ and $\gam$, but not on $\ell$; they may change from line to line. The rewards are read
@@ -2009,7 +2024,7 @@ There is $C$ such that, for every $\ell\ge k_0$,
 at least $\Vm_{\ell-1}$ pulls, so its mean is not overestimated.
 
 \begin{proof}
-\uses{def:prepare, ass:plan, lem:prep-service, cite:INC-P000-lem:kinf, cite:INC-P000-lem:single}
+\uses{def:prepare, def:plan, ass:plan, lem:prep-service, cite:INC-P000-lem:kinf, cite:INC-P000-lem:single}
 It is enough to treat $\ell$ large, in particular $\ell\ge k_0+3$, so that Lemma~\ref{lem:prep-service} applies to the three batches before $\tl_\ell$. Call two arms, one optimal and one sub-optimal, \emph{misordered} if the empirical mean of the sub-optimal one is at least that of the optimal one. Then one of these means is at distance at least $\Dm/2$ from its
 expectation. By~\eqref{eq:means}, if $n_\ell/\log\tl_{\ell+1}\to\infty$,
 \begin{equation}\label{eq:misorder}
@@ -2118,7 +2133,7 @@ So $\Bad_j$ does not hold.
 \subsection{The count at each end}\label{sec:prep-path}
 
 \begin{lemma}[bound on the count]\label{lem:prep-path}
-\uses{def:prepare, ass:plan, def:kinf}
+\uses{def:prepare, def:plan, ass:plan, def:kinf}
 There are random variables $W_\ell\ge0$ with $\E[W_\ell]=o(\ps_\ell)$ such that, for every $\ell\ge k_0$,
 \begin{equation*}
 \Ng_a(\tl_\ell)\ \le\ \max\Big(\frac{\ps_\ell}{\Ka},\ \max_{\substack{k_0<j\le\ell\\ \tl_{j-1}\text{ hurried}}}2\gam_j\log\tl_{j+1}\Big)+W_\ell .
@@ -2128,7 +2143,7 @@ There are random variables $W_\ell\ge0$ with $\E[W_\ell]=o(\ps_\ell)$ such that,
 \paragraph{Idea} Outside the wrong estimates, the last request of $a$ is the main term or the net of a hurried end. A wrong estimate at $\tl_i$ costs at most the net $\Vm_{i+1}$, and it is rare enough.
 
 \begin{proof}
-\uses{def:prepare, ass:plan, lem:prep-service, lem:prep-leader, lem:prep-bad, cite:INC-P006-prop:kinf}
+\uses{def:prepare, def:plan, ass:plan, lem:prep-service, lem:prep-leader, lem:prep-bad, cite:INC-P006-prop:kinf}
 By~\eqref{eq:nets}, there is a rank $i^\star\ge\max(3,k_0+1)$, which depends on $\nu$, $g$, $k_0$, $\ps$ and $\gam$, with
 \begin{equation*}
 \tfrac34\,\Ka\,\Vm_i\ \ge\ \ps_i\qquad\text{for every }i\ge i^\star .
@@ -2164,7 +2179,16 @@ For $\ell\le i^\star+1$, let $W_\ell:=\tl_{i^\star+1}$. It remains to show that 
 \end{equation*}
 As $\ps_\ell\ge\log\tl_{\ell+1}\to\infty$, the first term is $o(\ps_\ell)$ in expectation.
 
-\stp{4}{the margins} Let $m>i^\star$. In the maximum, for $i\ge m$, $\ps_i^{-1/3}\ps_{i+1}\le\ps_m^{-1/3}\ps_\ell$; for $i<m$, $\ps_i^{-1/3}\ps_{i+1}\le\ps_m$. Divide by $\ps_\ell$, let $\ell\to\infty$, then $m\to\infty$: the second term is $o(\ps_\ell)$.
+\stp{4}{the margins} Fix $m>i^\star$ and let $\ell>m$. For a rank $i$ with $i^\star<i<\ell$,
+\begin{align*}
+\ps_i^{-1/3}\ps_{i+1}&\le\ps_m^{-1/3}\,\ps_\ell && \why{if $i\ge m$, since $\ps_i\ge\ps_m$ and $\ps_{i+1}\le\ps_\ell$},\\
+\ps_i^{-1/3}\ps_{i+1}&\le\ps_m && \why{if $i<m$, since $\ps_i\ge1$ and $\ps_{i+1}\le\ps_m$}.
+\end{align*}
+Divide by $\ps_\ell$ and let $\ell\to\infty$:
+\begin{equation*}
+\limsup_{\ell\to\infty}\ \frac1{\ps_\ell}\max_{i^\star<i<\ell}\ps_i^{-1/3}\ps_{i+1}\ \le\ \ps_m^{-1/3} .
+\end{equation*}
+This holds for every $m>i^\star$, and $\ps_m\to\infty$. So the second term is $o(\ps_\ell)$.
 
 \stp{5}{the wrong estimates} Let $u_i:=2\gam_i\ps_i$. This sequence is non-decreasing and $\Vm_i\le\lceil\gam_i\ps_i\rceil\le u_i$. If $\Bad_i\cup\Bad_{i-1}$ holds, then $\bigcup_{j\ge i'-1}\Bad_j$ holds for every $i'\le i$. Writing $u_{i+1}$ as a sum of increments, the third term is therefore at most
 \begin{equation*}
@@ -2190,17 +2214,17 @@ The increments $\ps_{i+1}-\ps_i\ge0$ sum to at most $\ps_\ell\to\infty$, and $1/
 \subsection{Proof of Theorem~\ref{thm:dichotomy}}\label{sec:pf-thm:dichotomy}
 \begin{proof}
 \proves{thm:dichotomy}
-\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, ass:plan, def:prepare, thm:short, lem:prep-service, lem:prep-path}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:plan, ass:plan, def:prepare, thm:short, lem:prep-service, lem:prep-path}
 (i) Apply Theorem~\ref{thm:short} with $I:=J$ and $q_\ell:=\ell+1$. The first hypothesis is empty and the second one is the hypothesis on $J$.
 
-(ii) The learner is \Prep{} with the inputs $\ps$ and $\gam$. It is batched on $g$ by Lemma~\ref{lem:prep-service}, and it follows the rules from rank $k_0=1$. In Lemma~\ref{lem:prep-path}, take the expectation and divide by the maximum, which is at least $\ps_\ell/\Ka$.
+(ii) The learner is \Prep{} with the plan $(\ps,\gam)$. It is batched on $g$ by Lemma~\ref{lem:prep-service}, and it follows the rules from rank $k_0=1$. In Lemma~\ref{lem:prep-path}, take the expectation and divide by the maximum, which is at least $\ps_\ell/\Ka$.
 \end{proof}
 
 \subsection{Proofs of Corollaries~\ref{cor:infinite} and~\ref{cor:liminf}}\label{sec:pf-cors}
 
 \begin{proof}[Proof of Corollary~\ref{cor:infinite}]
 \proves{cor:infinite}
-\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, ass:plan, thm:dichotomy, cite:INC-P000-lem:onebatch}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:plan, ass:plan, thm:dichotomy, cite:INC-P000-lem:onebatch}
 As $\log\log\tl_{\ell+2}/\log\tl_\ell\to0$, for every $\alpha>0$,
 \begin{equation}\label{eq:smalllog}
 \log\tl_{\ell+2}=O(\tl_\ell^{\,\alpha}) .
@@ -2235,7 +2259,7 @@ The lower bound for $\ell$ even is Lemma~\ref{cite:INC-P000-lem:onebatch}. For $
 
 \begin{proof}[Proof of Corollary~\ref{cor:liminf}]
 \proves{cor:liminf}
-\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, ass:plan, thm:main, thm:dichotomy, cite:INC-P000-lem:onebatch}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:plan, ass:plan, thm:main, thm:dichotomy, cite:INC-P000-lem:onebatch}
 The ratios converge to $x$, so $\log\tl_{\ell+1}\sim x\log\tl_\ell$ and $\log\tl_{\ell+2}\sim x^2\log\tl_\ell$. The two lower bounds are therefore
 Lemma~\ref{cite:INC-P000-lem:onebatch} and Theorem~\ref{thm:main}(i). For the learner, let $E:=\{2^n:n\ge1\}$ and
 \begin{equation*}
@@ -2313,8 +2337,8 @@ and $c\ge u$ by definition of $u$.
 \end{proof}
 
 \begin{lemma}[one batch of a grid without hurried end]\label{lem:sharing}
-\uses{def:instance, def:prepare}
-Let \Prep{} run on a grid $(\tk_k)$ of which no end is hurried, and let $\nu\in\cP$ have a sub-optimal arm. Let $k\ge1$, $\tk_k\le t<\tk_{k+1}$ and $D:=\tk_{k+1}-t$. Let $\eta_k$ be the largest distance $|\bar\mu_c(\tk_k)-\mean_c|$ over the arms $c$, and let $H$ be the event that $\dm_k$ is optimal and $\eta_k<\Dm/2$. All the sums are over the
+\uses{def:instance, def:plan, def:prepare}
+Let \Prep{} run, with any plan, on a grid $(\tk_k)$ of which no end is hurried, and let $\nu\in\cP$ have a sub-optimal arm. Let $k\ge1$, $\tk_k\le t<\tk_{k+1}$ and $D:=\tk_{k+1}-t$. Let $\eta_k$ be the largest distance $|\bar\mu_c(\tk_k)-\mean_c|$ over the arms $c$, and let $H$ be the event that $\dm_k$ is optimal and $\eta_k<\Dm/2$. All the sums are over the
 sub-optimal arms $c$. For vectors $n,m$ of non-negative numbers indexed by these arms, let
 \begin{equation*}
 F(n,m):=\min\Big\{\sum_c\Dg_c\kappa_c:\ \kappa_c\ge n_c,\ \sum_c\max(m_c-\kappa_c,0)\le D\Big\} .
@@ -2338,7 +2362,7 @@ Let $n_c:=\Ng_c(\tk_k)\le m_c:=\Ng_c(\tk_{k+1})$, and let $\kappa$ attain the mi
 
 \begin{proof}[Proof of Theorem~\ref{thm:allgrids}]
 \proves{thm:allgrids}
-\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:bench, thm:short, lem:bench, def:subgrid, lem:subgrid, lem:sharing, ass:plan, def:prepare, lem:prep-service, lem:prep-leader, lem:prep-counts, lem:prep-path}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:const, def:bench, thm:short, lem:bench, def:subgrid, lem:subgrid, lem:sharing, def:plan, ass:plan, def:prepare, lem:prep-service, lem:prep-leader, lem:prep-counts, lem:prep-path}
 \textbf{(i).} Let $\vartheta$ be constant. For $j\ge1$, let $q_j$ be the largest $q$ in the definition of $\bet_j(\vartheta)$, so that $\bet_j(\vartheta)=\log\tl_{q_j+1}$. Then $\tl_{q_j}-\tl_{j+1}\le\vartheta_1\log\tl_{j+1}$, and the counts of the sub-optimal arms at $\tl_{j+1}$ are $O(\log\tl_{j+1})$. By Theorem~\ref{thm:short} with $I$ the set of all ranks, for
 every $\varepsilon\in(0,1)$, every $j$ large enough and every sub-optimal arm $a$,
 \begin{equation*}
@@ -2497,14 +2521,14 @@ This contradicts~\eqref{eq:stage3} for $n$ large.
 is certain to be large enough.
 
 \begin{definition}[the learner that sees up to a power]\label{def:horizonlearner}
-\uses{def:grid, def:groups, def:prepare}
+\uses{def:grid, def:groups, def:plan, def:prepare}
 \dt{s:prepY}Let $Y>1$ and $Z>1$. Let $r_k$ be as in Definition~\ref{def:groups}, with $r_j:=+\infty$ if there are fewer than $j$ such ends, and $T_k:=\frac12(r_k/2)^Y$ when $r_k<\infty$. Let
 \begin{equation*}
 \psi^\circ_k:=\begin{cases}\log r_{k+2}&\text{if }r_{k+2}\le T_k,\\Z\log r_{k+1}&\text{if }r_{k+1}\le T_k<r_{k+2},\\Z^2\log r_k&\text{if }T_k<r_{k+1},\end{cases}\qquad\text{and}\qquad \ps_k:=\max_{i\le k}\psi^\circ_i .
 \end{equation*}
 Let $\gam_k:=1+\log r_{\max(k-2,1)}$, and let the nets $\Vm_k$ be those of Definition~\ref{def:prepare} on the grid $(r_k)$.
 
-The learner $\PrepY$ uses the rules (a)--(d) of Definition~\ref{def:prepare} on the grid $(r_k)$ with these inputs, except that no end is treated as hurried. The rules make sense for any positive inputs, so the learner is defined on every grid. The arms are pulled in turn up to $r_1$. At a round $t$ with $k\ge1$ and $r_k<t\le r_{k+1}$, the learner
+The learner $\PrepY$ uses the rules (a)--(d) of Definition~\ref{def:prepare} on the grid $(r_k)$ with these inputs, except that no end is treated as hurried. The sequences are non-decreasing, $\ps_k>0$ and $\gam_k\ge1$, and the rules need nothing more: the learner is defined on every grid. If $r_{k+1}=+\infty$, only the played arm $\dm_k$ is used after $r_k$. The arms are pulled in turn up to $r_1$. At a round $t$ with $k\ge1$ and $r_k<t\le r_{k+1}$, the learner
 \begin{itemize}
 \item plays $\dm_k$ if $r_{k+1}>\frac12t^Y$ or if $t$ is in the first half of the batch, $t\le r_{k+1}-\frac12(r_{k+1}-r_k)$;
 \item plays the arm prescribed by the rule (d) at round $t$ otherwise.
@@ -2525,7 +2549,7 @@ most $(u+1)^Y\le t^Y$ for $u$ large. The rewards used are those up to $r_k$, whi
 
 \begin{proof}
 \proves{thm:horizon}
-\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:price, def:groups, ass:plan, def:prepare, def:horizonlearner, lem:sees, def:thinned, thm:main, thm:groups, thm:units, lem:member, lem:prep-path}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:price, def:groups, def:plan, ass:plan, def:prepare, def:horizonlearner, lem:sees, def:thinned, thm:main, thm:groups, thm:units, lem:member, lem:prep-path}
 \textbf{(i).} The factor is at least $1$ by Theorem~\ref{thm:groups}(iii): otherwise the counts would be $O(\log\tl_\ell)$ on some grid, and the theorem would apply. Let $Y<X^2$, so $X>1$, and suppose that $\priceb_{\nu,a}(\Pi,X)<X^2/Y-\delta$ for some $\delta>0$. All the grids below are in $\GX_X\subset\GS_X$, where the benchmark at $\tl_\ell$ is $\log\tl_{\ell+2}$ for $\ell$ large.
 
 \stp{1}{a stage} After an end $u$ we use two continuations by two ends.
@@ -2592,7 +2616,7 @@ Let $\tl_\ell$ be an end of $g$ and $k=k(\ell)$. Then $\Ng_a(\tl_\ell)\le\Ng_a(r
 
 \begin{proof}
 \proves{thm:adapt}
-\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:price, ass:plan, def:prepare, thm:price, thm:dichotomy, lem:prep-service}
+\uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:price, def:plan, ass:plan, def:prepare, thm:price, thm:dichotomy, lem:prep-service}
 \textbf{(i) and (ii).} For $X=1$, both claims are Theorem~\ref{thm:price}(i), which gives $\price_{\nu,a}(\Pi,1)\ge1$. Let $X>1$, and suppose that $\price_{\nu,a}(\Pi,1)<X-\delta$ for some $\delta>0$.
 
 \stp{1}{a stage} Let $\sigma=(\tl_1,\dots,\tl_m)$ begin some grid and let $\hat g$ extend $\sigma$ by $\tl_{\ell+1}:=2\tl_\ell$ for $\ell\ge m$. Then $\hat g\in\GX_1$. So, for every $\ell$ large enough,
@@ -2617,14 +2641,15 @@ For $k\le1$ this is the second inequality of~\eqref{eq:stage2}. For $k=2$ it fol
 This is a contradiction.
 
 \medskip
-\textbf{(iii).} On every grid $g\in\Gr$, let $\pi^g$ be \Prep{} with
+\textbf{(iii).} On every grid $g\in\Gr$, let
 \begin{equation*}
 \ps_\ell:=X_0\log\tl_{\ell+1}\qquad\text{and}\qquad\gam_\ell:=1+\log\tl_{\max(\ell-2,1)} .
 \end{equation*}
+Both sequences are non-decreasing, $\ps_\ell>0$ and $\gam_\ell\ge1$. So $(\ps,\gam)$ is a plan on $g$, whatever the lengths of the batches. Let $\pi^g$ be \Prep{} with this plan. By Lemma~\ref{lem:prep-service} it is batched on $g$, so $\Pi=(\pi^g)_{g\in\Gr}$ is a learner for imposed grids. Assumption~\ref{ass:plan} is used only in Step~5, on the grids of the classes $\GX_{X'}$.
 
 \stp{4}{information} In batch $1$ the arms are pulled in turn. In batch $\ell+1$, with $\ell\ge1$, the learner uses the rewards up to $\tl_\ell$, the nets of ranks at most $\ell+1$, the numbers $\ps_\ell$ and $\ps_{\ell+1}$, and whether $\tl_{\ell-1}$ and $\tl_\ell$ are hurried. All these are functions of $\tl_1,\dots,\tl_{\ell+2}$. So $\Pi\in\Mk{2}$.
 
-\stp{5}{consistency} Let $g\in\GX_{X'}$ with $X'\ge1$. The ratios are bounded, so $\ps_\ell=O(\log\tl_\ell)$ and $\Bl_\ell/\ps_\ell\to\infty$. As $X_0>1$, Assumption~\ref{ass:plan} holds with $k_0=1$. Theorem~\ref{thm:dichotomy}(ii) applies, and its bound is $O(\gam_\ell\log\tl_{\ell+1})=O((\log\tl_\ell)^2)$.
+\stp{5}{consistency} Let $g\in\GX_{X'}$ with $X'\ge1$. The ratios are bounded, so $\ps_\ell=O(\log\tl_\ell)$ and $\Bl_\ell/\ps_\ell\to\infty$. As $X_0>1$, Assumption~\ref{ass:plan} holds with $k_0=1$. The learner of Theorem~\ref{thm:dichotomy}(ii) is \Prep{} with the plan $(\ps,\gam)$, that is $\pi^g$, and its bound is $O(\gam_\ell\log\tl_{\ell+1})=O((\log\tl_\ell)^2)$.
 
 \stp{6}{the factor} Let $X'<X_0$. For $\ell$ large, $\log\tl_{\ell+2}\le X_0\log\tl_{\ell+1}=\ps_\ell$, so only finitely many ends are hurried. The second maximum in Theorem~\ref{thm:dichotomy}(ii) is then bounded, and for every $\nu'\in\cP$ and every sub-optimal arm $c$ of $\nu'$
 \begin{equation*}
@@ -2633,9 +2658,9 @@ This is a contradiction.
 \end{proof}
 
 %======================================================================
-\section{Regret against published algorithms}\label{sec:moreexp}
+\section{Further simulations}\label{sec:moreexp}
 
-This appendix gives the simulation of the regret announced in Section~\ref{sec:examples}.
+This appendix gives the simulation of the regret and the simulation of the two plans, both announced in Section~\ref{sec:examples}.
 
 \paragraph{Regret against published algorithms} Three Bernoulli arms have means $0.7$, $0.5$ and $0.4$.
 The ends are $8,16,\dots,256$, then $6400,12800,\dots$: one batch multiplies the time by $25$ among
@@ -2663,6 +2688,32 @@ these runs make $98.5\%$ of its regret at $6400$. Then it insures itself against
 the time: the median regret comes from one full net after $6400$.
 The figure shows costs at a small horizon; the theorems are asymptotic and say nothing of this
 ranking.
+
+\paragraph{The two plans of Theorem~\ref{thm:dichotomy}} The arms are those of Example~\ref{ex:instance}, with means $0.8$ and $0.4$. The ends are
+\begin{equation*}
+\tl_1:=64,\qquad \tl_{\ell+1}:=\big\lfloor\tl_\ell^{\,\ell/2+1}\big\rfloor ,
+\end{equation*}
+so the ratios tend to infinity and the grid satisfies the hypotheses of Corollary~\ref{cor:infinite}. We run \Prep{} with the speed $\gam_\ell:=1+\log\ell$ for $\ell\ge3$, $\gam_1:=\gam_2:=1$, and three choices of $\ps$:
+\begin{itemize}
+\item \emph{pay now}: $\ps_\ell:=\log\tl_{\ell+2}$;
+\item \emph{always hurried}: $\ps_\ell:=\log\tl_{\ell+1}$;
+\item \emph{hurried at even ranks}: $\ps_\ell:=\log\tl_{\ell+1}$ for $\ell$ even and $\log\tl_{\ell+2}$ for $\ell$ odd, as in Corollary~\ref{cor:infinite}(iii).
+\end{itemize}
+In each batch the counts have a closed form given the statistics at its start, which allows $\tl_8\approx10^{2560}$, with $2000$ runs (seed $20261224$). When an arm has at least $10^{15}$ pulls in a batch, the sum of their rewards is drawn from a normal approximation, and beyond $10^{300}$ pulls it is replaced by its mean.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{notebook/fig3_plans.pdf}
+\caption{Counts of the sub-optimal arm for \texttt{Prepare} with three plans, on a grid whose ratios tend to infinity: ratio to $\log\protect\tl_{\ell+2}/\protect\Ka$ (mean over $2000$ runs; the band of
+$\pm1.96$ standard errors is thinner than the lines). ``Two ends ahead'' and ``one end ahead'' are the counts $\log\protect\tl_{\ell+2}/\protect\Ka$ and $\log\protect\tl_{\ell+1}/\protect\Ka$.}\label{fig:plans}
+\end{figure}
+
+\paragraph{Interpretation of Figure~\ref{fig:plans}} The learner that pays now is within $6\%$ of the benchmark two ends ahead from the fifth end on. The one that always hurries has the net $\lceil\gam_\ell\log\tl_{\ell+1}\rceil$ at $\tl_\ell$. This is $0.81$ times the
+value one end ahead for $\ell=3$ and $1.18$ times for $\ell=8$: the factor $\gam_\ell\Ka$ diverges slowly, as Corollary~\ref{cor:infinite}(i) requires.
+
+The third learner alternates between the two values. At the even ranks from $4$ to $8$ it is at $0.91$, $1.06$ and $1.09$ times the value one end ahead. The price is paid at the odd ranks.
+
+At the first ranks the counts are below the benchmarks. There the largest net, of order $\gam_\ell\ps_\ell$, is smaller than $\ps_\ell/\Ka$, because $\gam_\ell<1/\Ka\approx2.62$ for $\ell\le5$. The theorems are asymptotic and do not exclude it.
 
 %======================================================================
 \section{Sources of the techniques}\label{sec:attribution}
@@ -2717,7 +2768,7 @@ $\TA{3}$, $\TA{2}^X$ & informed learners & Definition~\ref{def:informed}\\
 $\TA{0}^X$, $\TA{0}$, $\st_k$, $\yf_k$ & uninformed learners, thinned grid, factors & Definition~\ref{def:thinned}\\
 $\kb$, $\ze$, $\rb$, $\Cone$, $\Da$, $\ca$, $\Ser$, $\Rem$ & constants of the explicit bound & Definition~\ref{def:const}\\
 $\Ev_e$ & wrong estimate at $\tl_e$ & Lemma~\ref{lem:targets}\\
-$\ps_\ell$, $\gam_\ell$ & planned logarithm and speed of \Prep & Assumption~\ref{ass:plan}\\
+$\ps_\ell$, $\gam_\ell$ & a plan: planned logarithm and speed; hurried ends & Definition~\ref{def:plan}\\
 $\Vm_\ell$, $\Vm^-_\ell$ & nets of \Prep & Definition~\ref{def:prepare}\\
 $\PrepY$ & learner that sees up to the power $Y$ & Definition~\ref{def:horizonlearner}\\
 $\dm_\ell$, $\dm^\circ_\ell$ & played arm, reference & Definition~\ref{def:prepare}\\
