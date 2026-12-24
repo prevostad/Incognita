@@ -435,6 +435,8 @@ public import Incognita.P009.LowerSegment
 public import Incognita.P009.LowerStages
 public import Incognita.P009.LowerThresholds
 public import Incognita.P009.Ma3Decomp
+public import Incognita.P009.Ma3Fall
+public import Incognita.P009.Ma3Minimax
 public import Incognita.P009.Ma3NormalCost
 public import Incognita.P009.Ma3Tail
 public import Incognita.P009.Ma3Upper
@@ -471,6 +473,7 @@ public import Incognita.P009.TwoLevelCrossing
 public import Incognita.P009.Ucb2l
 public import Incognita.P009.UcbAClass
 public import Incognita.P009.UcbC
+public import Incognita.P009.UcbCPrice
 public import Incognita.P009.UcbPFailure
 public import Incognita.P009.UcbPNormal
 public import Incognita.P009.UcbPPrice
