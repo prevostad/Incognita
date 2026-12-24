@@ -9,6 +9,7 @@ public import Incognita.BatchedBandits.Consistency
 public import Incognita.BatchedBandits.Counting
 public import Incognita.BatchedBandits.Deviations
 public import Incognita.BatchedBandits.DualGrid
+public import Incognita.BatchedBandits.EmpiricalArms
 public import Incognita.BatchedBandits.ExampleLearners
 public import Incognita.BatchedBandits.FEML
 public import Incognita.BatchedBandits.Grid
@@ -57,6 +58,8 @@ public import Incognita.BatchedBandits.Sums
 public import Incognita.BatchedBandits.Thinned
 public import Incognita.BatchedBandits.Tilt
 public import Incognita.BatchedBandits.TiltedMeasure
+public import Incognita.BatchedBandits.TwoAhead
+public import Incognita.BatchedBandits.TwoAheadLearners
 public import Incognita.BatchedBandits.TwoBatchesAhead
 public import Incognita.BatchedBandits.UpperBoundAssembly
 public import Incognita.BatchedBandits.WaterLevel
@@ -602,6 +605,7 @@ public import Incognita.P013.TypesDeviation
 public import Incognita.P013.Unrounding
 public import Incognita.P013.WassersteinEmpirical
 public import Incognita.P013.Witnesses
+public import Incognita.P014.Checks
 public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.factorNet"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:thinned"
+meaning = "The nets of the uninformed learner with factors y: U_1 = 1 and U_(k+1) = ceil(lev_(s_k)^2)."
+conventions = "Indices <= 1 give 1."
+source = "[INC-P014, Definition def:thinned]"
+
+[checks]
+witness = ["Incognita.P014.isInput_factorLevel"]
+known_cases = ["Incognita.BatchedBandits.Grid.factorNet_one"]
+exclusion = []
+non_vacuity = []

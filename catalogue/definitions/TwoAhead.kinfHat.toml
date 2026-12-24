@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.TwoAhead.kinfHat"
+module = "Incognita.BatchedBandits.TwoAhead"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:algo"
+meaning = "The estimated divergence of the arm c at the end t l, at the level of the empirical mean of the leader."
+conventions = "empKinf at r = t l; +infinity when the leader's empirical mean is 1."
+source = "[INC-P014, Definition def:algo]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.TwoAhead.kinfHat_pos_of_isRejected"]
+exclusion = []
+non_vacuity = []

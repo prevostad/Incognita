@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.factorThin"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:thinned"
+meaning = "The thinned grid (s_k), completed by s_0 = 0, for the factors y, as a grid."
+conventions = "Takes the proof 0 < K, needed for the ends to increase."
+source = "[INC-P014, Definition def:thinned]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.Grid.isFiner_factorThin"]
+known_cases = ["Incognita.BatchedBandits.Grid.factorThin_eq_self"]
+exclusion = []
+non_vacuity = []

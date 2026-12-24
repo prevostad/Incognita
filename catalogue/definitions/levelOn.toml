@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.levelOn"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:thinned"
+meaning = "The level at the paper's round t of batch k + 1 of a sequence of ends s, for the factors y: max(1, max over 1 <= j <= k of y_j^2 log min(t, s_(j+1))) if k >= 1, and max(1, y_1^2 log s_1) if k = 0."
+conventions = "The factor y_k is a real function of (s_1, ..., s_k) : Fin k -> N, whose argument i is s (i + 1); y_k >= 1 is not required."
+source = "[INC-P014, Definition def:thinned]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.one_le_levelOn", "Incognita.BatchedBandits.levelOn_congr"]
+exclusion = []
+non_vacuity = []

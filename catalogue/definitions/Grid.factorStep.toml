@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.factorStep"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:thinned"
+meaning = "One step of the thinned grid: the first end of g at least s_k + 2 K U_(k+1), U_(k+1) = ceil(lev_(s_k)^2)."
+conventions = "Meant for k >= 1; the round s_k is in batch k of s, so its level is levelOn y s (k - 1) (s k)."
+source = "[INC-P014, Definition def:thinned]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.factorSeq_succ"]
+exclusion = []
+non_vacuity = []

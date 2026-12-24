@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.TwoAhead.IsBelowTarget"
+module = "Incognita.BatchedBandits.TwoAhead"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:algo"
+meaning = "At the round n, in batch l + 1, the arm c is not the leader and its count over the rounds < n is below its target at the paper's round n + 1."
+conventions = "N_c(t - 1) is pullCount' n h c with t = n + 1."
+source = "[INC-P014, Definition def:algo]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

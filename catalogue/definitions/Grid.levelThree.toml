@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.levelThree"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:informed"
+meaning = "The level of TA_3: log t (j + 2) at the paper's rounds t of batch j."
+conventions = "The paper's round t is in batch g.batchOf (t - 1)."
+source = "[INC-P014, Definition def:informed]"
+
+[checks]
+witness = ["Incognita.P014.isInput_levelThree"]
+known_cases = ["Incognita.BatchedBandits.Grid.levelThree_t"]
+exclusion = []
+non_vacuity = []

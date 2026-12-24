@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.ta2"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:informed"
+meaning = "The informed learner TA_2^X: TwoAhead with the level X log t (j + 1) in batch j and the nets Grid.informedNet."
+conventions = "The learner for imposed grids is the family of the ta2 e X g; the paper takes X >= 1."
+source = "[INC-P014, Definition def:informed]"
+
+[checks]
+witness = ["Incognita.P014.isInput_levelTwo"]
+known_cases = []
+exclusion = []
+non_vacuity = []

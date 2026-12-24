@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.informedNet"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:informed"
+meaning = "The nets of the informed learners: U 1 = 1 and U (l + 1) = max(1, min(ceil(h_l^2), floor(B_(l+1) / (2K)))), h_l = lev (t l)."
+conventions = "The floor is the division of natural numbers; indices <= 1 give 1."
+source = "[INC-P014, Definition def:informed]"
+
+[checks]
+witness = ["Incognita.P014.informedNet_spec"]
+known_cases = ["Incognita.BatchedBandits.Grid.informedNet_log"]
+exclusion = []
+non_vacuity = []

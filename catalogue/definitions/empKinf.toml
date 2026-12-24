@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.empKinf"
+module = "Incognita.BatchedBandits.EmpiricalArms"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:algo"
+meaning = "The empirical divergence K_inf(empirical law of the arm c at r, mu), in [0, +infinity], equal to +infinity when mu >= 1."
+conventions = "HY.pseudoKinf 0 below level 1 and +infinity from level 1 on (infimum over the empty set); equal to dInf unitLaws at the empirical law for rewards in [0, 1], a positive count and mu >= 0 (empKinf_eq_dInf); at the cutoff n, equal to P004's imedKinf for rewards at most 1 (empKinf_eq_imedKinf)."
+source = "[INC-P014, Definition def:algo]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.empKinf_eq_dInf", "Incognita.BatchedBandits.empKinf_of_one_le", "Incognita.P014.empKinf_eq_imedKinf"]
+exclusion = []
+non_vacuity = []

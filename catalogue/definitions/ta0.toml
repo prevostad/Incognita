@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.ta0"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:thinned"
+meaning = "The uninformed learner TA_0^X: the factors are all equal to X."
+conventions = "The paper takes X >= 1."
+source = "[INC-P014, Definition def:thinned]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.isBatched_taThinned"]
+known_cases = []
+exclusion = []
+non_vacuity = []

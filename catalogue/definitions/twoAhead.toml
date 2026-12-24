@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.twoAhead"
+module = "Incognita.BatchedBandits.TwoAhead"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:algo"
+meaning = "The learner TwoAhead on the grid g with levels lev and nets U: the deterministic algorithm that pulls TwoAhead.next."
+conventions = "An LML Algorithm Unit alpha R; the order of the arms is an equivalence e between Fin K and the arms (K = number of arms)."
+source = "[INC-P014, Definition def:algo]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.isBatched_twoAhead"]
+known_cases = ["Incognita.BatchedBandits.twoAhead_policy"]
+exclusion = []
+non_vacuity = []

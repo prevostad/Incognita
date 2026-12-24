@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.bestSampled"
+module = "Incognita.BatchedBandits.EmpiricalArms"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:algo"
+meaning = "The arm with the largest empirical mean at the end r among the arms with at least U observations, or among all the arms if there is none; the first one in the order e in case of ties."
+conventions = "Read on a history h of n rounds: counts and means use the rounds < r only (HY.count, HY.pseudoMean 0). Without a well-sampled arm all the arms compete, as in the paper."
+source = "[INC-P014, Definition def:algo]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.bestSampled_spec", "Incognita.BatchedBandits.bestSampled_of_forall_lt", "Incognita.P014.leader_eq_bestSampled"]
+exclusion = []
+non_vacuity = []

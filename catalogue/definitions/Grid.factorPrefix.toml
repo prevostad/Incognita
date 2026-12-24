@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.factorPrefix"
+module = "Incognita.BatchedBandits.TwoAheadLearners"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:thinned"
+meaning = "The first k + 1 ends s_1, ..., s_(k+1) of the thinned grid, 0 elsewhere (auxiliary recursion)."
+conventions = "Only used to define Grid.factorSeq."
+source = "[INC-P014, Definition def:thinned]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.factorPrefix_apply"]
+exclusion = []
+non_vacuity = []
