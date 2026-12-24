@@ -49,8 +49,8 @@
 \newcommand{\Mz}{\sy{s:info}{\mathcal M_0}}
 \newcommand{\HY}{\texttt{HY}}
 % lower bound
-\newcommand{\cA}{\sy{s:costs}{\mathsf A}}
-\newcommand{\cB}{\sy{s:costs}{\mathsf B}}
+\newcommand{\cA}{\sy{s:costs}{\Phi_1}}
+\newcommand{\cB}{\sy{s:costs}{\Phi_2}}
 \newcommand{\Vl}{\sy{s:costs}{V}}
 \newcommand{\QQ}{\sy{s:tilt}{\mathbb Q}}
 \newcommand{\CJ}{\sy{s:CJ}{C_J}}
@@ -65,7 +65,7 @@
 \newcommand{\Ii}{\sy{s:evid}{I}}
 \newcommand{\net}{\sy{s:net}{\operatorname{net}}}
 \newcommand{\Sep}{\sy{s:evid}{S}}
-\newcommand{\Bud}{\sy{s:plan}{\Lambda}}
+\newcommand{\Bud}{\sy{s:plan}{\mathcal B}}
 \newcommand{\plan}{\sy{s:plan}{\operatorname{plan}}}
 \newcommand{\Tg}{\sy{s:target}{T}}
 \newcommand{\neta}[1]{\sy{s:pairs}{\operatorname{net}^{\beta}_{#1}}}
@@ -80,11 +80,11 @@
 \newcommand{\Rc}{\sy{s:kappa}{R}}
 \newcommand{\Fz}{\sy{s:F}{F}}
 \newcommand{\zs}{\sy{s:F}{z^\star}}
-\newcommand{\zl}{\sy{s:F}{z}}
+\newcommand{\zl}{\sy{s:zl}{z}}
 % vocabulary
 \newcommand{\term}[2]{\hyperlink{#1}{#2}}
 \newcommand{\unif}[1]{\hyperlink{t:unif}{$#1$-uniform}}
-\newcommand{\why}[1]{\text{\small\color{black!70}(#1)}}
+\newcommand{\why}[1]{\text{\small\color{black!70}[#1]}}
 \newcommand{\stp}[2]{\par\medskip\noindent\textbf{Step #1 (#2).}\ }
 
 \title{Asymptotic optimality excludes gap-uniform bounds\\ in batched bandits with imposed feedback times}
@@ -172,8 +172,8 @@ grid, has both the constant $x^2$ and a finite-time bound polynomial in $1/\Dg_a
 in the round. In particular the large remainder of \HY{} is not an artefact of its analysis
 (Corollary~\ref{cor:hy}).
 \item \emph{The price of the constant $x^2$} (Theorem~\ref{thm:price}): a consistent learner with the constant
-$x^2$ at one Gaussian instance has, at every late batch end, a nearby instance of gap $s$ where a sub-optimal count
-exceeds $s^{-2\beta}$ by a power of the round, for every $\beta$.
+$x^2$ at one Gaussian instance has, at every late batch end, a nearby instance of gap $\sigma$ where a sub-optimal count
+exceeds $\sigma^{-2\beta}$ by a power of the round, for every $\beta$.
 \item \emph{A matching learner} (Theorem~\ref{thm:upper}): \NAP, explicit and deterministic, with a
 finite-time bound valid on all instances and the exact limit of its normalised counts.
 \item \emph{No first-order price for the minimax exponent} (Corollary~\ref{cor:minimax}): up to an arbitrary margin, the
@@ -182,8 +182,8 @@ on the gap, not that of a good worst case.
 \item \emph{Beyond polynomials} (Theorem~\ref{thm:boundary}): when the grid is known, the constant $x^2$ is attained by a learner
 whose finite-time bound has, instead of a polynomial, any given superpolynomial function of $1/\Dg_a$. This learner also has the
 best worst-case exponent.
-\item \emph{Numerical experiments} (Section~\ref{sec:examples}), against batched Thompson sampling
-and UCB.
+\item \emph{Numerical experiments} (Section~\ref{sec:examples}), against batched Thompson sampling,
+UCB and \texttt{BaSE}.
 \end{itemize}
 
 \paragraph{Outline} Section~\ref{sec:related} discusses related work. Section~\ref{sec:setting}
@@ -204,15 +204,34 @@ with sequential and with batched feedback.
 \paragraph{Sequential feedback: both properties at once} The first-order lower bound is due to
 \citet{LR85} and, for general models, to \citet[Proposition~1]{BK96}. Several algorithms attain it with
 finite-time bounds: \citet[Theorem~8.1]{LS} for a version of UCB with $1$-sub-Gaussian rewards, and
-\citet[Theorems~1 and~2]{MG17} for \texttt{kl-UCB++}, which is at the same time asymptotically
-optimal and minimax optimal up to a constant. For two arms, the bound of \citet[Theorem~8.1]{LS} makes
-the learner \unif{1} with the sequential constant.
+\citet[Theorems~1 and~2]{MG17} for \texttt{kl-UCB++}, which knows the horizon and is at the same time
+asymptotically optimal and minimax optimal up to a constant. For two arms, the bound of
+\citet[Theorem~8.1]{LS} makes the learner \unif{1} with the sequential constant.
+
+The constant itself can be uniform over the gap. For one-parameter exponential families and a known horizon $T$,
+\citet[Theorem~2]{Lai87} gives a rule for which the expected count of every sub-optimal arm $c$ is equivalent to
+\begin{equation*}
+\frac{\log(T\Dg_c^2)}{\kl(\mean_c,\ms)}
+\end{equation*}
+uniformly over the instances whose gaps are at least $\alpha_T$, where $\alpha_T\to0$ and $\sqrt T\,\alpha_T\to\infty$ (and
+at most a slowly growing bound). This is the sharpest contrast with the imposed batches studied here.
+
+\paragraph{The finite-time price of instance optimality} In sequential interactive decision making,
+\citet[Theorems~1.1 and~1.3]{WF23} relate the lower-order terms of instance-optimal algorithms to the cost of learning the
+optimal allocation. There the feedback comes after every round and the price is in the lower-order terms. Here the price comes from the
+feedback times, and it multiplies the first-order constant.
 
 \paragraph{Batches chosen by the learner} \citet{PRCS16} and \citet{GHRZ19} study the regret with few
 batches whose ends the learner chooses, knowing the horizon; their bounds are orders of magnitude.
 \citet[Theorems~5.2, 5.4 and~5.7]{RJX24} treat linear bandits with a known horizon and batches chosen
 adaptively, and obtain an algorithm that is asymptotically optimal and minimax optimal up to
 logarithmic factors. Hence our impossibility comes from the imposed ends, not from the batches alone.
+
+For unstructured bandits with two arms and a known horizon, \citet[Theorem~6.3]{JXXG21} attain the sequential constant
+with a number of batches that is bounded in expectation, again with batches chosen by the learner (Theorem~6.1 is the case of a known
+gap). Their sequential algorithm is at the same time asymptotically and minimax optimal \citep[Theorem~3.3]{JXXG21}. Whether
+a batched version can be both is, in their words, ``an interesting open question'' \citep[Section~6.2]{JXXG21}. We answer
+the analogous question for imposed batches; our proof says nothing on batches that the learner chooses.
 For anytime algorithms on a static grid, \citet[Theorem~4]{JTXHXG21} show that the sequential constant
 is not attained with a number of batches of order $\log\log T$.
 
@@ -221,6 +240,16 @@ first-order behaviour when the batches grow slowly, a case where the ratio of th
 $1$. \citet[Theorems~1--4]{QW26} give orders of magnitude for batch ends chosen by an adversary.
 \citet[Theorems~4.1 and~6.1]{INC-P000} gives the optimal constant $x^2$ among all consistent learners,
 for rewards in $[0,1]$.
+
+\paragraph{Multi-stage tests} The counts of an arm at successive batch ends are similar to the sample sizes of a multi-stage
+test. \citet[Theorem~3 and its proof]{L83} shows that, under a law intermediate between the two hypotheses, an
+asymptotically optimal test must already have its full sample size before its last stage.
+\citet[Theorem~4.1]{INC-P000} carries this mechanism to bandits: the rewards of one batch are tilted towards the largest mean, and
+consistency at two neighbouring instances forces the factor $x^2$.
+
+In both works the hypotheses are fixed in advance. What is new here, as far as we know, is the path over three
+batches and the choice of the gap of the two final instances after the cost of the path, so that this gap tends to $0$ with
+$\ell$.
 
 \begin{table}[t]
 \centering\small
@@ -235,9 +264,13 @@ Result & Factor & Bound polynomial in $1/$gap \\
 \midrule
 \citet[Theorem~8.1]{LS}, sequential & $1$, attained & yes \\
 \addlinespace
-\citet[Theorems~1--2]{MG17}, sequential & $1$, attained & yes, and minimax rate \\
+\citet[Theorems~1--2]{MG17}, sequential, known horizon & $1$, attained & yes, and minimax rate \\
+\addlinespace
+\citet[Theorem~2]{Lai87}, sequential, known horizon & $1$, attained & constant uniform over gaps much larger than $T^{-1/2}$ \\
 \addlinespace
 \citet[Theorems~5.2 and~5.7]{RJX24}, known horizon, chosen batches & $1$, attained & yes, up to logarithms \\
+\addlinespace
+\citet[Theorem~6.3]{JXXG21}, two arms, known horizon, chosen batches & $1$, attained & left open with batches \\
 \addlinespace
 \citet[Theorem~4]{JTXHXG21}, static grid, anytime & above $1$, not quantified & not considered \\
 \addlinespace
@@ -262,8 +295,8 @@ Corollary~\ref{cor:hy} shows that this dependence is not polynomial.
 \paragraph{Gap with the literature} We did not find in the literature a trade-off between the
 first-order constant and a finite-time bound for batched bandits. The sequential results above say
 that there is none with immediate feedback, and \citet{RJX24} that there is none, up to logarithms,
-when the learner knows the horizon and chooses the batches. We show that there is one when the ends
-are imposed, and we compute it for Gaussian rewards.
+in linear bandits when the learner knows the horizon and chooses the batches; \citet{JXXG21} leave this case open for
+unstructured bandits. We show that there is a trade-off when the ends are imposed, and we compute it for Gaussian rewards.
 
 %======================================================================
 \section{Problem formulation}\label{sec:setting}
@@ -274,12 +307,12 @@ the definitions of \citet[Section~3]{INC-P006}, and defines uniformity over the 
 \subsection{Classical setting}
 
 \begin{definition}[reward laws]\label{def:family}
-\dt{s:family}Let $\lambda$ be a measure on $\R$ and $\Theta$ an open interval such that
+\dt{s:family}Let $\nu_\circ$ be a measure on $\R$ and $\Theta$ an open interval such that
 \begin{equation*}
-\psi(\theta):=\log\int e^{\theta y}\,\lambda(dy)
+\psi(\theta):=\log\int e^{\theta y}\,\nu_\circ(dy)
 \end{equation*}
 is finite with $\psi''(\theta)>0$ for every $\theta\in\Theta$. The law with density
-$y\mapsto e^{\theta y-\psi(\theta)}$ with respect to $\lambda$ has mean $\psi'(\theta)$, which is
+$y\mapsto e^{\theta y-\psi(\theta)}$ with respect to $\nu_\circ$ has mean $\psi'(\theta)$, which is
 increasing in $\theta$. We write $\nuf_m$ for the law of the family with mean $m\in\psi'(\Theta)$, and
 \begin{equation*}
 \kl(m,m'):=\KL(\nuf_m,\nuf_{m'}).
@@ -288,7 +321,10 @@ We fix a compact interval $\J\subset\psi'(\Theta)$ with non-empty interior. The 
 $\nuf_m=\mathcal N(m,1)$ and $\J=[0,1]$, where $\kl(m,m')=(m-m')^2/2$.
 \end{definition}
 
-Bernoulli laws with means in $\J=[1/4,3/4]$ are another example.
+\paragraph{Change of reward class} \citet{INC-P000} and \citet{INC-P006} consider all the laws on $[0,1]$. We depart from this
+convention because the divergence of a one-parameter family is explicit, and quadratic in the Gaussian case, which makes the
+optimisation over the paths of Section~\ref{sec:lower} explicit. Bernoulli laws, for example with means in $\J=[1/4,3/4]$, belong
+to both classes.
 
 \begin{definition}[instances]\label{def:instance}
 \uses{def:family}
@@ -440,7 +476,7 @@ and, for $\ell\ge1$,
 \end{equation*}
 \end{definition}
 
-The numbers $\cA(\xi)$ and $\cB(\rho,\xi)$ are positive. They are the prices, per pull of $a$, of a
+The costs $\cA(\xi)$ and $\cB(\rho,\xi)$ are positive. They are the prices, per pull of $a$, of a
 path on which $a$ behaves as usual up to $\tl_\ell$ and has mean $\rho$ in batch $\ell+1$
 (Section~\ref{sec:overview}).
 
@@ -512,7 +548,7 @@ question allows a constant polynomial in $1/\kl(\mean_a,\ms)$, $1/(1-\ms)$ and $
 $C\,\Dg_a^{-2q}$ for some $C$ and $q$.
 
 \begin{corollary}[the remainder of \texttt{HY}]\label{cor:hy}
-\uses{def:family, def:instance, def:learner, def:grid}
+\uses{def:family, def:instance, def:learner, def:grid, def:infomodel}
 Let the rewards be Bernoulli and $\J=[1/4,3/4]$. Let $x\in(1,\infty)$, a grid of $\Gx_x$, and $q$ and
 $\varphi$ as in Corollary~\ref{cor:incompatible}. On this grid \HY, with its default parameters,
 satisfies
@@ -536,17 +572,17 @@ and one sub-optimal arm $a$,
 \limsup_{\ell\to\infty}\frac{\E_\mean[\Ng_a(\tl_\ell)]}{\log\tl_\ell}\ \le\ \frac{2x^2}{\Dg_a^2} .
 \end{equation*}
 Then, for every $\beta>0$ and $\eta>0$, there is $\ell_0$ such that for every $\ell\ge\ell_0$ there is
-$s\in(0,1-\ms]$, $s\leq \ms$, with
+$\sigma\in(0,1-\ms]$, $\sigma\leq \ms$, with
 \begin{equation*}
-\max\Big(\E_{\mre{\ms-s}}[\Ng_a(\tl_\ell)],\ \sum_{c\ne a}\E_{\mre{\ms+s}}[\Ng_c(\tl_\ell)]\Big)\ \ge\
-s^{-2\beta}\;\tl_\ell^{\,\frac{x-1}{x+\beta}-\eta} .
+\max\Big(\E_{\mre{\ms-\sigma}}[\Ng_a(\tl_\ell)],\ \sum_{c\ne a}\E_{\mre{\ms+\sigma}}[\Ng_c(\tl_\ell)]\Big)\ \ge\
+\sigma^{-2\beta}\;\tl_\ell^{\,\frac{x-1}{x+\beta}-\eta} .
 \end{equation*}
 \end{theorem}
 \noindent(see proof in Subsection~\ref{sec:pf-thm:price}.)
 
-In the instance $\mre{\ms-s}$ the arm $a$ has gap $s$. In $\mre{\ms+s}$ it is the only optimal arm and
-all other gaps are at least $s$. So one of these two instances has a sub-optimal count larger than
-$s^{-2\beta}$ by a power of the round. The learner of the theorem has the constant $x^2$ at the single
+In the instance $\mre{\ms-\sigma}$ the arm $a$ has gap $\sigma$. In $\mre{\ms+\sigma}$ it is the only optimal arm and
+all other gaps are at least $\sigma$. So one of these two instances has a sub-optimal count larger than
+$\sigma^{-2\beta}$ by a power of the round. The learner of the theorem has the constant $x^2$ at the single
 instance $\mean$. Elsewhere it is only assumed to be consistent.
 
 %======================================================================
@@ -599,12 +635,23 @@ leader are
 \Ii_\ell(a)&:=\Wd_\ell+\max_{c\in\Arms}\ \frac12\,\Hh_\ell(a,c)\,\big(\muh_c(\tl_\ell)-\muh_a(\tl_\ell)\big)_+^2,\\
 \Sep_\ell(a)&:=\frac12\,\Hh_\ell(a,\ld_\ell)\,\big(\muh_{\ld_\ell}(\tl_\ell)-\muh_a(\tl_\ell)\big)^2 .
 \end{align*}
+The separation, and each term of the maximum, is the Gaussian generalised likelihood ratio statistic for comparing two arms
+\citep[Section~3.2, (7)]{GK16}. The dispersion $\Wd_\ell$ is added to it.
 
 \paragraph{Net}\dt{s:net}A net pulls a power of the round when there is little evidence against an arm. For a
 \emph{degree} $r>0$, a \emph{level} $\lambda>0$ and a round $s\ge2$,
 \begin{equation*}
 \net_\ell(a,s;r,\lambda):=\exp\Big(\tfrac1r\big(\lambda\log s-\Ii_\ell(a)\big)_+\Big).
 \end{equation*}
+The net is a known exploration rule in another form. Since $\Ng_a(t)\ge1$ after the first batch, the count of $a$ is below its net
+if and only if
+\begin{equation*}
+r\log\Ng_a(t)+\Ii_\ell(a)\ <\ \lambda\log s .
+\end{equation*}
+For $r=\lambda=1$, with $\Ng_a(t)$ times an empirical divergence as evidence, this is, up to the case of equality, the rule of
+\texttt{DMED}, whose left-hand side is the index of \texttt{IMED} \citep[(3) and Algorithm~1]{HT15}. \HY{} already uses this index with
+statistics frozen at $\tl_\ell$ and a weight on the logarithm \citep[Definition~5.1]{INC-P000}. The new points are that the weight $r$ is
+the degree of uniformity to be reached, and that the evidence contains the dispersion.
 
 \paragraph{Plan}\dt{s:plan}A plan gives the first-order cost. With the budget
 \begin{equation*}
@@ -622,16 +669,12 @@ When $0<\Bud_\ell(s;r,\lambda)<(1+r)\Sep_\ell(a)$, the first term is the solutio
 which for $r=\beta$ is \eqref{eq:harmonic} with estimated quantities.
 
 \paragraph{Two pairs and the target}\dt{s:pairs}The learner uses a net and a plan of degree $\beta$, for the uniformity
-over the gap, and a net and a plan of degree $\frac12$, for the worst-case regret:
-\begin{align*}
-\neta{\ell}(a,s)&:=\net_\ell\big(a,s;\ \beta,\ (1+\tfrac\omega4)\,\xg_\ell\big),&
-\plana{\ell}(a,s)&:=\plan_\ell\big(a,s;\ \beta,\ (1+\omega)\,\xg_\ell\big),\\
-\netb{\ell}(a,s)&:=\net_\ell\big(a,s;\ \tfrac12,\ \tfrac12-\tfrac\omega8\big),&
-\planb{\ell}(a,s)&:=\plan_\ell\big(a,s;\ \tfrac12,\ \tfrac12\big).
-\end{align*}
-\dt{s:target}The target is the largest of the four:
+over the gap, and a net and a plan of degree $\frac12$, for the worst-case regret. \dt{s:target}The target is the largest of the four:
 \begin{equation*}
-\Tg_\ell(a,s):=\max\big(\neta{\ell}(a,s),\ \plana{\ell}(a,s),\ \netb{\ell}(a,s),\ \planb{\ell}(a,s)\big).
+\Tg_\ell(a,s):=\max\left\{\begin{array}{ll}
+\net_\ell\big(a,s;\ \beta,\ (1+\frac\omega4)\,\xg_\ell\big),&\plan_\ell\big(a,s;\ \beta,\ (1+\omega)\,\xg_\ell\big),\\[4pt]
+\net_\ell\big(a,s;\ \frac12,\ \frac12-\frac\omega8\big),&\plan_\ell\big(a,s;\ \frac12,\ \frac12\big)
+\end{array}\right\}.
 \end{equation*}
 
 \begin{definition}[\texttt{NAP}]\label{def:nap}
@@ -764,39 +807,42 @@ This section explains the lower bound, then the learner, and ends with a map of 
 
 \subsection{The lower bound: three batches and three means}
 
-Fix $\ell$ and consider the decisions made at $\tl_{\ell+1}$ and at $\tl_{\ell+2}$. The learner has
-pulled $a$ about $n'$ times at $\tl_\ell$ and $n$ times at $\tl_{\ell+1}$; both numbers are decided
-before the rewards of batch $\ell+1$ are seen. Consider the following path. The arm $a$ behaves as
-usual (mean $\mean_a$) up to $\tl_\ell$, then its rewards in batch $\ell+1$ look like mean $\rho$. At
-$\tl_{\ell+1}$ the learner decides the number of pulls of $a$ in batch $\ell+2$, say $M$.
-\begin{enumerate}[leftmargin=*]
-\item \emph{$M$ cannot be large.} If the mean of $a$ is $\xi<\ms$, the path has probability about
-$e^{-c}$, with
-\begin{equation*}
-c:=n'\,\kl(\mean_a,\xi)+(n-n')\,\kl(\rho,\xi).
-\end{equation*}
-A \term{t:cons}{consistent} learner pulls $a$ at most $\tl_{\ell+2}^{\,o(1)}$ times in expectation
-under $\xi$, so $M\lesssim e^{c}$ on the path.
-\item \emph{Then a small gap is invisible.} Let $s$ be slightly smaller than $e^{-c/2}$. The pulls of
-batch $\ell+2$ do not separate the means $\ms-s$ and $\ms+s$. At $\tl_{\ell+2}$ the learner gives batch
-$\ell+3$, of size about $\tl_{\ell+3}$, mostly to $a$ or mostly to the other arms, and it is wrong in one
-of the two cases.
-\item \emph{The path must be expensive.} Under both means the path has probability about $e^{-c'}$, with
-\begin{equation*}
-c':=n'\,\kl(\mean_a,\ms)+(n-n')\,\kl(\rho,\ms).
-\end{equation*}
-So one of the two instances, of gap $s$, has a wrong count of at least $e^{-c'}\tl_{\ell+3}$. If the
-learner is \unif{\beta}, this is at most $s^{-2\beta}\tl_{\ell+3}^{\,o(1)}\approx
-e^{\beta c}\,\tl_{\ell+3}^{\,o(1)}$.
-\end{enumerate}
-Hence $c'+\beta c\ge(1-o(1))\log\tl_{\ell+3}$, which is Theorem~\ref{thm:lower}(i). The best path is
-found by minimising over $\rho$ and $\xi$.
+Fix $\ell$. We follow the decisions made at $\tl_{\ell+1}$ and at $\tl_{\ell+2}$. Let $n'$ and $n$ be the numbers of pulls of $a$ at
+$\tl_\ell$ and at $\tl_{\ell+1}$. Both are decided before the rewards of batch $\ell+1$ are seen.
 
-\paragraph{Where the difficulty lies} The scale $s$ of the difficult gap depends on the learner's
+\paragraph{The path} The arm $a$ behaves as usual (mean $\mean_a$) up to $\tl_\ell$, then its rewards in batch $\ell+1$ look like
+mean $\rho$. At $\tl_{\ell+1}$ the learner decides the number $M$ of pulls of $a$ in batch $\ell+2$. If the mean of $a$ is
+$m$, this path has probability about $e^{-\Gamma(m)}$, with
+\begin{equation*}
+\Gamma(m):=n'\,\kl(\mean_a,m)+(n-n')\,\kl(\rho,m).
+\end{equation*}
+
+\paragraph{Step 1: $M$ cannot be large} Suppose that the mean of $a$ is $\xi<\ms$. A \term{t:cons}{consistent} learner pulls $a$ at most
+$\tl_{\ell+2}^{\,o(1)}$ times in expectation. Hence, on the path,
+\begin{equation*}
+M\ \lesssim\ e^{\Gamma(\xi)} .
+\end{equation*}
+
+\paragraph{Step 2: a small gap is invisible} Let $\sigma$ be slightly smaller than $e^{-\Gamma(\xi)/2}$. The pulls of batch $\ell+2$ do not
+separate the means $\ms-\sigma$ and $\ms+\sigma$. At $\tl_{\ell+2}$ the learner gives batch $\ell+3$, of size about
+$\tl_{\ell+3}$, mostly to $a$ or mostly to the other arms. It is wrong in one of the two cases.
+
+\paragraph{Step 3: the path must be expensive} Under both means the path has probability about $e^{-\Gamma(\ms)}$. So one of the
+two instances, of gap $\sigma$, has a wrong count of at least $e^{-\Gamma(\ms)}\,\tl_{\ell+3}$. If the learner is \unif{\beta}, then
+\begin{equation*}
+e^{-\Gamma(\ms)}\,\tl_{\ell+3}\ \lesssim\ \sigma^{-2\beta}\,\tl_{\ell+3}^{\,o(1)}\ \approx\ e^{\beta\,\Gamma(\xi)}\,\tl_{\ell+3}^{\,o(1)} .
+\end{equation*}
+
+\paragraph{Conclusion} Taking logarithms,
+\begin{equation*}
+\Gamma(\ms)+\beta\,\Gamma(\xi)\ \ge\ (1-o(1))\log\tl_{\ell+3},
+\end{equation*}
+which is Theorem~\ref{thm:lower}(i). The best path is found by minimising over $\rho$ and $\xi$.
+
+\paragraph{Where the difficulty lies} The scale $\sigma$ of the difficult gap depends on the learner's
 decision $M$, which depends on the path. A bound for each fixed gap only sees $\xi$ and gives
-$x^2$. The proof discretises the cost $c$ into finitely many values and chooses $s$ after the most
+$x^2$. The proof discretises the cost $\Gamma(\xi)$ into finitely many values and chooses $\sigma$ after the most
 likely one (Lemma~\ref{lem:middle} and Proposition~\ref{prop:key}).
-
 \subsection{The learner: evidence that survives the change of measure}
 
 \paragraph{The net} The proof measures the noise by one variable $\Zn_\ell$, the sum over arms and
@@ -844,8 +890,8 @@ Appendix~\ref{sec:pf-upper} proves Theorems~\ref{thm:upper} and~\ref{thm:boundar
 %======================================================================
 \section{Numerical experiments}\label{sec:examples}
 
-This section illustrates the trade-off and the behaviour of \NAP{} at finite horizon, against two
-batched versions of published algorithms.
+This section illustrates the trade-off and the behaviour of \NAP{} at finite horizon, against three
+published algorithms run on the imposed batches.
 
 \paragraph{Setup} There are two Gaussian arms of variance $1$ with means $(1+\Dg)/2$ and $(1-\Dg)/2$. The
 grid is $\tl_1=10$ and $\tl_{\ell+1}=\lceil\tl_\ell^{\,1.4}\rceil$, whose ends are $10$, $26$, $96$, $596$,
@@ -853,14 +899,22 @@ $7680$ and $275110$; it belongs to $\Gx_{1.4}$. We compare:
 \begin{itemize}[leftmargin=*]
 \item \NAP$(\beta,\omega)$ exactly as in Algorithm~\ref{alg:nap}, with $\omega=0.1$ and $\beta=1.6$ or
 $\beta=2.8$; both satisfy $(1+\omega)x\le\beta$;
-\item Thompson sampling with a flat Gaussian prior, whose posterior is updated at the batch ends, as in
-the batched setting of \citet{KO21b};
+\item batched Thompson sampling \citep[Algorithm~1]{KO21b}, with its standard normal prior on each mean and a posterior updated at
+the batch ends;
 \item the asymptotically optimal UCB of \citet[Algorithm~6]{LS}, whose means are updated at the batch
-ends and whose counts and time are updated at each round.
+ends and whose counts and time are updated at each round;
+\item \texttt{BaSE} \citep[Algorithm~1]{GHRZ19} on the imposed grid, with the parameter $\gamma=1$ of their experiments. It eliminates
+arms at the batch ends, knows the last end, and pulls one arm in the last batch.
 \end{itemize}
+\HY{} is the only learner known to us with the constant $x^2$ on these grids. It is not in the comparison because its index is defined for
+rewards in $[0,1]$, and the rewards are Gaussian here.
+
 For these two values of $\beta$, on these grids, the pair of degree $\frac12$ never raised a target in our runs; it matters
-for larger $\beta$. Each point is a mean over $40\,000$ runs ($1000$ for UCB, which is simulated round by round), with a
-$95\%$ confidence band and fixed seeds. The whole campaign takes less than a minute.
+for larger $\beta$. Each point is a mean over $40\,000$ runs, with a $95\%$ confidence band and fixed seeds.
+
+\paragraph{Reproduction} The scripts are in the directory \texttt{notebook} next to the source of this paper:
+\texttt{python3 notebook/experiments.py} runs the whole campaign in about two minutes, and \texttt{python3 notebook/figures.py} then draws
+both figures.
 
 \begin{figure}[t]
 \centering
@@ -870,10 +924,15 @@ gap (right). Means over the runs, with $95\%$ confidence bands.}\label{fig:count
 \end{figure}
 
 \paragraph{Interpretation of Figure~\ref{fig:counts}} At these horizons \NAP{} has a larger regret than
-UCB, and for most gaps than Thompson sampling: its guarantees are asymptotic or up to unspecified
-constants, and the net keeps it exploring. For small gaps it behaves as if the arms were equal up to
-the last batch. The curves of the two values of $\beta$ cross: the larger $\beta$, with the smaller
-constant, has the smaller regret for small and large gaps, and not for the gaps in between. These
+UCB, and than Thompson sampling except at the largest gaps, where the difference is within the bands for $\beta=2.8$. Its guarantees
+are asymptotic or up to unspecified constants, and the net keeps it exploring. For small gaps it behaves as if the arms were equal up to
+the last batch.
+
+\texttt{BaSE}, which knows the last end, has the smallest regret at the two smallest gaps. At the other gaps its regret is above that of UCB, and of
+the order of that of \NAP{} for gaps between $0.2$ and $0.5$.
+
+The curves of the two values of $\beta$ cross: the larger $\beta$, with the smaller
+constant, has the smaller regret for small gaps and for the gap $1$, and not for the gap $0.3$. These
 simulations do not measure the constants of the theorems.
 
 \begin{figure}[t]
@@ -1051,10 +1110,10 @@ Let $r,m$ be two sequences in $\J$, $0\le u<v$ integers, and
 \begin{equation*}
 \mathbb P_r\big(|\Lambda-\Gamma|\ge y,\ \Ng_a(v)-\Ng_a(u)\le n\big)\ \le\ \frac{\CJ\,n\,\max_{u<s\le v}(r_s-m_s)^2}{y^2} .
 \end{equation*}
-\item Let $u=0$, let $v=\tl_j$ be a batch end and let $B$ be an event determined by the rewards up to
-$\tl_j$ and the actions up to $\tl_{j+1}$. For every $\lambda\in\R$,
+\item Let $u=0$, let $v=\tl_j$ be a batch end and let $\mathcal E$ be an event determined by the rewards up to
+$\tl_j$ and the actions up to $\tl_{j+1}$. For every $y\in\R$,
 \begin{equation*}
-\mathbb P_r(B,\ \Lambda\le\lambda)\ \le\ e^{\lambda}\,\mathbb P_m(B).
+\mathbb P_r(\mathcal E,\ \Lambda\le y)\ \le\ e^{y}\,\mathbb P_m(\mathcal E).
 \end{equation*}
 \end{enumerate}
 \end{lemma}
@@ -1069,7 +1128,7 @@ $\Ng_a(v)-\Ng_a(u)\le n$ the sum equals $\Lambda-\Gamma$, and Chebyshev's inequa
 (ii) On the rewards up to $\tl_j$ and the actions up to $\tl_{j+1}$, the density of $\mathbb P_r$ with
 respect to $\mathbb P_m$ is $e^{\Lambda}$: the kernels of the learner are the same, and those of batch
 $j+1$ ignore the rewards of this batch. Hence
-$\mathbb P_r(B,\Lambda\le\lambda)=\mathbb E_m[e^\Lambda\1(B,\Lambda\le\lambda)]\le e^\lambda\mathbb P_m(B)$.
+$\mathbb P_r(\mathcal E,\Lambda\le y)=\mathbb E_m[e^\Lambda\1(\mathcal E,\Lambda\le y)]\le e^y\,\mathbb P_m(\mathcal E)$.
 \end{proof}
 
 \begin{lemma}[the Gaussian minimum]\label{lem:gaussmin}
@@ -1105,38 +1164,54 @@ $0<\cB(\rho,\xi)=\frac{\beta}{2(1+\beta)}(\Dg_a-\xi)^2<\Dg_a^2/2$.
 
 \subsection{The key proposition}\label{sec:pf-key}
 
-\paragraph{Setting of this subsection} Fix $x\in(1,\infty)$, a grid of $\Gx_x$, a \term{t:cons}{consistent}
-batched learner, $\mean\in\J^{\Arms}$ with $\ms<\max\J$, a sub-optimal arm $a$, $\beta>0$,
-$\rho\in[\mean_a,\ms]$ and $\xi\in[\mean_a,\ms)$. We write $\Vl_\ell$, $\cA$ and $\cB$ for
-$\Vl_\ell(\rho,\xi)$, $\cA(\xi)$ and $\cB(\rho,\xi)$. \dt{s:tilt}For $\ell\ge1$, $\QQ_\ell$ is the law of the
-interaction in which the mean of $a$ is
+\begin{assumption}[setting of the key proposition]\label{ass:key}
+\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform}
+The following objects are fixed:
+\begin{itemize}[leftmargin=*]
+\item a number $x\in(1,\infty)$, a grid of $\Gx_x$ and a \term{t:cons}{consistent} batched learner, which may know the grid;
+\item an instance $\mean\in\J^{\Arms}$ with $\ms<\max\J$, and a sub-optimal arm $a$;
+\item a degree $\beta>0$;
+\item two means $\rho\in[\mean_a,\ms]$ and $\xi\in[\mean_a,\ms)$.
+\end{itemize}
+\end{assumption}
+
+Under this assumption we write $\Vl_\ell$, $\cA$ and $\cB$ for $\Vl_\ell(\rho,\xi)$, $\cA(\xi)$ and $\cB(\rho,\xi)$.
+
+\begin{definition}[law with a tilted batch]\label{def:tilt}
+\uses{ass:key, def:instance, def:learner, def:grid}
+\dt{s:tilt}Under Assumption~\ref{ass:key}, for $\ell\ge1$, $\QQ_\ell$ is the law of the interaction in which every arm $c\ne a$ has mean
+$\mean_c$, and the mean of $a$ is
 \begin{equation*}
-\mean_a\ \text{in batches }1,\dots,\ell,\qquad \rho\ \text{in batch }\ell+1,\qquad
-\ms\ \text{in the batches after }\ell+1 .
+\begin{cases}
+\mean_a&\text{in batches }1,\dots,\ell,\\
+\rho&\text{in batch }\ell+1,\\
+\ms&\text{in the batches after }\ell+1 .
+\end{cases}
 \end{equation*}
+\end{definition}
 
 \begin{lemma}[few pulls in the middle batch]\label{lem:middle}
-\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:costs}
-In the setting above, let $p,\eta\in(0,1)$. There are $p_1>0$ and $\ell_0$ such that the following holds
+\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:costs, ass:key, def:tilt}
+Under Assumption~\ref{ass:key}, let $p,\eta\in(0,1)$. There are $p_1>0$ and $\ell_0$ such that the following holds
 for every $\varepsilon\in(0,1)$ and every $\ell\ge\ell_0$ with
 \begin{equation*}
 \PP_\mean\big(\Vl_\ell\le(1-\varepsilon)\log\tl_{\ell+3}\big)\ge p .
 \end{equation*}
-There are $c\in[0,1/\beta]$ and an event $B$, determined by the rewards up to $\tl_{\ell+1}$ and the actions
-up to $\tl_{\ell+2}$, with $\QQ_\ell(B)\ge p_1$ and, on $B$,
+There are $\zeta\in[0,1/\beta]$ and an event $\mathcal E$, determined by the rewards up to $\tl_{\ell+1}$ and the actions
+up to $\tl_{\ell+2}$, with $\QQ_\ell(\mathcal E)\ge p_1$ and, on $\mathcal E$,
 \begin{align}
 \Ng_a(\tl_{\ell+1})&\le\frac{\log\tl_{\ell+3}}{\min(\cA,\cB)},\label{eq:mid-a}\\
 \Ng_a(\tl_\ell)\,\kl(\mean_a,\ms)+\big(\Ng_a(\tl_{\ell+1})-\Ng_a(\tl_\ell)\big)\kl(\rho,\ms)
-&\le(1-\varepsilon-\beta c)\log\tl_{\ell+3},\label{eq:mid-b}\\
-\Ng_a(\tl_{\ell+2})-\Ng_a(\tl_{\ell+1})&\le\tl_{\ell+3}^{\,c+4\eta}.\label{eq:mid-c}
+&\le(1-\varepsilon-\beta\zeta)\log\tl_{\ell+3},\label{eq:mid-b}\\
+\Ng_a(\tl_{\ell+2})-\Ng_a(\tl_{\ell+1})&\le\tl_{\ell+3}^{\,\zeta+4\eta}.\label{eq:mid-c}
 \end{align}
 \end{lemma}
 
 \begin{proof}
 \proves{lem:middle}
-\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:costs, lem:llr}
+\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:costs, ass:key, def:tilt, lem:llr}
 \emph{Idea.} The first two bounds hold because $\Vl_\ell$ is small. If $a$ had mean $\xi$, the path would
-have probability about $\tl_{\ell+3}^{-c}$, and a consistent learner would pull $a$ rarely; this bounds the
+have probability about $\tl_{\ell+3}^{-\zeta}$, and a consistent learner would pull $a$ rarely; this bounds the
 pulls of batch $\ell+2$.
 
 \stp1{the event and its cost under $\xi$}Let $G:=\{\Vl_\ell\le(1-\varepsilon)\log\tl_{\ell+3}\}$. The counts at
@@ -1148,121 +1223,134 @@ $\tl_\ell$, whose law is the same under $\QQ_\ell$ and $\PP_\mean$. So $\QQ_\ell
 \end{equation*}
 By Definition~\ref{def:costs}, $\Vl_\ell$ is the left-hand side of \eqref{eq:mid-b} plus $\beta\Gamma$. In
 particular $\Gamma\le\frac1\beta\log\tl_{\ell+3}$ on $G$. We cut the interval $[0,1/\beta]$ into at most
-$1+\frac1{\beta\eta}$ intervals $[c,c+\eta)$, with $c$ a multiple of $\eta$. For one of them, the event
+$1+\frac1{\beta\eta}$ intervals $[\zeta,\zeta+\eta)$, with $\zeta$ a multiple of $\eta$. For one of them, the event
 \begin{equation*}
-G_c:=G\cap\big\{c\log\tl_{\ell+3}\le\Gamma<(c+\eta)\log\tl_{\ell+3}\big\}
-\quad\text{has}\quad\QQ_\ell(G_c)\ge2p_1,\qquad p_1:=\frac{p\,\beta\eta}{2(1+\beta\eta)} .
+G_\zeta:=G\cap\big\{\zeta\log\tl_{\ell+3}\le\Gamma<(\zeta+\eta)\log\tl_{\ell+3}\big\}
+\quad\text{has}\quad\QQ_\ell(G_\zeta)\ge2p_1,\qquad p_1:=\frac{p\,\beta\eta}{2(1+\beta\eta)} .
 \end{equation*}
-On $G_c$, \eqref{eq:mid-b} holds since $\beta\Gamma\ge\beta c\log\tl_{\ell+3}$.
+On $G_\zeta$, \eqref{eq:mid-b} holds since $\beta\Gamma\ge\beta\zeta\log\tl_{\ell+3}$.
 
-\stp2{the pulls of batch $\ell+2$}Let $B$ be the event $G_c$ intersected with \eqref{eq:mid-c}. Let
+\stp2{the pulls of batch $\ell+2$}Let $\mathcal E$ be the event $G_\zeta$ intersected with \eqref{eq:mid-c}. Let
 $\Lambda$ be the log-likelihood ratio, on the rewards up to $\tl_{\ell+1}$, of $\QQ_\ell$ with respect to
-$\PP_{\mre{\xi}}$. Then
+$\PP_{\mre{\xi}}$. We apply Lemma~\ref{lem:llr}(i) with \eqref{eq:mid-a} to the first term below, and Lemma~\ref{lem:llr}(ii) to the
+second one:
 \begin{align*}
-\QQ_\ell(G_c\setminus B)
-&\le\QQ_\ell\big(G,\ \Lambda>\Gamma+\eta\log\tl_{\ell+3}\big)
-+\QQ_\ell\big(G_c\setminus B,\ \Lambda\le(c+2\eta)\log\tl_{\ell+3}\big)\\
+\QQ_\ell(G_\zeta\setminus\mathcal E)
+&\le\QQ_\ell\big(G,\ \Lambda>\Gamma+\eta\log\tl_{\ell+3}\big)\\
+&\qquad+\QQ_\ell\big(G_\zeta\setminus\mathcal E,\ \Lambda\le(\zeta+2\eta)\log\tl_{\ell+3}\big)
+&&\why{$\Gamma<(\zeta+\eta)\log\tl_{\ell+3}$ on $G_\zeta$}\\
 &\le\frac{C}{\eta^2\log\tl_{\ell+3}}
-+\tl_{\ell+3}^{\,c+2\eta}\,\PP_{\mre\xi}\big(\Ng_a(\tl_{\ell+2})>\tl_{\ell+3}^{\,c+4\eta}\big)
-&&\why{Lemma~\ref{lem:llr}}\\
++\tl_{\ell+3}^{\,\zeta+2\eta}\,\PP_{\mre\xi}\big(\Ng_a(\tl_{\ell+2})>\tl_{\ell+3}^{\,\zeta+4\eta}\big)
+&&\why{Lemma~\ref{lem:llr}(i), (ii)}\\
 &\le\frac{C}{\eta^2\log\tl_{\ell+3}}
 +\tl_{\ell+3}^{-2\eta}\,\E_{\mre\xi}\big[\Ng_a(\tl_{\ell+2})\big]
 &&\why{Markov},
 \end{align*}
-where the second line uses Lemma~\ref{lem:llr}(i) with \eqref{eq:mid-a} for the first term and
-Lemma~\ref{lem:llr}(ii) for the second one, and $C$ does not depend on $\ell$, $\varepsilon$ or $c$. The arm $a$ is sub-optimal in $\mre\xi$ because
+where $C$ does not depend on $\ell$, $\varepsilon$ or $\zeta$. The arm $a$ is sub-optimal in $\mre\xi$ because
 $\xi<\ms$, so by consistency the last expectation is at most $\tl_{\ell+3}^{\,\eta}$ for $\ell$ large. Hence
-$\QQ_\ell(G_c\setminus B)\le p_1$ for $\ell$ large, and $\QQ_\ell(B)\ge p_1$.
+$\QQ_\ell(G_\zeta\setminus\mathcal E)\le p_1$ for $\ell$ large, and $\QQ_\ell(\mathcal E)\ge p_1$.
 \end{proof}
 
 \begin{proposition}[a cheap path creates a bad instance]\label{prop:key}
-\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:costs}
-In the setting above, let $p,\eta\in(0,1)$. There is $\ell_0$ such that, for every $\varepsilon\in(0,1)$ and
+\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:costs, ass:key}
+Under Assumption~\ref{ass:key}, let $p,\eta\in(0,1)$. There is $\ell_0$ such that, for every $\varepsilon\in(0,1)$ and
 every $\ell\ge\ell_0$ with
 \begin{equation*}
 \PP_\mean\big(\Vl_\ell\le(1-\varepsilon)\log\tl_{\ell+3}\big)\ge p ,
 \end{equation*}
-there is $s\in(0,1)$ with $\ms-s\in\J$, $\ms+s\in\J$ and
+there is $\sigma\in(0,1)$ with $\ms-\sigma\in\J$, $\ms+\sigma\in\J$ and
 \begin{equation*}
-\max\Big(\E_{\mre{\ms-s}}[\Ng_a(\tl_{\ell+3})],\ \sum_{c\neq a}\E_{\mre{\ms+s}}[\Ng_c(\tl_{\ell+3})]\Big)\ \ge\
-s^{-2\beta}\,\tl_{\ell+3}^{\,\varepsilon-\eta} .
+\max\Big(\E_{\mre{\ms-\sigma}}[\Ng_a(\tl_{\ell+3})],\ \sum_{c\neq a}\E_{\mre{\ms+\sigma}}[\Ng_c(\tl_{\ell+3})]\Big)\ \ge\
+\sigma^{-2\beta}\,\tl_{\ell+3}^{\,\varepsilon-\eta} .
 \end{equation*}
 \end{proposition}
 
 \begin{proof}
 \proves{prop:key}
-\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:costs, lem:family, lem:llr, lem:middle}
-\emph{Idea.} On the event $B$ of Lemma~\ref{lem:middle} the middle batch has few pulls of $a$; we choose
-$s$ just small enough for these pulls to say nothing on the sign of $\pm s$.
+\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:costs, ass:key, def:tilt, lem:family, lem:llr, lem:middle}
+\emph{Idea.} On the event $\mathcal E$ of Lemma~\ref{lem:middle} the middle batch has few pulls of $a$; we choose
+$\sigma$ just small enough for these pulls to say nothing on the sign of $\pm\sigma$.
 
-\stp1{choice of $s$}Let $\eta_1:=\eta/(4+6\beta)$. Apply Lemma~\ref{lem:middle} with $\eta_1$: it gives $p_1$,
-$c$ and $B$. We set
+\stp1{choice of $\sigma$}Let $\eta_1:=\eta/(4+6\beta)$. Apply Lemma~\ref{lem:middle} with $\eta_1$: it gives $p_1$,
+$\zeta$ and $\mathcal E$. We set
 \begin{equation}\label{eq:choice-s}
-s:=\tl_{\ell+3}^{-(c+6\eta_1)/2}\ \le\ \tl_{\ell+3}^{-3\eta_1} .
+\sigma:=\tl_{\ell+3}^{-(\zeta+6\eta_1)/2}\ \le\ \tl_{\ell+3}^{-3\eta_1} .
 \end{equation}
-Since $\mean_a<\ms<\max\J$, both $\ms\pm s$ belong to $\J$ for $\ell$ large.
+Since $\mean_a<\ms<\max\J$, both $\ms\pm\sigma$ belong to $\J$ for $\ell$ large.
 
-\stp2{the path under $\ms\pm s$}Let $\Lambda_\pm$ be the log-likelihood ratio, on the rewards up to
-$\tl_{\ell+2}$, of $\QQ_\ell$ with respect to $\PP_{\mre{\ms\pm s}}$. We claim that, for $\ell$ large,
+\stp2{the path under $\ms\pm\sigma$}Let $\Lambda_\pm$ be the log-likelihood ratio, on the rewards up to
+$\tl_{\ell+2}$, of $\QQ_\ell$ with respect to $\PP_{\mre{\ms\pm\sigma}}$. We claim that, for $\ell$ large,
 \begin{equation}\label{eq:llr-claim}
-\QQ_\ell(B')\ge\frac{p_1}2,\qquad
-B':=B\cap\big\{\Lambda_\pm\le(1-\varepsilon-\beta c+3\eta_1)\log\tl_{\ell+3}\ \text{for both signs}\big\}.
+\QQ_\ell(\mathcal E')\ge\frac{p_1}2,\qquad
+\mathcal E':=\mathcal E\cap\big\{\Lambda_\pm\le(1-\varepsilon-\beta\zeta+3\eta_1)\log\tl_{\ell+3}\ \text{for both signs}\big\}.
 \end{equation}
-The contribution to $\Lambda_\pm$ of the rounds up to $\tl_{\ell+1}$ is controlled by
+
+\emph{Rounds up to $\tl_{\ell+1}$.} Their contribution to $\Lambda_\pm$ is controlled by
 Lemma~\ref{lem:llr}(i) with $n$ of order $\log\tl_{\ell+3}$, by \eqref{eq:mid-a}. Outside an event of
-probability $O(1/\log\tl_{\ell+3})$ it is, on $B$, at most
+probability $O(1/\log\tl_{\ell+3})$ it is, on $\mathcal E$, at most
 \begin{align*}
-&\Ng_a(\tl_\ell)\kl(\mean_a,\ms\pm s)+\big(\Ng_a(\tl_{\ell+1})-\Ng_a(\tl_\ell)\big)\kl(\rho,\ms\pm s)+\eta_1\log\tl_{\ell+3}\\
-&\quad\le(1-\varepsilon-\beta c+\eta_1)\log\tl_{\ell+3}+\CJ\,s\,\Ng_a(\tl_{\ell+1})
+&\Ng_a(\tl_\ell)\kl(\mean_a,\ms\pm\sigma)+\big(\Ng_a(\tl_{\ell+1})-\Ng_a(\tl_\ell)\big)\kl(\rho,\ms\pm\sigma)+\eta_1\log\tl_{\ell+3}\\
+&\quad\le(1-\varepsilon-\beta\zeta+\eta_1)\log\tl_{\ell+3}+\CJ\,\sigma\,\Ng_a(\tl_{\ell+1})
 &&\why{Lemma~\ref{lem:family}(ii), \eqref{eq:mid-b}}\\
-&\quad\le(1-\varepsilon-\beta c+2\eta_1)\log\tl_{\ell+3}
-&&\why{\eqref{eq:mid-a}, $s\to0$, $\ell$ large}.
+&\quad\le(1-\varepsilon-\beta\zeta+2\eta_1)\log\tl_{\ell+3}
+&&\why{\eqref{eq:mid-a}, $\sigma\to0$, $\ell$ large}.
 \end{align*}
-In batch $\ell+2$ the two means are $\ms$ and $\ms\pm s$. By \eqref{eq:mid-c} and \eqref{eq:choice-s}, the
-number of pulls of $a$ in this batch, multiplied by $s^2$, is at most $\tl_{\ell+3}^{-2\eta_1}$ on $B$. So the
-compensator of this contribution tends to $0$, and by Lemma~\ref{lem:llr}(i) with $y=1$ the contribution is
+
+\emph{Batch $\ell+2$.} Here the two means are $\ms$ and $\ms\pm\sigma$. On $\mathcal E$,
+\begin{align*}
+\sigma^2\,\big(\Ng_a(\tl_{\ell+2})-\Ng_a(\tl_{\ell+1})\big)
+&\le\tl_{\ell+3}^{-(\zeta+6\eta_1)}\;\tl_{\ell+3}^{\,\zeta+4\eta_1}
+&&\why{\eqref{eq:choice-s}, \eqref{eq:mid-c}}\\
+&=\tl_{\ell+3}^{-2\eta_1} .
+\end{align*}
+So the compensator of this contribution tends to $0$, and by Lemma~\ref{lem:llr}(i) with $y=1$ the contribution is
 at most $2$ outside an event whose probability tends to $0$. This proves \eqref{eq:llr-claim}.
 
 \stp3{a wrong decision}Let $D$ be the event that $a$ is pulled in at least half of the rounds of batch $\ell+3$.
 It is determined by the rewards up to $\tl_{\ell+2}$ and the actions up to $\tl_{\ell+3}$. Since $x>1$, batch
-$\ell+3$ has at least $\tl_{\ell+3}/2$ rounds for $\ell$ large. By \eqref{eq:llr-claim}, $B'\cap D$ or
-$B'\setminus D$ has $\QQ_\ell$-probability at least $p_1/4$. In the first case,
+$\ell+3$ has at least $\tl_{\ell+3}/2$ rounds for $\ell$ large. By \eqref{eq:llr-claim}, $\mathcal E'\cap D$ or
+$\mathcal E'\setminus D$ has $\QQ_\ell$-probability at least $p_1/4$. In the first case,
 \begin{align*}
-\E_{\mre{\ms-s}}[\Ng_a(\tl_{\ell+3})]
-&\ge\frac{\tl_{\ell+3}}4\,\PP_{\mre{\ms-s}}(B'\cap D)\\
-&\ge\frac{\tl_{\ell+3}}4\cdot\tl_{\ell+3}^{-(1-\varepsilon-\beta c+3\eta_1)}\cdot\frac{p_1}4
-&&\why{Lemma~\ref{lem:llr}(ii)}\\
-&=\frac{p_1}{16}\,\tl_{\ell+3}^{\,\varepsilon+\beta c-3\eta_1}\\
-&=\frac{p_1}{16}\,s^{-2\beta}\,\tl_{\ell+3}^{\,\varepsilon-(3+6\beta)\eta_1}
+\E_{\mre{\ms-\sigma}}[\Ng_a(\tl_{\ell+3})]
+&\ge\frac{\tl_{\ell+3}}4\,\PP_{\mre{\ms-\sigma}}(\mathcal E'\cap D)
+&&\why{at least $\tl_{\ell+3}/4$ pulls of $a$ on $D$}\\
+&\ge\frac{\tl_{\ell+3}}4\cdot\tl_{\ell+3}^{-(1-\varepsilon-\beta\zeta+3\eta_1)}\cdot\frac{p_1}4
+&&\why{Lemma~\ref{lem:llr}(ii), definition of $\mathcal E'$}\\
+&=\frac{p_1}{16}\,\tl_{\ell+3}^{\,\varepsilon+\beta\zeta-3\eta_1}\\
+&=\frac{p_1}{16}\,\sigma^{-2\beta}\,\tl_{\ell+3}^{\,\varepsilon-(3+6\beta)\eta_1}
 &&\why{\eqref{eq:choice-s}}\\
-&\ge s^{-2\beta}\,\tl_{\ell+3}^{\,\varepsilon-\eta}
+&\ge\sigma^{-2\beta}\,\tl_{\ell+3}^{\,\varepsilon-\eta}
 &&\why{$\eta=(4+6\beta)\eta_1$, $\ell$ large}.
 \end{align*}
 In the second case the arms $c\ne a$ are pulled in at least half of the rounds of batch $\ell+3$ on
-$B'\setminus D$, and the same chain bounds $\sum_{c\neq a}\E_{\mre{\ms+s}}[\Ng_c(\tl_{\ell+3})]$.
+$\mathcal E'\setminus D$, and the same chain bounds $\sum_{c\neq a}\E_{\mre{\ms+\sigma}}[\Ng_c(\tl_{\ell+3})]$.
 \end{proof}
 
 \subsection{Proof of Theorem~\ref{thm:lower}}\label{sec:pf-thm:lower}
 
 \begin{proof}
 \proves{thm:lower}
-\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:costs, prop:key, lem:family, lem:gaussmin}
-\stp1{(i)}Let $\varepsilon,p\in(0,1)$. Suppose that for infinitely many $\ell$,
+\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:costs, ass:key, prop:key, lem:family, lem:gaussmin}
+\emph{Idea.} If a path were too cheap, Proposition~\ref{prop:key} would give an instance on which uniformity fails: this is (i).
+Two consecutive ends then satisfy a linear inequality, and dividing by $\log\tl_\ell$ gives a recursion whose fixed point is the
+bound of (ii). Its value is computed by perturbation in general, and by Lemma~\ref{lem:gaussmin} for Gaussian rewards.
+
+\stp1{proof of (i)}Let $\varepsilon,p\in(0,1)$. Suppose that for infinitely many $\ell$,
 \begin{equation*}
 \PP_\mean\big(\Vl_\ell(\rho,\xi)\le(1-\varepsilon)\log\tl_{\ell+3}\big)\ge p .
 \end{equation*}
 A \unif{\beta} learner is \term{t:cons}{consistent}, so Proposition~\ref{prop:key} applies with
-$\eta=\varepsilon/2$ and gives, for these $\ell$ large enough, a number $s$ such that the maximum there is at
-least $s^{-2\beta}\tl_{\ell+3}^{\,\varepsilon/2}$. In $\mre{\ms-s}$ the arm $a$ has gap $s$, and in
-$\mre{\ms+s}$ every arm $c\ne a$ has a gap at least $s$. By Definition~\ref{def:uniform}(b) with
-$\alpha=\varepsilon/4$ the maximum is at most $(K-1)\,C\,\tl_{\ell+3}^{\,\varepsilon/4}s^{-2\beta}$. This is a
+$\eta=\varepsilon/2$ and gives, for these $\ell$ large enough, a number $\sigma$ such that the maximum there is at
+least $\sigma^{-2\beta}\tl_{\ell+3}^{\,\varepsilon/2}$. In $\mre{\ms-\sigma}$ the arm $a$ has gap $\sigma$, and in
+$\mre{\ms+\sigma}$ every arm $c\ne a$ has a gap at least $\sigma$. By Definition~\ref{def:uniform}(b) with
+$\alpha=\varepsilon/4$ the maximum is at most $(K-1)\,C\,\tl_{\ell+3}^{\,\varepsilon/4}\sigma^{-2\beta}$. This is a
 contradiction for $\ell$ large. So the probability above is less than $p$ for $\ell$ large, and
 \begin{equation*}
 \E_\mean[\Vl_\ell(\rho,\xi)]\ \ge\ (1-p)(1-\varepsilon)\log\tl_{\ell+3} .
 \end{equation*}
 Letting $\ell\to\infty$, then $p,\varepsilon\to0$, gives (i).
 
-\stp2{(ii), the first inequality}Fix $(\rho,\xi)$ and write $\cA$, $\cB$ for the two costs. Let
+\stp2{item (ii), the first inequality}Fix $(\rho,\xi)$ and write $\cA$, $\cB$ for the two costs. Let
 $y_\ell:=\E_\mean[\Ng_a(\tl_\ell)]/\log\tl_\ell$ and assume $\limsup_\ell y_\ell<\infty$. Dividing (i) by
 $\log\tl_\ell$, since $\log\tl_{\ell+3}/\log\tl_\ell\to x^3$,
 \begin{equation}\label{eq:rec-lower}
@@ -1275,17 +1363,19 @@ x\,\cB\,\liminf_\ell y_\ell\ \ge\ x^3+(\cB-\cA)\liminf_\ell y_\ell ,
 \end{equation*}
 and $x\cB-\cB+\cA>0$. In both cases $\limsup_\ell y_\ell\ge x^3/(\cA+(x-1)\cB)$.
 
-\stp3{(ii), the strict inequality}Take $\rho=\xi=\mean_a+h$ with $h>0$ small. By Lemma~\ref{lem:family}(i)
+\stp3{item (ii), the strict inequality}Take $\rho=\xi=\mean_a+h$ with $h>0$ small. By Lemma~\ref{lem:family}(i)
 and~(iv), for some $\delta>0$,
 \begin{align*}
-\cA(\xi)+(x-1)\cB(\rho,\xi)
-&=\kl(\mean_a,\ms)+\beta\,\kl(\mean_a,\mean_a+h)+(x-1)\,\kl(\mean_a+h,\ms)\\
-&\le x\,\kl(\mean_a,\ms)-(x-1)\delta h+(\beta+x-1)\CJ h^2 .
+&\cA(\xi)+(x-1)\cB(\rho,\xi)\\
+&\quad=\kl(\mean_a,\ms)+\beta\,\kl(\mean_a,\mean_a+h)+(x-1)\,\kl(\mean_a+h,\ms)
+&&\why{$\kl(\rho,\xi)=0$}\\
+&\quad\le x\,\kl(\mean_a,\ms)-(x-1)\delta h+(\beta+x-1)\CJ h^2
+&&\why{Lemma~\ref{lem:family}}.
 \end{align*}
 This is less than $x\,\kl(\mean_a,\ms)$ for $h$ small, so the supremum is larger than
 $x^2/\kl(\mean_a,\ms)$.
 
-\stp4{(iii)}By Lemma~\ref{lem:gaussmin} with $n'=1$ and $n=x$, the minimum of $\cA(\xi)+(x-1)\cB(\rho,\xi)$
+\stp4{proof of (iii)}By Lemma~\ref{lem:gaussmin} with $n'=1$ and $n=x$, the minimum of $\cA(\xi)+(x-1)\cB(\rho,\xi)$
 is $\frac{\Dg_a^2}2\cdot\frac{(1+\beta)x}{x+\beta}$, and $x^3$ divided by it is the announced value.
 \end{proof}
 
@@ -1293,14 +1383,20 @@ is $\frac{\Dg_a^2}2\cdot\frac{(1+\beta)x}{x+\beta}$, and $x^3$ divided by it is 
 
 \begin{proof}
 \proves{thm:price}
-\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:costs, prop:key, lem:gaussmin}
+\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:costs, ass:key, prop:key, lem:gaussmin}
+\emph{Idea.} With the constant $x^2$ the cheapest path costs less than $\log\tl_{\ell+3}$ by a fixed fraction, and
+Proposition~\ref{prop:key} turns this fraction into a power of the round.
+
 Let $(\rho,\xi)$ be the minimiser of Lemma~\ref{lem:gaussmin} for $n'=1$ and $n=x$, with costs $\cA>\cB>0$. By
-the assumption on $\mean$,
+Definition~\ref{def:costs},
+\begin{equation*}
+\E_\mean[\Vl_\ell(\rho,\xi)]=(\cA-\cB)\,\E_\mean[\Ng_a(\tl_\ell)]+\cB\,\E_\mean[\Ng_a(\tl_{\ell+1})] ,
+\end{equation*}
+and therefore
 \begin{align*}
 \limsup_{\ell\to\infty}\frac{\E_\mean[\Vl_\ell(\rho,\xi)]}{\log\tl_{\ell+3}}
-&=\limsup_{\ell\to\infty}\frac{(\cA-\cB)\E_\mean[\Ng_a(\tl_\ell)]+\cB\,\E_\mean[\Ng_a(\tl_{\ell+1})]}{\log\tl_{\ell+3}}\\
 &\le\frac{2x^2}{\Dg_a^2}\cdot\frac{\cA-\cB+x\,\cB}{x^3}
-&&\why{$\cA>\cB>0$}\\
+&&\why{hypothesis, $\cA>\cB>0$}\\
 &=\frac{1+\beta}{x+\beta}
 &&\why{Lemma~\ref{lem:gaussmin}}.
 \end{align*}
@@ -1312,7 +1408,7 @@ $\ell$ large,
 \PP_\mean\big(\Vl_\ell(\rho,\xi)>(1-\varepsilon)\log\tl_{\ell+3}\big)\ \le\ 1-p .
 \end{equation*}
 Proposition~\ref{prop:key} with $\eta/2$ in place of $\eta$ gives, for $\ell$ large, the claim at
-$\tl_{\ell+3}$, with $\J=[0,1]$ containing $\ms\pm s$.
+$\tl_{\ell+3}$, with $\J=[0,1]$ containing $\ms\pm\sigma$.
 \end{proof}
 
 \subsection{Proof of the corollaries}\label{sec:pf-cor}
@@ -1326,8 +1422,8 @@ Theorem~\ref{thm:lower}(ii) with $\beta=q$ concludes.
 
 \begin{proof}[Proof of Corollary~\ref{cor:hy}]
 \proves{cor:hy}
-\uses{def:family, def:instance, def:learner, def:grid, cor:incompatible, cite:INC-P000-thm:main, cite:INC-P006-prop:kinf}
-If the supremum were a finite number $S$, \HY{} would satisfy the hypothesis of
+\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, cor:incompatible, cite:INC-P000-thm:main, cite:INC-P006-prop:kinf}
+The learner \HY{} belongs to $\Mz$, so it is batched on the grid. If the supremum were a finite number $S$, it would satisfy the hypothesis of
 Corollary~\ref{cor:incompatible} with the function $\max(S,1)\,\varphi$. Take an instance
 $\mean\in\J^{\Arms}$ with $\ms<3/4$ and a sub-optimal arm $a$. The corollary gives a $\limsup$ larger than
 $x^2/\kl(\mean_a,\ms)$. But by Theorem~\ref{cite:INC-P000-thm:main} and
@@ -1352,13 +1448,13 @@ $\ \sup_{\mean\in\J^{\Arms}}\Reg_\mean(\tl_\ell)\ge\tl_\ell^{\,1-\frac1{2x}-\alp
 \emph{Idea.} A gap slightly below $\tl_\ell^{-1/2}$ is invisible at $\tl_\ell$, and batch $\ell+1$ is then
 played blindly.
 
-\stp1{two instances}Let $\alpha\in(0,1)$ and $s:=\tl_\ell^{-(1+\alpha)/2}$. Fix $m$ in the interior of $\J$
+\stp1{two instances}Let $\alpha\in(0,1)$ and $\sigma:=\tl_\ell^{-(1+\alpha)/2}$. Fix $m$ in the interior of $\J$
 and an arm $a$. In the instances $\mean^-$ and $\mean^+$ all arms but $a$ have mean $m$, and $a$ has mean
-$m-s$, respectively $m+s$. Let $\Lambda$ be the log-likelihood ratio of $\PP_{\mean^-}$ with respect to
-$\PP_{\mean^+}$ on the rewards up to $\tl_\ell$. Its compensator is at most $4\CJ s^2\tl_\ell$, which tends to
+$m-\sigma$, respectively $m+\sigma$. Let $\Lambda$ be the log-likelihood ratio of $\PP_{\mean^-}$ with respect to
+$\PP_{\mean^+}$ on the rewards up to $\tl_\ell$. Its compensator is at most $4\CJ\sigma^2\tl_\ell$, which tends to
 $0$. By Lemma~\ref{lem:llr}(i) with $n=\tl_\ell$ and $y=1/2$, for $\ell$ large,
 \begin{equation*}
-\PP_{\mean^-}(\Lambda>1)\ \le\ 16\,\CJ\,\tl_\ell\,s^2\ \le\ \tfrac14 .
+\PP_{\mean^-}(\Lambda>1)\ \le\ 16\,\CJ\,\tl_\ell\,\sigma^2\ \le\ \tfrac14 .
 \end{equation*}
 
 \stp2{a wrong decision}Let $D$ be the event that $a$ is pulled in at least half of the rounds of batch
@@ -1366,17 +1462,17 @@ $\ell+1$. If $\PP_{\mean^-}(D)<\frac12$, then by Lemma~\ref{lem:llr}(ii)
 \begin{equation*}
 \PP_{\mean^+}(D^c)\ \ge\ e^{-1}\,\PP_{\mean^-}(D^c,\ \Lambda\le1)\ \ge\ \frac1{4e} .
 \end{equation*}
-So one of the two instances, whose positive gaps all equal $s$, has an expected number of sub-optimal pulls at
+So one of the two instances, whose positive gaps all equal $\sigma$, has an expected number of sub-optimal pulls at
 $\tl_{\ell+1}$ of at least $\frac{\tl_{\ell+1}}4\cdot\frac1{4e}$, for $\ell$ large.
 
-\stp3{(ii)}The regret of this instance at $\tl_{\ell+1}$ is at least
+\stp3{proof of (ii)}The regret of this instance at $\tl_{\ell+1}$ is at least
 \begin{equation*}
-\frac{s\,\tl_{\ell+1}}{16e}=\frac1{16e}\,\tl_{\ell+1}\,\tl_\ell^{-(1+\alpha)/2}=\tl_{\ell+1}^{\,1-\frac{1+\alpha}{2x}+o(1)} ,
+\frac{\sigma\,\tl_{\ell+1}}{16e}=\frac1{16e}\,\tl_{\ell+1}\,\tl_\ell^{-(1+\alpha)/2}=\tl_{\ell+1}^{\,1-\frac{1+\alpha}{2x}+o(1)} ,
 \end{equation*}
 and $\frac{1+\alpha}{2x}<\frac1{2x}+\alpha$. This proves (ii) for $\alpha<1$, hence for every $\alpha>0$.
 
-\stp4{(i)}By uniformity the number of sub-optimal pulls is at most
-$(K-1)\,C\,\tl_{\ell+1}^{\,\alpha}\,s^{-2\beta}$. Hence $\tl_{\ell+1}^{1-\alpha}\le C'\,\tl_\ell^{(1+\alpha)\beta}$ for $\ell$ large, with
+\stp4{proof of (i)}By uniformity the number of sub-optimal pulls is at most
+$(K-1)\,C\,\tl_{\ell+1}^{\,\alpha}\,\sigma^{-2\beta}$. Hence $\tl_{\ell+1}^{1-\alpha}\le C'\,\tl_\ell^{(1+\alpha)\beta}$ for $\ell$ large, with
 $C'$ independent of $\ell$. Taking logarithms and dividing by $\log\tl_\ell$ gives
 $x(1-\alpha)\le(1+\alpha)\beta$, and $\alpha\to0$ concludes.
 \end{proof}
@@ -1393,62 +1489,116 @@ Theorem~\ref{thm:boundary}(i). Item (iv) is Proposition~\ref{prop:threshold}(i).
 %======================================================================
 \section{Proof of the upper bound}\label{sec:pf-upper}
 
-This appendix proves Theorems~\ref{thm:upper} and~\ref{thm:boundary}. Subsection~\ref{sec:pf-noise} controls the noise,
-Subsection~\ref{sec:pf-service} the counts of a batch, and Subsection~\ref{sec:pf-spring} what the plans
-achieve. Subsections~\ref{sec:pf-alt} and~\ref{sec:pf-leader} show that a wrong decision requires noise or a small gap.
-Subsections~\ref{sec:pf-upper-i} and~\ref{sec:pf-upper-iii} deduce the finite-time bounds, and
-Subsection~\ref{sec:pf-upper-ii} the limit. Subsection~\ref{sec:pf-boundary} lets the parameters vary.
+This appendix proves Theorems~\ref{thm:upper} and~\ref{thm:boundary}. Subsection~\ref{sec:pf-setting} fixes the setting and
+Subsection~\ref{sec:pf-noise} controls the noise. Subsection~\ref{sec:pf-service} describes the counts of a batch, and
+Subsection~\ref{sec:pf-spring} what the plans achieve. Subsections~\ref{sec:pf-alt} and~\ref{sec:pf-leader} show that a wrong
+decision requires noise or a small gap. Subsections~\ref{sec:pf-upper-i} and~\ref{sec:pf-upper-iii} deduce the finite-time
+bounds, and Subsection~\ref{sec:pf-upper-ii} the limit. Subsection~\ref{sec:pf-boundary} lets the parameters vary.
 
-\paragraph{Setting of this appendix} We consider the Gaussian case, $x\in(1,\infty)$, a grid of $\Gx_x$ and the
-\term{t:schedule}{scheduled} \NAP{} with a sequence $(\beta_\ell,\omega_\ell)_{\ell\ge1}$ such that
-\begin{equation*}
-\beta_\ell\ \text{is non-decreasing},\qquad \omega_\ell\in(0,1]\ \text{is non-increasing},\qquad
-(1+\omega_1)\,x\le\beta_1 .
-\end{equation*}
-For Theorem~\ref{thm:upper} the sequence is constant. The instance is $\mean\in[0,1]^{\Arms}$. In a statement about a rank
-$\ell$, we write $(\beta,\omega)$ for the pair used at $\tl_\ell$ and $(\beta',\omega')$ for the pair used at $\tl_{\ell-1}$. So
-$\beta'\le\beta$ and $\omega'\ge\omega$. \dt{s:kappa}Let
+\subsection{Setting and constants}\label{sec:pf-setting}
+
+\begin{assumption}[setting of the upper bound]\label{ass:schedule}
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule}
+The rewards are those of the Gaussian case, the instance is $\mean\in[0,1]^{\Arms}$, and the grid belongs to $\Gx_x$ for some
+$x\in(1,\infty)$. The learner is the \term{t:schedule}{scheduled} \NAP{} with a sequence $(\beta_\ell,\omega_\ell)_{\ell\ge1}$ such that
+\begin{align*}
+&(\beta_\ell)_{\ell\ge1}\ \text{is non-decreasing},\\
+&(\omega_\ell)_{\ell\ge1}\ \text{is non-increasing, with values in }(0,1],\\
+&(1+\omega_1)\,x\le\beta_1 .
+\end{align*}
+\end{assumption}
+
+For Theorem~\ref{thm:upper} the sequence is constant.
+
+\begin{definition}[pairs, constants and convention at a rank]\label{def:rank-constants}
+\uses{def:grid, def:nap, def:schedule, ass:schedule}
+In a statement about a rank $\ell$, we write $(\beta,\omega)$ for the pair used at $\tl_\ell$ and $(\beta',\omega')$ for the pair
+used at $\tl_{\ell-1}$ (the same pair if $\ell=1$). So $\beta'\le\beta$ and $\omega'\ge\omega$. \dt{s:kappa}Let
 \begin{equation*}
 \kap:=1+\frac\omega4,\qquad \gn:=\frac{\omega x^2}{8\beta},\qquad
 \Rc_\ell:=\kap\,\xg_\ell\log(2\tl_{\ell+1}).
 \end{equation*}
+\dt{s:pairs}The two nets and the two plans of the target $\Tg_\ell(a,s)$ are written
+\begin{align*}
+\neta{\ell}(a,s)&:=\net_\ell\big(a,s;\ \beta,\ (1+\tfrac\omega4)\,\xg_\ell\big),&
+\plana{\ell}(a,s)&:=\plan_\ell\big(a,s;\ \beta,\ (1+\omega)\,\xg_\ell\big),\\
+\netb{\ell}(a,s)&:=\net_\ell\big(a,s;\ \tfrac12,\ \tfrac12-\tfrac\omega8\big),&
+\planb{\ell}(a,s)&:=\plan_\ell\big(a,s;\ \tfrac12,\ \tfrac12\big).
+\end{align*}
+A property holds \emph{for $\ell$ large} if it holds for every $\ell\ge\ell_0$, and $o(\log\tl_\ell)$ denotes a bound
+$\delta_\ell\log\tl_\ell$ with $\delta_\ell\to0$. Here $\ell_0$ and $(\delta_\ell)$ depend only on the grid, $K$ and the
+two pairs $(\beta,\omega)$ and $(\beta',\omega')$: neither on the instance nor on the outcome.
+\end{definition}
 
-\paragraph{Convention} In a statement about a rank $\ell$, ``for $\ell$ large'' means for $\ell\ge\ell_0$, and $o(\log\tl_\ell)$
-is a bound $\delta_\ell\log\tl_\ell$ with $\delta_\ell\to0$. Here $\ell_0$ and $(\delta_\ell)$ depend only on the grid, $K$ and the
-two pairs $(\beta,\omega)$ and $(\beta',\omega')$: neither on the instance nor on the outcome. For example
-\begin{equation}\label{eq:ceiling}
-\Rc_\ell=\kap\,x^2\log\tl_\ell+o(\log\tl_\ell),\qquad
-\log\tl_{\ell+1}=x\log\tl_\ell+o(\log\tl_\ell).
-\end{equation}
-
-Since $\omega\le1<x$ and $\beta\ge(1+\omega)x$, the constants satisfy
+\begin{lemma}[constants at a rank]\label{lem:constants}
+\uses{def:grid, ass:schedule, def:rank-constants}
+Under Assumption~\ref{ass:schedule}, at every rank $\ell$,
 \begin{align}
 \kap x-\gn-x&\ge\tfrac{\omega x}8, &
 \kap\big(1-\tfrac1\beta\big)x^2&>\gn,\label{eq:const-1}\\
 \beta\,\kap\,x&\ge(1+\omega)\kap x^2, &
 (1+\omega)x^2&>\kap x^2+\beta\gn=\big(1+\tfrac{3\omega}8\big)x^2 .\label{eq:const-2}
 \end{align}
-The first uses $x\le\beta$. The second uses
-$\beta-1\ge(1+\omega)x-1>\omega$, so that $\kap(\beta-1)>\omega/8$.
+Moreover,
+\begin{equation}\label{eq:ceiling}
+\Rc_\ell=\kap\,x^2\log\tl_\ell+o(\log\tl_\ell),\qquad
+\log\tl_{\ell+1}=x\log\tl_\ell+o(\log\tl_\ell),
+\end{equation}
+and, for $\ell$ large,
+\begin{equation}\label{eq:above-ceiling}
+\Rc_\ell-\gn\log\tl_\ell\ \ge\ \log\tl_{\ell+1} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\uses{def:grid, ass:schedule, def:rank-constants}
+We have $\beta\ge\beta_1\ge(1+\omega_1)x\ge(1+\omega)x$. The first part of \eqref{eq:const-1} is
+\begin{equation*}
+\kap x-\gn-x=\frac{\omega x}4-\frac{\omega x}8\cdot\frac x\beta\ \ge\ \frac{\omega x}8 .
+\end{equation*}
+For the second part, $\beta-1\ge(1+\omega)x-1>\omega$ because $x>1$. So $\kap(\beta-1)>\omega/8$, which is the claim multiplied by
+$\beta/x^2$. The first part of \eqref{eq:const-2} is $\beta\ge(1+\omega)x$, and the second one follows from
+$\beta\gn=\omega x^2/8$. The relations \eqref{eq:ceiling} hold because $\xg_\ell$ and $\xg_{\ell+1}$ tend to $x$. Finally,
+\begin{align*}
+\Rc_\ell-\gn\log\tl_\ell
+&\ge(\kap x^2-\gn)\log\tl_\ell-o(\log\tl_\ell)&&\why{\eqref{eq:ceiling}}\\
+&\ge\big(x+\tfrac{\omega x}8\big)\log\tl_\ell-o(\log\tl_\ell)&&\why{$x^2\ge x$, \eqref{eq:const-1}}\\
+&\ge\log\tl_{\ell+1}&&\why{\eqref{eq:ceiling}, $\ell$ large}.\qedhere
+\end{align*}
+\end{proof}
 
 \subsection{The noise}\label{sec:pf-noise}
 
+\begin{definition}[information and noise]\label{def:noise}
+\uses{def:instance, def:grid, def:nap, ass:schedule}
 \dt{s:Dd}For $u\in\R^{\Arms}$ and $\ell\ge1$, let
 \begin{equation*}
 \Dd_\ell(u):=\frac12\sum_{c\in\Arms}\sum_{j=1}^\ell\mb_{c,j}\big(\Xb_{c,j}-u_c\big)^2,\qquad
 \Zn_\ell:=\Dd_\ell(\mean).
 \end{equation*}
 $\Dd_\ell(u)$ is the information of the batch means against the vector of means $u$, and $\Zn_\ell$ is the
-noise. For every $u$, $\Dd_\ell(u)$ is non-decreasing in $\ell$. Since $\muh_c(\tl_\ell)$ is the mean of the
-$\Xb_{c,j}$ with weights $\mb_{c,j}$,
+noise.
+\end{definition}
+
+\begin{lemma}[the dispersion is the least information]\label{lem:dispersion}
+\uses{def:instance, def:learner, def:grid, def:nap, ass:schedule, def:noise}
+Under Assumption~\ref{ass:schedule}, for every $\ell\ge1$ and every $u\in\R^{\Arms}$,
 \begin{equation}\label{eq:pythagoras}
 \Dd_\ell(u)=\Wd_\ell+\frac12\sum_{c\in\Arms}\Ng_c(\tl_\ell)\big(\muh_c(\tl_\ell)-u_c\big)^2 .
 \end{equation}
-In particular $\Wd_\ell=\min_u\Dd_\ell(u)\le\Zn_\ell$, and $\Wd_\ell$ is non-decreasing in $\ell$.
+In particular $\Wd_\ell=\min_u\Dd_\ell(u)\le\Zn_\ell$. Moreover $\Dd_\ell(u)$ and $\Wd_\ell$ are non-decreasing in $\ell$.
+\end{lemma}
+
+\begin{proof}
+\uses{def:instance, def:learner, def:grid, def:nap, ass:schedule, def:noise}
+The number $\muh_c(\tl_\ell)$ is the mean of the $\Xb_{c,j}$ with weights $\mb_{c,j}$, whose sum is $\Ng_c(\tl_\ell)$. Expanding the squares
+around it gives \eqref{eq:pythagoras}, whose minimum over $u$ is attained at $\muh(\tl_\ell)$. The sum defining $\Dd_\ell(u)$ has non-negative
+terms, so it is non-decreasing in $\ell$, and so is its minimum over $u$.
+\end{proof}
 
 \begin{lemma}[evidence and noise]\label{lem:noise}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule}
-In the setting of this appendix, for every $\ell\ge1$:
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise}
+Under Assumption~\ref{ass:schedule}, for every $\ell\ge1$:
 \begin{enumerate}[label=(\roman*)]
 \item for every $u\in\R^{\Arms}$ and all arms $b\ne c$,
 \begin{equation*}
@@ -1463,56 +1613,69 @@ optimal arm $c$, and $\Ii_{\ell-1}(\ld_\ell)\le\Zn_\ell$ if $\ell\ge2$;
 \item for every $\theta\in(0,1)$ and every $r\ge0$,
 \begin{equation*}
 \E_\mean\big[e^{\theta\Zn_\ell}\big]\le(1-\theta)^{-K\ell/2},\qquad
-\E_\mean\big[e^{\min(\Zn_\ell,r)}\big]\le1+e\,r\,(r+1)^{K\ell/2} .
+\E_\mean\big[e^{\min(\Zn_\ell,r)}\big]\le1+e\,r\,(r+1)^{K\ell/2} ;
 \end{equation*}
+\item there is a constant $C$, which depends only on the grid and $K$, such that
+\begin{equation}\label{eq:moment}
+\E_\mean\big[e^{\min(\Zn_\ell,\Rc_\ell)}\big]\ \le\ \exp\!\Big(C\big(\log\log(16\tl_\ell)\big)^2\Big) .
+\end{equation}
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
 \proves{lem:noise}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule}
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, lem:dispersion}
+\emph{Idea.} Items (i)--(iii) compare quadratic forms through \eqref{eq:pythagoras}. For (iv) and (v), the batch means are independent
+Gaussian variables given the past, because the counts of a batch are decided before its rewards.
+
 (i) By \eqref{eq:pythagoras} and the inequality $\frac{n_1n_2}{n_1+n_2}(p-q)^2\le n_1p^2+n_2q^2$ (Cauchy--Schwarz),
 applied to $p=\muh_b(\tl_\ell)-u_b$ and $q=\muh_c(\tl_\ell)-u_c$.
 
 (ii) Let $b$ be an arm with $\muh_b(\tl_\ell)>\muh_c(\tl_\ell)$. Since $u_b\le u_c$, the square in (i) is at least
 $(\muh_b(\tl_\ell)-\muh_c(\tl_\ell))^2$. Taking the maximum over $b$ gives the first claim. For an optimal arm
 take $u=\mean$. For $c=\ld_\ell$ take $u=\muh(\tl_\ell)$, whose largest coordinate is that of $\ld_\ell$:
-\begin{equation*}
-\Ii_{\ell-1}(\ld_\ell)\le\Dd_{\ell-1}(\muh(\tl_\ell))\le\Dd_\ell(\muh(\tl_\ell))=\Wd_\ell\le\Zn_\ell .
-\end{equation*}
-
-(iii) Let $u$ be equal to $\mean$ except $u_c=\ms$. By (ii) and \eqref{eq:pythagoras},
 \begin{align*}
-\Ii_\ell(c)&\le\Zn_\ell+\tfrac12\Ng_c(\tl_\ell)\Big(\big(\muh_c(\tl_\ell)-\mean_c-\Dg_c\big)^2-\big(\muh_c(\tl_\ell)-\mean_c\big)^2\Big)\\
-&\le\Zn_\ell+\tfrac12\Ng_c(\tl_\ell)\Big(\tau\big(\muh_c(\tl_\ell)-\mean_c\big)^2+\big(1+\tfrac1\tau\big)\Dg_c^2\Big),
+\Ii_{\ell-1}(\ld_\ell)
+&\le\Dd_{\ell-1}(\muh(\tl_\ell))&&\why{first claim at $\ell-1$}\\
+&\le\Dd_\ell(\muh(\tl_\ell))=\Wd_\ell\le\Zn_\ell&&\why{Lemma~\ref{lem:dispersion}}.
+\end{align*}
+
+(iii) Let $u$ be equal to $\mean$ except $u_c=\ms$. Then
+\begin{align*}
+\Ii_\ell(c)&\le\Zn_\ell+\tfrac12\Ng_c(\tl_\ell)\Big(\big(\muh_c(\tl_\ell)-\mean_c-\Dg_c\big)^2-\big(\muh_c(\tl_\ell)-\mean_c\big)^2\Big)
+&&\why{(ii), \eqref{eq:pythagoras}}\\
+&\le\Zn_\ell+\tfrac12\Ng_c(\tl_\ell)\Big(\tau\big(\muh_c(\tl_\ell)-\mean_c\big)^2+\big(1+\tfrac1\tau\big)\Dg_c^2\Big)
+&&\why{Young},
 \end{align*}
 and $\frac12\Ng_c(\tl_\ell)(\muh_c(\tl_\ell)-\mean_c)^2\le\Zn_\ell$ by \eqref{eq:pythagoras}.
 
 (iv) The counts $\mb_{c,j}$ of batch $j$ are functions of the rewards up to $\tl_{j-1}$. Conditionally on these
 rewards, the variables $\mb_{c,j}(\Xb_{c,j}-\mean_c)^2$ with $\mb_{c,j}>0$ are independent squares of standard Gaussian
-variables, for which $\mathbb E[e^{\theta G^2/2}]=(1-\theta)^{-1/2}$. Conditioning successively on the batches
+variables, and $\mathbb E[e^{\theta Y^2/2}]=(1-\theta)^{-1/2}$ for $Y\sim\mathcal N(0,1)$. Conditioning successively on the batches
 $\ell,\ell-1,\dots,1$ gives the first bound. For the second one take $\theta:=1-\frac1{r+1}$ when $r>0$:
 \begin{align*}
 \E_\mean\big[e^{\min(\Zn_\ell,r)}\big]
-&=1+\int_0^re^v\,\PP_\mean(\Zn_\ell>v)\,dv\\
+&=1+\int_0^re^v\,\PP_\mean(\Zn_\ell>v)\,dv&&\why{Fubini}\\
 &\le1+\int_0^re^{v-\theta v}(1-\theta)^{-K\ell/2}\,dv&&\why{Markov, first bound}\\
-&\le1+e\,r\,(r+1)^{K\ell/2}&&\why{$(1-\theta)v\le1$}.\qedhere
+&\le1+e\,r\,(r+1)^{K\ell/2}&&\why{$(1-\theta)v\le1$}.
+\end{align*}
+
+(v) Take $r:=2\xg_\ell\log(2\tl_{\ell+1})$, which is at least $\Rc_\ell$ because $\kap\le2$. In what follows $C$ denotes constants that depend only on
+the grid and $K$. Since $(\xg_\ell)$ is bounded, $r\le C\log(16\tl_\ell)$. Since $\log\tl_\ell$ grows at least geometrically with $\ell$ from some rank
+on, $\ell\le C\log\log(16\tl_\ell)$. So
+\begin{align*}
+\log\E_\mean\big[e^{\min(\Zn_\ell,\Rc_\ell)}\big]
+&\le\log\!\Big(1+e\,r\,(r+1)^{K\ell/2}\Big)&&\why{(iv), $\Rc_\ell\le r$}\\
+&\le2+\big(1+\tfrac{K\ell}2\big)\log(r+1)&&\why{$r\le r+1$}\\
+&\le C\big(\log\log(16\tl_\ell)\big)^2&&\why{bounds on $r$ and $\ell$}.\qedhere
 \end{align*}
 \end{proof}
-
-Since $\log\tl_\ell$ grows at least geometrically with $\ell$, the number $\ell$ of batches is at most a
-constant times $\log\log(16\tl_\ell)$. Moreover $\Rc_\ell\le2\xg_\ell\log(2\tl_{\ell+1})$. So
-Lemma~\ref{lem:noise}(iv) gives a constant $C$, which depends only on the grid and $K$, with
-\begin{equation}\label{eq:moment}
-\E_\mean\big[e^{\min(\Zn_\ell,\Rc_\ell)}\big]\ \le\ \exp\!\Big(C\big(\log\log(16\tl_\ell)\big)^2\Big)
-\qquad(\ell\ge1).
-\end{equation}
 
 \subsection{The counts of a batch}\label{sec:pf-service}
 
 \begin{lemma}[the targets are served]\label{lem:service}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule}
-In the setting of this appendix, for $\ell$ large and every arm $a\ne\ld_\ell$,
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants}
+Under Assumption~\ref{ass:schedule}, for $\ell$ large and every arm $a\ne\ld_\ell$,
 \begin{equation*}
 \Tg_\ell\big(a,\tfrac{\tl_{\ell+1}}2\big)\ \le\ \Ng_a(\tl_{\ell+1})\ \le\
 \max\big(\Ng_a(\tl_\ell),\ \Tg_\ell(a,2\tl_{\ell+1})\big)+1 ,
@@ -1522,7 +1685,10 @@ and the leader satisfies $\Ng_{\ld_\ell}(\tl_{\ell+1})\ge\tl_{\ell+1}/2$.
 
 \begin{proof}
 \proves{lem:service}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule}
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants}
+\emph{Idea.} All the targets are smaller than a fixed power of $\tl_{\ell+1}$ below $1$. So the cap is inactive at the end of the batch, there is time to
+serve every target, and the leader receives almost all the pulls.
+
 \stp1{size of the targets}The nets, the plans and the targets are non-decreasing in $s$. For $s\le2\tl_{\ell+1}$,
 \begin{align*}
 \neta{\ell}(a,s)&\le(2\tl_{\ell+1})^{\kap\xg_\ell/\beta},&
@@ -1549,12 +1715,15 @@ $\Ng_a(\tl_{\ell+1})\ge\Tg_\ell(a,2^i)\ge\Tg_\ell(a,\tl_{\ell+1}/2)$.
 
 \subsection{What the plans achieve}\label{sec:pf-spring}
 
-We say that a plan of the arm $c$ is \dt{t:capped}\emph{capped} at $\tl_{\ell-1}$ if, for $s=\tl_\ell/2$, the
+\begin{definition}[capped plan]\label{def:capped}
+\uses{def:nap, def:schedule, ass:schedule, def:rank-constants}
+Let $\ell\ge2$ and $c\ne\ld_{\ell-1}$. A plan of the arm $c$ is \dt{t:capped}\emph{capped} at $\tl_{\ell-1}$ if, for $s=\tl_\ell/2$, the
 minimum in \eqref{eq:plan} is its second term $\Ng_c(\tl_{\ell-1})\max(\log s,1)^2$ and not the first one.
+\end{definition}
 
 \begin{lemma}[three springs in series]\label{lem:spring}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule}
-In the setting of this appendix, let $\ell$ be large and $c\ne\ld_{\ell-1}$. For every outcome:
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:capped}
+Under Assumption~\ref{ass:schedule}, let $\ell$ be large and $c\ne\ld_{\ell-1}$. For every outcome:
 \begin{enumerate}[label=(\roman*)]
 \item if $\plana{\ell-1}(c,\cdot)$ is not \term{t:capped}{capped},
 $\ \Ii_\ell(c)+\beta\,\Wd_\ell\ \ge\ (1+\omega)\,x^2\log\tl_\ell-o(\log\tl_\ell)$;
@@ -1565,7 +1734,7 @@ $\ \Ii_\ell(c)+\tfrac12\,\Wd_\ell\ \ge\ \tfrac12\,x\log\tl_\ell-o(\log\tl_\ell)$
 
 \begin{proof}
 \proves{lem:spring}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule, lem:service}
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:capped, lem:dispersion, lem:service}
 \emph{Idea.} Between $\tl_{\ell-1}$ and $\tl_\ell$ the estimated gap between the old leader and $c$ can be closed by
 moving either mean, which creates dispersion, or stay open, which is evidence. The cheapest combination is a
 series of three springs, and the plan makes its energy equal to the budget.
@@ -1574,68 +1743,73 @@ series of three springs, and the plan makes its energy equal to the budget.
 $(\beta',(1+\omega')\xg_{\ell-1})$ in (i) and $(\frac12,\frac12)$ in (ii). Let $b:=\ld_{\ell-1}$, let
 $h:=\muh_b(\tl_{\ell-1})-\muh_c(\tl_{\ell-1})\ge0$, and let
 \begin{equation*}
-\Lambda:=\Bud_{\ell-1}\big(\tfrac{\tl_\ell}2;r,\lambda\big)=\lambda\,\xg_{\ell-1}\log\tfrac{\tl_\ell}2-(1+r)\Wd_{\ell-1} .
+\Bud:=\Bud_{\ell-1}\big(\tfrac{\tl_\ell}2;r,\lambda\big)=\lambda\,\xg_{\ell-1}\log\tfrac{\tl_\ell}2-(1+r)\Wd_{\ell-1} .
 \end{equation*}
-We prove that $\Ii_\ell(c)+r\Wd_\ell\ge(1-o(1))\,\lambda\,\xg_{\ell-1}\log(\tl_\ell/2)$. This gives both items, since
-$\beta\ge\beta'$ and $\omega\le\omega'$. If
-$\Lambda\le0$, it holds because $\Ii_\ell(c)\ge\Wd_\ell\ge\Wd_{\ell-1}$. We assume $\Lambda>0$. As the plan is not
-capped, $\Lambda<(1+r)\Sep_{\ell-1}(c)$.
-
-\stp2{the energy of the displacements}For $i\in\{b,c\}$ let $\delta_i:=|\muh_i(\tl_\ell)-\muh_i(\tl_{\ell-1})|$ and
-define $G_i\in(0,\infty]$ by
+We prove that
 \begin{equation*}
-\frac1{G_i}:=\frac1{\Ng_i(\tl_{\ell-1})}-\frac1{\Ng_i(\tl_\ell)} .
+\Ii_\ell(c)+r\Wd_\ell\ \ge\ (1-o(1))\,\lambda\,\xg_{\ell-1}\log(\tl_\ell/2).
 \end{equation*}
+This gives both items, since $\beta\ge\beta'$ and $\omega\le\omega'$. If
+$\Bud\le0$, it holds because $\Ii_\ell(c)\ge\Wd_\ell\ge\Wd_{\ell-1}$. We assume $\Bud>0$. As the plan is not
+capped, $\Bud<(1+r)\Sep_{\ell-1}(c)$.
+
+\stp2{the energy of the displacements}For $i\in\{b,c\}$ let $\delta_i:=|\muh_i(\tl_\ell)-\muh_i(\tl_{\ell-1})|$.
 Merging a batch of $m$ rewards of mean $y$ with $n'$ rewards of mean $y'$ adds
-$\frac12\frac{n'm}{n'+m}(y-y')^2$ to the dispersion and moves the mean by $\frac m{n'+m}(y-y')$. Hence
+$\frac12\frac{n'm}{n'+m}(y-y')^2$ to the dispersion and moves the mean by $\frac m{n'+m}(y-y')$. Since
+$\frac{n'(n'+m)}m$ is the inverse of $\frac1{n'}-\frac1{n'+m}$,
 \begin{equation*}
-\Wd_\ell-\Wd_{\ell-1}\ \ge\ \tfrac12G_b\,\delta_b^2+\tfrac12G_c\,\delta_c^2
+\Wd_\ell-\Wd_{\ell-1}\ \ge\ \frac12\sum_{i\in\{b,c\}}\Big(\frac1{\Ng_i(\tl_{\ell-1})}-\frac1{\Ng_i(\tl_\ell)}\Big)^{-1}\delta_i^2 ,
 \end{equation*}
-(with $\infty\cdot0=0$). The residual gap $e:=(\muh_b(\tl_\ell)-\muh_c(\tl_\ell))_+$ satisfies
-$\delta_b+\delta_c+e\ge h$.
+where the term of an arm that is not pulled in batch $\ell$ is $0$, as $\delta_i=0$. The residual gap
+$e:=(\muh_b(\tl_\ell)-\muh_c(\tl_\ell))_+$ satisfies $\delta_b+\delta_c+e\ge h$.
 
-\stp3{the series}By the Cauchy--Schwarz inequality,
+\stp3{the series}By the Cauchy--Schwarz inequality, $\sum_iq_iv_i^2\ge(\sum_iv_i)^2/\sum_iq_i^{-1}$ for positive weights $q_i$. We apply it to
+$\delta_b$, $\delta_c$ and $e$ and use $\frac1{\Hh_j(b,c)}=\frac1{\Ng_b(\tl_j)}+\frac1{\Ng_c(\tl_j)}$ for $j=\ell-1$ and $j=\ell$:
 \begin{align*}
-(1+r)(\Wd_\ell-\Wd_{\ell-1})+\tfrac12\Hh_\ell(b,c)e^2
-&\ge\frac{h^2}2\Big(\frac1{(1+r)G_b}+\frac1{(1+r)G_c}+\frac1{\Hh_\ell(b,c)}\Big)^{-1}\\
-&=\frac{h^2}2\cdot\frac{1+r}{\frac1{\Hh_{\ell-1}(b,c)}+\frac r{\Ng_b(\tl_\ell)}+\frac r{\Ng_c(\tl_\ell)}}\\
-&=\frac{(1+r)\,\Sep_{\ell-1}(c)}{1+r\,\Hh_{\ell-1}(b,c)\big(\frac1{\Ng_b(\tl_\ell)}+\frac1{\Ng_c(\tl_\ell)}\big)} ,
+&(1+r)(\Wd_\ell-\Wd_{\ell-1})+\tfrac12\Hh_\ell(b,c)e^2\\
+&\quad\ge\frac{h^2}2\bigg(\frac1{1+r}\Big(\frac1{\Hh_{\ell-1}(b,c)}-\frac1{\Hh_\ell(b,c)}\Big)+\frac1{\Hh_\ell(b,c)}\bigg)^{-1}
+&&\why{Step 2, Cauchy--Schwarz}\\
+&\quad=\frac{h^2}2\cdot\frac{1+r}{\frac1{\Hh_{\ell-1}(b,c)}+\frac r{\Hh_\ell(b,c)}}\\
+&\quad=\frac{(1+r)\,\Sep_{\ell-1}(c)}{1+r\,\Hh_{\ell-1}(b,c)\big(\frac1{\Ng_b(\tl_\ell)}+\frac1{\Ng_c(\tl_\ell)}\big)}
+&&\why{$\Sep_{\ell-1}(c)=\tfrac12\Hh_{\ell-1}(b,c)h^2$}.
 \end{align*}
-where the second line uses $\frac1{\Hh_j(b,c)}=\frac1{\Ng_b(\tl_j)}+\frac1{\Ng_c(\tl_j)}$ for $j=\ell-1$ and $j=\ell$.
 
 \stp4{the plan}By Lemma~\ref{lem:service}, $\Ng_c(\tl_\ell)$ is at least the plan for $s=\tl_\ell/2$, which is the first
 term of \eqref{eq:plan}. So
 \begin{equation*}
-1+\frac{r\,\Hh_{\ell-1}(b,c)}{\Ng_c(\tl_\ell)}\ \le\ \frac{(1+r)\,\Sep_{\ell-1}(c)}{\Lambda} .
+1+\frac{r\,\Hh_{\ell-1}(b,c)}{\Ng_c(\tl_\ell)}\ \le\ \frac{(1+r)\,\Sep_{\ell-1}(c)}{\Bud} .
 \end{equation*}
 The same lemma gives $\Ng_b(\tl_\ell)\ge\tl_\ell/2$, and $\Hh_{\ell-1}(b,c)\le\tl_{\ell-1}$. With
 $\epsilon_\ell:=2r\tl_{\ell-1}/\tl_\ell\to0$, the last quantity of Step~3 is at least
-\begin{equation*}
-\frac{(1+r)\Sep_{\ell-1}(c)}{\frac{(1+r)\Sep_{\ell-1}(c)}{\Lambda}+\epsilon_\ell}
-\ \ge\ \frac{\Lambda}{1+\epsilon_\ell}\ \ge\ (1-\epsilon_\ell)\,\Lambda ,
-\end{equation*}
-because $\Lambda<(1+r)\Sep_{\ell-1}(c)$.
+\begin{align*}
+\frac{(1+r)\Sep_{\ell-1}(c)}{\frac{(1+r)\Sep_{\ell-1}(c)}{\Bud}+\epsilon_\ell}
+&\ge\frac{\Bud}{1+\epsilon_\ell}&&\why{$\Bud<(1+r)\Sep_{\ell-1}(c)$}\\
+&\ge(1-\epsilon_\ell)\,\Bud&&\why{$(1-\epsilon_\ell)(1+\epsilon_\ell)\le1$}.
+\end{align*}
 
-\stp5{conclusion}Since $\Ii_\ell(c)\ge\Wd_\ell+\frac12\Hh_\ell(b,c)e^2$,
+\stp5{conclusion}We obtain
 \begin{align*}
 \Ii_\ell(c)+r\Wd_\ell
-&\ge(1+r)\Wd_\ell+\tfrac12\Hh_\ell(b,c)e^2\\
-&\ge(1+r)\Wd_{\ell-1}+(1-\epsilon_\ell)\Lambda&&\why{Steps 3 and 4}\\
-&\ge(1-\epsilon_\ell)\,\lambda\,\xg_{\ell-1}\log(\tl_\ell/2)&&\why{definition of $\Lambda$}.\qedhere
+&\ge(1+r)\Wd_\ell+\tfrac12\Hh_\ell(b,c)e^2&&\why{definition of $\Ii_\ell(c)$}\\
+&\ge(1+r)\Wd_{\ell-1}+(1-\epsilon_\ell)\Bud&&\why{Steps 3 and 4}\\
+&\ge(1-\epsilon_\ell)\,\lambda\,\xg_{\ell-1}\log(\tl_\ell/2)&&\why{definition of $\Bud$}.\qedhere
 \end{align*}
 \end{proof}
 
 \subsection{Two alternatives for a sub-optimal arm}\label{sec:pf-alt}
 
-We say that an arm $i$ is \dt{t:poor}\emph{poorly sampled} at $\tl_\ell$, relative to a sub-optimal arm $c$, if
+\begin{definition}[poorly sampled arm]\label{def:poor}
+\uses{def:instance, def:learner, def:grid}
+An arm $i$ is \dt{t:poor}\emph{poorly sampled} at $\tl_\ell$, relative to a sub-optimal arm $c$, if
 \begin{equation*}
 \Ng_i(\tl_\ell)<(\log\tl_\ell)^{3/2}\,\Dg_c^{-2},
 \end{equation*}
 and \emph{well sampled} otherwise.
+\end{definition}
 
 \begin{lemma}[poorly sampled arms]\label{lem:poor}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule}
-In the setting of this appendix, let $\ell$ be large, $c$ a sub-optimal arm and $i$ an arm that is
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:poor}
+Under Assumption~\ref{ass:schedule}, let $\ell$ be large, $c$ a sub-optimal arm and $i$ an arm that is
 \term{t:poor}{poorly sampled} at $\tl_\ell$.
 \begin{enumerate}[label=(\roman*)]
 \item If $i=\ld_{\ell-1}$, then $\log\Dg_c^{-2}\ge\log\tl_\ell-o(\log\tl_\ell)$.
@@ -1649,7 +1823,7 @@ In the setting of this appendix, let $\ell$ be large, $c$ a sub-optimal arm and 
 
 \begin{proof}
 \proves{lem:poor}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule, lem:service}
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:poor, lem:service}
 (i) By Lemma~\ref{lem:service}, $\Ng_i(\tl_\ell)\ge\tl_\ell/2$, so $\Dg_c^{-2}\ge\frac12\tl_\ell(\log\tl_\ell)^{-3/2}$.
 
 (ii) If $i=\ld_{\ell-1}$, use (i), $\Ii_{\ell-1}(i)\ge0$ and $\beta\ge(1+\omega)x\ge\kap x$. Otherwise
@@ -1663,8 +1837,8 @@ first case use $\beta'\le\beta$ and $1+\frac{\omega'}4\ge\kap$.
 \end{proof}
 
 \begin{lemma}[two alternatives]\label{lem:alt}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule}
-In the setting of this appendix, let $\ell$ be large and $c$ a sub-optimal arm. For every outcome with
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise}
+Under Assumption~\ref{ass:schedule}, let $\ell$ be large and $c$ a sub-optimal arm. For every outcome with
 $\Zn_\ell<\Rc_\ell$, at least one of the following holds.
 \begin{enumerate}[label=(\alph*)]
 \item (noise or small gap)
@@ -1682,7 +1856,7 @@ $\Zn_\ell<\Rc_\ell$, at least one of the following holds.
 
 \begin{proof}
 \proves{lem:alt}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule, lem:noise, lem:service, lem:spring, lem:poor}
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, def:capped, def:poor, lem:dispersion, lem:noise, lem:service, lem:spring, lem:poor}
 \emph{Idea.} If all the arms concerned are well sampled, a sub-optimal arm looks bad, or the noise is huge. Otherwise we
 look at which arm was poorly sampled, and why. Let $1$ denote an optimal arm.
 
@@ -1719,8 +1893,8 @@ $(\frac12-\frac{\omega'}4)(1+\frac{\omega'}4)=\frac12-\frac{\omega'}8-\frac{\ome
 \subsection{Sub-optimal leaders and open nets are rare}\label{sec:pf-leader}
 
 \begin{lemma}[sub-optimal leader]\label{lem:leader}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule}
-In the setting of this appendix, for $\ell$ large, every sub-optimal arm $c$ and every outcome with
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise}
+Under Assumption~\ref{ass:schedule}, for $\ell$ large, every sub-optimal arm $c$ and every outcome with
 $\ld_\ell=c$,
 \begin{align*}
 \tl_{\ell+1}\ &\le\ \Dg_c^{-2\beta}\,e^{\min(\Zn_\ell,\Rc_\ell)}\,\tl_\ell^{-\gn},\\
@@ -1730,13 +1904,13 @@ $\ld_\ell=c$,
 
 \begin{proof}
 \proves{lem:leader}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule, lem:noise, lem:poor}
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, def:poor, lem:constants, lem:noise, lem:poor}
+\emph{Idea.} If both arms were well sampled, a wrong order of their empirical means would require a huge noise. So one of them is poorly
+sampled: it did not fill its net at $\tl_{\ell-1}$, because of evidence against it. This evidence is at most the noise, for an optimal arm and for
+the future leader alike.
+
 \stp1{the noise is above the ceiling}Suppose $\Zn_\ell\ge\Rc_\ell$. The second bound holds since $\Dg_c\le1$ and
-$\Rc_\ell\ge\log\tl_\ell$ for $\ell$ large. The first one follows from $\Dg_c\le1$ and, for $\ell$ large,
-\begin{equation}\label{eq:above-ceiling}
-\Rc_\ell-\gn\log\tl_\ell\ \ge\ (\kap x^2-\gn)\log\tl_\ell-o(\log\tl_\ell)\ \ge\ \log\tl_{\ell+1},
-\end{equation}
-by \eqref{eq:ceiling} and \eqref{eq:const-1}, since $\kap x^2-\gn\ge\kap x-\gn>x$. From now on
+$\Rc_\ell\ge\log\tl_\ell$ for $\ell$ large. The first one follows from $\Dg_c\le1$ and \eqref{eq:above-ceiling}. From now on
 $\Zn_\ell<\Rc_\ell$. Let $1$ denote an optimal arm.
 
 \stp2{one of the arms $1$, $c$ is poorly sampled}Suppose that both are \term{t:poor}{well sampled}. Then
@@ -1748,18 +1922,17 @@ with $u=\mean$ gives
 for $\ell$ large, a contradiction.
 
 \stp3{conclusion}Let $i\in\{1,c\}$ be poorly sampled. Since $1$ is optimal and $c=\ld_\ell$, Lemma~\ref{lem:noise}(ii)
-gives $\Ii_{\ell-1}(i)\le\Zn_\ell$. The second line of Lemma~\ref{lem:poor}(ii) is then the second bound. The first line
-gives
+gives $\Ii_{\ell-1}(i)\le\Zn_\ell$. The second line of Lemma~\ref{lem:poor}(ii) is then the second bound. For the first bound,
 \begin{align*}
 \Zn_\ell+\beta\log\Dg_c^{-2}-\gn\log\tl_\ell
-&\ge(\kap x-\gn)\log\tl_\ell-o(\log\tl_\ell)\\
+&\ge(\kap x-\gn)\log\tl_\ell-o(\log\tl_\ell)&&\why{Lemma~\ref{lem:poor}(ii), first line}\\
 &\ge\log\tl_{\ell+1}&&\why{\eqref{eq:const-1}, \eqref{eq:ceiling}, $\ell$ large}.\qedhere
 \end{align*}
 \end{proof}
 
 \begin{lemma}[nets of a sub-optimal arm]\label{lem:net}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule}
-In the setting of this appendix, for $\ell$ large, let $c$ be a sub-optimal arm, and let $w_\ell$ be the larger of
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise}
+Under Assumption~\ref{ass:schedule}, for $\ell$ large, let $c$ be a sub-optimal arm, and let $w_\ell$ be the larger of
 $\neta{\ell}(c,2\tl_{\ell+1})$ and $\netb{\ell}(c,2\tl_{\ell+1})$. For every outcome with $w_\ell>1$:
 \begin{enumerate}[label=(\roman*)]
 \item $w_\ell\le\Dg_c^{-2\beta}\,e^{\min(\Zn_\ell,\Rc_\ell)}\,\tl_\ell^{-\gn}$;
@@ -1770,18 +1943,22 @@ $\ \log(\Dg_c\,w_\ell)\le\min(\Zn_\ell,\Rc_\ell)+\big(x-\tfrac12+\tfrac{\omega'-
 
 \begin{proof}
 \proves{lem:net}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule, lem:alt, lem:leader}
-We treat the two nets separately. When they are larger than $1$, their logarithms are
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, lem:constants, lem:alt}
+\emph{Idea.} The logarithm of a net is a budget minus the evidence $\Ii_\ell(c)$. Lemma~\ref{lem:alt} says that either the evidence is large,
+and it pays for the budget, or the noise or $\log\Dg_c^{-2}$ is large, and one of them pays. Above the ceiling $\Rc_\ell$ the noise pays
+alone. Steps 1 to 3 prove (i): both nets above the ceiling, then each net below it. Steps 4 and 5 prove (ii), one net each.
+
+When the two nets are larger than $1$, their logarithms are
 \begin{align*}
 \log\neta{\ell}(c,2\tl_{\ell+1})&=\tfrac1\beta\big(\Rc_\ell-\Ii_\ell(c)\big),\\
 \log\netb{\ell}(c,2\tl_{\ell+1})&=\big(1-\tfrac\omega4\big)x\log\tl_\ell-2\,\Ii_\ell(c)+o(\log\tl_\ell).
 \end{align*}
 
-\stp1{(i) above the ceiling}Suppose $\Zn_\ell\ge\Rc_\ell$. Since $\Dg_c\le1$, it suffices that both logarithms are at most
+\stp1{item (i) above the ceiling}Suppose $\Zn_\ell\ge\Rc_\ell$. Since $\Dg_c\le1$, it suffices that both logarithms are at most
 $\Rc_\ell-\gn\log\tl_\ell$. For the first net this is \eqref{eq:ceiling} and the second part of \eqref{eq:const-1}. For
-the second net this is \eqref{eq:above-ceiling}.
+the second net this is \eqref{eq:above-ceiling}, since its logarithm is at most $\log\tl_{\ell+1}$ for $\ell$ large.
 
-\stp2{(i) for $\neta{\ell}$, below the ceiling}Suppose $\Zn_\ell<\Rc_\ell$. After multiplication by $\beta$, we have to prove
+\stp2{item (i) for $\neta{\ell}$, below the ceiling}Suppose $\Zn_\ell<\Rc_\ell$. After multiplication by $\beta$, we have to prove
 \begin{equation*}
 \Ii_\ell(c)+\beta\,\Zn_\ell+\beta^2\log\Dg_c^{-2}\ \ge\ \Rc_\ell+\beta\,\gn\log\tl_\ell .
 \end{equation*}
@@ -1789,26 +1966,28 @@ By \eqref{eq:const-2} the right-hand side is $(1+\frac{3\omega}8)x^2\log\tl_\ell
 least $(1+\omega)x^2\log\tl_\ell-o(\log\tl_\ell)$ in both cases of Lemma~\ref{lem:alt}: in case (a), multiply the first line by
 $\beta\ge(1+\omega)x$; in case (b), use the first line.
 
-\stp3{(i) for $\netb{\ell}$, below the ceiling}Suppose $\Zn_\ell<\Rc_\ell$. We have to prove
+\stp3{item (i) for $\netb{\ell}$, below the ceiling}Suppose $\Zn_\ell<\Rc_\ell$. We have to prove
 \begin{equation*}
 2\,\Ii_\ell(c)+\Zn_\ell+\beta\log\Dg_c^{-2}\ \ge\ \Big(\big(1-\tfrac\omega4\big)x+\gn\Big)\log\tl_\ell+o(\log\tl_\ell).
 \end{equation*}
 In both cases of Lemma~\ref{lem:alt} the left-hand side is at least $x\log\tl_\ell-o(\log\tl_\ell)$. This is enough
 because $\gn\le\frac{\omega x}8<\frac{\omega x}4$, as $x\le\beta$.
 
-\stp4{(ii) for $\neta{\ell}$}Since $\Ii_\ell(c)\ge0$ and $\Dg_c\le1$, \eqref{eq:ceiling} and the assumption on $\beta$ give
+\stp4{item (ii) for $\neta{\ell}$}Since $\Ii_\ell(c)\ge0$ and $\Dg_c\le1$, \eqref{eq:ceiling} and the assumption on $\beta$ give
 \begin{equation*}
 \log\big(\Dg_c\,\neta{\ell}(c,2\tl_{\ell+1})\big)\ \le\ \tfrac1\beta\Rc_\ell\ \le\
 \tfrac{\kap}{1+\omega}\big(x-\tfrac12\big)\log\tl_\ell+o(\log\tl_\ell).
 \end{equation*}
 
-\stp5{(ii) for $\netb{\ell}$}If $\Zn_\ell\ge\Rc_\ell$ the claim holds, since $\Rc_\ell\ge\frac12\log\tl_\ell$ and the
+\stp5{item (ii) for $\netb{\ell}$}If $\Zn_\ell\ge\Rc_\ell$ the claim holds, since $\Rc_\ell\ge\frac12\log\tl_\ell$ and the
 logarithm of the net is at most $x\log\tl_\ell+o(\log\tl_\ell)$. Suppose $\Zn_\ell<\Rc_\ell$. We have
 $\log\Dg_c=-\frac12\log\Dg_c^{-2}$. In case (a) of Lemma~\ref{lem:alt}, the second line gives
 \begin{align*}
 \log\big(\Dg_c\,\netb{\ell}(c,2\tl_{\ell+1})\big)
-&\le\big(1-\tfrac\omega4\big)x\log\tl_\ell-\tfrac12\log\Dg_c^{-2}+o(\log\tl_\ell)\\
-&\le\Zn_\ell+\Big(x-\tfrac12+\tfrac{\omega'-\omega x}4\Big)\log\tl_\ell+o(\log\tl_\ell),
+&\le\big(1-\tfrac\omega4\big)x\log\tl_\ell-\tfrac12\log\Dg_c^{-2}+o(\log\tl_\ell)
+&&\why{$\Ii_\ell(c)\ge0$}\\
+&\le\Zn_\ell+\Big(x-\tfrac12+\tfrac{\omega'-\omega x}4\Big)\log\tl_\ell+o(\log\tl_\ell)
+&&\why{Lemma~\ref{lem:alt}(a)},
 \end{align*}
 which is enough since $x>1$. In case (b), $-2\Ii_\ell(c)\le\Zn_\ell-x\log\tl_\ell+o(\log\tl_\ell)$, so the logarithm is at
 most $\Zn_\ell+o(\log\tl_\ell)$.
@@ -1817,13 +1996,13 @@ most $\Zn_\ell+o(\log\tl_\ell)$.
 \subsection{Proof of Theorem~\ref{thm:upper}(i)}\label{sec:pf-upper-i}
 
 \begin{lemma}[one batch]\label{lem:onestep}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule}
-In the setting of this appendix, for $\ell$ large, every sub-optimal arm $c$ and every outcome,
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise}
+Under Assumption~\ref{ass:schedule}, for $\ell$ large, every sub-optimal arm $c$ and every outcome,
 \begin{equation*}
 \Ng_c(\tl_{\ell+1})\ \le\ 3\big(\log(2\tl_{\ell+1})\big)^2\,\Ng_c(\tl_\ell)
 +\Dg_c^{-2\beta}\,e^{\min(\Zn_\ell,\Rc_\ell)}\,\tl_\ell^{-\gn} .
 \end{equation*}
-If moreover $\beta\ge(1+\omega)x^2/(x-\frac12)$, then, with $\delta_\ell\to0$ as in the convention above,
+If moreover $\beta\ge(1+\omega)x^2/(x-\frac12)$, then, with $\delta_\ell\to0$ as in Definition~\ref{def:rank-constants},
 \begin{equation*}
 \Dg_c\,\Ng_c(\tl_{\ell+1})\ \le\ 3\big(\log(2\tl_{\ell+1})\big)^2\,\Dg_c\,\Ng_c(\tl_\ell)
 +e^{\min(\Zn_\ell,\Rc_\ell)}\,\tl_\ell^{\,x-\frac12+\frac{\omega'}8+\frac{\omega'-\omega}4+\delta_\ell} .
@@ -1832,40 +2011,79 @@ If moreover $\beta\ge(1+\omega)x^2/(x-\frac12)$, then, with $\delta_\ell\to0$ as
 
 \begin{proof}
 \proves{lem:onestep}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule, lem:service, lem:leader, lem:net}
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, lem:constants, lem:service, lem:leader, lem:net}
 If $c=\ld_\ell$, use $\Ng_c(\tl_{\ell+1})\le\tl_{\ell+1}$ and the two bounds of Lemma~\ref{lem:leader}, with
 $\log\tl_{\ell+1}=x\log\tl_\ell+o(\log\tl_\ell)$ for the second claim. Otherwise let $w_\ell$ be as in Lemma~\ref{lem:net}. Both
-plans are at most $(\log(2\tl_{\ell+1}))^2\Ng_c(\tl_\ell)$ by \eqref{eq:plan}, so Lemma~\ref{lem:service} gives
+plans are at most $(\log(2\tl_{\ell+1}))^2\Ng_c(\tl_\ell)$ by \eqref{eq:plan}, so
 \begin{align*}
 \Ng_c(\tl_{\ell+1})
-&\le\big(\log(2\tl_{\ell+1})\big)^2\,\Ng_c(\tl_\ell)+w_\ell+1\\
-&\le\big(\log(2\tl_{\ell+1})\big)^2\,\Ng_c(\tl_\ell)+2+w_\ell\,\1(w_\ell>1).
+&\le\big(\log(2\tl_{\ell+1})\big)^2\,\Ng_c(\tl_\ell)+w_\ell+1
+&&\why{Lemma~\ref{lem:service}}\\
+&\le\big(\log(2\tl_{\ell+1})\big)^2\,\Ng_c(\tl_\ell)+2+w_\ell\,\1(w_\ell>1)
+&&\why{$w_\ell\le1+w_\ell\1(w_\ell>1)$}.
 \end{align*}
 Here $2\le2(\log(2\tl_{\ell+1}))^2\Ng_c(\tl_\ell)$, because $\log(2\tl_{\ell+1})\ge1$ and every arm is pulled in batch $1$.
 Lemma~\ref{lem:net}(i) gives the first claim. Multiplying by $\Dg_c$, Lemma~\ref{lem:net}(ii) gives the second one.
 \end{proof}
 
+\begin{lemma}[unrolling the batches]\label{lem:unroll}
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, lem:onestep}
+Under Assumption~\ref{ass:schedule}, let $\ell_0$ be a rank such that the first claim of Lemma~\ref{lem:onestep} holds at every rank
+$\ell\ge\ell_0$. For $\ell>\ell_0$ let $(\beta,\omega)$ be the pair used at $\tl_{\ell-1}$, with its $\gn$, and let
+\begin{equation*}
+\Pi_\ell:=\prod_{i=\ell_0}^{\ell-1}3\big(\log(2\tl_{i+1})\big)^2 .
+\end{equation*}
+There is a constant $C$, which depends only on the grid, $K$ and $\ell_0$, such that for every $\ell>\ell_0$ and every sub-optimal arm $c$:
+\begin{enumerate}[label=(\roman*)]
+\item for every outcome,
+\begin{equation}\label{eq:unrolled}
+\Ng_c(\tl_\ell)\ \le\ \Pi_\ell\Big(\tl_{\ell_0}+\Dg_c^{-2\beta}\sum_{i=\ell_0}^{\ell-1}e^{\min(\Zn_i,\Rc_i)}\,\tl_i^{-\gn}\Big);
+\end{equation}
+\item the product satisfies
+\begin{equation}\label{eq:product}
+\Pi_\ell\ \le\ \exp\!\Big(C\big(\log\log(16\tl_\ell)\big)^2\Big);
+\end{equation}
+\item in expectation,
+\begin{equation}\label{eq:finite-time}
+\E_\mean[\Ng_c(\tl_\ell)]\ \le\ \Dg_c^{-2\beta}\,\exp\!\Big(C\big(\log\log(16\tl_\ell)\big)^2\Big);
+\end{equation}
+\item if moreover the second claim of Lemma~\ref{lem:onestep} holds at every rank $\ell\ge\ell_0$, then, for every outcome,
+\begin{equation}\label{eq:unrolled-regret}
+\Dg_c\,\Ng_c(\tl_\ell)\ \le\ \Pi_\ell\Big(\tl_{\ell_0}+\sum_{i=\ell_0}^{\ell-1}e^{\min(\Zn_i,\Rc_i)}\,
+\tl_i^{\,x-\frac12+\frac{\omega_{i-1}}8+\frac{\omega_{i-1}-\omega_i}4+\delta_i}\Big),
+\end{equation}
+where $(\beta_i,\omega_i)$ is the pair used at $\tl_i$ (and $\omega_0:=\omega_1$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\proves{lem:unroll}
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, lem:onestep, lem:noise}
+(i) The pairs used before $\tl_{\ell-1}$ have a degree at most $\beta$ and a constant $\gn$ at least as large. Since $\Dg_c\le1$, the first claim of
+Lemma~\ref{lem:onestep} thus holds at the ranks $\ell_0,\dots,\ell-1$ with the pair $(\beta,\omega)$ in $\Dg_c^{-2\beta}\,\tl_i^{-\gn}$. We unroll it
+from $\ell_0$, where $\Ng_c(\tl_{\ell_0})\le\tl_{\ell_0}$. Every factor of $\Pi_\ell$ is at least $1$.
+
+(ii) The number of factors of $\Pi_\ell$ is at most a constant times $\log\log(16\tl_\ell)$, and so is the logarithm of each factor.
+
+(iii) We take expectations in (i):
+\begin{align*}
+\E_\mean[\Ng_c(\tl_\ell)]
+&\le\Pi_\ell\Big(\tl_{\ell_0}+\Dg_c^{-2\beta}\sum_{i=\ell_0}^{\ell-1}\E_\mean\big[e^{\min(\Zn_i,\Rc_i)}\big]\Big)
+&&\why{\eqref{eq:unrolled}, $\tl_i^{-\gn}\le1$}\\
+&\le\Dg_c^{-2\beta}\,\Pi_\ell\Big(\tl_{\ell_0}+\ell\,\exp\!\Big(C\big(\log\log(16\tl_\ell)\big)^2\Big)\Big)
+&&\why{Lemma~\ref{lem:noise}(v), $\Dg_c\le1$}.
+\end{align*}
+We conclude with (ii) and $\ell\le C\log\log(16\tl_\ell)$, for a larger constant $C$.
+
+(iv) We unroll the second claim of Lemma~\ref{lem:onestep} in the same way, with $\Dg_c\,\Ng_c(\tl_{\ell_0})\le\tl_{\ell_0}$.
+\end{proof}
+
 \begin{proof}[Proof of Theorem~\ref{thm:upper}(i)]
 \proves{thm:upper}
-\uses{def:instance, def:learner, def:grid, def:uniform, def:nap, def:schedule, lem:onestep, lem:noise}
-We first consider any sequence of pairs. Let $\ell_0$ be such that Lemma~\ref{lem:onestep} holds at every rank
-$\ell\ge\ell_0$, and let $(\beta,\omega)$ be the pair used at $\tl_{\ell-1}$, with its $\gn$. The earlier pairs have a smaller
-degree and a larger $\gn$. Since $\Dg_c\le1$, unrolling Lemma~\ref{lem:onestep} from $\ell_0$ gives, for $\ell>\ell_0$,
-\begin{equation}\label{eq:unrolled}
-\Ng_c(\tl_\ell)\ \le\ \Pi_\ell\Big(\tl_{\ell_0}+\Dg_c^{-2\beta}\sum_{i=\ell_0}^{\ell-1}e^{\min(\Zn_i,\Rc_i)}\,\tl_i^{-\gn}\Big),
-\qquad \Pi_\ell:=\prod_{i=\ell_0}^{\ell-1}3\big(\log(2\tl_{i+1})\big)^2 .
-\end{equation}
-The number of factors of $\Pi_\ell$ is at most a constant times $\log\log(16\tl_\ell)$, and the logarithm of each factor
-is of the same order at most. So
-\begin{equation}\label{eq:product}
-\Pi_\ell\ \le\ \exp\!\Big(C\big(\log\log(16\tl_\ell)\big)^2\Big).
-\end{equation}
-Taking expectations and using \eqref{eq:moment} for each $i$,
-\begin{equation}\label{eq:finite-time}
-\E_\mean[\Ng_c(\tl_\ell)]\ \le\ \Dg_c^{-2\beta}\,\exp\!\Big(C'\big(\log\log(16\tl_\ell)\big)^2\Big)\qquad(\ell>\ell_0),
-\end{equation}
-where $C'$ depends only on the grid, $K$ and $\ell_0$. When the pair is constant, $\ell_0$ depends only on the grid, $K$, $\beta$
-and $\omega$. For $\ell\le\ell_0$ the count is at most $\tl_{\ell_0}$, and $\Dg_c^{-2\beta}\ge1$. This proves the bound of (i). The
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, def:uniform, lem:onestep, lem:unroll}
+The pair is constant, so Lemma~\ref{lem:onestep} holds from a rank $\ell_0$ that depends only on the grid, $K$, $\beta$ and $\omega$. For
+$\ell>\ell_0$ the bound of (i) is \eqref{eq:finite-time}. For $\ell\le\ell_0$ the count is at most $\tl_{\ell_0}$, and $\Dg_c^{-2\beta}\ge1$.
+This proves the bound of (i), with a larger constant. The
 exponential is smaller than every power of $\tl_\ell$, up to a constant, so the learner is \unif{\beta}.
 \end{proof}
 
@@ -1873,12 +2091,15 @@ exponential is smaller than every power of $\tl_\ell$, up to a constant, so the 
 
 \begin{proof}
 \proves{thm:upper}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule, lem:onestep, lem:noise}
-The pair is constant. With the same $\ell_0$ and $\Pi_\ell$, unroll the second claim of Lemma~\ref{lem:onestep}, take expectations and use
-\eqref{eq:moment}. For $\ell>\ell_0$ and every sub-optimal arm $c$,
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, lem:noise, lem:onestep, lem:unroll}
+\emph{Idea.} The unrolled bound on $\Dg_c\,\Ng_c(\tl_\ell)$ does not depend on the gap, and its largest term is the last one.
+
+The pair is constant, so both claims of Lemma~\ref{lem:onestep} hold from a rank $\ell_0$ that depends only on the grid, $K$, $\beta$ and
+$\omega$. For $\ell>\ell_0$ and every sub-optimal arm $c$,
 \begin{align*}
 \Dg_c\,\E_\mean[\Ng_c(\tl_\ell)]
-&\le\Pi_\ell\Big(\tl_{\ell_0}+\sum_{i=\ell_0}^{\ell-1}\E_\mean\big[e^{\min(\Zn_i,\Rc_i)}\big]\,\tl_i^{\,x-\frac12+\frac\omega8+\delta_i}\Big)\\
+&\le\Pi_\ell\Big(\tl_{\ell_0}+\sum_{i=\ell_0}^{\ell-1}\E_\mean\big[e^{\min(\Zn_i,\Rc_i)}\big]\,\tl_i^{\,x-\frac12+\frac\omega8+\delta_i}\Big)
+&&\why{\eqref{eq:unrolled-regret}}\\
 &\le\tl_{\ell-1}^{\,x-\frac12+\frac\omega8+o(1)}
 &&\why{\eqref{eq:product}, \eqref{eq:moment}}\\
 &=\tl_\ell^{\,1-\frac1{2x}+\frac\omega{8x}+o(1)}
@@ -1891,26 +2112,60 @@ $\ell$ the regret is at most $\tl_\ell$.
 
 \subsection{Proof of Theorem~\ref{thm:upper}(ii)}\label{sec:pf-upper-ii}
 
-\paragraph{Setting of this subsection} Let $g\in(0,1]$. The instance $\mean$ is such that all its positive gaps are at least
-$g$, and $c$ is a sub-optimal arm. The ranks from which a statement holds may now depend on $g$, but not otherwise on the
-instance. \dt{s:F}Let
+\begin{assumption}[gaps bounded below]\label{ass:gap}
+\uses{def:instance, ass:schedule, def:rank-constants}
+Assumption~\ref{ass:schedule} holds, $g\in(0,1]$, all the positive gaps of the instance $\mean$ are at least $g$, and $c$ is a sub-optimal arm. The
+ranks from which a statement holds may now depend on $g$, but not otherwise on the instance.
+\end{assumption}
+
+\begin{definition}[limiting recursion]\label{def:recursion}
+\dt{s:F}Let $x\in(1,\infty)$, $\beta\in(x,\infty]$ and $\omega\in[0,1]$ with $(1+\omega)x\le\beta$. For $z\in\R$ let
 \begin{equation*}
-\zl_\ell:=\frac{\log\tl_\ell}{\frac{\Dg_c^2}2\,\Ng_c(\tl_\ell)},\qquad
 \Fz(z):=\frac1\beta\Big(\frac{1+\beta}{(1+\omega)x^2}-x\,z\Big),\qquad
-\zs:=\frac{1+\beta}{(1+\omega)\,x^2\,(x+\beta)} .
+\zs:=\frac{1+\beta}{(1+\omega)\,x^2\,(x+\beta)},\qquad f:=\frac1{4x^3} .
 \end{equation*}
-The number $\zs$ is the fixed point of $\Fz$, and $1/\zs$ is the constant to reach. We also use $\Fz$ and $\zs$ for $\omega=0$
-and for $\beta=\infty$, where $\Fz(z)=\zs=1/((1+\omega)x^2)$. Since $\beta\ge(1+\omega)x$, for $z\le1/x^2$,
-\begin{equation}\label{eq:Fpositive}
-\Fz(z)\ \ge\ \Fz\big(\tfrac1{x^2}\big)=\frac1{(1+\omega)x^2}\Big(1-\frac{(1+\omega)x-1}\beta\Big)\ \ge\
-\frac1{(1+\omega)^2x^3}\ \ge\ \frac1{4x^3}=:f .
+For $\beta=\infty$ this means $\Fz(z)=\zs=1/((1+\omega)x^2)$.
+\end{definition}
+
+The number $1/\zs$ is the constant to reach.
+
+\begin{lemma}[fixed point]\label{lem:fixed-point}
+\uses{def:recursion}
+With the notation of Definition~\ref{def:recursion}, for every $z\in\R$,
+\begin{equation}\label{eq:affine}
+\Fz(z)-\zs=-\frac x\beta\,(z-\zs),
 \end{equation}
-We say that $\ell$ is \dt{t:calm}\emph{$\eta$-calm} if $\Zn_\ell\le\eta\log\tl_\ell$.
+where $\frac x\beta=0$ if $\beta=\infty$. If $z\le1/x^2$, then
+\begin{equation}\label{eq:Fpositive}
+\Fz(z)\ \ge\ f .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\uses{def:recursion}
+For $\beta=\infty$ the first claim is clear, and the second one holds since $(1+\omega)x^2\le2x^2\le4x^3$. Let $\beta<\infty$. The function $\Fz$ is
+affine with slope $-x/\beta$, and $\Fz(\zs)=\zs$ because $\zs(1+\frac x\beta)=\frac{1+\beta}{\beta(1+\omega)x^2}$. Moreover, for $z\le1/x^2$,
+\begin{align*}
+\Fz(z)&\ge\Fz\big(\tfrac1{x^2}\big)=\frac1{(1+\omega)x^2}\Big(1-\frac{(1+\omega)x-1}\beta\Big)
+&&\why{$\Fz$ is decreasing}\\
+&\ge\frac1{(1+\omega)^2x^3}&&\why{$\beta\ge(1+\omega)x$}\\
+&\ge f&&\why{$\omega\le1$}.\qedhere
+\end{align*}
+\end{proof}
+
+\begin{definition}[normalised inverse count, calm rank]\label{def:calm}
+\uses{def:instance, def:learner, def:grid, ass:gap, def:noise}
+\dt{s:zl}Under Assumption~\ref{ass:gap}, let
+\begin{equation*}
+\zl_\ell:=\frac{\log\tl_\ell}{\frac{\Dg_c^2}2\,\Ng_c(\tl_\ell)} .
+\end{equation*}
+For $\eta>0$, a rank $\ell$ is \dt{t:calm}\emph{$\eta$-calm} if $\Zn_\ell\le\eta\log\tl_\ell$.
+\end{definition}
 
 \begin{lemma}[one batch on a calm path]\label{lem:path}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule}
-In the setting of this subsection, there are $\eta_0>0$ and $C\ge1$, which depend only on $g$, the grid, $K$ and the
-two pairs, such that for every $\eta\in(0,\eta_0]$ there is $\ell_1$, which depends on the same quantities and on $\eta$, with
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, ass:gap, def:recursion, def:calm}
+Under Assumption~\ref{ass:gap}, let $\Fz$ be the function of Definition~\ref{def:recursion} for the pair used at $\tl_\ell$. There are $\eta_0>0$
+and $C\ge1$, which depend only on $g$, the grid, $K$ and the two pairs, such that for every $\eta\in(0,\eta_0]$ there is $\ell_1$, which depends on the same quantities and on $\eta$, with
 the following property. For every $\ell\ge\ell_1$ that is \term{t:calm}{$\eta$-calm}, with $\varrho:=C\sqrt\eta$,
 \begin{enumerate}[label=(\roman*)]
 \item the leader $\ld_\ell$ is optimal, and $\zl_\ell\le1/x^2$;
@@ -1921,7 +2176,7 @@ the following property. For every $\ell\ge\ell_1$ that is \term{t:calm}{$\eta$-c
 
 \begin{proof}
 \proves{lem:path}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule, lem:noise, lem:service, lem:leader, lem:net}
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, ass:gap, def:recursion, def:calm, lem:constants, lem:dispersion, lem:noise, lem:service, lem:leader, lem:net, lem:fixed-point}
 \emph{Idea.} Without noise the empirical means are accurate, the nets are closed and the count follows the plan of degree $\beta$.
 Write $n:=\Ng_c(\tl_\ell)$. The letter $C$ denotes constants that depend only on $g$, the grid, $K$ and the two pairs, and
 ``$\ell$ large'' may also depend on $g$ and $\eta$.
@@ -1996,7 +2251,8 @@ constant is negligible since $n\to\infty$, and $\log\tl_{\ell+1}/\log\tl_\ell\to
 \end{proof}
 
 \begin{lemma}[the recursion]\label{lem:recursion}
-Let $\beta\in(x,\infty]$ and $\omega\in[0,1]$ with $(1+\omega)x\le\beta$. There are $\varrho_0>0$ and $C\ge1$, which depend only on
+\uses{def:recursion}
+Let $x$, $\beta$, $\omega$, $\Fz$ and $\zs$ be as in Definition~\ref{def:recursion}. There are $\varrho_0>0$ and $C\ge1$, which depend only on
 $x$, $\beta$ and $\omega$, such that for every $\varrho\in(0,\varrho_0]$ and every $\underline z>0$ there is an integer $k_0$ with the following property.
 Let $k_1\ge k_0$ and let $(z_k)_{0\le k\le k_1}$ in $(0,1/x^2]$ satisfy $z_0\ge\underline z$ and
 \begin{equation*}
@@ -2008,31 +2264,35 @@ Then $|z_k-\zs|\le C\varrho$ for every $k$ with $k_0\le k\le k_1$.
 
 \begin{proof}
 \proves{lem:recursion}
+\uses{def:recursion, lem:fixed-point}
+\emph{Idea.} The first term of the minimum lets a small $z_k$ grow geometrically. Once $z_k$ is bounded below, every step contracts the
+distance to $\zs$.
+
 Let $y:=(1+x)/2>1$. Choose $\varrho_0\le f/2$ with $(1-\varrho_0)x\ge y$.
 
 \stp1{leaving $0$}By \eqref{eq:Fpositive}, $z_{k+1}\ge\min(y\,z_k,f/2)$. So $z_k\ge f/2$ after a number of steps that depends only
 on $\underline z$, $y$ and $f$, and this remains true afterwards.
 
-\stp2{contraction}Suppose $z_k\ge f/2$. Since $\Fz(z)-\zs=-\frac x\beta(z-\zs)$, with $\frac x\beta=0$ if $\beta=\infty$,
+\stp2{contraction}Suppose $z_k\ge f/2$. By \eqref{eq:affine},
 \begin{equation*}
 z_{k+1}-\zs\ \le\ \tfrac x\beta|z_k-\zs|+\varrho .
 \end{equation*}
 In the other direction, if the minimum is its second term, $\zs-z_{k+1}\le\frac x\beta|z_k-\zs|+\varrho$. If it is the first one,
 \begin{align*}
-\zs-z_{k+1}&\le\zs-y\,z_k\\
+\zs-z_{k+1}&\le\zs-y\,z_k&&\why{$(1-\varrho)x\ge y$}\\
 &\le|z_k-\zs|-(y-1)\tfrac f2&&\why{$z_k\ge f/2$}\\
 &\le\big(1-(y-1)\tfrac f2\big)\,|z_k-\zs|&&\why{$|z_k-\zs|\le1$},
 \end{align*}
-where $\zs$ and $z_k$ are in $(0,1]$. With $\lambda:=\max(\frac x\beta,\,1-(y-1)\frac f2)<1$ we have in all cases
+where $\zs$ and $z_k$ are in $(0,1]$. With the contraction factor $\chi:=\max(\frac x\beta,\,1-(y-1)\frac f2)<1$ we have in all cases
 \begin{equation*}
-|z_{k+1}-\zs|\ \le\ \lambda\,|z_k-\zs|+\varrho .
+|z_{k+1}-\zs|\ \le\ \chi\,|z_k-\zs|+\varrho .
 \end{equation*}
-Iterating, $|z_k-\zs|\le\frac{2\varrho}{1-\lambda}$ after a number of further steps that depends on $\varrho$ and $\lambda$.
+Iterating, $|z_k-\zs|\le\frac{2\varrho}{1-\chi}$ after a number of further steps that depends on $\varrho$ and $\chi$.
 \end{proof}
 
 \begin{lemma}[noisy paths]\label{lem:noisy}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule}
-In the setting of this subsection, assume that Lemma~\ref{lem:onestep} holds at every rank from $\ell_0$ on. Let $\eta>0$.
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, ass:gap, lem:onestep}
+Under Assumption~\ref{ass:gap}, assume that Lemma~\ref{lem:onestep} holds at every rank from $\ell_0$ on. Let $\eta>0$.
 For every $\ell\ge\ell_0$,
 \begin{equation*}
 \PP_\mean\big(\Zn_\ell>\eta\log\tl_\ell\big)
@@ -2044,7 +2304,10 @@ a fixed pair, $\sum_{\ell\ge\ell_0}q_\ell<\infty$.
 
 \begin{proof}
 \proves{lem:noisy}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule, lem:noise, lem:onestep}
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, ass:gap, lem:onestep, lem:noise, lem:unroll}
+\emph{Idea.} A noisy rank has a probability that is a negative power of the round. The count after it has a moment of order slightly larger than
+$1$ that is $\tl_\ell^{\,o(1)}$, by \eqref{eq:unrolled}. H\"older's inequality combines the two.
+
 \stp1{probabilities}By Markov's inequality and Lemma~\ref{lem:noise}(iv) with $\theta=1/2$,
 \begin{equation}\label{eq:noisy-proba}
 \PP_\mean\big(\Zn_\ell>\eta\log\tl_\ell\big)\ \le\ 2^{K\ell/2}\,\tl_\ell^{-\eta/2},
@@ -2058,16 +2321,22 @@ $\ell_0\le i\le\ell$,
 \end{equation*}
 Here $\gn$ is that of the pair used at $\tl_\ell$. Since $\Rc_i\le2\xg_i\log(2\tl_{i+1})$ is at most a constant times $\log\tl_i$,
 there is $\epsilon\in(0,1)$, which depends only on the grid and $\gn$, with
-$\frac\epsilon{1-\epsilon}\Rc_i\le\gn\log\tl_i$ for every $i$. Then $X_i^{\epsilon/(1-\epsilon)}\le \tl_i^{\gn}$, so
 \begin{equation*}
-\E_\mean\big[X_i^{1/(1-\epsilon)}\big]\ \le\ \tl_i^{\gn}\,\E_\mean[X_i]
-=\E_\mean\big[e^{\min(\Zn_i,\Rc_i)}\big] .
+\frac\epsilon{1-\epsilon}\,\Rc_i\ \le\ \gn\log\tl_i\qquad\text{for every }i .
 \end{equation*}
-By H\"older's inequality, \eqref{eq:moment} and \eqref{eq:noisy-proba},
+Then $X_i^{\epsilon/(1-\epsilon)}\le \tl_i^{\gn}$, so
+\begin{align*}
+\E_\mean\big[X_i^{1/(1-\epsilon)}\big]
+&\le\tl_i^{\gn}\,\E_\mean[X_i]&&\why{$X_i^{1/(1-\epsilon)}=X_i\cdot X_i^{\epsilon/(1-\epsilon)}$}\\
+&=\E_\mean\big[e^{\min(\Zn_i,\Rc_i)}\big]&&\why{definition of $X_i$}.
+\end{align*}
+Hence
 \begin{align*}
 \E_\mean\big[X_i\,\1(\Zn_\ell>\eta\log\tl_\ell)\big]
-&\le\E_\mean\big[X_i^{1/(1-\epsilon)}\big]^{1-\epsilon}\;\PP_\mean\big(\Zn_\ell>\eta\log\tl_\ell\big)^{\epsilon}\\
-&\le\exp\!\Big(C\big(\log\log(16\tl_\ell)\big)^2\Big)\;2^{K\ell/2}\,\tl_\ell^{-\epsilon\eta/2} .
+&\le\E_\mean\big[X_i^{1/(1-\epsilon)}\big]^{1-\epsilon}\;\PP_\mean\big(\Zn_\ell>\eta\log\tl_\ell\big)^{\epsilon}
+&&\why{H\"older}\\
+&\le\exp\!\Big(C\big(\log\log(16\tl_\ell)\big)^2\Big)\;2^{K\ell/2}\,\tl_\ell^{-\epsilon\eta/2}
+&&\why{\eqref{eq:moment}, \eqref{eq:noisy-proba}}.
 \end{align*}
 Multiplying by $\Pi_{\ell+1}$, bounded in \eqref{eq:product}, and by the number $\ell$ of terms keeps a summable
 sequence, because $\log\tl_{\ell+1}$ is of the order of $\log\tl_\ell$. The term $\tl_{\ell_0}$ of \eqref{eq:unrolled} is
@@ -2076,7 +2345,7 @@ treated by \eqref{eq:noisy-proba}.
 
 \begin{proof}[Proof of Theorem~\ref{thm:upper}(ii)]
 \proves{thm:upper}
-\uses{def:instance, def:learner, def:grid, def:nap, def:schedule, lem:path, lem:recursion, lem:noisy}
+\uses{def:family, def:instance, def:learner, def:grid, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, ass:gap, def:recursion, def:calm, lem:onestep, lem:path, lem:recursion, lem:noisy}
 \emph{Idea.} We split according to the last noisy batch end before $\tl_\ell$.
 
 \stp1{parameters}The pair is constant. Let $g$ be the smallest positive gap. Let $\eta$ be small enough for Lemma~\ref{lem:path}, with $\varrho=C\sqrt\eta\le\varrho_0$, and let
@@ -2101,7 +2370,8 @@ them,
 \stp4{upper bound}Taking expectations, for $\ell$ large,
 \begin{align*}
 \E_\mean[\Ng_c(\tl_\ell)]
-&=\E_\mean\big[\Ng_c(\tl_\ell)\1(E_\ell)\big]+\sum_{j=j_0}^{\ell-1}\E_\mean\big[\Ng_c(\tl_\ell)\1(E_{\ell,j})\big]\\
+&=\E_\mean\big[\Ng_c(\tl_\ell)\1(E_\ell)\big]+\sum_{j=j_0}^{\ell-1}\E_\mean\big[\Ng_c(\tl_\ell)\1(E_{\ell,j})\big]
+&&\why{partition}\\
 &\le\frac{2\log\tl_\ell}{\Dg_c^2(\zs-C'\sqrt\eta)}
 +C''\log\tl_\ell\sum_{j\ge j_0}\PP_\mean\big(\Zn_j>\eta\log\tl_j\big)\\
 &\qquad+\sum_{j\ge j_0}\E_\mean\big[\Ng_c(\tl_{j+1})\1(\Zn_j>\eta\log\tl_j)\big]
@@ -2124,7 +2394,7 @@ and the last factor tends to $1$ as $j_0\to\infty$. Letting $\eta\to0$, the limi
 
 \begin{proof}
 \proves{thm:boundary}
-\uses{def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:nap, def:schedule, lem:noise, lem:onestep, lem:path, lem:recursion, lem:noisy, thm:upper}
+\uses{def:family, def:instance, def:learner, def:grid, def:infomodel, def:uniform, def:nap, def:schedule, ass:schedule, def:rank-constants, def:noise, ass:gap, def:recursion, def:calm, lem:noise, lem:onestep, lem:unroll, lem:path, lem:recursion, lem:noisy, thm:upper}
 \emph{Idea.} The learner keeps a pair of parameters for a long time, then takes a better one. Every lemma of this appendix
 holds after a rank that depends only on the grid, $K$ and finitely many pairs. So the changes can be made late enough.
 
@@ -2137,25 +2407,46 @@ $\bar\beta_k\ge(1+\bar\omega_k)x^2/(x-\frac12)\ge(1+\bar\omega_k)x$.
 \end{itemize}
 Phase $k$ is the set of ranks $\ell$ with $L_k\le\ell<L_{k+1}$, where $1=L_1<L_2<\cdots$ are chosen below. The learner is
 the \term{t:schedule}{scheduled} \NAP{} that uses the pair $(\bar\beta_k,\bar\omega_k)$ at $\tl_\ell$ for $\ell$ in phase $k$. The
-sequence of pairs satisfies the conditions of this appendix. In phase $k\ge2$ the pair used at $\tl_{\ell-1}$ is that of $k$
+sequence of pairs satisfies Assumption~\ref{ass:schedule}. In phase $k\ge2$ the pair used at $\tl_{\ell-1}$ is that of $k$
 or, if $\ell=L_k$, that of $k-1$.
 
-For (ii), let $u_k\ge1$ be such that $u^{2\bar\beta_k}\le\Psi(u)$ for every $u\ge u_k$. It exists by the assumption on $\Psi$.
+For (ii), let $u_k\ge1$ be such that
+\begin{equation*}
+u^{2\bar\beta_k}\ \le\ \Psi(u)\qquad\text{for every }u\ge u_k .
+\end{equation*}
+It exists by the assumption on $\Psi$.
 
-\stp2{the ranks}Let $\ell_0$ be a rank from which Lemma~\ref{lem:onestep} holds for the first pair. For $k\ge2$, let $\eta_k>0$ be such
-that Lemma~\ref{lem:path} with $g=1/k$ applies in phase $k$ with $\eta=\eta_k$ and $\varrho\le1/k$. We choose $L_2>\ell_0$, then
-$L_3$, and so on, so large that for every $k\ge2$:
+\stp2{the ranks}Let $\ell_0$ be a rank from which Lemma~\ref{lem:onestep} holds for the first pair, with both claims in case (ii).
+
+\emph{The levels of noise.} Let $k\ge2$. Two combinations of pairs $\big((\beta',\omega'),(\beta,\omega)\big)$ occur in phase $k$: the pairs of $k-1$ and $k$ at the
+rank $L_k$, and the pair of $k$ twice at the later ranks. Let $\eta_k>0$ be so small that, for each of these two combinations, Lemma~\ref{lem:path} with
+$g=1/k$ applies with
+\begin{equation*}
+\eta=\eta_k\qquad\text{and}\qquad\varrho\le\frac1k .
+\end{equation*}
+
+\emph{The bounds on the noisy ranks.} Let $(q^{(k)}_\ell)_{\ell\ge\ell_0}$ be the explicit sequence given by the proof of Lemma~\ref{lem:noisy} for $g=1/k$,
+$\eta=\eta_k$ and the pair of $k$. It is a function of these parameters, the grid, $K$ and $\ell_0$ only, and its sum is finite.
+
+\emph{The choice.} We choose $L_2>\ell_0$, then $L_3$, and so on, so large that for every $k\ge2$:
 \begin{enumerate}[label=(\alph*)]
 \item Lemma~\ref{lem:onestep} holds at every rank of phase $k$, with $\delta_\ell\le1/k$ for (ii);
 \item Lemma~\ref{lem:path} with $g=1/k$ and $\eta=\eta_k$ holds at every rank of phase $k$;
-\item $\sum_{\ell\ge L_k}q_\ell\le2^{-k}$, where $(q_\ell)$ is given by Lemma~\ref{lem:noisy} for $g=1/k$, $\eta=\eta_k$ and the pair of $k$;
-\item for (ii), $\log\tl_{L_k}\ge u_k^{2\bar\beta_k}$.
+\item the noisy ranks are negligible:
+\begin{equation*}
+\sum_{\ell\ge L_k}q^{(k)}_\ell\ \le\ 2^{-k} ;
+\end{equation*}
+\item for (ii),
+\begin{equation*}
+\log\tl_{L_k}\ \ge\ u_k^{2\bar\beta_k} .
+\end{equation*}
 \end{enumerate}
 This is possible: each condition holds for $L_k$ larger than a rank that depends only on the grid, $K$, $\ell_0$ and the pairs
-of $k-1$ and $k$, and on $u_k$ in (d).
+of $k-1$ and $k$, and on $u_k$ in (d). By (a), the hypothesis of Lemma~\ref{lem:noisy} holds for the final sequence of pairs. So this lemma bounds the
+noisy ranks of phase $k$ by $q^{(k)}_\ell$.
 
 \stp3{bounds on the counts}By (a), Lemma~\ref{lem:onestep} holds at every rank from $\ell_0$ on. Let $\ell>\ell_0$ and let $k$ be the phase of
-$\ell-1$. By \eqref{eq:finite-time},
+$\ell-1$. By Lemma~\ref{lem:unroll}(iii),
 \begin{equation*}
 \E_\mean[\Ng_c(\tl_\ell)]\ \le\ \Dg_c^{-2\bar\beta_k}\,\exp\!\Big(C'\big(\log\log(16\tl_\ell)\big)^2\Big),
 \end{equation*}
@@ -2166,15 +2457,13 @@ is \unif{\beta}. In case (ii), if $1/\Dg_c\ge u_k$ then $\Dg_c^{-2\bar\beta_k}\l
 \end{equation*}
 by (d), and $\Psi\ge1$. This gives the second bound of (ii), with another constant.
 
-\stp4{the worst-case regret in case (ii)}We unroll the second claim of Lemma~\ref{lem:onestep} as in
-Subsection~\ref{sec:pf-upper-iii}. The exponent of $\tl_i$ in the sum is
-\begin{equation*}
-x-\tfrac12+\tfrac{\omega'}8+\tfrac{\omega'-\omega}4+\delta_i ,
-\end{equation*}
-where $(\beta,\omega)$ and $(\beta',\omega')$ are the pairs used at $\tl_i$ and $\tl_{i-1}$. By (a) it tends to $x-\frac12$ as
-$i\to\infty$, uniformly over the instances. So
-$\Dg_c\,\E_\mean[\Ng_c(\tl_\ell)]\le\tl_{\ell-1}^{\,x-\frac12+o(1)}=\tl_\ell^{\,1-\frac1{2x}+o(1)}$, uniformly over the
-instances and the sub-optimal arms.
+\stp4{the worst-case regret in case (ii)}We use \eqref{eq:unrolled-regret}. By (a), and since the margins $\bar\omega_k$ tend to $0$, the exponent of
+$\tl_i$ there tends to $x-\frac12$ as $i\to\infty$, uniformly over the instances. So, uniformly over the instances and the sub-optimal arms,
+\begin{align*}
+\Dg_c\,\E_\mean[\Ng_c(\tl_\ell)]
+&\le\tl_{\ell-1}^{\,x-\frac12+o(1)}&&\why{\eqref{eq:unrolled-regret}, \eqref{eq:product}, \eqref{eq:moment}}\\
+&=\tl_\ell^{\,1-\frac1{2x}+o(1)}&&\why{$\log\tl_\ell/\log\tl_{\ell-1}\to x$}.
+\end{align*}
 
 \stp5{calm paths}Fix the instance, the sub-optimal arm $c$ and an integer $m\ge2$ such that all the positive gaps are at least
 $1/m$. Call a rank $\ell$ of a phase $k\ge m$ \emph{noisy} if $\Zn_\ell>\eta_k\log\tl_\ell$. Let $E_\ell$ and $E_{\ell,j}$ be the events of
@@ -2219,12 +2508,21 @@ $x^2(x+\beta)/(1+\beta)$ in case (i) and $x^2$ in case (ii).
 Technique (where) & Earliest source found \\
 \midrule
 Change of measure on a high-probability event of the log-likelihood ratio (Lemma~\ref{lem:llr}) & classical, \citet{LR85} \\
-Rewards of one batch tilted towards the largest mean, the learner being unable to react inside a batch (law $\QQ_\ell$,
-Proposition~\ref{prop:key}) & \citet[Theorem~4.1]{INC-P000} \\
-A gap chosen after the learner's decision in a middle batch, to use uniformity (Lemma~\ref{lem:middle},
+Sample size before the last stage forced by an intermediate law (law $\QQ_\ell$, Lemma~\ref{lem:middle},
+Proposition~\ref{prop:key}) & \citet[Theorem~3 and its proof]{L83}, for multi-stage tests \\
+A reference measure for the rewards observed before a batch (law $\QQ_\ell$) & \citet[Section~3.2, Lemmas~4--5]{GHRZ19} \\
+Rewards of one batch tilted towards the largest mean, with consistency at two neighbouring instances
+(Proposition~\ref{prop:key}) & \citet[Theorem~4.1]{INC-P000}, from the two previous sources \\
+A gap chosen after the cost of a path over three batches, to use uniformity (Lemma~\ref{lem:middle},
 Proposition~\ref{prop:key}) & source not known \\
-Forced exploration of size a power of the round, decreasing with the evidence (net) & source not known in this form;
-\HY{} \citep[Definition~5.1]{INC-P000} also uses nets \\
+Net: an arm is explored while the logarithm of its count plus its evidence is below a multiple of the logarithm of the round
+(Section~\ref{sec:upper}, Lemmas~\ref{lem:poor} and~\ref{lem:net}) & rule of \texttt{DMED} and index of \texttt{IMED},
+\citet[(3) and Algorithm~1]{HT15}; weight on the logarithm and frozen statistics, \citet[Definition~5.1]{INC-P000}. New here,
+as far as we know: a weight equal to the degree of uniformity \\
+Evidence and separation: Gaussian generalised likelihood ratio of two arms (Section~\ref{sec:upper}, Lemma~\ref{lem:noise}) &
+\citet[Section~3.2, (7)]{GK16} \\
+Dispersion of the batch means added to the evidence, so that one $\chi^2$ variable pays for the change of measure
+(Lemma~\ref{lem:noise}) & source not known \\
 Two indistinguishable instances at a batch end (Proposition~\ref{prop:threshold}) & \citet[Theorem~4]{PRCS16}, \citet[Lemma~2]{GHRZ19} \\
 Exponential moments of a sum of $\chi^2$ variables, one per batch (Lemma~\ref{lem:noise}) & classical \\
 Plan by a harmonic mean and its energy inequality (Lemma~\ref{lem:spring}) & source not known \\
@@ -2250,17 +2548,19 @@ $\tl_\ell$, $\xg_\ell$, $\Gr$, $\Gx_x$ & batch ends, ratios of logarithms, sets 
 $\Mz$ & doubly anytime model & Definition~\ref{def:infomodel} \\
 $\beta$ & degree of uniformity & Definition~\ref{def:uniform} \\
 $\cA$, $\cB$, $\Vl_\ell$ & costs per pull, cost of a path & Definition~\ref{def:costs} \\
-$\QQ_\ell$ & law with tilted rewards of $a$ & Subsection~\ref{sec:pf-key} \\
+$\QQ_\ell$ & law with tilted rewards of $a$ & Definition~\ref{def:tilt} \\
 $\CJ$ & regularity constant of the family & Lemma~\ref{lem:family} \\
 $\mb_{c,j}$, $\Xb_{c,j}$, $\muh_c$, $\ld_\ell$ & batch counts and means, empirical means, leader & Section~\ref{sec:upper} \\
 $\Wd_\ell$, $\Hh_\ell$, $\Ii_\ell$ & dispersion, effective sample size, evidence & Section~\ref{sec:upper} \\
 $\Sep_\ell$, $\Bud_\ell$, $\net_\ell$, $\plan_\ell$ & separation, budget, net, plan & Section~\ref{sec:upper} \\
-$\neta{\ell}$, $\plana{\ell}$, $\netb{\ell}$, $\planb{\ell}$, $\Tg_\ell$ & the two pairs of the learner, target & Section~\ref{sec:upper} \\
+$\Tg_\ell$ & target & Section~\ref{sec:upper} \\
 $\beta_\ell$, $\omega_\ell$, $\Psi$ & parameters of the scheduled \NAP, remainder factor & Section~\ref{sec:upper} \\
 $\omega$ & margin of \NAP & Section~\ref{sec:upper} \\
-$\kap$, $\gn$, $\Rc_\ell$ & constants and ceiling of the proof & Appendix~\ref{sec:pf-upper} \\
-$\Dd_\ell(u)$, $\Zn_\ell$ & information against $u$, noise & Subsection~\ref{sec:pf-noise} \\
-$\zl_\ell$, $\Fz$, $\zs$ & normalised inverse count, its recursion, fixed point & Subsection~\ref{sec:pf-upper-ii} \\
+$\neta{\ell}$, $\plana{\ell}$, $\netb{\ell}$, $\planb{\ell}$ & the two nets and the two plans of the target & Definition~\ref{def:rank-constants} \\
+$\kap$, $\gn$, $\Rc_\ell$ & constants and ceiling of the proof & Definition~\ref{def:rank-constants} \\
+$\Dd_\ell(u)$, $\Zn_\ell$ & information against $u$, noise & Definition~\ref{def:noise} \\
+$\Fz$, $\zs$ & limiting recursion, its fixed point & Definition~\ref{def:recursion} \\
+$\zl_\ell$ & normalised inverse count & Definition~\ref{def:calm} \\
 \bottomrule
 \end{tabular}
 \end{center}

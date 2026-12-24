@@ -18,7 +18,8 @@ plt.rcParams.update({"font.size": 8.5, "axes.edgecolor": MUTED, "axes.labelcolor
                      "axes.axisbelow": True, "lines.linewidth": 1.8, "lines.markersize": 5, "legend.frameon": False,
                      "pdf.fonttype": 42})
 STYLE = {"NAP16": ("#257de0", "o", "-", r"NAP, $\beta=1.6$"), "NAP28": ("#f47230", "s", "-", r"NAP, $\beta=2.8$"),
-         "TS": ("#00b894", "^", "--", "Thompson sampling"), "UCB": ("#f2a600", "D", "--", "UCB")}
+         "TS": ("#00b894", "^", "--", "Thompson sampling"), "UCB": ("#f2a600", "D", "--", "UCB"),
+         "BaSE": ("#8a5cc2", "v", ":", "BaSE (known horizon)")}
 
 
 def save(fig, name):
@@ -56,7 +57,7 @@ def main():
     axs[2].set(xscale="log", yscale="log", xlabel="gap (log scale)", title=f"last batch end, {R['grid'][-1]}")
     axs[2].set_xticks([0.05, 0.1, 0.2, 0.5, 1.0], ["0.05", "0.1", "0.2", "0.5", "1"])
     axs[2].minorticks_off()
-    fig.legend(*axs[0].get_legend_handles_labels(), loc="outside lower center", ncol=4)
+    fig.legend(*axs[0].get_legend_handles_labels(), loc="outside lower center", ncol=5)
     save(fig, "fig_counts")
 
     fig, axs = plt.subplots(1, 2, figsize=(7.0, 2.7), layout="constrained")

@@ -117,3 +117,43 @@ exp((L-evidence)/beta) pulls: gives uniformity by itself. Plan: n solves the har
   asked to break the proofs. No error found in the proofs. It found sentences in the abstract, the introduction and Section 6.4 that
   claimed more than the theorems (a bound "polynomial in 1/gap" without "subpolynomial in the round"; "exact
   boundary"): corrected.
+
+# 2026-12-24, revise, claude-opus-5-6 (round 1 of the referees)
+
+No mathematical error was reported. All the defects are fixed, none is disputed. No claim of a theorem changed.
+
+## Answers
+
+- SC1.1 (net, evidence): the equivalence "count below its net iff r log N + I < lambda log s" is in Section 6.1, with HT15 (3) and
+  Algorithm 1, and P000 Definition 5.1 for the weight and the frozen statistics; GK16 Section 3.2 (7) for the pairwise part.
+  Rows of `sec:attribution` corrected. New, as far as we know: weight = degree of uniformity, dispersion in the evidence.
+- SC1.2 (Lorden): paragraph "Multi-stage tests" in `sec:related`; L83 and GHRZ19 Section 3.2 in `sec:attribution`.
+- SC1.3 (double explore-then-commit): JXXG21 read (literature/notes/JXXG21.md), compared in `sec:related`, `tab:comparison`, dossier.
+- SC1.4: "known horizon" for MG17 in the text and the table; Lai87 Theorem 2 in the text and the table.
+- SC1.5: see "Experiments" below; script and command named in `sec:examples`; reason why HY is not run.
+- SC1.6: gap s -> sigma; cost c -> zeta; events B, B' -> calligraphic E, E'; budget Lambda -> calligraphic B; base measure lambda ->
+  nu_o; threshold lambda -> y; contraction factor lambda -> chi. c is always an arm, s always a round.
+- SC1.7: a reason on the lines of the align chains of Appendices B and C. Lines without one are pure algebra.
+- SC1.8: "Idea." paragraphs in the proofs of `thm:lower`, `thm:price`, `lem:noise`, `lem:service`, `lem:leader`, `lem:net`,
+  `lem:recursion`, `lem:noisy`, `thm:upper`(iii).
+- SC1.9: paragraph "Change of reward class" in `sec:setting`.
+- SC1.10: the four targets are written inside the definition of T; their short names are defined in Appendix C only
+  (`def:rank-constants`); costs renamed Phi_1, Phi_2; G_i expanded in `lem:spring`.
+- SC1.11: `thm:boundary` Steps 1-2, the setting of `sec:pf-key` (now `ass:key`) and Section 7.1 displayed.
+- PF1.1: `\uses` of `cor:hy`, `thm:upper`, `lem:recursion` and all of Appendix C redone. A script found no unknown label, no
+  cycle, and no lemma named in a proof and missing from its list.
+- PF1.2: eq:moment is `lem:noise`(v); eq:unrolled, eq:product, eq:finite-time and eq:unrolled-regret are `lem:unroll`.
+- PF1.3: new nodes `ass:schedule`, `def:rank-constants`, `lem:constants`, `def:noise`, `lem:dispersion`, `def:capped`, `def:poor`,
+  `ass:gap`, `def:recursion`, `lem:fixed-point`, `def:calm`; in Appendix B `ass:key`, `def:tilt`.
+- PF1.4: the two combinations of pairs of phase k are named; q^(k) is the explicit sequence of the proof of `lem:noisy`; its
+  hypothesis holds by (a).
+- Remark of the draft-judge: comparison with WF23 added to `sec:related`.
+
+## Experiments (replaces the figures given above)
+
+- Thompson sampling now has the standard normal prior of KO21b Algorithm 1 (it had a flat prior). UCB: 40000 runs instead of 1000 (code
+  vectorised for two arms). BaSE added (GHRZ19 Algorithm 1, gamma = 1, imposed grid, knows the last end), 40000 runs.
+- experiments.py takes about two minutes. NAP is unchanged, and so are the medians on the long grid (2.42 and 2.28).
+- BaSE has the smallest regret at the two smallest gaps (it knows the horizon) and is above UCB elsewhere.
+- Not done: a Bernoulli panel with HY, and a panel of gap^(2 beta) E N against the gap (both optional in the report). The second one would
+  mostly show the unspecified constants at these horizons.

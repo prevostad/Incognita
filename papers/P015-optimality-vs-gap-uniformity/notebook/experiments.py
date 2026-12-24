@@ -1,6 +1,6 @@
 """P015: the simulations of Section "Numerical experiments". Writes results.json next to this file.
 
-    python3 notebook/experiments.py        (about a minute, at most 4 processes; numpy, scipy)
+    python3 notebook/experiments.py        (about two minutes, at most 4 processes; numpy, scipy)
 
 Setup: two Gaussian arms of variance 1, means 1/2 + gap/2 and 1/2 - gap/2 (gap <= 1), arm 1 is the bad one.
 """
@@ -11,20 +11,21 @@ import time
 
 import numpy as np
 
-from algos import nap, power_grid, ts, ucb
+from algos import base, nap, power_grid, ts, ucb
 
 OMEGA = 0.1
 X = 1.4
 SEED = 20261224
 HERE = pathlib.Path(__file__).parent
-RUNS = {"NAP16": 40000, "NAP28": 40000, "TS": 40000, "UCB": 1000}
+RUNS = {"NAP16": 40000, "NAP28": 40000, "TS": 40000, "UCB": 40000, "BaSE": 40000}
 
 
 def one(job):
     """One curve: learner number i on gap number j, with its own seed."""
     name, i, j, gap, grid = job
     rng = np.random.default_rng([SEED, i, j])
-    f = {"NAP16": lambda *z: nap(*z, 1.6, OMEGA), "NAP28": lambda *z: nap(*z, 2.8, OMEGA), "TS": ts, "UCB": ucb}[name]
+    f = {"NAP16": lambda *z: nap(*z, 1.6, OMEGA), "NAP28": lambda *z: nap(*z, 2.8, OMEGA), "TS": ts, "UCB": ucb,
+         "BaSE": base}[name]
     return f"{name}/{gap}", summary(f(means(gap), grid, RUNS[name], rng))
 
 

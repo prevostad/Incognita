@@ -4,7 +4,10 @@ Rewards are drawn batch by batch: given the counts of a batch, the batch mean of
 N(mu, 1/m), independent of the past (the actions of a batch only depend on the previous batches).
 
 NAP(beta, omega): exactly the definition of the paper (dyadic blocks included).
-TS: batched Thompson sampling with a flat Gaussian prior, posterior frozen at the batch ends.
+TS: batched Thompson sampling, Algorithm 1 of Kalkanli-Ozgur (2021): prior N(0, 1) on each mean, posterior
+     frozen at the batch ends.
+BaSE: Algorithm 1 of Gao, Han, Ren, Zhou (2019) on the imposed grid; it knows the last batch end T. gamma = 1 as in
+     their experiments.
 UCB: the asymptotically optimal UCB index of Lattimore-Szepesvari (Algorithm 6, f(t) = 1 + t log^2 t), means
      frozen at the batch ends, counts updated at every round; simulated round by round.
 """
@@ -109,27 +112,51 @@ def ts(mu, grid, runs, rng):
     out[:, 0] = st.N
     for l in range(1, len(grid)):
         n = int(grid[l] - grid[l - 1])
-        sd = np.sqrt((1 / st.N).sum(axis=1))
-        p = norm.cdf((st.mean[:, 1] - st.mean[:, 0]) / sd)
+        post = st.N * st.mean / (1 + st.N)
+        sd = np.sqrt((1 / (1 + st.N)).sum(axis=1))
+        p = norm.cdf((post[:, 1] - post[:, 0]) / sd)
         k = rng.binomial(n, p)
         st.add(np.stack([n - k, k], axis=1))
         out[:, l] = st.N
     return out
 
 
-def ucb(mu, grid, runs, rng):
+def base(mu, grid, runs, rng, gamma=1.0):
+    """Two arms. The active arms are pulled in turn; at an end before T an arm is eliminated when its mean is below
+    the other one by sqrt(gamma log(2T) / n), n the smallest count; the last batch pulls the active arm of largest mean."""
+    assert len(mu) == 2
     st = State(mu, runs, rng)
-    out = np.zeros((runs, len(grid), st.K))
-    st.add(np.tile(first_batch(st.K, int(grid[0])), (runs, 1)))
+    out = np.zeros((runs, len(grid), 2))
+    st.add(np.tile(first_batch(2, int(grid[0])), (runs, 1)))
     out[:, 0] = st.N
-    r = np.arange(runs)
+    alone = np.full(runs, -1)                       # the remaining arm, or -1 when both are active
     for l in range(1, len(grid)):
-        cur = st.N.copy()
+        n = int(grid[l] - grid[l - 1])
+        gap = st.mean[:, 1] - st.mean[:, 0]
+        best = (gap > 0).astype(int)
+        out_now = np.abs(gap) >= np.sqrt(gamma * np.log(2 * float(grid[-1])) / st.N.min(axis=1))
+        alone = np.where((alone < 0) & (out_now | (l == len(grid) - 1)), best, alone)
+        both = first_batch(2, n)
+        m1 = np.where(alone < 0, both[1], np.where(alone == 1, n, 0))
+        st.add(np.stack([n - m1, m1], axis=1))
+        out[:, l] = st.N
+    return out
+
+
+def ucb(mu, grid, runs, rng):
+    """Two arms (written without fancy indexing, for speed)."""
+    assert len(mu) == 2
+    st = State(mu, runs, rng)
+    out = np.zeros((runs, len(grid), 2))
+    st.add(np.tile(first_batch(2, int(grid[0])), (runs, 1)))
+    out[:, 0] = st.N
+    for l in range(1, len(grid)):
+        n1 = st.N[:, 1].copy()
+        m0, m1 = st.mean[:, 0], st.mean[:, 1]
         for t in range(int(grid[l - 1]) + 1, int(grid[l]) + 1):
-            w = 2 * np.log(1 + t * np.log(t) ** 2)
-            a = np.argmax(st.mean + np.sqrt(w / cur), axis=1)
-            cur[r, a] += 1
-        st.add(cur - st.N)
+            w = np.sqrt(2 * np.log(1 + t * np.log(t) ** 2))
+            n1 += m1 + w / np.sqrt(n1) > m0 + w / np.sqrt(t - 1 - n1)
+        st.add(np.stack([grid[l] - n1, n1], axis=1) - st.N)
         out[:, l] = st.N
     return out
 
