@@ -567,7 +567,9 @@ public import Incognita.P013.EmptyIndex
 public import Incognita.P013.ExactConstant
 public import Incognita.P013.Gain
 public import Incognita.P013.GridLimit
+public import Incognita.P013.GridOptimal
 public import Incognita.P013.GridRate
+public import Incognita.P013.GridUpperBound
 public import Incognita.P013.HatFunctions
 public import Incognita.P013.LowerBound
 public import Incognita.P013.OptimalArm
@@ -576,8 +578,10 @@ public import Incognita.P013.OptimalArmSchedule
 public import Incognita.P013.ProgrammeLSC
 public import Incognita.P013.ProgrammeShape
 public import Incognita.P013.Projection
+public import Incognita.P013.Reduction
 public import Incognita.P013.RefinedUpperBound
 public import Incognita.P013.RoundedDecomposition
+public import Incognita.P013.RoundedHistory
 public import Incognita.P013.RoundedRun
 public import Incognita.P013.Rounding
 public import Incognita.P013.SourceExponent

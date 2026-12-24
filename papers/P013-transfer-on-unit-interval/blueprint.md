@@ -28,7 +28,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | thm:fast | proved | `Incognita.P013.fast_optimal_arm` | the last claim; in `Incognita/P013/OptimalArm.lean`: lem:opt-fast, whose constant `C⋆` at `η = min (1, g)` depends only on `ε`, `ψ` and `g` |
 | cor:exact | frozen | `Incognita.Statements.P013.exact_constant` | consistency and numbers of pulls; decision 18; proof: `Incognita.P013.exact_constant` |
 | cor:exact | proved | `Incognita.P013.exact_constant` | consistency and numbers of pulls; in `Incognita/P013/ExactConstant.lean`, as in the paper; the consistency is `isConsistentOnSizes_roundedTransfer` |
-| cor:exact | frozen | `Incognita.Statements.P013.exact_regret` | regret, and its least value over `Cons(N')`; decision 18 |
+| cor:exact | frozen | `Incognita.Statements.P013.exact_regret` | regret, and its least value over `Cons(N')`; decision 18; proof: `Incognita.P013.exact_regret` |
+| cor:exact | proved | `Incognita.P013.exact_regret` | regret, and its least value over `Cons(N')`; in `Incognita/P013/GridOptimal.lean`, as in the paper, with the sums over the arms of cor:optimal |
 | prop:gain | frozen | `Incognita.Statements.P013.gain_criterion` | (a); proof: `Incognita.P013.gain_criterion` |
 | prop:gain | frozen | `Incognita.Statements.P013.gain_many_samples` | (b); proof: `Incognita.P013.gain_many_samples` |
 | prop:gain | frozen | `Incognita.Statements.P013.gain_mean_comparison` | (c); proof: `Incognita.P013.gain_mean_comparison` |
@@ -49,10 +50,14 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:grid-barrier | frozen | `Incognita.Statements.P013.grid_size_barrier` | `roundedTransfer unitTvClass (fun _ ↦ l) M δ`; decision 8 |
 | thm:main | frozen | `Incognita.Statements.P013.grid_constant_limit` | (iii) only; proof: `Incognita.P013.grid_constant_limit` |
 | thm:main | proved | `Incognita.P013.grid_constant_limit` | (iii) only; in `Incognita/P013/GridLimit.lean`, as in the paper |
-| thm:main | frozen | `Incognita.Statements.P013.grid_upper_bound` | (i) and (ii) |
-| cor:optimal | frozen | `Incognita.Statements.P013.grid_optimal_constant` | consistency and numbers of pulls; decision 18 |
-| cor:optimal | frozen | `Incognita.Statements.P013.grid_optimal_regret` | regret; decision 18 |
-| prop:fixed-grid | frozen | `Incognita.Statements.P013.grid_suboptimal` | `𝒦^(M)_2`: `unitGridKs`; decisions 7, 8, 12 |
+| thm:main | frozen | `Incognita.Statements.P013.grid_upper_bound` | (i) and (ii); proof: `Incognita.P013.grid_upper_bound` |
+| thm:main | proved | `Incognita.P013.grid_upper_bound` | (i) and (ii); in `Incognita/P013/GridUpperBound.lean`, as in the paper, from `Incognita.P002.upper_bound_klucb` and `upper_bound_transfer` on the rounded instance (`exists_roundedInstance`); `𝒦^(M)_a > 0` is `vecKs_lawVec_pos` |
+| cor:optimal | frozen | `Incognita.Statements.P013.grid_optimal_constant` | consistency and numbers of pulls; decision 18; proof: `Incognita.P013.grid_optimal_constant` |
+| cor:optimal | proved | `Incognita.P013.grid_optimal_constant` | consistency and numbers of pulls; in `Incognita/P013/GridOptimal.lean`, as in the paper; the consistency is `isConsistentOnSizes_roundedTransfer_const` |
+| cor:optimal | frozen | `Incognita.Statements.P013.grid_optimal_regret` | regret; decision 18; proof: `Incognita.P013.grid_optimal_regret` |
+| cor:optimal | proved | `Incognita.P013.grid_optimal_regret` | regret; in `Incognita/P013/GridOptimal.lean`, as in the paper; the sums over the arms are `sum_gap_le_liminf_regret` and `limsup_regret_le_sum_gap` |
+| prop:fixed-grid | frozen | `Incognita.Statements.P013.grid_suboptimal` | `𝒦^(M)_2`: `unitGridKs`; decisions 7, 8, 12; proof: `Incognita.P013.grid_suboptimal` |
+| prop:fixed-grid | proved | `Incognita.P013.grid_suboptimal` | in `Incognita/P013/GridUpperBound.lean`. Step 3 (`tendsto_grid_pulls_zero`, for every pair of `Θ` without source data) uses the lower bound of P002 on the rounded instance, at `c = 0` (`Incognita.P002.optimal_tendsto_pulls`, `inv_vecKs_le_armConstant`), instead of [GMS19, Theorem 1]. `D₂(0) = 1/𝒦_inf` is read off prop:dirac |
 | prop:rate | frozen | `Incognita.Statements.P013.grid_rate` | proof: `Incognita.P013.grid_rate` |
 | prop:rate | proved | `Incognita.P013.grid_rate` | in `Incognita/P013/GridRate.lean`, as in the paper; the bound on the programmes (Steps 1 and 2) is `unitProgramme_le_unitGridProgramme_add`. The case of a zero weight with an infinite divergence needs no separate treatment, since `exists_unround` does not ask for a finite divergence |
 | prop:dirac | frozen | `Incognita.Statements.P013.dirac_constant` | proof: `Incognita.P013.dirac_constant` |
@@ -79,7 +84,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:sub-sched | proved | `Incognita.P013.suboptimal_arm_count` | (a); in `Incognita/P013/SuboptimalArm.lean`. Step 1 is `unitProgramme_le_of_le_gridIndex` (one round) and `highPullCount_le_card` (eq:ss-reduction, also the start of (b)): the programme over the laws on `[0, 1]` replaces `Φ^m_s`, and its lower semicontinuity in the level replaces the attainment of the grid index. Steps 2 to 4 as in the paper; the pathwise bound is `gridSubCount_le`. Hypotheses not used: `K ≥ 2`, `L_k > 0`, `ν'`, the margin of the optimal arm, `ε ≤ 1` |
 | lem:sub-sched | frozen | `Incognita.Statements.P013.suboptimal_arm_constant` | (b); proof: `Incognita.P013.suboptimal_arm_constant` |
 | lem:sub-sched | proved | `Incognita.P013.suboptimal_arm_constant` | (b); in `Incognita/P013/SuboptimalArmConstant.lean`, from (eq:ss-reduction) (`highPullCount_le_card`). Shorter than the paper: finitely many nodes `s ≤ c` with `D_a(s) ≤ D_a(c) + γ` for every `c ≥ 0` (`exists_finset_nodes`) give a margin of the programme at `(D_a(c) + 2γ, c)` that is uniform in `c` and near `(ν_a, ν'_a)` (`exists_uniform_margin`, in `Incognita/P013/ConstantMargin.lean`). When the source empirical laws of more than `c₁ log T / 2` values are not all near `ν'_a`, the bound is used at `c = 0`; this event has a probability that tends to `0` (`exists_source_deviation_sets`). Part (a) and the independence of the source and of the game are not used. Hypotheses not used: `K ≥ 2`, the margin of the optimal arm |
-| lem:reduction | frozen | `Incognita.Statements.P013.reduction` | (a), (b), (c); decision 8 |
+| lem:reduction | frozen | `Incognita.Statements.P013.reduction` | (a), (b), (c); decision 8; proof: `Incognita.P013.reduction` |
+| lem:reduction | proved | `Incognita.P013.reduction` | (a), (b), (c); in `Incognita/P013/Reduction.lean`. (a) as in the paper; the independence of the `V_t` is part of the game. (b) is `unitIpm_eq_ipm_lawVec`. (c) is an induction on the horizon (`lintegral_onlineKernel_roundHist`, in `Incognita/P013/RoundedHistory.lean`) instead of the comparison of the target stacks: given the rounded history, the variables `W_{k,s}` not read yet are still independent and uniform. It holds for the expectation of every function of the history that the rounding of the rewards does not change (`lintegral_gameMeasure_roundedTransfer_const`). Hypotheses not used: `𝓕 ∈ unitDistanceClasses`, `M ≥ 1` |
 | lem:J-order | frozen | `Incognita.Statements.P013.programme_order` | proof: `Incognita.P013.programme_order` |
 | lem:J-order | proved | `Incognita.P013.programme_order` | in `Incognita/P013/GridLimit.lean`. Hypotheses not used: `l > 0`, `m(P) < μ ≤ 1`, `x, c ≥ 0` |
 | lem:lsc-d | frozen | `Incognita.Statements.P013.distance_lsc` | proof: `Incognita.P013.distance_lsc` |
