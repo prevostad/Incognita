@@ -100,7 +100,9 @@ scope is **gap** (to be undone). New citations are checked as below.
   the paper serves them, as the roadmap correspondence of `DOSSIER.md` says (for an owner's result,
   its verbatim statement against `thm:main`; what the items ask that the paper does not give). A
   missing or wrong correspondence: **gap**. A paper that reframes its direction: an `Ask-owner:`
-  line, and judge the paper as if the reframing were accepted. Out of scope: **fatal**.
+  line, and judge the paper as if the reframing were accepted. Out of scope: **fatal**; an open
+  candidate direction `C<n>` belongs to the roadmap: judge whether the paper answers it, not whether
+  the question fits.
 - Each acceptance criterion of the roadmap, one by one: met or not, and why. A criterion of fit or
   interest not met: **fatal**; a criterion of form not met (for example no joint-satisfiability
   example): **gap**. A criterion that names a former section of a paper ("Closest known", "Sanity
@@ -172,19 +174,21 @@ when the paper is accepted (the loop copies them, with your ratings, from your *
 Rate each question:
 
 - **Interest**: `high`, `medium` or `low`, against the roadmap's "What would be an important
-  result";
+  result" (the level it expects, not a list of the only subjects);
 - **Novelty**: `open` (your searches, at least two queries per question, found no answer: record
   them), or `known: [KEY, part]`, or `follows from <KNOWN entry, paper, label>`;
 - **Fit**: `yes` if the question belongs to the subject of the roadmap (its title and motivation)
   and not to what its section "Out of scope" excludes, `no` otherwise: your own judgement, with the
-  reason in a few words and the items it extends, if any (compare with its `\extends{…}`). That no
-  item covers the question is never a reason to answer `no` (owner, 2026-12-24);
+  reason in a few words and the items it extends, if any (compare with its `\extends{…}`). Never a
+  reason to answer `no`: that no item covers the question (owner, 2026-12-24), or that it changes a
+  pinned convention, when its statement says which one and defines what replaces it;
 - **Candidate**: `yes` only if interest is `high` or `medium`, novelty is `open`, it fits the
   roadmap, and it is stated precisely enough to be the main result of a paper (quantifiers, class,
   criterion); otherwise `no`, with the reason.
 
 A missing section, or an internal paper without any open question: **gap**. An imprecise question
-is never a defect of the paper (rate it `no`).
+is never a defect of the paper (rate it `no`). No `|` inside a cell of the table: a script reads it
+by columns.
 
 ## Verdict and report
 
