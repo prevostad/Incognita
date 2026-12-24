@@ -998,6 +998,33 @@
     },
     "version": "v16"
   },
+  "Adu26": {
+    "uri": "https://arxiv.org/abs/2601.00739",
+    "citation": {
+      "id": "Adu26",
+      "type": "article",
+      "title": "Continuous time asymptotic representations for adaptive experiments",
+      "author": [
+        {
+          "family": "Adusumilli",
+          "given": "Karun"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "DOI": "10.48550/arXiv.2601.00739",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2601.00739"
+    },
+    "version": "v3"
+  },
   "Ans54": {
     "uri": "https://doi.org/10.2307/3001665",
     "citation": {
@@ -1743,6 +1770,53 @@
     "identifiers": {},
     "version": ""
   },
+  "BPR13": {
+    "uri": "https://proceedings.mlr.press/v30/Bubeck13.html",
+    "citation": {
+      "id": "BPR13",
+      "type": "paper-conference",
+      "title": "Bounded regret in stochastic multi-armed bandits",
+      "author": [
+        {
+          "family": "Bubeck",
+          "given": "Sébastien"
+        },
+        {
+          "family": "Perchet",
+          "given": "Vianney"
+        },
+        {
+          "family": "Rigollet",
+          "given": "Philippe"
+        }
+      ],
+      "container-title": "Proceedings of the 26th Annual Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "30",
+      "page": "122-134",
+      "editor": [
+        {
+          "family": "Shalev-Shwartz",
+          "given": "Shai"
+        },
+        {
+          "family": "Steinwart",
+          "given": "Ingo"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2013
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1302.1611"
+    },
+    "version": ""
+  },
   "BR60": {
     "uri": "https://doi.org/10.1214/aoms/1177705674",
     "citation": {
@@ -1857,6 +1931,44 @@
       "arxiv": "2303.06058"
     },
     "version": "v3"
+  },
+  "BSS10": {
+    "uri": "https://doi.org/10.1287/opre.1090.0796",
+    "citation": {
+      "id": "BSS10",
+      "type": "article-journal",
+      "title": "Information Relaxations and Duality in Stochastic Dynamic Programs",
+      "author": [
+        {
+          "family": "Brown",
+          "given": "David B."
+        },
+        {
+          "family": "Smith",
+          "given": "James E."
+        },
+        {
+          "family": "Sun",
+          "given": "Peng"
+        }
+      ],
+      "container-title": "Operations Research",
+      "volume": "58",
+      "issue": "4-part-1",
+      "page": "785-801",
+      "DOI": "10.1287/opre.1090.0796",
+      "issued": {
+        "date-parts": [
+          [
+            2010
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1287/opre.1090.0796"
+    },
+    "version": ""
   },
   "BW88": {
     "uri": "https://doi.org/10.1214/lnms/1215466210",
@@ -2478,6 +2590,37 @@
       "arxiv": "1711.00400"
     },
     "version": ""
+  },
+  "CN23": {
+    "uri": "https://arxiv.org/abs/2303.11582",
+    "citation": {
+      "id": "CN23",
+      "type": "article",
+      "title": "Adaptive Experimentation at Scale: A Computational Framework for Flexible Batches",
+      "author": [
+        {
+          "family": "Che",
+          "given": "Ethan"
+        },
+        {
+          "family": "Namkoong",
+          "given": "Hongseok"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "DOI": "10.48550/arXiv.2303.11582",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2303.11582"
+    },
+    "version": "v4"
   },
   "CO96": {
     "uri": "https://doi.org/10.1109/18.485708",
@@ -3242,6 +3385,36 @@
     },
     "identifiers": {
       "arxiv": "2007.00969"
+    },
+    "version": ""
+  },
+  "Dal90": {
+    "uri": "https://doi.org/10.1214/aop/1176990946",
+    "citation": {
+      "id": "Dal90",
+      "type": "article-journal",
+      "title": "Randomization in the Two-Armed Bandit Problem",
+      "author": [
+        {
+          "family": "Dalang",
+          "given": "Robert C."
+        }
+      ],
+      "container-title": "The Annals of Probability",
+      "volume": "18",
+      "issue": "1",
+      "page": "218-225",
+      "DOI": "10.1214/aop/1176990946",
+      "issued": {
+        "date-parts": [
+          [
+            1990
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aop/1176990946"
     },
     "version": ""
   },
@@ -6630,6 +6803,33 @@
     },
     "version": ""
   },
+  "Kat25": {
+    "uri": "https://arxiv.org/abs/2506.24007",
+    "citation": {
+      "id": "Kat25",
+      "type": "article",
+      "title": "Minimax and Bayes Optimal Best-Arm Identification",
+      "author": [
+        {
+          "family": "Kato",
+          "given": "Masahiro"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "DOI": "10.48550/arXiv.2506.24007",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2506.24007"
+    },
+    "version": "v6"
+  },
   "Kec95": {
     "uri": "https://doi.org/10.1007/978-1-4612-4190-4",
     "citation": {
@@ -6950,6 +7150,36 @@
     },
     "identifiers": {
       "mathnet": "ppi2323"
+    },
+    "version": ""
+  },
+  "Kol21": {
+    "uri": "https://doi.org/10.1088/1742-6596/2052/1/012020",
+    "citation": {
+      "id": "Kol21",
+      "type": "article-journal",
+      "title": "Universal strategies for the two-alternative big data processing",
+      "author": [
+        {
+          "family": "Kolnogorov",
+          "given": "A. V."
+        }
+      ],
+      "container-title": "Journal of Physics: Conference Series",
+      "volume": "2052",
+      "issue": "1",
+      "page": "012020",
+      "DOI": "10.1088/1742-6596/2052/1/012020",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1088/1742-6596/2052/1/012020"
     },
     "version": ""
   },
@@ -8002,6 +8232,44 @@
     },
     "version": ""
   },
+  "MSV90": {
+    "uri": "https://doi.org/10.1214/aop/1176990734",
+    "citation": {
+      "id": "MSV90",
+      "type": "article-journal",
+      "title": "Optimal Switching Between a Pair of Brownian Motions",
+      "author": [
+        {
+          "family": "Mandelbaum",
+          "given": "Avi"
+        },
+        {
+          "family": "Shepp",
+          "given": "Larry A."
+        },
+        {
+          "family": "Vanderbei",
+          "given": "Robert J."
+        }
+      ],
+      "container-title": "The Annals of Probability",
+      "volume": "18",
+      "issue": "3",
+      "page": "1010-1033",
+      "DOI": "10.1214/aop/1176990734",
+      "issued": {
+        "date-parts": [
+          [
+            1990
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aop/1176990734"
+    },
+    "version": ""
+  },
   "MV81": {
     "uri": "https://doi.org/10.1007/BF00535493",
     "citation": {
@@ -8032,6 +8300,39 @@
       "DOI": "10.1007/BF00535493"
     },
     "identifiers": {},
+    "version": ""
+  },
+  "MV94": {
+    "uri": "https://doi.org/10.1007/978-1-4612-0279-0_16",
+    "citation": {
+      "id": "MV94",
+      "type": "chapter",
+      "title": "Brownian Bandits",
+      "author": [
+        {
+          "family": "Mandelbaum",
+          "given": "Avi"
+        },
+        {
+          "family": "Vanderbei",
+          "given": "Robert J."
+        }
+      ],
+      "container-title": "The Dynkin Festschrift",
+      "publisher": "Birkhäuser Boston",
+      "page": "267-285",
+      "DOI": "10.1007/978-1-4612-0279-0_16",
+      "issued": {
+        "date-parts": [
+          [
+            1994
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1007/978-1-4612-0279-0_16"
+    },
     "version": ""
   },
   "Man87": {
