@@ -59,6 +59,12 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:learner-exclusion (SC3) | frozen | `Incognita.Statements.P003.learner_exclusion_unit` | witness `Incognita.P003.learner_exclusion_unit_satisfiable` |
 | prop:stopped-games (a) (SC4) | frozen | `Incognita.Statements.P003.unitStoppedCounts_isUnitSizeRule` | witness `Incognita.P003.unitStoppedCounts_isUnitSizeRule_satisfiable` |
 | prop:stopped-games (c) (SC4) | frozen | `Incognita.Statements.P003.cyclicSize_not_unitStoppedCounts` | witness `Incognita.P003.cyclicSize_not_unitStoppedCounts_satisfiable` |
+| thm:main (a), prop:stopped-games (b), lem:lookahead (SC2) | proof | `Incognita.P003.isUnitSizeRule_iff_exists_isSizeRule` | `Incognita/P003/UnitStacks.lean`; the truncation `ρ` of the stacks to `[0,1]` (`Incognita.TransferBandits.exists_unitRetraction`, `Incognita/TransferBandits/UnitRetraction.lean`) is measurable from `𝒢_n` to its trace, so `N ∘ ρ` is a size rule (`IsUnitSizeRule.comp_retraction`) |
+| lem:lookahead, thm:main (b) (SC2) | proof | `Incognita.P003.lookahead_not_isUnitSizeRule` | `Incognita/P003/Exclusions.lean`; the two points of the paper's proof have their stacks in `[0,1]` (`two_points_mem_unitSourceSpace`); `lookahead_not_isSizeRule` now follows from it |
+| prop:stopped-games (b) (SC2) | proof | `Incognita.P003.two_arms_unitSizeRule_eq_stoppedCounts` | `Incognita/P003/UnitStacks.lean`; `two_arms_sizeRule_eq_stoppedCounts` for `N ∘ ρ`, which has the same totals as `N` |
+| lem:learner-exclusion (SC3) | proof | `Incognita.P003.learner_exclusion_unit` | `Incognita/P003/Exclusions.lean`; same two points; `learner_exclusion` now follows from it |
+| prop:stopped-games (a) (SC4) | proof | `Incognita.P003.unitStoppedCounts_isUnitSizeRule` | `Incognita/P003/UnitStacks.lean`; from `stoppedCounts_isSizeRule` and `Incognita.TransferBandits.PriorStrategy.exists_isStoppingTime_of_unit` (the strategy that truncates its history, stopped at `τ ∘ ρ`, has the same stopped counts on the stacks with values in `[0,1]`) |
+| prop:stopped-games (c) (SC4) | proof | `Incognita.P003.cyclicSize_not_unitStoppedCounts` | `Incognita/P003/UnitStacks.lean`; from `cyclicSize_not_stoppedCounts`, `PriorStrategy.exists_isStoppingTime_of_unit` and `map_val_unitSourceMeasure` |
 
 ## Modelling decisions
 

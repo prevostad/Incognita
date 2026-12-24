@@ -297,6 +297,7 @@ public import Incognita.P003.PriorGame
 public import Incognita.P003.SourceData
 public import Incognita.P003.SourceIgnoring
 public import Incognita.P003.TwoArms
+public import Incognita.P003.UnitStacks
 public import Incognita.P003.Wald
 public import Incognita.P003.Witnesses
 public import Incognita.P004.Chernoff
@@ -654,6 +655,7 @@ public import Incognita.TransferBandits.UnitDrift
 public import Incognita.TransferBandits.UnitDriftChecks
 public import Incognita.TransferBandits.UnitGridConstant
 public import Incognita.TransferBandits.UnitRelations
+public import Incognita.TransferBandits.UnitRetraction
 public import Incognita.TransferBandits.UnitRounding
 public import Incognita.TransferBandits.UnitStacks
 public import Incognita.TransferBandits.UnitStacksChecks
