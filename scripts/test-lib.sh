@@ -716,6 +716,12 @@ ok "certify: the entry" 'grep -q "^## C1 (2026-11-26, from P002v1 oq:rate)" road
 ok "certify: the items of \\extends go to their own line, not into the statement" 'grep -qx -- "- Statement: Is the rate optimal on every grid?" roadmaps/BB/directions.md && grep -qx -- "- Extends: D1" roadmaps/BB/directions.md'
 ok "certify: candidates are added once" '[ "$(C add-candidates --paper P002-second --report "$t/scope.md" --pr 7 --head abcdef0123456789)" = 0 ] && C check >/dev/null'
 ok "certify: a candidate is an item" 'C items BB --free | grep -qx "C1 open"'
+# A question that extends no item of the roadmap may be a candidate (owner, 2026-12-24).
+cp roadmaps/BB/directions.md "$t/directions.keep"
+printf '| Question | Interest | Novelty | Fit | Candidate | Reason |\n|---|---|---|---|---|---|\n| oq:other | high | open | yes: imposed grids, no item covers it | yes | |\n' > "$t/scope2.md"
+ok "certify: a question without \\extends becomes a candidate" '[ "$(C add-candidates --paper P002-second --report "$t/scope2.md" --pr 8 --head abcdef0123456789 --date 2026-11-27)" = 1 ] && C check >/dev/null && C items BB --free | grep -qx "C2 open"'
+ok "certify: its entry has no line Extends, and keeps the reason of the fit" '! sed -n "/^## C2 /,\$p" roadmaps/BB/directions.md | grep -q "^- Extends:" && grep -q "fit yes: imposed grids, no item covers it (referee-scope, pull request #8" roadmaps/BB/directions.md'
+cp "$t/directions.keep" roadmaps/BB/directions.md
 ok "certify: a question that is not a candidate is not added" '! grep -q "oq:other" roadmaps/BB/directions.md'
 git add -A; git commit -qm "directions"; base=$(git rev-parse HEAD)
 printf 'Dropped (2026-11-27, garden, m): answered by P001.\n' >> roadmaps/BB/directions.md

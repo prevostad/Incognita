@@ -280,7 +280,9 @@ reviewed or repaired by an agent). Each entry gives the question as stated in th
 source (paper, version, label `oq:…`) and the referee's rating (interest, novelty, fit).
 
 The scope referee rates the interest of each open question `high`, `medium` or `low`; only a
-`high` or `medium` question can be a candidate (`agents/roles/referee-scope.md` §4).
+`high` or `medium` question can be a candidate (`agents/roles/referee-scope.md` §4). The question must
+fit the subject of the roadmap, outside its "Out of scope"; it need not extend an existing item
+(owner, 2026-12-24).
 
 **Which item a writer takes** (owner, 2026-12-04, 2026-12-05 and 2026-12-07; `scripts/certify.py
 draw`). The script names the items in task.md: `F0` alone until a paper on `main` serves it;
@@ -452,7 +454,7 @@ General rules:
   7. **Conclusion and open questions** (`sec:open`): the limitations, then one to five questions the
      paper leaves open, each an environment `openquestion` labelled `oq:<name>`, precise enough to be
      the main result of a next paper (quantifiers, class, criterion), with why the paper's method
-     stops there; the roadmap items it extends go in `\extends{D8}` (printed only in the blueprint
+     stops there; the roadmap items it extends, if any, go in `\extends{D8}` (printed only in the blueprint
      build, read by `scripts/certify.py`), never in the text. An internal paper has at least one; an
      external or definitions paper may write "None". They are not nodes. The scope referee rates
      them; the accepted ones become candidate directions of the roadmap (§4.1).

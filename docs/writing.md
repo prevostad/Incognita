@@ -76,7 +76,7 @@ of its statements and the way its proofs are written (section 2a below). In this
    hypotheses at once; the degenerate cases.
 7. **Conclusion and open questions** (`sec:open`): what is shown, the limitations, then the
    `openquestion` environments, each stated completely (every quantifier, the class, the criterion,
-   why the method stops there); the roadmap item goes in `\extends{D8}`, never in the text. **At least
+   why the method stops there); the roadmap items it extends, if any, go in `\extends{D8}`, never in the text. **At least
    one open question is of general scope** (owner, 2026-11-30): not the next technical step of the
    proof (a constant, a remaining case, a weaker hypothesis) but a question that would change the
    picture: the same phenomenon in other models or in structured problems, a unifying principle, the

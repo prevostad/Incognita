@@ -131,7 +131,7 @@ closest published result; detail the hard step more than the easy ones.
   pages; **Examples and special cases** (one explicit instance satisfying all the hypotheses);
   **Open questions** (one to five `openquestion` environments labelled `oq:<name>`, each precise
   enough to be the main result of a next paper: quantifiers, class, criterion, why your method
-  stops there; the roadmap item it extends in `\extends{…}`; the scope referee rates them, and
+  stops there; the roadmap items it extends, if any, in `\extends{…}`; the scope referee rates them, and
   those it accepts become candidate directions of the roadmap); then the appendices: results from
   the literature (cited nodes restated in your notation after a line giving the renaming; the
   verbatim statement stays in `literature/notes/`, and if a note lacks it, read the source and add

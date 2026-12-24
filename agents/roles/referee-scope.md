@@ -175,8 +175,10 @@ Rate each question:
   result";
 - **Novelty**: `open` (your searches, at least two queries per question, found no answer: record
   them), or `known: [KEY, part]`, or `follows from <KNOWN entry, paper, label>`;
-- **Fit**: the roadmap item it extends (`D3`, `F2`, `C4`; compare with its `\extends{…}`), or
-  `out of scope`;
+- **Fit**: `yes` if the question belongs to the subject of the roadmap (its title and motivation)
+  and not to what its section "Out of scope" excludes, `no` otherwise: your own judgement, with the
+  reason in a few words and the items it extends, if any (compare with its `\extends{…}`). That no
+  item covers the question is never a reason to answer `no` (owner, 2026-12-24);
 - **Candidate**: `yes` only if interest is `high` or `medium`, novelty is `open`, it fits the
   roadmap, and it is stated precisely enough to be the main result of a paper (quantifiers, class,
   criterion); otherwise `no`, with the reason.
@@ -242,7 +244,7 @@ prior work), or where you got lost; then W1–W18, one line each: met, or the de
 ## Open questions
 | Question | Interest | Novelty | Fit | Candidate | Reason |
 |---|---|---|---|---|---|
-| oq:<name> | high, medium or low | open, known: [KEY, part], follows from … | D<n>, F<n>, C<n> or out of scope | yes or no | … |
+| oq:<name> | high, medium or low | open, known: [KEY, part], follows from … | yes or no: why; extends D<n>, F<n>, C<n>, if any | yes or no | … |
 
 ## Previous defects gap, error and unclear (revisions only)
 | ID | Resolved | Why |
