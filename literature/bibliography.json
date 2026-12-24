@@ -1327,6 +1327,44 @@
     },
     "version": ""
   },
+  "BGS23": {
+    "uri": "https://proceedings.mlr.press/v201/barrier23a.html",
+    "citation": {
+      "id": "BGS23",
+      "type": "paper-conference",
+      "title": "On Best-Arm Identification with a Fixed Budget in Non-Parametric Multi-Armed Bandits",
+      "author": [
+        {
+          "family": "Barrier",
+          "given": "Antoine"
+        },
+        {
+          "family": "Garivier",
+          "given": "Aurélien"
+        },
+        {
+          "family": "Stoltz",
+          "given": "Gilles"
+        }
+      ],
+      "container-title": "Proceedings of The 34th International Conference on Algorithmic Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "201",
+      "page": "136-181",
+      "publisher": "PMLR",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2210.00895"
+    },
+    "version": ""
+  },
   "BGZ19": {
     "uri": "https://doi.org/10.1287/stsy.2019.0033",
     "citation": {
@@ -1855,6 +1893,32 @@
       "doi": "10.1214/lnms/1215466210"
     },
     "version": ""
+  },
+  "Bal26": {
+    "uri": "https://arxiv.org/abs/2610.42133",
+    "citation": {
+      "id": "Bal26",
+      "type": "article",
+      "title": "Instance-dependent sequential limits as an exact information ledger",
+      "author": [
+        {
+          "family": "Balsubramani",
+          "given": "Akshay"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2610.42133"
+    },
+    "version": "v1"
   },
   "Bat83": {
     "uri": "https://doi.org/10.1007/978-1-4612-5612-0_1",
@@ -5158,6 +5222,37 @@
     "identifiers": {},
     "version": ""
   },
+  "Hay09": {
+    "uri": "https://doi.org/10.1109/TIT.2009.2023726",
+    "citation": {
+      "id": "Hay09",
+      "type": "article-journal",
+      "title": "Discrimination of Two Channels by Adaptive Methods and Its Application to Quantum System",
+      "author": [
+        {
+          "family": "Hayashi",
+          "given": "Masahito"
+        }
+      ],
+      "container-title": "IEEE Transactions on Information Theory",
+      "volume": "55",
+      "issue": "8",
+      "page": "3807-3820",
+      "DOI": "10.1109/TIT.2009.2023726",
+      "issued": {
+        "date-parts": [
+          [
+            2009
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1109/TIT.2009.2023726",
+      "arxiv": "0804.0686"
+    },
+    "version": ""
+  },
   "Hon19": {
     "uri": "https://arxiv.org/abs/1903.07839",
     "citation": {
@@ -5857,6 +5952,37 @@
     "identifiers": {
       "arxiv": "2403.03219"
     },
+    "version": ""
+  },
+  "KK21": {
+    "uri": "https://www.jmlr.org/papers/v22/18-798.html",
+    "citation": {
+      "id": "KK21",
+      "type": "article-journal",
+      "title": "Mixture Martingales Revisited with Applications to Sequential Tests and Confidence Intervals",
+      "author": [
+        {
+          "family": "Kaufmann",
+          "given": "Emilie"
+        },
+        {
+          "family": "Koolen",
+          "given": "Wouter M."
+        }
+      ],
+      "container-title": "Journal of Machine Learning Research",
+      "volume": "22",
+      "issue": "246",
+      "page": "1-44",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
     "version": ""
   },
   "KK23": {
@@ -7153,6 +7279,36 @@
     },
     "version": ""
   },
+  "LM14": {
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2014/hash/f15f1891ab6f5f5084f9f7ecace711fd-Abstract.html",
+    "citation": {
+      "id": "LM14",
+      "type": "paper-conference",
+      "title": "Bounded Regret for Finite-Armed Structured Bandits",
+      "author": [
+        {
+          "family": "Lattimore",
+          "given": "Tor"
+        },
+        {
+          "family": "Munos",
+          "given": "Rémi"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems 27 (NIPS 2014)",
+      "issued": {
+        "date-parts": [
+          [
+            2014
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1411.2919"
+    },
+    "version": ""
+  },
   "LML": {
     "uri": "https://github.com/LeanMachineLearning/LML",
     "citation": {
@@ -7961,6 +8117,46 @@
       "arxiv": "2210.11133"
     },
     "version": "v1"
+  },
+  "NAV13": {
+    "uri": "https://doi.org/10.1109/TAC.2013.2261188",
+    "citation": {
+      "id": "NAV13",
+      "type": "article-journal",
+      "title": "Controlled Sensing for Multihypothesis Testing",
+      "author": [
+        {
+          "family": "Nitinawarat",
+          "given": "Sirin"
+        },
+        {
+          "family": "Atia",
+          "given": "George K."
+        },
+        {
+          "family": "Veeravalli",
+          "given": "Venugopal V."
+        }
+      ],
+      "container-title": "IEEE Transactions on Automatic Control",
+      "volume": "58",
+      "issue": "10",
+      "page": "2451-2464",
+      "DOI": "10.1109/TAC.2013.2261188",
+      "issued": {
+        "date-parts": [
+          [
+            2013,
+            10
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1109/TAC.2013.2261188",
+      "arxiv": "1205.0858"
+    },
+    "version": ""
   },
   "Nag79": {
     "uri": "https://doi.org/10.1214/aop/1176994938",
@@ -9828,6 +10024,37 @@
     },
     "version": ""
   },
+  "Tsi88": {
+    "uri": "https://doi.org/10.1007/BF02551407",
+    "citation": {
+      "id": "Tsi88",
+      "type": "article-journal",
+      "title": "Decentralized detection by a large number of sensors",
+      "author": [
+        {
+          "family": "Tsitsiklis",
+          "given": "John N."
+        }
+      ],
+      "container-title": "Mathematics of Control, Signals, and Systems",
+      "volume": "1",
+      "issue": "2",
+      "page": "167-182",
+      "DOI": "10.1007/BF02551407",
+      "issued": {
+        "date-parts": [
+          [
+            1988,
+            6
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1007/BF02551407"
+    },
+    "version": ""
+  },
   "VPG24": {
     "uri": "https://doi.org/10.1287/mnsc.2020.02108",
     "citation": {
@@ -10659,5 +10886,40 @@
       "arxiv": "2610.39457"
     },
     "version": "v1"
+  },
+  "vEH14": {
+    "uri": "https://doi.org/10.1109/TIT.2014.2320500",
+    "citation": {
+      "id": "vEH14",
+      "type": "article-journal",
+      "title": "Rényi Divergence and Kullback-Leibler Divergence",
+      "author": [
+        {
+          "family": "van Erven",
+          "given": "Tim"
+        },
+        {
+          "family": "Harremoës",
+          "given": "Peter"
+        }
+      ],
+      "container-title": "IEEE Transactions on Information Theory",
+      "volume": "60",
+      "issue": "7",
+      "page": "3797-3820",
+      "DOI": "10.1109/TIT.2014.2320500",
+      "issued": {
+        "date-parts": [
+          [
+            2014
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1109/TIT.2014.2320500",
+      "arxiv": "1206.2459"
+    },
+    "version": ""
   }
 }
