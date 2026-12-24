@@ -586,6 +586,7 @@ public import Incognita.StochasticBandits.Models
 public import Incognita.StochasticBandits.RandomizedMinimax
 public import Incognita.StochasticBandits.Relations
 public import Incognita.StochasticBandits.ScreenCore
+public import Incognita.StochasticBandits.ScreenCoreDiscretization
 public import Incognita.StochasticBandits.ScreenCorePolicy
 public import Incognita.StochasticBandits.SecondOrderIndices
 public import Incognita.StochasticBandits.SemiBounded

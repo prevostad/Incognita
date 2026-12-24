@@ -46,6 +46,9 @@ The other statements on the limit game have no hypothesis on a limit policy.
 The statements on the screening of Screen-Core (`screen_deviation`, `variance_estimate`,
 `screen_survivors`, `screen_cost`) are satisfied by degenerate data: the laws `𝒩(0, 0) = δ_0`,
 which lie in `𝒞(0, 1, 1, 1)`, a constant sample on the one-point space, any reward table.
+
+The statements `four_batched_tendsto`, `upper_bound_screenCore` and `transfer_uniform` have
+witnesses without a conditional hypothesis: their strong model is on Tau Ceti's Wiener measure.
 -/
 
 @[expose] public section
@@ -1257,5 +1260,90 @@ lemma clock_brownian_satisfiable :
   exact hW.martingale_exponentialMartingale (h ())
 
 end Restart
+
+section Corrections
+
+open Incognita.StochasticBandits.LimitGame
+
+/-! ### Witnesses of the statements of `statement-corrections.md` (SC1–SC3)
+
+The strong model is that of `isStrongModel_of_brownian` on Wiener measure (Tau Ceti's
+`TauCeti.wienerMeasure`), whose coordinate process is a Brownian motion with continuous paths. -/
+
+/-- A strong model with two arms exists: the product model on Wiener measure. -/
+lemma isStrongModel_wienerMeasure :
+    IsStrongModel Bool (productModelMeasure TauCeti.wienerMeasure) Prod.fst
+      (productModelPaths (fun t (ω : C(ℝ≥0, ℝ)) ↦ ω t) fun ω ↦ ω.continuous) :=
+  isStrongModel_of_brownian _ _ (fun t ↦ (continuous_eval_const t).measurable)
+    (fun ω ↦ ω.continuous) TauCeti.isPreBrownianReal_eval_wienerMeasure
+
+/-- `four_batched_tendsto`: two arms and the strong model on Wiener measure. -/
+lemma four_batched_tendsto_satisfiable :
+    Nontrivial Bool ∧
+      IsStrongModel Bool (productModelMeasure TauCeti.wienerMeasure) Prod.fst
+        (productModelPaths (fun t (ω : C(ℝ≥0, ℝ)) ↦ ω t) fun ω ↦ ω.continuous) :=
+  ⟨inferInstance, isStrongModel_wienerMeasure⟩
+
+/-- `upper_bound_screenCore`: two arms (`Bool`, enumerated by `Fintype.equivFin`), the class
+`𝒞 = {𝒩(0, 1), 𝒩(1, 1)}` in `𝒞(0, 1, 1, 1)`, `ε = 1`. -/
+lemma upper_bound_screenCore_satisfiable :
+    Nontrivial Bool ∧ Nonempty (Bool ≃ Fin (Fintype.card Bool)) ∧ (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧
+      (1 : ℝ) ≤ 1 ∧ ({gaussianReal 0 1, gaussianReal 1 1} : Set (Measure ℝ)) ⊆
+        subGaussClass 0 1 1 1 ∧ (0 : ℝ) < 1 := by
+  refine ⟨inferInstance, ⟨Fintype.equivFin Bool⟩, one_pos, one_pos, le_rfl, ?_, one_pos⟩
+  rintro _ (rfl | rfl)
+  · exact gaussianReal_mem_subGaussClass ⟨le_rfl, zero_le_one⟩ (by norm_num)
+  · exact gaussianReal_mem_subGaussClass ⟨zero_le_one, le_rfl⟩ (by norm_num)
+
+/-- The third absolute centred moment of `𝒩(μ, 1)` is finite and does not depend on `μ`. -/
+lemma lintegral_abs_sub_pow_three_gaussianReal (μ : ℝ) :
+    ∫⁻ x, ENNReal.ofReal (|x - ∫ y, y ∂(gaussianReal μ 1)| ^ 3) ∂(gaussianReal μ 1) =
+      ENNReal.ofReal (∫ x, |x| ^ 3 ∂(gaussianReal 0 1)) := by
+  have hi : Integrable (fun x : ℝ ↦ |x| ^ 3) (gaussianReal 0 1) := by
+    have h := (memLp_id_gaussianReal (μ := 0) (v := 1) 3).integrable_norm_pow (by norm_num)
+    simpa using h
+  rw [ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun x ↦ by positivity),
+    integral_id_gaussianReal]
+  have h0 : (gaussianReal μ 1).map (· - μ) = gaussianReal 0 1 := by
+    rw [gaussianReal_map_sub_const, sub_self]
+  rw [← h0, lintegral_map (by fun_prop) (by fun_prop)]
+
+/-- `transfer_uniform`: two arms (`Bool`, enumerated by `Fintype.equivFin`), the strong model on
+Wiener measure, the constant policy, `Θ = {(h, 𝟙)}` with `h = (0, 1)`, and `C₃` the third absolute
+moment of `𝒩(0, 1)`. For every `T ≥ 1`, the laws `ν_k = 𝒩(h_k / √T, 1)` with `m_0 = 0` and `σ = 1`
+satisfy the hypotheses: the set of triples over which the convergence is uniform is not empty, and
+the two arms have different means. -/
+lemma transfer_uniform_satisfiable :
+    let h : Bool → ℝ := fun k ↦ if k then 1 else 0
+    let Θ : Set ((Bool → ℝ) × (Bool → ℝ)) := {(h, 1)}
+    let C₃ : ℝ≥0 := (∫ x, |x| ^ 3 ∂(gaussianReal 0 1)).toNNReal
+    Nontrivial Bool ∧ Nonempty (Bool ≃ Fin (Fintype.card Bool)) ∧
+      IsStrongModel Bool (productModelMeasure TauCeti.wienerMeasure) Prod.fst
+        (productModelPaths (fun t (ω : C(ℝ≥0, ℝ)) ↦ ω t) fun ω ↦ ω.continuous) ∧
+      (DiscretePolicy.constant : DiscretePolicy Bool).IsPathContinuous ∧
+      IsCompact Θ ∧ Θ ⊆ Set.univ ×ˢ {v | ∀ k, 0 ≤ v k} ∧
+      ∀ T : ℕ, 1 ≤ T → ∃ ν : Kernel Bool ℝ, IsMarkovKernel ν ∧ (0 : ℝ) < 1 ∧
+        (∀ k, MemLp id 2 (ν k)) ∧
+        (∀ k, h k = ((∫ x, x ∂(ν k)) - 0) * √T / 1) ∧
+        (∀ k, (1 : Bool → ℝ) k = Var[id; ν k] / 1 ^ 2) ∧ (h, 1) ∈ Θ ∧
+        ∀ k, ∫⁻ x, ENNReal.ofReal (|x - ∫ y, y ∂(ν k)| ^ 3) ∂(ν k) ≤
+          C₃ * ENNReal.ofReal (1 ^ 3) := by
+  intro h Θ C₃
+  refine ⟨inferInstance, ⟨Fintype.equivFin Bool⟩, isStrongModel_wienerMeasure,
+    DiscretePolicy.isPathContinuous_constant, isCompact_singleton, ?_, fun T hT ↦ ?_⟩
+  · rintro _ rfl
+    exact ⟨trivial, fun _ ↦ zero_le_one⟩
+  · have hT0 : √(T : ℝ) ≠ 0 := (Real.sqrt_pos.2 (Nat.cast_pos.2 hT)).ne'
+    refine ⟨Kernel.ofFunOfCountable fun k ↦ gaussianReal (h k / √T) 1,
+      ⟨fun k ↦ inferInstanceAs (IsProbabilityMeasure (gaussianReal (h k / √T) 1))⟩, one_pos,
+      fun k ↦ memLp_id_gaussianReal 2, fun k ↦ ?_, fun k ↦ ?_, rfl, fun k ↦ ?_⟩
+    · change h k = ((∫ x, x ∂(gaussianReal (h k / √T) 1)) - 0) * √T / 1
+      rw [integral_id_gaussianReal, sub_zero, div_one, div_mul_cancel₀ _ hT0]
+    · change (1 : ℝ) = Var[id; gaussianReal (h k / √T) 1] / 1 ^ 2
+      simp [variance_id_gaussianReal]
+    · refine (lintegral_abs_sub_pow_three_gaussianReal (h k / √T)).le.trans ?_
+      simp [C₃, ENNReal.ofReal]
+
+end Corrections
 
 end Incognita.P001
