@@ -888,18 +888,46 @@ git -C "$t/w" reset -q --hard "$keep"; git -C "$t/w" push -qf "$t/origin.git" ma
 pass "Lean-verified paper on main, writing blocked, Lean PR waiting for CI: the loop sleeps" "dry run: one pass done (rc 10)"
 nopass "Lean-verified paper on main, nothing ready: no fallback garden" "== task: garden"
 nopass "Lean-verified paper on main, nothing ready: no fallback bibliographer" "== task: bibliographer"
-# One limit of papers in review (owner, 2026-12-07): 3 per roadmap, then the loop sleeps; the second
-# limit (6 when nothing else was ready, INCOGNITA_PAPERS_MAX) is gone.
+# One paper at a time per roadmap (owner, 2026-12-24: P014 and a second paper of the same roadmap were
+# in progress together), a draft included, even with nothing else to do: the loop sleeps.
 world "Reviewed by owner: 2026-11-14" P000-setting definitions
 free_items
 on_main Statements/P000/defs.lock x
 export INCOGNITA_ACCEPTED_UNVERIFIED_MAX=9
-for n in 51 52; do h=$(pr $n write-paper BB); check $n "Build and check" IN_PROGRESS; done
-pass "two papers in review: a third one" "== task: write-paper BB"
-h=$(pr 53 write-paper BB); check 53 "Build and check" IN_PROGRESS
-nopass "three papers in review: no fourth one, even with nothing else to do" "== task: write-paper BB"
-pass "three papers in review and nothing else ready: the loop sleeps" "dry run: one pass done (rc 10)"
+pass "no paper in review: a paper" "== task: write-paper BB"
+h=$(pr 51 write-paper BB); check 51 "Build and check" IN_PROGRESS
+nopass "a paper in review: no second one in this roadmap" "== task: write-paper BB"
+pass "a paper in review and nothing else ready: the loop sleeps" "dry run: one pass done (rc 10)"
+INCOGNITA_PAPERS_IN_REVIEW=2 pass "the limit is a setting" "== task: write-paper BB"
+jq 'map(.isDraft = true | .labels = [{name: "needs-human"}])' "$FAKE/prs.json" > "$FAKE/p.tmp" && mv "$FAKE/p.tmp" "$FAKE/prs.json"
+nopass "a draft that waits for the owner: no second paper" "== task: write-paper BB"
+echo '[]' > "$FAKE/prs.json"
+pass "its pull request closed: the roadmap is free" "== task: write-paper BB"
+h=$(pr 52 write-paper OTHER); check 52 "Build and check" IN_PROGRESS
+jq 'map(select(.number == 52))' "$FAKE/prs.json" > "$FAKE/p.tmp" && mv "$FAKE/p.tmp" "$FAKE/prs.json"
+pass "a paper in review in another roadmap does not count" "== task: write-paper BB"
 unset INCOGNITA_ACCEPTED_UNVERIFIED_MAX
+# A disputed paper keeps its roadmap closed, verified before or not, while its new version is in review.
+world "Reviewed by owner: 2026-11-14" P001-old
+free_items
+on_main Statements/P001/main_thm.lock x
+mkdir -p "$t/home/state/audit"
+proved() { printf 'P001 main_thm proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"; }
+proved
+h=$(pr 55 bibliographer P001-old); check 55 "Build and check" IN_PROGRESS   # its audit is under way
+pass "the accepted paper is verified: a new paper" "== task: write-paper BB"
+on_main papers/P001-old/errata.md "$(printf '## E1 (d)\n- Node: thm:main')"; proved
+h=$(pr 54 revise P001-old); check 54 "Build and check" IN_PROGRESS
+nopass "a verified paper disputed, under revision: no new paper in its roadmap" "== task: write-paper BB"
+rm -rf "$t/home/state/audit"
+nopass "a disputed paper not verified, under revision: no new paper either" "== task: write-paper BB"
+world "Reviewed by owner: 2026-11-14" P000-setting definitions
+free_items
+on_main Statements/P000/defs.lock x
+pass "a definitions paper need not be verified: a new paper" "== task: write-paper BB"
+on_main papers/P000-setting/errata.md "$(printf '## E1 (d)\n- Node: def:a')"
+h=$(pr 56 revise P000-setting); check 56 "Build and check" IN_PROGRESS
+nopass "a definitions paper disputed, under revision: no new paper in its roadmap" "== task: write-paper BB"
 
 # Automerge: formalize-statements may add definitions (reviewed by review-statements), while prove
 # adding a definition still waits for the owner; prove adding an erratum auto-merges (`corrections`).

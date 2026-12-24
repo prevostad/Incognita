@@ -681,12 +681,13 @@ pick_statements() {  # paper: a formalize-statements task on it, if it is not di
   statements_ready "$1" || return 1
   pick formalize-statements "$1" "" ""
 }
-accepted_unverified() {  # roadmap: papers on main not verified yet (D5 cap)
+accepted_unverified() {  # roadmap: papers on main not verified yet (the definitions papers excepted), or
+                         # disputed (any paper): their results may still change (D5 cap; owner, 2026-12-24)
   local r=$1 p c=0
   for p in $(papers_on_main); do
     [ "$(meta_get "$p" roadmap)" = "$r" ] || continue
+    if paper_open_errata "$p"; then c=$(( c + 1 )); continue; fi
     [ "$(meta_get "$p" kind)" = definitions ] && continue
-    paper_open_errata "$p" && continue
     lean_verified "$p" || c=$(( c + 1 ))
   done
   echo "$c"
@@ -768,13 +769,11 @@ propose_due() {  # the periodic proposal: INCOGNITA_PROPOSE_EVERY nights since t
   [ "$(days_between "$last" "$INCOGNITA_NIGHT")" -ge "$INCOGNITA_PROPOSE_EVERY" ]
 }
 pick_write_paper() {  # cap: fewer than this many papers in review in the roadmap
-  local cap=$1 r best="" bestc=999 c rcap rc
+  local cap=$1 r best="" bestc=999 c rc
   for r in $(roadmaps_writable); do
     rc=0; exhausted "$r" || rc=$?; [ "$rc" = 1 ] || continue   # exhausted, or its items unknown
     c=$(in_review "$r")
-    # One paper at a time while the roadmap's definitions paper is not on main (L6).
-    rcap=$cap; [ -n "$(definitions_papers "$r")" ] || rcap=1
-    [ "$c" -lt "$rcap" ] || continue
+    [ "$c" -lt "$cap" ] || continue
     [ "$(accepted_unverified "$r")" -lt "$INCOGNITA_ACCEPTED_UNVERIFIED_MAX" ] || continue
     can_try write-paper "$r" || continue
     [ "$c" -lt "$bestc" ] && { best=$r; bestc=$c; }
@@ -1059,8 +1058,8 @@ choose_task() {
       pick propose-roadmap "$r" "" "$(propose_note "The roadmap $r has no free item (direction, known result or candidate direction).")" && return 0
     done
   fi
-  # 10. write-paper, below INCOGNITA_PAPERS_IN_REVIEW papers in review per roadmap (the only limit:
-  #     the second one, 6 papers when nothing else was ready, is gone; owner, 2026-12-07).
+  # 10. write-paper, below INCOGNITA_PAPERS_IN_REVIEW papers in review per roadmap: one at a
+  #     time (owner, 2026-12-24), even when nothing else is ready.
   pick_write_paper "$INCOGNITA_PAPERS_IN_REVIEW" && return 0
   # 11. propose-roadmap every INCOGNITA_PROPOSE_EVERY nights (0, the default: never).
   if ! is_busy propose-roadmap "*" && propose_due; then
