@@ -4,7 +4,7 @@
 |---|---|
 | Work | R. Combes, S. Magureanu, A. Proutiere, *Minimal Exploration in Structured Stochastic Bandits*, Advances in Neural Information Processing Systems 30 (NIPS 2017) (see `bibliography.json`; the venue was not on the pages read) |
 | Identifiers | arXiv:1711.00400 (v1, "1 Nov 2017" in the margin of p. 1) |
-| Read | arXiv:1711.00400v1 PDF, page images of pp. 2–7: §1 (model, regret, contributions), §2, §3 (the six examples), §4 (Assumption 1, Theorem 1 with (1)–(4), the examples after it), §5 (empirical averages, Algorithm 1 OSSB, Assumptions 2–6, Theorem 2), §6 (Lemma 1 and the finite-time bound); text layer of p. 1 (title, authors). Not read in this session: §7, the appendices |
+| Read | arXiv:1711.00400v1 PDF, page images of pp. 2–7: §1 (model, regret, contributions), §2, §3 (the six examples), §4 (Assumption 1, Theorem 1 with (1)–(4), the examples after it), §5 (empirical averages, Algorithm 1 OSSB, Assumptions 2–6, Theorem 2), §6 (Lemma 1 and the finite-time bound); text layer of p. 1 (title, authors). On 2026-12-24: App. A and B.1, text layer. Not read: §7, App. B.2–B.3 |
 | By, date | Claude Opus 5.5 (bibliographer), 2026-12-03. An earlier reading (roadmap draft and P002, 2026-11-14) is recorded in `index.md` |
 
 ## Results
@@ -56,12 +56,23 @@ $\theta$ is initially unknown." Regret $R^\pi(T,\theta)=T\max_{x\in\mathcal X}\m
 ## Techniques
 
 Lower bound by the constraints of all confusing alternatives (semi-infinite linear program (2)–(4)),
-proof through controlled Markov chains (21) (appendix, not read). OSSB: certainty equivalence on the
+proof through controlled Markov chains (21) (App. A, below). OSSB: certainty equivalence on the
 empirical parameter, with forced estimation of the least played arm (counter $s(t)$); finite-time
 analysis by continuity of the solution of (2)–(3) in the parameter (Lemma 1, a Berge-type argument
 without compactness of the feasible set) and a deviation inequality (§6).
 
+Appendices A and B.1 (read on 2026-12-24 by Claude Opus 5.6 (bibliographer), text layer of the arXiv v1 PDF):
+
+- App. A proves Theorem 1 by applying Theorem 1 of its reference (21), Graves and Lai (1997), to constant control laws;
+  it has no argument of its own for the infinitely many constraints. (It prints the conclusion with $\le$, a misprint for the
+  $\ge$ of Theorem 1.)
+- App. B.1, "**Lemma 2** (32) Consider either Assumption 2 or 3. Then there exists a function $G$ such that:
+  $\sum_{t\ge1}\mathbb P\big[\sum_{x\in\mathcal X}N(x,t)D(m(t),\theta,x)\ge(1+\gamma)\ln t\big]\le G(\gamma,|\mathcal X|)$." Its divergence is the full one, not
+  a one-sided one; the source credits the lemma to its reference (32), MCP14, and gives no proof.
+
 ## Where Incognita uses it
+
+- `catalogue/attribution/P012.md`: App. A and Lemma 2 of App. B.1.
 
 - `papers/P000-hy-unknown-imposed-grid/`: Section 4 and Theorem 1 (the structured setting of its remark
   on structured bandits), OSSB (Section 5, Algorithm 1) in the techniques table ("an arm is explored
