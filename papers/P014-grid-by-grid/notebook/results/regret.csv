@@ -1,0 +1,859 @@
+algorithm,t,mean,se,median
+"TwoAhead, three ends known",1,0.18,0.008,0.2
+"TwoAhead, three ends known",2,0.346,0.009,0.3
+"TwoAhead, three ends known",3,0.5,0.0,0.5
+"TwoAhead, three ends known",4,0.68,0.008,0.7
+"TwoAhead, three ends known",5,0.846,0.009,0.8
+"TwoAhead, three ends known",6,1.0,0.0,1.0
+"TwoAhead, three ends known",7,1.18,0.008,1.2
+"TwoAhead, three ends known",8,1.346,0.009,1.3
+"TwoAhead, three ends known",9,1.445,0.012,1.5
+"TwoAhead, three ends known",10,1.544,0.019,1.5
+"TwoAhead, three ends known",11,1.643,0.027,1.5
+"TwoAhead, three ends known",12,1.742,0.035,1.5
+"TwoAhead, three ends known",13,1.841,0.044,1.5
+"TwoAhead, three ends known",14,1.94,0.052,1.5
+"TwoAhead, three ends known",15,2.039,0.061,1.5
+"TwoAhead, three ends known",16,2.138,0.069,1.5
+"TwoAhead, three ends known",17,2.214,0.073,1.5
+"TwoAhead, three ends known",18,2.29,0.077,1.6
+"TwoAhead, three ends known",19,2.366,0.082,1.8
+"TwoAhead, three ends known",21,2.518,0.093,2.2
+"TwoAhead, three ends known",23,2.67,0.105,2.6
+"TwoAhead, three ends known",24,2.746,0.112,2.8
+"TwoAhead, three ends known",26,2.898,0.125,2.8
+"TwoAhead, three ends known",28,3.05,0.139,2.8
+"TwoAhead, three ends known",30,3.202,0.154,2.8
+"TwoAhead, three ends known",32,3.354,0.168,2.8
+"TwoAhead, three ends known",35,3.981,0.156,3.5
+"TwoAhead, three ends known",37,4.271,0.152,3.5
+"TwoAhead, three ends known",40,4.464,0.169,3.6
+"TwoAhead, three ends known",43,4.658,0.187,3.7
+"TwoAhead, three ends known",46,4.851,0.206,3.7
+"TwoAhead, three ends known",50,5.11,0.232,3.7
+"TwoAhead, three ends known",54,5.367,0.259,3.7
+"TwoAhead, three ends known",58,5.625,0.287,3.7
+"TwoAhead, three ends known",62,5.883,0.315,3.7
+"TwoAhead, three ends known",64,6.012,0.329,3.7
+"TwoAhead, three ends known",67,6.683,0.319,4.6
+"TwoAhead, three ends known",72,7.568,0.301,5.0
+"TwoAhead, three ends known",77,8.001,0.306,5.2
+"TwoAhead, three ends known",83,8.286,0.332,5.2
+"TwoAhead, three ends known",89,8.571,0.36,5.2
+"TwoAhead, three ends known",96,8.904,0.396,5.2
+"TwoAhead, three ends known",103,9.236,0.433,5.2
+"TwoAhead, three ends known",111,9.616,0.478,5.2
+"TwoAhead, three ends known",119,9.996,0.525,5.2
+"TwoAhead, three ends known",128,10.424,0.579,5.2
+"TwoAhead, three ends known",138,12.739,0.555,8.0
+"TwoAhead, three ends known",148,14.37,0.509,10.2
+"TwoAhead, three ends known",159,14.935,0.522,10.5
+"TwoAhead, three ends known",171,15.319,0.554,10.5
+"TwoAhead, three ends known",184,15.735,0.595,10.5
+"TwoAhead, three ends known",198,16.183,0.646,10.5
+"TwoAhead, three ends known",212,16.631,0.701,10.5
+"TwoAhead, three ends known",228,17.143,0.77,10.5
+"TwoAhead, three ends known",245,17.687,0.847,10.5
+"TwoAhead, three ends known",256,18.039,0.899,10.5
+"TwoAhead, three ends known",264,20.015,0.895,12.9
+"TwoAhead, three ends known",284,24.91,0.89,18.9
+"TwoAhead, three ends known",305,30.072,0.894,25.2
+"TwoAhead, three ends known",328,35.569,0.886,31.8
+"TwoAhead, three ends known",353,40.026,0.749,36.8
+"TwoAhead, three ends known",379,44.052,0.65,42.0
+"TwoAhead, three ends known",407,46.102,0.629,45.0
+"TwoAhead, three ends known",438,46.242,0.647,45.0
+"TwoAhead, three ends known",471,46.39,0.674,45.0
+"TwoAhead, three ends known",506,46.548,0.71,45.0
+"TwoAhead, three ends known",544,46.719,0.757,45.0
+"TwoAhead, three ends known",585,46.903,0.815,45.0
+"TwoAhead, three ends known",629,47.101,0.884,45.0
+"TwoAhead, three ends known",676,47.313,0.963,45.0
+"TwoAhead, three ends known",727,47.542,1.055,45.0
+"TwoAhead, three ends known",782,47.79,1.159,45.0
+"TwoAhead, three ends known",840,48.051,1.273,45.0
+"TwoAhead, three ends known",904,48.339,1.402,45.0
+"TwoAhead, three ends known",971,48.64,1.54,45.0
+"TwoAhead, three ends known",1044,48.969,1.694,45.0
+"TwoAhead, three ends known",1123,49.324,1.862,45.0
+"TwoAhead, three ends known",1207,49.702,2.044,45.0
+"TwoAhead, three ends known",1298,50.112,2.242,45.0
+"TwoAhead, three ends known",1395,50.548,2.455,45.0
+"TwoAhead, three ends known",1500,51.021,2.687,45.0
+"TwoAhead, three ends known",1613,51.529,2.937,45.0
+"TwoAhead, three ends known",1734,52.074,3.207,45.0
+"TwoAhead, three ends known",1864,52.659,3.498,45.0
+"TwoAhead, three ends known",2004,53.289,3.812,45.0
+"TwoAhead, three ends known",2154,53.964,4.149,45.0
+"TwoAhead, three ends known",2316,54.693,4.514,45.0
+"TwoAhead, three ends known",2490,55.476,4.906,45.0
+"TwoAhead, three ends known",2677,56.317,5.328,45.0
+"TwoAhead, three ends known",2878,57.222,5.783,45.0
+"TwoAhead, three ends known",3094,58.194,6.271,45.0
+"TwoAhead, three ends known",3327,59.242,6.799,45.0
+"TwoAhead, three ends known",3577,60.367,7.366,45.0
+"TwoAhead, three ends known",3845,61.573,7.973,45.0
+"TwoAhead, three ends known",4134,62.874,8.629,45.0
+"TwoAhead, three ends known",4444,64.269,9.332,45.0
+"TwoAhead, three ends known",4778,65.772,10.091,45.0
+"TwoAhead, three ends known",5137,67.387,10.906,45.0
+"TwoAhead, three ends known",5523,69.124,11.783,45.0
+"TwoAhead, three ends known",5937,70.988,12.723,45.0
+"TwoAhead, three ends known",6383,72.994,13.737,45.0
+"TwoAhead, three ends known",6400,73.071,13.775,45.0
+"TwoAhead, three ends known",6862,77.517,13.764,48.25
+"TwoAhead, three ends known",7378,77.517,13.764,48.25
+"TwoAhead, three ends known",7932,77.517,13.764,48.25
+"TwoAhead, three ends known",8527,77.517,13.764,48.25
+"TwoAhead, three ends known",9168,77.517,13.764,48.25
+"TwoAhead, three ends known",9856,77.517,13.764,48.25
+"TwoAhead, three ends known",10596,77.517,13.764,48.25
+"TwoAhead, three ends known",11392,77.517,13.764,48.25
+"TwoAhead, three ends known",12248,77.517,13.764,48.25
+"TwoAhead, three ends known",12800,77.517,13.764,48.25
+"TwoAhead, three ends known",13167,81.275,13.735,52.55
+"TwoAhead, three ends known",14156,81.275,13.735,52.55
+"TwoAhead, three ends known",15219,81.275,13.735,52.55
+"TwoAhead, three ends known",16362,81.275,13.735,52.55
+"TwoAhead, three ends known",17591,81.275,13.735,52.55
+"TwoAhead, three ends known",18912,81.275,13.735,52.55
+"TwoAhead, three ends known",20332,81.275,13.735,52.55
+"TwoAhead, three ends known",21859,81.275,13.735,52.55
+"TwoAhead, three ends known",23500,81.275,13.735,52.55
+"TwoAhead, three ends known",25265,81.275,13.735,52.55
+"TwoAhead, three ends known",25600,81.275,13.735,52.55
+"TwoAhead, three ends known",27162,85.101,13.709,56.5
+"TwoAhead, three ends known",29202,85.101,13.709,56.5
+"TwoAhead, three ends known",31395,85.101,13.709,56.5
+"TwoAhead, three ends known",33752,85.101,13.709,56.5
+"TwoAhead, three ends known",36287,85.101,13.709,56.5
+"TwoAhead, three ends known",39012,85.101,13.709,56.5
+"TwoAhead, three ends known",41941,85.101,13.709,56.5
+"TwoAhead, three ends known",45091,85.101,13.709,56.5
+"TwoAhead, three ends known",48477,85.101,13.709,56.5
+"TwoAhead, three ends known",51200,85.101,13.709,56.5
+"TwoAhead, three ends known",52117,88.883,13.686,60.3
+"TwoAhead, three ends known",56031,88.883,13.686,60.3
+"TwoAhead, three ends known",60239,88.883,13.686,60.3
+"TwoAhead, three ends known",64762,88.883,13.686,60.3
+"TwoAhead, three ends known",69625,88.883,13.686,60.3
+"TwoAhead, three ends known",74854,88.883,13.686,60.3
+"TwoAhead, three ends known",80475,88.883,13.686,60.3
+"TwoAhead, three ends known",86518,88.883,13.686,60.3
+"TwoAhead, three ends known",93015,88.883,13.686,60.3
+"TwoAhead, three ends known",100000,88.883,13.686,60.3
+"TwoAhead, no end known ($X=2$)",1,0.18,0.008,0.2
+"TwoAhead, no end known ($X=2$)",2,0.346,0.009,0.3
+"TwoAhead, no end known ($X=2$)",3,0.5,0.0,0.5
+"TwoAhead, no end known ($X=2$)",4,0.68,0.008,0.7
+"TwoAhead, no end known ($X=2$)",5,0.846,0.009,0.8
+"TwoAhead, no end known ($X=2$)",6,1.0,0.0,1.0
+"TwoAhead, no end known ($X=2$)",7,1.18,0.008,1.2
+"TwoAhead, no end known ($X=2$)",8,1.346,0.009,1.3
+"TwoAhead, no end known ($X=2$)",9,1.488,0.013,1.5
+"TwoAhead, no end known ($X=2$)",10,1.63,0.021,1.6
+"TwoAhead, no end known ($X=2$)",11,1.772,0.029,1.8
+"TwoAhead, no end known ($X=2$)",12,1.914,0.038,2.0
+"TwoAhead, no end known ($X=2$)",13,2.056,0.047,2.2
+"TwoAhead, no end known ($X=2$)",14,2.198,0.056,2.4
+"TwoAhead, no end known ($X=2$)",15,2.34,0.065,2.6
+"TwoAhead, no end known ($X=2$)",16,2.482,0.074,2.8
+"TwoAhead, no end known ($X=2$)",17,2.624,0.083,3.0
+"TwoAhead, no end known ($X=2$)",18,2.766,0.092,3.2
+"TwoAhead, no end known ($X=2$)",19,2.908,0.101,3.4
+"TwoAhead, no end known ($X=2$)",21,3.192,0.119,3.8
+"TwoAhead, no end known ($X=2$)",23,3.476,0.137,4.2
+"TwoAhead, no end known ($X=2$)",24,3.618,0.146,4.4
+"TwoAhead, no end known ($X=2$)",26,3.902,0.164,4.8
+"TwoAhead, no end known ($X=2$)",28,4.186,0.182,5.2
+"TwoAhead, no end known ($X=2$)",30,4.47,0.2,5.6
+"TwoAhead, no end known ($X=2$)",32,4.754,0.218,6.0
+"TwoAhead, no end known ($X=2$)",35,5.18,0.246,6.6
+"TwoAhead, no end known ($X=2$)",37,5.464,0.264,7.0
+"TwoAhead, no end known ($X=2$)",40,5.89,0.291,7.6
+"TwoAhead, no end known ($X=2$)",43,6.316,0.318,8.2
+"TwoAhead, no end known ($X=2$)",46,6.742,0.345,8.8
+"TwoAhead, no end known ($X=2$)",50,7.31,0.381,9.6
+"TwoAhead, no end known ($X=2$)",54,7.878,0.418,10.4
+"TwoAhead, no end known ($X=2$)",58,8.446,0.454,11.2
+"TwoAhead, no end known ($X=2$)",62,9.014,0.49,12.0
+"TwoAhead, no end known ($X=2$)",64,9.298,0.508,12.4
+"TwoAhead, no end known ($X=2$)",67,9.724,0.535,13.0
+"TwoAhead, no end known ($X=2$)",72,10.434,0.581,14.0
+"TwoAhead, no end known ($X=2$)",77,11.12,0.616,15.0
+"TwoAhead, no end known ($X=2$)",83,11.9,0.642,16.2
+"TwoAhead, no end known ($X=2$)",89,12.68,0.672,17.4
+"TwoAhead, no end known ($X=2$)",96,13.59,0.71,18.8
+"TwoAhead, no end known ($X=2$)",103,14.5,0.752,20.2
+"TwoAhead, no end known ($X=2$)",111,15.54,0.803,21.5
+"TwoAhead, no end known ($X=2$)",119,16.58,0.857,21.5
+"TwoAhead, no end known ($X=2$)",128,17.75,0.921,21.5
+"TwoAhead, no end known ($X=2$)",138,19.05,0.995,21.5
+"TwoAhead, no end known ($X=2$)",148,20.188,1.045,22.6
+"TwoAhead, no end known ($X=2$)",159,21.277,1.079,24.8
+"TwoAhead, no end known ($X=2$)",171,22.466,1.125,27.2
+"TwoAhead, no end known ($X=2$)",184,23.752,1.183,29.8
+"TwoAhead, no end known ($X=2$)",198,25.138,1.254,32.6
+"TwoAhead, no end known ($X=2$)",212,26.524,1.332,35.0
+"TwoAhead, no end known ($X=2$)",228,28.108,1.428,35.0
+"TwoAhead, no end known ($X=2$)",245,29.791,1.537,35.0
+"TwoAhead, no end known ($X=2$)",256,30.88,1.611,35.0
+"TwoAhead, no end known ($X=2$)",264,31.672,1.666,35.0
+"TwoAhead, no end known ($X=2$)",284,33.652,1.808,35.0
+"TwoAhead, no end known ($X=2$)",305,35.732,1.962,35.0
+"TwoAhead, no end known ($X=2$)",328,38.008,2.136,35.0
+"TwoAhead, no end known ($X=2$)",353,40.483,2.329,35.0
+"TwoAhead, no end known ($X=2$)",379,43.058,2.534,35.0
+"TwoAhead, no end known ($X=2$)",407,45.829,2.758,35.0
+"TwoAhead, no end known ($X=2$)",438,48.898,3.009,35.0
+"TwoAhead, no end known ($X=2$)",471,52.165,3.28,35.0
+"TwoAhead, no end known ($X=2$)",506,55.63,3.569,35.0
+"TwoAhead, no end known ($X=2$)",544,59.392,3.885,35.0
+"TwoAhead, no end known ($X=2$)",585,63.451,4.228,35.0
+"TwoAhead, no end known ($X=2$)",629,67.807,4.597,35.0
+"TwoAhead, no end known ($X=2$)",676,72.46,4.994,35.0
+"TwoAhead, no end known ($X=2$)",727,77.509,5.426,35.0
+"TwoAhead, no end known ($X=2$)",782,82.954,5.893,35.0
+"TwoAhead, no end known ($X=2$)",840,88.696,6.386,35.0
+"TwoAhead, no end known ($X=2$)",904,95.032,6.932,35.0
+"TwoAhead, no end known ($X=2$)",971,101.666,7.505,35.0
+"TwoAhead, no end known ($X=2$)",1044,108.892,8.129,35.0
+"TwoAhead, no end known ($X=2$)",1123,116.713,8.806,35.0
+"TwoAhead, no end known ($X=2$)",1207,125.029,9.526,35.0
+"TwoAhead, no end known ($X=2$)",1298,134.038,10.307,35.0
+"TwoAhead, no end known ($X=2$)",1395,143.641,11.14,35.0
+"TwoAhead, no end known ($X=2$)",1500,154.036,12.042,35.0
+"TwoAhead, no end known ($X=2$)",1613,165.223,13.013,35.0
+"TwoAhead, no end known ($X=2$)",1734,177.202,14.054,35.0
+"TwoAhead, no end known ($X=2$)",1864,190.072,15.172,35.0
+"TwoAhead, no end known ($X=2$)",2004,203.932,16.377,35.0
+"TwoAhead, no end known ($X=2$)",2154,218.782,17.669,35.0
+"TwoAhead, no end known ($X=2$)",2316,234.82,19.064,35.0
+"TwoAhead, no end known ($X=2$)",2490,252.046,20.562,35.0
+"TwoAhead, no end known ($X=2$)",2677,270.559,22.173,35.0
+"TwoAhead, no end known ($X=2$)",2878,290.458,23.905,35.0
+"TwoAhead, no end known ($X=2$)",3094,311.842,25.766,35.0
+"TwoAhead, no end known ($X=2$)",3327,334.909,27.774,35.0
+"TwoAhead, no end known ($X=2$)",3577,359.659,29.929,35.0
+"TwoAhead, no end known ($X=2$)",3845,386.191,32.239,35.0
+"TwoAhead, no end known ($X=2$)",4134,414.802,34.73,35.0
+"TwoAhead, no end known ($X=2$)",4444,445.492,37.402,35.0
+"TwoAhead, no end known ($X=2$)",4778,478.558,40.282,35.0
+"TwoAhead, no end known ($X=2$)",5137,514.099,43.377,35.0
+"TwoAhead, no end known ($X=2$)",5523,552.313,46.705,35.0
+"TwoAhead, no end known ($X=2$)",5937,593.299,50.274,35.0
+"TwoAhead, no end known ($X=2$)",6383,637.453,54.119,35.0
+"TwoAhead, no end known ($X=2$)",6400,639.136,54.266,35.0
+"TwoAhead, no end known ($X=2$)",6862,748.861,53.485,173.6
+"TwoAhead, no end known ($X=2$)",7378,871.411,52.764,328.4
+"TwoAhead, no end known ($X=2$)",7932,976.121,49.881,457.3
+"TwoAhead, no end known ($X=2$)",8527,1073.404,45.626,576.3
+"TwoAhead, no end known ($X=2$)",9168,1131.469,45.037,614.5
+"TwoAhead, no end known ($X=2$)",9856,1160.365,47.8,614.5
+"TwoAhead, no end known ($X=2$)",10596,1191.445,51.044,614.5
+"TwoAhead, no end known ($X=2$)",11392,1224.877,54.793,614.5
+"TwoAhead, no end known ($X=2$)",12248,1260.829,59.067,614.5
+"TwoAhead, no end known ($X=2$)",12800,1284.013,61.933,614.5
+"TwoAhead, no end known ($X=2$)",13167,1299.427,63.879,614.5
+"TwoAhead, no end known ($X=2$)",14156,1340.965,69.262,614.5
+"TwoAhead, no end known ($X=2$)",15219,1385.611,75.233,614.5
+"TwoAhead, no end known ($X=2$)",16362,1433.617,81.82,614.5
+"TwoAhead, no end known ($X=2$)",17591,1485.235,89.054,614.5
+"TwoAhead, no end known ($X=2$)",18912,1540.717,96.963,614.5
+"TwoAhead, no end known ($X=2$)",20332,1600.357,105.586,614.5
+"TwoAhead, no end known ($X=2$)",21859,1664.491,114.967,614.5
+"TwoAhead, no end known ($X=2$)",23500,1733.413,125.145,614.5
+"TwoAhead, no end known ($X=2$)",25265,1807.543,136.178,614.5
+"TwoAhead, no end known ($X=2$)",25600,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",27162,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",29202,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",31395,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",33752,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",36287,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",39012,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",41941,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",45091,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",48477,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",51200,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",52117,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",56031,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",60239,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",64762,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",69625,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",74854,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",80475,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",86518,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",93015,1821.613,138.281,614.5
+"TwoAhead, no end known ($X=2$)",100000,1821.613,138.281,614.5
+HY,1,0.18,0.008,0.2
+HY,2,0.346,0.009,0.3
+HY,3,0.5,0.0,0.5
+HY,4,0.68,0.008,0.7
+HY,5,0.846,0.009,0.8
+HY,6,1.0,0.0,1.0
+HY,7,1.18,0.008,1.2
+HY,8,1.346,0.009,1.3
+HY,9,1.454,0.009,1.5
+HY,10,1.549,0.015,1.5
+HY,11,1.699,0.015,1.7
+HY,12,1.811,0.02,1.8
+HY,13,1.921,0.025,2.0
+HY,14,2.041,0.029,2.1
+HY,15,2.158,0.034,2.2
+HY,16,2.282,0.037,2.3
+HY,17,2.416,0.036,2.5
+HY,18,2.567,0.037,2.6
+HY,19,2.678,0.04,2.7
+HY,21,2.91,0.047,3.0
+HY,23,3.122,0.055,3.2
+HY,24,3.231,0.058,3.3
+HY,26,3.464,0.067,3.5
+HY,28,3.68,0.076,3.7
+HY,30,3.9,0.084,3.9
+HY,32,4.124,0.092,4.2
+HY,35,4.441,0.09,4.4
+HY,37,4.619,0.093,4.6
+HY,40,4.887,0.101,4.9
+HY,43,5.138,0.111,5.1
+HY,46,5.38,0.122,5.3
+HY,50,5.688,0.137,5.6
+HY,54,6.006,0.153,5.8
+HY,58,6.324,0.17,6.1
+HY,62,6.65,0.186,6.3
+HY,64,6.806,0.194,6.5
+HY,67,7.057,0.191,6.8
+HY,72,7.334,0.193,7.1
+HY,77,7.574,0.201,7.25
+HY,83,7.841,0.214,7.7
+HY,89,8.102,0.23,8.1
+HY,96,8.422,0.25,8.35
+HY,103,8.728,0.271,8.4
+HY,111,9.099,0.295,8.65
+HY,119,9.44,0.319,8.9
+HY,128,9.822,0.347,9.15
+HY,138,10.432,0.344,9.8
+HY,148,10.713,0.356,10.25
+HY,159,10.982,0.372,10.35
+HY,171,11.238,0.391,10.45
+HY,184,11.526,0.413,10.6
+HY,198,11.803,0.437,10.8
+HY,212,12.096,0.463,10.9
+HY,228,12.402,0.49,11.2
+HY,245,12.732,0.523,11.4
+HY,256,12.937,0.543,11.55
+HY,264,13.476,0.536,12.0
+HY,284,13.897,0.546,12.25
+HY,305,14.179,0.56,12.75
+HY,328,14.398,0.574,12.8
+HY,353,14.628,0.587,12.8
+HY,379,14.852,0.605,13.0
+HY,407,15.085,0.628,13.05
+HY,438,15.341,0.653,13.2
+HY,471,15.604,0.681,13.4
+HY,506,15.867,0.71,13.45
+HY,544,16.14,0.742,13.6
+HY,585,16.424,0.775,13.7
+HY,629,16.731,0.811,13.95
+HY,676,17.024,0.85,14.15
+HY,727,17.356,0.892,14.3
+HY,782,17.676,0.937,14.65
+HY,840,18.01,0.984,14.8
+HY,904,18.351,1.035,15.0
+HY,971,18.711,1.09,15.25
+HY,1044,19.076,1.147,15.4
+HY,1123,19.445,1.209,15.6
+HY,1207,19.843,1.274,15.9
+HY,1298,20.241,1.345,16.15
+HY,1395,20.641,1.418,16.3
+HY,1500,21.057,1.499,16.6
+HY,1613,21.5,1.584,16.75
+HY,1734,21.938,1.674,17.05
+HY,1864,22.39,1.769,17.2
+HY,2004,22.843,1.872,17.45
+HY,2154,23.318,1.98,17.65
+HY,2316,23.776,2.096,17.85
+HY,2490,24.268,2.219,18.0
+HY,2677,24.76,2.35,18.15
+HY,2878,25.297,2.49,18.25
+HY,3094,25.813,2.638,18.45
+HY,3327,26.348,2.798,18.7
+HY,3577,26.88,2.964,18.9
+HY,3845,27.465,3.143,19.0
+HY,4134,28.045,3.332,19.05
+HY,4444,28.614,3.533,19.2
+HY,4778,29.213,3.746,19.3
+HY,5137,29.828,3.973,19.6
+HY,5523,30.458,4.213,19.75
+HY,5937,31.106,4.467,20.0
+HY,6383,31.784,4.737,20.3
+HY,6400,31.807,4.746,20.3
+HY,6862,46.14,4.67,36.4
+HY,7378,46.569,4.67,36.85
+HY,7932,47.019,4.67,37.1
+HY,8527,47.464,4.671,37.4
+HY,9168,47.898,4.671,37.8
+HY,9856,48.346,4.672,38.3
+HY,10596,48.794,4.673,38.65
+HY,11392,49.228,4.674,39.3
+HY,12248,49.687,4.675,39.65
+HY,12800,49.974,4.675,39.9
+HY,13167,50.552,4.673,41.0
+HY,14156,50.58,4.673,41.0
+HY,15219,50.611,4.672,41.0
+HY,16362,50.639,4.672,41.0
+HY,17591,50.671,4.672,41.0
+HY,18912,50.705,4.672,41.0
+HY,20332,50.734,4.672,41.0
+HY,21859,50.771,4.671,41.0
+HY,23500,50.809,4.671,41.0
+HY,25265,50.85,4.671,41.0
+HY,25600,50.853,4.671,41.0
+HY,27162,51.172,4.666,41.6
+HY,29202,51.201,4.665,41.6
+HY,31395,51.235,4.665,41.6
+HY,33752,51.255,4.665,41.6
+HY,36287,51.29,4.664,41.6
+HY,39012,51.326,4.664,41.6
+HY,41941,51.359,4.663,41.6
+HY,45091,51.393,4.663,41.6
+HY,48477,51.436,4.662,41.6
+HY,51200,51.456,4.662,41.6
+HY,52117,51.753,4.657,42.0
+HY,56031,51.775,4.657,42.0
+HY,60239,51.813,4.656,42.05
+HY,64762,51.837,4.656,42.15
+HY,69625,51.876,4.656,42.25
+HY,74854,51.909,4.655,42.3
+HY,80475,51.951,4.655,42.3
+HY,86518,51.988,4.654,42.3
+HY,93015,52.035,4.654,42.45
+HY,100000,52.086,4.653,42.45
+IMED (frozen),1,0.18,0.008,0.2
+IMED (frozen),2,0.346,0.009,0.3
+IMED (frozen),3,0.5,0.0,0.5
+IMED (frozen),4,0.68,0.008,0.7
+IMED (frozen),5,0.846,0.009,0.8
+IMED (frozen),6,1.0,0.0,1.0
+IMED (frozen),7,1.18,0.008,1.2
+IMED (frozen),8,1.346,0.009,1.3
+IMED (frozen),9,1.454,0.009,1.5
+IMED (frozen),10,1.547,0.015,1.5
+IMED (frozen),11,1.659,0.02,1.7
+IMED (frozen),12,1.762,0.026,1.8
+IMED (frozen),13,1.851,0.032,1.8
+IMED (frozen),14,1.957,0.038,2.0
+IMED (frozen),15,2.069,0.045,2.1
+IMED (frozen),16,2.165,0.051,2.3
+IMED (frozen),17,2.281,0.05,2.4
+IMED (frozen),18,2.409,0.051,2.4
+IMED (frozen),19,2.511,0.054,2.5
+IMED (frozen),21,2.734,0.062,2.7
+IMED (frozen),23,2.96,0.07,3.0
+IMED (frozen),24,3.065,0.075,3.15
+IMED (frozen),26,3.276,0.085,3.4
+IMED (frozen),28,3.481,0.096,3.5
+IMED (frozen),30,3.676,0.106,3.8
+IMED (frozen),32,3.879,0.118,4.0
+IMED (frozen),35,4.172,0.116,4.15
+IMED (frozen),37,4.327,0.119,4.35
+IMED (frozen),40,4.57,0.127,4.5
+IMED (frozen),43,4.797,0.138,4.7
+IMED (frozen),46,5.022,0.151,5.1
+IMED (frozen),50,5.323,0.169,5.35
+IMED (frozen),54,5.613,0.186,5.4
+IMED (frozen),58,5.908,0.205,5.6
+IMED (frozen),62,6.175,0.223,5.7
+IMED (frozen),64,6.314,0.232,5.85
+IMED (frozen),67,6.597,0.23,6.1
+IMED (frozen),72,6.913,0.236,6.5
+IMED (frozen),77,7.152,0.246,6.95
+IMED (frozen),83,7.397,0.26,7.2
+IMED (frozen),89,7.629,0.276,7.25
+IMED (frozen),96,7.92,0.297,7.4
+IMED (frozen),103,8.198,0.317,7.5
+IMED (frozen),111,8.502,0.342,7.7
+IMED (frozen),119,8.802,0.368,7.8
+IMED (frozen),128,9.147,0.398,8.0
+IMED (frozen),138,9.75,0.397,9.0
+IMED (frozen),148,10.027,0.412,9.1
+IMED (frozen),159,10.249,0.427,9.25
+IMED (frozen),171,10.461,0.446,9.5
+IMED (frozen),184,10.682,0.466,9.5
+IMED (frozen),198,10.924,0.49,9.55
+IMED (frozen),212,11.152,0.516,9.65
+IMED (frozen),228,11.404,0.544,9.7
+IMED (frozen),245,11.664,0.575,9.75
+IMED (frozen),256,11.829,0.596,9.9
+IMED (frozen),264,12.44,0.589,10.95
+IMED (frozen),284,12.808,0.598,11.4
+IMED (frozen),305,13.018,0.615,11.55
+IMED (frozen),328,13.193,0.632,11.75
+IMED (frozen),353,13.386,0.652,11.75
+IMED (frozen),379,13.562,0.674,11.75
+IMED (frozen),407,13.734,0.695,12.0
+IMED (frozen),438,13.913,0.72,12.0
+IMED (frozen),471,14.126,0.751,12.2
+IMED (frozen),506,14.323,0.784,12.2
+IMED (frozen),544,14.539,0.822,12.3
+IMED (frozen),585,14.769,0.862,12.5
+IMED (frozen),629,14.996,0.905,12.75
+IMED (frozen),676,15.247,0.952,12.85
+IMED (frozen),727,15.489,1.003,13.0
+IMED (frozen),782,15.752,1.056,13.2
+IMED (frozen),840,16.026,1.114,13.2
+IMED (frozen),904,16.306,1.179,13.55
+IMED (frozen),971,16.583,1.245,13.6
+IMED (frozen),1044,16.86,1.318,13.65
+IMED (frozen),1123,17.156,1.397,13.85
+IMED (frozen),1207,17.488,1.478,14.0
+IMED (frozen),1298,17.804,1.568,14.2
+IMED (frozen),1395,18.133,1.664,14.3
+IMED (frozen),1500,18.477,1.768,14.6
+IMED (frozen),1613,18.852,1.878,14.8
+IMED (frozen),1734,19.222,1.998,14.95
+IMED (frozen),1864,19.609,2.126,15.05
+IMED (frozen),2004,20.004,2.264,15.2
+IMED (frozen),2154,20.402,2.411,15.35
+IMED (frozen),2316,20.828,2.57,15.45
+IMED (frozen),2490,21.246,2.74,15.65
+IMED (frozen),2677,21.693,2.923,15.85
+IMED (frozen),2878,22.171,3.12,16.0
+IMED (frozen),3094,22.67,3.332,16.1
+IMED (frozen),3327,23.161,3.56,16.35
+IMED (frozen),3577,23.694,3.806,16.55
+IMED (frozen),3845,24.246,4.068,16.8
+IMED (frozen),4134,24.816,4.352,16.8
+IMED (frozen),4444,25.391,4.657,17.2
+IMED (frozen),4778,25.992,4.985,17.2
+IMED (frozen),5137,26.652,5.338,17.5
+IMED (frozen),5523,27.321,5.718,17.6
+IMED (frozen),5937,28.019,6.126,17.6
+IMED (frozen),6383,28.744,6.567,18.0
+IMED (frozen),6400,28.769,6.584,18.0
+IMED (frozen),6862,32.13,6.569,20.75
+IMED (frozen),7378,32.242,6.569,21.05
+IMED (frozen),7932,32.37,6.568,21.25
+IMED (frozen),8527,32.494,6.568,21.25
+IMED (frozen),9168,32.623,6.567,21.35
+IMED (frozen),9856,32.741,6.567,21.45
+IMED (frozen),10596,32.87,6.567,21.6
+IMED (frozen),11392,33.003,6.567,21.7
+IMED (frozen),12248,33.125,6.567,21.7
+IMED (frozen),12800,33.204,6.567,21.75
+IMED (frozen),13167,34.665,6.554,23.25
+IMED (frozen),14156,34.719,6.554,23.25
+IMED (frozen),15219,34.79,6.553,23.25
+IMED (frozen),16362,34.865,6.553,23.4
+IMED (frozen),17591,34.932,6.553,23.55
+IMED (frozen),18912,35.014,6.552,23.55
+IMED (frozen),20332,35.086,6.552,23.7
+IMED (frozen),21859,35.17,6.551,23.85
+IMED (frozen),23500,35.263,6.551,23.95
+IMED (frozen),25265,35.361,6.55,24.1
+IMED (frozen),25600,35.371,6.55,24.1
+IMED (frozen),27162,36.796,6.547,25.85
+IMED (frozen),29202,36.878,6.547,25.95
+IMED (frozen),31395,36.947,6.547,25.95
+IMED (frozen),33752,37.018,6.546,26.05
+IMED (frozen),36287,37.1,6.546,26.15
+IMED (frozen),39012,37.182,6.546,26.2
+IMED (frozen),41941,37.269,6.545,26.25
+IMED (frozen),45091,37.367,6.545,26.3
+IMED (frozen),48477,37.466,6.545,26.3
+IMED (frozen),51200,37.536,6.544,26.35
+IMED (frozen),52117,38.471,6.539,27.2
+IMED (frozen),56031,38.523,6.539,27.3
+IMED (frozen),60239,38.584,6.538,27.4
+IMED (frozen),64762,38.654,6.538,27.5
+IMED (frozen),69625,38.723,6.537,27.5
+IMED (frozen),74854,38.8,6.537,27.6
+IMED (frozen),80475,38.875,6.536,27.6
+IMED (frozen),86518,38.967,6.536,27.7
+IMED (frozen),93015,39.076,6.535,27.7
+IMED (frozen),100000,39.17,6.534,27.95
+KL-UCB (frozen),1,0.18,0.008,0.2
+KL-UCB (frozen),2,0.346,0.009,0.3
+KL-UCB (frozen),3,0.5,0.0,0.5
+KL-UCB (frozen),4,0.68,0.008,0.7
+KL-UCB (frozen),5,0.846,0.009,0.8
+KL-UCB (frozen),6,1.0,0.0,1.0
+KL-UCB (frozen),7,1.18,0.008,1.2
+KL-UCB (frozen),8,1.346,0.009,1.3
+KL-UCB (frozen),9,1.445,0.012,1.5
+KL-UCB (frozen),10,1.553,0.017,1.5
+KL-UCB (frozen),11,1.656,0.023,1.5
+KL-UCB (frozen),12,1.764,0.03,1.6
+KL-UCB (frozen),13,1.867,0.036,1.8
+KL-UCB (frozen),14,1.968,0.043,1.8
+KL-UCB (frozen),15,2.072,0.05,2.0
+KL-UCB (frozen),16,2.191,0.057,2.1
+KL-UCB (frozen),17,2.294,0.055,2.2
+KL-UCB (frozen),18,2.388,0.056,2.3
+KL-UCB (frozen),19,2.495,0.058,2.4
+KL-UCB (frozen),21,2.683,0.064,2.6
+KL-UCB (frozen),23,2.886,0.073,3.0
+KL-UCB (frozen),24,2.972,0.078,3.0
+KL-UCB (frozen),26,3.17,0.087,3.15
+KL-UCB (frozen),28,3.384,0.097,3.4
+KL-UCB (frozen),30,3.576,0.106,3.6
+KL-UCB (frozen),32,3.747,0.117,3.65
+KL-UCB (frozen),35,4.119,0.115,3.9
+KL-UCB (frozen),37,4.332,0.117,4.1
+KL-UCB (frozen),40,4.607,0.124,4.55
+KL-UCB (frozen),43,4.857,0.135,4.75
+KL-UCB (frozen),46,5.109,0.145,5.0
+KL-UCB (frozen),50,5.459,0.16,5.35
+KL-UCB (frozen),54,5.793,0.176,5.55
+KL-UCB (frozen),58,6.14,0.192,5.85
+KL-UCB (frozen),62,6.464,0.208,6.0
+KL-UCB (frozen),64,6.653,0.216,6.2
+KL-UCB (frozen),67,7.066,0.208,6.6
+KL-UCB (frozen),72,7.504,0.21,7.2
+KL-UCB (frozen),77,7.854,0.217,7.6
+KL-UCB (frozen),83,8.243,0.23,8.05
+KL-UCB (frozen),89,8.609,0.247,8.35
+KL-UCB (frozen),96,9.046,0.269,8.7
+KL-UCB (frozen),103,9.476,0.291,9.15
+KL-UCB (frozen),111,9.957,0.317,9.5
+KL-UCB (frozen),119,10.432,0.344,9.9
+KL-UCB (frozen),128,10.99,0.374,10.3
+KL-UCB (frozen),138,11.822,0.353,11.15
+KL-UCB (frozen),148,12.277,0.356,11.6
+KL-UCB (frozen),159,12.647,0.371,11.8
+KL-UCB (frozen),171,13.014,0.39,12.15
+KL-UCB (frozen),184,13.432,0.413,12.5
+KL-UCB (frozen),198,13.87,0.437,12.9
+KL-UCB (frozen),212,14.317,0.464,13.0
+KL-UCB (frozen),228,14.837,0.497,13.35
+KL-UCB (frozen),245,15.401,0.532,13.75
+KL-UCB (frozen),256,15.778,0.556,13.85
+KL-UCB (frozen),264,16.732,0.533,15.1
+KL-UCB (frozen),284,17.7,0.533,16.25
+KL-UCB (frozen),305,18.223,0.544,16.9
+KL-UCB (frozen),328,18.663,0.554,17.55
+KL-UCB (frozen),353,19.139,0.565,18.25
+KL-UCB (frozen),379,19.622,0.578,18.7
+KL-UCB (frozen),407,20.145,0.593,19.2
+KL-UCB (frozen),438,20.717,0.615,19.7
+KL-UCB (frozen),471,21.308,0.638,20.15
+KL-UCB (frozen),506,21.923,0.664,20.9
+KL-UCB (frozen),544,22.577,0.692,21.3
+KL-UCB (frozen),585,23.246,0.725,22.0
+KL-UCB (frozen),629,23.932,0.759,22.55
+KL-UCB (frozen),676,24.638,0.795,22.9
+KL-UCB (frozen),727,25.386,0.835,23.55
+KL-UCB (frozen),782,26.169,0.878,23.85
+KL-UCB (frozen),840,26.962,0.922,24.7
+KL-UCB (frozen),904,27.786,0.972,25.25
+KL-UCB (frozen),971,28.627,1.021,25.8
+KL-UCB (frozen),1044,29.497,1.074,26.4
+KL-UCB (frozen),1123,30.39,1.131,27.0
+KL-UCB (frozen),1207,31.265,1.188,27.5
+KL-UCB (frozen),1298,32.194,1.247,28.1
+KL-UCB (frozen),1395,33.113,1.31,28.75
+KL-UCB (frozen),1500,34.055,1.374,29.45
+KL-UCB (frozen),1613,35.018,1.44,30.15
+KL-UCB (frozen),1734,35.989,1.51,30.75
+KL-UCB (frozen),1864,36.957,1.581,31.45
+KL-UCB (frozen),2004,37.961,1.655,32.15
+KL-UCB (frozen),2154,38.96,1.73,32.65
+KL-UCB (frozen),2316,39.957,1.808,33.3
+KL-UCB (frozen),2490,40.976,1.889,34.1
+KL-UCB (frozen),2677,42.024,1.972,34.75
+KL-UCB (frozen),2878,43.066,2.058,35.65
+KL-UCB (frozen),3094,44.118,2.145,36.3
+KL-UCB (frozen),3327,45.174,2.236,36.95
+KL-UCB (frozen),3577,46.25,2.329,37.6
+KL-UCB (frozen),3845,47.329,2.423,38.0
+KL-UCB (frozen),4134,48.405,2.521,38.5
+KL-UCB (frozen),4444,49.488,2.619,39.0
+KL-UCB (frozen),4778,50.568,2.721,39.5
+KL-UCB (frozen),5137,51.664,2.826,40.2
+KL-UCB (frozen),5523,52.778,2.932,40.95
+KL-UCB (frozen),5937,53.88,3.039,41.45
+KL-UCB (frozen),6383,54.99,3.15,42.35
+KL-UCB (frozen),6400,55.027,3.155,42.35
+KL-UCB (frozen),6862,64.101,2.983,54.15
+KL-UCB (frozen),7378,65.086,3.073,54.45
+KL-UCB (frozen),7932,65.63,3.111,54.65
+KL-UCB (frozen),8527,66.071,3.122,54.65
+KL-UCB (frozen),9168,66.502,3.134,54.8
+KL-UCB (frozen),9856,66.941,3.146,55.45
+KL-UCB (frozen),10596,67.384,3.16,56.2
+KL-UCB (frozen),11392,67.822,3.174,56.85
+KL-UCB (frozen),12248,68.276,3.189,57.2
+KL-UCB (frozen),12800,68.537,3.2,57.4
+KL-UCB (frozen),13167,72.705,3.128,61.6
+KL-UCB (frozen),14156,72.957,3.127,61.85
+KL-UCB (frozen),15219,73.218,3.124,62.1
+KL-UCB (frozen),16362,73.482,3.12,62.3
+KL-UCB (frozen),17591,73.762,3.119,62.3
+KL-UCB (frozen),18912,74.052,3.116,62.7
+KL-UCB (frozen),20332,74.333,3.113,62.95
+KL-UCB (frozen),21859,74.637,3.111,63.1
+KL-UCB (frozen),23500,74.931,3.109,63.1
+KL-UCB (frozen),25265,75.235,3.106,63.25
+KL-UCB (frozen),25600,75.293,3.106,63.35
+KL-UCB (frozen),27162,77.488,3.08,66.65
+KL-UCB (frozen),29202,77.675,3.079,66.65
+KL-UCB (frozen),31395,77.871,3.077,66.8
+KL-UCB (frozen),33752,78.089,3.075,67.1
+KL-UCB (frozen),36287,78.313,3.073,67.4
+KL-UCB (frozen),39012,78.554,3.071,68.05
+KL-UCB (frozen),41941,78.813,3.07,68.6
+KL-UCB (frozen),45091,79.074,3.067,68.95
+KL-UCB (frozen),48477,79.323,3.066,69.15
+KL-UCB (frozen),51200,79.525,3.064,69.35
+KL-UCB (frozen),52117,80.751,3.055,70.9
+KL-UCB (frozen),56031,80.887,3.054,70.95
+KL-UCB (frozen),60239,81.044,3.053,70.95
+KL-UCB (frozen),64762,81.222,3.051,70.95
+KL-UCB (frozen),69625,81.411,3.049,70.95
+KL-UCB (frozen),74854,81.603,3.047,71.3
+KL-UCB (frozen),80475,81.811,3.045,71.5
+KL-UCB (frozen),86518,82.049,3.042,71.7
+KL-UCB (frozen),93015,82.286,3.039,71.8
+KL-UCB (frozen),100000,82.528,3.036,72.2
+Thompson (batched),1,0.169,0.009,0.2
+Thompson (batched),2,0.34,0.012,0.3
+Thompson (batched),3,0.502,0.014,0.5
+Thompson (batched),4,0.67,0.016,0.7
+Thompson (batched),5,0.83,0.019,0.8
+Thompson (batched),6,1.001,0.021,1.0
+Thompson (batched),7,1.164,0.024,1.1
+Thompson (batched),8,1.328,0.025,1.3
+Thompson (batched),9,1.459,0.027,1.5
+Thompson (batched),10,1.595,0.028,1.6
+Thompson (batched),11,1.738,0.03,1.7
+Thompson (batched),12,1.881,0.034,1.9
+Thompson (batched),13,2.026,0.037,2.1
+Thompson (batched),14,2.166,0.04,2.2
+Thompson (batched),15,2.307,0.042,2.3
+Thompson (batched),16,2.447,0.044,2.5
+Thompson (batched),17,2.575,0.046,2.6
+Thompson (batched),18,2.71,0.048,2.7
+Thompson (batched),19,2.839,0.05,2.9
+Thompson (batched),21,3.099,0.055,3.1
+Thompson (batched),23,3.349,0.059,3.35
+Thompson (batched),24,3.488,0.06,3.45
+Thompson (batched),26,3.751,0.065,3.8
+Thompson (batched),28,3.992,0.069,4.0
+Thompson (batched),30,4.259,0.075,4.25
+Thompson (batched),32,4.511,0.082,4.55
+Thompson (batched),35,4.801,0.086,4.8
+Thompson (batched),37,4.992,0.09,5.0
+Thompson (batched),40,5.307,0.098,5.2
+Thompson (batched),43,5.635,0.105,5.5
+Thompson (batched),46,5.95,0.113,5.85
+Thompson (batched),50,6.382,0.122,6.2
+Thompson (batched),54,6.821,0.131,6.7
+Thompson (batched),58,7.261,0.141,7.1
+Thompson (batched),62,7.706,0.151,7.5
+Thompson (batched),64,7.934,0.156,7.75
+Thompson (batched),67,8.218,0.161,8.0
+Thompson (batched),72,8.637,0.172,8.4
+Thompson (batched),77,9.096,0.18,8.7
+Thompson (batched),83,9.612,0.19,9.3
+Thompson (batched),89,10.154,0.201,9.8
+Thompson (batched),96,10.74,0.213,10.35
+Thompson (batched),103,11.349,0.23,10.9
+Thompson (batched),111,12.048,0.246,11.6
+Thompson (batched),119,12.739,0.264,12.1
+Thompson (batched),128,13.496,0.282,12.9
+Thompson (batched),138,14.134,0.293,13.3
+Thompson (batched),148,14.708,0.305,13.9
+Thompson (batched),159,15.401,0.319,14.55
+Thompson (batched),171,16.136,0.335,15.1
+Thompson (batched),184,16.942,0.353,15.95
+Thompson (batched),198,17.794,0.372,16.75
+Thompson (batched),212,18.689,0.391,17.6
+Thompson (batched),228,19.66,0.417,18.3
+Thompson (batched),245,20.727,0.446,19.55
+Thompson (batched),256,21.395,0.467,20.0
+Thompson (batched),264,21.712,0.47,20.3
+Thompson (batched),284,22.46,0.482,21.3
+Thompson (batched),305,23.233,0.497,22.05
+Thompson (batched),328,24.103,0.517,22.9
+Thompson (batched),353,25.0,0.535,23.7
+Thompson (batched),379,25.948,0.556,24.65
+Thompson (batched),407,26.99,0.585,25.55
+Thompson (batched),438,28.138,0.62,26.8
+Thompson (batched),471,29.388,0.655,28.15
+Thompson (batched),506,30.65,0.698,29.2
+Thompson (batched),544,32.037,0.742,30.6
+Thompson (batched),585,33.486,0.79,31.95
+Thompson (batched),629,35.13,0.846,33.55
+Thompson (batched),676,36.834,0.908,35.15
+Thompson (batched),727,38.669,0.973,36.8
+Thompson (batched),782,40.659,1.043,38.6
+Thompson (batched),840,42.72,1.118,40.2
+Thompson (batched),904,45.1,1.207,42.15
+Thompson (batched),971,47.512,1.297,44.05
+Thompson (batched),1044,50.249,1.405,46.4
+Thompson (batched),1123,53.123,1.512,48.85
+Thompson (batched),1207,56.172,1.634,51.2
+Thompson (batched),1298,59.532,1.755,54.1
+Thompson (batched),1395,63.079,1.886,57.0
+Thompson (batched),1500,66.953,2.026,60.3
+Thompson (batched),1613,71.054,2.179,63.3
+Thompson (batched),1734,75.532,2.358,67.3
+Thompson (batched),1864,80.164,2.539,71.35
+Thompson (batched),2004,85.329,2.748,75.35
+Thompson (batched),2154,90.844,2.968,80.1
+Thompson (batched),2316,96.705,3.195,84.4
+Thompson (batched),2490,103.078,3.444,90.25
+Thompson (batched),2677,110.019,3.723,96.25
+Thompson (batched),2878,117.41,4.016,102.1
+Thompson (batched),3094,125.301,4.329,110.6
+Thompson (batched),3327,133.768,4.663,117.15
+Thompson (batched),3577,142.889,5.026,124.05
+Thompson (batched),3845,152.61,5.415,131.6
+Thompson (batched),4134,163.223,5.847,140.15
+Thompson (batched),4444,174.514,6.287,149.75
+Thompson (batched),4778,186.676,6.771,160.45
+Thompson (batched),5137,199.887,7.287,172.8
+Thompson (batched),5523,214.051,7.832,183.75
+Thompson (batched),5937,229.217,8.438,197.05
+Thompson (batched),6383,245.352,9.07,210.0
+Thompson (batched),6400,246.004,9.101,210.55
+Thompson (batched),6862,246.068,9.096,210.55
+Thompson (batched),7378,246.14,9.091,210.55
+Thompson (batched),7932,246.239,9.085,210.55
+Thompson (batched),8527,246.312,9.08,210.55
+Thompson (batched),9168,246.424,9.073,210.55
+Thompson (batched),9856,246.536,9.066,210.55
+Thompson (batched),10596,246.631,9.06,210.55
+Thompson (batched),11392,246.776,9.052,210.55
+Thompson (batched),12248,246.92,9.045,210.55
+Thompson (batched),12800,247.018,9.039,210.55
+Thompson (batched),13167,247.042,9.038,210.55
+Thompson (batched),14156,247.09,9.035,210.55
+Thompson (batched),15219,247.173,9.03,210.55
+Thompson (batched),16362,247.242,9.027,210.55
+Thompson (batched),17591,247.318,9.023,210.55
+Thompson (batched),18912,247.41,9.018,210.55
+Thompson (batched),20332,247.507,9.013,210.55
+Thompson (batched),21859,247.587,9.01,210.65
+Thompson (batched),23500,247.711,9.004,210.65
+Thompson (batched),25265,247.838,8.998,210.75
+Thompson (batched),25600,247.855,8.997,210.75
+Thompson (batched),27162,247.929,8.993,210.75
+Thompson (batched),29202,248.011,8.989,210.75
+Thompson (batched),31395,248.095,8.984,210.75
+Thompson (batched),33752,248.192,8.979,210.75
+Thompson (batched),36287,248.314,8.974,210.75
+Thompson (batched),39012,248.434,8.967,210.75
+Thompson (batched),41941,248.536,8.962,210.75
+Thompson (batched),45091,248.661,8.955,210.75
+Thompson (batched),48477,248.816,8.948,210.75
+Thompson (batched),51200,248.899,8.944,210.75
+Thompson (batched),52117,248.91,8.943,210.75
+Thompson (batched),56031,249.003,8.938,210.75
+Thompson (batched),60239,249.1,8.933,210.75
+Thompson (batched),64762,249.221,8.927,210.75
+Thompson (batched),69625,249.326,8.922,210.9
+Thompson (batched),74854,249.441,8.916,210.9
+Thompson (batched),80475,249.574,8.909,210.9
+Thompson (batched),86518,249.702,8.903,210.9
+Thompson (batched),93015,249.868,8.896,210.9
+Thompson (batched),100000,250.021,8.888,210.9
