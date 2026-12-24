@@ -13,7 +13,8 @@ public import LeanMachineLearning.Online.Bandit.ArrayProbSpace
 /-! # P002: the reduction for the suboptimal arm
 
 Proof of [INC-P002, lem:sub-reduction] (`sub_reduction`), pathwise in LML's array model (the
-paper's stacks): almost surely, `B_T ≤ ∑_{s=1}^T 𝟙(Φ_s ≤ δ_T) ≤ B^0_T`.
+paper's stacks): almost surely, `B_T ≤ ∑_{s=1}^T 𝟙(Φ_s ≤ δ_T) ≤ B^0_T`; and of the existence of
+the minimum `Φ_s` (`sub_reduction_attained`), by compactness of `Γ_a(μ⋆ - ε)`.
 
 The paper's argument. At a round `t ∈ [K, T)` where `a` is pulled with `U_a(t) ≥ μ⋆ - ε`, the
 supremum defining the index is attained (lem:index, `Incognita.P002.index_attained`), by a pair
@@ -183,5 +184,48 @@ theorem sub_reduction
     refine le_trans ?_ le_self_add
     gcongr
     exact biInf_le _ ⟨hp.1, hp.2.2.1⟩
+
+/-- **The minimum `Φ_s` exists** [INC-P002, lem:sub-reduction, Step 1 of its proof]. For every
+source data, every value of the stacks and every `m`, some pair of `Γ_a(μ⋆ - ε)` attains the infimum
+that defines `Φ_m`: `Γ_a(μ⋆ - ε)` is compact, contains `(ν_i, ν_i)`, and the objective is continuous
+on it. Of the hypotheses, only `hν`, `hi`, `h𝓕`, `L_a ≥ 0` and `ε ≥ 0` are used; `[Nonempty α]` and
+`[MeasurableSingletonClass α]` are not (`nolint unusedArguments`: the signature is fixed by the
+frozen statement). -/
+@[nolint unusedArguments]
+theorem sub_reduction_attained
+    {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
+    [MeasurableSingletonClass α] (_hK : 2 ≤ Fintype.card α) {S : Finset ℝ}
+    (_hS : ∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) (_hS2 : 2 ≤ S.card) {𝓕 : Set (S → ℝ)}
+    (h𝓕 : IsTestClass 𝓕) {L : α → ℝ} (hL : ∀ k, 0 < L k)
+    {ν ν' : Kernel α ℝ} (hν : ν ∈ supportBandits S α) (_hν' : ν' ∈ supportBandits S α)
+    {i : α} (hi : (ν i)[id] = bestMean ν)
+    (_hid : ipm 𝓕 (lawVec S (ν i)) (lawVec S (ν' i)) < L i)
+    (N' : ℕ → α → ℕ) {a : α} (_ha : (ν a)[id] < bestMean ν)
+    {ε : ℝ} (hε : 0 < ε) (_hε1 : ε ≤ 1) (_hεa : ε < bestMean ν - (ν a)[id])
+    (T : ℕ) (s : Source α) (_hs : s.1 = N' T) :
+    let Ψ : ℕ → Bandits.ArrayModel.ProbSpace α ℝ → (S → ℝ) × (S → ℝ) → ℝ≥0∞ := fun m ω p ↦
+      (m : ℝ≥0∞) * vecKL (empVec (fun y : S ↦ ∑ j ∈ Finset.range m,
+        if ω.2 j a = (y : ℝ) then 1 else 0) m) p.1 +
+      (N' T a : ℝ≥0∞) * vecKL (empVec (fun y : S ↦ ∑ j ∈ Finset.range (N' T a),
+        if s.2 a j = (y : ℝ) then 1 else 0) (N' T a)) p.2
+    ∀ (ω : Bandits.ArrayModel.ProbSpace α ℝ) (m : ℕ), 1 ≤ m →
+      ∃ p ∈ altPairs 𝓕 (L a) (bestMean ν - ε),
+        Ψ m ω p = ⨅ p' ∈ altPairs 𝓕 (L a) (bestMean ν - ε), Ψ m ω p' := by
+  intro Ψ ω m _
+  have := hν.1
+  have hr := lawVec_mem_probVecs (hν.2 i)
+  have hne : (altPairs 𝓕 (L a) (bestMean ν - ε)).Nonempty :=
+    ⟨(lawVec S (ν i), lawVec S (ν i)), hr, hr,
+      by rw [← integral_id_eq_vecMean (hν.2 i), hi]; linarith, by rw [ipm_self]; exact (hL a).le⟩
+  have hcont : ∀ (cnt : S → ℕ) (n : ℕ),
+      ContinuousOn (fun q ↦ (n : ℝ≥0∞) * vecKL (empVec cnt n) q) (probVecs S) := fun cnt n ↦
+    (ENNReal.continuous_const_mul (ENNReal.natCast_ne_top n)).comp_continuousOn
+      (continuousOn_vecKL_of_nonneg fun y ↦ by unfold empVec; positivity)
+  obtain ⟨p, hp, hmin⟩ := (isCompact_altPairs h𝓕 (L a) (bestMean ν - ε)).exists_isMinOn hne
+    (f := Ψ m ω) (((hcont _ m).comp continuous_fst.continuousOn
+        fun _ (hq : _ ∈ altPairs 𝓕 (L a) (bestMean ν - ε)) ↦ hq.1).add
+      ((hcont _ (N' T a)).comp continuous_snd.continuousOn
+        fun _ (hq : _ ∈ altPairs 𝓕 (L a) (bestMean ν - ε)) ↦ hq.2.1))
+  exact ⟨p, hp, le_antisymm (le_iInf₂ fun _ hq ↦ hmin hq) (iInf₂_le p hp)⟩
 
 end Incognita.P002
