@@ -300,7 +300,8 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    `certify.py draw`, found none since its items last changed); `write-paper` in approved roadmaps whose
    `KNOWN.md` starts with `Reviewed by owner: <date>` and that have a free item, with fewer than
    `INCOGNITA_PAPERS_IN_REVIEW` papers in review (1: one at a time per roadmap) and fewer than
-   `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` accepted papers disputed or not verified;
+   `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` accepted papers with an erratum not yet
+   revised, or not verified (`definitions` papers need not be verified);
    `propose-roadmap -` every `INCOGNITA_PROPOSE_EVERY` nights if the owner sets it (0, the default:
    never; counted from the first night); else sleep `INCOGNITA_IDLE_SLEEP` and look again (no fallback
    task: never a `garden` or `bibliographer` without a target). At most one proposal at a time;
@@ -534,7 +535,7 @@ report in `scripts/test-lib.sh` (fake `gh`).
 | `INCOGNITA_PROPOSE_EVERY` | `0` | nights between two periodic roadmap proposals; `0` (the default for the first nights): never (proposals of exhausted roadmaps still happen) |
 | `INCOGNITA_ROADMAPS_WAITING_MAX` | `2` | approved roadmaps whose KNOWN.md the owner has not reviewed, beyond which only extensions are proposed |
 | `INCOGNITA_PAPERS_IN_REVIEW` | `1` | papers in open PRs per roadmap: one at a time (owner, 2026-12-24) |
-| `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` | `1` | `write-paper` runs in a roadmap only while it has fewer accepted papers (setting papers excepted) not Lean-verified than this (D5); `1` (owner, 2026-11-17): formalise everything accepted before writing a new paper |
+| `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` | `1` | `write-paper` runs in a roadmap only while it has fewer accepted papers than this that have an erratum not yet revised or are not Lean-verified (`definitions` papers need not be verified) (D5); `1` (owner, 2026-11-17): formalise everything accepted before writing a new paper |
 | `INCOGNITA_MAX_FAILS` | `2` | failed attempts (and sessions without a commit, or stopped after pushing) per role and target per night; sessions cut by a quota, the weekly cap or the deadline do not count |
 | `INCOGNITA_FIX_LIMIT`, `INCOGNITA_REVISION_ROUNDS` | `10`, `4` | fix rounds of a non-paper PR (statements, proofs, literature…), then `needs-human` (`3` until 2026-11-17: a Lean pull request often needs several review rounds); revision rounds of a paper, then `rejected`. Sessions cut by a quota, the weekly cap or the deadline count for neither |
 | `INCOGNITA_PAPER_BUILD_REPAIRS` | `3` | repair rounds of a paper PR's failed build in a row (no green build of the PR in between: a cause outside the paper, a broken tool), then `needs-human` (never closed: owner, 2026-11-15); the count starts again when the owner removes the label |

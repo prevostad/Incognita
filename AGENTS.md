@@ -237,9 +237,9 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
 11. `write-paper`, in an approved roadmap whose `KNOWN.md` is reviewed and which has a free item,
     while the roadmap has no open `write-paper` pull request, drafts and papers of the owner
     included (`INCOGNITA_PAPERS_IN_REVIEW`, 1: one paper at a time per roadmap, so that two never
-    compete for the same results; owner, 2026-12-24), and no accepted paper disputed or not yet
-    verified (`INCOGNITA_ACCEPTED_UNVERIFIED_MAX`,
-    1: owner, 2026-11-17); the item is chosen as in §4.1;
+    compete for the same results; owner, 2026-12-24), and no accepted paper with an erratum
+    not yet revised, or not yet verified (`definitions` papers need not be verified;
+    `INCOGNITA_ACCEPTED_UNVERIFIED_MAX`, 1: owner, 2026-11-17); the item is chosen as in §4.1;
 12. `propose-roadmap` periodically, only if the owner enables it (`INCOGNITA_PROPOSE_EVERY`; off by
     default), if none is open (§4);
 13. nothing else: the loop sleeps 5 minutes and looks again. There is no fallback task: `garden` and

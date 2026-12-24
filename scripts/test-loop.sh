@@ -902,7 +902,7 @@ INCOGNITA_PAPERS_IN_REVIEW=2 pass "the limit is a setting" "== task: write-paper
 jq 'map(.isDraft = true | .labels = [{name: "needs-human"}])' "$FAKE/prs.json" > "$FAKE/p.tmp" && mv "$FAKE/p.tmp" "$FAKE/prs.json"
 nopass "a draft that waits for the owner: no second paper" "== task: write-paper BB"
 echo '[]' > "$FAKE/prs.json"
-pass "its pull request closed (rejected, set aside): the roadmap is free" "== task: write-paper BB"
+pass "its pull request closed: the roadmap is free" "== task: write-paper BB"
 h=$(pr 52 write-paper OTHER); check 52 "Build and check" IN_PROGRESS
 jq 'map(select(.number == 52))' "$FAKE/prs.json" > "$FAKE/p.tmp" && mv "$FAKE/p.tmp" "$FAKE/prs.json"
 pass "a paper in review in another roadmap does not count" "== task: write-paper BB"
