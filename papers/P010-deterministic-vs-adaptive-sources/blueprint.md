@@ -17,7 +17,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:stack | frozen | `Incognita.Statements.P010.stack_model` | witness `Incognita.P010.stack_model_satisfiable`; LML's `Bandits.ArrayModel.isAlgEnvSeq_arrayMeasure` is the same fact for LML's array model (with a randomisation), a possible route for `prove` |
 | lem:decomposition | frozen | `Incognita.Statements.P010.decomposition` | witness `Incognita.P010.decomposition_satisfiable` |
 | lem:termA | frozen | `Incognita.Statements.P010.online_term` | witness `Incognita.P010.online_term_satisfiable`; P007's `Incognita.P007.prob_underestimate_le` (the same bound for UCB) may serve |
-| lem:termB | frozen | `Incognita.Statements.P010.cap_term` | witness `Incognita.P010.cap_term_satisfiable` |
+| lem:termB | frozen | `Incognita.Statements.P010.cap_term` (the bound at each `t`, and `0.65`); `Incognita.Statements.P010.cap_term_sum` (the expectation by the series, and the series by `0.65`) | witnesses `Incognita.P010.cap_term_satisfiable`, `cap_term_sum_satisfiable`; `cap_term_sum` resolves SC1 |
 | lem:termC | frozen | `Incognita.Statements.P010.sub_term` | witness `Incognita.P010.sub_term_satisfiable` |
 | cite:INC-P003-lem:prior-game | cited | `Incognita.Statements.P003.constSize_isSizeRule`, `Incognita.Statements.P003.priorCounts_isSizeRule` | not frozen here (cited result); proofs `Incognita.P003.constSize_isSizeRule`, `Incognita.P003.priorCounts_isSizeRule` |
 | cite:INC-P003-lem:mixture | cited | `Incognita.Statements.P003.mixture_over_source` | not frozen here; proof `Incognita.P003.mixture_over_source` |
@@ -86,8 +86,14 @@ is indexed by every `T : ℕ` (the paper's `T ≥ 1`).
    `BC-UCB ∉ 𝒞_L` (the proof's last sentence, used for `𝒞_L ⊊ 𝒞^det_L`), and the two strict
    inclusions as `⊂` of sets of learners.
 7. **Statements with several items.** thm:main gets one theorem per item; the "in particular"
-   claims are conjuncts of their item. lem:termB is one conjunction (the bound at each `t ≥ 2` and
-   the bound `0.65` on the expectation; the middle sum `∑_{t ≥ 2} t^{-2}` is a step).
+   claims are conjuncts of their item. lem:termB has two statements: `cap_term` (the bound at each
+   `t ≥ 2` and the bound `0.65` on the expectation) and, for the middle term of its display (SC1),
+   `cap_term_sum`, with the same hypotheses: `E'[E_cap] ≤ ∑_{t ≥ 2} t^{-2}` and
+   `∑_{t ≥ 2} t^{-2} ≤ 0.65`. The series is Mathlib's `∑'` in `ℝ` over the subtype
+   `{t : ℕ // 2 ≤ t}`, without a shift of the index; it converges, so `∑'` is its sum and not the
+   default value `0`. No new definition. Route for `prove`: the proof of `cap_term` bounds the
+   expectation by `∑_{t ∈ [K, T)} 1 / t²` (`measureReal_bcucbCap_lt_le`), a finite part of the
+   series, whose value is `π²/6 - 1` (Mathlib's `hasSum_zeta_two`).
 8. **Hypotheses kept.** Every statement keeps the paper's hypotheses, including those that its
    proof does not use (`L ∈ (0,1)^K` in item (a), the suboptimal arm `a` in lem:termA and
    lem:termB, "as in Definition def:terms"). The statements whose objects need no enumeration or
@@ -138,7 +144,11 @@ Read from the Lean alone (definitions unfolded), then compared with the paper's 
 - **`cap_term`** (lem:termB). Same hypotheses (no enumeration); for every `n`: for every `t ≥ 2`,
   `P'_{ν'}(Γ_{k⋆}(t) < μ⋆) ≤ 1/t²` for the source data of the constant sizes `n`, and the
   `P'_{ν'}`-expectation of `#{t ∈ [K,T) : Γ_{k⋆}(t) < μ⋆}` is at most `0.65`. Same, without the
-  middle term `∑_{t≥2} t^{-2}`.
+  middle term `∑_{t≥2} t^{-2}`, which is in `cap_term_sum`.
+- **`cap_term_sum`** (lem:termB, the middle term of the display). Same hypotheses as `cap_term`; for
+  every `n`, the `P'_{ν'}`-expectation of `#{t ∈ [K,T) : Γ_{k⋆}(t) < μ⋆}`, for the source data of
+  the constant sizes `n`, is at most the sum of `1/t²` over the integers `t ≥ 2`, and this sum is at
+  most `0.65`. Same; with `cap_term`, all of the lemma.
 - **`sub_term`** (lem:termC). Same hypotheses; for every `s`, the expectation of
   `#{t ∈ [K,T) : A_t = a, N_a(t) ≥ ℓ, UCB_a(t) ≥ μ⋆}` under the law of the history of
   `BC-UCB(e, L)` at `s` on `ν` is at most `1/T³`. Same.

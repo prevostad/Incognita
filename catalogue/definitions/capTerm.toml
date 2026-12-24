@@ -11,4 +11,4 @@ source = "[INC-P010, def:terms]"
 witness = []
 known_cases = []
 exclusion = []
-non_vacuity = ["Incognita.P010.cap_term_satisfiable", "Incognita.P010.decomposition_satisfiable"]
+non_vacuity = ["Incognita.P010.cap_term_satisfiable", "Incognita.P010.cap_term_sum_satisfiable", "Incognita.P010.decomposition_satisfiable"]
