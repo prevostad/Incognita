@@ -124,7 +124,7 @@ end Elementary
 `w > a₁`, `g = θ - w` and `d = w - a₁`, `P_θ(U^ℓ_n < w)` is at most
 `e^{-ℓ} C_J √(v₊/(2ℓ)) e^{-α √n}`, `α = g v₋ √(2ℓ/v₊)`, plus, in the restricted zone
 `I(a₁, w) ≤ ℓ/n` only, `e^{-ℓ} e^{-g ℓ/d} C_J / ((g + d) √n)`. -/
-private lemma prob_failure_le (𝔪 : Measure ℝ) [SigmaFinite 𝔪] [NeZero 𝔪]
+lemma prob_failure_le (𝔪 : Measure ℝ) [SigmaFinite 𝔪] [NeZero 𝔪]
     (h𝔪 : ∀ c : ℝ, ¬ id =ᵐ[𝔪] fun _ ↦ c) {a₁ a₂ : ℝ} (h₁₂ : a₁ < a₂)
     (hA : Set.Icc a₁ a₂ ⊆ interior (ProbabilityTheory.integrableExpSet id 𝔪))
     {w θ ℓ : ℝ} (hw : a₁ < w) (hwθ : w < θ) (hθ : θ ≤ a₂) (hℓ : 0 < ℓ)

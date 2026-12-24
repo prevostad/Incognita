@@ -453,6 +453,8 @@ public import Incognita.P009.PriceLower
 public import Incognita.P009.PriceThresholds
 public import Incognita.P009.RaisedBoundary
 public import Incognita.P009.RaisedCrossing
+public import Incognita.P009.RaisedCrossingKl
+public import Incognita.P009.RaisedEvents
 public import Incognita.P009.RaisedSum
 public import Incognita.P009.RandomizedStacks
 public import Incognita.P009.RobbinsExcess
