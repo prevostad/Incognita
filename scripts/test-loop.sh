@@ -850,7 +850,7 @@ printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w
 nopass "failed re-check on current tree (no fix since): no garden loop" "== task: garden -"
 on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-20 | m | P001 | back-translation | failed: SC1 | %s |\n| 2026-11-30 | m | P001 | back-translation | confirmed: ok | %s |\n' "$fail_sha" "$same_sha")"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
-nopass "confirmed re-check: no priority garden" "== task: garden -"
+nopass "confirmed re-check: no priority garden" "Priority re-verification"
 # A claim without a frozen statement (owner, 2026-12-23): every frozen statement is proved, but an open
 # SC keeps the paper below level 2, as in scripts/certify.py: statements first, no gardening of it.
 # (P001-a is a definitions paper here: nothing is frozen in a roadmap without one.)
@@ -885,6 +885,14 @@ P001 a_v2 proved
 ' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 nopass "a claim without a frozen statement: no attribution audit yet (not Lean-verified)" "== task: bibliographer P001-a"
 git -C "$t/w" reset -q --hard "$keep"; git -C "$t/w" push -qf "$t/origin.git" main; git -C "$t/repo" fetch -q origin
+# The checks it lacks for level 3 are asked for (owner, 2026-12-24), not again once they could not be done.
+pass "Lean-verified paper: garden with the checks it lacks for level 3" "Level 3 of P001-a: it still needs back-translation, coverage, numerical on the whole paper"
+l3_sha=$(git -C "$t/w" rev-parse --short=12 main)
+on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2027-01-02 | m | P001 | back-translation | confirmed: ok | %s |\n| 2027-01-02 | m | P001 | coverage | confirmed: ok | %s |\n' "$l3_sha" "$l3_sha")"
+printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+pass "only the check still missing" "Level 3 of P001-a: it still needs numerical on the whole paper"
+on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2027-01-02 | m | P001 | back-translation | confirmed: ok | %s |\n| 2027-01-02 | m | P001 | coverage | confirmed: ok | %s |\n| 2027-01-02 | m | P001 fig:a | numerical | not checked: too long | %s |\n' "$l3_sha" "$l3_sha" "$l3_sha")"
+printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 pass "Lean-verified paper on main, writing blocked, Lean PR waiting for CI: the loop sleeps" "dry run: one pass done (rc 10)"
 nopass "Lean-verified paper on main, nothing ready: no fallback garden" "== task: garden"
 nopass "Lean-verified paper on main, nothing ready: no fallback bibliographer" "== task: bibliographer"

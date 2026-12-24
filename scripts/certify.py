@@ -38,6 +38,8 @@
     certify.py [--repo DIR] recheck-needed [--audit FILE]
         "<P> <check> <date>": Lean-verified papers disputed only by an earlier failed re-check
         whose library/statements/paper changed since that re-check (priority gardening targets).
+    certify.py [--repo DIR] level3-needed [--audit FILE]
+        "<P> <check> ...": Lean-verified papers and the checks they lack for level 3.
     certify.py [--repo DIR] add-candidates --paper DIR --report FILE --pr N --head SHA
         Append the open questions the scope referee rated as candidates to
         roadmaps/<R>/directions.md; prints the number of entries added.
@@ -1744,6 +1746,28 @@ def cmd_recheck_needed(args, tree):
         print("%s %s %s" % (pdir, chk, dt))
 
 
+def cmd_level3_needed(args, tree):
+    """Lean-verified papers, not disputed, that lack checks for level 3: the most depended on first, then
+    the oldest. A check whose last row, on the paper and statements as they are, says it could not be
+    done (`not checked`, `incomplete`) is not asked again until they change: it would end the same way."""
+    ps, certs = certify(tree, args.audit)
+    out = []
+    for p in ps:
+        c = certs[p.prefix]
+        if p.withdrawn or not c.verified or c.own < 2:
+            continue
+        todo = []
+        for t in c.level3_missing:
+            last = [r for r in c.garden if r[3] == t and r[8]][-1:]
+            if not last or last[0][4] in ("confirmed", "failed") or _changed_since_recheck(tree, last[0][5], p, ()):
+                todo.append(t)
+        if todo:
+            uses = sum(any(d[0] == p.prefix for d in q.deps()) for q in ps)
+            out.append((-uses, p.num, p.dir, todo))
+    for _u, _n, pdir, todo in sorted(out):
+        print(pdir, *todo)
+
+
 # ---------------------------------------------------------------- candidate directions
 DIRECTIONS_HEADER = """# Candidate directions of {r}
 
@@ -1979,6 +2003,7 @@ def main(argv):
     sub.add_parser("depchecks")
     s = sub.add_parser("disputed-deps"); s.add_argument("--audit")
     s = sub.add_parser("recheck-needed"); s.add_argument("--audit")
+    s = sub.add_parser("level3-needed"); s.add_argument("--audit")
     s = sub.add_parser("add-candidates")
     s.add_argument("--paper", required=True); s.add_argument("--report", required=True)
     s.add_argument("--pr", required=True); s.add_argument("--head", required=True); s.add_argument("--date")
@@ -2001,7 +2026,7 @@ def main(argv):
           "items": cmd_items, "items-hash": cmd_items_hash, "draw": cmd_draw,
           "dependants": cmd_dependants, "unfrozen": cmd_unfrozen,
           "depchecks": cmd_depchecks, "disputed-deps": cmd_disputed_deps,
-          "recheck-needed": cmd_recheck_needed,
+          "recheck-needed": cmd_recheck_needed, "level3-needed": cmd_level3_needed,
           "add-candidates": cmd_add_candidates, "proposal": cmd_proposal,
           "approve-roadmap": cmd_approve_roadmap, "verify-scripted": cmd_verify_scripted,
           "dropped-only": cmd_dropped_only}[args.cmd]

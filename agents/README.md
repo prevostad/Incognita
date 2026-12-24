@@ -294,7 +294,8 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    papers without locks, or with results not frozen yet); every `formalize-statements`: at most one
    statements PR open per roadmap; the roadmap's `definitions` paper first, then a paper only once
    that paper and all its dependencies have locks on `main`; `bibliographer <P>` for a paper that waits for it (an external paper
-   without its source note, a verified internal paper without `catalogue/attribution/<P>.md`);
+   without its source note, a verified internal paper without `catalogue/attribution/<P>.md`); a `garden` for a Lean-verified paper that
+   lacks a check for level 3 (`certify.py level3-needed`);
    `propose-roadmap <R>` for an approved roadmap whose KNOWN.md is
    reviewed and that has no free item (`certify.py items --free`, or a write-paper task whose draw,
    `certify.py draw`, found none since its items last changed); `write-paper` in approved roadmaps whose

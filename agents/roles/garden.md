@@ -16,6 +16,9 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
 
 ## Steps
 
+When task.md says "Level 3 of <paper>", do only step 3 on that paper, with the checks it names, then
+steps 5 to 8. Otherwise:
+
 1. **Choose** 2 to 4 related items (same roadmap, same quantity or the same class): items never
    examined in `catalogue/garden.md` first, then those examined longest ago. Items are the
    **Lean-verified papers** (every claim frozen and every frozen statement proved: own certification level 2 or 3, even when a dependency caps it, and also
@@ -85,8 +88,10 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
    commit (`git diff <Main> HEAD -- papers/<P>/paper.tex Statements/<P>`), check that and what depends
    on it, and write the item `P001 (since <Main>)`, with the Main of that row, the last one of this
    check. For `numerical`, the row of the whole paper needs **every** number checked: one that you could not
-   recompute (too long, script missing) gets its own row `not checked: <why>`, and the paper waits. Split
-   a long simulation over several passes. The summary gives, for `numerical`, a table (label, number in
+   recompute (too long, script missing) gets its own row `not checked: <why>`, and the paper waits: the loop
+   does not ask for this check again until the paper changes. Split a long simulation over several
+   passes: the rows of a pass name the labels done, without a row `not checked` for what the next one
+   will do. The summary gives, for `numerical`, a table (label, number in
    the paper, number recomputed, how), and for `coverage`, the claims with their frozen statements: the
    reviewer checks them there. A paper without numerical
    claims gets `numerical`, `confirmed: no numerical claim`.

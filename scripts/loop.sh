@@ -1052,6 +1052,16 @@ choose_task() {
       pick bibliographer "$p" "" "The paper $p waits for its source notes or its attribution audit." && return 0
     done
   fi
+  #    8b. garden on a Lean-verified paper that lacks a check for level 3 (owner, 2026-12-24: the
+  #    rotation alone, one garden every 160 tasks, would leave the papers at level 2). One at a time.
+  if [ "$AUDIT_OK" = 1 ] && ! is_busy garden "*"; then
+    local l3 checks
+    l3=$(certify_py level3-needed 2>/dev/null) || { log "certify.py level3-needed failed: skipped"; l3=""; }
+    while read -r p checks; do
+      [ -n "$p" ] && lean_verified "$p" || continue
+      pick garden - "" "Level 3 of $p: it still needs ${checks// /, } on the whole paper (agents/roles/garden.md, step 3). Do these checks, on this paper only." && return 0
+    done <<< "$l3"
+  fi
   # 9. propose-roadmap for an approved roadmap with no free item left (AGENTS.md section 4).
   if ! is_busy propose-roadmap "*"; then
     for r in $(roadmaps_writable); do
@@ -1067,7 +1077,7 @@ choose_task() {
     pick propose-roadmap - "" "$(propose_note "Periodic proposal (every $INCOGNITA_PROPOSE_EVERY nights).")" && return 0
   fi
   # Nothing to do: the loop sleeps INCOGNITA_IDLE_SLEEP and looks again (owner, 2026-12-07). No
-  # fallback task: garden and bibliographer run when a paper waits for them (3b, 8) and in the
+  # fallback task: garden and bibliographer run when a paper waits for them (3b, 8, 8b) and in the
   # rotation (4). An untargeted pass always finds something to do (garden logs every pass; a
   # bibliographer searched an unpublished manuscript eight times) and cost up to 13 $ while Lean
   # pull requests waited for CI.

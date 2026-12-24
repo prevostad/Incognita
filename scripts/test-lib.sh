@@ -583,6 +583,12 @@ g3only() { sed -n '1,2p' <<< "$gkeep" > catalogue/garden.md; printf "$1" >> cata
 ok "certify: the three checks, without a reset" '[ "$(g3only "$bt$full")" = "3 re-verified" ] && C report | grep -F "[P001]" | grep -qF "| 3 re-verified | 3 ("'
 ok "certify: a reset puts the level and the counter back" '[ "$(g3only "$bt$full$rst")" = "2 Lean-verified" ] && C report | grep -F "[P001]" | grep -qF "| 2 Lean-verified | 0 |"'
 ok "certify: the same checks after it count" '[ "$(g3only "$bt$full$rst$bt$full")" = "3 re-verified" ] && C report | grep -F "[P001]" | grep -qF "| 3 re-verified | 3 ("'
+g3only "$cov" >/dev/null
+ok "certify: level3-needed names the checks still to do" '[ "$(C level3-needed | grep P001)" = "P001-first back-translation numerical" ]'
+g3only "$cov$(row "P001 fig:a" numerical confirmed)" >/dev/null
+ok "certify: a check done in part is asked for again" '[ "$(C level3-needed | grep P001)" = "P001-first back-translation numerical" ]'
+g3only "$cov$(row "P001 fig:b" numerical "not checked: too long" "$(git rev-parse HEAD)")" >/dev/null
+ok "certify: not a check that could not be done on the same state" '[ "$(C level3-needed | grep P001)" = "P001-first back-translation" ]'
 ok "certify: no check since a pass confirmed before the reset" '[ "$(g3only "$full$rst$bt$cov$(row "P001 (since ${m1:0:12})" numerical confirmed)")" = "2 Lean-verified" ]'
 ok "certify: a failure before the reset still disputes the paper, one already cleared does not come back" '[[ "$(g3only "$(row P001 numerical "failed: E1")$rst")" == "0 disputed"* && "$(g3only "$(row P001 numerical "failed: E1")$full$rst")" == 2* ]]'
 stmt P001 later '[INC-P001, Theorem `thm:main`, item (b)]'
