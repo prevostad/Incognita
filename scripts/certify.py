@@ -613,7 +613,8 @@ def garden_well_formed(old, new, checks_changed=False):
             row = garden_rows((new or "")[:(new or "").index(line) + len(line)])[-1:] if SINCE.match(c[2]) else []
             if not (row and row[0][6]):
                 errs.append('%s: the item is "P001", "P001 <labels>", or "P001 (since <commit>)" with the commit of '
-                            'the last pass of this check over the whole paper' % where)
+                            'the last pass of this check over the whole paper, below the last row `reset` (none: read '
+                            'the whole paper again)' % where)
         if not re.match(r"confirmed\b|failed\b.*\b(E|SC)\d|incomplete: *SC\d|not checked: *\S", c[4]):
             errs.append('%s: the outcome is "confirmed: ...", "failed: ..." with its entry E<k> or SC<n>, '
                         '"incomplete: SC<n>" or "not checked: <why>"' % where)

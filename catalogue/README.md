@@ -92,7 +92,7 @@ the file only grows: `scripts/certify.py check --base`):
 - `Item`: a paper prefix and labels, or the paper alone (`P001`, `P001 (50 frozen statements)`): only
   the second form says that the **whole paper** was checked, which level 3 needs. After such a row,
   checking what changed since is enough: `P001 (since 3f2a9c1e0b7d)`, with the `Main` of the last row of the
-  whole paper for the same check. No other parenthesis is read (CI refuses it).
+  whole paper for the same check, below the last row `reset`. No other parenthesis is read (CI refuses it).
 - `Check`: `back-translation`, `double-formalisation`, `known-cases`, `coverage`, `numerical` (the
   **re-checks**, AGENTS.md §8), or `implication`, `contradiction`, `duplicate`, `same-object`,
   `directions`.
