@@ -1,0 +1,6 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P007.not_isSmarterThanUniform_const
+sha256 f74867271afca9ab0b3c135b24dc1946e3b701e9123a4a7c3133af5a23316616
+constant def Incognita.StochasticBandits.IsSmarterThanUniform
+constant theorem Incognita.Statements.P007.not_isSmarterThanUniform_const

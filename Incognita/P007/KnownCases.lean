@@ -19,7 +19,8 @@ public import Incognita.P007.Witnesses
 Checks of [INC-P007] on cases with a known answer: the frozen statements of the paper, used through
 their proofs `Incognita.P007.<name>` (whose types are exactly those of
 `Incognita.Statements.P007.<name>`), are instantiated on cases whose answer is known independently.
-The file also proves two claims of the paper that are not frozen.
+The file also proves parts of `lem:constant` and of `prop:ucb-tails` whose frozen statements came
+later.
 
 **The Graves–Lai constant** ([INC-P007, Theorem `thm:main`]), for a unique optimal arm.
 * `gravesLai_gaussianBandit`: on the Gaussian bandits of known variance `σ²` the constant is
@@ -32,13 +33,13 @@ The file also proves two claims of the paper that are not frozen.
 * `gravesLai_gaussianLaws_example`: for `(𝒩(1, 1), 𝒩(0, 1))` with unknown variances the constant is
   `2 / log 2`, above the value `2` for known variances.
 
-**The learners `Cons^b` and `π^u`** ([INC-P007, Lemma `lem:constant`], the parts not frozen).
+**The learners `Cons^b` and `π^u`** ([INC-P007, Lemma `lem:constant`]).
 * `integral_regret_const`, `not_isAlphaConsistent_const`: the regret of `Cons^b` is `Δ_b T`, and
   `Cons^b` is not `γ`-consistent for any `γ < 1`.
 * `integral_pullCount_uniform_eq`, `integral_regret_uniform`, `isSmarterThanUniform_uniform`,
   `not_isAlphaConsistent_uniform`: the same for the uniform learner, with `E[N_a(T)] = T / K`.
 
-**Upper tails of UCB** ([INC-P007, Proposition `prop:ucb-tails`], its last sentence, not frozen).
+**Upper tails of UCB** ([INC-P007, Proposition `prop:ucb-tails`], its last sentence).
 * `ucb_hasUpperTailedPullCount`, `ucb_hasUpperTailedRegret`: `UCB` has `(log n)²`-upper tailed
   counts and pseudo-regret on `𝒫[0, 1]^K`.
 -/
