@@ -334,6 +334,7 @@ public import Incognita.P004.Witnesses
 public import Incognita.P005.AllLaws
 public import Incognita.P005.ConfidenceSequence
 public import Incognita.P005.Decomp
+public import Incognita.P005.DeviationMeasurable
 public import Incognita.P005.DualSet
 public import Incognita.P005.Escape
 public import Incognita.P005.Exact
