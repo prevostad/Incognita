@@ -888,17 +888,20 @@ git -C "$t/w" reset -q --hard "$keep"; git -C "$t/w" push -qf "$t/origin.git" ma
 pass "Lean-verified paper on main, writing blocked, Lean PR waiting for CI: the loop sleeps" "dry run: one pass done (rc 10)"
 nopass "Lean-verified paper on main, nothing ready: no fallback garden" "== task: garden"
 nopass "Lean-verified paper on main, nothing ready: no fallback bibliographer" "== task: bibliographer"
-# One limit of papers in review (owner, 2026-12-07): 3 per roadmap, then the loop sleeps; the second
-# limit (6 when nothing else was ready, INCOGNITA_PAPERS_MAX) is gone.
+# One paper at a time per roadmap (owner, 2026-12-24: P014 and a second paper of the same roadmap were
+# in progress together), a draft included, even with nothing else to do: the loop sleeps.
 world "Reviewed by owner: 2026-11-14" P000-setting definitions
 free_items
 on_main Statements/P000/defs.lock x
 export INCOGNITA_ACCEPTED_UNVERIFIED_MAX=9
-for n in 51 52; do h=$(pr $n write-paper BB); check $n "Build and check" IN_PROGRESS; done
-pass "two papers in review: a third one" "== task: write-paper BB"
-h=$(pr 53 write-paper BB); check 53 "Build and check" IN_PROGRESS
-nopass "three papers in review: no fourth one, even with nothing else to do" "== task: write-paper BB"
-pass "three papers in review and nothing else ready: the loop sleeps" "dry run: one pass done (rc 10)"
+pass "no paper in review: a paper" "== task: write-paper BB"
+h=$(pr 51 write-paper BB); check 51 "Build and check" IN_PROGRESS
+nopass "a paper in review: no second one in this roadmap" "== task: write-paper BB"
+pass "a paper in review and nothing else ready: the loop sleeps" "dry run: one pass done (rc 10)"
+INCOGNITA_PAPERS_IN_REVIEW=2 pass "the limit is a setting" "== task: write-paper BB"
+h=$(pr 52 write-paper OTHER); check 52 "Build and check" IN_PROGRESS
+jq 'map(select(.number == 52))' "$FAKE/prs.json" > "$FAKE/p.tmp" && mv "$FAKE/p.tmp" "$FAKE/prs.json"
+pass "a paper in review in another roadmap does not count" "== task: write-paper BB"
 unset INCOGNITA_ACCEPTED_UNVERIFIED_MAX
 
 # Automerge: formalize-statements may add definitions (reviewed by review-statements), while prove

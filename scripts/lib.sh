@@ -57,7 +57,7 @@ cli_default_model() { case "$1" in agy) echo gemini-4-neon ;; *) echo opus ;; es
 : "${INCOGNITA_MIN_REFEREE_SCOPE:=1800}"    # per role (INCOGNITA_MIN_<ROLE>): the referees read a whole
 : "${INCOGNITA_MIN_REFEREE_PROOFS:=3600}"   # paper; a shorter session mostly re-reads (2026-11-25 audit)
 : "${INCOGNITA_AUTOMERGE=papers,literature,proofs,exploration,directions,statements,corrections}"   # D15; statements since 2026-11-17, corrections since 2026-11-25 (owner)
-: "${INCOGNITA_PAPERS_IN_REVIEW:=3}"         # papers in open pull requests per roadmap (the only limit; owner, 2026-12-07)
+: "${INCOGNITA_PAPERS_IN_REVIEW:=1}"         # papers in open pull requests per roadmap: one at a time, so that two never compete (owner, 2026-12-24)
 # The research phase of a new paper (AGENTS.md §3; owner, 2026-12-19): its draft goes to the referees
 # once draft-judge rates its interest at least INCOGNITA_DRAFT_INTEREST out of 10, after
 # INCOGNITA_DRAFT_JUDGEMENTS judgements, or after a research round without a new result.
