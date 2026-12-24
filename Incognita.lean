@@ -643,5 +643,7 @@ public import Incognita.TransferBandits.UnitDriftChecks
 public import Incognita.TransferBandits.UnitGridConstant
 public import Incognita.TransferBandits.UnitRelations
 public import Incognita.TransferBandits.UnitRounding
+public import Incognita.TransferBandits.UnitStacks
+public import Incognita.TransferBandits.UnitStacksChecks
 public import Incognita.TransferBandits.UnitTvDual
 public import Incognita.TransferBandits.Wald

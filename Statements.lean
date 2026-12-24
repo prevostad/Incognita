@@ -208,6 +208,7 @@ public import Statements.P002.w1_no_gain
 public import Statements.P002.weak_duality
 public import Statements.P003.constSize_isSizeRule
 public import Statements.P003.cyclicSize_not_stoppedCounts
+public import Statements.P003.cyclicSize_not_unitStoppedCounts
 public import Statements.P003.divergence_decomposition
 public import Statements.P003.drift_all_pairs
 public import Statements.P003.drift_meanBand_inclusions
@@ -220,12 +221,15 @@ public import Statements.P003.followSource_not_isConsistent_v2
 public import Statements.P003.fundamental_inequality
 public import Statements.P003.isConsistent_anti
 public import Statements.P003.isConsistent_one
+public import Statements.P003.isUnitSizeRule_iff_exists_isSizeRule
 public import Statements.P003.kl_neg
 public import Statements.P003.learner_exclusion
+public import Statements.P003.learner_exclusion_unit
 public import Statements.P003.lml_history_condDistrib
 public import Statements.P003.lml_history_isAlgEnvSeq
 public import Statements.P003.lookahead_divergence
 public import Statements.P003.lookahead_not_isSizeRule
+public import Statements.P003.lookahead_not_isUnitSizeRule
 public import Statements.P003.mixture_over_source
 public import Statements.P003.ofAlgorithm_isConsistent
 public import Statements.P003.online_kl
@@ -234,7 +238,9 @@ public import Statements.P003.source_kl
 public import Statements.P003.source_law
 public import Statements.P003.stoppedCounts_isSizeRule
 public import Statements.P003.two_arms_sizeRule_eq_stoppedCounts
+public import Statements.P003.two_arms_unitSizeRule_eq_stoppedCounts
 public import Statements.P003.ucb_isConsistentOnUnit
+public import Statements.P003.unitStoppedCounts_isUnitSizeRule
 public import Statements.P003.wald_integral
 public import Statements.P003.wald_lintegral
 public import Statements.P004.bennett

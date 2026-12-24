@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitSourceSpace"
+module = "Incognita.TransferBandits.UnitStacks"
+roadmap = "TransferBandits"
+paper = "P003-transfer-setting"
+label = "def:source-space"
+meaning = "The paper's source space Omega' = [0,1]^N x [0,1]^([K] x N): the subset of SourceSpace alpha of the points whose stacks have all their values in [0,1]."
+conventions = "A subset of the source space with real stacks (indexed from 0); a sigma-algebra generated on it by some coordinates is the comap by Subtype.val of the one they generate on SourceSpace alpha."
+source = "[INC-P003, def:source-space]"
+
+[checks]
+witness = ["Incognita.TransferBandits.const_mem_unitSourceSpace"]
+known_cases = ["Incognita.TransferBandits.ae_mem_unitSourceSpace"]
+exclusion = []
+non_vacuity = ["Incognita.P003.two_arms_unitSizeRule_eq_stoppedCounts_satisfiable", "Incognita.P003.learner_exclusion_unit_satisfiable"]
