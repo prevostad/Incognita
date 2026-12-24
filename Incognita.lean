@@ -550,7 +550,10 @@ public import Incognita.P013.Splitting
 public import Incognita.P013.StrictAlternatives
 public import Incognita.P013.StrictLoss
 public import Incognita.P013.TvDensities
+public import Incognita.P013.TvDual
+public import Incognita.P013.TvDualAttained
 public import Incognita.P013.TvDualIntegrand
+public import Incognita.P013.TvDualObjective
 public import Incognita.P013.TvMaxMean
 public import Incognita.P013.TvMultipliers
 public import Incognita.P013.TypesCount
