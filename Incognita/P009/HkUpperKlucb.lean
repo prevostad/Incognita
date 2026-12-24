@@ -16,13 +16,9 @@ public import Incognita.StochasticBandits.IndexPolicyRun
 
 /-! # P009, `thm:hk-upper`(i): `KL-UCB_𝒜` at a constant level, and `thm:main`(i)
 
-Draft (not reviewed, namespace `Incognita.Exploration.P009`): complete proofs of the frozen
-statements `hk_upper_klucb`, `hk_upper_klucb_const`, `hk_klucb_uniformClass`, `klucb_upper` and
-`uniformClass_nonempty` of `Incognita.Statements.P009`, kept here only because of the size limit of
-the pull request of `sum_failures`, `normal_kl_passage` and `normal_kl_returns`. The next proof pull
-request moves them to `Incognita/P009/`, in the namespace `Incognita.P009`.
-
-The proofs are the paper's.
+Proofs of the frozen statements `hk_upper_klucb`, `hk_upper_klucb_const`, `hk_klucb_uniformClass`,
+`klucb_upper` and `uniformClass_nonempty` of `Incognita.Statements.P009`. The proofs are the
+paper's.
 
 * `klIndex_history_of_ne_zero` and `forall_glrIndex_le_of_klIndex_le` read the index of `KL-UCB_𝒜`
   along a run: it is a frozen index, to which `lem:reduction` (`frozen_index_reduction`) applies.
@@ -45,9 +41,7 @@ open InformationTheory (klDiv)
 
 open scoped ENNReal
 
-namespace Incognita.Exploration.P009
-
-open Incognita.P009
+namespace Incognita.P009
 
 section Run
 
@@ -617,4 +611,4 @@ theorem uniformClass_nonempty {α : Type*} [Finite α] [Nontrivial α]
         (measurable_gaussianIndex _)) θ a ha).trans_eq ?_⟩
     ring
 
-end Incognita.Exploration.P009
+end Incognita.P009

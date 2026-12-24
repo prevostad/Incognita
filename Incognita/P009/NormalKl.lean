@@ -262,6 +262,28 @@ lemma llr_walk_passage_visits [NeZero 𝔪] (h𝔪 : ∀ c : ℝ, ¬ id =ᵐ[�
     (le_of_eq ?_))
   ring
 
+/-- [INC-P009, proof of Lemma `lem:normal-kl`, Step 4] The mean number of the counts `n ≥ 1` with
+`Y_n ≤ ℓ` is at most `(ℓ + 6 r) / I`: `llr_walk_passage_visits` without the count `0`. -/
+lemma tsum_measure_llr_walk_le [NeZero 𝔪] (h𝔪 : ∀ c : ℝ, ¬ id =ᵐ[𝔪] fun _ ↦ c)
+    (hA : Set.Icc a₁ a₂ ⊆ interior (integrableExpSet id 𝔪))
+    (hvm : sInf (iteratedDeriv 2 (cgf id 𝔪) '' Set.Icc a₁ a₂) = vm)
+    (hvp : sSup (iteratedDeriv 2 (cgf id 𝔪) '' Set.Icc a₁ a₂) = vp)
+    (hθa : θa ∈ Set.Icc a₁ a₂) (hw : w ∈ Set.Icc a₁ a₂) (hθw : θa < w) {ℓ : ℝ} (hℓ : 0 ≤ ℓ)
+    {Ω : Type*} [MeasurableSpace Ω] {ℙ : Measure Ω} [IsProbabilityMeasure ℙ] {X : ℕ → Ω → ℝ}
+    (hX : ∀ i, HasLaw (X i) (𝔪.expFamily id θa) ℙ) (hXind : iIndepFun X ℙ) :
+    ∑' n : ℕ, ℙ {ω | ∑ i ∈ Finset.range (n + 1),
+        ((θa - w) * X i ω + (cgf id 𝔪 w - cgf id 𝔪 θa)) ≤ ℓ} ≤
+      ENNReal.ofReal ((ℓ + 6 * (vp / vm)) /
+        (klDiv (𝔪.expFamily id θa) (𝔪.expFamily id w)).toReal) := by
+  refine ENNReal.tsum_le_of_sum_range_le fun N ↦ ?_
+  rw [Finset.sum_congr rfl fun n _ ↦ (ofReal_measureReal (measure_ne_top ℙ _)).symm,
+    ← ENNReal.ofReal_sum_of_nonneg fun n _ ↦ measureReal_nonneg]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have h := (llr_walk_passage_visits h𝔪 hA hvm hvp hθa hw hθw hℓ hX hXind (N + 1)).2
+  rw [Finset.sum_range_succ'] at h
+  simp only [Finset.range_zero, Finset.sum_empty, hℓ, Set.ofPred_true, probReal_univ] at h
+  exact le_of_add_le_add_right h
+
 end Walk
 
 /-- [INC-P009, Lemma `lem:normal-kl`(a)] Let `𝒜 = [a₁, a₂]` be compact, `θ_a < w` in `𝒜`, `ℓ > 0`,
@@ -392,23 +414,11 @@ theorem normal_kl_returns (𝔪 : MeasureTheory.Measure ℝ)
   have hYm : ∀ n, NullMeasurableSet {ω | Y (n + 1) ω ≤ ℓ} ℙ := fun n ↦
     nullMeasurableSet_le (Finset.aemeasurable_fun_sum _ fun i _ ↦
       ((hX i).aemeasurable.const_mul _).add_const _) aemeasurable_const
-  have hvp : 0 ≤ vmax := by
-    have := iteratedDeriv_two_cgf_mem_Icc hA (vm := vmin) (vp := vmax) rfl rfl hθa
-    exact hv0.le.trans (this.1.trans this.2)
   have h1 : ∫⁻ ω, (G ω : ℝ≥0∞) ∂ℙ ≤ ENNReal.ofReal ((ℓ + 6 * (vmax / vmin)) / I) := by
     refine (lintegral_mono hG).trans ?_
     rw [lintegral_tsum fun n ↦ aemeasurable_const.indicator₀ (hYm n)]
-    refine ENNReal.tsum_le_of_sum_range_le fun N ↦ ?_
-    rw [Finset.sum_congr rfl fun n _ ↦ ((lintegral_indicator_const₀ (hYm n) 1).trans
-        (one_mul _)).trans (ofReal_measureReal (measure_ne_top ℙ _)).symm,
-      ← ENNReal.ofReal_sum_of_nonneg fun n _ ↦ measureReal_nonneg]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have h := (llr_walk_passage_visits h𝔪 hA rfl rfl hθa hw hθw hℓ.le hX hXind (N + 1)).2
-    rw [Finset.sum_range_succ'] at h
-    have h0 : ℙ.real {ω | Y 0 ω ≤ ℓ} = 1 := by simp [Y, hℓ.le]
-    change ∑ k ∈ Finset.range N, ℙ.real {ω | Y (k + 1) ω ≤ ℓ} + ℙ.real {ω | Y 0 ω ≤ ℓ} ≤ _ at h
-    rw [h0] at h
-    exact le_of_add_le_add_right h
+    simp_rw [lintegral_indicator_const₀ (hYm _), one_mul]
+    exact tsum_measure_llr_walk_le h𝔪 hA rfl rfl hθa hw hθw hℓ.le hX hXind
   refine (mul_le_mul_of_nonneg_left h1 zero_le).trans (le_of_eq ?_)
   rw [← ENNReal.ofReal_mul hI0.le, mul_div_cancel₀ _ hI0.ne']
 

@@ -423,6 +423,7 @@ public import Incognita.P009.GaussianTails
 public import Incognita.P009.Ghosts
 public import Incognita.P009.GlrIndex
 public import Incognita.P009.GlrIndexProofs
+public import Incognita.P009.HkUpperKlucb
 public import Incognita.P009.LowerAnytime
 public import Incognita.P009.LowerBlocks
 public import Incognita.P009.LowerBound
@@ -445,6 +446,7 @@ public import Incognita.P009.MixtureStopping
 public import Incognita.P009.NormalCost
 public import Incognita.P009.NormalKl
 public import Incognita.P009.NormalRaised
+public import Incognita.P009.NormalRaisedKl
 public import Incognita.P009.PointwiseRemainder
 public import Incognita.P009.PriceLower
 public import Incognita.P009.PriceThresholds
