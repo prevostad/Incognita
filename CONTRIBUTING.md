@@ -161,8 +161,8 @@ bash scripts/start-night.sh 8h gemini claude   # authors Gemini, reviewers Claud
 ```
 
 The end is a time in Paris (`02:45`: Monday 02:45 when launched on Sunday evening) or a duration
-(`8h`, `6h45`, `45m`). Then the authors' family (it also freezes the statements) and, optionally,
-the reviewers' one (the reviews only; by default the same family), each `claude` or `gemini` with an
+(`8h`, `6h45`, `45m`). Then the authors' family and, optionally,
+the reviewers' one (every review, the freeze of the statements included; by default the same family), each `claude` or `gemini` with an
 optional `:model:level`; by default Opus high or Gemini 4 Neon high for every task. Optional, for a
 night of Claude alone only: `--cap 88%`, the weekly figure of claude.ai (Settings, Usage) at which
 the night stops (within 3 points of it, only reviews start); a Gemini or a crossed night has its end
@@ -228,7 +228,8 @@ the owner's name, which dates the result publicly. The pull request's descriptio
 line ``Role: `write-paper`. Target: `<Roadmap>`. Model: `owner`.`` The loop then runs both
 referees on it; a `major` is answered by the agents' `revise` (targeted edits: they never change
 `human_authors` nor the `\author` line); on acceptance the loop merges it and formalisation
-follows. The owner may also push revisions himself on the branch.
+follows. The owner may also push revisions himself on the branch. While this pull request is open,
+draft or not, the loop starts no new paper in the roadmap (one paper at a time, AGENTS.md section 3).
 
 **Converting a paper of the owner** to the library's format (done with Claude in a session):
 keep the owner's skeleton (his introduction, results, overview, appendices, figures, pseudo-code);

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.tvDualFeasible"
+module = "Incognita.TransferBandits.UnitTvDual"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "thm:tv-dual"
+meaning = "The feasible set {g in [0, 1] : A + eta g >= 0, v - eta g >= 0} of the supremum that defines the dual integrand Phi_{x,c} for total variation."
+conventions = "A subset of the reals; it may be empty (the statements assume the conditions under which it is not)."
+source = "roadmap TransferBandits, direction C1; [INC-P013, eq:phi-def]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P013.tv_dual_integrand_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.boundaryAlternatives"
+module = "Incognita.BatchedBandits.StructuredClass"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:boundary"
+meaning = "The alternatives at the boundary ∂Λ(θ): families λ⁰ of laws on [0, 1] with λ⁰_a = θ_a and KL(θ_b, λ⁰_b) < ∞, approached within δ (in KL, both ways as in the paper) by instances λ⁻, λ⁺ of Θ keeping θ_a, with a⋆(λ⁻) = a and a⋆(λ⁺) ≠ a, for every δ > 0."
+conventions = "A family of laws indexed by the arms is a Kernel α ℝ; δ is real and compared through ENNReal.ofReal; a = bestArm θ."
+source = "[INC-P012, Definition def:boundary]"
+
+[checks]
+witness = ["Incognita.P012.twoArmInstance_half_mem_boundaryAlternatives"]
+known_cases = []
+exclusion = ["Incognita.P012.boundaryAlternatives_singleton"]
+non_vacuity = ["Incognita.P012.boundary_le_structured_satisfiable", "Incognita.P012.boundary_of_finite_satisfiable", "Incognita.P012.boundary_eq_structured_of_path_satisfiable", "Incognita.P012.boundary_alternative_liminf_satisfiable", "Incognita.P012.boundaryConstant_pos_satisfiable", "Incognita.P012.two_batches_ahead_of_le_log_satisfiable"]

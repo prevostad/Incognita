@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.bonusRate"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:fast-schedule"
+meaning = "The exploration rate with bonus delta+_t = delta_t + omega(M_t), omega(m) = (m + 1) psi(m)."
+conventions = "Real, for every t; delta_t is explorationRate t of [INC-P002]."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:fast-schedule]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.bonusRate_zero"]
+exclusion = []
+non_vacuity = ["Incognita.P013.refined_upper_bound_satisfiable", "Incognita.P013.fast_optimal_arm_satisfiable", "Incognita.P013.optimal_arm_bonus_satisfiable", "Incognita.P013.suboptimal_arm_count_satisfiable", "Incognita.P013.suboptimal_arm_constant_satisfiable"]

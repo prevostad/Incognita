@@ -1,0 +1,35 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P013.lower_bound
+sha256 f0acecdb87fdcf268fb2725da11e3fe0db2085f1d3d4918ce556e11ff4584d94
+constant def Incognita.TransferBandits.IsConsistentOnSizes
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceSpace
+constant inductive Incognita.TransferBandits.TransferAlgorithm
+constant def Incognita.TransferBandits.bestMean
+constant def Incognita.TransferBandits.constSize
+constant def Incognita.TransferBandits.gameMeasure
+constant def Incognita.TransferBandits.onlineCount
+constant def Incognita.TransferBandits.onlineKernel
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.sourceLaw
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.TransferBandits.stepKernel
+constant def Incognita.TransferBandits.unitAltPairs
+constant def Incognita.TransferBandits.unitArmConstant
+constant def Incognita.TransferBandits.unitBandits
+constant def Incognita.TransferBandits.unitDistanceClasses
+constant def Incognita.TransferBandits.unitDriftClass
+constant def Incognita.TransferBandits.unitDriftConstant
+constant def Incognita.TransferBandits.unitIpm
+constant def Incognita.TransferBandits.unitKsClass
+constant def Incognita.TransferBandits.unitMeanClass
+constant def Incognita.TransferBandits.unitProgramme
+constant def Incognita.TransferBandits.unitTvClass
+constant def Incognita.TransferBandits.unitW1Class
+constant theorem Incognita.Statements.P013.lower_bound
+constant constructor Incognita.TransferBandits.TransferAlgorithm.mk
+constant def Incognita.TransferBandits.TransferAlgorithm.policy
+constant def Incognita.TransferBandits.onlineKernel._f
+constant def Incognita.TransferBandits.onlineKernel.match_1
+constant theorem Incognita.TransferBandits.stepKernel._proof_1

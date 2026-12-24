@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.roundPoint"
+module = "Incognita.TransferBandits.UnitRounding"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:rounding"
+meaning = "The randomised rounding r_M(x, w) = (j + 1(w < Mx - j))/M with j = min(floor(Mx), M - 1)."
+conventions = "Natural floor (the paper's floor for x >= 0); meaningful for M >= 1 and x, w in [0,1]."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:rounding]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.roundPoint_zero", "Incognita.TransferBandits.roundPoint_mem_unitGrid", "Incognita.TransferBandits.ofReal_roundPoint_eq_stochasticRound"]
+exclusion = ["Incognita.TransferBandits.roundPoint_one_half"]
+non_vacuity = ["Incognita.P013.hat_functions_satisfiable", "Incognita.P013.rounding_satisfiable", "Incognita.P013.unrounding_satisfiable"]

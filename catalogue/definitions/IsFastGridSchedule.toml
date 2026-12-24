@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsFastGridSchedule"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:fast-schedule"
+meaning = "A fast grid schedule for psi: (M_t)_{t >= 1} nondecreasing, M_t >= 1, M_t -> infinity and M_t psi(M_t) / log t -> 0."
+conventions = "M : N -> N; the value M 0 plays no role."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:fast-schedule]"
+
+[checks]
+witness = ["Incognita.TransferBandits.IsGridSchedule.isFastGridSchedule"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P013.refined_upper_bound_satisfiable", "Incognita.P013.fast_optimal_arm_satisfiable", "Incognita.P013.suboptimal_arm_count_satisfiable", "Incognita.P013.suboptimal_arm_constant_satisfiable"]

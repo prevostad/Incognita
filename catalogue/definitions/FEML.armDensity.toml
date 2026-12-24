@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.FEML.armDensity"
+module = "Incognita.BatchedBandits.FEML"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:mle"
+meaning = "The density f_(θ,b) of the law θ_b with respect to the sum over θ' ∈ Θ of the laws θ'_b."
+conventions = "Mathlib's Radon-Nikodym derivative, as a real number: one fixed version of the paper's density."
+source = "[INC-P012, Definition def:mle]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.FEML.armDensity_singleton"]
+exclusion = []
+non_vacuity = ["Incognita.P012.likelihood_ratio_tail_satisfiable"]

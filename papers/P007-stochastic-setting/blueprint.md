@@ -30,7 +30,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:stack | frozen | Incognita.Statements.P007.rewardByCount_stack | reused (LML): the enlarged run is `P.prod (streamMeasure ν)`, `Y_{a,s}` is `rewardByCount A R a s` and `τ_{a,s}` is `stepsUntil A a s` (`FiniteActions.lean`, `RewardByCountMeasure.lean`); the three claims are LML's `iIndepFun_rewardByCount`, `hasLaw_rewardByCount` and `sum_rewardByCount_eq_sumRewards`; the proofs of prop:ucb and prop:ucb-tails use LML's `prob_exists_pullCount_eq_and_sumRewards_mem_le` instead of the enlarged run; proof: Incognita.P007.rewardByCount_stack (`Incognita/P007/Stack.lean`) |
 | def:ucb | definition | Incognita.StochasticBandits.hoeffdingIndex, Incognita.StochasticBandits.IsHoeffdingUCB, Incognita.StochasticBandits.hoeffdingUCB | new; "UCB with some tie rule" is `IsHoeffdingUCB alg` (every policy kernel concentrated on the argmax of the index (`eq:ucb`)); `hoeffdingUCB` is the instance with LML's `argmax` tie rule |
 | prop:ucb | frozen | Incognita.Statements.P007.ucb_pullCount_le, Incognita.Statements.P007.ucb_isUniformlySuperFastConvergent, Incognita.Statements.P007.ucb_isConsistent, Incognita.Statements.P007.ucb_isUniformlyFastConvergent | one statement per claim: the bound for `T ≥ 1`; super-fast with the constant 13 (which is the bound for `T ≥ 2`); consistent on both classes; uniformly fast convergent on both classes; proofs: `Incognita.P007.` and the same names |
-| lem:constant | frozen | Incognita.Statements.P007.not_isConsistent_const, Incognita.Statements.P007.not_isUniformlyFastConvergent_const, Incognita.Statements.P007.not_isUniformlySuperFastConvergent_const | the three exclusions of `Cons^b` with defined classes: not consistent, not uniformly fast convergent, not uniformly super-fast convergent with any constant; proofs: `Incognita.P007.` and the same names (the last two are the library checks `Incognita.StochasticBandits.not_isUniformlyFastConvergent_const` and `not_isUniformlySuperFastConvergent_const`); (to be frozen), by the next statements pull request of P007 (Open problems): items (i)–(ii) (computations; the first half of (i) is `Incognita.StochasticBandits.integral_pullCount_const_self`), the exclusions of `Cons^b` for `γ`-consistency with `γ > 0` and for def:smarter, and the two claims on $\pi^{\mathrm u}$ (smarter than the uniform learner on every class; not `γ`-consistent on a class with a suboptimal arm) |
+| lem:constant | frozen | Incognita.Statements.P007.const_pullCount_regret, Incognita.Statements.P007.uniform_pullCount_regret, Incognita.Statements.P007.not_isAlphaConsistent_const, Incognita.Statements.P007.not_isConsistent_const, Incognita.Statements.P007.not_isUniformlyFastConvergent_const, Incognita.Statements.P007.not_isUniformlySuperFastConvergent_const, Incognita.Statements.P007.not_isSmarterThanUniform_const, Incognita.Statements.P007.bernoulli_exists_suboptimal, Incognita.Statements.P007.isSmarterThanUniform_uniform, Incognita.Statements.P007.not_isAlphaConsistent_uniform | item (i); item (ii); the exclusions of `Cons^b` (`γ`-consistency, its case `γ = 0`, uniform fast and super-fast convergence, smarter than uniform); the example $\mathcal B^\alpha$; the two claims on $\pi^{\mathrm u}$; proofs: `Incognita.P007.` and the same names, the three statements `not_isConsistent_const`, `not_isUniformlyFastConvergent_const` and `not_isUniformlySuperFastConvergent_const` in `Incognita/P007/Constant.lean`, the seven others in `Incognita/P007/ConstantUniform.lean` (from the library lemmas `integral_pullCount_const_self` and `not_isSmarterThanUniform_const` of `Incognita.StochasticBandits`, from `Incognita.P007.gap_bernoulliBandit_ite` for the example, at an arm `a ≠ b` of mean 1, and from `Incognita.P007.KnownCases`) |
 | flem:opt-mean | lemma (formalisation.tex) | Incognita.StochasticBandits.iSup_integral_eq_of_unique | `m⋆ = m(ν_{a⋆})` under a unique optimal arm |
 | flem:top-cost | lemma (formalisation.tex) | Incognita.StochasticBandits.sum_update_top_mul_ofReal_gap | the weight `∞` on `a⋆` costs nothing |
 | flem:top-constraint | lemma (formalisation.tex) | Incognita.StochasticBandits.one_le_sum_mul_klDiv_of_ne | the weight `∞` on `a⋆` meets every constraint that moves `ν_{a⋆}` (Gibbs: Mathlib's `klDiv_eq_zero_iff`) |
@@ -47,7 +47,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:family | definition | Incognita.StochasticBandits.IsAlphaConsistentFamily, Incognita.StochasticBandits.IsUniformlyFastConvergentFamily, Incognita.StochasticBandits.IsUniformlySuperFastConvergentFamily, Incognita.StochasticBandits.IsSmarterThanUniformFamily, Incognita.StochasticBandits.IsPairwiseSymmetricOptimalFamily, Incognita.StochasticBandits.IsMonotonicFamily, Incognita.StochasticBandits.HasUpperTailedPullCountFamily, Incognita.StochasticBandits.HasUpperTailedRegretFamily | new; each one is its anytime predicate with the run of `π T` (resp. `π n`) at the horizon `T` (resp. `n`) |
 | lem:gms-classes | frozen | Incognita.Statements.P007.uniform_isPairwiseSymmetricOptimal_isMonotonic, Incognita.Statements.P007.not_isPairwiseSymmetricOptimal_const, Incognita.Statements.P007.not_isPairwiseSymmetricOptimal_const_bernoulli, Incognita.Statements.P007.not_isMonotonic_switch | items (i), (ii) (and its example on $\mathcal B^\alpha$), (iii); $\pi^{\mathrm{u}}$ = LML's `Learning.Algorithm.uniform`, $\pi^{\mathrm{sw}}$ = `Incognita.StochasticBandits.switchAlgorithm b c`; (ii) is the check `Incognita.StochasticBandits.not_isPairwiseSymmetricOptimal_const`; proof of (i): Incognita.P007.uniform_isPairwiseSymmetricOptimal_isMonotonic (`Incognita/P007/Uniform.lean`: the actions of $\pi^{\mathrm u}$ have the law `infinitePi` of `uniformOn univ` on every instance, invariant under the transposition of two arms); proofs of (ii): Incognita.P007.not_isPairwiseSymmetricOptimal_const, Incognita.P007.not_isPairwiseSymmetricOptimal_const_bernoulli (`Incognita/P007/GmsClasses.lean`; the example at the instance with every arm `Ber(0)`); proof of (iii): Incognita.P007.not_isMonotonic_switch (`Incognita/P007/Switch.lean`: the paper's instances, through `ae_action_switchAlgorithm`, `hasLaw_feedback_zero_switchAlgorithm` and `integral_pullCount_two_switchAlgorithm`, `E[N_a(2)] = P_{ν_b}(X_0 > 1/2)` for `a = c` and `0` for the other arms `a ≠ b`) |
 | lem:tails | frozen | Incognita.Statements.P007.upperTailedRegret_of_pullCount, Incognita.Statements.P007.not_hasUpperTailed_const, Incognita.Statements.P007.not_hasUpperTailed_const_bernoulli | items (i) (with the constants: the condition of def:tails written out) and (ii) (and its example on $\mathcal B^\alpha$); proofs: Incognita.P007.upperTailedRegret_of_pullCount, Incognita.P007.not_hasUpperTailed_const, Incognita.P007.not_hasUpperTailed_const_bernoulli (`Incognita/P007/Tails.lean`); the example uses the instance with mean 1 at an arm `a ≠ b` and 0 elsewhere |
-| prop:ucb-tails | frozen | Incognita.Statements.P007.ucb_tail_pullCount | the display; proof: Incognita.P007.ucb_tail_pullCount; (to be frozen), by the next statements pull request of P007 (Open problems): the "Hence" sentence, `f`-upper tailed counts on $\mathcal P[0,1]^\alpha$ with $f(n) = (\log n)^2$ and the constants 10 and 1, and `f`-upper tailed pseudo-regret with the constants $10(K-1)$ and $K-1$ (def:tails, `HasUpperTailedPullCount`, `HasUpperTailedRegret`) |
+| prop:ucb-tails | frozen | Incognita.Statements.P007.ucb_tail_pullCount, Incognita.Statements.P007.ucb_tail_regret | `ucb_tail_pullCount`: the display, which is also the `f`-upper tailed counts of the last sentence with the constants 10 and 1 (def:tails unfolded, $f(n) = (\log n)^2$); proof: Incognita.P007.ucb_tail_pullCount; `ucb_tail_regret`: the `f`-upper tailed pseudo-regret of the last sentence, with the constants $10(K-1)$ and $K-1$; proof: Incognita.P007.ucb_tail_regret (`Incognita/P007/UCBTailRegret.lean`), which is `Incognita.P007.upperTailedRegret_of_pullCount` with `C = 10`, `C̃ = 1`, applied to `ucb_tail_pullCount` (as in `Incognita.P007.KnownCases.ucb_hasUpperTailedRegret`) |
 | lem:family | frozen | Incognita.Statements.P007.family_const_iff | one conjunct per property; the checks `*Family_const_iff` of `LearnerClasses.lean` are its eight cases; proof: Incognita.P007.family_const_iff |
 | cite:INC-P006-prop:kinf | cited | Incognita.Statements.P006.kinf_eq_top_of_one_le, Incognita.Statements.P006.kinf_eq_zero_of_lt_mean, Incognita.Statements.P006.kinf_bounds, Incognita.Statements.P006.kinf_bernoulli, Incognita.Statements.P006.kinf_bounds_of_gap_pos | the frozen statements of P006, items (i)–(v) |
 | cite:GMS19-thm1 | cited | LMLExplore.Bandits.eventually_mul_log_le_integral_pullCount_of_isConsistent | reused, in the consistent (not uniformly fast convergent) form, which is what cor:lower uses |
@@ -186,6 +186,17 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
     `(Fintype.card α : ℝ) - 1`. In (ii), "`f` unbounded" is `¬ BddAbove (f '' Set.Ici 2)`.
   - `[Finite α]` replaces `[Fintype α]`, and `[DecidableEq α]` is dropped, in the statements whose
     type does not use them (Mathlib's linters).
+- **The rest of `lem:constant` and of `prop:ucb-tails`** (entries SC1–SC4 of
+  `statement-corrections.md`). No new definitions are needed.
+  - `lem:constant`: one statement per item and one per claim of the "Consequently" sentence. The
+    convention `ν_a ∈ 𝒫_1` is the hypothesis `hν1` where an instance is given, as in the older
+    statements of the lemma, and `T ≥ 1` is kept, although neither is needed; "smarter than uniform
+    on every class" has no instance and no such hypothesis. `R_T` is the integral of LML's `regret`.
+  - The example "(for example `ℬ^α`)" is frozen as the existence, for every `b`, of an instance of
+    `ℬ^α` with the hypotheses of the exclusions (SC2), so that it applies to the five of them at
+    once.
+  - `prop:ucb-tails`: `HasUpperTailedRegret` would hide the constants under an existential, so its
+    condition is written out with `10 (K - 1)` and `K - 1`, as for `lem:tails`(i).
 
 ## Back-translations
 
@@ -234,11 +245,67 @@ contains a Markov kernel `ν` with finite means in which the arm `b` has a posit
 algorithm that always plays `b` is not consistent on `E` in LMLExplore's sense.
 
 Differences with the paper's node: this is the part "$\pi^b$ is not consistent (γ = 0)" of the
-consequence of `lem:constant`; the exclusions of uniform fast and super-fast convergence are the two
-statements below. To be frozen by the next statements pull request of P007 (Open problems): the
-computations (i)–(ii) of the lemma (the first half of (i) is the library lemma
-`integral_pullCount_const_self`), the claims on `γ`-consistency for `γ > 0` and on def:smarter, and
-the two claims on the uniform learner.
+consequence of `lem:constant`; the other parts are the statements below.
+
+### Incognita.Statements.P007.const_pullCount_regret (lem:constant(i))
+
+Read from the Lean: for a finite type `α` with at least two elements (discrete σ-algebra), a Markov
+kernel `ν` from `α` to `ℝ` with finite means, an arm `b` and `T ≥ 1`: under the run on `ν` of the
+algorithm that draws every arm from the Dirac mass at `b`, the expected number of pulls of `b` in
+the rounds `0, …, T - 1` is `T`, and the expected pseudo-regret after `T` rounds is
+`gap ν b * T`.
+
+Differences with the paper's node: none.
+
+### Incognita.Statements.P007.uniform_pullCount_regret (lem:constant(ii))
+
+Read from the Lean: for such an `α` with `K` elements, such a `ν` and `T ≥ 1`: under the run of the
+algorithm that draws every arm from the uniform law on `α`, every arm `a` has an expected number of
+pulls `T / K` in the rounds `0, …, T - 1`, and the expected pseudo-regret after `T` rounds is
+`(T / K) ∑_a gap ν a`.
+
+Differences with the paper's node: none.
+
+### Incognita.Statements.P007.not_isAlphaConsistent_const (lem:constant, `γ`-consistency)
+
+Read from the Lean: for such an `α`, a set `E` of kernels that contains a Markov kernel `ν` with
+finite means in which `b` has a positive gap, and `γ ∈ [0, 1)`: it is false that, for every Markov
+`ν' ∈ E` and every real `p > γ`, the expected pseudo-regret at `T` of the algorithm that always
+plays `b`, divided by `T^p`, tends to `0`.
+
+Differences with the paper's node: none.
+
+### Incognita.Statements.P007.not_isSmarterThanUniform_const (lem:constant, smarter than uniform)
+
+Read from the Lean: for the same `E`, `ν` and `b`, it is false that, for every Markov `ν' ∈ E`,
+every arm `a` of gap `0` in `ν'` and every `T ≥ 1`, the algorithm that always plays `b` has
+`E[N_a(T)] ≥ T / K`.
+
+Differences with the paper's node: none.
+
+### Incognita.Statements.P007.bernoulli_exists_suboptimal (lem:constant, example)
+
+Read from the Lean: for a finite type `α` with at least two elements (discrete σ-algebra) and every
+`b : α`, some kernel `ν` whose laws are all Bernoulli laws `Ber(p)`, `p ∈ [0, 1]`, is Markov, has
+finite means and gives `b` a positive gap.
+
+Differences with the paper's node: none; the parenthesis "(for example `ℬ^α`)" says that `ℬ^α` is a
+class as in the sentence, that is that it contains such an instance.
+
+### Incognita.Statements.P007.isSmarterThanUniform_uniform (lem:constant, uniform learner)
+
+Read from the Lean: for every set `E` of kernels, every Markov `ν ∈ E`, every arm `a` of gap `0` and
+every `T ≥ 1`, the uniform algorithm has `E[N_a(T)] ≥ T / K`.
+
+Differences with the paper's node: none (the convention `ν_a ∈ 𝒫_1` is not assumed).
+
+### Incognita.Statements.P007.not_isAlphaConsistent_uniform (lem:constant, uniform learner)
+
+Read from the Lean: for a set `E` of kernels that contains a Markov kernel `ν` with finite means and
+an arm of positive gap, and `γ ∈ [0, 1)`, the uniform algorithm is not `γ`-consistent on `E` (same
+reading as for `not_isAlphaConsistent_const`).
+
+Differences with the paper's node: none.
 
 ### Incognita.Statements.P007.not_isUniformlyFastConvergent_const (lem:constant, fast convergence)
 
@@ -298,8 +365,20 @@ Read from the Lean: for such an algorithm, every Markov kernel with laws on `[0,
 of positive gap and every `T ≥ 2`, the probability under the run that
 `N_a(T) ≥ 10 log T / Δ_a²` is at most `1 / (log T)²`.
 
-Differences with the paper's node: the "Hence" sentence (membership in the classes of Definition
-`def:tails`) is to be frozen by the next statements pull request of P007 (Open problems).
+Differences with the paper's node: none for the display. The counts of the "Hence" sentence are this
+statement (Definition `def:tails` with `f(n) = (log n)²`, `C = 10`, `C̃ = 1`, whose condition asks it
+only of the instances with a unique optimal arm); the pseudo-regret is the statement below.
+
+### Incognita.Statements.P007.ucb_tail_regret (prop:ucb-tails, last sentence)
+
+Read from the Lean: for a finite type of `K ≥ 2` arms (discrete σ-algebra), an algorithm whose
+policies are concentrated on the maximisers of `hoeffdingIndex`, a Markov kernel with laws on
+`[0, 1]` and exactly one arm of gap `0`, and `n ≥ 2`: the probability under the run that the
+pseudo-regret after `n` rounds is at least `10 (K - 1) log n / Δ_min` is at most
+`(K - 1) / (log n)²`, where `Δ_min` is the infimum of the positive gaps.
+
+Differences with the paper's node: none; the class of Definition `def:tails` is written out with the
+paper's two constants, the same for every instance and every such algorithm.
 
 ### Incognita.Statements.P007.gravesLai_reduction (lem:gl-reduction)
 
@@ -623,17 +702,6 @@ ranges (a stronger statement).
 
 ## Open problems
 
-- **Next statements pull request of P007** (owner, 2026-12-01: every item of every result is
-  frozen). Every result has frozen statements, but two results are only partly frozen, and the next
-  statements pull request of P007 freezes their remaining items, marked "(to be frozen)" in the
-  table:
-  - `lem:constant`: items (i)–(ii); the exclusions of `Cons^b` for `γ`-consistency with `γ > 0`
-    (`IsAlphaConsistent`) and for def:smarter (`IsSmarterThanUniform`); the two claims on
-    $\pi^{\mathrm u}$ (`Learning.Algorithm.uniform`): smarter than the uniform learner on every class,
-    and not `γ`-consistent on a class that contains an instance with a suboptimal arm;
-  - `prop:ucb-tails`: the "Hence" sentence, `HasUpperTailedPullCount` with $f(n) = (\log n)^2$ and
-    the constants 10 and 1, and `HasUpperTailedRegret` with the constants $10(K-1)$ and $K-1$.
-
-  Every definition they use is in the library. They are not frozen in the Area-2 statements pull
-  request, which would then exceed 1,200 added lines of Lean (AGENTS.md §6.1).
+- Every claim of `lem:constant` and of `prop:ucb-tails`, the two results that were only partly
+  frozen, now has its frozen statement (SC1–SC4 of `statement-corrections.md`).
 - No node seems false or ill-posed.

@@ -185,8 +185,10 @@
 \title{The second and third orders of the regret of stochastic bandits in exponential families:\\ knowing the horizon is worth one $\log\log T$}
 \author{Claude Opus 5.5, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date.}}
-\date{2026-11-30}
+  is under the date. Version~2 (2026-12-22) adds to Lemmas~\ref{lem:ma3-normal}(ii), \ref{lem:ma3-tail}
+  and~\ref{lem:2b-decomp} the hypothesis $T\ge3$, missing in version~1 (2026-11-30); the theorems are
+  unchanged.}}
+\date{2026-12-22}
 
 \begin{document}
 \maketitle
@@ -697,7 +699,7 @@ every $\beta<1/2$ (Proposition~\ref{prop:ucba}), with a constant that grows as $
 \dt{s:ma3}The level of \mathree{} is a plateau, raised at small counts, capped by a branch of the type of
 MOSS \citep{AB09}. Its parameters are a scale $\kM>0$ and an offset $\cM\ge0$ of the branch, a weight $\gamma\ge0$
 and a truncation $Y_0\ge0$, a shift $\ysh\in\R$ of the plateau, and the slope $\vth\in[0,1]$ of the raise. For a
-horizon $T$, the plateau is
+horizon $T\ge3$, so that $\log\log T>0$, the plateau is
 \begin{equation*}
   \ellT:=\max\big\{\cM+\tfrac12,\ \log T-\tfrac32\log\log T-\log_+\log\log T-\ysh\big\},
 \end{equation*}
@@ -712,7 +714,7 @@ only when it is pulled, so a round costs $O(1)$ operations for the index and $O(
 \begin{algorithm}[t]
 \caption{\texttt{MA-3} (Gaussian family, known horizon)}\label{alg:ma3}
 \begin{algorithmic}[1]
-\Require horizon $T$, number of arms $K$; parameters $(\kM,\cM,\gamma,Y_0,\ysh,\vth)$
+\Require horizon $T\ge3$, number of arms $K$; parameters $(\kM,\cM,\gamma,Y_0,\ysh,\vth)$
 \State pull every arm once
 \For{$t=K,\dots,T-1$}
   \State pull $A_{t+1}\in\arg\max_k\ \hat\mu_{k,\Na kt}+\sqrt{2\lamT(\Na kt)/\Na kt}$ (any tie rule independent of the stacks)
@@ -6288,6 +6290,9 @@ and $\Ka a=\gp a^2/2$. The parameters of Algorithm~\ref{alg:ma3} satisfy
 \begin{equation*}
   \kM>0,\qquad \cM\ge0,\qquad \gamma\ge0,\qquad Y_0\ge0,\qquad \vth\in[0,1],\qquad e^{\ysh}<2\sqrt\pi .
 \end{equation*}
+The horizon satisfies $T\ge3$. Then $\log\log T>0$, so the plateau $\ellT$, which contains $\log_+\log\log T$, and
+the square root $\sqrt{2\llog T}$ of Lemma~\ref{lem:ma3-normal}(ii) are well defined.
+(Lemma~\ref{lem:2b-gauss}(b) does not involve the level and holds for every $T\ge1$, as stated there.)
 For an arm $k$ and $n\ge1$, $\hat\mu_{k,n}$ is the mean of the first $n$ samples of arm $k$.
 
 \paragraph{Skeleton of the proof} The level $\lamT(n)$ depends on the count only, so the indices are frozen.
@@ -6487,7 +6492,7 @@ the threshold $\theta_a+w$ is $\frac{w^2}{2}\big(\E\,\tbtau(w)-1\big)$.
   \begin{equation*}
     \frac{\Delta^2}{2}\sum_{s\ge1}\Phib(\alpha(s))\ \le\ \frac12+\frac12\beta^2_{\max\{k(-z_0),1\}}+\frac12\beta_1^2\,\Phib(z_0).
   \end{equation*}
-\item \emph{(The cost function of \mathree.)} \dt{s:2b-Psi}Let
+\item \emph{(The cost function of \mathree.)} \dt{s:2b-Psi}Let $T\ge3$,
   \begin{equation*}
     \tbk w:=\#\big\{s\ge1:\ w\sqrt s-\tbbn s<-\sqrt{2\llog T}\big\}
   \end{equation*}
@@ -6563,7 +6568,7 @@ block, without counting the blocks.
 
 \begin{lemma}[Tail of the fall of the optimal index]\label{lem:ma3-tail}
 \uses{lem:blocks, lem:2b-gauss}
-Let $x>0$ and $z>0$. Then:
+Let $T\ge3$, $x>0$ and $z>0$. Then:
 \begin{enumerate}[label=(\roman*),nosep]
 \item[(o)] $\tbD\le\max\{\tbDp,\tbDb\}$ almost surely;
 \item the plateau part satisfies
@@ -6586,7 +6591,7 @@ the proof of part~(ii) of Theorem~\ref{thm:ma3}.
 
 \begin{lemma}[Normal cost plus failure cost]\label{lem:2b-decomp}
 \uses{def:model, lem:ma3-normal}
-Let $T\ge K$, $\theta\in\R^K$, $a$ a sub-optimal arm, $\Delta:=\gp a$ and $\eta\in(0,1)$. Then
+Let $T\ge\max\{3,K\}$, $\theta\in\R^K$, $a$ a sub-optimal arm, $\Delta:=\gp a$ and $\eta\in(0,1)$. Then
 \begin{equation*}
   \Ka a\big(\E\Na aT-1\big)\ \le\ \tbPsi(\Delta)\Big(1+\frac2{\eta^3}\,\frac{\E[\tbD_+\wedge\Delta]}{\Delta}\Big)
   +\frac{\Delta^2}{2}\,T\,\Prob\big(\tbD>(1-\eta)\Delta\big).
@@ -6859,7 +6864,7 @@ $\xi<(\log T)^{-1/2}$ (Step~5, tiny gaps). Step~6: conclusion.
 \begin{equation*}
   \mathcal E(\Delta):=(1-\eta)^{-2}\big[\tbF\,\tbchi((1-\eta)\xi)+31\kM Ke^{-\cM}\big]
 \end{equation*}
-\emph{is the failure cost.} We apply Lemma~\ref{lem:2b-decomp} (valid since $T\ge T_0\ge K$) with $\eta=1/\llog T$, and bound its two terms by
+\emph{is the failure cost.} We apply Lemma~\ref{lem:2b-decomp} (valid since $T\ge T_0\ge\max\{3,K\}$) with $\eta=1/\llog T$, and bound its two terms by
 Lemma~\ref{lem:ma3-tail}. By item~(o) of that lemma,
 \begin{equation*}
   \tbD_+\wedge\Delta\ \le\ (\tbDp)_+\wedge\Delta+(\tbDb)_+\wedge\Delta,\qquad
@@ -7127,7 +7132,7 @@ On $\{Z<-z_0\}$, an event of probability $\Phib(z_0)$, $\hat\beta\le\beta_1$. He
 \end{equation*}
 and the first bound gives the second.
 
-\emph{Item (ii).} \emph{Setting.} $w>0$. \emph{Goal.} The three bounds on the normal cost, and their
+\emph{Item (ii).} \emph{Setting.} $T\ge3$ and $w>0$. \emph{Goal.} The three bounds on the normal cost, and their
 monotonicity.
 
 \emph{A sum of tails.} For every $n$, $\{\tbtau(w)>n\}$ implies that the index of $a$ at the count $n$ is not
@@ -7155,7 +7160,7 @@ We bound the last sum in three ways, one for each term of $\tbPsi$.
 If $\vth=0$, Lemma~\ref{lem:crossing}(iv) with $b:=\tbb$ bounds the sum by $(w^2/2)(2\ellT+1)/w^2=\ellT+\frac12$.
 
 \emph{The second term.} Item~(i), with $\beta_s:=\tbbn s$ (positive and non-increasing by (M1)), $\Delta:=w$ and
-$z_0:=\sqrt{2\llog T}$, bounds the sum by
+$z_0:=\sqrt{2\llog T}$ (positive, as $T\ge3$), bounds the sum by
 \begin{equation*}
   \frac12+\lamT\big(\max\{\tbk w,1\}\big)+\lamT(1)\,\Phib(\sqrt{2\llog T}),
 \end{equation*}
@@ -7421,7 +7426,7 @@ and $\E[(\tbDp)_+\wedge z]\le z\,\Prob(\tbDp>0)$.
   \{\tbDb>x\}\ =\ \Big\{\exists k\in(\tbnp,T]:\ S'_k<-\sqrt{2k\tblo(k)}-xk\Big\}.
 \end{equation*}
 Lemma~\ref{lem:blocks} (\emph{crossings of a concave boundary}) with the parameters of \mathree{} and $\ell:=\ellT>\cM$
-gives the first bound. Then
+(it applies, as $T\ge3$) gives the first bound. Then
 \begin{equation*}
   \E\big[(\tbDb)_+\wedge z\big]\ \le\ \int_0^\infty\min\Big\{1,\ \frac{62\kM Ke^{-\cM}}{Tx^2}\Big\}\,dx
   \ =\ 2\sqrt{\frac{62\kM Ke^{-\cM}}{T}} .

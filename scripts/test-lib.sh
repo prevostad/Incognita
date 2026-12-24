@@ -544,16 +544,75 @@ stmt P002 main '[INC-P002, Theorem (thm:main), item (a)]'
 printf 'paper = "P002-second"\nlabel = "thm:main (a)"\nstatus = "proved"\n' > catalogue/results/P002-main.toml
 m1=$(git rev-parse HEAD)
 printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-21 | m1 | P001 | back-translation | confirmed: the Lean says the statement | %s |\n| 2026-11-22 | m1 | P001 thm:main | back-translation | confirmed | %s |\n' "$m1" "$m1" > catalogue/garden.md
-ok "certify: level 3 after a re-check (documented format \"confirmed: ...\"); a repeated pass brings nothing new" '[[ "$(lv P001)" == "3 re-verified" ]] && C report | grep -q "| 1 (back-translation by m1) |"'
+ok "certify: one re-check (documented format \"confirmed: ...\") is not level 3; a repeated pass brings nothing new" '[[ "$(lv P001)" == "2 Lean-verified" ]] && C report | grep -F "[P001]" | grep -qF "still to check for level 3: coverage, numerical" && C report | grep -q "| 1 (back-translation by m1) |"'
 printf '| 2026-11-23 | m2 | P001 | back-translation | Confirmed: again | %s |\n' "$m1" >> catalogue/garden.md
 ok "certify: another model counts" 'C report | grep -q "| 2 (back-translation by m1, back-translation by m2) |"'
+# Level 3 (owner, 2026-12-23): back-translation, coverage and numerical, each confirmed on the whole
+# paper as it is now; a row on one label, or a check of an older paper.tex, is not enough.
+gkeep=$(cat catalogue/garden.md)
+printf '| 2026-11-23 | m2 | P001 | coverage | confirmed | %s |\n| 2026-11-23 | m2 | P001 fig:a | numerical | confirmed | %s |\n' "$m1" "$m1" >> catalogue/garden.md
+ok "certify: a numerical check of one figure is not the whole paper: level 2" '[ "$(lv P001)" = "2 Lean-verified" ] && C report | grep -F "[P001]" | grep -q "still to check for level 3: numerical |"'
+printf '| 2026-11-23 | m2 | P001 | numerical | not checked: too long | %s |\n' "$m1" >> catalogue/garden.md
+ok "certify: nor is a numerical check not done" '[ "$(lv P001)" = "2 Lean-verified" ]'
+printf '| 2026-11-23 | m2 | P001 | numerical | confirmed: 3 numbers, P(A | B) = 1/2 | %s |\n' "$m1" >> catalogue/garden.md
+ok "certify: level 3 with the three checks on the whole paper" '[ "$(lv P001)" = "3 re-verified" ]'
+cp papers/P001-first/paper.tex "$t/p1l3.tex"; printf 'A new sentence.\n' >> papers/P001-first/paper.tex
+ok "certify: a changed paper.tex asks for the three checks again" '[[ "$(lv P001)" == 2* ]] && C report | grep -F "[P001]" | grep -q "level 3: back-translation, coverage, numerical"'
+ok "certify: and the counter starts again from zero (owner, 2026-12-24)" 'C report | grep -F "[P001]" | grep -qF "| 2 Lean-verified | 0 |"'
+cp "$t/p1l3.tex" papers/P001-first/paper.tex
+gfull=$(cat catalogue/garden.md)
+printf '| 2026-11-24 | m2 | P001 | back-translation | failed: SC1 | %s |\n| 2026-11-24 | m2 | P001 | numerical | confirmed | %s |\n' "$m1" "$m1" >> catalogue/garden.md
+ok "certify: a numerical check never clears a failed back-translation" '[[ "$(lv P001)" == "0 disputed"* ]]'
+printf '%s\n| 2026-11-24 | m2 | P001 | numerical | failed: E1 | %s |\n' "$gfull" "$m1" > catalogue/garden.md
+ok "certify: a wrong number disputes the paper" '[[ "$(lv P001)" == "0 disputed"* ]]'
+printf '%s\n| 2026-11-24 | m2 | P001 | coverage | incomplete: SC1 | %s |\n' "$gfull" "$m1" > catalogue/garden.md
+ok "certify: a missing claim does not dispute it, but coverage is to redo" '[ "$(lv P001)" = "2 Lean-verified" ]'
+# Which rows are on the whole paper, and what clears a failure (independent review, 2026-12-23).
+g3() { printf '%s\n' "$gkeep" > catalogue/garden.md; printf "$1" >> catalogue/garden.md; lv P001; }
+row() { printf '| 2026-11-25 | m3 | %s | %s | %s | %s |\\n' "$1" "$2" "$3" "${4:-$m1}"; }
+cov=$(row P001 coverage confirmed)
+for it in '(thm:main)' '(partial: 3 of 46 statements)' '(3 frozen statements added since 2026-12-01)' '(v3 to v4)' '(since 0123456789ab)'; do
+  ok "certify: $it is not the whole paper" '[ "$(g3 "$cov$(row "P001 $it" numerical confirmed)")" = "2 Lean-verified" ]'
+done
+ok "certify: a check since the last pass over the whole paper is on the whole paper" '[ "$(g3 "$cov$(row P001 numerical "failed: E1")$(row "P001 (since ${m1:0:12})" numerical confirmed)")" = "3 re-verified" ]'
+ok "certify: since a commit without a pass over the whole paper, it is not" '[ "$(g3 "$cov$(row "P001 (since ${m1:0:12})" numerical confirmed)")" = "2 Lean-verified" ]'
+full="$cov$(row P001 numerical confirmed)"
+ok "certify: a failure is not cleared by another item" '[[ "$(g3 "$full$(row "P001 fig:a" numerical "failed: E1")$(row "P001 fig:b" numerical confirmed)")" == "0 disputed"* && "$(g3 "$full$(row "P001 thm:a" back-translation "failed: SC1")$(row "P001 thm:b" known-cases confirmed)")" == "0 disputed"* ]]'
+ok "certify: it is by the same item" '[ "$(g3 "$full$(row "P001 fig:a" numerical "failed: E1")$(row "P001 fig:a" numerical confirmed)")" = "3 re-verified" ]'
+# What was confirmed before a row `reset` (owner, 2026-12-24) counts neither for level 3 nor in the counter.
+rst='| 2026-11-25 | owner | all papers | reset | the checks changed | 0123456 |\n'; bt=$(row P001 back-translation confirmed)
+g3only() { sed -n '1,2p' <<< "$gkeep" > catalogue/garden.md; printf "$1" >> catalogue/garden.md; lv P001; }
+ok "certify: the three checks, without a reset" '[ "$(g3only "$bt$full")" = "3 re-verified" ] && C report | grep -F "[P001]" | grep -qF "| 3 re-verified | 3 ("'
+ok "certify: a reset puts the level and the counter back" '[ "$(g3only "$bt$full$rst")" = "2 Lean-verified" ] && C report | grep -F "[P001]" | grep -qF "| 2 Lean-verified | 0 |"'
+ok "certify: the same checks after it count" '[ "$(g3only "$bt$full$rst$bt$full")" = "3 re-verified" ] && C report | grep -F "[P001]" | grep -qF "| 3 re-verified | 3 ("'
+ok "certify: no check since a pass confirmed before the reset" '[ "$(g3only "$full$rst$bt$cov$(row "P001 (since ${m1:0:12})" numerical confirmed)")" = "2 Lean-verified" ]'
+ok "certify: a failure before the reset still disputes the paper, one already cleared does not come back" '[[ "$(g3only "$(row P001 numerical "failed: E1")$rst")" == "0 disputed"* && "$(g3only "$(row P001 numerical "failed: E1")$full$rst")" == 2* ]]'
+stmt P001 later '[INC-P001, Theorem `thm:main`, item (b)]'
+printf 'paper = "P001-first"\nlabel = "thm:main"\nstatement = "Incognita.Statements.P001.later"\nproof = "Incognita.P001.later"\nstatus = "proved"\n' > catalogue/results/P001-later.toml
+ok "certify: a new frozen statement asks for the statements and the coverage again, not for the numbers" '[ "$(g3 "$full")" = "2 Lean-verified" ] && C report | grep -F "[P001]" | grep -q "level 3: back-translation, coverage |"'
+rm -f Statements/P001/later.* catalogue/results/P001-later.toml
+git add -A; git commit -qm "after the check"
+printf 'x\n' > papers/P001-first/notes.txt; git add -A; git commit -qm "a fix"; m2=$(git rev-parse HEAD)
+g3 "$full$(row P001 numerical "failed: E1")" >/dev/null
+ok "certify: a failed numerical check after a fix is to redo" '[[ "$(C recheck-needed)" == "P001-first numerical "* ]]'
+g3 "$full$(row P001 numerical "failed: E1")$(row "P001 fig:a" numerical "not checked: too long" "$m2")" >/dev/null
+ok "certify: tried since on the same state, it is not asked again without end" '[ -z "$(C recheck-needed)" ]'
+git checkout -q -- catalogue/garden.md; g0=$(git rev-parse HEAD)
+gn() { row "$@" | sed 's/\\n$//' >> catalogue/garden.md; echo >> catalogue/garden.md; C check --base "$g0" 2>&1; git checkout -q -- catalogue/garden.md; }
+ok "certify: rows garden may add" '[[ "$(gn P001 coverage "incomplete: SC1")$(gn "P001 fig:a, tab:b" numerical "not checked: too long")$(gn P001 numerical "failed: 0.3, not 0.4 (E1)")" != *garden.md* ]]'
+gr() { printf "$rst" >> catalogue/garden.md; C check --base "$g0" 2>&1; }
+ok "certify: a reset is refused in a pull request that does not change the checks" '[[ "$(gr)" == *garden.md*"six columns"* ]]'; git checkout -q -- catalogue/garden.md
+mkdir -p scripts; echo '# changed' >> scripts/certify.py
+ok "certify: and accepted in one that changes scripts/certify.py" '[[ "$(gr)" != *garden.md* ]]'; git checkout -q -- .; git clean -qfd scripts
+ok "certify: rows it may not add" '[[ "$(gn "P001 (v3 to v4)" numerical confirmed)" == *"the item is"* && "$(gn "P001 v1" numerical confirmed)" == *"the item is"* && "$(gn P001 Numerical confirmed)" == *"six columns"* && "$(gn P001 numerical "failed: wrong")" == *"the outcome is"* && "$(gn P001 numerical confirmed x)" == *"commit of main"* ]]'
+printf '%s\n| 2026-11-23 | m2 | P001 | coverage | confirmed | %s |\n| 2026-11-23 | m2 | P001 | numerical | confirmed | %s |\n' "$gkeep" "$m1" "$m1" > catalogue/garden.md
 ok "certify: used by a verified paper" 'C report | grep -F "[P001]" | grep -q "used by 1 (P002)"'
 printf -- '- A. Owner, 2026-11-25, v1: read thm:main.\n' > papers/P001-first/human-audits.md
 ok "certify: audited by a human (of an older version)" 'C report | grep -F "[P001]" | grep -q "audited by a human: A. Owner, 2026-11-25, v1 (current: v2)"'
 C leanok >/dev/null
 ok "certify: the PDF gets the verified node" 'grep -qF "\\incognitaverified{thm:main}{Incognita.P001.main}" papers/P001-first/certification.tex'
 ok "certify: a part of a node (label \"thm:main (a)\" in the marker) is found from the docstring" 'grep -qF "\\incognitaverified{thm:main}{Incognita.P002.main}" papers/P002-second/certification.tex'
-ok "certify: the certification line in plain words, with the coverage, badges only when there are some" 'grep -qF "{Incognita library, P001 version 2. Accepted by the owner; Lean-verified (its frozen statement proved; frozen: 1 of 1 result); re-verified 2 times by gardening. Used by 1 Lean-verified paper (P002). Audited by a human: A. Owner, 2026-11-25, version 1 (now version 2).}" papers/P001-first/certification.tex && grep -qF "{Incognita library, P002 version 1. Refereed and accepted by two AI referees; Lean-verified (its frozen statement proved; frozen: 1 of 1 result).}" papers/P002-second/certification.tex'
+ok "certify: the certification line in plain words, with the coverage, badges only when there are some" 'grep -qF "{Incognita library, P001 version 2. Accepted by the owner; Lean-verified (its frozen statement proved; frozen: 1 of 1 result); re-verified 4 times by gardening. Used by 1 Lean-verified paper (P002). Audited by a human: A. Owner, 2026-11-25, version 1 (now version 2).}" papers/P001-first/certification.tex && grep -qF "{Incognita library, P002 version 1. Refereed and accepted by two AI referees; Lean-verified (its frozen statement proved; frozen: 1 of 1 result).}" papers/P002-second/certification.tex'
 # The site's Lean progress (owner, 2026-12-04) counts as proved the results of proved_results: they
 # must be exactly the results with a green box in the PDF. greens <dir> <prefix>: their number, or why not.
 greens() {
@@ -576,12 +635,12 @@ printf '%s\n' '\begin{proposition}\label{prop:extra} P. \end{proposition}' '\beg
 ok "certify: a result without a frozen statement keeps the paper at level 1, and is named" '[ "$(lv P001)" = "1 accepted (by the owner)" ] && C report | grep -F "[P001]" | grep -qF "frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used"'
 ok "certify: unfrozen names them, the used lemma too; a cited result is not required" '[ "$(C unfrozen)" = "P001-first prop:extra lem:used" ]'
 C leanok >/dev/null
-ok "certify: the PDF line says what is not frozen yet, and re-checks are not a level" 'grep -qF "being formalised in Lean (1 of 1 frozen statements proved; frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used); re-checked on its frozen part 2 times by gardening." papers/P001-first/certification.tex'
+ok "certify: the PDF line says what is not frozen yet, and re-checks are not a level" 'grep -qF "being formalised in Lean (1 of 1 frozen statements proved; frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used)." papers/P001-first/certification.tex'
 stmt P001 extra2 '[INC-P001, Proposition `prop:extra`]'
 printf 'paper = "P001-first"\nlabel = "prop:extra"\nstatement = "Incognita.Statements.P001.extra2"\nproof = "Incognita.P001.extra2"\nstatus = "proved"\n' > catalogue/results/P001-extra2.toml
 stmt P001 used2 '[INC-P001, Lemma `lem:used`]'
 printf 'paper = "P001-first"\nlabel = "lem:used"\nstatement = "Incognita.Statements.P001.used2"\nproof = "Incognita.P001.used2"\nstatus = "proved"\n' > catalogue/results/P001-used2.toml
-ok "certify: once it is frozen and proved, the paper is back at its level" '[ "$(lv P001)" = "3 re-verified" ] && [ -z "$(C unfrozen)" ]'
+ok "certify: once it is frozen and proved, the paper is Lean-verified, its re-checks to redo for level 3" '[ "$(lv P001)" = "2 Lean-verified" ] && [ -z "$(C unfrozen)" ]'
 cp "$t/p1keep.tex" papers/P001-first/paper.tex; rm -f Statements/P001/extra2.* Statements/P001/used2.* catalogue/results/P001-extra2.toml catalogue/results/P001-used2.toml
 C leanok >/dev/null
 # A node with two frozen statements, one proved: the grey mark, never the green box; a statement
@@ -593,13 +652,32 @@ printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.old\nResolved 
 C leanok >/dev/null
 ok "certify: a node with only some frozen statements proved gets the mark k of n, not the box" 'grep -qF "\\incognitapartial{thm:main}{1}{2}{Incognita.P001.main}" papers/P001-first/certification.tex && ! grep -qF "\\incognitaverified{thm:main}" papers/P001-first/certification.tex'
 ok "certify: k of n is not a proved result of the site either" '[ "$(greens P001-first P001)" = 0 ]'
-ok "certify: unattached and superseded statements are named in the line" 'grep -qF "being formalised in Lean (1 of 3 frozen statements proved; frozen: 1 of 1 result); re-checked on its frozen part 2 times by gardening. Frozen statement attached to no result of the paper: loose. Superseded after a correction: old (by main)." papers/P001-first/certification.tex'
+ok "certify: unattached and superseded statements are named in the line" 'grep -qF "being formalised in Lean (1 of 3 frozen statements proved; frozen: 1 of 1 result); re-checked on its frozen part 4 times by gardening. Frozen statement attached to no result of the paper: loose. Superseded after a correction: old (by main)." papers/P001-first/certification.tex'
 printf '%s\n' '\incognitaverified{thm:main}{x}' >> papers/P001-first/formalisation.tex
 ok "certify: a hand-made box in any .tex of a paper fails" '[[ "$(C check 2>&1)" == *"papers/P001-first/formalisation.tex: \\incognitaverified"* ]]'
 printf '%s\n' '\makeatletter\incognita@leanoktrue\makeatother' > papers/P001-first/formalisation.tex
 ok "certify: so does a macro incognita@ (only \\ifincognita@blueprint is read)" '! C check >/dev/null 2>&1'
 printf '%s\n' '\makeatletter\ifincognita@blueprint x\fi\makeatother' > papers/P001-first/formalisation.tex
 ok "certify: \\ifincognita@blueprint may be read" 'C check >/dev/null'
+rm -f Statements/P001/extra.* Statements/P001/loose.* Statements/P001/old.*
+# A claim without a frozen statement (owner, 2026-12-23): on main that day P001 and P007 had results with
+# an item in no frozen statement, admitted in blueprint.md only, and were shown Lean-verified. Its
+# entry SC<n> keeps the paper at level 1 and its node without the green box, until it is resolved.
+printf '## SC1 (d)\n- Node: thm:main\n- Problem: item (ii) is in no frozen statement.\n' > papers/P001-first/statement-corrections.md
+C leanok >/dev/null
+ok "certify: a claim waiting for a frozen statement keeps the paper at level 1, and is named" '[ "$(lv P001)" = "1 accepted (by the owner)" ] && C report | grep -F "[P001]" | grep -qF "waiting for a frozen statement: SC1 (thm:main)"'
+ok "certify: its node gets the grey mark, not the green box, and is not a proved result of the site" 'grep -qF "\\incognitapartial{thm:main}{1}{2}{Incognita.P001.main}" papers/P001-first/certification.tex && ! grep -qF "\\incognitaverified{thm:main}" papers/P001-first/certification.tex && [ "$(greens P001-first P001)" = 0 ]'
+ok "certify: the PDF line says it too" 'grep -qF "frozen: 1 of 1 result; waiting for a frozen statement: SC1 (thm:main)); re-checked" papers/P001-first/certification.tex'
+printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.main\n- Problem: too weak.\n' > papers/P001-first/statement-corrections.md
+C leanok >/dev/null
+ok "certify: so does an acknowledged mistranslation, whose old statement no longer counts as proved" '[ "$(lv P001)" = "1 accepted (by the owner)" ] && ! grep -qE "incognita(verified|partial)\{thm:main\}" papers/P001-first/certification.tex'
+printf '## E1 (d)\n- Node: thm:main\nRevised in the version of 2026-11-22: x.\n' > papers/P001-first/errata.md
+rm -f papers/P001-first/statement-corrections.md
+ok "certify: and an erratum revised but not resolved" '[ "$(lv P001)" = "1 accepted (by the owner)" ]'
+rm -f papers/P001-first/errata.md
+printf '## SC1 (d)\n- Node: thm:main\n- Problem: item (ii) is in no frozen statement.\nResolved by Incognita.Statements.P001.main (statements pull request).\n' > papers/P001-first/statement-corrections.md
+C leanok >/dev/null
+ok "certify: once resolved and proved, the paper is back at its level with its green box" '[ "$(lv P001)" = "3 re-verified" ] && grep -qF "\\incognitaverified{thm:main}" papers/P001-first/certification.tex'
 rm -f papers/P001-first/formalisation.tex papers/P001-first/statement-corrections.md Statements/P001/extra.* Statements/P001/loose.* Statements/P001/old.*
 C leanok >/dev/null
 C leanok --base "$base" >/dev/null
@@ -651,6 +729,12 @@ ok "certify: the entry" 'grep -q "^## C1 (2026-11-26, from P002v1 oq:rate)" road
 ok "certify: the items of \\extends go to their own line, not into the statement" 'grep -qx -- "- Statement: Is the rate optimal on every grid?" roadmaps/BB/directions.md && grep -qx -- "- Extends: D1" roadmaps/BB/directions.md'
 ok "certify: candidates are added once" '[ "$(C add-candidates --paper P002-second --report "$t/scope.md" --pr 7 --head abcdef0123456789)" = 0 ] && C check >/dev/null'
 ok "certify: a candidate is an item" 'C items BB --free | grep -qx "C1 open"'
+# A question that extends no item of the roadmap may be a candidate (owner, 2026-12-24).
+cp roadmaps/BB/directions.md "$t/directions.keep"
+printf '| Question | Interest | Novelty | Fit | Candidate | Reason |\n|---|---|---|---|---|---|\n| oq:other | high | open | yes: imposed grids, no item covers it | yes | |\n' > "$t/scope2.md"
+ok "certify: a question without \\extends becomes a candidate" '[ "$(C add-candidates --paper P002-second --report "$t/scope2.md" --pr 8 --head abcdef0123456789 --date 2026-11-27)" = 1 ] && C check >/dev/null && C items BB --free | grep -qx "C2 open"'
+ok "certify: its entry has no line Extends, and keeps the reason of the fit" '! sed -n "/^## C2 /,\$p" roadmaps/BB/directions.md | grep -q "^- Extends:" && grep -q "fit yes: imposed grids, no item covers it (referee-scope, pull request #8" roadmaps/BB/directions.md'
+cp "$t/directions.keep" roadmaps/BB/directions.md
 ok "certify: a question that is not a candidate is not added" '! grep -q "oq:other" roadmaps/BB/directions.md'
 git add -A; git commit -qm "directions"; base=$(git rev-parse HEAD)
 printf 'Dropped (2026-11-27, garden, m): answered by P001.\n' >> roadmaps/BB/directions.md
@@ -662,8 +746,8 @@ git checkout -q -- .
 printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-21 | m1 | P001 | back-translation | confirmed | x |\n' > catalogue/garden.md
 printf '# Errata of P001\n\n## E1 (2026-11-20, prove, m)\n- Node: thm:main\n- Problem: false.\n' > papers/P001-first/errata.md
 git add -A; git commit -qm "log and errata"; base=$(git rev-parse HEAD)
-printf '| 2026-11-22 | m2 | P001 | known-cases | confirmed | y |\n' >> catalogue/garden.md
-printf 'Revised in the version of 2026-11-22: fixed.\n\n## E2 (2026-11-23, garden, m)\n- Node: lem:a\n' >> papers/P001-first/errata.md
+printf '| 2026-11-22 | m2 | P001 | known-cases | confirmed | %s |\n' "$base" >> catalogue/garden.md
+printf 'Revised in the version of 2026-11-22: fixed.\n\n## E2 (2026-11-23, garden, m)\n- Node: thm:main\n' >> papers/P001-first/errata.md
 ok "certify: rows appended to garden.md, a line under an erratum, a new erratum" 'C check --base "$base" >/dev/null'
 git checkout -q -- .
 sed -i 's/| confirmed | x |/| failed | x |/' catalogue/garden.md
@@ -675,6 +759,14 @@ git checkout -q -- .
 printf -- '- Note: something else.\n' >> papers/P001-first/errata.md
 ok "certify: under an erratum, only Revised in / Resolved by lines" '[[ "$(C check --base "$base" 2>&1)" == *"only a line \"Revised in"* ]]'
 git checkout -q -- .
+# New entries that the certification or the loop would not read as meant.
+sc=papers/P001-first/statement-corrections.md
+bad() { printf '# SC\n\n%b' "$1" > $sc; C check --base "$base" 2>&1; rm -f $sc; }
+ok "certify: a new SC on a result of the paper" '[[ "$(bad "## SC1 (2026-12-23, garden, m)\n- Node: thm:main\n- Problem: x.\n")" != *statement-corrections* ]]'
+ok "certify: a heading that is not an entry" '[[ "$(bad "## SC 1 (2026-12-23)\n- Node: thm:main\n")" == *"is not an entry"* && "$(bad "## SC1b (2026-12-23)\n- Node: thm:main\n")" == *"is not an entry"* && "$(bad "## E1 (2026-12-23)\n- Node: thm:main\n")" == *"is not an entry"* ]]'
+ok "certify: a new entry without a label of the paper" '[[ "$(bad "## SC1 (2026-12-23)\n- Problem: x.\n")" == *"needs a line"* && "$(bad "## SC1 (2026-12-23)\n- Node: thm:nowhere\n")" == *"no label thm:nowhere"* ]]'
+ok "certify: two entries with the same number" '[[ "$(bad "## SC1 (2026-12-23)\n- Node: thm:main\n\n## SC1 (2026-12-24)\n- Node: thm:main\n")" == *"SC1 is used twice"* ]]'
+ok "certify: an entry resolved by nothing" '[[ "$(bad "## SC1 (2026-12-23)\n- Node: thm:main\nResolved by Incognita.Statements.P001.nowhere.\n")" == *"names no frozen statement"* ]]'
 printf '# Errata of P001\n' > papers/P001-first/errata.md
 ok "certify: an erratum is never deleted" '[[ "$(C check --base "$base" 2>&1)" == *"entries were removed"* ]]'
 git checkout -q -- .
@@ -1057,6 +1149,40 @@ ok "review_verdict: nothing after an error, another subtype or a cut session (a 
   '[ -z "$(review_verdict true success "" < "$t/report.md")" ] && [ -z "$(review_verdict false error_max_turns "" < "$t/report.md")" ] && [ -z "$(review_verdict false success quota < "$t/report.md")" ] && [ -z "$(review_verdict false success cap < "$t/report.md")" ]'
 ok "review_verdict: nothing without a first-line verdict (a report written as you go)" \
   '[ -z "$(printf "## Node 1\nchecked\nVerdict: approve\n" | review_verdict false success "")" ] && [ -z "$(review_verdict false success "" < /dev/null)" ]'
+
+# ---- the research phase of a new paper (AGENTS.md §3; owner, 2026-12-19): draft-judge and draft_state
+ok "report_verdict: a score n/10 (draft-judge)" '[ "$(printf "Verdict: 6/10\n\n| x |\n" | report_verdict)" = 6/10 ] && [ "$(printf "Verdict: 10/10\n" | report_verdict)" = 10/10 ]'
+ok "every label description fits GitHub's 100 characters (scripts/lib.sh, scripts/pr_labels.py)" \
+  '! { sed -n -E "s/^ *ensure_label [a-z-]+ [0-9A-F]{6} \"(.*)\"$/\1/p" "$here/lib.sh"; sed -n -E "s/^ *\"[a-z:-]+\": \(\"[0-9A-F]{6}\", \"(.*)\"\),?$/\1/p" "$here/pr_labels.py"; } | awk "length > 100 { bad = 1 } END { exit !bad }"'
+ok "report_verdict: not a score out of 100, words followed by punctuation" '[ -z "$(printf "Verdict: 7/100\n" | report_verdict)" ] && [ "$(printf "Verdict: 7/10.\n" | report_verdict)" = 7/10 ] && [ "$(printf "Verdict: \`accept\` (see below)\r\n" | report_verdict)" = accept ]'
+ok "draft-judge: read-only (a review's time, short near the cap), on the authors' side" \
+  'is_role draft-judge && is_review_role draft-judge && short_role draft-judge && [ "$(role_side draft-judge)" = author ] && [ "$(role_side referee-scope)" = reviewer ] && [ "$(role_side write-paper)" = author ]'
+H1=1111111111111111111111111111111111111111 H2=2222222222222222222222222222222222222222
+jc() {  # kind sha created body...: one trusted comment (the fields trusted_of gives)
+  jq -n --arg k "$1" --arg s "$2" --arg c "$3" --arg b "$4" '{kind: $k, sha: $s, created_at: $c, url: "u", body: $b}'
+}
+cs() { jq -s . ; }
+none=$(printf '' | cs)
+j5=$( { jc draft-judge "$H1" 2026-12-20T01:00:00Z "$(printf 'Verdict: 5/10\n\nx')"; } | cs)
+j7=$( { jc draft-judge "$H1" 2026-12-20T01:00:00Z "$(printf 'Verdict: 7/10\n\nx')"; } | cs)
+jround=$( { jc draft-judge "$H2" 2026-12-20T01:00:00Z "$(printf 'Verdict: 3/10\n\nx')"; jc revise-fix "$H1" 2026-12-20T02:00:00Z "$(printf 'Research round: pushed `1111`. New result: `thm:b`.\n\nsummary')"; } | cs)
+jnores=$( { jc draft-judge "$H2" 2026-12-20T01:00:00Z "$(printf 'Verdict: 3/10\n\nx')"; jc revise-fix "$H1" 2026-12-20T02:00:00Z "$(printf 'Research round: pushed `1111`.\n\nProgress: `thm:b` (claimed in the summary only)')"; } | cs)
+jrebase=$( { jc draft-judge "$H2" 2026-12-20T01:00:00Z "$(printf 'Verdict: 3/10\n\nx')"; jc rebase "$H1" 2026-12-20T02:00:00Z "Rebased"; } | cs)
+jpart=$( { jc draft-judge-partial "$H1" 2026-12-20T01:00:00Z "$(printf 'Partial report: ...\n\nx')"; } | cs)
+j4=$( { jc draft-judge "$H2" 2026-12-20T01:00:00Z "Verdict: 3/10"; jc draft-judge "$H2" 2026-12-20T02:00:00Z "Verdict: 4/10"
+        jc draft-judge "$H2" 2026-12-20T03:00:00Z "Verdict: 4/10"; jc draft-judge "$H1" 2026-12-20T04:00:00Z "Verdict: 5/10"; } | cs)
+ok "draft_state: never judged, or a new result since the judgement: judge (a partial report is not a judgement)" \
+  '[ "$(draft_state "$none" 0)" = judge ] && [ "$(draft_state "$jround" 0)" = judge ] && [ "$(draft_state "$jpart" 0)" = judge ]'
+ok "draft_state: a mechanical rebase since the judgement: not judged again" '[ "$(draft_state "$jrebase" 0)" = "continue 3 1" ]'
+ok "draft_state: judged below the threshold: a research round" '[ "$(draft_state "$j5" 0)" = "continue 5 1" ]'
+ok "draft_state: judged 7/10: submitted" '[[ "$(draft_state "$j7" 0)" == "submit draft-judge rated its interest 7/10" ]]'
+ok "draft_state: INCOGNITA_DRAFT_INTEREST is the threshold" '[[ "$(INCOGNITA_DRAFT_INTEREST=5 draft_state "$j5" 0)" == submit* ]]'
+ok "draft_state: the fourth judgement: submitted as it stands" '[[ "$(draft_state "$j4" 0)" == "submit 4 judgements (last: 5/10)" ]]'
+ok "draft_state: a round pushed without a new result (the script's first line, not the summary): not judged again" '[ "$(draft_state "$jnores" 0)" = "continue 3 1" ]'
+ok "draft_state: a research round without a new result after a judgement: submitted" '[[ "$(draft_state "$jnores" 1)" == "submit a research round"* ]]'
+ok "draft_state: a new result not judged yet (a cut round), then a round without one: judged first" '[ "$(draft_state "$jround" 1)" = judge ]'
+ok "draft_state: rounds without progress before any judgement do not submit" '[ "$(draft_state "$none" 2)" = judge ]'
+ok "draft_state: comments that cannot be read: no answer (not \"never judged\")" '! draft_state "" 0 >/dev/null 2>&1'
 # Deterministic verdict enforcement from the referee defect table (including round-1 style accumulation).
 enf_v() { local out; out=$(enforce_referee_verdict "$1" "$2" "$3"); printf '%s' "${out%%$'\t'*}"; }
 ok "enforce_referee_verdict: fatal raises accept/major to reject; gap/unclear raises accept to major" \

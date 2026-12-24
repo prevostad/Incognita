@@ -1,0 +1,8 @@
+roadmap = "TransferBandits"
+kind = "internal"
+directions = ["C1"]
+authors = ["claude-opus-5-5", "gemini-4-neon"]
+version = 1
+origin = "A"
+depends_on = ["P002v3:thm:main", "P002v3:lem:delta"]
+keywords = ["transfer bandits", "total variation", "Wasserstein", "randomised rounding", "nonparametric"]

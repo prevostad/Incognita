@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.roundLaw"
+module = "Incognita.TransferBandits.UnitRounding"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:rounding"
+meaning = "The rounded law P rho_M: the law of r_M(X, W) for X ~ P independent of W uniform on [0,1]."
+conventions = "Image of P x Lebesgue restricted to [0,1] by r_M (roundPoint is measurable: measurable_roundPoint)."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:rounding]"
+
+[checks]
+witness = ["Incognita.TransferBandits.isProbabilityMeasure_roundLaw"]
+known_cases = ["Incognita.TransferBandits.roundLaw_compl_unitGrid"]
+exclusion = []
+non_vacuity = ["Incognita.P013.hat_functions_satisfiable", "Incognita.P013.rounding_satisfiable", "Incognita.P013.unrounding_satisfiable", "Incognita.P013.programme_order_satisfiable", "Incognita.P013.programme_limit_satisfiable", "Incognita.P013.grid_constant_limit_satisfiable", "Incognita.P013.grid_strict_loss_satisfiable", "Incognita.P013.grid_rate_satisfiable"]

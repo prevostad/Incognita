@@ -5,7 +5,7 @@
 | Work | B. Van Parys, N. Golrezaei, *Optimal Learning for Structured Bandits*, arXiv:2007.07302 (2020); published in Management Science 70(6), 3951–3998, 2024 (from Crossref, not checked against the publisher page: INFORMS returned 403) |
 | Identifiers | DOI 10.1287/mnsc.2020.02108 (Management Science, from Crossref); arXiv 2007.07302 (v1 14 Jul 2020, v2 29 Sep 2021, v3 10 Jul 2023, from the arXiv abs page); also SSRN, DOI 10.2139/ssrn.3651397 (Crossref, not opened) |
 | Read | The PDF of arXiv:2007.07302v3 (watermark "arXiv:2007.07302v3 [cs.LG] 10 Jul 2023"; running head "Article submitted to *Management Science*"), page images: abstract and §1 (pp. 1–4); §3 Setup, (1), (2), footnote 4, Definition 1 (pp. 6–8); §3.1 Example 1 (pp. 8–9), Example 2 skimmed (pp. 9–10); §4 in full: (4), (5), footnote 6, Proposition 1 with (6)–(7) and the two paragraphs after it, Theorem 1 (informal) (pp. 10–13); §4.1 in full: (8), non-deceitful and deceitful arms, the example (9), Proposition 2 with (10) and the paragraph after it, Example 3 items 1–3 with (11) (pp. 13–16); §5 opening, §5.1 with Assumption 1, Proposition 3 and the example $C(P_\lambda)$ (pp. 16–21); §5.2 (13)–(15), Lemma 1, Theorem 2 (pp. 21–23); Theorem 3 and Remark 1 (pp. 28–29); §8 Concluding remarks and the references (pp. 36–38); Appendix B, Lemma 2 and its proof (p. 40); Appendix H.1, proof of Proposition 2 (pp. 73–74). The arXiv HTML of v3 was consulted only through summaries (not used for any quotation below). Not read: §6–§7 except as listed, the rest of Appendices C–J, Appendix D (proof of Theorem 3), the published Management Science version (its numbering and wording are not checked against v3) |
-| By, date | Claude Opus 5.5 (interactive session, P007-stochastic-setting revision), 2026-11-17 |
+| By, date | Claude Opus 5.5 (interactive session, P007-stochastic-setting revision), 2026-11-17; Claude Opus 5.5 (revise, P012), 2026-12-21: v3 PDF page images of pp. 17–20 (§5.1 to Proposition 3 and the example after it, Figures 1–2, footnotes 7–8) and pp. 25–28 (§6: (18), Algorithm 2 with (19), Algorithm 3 with (20), Propositions 4–5, Theorem 3); text layers of v1 and v2 to locate the same passages |
 
 ## Results
 
@@ -167,6 +167,83 @@ convexity of $\mathcal P$ when the $\mathcal P_x$ are nonempty.
   convexity; continuity of $I(P,P')$ in $P'$ on $\{P\ll P'\}$; lower semicontinuity (closed bounded
   sublevel sets).
 
+### Continuous selection among $\epsilon$-suboptimal rates (§5.1 and §6, v3), read 2026-12-21
+
+Read by Claude Opus 5.5 (revise, P012), 2026-12-21: page images of pp. 17–20 and 25–28 of the v3
+PDF; text layer of v1 and v2 (only to locate the same passages and their numbers; no quotation
+below is from v1 or v2).
+
+- **Why a selection is needed (§5.1, pp. 17–18, summary with short quotations).** The policy tracks
+  $\eta_\epsilon(P_t)\log t$, where $\eta_\epsilon(P_t)$ is "an $0<\epsilon$-suboptimal solution" of
+  (12) (the lower-bound problem (6) at $P_t$); this needs $C(Q)$ continuous and "the
+  $\epsilon$-suboptimal exploration rates $\eta_\epsilon(Q)$ should admit a continuous selection at
+  $P$". Example 4 (Continued), item 3 (p. 18): for Lipschitz Bernoulli bandits the minimisers
+  $\eta^\star(Q)$ of the parametric linear programs (11) are, citing "Bank et al. 1982, Section
+  4.3", "upper semi-continuous but not necessarily lower semi-continuous mappings"; Figure 2(a)
+  (p. 19) shows that no continuous selection of $\eta^\star$ exists where the optimal rate is not
+  unique, and that the set of $\epsilon$-suboptimal solutions admits one. "The non-uniqueness of
+  $\epsilon$-suboptimal solutions, although at first glance perhaps perceived as an undesirable
+  complication, is in fact a blessing in disguise." (p. 18).
+- **Assumption 1, verbatim** (p. 19). "The reward distribution $P$ 1. has a unique optimal arm,
+  2. satisfies $\mathrm{Rew}_{\max}(x,P)\ne\mathrm{Rew}^\star(P)$ for any $x\in X$, and 3. is in the
+  interior of $\mathcal P$. Here, $\mathrm{Rew}_{\max}(x,P)$ is defined in Equation (8) and
+  $\mathrm{Rew}^\star(P)=\sum_{r\in\mathfrak R}rP(r,x^\star(P))$. Let $\mathcal P'\subseteq\mathcal P$
+  denote the set of all such distributions."
+- **Proposition 3 (Continuity of Regret Lower Bound), verbatim** (p. 20). "Consider the regret
+  lower bound problem (6) characterizing the regret lower bound function. Recall that
+  $\mathcal P'\subseteq\mathcal P$ is the set of all distributions that satisfy Assumption 1. Then,
+  1. the regret lower bound function $C(Q)$ is continuous on $\mathcal P'$, and 2. there exists an
+  $0<\epsilon$-suboptimal rate selection $\eta^c_\epsilon(Q)$ which is continuous on $\mathcal P'$."
+  (Proof in Appendix H, not read.) Proposition 3 is an existence statement: it does not name the
+  selection.
+- **The strictly convex selections (§6 "Dual Structure Algorithm (DUSA)", pp. 25–27).** The
+  selections are made with the dual function $\mathrm{Dual}$ of §5.2 (Lemma 1, Theorem 2) in the
+  constraints, not on (6) itself; the text refers them to "the dual counterpart of the lower bound
+  problem (16)" (p. 26). Problem (16), the dual test $\overline{\mathrm{Dual}}$ (17) and Algorithm 1
+  (pp. 23–24) were not read in this session.
+  - Shallow update, **Algorithm 2, verbatim** (p. 26): "**Algorithm 2** Shallow Update
+    $\mathsf{SU}(Q,\eta';\mu,\epsilon)$. **Input.** Reward distribution $Q$, reference exploration
+    target rate $\eta'$, dual variable $\mu=(\alpha,\beta,\lambda)$, and accuracy parameter
+    $\epsilon>0$. Compute
+    $$\eta_\epsilon(Q):=\arg\min_{\eta\ge0}\sum_{x\in X}(\eta(x)-\eta'(x))^2\quad\text{s.t. }1\le\overline{\mathrm{Dual}}(\eta,x,Q;\mu(x))\ \ \forall x\in\tilde X_d(Q),\quad\sum_{x\in\tilde X(Q)}\eta(x)\Delta(x,Q)\le\overline C(Q;\mu)+2\epsilon.\qquad(19)$$
+    If no feasible solution exists, we simply set $\eta_\epsilon(Q):=+\infty$. **Return.** $\eta_\epsilon(Q)$."
+    The text before it (p. 25): "as $2\epsilon$-suboptimal solutions are not unique, a particular
+    selection must be made. [...] As the optimization characterization (19) is strictly convex,
+    its minimizer when feasible must be unique." ($\overline C(P_t;\mu_t)$ is the infimum (18).)
+  - Deep update, **Algorithm 3, verbatim** (p. 27): "**Algorithm 3** Deep Update $\mathrm{DU}(Q;\epsilon)$.
+    **Input.** Reward distribution $Q$ and accuracy parameter $\epsilon>0$. Let
+    $\eta'_\epsilon(Q),\mu_\epsilon(Q))$ be
+    $$\arg\min_{\eta,\mu}\ \sum_{x\in X}\eta(x)^2+\sum_{x\in X}\|\mu(x)\|_2^2$$
+    $$\text{s.t. }\eta(x)\in\mathbb R_+,\ \mu(x)=(\alpha(x),\beta(x),\lambda(x))\in\mathcal K^\star\times\mathbb R_+\times\mathbb R\ \ \forall x\in X,$$
+    $$1\le\mathrm{Dual}(\eta,x,Q;\mu(x))\ \ \forall x\in\tilde X_d(Q),$$
+    $$\textstyle\sum_{x\in\tilde X(Q)}\eta(x)\Delta(x,Q)\le C(Q)+\epsilon,$$
+    $$\eta(x)\ge\epsilon/(2\textstyle\sum_{x\in\tilde X(Q)}\Delta(x,Q))\ \ \forall x\in\tilde X(Q),$$
+    $$\eta(x)\ge\lambda(r,x)(x')+\beta(x')+\alpha(x')r\mathbb 1(x=x')+\tfrac{\epsilon}{(2\sum_{x\in\tilde X(Q)}\Delta(x,Q))}\ \ \forall x'\in\tilde X_d(Q),x\in\tilde X(Q).\qquad(20)$$
+    **Return.** $(\eta'_\epsilon(Q),\mu_\epsilon(Q))$." (The opening parenthesis before
+    $\eta'_\epsilon$ is missing, and the last constraint is printed so, in the source.)
+    The text before it (p. 26): "Our deep update algorithm selects a certain minimal norm
+    solution over a slightly restricted feasible set. As the optimization formulation (20) in the
+    deep update algorithm is strictly convex, its minimizer is always unique." The third constraint
+    makes every feasible point "an $\epsilon$-suboptimal solution to problem (16)"; the fourth
+    keeps $\eta$ away from zero "and helps us establish continuity of the optimal solution".
+- **Proposition 4 (Continuous Selection Rule for the Deep Update Algorithm), verbatim** (p. 27).
+  "Our deep update selection rule $(\eta'_\epsilon(Q),\mu_\epsilon(Q))$, presented in Equation (20),
+  exists and is continuous on $\mathcal P'$, where $\mathcal P'$ consists of all the distributions
+  in $\mathcal P$ that satisfy Assumption 1." (Proof in Appendix H.3, not read.) The sentence
+  before it: "it is critical to have a continuous selection rule as the $\epsilon$-suboptimal
+  solutions are not unique."
+- **Proposition 5 (Stability of the Shallow Update Selection Rule), verbatim** (p. 28). "For any
+  $P\in\mathcal P'$, we have
+  $$\lim_{\kappa\to0}\ \max_{Q_1,Q_2}\|\mathsf{SU}(Q_1,\eta'_\epsilon(Q_2);\mu_\epsilon(Q_2),\epsilon)-\eta'_\epsilon(P)\|_2=0\quad\text{s.t. }\|Q_1-P\|_\infty\le\kappa,\ \|Q_2-P\|_\infty\le\kappa."$$
+  (Proof in Appendix H.4, not read.)
+- **Numbering across arXiv versions** (located in the text layers of v1 and v2, not read as page
+  images): v2 (29 Sep 2021) has the same numbers as v3: §6 Dual Structure Algorithm (DUSA),
+  Algorithm 2 with (19), Algorithm 3 with (20), Propositions 4–5, Theorem 3 with (21). v1
+  (14 Jul 2020) has the shallow update as (18), the deep update as (19), Propositions 4 and 5 with
+  the same names, and the regret bound as (20), also in §6; §5.1 and Proposition 3 have the same
+  numbers in v1, v2, v3. So "§4, (19)–(20), Prop. 4" matches the equation and proposition numbers
+  of v2/v3, but in no version is this material in §4 (§4 is "Regret Lower Bound" in v2 and v3).
+
 ## Techniques
 
 - Proof of Proposition 2 (Appendix H.1, pp. 73–74). First part: $\mathrm{Dist}$ is finite iff
@@ -185,6 +262,11 @@ convexity of $\mathcal P$ when the $\mathcal P_x$ are nonempty.
   $\mathrm{cone}(\mathcal P)$ (§5.2, Appendix C), the basis of the algorithm DUSA.
 
 ## Where Incognita uses it
+
+`papers/P012-finite-classes-linear-factor/` (revision of 2026-12-21): the unique, continuous
+selection among $\epsilon$-optimal allocations by a strictly convex objective, [VPG24, §6,
+Algorithms 2–3, (19)–(20), Proposition 4] (arXiv v3 numbering), motivated in §5.1 (Proposition 3,
+upper semicontinuity of the LP minimisers, Figure 2(a)).
 
 Not cited yet (2026-11-17). Intended for `papers/P007-stochastic-setting/` (the setting paper of
 StochasticBandits) as the nearest published statement of `thm:main`, at a referee's request:

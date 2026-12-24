@@ -1,0 +1,6 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P007.bernoulli_exists_suboptimal
+sha256 86d302ddd389d1c328d0280824967e33bac5c9b73a1c4b6937f01aba5a9a96a1
+constant def Incognita.StochasticBandits.productClass
+constant theorem Incognita.Statements.P007.bernoulli_exists_suboptimal

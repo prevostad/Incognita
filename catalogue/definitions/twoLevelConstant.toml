@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.twoLevelConstant"
+module = "Incognita.BatchedBandits.StructuredClass"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:twolevel"
+meaning = "The two-level constant C_x(θ): inf of sum_b η_b Δ_b(θ) over η ∈ [0, ∞)^α with sum_b η_b KL(θ_b, λ_b) ≥ x for every confusing λ and ≥ x² for every λ⁰ ∈ ∂Λ(θ)."
+conventions = "Finite weights; valued in ℝ≥0∞; x real (x ≥ 1 in the statements), compared through ENNReal.ofReal."
+source = "[INC-P012, Definition def:twolevel]"
+
+[checks]
+witness = ["Incognita.P012.twoLevelConstant_eq_zero_of_eq_empty"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.order_batchEndConstant_satisfiable"]

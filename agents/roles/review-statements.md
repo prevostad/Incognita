@@ -58,7 +58,10 @@ of Tau Ceti's rubrics that matter here (correctness of the definitions, reuse, s
    **Coverage** (owner, 2026-12-01): every result of the paper gets frozen statements (each theorem,
    proposition, corollary and lemma, used by other results or not, all their items; cited results
    excepted). A result left out is a `request_changes`, unless the summary names it in `Not done`
-   for the next statements pull request (split work, item 6).
+   for the next statements pull request (split work, item 6). For each result frozen here, read the
+   paper's statement claim by claim, items and sentences outside them ("Hence…", "moreover…"): a
+   claim in no frozen statement, or only in a weaker form, is a `request_changes` unless it has its
+   entry `SC<n>` (AGENTS.md §6.6 (a), owner 2026-12-23); `Not done` is not enough for it.
 6. **Split work** (AGENTS.md §6.1, small pull requests): a pull request may carry only the
    definitions with their checks and `catalogue/definitions/` entries, the frozen statements
    following in the next one (its summary says so in `Not done`). Then judge the definitions; do
@@ -76,7 +79,8 @@ of Tau Ceti's rubrics that matter here (correctness of the definitions, reuse, s
    the paper or not.
 8. **`## Paper issues`** (AGENTS.md §6.6): the section is present (`None.` or typed rows), and every
    correction, erratum, added hypothesis or degenerate case you saw in the pull request appears in it,
-   with `paper` or `formalisation` right. Add the issues your own checks found (back-translation,
+   with `paper` or `formalisation` right (not an `SC<n>` for a claim without a frozen statement: it is
+   no mistake, AGENTS.md §6.6 (a)). Add the issues your own checks found (back-translation,
    degenerate cases) to your report's defects. A missing or incomplete section is `request_changes`.
    Every row with Where `paper`, other than an `ambiguity`, has its entry `E<k>` in `errata.md` in
    this pull request: otherwise `request_changes`, asking for the erratum (AGENTS.md §6.6, owner

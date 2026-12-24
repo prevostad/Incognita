@@ -1,0 +1,10 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P012.exists_isCovering
+sha256 90f9aad991e1e9b47e1797d57fd6762e6f34fe0c8f4e68ea25f6d58f6294a5a4
+constant def Incognita.BatchedBandits.IsCovering
+constant def Incognita.BatchedBandits.IsStructuredClass
+constant def Incognita.BatchedBandits.chernoffCoeff
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant theorem Incognita.Statements.P012.exists_isCovering

@@ -100,7 +100,9 @@ scope is **gap** (to be undone). New citations are checked as below.
   the paper serves them, as the roadmap correspondence of `DOSSIER.md` says (for an owner's result,
   its verbatim statement against `thm:main`; what the items ask that the paper does not give). A
   missing or wrong correspondence: **gap**. A paper that reframes its direction: an `Ask-owner:`
-  line, and judge the paper as if the reframing were accepted. Out of scope: **fatal**.
+  line, and judge the paper as if the reframing were accepted. Out of scope: **fatal**; an open
+  candidate direction `C<n>` belongs to the roadmap: judge whether the paper answers it, not whether
+  the question fits.
 - Each acceptance criterion of the roadmap, one by one: met or not, and why. A criterion of fit or
   interest not met: **fatal**; a criterion of form not met (for example no joint-satisfiability
   example): **gap**. A criterion that names a former section of a paper ("Closest known", "Sanity
@@ -172,17 +174,21 @@ when the paper is accepted (the loop copies them, with your ratings, from your *
 Rate each question:
 
 - **Interest**: `high`, `medium` or `low`, against the roadmap's "What would be an important
-  result";
+  result" (the level it expects, not a list of the only subjects);
 - **Novelty**: `open` (your searches, at least two queries per question, found no answer: record
   them), or `known: [KEY, part]`, or `follows from <KNOWN entry, paper, label>`;
-- **Fit**: the roadmap item it extends (`D3`, `F2`, `C4`; compare with its `\extends{…}`), or
-  `out of scope`;
+- **Fit**: `yes` if the question belongs to the subject of the roadmap (its title and motivation)
+  and not to what its section "Out of scope" excludes, `no` otherwise: your own judgement, with the
+  reason in a few words and the items it extends, if any (compare with its `\extends{…}`). Never a
+  reason to answer `no`: that no item covers the question (owner, 2026-12-24), or that it changes a
+  pinned convention, when its statement says which one and defines what replaces it;
 - **Candidate**: `yes` only if interest is `high` or `medium`, novelty is `open`, it fits the
   roadmap, and it is stated precisely enough to be the main result of a paper (quantifiers, class,
   criterion); otherwise `no`, with the reason.
 
 A missing section, or an internal paper without any open question: **gap**. An imprecise question
-is never a defect of the paper (rate it `no`).
+is never a defect of the paper (rate it `no`). No `|` inside a cell of the table: a script reads it
+by columns.
 
 ## Verdict and report
 
@@ -193,16 +199,10 @@ style defects, or 5 or more different criteria W1–W18, or 3 or more on one cri
 row). Your report, in this order (IDs `SC<round>.<n>`). It starts with
 a **rubric**, one row per criterion, for the reader who wants the state at a glance: ✅ no defect
 (or style only), ⚠️ gap, error or unclear defects to fix, ❌ a fatal defect; the summary is one sentence and names the
-defect IDs. The **interest score** rates the significance of the result for the research community,
-as an expert of the field would judge it: not for the owner, not for the roadmap or this library.
-From 1 to 10 (the owner's scale, 2026-11-15): 1–2 a correct but minor result, of interest to few
-specialists; 3–4 a useful technical result or tool that specialists of the topic would reuse; 5–6
-a solid contribution, of the level of a good specialized journal or conference of the field; 7–8 a
-strong result, of the level of the best venues of the field; 9–10 a result of interest beyond its
-field. Use the whole scale: inside a band, the higher score for the more general or more surprising
-result. Justify it in the summary by what the
-result changes in the published literature. It never changes the verdict, and it is not a reward:
-do not inflate it.
+defect IDs. Give the **interest score** from 1 to 10 following the scale and library rule of
+`AGENTS.md` §5.4 (read them there; they are not repeated here). Justify it in the summary by what
+the result changes in the literature. It never changes the verdict, and it is not a reward: do not
+inflate it.
 
 ```
 Verdict: accept | major | reject
@@ -248,7 +248,7 @@ prior work), or where you got lost; then W1–W18, one line each: met, or the de
 ## Open questions
 | Question | Interest | Novelty | Fit | Candidate | Reason |
 |---|---|---|---|---|---|
-| oq:<name> | high, medium or low | open, known: [KEY, part], follows from … | D<n>, F<n>, C<n> or out of scope | yes or no | … |
+| oq:<name> | high, medium or low | open, known: [KEY, part], follows from … | yes or no: why; extends D<n>, F<n>, C<n>, if any | yes or no | … |
 
 ## Previous defects gap, error and unclear (revisions only)
 | ID | Resolved | Why |

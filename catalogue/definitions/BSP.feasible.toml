@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.feasible"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bsp-feasible"
+meaning = "The feasible allocations 𝓕(ϑ, a, ρ): the η ≥ 0 with η_a = 0 and ∑_{b ≠ a} η_b kl(ϑ_b, m_b(λ)) ≥ 1 for every λ in Λ_ρ(ϑ, a)."
+conventions = "Allocations are real vectors; the sums are in ℝ≥0∞, with LMLExplore's klBer."
+source = "[INC-P012, Definition def:bsp-feasible]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.BSP.zero_mem_feasible"]
+exclusion = ["Incognita.BatchedBandits.BSP.zero_notMem_feasible"]
+non_vacuity = ["Incognita.P012.bsp_allocation_unique_satisfiable", "Incognita.P012.bsp_allocation_cost_satisfiable", "Incognita.P012.bsp_allocation_continuity_satisfiable"]

@@ -65,9 +65,9 @@ lemma classes_nested_satisfiable :
     ∃ L : Bool → ℝ, 2 ≤ Fintype.card Bool ∧ ∀ k, L k ∈ Set.Ioo (0 : ℝ) 1 :=
   ⟨half, by simp, half_mem⟩
 
-/-- Hypotheses of `decomposition`, `online_term`, `cap_term` and `sub_term` (Definition
-`def:terms`): `K = 2`, `L ≡ 1/2`, the pair `(ν, ν)`, the suboptimal arm `false`, the optimal arm
-`true` and `T = 3` (the source data, the stacks and the sizes are arbitrary). -/
+/-- Hypotheses of `decomposition`, `online_term`, `cap_term`, `cap_term_sum` and `sub_term`
+(Definition `def:terms`): `K = 2`, `L ≡ 1/2`, the pair `(ν, ν)`, the suboptimal arm `false`, the
+optimal arm `true` and `T = 3` (the source data, the stacks and the sizes are arbitrary). -/
 lemma terms_satisfiable :
     ∃ (_e : Fin (Fintype.card Bool) ≃ Bool) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (a k₀ : Bool)
       (T : ℕ), 2 ≤ Fintype.card Bool ∧ (∀ k, L k ∈ Set.Ioo (0 : ℝ) 1) ∧
@@ -84,6 +84,9 @@ alias online_term_satisfiable := terms_satisfiable
 
 /-- Hypotheses of `cap_term` (`lem:termB`): `terms_satisfiable`. -/
 alias cap_term_satisfiable := terms_satisfiable
+
+/-- Hypotheses of `cap_term_sum` (`lem:termB`, the bound by the series): `terms_satisfiable`. -/
+alias cap_term_sum_satisfiable := terms_satisfiable
 
 /-- Hypotheses of `sub_term` (`lem:termC`): `terms_satisfiable`. -/
 alias sub_term_satisfiable := terms_satisfiable

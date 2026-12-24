@@ -1,0 +1,7 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P012.empMean_deviation
+sha256 930dfbdaed1055687d2c864e14db4dd05f55c837efcd79aee8e82bf751e835e7
+constant def Incognita.BatchedBandits.bernoulliClass
+constant def Incognita.BatchedBandits.meanVec
+constant theorem Incognita.Statements.P012.empMean_deviation

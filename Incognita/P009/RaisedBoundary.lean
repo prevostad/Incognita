@@ -192,6 +192,23 @@ theorem monotoneOn_raisedBoundary_sub {ϑ n s : ℝ} (hϑ : 0 < ϑ) (hs : 0 < s)
   simp only
   linarith
 
+/-- [INC-P009, Lemma `lem:monotone`] Let `ϑ ∈ (0, 1]` and, for `ℓ > 0` and `n ≥ 1`,
+`B(ℓ, n) = √(2ℓ + 2ϑ log₊(ℓ / n))`. For `n, s ≥ 1` the map `g_{n,s}(ℓ) = B(ℓ, s) √(n / s) - B(ℓ, n)`
+is non-increasing on `[ϑ, ∞)` if `n ≤ s` and non-decreasing there if `n > s`.
+
+`antitoneOn_raisedBoundary_sub` and `monotoneOn_raisedBoundary_sub` at the counts cast to `ℝ`
+(`ϑ ≤ 1` is not used). -/
+theorem raised_boundary_monotone {ϑ : ℝ} (hϑ : 0 < ϑ) (_hϑ₁ : ϑ ≤ 1)
+    {n s : ℕ} (hn : 1 ≤ n) (hs : 1 ≤ s) :
+    (n ≤ s → AntitoneOn (fun ℓ : ℝ ↦ √(2 * (ℓ + ϑ * Real.posLog (ℓ / s))) * √((n : ℝ) / s) -
+      √(2 * (ℓ + ϑ * Real.posLog (ℓ / n)))) (Set.Ici ϑ)) ∧
+    (s < n → MonotoneOn (fun ℓ : ℝ ↦ √(2 * (ℓ + ϑ * Real.posLog (ℓ / s))) * √((n : ℝ) / s) -
+      √(2 * (ℓ + ϑ * Real.posLog (ℓ / n)))) (Set.Ici ϑ)) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
+  exact ⟨fun hns ↦ antitoneOn_raisedBoundary_sub hϑ hn0 (by exact_mod_cast hns),
+    fun hsn ↦ monotoneOn_raisedBoundary_sub hϑ hs0 (by exact_mod_cast hsn)⟩
+
 /-- `t ↦ log t - β log log t` is non-decreasing on `[3, ∞)` for `β ≤ 1`. -/
 lemma log_sub_mul_log_log_le {β t t' : ℝ} (hβ : β ≤ 1) (ht : 3 ≤ t) (htt' : t ≤ t') :
     log t - β * log (log t) ≤ log t' - β * log (log t') := by

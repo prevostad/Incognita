@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsUnitSizeRule"
+module = "Incognita.TransferBandits.UnitStacks"
+roadmap = "TransferBandits"
+paper = "P003-transfer-setting"
+label = "def:size-rule"
+meaning = "A size rule on the paper's source space: a measurable map N' from the points whose stacks have values in [0,1] to sizes alpha -> N such that each event {N' = n} lies in the sigma-algebra G_n of the randomisation and of the values in the box of n."
+conventions = "The source space is unitSourceSpace alpha; G_n is the trace on it of boxSigma n. IsSizeRule is the same notion on the real stacks."
+source = "[INC-P003, def:size-rule]"
+
+[checks]
+witness = ["Incognita.TransferBandits.isUnitSizeRule_constSize"]
+known_cases = ["Incognita.TransferBandits.IsSizeRule.isUnitSizeRule"]
+exclusion = ["Incognita.TransferBandits.not_isUnitSizeRule_peekSize"]
+non_vacuity = ["Incognita.P003.isUnitSizeRule_iff_exists_isSizeRule_satisfiable", "Incognita.P003.two_arms_unitSizeRule_eq_stoppedCounts_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitTvClass"
+module = "Incognita.TransferBandits.UnitDrift"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:distances"
+meaning = "The test functions of the total variation: measurable functions with values in [0,1] on [0,1]."
+conventions = "Functions R -> R, measurable on R, values constrained on [0,1] only (laws of the paper are carried by [0,1]); the distance is half of Mathlib's tvDist, which has values in [0,2]."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:distances]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.id_mem_unitTvClass", "Incognita.TransferBandits.unitIpm_unitTvClass_eq_tvDist_div_two"]
+exclusion = ["Incognita.TransferBandits.const_two_not_mem_unitTvClass"]
+non_vacuity = ["Incognita.P013.rounding_satisfiable", "Incognita.P013.distance_lsc_satisfiable"]

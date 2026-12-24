@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.bernoulliClass"
+module = "Incognita.BatchedBandits.BernoulliClasses"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bernoulli"
+meaning = "The Bernoulli class Θ_B: the instances (Ber(m_b))_b whose mean vector m ∈ (0, 1)^α has a unique maximiser."
+conventions = "Bernoulli instances are LMLExplore's bernoulliBandit p, p : α → [0, 1]."
+source = "[INC-P012, Definition def:bernoulli]"
+
+[checks]
+witness = ["Incognita.P012.twoArmInstance_mem_bernoulliClass"]
+known_cases = []
+exclusion = ["Incognita.P012.twoArmInstance_zero_not_mem_bernoulliClass"]
+non_vacuity = ["Incognita.P012.bernoulli_constants_satisfiable", "Incognita.P012.bernoulli_regret_lower_satisfiable", "Incognita.P012.bernoulli_regret_lower_one_satisfiable", "Incognita.P012.bernoulli_hy_satisfiable"]

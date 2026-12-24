@@ -1,0 +1,11 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P012.isRegularIn_of_affine_rescaling
+sha256 a94ddfb132a4736af7b5f2f7c9824be564b0a6dc4eb1a0225d1521480b5964a6
+constant def Incognita.BatchedBandits.IsRegularIn
+constant def Incognita.BatchedBandits.bernoulliClass
+constant def Incognita.BatchedBandits.confusing
+constant def Incognita.BatchedBandits.meanVec
+constant def Incognita.BatchedBandits.sameOptLaw
+constant def Incognita.StochasticBandits.alt
+constant theorem Incognita.Statements.P012.isRegularIn_of_affine_rescaling

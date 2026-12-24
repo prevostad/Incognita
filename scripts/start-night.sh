@@ -12,8 +12,8 @@
 #   bash scripts/start-night.sh --stop                    stop the running night (report written, credentials removed)
 #
 # The first family runs the authors' roles (write-paper, revise, formalize-statements, prove, fix-pr,
-# bibliographer, garden, propose-roadmap, and the freeze, review-statements), the second the reviews
-# only (referee-scope, referee-proofs, review-pr, review-roadmap, the rubrics); without a second, the
+# bibliographer, garden, propose-roadmap), the second every review (referee-scope, referee-proofs,
+# review-statements, the freeze, review-pr, review-roadmap, the rubrics); without a second, the
 # same family
 # (owner, 2026-12-18: crossed nights, to compare the families). A family is claude or gemini, with an
 # optional :model and :level (low, medium, high, xhigh, max; default high; none for an agy slug that
@@ -165,9 +165,9 @@ spec_r=${pos[2]:-${pos[1]}}
 if [ "${#pos[@]}" -lt 3 ]; then side "$spec_r" "${USER_MODEL_REVIEWER:-$MODEL_A}" || exit 2
 else side "$spec_r" "$USER_MODEL_REVIEWER" || exit 2; fi
 CLI_R=$S_CLI MODEL_R=$S_MODEL EFFORT_R=$S_EFFORT
-# The freeze is the authors' (the first family), the review of a proof PR the reviewers'.
-MODEL_FREEZE=${USER_MODEL_FREEZE:-$MODEL_A} MODEL_PROOFS=${USER_MODEL_REVIEW_PROOFS:-$MODEL_R}
-model_fits "$CLI_A" "$MODEL_FREEZE" || { err "« $MODEL_FREEZE » (INCOGNITA_MODEL_FREEZE) n'est pas un modèle de $(cli_name "$CLI_A"), l'outil des auteurs, qui gèle les énoncés."; exit 2; }
+# The freeze and the review of a proof PR are the reviewers' (the second family), like every review.
+MODEL_FREEZE=${USER_MODEL_FREEZE:-$MODEL_R} MODEL_PROOFS=${USER_MODEL_REVIEW_PROOFS:-$MODEL_R}
+model_fits "$CLI_R" "$MODEL_FREEZE" || { err "« $MODEL_FREEZE » (INCOGNITA_MODEL_FREEZE) n'est pas un modèle de $(cli_name "$CLI_R"), l'outil des rapporteurs, qui gèle les énoncés."; exit 2; }
 model_fits "$CLI_R" "$MODEL_PROOFS" || { err "« $MODEL_PROOFS » (INCOGNITA_MODEL_REVIEW_PROOFS) n'est pas un modèle de $(cli_name "$CLI_R"), l'outil des rapporteurs."; exit 2; }
 # The weekly cap: a night of Claude alone (owner, 2026-12-18: none for a Gemini or a crossed night).
 if [ -n "$CAP" ] && { [ "$CLI_A" != claude ] || [ "$CLI_R" != claude ]; }; then
@@ -206,7 +206,7 @@ fi
 side_fr() { printf '%s, %s%s' "$(cli_name "$1")" "$2" "${3:+ $3}"; }
 say "Fin prévue : $(describe_end "$END" "$NOW")"
 say "  Auteurs : $(side_fr "$CLI_A" "$MODEL_A" "$EFFORT_A") ; rapporteurs : $(side_fr "$CLI_R" "$MODEL_R" "$EFFORT_R")"
-[ "$MODEL_FREEZE" = "$MODEL_A" ] && [ "$MODEL_PROOFS" = "$MODEL_R" ] \
+[ "$MODEL_FREEZE" = "$MODEL_R" ] && [ "$MODEL_PROOFS" = "$MODEL_R" ] \
   || say "  (gel des énoncés : $MODEL_FREEZE ; relecture des preuves : $MODEL_PROOFS)"
 say "  Plafond hebdomadaire : ${CAP:+$CAP %}${CAP:-aucun} ; plafond de tâches : $([ "$max_tasks" -gt 0 ] && echo "$max_tasks" || echo "aucun")"
 if uses claude; then

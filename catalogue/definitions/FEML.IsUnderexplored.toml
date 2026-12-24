@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.FEML.IsUnderexplored"
+module = "Incognita.BatchedBandits.FEML"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:feml"
+meaning = "The condition N_b(t - 1) < (1 + ε) w_b lev(t) under which FEML(w, ε) forces a pull of the arm b."
+conventions = "At the round n = t - 1 numbered from 0: pullCount' n h b < (1 + ε) w_b lev(n + 1)."
+source = "[INC-P012, Definition def:feml]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.BatchedBandits.FEML.not_isUnderexplored_zero"]
+non_vacuity = ["Incognita.P012.feml_tracking_satisfiable"]

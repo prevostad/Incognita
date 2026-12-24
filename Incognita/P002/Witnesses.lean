@@ -435,6 +435,24 @@ lemma threshold_tv_satisfiable :
   ⟨S3, S3_nonempty, fun _ ↦ 1, nu3, nu3, false, card_bool, S3_subset, S3_card, fun _ ↦ one_pos,
     nu3_mem, nu3_mem, false_suboptimal3, bestMean_lt_max3⟩
 
+/-- Hypotheses of `threshold_attained` (prop:threshold, the definitions of `ω_d` and `G^d`): those
+of `threshold_iff`. -/
+lemma threshold_attained_satisfiable :
+    ∃ (S : Finset ℝ) (hSne : S.Nonempty) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (a : Bool)
+      (𝓕 : Set (S → ℝ)),
+      2 ≤ Fintype.card Bool ∧ (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ (∀ k, 0 < L k) ∧
+      ν ∈ supportBandits S Bool ∧ ν' ∈ supportBandits S Bool ∧ (ν a)[id] < bestMean ν ∧
+      bestMean ν < S.max' hSne ∧ IsTestClass 𝓕 :=
+  threshold_iff_satisfiable
+
+/-- Hypotheses of `threshold_tv_attained` (prop:threshold (c)): those of `threshold_tv`. -/
+lemma threshold_tv_attained_satisfiable :
+    ∃ (S : Finset ℝ) (hSne : S.Nonempty) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (a : Bool),
+      2 ≤ Fintype.card Bool ∧ (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧ (∀ k, 0 < L k) ∧
+      ν ∈ supportBandits S Bool ∧ ν' ∈ supportBandits S Bool ∧ (ν a)[id] < bestMean ν ∧
+      bestMean ν < S.max' hSne :=
+  threshold_tv_satisfiable
+
 /-- Hypotheses of `bernoulli_no_gain` (prop:bernoulli). -/
 lemma bernoulli_no_gain_satisfiable :
     ∃ (S : Finset ℝ) (hSne : S.Nonempty) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (a : Bool)
@@ -1045,6 +1063,21 @@ lemma sub_reduction_satisfiable :
     h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.1,
     h.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.1,
     h.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2, rfl, halg⟩
+
+/-- Hypotheses of `sub_reduction_attained` (lem:sub-reduction, the definition of `Φ_s`): those of
+`sub_reduction`, without the learner. -/
+lemma sub_reduction_attained_satisfiable :
+    ∃ (S : Finset ℝ) (𝓕 : Set (S → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (i : Bool)
+      (N' : ℕ → Bool → ℕ) (a : Bool) (ε : ℝ) (T : ℕ) (s : Source Bool),
+      2 ≤ Fintype.card Bool ∧ (∀ y ∈ S, y ∈ Set.Icc (0 : ℝ) 1) ∧ 2 ≤ S.card ∧
+      IsTestClass 𝓕 ∧ (∀ k, 0 < L k) ∧ ν ∈ supportBandits S Bool ∧
+      ν' ∈ supportBandits S Bool ∧ (ν i)[id] = bestMean ν ∧
+      ipm 𝓕 (lawVec S (ν i)) (lawVec S (ν' i)) < L i ∧ (ν a)[id] < bestMean ν ∧
+      0 < ε ∧ ε ≤ 1 ∧ ε < bestMean ν - (ν a)[id] ∧ s.1 = N' T := by
+  obtain ⟨S, 𝓕, L, ν, ν', i, N', a, ε, T, s, _, hK, hS, hS2, h𝓕, hL, hν, hν', hi, hid, ha, hε,
+    hε1, hεa, hs, _⟩ := sub_reduction_satisfiable
+  exact ⟨S, 𝓕, L, ν, ν', i, N', a, ε, T, s, hK, hS, hS2, h𝓕, hL, hν, hν', hi, hid, ha, hε, hε1,
+    hεa, hs⟩
 
 lemma true_optimal_mean3 : (nu3 true)[id] = bestMean nu3 := by
   rw [mean_nu3, bestMean_nu3]; simp

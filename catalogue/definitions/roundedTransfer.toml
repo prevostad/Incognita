@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.roundedTransfer"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:schedule"
+meaning = "The rounded learner: draw the seed w once, then play seededTransfer w. Constant M and rate delta_t: Rounded-Transfer_M (def:algo); a grid schedule and delta_t: def:schedule; the rate bonusRate psi M: Rounded-Transfer+ (def:fast-schedule)."
+conventions = "One TransferAlgorithm with the law of the game of the mixture over the seed, given by Kuhn's theorem (exists_transferAlgorithm_mixture); only its law of the game matters, and lintegral_gameMeasure_roundedTransfer gives it."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:schedule]"
+
+[checks]
+witness = ["Incognita.TransferBandits.lintegral_gameMeasure_roundedTransfer"]
+known_cases = ["Incognita.TransferBandits.seededTransfer_policy_const"]
+exclusion = []
+non_vacuity = ["Incognita.P013.refined_upper_bound_satisfiable", "Incognita.P013.grid_upper_bound_satisfiable", "Incognita.P013.reduction_satisfiable"]

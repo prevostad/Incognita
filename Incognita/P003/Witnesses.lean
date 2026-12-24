@@ -7,6 +7,7 @@ module
 
 public import Incognita.TransferBandits.Checks
 public import Incognita.TransferBandits.Relations
+public import Incognita.TransferBandits.UnitStacksChecks
 public import LMLExplore.Bandits.AsymptoticOptimality
 public import Mathlib.Probability.HasCondDistrib
 
@@ -286,5 +287,42 @@ lemma online_kl_satisfiable :
   ⟨constSize fun _ ↦ 1, TransferAlgorithm.constArm true, diracZero Bool, diracZero Bool,
     diracZero Bool, 1, by simp, (isSizeRule_constSize _).measurable, diracZero_mem _,
     diracZero_mem _, diracZero_mem _⟩
+
+/-! ### Statements on the stacks with values in `[0,1]` (corrections SC2, SC3 and SC4) -/
+
+/-- Hypotheses of `isUnitSizeRule_iff_exists_isSizeRule` (correction SC2), with both sides of the
+equivalence true: the constant map `1`. -/
+lemma isUnitSizeRule_iff_exists_isSizeRule_satisfiable :
+    ∃ N : unitSourceSpace Bool → Bool → ℕ, 2 ≤ Fintype.card Bool ∧ IsUnitSizeRule N ∧
+      ∃ N' : SourceSpace Bool → Bool → ℕ, IsSizeRule N' ∧ ∀ ω : unitSourceSpace Bool, N' ω = N ω :=
+  ⟨fun ω ↦ constSize (fun _ ↦ 1) ω, by simp, isUnitSizeRule_constSize _, constSize fun _ ↦ 1,
+    isSizeRule_constSize _, fun _ ↦ rfl⟩
+
+/-- Hypotheses of `lookahead_not_isUnitSizeRule` (lem:lookahead, correction SC2). -/
+lemma lookahead_not_isUnitSizeRule_satisfiable : ∃ _a₁ : Bool, 2 ≤ Fintype.card Bool :=
+  ⟨true, by simp⟩
+
+/-- Hypotheses of `two_arms_unitSizeRule_eq_stoppedCounts` (prop:stopped-games (b), correction
+SC2). -/
+lemma two_arms_unitSizeRule_eq_stoppedCounts_satisfiable :
+    ∃ N : unitSourceSpace Bool → Bool → ℕ, Fintype.card Bool = 2 ∧ IsUnitSizeRule N ∧
+      ∃ M : ℕ, ∀ ω, ∑ a, N ω a ≤ M :=
+  ⟨fun ω ↦ constSize (fun _ ↦ 1) ω, by simp, isUnitSizeRule_constSize _, 2,
+    fun _ ↦ by simp [constSize]⟩
+
+/-- Hypotheses of `unitStoppedCounts_isUnitSizeRule` (prop:stopped-games (a), correction SC4). -/
+lemma unitStoppedCounts_isUnitSizeRule_satisfiable :
+    ∃ (g : PriorStrategy Bool) (T' : ℕ) (τ : unitSourceSpace Bool → ℕ),
+      2 ≤ Fintype.card Bool ∧ g.IsUnitStoppingTime T' τ :=
+  ⟨PriorStrategy.constArm true, 3, fun _ ↦ 3, by simp, PriorStrategy.isUnitStoppingTime_const _ _⟩
+
+/-- Hypotheses of `cyclicSize_not_unitStoppedCounts` (prop:stopped-games (c), correction SC4). -/
+lemma cyclicSize_not_unitStoppedCounts_satisfiable :
+    ∃ a₁ a₂ a₃ : Fin 3, 3 ≤ Fintype.card (Fin 3) ∧ a₁ ≠ a₂ ∧ a₂ ≠ a₃ ∧ a₁ ≠ a₃ :=
+  ⟨0, 1, 2, by simp, by decide, by decide, by decide⟩
+
+/-- Hypotheses of `learner_exclusion_unit` (lem:learner-exclusion, correction SC3). -/
+lemma learner_exclusion_unit_satisfiable : ∃ a₁ a₂ : Bool, 2 ≤ Fintype.card Bool ∧ a₁ ≠ a₂ :=
+  ⟨true, false, by simp, by decide⟩
 
 end Incognita.P003

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitDistanceClasses"
+module = "Incognita.TransferBandits.UnitDrift"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:distances"
+meaning = "The four classes of test functions of the paper (TV, KS, W1, mean gap): 'd is one of them'."
+conventions = "A set of four sets of functions R -> R."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:distances]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P013.rounding_satisfiable", "Incognita.P013.distance_lsc_satisfiable", "Incognita.P013.programme_lsc_satisfiable", "Incognita.P013.programme_shape_satisfiable", "Incognita.P013.programme_growth_satisfiable", "Incognita.P013.programme_order_satisfiable", "Incognita.P013.programme_limit_satisfiable", "Incognita.P013.constant_continuous_satisfiable", "Incognita.P013.gain_criterion_satisfiable", "Incognita.P013.gain_many_samples_satisfiable", "Incognita.P013.gain_mean_comparison_satisfiable", "Incognita.P013.grid_constant_limit_satisfiable"]

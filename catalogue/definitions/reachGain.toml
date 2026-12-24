@@ -11,4 +11,4 @@ source = "roadmap TransferBandits, direction D8; [INC-P002, prop:threshold]"
 witness = ["Incognita.TransferBandits.reachGain_nonneg"]
 known_cases = ["Incognita.TransferBandits.reachGain_meanClass"]
 exclusion = ["Incognita.TransferBandits.reachGain_single_max"]
-non_vacuity = ["Incognita.P002.threshold_iff_satisfiable", "Incognita.P002.threshold_mean_w1_satisfiable", "Incognita.P002.threshold_tv_satisfiable"]
+non_vacuity = ["Incognita.P002.threshold_iff_satisfiable", "Incognita.P002.threshold_mean_w1_satisfiable", "Incognita.P002.threshold_tv_satisfiable", "Incognita.P002.threshold_attained_satisfiable", "Incognita.P002.threshold_tv_attained_satisfiable"]

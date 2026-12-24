@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.IsCertified"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bsp"
+meaning = "The leader is certified at t_l: (V1) binary rewards and Z_l ≥ h_l, (V2) empirical means in (0, 1) with the leader as unique maximiser, (V3) ρ_l smaller than half the smallest empirical gap. Otherwise the leader is ambiguous."
+conventions = "The minimum over b ≠ ĉ_l is a bound for every b ≠ ĉ_l. h is a history of rounds numbered from 0, of which only the rounds < t l are used; counts and empirical means are P000's HY.count and HY.pseudoMean 0; the net U_j is g.netSize 2 j."
+source = "[INC-P012, Definition def:bsp]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_batch_bounds_satisfiable", "Incognita.P012.bsp_wrong_leader_summable_satisfiable", "Incognita.P012.bsp_good_batches_satisfiable", "Incognita.P012.bsp_count_decomposition_satisfiable"]

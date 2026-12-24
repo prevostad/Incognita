@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitSourceMeasure"
+module = "Incognita.TransferBandits.UnitStacks"
+roadmap = "TransferBandits"
+paper = "P003-transfer-setting"
+label = "def:source-space"
+meaning = "The law P'_{nu'} on the paper's source space (stacks with values in [0,1]): the measure that sourceMeasure nu' induces on unitSourceSpace alpha."
+conventions = "Measure.comap by Subtype.val; for countably many arms and laws nu'_k on [0,1] it is a probability measure whose image on the real stacks is sourceMeasure nu'."
+source = "[INC-P003, def:source-space]"
+
+[checks]
+witness = ["Incognita.TransferBandits.isProbabilityMeasure_unitSourceMeasure"]
+known_cases = ["Incognita.TransferBandits.map_val_unitSourceMeasure"]
+exclusion = []
+non_vacuity = ["Incognita.P003.cyclicSize_not_unitStoppedCounts_satisfiable"]

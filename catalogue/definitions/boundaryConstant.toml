@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.boundaryConstant"
+module = "Incognita.BatchedBandits.StructuredClass"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:boundary"
+meaning = "The boundary constant C_∂(θ): inf of sum_b η_b Δ_b(θ) over η ∈ [0, ∞)^α with sum_b η_b KL(θ_b, λ⁰_b) ≥ 1 for every λ⁰ ∈ ∂Λ(θ)."
+conventions = "Finite weights η : α → ℝ≥0 as in the paper; valued in ℝ≥0∞."
+source = "[INC-P012, Definition def:boundary]"
+
+[checks]
+witness = ["Incognita.P012.boundaryConstant_eq_zero_of_eq_empty"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.boundary_le_structured_satisfiable", "Incognita.P012.boundary_of_finite_satisfiable", "Incognita.P012.boundary_eq_structured_of_path_satisfiable", "Incognita.P012.boundaryConstant_pos_satisfiable", "Incognita.P012.bernoulli_constants_satisfiable", "Incognita.P012.order_batchEndConstant_satisfiable", "Incognita.P012.order_classes_satisfiable"]

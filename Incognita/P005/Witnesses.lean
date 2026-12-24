@@ -313,6 +313,16 @@ lemma kinf_upper_deviation_satisfiable :
   ⟨3, _, _, _, by norm_num, inferInstance, bernHalf_mem, (P000.iid_coord bernHalf).2,
     (P000.iid_coord bernHalf).1⟩
 
+/-- `thm:deviation`, measurability of the events: the data of `thm:deviation`(i), whose `X n` are
+the coordinates of `ℕ → ℝ`, hence measurable (and `x = 0`, `μ = 0`, `ε = δ = 1`, `n = 1` for the
+variables quantified inside the conclusion). -/
+lemma deviation_measurableSet_satisfiable :
+    ∃ (κ : ℝ) (Pr : Measure (ℕ → ℝ)) (P : Measure ℝ) (X : ℕ → (ℕ → ℝ) → ℝ),
+      1 < κ ∧ IsProbabilityMeasure Pr ∧ P ∈ kurtosisLaws κ ∧ (∀ n, Measurable (X n)) ∧
+      (∀ n, HasLaw (X n) P Pr) ∧ iIndepFun X Pr :=
+  ⟨3, _, _, _, by norm_num, inferInstance, bernHalf_mem, measurable_pi_apply,
+    (P000.iid_coord bernHalf).2, (P000.iid_coord bernHalf).1⟩
+
 /-- `thm:deviation`(ii): `κ = 3`, `P = Ber(1/2)`, `ε = 1` (the sample is quantified inside the
 conclusion; `kinf_upper_deviation_satisfiable` gives one). -/
 lemma kinf_lower_deviation_satisfiable :

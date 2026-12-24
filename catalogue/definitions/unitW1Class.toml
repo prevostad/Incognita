@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitW1Class"
+module = "Incognita.TransferBandits.UnitDrift"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:distances"
+meaning = "The test functions of the Wasserstein distance W1: measurable functions with values in [0,1] on [0,1], 1-Lipschitz on [0,1]."
+conventions = "Functions R -> R; LipschitzOnWith 1 on [0,1]; values constrained on [0,1] only; the distance is Tau Ceti's wassersteinEDist at exponent 1."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:distances]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.id_mem_unitW1Class", "Incognita.TransferBandits.unitIpm_unitW1Class_eq_toReal_wassersteinEDist"]
+exclusion = []
+non_vacuity = ["Incognita.P013.rounding_satisfiable", "Incognita.P013.distance_lsc_satisfiable", "Incognita.P013.programme_lsc_satisfiable", "Incognita.P013.unrounding_satisfiable", "Incognita.P013.grid_rate_satisfiable"]

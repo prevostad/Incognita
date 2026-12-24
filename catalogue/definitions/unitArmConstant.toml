@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitArmConstant"
+module = "Incognita.TransferBandits.UnitDrift"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:constant"
+meaning = "The constant D_a(c) of an arm a of a pair of instances, with drift bound L_a and best mean mu_star of nu."
+conventions = "unitDriftConstant with P = nu a, P' = nu' a, l = L a, mu = bestMean nu."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:constant]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

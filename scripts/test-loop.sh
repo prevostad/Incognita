@@ -267,6 +267,51 @@ pass "a draft two rounds without progress is still continued" "== task: revise 1
 echo 3 > "$t/home/state/lifetime/stall_11"
 pass "a draft three rounds in a row without progress is set aside" "would set #11 aside"
 rm -f "$t/home/state/lifetime/stall_11"
+# The research phase of a new paper (AGENTS.md §3; owner, 2026-12-19): a draft labelled `research`.
+research() {  # <pr> <labels, comma-separated>: the pull request is a draft with these labels
+  jq --argjson n "$1" --arg l "$2" \
+    'map(if .number == $n then (.isDraft = true | .labels = ($l | split(",") | map(select(. != "")) | map({name: .}))) else . end)' \
+    "$FAKE/prs.json" > "$FAKE/p.tmp" && mv "$FAKE/p.tmp" "$FAKE/prs.json"
+}
+judged() {  # <pr> <sha> <score> <created_at>: a draft-judge report on that head
+  comment "$1" owner "<!-- incognita:draft-judge:$2 -->" "$(printf 'Verdict: %s/10\n\nreport' "$3")" "$4"
+}
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 15 write-paper BB); research 15 research
+pass "a research draft not judged on its head: draft-judge" "== task: draft-judge 15"
+nopass "a research draft is not refereed" "== task: referee-scope 15"
+judged 15 "$h" 5 2026-12-20T01:00:00Z
+pass "judged 5/10: a research round" "== task: revise 15"
+pass "the research round reads the judge's score, the judgement number and the rule" 'rated the interest of this draft 5/10, judgement 1 of at most 4'
+pass "the research round is told when the phase ends" 'rates the paper 7/10 or more, after its judgement 4'
+judged 15 "$h" 7 2026-12-20T02:00:00Z
+pass "judged 7/10: submitted to the referees" "would submit #15 to the referees (draft-judge rated its interest 7/10)"
+nopass "judged 7/10: no research round" "== task: revise 15"
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 16 write-paper BB); research 16 research
+judged 16 0000000000000000000000000000000000000000 3 2026-12-20T01:00:00Z
+comment 16 owner "<!-- incognita:rebase:$h -->" "Rebased on main." 2026-12-20T02:00:00Z
+pass "a mechanical rebase since the judgement: not judged again" "== task: revise 16"
+comment 16 owner "<!-- incognita:revise-fix:$h -->" "Research round: pushed \`$h\`." 2026-12-20T03:00:00Z
+pass "a round pushed without a new result: not judged again" "== task: revise 16"
+comment 16 owner "<!-- incognita:revise-fix:$h -->" "Research round: pushed \`$h\`. New result: \`thm:b\`." 2026-12-20T04:00:00Z
+pass "a new result since the judgement: judged again" "== task: draft-judge 16"
+judged 16 "$h" 4 2026-12-20T05:00:00Z
+mkdir -p "$t/home/state/lifetime"; echo 1 > "$t/home/state/lifetime/stall_16"
+pass "a research round without a new result after a judgement: submitted" "would submit #16 to the referees (a research round after a judgement found no new result)"
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 17 write-paper BB); research 17 research
+for i in 1 2 3; do judged 17 0000000000000000000000000000000000000000 3 "2026-12-20T0$i:00:00Z"; done
+judged 17 "$h" 4 2026-12-20T05:00:00Z
+pass "the fourth judgement: submitted as it stands" "would submit #17 to the referees (4 judgements (last: 4/10))"
+world "Reviewed by owner: 2026-11-14"
+h=$(pr 18 write-paper BB); research 18 research,incomplete
+pass "a research draft cut before the end: continued first" "== task: revise 18"
+pass "a research draft cut before the end: continued as an incomplete draft" "Continue the incomplete work of this draft"
+judged 18 "$h" 4 2026-12-20T01:00:00Z
+mkdir -p "$t/home/state/lifetime"; echo 3 > "$t/home/state/lifetime/stall_18"
+pass "a rated draft three rounds without progress: submitted, not set aside" "would submit #18 to the referees (3 rounds in a row without a new result after a judgement)"
+nopass "a rated draft three rounds without progress: not set aside" "would set #18 aside"
 world "Reviewed by owner: 2026-11-14"
 h=$(pr 12 write-paper BB)
 check 12 "Build and check" FAILURE
@@ -298,10 +343,35 @@ on_main Statements/P001/main_thm.lock "x"
 on_main papers/P001-old/statement-corrections.md "$(printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.main_thm')"
 pass "a statement correction: corrected statement to freeze" "== task: formalize-statements P001-old"
 pass "task.md names the entries to resolve" "Entries to resolve: SC1"
+on_main papers/P001-old/paper.tex "$(printf '\\begin{document}\n\\begin{theorem}\\label{thm:main}x\\end{theorem}\n\\begin{proposition}\\label{prop:b}y\\end{proposition}\n\\end{document}')"
+pass "an entry does not hide the results without a frozen statement" "none yet: thm:main prop:b"
 world "Reviewed by owner: 2026-11-14" P001-old definitions
 on_main Statements/P001/main_thm.lock "x"
 on_main papers/P001-old/statement-corrections.md "$(printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.main_thm\nResolved by Incognita.Statements.P001.main_thm_v2')"
 nopass "a resolved correction needs nothing" "== task: formalize-statements P001-old"
+# The corrections of accepted papers come before any new proof (owner, 2026-12-22; P009's erratum
+# waited behind `prove` for a whole night). In each world a frozen statement is still open.
+open_statement() {  # P001's main_thm is frozen and open
+  on_main Statements/P001/main_thm.lock "x"
+}
+audited() {  # the audit of main as it stands (its last commit): P001's main_thm is open
+  mkdir -p "$t/home/state/audit"
+  printf 'P001 main_thm open\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+}
+world "Reviewed by owner: 2026-11-14" P001-old definitions
+open_statement; audited
+pass "no correction waits: the open statement is proved" "== task: prove P001-old"
+on_main papers/P001-old/errata.md "$(printf '## E1 (d)\n- Node: thm:main')"; audited
+pass "a disputed paper with an open statement: revised before it is proved" "== task: revise P001-old"
+nopass "a disputed paper with an open statement: no proof first" "== task: prove P001-old"
+mkdir -p "$t/home/state/nights/$(date +%F)/attempts"
+printf '1 fail x\n2 fail x\n' > "$t/home/state/nights/$(date +%F)/attempts/revise_P001-old"
+pass "its revision failed twice tonight: the proofs go on" "== task: prove P001-old"
+rm -f "$t/home/state/nights/$(date +%F)/attempts/revise_P001-old"
+on_main papers/P001-old/errata.md "$(printf '## E1 (d)\n- Node: thm:main\nRevised in the version of d: x')"; audited
+pass "a revised erratum with an open statement: the corrected statement is frozen first" "== task: formalize-statements P001-old"
+on_main papers/P001-old/errata.md "$(printf '## E1 (d)\n- Node: thm:main\nRevised in the version of d: x\nResolved by the version of d: no frozen statement changes')"; audited
+pass "a resolved erratum: the proofs go on" "== task: prove P001-old"
 
 # A presentation revision of an accepted paper by the owner (branch owner/*, role revise, AGENTS.md
 # 5.6): refereed, revised and merged like a paper pull request; its paper is busy meanwhile.
@@ -489,6 +559,8 @@ on_main roadmaps/BB/directions.md "$CAND"
 agent write-paper BB
 aok "write-paper: task.md names the class drawn and its free items" \
   '[ "$ARC" = 0 ] && { [[ "$AOUT" == *"the script drew the class D. Choose one as agents/roles/write-paper.md says (Choose the item): D1."* ]] || [[ "$AOUT" == *"the script drew the class C. Choose one as agents/roles/write-paper.md says (Choose the item): C1 (high)."* ]]; }'
+aok "write-paper: task.md says how the research phase ends (7/10, 4 judgements)" \
+  '[[ "$AOUT" == *"At 7/10 or more it goes straight to the referees; below, research rounds continue it, for at most 4 judgements"* ]]'
 prx 62 write-paper BB "$TAKE" > /dev/null
 agent write-paper BB
 aok "write-paper: D1 taken by an open pull request: only the class C" \
@@ -514,6 +586,8 @@ on_main Statements/P001/a.lock x
 on_main Statements/P002/b.lock x
 pass "a dependency revised since it was cited: revise (dependency check)" "== task: revise P002-b"
 pass "task.md explains the dependency check" "Dependency check (AGENTS.md section 5.6)"
+mkdir -p "$t/home/state/audit"; printf 'P001 a open\nP002 b open\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+pass "a dependency check comes before the open statements (owner, 2026-12-22)" "== task: revise P002-b"
 world "Reviewed by owner: 2026-11-14"
 on_main papers/P001-a/META.toml "$(meta 1 '["P002v1:thm:main"]')"
 on_main papers/P002-b/META.toml "$(meta 1 '[]')"
@@ -769,7 +843,7 @@ on_main catalogue/results/P001-a_v2.toml "$(printf 'paper = "P001-a"\nlabel = "t
 on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-11-20)\n- Frozen statement: Incognita.Statements.P001.a\n- Problem: weak\nResolved by Incognita.Statements.P001.a_v2\n')"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 pass "failed re-check fixed and proved: priority garden runs" "== task: garden -"
-pass "priority garden task.md names the paper to re-verify" "Priority re-verification after fix: P001-a"
+pass "priority garden task.md names the paper to re-verify" "Priority re-verification after fix: P001-a (back-translation)"
 same_sha=$(git -C "$t/w" rev-parse --short=12 main)
 on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-20 | m | P001 | back-translation | failed: SC1 | %s |\n| 2026-11-30 | m | P001 | back-translation | failed: still bad | %s |\n' "$fail_sha" "$same_sha")"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
@@ -777,6 +851,15 @@ nopass "failed re-check on current tree (no fix since): no garden loop" "== task
 on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-20 | m | P001 | back-translation | failed: SC1 | %s |\n| 2026-11-30 | m | P001 | back-translation | confirmed: ok | %s |\n' "$fail_sha" "$same_sha")"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 nopass "confirmed re-check: no priority garden" "== task: garden -"
+# A claim without a frozen statement (owner, 2026-12-23): every frozen statement is proved, but an open
+# SC keeps the paper below level 2, as in scripts/certify.py: statements first, no gardening of it.
+# (P001-a is a definitions paper here: nothing is frozen in a roadmap without one.)
+on_main papers/P001-a/META.toml "$(meta 1 '[]' | sed 's/^kind = .*/kind = "definitions"/')"
+on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-11-20)\n- Frozen statement: Incognita.Statements.P001.a\n- Problem: weak\nResolved by Incognita.Statements.P001.a_v2\n\n## SC2 (2026-12-23)\n- Node: thm:main\n- Problem: item (ii) is in no frozen statement.\n')"
+printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+pass "a claim without a frozen statement: formalize-statements" "== task: formalize-statements P001-a"
+on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-11-20)\n- Frozen statement: Incognita.Statements.P001.a\n- Problem: weak\nResolved by Incognita.Statements.P001.a_v2\n')"
+on_main papers/P001-a/META.toml "$(meta 1 '[]')"
 # The incident of 2026-12-07 as on main that day: a Lean-verified paper (something to garden), another
 # accepted paper not verified (writing blocked), its statements pull request waiting for CI, nothing
 # else ready: no untargeted garden or bibliographer, the loop sleeps (owner, 2026-12-07).
@@ -788,21 +871,63 @@ check 48 "Build and check" IN_PROGRESS
 printf 'P001 a proved
 P001 a_v2 proved
 ' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+# The same paper without its attribution audit: due, unless one of its claims has no frozen statement.
+keep=$(git -C "$t/w" rev-parse main)
+git -C "$t/w" rm -q catalogue/attribution/P001.md
+on_main catalogue/x.md x
+printf 'P001 a proved
+P001 a_v2 proved
+' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+pass "Lean-verified paper without an attribution audit: bibliographer" "== task: bibliographer P001-a"
+on_main papers/P001-a/statement-corrections.md "$(printf '# SC\n\n## SC1 (2026-12-23)\n- Node: thm:main\n- Problem: (ii) is in no frozen statement\n')"
+printf 'P001 a proved
+P001 a_v2 proved
+' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+nopass "a claim without a frozen statement: no attribution audit yet (not Lean-verified)" "== task: bibliographer P001-a"
+git -C "$t/w" reset -q --hard "$keep"; git -C "$t/w" push -qf "$t/origin.git" main; git -C "$t/repo" fetch -q origin
 pass "Lean-verified paper on main, writing blocked, Lean PR waiting for CI: the loop sleeps" "dry run: one pass done (rc 10)"
 nopass "Lean-verified paper on main, nothing ready: no fallback garden" "== task: garden"
 nopass "Lean-verified paper on main, nothing ready: no fallback bibliographer" "== task: bibliographer"
-# One limit of papers in review (owner, 2026-12-07): 3 per roadmap, then the loop sleeps; the second
-# limit (6 when nothing else was ready, INCOGNITA_PAPERS_MAX) is gone.
+# One paper at a time per roadmap (owner, 2026-12-24: P014 and a second paper of the same roadmap were
+# in progress together), a draft included, even with nothing else to do: the loop sleeps.
 world "Reviewed by owner: 2026-11-14" P000-setting definitions
 free_items
 on_main Statements/P000/defs.lock x
 export INCOGNITA_ACCEPTED_UNVERIFIED_MAX=9
-for n in 51 52; do h=$(pr $n write-paper BB); check $n "Build and check" IN_PROGRESS; done
-pass "two papers in review: a third one" "== task: write-paper BB"
-h=$(pr 53 write-paper BB); check 53 "Build and check" IN_PROGRESS
-nopass "three papers in review: no fourth one, even with nothing else to do" "== task: write-paper BB"
-pass "three papers in review and nothing else ready: the loop sleeps" "dry run: one pass done (rc 10)"
+pass "no paper in review: a paper" "== task: write-paper BB"
+h=$(pr 51 write-paper BB); check 51 "Build and check" IN_PROGRESS
+nopass "a paper in review: no second one in this roadmap" "== task: write-paper BB"
+pass "a paper in review and nothing else ready: the loop sleeps" "dry run: one pass done (rc 10)"
+INCOGNITA_PAPERS_IN_REVIEW=2 pass "the limit is a setting" "== task: write-paper BB"
+jq 'map(.isDraft = true | .labels = [{name: "needs-human"}])' "$FAKE/prs.json" > "$FAKE/p.tmp" && mv "$FAKE/p.tmp" "$FAKE/prs.json"
+nopass "a draft that waits for the owner: no second paper" "== task: write-paper BB"
+echo '[]' > "$FAKE/prs.json"
+pass "its pull request closed: the roadmap is free" "== task: write-paper BB"
+h=$(pr 52 write-paper OTHER); check 52 "Build and check" IN_PROGRESS
+jq 'map(select(.number == 52))' "$FAKE/prs.json" > "$FAKE/p.tmp" && mv "$FAKE/p.tmp" "$FAKE/prs.json"
+pass "a paper in review in another roadmap does not count" "== task: write-paper BB"
 unset INCOGNITA_ACCEPTED_UNVERIFIED_MAX
+# A disputed paper keeps its roadmap closed, verified before or not, while its new version is in review.
+world "Reviewed by owner: 2026-11-14" P001-old
+free_items
+on_main Statements/P001/main_thm.lock x
+mkdir -p "$t/home/state/audit"
+proved() { printf 'P001 main_thm proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"; }
+proved
+h=$(pr 55 bibliographer P001-old); check 55 "Build and check" IN_PROGRESS   # its audit is under way
+pass "the accepted paper is verified: a new paper" "== task: write-paper BB"
+on_main papers/P001-old/errata.md "$(printf '## E1 (d)\n- Node: thm:main')"; proved
+h=$(pr 54 revise P001-old); check 54 "Build and check" IN_PROGRESS
+nopass "a verified paper disputed, under revision: no new paper in its roadmap" "== task: write-paper BB"
+rm -rf "$t/home/state/audit"
+nopass "a disputed paper not verified, under revision: no new paper either" "== task: write-paper BB"
+world "Reviewed by owner: 2026-11-14" P000-setting definitions
+free_items
+on_main Statements/P000/defs.lock x
+pass "a definitions paper need not be verified: a new paper" "== task: write-paper BB"
+on_main papers/P000-setting/errata.md "$(printf '## E1 (d)\n- Node: def:a')"
+h=$(pr 56 revise P000-setting); check 56 "Build and check" IN_PROGRESS
+nopass "a definitions paper disputed, under revision: no new paper in its roadmap" "== task: write-paper BB"
 
 # Automerge: formalize-statements may add definitions (reviewed by review-statements), while prove
 # adding a definition still waits for the owner; prove adding an erratum auto-merges (`corrections`).

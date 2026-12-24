@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsTiltComparable"
+module = "Incognita.BatchedBandits.TiltedMeasure"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:tilted"
+meaning = "An instance ρ compared with θ and the tilt λ⁰: laws on [0, 1], ρ_a = θ_a, finite divergences KL(θ_c, ρ_c) and KL(λ⁰_c, ρ_c), with measurable versions g^ρ, h^ρ of the densities dθ_c/dρ_c and dλ⁰_c/dρ_c, equal to 1 at the arm a."
+conventions = "The versions take values in [0, ∞) (NNReal) and are written with withDensity; the paper takes a = a⋆(θ)."
+source = "[INC-P012, Definition def:tilted]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.exists_isTiltComparable"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.tiltedMeasure_change_of_measure_satisfiable", "Incognita.P012.exists_stacks_tiltedMeasure_satisfiable", "Incognita.P012.tilted_typical_values_satisfiable"]

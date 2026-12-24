@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.tvDualIntegrand"
+module = "Incognita.TransferBandits.UnitTvDual"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "thm:tv-dual"
+meaning = "The dual integrand Phi_{x,c}(p, p'; A, v, eta) = sup over the feasible g of x p log((A + eta g)/x) + c p' log((v - eta g)/c)."
+conventions = "In EReal, with ENNReal.log: 0 log(.) = 0 and a log 0 = -infinity for a > 0; the supremum over the empty set is -infinity."
+source = "roadmap TransferBandits, direction C1; [INC-P013, eq:phi-def]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.tvDualIntegrand_zero_right"]
+exclusion = []
+non_vacuity = ["Incognita.P013.tv_dual_integrand_satisfiable", "Incognita.P013.tv_dual_satisfiable"]

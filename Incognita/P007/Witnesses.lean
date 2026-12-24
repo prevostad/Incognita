@@ -28,8 +28,8 @@ Bernoulli instance `exampleInst = (Ber(7/10), Ber(1/2))` (arm `true` is the uniq
   `[0, 1]` (`LMLExplore.Bandits.KLUCB.isConsistent`), and `c = 0`, below the Graves–Lai constant
   since the constant is positive: the alternative `exampleAlt = (Ber(7/10), Ber(9/10))` moves the
   arm `false` only, at a finite divergence `kl(1/2, 9/10)` (`div_klDiv_le_gravesLai`).
-* `lem:constant` (consistency, uniform fast and super-fast convergence): the same class and
-  instance, with the suboptimal arm `false`.
+* `lem:constant` (the values, and the exclusions of `Cons^b` and of the uniform learner): the same
+  class and instance, with the suboptimal arm `false`, `T = 1` and `γ = 1 / 2`.
 * `prop:ucb`: the learner `hoeffdingUCB` (`UCB` with the tie rule of LML's `argmax`,
   `isHoeffdingUCB_hoeffdingUCB`), and for the finite-time bound the instance `exampleInst`.
 * Area-1 lemmas (`lem:gl-reduction`, Section 5, Appendix C): `exampleInst`, `unitLaws`,
@@ -194,6 +194,39 @@ lemma not_isUniformlySuperFastConvergent_const_satisfiable :
     ∃ (E : Set (Kernel Bool ℝ)) (ν : Kernel Bool ℝ) (b : Bool), IsMarkovKernel ν ∧ ν ∈ E ∧
       (∀ a, Integrable id (ν a)) ∧ 0 < gap ν b :=
   not_isConsistent_const_satisfiable
+
+/-- `lem:constant`(i): the instance `exampleInst`, the arm `b = false` and `T = 1`. -/
+lemma const_pullCount_regret_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (_ : Bool) (T : ℕ), IsMarkovKernel ν ∧ (∀ a, Integrable id (ν a)) ∧
+      1 ≤ T :=
+  ⟨exampleInst, false, 1, inferInstance, fun a ↦ (bernoulliBandit_bool_mem _ a).2, le_rfl⟩
+
+/-- `lem:constant`(ii): the instance `exampleInst` and `T = 1`. -/
+lemma uniform_pullCount_regret_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (T : ℕ), IsMarkovKernel ν ∧ (∀ a, Integrable id (ν a)) ∧ 1 ≤ T :=
+  ⟨exampleInst, 1, inferInstance, fun a ↦ (bernoulliBandit_bool_mem _ a).2, le_rfl⟩
+
+/-- `lem:constant` (`γ`-consistency of `Cons^b`): the same class, instance and arm as for
+consistency, and `γ = 1 / 2`. -/
+lemma not_isAlphaConsistent_const_satisfiable :
+    ∃ (E : Set (Kernel Bool ℝ)) (ν : Kernel Bool ℝ) (b : Bool) (γ : ℝ), IsMarkovKernel ν ∧
+      ν ∈ E ∧ (∀ a, Integrable id (ν a)) ∧ 0 < gap ν b ∧ 0 ≤ γ ∧ γ < 1 := by
+  obtain ⟨E, ν, b, hν, hE, h1, hb⟩ := not_isConsistent_const_satisfiable
+  exact ⟨E, ν, b, 1 / 2, hν, hE, h1, hb, by norm_num, by norm_num⟩
+
+/-- `lem:constant` (`Cons^b` is not smarter than uniform): the same class, instance and arm as for
+consistency. -/
+lemma not_isSmarterThanUniform_const_satisfiable :
+    ∃ (E : Set (Kernel Bool ℝ)) (ν : Kernel Bool ℝ) (b : Bool), IsMarkovKernel ν ∧ ν ∈ E ∧
+      (∀ a, Integrable id (ν a)) ∧ 0 < gap ν b :=
+  not_isConsistent_const_satisfiable
+
+/-- `lem:constant` (`γ`-consistency of the uniform learner): the same class and instance, its
+suboptimal arm `false`, and `γ = 1 / 2`. -/
+lemma not_isAlphaConsistent_uniform_satisfiable :
+    ∃ (E : Set (Kernel Bool ℝ)) (ν : Kernel Bool ℝ) (a : Bool) (γ : ℝ), IsMarkovKernel ν ∧
+      ν ∈ E ∧ (∀ a, Integrable id (ν a)) ∧ 0 < gap ν a ∧ 0 ≤ γ ∧ γ < 1 :=
+  not_isAlphaConsistent_const_satisfiable
 
 /-! ### `prop:ucb` -/
 
@@ -435,12 +468,23 @@ lemma isConsistentFamily_const_satisfiable :
     ∃ (E : Set (Kernel Bool ℝ)) (π : Algorithm Unit Bool ℝ), IsConsistent π E :=
   isConsistent_isUniformlyFastConvergent_satisfiable
 
-/-- `lem:gms-classes`(i), `lem:gms-classes`(ii) (the example on `ℬ^α`) and `lem:family` have no
+/-- `lem:gms-classes`(i), `lem:gms-classes`(ii) (the example on `ℬ^α`), `lem:family` and two parts
+of `lem:constant` (the example on `ℬ^α`, the uniform learner smarter than uniform) have no
 hypothesis besides the instances on the arms, which `Bool` satisfies; their witnesses below are
 this lemma. -/
 lemma bool_arms_satisfiable :
     Nontrivial Bool ∧ MeasurableSingletonClass Bool :=
   ⟨inferInstance, inferInstance⟩
+
+/-- `lem:constant`, the example on `ℬ^α`: the arms `Bool`. -/
+lemma bernoulli_exists_suboptimal_satisfiable :
+    Nontrivial Bool ∧ MeasurableSingletonClass Bool :=
+  bool_arms_satisfiable
+
+/-- `lem:constant` (the uniform learner is smarter than uniform): the arms `Bool`. -/
+lemma isSmarterThanUniform_uniform_satisfiable :
+    Nontrivial Bool ∧ MeasurableSingletonClass Bool :=
+  bool_arms_satisfiable
 
 /-- `lem:gms-classes`(i): the arms `Bool`. -/
 lemma uniform_isPairwiseSymmetricOptimal_isMonotonic_satisfiable :
@@ -505,6 +549,21 @@ lemma natCast_pos_unbounded :
   push_cast at h
   linarith [Nat.le_ceil M]
 
+/-- `exampleInst` has a unique optimal arm, `true`. -/
+lemma existsUnique_gap_exampleInst_eq_zero : ∃! a, gap exampleInst a = 0 :=
+  ⟨true, gap_exampleInst_true, fun a ha ↦ by
+    by_contra h
+    exact (exampleInst_unique a h).ne' ha⟩
+
+/-- `prop:ucb-tails`, the pseudo-regret: `hoeffdingUCB`, the instance `exampleInst`, whose unique
+optimal arm is `true`, and `n = 2`. -/
+lemma ucb_tail_regret_satisfiable :
+    ∃ (alg : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ) (n : ℕ),
+      IsHoeffdingUCB alg ∧ IsMarkovKernel ν ∧ ν ∈ productClass (fun _ : Bool ↦ unitLaws) ∧
+        (∃! a, gap ν a = 0) ∧ 2 ≤ n :=
+  ⟨hoeffdingUCB, exampleInst, 2, isHoeffdingUCB_hoeffdingUCB, inferInstance,
+    bernoulliBandit_mem_productClass _, existsUnique_gap_exampleInst_eq_zero, le_rfl⟩
+
 /-- `lem:tails`(ii): `f(n) = n`, the class `{exampleInst}`, whose unique optimal arm is `true`,
 and `b = false`. -/
 lemma not_hasUpperTailed_const_satisfiable :
@@ -513,10 +572,7 @@ lemma not_hasUpperTailed_const_satisfiable :
       (∀ a, Integrable id (ν a)) ∧ (∃! a, gap ν a = 0) ∧ 0 < gap ν b :=
   ⟨fun n ↦ n, {exampleInst}, exampleInst, false, natCast_pos_unbounded.1,
     natCast_pos_unbounded.2, inferInstance, rfl, fun a ↦ (bernoulliBandit_bool_mem _ a).2,
-    ⟨true, gap_exampleInst_true, fun a ha ↦ by
-      by_contra h
-      exact (exampleInst_unique a h).ne' ha⟩,
-    exampleInst_unique false (by decide)⟩
+    existsUnique_gap_exampleInst_eq_zero, exampleInst_unique false (by decide)⟩
 
 /-- `lem:tails`(ii), the example on `ℬ^α`: `f(n) = n`. -/
 lemma not_hasUpperTailed_const_bernoulli_satisfiable :

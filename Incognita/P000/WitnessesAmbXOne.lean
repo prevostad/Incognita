@@ -154,4 +154,9 @@ hypotheses are those of `divergence_tail_xone`, and `E^amb_ℓ(ε)` is given by 
 equation). -/
 alias consistency_test_sum_xone_satisfiable := stacks_prob_xone_satisfiable
 
+/-- `Incognita.Statements.P000.fixed_accuracy_explicit`: `stacks_prob_xone_satisfiable` (its
+hypotheses are those of `consistency_test_sum_xone`; `C₁`, `C_ε`, `R_ε`, `r_ε`, `C_π(ε)`,
+`E^amb_ℓ(ε)` and `C₄(ε)` are given by their defining equations, so any instance defines them). -/
+alias fixed_accuracy_explicit_satisfiable := stacks_prob_xone_satisfiable
+
 end Incognita.P000

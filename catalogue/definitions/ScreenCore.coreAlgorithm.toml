@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.ScreenCore.coreAlgorithm"
+module = "Incognita.StochasticBandits.ScreenCoreDiscretization"
+roadmap = "StochasticBandits"
+paper = "P001-minimax-constant"
+label = "def:u-disc"
+meaning = "The discretization π_T[m_0, σ] of a batched policy for a value u of its randomization: the deterministic LML learner whose action at the round t is coreArm, read from the rewards of the history."
+conventions = "LML's Algorithm.deterministic; 0-based rounds; sc is the paper's σ; the order of the arms is an enumeration e."
+source = "[INC-P001, Definition def:u-disc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P001.transfer_uniform_satisfiable"]

@@ -546,3 +546,58 @@ on main (cfba1ef, P011 Lean only), no conflict. No statement of `main` changes.
   stated, not the equality); in Step 5, |τ^n_k(t) − C_k(t)| ≤ 2δ + 2(2K+1)δ = ρ_n.
 - No dead end. Not done: the question of the scope referee to the owner (whether §5.6 should list proof revisions) is
   the owner's.
+
+## 2026-12-19, erratum E3: version 6 (role revise, Claude Opus 5.5)
+
+Task: E3 (`errata.md`, found by `prove`): in Step 2 of the proof of `lem:g-dense`, pi_n
+interpolates the values of X on G_n ∩ [0, t_i], including x(0), which a batched policy
+(`def:g-pol`(b): f_i(u, x(t_1), ..., x(t_i))) does not read.
+
+- **E3, fixed** by the fix of the entry. Node changed: the proof of `lem:g-dense` (Step 2 only).
+  - iota^i_n x now interpolates the value 0 at time 0 and x(s), s in G_n ∩ (0, t_i]. It is linear
+    in these values, so F~_i(U, iota^i_n X) is a continuous function of U and of the values at the
+    batch ends of G_n up to the start of the cell; for i = 0 a function of U alone. So pi_n is in
+    B with continuous rules.
+  - The induction runs for a fixed omega with Y(0) = 0. Then X^n(0) = X~(0) = Y(0) = 0, so
+    iota^i_n X^n and iota^i_n X~ are the interpolations of the true values on G_n ∩ [0, t_i]:
+    the 1-Lipschitz bound and the bound varpi_{X~}(1/n) of the interpolation error hold as before
+    (the second one needs X~(0) = 0, which is why the restriction to Y(0) = 0 is needed and not
+    only convenient).
+  - Under P_0 each Y_k has law W_0 (standard Brownian motion), so Y(0) = 0 a.s.; the runs
+    converge a.s., and dominated convergence (phi bounded continuous) gives Q^{pi_n} -> Q^{pi~}.
+  - Checked and not changed: Step 1 (Lusin on the law of (U, X|[0,t_i]), unaffected), Step 3
+    (uses only Steps 1–2 and `lem:g-step`), and the only node that `\uses` `lem:g-dense`
+    (the proof of `cor:g-cont`), which uses its statement only.
+- No dead end.
+
+## 2026-12-19, erratum E4: version 7 (role revise, Claude Opus 5.5)
+
+Task: E4 (`errata.md`, found by `prove`): in Step 1 of the proof of `prop:K2-relax`, R_ij and A_ij
+were defined by the coordinate of the first point of gamma on a line, with the corner rule "count
+R_ij, then A_{i+1,j}". A path that completes block j of arm 2 at (x, (j+1)eps), i eps <= x < (i+1) eps,
+then runs along the line to the corner, got A_ij and R_ij (two steps from (i,j)).
+
+- **E4, fixed** by the fix of the entry. Node changed: the proof of `prop:K2-relax` (Step 1, and one
+  added justification in Step 2).
+  - Step 1: tau(t) is the observation point at time t (tau_1 + tau_2 = t, continuous, monotone);
+    sigma_{1,i} := first t with tau_1(t) = (i+1) eps (infinity if never), sigma_{2,j} likewise,
+    sigma_{l,-1} := -infinity; strictly increasing in i while finite. Completed blocks ordered by
+    completion time, arm 1 first at ties.
+    R_ij = {sigma_{1,i} < inf, sigma_{2,j-1} < sigma_{1,i} <= sigma_{2,j}},
+    A_ij = {sigma_{2,j} < inf, sigma_{1,i-1} <= sigma_{2,j} < sigma_{1,i}}.
+    The predecessors of block i of arm 1 in this order are arm-1 blocks 0..i-1 and the arm-2 blocks
+    strictly before it, so it is the step from (i,j) exactly on R_ij; symmetric for A_ij. The two
+    cases of the entry: run along the line -> A_ij then R_{i,j+1}; diagonal passage -> R_ij then
+    A_{i+1,j} (the old rule, now a consequence).
+  - Step 2: gamma([0, sigma_{1,i} ^ sigma_{2,j}]) lies in B_o (before sigma_{1,i}, tau_1 < (i+1) eps;
+    before sigma_{2,j}, tau_2 < (j+1) eps). R_ij and A_ij depend only on which of the two comes first
+    (ties to R) and on its comparison with sigma_{2,j-1} or sigma_{1,i-1}, all within that interval.
+    V_00 sure, V_ij = R_{i-1,j} u A_{i,j-1}, determined inside the smaller boxes.
+  - Steps 3 and 4 unchanged: they need only that each completed block is one step (one j for
+    each completed block i of arm 1, so the R_ij are disjoint in j) and Step 2.
+  - Matches the Lean proof `Incognita.P001.twoArm_relaxation`: its H_{ba} (block b of arm 2
+    strictly before block a of arm 1, 1-based) is {sigma_{2,b-1} < sigma_{1,a-1}}.
+  - No node `\uses` `prop:K2-relax`; its statement is unchanged.
+- Both builds compile (reader 96 pages, blueprint 99), no error, no undefined reference; no
+  overfull line in the changed proof.
+- No dead end.

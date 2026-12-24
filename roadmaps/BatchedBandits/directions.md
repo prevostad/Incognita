@@ -39,3 +39,17 @@ it), dropped.
 - Extends: D6, C3
 - Source: papers/P011-doubly-anytime-all-rounds, version 1, label oq:random
 - Rating: interest medium; novelty open (query 3 above; round-1 queries 8 and 12); fit D6, C3 (referee-scope, pull request #332, head 3aa2d2a10115)
+
+## C6 (2026-12-21, from P012v1 oq:mixed)
+- Title: classes with a partial boundary
+- Statement: Let $\Th\subseteq\cP$ have unique optimal arms, and let $\theta\in\Th$ with $0<\GLb(\theta)<\GL(\theta)$: some confusing instances accumulate at the boundary and others stay away from it. Let $x>1$ and fix a grid with ratio limit $x$. Is the optimal batch-end constant $\kap{}(\theta)$ equal to the two-level constant $\GLx{x}(\theta)$? A first case: the union of $\ThB$ with finitely many instances whose laws are not Bernoulli. \emph{Why it is open.} Every consistent learner with logarithmic counts pays at least $\GLx{x}(\theta)$ (Theorem~\ref{thm:twolevel}). In this program the alternatives at the boundary constrain the counts at $\tl_{\ell-1}$, and the other confusing instances the counts at $\tl_\ell$, against the same horizon $\tl_{\ell+1}$. A matching learner would have to explore at two levels at once, whereas $\BSP(\varepsilon)$, on the Bernoulli classes where it applies, certifies against all confusing instances at level $x^2$.
+- Extends: C4
+- Source: papers/P012-finite-classes-linear-factor, version 1, label oq:mixed
+- Rating: interest medium; novelty open (round-1 queries: "two-level linear program regret lower bound batched bandits confusing instances decision boundary"; "structured bandits finite set of instances regret batched feedback \"linear in x\" OR \"factor x\" imposed checkpoints"); fit C4 (referee-scope, pull request #417, head 006cbb23edbb)
+
+## C7 (2026-12-21, from P012v1 oq:finite)
+- Title: the optimal constant of a finite class
+- Statement: Let $\Th\subseteq\cP$ be finite with unique optimal arms and $x\ge1$. Characterise \begin{equation*} \inf\Big\{\limsup_{\ell\to\infty}\frac{\Reg_\theta(\tl_\ell)}{\log\tl_\ell}\Big\}, \end{equation*} the infimum over the learners batched on a grid with ratio limit $x$ and consistent at its batch ends on $\Th$, as a function of $x$ and $\theta$. Is it the value of a large-deviation problem over multi-stage tests, attained by a learner of $\Mz$ that adapts its exploration to the estimated instance? A first case: the class $\Theta_{q,r}$ of Definition~\ref{def:qr}, where Corollary~\ref{cor:twofull} brackets it, for $x>1$. \emph{Why it is open.} It is not $x\GL(\theta)$ in general (Corollary~\ref{cor:twofull}). The lower bound tilts one batch only. A learner can split its exploration between the batches before a decision, and adapt the size of each to the evidence gathered so far, as a multi-stage sequential test does (see \citealp[Theorem~3]{L83}, where adaptive stage sizes attain the sequential bound); \FEML{} does neither.
+- Extends: C4
+- Source: papers/P012-finite-classes-linear-factor, version 1, label oq:finite
+- Rating: interest medium; novelty open (round-1 queries: "finite hypothesis class bandit regret lower bound multi-stage tests large deviations Chernoff information batched"; "group sequential test fixed analysis times geometric spacing asymptotic expected sample size factor relative to SPRT"); fit C4 (referee-scope, pull request #417, head 006cbb23edbb)

@@ -50,6 +50,21 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | thm:main (a) | proof | `Incognita.P003.divergence_decomposition` | `Incognita/P003/Divergence.lean`, the paper's proof: `klDiv_gameMeasure_eq_add` (chain rule and lem:online-kl), `klDiv_sourceLaw` (prop:source-kl), `lintegral_sourceCount_gameMeasure` (lem:mixture) |
 | cor:fundamental | proof | `Incognita.P003.fundamental_inequality` | `Incognita/P003/Divergence.lean`: `Incognita.klDiv_bernoulliMeasure_integral_le` (cite:GMS19-Lemma1) and thm:main (a) |
 | thm:main (b) | proof | `Incognita.P003.lookahead_divergence` | `Incognita/P003/Lookahead.lean` (formalisation.tex, flem:lookahead-data and formal route to thm:main (b)); chain rule `klDiv_compProd_left` (Mathlib), tensorization `TauCeti.klDiv_prod_prod`, `LMLExplore.klBer_eq_zero_iff`, `LMLExplore.klBer_ne_top_iff` |
+| def:source-space (SC2) | definition | `Incognita.TransferBandits.unitSourceSpace`, `unitSourceMeasure` | the paper's `Ω'` (stacks with values in `[0,1]`) and its law; decision 15 |
+| def:size-rule (SC2) | definition | `Incognita.TransferBandits.IsUnitSizeRule` | size rules on the paper's `Ω'` |
+| def:stopped-game (SC4) | definition | `Incognita.TransferBandits.PriorStrategy.IsUnitStoppingTime`, `PriorStrategy.unitStoppedCounts` | stopping times defined on the paper's `Ω'` |
+| thm:main (a), prop:stopped-games (b), lem:lookahead (SC2) | frozen | `Incognita.Statements.P003.isUnitSizeRule_iff_exists_isSizeRule` | the size rules of the paper are the restrictions of the size rules on the real stacks; witness `Incognita.P003.isUnitSizeRule_iff_exists_isSizeRule_satisfiable` |
+| lem:lookahead, thm:main (b) (SC2) | frozen | `Incognita.Statements.P003.lookahead_not_isUnitSizeRule` | witness `Incognita.P003.lookahead_not_isUnitSizeRule_satisfiable` |
+| prop:stopped-games (b) (SC2) | frozen | `Incognita.Statements.P003.two_arms_unitSizeRule_eq_stoppedCounts` | witness `Incognita.P003.two_arms_unitSizeRule_eq_stoppedCounts_satisfiable` |
+| lem:learner-exclusion (SC3) | frozen | `Incognita.Statements.P003.learner_exclusion_unit` | witness `Incognita.P003.learner_exclusion_unit_satisfiable` |
+| prop:stopped-games (a) (SC4) | frozen | `Incognita.Statements.P003.unitStoppedCounts_isUnitSizeRule` | witness `Incognita.P003.unitStoppedCounts_isUnitSizeRule_satisfiable` |
+| prop:stopped-games (c) (SC4) | frozen | `Incognita.Statements.P003.cyclicSize_not_unitStoppedCounts` | witness `Incognita.P003.cyclicSize_not_unitStoppedCounts_satisfiable` |
+| thm:main (a), prop:stopped-games (b), lem:lookahead (SC2) | proof | `Incognita.P003.isUnitSizeRule_iff_exists_isSizeRule` | `Incognita/P003/UnitStacks.lean`; the truncation `ρ` of the stacks to `[0,1]` (`Incognita.TransferBandits.exists_unitRetraction`, `Incognita/TransferBandits/UnitRetraction.lean`) is measurable from `𝒢_n` to its trace, so `N ∘ ρ` is a size rule (`IsUnitSizeRule.comp_retraction`) |
+| lem:lookahead, thm:main (b) (SC2) | proof | `Incognita.P003.lookahead_not_isUnitSizeRule` | `Incognita/P003/Exclusions.lean`; the two points of the paper's proof have their stacks in `[0,1]` (`two_points_mem_unitSourceSpace`); `lookahead_not_isSizeRule` now follows from it |
+| prop:stopped-games (b) (SC2) | proof | `Incognita.P003.two_arms_unitSizeRule_eq_stoppedCounts` | `Incognita/P003/UnitStacks.lean`; `two_arms_sizeRule_eq_stoppedCounts` for `N ∘ ρ`, which has the same totals as `N` |
+| lem:learner-exclusion (SC3) | proof | `Incognita.P003.learner_exclusion_unit` | `Incognita/P003/Exclusions.lean`; same two points; `learner_exclusion` now follows from it |
+| prop:stopped-games (a) (SC4) | proof | `Incognita.P003.unitStoppedCounts_isUnitSizeRule` | `Incognita/P003/UnitStacks.lean`; from `stoppedCounts_isSizeRule` and `Incognita.TransferBandits.PriorStrategy.exists_isStoppingTime_of_unit` (the strategy that truncates its history, stopped at `τ ∘ ρ`, has the same stopped counts on the stacks with values in `[0,1]`) |
+| prop:stopped-games (c) (SC4) | proof | `Incognita.P003.cyclicSize_not_unitStoppedCounts` | `Incognita/P003/UnitStacks.lean`; from `cyclicSize_not_stoppedCounts`, `PriorStrategy.exists_isStoppingTime_of_unit` and `map_val_unitSourceMeasure` |
 
 ## Modelling decisions
 
@@ -164,6 +179,26 @@ conventions as the BatchedBandits roadmap"). Files: `Incognita/TransferBandits/S
       `divergence_decomposition`. Statements that do not use `onlineCount` (`source_law`,
       `wald_lintegral`, `wald_integral`, `source_kl`, `lml_history_condDistrib`,
       `lml_history_isAlgEnvSeq`) omit `[MeasurableSingletonClass α]` (decision 1).
+15. **The paper's own source space (SC2, SC3, SC4).** Decision 4 takes real stacks. This changes
+    nothing in the statements about laws (`Ω'` has full measure), but it does change those that
+    quantify over maps on `Ω'` pointwise: "not a size rule", "for every size rule", "for every
+    stopping time", "for every `ω ∈ Ω'`". For them `Incognita/TransferBandits/UnitStacks.lean`
+    defines the paper's `Ω'` as the subset `unitSourceSpace α` of `SourceSpace α`, and size rules,
+    stopping times, stopped counts and the law on it. The σ-algebras `𝒢_n` and `𝓕'_r` of `Ω'` are
+    the traces (`MeasurableSpace.comap Subtype.val`) of `boxSigma n` and `histSigma g r`: a
+    σ-algebra generated on a subset by restricted maps is the trace of the one they generate. The
+    law is `(sourceMeasure ν').comap Subtype.val`; it is a probability measure with image
+    `sourceMeasure ν'` for `ν' ∈ 𝒫^K` (`isProbabilityMeasure_unitSourceMeasure`,
+    `map_val_unitSourceMeasure`). Checks in `UnitStacksChecks.lean`. A paper strategy
+    `α_r : [0,1]^ℕ × ([K] × [0,1])^{r-1} → [K]` is still a `PriorStrategy α`, since it extends to
+    real histories by truncation and the game on `Ω'` reads only `[0,1]`-valued histories.
+    Statements proved for every size rule on the real stacks apply to those of the paper by
+    `isUnitSizeRule_iff_exists_isSizeRule`; lem:prior-game and the first part of
+    prop:stopped-games (c) restrict from the real stacks (`IsSizeRule.isUnitSizeRule`).
+    Proof idea for `prove`: with the truncation `c : SourceSpace α → Ω'` of the stacks, the
+    extension of `N` is `N ∘ c`; for a stopping time `τ` of `g`, take `g'` = `g` on truncated
+    histories and `τ ∘ c`: the state of `g'` at `ω` has the counts of `g` at `c ω`, and its
+    truncated history is that of `g` at `c ω`.
 
 ## Back-translations
 
@@ -312,6 +347,38 @@ Read from the Lean alone (definitions unfolded), then compared with the paper's 
   `∫⁻ s, klDiv (onlineKernel π ν T s) (onlineKernel π ν₂ T s) ∂(sourceLaw ν' N) =
   ∑ a, (∫⁻ x, (onlineCount a x.2 : ℝ≥0∞) ∂(gameMeasure ν' N ν π T)) * klDiv (ν a) (ν₂ a)`.
   Differences: `ν̃` renamed `ν₂`; conventions of decisions 1–9.
+
+In the next six, `Ω'` is the set of the points `(u, x) : (ℕ → I) × (α → ℕ → ℝ)` with every `x a j` in
+`[0,1]` (decision 15).
+
+- **`isUnitSizeRule_iff_exists_isSizeRule`** (thm:main (a), prop:stopped-games (b), lem:lookahead;
+  correction SC2). For a finite type `α` with at least two elements and a map `N : Ω' → (α → ℕ)`:
+  `N` is measurable with every `{N = n}` in the trace on `Ω'` of the σ-algebra of the randomisation
+  and the values `x a j`, `j < n a`, if and only if `N` is the restriction to `Ω'` of a map on all
+  of `(ℕ → I) × (α → ℕ → ℝ)` with the same two properties there. Differences: not a sentence of the
+  paper; it says that "size rule" in the paper and in the frozen statements on real stacks is the
+  same notion. SC2 asks for the direct implication; the converse is added.
+- **`lookahead_not_isUnitSizeRule`** (lem:lookahead, thm:main (b); SC2). For an arm `a₁`, the map on
+  `Ω'` equal to `1` at `a₁` if `x a₁ 1 > 1/2`, `2` at `a₁` otherwise, and `0` at the other arms, is
+  measurable, bounded, and not a size rule on `Ω'`. Same (arm `1` is any arm).
+- **`two_arms_unitSizeRule_eq_stoppedCounts`** (prop:stopped-games (b); SC2). With exactly two arms,
+  for a size rule `N` on `Ω'` whose total is bounded, there are a prior strategy and a map
+  `τ : Ω' → ℕ`, at most the supremum of the totals over `Ω'`, with each `{τ = r}` in the trace on
+  `Ω'` of the σ-algebra of the randomisation and the first `r` rounds, such that the counts after
+  `τ ω` rounds are `N ω` for every `ω ∈ Ω'`. Same.
+- **`learner_exclusion_unit`** (lem:learner-exclusion; SC3). For the sizes `1` on `a₁` and `0`
+  elsewhere, no measurable real function of the source data equals `x a₁ 1` at every point of `Ω'`,
+  and no transfer learner's first kernel, on the source data and the empty history, is `δ_{a₁}`
+  when `x a₁ 1 > 1/2` and `δ_{a₂}` otherwise, at every point of `Ω'`. Difference: `f` is
+  real-valued on the whole type of source data, which excludes in particular the paper's
+  `f : 𝒮 → [0,1]`.
+- **`unitStoppedCounts_isUnitSizeRule`** (prop:stopped-games (a); SC4). For a prior strategy and a
+  stopping time `τ : Ω' → ℕ`, `τ ≤ T'`, of its game on `Ω'`, the counts after `τ` rounds form a size
+  rule on `Ω'` with total at most `T'`. Same.
+- **`cyclicSize_not_unitStoppedCounts`** (prop:stopped-games (c); SC4). With three distinct arms
+  among at least three, the cyclic map on `Ω'` is a size rule on `Ω'` with total at most `3`, and no
+  `T'`, prior strategy and stopping time `τ : Ω' → ℕ` give stopped counts whose law under the
+  measure induced by `P'_{ν'}` on `Ω'` equals that of the cyclic map for every `ν' ∈ 𝒫^K`. Same.
 
 ## Open problems
 

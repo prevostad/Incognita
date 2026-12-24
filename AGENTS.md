@@ -36,7 +36,7 @@ example the errata entries to resolve), and the list of context files the script
 | `open-prs.md` | the open pull requests with their role and target: those targets are busy, never work on them |
 | `pr.diff` | the diff of the pull request (from its merge base with `main` to the head named in task.md) |
 | `pr.txt` | its title and description |
-| `reports.md` | previous trusted reports on the pull request (referee reports, reviews, fix rounds), oldest first; for `write-paper` and `referee-scope`, also the referee reports of the roadmap's rejected papers; for `bibliographer` on a paper, the scope referees' reports on the pull request that added it |
+| `reports.md` | previous trusted reports on the pull request (referee reports, reviews, fix rounds), oldest first; for `write-paper`, `draft-judge` and `referee-scope`, also the referee reports of the roadmap's rejected papers; for `bibliographer` on a paper, the scope referees' reports on the pull request that added it |
 | `revision.diff` | for a reviewer who already reported on this pull request: the diff from the head of its last report to the current head (for a paper, its directory only) |
 | `papers.md` | for `write-paper`: the papers of the roadmap and the items they serve, on `main`, in open pull requests, rejected, and set aside |
 | `items.md` | for `write-paper` and `propose-roadmap`: the items of the roadmap (D, F, C) and their status: open, taken (an open pull request), covered (a paper on `main`, a rejected paper, a set-aside draft), closed or dropped (`scripts/certify.py items`; for `propose-roadmap`, from `main` only) |
@@ -59,7 +59,7 @@ experiments); `ls`, `grep`, `wc`, `mkdir`; local git `add`, `commit`, `rm`, `mv`
 pushes your commits and opens or updates the pull request. Python never downloads anything. The web
 is for reading only: never post, sign up or submit anything.
 
-**Reviewers** (`referee-scope`, `referee-proofs`, `review-statements`, `review-pr`, `review-roadmap`,
+**Reviewers** (`draft-judge`, `referee-scope`, `referee-proofs`, `review-statements`, `review-pr`, `review-roadmap`,
 and the rubrics `rubric-<name>` of Tau Ceti's review, section 6.8) are read-only:
 they change no file of the repository and make no commit (the referees compile the paper, and
 `referee-proofs` may write numerical experiments in `.agents/scratch/`: none of this is
@@ -132,7 +132,7 @@ modified only.
 | `formalize-statements` | `Statements/P<nnn>/*.lean` and `*.lock` (additions only), `Statements.lean` (added imports only); `Incognita/` (no deletion), `Incognita.lean`; `catalogue/definitions/` (no deletion); its paper's `blueprint.md`, `errata.md`, `statement-corrections.md`; `Exploration/`, `Exploration.lean` |
 | `prove` | `Incognita/` (no deletion), `Incognita.lean`; `catalogue/results/P<nnn>-<name>.toml` (additions only); its paper's `blueprint.md`, `formalisation.tex`, `errata.md`, `statement-corrections.md`; `Exploration/`, `Exploration.lean` |
 | `bibliographer` | `literature/` and `catalogue/attribution/` (no deletion); `refs.bib` of any paper (metadata fields only) |
-| `garden` | `Incognita/` (no deletion; lemmas and theorems only), `Incognita.lean`; `catalogue/relations.toml`, `catalogue/garden.md` (rows appended only); `Dropped` lines under existing entries of a `roadmaps/<R>/directions.md` (never a new entry); entries of `papers/*/errata.md` and `papers/*/statement-corrections.md` after a failed re-check (§8); `Exploration/`, `Exploration.lean` |
+| `garden` | `Incognita/` (no deletion; lemmas and theorems only), `Incognita.lean`; `catalogue/relations.toml`, `catalogue/garden.md` (rows appended only); `Dropped` lines under existing entries of a `roadmaps/<R>/directions.md` (never a new entry); entries of `papers/*/errata.md` and `papers/*/statement-corrections.md` after a failed re-check or for a claim without a frozen statement (§8, §6.6); `Exploration/`, `Exploration.lean` |
 | `propose-roadmap` | either one new roadmap, `roadmaps/<Name>/ROADMAP.md` and `KNOWN.md` (status `proposed`, first line of KNOWN.md `Reviewed by owner: no`), or one new extension `roadmaps/<Roadmap>/extensions/X<k>.md` of an approved roadmap (status `proposed`); `literature/` (no deletion) |
 | `fix-pr` | the paths of the role that opened the pull request; on `main`: `Incognita/` (no deletion), `Incognita.lean`, `Statements.lean` (added imports only), `Exploration/`, `Exploration.lean` |
 | reviewers | nothing |
@@ -191,31 +191,55 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    or refused), the draft is **set aside**: closed with the label `set-aside`, its branch and
    notebook kept, its items counted as covered as for a rejected paper (§5.4) until the owner
    reopens it (rounds cut by a quota, the weekly cap or the deadline, and rounds given less than
-   their role's time, are not counted);
+   their role's time, are not counted). **The research phase of a new paper** (owner,
+   2026-12-19): `write-paper` opens its pull request as a draft labelled `research` (and
+   `incomplete` too if its session was cut), which goes to the referees only at the end of the
+   phase; the label is set only then, so a paper already with the referees never goes back to it.
+   `draft-judge` (read-only, the authors' model) rates the interest of the draft's work from 1 to 10
+   (`agents/roles/draft-judge.md`, the scale of §5.4) and says what limits it; a
+   research round (`revise`) reads that report, decides how to raise the interest, and ends its
+   summary with `Progress:` or `No progress:` as above. The draft goes to the referees, as it
+   stands, when `draft-judge` rates it `INCOGNITA_DRAFT_INTEREST` (7) or more, after
+   `INCOGNITA_DRAFT_JUDGEMENTS` (4) judgements, or after a research round without a new result
+   (no such label, no commit, or refused, as above, measured by the script against the round's
+   starting head; a round that fails with an error before pushing anything does not count; `draft_state` in
+   `scripts/lib.sh`); a draft already rated is then submitted, never set aside. It is judged again
+   only after a round proved a new result (the script then writes `New result:` in the first
+   line of the round's comment; a mechanical rebase, a repair or a round without one is not new
+   work), whatever its build: the research round repairs its build and conflicts itself, and the
+   referees get it green. A judge that gives no verdict is handled as any review (partial reports
+   continued; `needs-human` after repeated failures). The `draft-judge` reports
+   are for the authors and the loop only: the referees judge the paper from scratch, and only
+   their interest score is published. A draft also labelled `incomplete` is continued first;
 4. reviews of agent pull requests with a green build and no trusted verdict on their head for the
-   needed role: paper pull requests (the owner's too: branches `owner/*`, a new paper or a
+   needed role, and `draft-judge` on a draft in its research phase not yet judged since its last new result (item 3): paper pull requests (the owner's too: branches `owner/*`, a new paper or a
    presentation revision, §5.6) get `referee-scope`, then `referee-proofs` once scope accepted
    that head; statements pull requests get `review-statements`; roadmap proposals get
    `review-roadmap`; all others get `review-pr` (Tau Ceti's rubrics only when the owner turns them
    on, section 6.8);
 5. every 80 agent tasks (`INCOGNITA_ROTATION_EVERY`), one `garden` (once a proof marker exists) or
    `bibliographer` task, alternately (§8);
-6. `prove` for frozen statements still open (not superseded by a correction): first the papers
+6. corrections of accepted papers, before any new proof (owner, 2026-12-22: an erratum may change
+   statements that `prove` would still work on), in this order: `revise` for a disputed paper (an
+   errata entry neither revised nor resolved): a new version; `formalize-statements` for entries
+   waiting for corrected statements (an erratum revised in a new version, a statement correction;
+   §6.6), under the conditions of item 8; `revise` for a dependency check: a paper that depends on
+   a library paper revised since it cited it (§5.6);
+7. `prove` for frozen statements still open (not superseded by a correction): first the papers
    that the most library papers depend on, then the oldest (§5.6);
-7. `formalize-statements` for an accepted paper without frozen statements, or with entries waiting
-   for corrected statements (an erratum revised in a new version, a statement correction; §6.6):
-   at most one statements pull request open per roadmap, the roadmap's `definitions` paper first,
-   then a paper only once that paper and every paper it depends on have frozen statements;
-8. `revise` for a disputed paper (an errata entry neither revised nor resolved): a new version;
-   then `revise` for a dependency check: a paper that depends on a library paper revised since it
-   cited it (§5.6);
+8. `formalize-statements` for an accepted paper without frozen statements, or with results not
+   frozen yet: at most one statements pull request open per roadmap, the roadmap's `definitions`
+   paper first, then a paper only once that paper and every paper it depends on have frozen
+   statements;
 9. `bibliographer` on a paper that waits for it: an external paper without its source note, or a
    verified internal paper without its attribution audit;
 10. `propose-roadmap` for an approved roadmap (KNOWN.md reviewed) with no free item left (§4);
 11. `write-paper`, in an approved roadmap whose `KNOWN.md` is reviewed and which has a free item,
-    while the roadmap has fewer than 3 papers in open pull requests (1 while its `definitions` paper
-    is not on `main`) and no accepted paper not yet verified (`INCOGNITA_ACCEPTED_UNVERIFIED_MAX`,
-    1: owner, 2026-11-17); the item is chosen as in §4.1;
+    while the roadmap has no open `write-paper` pull request, drafts and papers of the owner
+    included (`INCOGNITA_PAPERS_IN_REVIEW`, 1: one paper at a time per roadmap, so that two never
+    compete for the same results; owner, 2026-12-24), and no accepted paper with an erratum
+    not yet revised, or not yet verified (`definitions` papers need not be verified;
+    `INCOGNITA_ACCEPTED_UNVERIFIED_MAX`, 1: owner, 2026-11-17); the item is chosen as in §4.1;
 12. `propose-roadmap` periodically, only if the owner enables it (`INCOGNITA_PROPOSE_EVERY`; off by
     default), if none is open (§4);
 13. nothing else: the loop sleeps 5 minutes and looks again. There is no fallback task: `garden` and
@@ -258,7 +282,9 @@ reviewed or repaired by an agent). Each entry gives the question as stated in th
 source (paper, version, label `oq:…`) and the referee's rating (interest, novelty, fit).
 
 The scope referee rates the interest of each open question `high`, `medium` or `low`; only a
-`high` or `medium` question can be a candidate (`agents/roles/referee-scope.md` §4).
+`high` or `medium` question can be a candidate (`agents/roles/referee-scope.md` §4). The question must
+fit the subject of the roadmap, outside its "Out of scope"; it need not extend an existing item
+(owner, 2026-12-24).
 
 **Which item a writer takes** (owner, 2026-12-04, 2026-12-05 and 2026-12-07; `scripts/certify.py
 draw`). The script names the items in task.md: `F0` alone until a paper on `main` serves it;
@@ -430,7 +456,7 @@ General rules:
   7. **Conclusion and open questions** (`sec:open`): the limitations, then one to five questions the
      paper leaves open, each an environment `openquestion` labelled `oq:<name>`, precise enough to be
      the main result of a next paper (quantifiers, class, criterion), with why the paper's method
-     stops there; the roadmap items it extends go in `\extends{D8}` (printed only in the blueprint
+     stops there; the roadmap items it extends, if any, go in `\extends{D8}` (printed only in the blueprint
      build, read by `scripts/certify.py`), never in the text. An internal paper has at least one; an
      external or definitions paper may write "None". They are not nodes. The scope referee rates
      them; the accepted ones become candidate directions of the roadmap (§4.1).
@@ -526,7 +552,7 @@ the figures and how to run it (criterion W16).
   judges the presentation on the **reader build** (the text of its PDF, with the criteria W1–W18
   of [docs/writing.md](docs/writing.md)), `referee-proofs` checks the proofs on the **blueprint
   build**.
-- **The report is a file, and every review can be resumed.** Every reviewer (referees, `review-pr`,
+- **The report is a file, and every review can be resumed.** Every reviewer (referees, `draft-judge`, `review-pr`,
   `review-statements`, `review-roadmap`, the rubrics of section 6.8) writes its report in
   `.agents/report.md` (not in the repository), as it goes: after each node, section or check, what
   was checked and what was found. When the review is complete, the file becomes the final report
@@ -544,9 +570,22 @@ the figures and how to run it (criterion W16).
   criterion (scope: novelty, roadmap fit, interest, bibliography, attribution, presentation, the
   last one summarising the criteria W1–W18; proofs: correctness, completeness, ready for Lean), its
   state (✅ no defect or style only, ⚠️ gap, error or unclear, ❌ fatal) and a one-sentence summary naming the defect
-  IDs. The scope referee also gives an
-  **interest score** from 1 to 10: the significance of the result for the research community, as an expert of the field would judge it, not for the owner or the roadmap (the scale is in its role file). The rubric is
-  a summary: the verdict is still computed from the defect table.
+  IDs. The scope referee (and `draft-judge`, §3) also gives an **interest score** from 1 to 10 (the
+  owner's scale, 2026-11-15; library rule, 2026-12-20): the significance of what the paper proves
+  for the research community, as an expert of the field would judge it **if the accepted papers of
+  this library it builds on were already published** — not for the owner or the roadmap. Never
+  discount a result merely because an accepted library paper it extends is not yet published
+  outside this repository; conversely, judge its incremental contribution *beyond* both the
+  published literature and those accepted library papers (a routine corollary of an accepted
+  library paper still rates low). Scale: **1–2** a correct but minor result, of interest to few
+  specialists; **3–4** a useful technical result or tool that specialists of the topic would reuse;
+  **5–6** a solid contribution, of the level of a good specialized journal or conference of the
+  field; **7–8** a strong result, of the level of the best venues of the field; **9–10** a result
+  of interest beyond its field. Use the whole scale (inside a band, the higher score for the more
+  general or more surprising result), justify it in the summary by what the result changes in the
+  literature (treating accepted library papers as published), and never inflate it; for the scope
+  referee, it never changes the verdict. The rubric is a summary: the verdict is still computed
+  from the defect table.
 - **Defect classes** (words since 2026-12-01, owner; before: F, G, L, R, P, in that order, still read
   in old reports). **fatal**: the main statement is false, already known, a corollary of KNOWN.md or
   of the literature, out of the roadmap, or re-derives a private entry. **gap**: an unjustified step
@@ -601,7 +640,7 @@ the figures and how to run it (criterion W16).
 Accepted paper (its accepted open questions become candidate directions, §4.1) →
 `formalize-statements` (statements pull request, reviewed by `review-statements`, section 6.8,
 merged by the loop once it approves) → statements frozen → `prove` (proof pull requests, reviewed by
-`review-pr`) → verified when every frozen statement of the paper is proved → re-verified by
+`review-pr`) → verified when every claim is frozen and every frozen statement proved → re-verified by
 gardening (§8). Its certification (§9) follows these steps.
 
 **An accepted `paper.tex` is never edited**, except by a new version (§5.6): after an erratum
@@ -661,7 +700,7 @@ any paper after the fact (`withdrawn.md`).
 
 Rémy Degenne's `formalize-paper` method: the paper is the blueprint; phase 1 freezes **every result of
 the paper** (owner, 2026-12-01: every theorem, proposition, corollary and lemma, the lemmas other
-results use included; cited results excepted; §9) as statements (with `sorry`), phase 2 proves them lemma by lemma following the `\uses` graph, one
+results use included, with all their claims; cited results excepted; §9) as statements (with `sorry`), phase 2 proves them lemma by lemma following the `\uses` graph, one
 coherent area per pull request. Prove the paper's statement directly (owner, 2026-11-23: the
 research before the library): state a lemma more generally only when it costs nothing, or when a
 second use is in sight; a lemma that already exists in a general form in the dependencies is used,
@@ -820,11 +859,20 @@ section (§6.8); `scripts/stats.py` counts it (Statistics page).
 
 - **(a) The Lean statement mistranslates the paper** (an implicit hypothesis left out, a junk value
   such as `x / 0 = 0` or a real `liminf` of an unbounded sequence, a convention such as 0-based
-  rounds): add an entry `SC<n>` to `papers/<P>/statement-corrections.md` (frozen name, what is
+  rounds): add an entry `SC<n>` to `papers/<P>/statement-corrections.md` (node, frozen name, what is
   wrong, the corrected Lean statement in words, relation `closeMatch`). The loop then runs
   `formalize-statements`, whose new statements pull request freezes the corrected statement under a
   new name and adds the line `Resolved by …` under the entry. The paper is unchanged; the old frozen
   statement stays (superseded).
+  **A claim without a frozen statement** (owner, 2026-12-23) is recorded the same way: a result has
+  frozen statements, but one of its items, or a sentence outside them ("Hence…", "moreover…"), is in
+  none, or only in a weaker form. Its entry `SC<n>` has the line `- Node: <label>` and **no**
+  `- Frozen statement:` line (nothing is replaced); its `- Problem:` quotes the claim and its
+  `Resolved by …` line names the statement that says it. Whoever sees one (`formalize-statements`,
+  `review-statements`, `prove`, `garden`) records it or asks for the entry, never only under
+  `Not done` or in `blueprint.md`, which no script reads. It is not a mistake of the paper: no row
+  under `## Paper issues`. A result with no frozen statement at all needs no entry (`certify.py
+  unfrozen` finds it).
 - **(b) The paper is wrong** (a false statement, a real gap, an extra hypothesis that is needed):
   add an entry `E<k>` to `papers/<P>/errata.md` (node, what is wrong, why), with the Lean
   counterexample `Incognita.<prefix>.<name>_false : ¬ T` when the statement is false. The paper is
@@ -863,7 +911,9 @@ that statement is superseded (it no longer counts for `prove` nor for "verified"
 request merges like a statements pull request, after `review-statements` (owner, 2026-11-25), which
 checks that the correction is justified; the certification line lists the superseded statements, so
 nothing is replaced silently. Entries are never
-renumbered, edited or deleted: later roles only add their line under them.
+renumbered, edited or deleted: later roles only add their line under them. CI refuses an entry it
+cannot read: after adding one or a line under one, commit, then run `python3 scripts/certify.py check
+--base origin/main`.
 
 ### 6.7 Building and searching
 
@@ -954,7 +1004,7 @@ Lean does not check citations, and models invent plausible references. So:
 
 ## 8. Gardening
 
-The `garden` role revisits the **Lean-verified papers** (level 2 or 3, §9: every result frozen,
+The `garden` role revisits the **Lean-verified papers** (level 2 or 3, §9: every claim frozen,
 every frozen statement proved) and their results, oldest revisit first, and records each pass in `catalogue/garden.md`.
 Before any paper is entirely Lean-verified, the loop runs no gardening pass (the owner,
 2026-11-17: the quota goes to formalisation first). A pass covers:
@@ -968,10 +1018,19 @@ Before any paper is entirely Lean-verified, the loop runs no gardening pass (the
 - **no theorem lost**: every proof marker is still proved;
 - **re-verification** of a Lean-verified paper, independently of its formalisers: a
   `back-translation` of its frozen statements from the Lean alone, a `double-formalisation`
-  (stated again and proved equivalent), or `known-cases` (instances proved in Lean). A re-check
-  counts for the certification (§9) only if it brings something new: a check type or a model not
-  yet used for that paper, or a library changed since its last counted re-check. A failed re-check
-  comes with an erratum or a statement correction of the paper (§6.6), and disputes the paper;
+  (stated again and proved equivalent), `known-cases` (instances proved in Lean), `coverage`
+  (every claim of every result, items and sentences outside them, is in a frozen statement) or
+  `numerical` (the numbers of the remarks, examples, tables and figures, recomputed: they are not
+  formalised; a number inside a theorem, proposition, corollary or lemma is a theoretical claim,
+  proved in Lean). Level 3 needs `back-translation`, `coverage` and `numerical`, each confirmed on
+  the whole paper (owner, 2026-12-23); the two others are done in addition. The
+  counter of re-checks (§9) starts again from zero at each new version of `paper.tex` (a change of the `\author` block alone
+  is not one; owner, 2026-12-24): it counts the confirmed re-checks of the current version, one per check type and
+  model. The re-checks confirmed before the last change of these checks (the last row `reset` of
+  `catalogue/garden.md`, written by the owner) count neither there nor for level 3. A failed re-check
+  comes with an erratum or a statement correction of the paper (§6.6), and disputes the paper; a
+  claim that no frozen statement says gets its entry `SC<n>` (§6.6 (a)), logged `incomplete`, not
+  `failed`, and the paper goes back to level 1 until it is frozen and proved;
 - **candidate directions**: a candidate answered by a paper of the library, or known, gets a
   `Dropped` line (§4.1).
 
@@ -988,20 +1047,21 @@ trailers of the loop's merge commits), the gardening log and the human audits. L
 |---|---|---|
 | 0 | submitted | an open pull request (also: disputed, withdrawn, or capped at 0 by a dependency) |
 | 1 | accepted | on `main`, after both referees accepted (or merged by the owner) |
-| 2 | Lean-verified | **every result of the paper frozen** (each theorem, proposition, corollary and lemma, used by other results or not; cited results excepted) and every frozen statement proved (not superseded), audit OK (owner, 2026-12-01: Lean-verified means the whole paper) |
-| 3 | re-verified | level 2, and at least one counted re-check by gardening (§8) |
+| 2 | Lean-verified | **every claim of every result of the paper frozen** (each theorem, proposition, corollary and lemma, used by other results or not; cited results excepted), every frozen statement proved (not superseded), and no entry of §6.6 waiting for a statement (an `SC<n>` not resolved, an `E<k>` revised but not resolved), audit OK (owner, 2026-12-01 and 2026-12-23: Lean-verified means every theoretical claim of the paper) |
+| 3 | re-verified | level 2, and gardening confirmed on the **whole paper**, as it is now (§8): each frozen statement says what the paper says (`back-translation`), no theoretical claim is missing (`coverage`), the numerical claims hold (`numerical`) (owner, 2026-12-23). A new version of `paper.tex` asks for the three again, a new frozen statement for the first two |
 
 - The **level is capped** by the levels of the papers it depends on (§5.6); the paper is
   **conditional** while a dependency is below level 2.
-- A **disputed** paper (an erratum not revised, a refuted frozen statement, or a last re-check that
-  failed) is at level 0, and so caps every paper built on it.
-- A **counter** of the counted re-checks, and two **badges**, independent of the level: **used by
+- A **disputed** paper (an erratum not revised, a refuted frozen statement, or a failed re-check
+  not yet redone) is at level 0, and so caps every paper built on it.
+- A **counter** of the re-checks of the current version (§8), and two **badges**, independent of the level: **used by
   N** (the Lean-verified papers that depend on it) and **audited by a human** (who, when, which
   version: `papers/<P>/human-audits.md`, the owner's file, lines `- <who>, <YYYY-MM-DD>, v<k>:
   <what was checked>`).
 - Both PDFs of a paper (workflow Papers, the reader and the blueprint builds) show the green box
-  "LEAN APPROVED" under each result whose frozen statements are **all** proved, a grey mark
-  "k of n frozen statements proved" under a result with only some proved, and under the title its
+  "LEAN APPROVED" under each result whose frozen statements are **all** proved and that no entry of
+  §6.6 waits for, a grey mark "k of n statements proved" under a result with only some proved (a
+  claim that waits for its frozen statement counts in n), and under the title its
   certification in plain words (for example "Incognita library, P002 version 2. Refereed and
   accepted by two AI referees; not yet formalised in Lean."), with the **coverage** (how many
   of the results level 2 requires have frozen statements, and which do not yet) and the
@@ -1019,11 +1079,12 @@ trailers of the loop's merge commits), the gardening log and the human audits. L
 | Role | Model | Does |
 |---|---|---|
 | `write-paper` | author | writes a paper for an open item of an approved roadmap |
+| `draft-judge` | author | rates the interest of a new paper's draft in its research phase, for its authors (§3); read-only |
 | `referee-scope` | reviewer | novelty and bibliography (technique by technique), KNOWN.md, roadmap fit, interest, attribution, presentation (reader build) |
 | `referee-proofs` | reviewer | checks every node and proof line by line (blueprint build) |
 | `revise` | author | answers referee reports, an erratum or a dependency check, and revises a presentation revision: new version of the paper |
 | `formalize-statements` | author | phase 1: definitions, frozen statements, witnesses, `blueprint.md` |
-| `review-statements` | `opus` (`INCOGNITA_MODEL_FREEZE`) | fidelity of phase 1: back-translation, definitions, witnesses |
+| `review-statements` | reviewer (`INCOGNITA_MODEL_FREEZE`) | fidelity of phase 1: back-translation, definitions, witnesses |
 | `prove` | author | phase 2: proofs of frozen statements, one coherent area per pull request; `formalisation.tex` (optional); errata |
 | `review-pr` | reviewer | every other pull request (proofs, garden, literature, exploration, fixes) |
 | `rubric-<name>` | reviewer | one of Tau Ceti's 11 rubrics, on a Lean pull request (section 6.8) |

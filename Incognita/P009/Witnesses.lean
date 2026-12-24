@@ -8,6 +8,7 @@ module
 public import Incognita.P009.GlrIndex
 public import LMLExplore.Bandits.UCB
 public import LMLExplore.InformationTheory.KullbackLeibler.Gaussian
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Probability.Independence.InfinitePi
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P009
@@ -24,7 +25,10 @@ learners are LMLExplore's index policies (`isIndexPolicy_indexAlgorithm`), with 
 of the Gaussian index (`measurable_gaussianIndex`) and of the restricted index
 (`measurable_klIndex`). The hypotheses "`(π_T) ∈ 𝒮_C(𝒜')`" of `thm:sc` are met by LML's `UCB`
 on two arms `Fin 2`, in `𝒮_{100}((-1, 1))` for the Gaussian family
-(`ucb_isUniformlySuperFastConvergent_gaussian`, from LMLExplore's bound on its pull counts).
+(`ucb_isUniformlySuperFastConvergent_gaussian`, from LMLExplore's bound on its pull counts). The
+Gaussian random walks of `lem:crossing` are the coordinates of the product of `𝒩(0, 1)`
+(`exists_iid_gaussian`); the windows of `lem:maximal` and `lem:robbins` are `[0, 1]`, on which
+`ψ'' = 1` (`gaussian_window_hyps`).
 -/
 
 @[expose] public section
@@ -630,5 +634,621 @@ lemma sum_unimodal_le_integral_satisfiable :
         Set.indicator_of_notMem (show x ∉ Set.Ioc (0 : ℝ) 1 from fun h' ↦ by linarith [h'.2])]
     · subst h
       exact Set.indicator_le_self' (fun _ _ ↦ zero_le_one) y |>.trans (by simp)
+
+/-- `Incognita.Statements.P009.sum_unimodal_le_integral_v2` (correction SC1, the hypotheses of
+`sum_unimodal_le_integral`): `φ = 1_{(0, 1]}`, bounded by `1`, of mode `x* = 1`, and `x_j = j + 1`,
+`h = 1`. -/
+lemma sum_unimodal_le_integral_v2_satisfiable :
+    (∀ x : ℝ, 0 < x → 0 ≤ (Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ)) x) ∧
+    MeasureTheory.IntegrableOn ((Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ))) (Set.Ioi 0) ∧
+    BddAbove ((Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ)) '' Set.Ioi 0) ∧
+    MonotoneOn ((Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ))) (Set.Ioc 0 1) ∧
+    AntitoneOn ((Set.Ioc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ))) (Set.Ici 1 ∩ Set.Ioi 0) ∧
+    (0 : ℝ) < 1 ∧
+    (0 : ℝ) < (fun j : ℕ ↦ (j : ℝ) + 1) 0 ∧
+    ∀ j : ℕ, (fun j : ℕ ↦ (j : ℝ) + 1) j + 1 ≤ (fun j : ℕ ↦ (j : ℝ) + 1) (j + 1) :=
+  sum_unimodal_le_integral_satisfiable
+
+/-- An i.i.d. sequence of law `𝒩(0, 1)`, measurable: the coordinates of the product measure. -/
+lemma exists_iid_gaussian :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (ξ : ℕ → Ω → ℝ), (∀ i, Measurable (ξ i)) ∧
+        (∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) ∧ iIndepFun ξ P :=
+  gauss_mixture_martingale_satisfiable.1
+
+/-- `Incognita.Statements.P009.crossing_drift`: an i.i.d. `𝒩(0, 1)` sequence, `b = γ = 1` and
+`m = 1`. -/
+lemma crossing_drift_satisfiable :
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (ξ : ℕ → Ω → ℝ), (∀ i, Measurable (ξ i)) ∧
+        (∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) ∧ iIndepFun ξ P) ∧
+    (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧ 1 ≤ 1 :=
+  ⟨exists_iid_gaussian, one_pos, one_pos, le_rfl⟩
+
+/-- `Incognita.Statements.P009.crossing_sqrt`: a measurable i.i.d. `𝒩(0, 1)` sequence, `b = 1`
+and `m = 1`. -/
+lemma crossing_sqrt_satisfiable :
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (ξ : ℕ → Ω → ℝ), (∀ i, Measurable (ξ i)) ∧
+        (∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) ∧ iIndepFun ξ P) ∧
+    (0 : ℝ) < 1 ∧ 1 ≤ 1 :=
+  ⟨exists_iid_gaussian, one_pos, le_rfl⟩
+
+/-- `Incognita.Statements.P009.psi2_neg_le`: `b = 1`. -/
+lemma psi2_neg_le_satisfiable : (0 : ℝ) < 1 :=
+  one_pos
+
+/-- `Incognita.Statements.P009.sum_normal_tail`: `b = Δ = 1`. -/
+lemma sum_normal_tail_satisfiable : (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 :=
+  ⟨one_pos, one_pos⟩
+
+/-- `Incognita.Statements.P009.pstar_bound`: `b = 1` and `m = 1`. -/
+lemma pstar_bound_satisfiable : (1 : ℝ) ≤ 1 ∧ 1 ≤ 1 :=
+  ⟨le_rfl, le_rfl⟩
+
+/-- The window `[0, 1]` of the Gaussian family: its ends are natural parameters, and
+`ψ'' = 1` on it. -/
+lemma gaussian_window_hyps :
+    (0 : ℝ) ∈ interior (integrableExpSet id (gaussianReal 0 1)) ∧
+      (1 : ℝ) ∈ interior (integrableExpSet id (gaussianReal 0 1)) ∧
+      ∀ t : ℝ, iteratedDeriv 2 (cgf id (gaussianReal 0 1)) t = 1 := by
+  refine ⟨Icc_subset_interior_gaussian (by norm_num), Icc_subset_interior_gaussian (by norm_num),
+    fun t ↦ ?_⟩
+  rw [LMLExplore.iteratedDeriv_two_cgf_gaussianReal]
+  simp
+
+/-- `Incognita.Statements.P009.glr_window_maximal`: `𝒩(0, 1)`, the window `[0, 1]`, `λ = 1/2`, an
+i.i.d. sequence of law `P_{1/2}`, `N = 1` and `y = 1`. -/
+lemma glr_window_maximal_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c)) ∧
+    (0 : ℝ) ∈ interior (integrableExpSet id (gaussianReal 0 1)) ∧
+    (1 : ℝ) ∈ interior (integrableExpSet id (gaussianReal 0 1)) ∧
+    (0 : ℝ) ≤ 1 / 2 ∧ (1 / 2 : ℝ) ≤ 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) ((gaussianReal 0 1).expFamily id (1 / 2)) P) ∧ iIndepFun X P) ∧
+    1 ≤ 1 ∧ (0 : ℝ) < 1 :=
+  ⟨⟨inferInstance, inferInstance, gaussian_not_ae_eq_const⟩, gaussian_window_hyps.1,
+    gaussian_window_hyps.2.1, by norm_num, by norm_num, exists_iid_expFamily_gaussian (1 / 2),
+    le_rfl, one_pos⟩
+
+/-- `Incognita.Statements.P009.glr_window_expected_max`: the instance of
+`glr_window_maximal_satisfiable`, with `n̄ = 1`. -/
+lemma glr_window_expected_max_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c)) ∧
+    (0 : ℝ) ∈ interior (integrableExpSet id (gaussianReal 0 1)) ∧
+    (1 : ℝ) ∈ interior (integrableExpSet id (gaussianReal 0 1)) ∧
+    (0 : ℝ) ≤ 1 / 2 ∧ (1 / 2 : ℝ) ≤ 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) ((gaussianReal 0 1).expFamily id (1 / 2)) P) ∧ iIndepFun X P) ∧
+    (1 : ℝ) ≤ 1 :=
+  ⟨⟨inferInstance, inferInstance, gaussian_not_ae_eq_const⟩, gaussian_window_hyps.1,
+    gaussian_window_hyps.2.1, by norm_num, by norm_num, exists_iid_expFamily_gaussian (1 / 2),
+    le_rfl⟩
+
+/-- `Incognita.Statements.P009.robbins_mixture`: `𝒩(0, 1)`, the window `[0, 1]`, `v₋ = v₊ = 1`
+(`ψ'' = 1`), `λ = 1/2`, a measurable i.i.d. sequence of law `P_{1/2}`, and `n₁ = 1`. -/
+lemma robbins_mixture_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (0 : ℝ) < 1 ∧
+    (∀ t ∈ Set.Icc (0 : ℝ) 1, (1 : ℝ) ≤ iteratedDeriv 2 (cgf id (gaussianReal 0 1)) t) ∧
+    (∀ t ∈ Set.Icc (0 : ℝ) 1, iteratedDeriv 2 (cgf id (gaussianReal 0 1)) t ≤ 1) ∧
+    (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) ((gaussianReal 0 1).expFamily id (1 / 2)) P) ∧ iIndepFun X P) ∧
+    (0 : ℝ) < 1 :=
+  ⟨gaussian_compact_hyps, one_pos, fun t _ ↦ (gaussian_window_hyps.2.2 t).ge,
+    fun t _ ↦ (gaussian_window_hyps.2.2 t).le, by norm_num, exists_iid_expFamily_gaussian (1 / 2),
+    one_pos⟩
+
+/-- `Incognita.Statements.P009.robbins_expected_excess`: the instance of
+`robbins_mixture_satisfiable`, with `n₀ = 8 = 8 / (v₋ |W⁻|²)`. -/
+lemma robbins_expected_excess_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (0 : ℝ) < 1 ∧
+    (∀ t ∈ Set.Icc (0 : ℝ) 1, (1 : ℝ) ≤ iteratedDeriv 2 (cgf id (gaussianReal 0 1)) t) ∧
+    (∀ t ∈ Set.Icc (0 : ℝ) 1, iteratedDeriv 2 (cgf id (gaussianReal 0 1)) t ≤ 1) ∧
+    (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) ((gaussianReal 0 1).expFamily id (1 / 2)) P) ∧ iIndepFun X P) ∧
+    (0 : ℝ) < 8 ∧ 8 / (1 * (1 - 0) ^ 2) ≤ (8 : ℝ) :=
+  ⟨gaussian_compact_hyps, one_pos, fun t _ ↦ (gaussian_window_hyps.2.2 t).ge,
+    fun t _ ↦ (gaussian_window_hyps.2.2 t).le, by norm_num, exists_iid_expFamily_gaussian (1 / 2),
+    by norm_num, by norm_num⟩
+
+/-- `Incognita.Statements.P009.gauss_tail_shift`: `b = 1` and `u = 0`. -/
+lemma gauss_tail_shift_satisfiable : (0 : ℝ) < 1 ∧ (0 : ℝ) ≤ 0 :=
+  ⟨one_pos, le_rfl⟩
+
+/-- `Incognita.Statements.P009.gauss_tail_sums`: `b = 1` (the conclusion quantifies over `ξ`, `x`
+and `T`). -/
+lemma gauss_tail_sums_satisfiable : (0 : ℝ) < 1 :=
+  one_pos
+
+/-- `Incognita.Statements.P009.pstar_bound_sharp`: `b = 1` and `m = 1`. -/
+lemma pstar_bound_sharp_satisfiable : (1 : ℝ) ≤ 1 ∧ 1 ≤ 1 :=
+  ⟨le_rfl, le_rfl⟩
+
+/-- `Incognita.Statements.P009.concave_boundary_crossing`: `κ_M = 1`, `K = 2`, `c_M = 0`, `T = 3`,
+`ℓ = 1`, an i.i.d. `𝒩(0, 1)` sequence and `x = 1`. -/
+lemma concave_boundary_crossing_satisfiable :
+    (0 : ℝ) < 1 ∧ 2 ≤ 2 ∧ (0 : ℝ) ≤ 0 ∧ 3 ≤ 3 ∧ (0 : ℝ) < 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (ξ : ℕ → Ω → ℝ), (∀ i, Measurable (ξ i)) ∧
+        (∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) ∧ iIndepFun ξ P) ∧
+    (0 : ℝ) < 1 :=
+  ⟨one_pos, le_rfl, le_rfl, le_rfl, one_pos, exists_iid_gaussian, one_pos⟩
+
+/-- `Incognita.Statements.P009.gaussian_index_blocks`: an i.i.d. `𝒩(0, 1)` sequence (`θ₀ = 0`),
+`x = 1`, `G = 0` and `m = M = 1`. -/
+lemma gaussian_index_blocks_satisfiable :
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) (gaussianReal 0 1) P) ∧ iIndepFun X P) ∧
+    (0 : ℝ) < 1 ∧ (∀ t : ℝ, 1 ≤ t → (0 : ℝ) ≤ (fun _ ↦ 0 : ℝ → ℝ) t) ∧
+    AntitoneOn (fun _ ↦ 0 : ℝ → ℝ) (Set.Ici 1) ∧ (1 : ℝ) ≤ 1 ∧ (1 : ℝ) ≤ 1 :=
+  ⟨exists_iid_gaussian, one_pos, fun _ _ ↦ le_rfl, fun _ _ _ _ _ ↦ le_rfl, le_rfl, le_rfl⟩
+
+/-- The setting of the mixture lemma for the Gaussian family: under `ℙ t` (the product of
+`P_t = 𝒩(t, 1)`) the coordinates are i.i.d. of law `P_t`; the randomization is trivial
+(`U : Ω → Unit`) and the stopping time is `τ = 0`. -/
+lemma exists_mixture_setting_gaussian :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : ℝ → Measure Ω) (X : ℕ → Ω → ℝ) (U : Ω → Unit)
+      (τ : Ω → ℕ∞), (∀ t, IsProbabilityMeasure (P t)) ∧ (∀ i, Measurable (X i)) ∧
+      Measurable U ∧ (∀ t i, HasLaw (X i) ((gaussianReal 0 1).expFamily id t) (P t)) ∧
+      (∀ t, iIndepFun X (P t)) ∧ (∀ t, IndepFun U (fun ω i ↦ X i ω) (P t)) ∧
+      (∀ t, (P t).map U = (P 0).map U) ∧
+      (∀ n : ℕ, @MeasurableSet Ω
+        (MeasurableSpace.comap (fun ω ↦ (U ω, fun i : Fin n ↦ X i ω)) inferInstance)
+        {ω | τ ω ≤ n}) ∧
+      ∀ t, ∫⁻ ω, (τ ω : ENNReal) ∂(P t) = 0 := by
+  have hP : ∀ t, IsProbabilityMeasure ((gaussianReal 0 1).expFamily id t) := fun t ↦ by
+    rw [LMLExplore.expFamily_gaussianReal]
+    infer_instance
+  refine ⟨ℕ → ℝ, inferInstance,
+    fun t ↦ Measure.infinitePi fun _ ↦ (gaussianReal 0 1).expFamily id t, fun i ω ↦ ω i,
+    fun _ ↦ (), fun _ ↦ 0, fun t ↦ inferInstance, fun i ↦ measurable_pi_apply i, measurable_const,
+    fun t i ↦ ⟨(measurable_pi_apply i).aemeasurable, Measure.infinitePi_map_eval _ i⟩,
+    fun t ↦ iIndepFun_infinitePi (X := fun _ x ↦ x) fun _ ↦ measurable_id,
+    fun t ↦ indepFun_const_left _ _, fun t ↦ ?_, fun n ↦ ?_, fun t ↦ by simp⟩
+  · simp [Measure.map_const]
+  · simp
+
+/-- The numbers of the witnesses of `lem:mixture`: `ϑ = 0`, `u₀ = 128`, `u₁ = 256`, `ℓ̄ = 64`,
+`v₋ = v₊ = 1` (so `r = 1` and `n* = 1`). -/
+lemma mixture_numbers :
+    (4 : ℝ) * 64 ^ 2 / (1 * 128 ^ 2) = 1 ∧ Real.log (256 / 128) * √64 ≤ Real.exp 8 := by
+  refine ⟨by norm_num, ?_⟩
+  have h8 : √(64 : ℝ) = 8 := by
+    rw [show (64 : ℝ) = 8 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hlog : Real.log (256 / 128 : ℝ) ≤ 1 := by
+    rw [show (256 / 128 : ℝ) = 2 by norm_num]
+    exact (Real.log_two_lt_d9.trans (by norm_num)).le
+  have hexp := Real.add_one_le_exp (8 : ℝ)
+  rw [h8]
+  nlinarith
+
+/-- `Incognita.Statements.P009.mixture_lower`: `𝒩(0, 1)`, `ϑ = 0`, `u₀ = 128`, `u₁ = 256`,
+`ε = 1`, `ℓ̄ = 64`, `δ = 0`, `v₋ = v₊ = 1`, the setting of `exists_mixture_setting_gaussian`
+(`τ = 0`), and the two conditions of (i): `ℓ̄ ≥ 1/q_1 = 4` and
+`log 2 · 8 ≤ e^{q_1 ℓ̄ / 2} = e^8`. -/
+lemma mixture_lower_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c)) ∧
+    (0 : ℝ) ∈ interior (integrableExpSet id (gaussianReal 0 1)) ∧
+    (0 : ℝ) < 128 ∧ (128 : ℝ) < 256 ∧ (1 : ℝ) ∈ Set.Ioc 0 1 ∧ (0 : ℝ) < 64 ∧
+    (0 : ℝ) ∈ Set.Icc 0 (128 / 64) ∧
+    Set.Icc ((0 : ℝ) - (1 + 1) * 256) (0 + 0) ⊆ interior (integrableExpSet id (gaussianReal 0 1)) ∧
+    (0 : ℝ) < 1 ∧
+    (∀ t : ℝ, (1 : ℝ) ≤ iteratedDeriv 2 (cgf id (gaussianReal 0 1)) t) ∧
+    (∀ t : ℝ, iteratedDeriv 2 (cgf id (gaussianReal 0 1)) t ≤ 1) ∧
+    (1 : ℝ) ≤ 4 * 64 ^ 2 / (1 * 128 ^ 2) ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : ℝ → Measure Ω) (X : ℕ → Ω → ℝ) (U : Ω → Unit)
+      (τ : Ω → ℕ∞), (∀ t, IsProbabilityMeasure (P t)) ∧ (∀ i, Measurable (X i)) ∧
+      Measurable U ∧ (∀ t i, HasLaw (X i) ((gaussianReal 0 1).expFamily id t) (P t)) ∧
+      (∀ t, iIndepFun X (P t)) ∧ (∀ t, IndepFun U (fun ω i ↦ X i ω) (P t)) ∧
+      (∀ t, (P t).map U = (P 0).map U) ∧
+      (∀ n : ℕ, @MeasurableSet Ω
+        (MeasurableSpace.comap (fun ω ↦ (U ω, fun i : Fin n ↦ X i ω)) inferInstance)
+        {ω | τ ω ≤ n}) ∧
+      ∀ u : ℝ, ENNReal.ofReal (InformationTheory.klDiv ((gaussianReal 0 1).expFamily id (0 - u))
+          ((gaussianReal 0 1).expFamily id 0)).toReal * ∫⁻ ω, (τ ω : ENNReal) ∂(P (0 - u)) ≤
+        ENNReal.ofReal 64) ∧
+    1 / min (1 / (4 * (1 / 1 : ℝ))) ((1 ^ 2 / (1 / 1 * (1 + 2 * 1))) /
+      (1 + 1 ^ 2 / (1 / 1 * (1 + 2 * 1)))) ≤ (64 : ℝ) ∧
+    Real.log (256 / 128) * √64 ≤ Real.exp (min (1 / (4 * (1 / 1 : ℝ)))
+      ((1 ^ 2 / (1 / 1 * (1 + 2 * 1))) / (1 + 1 ^ 2 / (1 / 1 * (1 + 2 * 1)))) * 64 / 2) := by
+  obtain ⟨Ω, mΩ, P, X, U, τ, hP, hXm, hUm, hX, hXind, hU, hUlaw, hτ, hτ0⟩ :=
+    exists_mixture_setting_gaussian
+  have hq : min (1 / (4 * (1 / 1 : ℝ))) ((1 ^ 2 / (1 / 1 * (1 + 2 * 1))) /
+      (1 + 1 ^ 2 / (1 / 1 * (1 + 2 * 1)))) = 1 / 4 := by norm_num
+  refine ⟨⟨inferInstance, inferInstance, gaussian_not_ae_eq_const⟩, gaussian_window_hyps.1,
+    by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, fun t _ ↦ by simp,
+    one_pos, fun t ↦ (gaussian_window_hyps.2.2 t).ge, fun t ↦ (gaussian_window_hyps.2.2 t).le,
+    mixture_numbers.1.ge, ⟨Ω, mΩ, P, X, U, τ, hP, hXm, hUm, hX, hXind, hU, hUlaw, hτ,
+      fun u ↦ by simp [hτ0]⟩, by rw [hq]; norm_num, ?_⟩
+  rw [hq, show (1 / 4 : ℝ) * 64 / 2 = 8 by norm_num]
+  exact mixture_numbers.2
+
+/-- `Incognita.Statements.P009.mixture_lower_localized`: the instance of
+`mixture_lower_satisfiable` (`ε = 1`), and the three conditions of (ii): `ℓ̄ = 64 ≥ max {24, 20}`,
+`log 2 · 8 ≤ e^{ℓ̄/8} = e^8` and `2 J(n*) = 2 J(1) = 2 ≤ e^{ℓ̄/64} = e`. -/
+lemma mixture_lower_localized_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c)) ∧
+    (0 : ℝ) ∈ interior (integrableExpSet id (gaussianReal 0 1)) ∧
+    (0 : ℝ) < 128 ∧ (128 : ℝ) < 256 ∧ (0 : ℝ) < 64 ∧ (0 : ℝ) ∈ Set.Icc 0 (128 / 64) ∧
+    Set.Icc ((0 : ℝ) - 2 * 256) (0 + 0) ⊆ interior (integrableExpSet id (gaussianReal 0 1)) ∧
+    (0 : ℝ) < 1 ∧
+    (∀ t : ℝ, (1 : ℝ) ≤ iteratedDeriv 2 (cgf id (gaussianReal 0 1)) t) ∧
+    (∀ t : ℝ, iteratedDeriv 2 (cgf id (gaussianReal 0 1)) t ≤ 1) ∧
+    (1 : ℝ) ≤ 4 * 64 ^ 2 / (1 * 128 ^ 2) ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : ℝ → Measure Ω) (X : ℕ → Ω → ℝ) (U : Ω → Unit)
+      (τ : Ω → ℕ∞), (∀ t, IsProbabilityMeasure (P t)) ∧ (∀ i, Measurable (X i)) ∧
+      Measurable U ∧ (∀ t i, HasLaw (X i) ((gaussianReal 0 1).expFamily id t) (P t)) ∧
+      (∀ t, iIndepFun X (P t)) ∧ (∀ t, IndepFun U (fun ω i ↦ X i ω) (P t)) ∧
+      (∀ t, (P t).map U = (P 0).map U) ∧
+      (∀ n : ℕ, @MeasurableSet Ω
+        (MeasurableSpace.comap (fun ω ↦ (U ω, fun i : Fin n ↦ X i ω)) inferInstance)
+        {ω | τ ω ≤ n}) ∧
+      ∀ u : ℝ, ENNReal.ofReal (InformationTheory.klDiv ((gaussianReal 0 1).expFamily id (0 - u))
+          ((gaussianReal 0 1).expFamily id 0)).toReal * ∫⁻ ω, (τ ω : ENNReal) ∂(P (0 - u)) ≤
+        ENNReal.ofReal 64) ∧
+    max (24 * (1 / 1 : ℝ)) 20 ≤ 64 ∧
+    Real.log (256 / 128) * √64 ≤ Real.exp (64 / (8 * (1 / 1 : ℝ))) ∧
+    2 * ((⌊Real.logb 2 (4 * 64 ^ 2 / (1 * 128 ^ 2))⌋₊ : ℝ) + 1) ≤
+      Real.exp (64 / (64 * (1 / 1 : ℝ))) := by
+  obtain ⟨h𝔪, h0, -, -, -, -, -, -, -, hv, hv', hn, hset, -, -⟩ := mixture_lower_satisfiable
+  refine ⟨h𝔪, h0, by norm_num, by norm_num, by norm_num, by norm_num, fun t _ ↦ by simp,
+    one_pos, hv, hv', hn, hset, by norm_num, ?_, ?_⟩
+  · rw [show (64 : ℝ) / (8 * (1 / 1)) = 8 by norm_num]
+    exact mixture_numbers.2
+  · rw [mixture_numbers.1, show (64 : ℝ) / (64 * (1 / 1)) = 1 by norm_num]
+    have := Real.exp_one_gt_d9
+    simp only [Real.logb_one, Nat.floor_zero, Nat.cast_zero, zero_add]
+    linarith
+
+/-- `Incognita.Statements.P009.mixture_constants_gaussian` has no hypothesis. -/
+lemma mixture_constants_gaussian_satisfiable : True :=
+  trivial
+
+/-! ### The anytime upper bounds of Appendix `sec:pf-anytime` -/
+
+/-- `Incognita.Statements.P009.raised_boundary_monotone`: `ϑ = 1` and `n = s = 1`. -/
+lemma raised_boundary_monotone_satisfiable : (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧ 1 ≤ 1 :=
+  ⟨one_pos, le_rfl, le_rfl⟩
+
+/-- `Incognita.Statements.P009.normal_raised`: `ϑ = ℓ = Δ = 1`. -/
+lemma normal_raised_satisfiable : (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 :=
+  ⟨one_pos, le_rfl⟩
+
+/-- `Incognita.Statements.P009.raised_crossing`: an i.i.d. `𝒩(0, 1)` sequence, measurable, and
+`ϑ = ℓ = γ = 1`. -/
+lemma raised_crossing_satisfiable :
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (ξ : ℕ → Ω → ℝ), (∀ i, Measurable (ξ i)) ∧
+        (∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) ∧ iIndepFun ξ P) ∧
+    (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 :=
+  ⟨exists_iid_gaussian, one_pos, le_rfl⟩
+
+/-- `Incognita.Statements.P009.decomposition`: an i.i.d. `𝒩(0, 1)` sequence, the constant level
+`ℓ = 1` (the boundary `G = √2`, for which (`eq:3-D`) holds with equality: `D_t(n, s)` does not
+depend on `t`), `T = 2`, an index policy of this Gaussian index on `Bool`, and `exampleθ` with the
+sub-optimal arm `false`. -/
+lemma decomposition_satisfiable :
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (ξ : ℕ → Ω → ℝ), (∀ i, Measurable (ξ i)) ∧
+        (∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) ∧ iIndepFun ξ P) ∧
+    (∀ t n : ℕ, 1 ≤ t → 1 ≤ n → (0 : ℝ) < (fun _ _ ↦ 1 : ℕ → ℕ → ℝ) t n) ∧ 2 ≤ 2 ∧
+    (∀ n s t : ℕ, 1 ≤ n → n ≤ s → s ≤ t →
+      √(2 * (fun _ _ ↦ 1 : ℕ → ℕ → ℝ) t s) * √((n : ℝ) / s) -
+          √(2 * (fun _ _ ↦ 1 : ℕ → ℕ → ℝ) t n) ≤
+        √(2 * (fun _ _ ↦ 1 : ℕ → ℕ → ℝ) s s) * √((n : ℝ) / s) -
+          √(2 * (fun _ _ ↦ 1 : ℕ → ℕ → ℝ) s n)) ∧
+    (∀ n s t : ℕ, 1 ≤ s → s < n → n ≤ t → t ≤ 2 - 1 →
+      √(2 * (fun _ _ ↦ 1 : ℕ → ℕ → ℝ) t s) * √((n : ℝ) / s) -
+          √(2 * (fun _ _ ↦ 1 : ℕ → ℕ → ℝ) t n) ≤
+        √(2 * (fun _ _ ↦ 1 : ℕ → ℕ → ℝ) 2 s) * √((n : ℝ) / s) -
+          √(2 * (fun _ _ ↦ 1 : ℕ → ℕ → ℝ) 2 n)) ∧
+    (∃ alg : Algorithm Unit Bool ℝ, IsIndexPolicy alg (gaussianIndex fun _ _ ↦ 1)) ∧
+    exampleθ false < ⨆ k, exampleθ k :=
+  ⟨exists_iid_gaussian, fun _ _ _ _ ↦ one_pos, le_rfl, fun _ _ _ _ _ _ ↦ le_rfl,
+    fun _ _ _ _ _ _ _ ↦ le_rfl, exists_isIndexPolicy_gaussianIndex _, exampleθ_false_lt⟩
+
+/-- `Incognita.Statements.P009.decomposition_margins` has no hypothesis. -/
+lemma decomposition_margins_satisfiable : True :=
+  trivial
+
+/-- `Incognita.Statements.P009.decomp_raised`: `ϑ = 1`, `κ = 0`, `ℓ_min = 1`, an i.i.d.
+`𝒩(0, 1)` sequence, `T = 2`, `UCB-R` with these parameters on `Bool`, and `exampleθ` with the
+sub-optimal arm `false`. -/
+lemma decomp_raised_satisfiable :
+    (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (ξ : ℕ → Ω → ℝ), (∀ i, Measurable (ξ i)) ∧
+        (∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) ∧ iIndepFun ξ P) ∧ 2 ≤ 2 ∧
+    (∃ alg : Algorithm Unit Bool ℝ, IsIndexPolicy alg (gaussianIndex (raisedLevel (1 / 2) 0 1 1))) ∧
+    exampleθ false < ⨆ k, exampleθ k :=
+  ⟨one_pos, le_rfl, exists_iid_gaussian, le_rfl, exists_isIndexPolicy_gaussianIndex _,
+    exampleθ_false_lt⟩
+
+/-- `Incognita.Statements.P009.ucba_upper`: the constant level `ℓ = 1` (positive,
+non-decreasing), `UCB-A` with it on `Bool`, `exampleθ` with the sub-optimal arm `false`, and
+`T = 2`. -/
+lemma ucba_upper_satisfiable :
+    (∀ t : ℕ, 1 ≤ t → (0 : ℝ) < (fun _ ↦ 1 : ℕ → ℝ) t) ∧
+    (∀ t t' : ℕ, 1 ≤ t → t ≤ t' → (fun _ ↦ 1 : ℕ → ℝ) t ≤ (fun _ ↦ 1 : ℕ → ℝ) t') ∧
+    (∃ alg : Algorithm Unit Bool ℝ, IsIndexPolicy alg (gaussianIndex fun _ _ ↦ 1)) ∧
+    exampleθ false < ⨆ k, exampleθ k ∧ 2 ≤ 2 :=
+  ⟨fun _ _ ↦ one_pos, fun _ _ _ _ ↦ le_rfl, exists_isIndexPolicy_gaussianIndex _,
+    exampleθ_false_lt, le_rfl⟩
+
+/-- `Incognita.Statements.P009.ucba_upper_anytime`: `β = 0`, `κ = 0`, `ℓ_min = 1`; `UCB-A` with this
+level exists on `Bool`, and `exampleθ` has the sub-optimal arm `false`. -/
+lemma ucba_upper_anytime_satisfiable :
+    (0 : ℝ) ≤ 0 ∧ (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) < 1 ∧
+    (∃ alg : Algorithm Unit Bool ℝ,
+      IsIndexPolicy alg (gaussianIndex fun t _ ↦ anytimeLevel 0 0 1 t)) ∧
+    exampleθ false < ⨆ k, exampleθ k :=
+  ⟨le_rfl, by norm_num, one_pos, exists_isIndexPolicy_gaussianIndex _, exampleθ_false_lt⟩
+
+/-- `Incognita.Statements.P009.anytime_upper_ucbR`: `ϑ = 1`, `κ = 0`, `ℓ_min = 1 ∈ [ϑ, 2]`;
+`UCB-R` with these parameters exists on `Bool`, and `exampleθ` has the sub-optimal arm `false`. -/
+lemma anytime_upper_ucbR_satisfiable :
+    (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧ (0 : ℝ) ≤ 0 ∧ (1 : ℝ) ∈ Set.Icc (1 : ℝ) 2 ∧
+    (∃ alg : Algorithm Unit Bool ℝ, IsIndexPolicy alg (gaussianIndex (raisedLevel (1 / 2) 0 1 1))) ∧
+    exampleθ false < ⨆ k, exampleθ k :=
+  ⟨one_pos, le_rfl, le_rfl, by norm_num, ucbR_upper_anytime_satisfiable⟩
+
+/-- `Incognita.Statements.P009.anytime_upper_klucbR`: `𝒩(0, 1)` and `[0, 1]`, `ϑ = 1`, `κ = 0`,
+`ℓ_min = 1`; `KL-UCB-R_𝒜` with these parameters exists on `Bool`; `exampleθ ∈ [0, 1]^Bool` with the
+sub-optimal arm `false`. -/
+lemma anytime_upper_klucbR_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧ (0 : ℝ) < 1 ∧
+    (∃ alg : Algorithm Unit Bool ℝ,
+      IsIndexPolicy alg (klIndex (gaussianReal 0 1) 0 1 (raisedLevel (1 / 2) 0 1 1))) ∧
+    (∀ k, exampleθ k ∈ Set.Icc (0 : ℝ) 1) ∧ exampleθ false < ⨆ k, exampleθ k :=
+  ⟨gaussian_compact_hyps, one_pos, le_rfl, one_pos, exists_isIndexPolicy_klIndex _, exampleθ_mem,
+    exampleθ_false_lt⟩
+
+/-- On `[0, 1]`, the largest divergence `Ī` of the Gaussian family is at most `1/2`
+(`I(t, λ) = (t - λ)² / 2`). -/
+lemma sSup_klDiv_gaussian_le :
+    sSup ((fun p : ℝ × ℝ ↦ (InformationTheory.klDiv ((gaussianReal 0 1).expFamily id p.1)
+      ((gaussianReal 0 1).expFamily id p.2)).toReal) '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1))
+      ≤ 1 / 2 := by
+  refine csSup_le ⟨_, (0, 0), ⟨⟨le_rfl, zero_le_one⟩, le_rfl, zero_le_one⟩, rfl⟩ ?_
+  rintro _ ⟨p, ⟨⟨h1, h1'⟩, h2, h2'⟩, rfl⟩
+  simp only [toReal_klDiv_expFamily_gaussian]
+  nlinarith
+
+/-- `Incognita.Statements.P009.normal_raised_kl`: `𝒩(0, 1)`, `[0, 1]`, `ϑ = 1`, `θ_a = 1/2`,
+`w = 1`, `ℓ = 2 ≥ 4 Ī` (`Ī ≤ 1/2`), and a measurable i.i.d. sequence of law `P_{1/2}`. -/
+lemma normal_raised_kl_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧
+    (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧ (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧ (1 / 2 : ℝ) < 1 ∧
+    4 * sSup ((fun p : ℝ × ℝ ↦ (InformationTheory.klDiv ((gaussianReal 0 1).expFamily id p.1)
+      ((gaussianReal 0 1).expFamily id p.2)).toReal) '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1))
+      ≤ 2 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) ((gaussianReal 0 1).expFamily id (1 / 2)) P) ∧ iIndepFun X P) :=
+  ⟨gaussian_compact_hyps, one_pos, le_rfl, by norm_num, by norm_num, by norm_num,
+    by linarith [sSup_klDiv_gaussian_le], exists_iid_expFamily_gaussian (1 / 2)⟩
+
+/-- `Incognita.Statements.P009.raised_crossing_kl`: `𝒩(0, 1)`, `[0, 1]`, `ϑ = 1`, `θ⋆ = 1`,
+`g = 1/2` (`w = 1/2 > 0`), `ℓ = 1`, and a measurable i.i.d. sequence of law `P_1`. -/
+lemma raised_crossing_kl_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    (0 : ℝ) < 1 ∧ (1 : ℝ) ≤ 1 ∧
+    (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧ (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) < 1 - 1 / 2 ∧ (1 : ℝ) ≤ 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ), (∀ i, Measurable (X i)) ∧
+        (∀ i, HasLaw (X i) ((gaussianReal 0 1).expFamily id 1) P) ∧ iIndepFun X P) :=
+  ⟨gaussian_compact_hyps, one_pos, le_rfl, by norm_num, by norm_num, by norm_num, le_rfl,
+    exists_iid_expFamily_gaussian 1⟩
+
+/-! ### Appendices `sec:pf-hk`, `sec:pf-ma3`, `sec:pf-class`: the remaining nodes -/
+
+/-- `Incognita.Statements.P009.mixture_lower_set`: the instance of `mixture_lower_satisfiable`
+(`τ = 0`, so (`eq:H`) holds at every `u`), and the Borel set `S = [u₀, u₁] = [128, 256]`, with
+`Λ_S = log 2 > 0`. -/
+lemma mixture_lower_set_satisfiable :
+    ((SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c)) ∧
+    (0 : ℝ) ∈ interior (integrableExpSet id (gaussianReal 0 1)) ∧
+    (0 : ℝ) < 128 ∧ (128 : ℝ) < 256 ∧ (1 : ℝ) ∈ Set.Ioc 0 1 ∧ (0 : ℝ) < 64 ∧
+    (0 : ℝ) ∈ Set.Icc 0 (128 / 64) ∧
+    Set.Icc ((0 : ℝ) - (1 + 1) * 256) (0 + 0) ⊆ interior (integrableExpSet id (gaussianReal 0 1)) ∧
+    (0 : ℝ) < 1 ∧
+    (∀ t : ℝ, (1 : ℝ) ≤ iteratedDeriv 2 (cgf id (gaussianReal 0 1)) t) ∧
+    (∀ t : ℝ, iteratedDeriv 2 (cgf id (gaussianReal 0 1)) t ≤ 1) ∧
+    (1 : ℝ) ≤ 4 * 64 ^ 2 / (1 * 128 ^ 2) ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : ℝ → Measure Ω) (X : ℕ → Ω → ℝ) (U : Ω → Unit)
+      (τ : Ω → ℕ∞), (∀ t, IsProbabilityMeasure (P t)) ∧ (∀ i, Measurable (X i)) ∧
+      Measurable U ∧ (∀ t i, HasLaw (X i) ((gaussianReal 0 1).expFamily id t) (P t)) ∧
+      (∀ t, iIndepFun X (P t)) ∧ (∀ t, IndepFun U (fun ω i ↦ X i ω) (P t)) ∧
+      (∀ t, (P t).map U = (P 0).map U) ∧
+      (∀ n : ℕ, @MeasurableSet Ω
+        (MeasurableSpace.comap (fun ω ↦ (U ω, fun i : Fin n ↦ X i ω)) inferInstance)
+        {ω | τ ω ≤ n}) ∧
+      ∀ u : ℝ, ENNReal.ofReal (InformationTheory.klDiv ((gaussianReal 0 1).expFamily id (0 - u))
+          ((gaussianReal 0 1).expFamily id 0)).toReal * ∫⁻ ω, (τ ω : ENNReal) ∂(P (0 - u)) ≤
+        ENNReal.ofReal 64) ∧
+    1 / min (1 / (4 * (1 / 1 : ℝ))) ((1 ^ 2 / (1 / 1 * (1 + 2 * 1))) /
+      (1 + 1 ^ 2 / (1 / 1 * (1 + 2 * 1)))) ≤ (64 : ℝ) ∧
+    Real.log (256 / 128) * √64 ≤ Real.exp (min (1 / (4 * (1 / 1 : ℝ)))
+      ((1 ^ 2 / (1 / 1 * (1 + 2 * 1))) / (1 + 1 ^ 2 / (1 / 1 * (1 + 2 * 1)))) * 64 / 2)) ∧
+    MeasurableSet (Set.Icc (128 : ℝ) 256) ∧ Set.Icc (128 : ℝ) 256 ⊆ Set.Icc 128 256 ∧
+    0 < ∫ u in Set.Icc (128 : ℝ) 256, u⁻¹ := by
+  refine ⟨mixture_lower_satisfiable, measurableSet_Icc, subset_rfl, ?_⟩
+  rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by norm_num),
+    integral_inv_of_pos (by norm_num) (by norm_num)]
+  exact Real.log_pos (by norm_num)
+
+/-- `Incognita.Statements.P009.constant_level_remainder`: `ℓ = 1`, `T = 2`, the Gaussian index at
+the constant level `1` on `Bool`, and `exampleθ` with the sub-optimal arm `false`. -/
+lemma constant_level_remainder_satisfiable :
+    (0 : ℝ) < 1 ∧ 2 ≤ 2 ∧
+    (∃ alg : Algorithm Unit Bool ℝ, IsIndexPolicy alg (gaussianIndex fun _ _ ↦ 1)) ∧
+    exampleθ false < ⨆ k, exampleθ k :=
+  ⟨one_pos, le_rfl, exists_isIndexPolicy_gaussianIndex _, exampleθ_false_lt⟩
+
+/-- `Incognita.Statements.P009.ucba_pointwise_remainder`: the instance of
+`ucba_upper_satisfiable` (the same hypotheses). -/
+lemma ucba_pointwise_remainder_satisfiable :
+    (∀ t : ℕ, 1 ≤ t → (0 : ℝ) < (fun _ ↦ 1 : ℕ → ℝ) t) ∧
+    (∀ t t' : ℕ, 1 ≤ t → t ≤ t' → (fun _ ↦ 1 : ℕ → ℝ) t ≤ (fun _ ↦ 1 : ℕ → ℝ) t') ∧
+    (∃ alg : Algorithm Unit Bool ℝ, IsIndexPolicy alg (gaussianIndex fun _ _ ↦ 1)) ∧
+    exampleθ false < ⨆ k, exampleθ k ∧ 2 ≤ 2 :=
+  ucba_upper_satisfiable
+
+/-- The level `log 3 - (3/2) log log 3 + 2` of `KL-UCB_𝒜` with `κ = -2` at `T = 3` is positive:
+`log log 3 ≤ log 3 - 1` and `log 3 < 2`. -/
+lemma constantLevel_three_pos : 0 < constantLevel (3 / 2) (-2) 3 := by
+  have h3 : (0 : ℝ) < Real.log 3 := Real.log_pos (by norm_num)
+  have hll := Real.log_le_sub_one_of_pos h3
+  have h2 : Real.log 3 < 3 - 1 := Real.log_lt_sub_one_of_pos (by norm_num) (by norm_num)
+  simp only [constantLevel, Nat.cast_ofNat]
+  linarith
+
+/-- `Incognita.Statements.P009.hk_upper_klucb`: `𝒩(0, 1)` and `[0, 1]`, `Bool`, `κ = -2`, `T = 3`
+(`ℓ > 0`: `constantLevel_three_pos`), `KL-UCB_𝒜` at this level, and `exampleθ ∈ [0, 1]^Bool`
+(its Gaussian instance is Markov) with the sub-optimal arm `false`. -/
+lemma hk_upper_klucb_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    Nontrivial Bool ∧ 3 ≤ 3 ∧ 0 < constantLevel (3 / 2) (-2) 3 ∧
+    (∃ alg : Algorithm Unit Bool ℝ,
+      IsIndexPolicy alg (klIndex (gaussianReal 0 1) 0 1 fun _ _ ↦ constantLevel (3 / 2) (-2) 3)) ∧
+    (∀ k, exampleθ k ∈ Set.Icc (0 : ℝ) 1) ∧
+    IsMarkovKernel (expFamilyBandit (gaussianReal 0 1) exampleθ) ∧
+    exampleθ false < ⨆ k, exampleθ k :=
+  ⟨gaussian_compact_hyps, inferInstance, le_rfl, constantLevel_three_pos,
+    exists_isIndexPolicy_klIndex _, exampleθ_mem, inferInstance, exampleθ_false_lt⟩
+
+/-- `Incognita.Statements.P009.hk_upper_klucb_const`: `𝒩(0, 1)`, `[0, 1]` and `κ = -2`; the
+hypotheses of its conclusion hold together at `T = 3`, as in `hk_upper_klucb_satisfiable`. -/
+lemma hk_upper_klucb_const_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    Nontrivial Bool ∧ 3 ≤ 3 ∧ 0 < constantLevel (3 / 2) (-2) 3 ∧
+    (∃ alg : Algorithm Unit Bool ℝ,
+      IsIndexPolicy alg (klIndex (gaussianReal 0 1) 0 1 fun _ _ ↦ constantLevel (3 / 2) (-2) 3)) ∧
+    (∀ k, exampleθ k ∈ Set.Icc (0 : ℝ) 1) ∧
+    IsMarkovKernel (expFamilyBandit (gaussianReal 0 1) exampleθ) ∧
+    exampleθ false < ⨆ k, exampleθ k :=
+  hk_upper_klucb_satisfiable
+
+/-- `Incognita.Statements.P009.hk_klucb_uniformClass`: `𝒩(0, 1)`, `[0, 1]`, `Bool`, `κ = 0`, and a
+family of `KL-UCB_𝒜` (an index policy at every horizon). -/
+lemma hk_klucb_uniformClass_satisfiable :
+    (SigmaFinite (gaussianReal 0 1) ∧ NeZero (gaussianReal 0 1) ∧
+      (∀ c : ℝ, ¬ id =ᵐ[gaussianReal 0 1] fun _ ↦ c) ∧ (0 : ℝ) < 1 ∧
+      Set.Icc (0 : ℝ) 1 ⊆ interior (integrableExpSet id (gaussianReal 0 1))) ∧
+    Nontrivial Bool ∧
+    ∃ π : ℕ → Algorithm Unit Bool ℝ, ∀ T : ℕ, 3 ≤ T →
+      IsIndexPolicy (π T) (klIndex (gaussianReal 0 1) 0 1 fun _ _ ↦ constantLevel (3 / 2) 0 T) :=
+  ⟨gaussian_compact_hyps, inferInstance, fun _ ↦ (exists_isIndexPolicy_klIndex _).choose,
+    fun _ _ ↦ (exists_isIndexPolicy_klIndex _).choose_spec⟩
+
+/-- `Incognita.Statements.P009.hk_upper_ucb2l` has no hypothesis; the learners of its conclusion
+exist at every horizon (`ucb2l_upper_satisfiable`). -/
+lemma hk_upper_ucb2l_satisfiable :
+    (∀ T : ℕ, ∃ alg : Algorithm Unit Bool ℝ,
+      IsIndexPolicy alg (gaussianIndex fun _ N ↦ ucb2lLevel T N)) ∧
+    exampleθ false < ⨆ k, exampleθ k :=
+  ucb2l_upper_satisfiable
+
+/-- `Incognita.Statements.P009.normal_cost_level`: `β = 1` (positive, non-increasing) and
+`Δ = 1`. -/
+lemma normal_cost_level_satisfiable :
+    (∀ s : ℕ, 1 ≤ s → (0 : ℝ) < (fun _ ↦ 1 : ℕ → ℝ) s) ∧
+    (∀ s s' : ℕ, 1 ≤ s → s ≤ s' → (fun _ ↦ 1 : ℕ → ℝ) s' ≤ (fun _ ↦ 1 : ℕ → ℝ) s) ∧
+    (0 : ℝ) < 1 :=
+  ⟨fun _ _ ↦ one_pos, fun _ _ _ _ ↦ le_rfl, one_pos⟩
+
+/-- The frozen values `k_M = 16`, `c_M = 1/2`, `γ = 1`, `Y₀ = 3`, `y = 0`, `ϑ = 1` of `MA-3` are in
+the setting of Appendix `sec:pf-ma3`. -/
+lemma ma3_params :
+    (0 : ℝ) < 16 ∧ (0 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) ≤ 1 ∧ (0 : ℝ) ≤ 3 ∧ (1 : ℝ) ∈ Set.Icc 0 1 ∧
+      Real.exp 0 < 2 * √Real.pi :=
+  ma3_upper_third_satisfiable.1
+
+/-- `Incognita.Statements.P009.ma3_normal_cost`: the frozen values (`ma3_params`), `K = 2`,
+`T = 3` and an i.i.d. `𝒩(0, 1)` sequence. -/
+lemma ma3_normal_cost_satisfiable :
+    ((0 : ℝ) < 16 ∧ (0 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) ≤ 1 ∧ (0 : ℝ) ≤ 3 ∧ (1 : ℝ) ∈ Set.Icc 0 1 ∧
+      Real.exp 0 < 2 * √Real.pi) ∧ 2 ≤ 2 ∧ 3 ≤ 3 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (ξ : ℕ → Ω → ℝ), (∀ i, Measurable (ξ i)) ∧
+        (∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) ∧ iIndepFun ξ P) :=
+  ⟨ma3_params, le_rfl, le_rfl, exists_iid_gaussian⟩
+
+/-- `Incognita.Statements.P009.ma3_fall_split`: the frozen values (`ma3_params`), `K = 2`, `T = 3`
+and an i.i.d. `𝒩(0, 1)` sequence. -/
+lemma ma3_fall_split_satisfiable :
+    ((0 : ℝ) < 16 ∧ (0 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) ≤ 1 ∧ (0 : ℝ) ≤ 3 ∧ (1 : ℝ) ∈ Set.Icc 0 1 ∧
+      Real.exp 0 < 2 * √Real.pi) ∧ 2 ≤ 2 ∧ 3 ≤ 3 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (ξ : ℕ → Ω → ℝ), (∀ i, Measurable (ξ i)) ∧
+        (∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) ∧ iIndepFun ξ P) :=
+  ⟨ma3_params, le_rfl, le_rfl, exists_iid_gaussian⟩
+
+/-- `Incognita.Statements.P009.ma3_fall_plateau`: the instance of `ma3_fall_split_satisfiable`,
+with `x = z = 1`. -/
+lemma ma3_fall_plateau_satisfiable :
+    ((0 : ℝ) < 16 ∧ (0 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) ≤ 1 ∧ (0 : ℝ) ≤ 3 ∧ (1 : ℝ) ∈ Set.Icc 0 1 ∧
+      Real.exp 0 < 2 * √Real.pi) ∧ 2 ≤ 2 ∧ 3 ≤ 3 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (ξ : ℕ → Ω → ℝ), (∀ i, Measurable (ξ i)) ∧
+        (∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) ∧ iIndepFun ξ P) ∧
+    (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 :=
+  ⟨ma3_params, le_rfl, le_rfl, exists_iid_gaussian, one_pos, one_pos⟩
+
+/-- `Incognita.Statements.P009.ma3_fall_branch`: as `ma3_fall_plateau_satisfiable`. -/
+lemma ma3_fall_branch_satisfiable :
+    ((0 : ℝ) < 16 ∧ (0 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) ≤ 1 ∧ (0 : ℝ) ≤ 3 ∧ (1 : ℝ) ∈ Set.Icc 0 1 ∧
+      Real.exp 0 < 2 * √Real.pi) ∧ 2 ≤ 2 ∧ 3 ≤ 3 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (ξ : ℕ → Ω → ℝ), (∀ i, Measurable (ξ i)) ∧
+        (∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) ∧ iIndepFun ξ P) ∧
+    (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 :=
+  ma3_fall_plateau_satisfiable
+
+/-- `Incognita.Statements.P009.ma3_decomp`: the frozen values (`ma3_params`), `Bool` and
+`T = 3 ≥ K = 2`, `MA-3` at this horizon, `exampleθ` with the sub-optimal arm `false`, `η = 1/2`,
+and an i.i.d. `𝒩(0, 1)` sequence. -/
+lemma ma3_decomp_satisfiable :
+    ((0 : ℝ) < 16 ∧ (0 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) ≤ 1 ∧ (0 : ℝ) ≤ 3 ∧ (1 : ℝ) ∈ Set.Icc 0 1 ∧
+      Real.exp 0 < 2 * √Real.pi) ∧ Fintype.card Bool ≤ 3 ∧ 3 ≤ 3 ∧
+    (∃ alg : Algorithm Unit Bool ℝ,
+      IsIndexPolicy alg
+        (gaussianIndex fun _ N ↦ ma3Level 16 (1 / 2) 1 3 0 1 (Fintype.card Bool) 3 N)) ∧
+    exampleθ false < ⨆ k, exampleθ k ∧ (1 / 2 : ℝ) ∈ Set.Ioo 0 1 ∧
+    (∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (ξ : ℕ → Ω → ℝ), (∀ i, Measurable (ξ i)) ∧
+        (∀ i, HasLaw (ξ i) (gaussianReal 0 1) P) ∧ iIndepFun ξ P) :=
+  ⟨ma3_params, by simp, le_rfl, exists_isIndexPolicy_gaussianIndex _, exampleθ_false_lt,
+    by norm_num, exists_iid_gaussian⟩
 
 end Incognita.P009

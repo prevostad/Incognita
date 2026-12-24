@@ -17,8 +17,8 @@ INCOGNITA_LOGS=$INCOGNITA_HOME/logs
 : "${INCOGNITA_AGENT_ENV:=/etc/incognita/agent.env}"
 : "${INCOGNITA_AGY_AUTH:=/etc/incognita/agy-auth}"
 # The two sides of a night (owner, 2026-12-18: crossed nights, to compare the model families): the
-# authors (every role that is not a review role, and the freeze, review-statements) and the reviewers
-# (the other REVIEW_ROLES, below: the reviews only) each run with one CLI, claude (Claude Code) or agy
+# authors (every role that is not a reviewer role) and the reviewers (every REVIEWER_ROLES, below, the
+# freeze review-statements included; owner, 2026-12-18 17:15) each run with one CLI, claude (Claude Code) or agy
 # (Antigravity CLI, Gemini). Both the same: a night of one family. role_cli gives the CLI of a role; INCOGNITA_AGENT_CLI is only the CLI of the current
 # session or reading (agent.sh sets it from the role; with_cli sets it for one call), never a setting.
 : "${INCOGNITA_CLI_AUTHOR:=claude}"
@@ -29,13 +29,13 @@ INCOGNITA_AGENT_CLI=$INCOGNITA_CLI_AUTHOR
 : "${INCOGNITA_MAX_TASKS:=0}"                  # 0: unlimited; >0: stop the night after this many tasks
 # The model of each side, by default the strongest of its family at the high level, whatever the
 # task (owner, 2026-12-18: Opus high or Gemini 4 Neon high, unless given). review-statements freezes
-# the statements that Lean will hold the paper to: the authors' family (owner, 2026-12-18; 2026-11-25:
-# the strongest model); review-pr of a proof PR, the reviewers'. A per-role variable of agent.sh
+# the statements that Lean will hold the paper to, and review-pr of a proof PR: the reviewers' family,
+# like every review (owner, 2026-12-18 17:15). A per-role variable of agent.sh
 # (INCOGNITA_MODEL_REVIEW_STATEMENTS, INCOGNITA_MODEL_REVIEW_PR...), when set, wins.
 cli_default_model() { case "$1" in agy) echo gemini-4-neon ;; *) echo opus ;; esac; }
 : "${INCOGNITA_MODEL_AUTHOR:=$(cli_default_model "$INCOGNITA_CLI_AUTHOR")}"
 : "${INCOGNITA_MODEL_REVIEWER:=$(cli_default_model "$INCOGNITA_CLI_REVIEWER")}"
-: "${INCOGNITA_MODEL_FREEZE:=$INCOGNITA_MODEL_AUTHOR}"
+: "${INCOGNITA_MODEL_FREEZE:=$INCOGNITA_MODEL_REVIEWER}"
 : "${INCOGNITA_MODEL_REVIEW_PROOFS:=$INCOGNITA_MODEL_REVIEWER}"
 # The reasoning level of each side; empty: none passed (an agy model whose slug holds the level).
 : "${INCOGNITA_EFFORT:=high}"
@@ -53,11 +53,16 @@ cli_default_model() { case "$1" in agy) echo gemini-4-neon ;; *) echo opus ;; es
 : "${INCOGNITA_AGENT_BIN:=/opt/incognita/bin}"   # Claude Code for the sessions: root-owned, outside the agent's home
 : "${INCOGNITA_BUNDLE_MAX:=50000000}"       # bytes: the largest output bundle of a session
 : "${INCOGNITA_MIN_REVIEW:=900}"            # a task is started only with at least this much time...
-: "${INCOGNITA_MIN_WRITE:=2400}"            # ...left before the deadline (seconds)
+: "${INCOGNITA_MIN_WRITE:=1800}"            # ...left before the deadline (seconds; owner, 2026-12-19: 30 min, not 40)
 : "${INCOGNITA_MIN_REFEREE_SCOPE:=1800}"    # per role (INCOGNITA_MIN_<ROLE>): the referees read a whole
 : "${INCOGNITA_MIN_REFEREE_PROOFS:=3600}"   # paper; a shorter session mostly re-reads (2026-11-25 audit)
 : "${INCOGNITA_AUTOMERGE=papers,literature,proofs,exploration,directions,statements,corrections}"   # D15; statements since 2026-11-17, corrections since 2026-11-25 (owner)
-: "${INCOGNITA_PAPERS_IN_REVIEW:=3}"         # papers in open pull requests per roadmap (the only limit; owner, 2026-12-07)
+: "${INCOGNITA_PAPERS_IN_REVIEW:=1}"         # papers in open pull requests per roadmap: one at a time, so that two never compete (owner, 2026-12-24)
+# The research phase of a new paper (AGENTS.md §3; owner, 2026-12-19): its draft goes to the referees
+# once draft-judge rates its interest at least INCOGNITA_DRAFT_INTEREST out of 10, after
+# INCOGNITA_DRAFT_JUDGEMENTS judgements, or after a research round without a new result.
+: "${INCOGNITA_DRAFT_INTEREST:=7}"
+: "${INCOGNITA_DRAFT_JUDGEMENTS:=4}"
 : "${INCOGNITA_ACCEPTED_UNVERIFIED_MAX:=1}"   # 1: formalise what is accepted before writing more (owner, 2026-11-17)
 : "${INCOGNITA_MAX_FAILS:=2}"               # failed attempts per (role, target) per night
 : "${INCOGNITA_FIX_LIMIT:=10}"              # fix rounds on a non-paper PR, then needs-human (3 until 2026-11-17: Lean needs more)
@@ -113,8 +118,13 @@ export GH_PROMPT_DISABLED=1 GH_NO_UPDATE_NOTIFIER=1
 # head of a Lean pull request, status "Incognita rubric/<name>" (agents/rubrics/README.md).
 RUBRICS_ALL="correctness reuse scope attribution api-design generality placement naming documentation proof-quality quality-pass"
 RUBRIC_ROLES=$(for r in $RUBRICS_ALL; do printf 'rubric-%s ' "$r"; done)
-ROLES="write-paper referee-scope referee-proofs revise formalize-statements review-statements prove review-pr fix-pr bibliographer garden propose-roadmap review-roadmap ${RUBRIC_ROLES% }"
-REVIEW_ROLES="referee-scope referee-proofs review-statements review-pr review-roadmap ${RUBRIC_ROLES% }"
+ROLES="write-paper draft-judge referee-scope referee-proofs revise formalize-statements review-statements prove review-pr fix-pr bibliographer garden propose-roadmap review-roadmap ${RUBRIC_ROLES% }"
+# REVIEWER_ROLES: the reviews of the reviewers' side (role_side). REVIEW_ROLES: every read-only role (a
+# report, no commit, a review's time): those, and draft-judge, which rates the interest of a new
+# paper's draft for its authors during its research phase (AGENTS.md §3), on the authors' side (owner,
+# 2026-12-19: on their quota; the referees of the other side judge the paper afterwards).
+REVIEWER_ROLES="referee-scope referee-proofs review-statements review-pr review-roadmap ${RUBRIC_ROLES% }"
+REVIEW_ROLES="$REVIEWER_ROLES draft-judge"
 ROOT_FILES="Incognita.lean Statements.lean Exploration.lean"
 
 # ---------------------------------------------------------------- small helpers
@@ -126,9 +136,9 @@ is_agy() { [ "${INCOGNITA_AGENT_CLI:-claude}" = agy ]; }
 agent_cli_bin() { if is_agy; then printf '%s\n' "$AGENT_AGY"; else printf '%s\n' "$AGENT_CLAUDE"; fi; }
 # The CLI of each side of the night (INCOGNITA_CLI_AUTHOR, INCOGNITA_CLI_REVIEWER, at the top).
 cli_valid() { case "$1" in claude|agy) return 0 ;; *) return 1 ;; esac; }
-# role_side <role>: author or reviewer. The second family does the reviews only: the freeze of the
-# statements (review-statements) is the first family's, the authors' (owner, 2026-12-18).
-role_side() { if is_review_role "$1" && [ "$1" != review-statements ]; then echo reviewer; else echo author; fi; }
+# role_side <role>: author or reviewer. The second family does every review, the freeze of the
+# statements (review-statements) included (owner, 2026-12-18 17:15); draft-judge is the authors'.
+role_side() { if in_list "$1" "$REVIEWER_ROLES"; then echo reviewer; else echo author; fi; }
 # role_cli <role>: the CLI that runs this role tonight.
 role_cli() { if [ "$(role_side "$1")" = reviewer ]; then echo "$INCOGNITA_CLI_REVIEWER"; else echo "$INCOGNITA_CLI_AUTHOR"; fi; }
 # night_clis: the CLIs of the night, each once (the authors' first).
@@ -852,8 +862,8 @@ limit_reset() {
 }
 # report_verdict < report: the word of the report's first line `Verdict: <word>` (blank lines and a
 # code fence before it skipped); nothing if the first line is not a verdict.
-report_verdict() {
-  awk 'NF && $0 !~ /^[[:space:]]*```/ { print; exit }' | sed -n -E 's/^Verdict: *`?([a-z_]+).*/\1/p'
+report_verdict() {   # a word, or a score n/10 (draft-judge)
+  awk 'NF && $0 !~ /^[[:space:]]*```/ { print; exit }' | sed -n -E 's#^Verdict: *`?([a-z_]+|[0-9]+/10)([^0-9a-z_].*)?$#\1#p'
 }
 # review_verdict <is_error> <subtype> <cut_reason> < .agents/report.md: the verdict of a review
 # (AGENTS.md 5.4), only for a session that ended normally (no error, subtype `success`, not cut);
@@ -918,13 +928,14 @@ owner_login() {  # the loop's GitHub account; trusted comments and statuses are 
   fi
   echo "$OWNER"
 }
-ensure_label() {  # name color description
+ensure_label() {  # name color description (GitHub refuses a description over 100 characters)
   is_dry && return 0
   gh label create "$1" --color "$2" --description "$3" >/dev/null 2>&1 || true
 }
 ensure_labels() {
   ensure_label incomplete FBCA04 "A session stopped before the end: its work is kept, an agent continues it"
   ensure_label rejected B60205 "Paper rejected by the referees (reports kept); the owner may reopen it"
+  ensure_label research 0E8A16 "New paper in its research phase: draft-judge rates it, agents continue it, then the referees"
   ensure_label set-aside C5DEF5 "Paper draft still incomplete after its attempts: too hard for now; the owner may reopen it"
   ensure_label needs-human B60205 "The agents cannot go further: the owner decides"
   ensure_label veto B60205 "The owner vetoes this roadmap proposal (or comments: veto)"
@@ -1257,6 +1268,56 @@ close_set_aside() {
   counter_set "fix-rounds $n" 0; counter_set "review-fail $n" 0; counter_set "stall $n" 0
   record_event set-aside - "$n" "$title — $why"
   log "set #$n aside: $why"
+}
+
+# The research phase of a new paper (AGENTS.md §3; owner, 2026-12-19): its pull request stays a draft
+# labelled `research` (set only when write-paper opens it); draft-judge rates the interest of its
+# work (comment kind `draft-judge`, first line `Verdict: <n>/10`), and a research round (revise,
+# comment kind `revise-fix` when it pushes) answers it with a new result.
+# draft_state <trusted comments> <rounds without progress since the last judgement>:
+#   judge             never judged, or a round proved a new result since the last judgement (first line
+#                     of its comment `revise-fix`: `New result:`, written by scripts/agent.sh after
+#                     note_progress; a round without one, or a mechanical rebase, is not judged again);
+#   continue <score>  judged below INCOGNITA_DRAFT_INTEREST, fewer than INCOGNITA_DRAFT_JUDGEMENTS times;
+#   submit <reason>   to the referees: rated high enough, judged INCOGNITA_DRAFT_JUDGEMENTS times, or a
+#                     research round after a judgement found no new result (the counter `stall <pr>`
+#                     of scripts/agent.sh, note_progress, set to 0 by each judgement).
+# The one place of this rule (the loop acts on it, submit_draft).
+draft_state() {
+  local n score
+  n=$(jq "$SINCE_REJECTED_JQ"' since_rejected | [.[] | select(.kind == "draft-judge")] | length' <<<"$1") || return 1
+  [[ "$n" =~ ^[0-9]+$ ]] || return 1
+  score=$(jq -r "$SINCE_REJECTED_JQ"' since_rejected
+      | ([.[] | select(.kind == "draft-judge")] | last) as $j
+      | ([.[] | select(.kind == "revise-fix" and (.body | split("\n")[0] | test("New result: ")))] | last) as $r
+      | if $j == null or ($r != null and $r.created_at > $j.created_at) then "" else $j.body end' <<<"$1" \
+    | report_verdict) || return 1
+  score=${score%/10}
+  if ! [[ "$score" =~ ^[0-9]+$ ]]; then echo judge
+  elif [ "${2:-0}" -gt 0 ]; then echo "submit a research round after a judgement found no new result"
+  elif [ "$score" -ge "$INCOGNITA_DRAFT_INTEREST" ]; then echo "submit draft-judge rated its interest $score/10"
+  elif [ "$n" -ge "$INCOGNITA_DRAFT_JUDGEMENTS" ]; then echo "submit $n judgements (last: $score/10)"
+  else echo "continue $score $n"; fi
+}
+# submit_draft <pr> <sha> <reason>: the end of the research phase: the draft is marked ready for the
+# referees (who judge it as any paper), its label `research` removed, and a comment says why.
+submit_draft() {
+  local n=$1 sha=$2 why=$3 f
+  if is_dry; then log "dry run: would submit #$n to the referees ($why)"; return 0; fi
+  # Both labels go (a draft submitted from the incomplete path keeps no `incomplete`: try_merge skips it).
+  gh pr edit "$n" --remove-label incomplete >/dev/null 2>&1
+  gh pr ready "$n" >/dev/null 2>&1 || { log "could not mark #$n ready for review: tried again at the next pass"; return 1; }
+  # The label must go: a ready paper made a draft again by a cut round stays in the research phase
+  # if it keeps it (scripts/agent.sh). Tried twice.
+  gh pr edit "$n" --remove-label research >/dev/null 2>&1 || { sleep 5; gh pr edit "$n" --remove-label research >/dev/null 2>&1; } \
+    || log "could not remove the label research of #$n: remove it by hand"
+  f=$(mktemp)
+  printf 'End of the research phase (AGENTS.md section 3): %s. The paper goes to the referees.\n' "$why" > "$f"
+  post_comment "$n" draft-submitted "$sha" "$f" >/dev/null
+  rm -f "$f"
+  counter_set "stall $n" 0; counter_set "build-repairs $n" 0
+  record_event draft-submitted - "$n" "$why"
+  log "submitted #$n to the referees: $why"
 }
 
 # close_rejected <pr> <sha> <reason> [title]: a paper PR closed with the label `rejected` (D2).

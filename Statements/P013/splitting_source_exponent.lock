@@ -1,0 +1,10 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P013.splitting_source_exponent
+sha256 f55a9bda451e6f4807aab6dbcf220d8eae8f355ae3f028ee79985d70c6bd0bc6
+constant def Incognita.TransferBandits.unitAltPairs
+constant def Incognita.TransferBandits.unitDriftConstant
+constant def Incognita.TransferBandits.unitIpm
+constant def Incognita.TransferBandits.unitProgramme
+constant def Incognita.TransferBandits.unitTvClass
+constant theorem Incognita.Statements.P013.splitting_source_exponent

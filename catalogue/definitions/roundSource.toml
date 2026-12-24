@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.roundSource"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:algo"
+meaning = "The source data rounded to S_M: R'_{k,i} = r_M(X'_{k,i}, W'_{k,i}); the sizes are unchanged."
+conventions = "Acts on all the stored values, also outside the box of the sizes, which no count reads."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:algo]"
+
+[checks]
+witness = ["Incognita.TransferBandits.measurable_roundSource"]
+known_cases = ["Incognita.TransferBandits.seededTransfer_policy_const"]
+exclusion = []
+non_vacuity = ["Incognita.P013.refined_upper_bound_satisfiable", "Incognita.P013.grid_upper_bound_satisfiable", "Incognita.P013.reduction_satisfiable"]

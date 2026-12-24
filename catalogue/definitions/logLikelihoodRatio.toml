@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.logLikelihoodRatio"
+module = "Incognita.BatchedBandits.TiltedMeasure"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:tilted"
+meaning = "The log-likelihood ratio of the rewards of the rounds of a finite set s: the sum over u in s of log f_(A_u)(Y_u), for densities f with values in [0, ∞)."
+conventions = "In EReal, with log 0 = -∞ (ENNReal.log). S_1 is the value at f = g^ρ over the rounds n < t_(l-1), S_2 the value at f = h^ρ over t_(l-1) <= n < t_l."
+source = "[INC-P012, Definition def:tilted]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.logLikelihoodRatio_one", "Incognita.BatchedBandits.logLikelihoodRatio_eq_log_histLikelihoodRatio"]
+exclusion = ["Incognita.BatchedBandits.logLikelihoodRatio_singleton_eq_bot"]
+non_vacuity = ["Incognita.P012.tiltedMeasure_change_of_measure_satisfiable", "Incognita.P012.exists_stacks_tiltedMeasure_satisfiable", "Incognita.P012.tilted_typical_values_satisfiable"]

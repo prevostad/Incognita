@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitGridKs"
+module = "Incognita.TransferBandits.UnitGridConstant"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:constant-M"
+meaning = "The divergence on the grid K^(M)_a = inf of KL(nu_a rho_M, q) over the laws q on S_M with m(q) >= mu*."
+conventions = "The vecKs of [INC-P002] on S_M at the vector of the rounded law; values in ENNReal, the inf of the empty set is infinity."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:constant-M]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.unitGridKs_eq_iInf"]
+exclusion = []
+non_vacuity = ["Incognita.P013.grid_constant_limit_satisfiable", "Incognita.P013.grid_strict_loss_satisfiable"]

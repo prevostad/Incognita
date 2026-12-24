@@ -1,0 +1,9 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P009.ma3_fall_split
+sha256 6a81ef8d8ef17499a714c1cf15dc298dd0449927cbb1320719cfe8f2b89118e5
+constant def Incognita.StochasticBandits.ma3Level
+constant def Incognita.StochasticBandits.ma3Plateau
+constant theorem Incognita.Statements.P009.ma3_fall_split
+constant theorem Incognita.StochasticBandits.gaussianIndex._proof_1
+constant theorem Incognita.StochasticBandits.ucbpLevel._proof_1

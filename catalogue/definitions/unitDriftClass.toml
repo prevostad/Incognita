@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitDriftClass"
+module = "Incognita.TransferBandits.UnitDrift"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:class"
+meaning = "The class Theta: pairs (nu, nu') of instances with laws on [0,1] (unitBandits) with d_F(nu_k, nu'_k) < L_k for every arm k."
+conventions = "Instances are kernels alpha -> R of unitBandits (P003)."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:class]"
+
+[checks]
+witness = ["Incognita.TransferBandits.mem_unitDriftClass_self"]
+known_cases = ["Incognita.TransferBandits.unitDriftClass_unitMeanClass"]
+exclusion = ["Incognita.TransferBandits.not_mem_unitDriftClass_dirac"]
+non_vacuity = []

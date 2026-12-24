@@ -15,7 +15,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | cor:optimal | frozen | `Incognita.Statements.P002.optimal_isLawConsistent`, `…optimal_tendsto_pulls`, `…optimal_tendsto_regret`, `…optimal_regret_lower` | one theorem per claim |
 | prop:order | frozen | (a) `Incognita.Statements.P002.order_mean`; (b) `…order_le_mean`; (c) `…order_chain` | |
 | prop:criteria | frozen | (a) `Incognita.Statements.P002.criteria_gain_over_mean`; (b) `…criteria_source_helps` (first sentence), `…criteria_source_helps_mean` (the mean gap) | |
-| prop:threshold | frozen | (a) `Incognita.Statements.P002.threshold_iff`; (b) `…threshold_mean_w1`; (c) `…threshold_tv` | `ω_d` is `reachGain`, `G^d` is `thresholdKL` |
+| prop:threshold | frozen | (a) `Incognita.Statements.P002.threshold_iff`; (b) `…threshold_mean_w1`; (c) `…threshold_tv`, `…threshold_tv_attained` (the maximum over `α`); the maximum `ω_d` and the minimum `G^d` `…threshold_attained` | `ω_d` is `reachGain`, `G^d` is `thresholdKL`; the attainments resolve SC1 (decision 19) |
 | prop:order (b) | proof | `Incognita.P002.order_le_mean` | `Incognita/P002/Order.lean`; `Incognita.TransferBandits.driftConstant_le_of_ipm_le` (formalisation.tex, flem:order-mono) and `vecKs_lawVec_pos` (`K_0 > 0`, flem:ks-pos), in `Incognita/TransferBandits/LawDriftOrder.lean` |
 | prop:order (c) | proof | `Incognita.P002.order_chain` | `Incognita/P002/Order.lean`; `driftConstant_le_of_ipm_le` with `ipm_ksClass_le_ipm_tvClass`, `ipm_w1Class_le_ipm_ksClass` (Abel summation `abs_sum_mul_sub_le`, formalisation.tex, flem:abel) and `abs_vecMean_sub_le_ipm_w1Class` (lem:ipm-order) |
 | prop:order (a) | proof | `Incognita.P002.order_mean` | `Incognita/P002/Order.lean`; `Incognita.TransferBandits.ofReal_driftConstant_meanClass` from `programme_meanClass` (`J^mean(x,c) = x K_0 + c K'_0`, formalisation.tex, flem:programme-mean), which uses `exists_vecMean_eq_vecKL_le` (flem:mix) instead of the projections `Q⋆`, `Q'⋆`; `K_0, K'_0 < ∞` by `vecKs_ne_top` (flem:ks-finite); all in `Incognita/TransferBandits/LawDriftMean.lean` |
@@ -25,6 +25,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:threshold (a) | proof | `Incognita.P002.threshold_iff` | `Incognita/P002/Threshold.lean`; `Incognita.TransferBandits.driftConstant_eq_zero_iff` from `programme_zero_eq_mul_thresholdKL` (via `exists_reachGain_eq`) and `one_le_programme_zero_of_forall_pos` (lem:J-zero); `Incognita/TransferBandits/LawDriftCompact.lean` |
 | prop:threshold (b) | proof | `Incognita.P002.threshold_mean_w1` | `Incognita/P002/Threshold.lean`; mean gap: `Incognita.TransferBandits.reachGain_meanClass` (`LawDriftChecks.lean`); `W₁`: `Incognita.TransferBandits.reachGain_w1Class` from `reachGain_eq_min` (formalisation.tex, flem:reach-min, flem:reach-w1); `G^d = K'_0`: `thresholdKL_eq_vecKs` (flem:threshold-ks); all in `Incognita/TransferBandits/LawDriftReach.lean` |
 | prop:threshold (c) | proof | `Incognita.P002.threshold_tv` | `Incognita/P002/Threshold.lean`; `Incognita.TransferBandits.reachGain_tvClass` (`LawDriftReach.lean`, formalisation.tex, flem:reach-tv), from `ipm_tvClass` (lem:ipm (c)) |
+| prop:threshold (`ω_d`, `G^d` attained) | proof | `Incognita.P002.threshold_attained` | `Incognita/P002/Threshold.lean`; `ω_d`: `exists_reachGain_eq`; `G^d`: `J(0, 1; μ⋆) = G^d` (`programme_zero_eq_mul_thresholdKL`), whose minimum over `Γ_a(μ⋆)` (nonempty by `(δ_{x_max}, δ_{x_max})`) is attained (`exists_programme_eq`), and the source member `q'` of the minimiser satisfies `m(q') + ω_d(q') ≥ μ⋆` |
+| prop:threshold (c), maximum attained | proof | `Incognita.P002.threshold_tv_attained` | `Incognita/P002/Threshold.lean`; `threshold_tv`, then Mathlib's `IsCompact.isGreatest_sSup` on the image of the compact set `{0 ≤ w ≤ q', ∑ w ≤ L_a}` |
 | prop:criteria (a) | proof | `Incognita.P002.criteria_gain_over_mean` | `Incognita/P002/Criteria.lean`; `Incognita.TransferBandits.driftConstant_lt_meanClass_iff` from `driftConstant_lt_iff_one_lt_programme` (lem:criterion-point), `exists_programme_eq` (lem:J (a)), and `eq_of_isKLProj` (uniqueness part of lem:projection); `Incognita/TransferBandits/LawDriftProj.lean` |
 | prop:criteria (b), general | proof | `Incognita.P002.criteria_source_helps` | `Incognita/P002/Criteria.lean`; `Incognita.TransferBandits.ofReal_driftConstant_lt_inv_vecKs_iff` from `driftConstant_lt_iff_one_lt_programme`, `exists_programme_eq`, `eq_of_isKLProj` and `vecKL_eq_zero_iff` (Gibbs); `LawDriftProj.lean` |
 | prop:tv (b) | proof | `Incognita.P002.tv_strict_gain` | `Incognita/P002/TV.lean`; from `tv_projections` (prop:tv (a)) and `criteria_gain_over_mean` (prop:criteria (a)) |
@@ -51,7 +53,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:index | frozen | `Incognita.Statements.P002.index_attained` | |
 | lem:decomposition | frozen | `Incognita.Statements.P002.decomposition` | on the law of the game (decision 16) |
 | lem:optimal-arm | frozen | `Incognita.Statements.P002.optimal_arm` | on the law of the game (decision 16) |
-| lem:sub-reduction | frozen | `Incognita.Statements.P002.sub_reduction` | on the stacks (decision 17) |
+| lem:sub-reduction | frozen | `Incognita.Statements.P002.sub_reduction`; the minimum `Φ_s` `…sub_reduction_attained` | on the stacks (decision 17); the attainment resolves SC2 (decision 19) |
 | lem:sub-kl | frozen | `Incognita.Statements.P002.sub_kl` | on the stacks (decision 17) |
 | lem:sub-constant | frozen | `Incognita.Statements.P002.sub_constant` | on the law of the game (decision 16) |
 | lem:deviation | frozen | `Incognita.Statements.P002.deviation` | i.i.d. draws (decision 15) |
@@ -111,6 +113,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:deviation | proof | `Incognita.P002.deviation` | `Incognita/P002/Deviation.lean`; attainment via `isCompact_probVecs` and `continuousOn_vecKL`; paper's Steps 1–3 directly in `ℝ≥0∞` with `tvRate`, then `measure_empVec_mem_le_ereal_exp` |
 | lem:decomposition | proof | `Incognita.P002.decomposition` | `Incognita/P002/Decomposition.lean`; the paper's pathwise argument with its split at `< μ⋆ - ε` and `≥ μ⋆ - ε` (`Incognita.P002.card_le_one_add_card_add_card`, over the rounds `Fin T`); on the law of the game, the learner pulls the first `K` arms in order and a maximiser of the index almost surely (`Incognita.P002.ae_run_gameMeasure`: source by source a section of the learner, `onlineKernel_apply_eq_map_trajMeasure`, then the run lemmas `action_ae_eq_of_lt`, `index_le_index_action`; the event is measurable, `measurableSet_setOf_run`); none of the hypotheses on `ε`, `i`, `a`, `T` is used |
 | lem:sub-reduction | proof | `Incognita.P002.sub_reduction` | `Incognita/P002/SubReduction.lean`; pathwise in the stack model, the paper's argument: at a round of `B_T` the index is attained (lem:index, `index_attained`) by a pair of `Γ_a(μ⋆ - ε)` within the budget `δ_t ≤ δ_T` (`Incognita.P002.iInf_altPairs_le_of_le_statIndex`), so `Φ_{N_a(t)} ≤ δ_T`; the empirical law of `a` read by the index is that of the first `N_a(t)` values of its stack (`Incognita.P002.sum_ite_histPairs_hist_arrayModel`, from LML's `ArrayModel.reward_eq`); `t ↦ N_a(t)` is injective on the rounds where `a` is pulled, with values in `[1, T]` almost surely (`action_ae_eq_of_lt` on LML's `isAlgEnvSeq_arrayMeasure`); the second inequality drops the source term; the hypotheses on `ν'`, `i` and `ε` are not used |
+| lem:sub-reduction (`Φ_s` attained) | proof | `Incognita.P002.sub_reduction_attained` | `Incognita/P002/SubReduction.lean`; Step 1 of the paper's proof: `Γ_a(μ⋆ - ε)` compact (`isCompact_altPairs`) and nonempty, by the pair `(ν_i, ν_i)` of the optimal arm instead of `(δ_{x_max}, δ_{x_max})`; the objective is continuous on it (`continuousOn_vecKL_of_nonneg`: the empirical vectors may have mass below `1`), not only lower semicontinuous |
 | lem:sub-kl | proof | `Incognita.P002.sub_kl` | `Incognita/P002/SubKL.lean`; the paper's argument with its constant `C₃` (rate `κ_{ν_a}(ϱ)`, sizes `s ≥ 1`): an `ℓ¹` ball of radius `2ϱ` on which `K_S(·, μ⋆ - ε) > 𝒦_ε - ξ` (`eventually_lt_vecKs`, lem:lsc), total variation `≥ ϱ` outside it (`Incognita.P002.sum_abs_sub_le_two_mul_sum_max`), lem:types (c) through `measure_empVec_mem_le_ereal_exp`; `C₃ < ∞` by Pinsker (`Incognita.P002.tsum_add_one_pow_mul_ereal_exp_tvRate_lt_top`); `𝒦_ε > 0` by `vecKs_lawVec_pos`, `𝒦_ε < ∞` by `vecKs_ne_top` at `x_max ≥ μ⋆`; the library's `exists_sum_measure_mul_vecKs_le` has Pinsker's rate and an extra `1` (size `m = 0`), so it does not give the frozen constant |
 | lem:sub-constant | proof | `Incognita.P002.sub_constant` | `Incognita/P002/SubConstant.lean`; the paper's argument. Step 1: `Incognita.P002.exists_lt_mul_vecKL_add_mul_vecKL` (the margin `J_a(D + γ, c) ≥ 1 + γ 𝒦₀` of `constant_sup` survives on `ℓ¹` balls around `ν_a`, `ν'_a`, for `β > c - ϱ` and levels `μ > μ⋆ - ϱ`), by compactness of the pairs (Mathlib's `IsCompact.eventually_forall_of_forall_eventually`) and `lsc_vecKL` instead of the function `ψ` and lem:lsc (b); only lower bounds on `β` and `μ` (`ψ` is monotone in both). Steps 2–3: `sum_measure_exists_altPairs_le` (sizes `m ≥ (D + γ) log T` whose empirical law is in the ball do not fit in the budget `δ_T ≤ M log T`), with Pinsker's rate `ϱ²/2` in place of `κ_{ν_a}(ϱ)`. Step 4: `lintegral_card_le`, source by source, the reduction `sum_measure_action_eq_and_lt_statIndex_le` at a strict level `μ⋆ - ε'`, `ε < ε' < ϱ₀` (the frozen `B_T` has `U_a(t) ≥ μ⋆ - ε`), lem:sub-kl (`exists_sum_measure_mul_vecKs_le`) on the source samples of `a` outside the ball, of probability `≤ (N'_a + 1)^|S| e^{-N'_a ϱ²/2} → 0`; `ϱ₀ = min (ϱ, Δ_a)` |
 | thm:main (ii) | proof | `Incognita.P002.upper_bound_transfer` | `Incognita/P002/UpperBoundTransfer.lean`; the paper's proof: for `c_a = 0` or `μ⋆ = x_max`, `1/K_S(ν_a, μ⋆) ≤ D_a(c_a)` (`Incognita.P002.inv_vecKs_le_armConstant`: `programme_zero` and lem:criterion-point; `K_S = ∞` from `constant_degenerate`) and thm:main (i); otherwise `decomposition`, `optimal_arm` (`C₁ < ∞` from `source_moment`) and `sub_constant` at `ε = min (ϱ₀, 1, Δ_a)/2`, then `γ → 0`; the expectation of the decomposition needs the measurability of `A_T` (`measurable_card_filter_lawStat`) |
@@ -245,6 +248,17 @@ results of P003 (the divergence decomposition, cor:fundamental) apply to its lea
     `EReal.exp (-x)` (Mathlib's extended exponential, `e^{-∞} = 0`, the paper's convention), and
     `e^Λ` is `EReal.exp Λ`; the constants `C₁`, `C₂`, `C₃` are suprema and sums in `ℝ≥0∞`, with the
     sums over `s ≥ 1` written over `s + 1`, `s ∈ ℕ`, and their finiteness ("`< ∞`") a conjunct.
+19. **Maxima and minima** (SC1, SC2). `reachGain`, `thresholdKL` and the `Φ` of `sub_reduction` are a
+    supremum and infima, so that they are defined without a proof of existence; where a result of the
+    paper writes `max` or `min`, the attainment is a frozen statement of its own, with the hypotheses
+    of the statement it completes. For `ω_d`, `G^d` and the maximum over `α` it is Mathlib's
+    `IsGreatest` / `IsLeast` of the set of the values (as in `ipm_tv`); for `Φ_s` it is a pair of
+    `Γ_a(μ⋆ - ε)` whose objective equals the infimum (as in `programme_attained`). No new
+    definition. Routes for `prove`: `exists_reachGain_eq` (`ω_d`); `exists_programme_eq` at `x = 0`,
+    `c = 1` with `programme_zero_eq_mul_thresholdKL` and `thresholdKL_le` (`G^d`, the set being
+    nonempty by the pair `(δ_{x_max}, δ_{x_max})`); `threshold_tv` with Mathlib's
+    `IsCompact.isGreatest_sSup` on `{0 ≤ w ≤ q', ∑ w ≤ L_a}` (`α`); `isCompact_altPairs` with
+    `Incognita.P002.continuousOn_vecKL_of_nonneg` (`Φ_s`, the set being nonempty by `(ν_{i⋆}, ν_{i⋆})`).
 
 ## Back-translations
 
@@ -307,6 +321,14 @@ below is `armConstant 𝓕 L ν ν' a`, a function of `c`.
   `q' ∈ 𝒫_S`, `ω(q') = min(L_a, x_max - m(q'))`, and `G = K'_0`. Differences: none.
 - **`threshold_tv`** (prop:threshold (c)). For every `q' ∈ 𝒫_S`, `ω_TV(q')` is the supremum of
   `∑_y w(y)(x_max - y)` over `0 ≤ w ≤ q'` with `∑_y w(y) ≤ L_a`. Differences: sup for max.
+- **`threshold_attained`** (prop:threshold, the definitions of `ω_d` and `G^d`). For every `𝓕`: for
+  every `q' ∈ 𝒫_S`, `ω(q')` (`reachGain`) is one of the numbers `m(q) - m(q')`, `q ∈ 𝒫_S`,
+  `d(q, q') ≤ L_a`, and is at least each of them; and `G^𝓕` (`thresholdKL`) is one of the values
+  `KL(ν'_a, q') ∈ [0,∞]`, `q' ∈ 𝒫_S`, `μ⋆ ≤ m(q') + ω(q')`, and is at most each of them. Differences:
+  none (with `threshold_iff`, the `max` and `min` of the paper).
+- **`threshold_tv_attained`** (prop:threshold (c), the maximum). For every `q' ∈ 𝒫_S`, `ω_TV(q')` is
+  one of the sums `∑_y w(y)(x_max - y)`, `0 ≤ w ≤ q'`, `∑_y w(y) ≤ L_a`, and is at least each of
+  them. Differences: none (the paper's `α` is `w`); it implies `threshold_tv`.
 - **`bernoulli_no_gain`** (prop:bernoulli). If `m(ν'_a) ≤ μ⋆ + L_a`, `{0, 1} ⊆ S`, `ν_a` and
   `ν'_a` are carried by `{0, 1}`, then for every `𝓕` with the mean property and every `c ≥ 0`,
   `D^𝓕(c) = D^mean(c)`. Differences: none.
@@ -437,7 +459,13 @@ every such triple (equivalent to the paper's, where `ν, ν'` and `L` are arbitr
   `B_T ≤ #{m ∈ [1, T] : Φ_m ≤ δ_T} ≤ #{m ∈ [1, T] : m K_S(ν̂_{a,m}, μ⋆ - ε) ≤ δ_T}`, with
   `Φ_m = inf_{Γ_a(μ⋆ - ε)} [m KL(ν̂_{a,m}, q) + N'_a KL(ν̂'_a, q')]` and `ν̂_{a,m}` the empirical
   law of the first `m` values of the stack of `a`. Differences: decision 17; `Φ_m` an infimum (the
-  paper's minimum, attained by its Step 1).
+  paper's minimum: attained, `sub_reduction_attained`).
+- **`sub_reduction_attained`** (lem:sub-reduction, the definition of `Φ_s`). Same setting and `ε`;
+  for every `T`, every source data `s` of sizes `N'(T)`, every point `ω` of the stack model and every
+  `m ≥ 1`, some pair `(q, q') ∈ Γ_a(μ⋆ - ε)` has
+  `m KL(ν̂_{a,m}, q) + N'_a KL(ν̂'_a, q')` equal to the infimum of this objective over
+  `Γ_a(μ⋆ - ε)`, the `Φ_m` of `sub_reduction`. Differences: decision 17, without the learner (`Φ_m`
+  reads no action); for every `ω`, not only almost surely.
 - **`sub_kl`** (lem:sub-kl). Same setting and `ε`: `𝒦_ε = K_S(ν_a, μ⋆ - ε) ∈ (0, ∞)`, and for every
   real `ξ ∈ (0, 𝒦_ε)` there is `ϱ > 0` with `C₃ = ∑_{s ≥ 1} (s + 1)^|S| e^{-s κ_{ν_a}(ϱ)} < ∞` and,
   for `T ≥ 3`, `E B^0_T ≤ δ_T / (𝒦_ε - ξ) + C₃`, `E` over the stacks. Differences: decisions 17

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.allocation"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "lem:bsp-alloc"
+meaning = "The allocation η_σ(ϑ, a, ρ), the minimiser of F_σ(·; ϑ, a) over 𝓕(ϑ, a, ρ)."
+conventions = "A chosen minimiser if there is one and 0 otherwise; existence and uniqueness are the frozen statement bsp_allocation_unique."
+source = "[INC-P012, Lemma lem:bsp-alloc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_allocation_unique_satisfiable", "Incognita.P012.bsp_allocation_cost_satisfiable", "Incognita.P012.bsp_allocation_continuity_satisfiable", "Incognita.P012.bsp_good_batches_satisfiable", "Incognita.P012.bsp_count_decomposition_satisfiable"]

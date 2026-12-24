@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.BSP.IsBelowTarget"
+module = "Incognita.BatchedBandits.BSP"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:bsp"
+meaning = "The condition N_b(t - 1) < n_{l,b}(t), with b different from the leader if the leader is certified, under which BSP(ε) pulls the arm b."
+conventions = "At the round n = t - 1 numbered from 0: pullCount' n h b < target (n + 1) b."
+source = "[INC-P012, Definition def:bsp]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P012.bsp_batch_bounds_satisfiable", "Incognita.P012.bsp_wrong_leader_summable_satisfiable", "Incognita.P012.bsp_good_batches_satisfiable", "Incognita.P012.bsp_count_decomposition_satisfiable"]

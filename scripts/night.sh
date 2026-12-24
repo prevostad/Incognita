@@ -101,7 +101,7 @@ sides_ok() {  # each side: a known CLI, and a model of that CLI
   cli_valid "$INCOGNITA_CLI_AUTHOR" && cli_valid "$INCOGNITA_CLI_REVIEWER" \
     && model_fits "$INCOGNITA_CLI_AUTHOR" "$INCOGNITA_MODEL_AUTHOR" \
     && model_fits "$INCOGNITA_CLI_REVIEWER" "$INCOGNITA_MODEL_REVIEWER" \
-    && model_fits "$INCOGNITA_CLI_AUTHOR" "$INCOGNITA_MODEL_FREEZE" \
+    && model_fits "$INCOGNITA_CLI_REVIEWER" "$INCOGNITA_MODEL_FREEZE" \
     && model_fits "$INCOGNITA_CLI_REVIEWER" "$INCOGNITA_MODEL_REVIEW_PROOFS"
 }
 side_text() { printf '%s (%s%s)' "$1" "$2" "${3:+, $3}"; }

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.chernoffCoeff"
+module = "Incognita.BatchedBandits.StructuredClass"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:chernoff"
+meaning = "The Chernoff coefficient Ch_s(P, Q) = -log ∫_{p > 0, q > 0} p^{1-s} q^s d(P + Q), p and q the densities of P and Q with respect to P + Q, with -log 0 = ∞."
+conventions = "Densities are Mathlib's rnDeriv in ℝ≥0∞, the integral a lower integral; valued in ℝ≥0∞; general measurable space."
+source = "[INC-P012, Definition def:chernoff]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.P012.chernoffCoeff_self", "Incognita.P012.chernoffCoeff_eq_mul_renyiDiv", "Incognita.P012.chernoffCoeff_eq_mul_renyiDiv_one_sub", "Incognita.P012.chernoffCoeff_half"]
+exclusion = []
+non_vacuity = []

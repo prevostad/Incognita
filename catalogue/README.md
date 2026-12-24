@@ -89,15 +89,24 @@ the file only grows: `scripts/certify.py check --base`):
 | 2026-11-26 | claude-sonnet-5 | P001 thm:main | back-translation | confirmed: the Lean says exactly the paper's statement | 3f2a9c1e0b7d |
 ```
 
-- `Item`: a paper prefix and a label (or the paper alone).
-- `Check`: `back-translation`, `double-formalisation`, `known-cases` (the **re-checks**, AGENTS.md
-  §8), or `implication`, `contradiction`, `duplicate`, `same-object`, `directions`.
+- `Item`: a paper prefix and labels, or the paper alone (`P001`, `P001 (50 frozen statements)`): only
+  the second form says that the **whole paper** was checked, which level 3 needs. After such a row,
+  checking what changed since is enough: `P001 (since 3f2a9c1e0b7d)`, with the `Main` of the last row of the
+  whole paper for the same check, below the last row `reset`. No other parenthesis is read (CI refuses it).
+- `Check`: `back-translation`, `double-formalisation`, `known-cases`, `coverage`, `numerical` (the
+  **re-checks**, AGENTS.md §8), or `implication`, `contradiction`, `duplicate`, `same-object`,
+  `directions`. One more, `reset`, is the owner's: `| <date> | owner | all papers | reset | <why> | <commit> |`
+  says that the checks changed (CI accepts it only with a change of `scripts/certify.py`).
 - `Outcome`: for a re-check, `confirmed` or `failed` first (alone, or followed by `:` and the
   details, as above), then the details; a failed re-check comes
-  with an erratum or a statement correction of the paper.
+  with an erratum or a statement correction of the paper, named in the row (`failed: … (E2)`). A `coverage` that finds a claim without a
+  frozen statement is `incomplete: SC<n>`; a number too long to recompute is `not checked: <why>`,
+  on a row of its own, and the whole paper is not confirmed until it is checked.
 - `Main`: the commit of `main` the pass started from (`origin/main` in task.md).
 
-`scripts/certify.py` reads the re-checks: a paper reaches level 3 with one confirmed re-check, and
-its counter counts only the re-checks that bring something new (a check type or a model not yet
-used for it, or a library, `Incognita/`, changed since its last counted re-check); if its last
-re-check failed, the paper is disputed (level 0) and caps its dependants.
+`scripts/certify.py` reads the re-checks: a paper reaches level 3 when its last `back-translation`,
+`coverage` and `numerical` rows on the whole paper are confirmed, for the current `paper.tex` and (the
+first two) the current frozen statements, and its counter counts the confirmed re-checks of the current `paper.tex`, one per check type and model
+(both ignore what was confirmed before the last row `reset`, which the owner adds when the checks change); if a
+re-check failed, the paper is disputed (level 0) and caps its dependants until a later one confirms the
+same item or the whole paper (any Lean re-check for a Lean re-check, the same check for `coverage` and `numerical`).

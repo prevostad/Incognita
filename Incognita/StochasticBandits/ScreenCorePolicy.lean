@@ -528,8 +528,9 @@ lemma measurable_obsPathOf {Z : Type*} [MeasurableSpace Z] (T : ℕ) (sc : ℝ) 
     (g := fun w z ↦ obsPathOf π T (m₀ z) sc (y z) (ext w) n) fun w ↦
     (continuous_obsPathOf π T sc (ext w) n).measurable.comp (hm.prodMk hy)
 
-lemma measurable_coreProps (T : ℕ) (sc u : ℝ) (n : ℕ) :
-    Measurable fun z : ℝ × (ℕ → α → ℝ) ↦ coreProps e π T z.1 sc u z.2 n := by
+lemma measurable_coreProps_comp {Z : Type*} [MeasurableSpace Z] (T : ℕ) (sc : ℝ) {m₀ u : Z → ℝ}
+    {y : Z → ℕ → α → ℝ} (hm : Measurable m₀) (hu : Measurable u) (hy : Measurable y) (n : ℕ) :
+    Measurable fun z ↦ coreProps e π T (m₀ z) sc (u z) (y z) n := by
   induction n with
   | zero => exact measurable_const
   | succ n ih =>
@@ -537,13 +538,17 @@ lemma measurable_coreProps (T : ℕ) (sc u : ℝ) (n : ℕ) :
     rcases eq_or_ne j n with rfl | hj
     · by_cases hn : j < π.grid.m
       · simp only [coreProps, ite_true, hn, dite_true]
-        exact (π.measurable_rule _).comp (measurable_const.prodMk
-          (measurable_obsPathOf π T sc j measurable_fst measurable_snd fun s ↦
+        exact (π.measurable_rule _).comp (hu.prodMk
+          (measurable_obsPathOf π T sc j hm hy fun s ↦
             (measurable_coreArmOf e π T s).comp ih))
       · simp only [coreProps, ite_true, hn, dite_false]
         exact measurable_const
     · simp only [coreProps, hj, ite_false]
       exact (measurable_pi_apply j).comp ih
+
+lemma measurable_coreProps (T : ℕ) (sc u : ℝ) (n : ℕ) :
+    Measurable fun z : ℝ × (ℕ → α → ℝ) ↦ coreProps e π T z.1 sc u z.2 n :=
+  measurable_coreProps_comp e π T sc measurable_fst measurable_const measurable_snd n
 
 lemma measurable_coreArm (T : ℕ) (sc u : ℝ) (s : ℕ) :
     Measurable fun z : ℝ × (ℕ → α → ℝ) ↦ coreArm e π T z.1 sc u z.2 s :=

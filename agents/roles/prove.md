@@ -56,13 +56,14 @@ lift the certification of every paper built on them (AGENTS.md sections 5.6 and 
    `catalogue/results/<prefix>-<name>.toml`, named by the frozen statement (fields in
    `catalogue/README.md`; `novelty` is not a field: the bibliographer's attribution audit decides it).
 7. **If the statement seems false or mistranslated**, stop proving it and decide the case
-   (AGENTS.md §6.6): (a) mistranslated: an entry `SC<n>` in `statement-corrections.md`; (b) the
+   (AGENTS.md §6.6): (a) mistranslated, or a claim of the paper is in no frozen statement: an entry
+   `SC<n>` in `statement-corrections.md`; (b) the
    paper is wrong: an entry `E<k>` in `errata.md` (with the line
    `- Frozen statement: Incognita.Statements.<prefix>.<name>`), with the proof of
    `Incognita.<prefix>.<name>_false : ¬ T` when the statement is false, and then its marker
    `catalogue/results/<prefix>-<name>.toml` (the frozen statement's name, not `_false`) with the
-   line `status = "refuted"`. Entries make the paper disputed; the loop merges such a pull request
-   after review like any other (category `corrections`, owner 2026-12-01), then runs `revise`.
+   line `status = "refuted"`. An `E<k>` makes the paper disputed, an `SC<n>` keeps it below level 2; the loop merges such a pull request
+   after review like any other (category `corrections`, owner 2026-12-01), then runs `revise` or `formalize-statements`.
 8. **Checks**, once, at the end: `scripts/check-build.sh Incognita --no-sorry`,
    `lake exe audit --check`, `lake lint`, `lake exe mk_all --check --lib Incognita`, and
    `scripts/build.sh Exploration` if you touched it.

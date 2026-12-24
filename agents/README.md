@@ -11,6 +11,7 @@ settings, the setup and the launch.
 | Role | Call (`scripts/agent.sh …`) | Writes | Model | Timeout |
 |---|---|---|---|---|
 | `write-paper` | `write-paper <Roadmap>` | a new `papers/P<nnn>-<slug>/` (number given in task.md): `paper.tex`, `DOSSIER.md`, `refs.bib`, `META.toml`, `notebook/`; `literature/` | author | 90 min |
+| `draft-judge` | `draft-judge <PR>` (a new paper's draft in its research phase, AGENTS.md §3) | report (comment `draft-judge`, first line `Verdict: <n>/10`); no status | author | 60 min |
 | `referee-scope` | `referee-scope <PR>` (reads the reader build) | report (comment) + status `Referee scope` | reviewer | 60 min |
 | `referee-proofs` | `referee-proofs <PR>` (reads the blueprint build) | report (comment) + status `Referee proofs` | reviewer | 60 min |
 | `revise` | `revise <PR>` (revision or repair of a paper PR, an owner's presentation revision included) or `revise <Paper>` (disputed, or a dependency check) | its paper's `paper.tex`, `DOSSIER.md`, `refs.bib`, `META.toml`, `notebook/`, `errata.md`, `dependency-checks.md`; `literature/` | author | 90 min |
@@ -20,7 +21,7 @@ settings, the setup and the launch.
 | `review-pr` | `review-pr <PR>` | report + status `Incognita review` | reviewer | 30 min |
 | `fix-pr` | `fix-pr <PR>` or `fix-pr main` | the PR's branch, within the paths of the role that opened it; on main: `Incognita/`, `Incognita.lean`, `Statements.lean` (imports) | author | 90 min |
 | `bibliographer` | `bibliographer <Paper>` (a paper that waits for its source notes or its attribution audit) or `bibliographer -` | `literature/`, `catalogue/attribution/`, papers' `refs.bib` | author | 90 min |
-| `garden` | `garden` | `Incognita/` (theorems), `catalogue/relations.toml`, `catalogue/garden.md` (rows appended); `Dropped` lines under existing entries of `roadmaps/*/directions.md`; entries of `papers/*/errata.md`, `statement-corrections.md` after a failed re-check | author | 90 min |
+| `garden` | `garden` | `Incognita/` (theorems), `catalogue/relations.toml`, `catalogue/garden.md` (rows appended); `Dropped` lines under existing entries of `roadmaps/*/directions.md`; entries of `papers/*/errata.md`, `statement-corrections.md` after a failed re-check or for a claim without a frozen statement | author | 90 min |
 | `propose-roadmap` | `propose-roadmap <Roadmap>` (no free item left) or `propose-roadmap -` (periodic) | one new `roadmaps/<Name>/ROADMAP.md` + `KNOWN.md`, or one new `roadmaps/<Roadmap>/extensions/X<k>.md` (status `proposed`); `literature/` | author | 90 min |
 | `review-roadmap` | `review-roadmap <PR>` | report + status `Incognita review` | reviewer | 30 min |
 | `rubric-<name>` | `rubric-<name> <PR>` (a Lean PR; `<name>` one of Tau Ceti's 11 rubrics, [rubrics/](rubrics/README.md)) | report + status `Incognita rubric/<name>` | reviewer | 60 min |
@@ -124,7 +125,10 @@ and `scripts/agent.sh` refuses to start without it.
    ``Role: `<role>`. Target: `<target>`. Model: `<model>`.``, then the summary), or a push to the PR
    branch with `--force-with-lease` against `H` (`fix-pr`, `revise`) and a comment. A writing session
    that fails (timeout, `error_max_turns`…) with commits gives a **draft PR labelled `incomplete`**,
-   continued later by `revise` (a paper PR) or `fix-pr` (any other). Reviewers: the report (the file `.agents/report.md` of the session, read only when it ended
+   continued later by `revise` (a paper PR) or `fix-pr` (any other). A `write-paper` session that
+   ends normally gives a **draft PR labelled `research`** (AGENTS.md §3): `draft-judge` rates it
+   (again after each new result), `revise` continues it (a research round), and the loop marks it ready for the referees
+   (`submit_draft`, comment `draft-submitted`) when `draft_state` (`scripts/lib.sh`) says so. Reviewers: the report (the file `.agents/report.md` of the session, read only when it ended
    normally; its first line is the verdict, AGENTS.md 5.4) is posted as a comment whose first line is the
    hidden marker `<!-- incognita:<role>:<H> -->`, then the commit statuses are set on `H` with the
    description `role=<r> verdict=<v> pr=<n>`: `Incognita review` (review-pr, review-statements), or
@@ -147,7 +151,7 @@ new paper, roadmap and KNOWN.md paths, deadline, situation — e.g. the errata e
 for `write-paper` the items it may take (`certify.py draw`) —,
 output rules), `open-prs.md` (one line per open PR with its Role/Target line: busy targets), and
 depending on the task `pr.diff` (`git diff $(merge-base main H) H`), `pr.txt` (title and body),
-`reports.md` (earlier trusted reports on the PR; for `write-paper` and `referee-scope`, also the
+`reports.md` (earlier trusted reports on the PR; for `write-paper`, `draft-judge` and `referee-scope`, also the
 referee reports of the roadmap's rejected papers; for `bibliographer <Paper>`, the scope reports on
 the pull request that added the paper), `revision.diff` (for a reviewer: diff since its last
 report; for a paper, its directory only), `owner-answers.md` (the owner's comments on the issue
@@ -276,34 +280,36 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    after sessions without a commit (`INCOGNITA_NOCOMMIT_AFTER`), enough time before the deadline),
    in the order of AGENTS.md §3: `fix-pr main` if main is red; repairs and
    revisions — `revise` for paper PRs (referees' `major`, failed build, failed rebase, incomplete
-   draft), `fix-pr` for the others (changes requested, failed build, failed rebase, incomplete draft;
+   draft, research round of a draft labelled `research`), `fix-pr` for the others (changes requested, failed build, failed rebase, incomplete draft;
    for a Lean PR, once every rubric judged the head, or at once after a rubric's `block`);
-   reviews (`referee-scope`, then `referee-proofs`; `review-statements`; `review-pr`; then, for a
+   reviews (`draft-judge` on a draft labelled `research` not judged since its last new result; `referee-scope`, then `referee-proofs`; `review-statements`; `review-pr`; then, for a
    Lean PR, the first rubric without a verdict on the head, `rubric-<name>`); every
    `INCOGNITA_ROTATION_EVERY` tasks a `garden` (only once a proof marker `catalogue/results/*.toml`
-   exists) or `bibliographer` task; `prove` (frozen statements still open and not superseded; the
-   papers with the most dependants first, then the oldest: `certify.py dependants`);
-   `formalize-statements` (accepted papers without locks, or with errata entries revised but not
-   resolved, or unresolved statement corrections; at most one statements PR open per roadmap; the
-   roadmap's `definitions` paper first, then a paper only once that paper and all its dependencies
-   have locks on `main`); `revise` of disputed papers (errata entries neither revised nor
-   resolved), then `revise` for dependency checks (`certify.py depchecks`: a dependency has a newer
-   version than the one cited); `bibliographer <P>` for a paper that waits for it (an external paper
+   exists) or `bibliographer` task; the corrections of accepted papers: `revise` of disputed papers
+   (errata entries neither revised nor resolved), `formalize-statements` for the corrected
+   statements (errata entries revised but not resolved, unresolved statement corrections), `revise`
+   for dependency checks (`certify.py depchecks`: a dependency has a newer version than the one
+   cited); `prove` (frozen statements still open and not superseded; the papers with the most
+   dependants first, then the oldest: `certify.py dependants`); `formalize-statements` (accepted
+   papers without locks, or with results not frozen yet); every `formalize-statements`: at most one
+   statements PR open per roadmap; the roadmap's `definitions` paper first, then a paper only once
+   that paper and all its dependencies have locks on `main`; `bibliographer <P>` for a paper that waits for it (an external paper
    without its source note, a verified internal paper without `catalogue/attribution/<P>.md`);
    `propose-roadmap <R>` for an approved roadmap whose KNOWN.md is
    reviewed and that has no free item (`certify.py items --free`, or a write-paper task whose draw,
    `certify.py draw`, found none since its items last changed); `write-paper` in approved roadmaps whose
    `KNOWN.md` starts with `Reviewed by owner: <date>` and that have a free item, with fewer than
-   `INCOGNITA_PAPERS_IN_REVIEW` papers in review (1 while the roadmap's `definitions` paper is not
-   on `main`) and fewer than `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` accepted papers not verified;
+   `INCOGNITA_PAPERS_IN_REVIEW` papers in review (1: one at a time per roadmap) and fewer than
+   `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` accepted papers with an erratum not yet
+   revised, or not verified (`definitions` papers need not be verified);
    `propose-roadmap -` every `INCOGNITA_PROPOSE_EVERY` nights if the owner sets it (0, the default:
    never; counted from the first night); else sleep `INCOGNITA_IDLE_SLEEP` and look again (no fallback
    task: never a `garden` or `bibliographer` without a target). At most one proposal at a time;
    when `INCOGNITA_ROADMAPS_WAITING_MAX` approved roadmaps wait for the owner's review of their
    KNOWN.md, the task asks for an extension only.
-7. Quota, **per CLI** (owner, 2026-12-18: crossed nights). The authors' roles and the freeze
-   (`review-statements`) run on `INCOGNITA_CLI_AUTHOR`, the reviews only (`referee-scope`,
-   `referee-proofs`, `review-pr`, `review-roadmap`, the rubrics) on `INCOGNITA_CLI_REVIEWER` (`role_side`, `role_cli` in
+7. Quota, **per CLI** (owner, 2026-12-18: crossed nights). The authors' roles run on
+   `INCOGNITA_CLI_AUTHOR` (`draft-judge` too: it judges for the authors), every review (`referee-scope`, `referee-proofs`, `review-statements`,
+   `review-pr`, `review-roadmap`, the rubrics) on `INCOGNITA_CLI_REVIEWER` (`role_side`, `role_cli` in
    `scripts/lib.sh`); each CLI of the night (`claude`, `agy`) has its own quota state,
    `state/blocked-<cli>` (`<until> <reason>`). Before every task the loop reads the usage of each
    CLI (`usage_gate`; at most `INCOGNITA_USAGE_TTL` = 5 min old, always new after a task of that
@@ -481,6 +487,9 @@ the locks and proof markers on `main` with their history, `certify.py` (levels),
   `stats.py events-block --log`);
 - the interest score of each paper (the scope referee's /10 on the pull request that added it, its
   last report that gives one; the same reader as the site's cards) and their distribution;
+- the size of the project over time (`project_size`; owner, 2026-12-22): lines of Lean, of the papers'
+  LaTeX, and of the infrastructure (scripts and workflows, their tests, the rules and role files),
+  with the longest files and functions of the infrastructure;
 - the Lean library over time (the last commit of each day on `main`): files, lines, theorems and
   lemmas, definitions and deprecated aliases under `Incognita/` and `Statements/`; the lengths of the
   proofs now (lines from a theorem to the next top-level line);
@@ -512,12 +521,12 @@ report in `scripts/test-lib.sh` (fake `gh`).
 | `INCOGNITA_PACE` | unset | `0:100` (always, the owner's rule; start-night.sh sets it): no pacing; `off`; else a Tau Ceti pace curve |
 | `INCOGNITA_CLI_AUTHOR` / `_REVIEWER` | `claude` / the authors' | the CLI (`claude` or `agy`) of the authors' roles and of the reviews; set by start-night.sh |
 | `INCOGNITA_MODEL_AUTHOR` / `_REVIEWER` | `opus` for `claude`, `gemini-4-neon` for `agy` | models of each side (a model of the side's CLI); per role: `INCOGNITA_MODEL_<ROLE>` (e.g. `INCOGNITA_MODEL_REFEREE_PROOFS`) |
-| `INCOGNITA_MODEL_FREEZE` | the authors' model | model of `review-statements`, the freeze, run by the first family (a model of the authors' CLI; owner, 2026-12-18): the frozen statements are what Lean holds the paper to, and their fidelity is not reviewed again after the merge (owner, 2026-11-25); `INCOGNITA_MODEL_REVIEW_STATEMENTS`, when set, wins |
+| `INCOGNITA_MODEL_FREEZE` | the reviewers' model | model of `review-statements`, the freeze, run by the second family like every review (a model of the reviewers' CLI; owner, 2026-12-18 17:15): the frozen statements are what Lean holds the paper to, and their fidelity is not reviewed again after the merge (owner, 2026-11-25); `INCOGNITA_MODEL_REVIEW_STATEMENTS`, when set, wins |
 | `INCOGNITA_MODEL_REVIEW_PROOFS` | the reviewers' model | model of `review-pr` on a proof PR (role `prove`), a model of the reviewers' CLI: the review only looks for duplicates and unused lemmas (AGENTS.md 6.8); `INCOGNITA_MODEL_REVIEW_PR`, when set, wins |
 | `INCOGNITA_EFFORT_AUTHOR` / `_REVIEWER`, `INCOGNITA_MAX_TURNS` | `high` (`INCOGNITA_EFFORT`), `1000` | the level of each side (empty: none, for an `agy` slug that holds its level), and the turns of every session |
 | `INCOGNITA_TIMEOUT_REVIEW` / `_WRITE` | `3600` / `14400` s | per role: `INCOGNITA_TIMEOUT_<ROLE>` (for example `INCOGNITA_TIMEOUT_WRITE_PAPER`); `INCOGNITA_TIMEOUT_REFEREE_SCOPE` is `7200`, `_REFEREE_PROOFS` `14400`; always capped by the night's end |
 | `INCOGNITA_CAP_WATCH` | `600` s | during a session, the weekly usage is read this often; at the cap the session is stopped (its commits kept as an `incomplete` draft); `0`: never |
-| `INCOGNITA_MIN_REVIEW` / `_MIN_WRITE` | `900` / `2400` s | a task starts only with this much time left |
+| `INCOGNITA_MIN_REVIEW` / `_MIN_WRITE` | `900` / `1800` s | a task starts only with this much time left (and 5 min more, `task_budget` in `loop.sh`) |
 | `INCOGNITA_MIN_<ROLE>` | `INCOGNITA_MIN_REFEREE_SCOPE=1800`, `INCOGNITA_MIN_REFEREE_PROOFS=3600` s | the same, per role (e.g. `INCOGNITA_MIN_FIX_PR`): a 4 h `referee-proofs` does not start with 15 min left. A session given less than its role's timeout that runs out of time is a deadline cut, never a failure nor a round without progress |
 | `INCOGNITA_AUDIT_RETRY` | `14400` s | a failed audit build of `main` is tried again on the same commit only after this long |
 | `INCOGNITA_MARKS_DAYS` | `30` | marks set at most this many days ago are saved with the state across nights |
@@ -525,8 +534,8 @@ report in `scripts/test-lib.sh` (fake `gh`).
 | `INCOGNITA_VETO_NIGHTS` | `2` | nights of veto window before a proposal inside an existing domain is approved |
 | `INCOGNITA_PROPOSE_EVERY` | `0` | nights between two periodic roadmap proposals; `0` (the default for the first nights): never (proposals of exhausted roadmaps still happen) |
 | `INCOGNITA_ROADMAPS_WAITING_MAX` | `2` | approved roadmaps whose KNOWN.md the owner has not reviewed, beyond which only extensions are proposed |
-| `INCOGNITA_PAPERS_IN_REVIEW` | `3` | papers in open PRs per roadmap |
-| `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` | `1` | `write-paper` runs in a roadmap only while it has fewer accepted papers (setting papers excepted) not Lean-verified than this (D5); `1` (owner, 2026-11-17): formalise everything accepted before writing a new paper |
+| `INCOGNITA_PAPERS_IN_REVIEW` | `1` | papers in open PRs per roadmap: one at a time (owner, 2026-12-24) |
+| `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` | `1` | `write-paper` runs in a roadmap only while it has fewer accepted papers than this that have an erratum not yet revised or are not Lean-verified (`definitions` papers need not be verified) (D5); `1` (owner, 2026-11-17): formalise everything accepted before writing a new paper |
 | `INCOGNITA_MAX_FAILS` | `2` | failed attempts (and sessions without a commit, or stopped after pushing) per role and target per night; sessions cut by a quota, the weekly cap or the deadline do not count |
 | `INCOGNITA_FIX_LIMIT`, `INCOGNITA_REVISION_ROUNDS` | `10`, `4` | fix rounds of a non-paper PR (statements, proofs, literature…), then `needs-human` (`3` until 2026-11-17: a Lean pull request often needs several review rounds); revision rounds of a paper, then `rejected`. Sessions cut by a quota, the weekly cap or the deadline count for neither |
 | `INCOGNITA_PAPER_BUILD_REPAIRS` | `3` | repair rounds of a paper PR's failed build in a row (no green build of the PR in between: a cause outside the paper, a broken tool), then `needs-human` (never closed: owner, 2026-11-15); the count starts again when the owner removes the label |
@@ -534,6 +543,8 @@ report in `scripts/test-lib.sh` (fake `gh`).
 | `INCOGNITA_RUBRICS` | `correctness,reuse,scope,attribution,api-design,generality,placement,naming,documentation,proof-quality,quality-pass` | Tau Ceti's rubrics that review the Lean PRs (always run in this order, whatever the order given; unknown names ignored); empty: none, a Lean PR then merges on its Incognita review alone. Each is a review session (`INCOGNITA_MODEL_REVIEWER`, `INCOGNITA_TIMEOUT_REVIEW`; per rubric `INCOGNITA_MODEL_RUBRIC_<NAME>`, `INCOGNITA_TIMEOUT_RUBRIC_<NAME>`, e.g. `INCOGNITA_TIMEOUT_RUBRIC_API_DESIGN`) |
 | `INCOGNITA_BLOCK_LIMIT` | `2` | heads of a Lean PR on which a rubric gave `block` (counted from the trusted reports), then `needs-human`; `1`: the first block goes to the owner |
 | `INCOGNITA_SET_ASIDE_AFTER` | `3` | continuation rounds **in a row without progress** of a new paper (role `write-paper`) still labelled `incomplete`, then the loop closes it with the label `set-aside` (too hard for now; items covered until the owner reopens it; branch kept). No limit on the rounds while it progresses. Progress: a summary line `Progress: <label>` naming the `\label` of a theorem, proposition, lemma or corollary of `paper.tex` that is new at the pushed head (`result_labels`); a round without a commit, refused, or without that line counts as none; sessions cut by a quota, the weekly cap or the deadline, or given less than their role's timeout, do not count |
+| `INCOGNITA_DRAFT_INTEREST` | `7` | the research phase of a new paper ends when `draft-judge` rates its interest this high (out of 10; AGENTS.md §3; owner, 2026-12-19) |
+| `INCOGNITA_DRAFT_JUDGEMENTS` | `4` | ...or after this many judgements of the draft (or after a research round without a new result); then the paper goes to the referees as it stands |
 | `INCOGNITA_DRAFT_ROUNDS_NIGHT` | `2` | continuation rounds of one paper draft per night (cut sessions aside): one draft never takes the whole night |
 | `INCOGNITA_PARK_AFTER` | `4` | failures of a role on a paper or a pull request, all nights, before it is parked (listed in the night report); a roadmap or `-` is never parked |
 | `INCOGNITA_ROTATION_EVERY` | `80` | one `garden`/`bibliographer` task every n tasks (1 `garden` every 160 tasks; owner, 2026-12-10) |
@@ -612,8 +623,8 @@ bash scripts/start-night.sh 8h gemini claude     # crossed: authors Gemini, revi
 bash scripts/start-night.sh 02:45 claude:opus:xhigh --cap 88%   # until the next 02:45 in Paris
 ```
 
-The first family runs the authors' roles and the freeze (`review-statements`), the second the
-reviews only; without a second, the first runs both. Every role takes its side's model at the high
+The first family runs the authors' roles, the second every review, the freeze (`review-statements`)
+included; without a second, the first runs both. Every role takes its side's model at the high
 level, whatever the task (Opus for Claude, Gemini 4 Neon for Gemini), unless given. A family is `claude` or `gemini`, with an
 optional `:model` and `:level` (`low` to `max`, default `high`; none for an `agy` slug that holds
 its level, e.g. `gemini:gemini-4-neon-high`). The crossed nights (owner, 2026-12-18) compare the two

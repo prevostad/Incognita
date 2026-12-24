@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.PriorStrategy.IsUnitStoppingTime"
+module = "Incognita.TransferBandits.UnitStacks"
+roadmap = "TransferBandits"
+paper = "P003-transfer-setting"
+label = "def:stopped-game"
+meaning = "A stopping time, defined on the points whose stacks have values in [0,1], of a prior game over T' rounds: tau <= T' with {tau = r} in the sigma-algebra of the randomisation and the first r rounds; PriorStrategy.unitStoppedCounts g tau are the stopped counts."
+conventions = "Rounds from 0; the sigma-algebra F'_r is the trace on unitSourceSpace alpha of histSigma g r. IsStoppingTime is the same notion on the real stacks."
+source = "[INC-P003, def:stopped-game]"
+
+[checks]
+witness = ["Incognita.TransferBandits.PriorStrategy.isUnitStoppingTime_const"]
+known_cases = ["Incognita.TransferBandits.PriorStrategy.IsStoppingTime.isUnitStoppingTime"]
+exclusion = ["Incognita.TransferBandits.PriorStrategy.not_isUnitStoppingTime_peek"]
+non_vacuity = ["Incognita.P003.unitStoppedCounts_isUnitSizeRule_satisfiable"]

@@ -47,3 +47,24 @@ it), dropped.
 - Extends: C4
 - Source: papers/P010-deterministic-vs-adaptive-sources, version 1, label oq:natural
 - Rating: interest medium; novelty open (queries above and earlier rounds). (i) is probably "yes" by the paper's own heuristic made rigorous (union over sizes, or Combes–Proutière 2014 Lemma 4.3); fit C4, D1 (referee-scope, pull request #283, head 44fc3e0be3b1)
+
+## C7 (2026-12-21, from P013v1 oq:random-lower)
+- Title: Matching lower bound under fluctuating random source sizes
+- Statement: Let $d\in\{\TV,\KSd,\Wone,\dmean\}$, $K\ge2$ and $L\in(0,1)^K$, and let the source sizes $\Np(T)$ be chosen by an adaptive prior strategy with $\E\Np_k(T)<\infty$ for every $k$. Theorems~\ref{thm:refined} and~\ref{thm:fast} give learners with \begin{equation*} \limsup_{T\to\infty}\left(\frac{\E\Nc_a(T)}{\log T}-\E\Big[\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)\Big]\right)\le0 . \end{equation*} When $\Np_a(T)/\log T$ fluctuates on the scale $\log T$, Jensen's inequality leaves a gap between this expected constant and the lower bound $\Dc_a(\E\Np_a(T)/\log T)$ given by the expected divergence decomposition. Does every consistent learner on $\Thet$ (with respect to all prior strategies) satisfy \begin{equation*} \liminf_{T\to\infty}\frac{\E\Nc_a(T)}{\log T}\ge\liminf_{T\to\infty}\E\Big[\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)\Big], \end{equation*} or can a learner beat $\E[\Dc_a(\Np_a(T)/\log T)]$ under fluctuating source sizes? This extends the random-size tightness problem from the mean drift to distributional drifts and tests whether $\E[\Dc_a(\Np_a/\log T)]$ is the universal transfer constant for adaptive sources.
+- Extends: D1, D8
+- Source: papers/P013-transfer-on-unit-interval, version 1, label oq:random-lower
+- Rating: interest high; novelty open; fit D1, D8 (referee-scope, pull request #418, head b72bcc64118a)
+
+## C8 (2026-12-21, from P013v1 oq:second)
+- Title: A second-order term and bypassing the TV grid barrier
+- Statement: For $d\in\{\TV,\Wone\}$, $K\ge2$ and $L\in(0,1)^K$: is there a learner, not depending on the instance, and, for every $(\nu,\nu')\in\Thet$ and every arm $a$ with $\mk_a<\mus$, a constant $C$ and $\beta<1$ such that \begin{equation*} \E\Nc_a(T)\le\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)\log T+C(\log T)^{\beta} \end{equation*} for every $T\ge3$ and every sequence of deterministic sizes? Theorems~\ref{thm:refined} and~\ref{thm:fast} give no remainder because the suboptimal-arm step uses lower semicontinuity on $[0,1]$ (Lemma~\ref{lem:sub-sched}). For $d=\TV$, Proposition~\ref{prop:grid-barrier} shows that rounded transfer cannot use grids of order $\log T$ as in \citet[Theorem~3]{BMNTV23} without source data, so any learner achieving an $O((\log T)^\beta)$ remainder under total variation must either analyse grids at $M_t=o(\log t)$ quantitatively or use a non-rounding index (such as a smoothed or dual empirical-likelihood statistic directly on $[0,1]$).
+- Extends: C1, D8
+- Source: papers/P013-transfer-on-unit-interval, version 1, label oq:second
+- Rating: interest medium; novelty open; fit C1, D8 (referee-scope, pull request #418, head b72bcc64118a)
+
+## C9 (2026-12-21, from P013v1 oq:empirical)
+- Title: The empirical index with the Wasserstein distance
+- Statement: For $d=\Wone$, $K\ge2$, $L\in(0,1)^K$ and deterministic sizes: is \texttt{Empirical-Transfer} (Definition~\ref{def:naive}) in $\Cons(\Np)$ for every sequence $\Np$, and does it satisfy $\limsup_T\E\Nc_a(T)/\log T\le\Dc_a(c_a)$ on $\Thet$ when $\Np_a(T)/\log T\to c_a$? The obstruction of Propositions~\ref{prop:naive} and~\ref{prop:grid-barrier} is specific to total variation: $\Wone$ between two empirical laws is small when the laws are close. The analysis needs a deviation bound for the source term $\inf\{\Np_a\KL(\hnu'_a,q'):\Wone(q',\nu'_a)\le\eta\}$ that holds for laws with a density, where the method of types does not apply.
+- Extends: C1, D8
+- Source: papers/P013-transfer-on-unit-interval, version 1, label oq:empirical
+- Rating: interest medium; novelty open; fit C1, D8 (referee-scope, pull request #418, head b72bcc64118a)

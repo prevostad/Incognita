@@ -144,6 +144,10 @@ lemma one_batch_ahead_satisfiable :
     klucb_isBatched_sequential_two, klucb_isConsistentAtBatchEnds _, example_instance.1,
     example_instance.2.2⟩
 
+/-- `Incognita.Statements.P000.lower_liminf_every_grid`: `one_batch_ahead_satisfiable` (the two
+statements have the same hypotheses, none on the ratios of the grid). -/
+alias lower_liminf_every_grid_satisfiable := one_batch_ahead_satisfiable
+
 /-- `Incognita.Statements.P000.lower_liminf_of_tendsto_ratio_one`: the grid `𝖲_2` (ratios
 `→ 1`), KL-UCB, the example instance and its sub-optimal arm. -/
 lemma lower_liminf_of_tendsto_ratio_one_satisfiable :

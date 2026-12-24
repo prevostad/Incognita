@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitIpm"
+module = "Incognita.TransferBandits.UnitDrift"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "def:distances"
+meaning = "The integral probability metric d_F(P, Q) = sup over f in F of |int f dP - int f dQ| between laws on [0,1]."
+conventions = "Real supremum over the subtype F (0 if F is empty); laws are measures on R; test functions are functions R -> R, the paper's conditions asked on [0,1] only."
+source = "roadmap TransferBandits, direction C1; [INC-P013, def:distances]"
+
+[checks]
+witness = ["Incognita.TransferBandits.unitIpm_self"]
+known_cases = ["Incognita.TransferBandits.unitIpm_unitMeanClass", "Incognita.TransferBandits.unitIpm_eq_ipm_lawVec", "Incognita.TransferBandits.unitIpm_unitTvClass_eq_tvDist_div_two", "Incognita.TransferBandits.unitIpm_unitW1Class_eq_toReal_wassersteinEDist"]
+exclusion = ["Incognita.TransferBandits.unitIpm_unitMeanClass_dirac"]
+non_vacuity = ["Incognita.P013.rounding_satisfiable", "Incognita.P013.distance_lsc_satisfiable", "Incognita.P013.programme_lsc_satisfiable", "Incognita.P013.gain_criterion_satisfiable", "Incognita.P013.gain_many_samples_satisfiable", "Incognita.P013.gain_mean_comparison_satisfiable", "Incognita.P013.unrounding_satisfiable", "Incognita.P013.grid_rate_satisfiable"]

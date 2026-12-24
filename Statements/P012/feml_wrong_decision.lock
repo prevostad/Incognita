@@ -1,0 +1,29 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P012.feml_wrong_decision
+sha256 d3d685005ce540284beff0b924e385da98b1ca27c989f873cd86c895f292d4d9
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.IsCovering
+constant def Incognita.BatchedBandits.IsStructuredClass
+constant def Incognita.BatchedBandits.chernoffCoeff
+constant def Incognita.BatchedBandits.feml
+constant def Incognita.BatchedBandits.firstArgmax
+constant theorem Incognita.BatchedBandits.isSome_argmax_ofFn
+constant def Incognita.BatchedBandits.roundRobinArm
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.BatchedBandits.FEML.IsUnderexplored
+constant def Incognita.BatchedBandits.FEML.armDensity
+constant def Incognita.BatchedBandits.FEML.likelihood
+constant def Incognita.BatchedBandits.FEML.mle
+constant def Incognita.BatchedBandits.FEML.next
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant def Incognita.BatchedBandits.Grid.explorationLevel
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.t
+constant theorem Incognita.BatchedBandits.feml._proof_1
+constant theorem Incognita.BatchedBandits.roundRobinArm._proof_1
+constant theorem Incognita.Statements.P012.feml_wrong_decision

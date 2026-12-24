@@ -163,3 +163,20 @@ This paper uses of P007 (`depends_on`):
 - `thm:main` of P007 (the Graves--Lai constant on product classes) is not used anywhere in this paper.
 
 Verdict: not affected. `paper.tex` unchanged; `depends_on` moved to `P007v2`; a line in `dependency-checks.md`.
+
+## 2026-12-22, revise (erratum E1, version 2), claude-opus-5-6
+
+- **E1, fixed** (missing hypothesis $T\ge3$). Nodes changed: `lem:ma3-normal`(ii) and `lem:ma3-tail` ("Let $T\ge3$"),
+  `lem:2b-decomp` ($T\ge\max\{3,K\}$). Outside the nodes: the setting of Appendix `sec:pf-ma3`, the definition of
+  $\ell_T$ in Section `sec:ma3`, Algorithm `alg:ma3`, and the places of the proofs where $T\ge3$ is used. The erratum
+  offered the setting or the three lemmas: both are done, so that each node is complete by itself, as the frozen
+  statements are.
+- The entry is right: $\log\log2\approx-0.367$, so at $T=2$ both $\log_+\log\log T$ (in $\ell_T$) and
+  $\sqrt{2\log\log T}$ are undefined; at $T=3$, $\log\log3\approx0.094$.
+- The proofs of Appendix `sec:pf-ma3` were read again with $T\ge3$: besides being defined, they use of the level only
+  $\ell_T\ge c_{\mathrm M}+\frac12>0$ (`lem:normal-raised`, `lem:crossing`(iv), (M3)) and the monotonicity (M1), and
+  $T\ge3$ for `lem:blocks`. No further hypothesis found.
+- Same question for the other levels with $\log\log T$ (`alg:klucb`, `alg:ucb2l`, `eq:level`, \texttt{UCB-C},
+  \texttt{UCB-P}, `lem:3-unif`): each has its range, or is real at $T=2$ (`DOSSIER.md`, Sanity checks). No other change.
+- Frozen statements: those of the three lemmas already carry $T\ge3$, so none should have to change (the
+  `Resolved by` line is left to `formalize-statements`).

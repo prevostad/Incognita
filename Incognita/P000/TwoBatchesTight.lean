@@ -85,7 +85,7 @@ private lemma setLIntegral_stepKernel_le_of_withDensity (alg : Algorithm Unit �
         Measure.le_iff'.mp (hfb ((h, o), b)) _
 
 /-- **Reward-dependent change of measure along histories.** -/
-private lemma withDensity_map_hist_le_of_withDensity (alg : Algorithm Unit 𝓐 𝓨)
+lemma withDensity_map_hist_le_of_withDensity (alg : Algorithm Unit 𝓐 𝓨)
     {e₁ e₂ : Environment Unit 𝓐 𝓨} {w : ℕ → 𝓐 → 𝓨 → ℝ≥0∞}
     (hw : ∀ n, Measurable fun p : 𝓐 × 𝓨 ↦ w n p.1 p.2)
     (hfb : ∀ n z, (e₂.feedback n z).withDensity (w n z.2) ≤ e₁.feedback n z) (n : ℕ) :
@@ -174,7 +174,7 @@ private lemma withDensity_exp_neg_llr_le {μ ρ : Measure ℝ} [IsProbabilityMea
     _ = ρ A := setLIntegral_one A
 
 /-- **Exponential supermartingale bound along histories.** -/
-private lemma lintegral_prod_map_hist_le_one (alg : Algorithm Unit 𝓐 𝓨)
+lemma lintegral_prod_map_hist_le_one (alg : Algorithm Unit 𝓐 𝓨)
     (e : Environment Unit 𝓐 𝓨) {w : ℕ → 𝓐 → 𝓨 → ℝ≥0∞}
     (hw : ∀ n, Measurable fun p : 𝓐 × 𝓨 ↦ w n p.1 p.2)
     (hint : ∀ n z, ∫⁻ y, w n z.2 y ∂(e.feedback n z) ≤ 1) (n : ℕ) :

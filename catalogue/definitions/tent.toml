@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.tent"
+module = "Incognita.BatchedBandits.BernoulliClasses"
+roadmap = "BatchedBandits"
+paper = "P012-finite-classes-linear-factor"
+label = "def:lipschitz"
+meaning = "The tent at the arm c of a Lipschitz instance θ: τ^c_b = max(m_b(θ), m⋆(θ) - L d(b, c))."
+conventions = "A vector α → ℝ; m⋆ = ⨆ a, meanVec θ a."
+source = "[INC-P012, Definition def:lipschitz]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.P012.tent_self"]
+exclusion = []
+non_vacuity = ["Incognita.P012.lipschitz_constants_satisfiable"]

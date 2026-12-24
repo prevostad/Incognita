@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsRoundedSchedule"
+module = "Incognita.TransferBandits.RoundedTransfer"
+roadmap = "TransferBandits"
+paper = "P013-transfer-on-unit-interval"
+label = "sec:refined"
+meaning = "The pair (M, delta) is that of one of the two learners: a grid schedule with the rate delta_t, or a fast grid schedule for some psi with the rate delta+_t."
+conventions = "A disjunction; it states once the results common to thm:refined and thm:fast."
+source = "roadmap TransferBandits, direction C1; [INC-P013, sec:refined]"
+
+[checks]
+witness = ["Incognita.TransferBandits.IsGridSchedule.isRoundedSchedule"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P013.refined_upper_bound_satisfiable", "Incognita.P013.suboptimal_arm_count_satisfiable", "Incognita.P013.suboptimal_arm_constant_satisfiable"]
