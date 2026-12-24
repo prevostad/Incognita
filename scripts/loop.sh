@@ -681,13 +681,14 @@ pick_statements() {  # paper: a formalize-statements task on it, if it is not di
   statements_ready "$1" || return 1
   pick formalize-statements "$1" "" ""
 }
-accepted_unverified() {  # roadmap: papers on main not verified yet, or disputed: their results may
-                         # still change (D5 cap; owner, 2026-12-24)
+accepted_unverified() {  # roadmap: papers on main not verified yet (the definitions papers excepted), or
+                         # disputed (any paper): their results may still change (D5 cap; owner, 2026-12-24)
   local r=$1 p c=0
   for p in $(papers_on_main); do
     [ "$(meta_get "$p" roadmap)" = "$r" ] || continue
+    if paper_open_errata "$p"; then c=$(( c + 1 )); continue; fi
     [ "$(meta_get "$p" kind)" = definitions ] && continue
-    if paper_open_errata "$p" || ! lean_verified "$p"; then c=$(( c + 1 )); fi
+    lean_verified "$p" || c=$(( c + 1 ))
   done
   echo "$c"
 }

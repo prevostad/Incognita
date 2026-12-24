@@ -921,6 +921,13 @@ h=$(pr 54 revise P001-old); check 54 "Build and check" IN_PROGRESS
 nopass "a verified paper disputed, under revision: no new paper in its roadmap" "== task: write-paper BB"
 rm -rf "$t/home/state/audit"
 nopass "a disputed paper not verified, under revision: no new paper either" "== task: write-paper BB"
+world "Reviewed by owner: 2026-11-14" P000-setting definitions
+free_items
+on_main Statements/P000/defs.lock x
+pass "a definitions paper need not be verified: a new paper" "== task: write-paper BB"
+on_main papers/P000-setting/errata.md "$(printf '## E1 (d)\n- Node: def:a')"
+h=$(pr 56 revise P000-setting); check 56 "Build and check" IN_PROGRESS
+nopass "a definitions paper disputed, under revision: no new paper in its roadmap" "== task: write-paper BB"
 
 # Automerge: formalize-statements may add definitions (reviewed by review-statements), while prove
 # adding a definition still waits for the owner; prove adding an erratum auto-merges (`corrections`).
