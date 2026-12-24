@@ -884,9 +884,10 @@ printf 'P001 a proved
 P001 a_v2 proved
 ' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 nopass "a claim without a frozen statement: no attribution audit yet (not Lean-verified)" "== task: bibliographer P001-a"
-git -C "$t/w" reset -q --hard "$keep"; git -C "$t/w" push -qf "$t/origin.git" main; git -C "$t/repo" fetch -q origin
+git -C "$t/w" reset -q --hard "$keep"; git -C "$t/w" push -qf "$t/origin.git" main; git -C "$t/repo" fetch -q origin; git -C "$t/repo" reset -q --hard origin/main
 # The checks it lacks for level 3 are asked for (owner, 2026-12-24), not again once they could not be done.
 pass "Lean-verified paper: garden with the checks it lacks for level 3" "Level 3 of P001-a: it still needs back-translation, coverage, numerical on the whole paper"
+on_main papers/P001-a/paper.tex x
 l3_sha=$(git -C "$t/w" rev-parse --short=12 main)
 on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2027-01-02 | m | P001 | back-translation | confirmed: ok | %s |\n| 2027-01-02 | m | P001 | coverage | confirmed: ok | %s |\n' "$l3_sha" "$l3_sha")"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
