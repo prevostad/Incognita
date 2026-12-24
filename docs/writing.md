@@ -253,15 +253,16 @@ is style, and a failure of a style criterion that hides or distorts what is clai
 
 - **W12 (unclear) Calibrated claims.** "Optimal", "first", "new", "tight" rest on a theorem (an upper and
   a lower bound in the same sense and class) or on a citation; the limits are said in a Scope
-  remark, in words, without roadmap item ids. **No result is left in prose** (owner, 2026-12-24): only
-  the numbered results are frozen and proved in Lean, so a mathematical claim of the text (remark,
-  interpretation, example, introduction, caption) is one of these four:
-  - a numbered result, pointed to; a worked example that proves something is one too;
-  - an immediate consequence of numbered results, with their labels: a substitution or one line of
-    algebra, written there; anything longer is a corollary;
+  remark, in words, without roadmap item ids. **A result stated in prose is
+  proved in Lean too** (owner, 2026-12-24). Only the numbered results are frozen and proved in Lean, so a
+  mathematical claim of the text (remark, interpretation, example, introduction, caption) is one of
+  these four:
+  - what a numbered result says, with its label: the text may say it in words, but the numbered
+    result says at least as much. A consequence, even immediate, is in a numbered result (a corollary, or
+    an item of the theorem), in the appendix if it would weigh on the text;
   - a cited result, with its source;
-  - said not to be proved: a conjecture, a heuristic, an observation on simulations or on a
-    numerical computation.
+  - a number computed from a numbered result, a table or a figure (`garden` recomputes it, AGENTS.md §8);
+  - said not to be proved: a conjecture, a heuristic, an observation on simulations.
 
   *Test*: is each such word backed, is what is not proved said, and is each mathematical sentence
   outside the numbered results and their proofs one of the four?

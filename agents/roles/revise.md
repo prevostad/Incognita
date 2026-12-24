@@ -97,8 +97,8 @@ You **revise a paper** of the Incognita repository. Six situations (task.md says
 7. **Labels**: a changed node keeps its label; a new node gets a new label; a removed label is never
    reused. The referees re-check exactly the changed nodes and those that `\uses` them, so change
    nothing else, except that a new version of an accepted paper (an erratum, an affected
-   dependency) also meets W12 of `docs/writing.md` in its whole text: a result left in prose is
-   numbered and proved, or said not to be proved. Stay within 150 pages; update `\uses`, the comparison of the introduction, the
+   dependency) also meets W12 of `docs/writing.md` in its whole text: a result that is only in
+   prose also gets a numbered statement and its proof, or is said not to be proved. Stay within 150 pages; update `\uses`, the comparison of the introduction, the
    examples, the open questions and the appendix of sources of the techniques where the changes
    require it, and `DOSSIER.md` (closest known, sanity checks, weak points, searches, and Changes
    for a new version). Nothing of `DOSSIER.md` goes into `paper.tex` (AGENTS.md §5.2): a paper
