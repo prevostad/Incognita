@@ -1020,8 +1020,8 @@ Before any paper is entirely Lean-verified, the loop runs no gardening pass (the
   formalised; a number inside a theorem, proposition, corollary or lemma is a theoretical claim,
   proved in Lean). Level 3 needs `back-translation`, `coverage` and `numerical`, each confirmed on
   the whole paper (owner, 2026-12-23); the two others are done in addition. The
-  counter of re-checks (§9) starts again from zero at each new version of `paper.tex` (owner,
-  2026-12-24): it counts the confirmed re-checks of the current version, one per check type and
+  counter of re-checks (§9) starts again from zero at each new version of `paper.tex` (a change of the `\author` block alone
+  is not one; owner, 2026-12-24): it counts the confirmed re-checks of the current version, one per check type and
   model. The re-checks confirmed before the last change of these checks (the last row `reset` of
   `catalogue/garden.md`, written by the owner) count neither there nor for level 3. A failed re-check
   comes with an erratum or a statement correction of the paper (§6.6), and disputes the paper; a

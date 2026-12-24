@@ -56,8 +56,8 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
    fewest re-checks and the most dependants. **Do first what it lacks for level 3** (`still to check
    for level 3` in the report; owner, 2026-12-23): `back-translation`, `coverage`, `numerical`, as many
    as this pass can complete. Once it has them, or in addition, choose a check that brings something new
-   (a check type or a model not yet in `garden.md` for the current version of this paper: only such
-   passes count in its counter, which starts again from zero at each new version):
+   (a check type that your model has not yet confirmed for the current version of this paper, below the
+   last row `reset` of `garden.md`: only such passes count in its counter):
    - `back-translation`: from the Lean alone (frozen statements, definitions unfolded, without
      reading `blueprint.md` or the paper first), write each frozen statement in mathematics, then
      compare with the paper's node, claim by claim, items and sentences outside them;

@@ -95,7 +95,8 @@ the file only grows: `scripts/certify.py check --base`):
   whole paper for the same check, below the last row `reset`. No other parenthesis is read (CI refuses it).
 - `Check`: `back-translation`, `double-formalisation`, `known-cases`, `coverage`, `numerical` (the
   **re-checks**, AGENTS.md §8), or `implication`, `contradiction`, `duplicate`, `same-object`,
-  `directions`.
+  `directions`. One more, `reset`, is the owner's: `| <date> | owner | all papers | reset | <why> | <commit> |`
+  says that the checks changed (CI accepts it only with a change of `scripts/certify.py`).
 - `Outcome`: for a re-check, `confirmed` or `failed` first (alone, or followed by `:` and the
   details, as above), then the details; a failed re-check comes
   with an erratum or a statement correction of the paper, named in the row (`failed: … (E2)`). A `coverage` that finds a claim without a
