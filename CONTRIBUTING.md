@@ -228,7 +228,8 @@ the owner's name, which dates the result publicly. The pull request's descriptio
 line ``Role: `write-paper`. Target: `<Roadmap>`. Model: `owner`.`` The loop then runs both
 referees on it; a `major` is answered by the agents' `revise` (targeted edits: they never change
 `human_authors` nor the `\author` line); on acceptance the loop merges it and formalisation
-follows. The owner may also push revisions himself on the branch.
+follows. The owner may also push revisions himself on the branch. While this pull request is open,
+draft or not, the loop starts no new paper in the roadmap (one paper at a time, AGENTS.md section 3).
 
 **Converting a paper of the owner** to the library's format (done with Claude in a session):
 keep the owner's skeleton (his introduction, results, overview, appendices, figures, pseudo-code);

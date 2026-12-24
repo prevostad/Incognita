@@ -299,7 +299,8 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    reviewed and that has no free item (`certify.py items --free`, or a write-paper task whose draw,
    `certify.py draw`, found none since its items last changed); `write-paper` in approved roadmaps whose
    `KNOWN.md` starts with `Reviewed by owner: <date>` and that have a free item, with fewer than
-   `INCOGNITA_PAPERS_IN_REVIEW` papers in review (1: one at a time per roadmap) and fewer than `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` accepted papers not verified;
+   `INCOGNITA_PAPERS_IN_REVIEW` papers in review (1: one at a time per roadmap) and fewer than
+   `INCOGNITA_ACCEPTED_UNVERIFIED_MAX` accepted papers disputed or not verified;
    `propose-roadmap -` every `INCOGNITA_PROPOSE_EVERY` nights if the owner sets it (0, the default:
    never; counted from the first night); else sleep `INCOGNITA_IDLE_SLEEP` and look again (no fallback
    task: never a `garden` or `bibliographer` without a target). At most one proposal at a time;
