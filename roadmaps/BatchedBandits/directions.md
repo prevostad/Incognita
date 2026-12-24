@@ -74,3 +74,24 @@ it), dropped.
 - Extends: D3, D5, C4
 - Source: papers/P014-grid-by-grid, version 1, label oq:structured
 - Rating: interest medium; novelty open (queries of this round "unimodal bandit graph structure batched or delayed feedback…" and of round 2 "unimodal bandits batched feedback imposed batch ends…"); P012 answers it only for convergent grids and learners that know no future end; fit yes: imposed grids, and unimodal bandits are not among the excluded settings; extends D3, C4 (referee-scope, pull request #531, head 1ce5dd5cb6de)
+
+## C11 (2026-12-24, from P015v1 oq:general)
+- Title: where does the trade-off come from?
+- Statement: Consider a bandit problem in which the reward of round $s$ is revealed at a deterministic round $d(s)\ge s$, known to the learner, with $d$ non-decreasing. For which functions $d$ is there a learner such that, for every Gaussian instance in $[0,1]^{\Arms}$ and every sub-optimal arm $c$, the ratio $\limsup_t\E_\mean[\Ng_c(t)]/\log t$ is the smallest possible among consistent learners, and that is \unif{\beta} at all rounds for some finite $\beta$?
+- Extends: D1
+- Source: papers/P015-optimality-vs-gap-uniformity, version 1, label oq:general
+- Rating: interest high; novelty open; fit D1 (referee-scope, pull request #533, head 54c2388fb544)
+
+## C12 (2026-12-24, from P015v1 oq:remainder)
+- Title: superpolynomial bounds without knowing the grid
+- Statement: Consider the Gaussian case, $x>1$ and $\Psi(u):=\exp\big((\log2u)^2\big)$. Is there a learner of $\Mz$ such that, on every grid of $\Gx_x$, \begin{equation*} \limsup_{\ell\to\infty}\frac{\E_\mean[\Ng_c(\tl_\ell)]}{\log\tl_\ell}\ \le\ \frac{2x^2}{\Dg_c^2} \quad\text{and}\quad \E_\mean[\Ng_c(\tl_\ell)]\ \le\ \varphi(\tl_\ell)\,\Psi\big(\tfrac1{\Dg_c}\big) \end{equation*} for every $\mean\in[0,1]^{\Arms}$, every sub-optimal arm $c$ and every $\ell\ge1$, where $\varphi$ may depend on the grid and $\varphi(t)/t^\alpha\to0$ for every $\alpha>0$?
+- Extends: D1, D2
+- Source: papers/P015-optimality-vs-gap-uniformity, version 1, label oq:remainder
+- Rating: interest medium; novelty open; fit D1, D2 (referee-scope, pull request #533, head 54c2388fb544)
+
+## C13 (2026-12-24, from P015v1 oq:families)
+- Title: exponential families and bounded rewards
+- Statement: Let the rewards be Bernoulli with means in a compact interval of $(0,1)$, $x>1$ and $\beta>x$. Is the supremum of Theorem~\ref{thm:lower}(ii) the infimum, over the \unif{\beta} learners, of the $\limsup$ of the normalised count?
+- Extends: D1, D5
+- Source: papers/P015-optimality-vs-gap-uniformity, version 1, label oq:families
+- Rating: interest medium; novelty open; fit D1, D5 (referee-scope, pull request #533, head 54c2388fb544)
