@@ -1,0 +1,12 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P002.threshold_tv_attained
+sha256 08e7f71d42cd8891a0669759288ee53558a8262d9b62cd98a6e2c3def789e458
+constant def Incognita.TransferBandits.bestMean
+constant def Incognita.TransferBandits.ipm
+constant def Incognita.TransferBandits.probVecs
+constant def Incognita.TransferBandits.reachGain
+constant def Incognita.TransferBandits.supportBandits
+constant def Incognita.TransferBandits.tvClass
+constant def Incognita.TransferBandits.vecMean
+constant theorem Incognita.Statements.P002.threshold_tv_attained

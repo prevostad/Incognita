@@ -15,7 +15,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | cor:optimal | frozen | `Incognita.Statements.P002.optimal_isLawConsistent`, `…optimal_tendsto_pulls`, `…optimal_tendsto_regret`, `…optimal_regret_lower` | one theorem per claim |
 | prop:order | frozen | (a) `Incognita.Statements.P002.order_mean`; (b) `…order_le_mean`; (c) `…order_chain` | |
 | prop:criteria | frozen | (a) `Incognita.Statements.P002.criteria_gain_over_mean`; (b) `…criteria_source_helps` (first sentence), `…criteria_source_helps_mean` (the mean gap) | |
-| prop:threshold | frozen | (a) `Incognita.Statements.P002.threshold_iff`; (b) `…threshold_mean_w1`; (c) `…threshold_tv` | `ω_d` is `reachGain`, `G^d` is `thresholdKL` |
+| prop:threshold | frozen | (a) `Incognita.Statements.P002.threshold_iff`; (b) `…threshold_mean_w1`; (c) `…threshold_tv`, `…threshold_tv_attained` (the maximum over `α`); the maximum `ω_d` and the minimum `G^d` `…threshold_attained` | `ω_d` is `reachGain`, `G^d` is `thresholdKL`; the attainments resolve SC1 (decision 19) |
 | prop:order (b) | proof | `Incognita.P002.order_le_mean` | `Incognita/P002/Order.lean`; `Incognita.TransferBandits.driftConstant_le_of_ipm_le` (formalisation.tex, flem:order-mono) and `vecKs_lawVec_pos` (`K_0 > 0`, flem:ks-pos), in `Incognita/TransferBandits/LawDriftOrder.lean` |
 | prop:order (c) | proof | `Incognita.P002.order_chain` | `Incognita/P002/Order.lean`; `driftConstant_le_of_ipm_le` with `ipm_ksClass_le_ipm_tvClass`, `ipm_w1Class_le_ipm_ksClass` (Abel summation `abs_sum_mul_sub_le`, formalisation.tex, flem:abel) and `abs_vecMean_sub_le_ipm_w1Class` (lem:ipm-order) |
 | prop:order (a) | proof | `Incognita.P002.order_mean` | `Incognita/P002/Order.lean`; `Incognita.TransferBandits.ofReal_driftConstant_meanClass` from `programme_meanClass` (`J^mean(x,c) = x K_0 + c K'_0`, formalisation.tex, flem:programme-mean), which uses `exists_vecMean_eq_vecKL_le` (flem:mix) instead of the projections `Q⋆`, `Q'⋆`; `K_0, K'_0 < ∞` by `vecKs_ne_top` (flem:ks-finite); all in `Incognita/TransferBandits/LawDriftMean.lean` |
@@ -51,7 +51,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:index | frozen | `Incognita.Statements.P002.index_attained` | |
 | lem:decomposition | frozen | `Incognita.Statements.P002.decomposition` | on the law of the game (decision 16) |
 | lem:optimal-arm | frozen | `Incognita.Statements.P002.optimal_arm` | on the law of the game (decision 16) |
-| lem:sub-reduction | frozen | `Incognita.Statements.P002.sub_reduction` | on the stacks (decision 17) |
+| lem:sub-reduction | frozen | `Incognita.Statements.P002.sub_reduction`; the minimum `Φ_s` `…sub_reduction_attained` | on the stacks (decision 17); the attainment resolves SC2 (decision 19) |
 | lem:sub-kl | frozen | `Incognita.Statements.P002.sub_kl` | on the stacks (decision 17) |
 | lem:sub-constant | frozen | `Incognita.Statements.P002.sub_constant` | on the law of the game (decision 16) |
 | lem:deviation | frozen | `Incognita.Statements.P002.deviation` | i.i.d. draws (decision 15) |
@@ -245,6 +245,17 @@ results of P003 (the divergence decomposition, cor:fundamental) apply to its lea
     `EReal.exp (-x)` (Mathlib's extended exponential, `e^{-∞} = 0`, the paper's convention), and
     `e^Λ` is `EReal.exp Λ`; the constants `C₁`, `C₂`, `C₃` are suprema and sums in `ℝ≥0∞`, with the
     sums over `s ≥ 1` written over `s + 1`, `s ∈ ℕ`, and their finiteness ("`< ∞`") a conjunct.
+19. **Maxima and minima** (SC1, SC2). `reachGain`, `thresholdKL` and the `Φ` of `sub_reduction` are a
+    supremum and infima, so that they are defined without a proof of existence; where a result of the
+    paper writes `max` or `min`, the attainment is a frozen statement of its own, with the hypotheses
+    of the statement it completes. For `ω_d`, `G^d` and the maximum over `α` it is Mathlib's
+    `IsGreatest` / `IsLeast` of the set of the values (as in `ipm_tv`); for `Φ_s` it is a pair of
+    `Γ_a(μ⋆ - ε)` whose objective equals the infimum (as in `programme_attained`). No new
+    definition. Routes for `prove`: `exists_reachGain_eq` (`ω_d`); `exists_programme_eq` at `x = 0`,
+    `c = 1` with `programme_zero_eq_mul_thresholdKL` and `thresholdKL_le` (`G^d`, the set being
+    nonempty by the pair `(δ_{x_max}, δ_{x_max})`); `threshold_tv` with Mathlib's
+    `IsCompact.isGreatest_sSup` on `{0 ≤ w ≤ q', ∑ w ≤ L_a}` (`α`); `isCompact_altPairs` with
+    `Incognita.P002.continuousOn_vecKL_of_nonneg` (`Φ_s`, the set being nonempty by `(ν_{i⋆}, ν_{i⋆})`).
 
 ## Back-translations
 
@@ -307,6 +318,14 @@ below is `armConstant 𝓕 L ν ν' a`, a function of `c`.
   `q' ∈ 𝒫_S`, `ω(q') = min(L_a, x_max - m(q'))`, and `G = K'_0`. Differences: none.
 - **`threshold_tv`** (prop:threshold (c)). For every `q' ∈ 𝒫_S`, `ω_TV(q')` is the supremum of
   `∑_y w(y)(x_max - y)` over `0 ≤ w ≤ q'` with `∑_y w(y) ≤ L_a`. Differences: sup for max.
+- **`threshold_attained`** (prop:threshold, the definitions of `ω_d` and `G^d`). For every `𝓕`: for
+  every `q' ∈ 𝒫_S`, `ω(q')` (`reachGain`) is one of the numbers `m(q) - m(q')`, `q ∈ 𝒫_S`,
+  `d(q, q') ≤ L_a`, and is at least each of them; and `G^𝓕` (`thresholdKL`) is one of the values
+  `KL(ν'_a, q') ∈ [0,∞]`, `q' ∈ 𝒫_S`, `μ⋆ ≤ m(q') + ω(q')`, and is at most each of them. Differences:
+  none (with `threshold_iff`, the `max` and `min` of the paper).
+- **`threshold_tv_attained`** (prop:threshold (c), the maximum). For every `q' ∈ 𝒫_S`, `ω_TV(q')` is
+  one of the sums `∑_y w(y)(x_max - y)`, `0 ≤ w ≤ q'`, `∑_y w(y) ≤ L_a`, and is at least each of
+  them. Differences: none (the paper's `α` is `w`); it implies `threshold_tv`.
 - **`bernoulli_no_gain`** (prop:bernoulli). If `m(ν'_a) ≤ μ⋆ + L_a`, `{0, 1} ⊆ S`, `ν_a` and
   `ν'_a` are carried by `{0, 1}`, then for every `𝓕` with the mean property and every `c ≥ 0`,
   `D^𝓕(c) = D^mean(c)`. Differences: none.
@@ -437,7 +456,13 @@ every such triple (equivalent to the paper's, where `ν, ν'` and `L` are arbitr
   `B_T ≤ #{m ∈ [1, T] : Φ_m ≤ δ_T} ≤ #{m ∈ [1, T] : m K_S(ν̂_{a,m}, μ⋆ - ε) ≤ δ_T}`, with
   `Φ_m = inf_{Γ_a(μ⋆ - ε)} [m KL(ν̂_{a,m}, q) + N'_a KL(ν̂'_a, q')]` and `ν̂_{a,m}` the empirical
   law of the first `m` values of the stack of `a`. Differences: decision 17; `Φ_m` an infimum (the
-  paper's minimum, attained by its Step 1).
+  paper's minimum: attained, `sub_reduction_attained`).
+- **`sub_reduction_attained`** (lem:sub-reduction, the definition of `Φ_s`). Same setting and `ε`;
+  for every `T`, every source data `s` of sizes `N'(T)`, every point `ω` of the stack model and every
+  `m ≥ 1`, some pair `(q, q') ∈ Γ_a(μ⋆ - ε)` has
+  `m KL(ν̂_{a,m}, q) + N'_a KL(ν̂'_a, q')` equal to the infimum of this objective over
+  `Γ_a(μ⋆ - ε)`, the `Φ_m` of `sub_reduction`. Differences: decision 17, without the learner (`Φ_m`
+  reads no action); for every `ω`, not only almost surely.
 - **`sub_kl`** (lem:sub-kl). Same setting and `ε`: `𝒦_ε = K_S(ν_a, μ⋆ - ε) ∈ (0, ∞)`, and for every
   real `ξ ∈ (0, 𝒦_ε)` there is `ϱ > 0` with `C₃ = ∑_{s ≥ 1} (s + 1)^|S| e^{-s κ_{ν_a}(ϱ)} < ∞` and,
   for `T ≥ 3`, `E B^0_T ≤ δ_T / (𝒦_ε - ξ) + C₃`, `E` over the stacks. Differences: decisions 17
