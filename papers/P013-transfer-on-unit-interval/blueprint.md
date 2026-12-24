@@ -22,7 +22,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:rounding | proved | `Incognita.P013.rounding` | in `Incognita/P013/Rounding.lean`. (b): for `TV` and the Kolmogorov distance, `x ↦ f(r_M(x, w))` is a test function for each `w` (`abs_integral_roundLaw_sub_le`; `roundPoint_le_iff`: `r_M(x, w) ≤ s` iff `x ≤ (⌊M s⌋ + w)/M`), then an average over `w`; for `W₁`, the interpolation of a `1`-Lipschitz function is `1`-Lipschitz because `r_M(·, w)` is nondecreasing and keeps the means, without slopes. (d): the weak limit uses the `W₁` neighbourhoods of lem:lsc-unit |
 | thm:refined | frozen | `Incognita.Statements.P013.refined_upper_bound` | (i) and (ii), with thm:fast (i) and (ii); decisions 6, 8, 16 |
 | thm:fast | frozen | `Incognita.Statements.P013.refined_upper_bound` | (i) and (ii), with thm:refined |
-| thm:fast | frozen | `Incognita.Statements.P013.fast_optimal_arm` | the last claim, on the optimal arm |
+| thm:fast | frozen | `Incognita.Statements.P013.fast_optimal_arm` | the last claim, on the optimal arm; proof: `Incognita.P013.fast_optimal_arm` |
+| thm:fast | proved | `Incognita.P013.fast_optimal_arm` | the last claim; in `Incognita/P013/OptimalArm.lean`: lem:opt-fast, whose constant `C⋆` at `η = min (1, g)` depends only on `ε`, `ψ` and `g` |
 | cor:exact | frozen | `Incognita.Statements.P013.exact_constant` | consistency and numbers of pulls; decision 18 |
 | cor:exact | frozen | `Incognita.Statements.P013.exact_regret` | regret, and its least value over `Cons(N')`; decision 18 |
 | prop:gain | frozen | `Incognita.Statements.P013.gain_criterion` | (a); proof: `Incognita.P013.gain_criterion` |
@@ -62,7 +63,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:types-dev | frozen | `Incognita.Statements.P013.types_dev` | decision 15; proof: `Incognita.P013.types_dev` |
 | lem:types-dev | proved | `Incognita.P013.types_dev` | in `Incognita/P013/TypesDeviation.lean`, as in the paper; the bound for one type is `add_le_mul_vecKL_of_lt_mul_iInf`. Hypotheses not used: `ϱ ≤ 1`, `u ≥ 0` |
 | lem:opt-sched | frozen | `Incognita.Statements.P013.optimal_arm_schedule` | `𝒜_T`: `lowIndexCount`; decision 16 |
-| lem:opt-fast | frozen | `Incognita.Statements.P013.optimal_arm_bonus` | `𝒜_T`: `lowIndexCount`; decision 16 |
+| lem:opt-fast | frozen | `Incognita.Statements.P013.optimal_arm_bonus` | `𝒜_T`: `lowIndexCount`; decision 16; proof: `Incognita.P013.optimal_arm_bonus` |
+| lem:opt-fast | proved | `Incognita.P013.optimal_arm_bonus` | in `Incognita/P013/OptimalArm.lean`, as in the paper. One round, for any grids and any rate (Steps 1, 2 and 4 of the proof of lem:opt-sched), is `exists_sourceCost` in `Incognita/P013/OptimalArmRound.lean`: the seed of the target is integrated first, for fixed source data and a fixed seed of the source, which is the paper's conditioning on `𝒮`. The rounded data along a run are in `Incognita/P013/RoundedRun.lean` (`gridIndex_history`, `iIndepFun_roundPoint_stack`). Hypotheses not used: `K ≥ 2`, `L_k > 0`, `(M_t)` nondecreasing |
 | lem:w1-emp | frozen | `Incognita.Statements.P013.w1_empirical` | (a) and (b); decision 15; proof: `Incognita.P013.w1_empirical` |
 | lem:w1-emp | proved | `Incognita.P013.w1_empirical` | in `Incognita/P013/WassersteinEmpirical.lean`. Steps 1 and 2 of (b) are one finite computation, `unitIpm_unitW1Class_le_of_forall_Iic`, without the integral of the distribution functions: a `1`-Lipschitz function is within `1/(2k)` of a step function with jumps of at most `1/k` at the interior points of the grid, so `W₁ ≤ Δ + 1/k` with `k - 1` levels instead of `k + 1`. Step 3 as in the paper. Hypothesis not used: `ϱ ≤ 1` |
 | lem:lsc-unit | frozen | `Incognita.Statements.P013.programme_lsc` | `Ψ_x` is `unitProgramme` (decision 5); proof: `Incognita.P013.programme_lsc` |
