@@ -577,6 +577,8 @@ done
 ok "certify: a check since the last pass over the whole paper is on the whole paper" '[ "$(g3 "$cov$(row P001 numerical "failed: E1")$(row "P001 (since ${m1:0:12})" numerical confirmed)")" = "3 re-verified" ]'
 ok "certify: since a commit without a pass over the whole paper, it is not" '[ "$(g3 "$cov$(row "P001 (since ${m1:0:12})" numerical confirmed)")" = "2 Lean-verified" ]'
 full="$cov$(row P001 numerical confirmed)"
+ok "certify: a failure is not cleared by another item" '[[ "$(g3 "$full$(row "P001 fig:a" numerical "failed: E1")$(row "P001 fig:b" numerical confirmed)")" == "0 disputed"* && "$(g3 "$full$(row "P001 thm:a" back-translation "failed: SC1")$(row "P001 thm:b" known-cases confirmed)")" == "0 disputed"* ]]'
+ok "certify: it is by the same item" '[ "$(g3 "$full$(row "P001 fig:a" numerical "failed: E1")$(row "P001 fig:a" numerical confirmed)")" = "3 re-verified" ]'
 # What was confirmed before a row `reset` (owner, 2026-12-24) counts neither for level 3 nor in the counter.
 rst='| 2026-11-25 | owner | all papers | reset | the checks changed | 0123456 |\n'; bt=$(row P001 back-translation confirmed)
 g3only() { sed -n '1,2p' <<< "$gkeep" > catalogue/garden.md; printf "$1" >> catalogue/garden.md; lv P001; }
