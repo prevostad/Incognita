@@ -22,10 +22,12 @@ For a Gaussian index whose level `Λ n` depends on the count `n` only (`UCB-2L`,
 where `D' = max_{n ≤ T} (-S_n / n - b_n / √n)` is the fall of the index of an optimal arm. It
 follows from `frozen_gaussian_decomposition_fall`, the same bound before splitting on the value of
 the fall: `E N_a(T) - 1 ≤ ∑_{s < T} E[Φ̄(√s (Δ - D') - b_s)]`, used for `MA-3`
-([INC-P009, Lemma `lem:2b-decomp`]). The paper goes through the exit times of `lem:reduction` and
-sums their tails; here the pulls of `a` are counted directly by the counts `s` at which its index is
-above an index of the optimal arm (`exists_walk_le_of_action_eq`), which gives the same three terms
-with finite sums, and needs no condition `T ≥ K`.
+([INC-P009, Lemma `lem:2b-decomp`]). Its count along the runs,
+`ae_pullCount_le_one_add_sum_indicator`, is also the first step of the minimax bound of `MA-3`. The
+paper goes through the exit times of `lem:reduction` and sums their tails; here the pulls of `a` are
+counted directly by the counts `s` at which its index is above an index of the optimal arm
+(`exists_walk_le_of_action_eq`), which gives the same three terms with finite sums, and needs no
+condition `T ≥ K`.
 -/
 
 @[expose] public section
@@ -42,6 +44,79 @@ lemma measurable_fall (b : ℕ → ℝ) (T : ℕ) :
     Measurable fun w : ℕ → ℝ ↦
       ⨆ k : Finset.Icc 1 T, (-((∑ i ∈ range k, w i) / k) - b k / √((k : ℕ) : ℝ)) :=
   Measurable.iSup fun k ↦ by fun_prop
+
+/-- [INC-P009, proof of Lemma `lem:2b-decomp`, Step 1, along the runs] For an index policy with a
+Gaussian index of level `Λ n` at the count `n`, on a Gaussian instance, and two arms `a`, `b`: with
+`D` the fall of the index of `b` at the counts `1 ≤ k ≤ T` and `Z_s` the normalised centred sum of
+the first `s` samples of `a`, almost surely
+`N_a(T) ≤ 1 + #{1 ≤ s < T : √s ((θ_b - θ_a) - D) - √(2 Λ s) ≤ Z_s}`. -/
+lemma ae_pullCount_le_one_add_sum_indicator {α : Type*} [Finite α] [DecidableEq α]
+    [MeasurableSpace α] [MeasurableSingletonClass α] (Λ : ℕ → ℝ) (T : ℕ) {alg : Algorithm Unit α ℝ}
+    (halg : IsIndexPolicy alg (gaussianIndex fun _ n ↦ Λ n)) (θ : α → ℝ) (a b : α) :
+    let ν := expFamilyBandit (gaussianReal 0 1) θ
+    ∀ᵐ ω ∂(trajMeasure alg (Environment.bandit ν)).prod (streamMeasure ν),
+      (pullCount IT.action a T ω.1 : ℝ) ≤ 1 + ∑ s ∈ Ico 1 T,
+        {ω | √(s : ℝ) * ((θ b - θ a) - ⨆ k : Finset.Icc 1 T,
+            (-((∑ i ∈ range k, (rewardByCount IT.action IT.feedback b (i + 1) ω - θ b)) / k) -
+              √(2 * Λ k) / √((k : ℕ) : ℝ))) - √(2 * Λ s) ≤
+          (∑ i ∈ range s, (rewardByCount IT.action IT.feedback a (i + 1) ω - θ a)) /
+            √(s : ℝ)}.indicator 1 ω := by
+  intro ν
+  filter_upwards [(Measure.quasiMeasurePreserving_fst (μ := trajMeasure alg (Environment.bandit ν))
+    (ν := streamMeasure ν)).ae (ae_index_le_action_of_isIndexPolicy halg
+      (measurable_gaussianIndex _) (Environment.bandit ν))] with ω hω
+  set F := ⨆ k : Finset.Icc 1 T,
+    (-((∑ i ∈ range k, (rewardByCount IT.action IT.feedback b (i + 1) ω - θ b)) / k) -
+      √(2 * Λ k) / √((k : ℕ) : ℝ)) with hF
+  have key := Incognita.P006.pullCount_le_add_sum_indicator_of_forall
+    (A := fun n (ω' : (ℕ → Round Unit α ℝ) × (ℕ → α → ℝ)) ↦ IT.action n ω'.1) (ω := ω) (a := a)
+    (T := T) (u := 1) (fun _ ↦ ∅) (fun s ↦
+      {ω | √(s : ℝ) * ((θ b - θ a) - ⨆ k : Finset.Icc 1 T,
+          (-((∑ i ∈ range k, (rewardByCount IT.action IT.feedback b (i + 1) ω - θ b)) / k) -
+            √(2 * Λ k) / √((k : ℕ) : ℝ))) - √(2 * Λ s) ≤
+        (∑ i ∈ range s, (rewardByCount IT.action IT.feedback a (i + 1) ω - θ a)) / √(s : ℝ)})
+    fun t ht hAt hs ↦ Or.inr <| by
+      have hs : 1 ≤ pullCount IT.action a t ω.1 := hs
+      have hst : pullCount IT.action a t ω.1 ≤ t := pullCount_le a t ω.1
+      have hw := exists_walk_le_of_action_eq (T := T) (fun _ _ _ _ _ _ ↦ le_rfl)
+        (fun _ _ _ _ _ _ _ ↦ le_rfl) θ a b hω ht hAt rfl hs
+      change √((pullCount IT.action a t ω.1 : ℕ) : ℝ) * ((θ b - θ a) - F) -
+        √(2 * Λ (pullCount IT.action a t ω.1)) ≤ _
+      change _ ≤ (∑ i ∈ range (pullCount IT.action a t ω.1),
+        (rewardByCount IT.action IT.feedback a (i + 1) ω - θ a)) /
+          √((pullCount IT.action a t ω.1 : ℕ) : ℝ)
+      generalize pullCount IT.action a t ω.1 = s at hs hst hw ⊢
+      set Z := (∑ i ∈ range s, (rewardByCount IT.action IT.feedback a (i + 1) ω - θ a)) / √(s : ℝ)
+      have hrs : 0 < √(s : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hs)
+      have hw' : ∃ n : ℕ, 1 ≤ n ∧ n ≤ T ∧
+          ∑ i ∈ range n, (rewardByCount IT.action IT.feedback b (i + 1) ω - θ b) ≤
+            -((θ b - θ a) - (Z + √(2 * Λ s)) / √(s : ℝ)) * n - √(2 * Λ n) * √(n : ℝ) := by
+        rcases hw with ⟨n, hn, hns, hle⟩ | ⟨n, hn, hnT, hle⟩
+        · exact ⟨n, hn, by omega, hle⟩
+        · exact ⟨n, hn, by omega, hle⟩
+      obtain ⟨n, hn, hnT, hle⟩ := hw'
+      have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+      have hrn : 0 < √(n : ℝ) := Real.sqrt_pos.2 hn0
+      -- the crossing at `n` bounds the fall from below
+      have h1 : (θ b - θ a) - (Z + √(2 * Λ s)) / √(s : ℝ) ≤ F := by
+        refine le_trans ?_ (le_ciSup (f := fun k : Finset.Icc 1 T ↦
+          (-((∑ i ∈ range k, (rewardByCount IT.action IT.feedback b (i + 1) ω - θ b)) / k) -
+            √(2 * Λ k) / √((k : ℕ) : ℝ)))
+          (Set.finite_range _).bddAbove ⟨n, Finset.mem_Icc.2 ⟨hn, hnT⟩⟩)
+        have h2 : (∑ i ∈ range n, (rewardByCount IT.action IT.feedback b (i + 1) ω - θ b)) / n ≤
+            -((θ b - θ a) - (Z + √(2 * Λ s)) / √(s : ℝ)) - √(2 * Λ n) / √(n : ℝ) := by
+          rw [div_le_iff₀ hn0]
+          refine hle.trans_eq ?_
+          have h3 : √(2 * Λ n) / √(n : ℝ) * n = √(2 * Λ n) * √(n : ℝ) := by
+            rw [div_mul_eq_mul_div, div_eq_iff hrn.ne', mul_assoc, Real.mul_self_sqrt hn0.le]
+          rw [sub_mul, h3]
+        simp only
+        linarith
+      have h4 : (θ b - θ a) - F ≤ (Z + √(2 * Λ s)) / √(s : ℝ) := by linarith
+      rw [le_div_iff₀ hrs] at h4
+      linarith
+  simp only [Set.indicator_empty, sum_const_zero, add_zero, Nat.cast_one] at key
+  exact key
 
 /-- [INC-P009, proof of Lemma `lem:2b-decomp`, Step 1] For an index policy with a Gaussian index of
 level `Λ n` at the count `n`, on a Gaussian instance with a sub-optimal arm `a` of gap `Δ`, with
@@ -120,49 +195,9 @@ lemma frozen_gaussian_decomposition_fall {α : Type*} [Finite α] [DecidableEq �
   -- the pulls of `a`, counted along the run
   have hae : ∀ᵐ ω ∂Q, (pullCount IT.action a T ω.1 : ℝ) ≤
       1 + ∑ s ∈ Ico 1 T, (B s).indicator 1 ω := by
-    filter_upwards [(Measure.quasiMeasurePreserving_fst (μ := P) (ν := streamMeasure ν)).ae
-      (ae_index_le_action_of_isIndexPolicy halg (measurable_gaussianIndex _)
-        (Environment.bandit ν))] with ω hω
-    have key := Incognita.P006.pullCount_le_add_sum_indicator_of_forall
-      (A := fun n (ω' : (ℕ → Round Unit α ℝ) × (ℕ → α → ℝ)) ↦ IT.action n ω'.1) (ω := ω) (a := a)
-      (T := T) (u := 1) (fun _ ↦ ∅) B fun t ht hAt hs ↦ Or.inr <| by
-        have hs : 1 ≤ pullCount IT.action a t ω.1 := hs
-        have hst : pullCount IT.action a t ω.1 ≤ t := pullCount_le a t ω.1
-        have hw := exists_walk_le_of_action_eq (T := T) (fun _ _ _ _ _ _ ↦ le_rfl)
-          (fun _ _ _ _ _ _ _ ↦ le_rfl) θ a b hω ht hAt rfl hs
-        change ω ∈ B (pullCount IT.action a t ω.1)
-        generalize pullCount IT.action a t ω.1 = s at hs hst hw ⊢
-        have hrs : 0 < √(s : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hs)
-        have hw' : ∃ n : ℕ, 1 ≤ n ∧ n ≤ T ∧ ∑ i ∈ range n, W i ω ≤
-            -(Δ - (Z s ω + √(2 * Λ s)) / √(s : ℝ)) * n - √(2 * Λ n) * √(n : ℝ) := by
-          rw [hΔ]
-          rcases hw with ⟨n, hn, hns, hle⟩ | ⟨n, hn, hnT, hle⟩
-          · exact ⟨n, hn, by omega, hle⟩
-          · exact ⟨n, hn, by omega, hle⟩
-        obtain ⟨n, hn, hnT, hle⟩ := hw'
-        have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-        have hrn : 0 < √(n : ℝ) := Real.sqrt_pos.2 hn0
-        -- the crossing at `n` bounds the fall from below
-        have h1 : Δ - (Z s ω + √(2 * Λ s)) / √(s : ℝ) ≤ F fun i ↦ W i ω := by
-          refine le_trans ?_ (le_ciSup (f := fun k : Finset.Icc 1 T ↦
-            (-((∑ i ∈ range k, W i ω) / k) - √(2 * Λ k) / √((k : ℕ) : ℝ)))
-            (Set.finite_range _).bddAbove ⟨n, Finset.mem_Icc.2 ⟨hn, hnT⟩⟩)
-          have h2 : (∑ i ∈ range n, W i ω) / n ≤
-              -(Δ - (Z s ω + √(2 * Λ s)) / √(s : ℝ)) - √(2 * Λ n) / √(n : ℝ) := by
-            rw [div_le_iff₀ hn0]
-            refine hle.trans_eq ?_
-            have h3 : √(2 * Λ n) / √(n : ℝ) * n = √(2 * Λ n) * √(n : ℝ) := by
-              rw [div_mul_eq_mul_div, div_eq_iff hrn.ne', mul_assoc,
-                Real.mul_self_sqrt hn0.le]
-            rw [sub_mul, h3]
-          simp only
-          linarith
-        have h4 : Δ - (F fun i ↦ W i ω) ≤ (Z s ω + √(2 * Λ s)) / √(s : ℝ) := by linarith
-        rw [le_div_iff₀ hrs] at h4
-        change √(s : ℝ) * (Δ - F fun i ↦ W i ω) - √(2 * Λ s) ≤ Z s ω
-        linarith
-    simp only [Set.indicator_empty, sum_const_zero, add_zero, Nat.cast_one] at key
-    exact key
+    have := ae_pullCount_le_one_add_sum_indicator Λ T halg θ a b
+    rw [← hΔ] at this
+    exact this
   have hindB : ∀ s, Integrable ((B s).indicator
       (1 : (ℕ → Round Unit α ℝ) × (ℕ → α → ℝ) → ℝ)) Q :=
     fun s ↦ (integrable_const (1 : ℝ)).indicator (hBm s)
