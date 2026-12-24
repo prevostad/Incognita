@@ -589,6 +589,10 @@ g3only "$cov$(row "P001 fig:a" numerical confirmed)" >/dev/null
 ok "certify: a check done in part is asked for again" '[ "$(C level3-needed | grep P001)" = "P001-first back-translation numerical" ]'
 g3only "$cov$(row "P001 fig:b" numerical "not checked: too long" "$(git rev-parse HEAD)")" >/dev/null
 ok "certify: not a check that could not be done on the same state" '[ "$(C level3-needed | grep P001)" = "P001-first back-translation" ]'
+g3only "$bt$cov$(row "P001 fig:b" numerical "not checked: too long" "$(git rev-parse HEAD)")$(row "P001 fig:c" numerical confirmed)" >/dev/null
+ok "certify: nor when another item was confirmed after it, and the report says so" '[ -z "$(C level3-needed | grep P001)" ] && C report | grep -F "[P001]" | grep -qF "level 3: numerical (could not be done, see garden.md)"'
+g3only "$bt$cov$(row "P001 fig:b" numerical "not checked: too long" "$(git rev-parse HEAD)")$(row "P001 fig:b" numerical confirmed)" >/dev/null
+ok "certify: once that number is confirmed, the check is asked for again" '[ "$(C level3-needed | grep P001)" = "P001-first numerical" ]'
 ok "certify: no check since a pass confirmed before the reset" '[ "$(g3only "$full$rst$bt$cov$(row "P001 (since ${m1:0:12})" numerical confirmed)")" = "2 Lean-verified" ]'
 ok "certify: a failure before the reset still disputes the paper, one already cleared does not come back" '[[ "$(g3only "$(row P001 numerical "failed: E1")$rst")" == "0 disputed"* && "$(g3only "$(row P001 numerical "failed: E1")$full$rst")" == 2* ]]'
 stmt P001 later '[INC-P001, Theorem `thm:main`, item (b)]'
@@ -608,6 +612,7 @@ gr() { printf "$rst" >> catalogue/garden.md; C check --base "$g0" 2>&1; }
 ok "certify: a reset is refused in a pull request that does not change the checks" '[[ "$(gr)" == *garden.md*"six columns"* ]]'; git checkout -q -- catalogue/garden.md
 mkdir -p scripts; echo '# changed' >> scripts/certify.py
 ok "certify: and accepted in one that changes scripts/certify.py" '[[ "$(gr)" != *garden.md* ]]'; git checkout -q -- .; git clean -qfd scripts
+ok "certify: only a number may be not checked, and the commit must exist" '[[ "$(gn P001 coverage "not checked: no time")" == *"only a number"* && "$(gn P001 coverage confirmed abcdef123456)" == *"no commit abcdef123456"* ]]'
 ok "certify: rows it may not add" '[[ "$(gn "P001 (v3 to v4)" numerical confirmed)" == *"the item is"* && "$(gn "P001 v1" numerical confirmed)" == *"the item is"* && "$(gn P001 Numerical confirmed)" == *"six columns"* && "$(gn P001 numerical "failed: wrong")" == *"the outcome is"* && "$(gn P001 numerical confirmed x)" == *"commit of main"* ]]'
 printf '%s\n| 2026-11-23 | m2 | P001 | coverage | confirmed | %s |\n| 2026-11-23 | m2 | P001 | numerical | confirmed | %s |\n' "$gkeep" "$m1" "$m1" > catalogue/garden.md
 ok "certify: used by a verified paper" 'C report | grep -F "[P001]" | grep -q "used by 1 (P002)"'

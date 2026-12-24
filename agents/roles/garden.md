@@ -17,7 +17,7 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
 ## Steps
 
 When task.md says "Level 3 of <paper>", do only step 3 on that paper, with the checks it names, then
-steps 5 to 8. Otherwise:
+steps 5 to 8: one check after the other, with its rows and a commit after each. Otherwise:
 
 1. **Choose** 2 to 4 related items (same roadmap, same quantity or the same class): items never
    examined in `catalogue/garden.md` first, then those examined longest ago. Items are the

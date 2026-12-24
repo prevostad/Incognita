@@ -593,7 +593,7 @@ def same_commit(a, b):
     return bool(a and b) and re.match(r"^[0-9a-f]{7,40}$", a) is not None and (a.startswith(b) or b.startswith(a))
 
 
-def garden_well_formed(old, new, checks_changed=False):
+def garden_well_formed(old, new, checks_changed=False, repo=None):
     """The rows a pull request adds to garden.md are read as they are meant (catalogue/README.md). Only a
     change of this script (the owner's) may say that the checks changed."""
     errs, had = [], (old or "").splitlines()
@@ -620,6 +620,12 @@ def garden_well_formed(old, new, checks_changed=False):
         if not re.match(r"confirmed\b|failed\b.*\b(E|SC)\d|incomplete: *SC\d|not checked: *\S", c[4]):
             errs.append('%s: the outcome is "confirmed: ...", "failed: ..." with its entry E<k> or SC<n>, '
                         '"incomplete: SC<n>" or "not checked: <why>"' % where)
+        if c[4].startswith("not checked") and c[3] != "numerical":
+            errs.append('%s: only a number may be "not checked"; a check not finished gets the rows of the '
+                        'labels done' % where)
+        if repo and re.match(r"^[0-9a-f]{7,40}$", c[-1]) and subprocess.run(
+                ["git", "-C", repo, "cat-file", "-e", c[-1] + "^{commit}"], capture_output=True).returncode:
+            errs.append("%s: no commit %s (the last column is `origin/main` of task.md)" % (where, c[-1]))
     return errs
 
 
@@ -766,6 +772,7 @@ def certify(tree, audit_file=None):
         c.recheck_failed = bool(c.failed_rechecks)
         # Level 3: the checks still to do on the whole paper (only read once the paper is at level 2).
         c.level3_missing = level3_missing(tree, p, frozen, now) if c.verified else list(LEVEL3_CHECKS)
+        c.stuck = [t for t in c.level3_missing if c.verified and cannot_be_done(tree, p, prows, t)]
         refuted = [n for n, s in frozen.items() if s == "refuted"]
         c.disputed_why = []
         if open_errata(p):
@@ -854,7 +861,8 @@ def notes(c):
         if c.waiting:
             n.append(waiting_text(c))
         if c.verified and c.level3_missing:
-            n.append("still to check for level 3: " + ", ".join(c.level3_missing))
+            n.append("still to check for level 3: " + ", ".join(
+                x + (" (could not be done, see garden.md)" if x in c.stuck else "") for x in c.level3_missing))
         if c.unattached:
             n.append("attached to no result: " + ", ".join(c.unattached))
     elif c.status != "withdrawn":
@@ -1266,7 +1274,7 @@ def check_tree(tree, base=None):
         if old is not None:
             errors += lines_append_only(old, tree.read("catalogue/garden.md"), "catalogue/garden.md")
             errors += garden_well_formed(old, tree.read("catalogue/garden.md"), bt.read("scripts/certify.py")
-                                         != tree.read("scripts/certify.py"))
+                                         != tree.read("scripts/certify.py"), tree.repo)
         # Errata and statement corrections: entries never edited, renumbered or deleted; under an
         # entry, only the lines of later roles (`Revised in …`, `Resolved by …`).
         for d in bt.ls("papers"):
@@ -1747,21 +1755,26 @@ def cmd_recheck_needed(args, tree):
         print("%s %s %s" % (pdir, chk, dt))
 
 
+def cannot_be_done(tree, p, rows, check):
+    """A row of this check on the paper and statements as they are says that it could not be done
+    (`not checked`, `incomplete`), and no later row confirms the same item or the whole paper."""
+    rows = [r for r in rows if r[3] == check and r[8]]
+    return any(r[4] not in ("confirmed", "failed") and not _changed_since_recheck(tree, r[5], p, ())
+               and not any(s[4] == "confirmed" and (s[6] or s[7] == r[7]) for s in rows[i + 1:])
+               for i, r in enumerate(rows))
+
+
 def cmd_level3_needed(args, tree):
     """Lean-verified papers, not disputed, that lack checks for level 3: the most depended on first, then
-    the oldest. A check whose last row, on the paper and statements as they are, says it could not be
-    done (`not checked`, `incomplete`) is not asked again until they change: it would end the same way."""
+    the oldest. A check that could not be done is not asked again until the paper or its statements
+    change: it would end the same way."""
     ps, certs = certify(tree, args.audit)
     out = []
     for p in ps:
         c = certs[p.prefix]
         if p.withdrawn or not c.verified or c.own < 2:
             continue
-        todo = []
-        for t in c.level3_missing:
-            last = [r for r in c.garden if r[3] == t and r[8]][-1:]
-            if not last or last[0][4] in ("confirmed", "failed") or _changed_since_recheck(tree, last[0][5], p, ()):
-                todo.append(t)
+        todo = [t for t in c.level3_missing if t not in c.stuck]
         if todo:
             uses = sum(any(d[0] == p.prefix for d in q.deps()) for q in ps)
             out.append((-uses, p.num, p.dir, todo))

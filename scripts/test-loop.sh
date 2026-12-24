@@ -888,6 +888,14 @@ git -C "$t/w" reset -q --hard "$keep"; git -C "$t/w" push -qf "$t/origin.git" ma
 # The checks it lacks for level 3 are asked for (owner, 2026-12-24), not again once they could not be done.
 pass "Lean-verified paper: garden with the checks it lacks for level 3" "Level 3 of P001-a: it still needs back-translation, coverage, numerical on the whole paper"
 on_main papers/P001-a/paper.tex x
+printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+pass "and the paper is the target" "== task: garden P001-a"
+cp "$FAKE/prs.json" "$t/prs-keep.json"
+hg=$(prx 47 garden P003-c "$LEAN"); check 47 "Build and check" IN_PROGRESS
+nopass "one garden pull request at a time" "Level 3 of P001-a"
+jq 'map(if .number == 47 then .labels = [{name: "needs-human"}] else . end)' "$FAKE/prs.json" > "$t/prs47.json" && cp "$t/prs47.json" "$FAKE/prs.json"
+pass "one that waits for the owner does not stop the other papers" "Level 3 of P001-a"
+cp "$t/prs-keep.json" "$FAKE/prs.json"
 l3_sha=$(git -C "$t/w" rev-parse --short=12 main)
 on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2027-01-02 | m | P001 | back-translation | confirmed: ok | %s |\n| 2027-01-02 | m | P001 | coverage | confirmed: ok | %s |\n' "$l3_sha" "$l3_sha")"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"

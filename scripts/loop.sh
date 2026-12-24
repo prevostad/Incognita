@@ -148,6 +148,9 @@ carry_rubrics() {
 is_busy() {  # role target (target "*" = any)
   if [ "$2" = "*" ]; then grep -q "^$1 " "$BUSY"; else grep -qxF "$1 $2" "$BUSY"; fi
 }
+garden_running() {  # a pull request of garden is open and does not wait for the owner
+  awk -F'\t' '$6 == "garden" && $8 !~ /(^|,)needs-human(,|$)/ { f = 1 } END { exit !f }' "$ROWS"
+}
 can_try() {  # role target [head]: not parked, fewer than INCOGNITA_MAX_FAILS failures tonight, not
              # waiting after sessions without a commit on this state (its head, or main: nocommit_waits)
   is_parked "$1" "$2" && return 1
@@ -1054,12 +1057,13 @@ choose_task() {
   fi
   #    8b. garden on a Lean-verified paper that lacks a check for level 3 (owner, 2026-12-24: the
   #    rotation alone, one garden every 160 tasks, would leave the papers at level 2). One at a time.
-  if [ "$AUDIT_OK" = 1 ] && ! is_busy garden "*"; then
+  #    The paper is the target: when its pass fails or waits for the owner, the other papers go on.
+  if [ "$AUDIT_OK" = 1 ] && ! garden_running; then
     local l3 checks
     l3=$(certify_py level3-needed 2>/dev/null) || { log "certify.py level3-needed failed: skipped"; l3=""; }
     while read -r p checks; do
-      [ -n "$p" ] && lean_verified "$p" || continue
-      pick garden - "" "Level 3 of $p: it still needs ${checks// /, } on the whole paper (agents/roles/garden.md, step 3). Do these checks, on this paper only." && return 0
+      [ -n "$p" ] && lean_verified "$p" && ! is_busy garden "$p" || continue
+      pick garden "$p" "" "Level 3 of $p: it still needs ${checks// /, } on the whole paper (agents/roles/garden.md, step 3). Do these checks, on this paper only, one after the other: a commit after each one, as many as the session allows." && return 0
     done <<< "$l3"
   fi
   # 9. propose-roadmap for an approved roadmap with no free item left (AGENTS.md section 4).
@@ -1163,7 +1167,8 @@ one_pass() {  # 0 did something, 10 idle, 13 every possible task waits for its C
   T_BUDGET=$(task_budget "$T_ROLE")
   rc=0
   counter_inc since-rotation >/dev/null
-  case "$T_ROLE" in garden|bibliographer)
+  # A check for level 3 (its target is a paper) does not take the turn of the rotation.
+  case "$T_ROLE:$T_TARGET" in garden:-|bibliographer:*)
     counter_set since-rotation 0; printf '%s\n' "$T_ROLE" > "$INCOGNITA_STATE/last-rotation" ;;
   esac
   [ "$T_ROLE" = propose-roadmap ] && printf '%s\n' "$INCOGNITA_NIGHT" > "$INCOGNITA_STATE/last-propose-night"

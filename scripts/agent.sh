@@ -7,7 +7,7 @@
 #   draft-judge <PR>               referee-scope <PR>               referee-proofs <PR>
 #   review-statements <PR>
 #   review-pr <PR>                 revise <PR> | revise <Paper>     fix-pr <PR> | fix-pr main
-#   bibliographer [<Paper>|-]      garden                           propose-roadmap <Roadmap> | -
+#   bibliographer [<Paper>|-]      garden [<Paper>|-]               propose-roadmap <Roadmap> | -
 #   review-roadmap <PR>             rubric-<name> <PR> (Tau Ceti's rubric <name>, a Lean PR)
 #
 # Run by the user `lean` in its clone of main (never edited by hand), normally from scripts/loop.sh.
@@ -240,6 +240,9 @@ case "$role:$target" in
         || { echo "bibliographer needs a paper on main or -" >&2; exit 2; }
       paper=$target
     fi ;;
+  garden:*)   # a paper that lacks a check for level 3, or -
+    [ "$target" = - ] || { [[ "$target" =~ ^P[0-9]{3}-[A-Za-z0-9-]+$ ]] && [ -n "$(ls_main "papers/$target")" ]; } \
+      || { echo "garden needs a paper on main or -" >&2; exit 2; } ;;
 esac
 [ -z "$roadmap" ] && [ -n "$paper" ] && roadmap=$(meta_get "$paper" roadmap)
 if [ -z "$roadmap" ] && [ -n "$paper" ] && [ -n "$H" ]; then
