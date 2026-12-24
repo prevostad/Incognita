@@ -9,7 +9,7 @@ public import Incognita.BatchedBandits.LowerBound
 
 /-! # P000: the lower bounds
 
-Proofs of seven frozen statements of [INC-P000], each with exactly the type of
+Proofs of eight frozen statements of [INC-P000], each with exactly the type of
 `Incognita.Statements.P000.<name>`:
 
 * `one_batch_ahead` [INC-P000, Lemma `lem:onebatch`]: on every grid, every batched learner
@@ -17,7 +17,8 @@ Proofs of seven frozen statements of [INC-P000], each with exactly the type of
 * `two_batches_ahead` [INC-P000, Lemma `lem:twobatches`(ii)]: if `E_ν[N_a(t_ℓ)] = O(log t_(ℓ+1))`,
   then `liminf_ℓ E_ν[N_a(t_(ℓ-1))] / log t_(ℓ+1) ≥ 1 / 𝒦_inf(ν_a, m⋆)`;
 * `lower_liminf_of_tendsto_ratio_one` [INC-P000, Theorem `thm:lower`(i)]: the same with
-  `log t_ℓ` in the denominator;
+  `log t_ℓ` in the denominator; `lower_liminf_every_grid`: the same on every grid, convergent or
+  not;
 * `lower_liminf`, `lower_limsup` [INC-P000, Theorem `thm:main`(a)]: on a grid with `x_ℓ → x ≥ 1`,
   `limsup_ℓ E_ν[N_a(t_ℓ)] / log t_ℓ ≥ x² / 𝒦_inf(ν_a, m⋆)`, and the `liminf` too when `x = 1` or
   the counts of `a` are logarithmic;
@@ -67,6 +68,28 @@ theorem lower_liminf_of_tendsto_ratio_one {α : Type*}
     [Fintype α] [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α]
     (_hK : 2 ≤ Fintype.card α) (g : Incognita.BatchedBandits.Grid (Fintype.card α))
     (_hg : Filter.Tendsto g.ratio Filter.atTop (nhds 1))
+    (alg : Learning.Algorithm Unit α ℝ)
+    (hb : Incognita.BatchedBandits.IsBatched alg g)
+    (hc : Incognita.BatchedBandits.IsConsistentAtBatchEnds alg g
+      (Incognita.BatchedBandits.unitBandits α))
+    (ν : ProbabilityTheory.Kernel α ℝ)
+    [ProbabilityTheory.IsMarkovKernel ν] (hν : ν ∈ Incognita.BatchedBandits.unitBandits α)
+    {a : α} (ha : 0 < Bandits.gap ν a) :
+    ∀ c < 1 / (LMLExplore.Bandits.dInf Incognita.BatchedBandits.unitLaws (ν a)
+          (⨆ b, ∫ y, id y ∂(ν b))).toReal,
+      ∀ᶠ ℓ in Filter.atTop, c < (∫ ω, (Learning.pullCount Learning.IT.action a (g.t ℓ) ω : ℝ)
+          ∂(Learning.trajMeasure alg
+            (Learning.Environment.bandit ν))) /
+          Real.log (g.t ℓ) :=
+  Incognita.BatchedBandits.eventually_lt_integral_pullCount_div_log_t g hb hc hν ha
+
+/-- [INC-P000, Theorem `thm:lower`(i), "this holds on every grid, convergent or not"] For every
+grid, every batched learner consistent on `𝒫`, every `ν ∈ 𝒫` and every sub-optimal arm `a`,
+`liminf_ℓ E_ν[N_a(t_ℓ)] / log t_ℓ ≥ 1 / 𝒦_inf(ν_a, m⋆)`: Lemma `lem:onebatch` and
+`log t_(ℓ+1) ≥ log t_ℓ`. The hypothesis `K ≥ 2` is not used. -/
+theorem lower_liminf_every_grid {α : Type*}
+    [Fintype α] [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α]
+    (_hK : 2 ≤ Fintype.card α) (g : Incognita.BatchedBandits.Grid (Fintype.card α))
     (alg : Learning.Algorithm Unit α ℝ)
     (hb : Incognita.BatchedBandits.IsBatched alg g)
     (hc : Incognita.BatchedBandits.IsConsistentAtBatchEnds alg g

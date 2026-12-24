@@ -110,6 +110,7 @@ public import Incognita.P000.Decomposition
 public import Incognita.P000.DecompositionXOne
 public import Incognita.P000.Deviations
 public import Incognita.P000.DivergenceTail
+public import Incognita.P000.FixedAccuracy
 public import Incognita.P000.GoodBatch
 public import Incognita.P000.GoodHigh
 public import Incognita.P000.Grid
@@ -121,6 +122,7 @@ public import Incognita.P000.OptWellSampled
 public import Incognita.P000.PullsXOne
 public import Incognita.P000.Ranks
 public import Incognita.P000.Run
+public import Incognita.P000.StackEventsLaw
 public import Incognita.P000.StackRun
 public import Incognita.P000.Stacks
 public import Incognita.P000.StacksRealization
