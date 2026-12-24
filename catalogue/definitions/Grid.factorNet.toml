@@ -9,6 +9,6 @@ source = "[INC-P014, Definition def:thinned]"
 
 [checks]
 witness = ["Incognita.P014.isInput_factorLevel"]
-known_cases = []
+known_cases = ["Incognita.BatchedBandits.Grid.factorNet_one"]
 exclusion = []
 non_vacuity = []

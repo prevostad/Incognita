@@ -31,6 +31,9 @@ no statement. What the next ones add is in "Plan of the next pull requests" belo
 | `TwoAhead.IsRejected`, `TwoAhead.target` | the two remarks after Definition `def:algo`: `kinfHat_pos_of_isRejected`, `target_of_kinfHat_eq_top`; exclusion `not_isRejected_leader` |
 | `TwoAhead.next`, `twoAhead` | the three cases of the rule: `next_of_lt`, `next_of_exists`, `next_of_forall_not`; `isBatched_twoAhead` |
 | `Grid.levelThree`, `Grid.levelTwo` | `levelThree_t` ($h_\ell=\log t_{\ell+2}$), `levelTwo_t` ($h_\ell=X\log t_{\ell+1}$) |
+| `Grid.informedNet` | `Incognita.P014.informedNet_spec` (the conditions of Definition `def:algo`), `informedNet_log` (at the level $\log t$, it is `Grid.netSize 2` cut to $\lfloor B_\ell/(2K)\rfloor$) |
+| `Grid.factorNet` | `factorNet_one` (for factors equal to 1, it is `Grid.netSize 2` of the thinned grid) |
+| `lastRatio` | `lastRatio_eq_ratio` (on the ends of a grid, it is the growth ratio `Grid.ratio`) |
 | `Grid.endFrom` | `le_endFrom`, `endFrom_eq` (for $t_k<m\le t_{k+1}$ it is $t_{k+1}$), `thinSeq_succ_succ_eq_endFrom` (the search in the recursion of P011's `Grid.thinSeq`) |
 | `Grid.factorSeq`, `Grid.factorThin` | the recursion of Definition `def:thinned`: `factorSeq_one`, `factorSeq_succ`; `factorThin_eq_self` (a grid with long batches is not thinned), `isFiner_factorThin` |
 | `taThinned` | `isBatched_taThinned`: batched on `g`, not only on the thinned grid |
@@ -70,9 +73,17 @@ statements pull requests that use them add the witnesses.
    rejected arm has $\hat K_\ell(c)>0$.
 7. **Informed learners.** The learner for imposed grids of the paper is the family
    `fun g ↦ ta3 e g`. $\lfloor B_{\ell+1}/(2K)\rfloor$ is the division of natural numbers. $X\ge1$ is
-   a hypothesis of the statements, not of the definition of `ta2`.
+   a hypothesis of the statements, not of the definition of `ta2`. The closest notion to the nets
+   `Grid.informedNet` is P000's `Grid.netSize`, the net of HY and BSP: `netSize 2` is $U_1=1$ and
+   $U_{\ell+1}=\lceil(\log t_\ell)^2\rceil$, with no level as argument and no cut to the batch length.
+   At the level $\log t$, `informedNet` is this net with the cut (`Grid.informedNet_log`).
 8. **Factors.** $y_k$, a function of $s_1,\dots,s_k$, is `y k : (Fin k → ℕ) → ℝ`, whose argument `i`
    is $s_{i+1}$. $y_k\ge1$ is not required by the definition (`isInput_factorLevel` holds without it).
+   The factor `lastRatio` of `ta0Adaptive` is the growth ratio $x_k$ of P006, `Grid.ratio`, on the
+   ends of a grid (`lastRatio_eq_ratio`); applied to `g.factorThin lastRatio hK`, this says that the
+   factors of $\mathsf{TA}_0$ are the ratios of its own thinned grid. It is a separate definition
+   because a factor must be a function of the finite sequence $(s_1,\dots,s_k)$: the thinned grid is
+   still being built when the factor is read.
 9. **The thinned grid, the levels and the nets are defined together** in the paper. In Lean the level
    is first a function of an arbitrary sequence of ends (`levelOn y s k t`), then the ends are defined
    by recursion on finite prefixes (`factorPrefix`), and `factorSeq_succ` is the paper's recursion
@@ -80,7 +91,10 @@ statements pull requests that use them add the witnesses.
    step of `factorSeq` and of `thinSeq` is `Grid.endFrom` of a lower bound, $s_k+2KU_{k+1}$ for the
    first (`factorSeq_succ`) and $\lceil\tilde t_k^{\,y}\rceil$ for the second
    (`thinSeq_succ_succ_eq_endFrom`). The exponent of `thinSeq` is constant and it has no levels,
-   whereas the factors and the levels of `factorSeq` depend on the past ends.
+   whereas the factors and the levels of `factorSeq` depend on the past ends. The nets
+   `Grid.factorNet` are $\lceil\mathrm{lev}_{s_k}^2\rceil$ where P000's `Grid.netSize 2` is
+   $\lceil(\log t_\ell)^2\rceil$; if all the factors are 1, they are `netSize 2` of the thinned grid
+   (`Grid.factorNet_one`).
 10. **Levels before $s_1$.** The paper defines $\mathrm{lev}_t$ for $t\ge s_1$. In Lean, for $t<s_1$, it is
     the level at $s_1$; no statement reads it, since `TwoAhead` uses its levels from the round
     $s_1+1$ on.

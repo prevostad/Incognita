@@ -36,6 +36,8 @@ the paper's round `t` is in batch `g.batchOf (t - 1)`.
 * `Grid.levelThree_t`, `Grid.levelTwo_t`: `h_ℓ = log t_{ℓ+2}` and `h_ℓ = X log t_{ℓ+1}`.
 * `Grid.factorSeq_one`, `Grid.factorSeq_succ`: the recursion of Definition `def:thinned`.
 * `Grid.thinSeq_succ_succ_eq_endFrom`: P011's thinned grid `Grid.thinSeq` makes the same search.
+* `Grid.informedNet_log`, `Grid.factorNet_one`, `lastRatio_eq_ratio`: relations of the nets and of
+  the factors of `TA₀` with `Grid.netSize` and `Grid.ratio`.
 * `Grid.isFiner_factorThin`, `isBatched_taThinned`: the thinned grid keeps ends of `g`, so the
   uninformed learners are batched on `g`.
 -/
@@ -54,10 +56,18 @@ namespace Grid
 
 /-- The **nets of the informed learners** [INC-P014, Definition `def:informed`]: `U_1 = 1` and
 `U_{ℓ+1} = max(1, min(⌈h_ℓ²⌉, ⌊B_{ℓ+1} / (2K)⌋))` for `ℓ ≥ 1`, with `h_ℓ = lev (t ℓ)` and
-`B_{ℓ+1} = t (ℓ + 1) - t ℓ`; the floor is the division of natural numbers. -/
+`B_{ℓ+1} = t (ℓ + 1) - t ℓ`; the floor is the division of natural numbers. At the level `log t`
+it is `Grid.netSize 2` cut to the batch length (`Grid.informedNet_log`). -/
 noncomputable def informedNet (g : Grid K) (lev : ℕ → ℝ) (ℓ : ℕ) : ℕ :=
   if ℓ ≤ 1 then 1
   else max 1 (min ⌈lev (g.t (ℓ - 1)) ^ 2⌉₊ ((g.t ℓ - g.t (ℓ - 1)) / (2 * K)))
+
+/-- **Relation to an existing notion**: at the level `log t`, the informed net is the net size
+`U_ℓ = ⌈(log t_{ℓ-1})²⌉` of HY and BSP (`Grid.netSize 2`), cut to `⌊B_ℓ / (2K)⌋`. -/
+lemma informedNet_log (g : Grid K) {ℓ : ℕ} (hℓ : 2 ≤ ℓ) :
+    g.informedNet (fun t ↦ Real.log t) ℓ =
+      max 1 (min (g.netSize 2 ℓ) ((g.t ℓ - g.t (ℓ - 1)) / (2 * K))) := by
+  simp [informedNet, netSize, logEnd, show ¬ ℓ ≤ 1 by omega]
 
 /-- The **level of `TA₃`** [INC-P014, Definition `def:informed`]: `log t_{j+2}` at the paper's
 rounds `t` of batch `j`. -/
@@ -234,9 +244,50 @@ where the paper defines no level, it is the level at `s_1`. -/
 noncomputable def factorLevel (hK : 0 < K) (t : ℕ) : ℝ :=
   levelOn y (g.factorSeq y) ((g.factorThin y hK).batchOf (t - 1) - 1) t
 
-/-- The **nets** of [INC-P014, Definition `def:thinned`]: `U_1 = 1` and `U_{k+1} = ⌈lev_{s_k}²⌉`. -/
+/-- The **nets** of [INC-P014, Definition `def:thinned`]: `U_1 = 1` and `U_{k+1} = ⌈lev_{s_k}²⌉`.
+For factors equal to `1` it is `Grid.netSize 2` of the thinned grid (`Grid.factorNet_one`). -/
 noncomputable def factorNet (hK : 0 < K) (k : ℕ) : ℕ :=
   if k ≤ 1 then 1 else ⌈g.factorLevel y hK (g.factorSeq y (k - 1)) ^ 2⌉₊
+
+/-- **Relation to an existing notion**: if all the factors are `1`, the nets are the net sizes
+`⌈(log s_k)²⌉` of HY and BSP (`Grid.netSize 2`) on the thinned grid. -/
+lemma factorNet_one (hK : 0 < K) (k : ℕ) :
+    g.factorNet (fun _ _ ↦ 1) hK k = (g.factorThin (fun _ _ ↦ 1) hK).netSize 2 k := by
+  rcases Nat.lt_or_ge k 2 with hk | hk
+  · simp [factorNet, netSize, show k ≤ 1 by omega]
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  set z : (k : ℕ) → (Fin k → ℕ) → ℝ := fun _ _ ↦ 1 with hz
+  set s := g.factorSeq z with hs
+  have hmono : StrictMono s := g.factorSeq_strictMono z hK
+  have hb : (g.factorThin z hK).batchOf (s (m + 1) - 1) = m + 1 :=
+    (g.factorThin z hK).batchOf_t_sub_one (by omega)
+  have h2 : 2 ≤ s (m + 1) := (g.factorThin z hK).two_le_t (ℓ := m + 1) (by omega)
+  have hx : 0 < Real.log (s (m + 1)) := Real.log_pos (by exact_mod_cast h2)
+  -- the maximum that defines the level at `s_{m+1}` is reached at its last term
+  have hlev : g.factorLevel z hK (s (m + 1)) = max 1 (Real.log (s (m + 1))) := by
+    rw [factorLevel, hb, Nat.add_sub_cancel, levelOn]
+    split_ifs with hm
+    · subst hm; simp [hz, hs]
+    · refine le_antisymm (Finset.fold_max_le _ |>.mpr ⟨le_max_left _ _, fun j hj ↦ ?_⟩)
+        (max_le ((Finset.le_fold_max _).mpr (Or.inl le_rfl)) ((Finset.le_fold_max _).mpr
+          (Or.inr ⟨m, Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩, ?_⟩)))
+      · have h1 : 0 < min (s (m + 1)) (s (j + 1)) :=
+          lt_min (by omega) ((Nat.zero_le _).trans_lt (hmono (Nat.lt_succ_self j)))
+        refine le_max_of_le_right ?_
+        simp only [hz, one_pow, one_mul]
+        exact Real.log_le_log (by exact_mod_cast h1) (by exact_mod_cast min_le_left _ _)
+      · simp [hz, hs]
+  have hceil (x : ℝ) (hx : 0 < x) : ⌈(max 1 x) ^ 2⌉₊ = ⌈x ^ (2 : ℝ)⌉₊ := by
+    rw [Real.rpow_two]
+    rcases le_total 1 x with h | h
+    · rw [max_eq_right h]
+    · rw [max_eq_left h, one_pow, Nat.ceil_one, eq_comm, Nat.ceil_eq_iff one_ne_zero]
+      constructor
+      · simpa using by positivity
+      · rw [Nat.cast_one]; exact pow_le_one₀ hx.le h
+  rw [factorNet, netSize, ite_eq_right (by omega), ite_eq_right (by omega),
+    show m + 2 - 1 = m + 1 by omega, ← hs, hlev, hceil _ hx]
+  rfl
 
 /-- **Known case**: if every batch of `g` after the first is long enough, the thinned grid is `g`
 itself. -/
@@ -293,9 +344,22 @@ noncomputable def ta0 (e : Fin K ≃ α) (X : ℝ) (g : Grid K) : Algorithm Unit
   taThinned e (fun _ _ ↦ X) g
 
 /-- The factors of `TA₀` [INC-P014, Definition `def:thinned`]: `y_1 = 1` and
-`y_k = log s_k / log s_{k-1}`, the last ratio observed on the thinned grid, for `k ≥ 2`. -/
+`y_k = log s_k / log s_{k-1}`, the last ratio observed on the thinned grid, for `k ≥ 2`. It is the
+growth ratio `Grid.ratio` (`lastRatio_eq_ratio`) as a function of the finite sequence `s_1, …, s_k`,
+since the thinned grid is still being built when the factor is read. -/
 noncomputable def lastRatio (k : ℕ) (s : Fin k → ℕ) : ℝ :=
   if hk : 2 ≤ k then Real.log (s ⟨k - 1, by omega⟩) / Real.log (s ⟨k - 2, by omega⟩) else 1
+
+/-- **Relation to an existing notion**: on the ends of a grid, `lastRatio` is the growth ratio
+`x_k` (`Grid.ratio`). For the grid `g.factorThin lastRatio hK`, the factors of `TA₀` are the ratios
+of its own thinned grid. -/
+lemma lastRatio_eq_ratio (g : Grid K) (k : ℕ) :
+    lastRatio k (fun i ↦ g.t (i + 1)) = g.ratio k := by
+  rcases Nat.lt_or_ge k 2 with hk | hk
+  · simp [lastRatio, Grid.ratio, show ¬ 2 ≤ k by omega, show k ≤ 1 by omega]
+  · simp only [lastRatio, Grid.ratio, hk, dite_true, show ¬ k ≤ 1 by omega, ite_false,
+      Grid.logEnd]
+    rw [show k - 1 + 1 = k by omega, show k - 2 + 1 = k - 1 by omega]
 
 /-- The learner **`TA₀`** [INC-P014, Definition `def:thinned`]: the factors are the last ratios
 `lastRatio` of the thinned grid. It depends on `K` only. -/

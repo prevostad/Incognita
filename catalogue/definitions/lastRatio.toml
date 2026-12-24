@@ -9,6 +9,6 @@ source = "[INC-P014, Definition def:thinned]"
 
 [checks]
 witness = []
-known_cases = []
+known_cases = ["Incognita.BatchedBandits.lastRatio_eq_ratio"]
 exclusion = []
 non_vacuity = []
