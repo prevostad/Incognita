@@ -36,6 +36,7 @@ for both:
 ## Main statements
 
 * `Incognita.P001.four_batched` [INC-P001, Proposition `prop:four`(b)].
+* `Incognita.P001.four_batched_tendsto` [INC-P001, Proposition `prop:four`(b), the limit].
 * `Incognita.P001.batched_continuous_values` [INC-P001, Corollary `cor:g-cont`].
 -/
 
@@ -169,6 +170,35 @@ theorem four_batched
   unfold localValue
   exact iSup_congr fun M ↦ iSup_congr fun _ ↦
     (batchedValueOn_eq_valueOn hM (isCompact_univ_pi fun _ ↦ isCompact_Icc)).symm
+
+/-- The batched value `V^♭(H)` is nondecreasing in `H`. -/
+lemma batchedValueOn_mono {α : Type*} [Fintype α] {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) (U : Ω → ℝ) (Y : Ω → α → C(ℝ≥0, ℝ)) :
+    Monotone (batchedValueOn α P U Y) := fun _ _ h ↦
+  iInf₂_mono fun _ _ ↦ biSup_mono h
+
+/-- [INC-P001, Proposition `prop:four`(b), the limit] For every `K ≥ 2`:
+`V_K = lim_{M → ∞} V^♭([-M, M]^K)`: the function is nondecreasing in `M`, and its supremum is `V_K`
+(`four_batched`). -/
+theorem four_batched_tendsto
+    {α : Type*} [Fintype α] [Nontrivial α] [DecidableEq α]
+    {Ω : Type*} [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) (U : Ω → ℝ)
+    (Y : Ω → α → C(NNReal, ℝ))
+    (hM : Incognita.StochasticBandits.LimitGame.IsStrongModel α P U Y) :
+    Filter.Tendsto
+      (fun M : ℝ ↦ Incognita.StochasticBandits.LimitGame.batchedValueOn α P U Y
+        (Set.univ.pi fun _ ↦ Set.Icc (-M) M))
+      Filter.atTop (nhds (Incognita.StochasticBandits.LimitGame.value α)) := by
+  have hmono : Monotone fun M : ℝ ↦ batchedValueOn α P U Y (Set.univ.pi fun _ ↦ Set.Icc (-M) M) :=
+    fun M M' h ↦ batchedValueOn_mono P U Y
+      (Set.pi_mono fun _ _ ↦ Set.Icc_subset_Icc (neg_le_neg h) h)
+  have hsup : value α = ⨆ M : ℝ, batchedValueOn α P U Y (Set.univ.pi fun _ ↦ Set.Icc (-M) M) := by
+    rw [(four_batched P U Y hM).2]
+    refine le_antisymm (iSup_mono fun M ↦ iSup_const_le) (iSup_le fun M ↦ ?_)
+    exact (hmono (le_max_left M 1)).trans
+      (le_iSup₂_of_le (max M 1) (lt_max_of_lt_right one_pos) le_rfl)
+  rw [hsup]
+  exact tendsto_atTop_iSup hmono
 
 /-- [INC-P001, Corollary `cor:g-cont`] Let `H ⊂ ℝ^K` be compact and `Π` a Borel probability on
 `ℝ^K` with `∫ spr(h) Π(dh) < ∞`. Then `V^♭(H) = V_K(H)` is the infimum of `sup_{h ∈ H} r(π, h)`

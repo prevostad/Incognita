@@ -185,6 +185,8 @@ public import Incognita.P001.RealizeDiscrete
 public import Incognita.P001.RestartFrozen
 public import Incognita.P001.RestartLevel
 public import Incognita.P001.RewardEmbedding
+public import Incognita.P001.RewardMarks
+public import Incognita.P001.RewardTruncation
 public import Incognita.P001.RiskContinuous
 public import Incognita.P001.RiskSemicontinuous
 public import Incognita.P001.ScreenCoreUpper
@@ -220,6 +222,7 @@ public import Incognita.P001.TransferPerturbationCoupling
 public import Incognita.P001.TransferPerturbationStack
 public import Incognita.P001.TransferRegret
 public import Incognita.P001.TransferStack
+public import Incognita.P001.TransferUniform
 public import Incognita.P001.Translate
 public import Incognita.P001.TwoArmBatched
 public import Incognita.P001.TwoArmBayesChange

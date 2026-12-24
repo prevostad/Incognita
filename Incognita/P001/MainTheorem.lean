@@ -11,6 +11,8 @@ public import Incognita.StochasticBandits.RandomizedMinimax
 
 /-! # P001, `thm:main`: the limit of the normalized minimax regret
 
+* `upper_bound_screenCore` [INC-P001, Theorem `thm:main`(ii), the bound on Screen-Core]: Step 7 of
+  the proof of `thm:u-upper`.
 * `upper_bound` [INC-P001, Theorem `thm:main`(ii)]: Step 7 of the proof of `thm:u-upper`. The
   policy Screen-Core has an external randomization; one LML learner has its regret on every instance
   (Kuhn's theorem, `minimaxRegret_le_iSup_randomizedRegret`), since its action maps are jointly
@@ -55,6 +57,38 @@ lemma measurable_algorithm_policy {α : Type*} [Fintype α] [DecidableEq α] [No
         ((LMLExplore.Bandits.measurable_histReward n).comp (measurable_fst.comp measurable_snd)))
       (Measurable.of_eval fun i ↦ Round.measurable_action.comp
         ((measurable_pi_apply i).comp (measurable_fst.comp measurable_snd))))
+
+/-- [INC-P001, Theorem `thm:main`(ii), the bound on Screen-Core] Let `K ≥ 2` and let `𝒞` satisfy
+(R1) with variance `σ̄`: `𝒞 ⊆ 𝒞(a, b, σ̄, σ_p)`. Then for every `ε > 0` there are parameters
+`δ ∈ (0, 1/2]`, `A ≥ 8` and a continuous batched policy `π°` such that
+`sup_{ν ∈ 𝒞^K} R_T(SC(δ, A, π°), ν) ≤ (σ̄ V_K + ε) √T` for `T` large enough.
+
+As in the paper (Step 7 of the proof of `thm:u-upper`): `screenCore_upper` with
+`min(1, ε / (3σ̄ + 4))`. -/
+theorem upper_bound_screenCore
+    {α : Type*} [Fintype α] [Nontrivial α] [DecidableEq α] [MeasurableSpace α]
+    [MeasurableSingletonClass α] (e : α ≃ Fin (Fintype.card α))
+    {C : Set (MeasureTheory.Measure ℝ)} {a b σbar σp : ℝ} (hab : a < b) (hσbar : 0 < σbar)
+    (hσp : σbar ≤ σp) (hC : C ⊆ Incognita.StochasticBandits.subGaussClass a b σbar σp)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ ∈ Set.Ioc (0 : ℝ) (1 / 2), ∃ A : ℝ, 8 ≤ A ∧
+      ∃ π : Incognita.StochasticBandits.LimitGame.DiscretePolicy α, π.IsPathContinuous ∧
+        ∀ᶠ T : ℕ in Filter.atTop,
+          ∀ ν ∈ Incognita.StochasticBandits.productClass (fun _ : α ↦ C),
+            ∀ [ProbabilityTheory.IsMarkovKernel ν],
+              Incognita.StochasticBandits.ScreenCore.expectedRegret e σbar σp δ A π ν T ≤
+                (ENNReal.ofReal σbar * Incognita.StochasticBandits.LimitGame.value α +
+                  ENNReal.ofReal ε) * ENNReal.ofReal (Real.sqrt T) := by
+  have hpos : 0 < 3 * σbar + 4 := by positivity
+  obtain ⟨δ, hδ, A, hA, π, hπ, T₁, hT₁⟩ := screenCore_upper e hab hσbar hσp
+    (lt_min one_pos (div_pos hε hpos)) (min_le_left 1 (ε / (3 * σbar + 4)))
+  refine ⟨δ, hδ, A, hA, π, hπ, ?_⟩
+  filter_upwards [eventually_ge_atTop T₁] with T hT ν hν _
+  refine (hT₁ T hT ν fun k ↦ hC (hν k)).trans ?_
+  gcongr
+  calc (3 * σbar + 4) * min 1 (ε / (3 * σbar + 4))
+      ≤ (3 * σbar + 4) * (ε / (3 * σbar + 4)) := by gcongr; exact min_le_right _ _
+    _ = ε := mul_div_cancel₀ ε hpos.ne'
 
 /-- [INC-P001, Theorem `thm:main`(ii), the bound on `R⋆`] Let `K ≥ 2` and let `𝒞` satisfy (R1) with
 variance `σ̄`. Then `limsup_{T → ∞} R⋆_{K,𝒞}(T) / √T ≤ σ̄ V_K`, in eventual form:
