@@ -83,6 +83,7 @@ public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
 public import Incognita.ForMathlib.Probability.Distributions.Gaussian.IsGaussianProcess
 public import Incognita.ForMathlib.Probability.Independence.Basic
 public import Incognita.ForMathlib.Probability.Independence.Freezing
+public import Incognita.ForMathlib.Probability.Independence.Prod
 public import Incognita.ForMathlib.Probability.Kernel.CompProdMap
 public import Incognita.ForMathlib.Probability.Kernel.Pi
 public import Incognita.ForMathlib.Probability.Martingale.Basic
@@ -548,9 +549,12 @@ public import Incognita.P013.GridLimit
 public import Incognita.P013.GridRate
 public import Incognita.P013.HatFunctions
 public import Incognita.P013.LowerBound
+public import Incognita.P013.OptimalArm
+public import Incognita.P013.OptimalArmRound
 public import Incognita.P013.ProgrammeLSC
 public import Incognita.P013.ProgrammeShape
 public import Incognita.P013.Projection
+public import Incognita.P013.RoundedRun
 public import Incognita.P013.Rounding
 public import Incognita.P013.SourceExponent
 public import Incognita.P013.Splitting
