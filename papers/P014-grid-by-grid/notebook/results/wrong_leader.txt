@@ -1,0 +1,3 @@
+Runs of TwoAhead (out of 200) whose leader is sub-optimal until t = 6400
+TwoAhead, three ends known: leader chosen at t = 256; sub-optimal in 4 runs, which make 38.6% of the regret at 6400
+TwoAhead, no end known ($X=2$): leader chosen at t = 8; sub-optimal in 83 runs, which make 98.5% of the regret at 6400

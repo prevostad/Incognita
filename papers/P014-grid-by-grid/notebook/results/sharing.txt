@@ -1,0 +1,8 @@
+means (0.8, 0.5, 0.3), x = 1.5, c = 2.0, medians over 400 runs
+v(nu) = 4.098; without postponed pulls 4.956
+  u_n = 6.22e+02: R(u_n)/log u_n = 4.726 (largest gaps last), 4.788 (reversed order)
+  u_n = 8.10e+06: R(u_n)/log u_n = 5.865 (largest gaps last), 6.048 (reversed order)
+  u_n = 2.80e+16: R(u_n)/log u_n = 5.346 (largest gaps last), 5.654 (reversed order)
+  u_n = 1.62e+38: R(u_n)/log u_n = 5.055 (largest gaps last), 5.361 (reversed order)
+  u_n = 2.99e+87: R(u_n)/log u_n = 4.825 (largest gaps last), 5.112 (reversed order)
+  u_n = 4.24e+198: R(u_n)/log u_n = 4.671 (largest gaps last), 4.952 (reversed order)

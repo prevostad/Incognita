@@ -1,0 +1,226 @@
+# Dossier of P014-grid-by-grid, version 1
+
+Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
+owner need and the reader does not. It changes only with a new version of `paper.tex` after
+acceptance. Private KNOWN entries are cited by id only, never quoted.
+
+## Roadmap correspondence
+
+- Items served (`directions` of META.toml):
+  - **D3** ("Mixed regime. When $\liminf_\ell x_\ell=1<\limsup_\ell x_\ell$: a grid-by-grid benchmark is
+    known from below only; is there a matching upper bound?"). Answer: yes.
+    - Long batches ($B_\ell/\log t_\ell\to\infty$): `thm:main`. The benchmark is $\log t_{\ell+2}/K_a$ at each batch end;
+      one learner of $M_3$ attains it as a limit on all grids with bounded ratios.
+    - Long batches separated by groups of short ones (batches of one round included): `thm:groups`, every $K$.
+      The law holds with each group counted as one end.
+    - Every grid with bounded ratios, every $K$: `thm:allgrids`. The benchmark of the regret is the value
+      $\Gamma_\ell(\vartheta)$ of a linear program; lower bound for constant windows, upper bound for any diverging
+      window. `cor:logbatch` is a grid with a batch of length $c\log t$ where the two agree.
+    - Unbounded ratios: `thm:dichotomy`, `cor:infinite` (two options at each end; one batch ahead is
+      enough, up to a diverging factor, when the ratios tend to infinity not too fast).
+    - What a learner loses when it knows less: `thm:price` (ends known), `thm:units` and `thm:horizon`
+      (short batches allowed: a number of ends is worth nothing, a horizon $t^Y$ gives $\max(1,X^2/Y)$),
+      `thm:adapt` and `cor:three` (the bound $X$ must be known if fewer than three ends are).
+  - **C2** ("Does $\liminf_\ell\mathbb E_\nu[N_a(t_\ell)]/\log t_\ell\ge x^2/\mathcal K_{\inf}(\nu_a,\mu^\star)$ hold without the assumption
+    [of logarithmic counts], or is there a consistent learner that violates it?"). Answer: it is violated on
+    every grid with $x_\ell\to x>1$, and the best value is $x/K_a$: `cor:liminf`.
+  - **D2** ("Explicit bounds at batch ends, valid for every grid, that match the first-order constants").
+    `thm:explicit` and `cor:uniform`: an explicit bound with leading term $\log t_{\ell+2}/K_a$, second
+    order $2X^{1/3}(\log t_{\ell+2})^{2/3}/K_a$ and a remainder that depends on the grid only through $t_1$
+    and $X$. "Every grid" is restricted to $x_\ell\le X$ and $B_\ell\ge2K\lceil(\log t_{\ell+1})^2\rceil$ for $\ell\ge2$.
+- What the items ask that the paper does not give: on grids with groups of batches of every length around
+  $\log t_\ell$, the two windows of `thm:allgrids` may give different values, and no single sequence is shown to be
+  optimal; for unbounded ratios, which plan is best for a given criterion; the price of a horizon on all grids
+  with bounded ratios (`oq:horizon`); for D2, a remainder of moderate size (`oq:size`). The learners of
+  `thm:allgrids` and of Section 5.1 know the whole grid and have no explicit remainder.
+- D1 is not claimed. `thm:conv` gives a learner of $M_0$ that attains $x^2$ on convergent grids with
+  explicit second-order terms from the rank where Assumption `ass:level` holds, but the constants are not "of
+  reasonable size", and in our simulation of the regret (`fig:regret`) the uninformed learner is far worse than HY.
+- Acceptance criteria of the roadmap, one by one:
+  1. Information model, classes, criterion: in `thm:main` ($M_3$ for the learner, every batched learner
+     for the lower bound; $\mathcal P$; grids with bounded ratios; batch ends; $\liminf$ and limit; counts and
+     regret), `thm:price`, `thm:conv` (all rounds for the $\limsup$). Met.
+  2. Closest known and why not a corollary: below. Met.
+  3. One grid and one instance with all the hypotheses: `ex:instance`; $x_\ell\to1$, $K=2$, Bernoulli:
+     Sanity checks. Met.
+  4. Lower bound, class of learners: batched on $g$, consistent at the batch ends on $\mathcal P$, counts of
+     $a$ in $O(\log t_\ell)$; it may know the whole grid. Met.
+  5. Upper bound, algorithm by its formula: `def:algo`, `def:informed`, `def:thinned`, `def:prepare` (inputs
+     under `ass:plan`, with the rank $k_0$ from which the rules are followed), `def:horizonlearner` (parameters,
+     ties, initialisation); information used: `lem:member`, `lem:sees`. Met.
+  6. First-order constant explicit; second-order terms explicit under `ass:level`, with an explicit
+     rank for $M_3$ in `cor:uniform`; the rank is existential in `thm:main`(ii), `thm:price`, `thm:conv`. Met.
+  7. "Optimal": used for the pairs `thm:main`(i)-(ii), `thm:groups`(i)-(ii), and for `thm:allgrids` only when the
+     two windows agree, among learners with logarithmic regret. Met.
+  8. Not a "not important" result: matching bounds for D3. Met.
+- Conventions changed: none for the setting. The benchmark is normalised by $\log t_{\ell+2}$ and not by
+  $L_\ell$, since no function of $L_\ell$ alone describes a non-convergent grid.
+
+## Closest known
+
+- **KNOWN.md** of BatchedBandits: no entry.
+- **The roadmap, "What is known", [paper] result on non-convergent grids**: on
+  $\lbrace\limsup x_\ell\le X\rbrace$ the minimax constant is $X^2$ in every information model, attained by an
+  epoch-based learner of $M_0$ that knows $X$; no learner of $M_{\le2}$ adapts to $\limsup x_\ell$; no
+  first-order constant with unbounded ratios. Its proofs are not public and were not seen.
+  Differences: there the count is divided by $L_\ell$, a worst case over the class; here by
+  $\log t_{\ell+2}$, end by end. With $L_\ell$ the worst case is $X^2$ for every model and does not
+  distinguish them; with $\log t_{\ell+2}$ the models have the factors $X^2,X^2,X,1$. "No first-order
+  constant with unbounded ratios" is about $L_\ell$ (the one-batch bound makes the count divided by
+  $L_\ell$ unbounded); `cor:infinite` is about $\log t_{\ell+1}$ and `thm:dichotomy` about $\log t_{\ell+2}$: no
+  contradiction, and they do not follow.
+  Attempt to derive `thm:price` from it: the $M_0$ upper bound ($k\in\{0,1\}$) follows from the owner's
+  result, since $\log t_{\ell+2}\ge L_\ell$: this part **overlaps**. The non-adaptation statement and
+  `thm:adapt`, `cor:three` describe the same phenomenon: this part **overlaps**. We know only the sentence of
+  the roadmap. `thm:adapt` was proved here from `thm:dichotomy`(i) and states a loss on the class of ratios
+  tending to 1, and the exact number of ends (three) that removes it. `thm:main`(ii), the factor $X$ for $k=2$ and the lower bounds
+  $X^2$ and $X$ in this normalisation do not follow from the statements in the roadmap.
+- **INC-P000 v5, Lemma C.7(ii)** (`lem:twobatches`): $\liminf K_aE N_a(t_{\ell-1})/\log t_{\ell+1}\ge1$ when
+  $\liminf B_\ell/t_\ell>0$ and $E N_a(t_\ell)=O(\log t_{\ell+1})$. It has **no condition on the ratios**, and its
+  hypothesis on the count is that of `thm:short` with $q_\ell=\ell+1$. So on the grids with
+  $\liminf B_\ell/t_\ell>0$ it **is**, after a shift of the index:
+  - `thm:main`(i);
+  - `thm:dichotomy`(i) with $J$ the set of all ranks;
+  - hence the $\limsup$ of `cor:infinite`(i), since $x_\ell\to\infty$ gives $B_\ell/t_\ell\to1$.
+
+  Its proof uses the length of the last batch only, so it can be run along the ends followed by a long batch;
+  with Lemma C.1 for the other ends this nearly gives `thm:main`(i) on every grid with bounded ratios.
+  All this is said in the paper ("Closest related work", the table of comparison, the table of sources).
+  What `thm:short` adds: groups of short batches are skipped (`cor:critical`, `thm:groups`,
+  `thm:allgrids`); the bound holds along any infinite set of ranks (used in `cor:infinite`(iii) and
+  `thm:adapt`); no condition on the lengths of batch $\ell+1$ and of the batch after the group.
+- **INC-P000 v5, `oq:liminf`** (C2): answered by `cor:liminf`.
+- **INC-P000 v5, Theorem 4.1**: convergent grids; it is `thm:main`(i) when $x_\ell\to x$.
+- **INC-P000 v5, Theorem 6.1, Proposition E.7**: HY attains $x^2$ on convergent grids. Attempt to
+  derive `thm:main`(ii): HY plans with an estimate of the limit $x$; on a grid that alternates between
+  ratios 1 and 2 no value of $x$ gives $\log t_{\ell+2}$, and its analysis splits into the cases $x>1$ and
+  $x=1$. Fails at the first step. `thm:conv` overlaps with Theorem 6.1 at the batch ends; it adds the
+  bound over all rounds for $x=1$ and an explicit form.
+- **INC-P000 v5, Definition 5.1 (HY)** against `def:algo`: `TwoAhead` is close to the paced phase of HY. Common
+  to both, items (3) and (5)-(7) there: the reference among the arms with enough pulls, the rejection when
+  the count times the estimated divergence reaches a level, a net of the order of the square of the level, a
+  target "level over estimated divergence" cut at the net, and the rule "first arm below its target, else the
+  leader". Different here: the level is read on the known ends and not on an estimate of $x$; the nets are cut
+  to fit in the batch; one arm and one phase (no IMED phase, no pseudo-observation, no consistency threshold).
+  Said in the paper after `def:informed` ("Comparison with HY"). The algorithm is not claimed as new;
+  its analysis on non-convergent grids is.
+- **INC-P012 v1** (Theorems 4.1, 5.1, 5.6, Definition 5.9, Corollaries 5.10 and 5.12): structured classes, on
+  convergent grids, for learners of $M_0$: the constant is $x^2$ times a sequential one at regular instances of
+  unimodal and Lipschitz Bernoulli bandits, and grows at most linearly in $x$ on finite classes. It gives none of our
+  theorems: its grids have a limit ratio, and it has no learner that knows some ends ahead. It
+  answers `oq:structured` on convergent grids for $M_0$; the question is now stated for what remains.
+- **[QW26, Theorem 1, Theorem 4]**: orders in a growth parameter, finite horizon; no constant. It separates
+  learners given all update times from learners told of an end when it occurs, with no constant for the
+  difference (`thm:price` gives them, and the cases between).
+- **[KO21b, Theorem 1]**: Thompson sampling, batches of subexponential growth.
+- **[JTXHXG21, Theorem 4]**: qualitative, no constant.
+- **INC-P011 v1, `lem:diagonal`**: grid built in stages against the learner, ending one batch at a low
+  point between ends. `thm:price` uses the same principle with two inserted batches. Its Definition C.4
+  (`def:postponed`) places rare pulls late in a batch, as rule (d) of `def:prepare` does; credited.
+
+## Sanity checks
+
+- $x_\ell\to1$: `thm:main` gives $1/K_a$ on $\log t_\ell$, the sequential constant. $x_\ell\to x$: $x^2$, as P000.
+- $K=2$, Bernoulli(0.8), Bernoulli(0.4): `ex:instance`, $K_a=\mathrm{kl}(0.4,0.8)\approx0.3819$, $1/K_a\approx2.62$.
+- $X=1$ in `thm:price`: every factor is 1.
+- `thm:price` with $k\ge3$ against `cor:critical`: the grid of the corollary has batches of length of
+  order $\log t_\ell$, so it is not in $\mathcal G_X$; no contradiction. `thm:groups` gives the right value there.
+- `thm:units` against `thm:price`: factor $X^2$ for every $k$ against 1 for $k\ge3$. The class is larger
+  (batches of one round between the long ones). In both, the denominator is the optimal value on each grid.
+- `thm:horizon`: $Y=1$ gives $X^2$ ($M_0$); $Y=X^2$ gives 1; continuous in $Y$; $X=1$ gives 1.
+- `thm:allgrids`: long batches give $S(\nu)\log t_{\ell+2}$; one sub-optimal arm gives
+  $\Delta_a\max_j(\beta_j/K_a-(t_j-t_\ell))$. `cor:logbatch`: $c\to0$ gives $x^2S(\nu)$, $c\to\infty$ gives $xS(\nu)$. Equal gaps: any order of the
+  arms gives the same value.
+- `cor:infinite` against `cor:liminf`: same mechanism; for $x\to\infty$ the ratio $x^2/x$ of the two plans diverges.
+- `Prepare` with $\psi_\ell=\log t_{\ell+2}$: no hurried end, the bound of `thm:main`. The played arm and the reference
+  coincide unless the previous end is hurried.
+- Numerical checks of the definitions (`notebook/check_prepare.py`, `notebook/check_sharing.py`, outputs in
+  `notebook/results/`): the requests fit in the batches; the counts of the two plans follow
+  $\log t_{\ell+2}$ and $\log t_{\ell+1}$; with three arms and a batch of $2\log t$ rounds the regret at the end before it
+  decreases towards $v(\nu)=4.10$ from above (4.67 at $t\approx10^{198}$, the excess being the finite-size margin), and
+  the reversed order of the arms costs 0.28 more, where the program predicts 0.26.
+- $N=0$: impossible after batch 1 (round-robin, $t_1\ge K$). Ties: first arm in the fixed order.
+- Infinite divergences: if the leader has empirical mean 1, $\mathcal K_{\inf}(\cdot,1)=+\infty$, every other arm is
+  rejected with target at most 2; covered by `lem:service` (quotient 0) and `lem:tail` (on its good event
+  the leader's mean is below 1). $\mathcal K_{\inf}=0$: the arm is open.
+- Several optimal arms: `lem:leader` bounds the probability of a *sub-optimal* leader; the open and
+  rejected optimal arms do not matter for $N_a$.
+- Consistency with the roadmap's known results: $x^2$ on convergent grids (yes); minimax $X^2$ in the
+  normalisation $L_\ell$ (yes: $\log t_{\ell+2}\le(X^2+o(1))L_\ell$).
+- Explicit bound at the scale of the simulations: for `ex:instance`, $e^{7X^3/\Delta^2}\approx e^{148}$. The bound
+  is not informative at simulable horizons; the paper says that the remainder is large.
+
+## Weak points
+
+1. **Novelty of the lower bound**: `thm:main`(i) is close to P000 (above). The new content is on the upper
+   side, in the price of information and of a horizon, and in the grids with short batches or unbounded ratios.
+2. `lem:prep-path`, Step 5: the costs of the wrong estimates are bounded by the increments of the nets, with
+   $\gamma_{i+1}\le1+\log t_{i-1}$. The step to check first in the upper bounds of Section 5.
+3. `lem:prep-leader`, Step 3: after an end that is not hurried, an optimal arm rejected by mistake; the
+   reference must have at least $V_{\ell-1}$ pulls.
+4. `thm:horizon`(ii), Steps 4 and 5, and `lem:sees`: the learner runs on the ends followed by a long batch, which
+   it recognises on the way. Step 4 checks `ass:plan` from a rank $k_0$, Step 5 checks that the learner follows
+   `Prepare` from this rank; the lemmas on `Prepare` are stated for such learners.
+5. `thm:allgrids`(ii), Step 2 (`eq:reach`): the window must reach the next kept end; `lem:subgrid`.
+6. `lem:tail`, Step 3, and `lem:kdev`: the constants ($D_a$, $c_a$) go through several roundings; an
+   error there would change $\mathcal R$ but no first-order result.
+7. `lem:prep-counts` (new in revision round 1): the former Step 1 of the proof of `lem:prep-bad`, now for every arm.
+   To check: the ranks at which `lem:prep-service` is used ($j-1$ and $j-2$, both at least $k_0$).
+
+The hypotheses of the lemmas on `Prepare` are now in a node, `ass:plan`. They are needed: with $K=2$,
+$t_\ell=\ell+1$, $\psi_\ell=\log t_{\ell+2}$, $\gamma_\ell=1$ all nets are 1, and the learner keeps a wrong arm for
+ever with positive probability (example of the proof referee).
+
+The proof referee read every node of the text before revision round 1 and found no false statement under the
+intended hypotheses. That round then rewrote the statements and proofs of `lem:prep-service` to `lem:prep-path`,
+and the proofs of `thm:short`, `thm:allgrids`(ii) and `thm:horizon`. The author reread all of them
+after the rewriting; nobody else has read the new text.
+
+Before that round, two independent agents (same model, fresh contexts) read line by line, each a part, the proofs of `thm:short`,
+`thm:dichotomy`, `cor:infinite`, `cor:liminf`, `thm:groups`, `thm:allgrids`, `cor:logbatch`, `thm:units`,
+`thm:horizon`, `thm:adapt`, `cor:three` and their lemmas in Appendix E, and found no error in them. Two of these proofs
+(`lem:sharing`, `lem:sees`) were cut out of longer ones after this reading, with the same text. They found
+overclaims in the prose, a benchmark in `thm:units` that no learner could attain, and an open question
+that was false for $X<Y<X^2$; all are corrected. They are not referees. The explicit bound and `thm:price`,
+`thm:conv` were read in the same way at the submission.
+
+## Searches
+
+All on 2026-12-24. The first five at the submission; the research round of the same day made no new search. The
+queries of the draft-judge and of the scope referee, in their reports, found no constant either. The last two in
+revision round 1, for the source of the greedy sharing.
+
+- "batched bandits imposed batch grid unknown to learner instance-dependent asymptotically optimal
+  constant regret lower bound batch ends": JTXHXG21, batched linear bandits; nothing on imposed grids.
+- "multi-armed bandit exogenous update times static grid problem-dependent regret log T constant two
+  batches exploration ahead Kullback-Leibler": GHRZ19, PRCS16, JTXHXG21; nothing.
+- "price of not knowing the batch schedule bandits anytime unknown batch sizes competitive ratio
+  asymptotic regret known versus unknown grid": QW26 (orders only); nothing.
+- "group sequential test unequal imposed group sizes asymptotically optimal expected sample size Lorden
+  multistage tests": stage sizes chosen by the statistician; nothing on bandits.
+- "bandits with batched feedback non-asymptotic regret arbitrary batch sizes KL_inf": KO21b; no
+  constant for ratios above 1.
+- "Dantzig 1957 "Discrete-Variable Extremum Problems" Operations Research 5(2) knapsack linear relaxation
+  ratio greedy solution": Dantzig 1957.
+- "RAND RM-1832 Dantzig "Discrete-Variable Extremum Problems" knapsack "ratio" "a_j" linear programming
+  fractional item pdf": the RAND memorandum of the same title, then read.
+
+## Reading notes
+
+- INC-P000 v5: Definitions 3.2 and 5.1, Theorems 4.1, 6.1, 7.1, Lemmas B.1, B.6, B.9, B.10, C.1, C.3,
+  C.7, Definition C.2, and its simulation script.
+- INC-P006 v1: Section 3, Proposition 4.2. INC-P011 v1: main text and the diagonal construction.
+- JTXHXG21, QW26, KO21b: through the notes of `literature/notes/`, not re-read in this session. The
+  other published references: as recorded in `literature/index.md`.
+- In the research round of 2026-12-24, only Lemma C.7 of INC-P000 with its proof, the statements of its open
+  questions, and the note on QW26 were read again.
+- In revision round 1 (2026-12-24):
+  - INC-P000 v5: Definition 5.1 with its algorithm, Lemma C.7, proof of Theorem 4.1, table of sources.
+  - INC-P011 v1: Definition C.4 and the table of sources. INC-P012 v1: abstract, introduction, definitions of the
+    structured classes, the statements cited, open questions, table of sources.
+  - HT10: Sections 1 to 3, up to criterion (3) and the start of the algorithm.
+  - Dan57: the RAND memorandum RM-1832 of the same title, pp. 1-10 and 14-20. The journal text was not opened.
+  - arXiv:1703.08285, Sections 2 to 2.3, for the comparison with a leader in LR85.
+  - Notes of the repository: HT10, MCP14, CMP17, Gol67, PRCS16.
+  - Not opened: LR85, KCG16, GMS19, GHRZ19, JTXHXG21 (attributions as in the table of sources of INC-P000 and
+    `literature/index.md`), HLPR20 and Gol67 ("see also", as in the table of sources of INC-P011).

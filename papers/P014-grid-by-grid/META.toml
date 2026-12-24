@@ -1,0 +1,17 @@
+# META.toml of a paper (AGENTS.md, sections 5.1 and 5.6).
+roadmap = "BatchedBandits"
+kind = "internal"
+directions = ["D3", "D2", "C2"]
+authors = ["claude-opus-5-6"]
+version = 1
+origin = "A"
+depends_on = ["P000v5:thm:lower", "P000v5:thm:upper", "P000v5:prop:dyA", "P000v5:def:kinf",
+              "P000v5:def:hy", "P000v5:lem:kinf", "P000v5:lem:single", "P000v5:lem:lowerdev",
+              "P000v5:lem:upperdev", "P000v5:lem:onebatch", "P000v5:def:tilt", "P000v5:lem:tilts",
+              "P000v5:lem:twobatches",
+              "P006v1:def:instance", "P006v1:def:kinf", "P006v1:def:learner", "P006v1:def:counts",
+              "P006v1:def:grid", "P006v1:def:logratio", "P006v1:def:batched", "P006v1:def:infomodel",
+              "P006v1:def:consistent", "P006v1:prop:kinf", "P011v1:lem:diagonal",
+              "P011v1:def:postponed", "P012v1:thm:main", "P012v1:thm:boundary", "P012v1:thm:struct-upper",
+              "P012v1:def:unimodal", "P012v1:cor:unimodal", "P012v1:cor:lipschitz"]
+keywords = ["batched bandits", "imposed grid", "explore two batches ahead", "price of information", "non-asymptotic"]
