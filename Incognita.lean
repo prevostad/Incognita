@@ -551,9 +551,11 @@ public import Incognita.P012.WitnessesBSP
 public import Incognita.P012.WitnessesClasses
 public import Incognita.P012.WitnessesTilt
 public import Incognita.P013.ConstantContinuity
+public import Incognita.P013.ConstantMargin
 public import Incognita.P013.DiracConstant
 public import Incognita.P013.DistanceLSC
 public import Incognita.P013.EmptyIndex
+public import Incognita.P013.ExactConstant
 public import Incognita.P013.Gain
 public import Incognita.P013.GridLimit
 public import Incognita.P013.GridRate
@@ -565,6 +567,8 @@ public import Incognita.P013.OptimalArmSchedule
 public import Incognita.P013.ProgrammeLSC
 public import Incognita.P013.ProgrammeShape
 public import Incognita.P013.Projection
+public import Incognita.P013.RefinedUpperBound
+public import Incognita.P013.RoundedDecomposition
 public import Incognita.P013.RoundedRun
 public import Incognita.P013.Rounding
 public import Incognita.P013.SourceExponent
@@ -572,6 +576,7 @@ public import Incognita.P013.Splitting
 public import Incognita.P013.StrictAlternatives
 public import Incognita.P013.StrictLoss
 public import Incognita.P013.SuboptimalArm
+public import Incognita.P013.SuboptimalArmConstant
 public import Incognita.P013.TvDensities
 public import Incognita.P013.TvDual
 public import Incognita.P013.TvDualAttained
