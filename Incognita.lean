@@ -622,16 +622,19 @@ public import Incognita.P013.TypesDeviation
 public import Incognita.P013.Unrounding
 public import Incognita.P013.WassersteinEmpirical
 public import Incognita.P013.Witnesses
+public import Incognita.P014.BlockGrid
 public import Incognita.P014.ChangeOfMeasure
 public import Incognita.P014.Checks
 public import Incognita.P014.ConvergentRatios
 public import Incognita.P014.CriticalGrid
 public import Incognita.P014.FactorialGrid
+public import Incognita.P014.Groups
 public import Incognita.P014.InformedFit
 public import Incognita.P014.LevelFits
 public import Incognita.P014.LowerBounds
 public import Incognita.P014.MainUpper
 public import Incognita.P014.Membership
+public import Incognita.P014.PriceAttained
 public import Incognita.P014.PriceLower
 public import Incognita.P014.PriceRegret
 public import Incognita.P014.ShortBatches
@@ -648,6 +651,7 @@ public import Incognita.P014.TwoAheadRun
 public import Incognita.P014.TwoAheadTail
 public import Incognita.P014.Typical
 public import Incognita.P014.UninformedFit
+public import Incognita.P014.Units
 public import Incognita.P014.Witnesses
 public import Incognita.P016.ExchangeRate
 public import Incognita.P016.ExchangeRateSource
