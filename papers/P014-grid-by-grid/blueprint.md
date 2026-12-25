@@ -9,8 +9,9 @@ learners: the algorithm `TwoAhead` (Definition `def:algo`), the informed learner
 `def:informed`) and the uninformed learners (Definition `def:thinned`), with their checks. The second
 one adds the classes of grids and the worst-case factors (Definitions `def:price` and `def:groups`),
 Assumption `ass:level`, the constants (Definition `def:const`) and the benchmark for any batch lengths
-(Definition `def:bench`). Neither freezes a statement. What the next ones add is in "Plan of the next
-pull requests" below.
+(Definition `def:bench`). The third one adds the last definitions: the plans and Assumption `ass:plan`,
+the learner `Prepare`, the learner that sees the grid up to a power, and the sub-grid. None of the three
+freezes a statement. What the next ones add is in "Plan of the next pull requests" below.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -29,6 +30,12 @@ pull requests" below.
 | ass:level | assumption | Incognita.BatchedBandits.TwoAhead.LevelFits | new (`Incognita/BatchedBandits/TwoAheadBound.lean`); modelling decision 14 |
 | def:const | definition | Incognita.BatchedBandits.TwoAhead.series, Incognita.BatchedBandits.TwoAhead.kappaBar, Incognita.BatchedBandits.TwoAhead.zetaBar, Incognita.BatchedBandits.TwoAhead.rhoBar, Incognita.BatchedBandits.TwoAhead.leaderConst, Incognita.BatchedBandits.TwoAhead.devConst, Incognita.BatchedBandits.TwoAhead.devRate, Incognita.BatchedBandits.TwoAhead.remainder, Incognita.BatchedBandits.TwoAhead.instanceRemainder | new (`Incognita/BatchedBandits/TwoAheadBound.lean`); modelling decision 14 |
 | def:bench | definition | Incognita.BatchedBandits.benchmark, Incognita.BatchedBandits.Grid.IsWindow, Incognita.BatchedBandits.Grid.windowRanks, Incognita.BatchedBandits.Grid.windowLevel, Incognita.BatchedBandits.sharingValue, Incognita.BatchedBandits.sharingSet | new (`Incognita/BatchedBandits/Benchmark.lean`); modelling decisions 15 and 16 |
+| def:plan | definition | Incognita.BatchedBandits.IsPlan, Incognita.BatchedBandits.Grid.IsHurried | new (`Incognita/BatchedBandits/Plan.lean`); modelling decision 17 |
+| ass:plan | assumption | Incognita.BatchedBandits.Grid.PlanFits, Incognita.BatchedBandits.Grid.fullSpeed | new (`Incognita/BatchedBandits/Plan.lean`); modelling decision 17 |
+| def:prepare | definition | Incognita.BatchedBandits.prepare, Incognita.BatchedBandits.Prepare.next, Incognita.BatchedBandits.Prepare.Input, Incognita.BatchedBandits.Prepare.gridInput, Incognita.BatchedBandits.Prepare.Input.net, Incognita.BatchedBandits.Prepare.Input.hurriedNet, Incognita.BatchedBandits.Prepare.Input.reference, Incognita.BatchedBandits.Prepare.Input.played, Incognita.BatchedBandits.Prepare.Input.kinfHat, Incognita.BatchedBandits.Prepare.Input.IsRejected, Incognita.BatchedBandits.Prepare.Input.request, Incognita.BatchedBandits.Prepare.Input.missing, Incognita.BatchedBandits.Prepare.Input.IsTurn, Incognita.BatchedBandits.Prepare.Input.arm, Incognita.BatchedBandits.Prepare.Input.Follows, Incognita.BatchedBandits.LastRounds.IsBefore, Incognita.BatchedBandits.LastRounds.roundsAfter, Incognita.BatchedBandits.LastRounds.IsTurn | new (`Incognita/BatchedBandits/LastRounds.lean`, `Prepare.lean`); modelling decisions 18 to 20 |
+| def:horizonlearner | definition | Incognita.BatchedBandits.prepareHorizon, Incognita.BatchedBandits.horizonNext, Incognita.BatchedBandits.horizonInput, Incognita.BatchedBandits.Grid.UsesRequests, Incognita.BatchedBandits.Grid.longIndex, Incognita.BatchedBandits.Grid.horizonPlan, Incognita.BatchedBandits.Grid.horizonTerm, Incognita.BatchedBandits.Grid.horizonSpeed, Incognita.BatchedBandits.Grid.sightBound, Incognita.BatchedBandits.Grid.LongEndLE | new (`Incognita/BatchedBandits/HorizonLearner.lean`); modelling decision 21 |
+| def:subgrid | definition | Incognita.BatchedBandits.Grid.subGrid, Incognita.BatchedBandits.Grid.keptRank, Incognita.BatchedBandits.Grid.keptStep, Incognita.BatchedBandits.Grid.farRank, Incognita.BatchedBandits.Grid.criticalRank, Incognita.BatchedBandits.Grid.IsCritical, Incognita.BatchedBandits.Grid.skipWidth | new (`Incognita/BatchedBandits/SubGrid.lean`); modelling decision 22 |
+| def:Q | definition | Incognita.BatchedBandits.tiltedMeasure, Incognita.BatchedBandits.logLikelihoodRatio | reused from P012 (`Incognita/BatchedBandits/TiltedMeasure.lean`), at the rank $\ell+1$; $S(\nu)$ is P012's `allLawsConstant ν` |
 
 ### Checks of the definitions
 
@@ -58,6 +65,19 @@ pull requests" below.
 | `Grid.IsWindow` | witnesses `Grid.isWindow_const`, `Grid.isWindow_logEnd` |
 | `Grid.windowLevel` | `Grid.exists_windowLevel_eq` (the maximum is attained), `Grid.log_t_add_two_le_windowLevel` (the paper's remark), `Grid.windowLevel_eq_log_t_add_two` (long batches) |
 | `benchmark` | `benchmark_of_forall_eq` (the paper's formula when only one arm is sub-optimal) |
+| `IsPlan` | witnesses `Grid.isPlan_two` ($\psi_\ell=\log t_{\ell+2}$ with the full speed), `Grid.isPlan_horizon` (the sequences of Definition `def:horizonlearner`) |
+| `Grid.IsHurried` | the two options after Theorem `thm:dichotomy`: `Grid.not_isHurried_two` (no end is hurried for $\psi_\ell=\log t_{\ell+2}$), `Grid.isHurried_one` (every end is, for $\psi_\ell=\log t_{\ell+1}$) |
+| `Grid.PlanFits` | witnesses `Grid.planFits_two` (every grid with $B_\ell/\log t_{\ell+2}\to\infty$), `Grid.planFits_two_doublyExp`; exclusion `Grid.not_planFits_const`; `Grid.PlanFits.mono` |
+| `LastRounds.IsTurn` | `IsTurn.unique` (one arm at a time), `exists_isTurn_iff` (the last $\sum_c m_c$ rounds), `card_isTurn` ($c$ is pulled $m_c$ times), `IsTurn.lt_of_isBefore` (one after the other, in the order of `IsBefore`) |
+| `Prepare.Input.net`, `hurriedNet` | `mul_net_le`, `hurriedNet_le_net`, `net_eq_informedNet` (for $\gamma_\ell\psi_\ell=h_{\ell-1}^2$ it is the net of the informed learners) |
+| `Prepare.Input.IsRejected`, `request` | the remarks after Definition `def:prepare`: `kinfHat_pos_of_isRejected`, `request_of_kinfHat_eq_top`; exclusion `not_isRejected_reference`; `request_le_net` |
+| `Prepare.Input.arm` | `arm_of_isTurn`, `arm_of_lt` (the played arm first); exclusion `not_isTurn_played`; `sum_missing_le` (the requests take at most half of the batch, so (d) can always be followed) |
+| `prepare`, `Prepare.Input.Follows` | `isBatched_prepare`; `ae_follows_prepare` (`Prepare` follows its rules from rank 1 almost surely) |
+| `Grid.longIndex` | `Grid.longIndex_spec` ($r_k<t\le r_{k+1}$ for $t=n+1$) |
+| `Grid.horizonPlan` | `Grid.exists_horizonPlan_eq` (the maximum is one of the $\psi^\circ_i$), `Grid.isPlan_horizon` |
+| `horizonInput`, `Grid.UsesRequests`, `prepareHorizon` | `played_horizonInput` (the played arm is the reference), `Grid.UsesRequests.longEnd_lt` ($t\ge r_{k+1}/2$ when (d) is used), exclusion `Grid.not_usesRequests` ($r_{k+1}=+\infty$), `isBatched_prepareHorizon` (on every grid) |
+| `Grid.subGrid` | `Grid.isFiner_subGrid`, `Grid.subGrid_t_one`, `Grid.add_skipWidth_le` ($\tilde t_{k+1}\ge\tilde t_k+\varphi(\tilde t_k)$), `Grid.subGrid_eq_self` (every end critical: every end kept) |
+| `Grid.skipWidth`, `Grid.farRank` | `Grid.skipWidth_le` ($\varphi(t)\le(\log t)^2$), `Grid.farRank_eq_endFrom` (the search of the thinned grids) |
 
 `non_vacuity` is empty in the catalogue entries: no frozen statement uses these definitions yet. The
 statements pull requests that use them add the witnesses.
@@ -139,6 +159,27 @@ statements pull requests that use them add the witnesses.
     minimum of $\Gamma_\ell$ is attained is a claim of Lemma `lem:bench`, to be frozen with it.
 16. **$\beta_\ell(\vartheta)$** is a supremum in `ℝ` over a finite set, not empty when $\vartheta_{\ell+1}\ge0$, hence a
     maximum (`Grid.exists_windowLevel_eq`).
+17. **Plans.** `IsPlan ψ γ` does not mention the grid, since the conditions of Definition `def:plan` do not
+    depend on it. The sequences are monotone on the ranks $\ell\ge1$ only. In `Grid.PlanFits`, $k_0\ge1$
+    and `IsPlan` are separate hypotheses.
+18. **Inputs of the rules (a)-(d).** They take a structure `Prepare.Input`: the ends as a sequence
+    `ℕ → ℕ`, the plan, the set of ranks treated as hurried, and $k_0$. `Prepare` on $g$ uses
+    `Prepare.gridInput g ψ γ k₀`; the learner of Definition `def:horizonlearner` uses the ends $r_k$,
+    which are not a grid when there are finitely many of them, and the empty set of hurried ranks.
+19. **The last rounds.** Rule (d) fixes the arm of each round. With $r=t_{\ell+1}-n$ rounds left at the
+    round `n`, this one included, the arm $c$ is pulled when $r$ is in $(A_c, A_c+m_c]$, where $m_c$ is
+    the number of pulls of $c$ and $A_c$ the number of pulls of the arms after $c$ in the order
+    "decreasing empirical mean, then `e`". If no arm is concerned, the played arm is pulled. The pulls
+    always fit in the batch (`Prepare.Input.sum_missing_le`), so this is the only reading.
+20. **Following `Prepare` from a rank** is a condition on a trajectory (`Prepare.Input.Follows`); a
+    statement on a learner asks for it almost surely. The first clause is "every arm has at least one
+    pull at $t_{k_0}$".
+21. **The learner that sees up to a power.** $r_j=+\infty$ is `g.longEnd j = 0`, and `Grid.LongEndLE` is
+    false then. If there is no $r_1$, the arms are pulled in turn forever. $Y>1$, $Z>1$ are hypotheses of
+    the statements.
+22. **The sub-grid** is built by recursion on the ranks in $g$ of the kept ends, with `sInf` for "the
+    smallest". The existence of $u'$ is a condition of `Grid.keptStep`, since `sInf ∅ = 0`. The conditions
+    on $g$ (bounded ratios) and on $\vartheta$ are hypotheses of the statements.
 
 ## Back-translations
 
@@ -172,28 +213,54 @@ No statement is frozen yet. The definitions, read back from Lean alone:
 - `benchmark g ν θ ℓ`: the infimum of `∑ Δ_a κ_a` over the arms with `Δ_a > 0`, for `κ_a ≥ 0` with
   `∑ max(β_j / 𝒦_a - κ_a, 0) ≤ t_j - t_ℓ` for every `j ≥ ℓ`; `β_j` is the largest `log t_{q+1}` with
   `q ≥ j + 1` and `t_q ≤ t_{j+1} + θ_{j+1} log t_{j+1}`.
+- `Grid.PlanFits g ψ γ k₀`: for every `ℓ ≥ k₀`, `ψ_ℓ ≥ log t_{ℓ+1}` and
+  `γ_ℓ ≤ 1 + log t_{max(ℓ-2,1)}`; `(t_ℓ - t_{ℓ-1}) / ψ_ℓ → ∞`; `γ_ℓ → ∞`.
+- `prepare e g ψ γ`: at a round `n < t_1`, the arm of index `n mod K`. For `t_ℓ ≤ n < t_{ℓ+1}`,
+  `ℓ ≥ 1`: let `V_1 = 1` and `V_j = max 1 (min ⌈γ_j ψ_j⌉ ⌊(t_j - t_{j-1})/(2K)⌋)`. The reference is the
+  arm of largest empirical mean on the rounds `< t_ℓ` among the arms with at least `V_ℓ` pulls there
+  (among all the arms if there is none). The played arm is the reference if `ℓ = 1` or
+  `ψ_{ℓ-1} ≥ log t_{ℓ+1}`, and otherwise the arm of largest empirical mean. An arm `c` other than the
+  reference is rejected if `N_c q_c ≥ ψ_ℓ`, `q_c` being the divergence of its empirical law at the mean
+  of the reference. An arm that is not rejected requests `V_{ℓ+1}`; a rejected arm requests
+  `min V_{ℓ+1} ⌈(1 + ψ_ℓ^(-1/3)) ψ_{ℓ+1} / q_c⌉`, and at least
+  `min V_{ℓ+1} ⌈γ_{ℓ+1} log t_{ℓ+2}⌉` if `ψ_ℓ < log t_{ℓ+2}`. Each arm other than the played arm is
+  pulled as many times as its request exceeds its count at `t_ℓ`; these pulls are the last ones of the
+  batch, arm after arm by decreasing empirical mean, the first arms first in case of ties. The played
+  arm is pulled at the other rounds.
+- `Prepare.Input.Follows (gridInput g ψ γ k₀) e ω`: in `ω`, every arm is pulled before `t_{k₀}`, and at
+  every round of the batches `ℓ + 1`, `ℓ ≥ k₀`, the arm is the one above, with `ℓ = k₀` in the place of
+  `ℓ = 1` in the rule of the played arm.
+- `prepareHorizon e Y Z g`: with `r_1 < r_2 < …` the ends with `t_{ℓ+1} - t_ℓ > log t_ℓ`, and `k` the
+  number of them that are at most `n`: the arm of index `n mod K` if `k = 0`. Otherwise the rule above
+  on the ends `r`, without hurried ends, if `r_{k+1}` exists, `r_{k+1} ≤ (n+1)^Y / 2` and
+  `n + 1 > r_{k+1} - (r_{k+1} - r_k)/2`; and the reference in the other cases. Here
+  `γ_k = 1 + log r_{max(k-2,1)}`, and `ψ_k` is the largest, for `1 ≤ i ≤ k`, of `log r_{i+2}` if
+  `r_{i+2} ≤ T_i = (r_i/2)^Y / 2`, else `Z log r_{i+1}` if `r_{i+1} ≤ T_i`, else `Z² log r_i`.
+- `Grid.subGrid g θ`: the grid with first end `t_1`, where the end after `t_m` is found so: `u` is the
+  first end after `t_m` with `u ≥ t_m + φ(t_m)`; `u'` is the first end from `u` on, `u` included, with
+  `t_{j+1} ≥ t_j + φ(t_j)`; the next end is `u'` if it exists and `u' ≤ u + 2 φ(u)`, and `u`
+  otherwise. `φ(t) = (log t / 5) min(log t, θ_ℓ)`, `ℓ` being the least rank with `2 t_ℓ ≥ t`.
 
 ## Plan of the next pull requests
 
-1. the remaining definitions: `def:plan`, `ass:plan`, `def:prepare`, `def:horizonlearner` and
-   `def:subgrid`. `def:Q` needs no new one: $\mathbb Q$ is P012's `tiltedMeasure` at the rank $\ell+1$, and
-   $\Lambda^\rho$ its `logLikelihoodRatio`; $S(\nu)$ is P012's `allLawsConstant ν`;
-2. `thm:short`, `cor:critical`, `thm:dichotomy`, `cor:infinite`, `cor:liminf`, `lem:change`,
+All the definitions are in the library, except the grid of `cor:logbatch`, which comes with its statement.
+
+1. `thm:short`, `cor:critical`, `thm:dichotomy`, `cor:infinite`, `cor:liminf`, `lem:change`,
    `lem:typical`;
-3. `lem:bench`, `thm:allgrids`, `cor:logbatch`, `lem:subgrid`;
-4. `thm:main`, `thm:conv`, `thm:price`, `thm:adapt`, `cor:three`, `thm:groups`, `thm:units`,
+2. `lem:bench`, `thm:allgrids`, `cor:logbatch`, `lem:subgrid`;
+3. `thm:main`, `thm:conv`, `thm:price`, `thm:adapt`, `cor:three`, `thm:groups`, `thm:units`,
    `thm:horizon`, `lem:member`;
-5. `thm:explicit`, `cor:uniform` and the lemmas on `TwoAhead`: `lem:service`, `lem:leader`,
+4. `thm:explicit`, `cor:uniform` and the lemmas on `TwoAhead`: `lem:service`, `lem:leader`,
    `lem:decomp`, `lem:targets`, `lem:tail`, `lem:kdev`, `lem:asym`, `lem:informed`, `lem:thinned`;
-6. the lemmas on `Prepare` (`lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`,
+5. the lemmas on `Prepare` (`lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`,
    `lem:prep-bad`, `lem:prep-path`), `lem:sharing` and `lem:sees`.
 
 Shapes already chosen for them: `liminf u ≥ L` is `∀ c < L, ∀ᶠ ℓ in atTop, c < u ℓ` and `limsup u ≤ L`
 is `∀ c > L, ∀ᶠ ℓ in atTop, u ℓ < c`, as in P000, P011 and P012; the `limsup` that enter a supremum
 over grids are taken in `EReal` or `ℝ≥0∞`; the sub-grid $(r_k)$ of `thm:groups` is a grid `r` with
-`g.IsFiner r`; the learner `Prepare` followed from a rank
-$k_0$ is a condition on a run (every arm pulled at $t_{k_0}$, then the arm of the rule at each round).
+`g.IsFiner r`; a learner that follows `Prepare` from a
+rank $k_0$ is one with `∀ᵐ ω, (Prepare.gridInput g ψ γ k₀).Follows e ω` under each bandit.
 
 ## Open problems
 
-None so far: no node defined in the two first pull requests was found ambiguous or false.
+None so far: no node defined in the three first pull requests was found ambiguous or false.

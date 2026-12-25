@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Prepare.Input.IsTurn"
+module = "Incognita.BatchedBandits.Prepare"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "It is the turn of the arm c at the round n of batch l + 1: LastRounds.IsTurn for the empirical means at t_l and the missing pulls."
+conventions = "Rounds from 0: t_(l+1) - n rounds of the batch remain, the current one included."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.BatchedBandits.Prepare.Input.not_isTurn_played"]
+non_vacuity = []

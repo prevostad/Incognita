@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.skipWidth"
+module = "Incognita.BatchedBandits.SubGrid"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:subgrid"
+meaning = "The length phi(t) = (log t / 5) min(log t, theta_l), l being the smallest rank with t_l >= t / 2."
+conventions = "t is a natural number; meant for t >= t_1."
+source = "[INC-P014, Definition def:subgrid]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.skipWidth_le"]
+exclusion = []
+non_vacuity = []

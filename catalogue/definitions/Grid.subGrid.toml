@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.subGrid"
+module = "Incognita.BatchedBandits.SubGrid"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:subgrid"
+meaning = "The sub-grid of the kept ends, for a window theta."
+conventions = "Completed by 0 at the rank 0; the paper's conditions on g and theta are hypotheses of the statements."
+source = "[INC-P014, Definition def:subgrid]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.Grid.isFiner_subGrid"]
+known_cases = ["Incognita.BatchedBandits.Grid.subGrid_t_one", "Incognita.BatchedBandits.Grid.add_skipWidth_le", "Incognita.BatchedBandits.Grid.subGrid_eq_self"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Prepare.gridInput"
+module = "Incognita.BatchedBandits.Prepare"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "The inputs of Prepare on a grid g: the ends of g, the plan, the hurried ends of g, the starting rank k0."
+conventions = ""
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Prepare.Input.net_eq_informedNet"]
+exclusion = []
+non_vacuity = []

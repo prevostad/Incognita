@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.IsCritical"
+module = "Incognita.BatchedBandits.SubGrid"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:subgrid"
+meaning = "The end t_l is critical: l >= 1 and t_(l+1) >= t_l + phi(t_l)."
+conventions = ""
+source = "[INC-P014, Definition def:subgrid]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.subGrid_eq_self"]
+exclusion = []
+non_vacuity = []

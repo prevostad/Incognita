@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Prepare.Input.kinfHat"
+module = "Incognita.BatchedBandits.Prepare"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "The estimated divergence of the arm c at t_l: K_inf of its empirical law at the empirical mean of the reference."
+conventions = "In [0, +infinity]; empKinf at the cutoff t_l."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Prepare.Input.kinfHat_pos_of_isRejected"]
+exclusion = []
+non_vacuity = []

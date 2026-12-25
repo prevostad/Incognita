@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.LongEndLE"
+module = "Incognita.BatchedBandits.HorizonLearner"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:horizonlearner"
+meaning = "r_k <= x, false if there are fewer than k ends followed by a long batch (r_k = +infinity)."
+conventions = "r_k = +infinity is g.longEnd k = 0."
+source = "[INC-P014, Definition def:horizonlearner]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.longIndex_spec"]
+exclusion = []
+non_vacuity = []

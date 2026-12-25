@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.fullSpeed"
+module = "Incognita.BatchedBandits.Plan"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "ass:plan"
+meaning = "The speed 1 + log t_max(l-2,1), the largest one that Grid.PlanFits allows."
+conventions = "l - 2 is the subtraction of natural numbers."
+source = "[INC-P014, Assumption ass:plan]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.monotone_fullSpeed", "Incognita.BatchedBandits.Grid.one_le_fullSpeed", "Incognita.BatchedBandits.Grid.tendsto_fullSpeed"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Prepare.Input.Follows"
+module = "Incognita.BatchedBandits.Prepare"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "A trajectory follows the rules from rank k0: every arm has a pull at t_k0, and the arms of the batches l + 1, l >= k0, are those of the rules."
+conventions = "A condition on one trajectory; for a learner it is meant almost surely."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.ae_follows_prepare"]
+known_cases = []
+exclusion = []
+non_vacuity = []

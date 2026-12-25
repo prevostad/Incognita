@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Prepare.Input.request"
+module = "Incognita.BatchedBandits.Prepare"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "The request of an arm c for the end t_(l+1): V_(l+1) if c is open; min(V_(l+1), ceil((1 + psi_l^(-1/3)) psi_(l+1) / q_l(c))) if c is rejected, and at least V-_(l+1) if t_l is hurried."
+conventions = "A quotient by +infinity is 0. The value at the played arm is not used."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Prepare.Input.request_le_net", "Incognita.BatchedBandits.Prepare.Input.request_of_kinfHat_eq_top"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.keptRank"
+module = "Incognita.BatchedBandits.SubGrid"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:subgrid"
+meaning = "The rank in g of the k-th kept end: 1 for k = 1, then Grid.keptStep."
+conventions = "The rank 0 is added for k = 0."
+source = "[INC-P014, Definition def:subgrid]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.keptRank_strictMono"]
+exclusion = []
+non_vacuity = []

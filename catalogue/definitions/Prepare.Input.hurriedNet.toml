@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Prepare.Input.hurriedNet"
+module = "Incognita.BatchedBandits.Prepare"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "The small net V-_l: 1 for l = 1, min(V_l, ceil(gamma_l log t_(l+1))) for l >= 2."
+conventions = "The value at l = 0 is 1 and is not used."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Prepare.Input.hurriedNet_le_net"]
+exclusion = []
+non_vacuity = []

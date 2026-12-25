@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.horizonTerm"
+module = "Incognita.BatchedBandits.HorizonLearner"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:horizonlearner"
+meaning = "The number psi0_k: log r_(k+2) if r_(k+2) <= T_k, Z log r_(k+1) if r_(k+1) <= T_k < r_(k+2), Z^2 log r_k otherwise."
+conventions = "Meant for k >= 1 and r_k finite."
+source = "[INC-P014, Definition def:horizonlearner]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.horizonTerm_nonneg", "Incognita.BatchedBandits.Grid.horizonTerm_le_horizonPlan"]
+exclusion = []
+non_vacuity = []

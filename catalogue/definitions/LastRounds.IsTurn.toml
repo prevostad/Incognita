@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LastRounds.IsTurn"
+module = "Incognita.BatchedBandits.LastRounds"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "It is the turn of the arm c when r rounds remain: the arms are pulled one after the other at the end of the batch, c being pulled m c times."
+conventions = "r counts the current round: r = 1 at the last round of the batch."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.LastRounds.IsTurn.unique", "Incognita.BatchedBandits.LastRounds.exists_isTurn_iff", "Incognita.BatchedBandits.LastRounds.card_isTurn", "Incognita.BatchedBandits.LastRounds.IsTurn.lt_of_isBefore"]
+exclusion = []
+non_vacuity = []
