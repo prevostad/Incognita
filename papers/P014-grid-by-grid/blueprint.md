@@ -19,7 +19,9 @@ the price of information: Theorems `thm:main`, `thm:conv`, `thm:price` and `thm:
 batches and the price of a horizon: Theorems `thm:allgrids`, `thm:groups`, `thm:units` and `thm:horizon`, Corollary
 `cor:logbatch`, Lemmas `lem:bench`, `lem:subgrid` and `lem:sees`. The seventh one freezes the explicit bound for
 `TwoAhead` and its lemmas: Theorem `thm:explicit`, Corollary `cor:uniform`, Lemmas `lem:service`, `lem:leader`,
-`lem:decomp`, `lem:targets`, `lem:tail`, `lem:kdev`, `lem:asym`, `lem:informed` and `lem:thinned`. What the next one adds is in "Plan of the next pull requests" below.
+`lem:decomp`, `lem:targets`, `lem:tail`, `lem:kdev`, `lem:asym`, `lem:informed` and `lem:thinned`. The eighth one, the last,
+freezes the lemmas on `Prepare`: Lemmas `lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`, `lem:prep-bad`, `lem:prep-path`
+and `lem:sharing`. Every result of the paper then has its frozen statements.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -75,6 +77,12 @@ batches and the price of a horizon: Theorems `thm:allgrids`, `thm:groups`, `thm:
 | lem:asym | frozen | Incognita.Statements.P014.twoAhead_limsup | proof: Incognita.P014.twoAhead_limsup |
 | lem:informed | frozen | Incognita.Statements.P014.informed_fit | modelling decision 37; proof: Incognita.P014.informed_fit |
 | lem:thinned | frozen | Incognita.Statements.P014.uninformed_fit | modelling decision 41; proof: Incognita.P014.uninformed_fit |
+| lem:prep-service | frozen | Incognita.Statements.P014.prepare_requests_met | modelling decision 42; proof: Incognita.P014.prepare_requests_met |
+| lem:prep-leader | frozen | Incognita.Statements.P014.prepare_leader_rare | modelling decision 43; proof: Incognita.P014.prepare_leader_rare |
+| lem:prep-counts | frozen | Incognita.Statements.P014.prepare_min_count | modelling decision 43; proof: Incognita.P014.prepare_min_count |
+| lem:prep-bad | frozen | Incognita.Statements.P014.prepare_wrong_estimates_rare | modelling decision 43; proof: Incognita.P014.prepare_wrong_estimates_rare |
+| lem:prep-path | frozen | Incognita.Statements.P014.prepare_count_le | modelling decision 44; proof: Incognita.P014.prepare_count_le |
+| lem:sharing | frozen | Incognita.Statements.P014.prepare_sharing | modelling decision 45; proof: Incognita.P014.prepare_sharing |
 
 ### Checks of the definitions
 
@@ -123,9 +131,8 @@ batches and the price of a horizon: Theorems `thm:allgrids`, `thm:groups`, `thm:
 `worstFactor`, `priceFactor`, `benchmark`, `sharingValue`, `sharingSet`, `Grid.IsWindow`, `Grid.windowLevel`,
 `Grid.subGrid`, `Grid.skipWidth`, `Grid.IsCritical`, `Grid.keptRank`, `groupedGridClass`, `groupPriceFactor`,
 `SeesUpToPower`, `prepareHorizon`, `twoAhead`, `TwoAhead.IsInput`, `TwoAhead.LevelFits`, `minGap`, the
-statistics and the constants of `TwoAhead`, the levels and the nets of the learners, the thinned grid, and P012's
-`tiltedMeasure` and `logLikelihoodRatio`). It is
-empty in the others: the statements pull requests that use them add the witnesses.
+statistics and the constants of `TwoAhead`, the levels and the nets of the learners, the thinned grid, the rules of
+`Prepare` and its last rounds, and P012's `tiltedMeasure` and `logLikelihoodRatio`).
 
 The witnesses are in `Incognita/P014/Witnesses.lean`, one lemma `Incognita.P014.<name>_satisfiable` per
 frozen statement. The learner is HY with its default parameters. For `dichotomy_upper` the plan is
@@ -143,7 +150,10 @@ that the hypothesis of (iii) holds too. The statements on `TwoAhead` share one w
 (`Incognita.P014.explicit_bound_satisfiable`): the doubly exponential grid with the level of $\mathsf{TA}_3$ and the
 nets $\lceil h_\ell^2\rceil$, $X=2$ and the rank $i_0$ of `Incognita.P014.exists_levelFits_doublyExp`. For `cor:uniform` and
 `lem:thinned` the first end is 512 (`Incognita.P014.dexpWide`), so that every batch from the second one on is long enough;
-the factors of `lem:thinned` are $y_k=2$, every end is kept, and the hypothesis of (ii) holds.
+the factors of `lem:thinned` are $y_k=2$, every end is kept, and the hypothesis of (ii) holds. The lemmas on the learners
+that follow `Prepare` share one witness (`Incognita.P014.prepare_leader_rare_satisfiable`): `Prepare` itself, on the doubly
+exponential grid with the plan $\psi_\ell=\log t_{\ell+1}$, for which every end is hurried. For `lem:sharing` the plan is
+$\psi_\ell=\log t_{\ell+2}$, for which no end is hurried.
 
 ### Proofs
 
@@ -347,6 +357,18 @@ $\varrho_{\nu,a}(\Pi,1)\ge X^{2-r}$; for $r=1$ and $k\le1$, a finite factor is n
 41. **The bounds on the factors** in `lem:thinned`, $1\le y_k\le\bar y$, are about the numbers $y_k(s_1,\dots,s_k)$ on the thinned
     grid itself, not about the functions: for the factors of $\mathsf{TA}_0$ they are false for some other sequences. The
     upper limits of (i) are in `EReal`.
+42. **One run for `lem:prep-service`.** Its claims (i)-(iv) are deterministic, so they are stated for every run `ω` with
+    `Prepare.Input.Follows`, without a learner or an instance. A learner that follows `Prepare` from rank $k_0$ has such runs
+    almost surely. In all the lemmas on `Prepare` the input of the rules is a variable `P` with the equation
+    `P = Prepare.gridInput g ψ γ k₀`, to shorten the statements.
+43. **The constants $C$ and $c_0$** of `lem:prep-leader`, `lem:prep-counts` and `lem:prep-bad` depend on $\nu$, $K$, $g$, $k_0$, $\psi$ and
+    $\gamma$ in the paper: they are chosen before the order of the arms, the learner and $\ell$. In `lem:prep-bad` the arm $a$ is
+    fixed before them, as in the paper. The learner is any `alg` batched on `g` whose runs follow the rules almost surely under $\nu$.
+    "Outside an event of probability at most $p$" is a bound on the probability of the complement of the claim.
+44. **The variables $W_\ell$** of `lem:prep-path` are functions on the runs, integrable (otherwise the integral would be 0 in Lean),
+    and may depend on the learner. $o(\psi_\ell)$ is `=o[atTop]`.
+45. **`lem:sharing`** is about `Prepare` itself ($k_0=1$), so its claim is almost sure under `trajMeasure`. $F(n,m)$ is `sharingValue`
+    with one constraint, as $v(\nu)$ in `cor:logbatch`: an infimum, over a set that contains $\kappa=m$.
 
 ## Back-translations
 
@@ -527,6 +549,38 @@ $n_{\ell,c}(u)$ are computed on the rounds before $t_\ell$.
   sub-optimal arm the levels and the nets of the uninformed learner satisfy `LevelFits` on $(s_k)$, for some $X\ge1$ and
   $i_0\ge1$. This is `lem:thinned`.
 
+In the next ones, $(\psi,\gamma)$ is a plan, $V_\ell$, $V^-_\ell$ are the nets, and $d_\ell$ (played arm), $d^\circ_\ell$ (reference),
+$\hat q_\ell(c)$, the rejection and the request $\zeta_\ell(c)$ are those of the rules below for `prepare`, computed on the rounds before
+$t_\ell$. A run follows the rules from rank $k_0$ if every arm is pulled before $t_{k_0}$ and every action of the batches $\ell+1$,
+$\ell\ge k_0$, is the one of the rules, with $k_0$ in the place of 1 in the rule of the played arm. "The setting" is: $k_0\ge1$, the
+plan fits `g` from rank $k_0$ (`PlanFits`), $\nu$ is in the class and has a sub-optimal arm; the learners are the algorithms
+batched on `g` whose runs follow the rules from rank $k_0$ almost surely under $\nu$, for some numbering of the arms.
+
+- `prepare_requests_met`: for every grid, plan and $k_0\ge1$, `prepare e g ψ γ` is batched on `g`. For every run that follows the
+  rules from rank $k_0$ and every $\ell\ge k_0$, before $t_{\ell+1}$: $d_\ell$ and every arm that is not rejected at $t_\ell$ have at least
+  $V_{\ell+1}$ pulls; every rejected arm $c$ has at least $\min(V_{\ell+1},(1+\psi_\ell^{-1/3})\psi_{\ell+1}/\hat q_\ell(c))$, the quotient being 0
+  if $\hat q_\ell(c)$ is infinite; if $\psi_\ell<\log t_{\ell+2}$, every arm has at least $V^-_{\ell+1}$; every arm $c\ne d_\ell$ has exactly
+  $\max(N_c(t_\ell),\zeta_\ell(c))$; and $d^\circ_{\ell+1}$ has at least $V_{\ell+1}$. This is `lem:prep-service`; $d^\circ_\ell$ is never
+  rejected, so it is among the arms of the first claim.
+- `prepare_leader_rare`: in the setting, there is $C>0$ such that, for all these learners and every $\ell\ge k_0$, the
+  probability that $d_\ell$ has a positive gap is at most $Ct_{\ell+1}^{-(1+\Delta/3)}$, and the probability that $d^\circ_\ell$ has one is
+  at most $Ct_\ell^{-(1+\Delta/3)}$, $\Delta$ being the smallest positive gap. This is `lem:prep-leader`.
+- `prepare_min_count`: in the setting, there are $C,c_0>0$ such that, for all these learners and every $\ell>k_0$, the
+  probability that some arm $c$ and some $j\ge\ell$ have $N_c(t_j)<\psi_j/\log(2/(1-m^\star))$ is at most $Ce^{-c_0\psi_{\ell-1}}$. This
+  is `lem:prep-counts`.
+- `prepare_wrong_estimates_rare`: in the setting, with `0 < gap ν a`, there are $C,c_0>0$ such that, for all these learners and
+  every $\ell\ge k_0$, the probability that for some $j\ge\ell$ the number $\hat q_j(a)$ is infinite or at distance more than
+  $\psi_j^{-1/3}\mathcal K_a/4$ from $\mathcal K_a$ is at most $Ce^{-c_0(\log t_\ell)^{1/4}}$. This is `lem:prep-bad`.
+- `prepare_count_le`: in the setting, with `0 < gap ν a`, for each of these learners there are integrable functions
+  $W_\ell\ge0$ on the runs with $E_\nu[W_\ell]=o(\psi_\ell)$ such that, almost surely, for every $\ell\ge k_0$, $N_a(t_\ell)$ is at most $W_\ell$
+  plus the maximum of $\psi_\ell/\mathcal K_a$ and of the numbers $2\gamma_j\log t_{j+1}$, $k_0<j\le\ell$, $\psi_{j-1}<\log t_{j+1}$. This is
+  `lem:prep-path`.
+- `prepare_sharing`: let $\psi_\ell\ge\log t_{\ell+2}$ for every $\ell\ge1$, and let $\nu$ be in the class with a sub-optimal arm. For
+  almost every run of `prepare e g ψ γ`, all $k\ge1$ and $t_k\le t<t_{k+1}$: let $\eta$ be the largest distance, over the arms,
+  between the empirical mean at $t_k$ and the mean. If $d_k$ has gap 0 and $\eta<\Delta/2$, then $\sum\Delta_cN_c(t)$ is at most
+  $2\eta\sum N_c(t_{k+1})$ plus the infimum of $\sum\Delta_c\kappa_c$ over the $\kappa$ with $\kappa_c\ge N_c(t_k)$ and
+  $\sum\max(N_c(t_{k+1})-\kappa_c,0)\le t_{k+1}-t$, all the sums being over the sub-optimal arms. This is `lem:sharing`.
+
 The definitions, read back from Lean alone:
 
 - `TwoAhead.next e g lev U n h`: if `n < t_1`, the arm of index `n mod K`. Otherwise let `ℓ` be the
@@ -587,10 +641,8 @@ The definitions, read back from Lean alone:
 
 ## Plan of the next pull requests
 
-All the definitions are in the library. One statements pull request is left: the lemmas on `Prepare`
-(`lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`, `lem:prep-bad`, `lem:prep-path`) and
-`lem:sharing`. Some of the lemmas on `TwoAhead` are already proved in the library, in other shapes than the
-frozen ones (see "Proofs").
+All the definitions are in the library and every result of the paper is frozen: only proofs are left. Some of the
+lemmas on `TwoAhead` are already proved in the library, in other shapes than the frozen ones (see "Proofs").
 
 The next proofs:
 
@@ -600,7 +652,9 @@ The next proofs:
 2. `lem:informed`(ii), from `exists_levelFits_informedNet` with the level of `TA₂^X`, and
    `lem:thinned`; with `lem:asym` and the memberships of `learners_infoModel`, they give the upper
    bounds `price_attained`, `price_regret_attained`, `adapt_upper` and `three_ends_sufficient`;
-3. the lemmas on `Prepare` and `lem:sharing`, once their statements are frozen.
+3. the lemmas on `Prepare` and `lem:sharing`. For `lem:prep-service`, the library has `isBatched_prepare` (the
+   first claim), `Prepare.Input.sum_missing_le` (the requests fit in the batch) and `LastRounds.card_isTurn` (each
+   arm is pulled as many times as asked).
 
 **Route of the proof of `thm:explicit`** (`Incognita/P014/TwoAheadExplicit.lean`). The layer cake and the functions
 $P_i(y)$ of `lem:tail` are not used. By `wrong_estimate_cases`, if the estimate at $t_e$ is wrong, then the
@@ -617,13 +671,6 @@ $h^2e^{-\underline\Delta h/12}\le288/\underline\Delta^2$ in `measureReal_subopt_
 $\sum_e t_{e+1}^{-(1+\underline\Delta/6)}\le6/\underline\Delta$ (`Grid.sum_mul_rpow_le`), give the paper's
 $1728X^2C_1/\underline\Delta^3$. The rest is `pullCount_le_add_sum_add` with `target_le` and `target_le_net`.
 
-Shapes already chosen for them: `liminf u ≥ L` is `∀ c < L, ∀ᶠ ℓ in atTop, c < u ℓ` and `limsup u ≤ L`
-is `∀ c > L, ∀ᶠ ℓ in atTop, u ℓ < c`, as in P000, P011 and P012; the `limsup` that enter a supremum
-over grids are taken in `EReal` or `ℝ≥0∞`; a learner that follows `Prepare` from a
-rank $k_0$ is one with `∀ᵐ ω, (Prepare.gridInput g ψ γ k₀).Follows e ω` under each bandit; the constants $C$
-and $c_0$ of these lemmas are chosen before the learner; the claims on the run and the event $\tilde{\mathcal E}_\ell$ are
-written as those of `TwoAhead` (decisions 38 and 39).
-
 ## Open problems
 
-None so far: no node defined or frozen in the seven first pull requests was found ambiguous or false.
+None: no node of the paper was found ambiguous or false when it was defined or frozen.

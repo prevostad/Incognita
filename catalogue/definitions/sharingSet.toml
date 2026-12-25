@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:bench]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.mem_sharingSet_singleton"]
 exclusion = []
-non_vacuity = ["Incognita.P014.benchmark_properties_satisfiable"]
+non_vacuity = ["Incognita.P014.benchmark_properties_satisfiable", "Incognita.P014.prepare_sharing_satisfiable"]

@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:plan]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.Grid.not_isHurried_two", "Incognita.BatchedBandits.Grid.isHurried_one"]
 exclusion = []
-non_vacuity = ["Incognita.P014.dichotomy_upper_satisfiable", "Incognita.P014.dichotomy_upper_prepare_satisfiable"]
+non_vacuity = ["Incognita.P014.dichotomy_upper_satisfiable", "Incognita.P014.dichotomy_upper_prepare_satisfiable", "Incognita.P014.prepare_requests_met_satisfiable", "Incognita.P014.prepare_count_le_satisfiable", "Incognita.P014.prepare_sharing_satisfiable"]

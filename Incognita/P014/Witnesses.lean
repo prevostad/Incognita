@@ -8,6 +8,7 @@ module
 public import Incognita.BatchedBandits.Benchmark
 public import Incognita.BatchedBandits.GridClasses
 public import Incognita.BatchedBandits.Plan
+public import Incognita.BatchedBandits.Prepare
 public import Incognita.BatchedBandits.TiltedMeasure
 public import Incognita.P000.BoundaryTilts
 public import Incognita.P011.Witnesses
@@ -31,7 +32,8 @@ consistent on all of them (`hyFamily_price`). For Corollary `cor:logbatch` the g
 its equations (`exists_logBatchGrid`), and for Theorem `thm:groups` it has a batch of one round
 before each long batch (`shortBatchGrid`). For the lemmas on `TwoAhead` the levels are those of
 `TA₃` on the doubly exponential grid (`explicit_bound_satisfiable`), with `t_1 = 512` where every
-batch must be long (`dexpWide`).
+batch must be long (`dexpWide`). For the lemmas on `Prepare` the learner is `Prepare` itself on the
+doubly exponential grid (`prepare_leader_rare_satisfiable`).
 -/
 
 @[expose] public section
@@ -1046,5 +1048,53 @@ lemma uninformed_fit_satisfiable :
   rw [hs, hs, log_dexpWide_succ (show 1 ≤ k + 1 by omega), log_dexpWide_succ hk,
     lt_div_iff₀ (by positivity)]
   nlinarith
+
+/-! ### The learners that follow Prepare -/
+
+/-- `Incognita.Statements.P014.prepare_requests_met`: the doubly exponential grid with the plan
+`ψ_ℓ = log t_{ℓ+1}` at full speed, for which every end is hurried, and `k₀ = 1`. Some run follows
+the rules: almost every run of `Prepare` for the example instance does. -/
+lemma prepare_requests_met_satisfiable :
+    ∃ (e : Fin (Fintype.card Bool) ≃ Bool) (g : Grid (Fintype.card Bool)) (ψ γ : ℕ → ℝ) (k₀ : ℕ)
+      (P : Prepare.Input) (ω : ℕ → Round Unit Bool ℝ), 2 ≤ Fintype.card Bool ∧ IsPlan ψ γ ∧
+      1 ≤ k₀ ∧ P = Prepare.gridInput g ψ γ k₀ ∧ P.Follows e ω ∧ ∀ ℓ, g.IsHurried ψ ℓ := by
+  obtain ⟨ω, hω⟩ := (ae_follows_prepare (Fintype.equivFin Bool).symm dexpTwo
+    (fun ℓ ↦ Real.log (dexpTwo.t (ℓ + 1))) dexpTwo.fullSpeed exampleBandit).exists
+  exact ⟨_, dexpTwo, _, _, 1, _, ω, two_le_card_bool, dexpTwo_plan.1, le_rfl, rfl, hω,
+    dexpTwo.isHurried_one⟩
+
+/-- `Incognita.Statements.P014.prepare_leader_rare`: the grid and the plan of
+`prepare_requests_met_satisfiable`, which fits the grid from rank `k₀ = 1`, the example instance and
+its sub-optimal arm `false`. The learner of the conclusion exists too: it is `Prepare`. -/
+lemma prepare_leader_rare_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (ψ γ : ℕ → ℝ) (k₀ : ℕ) (P : Prepare.Input) (ν : Kernel Bool ℝ)
+      (_ : IsMarkovKernel ν) (a : Bool) (e : Fin (Fintype.card Bool) ≃ Bool)
+      (alg : Algorithm Unit Bool ℝ), 2 ≤ Fintype.card Bool ∧ IsPlan ψ γ ∧ 1 ≤ k₀ ∧
+      g.PlanFits ψ γ k₀ ∧ P = Prepare.gridInput g ψ γ k₀ ∧ ν ∈ unitBandits Bool ∧ 0 < gap ν a ∧
+      IsBatched alg g ∧ ∀ᵐ ω ∂(trajMeasure alg (Environment.bandit ν)), P.Follows e ω :=
+  ⟨dexpTwo, _, _, 1, _, exampleBandit, inferInstance, false, (Fintype.equivFin Bool).symm, _,
+    two_le_card_bool, dexpTwo_plan.1, le_rfl, dexpTwo_plan.2, rfl, example_instance.1,
+    example_instance.2.2, isBatched_prepare _ _ _ _, ae_follows_prepare _ _ _ _ _⟩
+
+/-- `Incognita.Statements.P014.prepare_min_count`: `prepare_leader_rare_satisfiable`. -/
+alias prepare_min_count_satisfiable := prepare_leader_rare_satisfiable
+
+/-- `Incognita.Statements.P014.prepare_wrong_estimates_rare`: `prepare_leader_rare_satisfiable`; the
+numbers `ms` and `Ka` are given by their equations. -/
+alias prepare_wrong_estimates_rare_satisfiable := prepare_leader_rare_satisfiable
+
+/-- `Incognita.Statements.P014.prepare_count_le`: `prepare_leader_rare_satisfiable`. -/
+alias prepare_count_le_satisfiable := prepare_leader_rare_satisfiable
+
+/-- `Incognita.Statements.P014.prepare_sharing`: the doubly exponential grid with the plan
+`ψ_ℓ = log t_{ℓ+2}` at full speed, for which no end is hurried, and the example instance. -/
+lemma prepare_sharing_satisfiable :
+    ∃ (_ : Fin (Fintype.card Bool) ≃ Bool) (g : Grid (Fintype.card Bool)) (ψ γ : ℕ → ℝ)
+      (P : Prepare.Input) (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν), 2 ≤ Fintype.card Bool ∧
+      IsPlan ψ γ ∧ (∀ ℓ, 1 ≤ ℓ → ¬ g.IsHurried ψ ℓ) ∧ P = Prepare.gridInput g ψ γ 1 ∧
+      ν ∈ unitBandits Bool ∧ ∃ a : Bool, 0 < gap ν a :=
+  ⟨(Fintype.equivFin Bool).symm, dexpTwo, _, _, _, exampleBandit, inferInstance, two_le_card_bool,
+    dexpTwo.isPlan_two, fun ℓ _ ↦ dexpTwo.not_isHurried_two ℓ, rfl, example_instance.1, false,
+    example_instance.2.2⟩
 
 end Incognita.P014
