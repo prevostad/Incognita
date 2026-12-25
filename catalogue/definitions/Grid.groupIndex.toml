@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.groupIndex"
+module = "Incognita.BatchedBandits.GridClasses"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:groups"
+meaning = "The index k(l): the smallest k >= 1 with r_k >= t_l."
+conventions = "An infimum in N, 0 if there is no such k; groupIndex_spec when there are infinitely many r_k."
+source = "[INC-P014, Definition def:groups]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.groupIndex_spec", "Incognita.BatchedBandits.eventually_longEnd_groupIndex_add_two"]
+exclusion = []
+non_vacuity = []

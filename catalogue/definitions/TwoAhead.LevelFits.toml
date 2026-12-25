@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.TwoAhead.LevelFits"
+module = "Incognita.BatchedBandits.TwoAheadBound"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "ass:level"
+meaning = "The conditions (C1)-(C4): the level fits the grid from rank i0."
+conventions = "X >= 1, i0 >= 1 and TwoAhead.IsInput are separate hypotheses; the smallest gap is an argument."
+source = "[INC-P014, Assumption ass:level]"
+
+[checks]
+witness = ["Incognita.P014.exists_levelFits_doublyExp"]
+known_cases = ["Incognita.BatchedBandits.TwoAhead.LevelFits.mono"]
+exclusion = ["Incognita.BatchedBandits.TwoAhead.not_levelFits_const"]
+non_vacuity = []

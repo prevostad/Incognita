@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.TwoAhead.instanceRemainder"
+module = "Incognita.BatchedBandits.TwoAheadBound"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:const"
+meaning = "The remainder R(nu, a, X) of an instance and a sub-optimal arm."
+conventions = "It does not depend on the grid."
+source = "[INC-P014, Definition def:const]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

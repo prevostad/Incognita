@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.sharingSet"
+module = "Incognita.BatchedBandits.Benchmark"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:bench"
+meaning = "The counts kappa >= lo on S such that, for every i, D_i rounds bring the arms of S from kappa to the counts m_i."
+conventions = "The values of kappa outside S are free."
+source = "[INC-P014, Definition def:bench]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.mem_sharingSet_singleton"]
+exclusion = []
+non_vacuity = []

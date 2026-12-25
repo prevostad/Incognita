@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.SeesUpToPower"
+module = "Incognita.BatchedBandits.GridClasses"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "thm:horizon"
+meaning = "A learner for imposed grids sees up to the power Y: each member is batched on its grid, and at the paper's round t the policies on two grids with the same ends in [1, t^Y] are equal."
+conventions = "The paper's round t is n + 1. The paper takes Y >= 1."
+source = "[INC-P014, Theorem thm:horizon]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.InfoModel.seesUpToPower_one"]
+known_cases = ["Incognita.BatchedBandits.SeesUpToPower.mono"]
+exclusion = []
+non_vacuity = []

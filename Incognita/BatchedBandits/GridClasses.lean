@@ -34,6 +34,7 @@ the information models, and the worst-case factor of a learner for imposed grids
 * `gridClass_mono`, `groupedGridClass_mono`; `doublyExp_mem_gridClass` (witness) and
   `sequential_notMem_gridClass` (exclusion).
 * `gridClass_subset_groupedGridClass`: "the class `𝒢°_X` contains `𝒢_X`".
+* `eventually_longEnd_groupIndex_add_two`: "there `r_{k(ℓ)+2} = t_{ℓ+2}` for large `ℓ`".
 * `InfoModel.seesUpToPower_one`: a learner of `𝓜_0` sees up to the power `1`.
 -/
 
@@ -105,6 +106,26 @@ lemma longRank_succ (hg : {ℓ | g.IsLongEnd ℓ}.Infinite) {k : ℕ} (hk : 1 �
     (Nat.nth_strictMono hg (Nat.lt_succ_self k))
   exact Nat.lt_succ_of_le ((Nat.nth_strictMono hg).monotone (Nat.le_of_lt_succ hj))
 
+/-- If all the ends of rank at least `L` are followed by a long batch, `t_ℓ` is the end `r_{k(ℓ)}`
+for `ℓ ≥ L`, and the following ends of the grid are the following `r_k`. -/
+lemma longRank_groupIndex_add {L : ℕ} (hL : ∀ ℓ, L ≤ ℓ → g.IsLongEnd ℓ) {ℓ : ℕ} (hℓ : L ≤ ℓ)
+    (i : ℕ) : g.longRank (g.groupIndex ℓ + i) = ℓ + i := by
+  classical
+  have hg : {ℓ | g.IsLongEnd ℓ}.Infinite :=
+    Nat.frequently_atTop_iff_infinite.mp (eventually_atTop.mpr ⟨L, hL⟩).frequently
+  obtain ⟨h1, h2⟩ := g.groupIndex_spec hg ℓ
+  induction i with
+  | zero =>
+    refine le_antisymm ?_ (g.strictMono.le_iff_le.mp h2)
+    have h3 : g.longRank (Nat.count g.IsLongEnd ℓ + 1) = ℓ := Nat.nth_count (hL ℓ hℓ)
+    have h4 : g.groupIndex ℓ ≤ Nat.count g.IsLongEnd ℓ + 1 :=
+      Nat.sInf_le ⟨by omega, by rw [longEnd, h3]⟩
+    calc g.longRank (g.groupIndex ℓ + 0) ≤ g.longRank (Nat.count g.IsLongEnd ℓ + 1) :=
+          (Nat.nth_strictMono hg).monotone (by omega)
+      _ = ℓ := h3
+  | succ i ih =>
+    rw [← add_assoc, g.longRank_succ hg (by omega) (ih ▸ hL _ (by omega)), ih, add_assoc]
+
 end Grid
 
 /-- The class **`𝒢°_X`** of the grids with groups of short batches [INC-P014, Definition
@@ -133,6 +154,21 @@ lemma Grid.tendsto_length_succ_div_log {K : ℕ} (g : Grid K)
   have h3 := g.t_le_t (Nat.le_succ ℓ)
   exact div_le_div_of_nonneg_left (by simpa using h3) h1 h2
 
+/-- On a grid of `𝒢_X`, every end of large rank is an `r_k`. -/
+lemma eventually_isLongEnd_of_mem_gridClass {K : ℕ} {X : ℝ} {g : Grid K} (hg : g ∈ gridClass K X) :
+    ∀ᶠ ℓ in atTop, g.IsLongEnd ℓ := by
+  filter_upwards [(g.tendsto_length_succ_div_log hg.2).eventually_gt_atTop 1,
+    eventually_ge_atTop 1] with ℓ hℓ hℓ1
+  exact ⟨hℓ1, (one_lt_div (g.logEnd_pos hℓ1)).mp hℓ⟩
+
+/-- **Known case** ("there `r_{k(ℓ)+2} = t_{ℓ+2}` for large `ℓ`", [INC-P014, after Definition
+`def:groups`]): on the grids of `𝒢_X` the factors `ϱ` and `ϱ°` have the same benchmark. -/
+lemma eventually_longEnd_groupIndex_add_two {K : ℕ} {X : ℝ} {g : Grid K} (hg : g ∈ gridClass K X) :
+    ∀ᶠ ℓ in atTop, g.longEnd (g.groupIndex ℓ + 2) = g.t (ℓ + 2) := by
+  obtain ⟨L, hL⟩ := eventually_atTop.mp (eventually_isLongEnd_of_mem_gridClass hg)
+  filter_upwards [eventually_ge_atTop L] with ℓ hℓ
+  rw [Grid.longEnd, g.longRank_groupIndex_add hL hℓ]
+
 /-- **Known case** ("the class `𝒢°_X` contains `𝒢_X`", [INC-P014, after Definition `def:groups`]):
 when all the batches are longer than logarithmic, every end of large rank is an `r_k`, and
 `r_{k+1} = r_k⁺` for `k` large. -/
@@ -140,9 +176,7 @@ lemma gridClass_subset_groupedGridClass (K : ℕ) (X : ℝ) :
     gridClass K X ⊆ groupedGridClass K X := by
   intro g hg
   have h1 := g.tendsto_length_succ_div_log hg.2
-  have hlong : ∀ᶠ ℓ in atTop, g.IsLongEnd ℓ := by
-    filter_upwards [h1.eventually_gt_atTop 1, eventually_ge_atTop 1] with ℓ hℓ hℓ1
-    exact ⟨hℓ1, (one_lt_div (g.logEnd_pos hℓ1)).mp hℓ⟩
+  have hlong := eventually_isLongEnd_of_mem_gridClass hg
   have hinf : {ℓ | g.IsLongEnd ℓ}.Infinite := Nat.frequently_atTop_iff_infinite.mp hlong.frequently
   have hr := g.tendsto_longRank hinf
   refine ⟨hg.1, hinf, h1.comp hr, ?_⟩

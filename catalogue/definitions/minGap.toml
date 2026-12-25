@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.minGap"
+module = "Incognita.BatchedBandits.TwoAheadBound"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:instance"
+meaning = "The smallest positive gap of an instance."
+conventions = "0 if there is no sub-optimal arm."
+source = "[INC-P014, Definition def:instance]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.exists_gap_eq_minGap", "Incognita.BatchedBandits.minGap_le"]
+exclusion = []
+non_vacuity = []

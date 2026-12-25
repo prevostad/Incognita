@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.priceFactor"
+module = "Incognita.BatchedBandits.GridClasses"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:price"
+meaning = "The worst-case factor of a learner for imposed grids over G_X: sup over g of limsup_l K_a E[N_a(t_l)] / log t_(l+2)."
+conventions = "Valued in ENNReal; K_a = dInf unitLaws (nu a) m*. The paper asks that the learner be consistent at the batch ends of the grids of G_X: a hypothesis of the statements."
+source = "[INC-P014, Definition def:price]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.priceFactor_mono"]
+exclusion = []
+non_vacuity = []

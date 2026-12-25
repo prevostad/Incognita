@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.gridClass"
+module = "Incognita.BatchedBandits.GridClasses"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:price"
+meaning = "The class G_X of the grids with limsup x_l <= X and B_l / log t_l -> infinity."
+conventions = "The limsup is taken in EReal. The paper takes X >= 1."
+source = "[INC-P014, Definition def:price]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.doublyExp_mem_gridClass"]
+known_cases = ["Incognita.BatchedBandits.gridClass_mono"]
+exclusion = ["Incognita.BatchedBandits.sequential_notMem_gridClass"]
+non_vacuity = []

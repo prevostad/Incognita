@@ -6,12 +6,15 @@ The paper has 38 results to freeze (theorems, corollaries and lemmas, cited resu
 lemmas of its appendices included. They are frozen over several statements pull requests (AGENTS.md
 §6.1, at most about 800 lines of Lean each). The first one (this table's first version) adds the
 learners: the algorithm `TwoAhead` (Definition `def:algo`), the informed learners (Definition
-`def:informed`) and the uninformed learners (Definition `def:thinned`), with their checks. It freezes
-no statement. What the next ones add is in "Plan of the next pull requests" below.
+`def:informed`) and the uninformed learners (Definition `def:thinned`), with their checks. The second
+one adds the classes of grids and the worst-case factors (Definitions `def:price` and `def:groups`),
+Assumption `ass:level`, the constants (Definition `def:const`) and the benchmark for any batch lengths
+(Definition `def:bench`). Neither freezes a statement. What the next ones add is in "Plan of the next
+pull requests" below.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
-| def:instance | definition | Incognita.BatchedBandits.unitLaws, Incognita.BatchedBandits.unitBandits, Bandits.gap | reused from P006 and LML; $\mathcal P$ = `unitBandits α`, $\Delta_b$ = `gap ν b` |
+| def:instance | definition | Incognita.BatchedBandits.unitLaws, Incognita.BatchedBandits.unitBandits, Bandits.gap, Incognita.BatchedBandits.minGap | reused from P006 and LML, except `minGap`, new (`Incognita/BatchedBandits/TwoAheadBound.lean`); $\mathcal P$ = `unitBandits α`, $\Delta_b$ = `gap ν b`, $\underline\Delta$ = `minGap ν` |
 | def:kinf | definition | LMLExplore.Bandits.dInf | reused (LMLExplore), as in P006; $\mathcal K_{\inf}(Q,\mu)$ = `dInf unitLaws Q μ`, in `ℝ≥0∞` |
 | def:learner | definition | Learning.Algorithm, Learning.trajMeasure, Learning.pullCount | reused (LML), as in P006 |
 | def:grid | definition | Incognita.BatchedBandits.Grid, Incognita.BatchedBandits.Grid.ratio, Incognita.BatchedBandits.Grid.logEnd, Incognita.BatchedBandits.Grid.batchOf | reused from P006 |
@@ -20,6 +23,12 @@ no statement. What the next ones add is in "Plan of the next pull requests" belo
 | def:algo | definition | Incognita.BatchedBandits.twoAhead, Incognita.BatchedBandits.TwoAhead.next, Incognita.BatchedBandits.TwoAhead.IsInput, Incognita.BatchedBandits.TwoAhead.leader, Incognita.BatchedBandits.TwoAhead.kinfHat, Incognita.BatchedBandits.TwoAhead.IsRejected, Incognita.BatchedBandits.TwoAhead.target, Incognita.BatchedBandits.TwoAhead.IsBelowTarget, Incognita.BatchedBandits.TwoAhead.margin, Incognita.BatchedBandits.bestSampled, Incognita.BatchedBandits.empKinf | new (`Incognita/BatchedBandits/EmpiricalArms.lean`, `TwoAhead.lean`); modelling decisions 1 to 6 |
 | def:informed | definition | Incognita.BatchedBandits.ta3, Incognita.BatchedBandits.ta2, Incognita.BatchedBandits.Grid.levelThree, Incognita.BatchedBandits.Grid.levelTwo, Incognita.BatchedBandits.Grid.informedNet | new (`Incognita/BatchedBandits/TwoAheadLearners.lean`); modelling decision 7 |
 | def:thinned | definition | Incognita.BatchedBandits.taThinned, Incognita.BatchedBandits.ta0, Incognita.BatchedBandits.ta0Adaptive, Incognita.BatchedBandits.lastRatio, Incognita.BatchedBandits.levelOn, Incognita.BatchedBandits.Grid.factorThin, Incognita.BatchedBandits.Grid.factorSeq, Incognita.BatchedBandits.Grid.factorPrefix, Incognita.BatchedBandits.Grid.factorStep, Incognita.BatchedBandits.Grid.factorLevel, Incognita.BatchedBandits.Grid.factorNet, Incognita.BatchedBandits.Grid.endFrom | new (`Incognita/BatchedBandits/TwoAheadLearners.lean`); modelling decisions 8 to 10 |
+| def:price | definition | Incognita.BatchedBandits.gridClass, Incognita.BatchedBandits.worstFactor, Incognita.BatchedBandits.priceFactor | new (`Incognita/BatchedBandits/GridClasses.lean`); modelling decision 11 |
+| def:groups | definition | Incognita.BatchedBandits.groupedGridClass, Incognita.BatchedBandits.groupPriceFactor, Incognita.BatchedBandits.Grid.IsLongEnd, Incognita.BatchedBandits.Grid.longRank, Incognita.BatchedBandits.Grid.longEnd, Incognita.BatchedBandits.Grid.groupIndex | new (`Incognita/BatchedBandits/GridClasses.lean`); modelling decisions 11 and 12 |
+| thm:horizon | (next pull requests) | Incognita.BatchedBandits.SeesUpToPower | only the notion "sees up to the power $Y$", new (`Incognita/BatchedBandits/GridClasses.lean`); modelling decision 13 |
+| ass:level | assumption | Incognita.BatchedBandits.TwoAhead.LevelFits | new (`Incognita/BatchedBandits/TwoAheadBound.lean`); modelling decision 14 |
+| def:const | definition | Incognita.BatchedBandits.TwoAhead.series, Incognita.BatchedBandits.TwoAhead.kappaBar, Incognita.BatchedBandits.TwoAhead.zetaBar, Incognita.BatchedBandits.TwoAhead.rhoBar, Incognita.BatchedBandits.TwoAhead.leaderConst, Incognita.BatchedBandits.TwoAhead.devConst, Incognita.BatchedBandits.TwoAhead.devRate, Incognita.BatchedBandits.TwoAhead.remainder, Incognita.BatchedBandits.TwoAhead.instanceRemainder | new (`Incognita/BatchedBandits/TwoAheadBound.lean`); modelling decision 14 |
+| def:bench | definition | Incognita.BatchedBandits.benchmark, Incognita.BatchedBandits.Grid.IsWindow, Incognita.BatchedBandits.Grid.windowRanks, Incognita.BatchedBandits.Grid.windowLevel, Incognita.BatchedBandits.sharingValue, Incognita.BatchedBandits.sharingSet | new (`Incognita/BatchedBandits/Benchmark.lean`); modelling decisions 15 and 16 |
 
 ### Checks of the definitions
 
@@ -37,6 +46,18 @@ no statement. What the next ones add is in "Plan of the next pull requests" belo
 | `Grid.endFrom` | `le_endFrom`, `endFrom_eq` (for $t_k<m\le t_{k+1}$ it is $t_{k+1}$), `thinSeq_succ_succ_eq_endFrom` (the search in the recursion of P011's `Grid.thinSeq`) |
 | `Grid.factorSeq`, `Grid.factorThin` | the recursion of Definition `def:thinned`: `factorSeq_one`, `factorSeq_succ`; `factorThin_eq_self` (a grid with long batches is not thinned), `isFiner_factorThin` |
 | `taThinned` | `isBatched_taThinned`: batched on `g`, not only on the thinned grid |
+| `gridClass` | witness `doublyExp_mem_gridClass`; exclusion `sequential_notMem_gridClass`; `gridClass_mono` |
+| `groupedGridClass` | `gridClass_subset_groupedGridClass` (the paper's remark, hence a witness); `groupedGridClass_mono` |
+| `Grid.longEnd`, `Grid.groupIndex` | `Grid.groupIndex_spec` ($k(\ell)\ge1$ and $r_{k(\ell)}\ge t_\ell$); `eventually_longEnd_groupIndex_add_two` (the paper's remark: on $\mathcal G_X$, $r_{k(\ell)+2}=t_{\ell+2}$ for large $\ell$) |
+| `worstFactor`, `priceFactor` | `worstFactor_const`, `worstFactor_mono`, `priceFactor_mono` (non-decreasing in $X$) |
+| `SeesUpToPower` | `InfoModel.seesUpToPower_one` (a learner of $\mathcal M_0$ sees up to the power 1), `SeesUpToPower.mono` |
+| `minGap` | `exists_gap_eq_minGap` (attained), `minGap_le` |
+| `TwoAhead.LevelFits` | witness `Incognita.P014.exists_levelFits_doublyExp`; exclusion `TwoAhead.not_levelFits_const`; `TwoAhead.LevelFits.mono` |
+| `TwoAhead.series` and the constants | `TwoAhead.summable_series`, `TwoAhead.series_zero_one`, `TwoAhead.rates_pos` (the three series of the remainder converge) |
+| `sharingValue` | `sharingValue_singleton` (one arm; the remark after Corollary `cor:logbatch`) |
+| `Grid.IsWindow` | witnesses `Grid.isWindow_const`, `Grid.isWindow_logEnd` |
+| `Grid.windowLevel` | `Grid.exists_windowLevel_eq` (the maximum is attained), `Grid.log_t_add_two_le_windowLevel` (the paper's remark), `Grid.windowLevel_eq_log_t_add_two` (long batches) |
+| `benchmark` | `benchmark_of_forall_eq` (the paper's formula when only one arm is sub-optimal) |
 
 `non_vacuity` is empty in the catalogue entries: no frozen statement uses these definitions yet. The
 statements pull requests that use them add the witnesses.
@@ -98,6 +119,26 @@ statements pull requests that use them add the witnesses.
 10. **Levels before $s_1$.** The paper defines $\mathrm{lev}_t$ for $t\ge s_1$. In Lean, for $t<s_1$, it is
     the level at $s_1$; no statement reads it, since `TwoAhead` uses its levels from the round
     $s_1+1$ on.
+11. **Upper limits and suprema.** $\limsup_\ell x_\ell\le X$ is taken in `EReal`, where it is $+\infty$ for
+    unbounded ratios. The factors $\varrho$ and $\varrho^\circ$ are in `ℝ≥0∞`, since they may be infinite
+    (Corollary `cor:three`); the real sequence inside is nonnegative, so `ENNReal.ofReal` changes
+    nothing. The factors are defined for every family of learners; the consistency on the class,
+    which the paper puts in the definition, is a hypothesis of the statements.
+12. **The ends $r_k$.** They are numbered from 1 with `Nat.nth` on the ranks. If there are fewer than $k$
+    of them, `longRank g k` and `longEnd g k` are 0; the class $\mathcal G^\circ_X$ asks for infinitely many.
+    $r_k^+$ is `g.t (g.longRank k + 1)`.
+13. **Seeing up to a power.** "The same ends in $[1,t^Y]$" compares the sets of ends, not their ranks. That
+    each $\pi^g$ is batched on $g$, a part of "learner for imposed grids", is a field of the structure.
+14. **Assumption `ass:level` and the constants** take numbers as arguments: the smallest gap
+    $\underline\Delta$, the best mean, $\mathcal K_a$. `TwoAhead.instanceRemainder ν a X` is $\mathcal R(\nu,a,X)$.
+    $X\ge1$, $i_0\ge1$ and `TwoAhead.IsInput` are separate hypotheses of the statements.
+15. **One linear program for three nodes.** $\Gamma_\ell(\vartheta)$, $v(\nu)$ of Corollary `cor:logbatch` and $F(n,m)$ of
+    Lemma `lem:sharing` are the minimum of $\sum_a w_a\kappa_a$ under $\kappa\ge lo$ and
+    $\sum_a\max(m_i(a)-\kappa_a,0)\le D_i$: this is `sharingValue`, with one constraint for the last two. A
+    minimum is written as an infimum in `ℝ`, which is 0 if no $\kappa$ satisfies the constraints. That the
+    minimum of $\Gamma_\ell$ is attained is a claim of Lemma `lem:bench`, to be frozen with it.
+16. **$\beta_\ell(\vartheta)$** is a supremum in `ℝ` over a finite set, not empty when $\vartheta_{\ell+1}\ge0$, hence a
+    maximum (`Grid.exists_windowLevel_eq`).
 
 ## Back-translations
 
@@ -118,23 +159,25 @@ No statement is frozen yet. The definitions, read back from Lean alone:
   `k ≥ 1`, `lev t` the largest of `1` and `y_j(s_1, …, s_j)² log min(t, s_{j+1})`, `1 ≤ j ≤ k`;
   `lev s_1 = max 1 (y_1(s_1)² log s_1)`. `ta0 e X`: all the factors are `X`. `ta0Adaptive e`:
   `y_1 = 1` and `y_k = log s_k / log s_{k-1}`.
+- `priceFactor π ν a X`: the supremum, over the grids `g` with `limsup x_ℓ ≤ X` and
+  `(t_ℓ - t_{ℓ-1}) / log t_ℓ → ∞`, of the upper limit of `𝒦_a E[N_a(t_ℓ)] / log t_{ℓ+2}`, the
+  expectation being under `π g` run on the bandit `ν`.
+- `groupPriceFactor π ν a X`: the same over the grids with `limsup x_ℓ ≤ X`, infinitely many ends
+  `r_k` (those with `t_{ℓ+1} - t_ℓ > log t_ℓ`), `(r_k⁺ - r_k) / log r_k → ∞` and
+  `(r_{k+1} - r_k⁺) / log r_k⁺ → 0`, with `log r_{k(ℓ)+2}` in the denominator, `k(ℓ)` being the least
+  `k ≥ 1` with `r_k ≥ t_ℓ`.
+- `TwoAhead.LevelFits g lev U Δ X i₀`: for every `ℓ ≥ i₀`, `h_{ℓ+1} ≤ X h_ℓ`,
+  `h_ℓ ≥ (1 - Δ/8) log t_{ℓ+2}`, `U_{ℓ+1} ≥ 7 h_{ℓ+1} / Δ²`, `2 K U_{ℓ+1} ≤ t_{ℓ+1} - t_ℓ`, and
+  `lev t_{ℓ+1} ≤ (1 + 2 / U_{ℓ+1}) lev v` for `t_ℓ < v ≤ t_{ℓ+1}` with `v + K U_{ℓ+1} ≥ t_{ℓ+1}`.
+- `benchmark g ν θ ℓ`: the infimum of `∑ Δ_a κ_a` over the arms with `Δ_a > 0`, for `κ_a ≥ 0` with
+  `∑ max(β_j / 𝒦_a - κ_a, 0) ≤ t_j - t_ℓ` for every `j ≥ ℓ`; `β_j` is the largest `log t_{q+1}` with
+  `q ≥ j + 1` and `t_q ≤ t_{j+1} + θ_{j+1} log t_{j+1}`.
 
 ## Plan of the next pull requests
 
-Drafts of the next definitions, which compile and have no `sorry`, are in `Exploration/P014/`
-(outside the library, to be moved to `Incognita/BatchedBandits/` with `git mv`):
-
-- `GridClasses.lean`: Definitions `def:price` (`gridClass`, `worstFactor`, `priceFactor`) and
-  `def:groups` (`Grid.longEnd`, `Grid.groupIndex`, `groupedGridClass`, `groupPriceFactor`), and the
-  learners that see up to a power of the current end (`SeesUpToPower`), with checks;
-- `TwoAheadBound.lean`: Assumption `ass:level` (`TwoAhead.LevelFits`) and Definition `def:const`;
-- `LevelFitsCheck.lean`: the witness that Assumption `ass:level` holds on the doubly exponential grid.
-
-Order:
-
-1. these definitions, and the remaining ones: `def:plan`, `ass:plan`, `def:prepare`,
-   `def:horizonlearner`, `def:bench`, `def:subgrid`, `def:Q` (the last one with the existing
-   `tiltedMeasure`);
+1. the remaining definitions: `def:plan`, `ass:plan`, `def:prepare`, `def:horizonlearner` and
+   `def:subgrid`. `def:Q` needs no new one: $\mathbb Q$ is P012's `tiltedMeasure` at the rank $\ell+1$, and
+   $\Lambda^\rho$ its `logLikelihoodRatio`; $S(\nu)$ is P012's `allLawsConstant ν`;
 2. `thm:short`, `cor:critical`, `thm:dichotomy`, `cor:infinite`, `cor:liminf`, `lem:change`,
    `lem:typical`;
 3. `lem:bench`, `thm:allgrids`, `cor:logbatch`, `lem:subgrid`;
@@ -148,10 +191,9 @@ Order:
 Shapes already chosen for them: `liminf u ≥ L` is `∀ c < L, ∀ᶠ ℓ in atTop, c < u ℓ` and `limsup u ≤ L`
 is `∀ c > L, ∀ᶠ ℓ in atTop, u ℓ < c`, as in P000, P011 and P012; the `limsup` that enter a supremum
 over grids are taken in `EReal` or `ℝ≥0∞`; the sub-grid $(r_k)$ of `thm:groups` is a grid `r` with
-`g.IsFiner r`; $S(\nu)$ is P012's `allLawsConstant ν`; the learner `Prepare` followed from a rank
+`g.IsFiner r`; the learner `Prepare` followed from a rank
 $k_0$ is a condition on a run (every arm pulled at $t_{k_0}$, then the arm of the rule at each round).
 
 ## Open problems
 
-None so far: no node of Definitions `def:algo`, `def:informed` and `def:thinned` was found ambiguous
-or false.
+None so far: no node defined in the two first pull requests was found ambiguous or false.

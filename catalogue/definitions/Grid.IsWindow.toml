@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.IsWindow"
+module = "Incognita.BatchedBandits.Benchmark"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:bench"
+meaning = "A window: a non-decreasing sequence of positive numbers that is O(log t_l)."
+conventions = "Monotone on the ranks l >= 1."
+source = "[INC-P014, Definition def:bench]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.Grid.isWindow_const", "Incognita.BatchedBandits.Grid.isWindow_logEnd"]
+known_cases = []
+exclusion = []
+non_vacuity = []

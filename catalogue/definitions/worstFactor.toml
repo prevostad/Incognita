@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.worstFactor"
+module = "Incognita.BatchedBandits.GridClasses"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:price"
+meaning = "The supremum over the grids g of a class of limsup_l u g l, for a nonnegative real u."
+conventions = "Valued in ENNReal, through ENNReal.ofReal."
+source = "[INC-P014, Definition def:price]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.worstFactor_mono", "Incognita.BatchedBandits.worstFactor_const"]
+exclusion = []
+non_vacuity = []

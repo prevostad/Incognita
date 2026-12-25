@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.groupedGridClass"
+module = "Incognita.BatchedBandits.GridClasses"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:groups"
+meaning = "The class of the grids with groups of short batches: limsup x_l <= X, infinitely many r_k, (r_k^+ - r_k) / log r_k -> infinity and (r_(k+1) - r_k^+) / log r_k^+ -> 0."
+conventions = "The limsup is taken in EReal. The paper takes X >= 1."
+source = "[INC-P014, Definition def:groups]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.gridClass_subset_groupedGridClass"]
+known_cases = ["Incognita.BatchedBandits.groupedGridClass_mono"]
+exclusion = []
+non_vacuity = []

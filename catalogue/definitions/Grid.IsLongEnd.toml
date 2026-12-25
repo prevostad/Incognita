@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.IsLongEnd"
+module = "Incognita.BatchedBandits.GridClasses"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:groups"
+meaning = "The end t_l, l >= 1, is one of the ends r_k: t_(l+1) - t_l > log t_l."
+conventions = "A property of the rank l."
+source = "[INC-P014, Definition def:groups]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.eventually_isLongEnd_of_mem_gridClass"]
+exclusion = []
+non_vacuity = []

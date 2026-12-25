@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.benchmark"
+module = "Incognita.BatchedBandits.Benchmark"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:bench"
+meaning = "The benchmark Gamma_l(theta): the minimum of sum Delta_a kappa_a over kappa >= 0 with sum max(beta_j / K_a - kappa_a, 0) <= t_j - t_l for every j >= l, over the sub-optimal arms."
+conventions = "Written as an infimum (sharingValue); K_a = dInf unitLaws (nu a) m*."
+source = "[INC-P014, Definition def:bench]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.benchmark_of_forall_eq"]
+exclusion = []
+non_vacuity = []

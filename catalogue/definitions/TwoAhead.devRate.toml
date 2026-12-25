@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.TwoAhead.devRate"
+module = "Incognita.BatchedBandits.TwoAheadBound"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:const"
+meaning = "The constant c_a = zeta^2 / (128 kappaBar^(2/3) (2 kappaBar + log(40 / zeta) + 3)^2)."
+conventions = "A function of the numbers m = m*, k = K_a and Delta (smallest positive gap)."
+source = "[INC-P014, Definition def:const]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.TwoAhead.rates_pos"]
+exclusion = []
+non_vacuity = []
