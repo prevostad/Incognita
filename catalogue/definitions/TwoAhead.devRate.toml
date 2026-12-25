@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:const]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.TwoAhead.rates_pos"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.wrong_estimates_rare_satisfiable", "Incognita.P014.empirical_divergence_tail_satisfiable"]

@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:thinned]"
 witness = ["Incognita.P014.isInput_factorLevel"]
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.uninformed_fit_satisfiable"]

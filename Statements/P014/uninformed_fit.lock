@@ -1,0 +1,31 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P014.uninformed_fit
+sha256 2ba9d41aea14a99333097bf4c7542567a74e145f7fdad719e8309638dd1c40c1
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.levelOn
+constant def Incognita.BatchedBandits.minGap
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant def Incognita.BatchedBandits.Grid.endFrom
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant def Incognita.BatchedBandits.Grid.factorLevel
+constant def Incognita.BatchedBandits.Grid.factorNet
+constant def Incognita.BatchedBandits.Grid.factorPrefix
+constant def Incognita.BatchedBandits.Grid.factorSeq
+constant theorem Incognita.BatchedBandits.Grid.factorSeq_strictMono
+constant def Incognita.BatchedBandits.Grid.factorStep
+constant def Incognita.BatchedBandits.Grid.factorThin
+constant theorem Incognita.BatchedBandits.Grid.le_t_one
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.t
+constant inductive Incognita.BatchedBandits.TwoAhead.LevelFits
+constant theorem Incognita.Statements.P014.uninformed_fit
+constant theorem Incognita.BatchedBandits.Grid.endFrom._proof_1
+constant def Incognita.BatchedBandits.Grid.factorPrefix._f
+constant def Incognita.BatchedBandits.Grid.factorPrefix.match_1
+constant theorem Incognita.BatchedBandits.Grid.factorThin._proof_1
+constant constructor Incognita.BatchedBandits.TwoAhead.LevelFits.mk

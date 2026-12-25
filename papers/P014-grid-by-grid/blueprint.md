@@ -17,7 +17,9 @@ Lemmas `lem:change` and `lem:typical`. The fifth one freezes the law on the grid
 the price of information: Theorems `thm:main`, `thm:conv`, `thm:price` and `thm:adapt`, Corollary
 `cor:three` and Lemma `lem:member`. The sixth one freezes the regret for any batch lengths, the groups of short
 batches and the price of a horizon: Theorems `thm:allgrids`, `thm:groups`, `thm:units` and `thm:horizon`, Corollary
-`cor:logbatch`, Lemmas `lem:bench`, `lem:subgrid` and `lem:sees`. What the next ones add is in "Plan of the next pull requests" below.
+`cor:logbatch`, Lemmas `lem:bench`, `lem:subgrid` and `lem:sees`. The seventh one freezes the explicit bound for
+`TwoAhead` and its lemmas: Theorem `thm:explicit`, Corollary `cor:uniform`, Lemmas `lem:service`, `lem:leader`,
+`lem:decomp`, `lem:targets`, `lem:tail`, `lem:kdev`, `lem:asym`, `lem:informed` and `lem:thinned`. What the next one adds is in "Plan of the next pull requests" below.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -62,6 +64,17 @@ batches and the price of a horizon: Theorems `thm:allgrids`, `thm:groups`, `thm:
 | lem:bench | frozen | Incognita.Statements.P014.benchmark_properties | modelling decision 35; proof: Incognita.P014.benchmark_properties |
 | lem:subgrid | frozen | Incognita.Statements.P014.subgrid_properties | proof: Incognita.P014.subgrid_properties |
 | lem:sees | frozen | Incognita.Statements.P014.horizon_sees | modelling decision 36; proof: Incognita.P014.horizon_sees |
+| thm:explicit | frozen | Incognita.Statements.P014.explicit_bound | the setting of `TwoAhead`, modelling decision 37; proof: Incognita.P014.explicit_bound |
+| cor:uniform | frozen | Incognita.Statements.P014.uniform_bound | proof: Incognita.P014.uniform_bound |
+| lem:service | frozen | Incognita.Statements.P014.every_target_reached | modelling decision 38; proof: Incognita.P014.every_target_reached |
+| lem:leader | frozen | Incognita.Statements.P014.suboptimal_leader_rare | proof: Incognita.P014.suboptimal_leader_rare |
+| lem:decomp | frozen | Incognita.Statements.P014.count_decomposition | modelling decision 38; proof: Incognita.P014.count_decomposition |
+| lem:targets | frozen | Incognita.Statements.P014.targets_le | modelling decision 39; proof: Incognita.P014.targets_le |
+| lem:tail | frozen | Incognita.Statements.P014.wrong_estimates_rare | modelling decision 39; proof: Incognita.P014.wrong_estimates_rare |
+| lem:kdev | frozen | Incognita.Statements.P014.empirical_divergence_tail | modelling decision 40; proof: Incognita.P014.empirical_divergence_tail |
+| lem:asym | frozen | Incognita.Statements.P014.twoAhead_limsup | proof: Incognita.P014.twoAhead_limsup |
+| lem:informed | frozen | Incognita.Statements.P014.informed_fit | modelling decision 37; proof: Incognita.P014.informed_fit |
+| lem:thinned | frozen | Incognita.Statements.P014.uninformed_fit | modelling decision 41; proof: Incognita.P014.uninformed_fit |
 
 ### Checks of the definitions
 
@@ -109,7 +122,9 @@ batches and the price of a horizon: Theorems `thm:allgrids`, `thm:groups`, `thm:
 (`IsPlan`, `Grid.PlanFits`, `Grid.IsHurried`, `prepare`, `ta3`, `ta2`, `ta0`, `ta0Adaptive`, `gridClass`,
 `worstFactor`, `priceFactor`, `benchmark`, `sharingValue`, `sharingSet`, `Grid.IsWindow`, `Grid.windowLevel`,
 `Grid.subGrid`, `Grid.skipWidth`, `Grid.IsCritical`, `Grid.keptRank`, `groupedGridClass`, `groupPriceFactor`,
-`SeesUpToPower`, `prepareHorizon`, and P012's `tiltedMeasure` and `logLikelihoodRatio`). It is
+`SeesUpToPower`, `prepareHorizon`, `twoAhead`, `TwoAhead.IsInput`, `TwoAhead.LevelFits`, `minGap`, the
+statistics and the constants of `TwoAhead`, the levels and the nets of the learners, the thinned grid, and P012's
+`tiltedMeasure` and `logLikelihoodRatio`). It is
 empty in the others: the statements pull requests that use them add the witnesses.
 
 The witnesses are in `Incognita/P014/Witnesses.lean`, one lemma `Incognita.P014.<name>_satisfiable` per
@@ -124,7 +139,11 @@ the grid is the doubly exponential one, with the window $\vartheta_\ell=\log t_\
 `allgrids_lower`). For `cor:logbatch` the grid of the paper is constructed for all $c>0$, $x>1$ and $K$
 (`Incognita.P014.exists_logBatchGrid`). For `thm:groups` the ends are 3, then $2^k$ and $2^k+1$ for $k\ge2$
 (`Incognita.P014.shortBatchGrid`), and $r_k=2^k+1$: there is one batch of one round before each long batch, so
-that the hypothesis of (iii) holds too.
+that the hypothesis of (iii) holds too. The statements on `TwoAhead` share one witness
+(`Incognita.P014.explicit_bound_satisfiable`): the doubly exponential grid with the level of $\mathsf{TA}_3$ and the
+nets $\lceil h_\ell^2\rceil$, $X=2$ and the rank $i_0$ of `Incognita.P014.exists_levelFits_doublyExp`. For `cor:uniform` and
+`lem:thinned` the first end is 512 (`Incognita.P014.dexpWide`), so that every batch from the second one on is long enough;
+the factors of `lem:thinned` are $y_k=2$, every end is kept, and the hypothesis of (ii) holds.
 
 ### Proofs
 
@@ -305,6 +324,24 @@ $\varrho_{\nu,a}(\Pi,1)\ge X^{2-r}$; for $r=1$ and $k\le1$, a finite factor is n
     The claims without "for $\ell$ large" are for every rank $\ge1$.
 36. **"Depends on $Y$ only"** in `lem:sees` is the order of the quantifiers: $t_0$ comes before the arms, their
     order, $Z$ and the grids. The part on the actions and the rewards is `IsBatched`, claimed at every round.
+37. **The setting of the lemmas on `TwoAhead`** is described once, in the docstring of `explicit_bound`: any `lev` and `U`
+    with `TwoAhead.IsInput`, $\nu\in\mathcal P$ with a sub-optimal arm, $X\ge1$, $i_0\ge1$ and `TwoAhead.LevelFits`. "The learner
+    satisfies Assumption `ass:level`" (`lem:informed`, `lem:thinned`) is `LevelFits` for its grid, levels and nets, with
+    $X\ge1$ and $i_0\ge1$ in the conclusion; `IsInput` is not a part of the assumption, and is proved for these learners
+    in `Incognita/P014/Checks.lean`.
+38. **Claims on the run** (`lem:service`, `lem:decomp`, `lem:targets`) hold almost surely under `trajMeasure`, for all the
+    ranks, rounds and arms at once. The statistics at $t_\ell$ are read on `IT.hist (g.t ℓ) ω`, and $N_c(t)$ is
+    `pullCount IT.action c t ω`, $t$ being the paper's round. The three terms of `lem:decomp` are natural numbers, and
+    its maximum is `Finset.sup` in `ℕ`, which is 0 on the empty set.
+39. **The event $\mathcal E_e$** of `lem:targets` and `lem:tail` is written out in both statements. $\hat K_e(a)$ is in `ℝ≥0∞`: the
+    case $+\infty$, where the distance to $\mathcal K_a$ is infinite, is a separate alternative. The series of `lem:tail` are
+    `tsum` over the subtypes $\{n\in\mathbb N:n>y\}$, $\{n>y/\bar\kappa\}$ and $\{n>y/X\}$; they converge
+    (`TwoAhead.rates_pos`).
+40. **The rewards of `lem:kdev`** are a sequence of independent variables of law $\nu_a$ on any probability space, as in
+    P000's `kinf_lower_deviation`; neither the grid nor `TwoAhead` enters.
+41. **The bounds on the factors** in `lem:thinned`, $1\le y_k\le\bar y$, are about the numbers $y_k(s_1,\dots,s_k)$ on the thinned
+    grid itself, not about the functions: for the factors of $\mathsf{TA}_0$ they are false for some other sequences. The
+    upper limits of (i) are in `EReal`.
 
 ## Back-translations
 
@@ -444,6 +481,47 @@ $\mathcal K_a$ is `dInf unitLaws (ν a) m⋆` as a real number, "consistent" is 
   every $Z>1$, `prepareHorizon e Y Z g` is batched on `g` for every `g`, and if $n+1\ge t_0$ and two grids have the same
   ends in $[1,(n+1)^Y]$, the learners of these grids have the same policy at the round `n`. This is `lem:sees`.
 
+In the next ones, "the setting" is: `lev` is at least 1 and non-decreasing from $t_1$ on, $U_1=1$ and
+$1\le U_{\ell+1}\le\lceil h_\ell^2\rceil$ with $h_\ell=\mathrm{lev}(t_\ell)$; $X\ge1$, $i_0\ge1$ and `LevelFits g lev U Δ X i₀` (below), $\Delta$
+being the smallest positive gap of $\nu$. The learner is `twoAhead e g lev U`; $b_\ell$, $\hat K_\ell(c)$ and the targets
+$n_{\ell,c}(u)$ are computed on the rounds before $t_\ell$.
+
+- `explicit_bound`: in the setting, for every $t\ge t_1$, the expected number of pulls of $a$ in the first $t$ rounds is at
+  most $\mathrm{lev}(t)/\mathcal K_a+2X^{1/3}\mathrm{lev}(t)^{2/3}/\mathcal K_a+t_{i_0+3}$ plus the number
+  `instanceRemainder ν a X`. This is `thm:explicit`.
+- `uniform_bound`: let $X\ge1$ and `g` with $x_\ell\le X$ and $2K\lceil(\log t_{\ell+1})^2\rceil\le t_\ell-t_{\ell-1}$ for all $\ell\ge2$. For
+  `ta3 e g` and every $\ell\ge1$, $E_\nu[N_a(t_\ell)]$ is at most
+  $L/\mathcal K_a+2X^{1/3}L^{2/3}/\mathcal K_a+\max(t_1^{X^3},e^{7X^3/\Delta^2})$ plus the same number, $L=\log t_{\ell+2}$. This is
+  `cor:uniform`.
+- `every_target_reached`: in the setting, almost surely, for every $\ell\ge i_0$: every arm that is not rejected at $t_\ell$
+  has at least $U_{\ell+1}$ pulls before $t_{\ell+1}$; $b_\ell$ has at least $U_{\ell+1}$ pulls there, or no arm has; every arm $c$
+  rejected at $t_\ell$ has at least $\min(U_{\ell+1},(1+h_\ell^{-1/3})h_{\ell+1}/\hat K_\ell(c))$. This is `lem:service`.
+- `suboptimal_leader_rare`: in the setting, for $\ell\ge i_0+2$, the probability that $b_\ell$ has a positive gap is at most
+  $C_1e^{-\Delta h_{\ell-1}/12}t_{\ell+1}^{-(1+\Delta/6)}$, with `leaderConst K m⋆ Δ` for $C_1$. This is `lem:leader`.
+- `count_decomposition`: in the setting, almost surely, for every $j\ge i_0+3$ and $t_j<t\le t_{j+1}$, the number of pulls of
+  $a$ in the first $t$ rounds is at most $t_{i_0+3}$, plus the sum of $t_{i+1}-t_i$ over the $i\in[i_0+3,j]$ with $b_i=a$, plus the
+  largest $n_{i,a}(\min(t,t_{i+1}))$ over the other $i$ of this interval (0 if there is none). This is `lem:decomp`.
+- `targets_le`: in the setting, almost surely, for every $i\ge i_0+3$ and $t_i<u\le t_{i+1}$, if $b_i\ne a$, then $n_{i,a}(u)$ is at
+  most $\mathrm{lev}(u)/\mathcal K_a+2X^{1/3}\mathrm{lev}(u)^{2/3}/\mathcal K_a+3$, plus $U_{i+1}$ if, for $\ell=i$ or
+  $\ell=i-1$, $b_\ell\ne a$ and $\hat K_\ell(a)$ is infinite or at distance more than $h_\ell^{-1/3}\mathcal K_a/4$ from $\mathcal K_a$. This is
+  `lem:targets`.
+- `wrong_estimates_rare`: in the setting, for every $y\ge0$, the probability that this event holds for some $\ell\ge i_0+2$ with
+  $h_\ell>y$ is at most the sum of the four terms $P_1(y),\dots,P_4(y)$ of the paper. This is `lem:tail`.
+- `empirical_divergence_tail`: let $Y_0,Y_1,\dots$ be independent of law $\nu_a$. For $n\ge1$, the probability that the
+  divergence at $m^\star$ of the empirical law of $Y_0,\dots,Y_{n-1}$ is at distance more than
+  $\min(\mathcal K_a,1)(\bar\kappa n)^{-1/3}/8$ from $\mathcal K_a$ is at most $D_an^{2/3}e^{-c_an^{1/4}}$. This is `lem:kdev`.
+- `twoAhead_limsup`: in the setting, for some $X\ge1$ and $i_0\ge1$, for every $c>1$ and all large rounds $t$,
+  $\mathcal K_aE_\nu[N_a(t)]/\mathrm{lev}(t)<c$. This is `lem:asym`.
+- `informed_fit`: let $\nu$ have a sub-optimal arm. If the ratios of `g` are eventually bounded and
+  $(t_\ell-t_{\ell-1})/\log t_\ell\to\infty$, the level and the nets of `ta3 e g` satisfy `LevelFits` for some $X\ge1$ and $i_0\ge1$. For
+  $X\ge1$ and `g` in `gridClass K X`, those of `ta2 e X g` satisfy it with $X+1$, for some $i_0\ge1$. This is
+  `lem:informed`.
+- `uninformed_fit`: the ratios of `g` are eventually bounded, and the factors, computed on the thinned grid $(s_k)$ that
+  they define, are in $[1,\bar y]$ for some $\bar y$. Then $\limsup\log s_{k+1}/\log s_k\le\limsup x_\ell$, and this quotient tends to
+  $x$ if $x_\ell$ does. If moreover, for every $c<1$, $y_{k-1}^2\log s_k/\log s_{k+2}>c$ for all large $k$, then for every $\nu$ with a
+  sub-optimal arm the levels and the nets of the uninformed learner satisfy `LevelFits` on $(s_k)$, for some $X\ge1$ and
+  $i_0\ge1$. This is `lem:thinned`.
+
 The definitions, read back from Lean alone:
 
 - `TwoAhead.next e g lev U n h`: if `n < t_1`, the arm of index `n mod K`. Otherwise let `ℓ` be the
@@ -504,13 +582,10 @@ The definitions, read back from Lean alone:
 
 ## Plan of the next pull requests
 
-All the definitions are in the library.
-
-1. `thm:explicit`, `cor:uniform` and the lemmas on `TwoAhead`: `lem:service`, `lem:leader`,
-   `lem:decomp`, `lem:targets`, `lem:tail`, `lem:kdev`, `lem:asym`, `lem:informed`, `lem:thinned`
-   (some are already proved, see "Proofs");
-2. the lemmas on `Prepare` (`lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`,
-   `lem:prep-bad`, `lem:prep-path`) and `lem:sharing`.
+All the definitions are in the library. One pull request is left: the lemmas on `Prepare`
+(`lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`, `lem:prep-bad`, `lem:prep-path`) and
+`lem:sharing`. Some of the lemmas on `TwoAhead` are already proved in the library, in other shapes than the
+frozen ones (see "Proofs").
 
 **Route for the proof of `thm:explicit`** (the next step towards `main_upper`). The layer cake and the functions
 $P_i(y)$ of `lem:tail` are not needed. By `wrong_estimate_cases`, if the estimate at $t_e$ is wrong, then the
@@ -530,8 +605,10 @@ $1728X^2C_1/\underline\Delta^3$. The rest is `pullCount_le_add_sum_add` with `ta
 Shapes already chosen for them: `liminf u ≥ L` is `∀ c < L, ∀ᶠ ℓ in atTop, c < u ℓ` and `limsup u ≤ L`
 is `∀ c > L, ∀ᶠ ℓ in atTop, u ℓ < c`, as in P000, P011 and P012; the `limsup` that enter a supremum
 over grids are taken in `EReal` or `ℝ≥0∞`; a learner that follows `Prepare` from a
-rank $k_0$ is one with `∀ᵐ ω, (Prepare.gridInput g ψ γ k₀).Follows e ω` under each bandit.
+rank $k_0$ is one with `∀ᵐ ω, (Prepare.gridInput g ψ γ k₀).Follows e ω` under each bandit; the constants $C$
+and $c_0$ of these lemmas are chosen before the learner; the claims on the run and the event $\tilde{\mathcal E}_\ell$ are
+written as those of `TwoAhead` (decisions 38 and 39).
 
 ## Open problems
 
-None so far: no node defined or frozen in the six first pull requests was found ambiguous or false.
+None so far: no node defined or frozen in the seven first pull requests was found ambiguous or false.

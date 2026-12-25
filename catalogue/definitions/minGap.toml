@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:instance]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.exists_gap_eq_minGap", "Incognita.BatchedBandits.minGap_le"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.explicit_bound_satisfiable", "Incognita.P014.uniform_bound_satisfiable", "Incognita.P014.every_target_reached_satisfiable", "Incognita.P014.suboptimal_leader_rare_satisfiable", "Incognita.P014.count_decomposition_satisfiable", "Incognita.P014.targets_le_satisfiable", "Incognita.P014.wrong_estimates_rare_satisfiable", "Incognita.P014.twoAhead_limsup_satisfiable", "Incognita.P014.informed_fit_satisfiable", "Incognita.P014.uninformed_fit_satisfiable"]

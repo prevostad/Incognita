@@ -1,0 +1,38 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P014.targets_le
+sha256 1dc4e3b0c2a3d2d7d2d472d716b6256382d4e257ccce5da6254e7e31dfa1fe06
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.bestSampled
+constant def Incognita.BatchedBandits.empKinf
+constant def Incognita.BatchedBandits.firstArgmax
+constant theorem Incognita.BatchedBandits.isSome_argmax_ofFn
+constant def Incognita.BatchedBandits.minGap
+constant def Incognita.BatchedBandits.roundRobinArm
+constant def Incognita.BatchedBandits.twoAhead
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.t
+constant def Incognita.BatchedBandits.HY.count
+constant def Incognita.BatchedBandits.HY.ind
+constant def Incognita.BatchedBandits.HY.pseudoKinf
+constant def Incognita.BatchedBandits.HY.pseudoLogMean
+constant def Incognita.BatchedBandits.HY.pseudoMean
+constant def Incognita.BatchedBandits.TwoAhead.IsBelowTarget
+constant inductive Incognita.BatchedBandits.TwoAhead.IsInput
+constant def Incognita.BatchedBandits.TwoAhead.IsRejected
+constant inductive Incognita.BatchedBandits.TwoAhead.LevelFits
+constant def Incognita.BatchedBandits.TwoAhead.kinfHat
+constant def Incognita.BatchedBandits.TwoAhead.leader
+constant def Incognita.BatchedBandits.TwoAhead.margin
+constant def Incognita.BatchedBandits.TwoAhead.next
+constant def Incognita.BatchedBandits.TwoAhead.target
+constant theorem Incognita.BatchedBandits.roundRobinArm._proof_1
+constant theorem Incognita.BatchedBandits.twoAhead._proof_1
+constant theorem Incognita.Statements.P014.targets_le
+constant constructor Incognita.BatchedBandits.TwoAhead.IsInput.mk
+constant constructor Incognita.BatchedBandits.TwoAhead.LevelFits.mk
+constant theorem Incognita.BatchedBandits.TwoAhead.margin._proof_1

@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:algo]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.TwoAhead.kinfHat_pos_of_isRejected"]
 exclusion = ["Incognita.BatchedBandits.TwoAhead.not_isRejected_leader"]
-non_vacuity = []
+non_vacuity = ["Incognita.P014.every_target_reached_satisfiable"]
