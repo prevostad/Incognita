@@ -25,7 +25,8 @@ same event for `n` independent rewards of law `ν_c`.
 * `measure_exists_pullCount_eq_lt_abs_sub_le`: Hoeffding's inequality, two-sided. The upper tail
   alone is `P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le`.
 * `measure_exists_pullCount_eq_le_mul_pseudoKinf_le`: [INC-P000, Lemma `lem:single`].
-* `measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le`: Lemma `lem:kdev`.
+* `measure_lt_abs_toReal_dInf_sub_le`, `measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le`: Lemma
+  `lem:kdev`, for independent rewards and on the runs.
 -/
 
 @[expose] public section
@@ -253,15 +254,15 @@ private lemma deviation_add_le {μ k : ℝ} (hμ0 : 0 ≤ μ) (hμ : μ < 1) (hk
     _ ≤ _ := mul_le_mul hc hE' hE0.le ((by positivity : (0 : ℝ) ≤ _).trans hc)
 
 open TwoAhead in
-/-- [INC-P014, Lemma `lem:kdev`] For an arm `c` of divergence `k = 𝒦_inf(ν_c, μ) > 0` at a level
-`μ ∈ [0, 1)`, the probability that, at some cutoff with `n` pulls of `c`,
-`|𝒦_inf(ν̂_c, μ) - k| > ζ (κ̄ n)^(-1/3) / 8` is at most `D_a n^(2/3) e^(-c_a n^(1/4))`. -/
-lemma measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le (hν : ν ∈ unitBandits α) (c : α) {n : ℕ}
-    (hn : 1 ≤ n) {μ k : ℝ} (hμ0 : 0 ≤ μ) (hμ : μ < 1) (hk : 0 < k)
-    (hkd : k = (dInf unitLaws (ν c) μ).toReal) :
-    trajMeasure alg (Environment.bandit ν) {ω | ∃ s, pullCount IT.action c s ω = n ∧
-      zetaBar k / 8 * (kappaBar μ * n) ^ (-(1 / 3 : ℝ)) <
-        |(HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback s ω) s c μ).toReal - k|} ≤
+/-- [INC-P014, Lemma `lem:kdev`] For `n ≥ 1` independent rewards of a law `Q` of divergence
+`k = 𝒦_inf(Q, μ) > 0` at a level `μ ∈ [0, 1)`, the probability that
+`|𝒦_inf(Q̂_n, μ) - k| > ζ (κ̄ n)^(-1/3) / 8` is at most `D_a n^(2/3) e^(-c_a n^(1/4))`. -/
+lemma measure_lt_abs_toReal_dInf_sub_le {Q : Measure ℝ} (hQ : Q ∈ unitLaws) {Ω : Type*}
+    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {Z : ℕ → Ω → ℝ}
+    (hind : iIndepFun Z P) (hlaw : ∀ i, HasLaw (Z i) Q P) {n : ℕ} (hn : 1 ≤ n) {μ k : ℝ}
+    (hμ0 : 0 ≤ μ) (hμ : μ < 1) (hk : 0 < k) (hkd : k = (dInf unitLaws Q μ).toReal) :
+    P {ω | zetaBar k / 8 * (kappaBar μ * n) ^ (-(1 / 3 : ℝ)) <
+      |(dInf unitLaws ((n : ℝ≥0∞)⁻¹ • ∑ i ∈ range n, Measure.dirac (Z i ω)) μ).toReal - k|} ≤
     ENNReal.ofReal (devConst μ k * (n : ℝ) ^ (2 / 3 : ℝ) *
       Real.exp (-devRate μ k * (n : ℝ) ^ (1 / 4 : ℝ))) := by
   set ε := zetaBar k / 8 * (kappaBar μ * n) ^ (-(1 / 3 : ℝ)) with hε
@@ -270,11 +271,9 @@ lemma measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le (hν : ν ∈ unitBan
     have : 0 < zetaBar k := lt_min hk one_pos
     have : (0 : ℝ) < n := by exact_mod_cast hn
     positivity
-  have hfin := dInf_unitLaws_ne_top (hν.1 c) hμ
-  refine measure_exists_pullCount_eq_le hν c hn hμ0 hμ
-    (Φ := fun _ x ↦ ε < |x.toReal - k|) fun Z hind hlaw ↦ ?_
-  have h1 := P000.kinf_lower_deviation (hν.1 c) hind hlaw hμ0 hμ hε0 hn
-  have h2 := P000.kinf_upper_deviation (hν.1 c) hind hlaw hμ0 hμ hε0 hn
+  have hfin := dInf_unitLaws_ne_top hQ hμ
+  have h1 := P000.kinf_lower_deviation hQ hind hlaw hμ0 hμ hε0 hn
+  have h2 := P000.kinf_upper_deviation hQ hind hlaw hμ0 hμ hε0 hn
   refine (measure_mono fun ω' hω ↦ ?_).trans ((measure_union_le _ _).trans
     ((add_le_add h1 h2).trans ?_))
   · simp only [Set.mem_ofPred_eq, Set.mem_union] at hω ⊢
@@ -288,5 +287,21 @@ lemma measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le (hν : ν ∈ unitBan
     · exact Or.inl (ENNReal.ofReal_le_ofReal (by linarith))
   · rw [← ENNReal.ofReal_add (Real.exp_pos _).le (by positivity)]
     exact ENNReal.ofReal_le_ofReal (deviation_add_le hμ0 hμ hk hn hε rfl)
+
+open TwoAhead in
+/-- [INC-P014, Lemma `lem:kdev`] For an arm `c` of divergence `k = 𝒦_inf(ν_c, μ) > 0` at a level
+`μ ∈ [0, 1)`, the probability that, at some cutoff with `n` pulls of `c`,
+`|𝒦_inf(ν̂_c, μ) - k| > ζ (κ̄ n)^(-1/3) / 8` is at most `D_a n^(2/3) e^(-c_a n^(1/4))`. -/
+lemma measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le (hν : ν ∈ unitBandits α) (c : α) {n : ℕ}
+    (hn : 1 ≤ n) {μ k : ℝ} (hμ0 : 0 ≤ μ) (hμ : μ < 1) (hk : 0 < k)
+    (hkd : k = (dInf unitLaws (ν c) μ).toReal) :
+    trajMeasure alg (Environment.bandit ν) {ω | ∃ s, pullCount IT.action c s ω = n ∧
+      zetaBar k / 8 * (kappaBar μ * n) ^ (-(1 / 3 : ℝ)) <
+        |(HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback s ω) s c μ).toReal - k|} ≤
+    ENNReal.ofReal (devConst μ k * (n : ℝ) ^ (2 / 3 : ℝ) *
+      Real.exp (-devRate μ k * (n : ℝ) ^ (1 / 4 : ℝ))) :=
+  measure_exists_pullCount_eq_le hν c hn hμ0 hμ
+    (Φ := fun _ x ↦ zetaBar k / 8 * (kappaBar μ * n) ^ (-(1 / 3 : ℝ)) < |x.toReal - k|)
+    fun _ hind hlaw ↦ measure_lt_abs_toReal_dInf_sub_le (hν.1 c) hind hlaw hn hμ0 hμ hk hkd
 
 end Incognita.P014

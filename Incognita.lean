@@ -621,6 +621,7 @@ public import Incognita.P014.ChangeOfMeasure
 public import Incognita.P014.Checks
 public import Incognita.P014.CriticalGrid
 public import Incognita.P014.FactorialGrid
+public import Incognita.P014.InformedFit
 public import Incognita.P014.LevelFits
 public import Incognita.P014.LowerBounds
 public import Incognita.P014.MainUpper
@@ -628,8 +629,11 @@ public import Incognita.P014.PriceLower
 public import Incognita.P014.ShortBatches
 public import Incognita.P014.StackEvents
 public import Incognita.P014.StageGrid
+public import Incognita.P014.ThreeEnds
+public import Incognita.P014.TwoAheadEstimates
 public import Incognita.P014.TwoAheadExplicit
 public import Incognita.P014.TwoAheadLeader
+public import Incognita.P014.TwoAheadLemmas
 public import Incognita.P014.TwoAheadLimits
 public import Incognita.P014.TwoAheadRun
 public import Incognita.P014.TwoAheadTail
