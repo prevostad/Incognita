@@ -569,12 +569,16 @@ public import Incognita.P013.ConstantContinuity
 public import Incognita.P013.ConstantMargin
 public import Incognita.P013.DiracConstant
 public import Incognita.P013.DistanceLSC
+public import Incognita.P013.EmpiricalLinearRegret
 public import Incognita.P013.EmptyIndex
+public import Incognita.P013.EmptyIndexCount
 public import Incognita.P013.ExactConstant
 public import Incognita.P013.Gain
+public import Incognita.P013.GridBarrierRound
 public import Incognita.P013.GridLimit
 public import Incognita.P013.GridOptimal
 public import Incognita.P013.GridRate
+public import Incognita.P013.GridSizeBarrier
 public import Incognita.P013.GridUpperBound
 public import Incognita.P013.HatFunctions
 public import Incognita.P013.LowerBound
