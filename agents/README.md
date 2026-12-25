@@ -547,7 +547,7 @@ report in `scripts/test-lib.sh` (fake `gh`).
 | `INCOGNITA_DRAFT_JUDGEMENTS` | `4` | ...or after this many judgements of the draft (or after a research round without a new result); then the paper goes to the referees as it stands |
 | `INCOGNITA_DRAFT_ROUNDS_NIGHT` | `2` | continuation rounds of one paper draft per night (cut sessions aside): one draft never takes the whole night |
 | `INCOGNITA_PARK_AFTER` | `4` | failures of a role on a paper or a pull request, all nights, before it is parked (listed in the night report); a roadmap or `-` is never parked |
-| `INCOGNITA_ROTATION_EVERY` | `80` | one `garden`/`bibliographer` task every n tasks (1 `garden` every 160 tasks; owner, 2026-12-10) |
+| `INCOGNITA_ROTATION_EVERY` | `40` | one `garden`/`bibliographer` task every n tasks (1 `garden` every 80 tasks; owner, 2026-12-25) |
 | `INCOGNITA_IDLE_SLEEP` | `300` s | sleep when nothing can be done |
 | `INCOGNITA_DRY_RUN` | `0` | `1`: one pass, prints the task, changes nothing |
 | `INCOGNITA_LIBRARY_INDEX_BYTES` | `1000000` | size cap of `.agents/library-index.md` (the library index, above) |
