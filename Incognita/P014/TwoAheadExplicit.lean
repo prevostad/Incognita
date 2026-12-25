@@ -140,7 +140,7 @@ private lemma sum_ofReal_mul_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
   exact hP n hn
 
 /-- The union bound over the arms. -/
-private lemma measure_exists_arm_le {α Ω : Type*} [Fintype α] [MeasurableSpace Ω] {P : Measure Ω}
+lemma measure_exists_arm_le {α Ω : Type*} [Fintype α] [MeasurableSpace Ω] {P : Measure Ω}
     {Φ : α → Ω → Prop} {x : ℝ} (h : ∀ c, P {ω | Φ c ω} ≤ ENNReal.ofReal x) :
     P {ω | ∃ c, Φ c ω} ≤ ENNReal.ofReal (Fintype.card α * x) := by
   rw [Set.ofPred_exists, ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
@@ -152,6 +152,43 @@ section Law
 variable {α : Type*} [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α]
   {alg : Algorithm Unit α ℝ} {ν : Kernel α ℝ} [IsMarkovKernel ν]
 
+/-- [INC-P014, proof of Lemma `lem:tail`, Step 2] The probability that, at some cutoff with `n`
+pulls of an arm, its empirical mean is wrong by more than `ρ n^(-1/3)`. -/
+lemma measure_exists_mean_dev_le [Fintype α] (hν : ν ∈ unitBandits α) {ρ : ℝ} (hρ : 0 < ρ) {n : ℕ}
+    (hn : 1 ≤ n) :
+    trajMeasure alg (Environment.bandit ν) {ω | ∃ c, ∃ s, pullCount IT.action c s ω = n ∧
+        ρ * (n : ℝ) ^ (-(1 / 3 : ℝ)) <
+          |HY.pseudoMean 0 (history IT.obs IT.action IT.feedback s ω) s c - ∫ y, id y ∂(ν c)|} ≤
+    ENNReal.ofReal (Fintype.card α * (2 * Real.exp (-(2 * ρ ^ 2) * (n : ℝ) ^ (1 / 3 : ℝ)))) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have h : ((n : ℝ) ^ (-(1 / 3 : ℝ))) ^ 2 * n = (n : ℝ) ^ (1 / 3 : ℝ) := by
+    nth_rewrite 2 [← Real.rpow_one (n : ℝ)]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hn0.le, ← Real.rpow_add hn0]
+    norm_num
+  rw [← h, show -(2 * ρ ^ 2) * (((n : ℝ) ^ (-(1 / 3 : ℝ))) ^ 2 * n) =
+    -(2 * (ρ * (n : ℝ) ^ (-(1 / 3 : ℝ))) ^ 2 * n) by ring]
+  exact measure_exists_arm_le fun c ↦
+    measure_exists_pullCount_eq_lt_abs_sub_le hν c hn (by positivity)
+
+/-- [INC-P014, proof of Lemma `lem:tail`, Step 4] The probability that, at some cutoff with `n`
+pulls of an arm, its empirical mean is too large by more than `(1 - μ) / 2`. -/
+lemma measure_exists_mean_over_le [Fintype α] [Nonempty α] (hν : ν ∈ unitBandits α) {μ : ℝ}
+    (hμ : μ < 1) {n : ℕ} (hn : 1 ≤ n) :
+    trajMeasure alg (Environment.bandit ν) {ω | ∃ c, ∃ s, pullCount IT.action c s ω = n ∧
+        ∫ y, id y ∂(ν c) + (1 - μ) / 2 <
+          HY.pseudoMean 0 (history IT.obs IT.action IT.feedback s ω) s c} ≤
+    ENNReal.ofReal (Fintype.card α * Real.exp (-((1 - μ) ^ 2 / 2) * n)) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have h1μ : 0 < 1 - μ := by linarith
+  refine measure_exists_arm_le fun c ↦ (measure_mono fun ω hω ↦ ?_).trans
+    ((P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le (hν.1 c) n
+      (y := n * ((1 - μ) / 2)) (by positivity)).trans_eq ?_)
+  · obtain ⟨s, hs, h⟩ := hω
+    refine ⟨s, hs, ?_⟩
+    rw [P012.BSP.pseudoMean_zero_history, empMean, hs, lt_div_iff₀ hn0] at h
+    linarith
+  · rw [show -2 * (n * ((1 - μ) / 2)) ^ 2 / n = -((1 - μ) ^ 2 / 2) * n by field_simp]
+
 /-- [INC-P014, proof of Theorem `thm:explicit`, the term of `P_2`] The cost of the empirical means
 that are wrong by more than `ρ n^(-1/3)`. -/
 lemma sum_mean_dev_le [Fintype α] (hν : ν ∈ unitBandits α) {ρ w : ℝ} (hρ : 0 < ρ) (hw : 0 ≤ w)
@@ -161,21 +198,13 @@ lemma sum_mean_dev_le [Fintype α] (hν : ν ∈ unitBandits α) {ρ w : ℝ} (h
         ρ * (n : ℝ) ^ (-(1 / 3 : ℝ)) <
           |HY.pseudoMean 0 (history IT.obs IT.action IT.feedback s ω) s c - ∫ y, id y ∂(ν c)|} ≤
     ENNReal.ofReal (w * (2 * Fintype.card α * series 2 (2 * ρ ^ 2) 3)) := by
-  refine sum_ofReal_mul_le (p := fun n ↦ Fintype.card α *
-    (2 * Real.exp (-(2 * (ρ * (n : ℝ) ^ (-(1 / 3 : ℝ))) ^ 2 * n)))) (fun n _ ↦ by positivity)
-    (fun n _ ↦ by positivity) (fun n hn ↦ measure_exists_arm_le fun c ↦
-      measure_exists_pullCount_eq_lt_abs_sub_le hν c (mem_Icc.mp hn).1 (by positivity)) ?_
+  refine sum_ofReal_mul_le (fun n _ ↦ by positivity) (fun n _ ↦ by positivity)
+    (fun n hn ↦ measure_exists_mean_dev_le hν hρ (mem_Icc.mp hn).1) ?_
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
     (sum_Icc_le_series 2 (by positivity : 0 < 2 * ρ ^ 2) three_pos N) (by positivity)) hw)
   rw [mul_sum, mul_sum]
-  refine sum_congr rfl fun n hn ↦ ?_
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast (mem_Icc.mp hn).1
-  have h : ((n : ℝ) ^ (-(1 / 3 : ℝ))) ^ 2 * n = (n : ℝ) ^ (1 / 3 : ℝ) := by
-    nth_rewrite 2 [← Real.rpow_one (n : ℝ)]
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hn0.le, ← Real.rpow_add hn0]
-    norm_num
-  rw [mul_pow, show -(2 * (ρ ^ 2 * ((n : ℝ) ^ (-(1 / 3 : ℝ))) ^ 2) * n) =
-    -(2 * ρ ^ 2) * (((n : ℝ) ^ (-(1 / 3 : ℝ))) ^ 2 * n) by ring, h, Real.rpow_two]
+  refine sum_congr rfl fun n _ ↦ ?_
+  rw [Real.rpow_two]
   ring
 
 /-- [INC-P014, proof of Theorem `thm:explicit`, the term of `P_3`] The cost of the empirical
@@ -212,25 +241,14 @@ lemma sum_mean_over_le [Fintype α] [Nonempty α] (hν : ν ∈ unitBandits α) 
           HY.pseudoMean 0 (history IT.obs IT.action IT.feedback s ω) s c} ≤
     ENNReal.ofReal (w * (Fintype.card α * series 2 ((1 - μ) ^ 2 / 2) 1)) := by
   have h1μ : 0 < 1 - μ := by linarith
-  refine sum_ofReal_mul_le (p := fun n ↦ Fintype.card α *
-    Real.exp (-2 * (n * ((1 - μ) / 2)) ^ 2 / n)) (fun n _ ↦ by positivity)
-    (fun n _ ↦ by positivity) (fun n hn ↦ measure_exists_arm_le fun c ↦ ?_) ?_
-  · have hn0 : (0 : ℝ) < n := by exact_mod_cast (mem_Icc.mp hn).1
-    refine (measure_mono fun ω hω ↦ ?_).trans
-      (P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le (hν.1 c) n
-        (y := n * ((1 - μ) / 2)) (by positivity))
-    obtain ⟨s, hs, h⟩ := hω
-    refine ⟨s, hs, ?_⟩
-    rw [P012.BSP.pseudoMean_zero_history, empMean, hs, lt_div_iff₀ hn0] at h
-    linarith
-  · refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-      (sum_Icc_le_series 2 (by positivity : 0 < (1 - μ) ^ 2 / 2) one_pos N) (Nat.cast_nonneg _)) hw)
-    rw [mul_sum, mul_sum]
-    refine sum_congr rfl fun n hn ↦ ?_
-    have hn0 : (0 : ℝ) < n := by exact_mod_cast (mem_Icc.mp hn).1
-    rw [div_one, Real.rpow_one, Real.rpow_two,
-      show -2 * (n * ((1 - μ) / 2)) ^ 2 / n = -((1 - μ) ^ 2 / 2) * n by field_simp]
-    ring
+  refine sum_ofReal_mul_le (fun n _ ↦ by positivity) (fun n _ ↦ by positivity)
+    (fun n hn ↦ measure_exists_mean_over_le hν hμ (mem_Icc.mp hn).1) ?_
+  refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+    (sum_Icc_le_series 2 (by positivity : 0 < (1 - μ) ^ 2 / 2) one_pos N) (Nat.cast_nonneg _)) hw)
+  rw [mul_sum, mul_sum]
+  refine sum_congr rfl fun n _ ↦ ?_
+  rw [div_one, Real.rpow_one, Real.rpow_two]
+  ring
 
 /-- [INC-P014, proof of Theorem `thm:explicit`, Step 1 and the term of `P_1`] The cost of the
 sub-optimal leaders: the batches that they lead, and `2 X²` times the squares of the levels. -/

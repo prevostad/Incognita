@@ -178,10 +178,17 @@ $\psi_\ell=\log t_{\ell+2}$, for which no end is hurried.
 | lem:leader | Incognita.P014.TwoAhead.measureReal_subopt_leader_le | `Incognita/P014/TwoAheadLeader.lean`; the paper's proof and its constant $C_1$; the case distinction (`subopt_leader_cases`) is pathwise. The rank is $e=\ell+2$ with $\ell\ge i_0$ and $\ell\ge1$ |
 | lem:tail, before the summation | Incognita.P014.TwoAhead.wrong_estimate_cases, Incognita.P014.measure_exists_pullCount_eq_lt_abs_sub_le | `Incognita/P014/TwoAheadTail.lean`, `StackEvents.lean`; the four causes of a wrong estimate on a run, and the terms of $P_2$ at each count (those of $P_1$ and $P_3$ are `lem:leader` and `lem:kdev`; those of $P_4$ are the library's `Incognita.P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le`) |
 | lem:tail, the sums | Incognita.P014.TwoAhead.sum_subopt_leader_le, Incognita.P014.TwoAhead.sum_mean_dev_le, Incognita.P014.TwoAhead.sum_kinf_dev_le, Incognita.P014.TwoAhead.sum_mean_over_le | `Incognita/P014/TwoAheadExplicit.lean`; the contributions of $P_1$, $P_2$, $P_3$, $P_4$ to $\mathcal R(\nu,a,X)$, as sums weighted by $h^2$ and not as the integral of $yP_i(y)$; see the route below |
-| thm:explicit | Incognita.P014.TwoAhead.integral_pullCount_le | `Incognita/P014/TwoAheadExplicit.lean`; the bound of the paper with its constants, for every $t\ge t_1$; see the route below. The frozen statement `explicit_bound` is not proved under its name yet, so there is no marker |
+| thm:explicit | Incognita.P014.TwoAhead.integral_pullCount_le | `Incognita/P014/TwoAheadExplicit.lean`; the bound of the paper with its constants, for every $t\ge t_1$; see the route below. The frozen statement `explicit_bound` is this lemma |
 | lem:asym | Incognita.P014.TwoAhead.eventually_integral_pullCount_div_lt | `Incognita/P014/TwoAheadLimits.lean`; from `integral_pullCount_le`, over all the rounds and not only the batch ends |
 | lem:informed (i) | Incognita.P014.TwoAhead.exists_levelFits_levelThree | `Incognita/P014/TwoAheadLimits.lean`; the part common to (i) and (ii) is `exists_levelFits_informedNet`, for any level constant on the batches with (C1), (C2) and $h_\ell=O(\log t_\ell)$ |
 | thm:main (ii), (iii) limit | Incognita.P014.main_upper, Incognita.P014.main_regret_upper | `Incognita/P014/MainUpper.lean`; the paper's proof: `lem:asym` and `lem:informed` for the upper bound, `main_lower` for the lower one. Consistency comes from the logarithmic counts |
+| lem:service, lem:leader, lem:decomp, lem:targets, thm:explicit, lem:asym | Incognita.P014.every_target_reached, Incognita.P014.suboptimal_leader_rare, Incognita.P014.count_decomposition, Incognita.P014.targets_le, Incognita.P014.explicit_bound, Incognita.P014.twoAhead_limsup | `Incognita/P014/TwoAheadLemmas.lean`; the frozen statements, from the lemmas of the rows above, along almost every run (`TwoAhead.ae_run`). For `lem:decomp` the bound `M` of the targets is their maximum, since the targets grow with the round (`TwoAhead.target_mono`) |
+| lem:kdev | Incognita.P014.empirical_divergence_tail | `Incognita/P014/TwoAheadEstimates.lean`; `measure_lt_abs_toReal_dInf_sub_le` (`StackEvents.lean`), the bound for independent rewards, from which the version on the runs follows |
+| lem:tail | Incognita.P014.wrong_estimates_rare | `Incognita/P014/TwoAheadEstimates.lean`; the paper's proof: the four causes of `wrong_estimate_cases`, a union bound over the ranks for $P_1$ (`measure_exists_subopt_leader_le`) and over the counts for $P_2$, $P_3$, $P_4$ |
+| lem:informed | Incognita.P014.informed_fit, Incognita.P014.TwoAhead.exists_levelFits_levelTwo | `Incognita/P014/InformedFit.lean`; the paper's proof; (ii) is the second lemma, from `exists_levelFits_informedNet` |
+| cor:uniform | Incognita.P014.uniform_bound, Incognita.P014.TwoAhead.levelFits_levelThree | `Incognita/P014/InformedFit.lean`; the paper's proof: the second lemma checks (C1)-(C4) from an explicit rank, then `integral_pullCount_le` |
+| lem:member, $\mathsf{TA}_3\in\mathcal M_3$ only | Incognita.P014.infoModel_ta3 | `Incognita/P014/ThreeEnds.lean`; the paper's proof, from `TwoAhead.next_eq_of_t_eq` (what `TwoAhead` reads of its inputs at a round), which serves the other learners too |
+| cor:three (iii) | Incognita.P014.three_ends_sufficient | `Incognita/P014/ThreeEnds.lean`; `main_upper` on each grid of $\mathcal G_X$ and `price_lower` with $k=3$ |
 
 The paper takes the rewards from stacks $Z_{c,n}$. In Lean the run is that of `trajMeasure`, and
 `measure_exists_pullCount_eq_le` (`Incognita/P014/StackEvents.lean`) transfers the bounds: an event on the
@@ -641,17 +648,14 @@ The definitions, read back from Lean alone:
 
 ## Plan of the next pull requests
 
-All the definitions are in the library and every result of the paper is frozen: only proofs are left. Some of the
-lemmas on `TwoAhead` are already proved in the library, in other shapes than the frozen ones (see "Proofs").
+All the definitions are in the library and every result of the paper is frozen: only proofs are left.
 
 The next proofs:
 
-1. the frozen statements of `thm:explicit` and of the lemmas on `TwoAhead`, from the lemmas listed in
-   "Proofs", and `cor:uniform` (`integral_pullCount_le` with the levels of `TA₃`, once (C1)-(C4) are
-   checked from an explicit rank);
-2. `lem:informed`(ii), from `exists_levelFits_informedNet` with the level of `TA₂^X`, and
-   `lem:thinned`; with `lem:asym` and the memberships of `learners_infoModel`, they give the upper
-   bounds `price_attained`, `price_regret_attained`, `adapt_upper` and `three_ends_sufficient`;
+1. the rest of `learners_infoModel`: $\mathsf{TA}_2^X\in\mathcal M_2$ as in `infoModel_ta3`, and the
+   uninformed learners, from `TwoAhead.next_eq_of_t_eq` on the thinned grids;
+2. `lem:thinned`; with `lem:asym`, `lem:informed`(ii) and the memberships, it gives the upper bounds
+   `price_attained`, `price_regret_attained` and `adapt_upper`;
 3. the lemmas on `Prepare` and `lem:sharing`. For `lem:prep-service`, the library has `isBatched_prepare` (the
    first claim), `Prepare.Input.sum_missing_le` (the requests fit in the batch) and `LastRounds.card_isTurn` (each
    arm is pulled as many times as asked).
