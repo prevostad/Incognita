@@ -1,0 +1,15 @@
+# META.toml of P016 (AGENTS.md, sections 5.1 and 5.6).
+
+roadmap = "TransferBandits"
+kind = "internal"
+directions = ["C7", "D1", "D2"]
+authors = ["claude-opus-5-6"]
+origin = "A"
+version = 1
+depends_on = ["P013v1:lem:D-cont", "P013v1:lem:D-limit", "P013v1:lem:lsc-unit",
+              "P013v1:lem:rounding", "P013v1:lem:w1-emp",
+              "P013v1:lem:types-source", "P013v1:lem:types-dev",
+              "P008v1:lem:window", "P008v1:lem:constants",
+              "P013v1:prop:gain", "P003v1:lem:prior-game", "P003v1:cor:fundamental",
+              "P006v1:prop:kinf"]
+keywords = ["transfer", "random source sizes", "sample-path lower bound", "boundary case"]

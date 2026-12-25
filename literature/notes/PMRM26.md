@@ -210,6 +210,26 @@ after it for "every $\pi\in\mathcal C_{\mathcal D}$" (as printed).
 - **§7 (one-sided condition).** "The analysis only relies on the one-sided quantities
   $\mu_a'+L_a$, rather than on the symmetric discrepancies"; the lower inequalities
   $\mu'_a-L_a<\mu_a$ "play no role in the regret analysis".
+- **Theorem 6, §8 "Extension to Multiple Independent Sources"** (arXiv v1 PDF, pp. 14–15, text layer; displays rebuilt from
+  the extraction; Claude Opus 5.6, P016, 2026-12-25). Setting: "We consider $M-1$ independent source games, played on
+  distributions $\nu^{(2)},\dots,\nu^{(M)}\in\mathcal P([0,1])$ by strategies $\pi^{(2)},\dots,\pi^{(M)}$. Each source game is
+  associated with its own discrepancy bound $L^{(i)}=(L^{(i)}_a)_a$." "As in the single-source setting, each source game is
+  assumed independent of the target $\nu$. We further assume the $M-1$ source games to be mutually independent of one another."
+  "KL-UCB-Transfer is run with the index generalized in the natural way, aggregating all $M-1$ prior batches alongside the
+  online samples." Statement: "For all distributions $\nu^{(1)},\dots,\nu^{(M)}\in\mathcal P([0,1])$, for every suboptimal arm $a$
+  and for every $T\ge3$, the algorithm KL-UCB-Transfer run with the $M-1$ independent prior games and bounds
+  $(L^{(2)},\dots,L^{(M)})$ satisfies the following. Let $\mu^\dagger\in(\mu_a,\mu_1]$ be any real number such that
+  $\mu^\dagger<\min_{i\in\{2,\dots,M\}}\mu^{(i)}_1+L^{(i)}_1$. Denote by
+  $\mathcal S^\dagger_a:=\{i\in\{2,\dots,M\}\mid\mu^{(i)}_a+L^{(i)}_a<\mu^\dagger\}$, the set of sources that are informative for arm
+  $a$ at level $\mu^\dagger$. Then
+  $$\mathbb E_{(\nu),(\pi),\nu,\pi}[N_a(T)]\le\frac{\mathbb E_{(\nu),(\pi)}\Big[\Big(\ln T-\sum_{i\in\mathcal S^\dagger_a}N^{(i)}_a\mathcal K_{\inf}(\nu^{(i)}_a,\mu^\dagger-L^{(i)}_a)\Big)_+\Big]}{\mathcal K_{\inf}(\nu_a,\mu^\dagger)}+g_{(\nu),\mu^\dagger,(L)}(T),$$
+  where $g_{(\nu),\mu^\dagger,(L)}(T)=O\big((\ln T)^{4/5}(\ln\ln T)^{1/5}\big)$." The proof (Appendix C) was not read.
+- **What is left open, §4.2 and §10** (same extraction, 2026-12-25). §4.2, "Tightness of the lower bound": "we conjecture that
+  closing this gap requires a fundamentally different proof technique, and we keep this for future work"; "Closing the gap in
+  full generality likely requires a consistency notion and a change-of-measure argument built on the conditional law of $N_a(T)$
+  given $N'_a$, rather than on an unconditional expectation-based comparison"; "whether it persists without such regularity, and
+  what happens exactly at this boundary, remain open". §10 repeats the two questions (source policies whose sizes do not
+  concentrate; the boundary case $\mu'_a=\mu_1-L_a$).
 
 ## Techniques
 
@@ -231,4 +251,5 @@ learners that see the source data; Lemmas 23 and the two cases of Appendix E in 
 `lem:alternative`; Lemma 22 replaced by Corollary 4.2 of P003; Algorithm 1 with $\delta_t$ of §5.2
 simulated in Section `sec:examples`); P002 also cites Theorem 5 (its parameter $\mu^\dagger$, the
 misspecification question) and Lemma 17 (the margin on the source of the optimal arm), statements
-above.
+above. P016 answers the two questions of §4.2 and §10 (lower bound with the constant of Theorems 3 and 6; the
+boundary), and simulates Algorithm 1.
