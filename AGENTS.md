@@ -217,7 +217,7 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    that head; statements pull requests get `review-statements`; roadmap proposals get
    `review-roadmap`; all others get `review-pr` (Tau Ceti's rubrics only when the owner turns them
    on, section 6.8);
-5. every 80 agent tasks (`INCOGNITA_ROTATION_EVERY`), one `garden` (once a proof marker exists) or
+5. every 40 agent tasks (`INCOGNITA_ROTATION_EVERY`), one `garden` (once a proof marker exists) or
    `bibliographer` task, alternately (§8);
 6. corrections of accepted papers, before any new proof (owner, 2026-12-22: an erratum may change
    statements that `prove` would still work on), in this order: `revise` for a disputed paper (an
