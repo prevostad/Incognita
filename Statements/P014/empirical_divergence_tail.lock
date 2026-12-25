@@ -1,0 +1,16 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P014.empirical_divergence_tail
+sha256 290ac07029a894e98991e38d52d9a255d70b43ceab385706a9973358f077b476
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.BatchedBandits.TwoAhead.devConst
+constant def Incognita.BatchedBandits.TwoAhead.devRate
+constant def Incognita.BatchedBandits.TwoAhead.kappaBar
+constant def Incognita.BatchedBandits.TwoAhead.zetaBar
+constant theorem Incognita.Statements.P014.empirical_divergence_tail
+constant theorem Incognita.BatchedBandits.TwoAhead.devConst._proof_1
+constant theorem Incognita.BatchedBandits.TwoAhead.devConst._proof_2
+constant theorem Incognita.BatchedBandits.TwoAhead.devRate._proof_1
+constant theorem Incognita.BatchedBandits.TwoAhead.devRate._proof_2
+constant theorem Incognita.BatchedBandits.TwoAhead.kappaBar._proof_1

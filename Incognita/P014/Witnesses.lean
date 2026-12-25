@@ -11,7 +11,9 @@ public import Incognita.BatchedBandits.Plan
 public import Incognita.BatchedBandits.TiltedMeasure
 public import Incognita.P000.BoundaryTilts
 public import Incognita.P011.Witnesses
+public import Incognita.P014.Checks
 public import Incognita.P014.FactorialGrid
+public import Incognita.P014.LevelFits
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P014
 
@@ -27,7 +29,9 @@ example of the paper, `t_1 = 3` and `t_{ℓ+1} = t_ℓ ^ (ℓ + 1)` (`factorialG
 bounds on the price of information, `X = 1`: the ratios of the grids of `𝒢_1` tend to `1`, so HY is
 consistent on all of them (`hyFamily_price`). For Corollary `cor:logbatch` the grid is built from
 its equations (`exists_logBatchGrid`), and for Theorem `thm:groups` it has a batch of one round
-before each long batch (`shortBatchGrid`).
+before each long batch (`shortBatchGrid`). For the lemmas on `TwoAhead` the levels are those of
+`TA₃` on the doubly exponential grid (`explicit_bound_satisfiable`), with `t_1 = 512` where every
+batch must be long (`dexpWide`).
 -/
 
 @[expose] public section
@@ -875,5 +879,172 @@ lemma horizon_sees_satisfiable :
     ∃ (Y : ℝ) (_ : Fin (Fintype.card Bool) ≃ Bool) (Z : ℝ),
       1 < Y ∧ 2 ≤ Fintype.card Bool ∧ 1 < Z :=
   ⟨2, (Fintype.equivFin Bool).symm, 2, one_lt_two, two_le_card_bool, one_lt_two⟩
+
+/-! ### The explicit bound for TwoAhead -/
+
+/-- `Incognita.Statements.P014.explicit_bound`: the doubly exponential grid, the levels of `TA₃`
+with the nets `U_{ℓ+1} = ⌈h_ℓ²⌉` (`exists_levelFits_doublyExp`), the example instance and its
+sub-optimal arm `false`, `X = 2` and `t = t_1`. -/
+lemma explicit_bound_satisfiable :
+    ∃ (_ : Fin (Fintype.card Bool) ≃ Bool) (g : Grid (Fintype.card Bool)) (lev : ℕ → ℝ) (U : ℕ → ℕ)
+      (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν) (a : Bool) (X : ℝ) (i₀ t : ℕ),
+      2 ≤ Fintype.card Bool ∧ TwoAhead.IsInput g lev U ∧ ν ∈ unitBandits Bool ∧ 0 < gap ν a ∧
+      1 ≤ X ∧ 1 ≤ i₀ ∧ TwoAhead.LevelFits g lev U (minGap ν) X i₀ ∧ g.t 1 ≤ t := by
+  obtain ⟨c, hc1, hc2⟩ := exists_gap_eq_minGap ⟨false, example_instance.2.2⟩
+  obtain ⟨i₀, h1, h2⟩ := exists_levelFits_doublyExp (hc2 ▸ hc1)
+  have h3 := isInput_levelThree (Grid.doublyExp (K := 2) 2 le_rfl)
+  refine ⟨(Fintype.equivFin Bool).symm, Grid.doublyExp (K := 2) 2 le_rfl, _, _, exampleBandit,
+    inferInstance, false, 2, i₀, _, two_le_card_bool,
+    ⟨h3.one_le_level, h3.level_mono, rfl, fun ℓ hℓ ↦ ?_, fun ℓ hℓ ↦ ?_⟩, example_instance.1,
+    example_instance.2.2, one_le_two, h1, h2, le_rfl⟩
+  · split_ifs
+    · exact le_rfl
+    · have := h3.one_le_level _ (Grid.strictMono _ |>.monotone (show 1 ≤ ℓ - 1 by omega))
+      exact Nat.ceil_pos.2 (by positivity)
+  · simp [show ¬ ℓ + 1 ≤ 1 by omega]
+
+/-- For `u ≥ 512`, `u + 4 ⌈(4 log u)²⌉ ≤ u²`: the batches of the doubly exponential grid with
+`t_1 = 512` are long enough for the nets of the learners. -/
+lemma add_ceil_log_sq_le {u : ℕ} (hu : 512 ≤ u) :
+    u + 4 * ⌈(4 * Real.log u) ^ 2⌉₊ ≤ u ^ 2 := by
+  have hu' : (512 : ℝ) ≤ u := by exact_mod_cast hu
+  have h1 : 0 ≤ Real.log u := Real.log_natCast_nonneg u
+  have h2 : Real.log u ≤ 2 * √u := by
+    have := Real.log_le_sub_one_of_pos (Real.sqrt_pos.2 (show (0 : ℝ) < u by linarith))
+    rw [Real.log_sqrt (by linarith)] at this
+    linarith
+  have h3 : Real.log u ^ 2 ≤ 4 * u := by
+    calc Real.log u ^ 2 ≤ (2 * √(u : ℝ)) ^ 2 := by gcongr
+      _ = 4 * (u : ℝ) := by rw [mul_pow, Real.sq_sqrt (by linarith)]; norm_num
+  have h4 := (Nat.ceil_lt_add_one (sq_nonneg (4 * Real.log u))).le
+  have h5 : (u : ℝ) + 4 * ⌈(4 * Real.log u) ^ 2⌉₊ ≤ (u : ℝ) ^ 2 := by nlinarith
+  exact_mod_cast h5
+
+/-- The doubly exponential grid `t_ℓ = 512 ^ 2 ^ (ℓ - 1)` for two arms. -/
+noncomputable abbrev dexpWide : Grid (Fintype.card Bool) :=
+  Grid.doublyExp 512 (by simp)
+
+lemma dexpWide_succ {ℓ : ℕ} (hℓ : 1 ≤ ℓ) : dexpWide.t (ℓ + 1) = dexpWide.t ℓ ^ 2 := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hℓ
+  rw [Grid.doublyExp_t (by omega), Grid.doublyExp_t (by omega), Nat.add_sub_cancel,
+    Nat.add_sub_cancel, pow_succ, pow_mul]
+
+lemma log_dexpWide_succ {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
+    Real.log (dexpWide.t (ℓ + 1)) = 2 * Real.log (dexpWide.t ℓ) := by
+  rw [dexpWide_succ hℓ, Nat.cast_pow, Real.log_pow, Nat.cast_ofNat]
+
+lemma le_dexpWide {ℓ : ℕ} (hℓ : 1 ≤ ℓ) : 512 ≤ dexpWide.t ℓ :=
+  (by simp : 512 ≤ dexpWide.t 1).trans (dexpWide.strictMono.monotone hℓ)
+
+/-- `Incognita.Statements.P014.uniform_bound`: `X = 2`, the doubly exponential grid with
+`t_1 = 512`, the example instance and its sub-optimal arm `false`, and `ℓ = 1`. -/
+lemma uniform_bound_satisfiable :
+    ∃ (_ : Fin (Fintype.card Bool) ≃ Bool) (X : ℝ) (g : Grid (Fintype.card Bool))
+      (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν) (a : Bool) (ℓ : ℕ), 2 ≤ Fintype.card Bool ∧
+      1 ≤ X ∧ (∀ ℓ, 2 ≤ ℓ → g.ratio ℓ ≤ X) ∧
+      (∀ ℓ, 2 ≤ ℓ →
+        2 * Fintype.card Bool * ⌈Real.log (g.t (ℓ + 1)) ^ 2⌉₊ ≤ g.t ℓ - g.t (ℓ - 1)) ∧
+      ν ∈ unitBandits Bool ∧ 0 < gap ν a ∧ 1 ≤ ℓ := by
+  refine ⟨(Fintype.equivFin Bool).symm, 2, dexpWide, exampleBandit, inferInstance, false, 1,
+    two_le_card_bool, one_le_two, fun ℓ hℓ ↦ (Grid.ratio_doublyExp hℓ).le, fun ℓ hℓ ↦ ?_,
+    example_instance.1, example_instance.2.2, le_rfl⟩
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hℓ
+  have h := add_ceil_log_sq_le (le_dexpWide (show 1 ≤ m + 1 by omega))
+  rw [log_dexpWide_succ (by omega), log_dexpWide_succ (show 1 ≤ m + 1 by omega), ← mul_assoc,
+    show (2 : ℝ) * 2 = 4 by norm_num, dexpWide_succ (show 1 ≤ m + 1 by omega),
+    show 2 * Fintype.card Bool = 4 from rfl, show m + 2 - 1 = m + 1 by omega]
+  omega
+
+/-- `Incognita.Statements.P014.every_target_reached`: `explicit_bound_satisfiable`. -/
+alias every_target_reached_satisfiable := explicit_bound_satisfiable
+
+/-- `Incognita.Statements.P014.suboptimal_leader_rare`: `explicit_bound_satisfiable`; the claim is
+for every rank `ℓ ≥ i₀ + 2`. -/
+alias suboptimal_leader_rare_satisfiable := explicit_bound_satisfiable
+
+/-- `Incognita.Statements.P014.count_decomposition`: `explicit_bound_satisfiable`. -/
+alias count_decomposition_satisfiable := explicit_bound_satisfiable
+
+/-- `Incognita.Statements.P014.targets_le`: `explicit_bound_satisfiable`; the numbers `ms` and `Ka`
+are given by their equations. -/
+alias targets_le_satisfiable := explicit_bound_satisfiable
+
+/-- `Incognita.Statements.P014.wrong_estimates_rare`: `explicit_bound_satisfiable`; the numbers `ms`
+and `Ka` are given by their equations, and the claim is for every `y ≥ 0`. -/
+alias wrong_estimates_rare_satisfiable := explicit_bound_satisfiable
+
+/-- `Incognita.Statements.P014.twoAhead_limsup`: `explicit_bound_satisfiable`. -/
+alias twoAhead_limsup_satisfiable := explicit_bound_satisfiable
+
+/-- `Incognita.Statements.P014.empirical_divergence_tail`: the example instance, its sub-optimal arm
+`false`, the coordinates of the infinite product of its law, and `n = 1`. -/
+lemma empirical_divergence_tail_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν) (a : Bool) (P : Measure (ℕ → ℝ))
+      (_ : IsProbabilityMeasure P) (Y : ℕ → (ℕ → ℝ) → ℝ) (n : ℕ), 2 ≤ Fintype.card Bool ∧
+      ν ∈ unitBandits Bool ∧ 0 < gap ν a ∧ iIndepFun Y P ∧ (∀ i, HasLaw (Y i) (ν a) P) ∧ 1 ≤ n :=
+  ⟨exampleBandit, inferInstance, false, _, inferInstance, _, 1, two_le_card_bool,
+    example_instance.1, example_instance.2.2, (iid_coord (exampleBandit false)).1,
+    (iid_coord (exampleBandit false)).2, le_rfl⟩
+
+/-- `Incognita.Statements.P014.informed_fit`: the doubly exponential grid and the example instance.
+The hypotheses of (i) and those of (ii), for `X = 2`, hold too. -/
+lemma informed_fit_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν) (X : ℝ),
+      2 ≤ Fintype.card Bool ∧ ν ∈ unitBandits Bool ∧ (∃ a : Bool, 0 < gap ν a) ∧
+      (∃ X : ℝ, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X) ∧
+      Tendsto (fun ℓ ↦ ((g.t ℓ : ℝ) - g.t (ℓ - 1)) / Real.log (g.t ℓ)) atTop atTop ∧
+      1 ≤ X ∧ g ∈ gridClass (Fintype.card Bool) X :=
+  ⟨dexpTwo, exampleBandit, inferInstance, 2, two_le_card_bool, example_instance.1,
+    ⟨false, example_instance.2.2⟩, dexpTwo_ratio_le, (doublyExp_mem_gridClass _).2, one_le_two,
+    doublyExp_mem_gridClass _⟩
+
+/-- `Incognita.Statements.P014.uninformed_fit`: the doubly exponential grid with `t_1 = 512` and the
+factors `y_k = 2`, for which every end is kept. The hypothesis of (ii) and a `ν ∈ 𝒫` with a
+sub-optimal arm are included. -/
+lemma uninformed_fit_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (y : (k : ℕ) → (Fin k → ℕ) → ℝ) (ν : Kernel Bool ℝ)
+      (_ : IsMarkovKernel ν), 2 ≤ Fintype.card Bool ∧ (∃ X : ℝ, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X) ∧
+      (∀ k, 1 ≤ k → 1 ≤ y k fun i ↦ g.factorSeq y (i + 1)) ∧
+      (∃ yb : ℝ, ∀ k, 1 ≤ k → y k (fun i ↦ g.factorSeq y (i + 1)) ≤ yb) ∧
+      (∀ c < (1 : ℝ), ∀ᶠ k in atTop,
+        c < y (k - 1) (fun i ↦ g.factorSeq y (i + 1)) ^ 2 * Real.log (g.factorSeq y k) /
+          Real.log (g.factorSeq y (k + 2))) ∧
+      ν ∈ unitBandits Bool ∧ ∃ a : Bool, 0 < gap ν a := by
+  have hself : dexpWide.factorThin (fun _ _ ↦ 2) Fintype.card_pos = dexpWide := by
+    refine Grid.factorThin_eq_self _ _ _ fun k hk ↦ ?_
+    have hu := le_dexpWide hk
+    have hlog : 1 ≤ 4 * Real.log (dexpWide.t k) := by
+      have h1 := Real.log_two_gt_d9
+      have h2 := dexpWide.log_two_le_logEnd hk
+      unfold Grid.logEnd at h2
+      linarith
+    have hlev : levelOn (fun _ _ ↦ 2) dexpWide.t (k - 1) (dexpWide.t k) ≤
+        4 * Real.log (dexpWide.t k) := by
+      unfold levelOn
+      split_ifs with h0
+      · obtain rfl : k = 1 := by omega
+        exact max_le hlog (by norm_num)
+      · refine (Finset.fold_max_le _).2 ⟨hlog, fun j _ ↦ ?_⟩
+        have h1 : 0 < min (dexpWide.t k) (dexpWide.t (j + 1)) :=
+          lt_min (by omega) (by have := le_dexpWide (show 1 ≤ j + 1 by omega); omega)
+        have h2 : Real.log (min (dexpWide.t k) (dexpWide.t (j + 1)) : ℕ) ≤
+            Real.log (dexpWide.t k) :=
+          Real.log_le_log (by exact_mod_cast h1) (by exact_mod_cast min_le_left _ _)
+        linarith
+    have h0 := one_le_levelOn (fun _ _ ↦ 2) dexpWide.t (k - 1) (dexpWide.t k)
+    rw [dexpWide_succ hk, show 2 * Fintype.card Bool = 4 from rfl]
+    refine le_trans ?_ (add_ceil_log_sq_le hu)
+    gcongr
+  have hs (k : ℕ) : dexpWide.factorSeq (fun _ _ ↦ 2) k = dexpWide.t k :=
+    congrArg (fun g : Grid (Fintype.card Bool) ↦ g.t k) hself
+  refine ⟨dexpWide, fun _ _ ↦ 2, exampleBandit, inferInstance, two_le_card_bool,
+    ⟨2, (eventually_ge_atTop 2).mono fun ℓ hℓ ↦ (Grid.ratio_doublyExp hℓ).le⟩,
+    fun _ _ ↦ one_le_two, ⟨2, fun _ _ ↦ le_rfl⟩, fun c hc ↦ ?_, example_instance.1, false,
+    example_instance.2.2⟩
+  filter_upwards [eventually_ge_atTop 1] with k hk
+  have hpos : 0 < Real.log (dexpWide.t k) := dexpWide.logEnd_pos hk
+  rw [hs, hs, log_dexpWide_succ (show 1 ≤ k + 1 by omega), log_dexpWide_succ hk,
+    lt_div_iff₀ (by positivity)]
+  nlinarith
 
 end Incognita.P014

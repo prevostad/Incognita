@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:algo]"
 witness = ["Incognita.BatchedBandits.isBatched_twoAhead"]
 known_cases = ["Incognita.BatchedBandits.twoAhead_policy"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.explicit_bound_satisfiable", "Incognita.P014.every_target_reached_satisfiable", "Incognita.P014.suboptimal_leader_rare_satisfiable", "Incognita.P014.count_decomposition_satisfiable", "Incognita.P014.targets_le_satisfiable", "Incognita.P014.wrong_estimates_rare_satisfiable", "Incognita.P014.twoAhead_limsup_satisfiable"]

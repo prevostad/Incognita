@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:price]"
 witness = ["Incognita.BatchedBandits.doublyExp_mem_gridClass"]
 known_cases = ["Incognita.BatchedBandits.gridClass_mono"]
 exclusion = ["Incognita.BatchedBandits.sequential_notMem_gridClass"]
-non_vacuity = ["Incognita.P014.price_lower_satisfiable", "Incognita.P014.price_attained_satisfiable", "Incognita.P014.price_regret_lower_satisfiable", "Incognita.P014.price_regret_attained_satisfiable", "Incognita.P014.adapt_lower_satisfiable", "Incognita.P014.adapt_upper_satisfiable", "Incognita.P014.three_ends_necessary_satisfiable", "Incognita.P014.three_ends_sufficient_satisfiable"]
+non_vacuity = ["Incognita.P014.price_lower_satisfiable", "Incognita.P014.price_attained_satisfiable", "Incognita.P014.price_regret_lower_satisfiable", "Incognita.P014.price_regret_attained_satisfiable", "Incognita.P014.adapt_lower_satisfiable", "Incognita.P014.adapt_upper_satisfiable", "Incognita.P014.three_ends_necessary_satisfiable", "Incognita.P014.three_ends_sufficient_satisfiable", "Incognita.P014.informed_fit_satisfiable"]

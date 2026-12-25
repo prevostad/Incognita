@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:informed]"
 witness = ["Incognita.P014.informedNet_spec"]
 known_cases = ["Incognita.BatchedBandits.Grid.informedNet_log"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.informed_fit_satisfiable"]
