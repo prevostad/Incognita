@@ -1,0 +1,15 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P016.source_likelihood_ratio
+sha256 9885332db44286816d2eee03023a6873791872e3ad8e7670b92d3c2fd82dec38
+constant inductive Incognita.TransferBandits.IsSizeRule
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceSpace
+constant def Incognita.TransferBandits.boxRestrict
+constant def Incognita.TransferBandits.boxSigma
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.sourceLaw
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.Statements.P016.source_likelihood_ratio
+constant constructor Incognita.TransferBandits.IsSizeRule.mk

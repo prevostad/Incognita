@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.priorStackMeasure"
+module = "Incognita.TransferBandits.PriorData"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "def:model"
+meaning = "The law of (Z, V, target stacks) in the stack model: Z of law P, V of law Q and the values X_{k,i} of law nu_k are independent."
+conventions = "Stacks indexed from 0."
+source = "[INC-P016, def:model; prop:general]"
+
+[checks]
+witness = ["Incognita.TransferBandits.isProbabilityMeasure_priorStackMeasure"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P016.change_of_measure_satisfiable", "Incognita.P016.exchange_rate_prior_data_satisfiable"]

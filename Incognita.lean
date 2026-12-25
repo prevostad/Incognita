@@ -635,6 +635,7 @@ public import Incognita.P014.TwoAheadRun
 public import Incognita.P014.TwoAheadTail
 public import Incognita.P014.Typical
 public import Incognita.P014.Witnesses
+public import Incognita.P016.Witnesses
 public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
@@ -672,6 +673,7 @@ public import Incognita.StochasticBandits.UCB
 public import Incognita.TransferBandits.BlockCappedUCB
 public import Incognita.TransferBandits.Checks
 public import Incognita.TransferBandits.Consistency
+public import Incognita.TransferBandits.CriticalArm
 public import Incognita.TransferBandits.DriftSets
 public import Incognita.TransferBandits.EmpiricalTransfer
 public import Incognita.TransferBandits.Examples
@@ -701,6 +703,7 @@ public import Incognita.TransferBandits.LawTransferUpper
 public import Incognita.TransferBandits.LearnerMixture
 public import Incognita.TransferBandits.Means
 public import Incognita.TransferBandits.OnlineKL
+public import Incognita.TransferBandits.PriorData
 public import Incognita.TransferBandits.PriorGame
 public import Incognita.TransferBandits.Relations
 public import Incognita.TransferBandits.RelationsP010
@@ -710,6 +713,7 @@ public import Incognita.TransferBandits.SizeRules
 public import Incognita.TransferBandits.SourceClasses
 public import Incognita.TransferBandits.SourceKL
 public import Incognita.TransferBandits.SourceLaw
+public import Incognita.TransferBandits.SourceStrategy
 public import Incognita.TransferBandits.UnitDrift
 public import Incognita.TransferBandits.UnitDriftChecks
 public import Incognita.TransferBandits.UnitGridConstant

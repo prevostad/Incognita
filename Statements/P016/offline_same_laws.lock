@@ -1,0 +1,32 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P016.offline_same_laws
+sha256 cd0c37b40e084a3c1d07c3d412d405241f47744999d5077fe1c873e15a4fe731
+constant def Incognita.TransferBandits.IsConsistentOnAllSizes
+constant def Incognita.TransferBandits.IsConsistentUnder
+constant inductive Incognita.TransferBandits.IsSizeRule
+constant def Incognita.TransferBandits.IsSourceStrategy
+constant inductive Incognita.TransferBandits.PriorDataAlgorithm
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceAssumption
+constant def Incognita.TransferBandits.SourceSpace
+constant def Incognita.TransferBandits.bestMean
+constant def Incognita.TransferBandits.boxRestrict
+constant def Incognita.TransferBandits.boxSigma
+constant def Incognita.TransferBandits.constSize
+constant def Incognita.TransferBandits.onlineCount
+constant def Incognita.TransferBandits.priorGame
+constant def Incognita.TransferBandits.sourceCount
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.sourceGame
+constant def Incognita.TransferBandits.sourceLaw
+constant def Incognita.TransferBandits.sourceMeasure
+constant theorem Incognita.Statements.P016.offline_same_laws
+constant constructor Incognita.TransferBandits.IsSizeRule.mk
+constant constructor Incognita.TransferBandits.PriorDataAlgorithm.mk
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel
+constant def Incognita.TransferBandits.PriorDataAlgorithm.policy
+constant def Incognita.TransferBandits.PriorDataAlgorithm.stepKernel
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel._f
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel.match_1
+constant theorem Incognita.TransferBandits.PriorDataAlgorithm.stepKernel._proof_1

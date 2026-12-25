@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsConsistentUnder"
+module = "Incognita.TransferBandits.SourceStrategy"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "def:class"
+meaning = "The class C(I, N') of the learners consistent under the strategy rho on the set I of instances: E[N_k(T)] = o(T^c) for every instance of I, every suboptimal arm k and every c > 0."
+conventions = "The learner is a sequence indexed by the horizon. mu_star is bestMean."
+source = "[INC-P016, def:class]"
+
+[checks]
+witness = ["Incognita.P016.klucbLearner_isConsistentUnder"]
+known_cases = ["Incognita.TransferBandits.isConsistentUnder_constSize_iff"]
+exclusion = []
+non_vacuity = ["Incognita.P016.exchange_rate_source_satisfiable", "Incognita.P016.offline_same_laws_satisfiable", "Incognita.P016.sample_path_lower_bound_satisfiable"]

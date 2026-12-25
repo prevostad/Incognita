@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.PriorDataAlgorithm"
+module = "Incognita.TransferBandits.PriorData"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "def:model"
+meaning = "A learner with prior data in a measurable space Z: for each round n, a Markov kernel from the prior data and the online history of n rounds to the arms."
+conventions = "Rounds from 0; online histories are Fin n -> alpha x R; the online randomisation V is in the kernels. The transfer learners of P003 are the case Z = Source alpha (TransferAlgorithm.toPriorData). PriorDataAlgorithm.stepKernel and PriorDataAlgorithm.onlineKernel are the kernels of the game, defined as in P003; PriorDataAlgorithm.ofAlgorithm ignores the prior data."
+source = "[INC-P016, def:model]"
+
+[checks]
+witness = ["Incognita.P016.klucbLearner_isConsistentUnder"]
+known_cases = ["Incognita.TransferBandits.onlineKernel_toPriorData", "Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel_ofAlgorithm"]
+exclusion = []
+non_vacuity = ["Incognita.P016.exchange_rate_source_satisfiable", "Incognita.P016.offline_same_laws_satisfiable", "Incognita.P016.sample_path_lower_bound_satisfiable"]

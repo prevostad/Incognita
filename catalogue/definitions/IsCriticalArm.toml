@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsCriticalArm"
+module = "Incognita.TransferBandits.CriticalArm"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "def:constant"
+meaning = "The arm a is critical: its ceiling beta(nu'_a, L_a) equals mu_star < 1, and K^infinity_a is finite."
+conventions = "mu_star is bestMean nu; the suboptimality of a is a separate hypothesis."
+source = "[INC-P016, def:constant]"
+
+[checks]
+witness = ["Incognita.P016.isCriticalArm_nuHalf"]
+known_cases = []
+exclusion = ["Incognita.TransferBandits.not_isCriticalArm_of_bestMean_eq_one", "Incognita.P016.not_isCriticalArm_nuHalf"]
+non_vacuity = ["Incognita.P016.sample_path_lower_bound_satisfiable"]

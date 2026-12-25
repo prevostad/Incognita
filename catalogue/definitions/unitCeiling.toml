@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitCeiling"
+module = "Incognita.TransferBandits.CriticalArm"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "def:constant"
+meaning = "The ceiling beta(P, l): the supremum of the means of the laws on [0, 1] within l of P for the distance d."
+conventions = "A real supremum of numbers of [0, 1]; for P on [0, 1] and l >= 0 the set contains the mean of P."
+source = "[INC-P016, def:constant]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.integral_id_le_unitCeiling", "Incognita.TransferBandits.unitCeiling_unitMeanClass_dirac_zero"]
+exclusion = []
+non_vacuity = ["Incognita.P016.sample_path_lower_bound_satisfiable"]

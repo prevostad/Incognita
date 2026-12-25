@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.sourceGame"
+module = "Incognita.TransferBandits.SourceStrategy"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "def:model"
+meaning = "The law of (source data, online history) at horizon T, for source laws nu', a source strategy rho, target laws nu and a learner pi that may depend on T."
+conventions = "Source stacks indexed by any finite type iota; rho T is any size map (measurable or a size rule, as a separate hypothesis); the randomisation U' is a sequence of independent uniform variables, as in P003."
+source = "[INC-P016, def:model]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.sourceGame_toPriorData"]
+exclusion = []
+non_vacuity = ["Incognita.P016.exchange_rate_source_satisfiable", "Incognita.P016.offline_same_laws_satisfiable", "Incognita.P016.sample_path_lower_bound_satisfiable"]
