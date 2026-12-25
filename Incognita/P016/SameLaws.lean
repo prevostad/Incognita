@@ -5,13 +5,10 @@ Authors: Incognita contributors
 -/
 module
 
-public import Exploration.P016.ExchangeRateSource
 public import Incognita.P013.Gain
+public import Incognita.P016.ExchangeRateSource
 
-/-! # P016, cor:same-laws: offline data from the target laws (draft)
-
-It waits here for `ExchangeRateSource`, and a later proof pull request moves it to
-`Incognita/P016/`.
+/-! # P016, cor:same-laws: offline data from the target laws
 
 Proof of `Incognita.Statements.P016.offline_same_laws` [INC-P016, Corollary `cor:same-laws`],
 following the paper. Two lemmas are shared with [INC-P016, Theorem `thm:main`].
@@ -24,11 +21,11 @@ following the paper. Two lemmas are shared with [INC-P016, Theorem `thm:main`].
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory InformationTheory Filter LMLExplore.Identification
-open Incognita.TransferBandits Incognita.P016
+open Incognita.TransferBandits
 
 open scoped ENNReal Topology
 
-namespace Incognita.Exploration.P016
+namespace Incognita.P016
 
 /-- `exchange_rate_source` for an alternative that replaces the pair of laws of the arm `a` by
 `(R, R')`, and any events `S T` on which `κ N_a(T) + κ' N'_a(T) ≤ (1 - δ) log T`. -/
@@ -240,4 +237,4 @@ theorem offline_same_laws {α : Type*} [Fintype α] [MeasurableSpace α] [Measur
   have h1 : (0 : ℝ) ≤ sourceCount a x.1 / Real.log T := by positivity
   linarith
 
-end Incognita.Exploration.P016
+end Incognita.P016

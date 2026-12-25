@@ -10,10 +10,7 @@ public import Incognita.P016.SourceData
 public import Mathlib.Data.EReal.BigOperators
 public import Mathlib.Probability.Kernel.Representation
 
-/-! # P016: the stack representation of a randomised learner (draft)
-
-Complete, without `sorry`: it waits here only for the size limit of a pull request, and the next
-proof pull request moves it to `Incognita/P016/`, before `ExchangeRateSource`, which uses it.
+/-! # P016: the stack representation of a randomised learner
 
 The game `priorGame` has the randomisation of the learner in its kernels, while [INC-P016,
 Proposition `prop:general`] is stated in the stack model, with an explicit randomisation. The bridge
@@ -30,11 +27,11 @@ of the prior data, of a sequence of independent uniform variables and of the his
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Learning Incognita.TransferBandits Incognita.P016
+open MeasureTheory ProbabilityTheory Learning Incognita.TransferBandits
 
 open scoped ENNReal unitInterval
 
-namespace Incognita.Exploration.P016
+namespace Incognita.P016
 
 /-- [INC-P016, Lemma `lem:source-lr`], almost surely under `ν'`: the log-likelihood ratio `λ` of the
 source data is the real sum of the log-likelihood ratios of the samples received. -/
@@ -173,11 +170,11 @@ lemma exists_priorGame_eq_map_priorStackHist [Finite α] [Nonempty α] [Measurab
 /-- The stack model whose prior data are the source data of the sizes `N` is the image of the
 product of the source space and of the target stacks. -/
 lemma priorStackMeasure_sourceLaw {ι 𝒱 : Type*} [MeasurableSpace ι] [MeasurableSpace 𝒱]
-    (ν' : Kernel ι ℝ) [IsMarkovKernel ν'] {N : SourceSpace ι → ι → ℕ} (hN : Measurable N)
+    (ν' : Kernel ι ℝ) {N : SourceSpace ι → ι → ℕ} (hN : Measurable N)
     (Q : Measure 𝒱) [IsProbabilityMeasure Q] (ν : Kernel α ℝ) [IsMarkovKernel ν] :
     priorStackMeasure (sourceLaw ν' N) Q ν =
       (priorStackMeasure (sourceMeasure ν') Q ν).map (Prod.map (sourceData N) id) := by
   rw [priorStackMeasure, priorStackMeasure, sourceLaw,
     ← Measure.map_prod_map _ _ (measurable_sourceData hN) measurable_id, Measure.map_id]
 
-end Incognita.Exploration.P016
+end Incognita.P016

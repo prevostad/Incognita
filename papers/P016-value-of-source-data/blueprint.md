@@ -19,8 +19,10 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:source-lr | proved | `Incognita.P016.source_likelihood_ratio` | in `Incognita/P016/SourceData.lean`, from [INC-P003, lem:source-law] (`sourceLaw_eq_withDensity_prod`) and the logarithm of a product in `EReal` |
 | lem:lln | frozen | `Incognita.Statements.P016.uniform_lln` | proof: `Incognita.P016.uniform_lln` |
 | lem:lln | proved | `Incognita.P016.uniform_lln` | in `Incognita/P016/UniformLLN.lean`: the strong law in the form `Incognita.tendsto_infinitePi_exists_lt_sum_llr`, as `s η/(2B) ≤ (η/2) log T` for `s ≤ B log T` |
-| prop:exchange | frozen | `Incognita.Statements.P016.exchange_rate_source` | complete draft, without `sorry`, in `Exploration/P016/ExchangeRateSource.lean` and `SourceGameStack.lean` |
-| cor:same-laws | frozen | `Incognita.Statements.P016.offline_same_laws` | decision 7; complete draft, without `sorry`, in `Exploration/P016/SameLaws.lean` |
+| prop:exchange | frozen | `Incognita.Statements.P016.exchange_rate_source` | proof: `Incognita.P016.exchange_rate_source` |
+| prop:exchange | proved | `Incognita.P016.exchange_rate_source` | in `Incognita/P016/ExchangeRateSource.lean`, as in the paper, with a fixed small `γ > 0` instead of `γ_T → 0` in case (B). The game is brought to the stack model of prop:general by `exists_priorGame_eq_map_priorStackHist` (`Incognita/P016/SourceGameStack.lean`). Instance not used: `[MeasurableSingletonClass ι]` |
+| cor:same-laws | frozen | `Incognita.Statements.P016.offline_same_laws` | decision 7; proof: `Incognita.P016.offline_same_laws` |
+| cor:same-laws | proved | `Incognita.P016.offline_same_laws` | in `Incognita/P016/SameLaws.lean`, as in the paper; Step 1 (`κ_a > 0`) is `Incognita.P013.kInfUpper_unitIntervalLaws_pos` |
 | lem:perturb | frozen | `Incognita.Statements.P016.strict_alternatives` | decision 8; proof: `Incognita.P016.strict_alternatives` |
 | lem:perturb | proved | `Incognita.P016.strict_alternatives` | in `Incognita/P016/StrictAlternatives.lean`, as in the paper, with `1 - s = e^{-η}`. Hypotheses not used: those on `P, P'` and the finiteness of the divergences |
 | thm:main | frozen | `Incognita.Statements.P016.sample_path_lower_bound` | (i), (ii) and (iii); decision 7; complete draft, without `sorry`, in `Exploration/P016/SamplePathLowerBound.lean` and `InnerAlternative.lean` |

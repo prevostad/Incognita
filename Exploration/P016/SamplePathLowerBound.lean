@@ -6,15 +6,15 @@ Authors: Incognita contributors
 module
 
 public import Exploration.P016.InnerAlternative
-public import Exploration.P016.SameLaws
 public import Incognita.P013.ConstantContinuity
 public import Incognita.P013.RefinedUpperBound
+public import Incognita.P016.SameLaws
 public import Incognita.P016.StrictAlternatives
 
 /-! # P016, thm:main: the sample-path lower bound (draft)
 
-It waits here for `ExchangeRateSource`, and a later proof pull request moves it to
-`Incognita/P016/`.
+Complete, without `sorry`: it waits here only for the size limit of a pull request, and the next
+proof pull request moves it to `Incognita/P016/`, with `InnerAlternative`.
 
 Proof of `Incognita.Statements.P016.sample_path_lower_bound` [INC-P016, Theorem `thm:main`],
 following the paper.

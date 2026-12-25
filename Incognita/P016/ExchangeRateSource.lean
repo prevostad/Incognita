@@ -5,15 +5,12 @@ Authors: Incognita contributors
 -/
 module
 
-public import Exploration.P016.SourceGameStack
 public import Incognita.P008.Alternative
 public import Incognita.P016.ExchangeRate
+public import Incognita.P016.SourceGameStack
 public import Incognita.TransferBandits.SourceStrategy
 
-/-! # P016, prop:exchange: the exchange rate for source samples (draft)
-
-Complete, without `sorry`: it waits here only for the size limit of a pull request, and the next
-proof pull request moves it to `Incognita/P016/`.
+/-! # P016, prop:exchange: the exchange rate for source samples
 
 Proof of `Incognita.Statements.P016.exchange_rate_source` [INC-P016, Proposition `prop:exchange`],
 following the paper. All the events live on one probability space, the stack model
@@ -31,11 +28,11 @@ following the paper. All the events live on one probability space, the stack mod
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory InformationTheory Filter
-open Incognita.TransferBandits Incognita.P016
+open Incognita.TransferBandits
 
 open scoped ENNReal Topology
 
-namespace Incognita.Exploration.P016
+namespace Incognita.P016
 
 section OneSizeRule
 
@@ -228,7 +225,9 @@ lemma tendsto_measure_exists_lt_sum_llr_source {ι : Type*} [Finite ι] [Measura
 
 /-- [INC-P016, Proposition `prop:exchange`] With probability tending to `1`, the pulls of `a` and
 the source samples, weighted by their divergences to an alternative of the class where `a` is
-optimal, add up to more than `(1 - δ) log T`. -/
+optimal, add up to more than `(1 - δ) log T`. That the singletons of `ι` are measurable is not
+used. -/
+@[nolint unusedArguments]
 theorem exchange_rate_source {α ι : Type*} [Fintype α] [MeasurableSpace α]
     [MeasurableSingletonClass α] [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
     (hK : 2 ≤ Fintype.card α) {I : Set (Kernel α ℝ × Kernel ι ℝ)}
@@ -468,4 +467,4 @@ theorem exchange_rate_source {α ι : Type*} [Fintype α] [MeasurableSpace α]
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
       (Eventually.of_forall fun _ ↦ zero_le) hunion
 
-end Incognita.Exploration.P016
+end Incognita.P016
