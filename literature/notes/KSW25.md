@@ -4,10 +4,10 @@
 |---|---|
 | Work | D. Kuhn, S. Shafiee, W. Wiesemann, *Distributionally robust optimization*, Acta Numerica 34, 579–804, 2025 |
 | Identifiers | DOI 10.1017/S0962492924000084, arXiv 2411.02549 |
-| Read | arXiv PDF, text layer (222 pages; page numbers below are those of this PDF): Definition 2.10, Proposition 2.11, §2.2.3 (total variation ambiguity sets), Proposition 6.13 with its proof and the paragraphs around it (pp. 105–106). The Acta Numerica version not compared. Everything else not read |
-| By, date | Claude Opus 5.6 (bibliographer), 2026-12-25 |
+| Read | arXiv PDF, text layer (222 pages; page numbers below are those of this PDF): Definition 2.10, Proposition 2.11, §2.2.3 (total variation ambiguity sets), Proposition 6.13 with its proof and the paragraphs around it (pp. 105–106); then page images of p. 25 (Proposition 2.11, the total variation ambiguity set) and pp. 105–107 of v3 (Proposition 6.13, its proof, the restricted ball). The Acta Numerica version not compared. Everything else not read |
+| By, date | Claude Opus 5.6 (bibliographer), 2026-12-25; Claude Opus 5.6 (fix-pr), 2026-12-25 (page images) |
 
-The displays below are rebuilt from the text layer; the words are the source's.
+The words are the source's; Proposition 6.13 and its proof were compared with the page images.
 
 ## Results
 
@@ -29,9 +29,11 @@ $\tau\le1$ is an infimum over $[0,1]$, since the function is nonincreasing on $\
 
 ## Techniques
 
-The worst case over a total variation ball as a mixture of the essential supremum and the conditional value at risk. The
-survey credits Jiang and Guan (2018, Theorem 1) and Shapiro (2017, Example 3.7) for the ball restricted to laws absolutely
-continuous with respect to $\hat{\mathbb P}$, and Rahimian et al. (2019) for a finite $\mathcal Z$; none of the three was read.
+The worst case over a total variation ball as a mixture of the supremum of the loss over $\mathcal Z$ and the conditional value at
+risk, (6.13). For the ball restricted to laws absolutely continuous with respect to $\hat{\mathbb P}$, the essential supremum of the
+loss under $\hat{\mathbb P}$ replaces the supremum over $\mathcal Z$, and the value "may be strictly smaller than (6.13)" (p. 107). The
+survey credits Jiang and Guan (2018, Theorem 1) and Shapiro (2017, Example 3.7) for the restricted ball, and Rahimian et al.
+(2019) for the unrestricted ball with a finite $\mathcal Z$ (p. 25); none of the three was read.
 
 ## Where Incognita uses it
 

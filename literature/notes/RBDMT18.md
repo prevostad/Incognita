@@ -4,10 +4,10 @@
 |---|---|
 | Work | M. Rowland, M. G. Bellemare, W. Dabney, R. Munos, Y. W. Teh, *An Analysis of Categorical Distributional Reinforcement Learning*, Proceedings of the Twenty-First International Conference on Artificial Intelligence and Statistics (AISTATS), PMLR 84:29–37, 2018 |
 | Identifiers | arXiv 1802.08163, proceedings.mlr.press/v84/rowland18a.html |
-| Read | arXiv v1 PDF (22 Feb 2018), text layer: §3.3–§3.4 ((7), (8), Lemma 2 and the paragraph after it), §4.1 (Definition 3, Proposition 1, Lemma 3), Proposition 3, Appendix §7 (Proposition 6 and its proof), Appendix §9 (proofs of Lemma 2, Proposition 1, Lemma 3, Proposition 5). Not read: the convergence analysis of §4.3 and its proofs. The PMLR PDF not compared |
-| By, date | Claude Opus 5.6 (bibliographer), 2026-12-25 |
+| Read | arXiv v1 PDF (22 Feb 2018), text layer: §3.3–§3.4 ((7), (8), Lemma 2 and the paragraph after it), §4.1 (Definition 3, Proposition 1, Lemma 3), Proposition 3, Appendix §7 (Proposition 6 and its proof), Appendix §9 (proofs of Lemma 2, Proposition 1, Lemma 3, Proposition 5). Then page images of pp. 3–7 and 10–12 (Definition 2, (7), Lemmas 2–3, Propositions 1, 5 and 6, proofs of Lemmas 2–3 and Propositions 1 and 6). Not read: the proofs of the convergence analysis of §4.3. The PMLR PDF not compared |
+| By, date | Claude Opus 5.6 (bibliographer), 2026-12-25; Claude Opus 5.6 (fix-pr), 2026-12-25 (page images) |
 
-The displays below are rebuilt from the text layer; the words are the source's.
+The words are the source's; the displays and Lemma 2 were compared with the page images.
 
 ## Results
 
@@ -18,9 +18,13 @@ Bellemare, Dabney and Munos (2017, the C51 algorithm; not read).
 - **Proposition 1.** "The Cramér metric $\ell_2$ endows a particular subset of $\mathcal P(\mathbb R)$ with a notion of orthogonal
   projection, and the orthogonal projection onto the subset $\mathcal P$ is exactly the heuristic projection $\Pi_{\mathcal C}$.
   Consequently, $\Pi_{\mathcal C}$ is a non-expansion with respect to $\ell_2$."
-- **Lemma 2.** "The operator $\Pi_{\mathcal C}\mathcal T^\pi$ is in general not a contraction in $d_p$, for $p>1$." Proof: $z_1=0$, $z_2=1$,
-  $\nu_1=\delta_{1/4}$, $\nu_2=\delta_{3/4}$. The next sentence says that contractivity with respect to $d_1$ (the Wasserstein distance of
-  order 1) "is in fact maintained"; no proof was found in the parts read.
+- **Definition 2** (in part). $d_p$ is the $p$-Wasserstein distance between two laws, and $\overline d_p$ the supremum metric between two
+  families of laws indexed by the state-action pairs: $\overline d_p(\eta,\mu)=\sup_{(x,a)}d_p(\eta^{(x,a)},\mu^{(x,a)})$.
+- **Lemma 2.** "The operator $\Pi_{\mathcal C}\mathcal T^\pi$ is in general not a contraction in $\overline d_p$, for $p>1$." Here
+  $\mathcal T^\pi$ is the distributional Bellman operator, (3). The proof shows that $\Pi_{\mathcal C}$ alone can expand $d_p$ for $p>1$:
+  $z_1=0$, $z_2=1$, $\nu_1=\delta_{1/4}$, $\nu_2=\delta_{3/4}$. The next sentence says that contractivity with respect to $\overline d_1$
+  "is in fact maintained": it concerns the composed operator $\Pi_{\mathcal C}\mathcal T^\pi$, not $\Pi_{\mathcal C}$ alone, and no proof
+  was found in the parts read.
 - **Proposition 5** (second claim). The projection $\Pi_{\mathcal C}$ is monotone for stochastic dominance.
 - **Proposition 6** (Appendix §7). "For each $i=1,\dots,K$, define $h_{z_i}:\mathbb R\to[0,1]$ to be the (possibly asymmetric) hat function
   centered in $z_i$ defined by" $h_{z_i}(x)=\frac{z_{i+1}-x}{z_{i+1}-z_i}$ for $x\in[z_i,z_{i+1}]$ and $1\le i<K$;
