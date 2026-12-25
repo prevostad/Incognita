@@ -13,6 +13,7 @@ public import Incognita.BatchedBandits.DualGrid
 public import Incognita.BatchedBandits.EmpiricalArms
 public import Incognita.BatchedBandits.ExampleLearners
 public import Incognita.BatchedBandits.FEML
+public import Incognita.BatchedBandits.GapUniform
 public import Incognita.BatchedBandits.Grid
 public import Incognita.BatchedBandits.GridClasses
 public import Incognita.BatchedBandits.HY
@@ -50,6 +51,9 @@ public import Incognita.BatchedBandits.LogInequalities
 public import Incognita.BatchedBandits.LowerBound
 public import Incognita.BatchedBandits.LowerBound.Assembly
 public import Incognita.BatchedBandits.MaskedHistory
+public import Incognita.BatchedBandits.MeanBandit
+public import Incognita.BatchedBandits.NAP
+public import Incognita.BatchedBandits.NAPSchedule
 public import Incognita.BatchedBandits.OneBatchAhead
 public import Incognita.BatchedBandits.Plan
 public import Incognita.BatchedBandits.Postponed

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.IsPlanCapped"
+module = "Incognita.BatchedBandits.NAPSchedule"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:capped"
+meaning = "The plan of degree r and level lam computed at t_l is its second term and not the first one at s = t_(l+1) / 2: the second term is smaller than the first one."
+conventions = "The paper's definition at the rank l + 1. The first term is 0 when its numerator is 0, and infinite when only its denominator is 0."
+source = "[INC-P015, Definition def:capped]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.NAP.IsPlanCapped.plan_eq", "Incognita.BatchedBandits.NAP.plan_eq_of_not_isPlanCapped"]
+exclusion = []
+non_vacuity = []

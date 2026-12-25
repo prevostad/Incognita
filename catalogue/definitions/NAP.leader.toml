@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.leader"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The leader b_l: the arm with the largest empirical mean at t_l, the first one in the order e in case of ties."
+conventions = "firstArgmax of HY.pseudoMean 0."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.NAP.leader_eq_bestSampled"]
+exclusion = []
+non_vacuity = []

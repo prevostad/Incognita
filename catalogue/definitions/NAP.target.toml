@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.target"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The target T_l(a, s) for the parameters (b, w): the largest of the net and the plan of degree b, with levels (1 + w/4) x_l and (1 + w) x_l, and of the net and the plan of degree 1/2, with levels 1/2 - w/8 and 1/2."
+conventions = "The budget of a plan multiplies its level by x_l again, as in the paper."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

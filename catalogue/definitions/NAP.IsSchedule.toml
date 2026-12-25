@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.IsSchedule"
+module = "Incognita.BatchedBandits.NAPSchedule"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "ass:schedule"
+meaning = "The conditions on the parameters: from the rank 1 on, beta is non-decreasing, omega is non-increasing with values in (0, 1], and (1 + omega 1) x <= beta 1."
+conventions = "The other parts of the assumption (Gaussian rewards, grid with ratios tending to x > 1) are hypotheses of the statements."
+source = "[INC-P015, Assumption ass:schedule]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.NAP.isSchedule_const"]
+known_cases = ["Incognita.BatchedBandits.NAP.IsSchedule.mul_le"]
+exclusion = ["Incognita.BatchedBandits.NAP.not_isSchedule_const"]
+non_vacuity = []

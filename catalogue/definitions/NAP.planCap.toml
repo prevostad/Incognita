@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.planCap"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The second term N_a(t_l) max(log s, 1)^2 of a plan."
+conventions = "In R."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.tiltCost"
+module = "Incognita.BatchedBandits.MeanBandit"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:costs"
+meaning = "The cost kl(r, M) + beta kl(r, xi) of a pull of an arm whose rewards look as if its mean were r. The paper's B(rho, xi) is the case r = rho, its A(xi) the case r = mu_a, with M the largest mean."
+conventions = "kl is LMLExplore's real expFamilyDiv, in the mean parametrisation."
+source = "[INC-P015, Definition def:costs]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.tiltCost_pos", "Incognita.BatchedBandits.tiltCost_gaussianReal"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.ceiling"
+module = "Incognita.BatchedBandits.NAPSchedule"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:rank-constants"
+meaning = "The ceiling R_l = (1 + w/4) x_l log(2 t_(l+1))."
+conventions = "x_l is Grid.ratio."
+source = "[INC-P015, Definition def:rank-constants]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.NAP.net_two_mul_t_succ"]
+exclusion = []
+non_vacuity = []

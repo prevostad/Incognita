@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.driftRate"
+module = "Incognita.BatchedBandits.NAPSchedule"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:rank-constants"
+meaning = "The rate gamma = w x^2 / (8 b)."
+conventions = "Used for b > 0."
+source = "[INC-P015, Definition def:rank-constants]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

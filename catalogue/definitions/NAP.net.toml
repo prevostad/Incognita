@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.net"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The net of degree r and level lam at the round s: exp((lam log s - I_l(a))_+ / r)."
+conventions = "s is a real number; used for r > 0."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.NAP.natCast_lt_net_iff"]
+exclusion = []
+non_vacuity = []

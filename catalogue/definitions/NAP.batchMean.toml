@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.batchMean"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The mean of the rewards of c in batch j, 0 if there is none."
+conventions = "The value 0 comes from x / 0 = 0, as in the paper."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.NAP.batchMean_one"]
+exclusion = []
+non_vacuity = []

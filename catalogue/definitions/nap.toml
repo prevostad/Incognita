@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.nap"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The scheduled learner NAP on the grid g with the sequences beta and omega: the deterministic algorithm that pulls NAP.next. The paper's NAP(b, w) has constant sequences."
+conventions = "An LML Algorithm Unit alpha R; beta > 1 and omega in (0, 1] are hypotheses of the statements. The values at the rank 0 are not used."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.isBatched_nap", "Incognita.BatchedBandits.infoModel_nap"]
+known_cases = ["Incognita.BatchedBandits.nap_policy"]
+exclusion = []
+non_vacuity = []
