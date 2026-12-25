@@ -5,10 +5,13 @@ Authors: Incognita contributors
 -/
 module
 
-public import Exploration.P014.TwoAheadBound
+public import Incognita.BatchedBandits.TwoAheadBound
 public import Incognita.BatchedBandits.TwoAheadLearners
 
-/-! # P014 (draft): the level assumption holds on the doubly exponential grid -/
+/-! # P014: the level assumption holds on the doubly exponential grid
+
+`exists_levelFits_doublyExp`: a witness for `TwoAhead.LevelFits` [INC-P014, Assumption `ass:level`],
+with the level of the learner `TA₃`. -/
 
 @[expose] public section
 

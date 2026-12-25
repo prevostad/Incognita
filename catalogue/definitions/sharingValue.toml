@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.sharingValue"
+module = "Incognita.BatchedBandits.Benchmark"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:bench"
+meaning = "The infimum of sum over S of w_a kappa_a over sharingSet: the common form of Gamma_l (def:bench), v(nu) (cor:logbatch) and F(n, m) (lem:sharing)."
+conventions = "0 if the constraints cannot be met."
+source = "[INC-P014, Definition def:bench]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.sharingValue_singleton"]
+exclusion = []
+non_vacuity = []

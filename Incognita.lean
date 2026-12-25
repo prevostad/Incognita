@@ -3,6 +3,7 @@ module  -- shake: keep-all --deprecated_module: ignore
 public import Incognita.Basic
 public import Incognita.BatchedBandits.BSP
 public import Incognita.BatchedBandits.Batched
+public import Incognita.BatchedBandits.Benchmark
 public import Incognita.BatchedBandits.BernoulliClasses
 public import Incognita.BatchedBandits.ChangeOfMeasure
 public import Incognita.BatchedBandits.Consistency
@@ -13,6 +14,7 @@ public import Incognita.BatchedBandits.EmpiricalArms
 public import Incognita.BatchedBandits.ExampleLearners
 public import Incognita.BatchedBandits.FEML
 public import Incognita.BatchedBandits.Grid
+public import Incognita.BatchedBandits.GridClasses
 public import Incognita.BatchedBandits.HY
 public import Incognita.BatchedBandits.HY.Amb.Basic
 public import Incognita.BatchedBandits.HY.Amb.Prob
@@ -59,6 +61,7 @@ public import Incognita.BatchedBandits.Thinned
 public import Incognita.BatchedBandits.Tilt
 public import Incognita.BatchedBandits.TiltedMeasure
 public import Incognita.BatchedBandits.TwoAhead
+public import Incognita.BatchedBandits.TwoAheadBound
 public import Incognita.BatchedBandits.TwoAheadLearners
 public import Incognita.BatchedBandits.TwoBatchesAhead
 public import Incognita.BatchedBandits.UpperBoundAssembly
@@ -606,6 +609,7 @@ public import Incognita.P013.Unrounding
 public import Incognita.P013.WassersteinEmpirical
 public import Incognita.P013.Witnesses
 public import Incognita.P014.Checks
+public import Incognita.P014.LevelFits
 public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct

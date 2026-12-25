@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.groupPriceFactor"
+module = "Incognita.BatchedBandits.GridClasses"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:groups"
+meaning = "The worst-case factor over the grids with groups of short batches: sup over g of limsup_l K_a E[N_a(t_l)] / log r_(k(l)+2)."
+conventions = "As priceFactor."
+source = "[INC-P014, Definition def:groups]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.eventually_longEnd_groupIndex_add_two"]
+exclusion = []
+non_vacuity = []

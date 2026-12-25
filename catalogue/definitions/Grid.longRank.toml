@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.longRank"
+module = "Incognita.BatchedBandits.GridClasses"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:groups"
+meaning = "The rank in the grid of the end r_k, k >= 1."
+conventions = "Nat.nth from 0; the value is 0 if there are fewer than k such ends."
+source = "[INC-P014, Definition def:groups]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.isLongEnd_longRank", "Incognita.BatchedBandits.Grid.longRank_succ", "Incognita.BatchedBandits.Grid.longRank_groupIndex_add"]
+exclusion = []
+non_vacuity = []

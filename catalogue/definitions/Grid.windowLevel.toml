@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.windowLevel"
+module = "Incognita.BatchedBandits.Benchmark"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:bench"
+meaning = "The number beta_l(theta): the largest log t_(q+1) over the ranks q of the window."
+conventions = "A supremum in R, attained when theta_(l+1) >= 0 (exists_windowLevel_eq)."
+source = "[INC-P014, Definition def:bench]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.exists_windowLevel_eq", "Incognita.BatchedBandits.Grid.log_t_add_two_le_windowLevel", "Incognita.BatchedBandits.Grid.windowLevel_eq_log_t_add_two"]
+exclusion = []
+non_vacuity = []

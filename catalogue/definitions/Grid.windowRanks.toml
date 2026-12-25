@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.windowRanks"
+module = "Incognita.BatchedBandits.Benchmark"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:bench"
+meaning = "The ranks q >= l + 1 with t_q <= t_(l+1) + theta_(l+1) log t_(l+1)."
+conventions = "A finite set (finite_windowRanks)."
+source = "[INC-P014, Definition def:bench]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.Grid.succ_mem_windowRanks"]
+known_cases = []
+exclusion = []
+non_vacuity = []
