@@ -625,7 +625,11 @@ public import Incognita.P014.LevelFits
 public import Incognita.P014.LowerBounds
 public import Incognita.P014.PriceLower
 public import Incognita.P014.ShortBatches
+public import Incognita.P014.StackEvents
 public import Incognita.P014.StageGrid
+public import Incognita.P014.TwoAheadLeader
+public import Incognita.P014.TwoAheadRun
+public import Incognita.P014.TwoAheadTail
 public import Incognita.P014.Typical
 public import Incognita.P014.Witnesses
 public import Incognita.StochasticBandits.ExpFamilyClasses

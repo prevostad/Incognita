@@ -142,6 +142,17 @@ that the hypothesis of (iii) holds too.
 | thm:adapt (i), (ii) | Incognita.P014.adapt_lower | `Incognita/P014/PriceLower.lean`; `ofReal_pow_le_priceFactor_one` with $r=1$ |
 | thm:price (i) | Incognita.P014.price_lower | `Incognita/P014/PriceLower.lean`; for $k\le1$, `ofReal_pow_le_priceFactor_one` with $r=0$; for $k=2$, `adapt_lower`; for $k\ge3$, `main_lower` |
 | cor:three (i), (ii) | Incognita.P014.three_ends_necessary | `Incognita/P014/PriceLower.lean`; the paper's proof, from `adapt_lower` |
+| lem:service | Incognita.P014.TwoAhead.net_le_pullCount_leader, Incognita.P014.TwoAhead.net_or_le_pullCount | `Incognita/P014/TwoAheadRun.lean`; the paper's proof, from the rule at a round (`batch_rule`). The first lemma is (i) for the leader; the second one covers the other arms, open or rejected |
+| lem:decomp | Incognita.P014.TwoAhead.pullCount_le_add_sum_add | `Incognita/P014/TwoAheadRun.lean`; induction on the batch, with any rank $i_1\ge1$ and any upper bound `M` of the targets in the place of their maximum; no assumption on the levels |
+| lem:targets | Incognita.P014.TwoAhead.target_le, Incognita.P014.TwoAhead.target_le_net | `Incognita/P014/TwoAheadRun.lean`; the paper's proof. The first lemma is the case where neither $\mathcal E_i$ nor $\mathcal E_{i-1}$ holds, for any $k\ge2\underline\Delta^2$ in the place of $\mathcal K_a$; the second one is $n_{i,a}(u)\le U_{i+1}$, for the other case |
+| lem:kdev | Incognita.P014.measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le | `Incognita/P014/StackEvents.lean`; the paper's proof, stated on the runs: the event is that the divergence is wrong at some cutoff with $n$ pulls of the arm |
+| lem:leader | Incognita.P014.TwoAhead.measureReal_subopt_leader_le | `Incognita/P014/TwoAheadLeader.lean`; the paper's proof and its constant $C_1$; the case distinction (`subopt_leader_cases`) is pathwise. The rank is $e=\ell+2$ with $\ell\ge i_0$ and $\ell\ge1$ |
+| lem:tail, before the summation | Incognita.P014.TwoAhead.wrong_estimate_cases, Incognita.P014.measure_exists_pullCount_eq_lt_abs_sub_le | `Incognita/P014/TwoAheadTail.lean`, `StackEvents.lean`; the four causes of a wrong estimate on a run, and the terms of $P_2$ at each count (those of $P_1$ and $P_3$ are `lem:leader` and `lem:kdev`; those of $P_4$ are the library's `Incognita.P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le`, see the route). The sums over the ranks and the counts are not done; see the route for `thm:explicit` below |
+
+The paper takes the rewards from stacks $Z_{c,n}$. In Lean the run is that of `trajMeasure`, and
+`measure_exists_pullCount_eq_le` (`Incognita/P014/StackEvents.lean`) transfers the bounds: an event on the
+empirical mean and divergence of $c$ at some cutoff $s$ with $N_c(s)=n$ has at most the probability of the
+same event for $n$ independent rewards of law $\nu_c$.
 
 The two constructions of a grid against the learner (`thm:price`(i) and `thm:adapt`(i)-(ii)) are one in Lean.
 In `Incognita/P014/StageGrid.lean` a grid is given by a set $S$ of ranks: the ends double, except after the
@@ -496,9 +507,25 @@ The definitions, read back from Lean alone:
 All the definitions are in the library.
 
 1. `thm:explicit`, `cor:uniform` and the lemmas on `TwoAhead`: `lem:service`, `lem:leader`,
-   `lem:decomp`, `lem:targets`, `lem:tail`, `lem:kdev`, `lem:asym`, `lem:informed`, `lem:thinned`;
+   `lem:decomp`, `lem:targets`, `lem:tail`, `lem:kdev`, `lem:asym`, `lem:informed`, `lem:thinned`
+   (some are already proved, see "Proofs");
 2. the lemmas on `Prepare` (`lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`,
    `lem:prep-bad`, `lem:prep-path`) and `lem:sharing`.
+
+**Route for the proof of `thm:explicit`** (the next step towards `main_upper`). The layer cake and the functions
+$P_i(y)$ of `lem:tail` are not needed. By `wrong_estimate_cases`, if the estimate at $t_e$ is wrong, then the
+leader at $t_e$ is sub-optimal, or there is a cause at some count $n$ with $h_e\le qn$, where $q$ is $1$,
+$\bar\kappa$ or $X$. Hence, on every run,
+$$\sup_e h_e^2\,1(\mathcal E_e)\ \le\ \sum_e h_e^2\,1(b_e\text{ sub-optimal})+\sum_n(qn)^2\,1(\text{cause at }n),$$
+with one sum over $n$ for each of the three causes (and over the arms for the two causes on means). The
+expectations of these sums over $n$ are the three series of $\mathcal R(\nu,a,X)$, by
+`measure_exists_pullCount_eq_lt_abs_sub_le`, `measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le` and
+`P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le`. The last one is Hoeffding's upper tail for the sum of
+the rewards at an exact count, used with $y=n(1-m_\star)/2$; `P012.BSP.pseudoMean_zero_history` rewrites the
+mean `HY.pseudoMean 0` of the fourth cause as `empMean`. For the first sum, $h_e\le Xh_{e-1}$ and
+$h^2e^{-\underline\Delta h/12}\le288/\underline\Delta^2$ in `measureReal_subopt_leader_le`, then
+$\sum_e t_{e+1}^{-(1+\underline\Delta/6)}\le6/\underline\Delta$ (`Grid.sum_mul_rpow_le`), give the paper's
+$1728X^2C_1/\underline\Delta^3$. The rest is `pullCount_le_add_sum_add` with `target_le` and `target_le_net`.
 
 Shapes already chosen for them: `liminf u ≥ L` is `∀ c < L, ∀ᶠ ℓ in atTop, c < u ℓ` and `limsup u ≤ L`
 is `∀ c > L, ∀ᶠ ℓ in atTop, u ℓ < c`, as in P000, P011 and P012; the `limsup` that enter a supremum
