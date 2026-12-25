@@ -467,3 +467,102 @@ lean = "Incognita.StochasticBandits.Relations.kinf_semiBounded_le_unit_of_kinf_a
 justification = "the case D = P[0,1], D' = S of the antitonicity in the class (P007 lem:kinf-basic), since P[0,1] is contained in S; same hypotheses, no constants"
 date = "2026-12-23"
 by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P006.klBer_monotone_pinsker"
+to = "Incognita.P012.klBer_continuousOn_monotone"
+lean = "Incognita.BatchedBandits.Relations.klBer_continuousOn_monotone_of_klBer_monotone_pinsker"
+justification = "P006 lem:kl (kl(p, .) nondecreasing on [p, 1], continuous on [p, 1), for p in [0, 1)), applied at p' and at 1 - p' through kl(1-p, 1-q) = kl(p, q), gives P012 lem:kinf-ber (i) (continuity on (0, 1), monotone on each side of p', for p' in (0, 1)); P006 also has p = 0, the end q = 1 and Pinsker's inequality; no constants"
+date = "2026-12-25"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P006.kinf_bernoulli"
+to = "Incognita.P012.kinf_bernoulli_eq_klBer"
+lean = "Incognita.BatchedBandits.Relations.kinf_bernoulli_eq_klBer_of_kinf_bernoulli"
+justification = "the same equality K_inf(Ber(p), m) = kl(p, m) on the laws on [0, 1]; P006 prop:kinf (iv) assumes p <= m < 1 with p in [0, 1], P012 lem:kinf-ber (ii) assumes 0 < p < m < 1"
+date = "2026-12-25"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P012.regret_limsup_twoLevel"
+to = "Incognita.P012.regret_limsup_boundary"
+lean = "Incognita.BatchedBandits.Relations.regret_limsup_boundary_of_twoLevel"
+justification = "with P012 lem:twolevel (i) (x^2 C_bd <= C_x): the two-level constant C_x is at least x^2 C_bd, and thm:twolevel (ii) holds for x >= 1 where thm:boundary (ii) assumes x > 1; same class, grid and learner. The frozen proof already goes this way"
+date = "2026-12-25"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P012.regret_liminf_twoLevel"
+to = "Incognita.P012.regret_liminf_boundary"
+lean = "Incognita.BatchedBandits.Relations.regret_liminf_boundary_of_twoLevel"
+justification = "with P012 lem:twolevel (i) (x^2 C_bd <= C_x): the same comparison for the liminf, under the same hypothesis of logarithmic counts; x >= 1 instead of x > 1. The frozen proof already goes this way"
+date = "2026-12-25"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P012.regret_lower_of_finite_confusing"
+to = "Incognita.P012.regret_lower_finite"
+lean = "Incognita.BatchedBandits.Relations.regret_lower_finite_of_finite_confusing"
+justification = "same bound x C(theta) on the liminf; prop:lower (ii) only assumes that the confusing instances of theta are finitely many, thm:main (i) that the class is finite. The frozen proof already goes this way"
+date = "2026-12-25"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P012.feml_limsup_regret"
+to = "Incognita.P012.feml_limsup_lt_sq"
+lean = "Incognita.BatchedBandits.Relations.feml_limsup_lt_sq_of_feml_limsup_regret"
+justification = "with P012 feml_isConsistent (the consistency claim) and structuredConstant_le_allocationCost (lem:chernoff (iv), C <= c_w < infinity): (1 + eps) x c_w < x^2 C as soon as x > (1 + eps) c_w / C, the condition of thm:main (iii); same hypotheses on the class, the grid and eps. The frozen proof already goes this way"
+date = "2026-12-25"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P000.hy_tendsto_regret"
+to = "Incognita.P012.order_hy"
+lean = "Incognita.BatchedBandits.Relations.order_hy_of_hy_tendsto_regret"
+justification = "with P000 hy_infoModel_zero and hy_isConsistent, and P006 kinf_bounds_of_gap_pos (0 < K_inf < infinity), all taken as hypotheses in the form of their frozen statements: a structured class is included in the class of all instances and C_P(theta) is P000's constant; same factor x^2. P000 has every w0 >= 0 and beta >= 2, and instances with several optimal arms"
+date = "2026-12-25"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P012.order_hy"
+to = "Incognita.P012.bernoulli_hy"
+lean = "Incognita.BatchedBandits.Relations.bernoulli_hy_of_order_hy"
+justification = "the case Theta = Theta_B, with P006 kinf_bernoulli and P012 bernoulli_constants (C_P(theta) = C(theta) on Theta_B); same limit x^2 C(theta), same x >= 1. The frozen proof goes through P000 directly"
+date = "2026-12-25"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P012.bernoulli_hy"
+to = "Incognita.P012.unimodal_hy"
+lean = "Incognita.BatchedBandits.Relations.unimodal_hy_of_bernoulli_hy"
+justification = "with the constants of cor:bernoulli: Theta_U is included in Theta_B, and the limit of HY at theta does not depend on the class; same constant, x >= 1 instead of x > 1"
+date = "2026-12-25"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P012.bernoulli_hy"
+to = "Incognita.P012.lipschitz_hy"
+lean = "Incognita.BatchedBandits.Relations.lipschitz_hy_of_bernoulli_hy"
+justification = "with the constants of cor:bernoulli: Theta_Lip is included in Theta_B, and the limit of HY at theta does not depend on the class; same constant, x >= 1 instead of x > 1, no hypothesis on the metric or on L"
+date = "2026-12-25"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P000.lower_limsup"
+to = "Incognita.P012.contrast_count_lower"
+lean = "Incognita.BatchedBandits.Relations.contrast_count_lower_of_lower_limsup"
+justification = "with P006 kinf_bernoulli at p = 0 (K_inf(Ber(0), 1/2) = kl(0, 1/2) = log 2): the case of the instance (Ber(1/2), Ber(0)); same constant x^2 / log 2, x >= 1 instead of x > 1. The frozen proof already goes this way"
+date = "2026-12-25"
+by = "claude-opus-5-6"
