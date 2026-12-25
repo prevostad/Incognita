@@ -7,6 +7,7 @@ module
 
 public import Incognita.P013.Witnesses
 public import Incognita.TransferBandits.CriticalArm
+public import Incognita.TransferBandits.SeveralSources
 public import Incognita.TransferBandits.SourceStrategy
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P016
@@ -16,7 +17,8 @@ an explicit instance satisfying all its hypotheses at once (AGENTS.md §6.4). Th
 `nuHalf`: `δ_0` on the arm `false` and `Ber(1/2)` on the arm `true`, so that `μ⋆ = 1/2 < 1` and the
 arm `false` is suboptimal; the alternative `nuAlt` has the law `Ber(3/4)` on the arm `false`. The
 learner is the source-ignoring KL-UCB of LMLExplore, which is consistent on all pairs of instances
-and for every source strategy.
+and for every source strategy, with one stack per arm or with any set of stacks
+(`klucbLearner_isConsistentUnder_any`).
 
 `isCriticalArm_nuHalf` is a witness of `IsCriticalArm`: with `L ≡ 1/2`, the mean gap and the source
 laws `nuHalf`, the ceiling of the arm `false` is `1/2 = μ⋆`.
@@ -279,5 +281,140 @@ lemma sample_path_lower_bound_satisfiable :
     (klucbLearner_isConsistentOnAllSizes (I := unitClosedDriftClass unitMeanClass fun _ ↦ 1)
       fun _ hp ↦ ⟨hp.1, hp.2.1⟩).sourceAssumption _ fun _ ↦ 0,
     false_suboptimal, not_isCriticalArm_nuHalf, hasTightRatio_constSize_zero nuHalf false⟩
+
+/-- Hypotheses of `constant_convex` (lem:convex): the mean gap, `L ≡ 1` and `ν = ν' = nuHalf`. -/
+lemma constant_convex_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (a : Bool),
+      2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧ ν ∈ unitBandits Bool ∧
+      ν' ∈ unitBandits Bool ∧ (ν a)[id] < bestMean ν :=
+  ⟨unitMeanClass, fun _ ↦ 1, nuHalf, nuHalf, false, P002.card_bool, P013.unitMeanClass_mem,
+    fun _ ↦ one_pos, nuHalf_mem, nuHalf_mem, false_suboptimal⟩
+
+/-- Hypotheses of `ceiling_formula` (lem:ceiling), those of its three claims included. -/
+lemma ceiling_formula_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (P P' : ProbabilityMeasure ℝ) (l : ℝ), 𝓕 ∈ unitDistanceClasses ∧
+      P ∈ unitIntervalLaws ∧ P' ∈ unitIntervalLaws ∧ 0 ≤ l :=
+  ⟨unitMeanClass, P013.lawZero, P013.lawHalf, 1, P013.unitMeanClass_mem, P013.lawZero_mem,
+    P013.lawHalf_mem, zero_le_one⟩
+
+/-! ### Several sources -/
+
+/-- The laws of one source, equal to the target laws `nuHalf`, indexed by `Bool × Fin 1`. -/
+noncomputable abbrev nuHalfSource : Kernel (Bool × Fin 1) ℝ := nuHalf.comap Prod.fst measurable_fst
+
+/-- The pair `(nuHalf, nuHalfSource)` is in `Θ_m` for `m = 1` and `L ≡ 1/2`. -/
+lemma nuHalf_mem_severalSourceClass :
+    (nuHalf, nuHalfSource) ∈ severalSourceClass meanBand fun _ : Bool × Fin 1 ↦ 1 / 2 :=
+  mem_severalSourceClass_meanBand.2 ⟨nuHalf_mem, ⟨inferInstance, fun j ↦ nuHalf_mem.2 j.1⟩,
+    fun k i ↦ by simp [Kernel.comap_apply]⟩
+
+/-- The expected numbers of pulls of the source-ignoring KL-UCB do not depend on the prior data. -/
+lemma integral_onlineCount_klucbLearner {ι : Type*} (Q : Measure (Source ι))
+    [IsProbabilityMeasure Q] (ν : Kernel Bool ℝ) [IsMarkovKernel ν] (k : Bool) (T : ℕ) :
+    ∫ x, (onlineCount k x.2 : ℝ) ∂(priorGame Q ν (klucbLearner ι T) T) = ∫ h, (onlineCount k h : ℝ)
+      ∂(onlineKernel (TransferAlgorithm.ofAlgorithm Bandits.klucb) ν T (0 : Source Bool)) := by
+  have h : (klucbLearner ι T).onlineKernel ν T = Kernel.const _
+      (onlineKernel (TransferAlgorithm.ofAlgorithm Bandits.klucb) ν T (0 : Source Bool)) :=
+    Kernel.ext fun z ↦ PriorDataAlgorithm.onlineKernel_ofAlgorithm _ ν T z _
+  rw [priorGame, h, Measure.compProd_const,
+    integral_fun_snd fun h : Fin T → Bool × ℝ ↦ (onlineCount k h : ℝ)]
+  simp
+
+/-- The source-ignoring KL-UCB is consistent for any source stacks and any sizes. -/
+lemma klucbLearner_isConsistentUnder_any {ι : Type*} [MeasurableSpace ι]
+    {I : Set (Kernel Bool ℝ × Kernel ι ℝ)}
+    (hI : ∀ p ∈ I, p.1 ∈ unitBandits Bool ∧ p.2 ∈ unitBandits ι)
+    (ρ : ℕ → SourceSpace ι → ι → ℕ) : IsConsistentUnder I ρ (klucbLearner ι) := by
+  intro ν ν' hνν' k hk c hc
+  obtain ⟨hν, hν'⟩ := hI _ hνν'
+  have : IsMarkovKernel ν := hν.1
+  have : IsMarkovKernel ν' := hν'.1
+  refine (klucbLearner_isConsistentUnder (fun _ ↦ constSize 0) (fun _ ↦ isSizeRule_constSize 0)
+    ν nuHalf ⟨hν, nuHalf_mem⟩ k hk c hc).congr fun T ↦ ?_
+  rw [sourceGame, sourceGame, integral_onlineCount_klucbLearner, integral_onlineCount_klucbLearner]
+
+/-- Hypotheses of `several_sources_alternative` (lem:alt-several): one source with the target laws
+`nuHalf` and `L ≡ 1/2`, so that the source of the arm `false` is at its boundary. -/
+lemma several_sources_alternative_satisfiable :
+    ∃ (m : ℕ) (L : Bool × Fin m → ℝ) (I : Set (Kernel Bool ℝ × Kernel (Bool × Fin m) ℝ))
+      (ν : Kernel Bool ℝ) (ν' : Kernel (Bool × Fin m) ℝ) (a : Bool) (P : ProbabilityMeasure ℝ)
+      (P' : Fin m → ProbabilityMeasure ℝ) (η : ℝ), 2 ≤ Fintype.card Bool ∧ 1 ≤ m ∧
+      (∀ j, 0 < L j) ∧ (I = severalSourceClass meanBand L ∨
+        I = severalSourceClass strictMeanBand L ∨ I = severalSourceClass oneSidedMeanBand L ∨
+        I = severalSourceClass strictOneSidedMeanBand L) ∧ (ν, ν') ∈ I ∧
+      (ν a)[id] < bestMean ν ∧ (P : Measure ℝ) = ν a ∧ (∀ i, (P' i : Measure ℝ) = ν' (a, i)) ∧
+      bestMean ν < 1 ∧ 0 < η :=
+  ⟨1, fun _ ↦ 1 / 2, _, nuHalf, nuHalfSource, false, P013.lawZero, fun _ ↦ P013.lawZero, 1,
+    P002.card_bool, le_rfl, fun _ ↦ by norm_num, Or.inl rfl, nuHalf_mem_severalSourceClass,
+    false_suboptimal, rfl, fun _ ↦ rfl, by rw [bestMean_nuHalf]; norm_num, one_pos⟩
+
+/-- Hypotheses of `several_sources_lower_bound` (thm:several): the instance of
+`several_sources_alternative_satisfiable`, no source samples and KL-UCB. The source of the arm
+`false` is at its boundary, and its ratios are tight. -/
+lemma several_sources_lower_bound_satisfiable :
+    ∃ (m : ℕ) (L : Bool × Fin m → ℝ) (I : Set (Kernel Bool ℝ × Kernel (Bool × Fin m) ℝ))
+      (ν : Kernel Bool ℝ) (ν' : Kernel (Bool × Fin m) ℝ)
+      (ρ : ℕ → SourceSpace (Bool × Fin m) → Bool × Fin m → ℕ)
+      (π : ℕ → PriorDataAlgorithm (Source (Bool × Fin m)) Bool) (a : Bool)
+      (P : ProbabilityMeasure ℝ) (P' : Fin m → ProbabilityMeasure ℝ), 2 ≤ Fintype.card Bool ∧
+      1 ≤ m ∧ (∀ j, 0 < L j) ∧ (I = severalSourceClass meanBand L ∨
+        I = severalSourceClass strictMeanBand L ∨ I = severalSourceClass oneSidedMeanBand L ∨
+        I = severalSourceClass strictOneSidedMeanBand L) ∧ (ν, ν') ∈ I ∧
+      SourceAssumption I ν' ρ π ∧ (ν a)[id] < bestMean ν ∧ (P : Measure ℝ) = ν a ∧
+      (∀ i, (P' i : Measure ℝ) = ν' (a, i)) ∧ (∃ i, (ν' (a, i))[id] = bestMean ν - L (a, i)) ∧
+      ∀ i, (ν' (a, i))[id] = bestMean ν - L (a, i) → HasTightRatio ν' ρ (a, i) := by
+  refine ⟨1, fun _ ↦ 1 / 2, _, nuHalf, nuHalfSource, fun _ ↦ constSize 0, klucbLearner _, false,
+    P013.lawZero, fun _ ↦ P013.lawZero, P002.card_bool, le_rfl, fun _ ↦ by norm_num, Or.inl rfl,
+    nuHalf_mem_severalSourceClass, Or.inl ⟨fun _ ↦ isSizeRule_constSize 0,
+      klucbLearner_isConsistentUnder_any (fun p hp ↦ ?_) _⟩,
+    false_suboptimal, rfl, fun _ ↦ rfl, ⟨0, ?_⟩,
+    fun i _ ↦ hasTightRatio_constSize_zero nuHalfSource (false, i)⟩
+  · have h := mem_severalSourceClass_meanBand.1 hp
+    exact ⟨h.1, h.2.1⟩
+  · rw [bestMean_nuHalf, sub_self]
+    exact P013.mean_lawZero
+
+/-! ### The boundary and the stopping property -/
+
+/-- Hypotheses of `learner_rate` (prop:scale), with sizes `n` that satisfy the condition of its
+conclusion for every rate `g ≥ 1`. -/
+lemma learner_rate_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (I : Set (Kernel Bool ℝ × Kernel Bool ℝ))
+      (ν ν' : Kernel Bool ℝ) (a : Bool) (π : ℕ → PriorDataAlgorithm (Source Bool) Bool)
+      (n : ℕ → Bool → ℕ), 2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧
+      (I = unitClosedDriftClass 𝓕 L ∨ I = unitDriftClass 𝓕 L) ∧ (ν, ν') ∈ I ∧
+      (ν a)[id] < bestMean ν ∧ IsConsistentOnAllSizes I π ∧
+      ∀ T : ℕ, 2 ≤ T → (n T a : ℝ) ≤ 1 * Real.log T :=
+  ⟨unitMeanClass, fun _ ↦ 1, unitClosedDriftClass unitMeanClass fun _ ↦ 1, nuHalf, nuHalf, false,
+    klucbLearner Bool, fun _ _ ↦ 0, P002.card_bool, P013.unitMeanClass_mem, fun _ ↦ one_pos,
+    Or.inl rfl, unitDriftClass_subset_unitClosedDriftClass
+      (mem_unitDriftClass_self (fun _ ↦ one_pos) nuHalf_mem), false_suboptimal,
+    klucbLearner_isConsistentOnAllSizes fun _ hp ↦ ⟨hp.1, hp.2.1⟩,
+    fun T _ ↦ by simpa using Real.log_natCast_nonneg T⟩
+
+/-- Hypotheses of `no_best_learner` (cor:nobest): the critical arm of `isCriticalArm_nuHalf`. -/
+lemma no_best_learner_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (I : Set (Kernel Bool ℝ × Kernel Bool ℝ))
+      (ν ν' : Kernel Bool ℝ) (a : Bool) (π : ℕ → PriorDataAlgorithm (Source Bool) Bool),
+      2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧
+      (I = unitClosedDriftClass 𝓕 L ∨ I = unitDriftClass 𝓕 L) ∧ (ν, ν') ∈ I ∧
+      (ν a)[id] < bestMean ν ∧ IsCriticalArm 𝓕 L ν ν' a ∧ IsConsistentOnAllSizes I π :=
+  ⟨unitMeanClass, fun _ ↦ 1 / 2, unitClosedDriftClass unitMeanClass fun _ ↦ 1 / 2, nuHalf, nuHalf,
+    false, klucbLearner Bool, P002.card_bool, P013.unitMeanClass_mem, fun _ ↦ by norm_num,
+    Or.inl rfl, unitDriftClass_subset_unitClosedDriftClass
+      (mem_unitDriftClass_self (fun _ ↦ by norm_num) nuHalf_mem), false_suboptimal,
+    isCriticalArm_nuHalf, klucbLearner_isConsistentOnAllSizes fun _ hp ↦ ⟨hp.1, hp.2.1⟩⟩
+
+/-- Hypotheses of `stopping_property_needed` (prop:peek), those on the instance in its conclusion
+included: the mean gap, `L ≡ 1/4` and `ν = ν' = nuHalf`, with `m(ν'_a) + L_a = 1/4 < 1/2 = μ⋆`. -/
+lemma stopping_property_needed_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (ν ν' : Kernel Bool ℝ) (a : Bool),
+      2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧
+      (ν, ν') ∈ unitClosedDriftClass 𝓕 L ∧ (ν a)[id] < bestMean ν ∧
+      (ν' a)[id] + L a < bestMean ν :=
+  ⟨unitMeanClass, fun _ ↦ 1 / 4, nuHalf, nuHalf, false, P002.card_bool, P013.unitMeanClass_mem,
+    fun _ ↦ by norm_num, unitDriftClass_subset_unitClosedDriftClass
+      (mem_unitDriftClass_self (fun _ ↦ by norm_num) nuHalf_mem), false_suboptimal, by
+    rw [bestMean_nuHalf, nuHalf_false, P013.mean_lawZero]; norm_num⟩
 
 end Incognita.P016

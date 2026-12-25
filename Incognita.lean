@@ -735,6 +735,7 @@ public import Incognita.TransferBandits.Relations
 public import Incognita.TransferBandits.RelationsP010
 public import Incognita.TransferBandits.RoundedTransfer
 public import Incognita.TransferBandits.Setting
+public import Incognita.TransferBandits.SeveralSources
 public import Incognita.TransferBandits.SizeRules
 public import Incognita.TransferBandits.SourceClasses
 public import Incognita.TransferBandits.SourceKL
