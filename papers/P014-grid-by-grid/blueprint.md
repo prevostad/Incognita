@@ -98,6 +98,15 @@ frozen statement. The learner is HY with its default parameters. For `dichotomy_
 $\psi_\ell=\log t_{\ell+1}$, for which every end is hurried; the growth condition of `dichotomy_upper_prepare` holds for it. For Corollary `cor:infinite` the grid is the paper's
 example, $t_1=3$ and $t_{\ell+1}=t_\ell^{\ell+1}$ (`Incognita.P014.factorialGrid`).
 
+### Proofs
+
+| Label | Lean name | Module and route |
+|---|---|---|
+| lem:change | Incognita.P014.change_of_measure | `Incognita/P014/ChangeOfMeasure.lean`; the paper's proof, from `setLIntegral_exp_neg_logLikelihoodRatio_le` (densities at every arm, any end $t_q$, $q\ge\ell$) |
+| lem:typical | Incognita.P014.likelihood_ratio_typical | `Incognita/P014/Typical.lean`; the paper's proof |
+| thm:short | Incognita.P014.skip_short_batches | `Incognita/P014/ShortBatches.lean`; Steps 3 and 4 of the paper, with the event $\{t_{q+1}\le2N_a(t_{q+1})\}$ in the place of $E^c$. The length of batch $q+1$ does not enter, so the cases $r=1$ and $r>1$ are treated together and Steps 1 and 2 are not needed |
+| thm:dichotomy (i) | Incognita.P014.dichotomy_lower | `Incognita/P014/ShortBatches.lean`; `skip_short_batches` with $q_\ell=\ell+1$ |
+
 ## Modelling decisions
 
 1. **Rounds.** LML numbers the rounds from 0: the paper's round $t$ is the round `n = t - 1`, and the
