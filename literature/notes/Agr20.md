@@ -29,3 +29,5 @@ entropy of the empirical law of $n$ independent draws from a law $P$ on $k$ lett
 ## Where Incognita uses it
 
 `catalogue/attribution/P013.md`: lem:types-count, and the comparison of lem:types-source.
+
+`papers/P016-value-of-source-data/` (revision of 2026-12-25), appendix "Sources of the techniques": the count of types of `lem:opt`.

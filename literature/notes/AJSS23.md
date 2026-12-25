@@ -68,6 +68,21 @@
   $\inf_{x\le y,\ x,y\in\mathcal I}\{\lambda_1\mathrm{KL}(\mu_1,x)+\lambda_2\mathrm{KL}(\mu_2,y)\}=\inf_{x\in\mathcal I}\{\lambda_1\mathrm{KL}(\mu_1,x)+\lambda_2\mathrm{KL}(\mu_2,x)\}$.
   Furthermore, the infimum is attained at $x^*=\frac{\lambda_1\mu_1+\lambda_2\mu_2}{\lambda_1+\lambda_2}$."
 
+### Appendix J, regret with offline data (pp. 41–44; text layer, Claude Opus 5.6 (revise, P016), 2026-12-25)
+
+- **Setting.** The offline samples come "from the same set of $K$ distributions using some adaptive policy that is independent of the
+  algorithm"; $N^o_a(T)$ and $N_a(T)$ are the offline and online counts; the regret counts the online samples only (53). An algorithm is
+  consistent if, for every $\kappa\in\mathcal S^K$ and $a\ne a^*(\kappa)$, $\mathbb E_\kappa[N_a(T)]=o(T^\alpha)$ for every $\alpha>0$, "where the
+  expectation is with respect to all the randomness in the system including offline policy, offline data, online algorithm, and online data".
+- **Proposition J.1.** "For $\mu\in\mathcal S^K$ with $a^*(\mu)=1$, any consistent algorithm satisfies"
+  $$\liminf_{T\to\infty}\frac{\mathbb E[N^o_a(T)]+\mathbb E[N_a(T)]}{\log T}\ge\frac1{\mathrm{KL}(\mu_a,\mu_1)}.$$
+  Proof: data processing for the event $\{N_1(T)\le T-\sqrt T\}$, with the expected offline counts in the divergence (54).
+- **Theorem J.2** (unit-variance Gaussian arms; o-o UCB, index $\hat\mu_a(t)+\sqrt{4\log t/(N^o_a+N_a(t))}$ with the mean of all the samples).
+  $$\mathbb E[N_a(T)]\le\mathbb E\Big[\max\Big\{1,\frac{8\log T}{\Delta_a^2}-N^o_a+1\Big\}\Big]+o(\log T).$$
+  The analysis is said to follow [ACF02, Theorem 1].
+- *Reader's remark (not in the source).* The offline count is inside the positive part through its expectation in J.1, and the expectation is outside in
+  J.2. The constants differ too: $1/\mathrm{KL}=2/\Delta_a^2$ for these laws, against $8/\Delta_a^2$.
+
 ## Techniques
 
 - Change of measure for fixed-confidence best-arm identification, applied to the concatenation of
@@ -87,3 +102,5 @@
   randomness in the system", for offline data with the online laws, without proof.
 - `papers/P008-transfer-lower-bound/`: Section 2 and Theorem 2.1 (the offline counts enter only through
   $\mathbb E[N^o_a]$), and Appendix B.1, (10).
+- `papers/P016-value-of-source-data/` (revision of 2026-12-25): Appendix J (Proposition J.1, Theorem J.2) in the related work, Table 1 and
+  the remark after `cor:same-laws`; Appendix B.1 in the appendix "Sources of the techniques".
