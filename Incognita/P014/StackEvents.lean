@@ -9,6 +9,8 @@ public import Incognita.BatchedBandits.HY.Events
 public import Incognita.BatchedBandits.LogInequalities
 public import Incognita.BatchedBandits.TwoAheadBound
 public import Incognita.P000.Deviations
+public import Incognita.P000.GoodBatch
+public import Incognita.P000.Leader
 public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! # P014: deviations at an exact count
@@ -20,8 +22,8 @@ same event for `n` independent rewards of law `ν_c`.
 
 * `measure_exists_pullCount_eq_le`: this transfer, for an event on the empirical mean and on the
   empirical divergence at a level `μ`.
-* `measure_exists_pullCount_eq_lt_abs_sub_le`, `measure_exists_pullCount_eq_add_lt_le`: Hoeffding's
-  inequality.
+* `measure_exists_pullCount_eq_lt_abs_sub_le`: Hoeffding's inequality, two-sided. The upper tail
+  alone is `P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le`.
 * `measure_exists_pullCount_eq_le_mul_pseudoKinf_le`: [INC-P000, Lemma `lem:single`].
 * `measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le`: Lemma `lem:kdev`.
 -/
@@ -36,24 +38,6 @@ open scoped ENNReal
 namespace Incognita.P014
 
 variable {α : Type*} [DecidableEq α] [MeasurableSpace α]
-
-omit [MeasurableSpace α] in
-/-- [INC-P000, Lemma `lem:stacks`, for the empirical divergence] On a run with rewards in `[0, 1]`,
-the empirical divergence of `c` at the cutoff `s` is that of the empirical law of the first
-`N_c(s) ≥ 1` rewards of its stack. -/
-lemma pseudoKinf_zero_history_eq_dInf {Ω : Type*} {O : ℕ → Ω → Unit} {A : ℕ → Ω → α}
-    {R : ℕ → Ω → ℝ} {s : ℕ} {c : α} (ω' : Ω × (ℕ → α → ℝ)) {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ : μ < 1)
-    (hR : ∀ n, R n ω'.1 ≤ 1) (hN : 1 ≤ pullCount A c s ω'.1)
-    (hZ : ∀ i, rewardByCount A R c (i + 1) ω' ∈ Set.Icc (0 : ℝ) 1) :
-    HY.pseudoKinf 0 (history O A R s ω'.1) s c μ = dInf unitLaws
-      ((pullCount A c s ω'.1 : ℝ≥0∞)⁻¹ • ∑ i ∈ range (pullCount A c s ω'.1),
-        Measure.dirac (rewardByCount A R c (i + 1) ω')) μ := by
-  have hR' : ∀ i, (history O A R s ω'.1 i).feedback ≤ 1 := fun i ↦ hR i
-  rw [HY.pseudoKinf_eq_iSup_real hμ hμ0 hR',
-    dInf_unitLaws_eq_iSup_dual (P000.empirical_mem_unitLaws hN fun i _ ↦ hZ i) hμ]
-  refine iSup_congr fun q ↦ ?_
-  rw [P000.integral_empirical, HY.pseudoLogMean_zero_history_eq, div_eq_inv_mul]
-  by_cases hq : 0 ≤ q ∧ q * (1 - μ) < 1 <;> simp [hq]
 
 variable [MeasurableSingletonClass α] [Countable α] {alg : Algorithm Unit α ℝ} {ν : Kernel α ℝ}
   [IsMarkovKernel ν]
@@ -76,8 +60,8 @@ lemma measure_exists_pullCount_eq_le (hν : ν ∈ unitBandits α) (c : α) {n :
         (HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback s ω) s c μ)} ≤ p := by
   set P := trajMeasure alg (Environment.bandit ν)
   have hseq := IT.isAlgEnvSeq_trajMeasure alg (Environment.bandit ν)
-  have hlaw := fun i ↦ hasLaw_rewardByCount_add_one hseq c i
-  refine le_trans ?_ (hp _ (iIndepFun_rewardByCount_add_one_action hseq c) hlaw)
+  have hlaw := fun c i ↦ hasLaw_rewardByCount_add_one hseq c i
+  refine le_trans ?_ (hp _ (iIndepFun_rewardByCount_add_one_action hseq c) (hlaw c))
   set E := {ω | ∃ s, pullCount IT.action c s ω = n ∧
       Φ (HY.pseudoMean 0 (history IT.obs IT.action IT.feedback s ω) s c)
         (HY.pseudoKinf 0 (history IT.obs IT.action IT.feedback s ω) s c μ)}
@@ -85,12 +69,18 @@ lemma measure_exists_pullCount_eq_le (hν : ν ∈ unitBandits α) (c : α) {n :
     rw [← Set.prod_univ, Measure.prod_prod, measure_univ, mul_one]
   rw [hE]
   refine measure_mono_ae ?_
-  filter_upwards [P000.ae_forall_mem_Icc (hν.1 c) hlaw,
-    Measure.quasiMeasurePreserving_fst.ae (ae_feedback_mem_Icc (alg := alg) hν)] with ω' hZ hR hω
+  filter_upwards [ae_all_iff.mpr fun c ↦ P000.ae_forall_mem_Icc (hν.1 c) (hlaw c)] with ω' hZ hω
   obtain ⟨s, hs, hΦ⟩ := hω
   have h1 := HY.pseudoMean_zero_history_eq (O := IT.obs) (A := IT.action) (R := IT.feedback) s c ω'
-  have h2 := pseudoKinf_zero_history_eq_dInf (O := IT.obs) (s := s) ω' hμ0 hμ (fun i ↦ (hR i).2)
-    (hs ▸ hn) hZ
+  have hXY : ∀ n, IT.feedback n ω'.1 =
+      (fun c i ↦ rewardByCount IT.action IT.feedback c (i + 1) ω') (IT.action n ω'.1)
+        (pullCount IT.action (IT.action n ω'.1) n ω'.1) := fun n ↦
+    (rewardByCount_pullCount_add_one_eq_reward ..).symm
+  have h2 := le_antisymm
+    (P000.pseudoKinf_zero_history_le_dInf_stack (O := IT.obs) (Y := IT.feedback) (ω := ω'.1)
+      hZ hXY hμ (hs ▸ hn))
+    (P000.dInf_stack_le_pseudoKinf_zero_history (O := IT.obs) (Y := IT.feedback) (ω := ω'.1)
+      hZ hXY hμ0 hμ (hs ▸ hn))
   rw [hs] at h1 h2
   rw [h1, h2] at hΦ
   exact hΦ
@@ -117,27 +107,6 @@ lemma measure_exists_pullCount_eq_lt_abs_sub_le (hν : ν ∈ unitBandits α) (c
     gcongr
   · rw [← Real.exp_natCast_mul]
     ring_nf
-
-/-- [INC-P014, proof of Lemma `lem:tail`, Step 4, one count] Hoeffding's inequality, upper tail: the
-probability that, at some cutoff with `n` pulls of `c`, the empirical mean of `c` is larger than its
-mean plus `ε` is at most `e^(-2ε² n)`. -/
-lemma measure_exists_pullCount_eq_add_lt_le (hν : ν ∈ unitBandits α) (c : α) {n : ℕ}
-    (hn : 1 ≤ n) {ε : ℝ} (hε : 0 ≤ ε) :
-    trajMeasure alg (Environment.bandit ν) {ω | ∃ s, pullCount IT.action c s ω = n ∧
-      ∫ y, id y ∂(ν c) + ε < HY.pseudoMean 0 (history IT.obs IT.action IT.feedback s ω) s c} ≤
-    ENNReal.ofReal (Real.exp (-(2 * ε ^ 2 * n))) := by
-  refine measure_exists_pullCount_eq_le hν c hn le_rfl one_pos
-    (Φ := fun m _ ↦ ∫ y, id y ∂(ν c) + ε < m) fun Z hind hlaw ↦ ?_
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have h := measureReal_add_le_sum_range_le hind (fun i ↦ (hlaw i).aemeasurable)
-    (fun i ↦ ae_all_iff.mp (P000.ae_forall_mem_Icc (hν.1 c) hlaw) i)
-    (fun i ↦ (hlaw i).integral_eq) n (mul_nonneg hn'.le hε)
-  refine (measure_mono fun ω' hω ↦ ?_).trans ((ofReal_measureReal).symm.trans_le
-    (ENNReal.ofReal_le_ofReal (h.trans_eq ?_)))
-  · simp only [Set.mem_ofPred_eq, lt_div_iff₀ hn', id] at hω ⊢
-    linarith
-  · congr 1
-    field_simp
 
 /-- [INC-P000, Lemma `lem:single`] at an exact count: for `r ∈ [0, m_c)` and a gain `η ≥ 0` with
 `2ηr ≤ m_c - r`, the probability that, at some cutoff with `n` pulls of `c`,

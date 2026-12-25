@@ -147,7 +147,7 @@ that the hypothesis of (iii) holds too.
 | lem:targets | Incognita.P014.TwoAhead.target_le, Incognita.P014.TwoAhead.target_le_net | `Incognita/P014/TwoAheadRun.lean`; the paper's proof. The first lemma is the case where neither $\mathcal E_i$ nor $\mathcal E_{i-1}$ holds, for any $k\ge2\underline\Delta^2$ in the place of $\mathcal K_a$; the second one is $n_{i,a}(u)\le U_{i+1}$, for the other case |
 | lem:kdev | Incognita.P014.measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le | `Incognita/P014/StackEvents.lean`; the paper's proof, stated on the runs: the event is that the divergence is wrong at some cutoff with $n$ pulls of the arm |
 | lem:leader | Incognita.P014.TwoAhead.measureReal_subopt_leader_le | `Incognita/P014/TwoAheadLeader.lean`; the paper's proof and its constant $C_1$; the case distinction (`subopt_leader_cases`) is pathwise. The rank is $e=\ell+2$ with $\ell\ge i_0$ and $\ell\ge1$ |
-| lem:tail, before the summation | Incognita.P014.TwoAhead.wrong_estimate_cases, Incognita.P014.measure_exists_pullCount_eq_lt_abs_sub_le, Incognita.P014.measure_exists_pullCount_eq_add_lt_le | `Incognita/P014/TwoAheadTail.lean`, `StackEvents.lean`; the four causes of a wrong estimate on a run, and the terms of $P_2$ and $P_4$ at each count (those of $P_1$ and $P_3$ are `lem:leader` and `lem:kdev`). The sums over the ranks and the counts are not done; see the route for `thm:explicit` below |
+| lem:tail, before the summation | Incognita.P014.TwoAhead.wrong_estimate_cases, Incognita.P014.measure_exists_pullCount_eq_lt_abs_sub_le | `Incognita/P014/TwoAheadTail.lean`, `StackEvents.lean`; the four causes of a wrong estimate on a run, and the terms of $P_2$ at each count (those of $P_1$ and $P_3$ are `lem:leader` and `lem:kdev`; those of $P_4$ are the library's `Incognita.P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le`, see the route). The sums over the ranks and the counts are not done; see the route for `thm:explicit` below |
 
 The paper takes the rewards from stacks $Z_{c,n}$. In Lean the run is that of `trajMeasure`, and
 `measure_exists_pullCount_eq_le` (`Incognita/P014/StackEvents.lean`) transfers the bounds: an event on the
@@ -520,7 +520,9 @@ $$\sup_e h_e^2\,1(\mathcal E_e)\ \le\ \sum_e h_e^2\,1(b_e\text{ sub-optimal})+\s
 with one sum over $n$ for each of the three causes (and over the arms for the two causes on means). The
 expectations of these sums over $n$ are the three series of $\mathcal R(\nu,a,X)$, by
 `measure_exists_pullCount_eq_lt_abs_sub_le`, `measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le` and
-`measure_exists_pullCount_eq_add_lt_le`. For the first sum, $h_e\le Xh_{e-1}$ and
+`P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le`. The last one is Hoeffding's upper tail for the sum of
+the rewards at an exact count, used with $y=n(1-m_\star)/2$; `P012.BSP.pseudoMean_zero_history` rewrites the
+mean `HY.pseudoMean 0` of the fourth cause as `empMean`. For the first sum, $h_e\le Xh_{e-1}$ and
 $h^2e^{-\underline\Delta h/12}\le288/\underline\Delta^2$ in `measureReal_subopt_leader_le`, then
 $\sum_e t_{e+1}^{-(1+\underline\Delta/6)}\le6/\underline\Delta$ (`Grid.sum_mul_rpow_le`), give the paper's
 $1728X^2C_1/\underline\Delta^3$. The rest is `pullCount_le_add_sum_add` with `target_le` and `target_le_net`.
