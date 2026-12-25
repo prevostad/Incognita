@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:subgrid]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.Grid.subGrid_eq_self"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.subgrid_properties_satisfiable"]

@@ -15,7 +15,9 @@ freezes a statement. The fourth one freezes the seven results on the lower bound
 Theorems `thm:short` and `thm:dichotomy`, Corollaries `cor:critical`, `cor:infinite` and `cor:liminf`,
 Lemmas `lem:change` and `lem:typical`. The fifth one freezes the law on the grids with bounded ratios and
 the price of information: Theorems `thm:main`, `thm:conv`, `thm:price` and `thm:adapt`, Corollary
-`cor:three` and Lemma `lem:member`. What the next ones add is in "Plan of the next pull requests" below.
+`cor:three` and Lemma `lem:member`. The sixth one freezes the regret for any batch lengths, the groups of short
+batches and the price of a horizon: Theorems `thm:allgrids`, `thm:groups`, `thm:units` and `thm:horizon`, Corollary
+`cor:logbatch`, Lemmas `lem:bench`, `lem:subgrid` and `lem:sees`. What the next ones add is in "Plan of the next pull requests" below.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -30,7 +32,6 @@ the price of information: Theorems `thm:main`, `thm:conv`, `thm:price` and `thm:
 | def:thinned | definition | Incognita.BatchedBandits.taThinned, Incognita.BatchedBandits.ta0, Incognita.BatchedBandits.ta0Adaptive, Incognita.BatchedBandits.lastRatio, Incognita.BatchedBandits.levelOn, Incognita.BatchedBandits.Grid.factorThin, Incognita.BatchedBandits.Grid.factorSeq, Incognita.BatchedBandits.Grid.factorPrefix, Incognita.BatchedBandits.Grid.factorStep, Incognita.BatchedBandits.Grid.factorLevel, Incognita.BatchedBandits.Grid.factorNet, Incognita.BatchedBandits.Grid.endFrom | new (`Incognita/BatchedBandits/TwoAheadLearners.lean`); modelling decisions 8 to 10 |
 | def:price | definition | Incognita.BatchedBandits.gridClass, Incognita.BatchedBandits.worstFactor, Incognita.BatchedBandits.priceFactor | new (`Incognita/BatchedBandits/GridClasses.lean`); modelling decision 11 |
 | def:groups | definition | Incognita.BatchedBandits.groupedGridClass, Incognita.BatchedBandits.groupPriceFactor, Incognita.BatchedBandits.Grid.IsLongEnd, Incognita.BatchedBandits.Grid.longRank, Incognita.BatchedBandits.Grid.longEnd, Incognita.BatchedBandits.Grid.groupIndex | new (`Incognita/BatchedBandits/GridClasses.lean`); modelling decisions 11 and 12 |
-| thm:horizon | (next pull requests) | Incognita.BatchedBandits.SeesUpToPower | only the notion "sees up to the power $Y$", new (`Incognita/BatchedBandits/GridClasses.lean`); modelling decision 13 |
 | ass:level | assumption | Incognita.BatchedBandits.TwoAhead.LevelFits | new (`Incognita/BatchedBandits/TwoAheadBound.lean`); modelling decision 14 |
 | def:const | definition | Incognita.BatchedBandits.TwoAhead.series, Incognita.BatchedBandits.TwoAhead.kappaBar, Incognita.BatchedBandits.TwoAhead.zetaBar, Incognita.BatchedBandits.TwoAhead.rhoBar, Incognita.BatchedBandits.TwoAhead.leaderConst, Incognita.BatchedBandits.TwoAhead.devConst, Incognita.BatchedBandits.TwoAhead.devRate, Incognita.BatchedBandits.TwoAhead.remainder, Incognita.BatchedBandits.TwoAhead.instanceRemainder | new (`Incognita/BatchedBandits/TwoAheadBound.lean`); modelling decision 14 |
 | def:bench | definition | Incognita.BatchedBandits.benchmark, Incognita.BatchedBandits.Grid.IsWindow, Incognita.BatchedBandits.Grid.windowRanks, Incognita.BatchedBandits.Grid.windowLevel, Incognita.BatchedBandits.sharingValue, Incognita.BatchedBandits.sharingSet | new (`Incognita/BatchedBandits/Benchmark.lean`); modelling decisions 15 and 16 |
@@ -53,6 +54,14 @@ the price of information: Theorems `thm:main`, `thm:conv`, `thm:price` and `thm:
 | cor:three | frozen | Incognita.Statements.P014.three_ends_necessary, Incognita.Statements.P014.three_ends_sufficient | (i) and (ii); (iii); proofs: the same names in Incognita.P014 |
 | thm:conv | frozen | Incognita.Statements.P014.convergent_uninformed, Incognita.Statements.P014.learners_infoModel | the limits; $\mathsf{TA}_0\in\mathcal M_0$; proofs: the same names in Incognita.P014 |
 | lem:member | frozen | Incognita.Statements.P014.learners_infoModel | proof: Incognita.P014.learners_infoModel |
+| thm:groups | frozen | Incognita.Statements.P014.groups_lower, Incognita.Statements.P014.groups_upper | (i) and the lower bound of (iii); (ii) and the limit of (iii); modelling decision 33; proofs: the same names in Incognita.P014 |
+| thm:allgrids | frozen | Incognita.Statements.P014.allgrids_lower, Incognita.Statements.P014.allgrids_upper | (i); (ii); proofs: the same names in Incognita.P014 |
+| cor:logbatch | frozen | Incognita.Statements.P014.logbatch | modelling decision 34; proof: Incognita.P014.logbatch |
+| thm:units | frozen | Incognita.Statements.P014.units_lower, Incognita.Statements.P014.units_attained | the lower bound; the learner $\mathsf{TA}_0^X$; proofs: the same names in Incognita.P014 |
+| thm:horizon | frozen | Incognita.Statements.P014.horizon_lower, Incognita.Statements.P014.horizon_upper | (i); (ii); the notion "sees up to the power $Y$" is Incognita.BatchedBandits.SeesUpToPower (`Incognita/BatchedBandits/GridClasses.lean`), modelling decision 13; proofs: the same names in Incognita.P014 |
+| lem:bench | frozen | Incognita.Statements.P014.benchmark_properties | modelling decision 35; proof: Incognita.P014.benchmark_properties |
+| lem:subgrid | frozen | Incognita.Statements.P014.subgrid_properties | proof: Incognita.P014.subgrid_properties |
+| lem:sees | frozen | Incognita.Statements.P014.horizon_sees | modelling decision 36; proof: Incognita.P014.horizon_sees |
 
 ### Checks of the definitions
 
@@ -98,7 +107,9 @@ the price of information: Theorems `thm:main`, `thm:conv`, `thm:price` and `thm:
 
 `non_vacuity` is filled in the catalogue entries of the definitions that a frozen statement uses
 (`IsPlan`, `Grid.PlanFits`, `Grid.IsHurried`, `prepare`, `ta3`, `ta2`, `ta0`, `ta0Adaptive`, `gridClass`,
-`worstFactor`, `priceFactor`, and P012's `tiltedMeasure` and `logLikelihoodRatio`). It is
+`worstFactor`, `priceFactor`, `benchmark`, `sharingValue`, `sharingSet`, `Grid.IsWindow`, `Grid.windowLevel`,
+`Grid.subGrid`, `Grid.skipWidth`, `Grid.IsCritical`, `Grid.keptRank`, `groupedGridClass`, `groupPriceFactor`,
+`SeesUpToPower`, `prepareHorizon`, and P012's `tiltedMeasure` and `logLikelihoodRatio`). It is
 empty in the others: the statements pull requests that use them add the witnesses.
 
 The witnesses are in `Incognita/P014/Witnesses.lean`, one lemma `Incognita.P014.<name>_satisfiable` per
@@ -107,7 +118,13 @@ $\psi_\ell=\log t_{\ell+1}$, for which every end is hurried; the growth conditio
 example, $t_1=3$ and $t_{\ell+1}=t_\ell^{\ell+1}$ (`Incognita.P014.factorialGrid`). For the lower bounds on the
 price of information, $X=1$: the ratios of the grids of $\mathcal G_1$ tend to 1
 (`Incognita.P014.tendsto_ratio_of_mem_gridClass_one`), so HY, which is in every $\mathcal M_k$, is consistent on all
-of them, and its factor over $\mathcal G_1$ is finite (`Incognita.P014.hyFamily_price`).
+of them, and its factor over $\mathcal G_1$ is finite (`Incognita.P014.hyFamily_price`). HY is also consistent on
+all the grids of $\mathcal G^\circ_1$, for `units_lower` and `horizon_lower`. For `lem:bench`, `thm:allgrids` and `lem:subgrid`
+the grid is the doubly exponential one, with the window $\vartheta_\ell=\log t_\ell$ (the constant window 1 in
+`allgrids_lower`). For `cor:logbatch` the grid of the paper is constructed for all $c>0$, $x>1$ and $K$
+(`Incognita.P014.exists_logBatchGrid`). For `thm:groups` the ends are 3, then $2^k$ and $2^k+1$ for $k\ge2$
+(`Incognita.P014.shortBatchGrid`), and $r_k=2^k+1$: there is one batch of one round before each long batch, so
+that the hypothesis of (iii) holds too.
 
 ### Proofs
 
@@ -265,6 +282,18 @@ $\varrho_{\nu,a}(\Pi,1)\ge X^{2-r}$; for $r=1$ and $k\le1$, a finite factor is n
     learner is a variable, and the witness is HY with $X=1$. In `three_ends_necessary` it is quantified in the
     conclusion: no learner of the library is proved consistent on all the grids of $\bigcup_X\mathcal G_X$ yet, and
     that one exists is a part of `adapt_upper` and of `three_ends_sufficient`.
+33. **Ends chosen in a grid.** In `thm:groups`, $r_1<r_2<\cdots$, completed by $r_0=0$, is a grid `r`, and `m k` is the
+    rank of $r_k$ in `g`: $r_k^+$ is `g.t (m k + 1)`. A relation `g.IsFiner r` would not give this rank. The learner
+    of (ii) is `ta3 e r`. $k(\ell)$ is an `sInf` of natural numbers over a set that is not empty. The hypothesis of
+    (iii) is inside its conjunct, so that (i) and (iii) are one statement.
+34. **The grid of `cor:logbatch`** is given by equations on the ranks `m n` of the ends $u_n$, which determine it.
+    The corollary is one frozen statement. The learners of its first claim are quantified in the conclusion, so the
+    witness covers the grid only; that a learner satisfies the hypotheses of the first claim is a part of the
+    second one. $v(\nu)$ is `sharingValue` with one constraint.
+35. **The minimum in `lem:bench`** is attained: `IsLeast` of the set of the values of the objective, at `benchmark`.
+    The claims without "for $\ell$ large" are for every rank $\ge1$.
+36. **"Depends on $Y$ only"** in `lem:sees` is the order of the quantifiers: $t_0$ comes before the arms, their
+    order, $Z$ and the grids. The part on the actions and the rewards is `IsBatched`, claimed at every round.
 
 ## Back-translations
 
@@ -356,6 +385,53 @@ $\mathcal K_a$ is `dInf unitLaws (ν a) m⋆` as a real number, "consistent" is 
   1 for every $\nu$, $a$ and $X\ge1$. This is `cor:three`(iii).
 - `learners_infoModel`: `ta3 e` is in the model 3, `ta2 e X` in the model 2 and `ta0 e X` in the model 0 for every
   $X\ge1$, and `ta0Adaptive e` in the model 0. This is `lem:member`.
+- `benchmark_properties`: the ratios of `g` are eventually bounded, $\nu$ has a sub-optimal arm and `ϑ` is a window
+  (non-decreasing and positive from rank 1, $O(\log t_\ell)$). There is $C$ with $\beta_j\le C\log t_j$ for all $j\ge1$. For
+  every $\ell\ge1$, `benchmark g ν ϑ ℓ` is the least value of $\sum\Delta_a\kappa_a$ on the admissible $\kappa$, reached at one
+  of them, and is at least $\log t_\ell\sum\Delta_a/\mathcal K_a$ (sums over the sub-optimal arms); for large $\ell$ it is at
+  most $C'\log t_\ell$. For all large $\ell$, every $\kappa\ge0$ and every $j\ge\ell$ with $t_j\ge2t_\ell$,
+  $\sum\max(\beta_j/\mathcal K_a-\kappa_a,0)\le t_j-t_\ell$. This is `lem:bench`.
+- `allgrids_lower`: the ratios of `g` are eventually bounded, `alg` is batched and consistent, $\nu$ has a sub-optimal
+  arm and the regret at $t_\ell$ is at most $C\log t_\ell$ for large $\ell$. For every number $w>0$ and every $c'<1$, the
+  regret at $t_\ell$ divided by the benchmark of the window constant equal to $w$ is more than $c'$ for all large $\ell$.
+  This is `thm:allgrids`(i).
+- `allgrids_upper`: on a grid with ratios eventually bounded, for every window that tends to infinity there is a
+  batched consistent learner such that, for every $\nu$ with a sub-optimal arm and every $c'>1$, the same quotient, with
+  this window, is less than $c'$ for all large $\ell$. This is `thm:allgrids`(ii).
+- `logbatch`: let $c>0$, $x>1$, and `g`, `m` with $m_1=1$, $t_1=\max(K,8)$ and, for $n\ge1$ and $j=m_n$:
+  $m_{n+1}=j+3+n$, $t_{j+1}=t_j+\lceil c\log t_j\rceil$, $t_{j+2}=\lceil t_{j+1}^x\rceil$, $t_{j+3}=\lceil t_{j+2}^x\rceil$, and each of
+  the $n$ next ends is twice the one before it. Let $v(\nu)$ be the infimum of $\sum\Delta_a\kappa_a$ for
+  $\kappa_a\ge x/\mathcal K_a$ and $\sum\max(x^2/\mathcal K_a-\kappa_a,0)\le c$. For every batched consistent learner and every
+  $\nu$ with a sub-optimal arm and regret at most $C\log t_\ell$ for large $\ell$, the regret at $t_{m_n}$ divided by
+  $\log t_{m_n}$ is eventually more than every number below $v(\nu)$. There is one batched consistent learner whose
+  regret is at most $C\log t_\ell$ for large $\ell$, with $C$ depending on $\nu$, for every $\nu$ of the class, and for
+  which this quotient tends to $v(\nu)$ if $\nu$ has a sub-optimal arm. This is `cor:logbatch`.
+- `groups_lower`: `r` is a grid whose $k$-th end is the end of rank $m_k$ of `g`; the ratios of `g` are eventually
+  bounded; $(t_{m_k+1}-r_k)/\log r_k\to\infty$; $r_{k+1}-t_{m_k+1}\le C\log t_{m_k+1}$ for large $k$; `alg` is batched on
+  `g` and consistent, with $E_\nu[N_a(t_\ell)]\le C'\log t_\ell$ for large $\ell$. For every $c<1/\mathcal K_a$,
+  $E_\nu[N_a(r_k)]/\log r_{k+2}>c$ for all large $k$; if moreover $(r_{k+1}-t_{m_k+1})/\log t_{m_k+1}\to0$, then
+  $E_\nu[N_a(t_\ell)]/\log r_{k+2}>c$ for all large $\ell$, with $k$ the least index such that $r_k\ge t_\ell$. These are
+  `thm:groups`(i) and the lower bound of (iii).
+- `groups_upper`: under the same hypotheses on `g` and `r`, for every numbering `e` of the arms, `ta3 e r` is batched
+  on `g` and consistent at the ends of `g`; for every $\nu$ and $a$, $E_\nu[N_a(r_k)]/\log r_{k+2}\to1/\mathcal K_a$, and, if
+  moreover $(r_{k+1}-t_{m_k+1})/\log t_{m_k+1}\to0$, $E_\nu[N_a(t_\ell)]/\log r_{k+2}\to1/\mathcal K_a$ with the same $k$ as
+  above. These are `thm:groups`(ii) and the limit of (iii).
+- `units_lower`, `units_attained`: let $X\ge1$. For every natural number `k` and every family of the model `k` that is
+  consistent on every grid of `groupedGridClass K X`, `groupPriceFactor π ν a X` is at least $X^2$. `ta0 e X` is in the
+  model 0, is consistent on these grids, and its factor is $X^2$ for every $\nu$ and $a$. This is `thm:units`.
+- `horizon_lower`: let $X,Y\ge1$, and `π` a family of learners, `π g` batched on `g`, such that `π g` and `π g'` have
+  the same policy at the round `n` when `g` and `g'` have the same ends in $[1,(n+1)^Y]$. If it is consistent on every
+  grid of `groupedGridClass K X`, `groupPriceFactor π ν a X` is at least $\max(1,X^2/Y)$. This is `thm:horizon`(i).
+- `horizon_upper`: let $X,Y\ge1$. For every $\varepsilon>0$ there is such a family, consistent on the same grids, whose
+  factor is at most $\max(1,X^2/Y)+\varepsilon$ for every $\nu$ and $a$; if $Y=1$ or $X^2<Y$, there is one whose factor is
+  at most $\max(1,X^2/Y)$. This is `thm:horizon`(ii).
+- `subgrid_properties`: the ratios of `g` are eventually bounded and `ϑ` is a window that tends to infinity. For
+  $k\ge2$, the end $s_{k+1}$ of `g.subGrid ϑ` is at least $s_k+\varphi(s_k)$; no end $t_\ell$ with $s_k<t_\ell<s_{k+1}$ is
+  critical; and $s_{k+1}$ minus the end of `g` after $s_k$ is at most $4\varphi(s_{k+1})$. For every $c>1$, the quotient of
+  the logarithms of these two ends is less than $c$ for large $k$. This is `lem:subgrid`.
+- `horizon_sees`: for every $Y>1$ there is $t_0$ such that, for every set of at least two arms, every numbering `e` and
+  every $Z>1$, `prepareHorizon e Y Z g` is batched on `g` for every `g`, and if $n+1\ge t_0$ and two grids have the same
+  ends in $[1,(n+1)^Y]$, the learners of these grids have the same policy at the round `n`. This is `lem:sees`.
 
 The definitions, read back from Lean alone:
 
@@ -417,21 +493,18 @@ The definitions, read back from Lean alone:
 
 ## Plan of the next pull requests
 
-All the definitions are in the library, except the grid of `cor:logbatch`, which comes with its statement.
+All the definitions are in the library.
 
-1. `lem:bench`, `thm:allgrids`, `cor:logbatch`, `lem:subgrid`;
-2. `thm:groups`, `thm:units`, `thm:horizon`;
-3. `thm:explicit`, `cor:uniform` and the lemmas on `TwoAhead`: `lem:service`, `lem:leader`,
+1. `thm:explicit`, `cor:uniform` and the lemmas on `TwoAhead`: `lem:service`, `lem:leader`,
    `lem:decomp`, `lem:targets`, `lem:tail`, `lem:kdev`, `lem:asym`, `lem:informed`, `lem:thinned`;
-4. the lemmas on `Prepare` (`lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`,
-   `lem:prep-bad`, `lem:prep-path`), `lem:sharing` and `lem:sees`.
+2. the lemmas on `Prepare` (`lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`,
+   `lem:prep-bad`, `lem:prep-path`) and `lem:sharing`.
 
 Shapes already chosen for them: `liminf u ≥ L` is `∀ c < L, ∀ᶠ ℓ in atTop, c < u ℓ` and `limsup u ≤ L`
 is `∀ c > L, ∀ᶠ ℓ in atTop, u ℓ < c`, as in P000, P011 and P012; the `limsup` that enter a supremum
-over grids are taken in `EReal` or `ℝ≥0∞`; the sub-grid $(r_k)$ of `thm:groups` is a grid `r` with
-`g.IsFiner r`; a learner that follows `Prepare` from a
+over grids are taken in `EReal` or `ℝ≥0∞`; a learner that follows `Prepare` from a
 rank $k_0$ is one with `∀ᵐ ω, (Prepare.gridInput g ψ γ k₀).Follows e ω` under each bandit.
 
 ## Open problems
 
-None so far: no node defined or frozen in the five first pull requests was found ambiguous or false.
+None so far: no node defined or frozen in the six first pull requests was found ambiguous or false.

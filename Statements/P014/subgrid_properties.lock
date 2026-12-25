@@ -1,0 +1,26 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P014.subgrid_properties
+sha256 c4d10c32c02540103fe4633bab244b45278b94747baa90c4019c94b4c0ebd9df
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.Grid.IsCritical
+constant inductive Incognita.BatchedBandits.Grid.IsWindow
+constant def Incognita.BatchedBandits.Grid.criticalRank
+constant def Incognita.BatchedBandits.Grid.farRank
+constant def Incognita.BatchedBandits.Grid.keptRank
+constant def Incognita.BatchedBandits.Grid.keptStep
+constant theorem Incognita.BatchedBandits.Grid.le_t_one
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.skipWidth
+constant def Incognita.BatchedBandits.Grid.subGrid
+constant def Incognita.BatchedBandits.Grid.t
+constant theorem Incognita.BatchedBandits.Grid.t_zero
+constant theorem Incognita.Statements.P014.subgrid_properties
+constant constructor Incognita.BatchedBandits.Grid.IsWindow.mk
+constant def Incognita.BatchedBandits.Grid.keptRank._f
+constant def Incognita.BatchedBandits.Grid.keptRank.match_1
+constant theorem Incognita.BatchedBandits.Grid.keptStep._proof_1
+constant theorem Incognita.BatchedBandits.Grid.skipWidth._proof_1
+constant theorem Incognita.BatchedBandits.Grid.subGrid._proof_1

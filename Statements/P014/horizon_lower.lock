@@ -1,0 +1,26 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P014.horizon_lower
+sha256 d69b7d63d8546a390c0bbbf9a162704ca3f7dae0faad3a6cdd138da433368fff
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.IsBatched
+constant def Incognita.BatchedBandits.IsConsistentAtBatchEnds
+constant def Incognita.BatchedBandits.SeesRewardsUpTo
+constant inductive Incognita.BatchedBandits.SeesUpToPower
+constant def Incognita.BatchedBandits.groupPriceFactor
+constant def Incognita.BatchedBandits.groupedGridClass
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.BatchedBandits.worstFactor
+constant def Incognita.BatchedBandits.Grid.IsLongEnd
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant def Incognita.BatchedBandits.Grid.groupIndex
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant def Incognita.BatchedBandits.Grid.longEnd
+constant def Incognita.BatchedBandits.Grid.longRank
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.t
+constant constructor Incognita.BatchedBandits.SeesUpToPower.mk
+constant theorem Incognita.Statements.P014.horizon_lower

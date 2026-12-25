@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:groups]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.eventually_longEnd_groupIndex_add_two"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.units_lower_satisfiable", "Incognita.P014.units_attained_satisfiable", "Incognita.P014.horizon_lower_satisfiable", "Incognita.P014.horizon_upper_satisfiable"]

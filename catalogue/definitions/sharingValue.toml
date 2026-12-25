@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:bench]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.sharingValue_singleton"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.logbatch_satisfiable"]

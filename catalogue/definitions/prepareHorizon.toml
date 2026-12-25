@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:horizonlearner]"
 witness = ["Incognita.BatchedBandits.isBatched_prepareHorizon"]
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.horizon_sees_satisfiable"]

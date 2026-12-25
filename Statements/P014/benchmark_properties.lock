@@ -1,0 +1,19 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P014.benchmark_properties
+sha256 3fe08ea4e258d4abad810ec2955471f76f4d9a893a7a81a35df6c164abaf23ee
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.benchmark
+constant def Incognita.BatchedBandits.sharingSet
+constant def Incognita.BatchedBandits.sharingValue
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant inductive Incognita.BatchedBandits.Grid.IsWindow
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.t
+constant def Incognita.BatchedBandits.Grid.windowLevel
+constant def Incognita.BatchedBandits.Grid.windowRanks
+constant theorem Incognita.Statements.P014.benchmark_properties
+constant constructor Incognita.BatchedBandits.Grid.IsWindow.mk

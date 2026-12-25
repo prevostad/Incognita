@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:bench]"
 witness = ["Incognita.BatchedBandits.Grid.isWindow_const", "Incognita.BatchedBandits.Grid.isWindow_logEnd"]
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.benchmark_properties_satisfiable", "Incognita.P014.allgrids_upper_satisfiable", "Incognita.P014.subgrid_properties_satisfiable"]
