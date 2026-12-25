@@ -1,0 +1,56 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P014.convergent_uninformed
+sha256 0b1681889ee296351d736b0c580f0210444c8f9f16437dbef54486cf63ad63a4
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.IsConsistentAtBatchEnds
+constant def Incognita.BatchedBandits.bestSampled
+constant def Incognita.BatchedBandits.empKinf
+constant def Incognita.BatchedBandits.firstArgmax
+constant theorem Incognita.BatchedBandits.isSome_argmax_ofFn
+constant def Incognita.BatchedBandits.lastRatio
+constant def Incognita.BatchedBandits.levelOn
+constant theorem Incognita.BatchedBandits.pos_of_equiv
+constant def Incognita.BatchedBandits.roundRobinArm
+constant def Incognita.BatchedBandits.ta0Adaptive
+constant def Incognita.BatchedBandits.taThinned
+constant def Incognita.BatchedBandits.twoAhead
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant def Incognita.BatchedBandits.Grid.endFrom
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant def Incognita.BatchedBandits.Grid.factorLevel
+constant def Incognita.BatchedBandits.Grid.factorNet
+constant def Incognita.BatchedBandits.Grid.factorPrefix
+constant def Incognita.BatchedBandits.Grid.factorSeq
+constant theorem Incognita.BatchedBandits.Grid.factorSeq_strictMono
+constant def Incognita.BatchedBandits.Grid.factorStep
+constant def Incognita.BatchedBandits.Grid.factorThin
+constant theorem Incognita.BatchedBandits.Grid.le_t_one
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.t
+constant def Incognita.BatchedBandits.HY.count
+constant def Incognita.BatchedBandits.HY.ind
+constant def Incognita.BatchedBandits.HY.pseudoKinf
+constant def Incognita.BatchedBandits.HY.pseudoLogMean
+constant def Incognita.BatchedBandits.HY.pseudoMean
+constant def Incognita.BatchedBandits.TwoAhead.IsBelowTarget
+constant def Incognita.BatchedBandits.TwoAhead.IsRejected
+constant def Incognita.BatchedBandits.TwoAhead.kinfHat
+constant def Incognita.BatchedBandits.TwoAhead.leader
+constant def Incognita.BatchedBandits.TwoAhead.margin
+constant def Incognita.BatchedBandits.TwoAhead.next
+constant def Incognita.BatchedBandits.TwoAhead.target
+constant theorem Incognita.BatchedBandits.lastRatio._proof_2
+constant theorem Incognita.BatchedBandits.lastRatio._proof_4
+constant theorem Incognita.BatchedBandits.roundRobinArm._proof_1
+constant theorem Incognita.BatchedBandits.twoAhead._proof_1
+constant theorem Incognita.Statements.P014.convergent_uninformed
+constant theorem Incognita.BatchedBandits.Grid.endFrom._proof_1
+constant def Incognita.BatchedBandits.Grid.factorPrefix._f
+constant def Incognita.BatchedBandits.Grid.factorPrefix.match_1
+constant theorem Incognita.BatchedBandits.Grid.factorThin._proof_1
+constant theorem Incognita.BatchedBandits.TwoAhead.margin._proof_1

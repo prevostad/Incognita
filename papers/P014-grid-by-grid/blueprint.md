@@ -13,8 +13,9 @@ Assumption `ass:level`, the constants (Definition `def:const`) and the benchmark
 the learner `Prepare`, the learner that sees the grid up to a power, and the sub-grid. None of the three
 freezes a statement. The fourth one freezes the seven results on the lower bounds and on any grid:
 Theorems `thm:short` and `thm:dichotomy`, Corollaries `cor:critical`, `cor:infinite` and `cor:liminf`,
-Lemmas `lem:change` and `lem:typical`. What the next ones add is in "Plan of the next pull requests"
-below.
+Lemmas `lem:change` and `lem:typical`. The fifth one freezes the law on the grids with bounded ratios and
+the price of information: Theorems `thm:main`, `thm:conv`, `thm:price` and `thm:adapt`, Corollary
+`cor:three` and Lemma `lem:member`. What the next ones add is in "Plan of the next pull requests" below.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -39,6 +40,7 @@ below.
 | def:horizonlearner | definition | Incognita.BatchedBandits.prepareHorizon, Incognita.BatchedBandits.horizonNext, Incognita.BatchedBandits.horizonInput, Incognita.BatchedBandits.Grid.UsesRequests, Incognita.BatchedBandits.Grid.longIndex, Incognita.BatchedBandits.Grid.horizonPlan, Incognita.BatchedBandits.Grid.horizonTerm, Incognita.BatchedBandits.Grid.horizonSpeed, Incognita.BatchedBandits.Grid.sightBound, Incognita.BatchedBandits.Grid.LongEndLE | new (`Incognita/BatchedBandits/HorizonLearner.lean`); modelling decision 21 |
 | def:subgrid | definition | Incognita.BatchedBandits.Grid.subGrid, Incognita.BatchedBandits.Grid.keptRank, Incognita.BatchedBandits.Grid.keptStep, Incognita.BatchedBandits.Grid.farRank, Incognita.BatchedBandits.Grid.criticalRank, Incognita.BatchedBandits.Grid.IsCritical, Incognita.BatchedBandits.Grid.skipWidth | new (`Incognita/BatchedBandits/SubGrid.lean`); modelling decision 22 |
 | def:Q | definition | Incognita.BatchedBandits.tiltedMeasure, Incognita.BatchedBandits.logLikelihoodRatio | reused from P012 (`Incognita/BatchedBandits/TiltedMeasure.lean`), at the rank $\ell+1$; $S(\nu)$ is P012's `allLawsConstant ν` |
+| thm:main | frozen | Incognita.Statements.P014.main_lower, Incognita.Statements.P014.main_upper, Incognita.Statements.P014.main_regret_lower, Incognita.Statements.P014.main_regret_upper, Incognita.Statements.P014.learners_infoModel | (i); (ii); (iii) lower bound; (iii) limit; $\mathsf{TA}_3\in\mathcal M_3$ in (ii); proofs: the same names in Incognita.P014 |
 | thm:short | frozen | Incognita.Statements.P014.skip_short_batches | proof: Incognita.P014.skip_short_batches |
 | cor:critical | frozen | Incognita.Statements.P014.critical_batch_lengths | proof: Incognita.P014.critical_batch_lengths |
 | thm:dichotomy | frozen | Incognita.Statements.P014.dichotomy_lower, Incognita.Statements.P014.dichotomy_upper, Incognita.Statements.P014.dichotomy_upper_prepare | (i); (ii); (ii) for the learner `Prepare`, with its consistency (two sentences after the theorem); proofs: the same names in Incognita.P014 |
@@ -46,6 +48,11 @@ below.
 | cor:liminf | frozen | Incognita.Statements.P014.liminf_attained, Incognita.Statements.P014.liminf_lower | the learner; the two lower bounds; proofs: the same names in Incognita.P014 |
 | lem:change | frozen | Incognita.Statements.P014.change_of_measure | proof: Incognita.P014.change_of_measure |
 | lem:typical | frozen | Incognita.Statements.P014.likelihood_ratio_typical | proof: Incognita.P014.likelihood_ratio_typical |
+| thm:price | frozen | Incognita.Statements.P014.price_lower, Incognita.Statements.P014.price_attained, Incognita.Statements.P014.price_regret_lower, Incognita.Statements.P014.price_regret_attained | (i); (ii); (iii) lower bound; (iii) equality; proofs: the same names in Incognita.P014 |
+| thm:adapt | frozen | Incognita.Statements.P014.adapt_lower, Incognita.Statements.P014.adapt_upper | (i) and (ii); (iii); proofs: the same names in Incognita.P014 |
+| cor:three | frozen | Incognita.Statements.P014.three_ends_necessary, Incognita.Statements.P014.three_ends_sufficient | (i) and (ii); (iii); proofs: the same names in Incognita.P014 |
+| thm:conv | frozen | Incognita.Statements.P014.convergent_uninformed, Incognita.Statements.P014.learners_infoModel | the limits; $\mathsf{TA}_0\in\mathcal M_0$; proofs: the same names in Incognita.P014 |
+| lem:member | frozen | Incognita.Statements.P014.learners_infoModel | proof: Incognita.P014.learners_infoModel |
 
 ### Checks of the definitions
 
@@ -90,13 +97,17 @@ below.
 | `Grid.skipWidth`, `Grid.farRank` | `Grid.skipWidth_le` ($\varphi(t)\le(\log t)^2$), `Grid.farRank_eq_endFrom` (the search of the thinned grids) |
 
 `non_vacuity` is filled in the catalogue entries of the definitions that a frozen statement uses
-(`IsPlan`, `Grid.PlanFits`, `Grid.IsHurried`, `prepare`, and P012's `tiltedMeasure` and `logLikelihoodRatio`). It is
+(`IsPlan`, `Grid.PlanFits`, `Grid.IsHurried`, `prepare`, `ta3`, `ta2`, `ta0`, `ta0Adaptive`, `gridClass`,
+`worstFactor`, `priceFactor`, and P012's `tiltedMeasure` and `logLikelihoodRatio`). It is
 empty in the others: the statements pull requests that use them add the witnesses.
 
 The witnesses are in `Incognita/P014/Witnesses.lean`, one lemma `Incognita.P014.<name>_satisfiable` per
 frozen statement. The learner is HY with its default parameters. For `dichotomy_upper` the plan is
 $\psi_\ell=\log t_{\ell+1}$, for which every end is hurried; the growth condition of `dichotomy_upper_prepare` holds for it. For Corollary `cor:infinite` the grid is the paper's
-example, $t_1=3$ and $t_{\ell+1}=t_\ell^{\ell+1}$ (`Incognita.P014.factorialGrid`).
+example, $t_1=3$ and $t_{\ell+1}=t_\ell^{\ell+1}$ (`Incognita.P014.factorialGrid`). For the lower bounds on the
+price of information, $X=1$: the ratios of the grids of $\mathcal G_1$ tend to 1
+(`Incognita.P014.tendsto_ratio_of_mem_gridClass_one`), so HY, which is in every $\mathcal M_k$, is consistent on all
+of them, and its factor over $\mathcal G_1$ is finite (`Incognita.P014.hyFamily_price`).
 
 ### Proofs
 
@@ -225,6 +236,20 @@ example, $t_1=3$ and $t_{\ell+1}=t_\ell^{\ell+1}$ (`Incognita.P014.factorialGrid
     changes $\Lambda^\rho$ on a $\mathbb Q$-null set only. P012's `IsTiltComparable` is not used: it singles
     out an arm whose law does not change (the best one in P012) and lets all the others change, whereas here
     only the law of $a$ changes and the lemmas name no other arm.
+28. **Bounded ratios.** $\limsup_\ell x_\ell<\infty$ is `∃ X, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X`. In the classes
+    $\mathcal G_X$, where the bound $X$ itself matters, the upper limit is in `EReal` (decision 11).
+29. **The values $p_k$** are `if k ≤ 1 then X ^ 2 else if k = 2 then X else 1`, for `k : ℕ`, in `ENNReal.ofReal`,
+    since the factors are in `ℝ≥0∞`. The factor of the regret in `thm:price`(iii) has no name in the paper: it
+    is written with `worstFactor`.
+30. **Which learner.** `price_attained` is about the learners that the paper names ("one can take"), hence it
+    implies that a learner exists. "Depends on $K$ (and $X_0$) only" is the order of the quantifiers: the learner
+    comes before $\nu$, $a$ and $X'$. The order `e` of the arms is a variable of the statements.
+31. **Membership in the models** is frozen once, in `learners_infoModel`, for `lem:member`, `thm:main`(ii) and
+    `thm:conv`; `price_attained` and `three_ends_sufficient` repeat the part that belongs to their results.
+32. **Where the learner is quantified**, continued. In `price_lower`, `price_regret_lower` and `adapt_lower` the
+    learner is a variable, and the witness is HY with $X=1$. In `three_ends_necessary` it is quantified in the
+    conclusion: no learner of the library is proved consistent on all the grids of $\bigcup_X\mathcal G_X$ yet, and
+    that one exists is a part of `adapt_upper` and of `three_ends_sufficient`.
 
 ## Back-translations
 
@@ -282,6 +307,40 @@ $\mathcal K_a$ is `dInf unitLaws (ν a) m⋆` as a real number, "consistent" is 
 - `likelihood_ratio_typical`: same setting. If $\log(d\nu_a/d\rho)$ is $\nu_a$-a.s. in an interval of length $D>0$ and
   $\log(dG/d\rho)$ is $G$-a.s. in another one, then for $\varepsilon>0$ and $z\ge0$ the $\mathbb Q$-probability that $\Lambda$ is at least
   $N_a(t_\ell)(KL(\nu_a,\rho)+\varepsilon)+(N_a(t_q)-N_a(t_\ell))(KL(G,\rho)+\varepsilon)+z$ is at most $e^{-8\varepsilon z/D^2}$. This is `lem:typical`.
+- `main_lower`: the ratios of `g` are eventually at most some number; `alg` is batched and consistent;
+  $E_\nu[N_a(t_\ell)]\le C\log t_\ell$ for large $\ell$. For every $c<1/\mathcal K_a$, $E_\nu[N_a(t_\ell)]/\log t_{\ell+2}>c$ for all
+  large $\ell$. This is `thm:main`(i).
+- `main_upper`: on a grid with ratios eventually bounded and $(t_\ell-t_{\ell-1})/\log t_\ell\to\infty$, for every
+  numbering `e` of the arms, `ta3 e g` is consistent and $E_\nu[N_a(t_\ell)]/\log t_{\ell+2}\to1/\mathcal K_a$ for every $\nu$ and
+  $a$. This is `thm:main`(ii), without $\mathsf{TA}_3\in\mathcal M_3$, which is in `learners_infoModel`.
+- `main_regret_lower`: as `main_lower`, with logarithmic counts for every sub-optimal arm: the sum
+  $\sum_c\Delta_cE_\nu[N_c(t_\ell)]$ divided by $\log t_{\ell+2}$ is eventually above every number smaller than
+  $\sum_{\Delta_c>0}\Delta_c/\mathcal K_c$. `main_regret_upper`: on the grids of `main_upper`, for `ta3 e g`, this quotient tends to
+  this constant, for every $\nu$ of the class. These are the two halves of `thm:main`(iii).
+- `convergent_uninformed`: if $x_\ell\to x\ge1$, `ta0Adaptive e g` is consistent; for every $\nu$ and $a$ and every
+  $c>x^2/\mathcal K_a$, $E_\nu[N_a(t)]/\log t<c$ for all large rounds $t$, and $E_\nu[N_a(t_\ell)]/\log t_\ell\to x^2/\mathcal K_a$. This is
+  `thm:conv`.
+- `price_lower`: let $X\ge1$, `k` a natural number, and `π` a family of the model `k` that is consistent on every
+  grid of `gridClass K X`. Then `priceFactor π ν a X` is at least $X^2$ if $k\le1$, $X$ if $k=2$, and 1 otherwise.
+  This is `thm:price`(i).
+- `price_attained`: let $X\ge1$. `ta0 e X` is in the models 0 and 1, `ta2 e X` in the model 2, `ta3 e` in every
+  model $k\ge3$; each is consistent on every grid of the class; their factors are $X^2$, $X$ and 1 for every $\nu$
+  and $a$. This is `thm:price`(ii).
+- `price_regret_lower`, `price_regret_attained`: the same bounds and the same values for the supremum over the
+  class of the upper limit of $R_\nu(t_\ell)/(S(\nu)\log t_{\ell+2})$, for every $\nu$ that has a sub-optimal arm. This is
+  `thm:price`(iii).
+- `adapt_lower`: `π` as in `price_lower`. If $k\le1$, `priceFactor π ν a 1` is at least $X$; if $k=2$ and
+  `priceFactor π ν a X` is finite, it is too. These are `thm:adapt`(i) and (ii).
+- `adapt_upper`: for every $X_0>1$ there is a family of the model 2, consistent on the grids of all the classes
+  `gridClass K X'`, $X'\ge1$, whose factor over the class of $X'$ is at most $X_0$ for every $X'\in[1,X_0)$, $\nu$ and
+  $c$. This is `thm:adapt`(iii).
+- `three_ends_necessary`: for every family of the model `k` that is consistent on the grids of all the classes: if
+  $k\le1$ its factor is infinite for every $X\ge1$, and if $k=2$ it is infinite for every large $X$. These are
+  `cor:three`(i) and (ii).
+- `three_ends_sufficient`: `ta3 e` is in the model 3, is consistent on the grids of all the classes, and has factor
+  1 for every $\nu$, $a$ and $X\ge1$. This is `cor:three`(iii).
+- `learners_infoModel`: `ta3 e` is in the model 3, `ta2 e X` in the model 2 and `ta0 e X` in the model 0 for every
+  $X\ge1$, and `ta0Adaptive e` in the model 0. This is `lem:member`.
 
 The definitions, read back from Lean alone:
 
@@ -346,8 +405,7 @@ The definitions, read back from Lean alone:
 All the definitions are in the library, except the grid of `cor:logbatch`, which comes with its statement.
 
 1. `lem:bench`, `thm:allgrids`, `cor:logbatch`, `lem:subgrid`;
-2. `thm:main`, `thm:conv`, `thm:price`, `thm:adapt`, `cor:three`, `thm:groups`, `thm:units`,
-   `thm:horizon`, `lem:member`;
+2. `thm:groups`, `thm:units`, `thm:horizon`;
 3. `thm:explicit`, `cor:uniform` and the lemmas on `TwoAhead`: `lem:service`, `lem:leader`,
    `lem:decomp`, `lem:targets`, `lem:tail`, `lem:kdev`, `lem:asym`, `lem:informed`, `lem:thinned`;
 4. the lemmas on `Prepare` (`lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`,
@@ -361,4 +419,4 @@ rank $k_0$ is one with `∀ᵐ ω, (Prepare.gridInput g ψ γ k₀).Follows e ω
 
 ## Open problems
 
-None so far: no node defined or frozen in the four first pull requests was found ambiguous or false.
+None so far: no node defined or frozen in the five first pull requests was found ambiguous or false.
