@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:prepare]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.Prepare.Input.arm_of_isTurn", "Incognita.BatchedBandits.Prepare.Input.arm_of_lt"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.prepare_requests_met_satisfiable"]

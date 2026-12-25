@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:prepare]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.LastRounds.isBefore_or_isBefore", "Incognita.BatchedBandits.LastRounds.IsBefore.trans"]
 exclusion = ["Incognita.BatchedBandits.LastRounds.not_isBefore_self"]
-non_vacuity = []
+non_vacuity = ["Incognita.P014.prepare_requests_met_satisfiable"]

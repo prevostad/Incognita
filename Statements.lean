@@ -754,6 +754,12 @@ public import Statements.P014.main_lower
 public import Statements.P014.main_regret_lower
 public import Statements.P014.main_regret_upper
 public import Statements.P014.main_upper
+public import Statements.P014.prepare_count_le
+public import Statements.P014.prepare_leader_rare
+public import Statements.P014.prepare_min_count
+public import Statements.P014.prepare_requests_met
+public import Statements.P014.prepare_sharing
+public import Statements.P014.prepare_wrong_estimates_rare
 public import Statements.P014.price_attained
 public import Statements.P014.price_lower
 public import Statements.P014.price_regret_attained

@@ -11,4 +11,4 @@ source = "[INC-P014, Assumption ass:plan]"
 witness = ["Incognita.BatchedBandits.Grid.planFits_two", "Incognita.BatchedBandits.Grid.planFits_two_doublyExp"]
 known_cases = ["Incognita.BatchedBandits.Grid.PlanFits.mono"]
 exclusion = ["Incognita.BatchedBandits.Grid.not_planFits_const"]
-non_vacuity = ["Incognita.P014.dichotomy_upper_satisfiable", "Incognita.P014.dichotomy_upper_prepare_satisfiable"]
+non_vacuity = ["Incognita.P014.dichotomy_upper_satisfiable", "Incognita.P014.dichotomy_upper_prepare_satisfiable", "Incognita.P014.prepare_leader_rare_satisfiable", "Incognita.P014.prepare_count_le_satisfiable"]
