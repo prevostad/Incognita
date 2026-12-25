@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:thinned]"
 witness = ["Incognita.BatchedBandits.isBatched_taThinned"]
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.price_attained_satisfiable", "Incognita.P014.price_regret_attained_satisfiable", "Incognita.P014.learners_infoModel_satisfiable"]

@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:price]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.worstFactor_mono", "Incognita.BatchedBandits.worstFactor_const"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.price_regret_lower_satisfiable", "Incognita.P014.price_regret_attained_satisfiable"]

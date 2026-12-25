@@ -5,6 +5,7 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.BatchedBandits.GridClasses
 public import Incognita.BatchedBandits.Plan
 public import Incognita.BatchedBandits.TiltedMeasure
 public import Incognita.P000.BoundaryTilts
@@ -20,7 +21,9 @@ The arms are `Bool`; the instance is `Incognita.P000.exampleBandit`, `(Ber(0.7),
 arm `false` is sub-optimal. The learner is HY with its default parameters
 (`Incognita.P011.hyFamily`), batched on every grid, consistent and with logarithmic counts on every
 grid whose ratios converge. For the statements on ratios that tend to infinity, the grid is the
-example of the paper, `t_1 = 3` and `t_{ℓ+1} = t_ℓ ^ (ℓ + 1)` (`factorialGrid`).
+example of the paper, `t_1 = 3` and `t_{ℓ+1} = t_ℓ ^ (ℓ + 1)` (`factorialGrid`). For the lower
+bounds on the price of information, `X = 1`: the ratios of the grids of `𝒢_1` tend to `1`, so HY is
+consistent on all of them (`hyFamily_price`).
 -/
 
 @[expose] public section
@@ -431,5 +434,161 @@ alias change_of_measure_satisfiable := tilt_satisfiable
 
 /-- `Incognita.Statements.P014.likelihood_ratio_typical`: `tilt_satisfiable`. -/
 alias likelihood_ratio_typical_satisfiable := tilt_satisfiable
+
+/-! ### Theorems `thm:main` and `thm:conv`, Lemma `lem:member` -/
+
+/-- The ratios of the doubly exponential grid are at most `2` from some rank on. -/
+lemma dexpTwo_ratio_le : ∃ X : ℝ, ∀ᶠ ℓ in atTop, dexpTwo.ratio ℓ ≤ X :=
+  ⟨3, (tendsto_ratio_doublyExp max_two_card_bool_le).eventually_le_const (by norm_num)⟩
+
+/-- The counts of HY on the doubly exponential grid are `O(log t_ℓ)`. -/
+lemma hyFamily_count_le_dexpTwo (a : Bool) (ha : 0 < gap exampleBandit a) :
+    ∃ C : ℝ, ∀ᶠ ℓ in atTop, ∫ ω, (pullCount IT.action a (dexpTwo.t ℓ) ω : ℝ)
+      ∂(trajMeasure (hyFamily dexpTwo) (Environment.bandit exampleBandit)) ≤
+        C * Real.log (dexpTwo.t ℓ) := by
+  obtain ⟨C, hC⟩ := hyFamily_bounded one_le_two dexpTwo
+    (tendsto_ratio_doublyExp max_two_card_bool_le) exampleBandit example_instance.1 ha
+  refine ⟨C, ?_⟩
+  filter_upwards [hC, eventually_ge_atTop 1] with ℓ h1 h2
+  exact (div_le_iff₀ (dexpTwo.logEnd_pos h2)).mp h1
+
+/-- `Incognita.Statements.P014.main_lower`: the doubly exponential grid, HY, the example instance
+and its sub-optimal arm `false`. -/
+lemma main_lower_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (alg : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ)
+      (_ : IsMarkovKernel ν) (a : Bool), 2 ≤ Fintype.card Bool ∧
+      (∃ X : ℝ, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X) ∧ IsBatched alg g ∧
+      IsConsistentAtBatchEnds alg g (unitBandits Bool) ∧ ν ∈ unitBandits Bool ∧ 0 < gap ν a ∧
+      ∃ C : ℝ, ∀ᶠ ℓ in atTop, ∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
+        ∂(trajMeasure alg (Environment.bandit ν)) ≤ C * Real.log (g.t ℓ) :=
+  ⟨dexpTwo, hyFamily dexpTwo, exampleBandit, inferInstance, false, two_le_card_bool,
+    dexpTwo_ratio_le, isBatched_hyFamily _, hyFamily_isConsistent one_le_two _
+    (tendsto_ratio_doublyExp _), example_instance.1, example_instance.2.2,
+    hyFamily_count_le_dexpTwo false example_instance.2.2⟩
+
+/-- `Incognita.Statements.P014.main_regret_lower`: the setting of `main_lower_satisfiable`, in which
+there is a sub-optimal arm. -/
+lemma main_regret_lower_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (alg : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ)
+      (_ : IsMarkovKernel ν), 2 ≤ Fintype.card Bool ∧
+      (∃ X : ℝ, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X) ∧ IsBatched alg g ∧
+      IsConsistentAtBatchEnds alg g (unitBandits Bool) ∧ ν ∈ unitBandits Bool ∧
+      (∃ a : Bool, 0 < gap ν a) ∧
+      ∀ a : Bool, 0 < gap ν a → ∃ C : ℝ, ∀ᶠ ℓ in atTop,
+        ∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ) ∂(trajMeasure alg (Environment.bandit ν)) ≤
+          C * Real.log (g.t ℓ) :=
+  ⟨dexpTwo, hyFamily dexpTwo, exampleBandit, inferInstance, two_le_card_bool,
+    dexpTwo_ratio_le, isBatched_hyFamily _, hyFamily_isConsistent one_le_two _
+    (tendsto_ratio_doublyExp _), example_instance.1, ⟨false, example_instance.2.2⟩,
+    hyFamily_count_le_dexpTwo⟩
+
+/-- `Incognita.Statements.P014.main_upper`: two arms, an order of them and the doubly exponential
+grid. -/
+lemma main_upper_satisfiable :
+    ∃ (_ : Fin (Fintype.card Bool) ≃ Bool) (g : Grid (Fintype.card Bool)),
+      2 ≤ Fintype.card Bool ∧ (∃ X : ℝ, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X) ∧
+      Tendsto (fun ℓ ↦ ((g.t ℓ : ℝ) - g.t (ℓ - 1)) / Real.log (g.t ℓ)) atTop atTop :=
+  ⟨(Fintype.equivFin Bool).symm, dexpTwo, two_le_card_bool, dexpTwo_ratio_le,
+    (doublyExp_mem_gridClass max_two_card_bool_le).2⟩
+
+/-- `Incognita.Statements.P014.main_regret_upper` has the hypotheses of `main_upper`. -/
+alias main_regret_upper_satisfiable := main_upper_satisfiable
+
+/-- `Incognita.Statements.P014.convergent_uninformed`: two arms, an order of them, `x = 2` and the
+doubly exponential grid. -/
+lemma convergent_uninformed_satisfiable :
+    ∃ (_ : Fin (Fintype.card Bool) ≃ Bool) (g : Grid (Fintype.card Bool)) (x : ℝ),
+      2 ≤ Fintype.card Bool ∧ 1 ≤ x ∧ Tendsto g.ratio atTop (nhds x) :=
+  ⟨(Fintype.equivFin Bool).symm, dexpTwo, 2, two_le_card_bool, one_le_two,
+    tendsto_ratio_doublyExp _⟩
+
+/-- `Incognita.Statements.P014.learners_infoModel`: two arms and an order of them. -/
+lemma learners_infoModel_satisfiable :
+    ∃ _ : Fin (Fintype.card Bool) ≃ Bool, 2 ≤ Fintype.card Bool :=
+  ⟨(Fintype.equivFin Bool).symm, two_le_card_bool⟩
+
+/-! ### The price of information -/
+
+/-- The ratios of a grid of `𝒢_1` tend to `1`. -/
+lemma tendsto_ratio_of_mem_gridClass_one {K : ℕ} {g : Grid K} (hg : g ∈ gridClass K 1) :
+    Tendsto g.ratio atTop (nhds 1) := by
+  refine tendsto_order.2 ⟨fun c hc ↦ .of_forall fun ℓ ↦ hc.trans_le (g.one_le_ratio ℓ),
+    fun c hc ↦ ?_⟩
+  have h := eventually_lt_of_limsup_lt (hg.1.trans_lt (EReal.coe_lt_coe_iff.2 hc))
+  exact h.mono fun _ h ↦ EReal.coe_lt_coe_iff.1 h
+
+/-- HY is in every model `𝓜_k`, consistent at the batch ends of every grid of `𝒢_1`, and its factor
+over `𝒢_1` is finite for the example instance. -/
+lemma hyFamily_price :
+    (∀ k : ℕ, InfoModel (k : ℕ∞) hyFamily) ∧
+      (∀ g ∈ gridClass (Fintype.card Bool) 1,
+        IsConsistentAtBatchEnds (hyFamily g) g (unitBandits Bool)) ∧
+      priceFactor hyFamily exampleBandit false 1 < ⊤ := by
+  refine ⟨fun k ↦ (Incognita.P000.hy_infoModel_zero two_le_card_bool zero_le_one le_rfl).mono
+    zero_le, fun g hg ↦ hyFamily_isConsistent le_rfl g (tendsto_ratio_of_mem_gridClass_one hg),
+    ?_⟩
+  set D := (LMLExplore.Bandits.dInf unitLaws (exampleBandit false)
+    (⨆ b, ∫ y, id y ∂(exampleBandit b))).toReal with hD
+  have hD0 : 0 ≤ D := ENNReal.toReal_nonneg
+  refine lt_of_le_of_lt (iSup₂_le fun g hg ↦ ?_) (ENNReal.ofReal_lt_top (r := D * (1 / D + 1)))
+  refine limsup_le_of_le (by isBoundedDefault) ?_
+  have h := Incognita.P000.hy_tendsto_count two_le_card_bool g le_rfl
+    (tendsto_ratio_of_mem_gridClass_one hg) zero_le_one le_rfl exampleBandit example_instance.1
+    example_instance.2.2
+  rw [one_pow] at h
+  filter_upwards [h.eventually_le_const (lt_add_one _), eventually_ge_atTop 1] with ℓ h1 h2
+  refine ENNReal.ofReal_le_ofReal ?_
+  rw [mul_div_assoc]
+  refine mul_le_mul_of_nonneg_left (le_trans ?_ h1) hD0
+  exact div_le_div_of_nonneg_left (integral_nonneg fun _ ↦ Nat.cast_nonneg _)
+    (g.logEnd_pos h2) (g.logEnd_monotone (by omega))
+
+/-- `Incognita.Statements.P014.price_lower`: `X = 1`, every `k`, HY, the example instance and its
+sub-optimal arm `false`. The condition `ϱ_{ν,a}(Π, X) < ∞` of `adapt_lower` holds too. -/
+lemma price_lower_satisfiable :
+    ∃ (X : ℝ) (π : Grid (Fintype.card Bool) → Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ)
+      (_ : IsMarkovKernel ν) (a : Bool), 2 ≤ Fintype.card Bool ∧ 1 ≤ X ∧
+      (∀ k : ℕ, InfoModel (k : ℕ∞) π) ∧
+      (∀ g ∈ gridClass (Fintype.card Bool) X,
+        IsConsistentAtBatchEnds (π g) g (unitBandits Bool)) ∧
+      ν ∈ unitBandits Bool ∧ 0 < gap ν a ∧ priceFactor π ν a X < ⊤ :=
+  ⟨1, hyFamily, exampleBandit, inferInstance, false, two_le_card_bool, le_rfl, hyFamily_price.1,
+    hyFamily_price.2.1, example_instance.1, example_instance.2.2, hyFamily_price.2.2⟩
+
+/-- `Incognita.Statements.P014.price_regret_lower`: `price_lower_satisfiable`. -/
+alias price_regret_lower_satisfiable := price_lower_satisfiable
+
+/-- `Incognita.Statements.P014.adapt_lower`: `price_lower_satisfiable`, for `k ≤ 1` and for
+`k = 2`. -/
+alias adapt_lower_satisfiable := price_lower_satisfiable
+
+/-- `Incognita.Statements.P014.price_attained`: two arms, an order of them and `X = 2`. -/
+lemma price_attained_satisfiable :
+    ∃ (_ : Fin (Fintype.card Bool) ≃ Bool) (X : ℝ), 2 ≤ Fintype.card Bool ∧ 1 ≤ X :=
+  ⟨(Fintype.equivFin Bool).symm, 2, two_le_card_bool, one_le_two⟩
+
+/-- `Incognita.Statements.P014.price_regret_attained`: moreover, the example instance. -/
+lemma price_regret_attained_satisfiable :
+    ∃ (_ : Fin (Fintype.card Bool) ≃ Bool) (X : ℝ) (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν),
+      2 ≤ Fintype.card Bool ∧ 1 ≤ X ∧ ν ∈ unitBandits Bool ∧ ∃ a : Bool, 0 < gap ν a :=
+  ⟨(Fintype.equivFin Bool).symm, 2, exampleBandit, inferInstance, two_le_card_bool, one_le_two,
+    example_instance.1, false, example_instance.2.2⟩
+
+/-- `Incognita.Statements.P014.adapt_upper`: two arms and `X₀ = 2`. -/
+lemma adapt_upper_satisfiable : ∃ X₀ : ℝ, 2 ≤ Fintype.card Bool ∧ 1 < X₀ :=
+  ⟨2, two_le_card_bool, one_lt_two⟩
+
+/-- `Incognita.Statements.P014.three_ends_necessary`: the example instance and its sub-optimal arm
+`false`. The learners are quantified in the conclusion of the statement; that learners consistent on
+all the grids of `⋃_{X ≥ 1} 𝒢_X` exist is a part of `Incognita.Statements.P014.adapt_upper` and of
+`Incognita.Statements.P014.three_ends_sufficient`. -/
+lemma three_ends_necessary_satisfiable :
+    ∃ (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν) (a : Bool), 2 ≤ Fintype.card Bool ∧
+      ν ∈ unitBandits Bool ∧ 0 < gap ν a :=
+  ⟨exampleBandit, inferInstance, false, two_le_card_bool, example_instance.1,
+    example_instance.2.2⟩
+
+/-- `Incognita.Statements.P014.three_ends_sufficient`: two arms and an order of them. -/
+alias three_ends_sufficient_satisfiable := learners_infoModel_satisfiable
 
 end Incognita.P014
