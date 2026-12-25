@@ -1,7 +1,7 @@
 # Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
 format 1
 statement Incognita.Statements.P016.stopping_property_needed
-sha256 05e594267a60303aa7146f3d57f4ba53d983c64266632040131be1e87fe40a2c
+sha256 539341e354b58185ce8bbedc6c2d96bc15099e60132ae6b015f24f1d63f0e698
 constant def Incognita.TransferBandits.IsConsistentUnder
 constant inductive Incognita.TransferBandits.IsUnitSizeRule
 constant inductive Incognita.TransferBandits.PriorDataAlgorithm

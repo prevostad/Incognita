@@ -60,8 +60,10 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
    `π : ℕ → PriorDataAlgorithm (Source ι) α`, and the game at horizon `T` is that of `π T`. A source
    strategy is `ρ : ℕ → SourceSpace ι → ι → ℕ`; it is asked to be measurable, or a size rule at every
    `T` (`IsSourceStrategy`). The value at `T = 0` is an artefact of the indexing: every claim is a
-   limit. The prior randomisation `U'` is P003's sequence of independent uniform variables, where
-   the paper has a variable with values in any measurable space `𝒰` (as in decision 6 of P013).
+   limit, except "not made of size rules" in prop:peek, which is stated for `T ≥ 1` (decision 12), and
+   the suprema over `T`, where `T = 0` adds the value `0` (decision 11). The prior randomisation `U'`
+   is P003's sequence of independent uniform variables, where the paper has a variable with values in
+   any measurable space `𝒰` (as in decision 6 of P013).
    Nothing is lost (a modelling remark, not formalised). There are countably many events
    `{N'(T) = n}`, each in a product σ-field, so they involve countably many measurable sets `A_m` of
    `𝒰`, and `U'` enters the sizes only through `W = (1_{A_m}(U'))_m`, with values in `{0,1}^ℕ`. The
@@ -108,7 +110,9 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
     constant) are on the stacks with values in `[0, 1]` (`unitSourceSpace`, `IsUnitSizeRule` of
     P003): on real stacks, a strategy that breaks the stopping property only outside `[0, 1]`, a null
     set, would pass for "not made of size rules". The latter is the negation of "a size rule for
-    every `T`", the form of case (A).
+    every `T ≥ 1`", the form of case (A). The horizons of def:model are `T ≥ 1`; this claim is not a
+    limit, so `T = 0` is excluded explicitly: a strategy that breaks the stopping property only at
+    `T = 0` would otherwise pass.
 
 ## Back-translations
 
@@ -277,9 +281,9 @@ Difference with the paper's node: decision 11 for the form.
 
 From the Lean alone: at least two arms, one of the four distances, bounds `L_k > 0`. There are
 measurable sizes `N'(T)` and a sequence of learners such that: on the stacks with values in `[0, 1]`,
-it is false that `N'(T)` is a size rule for every `T`; the learners are consistent on the closed class
-`Θ` for the sizes `N'(T)`; for every arm `k`, `N'_k(T)/log T → 0` uniformly over the stacks with values
-in `[0, 1]` and over the uniform variables; and, for every `(ν, ν') ∈ Θ` and every arm `a` with
+it is false that `N'(T)` is a size rule for every `T ≥ 1`; the learners are consistent on the closed
+class `Θ` for the sizes `N'(T)`; for every arm `k`, `N'_k(T)/log T → 0` uniformly over the stacks with
+values in `[0, 1]` and over the uniform variables; and, for every `(ν, ν') ∈ Θ` and every arm `a` with
 `m(ν_a) < μ⋆` and `m(ν'_a) + L_a < μ⋆`: `sup_T E[N_a(T)] < ∞`; `D_a(N'_a(T)/log T) → D_a(0)` at every
 such point; and `D_a(0) = 1/𝒦_inf(ν_a, μ⋆)`.
 
