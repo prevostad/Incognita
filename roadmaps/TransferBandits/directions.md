@@ -68,3 +68,24 @@ it), dropped.
 - Extends: C1, D8
 - Source: papers/P013-transfer-on-unit-interval, version 1, label oq:empirical
 - Rating: interest medium; novelty open; fit C1, D8 (referee-scope, pull request #418, head b72bcc64118a)
+
+## C10 (2026-12-25, from P016v1 oq:general)
+- Title: Prior information in other sequential problems
+- Statement: Consider a $K$-armed bandit whose arms have the laws $\nu_{\theta,k}$, for an unknown $\theta$ in a known compact set, with divergences $\KL(\nu_{\theta,k},\nu_{\vartheta,k})$ finite and continuous in $(\theta,\vartheta)$. The prior data $Z$ have a law $P_\theta$, and $\lambda_\vartheta:=\log\frac{dP_\theta}{dP_\vartheta}(Z)$. Let the true $\theta$ have one optimal arm, and let $\mathcal A_\theta$ be the set of $\vartheta$ that give the same law to this arm but make another arm better. Let $v_T(Z)$ be the least value of $\sum_k(\mus-\mk_k)x_k$ over the $x\in[0,\infty)^K$ such that \begin{equation*} \sum_{k=1}^Kx_k\,\KL(\nu_{\theta,k},\nu_{\vartheta,k})\ge(\log T-\lambda_\vartheta)_+\qquad\text{for every }\vartheta\in\mathcal A_\theta . \end{equation*} Is the pseudo-regret of every consistent learner at least $v_T(Z)-\varepsilon\log T$ with probability tending to one, for every $\varepsilon>0$? Does one learner reach at most $v_T(Z)+\varepsilon\log T$, in the same sense, for every $\theta$? The method stops there because the optimal $x$ is a joint solution for all $\vartheta$, to be tracked for a random right-hand side.
+- Extends: D1, D6
+- Source: papers/P016-value-of-source-data, version 1, label oq:general
+- Rating: interest high; novelty open: four queries over two rounds, only online results found; fit yes: bandits with prior data, a parametric structured model; extends D1, D6 (referee-scope, pull request #551, head 59b37fecddcb)
+
+## C11 (2026-12-25, from P016v1 oq:rate)
+- Title: The exact price of a rate
+- Statement: Let $d=\dmean$ and $\Np_a(T)=T^{o(1)}$. Is the exponent $1-c^2/2$ of Proposition~\ref{prop:price}(i) attained, for every $c\in(0,\sqrt2)$ at once, by a learner that is first-order optimal on $\Thet$ and pulls a critical arm a bounded number of times when $\Np_a(T)\ge g(T)\log T$? The method stops there because Lemma~\ref{lem:cap-opt} asks that the source samples be typical with probability $1-O(t^{-3})$, whereas a test at the scale of these gaps errs with probability about $t^{-c^2/2}$.
+- Extends: D2, D7
+- Source: papers/P016-value-of-source-data, version 1, label oq:rate
+- Rating: interest medium; novelty open: no such exponent found, two more queries this round; fit yes: the boundary case with a known drift bound; extends D2, D7 (referee-scope, pull request #551, head 59b37fecddcb)
+
+## C12 (2026-12-25, from P016v1 oq:second)
+- Title: Fluctuations of the pulls
+- Statement: Let $d=\dmean$, let $\Np(T)$ be size rules, $(\nu,\nu')\in\Thet$ and $a$ a suboptimal arm that is not \critical{}. Consistency alone allows arbitrarily slow rates, so we fix a constant $C>0$ and the class of the learners with \begin{equation*} \E[\Nc_k(T)]\le\frac{C\log T}{(\mus-\mk_k)^2}\qquad\text{for every instance of }\Thet,\text{ every suboptimal }k\text{ and every }T\ge2 . \end{equation*} For $C$ large enough it contains UCB1 \citep[Theorem~1]{ACF02}. For $x>0$, what is the supremum over this class of \begin{equation*} \limsup_{T\to\infty}\PP\Big(\Nc_a(T)\le\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)\log T-x\sqrt{\log T}\Big), \end{equation*} and how does it depend on the size rule? Is it attained by a learner that satisfies the conclusion of Corollary~\ref{cor:exact}? The method stops there because our alternatives are fixed before $T\to\infty$, whereas this scale needs alternatives whose gaps are at most of order $1/\sqrt{\log T}$. The fluctuations in the law of large numbers of Proposition~\ref{prop:exchange} are of order $\sqrt{\log T}$ too, and a size rule may correlate them with $\Np_a(T)$.
+- Extends: D1, D7
+- Source: papers/P016-value-of-source-data, version 1, label oq:second
+- Rating: interest medium; novelty open: arXiv 2210.05660 has a central limit theorem without source data; two more queries found no bound over a class of learners; fit yes: random source sizes at second order; extends D1, D7 (referee-scope, pull request #551, head 59b37fecddcb)
