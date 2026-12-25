@@ -10,6 +10,7 @@ public import Incognita.P014.TwoAheadLeader
 /-! # P014, `lem:tail`: the causes of a wrong estimate of TwoAhead
 
 * `abs_toReal_pseudoKinf_sub_le`: the empirical divergence is Lipschitz in the level.
+* `empKinf_le_ofReal_kappaBar`: it is at most `κ̄` at the levels up to `(1 + m⋆) / 2`.
 * `TwoAhead.wrong_estimate_cases`: the pathwise part of [INC-P014, Lemma `lem:tail`]. If `K̂_e(a)`
   is wrong, then the leader at `t_e` is sub-optimal, or some statistic at an exact count `n`, with
   `n` at least a multiple of `h_e`, is inaccurate. -/
@@ -49,6 +50,19 @@ lemma abs_toReal_pseudoKinf_sub_le {α : Type*} [DecidableEq α] {n r : ℕ} {h 
   rw [ENNReal.toReal_add hfin' ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hd] at h2
   linarith
 
+/-- [INC-P000, Lemma `lem:kinf`(i)-(iii)] For rewards in `[0, 1]`, an arm with a pull and a level
+`0 ≤ μ ≤ (1 + ms) / 2`, `ms < 1`, the empirical divergence is at most `κ̄ = log (2 / (1 - ms))`. -/
+lemma empKinf_le_ofReal_kappaBar {α : Type*} [DecidableEq α] {n r : ℕ} {h : Hist Unit α ℝ n}
+    {c : α} (hy : ∀ i, (h i).feedback ∈ Set.Icc (0 : ℝ) 1) (hc : 1 ≤ HY.count h r c) {μ ms : ℝ}
+    (hμ0 : 0 ≤ μ) (hμ : μ ≤ (1 + ms) / 2) (hms : ms < 1) :
+    empKinf h r c μ ≤ ENNReal.ofReal (kappaBar ms) := by
+  have hpos : 0 < (HY.count h r c : ℝ) + 0 := by rw [add_zero]; exact_mod_cast hc
+  rw [empKinf, ite_eq_left (by linarith)]
+  refine (HY.pseudoKinf_mono le_rfl hμ0 hμ (by linarith) hy).trans
+    ((HY.pseudoKinf_le_ofReal_log le_rfl (by linarith) (by linarith) hy hpos).trans_eq ?_)
+  rw [kappaBar, show 1 / (1 - (1 + ms) / 2) = 2 / (1 - ms) by
+    rw [div_eq_div_iff (by linarith) (by linarith)]; ring]
+
 namespace TwoAhead
 
 variable {α : Type*} [Finite α] [DecidableEq α] [Nonempty α] {Ω : Type*} {K : ℕ} {e : Fin K ≃ α}
@@ -85,18 +99,11 @@ private lemma level_le_mul_pullCount (hrun : ∀ n, A n ω = next e g lev U n (h
   have hY' : ∀ i, (history O A Y (g.t (ℓ + 1)) ω i).feedback ∈ Set.Icc (0 : ℝ) 1 := fun i ↦ hY i
   have hle : kinfHat e g U (ℓ + 1) (history O A Y (g.t (ℓ + 1)) ω) a ≤
       ENNReal.ofReal (kappaBar ms) := by
-    have hc : 0 < (HY.count (history O A Y (g.t (ℓ + 1)) ω) (g.t (ℓ + 1)) a : ℝ) + 0 := by
-      rw [add_zero, Nat.cast_pos]
-      refine Nat.pos_of_ne_zero fun h0 ↦ ?_
-      have := hrej.2
-      rw [h0, Nat.cast_zero, zero_mul, nonpos_iff_eq_zero, ENNReal.ofReal_eq_zero] at this
-      linarith
-    rw [kinfHat, empKinf, ite_eq_left (by linarith)]
-    refine (HY.pseudoKinf_mono le_rfl (HY.pseudoMean_nonneg le_rfl hY' _) hmean
-      (by linarith) hY').trans ((HY.pseudoKinf_le_ofReal_log le_rfl (by linarith) (by linarith)
-        hY' hc).trans_eq ?_)
-    rw [kappaBar, show 1 / (1 - (1 + ms) / 2) = 2 / (1 - ms) by
-      rw [div_eq_div_iff (by linarith) (by linarith)]; ring]
+    refine empKinf_le_ofReal_kappaBar hY' (Nat.pos_of_ne_zero fun h0 ↦ ?_)
+      (HY.pseudoMean_nonneg le_rfl hY' _) hmean hms
+    have := hrej.2
+    rw [h0, Nat.cast_zero, zero_mul, nonpos_iff_eq_zero, ENNReal.ofReal_eq_zero] at this
+    linarith
   set κ := kinfHat e g U (ℓ + 1) (history O A Y (g.t (ℓ + 1)) ω) a
   have hκ0 : 0 < κ.toReal :=
     ENNReal.toReal_pos hκpos.ne' (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hle)

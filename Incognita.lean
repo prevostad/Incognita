@@ -634,6 +634,9 @@ public import Incognita.P014.LevelFits
 public import Incognita.P014.LowerBounds
 public import Incognita.P014.MainUpper
 public import Incognita.P014.Membership
+public import Incognita.P014.PrepareEstimates
+public import Incognita.P014.PrepareLeader
+public import Incognita.P014.PrepareRun
 public import Incognita.P014.PriceAttained
 public import Incognita.P014.PriceLower
 public import Incognita.P014.PriceRegret
