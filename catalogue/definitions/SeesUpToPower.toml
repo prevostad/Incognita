@@ -11,4 +11,4 @@ source = "[INC-P014, Theorem thm:horizon]"
 witness = ["Incognita.BatchedBandits.InfoModel.seesUpToPower_one"]
 known_cases = ["Incognita.BatchedBandits.SeesUpToPower.mono"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.horizon_lower_satisfiable", "Incognita.P014.horizon_upper_satisfiable"]

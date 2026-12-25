@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:informed]"
 witness = ["Incognita.P014.isInput_levelThree"]
 known_cases = []
 exclusion = []
-non_vacuity = ["Incognita.P014.main_upper_satisfiable", "Incognita.P014.main_regret_upper_satisfiable", "Incognita.P014.price_attained_satisfiable", "Incognita.P014.price_regret_attained_satisfiable", "Incognita.P014.three_ends_sufficient_satisfiable", "Incognita.P014.learners_infoModel_satisfiable"]
+non_vacuity = ["Incognita.P014.main_upper_satisfiable", "Incognita.P014.main_regret_upper_satisfiable", "Incognita.P014.price_attained_satisfiable", "Incognita.P014.price_regret_attained_satisfiable", "Incognita.P014.three_ends_sufficient_satisfiable", "Incognita.P014.learners_infoModel_satisfiable", "Incognita.P014.groups_upper_satisfiable"]

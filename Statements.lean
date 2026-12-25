@@ -722,12 +722,20 @@ public import Statements.P013.unrounding
 public import Statements.P013.w1_empirical
 public import Statements.P014.adapt_lower
 public import Statements.P014.adapt_upper
+public import Statements.P014.allgrids_lower
+public import Statements.P014.allgrids_upper
+public import Statements.P014.benchmark_properties
 public import Statements.P014.change_of_measure
 public import Statements.P014.convergent_uninformed
 public import Statements.P014.critical_batch_lengths
 public import Statements.P014.dichotomy_lower
 public import Statements.P014.dichotomy_upper
 public import Statements.P014.dichotomy_upper_prepare
+public import Statements.P014.groups_lower
+public import Statements.P014.groups_upper
+public import Statements.P014.horizon_lower
+public import Statements.P014.horizon_sees
+public import Statements.P014.horizon_upper
 public import Statements.P014.infinite_ratio_example
 public import Statements.P014.infinite_ratio_lower
 public import Statements.P014.infinite_ratio_parity
@@ -736,6 +744,7 @@ public import Statements.P014.learners_infoModel
 public import Statements.P014.likelihood_ratio_typical
 public import Statements.P014.liminf_attained
 public import Statements.P014.liminf_lower
+public import Statements.P014.logbatch
 public import Statements.P014.main_lower
 public import Statements.P014.main_regret_lower
 public import Statements.P014.main_regret_upper
@@ -745,5 +754,8 @@ public import Statements.P014.price_lower
 public import Statements.P014.price_regret_attained
 public import Statements.P014.price_regret_lower
 public import Statements.P014.skip_short_batches
+public import Statements.P014.subgrid_properties
 public import Statements.P014.three_ends_necessary
 public import Statements.P014.three_ends_sufficient
+public import Statements.P014.units_attained
+public import Statements.P014.units_lower

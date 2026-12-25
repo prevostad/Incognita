@@ -5,6 +5,7 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.BatchedBandits.Benchmark
 public import Incognita.BatchedBandits.GridClasses
 public import Incognita.BatchedBandits.Plan
 public import Incognita.BatchedBandits.TiltedMeasure
@@ -24,7 +25,9 @@ arm `false` is sub-optimal. The learner is HY with its default parameters
 grid whose ratios converge. For the statements on ratios that tend to infinity, the grid is the
 example of the paper, `t_1 = 3` and `t_{ℓ+1} = t_ℓ ^ (ℓ + 1)` (`factorialGrid`). For the lower
 bounds on the price of information, `X = 1`: the ratios of the grids of `𝒢_1` tend to `1`, so HY is
-consistent on all of them (`hyFamily_price`).
+consistent on all of them (`hyFamily_price`). For Corollary `cor:logbatch` the grid is built from
+its equations (`exists_logBatchGrid`), and for Theorem `thm:groups` it has a batch of one round
+before each long batch (`shortBatchGrid`).
 -/
 
 @[expose] public section
@@ -516,5 +519,361 @@ lemma three_ends_necessary_satisfiable :
 
 /-- `Incognita.Statements.P014.three_ends_sufficient`: two arms and an order of them. -/
 alias three_ends_sufficient_satisfiable := learners_infoModel_satisfiable
+
+/-! ### Batches of any length -/
+
+/-- `Incognita.Statements.P014.benchmark_properties`: the doubly exponential grid, the example
+instance and the window `ϑ_ℓ = log t_ℓ`. -/
+lemma benchmark_properties_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν) (ϑ : ℕ → ℝ),
+      2 ≤ Fintype.card Bool ∧ (∃ X : ℝ, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X) ∧ ν ∈ unitBandits Bool ∧
+      (∃ a : Bool, 0 < gap ν a) ∧ g.IsWindow ϑ :=
+  ⟨dexpTwo, exampleBandit, inferInstance, dexpTwo.logEnd, two_le_card_bool, dexpTwo_ratio_le,
+    example_instance.1, ⟨false, example_instance.2.2⟩, dexpTwo.isWindow_logEnd⟩
+
+/-- `Incognita.Statements.P014.allgrids_lower`: the setting of `main_lower_satisfiable`, in which
+the regret of HY is `O(log t_ℓ)`, and the constant window `1`. -/
+lemma allgrids_lower_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (alg : Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ)
+      (_ : IsMarkovKernel ν) (w : ℝ), 2 ≤ Fintype.card Bool ∧
+      (∃ X : ℝ, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X) ∧ IsBatched alg g ∧
+      IsConsistentAtBatchEnds alg g (unitBandits Bool) ∧ ν ∈ unitBandits Bool ∧
+      (∃ a : Bool, 0 < gap ν a) ∧
+      (∃ C : ℝ, ∀ᶠ ℓ in atTop, ∑ c, gap ν c * ∫ ω, (pullCount IT.action c (g.t ℓ) ω : ℝ)
+        ∂(trajMeasure alg (Environment.bandit ν)) ≤ C * Real.log (g.t ℓ)) ∧ 0 < w := by
+  refine ⟨dexpTwo, hyFamily dexpTwo, exampleBandit, inferInstance, 1, two_le_card_bool,
+    dexpTwo_ratio_le, isBatched_hyFamily _, hyFamily_isConsistent one_le_two _
+    (tendsto_ratio_doublyExp _), example_instance.1, ⟨false, example_instance.2.2⟩, ?_, one_pos⟩
+  have h (c : Bool) : ∃ C : ℝ, ∀ᶠ ℓ in atTop, gap exampleBandit c *
+      ∫ ω, (pullCount IT.action c (dexpTwo.t ℓ) ω : ℝ)
+        ∂(trajMeasure (hyFamily dexpTwo) (Environment.bandit exampleBandit)) ≤
+          C * Real.log (dexpTwo.t ℓ) := by
+    rcases (gap_nonneg (ν := exampleBandit) (a := c)).eq_or_lt with h0 | h0
+    · exact ⟨0, .of_forall fun ℓ ↦ by simp [← h0]⟩
+    · obtain ⟨C, hC⟩ := hyFamily_count_le_dexpTwo c h0
+      refine ⟨gap exampleBandit c * C, hC.mono fun ℓ hℓ ↦ ?_⟩
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left hℓ h0.le
+  choose C hC using h
+  refine ⟨∑ c, C c, (eventually_all.2 hC).mono fun ℓ hℓ ↦ ?_⟩
+  rw [Finset.sum_mul]
+  exact Finset.sum_le_sum fun c _ ↦ hℓ c
+
+/-- `Incognita.Statements.P014.allgrids_upper`: the doubly exponential grid and the window
+`ϑ_ℓ = log t_ℓ`. -/
+lemma allgrids_upper_satisfiable :
+    ∃ (g : Grid (Fintype.card Bool)) (ϑ : ℕ → ℝ), 2 ≤ Fintype.card Bool ∧
+      (∃ X : ℝ, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X) ∧ g.IsWindow ϑ ∧ Tendsto ϑ atTop atTop :=
+  ⟨dexpTwo, dexpTwo.logEnd, two_le_card_bool, dexpTwo_ratio_le, dexpTwo.isWindow_logEnd,
+    dexpTwo.tendsto_logEnd_atTop⟩
+
+/-- `Incognita.Statements.P014.subgrid_properties`: `allgrids_upper_satisfiable`. -/
+alias subgrid_properties_satisfiable := allgrids_upper_satisfiable
+
+/-- One batch of the grid of Corollary `cor:logbatch`. A state `(n, i, t)` is the end `t` of
+position `i` in block `n`: the positions `0, 1, 2, 3` are `u_n`, `v_n`, `w_n` and `⌈w_n^x⌉`, and the
+next ones are the doubled ends. -/
+noncomputable def logBatchStep (c x : ℝ) : ℕ × ℕ × ℕ → ℕ × ℕ × ℕ
+  | (n, 0, t) => (n, 1, t + ⌈c * Real.log t⌉₊)
+  | (n, 1, t) => (n, 2, ⌈(t : ℝ) ^ x⌉₊)
+  | (n, 2, t) => (n, 3, ⌈(t : ℝ) ^ x⌉₊)
+  | (n, i + 3, t) => if i + 1 < n then (n, i + 4, 2 * t) else (n + 1, 0, 2 * t)
+
+lemma lt_logBatchStep {c x : ℝ} (hc : 0 < c) (hx : 1 < x) (p : ℕ × ℕ × ℕ) (hp : 2 ≤ p.2.2) :
+    p.2.2 < (logBatchStep c x p).2.2 := by
+  obtain ⟨n, i, t⟩ := p
+  have ht : (1 : ℝ) < t := by exact_mod_cast (show 1 < t from hp)
+  have hpow : t < ⌈(t : ℝ) ^ x⌉₊ := Nat.lt_ceil.2 (Real.self_lt_rpow_of_one_lt ht hx)
+  match i with
+  | 0 => exact Nat.lt_add_of_pos_right (Nat.ceil_pos.2 (mul_pos hc (Real.log_pos ht)))
+  | 1 => exact hpow
+  | 2 => exact hpow
+  | i + 3 =>
+    have h : t < 2 * t := by
+      change 2 ≤ t at hp
+      omega
+    simp only [logBatchStep]
+    split_ifs <;> exact h
+
+/-- **The grid of Corollary `cor:logbatch` exists**, for all `c > 0` and `x > 1` and any number of
+arms. -/
+lemma exists_logBatchGrid (K : ℕ) {c x : ℝ} (hc : 0 < c) (hx : 1 < x) :
+    ∃ (g : Grid K) (m : ℕ → ℕ), m 1 = 1 ∧ g.t 1 = max K 8 ∧
+      ∀ n, 1 ≤ n → m (n + 1) = m n + 3 + n ∧
+        g.t (m n + 1) = g.t (m n) + ⌈c * Real.log (g.t (m n))⌉₊ ∧
+        g.t (m n + 2) = ⌈(g.t (m n + 1) : ℝ) ^ x⌉₊ ∧
+        g.t (m n + 3) = ⌈(g.t (m n + 2) : ℝ) ^ x⌉₊ ∧
+        ∀ i < n, g.t (m n + 4 + i) = 2 * g.t (m n + 3 + i) := by
+  let s : ℕ → ℕ × ℕ × ℕ := fun j ↦ (logBatchStep c x)^[j] (1, 0, max K 8)
+  have hs (j : ℕ) : s (j + 1) = logBatchStep c x (s j) := Function.iterate_succ_apply' _ _ _
+  have h2 (j : ℕ) : 2 ≤ (s j).2.2 := by
+    induction j with
+    | zero => exact le_max_of_le_right (by norm_num)
+    | succ j ih => exact hs j ▸ ih.trans (lt_logBatchStep hc hx _ ih).le
+  let g : Grid K :=
+    { t := fun ℓ ↦ if ℓ = 0 then 0 else (s (ℓ - 1)).2.2
+      t_zero := rfl
+      strictMono := strictMono_nat_of_lt_succ fun ℓ ↦ by
+        rcases ℓ with _ | ℓ
+        · simpa using (h2 0).trans_lt' two_pos
+        · simpa [hs] using lt_logBatchStep hc hx _ (h2 ℓ)
+      le_t_one := by
+        simp only [s]
+        simp
+        omega }
+  have hg (j : ℕ) : g.t (j + 1) = (s j).2.2 := by simp [g]
+  let m : ℕ → ℕ := fun n ↦ Nat.rec 0 (fun n p ↦ if n = 0 then 1 else p + 3 + n) n
+  have hm (n : ℕ) (hn : 1 ≤ n) : m (n + 1) = m n + 3 + n := ite_eq_right (by omega)
+  -- block `n`, from the state `j` of its first end
+  have hblock (n j t : ℕ) (hn : 1 ≤ n) (hj : s j = (n, 0, t)) :
+      s (j + 1) = (n, 1, t + ⌈c * Real.log t⌉₊) ∧
+      s (j + 2) = (n, 2, ⌈((s (j + 1)).2.2 : ℝ) ^ x⌉₊) ∧
+      s (j + 3) = (n, 3, ⌈((s (j + 2)).2.2 : ℝ) ^ x⌉₊) ∧
+      ∀ i < n, s (j + 4 + i) =
+        if i + 1 < n then (n, i + 4, 2 * (s (j + 3 + i)).2.2)
+        else (n + 1, 0, 2 * (s (j + 3 + i)).2.2) := by
+    have h1 : s (j + 1) = (n, 1, t + ⌈c * Real.log t⌉₊) := by rw [hs, hj]; rfl
+    have h2' : s (j + 2) = (n, 2, ⌈((s (j + 1)).2.2 : ℝ) ^ x⌉₊) := by rw [hs (j + 1), h1]; rfl
+    have h3 : s (j + 3) = (n, 3, ⌈((s (j + 2)).2.2 : ℝ) ^ x⌉₊) := by rw [hs (j + 2), h2']; rfl
+    refine ⟨h1, h2', h3, fun i hi ↦ ?_⟩
+    have h4 : s (j + 3 + i) = (n, i + 3, (s (j + 3 + i)).2.2) := by
+      induction i with
+      | zero => rw [add_zero, h3]
+      | succ i ih =>
+        rw [show j + 3 + (i + 1) = j + 3 + i + 1 by omega, hs, ih (by omega)]
+        simp only [logBatchStep]
+        rw [ite_eq_left hi]
+    rw [show j + 4 + i = j + 3 + i + 1 by omega, hs, h4]
+    rfl
+  have hstart (n : ℕ) (hn : 1 ≤ n) : ∃ j t, m n = j + 1 ∧ s j = (n, 0, t) := by
+    induction n, hn using Nat.le_induction with
+    | base => exact ⟨0, max K 8, rfl, rfl⟩
+    | succ n hn ih =>
+      obtain ⟨j, t, hj, hst⟩ := ih
+      obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' hn
+      have h := (hblock (i + 1) j t hn hst).2.2.2 i (Nat.lt_succ_self i)
+      rw [ite_eq_right (lt_irrefl _)] at h
+      exact ⟨j + 4 + i, _, by rw [hm _ hn, hj]; omega, h⟩
+  refine ⟨g, m, rfl, by simp [hg 0, s], fun n hn ↦ ⟨hm n hn, ?_⟩⟩
+  obtain ⟨j, t, hj, hst⟩ := hstart n hn
+  obtain ⟨h1, h2', h3, h4⟩ := hblock n j t hn hst
+  rw [hj]
+  refine ⟨?_, ?_, ?_, fun i hi ↦ ?_⟩
+  · rw [hg (j + 1), hg j, h1, hst]
+  · rw [show j + 1 + 2 = j + 2 + 1 by omega, hg (j + 2), hg (j + 1), h2']
+  · rw [show j + 1 + 3 = j + 3 + 1 by omega, show j + 1 + 2 = j + 2 + 1 by omega, hg (j + 3),
+      hg (j + 2), h3]
+  · have h5 : g.t (j + 1 + 4 + i) = 2 * (s (j + 3 + i)).2.2 := by
+      rw [show j + 1 + 4 + i = j + 4 + i + 1 by omega, hg, h4 i hi]
+      split_ifs <;> rfl
+    rw [h5, show j + 1 + 3 + i = j + 3 + i + 1 by omega, hg]
+
+/-- `Incognita.Statements.P014.logbatch`: two arms, `c = 1`, `x = 2` and the grid of
+`exists_logBatchGrid`. The learners are quantified in the conclusion of the statement; that a
+consistent learner with a regret `O(log t_ℓ)` exists on this grid is a part of its second claim. -/
+lemma logbatch_satisfiable :
+    ∃ (c x : ℝ) (g : Grid (Fintype.card Bool)) (m : ℕ → ℕ), 2 ≤ Fintype.card Bool ∧ 0 < c ∧
+      1 < x ∧ m 1 = 1 ∧ g.t 1 = max (Fintype.card Bool) 8 ∧
+      ∀ n, 1 ≤ n → m (n + 1) = m n + 3 + n ∧
+        g.t (m n + 1) = g.t (m n) + ⌈c * Real.log (g.t (m n))⌉₊ ∧
+        g.t (m n + 2) = ⌈(g.t (m n + 1) : ℝ) ^ x⌉₊ ∧
+        g.t (m n + 3) = ⌈(g.t (m n + 2) : ℝ) ^ x⌉₊ ∧
+        ∀ i < n, g.t (m n + 4 + i) = 2 * g.t (m n + 3 + i) := by
+  obtain ⟨g, m, h⟩ := exists_logBatchGrid (Fintype.card Bool) one_pos one_lt_two
+  exact ⟨1, 2, g, m, two_le_card_bool, one_pos, one_lt_two, h⟩
+
+/-! ### Groups of short batches -/
+
+/-- A grid for two arms with a batch of one round before each long batch: its ends are
+`3, 4, 5, 8, 9, 16, 17, …`, that is `2 ^ k` and `2 ^ k + 1`. -/
+def shortBatchGrid : Grid (Fintype.card Bool) where
+  t ℓ := if ℓ = 0 then 0 else 2 ^ (ℓ / 2 + 1) + ℓ % 2
+  t_zero := rfl
+  strictMono := strictMono_nat_of_lt_succ fun ℓ ↦ by
+    rcases Nat.even_or_odd' ℓ with ⟨k, rfl | rfl⟩
+    · have h : (2 * k + 1) / 2 = k := by omega
+      rcases Nat.eq_zero_or_pos k with rfl | hk
+      · simp
+      · simp [h, hk.ne', show (2 * k + 1) % 2 = 1 by omega]
+    · have h : (2 * k + 1) / 2 = k := by omega
+      have h' : (2 * k + 1 + 1) / 2 = k + 1 := by omega
+      have h2 : 2 ≤ 2 ^ (k + 1) := by rw [pow_succ]; have := Nat.one_le_two_pow (n := k); omega
+      simp only [h, h', Nat.succ_ne_zero, ite_false, show (2 * k + 1) % 2 = 1 by omega,
+        show (2 * k + 1 + 1) % 2 = 0 by omega, pow_succ 2 (k + 1)]
+      omega
+  le_t_one := by simp
+
+/-- The ends `r_k = 2 ^ k + 1` of `shortBatchGrid`, which are followed by a long batch. -/
+def longBatchGrid : Grid (Fintype.card Bool) where
+  t k := if k = 0 then 0 else 2 ^ k + 1
+  t_zero := rfl
+  strictMono := strictMono_nat_of_lt_succ fun k ↦ by
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · simp
+    · simpa [hk.ne'] using Nat.pow_lt_pow_right (a := 2) (by norm_num) (Nat.lt_succ_self k)
+  le_t_one := by simp
+
+/-- If every end is at most twice the end before it, the ratios of a grid tend to `1`. -/
+lemma tendsto_ratio_one_of_le_two_mul {K : ℕ} {g : Grid K}
+    (h : ∀ ℓ, 1 ≤ ℓ → g.t (ℓ + 1) ≤ 2 * g.t ℓ) : Tendsto g.ratio atTop (nhds 1) := by
+  have h1 := ((tendsto_const_nhds (x := Real.log 2)).div_atTop (g.tendsto_logEnd_atTop.comp
+    (tendsto_sub_atTop_nat 1))).const_add 1
+  rw [add_zero] at h1
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h1
+    (.of_forall g.one_le_ratio) ?_
+  filter_upwards [eventually_ge_atTop 2] with ℓ hℓ
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ ℓ by omega)
+  have hpos : 0 < g.logEnd m := g.logEnd_pos (by omega)
+  have ht : (0 : ℝ) < g.t m := g.t_pos (by omega)
+  have h2 : g.logEnd (m + 1) ≤ Real.log 2 + g.logEnd m := by
+    rw [Grid.logEnd, Grid.logEnd, ← Real.log_mul two_ne_zero ht.ne']
+    exact Real.log_le_log (g.t_pos (by omega)) (by exact_mod_cast h m (by omega))
+  rw [g.ratio_of_two_le hℓ, Function.comp_apply, Nat.add_sub_cancel, div_le_iff₀ hpos, add_mul,
+    div_mul_cancel₀ _ hpos.ne', one_mul]
+  linarith
+
+lemma shortBatchGrid_ratio : Tendsto shortBatchGrid.ratio atTop (nhds 1) := by
+  refine tendsto_ratio_one_of_le_two_mul fun ℓ hℓ ↦ ?_
+  have h1 : (ℓ + 1) / 2 + 1 ≤ ℓ / 2 + 1 + 1 := by omega
+  have h2 := Nat.pow_le_pow_right two_pos h1
+  have h3 := Nat.one_le_two_pow (n := ℓ / 2 + 1)
+  rcases Nat.even_or_odd' ℓ with ⟨k, rfl | rfl⟩
+  · have h : (2 * k + 1) / 2 = 2 * k / 2 := by omega
+    simp only [shortBatchGrid, Nat.succ_ne_zero, show 2 * k ≠ 0 by omega, ite_false, h]
+    omega
+  · simp only [shortBatchGrid, Nat.succ_ne_zero, ite_false]
+    rw [pow_succ 2 ((2 * k + 1) / 2 + 1)] at h2
+    omega
+
+/-- The ends `r_k = 2 ^ k + 1` of `shortBatchGrid` satisfy the hypotheses of Theorem `thm:groups`,
+the one of (iii) included: `r_{k+1} - r_k⁺ = 1`. -/
+lemma shortBatchGrid_spec :
+    (∀ k, longBatchGrid.t k = shortBatchGrid.t (2 * k - 1)) ∧
+      Tendsto (fun k ↦ ((shortBatchGrid.t (2 * k - 1 + 1) : ℝ) - longBatchGrid.t k) /
+        Real.log (longBatchGrid.t k)) atTop atTop ∧
+      (∃ C : ℝ, ∀ᶠ k in atTop, (longBatchGrid.t (k + 1) : ℝ) - shortBatchGrid.t (2 * k - 1 + 1) ≤
+        C * Real.log (shortBatchGrid.t (2 * k - 1 + 1))) ∧
+      Tendsto (fun k ↦ ((longBatchGrid.t (k + 1) : ℝ) - shortBatchGrid.t (2 * k - 1 + 1)) /
+        Real.log (shortBatchGrid.t (2 * k - 1 + 1))) atTop (nhds 0) := by
+  have hr (k : ℕ) (hk : 1 ≤ k) : longBatchGrid.t k = 2 ^ k + 1 := ite_eq_right (by omega)
+  have hg (k : ℕ) (hk : 1 ≤ k) : shortBatchGrid.t (2 * k - 1 + 1) = 2 ^ (k + 1) := by
+    simp [shortBatchGrid, show 2 * k - 1 + 1 = 2 * k by omega, show k ≠ 0 by omega]
+  have hone (k : ℕ) (hk : 1 ≤ k) :
+      (longBatchGrid.t (k + 1) : ℝ) - shortBatchGrid.t (2 * k - 1 + 1) = 1 := by
+    rw [hr _ (by omega), hg k hk]
+    push_cast
+    ring
+  have hlog : Tendsto (fun k ↦ Real.log (shortBatchGrid.t (2 * k - 1 + 1))) atTop atTop :=
+    shortBatchGrid.tendsto_logEnd_atTop.comp (tendsto_atTop_mono
+      (fun k ↦ show k ≤ 2 * k - 1 + 1 by omega) tendsto_id)
+  refine ⟨fun k ↦ ?_, ?_, ⟨1, ?_⟩, ?_⟩
+  · rcases Nat.eq_zero_or_pos k with rfl | hk
+    · rfl
+    · simp [hr k hk, shortBatchGrid, show 2 * k - 1 ≠ 0 by omega,
+        show (2 * k - 1) / 2 + 1 = k by omega, show (2 * k - 1) % 2 = 1 by omega]
+  · -- `r_k⁺ - r_k = r_k - 2 ≥ r_k / 2`, and `y / log y → ∞`
+    have hlim : Tendsto (fun y : ℝ ↦ y / 2 / Real.log y) atTop atTop := by
+      have h := ((Real.tendsto_exp_div_pow_atTop 1).comp Real.tendsto_log_atTop).const_mul_atTop
+        (show (0 : ℝ) < 1 / 2 by norm_num)
+      refine h.congr' ?_
+      filter_upwards [eventually_gt_atTop 0] with y hy
+      simp only [Function.comp_apply, Real.exp_log hy, pow_one]
+      ring
+    refine tendsto_atTop_mono' _ ?_ (hlim.comp
+      (tendsto_natCast_atTop_atTop.comp longBatchGrid.strictMono.tendsto_atTop))
+    filter_upwards [eventually_ge_atTop 2] with k hk
+    refine div_le_div_of_nonneg_right ?_ (longBatchGrid.logEnd_nonneg k)
+    have h4 : (2 : ℝ) ^ 2 ≤ 2 ^ k := pow_le_pow_right₀ one_le_two hk
+    simp only [Function.comp_apply]
+    rw [hr k (by omega), hg k (by omega)]
+    push_cast
+    rw [pow_succ]
+    linarith
+  · filter_upwards [eventually_ge_atTop 1, hlog.eventually_ge_atTop 1] with k hk h
+    rw [hone k hk, one_mul]
+    exact h
+  · refine (hlog.inv_tendsto_atTop).congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with k hk
+    rw [hone k hk, one_div]
+    rfl
+
+/-- `Incognita.Statements.P014.groups_lower`: `shortBatchGrid`, its ends `r_k = 2 ^ k + 1`, HY, the
+example instance and its sub-optimal arm `false`. The hypothesis of (iii) holds too. -/
+lemma groups_lower_satisfiable :
+    ∃ (g r : Grid (Fintype.card Bool)) (m : ℕ → ℕ) (alg : Algorithm Unit Bool ℝ)
+      (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν) (a : Bool), 2 ≤ Fintype.card Bool ∧
+      (∀ k, r.t k = g.t (m k)) ∧ (∃ X : ℝ, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X) ∧
+      Tendsto (fun k ↦ ((g.t (m k + 1) : ℝ) - r.t k) / Real.log (r.t k)) atTop atTop ∧
+      (∃ C : ℝ, ∀ᶠ k in atTop,
+        (r.t (k + 1) : ℝ) - g.t (m k + 1) ≤ C * Real.log (g.t (m k + 1))) ∧
+      Tendsto (fun k ↦ ((r.t (k + 1) : ℝ) - g.t (m k + 1)) / Real.log (g.t (m k + 1))) atTop
+        (nhds 0) ∧
+      IsBatched alg g ∧ IsConsistentAtBatchEnds alg g (unitBandits Bool) ∧ ν ∈ unitBandits Bool ∧
+      0 < gap ν a ∧
+      ∃ C : ℝ, ∀ᶠ ℓ in atTop, ∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
+        ∂(trajMeasure alg (Environment.bandit ν)) ≤ C * Real.log (g.t ℓ) := by
+  obtain ⟨h1, h2, h3, h4⟩ := shortBatchGrid_spec
+  have hx := shortBatchGrid_ratio
+  obtain ⟨C, hC⟩ := hyFamily_bounded le_rfl shortBatchGrid hx exampleBandit example_instance.1
+    example_instance.2.2
+  refine ⟨shortBatchGrid, longBatchGrid, fun k ↦ 2 * k - 1, hyFamily shortBatchGrid, exampleBandit,
+    inferInstance, false, two_le_card_bool, h1, ⟨2, hx.eventually_le_const one_lt_two⟩, h2, h3, h4,
+    isBatched_hyFamily _, hyFamily_isConsistent le_rfl _ hx, example_instance.1,
+    example_instance.2.2, C, ?_⟩
+  filter_upwards [hC, eventually_ge_atTop 1] with ℓ h5 h6
+  exact (div_le_iff₀ (shortBatchGrid.logEnd_pos h6)).mp h5
+
+/-- `Incognita.Statements.P014.groups_upper`: an order of the arms and the grids of
+`groups_lower_satisfiable`. The hypothesis of (iii) holds too. -/
+lemma groups_upper_satisfiable :
+    ∃ (_ : Fin (Fintype.card Bool) ≃ Bool) (g r : Grid (Fintype.card Bool)) (m : ℕ → ℕ),
+      2 ≤ Fintype.card Bool ∧ (∀ k, r.t k = g.t (m k)) ∧
+      (∃ X : ℝ, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X) ∧
+      Tendsto (fun k ↦ ((g.t (m k + 1) : ℝ) - r.t k) / Real.log (r.t k)) atTop atTop ∧
+      (∃ C : ℝ, ∀ᶠ k in atTop,
+        (r.t (k + 1) : ℝ) - g.t (m k + 1) ≤ C * Real.log (g.t (m k + 1))) ∧
+      Tendsto (fun k ↦ ((r.t (k + 1) : ℝ) - g.t (m k + 1)) / Real.log (g.t (m k + 1))) atTop
+        (nhds 0) :=
+  ⟨(Fintype.equivFin Bool).symm, shortBatchGrid, longBatchGrid, fun k ↦ 2 * k - 1,
+    two_le_card_bool, shortBatchGrid_spec.1,
+    ⟨2, shortBatchGrid_ratio.eventually_le_const one_lt_two⟩, shortBatchGrid_spec.2⟩
+
+/-- `Incognita.Statements.P014.units_lower`, for every `k`, and
+`Incognita.Statements.P014.horizon_lower`, for every `Y ≥ 1`: `X = 1`, HY, the example instance and
+its sub-optimal arm `false`. The ratios of the grids of `𝒢°_1` tend to `1`, so HY is consistent on
+all of them; it is in `𝓜_0`, so it sees up to every power `Y ≥ 1`. -/
+lemma units_lower_satisfiable :
+    ∃ (X : ℝ) (π : Grid (Fintype.card Bool) → Algorithm Unit Bool ℝ) (ν : Kernel Bool ℝ)
+      (_ : IsMarkovKernel ν) (a : Bool), 2 ≤ Fintype.card Bool ∧ 1 ≤ X ∧
+      (∀ k : ℕ, InfoModel (k : ℕ∞) π) ∧ (∀ Y : ℝ, 1 ≤ Y → SeesUpToPower Y π) ∧
+      (∀ g ∈ groupedGridClass (Fintype.card Bool) X,
+        IsConsistentAtBatchEnds (π g) g (unitBandits Bool)) ∧
+      ν ∈ unitBandits Bool ∧ 0 < gap ν a := by
+  refine ⟨1, hyFamily, exampleBandit, inferInstance, false, two_le_card_bool, le_rfl,
+    hyFamily_price.1, fun Y hY ↦ ((hyFamily_price.1 0).seesUpToPower_one).mono hY, fun g hg ↦ ?_,
+    example_instance.1, example_instance.2.2⟩
+  refine hyFamily_isConsistent le_rfl g (tendsto_order.2
+    ⟨fun c hc ↦ .of_forall fun ℓ ↦ hc.trans_le (g.one_le_ratio ℓ), fun c hc ↦ ?_⟩)
+  exact (eventually_lt_of_limsup_lt (hg.1.trans_lt (EReal.coe_lt_coe_iff.2 hc))).mono
+    fun _ h ↦ EReal.coe_lt_coe_iff.1 h
+
+/-- `Incognita.Statements.P014.horizon_lower`: `units_lower_satisfiable`. -/
+alias horizon_lower_satisfiable := units_lower_satisfiable
+
+/-- `Incognita.Statements.P014.units_attained` has the hypotheses of `price_attained`. -/
+alias units_attained_satisfiable := price_attained_satisfiable
+
+/-- `Incognita.Statements.P014.horizon_upper`: two arms, `X = 2` and `Y = 5`, so that `Y > X²`, the
+hypothesis of the last claim, holds too. -/
+lemma horizon_upper_satisfiable :
+    ∃ X Y : ℝ, 2 ≤ Fintype.card Bool ∧ 1 ≤ X ∧ 1 ≤ Y ∧ X ^ 2 < Y :=
+  ⟨2, 5, two_le_card_bool, by norm_num, by norm_num, by norm_num⟩
+
+/-- `Incognita.Statements.P014.horizon_sees`: `Y = 2`; and, for the learners of its conclusion, two
+arms, an order of them and `Z = 2`. -/
+lemma horizon_sees_satisfiable :
+    ∃ (Y : ℝ) (_ : Fin (Fintype.card Bool) ≃ Bool) (Z : ℝ),
+      1 < Y ∧ 2 ≤ Fintype.card Bool ∧ 1 < Z :=
+  ⟨2, (Fintype.equivFin Bool).symm, 2, one_lt_two, two_le_card_bool, one_lt_two⟩
 
 end Incognita.P014
