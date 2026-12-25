@@ -7910,6 +7910,36 @@
     },
     "version": ""
   },
+  "Lai88": {
+    "uri": "https://doi.org/10.1214/aop/1176991909",
+    "citation": {
+      "id": "Lai88",
+      "type": "article-journal",
+      "title": "Boundary Crossing Problems for Sample Means",
+      "author": [
+        {
+          "family": "Lai",
+          "given": "Tze Leung"
+        }
+      ],
+      "container-title": "The Annals of Probability",
+      "volume": "16",
+      "issue": "1",
+      "page": "375-396",
+      "DOI": "10.1214/aop/1176991909",
+      "issued": {
+        "date-parts": [
+          [
+            1988
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aop/1176991909"
+    },
+    "version": ""
+  },
   "Lai97": {
     "uri": "https://www3.stat.sinica.edu.tw/statistica/oldpdf/A7n12.pdf",
     "citation": {
@@ -8362,6 +8392,45 @@
     },
     "identifiers": {
       "doi": "10.1007/978-1-4612-0279-0_16"
+    },
+    "version": ""
+  },
+  "Mai17": {
+    "uri": "https://proceedings.mlr.press/v76/maillard17a.html",
+    "citation": {
+      "id": "Mai17",
+      "type": "paper-conference",
+      "title": "Boundary Crossing for General Exponential Families",
+      "author": [
+        {
+          "family": "Maillard",
+          "given": "Odalric-Ambrym"
+        }
+      ],
+      "container-title": "Proceedings of the 28th International Conference on Algorithmic Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Hanneke",
+          "given": "Steve"
+        },
+        {
+          "family": "Reyzin",
+          "given": "Lev"
+        }
+      ],
+      "volume": "76",
+      "page": "151-184",
+      "issued": {
+        "date-parts": [
+          [
+            2017
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1705.08814"
     },
     "version": ""
   },
@@ -9016,6 +9085,36 @@
     },
     "identifiers": {
       "arxiv": "2104.03781"
+    },
+    "version": ""
+  },
+  "Pau99": {
+    "uri": "https://doi.org/10.1016/S0304-4149(98)00071-4",
+    "citation": {
+      "id": "Pau99",
+      "type": "article-journal",
+      "title": "A Martingale Approach for Detecting the Drift of a Wiener Process",
+      "author": [
+        {
+          "family": "Paulsen",
+          "given": "Volkert"
+        }
+      ],
+      "container-title": "Stochastic Processes and their Applications",
+      "volume": "80",
+      "issue": "2",
+      "page": "177-191",
+      "DOI": "10.1016/S0304-4149(98)00071-4",
+      "issued": {
+        "date-parts": [
+          [
+            1999
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1016/S0304-4149(98)00071-4"
     },
     "version": ""
   },
