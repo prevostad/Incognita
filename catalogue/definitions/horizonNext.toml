@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.horizonNext"
+module = "Incognita.BatchedBandits.HorizonLearner"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:horizonlearner"
+meaning = "The arm pulled by Prepare_(Y,Z) at the round n: in turn up to r_1, then the arm of the rule (d) if Grid.UsesRequests, and the played arm otherwise."
+conventions = "Rounds from 0; the arms are pulled in turn forever if there is no r_1."
+source = "[INC-P014, Definition def:horizonlearner]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.horizonNext_congr"]
+exclusion = []
+non_vacuity = []

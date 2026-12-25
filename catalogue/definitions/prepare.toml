@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.prepare"
+module = "Incognita.BatchedBandits.Prepare"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "The learner Prepare on the grid g with the plan (psi, gamma): a deterministic LML algorithm."
+conventions = "Defined for all sequences; IsPlan is a hypothesis of the statements."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.isBatched_prepare", "Incognita.BatchedBandits.ae_follows_prepare"]
+known_cases = []
+exclusion = []
+non_vacuity = []

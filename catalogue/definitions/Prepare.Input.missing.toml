@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Prepare.Input.missing"
+module = "Incognita.BatchedBandits.Prepare"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "The number of pulls of the arm c in the last rounds of batch l + 1: max(request - N_c(t_l), 0), and 0 for the played arm."
+conventions = "Subtraction of natural numbers."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Prepare.Input.sum_missing_le"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LastRounds.IsBefore"
+module = "Incognita.BatchedBandits.LastRounds"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "The arm c comes before the arm b in the last rounds: larger score, or same score and smaller index."
+conventions = "The order of the arms is e : Fin K = arms; the score is the empirical mean in def:prepare."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.LastRounds.isBefore_or_isBefore", "Incognita.BatchedBandits.LastRounds.IsBefore.trans"]
+exclusion = ["Incognita.BatchedBandits.LastRounds.not_isBefore_self"]
+non_vacuity = []

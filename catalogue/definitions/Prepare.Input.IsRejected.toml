@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Prepare.Input.IsRejected"
+module = "Incognita.BatchedBandits.Prepare"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "The arm c is rejected at t_l: it is not the reference and N_c(t_l) times its estimated divergence is at least psi_l."
+conventions = "An inequality in [0, +infinity]. The other arms are open."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Prepare.Input.kinfHat_pos_of_isRejected"]
+exclusion = ["Incognita.BatchedBandits.Prepare.Input.not_isRejected_reference"]
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LastRounds.roundsAfter"
+module = "Incognita.BatchedBandits.LastRounds"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "The number of pulls of the arms that come after c, when the arm b has m b pulls."
+conventions = "A natural number."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.LastRounds.roundsAfter_add_le", "Incognita.BatchedBandits.LastRounds.roundsAfter_add_le_sum"]
+exclusion = []
+non_vacuity = []

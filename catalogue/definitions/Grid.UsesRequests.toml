@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.UsesRequests"
+module = "Incognita.BatchedBandits.HorizonLearner"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:horizonlearner"
+meaning = "The learner Prepare_(Y,Z) uses the rule (d) at the round n: r_(k+1) <= t^Y / 2 and t > r_(k+1) - (r_(k+1) - r_k) / 2, with t = n + 1."
+conventions = "False if r_(k+1) = +infinity."
+source = "[INC-P014, Definition def:horizonlearner]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.UsesRequests.longEnd_lt"]
+exclusion = ["Incognita.BatchedBandits.Grid.not_usesRequests"]
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.horizonInput"
+module = "Incognita.BatchedBandits.HorizonLearner"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:horizonlearner"
+meaning = "The inputs of the rules (a)-(d) for Prepare_(Y,Z): the ends r_k, the plan (psi, gamma), no hurried end."
+conventions = "The starting rank is 1; it has no effect, as no end is treated as hurried."
+source = "[INC-P014, Definition def:horizonlearner]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.played_horizonInput"]
+exclusion = []
+non_vacuity = []

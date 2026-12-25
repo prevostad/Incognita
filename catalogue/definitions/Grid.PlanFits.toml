@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.PlanFits"
+module = "Incognita.BatchedBandits.Plan"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "ass:plan"
+meaning = "The plan fits the grid from rank k0: psi_l >= log t_(l+1) and gamma_l <= 1 + log t_max(l-2,1) for l >= k0, B_l / psi_l and gamma_l tend to infinity."
+conventions = "k0 >= 1 and IsPlan are separate hypotheses; l - 2 is the subtraction of natural numbers."
+source = "[INC-P014, Assumption ass:plan]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.Grid.planFits_two", "Incognita.BatchedBandits.Grid.planFits_two_doublyExp"]
+known_cases = ["Incognita.BatchedBandits.Grid.PlanFits.mono"]
+exclusion = ["Incognita.BatchedBandits.Grid.not_planFits_const"]
+non_vacuity = []

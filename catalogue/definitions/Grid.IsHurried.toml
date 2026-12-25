@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.IsHurried"
+module = "Incognita.BatchedBandits.Plan"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:plan"
+meaning = "The end t_l is hurried for the plan: psi_l < log t_(l+2)."
+conventions = "Meant for l >= 1."
+source = "[INC-P014, Definition def:plan]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.not_isHurried_two", "Incognita.BatchedBandits.Grid.isHurried_one"]
+exclusion = []
+non_vacuity = []

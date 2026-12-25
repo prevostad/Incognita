@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Prepare.Input.played"
+module = "Incognita.BatchedBandits.Prepare"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "The played arm at t_l: the reference if l = k0 or if t_(l-1) is not hurried, otherwise the arm of largest empirical mean."
+conventions = "First in the order e in case of ties."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Prepare.Input.played_start", "Incognita.BatchedBandits.played_horizonInput"]
+exclusion = []
+non_vacuity = []

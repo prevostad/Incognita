@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.farRank"
+module = "Incognita.BatchedBandits.SubGrid"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:subgrid"
+meaning = "The rank of the end u: the smallest end after t_m that is at least t_m + phi(t_m)."
+conventions = ""
+source = "[INC-P014, Definition def:subgrid]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.farRank_spec", "Incognita.BatchedBandits.Grid.farRank_eq_endFrom"]
+exclusion = []
+non_vacuity = []

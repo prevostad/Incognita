@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.longIndex"
+module = "Incognita.BatchedBandits.HorizonLearner"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:horizonlearner"
+meaning = "The index k of the round n: the number of the ends r_j at most n, so that r_k < t <= r_(k+1) for t = n + 1."
+conventions = "Rounds from 0; it is 0 before r_1."
+source = "[INC-P014, Definition def:horizonlearner]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.longIndex_spec", "Incognita.BatchedBandits.Grid.longRank_lt_batchOf"]
+exclusion = []
+non_vacuity = []

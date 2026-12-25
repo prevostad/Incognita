@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Prepare.Input.net"
+module = "Incognita.BatchedBandits.Prepare"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "The net V_l: 1 for l = 1, max(1, min(ceil(gamma_l psi_l), floor(B_l / (2K)))) for l >= 2."
+conventions = "The floor is the division of natural numbers; the value at l = 0 is 1 and is not used."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Prepare.Input.one_le_net", "Incognita.BatchedBandits.Prepare.Input.mul_net_le", "Incognita.BatchedBandits.Prepare.Input.net_eq_informedNet"]
+exclusion = []
+non_vacuity = []

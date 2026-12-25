@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Prepare.Input.arm"
+module = "Incognita.BatchedBandits.Prepare"
+roadmap = "BatchedBandits"
+paper = "P014-grid-by-grid"
+label = "def:prepare"
+meaning = "The arm pulled at the round n of batch l + 1 by the rules (a)-(d): the arm whose turn it is, or the played arm."
+conventions = "Rounds from 0; the round is the length of the history."
+source = "[INC-P014, Definition def:prepare]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Prepare.Input.arm_of_isTurn", "Incognita.BatchedBandits.Prepare.Input.arm_of_lt"]
+exclusion = []
+non_vacuity = []
