@@ -639,6 +639,11 @@ public import Incognita.P014.TwoAheadRun
 public import Incognita.P014.TwoAheadTail
 public import Incognita.P014.Typical
 public import Incognita.P014.Witnesses
+public import Incognita.P016.ExchangeRate
+public import Incognita.P016.SourceData
+public import Incognita.P016.StackChangeOfMeasure
+public import Incognita.P016.StrictAlternatives
+public import Incognita.P016.UniformLLN
 public import Incognita.P016.Witnesses
 public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai

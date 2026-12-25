@@ -11,14 +11,19 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:class | definition | `Incognita.TransferBandits.IsConsistentUnder` (`𝒞(I, N')`), `IsConsistentOnAllSizes` (`𝒞_det(I)`), `unitClosedDriftClass` (`Θ`); `Θ^<`: `unitDriftClass` (P013) | decision 5 |
 | ass:pair | definition | `Incognita.TransferBandits.SourceAssumption` | decision 5 |
 | def:constant | definition | `Incognita.TransferBandits.unitCeiling` (`β`), `unitLimitKinf` (`𝒦^∞_a`), `IsCriticalArm`; reused from P013: `unitProgramme` (`J_a`), `unitArmConstant` (`D_a`) | `Incognita/TransferBandits/CriticalArm.lean` |
-| lem:change | frozen | `Incognita.Statements.P016.change_of_measure` | decisions 3, 6 |
-| prop:general | frozen | `Incognita.Statements.P016.exchange_rate_prior_data` | decisions 3, 6 |
-| lem:source-lr | frozen | `Incognita.Statements.P016.source_likelihood_ratio` | decision 6 |
-| lem:lln | frozen | `Incognita.Statements.P016.uniform_lln` | |
-| prop:exchange | frozen | `Incognita.Statements.P016.exchange_rate_source` | |
-| cor:same-laws | frozen | `Incognita.Statements.P016.offline_same_laws` | decision 7 |
-| lem:perturb | frozen | `Incognita.Statements.P016.strict_alternatives` | decision 8 |
-| thm:main | frozen | `Incognita.Statements.P016.sample_path_lower_bound` | (i), (ii) and (iii); decision 7 |
+| lem:change | frozen | `Incognita.Statements.P016.change_of_measure` | decisions 3, 6; proof: `Incognita.P016.change_of_measure` |
+| lem:change | proved | `Incognita.P016.change_of_measure` | in `Incognita/P016/ExchangeRate.lean`. No induction on the rounds: for fixed prior data and randomisation the learner is a prior game of P003, its numbers of pulls are a size rule (`Incognita.P003.priorCounts_isSizeRule`), and the density of the values read is that of [INC-P003, lem:source-law] (`infinitePi_stackHist_change`, `Incognita/P016/StackChangeOfMeasure.lean`). Then an integral over the prior data, with the Lebesgue decomposition of `P`. Hypothesis not used: `KL(ν_a, ν̃_a) > 0` |
+| prop:general | frozen | `Incognita.Statements.P016.exchange_rate_prior_data` | decisions 3, 6; proof: `Incognita.P016.exchange_rate_prior_data` |
+| prop:general | proved | `Incognita.P016.exchange_rate_prior_data` | in `Incognita/P016/ExchangeRate.lean`, as in the paper |
+| lem:source-lr | frozen | `Incognita.Statements.P016.source_likelihood_ratio` | decision 6; proof: `Incognita.P016.source_likelihood_ratio` |
+| lem:source-lr | proved | `Incognita.P016.source_likelihood_ratio` | in `Incognita/P016/SourceData.lean`, from [INC-P003, lem:source-law] (`sourceLaw_eq_withDensity_prod`) and the logarithm of a product in `EReal` |
+| lem:lln | frozen | `Incognita.Statements.P016.uniform_lln` | proof: `Incognita.P016.uniform_lln` |
+| lem:lln | proved | `Incognita.P016.uniform_lln` | in `Incognita/P016/UniformLLN.lean`: the strong law in the form `Incognita.tendsto_infinitePi_exists_lt_sum_llr`, as `s η/(2B) ≤ (η/2) log T` for `s ≤ B log T` |
+| prop:exchange | frozen | `Incognita.Statements.P016.exchange_rate_source` | complete draft, without `sorry`, in `Exploration/P016/ExchangeRateSource.lean` and `SourceGameStack.lean` |
+| cor:same-laws | frozen | `Incognita.Statements.P016.offline_same_laws` | decision 7; complete draft, without `sorry`, in `Exploration/P016/SameLaws.lean` |
+| lem:perturb | frozen | `Incognita.Statements.P016.strict_alternatives` | decision 8; proof: `Incognita.P016.strict_alternatives` |
+| lem:perturb | proved | `Incognita.P016.strict_alternatives` | in `Incognita/P016/StrictAlternatives.lean`, as in the paper, with `1 - s = e^{-η}`. Hypotheses not used: those on `P, P'` and the finiteness of the divergences |
+| thm:main | frozen | `Incognita.Statements.P016.sample_path_lower_bound` | (i), (ii) and (iii); decision 7; complete draft, without `sorry`, in `Exploration/P016/SamplePathLowerBound.lean` and `InnerAlternative.lean` |
 
 ## Modelling decisions
 
