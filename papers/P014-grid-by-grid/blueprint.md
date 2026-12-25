@@ -166,7 +166,12 @@ the factors of `lem:thinned` are $y_k=2$, every end is kept, and the hypothesis 
 | lem:targets | Incognita.P014.TwoAhead.target_le, Incognita.P014.TwoAhead.target_le_net | `Incognita/P014/TwoAheadRun.lean`; the paper's proof. The first lemma is the case where neither $\mathcal E_i$ nor $\mathcal E_{i-1}$ holds, for any $k\ge2\underline\Delta^2$ in the place of $\mathcal K_a$; the second one is $n_{i,a}(u)\le U_{i+1}$, for the other case |
 | lem:kdev | Incognita.P014.measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le | `Incognita/P014/StackEvents.lean`; the paper's proof, stated on the runs: the event is that the divergence is wrong at some cutoff with $n$ pulls of the arm |
 | lem:leader | Incognita.P014.TwoAhead.measureReal_subopt_leader_le | `Incognita/P014/TwoAheadLeader.lean`; the paper's proof and its constant $C_1$; the case distinction (`subopt_leader_cases`) is pathwise. The rank is $e=\ell+2$ with $\ell\ge i_0$ and $\ell\ge1$ |
-| lem:tail, before the summation | Incognita.P014.TwoAhead.wrong_estimate_cases, Incognita.P014.measure_exists_pullCount_eq_lt_abs_sub_le | `Incognita/P014/TwoAheadTail.lean`, `StackEvents.lean`; the four causes of a wrong estimate on a run, and the terms of $P_2$ at each count (those of $P_1$ and $P_3$ are `lem:leader` and `lem:kdev`; those of $P_4$ are the library's `Incognita.P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le`, see the route). The sums over the ranks and the counts are not done; see the route for `thm:explicit` below |
+| lem:tail, before the summation | Incognita.P014.TwoAhead.wrong_estimate_cases, Incognita.P014.measure_exists_pullCount_eq_lt_abs_sub_le | `Incognita/P014/TwoAheadTail.lean`, `StackEvents.lean`; the four causes of a wrong estimate on a run, and the terms of $P_2$ at each count (those of $P_1$ and $P_3$ are `lem:leader` and `lem:kdev`; those of $P_4$ are the library's `Incognita.P007.prob_exists_pullCount_eq_and_le_sumRewards_sub_le`) |
+| lem:tail, the sums | Incognita.P014.TwoAhead.sum_subopt_leader_le, Incognita.P014.TwoAhead.sum_mean_dev_le, Incognita.P014.TwoAhead.sum_kinf_dev_le, Incognita.P014.TwoAhead.sum_mean_over_le | `Incognita/P014/TwoAheadExplicit.lean`; the contributions of $P_1$, $P_2$, $P_3$, $P_4$ to $\mathcal R(\nu,a,X)$, as sums weighted by $h^2$ and not as the integral of $yP_i(y)$; see the route below |
+| thm:explicit | Incognita.P014.TwoAhead.integral_pullCount_le | `Incognita/P014/TwoAheadExplicit.lean`; the bound of the paper with its constants, for every $t\ge t_1$; see the route below. The frozen statement `explicit_bound` is not proved under its name yet, so there is no marker |
+| lem:asym | Incognita.P014.TwoAhead.eventually_integral_pullCount_div_lt | `Incognita/P014/TwoAheadLimits.lean`; from `integral_pullCount_le`, over all the rounds and not only the batch ends |
+| lem:informed (i) | Incognita.P014.TwoAhead.exists_levelFits_levelThree | `Incognita/P014/TwoAheadLimits.lean`; the part common to (i) and (ii) is `exists_levelFits_informedNet`, for any level constant on the batches with (C1), (C2) and $h_\ell=O(\log t_\ell)$ |
+| thm:main (ii), (iii) limit | Incognita.P014.main_upper, Incognita.P014.main_regret_upper | `Incognita/P014/MainUpper.lean`; the paper's proof: `lem:asym` and `lem:informed` for the upper bound, `main_lower` for the lower one. Consistency comes from the logarithmic counts |
 
 The paper takes the rewards from stacks $Z_{c,n}$. In Lean the run is that of `trajMeasure`, and
 `measure_exists_pullCount_eq_le` (`Incognita/P014/StackEvents.lean`) transfers the bounds: an event on the
@@ -582,13 +587,23 @@ The definitions, read back from Lean alone:
 
 ## Plan of the next pull requests
 
-All the definitions are in the library. One pull request is left: the lemmas on `Prepare`
+All the definitions are in the library. One statements pull request is left: the lemmas on `Prepare`
 (`lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`, `lem:prep-bad`, `lem:prep-path`) and
 `lem:sharing`. Some of the lemmas on `TwoAhead` are already proved in the library, in other shapes than the
 frozen ones (see "Proofs").
 
-**Route for the proof of `thm:explicit`** (the next step towards `main_upper`). The layer cake and the functions
-$P_i(y)$ of `lem:tail` are not needed. By `wrong_estimate_cases`, if the estimate at $t_e$ is wrong, then the
+The next proofs:
+
+1. the frozen statements of `thm:explicit` and of the lemmas on `TwoAhead`, from the lemmas listed in
+   "Proofs", and `cor:uniform` (`integral_pullCount_le` with the levels of `TA₃`, once (C1)-(C4) are
+   checked from an explicit rank);
+2. `lem:informed`(ii), from `exists_levelFits_informedNet` with the level of `TA₂^X`, and
+   `lem:thinned`; with `lem:asym` and the memberships of `learners_infoModel`, they give the upper
+   bounds `price_attained`, `price_regret_attained`, `adapt_upper` and `three_ends_sufficient`;
+3. the lemmas on `Prepare` and `lem:sharing`, once their statements are frozen.
+
+**Route of the proof of `thm:explicit`** (`Incognita/P014/TwoAheadExplicit.lean`). The layer cake and the functions
+$P_i(y)$ of `lem:tail` are not used. By `wrong_estimate_cases`, if the estimate at $t_e$ is wrong, then the
 leader at $t_e$ is sub-optimal, or there is a cause at some count $n$ with $h_e\le qn$, where $q$ is $1$,
 $\bar\kappa$ or $X$. Hence, on every run,
 $$\sup_e h_e^2\,1(\mathcal E_e)\ \le\ \sum_e h_e^2\,1(b_e\text{ sub-optimal})+\sum_n(qn)^2\,1(\text{cause at }n),$$
