@@ -1,0 +1,17 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P014.likelihood_ratio_typical
+sha256 6af6b035f9f4a3e47f1c105da21f729bcb36c440396e835027ae0676199b5557
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.IsBatched
+constant def Incognita.BatchedBandits.SeesRewardsUpTo
+constant def Incognita.BatchedBandits.logLikelihoodRatio
+constant def Incognita.BatchedBandits.tiltedMeasure
+constant def Incognita.BatchedBandits.unitBandits
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.t
+constant theorem Incognita.BatchedBandits.tiltedMeasure._proof_1
+constant theorem Incognita.Statements.P014.likelihood_ratio_typical

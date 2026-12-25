@@ -11,4 +11,4 @@ source = "[INC-P012, Definition def:tilted]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.logLikelihoodRatio_one", "Incognita.BatchedBandits.logLikelihoodRatio_eq_log_histLikelihoodRatio"]
 exclusion = ["Incognita.BatchedBandits.logLikelihoodRatio_singleton_eq_bot"]
-non_vacuity = ["Incognita.P012.tiltedMeasure_change_of_measure_satisfiable", "Incognita.P012.exists_stacks_tiltedMeasure_satisfiable", "Incognita.P012.tilted_typical_values_satisfiable"]
+non_vacuity = ["Incognita.P012.tiltedMeasure_change_of_measure_satisfiable", "Incognita.P012.exists_stacks_tiltedMeasure_satisfiable", "Incognita.P012.tilted_typical_values_satisfiable", "Incognita.P014.change_of_measure_satisfiable", "Incognita.P014.likelihood_ratio_typical_satisfiable"]

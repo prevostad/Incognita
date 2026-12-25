@@ -11,7 +11,10 @@ one adds the classes of grids and the worst-case factors (Definitions `def:price
 Assumption `ass:level`, the constants (Definition `def:const`) and the benchmark for any batch lengths
 (Definition `def:bench`). The third one adds the last definitions: the plans and Assumption `ass:plan`,
 the learner `Prepare`, the learner that sees the grid up to a power, and the sub-grid. None of the three
-freezes a statement. What the next ones add is in "Plan of the next pull requests" below.
+freezes a statement. The fourth one freezes the seven results on the lower bounds and on any grid:
+Theorems `thm:short` and `thm:dichotomy`, Corollaries `cor:critical`, `cor:infinite` and `cor:liminf`,
+Lemmas `lem:change` and `lem:typical`. What the next ones add is in "Plan of the next pull requests"
+below.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -36,6 +39,13 @@ freezes a statement. What the next ones add is in "Plan of the next pull request
 | def:horizonlearner | definition | Incognita.BatchedBandits.prepareHorizon, Incognita.BatchedBandits.horizonNext, Incognita.BatchedBandits.horizonInput, Incognita.BatchedBandits.Grid.UsesRequests, Incognita.BatchedBandits.Grid.longIndex, Incognita.BatchedBandits.Grid.horizonPlan, Incognita.BatchedBandits.Grid.horizonTerm, Incognita.BatchedBandits.Grid.horizonSpeed, Incognita.BatchedBandits.Grid.sightBound, Incognita.BatchedBandits.Grid.LongEndLE | new (`Incognita/BatchedBandits/HorizonLearner.lean`); modelling decision 21 |
 | def:subgrid | definition | Incognita.BatchedBandits.Grid.subGrid, Incognita.BatchedBandits.Grid.keptRank, Incognita.BatchedBandits.Grid.keptStep, Incognita.BatchedBandits.Grid.farRank, Incognita.BatchedBandits.Grid.criticalRank, Incognita.BatchedBandits.Grid.IsCritical, Incognita.BatchedBandits.Grid.skipWidth | new (`Incognita/BatchedBandits/SubGrid.lean`); modelling decision 22 |
 | def:Q | definition | Incognita.BatchedBandits.tiltedMeasure, Incognita.BatchedBandits.logLikelihoodRatio | reused from P012 (`Incognita/BatchedBandits/TiltedMeasure.lean`), at the rank $\ell+1$; $S(\nu)$ is P012's `allLawsConstant ν` |
+| thm:short | frozen | Incognita.Statements.P014.skip_short_batches | proof: Incognita.P014.skip_short_batches |
+| cor:critical | frozen | Incognita.Statements.P014.critical_batch_lengths | proof: Incognita.P014.critical_batch_lengths |
+| thm:dichotomy | frozen | Incognita.Statements.P014.dichotomy_lower, Incognita.Statements.P014.dichotomy_upper, Incognita.Statements.P014.dichotomy_upper_prepare | (i); (ii); (ii) for the learner `Prepare`, with its consistency (two sentences after the theorem); proofs: the same names in Incognita.P014 |
+| cor:infinite | frozen | Incognita.Statements.P014.infinite_ratio_lower, Incognita.Statements.P014.infinite_ratio_upper, Incognita.Statements.P014.infinite_ratio_parity, Incognita.Statements.P014.infinite_ratio_example | (i), (ii), (iii) and the example of a grid after the corollary; proofs: the same names in Incognita.P014 |
+| cor:liminf | frozen | Incognita.Statements.P014.liminf_attained, Incognita.Statements.P014.liminf_lower | the learner; the two lower bounds; proofs: the same names in Incognita.P014 |
+| lem:change | frozen | Incognita.Statements.P014.change_of_measure | proof: Incognita.P014.change_of_measure |
+| lem:typical | frozen | Incognita.Statements.P014.likelihood_ratio_typical | proof: Incognita.P014.likelihood_ratio_typical |
 
 ### Checks of the definitions
 
@@ -79,8 +89,14 @@ freezes a statement. What the next ones add is in "Plan of the next pull request
 | `Grid.subGrid` | `Grid.isFiner_subGrid`, `Grid.subGrid_t_one`, `Grid.add_skipWidth_le` ($\tilde t_{k+1}\ge\tilde t_k+\varphi(\tilde t_k)$), `Grid.subGrid_eq_self` (every end critical: every end kept) |
 | `Grid.skipWidth`, `Grid.farRank` | `Grid.skipWidth_le` ($\varphi(t)\le(\log t)^2$), `Grid.farRank_eq_endFrom` (the search of the thinned grids) |
 
-`non_vacuity` is empty in the catalogue entries: no frozen statement uses these definitions yet. The
-statements pull requests that use them add the witnesses.
+`non_vacuity` is filled in the catalogue entries of the definitions that a frozen statement uses
+(`IsPlan`, `Grid.PlanFits`, `Grid.IsHurried`, `prepare`, and P012's `tiltedMeasure` and `logLikelihoodRatio`). It is
+empty in the others: the statements pull requests that use them add the witnesses.
+
+The witnesses are in `Incognita/P014/Witnesses.lean`, one lemma `Incognita.P014.<name>_satisfiable` per
+frozen statement. The learner is HY with its default parameters. For `dichotomy_upper` the plan is
+$\psi_\ell=\log t_{\ell+1}$, for which every end is hurried; the growth condition of `dichotomy_upper_prepare` holds for it. For Corollary `cor:infinite` the grid is the paper's
+example, $t_1=3$ and $t_{\ell+1}=t_\ell^{\ell+1}$ (`Incognita.P014.factorialGrid`).
 
 ## Modelling decisions
 
@@ -180,10 +196,85 @@ statements pull requests that use them add the witnesses.
 22. **The sub-grid** is built by recursion on the ranks in $g$ of the kept ends, with `sInf` for "the
     smallest". The existence of $u'$ is a condition of `Grid.keptStep`, since `sInf ∅ = 0`. The conditions
     on $g$ (bounded ratios) and on $\vartheta$ are hypotheses of the statements.
+23. **Along a set of ranks.** "As $\ell\to\infty$ in $I$" is `∀ᶠ ℓ in atTop, ℓ ∈ I → …`. The sequence $(q_\ell)$ is a
+    function on `ℕ`, whose values outside $I$ are not used. The limits along the even and the odd ranks of
+    Corollary `cor:infinite`(iii) are limits in $m$ at $\ell=2m$ and $\ell=2m+1$.
+24. **The maximum over the hurried ends** in Theorem `thm:dichotomy`(ii) is `sSup` in `ℝ` of a finite set, with
+    `sSup ∅ = 0`, the paper's convention.
+25. **Where the learner is quantified.** In `skip_short_batches`, `dichotomy_lower` and `liminf_lower` the
+    learner is a variable of the theorem, and the witness is HY. In `critical_batch_lengths` the grid is
+    chosen first, so that the learner is quantified after it. In `infinite_ratio_lower` it is quantified in
+    the conclusion, as in the paper, and the witness covers the hypotheses on the grid only. No learner of the
+    library is proved consistent on a grid whose ratios tend to infinity: that one exists is a part of
+    `infinite_ratio_upper`.
+26. **The tilted measure.** Definition `def:Q` changes the laws after $t_\ell$, P012's `tiltedMeasure` after
+    $t_{\ell-1}$: $\mathbb Q$ is `tiltedMeasure alg g (ℓ + 1) ν νG`. The instances `νG` and `νρ` ($\nu$ with the law of
+    $a$ replaced) are given by equations with `Function.update`, as in P000. The boundary tilt is written out
+    as in P000's `boundary_tilts_mix`, since the library has no definition of it.
+27. **The likelihood ratio** $\Lambda^\rho$ is P012's `logLikelihoodRatio` (values in `EReal`, $\log0=-\infty$) for the
+    densities `Measure.rnDeriv` at the arm $a$ and $1$ at the other arms. Another version of the densities
+    changes $\Lambda^\rho$ on a $\mathbb Q$-null set only. P012's `IsTiltComparable` is not used: it singles
+    out an arm whose law does not change (the best one in P012) and lets all the others change, whereas here
+    only the law of $a$ changes and the lemmas name no other arm.
 
 ## Back-translations
 
-No statement is frozen yet. The definitions, read back from Lean alone:
+The frozen statements, read from Lean alone. In all of them the arms are a finite set of $K\ge2$ elements,
+$t_\ell$ are the ends of the grid `g`, $N_a(t_\ell)$ is the number of pulls of $a$ in the first $t_\ell$ rounds,
+$\mathcal K_a$ is `dInf unitLaws (ν a) m⋆` as a real number, "consistent" is at the ends of `g` on the class
+`unitBandits`, and `ν` is in this class with `0 < gap ν a`.
+
+- `skip_short_batches`: let `alg` be batched on `g` and consistent, `I` an infinite set of ranks $\ge1$ and
+  $q_\ell\ge\ell+1$ on `I`. If there are constants with $t_{q_\ell}-t_{\ell+1}\le C\log t_{q_\ell+1}$ and
+  $E_\nu[N_a(t_{\ell+1})]\le C'\log t_{q_\ell+1}$ for all large $\ell\in I$, then for every $c<1/\mathcal K_a$,
+  $E_\nu[N_a(t_\ell)]/\log t_{q_\ell+1}>c$ for all large $\ell\in I$. Differences with `thm:short`: none but the form.
+- `critical_batch_lengths`: for every $C>0$ there is a grid with $\limsup x_\ell=2$ and
+  $t_\ell-t_{\ell-1}\ge C\log t_{\ell-1}$ for $\ell\ge2$ such that, for every batched consistent learner, every $\nu$ and
+  $a$, and every $c<2/\mathcal K_a$, $E_\nu[N_a(t_\ell)]/\log t_{\ell+2}>c$ for infinitely many $\ell$. Differences with
+  `cor:critical`: none but the form.
+- `dichotomy_lower`: `alg` batched and consistent, `J` an infinite set of ranks $\ge1$ on which
+  $E_\nu[N_a(t_{\ell+1})]\le C\log t_{\ell+2}$ for large $\ell$. For every $c<1/\mathcal K_a$,
+  $E_\nu[N_a(t_\ell)]/\log t_{\ell+2}>c$ for all large $\ell\in J$. This is `thm:dichotomy`(i).
+- `dichotomy_upper`: for every grid and every plan $(\psi,\gamma)$ that fits it from rank 1, there is a learner
+  batched on `g` such that, for every $\nu$ and $a$ and every $c>1$, for all large $\ell$, $E_\nu[N_a(t_\ell)]$ divided by
+  the maximum of $\psi_\ell/\mathcal K_a$ and of the numbers $2\gamma_j\log t_{j+1}$, $2\le j\le\ell$, $\psi_{j-1}<\log t_{j+1}$, is less
+  than $c$. This is `thm:dichotomy`(ii).
+- `dichotomy_upper_prepare`: for every numbering `e` of the arms, every grid and every plan that fits it from
+  rank 1, the learner `prepare e g ψ γ` has the bound of `dichotomy_upper`. If moreover the maximum of this
+  bound is at most $C\,t_\ell^{\,p}$ for large $\ell$, with $C$ depending on $\nu$, $a$ and $p$, for every $\nu$, $a$ and
+  $p>0$, this learner is consistent. These are the two sentences on the learner of (ii) after
+  `thm:dichotomy`. The numbering is the fixed order of `def:prepare`.
+- `infinite_ratio_lower`: let $x_\ell\to\infty$, $(t_\ell-t_{\ell-1})/\log t_{\ell+2}\to\infty$ and
+  $\log\log t_{\ell+2}/\log t_\ell\to0$. For every batched consistent learner, every $\nu$ and $a$:
+  $E_\nu[N_a(t_\ell)]/\log t_{\ell+1}$ is eventually above every $c<1/\mathcal K_a$, and infinitely often above every real $c$.
+  This is `cor:infinite`(i).
+- `infinite_ratio_upper`: on the same grids, for every $\vartheta_\ell\to\infty$ there is a batched consistent learner with
+  $E_\nu[N_a(t_\ell)]\le\vartheta_\ell\log t_{\ell+1}$ for all large $\ell$, for every $\nu$ and $a$. This is `cor:infinite`(ii).
+- `infinite_ratio_parity`: on the same grids, there is a batched consistent learner with
+  $E_\nu[N_a(t_{2m})]/\log t_{2m+1}\to1/\mathcal K_a$ and $E_\nu[N_a(t_{2m+1})]/\log t_{2m+3}\to1/\mathcal K_a$ for every $\nu$ and $a$,
+  and one with $E_\nu[N_a(t_{2m+1})]/\log t_{2m+2}\to1/\mathcal K_a$ and $E_\nu[N_a(t_{2m})]/\log t_{2m+2}\to1/\mathcal K_a$. This is
+  `cor:infinite`(iii).
+- `infinite_ratio_example`: for every $K\ge2$ there is a grid for $K$ arms with $t_1=\max(3,K)$ and
+  $t_{\ell+1}=t_\ell^{\,\ell+1}$ for $\ell\ge1$, and it satisfies the three hypotheses of `infinite_ratio_lower`. This is
+  the example after `cor:infinite`.
+- `liminf_attained`: if $x_\ell\to x>1$, there is a batched consistent learner such that, for every $\nu$ and $a$,
+  $E_\nu[N_a(t_\ell)]/\log t_\ell$ is eventually above every $c<x/\mathcal K_a$ and infinitely often below every
+  $c>x/\mathcal K_a$. This is the first claim of `cor:liminf`.
+- `liminf_lower`: if $x_\ell\to x>1$ and `alg` is batched and consistent, $E_\nu[N_a(t_\ell)]/\log t_\ell$ is eventually
+  above every $c<x/\mathcal K_a$; if moreover $E_\nu[N_a(t_\ell)]\le C\log t_\ell$ for large $\ell$, it is eventually above every
+  $c<x^2/\mathcal K_a$. These are the two last sentences of `cor:liminf`. "Batched on $g$" is explicit in Lean.
+- `change_of_measure`: `alg` is batched on `g`; $G$ is a law on $[0,1]$ of mean $m^\star$,
+  $G=f\nu_a+c_G\delta_1$ with $f$ between $e^{-C}$ and $e^C$, $\nu_a$-a.s.; $\rho=(1-s)G+s\delta_0$ or $(1-s)G+s\delta_1$, $0<s<1$; $1\le\ell<q$.
+  $\mathbb Q$ is the law of the run when the rewards have the laws $\nu$ in the first $t_\ell$ rounds, and then the laws
+  $\nu$ with $G$ in the place of $\nu_a$. $\Lambda$ is the sum of $\log(d\nu_a/d\rho)$ at the rewards of $a$ in the first $t_\ell$ rounds and of
+  $\log(dG/d\rho)$ at those of the next rounds, up to $t_q$. For every event $F$ generated by the first $t_{q+1}$
+  actions, $\int_Fe^{-\Lambda}d\mathbb Q$ is at most the probability of $F$ for the instance $\nu$ with $\rho$ in the place of $\nu_a$.
+  The pair $(N_a(t_\ell),N_a(t_{\ell+1}))$ has the same law under $\mathbb Q$ and under $P_\nu$. This is `lem:change`.
+- `likelihood_ratio_typical`: same setting. If $\log(d\nu_a/d\rho)$ is $\nu_a$-a.s. in an interval of length $D>0$ and
+  $\log(dG/d\rho)$ is $G$-a.s. in another one, then for $\varepsilon>0$ and $z\ge0$ the $\mathbb Q$-probability that $\Lambda$ is at least
+  $N_a(t_\ell)(KL(\nu_a,\rho)+\varepsilon)+(N_a(t_q)-N_a(t_\ell))(KL(G,\rho)+\varepsilon)+z$ is at most $e^{-8\varepsilon z/D^2}$. This is `lem:typical`.
+
+The definitions, read back from Lean alone:
 
 - `TwoAhead.next e g lev U n h`: if `n < t_1`, the arm of index `n mod K`. Otherwise let `ℓ` be the
   number of ends that are at most `n` (at least 1), `b` the arm of largest empirical mean on the
@@ -245,14 +336,12 @@ No statement is frozen yet. The definitions, read back from Lean alone:
 
 All the definitions are in the library, except the grid of `cor:logbatch`, which comes with its statement.
 
-1. `thm:short`, `cor:critical`, `thm:dichotomy`, `cor:infinite`, `cor:liminf`, `lem:change`,
-   `lem:typical`;
-2. `lem:bench`, `thm:allgrids`, `cor:logbatch`, `lem:subgrid`;
-3. `thm:main`, `thm:conv`, `thm:price`, `thm:adapt`, `cor:three`, `thm:groups`, `thm:units`,
+1. `lem:bench`, `thm:allgrids`, `cor:logbatch`, `lem:subgrid`;
+2. `thm:main`, `thm:conv`, `thm:price`, `thm:adapt`, `cor:three`, `thm:groups`, `thm:units`,
    `thm:horizon`, `lem:member`;
-4. `thm:explicit`, `cor:uniform` and the lemmas on `TwoAhead`: `lem:service`, `lem:leader`,
+3. `thm:explicit`, `cor:uniform` and the lemmas on `TwoAhead`: `lem:service`, `lem:leader`,
    `lem:decomp`, `lem:targets`, `lem:tail`, `lem:kdev`, `lem:asym`, `lem:informed`, `lem:thinned`;
-5. the lemmas on `Prepare` (`lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`,
+4. the lemmas on `Prepare` (`lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`,
    `lem:prep-bad`, `lem:prep-path`), `lem:sharing` and `lem:sees`.
 
 Shapes already chosen for them: `liminf u ≥ L` is `∀ c < L, ∀ᶠ ℓ in atTop, c < u ℓ` and `limsup u ≤ L`
@@ -263,4 +352,4 @@ rank $k_0$ is one with `∀ᵐ ω, (Prepare.gridInput g ψ γ k₀).Follows e ω
 
 ## Open problems
 
-None so far: no node defined in the three first pull requests was found ambiguous or false.
+None so far: no node defined or frozen in the four first pull requests was found ambiguous or false.

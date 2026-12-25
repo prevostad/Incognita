@@ -11,4 +11,4 @@ source = "[INC-P014, Definition def:plan]"
 witness = ["Incognita.BatchedBandits.Grid.isPlan_two", "Incognita.BatchedBandits.Grid.isPlan_horizon"]
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P014.dichotomy_upper_satisfiable", "Incognita.P014.dichotomy_upper_prepare_satisfiable"]
