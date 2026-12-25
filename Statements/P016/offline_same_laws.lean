@@ -19,7 +19,8 @@ Form: that of `Incognita.Statements.P016.exchange_rate_source`, with one source 
 is a set of probability measures on `[0, 1]`; the infimum `κ` is over the strict inequality, in
 `[0, ∞]`, and its real value is used under `0 < κ < ∞`. The last claim is written "for every
 `ε > 0`, for all large `T`, `E[(…)_+] ≤ E[N_a(T)]/log T + ε`", with lower integrals:
-`ENNReal.ofReal` is the positive part, and both expectations are finite for `T ≥ 2`.
+`ENNReal.ofReal` is the positive part, and both expectations are finite for `T ≥ 2`. The prior
+randomisation `U'` is a sequence of uniform variables, without loss (blueprint, decision 4).
 -/
 
 @[expose] public section

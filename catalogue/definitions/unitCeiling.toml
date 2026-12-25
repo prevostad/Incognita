@@ -9,6 +9,6 @@ source = "[INC-P016, def:constant]"
 
 [checks]
 witness = []
-known_cases = ["Incognita.TransferBandits.integral_id_le_unitCeiling", "Incognita.TransferBandits.unitCeiling_unitMeanClass_dirac_zero"]
+known_cases = ["Incognita.TransferBandits.integral_id_le_unitCeiling", "Incognita.TransferBandits.unitCeiling_unitMeanClass_dirac_zero", "Incognita.TransferBandits.vecMean_add_reachGain_le_unitCeiling"]
 exclusion = []
 non_vacuity = ["Incognita.P016.sample_path_lower_bound_satisfiable"]

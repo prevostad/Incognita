@@ -48,11 +48,8 @@ noncomputable def nuAlt : Kernel Bool ℝ where
   measurable' := measurable_of_countable _
 
 lemma nuHalf_false : nuHalf false = P013.lawZero := rfl
-
 lemma nuHalf_true : nuHalf true = P013.lawHalf := rfl
-
 lemma nuAlt_false : nuAlt false = lawAlt := rfl
-
 lemma nuAlt_true : nuAlt true = P013.lawHalf := rfl
 
 lemma lawAlt_mem : lawAlt ∈ unitIntervalLaws := bernoulliMeasure_mem_unitIntervalLaws _
@@ -61,34 +58,26 @@ lemma mean_lawAlt : (lawAlt : Measure ℝ)[id] = 3 / 4 :=
   TauCeti.Probability.integral_id_bernoulliMeasure _
 
 lemma nuHalf_mem : nuHalf ∈ unitBandits Bool :=
-  ⟨⟨fun b ↦ by cases b <;> simp only [nuHalf_false, nuHalf_true] <;> infer_instance⟩, fun b ↦ by
-    cases b
-    · exact mem_unitIntervalLaws_iff.1 P013.lawZero_mem
-    · exact mem_unitIntervalLaws_iff.1 P013.lawHalf_mem⟩
+  ⟨⟨Bool.forall_bool.2 ⟨P013.lawZero.property, P013.lawHalf.property⟩⟩, Bool.forall_bool.2
+    ⟨mem_unitIntervalLaws_iff.1 P013.lawZero_mem, mem_unitIntervalLaws_iff.1 P013.lawHalf_mem⟩⟩
 
 lemma nuAlt_mem : nuAlt ∈ unitBandits Bool :=
-  ⟨⟨fun b ↦ by cases b <;> simp only [nuAlt_false, nuAlt_true] <;> infer_instance⟩, fun b ↦ by
-    cases b
-    · exact mem_unitIntervalLaws_iff.1 lawAlt_mem
-    · exact mem_unitIntervalLaws_iff.1 P013.lawHalf_mem⟩
+  ⟨⟨Bool.forall_bool.2 ⟨lawAlt.property, P013.lawHalf.property⟩⟩, Bool.forall_bool.2
+    ⟨mem_unitIntervalLaws_iff.1 lawAlt_mem, mem_unitIntervalLaws_iff.1 P013.lawHalf_mem⟩⟩
 
 instance : IsMarkovKernel nuHalf := nuHalf_mem.1
 
 lemma bestMean_nuHalf : bestMean nuHalf = 1 / 2 := by
   unfold bestMean
-  refine le_antisymm (ciSup_le fun b ↦ ?_) ?_
-  · cases b
-    · exact P013.mean_lawZero.trans_le (by norm_num)
-    · exact P013.mean_lawHalf.le
-  · exact le_ciSup_of_le (Set.finite_range _).bddAbove true P013.mean_lawHalf.ge
+  exact le_antisymm (ciSup_le (Bool.forall_bool.2
+    ⟨P013.mean_lawZero.trans_le (by norm_num), P013.mean_lawHalf.le⟩))
+    (le_ciSup_of_le (Set.finite_range _).bddAbove true P013.mean_lawHalf.ge)
 
-lemma false_suboptimal : (nuHalf false)[id] < bestMean nuHalf := by
-  rw [bestMean_nuHalf]
-  exact P013.mean_lawZero_lt
+lemma false_suboptimal : (nuHalf false)[id] < bestMean nuHalf :=
+  P013.mean_lawZero_lt.trans_eq bestMean_nuHalf.symm
 
-lemma bestMean_lt_nuAlt : bestMean nuHalf < (nuAlt false)[id] := by
-  rw [bestMean_nuHalf]
-  exact lt_of_lt_of_eq (by norm_num) mean_lawAlt.symm
+lemma bestMean_lt_nuAlt : bestMean nuHalf < (nuAlt false)[id] :=
+  bestMean_nuHalf.trans_lt (lt_of_lt_of_eq (by norm_num) mean_lawAlt.symm)
 
 lemma nuAlt_eq_of_ne {k : Bool} (hk : k ≠ false) : nuAlt k = nuHalf k := by
   rw [Bool.eq_true_of_not_eq_false hk, nuAlt_true, nuHalf_true]
@@ -98,25 +87,19 @@ lemma klDiv_nuHalf_nuAlt : klDiv (nuHalf false) (nuAlt false) = ENNReal.ofReal (
   rw [Set.Icc.coe_zero, klBer_zero_left (by norm_num), ← Real.log_inv]
   norm_num
 
-lemma klDiv_nuHalf_nuAlt_pos : 0 < klDiv (nuHalf false) (nuAlt false) := by
-  rw [klDiv_nuHalf_nuAlt]
-  exact ENNReal.ofReal_pos.2 (Real.log_pos (by norm_num))
+lemma klDiv_nuHalf_nuAlt_pos : 0 < klDiv (nuHalf false) (nuAlt false) :=
+  (ENNReal.ofReal_pos.2 (Real.log_pos (by norm_num))).trans_eq klDiv_nuHalf_nuAlt.symm
 
-lemma klDiv_nuHalf_nuAlt_lt_top : klDiv (nuHalf false) (nuAlt false) < ∞ := by
-  rw [klDiv_nuHalf_nuAlt]
-  exact ENNReal.ofReal_lt_top
+lemma klDiv_nuHalf_nuAlt_lt_top : klDiv (nuHalf false) (nuAlt false) < ∞ :=
+  klDiv_nuHalf_nuAlt.trans_lt ENNReal.ofReal_lt_top
 
-lemma nuHalf_false_eq_dirac : nuHalf false = Measure.dirac (0 : ℝ) := by
-  rw [nuHalf_false]
-  simp
+lemma nuHalf_false_eq_dirac : nuHalf false = Measure.dirac (0 : ℝ) := by simp [nuHalf_false]
 
 /-- For the mean gap and `L ≡ 1`, the ceiling of the arm `false` is `1 > μ⋆`: it is not critical. -/
 lemma not_isCriticalArm_nuHalf :
     ¬ IsCriticalArm unitMeanClass (fun _ : Bool ↦ 1) nuHalf nuHalf false := by
   rintro ⟨h, -⟩
-  rw [bestMean_nuHalf, nuHalf_false_eq_dirac,
-    unitCeiling_unitMeanClass_dirac_zero (by norm_num)] at h
-  norm_num at h
+  norm_num [bestMean_nuHalf, nuHalf_false_eq_dirac, unitCeiling_unitMeanClass_dirac_zero] at h
 
 /-- Witness of `IsCriticalArm`: the mean gap, `L ≡ 1/2`, `ν = ν' = nuHalf` and the arm `false`. -/
 lemma isCriticalArm_nuHalf :
@@ -146,9 +129,7 @@ lemma klucbLearner_isConsistentUnder (ρ : ℕ → SourceSpace Bool → Bool →
   have hgame (T : ℕ) : sourceGame ν' ρ ν (klucbLearner Bool) T =
       gameMeasure ν' (ρ T) ν (TransferAlgorithm.ofAlgorithm Bandits.klucb) T := by
     rw [sourceGame, priorGame, gameMeasure]
-    congr 1
-    ext s : 1
-    exact PriorDataAlgorithm.onlineKernel_ofAlgorithm _ ν T s s
+    exact congrArg _ (Kernel.ext fun s ↦ PriorDataAlgorithm.onlineKernel_ofAlgorithm _ ν T s s)
   simp only [hgame]
   exact P008.ofAlgorithm_isConsistentOn_unitBandits P002.card_bool
     Relations.isConsistentOnUnit_klucb ν ν' hνν' ρ hρ k ((lt_bestMean_iff ν k).1 hk) c hc
@@ -259,13 +240,10 @@ lemma offline_same_laws_satisfiable :
   · cases k
     · exact ⟨P013.lawZero, P013.lawZero_mem, rfl⟩
     · exact ⟨P013.lawHalf, P013.lawHalf_mem, rfl⟩
-  · rintro ⟨ν₁, ν₂⟩ ⟨h, hQ⟩
-    obtain rfl : ν₁ = ν₂ := h
-    have hmem : ν₁ ∈ unitBandits Bool := by
-      refine ⟨⟨fun k ↦ ?_⟩, fun k ↦ ?_⟩ <;> obtain ⟨Q, hQm, hQk⟩ := hQ k
-      · rw [← hQk]; infer_instance
-      · rw [← hQk]; exact mem_unitIntervalLaws_iff.1 hQm
-    exact ⟨hmem, hmem⟩
+  · rintro ⟨ν₁, ν₂⟩ ⟨(rfl : ν₁ = ν₂), hQ⟩
+    refine (and_self_iff (a := ν₁ ∈ unitBandits Bool)).2 ⟨⟨fun k ↦ ?_⟩, fun k ↦ ?_⟩ <;>
+      obtain ⟨Q, hQm, hQk⟩ := hQ k <;> rw [← hQk]
+    exacts [inferInstance, mem_unitIntervalLaws_iff.1 hQm]
   · exact lt_of_le_of_lt (biInf_le _ (i := lawAlt) ⟨lawAlt_mem, bestMean_lt_nuAlt⟩)
       klDiv_nuHalf_nuAlt_lt_top
 

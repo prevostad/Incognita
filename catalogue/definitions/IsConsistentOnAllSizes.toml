@@ -9,6 +9,6 @@ source = "[INC-P016, def:class]"
 
 [checks]
 witness = ["Incognita.P016.klucbLearner_isConsistentOnAllSizes"]
-known_cases = []
+known_cases = ["Incognita.TransferBandits.isConsistentOnAllSizes_meanBand_iff"]
 exclusion = []
 non_vacuity = ["Incognita.P016.exchange_rate_source_satisfiable", "Incognita.P016.offline_same_laws_satisfiable", "Incognita.P016.sample_path_lower_bound_satisfiable"]

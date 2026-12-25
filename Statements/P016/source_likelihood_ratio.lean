@@ -19,7 +19,9 @@ Form: the stacks are indexed by any finite type `ι`; `ν̃'` is `νt'`; the hor
 two laws `R ≪ R'` is `log (dR/dR')`, defined up to an `R'`-null set: the identity holds at
 `Z_T = sourceData N ω` for almost every `ω` under `ν̃'` (hence also under `ν'`, on the source data).
 The logarithms are in `EReal`, with `log 0 = -∞`, and no term is `+∞` outside a null set. The values
-of a stack are indexed from `0`.
+of a stack are indexed from `0`. The prior randomisation `U'` is a sequence of independent uniform
+variables, in the paper a variable in any measurable space: nothing is lost, since the sizes use
+`U'` only through countably many events (blueprint, decision 4).
 -/
 
 @[expose] public section

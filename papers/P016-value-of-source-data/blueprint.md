@@ -46,13 +46,27 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
    strategy is `ρ : ℕ → SourceSpace ι → ι → ℕ`; it is asked to be measurable, or a size rule at every
    `T` (`IsSourceStrategy`). The value at `T = 0` is an artefact of the indexing: every claim is a
    limit. The prior randomisation `U'` is P003's sequence of independent uniform variables, where
-   the paper has a variable with values in a measurable space (as in decision 6 of P013).
+   the paper has a variable with values in any measurable space `𝒰` (as in decision 6 of P013).
+   Nothing is lost (a modelling remark, not formalised). There are countably many events
+   `{N'(T) = n}`, each in a product σ-field, so they involve countably many measurable sets `A_m` of
+   `𝒰`, and `U'` enters the sizes only through `W = (1_{A_m}(U'))_m`, with values in `{0,1}^ℕ`. The
+   law of `W` is the image of a sequence of uniform variables by a measurable map. For a size rule
+   the event `{N'(T) = n}` still depends only on `W` and on the values in the box of `n`. (The events
+   written with `W` may fail to be a partition only for values of `W` in a null set, which does not
+   depend on `ν'`; put `N' = 0` there.) So the law of the source data is the same for every `ν'`, and
+   with it the consistency of the learner, Assumption ass:pair and the claims.
 5. **Consistency and Assumption ass:pair.** `IsConsistentUnder I ρ π` is `𝒞(I, N')` for any class `I`
    of pairs of kernels; with deterministic sizes and one stack per arm it is P013's
-   `IsConsistentOnSizes` (`isConsistentUnder_constSize_iff`). In `SourceAssumption`, case (B) asks
+   `IsConsistentOnSizes` (`isConsistentUnder_constSize_iff`). `IsConsistentOnAllSizes I π` is
+   `𝒞_det(I)`: on `I = meanBand L`, with one stack per arm and a learner that does not depend on `T`,
+   it is the class `𝒞^det_L` of P010, `IsConsistentAgainst L deterministicStrategies`
+   (`isConsistentOnAllSizes_meanBand_iff`). In `SourceAssumption`, case (B) asks
    that the sizes be measurable, which is part of def:model, and `max_j` is a `Finset.sup` of natural
    numbers. `Θ` is closed here (`≤ L_k`), and P013's `unitDriftClass` is `Θ^<`; for the mean gap `Θ`
    is P003's `meanBand L` (`unitClosedDriftClass_unitMeanClass`).
+   The ceiling `unitCeiling` is the counterpart on `[0, 1]` of P002's `reachGain` (the ceiling minus
+   the mean, for laws on a finite set `S`): `m(P) + ω_d(P) ≤ β(P, l)` for `P` carried by `S`
+   (`vecMean_add_reachGain_le_unitCeiling`).
 6. **Likelihood ratios.** `λ` is `priorLogRatio P P'`, in `EReal`: `ENNReal.log` of Mathlib's density,
    and `⊤` where `P` is singular to `P'`. For the source data `P ≪ P'`, and lem:source-lr uses
    `ENNReal.log` of the densities directly, almost surely under the alternative. For the target
@@ -109,7 +123,8 @@ From the Lean alone: source laws `ν', ν̃'` on `[0, 1]` with `ν'_j ≪ ν̃'_
 and, almost surely under `ν̃'`, the logarithm of its density at the source data is the sum over `j`
 and over `i < N_j` of `log (dν'_j/dν̃'_j)(X'_{j,i})`.
 
-Difference with the paper's node: none.
+Difference with the paper's node: `U'` is a sequence of uniform variables, without loss
+(decision 4).
 
 ### `Incognita.Statements.P016.uniform_lln` (lem:lln)
 
@@ -126,7 +141,8 @@ From the Lean alone: a set `I` of pairs of instances on `[0, 1]`, `(ν, ν') ∈
 `KL(ν_a, ν̃_a) < ∞` and `KL(ν'_j, ν̃'_j) < ∞` for every `j`. For `δ ∈ (0, 1)`, the probability that
 `KL(ν_a, ν̃_a) N_a(T) + ∑_j KL(ν'_j, ν̃'_j) N'_j(T) ≤ (1 - δ) log T` tends to `0`.
 
-Difference with the paper's node: none.
+Difference with the paper's node: `U'` is a sequence of uniform variables, without loss
+(decision 4).
 
 ### `Incognita.Statements.P016.offline_same_laws` (cor:same-laws)
 
@@ -136,7 +152,8 @@ From the Lean alone: a set `𝒬` of laws on `[0, 1]`; `I` is the set of the pai
 `κ > 0`; for every `ε > 0` the probability that `N_a(T) < (1/κ - N'_a(T)/log T - ε) log T` tends to
 `0`; and for every `ε > 0` and all large `T`, `E[(1/κ - N'_a(T)/log T)_+] ≤ E[N_a(T)]/log T + ε`.
 
-Difference with the paper's node: none (decision 7 for the last claim).
+Difference with the paper's node: `U'` is a sequence of uniform variables, without loss
+(decision 4); decision 7 for the form of the last claim.
 
 ### `Incognita.Statements.P016.strict_alternatives` (lem:perturb)
 
@@ -159,7 +176,8 @@ divergence from `ν_a`. (ii) If `a` is not critical, then for every `ε > 0` the
 `N_a(T) < (D_a(x_T) - ε) log T` tends to `0`. (iii) If `a` is not critical, or if the laws of `x_T`,
 `T ≥ 2`, are tight, then for every `ε > 0` and all large `T`, `E[D_a(x_T)] ≤ E[N_a(T)]/log T + ε`.
 
-Difference with the paper's node: none (decision 7 for (iii)).
+Difference with the paper's node: `U'` is a sequence of uniform variables, without loss
+(decision 4); decision 7 for the form of (iii).
 
 ## Open problems
 

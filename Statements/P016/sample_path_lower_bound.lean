@@ -24,7 +24,8 @@ Form: that of `Incognita.Statements.P016.exchange_rate_source`, with one source 
 is `unitClosedDriftClass 𝓕 L`, `Θ^<` is `unitDriftClass 𝓕 L`, `D_a` is `unitArmConstant 𝓕 L ν ν' a`
 (a nonnegative real), "critical" is `IsCriticalArm` and "tight" is `HasTightRatio`. The claim (iii)
 is written "for every `ε > 0`, for all large `T`, `E[D_a(…)] ≤ E[N_a(T)]/log T + ε`", with lower
-integrals, both finite for `T ≥ 2`; `D_a ≥ 0`, so `ENNReal.ofReal` loses nothing.
+integrals, both finite for `T ≥ 2`; `D_a ≥ 0`, so `ENNReal.ofReal` loses nothing. The prior
+randomisation `U'` is a sequence of uniform variables, without loss (blueprint, decision 4).
 -/
 
 @[expose] public section

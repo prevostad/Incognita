@@ -20,7 +20,9 @@ paper's `𝒥`); `(ν̃, ν̃')` is `(νt, νt')`. The assumption is `SourceAssu
 strategy `ρ` and a learner `π` that may depend on `T`; the probability is under the law
 `sourceGame ν' ρ ν π T` of the pairs `x` (source data, online history), where `N'_j(T)` is
 `sourceCount j x.1` and `N_a(T)` is `onlineCount a x.2`. `ENNReal.toReal` is exact on the finite
-divergences.
+divergences. The prior randomisation `U'` is a sequence of independent uniform variables, in the
+paper a variable in any measurable space: nothing is lost, since the sizes use `U'` only through
+countably many events (blueprint, decision 4).
 -/
 
 @[expose] public section

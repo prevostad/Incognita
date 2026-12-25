@@ -5,9 +5,8 @@ Authors: Incognita contributors
 -/
 module
 
-public import Incognita.TransferBandits.Checks
 public import Incognita.TransferBandits.PriorData
-public import Incognita.TransferBandits.UnitDrift
+public import Incognita.TransferBandits.UnitRelations
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.MeasureTheory.Measure.Tight
 
@@ -31,6 +30,7 @@ a sequence `π T : PriorDataAlgorithm (Source ι) α`.
 
 * `sourceGame_toPriorData`, `isConsistentUnder_constSize_iff` (known cases): the law of the game of
   [INC-P003] and the class `IsConsistentOnSizes` of [INC-P013].
+* `isConsistentOnAllSizes_meanBand_iff` (known case): the class `𝒞^det_L` of [INC-P010].
 * `IsConsistentOnAllSizes.sourceAssumption`: deterministic sizes satisfy case (A).
 * `hasTightRatio_constSize_zero` (witness).
 -/
@@ -76,7 +76,8 @@ def IsConsistentUnder (I : Set (Kernel α ℝ × Kernel ι ℝ)) (ρ : ℕ → S
         atTop (𝓝 0)
 
 /-- The class `𝒞_det(I)` of the learners consistent under **every deterministic strategy**
-[INC-P016, def:class]. -/
+[INC-P016, def:class]: the class `𝒞^det_L` of [INC-P010, def:classes] for any `I`, any stacks and
+learners that depend on `T` (`isConsistentOnAllSizes_meanBand_iff`). -/
 def IsConsistentOnAllSizes (I : Set (Kernel α ℝ × Kernel ι ℝ))
     (π : ℕ → PriorDataAlgorithm (Source ι) α) : Prop :=
   ∀ n : ℕ → ι → ℕ, IsConsistentUnder I (fun T ↦ constSize (n T)) π
@@ -88,6 +89,16 @@ lemma isConsistentUnder_constSize_iff (I : Set (Kernel α ℝ × Kernel α ℝ))
     IsConsistentUnder I (fun T ↦ constSize (n T)) (fun _ ↦ π.toPriorData) ↔
       IsConsistentOnSizes I n π := by
   simp only [IsConsistentUnder, IsConsistentOnSizes, sourceGame_toPriorData]
+
+/-- Known case: on the band `𝒫_L` of [INC-P003], with one stack per arm and a learner that does not
+depend on the horizon, `𝒞_det(I)` is the class `𝒞^det_L` of [INC-P010, def:classes]. -/
+lemma isConsistentOnAllSizes_meanBand_iff [Finite α] (L : α → ℝ) (π : TransferAlgorithm α) :
+    IsConsistentOnAllSizes (meanBand L) (fun _ ↦ π.toPriorData) ↔
+      IsConsistentAgainst L deterministicStrategies π := by
+  simp only [IsConsistentOnAllSizes, isConsistentUnder_constSize_iff,
+    ← isConsistentAgainst_iff_isConsistentOnSizes]
+  exact ⟨fun h ν ν' hνν' ρ ⟨n, hn⟩ ↦ h n ν ν' hνν' ρ hn,
+    fun h n ↦ h.mono (by rintro _ rfl; exact ⟨n, rfl⟩)⟩
 
 /-- **Assumption on the strategy and the learner** [INC-P016, ass:pair], for the class `I` and the
 source laws `ν'` at hand. (A): every `ρ T` is a size rule and the learner is in `𝒞(I, N')`. (B): the

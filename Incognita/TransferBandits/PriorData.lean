@@ -17,9 +17,7 @@ the law of the game are those of [INC-P003] (`Incognita.TransferBandits.Setting`
 
 ## Conventions
 
-* Those of `Incognita.TransferBandits.Setting`: arms are a type `α`, an instance is a kernel
-  `ν : Kernel α ℝ`, rounds and stacks are indexed from `0`, the history of `n` rounds is an element
-  of `Fin n → α × ℝ`.
+* Those of `Incognita.TransferBandits.Setting`; rounds and stacks are indexed from `0`.
 * A learner is a family of Markov kernels (its randomisation `V` is in the kernels), as in
   [INC-P003]. The **stack model** keeps `V` and the reward stacks explicit: it is needed for the
   events that read values of the stacks that the learner may not have observed.
@@ -87,14 +85,11 @@ noncomputable def ofAlgorithm (𝒵 : Type*) [MeasurableSpace 𝒵] (alg : Algor
 
 instance isMarkovKernel_stepKernel (π : PriorDataAlgorithm 𝒵 α) (ν : Kernel α ℝ)
     [IsMarkovKernel ν] (n : ℕ) : IsMarkovKernel (stepKernel π ν n) := by
-  unfold stepKernel
-  infer_instance
+  unfold stepKernel; infer_instance
 
 instance isMarkovKernel_onlineKernel (π : PriorDataAlgorithm 𝒵 α) (ν : Kernel α ℝ)
     [IsMarkovKernel ν] : ∀ T, IsMarkovKernel (onlineKernel π ν T)
-  | 0 => by
-    unfold onlineKernel
-    infer_instance
+  | 0 => by unfold onlineKernel; infer_instance
   | T + 1 => by
     have := isMarkovKernel_onlineKernel π ν T
     unfold onlineKernel
@@ -112,8 +107,7 @@ noncomputable def priorGame (P : Measure 𝒵) (ν : Kernel α ℝ) (π : PriorD
 instance isProbabilityMeasure_priorGame (P : Measure 𝒵) [IsProbabilityMeasure P] (ν : Kernel α ℝ)
     [IsMarkovKernel ν] (π : PriorDataAlgorithm 𝒵 α) (T : ℕ) :
     IsProbabilityMeasure (priorGame P ν π T) := by
-  unfold priorGame
-  infer_instance
+  unfold priorGame; infer_instance
 
 /-- A transfer learner of [INC-P003] as a learner whose prior data are the source data. -/
 def TransferAlgorithm.toPriorData (π : TransferAlgorithm α) : PriorDataAlgorithm (Source α) α where
@@ -164,8 +158,7 @@ noncomputable def priorStackMeasure (P : Measure 𝒵) (Q : Measure 𝒱) (ν : 
 instance isProbabilityMeasure_priorStackMeasure (P : Measure 𝒵) [IsProbabilityMeasure P]
     (Q : Measure 𝒱) [IsProbabilityMeasure Q] (ν : Kernel α ℝ) [IsMarkovKernel ν] :
     IsProbabilityMeasure (priorStackMeasure P Q ν) := by
-  unfold priorStackMeasure
-  infer_instance
+  unfold priorStackMeasure; infer_instance
 
 omit [MeasurableSpace 𝒵] [MeasurableSpace 𝒱] [MeasurableSpace α] in
 /-- The online history `(A_1, Y_1, …, A_T, Y_T)` in the stack model [INC-P016, def:model]: the arm
