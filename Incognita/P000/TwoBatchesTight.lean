@@ -223,7 +223,7 @@ lemma lintegral_prod_map_hist_le_one (alg : Algorithm Unit 𝓐 𝓨)
       _ ≤ 1 := by simpa only [mul_one] using ih
 
 /-- **One-step Hoeffding MGF bound.** -/
-private lemma lintegral_exp_sub_le_one_of_ae_mem_Icc {P : Measure ℝ} [IsProbabilityMeasure P]
+lemma lintegral_exp_sub_le_one_of_ae_mem_Icc {P : Measure ℝ} [IsProbabilityMeasure P]
     {f : ℝ → ℝ} (hf : Measurable f) {l D ε : ℝ} (hD : 0 < D)
     (hmem : ∀ᵐ y ∂P, f y ∈ Set.Icc l (l + D)) :
     ∫⁻ y, ENNReal.ofReal (Real.exp ((8 * ε / D ^ 2) * (f y - (∫ x, f x ∂P) - ε))) ∂P ≤ 1 := by
