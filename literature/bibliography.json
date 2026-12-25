@@ -1025,6 +1025,37 @@
     },
     "version": "v3"
   },
+  "Agr20": {
+    "uri": "https://doi.org/10.1109/TIT.2020.2996134",
+    "citation": {
+      "id": "Agr20",
+      "type": "article-journal",
+      "title": "Finite-Sample Concentration of the Multinomial in Relative Entropy",
+      "author": [
+        {
+          "family": "Agrawal",
+          "given": "Rohit"
+        }
+      ],
+      "container-title": "IEEE Transactions on Information Theory",
+      "volume": "66",
+      "issue": "10",
+      "page": "6297-6302",
+      "DOI": "10.1109/TIT.2020.2996134",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1109/TIT.2020.2996134",
+      "arxiv": "1904.02291"
+    },
+    "version": ""
+  },
   "Ans54": {
     "uri": "https://doi.org/10.2307/3001665",
     "citation": {
@@ -3104,6 +3135,40 @@
     },
     "version": ""
   },
+  "DG90": {
+    "uri": "https://doi.org/10.1214/aos/1176347765",
+    "citation": {
+      "id": "DG90",
+      "type": "article-journal",
+      "title": "No Empirical Probability Measure can Converge in the Total Variation Sense for all Distributions",
+      "author": [
+        {
+          "family": "Devroye",
+          "given": "Luc"
+        },
+        {
+          "family": "Györfi",
+          "given": "László"
+        }
+      ],
+      "container-title": "The Annals of Statistics",
+      "volume": "18",
+      "issue": "3",
+      "page": "1496-1499",
+      "DOI": "10.1214/aos/1176347765",
+      "issued": {
+        "date-parts": [
+          [
+            1990
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aos/1176347765"
+    },
+    "version": ""
+  },
   "DHK08": {
     "uri": "https://www.learningtheory.org/colt2008/papers/80-Dani.pdf",
     "citation": {
@@ -3690,6 +3755,41 @@
     },
     "identifiers": {
       "arxiv": "1801.06739"
+    },
+    "version": ""
+  },
+  "FG15": {
+    "uri": "https://doi.org/10.1007/s00440-014-0583-7",
+    "citation": {
+      "id": "FG15",
+      "type": "article-journal",
+      "title": "On the rate of convergence in Wasserstein distance of the empirical measure",
+      "author": [
+        {
+          "family": "Fournier",
+          "given": "Nicolas"
+        },
+        {
+          "family": "Guillin",
+          "given": "Arnaud"
+        }
+      ],
+      "container-title": "Probability Theory and Related Fields",
+      "volume": "162",
+      "issue": "3-4",
+      "page": "707-738",
+      "DOI": "10.1007/s00440-014-0583-7",
+      "issued": {
+        "date-parts": [
+          [
+            2015
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1007/s00440-014-0583-7",
+      "arxiv": "1312.2128"
     },
     "version": ""
   },
@@ -5568,6 +5668,36 @@
     },
     "version": ""
   },
+  "JA25": {
+    "uri": "https://arxiv.org/abs/2510.17348",
+    "citation": {
+      "id": "JA25",
+      "type": "article",
+      "title": "Optimal Best Arm Identification under Differential Privacy",
+      "author": [
+        {
+          "family": "Jourdan",
+          "given": "Marc"
+        },
+        {
+          "family": "Azize",
+          "given": "Achraf"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2510.17348"
+    },
+    "version": "v1"
+  },
   "JD23": {
     "uri": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/d9b564716709357b4bccec9fc9ad04d2-Abstract-Conference.html",
     "citation": {
@@ -6639,6 +6769,44 @@
     "identifiers": {
       "arxiv": "1312.1277",
       "doi": "10.1145/3299873"
+    },
+    "version": ""
+  },
+  "KSW25": {
+    "uri": "https://doi.org/10.1017/S0962492924000084",
+    "citation": {
+      "id": "KSW25",
+      "type": "article-journal",
+      "title": "Distributionally robust optimization",
+      "author": [
+        {
+          "family": "Kuhn",
+          "given": "Daniel"
+        },
+        {
+          "family": "Shafiee",
+          "given": "Soroosh"
+        },
+        {
+          "family": "Wiesemann",
+          "given": "Wolfram"
+        }
+      ],
+      "container-title": "Acta Numerica",
+      "volume": "34",
+      "page": "579-804",
+      "DOI": "10.1017/S0962492924000084",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1017/S0962492924000084",
+      "arxiv": "2411.02549"
     },
     "version": ""
   },
@@ -9088,6 +9256,41 @@
     },
     "version": ""
   },
+  "PW12": {
+    "uri": "https://doi.org/10.1137/110827041",
+    "citation": {
+      "id": "PW12",
+      "type": "article-journal",
+      "title": "Intrinsic Stationarity for Vector Quantization: Foundation of Dual Quantization",
+      "author": [
+        {
+          "family": "Pagès",
+          "given": "Gilles"
+        },
+        {
+          "family": "Wilbertz",
+          "given": "Benedikt"
+        }
+      ],
+      "container-title": "SIAM Journal on Numerical Analysis",
+      "volume": "50",
+      "issue": "2",
+      "page": "747-780",
+      "DOI": "10.1137/110827041",
+      "issued": {
+        "date-parts": [
+          [
+            2012
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1137/110827041",
+      "arxiv": "1010.4642"
+    },
+    "version": ""
+  },
   "Pau99": {
     "uri": "https://doi.org/10.1016/S0304-4149(98)00071-4",
     "citation": {
@@ -9273,6 +9476,62 @@
       }
     },
     "identifiers": {},
+    "version": ""
+  },
+  "RBDMT18": {
+    "uri": "https://proceedings.mlr.press/v84/rowland18a.html",
+    "citation": {
+      "id": "RBDMT18",
+      "type": "paper-conference",
+      "title": "An Analysis of Categorical Distributional Reinforcement Learning",
+      "author": [
+        {
+          "family": "Rowland",
+          "given": "Mark"
+        },
+        {
+          "family": "Bellemare",
+          "given": "Marc G."
+        },
+        {
+          "family": "Dabney",
+          "given": "Will"
+        },
+        {
+          "family": "Munos",
+          "given": "Rémi"
+        },
+        {
+          "family": "Teh",
+          "given": "Yee Whye"
+        }
+      ],
+      "container-title": "Proceedings of the Twenty-First International Conference on Artificial Intelligence and Statistics",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "84",
+      "page": "29-37",
+      "publisher": "PMLR",
+      "editor": [
+        {
+          "family": "Storkey",
+          "given": "Amos"
+        },
+        {
+          "family": "Perez-Cruz",
+          "given": "Fernando"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2018
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1802.08163"
+    },
     "version": ""
   },
   "RG97": {
@@ -9811,6 +10070,36 @@
     },
     "version": ""
   },
+  "SA26": {
+    "uri": "https://arxiv.org/abs/2603.21027",
+    "citation": {
+      "id": "SA26",
+      "type": "article",
+      "title": "Dual Representation of Minimum Divergence Under Integral Constraints",
+      "author": [
+        {
+          "family": "Shekhar",
+          "given": "Shubhanshu"
+        },
+        {
+          "family": "Agrawal",
+          "given": "Shubhada"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2603.21027"
+    },
+    "version": "v1"
+  },
   "SAE13": {
     "uri": "https://www.jmlr.org/papers/v14/salomon13a.html",
     "citation": {
@@ -10214,6 +10503,36 @@
       "arxiv": "2112.01452"
     },
     "version": ""
+  },
+  "SR26": {
+    "uri": "https://arxiv.org/abs/2611.02130",
+    "citation": {
+      "id": "SR26",
+      "type": "article",
+      "title": "Beyond least-favorable distribution pairs: asymptotically instance-optimal robust hypothesis testing",
+      "author": [
+        {
+          "family": "Saha",
+          "given": "Aytijhya"
+        },
+        {
+          "family": "Ramdas",
+          "given": "Aaditya"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2611.02130"
+    },
+    "version": "v1"
   },
   "SS07": {
     "uri": "https://doi.org/10.1007/978-0-387-34675-5",
