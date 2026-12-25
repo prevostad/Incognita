@@ -9,21 +9,21 @@ public import Incognita.P014.ConvergentRatios
 public import Incognita.P014.Membership
 public import Incognita.P014.PriceRegret
 
-/-! # P014, draft: the price is attained, `thm:price`(ii) and (iii), equality
+/-! # P014, `thm:price`(ii) and (iii), equality: the price is attained
 
-Draft (not reviewed, namespace `Incognita.Exploration.P014`): complete proofs of the frozen
-statements `price_attained` and `price_regret_attained`, left out of `Incognita/` only for the size
-of the pull request. A later `prove` task moves this file to `Incognita/P014/` and adds the proof
-markers. By `worstFactor_eq_of_count`, a learner of `𝓜_k` whose counts are at most
+Proofs of the frozen statements, with exactly their types:
+
+* `Incognita.P014.price_attained` [INC-P014, Theorem `thm:price`(ii)];
+* `Incognita.P014.price_regret_attained` [INC-P014, Theorem `thm:price`(iii), equality].
+
+By `worstFactor_eq_of_count`, a learner of `𝓜_k` whose counts are at most
 `(p_k / 𝒦_a + o(1)) log t_{ℓ+2}` on the grids of `𝒢_X` attains the lower bound. -/
 
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Learning Bandits Incognita.BatchedBandits
 
-namespace Incognita.Exploration.P014
-
-open Incognita.P014
+namespace Incognita.P014
 
 section Aux
 
@@ -81,14 +81,15 @@ lemma worstFactor_eq_of_count (hK : 2 ≤ Fintype.card α) {X p : ℝ} (hX : 1 �
 
 variable [Nonempty α] (e : Fin (Fintype.card α) ≃ α) {X : ℝ}
 
-/-- [INC-P014, proof of Theorem `thm:price`(ii)] The counts of `TA₀^X` on a grid of `𝒢_X`: the
-factors `X` are constant, and `log s_{k+2} ≤ (X² + o(1)) log s_k`. -/
-lemma eventually_count_ta0_lt (hX : 1 ≤ X) {g : Grid (Fintype.card α)}
-    (hg : g ∈ gridClass (Fintype.card α) X) (ν : Kernel α ℝ) [IsMarkovKernel ν]
+/-- [INC-P014, proofs of Theorems `thm:price`(ii) and `thm:units`] The counts of `TA₀^X` at every
+round, on a grid with `limsup_ℓ x_ℓ ≤ X`: the factors `X` are constant, and
+`log s_{k+2} ≤ (X² + o(1)) log s_k`. -/
+lemma eventually_integral_pullCount_ta0_div_lt (hX : 1 ≤ X) {g : Grid (Fintype.card α)}
+    (hg : ∀ X' > X, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X') (ν : Kernel α ℝ) [IsMarkovKernel ν]
     (hν : ν ∈ unitBandits α) (a : α) (ha : 0 < gap ν a) :
     ∀ q > X ^ 2 / (LMLExplore.Bandits.dInf unitLaws (ν a) (⨆ b, ∫ y, id y ∂(ν b))).toReal,
-      ∀ᶠ ℓ in atTop, (∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
-        ∂(trajMeasure (ta0 e X g) (Environment.bandit ν))) / Real.log (g.t (ℓ + 2)) < q := by
+      ∀ᶠ t : ℕ in atTop, (∫ ω, (pullCount IT.action a t ω : ℝ)
+        ∂(trajMeasure (ta0 e X g) (Environment.bandit ν))) / Real.log t < q := by
   intro q hq
   have hK := pos_of_equiv e
   have hlim : ∀ c < (1 : ℝ), ∀ᶠ k in atTop, c < X ^ 2 * Real.log (g.factorSeq (fun _ _ ↦ X) k) /
@@ -100,7 +101,7 @@ lemma eventually_count_ta0_lt (hX : 1 ≤ X) {g : Grid (Fintype.card α)}
       (by positivity) (max_lt hc one_pos))).and self_mem_nhdsWithin).exists
     obtain ⟨X', hX1, hX2⟩ := exists_between hXb
     have h1 := eventually_log_factorSeq_succ_le (g := g) (y := fun _ _ ↦ X) hK hX
-      (fun _ _ ↦ hX) (fun _ _ ↦ le_rfl) (eventually_ratio_le_of_mem_gridClass hg hX1) hX2
+      (fun _ _ ↦ hX) (fun _ _ ↦ le_rfl) (hg X' hX1) hX2
     filter_upwards [h1, (tendsto_add_atTop_nat 1).eventually h1, eventually_ge_atTop 1]
       with k h2 h3 h4
     have hs := (g.factorThin (fun _ _ ↦ X) hK).logEnd_pos h4
@@ -112,10 +113,21 @@ lemma eventually_count_ta0_lt (hX : 1 ≤ X) {g : Grid (Fintype.card α)}
             hs'.le (le_max_right _ _)
       _ = max c 0 * b ^ 2 * Real.log (g.factorSeq (fun _ _ ↦ X) k) := by ring
       _ < _ := mul_lt_mul_of_pos_right hb hs
-  filter_upwards [g.strictMono.tendsto_atTop.eventually
-    (eventually_integral_pullCount_taThinned_div_lt e (g := g) (y := fun _ _ ↦ X)
-      (fun _ _ ↦ hX) (fun _ _ ↦ le_rfl) ⟨X + 1, eventually_ratio_le_of_mem_gridClass hg
-        (lt_add_one X)⟩ hlim (Eventually.of_forall fun _ ↦ le_rfl) hν ha q hq),
+  exact eventually_integral_pullCount_taThinned_div_lt e (g := g) (y := fun _ _ ↦ X)
+    (fun _ _ ↦ hX) (fun _ _ ↦ le_rfl) ⟨X + 1, hg _ (lt_add_one X)⟩ hlim
+      (Eventually.of_forall fun _ ↦ le_rfl) hν ha q hq
+
+/-- [INC-P014, proof of Theorem `thm:price`(ii)] The counts of `TA₀^X` on a grid of `𝒢_X`:
+`log t_ℓ ≤ log t_{ℓ+2}`. -/
+lemma eventually_count_ta0_lt (hX : 1 ≤ X) {g : Grid (Fintype.card α)}
+    (hg : g ∈ gridClass (Fintype.card α) X) (ν : Kernel α ℝ) [IsMarkovKernel ν]
+    (hν : ν ∈ unitBandits α) (a : α) (ha : 0 < gap ν a) :
+    ∀ q > X ^ 2 / (LMLExplore.Bandits.dInf unitLaws (ν a) (⨆ b, ∫ y, id y ∂(ν b))).toReal,
+      ∀ᶠ ℓ in atTop, (∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
+        ∂(trajMeasure (ta0 e X g) (Environment.bandit ν))) / Real.log (g.t (ℓ + 2)) < q := by
+  intro q hq
+  filter_upwards [g.strictMono.tendsto_atTop.eventually (eventually_integral_pullCount_ta0_div_lt e
+    hX (fun _ h ↦ eventually_ratio_le_of_mem_gridClass hg h) ν hν a ha q hq),
     eventually_ge_atTop 1] with ℓ h1 h2
   exact (div_le_div_of_nonneg_left (integral_nonneg fun _ ↦ Nat.cast_nonneg _)
     (g.logEnd_pos h2) (g.logEnd_monotone (Nat.le_add_right ℓ 2))).trans_lt h1
@@ -218,4 +230,4 @@ theorem price_regret_attained {α : Type*}
   exact ⟨h0.2 ν hν _ w0 w1 w2, h2.2 ν hν _ w0 w1 w2,
     (h3.2 ν hν _ w0 w1 w2).trans ENNReal.ofReal_one⟩
 
-end Incognita.Exploration.P014
+end Incognita.P014

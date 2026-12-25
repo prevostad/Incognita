@@ -192,6 +192,11 @@ $\psi_\ell=\log t_{\ell+2}$, for which no end is hurried.
 | lem:member | Incognita.P014.learners_infoModel, Incognita.P014.infoModel_ta2, Incognita.P014.infoModel_taThinned | `Incognita/P014/Membership.lean`; the paper's proof. The third lemma is for all factors $y$, hence for $\mathsf{TA}_0^X$ and $\mathsf{TA}_0$ |
 | lem:thinned | Incognita.P014.uninformed_fit, Incognita.P014.eventually_log_factorSeq_succ_le, Incognita.P014.tendsto_log_factorSeq_succ_div | `Incognita/P014/UninformedFit.lean`, `ThinnedGrid.lean`; the paper's proof; the last two lemmas are the ratios of the thinned grid, for bounded and for convergent ratios of $g$ |
 | thm:conv | Incognita.P014.convergent_uninformed, Incognita.P014.eventually_integral_pullCount_taThinned_div_lt | `Incognita/P014/ConvergentRatios.lean`; `lem:thinned`, `lem:asym` and a bound of the level by $(c+o(1))\log t$, for any bounded factors with $y_k^2\le c$ eventually. That the factors of $\mathsf{TA}_0$ are bounded (`exists_ratio_factorThin_lastRatio_le`) is one strong induction with a fixed large bound $D$, in the place of the paper's running maximum |
+| thm:price (ii), (iii) equality | Incognita.P014.price_attained, Incognita.P014.price_regret_attained | `Incognita/P014/PriceAttained.lean`; the paper's proof: `lem:asym` with `lem:thinned` or `lem:informed` for the upper bound, `ofReal_le_worstFactor` (as for `price_lower` and `price_regret_lower`) for the lower one, both for a weighted count (`worstFactor_eq_of_count`). The bound for $\mathsf{TA}_0^X$ holds at every round and uses only that the ratios are eventually at most $X'$, for each $X'>X$ |
+| thm:groups (i), (iii) lower bound | Incognita.P014.groups_lower | `Incognita/P014/Groups.lean`; `skip_short_batches` at the ranks of the $r_k$, $q_\ell$ being the rank of $r_{k+1}$; for (iii), the counts at $t_\ell$ and at $r_{k(\ell)}$ differ by $o(\log t_\ell)$. The bounded ratios and the long batches after the $r_k$ are not used |
+| thm:groups (ii), (iii) limit | Incognita.P014.groups_upper | `Incognita/P014/Groups.lean`; `main_upper` on the grid $(r_k)$ |
+| thm:units, lower bound | Incognita.P014.units_lower | `Incognita/P014/Units.lean`, `BlockGrid.lean`; see the route below |
+| thm:units, equality | Incognita.P014.units_attained | `Incognita/P014/Units.lean`; the bound of the counts of $\mathsf{TA}_0^X$ of the row of `thm:price` (ii), and $r_{k(\ell)+2}\ge t_\ell$; `units_lower` with $k=0$ |
 | cor:three (iii) | Incognita.P014.three_ends_sufficient | `Incognita/P014/ThreeEnds.lean`; `main_upper` on each grid of $\mathcal G_X$ and `price_lower` with $k=3$ |
 
 The paper takes the rewards from stacks $Z_{c,n}$. In Lean the run is that of `trajMeasure`, and
@@ -652,18 +657,23 @@ The definitions, read back from Lean alone:
   `t_{j+1} ≥ t_j + φ(t_j)`; the next end is `u'` if it exists and `u' ≤ u + 2 φ(u)`, and `u`
   otherwise. `φ(t) = (log t / 5) min(log t, θ_ℓ)`, `ℓ` being the least rank with `2 t_ℓ ≥ t`.
 
+**Route of the proof of `thm:units`, lower bound** (`Incognita/P014/Units.lean`). The paper adds the ends
+$u+1,\dots,u+k+1$ after the ends $u$ of a grid. In Lean, with $N=k+1$, each end $h_j$ of a grid $h$ of $\mathcal G_X$ is
+replaced by the block $Nh_j,Nh_j+1,\dots,Nh_j+N-1$ (`exists_blockGrid`), so that the end of rank $jN+i+1$ is
+$Nh_{j+1}+i$ for all $j$ and all $i<N$, and this grid is in $\mathcal G^\circ_X$, its long ends being eventually the last
+ends of the blocks (`blockGrid_mem_groupedGridClass`, `eventually_longEnd_blockGrid`). At the first end of a block,
+a learner of $\mathcal M_k$ knows ends of this block only: it is there as a learner of $\mathcal M_0$ on $h$, and the grid
+$h$ is that of `exists_gridClass_frequently` with $r=0$, as for `thm:price`(i). The contradiction is with
+`groups_lower`(iii), written on $\mathcal G^\circ_X$ in `eventually_lt_count_of_groupedGridClass`; the case $X=1$ is not
+separate.
+
 ## Plan of the next pull requests
 
 All the definitions are in the library and every result of the paper is frozen: only proofs are left.
 
 The next proofs:
 
-1. `price_attained` and `price_regret_attained`: complete proofs are in the draft
-   `Exploration/P014/PriceAttained.lean`, left out of `Incognita/` for the size of the pull request. Move the
-   file to `Incognita/P014/` and add the proof markers and the rows above;
-2. `units_attained`: the bound of the counts of $\mathsf{TA}_0^X$ at every round, inside `eventually_count_ta0_lt` of
-   this draft, uses only $\limsup x_\ell\le X$, hence it holds on the grids of the grouped class too;
-3. the lemmas on `Prepare` and `lem:sharing`. For `lem:prep-service`, the library has `isBatched_prepare` (the
+1. the lemmas on `Prepare` and `lem:sharing`. For `lem:prep-service`, the library has `isBatched_prepare` (the
    first claim), `Prepare.Input.sum_missing_le` (the requests fit in the batch) and `LastRounds.card_isTurn` (each
    arm is pulled as many times as asked). `adapt_upper` comes after them: its learner is `Prepare`, by
    `thm:dichotomy`(ii).
