@@ -619,8 +619,13 @@ public import Incognita.P013.WassersteinEmpirical
 public import Incognita.P013.Witnesses
 public import Incognita.P014.ChangeOfMeasure
 public import Incognita.P014.Checks
+public import Incognita.P014.CriticalGrid
+public import Incognita.P014.FactorialGrid
 public import Incognita.P014.LevelFits
+public import Incognita.P014.LowerBounds
+public import Incognita.P014.PriceLower
 public import Incognita.P014.ShortBatches
+public import Incognita.P014.StageGrid
 public import Incognita.P014.Typical
 public import Incognita.P014.Witnesses
 public import Incognita.StochasticBandits.ExpFamilyClasses
