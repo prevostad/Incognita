@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.SourceAssumption"
+module = "Incognita.TransferBandits.SourceStrategy"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "ass:pair"
+meaning = "Assumption on the strategy and the learner: (A) the sizes form a size rule at every horizon and the learner is consistent under this strategy, or (B) the sizes are measurable, the learner is consistent under every deterministic strategy, and log(1 + max_j N'_j(T)) / log T tends to 0 in probability."
+conventions = "The convergence in probability is TendstoInMeasure under the law of the source stacks. The strategy is also indexed by T = 0, which plays no role."
+source = "[INC-P016, ass:pair]"
+
+[checks]
+witness = ["Incognita.TransferBandits.IsConsistentOnAllSizes.sourceAssumption"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P016.exchange_rate_source_satisfiable", "Incognita.P016.offline_same_laws_satisfiable", "Incognita.P016.sample_path_lower_bound_satisfiable"]

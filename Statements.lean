@@ -770,3 +770,11 @@ public import Statements.P014.uninformed_fit
 public import Statements.P014.units_attained
 public import Statements.P014.units_lower
 public import Statements.P014.wrong_estimates_rare
+public import Statements.P016.change_of_measure
+public import Statements.P016.exchange_rate_prior_data
+public import Statements.P016.exchange_rate_source
+public import Statements.P016.offline_same_laws
+public import Statements.P016.sample_path_lower_bound
+public import Statements.P016.source_likelihood_ratio
+public import Statements.P016.strict_alternatives
+public import Statements.P016.uniform_lln

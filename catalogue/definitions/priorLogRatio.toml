@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.priorLogRatio"
+module = "Incognita.TransferBandits.PriorData"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "prop:general"
+meaning = "The log-likelihood ratio lambda = log (dP/dP')(z) of the prior data, equal to +infinity where P is singular to P'."
+conventions = "Values in EReal, with log 0 = -infinity. The singular part of P is recognised by Mathlib's nullSet of the decomposition of P with respect to P'; the function is determined up to a null set of P + P'."
+source = "[INC-P016, prop:general]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.priorLogRatio_ae_eq", "Incognita.TransferBandits.priorLogRatio_ae_eq_top"]
+exclusion = []
+non_vacuity = ["Incognita.P016.change_of_measure_satisfiable", "Incognita.P016.exchange_rate_prior_data_satisfiable"]

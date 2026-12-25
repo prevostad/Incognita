@@ -1,0 +1,193 @@
+# Blueprint of P016-value-of-source-data
+
+Lean names of the paper's nodes. Statuses are computed by the audit, not stored here.
+
+| Label | Kind | Lean name | Notes |
+|---|---|---|---|
+| def:laws | definition | reused: `Incognita.TransferBandits.unitBandits` (instances, P003), `LMLExplore.Identification.unitIntervalLaws` (laws of `𝒫`), Mathlib's `InformationTheory.klDiv`, mean `P[id]` | decision 1; `𝒦_inf(P, μ)` is LMLExplore's `kInfUpper`, as in P013 |
+| def:distances | definition | reused from P013: `Incognita.TransferBandits.unitIpm`, `unitDistanceClasses` | "`d` is one of them" is `𝓕 ∈ unitDistanceClasses` |
+| def:model | definition | `Incognita.TransferBandits.PriorDataAlgorithm`, `priorGame`, `sourceGame`; stack model: `priorStackMeasure`, `priorStackHist`; reused from P003: `SourceSpace`, `sourceMeasure`, `Source`, `sourceLaw`, `onlineCount`, `sourceCount` | decisions 2, 3, 4; `Incognita/TransferBandits/PriorData.lean`, `SourceStrategy.lean` |
+| def:size-rule | definition | reused from P003: `Incognita.TransferBandits.IsSizeRule`, `IsSourceStrategy` | decision 4 |
+| def:class | definition | `Incognita.TransferBandits.IsConsistentUnder` (`𝒞(I, N')`), `IsConsistentOnAllSizes` (`𝒞_det(I)`), `unitClosedDriftClass` (`Θ`); `Θ^<`: `unitDriftClass` (P013) | decision 5 |
+| ass:pair | definition | `Incognita.TransferBandits.SourceAssumption` | decision 5 |
+| def:constant | definition | `Incognita.TransferBandits.unitCeiling` (`β`), `unitLimitKinf` (`𝒦^∞_a`), `IsCriticalArm`; reused from P013: `unitProgramme` (`J_a`), `unitArmConstant` (`D_a`) | `Incognita/TransferBandits/CriticalArm.lean` |
+| lem:change | frozen | `Incognita.Statements.P016.change_of_measure` | decisions 3, 6 |
+| prop:general | frozen | `Incognita.Statements.P016.exchange_rate_prior_data` | decisions 3, 6 |
+| lem:source-lr | frozen | `Incognita.Statements.P016.source_likelihood_ratio` | decision 6 |
+| lem:lln | frozen | `Incognita.Statements.P016.uniform_lln` | |
+| prop:exchange | frozen | `Incognita.Statements.P016.exchange_rate_source` | |
+| cor:same-laws | frozen | `Incognita.Statements.P016.offline_same_laws` | decision 7 |
+| lem:perturb | frozen | `Incognita.Statements.P016.strict_alternatives` | decision 8 |
+| thm:main | frozen | `Incognita.Statements.P016.sample_path_lower_bound` | (i), (ii) and (iii); decision 7 |
+
+## Modelling decisions
+
+1. **Laws, distances, constant.** As in the blueprint of P013 (decisions 1 to 5, 7): laws are
+   measures on `ℝ` carried by `[0, 1]`, `KL` is `klDiv`, `d` is `unitIpm 𝓕` with
+   `𝓕 ∈ unitDistanceClasses`, `D_a(c)` is the real `unitArmConstant 𝓕 L ν ν' a c`. For `μ⋆ = 1` it is
+   `0` in Lean, as the paper says.
+2. **Source stacks indexed by any finite set.** The source objects of P003 (`SourceSpace`,
+   `sourceMeasure`, `IsSizeRule`, `sourceData`, `sourceLaw`) make sense for any index type; here it
+   is a finite type `ι`, the paper's `𝒥`: `ι = α` for one source, `ι = α × Fin m` for `m` sources.
+   P003's `TransferAlgorithm α` reads a `Source α` indexed by the arms, so a new type of learner is
+   needed: `PriorDataAlgorithm 𝒵 α`, with prior data in any measurable space `𝒵`. It covers
+   prop:general (arbitrary `Z`) and `𝒵 = Source ι`. For `ι = α` the game is P003's
+   (`priorGame_toPriorData`, `sourceGame_toPriorData`). Rejected: LML's `Algorithm 𝒵 α ℝ`, whose
+   learner observes an element of `𝒵` at every round: the prior data would be repeated in the
+   history, and P003 already chose a separate source phase.
+3. **Two forms of the game.** `priorGame` and `sourceGame` have the randomisation `V` in the kernels
+   of the learner, as in P003; they are enough for every event on the source data, the numbers of
+   samples and the numbers of pulls. lem:change and prop:general use events on `V` and on values of
+   the target stack that the learner may not have observed (`G_T(δ)`): they are stated in the stack
+   model, with explicit `(Z, V, (X_{k,i}))` (`priorStackMeasure`) and choice functions `f n`
+   (`priorStackHist`, which is `stackHist` of P010 for fixed `Z` and `V`).
+4. **The learner may depend on `T`; the strategy.** Def:model allows it, so a learner is a sequence
+   `π : ℕ → PriorDataAlgorithm (Source ι) α`, and the game at horizon `T` is that of `π T`. A source
+   strategy is `ρ : ℕ → SourceSpace ι → ι → ℕ`; it is asked to be measurable, or a size rule at every
+   `T` (`IsSourceStrategy`). The value at `T = 0` is an artefact of the indexing: every claim is a
+   limit. The prior randomisation `U'` is P003's sequence of independent uniform variables, where
+   the paper has a variable with values in any measurable space `𝒰` (as in decision 6 of P013).
+   Nothing is lost (a modelling remark, not formalised). There are countably many events
+   `{N'(T) = n}`, each in a product σ-field, so they involve countably many measurable sets `A_m` of
+   `𝒰`, and `U'` enters the sizes only through `W = (1_{A_m}(U'))_m`, with values in `{0,1}^ℕ`. The
+   law of `W` is the image of a sequence of uniform variables by a measurable map. For a size rule
+   the event `{N'(T) = n}` still depends only on `W` and on the values in the box of `n`. (The events
+   written with `W` may fail to be a partition only for values of `W` in a null set, which does not
+   depend on `ν'`; put `N' = 0` there.) So the law of the source data is the same for every `ν'`, and
+   with it the consistency of the learner, Assumption ass:pair and the claims.
+5. **Consistency and Assumption ass:pair.** `IsConsistentUnder I ρ π` is `𝒞(I, N')` for any class `I`
+   of pairs of kernels; with deterministic sizes and one stack per arm it is P013's
+   `IsConsistentOnSizes` (`isConsistentUnder_constSize_iff`). `IsConsistentOnAllSizes I π` is
+   `𝒞_det(I)`: on `I = meanBand L`, with one stack per arm and a learner that does not depend on `T`,
+   it is the class `𝒞^det_L` of P010, `IsConsistentAgainst L deterministicStrategies`
+   (`isConsistentOnAllSizes_meanBand_iff`). In `SourceAssumption`, case (B) asks
+   that the sizes be measurable, which is part of def:model, and `max_j` is a `Finset.sup` of natural
+   numbers. `Θ` is closed here (`≤ L_k`), and P013's `unitDriftClass` is `Θ^<`; for the mean gap `Θ`
+   is P003's `meanBand L` (`unitClosedDriftClass_unitMeanClass`).
+   The ceiling `unitCeiling` is the counterpart on `[0, 1]` of P002's `reachGain` (the ceiling minus
+   the mean, for laws on a finite set `S`): `m(P) + ω_d(P) ≤ β(P, l)` for `P` carried by `S`
+   (`vecMean_add_reachGain_le_unitCeiling`).
+6. **Likelihood ratios.** `λ` is `priorLogRatio P P'`, in `EReal`: `ENNReal.log` of Mathlib's density,
+   and `⊤` where `P` is singular to `P'`. For the source data `P ≪ P'`, and lem:source-lr uses
+   `ENNReal.log` of the densities directly, almost surely under the alternative. For the target
+   samples, `log (dν_a/dν̃_a)` is Mathlib's real `llr`: it differs from the paper's only where the
+   density is `0` or `∞`, a null set of `ν_a`.
+7. **Lower limits of differences.** "`liminf_T (E[N_a(T)]/log T - E[y_T]) ≥ 0`" is written "for every
+   `ε > 0`, for all large `T`, `E[y_T] ≤ E[N_a(T)]/log T + ε`", with lower integrals in `ℝ≥0∞`. Both
+   expectations are finite for `T ≥ 2`, so this is the paper's claim, without junk values. For
+   cor:same-laws, `ENNReal.ofReal` is the positive part.
+8. **Statements on one arm.** lem:perturb is about `P = ν_a`, `P' = ν'_a`, `l = L_a` and `μ = μ⋆`, as
+   decision 10 of P013.
+
+## Back-translations
+
+Common setting of `exchange_rate_source`, `offline_same_laws` and `sample_path_lower_bound`, from the
+Lean alone. A finite set of at least two arms, a finite set `ι` of source stacks. The stacks hold
+independent values, those of the stack `j` of law `ν'_j`, and there is an independent sequence of
+uniform variables. For each `T`, sizes `N'_j(T)` are functions of all this, and the learner `π T` gets
+the sizes and the first `N'_j(T)` values of each stack, then plays `T` rounds against `ν`; `N_a(T)` is
+its number of pulls of `a`. "Assumption (A/B)" on a class `I` of pairs: either, for every `T`, the sizes
+are measurable and `{N'(T) = n}` depends only on the uniform variables and on the first `n_j` values of
+each stack, and `E[N_k(T)]/T^c → 0` for every pair of `I`, every `k` with `m(ν_k) < μ⋆` and every
+`c > 0` when the sizes are `N'(T)`; or the sizes are measurable, this consistency holds for every
+sequence of constant sizes, and `log(1 + max_j N'_j(T))/log T → 0` in probability under `ν'`.
+
+### `Incognita.Statements.P016.change_of_measure` (lem:change)
+
+From the Lean alone: two instances `ν, ν̃` on `[0, 1]` with at least two arms, equal except at `a`,
+with `0 < KL(ν_a, ν̃_a) < ∞`. The prior data have the law `P` or `P'`, the randomisation the law `Q`
+in both cases, and the reward stacks are independent i.i.d. sequences. A learner chooses the arm of
+each round by a measurable function of the prior data, the randomisation and the history. For every
+`T`, every measurable set `E` of triples (prior data, randomisation, history of `T` rounds) and every
+real `v`, the probability under `(P, ν)` that the triple is in `E` and that `λ`, plus the sum of the
+log-likelihood ratios of the first `N_a(T)` values of the stack of `a`, is at most `v`, is at most
+`e^v` times the probability of `E` under `(P', ν̃)`. Here `λ = log (dP/dP')`, `+∞` on the singular part.
+
+Difference with the paper's node: none. (`T ≥ 2` in prop:general concerns `G_T(δ)`; the lemma is for
+every `T`.)
+
+### `Incognita.Statements.P016.exchange_rate_prior_data` (prop:general)
+
+From the Lean alone: same setting, `κ = KL(ν_a, ν̃_a)`, `δ ∈ (0, 1)`. `G_T` is the event that the sum of
+the log-likelihood ratios of the first `s` values of the stack of `a` is at most
+`κ s + (δ/2) log T` for all integers `1 ≤ s ≤ log T/κ`. Then `P(G_T) → 1`; and for every learner and
+every `T ≥ 2` with `log T ≤ κ T/2`, the probability of `G_T` and `max(λ, 0) + κ N_a(T) ≤ (1 - δ) log T`
+is at most `2 T^{-δ/2}` times the expectation of `T - N_a(T)` under `(P', ν̃)`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P016.source_likelihood_ratio` (lem:source-lr)
+
+From the Lean alone: source laws `ν', ν̃'` on `[0, 1]` with `ν'_j ≪ ν̃'_j` for every `j`, and a size rule
+`N`. The law of the source data under `ν'` is absolutely continuous with respect to that under `ν̃'`,
+and, almost surely under `ν̃'`, the logarithm of its density at the source data is the sum over `j`
+and over `i < N_j` of `log (dν'_j/dν̃'_j)(X'_{j,i})`.
+
+Difference with the paper's node: `U'` is a sequence of uniform variables, without loss
+(decision 4).
+
+### `Incognita.Statements.P016.uniform_lln` (lem:lln)
+
+From the Lean alone: laws `P, Q` on `[0, 1]` with `KL(P, Q) < ∞`, independent variables of law `P`, and
+`B, η > 0`. The probability that, for all integers `1 ≤ s ≤ B log T`, the sum of the log-likelihood
+ratios of the first `s` variables is at most `KL(P, Q) s + η log T` tends to `1` as `T → ∞`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P016.exchange_rate_source` (prop:exchange)
+
+From the Lean alone: a set `I` of pairs of instances on `[0, 1]`, `(ν, ν') ∈ I`, Assumption (A/B) on
+`I`, an arm `a` with `m(ν_a) < μ⋆`, and `(ν̃, ν̃') ∈ I` with `ν̃_k = ν_k` for `k ≠ a`, `m(ν̃_a) > μ⋆`,
+`KL(ν_a, ν̃_a) < ∞` and `KL(ν'_j, ν̃'_j) < ∞` for every `j`. For `δ ∈ (0, 1)`, the probability that
+`KL(ν_a, ν̃_a) N_a(T) + ∑_j KL(ν'_j, ν̃'_j) N'_j(T) ≤ (1 - δ) log T` tends to `0`.
+
+Difference with the paper's node: `U'` is a sequence of uniform variables, without loss
+(decision 4).
+
+### `Incognita.Statements.P016.offline_same_laws` (cor:same-laws)
+
+From the Lean alone: a set `𝒬` of laws on `[0, 1]`; `I` is the set of the pairs `(ν, ν)` with every
+`ν_k ∈ 𝒬`; `(ν, ν) ∈ I`, one source stack per arm, Assumption (A/B) on `I`, and an arm `a` with
+`m(ν_a) < μ⋆`. If `κ`, the infimum of `KL(ν_a, Q)` over the `Q ∈ 𝒬` with `m(Q) > μ⋆`, is finite, then
+`κ > 0`; for every `ε > 0` the probability that `N_a(T) < (1/κ - N'_a(T)/log T - ε) log T` tends to
+`0`; and for every `ε > 0` and all large `T`, `E[(1/κ - N'_a(T)/log T)_+] ≤ E[N_a(T)]/log T + ε`.
+
+Difference with the paper's node: `U'` is a sequence of uniform variables, without loss
+(decision 4); decision 7 for the form of the last claim.
+
+### `Incognita.Statements.P016.strict_alternatives` (lem:perturb)
+
+From the Lean alone: one of the four distances, `l > 0`, laws `P, P'` with `d(P, P') ≤ l` and
+`m(P) < μ < 1`, laws `Q, Q'` with `m(Q) ≥ μ`, `d(Q, Q') ≤ l`, `KL(P, Q) < ∞` and `KL(P', Q') < ∞`, and
+`η > 0`. There are laws `Q̃, Q̃'` with `m(Q̃) > μ`, `d(Q̃, Q̃') < l`, `KL(P, Q̃) ≤ KL(P, Q) + η` and
+`KL(P', Q̃') ≤ KL(P', Q') + η`.
+
+Difference with the paper's node: none in content (decision 8).
+
+### `Incognita.Statements.P016.sample_path_lower_bound` (thm:main)
+
+From the Lean alone: one of the four distances, bounds `L_k > 0`; `I` is the class of the pairs of
+instances on `[0, 1]` with `d(ν_k, ν'_k) ≤ L_k` for every `k`, or the one with `<`; `(ν, ν') ∈ I`, one
+source stack per arm, Assumption (A/B) on `I`, and an arm `a` with `m(ν_a) < μ⋆`. Write
+`x_T = N'_a(T)/log T`. (i) For all `ε, B > 0`, the probability that `N_a(T) < (D_a(x_T) - ε) log T` and
+`N'_a(T) ≤ B log T` tends to `0`. Call `a` critical if the supremum of the means of the laws within
+`L_a` of `ν'_a` is `μ⋆ < 1` and some law of mean at least `μ⋆` within `L_a` of `ν'_a` has a finite
+divergence from `ν_a`. (ii) If `a` is not critical, then for every `ε > 0` the probability that
+`N_a(T) < (D_a(x_T) - ε) log T` tends to `0`. (iii) If `a` is not critical, or if the laws of `x_T`,
+`T ≥ 2`, are tight, then for every `ε > 0` and all large `T`, `E[D_a(x_T)] ≤ E[N_a(T)]/log T + ε`.
+
+Difference with the paper's node: `U'` is a sequence of uniform variables, without loss
+(decision 4); decision 7 for the form of (iii).
+
+## Open problems
+
+No node is ambiguous or seems false. These nodes have no frozen statement yet:
+
+- lower bounds: `lem:convex`, `lem:alt-several`, `thm:several` (with `def:drift`), `prop:scale`;
+  `lem:ceiling`. The definitions they need exist, except the four classes of `def:drift`, for which
+  the case of one source is in P008 (`meanBand`, `strictMeanBand`, `oneSidedMeanBand`,
+  `strictOneSidedMeanBand`);
+- the learner `Capped-Transfer` (`def:rounded`, `def:tight`) and its results: `thm:tight`,
+  `cor:exact`, `cor:budget`, `cor:nobest`, `prop:price`, `prop:peek`, `lem:cap-event`, `lem:opt`,
+  `lem:cap-opt`, `lem:sub`. P013's `seededTransfer`, `gridIndex` and `RoundingSeed` are the
+  objects to reuse first.

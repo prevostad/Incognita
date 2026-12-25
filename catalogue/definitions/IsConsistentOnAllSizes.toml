@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsConsistentOnAllSizes"
+module = "Incognita.TransferBandits.SourceStrategy"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "def:class"
+meaning = "The class C_det(I) of the learners consistent on I under every deterministic strategy."
+conventions = "Deterministic strategies are the constant size maps constSize (n T)."
+source = "[INC-P016, def:class]"
+
+[checks]
+witness = ["Incognita.P016.klucbLearner_isConsistentOnAllSizes"]
+known_cases = ["Incognita.TransferBandits.isConsistentOnAllSizes_meanBand_iff"]
+exclusion = []
+non_vacuity = ["Incognita.P016.exchange_rate_source_satisfiable", "Incognita.P016.offline_same_laws_satisfiable", "Incognita.P016.sample_path_lower_bound_satisfiable"]

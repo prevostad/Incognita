@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitClosedDriftClass"
+module = "Incognita.TransferBandits.CriticalArm"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "def:class"
+meaning = "The closed drift class Theta: the pairs of instances with laws on [0, 1] such that d(nu_k, nu'_k) <= L_k for every arm k."
+conventions = "d is unitIpm of a class of test functions. The subset of the strict inequalities is unitDriftClass of P013."
+source = "[INC-P016, def:class]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.unitDriftClass_subset_unitClosedDriftClass", "Incognita.TransferBandits.unitClosedDriftClass_unitMeanClass"]
+exclusion = []
+non_vacuity = ["Incognita.P016.sample_path_lower_bound_satisfiable"]
