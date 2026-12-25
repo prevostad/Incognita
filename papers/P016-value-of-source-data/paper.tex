@@ -71,7 +71,7 @@
 \newcommand{\si}{\sy{s:tight}{\sigma}}
 \newcommand{\AlgT}{\hyperref[alg:tight]{\texttt{Capped-Transfer}}}
 % several sources
-\newcommand{\Dr}{\sy{s:drift}{\mathcal{P}}}
+\newcommand{\Dr}{\sy{s:drift}{\Theta}_{m}}
 \newcommand{\Ka}{\sy{s:Ka}{\mathcal{K}}}
 \setlength{\emergencystretch}{3em}
 \setlist{itemsep=2pt,parsep=0pt,topsep=4pt}
@@ -112,7 +112,8 @@ $N'_k$ were chosen by somebody else, possibly by an earlier bandit algorithm tha
 samples: they are random and depend on the data.
 
 \paragraph{The gap} Let $\mu^\star$ be the best target mean, $a$ a suboptimal arm and $N_a(T)$ its number
-of pulls. For a drift measured by the means, the lower bound of \citet[Theorem~2]{PMRM26} is
+of pulls. Suppose that the drift is measured by the means and that the sizes come from an earlier bandit game, with
+$\E[N'_a]=O(\log T)$ in the boundary case $\mu'_a=\mu^\star-L_a$, where $\mu'_a$ is the mean of $\nu'_a$. The lower bound of \citet[Theorem~2]{PMRM26} is then
 \begin{equation}\label{eq:intro-old}
 \liminf_{T\to\infty}\frac{\E[N_a(T)]}{\log T}\ \ge\ \liminf_{T\to\infty}D_a\Big(\frac{\E[N'_a]}{\log T}\Big),
 \qquad D_a(c):=\frac{\big(1-c\,\Kinf(\nu'_a,\mu^\star-L_a)\big)_+}{\Kinf(\nu_a,\mu^\star)},
@@ -124,10 +125,10 @@ whenever $N'_a$ fluctuates on the scale $\log T$.
 \citet[Section~4.2]{PMRM26} conjecture that closing this gap ``requires a fundamentally different
 proof technique'', since the divergence
 of the observations sees the source only through $\E[N'_a]$.
-They also leave open what happens at the boundary $\mu'_a=\mu^\star-L_a$.
+They also leave open what happens at the boundary $\mu'_a=\mu^\star-L_a$ when $\E[N'_a]/\log T$ is unbounded.
 
-\paragraph{Main result} The constant of the algorithm is the right one, sample path by sample path. For every
-learner consistent for the strategy that chose the sizes, and every $\varepsilon>0$,
+\paragraph{Main result} The constant of the algorithm is the right one, not only on average but for the realised size, with
+probability tending to one. For every learner consistent for the strategy that chose the sizes, and every $\varepsilon>0$,
 \begin{equation}\label{eq:intro-main}
 \PP\Big(\frac{N_a(T)}{\log T}<D_a\Big(\frac{N'_a}{\log T}\Big)-\varepsilon\Big)\xrightarrow[T\to\infty]{}0
 \end{equation}
@@ -146,7 +147,8 @@ that chose the sizes contributes no likelihood ratio, however it depends on the 
 \item \emph{A sample-path lower bound}, equation~\eqref{eq:intro-main}, for four drift
   distances (Theorem~\ref{thm:main}). It rests on an exchange rate for prior data of any kind:
   one nat of prior information replaces one nat of online information, and no more
-  (Propositions~\ref{prop:general} and~\ref{prop:exchange}).
+  (Propositions~\ref{prop:general} and~\ref{prop:exchange}). It also gives the bound for offline data without drift
+  (Corollary~\ref{cor:same-laws}).
 \item \emph{Exact asymptotics for random sizes.} We give a learner with
   $N_a(T)/\log T-D_a(N'_a/\log T)\to0$ in $L^1$ (Corollary~\ref{cor:exact}). Among all source strategies
   of a given expected budget, adaptive or not, deterministic sizes give the least regret
@@ -178,12 +180,20 @@ divergence is an average over the sample paths.
 
 \paragraph{Lower bounds with source data} All the bounds we know use the second route, so the source
 enters through its expected sizes. \citet[Theorem~3]{PMM25} treat deterministic sizes and a general
-pseudo-distance between laws; their constant is the function $D_a$ of this paper. \citet[Theorem~2]{PMRM26} treat sizes chosen by an earlier bandit game and a mean drift; this
+pseudo-distance between laws; their constant is the function $D_a$ of this paper. \citet[Theorem~3]{CL24} treat
+deterministic sizes and Gaussian laws.
+
+\citet[Theorem~2]{PMRM26} treat sizes chosen by an earlier bandit game and a mean drift; this
 is~\eqref{eq:intro-old}. \citet[Theorem~4.1]{INC-P008} extends it to all strategies with the
 stopping property and to four drift conditions.
 
-Two related settings are different. \citet[Theorem~3]{CL24} give a regret bound for Gaussian laws and deterministic sizes, and
-\citet[Theorem~2.1]{AJSS23} treat best-arm identification with offline data from the target laws.
+\paragraph{Offline data from the target laws} The same gap exists without drift. \citet{AJSS23}, whose main subject is best-arm
+identification, also treat the regret with offline data collected by an unknown adaptive policy. Their lower bound sees the expected number of offline
+samples \citep[Proposition~J.1]{AJSS23}, while their upper bound has the expectation outside the positive part \citep[Theorem~J.2]{AJSS23}.
+Corollary~\ref{cor:same-laws} gives the lower bound in the second form.
+
+\citet{HZT26} give the learner a budget of samples, of order $\log T$, before the regret counts, and bound the regret through the expected numbers of free samples.
+Corollary~\ref{cor:budget} is the analogue with a drift; we compare the two after its statement.
 
 \paragraph{Algorithms} KL-UCB-Transfer attains $\E[D_a(N'_a/\log T)]$ for a
 mean drift \citep[Theorem~3]{PMRM26}, and the analogous constant for several independent sources
@@ -193,13 +203,15 @@ constant.
 
 \paragraph{Gap with the literature} Table~\ref{tab:comparison} compares the results. The forms
 $D_a(\E[N'_a]/\log T)$ and $\E[D_a(N'_a/\log T)]$ were known to agree only when the sizes concentrate
-\citep[Proposition~4]{PMRM26}. None of these results covers
-the boundary $\mu'_a=\mu^\star-L_a$ with $N'_a/\log T$ unbounded.
+\citep[Proposition~4]{PMRM26}.
+
+At the boundary $\mu'_a=\mu^\star-L_a$ with $N'_a/\log T$ unbounded, no lower bound was known. The upper bounds cover this case
+\citep[Theorem~3(ii)]{PMRM26}, \citep[Theorem~4.8]{INC-P013}, but they keep a positive multiple of $\log T$, however large the source is.
 
 \begin{table}[t]
 \centering\small
 \caption{First-order bounds on the pulls of a suboptimal arm $a$ with source data. Here $x:=N'_a/\log T$,
-and $D_a$ is the constant for deterministic sizes (Definition~\ref{def:constant}). ``Strict'': the best arm is strictly inside its drift bound.}\label{tab:comparison}
+and $D_a$ is the constant for deterministic sizes (Definition~\ref{def:constant}), so $D_a(0)$ is the constant without source data, relative to the family when there is one. ``Strict'': the best arm is strictly inside its drift bound. ``No drift'': $\nu'=\nu$. We write $\Delta_a:=\mu^\star-\mu_a$.}\label{tab:comparison}
 \begin{tabular}{@{}p{0.285\textwidth}p{0.335\textwidth}p{0.32\textwidth}@{}}
 \toprule
 Result & Source sizes and drift & Bound on $N_a(T)/\log T$ \\
@@ -209,10 +221,14 @@ Result & Source sizes and drift & Bound on $N_a(T)/\log T$ \\
   only if $\E[N'_a]=O(\log T)$ & lower, $D_a(\E[x])$, in expectation \\
 \raggedright \citet[Thm.~3]{PMRM26} & \raggedright random; mean, strict & upper, $\E[D_a(x)]$ \\
 \raggedright \citet[Thm.~4.8]{INC-P013} & \raggedright random; $\TV$, $\KSd$, $\Wone$, mean, strict & upper, $\E[D_a(x)]$ \\
+\raggedright \citet[Prop.~J.1]{AJSS23}, \citet[Lemma~11]{HZT26} & \raggedright random; no drift, one-parameter exponential families & \raggedright\arraybackslash lower, $(D_a(0)-\E[x])_+$, in expectation \\
+\raggedright \citet[Thm.~J.2]{AJSS23} & \raggedright random; no drift, unit-variance Gaussian laws & upper, $\E[(8/\Delta_a^2-x)_+]$ \\
 \midrule
 \raggedright Theorem~\ref{thm:main} & \raggedright random; $\TV$, $\KSd$, $\Wone$, mean & \raggedright\arraybackslash lower, $D_a(x)$, in probability;
   $\E[D_a(x)]$ in expectation \\
 \raggedright Theorem~\ref{thm:several} & \raggedright random; mean, four conditions, several sources & the same \\
+\raggedright Corollary~\ref{cor:same-laws} & \raggedright random; no drift, any family on $[0,1]$ & \raggedright\arraybackslash lower, $(D_a(0)-x)_+$, in probability;
+  $\E[(D_a(0)-x)_+]$ in expectation \\
 \raggedright Theorem~\ref{thm:tight} & \raggedright random; $\TV$, $\KSd$, $\Wone$, mean & upper, $\E[D_a(x)]$ \\
 \raggedright Prop.~\ref{prop:scale}, Thm.~\ref{thm:tight} & \raggedright boundary, sizes above $g(T)\log T$
   & \raggedright\arraybackslash no positive constant; $O(1)$ pulls \\
@@ -271,11 +287,11 @@ measurable function of the source stacks and of $U'$. The learner receives the \
 Z_T:=\big(\Np_j(T),\,(X'_{j,i})_{1\le i\le \Np_j(T)}\big)_{j\in\Jc}.
 \end{equation*}
 \dt{s:N}At round $t\ge1$ it chooses an arm $A_t$ as a measurable function of $\Dat_T$, of $V$ and of
-$(A_u,Y_u)_{u<t}$, and observes $Y_t:=X_{A_t,N_{A_t}(t)}$, where $N_k(t):=\sum_{u\le t}\ind(A_u=k)$. The
+$(A_u,Y_u)_{u<t}$, and observes $Y_t:=X_{A_t,N_{A_t}(t)}$, where $N_k(t):=\sum_{u\le t}\ind(A_u=k)$. This function may depend on $T$. The
 regret is $R_T:=\sum_k(\mus-\mk_k)\E[\Nc_k(T)]$.
 \end{definition}
 
-The sequence of functions $(\Np(T))_{T\ge1}$ is the \emph{source strategy}. It and the learner are the same under all
+Our lower bounds thus hold for learners that know $T$; our learner \AlgT{} does not use it. The sequence of functions $(\Np(T))_{T\ge1}$ is the \emph{source strategy}. It and the learner are the same under all
 instances; only the laws of the stacks change. The strategies of interest stop on the basis of the values they keep.
 
 \begin{definition}[Size rule]\label{def:size-rule}
@@ -317,6 +333,9 @@ For the class $\Ist$ and the instance $(\nu,\nu')\in\Ist$ at hand, one of the fo
 
 Case~(A) is the main one: it contains sizes chosen by any earlier bandit game. In case~(B) the sizes may depend on source values that the
 learner never sees, but the learner cannot rely on how they were chosen.
+
+The growth condition of case~(B) comes from \citet[Proposition~4.3]{INC-P010}: a learner consistent for all deterministic sizes stays
+consistent for size rules bounded by a deterministic $T^{o(1)}$. We use the same argument for sizes that are not size rules and for a bound in probability.
 
 \subsection{The constant}
 
@@ -396,6 +415,9 @@ $1/(2\Kinf(\nu_a,\mus))$. The authors obtain this value by conditioning on $\{\N
 unbounded (Section~\ref{sec:boundary}). The proof uses neither that the learner ignores $T$, nor that
 it ignores the strategy, nor any moment of the sizes.
 
+\paragraph{Scope} The theorem does not cover sizes that depend on unseen source values and reach a power of $T$, even for a learner consistent for
+all strategies. It is a first-order statement, without a rate.
+
 \subsection{The exchange rate between prior and online information}
 
 Theorem~\ref{thm:main} follows from a statement about one alternative. It is best seen for arbitrary
@@ -431,7 +453,7 @@ For source samples, $\lambda$ is a sum over the samples received, whatever the s
 numbers turns it into a multiple of the sizes.
 
 \begin{proposition}[Exchange rate for source samples]\label{prop:exchange}
-\uses{def:model, def:size-rule, def:class, ass:pair}
+\uses{def:laws, def:model, def:size-rule, def:class, ass:pair}
 Let $\Ist\subset\Pl^K\times\Pl^{\Jc}$, $(\nu,\nu')\in\Ist$, and let a source strategy $\Np$ and a learner satisfy
 Assumption~\ref{ass:pair}. Let $a$ be a suboptimal arm and $(\tilde\nu,\tilde\nu')\in\Ist$ with
 $\tilde\nu_k=\nu_k$ for every $k\ne a$ and $\mean(\tilde\nu_a)>\mus$. Assume that $\kappa:=\KL(\nu_a,\tilde\nu_a)$ and
@@ -443,7 +465,26 @@ $\kappa'_j:=\KL(\nu'_j,\tilde\nu'_j)$, $j\in\Jc$, are finite. Then, for every $\
 \noindent(see the proof in Appendix~\ref{sec:proof-exchange}).
 
 This is the lower bound in its raw form. Theorems~\ref{thm:main} and~\ref{thm:several} only choose
-the alternatives.
+the alternatives. The class $\Ist$ is arbitrary. If the source laws are the target laws, we obtain the bound for offline data without drift.
+
+\begin{corollary}[Offline data from the target laws]\label{cor:same-laws}
+\uses{def:laws, def:model, def:size-rule, def:class, ass:pair}
+Let $\Jc=[K]$, let $\mathcal Q\subset\Pl$ and $\Ist:=\{(\nu,\nu):\nu\in\mathcal Q^K\}$. Let $(\nu,\nu)\in\Ist$, let a source strategy $\Np$ and a learner satisfy
+Assumption~\ref{ass:pair}, and let $a$ be a suboptimal arm with
+\begin{equation*}
+\kappa_a:=\inf\{\KL(\nu_a,Q):\ Q\in\mathcal Q,\ \mean(Q)>\mus\}<\infty .
+\end{equation*}
+Then $\kappa_a>0$ and, for every $\varepsilon>0$,
+\begin{equation*}
+\begin{aligned}
+&\lim_{T\to\infty}\PP\Big(\Nc_a(T)<\Big(\frac1{\kappa_a}-\frac{\Np_a(T)}{\log T}-\varepsilon\Big)\log T\Big)=0,\\
+&\liminf_{T\to\infty}\Big(\frac{\E[\Nc_a(T)]}{\log T}-\E\Big[\Big(\frac1{\kappa_a}-\frac{\Np_a(T)}{\log T}\Big)_+\Big]\Big)\ge0 .
+\end{aligned}
+\end{equation*}
+\end{corollary}
+\noindent(see the proof in Appendix~\ref{sec:proof-exchange}).
+
+If $\mathcal Q$ is the set of Bernoulli laws and $\mus<1$, then $\kappa_a=\KL(\nu_a,\Ber(\mus))$. The bound of \citet[Proposition~J.1]{AJSS23} has the same constant, but the expectation is inside the positive part.
 
 \subsection{Matching learners, and the best use of a source budget}
 
@@ -463,7 +504,10 @@ while every learner of $\Cons(\Ist,\Np)$ satisfies the lower bound (iii) of Theo
 \noindent(see the proof in Appendix~\ref{sec:proof-cor}).
 
 In particular, if $\Np_a(T)/\log T$ converges in law to $X$, then $\Nc_a(T)/\log T$ converges in law to
-$\Dc_a(X)$. The regret of an optimal learner then has a random first-order term.
+$\Dc_a(X)$. The pseudo-regret $\sum_k(\mus-\mk_k)\Nc_k(T)$ of \AlgT{} then has a random first-order term.
+
+For deterministic sizes with $\Np_a(T)/\log T\to c$, Theorem~\ref{thm:main}(iii) and the corollary show that $\Dc_a(c)$ is the least first-order constant over the learners of $\Cdet(\Thet)$.
+For a mean drift, this answers positively the first question of \citet[Open question~1]{INC-P010}: consistency for all deterministic sizes gives the same constant as consistency for all size rules.
 
 \paragraph{How to spend a source budget} Suppose that somebody collects the source samples for the learner, with a
 budget of $C\log T$ samples on average. They may be adaptive and may know the instance. The next
@@ -486,6 +530,10 @@ For the mean drift and $\mus<1$, one source sample of a non-critical arm $k$ sav
 regret, until the arm has received $\log T/\Kinf(\nu'_k,\mus-L_k)$ samples. The best budget serves the arms in decreasing
 order of this ratio.
 
+\paragraph{Comparison with a free budget without drift} Without drift the two divergences are equal, and this order is that of the gaps. This is the optimal allocation of
+\citet[Lemma~21]{HZT26}, by the same argument, and their lower bound also covers adaptive collection \citep[Lemma~11]{HZT26}. New here are the drift, a budget that holds only in expectation, and a learner that attains the value.
+The lower bound does not need the full strength of Theorem~\ref{thm:main}: as the expected sizes are $O(\log T)$, a change of measure that sees only them would do \citep[Proposition~4.2]{INC-P008}.
+
 % ----------------------------------------------------------------
 \section{Mean drift and several sources}\label{sec:several}
 
@@ -495,8 +543,8 @@ bound $L^{(i)}_k$ and the size $\Np_{(k,i)}(T)$.
 
 \begin{definition}[Drift conditions with several sources]\label{def:drift}
 \uses{def:model}
-Let $m\ge1$, $\Jc:=[K]\times[m]$, $\nu':=(\nu^{(i)}_k)_{(k,i)\in\Jc}$ and $L\in(0,\infty)^{\Jc}$. \dt{s:drift}The sets
-$\mathcal P_L$, $\mathcal P^{<}_L$, $\mathcal P^{+}_L$ and $\mathcal P^{+,<}_L$ are the sets of instances such that, for every
+Let $m\ge1$, $\Jc:=[K]\times[m]$, $\nu':=(\nu^{(i)}_k)_{(k,i)\in\Jc}$ and $L\in(0,\infty)^{\Jc}$. \dt{s:drift}The classes
+$\Theta_m$, $\Theta_m^{<}$, $\Theta_m^{+}$ and $\Theta_m^{+,<}$ are the sets of instances such that, for every
 arm $k$ and every $i\in[m]$, respectively,
 \begin{equation*}
 |\mk_k-\mean(\nu^{(i)}_k)|\le L^{(i)}_k,\quad |\mk_k-\mean(\nu^{(i)}_k)|<L^{(i)}_k,\quad
@@ -506,7 +554,7 @@ arm $k$ and every $i\in[m]$, respectively,
 
 \begin{theorem}[Mean drift, several sources]\label{thm:several}
 \uses{def:laws, def:model, def:size-rule, def:class, ass:pair, def:drift}
-Let $K\ge2$, $m\ge1$, $L\in(0,\infty)^{\Jc}$, let $\Ist$ be one of $\Dr_L$, $\Dr^{<}_L$, $\Dr^{+}_L$, $\Dr^{+,<}_L$, let
+Let $K\ge2$, $m\ge1$, $L\in(0,\infty)^{\Jc}$, let $\Ist$ be one of $\Dr$, $\Dr^{<}$, $\Dr^{+}$, $\Dr^{+,<}$, let
 $(\nu,\nu')\in\Ist$, and let a source strategy and a learner satisfy Assumption~\ref{ass:pair}. Let $a$ be a
 suboptimal arm and\dt{s:Ka}
 \begin{equation*}
@@ -526,14 +574,20 @@ and
 
 \paragraph{Comparison with the upper bounds} For one source, the second display is the leading term of
 \citet[Theorem~3]{PMRM26} for KL-UCB-Transfer. For $m$ mutually independent sources, it is the leading term of
-\citet[Theorem~6]{PMRM26} whenever $\mus<\mean(\nu^{(i)}_1)+L^{(i)}_1$ for every $i$, where arm $1$ is the unique optimal arm: their
-parameter $\mu^\dagger$ may then be $\mus$. So KL-UCB-Transfer is asymptotically optimal for all the size rules
-those theorems cover, and the information of several sources adds up, no more. The
+\citet[Theorem~6]{PMRM26} whenever the unique optimal arm $1$ satisfies
+\begin{equation*}
+\mus<\mean(\nu^{(i)}_1)+L^{(i)}_1\qquad\text{for every }i\in[m] .
+\end{equation*}
+Their parameter $\mu^\dagger$ may then be $\mus$.
+
+So, for the size rules that those theorems cover, KL-UCB-Transfer is asymptotically optimal on every arm that satisfies the tightness hypothesis of
+Theorem~\ref{thm:several}, in particular on every arm with no source at its boundary. The information of several sources adds up, no more. The
 sources need not be independent in the lower bound: the sizes of one may depend on the samples of the others.
 
-For one source, $\Dr_L$ is the class $\Thet$ of $d=\dmean$, and \AlgT{} attains the bound on all of it, also when $\mus=\mu'_1+L_1$ (Theorem~\ref{thm:tight}).
+For one source, $\Dr$ is the class $\Thet$ of $d=\dmean$, and \AlgT{} attains the bound on all of it, also when $\mus=\mu'_1+L_1$ (Theorem~\ref{thm:tight}).
 
-\paragraph{Scope} The theorem excludes a source at its boundary with $\Np_{(a,i)}(T)/\log T$ unbounded. The next section shows that nothing of this form holds there.
+\paragraph{Scope} The theorem excludes a source at its boundary with $\Np_{(a,i)}(T)/\log T$ unbounded. The upper bounds quoted above still hold there, but nothing of this form is a
+lower bound: with one source, another learner pulls such an arm a bounded number of times (Section~\ref{sec:boundary}).
 
 % ----------------------------------------------------------------
 \section{The boundary}\label{sec:boundary}
@@ -549,7 +603,7 @@ this range there is no constant.
 \uses{def:class, def:constant, thm:main}
 Let $d$, $K$, $L$ and $\Ist$ be as in Theorem~\ref{thm:main}, $(\nu,\nu')\in\Ist$, and $a$ a suboptimal arm. For every
 learner in $\Cdet(\Ist)$ there is a nondecreasing function $g:\NN\to[1,\infty)$ with $g(T)\to\infty$,
-depending on the learner and on $(\nu,\nu')$, such that, for all deterministic sizes with
+depending on the learner, on $(\nu,\nu')$ and on $a$, such that, for all deterministic sizes with
 $\Np_a(T)\le g(T)\log T$ for every $T\ge2$,
 \begin{equation*}
 \liminf_{T\to\infty}\Big(\frac{\E[\Nc_a(T)]}{\log T}-\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)\Big)\ge0,
@@ -585,14 +639,24 @@ observations rounded at random to a grid.
 
 \begin{definition}[Rounded index]\label{def:rounded}
 \uses{def:laws, def:distances, def:model}
-\dt{s:grid}For an integer $M\ge1$, let $\mathcal P_M$ be the set of laws on the grid $\{0,1/M,\dots,1\}$. For
-$x,w\in[0,1]$ and $h:=\min(\lfloor Mx\rfloor,M-1)$, let $r_M(x,w):=(h+\ind(w<Mx-h))/M$. The online
-randomisation $V$ contains independent uniform variables $W_{k,s}$, $W'_{k,i}$ and $V_t$ on $[0,1]$.
-\dt{s:hnu}Let $\hat\nu^M_{k,s}$ be the empirical law of $\rM{M}(X_{k,i},W_{k,i})$, $i\le s$, and
-$\hat\nu'_k[M]$ that of $\rM{M}(X'_{k,i},W'_{k,i})$, $i\le\Np_k(T)$.
+\dt{s:grid}For an integer $M\ge1$, let $\mathcal P_M$ be the set of laws on the grid $\{0,1/M,\dots,1\}$. A number $x\in[0,1]$ is rounded to one of its two neighbours on the grid,
+according to a number $v\in[0,1]$:
+\begin{equation*}
+r_M(x,v):=\frac{h+\ind(v<Mx-h)}M,\qquad h:=\min(\lfloor Mx\rfloor,M-1) .
+\end{equation*}
+The online randomisation $V$ contains independent uniform variables $V_{k,i}$, $V'_{k,i}$ and $V_t$ on $[0,1]$; the $V_t$ break the ties.
+\dt{s:hnu}The rounded empirical laws are:
+\begin{itemize}
+\item $\hat\nu^M_{k,s}$, the empirical law of $\rM{M}(X_{k,i},V_{k,i})$, $1\le i\le s$;
+\item $\hat\nu'_k[M]$, the empirical law of $\rM{M}(X'_{k,i},V'_{k,i})$, $1\le i\le\Np_k(T)$.
+\end{itemize}
 
-\dt{s:dlp}Let $\psi:\NN_{\ge1}\to[0,\infty)$ be nondecreasing with $\psi(m)\to\infty$, and let $(M_t)_{t\ge1}$ be a nondecreasing
-sequence of integers $M_t\ge1$ with $M_t\to\infty$ and $M_t\psi(M_t)=o(\log t)$. The exploration rates are
+\dt{s:dlp}Let $\psi:\NN_{\ge1}\to[0,\infty)$ be nondecreasing with $\psi(m)\to\infty$. Let $(M_t)_{t\ge1}$ be a nondecreasing
+sequence of integers $M_t\ge1$ with
+\begin{equation*}
+M_t\to\infty\qquad\text{and}\qquad M_t\,\psi(M_t)=o(\log t) .
+\end{equation*}
+The exploration rates are
 \begin{equation*}
 \delta_t:=\log(t\vee3)+2\log\log(t\vee3),\qquad \delta^+_t:=\dl_t+(M_t+1)\psi(M_t).
 \end{equation*}
@@ -668,6 +732,12 @@ becomes useful is a choice of the learner, not a property of the instance.
 \paragraph{Comparison with earlier bounds} The guarantees of \citet[Theorem~3]{PMRM26} and \citet[Theorem~4.8]{INC-P013} assume that the best arm is strictly inside its drift bound.
 Theorem~\ref{thm:tight} covers the closed class, for which the lower bound of \citet[Theorem~2]{PMRM26} is stated. At $\mu'_a=\mus-L_a$, part~(i) of the latter gives the constant $1/\Kinf(\nu_a,\mus)$ when $\E[\Np_a(T)]=O(\log T)$. It fails for larger sizes, by~(ii).
 
+\paragraph{Comparison with known ceilings} A known upper bound on the mean of an arm is the limit of an infinite source. \citet[Algorithm~1]{ZB17} and \citet[Algorithm~2]{SBSS20} drop the arms whose known
+upper bound is below a known lower bound on another arm, and cap the indices. If its upper bound is below $\mus$, a suboptimal arm is pulled $O(\log\log T)$ times \citep[Theorem~3]{ZB17}, or $O(1)$ times \citep[Lemma~21]{SBSS20}.
+
+If its upper bound equals $\mus$, their guarantees are of order $\log T$ \citep[Theorem~3]{ZB17}, \citep[Theorem~6]{SBSS20}, and the lower bound of \citet[Theorem~4]{ZB17} does not apply.
+Item~(ii) includes this case, for a ceiling estimated from a sample and a margin $\ta_t\to0$.
+
 \begin{corollary}[No learner is optimal for all sizes]\label{cor:nobest}
 \uses{def:class, def:constant, def:tight, prop:scale, thm:tight}
 Let $d$, $K$, $L$ and $\Ist$ be as in Theorem~\ref{thm:main}, $(\nu,\nu')\in\Ist$, and let $a$ be a \critical{} arm.
@@ -702,12 +772,19 @@ every source strategy and every $(\nu,\nu')\in\Thet$. If all the gaps of the sub
 \end{proposition}
 \noindent(see the proof in Appendix~\ref{sec:proof-price}).
 
-Take $\Np_a(T)$ of order $g(T)\log T$. By~(i) with $c<\sqrt2$, a learner that profits from this source has, at some gaps of order $1/\sqrt{g(T)}$, a regret larger than a power of $T$. By~(ii) with
-$u=\lceil T^\rho\rceil$, the power $\rho>0$ is as small as we want for \AlgT{} at slightly larger gaps. For instance, let $\alpha\in(0,1)$,
+\paragraph{What (i) says} Let $\Np_a(T)$ be of order $g(T)\log T$, and let $c<\sqrt2$. A learner that profits from this source has, on the instance of item~(i), whose smallest gap is of order $1/\sqrt{g(T)}$, a regret larger than a power of $T$:
 \begin{equation*}
-\g(t)=\log^\alpha(t\vee3),\quad \ta_t=\frac{\log\log(t\vee16)}{\sqrt{\g(t)}},\quad \psi(m)=8\log(m+1),\quad \si_t=\frac1{M_t+1},
+\text{regret}\ \ge\ c\,\sqrt{\frac{\mathrm{Var}(\nu'_a)\log T}{\Np_a(T)}}\ T^{\,1-c^2/2-\varepsilon}\qquad\text{for $T$ large.}
 \end{equation*}
-and $M_t$ as in~\eqref{eq:tau}. Since $8\si_t+8/M_t\le16/M_t=O(\log^{-1/2}t)$ and $\alpha<1$, for $T$ large the condition on the gaps holds as soon as they exceed $C_\rho\log\log T/\sqrt{\g(T)}$, with a constant $C_\rho$.
+
+\paragraph{What (ii) says} At slightly larger gaps, the power of $T$ is as small as we want for \AlgT{}. For instance, let $\alpha\in(0,1)$, let $M_t$ be as in~\eqref{eq:tau}, and let
+\begin{equation*}
+\g(t)=\log^\alpha(t\vee3),\quad \ta_t=\frac{\log\log(t\vee16)}{\sqrt{\g(t)}},\quad \psi(m)=8\log(m+1),\quad \si_t=\frac1{M_t+1}.
+\end{equation*}
+Then $8\si_t+8/M_t=O(\log^{-1/2}t)$, which is smaller than $\ta_t$ for $t$ large since $\alpha<1$. Let $\rho\in(0,1)$. For $T$ large, item~(ii) with $u=\lceil T^\rho\rceil$ gives
+\begin{equation*}
+\E[\Nc_k(T)]\le T^\rho+1+C+\frac{8\log T}{(\mus-\mk_k)^2}\qquad\text{if all the gaps are at least }\frac{3\,\rho^{-\alpha/2}\log\log T}{\sqrt{\g(T)}} .
+\end{equation*}
 
 \subsection{Sizes that depend on unseen samples}
 
@@ -715,7 +792,7 @@ Case~(A) of Assumption~\ref{ass:pair} asks that the strategy decides from the sa
 this is not a technicality. The sizes below are tiny, but they encode the source mean.
 
 \begin{proposition}[The stopping property is needed]\label{prop:peek}
-\uses{def:model, def:class, def:constant, def:size-rule}
+\uses{def:laws, def:distances, def:model, def:size-rule, def:class, def:constant}
 Let $d$, $K$, $L$ be as in Theorem~\ref{thm:main}. There are a source strategy $\Np$, not made of size rules, and a
 learner in $\Cons(\Thet,\Np)$ such that $\Np_k(T)/\log T\to0$ uniformly and, for every $(\nu,\nu')\in\Thet$
 and every suboptimal arm $a$ with $\mean(\nu'_a)+L_a<\mus$,
@@ -726,9 +803,13 @@ and every suboptimal arm $a$ with $\mean(\nu'_a)+L_a<\mus$,
 \end{proposition}
 \noindent(see the proof in Appendix~\ref{sec:proof-peek}).
 
-If $\mus<1$, the right-hand side is positive and Theorem~\ref{thm:main}(i) fails. The learner knows the strategy, and decodes
+If $\mus<1$ and such an arm $a$ exists, the right-hand side is positive and Theorem~\ref{thm:main}(i) fails. This is the case in Example~\ref{ex:informative}, where
+$\mean(\nu'_2)+L_2=0.55<\mus=0.7$. The learner knows the strategy, and decodes
 it. Case~(B) of the assumption shows that this knowledge is essential: a learner consistent for all
 deterministic sizes gains nothing from such messages.
+
+That a size can carry unseen values was observed by \citet[Theorem~4.1(b) and Lemma~5.4]{INC-P003}, for a size that reveals the next value of the stack: the divergence of the data is then larger than the one computed from the
+expected size.
 
 % ----------------------------------------------------------------
 \section{How the proofs work}\label{sec:overview}
@@ -746,9 +827,9 @@ the sum (Lemma~\ref{lem:source-lr}). This is why sizes driven by the samples are
 \begin{enumerate}[label=\arabic*.]
 \item By the law of large numbers, uniformly over the numbers of samples that matter, the exponent is at most
   $\sum_j\kappa'_j\Np_j(T)+\kappa\Nc_a(T)+o(\log T)$. Only $O(\log T)$ samples of each stack matter, whatever the sizes are.
-\item On the event of Proposition~\ref{prop:exchange} the likelihood ratio is therefore at most $T^{1-\delta/2}$.
-\item Under the alternative, a consistent learner pulls arm $a$ fewer than $\log T/\kappa$ times with probability
-  $T^{-1+o(1)}$. Multiplying by $T^{1-\delta/2}$ gives a probability that vanishes.
+\item On the event of Proposition~\ref{prop:exchange} the likelihood ratio is therefore at most $T^{1-\delta/4}$ for $T$ large.
+\item Under the alternative, a consistent learner pulls arm $a$ at most $\log T/\kappa$ times with probability at most
+  $T^{-1+o(1)}$. Multiplying by $T^{1-\delta/4}$ gives a probability that vanishes.
 \end{enumerate}
 The divergence decomposition takes the expectation of the exponent before step~2, and loses the
 sample path there.
@@ -884,11 +965,16 @@ pointwise definition of consistency. For several sources, the matching upper bou
 
 \begin{openquestion}[Prior information in other sequential problems]\label{oq:general}
 \extends{D1, D6}
-Consider a structured problem, such as a linear bandit or an ergodic Markov decision process with a known set of models, with prior data
-$Z$ of an arbitrary law depending on the unknown model. Let $\lambda_\theta(Z)$ be the log-likelihood ratio of $Z$ between the true model and
-an alternative $\theta$. Is the least first-order regret of a consistent learner, with probability tending to one, the value of the lower-bound programme of the
-problem with $\log T$ replaced by $(\log T-\lambda_\theta(Z))_+$ in the constraint of each $\theta$? For one $\theta$, the lower bound should follow as in Proposition~\ref{prop:general}. The method
-stops there because the optimal allocation is a joint solution for all $\theta$, to be tracked for a random right-hand side.
+Consider a $K$-armed bandit whose arms have the laws $\nu_{\theta,k}$, for an unknown $\theta$ in a known compact set, with divergences
+$\KL(\nu_{\theta,k},\nu_{\vartheta,k})$ finite and continuous in $(\theta,\vartheta)$. The prior data $Z$ have a law $P_\theta$, and $\lambda_\vartheta:=\log\frac{dP_\theta}{dP_\vartheta}(Z)$.
+Let the true $\theta$ have one optimal arm, and let $\mathcal A_\theta$ be the set of $\vartheta$ that give the same law to this arm but make another arm better. Let $v_T(Z)$ be the least value of
+$\sum_k(\mus-\mk_k)x_k$ over the $x\in[0,\infty)^K$ such that
+\begin{equation*}
+\sum_{k=1}^Kx_k\,\KL(\nu_{\theta,k},\nu_{\vartheta,k})\ge(\log T-\lambda_\vartheta)_+\qquad\text{for every }\vartheta\in\mathcal A_\theta .
+\end{equation*}
+Is the pseudo-regret of every consistent learner at least $v_T(Z)-\varepsilon\log T$ with probability tending to one, for every $\varepsilon>0$? Does one learner reach at most
+$v_T(Z)+\varepsilon\log T$, in the same sense, for every $\theta$? The method
+stops there because the optimal $x$ is a joint solution for all $\vartheta$, to be tracked for a random right-hand side.
 \end{openquestion}
 
 \begin{openquestion}[The exact price of a rate]\label{oq:rate}
@@ -900,10 +986,18 @@ stops there because Lemma~\ref{lem:cap-opt} asks that the source samples be typi
 
 \begin{openquestion}[Fluctuations of the pulls]\label{oq:second}
 \extends{D1, D7}
-Let the assumptions be those of Corollary~\ref{cor:exact}, with a mean drift and a non-critical arm $a$. What is the least order of
-$\big(\Dc_a(\Np_a(T)/\log T)\log T-\Nc_a(T)\big)_+$ in probability over consistent learners, and does it depend on how the size rule uses the source samples? The law of
-large numbers in Proposition~\ref{prop:exchange} has fluctuations of order $\sqrt{\log T}$, and a size rule may correlate them with $\Np_a(T)$. The method stops
-there because consistency gives no rate for $\tilde\E[T-\Nc_a(T)]$.
+Let $d=\dmean$, let $\Np(T)$ be size rules, $(\nu,\nu')\in\Thet$ and $a$ a suboptimal arm that is not \critical{}. Consistency alone allows arbitrarily slow rates, so we fix a constant $C>0$ and the class of the learners with
+\begin{equation*}
+\E[\Nc_k(T)]\le\frac{C\log T}{(\mus-\mk_k)^2}\qquad\text{for every instance of }\Thet,\text{ every suboptimal }k\text{ and every }T\ge2 .
+\end{equation*}
+For $C$ large enough it contains UCB1 \citep[Theorem~1]{ACF02}. For $x>0$, what is the supremum over this class of
+\begin{equation*}
+\limsup_{T\to\infty}\PP\Big(\Nc_a(T)\le\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)\log T-x\sqrt{\log T}\Big),
+\end{equation*}
+and how does it depend on the size rule? Is it attained by a learner that satisfies the conclusion of Corollary~\ref{cor:exact}?
+
+The method stops there because our alternatives are fixed before $T\to\infty$, whereas this scale needs alternatives whose gaps are at most of order $1/\sqrt{\log T}$. The fluctuations in the law of
+large numbers of Proposition~\ref{prop:exchange} are of order $\sqrt{\log T}$ too, and a size rule may correlate them with $\Np_a(T)$.
 \end{openquestion}
 
 % ================================================================ appendices
@@ -914,8 +1008,8 @@ there because consistency gives no rate for $\tilde\E[T-\Nc_a(T)]$.
 In this section we present the results from other papers that we use in our proofs.
 
 \paragraph{From \texorpdfstring{\citet{INC-P013}}{P013}} That paper uses the symbols of Section~\ref{sec:setting}, for $\Jc=[K]$; it
-writes $\rho_M(x,\cdot)$ for the law of $\rM{M}(x,W)$ with $W$ uniform on $[0,1]$, and $P\rho_M$ for the law of $\rM{M}(X,W)$ when $X\sim P$ is
-independent of $W$. Throughout this section, $(\nu,\nu')\in\Pl^K\times\Pl^K$ and $a$ is an arm with $\mk_a<\mus$. The first three lemmas describe the constant.
+writes $\rho_M(x,\cdot)$ for the law of $\rM{M}(x,v)$ with $v$ uniform on $[0,1]$, and $P\rho_M$ for the law of $\rM{M}(X,v)$ when $X\sim P$ is
+independent of $v$. Throughout this section, $(\nu,\nu')\in\Pl^K\times\Pl^K$ and $a$ is an arm with $\mk_a<\mus$. The first three lemmas describe the constant.
 
 % Equivalent to papers/P013-transfer-on-unit-interval/paper.tex, version 1, lem:D-cont and prop:gain (b).
 \begin{lemma}[{From \citet[Lemma~C.8 and Proposition~5.1]{INC-P013}}]\label{cite:INC-P013-lem:D-cont}
@@ -937,9 +1031,11 @@ Let $x\ge0$ and, for $r,r'\in\Pl$, $c\ge0$ and $\mu\in\mathbb R$, let
 \begin{equation*}
 \Psi_x(r,r',c,\mu):=\inf\{x\,\KL(r,q)+c\,\KL(r',q'):\ q,q'\in\Pl,\ \mean(q)\ge\mu,\ d(q,q')\le L_a\}.
 \end{equation*}
-Then $\Psi_x(\nu_a,\nu'_a,c,\mus)=\Jf_a(x,c)$. Let $G$ be the function $\Psi_x$ or the function $(r,\mu)\mapsto\Kinf(r,\mu)$, let $z_0$ be a point of its
-domain and $\ell<G(z_0)$. There is $\varrho>0$ such that $G(z)>\ell$ for every $z$ whose components in $\Pl$ are within
-$\Wone$-distance $\varrho$ of those of $z_0$ and whose real components are within $\varrho$ of those of $z_0$.
+Then $\Psi_x(\nu_a,\nu'_a,c,\mus)=\Jf_a(x,c)$. The functions $\Psi_x$ and $\Kinf$ are lower semicontinuous, in the following sense.
+\begin{itemize}
+\item If $\ell<\Psi_x(r_0,r'_0,c_0,\mu_0)$, there is $\varrho>0$ such that $\Psi_x(r,r',c,\mu)>\ell$ whenever $\Wone(r,r_0)$, $\Wone(r',r'_0)$, $|c-c_0|$ and $|\mu-\mu_0|$ are less than $\varrho$.
+\item If $\ell<\Kinf(r_0,\mu_0)$, there is $\varrho>0$ such that $\Kinf(r,\mu)>\ell$ whenever $\Wone(r,r_0)$ and $|\mu-\mu_0|$ are less than $\varrho$.
+\end{itemize}
 \end{lemma}
 
 The next four lemmas concern the rounded observations and empirical laws.
@@ -947,7 +1043,7 @@ The next four lemmas concern the rounded observations and empirical laws.
 % Equivalent to P013, version 1, lem:rounding (a), (b).
 \begin{lemma}[{From \citet[Lemma~4.2]{INC-P013}}]\label{cite:INC-P013-lem:rounding}
 \uses{def:laws, def:distances, def:rounded}
-For $M\ge1$ and $P,Q\in\Pl$, let $P\rho_M\in\PM{M}$ be the law of $\rM{M}(X,W)$ for $X\sim P$ and $W$ uniform on $[0,1]$, independent. Then
+For $M\ge1$ and $P,Q\in\Pl$, let $P\rho_M\in\PM{M}$ be the law of $\rM{M}(X,v)$ for $X\sim P$ and $v$ uniform on $[0,1]$, independent. Then
 $\mean(P\rho_M)=\mean(P)$ and $d(P\rho_M,Q\rho_M)\le d(P,Q)$.
 \end{lemma}
 
@@ -979,11 +1075,11 @@ the term $n=0$ being $1$.
 \uses{def:laws, def:distances, def:rounded}
 Let $M\ge1$, $p\in\PM{M}$, $\varepsilon,\varrho\in(0,1]$, $b:=2\min(\varepsilon,\varrho)^3$ and, for $r\in\PM{M}$,
 \begin{equation*}
-H(r):=\min\{\KL(r,q):\ q\in\PM{M},\ \mean(q)\ge\mean(p)-\varepsilon,\ d(q,p)\le\varrho\}.
+\Gamma(r):=\min\{\KL(r,q):\ q\in\PM{M},\ \mean(q)\ge\mean(p)-\varepsilon,\ d(q,p)\le\varrho\}.
 \end{equation*}
 Let $\hat p_s$ be the empirical law of the first $s$ of a sequence of i.i.d.\ draws from $p$. Then, for every $u\ge0$,
 \begin{equation*}
-\sum_{s\ge1}\PP\big(s\,H(\hat p_s)>u\big)\le e^{-u}\Big(\big(1-e^{-b}\big)^{-(M+1)}-1\Big).
+\sum_{s\ge1}\PP\big(s\,\Gamma(\hat p_s)>u\big)\le e^{-u}\Big(\big(1-e^{-b}\big)^{-(M+1)}-1\Big).
 \end{equation*}
 \end{lemma}
 
@@ -1010,7 +1106,7 @@ We also use Hoeffding's inequality, Pinsker's inequality $\TV(P,Q)\le\sqrt{\KL(P
 % ================================================================
 \section{Proof of the exchange rates}\label{sec:proof-exchange}
 
-In this section we prove Propositions~\ref{prop:general} and~\ref{prop:exchange}. The first step is a change of measure that keeps the prior data.
+In this section we prove Propositions~\ref{prop:general} and~\ref{prop:exchange} and Corollary~\ref{cor:same-laws}. The first step is a change of measure that keeps the prior data.
 
 \begin{lemma}[Change of measure]\label{lem:change}
 \uses{def:laws, def:model}
@@ -1025,7 +1121,7 @@ $H:=(Z,V,A_1,Y_1,\dots,A_T,Y_T)$. For every event $E$ determined by $H$ and ever
 The second lemma computes $\lambda$ for source data. It is the only place where the stopping property is used.
 
 \begin{lemma}[Likelihood ratio of the source data]\label{lem:source-lr}
-\uses{def:model, def:size-rule}
+\uses{def:laws, def:model, def:size-rule}
 Let $\Np(T)$ be a size rule and let $\nu',\tilde\nu'\in\Pl^{\Jc}$ satisfy $\nu'_j\ll\tilde\nu'_j$ for every $j\in\Jc$. Then the law of the source data $\Dat_T$ under $\nu'$ is
 absolutely continuous with respect to its law under $\tilde\nu'$, with log-likelihood ratio
 \begin{equation*}
@@ -1046,8 +1142,11 @@ Let $P,Q\in\Pl$ with $\kappa:=\KL(P,Q)<\infty$, let $\xi_1,\xi_2,\dots$ be i.i.d
 
 \begin{proof}
 \uses{def:laws}
-Since $\kappa<\infty$, the variable $\log\frac{dP}{dQ}(\xi_1)$ is integrable with mean $\kappa$. Let $W_s:=\sum_{i\le s}\log\frac{dP}{dQ}(\xi_i)-\kappa s$. By the strong law of
-large numbers, $W_s/s\to0$ almost surely, so $\max_{1\le s\le n}W_s^+/n\to0$ almost surely as $n\to\infty$. With $n:=\lfloor B\log T\rfloor$, the probability of $\max_{s\le n}W_s>\eta\log T$ tends to $0$.
+Since $\kappa<\infty$, the variable $\log\frac{dP}{dQ}(\xi_1)$ is integrable with mean $\kappa$. The strong law of large numbers gives
+\begin{equation*}
+\frac1n\max_{1\le s\le n}\Big(\sum_{i=1}^s\log\frac{dP}{dQ}(\xi_i)-\kappa s\Big)_+\xrightarrow[n\to\infty]{}0\qquad\text{almost surely.}
+\end{equation*}
+Take $n:=\lfloor B\log T\rfloor$. The probability that the left-hand side exceeds $\frac\eta B$ tends to $0$, and $\frac\eta B\,n\le\eta\log T$.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:general}]
@@ -1080,16 +1179,16 @@ This is the claimed bound.
 
 \begin{proof}[Proof of Proposition~\ref{prop:exchange}]
 \proves{prop:exchange}
-\uses{def:model, def:size-rule, def:class, ass:pair, prop:general, lem:source-lr, lem:lln}
+\uses{def:laws, def:model, def:size-rule, def:class, ass:pair, prop:general, lem:source-lr, lem:lln}
 \emph{Idea.} We bound $\lambda$ by $\sum_j\kappa'_j\Np_j(T)$ up to a small multiple of $\log T$ and apply Proposition~\ref{prop:general}. In case~(B) we first replace the random sizes by each
 of their possible values.
 
 \emph{Setting.} Let $E:=\{\kappa\Nc_a(T)+\sum_j\kappa'_j\Np_j(T)\le(1-\delta)\log T\}$. The means of $\nu_a$ and $\tilde\nu_a$ differ, so $\kappa>0$. Arm $a$ is the only optimal arm of
-$\tilde\nu$. For $j\in\Jc$ with $\kappa'_j>0$, let
+$\tilde\nu$. The analogue of $G_T(\delta)$ for the source stacks is
 \begin{equation*}
-G'_{T,j}:=\Big\{\sum_{i=1}^n\log\frac{d\nu'_j}{d\tilde\nu'_j}(X'_{j,i})\le\kappa'_jn+\frac{\delta}{2|\Jc|}\log T\ \text{ for every }1\le n\le\frac{\log T}{\kappa'_j}\Big\},
+G'_T:=\bigcap_{j:\,\kappa'_j>0}\Big\{\sum_{i=1}^n\log\frac{d\nu'_j}{d\tilde\nu'_j}(X'_{j,i})\le\kappa'_jn+\frac{\delta}{2|\Jc|}\log T\ \text{ for every }1\le n\le\frac{\log T}{\kappa'_j}\Big\}.
 \end{equation*}
-and let $G'_T$ be the intersection of these events. By Lemma~\ref{lem:lln}, $\PP(G'_T)\to1$. If $\kappa'_j=0$, then $\nu'_j=\tilde\nu'_j$ and the log-likelihood ratios of the stack $j$ vanish.
+By Lemma~\ref{lem:lln}, $\PP(G'_T)\to1$. If $\kappa'_j=0$, then $\nu'_j=\tilde\nu'_j$ and the log-likelihood ratios of the stack $j$ vanish.
 \emph{Goal.} $\PP(E)\to0$.
 
 \emph{Step 1 (the source term, for size rules).} Let $\Np(T)$ be a size rule and $\lambda$ the log-likelihood ratio of Lemma~\ref{lem:source-lr}. On $E$, $\Np_j(T)\le\log T/\kappa'_j$ whenever $\kappa'_j>0$. So, on
@@ -1127,6 +1226,36 @@ to each $n\in\mathcal S_T$:
 Step~3 tends to $0$. The events removed have probability tending to $0$, so $\PP(E)\to0$.
 \end{proof}
 
+\begin{proof}[Proof of Corollary~\ref{cor:same-laws}]
+\proves{cor:same-laws}
+\uses{def:laws, def:distances, def:model, def:size-rule, def:class, ass:pair, prop:exchange}
+\emph{Idea.} The alternative gives the same new law to the two stacks of arm $a$. One source sample then carries as much information as one pull.
+
+\emph{Step 1 ($\kappa_a>0$).} If $\mean(Q)>\mus$, then, since the mean gap is at most $\TV$, Pinsker's inequality gives
+\begin{equation*}
+\KL(\nu_a,Q)\ge2\,\TV(\nu_a,Q)^2\ge2\,(\mus-\mk_a)^2>0 .
+\end{equation*}
+
+\emph{Step 2 (the alternative).} Let $E_T$ be the event of the first claim. It is empty if $\varepsilon\ge1/\kappa_a$, so let $\varepsilon<1/\kappa_a$. By definition of $\kappa_a$ there are $\delta\in(0,1)$ and $\tilde\nu_a\in\mathcal Q$ with $\mean(\tilde\nu_a)>\mus$ and
+\begin{equation*}
+\Big(\frac1{\kappa_a}-\varepsilon\Big)\kappa\le1-\delta,\qquad\kappa:=\KL(\nu_a,\tilde\nu_a).
+\end{equation*}
+Replace the target law and the source law of arm $a$ by $\tilde\nu_a$. The new instance is in $\Ist$, with $\kappa'_a=\kappa$ and $\kappa'_j=0$ for $j\ne a$.
+
+\emph{Step 3 (first claim).} On $E_T$,
+\begin{equation*}
+\kappa\,\Nc_a(T)+\kappa\,\Np_a(T)\le\Big(\frac1{\kappa_a}-\varepsilon\Big)\kappa\log T\le(1-\delta)\log T .
+\end{equation*}
+By Proposition~\ref{prop:exchange}, $\PP(E_T)\to0$.
+
+\emph{Step 4 (expectation).} Let $z_T:=(1/\kappa_a-\Np_a(T)/\log T)_+\le1/\kappa_a$. Outside $E_T$, $\Nc_a(T)/\log T\ge z_T-\varepsilon$. Hence
+\begin{align*}
+\frac{\E[\Nc_a(T)]}{\log T}&\ge\E\big[(z_T-\varepsilon)\,\ind_{E_T^c}\big] && \text{($\Nc_a(T)\ge0$)}\\
+&\ge\E[z_T]-\varepsilon-\frac{\PP(E_T)}{\kappa_a} && \text{($z_T\le1/\kappa_a$)}.
+\end{align*}
+Let $T\to\infty$, then $\varepsilon\to0$.
+\end{proof}
+
 \subsection{Proof of Lemma~\ref{lem:change}}\label{sec:proof-change}
 
 \begin{proof}
@@ -1155,7 +1284,7 @@ The integral is a function of $H_t$. Applying~\eqref{eq:com} at $t$ to it, and t
 \subsection{Proof of Lemma~\ref{lem:source-lr}}\label{sec:proof-source-lr}
 
 \begin{proof}
-\uses{def:model, def:size-rule}
+\uses{def:laws, def:model, def:size-rule}
 Let $\varphi\ge0$ be a measurable function of the source data, and write $\varphi(n,x)$ for its value at the sizes $n$ and the values $x=(x_{j,i})_{i\le n_j}$. Write $X'_{\le n}:=(X'_{j,i})_{j\in\Jc,\,i\le n_j}$. By the stopping property there is a measurable $\chi_n\in\{0,1\}$ with
 $\ind(\Np(T)=n)=\chi_n(U',X'_{\le n})$. Hence, with $\E$ and $\tilde\E$ the expectations under $\nu'$ and $\tilde\nu'$,
 \begin{align*}
@@ -1169,8 +1298,8 @@ The last product is a function of $\Dat_T$, so it is the density of the law of $
 % ================================================================
 \section{Proof of Theorem~\ref{thm:main}}\label{sec:proof-main}
 
-We choose finitely many alternatives for (i), and one more for (ii); (iii) follows by integration. The first alternatives are made strict by the following lemma, which is
-\citet[Lemma~J.1]{INC-P013} for the class $\Thet$.
+We choose finitely many alternatives for (i), and one more for (ii); (iii) follows by integration. The first alternatives are made strict by the following lemma. \citet[Lemma~J.1]{INC-P013} prove it for a
+strict drift. We need the closed class $\Thet$, for which a simpler mixture suffices.
 
 \begin{lemma}[Strict alternatives]\label{lem:perturb}
 \uses{def:laws, def:distances, def:class}
@@ -1187,6 +1316,9 @@ $d(\tilde Q,\tilde Q')\le(1-s)L_a<L_a$. As $\tilde Q\ge(1-s)Q$ and $\tilde Q'\ge
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 \proves{thm:main}
 \uses{def:laws, def:distances, def:model, def:class, def:constant, ass:pair, prop:exchange, cite:INC-P013-lem:D-cont, lem:perturb}
+\emph{Idea.} The best alternative depends on the ratio $\Np_a(T)/\log T$. For ratios at most $B$, we cut $[0,B]$ into intervals on which $\Dc_a$ varies little, take one alternative per interval, and apply
+Proposition~\ref{prop:exchange} to each. For larger ratios, one alternative that keeps the source law suffices, unless the arm is critical.
+
 \emph{Setting.} Write $x_T:=\Np_a(T)/\log T$ in this proof, for $T\ge2$. If $\mus=1$, then $\Dc_a\equiv0$, the events in (i) and (ii) are empty and (iii) is trivial. Assume $\mus<1$. Then $\Dc_a$ is continuous and nonincreasing (Lemma~\ref{cite:INC-P013-lem:D-cont}).
 
 \emph{Step 1 (item (i): a partition).} Fix $\varepsilon,B>0$. By uniform continuity on $[0,B]$ there are $0=c_0<c_1<\dots<c_R=B$ with
@@ -1212,39 +1344,62 @@ $\kappa:=\KL(\nu_a,\tilde Q)$ and $\kappa':=\KL(\nu'_a,\tilde Q')$ so close to t
 \begin{equation*}
 y_r\,\kappa+c_r\,\kappa'\le1-\delta\qquad\text{for some }\delta\in(0,1).
 \end{equation*}
-Replace the pair of arm $a$ by $(\tilde Q,\tilde Q')$. The new instance is in $\Ist$, since $d(\tilde Q,\tilde Q')<L_a$.
-
-On $E_r$, $\kappa\Nc_a(T)+\kappa'\Np_a(T)\le(1-\delta)\log T$. By Proposition~\ref{prop:exchange}, $\PP(E_r)\to0$. Summing over $r\le R$ proves (i).
-
-\emph{Step 3 (item (ii): when large sources suffice).} Let $\varepsilon>0$. By (i), it is enough to find $B$ such that
+Replace the pair of arm $a$ by $(\tilde Q,\tilde Q')$. The new instance is in $\Ist$, since $d(\tilde Q,\tilde Q')<L_a$. On $E_r$,
 \begin{equation*}
-\PP\big(\Nc_a(T)<(\Dc_a(x_T)-\varepsilon)\log T,\ x_T>B\big)\to0 .
+\kappa\,\Nc_a(T)+\kappa'\,\Np_a(T)\le(y_r\,\kappa+c_r\,\kappa')\log T\le(1-\delta)\log T .
 \end{equation*}
-By Lemma~\ref{cite:INC-P013-lem:D-cont} there is $B$ with $\Dc_a(B)\le1/\Kinfty_a+\varepsilon/2$. On the event, $\Nc_a(T)<(1/\Kinfty_a-\varepsilon/2)\log T$. This is impossible if $1/\Kinfty_a\le\varepsilon/2$, in particular if $\Kinfty_a=\infty$. If $\bc_a<\mus$, no law $Q$ is
-admissible in $\Kinfty_a$, so $\Kinfty_a=\infty$. Since $a$ is not critical, it remains to treat the case $\bc_a>\mus$, $\Kinfty_a<2/\varepsilon$.
+By Proposition~\ref{prop:exchange}, $\PP(E_r)\to0$. Summing over $r\le R$ proves (i).
 
-\emph{Step 4 (item (ii): an alternative that keeps the source law).} Choose $\zeta>0$ with
+\emph{Step 3 (item (ii): when large sources suffice).} Let $\varepsilon>0$. By Lemma~\ref{cite:INC-P013-lem:D-cont} there is $B>0$ with
 \begin{equation*}
-\Big(\frac1{\Kinfty_a}-\frac\varepsilon2\Big)(\Kinfty_a+2\zeta)<1 .
+\Dc_a(B)\le\frac1{\Kinfty_a}+\frac\varepsilon2 .
 \end{equation*}
-Let $Q_0$ be admissible in $\Kinfty_a$ with $\KL(\nu_a,Q_0)\le\Kinfty_a+\zeta$. Since $\bc_a>\mus$, there is $Q_1\in\Pl$ with $d(Q_1,\nu'_a)\le L_a$ and $\mean(Q_1)>\mus$. For $s,u\in(0,1)$, let
+By (i) with this $B$, it is enough to show that the probability of the following event tends to $0$:
 \begin{equation*}
-Q:=(1-s)\,Q_0+s(1-u)\,Q_1+su\,\nu'_a .
+E_\infty:=\big\{\Nc_a(T)<(\Dc_a(x_T)-\varepsilon)\log T,\ x_T>B\big\}.
 \end{equation*}
-We check the properties of $Q$, for $u$ and then $s$ small enough.
+Since $\Dc_a$ is nonincreasing, on $E_\infty$,
+\begin{equation}\label{eq:large-source}
+\Nc_a(T)<y\log T,\qquad y:=\frac1{\Kinfty_a}-\frac\varepsilon2 .
+\end{equation}
+So $E_\infty$ is empty if $y\le0$, in particular if $\Kinfty_a=\infty$. This covers the case $\bc_a<\mus$, where no law is admissible in $\Kinfty_a$. As $a$ is not critical, there remains the case
+\begin{equation*}
+\bc_a>\mus\qquad\text{and}\qquad y>0 .
+\end{equation*}
+
+\emph{Step 4 (item (ii): an alternative that keeps the source law).} We mix two laws.
 \begin{itemize}
-\item $\mean(Q)>\mus$, because $\mean(Q_0)\ge\mus$ and $(1-u)\mean(Q_1)+u\,\mean(\nu'_a)>\mus$ for $u$ small.
-\item $d(Q,\nu'_a)\le(1-su)L_a<L_a$, because each $f\in\Fc$ has $|\int f\,d(Q-\nu'_a)|\le(1-s)L_a+s(1-u)L_a$.
-\item $\kappa:=\KL(\nu_a,Q)\le\Kinfty_a+2\zeta$ for $s$ small, because $Q\ge(1-s)Q_0$ gives $\KL(\nu_a,Q)\le\KL(\nu_a,Q_0)+\log\frac1{1-s}$.
+\item Since $y\,\Kinfty_a<1$, there is $Q_0\in\Pl$ with $\mean(Q_0)\ge\mus$, $d(Q_0,\nu'_a)\le L_a$ and $y\,\KL(\nu_a,Q_0)<1$.
+\item Since $\bc_a>\mus$, some law of mean above $\mus$ is within distance $L_a$ of $\nu'_a$. Mixing it with a small mass of $\nu'_a$, we obtain $Q_1\in\Pl$ with $\mean(Q_1)>\mus$ and $d(Q_1,\nu'_a)<L_a$.
 \end{itemize}
-So the instance where $\nu_a$ is replaced by $Q$ and $\nu'_a$ is kept is in $\Ist$. On the event of Step~3, $\kappa\Nc_a(T)\le(1-\delta)\log T$ for some fixed $\delta\in(0,1)$. All $\kappa'_j$ are $0$, and Proposition~\ref{prop:exchange} concludes.
+For $s\in(0,1)$, let $Q:=(1-s)Q_0+s\,Q_1$. It has three properties.
+\begin{itemize}
+\item Its mean is above $\mus$, since $\mean(Q_0)\ge\mus$ and $\mean(Q_1)>\mus$.
+\item It is strictly inside the drift bound, by the triangle inequality for each $f\in\Fc$:
+\begin{equation*}
+d(Q,\nu'_a)\le(1-s)L_a+s\,d(Q_1,\nu'_a)<L_a .
+\end{equation*}
+\item Its divergence is close to that of $Q_0$, since $Q\ge(1-s)Q_0$:
+\begin{equation*}
+\kappa:=\KL(\nu_a,Q)\le\KL(\nu_a,Q_0)+\log\frac1{1-s}.
+\end{equation*}
+\end{itemize}
+So, for $s$ small, $y\,\kappa\le1-\delta$ for some $\delta\in(0,1)$. The instance where $\nu_a$ is replaced by $Q$ and $\nu'_a$ is kept is in $\Ist$. On $E_\infty$, by~\eqref{eq:large-source},
+\begin{equation*}
+\kappa\,\Nc_a(T)\le y\,\kappa\log T\le(1-\delta)\log T .
+\end{equation*}
+All the $\kappa'_j$ are $0$, so Proposition~\ref{prop:exchange} gives $\PP(E_\infty)\to0$.
 
-\emph{Step 5 (item (iii)).} Let $\varepsilon,B>0$ and let $F_T$ be the event of (i). Since $0\le\Dc_a\le\Dc_a(0)<\infty$,
+\emph{Step 5 (item (iii)).} Let $\varepsilon,B>0$ and let $p_T$ be the probability of the event of (i). Outside this event, and if $x_T\le B$, $\Nc_a(T)/\log T\ge\Dc_a(x_T)-\varepsilon$. Hence
 \begin{align*}
-\frac{\E[\Nc_a(T)]}{\log T}&\ge\E\big[(\Dc_a(x_T)-\varepsilon)\,\ind(x_T\le B)\,\ind_{F_T^c}\big] && \text{(definition of $F_T$)}\\
-&\ge\E\big[\Dc_a(x_T)\big]-\varepsilon-\Dc_a(0)\big(\PP(x_T>B)+\PP(F_T)\big) && \text{($\Dc_a\le\Dc_a(0)$)}.
+\frac{\E[\Nc_a(T)]}{\log T}&\ge\E\big[\Dc_a(x_T)\,\ind(x_T\le B)\big]-\varepsilon-\Dc_a(0)\,p_T && \text{($0\le\Dc_a\le\Dc_a(0)<\infty$)}\\
+&\ge\E\big[\Dc_a(x_T)\big]-\varepsilon-\Dc_a(0)\big(\PP(x_T>B)+p_T\big) && \text{($\Dc_a\le\Dc_a(0)$)}.
 \end{align*}
-By (i), $\PP(F_T)\to0$. If $(x_T)$ is tight, $\limsup_T\PP(x_T>B)$ tends to $0$ as $B\to\infty$. Letting $T\to\infty$, then $B\to\infty$ and $\varepsilon\to0$, gives the claim. If $a$ is not critical, the same chain with the event of (ii), and without the indicator of $x_T\le B$, gives the claim without tightness.
+By (i), $p_T\to0$.
+\begin{itemize}
+\item If $(x_T)$ is tight, $\limsup_T\PP(x_T>B)$ tends to $0$ as $B\to\infty$. Let $T\to\infty$, then $B\to\infty$ and $\varepsilon\to0$.
+\item If $a$ is not critical, the same computation holds without the restriction $x_T\le B$, with the event of (ii) in place of that of (i). Tightness is not needed.
+\end{itemize}
 \end{proof}
 
 % ================================================================
@@ -1254,7 +1409,7 @@ The first corollary combines the lower bound in probability with the upper bound
 
 \begin{proof}[Proof of Corollary~\ref{cor:exact}]
 \proves{cor:exact}
-\uses{def:size-rule, def:class, def:constant, def:tight, thm:main, thm:tight}
+\uses{def:size-rule, def:class, def:constant, def:tight, thm:main, thm:tight, cite:INC-P013-lem:D-cont}
 \emph{Consistency.} Since $\Dc_k\le\Dc_k(0)<\infty$, Theorem~\ref{thm:tight}(i) gives $\E[\Nc_k(T)]=O(\log T)$ for every instance of $\Thet$, which contains $\Ist$, and every suboptimal arm $k$. Hence \AlgT{} belongs to $\Cons(\Ist,\Np)$.
 
 \emph{Convergence.} Let $Y_T:=\Nc_a(T)/\log T-\Dc_a(\Np_a(T)/\log T)$ and let $\varepsilon>0$. Since $\Nc_a(T)\ge0$, $(-Y_T)_+\le\Dc_a(0)$, so
@@ -1334,7 +1489,9 @@ and in the second case $\mean(\tilde\nu^{(i)}_a)-\mean(\tilde\nu_a)<\eta-L^{(i)}
 \begin{proof}[Proof of Theorem~\ref{thm:several}]
 \proves{thm:several}
 \uses{def:laws, def:model, def:class, ass:pair, def:drift, prop:exchange, lem:alt-several, cite:INC-P008-lem:constants}
-If $\mus=1$, then $\Ka_a=\infty$ and both claims are trivial. Assume $\mus<1$, so $\Ka_a\in(0,\infty)$ and $\Ka^{(i)}_a<\infty$ (Lemma~\ref{cite:INC-P008-lem:constants}). Write $n_i:=\Np_{(a,i)}(T)$.
+\emph{Idea.} All the terms of the bound are divergences to one alternative, up to $\eta$ per sample. This error is small compared with $\log T$ as long as the relevant sizes are $O(\log T)$, which is where tightness is used.
+
+\emph{Setting.} If $\mus=1$, then $\Ka_a=\infty$ and both claims are trivial. Assume $\mus<1$, so $\Ka_a\in(0,\infty)$ and $\Ka^{(i)}_a<\infty$ (Lemma~\ref{cite:INC-P008-lem:constants}). Write $n_i:=\Np_{(a,i)}(T)$.
 
 \emph{Step 1 (the event).} Fix $\varepsilon>0$ and let $E$ be the event of the first claim. It is empty if $\varepsilon\ge1/\Ka_a$, so let $\varepsilon<1/\Ka_a$. On $E$ the positive part is positive, so it equals its argument, and
 \begin{equation*}
@@ -1347,16 +1504,29 @@ If $\mus=1$, then $\Ka_a=\infty$ and both claims are trivial. Assume $\mus<1$, s
 &\le(1-\varepsilon\Ka_a)\log T+\eta\Big(\Nc_a(T)+\sum_{i\in I}n_i\Big) && \text{(Step~1)}.
 \end{align*}
 
-\emph{Step 3 (the remainder).} On $E$, $\Nc_a(T)\le\log T/\Ka_a$ by Step~1. For $i\in I$ with $\mean(\nu^{(i)}_a)<\mus-L^{(i)}_a$, $\Ka^{(i)}_a>0$ (Lemma~\ref{cite:INC-P008-lem:constants}) and $n_i\le\log T/\Ka^{(i)}_a$. For the other $i\in I$ the ratio $n_i/\log T$ is tight. So, for every $\theta>0$, there is $B$, not depending on $\eta$, such that
-\begin{equation*}
+\emph{Step 3 (the numbers of samples).} On $E$, the terms of the remainder are of order $\log T$.
+\begin{itemize}
+\item By Step~1, $\Nc_a(T)\le\log T/\Ka_a$.
+\item If $\mean(\nu^{(i)}_a)<\mus-L^{(i)}_a$, then $\Ka^{(i)}_a>0$ (Lemma~\ref{cite:INC-P008-lem:constants}), and $n_i\le\log T/\Ka^{(i)}_a$ by Step~1.
+\item If $\mean(\nu^{(i)}_a)=\mus-L^{(i)}_a$, the ratios $n_i/\log T$ are tight, by assumption.
+\end{itemize}
+So, for every $\theta>0$, there is $B>0$, not depending on $\eta$, such that
+\begin{equation}\label{eq:several-B}
 \limsup_{T\to\infty}\PP\Big(E\cap\Big\{\Nc_a(T)+\sum_{i\in I}n_i>B\log T\Big\}\Big)\le\theta .
-\end{equation*}
-Take $\eta:=\varepsilon\Ka_a/(2B)$. Outside the event above, on $E$, $\kappa\Nc_a(T)+\sum_i\kappa_in_i\le(1-\varepsilon\Ka_a/2)\log T$. By Proposition~\ref{prop:exchange}, this has probability tending to $0$. Hence $\limsup_T\PP(E)\le\theta$ for every $\theta>0$, which is the first claim.
+\end{equation}
 
-\emph{Step 4 (expectation).} Let $\Delta_T:=(1-\sum_i\Ka^{(i)}_an_i/\log T)_+/\Ka_a\in[0,1/\Ka_a]$. By the first claim,
-\begin{equation*}
-\frac{\E[\Nc_a(T)]}{\log T}\ge\E\big[(\Delta_T-\varepsilon)\ind_{E^c}\big]\ge\E[\Delta_T]-\varepsilon-\frac{\PP(E)}{\Ka_a}.
-\end{equation*}
+\emph{Step 4 (first claim).} Take $\eta:=\varepsilon\Ka_a/(2B)$. On $E$, outside the event of~\eqref{eq:several-B},
+\begin{align*}
+\kappa\Nc_a(T)+\sum_i\kappa_in_i&\le(1-\varepsilon\Ka_a)\log T+\eta B\log T && \text{(Step~2)}\\
+&=\Big(1-\frac{\varepsilon\Ka_a}2\Big)\log T && \text{(choice of $\eta$)}.
+\end{align*}
+By Proposition~\ref{prop:exchange}, this has probability tending to $0$. Hence $\limsup_T\PP(E)\le\theta$ for every $\theta>0$.
+
+\emph{Step 5 (expectation).} Let $y_T:=(1-\sum_i\Ka^{(i)}_an_i/\log T)_+/\Ka_a\in[0,1/\Ka_a]$. Outside $E$, $\Nc_a(T)/\log T\ge y_T-\varepsilon$. Hence
+\begin{align*}
+\frac{\E[\Nc_a(T)]}{\log T}&\ge\E\big[(y_T-\varepsilon)\ind_{E^c}\big] && \text{($\Nc_a(T)\ge0$)}\\
+&\ge\E[y_T]-\varepsilon-\frac{\PP(E)}{\Ka_a} && \text{($y_T\le1/\Ka_a$)}.
+\end{align*}
 Let $T\to\infty$, then $\varepsilon\to0$.
 \end{proof}
 
@@ -1367,7 +1537,7 @@ A diagonal argument turns the family of bounds of Theorem~\ref{thm:main}, one fo
 
 \begin{proof}[Proof of Proposition~\ref{prop:scale}]
 \proves{prop:scale}
-\uses{def:class, def:constant, thm:main, cite:INC-P013-lem:D-cont}
+\uses{def:size-rule, def:class, def:constant, thm:main, cite:INC-P013-lem:D-cont}
 If $\mus=1$, then $\Dc_a\equiv0$ and any $g$ works. Assume $\mus<1$. For $n\in\NN^K$, write $\E_n$ for the expectation with constant sizes $n$. For integers $i\ge1$ and $T\ge2$, let
 \begin{equation*}
 e_i(T):=\sup\Big\{\Dc_a\Big(\frac{n_a}{\log T}\Big)-\frac{\E_n[\Nc_a(T)]}{\log T}:\ n\in\NN^K,\ n_a\le i\log T\Big\}\le\Dc_a(0).
@@ -1405,28 +1575,29 @@ on $T$ nor on the source strategy.
 
 \subsection{Structure of the proof}
 
-Two events control a round: the samples are typical, and the index of every optimal arm is high enough. For $t\ge3$, let $\mathcal G_t$ be the event that, for every arm $k$,
+Two events control a round: the samples are typical, and the index of every optimal arm is high enough. For $t\ge3$, let
+\begin{align*}
+\mathcal T_t&:=\Big\{|\bar X_{k,s}-\mk_k|<\sqrt{\frac{2\log t}s}\ \text{ for every arm }k\text{ and }1\le s\le t\Big\},\\
+\mathcal G_t&:=\mathcal T_t\cap\big\{\Wone(\hat P'_{k,n},\nu'_k)<r_t\ \text{ for every arm }k\text{ and }n\ge\g(t)\log t\big\}.
+\end{align*}
+On $\mathcal T_t$ the target samples are typical; on $\mathcal G_t$ the large source samples are too. For $t\ge K$, the event that the index of an optimal arm is low is
 \begin{equation*}
-|\bar X_{k,s}-\mk_k|<\sqrt{\frac{2\log t}s}\ \ (1\le s\le t),\qquad \Wone(\hat P'_{k,n},\nu'_k)<r_t\ \ (n\ge\g(t)\log t),
+\mathcal L_t:=\{U_i(t)<\mus-\si_t\ \text{ for some optimal arm }i\}.
 \end{equation*}
-and, for $t\ge K$, let
-\begin{equation*}
-\mathcal F_t:=\{U_i(t)<\mus-\si_t\ \text{ for some optimal arm }i\}.
-\end{equation*}
-The first event fails with a probability summable in $t$, even after multiplication by $t$. The second one has probability of order $1/(t\log^2t)$, and we need this
+The event $\mathcal G_t$ fails with a probability summable in $t$, even after multiplication by $t$. The event $\mathcal L_t$ has probability of order $1/(t\log^2t)$, and we need this
 bound for a whole block of rounds at once.
 
 \begin{lemma}[Typical samples]\label{lem:cap-event}
 \uses{def:model, def:tight}
-For every $t\ge3$ with $\g(t)\ge8$, $\PP(\mathcal G_t^c)\le3K\,t^{-3}$.
+For every $t\ge3$, $\PP(\mathcal T_t^c)\le2K\,t^{-3}$. If moreover $\g(t)\ge8$, then $\PP(\mathcal G_t^c)\le3K\,t^{-3}$.
 \end{lemma}
 \noindent(see the proof in Subsection~\ref{sec:proof-event}).
 
 \begin{lemma}[The index of the optimal arms]\label{lem:opt}
-\uses{def:class, def:rounded, def:tight}
+\uses{def:model, def:class, def:rounded, def:tight}
 There is a uniform $j_0\ge2$ such that, for every $j\ge j_0$,
 \begin{equation*}
-\PP\Big(\bigcup_{2^j\le t<2^{j+1},\ t\ge K}\mathcal F_t\Big)\le\frac K{2^j\,(j\log2)^2} .
+\PP\Big(\bigcup_{2^j\le t<2^{j+1},\ t\ge K}\mathcal L_t\Big)\le\frac K{2^j\,(j\log2)^2} .
 \end{equation*}
 \end{lemma}
 \noindent(see the proof in Subsection~\ref{sec:proof-opt}). The proof follows that of \citet[Lemma~C.5]{INC-P013}, where the margin between $d(\nu_i,\nu'_i)$ and the drift bound and the precision of the index are fixed. Here both are $\si_t\to0$.
@@ -1444,7 +1615,7 @@ The next lemma collects what a pull of a suboptimal arm tells on the event $\mat
 There is a uniform $t_0\ge\max(K,3)$ such that, for every $t\ge t_0$, the following holds on $\mathcal G_t$.
 \begin{enumerate}[label=(\alph*)]
 \item Some optimal arm is not dropped at round $t$.
-\item If $\mathcal F_t$ does not hold and $A_{t+1}=k$ is suboptimal, then $U_k(t)\ge\mus-\si_t$ and $\Nc_k(t)\le8\log t/\Delta_k^2$.
+\item If $\mathcal L_t$ does not hold and $A_{t+1}=k$ is suboptimal, then $U_k(t)\ge\mus-\si_t$ and $\Nc_k(t)\le8\log t/\Delta_k^2$.
 \item If $A_{t+1}=a$, $\bc_a\le\mus$ and $\Np_a(T)\ge\g(t)\log t$, then $\Nc_i(t)\le32\log t/\ta_t^2$ for every optimal arm $i$.
 \end{enumerate}
 \end{lemma}
@@ -1453,7 +1624,7 @@ There is a uniform $t_0\ge\max(K,3)$ such that, for every $t\ge t_0$, the follow
 The last lemma counts the rounds where the index of arm $a$ is high. It is a variant of \citet[Lemma~C.9]{INC-P013} with drift bounds that depend on $t$.
 
 \begin{lemma}[The suboptimal arm]\label{lem:sub}
-\uses{def:rounded, def:tight, def:constant}
+\uses{def:laws, def:distances, def:model, def:rounded, def:tight, def:constant}
 For integers $s,M\ge1$, let
 \begin{equation*}
 \begin{aligned}
@@ -1461,12 +1632,12 @@ For integers $s,M\ge1$, let
 &q,q'\in\PM{M},\ \mean(q)\ge\mus-\si_s,\ d(q,q')\le L_a+\si_s\big\},
 \end{aligned}
 \end{equation*}
-and $\mathcal V_T:=\sum_{s=1}^T\ind(\exists M\ge M_s:\Phi^M_s\le\dlp_T)$. Then:
+and let $\Sigma_T:=\sum_{s=1}^T\ind(\exists M\ge M_s:\Phi^M_s\le\dlp_T)$ be the number of $s$ for which some pair has a small cost. Then:
 \begin{enumerate}[label=(\alph*)]
-\item $\sum_{t=K}^{T-1}\ind(A_{t+1}=a,\ U_a(t)\ge\mus-\si_t)\le\mathcal V_T$;
-\item for every $\gamma>0$ there is a sequence $\theta_T\to0$ such that, for every source strategy and every event $G$ determined by $U'$ and the source stacks,
+\item $\sum_{t=K}^{T-1}\ind(A_{t+1}=a,\ U_a(t)\ge\mus-\si_t)\le\Sigma_T$;
+\item for every $\gamma>0$ there is a sequence $\theta_T\to0$ such that, for every source strategy and every event $\mathcal E$ determined by $U'$ and the source stacks,
 \begin{equation*}
-\E[\mathcal V_T\ind_G]\le\E\Big[\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)\ind_G\Big]\log T+(2\gamma+\theta_T)\log T\qquad(T\ge3).
+\E[\Sigma_T\ind_{\mathcal E}]\le\E\Big[\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)\ind_{\mathcal E}\Big]\log T+(2\gamma+\theta_T)\log T\qquad(T\ge3).
 \end{equation*}
 \end{enumerate}
 \end{lemma}
@@ -1475,30 +1646,45 @@ and $\mathcal V_T:=\sum_{s=1}^T\ind(\exists M\ge M_s:\Phi^M_s\le\dlp_T)$. Then:
 \begin{proof}[Proof of Theorem~\ref{thm:tight}]
 \proves{thm:tight}
 \uses{def:model, def:constant, def:rounded, def:tight, lem:cap-event, lem:opt, lem:cap-opt, lem:sub}
+\emph{Idea.} For (i), a pull of $a$ after an uneventful round means that its index is high, and Lemma~\ref{lem:sub} counts these rounds. For (ii), if $a$ is pulled late although its source is large, then the
+optimal arms have few pulls. So some suboptimal arm has too many, and an atypical event occurred not long before.
+
 \emph{Step 1 (the two events are rare).} By Lemma~\ref{lem:cap-event}, $\sum_t\PP(\mathcal G_t^c)\le C_1$. By Lemma~\ref{lem:opt}, since the block $2^j\le t<2^{j+1}$ has $2^j$ elements,
 \begin{equation*}
-\sum_{t\ge K}\PP(\mathcal F_t)\le2^{j_0}+\sum_{j\ge j_0}\frac K{(j\log2)^2}\le C_2 .
+\sum_{t\ge K}\PP(\mathcal L_t)\le2^{j_0}+\sum_{j\ge j_0}\frac K{(j\log2)^2}\le C_2 .
 \end{equation*}
 The constants $C_1$ and $C_2$ are uniform.
 
-\emph{Step 2 (item (i)).} By Lemma~\ref{lem:cap-opt}(b), a round $t\ge t_0$ with $A_{t+1}=a$ satisfies $U_a(t)\ge\mus-\si_t$, unless $\mathcal G_t$ fails or $\mathcal F_t$ holds. So, for every event $G$
+\emph{Step 2 (item (i)).} By Lemma~\ref{lem:cap-opt}(b), a round $t\ge t_0$ with $A_{t+1}=a$ satisfies $U_a(t)\ge\mus-\si_t$, unless $\mathcal G_t$ fails or $\mathcal L_t$ holds. So, for every event $\mathcal E$
 determined by $U'$ and the source stacks,
 \begin{align}
-\E[\Nc_a(T)\ind_G]&\le t_0+\sum_{t\ge t_0}\big(\PP(\mathcal G_t^c)+\PP(\mathcal F_t)\big)+\E[\mathcal V_T\ind_G] && \text{(Lemmas~\ref{lem:cap-opt}(b) and~\ref{lem:sub}(a))}\notag\\
-&\le t_0+C_1+C_2+\E[\mathcal V_T\ind_G] && \text{(Step~1)}.\label{eq:decomp}
+\E[\Nc_a(T)\ind_{\mathcal E}]&\le t_0+\sum_{t\ge t_0}\big(\PP(\mathcal G_t^c)+\PP(\mathcal L_t)\big)+\E[\Sigma_T\ind_{\mathcal E}] && \text{(Lemmas~\ref{lem:cap-opt}(b) and~\ref{lem:sub}(a))}\notag\\
+&\le t_0+C_1+C_2+\E[\Sigma_T\ind_{\mathcal E}] && \text{(Step~1)}.\label{eq:decomp}
 \end{align}
-Let $\gamma>0$, take $G$ the whole space, divide by $\log T$ and use Lemma~\ref{lem:sub}(b). The $\limsup$ of item (i) is at most $2\gamma$, for every $\gamma>0$.
+Let $\gamma>0$, take $\mathcal E$ the whole space, divide by $\log T$ and use Lemma~\ref{lem:sub}(b). The $\limsup$ of item (i) is at most $2\gamma$, for every $\gamma>0$.
 
-\emph{Step 3 (item (ii): a late pull reveals an earlier atypical round).} Assume $\bc_a\le\mus$. Let $t\ge t_0$ with $A_{t+1}=a$ and $\Np_a(T)\ge\g(t)\log t$, and assume $\mathcal G_t$. By Lemma~\ref{lem:cap-opt}(c),
-every optimal arm has at most $32\log t/\ta_t^2$ pulls. Since $\sqrt{\g(t)}\,\ta_t\to\infty$ and $\g(t)\le\log t$, this is at most $32\log^2t\le t/(4K)$ for $t$ large. So the suboptimal arms have at least $3t/4$ pulls, and one of them, say $k$, has
+\emph{Step 3 (item (ii): a late pull reveals an earlier atypical round).} Assume $\bc_a\le\mus$. Let $t\ge t_0$ with $A_{t+1}=a$ and $\Np_a(T)\ge\g(t)\log t$, and assume $\mathcal G_t$. We take $t$ large, with a uniform threshold.
+
+First, every optimal arm $i$ has few pulls:
+\begin{align*}
+\Nc_i(t)&\le\frac{32\log t}{\ta_t^2} && \text{(Lemma~\ref{lem:cap-opt}(c))}\\
+&\le32\,\g(t)\log t && \text{($\sqrt{\g(t)}\,\ta_t\ge1$ for $t$ large)}\\
+&\le32\log^2t\le\frac t{4K} && \text{($\g(t)\le\log t$, then $t$ large)}.
+\end{align*}
+Second, the suboptimal arms together have at least $3t/4$ pulls. So one of them, say $k$, has
 \begin{equation*}
 \Nc_k(t)\ge\frac{3t}{4K}.
 \end{equation*}
-Let $u+1\le t$ be the round of its last pull up to round $t$. For $t\ge4K$, $\Nc_k(u)=\Nc_k(t)-1\ge t/(2K)$, hence $u\ge t/(2K)$. For $t$ large, $t/(2K)>8\log t/\Delta_k^2$. By Lemma~\ref{lem:cap-opt}(b) at round $u$, $\mathcal G_u$ fails or $\mathcal F_u$ holds.
+Third, let $u+1\le t$ be the round of the last pull of $k$ up to round $t$. Then
+\begin{align*}
+u\ge\Nc_k(u)&=\Nc_k(t)-1\ge\frac t{2K} && \text{($t\ge4K$)}\\
+&>\frac{8\log t}{\Delta_k^2}\ge\frac{8\log u}{\Delta_k^2} && \text{($t$ large)}.
+\end{align*}
+Since $A_{u+1}=k$, Lemma~\ref{lem:cap-opt}(b) at round $u$ shows that $\mathcal G_u$ fails or $\mathcal L_u$ holds.
 
-So there is a uniform $t_1\ge2Kt_0$, with $\g(t_1/(2K))\ge8$, such that, for every $t\ge t_1$,
+So there is a uniform $t_1\ge2Kt_0$, with $\g(t)\ge8$ for every $t\ge t_1/(2K)$, such that, for every $t\ge t_1$,
 \begin{equation}\label{eq:late}
-\{A_{t+1}=a,\ \Np_a(T)\ge\g(t)\log t\}\subset\bigcup_{t/(2K)\le u\le t}(\mathcal G_u^c\cup\mathcal F_u).
+\{A_{t+1}=a,\ \Np_a(T)\ge\g(t)\log t\}\subset\bigcup_{t/(2K)\le u\le t}(\mathcal G_u^c\cup\mathcal L_u).
 \end{equation}
 
 \emph{Step 4 (item (ii): first claim).} We bound the probability of the right-hand side of~\eqref{eq:late}. First,
@@ -1507,50 +1693,62 @@ So there is a uniform $t_1\ge2Kt_0$, with $\g(t_1/(2K))\ge8$, such that, for eve
 \end{align*}
 The interval $[t/(2K),t]$ meets at most $\log_2(2K)+2$ blocks $[2^j,2^{j+1})$, and each of them has $2^j\ge t/(4K)$. By Lemma~\ref{lem:opt}, for $t$ large,
 \begin{equation*}
-\PP\Big(\bigcup_{t/(2K)\le u\le t}\mathcal F_u\Big)\le(\log_2(2K)+2)\,\frac{4K^2}{t\,\log^2(t/(4K))}.
+\PP\Big(\bigcup_{t/(2K)\le u\le t}\mathcal L_u\Big)\le(\log_2(2K)+2)\,\frac{4K^2}{t\,\log^2(t/(4K))}.
 \end{equation*}
 Both bounds are summable in $t$, with uniform sums. On $\{\Np_a(T)\ge\g(T)\log T\}$, $\Np_a(T)\ge\g(t)\log t$ for every $3\le t\le T$, since $t\mapsto\g(t)\log t$ is nondecreasing. Summing the probabilities of~\eqref{eq:late} over $t\ge t_1$,
 \begin{equation*}
 \E\big[\Nc_a(T)\,\ind(\Np_a(T)\ge\g(T)\log T)\big]\le t_1+C_3 .
 \end{equation*}
 
-\emph{Step 5 (item (ii): second claim).} Apply~\eqref{eq:decomp} to $G:=\{\Np_a(T)<\g(T)\log T\}$, use Lemma~\ref{lem:sub}(b) for this $G$, and add the bound of Step~4.
+\emph{Step 5 (item (ii): second claim).} Apply~\eqref{eq:decomp} to $\mathcal E:=\{\Np_a(T)<\g(T)\log T\}$, use Lemma~\ref{lem:sub}(b) for this $\mathcal E$, and add the bound of Step~4.
 \end{proof}
 
 \subsection{Proof of Lemma~\ref{lem:cap-event}}\label{sec:proof-event}
 
 \begin{proof}
 \uses{def:model, def:tight, cite:INC-P013-lem:w1-emp}
-By Hoeffding's inequality, the first family fails, for a given arm, with probability at most $\sum_{s\le t}2e^{-4\log t}=2t^{-3}$. For the second one, note that $r_t\le1$ and $r_t^2/2=4/\g(t)$. For a given arm,
+\emph{First claim.} By Hoeffding's inequality, the condition of $\mathcal T_t$ fails, for a given arm, with probability at most $\sum_{s\le t}2e^{-4\log t}=2t^{-3}$. Sum over the $K$ arms.
+
+\emph{Second claim.} Let $\g(t)\ge8$. Then $r_t\le1$ and $r_t^2/2=4/\g(t)$. For a given arm,
 \begin{align*}
 \sum_{n\ge\g(t)\log t}\PP\big(\Wone(\hat P'_{k,n},\nu'_k)\ge r_t\big)&\le\sum_{n\ge\g(t)\log t}\frac8{r_t}\,e^{-4n/\g(t)} && \text{(Lemma~\ref{cite:INC-P013-lem:w1-emp}(b))}\\
 &\le\frac8{r_t}\cdot\frac{t^{-4}}{1-e^{-4/\g(t)}} && \text{(geometric series)}\\
 &\le\frac{4\,\g(t)}{r_t}\,t^{-4}=\sqrt2\,\g(t)^{3/2}\,t^{-4} && \text{($1-e^{-x}\ge\tfrac x2$ on $[0,1]$)}\\
 &\le\sqrt2\,(\log t)^{3/2}\,t^{-4}\le t^{-3} && \text{($\g(t)\le\log t$)}.
 \end{align*}
-The last inequality holds because $(\log t)^{3/2}/t\le(3/(2e))^{3/2}<1/\sqrt2$. Sum over the $K$ arms.
+The last inequality holds because $(\log t)^{3/2}/t\le(3/(2e))^{3/2}<1/\sqrt2$. Sum over the $K$ arms and add the first claim.
 \end{proof}
 
 \subsection{Proof of Lemma~\ref{lem:opt}}\label{sec:proof-opt}
 
 \begin{proof}
-\uses{def:class, def:rounded, def:tight, cite:INC-P013-lem:rounding, cite:INC-P013-lem:types-source, cite:INC-P013-lem:types-dev}
+\uses{def:model, def:class, def:rounded, def:tight, cite:INC-P013-lem:rounding, cite:INC-P013-lem:types-source, cite:INC-P013-lem:types-dev}
 \emph{Idea.} We exhibit a pair of laws that is feasible in the index unless the source sample or the target sample of the optimal arm is atypical. We sum over all numbers of pulls, so the bound holds for all the rounds of the block at once.
 
-\emph{Setting.} Fix $j\ge2$ and an optimal arm $i$. On the block, $M_t$ and $\si_t$ are constant; call them $M$ and $\varsigma$, and let $\dlp:=\dl_{2^j}+(M+1)\psi(M)$, so that $\dlp_t\ge\dlp$ on the block. Let $p$ and $p'$ be the laws of the rounded observations of $\nu_i$ and $\nu'_i$ on the grid of size $M$. By Lemma~\ref{cite:INC-P013-lem:rounding},
+\emph{Setting.} Fix $j\ge2$ and an optimal arm $i$. We use the following notation on the block $2^j\le t<2^{j+1}$.
+\begin{itemize}
+\item $M$ and $\varsigma$ are the values of $M_t$ and $\si_t$, which are constant on the block. Let $\dlp:=\dl_{2^j}+(M+1)\psi(M)$, so that $\dlp_t\ge\dlp$ on the block.
+\item $p$ and $p'$ are the laws of the observations of $\nu_i$ and $\nu'_i$ rounded to the grid of size $M$. By Lemma~\ref{cite:INC-P013-lem:rounding},
 \begin{equation*}
 \mean(p)=\mus,\qquad d(p,p')\le d(\nu_i,\nu'_i)\le L_i .
 \end{equation*}
-Let $\bar q'$ be the law $\bar q'_n$ of Lemma~\ref{cite:INC-P013-lem:types-source} for $p'$, $\varrho=\varsigma$, the rounded source stack of $i$ and $n=\Np_i(T)$, and let $\Lambda:=\Np_i(T)\KL(\hnupM{M}{i},\bar q')$. Let $H$ be the function of Lemma~\ref{cite:INC-P013-lem:types-dev} for $p$ and $\varepsilon=\varrho=\varsigma/2$. In both lemmas the exponent is $b:=\varsigma^3/4$.
+\item $\bar q'$ is the law $\bar q'_n$ of Lemma~\ref{cite:INC-P013-lem:types-source} for $p'$, $\varrho=\varsigma$ and the rounded source stack of $i$, at $n=\Np_i(T)$. Its cost is $\Lambda:=\Np_i(T)\KL(\hnupM{M}{i},\bar q')$.
+\item $\Gamma$ is the function of Lemma~\ref{cite:INC-P013-lem:types-dev} for $p$ and $\varepsilon=\varrho=\varsigma/2$.
+\end{itemize}
+In both lemmas the exponent is $b:=\varsigma^3/4$.
 
 \emph{Step 1 (a feasible pair).} Let $q\in\PM{M}$ satisfy $\mean(q)\ge\mus-\varsigma/2$ and $d(q,p)\le\varsigma/2$. Then
 \begin{align*}
 d(q,\bar q')&\le d(q,p)+d(p,p')+d(p',\bar q') && \text{(triangle inequality)}\\
 &\le\frac\varsigma2+L_i+\frac\varsigma2=L_i+\varsigma && \text{(Lemma~\ref{cite:INC-P013-lem:types-source})}.
 \end{align*}
-So $(q,\bar q')$ satisfies the drift constraint of $U_i(t)$, for every $t$ in the block. Let $s:=\Nc_i(t)$. If moreover $s\,\KL(\hnuM{M}{i,s},q)+\Lambda\le\dlp$, then $U_i(t)\ge\mus-\varsigma$. Choosing $q$ optimal in $H$, we get, for the whole block,
+So $(q,\bar q')$ satisfies the drift constraint of $U_i(t)$, for every $t$ in the block. Let $s:=\Nc_i(t)$. If moreover
 \begin{equation*}
-\bigcup_t\{U_i(t)<\mus-\varsigma\}\subset\{\Lambda\ge\dlp\}\cup\bigcup_{s\ge1}\big\{\Lambda<\dlp,\ s\,H(\hnuM{M}{i,s})>\dlp-\Lambda\big\}.
+s\,\KL(\hnuM{M}{i,s},q)+\Lambda\le\dlp,
+\end{equation*}
+then $U_i(t)\ge\mean(q)\ge\mus-\varsigma$. Choosing $q$ optimal in $\Gamma$, we get, for the whole block,
+\begin{equation*}
+\bigcup_t\{U_i(t)<\mus-\varsigma\}\subset\{\Lambda\ge\dlp\}\cup\bigcup_{s\ge1}\big\{\Lambda<\dlp,\ s\,\Gamma(\hnuM{M}{i,s})>\dlp-\Lambda\big\}.
 \end{equation*}
 
 \emph{Step 2 (probabilities).} The variable $\Lambda$ is a function of the source stacks, of $U'$ and of the source rounding variables, which are independent of the rounded target stack of $i$. Conditioning on them,
@@ -1591,6 +1789,9 @@ and a constant can be added so that it takes its values in $[0,1]$. By Fubini, $
 
 \begin{proof}
 \uses{def:class, def:constant, def:rounded, def:tight, lem:ceiling, cite:INC-P013-lem:w1-emp}
+\emph{Idea.} On $\mathcal G_t$ the lower confidence bound of the leader is below $\mus$, and the estimated ceilings are precise up to $\ta_t/2$. So the ceiling of an optimal arm passes the test of the algorithm, and a ceiling of at most $\mus$
+passes it only if the lower confidence bound of the leader is loose.
+
 \emph{Setting.} On $\mathcal G_t$, for every arm $k$,
 \begin{equation}\label{eq:cap-ci}
 \mk_k-2w_k(t)<\hat\mu_k(t)-w_k(t)<\mk_k .
@@ -1608,7 +1809,7 @@ r_t\le\frac{\ta_t}2,\qquad 2\ta_t<\Delta_k,\qquad \si_t+\frac1{M_t}\le\frac{\Del
 \end{align*}
 As $2\ta_t<\Delta_k$ for every suboptimal $k$, the leader is optimal. It is never dropped.
 
-\emph{Part (b).} Let $i$ be an optimal arm that is not dropped. Since $\mathcal F_t$ does not hold, $U_k(t)\ge U_i(t)\ge\mus-\si_t$. Let $(q,q')$ attain the index $U_k(t)$, and let $s:=\Nc_k(t)$. Then
+\emph{Part (b).} Let $i$ be an optimal arm that is not dropped. Since $\mathcal L_t$ does not hold, $U_k(t)\ge U_i(t)\ge\mus-\si_t$. Let $(q,q')$ attain the index $U_k(t)$, and let $s:=\Nc_k(t)$. Then
 \begin{align*}
 \mus-\si_t\le\mean(q)&\le\mean(\hnuM{M_t}{k,s})+\sqrt{\frac{\dlp_t}{2s}} && \text{(mean gap $\le\TV$, Pinsker)}\\
 &\le\bar X_{k,s}+\frac1{M_t}+\sqrt{\frac{\log t}s} && \text{(Lemma~\ref{cite:INC-P013-lem:w1-emp}(a), $\dlp_t\le2\log t$)}\\
@@ -1631,12 +1832,15 @@ In both cases $2w_i(t)>\ta_t/2$, that is $\Nc_i(t)<32\log t/\ta_t^2$.
 \subsection{Proof of Lemma~\ref{lem:sub}}\label{sec:proof-sub}
 
 \begin{proof}
-\uses{def:rounded, def:tight, def:constant, cite:INC-P013-lem:D-cont, cite:INC-P013-lem:D-limit, cite:INC-P013-lem:lsc-unit, cite:INC-P013-lem:w1-emp}
+\uses{def:laws, def:distances, def:model, def:rounded, def:tight, def:constant, cite:INC-P013-lem:D-cont, cite:INC-P013-lem:D-limit, cite:INC-P013-lem:lsc-unit, cite:INC-P013-lem:w1-emp}
 \emph{Part (a).} Let $K\le t<T$ with $A_{t+1}=a$ and $U_a(t)\ge\mus-\si_t$, and let $s:=\Nc_a(t)\le t$. The set of admissible pairs in~\eqref{eq:index} is compact, so there is one with $\mean(q)=U_a(t)$. As $(\si_t)_t$ is nonincreasing,
 \begin{equation*}
 \mean(q)\ge\mus-\si_t\ge\mus-\si_s,\qquad d(q,q')\le L_a+\si_t\le L_a+\si_s,
 \end{equation*}
 and the cost of the pair is at most $\dlp_t\le\dlp_T$. Hence $\Phi^{M_t}_s\le\dlp_T$, with $M_t\ge M_s$. At most one round $t$ has $A_{t+1}=a$ and $\Nc_a(t)=s$, which proves (a).
+
+\emph{Part (b), idea.} We cut the values of $\Np_a(T)/\log T$ into finitely many bins. In each bin, beyond the threshold given by $\Dc_a$, every admissible pair costs more than $\log T$ by a fixed margin, for typical samples. The enlarged
+drift bound is brought back to $L_a$ by a mixture, whose cost is less than the margin. So $\Sigma_T$ counts only the $s$ below the threshold and the atypical ones.
 
 \emph{Part (b), Step 1 (partition).} Fix $\gamma>0$. If $\mus<1$, by Lemma~\ref{cite:INC-P013-lem:D-cont} there are $0=c_0<c_1<\dots<c_R$ with
 \begin{equation*}
@@ -1648,23 +1852,30 @@ With $c_{R+1}:=\infty$, let $B_r:=\{c_r\log T\le\Np_a(T)<c_{r+1}\log T\}$. Then
 \end{equation}
 If $\mus=1$, then $\Dc_a\equiv0$ and we take $R:=0$.
 
-\emph{Part (b), Step 2 (a margin).} Since $\Kinf(\nu_a,\mus)>1/(\Dc_a(0)+\gamma)$ and $\Jf_a(\Dc_a(c_r)+\gamma,c_r)>1$ (Lemma~\ref{cite:INC-P013-lem:D-limit}), Lemma~\ref{cite:INC-P013-lem:lsc-unit} gives $\lambda>0$ and $\varrho\in(0,1]$ such that
+\emph{Part (b), Step 2 (a margin).} At the instance itself, the costs beyond the thresholds are above $1$:
+\begin{align*}
+(\Dc_a(0)+\gamma)\,\Kinf(\nu_a,\mus)&>1 && \text{(value of $\Dc_a(0)$; $\Kinf(\nu_a,1)=\infty$ if $\mus=1$)},\\
+\Jf_a(\Dc_a(c_r)+\gamma,c_r)&>1\quad(1\le r\le R) && \text{(Lemma~\ref{cite:INC-P013-lem:D-limit})}.
+\end{align*}
+By Lemma~\ref{cite:INC-P013-lem:lsc-unit}, there are $\eta>0$ and $\varrho\in(0,1]$ such that
 \begin{equation*}
-\Kinf(p_1,\mu)>\frac{1+2\lambda}{\Dc_a(0)+\gamma},\qquad \Psi_{\Dc_a(c_r)+\gamma}(p_1,p_2,c_r,\mu)>1+2\lambda\quad(1\le r\le R),
+\Kinf(p_1,\mu)>\frac{1+2\eta}{\Dc_a(0)+\gamma},\qquad \Psi_{\Dc_a(c_r)+\gamma}(p_1,p_2,c_r,\mu)>1+2\eta\quad(1\le r\le R),
 \end{equation*}
 whenever $\Wone(p_1,\nu_a)<\varrho$, $\Wone(p_2,\nu'_a)<\varrho$ and $|\mu-\mus|<\varrho$.
 
-\emph{Part (b), Step 3 (typical samples).} Let $\hat P_s$ be the empirical law of $X_{a,1},\dots,X_{a,s}$. Let
+\emph{Part (b), Step 3 (typical samples).} Let $\hat P_s$ be the empirical law of $X_{a,1},\dots,X_{a,s}$. The source samples are typical on
 \begin{equation*}
-G':=\big\{\Wone(\hat P'_{a,n},\nu'_a)<\varrho/2\ \text{ for every }n\ge c_1\log T\big\}
+\mathcal T':=\big\{\Wone(\hat P'_{a,n},\nu'_a)<\varrho/2\ \text{ for every }n\ge c_1\log T\big\}
 \end{equation*}
-if $R\ge1$, and let $G'$ be the whole space if $R=0$. By Lemma~\ref{cite:INC-P013-lem:w1-emp}(b), $\PP(G')\to1$, and this probability does not depend on the source strategy. Take $T$ large enough that $\dlp_T\le(1+\lambda)\log T$, $c_1\log T\ge1$ (if $R\ge1$) and, for every $s\ge\gamma\log T$,
+if $R\ge1$; let $\mathcal T'$ be the whole space if $R=0$. By Lemma~\ref{cite:INC-P013-lem:w1-emp}(b), $\PP(\mathcal T')\to1$, and this probability does not depend on the source strategy.
+
+Take $T$ large enough that $\dlp_T\le(1+\eta)\log T$, that $c_1\log T\ge1$ if $R\ge1$, and that, for every $s\ge\gamma\log T$,
 \begin{equation*}
-\frac1{M_s}\le\frac\varrho2,\qquad \si_s<\varrho,\qquad c_R\log\Big(1+\frac{\si_s}{L_a}\Big)\le\lambda .
+\frac1{M_s}\le\frac\varrho2,\qquad \si_s<\varrho,\qquad c_R\log\Big(1+\frac{\si_s}{L_a}\Big)\le\eta .
 \end{equation*}
 Let $s\ge\gamma\log T$ with $\Wone(\hat P_s,\nu_a)<\varrho/2$, and let $M\ge M_s$. By Lemma~\ref{cite:INC-P013-lem:w1-emp}(a),
 \begin{equation*}
-\Wone(\hnuM{M}{a,s},\nu_a)<\varrho,\qquad \Wone(\hnupM{M}{a},\nu'_a)<\varrho\ \text{ on }G'\cap B_r,\ r\ge1 .
+\Wone(\hnuM{M}{a,s},\nu_a)<\varrho,\qquad \Wone(\hnupM{M}{a},\nu'_a)<\varrho\ \text{ on }\mathcal T'\cap B_r,\ r\ge1 .
 \end{equation*}
 
 \emph{Part (b), Step 4 (back to the drift bound $L_a$).} Let $(q,q')$ be admissible in $\Phi^M_s$, let $h:=\si_s/(L_a+\si_s)$ and $q'':=(1-h)q'+h\,q$. For each $f\in\Fc$, $\int f\,d(q-q'')=(1-h)\int f\,d(q-q')$. Hence
@@ -1676,21 +1887,29 @@ d(q,q'')&=(1-h)\,d(q,q')\le L_a && \text{($(1-h)(L_a+\si_s)=L_a$)},\\
 \emph{Part (b), Step 5 (no small cost beyond the threshold).} In the situation of Step~3, if $s\ge(\Dc_a(0)+\gamma)\log T$, then
 \begin{align*}
 \Phi^M_s&\ge s\,\Kinf(\hnuM{M}{a,s},\mus-\si_s) && \text{(dropping the source term)}\\
-&>(1+2\lambda)\log T>\dlp_T && \text{(Step~2)}.
+&>(1+2\eta)\log T>\dlp_T && \text{(Step~2)}.
 \end{align*}
-On $G'\cap B_r$ with $r\ge1$, if $s\ge(\Dc_a(c_r)+\gamma)\log T$, then $\Np_a(T)\ge c_r\log T$ and Step~4 give
+On $\mathcal T'\cap B_r$ with $r\ge1$, if $s\ge(\Dc_a(c_r)+\gamma)\log T$, then
 \begin{align*}
-\Phi^M_s&\ge\log T\cdot\Big(\Psi_{\Dc_a(c_r)+\gamma}\big(\hnuM{M}{a,s},\hnupM{M}{a},c_r,\mus-\si_s\big)-c_r\log\Big(1+\frac{\si_s}{L_a}\Big)\Big)\\
-&>(1+2\lambda-\lambda)\log T\ge\dlp_T && \text{(Steps~2 and~3)}.
+\frac{\Phi^M_s}{\log T}&\ge\Psi_{\Dc_a(c_r)+\gamma}\big(\hnuM{M}{a,s},\hnupM{M}{a},c_r,\mus-\si_s\big)-c_r\log\Big(1+\frac{\si_s}{L_a}\Big) && \text{(Step~4, on $B_r$)}\\
+&>1+2\eta-\eta\ge\frac{\dlp_T}{\log T} && \text{(Steps~2 and~3)}.
 \end{align*}
 
-\emph{Part (b), Step 6 (sum).} Hence, on $B_r\cap G'$, the sum $\mathcal V_T$ is at most $(\Dc_a(c_r)+\gamma)\log T$ plus the number of $s$ with $\Wone(\hat P_s,\nu_a)\ge\varrho/2$. On the complement of $G'$ the same holds with $\Dc_a(0)$ in place of $\Dc_a(c_r)$. So
+\emph{Part (b), Step 6 (sum).} By Step~5, on $B_r\cap\mathcal T'$,
+\begin{equation*}
+\Sigma_T\le(\Dc_a(c_r)+\gamma)\log T+\sum_{s\ge1}\ind\big(\Wone(\hat P_s,\nu_a)\ge\varrho/2\big).
+\end{equation*}
+On the complement of $\mathcal T'$ the same holds with $\Dc_a(0)$ in place of $\Dc_a(c_r)$. So
 \begin{align*}
-\E[\mathcal V_T\ind_G]&\le\sum_{r=0}^R\E\big[\ind_{B_r\cap G}(\Dc_a(c_r)+\gamma)\big]\log T+\PP\big((G')^c\big)(\Dc_a(0)+\gamma)\log T\\
-&\qquad+\sum_{s\ge1}\PP\big(\Wone(\hat P_s,\nu_a)\ge\varrho/2\big) && \text{(Step~5)}\\
-&\le\E\Big[\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)\ind_G\Big]\log T+(2\gamma+\theta_T)\log T && \text{(\eqref{eq:bin}, Lemma~\ref{cite:INC-P013-lem:w1-emp}(b))},
+\E[\Sigma_T\ind_{\mathcal E}]&\le\sum_{r=0}^R\E\big[\ind_{B_r\cap\mathcal E}(\Dc_a(c_r)+\gamma)\big]\log T+\PP\big((\mathcal T')^c\big)(\Dc_a(0)+\gamma)\log T\\
+&\qquad+\sum_{s\ge1}\PP\big(\Wone(\hat P_s,\nu_a)\ge\varrho/2\big) && \text{(two cases above)}\\
+&\le\E\Big[\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)\ind_{\mathcal E}\Big]\log T+(2\gamma+\theta_T)\log T && \text{(\eqref{eq:bin}, Lemma~\ref{cite:INC-P013-lem:w1-emp}(b))},
 \end{align*}
-where $\theta_T:=\PP((G')^c)(\Dc_a(0)+\gamma)+128\,\varrho^{-3}/\log T\to0$ depends neither on the strategy nor on $G$. For the finitely many remaining $T\ge3$, take $\theta_T:=T$, which is enough since $\mathcal V_T\le T$.
+where
+\begin{equation*}
+\theta_T:=\PP\big((\mathcal T')^c\big)(\Dc_a(0)+\gamma)+\frac{128}{\varrho^3\log T}\to0
+\end{equation*}
+depends neither on the strategy nor on $\mathcal E$. For the finitely many remaining $T\ge3$, take $\theta_T:=T$, which is enough since $\Sigma_T\le T$.
 \end{proof}
 
 % ================================================================
@@ -1702,6 +1921,9 @@ depend on the instance.
 \begin{proof}[Proof of Proposition~\ref{prop:price}]
 \proves{prop:price}
 \uses{def:laws, def:distances, def:model, def:size-rule, def:class, def:constant, def:tight, lem:change, lem:source-lr, lem:cap-event, lem:opt, lem:cap-opt}
+\emph{Idea of (i).} We tilt the source law of arm $a$ by an amount $\theta\to0$, so that its ceiling exceeds $\mus$ by $\eta$. The source likelihood ratio is then a power of $T$. A learner that pulls $a$ rarely under $(\nu,\nu')$ also does so under the
+alternative, with a probability at least a power of $1/T$.
+
 \emph{Item (i), setting.} Let $n:=\Np_a(T)$, $\mu'_a:=\mean(\nu'_a)=\mus-L_a$ and $\Delta:=\mus-\mk_a$. Choose $\rho>0$ with $(1+\rho)^2c^2/2\le c^2/2+\varepsilon/4$, and let
 \begin{equation*}
 \eta:=c\,\sqrt{\frac{\mathrm{Var}(\nu'_a)\log T}n},\qquad \theta:=\frac{(1+\rho)\,\eta}{\mathrm{Var}(\nu'_a)}.
@@ -1710,7 +1932,7 @@ Both tend to $0$ as $T\to\infty$. We take $T$ large enough that $\theta\le\frac1
 
 \emph{Step 1 (the alternative).} Let $\tilde\nu_k:=\nu_k$ and $\tilde\nu'_k:=\nu'_k$ for $k\ne a$, and
 \begin{equation*}
-\frac{d\tilde\nu'_a}{d\nu'_a}(y):=1+\theta(y-\mu'_a),\qquad \tilde\nu_a:=(1-p)\nu_a+p\,\delta_1,\quad p:=\frac{\Delta+\eta}{1-\mk_a}.
+\frac{d\tilde\nu'_a}{d\nu'_a}(y):=1+\theta(y-\mu'_a),\qquad \tilde\nu_a:=(1-s)\nu_a+s\,\delta_1,\quad s:=\frac{\Delta+\eta}{1-\mk_a}.
 \end{equation*}
 The density is at least $\frac12$ and has integral $1$. The means are $\mean(\tilde\nu'_a)=\mu'_a+\theta\,\mathrm{Var}(\nu'_a)=\mu'_a+(1+\rho)\eta$ and $\mean(\tilde\nu_a)=\mus+\eta$. So
 \begin{equation*}
@@ -1727,7 +1949,7 @@ $|\log(1+z)|\le2|z|$. Hence
 \end{align*}
 The variance of $\lambda$ is at most $4n\theta^2\mathrm{Var}(\nu'_a)=O(\log T)$. By Chebyshev's inequality, $\PP\big(\lambda\le(\frac{c^2}2+\frac\varepsilon2)\log T\big)\to1$.
 
-\emph{Step 3 (the online term).} As $p\to\Delta/(1-\mk_a)<1$, there is $B>0$ with $\log\frac{d\nu_a}{d\tilde\nu_a}\le\log\frac1{1-p}\le B$ for every $T$ large. Let $E:=\{\Nc_a(T)\le\varepsilon\log T/(4B)\}$. On $E$, the sum $S_{\Nc_a(T)}$ of Lemma~\ref{lem:change} is at most $\frac\varepsilon4\log T$.
+\emph{Step 3 (the online term).} As $s\to\Delta/(1-\mk_a)<1$, there is $B>0$ with $\log\frac{d\nu_a}{d\tilde\nu_a}\le\log\frac1{1-s}\le B$ for every $T$ large. Let $E:=\{\Nc_a(T)\le\varepsilon\log T/(4B)\}$. On $E$, the sum $S_{\Nc_a(T)}$ of Lemma~\ref{lem:change} is at most $\frac\varepsilon4\log T$.
 By Markov's inequality and $\E[\Nc_a(T)]=o(\log T)$, $\PP(E)\to1$.
 
 \emph{Step 4 (conclusion).} Let $v:=(\frac{c^2}2+\frac{3\varepsilon}4)\log T$. For $T$ large,
@@ -1744,9 +1966,9 @@ r_t\le\frac{\ta_t}2,\qquad 2\ta_t<\Delta_k,\qquad \si_t+\frac1{M_t}\le\frac{\Del
 for the suboptimal arms $k$, with $\Delta_k:=\mus-\mk_k$. The first and the last conditions hold from a round that depends on the schedule only. The other two hold for every $t\ge u$, by the assumption on the gaps. Choose $u_0\ge\max(K,3)$ accordingly, with also
 $\g(u_0)\ge8$ and $u_0\ge2^{j_0}$, where $j_0$ is the threshold of Lemma~\ref{lem:opt}. It depends on the schedule only.
 
-\emph{Item (ii), Step 2 (count).} Let $u_0\le u\le T$ and let $k$ be suboptimal. At a round $t\ge u$ with $A_{t+1}=k$, either $\mathcal G_t$ fails, or $\mathcal F_t$ holds, or $\Nc_k(t)\le8\log T/\Delta_k^2$. The last case occurs at most $1+8\log T/\Delta_k^2$ times. So
+\emph{Item (ii), Step 2 (count).} Let $u_0\le u\le T$ and let $k$ be suboptimal. At a round $t\ge u$ with $A_{t+1}=k$, either $\mathcal G_t$ fails, or $\mathcal L_t$ holds, or $\Nc_k(t)\le8\log T/\Delta_k^2$. The last case occurs at most $1+8\log T/\Delta_k^2$ times. So
 \begin{align*}
-\E[\Nc_k(T)]&\le u+1+\frac{8\log T}{\Delta_k^2}+\sum_{t\ge u_0}\big(\PP(\mathcal G_t^c)+\PP(\mathcal F_t)\big) && \text{(Step~1)}\\
+\E[\Nc_k(T)]&\le u+1+\frac{8\log T}{\Delta_k^2}+\sum_{t\ge u_0}\big(\PP(\mathcal G_t^c)+\PP(\mathcal L_t)\big) && \text{(Step~1)}\\
 &\le u+C+\frac{8\log T}{\Delta_k^2} && \text{(Lemmas~\ref{lem:cap-event} and~\ref{lem:opt})},
 \end{align*}
 where $C:=1+\sum_{t\ge3}3Kt^{-3}+\sum_{j\ge j_0}K(j\log2)^{-2}$ depends only on $K$ and the schedule.
@@ -1759,7 +1981,9 @@ The strategy writes the source mean of each arm, up to a precision that vanishes
 
 \begin{proof}[Proof of Proposition~\ref{prop:peek}]
 \proves{prop:peek}
-\uses{def:laws, def:distances, def:model, def:class, def:constant, cite:INC-P013-lem:D-cont}
+\uses{def:laws, def:distances, def:model, def:size-rule, def:class, def:constant, def:tight, lem:cap-event, cite:INC-P013-lem:D-cont}
+\emph{Idea.} The learner decodes the source means, hence the ceilings up to a vanishing error, and caps its indices with them. An arm whose ceiling is below $\mus$ then has an index below $\mus$.
+
 \emph{Setting (the strategy).} Let $n_T:=\lceil\log\log(T\vee16)\rceil\ge2$, and let $\bar m_k$ be the mean of $X'_{k,1},\dots,X'_{k,T}$. The sizes are
 \begin{equation*}
 \Np_k(T):=n_T^2+\lfloor n_T\,\bar m_k\rfloor .
@@ -1768,24 +1992,34 @@ They are measurable functions of the source stacks, at most $n_T^2+n_T$, so $\Np
 
 \emph{Setting (the learner).} Since $n_T^2\le\Np_k(T)\le n_T^2+n_T<(n_T+1)^2$, the learner computes $n_T=\lfloor\sqrt{\Np_k(T)}\rfloor$ and $h_k:=\Np_k(T)-n_T^2$ from the sizes. It pulls each arm once, then an arm that maximises
 \begin{equation*}
-\min\Big\{\hat\mu_k(t)+w_k(t),\ \frac{h_k+2}{n_T}+L_k\Big\},\qquad w_k(t):=\sqrt{\frac{3\log(t\vee3)}{\Nc_k(t)}} .
+\min\Big\{\hat\mu_k(t)+w_k(t),\ \frac{h_k+2}{n_T}+L_k\Big\},
 \end{equation*}
+with $\hat\mu_k(t)$ and $w_k(t)=\sqrt{2\log(t\vee3)/\Nc_k(t)}$ as in Definition~\ref{def:tight}.
 
-\emph{Step 1 (good events).} Let $G$ be the event that $|\bar m_k-\mean(\nu'_k)|<1/n_T$ for every $k$. By Hoeffding's inequality, $\PP(G^c)\le2Ke^{-2T/n_T^2}$. On $G$, since $h_k\le n_T\bar m_k<h_k+1$,
+\emph{Step 1 (good events).} Decoding is correct on the event
 \begin{equation*}
-\mean(\nu'_k)<\bar m_k+\frac1{n_T}<\frac{h_k+2}{n_T}\le\bar m_k+\frac2{n_T}<\mean(\nu'_k)+\frac3{n_T}.
+\mathcal D_T:=\big\{|\bar m_k-\mean(\nu'_k)|<1/n_T\ \text{ for every }k\big\},\qquad \PP(\mathcal D_T^c)\le2Ke^{-2T/n_T^2}\quad\text{(Hoeffding)}.
 \end{equation*}
-For $t\ge3$, let $\mathcal G_t$ be the event that $|\bar X_{k,s}-\mk_k|<\sqrt{3\log t/s}$ for every arm $k$ and $s\le t$, where $\bar X_{k,s}$ is the mean of $X_{k,1},\dots,X_{k,s}$. By Hoeffding's inequality, $\PP(\mathcal G_t^c)\le2Kt^{-5}$.
+On $\mathcal D_T$, since $h_k\le n_T\bar m_k<h_k+1$,
+\begin{align*}
+\mean(\nu'_k)&<\bar m_k+\frac1{n_T}<\frac{h_k+2}{n_T} && \text{($n_T\bar m_k<h_k+1$)}\\
+&\le\bar m_k+\frac2{n_T}<\mean(\nu'_k)+\frac3{n_T} && \text{($h_k\le n_T\bar m_k$)}.
+\end{align*}
+The target samples are typical on the event $\mathcal T_t$ of Appendix~\ref{sec:proof-tight}, and $\PP(\mathcal T_t^c)\le2Kt^{-3}$ for $t\ge3$ (Lemma~\ref{lem:cap-event}).
 
-\emph{Step 2 (consistency).} Let $(\nu,\nu')\in\Thet$ and $i$ an optimal arm. As $d$ is at least the mean gap, $\mus-\mean(\nu'_i)\le L_i$. So on $G\cap\mathcal G_t$ the index of $i$ exceeds $\mus$. If $A_{t+1}=k$ is suboptimal, then
+\emph{Step 2 (consistency).} Let $(\nu,\nu')\in\Thet$ and $i$ an optimal arm. As $d$ is at least the mean gap, $\mus-\mean(\nu'_i)\le L_i$. So on $\mathcal D_T\cap\mathcal T_t$ the index of $i$ exceeds $\mus$. If $A_{t+1}=k$ is suboptimal, then
 \begin{equation*}
-\mus<\hat\mu_k(t)+w_k(t)<\mk_k+2w_k(t),\qquad\text{so}\qquad \Nc_k(t)\le\frac{12\log T}{(\mus-\mk_k)^2}.
+\mus<\hat\mu_k(t)+w_k(t)<\mk_k+2w_k(t),\qquad\text{so}\qquad \Nc_k(t)\le\frac{8\log T}{(\mus-\mk_k)^2}.
 \end{equation*}
-Hence $\E[\Nc_k(T)]\le12\log T/(\mus-\mk_k)^2+K+4+\sum_{t\ge3}\PP(\mathcal G_t^c)+T\,\PP(G^c)=O(\log T)$, and the learner belongs to $\Cons(\Thet,\Np)$.
-
-\emph{Step 3 (bounded pulls).} Let $a$ be suboptimal with $\mean(\nu'_a)+L_a<\mus$. For $T$ large, $\mean(\nu'_a)+3/n_T+L_a<\mus$, so on $G$ the index of $a$ is below $\mus$ at every round. On $G\cap\mathcal G_t$ the index of $i$ exceeds $\mus$, so $A_{t+1}\ne a$. Hence
+Hence
 \begin{equation*}
-\E[\Nc_a(T)]\le K+4+\sum_{t\ge3}2Kt^{-5}+2KT\,e^{-2T/n_T^2},
+\E[\Nc_k(T)]\le\frac{8\log T}{(\mus-\mk_k)^2}+K+4+\sum_{t\ge3}\PP(\mathcal T_t^c)+T\,\PP(\mathcal D_T^c)=O(\log T),
+\end{equation*}
+and the learner belongs to $\Cons(\Thet,\Np)$.
+
+\emph{Step 3 (bounded pulls).} Let $a$ be suboptimal with $\mean(\nu'_a)+L_a<\mus$. For $T$ large, $\mean(\nu'_a)+3/n_T+L_a<\mus$, so on $\mathcal D_T$ the index of $a$ is below $\mus$ at every round. On $\mathcal D_T\cap\mathcal T_t$ the index of $i$ exceeds $\mus$, so $A_{t+1}\ne a$. Hence
+\begin{equation*}
+\E[\Nc_a(T)]\le K+4+\sum_{t\ge3}2Kt^{-3}+2KT\,e^{-2T/n_T^2},
 \end{equation*}
 which is bounded. For the finitely many other $T$, $\Nc_a(T)\le T$.
 
@@ -1805,18 +2039,31 @@ For each technique, we give the earliest source we found.
 \small
 \begin{tabular}{@{}p{0.5\textwidth}p{0.42\textwidth}@{}}
 \toprule
-Technique (where) & Earliest source found \\
+Technique for the lower bounds (where) & Earliest source found \\
 \midrule
 \raggedright Lower bound in probability through the likelihood ratio on an event (Lemma~\ref{lem:change}, Proposition~\ref{prop:general}) & \citet{LR85}, without prior data \\
-\raggedright The size rule contributes no likelihood ratio (Lemma~\ref{lem:source-lr}) & \raggedright\arraybackslash for the divergence, \citet[Lemma~22]{PMRM26} for bandit games and \citet[Corollary~4.2]{INC-P003} for size rules; for offline counts, \citet[Appendix~B.1]{AJSS23} \\
+\raggedright The size rule contributes no likelihood ratio (Lemma~\ref{lem:source-lr}) & \raggedright\arraybackslash \citet{W45}, for the likelihood ratio at a stopping time, as recalled by \citet[Section~2.1]{Lai09}. For bandits and divergences: \citet[Appendix~B.1]{AJSS23}, offline counts;
+  \citet[Lemma~22]{PMRM26}, bandit games; \citet[Corollary~4.2]{INC-P003}, size rules \\
 \raggedright Alternatives that move the target and the source law of one arm & \raggedright\arraybackslash \citet[Theorem~3]{PMM25}; strict version \citet[Lemma~J.1]{INC-P013}; mean drift \citet[Appendix~E]{PMRM26}, \citet[Lemma~C.2]{INC-P008} \\
 \raggedright Finite partition of the source ratio (Theorem~\ref{thm:main}, Lemma~\ref{lem:sub}) & \raggedright\arraybackslash for an upper bound, \citet[Lemma~C.9]{INC-P013} \\
-\raggedright Union over the possible sizes for a learner consistent for deterministic sizes (Proposition~\ref{prop:exchange}, case (B)) & source not known \\
-\raggedright Exact count of types on a grid and exploration bonus (Lemma~\ref{lem:opt}) & \citet[Lemmas~C.2, C.3, C.5]{INC-P013} \\
-\raggedright Enlarging the drift bound by a vanishing amount (Lemmas~\ref{lem:opt} and~\ref{lem:sub}) & source not known \\
+\raggedright Union over the possible sizes for a learner consistent for deterministic sizes (Proposition~\ref{prop:exchange}, case (B)) & \raggedright\arraybackslash \citet[Proposition~4.3]{INC-P010}, for size rules bounded by a deterministic $T^{o(1)}$. Added here: sizes that are not size rules, bounds in probability \\
+\raggedright A size that encodes unseen source values (Proposition~\ref{prop:peek}) & \raggedright\arraybackslash \citet[Theorem~4.1(b), Lemma~5.4, Example~7.2]{INC-P003} \\
+\raggedright Best allocation of a budget of free samples, by Jensen's inequality (Corollary~\ref{cor:budget}) & \raggedright\arraybackslash without drift, \citet[Lemma~21]{HZT26} \\
 \raggedright Diagonal choice of a rate (Proposition~\ref{prop:scale}) & classical; source not known in this context \\
-\raggedright An alternative at a distance of order $\sqrt{\log T/n}$, for $n$ source samples (Proposition~\ref{prop:price}) & \raggedright\arraybackslash for an unknown drift bound, \citet[Theorem~1]{CL24} \\
-\raggedright Dropping an arm by comparison with the lower confidence bound of a leader (Lemma~\ref{lem:cap-opt}) & \raggedright\arraybackslash confidence bounds: \citet[Theorem~1]{ACF02}; the comparison with a source ceiling: source not known \\
+\raggedright A gain at one instance is paid at another (Proposition~\ref{prop:price}(i)) & \raggedright\arraybackslash for biased offline data and an unknown drift bound, \citet[Theorem~1]{CL24}. The shift of the source law by $\sqrt{\log T/n}$, for $n$ source samples: source not known \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}p{0.5\textwidth}p{0.42\textwidth}@{}}
+\toprule
+Technique for the learner (where) & Earliest source found \\
+\midrule
+\raggedright Exact count of types on a grid (Lemma~\ref{lem:opt}) & \raggedright\arraybackslash classical; \citet[(IV.1)]{Agr20}; summed over the sample sizes, \citet[Lemmas~C.2, C.3]{INC-P013} \\
+\raggedright Exponential moment of the source term, uniform over random sizes (Lemma~\ref{cite:INC-P013-lem:types-source}) & \raggedright\arraybackslash sum over all the sizes: \citet[Lemma~17]{PMRM26}, after \citet[Lemma~10]{PMM25} \\
+\raggedright Exploration bonus that absorbs the count of types (Lemma~\ref{lem:opt}) & \citet[Lemma~C.5]{INC-P013} \\
+\raggedright Enlarging the drift bound by a vanishing amount (Lemmas~\ref{lem:opt} and~\ref{lem:sub}) & source not known \\
+\raggedright Dropping an arm whose upper bound is below a lower bound on another arm (Lemma~\ref{lem:cap-opt}) & \raggedright\arraybackslash for known bounds, \citet[Algorithm~1]{ZB17}, then \citet[Algorithm~2]{SBSS20}. Added here: a ceiling estimated from a sample, a margin $\ta_t\to0$, the case of equality \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1839,7 +2086,7 @@ $\Np_j(T)$, $\Dat_T$ & source sizes, source data & Definition~\ref{def:model} \\
 $\Nc_k(T)$, $\Reg_T$ & number of pulls, regret & Definition~\ref{def:model} \\
 $\Cons(\Ist,\Np)$, $\Cdet(\Ist)$, $\Thet$, $\Theto$ & consistent learners, classes of instances & Definition~\ref{def:class} \\
 $\Jf_a$, $\Dc_a$, $\Kinfty_a$, $\bc_a$, $\bet$ & information, constant, constant of the source law, ceilings & Definition~\ref{def:constant} \\
-$\Dr_L$, $\Dr^{<}_L$, $\Dr^{+}_L$, $\Dr^{+,<}_L$ & drift conditions on the means & Definition~\ref{def:drift} \\
+$\Dr$, $\Dr^{<}$, $\Dr^{+}$, $\Dr^{+,<}$ & drift conditions on the means, $m$ sources & Definition~\ref{def:drift} \\
 $\Ka_a$, $\Ka^{(i)}_a$ & target and source divergences, mean drift & Theorem~\ref{thm:several} \\
 $\PM{M}$, $\rM{M}$, $\hnuM{M}{k,s}$, $\hnupM{M}{k}$ & grid laws, rounding, rounded empirical laws & Definition~\ref{def:rounded} \\
 $\dl_t$, $\dlp_t$, $\psi$, $M_t$ & exploration rates, bonus function, grid size & Definition~\ref{def:rounded} \\

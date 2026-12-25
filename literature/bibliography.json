@@ -8048,6 +8048,33 @@
     "identifiers": {},
     "version": ""
   },
+  "Lai09": {
+    "uri": "https://eudml.org/doc/130497",
+    "citation": {
+      "id": "Lai09",
+      "type": "article-journal",
+      "title": "Martingales in sequential analysis and time series, 1945–1985",
+      "author": [
+        {
+          "family": "Lai",
+          "given": "Tze Leung"
+        }
+      ],
+      "container-title": "Journal Électronique d'Histoire des Probabilités et de la Statistique",
+      "volume": "5",
+      "issue": "1",
+      "issued": {
+        "date-parts": [
+          [
+            2009
+          ]
+        ]
+      },
+      "note": "Article 11, 31 pp."
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "Lai87": {
     "uri": "https://doi.org/10.1214/aos/1176350495",
     "citation": {
@@ -10177,6 +10204,45 @@
     },
     "version": ""
   },
+  "SBSS20": {
+    "uri": "https://arxiv.org/abs/2002.08405",
+    "citation": {
+      "id": "SBSS20",
+      "type": "article",
+      "title": "Bandits with Mean Bounds",
+      "author": [
+        {
+          "family": "Sharma",
+          "given": "Nihal"
+        },
+        {
+          "family": "Basu",
+          "given": "Soumya"
+        },
+        {
+          "family": "Shanmugam",
+          "given": "Karthikeyan"
+        },
+        {
+          "family": "Shakkottai",
+          "given": "Sanjay"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "note": "v5 of 28 October 2024; arXiv comment: accepted to Transactions on Machine Learning Research"
+    },
+    "identifiers": {
+      "arxiv": "2002.08405"
+    },
+    "version": "v5"
+  },
   "SGJC13": {
     "uri": "https://doi.org/10.1214/13-STS415",
     "citation": {
@@ -10953,6 +11019,36 @@
       }
     },
     "identifiers": {},
+    "version": ""
+  },
+  "W45": {
+    "uri": "https://doi.org/10.1214/aoms/1177731118",
+    "citation": {
+      "id": "W45",
+      "type": "article-journal",
+      "title": "Sequential Tests of Statistical Hypotheses",
+      "author": [
+        {
+          "family": "Wald",
+          "given": "Abraham"
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "volume": "16",
+      "issue": "2",
+      "page": "117-186",
+      "DOI": "10.1214/aoms/1177731118",
+      "issued": {
+        "date-parts": [
+          [
+            1945
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177731118"
+    },
     "version": ""
   },
   "W81": {

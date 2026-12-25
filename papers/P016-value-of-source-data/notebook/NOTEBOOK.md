@@ -100,3 +100,48 @@ each of three learners). Remarks:
 ## Web queries
 
 Listed with their dates in DOSSIER.md, section Searches.
+
+# 2026-12-25, revise (round 1 of 4), claude-opus-5-6
+
+Reports answered: referee-scope (SC1.1 to SC1.16) and referee-proofs (PF1.1 to PF1.7), both on `81c494d`. Nothing is disputed; for SC1.10 the fix differs from the one
+suggested. No statement of an old node changed in substance; one node is new (`cor:same-laws`); `lem:cap-event` has a second claim (the target part of the good event alone).
+
+| ID | Answer | Nodes or places changed |
+|---|---|---|
+| SC1.1 | fixed. HZT26 is cited, compared after the corollary, and in Table 1. Its Lemma 11 already covers adaptive collection, so random sizes are not claimed as new for `cor:budget`; the paper also says that this lower bound could be proved through expected sizes only | sec:related, tab:comparison, text after `cor:budget`, sec:attribution, DOSSIER |
+| SC1.2 | fixed. Appendix J of AJSS23 read; the sentence is corrected, two rows added. `thm:main` does not cover this case (L > 0), `prop:exchange` does: new corollary | sec:related, tab:comparison, **new `cor:same-laws`** (proof in sec:proof-exchange), DOSSIER |
+| SC1.3 | fixed. ZB17 and SBSS20 credited and compared | paragraph "Comparison with known ceilings" after `thm:tight`, sec:attribution |
+| SC1.4 | fixed. CL24 credited for the form of the trade-off; the shift of the source law: source not known | sec:attribution |
+| SC1.5 | fixed. Wald (1945), as recalled by Lai (2009, Section 2.1) | sec:attribution |
+| SC1.6 | fixed. Three rows: count of types, exponential moment uniform over the sizes, bonus. The enlarged bound keeps its own row | sec:attribution |
+| SC1.7 | fixed. P010 cited for the technique, with what is added | text after `ass:pair`, sec:attribution, `depends_on` |
+| SC1.8 | fixed | sec:related, sec:intro ("The gap") |
+| SC1.9 | fixed. The bounds named by the referee are displayed with their reasons; also Steps 2, 4, 5 of `thm:main`, the settings of `lem:opt` and `lem:sub`, Step 1 of `prop:peek`, `lem:lln` | proofs of `thm:main`, `thm:several`, `thm:tight`, `lem:opt`, `lem:sub`, `lem:lln`, `prop:peek`; `def:rounded`; two paragraphs after `prop:price` |
+| SC1.10 | fixed, with another class (see below). `oq:general` now fixes its class too | `oq:second`, `oq:general` |
+| SC1.11 | fixed | text after `prop:peek`, sec:attribution |
+| SC1.12 | fixed: one line says why the lemma is proved again (closed class) | sec:proof-main |
+| SC1.13 | fixed | sec:intro |
+| SC1.14 | fixed. G_T(δ) and G'_T: one definition each. Calligraphic T_t, G_t, L_t, D_T for the events of the learners; E (calligraphic) for the arbitrary event of `lem:sub`; Γ for the function of `cite:INC-P013-lem:types-dev`; no letter for the walk of `lem:lln`; V for all the uniform variables | appendices A, B, G, H, I, `def:rounded` |
+| SC1.15 | fixed: "Idea." for `thm:main`, `thm:several`, `thm:tight`, `lem:cap-opt`, `lem:sub`(b), `prop:price`(i), `prop:peek` | the same proofs |
+| SC1.16 | fixed. The drift classes are Θ_m with decorations (Θ_1 = Θ for the mean gap). In the proof of `thm:main` the symbols ζ, u, F_T are gone. The symbols built on K are kept: they are those of the cited papers | `def:drift`, `thm:several`, sec:notation, sec:proof-main |
+| PF1.1 | fixed: restricted to the arms that satisfy the tightness hypothesis | text after `thm:several` |
+| PF1.2 | fixed: all the labels listed | `\uses` of `cor:exact`, `prop:scale`, `prop:peek`, `prop:exchange`, `lem:source-lr`, `lem:opt`, `lem:sub` |
+| PF1.3 | fixed | `prop:scale` |
+| PF1.4 | fixed | `def:model` and the text after it |
+| PF1.5 | fixed | sec:overview |
+| PF1.6 | fixed, with the instance of `ex:informative` | text after `prop:peek` |
+| PF1.7 | fixed | text after `cor:exact` |
+
+Also, from the reports without an ID: the infimum over the learners consistent for all deterministic sizes is stated after `cor:exact` (P010 `oq:constants`); the narrowing of C7 for sizes that are not size
+rules is declared in the DOSSIER and after `thm:main`; "sample path by sample path" is explained in the introduction; three reasons moved onto the lines of the displays (W11).
+
+Not done: the citation of Cowan and Katehakis (arXiv 1505.02865), suggested and not required, since their rate is about one path and not about a source. The main text is now 17 pages (15 before): the added displays and
+comparisons take the difference. The simulations were not run again: neither the learner nor the figures changed.
+
+## Remarks and dead ends of this round
+
+- oq:second. The class suggested in the report (regret O(log T) on every instance) still makes the question trivial: ignore the alternatives whose gap is below eta_T -> 0; on each fixed instance nothing changes
+  to first order, and the shortfall is of order eta_T log T, any o(log T). What blocks this is a bound uniform in the gap, C log T/gap^2 with one C for all instances, which UCB1 satisfies.
+- cor:same-laws. First idea: obtain it from thm:main with L -> 0. This fails, because the class changes with L and consistency is not uniform over the classes. Prop. 4.3 with the class {(nu, nu)} is direct, and one source
+  sample then counts exactly as one pull.
+- cor:same-laws has no matching upper bound here: the constant of AJSS23, Theorem J.2, is 8/gap^2 against 2/gap^2 for unit-variance Gaussian laws.

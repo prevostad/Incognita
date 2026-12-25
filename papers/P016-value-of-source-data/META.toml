@@ -11,5 +11,6 @@ depends_on = ["P013v1:lem:D-cont", "P013v1:lem:D-limit", "P013v1:lem:lsc-unit",
               "P013v1:lem:types-source", "P013v1:lem:types-dev",
               "P008v1:lem:window", "P008v1:lem:constants",
               "P013v1:prop:gain", "P003v1:lem:prior-game", "P003v1:cor:fundamental",
-              "P006v1:prop:kinf"]
+              "P006v1:prop:kinf", "P010v1:prop:subpoly", "P003v1:lem:lookahead",
+              "P008v1:prop:fixed"]
 keywords = ["transfer", "random source sizes", "sample-path lower bound", "boundary case"]

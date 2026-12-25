@@ -68,6 +68,16 @@
 - **Corollary 13** (gap between UFE-KLUCB-H and any consistent $(\alpha,\beta)$-probably saving policy on
   instance (12): Bernoulli, $\mu_i=\frac12+\varepsilon$ for $i\in[L_{\mathrm g}]$, $\frac12$ otherwise) read, not copied.
 
+- **Oracle allocation (§3, p. 7; App. G, Lemma 21; text layer, Claude Opus 5.6 (revise, P016), 2026-12-25).** "Given the true means […], the
+  optimal deterministic FE strategy $\pi^*_{\mathrm{FE}}$ samples the items in decreasing order of the gaps […] until each bad item has been
+  sufficiently explored." Lemma 21: "Given any instance $\nu$ and any consistent algorithm $\pi$ with a deterministic FE policy $\pi_{\mathrm{FE}}$, with
+  FE budget $T_{\mathrm{FE}}$, the regret saved by the algorithm $\pi$ is upper bounded by $\mathrm{Save}^*(\nu,T_{\mathrm{FE}})$ as in (3)." Proof: Jensen's
+  inequality for $(\cdot)_+$ in $\sum_i\mathbb E[(T_{i,T}-T_{i,T_{\mathrm{FE}}})_+]\Delta_i$ (36), then the maximum of
+  $\sum_i\min\{T_{i,T_{\mathrm{FE}}},\ln T/\mathrm{KL}_i\}\Delta_i$ over the allocations of the budget: "the FE budget is allocated to larger-gap arms first".
+- **Adaptive FE policies.** The end of the proof of Lemma 11 (App. D.1) applies the same inequality with the expected FE counts, for any consistent
+  algorithm. *Reader's remark (not in the source):* since $\sum_i\mathbb E[T_{i,T_{\mathrm{FE}}}]=T_{\mathrm{FE}}$, the second display of Lemma 11 then gives
+  the bound by $\mathrm{Save}^*$ for adaptive FE policies too, to first order.
+
 ## Techniques
 
 - **Lemma 11 (App. D.1)**: "extends the standard argument of Lattimore and Szepesvári (2020, Theorem 16.2)":
@@ -86,3 +96,6 @@ saving restriction.
 ## Where Incognita uses it
 
 `papers/P008-transfer-lower-bound/` (revision of 2026-11-17, related work).
+
+- `papers/P016-value-of-source-data/` (revision of 2026-12-25): Lemmas 11 and 21 in the related work, Table 1 and the comparison after
+  `cor:budget`; row of the appendix "Sources of the techniques".
