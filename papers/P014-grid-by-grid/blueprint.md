@@ -117,6 +117,21 @@ of them, and its factor over $\mathcal G_1$ is finite (`Incognita.P014.hyFamily_
 | lem:typical | Incognita.P014.likelihood_ratio_typical | `Incognita/P014/Typical.lean`; the paper's proof |
 | thm:short | Incognita.P014.skip_short_batches | `Incognita/P014/ShortBatches.lean`; Steps 3 and 4 of the paper, with the event $\{t_{q+1}\le2N_a(t_{q+1})\}$ in the place of $E^c$. The length of batch $q+1$ does not enter, so the cases $r=1$ and $r>1$ are treated together and Steps 1 and 2 are not needed |
 | thm:dichotomy (i) | Incognita.P014.dichotomy_lower | `Incognita/P014/ShortBatches.lean`; `skip_short_batches` with $q_\ell=\ell+1$ |
+| thm:main (i), (iii) lower bound | Incognita.P014.main_lower, Incognita.P014.main_regret_lower | `Incognita/P014/LowerBounds.lean`; `dichotomy_lower` at all the ranks; the bounded ratios are not used |
+| cor:liminf, lower bounds | Incognita.P014.liminf_lower | `Incognita/P014/LowerBounds.lean`; P000's `one_batch_ahead` and `lower_liminf` |
+| cor:infinite (i) | Incognita.P014.infinite_ratio_lower | `Incognita/P014/LowerBounds.lean`; the paper's proof; only $x_\ell\to\infty$ is used |
+| cor:infinite, example | Incognita.P014.infinite_ratio_example | `Incognita/P014/FactorialGrid.lean`; for any grid with this recursion and $t_1\ge3$, hence also `factorialGrid` of the witnesses |
+| cor:critical | Incognita.P014.critical_batch_lengths | `Incognita/P014/CriticalGrid.lean`; the paper's grid with $t_1\ge C+2$, for which every ratio is at most 2 |
+| thm:adapt (i), (ii) | Incognita.P014.adapt_lower | `Incognita/P014/PriceLower.lean`; `ofReal_pow_le_priceFactor_one` with $r=1$ |
+| thm:price (i) | Incognita.P014.price_lower | `Incognita/P014/PriceLower.lean`; for $k\le1$, `ofReal_pow_le_priceFactor_one` with $r=0$; for $k=2$, `adapt_lower`; for $k\ge3$, `main_lower` |
+| cor:three (i), (ii) | Incognita.P014.three_ends_necessary | `Incognita/P014/PriceLower.lean`; the paper's proof, from `adapt_lower` |
+
+The two constructions of a grid against the learner (`thm:price`(i) and `thm:adapt`(i)-(ii)) are one in Lean.
+In `Incognita/P014/StageGrid.lean` a grid is given by a set $S$ of ranks: the ends double, except after the
+ranks of $S$, where $\log t_{\ell+1}\approx X\log t_\ell$; a stage is a finite set, and the limit grid is that of
+the union (`exists_gridClass_frequently`). `ofReal_pow_le_priceFactor_one` then says: for $r\le1$ and
+$k\le r+1$, a learner of $\mathcal M_k$ that is consistent on $\mathcal G_X$ and has a finite factor there has
+$\varrho_{\nu,a}(\Pi,1)\ge X^{2-r}$; for $r=1$ and $k\le1$, a finite factor is not needed.
 
 ## Modelling decisions
 

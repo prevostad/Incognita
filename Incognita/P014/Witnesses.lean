@@ -10,6 +10,7 @@ public import Incognita.BatchedBandits.Plan
 public import Incognita.BatchedBandits.TiltedMeasure
 public import Incognita.P000.BoundaryTilts
 public import Incognita.P011.Witnesses
+public import Incognita.P014.FactorialGrid
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P014
 
@@ -210,102 +211,27 @@ lemma factorialGrid_t_succ {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
   rw [factorialGrid_t hℓ, factorialGrid_t (by omega), ← pow_mul, Nat.factorial_succ, mul_comm]
 
 lemma log_factorialGrid_succ {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
-    Real.log (factorialGrid.t (ℓ + 1)) = (ℓ + 1) * Real.log (factorialGrid.t ℓ) := by
-  rw [factorialGrid_t_succ hℓ, Nat.cast_pow, Real.log_pow]
-  push_cast
-  ring
+    Real.log (factorialGrid.t (ℓ + 1)) = (ℓ + 1) * Real.log (factorialGrid.t ℓ) :=
+  log_t_succ_of_pow (fun _ ↦ factorialGrid_t_succ) hℓ
 
 /-- `log t_ℓ ≥ ℓ` on `factorialGrid`. -/
-lemma le_log_factorialGrid {ℓ : ℕ} (hℓ : 1 ≤ ℓ) : (ℓ : ℝ) ≤ Real.log (factorialGrid.t ℓ) := by
-  have h3 : (1 : ℝ) ≤ Real.log 3 := by
-    rw [Real.le_log_iff_exp_le (by norm_num)]
-    linarith [Real.exp_one_lt_d9]
-  rw [factorialGrid_t hℓ, Nat.cast_pow, Real.log_pow]
-  have h1 : (ℓ : ℝ) ≤ (Nat.factorial ℓ : ℝ) := by exact_mod_cast Nat.self_le_factorial ℓ
-  push_cast
-  nlinarith
+lemma le_log_factorialGrid {ℓ : ℕ} (hℓ : 1 ≤ ℓ) : (ℓ : ℝ) ≤ Real.log (factorialGrid.t ℓ) :=
+  le_log_t_of_pow (factorialGrid_t le_rfl).ge (fun _ ↦ factorialGrid_t_succ) hℓ
 
 /-- `log t_{ℓ+2} ≤ 6 (log t_ℓ) ^ 3` on `factorialGrid`. -/
 lemma log_factorialGrid_add_two_le {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
-    Real.log (factorialGrid.t (ℓ + 2)) ≤ 6 * Real.log (factorialGrid.t ℓ) ^ 3 := by
-  have h1 := le_log_factorialGrid hℓ
-  have h2 : (1 : ℝ) ≤ ℓ := by exact_mod_cast hℓ
-  rw [log_factorialGrid_succ (show 1 ≤ ℓ + 1 by omega), log_factorialGrid_succ hℓ]
-  set L := Real.log (factorialGrid.t ℓ)
-  push_cast
-  have h3 : ((ℓ : ℝ) + 1 + 1) * (ℓ + 1) ≤ 6 * L ^ 2 := by nlinarith
-  calc ((ℓ : ℝ) + 1 + 1) * ((ℓ + 1) * L) = ((ℓ : ℝ) + 1 + 1) * (ℓ + 1) * L := by ring
-    _ ≤ 6 * L ^ 2 * L := mul_le_mul_of_nonneg_right h3 (by linarith)
-    _ = 6 * L ^ 3 := by ring
+    Real.log (factorialGrid.t (ℓ + 2)) ≤ 6 * Real.log (factorialGrid.t ℓ) ^ 3 :=
+  log_t_add_two_le_of_pow (factorialGrid_t le_rfl).ge (fun _ ↦ factorialGrid_t_succ) hℓ
 
-/-- The grid of the paper's example satisfies the hypotheses of Corollary `cor:infinite`. -/
+/-- The grid of the paper's example satisfies the hypotheses of Corollary `cor:infinite`
+(`infinite_ratio_hypotheses_of_pow`). -/
 lemma factorialGrid_spec :
     Tendsto factorialGrid.ratio atTop atTop ∧
       Tendsto (fun ℓ ↦ ((factorialGrid.t ℓ : ℝ) - factorialGrid.t (ℓ - 1)) /
         Real.log (factorialGrid.t (ℓ + 2))) atTop atTop ∧
       Tendsto (fun ℓ ↦ Real.log (Real.log (factorialGrid.t (ℓ + 2))) /
-        Real.log (factorialGrid.t ℓ)) atTop (nhds 0) := by
-  set g := factorialGrid
-  have hL : Tendsto (fun ℓ ↦ Real.log (g.t ℓ)) atTop atTop := g.tendsto_logEnd_atTop
-  refine ⟨?_, ?_, ?_⟩
-  · refine tendsto_natCast_atTop_atTop.congr' ?_
-    filter_upwards [eventually_ge_atTop 2] with ℓ hℓ
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ ℓ by omega)
-    have hpos : 0 < Real.log (g.t m) := g.logEnd_pos (by omega)
-    rw [g.ratio_of_two_le hℓ, Nat.add_sub_cancel, Grid.logEnd, Grid.logEnd,
-      log_factorialGrid_succ (by omega), mul_div_cancel_right₀ _ hpos.ne']
-    push_cast
-    ring
-  · -- `B_ℓ / log t_{ℓ+2} ≥ t_ℓ / (12 (log t_ℓ) ^ 3)`
-    have h := ((Real.tendsto_exp_div_pow_atTop 3).comp hL).const_mul_atTop
-      (show (0 : ℝ) < 1 / 12 by norm_num)
-    refine tendsto_atTop_mono' _ ?_ h
-    filter_upwards [eventually_ge_atTop 2] with ℓ hℓ
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ ℓ by omega)
-    have ht : (0 : ℝ) < g.t (m + 1) := by exact_mod_cast g.t_pos (show 1 ≤ m + 1 by omega)
-    have hpos : 0 < Real.log (g.t (m + 1)) := g.logEnd_pos (by omega)
-    have hpos' : 0 < Real.log (g.t (m + 1 + 2)) := g.logEnd_pos (by omega)
-    have h2 : 2 * (g.t m : ℝ) ≤ g.t (m + 1) := by
-      have h3 : 2 ≤ g.t m := g.two_le_t (by omega)
-      have h4 : 2 * g.t m ≤ g.t (m + 1) := by
-        rw [factorialGrid_t_succ (show 1 ≤ m by omega)]
-        calc 2 * g.t m ≤ g.t m * g.t m := Nat.mul_le_mul_right _ h3
-          _ = g.t m ^ 2 := (sq _).symm
-          _ ≤ g.t m ^ (m + 1) := Nat.pow_le_pow_right (by omega) (by omega)
-      exact_mod_cast h4
-    simp only [Function.comp_apply, Real.exp_log ht, Nat.add_sub_cancel]
-    calc 1 / 12 * ((g.t (m + 1) : ℝ) / Real.log (g.t (m + 1)) ^ 3)
-        = (g.t (m + 1) : ℝ) / 2 / (6 * Real.log (g.t (m + 1)) ^ 3) := by
-          field_simp
-          norm_num
-      _ ≤ (g.t (m + 1) : ℝ) / 2 / Real.log (g.t (m + 1 + 2)) :=
-          div_le_div_of_nonneg_left (by positivity) hpos'
-            (log_factorialGrid_add_two_le (by omega))
-      _ ≤ _ := div_le_div_of_nonneg_right (by linarith) hpos'.le
-  · -- `log log t_{ℓ+2} ≤ log 6 + 3 log log t_ℓ`
-    have h1 : Tendsto (fun x : ℝ ↦ (Real.log 6 + 3 * Real.log x) / x) atTop (nhds 0) := by
-      have h2 := (tendsto_const_nhds (x := Real.log 6)).div_atTop tendsto_id
-      have h3 := (Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero).const_mul 3
-      rw [mul_zero] at h3
-      have h4 := h2.add h3
-      rw [add_zero] at h4
-      refine h4.congr fun x ↦ ?_
-      simp only [id]
-      ring
-    refine squeeze_zero' ?_ ?_ (h1.comp hL)
-    · filter_upwards [eventually_ge_atTop 1] with ℓ hℓ
-      have h2 := le_log_factorialGrid (show 1 ≤ ℓ + 2 by omega)
-      push_cast at h2
-      have h3 : (0 : ℝ) ≤ ℓ := Nat.cast_nonneg _
-      exact div_nonneg (Real.log_nonneg (by linarith)) (g.logEnd_nonneg ℓ)
-    · filter_upwards [eventually_ge_atTop 1] with ℓ hℓ
-      have hpos : 0 < Real.log (g.t ℓ) := g.logEnd_pos hℓ
-      refine div_le_div_of_nonneg_right ?_ hpos.le
-      calc Real.log (Real.log (g.t (ℓ + 2))) ≤ Real.log (6 * Real.log (g.t ℓ) ^ 3) :=
-            Real.log_le_log (g.logEnd_pos (by omega)) (log_factorialGrid_add_two_le hℓ)
-        _ = Real.log 6 + 3 * Real.log (Real.log (g.t ℓ)) := by
-            rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
-            norm_num
+        Real.log (factorialGrid.t ℓ)) atTop (nhds 0) :=
+  infinite_ratio_hypotheses_of_pow (factorialGrid_t le_rfl).ge fun _ ↦ factorialGrid_t_succ
 
 /-- `Incognita.Statements.P014.infinite_ratio_lower`: two arms and `factorialGrid`. The learners are
 quantified in the conclusion of the statement; a consistent learner batched on such a grid is given
