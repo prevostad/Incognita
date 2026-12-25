@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.dispersion"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The dispersion W_l: the information against the empirical means at t_l."
+conventions = "The empirical means are HY.pseudoMean 0, with value 0 for an arm without pull."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.NAP.dispersion_one"]
+exclusion = []
+non_vacuity = []

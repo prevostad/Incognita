@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.meanClass"
+module = "Incognita.BatchedBandits.MeanBandit"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:instance"
+meaning = "The instances of an exponential family with all the means in a set J, as a set of kernels."
+conventions = "The paper takes for J a compact interval of means with a non-empty interior; the statements carry these hypotheses."
+source = "[INC-P015, Definition def:instance]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.meanBandit_mem_meanClass"]
+known_cases = ["Incognita.BatchedBandits.meanClass_eq_expFamilyClass"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.information"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:noise"
+meaning = "The information D_l(u) = 1/2 sum_c sum_(j <= l) m_(c,j) (Xbar_(c,j) - u_c)^2 of the batch means against the vector of means u."
+conventions = "The batches are j in Finset.Icc 1 l. The noise Z_l of the paper is its value at the true means."
+source = "[INC-P015, Definition def:noise]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

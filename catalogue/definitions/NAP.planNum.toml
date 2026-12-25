@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.planNum"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The numerator r H_l(a, b_l) B_+ of the first term of a plan."
+conventions = "Nonnegative for r > 0."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

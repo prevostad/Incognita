@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.batchCount"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The number m_(c,j) of pulls of c in batch j."
+conventions = "In R."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.NAP.batchCount_eq_sub"]
+exclusion = []
+non_vacuity = []

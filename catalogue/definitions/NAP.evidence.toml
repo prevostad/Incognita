@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.evidence"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The evidence I_l(a) = W_l + max_c 1/2 H_l(a, c) (muhat_c - muhat_a)_+^2 against 'a is an optimal arm'."
+conventions = "The maximum is a supremum in R over the finite type of arms."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

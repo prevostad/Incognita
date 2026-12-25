@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsGapUniform"
+module = "Incognita.BatchedBandits.GapUniform"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:uniform"
+meaning = "A learner is beta-uniform on a class E at the batch ends of a grid: for every p > 0 there is C such that E_nu[N_c(t_l)] <= C t_l^p (gap nu c)^(-2 beta) for every Markov kernel nu in E, every arm c with gap nu c > 0 and every l >= 1."
+conventions = "C is chosen before the instance, the arm and the batch; real powers; the learner is not asked to be batched."
+source = "[INC-P015, Definition def:uniform]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.isGapUniform_const"]
+known_cases = ["Incognita.BatchedBandits.IsGapUniform.isConsistentAtBatchEnds"]
+exclusion = ["Incognita.BatchedBandits.not_isGapUniform_const"]
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.effSize"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The effective sample size H_l(a, c) = N_a N_c / (N_a + N_c), with the counts at t_l."
+conventions = "In R; 0 if both counts are 0."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

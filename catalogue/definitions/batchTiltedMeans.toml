@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.batchTiltedMeans"
+module = "Incognita.BatchedBandits.MeanBandit"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:tilt"
+meaning = "The means at the round n of the law Q_l: mu, except for the arm a, which has mean mu a in the batches 1 to l, r in batch l + 1 and the largest mean of mu afterwards."
+conventions = "Rounds from 0; the law itself is that of the interaction with LML's Environment.banditSeq."
+source = "[INC-P015, Definition def:tilt]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.batchTiltedMeans_of_lt", "Incognita.BatchedBandits.batchTiltedMeans_of_batchOf_eq", "Incognita.BatchedBandits.batchTiltedMeans_of_le", "Incognita.BatchedBandits.trajMeasure_batchTiltedMeans_iSup"]
+exclusion = []
+non_vacuity = []

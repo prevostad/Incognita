@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.budget"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The budget B_l(s; r, lam) = lam x_l log s - (1 + r) W_l of a plan."
+conventions = "x_l is Grid.ratio, with x_1 = 1."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

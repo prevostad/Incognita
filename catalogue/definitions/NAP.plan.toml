@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.plan"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The plan of degree r and level lam at the round s: the minimum of planNum / planDen and planCap."
+conventions = "The paper's conventions 0/0 = 0 and c/0 = infinity are written out: the plan is 0 if planNum = 0, and planCap if planDen = 0 and planNum is not 0."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.NAP.plan_equation", "Incognita.BatchedBandits.NAP.plan_of_budget_nonpos", "Incognita.BatchedBandits.NAP.plan_of_separation_le"]
+exclusion = []
+non_vacuity = []

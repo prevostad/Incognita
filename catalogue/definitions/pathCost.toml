@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.pathCost"
+module = "Incognita.BatchedBandits.MeanBandit"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:costs"
+meaning = "The cost V_l(rho, xi) = A(xi) N_a(t_l) + B(rho, xi) (N_a(t_(l+1)) - N_a(t_l)) of a path."
+conventions = "Counts are LML's pullCount of the actions of a run; the subtraction is in R."
+source = "[INC-P015, Definition def:costs]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.recPoint"
+module = "Incognita.BatchedBandits.NAPSchedule"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:recursion"
+meaning = "The number zstar = (1 + b) / ((1 + w) x^2 (x + b)); 1 / ((1 + w) x^2) for b = infinity."
+conventions = "The degree b is in ENNReal."
+source = "[INC-P015, Definition def:recursion]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.NAP.recMap_recPoint"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.next"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The arm pulled by the scheduled NAP: the arms in turn in batch 1; in batch l + 1 the first arm below its target for the parameters (beta l, omega l), and the leader if there is none."
+conventions = "Rounds from 0; the first arm in the order e, an equivalence between Fin K and the arms."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.NAP.next_of_lt", "Incognita.BatchedBandits.NAP.next_of_exists", "Incognita.BatchedBandits.NAP.next_of_forall_not"]
+exclusion = []
+non_vacuity = []

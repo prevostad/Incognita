@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.separation"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "The separation S_l(a) = 1/2 H_l(a, b_l) (muhat_(b_l) - muhat_a)^2 from the leader."
+conventions = "In R."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

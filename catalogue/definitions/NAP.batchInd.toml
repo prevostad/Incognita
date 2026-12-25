@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.NAP.batchInd"
+module = "Incognita.BatchedBandits.NAP"
+roadmap = "BatchedBandits"
+paper = "P015-optimality-vs-gap-uniformity"
+label = "def:nap"
+meaning = "1 if the round i of the history is in batch j and pulled the arm c, 0 otherwise."
+conventions = "Rounds from 0: batch j is t_(j-1) <= i < t_j. For j = 0 the batch is empty."
+source = "[INC-P015, Definition def:nap]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.NAP.batchInd_eq_sub"]
+exclusion = []
+non_vacuity = []
