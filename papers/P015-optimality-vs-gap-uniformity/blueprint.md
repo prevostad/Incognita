@@ -36,6 +36,11 @@ builds this learner. The next ones are described in "Plan of the next pull reque
 | cor:hy | frozen | Incognita.Statements.P015.hy_remainder | modelling decisions 15 and 16; proof: Incognita.P015.hy_remainder |
 | prop:threshold | frozen | Incognita.Statements.P015.uniform_degree | (i); proof: Incognita.P015.uniform_degree |
 | prop:threshold | frozen | Incognita.Statements.P015.worst_regret_lower | (ii); modelling decision 17; proof: Incognita.P015.worst_regret_lower |
+| lem:family | lemma | Incognita.P015.exists_natParam_regularity, Incognita.P015.expFamilyDiv_sub_le | not frozen yet; the parts that the proofs use: $\theta$ is Lipschitz on $\mathcal J$, $\psi$ is below its tangent plus a quadratic term, $\mathrm{kl}$ is Lipschitz in its second argument |
+| lem:llr | lemma | Incognita.P015.exists_measureReal_le_exp_add, Incognita.P015.measureReal_le_exp_add_exp_mul | not frozen yet; one inequality, $P(E)\le e^{-sz}+e^{G+z}P'(E)$, in place of the bound on the log-likelihood ratio; see "Proofs of the lower bounds" |
+| prop:threshold | lemma | Incognita.P015.exists_blind_instance | Steps 1 and 2 of the proof |
+| lem:middle | lemma | Incognita.P015.exists_slice_bound | not frozen yet; for one slice of the cost against $\xi$, with `prop:key` in one inequality; see "Proofs of the lower bounds" |
+| prop:key | lemma | Incognita.P015.exists_slice_bound | not frozen yet; same lemma |
 
 ### Checks of the definitions
 
@@ -202,6 +207,29 @@ $\Phi(r,\xi)=\mathrm{kl}(r,M)+\beta\,\mathrm{kl}(r,\xi)$.
 
 The hypotheses of each statement hold together: `Incognita.P015.<name>_satisfiable` in
 `Incognita/P015/Witnesses.lean`.
+
+## Proofs of the lower bounds
+
+The proofs of `prop:threshold` and `thm:lower` compare two laws of the run, $P$ and $P'$, in which the arm $a$
+has the means $r_n$, respectively $m_n$, at the round $n$. The paper bounds the log-likelihood ratio on both
+sides by Chebyshev's inequality for a martingale stopped after $n$ pulls (Lemma `lem:llr`). The proofs only use the
+upper side: if the pulls of $a$ cost at most $G$ on an event $E$, then $P(E)$ is small when $P'(E)$ is. So the Lean
+proof takes Chernoff's inequality along the run, with a small parameter $s>0$, and needs no stopping. The
+cost of a pull is then $\mathrm{kl}(r_n,m_n)+Cs(r_n-m_n)^2$, where $C$ depends on the family and on $\mathcal J$ only, and
+$P(E)\le e^{-sz}+e^{G+z}P'(E)$ for every $z$ (`exists_measureReal_le_exp_add`).
+
+For `thm:lower`(i), write $T=t_{\ell+3}$ and let $\Gamma$ be the cost of the path against $\xi$, as in the proof of
+`lem:middle`. The paper keeps one slice $\zeta\log T\le\Gamma<(\zeta+\eta)\log T$ of large probability and builds one bad
+instance from it. The Lean proof bounds the probability of every slice (`exists_slice_bound`). With
+$\sigma=T^{-(\zeta+4\eta)/2}$, it is at most
+
+$$v_\ell+2\,T^{-(\varepsilon+\beta\zeta-4\eta)}\Big(E_{\mu^{(\mu_\star-\sigma)}}[N_a(T)]+\sum_{c\ne a}E_{\mu^{(\mu_\star+\sigma)}}[N_c(T)]\Big),
+\qquad v_\ell\to0,$$
+
+for a consistent learner and every $\varepsilon>0$; the rank from which this holds does not depend on
+$\varepsilon$. For a $\beta$-uniform learner every slice then has a probability that tends to 0, and finitely many slices
+cover the event $V_\ell\le(1-\varepsilon)\log T$. Proposition `prop:key` follows from the same bound by the paper's choice
+of a slice of large probability; this step is not in Lean.
 
 ## Plan of the next pull requests
 
