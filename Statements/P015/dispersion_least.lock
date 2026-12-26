@@ -1,0 +1,17 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P015.dispersion_least
+sha256 6081bf5ab4acfaad36516062d27d369b31d9794afc072a7360cf5c7374f6cf65
+constant inductive Incognita.BatchedBandits.Grid
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.t
+constant def Incognita.BatchedBandits.HY.count
+constant def Incognita.BatchedBandits.HY.ind
+constant def Incognita.BatchedBandits.HY.pseudoMean
+constant def Incognita.BatchedBandits.NAP.batchCount
+constant def Incognita.BatchedBandits.NAP.batchInd
+constant def Incognita.BatchedBandits.NAP.batchMean
+constant def Incognita.BatchedBandits.NAP.dispersion
+constant def Incognita.BatchedBandits.NAP.information
+constant theorem Incognita.Statements.P015.dispersion_least
+constant theorem Incognita.BatchedBandits.NAP.information._proof_1

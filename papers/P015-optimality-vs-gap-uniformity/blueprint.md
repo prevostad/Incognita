@@ -7,8 +7,8 @@ the lemmas of its appendices included. They do not fit in one statements pull re
 most about 800 lines of Lean each). The first one adds all the definitions, with their checks, and
 freezes nothing. The second one freezes the results of the lower bound that need a uniform learner, and
 builds this learner. The third one freezes the lemmas of the lower bound, the guarantees of NAP, the
-two lemmas on the limiting recursion and Theorem `thm:main`. The next ones are described in "Plan of the
-next pull requests".
+two lemmas on the limiting recursion and Theorem `thm:main`. The fourth one freezes the 13 lemmas of the
+upper bound. Theorem `thm:price` remains: see "Plan of the next pull requests".
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -57,6 +57,21 @@ next pull requests".
 | prop:key | frozen | Incognita.Statements.P015.cheap_path | proof: Incognita.P015.cheap_path |
 | lem:fixed-point | frozen | Incognita.Statements.P015.rec_fixed_point | modelling decision 11; proof: Incognita.P015.rec_fixed_point |
 | lem:recursion | frozen | Incognita.Statements.P015.rec_converges | modelling decision 11; proof: Incognita.P015.rec_converges |
+| lem:constants | frozen | Incognita.Statements.P015.rank_constants | modelling decision 30 |
+| lem:dispersion | frozen | Incognita.Statements.P015.dispersion_least | modelling decision 29 |
+| lem:noise | frozen | Incognita.Statements.P015.noise_evidence | (i)-(iii); modelling decision 29 |
+| lem:noise | frozen | Incognita.Statements.P015.noise_exp_moment | (iv); modelling decision 31 |
+| lem:noise | frozen | Incognita.Statements.P015.noise_ceiling_moment | (v) |
+| lem:service | frozen | Incognita.Statements.P015.targets_served | modelling decisions 27 and 28; its docstring lists the conventions of the lemmas of the upper bound |
+| lem:spring | frozen | Incognita.Statements.P015.plan_springs | (i), (ii); modelling decision 10 |
+| lem:poor | frozen | Incognita.Statements.P015.poorly_sampled | (i), (ii) |
+| lem:alt | frozen | Incognita.Statements.P015.two_alternatives | |
+| lem:leader | frozen | Incognita.Statements.P015.suboptimal_leader | |
+| lem:net | frozen | Incognita.Statements.P015.suboptimal_net | (i), (ii) |
+| lem:onestep | frozen | Incognita.Statements.P015.one_batch | the two claims |
+| lem:unroll | frozen | Incognita.Statements.P015.unroll_batches | (i)-(iv); modelling decision 32 |
+| lem:path | frozen | Incognita.Statements.P015.calm_batch | (i)-(iii); modelling decision 33 |
+| lem:noisy | frozen | Incognita.Statements.P015.noisy_paths | modelling decisions 32 and 33 |
 | lem:family | lemma | Incognita.P015.exists_natParam_regularity, Incognita.P015.expFamilyDiv_sub_le | the parts that the proofs of the theorems use: $\theta$ is Lipschitz on $\mathcal J$, $\psi$ is below its tangent plus a quadratic term, $\mathrm{kl}$ is Lipschitz in its second argument |
 | lem:gaussmin | lemma | Incognita.P015.le_tiltCost_add_gaussianReal | the lower bound on the cost for $n'=1$ and $n=x$, for all real $\rho$ and $\xi$; the minimiser is in the proof of `lower_sup_gaussian` |
 | thm:lower | lemma | Incognita.P015.frequently_lt_of_recursion, Incognita.P015.exists_tiltCost_add_lt | Steps 2 and 3 of the proof |
@@ -87,9 +102,8 @@ next pull requests".
 | `NAP.IsPlanCapped` | `NAP.IsPlanCapped.plan_eq`, `NAP.plan_eq_of_not_isPlanCapped` |
 | `NAP.recMap`, `NAP.recPoint` | `NAP.recMap_recPoint` ($z^\star$ is a fixed point of $F$) |
 
-`non_vacuity` is filled in the catalogue entries of the definitions that a frozen statement uses. It is
-still empty for `NAP.IsSchedule`, `NAP.driftRate`, `NAP.ceiling` and `NAP.IsPlanCapped`: no frozen
-statement uses them yet.
+`non_vacuity` is filled in the catalogue entries of all these definitions: a frozen statement uses each of
+them.
 
 ### The learner of the witnesses
 
@@ -214,6 +228,30 @@ statements exclude no $\beta\ge x$, and it says nothing on the other grids of $\
 25. **Events of the next decision.** "Determined by the rewards up to $t_j$ and the actions up to $t_{j+1}$" is
     measurability for the σ-algebra of P012's `batchObs`.
 26. **"The minimiser" of `lem:gaussmin`** is unique, and the statement says it.
+27. **Ranks and $o(\log t_\ell)$ in the lemmas of the upper bound.** Definition `def:rank-constants` lets $\ell_0$ and
+    $(\delta_\ell)$ depend only on the grid, $K$ and the pairs $(\beta,\omega)$ at $\ell$ and $(\beta',\omega')$ at $\ell-1$. In Lean four
+    reals `b w b' w'` are fixed first, then `δ` with limit 0 and `ℓ₀` are chosen, and the property is claimed for
+    every `ℓ ≥ ℓ₀`, every order of the arms, every schedule that has these pairs at `ℓ` and `ℓ - 1`, every instance
+    and every arm. Pairs that no schedule has are harmless: nothing is claimed for them. One `δ` serves all the
+    bounds of a lemma (the largest one). At $\ell=1$ the index `ℓ - 1 = 0` is not a rank, but `ℓ₀` can be
+    increased.
+28. **"For every outcome"** is "for almost every run" under `trajMeasure`: the canonical space also contains runs
+    that do not follow the rule of NAP, and they have probability 0.
+29. **Deterministic lemmas.** `lem:dispersion` and `lem:noise`(i)-(iii) are inequalities between quadratic forms,
+    true for every sequence of actions and rewards. They are stated for every element of the canonical space,
+    without the learner, the law of the rewards, the limit of the ratios and the bounds on the means.
+30. **`lem:constants`** is about two real numbers with $0<\omega\le1$ and $(1+\omega)x\le\beta$, the conditions that
+    `NAP.IsSchedule` gives at every rank (`NAP.IsSchedule.mul_le`). The relations with $o(\log t_\ell)$ are
+    two-sided bounds at every $\ell\ge1$.
+31. **Integrability.** The first bound of `lem:noise`(iv) contains the integrability of $e^{\theta Z_\ell}$, since the integral
+    is 0 in Lean without it. The other expectations are those of bounded variables.
+32. **Lemmas that assume `lem:onestep`.** `lem:unroll` and `lem:noisy` assume that its first claim holds from the
+    rank $\ell_0$ on. This is a hypothesis on the run, written out with the pair `(β i, ω i)` at each rank `i`, for
+    the instance and the arm of the conclusion only. In `lem:unroll`(iv) the second claim is assumed for some
+    sequence $\delta$, whose limit plays no role. The convention $\omega_0:=\omega_1$ is the index `max (i - 1) 1`.
+33. **Assumption `ass:gap` and calm ranks.** The paper's lower bound $g$ on the positive gaps is `g₀`, since `g` is the
+    grid. The sequence $z_\ell$ of Definition `def:calm` is a variable `z` with its defining equation. In
+    `lem:noisy` the pair at $t_\ell$ is fixed before the summable sequence $q$, which is the paper's "for a fixed pair".
 
 ## Back-translations
 
@@ -314,8 +352,70 @@ $\Phi(r,\xi)=\mathrm{kl}(r,M)+\beta\,\mathrm{kl}(r,\xi)$.
   is $k_0$ such that, for $k_1\ge k_0$, every sequence with values in $(0,1/x^2]$ up to $k_1$, $z_0\ge b$ and the two
   inequalities of the lemma for $k<k_1$ is within $C\varrho$ of $z^\star$ from $k_0$ to $k_1$. This is `lem:recursion`.
 
+For the lemmas of the upper bound, write $L_\ell=\log t_\ell$, $\Delta_c=M-\mu_c$, $\kappa=1+\frac w4$, $\gamma=\frac{wx^2}{8b}$,
+$R_\ell=\kappa x_\ell\log(2t_{\ell+1})$ and $Z_\ell=D_\ell(\mu)$, where $D_\ell$, $W_\ell$, $I_\ell$, $b_\ell$ are the statistics of the
+history before $t_\ell$. "Uniformly for the pairs $(b,w)$, $(b',w')$" means: there are $\delta_\ell\to0$ and $\ell_0$ such that, for
+$\ell\ge\ell_0$, every order of the arms, every schedule with the pair $(b,w)$ at $\ell$ and $(b',w')$ at $\ell-1$, and every $\mu$ in
+$[0,1]$, almost every run of NAP with Gaussian rewards has the property. $c$ is any arm with $\mu_c<M$.
+
+- `rank_constants`: for $0<w\le1$ and $(1+w)x\le b$: $\frac{wx}8\le\kappa x-\gamma-x$; $\gamma<\kappa(1-\frac1b)x^2$;
+  $(1+w)\kappa x^2\le b\kappa x$; $\kappa x^2+b\gamma=(1+\frac{3w}8)x^2<(1+w)x^2$; for some $\delta_\ell\to0$ and all $\ell\ge1$,
+  $|R_\ell-\kappa x^2L_\ell|\le\delta_\ell L_\ell$ and $|L_{\ell+1}-xL_\ell|\le\delta_\ell L_\ell$; and $L_{\ell+1}\le R_\ell-\gamma L_\ell$ for $\ell$ large.
+  This is `lem:constants`.
+- `dispersion_least`: on every sequence of actions and rewards, for $\ell\ge1$,
+  $D_\ell(u)=W_\ell+\frac12\sum_cN_c(t_\ell)(\hat\mu_c(t_\ell)-u_c)^2$, $W_\ell$ is the least value of $D_\ell$, and $D_\ell(u)$ and $W_\ell$ do not decrease
+  with $\ell$. This is `lem:dispersion`; $W_\ell\le Z_\ell$ is a special case of the second claim.
+- `noise_evidence`: on every such sequence, for $\ell\ge1$ and every $\mu$: $D_\ell(u)$ is at least
+  $W_\ell+\frac12H_\ell(b,c)(\hat\mu_b-\hat\mu_c-(u_b-u_c))^2$ for $b\ne c$; $I_\ell(c)\le D_\ell(u)$ when $u_c$ is the largest coordinate, so
+  $I_\ell(c)\le Z_\ell$ when $c$ is optimal; $I_{\ell-1}(b_\ell)\le Z_\ell$ for $\ell\ge2$; and
+  $I_\ell(c)\le(1+\tau)Z_\ell+\frac12(1+\frac1\tau)N_c(t_\ell)\Delta_c^2$ for $\tau>0$. This is `lem:noise`(i)-(iii).
+- `noise_exp_moment`: for a schedule, $\mu$ in $[0,1]$ and $\ell\ge1$: $e^{\theta Z_\ell}$ is integrable with integral at most
+  $(1-\theta)^{-K\ell/2}$ for $\theta\in(0,1)$, and the integral of $e^{\min(Z_\ell,r)}$ is at most $1+er(r+1)^{K\ell/2}$ for $r\ge0$. This is
+  `lem:noise`(iv), with the integrability added.
+- `noise_ceiling_moment`: there is one $C$ for the grid such that, for all orders, schedules, $\mu$ and $\ell\ge1$, the
+  integral of $e^{\min(Z_\ell,R_\ell)}$ is at most $\exp(C(\log\log(16t_\ell))^2)$. This is `lem:noise`(v).
+- `targets_served`: uniformly for the pairs, $T_\ell(a,\frac{t_{\ell+1}}2)\le N_a(t_{\ell+1})\le\max(N_a(t_\ell),T_\ell(a,2t_{\ell+1}))+1$ for
+  every $a\ne b_\ell$, and $N_{b_\ell}(t_{\ell+1})\ge\frac{t_{\ell+1}}2$. This is `lem:service`.
+- `plan_springs`: uniformly for the pairs, for every $c\ne b_{\ell-1}$: if the plan of degree $b'$ and level $(1+w')x_{\ell-1}$
+  computed at $t_{\ell-1}$ is not capped, $I_\ell(c)+bW_\ell\ge(1+w)x^2L_\ell-\delta_\ell L_\ell$; if the plan of degree and level $\frac12$ is
+  not capped, $I_\ell(c)+\frac12W_\ell\ge\frac x2L_\ell-\delta_\ell L_\ell$. This is `lem:spring`.
+- `poorly_sampled`: uniformly for the pairs, for every arm $i$ with $N_i(t_\ell)<L_\ell^{3/2}/\Delta_c^2$: if $i=b_{\ell-1}$,
+  $\log\Delta_c^{-2}\ge L_\ell-\delta_\ell L_\ell$; and always $I_{\ell-1}(i)+b\log\Delta_c^{-2}\ge\kappa xL_\ell-\delta_\ell L_\ell$ and
+  $I_{\ell-1}(i)+\frac12\log\Delta_c^{-2}\ge(\frac12-\frac{w'}8)L_\ell-\delta_\ell L_\ell$. This is `lem:poor`.
+- `two_alternatives`: uniformly for the pairs, if $Z_\ell<R_\ell$, then either $Z_\ell+b\log\Delta_c^{-2}\ge xL_\ell-\delta_\ell L_\ell$ and
+  $Z_\ell+\frac12\log\Delta_c^{-2}\ge(\frac12-\frac{w'}4)L_\ell-\delta_\ell L_\ell$, or $I_\ell(c)+bZ_\ell\ge(1+w)x^2L_\ell-\delta_\ell L_\ell$ and
+  $2I_\ell(c)+Z_\ell\ge xL_\ell-\delta_\ell L_\ell$. This is `lem:alt`.
+- `suboptimal_leader`: uniformly for the pairs, if $b_\ell=c$, then
+  $t_{\ell+1}\le\Delta_c^{-2b}e^{\min(Z_\ell,R_\ell)}t_\ell^{-\gamma}$ and
+  $\log\Delta_c\le\min(Z_\ell,R_\ell)-(\frac12-\frac{w'}8)L_\ell+\delta_\ell L_\ell$. This is `lem:leader`.
+- `suboptimal_net`: uniformly for the pairs, let $v$ be the larger of the two nets of $c$ at $2t_{\ell+1}$. If $v>1$, then
+  $v\le\Delta_c^{-2b}e^{\min(Z_\ell,R_\ell)}t_\ell^{-\gamma}$ and, when $b\ge\frac{(1+w)x^2}{x-1/2}$,
+  $\log(\Delta_cv)\le\min(Z_\ell,R_\ell)+(x-\frac12+\frac{w'-w}4)L_\ell+\delta_\ell L_\ell$. This is `lem:net`.
+- `one_batch`: uniformly for the pairs, $N_c(t_{\ell+1})$ is at most
+  $3(\log2t_{\ell+1})^2N_c(t_\ell)+\Delta_c^{-2b}e^{\min(Z_\ell,R_\ell)}t_\ell^{-\gamma}$ and, when $b\ge\frac{(1+w)x^2}{x-1/2}$, $\Delta_cN_c(t_{\ell+1})$ is at most
+  $3(\log2t_{\ell+1})^2\Delta_cN_c(t_\ell)+e^{\min(Z_\ell,R_\ell)}t_\ell^{x-\frac12+\frac{w'}8+\frac{w'-w}4+\delta_\ell}$. This is `lem:onestep`.
+- `unroll_batches`: for a grid and $\ell_0\ge1$ there is $C$ such that, for all orders, schedules, $\mu$ and $c$ for which the
+  first bound of `one_batch` holds almost surely at every rank $i\ge\ell_0$ with the pair of the rank $i$: for $\ell>\ell_0$ the
+  three bounds (i), (ii), (iii) of `lem:unroll` hold, with the pair of the rank $\ell-1$ in $\Delta_c^{-2\beta}$ and $\gamma$ and the
+  margin $\omega_i$ in $R_i$; and for every sequence $\delta$ for which the second bound holds at every rank $i\ge\ell_0$, the bound
+  (iv) holds with this $\delta$. Differences with `lem:unroll`: the claims are assumed for one instance and one arm, and
+  $\delta_\ell\to0$ is not assumed.
+- `calm_batch`: for the two pairs and $g_0\in(0,1]$ there are $\eta_0>0$ and $C\ge1$, and for each $\eta\in(0,\eta_0]$ a rank $\ell_1$, such
+  that for $\ell\ge\ell_1$, all orders, schedules with these pairs, $\mu$ whose positive gaps are at least $g_0$, and $c$, almost
+  every run with $Z_\ell\le\eta L_\ell$ has: $b_\ell$ is optimal and $z_\ell\le\frac1{x^2}$; with $\varrho=C\sqrt\eta$,
+  $\min((1-\varrho)xz_\ell,F(z_\ell)-\varrho)\le z_{\ell+1}\le F(z_\ell)+\varrho$; and
+  $N_c(t_{\ell+1})\le\max(N_c(t_\ell),\frac{16x^3}{\Delta_c^2}L_{\ell+1})+1$. This is `lem:path`.
+- `noisy_paths`: for a grid, $\ell_0\ge1$, $g_0\in(0,1]$, $\eta>0$ and a pair there is a summable $q$ such that, for all orders,
+  schedules, $\mu$ whose positive gaps are at least $g_0$, and $c$ for which the first bound of `one_batch` holds at every
+  rank $i\ge\ell_0$: at every $\ell\ge\ell_0$ whose pair is the given one,
+  $P(Z_\ell>\eta L_\ell)+E[N_c(t_{\ell+1})\mathbf 1(Z_\ell>\eta L_\ell)]\le q_\ell$. Difference with `lem:noisy`: only the first claim of
+  `lem:onestep` is assumed.
+
 The hypotheses of each statement hold together: `Incognita.P015.<name>_satisfiable` in
-`Incognita/P015/Witnesses.lean`.
+`Incognita/P015/Witnesses.lean`. For the lemmas of the upper bound the witness is NAP with the constant pair
+$(4,\frac12)$ on the grid of `confirmAlg`. `lem:unroll` and `lem:noisy` assume the conclusion of `lem:onestep` from the
+rank $\ell_0$ on, which is not proved in Lean yet. Their witness is the schedule $\beta_\ell=t_{\ell+1}$, $\omega_\ell=\frac12$, for which
+this conclusion holds at every rank: the term $\Delta_c^{-2\beta_\ell}t_\ell^{-\gamma}$ alone is larger than $t_{\ell+1}$.
 
 ## Proofs of the lower bounds
 
@@ -349,13 +449,8 @@ For `cor:hy` the Bernoulli laws are the exponential family of $\mathrm{Ber}(1/2)
 
 ## Plan of the next pull requests
 
-14 results have no frozen statement yet.
-
-1. The lemmas of the upper bound (13 results): `lem:constants`, `lem:dispersion`, `lem:noise`, `lem:service`,
-   `lem:spring`, `lem:poor`, `lem:alt`, `lem:leader`, `lem:net`, `lem:onestep`, `lem:unroll`, `lem:path`,
-   `lem:noisy`. They may need two pull requests.
-2. Theorem `thm:price`. Only its witness is missing: a consistent learner whose upper limit is at most
-   $2x^2/\Delta_a^2$ at one Gaussian instance, and therefore equal to it.
+One result has no frozen statement yet: Theorem `thm:price`. Only its witness is missing: a consistent learner
+whose upper limit is at most $2x^2/\Delta_a^2$ at one Gaussian instance, and therefore equal to it.
 
 The witness of `thm:price`. `confirmAlg` does not have this constant, and the library has no learner with the
 constant $x^2$ for Gaussian rewards on these grids (HY is for rewards in $[0,1]$). Theorem `thm:boundary`(ii) gives
@@ -370,18 +465,6 @@ one fixed instance $\mu$ with the sub-optimal arm $a$, could be this one. At $t_
 Under $\mu$ the second case has a probability of about $e^{-c\sqrt{\log t_\ell}}$, which makes its cost negligible.
 Under an instance where $a$ is optimal, the first case has a probability of about $t_\ell^{-x^2}$, which pays for the
 two batches played before the error is seen.
-
-Points to settle for the lemmas of the upper bound:
-
-* The symbols $o(\log t_\ell)$ and "for $\ell$ large" of Definition `def:rank-constants` depend only on the
-  grid, $K$ and the two pairs of parameters. The statements must quantify the sequence $\delta_\ell\to0$ and
-  the rank $\ell_0$ before the instance and the outcome, and state how they depend on the pairs: for all
-  $(\beta',\omega')$ and $(\beta,\omega)$ there are $\delta$ and $\ell_0$ such that every schedule that uses these pairs at
-  $\ell-1$ and $\ell$, with $\ell\ge\ell_0$, has the property. For `lem:constants` only the pair at $\ell$ matters, and the
-  statement can be about two real numbers.
-* "For every outcome" is "for almost every run" in Lean: the canonical space also contains runs that do not
-  follow the rule of NAP, and `trajMeasure` gives them the probability 0.
-* `lem:dispersion` is an identity on every history. It needs neither the learner nor a law.
 
 ## Open problems
 
