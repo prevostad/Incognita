@@ -170,6 +170,8 @@ def stages(c):
         lean = ("todo", prog)
     if c.recheck_failed:
         garden = ("bad", "Last re-check failed")
+    elif c.proved and c.changed:
+        garden = ("partial", "Text changed since the Lean was checked: to compare again")
     elif c.rechecks and not c.verified:
         # Re-checks made while only part of the paper was frozen (before 2026-12-01): kept, not a level.
         garden = ("partial", "Re-checked %d time%s, on the part already in Lean"

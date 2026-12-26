@@ -20,8 +20,9 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
    examined in `catalogue/garden.md` first, then those examined longest ago. Items are the
    **Lean-verified papers** (every claim frozen and every frozen statement proved: own certification level 2 or 3, even when a dependency caps it, and also
    any paper shown as `0 disputed (re-check failed ...)` whose frozen statements are all proved
-   with no open errata or statement corrections; see `python3 scripts/certify.py report`) and their
-   proof markers. Accepted papers that are not yet
+   with no open errata or statement corrections, or whose text changed since the Lean was checked (step 3);
+   see `python3 scripts/certify.py report`) and their
+   proof markers. Other accepted papers that are not yet
    Lean-verified are not gardened (candidate directions still are, as below) (the owner, 2026-11-17: gardening
    starts once a paper is entirely verified; the loop runs no pass before).
 2. **For each pair of items:**
@@ -49,9 +50,15 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
 3. **Re-verification** of one Lean-verified paper. **First priority**: any paper whose frozen
    statements are all proved (no open `errata.md` or `statement-corrections.md` entries) that is
    still shown as `0 disputed (re-check failed ...)` after a fix landed (redo the check that
-   failed, on the item that failed or on the whole paper: only such a confirmed row clears the
+   failed, on the item that failed (or a row for each of its labels) or on the whole paper: only such a confirmed row clears the
    dispute; for a Lean re-check, another Lean re-check of that item does too, but a failed `coverage` or
    `numerical` needs the same check. It uncaps papers depending on it; check `python3 scripts/certify.py recheck-needed`).
+   Same priority: a paper whose **text changed since the Lean was checked** (`recheck-needed` and the
+   report name the results, definitions, assumptions, algorithms or macros; owner, 2026-12-26). Do a
+   `back-translation` of these (`git log -p -- papers/<P>/paper.tex` shows the change): for a result, its
+   frozen statements against its new text; for a definition, an assumption or an algorithm, every frozen
+   statement that uses it. The row names these labels, those that changed, and nothing else (`P001 lem:tail, def:grid`: CI refuses any other
+   word); a macro has none: the row of the whole paper. The Lean no longer says it: `failed`, with its entry `SC<n>` or `E<k>`.
    Otherwise, choose a level 2 or 3 paper, preferring the papers with the
    fewest re-checks and the most dependants. **Do first what it lacks for level 3** (`still to check
    for level 3` in the report; owner, 2026-12-23): `back-translation`, `coverage`, `numerical`, as many

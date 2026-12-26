@@ -605,8 +605,60 @@ printf 'x\n' > papers/P001-first/notes.txt; git add -A; git commit -qm "a fix"; 
 g3 "$full$(row P001 numerical "failed: E1")" >/dev/null
 ok "certify: a failed numerical check after a fix is to redo" '[[ "$(C recheck-needed)" == "P001-first numerical "* ]]'
 g3 "$full$(row P001 numerical "failed: E1")$(row "P001 fig:a" numerical "not checked: too long" "$m2")" >/dev/null
-ok "certify: tried since on the same state, it is not asked again without end" '[ -z "$(C recheck-needed)" ]'
+fr() { local a r=; for a; do r+=$(row "P001 ${a#*=}" numerical "$([ "${a%%=*}" = no ] && echo "failed: E1" || echo confirmed)"); done; g3 "$r"; }
+ok "certify: a failed figure is not cleared with the definition named beside it, nor \"all but\" a result by this result" '[[ "$(fr "no=fig:a, def:grid" "ok=def:grid")$(fr "no=rem:x, thm:main" "ok=thm:main")$(fr "no=all but thm:main" "ok=thm:main")$(fr "no=fig:a" "ok=fig:a (i)")" == "0 disputed"*"0 disputed"*"0 disputed"*"0 disputed"* ]]'
+ok "certify: cleared by a row for each label, or by the result in full for a part of it" '[ "$(fr "no=fig:a, tab:b" "ok=tab:b" "ok=fig:a")$(fr "no=thm:main (i) and (iii)" "ok=thm:main")$(fr "no=all but thm:main" "ok=all but thm:main")" = "2 Lean-verified2 Lean-verified2 Lean-verified" ]'
 git checkout -q -- catalogue/garden.md; g0=$(git rev-parse HEAD)
+# The text since the Lean was checked (owner, 2026-12-26): a result, a definition or a macro that changes
+# takes level 2 away until a back-translation of it is confirmed.
+main0=$(git rev-parse --abbrev-ref HEAD); git checkout -q -b textch; pt=papers/P001-first/paper.tex
+{ printf '\\newcommand{\\R}{\\mathbb{R}}\n'; cat $pt; printf '%s\n' '\begin{definition}\label{def:grid} G. $\R \kTC \ball{x} \lt$ \end{definition}' '\renewcommand{\arraystretch}{1.2}' '\newcommand{\kTC}{TC}' '\newcommand{\ball}[2][{r}]{#1 b}' '\let\lt=\le' '\begin{algorithm}\label{alg:a} pull 1 \end{algorithm}' '\begin{definition}\label{cite:INC-P002-def:x} X. \end{definition}'; } > "$t/pt" && cp "$t/pt" $pt
+git add -A; git commit -qm "a definition, a macro"
+stmt P001 late '[INC-P001, Theorem `thm:main`, item (b)]'; cp catalogue/results/P001-main.toml catalogue/results/P001-late.toml
+git add -A; git commit -qm "frozen and proved"
+ed() { git checkout -q -- $pt; sed -i "$1" $pt; lv P001; }   # the level after this edit of paper.tex
+cm() { git commit -qam "$1"; git rev-parse HEAD; }
+ok "text: level 2 as frozen" '[ "$(lv P001)" = "2 Lean-verified" ]'
+ok "text: a comment, spaces, \\uses, a new macro, a new definition, a sentence elsewhere change nothing" '[ "$(ed "s/ G\\. / \\\\uses{thm:main} \\\\label{eq:g} G. % why\n/")" = "2 Lean-verified" ] && ! git diff --quiet && echo "A sentence. \\newcommand{\\N}{N} \\begin{definition}\\label{def:new} N. \\end{definition}" >> $pt && [ "$(lv P001)" = "2 Lean-verified" ]'
+sed -i "s/ G\\. / G2. /" $pt; git commit -qam "the definition changes"; stmt P001 last '[INC-P001, Theorem `thm:main`, item (c)]'; sed 's/P001\.main/P001.last/' catalogue/results/P001-main.toml > catalogue/results/P001-last.toml; git add -A; git commit -qm "frozen after it"
+ok "text: a definition changed between two freezes: the statements frozen before it are to compare again" '[[ "$(lv P001)" == "1 accepted"* ]] && [ "$(C recheck-needed)" = "P001-first back-translation labels def:grid" ]'
+git reset -q --hard HEAD~2
+ok "text: a changed definition" '[[ "$(ed "s/ G\\. / G2. /")" == "1 accepted"* ]] && C report | grep -F "[P001]" | grep -q "text changed since the Lean was checked: def:grid"'
+ok "text: a removed definition" '[[ "$(ed "/def:grid/d")" == "1 accepted"* ]]'
+ok "text: a changed algorithm, a macro defined in the text, one with a default argument, one by \\let" '[[ "$(ed "s/ pull 1/ pull 2/")" == "1 accepted"* && "$(ed "s/{TC}/{2TC}/")" == "1 accepted"* && "$(ed "s/#1 b/#1 c/")" == "1 accepted"* && "$(ed "s/=\\\\le/=\\\\ge/")" == "1 accepted"* ]]'
+ok "text: a macro that no statement uses (the layout of a table)" '[ "$(ed "s/{1.2}/{1.3}/")" = "2 Lean-verified" ] && ! git diff --quiet'
+ok "text: a changed macro" '[[ "$(ed "s/mathbb/mathbf/")" == "1 accepted"* ]] && C report | grep -F "[P001]" | grep -qF "was checked: \\R"'
+ok "text: its name is text in the PDF, not a command (in a sentence, \\R does not compile)" 'C leanok >/dev/null; grep -qF "was checked: \\textbackslash{}R" papers/P001-first/certification.tex'
+rm -f papers/*/certification.tex
+mac=$(cm "macro"); g3 "$(row "P001 thm:main" back-translation confirmed "$mac")" >/dev/null
+ok "text: the labels do not settle a macro: still to do, on the whole paper" '[ "$(C recheck-needed)" = "P001-first back-translation whole-paper \\R" ]'
+ok "text: only the whole paper confirms a macro" '[[ "$(lv P001)" == "1 accepted"* ]] && [ "$(g3 "$(row P001 back-translation confirmed "$mac")")" = "2 Lean-verified" ]'
+git checkout -q -- catalogue; git reset -q --hard HEAD^
+ok "text: a changed theorem, and its green box goes" '[[ "$(ed "s/\\(label{thm:main}\\) /\\1 If n > 2, /")" == "1 accepted"* ]] && ! git diff --quiet && C report | grep -F "[P001]" | grep -q "was checked: thm:main" && C leanok >/dev/null && ! grep -q "incognitaverified{thm:main}" papers/P001-first/certification.tex'
+rm -f papers/*/certification.tex; th=$(cm "theorem")
+ok "text: gardening is asked to compare it" '[ "$(C recheck-needed)" = "P001-first back-translation labels thm:main" ]'
+ok "text: the states say not level 2, though every statement is proved" '[ "$(C states | sed -n 1p)" = "P001-first proved no - - -" ]'
+ok "text: another label confirms nothing" '[[ "$(g3 "$(row "P001 thm:main-b, def:grid" back-translation confirmed "$th")")" == "1 accepted"* ]]'
+ok "text: a check failed, not done, or of another kind confirms nothing" '[[ "$(g3 "$(row "P001 thm:main" back-translation "not checked: too long" "$th")")$(g3 "$(row "P001 thm:main" double-formalisation confirmed "$th")")" == "1 accepted"*"1 accepted"* && "$(g3 "$(row "P001 thm:main" back-translation "failed: SC9" "$th")")" == "0 disputed"* ]]'
+ok "text: failed on two labels, cleared by one row for each" '[[ "$(g3 "$(row "P001 thm:main, def:grid" back-translation "failed: SC9" "$th")$(row "P001 thm:main" back-translation confirmed "$th")")" == "0 disputed"* && "$(g3 "$(row "P001 thm:main, def:grid" back-translation "failed: SC9" "$th")$(row "P001 thm:main" back-translation confirmed "$th")$(row "P001 def:grid" back-translation confirmed "$th")")" == 2* && "$(g3 "$(row "P001 thm:main (i)" back-translation "failed: SC9" "$th")$(row "P001 thm:main" back-translation confirmed "$th")")" == 2* ]]'
+ok "text: confirmed on its label, level 2 again" '[ "$(g3 "$(row "P001 thm:main" back-translation confirmed "$th")")" = "2 Lean-verified" ] && [ -z "$(C recheck-needed)" ]'
+for x in "thm:main (i)" "all but thm:main" "thm:main part b" "thm:main, items i-iii" "every result besides thm:main"; do
+  ok "text: not a whole result, confirms nothing: $x" '[[ "$(g3 "$(row "P001 $x" back-translation confirmed "$th")")" == "1 accepted"* ]]'
+done
+ok "text: labels with a comma or \"and\"" '[ "$(g3 "$(row "P001 def:grid, alg:a and thm:main" back-translation confirmed "$th")")" = "2 Lean-verified" ]'
+ok "text: a check not done on another label does not stop the task" 'g3 "$(row "P001 def:grid" back-translation "not checked: too long" "$th")" >/dev/null; [ -n "$(C recheck-needed)" ]'
+printf '%s\n' '\begin{definition}\label{def:new} N. \end{definition}' >> $pt; nw=$(cm "a new definition")
+ok "text: a new definition is compared with the first check that saw it" '[ "$(g3 "$(row "P001 thm:main" back-translation confirmed "$nw")")" = "2 Lean-verified" ] && sed -i "s/ N\\. / N2. /" $pt && [[ "$(lv P001)" == "1 accepted"* ]] && C recheck-needed | grep -q " labels def:new$"'
+n2=$(cm "new definition changed")
+ok "text: not with a later check of something else, but with one that names it" '[[ "$(g3 "$(row "P001 thm:main" back-translation confirmed "$nw")$(row "P001 thm:main" back-translation confirmed "$n2")")" == "1 accepted"* ]] && [ "$(g3 "$(row "P001 thm:main" back-translation confirmed "$nw")$(row "P001 def:new" back-translation confirmed "$n2")")" = "2 Lean-verified" ]'
+git checkout -q -- catalogue; git reset -q --hard HEAD^
+sed -i 's/ G\. / G3. /; s/ X\. / X3. /' $pt; un=$(cm "a label that garden cannot name")
+ok "text: what no label names is asked on the whole paper" '[[ "$(C recheck-needed)" == "P001-first back-translation whole-paper "* ]] && [[ "$(g3 "$(row "P001 def:grid, cite:INC-P002-def:x" back-translation confirmed "$un")")" == "1 accepted"* ]] && [ "$(g3 "$(row P001 back-translation confirmed "$un")")" = "2 Lean-verified" ]'
+git checkout -q -- catalogue; git reset -q --hard HEAD^
+git checkout -q -- $pt
+sed -i 's/If n > 2, /If n > 3, /' $pt
+ok "text: a confirmation does not serve for the next change" '[[ "$(lv P001)" == "1 accepted"* ]]'
+git checkout -q -f "$main0"; git branch -qD textch
 gn() { row "$@" | sed 's/\\n$//' >> catalogue/garden.md; echo >> catalogue/garden.md; C check --base "$g0" 2>&1; git checkout -q -- catalogue/garden.md; }
 ok "certify: rows garden may add" '[[ "$(gn P001 coverage "incomplete: SC1")$(gn "P001 fig:a, tab:b" numerical "not checked: too long")$(gn P001 numerical "failed: 0.3, not 0.4 (E1)")" != *garden.md* ]]'
 gr() { printf "$rst" >> catalogue/garden.md; C check --base "$g0" 2>&1; }
@@ -834,6 +886,9 @@ stmt P001 main_v2 '[INC-P001, Theorem `thm:main`]'; printf '# SC\n\n## SC1 (2026
 git add -A; git commit -qm "one replaced"
 ok "certify: a replaced statement does not count" '(base=$(git rev-parse HEAD); [ -z "$(gb "P001 (1 frozen statements)" confirmed)" ] && [[ "$(gb "P001 (2 frozen statements)" confirmed)" == *"has 1 frozen"* ]])'
 git reset -q --hard HEAD^
+for x in "thm:main (i)" "all but thm:main" "thm:main part b" "thm:main, items i-iii"; do
+  ok "certify: a confirmation of a part of a result: $x" '[[ "$(gb "P001 $x" confirmed)" == *"confirms nothing"* && "$(gb "P001 $x" "not checked: the rest")" != *"confirms nothing"* ]]'
+done
 ok "certify: the whole paper, without it or with another" '[[ "$(gb P001 confirmed)" == *"how many statements"* && "$(gb "P001 (3 frozen statements)" confirmed)" == *"has 1 frozen statements"* ]]'
 printf '# Errata of P001\n' > papers/P001-first/errata.md
 ok "certify: an erratum is never deleted" '[[ "$(C check --base "$base" 2>&1)" == *"entries were removed"* ]]'
@@ -1140,6 +1195,10 @@ posted_n() { find "$t" -maxdepth 1 -name 'posted.*' | wc -l | tr -d ' '; }
 printf '%s\t%s\t%s\t%s\t%s\n' "2026-11-19 22:00:00" task prove P001-x 'ok pr #7 (turns 3, 60s, $1.5)' \
   "2026-11-19 22:01:00" ask-owner prove P001-x "see <!-- here --> and @bob" \
   "2026-11-19 22:02:00" ask-owner prove P001-x "a token sk-ant-oat01-ABCDEFGHIJKLMNOPQRSTUV leaked" > "$NIGHT_DIR/events.tsv"
+cp "$NIGHT_DIR/events.tsv" "$t/ev0"; rq=$(printf 'P001-a back-translation whole-paper \\R,\\nabla,%0600d\nP002-b numerical 2026-12-01\n' 7); rq1=${rq%%$'\n'*}
+ok "recheck: a line is given twice a night, then the next one; none left, nothing" '[ "$(recheck_next 2 <<< "$rq")" = "$rq1" ] && recheck_asked "$rq1" && [ "$(recheck_next 2 <<< "$rq")" = "$rq1" ] && recheck_asked "$rq1" && [ "$(recheck_next 2 <<< "$rq")" = "${rq#*$'"'\\n'"'}" ] && [ -z "$(recheck_next 0 <<< "$rq")" ]'
+rm -f "$NIGHT_DIR/events.tsv"
+ok "recheck: no event yet tonight" '[ "$(recheck_next 2 <<< "$rq")" = "$rq1" ] && [ -z "$(recheck_next 2 < /dev/null)" ]'; mv "$t/ev0" "$NIGHT_DIR/events.tsv"
 rm -f "$NIGHT_DIR/usage.tsv"
 usage_record ok "39 1795399200 74 1795111800 agent"
 ok "usage readings are recorded for the night (kind usage)" '[ "$(cut -f2- "$NIGHT_DIR/usage.tsv")" = "$(printf "usage\t-\t-\tok 39 1795399200 74 1795111800 agent")" ]'

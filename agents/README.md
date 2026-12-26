@@ -285,7 +285,8 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    reviews (`draft-judge` on a draft labelled `research` not judged since its last new result; `referee-scope`, then `referee-proofs`; `review-statements`; `review-pr`; then, for a
    Lean PR, the first rubric without a verdict on the head, `rubric-<name>`); every
    `INCOGNITA_ROTATION_EVERY` tasks a `garden` (only once a proof marker `catalogue/results/*.toml`
-   exists) or `bibliographer` task; the corrections of accepted papers: `revise` of disputed papers
+   exists) or `bibliographer` task (before it, a `garden` on the papers of `certify.py
+   recheck-needed`); the corrections of accepted papers: `revise` of disputed papers
    (errata entries neither revised nor resolved), `formalize-statements` for the corrected
    statements (errata entries revised but not resolved, unresolved statement corrections), `revise`
    for dependency checks (`certify.py depchecks`: a dependency has a newer version than the one

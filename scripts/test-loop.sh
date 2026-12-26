@@ -859,6 +859,17 @@ nopass "failed re-check on current tree (no fix since): no garden loop" "== task
 on_main catalogue/garden.md "$(printf '| Date | Model | Item | Check | Outcome | Main |\n|---|---|---|---|---|---|\n| 2026-11-20 | m | P001 | back-translation | failed: SC1 | %s |\n| 2026-11-30 | m | P001 | back-translation | confirmed: ok | %s |\n' "$fail_sha" "$same_sha")"
 printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 nopass "confirmed re-check: no priority garden" "== task: garden -"
+# A theorem changed since the Lean was checked (owner, 2026-12-26): not level 2, so priority garden too.
+on_main Statements/P001/a_v2.lean "$(printf '/-! # P001, x -/\n\n/-- [INC-P001, Theorem `thm:main`] -/\ntheorem Incognita.Statements.P001.a_v2 : True := by\n  sorry\n')"
+on_main papers/P001-a/paper.tex '\begin{theorem}\label{thm:main} T, not as frozen. \end{theorem}'
+printf 'P001 a proved\nP001 a_v2 proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
+pass "a theorem changed since its Lean was checked: priority garden" "== task: garden -"
+pass "its task.md names what to compare again" "Priority re-verification after fix: P001-a (back-translation of what changed: thm:main)"
+ask() { printf '%s\trecheck-asked\t-\tP001-a\tP001-a back-translation labels thm:main\n' "$(date '+%F %T')" >> "$t/home/state/nights/$(date +%F)/events.tsv"; }
+ask; pass "asked once tonight: once more" "Priority re-verification after fix: P001-a"
+ask; nopass "asked twice tonight: not again, though not settled" "== task: garden -"
+rm -f "$t/home/state/nights/$(date +%F)/events.tsv"
+( cd "$t/w" && git rm -q papers/P001-a/paper.tex Statements/P001/a_v2.lean && git commit -qm "main: as before" && git push -q "$t/origin.git" main )
 # A claim without a frozen statement (owner, 2026-12-23): every frozen statement is proved, but an open
 # SC keeps the paper below level 2, as in scripts/certify.py: statements first, no gardening of it.
 # (P001-a is a definitions paper here: nothing is frozen in a roadmap without one.)
