@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.severalSourceClass"
+module = "Incognita.TransferBandits.SeveralSources"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "def:drift"
+meaning = "The drift class with several sources: the pairs of target laws and of source laws indexed by arms x sources such that, for every source i, the target laws and the laws of the source i satisfy the drift condition B of one source with the bounds k -> L (k, i)."
+conventions = "Theta_m, Theta_m^<, Theta_m^+ and Theta_m^{+,<} are the cases B = meanBand (P003), strictMeanBand, oneSidedMeanBand and strictOneSidedMeanBand (P008). The laws of the source i are Mathlib's Kernel.sectL. Without any source the condition is empty; the statements ask for at least one."
+source = "[INC-P016, def:drift]"
+
+[checks]
+witness = ["Incognita.P016.nuHalf_mem_severalSourceClass"]
+known_cases = ["Incognita.TransferBandits.mem_severalSourceClass_meanBand", "Incognita.TransferBandits.mem_severalSourceClass_strictMeanBand", "Incognita.TransferBandits.mem_severalSourceClass_oneSidedMeanBand", "Incognita.TransferBandits.mem_severalSourceClass_strictOneSidedMeanBand"]
+exclusion = []
+non_vacuity = ["Incognita.P016.several_sources_alternative_satisfiable", "Incognita.P016.several_sources_lower_bound_satisfiable"]

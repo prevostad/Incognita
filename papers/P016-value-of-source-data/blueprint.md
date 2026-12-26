@@ -26,6 +26,14 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:perturb | frozen | `Incognita.Statements.P016.strict_alternatives` | decision 8; proof: `Incognita.P016.strict_alternatives` |
 | lem:perturb | proved | `Incognita.P016.strict_alternatives` | in `Incognita/P016/StrictAlternatives.lean`, as in the paper, with `1 - s = e^{-η}`. Hypotheses not used: those on `P, P'` and the finiteness of the divergences |
 | thm:main | frozen | `Incognita.Statements.P016.sample_path_lower_bound` | (i), (ii) and (iii); decision 7; complete draft, without `sorry`, in `Exploration/P016/SamplePathLowerBound.lean` and `InnerAlternative.lean` |
+| lem:convex | frozen | `Incognita.Statements.P016.constant_convex` | proof: `Incognita.P016.constant_convex` |
+| def:drift | definition | `Incognita.TransferBandits.severalSourceClass`, with the bands `meanBand` (P003), `strictMeanBand`, `oneSidedMeanBand`, `strictOneSidedMeanBand` (P008) | decision 9; `Incognita/TransferBandits/SeveralSources.lean` |
+| lem:alt-several | frozen | `Incognita.Statements.P016.several_sources_alternative` | decisions 9, 10; proof: `Incognita.P016.several_sources_alternative` |
+| thm:several | frozen | `Incognita.Statements.P016.several_sources_lower_bound` | both claims; decisions 7, 9, 10; proof: `Incognita.P016.several_sources_lower_bound` |
+| prop:scale | frozen | `Incognita.Statements.P016.learner_rate` | both claims; decisions 7, 11; proof: `Incognita.P016.learner_rate` |
+| lem:ceiling | frozen | `Incognita.Statements.P016.ceiling_formula` | eq:ceiling and the Lipschitz bound; proof: `Incognita.P016.ceiling_formula` |
+| cor:nobest | frozen | `Incognita.Statements.P016.no_best_learner` | decision 11; proof: `Incognita.P016.no_best_learner` |
+| prop:peek | frozen | `Incognita.Statements.P016.stopping_property_needed` | decision 12; proof: `Incognita.P016.stopping_property_needed` |
 
 ## Modelling decisions
 
@@ -52,8 +60,10 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
    `π : ℕ → PriorDataAlgorithm (Source ι) α`, and the game at horizon `T` is that of `π T`. A source
    strategy is `ρ : ℕ → SourceSpace ι → ι → ℕ`; it is asked to be measurable, or a size rule at every
    `T` (`IsSourceStrategy`). The value at `T = 0` is an artefact of the indexing: every claim is a
-   limit. The prior randomisation `U'` is P003's sequence of independent uniform variables, where
-   the paper has a variable with values in any measurable space `𝒰` (as in decision 6 of P013).
+   limit, except "not made of size rules" in prop:peek, which is stated for `T ≥ 1` (decision 12), and
+   the suprema over `T`, where `T = 0` adds the value `0` (decision 11). The prior randomisation `U'`
+   is P003's sequence of independent uniform variables, where the paper has a variable with values in
+   any measurable space `𝒰` (as in decision 6 of P013).
    Nothing is lost (a modelling remark, not formalised). There are countably many events
    `{N'(T) = n}`, each in a product σ-field, so they involve countably many measurable sets `A_m` of
    `𝒰`, and `U'` enters the sizes only through `W = (1_{A_m}(U'))_m`, with values in `{0,1}^ℕ`. The
@@ -85,6 +95,24 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
    cor:same-laws, `ENNReal.ofReal` is the positive part.
 8. **Statements on one arm.** lem:perturb is about `P = ν_a`, `P' = ν'_a`, `l = L_a` and `μ = μ⋆`, as
    decision 10 of P013.
+9. **Several sources.** The stacks are indexed by `α × Fin m`, the pair `(k, i)` being the source `i`
+   of the arm `k`. The four classes of def:drift are one definition, `severalSourceClass B L`: every
+   source satisfies the condition `B` of one source, for the four sets `B` of P003 and P008. The
+   lemmas `mem_severalSourceClass_*` give the four classes as the paper writes them.
+10. **`𝒦_inf` in thm:several.** `𝒦_a` and `𝒦^{(i)}_a` are LMLExplore's `kInfUpper`, in `ℝ≥0∞`. `1/𝒦_a`
+    is the inverse in `ℝ≥0∞`, `0` for `𝒦_a = ∞` (`μ⋆ = 1`), as in the paper; `𝒦_a > 0` for a
+    suboptimal arm. The `𝒦^{(i)}_a` are finite (levels below `1`), so `toReal` loses nothing.
+11. **Lower limits of ratios.** `liminf_T E[N_a(T)]/log T` is a `liminf` in `ℝ≥0∞`, and `1/𝒦^∞_a` the
+    inverse in `ℝ≥0∞`. `sup_{T ≥ 1}` includes `T = 0`, where the number of pulls is `0`. In
+    cor:nobest the paper's critical arm is a suboptimal arm (def:constant), a separate hypothesis in
+    Lean. The learner `π'` is only asserted to exist: `Capped-Transfer` is in the proof.
+12. **Sizes in prop:peek.** The claims on the sizes (not size rules, uniform limit, limit of the
+    constant) are on the stacks with values in `[0, 1]` (`unitSourceSpace`, `IsUnitSizeRule` of
+    P003): on real stacks, a strategy that breaks the stopping property only outside `[0, 1]`, a null
+    set, would pass for "not made of size rules". The latter is the negation of "a size rule for
+    every `T ≥ 1`", the form of case (A). The horizons of def:model are `T ≥ 1`; this claim is not a
+    limit, so `T = 0` is excluded explicitly: a strategy that breaks the stopping property only at
+    `T = 0` would otherwise pass.
 
 ## Back-translations
 
@@ -186,15 +214,94 @@ divergence from `ν_a`. (ii) If `a` is not critical, then for every `ε > 0` the
 Difference with the paper's node: `U'` is a sequence of uniform variables, without loss
 (decision 4); decision 7 for the form of (iii).
 
+### `Incognita.Statements.P016.constant_convex` (lem:convex)
+
+From the Lean alone: at least two arms, one of the four distances, bounds `L_k > 0`, instances
+`ν, ν'` with laws on `[0, 1]`, and an arm `a` with `m(ν_a) < μ⋆`. The real function `c ↦ D_a(c)`, the
+infimum of the `x > 0` with `J_a(x, c) ≥ 1`, is convex on `[0, ∞)`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P016.several_sources_alternative` (lem:alt-several)
+
+From the Lean alone: at least two arms, `m ≥ 1` sources, bounds `L_{(k,i)} > 0`. `I` is the class of
+the pairs `(ν, ν')` such that, for every source `i`, `ν` and the laws `k ↦ ν'_{(k,i)}` are on `[0, 1]`
+and satisfy, for every `k`, one of: `|m(ν_k) - m(ν'_{(k,i)})| ≤ L_{(k,i)}`, the same with `<`,
+`m(ν_k) - m(ν'_{(k,i)}) ≤ L_{(k,i)}`, the same with `<`. Let `(ν, ν') ∈ I`, `m(ν_a) < μ⋆ < 1` and
+`η > 0`. There is a pair `(ν̃, ν̃') ∈ I`, equal to `(ν, ν')` outside the arm `a`, with `m(ν̃_a) > μ⋆`,
+`KL(ν_a, ν̃_a) ≤ 𝒦_inf(ν_a, μ⋆) + η` and, for every `i`,
+`KL(ν'_{(a,i)}, ν̃'_{(a,i)}) ≤ 𝒦_inf(ν'_{(a,i)}, μ⋆ - L_{(a,i)}) + η`, and `ν̃'_{(a,i)} = ν'_{(a,i)}` if
+`m(ν'_{(a,i)}) > μ⋆ - L_{(a,i)}`.
+
+Difference with the paper's node: none in content. "The setting of thm:several" is kept without its
+strategy, learner and tightness hypothesis, which the lemma does not mention.
+
+### `Incognita.Statements.P016.several_sources_lower_bound` (thm:several)
+
+From the Lean alone: `I`, `(ν, ν') ∈ I` and `a` as in the previous statement (`μ⋆ = 1` allowed),
+source stacks indexed by the pairs (arm, source), and Assumption (A/B) on `I`. Let
+`κ = 𝒦_inf(ν_a, μ⋆)` and `κ'_i = 𝒦_inf(ν'_{(a,i)}, μ⋆ - L_{(a,i)})`. If the laws of
+`N'_{(a,i)}(T)/log T`, `T ≥ 2`, are tight for every `i` with `m(ν'_{(a,i)}) = μ⋆ - L_{(a,i)}`, then for
+every `ε > 0` the probability that `N_a(T) < κ⁻¹ (log T - ∑_i κ'_i N'_{(a,i)}(T))_+ - ε log T` tends
+to `0`; and for every `ε > 0` and all large `T`,
+`κ⁻¹ E[(1 - ∑_i κ'_i N'_{(a,i)}(T)/log T)_+] ≤ E[N_a(T)]/log T + ε`.
+
+Difference with the paper's node: `U'` is a sequence of uniform variables, without loss
+(decision 4); decisions 7 and 10 for the form.
+
+### `Incognita.Statements.P016.learner_rate` (prop:scale)
+
+From the Lean alone: `I`, `(ν, ν')` and `a` as in `sample_path_lower_bound`, and a sequence of
+learners consistent on `I` for every sequence of constant sizes. There is a nondecreasing
+`g : ℕ → [1, ∞)` tending to infinity such that, for all constant sizes `n(T)` with
+`n_a(T) ≤ g(T) log T` for `T ≥ 2`: for every `ε > 0` and all large `T`,
+`D_a(n_a(T)/log T) ≤ E[N_a(T)]/log T + ε`; and `1/𝒦^∞_a ≤ liminf_T E[N_a(T)]/log T`.
+
+Difference with the paper's node: decisions 7 and 11 for the form.
+
+### `Incognita.Statements.P016.ceiling_formula` (lem:ceiling)
+
+From the Lean alone: let `β(P, l)` be the supremum of the means of the laws of `[0, 1]` within `l` of
+`P`, for `P` on `[0, 1]` and `l ≥ 0`. For the mean gap and `W₁`, `β(P, l) = min(m(P) + l, 1)`. For the
+total variation and the Kolmogorov distance, `β(P, l) = 1 - ∫_0^1 max(P([0, u]) - l, 0) du`. For the
+four distances, `|β(P, l) - β(P', l)| ≤ W₁(P, P')`.
+
+Difference with the paper's node: none.
+
+### `Incognita.Statements.P016.no_best_learner` (cor:nobest)
+
+From the Lean alone: `I`, `(ν, ν')` and `a` as in `sample_path_lower_bound`, with `a` critical, and a
+sequence of learners `π` consistent on `I` for every sequence of constant sizes. There are a sequence
+of learners `π'` with the same consistency and constant sizes `n(T)` such that, for these sizes,
+`1/𝒦^∞_a ≤ liminf_T E_π[N_a(T)]/log T`, `1/𝒦^∞_a > 0`, and `sup_T E_{π'}[N_a(T)] < ∞`.
+
+Difference with the paper's node: decision 11 for the form.
+
+### `Incognita.Statements.P016.stopping_property_needed` (prop:peek)
+
+From the Lean alone: at least two arms, one of the four distances, bounds `L_k > 0`. There are
+measurable sizes `N'(T)` and a sequence of learners such that: on the stacks with values in `[0, 1]`,
+it is false that `N'(T)` is a size rule for every `T ≥ 1`; the learners are consistent on the closed
+class `Θ` for the sizes `N'(T)`; for every arm `k`, `N'_k(T)/log T → 0` uniformly over the stacks with
+values in `[0, 1]` and over the uniform variables; and, for every `(ν, ν') ∈ Θ` and every arm `a` with
+`m(ν_a) < μ⋆` and `m(ν'_a) + L_a < μ⋆`: `sup_T E[N_a(T)] < ∞`; `D_a(N'_a(T)/log T) → D_a(0)` at every
+such point; and `D_a(0) = 1/𝒦_inf(ν_a, μ⋆)`.
+
+Difference with the paper's node: decision 12 for the form.
+
 ## Open problems
 
-No node is ambiguous or seems false. These nodes have no frozen statement yet:
+No node is ambiguous or seems false. These nodes have no frozen statement yet: `thm:tight`,
+`cor:exact`, `cor:budget`, `prop:price`, `lem:cap-event`, `lem:opt`, `lem:cap-opt`, `lem:sub`. They
+need the learner `Capped-Transfer` or its schedule (`def:rounded`, `def:tight`), to be defined in the
+next pull request:
 
-- lower bounds: `lem:convex`, `lem:alt-several`, `thm:several` (with `def:drift`), `prop:scale`;
-  `lem:ceiling`. The definitions they need exist, except the four classes of `def:drift`, for which
-  the case of one source is in P008 (`meanBand`, `strictMeanBand`, `oneSidedMeanBand`,
-  `strictOneSidedMeanBand`);
-- the learner `Capped-Transfer` (`def:rounded`, `def:tight`) and its results: `thm:tight`,
-  `cor:exact`, `cor:budget`, `cor:nobest`, `prop:price`, `prop:peek`, `lem:cap-event`, `lem:opt`,
-  `lem:cap-opt`, `lem:sub`. P013's `seededTransfer`, `gridIndex` and `RoundingSeed` are the
-  objects to reuse first.
+- the schedule `(ψ, M, g, σ, τ)`, with P013's `IsBonus`, `IsFastGridSchedule` and `bonusRate`;
+- the learner for a fixed rounding seed, a transfer learner of P003 like `seededTransfer`. Its index
+  is P013's `gridIndex` with the bounds `L_k + σ_t`. It pulls a maximiser of the index among the arms
+  that are not dropped. The leader is the first maximiser of `μ̂_k - w_k` for the enumeration
+  `Fintype.equivFin α`. Then come the mixture over the seed (`exists_transferAlgorithm_mixture`) and
+  `TransferAlgorithm.toPriorData`;
+- the measurability of its kernels. `gridIndex` factors through counts, but the dropping rule reads
+  `unitCeiling` at the empirical law of the raw source values: its measurability in these values
+  follows from the closed forms of `ceiling_formula`, for values in `[0, 1]`.

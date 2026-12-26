@@ -1,0 +1,12 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P016.ceiling_formula
+sha256 ad6482d1b1107f0592b080c8c6a523ebdac83185c464d3e3c61418e8cde8395a
+constant def Incognita.TransferBandits.unitCeiling
+constant def Incognita.TransferBandits.unitDistanceClasses
+constant def Incognita.TransferBandits.unitIpm
+constant def Incognita.TransferBandits.unitKsClass
+constant def Incognita.TransferBandits.unitMeanClass
+constant def Incognita.TransferBandits.unitTvClass
+constant def Incognita.TransferBandits.unitW1Class
+constant theorem Incognita.Statements.P016.ceiling_formula
