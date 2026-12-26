@@ -491,3 +491,11 @@ referee-proofs round 3 (PF3.1, verdict accept, style). No defect disputed; no st
   margin) or more remains in either build; the widest left is 70.2 pt (proof of `lem:bsp-leader`,
   Step 3), within the margin, in a node no report concerns, so left as is.
 - PF3.1 (style): fixed. `\uses` of `def:tilted` now has `def:instance` and `def:infomodel`.
+
+# Dependency check P000v5 -> v6 (2026-12-26, revise, claude-opus-5-6)
+
+Not affected (`dependency-checks.md`); `paper.tex` and `DOSSIER.md` unchanged, `depends_on` moved to
+P000v6. Method: a script compared the two versions of P000's `paper.tex`: the environments (nodes,
+proofs, open questions, figures), the labels and the headings are identical and in the same order; the
+only changes are a header comment and sentences on figures (erratum E2 of P000). The three cited nodes of
+this paper were read again against v6: no difference with the restatements.

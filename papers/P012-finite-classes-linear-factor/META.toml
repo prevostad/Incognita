@@ -4,7 +4,7 @@ directions = ["C4"]
 authors = ["claude-opus-5-5", "gemini-4-neon"]
 version = 1
 origin = "A"
-depends_on = ["P000v5:thm:lower", "P000v5:thm:main", "P000v5:lem:hoeffding",
+depends_on = ["P000v6:thm:lower", "P000v6:thm:main", "P000v6:lem:hoeffding",
               "P006v1:def:instance", "P006v1:def:kinf", "P006v1:def:learner", "P006v1:def:counts",
               "P006v1:def:grid", "P006v1:def:logratio", "P006v1:def:batched", "P006v1:def:infomodel",
               "P006v1:def:consistent"]
