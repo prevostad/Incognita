@@ -45,21 +45,6 @@ lemma iSup_exp_bonus_lt_top {ψ : ℕ → ℝ} (hψ : IsBonus ψ) (A : ℝ) :
     _ ≤ (((m + 1 : ℕ) : ℝ) + 1) * |A| := by gcongr
     _ ≤ ((m₀ : ℝ) + 1) * |A| := by gcongr
 
-/-- If `d ≤ Λ`, then `1 ≤ e^Λ e^{-d}`. -/
-private lemma one_le_exp_mul_exp_neg {d : ℝ} {Λ : ℝ≥0∞} (h : ENNReal.ofReal d ≤ Λ) :
-    1 ≤ EReal.exp ((Λ : ℝ≥0∞) : EReal) * ENNReal.ofReal (Real.exp (-d)) := by
-  have hle : ((d : ℝ) : EReal) ≤ ((Λ : ℝ≥0∞) : EReal) := by
-    refine le_trans ?_ (EReal.coe_ennreal_le_coe_ennreal_iff.2 h)
-    rw [EReal.coe_ennreal_ofReal]
-    exact EReal.coe_le_coe_iff.2 (le_max_left _ _)
-  calc (1 : ℝ≥0∞) = ENNReal.ofReal (Real.exp d) * ENNReal.ofReal (Real.exp (-d)) := by
-        rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add, add_neg_cancel, Real.exp_zero,
-          ENNReal.ofReal_one]
-    _ ≤ _ := by
-        gcongr
-        rw [← EReal.exp_coe]
-        exact EReal.exp_monotone hle
-
 /-- [INC-P013, proof of Lemma `lem:opt-fast`] With the bonus, the constants of the round `t` are
 absorbed: `C₁(m) (1 + C₂(m)) e^{-δ⁺_t} = e^{(m+1)(A - ψ(m))} e^{-δ_t}` with `m = M_t`. -/
 private lemma bonus_absorbs {b₁ b₂ A : ℝ} (hb₁ : 0 < b₁) (hb₂ : 0 < b₂)
@@ -126,24 +111,9 @@ theorem optimal_arm_bonus {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpa
     have hC₂ := one_le_one_div_one_sub_exp_pow (M t) (b := 2 * θ ^ 3) (by positivity)
     rw [← hi]
     refine (hΛ T t ht hm).trans ?_
-    calc _ ≤ ∫⁻ p, EReal.exp ((Λ (M t) p : ℝ≥0∞) : EReal) * ENNReal.ofReal
-          (Real.exp (-bonusRate ψ M t) * (1 / (1 - Real.exp (-(2 * θ ^ 3))) ^ (M t + 1))) ∂_ := by
-          refine lintegral_mono fun p ↦ ?_
-          have hsplit : Real.exp (-bonusRate ψ M t) *
-              (1 / (1 - Real.exp (-(2 * θ ^ 3))) ^ (M t + 1)) = Real.exp (-bonusRate ψ M t) +
-                Real.exp (-bonusRate ψ M t) *
-                  (1 / (1 - Real.exp (-(2 * θ ^ 3))) ^ (M t + 1) - 1) := by ring
-          rw [hsplit, ENNReal.ofReal_add (Real.exp_pos _).le
-            (mul_nonneg (Real.exp_pos _).le (sub_nonneg.2 hC₂)), mul_add]
-          refine add_le_add ?_ le_rfl
-          split_ifs with h
-          · exact one_le_exp_mul_exp_neg h
-          · exact bot_le
-      _ ≤ ENNReal.ofReal (1 / (1 - Real.exp (-(η ^ 3 / 4))) ^ (M t + 1)) * ENNReal.ofReal
-          (Real.exp (-bonusRate ψ M t) * (1 / (1 - Real.exp (-(2 * θ ^ 3))) ^ (M t + 1))) := by
-          rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top]
-          gcongr
-          exact hmom (M t) hm
+    calc _ ≤ ENNReal.ofReal (1 / (1 - Real.exp (-(η ^ 3 / 4))) ^ (M t + 1)) * ENNReal.ofReal
+          (Real.exp (-bonusRate ψ M t) * (1 / (1 - Real.exp (-(2 * θ ^ 3))) ^ (M t + 1))) :=
+          lintegral_ite_add_exp_mul_le (hmom (M t) hm) hC₂ _
       _ = ENNReal.ofReal (Real.exp (((M t : ℝ) + 1) * (A - ψ (M t)))) *
           ENNReal.ofReal (Real.exp (-explorationRate t)) := by
           rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← bonus_absorbs (by positivity)
