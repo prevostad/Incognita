@@ -37,6 +37,8 @@ builds this learner. The next ones are described in "Plan of the next pull reque
 | prop:threshold | frozen | Incognita.Statements.P015.uniform_degree | (i); proof: Incognita.P015.uniform_degree |
 | prop:threshold | frozen | Incognita.Statements.P015.worst_regret_lower | (ii); modelling decision 17; proof: Incognita.P015.worst_regret_lower |
 | lem:family | lemma | Incognita.P015.exists_natParam_regularity, Incognita.P015.expFamilyDiv_sub_le | not frozen yet; the parts that the proofs use: $\theta$ is Lipschitz on $\mathcal J$, $\psi$ is below its tangent plus a quadratic term, $\mathrm{kl}$ is Lipschitz in its second argument |
+| lem:gaussmin | lemma | Incognita.P015.le_tiltCost_add_gaussianReal | not frozen yet; the lower bound on the cost for $n'=1$ and $n=x$, for all real $\rho$ and $\xi$; the minimiser is in the proof of `lower_sup_gaussian` |
+| thm:lower | lemma | Incognita.P015.frequently_lt_of_recursion, Incognita.P015.exists_tiltCost_add_lt | Steps 2 and 3 of the proof |
 | lem:llr | lemma | Incognita.P015.exists_measureReal_le_exp_add, Incognita.P015.measureReal_le_exp_add_exp_mul | not frozen yet; one inequality, $P(E)\le e^{-sz}+e^{G+z}P'(E)$, in place of the bound on the log-likelihood ratio; see "Proofs of the lower bounds" |
 | prop:threshold | lemma | Incognita.P015.exists_blind_instance | Steps 1 and 2 of the proof |
 | lem:middle | lemma | Incognita.P015.exists_slice_bound | not frozen yet; for one slice of the cost against $\xi$, with `prop:key` in one inequality; see "Proofs of the lower bounds" |
@@ -230,6 +232,13 @@ for a consistent learner and every $\varepsilon>0$; the rank from which this hol
 $\varepsilon$. For a $\beta$-uniform learner every slice then has a probability that tends to 0, and finitely many slices
 cover the event $V_\ell\le(1-\varepsilon)\log T$. Proposition `prop:key` follows from the same bound by the paper's choice
 of a slice of large probability; this step is not in Lean.
+
+`thm:lower`(ii), (iii) and the two corollaries follow the paper (`Incognita/P015/LowerLimsup.lean` and
+`Incognita/P015/Corollaries.lean`), with two small differences. The strict inequality in (ii) takes $\rho=\xi$ close to
+$\mu_a$ as in the paper, but uses the three-point identity
+$\mathrm{kl}(\xi,\mu_\star)=\mathrm{kl}(\mu_a,\mu_\star)-\mathrm{kl}(\mu_a,\xi)-(\xi-\mu_a)(\theta(\mu_\star)-\theta(\xi))$ and the
+continuity of $\theta$ instead of Lemma `lem:family`(iv). The minimum in (iii) is written as a sum of three squares.
+For `cor:hy` the Bernoulli laws are the exponential family of $\mathrm{Ber}(1/2)$ (`meanBandit_bernoulliMeasure`).
 
 ## Plan of the next pull requests
 
