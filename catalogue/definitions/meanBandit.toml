@@ -11,4 +11,4 @@ source = "[INC-P015, Definition def:instance]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.integral_id_meanBandit", "Incognita.BatchedBandits.gap_meanBandit", "Incognita.BatchedBandits.meanBandit_gaussianReal", "Incognita.BatchedBandits.isMarkovKernel_meanBandit"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P015.path_cost_lower_satisfiable", "Incognita.P015.lower_limsup_satisfiable", "Incognita.P015.incompatible_satisfiable", "Incognita.P015.worst_regret_lower_satisfiable"]

@@ -776,6 +776,13 @@ public import Statements.P014.uninformed_fit
 public import Statements.P014.units_attained
 public import Statements.P014.units_lower
 public import Statements.P014.wrong_estimates_rare
+public import Statements.P015.hy_remainder
+public import Statements.P015.incompatible
+public import Statements.P015.lower_limsup
+public import Statements.P015.lower_sup_gaussian
+public import Statements.P015.path_cost_lower
+public import Statements.P015.uniform_degree
+public import Statements.P015.worst_regret_lower
 public import Statements.P016.ceiling_formula
 public import Statements.P016.change_of_measure
 public import Statements.P016.constant_convex

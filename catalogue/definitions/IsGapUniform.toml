@@ -11,4 +11,4 @@ source = "[INC-P015, Definition def:uniform]"
 witness = ["Incognita.BatchedBandits.isGapUniform_const"]
 known_cases = ["Incognita.BatchedBandits.IsGapUniform.isConsistentAtBatchEnds"]
 exclusion = ["Incognita.BatchedBandits.not_isGapUniform_const"]
-non_vacuity = []
+non_vacuity = ["Incognita.P015.path_cost_lower_satisfiable", "Incognita.P015.lower_limsup_satisfiable", "Incognita.P015.uniform_degree_satisfiable"]
