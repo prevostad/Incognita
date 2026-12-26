@@ -31,6 +31,43 @@ open scoped ENNReal unitInterval Topology
 
 namespace Incognita.P013
 
+open Classical in
+/-- A variable at most `B` plus the number of empirical laws of an i.i.d. sequence at distance at
+least `ϱ / 2` of their law has an expectation at most `B + 128 / ϱ³`. -/
+lemma lintegral_le_add_deviation {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
+    [IsProbabilityMeasure Q] {P : ProbabilityMeasure ℝ} (hP : P ∈ unitIntervalLaws)
+    {X : ℕ → Ω → ℝ} (hX : ∀ j, Measurable (X j)) (hlaw : ∀ j, Q.map (X j) = P)
+    (hind : iIndepFun X Q) {ϱ : ℝ} (hϱ : ϱ ∈ Set.Ioc (0 : ℝ) 1) (T : ℕ) {B : ℝ≥0∞} {f : Ω → ℝ≥0∞}
+    (hf : ∀ᵐ ω ∂Q, f ω ≤ B + ∑ n ∈ Icc 1 T, if ϱ / 2 ≤ unitIpm unitW1Class
+      ((n : ℝ≥0∞)⁻¹ • ∑ j ∈ range n, Measure.dirac (X j ω)) P then 1 else 0) :
+    ∫⁻ ω, f ω ∂Q ≤ B + ENNReal.ofReal (128 / ϱ ^ 3) := by
+  set E : ℕ → Set Ω := fun n ↦ {ω | ϱ / 2 ≤ unitIpm unitW1Class
+    ((n : ℝ≥0∞)⁻¹ • ∑ j ∈ range n, Measure.dirac (X j ω)) P}
+  have hdev := (w1_empirical.2 hP hX hlaw hind (ϱ / 2)
+    ⟨half_pos hϱ.1, by linarith [hϱ.1, hϱ.2]⟩).2
+  have hF (n : ℕ) : MeasurableSet (toMeasurable Q (E n)) := measurableSet_toMeasurable _ _
+  calc _ ≤ ∫⁻ ω, (B + ∑ n ∈ Icc 1 T, (toMeasurable Q (E n)).indicator 1 ω) ∂Q := by
+        refine lintegral_mono_ae (hf.mono fun ω hω ↦ hω.trans ?_)
+        refine add_le_add le_rfl (sum_le_sum fun n _ ↦ ?_)
+        split_ifs with h
+        · rw [Set.indicator_of_mem (subset_toMeasurable _ _ (show ω ∈ E n from h)), Pi.one_apply]
+        · exact bot_le
+    _ = B + ∑ n ∈ Icc 1 T, Q (E n) := by
+        rw [lintegral_add_left measurable_const, lintegral_const, measure_univ, mul_one,
+          lintegral_finsetSum _ fun n _ ↦ measurable_one.indicator (hF n)]
+        refine congrArg _ (sum_congr rfl fun n _ ↦ ?_)
+        rw [lintegral_indicator_one (hF n), measure_toMeasurable]
+    _ ≤ _ := by
+        refine add_le_add le_rfl ?_
+        have hshift : ∑ n ∈ Icc 1 T, Q (E n) = ∑ n ∈ range T, Q (E (n + 1)) := by
+          rw [range_eq_Ico, sum_Ico_add' (fun n ↦ Q (E n)) 0 T 1]
+          rfl
+        rw [hshift]
+        refine (_root_.sum_le_tsum (range T)).trans (hdev.trans_eq ?_)
+        congr 1
+        field_simp
+        norm_num
+
 /-- For the two schedules of [INC-P013, sec:refined], the rate is `(1 + o(1)) log T`. -/
 lemma tendsto_rate_div_log {M : ℕ → ℕ} {δ : ℕ → ℝ} (h : IsRoundedSchedule M δ) :
     Tendsto (fun T : ℕ ↦ δ T / Real.log T) atTop (𝓝 1) := by
@@ -121,45 +158,19 @@ lemma lintegral_onlineKernel_highPullCount_le (h𝓕 : 𝓕 ∈ unitDistanceClas
   rw [lintegral_onlineKernel_eq_arrayMeasure halg T (f := fun h ↦
     (highPullCount 𝓕 L M δ w a m (s, h) : ℝ≥0∞)) ((measurable_highPullCount 𝓕 L M δ w a m T).comp
       measurable_prodMk_left)]
-  -- the deviations of the raw empirical laws, for the stack of `a`
   set Pr := Bandits.ArrayModel.arrayMeasure ν
-  set E : ℕ → Set (Bandits.ArrayModel.ProbSpace α ℝ) := fun n ↦ {ω | ϱ / 2 ≤ unitIpm unitW1Class
-    ((n : ℝ≥0∞)⁻¹ • ∑ j ∈ range n, Measure.dirac (ω.2 j a)) P}
   have hXm (j : ℕ) : Measurable fun ω : Bandits.ArrayModel.ProbSpace α ℝ ↦ ω.2 j a := by fun_prop
   have hlaw (j : ℕ) : Pr.map (fun ω ↦ ω.2 j a) = P := by
     rw [hPν]; exact Bandits.ArrayModel.map_snd_apply_arrayMeasure j a
   have hind : iIndepFun (fun (j : ℕ) (ω : Bandits.ArrayModel.ProbSpace α ℝ) ↦ ω.2 j a) Pr :=
     (Bandits.iIndepFun_snd_apply_prod_streamMeasure _ ν).precomp (g := fun j : ℕ ↦ (j, a))
       fun _ _ h ↦ (Prod.mk.inj h).1
-  have hdev := (w1_empirical.2 hP hXm hlaw hind (ϱ / 2)
-    ⟨half_pos hϱ.1, by linarith [hϱ.1, hϱ.2]⟩).2
   have hIcc : ∀ᵐ ω ∂Pr, ∀ j, ω.2 j a ∈ Set.Icc (0 : ℝ) 1 :=
     ae_all_iff.2 fun j ↦ ae_of_ae_map (hXm j).aemeasurable (by
       rw [hlaw j]; exact mem_unitIntervalLaws_iff.1 hP)
-  have hF (n : ℕ) : MeasurableSet (toMeasurable Pr (E n)) := measurableSet_toMeasurable _ _
-  calc _ ≤ ∫⁻ ω, (B + ∑ n ∈ Icc 1 T, (toMeasurable Pr (E n)).indicator 1 ω) ∂Pr := by
-        refine lintegral_mono_ae ?_
-        filter_upwards [hIcc, highPullCount_le_card (ν := ν) h𝓕 hM hδ a m T w s halg] with ω hω hle
-        refine ((Nat.cast_le.2 hle).trans (hB _ hω)).trans ?_
-        refine add_le_add le_rfl (sum_le_sum fun n _ ↦ ?_)
-        split_ifs with h
-        · rw [Set.indicator_of_mem (subset_toMeasurable _ _ (show ω ∈ E n from h)), Pi.one_apply]
-        · exact bot_le
-    _ = B + ∑ n ∈ Icc 1 T, Pr (E n) := by
-        rw [lintegral_add_left measurable_const, lintegral_const, measure_univ, mul_one,
-          lintegral_finsetSum _ fun n _ ↦ measurable_one.indicator (hF n)]
-        refine congrArg _ (sum_congr rfl fun n _ ↦ ?_)
-        rw [lintegral_indicator_one (hF n), measure_toMeasurable]
-    _ ≤ _ := by
-        refine add_le_add le_rfl ?_
-        have hshift : ∑ n ∈ Icc 1 T, Pr (E n) = ∑ n ∈ range T, Pr (E (n + 1)) := by
-          rw [range_eq_Ico, sum_Ico_add' (fun n ↦ Pr (E n)) 0 T 1]
-          rfl
-        rw [hshift]
-        refine (_root_.sum_le_tsum (range T)).trans (hdev.trans_eq ?_)
-        congr 1
-        field_simp
-        norm_num
+  refine lintegral_le_add_deviation hP hXm hlaw hind hϱ T ?_
+  filter_upwards [hIcc, highPullCount_le_card (ν := ν) h𝓕 hM hδ a m T w s halg] with ω hω hle
+  exact (Nat.cast_le.2 hle).trans (hB _ hω)
 
 omit [Fintype α] [MeasurableSingletonClass α] [Nonempty α] in
 /-- Outside a measurable event `B i` whose probability tends to `0`, all the source empirical laws
