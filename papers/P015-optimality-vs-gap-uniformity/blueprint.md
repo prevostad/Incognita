@@ -9,7 +9,7 @@ most about 800 lines of Lean each). The first one adds all the definitions, with
 freezes nothing. The second one freezes the results of the lower bound that need a uniform learner, and
 builds this learner. The third one freezes the lemmas of the lower bound, the guarantees of NAP, the
 two lemmas on the limiting recursion and Theorem `thm:main`. The fourth one freezes the 13 lemmas of the
-upper bound. Theorem `thm:price` remains: see "Plan of the next pull requests".
+upper bound. The fifth one freezes Theorem `thm:price`, the last result, and builds the learner of its witness.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -37,6 +37,7 @@ upper bound. Theorem `thm:price` remains: see "Plan of the next pull requests".
 | thm:lower | frozen | Incognita.Statements.P015.lower_sup_gaussian | (iii); modelling decision 14; proof: Incognita.P015.lower_sup_gaussian |
 | cor:incompatible | frozen | Incognita.Statements.P015.incompatible | modelling decision 15; proof: Incognita.P015.incompatible |
 | cor:hy | frozen | Incognita.Statements.P015.hy_remainder | modelling decisions 15 and 16; proof: Incognita.P015.hy_remainder |
+| thm:price | frozen | Incognita.Statements.P015.price_of_optimality | the whole theorem; modelling decision 34 |
 | prop:threshold | frozen | Incognita.Statements.P015.uniform_degree | (i); proof: Incognita.P015.uniform_degree |
 | prop:threshold | frozen | Incognita.Statements.P015.worst_regret_lower | (ii); modelling decision 17; proof: Incognita.P015.worst_regret_lower |
 | thm:main | frozen | Incognita.Statements.P015.main_lower | (i); proof: Incognita.P015.main_lower |
@@ -145,6 +146,29 @@ the hypothesis of Corollary `cor:incompatible` with $q=2$.
 The paper has uniform learners for every $\beta>x$ and leaves $\beta=x$ open. `confirmAlg` is an example of
 $\beta=x$, for one grid ($x=2$), two arms and the Gaussian family. It does not contradict the paper, whose
 statements exclude no $\beta\ge x$, and it says nothing on the other grids of $\mathcal G_2$.
+
+### The learner of the witness of `thm:price`
+
+Theorem `thm:price` needs a consistent learner with $\limsup_\ell E_\mu[N_a(t_\ell)]/\log t_\ell\le2x^2/\Delta_a^2$ at
+one instance. `confirmAlg` does not have this constant. `Incognita/P015/PriceLearner.lean` builds `priceAlg`, on the same
+grid ($x=2$), for the instance $\mu=(0,\frac12)$ and its sub-optimal arm $a$ = `false`, where $2x^2/\Delta_a^2=32$. Write
+$L=\log t_\ell$, $L'=\log t_{\ell+1}=2L$ and $\varepsilon=L^{-1/4}$.
+
+* *Rule.* At $t_\ell$ the data look like $\mu$ if $\hat\mu_a\le\varepsilon$ and $\hat\mu_b\ge\frac12-\varepsilon$. If they do, the
+  next batch raises the count of $a$ to $32L'$. If not, it raises to $L'^2$ the count of $a$ when this count is below $L^2$,
+  and otherwise the count of the arm with the smaller empirical mean. The other arm is pulled the rest of the time.
+* *Counts.* For $\ell$ large, $N_a(t_\ell)\ge32L$ and $N_b(t_\ell)\ge L^2$ on almost every run (`ae_goodRank`).
+* *Deviations.* $P(N_c(t)\ge n,\ \hat\mu_c-\mu_c\ge y)\le e^{-ny^2/2}$, by Ville's inequality on the stack of rewards, without a
+  union bound over the count (`measureReal_deviation_le`). A factor $t$ would be too large in the last item below.
+* *Constant* (`eventually_integral_div_log_lt`). Under $\mu$ the data do not look like $\mu$ with a probability of at most
+  $2e^{-16\sqrt L}$, and this costs $L'^2+1$ pulls. A wrong order of two means with $L^2$ pulls each costs $t_{\ell+1}$ pulls,
+  with a probability of at most $2e^{-L^2\Delta^2/8}$. So the expected excess of $N_a(t_\ell)$ over $32L+1$ grows by $O(1)$ at
+  each rank, and it is $O(\ell)=o(L)$.
+* *Consistency* (`isConsistentAtBatchEnds_priceAlg`). If $a$ is optimal for the instance $\nu$, the arm $b$ gets a whole batch
+  only after a wrong order, or when the data look like $\mu$ at $t_\ell$ or $t_{\ell-1}$. Either $\nu_a>\frac12$, and
+  $\hat\mu_a$ is below $\nu_a$ by at least $\frac12$ for $\ell$ large, with a probability of at most
+  $e^{-4L}=1/t_{\ell+2}$; or $\nu_b<\nu_a\le\frac12$, and $\hat\mu_b$ is above $\nu_b$ by a constant, with a probability of
+  $e^{-cL^2}$. So the expected count of the sub-optimal arm is $O(L^2)$ in all cases.
 
 ## Modelling decisions
 
@@ -268,6 +292,9 @@ statements exclude no $\beta\ge x$, and it says nothing on the other grids of $\
 33. **Assumption `ass:gap` and calm ranks.** The paper's lower bound $g$ on the positive gaps is `g₀`, since `g` is the
     grid. The sequence $z_\ell$ of Definition `def:calm` is a variable `z` with its defining equation. In
     `lem:noisy` the pair at $t_\ell$ is fixed before the summable sequence $q$, which is the paper's "for a fixed pair".
+34. **Theorem `thm:price`.** $\limsup u\le L$ is `∀ b > L, ∀ᶠ ℓ in atTop, u ℓ < b`, for the reason of decision 12. The
+    two conditions $\sigma\in(0,1-\mu_\star]$ and $\sigma\le\mu_\star$ keep the means $\mu_\star\pm\sigma$ in $[0,1]$. The
+    remark after the theorem (which arm is optimal in the two instances) is not a claim of the theorem.
 
 ## Back-translations
 
@@ -298,6 +325,14 @@ $\Phi(r,\xi)=\mathrm{kl}(r,M)+\beta\,\mathrm{kl}(r,\xi)$.
   $p_b\in[1/4,3/4]$, an arm $c$ with $p_c<\max p$ and $\ell\ge1$ such that
   $(\max p-p_c)^{2q}E_p[N_c(t_\ell)]/\varphi(t_\ell)>B$ for HY with the parameters $w_0=1$ and $\beta=2$ on `g`. Differences
   with `cor:hy`: none but the form.
+- `price_of_optimality`: for the family of $\mathcal N(0,1)$ and means in $[0,1]$, let `alg` be batched on `g` and
+  consistent: $E_m[N_c(t_\ell)]/t_\ell^p\to0$ for every $m$ in $[0,1]$, every $c$ with $m_c<\max m$ and every $p>0$. Let
+  $\mu$ have its values in $[0,1]$, $M<1$ and $\mu_a<M$, and assume that for every $b>\frac{2x^2}{(M-\mu_a)^2}$ the quotient
+  $E_\mu[N_a(t_\ell)]/\log t_\ell$ is below $b$ for all large $\ell$. Let $\beta,\eta>0$. There is $\ell_0$ such that, for
+  every $\ell\ge\ell_0$, some $\sigma$ with $0<\sigma\le1-M$ and $\sigma\le M$ has
+  $\sigma^{-2\beta}t_\ell^{\frac{x-1}{x+\beta}-\eta}$ at most the larger of $E[N_a(t_\ell)]$ when $a$ has mean $M-\sigma$ and
+  $\sum_{c\ne a}E[N_c(t_\ell)]$ when $a$ has mean $M+\sigma$, the other means being those of $\mu$. Differences with
+  `thm:price`: none but the form.
 - `uniform_degree`: if `alg` is batched on `g` and `β`-uniform on the instances with means in $[j_0,j_1]$, for some
   $\beta>0$, then $x\le\beta$. This is `prop:threshold`(i).
 - `worst_regret_lower`: for every learner batched on `g` and every $p>0$ there is $\ell_0$ such that, for every
@@ -507,22 +542,8 @@ next lemmas.
 
 First `lem:leader` (from `lem:poor`, `lem:constants` and `lem:noise`), then `lem:net` (from `lem:alt`) and `lem:onestep`.
 
-One result has no frozen statement yet: Theorem `thm:price`. Only its witness is missing: a consistent learner
-whose upper limit is at most $2x^2/\Delta_a^2$ at one Gaussian instance, and therefore equal to it.
-
-The witness of `thm:price`. `confirmAlg` does not have this constant, and the library has no learner with the
-constant $x^2$ for Gaussian rewards on these grids (HY is for rewards in $[0,1]$). Theorem `thm:boundary`(ii) gives
-one, once proved. A direct construction, not checked, for two arms, the grid of `confirmAlg` ($x=2$) and
-one fixed instance $\mu$ with the sub-optimal arm $a$, could be this one. At $t_\ell$:
-
-* if $a$ has at least $n_\ell$ pulls, with $n_\ell\sim\frac{2x^2}{\Delta_a^2}\log t_\ell$, and both empirical means are within
-  $\varepsilon_\ell=(\log t_\ell)^{-1/4}$ of those of $\mu$, raise the count of $a$ to $n_{\ell+1}$;
-* otherwise, if an arm has fewer than $(\log t_\ell)^3$ pulls, raise its count to $(\log t_{\ell+1})^3$;
-* otherwise decide as `confirmAlg` does, with counts that stay polynomial in $\log t_\ell$.
-
-Under $\mu$ the second case has a probability of about $e^{-c\sqrt{\log t_\ell}}$, which makes its cost negligible.
-Under an instance where $a$ is optimal, the first case has a probability of about $t_\ell^{-x^2}$, which pays for the
-two batches played before the error is seen.
+Theorem `thm:price` can be proved at once from the proved statements `cheap_path` and `gaussian_min`: the paper's proof uses
+nothing else.
 
 ## Open problems
 

@@ -686,6 +686,7 @@ public import Incognita.P015.Noise
 public import Incognita.P015.PathCost
 public import Incognita.P015.PathMeasure
 public import Incognita.P015.Poor
+public import Incognita.P015.PriceLearner
 public import Incognita.P015.RankConstants
 public import Incognita.P015.Recursion
 public import Incognita.P015.Service

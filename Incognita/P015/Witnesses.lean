@@ -8,6 +8,7 @@ module
 public import Incognita.BatchedBandits.NAPSchedule
 public import Incognita.P011.Witnesses
 public import Incognita.P015.ConfirmLearner
+public import Incognita.P015.PriceLearner
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P015
 
@@ -18,7 +19,8 @@ at once.
 The arms are `Bool`, the family is that of `𝒩(0, 1)` with `J = [0, 1]`, the grid is
 `t_ℓ = 16 ^ 2 ^ (ℓ - 1)`, whose ratios tend to `x = 2`, and the learner is `confirmAlg`, which is
 `2`-uniform (`isGapUniform_confirmAlg`). The instance is `(0, 1/2)` (`exampleMeans`), with the
-sub-optimal arm `false`. For Corollary `cor:incompatible`, `q = 2` and
+sub-optimal arm `false`. For Theorem `thm:price` the learner is `priceAlg`, which is consistent and
+has the constant `x²` at this instance. For Corollary `cor:incompatible`, `q = 2` and
 `φ(t) = 3072² (log t)⁴ + 1` (`logFour`). For the guarantees of `NAP`, `β = 4` and `ω = 1/2`; for
 Theorem `thm:boundary`(ii), `Ψ(u) = exp((log u)²)`. The lemmas of the upper bound use the constant
 sequences `4` and `1/2`, except the two that assume the conclusion of Lemma `lem:onestep`
@@ -83,6 +85,30 @@ lemma lower_sup_gaussian_satisfiable :
     exampleMeans_mem, ?_⟩
   rw [iSup_exampleMeans]
   norm_num [exampleMeans]
+
+/-! ### Theorem `thm:price` -/
+
+/-- `Incognita.Statements.P015.price_of_optimality`: `x = 2`, the grid `t_ℓ = 16 ^ 2 ^ (ℓ - 1)`, the
+learner `priceAlg`, the means `(0, 1/2)` and the arm `false`, whose constant is
+`2 x² / Δ² = 32`, and `β = η = 1`. -/
+lemma price_of_optimality_satisfiable :
+    ∃ (x : ℝ) (g : Grid (Fintype.card Bool)) (alg : Algorithm Unit Bool ℝ) (μ : Bool → ℝ)
+      (a : Bool) (β η : ℝ), 2 ≤ Fintype.card Bool ∧ 1 < x ∧ Tendsto g.ratio atTop (nhds x) ∧
+      IsBatched alg g ∧
+      IsConsistentAtBatchEnds alg g (meanClass (gaussianReal 0 1) (Set.Icc 0 1)) ∧
+      (∀ c, μ c ∈ Set.Icc (0 : ℝ) 1) ∧ ⨆ c, μ c < 1 ∧ μ a < ⨆ c, μ c ∧
+      (∀ b > 2 * x ^ 2 / ((⨆ c, μ c) - μ a) ^ 2, ∀ᶠ ℓ in atTop,
+        (∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
+          ∂(trajMeasure alg (Environment.bandit (meanBandit (gaussianReal 0 1) μ)))) /
+            Real.log (g.t ℓ) < b) ∧ 0 < β ∧ 0 < η := by
+  refine ⟨2, dexpSixteen, priceAlg, exampleMeans, false, 1, 1, Incognita.P006.two_le_card_bool,
+    one_lt_two, tendsto_ratio_dexpSixteen, isBatched_priceAlg, isConsistentAtBatchEnds_priceAlg,
+    exampleMeans_mem, ?_⟩
+  rw [iSup_exampleMeans]
+  refine ⟨by norm_num, by norm_num [exampleMeans], fun b hb ↦ ?_, one_pos, one_pos⟩
+  simp only [meanBandit_gaussianReal]
+  exact eventually_integral_div_log_lt (by simp [exampleMeans]) (by simp [exampleMeans])
+    (lt_of_eq_of_lt (by norm_num [exampleMeans]) hb)
 
 /-! ### Corollaries `cor:incompatible` and `cor:hy` -/
 
