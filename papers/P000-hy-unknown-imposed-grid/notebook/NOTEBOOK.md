@@ -372,3 +372,20 @@ Answer to `referee-scope` round 1 (`SC1.1` L, `SC1.2`–`SC1.7` P) and `referee-
   `lem:decompC`, the only use of (ii), one clause checks the new hypothesis: $M_x=K+\log t_L/d_a+
   C_{\mathrm{lin}}\varepsilon\log t_L\ge0$ ($\log t_L>0$ by `def:grid`, $C_{\mathrm{lin}}>0$,
   $\varepsilon>0$). No other node changed; `version = 5` in `META.toml`.
+
+## 2026-12-26, version 6: erratum E2 (role revise, Claude Opus 5.6)
+
+- **E2, fixed** (prose only: interpretations of `fig:long`, `fig:hard`, `fig:baba`, and the summary
+  sentence of `sec:experiments`; no node changed, `version = 6`). Each number of E2 was found again in
+  `results/*.csv`. A rerun of `experiments.py` with its seeds (classes wrapped to record the active arms
+  and the pulls; script not committed) gives the counts behind the words "about three quarters", "often"
+  and "in every run": DOSSIER.md, section 13.
+- Two suggestions of E2 not followed to the letter, because the rerun contradicts them: arm 2 is not
+  always eliminated by $8000$ (one run of 64 commits there with arm 2 still active); and "every algorithm
+  except BaSE and BABA is still exploring at $T$" fails for HY on $2^{2^\ell}$, whose paced rounds after
+  $6518$ pull almost only the leader (its counts are already above the targets $K-1+U_4=34$). The word
+  "exploring" is dropped instead.
+- Same cause, not in E2: the paced phase of HY was given as a reason of its larger exploration in
+  $(256,T]$ on instance A; corrected in the interpretation of `fig:long`.
+- Lesson: an explanation of a curve needs its own check (increments between the ends, arms pulled), not
+  only the means at $T$, which were all right.

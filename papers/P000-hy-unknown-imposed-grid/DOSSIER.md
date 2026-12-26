@@ -15,6 +15,9 @@ Version 3 (2026-11-17, presentation revision requested by the owner) adds the nu
 Version 4 (2026-12-01, presentation revision submitted by the owner) applies the criteria W1–W18;
 section 11 below lists what changed. No statement changed in its mathematics.
 
+Version 5 (2026-12-03) answers the erratum E1 (section 12), version 6 (2026-12-26) the erratum E2
+(section 13).
+
 ## 1. Roadmap correspondence
 
 `META.toml`: roadmap BatchedBandits, `directions = ["F4", "F1"]`.
@@ -1002,3 +1005,36 @@ the owner's decision: add the hypothesis, no other change). Done by Claude Opus 
   $M_x$, $K+\log t_L/d_a+C_{\mathrm{lin}}\varepsilon\log t_L$, is $\ge0$ (each term is $\ge0$:
   $K\ge1$, $t_L\ge1$, $C_{\mathrm{lin}}>0$ by `def:constC`, $\varepsilon>0$). The statement of
   `lem:decompC` and every main result are unchanged.
+
+## 13. Version 6 (erratum E2, 2026-12-26)
+
+Next version for the erratum E2 of `errata.md` (found by the numerical re-check of `garden`). Done by
+Claude Opus 5.6. **No node changed** (definition, lemma, proposition, theorem, corollary, open
+question), no proof, no number printed before, no figure, no saved result: only sentences on the
+figures. The numbers below were recomputed from `notebook/results/*.csv` and by rerunning
+`notebook/experiments.py` with its seeds (same means at $T$ as `results/log.txt`).
+
+- **`fig:long`, irregular grid (E2, 1).** BaSE explores uniformly until $6000$ (mean $900.0$ there,
+  $909.8$ at $8000$ and at $T$). In the rerun, after the end $6000$ arms 3 and 4 are eliminated in the 64
+  runs and arm 2 in 47 of them; at $8000$ arm 2 is still active in one run, in which BaSE then commits
+  to the optimal arm. Hence "at $8000$ at the latest it plays a single arm", not "eliminated at $8000$
+  at the latest".
+- **`fig:hard` (E2, 2).** The sentence "every algorithm is still in its exploration regime" is replaced
+  by the size of the first-order term for arm 2 ($\log T/\mathcal K_{\inf}\approx1.2\cdot10^4>T/2$ when
+  $x=1$, four times as much when $x=2$). The curve of BaSE on $t_\ell=2^{\ell+1}$ is excepted
+  ($475.6$ against $C_1\log T\approx453.5$); the other curves are at most at $0.57$ of $C_x\log T$ on this
+  grid, and the five are at most at $0.31$ of it on $2^{2^\ell}$. The commitment of BaSE is stated.
+- **`sec:experiments`, summary sentence (E2, 2).** "On instance B every algorithm is still exploring at
+  $T$" becomes "the first-order term is not yet relevant at $T$". Excepting only BaSE and BABA, as E2
+  suggests, would still be inaccurate: on $2^{2^\ell}$ the paced rounds of HY after $6518$ go almost all
+  to its leader (at most 27 other pulls over the 64 runs together).
+- **`fig:baba` (E2, 3).** The share of Steps II and V in the regret of BABA is given for each instance:
+  $24.5$ of $203.0$ on A, $4.9$ of $184.3$ on C, and on B Step V costs $26.0$ and $156.2$ of $231.2$. In
+  the rerun, BABA commits on B to a sub-optimal arm in 38 of the 64 runs in the first epoch and in 26 in
+  the second ("often"); on A and C it commits to the optimal arm in every run in the second epoch, which
+  is why its curve is flat after $3334$ (now said).
+- **`fig:long`, $t_\ell=2^{2^\ell}$ (not in E2, same kind of error, found while checking it).** The paper
+  explained the larger exploration of HY in the batch $(256,T]$ by the weight $x_3^2=4$ "then the paced
+  phase from round $6519$". The paced phase adds almost nothing: at most 37 pulls of an arm other than the
+  leader over the 64 runs together, since its targets (at most $K-1+U_4=34$) are nearly always reached in
+  the IMED phase. The sentence now says that this phase pulls almost only the leader.
