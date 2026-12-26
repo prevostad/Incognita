@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.enlargedSubCount"
+module = "Incognita.TransferBandits.CappedTransferEvents"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "lem:sub"
+meaning = "The count Sigma_T: the number of the s in {1, ..., T} for which some M >= M_s has Phi^M_s <= delta^+_T."
+conventions = "Read on the target stack of the arm, its source stack, their rounding variables and the source size; delta^+_T is cappedRate, sigma and M_s are those of the schedule."
+source = "[INC-P016, lem:sub]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P016.high_index_count_satisfiable", "Incognita.P016.high_index_count_mean_satisfiable"]

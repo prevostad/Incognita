@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.TypicalSamples"
+module = "Incognita.TransferBandits.CappedTransferEvents"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "sec:proof-tight"
+meaning = "The event G_t: T_t holds and, for every arm k and every n >= g(t) log t, the empirical law of the first n values of the source stack of k is at W1 distance less than r_t = sqrt(8/g(t)) from nu'_k."
+conventions = "A predicate on the target stacks X j k and the source stacks X' k j (indices from 0), for any rate g; W1 is unitIpm unitW1Class of [INC-P013]; the empirical law is n^{-1} times the sum of the Dirac masses."
+source = "[INC-P016, sec:proof-tight]"
+
+[checks]
+witness = ["Incognita.TransferBandits.typicalSamples_of_eq", "Incognita.P016.ae_typicalSamples_nuDirac"]
+known_cases = []
+exclusion = ["Incognita.TransferBandits.not_typicalTarget_of_first"]
+non_vacuity = ["Incognita.P016.typical_samples_satisfiable", "Incognita.P016.pull_consequences_satisfiable"]

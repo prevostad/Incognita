@@ -728,6 +728,7 @@ public import Incognita.StochasticBandits.UCB
 public import Incognita.TransferBandits.BlockCappedUCB
 public import Incognita.TransferBandits.CappedTransfer
 public import Incognita.TransferBandits.CappedTransferChecks
+public import Incognita.TransferBandits.CappedTransferEvents
 public import Incognita.TransferBandits.Checks
 public import Incognita.TransferBandits.Consistency
 public import Incognita.TransferBandits.CriticalArm
