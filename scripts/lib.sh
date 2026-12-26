@@ -1536,69 +1536,19 @@ locks_of() {  # paper: lock files of its frozen statements (any Statements/ dir 
   done
 }
 
-# Errata and statement corrections (AGENTS.md §6.6; papers/README.md). An entry starts with a line
-# "## E<k> ..." (errata.md) or "## SC<n> ..." (statement-corrections.md); later roles add, under it,
-# a line "Revised in ..." (revise: a new version of the paper exists) and a line "Resolved by ..."
-# (formalize-statements: the corrected statements are frozen, or nothing needs freezing), possibly
-# as list items ("- Resolved by ..."). An optional line "- Frozen statement: <Lean name>" names the
-# frozen statement the entry is about.
-# entry_flags < file: one line per entry: "<id> <revised 0|1> <resolved 0|1> <frozen statement|->
-# <statements named on its Resolved by lines, comma-separated|->".
-entry_flags() {
-  awk '
-    function flush() { if (id != "") print id, rev, res, (fs == "" ? "-" : fs), (rb == "" ? "-" : rb) }
-    /^## (E|SC)[0-9]+([^0-9]|$)/ { flush(); id = $2; sub(/[^A-Z0-9].*$/, "", id); rev = 0; res = 0; fs = ""; rb = ""; next }
-    /^## / { flush(); id = ""; next }
-    id != "" && /^(- )?Revised in / { rev = 1 }
-    id != "" && /^(- )?Resolved by / {
-      res = 1; l = $0; gsub(/`/, "", l)
-      while (match(l, /Incognita\.Statements\.P[0-9]+\.[^ \t(),;]+/)) {
-        n = substr(l, RSTART, RLENGTH); sub(/\.+$/, "", n)
-        rb = (rb == "" ? n : rb "," n); l = substr(l, RSTART + RLENGTH) } }
-    id != "" && /^- Frozen statement:/ {
-      fs = $0; sub(/^- Frozen statement:[ \t]*/, "", fs); gsub(/`/, "", fs); sub(/[ \t].*$/, "", fs) }
-    END { flush() }'
+# What the loop needs to know of each paper of main, all computed by scripts/certify.py states (the
+# only place that reads errata, statement corrections, frozen statements and levels): one line per
+# paper, `<paper> <statements> <level2> <disputed> <to-freeze> <missing>` (its docstring).
+# paper_states [audit status]: those lines (without it, from the markers of catalogue/results/).
+paper_states() {
+  if [ $# -gt 0 ]; then certify_py states --audit - <<< "$1"; else certify_py states; fi
 }
-# disputed_entries <paper>: errata entries of the paper on main neither revised nor resolved.
-disputed_entries() { show_main "papers/$1/errata.md" | entry_flags | awk '$2 == 0 && $3 == 0 { print $1 }'; }
-# freeze_entries <paper>: entries waiting for a statements PR: errata revised but not resolved, and
-# statement corrections not resolved.
-freeze_entries() {
-  { show_main "papers/$1/errata.md" | entry_flags | awk '$2 == 1 && $3 == 0 { print $1 }'
-    show_main "papers/$1/statement-corrections.md" | entry_flags | awk '$3 == 0 { print $1 }'; }
-}
-# superseded <paper>: short Lean names of frozen statements replaced by a resolved entry. An entry
-# supersedes its `- Frozen statement:` only when its `Resolved by` line names another frozen
-# statement (a lock on main) of the same paper; chains are followed, a cycle supersedes nothing
-# (as scripts/certify.py superseded).
-superseded() {
-  local n locks
-  n=$(paper_num "$1")
-  locks=$(locks_of "$1" | sed -E 's#^.*/##; s#\.lock$##' | tr '\n' ' ')
-  { show_main "papers/$1/errata.md"; echo; show_main "papers/$1/statement-corrections.md"; } \
-    | entry_flags | awk -v n="$n" -v locks=" $locks " "$AWK_NUM"'
-      function short(s) { sub(/^Incognita\.Statements\.[^.]*\./, "", s); return s }
-      function final(x, d,   k, i, r, f) {
-        if (!(x in cand)) return x
-        if (d > nc) return ""
-        k = split(cand[x], r, " ")
-        for (i = 1; i <= k; i++) { f = final(r[i], d + 1); if (f != "") return f }
-        return ""
-      }
-      $3 == 1 && $4 != "-" && $5 != "-" {
-        o = short($4)
-        if (index(locks, " " o " ") == 0) next
-        k = split($5, r, ",")
-        for (i = 1; i <= k; i++) {
-          q = r[i]; sub(/^Incognita\.Statements\./, "", q); sub(/\..*$/, "", q)
-          s = short(r[i])
-          if (num(q) == n + 0 && s != o && index(locks, " " s " ") > 0) {
-            if (!(o in cand)) nc++
-            cand[o] = cand[o] " " s
-          }
-        }
-      }
-      END { for (o in cand) if (final(o, 0) != "") print o }' | sort -u
+# state_of <paper> statements|level2|disputed|to-freeze|missing: that field of $STATES, its list
+# space-separated; empty for "none of them" and for a paper that is not there (states unknown).
+state_of() {
+  printf '%s\n' "$STATES" | awk -v p="$1" -v f="$2" '
+    BEGIN { k["statements"] = 2; k["level2"] = 3; k["disputed"] = 4; k["to-freeze"] = 5; k["missing"] = 6 }
+    $1 == p { v = $k[f]; if (v != "-") { gsub(/,/, " ", v); print v } }'
 }
 
 # Audit status of main (lines "<P> <name> open|proved|refuted"), from the loop's own clone of

@@ -405,41 +405,50 @@ ok "rebase conflicts on the root file" '[ "$(git diff --name-only --diff-filter=
 resolve_imports "$INCOGNITA_REPO" Incognita.lean && git add Incognita.lean && GIT_EDITOR=true git rebase --continue >/dev/null 2>&1
 ok "sorted union of imports" '[ "$(cat Incognita.lean)" = "$(printf "module\n\npublic import Incognita.Alpha\npublic import Incognita.Basic\npublic import Incognita.Side")" ]'
 
-# ---- errata and statement corrections (entry_flags; AGENTS.md §6.6)
-flags=$(cat <<'EOF' | entry_flags
+# ---- the states of the papers (certify.py states, state_of; AGENTS.md §6.6)
+SD=$t/states; mkdir -p "$SD/papers/P001-test" "$SD/papers/P002-none" "$SD/Statements/P001" "$SD/Statements/P002" "$SD/catalogue"
+for p in P001-test P002-none; do
+  printf 'kind = "internal"\nversion = 1\n' > "$SD/papers/$p/META.toml"
+  printf '\\title{T}\n\\begin{theorem}\\label{thm:main} T. \\end{theorem}\n\\begin{lemma}\\label{lem:b} L. \\end{lemma}\n' > "$SD/papers/$p/paper.tex"
+done
+S1=Incognita.Statements.P001
+cat > "$SD/papers/P001-test/errata.md" <<EOF
 # Errata of P001
 
 ## E1 (2026-11-20, prove, m)
 - Node: thm:main
-- Frozen statement: `Incognita.Statements.P001.lower_bound`
-- Problem: false for one batch.
-Revised in the version of 2026-11-22: hypothesis added.
 
-## E2 (2026-11-21, formalize-statements, m)
-- Node: lem:tail
-- Problem: a gap.
+## E2 (2026-11-21, prove, m)
+Revised in the version of 2026-11-22: x
 
 ## E3 (2026-11-21, prove, m)
-- Frozen statement: Incognita.Statements.P001.upper_bound
+- Frozen statement: \`$S1.a\`
 - Revised in the version of 2026-11-23: constant fixed.
-- Resolved by Incognita.Statements.P001.upper_bound_v2 (statements pull request #9).
+- Resolved by $S1.a_v2 (statements pull request #9).
 
 ## Notes
 Resolved by nothing: not an entry.
 EOF
-)
-ok "entry_flags" '[ "$flags" = "$(printf "E1 1 0 Incognita.Statements.P001.lower_bound -\nE2 0 0 - -\nE3 1 1 Incognita.Statements.P001.upper_bound Incognita.Statements.P001.upper_bound_v2")" ]'
-git checkout -q -f "$base"; mkdir -p papers/P001-test
-printf '## E1 (d)\n- Node: thm:main\n\n## E2 (d)\nRevised in the version of d: x\n\n## E3 (d)\n- Frozen statement: Incognita.Statements.P001.a\nRevised in v\nResolved by Incognita.Statements.P001.a_v2\n' > papers/P001-test/errata.md
-printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P001.b\n\n## SC2 (d)\n- Frozen statement: Incognita.Statements.P001.c\nResolved by Incognita.Statements.P001.c_v2\n\n## SC3 (d)\n- Frozen statement: Incognita.Statements.P001.d\nResolved by Incognita.Statements.P001.d (itself)\n\n## SC4 (d)\n- Frozen statement: Incognita.Statements.P001.e\nResolved by Incognita.Statements.P002.e_v2 (another paper)\n\n## SC5 (d)\n- Frozen statement: Incognita.Statements.P001.f\nResolved by Incognita.Statements.P001.f_v2 (never frozen)\n\n## SC6 (d)\n- Frozen statement: Incognita.Statements.P001.g\nResolved by `Incognita.Statements.P001.h`.\n\n## SC7 (d)\n- Frozen statement: Incognita.Statements.P001.h\nResolved by Incognita.Statements.P001.g\n' > papers/P001-test/statement-corrections.md
-mkdir -p Statements/P001 Statements/P002
-for s in a a_v2 b c c_v2 d e f g h; do : > "Statements/P001/$s.lock"; done; : > Statements/P002/e_v2.lock
-git add -A; git commit -qm errata; git update-ref refs/remotes/origin/main HEAD
-ok "disputed: an erratum neither revised nor resolved" '[ "$(disputed_entries P001-test)" = E1 ]'
-ok "to freeze: errata revised, corrections not resolved" '[ "$(freeze_entries P001-test | tr "\n" " ")" = "E2 SC1 " ]'
-ok "superseded: frozen statements of resolved entries naming another frozen statement of the paper (not itself, not another paper's, not an unfrozen one, not a cycle)" '[ "$(superseded P001-test | tr "\n" " ")" = "a c " ]'
-ok "no errata file: nothing" '[ -z "$(disputed_entries P009-none)$(freeze_entries P009-none)" ]'
-git update-ref refs/remotes/origin/main "$base"
+printf '## SC1 (d)\n- Frozen statement: %s.b\n\n## SC2 (d)\n- Frozen statement: %s.c\nResolved by %s.c_v2\n\n## SC3 (d)\n- Frozen statement: %s.d\nResolved by %s.d (itself)\n\n## SC4 (d)\n- Frozen statement: %s.e\nResolved by Incognita.Statements.P002.e_v2 (another paper)\n\n## SC5 (d)\n- Frozen statement: %s.f\nResolved by %s.f_v2 (never frozen)\n\n## SC6 (d)\n- Frozen statement: %s.g\nResolved by `%s.h`.\n\n## SC7 (d)\n- Frozen statement: %s.h\nResolved by %s.g\n' \
+  $S1 $S1 $S1 $S1 $S1 $S1 $S1 $S1 $S1 $S1 $S1 $S1 > "$SD/papers/P001-test/statement-corrections.md"
+locks="a a_v2 b c c_v2 d e f g h"; for s in $locks; do : > "$SD/Statements/P001/$s.lock"; done
+au() { for s in $locks; do case " $1 " in *" $s "*) echo "P001 $s open" ;; *" $s! "*) echo "P001 $s refuted" ;; *) echo "P001 $s proved" ;; esac; done; }
+states() { INCOGNITA_REPO=$SD paper_states "$@"; }
+STATES=$(states "$(au "")")
+ok "states: disputed, an erratum neither revised nor resolved" '[ "$(state_of P001-test disputed)" = E1 ]'
+ok "states: to freeze, errata revised and corrections not resolved" '[ "$(state_of P001-test to-freeze)" = "E2 SC1" ]'
+ok "states: the results without a frozen statement" '[ "$(state_of P001-test missing)" = "thm:main lem:b" ]'
+ok "states: every statement proved, and yet not level 2" '[ "$(state_of P001-test statements) $(state_of P001-test level2)" = "proved no" ]'
+ok "states: no frozen statement, nothing disputed" '[ "$(state_of P002-none statements)|$(state_of P002-none disputed)|$(state_of P002-none to-freeze)" = "none||" ]'
+ok "states: a paper that is not there, or states unknown: nothing" '[ -z "$(state_of P009-x statements)$(STATES="" state_of P001-test statements)" ]'
+ok "states: a superseded statement does not count, open or refuted" '[ "$(STATES=$(states "$(au "a c!")"); state_of P001-test statements)" = proved ]'
+for s in b d e f g h a_v2; do   # not resolved, by itself, by another paper's, by an unfrozen one, by a cycle
+  ok "states: $s counts, open or refuted" '[ "$(STATES=$(states "$(au "$s")"); state_of P001-test statements) $(STATES=$(states "$(au "$s!")"); state_of P001-test statements)" = "open settled" ]'
+done
+ok "states: a withdrawn paper is left out" '[ -n "$(STATES=$(states); state_of P002-none statements)" ] && echo x > "$SD/papers/P002-none/withdrawn.md" && [ -z "$(STATES=$(states); state_of P002-none statements)" ]'
+ok "states: without the audit, from the proof markers" '[ "$(STATES=$(states); state_of P001-test statements)" = open ]'
+ok "states: a certify.py that fails is not an empty answer" '! INCOGNITA_REPO=$t/nowhere INCOGNITA_SCRIPTS=$t/nowhere paper_states 2>/dev/null'
+STATES=""
 
 # ---- library metadata (scripts/certify.py): versions, dependencies, library.bib, certification,
 #      roadmap items, candidate directions, roadmap proposals
@@ -633,14 +642,14 @@ ok "certify: the green boxes of the PDF are the proved results of the site" '[ "
 cp papers/P001-first/paper.tex "$t/p1keep.tex"
 printf '%s\n' '\begin{proposition}\label{prop:extra} P. \end{proposition}' '\begin{lemma}\label{lem:used} L. \end{lemma}' '\begin{proof}\uses{lem:used} x \end{proof}' '\begin{theorem}[{\cite[Theorem~1]{K7}}]\label{cite:K7-1} C. \end{theorem}' >> papers/P001-first/paper.tex
 ok "certify: a result without a frozen statement keeps the paper at level 1, and is named" '[ "$(lv P001)" = "1 accepted (by the owner)" ] && C report | grep -F "[P001]" | grep -qF "frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used"'
-ok "certify: unfrozen names them, the used lemma too; a cited result is not required" '[ "$(C unfrozen)" = "P001-first prop:extra lem:used" ]'
+ok "certify: states names them, the used lemma too; a cited result is not required" '[ "$(C states | sed -n 1p)" = "P001-first proved no - - prop:extra,lem:used" ]'
 C leanok >/dev/null
 ok "certify: the PDF line says what is not frozen yet, and re-checks are not a level" 'grep -qF "being formalised in Lean (1 of 1 frozen statements proved; frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used)." papers/P001-first/certification.tex'
 stmt P001 extra2 '[INC-P001, Proposition `prop:extra`]'
 printf 'paper = "P001-first"\nlabel = "prop:extra"\nstatement = "Incognita.Statements.P001.extra2"\nproof = "Incognita.P001.extra2"\nstatus = "proved"\n' > catalogue/results/P001-extra2.toml
 stmt P001 used2 '[INC-P001, Lemma `lem:used`]'
 printf 'paper = "P001-first"\nlabel = "lem:used"\nstatement = "Incognita.Statements.P001.used2"\nproof = "Incognita.P001.used2"\nstatus = "proved"\n' > catalogue/results/P001-used2.toml
-ok "certify: once it is frozen and proved, the paper is Lean-verified, its re-checks to redo for level 3" '[ "$(lv P001)" = "2 Lean-verified" ] && [ -z "$(C unfrozen)" ]'
+ok "certify: once it is frozen and proved, the paper is Lean-verified, its re-checks to redo for level 3" '[ "$(lv P001)" = "2 Lean-verified" ] && [ "$(C states | sed -n 1p)" = "P001-first proved yes - - -" ]'
 cp "$t/p1keep.tex" papers/P001-first/paper.tex; rm -f Statements/P001/extra2.* Statements/P001/used2.* catalogue/results/P001-extra2.toml catalogue/results/P001-used2.toml
 C leanok >/dev/null
 # A node with two frozen statements, one proved: the grey mark, never the green box; a statement

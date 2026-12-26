@@ -659,10 +659,14 @@ fi
     fi ;;
 esac
 [ "$eff_role" = fix-main ] && [ -z "$pr" ] && add_situation "The build of \`main\` is red (see \`ci-log.txt\`): repair it with the smallest change; a new pull request \"fix main\" is opened."
+STATES=""
+if [ -n "$paper" ] && { [ "$role" = revise ] || [ "$role" = formalize-statements ]; }; then
+  STATES=$(paper_states 2>/dev/null) || log "warning: certify.py states failed: the entries of $paper are not in task.md"
+fi
 if [ "$role" = revise ] && [ -z "$pr" ]; then
   cur_version=$(show_main "papers/$paper/META.toml" | sed -n -E 's/^version[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' | head -n 1)
-  de=$(disputed_entries "$paper" | tr '\n' ' ')
-  [ -n "$de" ] && add_situation "The paper \`$paper\` is disputed: write its next version for the errata entries $de(\`papers/$paper/errata.md\`), on a new pull request: \`version = $(( ${cur_version:-1} + 1 ))\` in META.toml."
+  de=$(state_of "$paper" disputed)
+  [ -n "$de" ] && add_situation "The paper \`$paper\` is disputed: write its next version for the errata entries $de (\`papers/$paper/errata.md\`), on a new pull request: \`version = $(( ${cur_version:-1} + 1 ))\` in META.toml."
   dc=$(certify_py depchecks 2>/dev/null | awk -v p="$paper" '$1 == p { printf "%s ", $2 }')
   [ -n "$dc" ] && add_situation "Dependency check (AGENTS.md section 5.6): library papers this paper depends on have a new version since it cited them: $dc. For each, compare the nodes this paper uses (\`depends_on\` in META.toml) with the new version. Not affected: add a line to \`papers/$paper/dependency-checks.md\` and update \`depends_on\` to the new version (paper.tex unchanged, same version). Affected: add an entry \`E<k>\` to \`papers/$paper/errata.md\` and write the next version (\`version = $(( ${cur_version:-1} + 1 ))\`), with the line \`Revised in …\` under it."
 fi
@@ -676,15 +680,15 @@ if [ "$role" = bibliographer ] && [ -n "$paper" ]; then
   add_situation "The paper \`$paper\` waits for you: its source notes (an external paper), or its attribution audit (a verified internal paper)$( in_list reports.md "$files" && echo "; the scope referees' reports on it are in \`reports.md\` (read them only at step 3.4)")."
 fi
 if [ "$role" = formalize-statements ] && [ -n "$paper" ]; then
-  fe=$(freeze_entries "$paper" | tr '\n' ' ')
+  fe=$(state_of "$paper" to-freeze)
   if [ -n "$fe" ]; then
-    add_situation "Entries to resolve: $fe(\`papers/$paper/errata.md\` revised in a new version, or \`statement-corrections.md\`): freeze the corrected or missing statements under new names and add the \`Resolved by\` lines (AGENTS.md §6.6)."
+    add_situation "Entries to resolve: $fe (\`papers/$paper/errata.md\` revised in a new version, or \`statement-corrections.md\`): freeze the corrected or missing statements under new names and add the \`Resolved by\` lines (AGENTS.md §6.6)."
   fi
   if [ -n "$(locks_of "$paper")" ]; then   # also with entries to resolve: one must not hide the other
     # The results still without a frozen statement (owner, 2026-12-01: Lean-verified means the whole
-    # paper), from scripts/certify.py unfrozen on main. Its list is by result: "only those" made the
+    # paper), from scripts/certify.py states on main. Its list is by result: "only those" made the
     # agents leave out the missing items of the other results (P001, P007; owner, 2026-12-23).
-    um=$(certify_py unfrozen 2>/dev/null | awk -v p="$paper" '$1 == p { $1 = ""; sub(/^ /, ""); print }')
+    um=$(state_of "$paper" missing)
     if [ -n "$um" ]; then
       add_situation "The paper already has frozen statements. Freeze the results that have none yet: $um. Do not freeze again what is frozen; but a claim of a result that no frozen statement says (an item, a sentence \"Hence...\") is frozen too, or gets its entry \`SC<n>\` if it does not fit in this pull request (AGENTS.md §6.1, §6.6 (a) and §9: the paper is Lean-verified only when every claim is frozen and proved)."
     elif [ -z "$fe" ]; then

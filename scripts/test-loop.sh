@@ -203,11 +203,19 @@ on_main Statements/P003/main_thm.lock x
 on_main papers/P003-setting/statement-corrections.md "$(printf '## SC1 (d)\n- Frozen statement: Incognita.Statements.P003.main_thm')"
 on_main papers/P001-x/META.toml "$(printf 'roadmap = "BB"\nkind = "internal"\ndirections = ["D1"]\n')"
 pass "the definitions paper first, also after its first statements" "== task: formalize-statements P003-setting"
+on_main papers/P002-bad/META.toml 'version = ['
+pass "the states of the papers cannot be read: said in the log" "certify.py states failed: only repairs, revisions and reviews in this pass"
+nopass "and no task on an unknown state" "== task: "
 world "Reviewed by owner: 2026-11-14"
 on_main papers/P001-old/META.toml "$(printf 'roadmap = "BB"\nkind = "internal"\ndirections = ["D9"]\n')"
 # Owner, 2026-11-17: by default (INCOGNITA_ACCEPTED_UNVERIFIED_MAX=1) an accepted paper not verified
 # in Lean stops write-paper in its roadmap.
 nopass "formalise first: an accepted paper not verified blocks writing" "== task: write-paper BB"
+on_main catalogue/results/P001-old.toml "$(printf 'paper = "P001-old"\nlabel = "thm:main"\nstatus = "proved"\n')"; on_main Statements/P001/a.lock x
+nopass "without the audit of main, a paper whose markers say proved is not verified" "== task: write-paper BB"
+on_main papers/P001-old/withdrawn.md ""
+pass "a withdrawn paper does not, even with an empty withdrawn.md" "== task: write-paper BB"
+(cd "$t/w" && git rm -q papers/P001-old/withdrawn.md && git commit -qm "main: back" && git push -q "$t/origin.git" main)
 export INCOGNITA_ACCEPTED_UNVERIFIED_MAX=2
 pass "no definitions paper on main: no statements yet, a paper instead" "== task: write-paper BB"
 h=$(pr 42 write-paper BB)

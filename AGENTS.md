@@ -874,7 +874,7 @@ section (§6.8); `scripts/stats.py` counts it (Statistics page).
   `review-statements`, `prove`, `garden`) records it or asks for the entry, never only under
   `Not done` or in `blueprint.md`, which no script reads. It is not a mistake of the paper: no row
   under `## Paper issues`. A result with no frozen statement at all needs no entry (`certify.py
-  unfrozen` finds it).
+  states` finds it).
 - **(b) The paper is wrong** (a false statement, a real gap, an extra hypothesis that is needed):
   add an entry `E<k>` to `papers/<P>/errata.md` (node, what is wrong, why), with the Lean
   counterexample `Incognita.<prefix>.<name>_false : ¬ T` when the statement is false. The paper is
