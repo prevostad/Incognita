@@ -801,6 +801,7 @@ public import Statements.P015.one_batch
 public import Statements.P015.path_cost_lower
 public import Statements.P015.plan_springs
 public import Statements.P015.poorly_sampled
+public import Statements.P015.price_of_optimality
 public import Statements.P015.rank_constants
 public import Statements.P015.rec_converges
 public import Statements.P015.rec_fixed_point

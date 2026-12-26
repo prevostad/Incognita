@@ -1,0 +1,19 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P015.price_of_optimality
+sha256 d933e3963718b8812b48992c7836ed779d32341b41f40e76edb039b3d1cc4f16
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.IsBatched
+constant def Incognita.BatchedBandits.IsConsistentAtBatchEnds
+constant def Incognita.BatchedBandits.SeesRewardsUpTo
+constant theorem Incognita.BatchedBandits.instIsMarkovKernelRealMeanBanditGaussianRealOfNatNNReal
+constant def Incognita.BatchedBandits.meanBandit
+constant def Incognita.BatchedBandits.meanClass
+constant def Incognita.StochasticBandits.expFamilyBandit
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.t
+constant theorem Incognita.Statements.P015.price_of_optimality
