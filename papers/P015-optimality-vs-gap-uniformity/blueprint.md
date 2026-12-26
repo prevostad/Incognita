@@ -79,6 +79,10 @@ upper bound. Theorem `thm:price` remains: see "Plan of the next pull requests".
 | prop:threshold | lemma | Incognita.P015.exists_blind_instance | Steps 1 and 2 of the proof |
 | lem:middle | lemma | Incognita.P015.exists_slice_bound | for one slice of the cost against $\xi$, with `prop:key` in one inequality; see "Proofs of the lower bounds" |
 | prop:key | lemma | Incognita.P015.exists_slice_bound | same lemma |
+| prop:key | lemma | Incognita.P015.measureReal_cheap_le_sum | the slices cover the event that the path is cheap (Step 1 of the proof of `lem:middle`) |
+| lem:family | lemma | Incognita.P015.exists_iteratedDeriv_two_cgf_le, Incognita.P015.expFamilyDiv_eq_add, Incognita.P015.llr_expFamily_natParam | $\psi''$ is bounded above on $\theta(\mathcal J)$, the three-point identity, and (iii) with the exact variance; see "Proofs of the elementary lemmas" |
+| lem:gaussmin | lemma | Incognita.P015.tiltCost_add_eq_gaussianReal | the cost is its minimum plus two squares, for all real $\rho$ and $\xi$ |
+| lem:recursion | lemma | Incognita.P015.le_of_growth, Incognita.P015.le_of_contraction | Steps 1 and 2 of the proof |
 
 ### Checks of the definitions
 
@@ -438,7 +442,9 @@ $$v_\ell+2\,T^{-(\varepsilon+\beta\zeta-4\eta)}\Big(E_{\mu^{(\mu_\star-\sigma)}}
 for a consistent learner and every $\varepsilon>0$; the rank from which this holds does not depend on
 $\varepsilon$. For a $\beta$-uniform learner every slice then has a probability that tends to 0, and finitely many slices
 cover the event $V_\ell\le(1-\varepsilon)\log T$. Proposition `prop:key` follows from the same bound by the paper's choice
-of a slice of large probability; this step is not in Lean.
+of a slice of large probability (`Incognita/P015/CheapPath.lean`): one of the $n$ slices has a probability of at least $p/n$,
+and $v_\ell\le p/(2n)$ for $\ell$ large. The Lean proof takes $\eta_1=\eta/(8(1+\beta))$ and
+$\sigma=T^{-(\zeta+4\eta_1)/2}$, where the paper has $\eta/(4+6\beta)$ and $T^{-(\zeta+6\eta_1)/2}$.
 
 `thm:lower`(ii), (iii) and the two corollaries follow the paper (`Incognita/P015/LowerLimsup.lean` and
 `Incognita/P015/Corollaries.lean`), with two small differences. The strict inequality in (ii) takes $\rho=\xi$ close to
@@ -446,6 +452,19 @@ $\mu_a$ as in the paper, but uses the three-point identity
 $\mathrm{kl}(\xi,\mu_\star)=\mathrm{kl}(\mu_a,\mu_\star)-\mathrm{kl}(\mu_a,\xi)-(\xi-\mu_a)(\theta(\mu_\star)-\theta(\xi))$ and the
 continuity of $\theta$ instead of Lemma `lem:family`(iv). The minimum in (iii) is written as a sum of three squares.
 For `cor:hy` the Bernoulli laws are the exponential family of $\mathrm{Ber}(1/2)$ (`meanBandit_bernoulliMeasure`).
+
+## Proofs of the elementary lemmas
+
+`thm:main`(i) and (iv), `lem:fixed-point` and `lem:recursion` follow the paper. Two proofs take a shorter way.
+
+* `lem:family`(i), (iv). The paper integrates the second derivative of $\mathrm{kl}(\cdot,m')$. In Lean the
+  lower bound of (i) is LMLExplore's `Measure.sq_div_le_expFamilyDiv`: $\mathrm{kl}(m,m')\ge(m-m')^2/(2B)$ when the laws with a
+  mean between $m$ and $m'$ have variances of at most $B$. The upper bound of (i) is
+  $\mathrm{kl}(m,m')\le|m-m'|\,|\theta(m)-\theta(m')|$ with $\theta$ Lipschitz on $\mathcal J$. Item (iv) uses the three-point identity
+  $\mathrm{kl}(m,m')=\mathrm{kl}(m,q)+\mathrm{kl}(q,m')+(m-q)(\theta(q)-\theta(m'))$ at $m+h$, $m$, $m'$, with the paper's
+  $\delta=\theta(m')-\theta(m)$.
+* `lem:gaussmin`. The two successive minimisations are one identity, the cost as its minimum plus two squares, which also
+  gives the uniqueness of the minimiser.
 
 ## Plan of the next pull requests
 
