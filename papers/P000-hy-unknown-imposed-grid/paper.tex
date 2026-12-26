@@ -17,6 +17,8 @@
 % No statement changed in its mathematics (DOSSIER.md, section 11).
 % Version 5 (2026-12-03): erratum E1 (errata.md): Lemma lem:distinct (ii) states the hypothesis
 % M_x >= 0, missing in version 4; no other statement changed (DOSSIER.md, section 12).
+% Version 6 (2026-12-26): erratum E2 (errata.md): interpretations of the figures fig:long, fig:hard and
+% fig:baba corrected against the saved simulations; no node changed (DOSSIER.md, section 13).
 % Compile (as CI): python3 scripts/certify.py bib, then
 %   latexmk -pdf -interaction=nonstopmode -halt-on-error -cd papers/<P>/paper.tex            (reader)
 %   latexmk -pdf -jobname=paper-blueprint -usepretex='\def\IncognitaBlueprint{}' -cd papers/<P>/paper.tex
@@ -1001,7 +1003,7 @@ and the curve $\Cx{x}\log t$ for reference only. The figures and the numbers quo
 \texttt{python experiments.py -{}-figures} redraws the figures from the saved results).
 
 Figure~\ref{fig:x1} below concerns instance~A on three grids with $x=1$; the normalised regret at the batch ends, the grids with long batches, instances B and
-C and the grid of BABA are in Appendix~\ref{sec:app-experiments} (Figures~\ref{fig:ends}--\ref{fig:baba}). In short: on instance B every algorithm is still exploring at $T$; on
+C and the grid of BABA are in Appendix~\ref{sec:app-experiments} (Figures~\ref{fig:ends}--\ref{fig:baba}). In short: on instance B, whose gaps are small, the first-order term is not yet relevant at $T$; on
 instance C, whose law is not Bernoulli, \HY{} and IMED, which use $\Ki$ of the empirical distributions, have on the geometric grid a regret about eight to ten
 times smaller than KL-UCB and Thompson sampling; on its own grid BABA ends above \HY{} and IMED on instances A and C.
 
@@ -4968,7 +4970,7 @@ regret grows linearly in both rows (mean $1308$ at $T$).
 
 For the index algorithms the mean and the median differ widely: at $T$ the medians are $81$ (IMED), $111$ (\HY) and $266$ (KL-UCB), and the means $833$, $514$ and
 $1100$, with wide bands; the mean is driven by the few runs in which the arm favoured at $\tl_3=256$ is sub-optimal, and these runs cost a fraction of the whole batch.
-\HY{} explores more than IMED inside the batch (the weight $\xg_3^2=4$ on the logarithm, then the paced phase from round $6519$), which puts its median above that of IMED
+\HY{} explores more than IMED inside the batch (the weight $\xg_3^2=4$ on the logarithm in its IMED phase; its paced phase, from round $6519$, pulls almost only the leader), which puts its median above that of IMED
 and, on this instance, its mean below it; the bands of the two means overlap. BaSE, which knows the grid and $T$, commits at $256$ after a uniform exploration and has the
 lowest mean ($347$) and median ($38$) here.
 
@@ -4976,7 +4978,10 @@ On $\tl_\ell=\lceil2^{3\cdot1.5^{\ell-1}}\rceil$ no batch of \HY{} is activated 
 medians at $T$ are $67$ (IMED), $101$ (\HY) and $126$ (KL-UCB), the means $347$, $261$ and $167$, with wide bands, and BaSE, which commits at $1117$, ends at $168$.
 
 On the irregular grid the long batch $(200,6000]$ is activated for \HY{}; at $T$ the means are $108$ (\HY), $174$ (IMED), $205$ (KL-UCB), $401$ (Thompson sampling) and $910$
-(BaSE, which explores uniformly until $8000$), and the medians of \HY{} and IMED are $56$ and $58$. These numbers concern one instance at one horizon; they illustrate the
+(BaSE), and the medians of \HY{} and IMED are $56$ and $58$. BaSE explores uniformly until $6000$, which costs $900$; at this end it eliminates arms $3$ and $4$ in every
+run and arm $2$ in about three quarters of the runs, and at $8000$ at the latest it plays a single arm.
+
+These numbers concern one instance at one horizon; they illustrate the
 cost of a wrong decision before a long batch, which is the mechanism of Theorem~\ref{thm:lower}, and they do not measure the constant $x^2/\Ki(\nu_a,\m^\star)$.
 
 \begin{figure}[!htb]
@@ -4985,8 +4990,12 @@ cost of a wrong decision before a long batch, which is the mechanism of Theorem~
 \caption{Instance B (small gaps): mean regret over $64$ runs with $95\%$ confidence bands, on $\protect\tl_\ell=2^{\ell+1}$ ($x=1$) and $\protect\tl_\ell=2^{2^\ell}$ ($x=2$).}\label{fig:hard}
 \end{figure}
 
-\paragraph{Interpretation of Figure~\ref{fig:hard}.} With gaps $0.02$ to $0.06$, $\log T/\Ki(\nu_2,\m^\star)\approx1.2\cdot10^4$: at $T=2\cdot10^4$ every algorithm is
-still in its exploration regime, and the curves lie far below $\Cx{x}\log t$, which is not yet relevant. On the geometric grid, IMED ($161$ at $T$) and \HY{} ($170$)
+\paragraph{Interpretation of Figure~\ref{fig:hard}.} With gaps $0.02$ to $0.06$, $\log T/\Ki(\nu_2,\m^\star)\approx1.2\cdot10^4$: for arm $2$ alone, the first-order
+term asks for more than half of the $T=2\cdot10^4$ rounds when $x=1$, and for more than $T$ rounds when $x=2$, so that $\Cx{x}\log t$ is not yet relevant. The
+curves lie far below it, except that of BaSE on the geometric grid, which ends just above it ($476$ at $T$, against $\Cx{1}\log T\approx454$). BaSE pulls its
+active arms in turn until its last end before $T$ ($16384$ on the geometric grid, $256$ on $\tl_\ell=2^{2^\ell}$), then commits to one arm.
+
+On the geometric grid, IMED ($161$ at $T$) and \HY{} ($170$)
 are ahead of Thompson sampling ($254$), KL-UCB ($259$) and BaSE ($476$). On $\tl_\ell=2^{2^\ell}$ the means at $T$ are $396$ (BaSE), $486$ (\HY), $500$ (IMED),
 $520$ (Thompson sampling) and $562$ (KL-UCB), with overlapping bands.
 
@@ -5012,9 +5021,13 @@ runs with $95\%$ confidence bands; bottom: median regret.}\label{fig:baba}
 \end{figure}
 
 \paragraph{Interpretation of Figure~\ref{fig:baba}.} On its own grid the regret of BABA grows by steps: its exploration batches (Steps~I, III and~IV of each
-epoch) cost regret, its exploitation batches (Steps~II and~V) almost none. For $r=2$ the threshold of its test~(8) is
+epoch) cost regret, whereas its exploitation batches (Steps~II and~V), which play a single arm, cost regret only when this arm is sub-optimal. At $T$ the
+exploitation batches account for about $12\%$ of its mean regret on instance A and for almost none of it on instance C (about $3\%$). On instance B, where the gaps are small, BABA often
+commits to a sub-optimal arm, and Step~V is its main cost: $26$ in the first epoch and $156$ in the second, of the $231$ at $T$.
+
+For $r=2$ the threshold of its test~(8) is
 $\log(I_2\lceil\log^2I_2\rceil)/s_i\approx0.117$ for $s_i=146$, larger than $\kl(0.4,0.5)\approx0.020$; on instances A and C, Step~IV then pulls every arm
-$146$ times, which is the step between the ends $2750$ and $3334$, and after $3334$ BABA commits to one arm until $I_2=171650$, so that its curve is flat. At
+$146$ times, which is the step between the ends $2750$ and $3334$, and after $3334$ BABA commits until $I_2=171650$ to one arm, the optimal one in every run, so that its curve is flat. At
 $T$ the means are, on instance A, $56$ (\HY), $57$ (IMED), $111$ (KL-UCB), $203$ (BABA and Thompson sampling) and $304$ (BaSE); on instance B, $166$ (IMED), $178$
 (BaSE), $182$ (\HY), $231$ (BABA, median $120$), $278$ (KL-UCB) and $346$ (Thompson sampling), with overlapping bands for the first four; on instance C, $14$ (\HY),
 $15$ (IMED), $112$ (KL-UCB), $184$ (BABA), $186$ (Thompson sampling) and $304$ (BaSE). On this grid no paced round of \HY{} falls before $T$: batch~$10$, $(3334,I_2]$, is
