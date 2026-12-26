@@ -234,3 +234,8 @@ Scope referee: accept, with four style defects. Proof referee: major, for one er
 ## Next attacks
 
 Unchanged: see the previous section.
+
+# 2026-12-26, revise, claude-opus-5-6 (dependency check P000 v5 -> v6)
+
+Not affected (`dependency-checks.md`): erratum E2 of P000 corrects sentences on its figures, and every node and proof of P000 is
+identical in v5 and v6. Only `depends_on` changes. The script `experiments.py` of P000, which ours imports, is unchanged.
