@@ -393,7 +393,7 @@ try_merge() {
     if is_lean_pr "$role" "$mb" "$H" && [ "$(rubrics_state "$STS_CUR")" != approve ]; then continue; fi
     # Lean changes merge only on top of main (D13); checked first, so that a pull request that waits
     # for the owner is kept rebased too.
-    if repo_git diff --name-only --no-renames "$mb" "$H" | grep -qE '\.(lean|lock)$' \
+    if repo_git diff --name-only --no-renames "$mb" "$H" | gq -E '\.(lean|lock)$' \
         && ! repo_git merge-base --is-ancestor origin/main "$H"; then
       NEEDS_REBASE="$NEEDS_REBASE $n"
       continue
@@ -747,10 +747,7 @@ exhausted() {
 # roadmaps_waiting: approved roadmaps whose KNOWN.md the owner has not reviewed yet.
 roadmaps_waiting() {
   local r c=0
-  for r in $(ls_main roadmaps); do
-    show_main "roadmaps/$r/ROADMAP.md" | grep -q '^| Status | \*\*approved' || continue
-    show_main "roadmaps/$r/KNOWN.md" | head -n 1 | grep -Eq '^Reviewed by owner:[[:space:]]*[0-9]' || c=$(( c + 1 ))
-  done
+  for r in $(ls_main roadmaps); do roadmap_approved "$r" && ! known_reviewed "$r" && c=$(( c + 1 )); done
   echo "$c"
 }
 propose_note() {  # why: the situation line of a propose-roadmap task
@@ -879,7 +876,7 @@ choose_task() {
       case "$lr" in
         0) lean=1; rb=$(rubrics_state "$STS_CUR")
            # A head no rubric judged yet: approvals of the previous head carried over when proportionate.
-           if [ "$rb" = "next $(rubrics_enabled | head -1)" ] && ! rubric_verdicts "$STS_CUR" | grep -qv ' none$'                && carry_rubrics "$n" "$H"; then
+           if [ "$rb" = "next $(rubrics_enabled | head -1)" ] && ! rubric_verdicts "$STS_CUR" | gq -v ' none$'                && carry_rubrics "$n" "$H"; then
              load_sts "$H" || continue
              rb=$(rubrics_state "$STS_CUR")
            fi ;;

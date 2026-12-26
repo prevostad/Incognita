@@ -277,7 +277,7 @@ AS_ROOT=(sudo -n)
 AGENT_ENV_READ=(sudo -n cat --)
 TOKEN_RE='sk-ant-oat01-[A-Za-z0-9_-]+'
 # token_set: a token is in the env file.
-token_set() { "${AGENT_ENV_READ[@]}" "$INCOGNITA_AGENT_ENV" 2>/dev/null | grep -qE '^CLAUDE_CODE_OAUTH_TOKEN=sk-ant-'; }
+token_set() { "${AGENT_ENV_READ[@]}" "$INCOGNITA_AGENT_ENV" 2>/dev/null | gq -E '^CLAUDE_CODE_OAUTH_TOKEN=sk-ant-'; }
 # root_install <dest> < content: the content becomes <dest>, mode 600 (owner root under sudo).
 root_install() {
   local own=()
@@ -855,7 +855,7 @@ limit_reset() {
     [ -n "$when" ] && reset=$(date -d "$when" +%s 2>/dev/null)
     [ -n "$reset" ] && [ "$reset" -le "$t" ] && reset=$(( reset + 86400 ))
   fi
-  [ -z "$reset" ] && printf '%s' "$text" | grep -qiE 'overloaded|\b529\b' && reset=$(( t + 600 ))
+  [ -z "$reset" ] && printf '%s' "$text" | gq -iE 'overloaded|\b529\b' && reset=$(( t + 600 ))
   [ -n "$reset" ] || return 0
   [ "$reset" -gt $(( t + INCOGNITA_RESET_MAX )) ] && reset=$(( t + INCOGNITA_RESET_MAX ))
   echo "$reset"
@@ -1495,17 +1495,21 @@ fetch_pr_head() {  # pr sha: fetch refs/pull/N/head into refs/incognita/pr/N and
     || return 1
   [ "$(repo_git rev-parse "refs/incognita/pr/$1")" = "$2" ]
 }
+# gq <grep options> <pattern>: `grep -q` for the end of a pipe: it reads its whole input. `grep -q` and
+# `head` stop at the first match; a long input (git show, git diff) then dies of SIGPIPE and, under
+# pipefail, the answer is "no" although the line is there (2026-12-26: a KNOWN.md of 167 KB, never
+# reviewed; a token at the start of a diff of 300 KB, never seen). Never `| grep -q` in these scripts. Standard input only.
+gq() { local n; n=$(grep -c "$@"); [ "${n:-0}" -gt 0 ]; }
 show_main() { repo_git show "origin/main:$1" 2>/dev/null; }
 ls_main() { repo_git ls-tree --name-only "origin/main:$1" 2>/dev/null; }
 
 # Roadmaps: approved, with KNOWN.md reviewed by the owner (first line "Reviewed by owner: <date>").
+roadmap_approved() { show_main "roadmaps/$1/ROADMAP.md" | gq '^| Status | \*\*approved'; }
+known_reviewed() { show_main "roadmaps/$1/KNOWN.md" | sed -n 1p | gq -E '^Reviewed by owner:[[:space:]]*[0-9]'; }
 roadmaps_writable() {
   local r
-  for r in $(ls_main roadmaps); do
-    show_main "roadmaps/$r/ROADMAP.md" | grep -q '^| Status | \*\*approved' || continue
-    show_main "roadmaps/$r/KNOWN.md" | head -n 1 | grep -Eq '^Reviewed by owner:[[:space:]]*[0-9]' || continue
-    echo "$r"
-  done
+  for r in $(ls_main roadmaps); do roadmap_approved "$r" && known_reviewed "$r" && echo "$r"; done
+  return 0
 }
 # valid_roadmap <name>: a roadmap directory of main, with a safe name (it goes into paths).
 valid_roadmap() { [[ "$1" =~ ^[A-Z][A-Za-z0-9]+$ ]] && [ -n "$(ls_main "roadmaps/$1")" ]; }
@@ -1817,15 +1821,16 @@ check_paths() {
     local d
     d=$(repo_git diff --no-renames -U0 "$base" "$new" -- "$f" | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ')
     [ -n "$d" ] || continue
-    if printf '%s\n' "$d" | grep -vqE '^[+-]((public )?import [A-Za-z0-9_.«»]+)?[[:space:]]*$'; then
+    if printf '%s\n' "$d" | gq -vE '^[+-]((public )?import [A-Za-z0-9_.«»]+)?[[:space:]]*$'; then
       log "refused: $f may only change import lines"; bad=1
     fi
-    if [ "$f" = Statements.lean ] && printf '%s\n' "$d" | grep -qE '^-[^[:space:]]'; then
+    if [ "$f" = Statements.lean ] && printf '%s\n' "$d" | gq -E '^-[^[:space:]]'; then
       log "refused: Statements.lean lost an import"; bad=1
     fi
   done
   # Never a secret in the diff (only the cumulative diff is pushed: scripts/agent.sh squashes it).
-  if repo_git diff "$base" "$new" | grep -qE "$SECRET_RE"; then
+  # --text: git prints nothing of a file that holds a NUL byte, else.
+  if repo_git diff --text "$base" "$new" | gq -a -E "$SECRET_RE"; then
     log "refused: the diff contains what looks like a secret (a Claude or GitHub token, a private key)"; bad=1
   fi
   return "$bad"
@@ -1954,7 +1959,7 @@ automerge_enabled() { case ",$INCOGNITA_AUTOMERGE," in *",$1,"*) return 0 ;; *) 
 is_lean_pr() {
   case "$(pr_kind "$1")" in paper|roadmap|scripted) return 1 ;; esac
   case "$1" in prove|formalize-statements) return 0 ;; esac
-  repo_git diff --name-only --no-renames "$2" "$3" | grep -qE '^(Incognita|Statements)/.+\.lean$'
+  repo_git diff --name-only --no-renames "$2" "$3" | gq -E '^(Incognita|Statements)/.+\.lean$'
 }
 # rubrics_enabled: the rubrics of INCOGNITA_RUBRICS, one per line, in the order of RUBRICS_ALL
 # (unknown names are ignored).
