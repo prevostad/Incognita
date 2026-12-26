@@ -698,7 +698,9 @@ public import Incognita.P015.Service
 public import Incognita.P015.Springs
 public import Incognita.P015.Threshold
 public import Incognita.P015.Witnesses
+public import Incognita.P016.CappedDecomposition
 public import Incognita.P016.CappedExplore
+public import Incognita.P016.CappedUpperBound
 public import Incognita.P016.CeilingFormula
 public import Incognita.P016.ConstantConvex
 public import Incognita.P016.ExchangeRate
@@ -707,6 +709,7 @@ public import Incognita.P016.InnerAlternative
 public import Incognita.P016.LearnerRate
 public import Incognita.P016.NoBestLearner
 public import Incognita.P016.OptimalIndex
+public import Incognita.P016.PriceCapped
 public import Incognita.P016.PriceEveryLearner
 public import Incognita.P016.PullConsequences
 public import Incognita.P016.SameLaws
