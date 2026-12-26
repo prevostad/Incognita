@@ -169,7 +169,8 @@ is_review_role() { in_list "$1" "$REVIEW_ROLES"; }
 is_role() { in_list "$1" "$ROLES"; }
 is_rubric_role() { in_list "$1" "$RUBRIC_ROLES"; }
 key_of() { printf '%s' "$*" | tr -c 'A-Za-z0-9._-' '_'; }
-repo_git() { git -C "$INCOGNITA_REPO" -c core.hooksPath=/dev/null -c core.fsmonitor=false "$@"; }
+# quotePath: a path with an accent is given as it is, not between quotes (the tests on paths missed it).
+repo_git() { git -C "$INCOGNITA_REPO" -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.quotePath=false "$@"; }
 
 # Write the current activity for the heartbeat.
 set_activity() { mkdir -p "$INCOGNITA_HOME" && printf '%s\n' "$*" > "$INCOGNITA_HOME/activity" 2>/dev/null; }
@@ -957,9 +958,11 @@ owner_words() {
     | map(select(.w != null)) | sort_by(.created_at) | last | if . == null then empty else "\(.w) \(.created_at)" end'
 }
 
-# What looks like a secret (grep -E): a Claude token, a GitHub token (classic or fine-grained), a
-# private key. A diff that contains one is refused (check_paths); sanitize redacts them.
-SECRET_RE='sk-ant-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----'
+# What looks like a secret (grep -E): a Claude token, a GitHub token (classic or fine-grained), a Google
+# credential (API key, OAuth client secret, access or refresh token: the nights with agy), a private
+# key. The same formats are in sanitize. A diff that contains one is refused (check_paths); sanitize redacts them.
+GOOGLE_RE='AIza[A-Za-z0-9_-]{35}|AQ\.A[A-Za-z0-9_-]{30,}|GOCSPX-[A-Za-z0-9_-]{20,}|ya29\.[A-Za-z0-9._-]{20,}|1//0[A-Za-z0-9_-]{30,}'
+SECRET_RE='sk-ant-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|'"$GOOGLE_RE"'|-----BEGIN [A-Z ]*PRIVATE KEY-----'
 
 # owner_answers_md <raw comments of the issue "Questions for the owner">: the context file
 # .agents/owner-answers.md. The owner's answers are his comments there without the loop's marker
@@ -976,8 +979,8 @@ owner_answers_md() {
       else empty end'
 }
 
-# Agent text posted to GitHub: control and bidi characters removed, secrets redacted (Claude and
-# GitHub tokens, private keys), `<!--` escaped, `@` followed by a zero-width space, closing
+# Agent text posted to GitHub: control and bidi characters removed, secrets redacted (Claude, GitHub
+# and Google tokens, private keys), `<!--` escaped, `@` followed by a zero-width space, closing
 # keywords neutralised, truncated.
 # sanitize [max-chars] < in > out
 sanitize() {
@@ -991,6 +994,7 @@ t = re.sub(r"-----BEGIN [A-Z ]*PRIVATE KEY-----(?:.*?-----END [A-Z ]*PRIVATE KEY
 t = re.sub(r"sk-ant-[A-Za-z0-9_\-]{8,}", "[redacted]", t)
 t = re.sub(r"gh[pousr]_[A-Za-z0-9]{20,}", "[redacted]", t)
 t = re.sub(r"github_pat_[A-Za-z0-9_]{20,}", "[redacted]", t)
+t = re.sub(sys.argv[2], "[redacted]", t)
 t = t.replace("<!--", "&lt;!--")
 t = t.replace("@", "@​")
 t = re.sub(r"(?i)\b(close[sd]?|fix(?:e[sd])?|resolve[sd]?)(\s*:?\s+)(?=(?:[\w.-]+/[\w.-]+)?#\d|https?://)",
@@ -998,7 +1002,7 @@ t = re.sub(r"(?i)\b(close[sd]?|fix(?:e[sd])?|resolve[sd]?)(\s*:?\s+)(?=(?:[\w.-]
 if len(t) > limit:
     t = t[:limit] + "\n\n[truncated by the script at %d characters]\n" % limit
 sys.stdout.write(t)
-' "${1:-60000}"
+' "${1:-60000}" "$GOOGLE_RE"
 }
 one_line() { sanitize "${1:-200}" | tr '\n\r\t' '   ' | sed -e 's/  */ /g' -e 's/^ //' -e 's/ $//'; }
 
@@ -1765,7 +1769,7 @@ human_authors_kept() {
 check_paths() {
   local role=$1 paper=$2 base=$3 new=$4 bad=0 raw meta path omode nmode osha nsha st size f
   raw=$(mktemp) || return 1
-  if ! repo_git -c core.quotePath=false diff --raw -z --no-renames --no-abbrev "$base" "$new" > "$raw"; then
+  if ! repo_git diff --raw -z --no-renames --no-abbrev "$base" "$new" > "$raw"; then
     rm -f "$raw"; log "check_paths: git diff failed"; return 1
   fi
   local papers_touched=""
@@ -1774,12 +1778,20 @@ check_paths() {
     : "$omode" "$osha"
     case "$nmode" in 120000|160000) log "refused: $path is a symlink or submodule"; bad=1; continue ;; esac
     case "/$path" in */.*) log "refused: $path (a path component starts with a dot)"; bad=1; continue ;; esac
-    case "${path##*/}" in
-      CLAUDE.md|AGENTS.md|CONTRIBUTING.md|README.md|lakefile.lean|.gitmodules) log "refused: $path (human-owned, anywhere)"; bad=1; continue ;;
+    # CLAUDE*, AGENTS*, GEMINI*: the instruction files that Claude Code and agy read by themselves, their
+    # variants too (CLAUDE.local.md): the next sessions would obey them. In any case (Windows ignores it).
+    local name=${path##*/}
+    case "${name^^}" in
+      CLAUDE*.MD|AGENTS*.MD|GEMINI*.MD|CONTRIBUTING.MD|README.MD|LAKEFILE.LEAN|.GITMODULES) log "refused: $path (human-owned, anywhere)"; bad=1; continue ;;
     esac
     if [ "$st" != D ]; then
       size=$(repo_git cat-file -s "$nsha" 2>/dev/null || echo 0)
       [ "$size" -gt 1048576 ] && { log "refused: $path is larger than 1 MB"; bad=1; continue; }
+      # With a NUL byte, git calls a file binary and shows none of its lines, to the referees and to the
+      # tests on a diff (root files below, adds_only_theorems, scripts/ci/check-additive.sh).
+      case "${name,,}" in *.lean|*.lock|*.md|*.tex|*.bib|*.toml)
+        [ "$(repo_git cat-file blob "$nsha" | tr -d '\0' | wc -c)" -eq "$size" ] || { log "refused: $path holds a NUL byte"; bad=1; continue; } ;;
+      esac
     fi
     case "$path" in
       LICENSE|lakefile.toml|lean-toolchain|lake-manifest.json|templates/*|agents/*|docs/*|scripts/*|tests/*|programmes/*|literature/notes/TEMPLATE.md|papers/*/withdrawn.md|papers/*/human-audits.md)
@@ -1831,7 +1843,7 @@ check_paths() {
   # Never a secret in the diff (only the cumulative diff is pushed: scripts/agent.sh squashes it).
   # --text: git prints nothing of a file that holds a NUL byte, else.
   if repo_git diff --text "$base" "$new" | gq -a -E "$SECRET_RE"; then
-    log "refused: the diff contains what looks like a secret (a Claude or GitHub token, a private key)"; bad=1
+    log "refused: the diff contains what looks like a secret (a Claude, GitHub or Google token, a private key)"; bad=1
   fi
   return "$bad"
 }
