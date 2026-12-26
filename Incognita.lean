@@ -674,12 +674,14 @@ public import Incognita.P015.PathCost
 public import Incognita.P015.PathMeasure
 public import Incognita.P015.Threshold
 public import Incognita.P015.Witnesses
+public import Incognita.P016.CappedExplore
 public import Incognita.P016.CeilingFormula
 public import Incognita.P016.ConstantConvex
 public import Incognita.P016.ExchangeRate
 public import Incognita.P016.ExchangeRateSource
 public import Incognita.P016.InnerAlternative
 public import Incognita.P016.LearnerRate
+public import Incognita.P016.NoBestLearner
 public import Incognita.P016.PriceEveryLearner
 public import Incognita.P016.SameLaws
 public import Incognita.P016.SamplePathLowerBound
@@ -688,6 +690,7 @@ public import Incognita.P016.SeveralSourcesAlternative
 public import Incognita.P016.SourceData
 public import Incognita.P016.SourceGameStack
 public import Incognita.P016.StackChangeOfMeasure
+public import Incognita.P016.StoppingProperty
 public import Incognita.P016.StrictAlternatives
 public import Incognita.P016.UniformLLN
 public import Incognita.P016.Witnesses
