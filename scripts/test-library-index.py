@@ -5,7 +5,9 @@ inductives, comments and strings that look like declarations, frozen statements,
 and test directories skipped), reading at a git ref, the duplicate report and the size cap.
 No network, no Lean. Usage: python3 scripts/test-library-index.py (also run by CI).
 """
+import contextlib
 import importlib.util
+import io
 import os
 import subprocess
 import sys
@@ -164,6 +166,7 @@ with tempfile.TemporaryDirectory() as t:
     write(os.path.join(pk, "LMLExplore/test/Skipped.lean"), "theorem skipped_test : True := trivial\n")
     write(os.path.join(pk, "LMLExplore/lakefile.lean"), "def lakefile_decl : Nat := 0\n")
     write(os.path.join(pk, "mathlib/Mathlib/Foo.lean"), "theorem mathlib_thm : True := trivial\n")
+    write(os.path.join(pk, "TauCeti/TauCeti/Foo.lean"), "theorem TauCeti.tau_thm : True := trivial\n")
 
     d = L.parse_file(BASIC, "Incognita.BatchedBandits.Basic", "Incognita/BatchedBandits/Basic.lean")
     names = [x["name"] for x in d]
@@ -207,7 +210,10 @@ with tempfile.TemporaryDirectory() as t:
     ok("package indexed, Mathlib, tests and lakefile not",
        found == ["LMLExplore"] and find(allds, "LMLExplore.Bandits.unitIntervalLaws") != []
        and not any(x["name"] in ("mathlib_thm", "skipped_test", "lakefile_decl") for x in allds))
-    ok("missing packages named", "LeanMachineLearning" in missing and "TauCeti" in missing)
+    ok("missing packages named", "LeanMachineLearning" in missing and "Statlib" in missing)
+    ok("TauCeti not indexed though present, and the header says where to search it",
+       find(allds, "TauCeti.tau_thm") == [] and "TauCeti" not in found + missing
+       and "`.lake/packages/TauCeti/TauCeti`" in L.build(groups, found, missing, "", 10 ** 6).split("## Possible")[0])
     ok("package paths", find(allds, "LMLExplore.Bandits.pkg_thm")[0]["path"]
        == ".lake/packages/LMLExplore/LMLExplore/Bandits/Laws.lean")
 
@@ -230,8 +236,18 @@ with tempfile.TemporaryDirectory() as t:
     small = L.build(groups, found, missing, "", len(text.encode()) - 200)
     ok("size cap: a lower level, under the cap", "detail level 0" not in small
        and len(small.encode()) <= len(text.encode()) - 200)
-    tiny = L.build(groups, found, missing, "", 3000)
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        tiny = L.build(groups, found, missing, "", 3000)
     ok("size cap: cut with a note", len(tiny.encode()) <= 3200 and "cut at the size cap" in tiny)
+    ok("size cap: the cut is said on stderr (agent.sh logs it)", "was cut at 3000 bytes" in err.getvalue())
+    # The repository itself, as the sessions get it (without packages in CI): never cut.
+    real = os.path.dirname(here)
+    if os.path.isdir(os.path.join(real, "Incognita")):
+        g, fo, mi = L.collect(real, "", os.path.join(real, ".lake", "packages"))
+        whole = L.build(g, fo, mi, "", L.DEFAULT_MAX_BYTES)
+        ok("the index of this repository is complete, at full detail",
+           "cut at the size cap" not in whole and "detail level 0" in whole)
 
     # Reading at a git ref: the working tree's later changes are not seen.
     env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",

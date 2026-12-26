@@ -12,7 +12,7 @@ of Tau Ceti's rubrics that matter here (correctness of the definitions, reuse, s
   understand, but it is not a reference. For `kind = "external"`: `literature/notes/<KEY>.md` is the
   reference, with `paper.tex`.
 - The roadmap's Definitions section; `catalogue/definitions/`; `.agents/library-index.md` (every
-  declaration of `Incognita/`, `Statements/` and the dependencies except Mathlib, at `main`); the
+  declaration of `Incognita/`, `Statements/` and the dependencies except TauCeti and Mathlib, at `main`); the
   dependencies under `.lake/packages/` (Grep with `path` set there).
 - `.agents/reports.md`: previous reviews of this pull request.
 - `AGENTS.md` §6.

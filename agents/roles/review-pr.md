@@ -35,8 +35,8 @@ head; `AGENTS.md`.
   - **reuse**: no lemma that duplicates one of the library (`Incognita/`) or of the dependencies,
     under any name; the audit of 2026-11-19 found its blocking defects there. Check each entry of
     the summary's "New general declarations" (and each lemma of the diff outside
-    `Incognita/<prefix>/` that it does not list) against `.agents/library-index.md`, then Mathlib
-    (Grep with `path` set to `.lake/packages/mathlib/Mathlib`);
+    `Incognita/<prefix>/` that it does not list) against `.agents/library-index.md`, then TauCeti
+    and Mathlib (Grep with `path` set to `.lake/packages/TauCeti/TauCeti`, then to `.lake/packages/mathlib/Mathlib`);
   - **scope**: every lemma added is used by a frozen statement of this pull request (or by another
     lemma that is), and the pull request does what its description says, nothing else;
   - the Results of `pr.txt` claim no more than the frozen statements proved (a lemma described as

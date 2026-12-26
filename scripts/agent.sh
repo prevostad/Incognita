@@ -329,9 +329,9 @@ case "$role" in
     else rm -f "$ctx/quality-pass.md"; fi ;;
 esac
 # The library index (scripts/library-index.py, without compiling): the declarations of Incognita/
-# and Statements/ at main and of LMLExplore, LML, TauCeti (and Statlib) in the loop's
-# .lake/packages, with its "Possible duplicates", for the roles that write or review Lean: they
-# search it before defining or proving anything general (AGENTS.md section 6.7).
+# and Statements/ at main and of LMLExplore, LML and Statlib in the loop's .lake/packages, with its
+# "Possible duplicates", for the roles that write or review Lean: they search it, then the sources of
+# TauCeti and Mathlib, before defining or proving anything general (AGENTS.md section 6.7).
 idx=0
 case "$role" in
   formalize-statements|review-statements|prove|garden) idx=1 ;;
@@ -348,10 +348,12 @@ if [ "$idx" = 1 ]; then
   fi
   if timeout -k 10 300 python3 -I "$INCOGNITA_SCRIPTS/library-index.py" --repo "$INCOGNITA_REPO" \
       --ref "$M" --packages "$INCOGNITA_REPO/.lake/packages" "${up[@]}" \
-      --max-bytes "${INCOGNITA_LIBRARY_INDEX_BYTES:-1000000}" --out "$ctx/library-index.md" 2>/dev/null; then
+      ${INCOGNITA_LIBRARY_INDEX_BYTES:+--max-bytes "$INCOGNITA_LIBRARY_INDEX_BYTES"} \
+      --out "$ctx/library-index.md" 2>"$tmp/index.err"; then
     files="$files library-index.md"
+    [ -s "$tmp/index.err" ] && log "warning: $(tail -n 1 "$tmp/index.err")"
   else
-    rm -f "$ctx/library-index.md"; log "warning: the library index could not be written"
+    rm -f "$ctx/library-index.md"; log "warning: the library index could not be written: $(tail -n 1 "$tmp/index.err")"
   fi
 fi
 # revise on a paper PR: a revision round answers a referee's `major` on the head (it counts towards

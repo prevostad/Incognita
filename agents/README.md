@@ -175,8 +175,9 @@ easier to formalise as the library grows, which needs a library that is read and
 roles above, agent.sh writes `.agents/library-index.md` from the loop's clone, without compiling and
 without a checkout: `Incognita/` and `Statements/` at `main` (`--ref $M`, read with `git cat-file`;
 reviewers compare a PR's new declarations with what `main` already has), and the packages
-LMLExplore, LeanMachineLearning, TauCeti and Statlib of `$INCOGNITA_REPO/.lake/packages` (never
-Mathlib, too large: agents Grep it with `path` set to `.lake/packages/mathlib/Mathlib`). One
+LMLExplore, LeanMachineLearning and Statlib of `$INCOGNITA_REPO/.lake/packages` (never TauCeti nor
+Mathlib, too large: agents Grep them with `path` set to `.lake/packages/TauCeti/TauCeti` and
+`.lake/packages/mathlib/Mathlib`; with TauCeti the index was 176 MB, always cut, and took 80 s). One
 Markdown line per declaration, grouped by module: kind (`frozen` for a frozen statement, whose proof
 is never read; `private`, `deprecated` marked), full name with its namespaces, a one-line signature
 (truncated), the first sentence of the docstring, `file:line`; fields of structures and
@@ -184,9 +185,9 @@ constructors of inductives in braces. The parser is a heuristic over the source 
 docstrings and strings masked; declarations at column 0; `namespace`, `section`, `mutual`, `end`
 tracked; attributes and modifiers skipped): it does not see section `variable`s, `where`
 auxiliaries, generated names (anonymous instances, projections, `to_additive`, `simps`). Size cap
-`INCOGNITA_LIBRARY_INDEX_BYTES` (default 1 000 000 bytes): signatures are shortened, then dropped
+`INCOGNITA_LIBRARY_INDEX_BYTES` (default 30 000 000 bytes, three times the index of 2026-12-26): signatures are shortened, then dropped
 (packages first), then docstrings of package lemmas, and only then is the file cut (said in the
-file). A section **Possible duplicates** (warnings only, never a CI failure) lists declarations of
+file and in the log). A section **Possible duplicates** (warnings only, never a CI failure) lists declarations of
 `Incognita/` that share their last name component with a declaration of another module (generic
 tails, the API of two different types `A.foo`/`B.foo`, and the proof of a frozen statement
 excepted), or whose one-line statement is identical to another lemma's (witnesses `_satisfiable`
@@ -550,7 +551,7 @@ report in `scripts/test-lib.sh` (fake `gh`).
 | `INCOGNITA_ROTATION_EVERY` | `40` | one `garden`/`bibliographer` task every n tasks (1 `garden` every 80 tasks; owner, 2026-12-25) |
 | `INCOGNITA_IDLE_SLEEP` | `300` s | sleep when nothing can be done |
 | `INCOGNITA_DRY_RUN` | `0` | `1`: one pass, prints the task, changes nothing |
-| `INCOGNITA_LIBRARY_INDEX_BYTES` | `1000000` | size cap of `.agents/library-index.md` (the library index, above) |
+| `INCOGNITA_LIBRARY_INDEX_BYTES` | `30000000` | size cap of `.agents/library-index.md` (the library index, above) |
 | `INCOGNITA_PRIVATE_KNOWN` | unset | a directory outside the repository with `<Roadmap>.md` files of private KNOWN entries, given to the sessions of that roadmap as `.agents/known-private.md` |
 | `INCOGNITA_CHECK_LOGIN` | `1` | night.sh tries one tiny session at startup |
 | `INCOGNITA_AGENT_MEMORY` | `6G` | `MemoryMax` of a session |

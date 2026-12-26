@@ -13,7 +13,7 @@ than speed.
   and check that `paper.tex` agrees with it. If it lacks a statement you need, stop: the summary says
   that the bibliographer must write it first.
 - `.agents/library-index.md`: every declaration of `Incognita/`, `Statements/` and the
-  dependencies except Mathlib, one line each (AGENTS.md §6.7).
+  dependencies except TauCeti and Mathlib, one line each (AGENTS.md §6.7).
 - The roadmap's Definitions section (conventions, planned Lean names); `catalogue/definitions/`;
   `Incognita/<Roadmap>/`; `Statements/`; `AGENTS.md` §6.
 - The library papers this paper depends on (`depends_on` in META.toml): reuse their definitions
@@ -49,7 +49,8 @@ runs `formalize-statements` again on the paper once this one is merged.
 1. **Model first.** Decide the Lean shape of every object the frozen statements use. **Search
    `.agents/library-index.md` before writing any definition or general lemma** (several words and
    synonyms), LMLExplore first, including the section of its newest `main` (AGENTS.md section
-   6.7), then Mathlib (Grep with `path` set to `.lake/packages/mathlib/Mathlib`). **Reuse the definitions
+   6.7), then TauCeti and Mathlib (Grep with `path` set to `.lake/packages/TauCeti/TauCeti`, then to
+   `.lake/packages/mathlib/Mathlib`). **Reuse the definitions
    of LML and LMLExplore** when they exist (owner, 2026-11-19: the audit found `unitLaws`,
    `IsConsistentOnUnit` and `sourceMeasure` duplicating `unitIntervalLaws`, `IsConsistent` and LML's
    array model): define a new object only when the dependencies have none, never under a name that
