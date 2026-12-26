@@ -204,6 +204,17 @@ $\psi_\ell=\log t_{\ell+2}$, for which no end is hurried.
 | lem:prep-bad | Incognita.P014.prepare_wrong_estimates_rare | `Incognita/P014/PrepareWrong.lean`; the paper's proof: the pathwise part is `Prepare.kinfHat_accurate`, whose last step (`empKinf_ne_top_and_abs_sub_le`, `TwoAheadTail.lean`) is shared with `lem:tail`. Each union bound keeps half of its exponent for the decay in $\log t_\ell$, the other half makes the series converge |
 | lem:prep-path | Incognita.P014.prepare_count_le | `Incognita/P014/PrepareCount.lean` (Step 1, `Prepare.request_le`; Step 2, `Prepare.pullCount_le_add_sum`), `PreparePath.lean`; the paper's proof, with an induction on the rank in the place of the last batch where $a$ is requested. See the route below for $W_\ell$ |
 | thm:dichotomy (ii) | Incognita.P014.dichotomy_upper_prepare, Incognita.P014.dichotomy_upper | `Incognita/P014/PreparePath.lean`; the paper's proof, from `prepare_count_le`; the consistency by the bound with $p/2$ in the place of $p$ |
+| cor:infinite (ii), (iii) | Incognita.P014.infinite_ratio_upper, Incognita.P014.infinite_ratio_parity | `Incognita/P014/InfiniteRatioUpper.lean`; `Prepare` with the plan of `exists_plan_of_hurried`, all the ends hurried for (ii), the ends of one parity for (iii). See the route below |
+| cor:liminf, the learner | Incognita.P014.liminf_attained | `Incognita/P014/LiminfAttained.lean`; the same plan, with the ends of rank $2^n$, $n\ge1$, hurried; the lower bound is `liminf_lower` |
+| thm:adapt (iii) | Incognita.P014.adapt_upper, Incognita.P014.infoModel_prepare_mul | `Incognita/P014/AdaptUpper.lean`; the paper's learner, `Prepare` with $\psi_\ell=X_0\log t_{\ell+1}$ and the full speed; the second lemma is $\Pi\in\mathcal M_2$, from `Prepare.arm_eq_of_eq` (what the rules read in a batch) |
+
+**The learners with chosen hurried ends** (`Incognita/P014/HurriedPlans.lean`). For any set $E$ of ranks and any
+$\vartheta_\ell\to\infty$, `exists_plan_of_hurried` gives a plan with $\psi_\ell=\log t_{\ell+1}$ on $E$ and $\log t_{\ell+2}$ outside, whose
+speed is eventually at most $\vartheta$: the minimum of the full speed and of a non-decreasing minorant of $\vartheta$
+(`exists_monotone_tendsto_atTop_le`), in the place of an explicit speed for each corollary.
+`isConsistentAtBatchEnds_prepare` is the consistency, and `eventually_count_prepare_div_lt` bounds the counts by
+$(1+o(1))\psi_\ell/\mathcal K_a$ along a set of ranks where the costs $\gamma_j\log t_{j+1}$ of the hurried ends are $o(\psi_\ell)$.
+Both serve `thm:adapt`(iii) too.
 
 The paper takes the rewards from stacks $Z_{c,n}$. In Lean the run is that of `trajMeasure`, and
 `measure_exists_pullCount_eq_le` (`Incognita/P014/StackEvents.lean`) transfers the bounds: an event on the
@@ -325,9 +336,8 @@ $\varrho_{\nu,a}(\Pi,1)\ge X^{2-r}$; for $r=1$ and $k\le1$, a finite factor is n
 25. **Where the learner is quantified.** In `skip_short_batches`, `dichotomy_lower` and `liminf_lower` the
     learner is a variable of the theorem, and the witness is HY. In `critical_batch_lengths` the grid is
     chosen first, so that the learner is quantified after it. In `infinite_ratio_lower` it is quantified in
-    the conclusion, as in the paper, and the witness covers the hypotheses on the grid only. No learner of the
-    library is proved consistent on a grid whose ratios tend to infinity: that one exists is a part of
-    `infinite_ratio_upper`.
+    the conclusion, as in the paper, and the witness covers the hypotheses on the grid only. That a
+    learner is consistent on such a grid is a part of `infinite_ratio_upper`.
 26. **The tilted measure.** Definition `def:Q` changes the laws after $t_\ell$, P012's `tiltedMeasure` after
     $t_{\ell-1}$: $\mathbb Q$ is `tiltedMeasure alg g (ℓ + 1) ν νG`. The instances `νG` and `νρ` ($\nu$ with the law of
     $a$ replaced) are given by equations with `Function.update`, as in P000. The boundary tilt is written out
@@ -349,8 +359,8 @@ $\varrho_{\nu,a}(\Pi,1)\ge X^{2-r}$; for $r=1$ and $k\le1$, a finite factor is n
     `thm:conv`; `price_attained` and `three_ends_sufficient` repeat the part that belongs to their results.
 32. **Where the learner is quantified**, continued. In `price_lower`, `price_regret_lower` and `adapt_lower` the
     learner is a variable, and the witness is HY with $X=1$. In `three_ends_necessary` it is quantified in the
-    conclusion: no learner of the library is proved consistent on all the grids of $\bigcup_X\mathcal G_X$ yet, and
-    that one exists is a part of `adapt_upper` and of `three_ends_sufficient`.
+    conclusion: that a learner is consistent on all the grids of $\bigcup_X\mathcal G_X$ is a part of `adapt_upper` and
+    of `three_ends_sufficient`.
 33. **Ends chosen in a grid.** In `thm:groups`, $r_1<r_2<\cdots$, completed by $r_0=0$, is a grid `r`, and `m k` is the
     rank of $r_k$ in `g`: $r_k^+$ is `g.t (m k + 1)`. A relation `g.IsFiner r` would not give this rank. The learner
     of (ii) is `ta3 e r`. $k(\ell)$ is an `sInf` of natural numbers over a set that is not empty. The hypothesis of
@@ -679,12 +689,12 @@ All the definitions are in the library and every result of the paper is frozen: 
 
 The next proofs:
 
-1. The learners of `cor:infinite`(ii), (iii) (`infinite_ratio_upper`, `infinite_ratio_parity`), of `cor:liminf`
-   (`liminf_attained`) and of `thm:adapt`(iii) (`adapt_upper`): each is `Prepare` with the plan of the paper, by
-   `dichotomy_upper_prepare`, whose second part gives the consistency. What remains is to check `IsPlan` and
-   `Grid.PlanFits` and to bound the maximum over the hurried ends.
-2. `lem:sharing`, independent of 1: `Prepare.action_eq_iff_isTurn` and `Prepare.action_eq_played` give the arm of each round
+1. `lem:sharing` (`prepare_sharing`): `Prepare.action_eq_iff_isTurn` and `Prepare.action_eq_played` give the arm of each round
    from the statistics at $t_k$, and `LastRounds.IsTurn.lt_of_isBefore` the order of the arms.
+2. `lem:bench`, `lem:subgrid`, `thm:allgrids` and `cor:logbatch` (`benchmark_properties`, `subgrid_properties`,
+   `allgrids_lower`, `allgrids_upper`, `logbatch`).
+3. `lem:sees` and `thm:horizon` (`horizon_sees`, `horizon_lower`, `horizon_upper`): `Prepare.arm_eq_of_eq` (`AdaptUpper.lean`) says what
+   the rules of `Prepare` read of their inputs in a batch, which is a part of `horizon_sees`.
 
 **Route of the proof of `lem:prep-path`** (`Incognita/P014/PrepareCount.lean`, `PreparePath.lean`). The two maxima over the
 ranks in the paper's $W_\ell$ are replaced by sums of increments. With $\omega_i=\psi_i^{-1/3}$, non-increasing, and
