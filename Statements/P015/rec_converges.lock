@@ -1,0 +1,7 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P015.rec_converges
+sha256 2be8c15a19b09bdd8950d203de2253082e6d9ddf072bf01da25b968a2dee27c4
+constant def Incognita.BatchedBandits.NAP.recMap
+constant def Incognita.BatchedBandits.NAP.recPoint
+constant theorem Incognita.Statements.P015.rec_converges
