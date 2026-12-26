@@ -198,6 +198,9 @@ $\psi_\ell=\log t_{\ell+2}$, for which no end is hurried.
 | thm:units, lower bound | Incognita.P014.units_lower | `Incognita/P014/Units.lean`, `BlockGrid.lean`; see the route below |
 | thm:units, equality | Incognita.P014.units_attained | `Incognita/P014/Units.lean`; the bound of the counts of $\mathsf{TA}_0^X$ of the row of `thm:price` (ii), and $r_{k(\ell)+2}\ge t_\ell$; `units_lower` with $k=0$ |
 | cor:three (iii) | Incognita.P014.three_ends_sufficient | `Incognita/P014/ThreeEnds.lean`; `main_upper` on each grid of $\mathcal G_X$ and `price_lower` with $k=3$ |
+| lem:prep-service | Incognita.P014.prepare_requests_met | `Incognita/P014/PrepareRun.lean`; the paper's proof, for any inputs of the rules with non-decreasing ends (`Prepare.pullCount_eq_max`, `Prepare.net_le_pullCount_played`, `Prepare.net_le_or_isRejected`, `Prepare.hurriedNet_le_pullCount`, `Prepare.reference_succ_spec`). No condition on the plan is used |
+| lem:prep-leader | Incognita.P014.prepare_leader_rare | `Incognita/P014/PrepareLeader.lean`; the paper's proof: `Prepare.eventually_mul_le_net` is (`eq:nets`), `Prepare.subopt_played_cases` is the pathwise part of Steps 1 to 3 and `Prepare.exists_measure_causes_le` their probabilities. In Step 4 (`Prepare.subopt_reference_cases`) the case of a hurried end serves for all the ends: the reference at $t_{\ell+1}$ is compared with $d_\ell$, which has $V_{\ell+1}$ pulls |
+| lem:prep-counts | Incognita.P014.prepare_min_count | `Incognita/P014/PrepareEstimates.lean`; the paper's proof, with $c_0=(1-m^\star)^2/2$; the pathwise part is `Prepare.horizon_le_mul_pullCount` |
 
 The paper takes the rewards from stacks $Z_{c,n}$. In Lean the run is that of `trajMeasure`, and
 `measure_exists_pullCount_eq_le` (`Incognita/P014/StackEvents.lean`) transfers the bounds: an event on the
@@ -673,10 +676,15 @@ All the definitions are in the library and every result of the paper is frozen: 
 
 The next proofs:
 
-1. the lemmas on `Prepare` and `lem:sharing`. For `lem:prep-service`, the library has `isBatched_prepare` (the
-   first claim), `Prepare.Input.sum_missing_le` (the requests fit in the batch) and `LastRounds.card_isTurn` (each
-   arm is pulled as many times as asked). `adapt_upper` comes after them: its learner is `Prepare`, by
-   `thm:dichotomy`(ii).
+1. `lem:prep-bad`, then `lem:prep-path`, which gives `thm:dichotomy`(ii) and then `adapt_upper` (its learner is
+   `Prepare`). For `lem:prep-bad`: cause (1) is `prepare_leader_rare` summed over the ranks (`Grid.sum_mul_rpow_le` bounds
+   the sums from rank 2 only, so the tail from $t_\ell$ needs a short argument), cause (3) is `prepare_min_count`, and causes (2) and (4) are
+   `TwoAhead.measure_exists_mean_dev_le` and `measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le` at each count $n$; the sums over
+   $n\ge y$ are at most $e^{-cy^{1/q}/2}$ times a series `TwoAhead.series` with half the rate. The last step (from the mean of the
+   reference and the divergence at $m^\star$ to $\hat q_j(a)$) is the end of the proof of `TwoAhead.wrong_estimate_cases`: make it
+   a lemma that both use, as was done for `empKinf_le_ofReal_kappaBar`.
+2. `lem:sharing`, independent of 1: `Prepare.action_eq_iff_isTurn` and `Prepare.action_eq_played` give the arm of each round
+   from the statistics at $t_k$, and `LastRounds.IsTurn.lt_of_isBefore` the order of the arms.
 
 **Route of the proof of `thm:explicit`** (`Incognita/P014/TwoAheadExplicit.lean`). The layer cake and the functions
 $P_i(y)$ of `lem:tail` are not used. By `wrong_estimate_cases`, if the estimate at $t_e$ is wrong, then the
