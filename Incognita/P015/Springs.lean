@@ -9,9 +9,8 @@ public import Incognita.P015.Service
 
 /-! # P015, `lem:spring`: three springs in series
 
-Draft (not reviewed, namespace `Incognita.Exploration.P015`): it waits for the next proof pull
-request of the paper, which moves it to `Incognita/P015/Springs.lean`. It is a complete proof of the
-frozen statement `Incognita.Statements.P015.plan_springs` [INC-P015, Lemma `lem:spring`].
+Proof of the frozen statement `Incognita.Statements.P015.plan_springs` [INC-P015, Lemma
+`lem:spring`].
 
 Between two batch ends the estimated gap between the old leader `b` and an arm `c` is
 closed by a move of either empirical mean, which creates dispersion, or stays open, which is
@@ -29,11 +28,10 @@ evidence.
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Learning Bandits Incognita.BatchedBandits
-open Incognita.P015
 
 open scoped Topology
 
-namespace Incognita.Exploration.P015
+namespace Incognita.P015
 
 /-! ### The energy of three springs -/
 
@@ -328,6 +326,8 @@ end Run
 
 /-! ### The limits -/
 
+section Limits
+
 variable {K : ℕ} {x : ℝ} {g : Grid K}
 
 /-- `t_ℓ / t_{ℓ+1} → 0` when the ratios of the logarithms tend to `x > 1`. -/
@@ -355,6 +355,8 @@ lemma tendsto_spring_div_log_t (hx : 1 < x) (hg : Tendsto g.ratio atTop (𝓝 x)
   have hL : Real.log (g.t (ℓ + 1)) ≠ 0 := (g.logEnd_pos (by omega)).ne'
   rw [Real.log_div (g.t_pos (by omega)).ne' two_ne_zero, Grid.logEnd]
   field_simp
+
+end Limits
 
 /-- [INC-P015, Lemma `lem:spring`] Three springs in series. -/
 theorem plan_springs {α : Type*} [Fintype α] [DecidableEq α]
@@ -429,4 +431,4 @@ theorem plan_springs {α : Type*} [Fintype α] [DecidableEq α]
     have h5 := mul_le_mul_of_nonneg_right h4 hL.le
     linarith
 
-end Incognita.Exploration.P015
+end Incognita.P015
