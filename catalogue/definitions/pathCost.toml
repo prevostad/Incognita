@@ -11,4 +11,4 @@ source = "[INC-P015, Definition def:costs]"
 witness = []
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P015.path_cost_lower_satisfiable"]

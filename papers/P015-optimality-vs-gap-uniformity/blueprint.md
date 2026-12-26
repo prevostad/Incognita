@@ -5,7 +5,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 The paper has 29 results to freeze (theorems, corollaries, propositions and lemmas, cited results excepted),
 the lemmas of its appendices included. They do not fit in one statements pull request (AGENTS.md §6.1, at
 most about 800 lines of Lean each). The first one adds all the definitions, with their checks, and
-freezes nothing. The next ones are described in "Plan of the next pull requests".
+freezes nothing. The second one freezes the results of the lower bound that need a uniform learner, and
+builds this learner. The next ones are described in "Plan of the next pull requests".
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -28,6 +29,13 @@ freezes nothing. The next ones are described in "Plan of the next pull requests"
 | ass:gap | assumption | - | hypotheses of the statements that use it; no definition |
 | def:recursion | definition | Incognita.BatchedBandits.NAP.recMap, Incognita.BatchedBandits.NAP.recPoint | new (`Incognita/BatchedBandits/NAPSchedule.lean`); modelling decision 11 |
 | def:calm | definition | - | $z_\ell$ and "$\eta$-calm" are one expression and one inequality, written out in `lem:path`, their only use |
+| thm:lower | frozen | Incognita.Statements.P015.path_cost_lower | (i); modelling decisions 12 and 13; proof: Incognita.P015.path_cost_lower |
+| thm:lower | frozen | Incognita.Statements.P015.lower_limsup | (ii), the two inequalities; modelling decision 14; proof: Incognita.P015.lower_limsup |
+| thm:lower | frozen | Incognita.Statements.P015.lower_sup_gaussian | (iii); modelling decision 14; proof: Incognita.P015.lower_sup_gaussian |
+| cor:incompatible | frozen | Incognita.Statements.P015.incompatible | modelling decision 15; proof: Incognita.P015.incompatible |
+| cor:hy | frozen | Incognita.Statements.P015.hy_remainder | modelling decisions 15 and 16; proof: Incognita.P015.hy_remainder |
+| prop:threshold | frozen | Incognita.Statements.P015.uniform_degree | (i); proof: Incognita.P015.uniform_degree |
+| prop:threshold | frozen | Incognita.Statements.P015.worst_regret_lower | (ii); modelling decision 17; proof: Incognita.P015.worst_regret_lower |
 
 ### Checks of the definitions
 
@@ -51,8 +59,33 @@ freezes nothing. The next ones are described in "Plan of the next pull requests"
 | `NAP.IsPlanCapped` | `NAP.IsPlanCapped.plan_eq`, `NAP.plan_eq_of_not_isPlanCapped` |
 | `NAP.recMap`, `NAP.recPoint` | `NAP.recMap_recPoint` ($z^\star$ is a fixed point of $F$) |
 
-`non_vacuity` is empty in the catalogue entries: no frozen statement uses the definitions yet. The pull
-requests that freeze the statements fill it.
+`non_vacuity` is filled in the catalogue entries of the definitions that a frozen statement uses. It is
+still empty for `batchTiltedMeans` and for the definitions of NAP: no frozen statement uses them yet.
+
+### The learner of the witnesses
+
+The hypotheses of the lower bounds hold together only if a `β`-uniform learner exists on a grid whose
+ratios tend to some $x>1$. NAP is one for $\beta>x$, by Theorem `thm:upper`, which is not proved in Lean yet.
+So `Incognita/P015/ConfirmLearner.lean` builds a simpler learner, `confirmAlg`, for two Gaussian arms on
+the grid $t_\ell=16^{2^{\ell-1}}$ ($x=2$), and proves
+$E_\mu[N_c(t_\ell)]\le3072^2(\log t_\ell)^4\Delta_c^{-4}$ for all $\mu\in[0,1]^2$ and $\ell\ge1$
+(`integral_pullCount_meanBandit_le`). Hence it is `2`-uniform (`isGapUniform_confirmAlg`), and it satisfies
+the hypothesis of Corollary `cor:incompatible` with $q=2$.
+
+* *Rule.* At $t_\ell$ an arm is confirmed as the worse one if its empirical mean is below the other one by
+  more than three times the sum of the two radii $\sqrt{12\log t_\ell/N(t_\ell)}$. The next batch multiplies the
+  count of a confirmed arm by 8, and pulls the other arm the rest of the time. If no arm is confirmed,
+  each arm gets half of the pulls.
+* *Proof.* An arm confirmed at $t_{\ell-1}$ stays confirmed at $t_\ell$, since its count is multiplied by 8 and
+  $\log t$ by 2. So if no arm is confirmed at $t_\ell$, none was at $t_{\ell-1}$, each arm has $t_\ell/2$ pulls and
+  $\Delta^2t_\ell\le1536\log t_\ell$; then $t_{\ell+1}=t_\ell^2\le(1536\log t_\ell)^2\Delta^{-4}$. This holds when the
+  empirical means are within their radii at $t_{\ell-1}$ and $t_\ell$, and the other case costs at most 8 pulls in
+  expectation.
+
+*Remark on the degree $\beta=x$.* By Proposition `prop:threshold`(i) this degree is the smallest possible one.
+The paper has uniform learners for every $\beta>x$ and leaves $\beta=x$ open. `confirmAlg` is an example of
+$\beta=x$, for one grid ($x=2$), two arms and the Gaussian family. It does not contradict the paper, whose
+statements exclude no $\beta\ge x$, and it says nothing on the other grids of $\mathcal G_2$.
 
 ## Modelling decisions
 
@@ -110,15 +143,73 @@ requests that freeze the statements fill it.
 11. **The recursion.** The degree $\beta\in(x,\infty]$ is an element of `ℝ≥0∞`, and the case $\beta=\infty$ is
     written out as in the paper. The number $f=1/(4x^3)$ is written out in the statements.
 
+12. **Lower and upper limits.** $\liminf u\ge L$ is `∀ c < L, ∀ᶠ ℓ in atTop, c < u ℓ`, $\limsup u\ge L$ is
+    `∀ c < L, ∃ᶠ ℓ in atTop, c < u ℓ`, and $\limsup u>L$ is `∃ c > L, ∃ᶠ ℓ in atTop, c < u ℓ`. The real
+    `Filter.liminf` and `Filter.limsup` have junk values on unbounded sequences. An infinite
+    upper limit satisfies the last two forms, as in the paper.
+13. **Hypotheses on the instance.** The vector of means `μ : α → ℝ` has its values in `Set.Icc j₀ j₁`, and
+    $\mu_\star$ is `⨆ c, μ c`, the maximum over a finite set. `[IsMarkovKernel (meanBandit ρ μ)]` follows from the
+    other hypotheses (`isMarkovKernel_meanBandit`); it is there because `Environment.bandit` needs it. The paper's
+    mean $\rho$ is `r` in Lean, where `ρ` is the measure of the family.
+14. **The supremum of `thm:lower`(ii)** is a real `⨆` over the product of `Set.Icc (μ a) μ⋆` and
+    `Set.Ico (μ a) μ⋆`. The product is not empty and the values are bounded by $x^3/\mathrm{kl}(\mu_a,\mu_\star)$, so
+    it is the true supremum. (iii) is about this number only, so it has no grid and no learner.
+15. **The function $\varphi$** is `φ : ℝ → ℝ` with its three properties on $[2,\infty)$; its values below 2 are not
+    used, since $t_\ell\ge2$ for $\ell\ge1$. The bound on the counts in `cor:incompatible` is a hypothesis on every
+    vector of means of $\mathcal J^{\mathcal A}$.
+16. **Corollary `cor:hy`.** HY with its default parameters is `hy 1 2 g`, as in P000's `hy_tendsto_count`. The
+    Bernoulli instances are LMLExplore's `bernoulliBandit p` with `p : α → [0, 1]`. A supremum equal to
+    $\infty$ is "every real number is exceeded".
+17. **The worst-case regret of `prop:threshold`(ii)** is stated at one instance for each $\ell$, which gives the bound
+    on the supremum. The two forms are equivalent, since $\alpha>0$ is arbitrary: a supremum at least
+    $t_\ell^{1-1/(2x)-\alpha/2}$ is above $t_\ell^{1-1/(2x)-\alpha}$, so some instance is.
+
 ## Back-translations
 
-No frozen statement yet.
+The frozen statements, read from Lean alone. In all of them the arms are a finite set of $K\ge2$ elements and
+$t_\ell$ are the ends of the grid `g`. In all but `lower_sup_gaussian` and `hy_remainder`, `ρ` is a measure on $\mathbb R$
+and $[j_0,j_1]$, $j_0<j_1$, is an interval of means of the exponential family of `ρ`. In all but
+`lower_sup_gaussian`, $\log t_{\ell+1}/\log t_\ell\to x$ with $x>1$. The number $N_c(t)$ counts the pulls of $c$ in the first
+$t$ rounds, $M$ is the maximum of the means $\mu$, and
+$\Phi(r,\xi)=\mathrm{kl}(r,M)+\beta\,\mathrm{kl}(r,\xi)$.
+
+- `path_cost_lower`: let `alg` be batched on `g` and `β`-uniform on the instances with means in $[j_0,j_1]$, for
+  some $\beta>0$. Let $\mu$ have its values in $[j_0,j_1]$, $M<j_1$ and $\mu_a<M$. For $r\in[\mu_a,M]$,
+  $\xi\in[\mu_a,M)$ and every $c<1$, the expectation of
+  $\Phi(\mu_a,\xi)N_a(t_\ell)+\Phi(r,\xi)(N_a(t_{\ell+1})-N_a(t_\ell))$ divided by $\log t_{\ell+3}$ is above $c$ for all large
+  $\ell$. Differences with `thm:lower`(i): none but the form.
+- `lower_limsup`: same hypotheses, without $r$ and $\xi$. Let $S$ be the supremum of
+  $x^3/(\Phi(\mu_a,\xi)+(x-1)\Phi(r,\xi))$ over $r\in[\mu_a,M]$ and $\xi\in[\mu_a,M)$. For every $c<S$,
+  $E_\mu[N_a(t_\ell)]/\log t_\ell>c$ for infinitely many $\ell$; and $S>x^2/\mathrm{kl}(\mu_a,M)$. Differences with
+  `thm:lower`(ii): none but the form.
+- `lower_sup_gaussian`: for the family of $\mathcal N(0,1)$, $x>1$, $\beta>0$, means in $[0,1]$, $M<1$ and $\mu_a<M$, the
+  number $S$ is $\frac2{(M-\mu_a)^2}x^2\frac{x+\beta}{1+\beta}$. This is `thm:lower`(iii).
+- `incompatible`: let $q>0$, $\varphi\ge1$ on $[2,\infty)$, $\varphi(t)/t^p\to0$ for every $p>0$, $\varphi$ bounded above on
+  every $[2,T]$. Let `alg` be batched on `g` with $E_m[N_c(t_\ell)]\le\varphi(t_\ell)(\max m-m_c)^{-2q}$ for every vector $m$ of
+  means in $[j_0,j_1]$, every $c$ with $m_c<\max m$ and every $\ell\ge1$. Then, for $\mu$ in $[j_0,j_1]$ with $M<j_1$ and
+  $\mu_a<M$, there is $c>x^2/\mathrm{kl}(\mu_a,M)$ with $E_\mu[N_a(t_\ell)]/\log t_\ell>c$ for infinitely many $\ell$. Differences
+  with `cor:incompatible`: none but the form.
+- `hy_remainder`: for $q$ and $\varphi$ as in `incompatible` and every real $B$, there are Bernoulli arms with means
+  $p_b\in[1/4,3/4]$, an arm $c$ with $p_c<\max p$ and $\ell\ge1$ such that
+  $(\max p-p_c)^{2q}E_p[N_c(t_\ell)]/\varphi(t_\ell)>B$ for HY with the parameters $w_0=1$ and $\beta=2$ on `g`. Differences
+  with `cor:hy`: none but the form.
+- `uniform_degree`: if `alg` is batched on `g` and `β`-uniform on the instances with means in $[j_0,j_1]$, for some
+  $\beta>0$, then $x\le\beta$. This is `prop:threshold`(i).
+- `worst_regret_lower`: for every learner batched on `g` and every $p>0$ there is $\ell_0$ such that, for every
+  $\ell\ge\ell_0$, some instance $\mu$ with means in $[j_0,j_1]$ has
+  $\sum_c(M-\mu_c)E_\mu[N_c(t_\ell)]\ge t_\ell^{1-1/(2x)-p}$. Difference with `prop:threshold`(ii): one instance instead of the
+  supremum over the instances, an equivalent form (modelling decision 17).
+
+The hypotheses of each statement hold together: `Incognita.P015.<name>_satisfiable` in
+`Incognita/P015/Witnesses.lean`.
 
 ## Plan of the next pull requests
 
-1. The lower bounds (10 results): Theorems `thm:lower` and `thm:price`, Corollaries `cor:incompatible` and
-   `cor:hy`, Propositions `prop:key` and `prop:threshold`, Lemmas `lem:family`, `lem:llr`, `lem:gaussmin` and
-   `lem:middle`.
+1. The other results of the lower bound (6 results): Lemmas `lem:family`, `lem:llr`, `lem:gaussmin` and
+   `lem:middle`, Proposition `prop:key`, then Theorem `thm:price`. The hypotheses of `lem:middle` and `prop:key`
+   ask for a consistent learner: `confirmAlg` is one (`IsGapUniform.isConsistentAtBatchEnds`). Theorem
+   `thm:price` needs a consistent learner for which the upper limit is at most $2x^2/\Delta_a^2$ at one instance.
+   `confirmAlg` does not have this property, so a second learner is needed, or Theorem `thm:boundary`.
 2. The guarantees of NAP and the two lemmas on the recursion (6 results): Theorems `thm:main`, `thm:upper`
    and `thm:boundary`, Corollary `cor:minimax`, Lemmas `lem:fixed-point` and `lem:recursion`.
 3. The lemmas of the upper bound (13 results): `lem:constants`, `lem:dispersion`, `lem:noise`, `lem:service`,
@@ -127,9 +218,8 @@ No frozen statement yet.
 
 Points to settle there:
 
-* An upper limit at least $L$ is written `∀ c < L, ∃ᶠ ℓ in atTop, c < …`, and a lower limit at least $L$ is
-  written `∀ c < L, ∀ᶠ ℓ in atTop, c < …`: `limsup` and `liminf` in `ℝ` have junk values for
-  unbounded sequences.
+* In Lemma `lem:llr` the constant $C_{\mathcal J}$ of Lemma `lem:family` can be a hypothesis (a number $C\ge1$ with the
+  bound on the variance); its Gaussian witness is $C=1$.
 * The symbols $o(\log t_\ell)$ and "for $\ell$ large" of Definition `def:rank-constants` depend only on the
   grid, $K$ and the two pairs of parameters. The statements must quantify the sequence $\delta_\ell\to0$ and
   the rank $\ell_0$ before the instance and the outcome, and state how they depend on the pairs.

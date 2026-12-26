@@ -656,6 +656,8 @@ public import Incognita.P014.Typical
 public import Incognita.P014.UninformedFit
 public import Incognita.P014.Units
 public import Incognita.P014.Witnesses
+public import Incognita.P015.ConfirmLearner
+public import Incognita.P015.Witnesses
 public import Incognita.P016.ExchangeRate
 public import Incognita.P016.ExchangeRateSource
 public import Incognita.P016.InnerAlternative
