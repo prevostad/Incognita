@@ -11,4 +11,4 @@ source = "[INC-P015, Definition def:rank-constants]"
 witness = []
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P015.rank_constants_satisfiable", "Incognita.P015.suboptimal_leader_satisfiable", "Incognita.P015.suboptimal_net_satisfiable", "Incognita.P015.one_batch_satisfiable", "Incognita.P015.unroll_batches_satisfiable", "Incognita.P015.noisy_paths_satisfiable"]

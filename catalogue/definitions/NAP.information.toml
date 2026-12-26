@@ -11,4 +11,4 @@ source = "[INC-P015, Definition def:noise]"
 witness = []
 known_cases = []
 exclusion = []
-non_vacuity = ["Incognita.P015.upper_finite_time_satisfiable", "Incognita.P015.upper_limit_satisfiable", "Incognita.P015.upper_regret_satisfiable", "Incognita.P015.boundary_uniform_satisfiable", "Incognita.P015.boundary_superpolynomial_satisfiable"]
+non_vacuity = ["Incognita.P015.upper_finite_time_satisfiable", "Incognita.P015.upper_limit_satisfiable", "Incognita.P015.upper_regret_satisfiable", "Incognita.P015.boundary_uniform_satisfiable", "Incognita.P015.boundary_superpolynomial_satisfiable", "Incognita.P015.dispersion_least_satisfiable", "Incognita.P015.noise_evidence_satisfiable", "Incognita.P015.noise_exp_moment_satisfiable", "Incognita.P015.noise_ceiling_moment_satisfiable", "Incognita.P015.two_alternatives_satisfiable", "Incognita.P015.suboptimal_leader_satisfiable", "Incognita.P015.suboptimal_net_satisfiable", "Incognita.P015.one_batch_satisfiable", "Incognita.P015.unroll_batches_satisfiable", "Incognita.P015.calm_batch_satisfiable", "Incognita.P015.noisy_paths_satisfiable"]

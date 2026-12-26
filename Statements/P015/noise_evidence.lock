@@ -1,0 +1,22 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P015.noise_evidence
+sha256 fc22fc660b8f9d6fc0182f1fbb662819f0bad599fab2c6a8f5033a532b20c47a
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.firstArgmax
+constant theorem Incognita.BatchedBandits.isSome_argmax_ofFn
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.t
+constant def Incognita.BatchedBandits.HY.count
+constant def Incognita.BatchedBandits.HY.ind
+constant def Incognita.BatchedBandits.HY.pseudoMean
+constant def Incognita.BatchedBandits.NAP.batchCount
+constant def Incognita.BatchedBandits.NAP.batchInd
+constant def Incognita.BatchedBandits.NAP.batchMean
+constant def Incognita.BatchedBandits.NAP.dispersion
+constant def Incognita.BatchedBandits.NAP.effSize
+constant def Incognita.BatchedBandits.NAP.evidence
+constant def Incognita.BatchedBandits.NAP.information
+constant def Incognita.BatchedBandits.NAP.leader
+constant theorem Incognita.Statements.P015.noise_evidence
+constant theorem Incognita.BatchedBandits.NAP.information._proof_1

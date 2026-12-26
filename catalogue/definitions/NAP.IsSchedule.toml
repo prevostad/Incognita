@@ -11,4 +11,4 @@ source = "[INC-P015, Assumption ass:schedule]"
 witness = ["Incognita.BatchedBandits.NAP.isSchedule_const"]
 known_cases = ["Incognita.BatchedBandits.NAP.IsSchedule.mul_le"]
 exclusion = ["Incognita.BatchedBandits.NAP.not_isSchedule_const"]
-non_vacuity = []
+non_vacuity = ["Incognita.P015.noise_exp_moment_satisfiable", "Incognita.P015.noise_ceiling_moment_satisfiable", "Incognita.P015.targets_served_satisfiable", "Incognita.P015.plan_springs_satisfiable", "Incognita.P015.poorly_sampled_satisfiable", "Incognita.P015.two_alternatives_satisfiable", "Incognita.P015.suboptimal_leader_satisfiable", "Incognita.P015.suboptimal_net_satisfiable", "Incognita.P015.one_batch_satisfiable", "Incognita.P015.calm_batch_satisfiable", "Incognita.P015.unroll_batches_satisfiable", "Incognita.P015.noisy_paths_satisfiable"]

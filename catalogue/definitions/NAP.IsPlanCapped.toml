@@ -11,4 +11,4 @@ source = "[INC-P015, Definition def:capped]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.NAP.IsPlanCapped.plan_eq", "Incognita.BatchedBandits.NAP.plan_eq_of_not_isPlanCapped"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P015.plan_springs_satisfiable"]

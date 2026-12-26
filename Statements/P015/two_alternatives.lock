@@ -1,0 +1,51 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P015.two_alternatives
+sha256 655cc28f61523515221a089984da425ba7d97a6869ebb0601ead5be48826fa97
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.firstArgmax
+constant theorem Incognita.BatchedBandits.instIsMarkovKernelRealMeanBanditGaussianRealOfNatNNReal
+constant theorem Incognita.BatchedBandits.isSome_argmax_ofFn
+constant def Incognita.BatchedBandits.meanBandit
+constant def Incognita.BatchedBandits.nap
+constant def Incognita.BatchedBandits.roundRobinArm
+constant def Incognita.StochasticBandits.expFamilyBandit
+constant def Incognita.BatchedBandits.Grid.batchOf
+constant theorem Incognita.BatchedBandits.Grid.exists_lt_t
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.t
+constant def Incognita.BatchedBandits.HY.count
+constant def Incognita.BatchedBandits.HY.ind
+constant def Incognita.BatchedBandits.HY.pseudoMean
+constant def Incognita.BatchedBandits.NAP.IsBelowTarget
+constant inductive Incognita.BatchedBandits.NAP.IsSchedule
+constant def Incognita.BatchedBandits.NAP.batchCount
+constant def Incognita.BatchedBandits.NAP.batchInd
+constant def Incognita.BatchedBandits.NAP.batchMean
+constant def Incognita.BatchedBandits.NAP.budget
+constant def Incognita.BatchedBandits.NAP.ceiling
+constant def Incognita.BatchedBandits.NAP.dispersion
+constant def Incognita.BatchedBandits.NAP.effSize
+constant def Incognita.BatchedBandits.NAP.evidence
+constant def Incognita.BatchedBandits.NAP.information
+constant def Incognita.BatchedBandits.NAP.leader
+constant def Incognita.BatchedBandits.NAP.net
+constant def Incognita.BatchedBandits.NAP.next
+constant def Incognita.BatchedBandits.NAP.plan
+constant def Incognita.BatchedBandits.NAP.planCap
+constant def Incognita.BatchedBandits.NAP.planDen
+constant def Incognita.BatchedBandits.NAP.planNum
+constant def Incognita.BatchedBandits.NAP.roundPow
+constant def Incognita.BatchedBandits.NAP.separation
+constant def Incognita.BatchedBandits.NAP.target
+constant theorem Incognita.BatchedBandits.nap._proof_1
+constant theorem Incognita.BatchedBandits.roundRobinArm._proof_1
+constant theorem Incognita.Statements.P015.two_alternatives
+constant constructor Incognita.BatchedBandits.NAP.IsSchedule.mk
+constant theorem Incognita.BatchedBandits.NAP.ceiling._proof_1
+constant theorem Incognita.BatchedBandits.NAP.ceiling._proof_2
+constant theorem Incognita.BatchedBandits.NAP.information._proof_1
+constant theorem Incognita.BatchedBandits.NAP.target._proof_1
+constant theorem Incognita.BatchedBandits.NAP.target._proof_2

@@ -1,0 +1,15 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P015.rank_constants
+sha256 832b0af68deca3bca1aaa7af6ece2a9510d81497bce0e98a6559aa31ce884ef9
+constant inductive Incognita.BatchedBandits.Grid
+constant def Incognita.BatchedBandits.Grid.logEnd
+constant constructor Incognita.BatchedBandits.Grid.mk
+constant def Incognita.BatchedBandits.Grid.ratio
+constant def Incognita.BatchedBandits.Grid.t
+constant def Incognita.BatchedBandits.NAP.ceiling
+constant def Incognita.BatchedBandits.NAP.driftRate
+constant theorem Incognita.Statements.P015.rank_constants
+constant theorem Incognita.BatchedBandits.NAP.ceiling._proof_1
+constant theorem Incognita.BatchedBandits.NAP.ceiling._proof_2
+constant theorem Incognita.BatchedBandits.NAP.driftRate._proof_1

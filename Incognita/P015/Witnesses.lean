@@ -20,7 +20,9 @@ The arms are `Bool`, the family is that of `𝒩(0, 1)` with `J = [0, 1]`, the g
 `2`-uniform (`isGapUniform_confirmAlg`). The instance is `(0, 1/2)` (`exampleMeans`), with the
 sub-optimal arm `false`. For Corollary `cor:incompatible`, `q = 2` and
 `φ(t) = 3072² (log t)⁴ + 1` (`logFour`). For the guarantees of `NAP`, `β = 4` and `ω = 1/2`; for
-Theorem `thm:boundary`(ii), `Ψ(u) = exp((log u)²)`.
+Theorem `thm:boundary`(ii), `Ψ(u) = exp((log u)²)`. The lemmas of the upper bound use the constant
+sequences `4` and `1/2`, except the two that assume the conclusion of Lemma `lem:onestep`
+(`noisy_paths_satisfiable`), whose degrees are `β_ℓ = t_{ℓ+1}`.
 -/
 
 @[expose] public section
@@ -255,6 +257,184 @@ lemma middle_batch_satisfiable :
 
 /-- `Incognita.Statements.P015.cheap_path`: its hypotheses are among those of `middle_batch`. -/
 alias cheap_path_satisfiable := middle_batch_satisfiable
+
+/-! ### The lemmas of the upper bound -/
+
+/-- `Incognita.Statements.P015.rank_constants`: two arms, `x = 2`, the grid
+`t_ℓ = 16 ^ 2 ^ (ℓ - 1)` and the pair `(4, 1/2)`. -/
+lemma rank_constants_satisfiable :
+    ∃ (K : ℕ) (x : ℝ) (g : Grid K) (b w : ℝ), 2 ≤ K ∧ 1 < x ∧ Tendsto g.ratio atTop (nhds x) ∧
+      w ∈ Set.Ioc 0 1 ∧ (1 + w) * x ≤ b :=
+  ⟨_, 2, dexpSixteen, 4, 1 / 2, Incognita.P006.two_le_card_bool, one_lt_two,
+    tendsto_ratio_dexpSixteen, by norm_num, by norm_num⟩
+
+/-- `Incognita.Statements.P015.noise_evidence`: the grid `t_ℓ = 16 ^ 2 ^ (ℓ - 1)`, an order of the
+two arms, the means `(0, 1/2)`, the run where the arm `false` always gives the reward `0`, and
+`ℓ = 2`. -/
+lemma noise_evidence_satisfiable :
+    ∃ (_ : Nonempty Bool) (_ : Grid (Fintype.card Bool)) (_ : Fin (Fintype.card Bool) ≃ Bool)
+      (_ : Bool → ℝ) (_ : ℕ → Round Unit Bool ℝ) (ℓ : ℕ), 2 ≤ Fintype.card Bool ∧ 1 ≤ ℓ :=
+  ⟨inferInstance, dexpSixteen, (Fintype.equivFin Bool).symm, exampleMeans, fun _ ↦ ⟨(), false, 0⟩,
+    2, Incognita.P006.two_le_card_bool, one_le_two⟩
+
+/-- `Incognita.Statements.P015.dispersion_least`: its hypotheses are among those of
+`noise_evidence`. -/
+alias dispersion_least_satisfiable := noise_evidence_satisfiable
+
+/-- `Incognita.Statements.P015.calm_batch`: `x = 2`, the grid `t_ℓ = 16 ^ 2 ^ (ℓ - 1)`, the constant
+sequences `4` and `1/2`, which have the pairs `(b, w) = (b', w') = (4, 1/2)` at every rank, an order
+of the two arms, the means `(0, 1/2)`, the arm `false` and `g₀ = 1/2`. The condition on `b` in
+Lemmas `lem:net`(ii) and `lem:onestep` holds too. -/
+lemma calm_batch_satisfiable :
+    ∃ (_ : Nonempty Bool) (x : ℝ) (g : Grid (Fintype.card Bool)) (b w b' w' g₀ : ℝ)
+      (_ : Fin (Fintype.card Bool) ≃ Bool) (β ω : ℕ → ℝ) (μ : Bool → ℝ) (c : Bool),
+      2 ≤ Fintype.card Bool ∧ 1 < x ∧ Tendsto g.ratio atTop (nhds x) ∧ g₀ ∈ Set.Ioc 0 1 ∧
+      NAP.IsSchedule x β ω ∧
+      (∀ ℓ : ℕ, β ℓ = b ∧ ω ℓ = w ∧ β (ℓ - 1) = b' ∧ ω (ℓ - 1) = w') ∧
+      (1 + w) * x ^ 2 / (x - 1 / 2) ≤ b ∧ (∀ i, μ i ∈ Set.Icc (0 : ℝ) 1) ∧
+      (∀ i, μ i < ⨆ j, μ j → g₀ ≤ (⨆ j, μ j) - μ i) ∧ μ c < ⨆ i, μ i := by
+  refine ⟨inferInstance, 2, dexpSixteen, 4, 1 / 2, 4, 1 / 2, 1 / 2, (Fintype.equivFin Bool).symm,
+    fun _ ↦ 4, fun _ ↦ 1 / 2, exampleMeans, false, Incognita.P006.two_le_card_bool, one_lt_two,
+    tendsto_ratio_dexpSixteen, by norm_num,
+    NAP.isSchedule_const (by norm_num) (by norm_num) (by norm_num), fun _ ↦ ⟨rfl, rfl, rfl, rfl⟩,
+    by norm_num, exampleMeans_mem, ?_⟩
+  rw [iSup_exampleMeans]
+  refine ⟨fun i hi ↦ ?_, by norm_num [exampleMeans]⟩
+  cases i
+  · norm_num [exampleMeans]
+  · norm_num [exampleMeans] at hi
+
+/-- The hypotheses of `Incognita.Statements.P015.noise_exp_moment` (at any rank `ℓ ≥ 1`) are among
+those of `calm_batch`; the same holds for the aliases below. -/
+alias noise_exp_moment_satisfiable := calm_batch_satisfiable
+
+/-- See `noise_exp_moment_satisfiable`. -/
+alias noise_ceiling_moment_satisfiable := calm_batch_satisfiable
+
+/-- See `noise_exp_moment_satisfiable`. -/
+alias targets_served_satisfiable := calm_batch_satisfiable
+
+/-- See `noise_exp_moment_satisfiable`. -/
+alias plan_springs_satisfiable := calm_batch_satisfiable
+
+/-- See `noise_exp_moment_satisfiable`. -/
+alias poorly_sampled_satisfiable := calm_batch_satisfiable
+
+/-- See `noise_exp_moment_satisfiable`. -/
+alias two_alternatives_satisfiable := calm_batch_satisfiable
+
+/-- See `noise_exp_moment_satisfiable`. -/
+alias suboptimal_leader_satisfiable := calm_batch_satisfiable
+
+/-- See `noise_exp_moment_satisfiable`. -/
+alias suboptimal_net_satisfiable := calm_batch_satisfiable
+
+/-- See `noise_exp_moment_satisfiable`. -/
+alias one_batch_satisfiable := calm_batch_satisfiable
+
+lemma one_le_exp_min_information {n : ℕ} (i : ℕ) (h : Hist Unit Bool ℝ n) (u : Bool → ℝ) :
+    1 ≤ Real.exp (min (NAP.information dexpSixteen i h u) (NAP.ceiling dexpSixteen (1 / 2) i)) := by
+  refine Real.one_le_exp (le_min ?_ ?_)
+  · exact mul_nonneg (by norm_num) (Finset.sum_nonneg fun c _ ↦ Finset.sum_nonneg fun j _ ↦
+      mul_nonneg (NAP.batchCount_nonneg _ _ _ _) (sq_nonneg _))
+  · have h1 := dexpSixteen.one_le_ratio i
+    have h2 : (16 : ℝ) ≤ dexpSixteen.t (i + 1) := by exact_mod_cast sixteen_le_t (by omega)
+    exact mul_nonneg (by linarith) (Real.log_nonneg (by linarith))
+
+/-- `Incognita.Statements.P015.noisy_paths` and `Incognita.Statements.P015.unroll_batches`: `x = 2`,
+the grid `t_ℓ = 16 ^ 2 ^ (ℓ - 1)`, the sequences `β_ℓ = t_{ℓ+1}` and `ω_ℓ = 1/2`, the means
+`(0, 1/2)`, the arm `false`, `ℓ₀ = 1`, `g₀ = 1/2`, `η = 1` and `δ = 1`. The degrees grow so fast
+that both claims of Lemma `lem:onestep` hold at every rank and for every outcome, because their last
+term is at least `t_{ℓ+1}`. -/
+lemma noisy_paths_satisfiable :
+    ∃ (_ : Nonempty Bool) (x : ℝ) (g : Grid (Fintype.card Bool)) (ℓ₀ : ℕ) (g₀ η b w : ℝ)
+      (e : Fin (Fintype.card Bool) ≃ Bool) (β ω : ℕ → ℝ) (μ : Bool → ℝ) (c : Bool) (δ : ℕ → ℝ),
+      2 ≤ Fintype.card Bool ∧ 1 < x ∧ Tendsto g.ratio atTop (nhds x) ∧ 1 ≤ ℓ₀ ∧
+      g₀ ∈ Set.Ioc 0 1 ∧ 0 < η ∧ NAP.IsSchedule x β ω ∧ (∀ i, μ i ∈ Set.Icc (0 : ℝ) 1) ∧
+      (∀ i, μ i < ⨆ j, μ j → g₀ ≤ (⨆ j, μ j) - μ i) ∧ μ c < ⨆ i, μ i ∧
+      (∀ i, ℓ₀ ≤ i → ∀ᵐ ω' ∂(trajMeasure (nap e g β ω)
+        (Environment.bandit (meanBandit (gaussianReal 0 1) μ))),
+        (pullCount IT.action c (g.t (i + 1)) ω' : ℝ) ≤
+          3 * Real.log (2 * g.t (i + 1)) ^ 2 * pullCount IT.action c (g.t i) ω' +
+            ((⨆ i, μ i) - μ c) ^ (-2 * β i) *
+              Real.exp (min (NAP.information g i (IT.hist (g.t i) ω') μ) (NAP.ceiling g (ω i) i)) *
+                (g.t i : ℝ) ^ (-NAP.driftRate x (β i) (ω i))) ∧
+      (∀ i, ℓ₀ ≤ i → ∀ᵐ ω' ∂(trajMeasure (nap e g β ω)
+        (Environment.bandit (meanBandit (gaussianReal 0 1) μ))),
+        ((⨆ i, μ i) - μ c) * pullCount IT.action c (g.t (i + 1)) ω' ≤
+          3 * Real.log (2 * g.t (i + 1)) ^ 2 *
+              (((⨆ i, μ i) - μ c) * pullCount IT.action c (g.t i) ω') +
+            Real.exp (min (NAP.information g i (IT.hist (g.t i) ω') μ) (NAP.ceiling g (ω i) i)) *
+              (g.t i : ℝ) ^ (x - 1 / 2 + ω (max (i - 1) 1) / 8 +
+                (ω (max (i - 1) 1) - ω i) / 4 + δ i)) ∧
+      ∃ ℓ, ℓ₀ ≤ ℓ ∧ β ℓ = b ∧ ω ℓ = w := by
+  refine ⟨inferInstance, 2, dexpSixteen, 1, 1 / 2, 1, dexpSixteen.t (1 + 1), 1 / 2,
+    (Fintype.equivFin Bool).symm, fun ℓ ↦ dexpSixteen.t (ℓ + 1), fun _ ↦ 1 / 2, exampleMeans, false,
+    fun _ ↦ 1, Incognita.P006.two_le_card_bool, one_lt_two, tendsto_ratio_dexpSixteen, le_rfl,
+    by norm_num, one_pos, ?_, exampleMeans_mem, ?_⟩
+  · refine ⟨fun i j _ hij ↦ dexpSixteen.t_le_t (by omega), fun _ _ _ _ ↦ le_rfl,
+      fun _ _ ↦ by norm_num, fun _ _ ↦ by norm_num, ?_⟩
+    have h2 : (16 : ℝ) ≤ dexpSixteen.t (1 + 1) := by exact_mod_cast sixteen_le_t (by omega)
+    linarith
+  rw [iSup_exampleMeans]
+  have hΔ : (1 / 2 : ℝ) - exampleMeans false = 1 / 2 := by norm_num [exampleMeans]
+  refine ⟨fun i hi ↦ ?_, by norm_num [exampleMeans], fun i hi ↦ ae_of_all _ fun ω' ↦ ?_,
+    fun i hi ↦ ae_of_all _ fun ω' ↦ ?_, 1, le_rfl, rfl, rfl⟩
+  · cases i
+    · norm_num [exampleMeans]
+    · norm_num [exampleMeans] at hi
+  · have hE := one_le_exp_min_information i (IT.hist (dexpSixteen.t i) ω') exampleMeans
+    have hN : (pullCount IT.action false (dexpSixteen.t (i + 1)) ω' : ℝ) ≤
+        dexpSixteen.t (i + 1) := Nat.cast_le.mpr (pullCount_le _ _ _)
+    have h16 : (16 : ℝ) ≤ dexpSixteen.t i := by exact_mod_cast sixteen_le_t hi
+    have hle : (dexpSixteen.t i : ℝ) ≤ dexpSixteen.t (i + 1) := dexpSixteen.t_le_t (by omega)
+    rw [hΔ]
+    set E := Real.exp (min (NAP.information dexpSixteen i (IT.hist (dexpSixteen.t i) ω')
+      exampleMeans) (NAP.ceiling dexpSixteen (1 / 2) i))
+    set T := dexpSixteen.t (i + 1)
+    have hT : (0 : ℝ) < T := by linarith
+    have h1 : (T : ℝ) ^ 2 ≤ (1 / 2 : ℝ) ^ (-2 * (T : ℝ)) := by
+      have h3 : (T : ℝ) ≤ 2 ^ T := by exact_mod_cast Nat.lt_two_pow_self.le
+      have h4 : (1 / 2 : ℝ) ^ (-2 * (T : ℝ)) = (2 ^ T) ^ 2 := by
+        rw [one_div, Real.inv_rpow (by norm_num), ← Real.rpow_neg (by norm_num), ← pow_mul,
+          ← Real.rpow_natCast]
+        push_cast
+        ring_nf
+      rw [h4]
+      gcongr
+    have h2 : (T : ℝ)⁻¹ ≤ (dexpSixteen.t i : ℝ) ^ (-NAP.driftRate 2 T (1 / 2)) := by
+      have h5 : NAP.driftRate 2 T (1 / 2) ≤ 1 := by
+        rw [NAP.driftRate, div_le_one (by positivity)]
+        linarith
+      calc (T : ℝ)⁻¹ ≤ (dexpSixteen.t i : ℝ)⁻¹ := by gcongr
+        _ = (dexpSixteen.t i : ℝ) ^ (-1 : ℝ) := (Real.rpow_neg_one _).symm
+        _ ≤ _ := Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
+    have h6 : (T : ℝ) ≤ (1 / 2 : ℝ) ^ (-2 * (T : ℝ)) * E *
+        (dexpSixteen.t i : ℝ) ^ (-NAP.driftRate 2 T (1 / 2)) := by
+      calc (T : ℝ) = (T : ℝ) ^ 2 * 1 * (T : ℝ)⁻¹ := by field_simp
+        _ ≤ _ := by gcongr
+    have h7 : 0 ≤ 3 * Real.log (2 * T) ^ 2 *
+        (pullCount IT.action false (dexpSixteen.t i) ω' : ℝ) := by positivity
+    linarith
+  · have hE := one_le_exp_min_information i (IT.hist (dexpSixteen.t i) ω') exampleMeans
+    have hN : (pullCount IT.action false (dexpSixteen.t (i + 1)) ω' : ℝ) ≤
+        dexpSixteen.t (i + 1) := Nat.cast_le.mpr (pullCount_le _ _ _)
+    have h16 : (16 : ℝ) ≤ dexpSixteen.t i := by exact_mod_cast sixteen_le_t hi
+    have hs : (dexpSixteen.t (i + 1) : ℝ) = (dexpSixteen.t i : ℝ) ^ 2 := by
+      exact_mod_cast t_succ hi
+    rw [hΔ]
+    have h1 : (dexpSixteen.t i : ℝ) ^ 2 ≤
+        (dexpSixteen.t i : ℝ) ^ ((2 : ℝ) - 1 / 2 + 1 / 2 / 8 + (1 / 2 - 1 / 2) / 4 + 1) := by
+      rw [← Real.rpow_natCast]
+      exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
+    have h2 := mul_le_mul hE h1 (by positivity) (by linarith)
+    have h3 : 0 ≤ 3 * Real.log (2 * dexpSixteen.t (i + 1)) ^ 2 *
+        (1 / 2 * (pullCount IT.action false (dexpSixteen.t i) ω' : ℝ)) := by positivity
+    linarith
+
+/-- `Incognita.Statements.P015.unroll_batches`: its hypotheses are among those of
+`noisy_paths_satisfiable`, which also contains the two claims of Lemma `lem:onestep`. -/
+alias unroll_batches_satisfiable := noisy_paths_satisfiable
 
 /-! ### The limiting recursion -/
 
