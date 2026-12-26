@@ -5,6 +5,7 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.BatchedBandits.NAPSchedule
 public import Incognita.P011.Witnesses
 public import Incognita.P015.ConfirmLearner
 
@@ -18,7 +19,8 @@ The arms are `Bool`, the family is that of `𝒩(0, 1)` with `J = [0, 1]`, the g
 `t_ℓ = 16 ^ 2 ^ (ℓ - 1)`, whose ratios tend to `x = 2`, and the learner is `confirmAlg`, which is
 `2`-uniform (`isGapUniform_confirmAlg`). The instance is `(0, 1/2)` (`exampleMeans`), with the
 sub-optimal arm `false`. For Corollary `cor:incompatible`, `q = 2` and
-`φ(t) = 3072² (log t)⁴ + 1` (`logFour`).
+`φ(t) = 3072² (log t)⁴ + 1` (`logFour`). For the guarantees of `NAP`, `β = 4` and `ω = 1/2`; for
+Theorem `thm:boundary`(ii), `Ψ(u) = exp((log u)²)`.
 -/
 
 @[expose] public section
@@ -160,5 +162,187 @@ lemma worst_regret_lower_satisfiable :
   ⟨gaussianReal 0 1, 0, 1, 2, dexpSixteen, confirmAlg, 1 / 8, Incognita.P006.two_le_card_bool,
     zero_lt_one, subset_expFamilyMeans _, one_lt_two, tendsto_ratio_dexpSixteen,
     isBatched_confirmAlg, by norm_num⟩
+
+/-! ### The lemmas of the lower bounds -/
+
+/-- `Incognita.Statements.P015.family_regularity`: the family of `𝒩(0, 1)` and `J = [0, 1]`. -/
+lemma family_regularity_satisfiable :
+    ∃ (ρ : Measure ℝ) (j₀ j₁ : ℝ), j₀ < j₁ ∧ Set.Icc j₀ j₁ ⊆ ρ.expFamilyMeans id :=
+  ⟨gaussianReal 0 1, 0, 1, zero_lt_one, subset_expFamilyMeans _⟩
+
+/-- In the Gaussian family the log-likelihood ratio of the laws of means `m` and `m'` has the
+variance `(m - m')²` under every law of the family: the constant of Lemma `lem:family`(iii)
+is `1`. -/
+lemma variance_llr_gaussianReal (r m m' : ℝ) :
+    variance (llr ((gaussianReal 0 1).expFamily id ((gaussianReal 0 1).natParam id m))
+        ((gaussianReal 0 1).expFamily id ((gaussianReal 0 1).natParam id m')))
+      ((gaussianReal 0 1).expFamily id ((gaussianReal 0 1).natParam id r)) = (m - m') ^ 2 := by
+  have hmem : ∀ θ : ℝ, θ ∈ integrableExpSet id (gaussianReal 0 1) := fun θ ↦ by
+    simp [integrableExpSet_id_gaussianReal]
+  have h := (Measure.expFamily_absolutelyContinuous_expFamily (T := id)
+    ((gaussianReal 0 1).natParam id r) (hmem ((gaussianReal 0 1).natParam id m))).ae_eq
+      (Measure.llr_expFamily (T := id) (η := (gaussianReal 0 1).natParam id m)
+        (hmem ((gaussianReal 0 1).natParam id m')))
+  rw [variance_congr h, LMLExplore.expFamily_natParam_gaussianReal 0 one_ne_zero]
+  simp only [LMLExplore.natParam_gaussianReal 0 one_ne_zero, add_sub_assoc]
+  rw [variance_add_const (by fun_prop), variance_const_mul, variance_id_gaussianReal]
+  simp
+
+/-- `Incognita.Statements.P015.llr_deviation`: the family of `𝒩(0, 1)`, `J = [0, 1]`, `C = 1`, the
+learner `confirmAlg`, the means `(0, 1/2)`, the arm `false`, the constant sequences `0` and `1/4`,
+`u = 0`, `v = 1`, `n = 1` and `y = 1`. -/
+lemma llr_deviation_satisfiable :
+    ∃ (ρ : Measure ℝ) (j₀ j₁ C : ℝ) (_ : Algorithm Unit Bool ℝ) (μ : Bool → ℝ) (a : Bool)
+      (r m : ℕ → ℝ) (_ : ∀ n, IsMarkovKernel (meanBandit ρ (Function.update μ a (r n))))
+      (u v n : ℕ) (y : ℝ), 2 ≤ Fintype.card Bool ∧ j₀ < j₁ ∧
+      Set.Icc j₀ j₁ ⊆ ρ.expFamilyMeans id ∧ 1 ≤ C ∧
+      (∀ r ∈ Set.Icc j₀ j₁, ∀ m ∈ Set.Icc j₀ j₁, ∀ m' ∈ Set.Icc j₀ j₁,
+        variance (llr (ρ.expFamily id (ρ.natParam id m)) (ρ.expFamily id (ρ.natParam id m')))
+          (ρ.expFamily id (ρ.natParam id r)) ≤ C * (m - m') ^ 2) ∧
+      (∀ c, μ c ∈ Set.Icc j₀ j₁) ∧ (∀ n, r n ∈ Set.Icc j₀ j₁) ∧ (∀ n, m n ∈ Set.Icc j₀ j₁) ∧
+      u < v ∧ 1 ≤ n ∧ 0 < y :=
+  ⟨gaussianReal 0 1, 0, 1, 1, confirmAlg, exampleMeans, false, fun _ ↦ 0, fun _ ↦ 1 / 4,
+    fun _ ↦ inferInstance, 0, 1, 1, 1, Incognita.P006.two_le_card_bool, zero_lt_one,
+    subset_expFamilyMeans _, le_rfl,
+    fun r _ m _ m' _ ↦ by rw [variance_llr_gaussianReal, one_mul], exampleMeans_mem,
+    fun _ ↦ by norm_num, fun _ ↦ by norm_num, zero_lt_one, le_rfl, zero_lt_one⟩
+
+/-- `Incognita.Statements.P015.llr_change_measure`: the data of `llr_deviation_satisfiable`, the
+grid of `confirmAlg`, `j = 1` and the sure event. -/
+lemma llr_change_measure_satisfiable :
+    ∃ (ρ : Measure ℝ) (j₀ j₁ : ℝ) (g : Grid (Fintype.card Bool)) (alg : Algorithm Unit Bool ℝ)
+      (μ : Bool → ℝ) (a : Bool) (r m : ℕ → ℝ)
+      (_ : ∀ n, IsMarkovKernel (meanBandit ρ (Function.update μ a (r n))))
+      (_ : ∀ n, IsMarkovKernel (meanBandit ρ (Function.update μ a (m n))))
+      (j : ℕ) (E : Set (ℕ → Round Unit Bool ℝ)), 2 ≤ Fintype.card Bool ∧ j₀ < j₁ ∧
+      Set.Icc j₀ j₁ ⊆ ρ.expFamilyMeans id ∧ IsBatched alg g ∧ (∀ c, μ c ∈ Set.Icc j₀ j₁) ∧
+      (∀ n, r n ∈ Set.Icc j₀ j₁) ∧ (∀ n, m n ∈ Set.Icc j₀ j₁) ∧ 1 ≤ j ∧
+      MeasurableSet[MeasurableSpace.comap
+        (batchObs IT.action IT.feedback (g.t j) (g.t (j + 1))) inferInstance] E :=
+  ⟨gaussianReal 0 1, 0, 1, dexpSixteen, confirmAlg, exampleMeans, false, fun _ ↦ 0,
+    fun _ ↦ 1 / 4, fun _ ↦ inferInstance, fun _ ↦ inferInstance, 1, Set.univ,
+    Incognita.P006.two_le_card_bool, zero_lt_one, subset_expFamilyMeans _, isBatched_confirmAlg,
+    exampleMeans_mem, fun _ ↦ by norm_num, fun _ ↦ by norm_num, le_rfl, MeasurableSet.univ⟩
+
+/-- `Incognita.Statements.P015.gaussian_min`: `β = 2`, `n' = 1`, `n = 2`, the means `(0, 1/2)` and
+the arm `false`. -/
+lemma gaussian_min_satisfiable :
+    ∃ (β n n' : ℝ) (μ : Bool → ℝ) (a : Bool), 2 ≤ Fintype.card Bool ∧ 0 < β ∧ 0 < n' ∧ n' < n ∧
+      (∀ c, μ c ∈ Set.Icc (0 : ℝ) 1) ∧ μ a < ⨆ c, μ c := by
+  refine ⟨2, 2, 1, exampleMeans, false, Incognita.P006.two_le_card_bool, two_pos, one_pos,
+    one_lt_two, exampleMeans_mem, ?_⟩
+  rw [iSup_exampleMeans]
+  norm_num [exampleMeans]
+
+/-- `Incognita.Statements.P015.middle_batch`: the data of `path_cost_lower_satisfiable`, whose
+learner is consistent since it is `2`-uniform, and `p = η = 1/2`. -/
+lemma middle_batch_satisfiable :
+    ∃ (ρ : Measure ℝ) (j₀ j₁ x : ℝ) (g : Grid (Fintype.card Bool)) (alg : Algorithm Unit Bool ℝ)
+      (μ : Bool → ℝ) (_ : IsMarkovKernel (meanBandit ρ μ)) (a : Bool) (β r ξ : ℝ)
+      (_ : ∀ ℓ n, IsMarkovKernel (meanBandit ρ (batchTiltedMeans g μ a r ℓ n))) (p η : ℝ),
+      2 ≤ Fintype.card Bool ∧ j₀ < j₁ ∧ Set.Icc j₀ j₁ ⊆ ρ.expFamilyMeans id ∧ 1 < x ∧
+      Tendsto g.ratio atTop (nhds x) ∧ IsBatched alg g ∧
+      IsConsistentAtBatchEnds alg g (meanClass ρ (Set.Icc j₀ j₁)) ∧ (∀ c, μ c ∈ Set.Icc j₀ j₁) ∧
+      0 < β ∧ p ∈ Set.Ioo 0 1 ∧ η ∈ Set.Ioo 0 1 ∧ ⨆ c, μ c < j₁ ∧ μ a < ⨆ c, μ c ∧
+      r ∈ Set.Icc (μ a) (⨆ c, μ c) ∧ ξ ∈ Set.Ico (μ a) (⨆ c, μ c) := by
+  refine ⟨gaussianReal 0 1, 0, 1, 2, dexpSixteen, confirmAlg, exampleMeans, inferInstance, false,
+    2, 1 / 2, 1 / 4, fun _ _ ↦ inferInstance, 1 / 2, 1 / 2, Incognita.P006.two_le_card_bool,
+    zero_lt_one, subset_expFamilyMeans _, one_lt_two, tendsto_ratio_dexpSixteen,
+    isBatched_confirmAlg, isGapUniform_confirmAlg.isConsistentAtBatchEnds, exampleMeans_mem,
+    two_pos, by norm_num, by norm_num, ?_⟩
+  rw [iSup_exampleMeans]
+  norm_num [exampleMeans]
+
+/-- `Incognita.Statements.P015.cheap_path`: its hypotheses are among those of `middle_batch`. -/
+alias cheap_path_satisfiable := middle_batch_satisfiable
+
+/-! ### The limiting recursion -/
+
+/-- `Incognita.Statements.P015.rec_fixed_point`: `x = 2`, `β = 4` and `ω = 1/2`. -/
+lemma rec_fixed_point_satisfiable :
+    ∃ (x : ℝ) (β : ENNReal) (w : ℝ), 1 < x ∧ ENNReal.ofReal x < β ∧ w ∈ Set.Icc 0 1 ∧
+      ENNReal.ofReal ((1 + w) * x) ≤ β :=
+  ⟨2, ENNReal.ofReal 4, 1 / 2, one_lt_two,
+    (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).2 (by norm_num), by norm_num,
+    ENNReal.ofReal_le_ofReal (by norm_num)⟩
+
+/-- `Incognita.Statements.P015.rec_converges` has the hypotheses of `rec_fixed_point`. -/
+alias rec_converges_satisfiable := rec_fixed_point_satisfiable
+
+/-! ### Theorem `thm:upper` and Corollary `cor:minimax` -/
+
+/-- `Incognita.Statements.P015.upper_regret`: `x = 2`, `β = 4`, `ω = 1/2` and the grid
+`t_ℓ = 16 ^ 2 ^ (ℓ - 1)`; the last condition is an equality. -/
+lemma upper_regret_satisfiable :
+    ∃ (_ : Nonempty Bool) (x β ω : ℝ) (g : Grid (Fintype.card Bool)), 2 ≤ Fintype.card Bool ∧
+      1 < x ∧ x < β ∧ ω ∈ Set.Ioc 0 1 ∧ (1 + ω) * x ≤ β ∧ Tendsto g.ratio atTop (nhds x) ∧
+      (1 + ω) * x ^ 2 / (x - 1 / 2) ≤ β :=
+  ⟨inferInstance, 2, 4, 1 / 2, dexpSixteen, Incognita.P006.two_le_card_bool, one_lt_two,
+    by norm_num, by norm_num, by norm_num, tendsto_ratio_dexpSixteen, by norm_num⟩
+
+/-- `Incognita.Statements.P015.upper_finite_time`: its hypotheses are among those of
+`upper_regret`. -/
+alias upper_finite_time_satisfiable := upper_regret_satisfiable
+
+/-- `Incognita.Statements.P015.upper_limit`: the data of `upper_regret_satisfiable`, an order of the
+two arms, the means `(0, 1/2)` and the arm `false`. -/
+lemma upper_limit_satisfiable :
+    ∃ (_ : Nonempty Bool) (x β ω : ℝ) (g : Grid (Fintype.card Bool))
+      (_ : Fin (Fintype.card Bool) ≃ Bool) (μ : Bool → ℝ) (c : Bool), 2 ≤ Fintype.card Bool ∧
+      1 < x ∧ x < β ∧ ω ∈ Set.Ioc 0 1 ∧ (1 + ω) * x ≤ β ∧ Tendsto g.ratio atTop (nhds x) ∧
+      (∀ c, μ c ∈ Set.Icc (0 : ℝ) 1) ∧ μ c < ⨆ b, μ b := by
+  refine ⟨inferInstance, 2, 4, 1 / 2, dexpSixteen, (Fintype.equivFin Bool).symm, exampleMeans,
+    false, Incognita.P006.two_le_card_bool, one_lt_two, by norm_num, by norm_num, by norm_num,
+    tendsto_ratio_dexpSixteen, exampleMeans_mem, ?_⟩
+  rw [iSup_exampleMeans]
+  norm_num [exampleMeans]
+
+/-- `Incognita.Statements.P015.minimax_constant`: `x = 2` and `ε = 1/2`. -/
+lemma minimax_constant_satisfiable :
+    ∃ x ε : ℝ, 2 ≤ Fintype.card Bool ∧ 1 < x ∧ ε ∈ Set.Ioo 0 1 :=
+  ⟨2, 1 / 2, Incognita.P006.two_le_card_bool, one_lt_two, by norm_num⟩
+
+/-! ### Theorem `thm:boundary` -/
+
+/-- `Incognita.Statements.P015.boundary_uniform`: `x = 2`, the grid `t_ℓ = 16 ^ 2 ^ (ℓ - 1)` and
+`β = 4`. -/
+lemma boundary_uniform_satisfiable :
+    ∃ (_ : Nonempty Bool) (x : ℝ) (g : Grid (Fintype.card Bool)) (β : ℝ),
+      2 ≤ Fintype.card Bool ∧ 1 < x ∧ Tendsto g.ratio atTop (nhds x) ∧ x < β :=
+  ⟨inferInstance, 2, dexpSixteen, 4, Incognita.P006.two_le_card_bool, one_lt_two,
+    tendsto_ratio_dexpSixteen, by norm_num⟩
+
+/-- `Incognita.Statements.P015.boundary_superpolynomial`: `x = 2`, the grid
+`t_ℓ = 16 ^ 2 ^ (ℓ - 1)` and `Ψ(u) = exp((log u)²)`. -/
+lemma boundary_superpolynomial_satisfiable :
+    ∃ (_ : Nonempty Bool) (x : ℝ) (g : Grid (Fintype.card Bool)) (Ψ : ℝ → ℝ),
+      2 ≤ Fintype.card Bool ∧ 1 < x ∧ Tendsto g.ratio atTop (nhds x) ∧ (∀ u, 1 ≤ u → 1 ≤ Ψ u) ∧
+      Tendsto (fun u ↦ Real.log (Ψ u) / Real.log u) atTop atTop := by
+  refine ⟨inferInstance, 2, dexpSixteen, fun u ↦ Real.exp (Real.log u ^ 2),
+    Incognita.P006.two_le_card_bool, one_lt_two, tendsto_ratio_dexpSixteen,
+    fun u _ ↦ Real.one_le_exp (sq_nonneg _), ?_⟩
+  simpa only [Real.log_exp, sq, mul_self_div_self] using Real.tendsto_log_atTop
+
+/-! ### Theorem `thm:main` -/
+
+/-- `Incognita.Statements.P015.main_lower`: the data of `path_cost_lower_satisfiable`. -/
+lemma main_lower_satisfiable :
+    ∃ (x : ℝ) (g : Grid (Fintype.card Bool)) (β : ℝ) (alg : Algorithm Unit Bool ℝ) (μ : Bool → ℝ)
+      (a : Bool), 2 ≤ Fintype.card Bool ∧ 1 < x ∧ Tendsto g.ratio atTop (nhds x) ∧ 0 < β ∧
+      IsBatched alg g ∧ IsGapUniform alg g (meanClass (gaussianReal 0 1) (Set.Icc 0 1)) β ∧
+      (∀ c, μ c ∈ Set.Icc (0 : ℝ) 1) ∧ ⨆ c, μ c < 1 ∧ μ a < ⨆ c, μ c := by
+  refine ⟨2, dexpSixteen, 2, confirmAlg, exampleMeans, false, Incognita.P006.two_le_card_bool,
+    one_lt_two, tendsto_ratio_dexpSixteen, two_pos, isBatched_confirmAlg, isGapUniform_confirmAlg,
+    exampleMeans_mem, ?_⟩
+  rw [iSup_exampleMeans]
+  norm_num [exampleMeans]
+
+/-- `Incognita.Statements.P015.main_degree`: `x = 2`, `β = 1` and the learner `confirmAlg`. -/
+lemma main_degree_satisfiable :
+    ∃ (x : ℝ) (g : Grid (Fintype.card Bool)) (β : ℝ) (alg : Algorithm Unit Bool ℝ),
+      2 ≤ Fintype.card Bool ∧ 1 < x ∧ Tendsto g.ratio atTop (nhds x) ∧ β ∈ Set.Ioo 0 x ∧
+      IsBatched alg g :=
+  ⟨2, dexpSixteen, 1, confirmAlg, Incognita.P006.two_le_card_bool, one_lt_two,
+    tendsto_ratio_dexpSixteen, by norm_num, isBatched_confirmAlg⟩
 
 end Incognita.P015

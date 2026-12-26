@@ -11,4 +11,4 @@ source = "[INC-P015, Definition def:costs]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.tiltCost_pos", "Incognita.BatchedBandits.tiltCost_gaussianReal"]
 exclusion = []
-non_vacuity = ["Incognita.P015.lower_limsup_satisfiable", "Incognita.P015.lower_sup_gaussian_satisfiable"]
+non_vacuity = ["Incognita.P015.lower_limsup_satisfiable", "Incognita.P015.lower_sup_gaussian_satisfiable", "Incognita.P015.gaussian_min_satisfiable", "Incognita.P015.middle_batch_satisfiable", "Incognita.P015.cheap_path_satisfiable"]

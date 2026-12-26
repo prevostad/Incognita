@@ -11,4 +11,4 @@ source = "[INC-P015, Definition def:recursion]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.NAP.recMap_recPoint"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P015.rec_fixed_point_satisfiable", "Incognita.P015.rec_converges_satisfiable"]

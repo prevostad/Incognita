@@ -11,4 +11,4 @@ source = "[INC-P015, Definition def:nap]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.NAP.batchCount_eq_sub"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P015.upper_finite_time_satisfiable", "Incognita.P015.upper_limit_satisfiable", "Incognita.P015.upper_regret_satisfiable", "Incognita.P015.boundary_uniform_satisfiable", "Incognita.P015.boundary_superpolynomial_satisfiable"]

@@ -6,7 +6,9 @@ The paper has 29 results to freeze (theorems, corollaries, propositions and lemm
 the lemmas of its appendices included. They do not fit in one statements pull request (AGENTS.md §6.1, at
 most about 800 lines of Lean each). The first one adds all the definitions, with their checks, and
 freezes nothing. The second one freezes the results of the lower bound that need a uniform learner, and
-builds this learner. The next ones are described in "Plan of the next pull requests".
+builds this learner. The third one freezes the lemmas of the lower bound, the guarantees of NAP, the
+two lemmas on the limiting recursion and Theorem `thm:main`. The next ones are described in "Plan of the
+next pull requests".
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -36,13 +38,32 @@ builds this learner. The next ones are described in "Plan of the next pull reque
 | cor:hy | frozen | Incognita.Statements.P015.hy_remainder | modelling decisions 15 and 16; proof: Incognita.P015.hy_remainder |
 | prop:threshold | frozen | Incognita.Statements.P015.uniform_degree | (i); proof: Incognita.P015.uniform_degree |
 | prop:threshold | frozen | Incognita.Statements.P015.worst_regret_lower | (ii); modelling decision 17; proof: Incognita.P015.worst_regret_lower |
-| lem:family | lemma | Incognita.P015.exists_natParam_regularity, Incognita.P015.expFamilyDiv_sub_le | not frozen yet; the parts that the proofs use: $\theta$ is Lipschitz on $\mathcal J$, $\psi$ is below its tangent plus a quadratic term, $\mathrm{kl}$ is Lipschitz in its second argument |
-| lem:gaussmin | lemma | Incognita.P015.le_tiltCost_add_gaussianReal | not frozen yet; the lower bound on the cost for $n'=1$ and $n=x$, for all real $\rho$ and $\xi$; the minimiser is in the proof of `lower_sup_gaussian` |
+| thm:main | frozen | Incognita.Statements.P015.main_lower | (i); proof: Incognita.P015.main_lower |
+| thm:main | frozen | Incognita.Statements.P015.upper_finite_time | (ii), uniformity; the same statement as `thm:upper`(i); proof: Incognita.P015.upper_finite_time |
+| thm:main | frozen | Incognita.Statements.P015.upper_limit | (ii), the limit; the same statement as `thm:upper`(ii); proof: Incognita.P015.upper_limit |
+| thm:main | frozen | Incognita.Statements.P015.boundary_uniform | (iii); the same statement as `thm:boundary`(i); proof: Incognita.P015.boundary_uniform |
+| thm:main | frozen | Incognita.Statements.P015.main_degree | (iv); proof: Incognita.P015.main_degree |
+| thm:upper | frozen | Incognita.Statements.P015.upper_finite_time | (i); modelling decisions 18 and 19; proof: Incognita.P015.upper_finite_time |
+| thm:upper | frozen | Incognita.Statements.P015.upper_limit | (ii); proof: Incognita.P015.upper_limit |
+| thm:upper | frozen | Incognita.Statements.P015.upper_regret | (iii); modelling decision 19; proof: Incognita.P015.upper_regret |
+| cor:minimax | frozen | Incognita.Statements.P015.minimax_constant | modelling decision 20; proof: Incognita.P015.minimax_constant |
+| thm:boundary | frozen | Incognita.Statements.P015.boundary_uniform | (i) and the last sentence; modelling decision 21; proof: Incognita.P015.boundary_uniform |
+| thm:boundary | frozen | Incognita.Statements.P015.boundary_superpolynomial | (ii) and the last sentence; modelling decisions 21 and 22; proof: Incognita.P015.boundary_superpolynomial |
+| lem:family | frozen | Incognita.Statements.P015.family_regularity | (i)-(iv); modelling decision 23; proof: Incognita.P015.family_regularity |
+| lem:llr | frozen | Incognita.Statements.P015.llr_deviation | (i); modelling decision 24; proof: Incognita.P015.llr_deviation |
+| lem:llr | frozen | Incognita.Statements.P015.llr_change_measure | (ii); modelling decision 25; proof: Incognita.P015.llr_change_measure |
+| lem:gaussmin | frozen | Incognita.Statements.P015.gaussian_min | modelling decision 26; proof: Incognita.P015.gaussian_min |
+| lem:middle | frozen | Incognita.Statements.P015.middle_batch | modelling decision 25; proof: Incognita.P015.middle_batch |
+| prop:key | frozen | Incognita.Statements.P015.cheap_path | proof: Incognita.P015.cheap_path |
+| lem:fixed-point | frozen | Incognita.Statements.P015.rec_fixed_point | modelling decision 11; proof: Incognita.P015.rec_fixed_point |
+| lem:recursion | frozen | Incognita.Statements.P015.rec_converges | modelling decision 11; proof: Incognita.P015.rec_converges |
+| lem:family | lemma | Incognita.P015.exists_natParam_regularity, Incognita.P015.expFamilyDiv_sub_le | the parts that the proofs of the theorems use: $\theta$ is Lipschitz on $\mathcal J$, $\psi$ is below its tangent plus a quadratic term, $\mathrm{kl}$ is Lipschitz in its second argument |
+| lem:gaussmin | lemma | Incognita.P015.le_tiltCost_add_gaussianReal | the lower bound on the cost for $n'=1$ and $n=x$, for all real $\rho$ and $\xi$; the minimiser is in the proof of `lower_sup_gaussian` |
 | thm:lower | lemma | Incognita.P015.frequently_lt_of_recursion, Incognita.P015.exists_tiltCost_add_lt | Steps 2 and 3 of the proof |
-| lem:llr | lemma | Incognita.P015.exists_measureReal_le_exp_add, Incognita.P015.measureReal_le_exp_add_exp_mul | not frozen yet; one inequality, $P(E)\le e^{-sz}+e^{G+z}P'(E)$, in place of the bound on the log-likelihood ratio; see "Proofs of the lower bounds" |
+| lem:llr | lemma | Incognita.P015.exists_measureReal_le_exp_add, Incognita.P015.measureReal_le_exp_add_exp_mul | one inequality, $P(E)\le e^{-sz}+e^{G+z}P'(E)$, in place of the bound on the log-likelihood ratio; see "Proofs of the lower bounds" |
 | prop:threshold | lemma | Incognita.P015.exists_blind_instance | Steps 1 and 2 of the proof |
-| lem:middle | lemma | Incognita.P015.exists_slice_bound | not frozen yet; for one slice of the cost against $\xi$, with `prop:key` in one inequality; see "Proofs of the lower bounds" |
-| prop:key | lemma | Incognita.P015.exists_slice_bound | not frozen yet; same lemma |
+| lem:middle | lemma | Incognita.P015.exists_slice_bound | for one slice of the cost against $\xi$, with `prop:key` in one inequality; see "Proofs of the lower bounds" |
+| prop:key | lemma | Incognita.P015.exists_slice_bound | same lemma |
 
 ### Checks of the definitions
 
@@ -67,7 +88,8 @@ builds this learner. The next ones are described in "Plan of the next pull reque
 | `NAP.recMap`, `NAP.recPoint` | `NAP.recMap_recPoint` ($z^\star$ is a fixed point of $F$) |
 
 `non_vacuity` is filled in the catalogue entries of the definitions that a frozen statement uses. It is
-still empty for `batchTiltedMeans` and for the definitions of NAP: no frozen statement uses them yet.
+still empty for `NAP.IsSchedule`, `NAP.driftRate`, `NAP.ceiling` and `NAP.IsPlanCapped`: no frozen
+statement uses them yet.
 
 ### The learner of the witnesses
 
@@ -170,6 +192,28 @@ statements exclude no $\beta\ge x$, and it says nothing on the other grids of $\
 17. **The worst-case regret of `prop:threshold`(ii)** is stated at one instance for each $\ell$, which gives the bound
     on the supremum. The two forms are equivalent, since $\alpha>0$ is arbitrary: a supremum at least
     $t_\ell^{1-1/(2x)-\alpha/2}$ is above $t_\ell^{1-1/(2x)-\alpha}$, so some instance is.
+18. **One statement for two results.** Items (ii) and (iii) of `thm:main` are `thm:upper`(i)-(ii) and
+    `thm:boundary`(i), word for word, so the docstrings of these statements cite both results and there is no
+    second copy. Items (i) and (iv) have statements of their own: they combine or specialise frozen statements
+    that cite `thm:lower` and `prop:threshold` only.
+19. **Dependence of the constants of NAP.** A constant that "depends only on the grid, $K$, $\beta$ and
+    $\omega$" is chosen after these data and before the order `e` of the arms, the instance, the arm and the
+    batch. The regret is $\sum_c\Delta_cE_\mu[N_c(t_\ell)]$, and a bound on its supremum is a bound for every instance.
+20. **Corollary `cor:minimax`.** A learner of $\mathcal M_0$ is a family `π` with `InfoModel 0 π`, chosen before
+    the grid. The limit exists: it is a number `L` with a bound.
+21. **Scheduled NAP in `thm:boundary`.** The last sentence of the theorem is part of both statements: they give
+    sequences `b` and `w`, chosen after the grid and $\beta$ or $\Psi$, and claim the properties of
+    `nap e g b w`. The conditions $b_\ell>1$ and $w_\ell\in(0,1]$ of Definition `def:schedule` are in the conclusion.
+22. **The exponent $1-\frac1{2x}+o(1)$** is a sequence `δ` with limit 0, chosen before the instance. The bound
+    is for all $\ell\ge1$: the regret is at most $t_\ell$, so `δ` can be large at the first ranks.
+23. **Lemma `lem:family`.** The logarithm of the density is Mathlib's `llr`. Item (iii) contains the square
+    integrability of this variable, since the integral and the variance are 0 in Lean without it.
+24. **The constant of `lem:llr`(i)** is any `C ≥ 1` that satisfies the bound on the variance in
+    `lem:family`(iii), the only property that the proof uses. This is a little more general than the paper, whose
+    constant satisfies the four items. No grid appears in (i), as in the paper.
+25. **Events of the next decision.** "Determined by the rewards up to $t_j$ and the actions up to $t_{j+1}$" is
+    measurability for the σ-algebra of P012's `batchObs`.
+26. **"The minimiser" of `lem:gaussmin`** is unique, and the statement says it.
 
 ## Back-translations
 
@@ -207,6 +251,69 @@ $\Phi(r,\xi)=\mathrm{kl}(r,M)+\beta\,\mathrm{kl}(r,\xi)$.
   $\sum_c(M-\mu_c)E_\mu[N_c(t_\ell)]\ge t_\ell^{1-1/(2x)-p}$. Difference with `prop:threshold`(ii): one instance instead of the
   supremum over the instances, an equivalent form (modelling decision 17).
 
+- `main_lower`: for the family of $\mathcal N(0,1)$ and means in $[0,1]$, let `alg` be batched on `g` and
+  `β`-uniform, $\beta>0$. If $M<1$ and $\mu_a<M$, then for every $c<\frac2{(M-\mu_a)^2}x^2\frac{x+\beta}{1+\beta}$,
+  $E_\mu[N_a(t_\ell)]/\log t_\ell>c$ for infinitely many $\ell$. Differences with `thm:main`(i): none but the form.
+- `main_degree`: for the same family, if $0<\beta<x$, a learner batched on `g` is not `β`-uniform. This is
+  `thm:main`(iv).
+- `upper_finite_time`: same family; $x<\beta$, $0<\omega\le1$, $(1+\omega)x\le\beta$. There is one $C$ such that, for
+  every order of the arms, every $\mu$ with values in $[0,1]$, every $c$ with $\mu_c<M$ and every $\ell\ge1$, NAP
+  with constant parameters has $E_\mu[N_c(t_\ell)]\le(M-\mu_c)^{-2\beta}\exp(C(\log\log(16t_\ell))^2)$. Moreover it
+  is `β`-uniform, for every order. Differences with `thm:upper`(i) and the first half of `thm:main`(ii): none but the
+  form; that NAP is in $\mathcal M_0$ is the lemma `infoModel_nap`.
+- `upper_limit`: same hypotheses, an order, $\mu$ and $c$. Then $E_\mu[N_c(t_\ell)]/\log t_\ell$ tends to
+  $(1+\omega)\frac2{(M-\mu_c)^2}x^2\frac{x+\beta}{1+\beta}$. This is `thm:upper`(ii) and the second half of
+  `thm:main`(ii).
+- `upper_regret`: same hypotheses and $(1+\omega)x^2/(x-\frac12)\le\beta$. There is one $C$ such that, for every order,
+  every $\mu$ and every $\ell\ge1$, $\sum_c(M-\mu_c)E_\mu[N_c(t_\ell)]\le C\,t_\ell^{1-1/(2x)+\omega/8}$. This is
+  `thm:upper`(iii).
+- `minimax_constant`: for $x>1$ and $0<\varepsilon<1$ there is a family of learners in $\mathcal M_0$ such that, on
+  every grid with ratios tending to $x$: for all $\mu$ and $c$ the quotient $E_\mu[N_c(t_\ell)]/\log t_\ell$ has a limit, at
+  most $(1+\varepsilon)\frac{2x^2}{(M-\mu_c)^2}$; and some $C$ bounds the regret of all $\mu$ and $\ell\ge1$ by
+  $C\,t_\ell^{1-1/(2x)+\varepsilon}$. This is `cor:minimax`.
+- `boundary_uniform`: for a grid and $\beta>x$ there are sequences $b_\ell>1$, $w_\ell\in(0,1]$ such that, for every order,
+  NAP with these sequences is batched, `β`-uniform, and $E_\mu[N_c(t_\ell)]/\log t_\ell$ tends to
+  $\frac2{(M-\mu_c)^2}x^2\frac{x+\beta}{1+\beta}$ for all $\mu$ and $c$. This is `thm:boundary`(i) and `thm:main`(iii).
+- `boundary_superpolynomial`: for a grid and $\Psi\ge1$ on $[1,\infty)$ with $\log\Psi(u)/\log u\to\infty$ there are such
+  sequences, a number $C$ and $\delta_\ell\to0$ such that, for every order and $\mu$: for every $c$ with $\mu_c<M$ the quotient
+  tends to $\frac{2x^2}{(M-\mu_c)^2}$ and
+  $E_\mu[N_c(t_\ell)]\le\exp(C(\log\log(16t_\ell))^2)\Psi(\frac1{M-\mu_c})$ for $\ell\ge1$; and the regret is at most
+  $t_\ell^{1-1/(2x)+\delta_\ell}$ for $\ell\ge1$. This is `thm:boundary`(ii).
+- `family_regularity`: there is $C\ge1$ such that for $r,m,m'$ in $[j_0,j_1]$: $\mathrm{kl}(m,m')$ is between
+  $C^{-1}(m-m')^2$ and $C(m-m')^2$; $|\mathrm{kl}(r,m)-\mathrm{kl}(r,m')|\le C|m-m'|$; the log-likelihood ratio of the
+  laws of means $m$ and $m'$ is in $L^2$ of the law of mean $r$, with integral $\mathrm{kl}(r,m')-\mathrm{kl}(r,m)$ and
+  variance at most $C(m-m')^2$; if $m<m'$, some $\delta>0$ has
+  $\mathrm{kl}(m+h,m')\le\mathrm{kl}(m,m')-\delta h+Ch^2$ on $[0,m'-m]$. Difference with `lem:family`: the word
+  "$L^2$" is added (modelling decision 23).
+- `llr_deviation`: let $C\ge1$ bound the variances as above. For any learner, run when the arm $a$ has mean $r_s$ at
+  the round $s$ and the others the means $\mu$, for $u<v$, $n\ge1$, $y>0$: the probability that the sum over the pulls of
+  $a$ in the rounds $u,\dots,v-1$ of the log-likelihood ratios of the means $r_s$ against $m_s$ differs from the sum of
+  $\mathrm{kl}(r_s,m_s)$ by at least $y$ while $N_a(v)\le N_a(u)+n$ is at most $Cn\max_s(r_s-m_s)^2/y^2$. Difference
+  with `lem:llr`(i): the constant (modelling decision 24).
+- `llr_change_measure`: for a learner batched on `g`, $j\ge1$ and an event $E$ that depends on the actions and rewards
+  before $t_j$ and on the actions before $t_{j+1}$: the probability, for the means $r$, that $E$ holds and the same sum over
+  the rounds before $t_j$ is at most $y$, is at most $e^y$ times the probability of $E$ for the means $m$. This is
+  `lem:llr`(ii).
+- `gaussian_min`: in the Gaussian family, for $\beta>0$, $0<n'<n$ and $\mu_a<M$, the function
+  $n'\Phi(\mu_a,\xi)+(n-n')\Phi(r,\xi)$ has a minimiser on $[\mu_a,M]\times[\mu_a,M)$, with the value
+  $\frac{(M-\mu_a)^2}2\cdot\frac{(1+\beta)nn'}{n+\beta n'}$ and $0<\Phi(r,\xi)<\Phi(\mu_a,\xi)$, and no other minimiser.
+  Difference with `lem:gaussmin`: uniqueness, which the paper's "the minimiser" says.
+- `middle_batch`: let `alg` be batched on `g` and consistent on the instances with means in $[j_0,j_1]$, $M<j_1$,
+  $\mu_a<M$, $\beta>0$, $r\in[\mu_a,M]$, $\xi\in[\mu_a,M)$ and $p,\eta\in(0,1)$. There are $p_1>0$ and $\ell_0$ such that, for all
+  $\varepsilon\in(0,1)$ and $\ell\ge\ell_0$, if the cost of the path is at most $(1-\varepsilon)\log t_{\ell+3}$ with probability at least
+  $p$ under $\mu$, there are $\zeta\in[0,1/\beta]$ and an event $E$ that depends on the actions and rewards before
+  $t_{\ell+1}$ and the actions before $t_{\ell+2}$, of probability at least $p_1$ when $a$ has mean $\mu_a$ before $t_\ell$, $r$ in the
+  next batch and $M$ afterwards, on which the three bounds of the lemma hold. This is `lem:middle`.
+- `cheap_path`: same hypotheses. There is $\ell_0$ such that, for the same $\varepsilon$ and $\ell$, some $\sigma\in(0,1)$ with
+  $M\pm\sigma\in[j_0,j_1]$ has $\sigma^{-2\beta}t_{\ell+3}^{\varepsilon-\eta}$ at most the larger of $E[N_a(t_{\ell+3})]$ when $a$ has mean
+  $M-\sigma$ and $\sum_{c\ne a}E[N_c(t_{\ell+3})]$ when $a$ has mean $M+\sigma$. This is `prop:key`.
+- `rec_fixed_point`: for $x>1$, $\beta\in(x,\infty]$, $w\in[0,1]$, $(1+w)x\le\beta$ and every real $z$,
+  $F(z)-z^\star=-\frac x\beta(z-z^\star)$, with $\frac x\infty=0$, and $F(z)\ge\frac1{4x^3}$ if $z\le1/x^2$. This is
+  `lem:fixed-point`.
+- `rec_converges`: for the same $x,\beta,w$ there are $\varrho_0>0$ and $C\ge1$ such that for $0<\varrho\le\varrho_0$ and $b>0$ there
+  is $k_0$ such that, for $k_1\ge k_0$, every sequence with values in $(0,1/x^2]$ up to $k_1$, $z_0\ge b$ and the two
+  inequalities of the lemma for $k<k_1$ is within $C\varrho$ of $z^\star$ from $k_0$ to $k_1$. This is `lem:recursion`.
+
 The hypotheses of each statement hold together: `Incognita.P015.<name>_satisfiable` in
 `Incognita/P015/Witnesses.lean`.
 
@@ -242,26 +349,39 @@ For `cor:hy` the Bernoulli laws are the exponential family of $\mathrm{Ber}(1/2)
 
 ## Plan of the next pull requests
 
-1. The other results of the lower bound (6 results): Lemmas `lem:family`, `lem:llr`, `lem:gaussmin` and
-   `lem:middle`, Proposition `prop:key`, then Theorem `thm:price`. The hypotheses of `lem:middle` and `prop:key`
-   ask for a consistent learner: `confirmAlg` is one (`IsGapUniform.isConsistentAtBatchEnds`). Theorem
-   `thm:price` needs a consistent learner for which the upper limit is at most $2x^2/\Delta_a^2$ at one instance.
-   `confirmAlg` does not have this property, so a second learner is needed, or Theorem `thm:boundary`.
-2. The guarantees of NAP and the two lemmas on the recursion (6 results): Theorems `thm:main`, `thm:upper`
-   and `thm:boundary`, Corollary `cor:minimax`, Lemmas `lem:fixed-point` and `lem:recursion`.
-3. The lemmas of the upper bound (13 results): `lem:constants`, `lem:dispersion`, `lem:noise`, `lem:service`,
+14 results have no frozen statement yet.
+
+1. The lemmas of the upper bound (13 results): `lem:constants`, `lem:dispersion`, `lem:noise`, `lem:service`,
    `lem:spring`, `lem:poor`, `lem:alt`, `lem:leader`, `lem:net`, `lem:onestep`, `lem:unroll`, `lem:path`,
    `lem:noisy`. They may need two pull requests.
+2. Theorem `thm:price`. Only its witness is missing: a consistent learner whose upper limit is at most
+   $2x^2/\Delta_a^2$ at one Gaussian instance, and therefore equal to it.
 
-Points to settle there:
+The witness of `thm:price`. `confirmAlg` does not have this constant, and the library has no learner with the
+constant $x^2$ for Gaussian rewards on these grids (HY is for rewards in $[0,1]$). Theorem `thm:boundary`(ii) gives
+one, once proved. A direct construction, not checked, for two arms, the grid of `confirmAlg` ($x=2$) and
+one fixed instance $\mu$ with the sub-optimal arm $a$, could be this one. At $t_\ell$:
 
-* In Lemma `lem:llr` the constant $C_{\mathcal J}$ of Lemma `lem:family` can be a hypothesis (a number $C\ge1$ with the
-  bound on the variance); its Gaussian witness is $C=1$.
+* if $a$ has at least $n_\ell$ pulls, with $n_\ell\sim\frac{2x^2}{\Delta_a^2}\log t_\ell$, and both empirical means are within
+  $\varepsilon_\ell=(\log t_\ell)^{-1/4}$ of those of $\mu$, raise the count of $a$ to $n_{\ell+1}$;
+* otherwise, if an arm has fewer than $(\log t_\ell)^3$ pulls, raise its count to $(\log t_{\ell+1})^3$;
+* otherwise decide as `confirmAlg` does, with counts that stay polynomial in $\log t_\ell$.
+
+Under $\mu$ the second case has a probability of about $e^{-c\sqrt{\log t_\ell}}$, which makes its cost negligible.
+Under an instance where $a$ is optimal, the first case has a probability of about $t_\ell^{-x^2}$, which pays for the
+two batches played before the error is seen.
+
+Points to settle for the lemmas of the upper bound:
+
 * The symbols $o(\log t_\ell)$ and "for $\ell$ large" of Definition `def:rank-constants` depend only on the
   grid, $K$ and the two pairs of parameters. The statements must quantify the sequence $\delta_\ell\to0$ and
-  the rank $\ell_0$ before the instance and the outcome, and state how they depend on the pairs.
+  the rank $\ell_0$ before the instance and the outcome, and state how they depend on the pairs: for all
+  $(\beta',\omega')$ and $(\beta,\omega)$ there are $\delta$ and $\ell_0$ such that every schedule that uses these pairs at
+  $\ell-1$ and $\ell$, with $\ell\ge\ell_0$, has the property. For `lem:constants` only the pair at $\ell$ matters, and the
+  statement can be about two real numbers.
 * "For every outcome" is "for almost every run" in Lean: the canonical space also contains runs that do not
   follow the rule of NAP, and `trajMeasure` gives them the probability 0.
+* `lem:dispersion` is an identity on every history. It needs neither the learner nor a law.
 
 ## Open problems
 
