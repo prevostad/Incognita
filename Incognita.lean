@@ -624,6 +624,7 @@ public import Incognita.P013.WassersteinEmpirical
 public import Incognita.P013.Witnesses
 public import Incognita.P014.AdaptUpper
 public import Incognita.P014.AllGridsLower
+public import Incognita.P014.AllGridsUpper
 public import Incognita.P014.BenchmarkBounds
 public import Incognita.P014.BlockGrid
 public import Incognita.P014.ChangeOfMeasure
@@ -637,6 +638,7 @@ public import Incognita.P014.InfiniteRatioUpper
 public import Incognita.P014.InformedFit
 public import Incognita.P014.LevelFits
 public import Incognita.P014.LiminfAttained
+public import Incognita.P014.LogBatch
 public import Incognita.P014.LowerBounds
 public import Incognita.P014.MainUpper
 public import Incognita.P014.Membership
@@ -654,6 +656,7 @@ public import Incognita.P014.ShortBatches
 public import Incognita.P014.StackEvents
 public import Incognita.P014.StageGrid
 public import Incognita.P014.SubGridBounds
+public import Incognita.P014.SubGridPlan
 public import Incognita.P014.ThinnedGrid
 public import Incognita.P014.ThreeEnds
 public import Incognita.P014.TwoAheadEstimates
