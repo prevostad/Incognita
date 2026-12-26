@@ -681,12 +681,16 @@ public import Incognita.P015.ConfirmLearner
 public import Incognita.P015.Corollaries
 public import Incognita.P015.FamilyRegularity
 public import Incognita.P015.GaussianMin
+public import Incognita.P015.Leader
 public import Incognita.P015.LowerLimsup
 public import Incognita.P015.MainLower
+public import Incognita.P015.Nets
 public import Incognita.P015.Noise
+public import Incognita.P015.OneBatch
 public import Incognita.P015.PathCost
 public import Incognita.P015.PathMeasure
 public import Incognita.P015.Poor
+public import Incognita.P015.Price
 public import Incognita.P015.PriceLearner
 public import Incognita.P015.RankConstants
 public import Incognita.P015.Recursion
