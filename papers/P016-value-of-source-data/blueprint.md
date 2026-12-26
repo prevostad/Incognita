@@ -25,7 +25,8 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | cor:same-laws | proved | `Incognita.P016.offline_same_laws` | in `Incognita/P016/SameLaws.lean`, as in the paper; Step 1 (`κ_a > 0`) is `Incognita.P013.kInfUpper_unitIntervalLaws_pos` |
 | lem:perturb | frozen | `Incognita.Statements.P016.strict_alternatives` | decision 8; proof: `Incognita.P016.strict_alternatives` |
 | lem:perturb | proved | `Incognita.P016.strict_alternatives` | in `Incognita/P016/StrictAlternatives.lean`, as in the paper, with `1 - s = e^{-η}`. Hypotheses not used: those on `P, P'` and the finiteness of the divergences |
-| thm:main | frozen | `Incognita.Statements.P016.sample_path_lower_bound` | (i), (ii) and (iii); decision 7; complete draft, without `sorry`, in `Exploration/P016/SamplePathLowerBound.lean` and `InnerAlternative.lean` |
+| thm:main | frozen | `Incognita.Statements.P016.sample_path_lower_bound` | (i), (ii) and (iii); decision 7; proof: `Incognita.P016.sample_path_lower_bound` |
+| thm:main | proved | `Incognita.P016.sample_path_lower_bound` | in `Incognita/P016/SamplePathLowerBound.lean`, as in the paper: Step 1 is `tendsto_bounded`, Step 2 `tendsto_box`, Steps 3 and 4 `tendsto_not_critical`, with the law `Q` of Step 4 from `exists_inner_alternative` (`Incognita/P016/InnerAlternative.lean`), Step 5 `eventually_lintegral_ofReal_le` (`Incognita/P016/SameLaws.lean`) |
 | lem:convex | frozen | `Incognita.Statements.P016.constant_convex` | proof: `Incognita.P016.constant_convex` |
 | def:drift | definition | `Incognita.TransferBandits.severalSourceClass`, with the bands `meanBand` (P003), `strictMeanBand`, `oneSidedMeanBand`, `strictOneSidedMeanBand` (P008) | decision 9; `Incognita/TransferBandits/SeveralSources.lean` |
 | lem:alt-several | frozen | `Incognita.Statements.P016.several_sources_alternative` | decisions 9, 10; proof: `Incognita.P016.several_sources_alternative` |

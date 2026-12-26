@@ -9,20 +9,24 @@ public import Incognita.P013.Gain
 public import Incognita.P013.StrictAlternatives
 public import Incognita.TransferBandits.CriticalArm
 
-/-! # P016: an alternative that keeps the source law, for a ceiling above `μ⋆` (draft)
+/-! # P016: an alternative that keeps the source law, for a ceiling above `μ⋆`
 
-A step of the proof of [INC-P016, Theorem `thm:main`], used by `SamplePathLowerBound`. A later proof
-pull request moves it to `Incognita/P016/`.
+Step 4 of the proof of [INC-P016, Theorem `thm:main`], used by
+`Incognita.P016.sample_path_lower_bound`.
+
+* `exists_mix_laws`, `unitIpm_mix_le`: the mixture of two laws on `[0, 1]`, its integrals, its
+  divergences and its distance to a third law.
+* `exists_inner_alternative`: the law `Q = (1 - s) Q₀ + s Q₁` of the paper.
 -/
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory InformationTheory Filter LMLExplore.Identification
+open MeasureTheory ProbabilityTheory InformationTheory LMLExplore.Identification
 open Incognita.TransferBandits
 
-open scoped ENNReal Topology
+open scoped ENNReal
 
-namespace Incognita.Exploration.P016
+namespace Incognita.P016
 
 /-- The mixture `(1 - s) Q + s R` is a law on `[0, 1]`; its integrals are the mixtures of the
 integrals, and it raises a divergence `KL(P, Q)` by at most `-log (1 - s)`. -/
@@ -102,22 +106,19 @@ lemma exists_inner_alternative {𝓕 : Set (ℝ → ℝ)} (h𝓕 : 𝓕 ∈ unit
     rw [unitIpm_self, mul_zero, add_zero]
     nlinarith [mul_le_mul_of_nonneg_left hQd (sub_pos.2 ht0.2).le, mul_pos ht0.1 hl]
   -- a mixture with a small mass of `Q₁`
-  have hlim : Tendsto (fun s : ℝ ↦ klDiv (P : Measure ℝ) Q₀ + ENNReal.ofReal (-Real.log (1 - s)))
-      (𝓝[>] 0) (𝓝 (klDiv (P : Measure ℝ) Q₀ + 0)) := by
-    refine tendsto_const_nhds.add ?_
-    have h : ContinuousAt (fun s : ℝ ↦ ENNReal.ofReal (-Real.log (1 - s))) 0 :=
-      ENNReal.continuous_ofReal.continuousAt.comp
-        (ContinuousAt.neg (ContinuousAt.log (by fun_prop) (by simp)))
-    simpa [ContinuousAt] using h.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
-  rw [add_zero] at hlim
-  obtain ⟨s, hsb, hs⟩ := ((hlim.eventually_lt_const hQ₀b).and
-    (Ioo_mem_nhdsGT (zero_lt_one (α := ℝ)))).exists
+  obtain ⟨η, hη, hηb⟩ := ENNReal.lt_iff_exists_add_pos_lt.1 hQ₀b
+  obtain ⟨s, hs'⟩ : ∃ s : ℝ, s = 1 - Real.exp (-η) := ⟨_, rfl⟩
+  have hs : s ∈ Set.Ioo (0 : ℝ) 1 := by
+    have h1 : Real.exp (-η) < 1 := Real.exp_lt_one_iff.2 (neg_lt_zero.2 (NNReal.coe_pos.2 hη))
+    exact ⟨by linarith, by linarith [Real.exp_pos (-η)]⟩
+  have hcost : ENNReal.ofReal (-Real.log (1 - s)) = η := by
+    rw [hs', sub_sub_cancel, Real.log_exp, neg_neg, ENNReal.ofReal_coe_nnreal]
   obtain ⟨R, hR, hint, hdiv⟩ := exists_mix_laws hQ₀ hQ₁ hs
   have hs1 : 0 < 1 - s := sub_pos.2 hs.2
-  refine ⟨R, hR, ?_, ?_, (hdiv P).trans_lt hsb⟩
+  refine ⟨R, hR, ?_, ?_, (hdiv P).trans_lt (hcost ▸ hηb)⟩
   · rw [hint id id_mem_unitTvClass]
     nlinarith [mul_le_mul_of_nonneg_left hQ₀μ hs1.le, mul_lt_mul_of_pos_left hQ₁μ hs.1]
   · refine (unitIpm_mix_le h𝓕 hQ₀ hQ₁ hP' hs hint).trans_lt ?_
     nlinarith [mul_le_mul_of_nonneg_left hQ₀d hs1.le, mul_lt_mul_of_pos_left hQ₁d hs.1]
 
-end Incognita.Exploration.P016
+end Incognita.P016

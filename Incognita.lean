@@ -658,7 +658,9 @@ public import Incognita.P014.Units
 public import Incognita.P014.Witnesses
 public import Incognita.P016.ExchangeRate
 public import Incognita.P016.ExchangeRateSource
+public import Incognita.P016.InnerAlternative
 public import Incognita.P016.SameLaws
+public import Incognita.P016.SamplePathLowerBound
 public import Incognita.P016.SourceData
 public import Incognita.P016.SourceGameStack
 public import Incognita.P016.StackChangeOfMeasure
