@@ -308,6 +308,38 @@ lemma tendsto_not_critical (hK : 2 ≤ Fintype.card α) {𝓕 : Set (ℝ → ℝ
     linarith
 
 omit [Fintype α] [MeasurableSingletonClass α] in
+/-- If the ratios `N'_j(T)/log T` of a source stack `j` are tight, some level `B > 0` is exceeded
+with probability at most `η`, at every horizon `T ≥ 2`. The stacks are indexed by any type. -/
+lemma exists_level_of_hasTightRatio_stack {ι : Type*} [MeasurableSpace ι] {ν : Kernel α ℝ}
+    {ν' : Kernel ι ℝ} [IsMarkovKernel ν] [IsMarkovKernel ν'] {ρ : ℕ → SourceSpace ι → ι → ℕ}
+    (hρ : ∀ T, Measurable (ρ T)) (π : ℕ → PriorDataAlgorithm (Source ι) α) {j : ι}
+    (htight : HasTightRatio ν' ρ j) {η : ℝ} (hη : 0 < η) :
+    ∃ B : ℝ, 0 < B ∧ ∀ T : ℕ, 2 ≤ T → sourceGame ν' ρ ν π T
+      {x | B < sourceCount j x.1 / Real.log T} ≤ ENNReal.ofReal η := by
+  obtain ⟨K, hK, hKle⟩ := isTightMeasureSet_iff_exists_isCompact_measure_compl_le.1 htight
+    (ENNReal.ofReal η) (ENNReal.ofReal_pos.2 hη)
+  obtain ⟨B₀, hB₀⟩ := hK.bddAbove
+  refine ⟨max B₀ 1, by positivity, fun T hT ↦ ?_⟩
+  have hs : MeasurableSet {d : Source ι | max B₀ 1 < sourceCount j d / Real.log T} :=
+    measurableSet_lt measurable_const ((measurable_from_top.comp
+      ((measurable_pi_apply j).comp measurable_fst)).div_const _)
+  have hg : Measurable fun ω ↦ (ρ T ω j : ℝ) / Real.log T :=
+    (measurable_from_top.comp ((measurable_pi_apply j).comp (hρ T))).div_const _
+  have hfst : (sourceGame ν' ρ ν π T).fst = sourceLaw ν' (ρ T) := by
+    rw [sourceGame, priorGame, Measure.fst_compProd]
+  calc sourceGame ν' ρ ν π T {x | max B₀ 1 < sourceCount j x.1 / Real.log T}
+      = sourceLaw ν' (ρ T) {d | max B₀ 1 < sourceCount j d / Real.log T} := by
+        rw [← hfst, Measure.fst_apply hs]
+        rfl
+    _ = sourceMeasure ν' {ω | max B₀ 1 < (ρ T ω j : ℝ) / Real.log T} := by
+        rw [sourceLaw, Measure.map_apply (measurable_sourceData (hρ T)) hs]
+        rfl
+    _ ≤ (sourceMeasure ν').map (fun ω ↦ (ρ T ω j : ℝ) / Real.log T) Kᶜ := by
+        refine le_trans (measure_mono ?_) (Measure.le_map_apply hg.aemeasurable _)
+        exact fun ω hω h ↦ (lt_of_lt_of_le hω (hB₀ h)).not_ge (le_max_left _ _)
+    _ ≤ _ := hKle _ ⟨T, hT, rfl⟩
+
+omit [Fintype α] [MeasurableSingletonClass α] in
 /-- [INC-P016, proof of Theorem `thm:main`, Step 5] If the ratios `N'_a(T)/log T` are tight, some
 level `B > 0` is exceeded with probability at most `η`, at every horizon `T ≥ 2`. -/
 lemma exists_level_of_hasTightRatio {ν ν' : Kernel α ℝ} [IsMarkovKernel ν] [IsMarkovKernel ν']
@@ -315,29 +347,8 @@ lemma exists_level_of_hasTightRatio {ν ν' : Kernel α ℝ} [IsMarkovKernel ν]
     (π : ℕ → PriorDataAlgorithm (Source α) α) {a : α} (htight : HasTightRatio ν' ρ a) {η : ℝ}
     (hη : 0 < η) :
     ∃ B : ℝ, 0 < B ∧ ∀ T : ℕ, 2 ≤ T → sourceGame ν' ρ ν π T
-      {x | B < sourceCount a x.1 / Real.log T} ≤ ENNReal.ofReal η := by
-  obtain ⟨K, hK, hKle⟩ := isTightMeasureSet_iff_exists_isCompact_measure_compl_le.1 htight
-    (ENNReal.ofReal η) (ENNReal.ofReal_pos.2 hη)
-  obtain ⟨B₀, hB₀⟩ := hK.bddAbove
-  refine ⟨max B₀ 1, by positivity, fun T hT ↦ ?_⟩
-  have hs : MeasurableSet {d : Source α | max B₀ 1 < sourceCount a d / Real.log T} :=
-    measurableSet_lt measurable_const ((measurable_from_top.comp
-      ((measurable_pi_apply a).comp measurable_fst)).div_const _)
-  have hg : Measurable fun ω ↦ (ρ T ω a : ℝ) / Real.log T :=
-    (measurable_from_top.comp ((measurable_pi_apply a).comp (hρ T))).div_const _
-  have hfst : (sourceGame ν' ρ ν π T).fst = sourceLaw ν' (ρ T) := by
-    rw [sourceGame, priorGame, Measure.fst_compProd]
-  calc sourceGame ν' ρ ν π T {x | max B₀ 1 < sourceCount a x.1 / Real.log T}
-      = sourceLaw ν' (ρ T) {d | max B₀ 1 < sourceCount a d / Real.log T} := by
-        rw [← hfst, Measure.fst_apply hs]
-        rfl
-    _ = sourceMeasure ν' {ω | max B₀ 1 < (ρ T ω a : ℝ) / Real.log T} := by
-        rw [sourceLaw, Measure.map_apply (measurable_sourceData (hρ T)) hs]
-        rfl
-    _ ≤ (sourceMeasure ν').map (fun ω ↦ (ρ T ω a : ℝ) / Real.log T) Kᶜ := by
-        refine le_trans (measure_mono ?_) (Measure.le_map_apply hg.aemeasurable _)
-        exact fun ω hω h ↦ (lt_of_lt_of_le hω (hB₀ h)).not_ge (le_max_left _ _)
-    _ ≤ _ := hKle _ ⟨T, hT, rfl⟩
+      {x | B < sourceCount a x.1 / Real.log T} ≤ ENNReal.ofReal η :=
+  exists_level_of_hasTightRatio_stack hρ π htight hη
 
 end Events
 

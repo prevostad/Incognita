@@ -664,11 +664,15 @@ public import Incognita.P015.PathCost
 public import Incognita.P015.PathMeasure
 public import Incognita.P015.Threshold
 public import Incognita.P015.Witnesses
+public import Incognita.P016.ConstantConvex
 public import Incognita.P016.ExchangeRate
 public import Incognita.P016.ExchangeRateSource
 public import Incognita.P016.InnerAlternative
+public import Incognita.P016.LearnerRate
 public import Incognita.P016.SameLaws
 public import Incognita.P016.SamplePathLowerBound
+public import Incognita.P016.SeveralSources
+public import Incognita.P016.SeveralSourcesAlternative
 public import Incognita.P016.SourceData
 public import Incognita.P016.SourceGameStack
 public import Incognita.P016.StackChangeOfMeasure
