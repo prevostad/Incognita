@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.cappedTransfer"
+module = "Incognita.TransferBandits.CappedTransfer"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "def:tight"
+meaning = "The learner Capped-Transfer: draw the rounding seed w once, then play seededCapped w."
+conventions = "One TransferAlgorithm with the law of the game of the mixture over the seed (exists_transferAlgorithm_mixture); only its law of the game matters, and lintegral_gameMeasure_cappedTransfer gives it. It does not use the horizon."
+source = "[INC-P016, def:tight]"
+
+[checks]
+witness = ["Incognita.TransferBandits.lintegral_gameMeasure_cappedTransfer"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P016.capped_upper_bound_satisfiable", "Incognita.P016.exact_asymptotics_satisfiable", "Incognita.P016.deterministic_sizes_best_satisfiable", "Incognita.P016.price_capped_satisfiable"]

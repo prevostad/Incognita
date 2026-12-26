@@ -6,6 +6,8 @@ Authors: Incognita contributors
 module
 
 public import Incognita.P013.Witnesses
+public import Incognita.TransferBandits.CappedTransferChecks
+public import Incognita.TransferBandits.Checks
 public import Incognita.TransferBandits.CriticalArm
 public import Incognita.TransferBandits.SeveralSources
 public import Incognita.TransferBandits.SourceStrategy
@@ -21,7 +23,9 @@ and for every source strategy, with one stack per arm or with any set of stacks
 (`klucbLearner_isConsistentUnder_any`).
 
 `isCriticalArm_nuHalf` is a witness of `IsCriticalArm`: with `L ≡ 1/2`, the mean gap and the source
-laws `nuHalf`, the ceiling of the arm `false` is `1/2 = μ⋆`.
+laws `nuHalf`, the ceiling of the arm `false` is `1/2 = μ⋆`. `isCriticalArm_nuQuarter` is another
+one, whose source law `Ber(1/4)` has a positive variance: `L ≡ 1/4` and the source laws `nuQuarter`.
+The schedule of Capped-Transfer is that of `exists_cappedSchedule_log`.
 -/
 
 @[expose] public section
@@ -416,5 +420,182 @@ lemma stopping_property_needed_satisfiable :
     fun _ ↦ by norm_num, unitDriftClass_subset_unitClosedDriftClass
       (mem_unitDriftClass_self (fun _ ↦ by norm_num) nuHalf_mem), false_suboptimal, by
     rw [bestMean_nuHalf, nuHalf_false, P013.mean_lawZero]; norm_num⟩
+
+/-! ### Capped-Transfer and the price of a rate -/
+
+/-- Hypotheses of `capped_upper_bound` (thm:tight), those of its second item included: the critical
+arm of `isCriticalArm_nuHalf`, the schedule of the rate `log (t ∨ 3)` and no source samples. -/
+lemma capped_upper_bound_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (_ : CappedSchedule) (ν ν' : Kernel Bool ℝ) (a : Bool)
+      (ρ : ℕ → SourceSpace Bool → Bool → ℕ), 2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧
+      (∀ k, 0 < L k) ∧ (ν, ν') ∈ unitClosedDriftClass 𝓕 L ∧ (ν a)[id] < bestMean ν ∧
+      (∀ T, Measurable (ρ T)) ∧ unitCeiling 𝓕 (L a) (ν' a) ≤ bestMean ν :=
+  ⟨unitMeanClass, fun _ ↦ 1 / 2, exists_cappedSchedule_log.choose, nuHalf, nuHalf, false,
+    fun _ ↦ constSize 0, P002.card_bool, P013.unitMeanClass_mem, fun _ ↦ by norm_num,
+    unitDriftClass_subset_unitClosedDriftClass
+      (mem_unitDriftClass_self (fun _ ↦ by norm_num) nuHalf_mem), false_suboptimal,
+    fun _ ↦ measurable_const, isCriticalArm_nuHalf.1.le⟩
+
+/-- Hypotheses of `exact_asymptotics` (cor:exact), with a learner `π` as in its last claim: the arm
+of `not_isCriticalArm_nuHalf`, no source samples (so the ratios are also tight) and KL-UCB. -/
+lemma exact_asymptotics_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (_ : CappedSchedule)
+      (I : Set (Kernel Bool ℝ × Kernel Bool ℝ)) (ν ν' : Kernel Bool ℝ)
+      (ρ : ℕ → SourceSpace Bool → Bool → ℕ) (a : Bool)
+      (π : ℕ → PriorDataAlgorithm (Source Bool) Bool), 2 ≤ Fintype.card Bool ∧
+      𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧
+      (I = unitClosedDriftClass 𝓕 L ∨ I = unitDriftClass 𝓕 L) ∧ (ν, ν') ∈ I ∧
+      IsSourceStrategy ρ ∧ (ν a)[id] < bestMean ν ∧ ¬ IsCriticalArm 𝓕 L ν ν' a ∧
+      HasTightRatio ν' ρ a ∧ IsConsistentUnder I ρ π :=
+  ⟨unitMeanClass, fun _ ↦ 1, exists_cappedSchedule_log.choose,
+    unitClosedDriftClass unitMeanClass fun _ ↦ 1, nuHalf, nuHalf, fun _ ↦ constSize 0, false,
+    klucbLearner Bool, P002.card_bool, P013.unitMeanClass_mem, fun _ ↦ one_pos, Or.inl rfl,
+    unitDriftClass_subset_unitClosedDriftClass
+      (mem_unitDriftClass_self (fun _ ↦ one_pos) nuHalf_mem), fun _ ↦ isSizeRule_constSize 0,
+    false_suboptimal, not_isCriticalArm_nuHalf, hasTightRatio_constSize_zero nuHalf false,
+    klucbLearner_isConsistentUnder_any
+      (I := unitClosedDriftClass unitMeanClass fun _ ↦ 1) (fun _ hp ↦ ⟨hp.1, hp.2.1⟩) _⟩
+
+/-- Hypotheses of `deterministic_sizes_best` (cor:budget), with a learner `π` as in its second
+claim: the instance of `exact_asymptotics_satisfiable`, no source samples and `C = 1`. -/
+lemma deterministic_sizes_best_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (_ : CappedSchedule)
+      (I : Set (Kernel Bool ℝ × Kernel Bool ℝ)) (ν ν' : Kernel Bool ℝ) (C : ℝ)
+      (ρ : ℕ → SourceSpace Bool → Bool → ℕ) (π : ℕ → PriorDataAlgorithm (Source Bool) Bool),
+      2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧
+      (I = unitClosedDriftClass 𝓕 L ∨ I = unitDriftClass 𝓕 L) ∧ (ν, ν') ∈ I ∧ 0 < C ∧
+      IsSourceStrategy ρ ∧ (∀ T : ℕ, 2 ≤ T → ∑ k, ∫⁻ ω, (ρ T ω k : ℝ≥0∞) ∂(sourceMeasure ν') ≤
+        ENNReal.ofReal (C * Real.log T)) ∧ IsConsistentUnder I ρ π :=
+  ⟨unitMeanClass, fun _ ↦ 1, exists_cappedSchedule_log.choose,
+    unitClosedDriftClass unitMeanClass fun _ ↦ 1, nuHalf, nuHalf, 1, fun _ ↦ constSize 0,
+    klucbLearner Bool, P002.card_bool, P013.unitMeanClass_mem, fun _ ↦ one_pos, Or.inl rfl,
+    unitDriftClass_subset_unitClosedDriftClass
+      (mem_unitDriftClass_self (fun _ ↦ one_pos) nuHalf_mem), one_pos,
+    fun _ ↦ isSizeRule_constSize 0, fun T _ ↦ by simp [constSize],
+    klucbLearner_isConsistentUnder_any
+      (I := unitClosedDriftClass unitMeanClass fun _ ↦ 1) (fun _ hp ↦ ⟨hp.1, hp.2.1⟩) _⟩
+
+/-- The law `Ber(1/4)`. -/
+noncomputable abbrev lawQuarter : ProbabilityMeasure ℝ :=
+  ⟨Ber((1 : ℝ), 0, (⟨1 / 4, by norm_num, by norm_num⟩ : unitInterval)), inferInstance⟩
+
+/-- The source laws `Ber(1/4)` on the arm `false`, `Ber(1/2)` on the arm `true`. -/
+noncomputable def nuQuarter : Kernel Bool ℝ where
+  toFun b := if b then P013.lawHalf else lawQuarter
+  measurable' := measurable_of_countable _
+
+lemma mean_lawQuarter : (lawQuarter : Measure ℝ)[id] = 1 / 4 :=
+  TauCeti.Probability.integral_id_bernoulliMeasure _
+
+lemma nuQuarter_false : nuQuarter false = lawQuarter := rfl
+lemma nuQuarter_true : nuQuarter true = P013.lawHalf := rfl
+
+lemma nuQuarter_mem : nuQuarter ∈ unitBandits Bool :=
+  ⟨⟨Bool.forall_bool.2 ⟨lawQuarter.property, P013.lawHalf.property⟩⟩, Bool.forall_bool.2
+    ⟨mem_unitIntervalLaws_iff.1 (bernoulliMeasure_mem_unitIntervalLaws _),
+      mem_unitIntervalLaws_iff.1 P013.lawHalf_mem⟩⟩
+
+lemma variance_lawQuarter_pos : 0 < Var[id; (lawQuarter : Measure ℝ)] := by
+  have h : Var[id; (lawQuarter : Measure ℝ)] = 1 / 4 * (1 - 1 / 4) :=
+    TauCeti.Probability.variance_id_bernoulliMeasure _
+  rw [h]
+  norm_num
+
+lemma nuHalf_nuQuarter_mem :
+    (nuHalf, nuQuarter) ∈ unitClosedDriftClass unitMeanClass fun _ ↦ 1 / 4 := by
+  refine ⟨nuHalf_mem, nuQuarter_mem, Bool.forall_bool.2 ⟨?_, ?_⟩⟩
+  · rw [unitIpm_unitMeanClass, nuHalf_false, nuQuarter_false, P013.mean_lawZero, mean_lawQuarter]
+    norm_num
+  · rw [nuHalf_true, nuQuarter_true, unitIpm_self]
+    norm_num
+
+/-- Witness of `IsCriticalArm` with a source law of positive variance: the mean gap, `L ≡ 1/4`,
+`ν = nuHalf`, `ν' = nuQuarter` and the arm `false`, whose ceiling is `1/4 + 1/4 = μ⋆`. -/
+lemma isCriticalArm_nuQuarter :
+    IsCriticalArm unitMeanClass (fun _ : Bool ↦ 1 / 4) nuHalf nuQuarter false := by
+  have hd : unitIpm unitMeanClass P013.lawHalf (lawQuarter : Measure ℝ) ≤ 1 / 4 := by
+    rw [unitIpm_unitMeanClass, P013.mean_lawHalf, mean_lawQuarter]
+    norm_num
+  refine ⟨?_, by rw [bestMean_nuHalf]; norm_num, ?_⟩
+  · rw [bestMean_nuHalf, nuQuarter_false]
+    refine le_antisymm (csSup_le ⟨_, P013.lawHalf, ⟨P013.lawHalf_mem, hd⟩, rfl⟩ ?_)
+      (le_csSup ⟨1, mem_upperBounds_unitCeiling _ _ _⟩
+        ⟨P013.lawHalf, ⟨P013.lawHalf_mem, hd⟩, P013.mean_lawHalf⟩)
+    rintro _ ⟨Q, ⟨-, hQ⟩, rfl⟩
+    rw [unitIpm_unitMeanClass, mean_lawQuarter] at hQ
+    have := (le_abs_self _).trans hQ
+    simp only
+    linarith
+  · refine lt_of_le_of_lt (biInf_le _ (i := P013.lawHalf) ⟨P013.lawHalf_mem, hd, ?_⟩)
+      (P013.klDiv_lawZero_lawHalf.trans_lt ENNReal.ofReal_lt_top)
+    rw [bestMean_nuHalf, P013.mean_lawHalf]
+
+/-- The learner `constArm true` never pulls the arm `false`. -/
+lemma integral_onlineCount_constArm_true (ν' ν : Kernel Bool ℝ)
+    (ρ : ℕ → SourceSpace Bool → Bool → ℕ) (T : ℕ) :
+    ∫ x, (onlineCount false x.2 : ℝ)
+      ∂(sourceGame ν' ρ ν (fun _ ↦ (TransferAlgorithm.constArm true).toPriorData) T) = 0 := by
+  rw [sourceGame_toPriorData, gameMeasure]
+  refine integral_eq_zero_of_ae (Measure.ae_compProd_of_ae_ae
+    (measurableSet_eq_fun (measurable_from_nat.comp
+      ((measurable_onlineCount _).comp measurable_snd)) measurable_const)
+    (ae_of_all _ fun s ↦ ?_))
+  filter_upwards [ae_onlineKernel_constArm true ν T s] with h hh
+  simp [onlineCount, hh]
+
+/-- Hypotheses of `price_every_learner` (prop:price (i)): the critical arm of
+`isCriticalArm_nuQuarter`, `T` source samples of each arm and the learner that never pulls it. -/
+lemma price_every_learner_satisfiable :
+    ∃ (L : Bool → ℝ) (I : Set (Kernel Bool ℝ × Kernel Bool ℝ)) (ν ν' : Kernel Bool ℝ) (a : Bool)
+      (π : ℕ → PriorDataAlgorithm (Source Bool) Bool) (n : ℕ → Bool → ℕ) (c ε : ℝ),
+      2 ≤ Fintype.card Bool ∧ (∀ k, 0 < L k) ∧
+      (I = unitClosedDriftClass unitMeanClass L ∨ I = unitDriftClass unitMeanClass L) ∧
+      (ν, ν') ∈ I ∧ (ν a)[id] < bestMean ν ∧ IsCriticalArm unitMeanClass L ν ν' a ∧
+      0 < Var[id; ν' a] ∧ Tendsto (fun T : ℕ ↦ (n T a : ℝ) / Real.log T) atTop atTop ∧
+      Tendsto (fun T : ℕ ↦ (∫ x, (onlineCount a x.2 : ℝ)
+        ∂(sourceGame ν' (fun T ↦ constSize (n T)) ν π T)) / Real.log T) atTop (𝓝 0) ∧
+      0 < c ∧ 0 < ε := by
+  refine ⟨fun _ ↦ 1 / 4, _, nuHalf, nuQuarter, false,
+    fun _ ↦ (TransferAlgorithm.constArm true).toPriorData, fun T _ ↦ T, 1, 1,
+    P002.card_bool, fun _ ↦ by norm_num, Or.inl rfl, nuHalf_nuQuarter_mem, false_suboptimal,
+    isCriticalArm_nuQuarter, variance_lawQuarter_pos, ?_, ?_, one_pos, one_pos⟩
+  · have h : Tendsto (fun x : ℝ ↦ Real.log x / x) atTop (𝓝[>] 0) :=
+      tendsto_nhdsWithin_iff.2 ⟨Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero, by
+        filter_upwards [eventually_gt_atTop 1] with x hx
+        exact div_pos (Real.log_pos hx) (by linarith)⟩
+    refine (h.inv_tendsto_nhdsGT_zero.comp tendsto_natCast_atTop_atTop).congr fun T ↦ ?_
+    simp [inv_div]
+  · simp only [integral_onlineCount_constArm_true, zero_div]
+    exact tendsto_const_nhds
+
+/-- Hypotheses of `price_capped` (prop:price (ii)), for every candidate `u₀`: the mean gap,
+`L ≡ 1/2`, `ν = ν' = nuHalf`, no source samples and `T = u` large enough for the condition on the
+gaps, since `τ_t`, `σ_t` and `1/M_t` tend to `0`. -/
+lemma price_capped_satisfiable :
+    ∃ S : CappedSchedule, ∀ u₀ : ℕ, ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (T u : ℕ)
+      (N : SourceSpace Bool → Bool → ℕ) (ν ν' : Kernel Bool ℝ) (k : Bool), Fintype.card Bool = 2 ∧
+      𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧ u₀ ≤ u ∧ u ≤ T ∧ Measurable N ∧
+      (ν, ν') ∈ unitClosedDriftClass 𝓕 L ∧ (∀ k, (ν k)[id] < bestMean ν → ∀ t, u ≤ t →
+        max (3 * S.margin t) (8 * S.width t + 8 / S.grid t) ≤ bestMean ν - (ν k)[id]) ∧
+      (ν k)[id] < bestMean ν := by
+  obtain ⟨S, -⟩ := exists_cappedSchedule_log
+  have h1 : Tendsto (fun t ↦ 3 * S.margin t) atTop (𝓝 0) := by
+    simpa using S.tendsto_margin.const_mul 3
+  have h2 : Tendsto (fun t ↦ 8 * S.width t + 8 / (S.grid t : ℝ)) atTop (𝓝 0) := by
+    simpa using (S.tendsto_width.const_mul 8).add ((tendsto_natCast_atTop_atTop.comp
+      S.isFastGridSchedule.tendsto_atTop).const_div_atTop 8)
+  obtain ⟨u₁, hu₁⟩ := eventually_atTop.1 ((h1.eventually_le_const (u := 1 / 2) (by norm_num)).and
+    (h2.eventually_le_const (u := 1 / 2) (by norm_num)))
+  refine ⟨S, fun u₀ ↦ ⟨unitMeanClass, fun _ ↦ 1 / 2, max u₀ u₁, max u₀ u₁, constSize 0, nuHalf,
+    nuHalf, false, Fintype.card_bool, P013.unitMeanClass_mem, fun _ ↦ by norm_num, le_max_left _ _,
+    le_rfl, measurable_const, unitDriftClass_subset_unitClosedDriftClass
+      (mem_unitDriftClass_self (fun _ ↦ by norm_num) nuHalf_mem), fun k hk t ht ↦ ?_,
+    false_suboptimal⟩⟩
+  have hu := hu₁ t ((le_max_right _ _).trans ht)
+  cases k
+  · rw [bestMean_nuHalf, nuHalf_false, P013.mean_lawZero, sub_zero]
+    exact max_le hu.1 hu.2
+  · rw [bestMean_nuHalf, nuHalf_true, P013.mean_lawHalf] at hk
+    exact absurd hk (lt_irrefl _)
 
 end Incognita.P016

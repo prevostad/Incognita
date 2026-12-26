@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.cappedKernel"
+module = "Incognita.TransferBandits.CappedTransfer"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "alg:tight"
+meaning = "The kernel of round n of Capped-Transfer from (rounding seed, source data, online history) to the arms."
+conventions = "Index gridIndex of [INC-P013] with the bounds L_k + sigma_n and the rate cappedRate; dropping rule IsDropped. The hypothesis that d is one of the four distances gives its measurability."
+source = "[INC-P016, alg:tight]"
+
+[checks]
+witness = ["Incognita.TransferBandits.measurable_seededCapped"]
+known_cases = ["Incognita.TransferBandits.seededCapped_policy"]
+exclusion = []
+non_vacuity = ["Incognita.P016.capped_upper_bound_satisfiable", "Incognita.P016.exact_asymptotics_satisfiable", "Incognita.P016.deterministic_sizes_best_satisfiable", "Incognita.P016.price_capped_satisfiable"]

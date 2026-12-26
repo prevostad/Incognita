@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.cappedGrid"
+module = "Incognita.TransferBandits.CappedTransferChecks"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "eq:tau"
+meaning = "The grid sizes of the explicit schedule: M_t = ceil(sqrt(log(u_t v 3))), u_t the largest power of 2 that is at most t."
+conventions = "Value ceil(sqrt(log 3)) at t = 0, which plays no role."
+source = "[INC-P016, eq:tau]"
+
+[checks]
+witness = ["Incognita.TransferBandits.exists_cappedSchedule"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P016.capped_upper_bound_satisfiable", "Incognita.P016.exact_asymptotics_satisfiable", "Incognita.P016.deterministic_sizes_best_satisfiable", "Incognita.P016.price_capped_satisfiable"]

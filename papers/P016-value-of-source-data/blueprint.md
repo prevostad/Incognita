@@ -35,6 +35,13 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | lem:ceiling | frozen | `Incognita.Statements.P016.ceiling_formula` | eq:ceiling and the Lipschitz bound; proof: `Incognita.P016.ceiling_formula` |
 | cor:nobest | frozen | `Incognita.Statements.P016.no_best_learner` | decision 11; proof: `Incognita.P016.no_best_learner` |
 | prop:peek | frozen | `Incognita.Statements.P016.stopping_property_needed` | decision 12; proof: `Incognita.P016.stopping_property_needed` |
+| def:rounded | definition | `Incognita.TransferBandits.cappedRate` (`δ⁺_t`); reused from P013: `IsBonus`, `IsFastGridSchedule`, `gridIndex` (`U_k(t, ℓ)`), `RoundingSeed`, `seedMeasure` | decision 13; `Incognita/TransferBandits/CappedTransfer.lean` |
+| def:tight | definition | `Incognita.TransferBandits.CappedSchedule`, `cappedTransfer`, with `lowerConfidence`, `leader`, `sourceCeiling`, `IsDropped`, `keptPolicyMeasure`, `cappedKernel`, `seededCapped` (alg:tight) | decisions 13, 14, 15; schedules exist for every rate `g`: `exists_cappedSchedule` (the schedule of eq:tau, `Incognita/TransferBandits/CappedTransferChecks.lean`) |
+| thm:tight | frozen | `Incognita.Statements.P016.capped_upper_bound` | (i) and (ii); decisions 7, 16; proof: `Incognita.P016.capped_upper_bound` |
+| cor:exact | frozen | `Incognita.Statements.P016.exact_asymptotics` | the three claims; decision 7; proof: `Incognita.P016.exact_asymptotics` |
+| cor:budget | frozen | `Incognita.Statements.P016.deterministic_sizes_best` | both claims; decision 17; proof: `Incognita.P016.deterministic_sizes_best` |
+| prop:price | frozen | `Incognita.Statements.P016.price_every_learner` | (i); decision 18; proof: `Incognita.P016.price_every_learner` |
+| prop:price | frozen | `Incognita.Statements.P016.price_capped` | (ii); decision 18; proof: `Incognita.P016.price_capped` |
 
 ## Modelling decisions
 
@@ -114,6 +121,42 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
     every `T ≥ 1`", the form of case (A). The horizons of def:model are `T ≥ 1`; this claim is not a
     limit, so `T = 0` is excluded explicitly: a strategy that breaks the stopping property only at
     `T = 0` would otherwise pass.
+13. **Schedule and index.** A schedule is one structure, `CappedSchedule`, with the five sequences and
+    every condition of def:rounded and def:tight; the frozen statements take any `S : CappedSchedule`.
+    Sequences are indexed by `ℕ`, and the conditions on `M_t`, `σ_t`, `τ_t` are for `t ≥ 1`. The index
+    is P013's `gridIndex`, for the bounds `L_k + σ_t` and the rate `cappedRate`. This rate is not P013's
+    `bonusRate`, whose `δ_t` has `log log` with the factor `1` (`cappedRate_eq_bonusRate_add`).
+14. **The dropping rule.** It is read on the source data and the history of `t` rounds. `μ̂_k(t)` is the
+    mean of the raw rewards (LML's `empMean'`). "The smallest arm" is the first one for the
+    enumeration `Fintype.equivFin α`, which also orders the first `K` rounds. The ceiling is
+    `unitCeiling` at the empirical law of the source values projected on `[0, 1]`: the projection
+    changes nothing for values in `[0, 1]` (`sourceCeiling_eq`), hence nothing almost surely for the
+    instances of the paper, and it makes the rule measurable on the whole space.
+    The bound and the leader are functions of a finite history, which a policy can read. LMLExplore's
+    `lcbIndex` and `lcbArm` are the same objects on infinite random sequences, at the level
+    `4 log (t ∨ 3)`: for an arm already pulled, the bounds are equal (`lowerConfidence_eq_lcbIndex`);
+    once every arm has been pulled, the leader and `lcbArm` have the same bound and differ only in the
+    rule for ties (`lowerConfidence_leader_eq_lcbIndex_lcbArm`).
+15. **The learner.** As P013's rounded learners: a transfer learner of P003 for each rounding seed
+    (`seededCapped`), then the learner that has the law of the game of the mixture over the seed
+    (`cappedTransfer`, `lintegral_gameMeasure_cappedTransfer`). The law of the game is all that the
+    statements on it use. Ties are uniform draws in the policy, instead of the paper's `V_t`. The
+    learner does not use the horizon; `toPriorData` makes it a learner of this paper.
+    At a history where no arm is dropped, `seededCapped` draws its arm as P013's `seededTransfer` with
+    the bounds `L_k + σ_t` and the rate `cappedRate` (`seededCapped_policy_eq_seededTransfer`).
+16. **Upper limits of differences.** As decision 7: "`limsup_T (E[N_a(T)]/log T - E[y_T]) ≤ 0`" is "for
+    every `ε > 0`, for all large `T`, `E[N_a(T)]/log T ≤ E[y_T] + ε`", in `ℝ≥0∞`. In (i) and in the
+    last claim of (ii), "for all large `T`" may depend on the strategy, as in the paper; in the
+    middle claim of (ii) the constant `C` comes before the strategy and `T`. "Every source
+    strategy" is every sequence of measurable size maps.
+17. **Budget.** The regret is `∑_k (μ⋆ - μ_k) E[N_k(T)]`, in `ℝ≥0∞`, as in P013's `exact_regret`. The
+    paper writes a minimum: that it is attained is a claim of the frozen statement, and the two other
+    claims are for every minimiser `c⋆`.
+18. **prop:price.** Two statements, since the learner, the distances and the constants differ. In (i),
+    the instance of the conclusion has `a` as its only optimal arm, so its gaps are
+    `m(ν̃_a) - m(ν̃_k)`, `k ≠ a`; the smallest one is given by `IsLeast`. In (ii), `u₀` and `C` are chosen
+    after `K` and the schedule only: the set of arms (of cardinality `K`), the distance and `L` come
+    after them. The horizon is fixed there, so a strategy is one measurable size map.
 
 ## Back-translations
 
@@ -290,19 +333,90 @@ such point; and `D_a(0) = 1/𝒦_inf(ν_a, μ⋆)`.
 
 Difference with the paper's node: decision 12 for the form.
 
+### `Incognita.Statements.P016.capped_upper_bound` (thm:tight)
+
+Common setting of this statement and of the next ones, from the Lean alone. A schedule consists of
+`ψ : ℕ → ℝ`, nonnegative, nondecreasing, with limit `∞`; integers `M_t ≥ 1`, nondecreasing, with
+`M_t → ∞` and `M_t ψ(M_t)/log t → 0`; a nondecreasing `g ≥ 1`, with `g(t) ≤ log(t ∨ 3)` and `g(t) → ∞`;
+`σ_t ∈ (0, 1]`, nonincreasing, with `σ_t → 0` and `log(1/σ_t) - ψ(M_t)/8` bounded above; `τ_t > 0`, with
+`τ_t → 0` and `√g(t) τ_t → ∞`; `M_t` and `σ_t` are constant on `2^j ≤ t < 2^{j+1}`. The learner draws once
+uniform variables for the roundings. It first pulls each arm once. After `t ≥ K` rounds, the leader is
+the first arm that maximises the mean of its rewards minus `√(2 log(t ∨ 3)/N_k(t))`. An arm other
+than the leader is dropped if it has at least `g(t) log(t ∨ 3)` source values and if the ceiling
+`β(·, L_k)` of their empirical law, minus `τ_t`, is at most the leader's bound. The learner pulls an
+arm uniformly among the maximisers, over the arms not dropped, of P013's index on the grid of step
+`1/M_t`, with the bounds `L_k + σ_t` and the rate
+`log(t ∨ 3) + 2 log log(t ∨ 3) + (M_t + 1) ψ(M_t)`.
+
+The statement: at least two arms, one of the four distances, bounds `L_k > 0`, a schedule,
+`(ν, ν') ∈ Θ` (closed), an arm `a` with `m(ν_a) < μ⋆`. For every sequence of measurable sizes `N'(T)`,
+every `ε > 0` and all large `T`, `E[N_a(T)]/log T ≤ E[D_a(N'_a(T)/log T)] + ε`. If the ceiling
+`β(ν'_a, L_a)` is at most `μ⋆`: there is a `C` such that, for every such sequence and every `T ≥ 3`, the
+expectation of `N_a(T)` on the event `g(T) log T ≤ N'_a(T)` is at most `C`; and the first inequality
+holds with the expectation of `D_a` restricted to the event `N'_a(T) < g(T) log T`.
+
+Difference with the paper's node: decisions 14, 15 and 16 for the form; the prior randomisation is a
+sequence of uniform variables, without loss (decision 4). "In particular if `a` is critical" is
+contained in the hypothesis, as a critical arm has `β(ν'_a, L_a) = μ⋆`.
+
+### `Incognita.Statements.P016.exact_asymptotics` (cor:exact)
+
+From the Lean alone: the setting of `sample_path_lower_bound`, with size rules `N'(T)` and `I` the
+closed or the strict class; `a` is not critical, or the laws of `N'_a(T)/log T`, `T ≥ 2`, are tight. For
+every schedule, the learner of the previous statement is consistent on `I` for these sizes, and
+`E|N_a(T)/log T - D_a(N'_a(T)/log T)| → 0`. For every sequence of learners consistent on `I` for these
+sizes, every `ε > 0` and all large `T`, `E[D_a(N'_a(T)/log T)] ≤ E[N_a(T)]/log T + ε`.
+
+Difference with the paper's node: decision 7 for the form of the last claim.
+
+### `Incognita.Statements.P016.deterministic_sizes_best` (cor:budget)
+
+From the Lean alone: `I` and `(ν, ν') ∈ I` as before, `C > 0`, size rules `N'(T)` with
+`∑_k E[N'_k(T)] ≤ C log T` for `T ≥ 2`. Let `V(c) = ∑_{k : m(ν_k) < μ⋆} (μ⋆ - m(ν_k)) D_k(c_k)` on the set
+`B` of the `c ≥ 0` with `∑_k c_k ≤ C`. `V` has a minimiser on `B`. For every minimiser `c`: every sequence
+of learners consistent on `I` for the sizes `N'(T)` has
+`V(c) ≤ liminf_T ∑_k (μ⋆ - m(ν_k)) E[N_k(T)]/log T`; and with the constant sizes `⌊c_k log T⌋`, the
+same quotient for the learner of `capped_upper_bound`, for any schedule, tends to `V(c)`.
+
+Difference with the paper's node: decision 17 for the form.
+
+### `Incognita.Statements.P016.price_every_learner` (prop:price(i))
+
+From the Lean alone: at least two arms, the mean gap, bounds `L_k > 0`, `I` the closed or the strict
+class, `(ν, ν') ∈ I`, a critical arm `a` with `m(ν_a) < μ⋆` and `Var(ν'_a) > 0`. A sequence of learners and
+constant sizes `n(T)` satisfy `n_a(T)/log T → ∞` and `E[N_a(T)]/log T → 0`. Let `c, ε > 0`. For all
+large `T` there is a pair of `I`, equal to `(ν, ν')` outside `a`, for which `a` has the largest mean,
+strictly, the smallest difference with another mean is `c √(Var(ν'_a) log T/n_a(T))`, and
+`E[T - N_a(T)] ≥ T^{1 - c²/2 - ε}`.
+
+Difference with the paper's node: none in content (decision 18).
+
+### `Incognita.Statements.P016.price_capped` (prop:price(ii))
+
+From the Lean alone: for `K ≥ 2` and a schedule, there are `u₀` and `C` such that, for every set of `K`
+arms, each of the four distances, all bounds `L_k > 0`, all `T ≥ u ≥ u₀`, all measurable sizes and every
+`(ν, ν') ∈ Θ`: if `μ⋆ - m(ν_k) ≥ max(3 τ_t, 8 σ_t + 8/M_t)` for every `t ≥ u` and every arm `k` with
+`m(ν_k) < μ⋆`, then each of these arms has
+`E[N_k(T)] ≤ u + C + 8 log T/(μ⋆ - m(ν_k))²` for the learner of `capped_upper_bound`.
+
+Difference with the paper's node: none in content (decision 18).
+
 ## Open problems
 
-No node is ambiguous or seems false. These nodes have no frozen statement yet: `thm:tight`,
-`cor:exact`, `cor:budget`, `prop:price`, `lem:cap-event`, `lem:opt`, `lem:cap-opt`, `lem:sub`. They
-need the learner `Capped-Transfer` or its schedule (`def:rounded`, `def:tight`), to be defined in the
-next pull request:
+No node is ambiguous or seems false. Four lemmas of the proof of thm:tight have no frozen statement
+yet: `lem:cap-event`, `lem:opt`, `lem:cap-opt`, `lem:sub`. Their definitions and statements are for
+the next pull request. The learner is in place; what is planned:
 
-- the schedule `(ψ, M, g, σ, τ)`, with P013's `IsBonus`, `IsFastGridSchedule` and `bonusRate`;
-- the learner for a fixed rounding seed, a transfer learner of P003 like `seededTransfer`. Its index
-  is P013's `gridIndex` with the bounds `L_k + σ_t`. It pulls a maximiser of the index among the arms
-  that are not dropped. The leader is the first maximiser of `μ̂_k - w_k` for the enumeration
-  `Fintype.equivFin α`. Then come the mixture over the seed (`exists_transferAlgorithm_mixture`) and
-  `TransferAlgorithm.toPriorData`;
-- the measurability of its kernels. `gridIndex` factors through counts, but the dropping rule reads
-  `unitCeiling` at the empirical law of the raw source values: its measurability in these values
-  follows from the closed forms of `ceiling_formula`, for values in `[0, 1]`.
+- **Setting.** As P013's `suboptimal_arm_count` and `fast_optimal_arm`. The claims on one path are for
+  every rounding seed `w`, every source point with values in `[0, 1]` (`unitSourceSpace`) and every
+  size map, for the learner `seededCapped h𝓕 L S w` run on the reward stacks
+  (`Bandits.ArrayModel.arrayMeasure ν`). The claims on probabilities are in the law of the game,
+  integrated over the seed.
+- **lem:cap-event.** `𝒯_t` and `𝒢_t` as two definitions on the stacks, with `r_t = √(8/g(t))` and `W₁` as
+  `unitIpm unitW1Class`.
+- **lem:opt.** `∃ j₀ ≥ 2, ∀ j ≥ j₀`, then the horizon and the strategy: the probability that, for some `t`
+  with `2^j ≤ t < 2^{j+1}` and `t ≥ K`, `U_i(t) < μ⋆ - σ_t` for an optimal arm `i`.
+- **lem:cap-opt.** `∃ t₀ ≥ max(K, 3)`, before the horizon and the strategy, and the three items on
+  `𝒢_t`; "not dropped" is `¬ IsDropped`.
+- **lem:sub.** `Φ^M_s` and `Σ_T` as definitions; (a) on every path; (b) with `θ_T` chosen after `γ` and
+  before the strategy and the event `𝓔`, a measurable set of the source space.

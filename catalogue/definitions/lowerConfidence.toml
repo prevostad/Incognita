@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.lowerConfidence"
+module = "Incognita.TransferBandits.CappedTransfer"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "def:tight"
+meaning = "The lower confidence bound of the arm k after t rounds: the mean of its rewards minus sqrt(2 log(t v 3)/N_k(t))."
+conventions = "The mean of the raw rewards (LML's empMean'); used after the first K rounds, where N_k(t) >= 1 (for N_k(t) = 0 Lean gives the junk value 0)."
+source = "[INC-P016, def:tight]"
+
+[checks]
+witness = ["Incognita.TransferBandits.measurable_lowerConfidence"]
+known_cases = ["Incognita.TransferBandits.lowerConfidence_eq_lcbIndex"]
+exclusion = []
+non_vacuity = ["Incognita.P016.capped_upper_bound_satisfiable", "Incognita.P016.exact_asymptotics_satisfiable", "Incognita.P016.deterministic_sizes_best_satisfiable", "Incognita.P016.price_capped_satisfiable"]

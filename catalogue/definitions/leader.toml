@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.leader"
+module = "Incognita.TransferBandits.CappedTransfer"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "alg:tight"
+meaning = "The leader after t rounds: the smallest arm that maximises lowerConfidence."
+conventions = "Smallest for the enumeration Fintype.equivFin of the arms, by BatchedBandits.firstArgmax."
+source = "[INC-P016, alg:tight]"
+
+[checks]
+witness = ["Incognita.TransferBandits.measurable_leader"]
+known_cases = ["Incognita.TransferBandits.lowerConfidence_leader_eq_lcbIndex_lcbArm"]
+exclusion = []
+non_vacuity = ["Incognita.P016.capped_upper_bound_satisfiable", "Incognita.P016.exact_asymptotics_satisfiable", "Incognita.P016.deterministic_sizes_best_satisfiable", "Incognita.P016.price_capped_satisfiable"]
