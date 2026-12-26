@@ -32,8 +32,8 @@ namespace Incognita.P014
 
 /-- On a grid of `𝒢°_X`, the ends `r_k`, completed by `r_0 = 0`, are a grid that satisfies the
 hypotheses of `groups_lower`, and `k(ℓ)` is the index of `groups_lower`(iii). -/
-lemma exists_longGrid {K : ℕ} {X : ℝ} {g : Grid K} (hg : g ∈ groupedGridClass K X) :
-    ∃ (r : Grid K) (m : ℕ → ℕ), (∀ k, r.t k = g.t (m k)) ∧
+lemma exists_longGrid_longEnd {K : ℕ} {X : ℝ} {g : Grid K} (hg : g ∈ groupedGridClass K X) :
+    ∃ (r : Grid K) (m : ℕ → ℕ), (∀ k, r.t k = g.t (m k)) ∧ (∀ k, 1 ≤ k → r.t k = g.longEnd k) ∧
       Tendsto (fun k ↦ ((g.t (m k + 1) : ℝ) - r.t k) / Real.log (r.t k)) atTop atTop ∧
       Tendsto (fun k ↦ ((r.t (k + 1) : ℝ) - g.t (m k + 1)) / Real.log (g.t (m k + 1))) atTop
         (𝓝 0) ∧
@@ -48,8 +48,8 @@ lemma exists_longGrid {K : ℕ} {X : ℝ} {g : Grid K} (hg : g ∈ groupedGridCl
     · rw [hm k hk, hm (k + 1) (by omega)]
       exact Nat.nth_strictMono hinf (by omega)
   refine ⟨⟨fun k ↦ g.t (m k), g.t_zero, g.strictMono.comp hmono,
-    g.le_t_one.trans (g.strictMono.monotone hm1)⟩, m, fun _ ↦ rfl, h1.congr' ?_, h2.congr' ?_,
-    fun ℓ hℓ ↦ ?_⟩
+    g.le_t_one.trans (g.strictMono.monotone hm1)⟩, m, fun _ ↦ rfl,
+    fun k hk ↦ congrArg g.t (hm k hk), h1.congr' ?_, h2.congr' ?_, fun ℓ hℓ ↦ ?_⟩
   · filter_upwards [eventually_ge_atTop 1] with k hk
     rw [hm k hk]
     rfl
@@ -69,6 +69,16 @@ lemma exists_longGrid {K : ℕ} {X : ℝ} {g : Grid K} (hg : g ∈ groupedGridCl
           omega
         exact ⟨h5, by rw [hm k h5] at h4; exact h4⟩
     rw [Grid.longEnd, h3, ← hm _ (by omega)]
+
+/-- `exists_longGrid_longEnd`, without the names `r_k` of the ends. -/
+lemma exists_longGrid {K : ℕ} {X : ℝ} {g : Grid K} (hg : g ∈ groupedGridClass K X) :
+    ∃ (r : Grid K) (m : ℕ → ℕ), (∀ k, r.t k = g.t (m k)) ∧
+      Tendsto (fun k ↦ ((g.t (m k + 1) : ℝ) - r.t k) / Real.log (r.t k)) atTop atTop ∧
+      Tendsto (fun k ↦ ((r.t (k + 1) : ℝ) - g.t (m k + 1)) / Real.log (g.t (m k + 1))) atTop
+        (𝓝 0) ∧
+      ∀ ℓ, 1 ≤ ℓ → g.longEnd (g.groupIndex ℓ + 2) = r.t (sInf {k | g.t ℓ ≤ r.t k} + 2) := by
+  obtain ⟨r, m, h1, -, h2⟩ := exists_longGrid_longEnd hg
+  exact ⟨r, m, h1, h2⟩
 
 section Lower
 
