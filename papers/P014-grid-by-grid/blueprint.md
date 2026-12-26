@@ -201,6 +201,9 @@ $\psi_\ell=\log t_{\ell+2}$, for which no end is hurried.
 | lem:prep-service | Incognita.P014.prepare_requests_met | `Incognita/P014/PrepareRun.lean`; the paper's proof, for any inputs of the rules with non-decreasing ends (`Prepare.pullCount_eq_max`, `Prepare.net_le_pullCount_played`, `Prepare.net_le_or_isRejected`, `Prepare.hurriedNet_le_pullCount`, `Prepare.reference_succ_spec`). No condition on the plan is used |
 | lem:prep-leader | Incognita.P014.prepare_leader_rare | `Incognita/P014/PrepareLeader.lean`; the paper's proof: `Prepare.eventually_mul_le_net` is (`eq:nets`), `Prepare.subopt_played_cases` is the pathwise part of Steps 1 to 3 and `Prepare.exists_measure_causes_le` their probabilities. In Step 4 (`Prepare.subopt_reference_cases`) the case of a hurried end serves for all the ends: the reference at $t_{\ell+1}$ is compared with $d_\ell$, which has $V_{\ell+1}$ pulls |
 | lem:prep-counts | Incognita.P014.prepare_min_count | `Incognita/P014/PrepareEstimates.lean`; the paper's proof, with $c_0=(1-m^\star)^2/2$; the pathwise part is `Prepare.horizon_le_mul_pullCount` |
+| lem:prep-bad | Incognita.P014.prepare_wrong_estimates_rare | `Incognita/P014/PrepareWrong.lean`; the paper's proof: the pathwise part is `Prepare.kinfHat_accurate`, whose last step (`empKinf_ne_top_and_abs_sub_le`, `TwoAheadTail.lean`) is shared with `lem:tail`. Each union bound keeps half of its exponent for the decay in $\log t_\ell$, the other half makes the series converge |
+| lem:prep-path | Incognita.P014.prepare_count_le | `Incognita/P014/PrepareCount.lean` (Step 1, `Prepare.request_le`; Step 2, `Prepare.pullCount_le_add_sum`), `PreparePath.lean`; the paper's proof, with an induction on the rank in the place of the last batch where $a$ is requested. See the route below for $W_\ell$ |
+| thm:dichotomy (ii) | Incognita.P014.dichotomy_upper_prepare, Incognita.P014.dichotomy_upper | `Incognita/P014/PreparePath.lean`; the paper's proof, from `prepare_count_le`; the consistency by the bound with $p/2$ in the place of $p$ |
 
 The paper takes the rewards from stacks $Z_{c,n}$. In Lean the run is that of `trajMeasure`, and
 `measure_exists_pullCount_eq_le` (`Incognita/P014/StackEvents.lean`) transfers the bounds: an event on the
@@ -676,15 +679,21 @@ All the definitions are in the library and every result of the paper is frozen: 
 
 The next proofs:
 
-1. `lem:prep-bad`, then `lem:prep-path`, which gives `thm:dichotomy`(ii) and then `adapt_upper` (its learner is
-   `Prepare`). For `lem:prep-bad`: cause (1) is `prepare_leader_rare` summed over the ranks (`Grid.sum_mul_rpow_le` bounds
-   the sums from rank 2 only, so the tail from $t_\ell$ needs a short argument), cause (3) is `prepare_min_count`, and causes (2) and (4) are
-   `TwoAhead.measure_exists_mean_dev_le` and `measure_exists_pullCount_eq_lt_abs_pseudoKinf_sub_le` at each count $n$; the sums over
-   $n\ge y$ are at most $e^{-cy^{1/q}/2}$ times a series `TwoAhead.series` with half the rate. The last step (from the mean of the
-   reference and the divergence at $m^\star$ to $\hat q_j(a)$) is the end of the proof of `TwoAhead.wrong_estimate_cases`: make it
-   a lemma that both use, as was done for `empKinf_le_ofReal_kappaBar`.
+1. The learners of `cor:infinite`(ii), (iii) (`infinite_ratio_upper`, `infinite_ratio_parity`), of `cor:liminf`
+   (`liminf_attained`) and of `thm:adapt`(iii) (`adapt_upper`): each is `Prepare` with the plan of the paper, by
+   `dichotomy_upper_prepare`, whose second part gives the consistency. What remains is to check `IsPlan` and
+   `Grid.PlanFits` and to bound the maximum over the hurried ends.
 2. `lem:sharing`, independent of 1: `Prepare.action_eq_iff_isTurn` and `Prepare.action_eq_played` give the arm of each round
    from the statistics at $t_k$, and `LastRounds.IsTurn.lt_of_isBefore` the order of the arms.
+
+**Route of the proof of `lem:prep-path`** (`Incognita/P014/PrepareCount.lean`, `PreparePath.lean`). The two maxima over the
+ranks in the paper's $W_\ell$ are replaced by sums of increments. With $\omega_i=\psi_i^{-1/3}$, non-increasing, and
+$u_i=2\gamma_i\psi_i$, for $i_1\le i<\ell$ (`Prepare.mul_sub_le_sum`),
+$$\omega_i\psi_{i+1}\ \le\ \omega_{i_1}\psi_{i_1}+\sum_{j=i_1}^{\ell-1}\omega_j(\psi_{j+1}-\psi_j),\qquad
+u_{i+1}\ \le\ u_{i_1}+\sum_{j=i_1}^{\ell-1}(u_{j+1}-u_j)\,1\Big(\bigcup_{j'\ge j-1}\mathcal E_{j'}\Big)
+\ \text{ if }\mathcal E_i\cup\mathcal E_{i-1}\text{ holds}.$$
+The second one is the paper's Step 5. A sum $\sum_jw_j(\psi_{j+1}-\psi_j)$ with $w_j\to0$ is $o(\psi_\ell)$
+(`Prepare.isLittleO_sum_mul_sub`): this gives Step 4 with $w_j=\omega_j$, and Step 5 with $w_j=1/\gamma_{j+1}$.
 
 **Route of the proof of `thm:explicit`** (`Incognita/P014/TwoAheadExplicit.lean`). The layer cake and the functions
 $P_i(y)$ of `lem:tail` are not used. By `wrong_estimate_cases`, if the estimate at $t_e$ is wrong, then the
