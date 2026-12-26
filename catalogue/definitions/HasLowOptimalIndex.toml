@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.HasLowOptimalIndex"
+module = "Incognita.TransferBandits.CappedTransferEvents"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "sec:proof-tight"
+meaning = "The event L_t that U_i(t) < mu* - sigma_t for some optimal arm i."
+conventions = "A predicate on the rounding seed, the source data and the history of t rounds; optimal means that the mean is bestMean; the comparison is in EReal. Used for t >= K."
+source = "[INC-P016, sec:proof-tight]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P016.optimal_index_block_satisfiable", "Incognita.P016.pull_consequences_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.enlargedPairCost"
+module = "Incognita.TransferBandits.CappedTransferEvents"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "lem:sub"
+meaning = "The cost Phi^M_s: the infimum of s KL(hat nu^M_{a,s}, q) + N'_a KL(hat nu'_a[M], q') over the laws q, q' on the grid of size M with m(q) >= mu* - sigma_s and d(q, q') <= L_a + sigma_s."
+conventions = "The programme of [INC-P002] on unitGrid M (probability vectors, in [0, infinity], inf of the empty set = infinity), at the empirical laws of the rounded stacks; l = L_a, mu = mu*, b = sigma, n' = N'_a; the source term is 0 for n' = 0."
+source = "[INC-P016, lem:sub]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P016.high_index_count_satisfiable", "Incognita.P016.high_index_count_mean_satisfiable"]

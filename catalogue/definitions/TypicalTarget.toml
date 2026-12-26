@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.TypicalTarget"
+module = "Incognita.TransferBandits.CappedTransferEvents"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "sec:proof-tight"
+meaning = "The event T_t that the target samples are typical at round t: for every arm k and every 1 <= s <= t, the mean of the first s values of the stack of k is at distance less than sqrt(2 log t / s) from mu_k."
+conventions = "A predicate on the target stacks X : N -> arms -> R (LML's streamMeasure); X j k is the paper's X_{k,j+1}. Stated for t >= 3 in the paper."
+source = "[INC-P016, sec:proof-tight]"
+
+[checks]
+witness = ["Incognita.TransferBandits.typicalSamples_of_eq"]
+known_cases = []
+exclusion = ["Incognita.TransferBandits.not_typicalTarget_of_first"]
+non_vacuity = ["Incognita.P016.typical_samples_satisfiable", "Incognita.P016.pull_consequences_satisfiable"]

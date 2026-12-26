@@ -7,10 +7,13 @@ module
 
 public import Incognita.P013.Witnesses
 public import Incognita.TransferBandits.CappedTransferChecks
+public import Incognita.TransferBandits.CappedTransferEvents
 public import Incognita.TransferBandits.Checks
 public import Incognita.TransferBandits.CriticalArm
+public import Incognita.TransferBandits.OnlineKL
 public import Incognita.TransferBandits.SeveralSources
 public import Incognita.TransferBandits.SourceStrategy
+public import Incognita.TransferBandits.UnitStacks
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P016
 
@@ -25,7 +28,9 @@ and for every source strategy, with one stack per arm or with any set of stacks
 `isCriticalArm_nuHalf` is a witness of `IsCriticalArm`: with `L ≡ 1/2`, the mean gap and the source
 laws `nuHalf`, the ceiling of the arm `false` is `1/2 = μ⋆`. `isCriticalArm_nuQuarter` is another
 one, whose source law `Ber(1/4)` has a positive variance: `L ≡ 1/4` and the source laws `nuQuarter`.
-The schedule of Capped-Transfer is that of `exists_cappedSchedule_log`.
+The schedule of Capped-Transfer is that of `exists_cappedSchedule_log`. For
+`pull_consequences`, `nuDirac` has the laws `δ_0` and `δ_{1/2}`, whose samples are almost surely
+typical.
 -/
 
 @[expose] public section
@@ -597,5 +602,129 @@ lemma price_capped_satisfiable :
     exact max_le hu.1 hu.2
   · rw [bestMean_nuHalf, nuHalf_true, P013.mean_lawHalf] at hk
     exact absurd hk (lt_irrefl _)
+
+/-! ### The lemmas on Capped-Transfer -/
+
+/-- Hypotheses of `typical_samples` (lem:cap-event), the condition `g(t) ≥ 8` of its second claim
+included: `ν = ν' = nuHalf`, the schedule of the rate `log (t ∨ 3)` and `t` large. -/
+lemma typical_samples_satisfiable :
+    ∃ (S : CappedSchedule) (ν ν' : Kernel Bool ℝ) (t : ℕ), 2 ≤ Fintype.card Bool ∧
+      ν ∈ unitBandits Bool ∧ ν' ∈ unitBandits Bool ∧ 3 ≤ t ∧ 8 ≤ S.rate t := by
+  obtain ⟨S, -⟩ := exists_cappedSchedule_log
+  obtain ⟨t, ht, h3⟩ := ((S.tendsto_rate.eventually_ge_atTop 8).and (eventually_ge_atTop 3)).exists
+  exact ⟨S, nuHalf, nuHalf, t, P002.card_bool, nuHalf_mem, nuHalf_mem, h3, ht⟩
+
+/-- Hypotheses of `optimal_index_block` (lem:opt), with sizes `N` as in its conclusion: the mean
+gap, `L ≡ 1/2`, `ν = ν' = nuHalf` and one source sample of each arm. -/
+lemma optimal_index_block_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (_ : CappedSchedule) (ν ν' : Kernel Bool ℝ)
+      (N : SourceSpace Bool → Bool → ℕ), 2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧
+      (∀ k, 0 < L k) ∧ (ν, ν') ∈ unitClosedDriftClass 𝓕 L ∧ Measurable N :=
+  ⟨unitMeanClass, fun _ ↦ 1 / 2, exists_cappedSchedule_log.choose, nuHalf, nuHalf, constSize 1,
+    P002.card_bool, P013.unitMeanClass_mem, fun _ ↦ by norm_num,
+    unitDriftClass_subset_unitClosedDriftClass
+      (mem_unitDriftClass_self (fun _ ↦ by norm_num) nuHalf_mem), measurable_const⟩
+
+/-- The instance `δ_0` on the arm `false`, `δ_{1/2}` on the arm `true`. -/
+noncomputable def nuDirac : Kernel Bool ℝ :=
+  Kernel.deterministic (fun b ↦ if b then 1 / 2 else 0) (measurable_of_countable _)
+
+lemma nuDirac_apply (k : Bool) : nuDirac k = Measure.dirac (if k then 1 / 2 else 0) :=
+  Kernel.deterministic_apply _ _
+
+instance : IsMarkovKernel nuDirac := by unfold nuDirac; infer_instance
+
+lemma nuDirac_mem : nuDirac ∈ unitBandits Bool := by
+  refine ⟨inferInstance, fun k ↦ ?_⟩
+  rw [nuDirac_apply]
+  refine (ae_dirac_iff measurableSet_Icc).2 ?_
+  cases k <;> norm_num
+
+lemma bestMean_nuDirac : bestMean nuDirac = 1 / 2 := by
+  unfold bestMean
+  refine le_antisymm (ciSup_le (Bool.forall_bool.2 ⟨?_, ?_⟩))
+    (le_ciSup_of_le (Set.finite_range _).bddAbove true ?_) <;> simp [nuDirac_apply]
+
+/-- Under the array model of `nuDirac`, the samples are almost surely typical at every round
+`t ≥ 2`, for source stacks constant equal to the means. -/
+lemma ae_typicalSamples_nuDirac (S : CappedSchedule) {t : ℕ} (ht : 2 ≤ t) :
+    ∀ᵐ ω ∂(Bandits.ArrayModel.arrayMeasure nuDirac),
+      TypicalSamples S.rate nuDirac nuDirac t ω.2 fun k _ ↦ if k then 1 / 2 else 0 := by
+  have h (j : ℕ) (k : Bool) : ∀ᵐ ω ∂(Bandits.ArrayModel.arrayMeasure nuDirac),
+      ω.2 j k = if k then 1 / 2 else 0 := by
+    have h1 : ∀ᵐ x ∂((Bandits.ArrayModel.arrayMeasure nuDirac).map fun ω ↦ ω.2 j k),
+        x = if k then 1 / 2 else 0 := by
+      rw [Bandits.ArrayModel.map_snd_apply_arrayMeasure, nuDirac_apply,
+        ae_dirac_iff (measurableSet_singleton _)]
+    exact ae_of_ae_map (by fun_prop) h1
+  filter_upwards [ae_all_iff.2 fun j ↦ ae_all_iff.2 (h j)] with ω hω
+  exact typicalSamples_of_eq nuDirac_apply nuDirac_apply ht
+    (zero_lt_one.trans_le (S.one_le_rate t)) hω fun _ _ ↦ rfl
+
+/-- Hypotheses of `pull_consequences` (lem:cap-opt), those of its conclusion included, at rounds `t`
+as large as wanted: the mean gap, `L ≡ 1/2`, `ν = ν' = nuDirac`, for which the samples are almost
+surely typical and the ceiling of the arm `false` is `1/2 = μ⋆`, and a large source. -/
+lemma pull_consequences_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (h𝓕 : 𝓕 ∈ unitDistanceClasses) (L : Bool → ℝ) (S : CappedSchedule)
+      (ν ν' : Kernel Bool ℝ) (a : Bool), 2 ≤ Fintype.card Bool ∧ (∀ k, 0 < L k) ∧
+      (ν, ν') ∈ unitClosedDriftClass 𝓕 L ∧ (ν a)[id] < bestMean ν ∧
+      unitCeiling 𝓕 (L a) (ν' a) ≤ bestMean ν ∧
+      ∀ t₀ : ℕ, ∃ (t : ℕ) (N : SourceSpace Bool → Bool → ℕ) (ω' : SourceSpace Bool)
+        (w : RoundingSeed Bool) (alg : Learning.Algorithm Unit Bool ℝ), t₀ ≤ t ∧ Measurable N ∧
+        ω' ∈ unitSourceSpace Bool ∧
+        (∀ n (x : Fin n → Bool × ℝ), alg.policy n (pairsHist x, ()) =
+          (seededCapped h𝓕 L S w).policy n (sourceData N ω', x)) ∧
+        (∀ᵐ ω ∂(Bandits.ArrayModel.arrayMeasure ν), TypicalSamples S.rate ν ν' t ω.2 ω'.2) ∧
+        S.rate t * Real.log t ≤ N ω' a := by
+  obtain ⟨S, -⟩ := exists_cappedSchedule_log
+  refine ⟨unitMeanClass, P013.unitMeanClass_mem, fun _ ↦ 1 / 2, S, nuDirac, nuDirac, false,
+    P002.card_bool, fun _ ↦ by norm_num, unitDriftClass_subset_unitClosedDriftClass
+      (mem_unitDriftClass_self (fun _ ↦ by norm_num) nuDirac_mem), ?_, ?_, fun t₀ ↦ ?_⟩
+  · rw [bestMean_nuDirac, nuDirac_apply]
+    simp
+  · rw [bestMean_nuDirac, nuDirac_apply]
+    exact (unitCeiling_unitMeanClass_dirac_zero (by norm_num)).le
+  · obtain ⟨alg, halg⟩ := exists_algorithm_section
+      (seededCapped P013.unitMeanClass_mem (fun _ : Bool ↦ 1 / 2) S (fun _ _ ↦ 0, fun _ _ ↦ 0))
+      (sourceData (constSize fun _ ↦ ⌈S.rate (max t₀ 2) * Real.log (max t₀ 2 : ℕ)⌉₊)
+        (fun _ ↦ 0, fun k _ ↦ if k then 1 / 2 else 0))
+    exact ⟨max t₀ 2, _, _, _, alg, le_max_left _ _, measurable_const,
+      fun k _ ↦ by cases k <;> norm_num, halg, ae_typicalSamples_nuDirac S (le_max_right _ _),
+      Nat.le_ceil _⟩
+
+/-- Hypotheses of `high_index_count` (lem:sub (a)): the mean gap, `L ≡ 1/2`, `ν = ν' = nuHalf`, one
+source sample of each arm, equal to `0`, and the section of the learner at these data. -/
+lemma high_index_count_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (h𝓕 : 𝓕 ∈ unitDistanceClasses) (L : Bool → ℝ) (S : CappedSchedule)
+      (ν ν' : Kernel Bool ℝ) (a : Bool) (N : SourceSpace Bool → Bool → ℕ) (ω' : SourceSpace Bool)
+      (w : RoundingSeed Bool) (alg : Learning.Algorithm Unit Bool ℝ), 2 ≤ Fintype.card Bool ∧
+      (∀ k, 0 < L k) ∧ (ν, ν') ∈ unitClosedDriftClass 𝓕 L ∧ (ν a)[id] < bestMean ν ∧
+      Measurable N ∧ ω' ∈ unitSourceSpace Bool ∧
+      ∀ n (x : Fin n → Bool × ℝ), alg.policy n (pairsHist x, ()) =
+        (seededCapped h𝓕 L S w).policy n (sourceData N ω', x) := by
+  obtain ⟨S, -⟩ := exists_cappedSchedule_log
+  obtain ⟨alg, halg⟩ := exists_algorithm_section
+    (seededCapped P013.unitMeanClass_mem (fun _ : Bool ↦ 1 / 2) S (fun _ _ ↦ 0, fun _ _ ↦ 0))
+    (sourceData (constSize 1) (fun _ ↦ 0, fun _ _ ↦ 0))
+  exact ⟨unitMeanClass, P013.unitMeanClass_mem, fun _ ↦ 1 / 2, S, nuHalf, nuHalf, false, _, _, _,
+    alg, P002.card_bool, fun _ ↦ by norm_num, unitDriftClass_subset_unitClosedDriftClass
+      (mem_unitDriftClass_self (fun _ ↦ by norm_num) nuHalf_mem), false_suboptimal,
+    measurable_const, fun _ _ ↦ by norm_num, halg⟩
+
+/-- Hypotheses of `high_index_count_mean` (lem:sub (b)), with sizes and an event as in its
+conclusion: the mean gap, `L ≡ 1/2`, `ν = ν' = nuHalf`, `γ = 1`, one source sample of each arm and
+the whole source space. -/
+lemma high_index_count_mean_satisfiable :
+    ∃ (𝓕 : Set (ℝ → ℝ)) (L : Bool → ℝ) (_ : CappedSchedule) (ν ν' : Kernel Bool ℝ) (a : Bool)
+      (γ : ℝ) (N : SourceSpace Bool → Bool → ℕ) (E : Set (SourceSpace Bool)),
+      2 ≤ Fintype.card Bool ∧ 𝓕 ∈ unitDistanceClasses ∧ (∀ k, 0 < L k) ∧
+      (ν, ν') ∈ unitClosedDriftClass 𝓕 L ∧ (ν a)[id] < bestMean ν ∧ 0 < γ ∧ Measurable N ∧
+      MeasurableSet E ∧ sourceMeasure ν' E ≠ 0 := by
+  have : IsProbabilityMeasure (sourceMeasure nuHalf) := by unfold sourceMeasure; infer_instance
+  exact ⟨unitMeanClass, fun _ ↦ 1 / 2, exists_cappedSchedule_log.choose, nuHalf, nuHalf, false, 1,
+    constSize 1, Set.univ, P002.card_bool, P013.unitMeanClass_mem, fun _ ↦ by norm_num,
+    unitDriftClass_subset_unitClosedDriftClass
+      (mem_unitDriftClass_self (fun _ ↦ by norm_num) nuHalf_mem), false_suboptimal, one_pos,
+    measurable_const, MeasurableSet.univ, by simp⟩
 
 end Incognita.P016

@@ -1,0 +1,22 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P016.typical_samples
+sha256 aae8ae5a4077ce6661056255854f751bb3b6d9ae9e9e526564561253ce070296
+constant inductive Incognita.TransferBandits.CappedSchedule
+constant inductive Incognita.TransferBandits.IsBonus
+constant inductive Incognita.TransferBandits.IsFastGridSchedule
+constant def Incognita.TransferBandits.SourceSpace
+constant def Incognita.TransferBandits.TypicalSamples
+constant def Incognita.TransferBandits.TypicalTarget
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.TransferBandits.unitBandits
+constant def Incognita.TransferBandits.unitIpm
+constant def Incognita.TransferBandits.unitW1Class
+constant theorem Incognita.Statements.P016.typical_samples
+constant constructor Incognita.TransferBandits.CappedSchedule.mk
+constant def Incognita.TransferBandits.CappedSchedule.rate
+constant constructor Incognita.TransferBandits.IsBonus.mk
+constant constructor Incognita.TransferBandits.IsFastGridSchedule.mk
+constant theorem Incognita.TransferBandits.TypicalSamples._proof_1
+constant theorem Incognita.TransferBandits.TypicalSamples._proof_2
+constant theorem Incognita.TransferBandits.TypicalTarget._proof_1

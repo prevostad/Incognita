@@ -43,6 +43,13 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | def:rounded | definition | `Incognita.TransferBandits.cappedRate` (`δ⁺_t`); reused from P013: `IsBonus`, `IsFastGridSchedule`, `gridIndex` (`U_k(t, ℓ)`), `RoundingSeed`, `seedMeasure` | decision 13; `Incognita/TransferBandits/CappedTransfer.lean` |
 | def:tight | definition | `Incognita.TransferBandits.CappedSchedule`, `cappedTransfer`, with `lowerConfidence`, `leader`, `sourceCeiling`, `IsDropped`, `keptPolicyMeasure`, `cappedKernel`, `seededCapped` (alg:tight) | decisions 13, 14, 15; schedules exist for every rate `g`: `exists_cappedSchedule` (the schedule of eq:tau, `Incognita/TransferBandits/CappedTransferChecks.lean`) |
 | thm:tight | frozen | `Incognita.Statements.P016.capped_upper_bound` | (i) and (ii); decisions 7, 16; proof: `Incognita.P016.capped_upper_bound` |
+| sec:proof-tight | definition | `Incognita.TransferBandits.TypicalTarget` (`𝒯_t`), `TypicalSamples` (`𝒢_t`), `cappedIndex` (`U_k(t)`), `HasLowOptimalIndex` (`𝓛_t`) | decision 19; `Incognita/TransferBandits/CappedTransferEvents.lean` |
+| lem:cap-event | frozen | `Incognita.Statements.P016.typical_samples` | both claims; decision 19; proof: `Incognita.P016.typical_samples` |
+| lem:opt | frozen | `Incognita.Statements.P016.optimal_index_block` | decision 20; proof: `Incognita.P016.optimal_index_block` |
+| lem:cap-opt | frozen | `Incognita.Statements.P016.pull_consequences` | (a), (b) and (c); decision 21; proof: `Incognita.P016.pull_consequences` |
+| lem:sub | definition | `Incognita.TransferBandits.enlargedPairCost` (`Φ^M_s`), `enlargedSubCount` (`Σ_T`) | decision 22; `Incognita/TransferBandits/CappedTransferEvents.lean` |
+| lem:sub | frozen | `Incognita.Statements.P016.high_index_count` | (a); decisions 21, 22; proof: `Incognita.P016.high_index_count` |
+| lem:sub | frozen | `Incognita.Statements.P016.high_index_count_mean` | (b); decision 22; proof: `Incognita.P016.high_index_count_mean` |
 | cor:exact | frozen | `Incognita.Statements.P016.exact_asymptotics` | the three claims; decision 7; proof: `Incognita.P016.exact_asymptotics` |
 | cor:budget | frozen | `Incognita.Statements.P016.deterministic_sizes_best` | both claims; decision 17; proof: `Incognita.P016.deterministic_sizes_best` |
 | prop:price | frozen | `Incognita.Statements.P016.price_every_learner` | (i); decision 18; proof: `Incognita.P016.price_every_learner` |
@@ -163,6 +170,25 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
     `m(ν̃_a) - m(ν̃_k)`, `k ≠ a`; the smallest one is given by `IsLeast`. In (ii), `u₀` and `C` are chosen
     after `K` and the schedule only: the set of arms (of cardinality `K`), the distance and `L` come
     after them. The horizon is fixed there, so a strategy is one measurable size map.
+19. **Typical samples.** `𝒯_t` and `𝒢_t` are predicates on the stacks, with `r_t = √(8/g(t))` and `W₁`
+    as `unitIpm unitW1Class`; the empirical law of `n` values is `n⁻¹ ∑ δ`, as in P013's
+    `w1_empirical`. They do not read the learner nor the sizes, so their probabilities are under the
+    laws of the stacks (LML's `streamMeasure ν` and P003's `sourceMeasure ν'`). lem:cap-event does
+    not use `d`, `L` nor `a`: every pair of instances is in `Θ` for `L ≡ 1`, so it is stated for all.
+20. **lem:opt.** The probability is that of the seed and of the game of `seededCapped`, as in P013's
+    `fast_optimal_arm`. The number `T` of rounds played and the size map `N` are separate: the learner
+    does not use the horizon, and `N` may be the sizes `N'(T')` of any horizon `T'`. For
+    `T ≥ 2^{j+1} - 1` the event is that of the paper.
+21. **Claims on one path.** As P013's `suboptimal_arm_count`: for every seed, every source point with
+    values in `[0, 1]` (`unitSourceSpace`), every size map and the section of `seededCapped` at these
+    source data, almost surely on LML's `arrayMeasure ν`. "Uniform" constants are chosen after the
+    instance and before the sizes, as defined at the start of sec:proof-tight. (The proof of
+    prop:price(ii) needs thresholds that depend on `K` and the schedule only: it reads the proofs of
+    lem:opt and lem:cap-opt, not their statements.)
+22. **lem:sub.** `Φ^M_s` is P002's `programme` on the grid `unitGrid M`, with the bound `L_a + σ_s`, the
+    level `μ⋆ - σ_s` and the weights `s` and `N'_a`, as P013's `unitGridProgramme` with empirical laws
+    in place of `ν_a` and `ν'_a`. In (b), the event `𝓔` is a measurable set of the source space, and
+    `θ` is chosen after `γ` and before `T`, the sizes and `𝓔`.
 
 ## Back-translations
 
@@ -407,22 +433,57 @@ arms, each of the four distances, all bounds `L_k > 0`, all `T ≥ u ≥ u₀`, 
 
 Difference with the paper's node: none in content (decision 18).
 
+### `Incognita.Statements.P016.typical_samples` (lem:cap-event)
+
+From the Lean alone: at least two arms, a schedule, instances `ν, ν'` on `[0, 1]`, `t ≥ 3`. With i.i.d.
+target stacks of laws `ν_k`, the probability that some arm `k` and some `1 ≤ s ≤ t` have
+`|X̄_{k,s} - m(ν_k)| ≥ √(2 log t/s)` is at most `2K/t³`. If `g(t) ≥ 8`, and with independent i.i.d. source
+stacks of laws `ν'_k`, the probability that this happens, or that some arm `k` and some
+`n ≥ g(t) log t` have `W₁(P̂'_{k,n}, ν'_k) ≥ √(8/g(t))`, is at most `3K/t³`.
+
+Difference with the paper's node: none in content (decision 19).
+
+### `Incognita.Statements.P016.optimal_index_block` (lem:opt)
+
+From the Lean alone: at least two arms, one of the four distances, bounds `L_k > 0`, a schedule,
+`(ν, ν') ∈ Θ` (closed). There is a `j₀ ≥ 2` such that, for all `j ≥ j₀`, all `T` and all measurable
+sizes, in the game of `T` rounds of Capped-Transfer, the probability that, for some `t ≤ T` with
+`2^j ≤ t < 2^{j+1}` and `t ≥ K`, an arm of mean `μ⋆` has an index `U_i(t, L_i + σ_t) < μ⋆ - σ_t`, is at
+most `K/(2^j (j log 2)²)`.
+
+Difference with the paper's node: none in content (decision 20).
+
+### `Incognita.Statements.P016.pull_consequences` (lem:cap-opt)
+
+From the Lean alone: the same setting, and an arm `a` with `m(ν_a) < μ⋆`. There is a `t₀ ≥ max(K, 3)`
+such that, for all measurable sizes `N'`, all source stacks with values in `[0, 1]` and all rounding
+variables, almost surely in the target stacks and the choices of the learner, for every `t ≥ t₀` at
+which the samples are typical (`𝒢_t`): (a) some arm of mean `μ⋆` is not dropped after `t` rounds; (b) if
+no arm of mean `μ⋆` has an index below `μ⋆ - σ_t`, and the arm `k` pulled next has `m(ν_k) < μ⋆`, then
+`U_k(t) ≥ μ⋆ - σ_t` and `N_k(t) ≤ 8 log t/(μ⋆ - m(ν_k))²`; (c) if `a` is pulled next, `β(ν'_a, L_a) ≤ μ⋆`
+and `N'_a ≥ g(t) log t`, then `N_i(t) ≤ 32 log t/τ_t²` for every arm `i` of mean `μ⋆`.
+
+Difference with the paper's node: decision 21 for the form.
+
+### `Incognita.Statements.P016.high_index_count` (lem:sub(a))
+
+From the Lean alone: the same setting, a horizon `T`, measurable sizes, source stacks with values in
+`[0, 1]` and rounding variables. Almost surely in the target stacks and the choices of the learner,
+the number of the rounds `K ≤ t < T` after which `a` is pulled with `U_a(t) ≥ μ⋆ - σ_t` is at most the
+number `Σ_T` of the `1 ≤ s ≤ T` such that, for some `M ≥ M_s`, the infimum of
+`s KL(ν̂^M_{a,s}, q) + N'_a KL(ν̂'_a[M], q')`, over the `q, q'` on the grid of step `1/M` with
+`m(q) ≥ μ⋆ - σ_s` and `d(q, q') ≤ L_a + σ_s`, is at most `δ⁺_T`.
+
+Difference with the paper's node: decision 21 for the form.
+
+### `Incognita.Statements.P016.high_index_count_mean` (lem:sub(b))
+
+From the Lean alone: the same setting and `γ > 0`. There is a real sequence `θ_T → 0` such that, for all
+`T ≥ 3`, all measurable sizes and every measurable set `𝓔` of source points,
+`E[Σ_T 𝟙_𝓔] ≤ E[D_a(N'_a/log T) 𝟙_𝓔] log T + (2γ + θ_T) log T`.
+
+Difference with the paper's node: none in content (decision 22).
+
 ## Open problems
 
-No node is ambiguous or seems false. Four lemmas of the proof of thm:tight have no frozen statement
-yet: `lem:cap-event`, `lem:opt`, `lem:cap-opt`, `lem:sub`. Their definitions and statements are for
-the next pull request. The learner is in place; what is planned:
-
-- **Setting.** As P013's `suboptimal_arm_count` and `fast_optimal_arm`. The claims on one path are for
-  every rounding seed `w`, every source point with values in `[0, 1]` (`unitSourceSpace`) and every
-  size map, for the learner `seededCapped h𝓕 L S w` run on the reward stacks
-  (`Bandits.ArrayModel.arrayMeasure ν`). The claims on probabilities are in the law of the game,
-  integrated over the seed.
-- **lem:cap-event.** `𝒯_t` and `𝒢_t` as two definitions on the stacks, with `r_t = √(8/g(t))` and `W₁` as
-  `unitIpm unitW1Class`.
-- **lem:opt.** `∃ j₀ ≥ 2, ∀ j ≥ j₀`, then the horizon and the strategy: the probability that, for some `t`
-  with `2^j ≤ t < 2^{j+1}` and `t ≥ K`, `U_i(t) < μ⋆ - σ_t` for an optimal arm `i`.
-- **lem:cap-opt.** `∃ t₀ ≥ max(K, 3)`, before the horizon and the strategy, and the three items on
-  `𝒢_t`; "not dropped" is `¬ IsDropped`.
-- **lem:sub.** `Φ^M_s` and `Σ_T` as definitions; (a) on every path; (b) with `θ_T` chosen after `γ` and
-  before the strategy and the event `𝓔`, a measurable set of the source space.
+None. Every result of the paper has its frozen statements.

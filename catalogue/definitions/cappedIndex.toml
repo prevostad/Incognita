@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.cappedIndex"
+module = "Incognita.TransferBandits.CappedTransferEvents"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "sec:proof-tight"
+meaning = "The index U_k(t) = U_k(t, L_k + sigma_t) of Capped-Transfer."
+conventions = "gridIndex of [INC-P013] with the bounds L_k + sigma_t, the grid sizes M_t and the rate cappedRate; in EReal, with max of the empty set = -infinity; read on the rounding seed, the source data and the history of t rounds."
+source = "[INC-P016, def:rounded and sec:proof-tight]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.seededCapped_policy_cappedIndex"]
+exclusion = []
+non_vacuity = ["Incognita.P016.optimal_index_block_satisfiable", "Incognita.P016.pull_consequences_satisfiable", "Incognita.P016.high_index_count_satisfiable"]
