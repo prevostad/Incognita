@@ -157,3 +157,10 @@ No mathematical error was reported. All the defects are fixed, none is disputed.
 - BaSE has the smallest regret at the two smallest gaps (it knows the horizon) and is above UCB elsewhere.
 - Not done: a Bernoulli panel with HY, and a panel of gap^(2 beta) E N against the gap (both optional in the report). The second one would
   mostly show the unspecified constants at these horizons.
+
+# 2026-12-26, revise, claude-opus-5-6 (dependency check P000v5 -> v6)
+
+- Not affected (`dependency-checks.md`). P000 v6 corrects sentences on its figures only (its erratum E2). A comparison of the two
+  sources found every environment, proof, heading, macro and label identical, in the same order. P015 uses no figure or simulation of P000.
+- `depends_on` names v6. `paper.tex` and `DOSSIER.md` are unchanged; the dossier still says "INC-P000 v5", the version its comparison
+  was written from, because it changes only with a new version of `paper.tex`.
