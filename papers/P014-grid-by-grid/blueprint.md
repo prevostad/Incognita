@@ -211,6 +211,8 @@ $\psi_\ell=\log t_{\ell+2}$, for which no end is hurried.
 | thm:allgrids (i) | Incognita.P014.allgrids_lower | `Incognita/P014/AllGridsLower.lean`; the paper's proof: `skip_short_batches` with $q_j$ the last rank of the window (`eventually_windowLevel_le_count`). The vector is increased by $2\varepsilon C\log t_\ell/\mathcal K_a$, so that its value increases by at most $2\varepsilon C\,\Gamma_\ell(\vartheta)$ |
 | lem:subgrid | Incognita.P014.subgrid_properties | `Incognita/P014/SubGridBounds.lean`; the paper's proof, on the ranks of the kept ends. The bounded ratios and $\vartheta_\ell\to\infty$ are not used |
 | lem:sharing | Incognita.P014.prepare_sharing | `Incognita/P014/PrepareSharing.lean`; the paper's proof: `sum_mul_le_of_greedy` is the greedy step, `Prepare.score_le_of_action_eq` the order of the last rounds, `Prepare.sum_gap_mul_pullCount_le` the claim on a run, with $\eta_k$ in the place of $2\eta_k$. That no end is hurried is not used |
+| thm:allgrids (ii) | Incognita.P014.allgrids_upper | `Incognita/P014/SubGridPlan.lean` (Steps 1 and 2), `AllGridsUpper.lean`; the paper's learner, `Prepare` on `g.subGrid ϑ`. See the route below for Steps 4 to 6 |
+| cor:logbatch | Incognita.P014.logbatch | `Incognita/P014/LogBatch.lean`; the paper's proof, with the windows $1$ and $\log t_\ell$: `eventually_benchmark_logBatchGrid_eq` is the program with the two constraints that matter, `sharingValue_le_mul_add` the Lipschitz property, `tendsto_benchmark_logBatchGrid` the limit $v(\nu)$. The value of $u_1$ is not used |
 
 **The learners with chosen hurried ends** (`Incognita/P014/HurriedPlans.lean`). For any set $E$ of ranks and any
 $\vartheta_\ell\to\infty$, `exists_plan_of_hurried` gives a plan with $\psi_\ell=\log t_{\ell+1}$ on $E$ and $\log t_{\ell+2}$ outside, whose
@@ -693,10 +695,17 @@ All the definitions are in the library and every result of the paper is frozen: 
 
 The next proofs:
 
-1. `thm:allgrids`(ii) (`allgrids_upper`), whose lemmas are all proved, then `cor:logbatch` (`logbatch`). The learner is `prepare` on
-   `g.subGrid ϑ`. Its Step 4 uses `prepare_sharing`, `isLeast_sharingValue` and `prepare_count_le`; Step 6 uses `benchmark_properties`.
-2. `lem:sees` and `thm:horizon` (`horizon_sees`, `horizon_lower`, `horizon_upper`): `Prepare.arm_eq_of_eq` (`AdaptUpper.lean`) says what
-   the rules of `Prepare` read of their inputs in a batch, which is a part of `horizon_sees`.
+1. `lem:sees` and `thm:horizon` (`horizon_sees`, `horizon_lower`, `horizon_upper`), the last open statements: `Prepare.arm_eq_of_eq`
+   (`AdaptUpper.lean`) says what the rules of `Prepare` read of their inputs in a batch, which is a part of `horizon_sees`.
+
+**Route of the proof of `thm:allgrids`(ii)** (`Incognita/P014/AllGridsUpper.lean`). The intermediate program $f_k$ of Step 4
+and the expectation of $\eta_k$ are not used. Let $\tilde t_k\le t_\ell<\tilde t_{k+1}$, let $\kappa$ attain the minimum in
+$\Gamma_\ell(\vartheta)$, and let $L=\log\tilde t_{k+3}$ and $W$ be the remainder of `lem:prep-path` at the ranks $k$ and $k+1$. On
+each run the vector $\kappa_c+\varepsilon L/\mathcal K_c+W$ is admissible in the program of `lem:sharing` at $t_\ell$, by the
+constraints of $\Gamma_\ell(\vartheta)$ at the ranks of $t_\ell$ and of $\tilde t_{k+1}$. `Prepare.sum_gap_mul_pullCount_le` is
+applied with a fixed accuracy $\eta=\varepsilon<\underline\Delta/2$, on the event that the played arm is optimal and all the means are
+within $\varepsilon$, whose probability tends to 1 (`tendsto_measure_inaccurate`); outside this event the counts at
+$\tilde t_{k+1}$ are enough. Hence $R_\nu(t_\ell)\le\Gamma_\ell(\vartheta)+O(\varepsilon)\log t_\ell$.
 
 **Route of the proof of `lem:prep-path`** (`Incognita/P014/PrepareCount.lean`, `PreparePath.lean`). The two maxima over the
 ranks in the paper's $W_\ell$ are replaced by sums of increments. With $\omega_i=\psi_i^{-1/3}$, non-increasing, and
