@@ -674,6 +674,7 @@ public import Incognita.P014.Typical
 public import Incognita.P014.UninformedFit
 public import Incognita.P014.Units
 public import Incognita.P014.Witnesses
+public import Incognita.P015.Alternatives
 public import Incognita.P015.CheapPath
 public import Incognita.P015.ConfirmLearner
 public import Incognita.P015.Corollaries
@@ -684,9 +685,11 @@ public import Incognita.P015.MainLower
 public import Incognita.P015.Noise
 public import Incognita.P015.PathCost
 public import Incognita.P015.PathMeasure
+public import Incognita.P015.Poor
 public import Incognita.P015.RankConstants
 public import Incognita.P015.Recursion
 public import Incognita.P015.Service
+public import Incognita.P015.Springs
 public import Incognita.P015.Threshold
 public import Incognita.P015.Witnesses
 public import Incognita.P016.CappedExplore

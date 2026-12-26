@@ -1,6 +1,7 @@
 # Blueprint of P015-optimality-vs-gap-uniformity
 
-Lean names of the paper's nodes. Statuses are computed by the audit, not stored here.
+Lean names of the paper's nodes. Statuses are computed by the audit, not stored here: in the table, the name
+after "proof:" is the name that the proof has or will have, and some of these proofs are not written yet.
 
 The paper has 29 results to freeze (theorems, corollaries, propositions and lemmas, cited results excepted),
 the lemmas of its appendices included. They do not fit in one statements pull request (AGENTS.md §6.1, at
@@ -63,9 +64,9 @@ upper bound. Theorem `thm:price` remains: see "Plan of the next pull requests".
 | lem:noise | frozen | Incognita.Statements.P015.noise_exp_moment | (iv); modelling decision 31 |
 | lem:noise | frozen | Incognita.Statements.P015.noise_ceiling_moment | (v) |
 | lem:service | frozen | Incognita.Statements.P015.targets_served | modelling decisions 27 and 28; its docstring lists the conventions of the lemmas of the upper bound; proof: Incognita.P015.targets_served |
-| lem:spring | frozen | Incognita.Statements.P015.plan_springs | (i), (ii); modelling decision 10 |
-| lem:poor | frozen | Incognita.Statements.P015.poorly_sampled | (i), (ii) |
-| lem:alt | frozen | Incognita.Statements.P015.two_alternatives | |
+| lem:spring | frozen | Incognita.Statements.P015.plan_springs | (i), (ii); modelling decision 10; proof: Incognita.P015.plan_springs |
+| lem:poor | frozen | Incognita.Statements.P015.poorly_sampled | (i), (ii); proof: Incognita.P015.poorly_sampled |
+| lem:alt | frozen | Incognita.Statements.P015.two_alternatives | proof: Incognita.P015.two_alternatives |
 | lem:leader | frozen | Incognita.Statements.P015.suboptimal_leader | |
 | lem:net | frozen | Incognita.Statements.P015.suboptimal_net | (i), (ii) |
 | lem:onestep | frozen | Incognita.Statements.P015.one_batch | the two claims |
@@ -88,6 +89,12 @@ upper bound. Theorem `thm:price` remains: see "Plan of the next pull requests".
 | lem:noise | lemma | Incognita.P015.dispersion_add_le_information, Incognita.P015.evidence_le_information, Incognita.P015.evidence_leader_le_dispersion, Incognita.P015.evidence_le_mul_information_add | (i)-(iii) for every history; the third one is $I_\ell(b_m)\le W_m$ for $\ell\le m$ |
 | lem:service | lemma | Incognita.P015.target_mono, Incognita.P015.target_le, Incognita.P015.eventually_mul_add_lt | Step 1 of the proof |
 | lem:service | lemma | Incognita.P015.exists_served | the lemma along every sequence that follows the rule of NAP, with a rank that depends on the pair used at $t_\ell$ only; see "Proofs of the lemmas of the upper bound" |
+| lem:spring | lemma | Incognita.P015.two_mul_sub_le_merge, Incognita.P015.dispersion_add_le_succ | Step 2 of the proof, in a dual form; see "Proofs of the lemmas of the upper bound" |
+| lem:spring | lemma | Incognita.P015.spring_energy, Incognita.P015.budget_le_energy, Incognita.P015.spring_of_not_capped | Steps 3, 4 and 5 of the proof |
+| lem:poor | lemma | Incognita.P015.log_lt_of_poor | the logarithm of the count; in (ii) the count is compared with the nets by Incognita.BatchedBandits.NAP.natCast_lt_net_iff |
+| lem:alt | lemma | Incognita.P015.le_information_of_well_sampled, Incognita.P015.le_evidence_of_well_sampled | Step 2 of the proof, for every history |
+| lem:alt | lemma | Incognita.P015.mul_sq_le_one_of_isPlanCapped, Incognita.P015.le_add_of_evidence_le | Step 5 of the proof: the count at $t_{\ell-1}$, and the division by $\kappa$ |
+| lem:alt | lemma | Incognita.P015.alternatives_of_run | the five steps along one run |
 
 ### Checks of the definitions
 
@@ -483,14 +490,22 @@ For `cor:hy` the Bernoulli laws are the exponential family of $\mathrm{Ber}(1/2)
 * The rank. In `exists_served` it depends on the pair used at $t_\ell$ only, and not on the pair used at $t_{\ell-1}$. The
   next lemmas apply it at the rank $\ell-1$, where the frozen statement would need the pair used at $t_{\ell-2}$.
 
-`lem:spring` has a complete proof in the draft `Exploration/P015/Springs.lean`, which waits for the next pull request (the
-limit of size, AGENTS.md §6.1). It uses the three springs in a dual form: a move $v$ of an empirical mean, from the count $N$
-to $N'$, creates a dispersion of at least $pv-\frac{p^2}2(\frac1N-\frac1{N'})$ for every real $p$, also for an empty batch.
+`lem:spring` (`Incognita/P015/Springs.lean`) uses the three springs in a dual form: a move $v$ of an empirical mean, from the
+count $N$ to $N'$, creates a dispersion of at least $pv-\frac{p^2}2(\frac1N-\frac1{N'})$ for every real $p$, also for an empty
+batch.
+
+`lem:poor` (`Incognita/P015/Poor.lean`) and `lem:alt` (`Incognita/P015/Alternatives.lean`) follow the paper. Two remarks for the
+next lemmas.
+
+* Step 5 of `lem:alt` starts from the inequality $N_c(t_{\ell-1})\Delta_c^2\le1$ and not from a capped plan: the capped plans are
+  used only to prove it. Step 1 is the same computation, with the bound $I_{\ell-1}(1)\le Z_\ell\le\kappa Z_\ell$.
+* `le_information_of_well_sampled` is also Step 2 of `lem:leader`: it asks for $\hat\mu_1-\hat\mu_c\le\Delta_c/2$, which holds
+  when $c$ is the leader, and gives $Z_\ell\ge\frac1{16}(\log t_\ell)^{3/2}$ (the paper has $\frac14$ there), which
+  `eventually_rank_alternatives` compares with $R_\ell$.
 
 ## Plan of the next pull requests
 
-First `lem:spring`: move the draft `Exploration/P015/Springs.lean` to `Incognita/P015/`, then `lem:poor`.
-
+First `lem:leader` (from `lem:poor`, `lem:constants` and `lem:noise`), then `lem:net` (from `lem:alt`) and `lem:onestep`.
 
 One result has no frozen statement yet: Theorem `thm:price`. Only its witness is missing: a consistent learner
 whose upper limit is at most $2x^2/\Delta_a^2$ at one Gaussian instance, and therefore equal to it.
