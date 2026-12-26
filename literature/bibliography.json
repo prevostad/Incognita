@@ -1117,6 +1117,42 @@
     },
     "version": ""
   },
+  "BB94": {
+    "uri": "https://doi.org/10.1007/BF01294264",
+    "citation": {
+      "id": "BB94",
+      "type": "article-journal",
+      "title": "A new measure for the study of on-line algorithms",
+      "author": [
+        {
+          "family": "Ben-David",
+          "given": "S."
+        },
+        {
+          "family": "Borodin",
+          "given": "A."
+        }
+      ],
+      "container-title": "Algorithmica",
+      "volume": "11",
+      "issue": "1",
+      "page": "73-91",
+      "publisher": "Springer",
+      "DOI": "10.1007/BF01294264",
+      "issued": {
+        "date-parts": [
+          [
+            1994,
+            1
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1007/BF01294264"
+    },
+    "version": "journal pages, author's PDF"
+  },
   "BBK21": {
     "uri": "https://doi.org/10.1287/mnsc.2020.3605",
     "citation": {
@@ -2219,6 +2255,37 @@
       "doi": "10.1002/9780470316962"
     },
     "version": ""
+  },
+  "Bre98": {
+    "uri": "https://doi.org/10.1016/S0304-3975(98)00118-2",
+    "citation": {
+      "id": "Bre98",
+      "type": "article-journal",
+      "title": "On competitive on-line paging with lookahead",
+      "author": [
+        {
+          "family": "Breslauer",
+          "given": "Dany"
+        }
+      ],
+      "container-title": "Theoretical Computer Science",
+      "volume": "209",
+      "issue": "1-2",
+      "page": "365-375",
+      "DOI": "10.1016/S0304-3975(98)00118-2",
+      "issued": {
+        "date-parts": [
+          [
+            1998,
+            12
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1016/S0304-3975(98)00118-2"
+    },
+    "version": "BRICS report RS-95-50 (September 1995)"
   },
   "Bro86": {
     "uri": "https://doi.org/10.1214/lnms/1215466757",
@@ -5313,6 +5380,39 @@
     },
     "version": "v2"
   },
+  "HS23": {
+    "uri": "https://jmlr.org/papers/v24/21-0148.html",
+    "citation": {
+      "id": "HS23",
+      "type": "article-journal",
+      "title": "Adaptation to the Range in K-Armed Bandits",
+      "author": [
+        {
+          "family": "Hadiji",
+          "given": "Hédi"
+        },
+        {
+          "family": "Stoltz",
+          "given": "Gilles"
+        }
+      ],
+      "container-title": "Journal of Machine Learning Research",
+      "volume": "24",
+      "issue": "13",
+      "page": "1-33",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2006.03378"
+    },
+    "version": "arXiv v3"
+  },
   "HT10": {
     "uri": "https://www.learningtheory.org/colt2010/papers/29honda.pdf",
     "citation": {
@@ -5579,6 +5679,41 @@
     },
     "identifiers": {
       "arxiv": "1903.07839"
+    },
+    "version": ""
+  },
+  "IN07": {
+    "uri": "https://doi.org/10.1007/978-3-540-74456-6_27",
+    "citation": {
+      "id": "IN07",
+      "type": "paper-conference",
+      "title": "On Time Lookahead Algorithms for the Online Data Acknowledgement Problem",
+      "author": [
+        {
+          "family": "Imreh",
+          "given": "Csanád"
+        },
+        {
+          "family": "Németh",
+          "given": "Tamás"
+        }
+      ],
+      "container-title": "Mathematical Foundations of Computer Science 2007",
+      "collection-title": "Lecture Notes in Computer Science",
+      "volume": "4708",
+      "page": "288-297",
+      "publisher": "Springer",
+      "DOI": "10.1007/978-3-540-74456-6_27",
+      "issued": {
+        "date-parts": [
+          [
+            2007
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1007/978-3-540-74456-6_27"
     },
     "version": ""
   },
@@ -5930,6 +6065,41 @@
     },
     "identifiers": {},
     "version": ""
+  },
+  "JW06": {
+    "uri": "https://doi.org/10.1287/trsc.1060.0147",
+    "citation": {
+      "id": "JW06",
+      "type": "article-journal",
+      "title": "Online Routing Problems: Value of Advanced Information as Improved Competitive Ratios",
+      "author": [
+        {
+          "family": "Jaillet",
+          "given": "Patrick"
+        },
+        {
+          "family": "Wagner",
+          "given": "Michael R."
+        }
+      ],
+      "container-title": "Transportation Science",
+      "volume": "40",
+      "issue": "2",
+      "page": "200-210",
+      "DOI": "10.1287/trsc.1060.0147",
+      "issued": {
+        "date-parts": [
+          [
+            2006,
+            5
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1287/trsc.1060.0147"
+    },
+    "version": "authors' version, January 2006"
   },
   "JWW11": {
     "uri": "https://doi.org/10.1214/10-AAP737",
