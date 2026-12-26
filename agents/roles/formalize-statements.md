@@ -92,10 +92,12 @@ runs `formalize-statements` again on the paper once this one is merged.
    changes`. Every entry task.md names gets its `Resolved by` line in this pull request, or a reason
    under Not done. An entry without a `- Frozen statement:` line that asks for a **missing** claim
    replaces nothing: freeze the claim under a name of its own; resolve the entry only when every
-   claim it lists is frozen. If a frozen statement already says the claim, resolve it by that name.
+   claim it lists is frozen. If a frozen statement already says the claim, resolve it by that name (its docstring cites the
+   result of the entry; otherwise freeze one that does).
 9. **Checks**, once, at the end: `scripts/check-build.sh Incognita --no-sorry`,
    `scripts/check-build.sh Statements`, `lake exe audit --check`, `lake lint`,
-   `lake exe mk_all --check --lib Incognita`, `lake exe mk_all --check --lib Statements`.
+   `lake exe mk_all --check --lib Incognita`, `lake exe mk_all --check --lib Statements`, and, after the commit,
+   `python3 scripts/certify.py check --base origin/main`.
 10. **Self-check** before the end: no definition or lemma that the library or its dependencies
     (LMLExplore, LML, Statlib, TauCeti, Mathlib: AGENTS.md §6.7) already provide under another name; every definition used by a frozen statement or
     by its checks. If task.md asks for Tau Ceti's quality pass, run it too.

@@ -748,6 +748,8 @@ printf '# Errata of P001\n\n## E1 (2026-11-20, prove, m)\n- Node: thm:main\n- Pr
 git add -A; git commit -qm "log and errata"; base=$(git rev-parse HEAD)
 printf '| 2026-11-22 | m2 | P001 | known-cases | confirmed | %s |\n' "$base" >> catalogue/garden.md
 printf 'Revised in the version of 2026-11-22: fixed.\n\n## E2 (2026-11-23, garden, m)\n- Node: thm:main\n' >> papers/P001-first/errata.md
+echo 'More.' >> papers/P001-first/paper.tex; v=$(sed -n 's/^version = //p' papers/P001-first/META.toml)
+sed -i "s/^version = .*/version = $((v + 1))/" papers/P001-first/META.toml; C bib >/dev/null
 ok "certify: rows appended to garden.md, a line under an erratum, a new erratum" 'C check --base "$base" >/dev/null'
 git checkout -q -- .
 sed -i 's/| confirmed | x |/| failed | x |/' catalogue/garden.md
@@ -767,6 +769,63 @@ ok "certify: a heading that is not an entry" '[[ "$(bad "## SC 1 (2026-12-23)\n-
 ok "certify: a new entry without a label of the paper" '[[ "$(bad "## SC1 (2026-12-23)\n- Problem: x.\n")" == *"needs a line"* && "$(bad "## SC1 (2026-12-23)\n- Node: thm:nowhere\n")" == *"no label thm:nowhere"* ]]'
 ok "certify: two entries with the same number" '[[ "$(bad "## SC1 (2026-12-23)\n- Node: thm:main\n\n## SC1 (2026-12-24)\n- Node: thm:main\n")" == *"SC1 is used twice"* ]]'
 ok "certify: an entry resolved by nothing" '[[ "$(bad "## SC1 (2026-12-23)\n- Node: thm:main\nResolved by Incognita.Statements.P001.nowhere.\n")" == *"names no frozen statement"* ]]'
+# What closes an entry (audit of 2026-12-26: an entry closed by a statement about something else, or by
+# nothing, left the paper Lean-verified).
+S=Incognita.Statements; git checkout -q -- .
+printf '\\begin{lemma}\\label{lem:other} O. \\end{lemma}\n' >> papers/P001-first/paper.tex; stmt P001 other '[INC-P001, Lemma `lem:other`]'; stmt P001 main_v2 '[INC-P001, Theorem `thm:main`]'
+sc1="## SC1 (2026-12-23)\n- Node: thm:main\n"; e1="## E9 (2026-12-23, garden, m)\n- Node: thm:main\n- Problem: x.\n"
+bade() { git show "HEAD:papers/P001-first/errata.md" > papers/P001-first/errata.md; printf "\n$1" >> papers/P001-first/errata.md; C check --base "$base" 2>&1 | grep errata.md; git show "HEAD:papers/P001-first/errata.md" > papers/P001-first/errata.md; }
+ok "certify: an entry resolved by the corrected statement" '[[ "$(bad "${sc1}- Frozen statement: $S.P001.main\nResolved by $S.P001.main_v2 (statements pull request).\n")" != *statement-corrections* ]]'
+ok "certify: resolved by the statement it says is wrong" '[[ "$(bad "${sc1}- Frozen statement: $S.P001.main\nResolved by $S.P001.main.\n")" == *"names no frozen statement"* ]]'
+stmt P001 both '[INC-P001, Theorem `thm:main` and Lemma `lem:other`]'; stmt P001 onlydef '[INC-P001, Definition `def:d`]'
+ok "certify: a replacement keeps every result of the statement" '[[ "$(bad "${sc1}- Frozen statement: $S.P001.both\nResolved by $S.P001.main_v2.\n")" == *"are on thm:main, not on lem:other"* && "$(bad "${sc1}- Frozen statement: $S.P001.both\nResolved by $S.P001.main_v2 and $S.P001.other.\n")" != *statement-corrections* ]]'
+ok "certify: a replacement on a definition only" '[[ "$(bad "${sc1}- Frozen statement: $S.P001.main\nResolved by $S.P001.onlydef.\n")" == *"on no result of paper.tex"* ]]'
+ok "certify: the statement to replace says on which result, not the line Node" '[[ "$(bad "${sc1}- Frozen statement: $S.P001.other\nResolved by $S.P001.main_v2.\n")" == *"are on thm:main, not on lem:other"* ]]'
+ok "certify: an erratum resolved by the version that names a statement in passing" '[ -z "$(bade "${e1}Revised in the version of 2026-12-24: fixed.\nResolved by the version of 2026-12-24: no frozen statement changes ($S.P001.other, $S.P002.main use it).\n")$(bade "${e1}- Frozen statement: $S.P001.main\nRevised in the version of 2026-12-24: fixed.\nResolved by the version of 2026-12-24: no frozen statement changes ($S.P001.main holds).\n")" ]'
+rm -f Statements/P001/both.* Statements/P001/onlydef.*
+ok "certify: resolved by a statement of another paper" '[[ "$(bad "${sc1}Resolved by $S.P002.main.\n")" == *"names no frozen statement of the paper"* ]]'
+ok "certify: resolved by a statement on another result" '[[ "$(bad "${sc1}Resolved by $S.P001.other.\n")" == *"are on lem:other, not on thm:main"* ]]'
+ok "certify: a correction resolved by a version only" '[[ "$(bad "${sc1}Resolved by the version of 2026-12-23: no frozen statement changes.\n")" == *"names no frozen statement"* ]]'
+ok "certify: two frozen statements on one line, or one that does not exist" '[[ "$(bad "${sc1}- Frozen statement: $S.P001.main, $S.P001.other\n")" == *"one entry per statement"* && "$(bad "${sc1}- Frozen statement: $S.P001.nowhere\n")$(bad "${sc1}- Frozen statement: $S.P001.main\n- Frozen statement: $S.P001.other\n")" == *"one entry per statement"*"one entry per statement"* ]]'
+ok "certify: an erratum revised then resolved by the version" '[ -z "$(bade "${e1}Revised in the version of 2026-12-24: fixed.\nResolved by the version of 2026-12-24: no frozen statement changes.\n")" ]'
+ok "certify: an erratum resolved without a revision" '[[ "$(bade "${e1}Resolved by the version of 2026-12-24: no frozen statement changes.\n")" == *"resolved but not revised"* ]]'
+ok "certify: a correction recorded on a definition, or on a result that is gone" '[[ "$(bad "## SC1 (2026-12-23)\n- Node: def:d\n- Frozen statement: $S.P001.main\nResolved by $S.P001.main_v2.\n")$(bad "## SC1 (2026-12-23)\n- Node: lem:other\n- Frozen statement: $S.P001.gone\nResolved by $S.P001.other.\n")" != *"Resolved by"* ]]'
+printf '\n%b' "${e1}- Frozen statement: $S.P001.main\nRevised in the version of 2026-12-24: x.\nResolved by the version of 2026-12-24: no frozen statement changes.\n" >> papers/P001-first/errata.md
+git add -A; git commit -qm "resolved"; printf 'Resolved by %s.P001.other.\n' $S >> papers/P001-first/errata.md
+ok "certify: a statement named later on a resolved entry is checked too" '[[ "$(C check --base HEAD 2>&1)" == *"are on lem:other, not on thm:main"* ]]'
+git checkout -q -- papers/P001-first/errata.md
+ok "certify: an old revised entry asks for nothing when the paper does not change" '[ -z "$(printf "\n## E10 (2026-12-24, prove, m)\n- Node: thm:main\n- Problem: y.\n" >> papers/P001-first/errata.md; C check --base HEAD 2>&1 | grep errata.md)" ]'
+git reset -q --mixed HEAD^; git checkout -q -- papers/P001-first/errata.md
+git checkout -q -- papers/P001-first/paper.tex
+ok "certify: a revision without a new paper.tex" '[[ "$(bade "${e1}Revised in the version of 2026-12-24: fixed.\n")" == *"without a new version of paper.tex"* ]]'
+ok "certify: nor with the date of an earlier version" '[[ "$(bade "${e1/12-23/11-19}Revised in the version of 2026-11-20: there.\n")" == *"without a new version"* ]]'
+rm -f Statements/P001/other.* Statements/P001/main_v2.*
+git checkout -q -- .
+ok "certify: a subtitle inside an entry" '[[ "$(bad "${sc1}### Details\nx\n")" != *"is not an entry"* && "$(bad "${sc1}### SC2 (2026-12-23)\n")$(bad "${sc1}## Details\n")" == *"is not an entry"*"is not an entry"* ]]'
+ok "certify: an entry in disguise" '[[ "$(bad "**SC1** (2026-12-23) - Node: thm:main\n")" == *"is not an entry"* && "$(bad "${sc1}\n**SC2** (2026-12-23)\n")" == *"is not an entry"* && "$(bad "Correction 1: thm:main\n")" == *"is not an entry"* && "$(bad "Conventions of these entries, as in E1.\n\n$sc1")" != *"is not an entry"* ]]'
+# Results that Paper.results would not count.
+hid() { git show HEAD:papers/P001-first/paper.tex > papers/P001-first/paper.tex; printf '%s\n' "$1" >> papers/P001-first/paper.tex; C check 2>&1 | grep "P001-first/paper.tex"; git checkout -q -- papers/P001-first/paper.tex; }
+for x in '\begin{claim}\label{x} C. \end{claim}' '\begin{theorem*} T. \end{theorem*}' '\begin {theorem} T. \end{theorem}' '\newtheorem{thmx}{Theorem}' '\input{appendix}' '\usepackage{./mine}' \
+  '\begin{lemma}\label{cite:a} L. \end{lemma}' '\begin{lemma}\label{cite:a} \cite{K7} L. \end{lemma} \begin{proof} x \end{proof}' '\begin{lemma}\label{cite:a} \cite{K7} L. \end{lemma} \begin{proof}[Proof of Lemma~\ref{cite:a}] x \end{proof}' \
+  '\begin{lemma}\label{cite:a} \cite{K7} L. \begin{proof} x \end{proof}\end{lemma} y' '\begin{proof}\proves{cite:a} x \end{proof}' '\begin{proof}[Proof of \cref{cite:a}] x \end{proof}' '\begin{restatable}{lemma}{x} L. \end{restatable}' \
+  '\begin{lemma} A. \begin{lemma} B. \end{lemma} \end{lemma}' '\newcommand{\bt}{\begin{theorem}} \bt A. \end{theorem} \bt B. \end{theorem}' '\end {theorem}' '\theorem T. \endtheorem' '\usepackage{a,./mine}'; do
+  ok "certify: refused in paper.tex: ${x:0:60}" '[ -n "$(hid "$x")" ]'
+done
+ok "certify: what looks like it and is not" '[ -z "$(hid "\\includegraphics{a} \\inputenc % \\input{x}
+\\begin{theorem}[{\\citep[Theorem~1]{K7}}]\\label{cite:K7-1} C. \\end{theorem} \\usepackage{../../templates/paper/blueprint-macros} We claim it.
+\\begin{lemma}\\label{cite:b} \\cite{K7} L. \\end{lemma} \\begin{proof}[Proof of Theorem~\\ref{thm:main}, by \\ref{cite:b}] x \\end{proof}")" ]'
+ok "certify: a dependency cited by citealp needs depends_on" '[[ "$(hid "See \\citealp[Theorem 1]{INC-P002}.")" == *depends_on* ]]'
+# The number of statements a check of the whole paper says it read.
+gb() { printf '| 2026-12-26 | m | %s | back-translation | %s | %s |\n' "$1" "$2" "$base" >> catalogue/garden.md; C check --base "$base" 2>&1 | grep garden.md; git checkout -q -- catalogue/garden.md; }
+ok "certify: the whole paper, with its number of statements" '[ -z "$(gb "P001 (1 frozen statements)" "confirmed: x")$(gb "P001 thm:main" confirmed)" ]'
+ok "certify: the whole paper, not checked: no number to give" '[ -z "$(gb P001 "not checked: too long")" ]'
+(base0=$base; base=0123456; printf '| 2026-12-26 | m | P001 (1 frozen statements) | back-translation | confirmed | %s |\n' "$base" >> catalogue/garden.md; C check --base "$base0" 2>&1) > "$t/gb.out"; git checkout -q -- catalogue/garden.md
+ok "certify: the whole paper, at a commit that is not there" 'grep -q "no known number of frozen statements" "$t/gb.out"'
+stmt P001 main_v2 '[INC-P001, Theorem `thm:main`]'; printf '# SC\n\n## SC1 (2026-12-23, garden, m)\n- Node: thm:main\n- Frozen statement: Incognita.Statements.P001.main\nResolved by Incognita.Statements.P001.main_v2.\n' > papers/P001-first/statement-corrections.md
+git add -A; git commit -qm "one replaced"
+ok "certify: a replaced statement does not count" '(base=$(git rev-parse HEAD); [ -z "$(gb "P001 (1 frozen statements)" confirmed)" ] && [[ "$(gb "P001 (2 frozen statements)" confirmed)" == *"has 1 frozen"* ]])'
+git reset -q --hard HEAD^
+ok "certify: the whole paper, without it or with another" '[[ "$(gb P001 confirmed)" == *"how many statements"* && "$(gb "P001 (3 frozen statements)" confirmed)" == *"has 1 frozen statements"* ]]'
 printf '# Errata of P001\n' > papers/P001-first/errata.md
 ok "certify: an erratum is never deleted" '[[ "$(C check --base "$base" 2>&1)" == *"entries were removed"* ]]'
 git checkout -q -- .

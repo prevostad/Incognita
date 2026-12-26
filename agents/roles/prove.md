@@ -65,8 +65,9 @@ lift the certification of every paper built on them (AGENTS.md sections 5.6 and 
    line `status = "refuted"`. An `E<k>` makes the paper disputed, an `SC<n>` keeps it below level 2; the loop merges such a pull request
    after review like any other (category `corrections`, owner 2026-12-01), then runs `revise` or `formalize-statements`.
 8. **Checks**, once, at the end: `scripts/check-build.sh Incognita --no-sorry`,
-   `lake exe audit --check`, `lake lint`, `lake exe mk_all --check --lib Incognita`, and
-   `scripts/build.sh Exploration` if you touched it.
+   `lake exe audit --check`, `lake lint`, `lake exe mk_all --check --lib Incognita`,
+   `scripts/build.sh Exploration` if you touched it, and, after the commit, `python3 scripts/certify.py check
+   --base origin/main` if you added an entry to `errata.md` or `statement-corrections.md`.
 9. **Self-check** before the end: no lemma that the library or its dependencies already provide
    (search `Incognita/` and the dependencies, LMLExplore, LML, Statlib, TauCeti, Mathlib, before
    proving a general step: AGENTS.md §6.7); no lemma

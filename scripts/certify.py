@@ -110,7 +110,25 @@ NODE_PART = re.compile(r"^[`)]*\s*(?:,\s*(?:item|part)\s*)?\(([a-z]|[ivx]+)\)")
 RESULT_ENVS = ("theorem", "proposition", "corollary", "lemma")
 TEX_LABEL = re.compile(r"^[A-Za-z0-9_.:-]+$")
 LEAN_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_.']*$")
-INC_CITE = re.compile(r"\\cite[pt]?\*?(?:\[[^\]]*\])*\{([^}]*)\}")
+INC_CITE = re.compile(r"\\[Cc]ite(?:p|t|alp|alt|author|year|yearpar)?\*?(?:\s*\[[^\]]*\])*\s*\{([^}]*)\}")
+# The environments of paper.tex: the results, and those that hold none. Any other is refused by check
+# (unreadable_results): a "claim" would be a result that Paper.results does not count. Add here a new
+# one that holds no result.
+OTHER_ENVS = set("""document abstract definition assumption remark example openquestion proof setgoal algorithm algorithm*
+    algorithmic appendices enumerate itemize description center quote quotation flushleft flushright minipage multicols tabbing
+    tabular tabular* tabularx longtable array table table* threeparttable figure figure* wrapfigure
+    subfigure tikzpicture axis semilogxaxis semilogyaxis loglogaxis groupplot scope math displaymath eqnarray eqnarray*
+    equation equation* align align* aligned alignat alignat* alignedat flalign flalign* gather gather* gathered multline
+    multline* split subequations cases dcases rcases matrix pmatrix pmatrix* bmatrix bmatrix* Bmatrix Bmatrix* vmatrix vmatrix* Vmatrix
+    Vmatrix* smallmatrix subtable sidewaystable verbatim lstlisting""".split())
+# What else would hide one.
+HIDES_RESULTS = (
+    (re.compile(r"\\(?:new\w*theorem\w*|declaretheorem|spnewtheorem|(?:re)?newenvironment|\w*DocumentEnvironment)\b"),
+     "an environment of its own"),
+    (re.compile(r"\\(?:end)?(?:%s)(?![A-Za-z])" % "|".join(RESULT_ENVS)), "an environment written as a command"),
+    (re.compile(r"\\(?:input|include|subfile|import|subimport|InputIfFileExists)(?![A-Za-z])"), "a part in another file"),
+    (re.compile(r"\\(?:begin|end)(?:\s+\{|\{\s)\s*\w+"), "a space before or in the braces"),
+)
 
 
 class Fail(Exception):
@@ -591,9 +609,21 @@ def same_commit(a, b):
     return bool(a and b) and re.match(r"^[0-9a-f]{7,40}$", a) is not None and (a.startswith(b) or b.startswith(a))
 
 
-def garden_well_formed(old, new, checks_changed=False):
+def active_statements(repo, prefix, sha):
+    """The number of frozen statements of the paper that count (not superseded) at the commit `sha`;
+    None when the commit or the paper is not there."""
+    t = Tree(repo, sha)
+    p = by_prefix(papers(t)).get(prefix)
+    if p is None:
+        return None
+    locked = {f[:-5] for f in t.ls("Statements/" + prefix) if f.endswith(".lock")}
+    return len(locked - set(superseded(p, locked)))
+
+
+def garden_well_formed(old, new, checks_changed=False, active=lambda prefix, sha: None):
     """The rows a pull request adds to garden.md are read as they are meant (catalogue/README.md). Only a
-    change of this script (the owner's) may say that the checks changed."""
+    change of this script (the owner's) may say that the checks changed. active(prefix, sha): the number of
+    statements a check of the whole paper reads (active_statements)."""
     errs, had = [], (old or "").splitlines()
     for line in (new or "").splitlines()[len(trim(had)):]:
         if not line.startswith("|"):
@@ -615,6 +645,13 @@ def garden_well_formed(old, new, checks_changed=False):
                 errs.append('%s: the item is "P001", "P001 <labels>", or "P001 (since <commit>)" with the commit of '
                             'the last pass of this check over the whole paper, below the last row `reset` (none: read '
                             'the whole paper again)' % where)
+        if WHOLE_PAPER.match(c[2]) and re.match(r"[0-9a-f]{7,40}$", c[-1]):
+            said, n = re.search(r"\((\d+)", c[2]), active(c[2][:4], c[-1])
+            if c[3] == "back-translation" and not said and not c[4].startswith("not checked"):
+                errs.append('%s: write how many statements were read: "%s (<n> frozen statements)"' % (where, c[2]))
+            elif said and int(said.group(1)) != n:
+                errs.append("%s: %s has %s frozen statements that count at %s, not %s: a check of a part names its "
+                            "labels" % (where, c[2][:4], "no known number of" if n is None else n, c[-1][:12], said.group(1)))
         if not re.match(r"confirmed\b|failed\b.*\b(E|SC)\d|incomplete: *SC\d|not checked: *\S", c[4]):
             errs.append('%s: the outcome is "confirmed: ...", "failed: ..." with its entry E<k> or SC<n>, '
                         '"incomplete: SC<n>" or "not checked: <why>"' % where)
@@ -1185,6 +1222,7 @@ def check_tree(tree, base=None):
                     break
         if re.search(r"\\(leanok|mathlibok)\b", t):
             errors.append("papers/%s/paper.tex: \\leanok and \\mathlibok come from the audit, never from the paper" % p.dir)
+        errors += unreadable_results(p)
     # Boxes come only from certification.tex (generated): no .tex file of a paper may set them, nor
     # touch the internals of blueprint-macros.sty (only the switch \ifincognita@blueprint is read).
     for d in tree.ls("papers"):
@@ -1264,7 +1302,8 @@ def check_tree(tree, base=None):
         if old is not None:
             errors += lines_append_only(old, tree.read("catalogue/garden.md"), "catalogue/garden.md")
             errors += garden_well_formed(old, tree.read("catalogue/garden.md"), bt.read("scripts/certify.py")
-                                         != tree.read("scripts/certify.py"))
+                                         != tree.read("scripts/certify.py"),
+                                         lambda prefix, sha: active_statements(tree.repo, prefix, sha))
         # Errata and statement corrections: entries never edited, renumbered or deleted; under an
         # entry, only the lines of later roles (`Revised in …`, `Resolved by …`).
         for d in bt.ls("papers"):
@@ -1273,9 +1312,11 @@ def check_tree(tree, base=None):
                 if old is not None:
                     errors += entries_append_only(old, tree.read("papers/%s/%s" % (d, f)), "papers/%s/%s" % (d, f))
         for p in ps:
+            b = bidx.get(p.prefix)
             for f, kind in (("errata.md", "E"), ("statement-corrections.md", "SC")):
                 where = "papers/%s/%s" % (p.dir, f)
-                errors += entries_well_formed(tree, p, bt.read(where) or "", tree.read(where) or "", kind, where)
+                errors += entries_well_formed(tree, p, bt.read(where) or "", tree.read(where) or "", kind, where,
+                                              b is None or b.tex != p.tex)
     # Sub-roadmaps: the parent exists, has the same domain, and the tree has no cycle.
     for r in tree.ls("roadmaps"):
         text = tree.read("roadmaps/%s/ROADMAP.md" % r)
@@ -1295,6 +1336,38 @@ def check_tree(tree, base=None):
             seen.add(cur)
             cur = roadmap_parent(tree.read("roadmaps/%s/ROADMAP.md" % cur))
     return errors
+
+
+def unreadable_results(p):
+    """Results of paper.tex that Paper.results would not count, or would take for cited ones: the paper
+    would be Lean-verified without them (AGENTS.md 9). Refused, never skipped."""
+    where, t = "papers/%s/paper.tex" % p.dir, strip_comments(p.tex)
+    bad = [(m.group(0), what) for rx, what in HIDES_RESULTS for m in [rx.search(t)] if m]
+    bad += [("\\begin{%s}" % e, "an environment that is not in the list of certify.py (OTHER_ENVS, the owner's)")
+            for e in sorted(set(re.findall(r"\\begin\{([^}]*)\}", t)) - set(RESULT_ENVS) - OTHER_ENVS)]
+    for m in re.finditer(r"\\(?:usepackage|RequirePackage)\s*(?:\[[^\]]*\])?\s*\{([^}]*)\}", t):
+        if any("/" in x and not re.match(r"\.\./\.\./templates/paper/[\w-]+$", x.strip()) for x in m.group(1).split(",")):
+            bad.append((m.group(0), "a package of its own"))
+    n = [len(re.findall(r"\\%s\{(?:%s)\}" % (b, "|".join(RESULT_ENVS)), t)) for b in ("begin", "end")]
+    if n != [len(p.results())] * 2:
+        bad.append(("%d \\begin, %d \\end" % tuple(n), "%d results read: one is nested in another or hidden in a macro"
+                    % len(p.results())))
+    errs = ['%s: "%s": %s: certify.py would not count its results. Use the environments of '
+            "blueprint-macros.sty, in paper.tex itself" % (where, a, what) for a, what in bad]
+    # A cited result (label cite:) cites its source and has no proof here (AGENTS.md 5.2).
+    proof = r"\\begin\{proof\}\s*(?:\[((?:[^\[\]]|\[[^\]]*\])*)\])?((?:\s*\\(?:uses|proves|label)\{[^}]*\})*)"
+    for m in re.finditer(r"\\begin\{(%s)\}(.*?)\\end\{\1\}\s*(?:%s)?" % ("|".join(RESULT_ENVS), proof), t, re.S):
+        lab = re.search(r"\\label\{\s*(cite:[^}]*?)\s*\}", m.group(2))
+        if lab and not re.search(r"\\[Cc]ite", m.group(2)):
+            errs.append("%s: %s is a cited result (label cite:) without a citation" % (where, lab.group(1)))
+        if lab and "\\begin{proof}" in m.group(0) and not re.search(r"ref\*?\{|\\proves\{", (m.group(3) or "") + (m.group(4) or "")):
+            errs.append("%s: %s is proved here: it is a result of the paper, not a cited one (label cite:); the proof of "
+                        "another result begins with \\proves{<label>}" % (where, lab.group(1)))
+    for m in re.finditer(proof, t):
+        of = re.findall(r"\\proves\{([^}]*)\}", m.group(2)) or re.findall(r"ref\*?\{([^}]*)\}", m.group(1) or "")
+        if of and all(x.strip().startswith("cite:") for x in of):
+            errs.append("%s: %s is proved here: it is a result of the paper, not a cited one (label cite:)" % (where, of[0]))
+    return errs
 
 
 def reader_rules(tree, p):
@@ -1323,33 +1396,76 @@ def lines_append_only(old, new, where):
     return []
 
 
-def entries_well_formed(tree, p, old, new, kind, where):
-    """The entries a pull request adds or resolves can be read by the certification and by the loop: a
-    heading `## <kind><n> (…` with a number of its own, a line `- Node:` whose labels are in paper.tex, and a `Resolved by` line that
-    names a frozen statement (its lock exists) or `the version of <date>`."""
+def entries_well_formed(tree, p, old, new, kind, where, new_version):
+    """The entries a pull request adds, revises or resolves can be read by the certification and by the loop,
+    and are closed by what they ask for (papers/README.md): a heading `## <kind><n> (…` with a number of its own, a
+    line `- Node:` whose labels are in paper.tex, one frozen statement of the paper at most on
+    `- Frozen statement:`; a `Revised in` line comes with a new paper.tex (new_version); a `Resolved by`
+    line names a frozen statement on the result it is about or, for an erratum already revised, `the
+    version of <date>`. What cannot be read is refused, never skipped."""
     errs, had = [], set(old.splitlines())
     was, ids = [e[0] for e in entries(old, (kind,))], [e[0] for e in entries(new, (kind,))]
     for i in sorted(set(ids)):   # two pull requests that took the same number
         if ids.count(i) > max(1, was.count(i)):
             errs.append("%s: %s is used twice: take the next free number" % (where, i))
+    head = True   # before the first entry: a title and a text, no entry in disguise
     for line in new.splitlines():
-        if line not in had and re.match(r"^#+\s*(E|SC)\s*\d", line) and not re.match(r"^## %s\d+ \(" % kind, line):
+        entry = re.match(r"^## %s\d+ \(" % kind, line)
+        head = head and not entry
+        if line in had or entry:
+            continue
+        name = r"(e|sc|erratum|correction|statement correction)\s*\d"
+        if re.match(r"^\s*##(?!#)", line) or re.match(r"(?i)^\s*#+\s*" + name, line) or \
+                re.match(r"(?i)^[\s*_>-]*(e|sc)\s?\d+\b[\s*_:.]*\(\d{4}-", line) or \
+                head and re.match(r"(?i)^[\s*_>-]*" + name, line):
             errs.append('%s: "%s" is not an entry: write "## %s<n> (<date>, <role>, <model>)"' % (where, line[:40], kind))
+    locked = {f[:-5] for f in tree.ls("Statements/" + p.prefix) if f.endswith(".lock")}
+    full = "Incognita.Statements.%s." % p.prefix
+
+    results = {lab for _env, lab in p.results() if lab}
+
+    def nodes(names):   # the results of the paper that these frozen statements are on
+        return {lab for n in names for lab, _part in statement_nodes(tree, p.prefix, n)} & results
+
     before = {e[0]: e for e in entries(old, (kind,))}
     for e in entries(new, (kind,)):
+        was_revised, was_named = (before[e[0]][1], before[e[0]][5] if before[e[0]][2] else None) if e[0] in before \
+            else (False, None)
+        node = next((x for x in e[4] if x.startswith("- Node:")), "")
+        labels = NODE_LABEL.findall(node)
+        replaced = [x.split(":", 1)[1].strip().replace("`", "") for x in e[4] if x.startswith("- Frozen statement:")]
         if e[0] not in before:
-            node = next((x for x in e[4] if x.startswith("- Node:")), "")
-            labels = NODE_LABEL.findall(node)
             for lab in labels:
                 if "\\label{%s}" % lab not in p.tex:
                     errs.append("%s: %s: no label %s in paper.tex" % (where, e[0], lab))
             if kind == "SC" and not labels:   # an erratum may be about a remark or a sentence
                 errs.append('%s: %s needs a line "- Node: <label>" with a label of paper.tex' % (where, e[0]))
-        if e[2] and not (e[0] in before and before[e[0]][2]):
-            lines = [re.sub(r"^- ", "", x) for x in e[4]]
-            named = any(tree.exists("Statements/%s/%s.lock" % n) for n in e[5])
-            if not named and not any(x.startswith("Resolved by the version of ") for x in lines):
-                errs.append('%s: %s: "Resolved by" names no frozen statement of the library' % (where, e[0]))
+            if len(replaced) > 1 or any(not r.startswith(full) or r[len(full):] not in locked for r in replaced):
+                errs.append('%s: %s: "- Frozen statement:" names one frozen statement of the paper, %s<name>, and '
+                            "nothing else (one entry per statement)" % (where, e[0], full))
+        if e[1] and not was_revised and not new_version:
+            errs.append('%s: %s: "Revised in" without a new version of paper.tex' % (where, e[0]))
+        if not e[2] or was_named == e[5]:
+            continue
+        by_version = any(re.sub(r"^- ", "", x).startswith("Resolved by the version of ") for x in e[4])
+        if kind == "E" and not e[1]:
+            errs.append('%s: %s is resolved but not revised: a "Revised in" line comes first (revise)' % (where, e[0]))
+        others = [(prefix, n) for prefix, n in e[5] if "Incognita.Statements.%s.%s" % (prefix, n) != e[3]]
+        if kind == "E" and by_version and not (e[3] and others):   # a name in passing replaces nothing
+            continue
+        named = [n for prefix, n in others if prefix == p.prefix and n in locked]
+        about = nodes(named)
+        if not named:
+            errs.append('%s: %s: "Resolved by" names no frozen statement of the paper (but the one to replace)' % (where, e[0]))
+        elif not about and (nodes([e[3].removeprefix(full)]) if e[3] else set(labels) & results):
+            errs.append('%s: %s: the statements on "Resolved by" are on no result of paper.tex' % (where, e[0]))
+        elif about:   # on the result they replace, else on a node of the entry (a definition, or a label that is gone, says nothing)
+            due = nodes([e[3].removeprefix(full)]) if e[3] else set()
+            lost = due - about or (set() if due or about & set(labels) else set(labels) & results)
+            if lost:
+                errs.append('%s: %s: the statements on "Resolved by" are on %s, not on %s: name all the statements that '
+                            "replace it, or freeze one whose docstring cites that result"
+                            % (where, e[0], ", ".join(sorted(about)), ", ".join(sorted(lost))))
     return errs
 
 
