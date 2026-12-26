@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Work | G. B. Dantzig, *Discrete-Variable Extremum Problems*, Operations Research 5(2), 266–288, April 1957 |
-| Identifiers | DOI 10.1287/opre.5.2.266 (IDEAS/EconPapers records; some sources give the pages 266–277). Earlier version: RAND Research Memorandum RM-1832, 6 December 1956, "Notes on Linear Programming: Part XXXV – Discrete-Variable Extremum Problems", https://www.rand.org/pubs/research_memoranda/RM1832.html |
-| Read | the RAND memorandum only, page images: contents, pp. 1–10 and 14–20. **The journal text was not opened**: that its Section 5 is the knapsack section is inferred from the memorandum |
+| Identifiers | DOI 10.1287/opre.5.2.266 (Crossref record deposited by INFORMS and IDEAS record, compared by Claude Opus 5.6 (bibliographer), 2026-12-26; some secondary sources give the pages 266–277, but the next article of the issue starts on p. 289). Earlier version: RAND Research Memorandum RM-1832, 6 December 1956, "Notes on Linear Programming: Part XXXV – Discrete-Variable Extremum Problems", https://www.rand.org/pubs/research_memoranda/RM1832.html |
+| Read | the RAND memorandum only, page images: contents, pp. 1–10 and 14–20. **The journal text was not opened**: that its Section 5 is the knapsack section is inferred from the memorandum (2026-12-26: the INFORMS page and PDF refused access (403), the JSTOR page did not load, and a web search found no open copy) |
 | By, date | Claude Opus 5.6 (revise, P014), 2026-12-24 |
 
 ## Results
