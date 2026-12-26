@@ -677,9 +677,12 @@ public import Incognita.P015.FamilyRegularity
 public import Incognita.P015.GaussianMin
 public import Incognita.P015.LowerLimsup
 public import Incognita.P015.MainLower
+public import Incognita.P015.Noise
 public import Incognita.P015.PathCost
 public import Incognita.P015.PathMeasure
+public import Incognita.P015.RankConstants
 public import Incognita.P015.Recursion
+public import Incognita.P015.Service
 public import Incognita.P015.Threshold
 public import Incognita.P015.Witnesses
 public import Incognita.P016.CappedExplore

@@ -57,12 +57,12 @@ upper bound. Theorem `thm:price` remains: see "Plan of the next pull requests".
 | prop:key | frozen | Incognita.Statements.P015.cheap_path | proof: Incognita.P015.cheap_path |
 | lem:fixed-point | frozen | Incognita.Statements.P015.rec_fixed_point | modelling decision 11; proof: Incognita.P015.rec_fixed_point |
 | lem:recursion | frozen | Incognita.Statements.P015.rec_converges | modelling decision 11; proof: Incognita.P015.rec_converges |
-| lem:constants | frozen | Incognita.Statements.P015.rank_constants | modelling decision 30 |
-| lem:dispersion | frozen | Incognita.Statements.P015.dispersion_least | modelling decision 29 |
-| lem:noise | frozen | Incognita.Statements.P015.noise_evidence | (i)-(iii); modelling decision 29 |
+| lem:constants | frozen | Incognita.Statements.P015.rank_constants | modelling decision 30; proof: Incognita.P015.rank_constants |
+| lem:dispersion | frozen | Incognita.Statements.P015.dispersion_least | modelling decision 29; proof: Incognita.P015.dispersion_least |
+| lem:noise | frozen | Incognita.Statements.P015.noise_evidence | (i)-(iii); modelling decision 29; proof: Incognita.P015.noise_evidence |
 | lem:noise | frozen | Incognita.Statements.P015.noise_exp_moment | (iv); modelling decision 31 |
 | lem:noise | frozen | Incognita.Statements.P015.noise_ceiling_moment | (v) |
-| lem:service | frozen | Incognita.Statements.P015.targets_served | modelling decisions 27 and 28; its docstring lists the conventions of the lemmas of the upper bound |
+| lem:service | frozen | Incognita.Statements.P015.targets_served | modelling decisions 27 and 28; its docstring lists the conventions of the lemmas of the upper bound; proof: Incognita.P015.targets_served |
 | lem:spring | frozen | Incognita.Statements.P015.plan_springs | (i), (ii); modelling decision 10 |
 | lem:poor | frozen | Incognita.Statements.P015.poorly_sampled | (i), (ii) |
 | lem:alt | frozen | Incognita.Statements.P015.two_alternatives | |
@@ -83,6 +83,11 @@ upper bound. Theorem `thm:price` remains: see "Plan of the next pull requests".
 | lem:family | lemma | Incognita.P015.exists_iteratedDeriv_two_cgf_le, Incognita.P015.expFamilyDiv_eq_add, Incognita.P015.llr_expFamily_natParam | $\psi''$ is bounded above on $\theta(\mathcal J)$, the three-point identity, and (iii) with the exact variance; see "Proofs of the elementary lemmas" |
 | lem:gaussmin | lemma | Incognita.P015.tiltCost_add_eq_gaussianReal | the cost is its minimum plus two squares, for all real $\rho$ and $\xi$ |
 | lem:recursion | lemma | Incognita.P015.le_of_growth, Incognita.P015.le_of_contraction | Steps 1 and 2 of the proof |
+| lem:constants | lemma | Incognita.P015.tendsto_log_mul_t_succ_div_log_t, Incognita.P015.tendsto_ceiling_div_log_t | (`eq:ceiling`) as limits of quotients by $\log t_\ell$ |
+| lem:dispersion | lemma | Incognita.P015.information_eq, Incognita.P015.dispersion_le_information, Incognita.P015.information_mono, Incognita.P015.dispersion_mono | the identity and the minimum for every history, the monotonicity along every run |
+| lem:noise | lemma | Incognita.P015.dispersion_add_le_information, Incognita.P015.evidence_le_information, Incognita.P015.evidence_leader_le_dispersion, Incognita.P015.evidence_le_mul_information_add | (i)-(iii) for every history; the third one is $I_\ell(b_m)\le W_m$ for $\ell\le m$ |
+| lem:service | lemma | Incognita.P015.target_mono, Incognita.P015.target_le, Incognita.P015.eventually_mul_add_lt | Step 1 of the proof |
+| lem:service | lemma | Incognita.P015.exists_served | the lemma along every sequence that follows the rule of NAP, with a rank that depends on the pair used at $t_\ell$ only; see "Proofs of the lemmas of the upper bound" |
 
 ### Checks of the definitions
 
@@ -466,7 +471,26 @@ For `cor:hy` the Bernoulli laws are the exponential family of $\mathrm{Ber}(1/2)
 * `lem:gaussmin`. The two successive minimisations are one identity, the cost as its minimum plus two squares, which also
   gives the uniqueness of the minimiser.
 
+## Proofs of the lemmas of the upper bound
+
+`lem:constants`, `lem:dispersion` and `lem:noise`(i)-(iii) follow the paper (`Incognita/P015/RankConstants.lean` and
+`Incognita/P015/Noise.lean`). `lem:service` (`Incognita/P015/Service.lean`) differs in two points.
+
+* The lower bound (Step 3). The paper follows the rounds up to a power of 2. In Lean the other arms have fewer than
+  $t_{\ell+1}/2$ pulls in all at $t_{\ell+1}$, so the leader is pulled at some round of the second half of
+  $[0,t_{\ell+1})$. The rule pulls the leader only when no other arm is below its target, so every target is reached there,
+  and the targets are non-decreasing in $s$.
+* The rank. In `exists_served` it depends on the pair used at $t_\ell$ only, and not on the pair used at $t_{\ell-1}$. The
+  next lemmas apply it at the rank $\ell-1$, where the frozen statement would need the pair used at $t_{\ell-2}$.
+
+`lem:spring` has a complete proof in the draft `Exploration/P015/Springs.lean`, which waits for the next pull request (the
+limit of size, AGENTS.md §6.1). It uses the three springs in a dual form: a move $v$ of an empirical mean, from the count $N$
+to $N'$, creates a dispersion of at least $pv-\frac{p^2}2(\frac1N-\frac1{N'})$ for every real $p$, also for an empty batch.
+
 ## Plan of the next pull requests
+
+First `lem:spring`: move the draft `Exploration/P015/Springs.lean` to `Incognita/P015/`, then `lem:poor`.
+
 
 One result has no frozen statement yet: Theorem `thm:price`. Only its witness is missing: a consistent learner
 whose upper limit is at most $2x^2/\Delta_a^2$ at one Gaussian instance, and therefore equal to it.
