@@ -5,16 +5,13 @@ Authors: Incognita contributors
 -/
 module
 
-public import Exploration.P016.InnerAlternative
 public import Incognita.P013.ConstantContinuity
 public import Incognita.P013.RefinedUpperBound
+public import Incognita.P016.InnerAlternative
 public import Incognita.P016.SameLaws
 public import Incognita.P016.StrictAlternatives
 
-/-! # P016, thm:main: the sample-path lower bound (draft)
-
-Complete, without `sorry`: it waits here only for the size limit of a pull request, and the next
-proof pull request moves it to `Incognita/P016/`, with `InnerAlternative`.
+/-! # P016, thm:main: the sample-path lower bound
 
 Proof of `Incognita.Statements.P016.sample_path_lower_bound` [INC-P016, Theorem `thm:main`],
 following the paper.
@@ -29,11 +26,11 @@ following the paper.
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory InformationTheory Filter LMLExplore.Identification
-open Incognita.TransferBandits Incognita.P016
+open Incognita.TransferBandits
 
 open scoped ENNReal Topology
 
-namespace Incognita.Exploration.P016
+namespace Incognita.P016
 
 section Events
 
@@ -380,8 +377,7 @@ theorem sample_path_lower_bound {α : Type*} [Fintype α] [MeasurableSpace α]
   have hgame : ∀ T, IsProbabilityMeasure (sourceGame ν' ρ ν π T) := fun T ↦ by
     unfold sourceGame
     infer_instance
-  have hbest : bestMean ν ≤ 1 := ciSup_le fun k ↦
-    (integral_id_mem_Icc_of_ae_mem_Icc (hν.2 k)).2
+  have hbest : bestMean ν ≤ 1 := P008.bestMean_le_one hν
   have hD0 : ∀ c, 0 ≤ unitArmConstant 𝓕 L ν ν' a c := fun c ↦
     Real.sInf_nonneg fun _ hx ↦ hx.1.le
   obtain ⟨P, hP⟩ : ∃ P : ProbabilityMeasure ℝ, (P : Measure ℝ) = ν a := ⟨⟨ν a, inferInstance⟩, rfl⟩
@@ -454,4 +450,4 @@ theorem sample_path_lower_bound {α : Type*} [Fintype α] [MeasurableSpace α]
         exact absurd hlt (Nat.cast_nonneg _).not_gt
       · exact (div_le_iff₀ h0).1 hle'
 
-end Incognita.Exploration.P016
+end Incognita.P016
