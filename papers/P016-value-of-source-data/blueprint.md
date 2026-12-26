@@ -37,6 +37,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | prop:scale | frozen | `Incognita.Statements.P016.learner_rate` | both claims; decisions 7, 11; proof: `Incognita.P016.learner_rate` |
 | prop:scale | proved | `Incognita.P016.learner_rate` | in `Incognita/P016/LearnerRate.lean`: Step 1 is `eventually_constant_le`, by contradiction from sizes that break the bound (the paper takes near-maximal sizes), Step 2 `exists_monotone_tendsto_eventually`; `D_a ≥ 1/𝒦^∞_a` is `inv_unitLimitKinf_le` |
 | lem:ceiling | frozen | `Incognita.Statements.P016.ceiling_formula` | eq:ceiling and the Lipschitz bound; proof: `Incognita.P016.ceiling_formula` |
+| lem:ceiling | proved | `Incognita.P016.ceiling_formula` | in `Incognita/P016/CeilingFormula.lean`. eq:w1-cdf is Tau Ceti's formula for `W₁` on the line. For `TV` and `KS` the law that attains the ceiling is that of [INC-P013, lem:tv-max-mean] (`Incognita.P013.exists_integral_id_eq`), whose mean is read from the clipped mean `integral_max_eq`; for the mean gap and `W₁` it is `(1 - s) P + s δ_1`, with the same mean as the paper's law of `X + u(1 - X)` |
 | cor:nobest | frozen | `Incognita.Statements.P016.no_best_learner` | decision 11; proof: `Incognita.P016.no_best_learner` |
 | prop:peek | frozen | `Incognita.Statements.P016.stopping_property_needed` | decision 12; proof: `Incognita.P016.stopping_property_needed` |
 | def:rounded | definition | `Incognita.TransferBandits.cappedRate` (`δ⁺_t`); reused from P013: `IsBonus`, `IsFastGridSchedule`, `gridIndex` (`U_k(t, ℓ)`), `RoundingSeed`, `seedMeasure` | decision 13; `Incognita/TransferBandits/CappedTransfer.lean` |
@@ -45,6 +46,7 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | cor:exact | frozen | `Incognita.Statements.P016.exact_asymptotics` | the three claims; decision 7; proof: `Incognita.P016.exact_asymptotics` |
 | cor:budget | frozen | `Incognita.Statements.P016.deterministic_sizes_best` | both claims; decision 17; proof: `Incognita.P016.deterministic_sizes_best` |
 | prop:price | frozen | `Incognita.Statements.P016.price_every_learner` | (i); decision 18; proof: `Incognita.P016.price_every_learner` |
+| prop:price | proved | `Incognita.P016.price_every_learner` | (i), in `Incognita/P016/PriceEveryLearner.lean`. The density `1 + θ (y - m(ν'_a))` is clipped outside `[0, 1]` (`exists_tilt`). The source term is bounded by Chebyshev's inequality for the sum of the `-log (1 + θ g)` (`measure_lt_priorLogRatio_le`), the online term by the bound of the log-likelihood ratio of a mixture; the statement at one horizon, with explicit conditions, is `exists_alternative_of_le` |
 | prop:price | frozen | `Incognita.Statements.P016.price_capped` | (ii); decision 18; proof: `Incognita.P016.price_capped` |
 
 ## Modelling decisions
