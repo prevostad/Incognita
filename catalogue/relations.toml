@@ -566,3 +566,120 @@ lean = "Incognita.BatchedBandits.Relations.contrast_count_lower_of_lower_limsup"
 justification = "with P006 kinf_bernoulli at p = 0 (K_inf(Ber(0), 1/2) = kl(0, 1/2) = log 2): the case of the instance (Ber(1/2), Ber(0)); same constant x^2 / log 2, x >= 1 instead of x > 1. The frozen proof already goes this way"
 date = "2026-12-25"
 by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P014.skip_short_batches"
+to = "Incognita.P014.dichotomy_lower"
+lean = "Incognita.BatchedBandits.Relations.dichotomy_lower_of_skip_short_batches"
+justification = "P014 thm:short with q(l) = l + 1 (an empty group of short batches) is thm:dichotomy (i): same hypotheses on the grid, the learner and the ranks, same constant 1 / K_inf"
+date = "2026-12-26"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P014.dichotomy_lower"
+to = "Incognita.P014.main_lower"
+lean = "Incognita.BatchedBandits.Relations.main_lower_of_dichotomy_lower"
+justification = "P014 thm:dichotomy (i) with J the set of all ranks implies thm:main (i), same constant 1 / K_inf against log t_(l+2); counts O(log t_l) are O(log t_(l+1)), and the bounded ratios of thm:main (i) are not needed"
+date = "2026-12-26"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P014.dichotomy_lower"
+to = "Incognita.P000.one_batch_ahead"
+lean = "Incognita.BatchedBandits.Relations.one_batch_ahead_of_dichotomy_lower"
+justification = "P014 thm:dichotomy (i) implies P000 lem:onebatch: J is the set of the ranks j with E[N_a(t_(j+1))] <= c log t_(j+2), c < 1 / K_inf; on J the bound gives E[N_a(t_j)] > c log t_(j+2), against the monotonicity of the counts, so J is finite. Same class (laws on [0, 1], several optimal arms allowed), same learners, same constant 1 / K_inf, every grid. (The proof of thm:dichotomy (i) in the paper uses lem:onebatch only for r = 1)"
+date = "2026-12-26"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P014.dichotomy_lower"
+to = "Incognita.P000.two_batches_ahead"
+lean = "Incognita.BatchedBandits.Relations.two_batches_ahead_of_dichotomy_lower"
+justification = "P014 thm:dichotomy (i) with J the set of all ranks is P000 lem:twobatches (ii) after a shift of the index, without the hypothesis liminf B_l / t_l > 0. Same class (laws on [0, 1], several optimal arms allowed), same learners, same constant 1 / K_inf"
+date = "2026-12-26"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P014.dichotomy_lower"
+to = "Incognita.P000.lower_liminf"
+lean = "Incognita.BatchedBandits.Relations.lower_liminf_of_dichotomy_lower"
+justification = "P014 thm:dichotomy (i) implies P000 thm:lower (i)-(ii), liminf: one batch ahead for x = 1, two batches ahead and log t_(l+2) / log t_l -> x^2 for logarithmic counts. Same hypotheses, same constant x^2 / K_inf"
+date = "2026-12-26"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P014.dichotomy_lower"
+to = "Incognita.P000.lower_limsup"
+lean = "Incognita.BatchedBandits.Relations.lower_limsup_of_dichotomy_lower"
+justification = "P014 thm:dichotomy (i) implies P000 thm:lower (i)-(ii), limsup (thm:main (a)): counts that are not O(log t_l) have an infinite limsup, the others have the liminf x^2 / K_inf. Same hypotheses, same constant"
+date = "2026-12-26"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P014.dichotomy_lower"
+to = "Incognita.P000.lower_regret_liminf"
+lean = "Incognita.BatchedBandits.Relations.lower_regret_liminf_of_dichotomy_lower"
+justification = "P014 thm:dichotomy (i), for every sub-optimal arm, implies P000 thm:lower (iii): the sum of the bounds on the counts with the weights Delta_c. Same hypotheses, same constant C_x"
+date = "2026-12-26"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P014.dichotomy_lower"
+to = "Incognita.P000.lower_regret_limsup"
+lean = "Incognita.BatchedBandits.Relations.lower_regret_limsup_of_dichotomy_lower"
+justification = "P014 thm:dichotomy (i), for every sub-optimal arm, implies the lower bound of P000 thm:main (c), limsup of the regret at least C_x. Same hypotheses, same constant"
+date = "2026-12-26"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P000.lower_liminf"
+to = "Incognita.P014.liminf_lower"
+lean = "Incognita.BatchedBandits.Relations.liminf_lower_of_lower_liminf"
+justification = "P000 thm:lower (ii) (lower_liminf) and lem:onebatch (one_batch_ahead) imply P014 cor:liminf, its two lower bounds: x / K_inf from log t_(l+1) / log t_l -> x, and x^2 / K_inf for logarithmic counts. Same hypotheses (P000 allows x = 1), same constants"
+date = "2026-12-26"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P014.groups_upper"
+to = "Incognita.P014.main_upper"
+lean = "Incognita.BatchedBandits.Relations.main_upper_of_groups_upper"
+justification = "P014 thm:groups (ii) with r = g and m the identity implies thm:main (ii): with batches long compared with log t_l the groups of short batches are empty. Same learner ta3, same limit 1 / K_inf against log t_(l+2), same hypotheses"
+date = "2026-12-26"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P014.price_attained"
+to = "Incognita.P014.three_ends_sufficient"
+lean = "Incognita.BatchedBandits.Relations.three_ends_sufficient_of_price_attained"
+justification = "P014 thm:price, the claims on TA_3 (third conjunct of price_attained), at k = 3 and for every X >= 1, are the claims of cor:three on TA_3: the learner does not depend on X, the factor is 1 in both"
+date = "2026-12-26"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.BatchedBandits.BSP.leader"
+to = "Incognita.BatchedBandits.bestSampled"
+lean = "Incognita.P014.leader_eq_bestSampled"
+justification = "the leader of BSP (P012 def:bsp) is the best sampled arm of P014 def:algo at the cutoff t_l for the net size (U_l + 1) / 2 (integer division), U_l = netSize 2 l: N >= U / 2 is N >= ceil(U / 2) (proved in Incognita/P014/Checks.lean, recorded now)"
+date = "2026-12-26"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.BatchedBandits.empKinf"
+to = "Incognita.StochasticBandits.imedKinf"
+lean = "Incognita.P014.empKinf_eq_imedKinf"
+justification = "the empirical divergence of P014 (def:algo, def:prepare) at the cutoff n, the whole history, is the divergence of IMED of P004 def:imed, for every level, when the rewards of the arm are at most 1 (proved in Incognita/P014/Checks.lean, recorded now)"
+date = "2026-12-26"
+by = "claude-opus-5-6"
