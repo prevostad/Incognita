@@ -11,6 +11,7 @@ public import Incognita.P014.TwoAheadLeader
 
 * `abs_toReal_pseudoKinf_sub_le`: the empirical divergence is Lipschitz in the level.
 * `empKinf_le_ofReal_kappaBar`: it is at most `κ̄` at the levels up to `(1 + m⋆) / 2`.
+* `empKinf_ne_top_and_abs_sub_le`: the empirical divergence at an accurate level is accurate.
 * `TwoAhead.wrong_estimate_cases`: the pathwise part of [INC-P014, Lemma `lem:tail`]. If `K̂_e(a)`
   is wrong, then the leader at `t_e` is sub-optimal, or some statistic at an exact count `n`, with
   `n` at least a multiple of `h_e`, is inaccurate. -/
@@ -62,6 +63,43 @@ lemma empKinf_le_ofReal_kappaBar {α : Type*} [DecidableEq α] {n r : ℕ} {h : 
     ((HY.pseudoKinf_le_ofReal_log le_rfl (by linarith) (by linarith) hy hpos).trans_eq ?_)
   rw [kappaBar, show 1 / (1 - (1 + ms) / 2) = 2 / (1 - ms) by
     rw [div_eq_div_iff (by linarith) (by linarith)]; ring]
+
+/-- [INC-P014, end of the proof of Lemma `lem:tail`] If the level `μ` is within `ρ̄ w` of `ms`, and
+the empirical divergence at the level `ms` is within `ζ w / 8` of `k`, with `0 ≤ w ≤ 1`, then the
+empirical divergence at the level `μ` is finite, and `k` up to the factors `1 ± w / 4`. -/
+lemma empKinf_ne_top_and_abs_sub_le {α : Type*} [DecidableEq α] {n r : ℕ} {h : Hist Unit α ℝ n}
+    {c : α} (hy : ∀ i, (h i).feedback ∈ Set.Icc (0 : ℝ) 1) (hc : 1 ≤ HY.count h r c)
+    {μ ms k w : ℝ} (hμ0 : 0 ≤ μ) (hms0 : 0 ≤ ms) (hms : ms < 1) (hk : 0 < k) (hw0 : 0 ≤ w)
+    (hw1 : w ≤ 1) (h2 : |μ - ms| ≤ rhoBar ms k * w)
+    (h3 : |(HY.pseudoKinf 0 h r c ms).toReal - k| ≤ zetaBar k / 8 * w) :
+    empKinf h r c μ ≠ ⊤ ∧ |(empKinf h r c μ).toReal - k| ≤ w / 4 * k := by
+  have hζ : 0 < zetaBar k := lt_min hk one_pos
+  have hζw : zetaBar k * w ≤ 1 :=
+    (mul_le_of_le_one_left hw0 (min_le_right _ _)).trans hw1
+  have hζw0 : 0 ≤ zetaBar k * w := mul_nonneg hζ.le hw0
+  have hρ : rhoBar ms k * w = (1 - ms) / 16 * (zetaBar k * w) := by unfold rhoBar; ring
+  rw [hρ] at h2
+  obtain ⟨h5, h6⟩ := abs_le.mp h2
+  have h7 : (1 - ms) / 16 * (zetaBar k * w) ≤ (1 - ms) / 16 :=
+    mul_le_of_le_one_right (by linarith) hζw
+  have hμ1 : μ < 1 := by linarith
+  -- the level of the estimate is close to `ms`
+  have h8 : HY.pseudoKinf 0 h r c μ ≠ ⊤ ∧
+      |(HY.pseudoKinf 0 h r c μ).toReal - (HY.pseudoKinf 0 h r c ms).toReal| ≤
+          zetaBar k * w / 8 := by
+    rcases le_total μ ms with hle | hle
+    · obtain ⟨h9, -, h10⟩ := abs_toReal_pseudoKinf_sub_le hy hc hμ0 hle hms
+      refine ⟨h9, (abs_sub_comm _ _).trans_le (h10.trans ?_)⟩
+      rw [div_le_iff₀ (by linarith)]
+      nlinarith
+    · obtain ⟨-, h9, h10⟩ := abs_toReal_pseudoKinf_sub_le hy hc hms0 hle hμ1
+      refine ⟨h9, h10.trans ?_⟩
+      rw [div_le_iff₀ (by linarith)]
+      nlinarith
+  rw [empKinf, ite_eq_left hμ1]
+  refine ⟨h8.1, (abs_sub_le _ _ _).trans ((add_le_add h8.2 h3).trans ?_)⟩
+  have : zetaBar k * w ≤ k * w := by gcongr; exact min_le_left _ _
+  linarith
 
 namespace TwoAhead
 
@@ -191,35 +229,9 @@ lemma wrong_estimate_cases (hrun : ∀ n, A n ω = next e g lev U n (history O A
     (leader e g U (ℓ + 2) (history O A Y (g.t (ℓ + 2)) ω)) with hμ
   have hY' : ∀ i, (history O A Y (g.t (ℓ + 2)) ω i).feedback ∈ Set.Icc (0 : ℝ) 1 := fun i ↦ hY i
   have hμ0 : 0 ≤ μ := HY.pseudoMean_nonneg le_rfl hY' _
-  have hζw : zetaBar k * w ≤ 1 :=
-    (mul_le_of_le_one_left hw0.le (min_le_right _ _)).trans hw1
-  have hρ : rhoBar ms k * w = (1 - ms) / 16 * (zetaBar k * w) := by unfold rhoBar; ring
-  rw [hρ] at h2
-  obtain ⟨h5, h6⟩ := abs_le.mp h2
-  have h7 : (1 - ms) / 16 * (zetaBar k * w) ≤ (1 - ms) / 16 :=
-    mul_le_of_le_one_right (by linarith) hζw
-  have hμ1 : μ < 1 := by linarith
   have hcount : 1 ≤ HY.count (history O A Y (g.t (ℓ + 2)) ω) (g.t (ℓ + 2)) a := by
     rw [HY.count_history le_rfl]; exact_mod_cast hNa0
-  -- the level of the estimate is close to `ms`
-  have h8 : HY.pseudoKinf 0 (history O A Y (g.t (ℓ + 2)) ω) (g.t (ℓ + 2)) a μ ≠ ⊤ ∧
-      |(HY.pseudoKinf 0 (history O A Y (g.t (ℓ + 2)) ω) (g.t (ℓ + 2)) a μ).toReal -
-        (HY.pseudoKinf 0 (history O A Y (g.t (ℓ + 2)) ω) (g.t (ℓ + 2)) a ms).toReal| ≤
-          zetaBar k * w / 8 := by
-    rcases le_total μ ms with hle | hle
-    · obtain ⟨h9, -, h10⟩ := abs_toReal_pseudoKinf_sub_le hY' hcount hμ0 hle hms
-      refine ⟨h9, (abs_sub_comm _ _).trans_le (h10.trans ?_)⟩
-      rw [div_le_iff₀ (by linarith)]
-      nlinarith [mul_pos hζ hw0]
-    · obtain ⟨-, h9, h10⟩ := abs_toReal_pseudoKinf_sub_le hY' hcount hms0 hle hμ1
-      refine ⟨h9, h10.trans ?_⟩
-      rw [div_le_iff₀ (by linarith)]
-      nlinarith [mul_pos hζ hw0]
-  refine hG ?_
-  rw [kinfHat, empKinf, ← hμ, ite_eq_left hμ1, hw]
-  refine ⟨h8.1, (abs_sub_le _ _ _).trans ((add_le_add h8.2 h3).trans ?_)⟩
-  have : zetaBar k * w ≤ k * w := by gcongr; exact min_le_left _ _
-  linarith
+  exact hG (hw ▸ empKinf_ne_top_and_abs_sub_le hY' hcount hμ0 hms0 hms hk hw0.le hw1 h2 h3)
 
 end TwoAhead
 
