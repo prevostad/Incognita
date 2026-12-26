@@ -207,6 +207,10 @@ $\psi_\ell=\log t_{\ell+2}$, for which no end is hurried.
 | cor:infinite (ii), (iii) | Incognita.P014.infinite_ratio_upper, Incognita.P014.infinite_ratio_parity | `Incognita/P014/InfiniteRatioUpper.lean`; `Prepare` with the plan of `exists_plan_of_hurried`, all the ends hurried for (ii), the ends of one parity for (iii). See the route below |
 | cor:liminf, the learner | Incognita.P014.liminf_attained | `Incognita/P014/LiminfAttained.lean`; the same plan, with the ends of rank $2^n$, $n\ge1$, hurried; the lower bound is `liminf_lower` |
 | thm:adapt (iii) | Incognita.P014.adapt_upper, Incognita.P014.infoModel_prepare_mul | `Incognita/P014/AdaptUpper.lean`; the paper's learner, `Prepare` with $\psi_\ell=X_0\log t_{\ell+1}$ and the full speed; the second lemma is $\Pi\in\mathcal M_2$, from `Prepare.arm_eq_of_eq` (what the rules read in a batch) |
+| lem:bench | Incognita.P014.benchmark_properties | `Incognita/P014/BenchmarkBounds.lean`; the paper's proof. `isLeast_sharingValue`: the minimum of every linear program `sharingValue` with positive weights is attained if some vector is admissible; the admissible set is closed for infinitely many constraints too, so the last claim serves only to find an admissible vector (`mem_sharingSet_of_forall`) |
+| thm:allgrids (i) | Incognita.P014.allgrids_lower | `Incognita/P014/AllGridsLower.lean`; the paper's proof: `skip_short_batches` with $q_j$ the last rank of the window (`eventually_windowLevel_le_count`). The vector is increased by $2\varepsilon C\log t_\ell/\mathcal K_a$, so that its value increases by at most $2\varepsilon C\,\Gamma_\ell(\vartheta)$ |
+| lem:subgrid | Incognita.P014.subgrid_properties | `Incognita/P014/SubGridBounds.lean`; the paper's proof, on the ranks of the kept ends. The bounded ratios and $\vartheta_\ell\to\infty$ are not used |
+| lem:sharing | Incognita.P014.prepare_sharing | `Incognita/P014/PrepareSharing.lean`; the paper's proof: `sum_mul_le_of_greedy` is the greedy step, `Prepare.score_le_of_action_eq` the order of the last rounds, `Prepare.sum_gap_mul_pullCount_le` the claim on a run, with $\eta_k$ in the place of $2\eta_k$. That no end is hurried is not used |
 
 **The learners with chosen hurried ends** (`Incognita/P014/HurriedPlans.lean`). For any set $E$ of ranks and any
 $\vartheta_\ell\to\infty$, `exists_plan_of_hurried` gives a plan with $\psi_\ell=\log t_{\ell+1}$ on $E$ and $\log t_{\ell+2}$ outside, whose
@@ -689,11 +693,9 @@ All the definitions are in the library and every result of the paper is frozen: 
 
 The next proofs:
 
-1. `lem:sharing` (`prepare_sharing`): `Prepare.action_eq_iff_isTurn` and `Prepare.action_eq_played` give the arm of each round
-   from the statistics at $t_k$, and `LastRounds.IsTurn.lt_of_isBefore` the order of the arms.
-2. `lem:bench`, `lem:subgrid`, `thm:allgrids` and `cor:logbatch` (`benchmark_properties`, `subgrid_properties`,
-   `allgrids_lower`, `allgrids_upper`, `logbatch`).
-3. `lem:sees` and `thm:horizon` (`horizon_sees`, `horizon_lower`, `horizon_upper`): `Prepare.arm_eq_of_eq` (`AdaptUpper.lean`) says what
+1. `thm:allgrids`(ii) (`allgrids_upper`), whose lemmas are all proved, then `cor:logbatch` (`logbatch`). The learner is `prepare` on
+   `g.subGrid ϑ`. Its Step 4 uses `prepare_sharing`, `isLeast_sharingValue` and `prepare_count_le`; Step 6 uses `benchmark_properties`.
+2. `lem:sees` and `thm:horizon` (`horizon_sees`, `horizon_lower`, `horizon_upper`): `Prepare.arm_eq_of_eq` (`AdaptUpper.lean`) says what
    the rules of `Prepare` read of their inputs in a batch, which is a part of `horizon_sees`.
 
 **Route of the proof of `lem:prep-path`** (`Incognita/P014/PrepareCount.lean`, `PreparePath.lean`). The two maxima over the

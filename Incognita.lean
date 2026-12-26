@@ -623,6 +623,8 @@ public import Incognita.P013.Unrounding
 public import Incognita.P013.WassersteinEmpirical
 public import Incognita.P013.Witnesses
 public import Incognita.P014.AdaptUpper
+public import Incognita.P014.AllGridsLower
+public import Incognita.P014.BenchmarkBounds
 public import Incognita.P014.BlockGrid
 public import Incognita.P014.ChangeOfMeasure
 public import Incognita.P014.Checks
@@ -643,6 +645,7 @@ public import Incognita.P014.PrepareEstimates
 public import Incognita.P014.PrepareLeader
 public import Incognita.P014.PreparePath
 public import Incognita.P014.PrepareRun
+public import Incognita.P014.PrepareSharing
 public import Incognita.P014.PrepareWrong
 public import Incognita.P014.PriceAttained
 public import Incognita.P014.PriceLower
@@ -650,6 +653,7 @@ public import Incognita.P014.PriceRegret
 public import Incognita.P014.ShortBatches
 public import Incognita.P014.StackEvents
 public import Incognita.P014.StageGrid
+public import Incognita.P014.SubGridBounds
 public import Incognita.P014.ThinnedGrid
 public import Incognita.P014.ThreeEnds
 public import Incognita.P014.TwoAheadEstimates
