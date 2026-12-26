@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsDropped"
+module = "Incognita.TransferBandits.CappedTransfer"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "alg:tight"
+meaning = "The dropping rule after t rounds: the arm k is not the leader, it has at least g(t) log(t v 3) source samples, and its estimated ceiling minus tau_t is at most the lower confidence bound of the leader."
+conventions = "A predicate on (source data, online history of t rounds) and k; the rate g and the margins tau are arguments."
+source = "[INC-P016, alg:tight]"
+
+[checks]
+witness = ["Incognita.TransferBandits.measurableSet_isDropped"]
+known_cases = []
+exclusion = ["Incognita.TransferBandits.not_isDropped_leader"]
+non_vacuity = ["Incognita.P016.capped_upper_bound_satisfiable", "Incognita.P016.exact_asymptotics_satisfiable", "Incognita.P016.deterministic_sizes_best_satisfiable", "Incognita.P016.price_capped_satisfiable"]

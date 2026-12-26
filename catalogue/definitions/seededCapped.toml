@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.seededCapped"
+module = "Incognita.TransferBandits.CappedTransfer"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "alg:tight"
+meaning = "Capped-Transfer for a fixed rounding seed w: the arms 1..K, then an arm drawn uniformly among the maximisers of U_k(t, L_k + sigma_t) over the arms that are not dropped."
+conventions = "A TransferAlgorithm of [INC-P003]; one seed for all the rounds, as seededTransfer of [INC-P013]."
+source = "[INC-P016, alg:tight]"
+
+[checks]
+witness = ["Incognita.TransferBandits.seededCapped_policy"]
+known_cases = ["Incognita.TransferBandits.seededCapped_policy_eq_seededTransfer"]
+exclusion = []
+non_vacuity = ["Incognita.P016.capped_upper_bound_satisfiable", "Incognita.P016.exact_asymptotics_satisfiable", "Incognita.P016.deterministic_sizes_best_satisfiable", "Incognita.P016.price_capped_satisfiable"]

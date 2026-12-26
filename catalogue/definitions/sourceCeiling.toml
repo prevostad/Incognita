@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.sourceCeiling"
+module = "Incognita.TransferBandits.CappedTransfer"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "alg:tight"
+meaning = "The estimated ceiling of the arm k: beta(P, L_k) at the empirical law P of its source sample."
+conventions = "The source values are projected on [0, 1] first, which changes nothing for values in [0, 1] and makes the rule measurable; it is read only when the source sample is not empty."
+source = "[INC-P016, alg:tight]"
+
+[checks]
+witness = ["Incognita.TransferBandits.measurable_sourceCeiling"]
+known_cases = ["Incognita.TransferBandits.sourceCeiling_eq"]
+exclusion = []
+non_vacuity = ["Incognita.P016.capped_upper_bound_satisfiable", "Incognita.P016.exact_asymptotics_satisfiable", "Incognita.P016.deterministic_sizes_best_satisfiable", "Incognita.P016.price_capped_satisfiable"]

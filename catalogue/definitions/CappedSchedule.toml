@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.CappedSchedule"
+module = "Incognita.TransferBandits.CappedTransfer"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "def:tight"
+meaning = "A schedule of Capped-Transfer: the bonus function psi, the grid sizes M_t, the rate g, the enlargements sigma_t of the drift bounds and the margins tau_t, with all the conditions of def:rounded and def:tight."
+conventions = "A structure with fields bonus, grid, rate, width, margin; sequences indexed by N, the conditions on M_t, sigma_t and tau_t being for t >= 1; psi and M_t satisfy IsBonus and IsFastGridSchedule of [INC-P013]."
+source = "[INC-P016, def:tight]"
+
+[checks]
+witness = ["Incognita.TransferBandits.exists_cappedSchedule", "Incognita.TransferBandits.exists_cappedSchedule_log"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P016.capped_upper_bound_satisfiable", "Incognita.P016.exact_asymptotics_satisfiable", "Incognita.P016.deterministic_sizes_best_satisfiable", "Incognita.P016.price_capped_satisfiable"]

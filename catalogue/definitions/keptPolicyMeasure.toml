@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.keptPolicyMeasure"
+module = "Incognita.TransferBandits.CappedTransfer"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "alg:tight"
+meaning = "The rule of round n for an index U and a set D of dropped arms: the arm n of the enumeration if n < K, otherwise the uniform law on the maximisers of U among the arms that are not in D."
+conventions = "Rounds numbered from 0; values of U in EReal, so an arm of index -infinity can be drawn only when all the arms not in D have this index."
+source = "[INC-P016, alg:tight]"
+
+[checks]
+witness = ["Incognita.TransferBandits.isProbabilityMeasure_keptPolicyMeasure"]
+known_cases = ["Incognita.TransferBandits.keptPolicyMeasure_empty"]
+exclusion = []
+non_vacuity = ["Incognita.P016.capped_upper_bound_satisfiable", "Incognita.P016.exact_asymptotics_satisfiable", "Incognita.P016.deterministic_sizes_best_satisfiable", "Incognita.P016.price_capped_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.cappedRate"
+module = "Incognita.TransferBandits.CappedTransfer"
+roadmap = "TransferBandits"
+paper = "P016-value-of-source-data"
+label = "def:rounded"
+meaning = "The exploration rate of Capped-Transfer: log(t v 3) + 2 log log(t v 3) + (M_t + 1) psi(M_t)."
+conventions = "psi : N -> R and M : N -> N are arguments; the rate bonusRate of [INC-P013] has the factor 1 on log log."
+source = "[INC-P016, def:rounded]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.cappedRate_eq_bonusRate_add"]
+exclusion = []
+non_vacuity = ["Incognita.P016.capped_upper_bound_satisfiable", "Incognita.P016.exact_asymptotics_satisfiable", "Incognita.P016.deterministic_sizes_best_satisfiable", "Incognita.P016.price_capped_satisfiable"]
