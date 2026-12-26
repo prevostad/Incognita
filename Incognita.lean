@@ -633,6 +633,10 @@ public import Incognita.P014.ConvergentRatios
 public import Incognita.P014.CriticalGrid
 public import Incognita.P014.FactorialGrid
 public import Incognita.P014.Groups
+public import Incognita.P014.HorizonLower
+public import Incognita.P014.HorizonPlan
+public import Incognita.P014.HorizonSees
+public import Incognita.P014.HorizonUpper
 public import Incognita.P014.HurriedPlans
 public import Incognita.P014.InfiniteRatioUpper
 public import Incognita.P014.InformedFit

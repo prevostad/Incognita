@@ -14,8 +14,10 @@ double, except after the ranks of a set `S`, where `log t_{ℓ+1} ≈ X log t_�
 grid by stages, from finite sequences of ends; here a stage is a finite set `S` of ranks, and the
 limit grid is that of the union of these sets.
 
-* `exists_stepGrid`: the family of these grids; two sets with the same elements below `n` give the
-  same ends up to the rank `n`;
+* `exists_powGrid`: the grids with `log t_{ℓ+1} ≈ x_ℓ log t_ℓ`, for a sequence `x` of exponents;
+* `exists_stepGrid`: the family of the grids above; two sets with the same elements below `n` give
+  the same ends up to the rank `n`;
+* `exists_set_frequently`: the limit of the stages, for the sets of ranks;
 * `mem_gridClass_of_doubling`: they are in `𝒢_X`, and in `𝒢_1` when `S` is finite;
 * `exists_gridClass_frequently`: the limit grid. For a property `P` that holds at every large rank
   of every grid of `𝒢_1`, there is a grid of `𝒢_X` with infinitely many ranks `ℓ` at which it has
@@ -29,9 +31,72 @@ open Incognita.BatchedBandits
 
 namespace Incognita.P014
 
+/-- There are grids `G x`, `x` a sequence of exponents, whose ends at least double, exactly double
+after the ranks `ℓ` with `x_ℓ = 1`, and satisfy `t_{ℓ+1} > t_ℓ ^ x_ℓ` and, if `x_ℓ ≥ 1`,
+`log t_{ℓ+1} ≤ log 2 + x_ℓ log t_ℓ`: `t_{ℓ+1} = max (2 t_ℓ) (⌊t_ℓ ^ x_ℓ⌋ + 1)`. The ends up to the
+rank `n` depend on the `x_j`, `j < n`. -/
+lemma exists_powGrid (K : ℕ) :
+    ∃ G : (ℕ → ℝ) → Grid K, (∀ x ℓ, 1 ≤ ℓ → 2 * (G x).t ℓ ≤ (G x).t (ℓ + 1)) ∧
+      (∀ x ℓ, 1 ≤ ℓ → x ℓ = 1 → (G x).t (ℓ + 1) = 2 * (G x).t ℓ) ∧
+      (∀ x ℓ, 1 ≤ ℓ → ((G x).t ℓ : ℝ) ^ x ℓ < (G x).t (ℓ + 1)) ∧
+      (∀ x ℓ, 1 ≤ ℓ → 1 ≤ x ℓ → (G x).logEnd (ℓ + 1) ≤ Real.log 2 + x ℓ * (G x).logEnd ℓ) ∧
+      ∀ x x' n, (∀ j < n, x j = x' j) → ∀ j ≤ n, (G x).t j = (G x').t j := by
+  obtain ⟨t, ht0, ht1, ht⟩ : ∃ t : (ℕ → ℝ) → ℕ → ℕ, (∀ x, t x 0 = 0) ∧
+      (∀ x, t x 1 = max 2 K) ∧
+      ∀ x ℓ, 1 ≤ ℓ → t x (ℓ + 1) = max (2 * t x ℓ) (⌊(t x ℓ : ℝ) ^ x ℓ⌋₊ + 1) :=
+    ⟨fun x n ↦ Nat.rec (motive := fun _ ↦ ℕ) 0 (fun n r ↦ if n = 0 then max 2 K else
+      max (2 * r) (⌊(r : ℝ) ^ x n⌋₊ + 1)) n, fun _ ↦ rfl, fun _ ↦ rfl,
+      fun x ℓ hℓ ↦ ite_eq_right (by omega)⟩
+  have hdbl (x : ℕ → ℝ) (ℓ : ℕ) (hℓ : 1 ≤ ℓ) : 2 * t x ℓ ≤ t x (ℓ + 1) :=
+    (ht x ℓ hℓ).ge.trans' (le_max_left _ _)
+  have hpos (x : ℕ → ℝ) (ℓ : ℕ) (hℓ : 1 ≤ ℓ) : 1 ≤ t x ℓ := by
+    induction ℓ, hℓ using Nat.le_induction with
+    | base => rw [ht1]; omega
+    | succ ℓ hℓ ih => have := hdbl x ℓ hℓ; omega
+  let G : (ℕ → ℝ) → Grid K := fun x ↦
+    { t := t x
+      t_zero := ht0 x
+      strictMono := strictMono_nat_of_lt_succ fun ℓ ↦ by
+        rcases Nat.eq_zero_or_pos ℓ with rfl | hℓ
+        · change t x 0 < t x 1
+          have := hpos x 1 le_rfl
+          rw [ht0]
+          omega
+        · have := hpos x ℓ hℓ
+          have := hdbl x ℓ hℓ
+          omega
+      le_t_one := (ht1 x).ge }
+  refine ⟨G, hdbl, fun x ℓ hℓ h ↦ ?_, fun x ℓ hℓ ↦ ?_, fun x ℓ hℓ h ↦ ?_, fun x x' n hn j hj ↦ ?_⟩
+  · have := hpos x ℓ hℓ
+    change t x (ℓ + 1) = 2 * t x ℓ
+    rw [ht x ℓ hℓ, h, Real.rpow_one, Nat.floor_natCast]
+    omega
+  · refine (Nat.lt_floor_add_one _).trans_le ?_
+    exact_mod_cast (ht x ℓ hℓ).ge.trans' (le_max_right _ _)
+  · have h1 : (1 : ℝ) ≤ t x ℓ := by exact_mod_cast hpos x ℓ hℓ
+    have h0 : (0 : ℝ) < (t x ℓ : ℝ) ^ x ℓ := by positivity
+    have h2 : (1 : ℝ) ≤ (t x ℓ : ℝ) ^ x ℓ := Real.one_le_rpow h1 (by linarith)
+    have h3 : (0 : ℝ) < t x (ℓ + 1) := by exact_mod_cast hpos x (ℓ + 1) (by omega)
+    change Real.log (t x (ℓ + 1)) ≤ Real.log 2 + x ℓ * Real.log (t x ℓ)
+    rw [← Real.log_rpow (by linarith), ← Real.log_mul two_ne_zero h0.ne']
+    refine Real.log_le_log h3 ?_
+    rw [ht x ℓ hℓ]
+    push_cast
+    refine max_le ?_ ?_
+    · linarith [Real.self_le_rpow_of_one_le h1 h]
+    · linarith [Nat.floor_le h0.le]
+  · change t x j = t x' j
+    induction j with
+    | zero => rw [ht0, ht0]
+    | succ j ih =>
+      rcases Nat.eq_zero_or_pos j with rfl | hj0
+      · rw [ht1, ht1]
+      · rw [ht x j hj0, ht x' j hj0, hn j (by omega), ih (by omega)]
+
 /-- For `X ≥ 1`, there are grids `G S`, `S` a set of ranks, whose ends at least double, exactly
 double after the ranks `ℓ ∉ S`, and satisfy `X log t_ℓ ≤ log t_{ℓ+1} ≤ log 2 + X log t_ℓ` for
-`ℓ ∈ S`: `t_{ℓ+1} = max (2 t_ℓ) ⌈t_ℓ ^ X⌉`. The ends up to the rank `n` depend on `S ∩ [0, n)`. -/
+`ℓ ∈ S`: those of `exists_powGrid` with the exponents `X` on `S` and `1` outside. The ends up to the
+rank `n` depend on `S ∩ [0, n)`. -/
 lemma exists_stepGrid (K : ℕ) {X : ℝ} (hX : 1 ≤ X) :
     ∃ G : Set ℕ → Grid K, (∀ S ℓ, 1 ≤ ℓ → 2 * (G S).t ℓ ≤ (G S).t (ℓ + 1)) ∧
       (∀ S ℓ, 1 ≤ ℓ → ℓ ∉ S → (G S).t (ℓ + 1) = 2 * (G S).t ℓ) ∧
@@ -39,60 +104,67 @@ lemma exists_stepGrid (K : ℕ) {X : ℝ} (hX : 1 ≤ X) :
         (G S).logEnd (ℓ + 1) ≤ Real.log 2 + X * (G S).logEnd ℓ) ∧
       ∀ S S' n, (∀ j < n, j ∈ S ↔ j ∈ S') → ∀ j ≤ n, (G S).t j = (G S').t j := by
   classical
-  obtain ⟨t, ht0, ht1, hS, hS'⟩ : ∃ t : Set ℕ → ℕ → ℕ, (∀ S, t S 0 = 0) ∧
-      (∀ S, t S 1 = max 2 K) ∧
-      (∀ S ℓ, 1 ≤ ℓ → ℓ ∈ S → t S (ℓ + 1) = max (2 * t S ℓ) ⌈(t S ℓ : ℝ) ^ X⌉₊) ∧
-      ∀ S ℓ, 1 ≤ ℓ → ℓ ∉ S → t S (ℓ + 1) = 2 * t S ℓ := by
-    refine ⟨fun S n ↦ Nat.rec (motive := fun _ ↦ ℕ) 0 (fun n r ↦ if n = 0 then max 2 K else
-      if n ∈ S then max (2 * r) ⌈(r : ℝ) ^ X⌉₊ else 2 * r) n, fun _ ↦ rfl, fun _ ↦ rfl,
-      fun S ℓ hℓ h ↦ ?_, fun S ℓ hℓ h ↦ ?_⟩
-    · exact (ite_eq_right (by omega)).trans (ite_eq_left h)
-    · exact (ite_eq_right (by omega)).trans (ite_eq_right h)
-  have hdbl (S : Set ℕ) (ℓ : ℕ) (hℓ : 1 ≤ ℓ) : 2 * t S ℓ ≤ t S (ℓ + 1) := by
-    by_cases h : ℓ ∈ S
-    · exact (hS S ℓ hℓ h).ge.trans' (le_max_left _ _)
-    · exact (hS' S ℓ hℓ h).ge
-  have hpos (S : Set ℕ) (ℓ : ℕ) (hℓ : 1 ≤ ℓ) : 1 ≤ t S ℓ := by
-    induction ℓ, hℓ using Nat.le_induction with
-    | base => rw [ht1]; omega
-    | succ ℓ hℓ ih => have := hdbl S ℓ hℓ; omega
-  let G : Set ℕ → Grid K := fun S ↦
-    { t := t S
-      t_zero := ht0 S
-      strictMono := strictMono_nat_of_lt_succ fun ℓ ↦ by
-        rcases Nat.eq_zero_or_pos ℓ with rfl | hℓ
-        · change t S 0 < t S 1
-          have := hpos S 1 le_rfl
-          rw [ht0]
-          omega
-        · have := hpos S ℓ hℓ
-          have := hdbl S ℓ hℓ
-          omega
-      le_t_one := (ht1 S).ge }
-  refine ⟨G, hdbl, hS', fun S ℓ hℓ h ↦ ?_, fun S S' n hn j hj ↦ ?_⟩
-  · have h1 : (1 : ℝ) ≤ t S ℓ := by exact_mod_cast hpos S ℓ hℓ
-    have h0 : (0 : ℝ) < (t S ℓ : ℝ) ^ X := by positivity
-    have h2 : (1 : ℝ) ≤ (t S ℓ : ℝ) ^ X := Real.one_le_rpow h1 (by linarith)
-    have hstep : (t S (ℓ + 1) : ℝ) = max (2 * (t S ℓ : ℝ)) ⌈(t S ℓ : ℝ) ^ X⌉₊ := by
-      rw [hS S ℓ hℓ h]
-      push_cast
-      rfl
-    change X * Real.log (t S ℓ) ≤ Real.log (t S (ℓ + 1)) ∧
-      Real.log (t S (ℓ + 1)) ≤ Real.log 2 + X * Real.log (t S ℓ)
-    rw [← Real.log_rpow (by linarith), ← Real.log_mul two_ne_zero h0.ne', hstep]
-    refine ⟨Real.log_le_log h0 ((Nat.le_ceil _).trans (le_max_right _ _)),
-      Real.log_le_log (lt_max_of_lt_left (by linarith)) (max_le ?_ ?_)⟩
-    · linarith [Real.self_le_rpow_of_one_le h1 hX]
-    · linarith [Nat.ceil_lt_add_one h0.le]
-  · change t S j = t S' j
-    induction j with
-    | zero => rw [ht0, ht0]
-    | succ j ih =>
-      rcases Nat.eq_zero_or_pos j with rfl | hj0
-      · rw [ht1, ht1]
-      · by_cases h : j ∈ S
-        · rw [hS S j hj0 h, hS S' j hj0 ((hn j (by omega)).1 h), ih (by omega)]
-        · rw [hS' S j hj0 h, hS' S' j hj0 (fun h' ↦ h ((hn j (by omega)).2 h')), ih (by omega)]
+  obtain ⟨G, h1, h2, h3, h4, h5⟩ := exists_powGrid K
+  refine ⟨fun S ↦ G fun ℓ ↦ if ℓ ∈ S then X else 1, fun S ↦ h1 _,
+    fun S ℓ hℓ h ↦ h2 _ ℓ hℓ (ite_eq_right h), fun S ℓ hℓ h ↦ ⟨?_, ?_⟩,
+    fun S S' n hn ↦ h5 _ _ n fun j hj ↦ if_congr (hn j hj) rfl rfl⟩
+  · have h6 := h3 (fun ℓ ↦ if ℓ ∈ S then X else 1) ℓ hℓ
+    have h7 := (G fun ℓ ↦ if ℓ ∈ S then X else 1).t_pos hℓ
+    simp only [ite_eq_left h] at h6
+    rw [Grid.logEnd, Grid.logEnd, ← Real.log_rpow h7]
+    exact Real.log_le_log (Real.rpow_pos_of_pos h7 X) h6.le
+  · have h6 := h4 (fun ℓ ↦ if ℓ ∈ S then X else 1) ℓ hℓ
+    simp only [ite_eq_left h] at h6
+    exact h6 hX
+
+/-- **The limit of the stages**. Let `r ≤ 1` and let `P S` hold at infinitely many ranks, for every
+finite set `S` of ranks. There is a set `S` such that, for infinitely many `ℓ`, `P A ℓ` for a finite
+set `A` of ranks smaller than `ℓ`, equal to `S` below `ℓ + r`, and the ranks from `ℓ + r` to `ℓ + 1`
+are in `S`. -/
+lemma exists_set_frequently {r : ℕ} (hr : r ≤ 1) {P : Finset ℕ → ℕ → Prop}
+    (hP : ∀ S, ∃ᶠ ℓ in atTop, P S ℓ) :
+    ∃ S : Set ℕ, ∃ᶠ ℓ in atTop, ∃ A : Finset ℕ, P A ℓ ∧ (∀ j ∈ A, j < ℓ) ∧
+      (∀ j < ℓ + r, j ∈ S ↔ j ∈ A) ∧ ∀ j, ℓ + r ≤ j → j < ℓ + 2 → j ∈ S := by
+  -- one stage: a rank `ℓ`, larger than `n` and than the elements of `S`, at which `P` holds
+  have hstage (S : Finset ℕ) (n : ℕ) : ∃ ℓ, n + 1 ≤ ℓ ∧ (∀ j ∈ S, j < ℓ) ∧ P S ℓ := by
+    obtain ⟨ℓ, h1, h2, h3⟩ := ((hP S).and_eventually ((eventually_ge_atTop (n + 1)).and
+      (eventually_gt_atTop (S.sup id)))).exists
+    exact ⟨ℓ, h2, fun j hj ↦ (Finset.le_sup (f := id) hj).trans_lt h3, h1⟩
+  choose f hf1 hf2 hfP using hstage
+  obtain ⟨A, hA⟩ : ∃ A : ℕ → Finset ℕ,
+      ∀ n, A (n + 1) = A n ∪ Finset.Ico (f (A n) n + r) (f (A n) n + 2) :=
+    ⟨fun n ↦ Nat.rec (motive := fun _ ↦ Finset ℕ) ∅
+      (fun n S ↦ S ∪ Finset.Ico (f S n + r) (f S n + 2)) n, fun _ ↦ rfl⟩
+  -- after the stage `n`, no rank below `ℓ_n + 2` is added
+  have hlater (n m : ℕ) (hnm : n + 1 ≤ m) : A (n + 1) ⊆ A m ∧
+      ∀ j ∈ A m, j < f (A n) n + 2 → j ∈ A (n + 1) := by
+    induction m, hnm using Nat.le_induction with
+    | base => exact ⟨subset_rfl, fun _ h _ ↦ h⟩
+    | succ m hm ih =>
+      refine ⟨ih.1.trans (hA m ▸ Finset.subset_union_left), fun j hj hj2 ↦ ?_⟩
+      rcases Finset.mem_union.1 (hA m ▸ hj) with h | h
+      · exact ih.2 j h hj2
+      · have h1 : f (A n) n + 1 ∈ A (n + 1) := by
+          rw [hA n]
+          exact Finset.mem_union_right _ (Finset.mem_Ico.2 ⟨by omega, by omega⟩)
+        have h2 := hf2 (A m) m _ (ih.1 h1)
+        have h3 := (Finset.mem_Ico.1 h).1
+        omega
+  have hSA (n j : ℕ) (hj : j < f (A n) n + 2) :
+      j ∈ ⋃ n, (A n : Set ℕ) ↔ j ∈ A (n + 1) := by
+    refine ⟨fun h ↦ ?_, fun h ↦ Set.mem_iUnion.2 ⟨n + 1, h⟩⟩
+    obtain ⟨m, hm⟩ := Set.mem_iUnion.1 h
+    rcases le_total (n + 1) m with h1 | h1
+    · exact (hlater n m h1).2 j hm hj
+    · have hmono : Monotone A := monotone_nat_of_le_succ fun n ↦ hA n ▸ Finset.subset_union_left
+      exact hmono h1 hm
+  refine ⟨⋃ n, (A n : Set ℕ), frequently_atTop.2 fun n ↦ ⟨f (A n) n,
+    (Nat.le_succ n).trans (hf1 (A n) n), A n, hfP (A n) n, hf2 (A n) n, fun j hj ↦ ?_,
+    fun j h1 h2 ↦ ?_⟩⟩
+  · rw [hSA n j (by omega), hA n, Finset.mem_union, Finset.mem_Ico]
+    exact ⟨fun h ↦ h.resolve_right (by omega), Or.inl⟩
+  · rw [hSA n j h2, hA n]
+    exact Finset.mem_union_right _ (Finset.mem_Ico.2 ⟨h1, h2⟩)
 
 /-- A grid whose ends at least double, with `log t_{ℓ+1} ≤ log 2 + X log t_ℓ` for large `ℓ`, is in
 `𝒢_X`. -/
@@ -144,52 +216,18 @@ lemma exists_gridClass_frequently {K : ℕ} {X : ℝ} (hX : 1 ≤ X) {r : ℕ} (
     filter_upwards [eventually_gt_atTop (S.sup id), eventually_ge_atTop 1] with ℓ h1 h2
     rw [hlog S ℓ h2 fun h ↦ absurd (Finset.le_sup (f := id) (Finset.mem_coe.1 h)) (not_le.2 h1),
       one_mul]
-  -- one stage: a rank `ℓ`, larger than `n` and than the elements of `S`, at which `P` holds
-  have hstage (S : Finset ℕ) (n : ℕ) : ∃ ℓ, n + 1 ≤ ℓ ∧ (∀ j ∈ S, j < ℓ) ∧ P (G S) ℓ := by
-    obtain ⟨ℓ, h1, h2, h3⟩ := ((hP _ (hfin S)).and ((eventually_ge_atTop (n + 1)).and
-      (eventually_gt_atTop (S.sup id)))).exists
-    exact ⟨ℓ, h2, fun j hj ↦ (Finset.le_sup (f := id) hj).trans_lt h3, h1⟩
-  choose f hf1 hf2 hfP using hstage
-  obtain ⟨A, hA⟩ : ∃ A : ℕ → Finset ℕ,
-      ∀ n, A (n + 1) = A n ∪ Finset.Ico (f (A n) n + r) (f (A n) n + 2) :=
-    ⟨fun n ↦ Nat.rec (motive := fun _ ↦ Finset ℕ) ∅
-      (fun n S ↦ S ∪ Finset.Ico (f S n + r) (f S n + 2)) n, fun _ ↦ rfl⟩
-  -- after the stage `n`, no rank below `ℓ_n + 2` is added
-  have hlater (n m : ℕ) (hnm : n + 1 ≤ m) : A (n + 1) ⊆ A m ∧
-      ∀ j ∈ A m, j < f (A n) n + 2 → j ∈ A (n + 1) := by
-    induction m, hnm using Nat.le_induction with
-    | base => exact ⟨subset_rfl, fun _ h _ ↦ h⟩
-    | succ m hm ih =>
-      refine ⟨ih.1.trans (hA m ▸ Finset.subset_union_left), fun j hj hj2 ↦ ?_⟩
-      rcases Finset.mem_union.1 (hA m ▸ hj) with h | h
-      · exact ih.2 j h hj2
-      · have h1 : f (A n) n + 1 ∈ A (n + 1) := by
-          rw [hA n]
-          exact Finset.mem_union_right _ (Finset.mem_Ico.2 ⟨by omega, by omega⟩)
-        have h2 := hf2 (A m) m _ (ih.1 h1)
-        have h3 := (Finset.mem_Ico.1 h).1
-        omega
-  set S : Set ℕ := ⋃ n, (A n : Set ℕ)
-  have hSA (n j : ℕ) (hj : j < f (A n) n + 2) : j ∈ S ↔ j ∈ A (n + 1) := by
-    refine ⟨fun h ↦ ?_, fun h ↦ Set.mem_iUnion.2 ⟨n + 1, h⟩⟩
-    obtain ⟨m, hm⟩ := Set.mem_iUnion.1 h
-    rcases le_total (n + 1) m with h1 | h1
-    · exact (hlater n m h1).2 j hm hj
-    · have hmono : Monotone A := monotone_nat_of_le_succ fun n ↦ hA n ▸ Finset.subset_union_left
-      exact hmono h1 hm
-  refine ⟨G S, mem_gridClass_of_doubling (hdbl S) ?_, frequently_atTop.2 fun n ↦ ?_⟩
+  obtain ⟨S, hS⟩ := exists_set_frequently hr (P := fun S ℓ ↦ P (G S) ℓ)
+    fun S ↦ (hP _ (hfin S)).frequently
+  refine ⟨G S, mem_gridClass_of_doubling (hdbl S) ?_,
+    (hS.and_eventually (eventually_ge_atTop 1)).mono ?_⟩
   · filter_upwards [eventually_ge_atTop 1] with ℓ hℓ
     by_cases h : ℓ ∈ S
     · exact (hin S ℓ hℓ h).2
     · rw [hlog S ℓ hℓ h]
       nlinarith [(G S).logEnd_nonneg ℓ]
-  · set ℓ := f (A n) n
-    have hℓ : n + 1 ≤ ℓ := hf1 (A n) n
-    have hmem (j : ℕ) (h1 : ℓ + r ≤ j) (h2 : j < ℓ + 2) : j ∈ S := by
-      rw [hSA n j h2, hA n]
-      exact Finset.mem_union_right _ (Finset.mem_Ico.2 ⟨h1, h2⟩)
-    refine ⟨ℓ, by omega, ?_, G (A n : Set ℕ), hfin _, hfP (A n) n, hagree _ _ _ fun j hj ↦ ?_,
-      fun j hj ↦ hout _ j (by omega) fun h ↦ ?_⟩
+  · rintro ℓ ⟨⟨A, hPA, hA, hSA, hmem⟩, hℓ⟩
+    refine ⟨?_, G (A : Set ℕ), hfin A, hPA, hagree _ _ _ hSA,
+      fun j hj ↦ hout _ j (by omega) fun h ↦ absurd (hA j h) (not_lt.2 hj)⟩
     · have h1 := (hin S (ℓ + 1) (by omega) (hmem _ (by omega) (by omega))).1
       have hX0 : 0 ≤ X := by linarith
       refine le_trans ?_ h1
@@ -199,9 +237,5 @@ lemma exists_gridClass_frequently {K : ℕ} {X : ℝ} (hX : 1 ≤ X) {r : ℕ} (
         exact mul_le_mul_of_nonneg_left h2 hX0
       · rw [show 2 - 1 = 1 from rfl, pow_one]
         exact mul_le_mul_of_nonneg_left ((G S).logEnd_monotone (Nat.le_succ ℓ)) hX0
-    · rw [hSA n j (by omega), hA n, Finset.mem_union, Finset.mem_Ico, Finset.mem_coe]
-      exact ⟨fun h ↦ h.resolve_right (by omega), Or.inl⟩
-    · have := hf2 (A n) n j h
-      omega
 
 end Incognita.P014

@@ -10,7 +10,8 @@ public import Incognita.P014.LiminfAttained
 
 /-! # P014, `thm:adapt`(iii): a learner that plans for the ratio `X₀`
 
-* `Prepare.arm_eq_of_eq`: what the rules of `Prepare` read of their inputs in batch `ℓ + 1`;
+* `Prepare.arm_eq_of_played_eq`, `Prepare.arm_eq_of_eq`: what the rules of `Prepare` read of their
+  inputs in batch `ℓ + 1`;
 * `infoModel_prepare_mul`: `Prepare` with the plan `ψ_ℓ = X₀ log t_{ℓ+1}` and the full speed is in
   `𝓜_2`;
 * `adapt_upper`: the frozen statement of [INC-P014, Theorem `thm:adapt`(iii)]. -/
@@ -26,6 +27,38 @@ section Information
 
 variable {K : ℕ} {α : Type*} [DecidableEq α] [Nonempty α]
 
+/-- What the rules of `Prepare` read in batch `ℓ + 1`, besides the played arm: the ends `t_ℓ` and
+`t_{ℓ+1}`, the numbers `ψ_ℓ` and `ψ_{ℓ+1}`, the nets of ranks `ℓ` and `ℓ + 1`, whether `t_ℓ` is
+hurried and, only in this case, the small net of rank `ℓ + 1`. -/
+lemma Prepare.arm_eq_of_played_eq {P P' : Prepare.Input} (e : Fin K ≃ α) {ℓ n : ℕ}
+    (ht : P.t ℓ = P'.t ℓ) (ht1 : P.t (ℓ + 1) = P'.t (ℓ + 1)) (hψ : P.ψ ℓ = P'.ψ ℓ)
+    (hψ1 : P.ψ (ℓ + 1) = P'.ψ (ℓ + 1)) (hV : P.net K ℓ = P'.net K ℓ)
+    (hV1 : P.net K (ℓ + 1) = P'.net K (ℓ + 1)) (hh : ℓ ∈ P.hurried ↔ ℓ ∈ P'.hurried)
+    (hW : ℓ ∈ P.hurried → P.hurriedNet K (ℓ + 1) = P'.hurriedNet K (ℓ + 1))
+    {h : Hist Unit α ℝ n} (h2 : P.played e ℓ h = P'.played e ℓ h) :
+    P.arm e ℓ h = P'.arm e ℓ h := by
+  classical
+  have h1 : P.reference e ℓ h = P'.reference e ℓ h := by
+    rw [Prepare.Input.reference, Prepare.Input.reference, ht, hV]
+  have h3 : P.kinfHat e ℓ h = P'.kinfHat e ℓ h := by
+    funext c
+    rw [Prepare.Input.kinfHat, Prepare.Input.kinfHat, h1, ht]
+  have h4 : P.missing e ℓ h = P'.missing e ℓ h := by
+    funext c
+    have h7 : (if ℓ ∈ P.hurried then P.hurriedNet K (ℓ + 1) else 0) =
+        if ℓ ∈ P'.hurried then P'.hurriedNet K (ℓ + 1) else 0 := by
+      by_cases h8 : ℓ ∈ P.hurried
+      · rw [ite_eq_left h8, ite_eq_left (hh.1 h8), hW h8]
+      · rw [ite_eq_right h8, ite_eq_right (mt hh.2 h8)]
+    have h6 : P.request e ℓ h c = P'.request e ℓ h c :=
+      if_congr (by rw [Prepare.Input.IsRejected, Prepare.Input.IsRejected, h1, h3, ht, hψ])
+        (by rw [hV1, hψ, hψ1, h3, h7]) hV1
+    rw [Prepare.Input.missing, Prepare.Input.missing, h2, h6, ht]
+  have h5 : P.IsTurn e ℓ h = P'.IsTurn e ℓ h := by
+    funext c
+    rw [Prepare.Input.IsTurn, Prepare.Input.IsTurn, h4, ht, ht1]
+  rw [Prepare.Input.arm, Prepare.Input.arm, h2, h5]
+
 /-- **What the rules of `Prepare` read** [INC-P014, proof of Theorem `thm:adapt`, Step 4]: in batch
 `ℓ + 1`, the ends `t_ℓ` and `t_{ℓ+1}`, the numbers `ψ_ℓ` and `ψ_{ℓ+1}`, the nets of ranks `ℓ` and
 `ℓ + 1`, and whether `t_{ℓ-1}` and `t_ℓ` are hurried. -/
@@ -37,24 +70,10 @@ lemma Prepare.arm_eq_of_eq {P P' : Prepare.Input} (e : Fin K ≃ α) {ℓ n : �
     (hh : ℓ ∈ P.hurried ↔ ℓ ∈ P'.hurried) (hh' : ℓ - 1 ∈ P.hurried ↔ ℓ - 1 ∈ P'.hurried)
     (hk : P.k₀ = P'.k₀) (h : Hist Unit α ℝ n) : P.arm e ℓ h = P'.arm e ℓ h := by
   classical
-  have h1 : P.reference e ℓ h = P'.reference e ℓ h := by
-    rw [Prepare.Input.reference, Prepare.Input.reference, ht, hV]
-  have h2 : P.played e ℓ h = P'.played e ℓ h := by
-    rw [Prepare.Input.played, Prepare.Input.played, h1, ht]
-    exact if_congr (by rw [hh', hk]) rfl rfl
-  have h3 : P.kinfHat e ℓ h = P'.kinfHat e ℓ h := by
-    funext c
-    rw [Prepare.Input.kinfHat, Prepare.Input.kinfHat, h1, ht]
-  have h4 : P.missing e ℓ h = P'.missing e ℓ h := by
-    funext c
-    have h6 : P.request e ℓ h c = P'.request e ℓ h c :=
-      if_congr (by rw [Prepare.Input.IsRejected, Prepare.Input.IsRejected, h1, h3, ht, hψ])
-        (by rw [hV1, hψ, hψ1, h3, if_congr hh hW rfl]) hV1
-    rw [Prepare.Input.missing, Prepare.Input.missing, h2, h6, ht]
-  have h5 : P.IsTurn e ℓ h = P'.IsTurn e ℓ h := by
-    funext c
-    rw [Prepare.Input.IsTurn, Prepare.Input.IsTurn, h4, ht, ht1]
-  rw [Prepare.Input.arm, Prepare.Input.arm, h2, h5]
+  refine Prepare.arm_eq_of_played_eq e ht ht1 hψ hψ1 hV hV1 hh (fun _ ↦ hW) ?_
+  rw [Prepare.Input.played, Prepare.Input.played, Prepare.Input.reference,
+    Prepare.Input.reference, ht, hV]
+  exact if_congr (by rw [hh', hk]) rfl rfl
 
 variable [Finite α] [MeasurableSpace α] [MeasurableSingletonClass α]
 

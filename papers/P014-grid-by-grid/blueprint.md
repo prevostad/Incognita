@@ -197,6 +197,9 @@ $\psi_\ell=\log t_{\ell+2}$, for which no end is hurried.
 | thm:groups (ii), (iii) limit | Incognita.P014.groups_upper | `Incognita/P014/Groups.lean`; `main_upper` on the grid $(r_k)$ |
 | thm:units, lower bound | Incognita.P014.units_lower | `Incognita/P014/Units.lean`, `BlockGrid.lean`; see the route below |
 | thm:units, equality | Incognita.P014.units_attained | `Incognita/P014/Units.lean`; the bound of the counts of $\mathsf{TA}_0^X$ of the row of `thm:price` (ii), and $r_{k(\ell)+2}\ge t_\ell$; `units_lower` with $k=0$ |
+| lem:sees | Incognita.P014.horizon_sees | `Incognita/P014/HorizonSees.lean`; the paper's proof, with one threshold: $t_0$ is such that $2t\le t^Y$ for $t\ge t_0$, and at the round $t$ the learner reads the ends $r_j\le\frac12t^Y$ only, whose status depends on the ends up to $2r_j\le t^Y$ (`horizonNext_eq_of_range_iff`) |
+| thm:horizon (i) | Incognita.P014.horizon_lower | `Incognita/P014/HorizonLower.lean`; see the route below |
+| thm:horizon (ii) | Incognita.P014.horizon_upper | `Incognita/P014/HorizonPlan.lean` (Step 4 and the plan part of Step 6), `HorizonUpper.lean`; the paper's proof: `horizonInput_follows` is Step 5, `prepare_count_le` is applied on the grid $(r_k)$ (`exists_longGrid_longEnd`), and `units_attained` is the case $Y=1$ |
 | cor:three (iii) | Incognita.P014.three_ends_sufficient | `Incognita/P014/ThreeEnds.lean`; `main_upper` on each grid of $\mathcal G_X$ and `price_lower` with $k=3$ |
 | lem:prep-service | Incognita.P014.prepare_requests_met | `Incognita/P014/PrepareRun.lean`; the paper's proof, for any inputs of the rules with non-decreasing ends (`Prepare.pullCount_eq_max`, `Prepare.net_le_pullCount_played`, `Prepare.net_le_or_isRejected`, `Prepare.hurriedNet_le_pullCount`, `Prepare.reference_succ_spec`). No condition on the plan is used |
 | lem:prep-leader | Incognita.P014.prepare_leader_rare | `Incognita/P014/PrepareLeader.lean`; the paper's proof: `Prepare.eventually_mul_le_net` is (`eq:nets`), `Prepare.subopt_played_cases` is the pathwise part of Steps 1 to 3 and `Prepare.exists_measure_causes_le` their probabilities. In Step 4 (`Prepare.subopt_reference_cases`) the case of a hurried end serves for all the ends: the reference at $t_{\ell+1}$ is compared with $d_\ell$, which has $V_{\ell+1}$ pulls |
@@ -689,14 +692,17 @@ $h$ is that of `exists_gridClass_frequently` with $r=0$, as for `thm:price`(i). 
 `groups_lower`(iii), written on $\mathcal G^\circ_X$ in `eventually_lt_count_of_groupedGridClass`; the case $X=1$ is not
 separate.
 
-## Plan of the next pull requests
+**Route of the proof of `thm:horizon`(i)** (`Incognita/P014/HorizonLower.lean`). The grids are given by a sequence
+$x$ of exponents, $t_{\ell+1}=\max(2t_\ell,\lfloor t_\ell^{x_\ell}\rfloor+1)$ (`exists_powGrid`, from which the grids of
+`thm:price`(i) are now obtained too). Let $p=\min(X,Y)$ and $p'=Y/p$, both in $[1,X]$ when $Y<X^2$. The two cases $Y<X$ and
+$X\le Y$ of the paper's short continuation are the exponents $p,p'$, and the long continuation is $X,X$. The exponents of
+$\hat g$ alternate $p,p'$ outside a finite set of ranks, without the paper's batches that double the time between two short
+continuations. The limit of the stages is `exists_set_frequently`, taken out of the proof of
+`exists_gridClass_frequently`.
 
-All the definitions are in the library and every result of the paper is frozen: only proofs are left.
+## State of the formalisation
 
-The next proofs:
-
-1. `lem:sees` and `thm:horizon` (`horizon_sees`, `horizon_lower`, `horizon_upper`), the last open statements: `Prepare.arm_eq_of_eq`
-   (`AdaptUpper.lean`) says what the rules of `Prepare` read of their inputs in a batch, which is a part of `horizon_sees`.
+All the definitions are in the library, every result of the paper is frozen, and every frozen statement is proved.
 
 **Route of the proof of `thm:allgrids`(ii)** (`Incognita/P014/AllGridsUpper.lean`). The intermediate program $f_k$ of Step 4
 and the expectation of $\eta_k$ are not used. Let $\tilde t_k\le t_\ell<\tilde t_{k+1}$, let $\kappa$ attain the minimum in
