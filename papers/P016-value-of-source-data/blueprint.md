@@ -47,10 +47,13 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 | thm:tight | frozen | `Incognita.Statements.P016.capped_upper_bound` | (i) and (ii); decisions 7, 16; proof: `Incognita.P016.capped_upper_bound` |
 | sec:proof-tight | definition | `Incognita.TransferBandits.TypicalTarget` (`𝒯_t`), `TypicalSamples` (`𝒢_t`), `cappedIndex` (`U_k(t)`), `HasLowOptimalIndex` (`𝓛_t`) | decision 19; `Incognita/TransferBandits/CappedTransferEvents.lean` |
 | lem:cap-event | frozen | `Incognita.Statements.P016.typical_samples` | both claims; decision 19; proof: `Incognita.P016.typical_samples` |
+| lem:cap-event | proved | `Incognita.P016.typical_samples` | in `Incognita/P016/TypicalSamples.lean`: Hoeffding's inequality at each `s ≤ t` (`measure_exists_sqrt_le_abs_sub_le`), and [INC-P013, lem:w1-emp(b)] with a geometric series for the source samples (`measure_exists_sqrt_le_unitIpm_le`). `K ≥ 2` is not used |
 | lem:opt | frozen | `Incognita.Statements.P016.optimal_index_block` | decision 20; proof: `Incognita.P016.optimal_index_block` |
+| lem:opt | proved | `Incognita.P016.optimal_index_block` | in `Incognita/P016/OptimalIndex.lean`. Steps 1 and 2 are `Incognita.P013.exists_sourceCost_rounds`: the one-round lemmas of [INC-P013, lem:opt-fast] are now stated for a set of rounds and any learner that reads the seed, and P013 uses them for one round. `exists_forall_optimal_index_block_le` gives a `j₀` that depends on the schedule only (needed for prop:price(ii)). `K ≥ 2` and `L > 0` are not used |
 | lem:cap-opt | frozen | `Incognita.Statements.P016.pull_consequences` | (a), (b) and (c); decision 21; proof: `Incognita.P016.pull_consequences` |
 | lem:sub | definition | `Incognita.TransferBandits.enlargedPairCost` (`Φ^M_s`), `enlargedSubCount` (`Σ_T`) | decision 22; `Incognita/TransferBandits/CappedTransferEvents.lean` |
 | lem:sub | frozen | `Incognita.Statements.P016.high_index_count` | (a); decisions 21, 22; proof: `Incognita.P016.high_index_count` |
+| lem:sub | proved | `Incognita.P016.high_index_count` | (a), in `Incognita/P016/SuboptimalCount.lean`: `programme_le_of_le_lawIndex` (the index is attained, by compactness) and the injectivity of the pair (arm, previous pulls). `K ≥ 2`, `L > 0`, `μ_a < μ⋆`, the drift condition and the values of the source in `[0, 1]` are not used |
 | lem:sub | frozen | `Incognita.Statements.P016.high_index_count_mean` | (b); decision 22; proof: `Incognita.P016.high_index_count_mean` |
 | cor:exact | frozen | `Incognita.Statements.P016.exact_asymptotics` | the three claims; decision 7; proof: `Incognita.P016.exact_asymptotics` |
 | cor:budget | frozen | `Incognita.Statements.P016.deterministic_sizes_best` | both claims; decision 17; proof: `Incognita.P016.deterministic_sizes_best` |

@@ -690,6 +690,7 @@ public import Incognita.P016.ExchangeRateSource
 public import Incognita.P016.InnerAlternative
 public import Incognita.P016.LearnerRate
 public import Incognita.P016.NoBestLearner
+public import Incognita.P016.OptimalIndex
 public import Incognita.P016.PriceEveryLearner
 public import Incognita.P016.SameLaws
 public import Incognita.P016.SamplePathLowerBound
@@ -700,6 +701,8 @@ public import Incognita.P016.SourceGameStack
 public import Incognita.P016.StackChangeOfMeasure
 public import Incognita.P016.StoppingProperty
 public import Incognita.P016.StrictAlternatives
+public import Incognita.P016.SuboptimalCount
+public import Incognita.P016.TypicalSamples
 public import Incognita.P016.UniformLLN
 public import Incognita.P016.Witnesses
 public import Incognita.StochasticBandits.ExpFamilyClasses
