@@ -37,7 +37,7 @@ upper bound. The fifth one freezes Theorem `thm:price`, the last result, and bui
 | thm:lower | frozen | Incognita.Statements.P015.lower_sup_gaussian | (iii); modelling decision 14; proof: Incognita.P015.lower_sup_gaussian |
 | cor:incompatible | frozen | Incognita.Statements.P015.incompatible | modelling decision 15; proof: Incognita.P015.incompatible |
 | cor:hy | frozen | Incognita.Statements.P015.hy_remainder | modelling decisions 15 and 16; proof: Incognita.P015.hy_remainder |
-| thm:price | frozen | Incognita.Statements.P015.price_of_optimality | the whole theorem; modelling decision 34 |
+| thm:price | frozen | Incognita.Statements.P015.price_of_optimality | the whole theorem; modelling decision 34; proof: Incognita.P015.price_of_optimality |
 | prop:threshold | frozen | Incognita.Statements.P015.uniform_degree | (i); proof: Incognita.P015.uniform_degree |
 | prop:threshold | frozen | Incognita.Statements.P015.worst_regret_lower | (ii); modelling decision 17; proof: Incognita.P015.worst_regret_lower |
 | thm:main | frozen | Incognita.Statements.P015.main_lower | (i); proof: Incognita.P015.main_lower |
@@ -68,9 +68,9 @@ upper bound. The fifth one freezes Theorem `thm:price`, the last result, and bui
 | lem:spring | frozen | Incognita.Statements.P015.plan_springs | (i), (ii); modelling decision 10; proof: Incognita.P015.plan_springs |
 | lem:poor | frozen | Incognita.Statements.P015.poorly_sampled | (i), (ii); proof: Incognita.P015.poorly_sampled |
 | lem:alt | frozen | Incognita.Statements.P015.two_alternatives | proof: Incognita.P015.two_alternatives |
-| lem:leader | frozen | Incognita.Statements.P015.suboptimal_leader | |
-| lem:net | frozen | Incognita.Statements.P015.suboptimal_net | (i), (ii) |
-| lem:onestep | frozen | Incognita.Statements.P015.one_batch | the two claims |
+| lem:leader | frozen | Incognita.Statements.P015.suboptimal_leader | proof: Incognita.P015.suboptimal_leader |
+| lem:net | frozen | Incognita.Statements.P015.suboptimal_net | (i), (ii); proof: Incognita.P015.suboptimal_net |
+| lem:onestep | frozen | Incognita.Statements.P015.one_batch | the two claims; proof: Incognita.P015.one_batch |
 | lem:unroll | frozen | Incognita.Statements.P015.unroll_batches | (i)-(iv); modelling decision 32 |
 | lem:path | frozen | Incognita.Statements.P015.calm_batch | (i)-(iii); modelling decision 33 |
 | lem:noisy | frozen | Incognita.Statements.P015.noisy_paths | modelling decisions 32 and 33 |
@@ -96,6 +96,11 @@ upper bound. The fifth one freezes Theorem `thm:price`, the last result, and bui
 | lem:alt | lemma | Incognita.P015.le_information_of_well_sampled, Incognita.P015.le_evidence_of_well_sampled | Step 2 of the proof, for every history |
 | lem:alt | lemma | Incognita.P015.mul_sq_le_one_of_isPlanCapped, Incognita.P015.le_add_of_evidence_le | Step 5 of the proof: the count at $t_{\ell-1}$, and the division by $\kappa$ |
 | lem:alt | lemma | Incognita.P015.alternatives_of_run | the five steps along one run |
+| lem:leader | lemma | Incognita.P015.exists_poor_of_leader | Step 2 of the proof, with the bound on the evidence of Step 3 |
+| lem:net | lemma | Incognita.P015.log_net_le, Incognita.P015.log_gap_mul_net_le | Steps 1 to 3 and Steps 4 and 5 of the proof, as inequalities between real numbers |
+| lem:net | lemma | Incognita.P015.eventually_net_constants | the relations of `lem:constants` that these steps use, with the error of `lem:alt` |
+| lem:onestep | lemma | Incognita.P015.count_le_or_net_open | the count of an arm that does not lead |
+| thm:price | lemma | Incognita.P015.eventually_cost_le | the upper limit of the expected cost of the path |
 
 ### Checks of the definitions
 
@@ -465,7 +470,7 @@ $[0,1]$, almost every run of NAP with Gaussian rewards has the property. $c$ is 
 The hypotheses of each statement hold together: `Incognita.P015.<name>_satisfiable` in
 `Incognita/P015/Witnesses.lean`. For the lemmas of the upper bound the witness is NAP with the constant pair
 $(4,\frac12)$ on the grid of `confirmAlg`. `lem:unroll` and `lem:noisy` assume the conclusion of `lem:onestep` from the
-rank $\ell_0$ on, which is not proved in Lean yet. Their witness is the schedule $\beta_\ell=t_{\ell+1}$, $\omega_\ell=\frac12$, for which
+rank $\ell_0$ on, which was not proved in Lean when the witnesses were written. Their witness is the schedule $\beta_\ell=t_{\ell+1}$, $\omega_\ell=\frac12$, for which
 this conclusion holds at every rank: the term $\Delta_c^{-2\beta_\ell}t_\ell^{-\gamma}$ alone is larger than $t_{\ell+1}$.
 
 ## Proofs of the lower bounds
@@ -538,12 +543,23 @@ next lemmas.
   when $c$ is the leader, and gives $Z_\ell\ge\frac1{16}(\log t_\ell)^{3/2}$ (the paper has $\frac14$ there), which
   `eventually_rank_alternatives` compares with $R_\ell$.
 
+`lem:leader`, `lem:net` and `lem:onestep` (`Incognita/P015/Leader.lean`, `Incognita/P015/Nets.lean` and
+`Incognita/P015/OneBatch.lean`) follow the paper. All their bounds are written with $L=\log t_\ell$ and $D=\log\Delta_c^{-2}$:
+$\Delta_c^{-2\beta}e^mt_\ell^{-\gamma}=\exp(\beta D+m-\gamma L)$ and $\log\Delta_c=-\frac12D$. In `lem:net` the error $\delta_\ell$ is
+the sum of the error of `lem:alt`, of $|R_\ell/L-\kappa x^2|$ and of $|\log(2t_{\ell+1})/L-x|$.
+
+## Proof of the price of optimality
+
+`thm:price` (`Incognita/P015/Price.lean`) follows the paper. With $\theta=\frac{x-1}{x+\beta}$ and
+$\eta_1=\frac12\min(\eta,\theta)$, it takes $\varepsilon=\theta-\eta_1$, and `prop:key` with $\eta_1$ and $p=\eta_1/2$. This replaces
+the paper's reduction to $\eta<\theta$.
+
 ## Plan of the next pull requests
 
-First `lem:leader` (from `lem:poor`, `lem:constants` and `lem:noise`), then `lem:net` (from `lem:alt`) and `lem:onestep`.
+First `lem:noise`(iv) and (v), the exponential moments of the noise, which `lem:unroll`(iii) needs. Then `lem:unroll`, and from it
+and `one_batch` the items (i) and (iii) of `thm:upper`. The limit `thm:upper`(ii) also needs `lem:path` and `lem:noisy`.
 
-Theorem `thm:price` can be proved at once from the proved statements `cheap_path` and `gaussian_min`: the paper's proof uses
-nothing else.
+On the side of the lower bounds, `lem:llr` and `lem:middle` are still open. The Lean proofs of the theorems do not use them.
 
 ## Open problems
 

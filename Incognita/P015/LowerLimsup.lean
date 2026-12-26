@@ -139,6 +139,43 @@ lemma exists_tiltCost_add_lt {ρ : Measure ℝ} {j₀ j₁ : ℝ} (hj : j₀ < j
 
 /-! ### Theorem `thm:lower`(ii) -/
 
+/-- On a grid with `x_ℓ → x`, `log t_{ℓ+3} / log t_ℓ → x³`. -/
+lemma tendsto_log_t_add_three_div_log_t {K : ℕ} {g : Grid K} {x : ℝ}
+    (hg : Tendsto g.ratio atTop (𝓝 x)) :
+    Tendsto (fun ℓ ↦ Real.log (g.t (ℓ + 3)) / Real.log (g.t ℓ)) atTop (𝓝 (x ^ 3)) := by
+  have h := (g.tendsto_log_t_add_two_div_log_t hg).mul
+    ((Incognita.P011.tendsto_log_t_succ_div g hg).comp (tendsto_add_atTop_nat 2))
+  rw [show x ^ 3 = x ^ 2 * x by ring]
+  refine h.congr fun ℓ ↦ ?_
+  have h2 : Real.log (g.t (ℓ + 2)) ≠ 0 := (g.logEnd_pos (by omega)).ne'
+  simp only [Function.comp_apply]
+  rw [mul_comm, div_mul_div_cancel₀ h2]
+
+section PathCost
+
+variable {α : Type*} [DecidableEq α] [MeasurableSpace α] [MeasurableSingletonClass α] {K : ℕ}
+  (P : Measure (ℕ → Round Unit α ℝ)) [IsFiniteMeasure P] (ρ : Measure ℝ) (β : ℝ) (g : Grid K)
+  (μ : α → ℝ) (a : α) (r ξ : ℝ) (ℓ : ℕ)
+
+lemma integrable_pathCost : Integrable (pathCost ρ β g μ IT.action a r ξ ℓ) P :=
+  ((integrable_pullCount IT.measurable_action a _).const_mul _).add
+    (((integrable_pullCount IT.measurable_action a _).sub
+      (integrable_pullCount IT.measurable_action a _)).const_mul _)
+
+/-- The expected cost of a path, from the expected counts at `t_ℓ` and `t_{ℓ+1}`. -/
+lemma integral_pathCost : ∫ ω, pathCost ρ β g μ IT.action a r ξ ℓ ω ∂P =
+    tiltCost ρ β (⨆ c, μ c) (μ a) ξ * ∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ) ∂P +
+      tiltCost ρ β (⨆ c, μ c) r ξ * (∫ ω, (pullCount IT.action a (g.t (ℓ + 1)) ω : ℝ) ∂P -
+        ∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ) ∂P) := by
+  have hint := fun t ↦ integrable_pullCount (P := P) IT.measurable_action a t
+  have h3 : Integrable (fun ω ↦ (pullCount IT.action a (g.t (ℓ + 1)) ω : ℝ) -
+      pullCount IT.action a (g.t ℓ) ω) P := (hint _).sub (hint _)
+  simp only [pathCost]
+  rw [integral_add ((hint _).const_mul _) (h3.const_mul _), integral_const_mul,
+    integral_const_mul, integral_sub (hint _) (hint _)]
+
+end PathCost
+
 /-- [INC-P015, Theorem `thm:lower`(ii)] For a `β`-uniform batched learner on a grid with
 `x_ℓ → x > 1`, the upper limit of `E_μ[N_a(t_ℓ)] / log t_ℓ` is at least the supremum of
 `x³ / (Φ₁(ξ) + (x - 1) Φ₂(r, ξ))`, which is larger than `x² / kl(μ_a, μ⋆)`. -/
@@ -179,13 +216,7 @@ theorem lower_limsup {α : Type*} [Fintype α] [DecidableEq α]
     set B := tiltCost ρ β M r ξ with hB
     set N : ℕ → ℝ := fun ℓ ↦ ∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ) ∂P with hN
     have hR := Incognita.P011.tendsto_log_t_succ_div g hg
-    have hS : Tendsto (fun ℓ ↦ Real.log (g.t (ℓ + 3)) / Real.log (g.t ℓ)) atTop (𝓝 (x ^ 3)) := by
-      have h := (g.tendsto_log_t_add_two_div_log_t hg).mul (hR.comp (tendsto_add_atTop_nat 2))
-      rw [show x ^ 3 = x ^ 2 * x by ring]
-      refine h.congr fun ℓ ↦ ?_
-      have h2 : Real.log (g.t (ℓ + 2)) ≠ 0 := (g.logEnd_pos (by omega)).ne'
-      simp only [Function.comp_apply]
-      rw [mul_comm, div_mul_div_cancel₀ h2]
+    have hS := tendsto_log_t_add_three_div_log_t hg
     refine frequently_lt_of_recursion (y := fun ℓ ↦ N ℓ / Real.log (g.t ℓ))
       (hcost _ hma ξ hξ) (hcost r hr ξ hξ) hx (fun ℓ ↦ div_nonneg
         (integral_nonneg fun _ ↦ Nat.cast_nonneg _) (g.logEnd_nonneg ℓ)) hR hS (fun d hd ↦ ?_) hc
@@ -194,13 +225,8 @@ theorem lower_limsup {α : Type*} [Fintype α] [DecidableEq α]
     have hL0 : 0 < Real.log (g.t ℓ) := g.logEnd_pos hℓ
     have hL1 : 0 < Real.log (g.t (ℓ + 1)) := g.logEnd_pos (by omega)
     have hL3 : 0 < Real.log (g.t (ℓ + 3)) := g.logEnd_pos (by omega)
-    have hint := fun t ↦ integrable_pullCount (P := P) IT.measurable_action a t
-    have h2 : ∫ ω, pathCost ρ β g μ IT.action a r ξ ℓ ω ∂P = A * N ℓ + B * (N (ℓ + 1) - N ℓ) := by
-      have h3 : Integrable (fun ω ↦ (pullCount IT.action a (g.t (ℓ + 1)) ω : ℝ) -
-          pullCount IT.action a (g.t ℓ) ω) P := (hint _).sub (hint _)
-      simp only [pathCost]
-      rw [integral_add ((hint _).const_mul _) (h3.const_mul _), integral_const_mul,
-        integral_const_mul, integral_sub (hint _) (hint _)]
+    have h2 : ∫ ω, pathCost ρ β g μ IT.action a r ξ ℓ ω ∂P = A * N ℓ + B * (N (ℓ + 1) - N ℓ) :=
+      integral_pathCost P ρ β g μ a r ξ ℓ
     rw [h2, lt_div_iff₀ hL3] at h1
     rw [← mul_div_assoc, div_lt_iff₀ hL0]
     refine h1.trans_eq ?_
