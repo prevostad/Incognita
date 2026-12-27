@@ -1499,6 +1499,44 @@
     },
     "version": ""
   },
+  "BJK56": {
+    "uri": "https://doi.org/10.1214/aoms/1177728073",
+    "citation": {
+      "id": "BJK56",
+      "type": "article-journal",
+      "title": "On Sequential Designs for Maximizing the Sum of n Observations",
+      "author": [
+        {
+          "family": "Bradt",
+          "given": "R. N."
+        },
+        {
+          "family": "Johnson",
+          "given": "S. M."
+        },
+        {
+          "family": "Karlin",
+          "given": "S."
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "volume": "27",
+      "issue": "4",
+      "page": "1060-1074",
+      "issued": {
+        "date-parts": [
+          [
+            1956
+          ]
+        ]
+      },
+      "DOI": "10.1214/aoms/1177728073"
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177728073"
+    },
+    "version": ""
+  },
   "BK18": {
     "uri": "https://arxiv.org/abs/1803.06971",
     "citation": {
@@ -2710,6 +2748,41 @@
     },
     "identifiers": {},
     "version": ""
+  },
+  "CLZ22": {
+    "uri": "https://arxiv.org/abs/2206.00821",
+    "citation": {
+      "id": "CLZ22",
+      "type": "article",
+      "title": "A Confirmation of a Conjecture on the Feldman's Two-armed Bandit Problem",
+      "author": [
+        {
+          "family": "Chen",
+          "given": "Zengjing"
+        },
+        {
+          "family": "Lin",
+          "given": "Yiwei"
+        },
+        {
+          "family": "Zhang",
+          "given": "Jichen"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "DOI": "10.48550/arXiv.2206.00821",
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2206.00821"
+    },
+    "version": "v1"
   },
   "CMP17": {
     "uri": "https://proceedings.neurips.cc/paper/2017/hash/e19347e1c3ca0c0b97de5fb3b690855a-Abstract.html",
@@ -4302,6 +4375,36 @@
       "page": "271-298"
     },
     "identifiers": {},
+    "version": ""
+  },
+  "Fel62": {
+    "uri": "https://doi.org/10.1214/aoms/1177704454",
+    "citation": {
+      "id": "Fel62",
+      "type": "article-journal",
+      "title": "Contributions to the \"Two-Armed Bandit\" Problem",
+      "author": [
+        {
+          "family": "Feldman",
+          "given": "Dorian"
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "volume": "33",
+      "issue": "3",
+      "page": "847-856",
+      "issued": {
+        "date-parts": [
+          [
+            1962
+          ]
+        ]
+      },
+      "DOI": "10.1214/aoms/1177704454"
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177704454"
+    },
     "version": ""
   },
   "FvZ70": {

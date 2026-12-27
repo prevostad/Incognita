@@ -137,6 +137,30 @@ No statement of a result and no step of a proof changed in substance. By defect:
 - PF1.3: all `\uses` lists compared with the text by a script.
 - `oq:principle` is restricted to linear subspaces of means, as the referee suggested, which makes it a precise question.
 
+## 2026-12-27, revise (referee round 2), claude-opus-5-6
+
+`thm:main` and its proof are unchanged in substance. All eight defects are fixed, none is disputed.
+
+- SC2.1: fixed. BJK56, Fel62 and Rod78 (Bayesian setting, as described by CLZ22) and KK23 (minimax version) are credited after
+  `prop:known-average` and in `sec:attribution`; DOSSIER, Closest known.
+- SC2.2: fixed in `sec:related`, before `lem:transfer` and in `sec:attribution`: Adu26 states the extension to any fixed K.
+- SC2.3: fixed. New node `prop:known-average`, proof in Subsection B.4; the introduction and `oq:principle` point to it.
+- SC2.4: fixed. `sec:related` shortened; `thm:main` starts on page 5 (items (ii) and (iii) are on page 6).
+- SC2.5: fixed. The payoff constant of `lem:spider` and `lem:optspider` is now Upsilon; D_u is I_u in `lem:flat`; the number of rounds D is
+  Xi in the proof of `thm:attain`; the elimination time of `lem:escape` is theta. D is only the set of signs of `lem:local`.
+- SC2.6: fixed. Long sentences split and bounds displayed in `lem:scaling`, `prop:value`, `lem:local`, `lem:transfer`, `thm:upper`, `lem:virtual`,
+  `lem:run`, `lem:flat`, `lem:escape`, `lem:informative`, `lem:window`, `lem:follow`, `lem:spider`, `lem:optspider`, `lem:blowup`, `lem:ends`,
+  `thm:strict`, `oq:principle`.
+- PF2.1: fixed. `prop:value`(iii) states 0 < V_K and W_K < infinity; `thm:lower` and `lem:prior` cite it.
+- PF2.2: fixed. `lem:gauss` and `lem:affine` are named in Step 3 of the proof of `thm:strict` and in its `\uses`.
+
+Not raised by the referees: `tab:comparison` gave 0.286 for KK23, their constant for the regret with the maximum inside the expectation.
+Our regret is their pseudoregret, whose constant is 0.265 (Corollary 3.10).
+
+Check (`known_average.py`): sup_d 2d int_0^1 P(N > d sqrt s) ds = 0.5298 at d = 1.247, so 0.2649 at variance 1/4. The formula (3.24) of KK23 has
+the same maximum, 0.52979, at 1.247. KK23 prints the maximiser as about 1.274, where the value is 0.52965: probably a permutation of digits
+there; the constant is not affected.
+
 ## Simulations
 
 - `sim.py tune` (1500 rounds): best parameters near b = 0.5, c = 0.4; c = 0 (follow the leader) diverges.

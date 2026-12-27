@@ -48,7 +48,8 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
   converges). The nearest result to `thm:lower`. *Attempt:* with bounded convergence it gives, for two arms, the
   convergence of the regrets at all times $u$, that is `lem:transfer`. The derivation stops there: it contains no game over
   times, so neither $W_K^\eta$ nor its limit $W_K$ (`prop:value`(ii)), no policy that attains $W_K$, and no comparison of $W_K$
-  with $V_K$. `lem:transfer` also covers every $K$, one-sided families and bounded perturbations, with a proof.
+  with $V_K$. The author states that the results extend to any fixed $K$, and the paper says so. `lem:transfer` has a proof for every
+  $K$, and covers one-sided families and bounded perturbations.
 - **K126 with [Adu25, Sections 2.4 and 5]** (diffusion limit: Bayes and minimax risk at a known horizon as the value of a
   control problem). *Attempt:* applied at each horizon it gives, as P001, the lower bound $\bar\sigma V_K$ and one optimal policy
   per horizon. Its equation is solved backwards from the known horizon; with a supremum over all
@@ -76,9 +77,15 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
   horizons, so it gives neither a bound that holds at all times nor a comparison of $W_K$ with $V_K$.
   The paper cites it as "see also" only.
 - **[CGJLMVW26]** (abstract read only; many experts, ratio tending to 1). No consequence for bandits.
-- **[KK23, Lemma 3.1]** (two Bernoulli arms with means of sum 1: the myopic policy is minimax for every
-  horizon). It is the case where the price is 0, and it is consistent with `thm:strict`: there the two arms are
-  always equally informative, and `lem:informative` has no analogue.
+- **[KK23, Lemma 3.1 and Corollary 3.10]** (two Bernoulli arms with means of sum 1: the myopic policy is minimax for every
+  horizon; the constant of the pseudoregret is about $0.265$). It is the case where the price is 0, and it is consistent with
+  `thm:strict`: there the two arms are always equally informative, and `lem:informative` has no analogue. *Attempt to derive
+  `prop:known-average`:* the lemma is for Bernoulli rewards; a passage to the limit would give the values of the restricted game,
+  and the direct proof in the limit game is shorter. The proposition is not claimed as a new idea: the paper credits the mechanism.
+- **[BJK56], [Fel62], [Rod78]** (Bayesian setting: with known laws and an unknown assignment to the arms, the myopic policy is
+  optimal for every number of rounds). **Not read**; described from [CLZ22, Section 1], and cited as "see also". They are the source of
+  the idea of `prop:known-average`. *Attempt to derive `thm:main`:* these laws are known up to a permutation, so the average mean is
+  known. This is the case without a price; it says nothing when the average is unknown.
 - **K20-K24** (minimax and anytime algorithms; [DP16, Theorem 3], [GHMS22, Theorem 3]): orders and large
   constants. *Attempt:* a constant above $V_K$ in an upper bound says nothing on a lower bound.
 - **K33 and K70** (anytime versus horizon-dependent robustness, [SA11, Theorem 3.3], which answers a conjecture of
@@ -93,14 +100,16 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
 - Scale: $c\cdot$rewards multiplies $\bar\sigma$ and both sides by $c$. The upper bound is homogeneous.
 - $n=1$ in `thm:upper`: $R_1\le\sum_k\Delta_k$, true.
 - The argument of `thm:strict` must fail when the two arms are always equally informative (means of known
-  sum): it does, at `lem:informative` (the dispersions are then equal). Section 7 now proves directly, for two arms with a known
+  sum): it does, at `lem:informative` (the dispersions are then equal). `prop:known-average` proves, for two arms with a known
   average mean, that the myopic policy is minimax at every horizon in the limit game.
+- The common value in `prop:known-average` is $0.5298$ at $d=1.247$ (`notebook/known_average.py`, numerical integration; a simulation of the
+  myopic policy gives $0.528$). Half of it, $0.2649$, is the constant of [KK23, Corollary 3.10], computed there by another route.
 - It must also fail for a policy that is good at one time only: it does, because `lem:follow` then holds
   at $t=1$ only.
 - `lem:informative` checked numerically on random exchangeable priors and random ties
   (`notebook/check_ties.py`, 4000 states, $K\le5$, no violation).
 - `lem:spider`(iii)-(iv) checked by a simulation of a spider with three positive weights (proportions and payoff within
-  the Monte Carlo error; script not kept); negative weights were not simulated.
+  the Monte Carlo error; script not kept); negative weights were not simulated by us.
 - A law with variance $0$ in `thm:attain`: the noise of `def:virtual` gives the block a density.
 - The numerical worst case of the threshold rule ($0.69$ to $0.72$ up to $n=10^4$) is above $V_2\approx0.637$ and
   below $3.34\,V_2$. The window game (`notebook/window_game.py`) gives $W_2^\eta/V_2$ about $1.04$, $1.06$, $1.06$ for
@@ -119,6 +128,7 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
    the independence of a run from the tests that stop it.
 5. The nodes made explicit in revision round 1 from the text of the earlier version: `lem:prior` (the limit prior, extracted along a
    subsequence, with `eq:nondeg`), `lem:affine`, `def:windows` and `lem:excursions`. Their content did not change.
+6. `prop:known-average` is new as a node in revision round 2 (its argument was in the text of Section 7). No other result uses it.
 
 ## Searches
 
@@ -143,6 +153,9 @@ All on 2026-12-27.
 - Revision round 1: no new search; the sources named by the referee and the judge were opened on arXiv or at the author's page
   (next section). The referee's searches on the techniques of `lem:follow`, `lem:informative` (exchangeable prior), `lem:blowup` and
   `lem:optspider` found no source, which agrees with ours.
+- Revision round 2: "Bradt Johnson Karlin 1956 ..." (two queries) and "Feldman 1962 \"Contributions to the two-armed bandit problem\"
+  myopic": records of [BJK56] and [Fel62], and [CLZ22], which describes them. "symmetric two-armed Gaussian bandit known sum of means
+  diffusion Brownian limit myopic policy minimax every horizon Bather 1983": [KK23] only; no statement in a Gaussian limit game.
 
 ## Reading notes
 
@@ -159,5 +172,8 @@ All on 2026-12-27.
 - [Adu25], [Adu26] (v3; a version 4 of 22 December 2026 exists and was not read), [HP23], [Kol11], [Kol17], [Kol20], [SA11], [AMS09]:
   through the notes of `literature/`, not opened again.
 - INC-P009 (version 2): Theorem 4.1 as a statement.
+- [KK23]: arXiv v5, Section 1, Sections 3.1-3.2 with Corollary 3.10, Table 1. Its regret with the maximum inside the expectation has the
+  constant $0.286$; its pseudoregret, which is the regret of this paper, has $0.265$. `tab:comparison` had the first one until round 2.
+- [CLZ22]: arXiv v1, abstract and Section 1. [BJK56], [Fel62]: the pages of Project Euclid came back empty, not read. [Rod78]: not read.
 - [Kol17a], [DS58], [Kie57], [Ste56], [Man87]: not read; cited as "see also" ([Kie57], [Ste56] and [Man87] from the source list of P001).
 - [KS91], [RY99], [Kni71] are cited for textbook facts or for priority, not read in this session.
