@@ -2400,6 +2400,56 @@
     "identifiers": {},
     "version": ""
   },
+  "CGJLMVW26": {
+    "uri": "https://arxiv.org/abs/2609.27206",
+    "citation": {
+      "id": "CGJLMVW26",
+      "type": "article",
+      "title": "Prediction with Expert Advice: Anytime Regret with Many Experts Matches the Fixed-Time Constant",
+      "author": [
+        {
+          "family": "Cai",
+          "given": "Yang"
+        },
+        {
+          "family": "Gupta",
+          "given": "Vineet"
+        },
+        {
+          "family": "Jiang",
+          "given": "Yanchen"
+        },
+        {
+          "family": "Liaw",
+          "given": "Christopher"
+        },
+        {
+          "family": "Mehta",
+          "given": "Aranyak"
+        },
+        {
+          "family": "Velegkas",
+          "given": "Grigoris"
+        },
+        {
+          "family": "Wang",
+          "given": "Di"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2609.27206"
+    },
+    "version": "v1"
+  },
   "CGMMS13": {
     "uri": "https://doi.org/10.1214/13-AOS1119",
     "citation": {
