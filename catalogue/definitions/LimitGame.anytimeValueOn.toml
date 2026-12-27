@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.anytimeValueOn"
+module = "Incognita.StochasticBandits.AnytimeGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "prop:known-average"
+meaning = "The anytime value when the supremum over the instances is restricted to a set H."
+conventions = "In [0, oo], written as an infimum; the known-horizon analogue is LimitGame.valueOn."
+source = "[INC-P017, Proposition prop:known-average, Definition def:anytime]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.anytimeValueOn_singleton_zero"]
+known_cases = ["Incognita.StochasticBandits.LimitGame.anytimeValueOn_univ", "Incognita.StochasticBandits.LimitGame.anytimeValueOn_mono"]
+exclusion = []
+non_vacuity = []

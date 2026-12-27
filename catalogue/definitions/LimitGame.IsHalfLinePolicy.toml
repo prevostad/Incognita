@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.IsHalfLinePolicy"
+module = "Incognita.StochasticBandits.AnytimeGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:limit"
+meaning = "A limit policy on [0, oo), an element of W_oo: a probability Q carried by the paths with X(0) = 0 and tau a clock, under which each X_k and each X_k X_j - 1{k = j} tau_k is an (F_t, Q)-martingale."
+conventions = "The brackets are written by the martingales that define them, as in LimitGame.IsLimitPolicy."
+source = "[INC-P017, Definition def:limit]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.isHalfLinePolicy_halfLineArmPolicy", "Incognita.StochasticBandits.LimitGame.exists_isHalfLinePolicy"]
+known_cases = ["Incognita.StochasticBandits.LimitGame.riskAt_halfLineArmPolicy"]
+exclusion = ["Incognita.StochasticBandits.LimitGame.not_isHalfLinePolicy_dirac"]
+non_vacuity = []

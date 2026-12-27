@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.invariantBayesValue"
+module = "Incognita.StochasticBandits.PosteriorStates"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:bayes"
+meaning = "The Bayes value over the invariant policies, b(rho) = min over Q in W^inv of the integral of r_1(Q, g) against rho."
+conventions = "In [0, oo], written as an infimum; defined for every measure, used for the probabilities on S with bounded support."
+source = "[INC-P017, Definition def:bayes]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.exists_isInvariantPolicy"]
+known_cases = ["Incognita.StochasticBandits.LimitGame.bayesValue_le_invariantBayesValue"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.invariantFiltration"
+module = "Incognita.StochasticBandits.PosteriorStates"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:invariant"
+meaning = "The sigma-algebras J_u of the events F of F_u with Phi_c^(-1)(F) = F on the paper's Omega (X(0) = 0 and tau a clock), for every real c."
+conventions = "A filtration indexed by [0, 1]; the paper uses u in (0, 1]. Nothing is asked at the pairs of paths outside the paper's Omega; it contains the events of F_u in Mathlib's MeasurableSpace.invariants of every Phi_c."
+source = "[INC-P017, Definition def:invariant]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.measurable_clock_invariantFiltration", "Incognita.StochasticBandits.LimitGame.measurable_pathState_invariantFiltration", "Incognita.StochasticBandits.LimitGame.measurable_invariantLikelihood_invariantFiltration", "Incognita.StochasticBandits.LimitGame.inf_iInf_invariants_le_invariantFiltration"]
+exclusion = ["Incognita.StochasticBandits.LimitGame.not_measurableSet_invariantFiltration"]
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.clockMean"
+module = "Incognita.StochasticBandits.PosteriorStates"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:state"
+meaning = "The mean gbar = (1/|a|) sum_k a_k g_k of g for the clocks of a state."
+conventions = ""
+source = "[INC-P017, Definition def:state]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.stateLikelihood_pathState", "Incognita.StochasticBandits.LimitGame.stateLikelihood_perm"]
+exclusion = []
+non_vacuity = []

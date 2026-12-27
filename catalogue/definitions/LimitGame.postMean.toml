@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.postMean"
+module = "Incognita.StochasticBandits.PosteriorStates"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:state"
+meaning = "The posterior mean m_k(t, s) = integral of g_k Lambda_g(s) against rho_t, up to a positive factor common to the arms."
+conventions = "A Bochner integral, for any measure rho; the paper takes the limit rho of lem:prior, which is finite, so the integral converges at every state (lem:gauss)."
+source = "[INC-P017, Definition def:state]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.postMean_perm"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.IsExchangeablePrior"
+module = "Incognita.StochasticBandits.PosteriorStates"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:bayes"
+meaning = "An exchangeable measure on S = {g : sum_k g_k = 0}: carried by S and invariant by the permutations of the coordinates."
+conventions = "A measure on R^K, of any mass, carried by S; the invariance is membership in LMLExplore's ProbabilityTheory.exchangeableLaws."
+source = "[INC-P017, Definition def:bayes]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.isExchangeablePrior_dirac_zero"]
+known_cases = ["Incognita.StochasticBandits.LimitGame.IsExchangeablePrior.scaledPrior"]
+exclusion = ["Incognita.StochasticBandits.LimitGame.not_isExchangeablePrior_dirac"]
+non_vacuity = []

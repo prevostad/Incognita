@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.leaders"
+module = "Incognita.StochasticBandits.PosteriorStates"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:leaders"
+meaning = "The leaders at a state s = (y, a): the arms that maximise m_k(|a|, s)."
+conventions = "A set of arms; a tie is a state with (leaders rho s).Nontrivial."
+source = "[INC-P017, Definition def:leaders]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.leaders_nonempty"]
+known_cases = ["Incognita.StochasticBandits.LimitGame.leaders_eq_univ", "Incognita.StochasticBandits.LimitGame.coe_leaders_neg_postMean"]
+exclusion = []
+non_vacuity = []

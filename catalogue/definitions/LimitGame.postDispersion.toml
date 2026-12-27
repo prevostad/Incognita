@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.postDispersion"
+module = "Incognita.StochasticBandits.PosteriorStates"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:state"
+meaning = "The posterior dispersion q_k(t, s) = integral of (g_k - gbar)^2 Lambda_g(s) against rho_t, up to the same factor."
+conventions = "A Bochner integral, as postMean."
+source = "[INC-P017, Definition def:state]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.postDispersion_perm"]
+exclusion = []
+non_vacuity = []

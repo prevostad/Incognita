@@ -127,6 +127,27 @@ lemma measurableSet_preimage_of_coord {Ω' : Type*} {G : MeasurableSpace Ω'} {�
     exact iSup₂_le fun r hr ↦ (hΦ r hr).comap_le
   exact hle _ ⟨A, hA, rfl⟩
 
+/-- A process `f` is a martingale for `𝒢` under the image `P.map Φ` of a finite measure as soon as
+it is adapted, the `f t ∘ Φ` are integrable, and they have the martingale set-integral identities
+on the preimages of the sets of `𝒢 s`. For any index set; `martingale_map` is the case of the
+canonical space on `[0, 1]`. -/
+lemma martingale_map_of_setIntegral_eq {ι Ω' E : Type*} [Preorder ι] {mΩ' : MeasurableSpace Ω'}
+    {mE : MeasurableSpace E} {P : Measure Ω'} [IsFiniteMeasure P] {𝒢 : Filtration ι mE}
+    {Φ : Ω' → E} (hΦ : Measurable Φ) {f : ι → E → ℝ} (hf : StronglyAdapted 𝒢 f)
+    (hint : ∀ t, Integrable (fun ω ↦ f t (Φ ω)) P)
+    (hset : ∀ s t, s ≤ t → ∀ A, MeasurableSet[𝒢 s] A →
+      ∫ ω in Φ ⁻¹' A, f t (Φ ω) ∂P = ∫ ω in Φ ⁻¹' A, f s (Φ ω) ∂P) :
+    Martingale f 𝒢 (P.map Φ) := by
+  have hm : ∀ t, AEStronglyMeasurable (f t) (P.map Φ) := fun t ↦
+    ((hf t).mono (𝒢.le t)).aestronglyMeasurable
+  have hint' : ∀ t, Integrable (f t) (P.map Φ) := fun t ↦
+    (integrable_map_measure (hm t) hΦ.aemeasurable).2 (hint t)
+  refine ⟨hf, fun s t hst ↦ (ae_eq_condExp_of_forall_setIntegral_eq (𝒢.le s) (hint' t)
+    (fun A _ _ ↦ (hint' s).integrableOn) (fun A hA _ ↦ ?_) (hf s).aestronglyMeasurable).symm⟩
+  have hA' := 𝒢.le s A hA
+  rw [setIntegral_map hA' (hm s) hΦ.aemeasurable, setIntegral_map hA' (hm t) hΦ.aemeasurable]
+  exact (hset s t hst A hA).symm
+
 /-- A process `f` on the canonical space is a martingale under the image `P.map Φ` of a finite
 measure as soon as it is adapted, the `f t ∘ Φ` are integrable, and they have the martingale
 set-integral identities on the preimages of the sets of `𝓕_s`. -/
@@ -135,17 +156,8 @@ lemma martingale_map {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P : Measure Ω'
     (hf : StronglyAdapted (filtration α) f) (hint : ∀ t, Integrable (fun ω ↦ f t (Φ ω)) P)
     (hset : ∀ s t, s ≤ t → ∀ A, MeasurableSet[filtration α s] A →
       ∫ ω in Φ ⁻¹' A, f t (Φ ω) ∂P = ∫ ω in Φ ⁻¹' A, f s (Φ ω) ∂P) :
-    Martingale f (filtration α) (P.map Φ) := by
-  have hm : ∀ t, AEStronglyMeasurable (f t) (P.map Φ) := fun t ↦
-    ((hf t).mono ((filtration α).le t)).aestronglyMeasurable
-  have hint' : ∀ t, Integrable (f t) (P.map Φ) := fun t ↦
-    (integrable_map_measure (hm t) hΦ.aemeasurable).2 (hint t)
-  refine ⟨hf, fun s t hst ↦ ?_⟩
-  refine (ae_eq_condExp_of_forall_setIntegral_eq ((filtration α).le s) (hint' t)
-    (fun A _ _ ↦ (hint' s).integrableOn) (fun A hA _ ↦ ?_) (hf s).aestronglyMeasurable).symm
-  have hA' := (filtration α).le s A hA
-  rw [setIntegral_map hA' (hm s) hΦ.aemeasurable, setIntegral_map hA' (hm t) hΦ.aemeasurable]
-  exact (hset s t hst A hA).symm
+    Martingale f (filtration α) (P.map Φ) :=
+  martingale_map_of_setIntegral_eq hΦ hf hint hset
 
 /-- The integrand of the risk is measurable. -/
 lemma measurable_likelihood_mul_loss (h : α → ℝ) :

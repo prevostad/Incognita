@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.unitToHalfLine"
+module = "Incognita.StochasticBandits.AnytimeGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:rescaled"
+meaning = "The change of time s -> t s from [0, 1] to [0, oo)."
+conventions = ""
+source = "[INC-P017, Definition def:rescaled]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.riskAt_rescaleHalfLine"]
+exclusion = []
+non_vacuity = []
