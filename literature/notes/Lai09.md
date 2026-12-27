@@ -26,3 +26,5 @@ Likelihood ratio identities at a stopping time, credited to Wald (1945) (`W45`, 
 
 `papers/P016-value-of-source-data/`, appendix "Sources of the techniques": the size rule contributes no factor to the likelihood ratio of the source data
 (`lem:source-lr`).
+
+`papers/P018-structured-prior-data/` (revision of 2026-12-27), the same use, for its Lemma A.2 (`cite:INC-P016-lem:source-lr`).

@@ -273,3 +273,6 @@ StochasticBandits) as the nearest published statement of `thm:main`, at a refere
 Example 3, items 1–2, with Proposition 2, is the case "finite common reward set, closed convex
 $\mathcal P_x$, $\mathcal P$ with nonempty interior" of the formula
 $C(\nu)=\sum_{a}\Delta_a/\mathcal K_{\inf}(\nu_a,m^\star;\mathcal D_a)$.
+
+`papers/P018-structured-prior-data/` (revision of 2026-12-27): related work, `tab:comparison` and the comparison after `thm:main`: the closest result without prior data
+for laws that are not parametric (Theorem 3).

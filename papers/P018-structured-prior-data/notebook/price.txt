@@ -1,0 +1,63 @@
+runs 40, epochs 765
+best path, log T / (kappa' N') = 0.101: V 0.2664, anytime (mean of the runs) 0.2823, ratio 1.060
+best path, log T / (kappa' N') = 0.129: V 0.2664, anytime (mean of the runs) 0.2813, ratio 1.056
+best path, log T / (kappa' N') = 0.165: V 0.2664, anytime (mean of the runs) 0.2804, ratio 1.052
+best path, log T / (kappa' N') = 0.212: V 0.2664, anytime (mean of the runs) 0.2795, ratio 1.049
+best path, log T / (kappa' N') = 0.272: V 0.2664, anytime (mean of the runs) 0.2787, ratio 1.046
+best path, log T / (kappa' N') = 0.349: V 0.2664, anytime (mean of the runs) 0.2779, ratio 1.043
+best path, log T / (kappa' N') = 0.447: V 0.2664, anytime (mean of the runs) 0.2772, ratio 1.040
+best path, log T / (kappa' N') = 0.574: V 0.2664, anytime (mean of the runs) 0.2853, ratio 1.071
+best path, log T / (kappa' N') = 0.736: V 0.2664, anytime (mean of the runs) 0.3110, ratio 1.167
+best path, log T / (kappa' N') = 0.944: V 0.2664, anytime (mean of the runs) 0.3309, ratio 1.242
+best path, log T / (kappa' N') = 1.210: V 0.3156, anytime (mean of the runs) 0.3463, ratio 1.097
+best path, log T / (kappa' N') = 1.552: V 0.3671, anytime (mean of the runs) 0.4348, ratio 1.184
+best path, log T / (kappa' N') = 1.991: V 0.4405, anytime (mean of the runs) 0.5380, ratio 1.221
+best path, log T / (kappa' N') = 2.553: V 0.5384, anytime (mean of the runs) 0.6182, ratio 1.148
+best path, log T / (kappa' N') = 3.274: V 0.6148, anytime (mean of the runs) 0.6806, ratio 1.107
+best path, log T / (kappa' N') = 4.198: V 0.6743, anytime (mean of the runs) 0.7290, ratio 1.081
+best path, log T / (kappa' N') = 5.384: V 0.7208, anytime (mean of the runs) 0.7665, ratio 1.063
+best path, log T / (kappa' N') = 6.905: V 0.7570, anytime (mean of the runs) 0.7956, ratio 1.051
+best path, log T / (kappa' N') = 8.855: V 0.7852, anytime (mean of the runs) 0.8181, ratio 1.042
+best path, log T / (kappa' N') = 11.356: V 0.8072, anytime (mean of the runs) 0.8354, ratio 1.035
+best path, log T / (kappa' N') = 14.563: V 0.8244, anytime (mean of the runs) 0.8488, ratio 1.030
+best path, log T / (kappa' N') = 18.676: V 0.8378, anytime (mean of the runs) 0.8591, ratio 1.025
+best path, ratio to V: largest 1.269, smallest 1.024, mean over the epochs 1.088 (all runs)
+explicit path, log T / (kappa' N') = 0.101: V 0.2664, anytime (mean of the runs) 0.7331, ratio 2.752
+explicit path, log T / (kappa' N') = 0.129: V 0.2664, anytime (mean of the runs) 0.7369, ratio 2.766
+explicit path, log T / (kappa' N') = 0.165: V 0.2664, anytime (mean of the runs) 0.7395, ratio 2.776
+explicit path, log T / (kappa' N') = 0.212: V 0.2664, anytime (mean of the runs) 0.7412, ratio 2.782
+explicit path, log T / (kappa' N') = 0.272: V 0.2664, anytime (mean of the runs) 0.7421, ratio 2.785
+explicit path, log T / (kappa' N') = 0.349: V 0.2664, anytime (mean of the runs) 0.7425, ratio 2.787
+explicit path, log T / (kappa' N') = 0.447: V 0.2664, anytime (mean of the runs) 0.7413, ratio 2.782
+explicit path, log T / (kappa' N') = 0.574: V 0.2664, anytime (mean of the runs) 0.7406, ratio 2.780
+explicit path, log T / (kappa' N') = 0.736: V 0.2664, anytime (mean of the runs) 0.7399, ratio 2.777
+explicit path, log T / (kappa' N') = 0.944: V 0.2664, anytime (mean of the runs) 0.7392, ratio 2.775
+explicit path, log T / (kappa' N') = 1.210: V 0.3156, anytime (mean of the runs) 0.8934, ratio 2.831
+explicit path, log T / (kappa' N') = 1.552: V 0.3671, anytime (mean of the runs) 1.0301, ratio 2.806
+explicit path, log T / (kappa' N') = 1.991: V 0.4405, anytime (mean of the runs) 1.2503, ratio 2.838
+explicit path, log T / (kappa' N') = 2.553: V 0.5384, anytime (mean of the runs) 1.5117, ratio 2.808
+explicit path, log T / (kappa' N') = 3.274: V 0.6148, anytime (mean of the runs) 1.7151, ratio 2.790
+explicit path, log T / (kappa' N') = 4.198: V 0.6743, anytime (mean of the runs) 1.8733, ratio 2.778
+explicit path, log T / (kappa' N') = 5.384: V 0.7208, anytime (mean of the runs) 1.9963, ratio 2.770
+explicit path, log T / (kappa' N') = 6.905: V 0.7570, anytime (mean of the runs) 2.0917, ratio 2.763
+explicit path, log T / (kappa' N') = 8.855: V 0.7852, anytime (mean of the runs) 2.1657, ratio 2.758
+explicit path, log T / (kappa' N') = 11.356: V 0.8072, anytime (mean of the runs) 2.2229, ratio 2.754
+explicit path, log T / (kappa' N') = 14.563: V 0.8244, anytime (mean of the runs) 2.2672, ratio 2.750
+explicit path, log T / (kappa' N') = 18.676: V 0.8378, anytime (mean of the runs) 2.3013, ratio 2.747
+explicit path, ratio to V: largest 2.864, smallest 2.746, mean over the epochs 2.782 (all runs)
+least ratio of a path that has the margins of the simulation, to the values with these margins: 1.2087
+known horizon, log T / (kappa' N') = 0.100: 0.2934 +- 0.0000 (50 commits of 50)
+known horizon, log T / (kappa' N') = 0.162: 0.2933 +- 0.0000 (50 commits of 50)
+known horizon, log T / (kappa' N') = 0.262: 0.2933 +- 0.0000 (50 commits of 50)
+known horizon, log T / (kappa' N') = 0.424: 0.2932 +- 0.0000 (50 commits of 50)
+known horizon, log T / (kappa' N') = 0.687: 0.2932 +- 0.0000 (50 commits of 50)
+known horizon, log T / (kappa' N') = 1.112: 0.3499 +- 0.0001 (50 commits of 50)
+known horizon, log T / (kappa' N') = 1.799: 0.4584 +- 0.0000 (50 commits of 50)
+known horizon, log T / (kappa' N') = 2.913: 0.6698 +- 0.0001 (50 commits of 50)
+known horizon, log T / (kappa' N') = 4.715: 0.7860 +- 0.0001 (50 commits of 50)
+known horizon, log T / (kappa' N') = 7.632: 0.8578 +- 0.0000 (50 commits of 50)
+known horizon, log T / (kappa' N') = 12.355: 0.9021 +- 0.0000 (50 commits of 50)
+known horizon, log T / (kappa' N') = 20.000: 0.9295 +- 0.0000 (50 commits of 50)
+restarts, ratio to V: largest 5.780, smallest 1.795; at log T / (kappa' N') = 1.289: 1.9067 (V 0.3299)
+value without the source: 0.8852
+least ratio of a monotone sufficient path (linear programme, 220 horizons): 1.2029

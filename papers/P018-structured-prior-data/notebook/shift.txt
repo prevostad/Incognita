@@ -1,0 +1,77 @@
+shift model: parameters 3249 theta [0.7 0.5 0.4] [0.5 0.3 0.2]
+value none [0, 0, 0] V = 1.682 x = [0.   4.48 2.62]
+value suboptimal [0, 60, 60] V = 0.896 x = [0.   4.48 0.  ]
+value all [60, 60, 60] V = 0.000 x = [0. 0. 0.]
+continuum, no source: 3.856  suboptimal sources infinite: 2.294
+suboptimal 300 PTC 27.2 +- 1.1 {'commit': 24, 'wrong': 0, 'fallback': 176}
+suboptimal 300 kl-UCB 16.1 +- 0.7
+suboptimal 300 UCB1 23.9 +- 0.7
+suboptimal 300 KL-UCB-Transfer 8.3 +- 0.6
+suboptimal 300 MIN-UCB 9.7 +- 0.7
+no source 300 PTC 26.6 +- 0.9 {'commit': 26, 'wrong': 0, 'fallback': 174}
+no source 300 OSSB 22.6 +- 2.4
+suboptimal 1000 PTC 44.0 +- 2.9 {'commit': 123, 'wrong': 0, 'fallback': 77}
+suboptimal 1000 kl-UCB 26.5 +- 1.0
+suboptimal 1000 UCB1 48.3 +- 1.2
+suboptimal 1000 KL-UCB-Transfer 15.3 +- 1.0
+suboptimal 1000 MIN-UCB 61.2 +- 1.4
+no source 1000 PTC 44.2 +- 2.0 {'commit': 77, 'wrong': 0, 'fallback': 123}
+no source 1000 OSSB 26.8 +- 3.4
+suboptimal 3000 PTC 39.1 +- 3.6 {'commit': 179, 'wrong': 0, 'fallback': 21}
+suboptimal 3000 kl-UCB 36.7 +- 1.5
+suboptimal 3000 UCB1 76.0 +- 2.0
+suboptimal 3000 KL-UCB-Transfer 24.4 +- 1.2
+suboptimal 3000 MIN-UCB 129.2 +- 2.1
+no source 3000 PTC 59.0 +- 5.6 {'commit': 200, 'wrong': 0, 'fallback': 0}
+no source 3000 OSSB 26.9 +- 2.9
+suboptimal 10000 PTC 38.4 +- 3.2 {'commit': 198, 'wrong': 0, 'fallback': 2}
+suboptimal 10000 kl-UCB 48.4 +- 1.8
+suboptimal 10000 UCB1 108.6 +- 2.6
+suboptimal 10000 KL-UCB-Transfer 35.3 +- 1.5
+suboptimal 10000 MIN-UCB 204.1 +- 2.9
+no source 10000 PTC 57.8 +- 5.0 {'commit': 200, 'wrong': 0, 'fallback': 0}
+no source 10000 OSSB 28.4 +- 3.2
+suboptimal 30000 PTC 42.8 +- 4.0 {'commit': 199, 'wrong': 0, 'fallback': 1}
+suboptimal 30000 kl-UCB 57.9 +- 2.1
+suboptimal 30000 UCB1 137.6 +- 2.8
+suboptimal 30000 KL-UCB-Transfer 42.6 +- 1.8
+suboptimal 30000 MIN-UCB 275.4 +- 4.1
+no source 30000 PTC 67.8 +- 5.7 {'commit': 200, 'wrong': 0, 'fallback': 0}
+no source 30000 OSSB 27.4 +- 3.1
+suboptimal 100000 PTC 45.4 +- 3.8 {'commit': 199, 'wrong': 0, 'fallback': 1}
+suboptimal 100000 kl-UCB 66.3 +- 2.2
+suboptimal 100000 UCB1 167.2 +- 3.4
+suboptimal 100000 KL-UCB-Transfer 47.6 +- 1.8
+suboptimal 100000 MIN-UCB 343.1 +- 5.0
+no source 100000 PTC 77.5 +- 6.4 {'commit': 200, 'wrong': 0, 'fallback': 0}
+no source 100000 OSSB 27.9 +- 3.0
+all 300 PTC 14.8 +- 1.7 {'commit': 124, 'wrong': 0, 'fallback': 76}
+all 300 kl-UCB 15.7 +- 0.7
+all 300 UCB1 23.8 +- 0.7
+all 300 KL-UCB-Transfer 8.3 +- 0.7
+all 300 MIN-UCB 10.4 +- 0.6
+all 1000 PTC 1.6 +- 0.1 {'commit': 200, 'wrong': 0, 'fallback': 0}
+all 1000 kl-UCB 27.0 +- 1.1
+all 1000 UCB1 48.3 +- 1.2
+all 1000 KL-UCB-Transfer 15.8 +- 1.0
+all 1000 MIN-UCB 59.7 +- 1.4
+all 3000 PTC 1.6 +- 0.1 {'commit': 200, 'wrong': 0, 'fallback': 0}
+all 3000 kl-UCB 37.3 +- 1.3
+all 3000 UCB1 75.8 +- 1.9
+all 3000 KL-UCB-Transfer 24.5 +- 1.2
+all 3000 MIN-UCB 127.3 +- 2.1
+all 10000 PTC 2.1 +- 0.0 {'commit': 200, 'wrong': 0, 'fallback': 0}
+all 10000 kl-UCB 46.3 +- 1.8
+all 10000 UCB1 110.6 +- 2.6
+all 10000 KL-UCB-Transfer 35.0 +- 1.5
+all 10000 MIN-UCB 205.8 +- 3.1
+all 30000 PTC 2.0 +- 0.0 {'commit': 200, 'wrong': 0, 'fallback': 0}
+all 30000 kl-UCB 57.0 +- 1.9
+all 30000 UCB1 138.1 +- 3.1
+all 30000 KL-UCB-Transfer 42.2 +- 1.7
+all 30000 MIN-UCB 274.2 +- 3.8
+all 100000 PTC 2.0 +- 0.0 {'commit': 200, 'wrong': 0, 'fallback': 0}
+all 100000 kl-UCB 66.0 +- 2.1
+all 100000 UCB1 173.2 +- 3.6
+all 100000 KL-UCB-Transfer 47.6 +- 1.9
+all 100000 MIN-UCB 345.3 +- 4.7

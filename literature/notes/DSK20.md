@@ -162,3 +162,5 @@ algorithm relates to previous techniques").
   - In K67 (and `ROADMAP.md` D16), the quotation "the most obvious open problem for structured
     bandits" is from the end of §3 (p. 9), not from §4; the structure-adapted concentration question
     is in §4.
+
+`papers/P018-structured-prior-data/`: Section 1 (closed set of alternatives), Theorem 3 (an algorithm that does not know the horizon), `tab:comparison`.

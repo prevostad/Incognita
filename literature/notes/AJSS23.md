@@ -104,3 +104,5 @@
   $\mathbb E[N^o_a]$), and Appendix B.1, (10).
 - `papers/P016-value-of-source-data/` (revision of 2026-12-25): Appendix J (Proposition J.1, Theorem J.2) in the related work, Table 1 and
   the remark after `cor:same-laws`; Appendix B.1 in the appendix "Sources of the techniques".
+- `papers/P018-structured-prior-data/` (revision of 2026-12-27): related work; Appendix J, regret with offline data; Appendix B.1 in the
+  appendix "Sources of the techniques".
