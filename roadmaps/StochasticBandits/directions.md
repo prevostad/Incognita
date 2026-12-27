@@ -113,3 +113,31 @@ it), dropped.
 - Extends: D1, D2
 - Source: papers/P009-regret-beyond-log, version 1, label oq:anytime-third
 - Rating: interest medium; novelty open; fit D1, D2 (referee-scope, pull request #127, head a57098709904)
+
+## C16 (2026-12-27, from P017v1 oq:principle)
+- Title: Where is the horizon worth something?
+- Statement: In a structured bandit the vector of the means belongs to a known set. Let $H$ be a linear subspace of $\R^K$. Let $\VK(H)$ and $\WK(H)$ be the values of Definitions~\ref{def:risk} and~\ref{def:anytime} when the supremum over $h\in\R^K$ is replaced by the supremum over $h\in H$. This is the natural limit game of a linear bandit with $K$ fixed actions. For which subspaces $H$ is $\WK(H)>\VK(H)$? For $H=\R^K$ the inequality is strict (Theorem~\ref{thm:strict}). For $K=2$ and $H=\{(d,-d):d\in\R\}$ there is equality (Proposition~\ref{prop:known-average}). With full information the price is positive for two experts, and it vanishes for many experts. Our proof suggests a criterion: the inequality is strict if and only if, for a least favourable prior, two actions can have the same posterior mean and different posterior dispersions. Our proof does not decide it, because Lemma~\ref{lem:informative} uses all the permutations of the arms, and $H$ need not be invariant by them.
+- Extends: C1
+- Source: papers/P017-price-of-unknown-horizon, version 1, label oq:principle
+- Rating: interest high; novelty open; fit yes: linear bandits with fixed actions are in the subject; extends C1 (referee-scope, pull request #611, head 88d6ef193701)
+
+## C17 (2026-12-27, from P017v1 oq:K)
+- Title: Many arms
+- Statement: What is the limit of $\WK_K/\VK_K$ as $K\to\infty$? For experts the ratio tends to $1$. For bandits both values are of order $\sqrt K$ \citep[Theorem~4.3]{INC-P001}, and Proposition~\ref{prop:value}(iii) only says that the ratio is at most $3.34$. The proof of the strict inequality is local, near a tie of a few arms, and says nothing on the size of the ratio.
+- Extends: C1, C3
+- Source: papers/P017-price-of-unknown-horizon, version 1, label oq:K
+- Rating: interest high; novelty open; fit yes: extends C1 and C3 (referee-scope, pull request #611, head 88d6ef193701)
+
+## C18 (2026-12-27, from P017v1 oq:attain)
+- Title: Attaining the constant exactly
+- Statement: Let $\Cl$ be a regular class, for example all laws on $[0,1]$. Is there one anytime policy with $\limsup_T\sup_{\nu\in\Cl^K}\RT_T(\pi,\nu)/\sqrt T=\sbar\,\WK_K$? One can let the relative size of the blocks decrease with the pulls of each arm. But the first blocks are not Gaussian, and our comparison loses on them a factor larger than $1$, which is never recovered. A restart with larger blocks would cost a constant fraction of the regret at that time.
+- Extends: C1, D5
+- Source: papers/P017-price-of-unknown-horizon, version 1, label oq:attain
+- Rating: interest medium; novelty open; fit yes: extends C1 and D5 (referee-scope, pull request #611, head 88d6ef193701)
+
+## C19 (2026-12-27, from P017v1 oq:value)
+- Title: The value for two arms
+- Statement: Compute $\WK_2$ with a certified error, and find a minimiser of the anytime game. By Proposition~\ref{prop:selfsimilar} one may look for a self-similar policy. For two arms its state has two coordinates, the proportion of pulls of the first arm and the normalised difference of the empirical means.
+- Extends: C1
+- Source: papers/P017-price-of-unknown-horizon, version 1, label oq:value
+- Rating: interest medium; novelty open; fit yes: extends C1 (referee-scope, pull request #611, head 88d6ef193701)
