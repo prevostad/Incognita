@@ -683,3 +683,39 @@ lean = "Incognita.P014.empKinf_eq_imedKinf"
 justification = "the empirical divergence of P014 (def:algo, def:prepare) at the cutoff n, the whole history, is the divergence of IMED of P004 def:imed, for every level, when the rewards of the arm are at most 1 (proved in Incognita/P014/Checks.lean, recorded now)"
 date = "2026-12-26"
 by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P013.refined_upper_bound"
+to = "Incognita.P013.exact_constant"
+lean = "Incognita.TransferBandits.Relations.exact_constant_of_lower_bound_of_refined_upper_bound"
+justification = "P013 thm:refined ((i) and (iii), refined_upper_bound) together with prop:lower (lower_bound) implies cor:exact, consistency and counts, for the same learner, sizes, hypotheses and constant D_a(c): the lower and the upper bound, taken as hypotheses in their frozen forms, meet. The frozen proof already goes this way"
+date = "2026-12-27"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.TransferBandits.unitDriftClass"
+to = "Incognita.TransferBandits.strictMeanBand"
+lean = "Incognita.TransferBandits.unitDriftClass_unitMeanClass"
+justification = "the class Theta of P013 def:class for the test functions {id} (the mean gap, unitMeanClass) is the drift set P^<_L of P008 def:drift, |mu_k - mu'_k| < L_k (proved in Incognita/TransferBandits/UnitRelations.lean, recorded now)"
+date = "2026-12-27"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.TransferBandits.IsConsistentOnSizes"
+to = "Incognita.TransferBandits.IsLawConsistent"
+lean = "Incognita.TransferBandits.isLawConsistent_iff_isConsistentOnSizes"
+justification = "the consistency Cons(N') of P002 def:class (IsLawConsistent F L N') is that of P013 def:class (IsConsistentOnSizes I N') on the class I = lawDriftClass F L, definitionally (Iff.rfl, proved in Incognita/TransferBandits/UnitDriftChecks.lean, recorded now)"
+date = "2026-12-27"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "same-object"
+from = "LMLExplore.Bandits.dInf"
+to = "LMLExplore.Identification.kInfUpper"
+lean = "Incognita.P016.dInf_unitLaws_eq_kInfUpper"
+justification = "the two forms of K_inf on the laws on [0, 1] are equal at every level mu < 1: dInf unitLaws (laws of mean > mu; P000, P008, P010) and kInfUpper on unitIntervalLaws (mean >= mu; P013, P016). At mu = 1 dInf is infinite, and kInfUpper is infinite when the law has mean < 1 (Incognita.P013.kInfUpper_one_eq_top) (proved in Incognita/P016/SeveralSourcesAlternative.lean, recorded now)"
+date = "2026-12-27"
+by = "claude-opus-5-6"

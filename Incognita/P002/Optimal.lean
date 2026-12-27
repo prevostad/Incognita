@@ -6,7 +6,7 @@ Authors: Incognita contributors
 module
 
 public import Incognita.P002.UpperBound
-public import Incognita.P008.ChangeOfMeasure
+public import Incognita.TransferBandits.LogPulls
 
 /-! # P002: KL-UCB-`d`-Transfer is consistent
 
@@ -45,26 +45,6 @@ theorem optimal_isLawConsistent {α : Type*} [Fintype α] [Nonempty α] [Measura
   -- `1 / K_S(ν_k, μ⋆)` is finite
   have hfin : (vecKs S (lawVec S (ν₁ k)) (bestMean ν₁))⁻¹ ≠ ∞ :=
     ENNReal.inv_ne_top.2 (vecKs_lawVec_pos hS hν₁ hk).ne'
-  set B : ℝ := (vecKs S (lawVec S (ν₁ k)) (bestMean ν₁))⁻¹.toReal + 1
-  have hB : (vecKs S (lawVec S (ν₁ k)) (bestMean ν₁))⁻¹ < ENNReal.ofReal B := by
-    rw [← ENNReal.ofReal_toReal hfin, ENNReal.ofReal_lt_ofReal_iff (by positivity)]
-    linarith
-  -- eventually `E[N_k(T)] ≤ B log T`
-  have hev : ∀ᶠ T : ℕ in atTop, ∫ x, (onlineCount k x.2 : ℝ)
-      ∂(gameMeasure ν₁' (constSize (N'' T)) ν₁ (klucbLawTransfer 𝓕 L) T) ≤ B * Real.log T := by
-    filter_upwards [eventually_lt_of_limsup_lt (hup.trans_lt hB), eventually_ge_atTop 3]
-      with T hT hT3
-    have hlog : 0 < Real.log T := Real.log_pos (by exact_mod_cast (by omega : 1 < T))
-    rw [P008.lintegral_onlineCount_eq_ofReal, ← ENNReal.ofReal_div_of_pos hlog,
-      ENNReal.ofReal_lt_ofReal_iff'] at hT
-    exact ((div_lt_iff₀ hlog).1 hT.1).le
-  have hlim : Tendsto (fun T : ℕ ↦ B * (Real.log T / (T : ℝ) ^ p)) atTop (𝓝 0) := by
-    simpa using ((isLittleO_log_rpow_atTop hp).tendsto_div_nhds_zero.comp
-      tendsto_natCast_atTop_atTop).const_mul B
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (.of_forall fun T ↦ div_nonneg (integral_nonneg fun _ ↦ Nat.cast_nonneg _) (by positivity)) ?_
-  filter_upwards [hev] with T hT
-  rw [← mul_div_assoc]
-  gcongr
+  exact tendsto_integral_onlineCount_div_rpow_of_limsup_le k _ hfin hup hp
 
 end Incognita.P002

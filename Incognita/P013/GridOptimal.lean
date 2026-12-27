@@ -106,21 +106,7 @@ lemma isConsistentOnSizes_roundedTransfer_const {α : Type*} [Fintype α] [Nonem
   obtain ⟨hup, hpos⟩ := (grid_upper_bound hK h𝓕 hL hν hν' hi (hd i) hM N' hk).1
   set I := (unitGridKs M (ν k) (bestMean ν))⁻¹
   have hfin : I ≠ ∞ := ENNReal.inv_ne_top.2 hpos.ne'
-  have hB : I < ENNReal.ofReal (I.toReal + 1) := by
-    conv_lhs => rw [← ENNReal.ofReal_toReal hfin]
-    exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 (lt_add_one _)
-  have hlim : Tendsto (fun T : ℕ ↦ (I.toReal + 1) * (Real.log T / (T : ℝ) ^ p)) atTop (𝓝 0) := by
-    simpa using ((isLittleO_log_rpow_atTop hp).tendsto_div_nhds_zero.comp
-      tendsto_natCast_atTop_atTop).const_mul (I.toReal + 1)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (.of_forall fun T ↦ div_nonneg (integral_nonneg fun _ ↦ Nat.cast_nonneg _) (by positivity)) ?_
-  filter_upwards [eventually_lt_of_limsup_lt (hup.trans_lt hB), eventually_ge_atTop 3] with T hT hT3
-  have hlog : 0 < Real.log T := Real.log_pos (by exact_mod_cast (by omega : 1 < T))
-  rw [P008.lintegral_onlineCount_eq_ofReal, ← ENNReal.ofReal_div_of_pos hlog,
-    ENNReal.ofReal_lt_ofReal_iff'] at hT
-  rw [← mul_div_assoc]
-  gcongr
-  exact ((div_lt_iff₀ hlog).1 hT.1).le
+  exact tendsto_integral_onlineCount_div_rpow_of_limsup_le k _ hfin hup hp
 
 /-- [INC-P013, Proposition `prop:lower`] The lower bound with a rate: if `N'_a(T) / log T → c`,
 every learner of `Cons(N')` pulls the suboptimal arm `a` at least `(D_a(c) - o(1)) log T` times. -/
