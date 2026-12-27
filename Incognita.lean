@@ -686,6 +686,8 @@ public import Incognita.P015.LowerLimsup
 public import Incognita.P015.MainLower
 public import Incognita.P015.Nets
 public import Incognita.P015.Noise
+public import Incognita.P015.NoiseCeiling
+public import Incognita.P015.NoiseMoment
 public import Incognita.P015.OneBatch
 public import Incognita.P015.PathCost
 public import Incognita.P015.PathMeasure
@@ -694,9 +696,12 @@ public import Incognita.P015.Price
 public import Incognita.P015.PriceLearner
 public import Incognita.P015.RankConstants
 public import Incognita.P015.Recursion
+public import Incognita.P015.Replay
 public import Incognita.P015.Service
 public import Incognita.P015.Springs
 public import Incognita.P015.Threshold
+public import Incognita.P015.Unroll
+public import Incognita.P015.UpperBound
 public import Incognita.P015.Witnesses
 public import Incognita.P016.CappedDecomposition
 public import Incognita.P016.CappedExplore
