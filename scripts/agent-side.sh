@@ -11,7 +11,7 @@
 #       configuration, fetch main and the PR head from <task-dir>/in.bundle (refs <main-ref>,
 #       <head-ref>) as origin/main and origin/pr-head, check out <base-sha> on the branch
 #       incognita-task (the working tree is exactly that commit); in .lake, every CLAUDE*.md,
-#       AGENTS*.md and .claude is removed; copy <task-dir>/agents/ to .agents/.
+#       AGENTS*.md, GEMINI*.md and .claude is removed; copy <task-dir>/agents/ to .agents/.
 #   agent-side.sh collect <out-dir> <main-sha> <head-sha|->
 #       write <out-dir>/head (HEAD), <out-dir>/count (new commits, not in main nor in the PR head),
 #       <out-dir>/out.bundle (those commits, as refs/incognita/out), <out-dir>/untracked (at most
@@ -133,7 +133,7 @@ prepare() {
   [ "$(g rev-parse HEAD)" = "$base" ] && [ "$(g rev-parse --git-common-dir)" = .git ] \
     || { echo "the new repository is not at $base" >&2; exit 2; }
   # No instructions for Claude Code in the build directory: the dependencies' own CLAUDE*.md,
-  # AGENTS*.md and .claude/ are removed too. Those tracked by a dependency are hidden from its git
+  # AGENTS*.md, GEMINI*.md and .claude/ are removed too. Those tracked by a dependency are hidden from its git
   # (skip-worktree in the dependency's index, set here on every task: the loop's restore brings
   # back its own index first), so that lake does not warn that their repositories have local
   # changes.
@@ -142,10 +142,10 @@ prepare() {
     for pkg in .lake/packages/*/; do
       pkg=${pkg%/}
       [ -d "$pkg/.git" ] && [ ! -L "$pkg" ] && [ ! -L "$pkg/.git" ] || continue
-      ( cd "$pkg" && g ls-files -z -- 'CLAUDE*.md' '*/CLAUDE*.md' 'AGENTS*.md' '*/AGENTS*.md' '.claude/*' '*/.claude/*' \
+      ( cd "$pkg" && g ls-files -z -- 'CLAUDE*.md' '*/CLAUDE*.md' 'AGENTS*.md' '*/AGENTS*.md' 'GEMINI*.md' '*/GEMINI*.md' '.claude/*' '*/.claude/*' \
           | xargs -0 -r git -c core.hooksPath=/dev/null -c core.fsmonitor=false update-index --skip-worktree -- ) || true
     done
-    find .lake \( -name 'CLAUDE*.md' -o -name 'AGENTS*.md' -o -name '.claude' \) -prune -exec rm -rf -- {} + 2>/dev/null || true
+    find .lake \( -name 'CLAUDE*.md' -o -name 'AGENTS*.md' -o -name 'GEMINI*.md' -o -name '.claude' \) -prune -exec rm -rf -- {} + 2>/dev/null || true
   fi
   # .agents/ is the task's own (ignored by git; check_paths refuses it): nothing of the head's is kept,
   # so that a reviewer's .agents/report.md is always its own (AGENTS.md 5.4).

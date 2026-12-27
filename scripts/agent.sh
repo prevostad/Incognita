@@ -724,7 +724,7 @@ else
 - The script pushes your commits as ONE commit (their sum): what a commit adds and a later one removes is never published.
 - Then write \`.agents/summary.md\` (not committed): it becomes $( [ -n "$pr" ] && echo "the comment of this round on the pull request" || echo "the description of the new pull request" ).
 - The script refuses the whole result if a commit changes a path your role may not change (see AGENTS.md;
-  human-owned paths, dot-files, \`CLAUDE.md\`/\`AGENTS.md\`, symbolic links, files over 1 MB, a frozen
+  human-owned paths, dot-files, \`CLAUDE*.md\`/\`AGENTS*.md\`/\`GEMINI*.md\`, symbolic links, files over 1 MB, a frozen
   statement that is not an addition, generated files such as \`papers/library.bib\`), and keeps nothing that is not committed."
 fi
 # The session ends at task_end: the role's timeout from now, and never later than 2 minutes before

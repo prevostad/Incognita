@@ -77,7 +77,9 @@ LINE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\t([a-z][a-z0-9-]{0
 NIGHT_RE = re.compile(r"^[A-Za-z0-9-]{1,32}$")
 # What looks like a secret (as SECRET_RE and sanitize in scripts/lib.sh): such a line is left out.
 SECRET_RE = re.compile(r"sk-ant-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
-                       r"|-----BEGIN [A-Z ]*PRIVATE KEY-----|CLAUDE_CODE_OAUTH_TOKEN|Bearer [A-Za-z0-9._-]{20,}")
+                       r"|-----BEGIN [A-Z ]*PRIVATE KEY-----|CLAUDE_CODE_OAUTH_TOKEN|Bearer [A-Za-z0-9._-]{20,}"
+                       r"|AIza[A-Za-z0-9_-]{35}|AQ\.A[A-Za-z0-9_-]{30,}|GOCSPX-[A-Za-z0-9_-]{20,}"
+                       r"|ya29\.[A-Za-z0-9._-]{20,}|1//0[A-Za-z0-9_-]{30,}")
 ZWSP = "​"
 
 

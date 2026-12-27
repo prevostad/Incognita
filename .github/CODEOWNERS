@@ -8,8 +8,9 @@
 /AGENTS.md                       @prevostad
 /CLAUDE.md                       @prevostad
 /CONTRIBUTING.md                 @prevostad
-**/AGENTS.md                     @prevostad
-**/CLAUDE.md                     @prevostad
+**/AGENTS*.md                    @prevostad
+**/CLAUDE*.md                    @prevostad
+**/GEMINI*.md                    @prevostad
 **/README.md                     @prevostad
 **/CONTRIBUTING.md               @prevostad
 /LICENSE                         @prevostad

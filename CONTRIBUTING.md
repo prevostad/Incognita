@@ -108,7 +108,7 @@ Everything else waits for the owner:
 - proof pull requests that add an erratum or a statement correction (`papers/<P>/errata.md`,
   `statement-corrections.md`: the paper becomes disputed or gets corrected statements), or that add
   a definition;
-- human-owned paths: `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `agents/`,
+- human-owned paths: `README.md`, `AGENTS*.md`, `CLAUDE*.md`, `GEMINI*.md`, `CONTRIBUTING.md`, `agents/`,
   `templates/`, `docs/`, `scripts/`, `.github/`, `lakefile.toml`, `lean-toolchain`,
   `lake-manifest.json`, `papers/*/withdrawn.md`, `papers/*/human-audits.md` (listed in
   `.github/CODEOWNERS`);

@@ -42,13 +42,13 @@ approves its current head; the authors report Tau Ceti's quality pass in the des
 This column is a summary of the table of [AGENTS.md](../AGENTS.md) §2, which `role_allows` in
 `scripts/lib.sh` follows line for line (`scripts/test-lib.sh` tests each line). Every writing role
 but the bibliographer may also change `Exploration/` and `Exploration.lean`; nothing under
-`papers/` is ever deleted. Nobody may change: dot-files or directories, `CLAUDE.md`, `AGENTS.md`,
+`papers/` is ever deleted. Nobody may change: dot-files or directories, `CLAUDE*.md`, `AGENTS*.md`, `GEMINI*.md`,
 `README.md`, `CONTRIBUTING.md` anywhere, `LICENSE`, `lakefile.*`, `lean-toolchain`,
 `lake-manifest.json`, `templates/`, `agents/`, `docs/`, `scripts/`, `tests/`, `roadmaps/` (except a
 proposal of `propose-roadmap`, checked whole by `scripts/certify.py proposal`, and `Dropped` lines of
 `garden`), `literature/notes/TEMPLATE.md`, `papers/*/withdrawn.md`, `papers/*/human-audits.md`, the
 generated `papers/library.bib`, `papers/*/certification.tex` and `catalogue/certification.md`,
-symbolic links, submodules, files over 1 MB, a secret (Claude or GitHub token, private key), or a
+symbolic links, submodules, files over 1 MB, a secret (Claude, GitHub or Google token, private key), or a
 frozen statement (anything but an addition under `Statements/`).
 
 ## How a task runs (isolation, DECISIONS D11–D13)
@@ -79,7 +79,7 @@ and `scripts/agent.sh` refuses to start without it.
    fetch of the bundle (`origin/main`, `origin/pr-head`) and a checkout of the branch
    `incognita-task` (at `main`, or at `H` for PR tasks): the working tree is exactly that commit
    (checked: every index entry plain, no skip-worktree or assume-unchanged, nothing untracked). In
-   `.lake`, every `CLAUDE*.md`, `AGENTS*.md` and `.claude/` is removed (those tracked by a dependency
+   `.lake`, every `CLAUDE*.md`, `AGENTS*.md`, `GEMINI*.md` and `.claude/` is removed (those tracked by a dependency
    are hidden from the dependency's git with `skip-worktree`, set by the preparation on the index
    the restore just brought back, so that lake does not report local changes), and the context
    files are copied to `.agents/`. If the preparation fails, the agent's home is **repaired once**
@@ -140,7 +140,7 @@ and `scripts/agent.sh` refuses to start without it.
    without a commit) go to the pinned issue "Questions for the owner".
 6. **Sanitising.** Every agent text posted to GitHub: control and bidi characters removed, anything
    like a secret redacted (a Claude token `sk-ant-…`, a GitHub token `gh[pousr]_…` or
-   `github_pat_…`, a private key block), `<!--` escaped, `@` followed by a zero-width space,
+   `github_pat_…`, a Google key or OAuth token, a private key block), `<!--` escaped, `@` followed by a zero-width space,
    closing keywords (`fixes #3`) neutralised, truncated at 60 000 characters. A diff containing
    such a secret is refused. A comment whose POST failed is posted again only if no identical one
    exists (a timeout may have posted it).

@@ -169,12 +169,29 @@ try "a secret at the start of a long diff refused" write-paper "" 1 \
   'mkdir -p papers/P001-t; { echo "sk-ant-""oat01-ABCDEFGHIJKLMNOPQRSTUV"; seq 1 60000; } > papers/P001-t/paper.tex'
 ok "whitelist: that refusal names the secret" 'grep -q "looks like a secret" "$t/why"'
 try "a secret in a file with a NUL byte refused" write-paper "" 1 "mkdir -p papers/P001-t/notebook; printf 'a\\0b\\nkey: sk-an''t-ABCDEFGHIJKLMNOPQRSTUVWX\\n' > papers/P001-t/notebook/a.txt"
+for f in Incognita.lean Statements.lean Incognita/X.lean; do   # a NUL byte hides the lines of a file from git diff
+  try "a NUL byte in a Lean file refused: $f" prove "" 1 "mkdir -p Incognita; printf 'import Incognita.X\\n-- \\0\\n' >> $f"
+  ok "whitelist: that refusal names the NUL byte: $f" 'grep -q "$f holds a NUL byte" "$t/why"'
+done
+git checkout -q -f "$base"; git clean -qfdx; mkdir -p Incognita; echo 'theorem t : True := trivial' > "Incognita/Théo.lean"; git add -A; git commit -qm accent
+ok "is_lean_pr: a path with an accent" 'is_lean_pr x "$base" HEAD'
 try "write-paper adds a paper, notebook, exploration, literature" write-paper "" 0 \
   'mkdir -p papers/P001-test/notebook Exploration literature/notes; echo a > papers/P001-test/paper.tex; echo b > papers/P001-test/notebook/x.py; echo c > Exploration/A.lean; echo d > literature/notes/K.md'
 try "write-paper may not touch README.md" write-paper "" 1 'mkdir -p papers/P001-t; echo a > papers/P001-t/paper.tex; echo s >> README.md'
 try "write-paper adds exactly one paper" write-paper "" 1 'mkdir -p papers/P001-a papers/P002-b; echo a > papers/P001-a/x; echo b > papers/P002-b/x'
 try "symlinks refused" write-paper "" 1 'mkdir -p papers/P001-t; ln -s /etc/passwd papers/P001-t/link'
 try "dot paths refused" write-paper "" 1 'mkdir -p papers/P001-t/.hidden; echo a > papers/P001-t/.hidden/x'
+for f in CLAUDE.local.md GEMINI.md AGENTS.override.md claude.md; do
+  try "instruction file refused in a paper: $f" write-paper "" 1 "mkdir -p papers/P001-t/notebook; echo a > papers/P001-t/notebook/$f"
+done
+# Fake tokens built in two pieces: this file must not look like it holds a secret.
+x=ABCDEFGHIJKLMNOPQRSTUVWXYZ012345678
+for f in "AIz""a$x" "AQ"".Ab$x" "AQ"".Ac$x" "GOCSP""X-$x" "ya2""9.c.b0$x" "1/""/0$x" "sk-an""t-$x" "gh""p_$x"; do
+  try "secret refused: ${f:0:6}..." write-paper "" 1 "mkdir -p papers/P001-t; echo 'key: $f' > papers/P001-t/paper.tex"
+  ok "stats.py leaves such a line out: ${f:0:6}..." 'python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import stats; sys.exit(not stats.SECRET_RE.search(sys.argv[2]))" "$here" "$f"'
+  ok "sanitize redacts it: ${f:0:6}..." '[ "$(printf "key: %s end" "$f" | sanitize)" = "key: [redacted] end" ]'
+done
+try "a formula is not a secret" write-paper "" 0 "mkdir -p papers/P001-t; echo '\\(1//0\\), AIzawa, FAQ., AQ.integral_log_likelihood_ratio_le_of_bdd' > papers/P001-t/paper.tex"
 try "AGENTS.md anywhere refused" write-paper "" 1 'mkdir -p papers/P001-t; echo a > papers/P001-t/AGENTS.md'
 try "files over 1 MB refused" write-paper "" 1 'mkdir -p papers/P001-t; head -c 1100000 /dev/zero | tr "\0" a > papers/P001-t/big.txt'
 try "tokens refused" write-paper "" 1 'mkdir -p papers/P001-t; echo "sk-ant-oat01-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" > papers/P001-t/x'

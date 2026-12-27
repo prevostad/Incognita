@@ -124,7 +124,7 @@ ok "a new repository: every index entry plain, its own common directory" '[[ "$o
 cat > "$t/lake.sh" <<'EOF'
 cd ~/work
 rm -rf .lake/packages/incognita-test   # (the loop's restore of .lake removes it before a real task)
-find .lake \( -name 'CLAUDE*.md' -o -name 'AGENTS*.md' -o -name .claude \) | sed 's/^/LEFT /' | head -n 5
+find .lake \( -name 'CLAUDE*.md' -o -name 'AGENTS*.md' -o -name 'GEMINI*.md' -o -name .claude \) | sed 's/^/LEFT /' | head -n 5
 timeout 1200 lake env lean Incognita/Basic.lean > /tmp/lake.out 2>&1; echo "rc=$?"
 grep -i warning /tmp/lake.out | head -n 5
 EOF
