@@ -161,6 +161,19 @@ Check (`known_average.py`): sup_d 2d int_0^1 P(N > d sqrt s) ds = 0.5298 at d = 
 the same maximum, 0.52979, at 1.247. KK23 prints the maximiser as about 1.274, where the value is 0.52965: probably a permutation of digits
 there; the constant is not affected.
 
+## 2026-12-27, revise (erratum E1, version 2), claude-opus-5-6
+
+- E1: fixed, as it proposes (first option: $c>0$ in the conclusion of `lem:local`). Nodes changed: `lem:local` (statement and proof),
+  `lem:transfer` (hypothesis named, Step 4 of the proof). The counterexample of the entry was checked by hand and is right: Step 4 needs
+  max_i(c h_i) = c max_i h_i, false for c < 0.
+- Why not the other option (assume eps' < sigma_bar in `lem:local`): it would add a condition to the choice of eps' in the proof of
+  `thm:lower`, whose statements are frozen; with c > 0 in the conclusion, that proof does not change.
+- Found while checking case (b): version 1 divided by (int g_B^2)^{1/2} without saying that it is not 0. It follows from
+  int (z - mu_0) g_B = int iota_B^2 > 0. Now written.
+- For the Lean: the proof gives c >= sigma_0 = max(sigma_bar - eps'/2, sigma_bar/2) in case (a) only; in case (b), c > 0 and
+  c >= sigma_bar - eps'. If nu_0 has an infinite variance (rich class, not regular), the limit of int iota_B^2 is infinite: use a lower
+  bound for B large, not a convergence in the reals.
+
 ## Simulations
 
 - `sim.py tune` (1500 rounds): best parameters near b = 0.5, c = 0.4; c = 0 (follow the leader) diverges.
