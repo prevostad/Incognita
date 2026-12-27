@@ -736,6 +736,14 @@ days_between() {
   a=$(date -u -d "$1" +%s 2>/dev/null) && b=$(date -u -d "$2" +%s 2>/dev/null) || { echo 0; return; }
   echo $(( (b - a) / 86400 ))
 }
+# recheck_asked <line of `certify.py recheck-needed`>: asked once more tonight. recheck_next <max> < those lines: the
+# first one asked fewer than <max> times tonight (compared on 480 characters: an event is cut at 500).
+recheck_asked() { record_event recheck-asked - "${1%% *}" "$1"; }
+recheck_next() {
+  awk -v max="$1" -v f="$NIGHT_DIR/events.tsv" '
+    BEGIN { while ((getline l < f) > 0) { split(l, c, "\t"); if (c[2] == "recheck-asked") n[substr(c[5], 1, 480)]++ } }
+    NF && n[substr($0, 1, 480)] < max && !done++ { print }'
+}
 counter_get() { cat "$INCOGNITA_STATE/lifetime/$(key_of "$1")" 2>/dev/null || echo 0; }
 counter_inc() {
   local f n

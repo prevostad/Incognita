@@ -40,7 +40,8 @@
         the standard input
     certify.py [--repo DIR] recheck-needed [--audit FILE]
         "<P> <check> <date>": Lean-verified papers disputed only by an earlier failed re-check
-        whose library/statements/paper changed since that re-check (priority gardening targets).
+        whose library/statements/paper changed since that re-check; "<P> back-translation labels|whole-paper
+        <what>": proved papers whose text changed since the Lean was checked (priority gardening targets).
     certify.py [--repo DIR] add-candidates --paper DIR --report FILE --pr N --head SHA
         Append the open questions the scope referee rated as candidates to
         roadmaps/<R>/directions.md; prints the number of entries added.
@@ -107,7 +108,7 @@ ROADMAP_NAME = re.compile(r"^[A-Z][A-Za-z0-9]+$")
 STATEMENT_NAME = re.compile(r"\bIncognita\.Statements\.(P\d{3})\.([^\s`(),;]+)")
 # Nodes of a paper cited in the docstring of a frozen statement, with an optional part:
 # `thm:main`(b); (prop:order), item (c); thm:main (ii).
-NODE_LABEL = re.compile(r"\b((?:thm|prop|cor|lem|def|ass):[A-Za-z0-9_.:-]*[A-Za-z0-9_])")
+NODE_LABEL = re.compile(r"\b((?:thm|prop|cor|lem|def|ass|alg):[A-Za-z0-9_.:-]*[A-Za-z0-9_])")
 NODE_PART = re.compile(r"^[`)]*\s*(?:,\s*(?:item|part)\s*)?\(([a-z]|[ivx]+)\)")
 # The results of a paper (coverage, AGENTS.md 9); the first three are its main results.
 RESULT_ENVS = ("theorem", "proposition", "corollary", "lemma")
@@ -655,6 +656,10 @@ def garden_well_formed(old, new, checks_changed=False, active=lambda prefix, sha
             elif said and int(said.group(1)) != n:
                 errs.append("%s: %s has %s frozen statements that count at %s, not %s: a check of a part names its "
                             "labels" % (where, c[2][:4], "no known number of" if n is None else n, c[-1][:12], said.group(1)))
+        if c[3] == "back-translation" and c[4].lower().startswith("confirmed") and not any(
+                rx.match(c[2]) for rx in (WHOLE_PAPER, SINCE, LABELS_ITEM)):
+            errs.append('%s: this item confirms nothing: "%s <label>, <label>" and no other word, for results read in '
+                        'full (one read in part: "not checked: <what is left>")' % (where, c[2][:4]))
         if not re.match(r"confirmed\b|failed\b.*\b(E|SC)\d|incomplete: *SC\d|not checked: *\S", c[4]):
             errs.append('%s: the outcome is "confirmed: ...", "failed: ..." with its entry E<k> or SC<n>, '
                         '"incomplete: SC<n>" or "not checked: <why>"' % where)
@@ -680,21 +685,26 @@ def counted_rechecks(tree, p, rows):
 
 
 def failed_rechecks(rows):
-    """The failed re-checks that dispute the paper. A failure is cleared by a later confirmed re-check
-    of the same item or of the whole paper: for a Lean re-check, by any Lean re-check; for coverage
-    and numerical, by the same check only."""
+    """The failed re-checks that dispute the paper. A failure is cleared by later confirmed re-checks
+    of the same item, of each of its labels in full (in one row or in several) or of the whole paper: for a Lean
+    re-check, by any Lean re-check; for coverage and numerical, by the same check only."""
     out = []
     for types in (LEAN_CHECKS, ("coverage",), ("numerical",)):
-        open_ = {}
+        open_ = {}   # item: [its row, its labels not confirmed since]
         for r in rows:
             if r[3] not in types:
                 continue
             item = r[2] if r[6] else r[7]
             if r[4] == "failed":
-                open_[item] = r
+                open_[item] = [r, item_labels(item, parts=True)]
+            elif r[4] == "confirmed" and r[6]:
+                open_ = {}
             elif r[4] == "confirmed":
-                open_ = {} if r[6] else {k: v for k, v in open_.items() if k != item}
-        out += open_.values()
+                open_.pop(item, None)
+                for v in open_.values():
+                    v[1] -= item_labels(item)
+                open_ = {k: v for k, v in open_.items() if v[1]}
+        out += [v[0] for v in open_.values()]
     return out
 
 
@@ -711,6 +721,120 @@ def level3_missing(tree, p, frozen, rows):
         if not ok:
             out.append(t)
     return out
+
+
+# ---------------------------------------------------------------- the text since the Lean was checked
+# The item of a back-translation that confirms results, definitions...: their labels and nothing else (a word
+# more may say that only a part was read: "thm:main (i)", "all but thm:main").
+LABELS_ITEM = re.compile(r"^P\d{3} %s(?:(?:,| and|, and) %s)*$" % ((NODE_LABEL.pattern,) * 2))
+# Any label (fig:, tab:, rem:... too), and the item of a re-check made of labels only; "parts" allows "(i)", "(a) and (b)"
+# after each. An item with other words is one whole ("all but thm:main" is not about thm:main).
+ANY_LABEL = r"[a-z]+:[A-Za-z0-9_.:-]*[A-Za-z0-9_]"
+ITEM_PARTS = r"(?:(?:-|,| and|, and)? ?\([a-z]{1,5}\))*"
+
+
+def item_labels(item, parts=False):
+    lab = ANY_LABEL + (ITEM_PARTS if parts else "")
+    return set(re.findall(ANY_LABEL, item)) if re.match(r"P\d{3} %s(?:(?:,| and|, and) %s)*$" % (lab, lab), item) else {item}
+
+
+MACRO_RE = re.compile(r"\\(?:(?:re|provide)?(?:new)?command|DeclareRobustCommand|DeclareMathOperator|DeclarePairedDelimiter(?:XPP|X)?"
+                      r"|(?:New|Renew|Provide|Declare)DocumentCommand|[gex]?def|let)\*?\s*\{?\s*(\\(?:[A-Za-z@]+|[^A-Za-z\s]))\s*\}?")
+
+
+MACRO_USE = re.compile(r"\\(?:[A-Za-z@]+|[^A-Za-z\s])")
+
+
+def statement_texts(tex):
+    """({label: text of a result}, {label: text of a definition, an assumption or an algorithm}, {macro that
+    they use: its definition}) of a paper.tex, without comments, spaces, nor what no reader sees (\\label, \\uses,
+    \\lean)."""
+    t = strip_comments((tex or "").replace("\r\n", "\n"))
+    results, defs, macros = {}, {}, {}
+    for m in re.finditer(r"\\begin\{(%s|definition|assumption|algorithm\*?)\}.*?\\end\{\1\}" % "|".join(RESULT_ENVS), t, re.S):
+        lab = re.search(r"\\label\{([^}]*)\}", m.group(0))
+        body = " ".join(re.sub(r"\\(?:label|uses|lean)\s*\{[^}]*\}", " ", m.group(0)).split())
+        into = results if m.group(1) in RESULT_ENVS else defs
+        key = lab.group(1).strip() if lab else "(unlabelled_%s)" % m.group(1)
+        into[key] = into.get(key, "") + body
+    for m in MACRO_RE.finditer(t):
+        i = m.end()   # its arguments and its body: [..] {..} #1, or, for \let, the rest of the line
+        while i < len(t):
+            k = re.compile(r"\s*(?=[\[{])|#\d").match(t, i)
+            if not k:
+                break
+            i = k.end()
+            if t[i:i + 1] == "{":
+                i = braced(t, i)[1]
+                if not re.search("PairedDelimiter|DocumentCommand", m.group(0)):
+                    break
+            elif t[i:i + 1] == "[":
+                i += len(bracket(t, i)) + 2
+        if i == m.end():
+            i = (t.find("\n", i) + 1 or len(t) + 1) - 1
+        macros[m.group(1)] = macros.get(m.group(1), "") + " ".join(t[m.start():i].split())
+    used, new = set(), set(MACRO_USE.findall(" ".join([*results.values(), *defs.values()])))
+    while new:   # those of the texts above, directly or through another one (not the layout of a table)
+        used |= new
+        new = {x for k in new for x in MACRO_USE.findall(macros.get(k, ""))} - used
+    return results, defs, {k: v for k, v in macros.items() if k in used}
+
+
+def changed_text(tree, p, nodes, rows):
+    """What of paper.tex is no longer as somebody compared it with the Lean (AGENTS.md 9, level 2): its
+    results, definitions, assumptions, algorithms and macros. The text of each must be the one it had when
+    the frozen statement was frozen (review-statements) or at a later `back-translation` confirmed on the
+    whole paper or on its label (also before a row `reset`: it is worth the comparison of the freeze). A result is
+    compared through its own statements; the others through every statement of the paper, since any may use
+    them; a macro has no label: only the whole paper confirms it. A definition or a macro that is new
+    since the freeze changes nothing; the first check that saw it is its reference (a
+    result may have been confirmed with it)."""
+    path, frozen_at, sha = "papers/%s/paper.tex" % p.dir, {}, None
+
+    def git(*args):
+        return subprocess.run(["git", "-C", tree.repo] + list(args), capture_output=True, text=True)
+
+    log = git("log", "--diff-filter=A", "--format=@%H", "--name-only", tree.ref or "HEAD", "--", "Statements/" + p.prefix)
+    if log.returncode != 0 or git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+        return ["(git_history_unknown)"]
+    for line in log.stdout.splitlines():
+        if line.startswith("@"):
+            sha = line[1:]
+        elif line.endswith(".lock"):
+            frozen_at[line.rsplit("/", 1)[1][:-5]] = sha
+    texts, now = {}, statement_texts(p.tex)
+
+    def at(commit):
+        if commit not in texts:
+            t = Tree(tree.repo, commit)
+            texts[commit] = statement_texts(t.read(path)) + (set(t.ls("Statements/" + p.prefix)),)
+        return texts[commit]
+
+    checks = [r for r in rows if r[3] == "back-translation" and r[4] == "confirmed" and re.match(r"[0-9a-f]{7,40}$", r[5])]
+    named = {}
+    for r in checks:
+        if not r[6] and LABELS_ITEM.match(r[7]):
+            for lab in NODE_LABEL.findall(r[7]):
+                named.setdefault(lab, []).append(r[5])
+
+    def compared(n, kind, key):
+        there = [r for r in checks if n + ".lock" in at(r[5])[3]]   # the checks since this freeze
+        seen = [frozen_at[n]] + [r[5] for r in there if r[6]] + [x for x in named.get(key, []) if n + ".lock" in at(x)[3]]
+        if kind and key not in at(frozen_at[n])[kind]:   # new since: its reference is the first check that saw it
+            first = [r[5] for r in there if key in at(r[5])[kind]][:1]
+            if not first:
+                return True
+            seen = first + seen[1:]
+        return any(at(x)[kind].get(key) == now[kind].get(key) for x in seen)
+
+    used = {n for sts in nodes.values() for n, _part in sts if n in frozen_at}
+    out = {lab for lab, sts in nodes.items() for n, _part in sts if n in used and not compared(n, 0, lab)}
+    for n in {frozen_at[n]: n for n in used}.values():   # one statement per freeze: the others give the same
+        for kind in (1, 2):
+            for key in set(at(frozen_at[n])[kind]) | set(now[kind]):
+                if (kind == 1 or key in now[2]) and not compared(n, kind, key):
+                    out.add(key)
+    return sorted(out)
 
 
 # ---------------------------------------------------------------- referees (merge trailers)
@@ -795,8 +919,11 @@ def certify(tree, audit_file=None):
         c.required = p.required_results()
         c.missing = [lab for lab in c.required if lab not in c.nodes]
         c.waiting = waiting_entries(p)
-        c.verified = c.frozen_proved and not c.missing and not c.waiting
         prows = [r for r in rows if r[2] == p.prefix]
+        # And the paper still says what was compared with the Lean (owner, 2026-12-26).
+        c.changed = changed_text(tree, p, c.nodes, prows) if c.nodes else []
+        c.proved = c.frozen_proved and not c.missing and not c.waiting
+        c.verified = c.proved and not c.changed
         now = [r for r in prows if r[8]]
         c.rechecks = counted_rechecks(tree, p, now)
         c.garden = prows
@@ -891,6 +1018,8 @@ def notes(c):
             n.append("not frozen yet: " + ", ".join(c.missing))
         if c.waiting:
             n.append(waiting_text(c))
+        if c.changed:
+            n.append(changed_note(c))
         if c.verified and c.level3_missing:
             n.append("still to check for level 3: " + ", ".join(c.level3_missing))
         if c.unattached:
@@ -913,6 +1042,10 @@ def coverage(c):
     return "%d of %d %s" % (m - len(c.missing), m, "result" if m == 1 else "results")
 
 
+def changed_note(c):
+    return "text changed since the Lean was checked: " + ", ".join(c.changed)
+
+
 def waiting_text(c):
     """"waiting for a frozen statement: SC1 (thm:main), SC2 (lem:tail)"."""
     return "waiting for a frozen statement: " + ", ".join(
@@ -923,12 +1056,13 @@ def node_proved(c, label):
     """(proved, k, n) of a node: its frozen statements [(name, part)] that are proved and say what the
     paper says, their number k, and the number n of statements the node needs. An entry that waits for
     a statement (waiting_entries) counts in n: it replaces the frozen statement it names, or, when it
-    names none, adds the missing one. The node is proved, with its green box, when k = n."""
+    names none, adds the missing one. A result whose text changed since the Lean was checked (changed_text)
+    counts one more too. The node is proved, with its green box, when k = n."""
     sts = c.nodes.get(label, [])
     wrong = {old for _e, old, _labs in c.waiting if old}
     proved = [(s, part) for s, part in sts if c.frozen.get(s) == "proved" and s not in wrong]
     added = sum(1 for _e, old, labs in c.waiting if label in labs and old not in {s for s, _part in sts})
-    return proved, len(proved), len(sts) + added
+    return proved, len(proved), len(sts) + added + (label in c.changed)
 
 
 def proved_results(c):
@@ -981,7 +1115,8 @@ def cmd_report(args, tree):
 
 
 def tex_escape(s):
-    return re.sub(r"([#$%&_{}])", r"\\\1", s).replace("~", r"\textasciitilde{}")
+    return re.sub(r"[#$%&_{}~^\\]", lambda m: {"~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
+                                              "\\": r"\textbackslash{}"}.get(m.group(0), "\\" + m.group(0)), s)
 
 
 def frozen_notes(c):
@@ -1020,9 +1155,9 @@ def plain_certification(c, certs, submitted=False):
         lean = "Lean-verified (%s; frozen: %s)" % ("its frozen statement proved" if n == 1
                                                    else "all %d frozen statements proved" % n, coverage(c))
     elif n:
-        lean = "being formalised in Lean (%d of %d frozen statements proved; frozen: %s%s%s)" % (
+        lean = "being formalised in Lean (%d of %d frozen statements proved; frozen: %s%s%s%s)" % (
             k, n, coverage(c), "; not frozen yet: " + ", ".join(c.missing) if c.missing else "",
-            "; " + waiting_text(c) if c.waiting else "")
+            "; " + waiting_text(c) if c.waiting else "", "; " + changed_note(c) if c.changed else "")
     else:
         lean = "not yet formalised in Lean"
     parts = [review, lean]
@@ -1844,9 +1979,13 @@ def _changed_since_recheck(tree, sha, p, paths=("Incognita",)):
 
 
 def cmd_recheck_needed(args, tree):
-    """Lean-verified papers disputed ONLY by an earlier failed re-check, after a fix landed
-    (no open errata, no open statement corrections, no refuted statement, and tree changed since
-    the failed re-check), ordered by number of dependants descending, then oldest first."""
+    """The papers that only gardening keeps from being Lean-verified, `<paper dir> <check> <date>`, or `<paper dir> <check>
+    labels|whole-paper <what changed>`, by number of dependants descending, then oldest first (the loop asks each of these
+    lines RECHECK_ASKS times a night at most: a check that settles nothing is not redone without end):
+    - disputed ONLY by an earlier failed re-check, after a fix landed (no open errata, no open
+      statement corrections, no refuted statement, and tree changed since the failed re-check);
+    - whose text changed since the Lean was checked (changed_text): only the whole paper
+      confirms what has no label (a macro)."""
     ps, certs = certify(tree, args.audit)
     dep_count = {p.prefix: 0 for p in ps}
     for p in ps:
@@ -1856,7 +1995,7 @@ def cmd_recheck_needed(args, tree):
     out = []
     for p in ps:
         c = certs[p.prefix]
-        if p.withdrawn or not c.verified or not c.recheck_failed:
+        if p.withdrawn or not c.proved:
             continue
         if open_errata(p) or open_corrections(p):
             continue
@@ -1865,14 +2004,13 @@ def cmd_recheck_needed(args, tree):
         for r in c.failed_rechecks:
             if not _changed_since_recheck(tree, r[5], p):
                 continue
-            # Tried since on this state of the paper, without clearing it (another item, a number not
-            # checked): the same task again would change nothing, the rotation takes it.
-            types = LEAN_CHECKS if r[3] in LEAN_CHECKS else (r[3],)
-            later = c.garden[c.garden.index(r) + 1:]
-            if any(x[3] in types and not _changed_since_recheck(tree, x[5], p, ()) for x in later):
-                continue
             out.append((-dep_count[p.prefix], p.num, p.dir, r[3], r[0]))
             break
+        else:
+            if c.changed:
+                by_label = all(NODE_LABEL.fullmatch(x) for x in c.changed)
+                out.append((-dep_count[p.prefix], p.num, p.dir, "back-translation",
+                            ("labels " if by_label else "whole-paper ") + ",".join(c.changed)))
     for _d, _n, pdir, chk, dt in sorted(out):
         print("%s %s %s" % (pdir, chk, dt))
 

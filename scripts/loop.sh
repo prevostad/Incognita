@@ -169,7 +169,8 @@ task_budget() {  # role: seconds a task of this role may take now (0 if it does 
   [ "$b" -gt "$max" ] && b=$max
   echo "$b"
 }
-T_ROLE="" T_TARGET="" T_HEAD="" T_NOTE="" T_BUDGET=0
+T_ROLE="" T_TARGET="" T_HEAD="" T_NOTE="" T_BUDGET=0 T_RECHECK=""
+RECHECK_ASKS=2   # a line of `certify.py recheck-needed` goes to garden at most so many times a night (step 3b)
 # QUOTA_SKIP: "<until>\t<cli>\t<reason>" of the earliest blocked CLI whose task pick refused in this
 # choice (empty: none); one_pass returns 13 when nothing else could start.
 QUOTA_SKIP=""
@@ -757,7 +758,7 @@ pick_write_paper() {  # cap: fewer than this many papers in review in the roadma
 }
 
 choose_task() {
-  T_ROLE="" T_TARGET="" T_HEAD="" T_NOTE="" T_BUDGET=0 QUOTA_SKIP=""
+  T_ROLE="" T_TARGET="" T_HEAD="" T_NOTE="" T_BUDGET=0 T_RECHECK="" QUOTA_SKIP=""
   local n H br draft mg role target labels ci kind cie sc pv rv rounds fixes fixer reopened lean rb lr bh ds tc
   local fixes_list="" reviews_list=""
   # 1. main is red: one fix-main task. Until it is green again, no other task starts but the work on
@@ -954,20 +955,19 @@ choose_task() {
   done
   # main is red: no writing task (see 1); nor when the states of its papers are unknown.
   [ "$MAIN_RED" = 1 ] || [ "$STATES_OK" != 1 ] && return 1
-  # 3b. Priority gardening: a Lean-verified paper disputed only by an earlier failed re-check
-  #     (after its fix landed, no open errata or statement corrections) is re-verified first so its
-  #     dependants are uncapped.
+  # 3b. Priority gardening: a proved paper that only gardening keeps from being Lean-verified (an earlier
+  #     failed re-check, after its fix landed; a text changed since the Lean was checked) comes first,
+  #     so its dependants are uncapped and its roadmap opens again (certify.py recheck-needed).
   local p deps dchecks
   if [ "$AUDIT_OK" = 1 ] && ! is_busy garden "*"; then
-    local recheck rlist
-    recheck=$(certify_py recheck-needed 2>/dev/null) || { log "certify.py recheck-needed failed: skipped"; recheck=""; }
-    rlist=""
-    for p in $(printf '%s\n' "$recheck" | cut -d' ' -f1); do
-      lean_verified "$p" || continue
-      rlist="${rlist:+$rlist, }$p ($(printf '%s\n' "$recheck" | awk -v p="$p" '$1 == p { print $2; exit }'))"
-    done
-    if [ -n "$rlist" ]; then
-      pick garden - "" "Priority re-verification after fix: $rlist (every frozen statement is proved, no open errata or statement corrections, still disputed only on an earlier failed re-check: do that check again first, on the same item or the whole paper)." && return 0
+    local recheck why
+    # The first paper asked fewer than RECHECK_ASKS times tonight (events recheck-asked).
+    recheck=$(certify_py recheck-needed --audit - 2>/dev/null <<< "$AUDIT" | recheck_next "$RECHECK_ASKS") \
+      || { log "certify.py recheck-needed failed: skipped"; recheck=""; }
+    if [ -n "$recheck" ]; then
+      why=$(awk '{ print $1 " (" $2 ($3 == "labels" ? " of what changed: " $4 : $3 == "whole-paper" ? " of the whole paper: changed, " $4 : "") ")" }' <<< "$recheck")
+      pick garden - "" "Priority re-verification after fix: $why (every frozen statement is proved, no open errata or statement corrections; below level 2 only for this check: do it first, on the labels given here or on the item that failed, or on the whole paper)." \
+        && { T_RECHECK=$recheck; return 0; }
     fi
   fi
   # 4. Rotation: garden and bibliographer, regularly (D6, D7).
@@ -1140,6 +1140,8 @@ one_pass() {  # 0 did something, 10 idle, 13 every possible task waits for its C
   AGENT_PID=$!
   wait "$AGENT_PID" || rc=$?
   AGENT_PID=""
+  # Not counted when the session could not work (rate limit, infrastructure: the codes below).
+  [ -z "$T_RECHECK" ] || [[ "$rc" =~ ^[3457]$ ]] || recheck_asked "$T_RECHECK"
   with_cli "$(role_cli "$T_ROLE")" usage_forget   # the next task reads this CLI's usage again
   case "$rc" in
     0) ;;

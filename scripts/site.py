@@ -206,8 +206,9 @@ def row(p, c, pdf, blueprint, score, url):
     def link(text, cls=""):
         return '<a%s href="%s">%s</a>' % (cls, e(pdf), text) if pdf else "<span%s>%s</span>" % (cls, text)
     level = S.level_pill(c.level, name)
-    if c.disputed_why:
-        level = '<span title="%s">%s</span>' % (e("; ".join(c.disputed_why)), level)
+    why = "; ".join(c.disputed_why) or (C.changed_note(c) if c.changed else "")
+    if why:
+        level = '<span title="%s">%s</span>' % (e(why), level)
     count = '<span class="of">%s</span>' % ("%d/%d" % (proved, need) if need else "no results")
     if blueprint and need:
         count = '<a href="%s" title="blueprint: each result with its Lean status">%s</a>' % (e(blueprint), count)
