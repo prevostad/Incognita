@@ -676,6 +676,7 @@ public import Incognita.P014.UninformedFit
 public import Incognita.P014.Units
 public import Incognita.P014.Witnesses
 public import Incognita.P015.Alternatives
+public import Incognita.P015.BoundarySuperpolynomial
 public import Incognita.P015.BoundaryUniform
 public import Incognita.P015.Calm
 public import Incognita.P015.CalmBatch
@@ -686,8 +687,10 @@ public import Incognita.P015.FamilyRegularity
 public import Incognita.P015.GaussianMin
 public import Incognita.P015.LastNoisy
 public import Incognita.P015.Leader
+public import Incognita.P015.LogLikelihood
 public import Incognita.P015.LowerLimsup
 public import Incognita.P015.MainLower
+public import Incognita.P015.MiddleBatch
 public import Incognita.P015.Minimax
 public import Incognita.P015.Nets
 public import Incognita.P015.Noise

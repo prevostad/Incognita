@@ -18,7 +18,8 @@ The tools of the lower bounds of [INC-P015, Appendix `sec:pf-lower`].
 * The change of measure [INC-P015, Lemma `lem:llr`], in one inequality. Let `P` and `P'` be the laws
   of a run when the arm `a` has the means `r n`, respectively `m n`, at the round `n`. If an event
   `E`, seen by the learner before the round `M`, implies that the path costs at most `G`, then
-  `P(E) ≤ e^{-s z} + e^{G + z} P'(E)` (`exists_measureReal_le_exp_add`).
+  `P(E) ≤ e^{-s z} + e^{G + z} P'(E)` (`exists_measureReal_le_exp_add`). Its first half is
+  `P(E, log-likelihood ratio ≤ y) ≤ e^y P'(E)` (`measureReal_inter_sum_le_le_exp_mul`).
 
 The paper bounds the log-likelihood ratio by Chebyshev's inequality for a martingale stopped after
 `n` pulls. Only its upper tail is used, so the Lean proof takes Chernoff's inequality along the run
@@ -139,6 +140,102 @@ section Run
 
 variable {α : Type*} [Finite α] [MeasurableSpace α] [MeasurableSingletonClass α]
 
+/-- The event that a sum over the first `R` rounds is at most `y` is seen by a learner that has the
+rewards of the rounds `< R`. -/
+lemma measurableSet_sum_le {R M : ℕ} {L : ℕ → α → ℝ → ℝ} (hL : ∀ n c, Measurable (L n c)) (y : ℝ) :
+    MeasurableSet[MeasurableSpace.comap
+      (batchObs (IT.action (𝓞 := Unit) (𝓐 := α) (𝓨 := ℝ)) IT.feedback R M) inferInstance]
+      {ω | ∑ n ∈ Finset.range R, L n (IT.action n ω) (IT.feedback n ω) ≤ y} := by
+  refine measurableSet_le (Finset.measurable_fun_sum _ fun u hu ↦ ?_) measurable_const
+  have hLu : Measurable fun p : α × ℝ ↦ L u p.1 p.2 := measurable_from_prod_countable_right (hL u)
+  have h : Measurable fun o : (Fin R → α × ℝ) × (Fin (M - R) → α) ↦
+      L u (o.1 ⟨u, Finset.mem_range.1 hu⟩).1 (o.1 ⟨u, Finset.mem_range.1 hu⟩).2 :=
+    hLu.comp ((measurable_pi_apply _).comp measurable_fst)
+  exact h.comp (comap_measurable (batchObs IT.action IT.feedback R M))
+
+/-- **The change of measure where the log-likelihood ratio is bounded** [INC-P015, Lemma
+`lem:llr`(ii)]. Let `P` and `P'` be the laws of the run with the reward laws `ν n`, respectively
+`ν' n`, at the round `n`, for a learner that sees before the round `M` only the rewards of the
+rounds `< R`, and let `L n c` be a log-density of `ν n c` with respect to `ν' n c`. For an event
+`E` of the observations, `P(E, ∑_{n < R} L_n ≤ y) ≤ e^y P'(E)`. -/
+lemma measureReal_inter_sum_le_le_exp_mul (alg : Algorithm Unit α ℝ) {ν ν' : ℕ → Kernel α ℝ}
+    [∀ n, IsMarkovKernel (ν n)] [∀ n, IsMarkovKernel (ν' n)] {R M : ℕ} (hRM : R ≤ M)
+    (halg : ∀ n < M, SeesRewardsUpTo alg n R) {L : ℕ → α → ℝ → ℝ} (hL : ∀ n c, Measurable (L n c))
+    (hdens : ∀ n < R, ∀ c,
+      (ν n c).withDensity (fun y ↦ ENNReal.ofReal (Real.exp (-L n c y))) ≤ ν' n c)
+    {E : Set (ℕ → Round Unit α ℝ)}
+    (hE : MeasurableSet[MeasurableSpace.comap (batchObs IT.action IT.feedback R M) inferInstance] E)
+    (y : ℝ) :
+    (trajMeasure alg (Environment.banditSeq ν)).real
+        (E ∩ {ω | ∑ n ∈ Finset.range R, L n (IT.action n ω) (IT.feedback n ω) ≤ y}) ≤
+      Real.exp y * (trajMeasure alg (Environment.banditSeq ν')).real E := by
+  set P := trajMeasure alg (Environment.banditSeq ν)
+  have hO : Measurable (batchObs (IT.action (𝓞 := Unit) (𝓐 := α) (𝓨 := ℝ)) IT.feedback R M) := by
+    unfold batchObs
+    fun_prop
+  have hLm : ∀ n, Measurable fun p : α × ℝ ↦ L n p.1 p.2 := fun n ↦
+    measurable_from_prod_countable_right (hL n)
+  set T := {ω : ℕ → Round Unit α ℝ |
+    ∑ n ∈ Finset.range R, L n (IT.action n ω) (IT.feedback n ω) ≤ y}
+  have hTm : MeasurableSet[MeasurableSpace.comap
+      (batchObs (IT.action (𝓞 := Unit) (𝓐 := α) (𝓨 := ℝ)) IT.feedback R M) inferInstance] T :=
+    measurableSet_sum_le hL y
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left
+    (measureReal_mono (Set.inter_subset_left (t := T))) (Real.exp_pos y).le)
+  let e : Environment Unit α ℝ := Environment.banditSeq fun n ↦ if n < R then ν' n else ν n
+  let w : ℕ → α → ℝ → ℝ≥0∞ := fun n c y ↦
+    if n < R then ENNReal.ofReal (Real.exp (-L n c y)) else 1
+  have hw : ∀ n, Measurable fun p : α × ℝ ↦ w n p.1 p.2 := fun n ↦ by
+    by_cases h : n < R
+    · simp only [w, h, ↓reduceIte]
+      exact (hLm n).neg.exp.ennreal_ofReal
+    · simpa only [w, h, ↓reduceIte] using measurable_const
+  have hfb : ∀ n z, ((Environment.banditSeq ν).feedback n z).withDensity (w n z.2) ≤
+      e.feedback n z := fun n z ↦ by
+    by_cases h : n < R
+    · simpa only [e, w, h, feedback_banditSeq, Kernel.prodMkLeft_apply, ↓reduceIte] using
+        hdens n h z.2
+    · simp only [e, w, h, feedback_banditSeq, Kernel.prodMkLeft_apply, ↓reduceIte]
+      exact withDensity_one.le
+  obtain ⟨B, hB, hBE⟩ := hE.inter hTm
+  have hlaw := map_batchObs_eq alg (env := Environment.banditSeq ν') (env' := e) hRM
+    (fun n hn ↦ by simp [e, hn]) halg
+  set B' : Set (Hist Unit α ℝ M) := (fun h ↦
+    ((fun i : Fin R ↦ ((h (i.castLE hRM)).action, (h (i.castLE hRM)).feedback),
+      fun j : Fin (M - R) ↦ (h ⟨R + j, by omega⟩).action) :
+        (Fin R → α × ℝ) × (Fin (M - R) → α))) ⁻¹' B
+  have hB' : MeasurableSet B' := measurableSet_preimage (by fun_prop) hB
+  have hpre : batchObs IT.action IT.feedback R M ⁻¹' B = IT.hist M ⁻¹' B' := rfl
+  have hwm : Measurable fun h : Hist Unit α ℝ M ↦
+      ∏ i : Fin M, w i (h i).action (h i).feedback :=
+    Finset.measurable_prod _ fun i _ ↦
+      (hw i).comp (LMLExplore.measurable_round_action_feedback i)
+  have hprod : ∀ ω : ℕ → Round Unit α ℝ,
+      ∏ i : Fin M, w i (IT.hist M ω i).action (IT.hist M ω i).feedback =
+        ENNReal.ofReal (Real.exp
+          (-∑ n ∈ Finset.range R, L n (IT.action n ω) (IT.feedback n ω))) := fun ω ↦ by
+    change ∏ i : Fin M, w i (IT.action i ω) (IT.feedback i ω) = _
+    rw [Fin.prod_univ_eq_prod_range (fun i ↦ w i (IT.action i ω) (IT.feedback i ω)) M,
+      ← Finset.prod_range_mul_prod_Ico _ hRM, Finset.prod_eq_one (s := Finset.Ico R M), mul_one,
+      ← Finset.sum_neg_distrib, Real.exp_sum, ENNReal.ofReal_prod_of_nonneg fun _ _ ↦
+        (Real.exp_pos _).le]
+    · exact Finset.prod_congr rfl fun u hu ↦ by simp [w, Finset.mem_range.1 hu]
+    · exact fun u hu ↦ by simp [w, (Finset.mem_Ico.1 hu).1.not_gt]
+  have hle : ENNReal.ofReal (Real.exp (-y)) * P (E ∩ T) ≤
+      trajMeasure alg (Environment.banditSeq ν') (E ∩ T) := by
+    have h := P000.withDensity_map_hist_le_of_withDensity alg hw hfb M B'
+    rw [withDensity_apply _ hB', setLIntegral_map hB' hwm (IT.measurable_hist M),
+      Measure.map_apply (IT.measurable_hist M) hB', ← hpre, ← Measure.map_apply hO hB, ← hlaw,
+      Measure.map_apply hO hB, hBE] at h
+    refine le_trans ?_ h
+    rw [← setLIntegral_const]
+    refine setLIntegral_mono' (hO.comap_le _ (hE.inter hTm)) fun ω hω ↦ ?_
+    rw [hprod]
+    exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (neg_le_neg hω.2))
+  have h2 := ENNReal.toReal_mono (measure_ne_top _ _) hle
+  rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.exp_pos _).le, Real.exp_neg,
+    inv_mul_le_iff₀ (Real.exp_pos _)] at h2
+
 /-- **The change of measure along a run** [INC-P015, Lemma `lem:llr`]. Let `P` and `P'` be the laws
 of the run with the reward laws `ν n`, respectively `ν' n`, at the round `n`, for a learner that
 sees before the round `M` only the rewards of the rounds `< R`. Let `L n c` be a log-density of
@@ -161,74 +258,16 @@ lemma measureReal_le_exp_add_exp_mul (alg : Algorithm Unit α ℝ) {ν ν' : ℕ
   have hO : Measurable (batchObs (IT.action (𝓞 := Unit) (𝓐 := α) (𝓨 := ℝ)) IT.feedback R M) := by
     unfold batchObs
     fun_prop
-  have hLm : ∀ n, Measurable fun p : α × ℝ ↦ L n p.1 p.2 := fun n ↦
-    measurable_from_prod_countable_right (hL n)
   -- the event where the log-likelihood ratio is at most `G + z`
   set T := {ω : ℕ → Round Unit α ℝ |
-    ∑ n ∈ Finset.range R, L n (IT.action n ω) (IT.feedback n ω) ≤ G + z} with hT
+    ∑ n ∈ Finset.range R, L n (IT.action n ω) (IT.feedback n ω) ≤ G + z}
   have hTm : MeasurableSet[MeasurableSpace.comap
-      (batchObs (IT.action (𝓞 := Unit) (𝓐 := α) (𝓨 := ℝ)) IT.feedback R M) inferInstance] T := by
-    refine measurableSet_le (Finset.measurable_fun_sum _ fun u hu ↦ ?_) measurable_const
-    have h : Measurable fun o : (Fin R → α × ℝ) × (Fin (M - R) → α) ↦
-        L u (o.1 ⟨u, Finset.mem_range.1 hu⟩).1 (o.1 ⟨u, Finset.mem_range.1 hu⟩).2 :=
-      (hLm u).comp ((measurable_pi_apply _).comp measurable_fst)
-    exact h.comp (comap_measurable (batchObs IT.action IT.feedback R M))
+      (batchObs (IT.action (𝓞 := Unit) (𝓐 := α) (𝓨 := ℝ)) IT.feedback R M) inferInstance] T :=
+    measurableSet_sum_le hL _
   -- the change of measure on `E ∩ T`
   have h1 : P.real (E ∩ T) ≤
-      Real.exp (G + z) * (trajMeasure alg (Environment.banditSeq ν')).real (E ∩ T) := by
-    let e : Environment Unit α ℝ := Environment.banditSeq fun n ↦ if n < R then ν' n else ν n
-    let w : ℕ → α → ℝ → ℝ≥0∞ := fun n c y ↦
-      if n < R then ENNReal.ofReal (Real.exp (-L n c y)) else 1
-    have hw : ∀ n, Measurable fun p : α × ℝ ↦ w n p.1 p.2 := fun n ↦ by
-      by_cases h : n < R
-      · simp only [w, h, ↓reduceIte]
-        exact (hLm n).neg.exp.ennreal_ofReal
-      · simpa only [w, h, ↓reduceIte] using measurable_const
-    have hfb : ∀ n z, ((Environment.banditSeq ν).feedback n z).withDensity (w n z.2) ≤
-        e.feedback n z := fun n z ↦ by
-      by_cases h : n < R
-      · simpa only [e, w, h, feedback_banditSeq, Kernel.prodMkLeft_apply, ↓reduceIte] using
-          hdens n h z.2
-      · simp only [e, w, h, feedback_banditSeq, Kernel.prodMkLeft_apply, ↓reduceIte]
-        exact withDensity_one.le
-    obtain ⟨B, hB, hBE⟩ := hE.inter hTm
-    have hlaw := map_batchObs_eq alg (env := Environment.banditSeq ν') (env' := e) hRM
-      (fun n hn ↦ by simp [e, hn]) halg
-    set B' : Set (Hist Unit α ℝ M) := (fun h ↦
-      ((fun i : Fin R ↦ ((h (i.castLE hRM)).action, (h (i.castLE hRM)).feedback),
-        fun j : Fin (M - R) ↦ (h ⟨R + j, by omega⟩).action) :
-          (Fin R → α × ℝ) × (Fin (M - R) → α))) ⁻¹' B
-    have hB' : MeasurableSet B' := measurableSet_preimage (by fun_prop) hB
-    have hpre : batchObs IT.action IT.feedback R M ⁻¹' B = IT.hist M ⁻¹' B' := rfl
-    have hwm : Measurable fun h : Hist Unit α ℝ M ↦
-        ∏ i : Fin M, w i (h i).action (h i).feedback :=
-      Finset.measurable_prod _ fun i _ ↦
-        (hw i).comp (LMLExplore.measurable_round_action_feedback i)
-    have hprod : ∀ ω : ℕ → Round Unit α ℝ,
-        ∏ i : Fin M, w i (IT.hist M ω i).action (IT.hist M ω i).feedback =
-          ENNReal.ofReal (Real.exp
-            (-∑ n ∈ Finset.range R, L n (IT.action n ω) (IT.feedback n ω))) := fun ω ↦ by
-      change ∏ i : Fin M, w i (IT.action i ω) (IT.feedback i ω) = _
-      rw [Fin.prod_univ_eq_prod_range (fun i ↦ w i (IT.action i ω) (IT.feedback i ω)) M,
-        ← Finset.prod_range_mul_prod_Ico _ hRM, Finset.prod_eq_one (s := Finset.Ico R M), mul_one,
-        ← Finset.sum_neg_distrib, Real.exp_sum, ENNReal.ofReal_prod_of_nonneg fun _ _ ↦
-          (Real.exp_pos _).le]
-      · exact Finset.prod_congr rfl fun u hu ↦ by simp [w, Finset.mem_range.1 hu]
-      · exact fun u hu ↦ by simp [w, (Finset.mem_Ico.1 hu).1.not_gt]
-    have hle : ENNReal.ofReal (Real.exp (-(G + z))) * P (E ∩ T) ≤
-        trajMeasure alg (Environment.banditSeq ν') (E ∩ T) := by
-      have h := P000.withDensity_map_hist_le_of_withDensity alg hw hfb M B'
-      rw [withDensity_apply _ hB', setLIntegral_map hB' hwm (IT.measurable_hist M),
-        Measure.map_apply (IT.measurable_hist M) hB', ← hpre, ← Measure.map_apply hO hB, ← hlaw,
-        Measure.map_apply hO hB, hBE] at h
-      refine le_trans ?_ h
-      rw [← setLIntegral_const]
-      refine setLIntegral_mono' (hO.comap_le _ (hE.inter hTm)) fun ω hω ↦ ?_
-      rw [hprod]
-      exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (neg_le_neg hω.2))
-    have h2 := ENNReal.toReal_mono (measure_ne_top _ _) hle
-    rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.exp_pos _).le, Real.exp_neg,
-      inv_mul_le_iff₀ (Real.exp_pos _)] at h2
+      Real.exp (G + z) * (trajMeasure alg (Environment.banditSeq ν')).real E :=
+    measureReal_inter_sum_le_le_exp_mul alg hRM halg hL hdens hE (G + z)
   -- Chernoff's inequality on `E \ T`
   have h2 : P.real (E \ T) ≤ Real.exp (-(s * z)) := by
     let w : ℕ → α → ℝ → ℝ≥0∞ := fun n c y ↦
@@ -274,9 +313,6 @@ lemma measureReal_le_exp_add_exp_mul (alg : Algorithm Unit α ℝ) {ν ν' : ℕ
       ← le_div_iff₀' (Real.exp_pos _), one_div, ← Real.exp_neg] at h5
   have h3 : P.real E = P.real (E ∩ T) + P.real (E \ T) :=
     (measureReal_inter_add_sdiff (hO.comap_le _ hTm)).symm
-  have h4 : (trajMeasure alg (Environment.banditSeq ν')).real (E ∩ T) ≤
-      (trajMeasure alg (Environment.banditSeq ν')).real E := measureReal_mono Set.inter_subset_left
-  have h5 := mul_le_mul_of_nonneg_left h4 (Real.exp_pos (G + z)).le
   linarith
 
 /-- **The change of measure for a path of means** [INC-P015, Lemmas `lem:family` and `lem:llr`]. Let
