@@ -1534,6 +1534,44 @@
     },
     "version": ""
   },
+  "BJK56": {
+    "uri": "https://doi.org/10.1214/aoms/1177728073",
+    "citation": {
+      "id": "BJK56",
+      "type": "article-journal",
+      "title": "On Sequential Designs for Maximizing the Sum of n Observations",
+      "author": [
+        {
+          "family": "Bradt",
+          "given": "R. N."
+        },
+        {
+          "family": "Johnson",
+          "given": "S. M."
+        },
+        {
+          "family": "Karlin",
+          "given": "S."
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "volume": "27",
+      "issue": "4",
+      "page": "1060-1074",
+      "issued": {
+        "date-parts": [
+          [
+            1956
+          ]
+        ]
+      },
+      "DOI": "10.1214/aoms/1177728073"
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177728073"
+    },
+    "version": ""
+  },
   "BK18": {
     "uri": "https://arxiv.org/abs/1803.06971",
     "citation": {
@@ -1917,6 +1955,44 @@
     "identifiers": {
       "arxiv": "1302.1611"
     },
+    "version": ""
+  },
+  "BPY89": {
+    "uri": "https://www.numdam.org/item/SPS_1989__23__275_0/",
+    "citation": {
+      "id": "BPY89",
+      "type": "chapter",
+      "title": "On Walsh's Brownian motions",
+      "author": [
+        {
+          "family": "Barlow",
+          "given": "Martin"
+        },
+        {
+          "family": "Pitman",
+          "given": "Jim"
+        },
+        {
+          "family": "Yor",
+          "given": "Marc"
+        }
+      ],
+      "container-title": "Séminaire de Probabilités XXIII",
+      "collection-title": "Lecture Notes in Mathematics",
+      "collection-number": "1372",
+      "publisher": "Springer",
+      "page": "275-293",
+      "DOI": "10.1007/BFb0083979",
+      "URL": "https://www.numdam.org/item/SPS_1989__23__275_0/",
+      "issued": {
+        "date-parts": [
+          [
+            1989
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
     "version": ""
   },
   "BR60": {
@@ -2435,6 +2511,56 @@
     "identifiers": {},
     "version": ""
   },
+  "CGJLMVW26": {
+    "uri": "https://arxiv.org/abs/2609.27206",
+    "citation": {
+      "id": "CGJLMVW26",
+      "type": "article",
+      "title": "Prediction with Expert Advice: Anytime Regret with Many Experts Matches the Fixed-Time Constant",
+      "author": [
+        {
+          "family": "Cai",
+          "given": "Yang"
+        },
+        {
+          "family": "Gupta",
+          "given": "Vineet"
+        },
+        {
+          "family": "Jiang",
+          "given": "Yanchen"
+        },
+        {
+          "family": "Liaw",
+          "given": "Christopher"
+        },
+        {
+          "family": "Mehta",
+          "given": "Aranyak"
+        },
+        {
+          "family": "Velegkas",
+          "given": "Grigoris"
+        },
+        {
+          "family": "Wang",
+          "given": "Di"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2609.27206"
+    },
+    "version": "v1"
+  },
   "CGMMS13": {
     "uri": "https://doi.org/10.1214/13-AOS1119",
     "citation": {
@@ -2687,6 +2813,41 @@
     },
     "identifiers": {},
     "version": ""
+  },
+  "CLZ22": {
+    "uri": "https://arxiv.org/abs/2206.00821",
+    "citation": {
+      "id": "CLZ22",
+      "type": "article",
+      "title": "A Confirmation of a Conjecture on the Feldman's Two-armed Bandit Problem",
+      "author": [
+        {
+          "family": "Chen",
+          "given": "Zengjing"
+        },
+        {
+          "family": "Lin",
+          "given": "Yiwei"
+        },
+        {
+          "family": "Zhang",
+          "given": "Jichen"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "DOI": "10.48550/arXiv.2206.00821",
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2206.00821"
+    },
+    "version": "v1"
   },
   "CMP17": {
     "uri": "https://proceedings.neurips.cc/paper/2017/hash/e19347e1c3ca0c0b97de5fb3b690855a-Abstract.html",
@@ -3761,6 +3922,73 @@
     },
     "version": ""
   },
+  "EGKR11": {
+    "uri": "https://arxiv.org/abs/1110.6416",
+    "citation": {
+      "id": "EGKR11",
+      "type": "paper-conference",
+      "title": "Adaptive Hedge",
+      "author": [
+        {
+          "family": "van Erven",
+          "given": "Tim"
+        },
+        {
+          "family": "Grünwald",
+          "given": "Peter"
+        },
+        {
+          "family": "Koolen",
+          "given": "Wouter M."
+        },
+        {
+          "family": "de Rooij",
+          "given": "Steven"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems 24",
+      "page": "1656-1664",
+      "issued": {
+        "date-parts": [
+          [
+            2011
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1110.6416"
+    },
+    "version": "arXiv v1"
+  },
+  "DS58": {
+    "uri": "",
+    "citation": {
+      "id": "DS58",
+      "type": "book",
+      "title": "Linear Operators, Part I: General Theory",
+      "author": [
+        {
+          "family": "Dunford",
+          "given": "Nelson"
+        },
+        {
+          "family": "Schwartz",
+          "given": "Jacob T."
+        }
+      ],
+      "publisher": "Interscience",
+      "issued": {
+        "date-parts": [
+          [
+            1958
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "EK86": {
     "uri": "https://doi.org/10.1002/9780470316658",
     "citation": {
@@ -4259,6 +4487,36 @@
       "page": "271-298"
     },
     "identifiers": {},
+    "version": ""
+  },
+  "Fel62": {
+    "uri": "https://doi.org/10.1214/aoms/1177704454",
+    "citation": {
+      "id": "Fel62",
+      "type": "article-journal",
+      "title": "Contributions to the \"Two-Armed Bandit\" Problem",
+      "author": [
+        {
+          "family": "Feldman",
+          "given": "Dorian"
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "volume": "33",
+      "issue": "3",
+      "page": "847-856",
+      "issued": {
+        "date-parts": [
+          [
+            1962
+          ]
+        ]
+      },
+      "DOI": "10.1214/aoms/1177704454"
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177704454"
+    },
     "version": ""
   },
   "FvZ70": {
@@ -7672,6 +7930,33 @@
     },
     "version": "v1"
   },
+  "Kol17a": {
+    "uri": "https://doi.org/10.1051/itmconf/20170901002",
+    "citation": {
+      "id": "Kol17a",
+      "type": "article-journal",
+      "title": "Minimax Normal Two-Armed Bandit with Indefinite Control Horizon",
+      "author": [
+        {
+          "family": "Kolnogorov",
+          "given": "Alexander"
+        }
+      ],
+      "container-title": "ITM Web of Conferences",
+      "volume": "9",
+      "page": "01002",
+      "DOI": "10.1051/itmconf/20170901002",
+      "issued": {
+        "date-parts": [
+          [
+            2017
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "Kol20": {
     "uri": "https://doi.org/10.1134/S0032946020030059",
     "citation": {
@@ -8201,6 +8486,40 @@
     "identifiers": {
       "doi": "10.1017/9781108571401"
     }
+  },
+  "LS14": {
+    "uri": "https://proceedings.mlr.press/v32/luo14.html",
+    "citation": {
+      "id": "LS14",
+      "type": "paper-conference",
+      "title": "Towards Minimax Online Learning with Unknown Time Horizon",
+      "author": [
+        {
+          "family": "Luo",
+          "given": "Haipeng"
+        },
+        {
+          "family": "Schapire",
+          "given": "Robert E."
+        }
+      ],
+      "container-title": "Proceedings of the 31st International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "32",
+      "issue": "1",
+      "page": "226-234",
+      "issued": {
+        "date-parts": [
+          [
+            2014
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1307.8187"
+    },
+    "version": "arXiv v2"
   },
   "LS17": {
     "uri": "https://proceedings.mlr.press/v54/lattimore17a.html",
@@ -11849,6 +12168,33 @@
     },
     "identifiers": {
       "arxiv": "2609.13703"
+    },
+    "version": "v1"
+  },
+  "Yu11": {
+    "uri": "https://arxiv.org/abs/1103.3089",
+    "citation": {
+      "id": "Yu11",
+      "type": "article",
+      "title": "Structural Properties of Bayesian Bandits with Exponential Family Distributions",
+      "author": [
+        {
+          "family": "Yu",
+          "given": "Yaming"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "DOI": "10.48550/arXiv.1103.3089",
+      "issued": {
+        "date-parts": [
+          [
+            2011
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1103.3089"
     },
     "version": "v1"
   },

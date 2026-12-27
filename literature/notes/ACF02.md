@@ -95,6 +95,10 @@ Statements copied from the page images; mathematics in LaTeX, with the printed s
   $\bar X_{i,s_i}\ge\mu_i+c_{t,s_i}$, (9) $\mu^*<\mu_i+2c_{t,s_i}$; (9) is false for
   $\ell=\lceil(8\ln n)/\Delta_i^2\rceil$, (7) and (8) have probability at most $t^{-4}$ by Fact 1, and
   a union bound over the unknown counts $s,s_i$.
+- UCB2, epochs (pp. 237–239, Figure 2; text layer, Claude Opus 5.6 (revise, P017), 2026-12-27): "The plays are divided in epochs. In
+  each new epoch a machine $i$ is picked and then played $\tau(r_i+1)-\tau(r_i)$ times", where $\tau$ grows like
+  $(1+\alpha)^r$ and $r_i$ is the number of epochs played by that machine. So a block of plays is about $\alpha$ times the past
+  plays of the machine.
 - The lower bound $D(p_j\|p^*)\ge2\Delta_j^2$, "where the constant 2 is the best possible" (p. 238),
   stated without proof.
 
@@ -103,4 +107,5 @@ Statements copied from the page images; mathematics in LaTeX, with the printed s
 - `papers/P006-batched-setting/`: `cite:ACF02-thm1` (the witness `cor:ucb`).
 - `papers/P007-stochastic-setting/`: requested by its referee (crediting UCB1 and its finite-time
   bound).
+- `papers/P017-price-of-unknown-horizon/`: source list, for blocks proportional to the past pulls of an arm (`def:blockpolicy`).
 - `literature/index.md` records that P003 cites it as a classic for the regret bound of UCB.

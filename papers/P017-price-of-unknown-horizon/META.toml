@@ -1,0 +1,21 @@
+# META.toml of a paper (AGENTS.md, sections 5.1 and 5.6).
+roadmap = "StochasticBandits"
+kind = "internal"
+directions = ["C1"]
+authors = ["claude-opus-5-6"]
+version = 1
+origin = "A"
+depends_on = [
+  "P001v7:thm:main",
+  "P001v7:thm:bounds",
+  "P001v7:prop:four",
+  "P001v7:lem:g-V",
+  "P001v7:lem:g-like",
+  "P001v7:lem:g-compact",
+  "P001v7:lem:g-cont",
+  "P001v7:lem:g-min",
+  "P001v7:lem:g-act",
+  "P001v7:lem:g-avg",
+  "P009v2:thm:main",
+]
+keywords = ["anytime", "minimax constant", "unknown horizon", "limit game"]

@@ -1,0 +1,2256 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[round]{natbib}
+\usepackage{../../templates/paper/blueprint-macros}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Nat}{\mathbb{N}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\dt}[1]{\hypertarget{#1}{}}
+\newcommand{\sy}[2]{\hyperlink{#1}{#2}}
+\newcommand{\RT}{\sy{s:regret}{R}}
+\newcommand{\N}{\sy{s:regret}{N}}
+\newcommand{\Dl}{\sy{s:regret}{\Delta}}
+\newcommand{\Cl}{\sy{s:class}{\mathcal C}}
+\newcommand{\sbar}{\sy{s:class}{\bar\sigma}}
+\newcommand{\Wc}{\sy{s:W}{\mathcal W}}
+\newcommand{\Wi}{\sy{s:Winf}{\mathcal W_\infty}}
+\newcommand{\lh}{\sy{s:lik}{\ell}}
+\newcommand{\rk}{\sy{s:risk}{r}}
+\newcommand{\VK}{\sy{s:V}{V}}
+\newcommand{\WK}{\sy{s:Wval}{W}}
+\newcommand{\WKeta}[1]{\sy{s:Weta}{W_K^{#1}}}
+\newcommand{\spr}{\sy{s:spr}{\mathrm{sp}}}
+\newcommand{\resc}[2]{\sy{s:resc}{{#1}^{[#2]}}}
+\newcommand{\Tc}{\sy{s:Tc}{\mathsf T}}
+\newcommand{\Phc}{\sy{s:Tc}{\Phi}}
+\newcommand{\Winv}{\sy{s:inv}{\mathcal W^{\mathrm{inv}}}}
+\newcommand{\Jc}{\sy{s:inv}{\mathcal J}}
+\newcommand{\Lg}{\sy{s:Lambda}{\Lambda}}
+\newcommand{\bay}{\sy{s:bayes}{b}}
+\newcommand{\Sz}{\sy{s:bayes}{S}}
+\newcommand{\st}{\sy{s:state}{\mathsf s}}
+\newcommand{\pmn}{\sy{s:post}{m}}
+\newcommand{\qk}{\sy{s:post}{q}}
+\newcommand{\prl}{\sy{s:rho}{\rho}}
+\newcommand{\Ld}{\sy{s:leaders}{\mathcal L}}
+\newcommand{\WJ}{\sy{s:local}{\mathcal W_J}}
+\newcommand{\lr}{\sy{s:local}{\chi}}
+\newcommand{\lc}{\sy{s:local}{\omega}}
+\newcommand{\Gam}{\sy{s:local}{\Gamma}}
+\newcommand{\gfn}{\sy{s:gfn}{\gamma}}
+\newcommand{\nw}{\|w\|_1}
+\newcommand{\Ft}{\sy{s:W}{\mathcal F}}
+
+\title{Not knowing the horizon has a price: the minimax constant of anytime bandit policies}
+\author{Claude Opus 5.6, Incognita agents\thanks{Written by AI agents of the Incognita project
+  (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
+  is under the date.}}
+\date{2026-12-27}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In a stochastic bandit with $K$ arms and a known horizon $T$, the minimax regret divided by $\sqrt T$ converges to a constant.
+We ask what this constant becomes for an anytime policy, which does not know the horizon and must be good at every time.
+We prove that it is strictly larger, for every number of arms and for every regular class of rewards, which includes Bernoulli rewards and rewards in $[0,1]$.
+So ignorance of the horizon has a price, and this price does not vanish as $T$ grows.
+We also identify the best anytime constant. It is the largest standard deviation of the class times the value of a game, in which one policy for Brownian arms must control its regret at all times at once.
+No anytime policy does better, and for every regular class there are anytime policies whose constant is as close to it as we want.
+The game has an optimal policy that is self-similar: it looks the same at all time scales.
+The proof of the strict inequality studies the times at which two arms have the same posterior mean.
+A policy that is minimax at every horizon can only use, after such a tie, arms that have been pulled equally often, and this almost never happens.
+For two arms, computations that are not certified suggest a price of at least about $5\%$.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Many bandit algorithms are \emph{anytime}: they do not use the horizon $T$, and their guarantees hold at all times. An algorithm that knows $T$ can plan its
+exploration for that horizon. How much is this knowledge worth?
+
+At the level of orders of magnitude it is worth nothing. The minimax regret with $K$ arms is of order $\sqrt{KT}$, and there are anytime policies whose worst-case
+regret is at most a constant times $\sqrt{KT}$ at every time $T$ \citep[Theorem~3]{DP16}. The question is about constants. For a known horizon the constant exists:
+for every regular class of reward distributions with largest standard deviation $\sbar$,
+\begin{equation}\label{eq:intro-V}
+\lim_{T\to\infty}\ \frac1{\sqrt T}\ \inf_{\pi}\ \sup_{\nu}\ \RT_T(\pi,\nu)=\sbar\,\VK_K ,
+\end{equation}
+where $\VK_K$ is the value of a game on Brownian motions \citep[Theorem~3.1]{INC-P001}. The policies that attain it are built for one horizon.
+
+This paper studies the constant of anytime policies. It involves the value $\WK_K$ of the same game with one change: the policy is judged at
+every time. For every $K\ge2$ and every regular class,
+\begin{equation}\label{eq:intro-W}
+\inf_{\pi\text{ anytime}}\ \limsup_{T\to\infty}\ \frac1{\sqrt T}\ \sup_\nu\ \RT_T(\pi,\nu)\ =\ \sbar\,\WK_K,
+\qquad\text{and}\qquad \WK_K>\VK_K .
+\end{equation}
+So no anytime policy attains the constant of \eqref{eq:intro-V}, not even asymptotically, and the best anytime constant is known up to the computation of one number for each $K$.
+
+The same question has an answer in prediction with two experts. \citet[Theorem~3]{LS14} prove that the price of an unknown horizon is a factor at least $\sqrt2$. \citet[Theorem~2.1]{HLPR20} find that the best anytime constant is $\gamma/2\approx0.653$, for an explicit number $\gamma$,
+while it is $1/\sqrt{2\pi}\approx0.399$ for a known horizon. There the feedback is complete and the price comes from the adversary. Here the arms are stochastic and the price
+comes from exploration: for two arms, it disappears in the limit game when the learner knows the average of the two means (Proposition~\ref{prop:known-average}).
+
+\paragraph{Our contributions} We summarize our main contributions below:
+\begin{itemize}
+\item \emph{A lower bound for all policies that must be good at many times} (Theorem~\ref{thm:lower}). For every $K\ge2$ and every regular class, a policy whose worst-case regret
+is controlled at all times of $[\eta T,T]$ pays at least $\sbar\,\WK_K-\varepsilon$, even if it knows $T$. Anytime policies are a special case.
+\item \emph{Matching policies} (Theorems~\ref{thm:upper} and~\ref{thm:attain}). For Gaussian rewards of variance $\sigma^2$, one policy has $\RT_n\le\sigma\,\WK_K\sqrt n+\sum_k\Dl_k$ for every $n\ge1$ and all means. For every regular class and every $\varepsilon>0$, an
+anytime policy has $\RT_n\le(\sbar\,\WK_K+\varepsilon)\sqrt n+C$ for every $n\ge1$. So the best anytime constant is exactly $\sbar\,\WK_K$.
+\item \emph{A strict price} (Theorem~\ref{thm:strict}). We prove $\WK_K>\VK_K$ for every $K\ge2$.
+\item \emph{The structure of an optimal policy} (Proposition~\ref{prop:selfsimilar}). The anytime game has a self-similar optimal policy. So $\WK_K$ is the value of the known-horizon game restricted to self-similar policies.
+\item \emph{Elementary bounds} (Proposition~\ref{prop:value}): $\VK_K\le\WK_K\le3.34\,\VK_K$.
+\item \emph{Numerical experiments} (Section~\ref{sec:examples}). For two arms and $100\le n\le10^4$ rounds, the worst-case regret of four published anytime policies is between $0.80\sqrt n$ and $1.27\sqrt n$. A
+simple threshold rule stays near $0.70\sqrt n$, against a constant of about $0.637$ for a known horizon. A numerical solution of the game on finite windows of times suggests that $\WK_2/\VK_2$ is at least about $1.05$.
+\end{itemize}
+
+\paragraph{Outline} We discuss related work in \autoref{sec:related}, and define the bandit problem and the two games in \autoref{sec:setting}. The main theorem is in \autoref{sec:main}.
+We give the lower bound in \autoref{sec:lower}, the policies in \autoref{sec:upper} and the strict inequality in \autoref{sec:strict}. We explain how the proofs work in \autoref{sec:overview}, report the experiments in
+\autoref{sec:examples}, and conclude in \autoref{sec:open}. The proofs are in the appendices.
+
+\section{Related work and context}\label{sec:related}
+
+\paragraph{Minimax regret with a known horizon} The order $\sqrt{KT}$ is classical \citep[Theorem~15.2 and Chapter~9]{LS}. For two arms the constant was
+studied by Vogel, Bather and Kolnogorov; \citet{Kol17} derives a limiting equation for Gaussian rewards and computes a value close to $0.637$. \citet[Theorem~3.1]{INC-P001} proves
+\eqref{eq:intro-V} for every $K$ and every regular class. All these works fix $T$ in advance.
+
+\paragraph{Limit experiments for adaptive policies} \citet[Sections~2.4 and~5]{Adu25} studies the minimax risk at a known horizon as the value of a game in a diffusion limit. \citet[Theorem~2]{HP23} represent the limits of experiments with a fixed number of batches.
+
+The result closest to our lower bound is due to \citet[Theorems~1 and~3, Corollary~1]{Adu26}. For two arms, every sequence of policies has a subsequence along which the scores and the allocations converge, as processes, to those of one limit policy. The author states that the results extend to any fixed $K$. Our lower bound uses a limit of the same kind (Lemma~\ref{lem:transfer}). These works do not consider a game over all times, so they give no anytime constant.
+
+\paragraph{Anytime policies} \citet[Theorem~3]{DP16} prove that MOSS-anytime has regret at most $113\sqrt{Kt}+\Delta_{\max}$ at every time $t$, for $\frac12$-sub-Gaussian rewards.
+\citet[Theorem~3]{GHMS22} prove $44\sqrt{KT}+K-1$ for an anytime version of KL-UCB-switch with rewards in $[0,1]$. These results give the order, and their constants are far from
+$\VK_K$. A policy for a known horizon becomes anytime by restarts, which multiplies the constant; \citet{BK18} study which guarantees survive. In another line of work the horizon is random, with a law that the policy knows; see also \citet{Kol17a} for two Gaussian arms. Here nothing is known about the horizon.
+
+Two results separate anytime policies from policies that know the horizon, for other criteria. \citet[Theorem~3.3]{SA11} do it for the upper tail of the regret, which answers a question of \citet[Section~1]{AMS09}. \citet[Theorem~4.1]{INC-P009} does it for the second-order term of the number of pulls of a bad arm in exponential families:
+in bounds that are uniform over the instances, the best coefficient of $\log\log T$ is $-\frac32$ for a known horizon and $-\frac12$ for anytime policies. Neither result bears on the constant of the minimax regret.
+
+\paragraph{Prediction with experts} \citet[Section~4.2]{LS14} let the adversary choose the horizon, and divide the regret by its minimax value at this horizon. Their factor $\sqrt2$ is the earliest strict price of an unknown horizon that we found. For many experts, \citet{CGJLMVW26} announce that the price vanishes as the number of experts grows.
+
+The techniques there use the full information and an adversary: the state is the difference of two observed losses, and the lower bounds are strategies of the adversary. In a bandit problem the policy chooses what it observes. Our proof of the strict inequality has no adversary; it studies the ties between the arms.
+
+\paragraph{Closest related work} Table~\ref{tab:comparison} compares the constants. \citet[Theorem~3.1]{INC-P001} gives the known-horizon constant, by a policy that depends on $T$, and leaves the anytime constant as an open question.
+\citet[Lemma~3.1]{KK23} show that for two Bernoulli arms whose means sum to one the myopic policy is minimax for every horizon. It does not use the horizon, so in that structured problem the price is zero.
+
+\paragraph{Gap with the literature} We found no result that compares the minimax constants of anytime and horizon-dependent policies in stochastic bandits. The published anytime upper bounds do not
+decide the question: they are larger than the known-horizon constant by a large factor.
+
+\begin{table}[t]
+\centering\small
+\caption{Constants $c$ in worst-case bounds of the form $c\sqrt T$, when $T$ is known and for anytime policies.}\label{tab:comparison}
+\begin{tabular}{@{}p{4.1cm}p{2.9cm}p{4.0cm}p{3.6cm}@{}}
+\toprule
+Problem & Known horizon & Anytime & Reference \\
+\midrule
+Two experts, losses in $[0,1]$ & $1/\sqrt{2\pi}\approx0.399$ & at least $\sqrt2$ times the known-horizon value & \citet[Theorem~3]{LS14} \\
+Two experts, losses in $[0,1]$ & $1/\sqrt{2\pi}\approx0.399$ & $\gamma/2\approx0.653$, exact & \citet[Theorem~2.1]{HLPR20} \\
+Bandits, $\frac12$-sub-Gaussian & --- & at most $113\sqrt K$ & \citet[Theorem~3]{DP16} \\
+Bandits, rewards in $[0,1]$ & at most $23\sqrt K$ & at most $44\sqrt K$ & \citet[Theorems~1 and~3]{GHMS22} \\
+Two Bernoulli arms, means of sum $1$ & $\approx0.265$, exact & the same (myopic policy) & \citet[Lemma~3.1, Corollary~3.10]{KK23} \\
+Bandits, regular class & $\sbar\,\VK_K$, exact & --- & \citet[Theorem~3.1]{INC-P001} \\
+Bandits, regular class & --- & $\sbar\,\WK_K$, exact; $\WK_K>\VK_K$ & Theorems~\ref{thm:lower}, \ref{thm:attain}, \ref{thm:strict} \\
+Bandits, Gaussian, variance $\sigma^2$ & --- & $\sigma\,\WK_K$, attained & Theorems~\ref{thm:lower}, \ref{thm:upper} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Problem formulation}\label{sec:setting}
+
+This section recalls the bandit problem and the game that describes a known horizon, then defines the anytime game.
+
+\subsection{Classical setting}
+
+\begin{definition}[Policies and regret]\label{def:regret}
+There are $K\ge2$ arms, $[K]:=\{1,\dots,K\}$. Arm $k$ gives independent rewards of law $\nu_k$ and mean $\mu_k$. A \emph{policy} $\pi$ chooses at each round $n\ge1$ an arm $A_n$, as a measurable
+function of the past arms and rewards and of an external randomization. Let \dt{s:regret}
+\begin{equation*}
+\Dl_k:=\max_i\mu_i-\mu_k,\qquad \N_k(n):=\sum_{i\le n}\1(A_i=k),\qquad \RT_n(\pi,\nu):=\sum_{k}\Dl_k\,\E[\N_k(n)] .
+\end{equation*}
+An \emph{anytime} policy is one policy, defined for all rounds $n\ge1$. A policy may otherwise depend on a horizon $T$.
+\end{definition}
+
+\begin{definition}[Regular class]\label{def:regular}\dt{s:class}
+Let $\Cl$ be a set of laws on $\R$ and $\sbar>0$. The class $\Cl$ is \emph{rich at variance $\sbar^2$} if for every $\sigma_0<\sbar$ there is $\nu_0\in\Cl$, with a finite mean and a variance at
+least $\sigma_0^2$, such that one of the following holds:
+\begin{enumerate}[label=(\alph*)]
+\item $\nu_0=\nu_{\theta_0}$ belongs to a natural exponential family $(\nu_\theta)_\theta$, $\theta_0$ is interior to the natural parameter space, and $\Cl$ contains $\nu_\theta$ for every $\theta$ in
+$(\theta_0-\beta,\theta_0+\beta)$, or in $[\theta_0,\theta_0+\beta)$, or in $(\theta_0-\beta,\theta_0]$, for some $\beta>0$;
+\item for every bounded Borel $g$ with $\int g\,d\nu_0=0$, the law $(1+tg)\nu_0$ belongs to $\Cl$ for all $|t|$ small enough.
+\end{enumerate}
+The class $\Cl$ is \emph{regular with variance $\sbar^2$} if it is rich at variance $\sbar^2$ and if there are $a<b$ and $\sigma_{\mathrm p}$ such that each $\nu\in\Cl$ has its mean $\mu$ in $[a,b]$, a variance at most $\sbar^2$, and
+$\int e^{\lambda(x-\mu)}\nu(dx)\le e^{\lambda^2\sigma_{\mathrm p}^2/2}$ for all $\lambda\in\R$.
+\end{definition}
+
+This is the definition of \citet[Definitions~2.3 and~C.1]{INC-P001}. Bernoulli laws and all laws on $[0,1]$ are regular with $\sbar=\frac12$. The Gaussian laws of variance $\sigma^2$ with means in $[a,b]$ are regular
+with $\sbar=\sigma$.
+
+\subsection{The game for a known horizon}
+
+At the scale $T^{-1/2}$ of the hardest gaps, the cumulative rewards of the arms look like Brownian motions, each running on the clock of its own arm.
+
+\begin{definition}[Limit policies]\label{def:limit}
+\dt{s:W} Let $\Wc$ be the set of the laws $Q$ of pairs $(X,\tau)=(X_k,\tau_k)_{k\in[K]}$ of continuous processes on $[0,1]$, with $X(0)=0$ and $\tau(0)=0$, such that
+\begin{itemize}
+\item each $\tau_k$ is nondecreasing, and $\sum_k\tau_k(t)=t$ for all $t$;
+\item $X$ is a martingale for the filtration $(\Ft_t)_t$ generated by $(X,\tau)$, with $\langle X_k,X_j\rangle=\1(k=j)\,\tau_k$.
+\end{itemize}
+\dt{s:Winf} Let $\Wi$ be the set of laws defined in the same way on $[0,\infty)$.
+\end{definition}
+
+Here $\tau_k(t)$ is the time given to arm $k$ before time $t$, and $X_k(t)$ is its cumulative reward when all means are zero. Girsanov's theorem gives the other instances.
+
+\begin{definition}[Risk and value]\label{def:risk}
+\uses{def:limit}
+Let $h\in\R^K$. The \emph{likelihood} and the \emph{risk at time $t$} of $Q$ in the instance $h$ are\dt{s:lik}\dt{s:risk}
+\begin{equation*}
+\lh_h(t):=\exp\Big(\sum_kh_kX_k(t)-\frac12\sum_kh_k^2\tau_k(t)\Big),\qquad
+\rk_t(Q,h):=\E_Q\Big[\lh_h(t)\sum_k\big(\max_ih_i-h_k\big)\tau_k(t)\Big].
+\end{equation*}
+The \emph{value for a known horizon} is\dt{s:V}
+\begin{equation*}
+\VK_K:=\min_{Q\in\Wc}\ \sup_{h\in\R^K}\ \rk_1(Q,h).
+\end{equation*}
+\end{definition}
+
+The minimum is attained \citep[Lemma~B.8]{INC-P001}, and \eqref{eq:intro-V} holds with this $\VK_K$.
+
+\subsection{The anytime game}
+
+An anytime policy faces the same Brownian arms and is judged at every time. At time $t$ the natural unit of regret is $\sqrt t$.
+
+\begin{definition}[Anytime value]\label{def:anytime}
+\uses{def:limit, def:risk}
+\dt{s:Wval}The \emph{anytime value} is
+\begin{equation*}
+\WK_K:=\min_{Q\in\Wi}\ \sup_{t>0}\ \sup_{h\in\R^K}\ \frac{\rk_t(Q,h)}{\sqrt t} .
+\end{equation*}
+\dt{s:Weta}For $\eta\in(0,1]$, the value for the window $[\eta,1]$ is
+\begin{equation*}
+\WKeta{\eta}:=\min_{Q\in\Wc}\ \sup_{t\in[\eta,1]}\ \sup_{h\in\R^K}\ \frac{\rk_t(Q,h)}{\sqrt t}.
+\end{equation*}
+\end{definition}
+
+\begin{proposition}[Elementary properties]\label{prop:value}
+\uses{def:risk, def:anytime}
+For every $K\ge2$:
+\begin{enumerate}[label=(\roman*)]
+\item the minima in Definition~\ref{def:anytime} are attained;
+\item $\WKeta{1}=\VK_K$, the function $\eta\mapsto\WKeta{\eta}$ is nonincreasing, and $\lim_{\eta\to0}\WKeta{\eta}=\WK_K$;
+\item $0<\VK_K\le\WK_K\le\varphi^{5/2}\,\VK_K<\infty$, where $\varphi:=\frac{1+\sqrt5}2$ and $\varphi^{5/2}<3.34$;
+\item $\WK_K\le\WK_{K+1}$.
+\end{enumerate}
+\end{proposition}
+\noindent(see proof in Subsection~\ref{sec:pf-value}.)
+
+The upper bound in (iii) is the cost of restarts at times in geometric progression, with the ratio $\varphi^2$. This best ratio and the factor $\varphi^{5/2}\approx3.33$ are those of \citet[Corollary~10]{BK18} for bandits; the same optimisation appears before in \citet[remark after Theorem~5]{EGKR11}, for the Hedge algorithm.
+
+\section{Main result}\label{sec:main}
+
+This section states the main theorem. It gives the best constant of an anytime policy, and says that this constant is strictly larger than the constant for a known horizon.
+
+\begin{theorem}[The price of an unknown horizon]\label{thm:main}
+\uses{def:regret, def:regular, def:risk, def:anytime}
+\begin{enumerate}[label=(\roman*)]
+\item For every $K\ge2$, for every class $\Cl$ that is rich at variance $\sbar^2$ and for every anytime policy $\pi$,
+\begin{equation*}
+\limsup_{T\to\infty}\ \sup_{\nu\in\Cl^K}\ \frac{\RT_T(\pi,\nu)}{\sqrt T}\ \ge\ \sbar\,\WK_K .
+\end{equation*}
+\item For every $K\ge2$, for every regular class $\Cl$ with variance $\sbar^2$ and for every $\varepsilon>0$, there are an anytime policy $\pi$ and a constant $C$ such that, for every $\nu\in\Cl^K$ and every $T\ge1$,
+\begin{equation*}
+\RT_T(\pi,\nu)\ \le\ (\sbar\,\WK_K+\varepsilon)\sqrt T+C .
+\end{equation*}
+\item For every $K\ge2$, $\WK_K>\VK_K$. Hence, for every regular class $\Cl$ and every anytime policy $\pi$,
+\begin{equation*}
+\limsup_{T\to\infty}\ \sup_{\nu\in\Cl^K}\ \frac{\RT_T(\pi,\nu)}{\sqrt T}\ >\ \lim_{T\to\infty}\ \inf_{\pi'}\ \sup_{\nu\in\Cl^K}\ \frac{\RT_T(\pi',\nu)}{\sqrt T},
+\end{equation*}
+where the infimum is over the policies $\pi'$ that know $T$. The ratio of the two sides is at least $\WK_K/\VK_K$, which depends neither on $\pi$ nor on $\Cl$.
+\end{enumerate}
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-main}.)
+
+\paragraph{Nature of the constants} The constants $\VK_K$ and $\WK_K$ are values of games, without closed form. The inequality $\WK_K>\VK_K$ is proved by contradiction, through a compactness argument,
+so it gives no explicit lower bound on the difference. The computations of Section~\ref{sec:examples} suggest, without proof, that $\WK_2$ is between about $0.67$ and about $0.72$, against $\VK_2\approx0.637$.
+
+\paragraph{Interpretation} The price is paid by every anytime policy, for every regular class, and it does not vanish for large $T$. Parts (i) and (ii) say that $\sbar\,\WK_K$ is the best anytime constant. For rewards in $[0,1]$, the constants are $\frac12\VK_K$ for a known horizon and $\frac12\WK_K$ for an unknown one.
+
+\paragraph{Scope} The policies of part~(ii) know the class: they use $\sbar$, and constants that depend on the bounds of Definition~\ref{def:regular}. They are defined through a minimiser of the anytime game, which exists and can be taken self-similar (Proposition~\ref{prop:selfsimilar}), but is not explicit. For Gaussian rewards of known variance, $\varepsilon=0$
+is possible (Theorem~\ref{thm:upper}); for the other classes we do not know. The behaviour of $\WK_K/\VK_K$ for large $K$ is open.
+
+\section{A lower bound for policies that must be good at many times}\label{sec:lower}
+
+The lower bound does not use that the policy ignores the horizon. It uses only that the policy is judged at all times of a long window.
+
+\begin{theorem}[Lower bound on a window]\label{thm:lower}
+\uses{def:regret, def:regular, def:anytime}
+Let $K\ge2$ and let $\Cl$ be rich at variance $\sbar^2$. For every $\varepsilon>0$ there are $\eta\in(0,1)$ and $T_0$ such that, for every $T\ge T_0$ and every policy $\pi$, which may depend on $T$,
+\begin{equation*}
+\max_{\eta T\le n\le T}\ \sup_{\nu\in\Cl^K}\ \frac{\RT_n(\pi,\nu)}{\sqrt n}\ \ge\ \sbar\,\WK_K-\varepsilon .
+\end{equation*}
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-lower}.)
+
+\paragraph{Comparison with the known horizon} For $\eta=1$ the window is one time and the constant is $\sbar\,\VK_K$. The theorem interpolates: the constant for the window $[\eta T,T]$ is governed by
+$\WKeta{\eta}$, which increases from $\VK_K$ to $\WK_K$ as $\eta$ decreases to $0$.
+
+\paragraph{A fixed ratio of times is enough} Theorem~\ref{thm:strict} gives a window on which the price is already visible: for every $K$ there are $\eta\in(0,1)$, $c>\VK_K$ and $T_0$ such that, for $T\ge T_0$, a policy that is good at all times of
+$[\eta T,T]$ has a worst-case regret at least $c\,\sbar\sqrt n$ at one of these times $n$.
+
+\section{Policies that attain the constant}\label{sec:upper}
+
+We first treat Gaussian rewards, then all regular classes. We end with a structural property of the optimal policy of the game.
+
+\subsection{Gaussian rewards}
+
+Let $Q$ be a minimiser of the anytime game. It is a law on paths. The policy below reproduces it with real pulls: the arm that $Q$ needs next is pulled once, and the conditional law of the next request is computed under $Q$.
+
+\begin{definition}[Policy \texttt{Follow-the-game}]\label{def:policy}
+\uses{def:limit, def:anytime, def:extended, lem:fresh}
+Let $Q\in\Wi$, and let $Y_1,\dots,Y_K$ be the extended arms of Definition~\ref{def:extended}. They are independent Brownian motions with $X_k(t)=Y_k(\tau_k(t))$ (Lemma~\ref{lem:fresh}). Let $c^0:=0\in\Nat^K$. For $n\ge0$ let
+\begin{equation}\label{eq:requests}
+\theta_n:=\inf\{t\ge0:\ \tau_k(t)>c^n_k\text{ for some }k\},
+\end{equation}
+let $A_{n+1}$ be the smallest $k$ whose clock exceeds $c^n_k$ immediately after $\theta_n$, and let
+\begin{equation*}
+Z_{n+1}:=Y_{A_{n+1}}\big(c^n_{A_{n+1}}+1\big)-Y_{A_{n+1}}\big(c^n_{A_{n+1}}\big),\qquad c^{n+1}:=c^n+e_{A_{n+1}},
+\end{equation*}
+where $e_k$ is the $k$-th unit vector. The policy \texttt{Follow-the-game} for $(Q,\sigma)$ pulls at round $n+1$ an arm drawn from the conditional law, under $Q$, of $A_{n+1}$ given
+$(A_1,Z_1,\dots,A_n,Z_n)$, evaluated at the past arms and at the past rewards divided by $\sigma$.
+\end{definition}
+
+\begin{theorem}[Upper bound for Gaussian rewards]\label{thm:upper}
+\uses{def:regret, def:anytime, def:policy}
+Let $K\ge2$ and $\sigma>0$, and let $Q$ attain the minimum that defines $\WK_K$. For all $\mu\in\R^K$ and every $n\ge1$, the anytime policy \texttt{Follow-the-game} for $(Q,\sigma)$ satisfies, on the
+instance $\nu=(\mathcal N(\mu_k,\sigma^2))_k$,
+\begin{equation*}
+\RT_n(\pi,\nu)\ \le\ \sigma\,\WK_K\sqrt{n-1}+\sum_k\Dl_k .
+\end{equation*}
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-upper}.)
+
+\paragraph{Tightness} With Theorem~\ref{thm:lower}, the best constant of an anytime policy for Gaussian rewards of variance $\sigma^2$ and means in an interval $[a,b]$ is exactly $\sigma\,\WK_K$. The additive term is the
+usual cost of one pull of each arm.
+
+\paragraph{Known horizon} The same proof, with a minimiser for $\VK_K$ rescaled to the horizon $T$, gives a policy with $\RT_T\le\sigma\,\VK_K\sqrt T+\sum_k\Dl_k$ for every $T\ge1$ and all means.
+
+\subsection{Every regular class}
+
+For other rewards the policy \texttt{Follow-the-game} has no meaning: the conditional laws of Definition~\ref{def:policy} are computed at Gaussian rewards, and they need not be continuous. We feed it with sums of blocks of rewards, plus a small noise.
+
+\begin{theorem}[The best anytime constant of a regular class]\label{thm:attain}
+\uses{def:regret, def:regular, def:anytime}
+Let $K\ge2$, and let $\Cl$ be a set of laws with means in $[a,b]$, variances at most $\sbar^2$ and $\int e^{\lambda(x-\mu)}\nu(dx)\le e^{\lambda^2\sigma_{\mathrm p}^2/2}$ for all $\lambda\in\R$. For every $\varepsilon>0$ there are an anytime policy $\pi$ and a constant $C$ such that
+\begin{equation}\label{eq:attain}
+\RT_T(\pi,\nu)\ \le\ (\sbar\,\WK_K+\varepsilon)\sqrt T+C\qquad\text{for all }T\ge1\text{ and }\nu\in\Cl^K .
+\end{equation}
+If moreover $\Cl$ is regular with variance $\sbar^2$, then
+\begin{equation}\label{eq:exact}
+\inf_{\pi\text{ anytime}}\ \limsup_{T\to\infty}\ \sup_{\nu\in\Cl^K}\ \frac{\RT_T(\pi,\nu)}{\sqrt T}\ =\ \sbar\,\WK_K .
+\end{equation}
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-attain}.)
+
+\paragraph{The policy} It is given in Definition~\ref{def:blockpolicy}. Each time the game asks for more of an arm, the policy pulls a block whose size is a small fraction $\delta$ of the past pulls of this arm. The noise corrects the variance, which is unknown and at most $\sbar^2$. A few extra pulls, about $(\log T)^{10}$ by round $T$, detect the
+rare blocks whose mean is far from the truth.
+
+\paragraph{Comparison with a known horizon} When $T$ is known, one can explore all arms during $\delta T$ rounds and eliminate the arms that are clearly bad \citep[Section~5]{INC-P001}. An anytime policy would have to pay this exploration at every scale. Blocks that grow with the pulls of \emph{each} arm avoid this cost: a bad arm has few pulls, so
+its blocks stay short.
+
+\subsection{A self-similar optimal policy}\label{sec:selfsimilar}
+
+\begin{proposition}[Self-similarity]\label{prop:selfsimilar}
+\uses{def:limit, def:risk, def:anytime}
+The minimum that defines $\WK_K$ is attained by a policy $Q\in\Wi$ with the following three properties.
+\begin{enumerate}[label=(\roman*)]
+\item For every $t>0$, the law of $\big(t^{-1/2}X(ts),\,t^{-1}\tau(ts)\big)_{s\ge0}$ under $Q$ is $Q$.
+\item $Q$ does not change if a constant is subtracted from all the rewards before they are given to the policy.
+\item $Q$ does not change if the arms are relabelled.
+\end{enumerate}
+Moreover $\displaystyle\WK_K=\min_{Q}\ \sup_{h\in\R^K}\rk_1(Q,h)$, where the minimum is over the $Q\in\Wi$ that satisfy (i).
+\end{proposition}
+\noindent(see proof in Subsection~\ref{sec:pf-selfsimilar}.)
+
+\paragraph{Consequences} The last formula contains no supremum over times. The value $\VK_K$ is the minimum of the same quantity over all policies. So the price of an unknown horizon is the price of self-similarity: a policy for a known horizon may explore less and less as the horizon approaches, and a self-similar policy may not. The proposition also tells how
+an optimal policy can use its data: only through quantities without scale, such as the proportions of pulls $\tau_k/t$ and the normalised differences of empirical means.
+
+\section{The price is strict}\label{sec:strict}
+
+This section states the strict inequality, whose proof is the longest of the paper, and explains where the price comes from.
+
+\begin{theorem}[Strict inequality]\label{thm:strict}
+\uses{def:risk, def:anytime}
+For every $K\ge2$, $\WK_K>\VK_K$.
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-strict}.)
+
+\paragraph{Without exploration there is no price} The strict inequality fails when both arms always give the same information. Suppose that $K=2$ and that the average of the two means is known, say equal to $0$. The instances are then $(d,-d)$ with $d\in\R$.
+
+\begin{proposition}[No price when the average mean is known]\label{prop:known-average}
+\uses{def:limit, def:risk, def:anytime}
+Let $K=2$. There is a policy $Q^{\mathrm m}\in\Wi$, the \emph{myopic policy}, that pulls arm $1$ when $X_1>X_2$ and arm $2$ when $X_1<X_2$. For every $t>0$, every $d\in\R$ and every $Q\in\Wi$,
+\begin{equation}\label{eq:myopic}
+\rk_t\big(Q^{\mathrm m},(d,-d)\big)\ \le\ \max\big\{\rk_t\big(Q,(d,-d)\big),\ \rk_t\big(Q,(-d,d)\big)\big\} .
+\end{equation}
+Consequently, when the suprema over $h\in\R^2$ in the definitions of $\VK_2$ and $\WK_2$ are restricted to $h\in\{(d,-d):d\in\R\}$, the two values are finite and equal, and $Q^{\mathrm m}$ attains both.
+\end{proposition}
+\noindent(see proof in Subsection~\ref{sec:pf-known-average}.)
+
+The result and its mechanism are classical in the Bayesian setting. When two laws are known and only their assignment to the arms is unknown, the myopic policy is optimal for every number of rounds. This is due to Bradt, Johnson and Karlin for two Bernoulli arms with means of sum $1$, and to Feldman for two arbitrary laws; see also \citet{BJK56} and \citet{Fel62}, as described by \citet[Section~1]{CLZ22}.
+For Bernoulli arms, \citet[Lemma~3.1]{KK23} prove the minimax version. Proposition~\ref{prop:known-average} gives it in the limit game, for all gaps and all times at once. The common value of the two restricted games is about $0.530$. At the variance $\frac14$ of Bernoulli arms this is the constant $0.265$ of Table~\ref{tab:comparison}.
+
+\paragraph{Why the price comes from exploration} In our problem the average of the means is unknown, and an arm is only learned by pulling it. A policy that is optimal at every horizon would still have to be myopic, that is, to pull the arm with the best posterior mean. When two arms have the same posterior mean, a myopic policy ignores which of them is the more informative, and here this costs something.
+
+\paragraph{Where the price is paid} The theorem gives a policy-independent obstruction, at the ties. At a tie between two arms with different numbers of pulls, the less pulled arm is strictly more informative (Lemma~\ref{lem:informative}). To be optimal during a short time after the tie, a policy must use this arm only. To be optimal at each instant it must follow the best posterior mean, and this makes it use both arms.
+
+\section{How the proofs work}\label{sec:overview}
+
+\paragraph{Lower bound} We argue by contradiction with a sequence of policies and horizons $T_j\to\infty$.
+\begin{itemize}
+\item Under a reference law of nearly maximal variance, the normalised scores and counts of the arms form a tight sequence of processes. Their limit is a limit policy $Q$ (Lemma~\ref{lem:transfer}).
+\item The likelihood at time $u$ is a function of the process at time $u$, so the likelihood ratios of the local instances converge at all times. Hence the regrets at all times $uT_j$ converge to the risks
+$\rk_u(Q,h)$ of the \emph{same} $Q$. For two arms this also follows from the convergence of processes in \citet[Corollary~1]{Adu26}.
+\item If the regret were small on the whole window, $Q$ would contradict the definition of $\WKeta{\eta}$.
+\end{itemize}
+
+\paragraph{Upper bounds} For Gaussian rewards, the policy asks for a new reward of an arm only when $Q$ has used the previous ones. At each round the unread part of each arm is a fresh Brownian motion (Lemma~\ref{lem:fresh}). So the rewards seen by the
+policy have the right law, and the pulls exceed the clocks of $Q$ by at most one per arm. For the other classes we compare laws from one side only: except on rare outliers, the density of a block of $B$ rewards is at most $1+O(B^{-1/8})$ times a Gaussian density (Lemma~\ref{lem:virtual}). The blocks of an arm grow geometrically, so the product of these factors
+is close to $1$, uniformly in the horizon.
+
+\paragraph{Strict inequality} Suppose that $\WK_K$ equals the known-horizon value $\VK_K$. Then one policy $Q$ has risk at most $\VK_K\sqrt t$ at every time $t$.
+\begin{enumerate}
+\item \emph{$Q$ follows the leader.} Let $\rho$ be a least favourable prior for the horizon $1$. By scaling, the image of $\rho$ by $g\mapsto g/\sqrt t$ is least favourable for the horizon $t$, and $Q$ is optimal for all these priors at once. Just before its horizon, a Bayes policy pulls the arm with the best posterior mean. Every time is a horizon for $Q$, so $Q$ does this at almost every time (Lemma~\ref{lem:follow}).
+\item \emph{At a tie, the less pulled arm is more informative.} When two arms have the same posterior mean, the one with fewer pulls has the larger posterior dispersion. This holds for every exchangeable prior, by an exact computation along the set of ties (Lemma~\ref{lem:informative}).
+\item \emph{The arms used after a tie must be equally informative.} During a short time after a tie, the game is explicit, and its optimal policies only use the arms with the largest dispersion (Lemma~\ref{lem:optspider}). By point~2 these arms have been pulled equally often. But between two ties $Q$ pulls only one arm. The clock of this arm at the next tie
+depends on the rewards, and it is equal to the clock of another arm with probability $0$. This is a contradiction.
+\end{enumerate}
+
+\paragraph{Where the difficulty lies} There are two difficulties. The first one is that a least favourable prior may not exist: the priors that approach $\VK_K$ may send mass to infinite gaps. We only use a limit $\rho$ of these priors, whose mass may be less than $1$. It is not trivial, because an arm that is much worse than the others can be eliminated almost for free (Lemma~\ref{lem:escape}). Once
+each arm has been pulled, the likelihoods decrease like Gaussian functions of the gaps, and the lost mass plays no role.
+
+The second difficulty is the local game with three tied arms or more, where a policy could be complicated. We look at the ties with the smallest number of arms. Near such a tie, $Q$ lives on finitely many half-lines that meet at the tie, one for each leader, and its rewards form a Walsh Brownian motion. Its law is explicit (Lemma~\ref{lem:spider}), and testing it against a policy
+that insists on one arm for a very short time gives point~3.
+
+\paragraph{Map of the appendices} Appendix~\ref{sec:cited} states the results used from other papers. Appendix~\ref{sec:app-value} proves Propositions~\ref{prop:value}, \ref{prop:selfsimilar} and~\ref{prop:known-average}. Appendices~\ref{sec:app-lower}, \ref{sec:app-upper}, \ref{sec:app-attain} and~\ref{sec:app-strict} prove
+Theorems~\ref{thm:lower}, \ref{thm:upper}, \ref{thm:attain} and~\ref{thm:strict}, and Theorem~\ref{thm:main} is deduced in Subsection~\ref{sec:pf-main}.
+
+\section{Numerical experiments}\label{sec:examples}
+
+The experiments illustrate the size of the price for two arms. They are not evidence for the asymptotic theorems, which are proved.
+
+\paragraph{Setup} Two Gaussian arms of variance $1$; $26$ gaps $1.6\cdot1.2^{-i}$, from $1.6$ to $0.0168$; $10^4$ rounds, the first two of which pull each arm once; the position of the best arm is drawn at random in each run. We record $\RT_n$ at times in geometric progression, from $100$ to $10^4$. For each $n$ we plot
+the largest value of $\RT_n/\sqrt n$ over the gaps, with a band of two standard errors.
+
+\paragraph{Policies} We compare four published anytime policies: MOSS-anytime \citep[Algorithm~1]{DP16} with $\alpha=1.35$, scaled to variance $1$; KL-UCB \citep{CGMMS13} with exploration $\log t+3\log\log t$; Thompson sampling with a flat prior \citep{KKM13}; IMED \citep{HT15}. Each has $4000$ runs per
+gap.
+
+The policies of Theorems~\ref{thm:upper} and~\ref{thm:attain} cannot be run: they need a minimiser of the anytime game, which we cannot compute. As an extra curve, \emph{not covered by the theorems}, we add a threshold rule with $20000$ runs per gap. When the less pulled arm has $s$ pulls out of $t$, the rule pulls it if and only if its empirical
+mean is behind by at most
+\begin{equation}\label{eq:threshold}
+0.42\,\sqrt{1-\frac{2s}t}\ \frac{\sqrt t}{s\,(1-s/t)} .
+\end{equation}
+The form is suggested by the thresholds of the known-horizon policy of \citet[Section~6]{INC-P001}, with $t$ in place of $T$; the constants $0.42$ and the exponent $\frac12$ come from a coarse search on other runs, with $1500$ rounds. The figure is made by the scripts \texttt{sim.py} and \texttt{figure.py} of the notebook directory of the paper.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.86\linewidth]{notebook/worst_case.pdf}
+\caption[Two Gaussian arms: worst-case regret over the gaps]{Two Gaussian arms: largest $\RT_n/\sqrt n$ over $26$ gaps, against $n$. Bands: two standard errors. Dashed line: numerical value $0.637$ of $\VK_2$, the constant for a known horizon \citep[Section~6]{INC-P001}.}\label{fig:worst}
+\end{figure}
+
+\paragraph{Interpretation of Figure~\ref{fig:worst}} The curve of KL-UCB increases, as expected from an exploration rate that is not tuned for the worst case. MOSS-anytime stays between $0.98$ and $1.05$, Thompson sampling between $0.82$ and $0.86$, and IMED between $0.80$ and $0.86$. The threshold rule stays between $0.69$ and
+$0.72$. The worst gaps are between $3/\sqrt n$ and $9/\sqrt n$ for all policies.
+
+The regret of the threshold rule has rare large values, because the rule can abandon the best arm for a long time, so its estimates vary more than the bands suggest: in a first batch of $4000$ runs, included in the figure,
+the value at $n=10^4$ was $0.755$, against $0.708$ in the $16000$ other runs.
+
+So the published anytime policies are at least $25\%$ above the known-horizon constant, and the simulations suggest that most of this difference is not the price of the unknown horizon: a crude rule is within about $13\%$.
+
+\paragraph{The game on a window} For two arms we also computed the value $\WKeta{\eta}$ of the window $[\eta,1]$, which is at most $\WK_2$. We discretise time in geometric steps of ratio $e^{\Delta}$ and give the adversary a grid of $9$ gaps and of $1$ to $19$ horizons in $[\eta,1]$. Multiplicative weights on this grid, with dynamic
+programming for the best response of the policy, give a lower and an upper value of the discretised game. Table~\ref{tab:window} gives them; it is made by the script \texttt{window\_game.py} of the notebook directory. These numbers are not certified: we do not bound the errors of discretisation.
+
+\begin{table}[t]
+\centering\small
+\caption{Two arms: lower and upper value of the discretised game on the window $[\eta,1]$, and ratio to the case $\eta=1$ at the same step $\Delta$. Not certified.}\label{tab:window}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$\Delta$ & $\eta=1$ & $\eta=10^{-1}$ & $\eta=10^{-2}$ & $\eta=10^{-3}$ \\
+\midrule
+$0.04$ & $0.6497$--$0.6503$ & $0.6791$--$0.6802$ ($1.046$) & $0.6899$--$0.6913$ ($1.062$) & $0.6941$--$0.6955$ ($1.069$) \\
+$0.02$ & $0.6446$--$0.6449$ & $0.6709$--$0.6721$ ($1.042$) & $0.6803$--$0.6817$ ($1.056$) & $0.6844$--$0.6851$ ($1.062$) \\
+$0.01$ & $0.6422$ & $0.6675$--$0.6681$ ($1.040$) & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The case $\eta=1$ is a known horizon, and its value approaches the published $0.637$ as $\Delta$ decreases. At equal $\Delta$ the value increases when the window grows, by about $4\%$ for a ratio of $10$ between the last and the first horizon, and by about $6\%$ for a ratio of $1000$. This suggests that $\WK_2/\VK_2$ is at least about $1.05$; the threshold rule suggests that it is
+at most about $1.13$. So the price seems moderate, and a large part of this lower estimate is already paid by a policy that knows $T$ up to a factor $10$.
+
+\begin{example}[An explicit instance]\label{ex:instance}
+Take three Bernoulli arms. This class is regular with $\sbar=\frac12$. Theorem~\ref{thm:main} applies with all its parts: the best anytime constant is exactly $\frac12\WK_3$, and it is strictly larger than the known-horizon constant $\frac12\VK_3$.
+\end{example}
+
+\paragraph{Degenerate cases} If all rewards are multiplied by $c>0$, both constants are multiplied by $c$. For one arm there is no regret and both values are $0$, so the condition $K\ge2$ is necessary in Theorem~\ref{thm:strict}. For a window reduced to one time, $\eta=1$, there is no price.
+
+\section{Conclusion and open questions}\label{sec:open}
+
+The best constant of anytime policies is $\sbar\,\WK_K$, where $\WK_K$ is the value of a game in which one policy is judged at all times. For every number of arms it is strictly larger than the constant $\sbar\,\VK_K$ for a known horizon. The limits are those of the Scope paragraph of Section~\ref{sec:main}:
+no certified value of the difference, no explicit optimal policy, and no information on the price for many arms.
+
+\begin{openquestion}[Where is the horizon worth something?]\label{oq:principle}
+\extends{C1}
+In a structured bandit the vector of the means belongs to a known set. Let $H$ be a linear subspace of $\R^K$. Let $\VK(H)$ and $\WK(H)$ be the values of Definitions~\ref{def:risk} and~\ref{def:anytime} when the supremum over $h\in\R^K$ is replaced by the supremum over $h\in H$. This is the natural limit game of a linear bandit with $K$ fixed actions. For which subspaces $H$ is $\WK(H)>\VK(H)$?
+
+For $H=\R^K$ the inequality is strict (Theorem~\ref{thm:strict}). For $K=2$ and $H=\{(d,-d):d\in\R\}$ there is equality (Proposition~\ref{prop:known-average}). With full information the price is positive for two experts, and it vanishes for many experts.
+
+Our proof suggests a criterion: the inequality is strict if and only if, for a least favourable prior, two actions can have the same posterior mean and different posterior dispersions. Our proof does not decide it, because Lemma~\ref{lem:informative} uses all the permutations of the arms, and $H$ need not be invariant by them.
+\end{openquestion}
+
+\begin{openquestion}[Many arms]\label{oq:K}
+\extends{C1, C3}
+What is the limit of $\WK_K/\VK_K$ as $K\to\infty$? For experts the ratio tends to $1$. For bandits both values are of order $\sqrt K$ \citep[Theorem~4.3]{INC-P001}, and Proposition~\ref{prop:value}(iii) only says that the ratio is at most $3.34$. The proof of the strict inequality is local, near a tie of a few arms, and says nothing on the size of the ratio.
+\end{openquestion}
+
+\begin{openquestion}[Attaining the constant exactly]\label{oq:attain}
+\extends{C1, D5}
+Let $\Cl$ be a regular class, for example all laws on $[0,1]$. Is there one anytime policy with $\limsup_T\sup_{\nu\in\Cl^K}\RT_T(\pi,\nu)/\sqrt T=\sbar\,\WK_K$? One can let the relative size of the blocks decrease with the pulls of each arm. But the first blocks are not Gaussian, and our comparison loses on them a factor larger than $1$, which is never recovered. A restart with larger blocks would cost a constant fraction of the regret at that time.
+\end{openquestion}
+
+\begin{openquestion}[The value for two arms]\label{oq:value}
+\extends{C1}
+Compute $\WK_2$ with a certified error, and find a minimiser of the anytime game. By Proposition~\ref{prop:selfsimilar} one may look for a self-similar policy. For two arms its state has two coordinates, the proportion of pulls of the first arm and the normalised difference of the empirical means.
+\end{openquestion}
+
+\appendix
+
+\section{Useful lemmas}\label{sec:cited}
+
+This appendix states the results of other papers that the proofs use. All come from \citet{INC-P001}, whose notation is ours: its $\mathfrak r(Q,h)$ is $\rk_1(Q,h)$, its $\ell_h$ is $\lh_h(1)$, and its class $\mathcal W$ of limit policies is $\Wc$. The space $\Omega:=C_0([0,1],\R^K)\times\mathcal A$ of the pairs $(X,\tau)$, where $\mathcal A$ is the set of the clocks, carries the topology of uniform convergence, and $\Wc$ carries the weak topology.
+
+The first two results give the compactness of the set of limit policies and a criterion of convergence of expectations.
+
+\begin{lemma}[{From \citet[Lemma~B.6]{INC-P001}}]\label{cite:INC-P001-lem:g-compact}
+\uses{def:limit}
+\begin{enumerate}[label=(\roman*)]
+\item A probability $Q$ on $\Omega$ belongs to $\Wc$ if and only if $X_k$, $X_k^2-\tau_k$ and $X_kX_j$ ($k\ne j$) are $(\Ft_t)$-martingales under $Q$.
+\item There is a universal constant $C_4$ with $\E_Q[(X_k(t)-X_k(u))^4]\le C_4(t-u)^2$ for all $Q\in\Wc$, $k$ and $u\le t$.
+\item $\Wc$ is convex and compact.
+\end{enumerate}
+\end{lemma}
+
+\begin{lemma}[{From \citet[Lemma~B.2]{INC-P001}}]\label{cite:INC-P001-lem:g-V}
+Let $f:\Omega\to\R$ be continuous and let $Q_n\to Q$ weakly on $\Omega$, with $\sup_n\E_{Q_n}[f^2]<\infty$. Then $\E_Q[f^2]<\infty$ and $\E_{Q_n}[f]\to\E_Q[f]$.
+\end{lemma}
+
+The next two results describe the likelihoods and the regularity of the risk. They use the following quantity.
+
+\begin{definition}[Spread]\label{def:spread}
+\dt{s:spr}The \emph{spread} of $h\in\R^K$ is $\spr(h):=\max_kh_k-\min_kh_k$.
+\end{definition}
+
+\begin{lemma}[{From \citet[Lemma~B.5]{INC-P001}}]\label{cite:INC-P001-lem:g-like}
+\uses{def:limit, def:risk}
+Let $Q\in\Wc$ and $h\in\R^K$. Then $(\lh_h(t))_{t\le1}$ is a continuous $Q$-martingale with mean $1$, and $\E_Q[\lh_h(1)^2]\le e^{|h|^2}$. Under the probability $\lh_h(1)\cdot Q$, the processes $X_k-h_k\tau_k$ are continuous martingales with brackets $\1(k=j)\tau_k$.
+\end{lemma}
+
+\begin{lemma}[{From \citet[Lemmas~B.7 and~B.8]{INC-P001}}]\label{cite:INC-P001-lem:g-cont}
+\uses{def:limit, def:risk, def:spread}
+The map $(Q,h)\mapsto\rk_1(Q,h)$ is continuous on $\Wc\times\R^K$ and affine in $Q$, and $0\le\rk_1(Q,h)\le\spr(h)$. The minimum that defines $\VK_K$ is attained.
+\end{lemma}
+
+The next results are the symmetries of the game.
+
+\begin{definition}[Translation of a policy]\label{def:translation}
+\uses{def:limit, def:risk}
+\dt{s:Tc}Let $c\in\R$ and $\1:=(1,\dots,1)\in\R^K$. For a path $(x,a)\in\Omega$ let $\Phc_c(x,a):=(x+ca,a)$. For $Q\in\Wc$ let $\Tc_cQ$ be the image by $\Phc_c$ of the probability $\lh_{-c\1}(1)\cdot Q$.
+\end{definition}
+
+In words, $\Tc_cQ$ runs $Q$ after subtracting $c$ from every reward.
+
+\begin{lemma}[{From \citet[Lemma~B.17]{INC-P001}}]\label{cite:INC-P001-lem:g-act}
+\uses{def:limit, def:risk, def:translation}
+\begin{enumerate}[label=(\roman*)]
+\item $\Tc_c$ is a weakly continuous bijection of $\Wc$, it commutes with mixtures, $\Tc_a\Tc_c=\Tc_{a+c}$, and $\rk_1(\Tc_cQ,h)=\rk_1(Q,h-c\1)$.
+\item For a permutation $\varsigma$ of $[K]$, relabelling the arms maps $\Wc$ to itself, permutes the coordinates of $h$ in the risk, and commutes with $\Tc_c$.
+\item Let $Q'$ be a limit policy with $K+1$ arms. Playing arm $1$ each time $Q'$ plays arm $1$ or $K+1$ gives $Q\in\Wc$ with $\rk_1(Q,h)=\rk_1(Q',(h_1,\dots,h_K,h_1))$ for every $h\in\R^K$.
+\end{enumerate}
+\end{lemma}
+
+\begin{lemma}[{From \citet[Lemma~B.18]{INC-P001}}]\label{cite:INC-P001-lem:g-avg}
+\uses{def:limit, def:risk, def:translation}
+Let $Q\in\Wc$ and $\bar Q_C:=\frac1{2C}\int_{-C}^C\Tc_cQ\,dc$. Then $\bar Q_C\in\Wc$, $\rk_1(\bar Q_C,h)=\frac1{2C}\int_{-C}^C\rk_1(Q,h-c\1)\,dc$, and every weak limit point $\bar Q$ of $\bar Q_C$ as $C\to\infty$ satisfies $\Tc_a\bar Q=\bar Q$ for all $a\in\R$.
+\end{lemma}
+
+The last results are the main statements on the known horizon.
+
+\begin{proposition}[{From \citet[Proposition~4.2]{INC-P001}}]\label{cite:INC-P001-prop:four}
+\uses{def:risk}
+For every $K\ge2$, $\VK_K\le\VK_{K+1}$.
+\end{proposition}
+
+\begin{theorem}[{From \citet[Theorems~3.1 and~4.3]{INC-P001}}]\label{cite:INC-P001-thm:main}
+\uses{def:regret, def:regular, def:risk}
+Let $K\ge2$ and let $\Cl$ be regular with variance $\sbar^2$. Then \eqref{eq:intro-V} holds, and $0<\VK_K\le2\sqrt2\sqrt K$.
+\end{theorem}
+
+\paragraph{Textbook facts} We also use Itô's formula, Girsanov's theorem, Doob's inequality and optional stopping for continuous martingales \citep{KS91,RY99}, and Sion's minimax theorem \citep{Sio58}.
+
+\section{Proofs of the propositions}\label{sec:app-value}
+
+This appendix relates policies on $[0,\infty)$ to policies on $[0,1]$ by scaling, then proves the elementary properties of the anytime value, its self-similarity, and the case without a price.
+
+\subsection{Scaling}\label{sec:scaling}
+
+\begin{definition}[Rescaled policy]\label{def:rescaled}
+\uses{def:limit}
+\dt{s:resc}Let $Q\in\Wi$ and $t>0$, or $Q\in\Wc$ and $t\in(0,1]$. We denote by $\resc Qt$ the law under $Q$ of
+\begin{equation*}
+\big(t^{-1/2}X(ts),\ t^{-1}\tau(ts)\big)_{s\in[0,1]} .
+\end{equation*}
+\end{definition}
+
+\begin{lemma}[Scaling and compactness]\label{lem:scaling}
+\uses{def:limit, def:risk, def:rescaled, def:translation}
+\begin{enumerate}[label=(\roman*)]
+\item If $Q\in\Wi$ and $t>0$, or $Q\in\Wc$ and $t\in(0,1]$, then $\resc Qt\in\Wc$, and $\rk_t(Q,h)=\sqrt t\,\rk_1(\resc Qt,\sqrt t\,h)$ for every $h$.
+\item For every $Q\in\Wc$ and $L>0$ there is $Q'\in\Wi$ with $\resc{Q'}L=Q$.
+\item On $\Wc$ and for $t\in(0,1]$, the map $Q\mapsto\resc Qt$ is weakly continuous, and $\resc{(\Tc_cQ)}t=\Tc_{c\sqrt t}\resc Qt$. If $\Tc_cQ=Q$, then $\E_Q[\lh_{g+c\1}(t)\,\psi]=\E_Q[\lh_g(t)\;\psi\circ\Phc_c]$
+for every $g\in\R^K$ and every $\Ft_t$-measurable $\psi\ge0$.
+\item Every sequence $(Q_n)$ in $\Wi$ has a subsequence for which there is $Q\in\Wi$ with $\rk_t(Q_n,h)\to\rk_t(Q,h)$ for all $t>0$ and $h\in\R^K$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{def:limit, def:risk, def:rescaled, def:translation, cite:INC-P001-lem:g-compact, cite:INC-P001-lem:g-like, cite:INC-P001-lem:g-cont, cite:INC-P001-lem:g-act}
+\emph{Idea.} A change of the unit of time turns a policy on $[0,t]$ into a policy on $[0,1]$, and it multiplies the risk by $\sqrt t$. Items (i) to (iii) are computations with this change of unit, and (iv) is a diagonal extraction.
+
+(i) The martingale property and the brackets are preserved by the change of scale: the bracket of $t^{-1/2}X_k(t\,\cdot)$ is $t^{-1}\tau_k(t\,\cdot)$. The likelihood of $\resc Qt$ at time $1$ in the instance $\sqrt t\,h$ is
+\begin{equation*}
+\exp\Big(\sum_k\sqrt t\,h_k\,t^{-1/2}X_k(t)-\frac12\sum_kt\,h_k^2\,t^{-1}\tau_k(t)\Big)=\lh_h(t).
+\end{equation*}
+The gaps are multiplied by $\sqrt t$ and the clocks by $t^{-1}$, which gives the factor $\sqrt t$.
+
+(ii) Undo the scaling on $[0,L]$. After time $L$, pull arm $1$ only, with an independent Brownian motion.
+
+(iii) The map $(x,a)\mapsto(t^{-1/2}x(t\,\cdot),t^{-1}a(t\,\cdot))$ is continuous. For the identity, $\Tc_cQ$ restricted to $\Ft_t$ is the image by $\Phc_c$ of $\lh_{-c\1}(t)\cdot Q$, since $\lh_{-c\1}$ is a martingale (Lemma~\ref{cite:INC-P001-lem:g-like}).
+The scaling maps $x+ca$ to $t^{-1/2}x+c\sqrt t\,t^{-1}a$. By the computation of (i), it maps $\lh_{-c\1}(t)$ to the likelihood at time $1$ of $-c\sqrt t\,\1$.
+
+For the last claim, we use the identity
+\begin{equation*}
+\lh_{-c\1}(t)\cdot\big(\lh_h(t)\circ\Phc_c\big)=\lh_{h-c\1}(t)\qquad\text{for every }h\in\R^K .
+\end{equation*}
+It holds because, by $\sum_k\tau_k(t)=t$, the exponents of both sides are $\sum_k(h_k-c)X_k(t)-\frac12\sum_k(h_k-c)^2\tau_k(t)$. So if $Q=\Tc_cQ$ then, with $h:=g+c\1$,
+\begin{align*}
+\E_Q[\lh_{g+c\1}(t)\,\psi]&=\E_Q\big[\lh_{-c\1}(t)\;(\lh_{g+c\1}(t)\,\psi)\circ\Phc_c\big] && \text{(definition of }\Tc_cQ\text{)}\\
+&=\E_Q[\lh_g(t)\;\psi\circ\Phc_c] && \text{(identity)}.
+\end{align*}
+
+(iv) For each integer $L\ge1$ the laws $\resc{Q_n}L$ lie in the compact $\Wc$ (Lemma~\ref{cite:INC-P001-lem:g-compact}). A diagonal extraction makes them all converge. The limits are the rescaled restrictions of a consistent family of laws on $C([0,L],\R^{2K})$, $L\ge1$, hence of one law $Q$ on $[0,\infty)$ (Kolmogorov's extension theorem), and $Q\in\Wi$ because the martingale property is a property of each finite interval.
+For $t\le L$, (i) and (iii) give $\resc{Q_n}t\to\resc Qt$, and the risks converge by the continuity of $\rk_1$ (Lemma~\ref{cite:INC-P001-lem:g-cont}).
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:value}}\label{sec:pf-value}
+
+\begin{proof}[Proof of Proposition~\ref{prop:value}]
+\proves{prop:value}
+\uses{def:limit, def:risk, def:anytime, def:rescaled, def:spread, lem:scaling, cite:INC-P001-lem:g-compact, cite:INC-P001-lem:g-cont, cite:INC-P001-lem:g-act, cite:INC-P001-thm:main}
+\emph{Idea.} Items (i), (ii) and (iv) follow from the compactness of the set of policies and from the change of scale of Lemma~\ref{lem:scaling}. For (iii) we restart a policy for a known horizon at the times $q^i$, and we sum the regrets of the blocks.
+
+\emph{(i)} Let $Q_n$ be a minimising sequence for $\WK_K$, and let $Q$ be given by Lemma~\ref{lem:scaling}(iv). For all $t$ and $h$,
+\begin{align*}
+\frac{\rk_t(Q,h)}{\sqrt t}&=\lim_n\frac{\rk_t(Q_n,h)}{\sqrt t} && \text{(Lemma~\ref{lem:scaling}(iv))}\\
+&\le\liminf_n\ \sup_{t',h'}\frac{\rk_{t'}(Q_n,h')}{\sqrt{t'}} && \text{(definition of the supremum)},
+\end{align*}
+and the right-hand side is the infimum. For the window, $\Wc$ is compact and $Q\mapsto\rk_t(Q,h)$ is continuous on it (Lemma~\ref{lem:scaling}(i), (iii)), so the supremum over $t$ and $h$ is lower semicontinuous and attains its minimum.
+
+\emph{(ii)} For $\eta=1$ the definition is that of $\VK_K$. The monotonicity is clear, and $\WKeta{\eta}\le\WK_K$ since the restriction to $[0,1]$ of a minimiser for $\WK_K$ is admissible. For the limit, let $Q_\eta$ attain $\WKeta{\eta}$ and let $Q'_\eta\in\Wi$ satisfy $\resc{Q'_\eta}{\eta^{-1/2}}=Q_\eta$ (Lemma~\ref{lem:scaling}(ii)). By scaling,
+\begin{equation*}
+\rk_t(Q'_\eta,h)\le\WKeta{\eta}\sqrt t\qquad\text{for all }t\in[\eta^{1/2},\eta^{-1/2}]\text{ and }h\in\R^K .
+\end{equation*}
+Every $t>0$ is in this interval for $\eta$ small. A limit point $Q$ as $\eta\to0$ (Lemma~\ref{lem:scaling}(iv)) satisfies $\rk_t(Q,h)\le\sqrt t\,\lim_\eta\WKeta{\eta}$ for all $t$ and $h$. Hence $\WK_K\le\lim_\eta\WKeta{\eta}$.
+
+\emph{(iii)} The value $\VK_K$ is positive and finite (Theorem~\ref{cite:INC-P001-thm:main}). The inequality $\VK_K\le\WK_K$ follows from (ii). For the upper bound on $\WK_K$, let $x>1$ and $q:=x^2$, and let $Q^\star\in\Wc$ attain $\VK_K$. For $m\ge1$, let $Q_m\in\Wi$ pull arm $1$ until time $q^{-m}$; then, for each integer $i\ge-m$, during $[q^i,q^{i+1}]$, let it run on the new increments of the arms an independent copy of $Q^\star$ scaled to the length $q^i(q-1)$.
+
+The regret is nondecreasing in time, so during block $i$ the regret of the block is at most its final value, which is at most $\VK_K\sqrt{q^i(q-1)}$ by scaling. For $t\in[q^i,q^{i+1}]$ we get
+\begin{align*}
+\rk_t(Q_m,h)&\le q^{-m}\spr(h)+\VK_K\sqrt{q-1}\sum_{j\le i}q^{j/2} && \text{(blocks up to }i\text{)}\\
+&=q^{-m}\spr(h)+\VK_K\,\frac{\sqrt{x^2-1}\;x^{i}}{1-1/x} && \text{(geometric series)}\\
+&\le q^{-m}\spr(h)+\sqrt t\;\VK_K\;x\sqrt{\frac{x+1}{x-1}} && \text{(}x^i\le\sqrt t\text{)}.
+\end{align*}
+A limit point as $m\to\infty$ gives $\WK_K\le x\sqrt{(x+1)/(x-1)}\,\VK_K$. For $x=\varphi$ we have $\varphi+1=\varphi^2$ and $\varphi-1=1/\varphi$. So the factor is $\varphi\cdot\varphi^{3/2}=\varphi^{5/2}\approx3.330$. (The derivative of the logarithm of the factor vanishes only at $x=\varphi$, so this choice is the best one.)
+
+\emph{(iv)} Lemma~\ref{cite:INC-P001-lem:g-act}(iii) applies at each time $t$, through Lemma~\ref{lem:scaling}(i): the policy that plays arm $1$ for the arms $1$ and $K+1$ of a minimiser for $K+1$ arms has risk $\rk_t(Q',(h_1,\dots,h_K,h_1))\le\WK_{K+1}\sqrt t$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:selfsimilar}}\label{sec:pf-selfsimilar}
+
+\begin{proof}[Proof of Proposition~\ref{prop:selfsimilar}]
+\proves{prop:selfsimilar}
+\uses{def:limit, def:risk, def:anytime, def:rescaled, def:translation, prop:value, lem:scaling, cite:INC-P001-lem:g-compact, cite:INC-P001-lem:g-cont, cite:INC-P001-lem:g-act}
+\emph{Idea.} The minimisers form a compact convex set. The changes of scale and the translations act on this set, and a fixed point theorem gives a common fixed point.
+
+\emph{Step 1: the set of minimisers.} We give $\Wi$ the coarsest topology for which the maps $Q\mapsto\resc QL\in\Wc$ are continuous, for all integers $L\ge1$. A policy in $\Wi$ is the same thing as a consistent sequence of elements of $\Wc$ (proof of Lemma~\ref{lem:scaling}(iv)). So $\Wi$ is a closed convex subset of a countable product of copies of $\Wc$, and it is compact.
+By Lemma~\ref{lem:scaling}(i), (iii) and Lemma~\ref{cite:INC-P001-lem:g-cont}, each map $Q\mapsto\rk_t(Q,h)$ is continuous and affine. Hence
+\begin{equation*}
+\mathcal M:=\big\{Q\in\Wi:\ \rk_t(Q,h)\le\WK_K\sqrt t\ \text{ for all }t>0,\ h\in\R^K\big\}
+\end{equation*}
+is convex and compact, and it is not empty by Proposition~\ref{prop:value}(i).
+
+\emph{Step 2: the two actions.} For $t>0$ let $\mathsf S_tQ$ be the law of $(t^{-1/2}X(ts),t^{-1}\tau(ts))_{s\ge0}$ under $Q$. For $c\in\R$ let $\Tc_cQ\in\Wi$ be defined by $\resc{(\Tc_cQ)}L=\Tc_{c\sqrt L}\resc QL$ for all $L$; this family is consistent by Lemma~\ref{lem:scaling}(iii). These maps are continuous and affine, and
+\begin{equation*}
+\mathsf S_t\mathsf S_u=\mathsf S_{tu},\qquad \Tc_a\Tc_c=\Tc_{a+c},\qquad \mathsf S_t\Tc_c=\Tc_{c\sqrt t}\,\mathsf S_t .
+\end{equation*}
+They map $\mathcal M$ to itself, because for all $u>0$ and $h$, by Lemma~\ref{lem:scaling}(i) and Lemma~\ref{cite:INC-P001-lem:g-act}(i),
+\begin{equation*}
+\rk_u(\mathsf S_tQ,h)=t^{-1/2}\,\rk_{tu}(Q,t^{-1/2}h)\le\WK_K\sqrt u,\qquad \rk_u(\Tc_cQ,h)=\rk_u(Q,h-c\1)\le\WK_K\sqrt u .
+\end{equation*}
+
+\emph{Step 3: the fixed point.} We use the Markov--Kakutani theorem: commuting continuous affine maps of the compact convex set $\mathcal M$ to itself have a common fixed point. We recall the reason. Let $A$ be one of the maps. A limit point of $\frac1n\sum_{i<n}A^iQ$ is a fixed point of $A$, since $\frac1n(A^nQ-Q)$ tends to $0$ when it is tested against bounded continuous functions of the paths on $[0,L]$. The set of the fixed points of $A$ is
+convex, compact and preserved by the other maps. So finitely many maps have a common fixed point, and by compactness the whole family has one.
+
+The maps $\Tc_c$ commute. So the set $\mathcal M_1$ of their common fixed points in $\mathcal M$ is not empty; it is convex and compact. If $Q\in\mathcal M_1$ then $\Tc_c\mathsf S_tQ=\mathsf S_t\Tc_{c/\sqrt t}Q=\mathsf S_tQ$. So the maps $\mathsf S_t$, which commute, map $\mathcal M_1$ to itself. The same
+theorem gives $Q_0\in\mathcal M_1$ with $\mathsf S_tQ_0=Q_0$ for all $t$.
+
+Let $Q$ be the average of the images of $Q_0$ by the $K!$ relabellings of the arms. Relabellings preserve $\mathcal M$ and commute with $\Tc_c$ and $\mathsf S_t$. So $Q\in\mathcal M$ has the properties (i), (ii) and (iii).
+
+\emph{Step 4: the formula.} If $Q\in\Wi$ satisfies (i), then $\rk_t(Q,h)=\sqrt t\,\rk_1(Q,\sqrt t\,h)$ by Lemma~\ref{lem:scaling}(i). Hence
+\begin{equation*}
+\sup_{t>0}\ \sup_{h}\ \frac{\rk_t(Q,h)}{\sqrt t}=\sup_h\ \rk_1(Q,h).
+\end{equation*}
+The left-hand side is at least $\WK_K$, with equality for the policy of Step~3.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:known-average}}\label{sec:pf-known-average}
+
+\begin{proof}[Proof of Proposition~\ref{prop:known-average}]
+\proves{prop:known-average}
+\uses{def:limit, def:risk, def:anytime, lem:scaling, cite:INC-P001-lem:g-like}
+\emph{Idea.} The likelihood depends on $X_1-X_2$ only, and this process has the same law under every policy. So no policy learns faster than another one, and the best choice at each time is the arm that is more likely to be the good one.
+
+\emph{Step 1: the myopic policy.} Let $M$ be a standard Brownian motion on $[0,\infty)$, and let
+\begin{align*}
+X_1(t)&:=\int_0^t\1(M>0)\,dM, & X_2(t)&:=-\int_0^t\1(M\le0)\,dM,\\
+\tau_1(t)&:=\int_0^t\1(M(s)>0)\,ds, & \tau_2(t)&:=\int_0^t\1(M(s)\le0)\,ds .
+\end{align*}
+The brackets are $\langle X_k\rangle=\tau_k$ and $\langle X_1,X_2\rangle=0$. The clocks satisfy $\tau_1(t)+\tau_2(t)=t$. The martingale property holds in the filtration of $M$, hence in the smaller filtration of $(X,\tau)$. So the law $Q^{\mathrm m}$ of $(X,\tau)$ is in $\Wi$. Moreover $X_1-X_2=M$, so arm $1$ is pulled when $X_1>X_2$ and arm $2$ when $X_1<X_2$.
+
+\emph{Step 2: a lower bound for every policy.} Let $Q\in\Wi$ and $M:=X_1-X_2$. Under $Q$, $M$ is a continuous martingale with bracket $\tau_1(t)+\tau_2(t)=t$, so it is a Brownian motion (Lévy's theorem). The likelihood depends on $M$ only:
+\begin{equation*}
+\lh_{(d,-d)}(t)=\exp\Big(d\,M(t)-\frac{d^2t}2\Big).
+\end{equation*}
+For $d=0$ all risks are $0$. Exchanging $d$ and $-d$ if necessary, we suppose $d>0$. We write $\lh_+:=\lh_{(d,-d)}$ and $\lh_-:=\lh_{(-d,d)}$. They are martingales (Lemma~\ref{cite:INC-P001-lem:g-like}, through the scaling of Lemma~\ref{lem:scaling}(i)). In both instances the gap of the bad arm is $2d$. Hence
+\begin{align*}
+\frac{\rk_t(Q,(d,-d))+\rk_t(Q,(-d,d))}2&=d\;\E_Q\big[\lh_+(t)\,\tau_2(t)+\lh_-(t)\,\tau_1(t)\big] && \text{(definition of the risk)}\\
+&=d\;\E_Q\Big[\int_0^t\lh_+\,d\tau_2+\int_0^t\lh_-\,d\tau_1\Big] && (\lh_+,\lh_-\text{ are martingales})\\
+&\ge d\;\E_Q\Big[\int_0^t\min(\lh_+,\lh_-)(s)\,ds\Big] && (d\tau_1+d\tau_2=ds).
+\end{align*}
+Let $\Psi_t(d)$ be the last expression. It depends only on the law of $M$, so it is the same for all $Q\in\Wi$.
+
+\emph{Step 3: the myopic policy.} Under $Q^{\mathrm m}$, arm $2$ is pulled only when $M\le0$, that is, when $\lh_+\le\lh_-$, and arm $1$ only when $M>0$, that is, when $\lh_-<\lh_+$. So the inequality of Step~2 is an equality. The process $-M$ is also a Brownian motion, and the set $\{s:M(s)=0\}$ has measure $0$. So $Q^{\mathrm m}$ does not change when the two arms are exchanged, and its two risks are equal:
+\begin{equation*}
+\rk_t\big(Q^{\mathrm m},(d,-d)\big)=\rk_t\big(Q^{\mathrm m},(-d,d)\big)=\Psi_t(d).
+\end{equation*}
+For every $Q\in\Wi$ the maximum of the two risks is at least their average, which is at least $\Psi_t(d)$. This proves \eqref{eq:myopic}.
+
+\emph{Step 4: the two values.} The minimum of the two likelihoods is $\exp(-d|M(s)|-d^2s/2)$. With $N$ a standard Gaussian variable, a Gaussian integral gives
+\begin{equation*}
+\Psi_1(d)=d\int_0^1\E\big[e^{-d|M(s)|-d^2s/2}\big]\,ds=2d\int_0^1\Pb\big(N>d\sqrt s\big)\,ds .
+\end{equation*}
+The integrand of the first integral is at most $e^{-d^2s/2}$, so $\Psi_1(d)\le\min(d,2/d)\le\sqrt2$. Hence $\Psi^\star:=\sup_{d>0}\Psi_1(d)$ is finite. Numerically $\Psi^\star\approx0.530$, for $d\approx1.25$. Steps~2 and~3 at $t=1$ also hold for the policies in $\Wc$. So $\Psi^\star$ is the restricted value for a known horizon, and $Q^{\mathrm m}$ attains it.
+
+By the scaling of Brownian motion, $\Psi_t(d)=\sqrt t\,\Psi_1(\sqrt t\,d)$. Hence
+\begin{equation*}
+\sup_{t>0}\ \sup_{d\in\R}\ \frac{\rk_t(Q^{\mathrm m},(d,-d))}{\sqrt t}=\Psi^\star .
+\end{equation*}
+By \eqref{eq:myopic} no policy in $\Wi$ does better. So $\Psi^\star$ is also the restricted anytime value, and $Q^{\mathrm m}$ attains it.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:lower}}\label{sec:app-lower}
+
+This appendix proves the lower bound. We first describe the local instances of a rich class, then pass to the limit in the policies, then conclude.
+
+\subsection{Local instances}\label{sec:local}
+
+\begin{lemma}[Local instances]\label{lem:local}
+\uses{def:regular}
+Let $\Cl$ be rich at variance $\sbar^2$ and let $\varepsilon'>0$. There are a law $\nu_0\in\Cl$ with mean $\mu_0$, a set $D\in\{\R,[0,\infty),(-\infty,0]\}$, a function $s$ with
+\begin{equation*}
+\int s\,d\nu_0=0,\qquad\int s^2\,d\nu_0=1,\qquad\int s^4\,d\nu_0<\infty,
+\end{equation*}
+a constant $c\ge\sbar-\varepsilon'$, and, for each $y\in D$ and $T$ large, a law $\nu^{(T,y)}\in\Cl$ with density $p_{T,y}$ with respect to $\nu_0$, such that:
+\begin{enumerate}[label=(\alph*)]
+\item the mean of $\nu^{(T,y)}$ is $\mu_0+cy/\sqrt T+o(1/\sqrt T)$;
+\item $\int p_{T,y}^2\,d\nu_0\le1+C_y/T$ for a constant $C_y$;
+\item if $\zeta_1,\zeta_2,\dots$ are independent of law $\nu_0$, then, in probability as $T\to\infty$,
+\begin{equation*}
+\max_{m\le T}\ \Big|\sum_{i\le m}\log p_{T,y}(\zeta_i)-\frac y{\sqrt T}\sum_{i\le m}s(\zeta_i)+\frac{y^2m}{2T}\Big|\ \longrightarrow\ 0 .
+\end{equation*}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{def:regular}
+\emph{Idea.} In case (a) we move the natural parameter by a multiple of $T^{-1/2}$. In case (b) we tilt $\nu_0$ by a truncated and centred version of the identity. In both cases an expansion of the likelihood to the second order gives (a), (b) and (c).
+
+\emph{Case (a) of Definition~\ref{def:regular}.} Choose $\nu_0=\nu_{\theta_0}$ with standard deviation $c\ge\sbar-\varepsilon'$. All its moments are finite, since $\theta_0$ is interior. Let $\psi$ be the logarithm of the normalising factor of the family. It is smooth near $\theta_0$. Its first two derivatives at $\theta_0$ are the mean $\mu_0$ and the variance $c^2$. Let $D$ be the set of the allowed signs, and let
+\begin{equation*}
+s(z):=\frac{z-\mu_0}c,\qquad \delta:=\frac y{c\sqrt T},\qquad \nu^{(T,y)}:=\nu_{\theta_0+\delta} .
+\end{equation*}
+The mean of $\nu^{(T,y)}$ and the second moment of its density are
+\begin{align*}
+\psi'(\theta_0+\delta)&=\mu_0+c^2\delta+O(\delta^2) && \text{(expansion of }\psi'\text{; this is (a))},\\
+\int p_{T,y}^2\,d\nu_0&=\exp\big(\psi(\theta_0+2\delta)-2\psi(\theta_0+\delta)+\psi(\theta_0)\big) && \text{(exponential family)}\\
+&=e^{O(\delta^2)} && \text{(expansion of }\psi\text{; this is (b))}.
+\end{align*}
+The logarithm of the density is
+\begin{align*}
+\log p_{T,y}(z)&=\delta(z-\mu_0)-\big(\psi(\theta_0+\delta)-\psi(\theta_0)-\delta\psi'(\theta_0)\big) && \text{(exponential family)}\\
+&=\frac{y}{\sqrt T}\,s(z)-\frac{y^2}{2T}+O(T^{-3/2}) && \text{(expansion of }\psi\text{)}.
+\end{align*}
+Summing at most $T$ terms gives (c), with an error $O(T^{-1/2})$.
+
+\emph{Case (b) of Definition~\ref{def:regular}.} For $B>0$ let $\iota_B(z):=(z-\mu_0)\1(|z-\mu_0|\le B)$, and let
+\begin{equation*}
+g_B:=\iota_B-\int\iota_B\,d\nu_0,
+\end{equation*}
+a bounded centred function. Since $\int(z-\mu_0)\,\nu_0(dz)=0$,
+\begin{equation*}
+\frac{\int(z-\mu_0)\,g_B\,d\nu_0}{\big(\int g_B^2\,d\nu_0\big)^{1/2}}\ \ge\ \Big(\int\iota_B^2\,d\nu_0\Big)^{1/2}.
+\end{equation*}
+As $B\to\infty$ the right-hand side tends to the standard deviation of $\nu_0$. Choose $\nu_0$ and $B$ such that the left-hand side, which we call $c$, is at least $\sbar-\varepsilon'$. Let $D:=\R$ and
+\begin{equation*}
+s:=\frac{g_B}{\big(\int g_B^2\,d\nu_0\big)^{1/2}},\qquad p_{T,y}:=1+\frac{y\,s}{\sqrt T} .
+\end{equation*}
+The mean of $\nu^{(T,y)}$ and the second moment of its density are
+\begin{align*}
+\mu_0+\frac y{\sqrt T}\int(z-\mu_0)\,s\,d\nu_0&=\mu_0+\frac{cy}{\sqrt T} && \text{(definition of }c\text{; this is (a))},\\
+\int p_{T,y}^2\,d\nu_0&=1+\frac{y^2}T && (s\text{ is centred, with variance }1\text{; this is (b))}.
+\end{align*}
+Since $s$ is bounded,
+\begin{equation*}
+\log p_{T,y}=\frac y{\sqrt T}\,s-\frac{y^2}{2T}\,s^2+O(T^{-3/2}).
+\end{equation*}
+The sums of the variables $(s(\zeta_i)^2-1)/T$ over $i\le m$ tend to $0$ in probability, uniformly in $m\le T$, by Kolmogorov's maximal inequality. This gives (c).
+\end{proof}
+
+\subsection{Limits of policies}\label{sec:transfer}
+
+This subsection shows that the regrets of a sequence of policies converge, along a subsequence and at all times, to the risks of one limit policy. For $h\in D^K$ let $\nu^{(T,h)}:=(\nu^{(T,h_k)})_{k\in[K]}\in\Cl^K$.
+
+\paragraph{Comparison with a known limit theorem} \citet[Theorem~1 and Corollary~1]{Adu26} proves such a convergence for two arms: every sequence of policies has a subsequence along which the score and allocation processes converge jointly, under the reference law and under the local alternatives. The author states that the results extend to any fixed $K$. Theorem~3 of the same paper gives the convergence of the regret at the horizon. Since the clocks are bounded, the convergence of the processes also gives that of the regrets at all times.
+
+The next lemma is proved for every $K$, and it covers directly the one-sided families and the bounded perturbations of Definition~\ref{def:regular}. What is specific to our problem comes after it. In Subsection~\ref{sec:pf-lower} the risks of one limit policy at all times of a window are compared with the value $\WKeta{\eta}$.
+
+\begin{lemma}[Regrets at all times converge to the risks of one limit policy]\label{lem:transfer}
+\uses{def:regret, def:regular, def:limit, def:risk, lem:local}
+Let $\nu_0,D,s,c$ be as in Lemma~\ref{lem:local}, let $T_j\to\infty$ and let $\pi_j$ be policies. There are $Q\in\Wc$ and a subsequence along which, for all $u\in(0,1]$ and $h\in D^K$,
+\begin{equation*}
+\frac{\RT_{\lfloor uT_j\rfloor}(\pi_j,\nu^{(T_j,h)})}{\sqrt{T_j}}\ \longrightarrow\ c\;\rk_u(Q,h).
+\end{equation*}
+\end{lemma}
+\begin{proof}
+\uses{def:regret, def:regular, def:limit, def:risk, lem:local, cite:INC-P001-lem:g-compact, cite:INC-P001-lem:g-V, cite:INC-P001-lem:g-like}
+\emph{Idea.} Under $\nu_0^K$ the normalised scores and counts are tight, and their limits are limit policies. The regret at time $uT$ in the instance $h$ is an expectation under $\nu_0^K$ of a function of the process at time $u$, up to a negligible error.
+
+\emph{Setting.} Write $T$ for $T_j$. All rounds are played under $\nu_0^K$. We use the stack model: the $i$-th pull of arm $k$ gives $\zeta_{k,i}$, and the $\zeta_{k,i}$ are independent of law $\nu_0$. For $n\le T$ let
+\begin{equation*}
+M_k(n):=\sum_{i\le\N_k(n)}s(\zeta_{k,i}),\qquad X^T_k\Big(\frac nT\Big):=\frac{M_k(n)}{\sqrt T},\qquad \tau^T_k\Big(\frac nT\Big):=\frac{\N_k(n)}T .
+\end{equation*}
+We extend $X^T_k$ and $\tau^T_k$ to $[0,1]$ by linear interpolation. Then $(X^T,\tau^T)$ is a random element of $\Omega$.
+
+\emph{Step 1: tightness.} For $n\le n'$, $M_k(n')-M_k(n)$ is a sum of martingale increments $\1(A_i=k)\,s(\cdot)$. The Burkholder--Davis--Gundy inequality and Minkowski's inequality in $L^2$ give, with a constant $C$ that depends only on $\int s^4d\nu_0$,
+\begin{align*}
+\E\big[(M_k(n')-M_k(n))^4\big]&\le C'\,\E\Big[\Big(\sum_{n<i\le n'}\1(A_i=k)\,s(\text{reward }i)^2\Big)^2\Big] && \text{(Burkholder--Davis--Gundy)}\\
+&\le C\,(n'-n)^2 && \text{(Minkowski in }L^2\text{)}.
+\end{align*}
+Inside an interval $[n/T,(n+1)/T]$ the path is linear. Hence
+\begin{equation*}
+\E\big[(X^T_k(t)-X^T_k(u))^4\big]\le C''(t-u)^2\qquad\text{for all }u\le t\text{ in }[0,1].
+\end{equation*}
+By the Kolmogorov--Chentsov criterion the laws of $X^T$ are tight. The clocks lie in a compact set. We extract a subsequence along which $(X^T,\tau^T)$ converges in law to some $Q$.
+
+\emph{Step 2: $Q\in\Wc$.} In the filtration of the rounds, the processes
+\begin{equation*}
+M_k(n),\qquad M_k(n)^2-\N_k(n),\qquad M_k(n)M_{k'}(n)\quad(k\ne k')
+\end{equation*}
+are martingales: only one arm moves at each round, and $s$ is centred with variance $1$. Let $F$ be one of the functions $x_k$, $x_k^2-a_k$, $x_kx_{k'}$, let $u<t$, and let $Z$ be a bounded continuous function of the path stopped at $u$. After division by $\sqrt T$ or $T$, and up to the interpolation error, which tends to $0$ in $L^2$, the
+martingale property gives
+\begin{equation*}
+\E\big[\big(F(X^T(t),\tau^T(t))-F(X^T(u),\tau^T(u))\big)\,Z\big]\ \longrightarrow\ 0 .
+\end{equation*}
+The variables are bounded in $L^2$ by Step~1, so the limit holds under $Q$ (Lemma~\ref{cite:INC-P001-lem:g-V}). By a monotone class argument it extends to bounded $\Ft_u$-measurable $Z$. Lemma~\ref{cite:INC-P001-lem:g-compact}(i) gives $Q\in\Wc$.
+
+\emph{Step 3: likelihoods.} Fix $u\in(0,1]$ and $h\in D^K$, and let $n:=\lfloor uT\rfloor$. The likelihood ratio of the first $n$ rounds, between $\nu^{(T,h)}$ and $\nu_0^K$, is
+\begin{equation*}
+\mathcal L_T:=\prod_k\ \prod_{i\le\N_k(n)}p_{T,h_k}(\zeta_{k,i}) .
+\end{equation*}
+Lemma~\ref{lem:local}(c), applied to each arm with $m=\N_k(n)\le T$, gives
+\begin{equation*}
+\log\mathcal L_T=\sum_kh_kX^T_k(u)-\frac12\sum_kh_k^2\tau^T_k(u)+o(1)\qquad\text{in probability}.
+\end{equation*}
+So, for each $k$, along the subsequence,
+\begin{equation*}
+\mathcal L_T\,\tau^T_k(u)\ \longrightarrow\ \lh_h(u)\,\tau_k(u)\quad\text{in law, where the limit is taken under }Q .
+\end{equation*}
+By Lemma~\ref{lem:local}(b), conditioning round after round,
+\begin{equation*}
+\E[\mathcal L_T^2]\le\prod_{i\le T}\Big(1+\max_k\frac{C_{h_k}}T\Big)\le e^{\max_kC_{h_k}} .
+\end{equation*}
+Hence these variables are uniformly integrable, and the expectations converge:
+\begin{equation*}
+\frac1T\,\E_{\nu^{(T,h)}}[\N_k(n)]=\E\Big[\mathcal L_T\,\frac{\N_k(n)}T\Big]\ \longrightarrow\ \E_Q[\lh_h(u)\,\tau_k(u)] .
+\end{equation*}
+
+\emph{Step 4: conclusion.} By Lemma~\ref{lem:local}(a), $\sqrt T$ times the gap of arm $k$ in $\nu^{(T,h)}$ tends to $c\,(\max_ih_i-h_k)$. Multiplying by the limits of Step~3 and summing over $k$ gives the claim.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:lower}}\label{sec:pf-lower}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+\proves{thm:lower}
+\uses{def:regret, def:regular, def:limit, def:risk, def:anytime, def:translation, prop:value, lem:local, lem:transfer, lem:scaling, cite:INC-P001-lem:g-compact, cite:INC-P001-lem:g-cont, cite:INC-P001-lem:g-act}
+\emph{Idea.} If the theorem fails, there is a sequence of policies that are too good on the whole window. Their limit policy (Lemma~\ref{lem:transfer}) is then too good for the game on the window $[\eta,1]$.
+
+\emph{Choice of the parameters.} Let $\varepsilon>0$. Since $\WK_K<\infty$ and $\WKeta{\eta}\to\WK_K$ (Proposition~\ref{prop:value}(iii) and~(ii)), we can choose $\varepsilon'>0$ and $\eta\in(0,1)$ with
+\begin{equation}\label{eq:choice}
+(\sbar-\varepsilon')\,\WKeta{\eta}>\sbar\,\WK_K-\varepsilon .
+\end{equation}
+Let $\nu_0,D,s,c$ be given by Lemma~\ref{lem:local} for this $\varepsilon'$.
+
+\emph{Contradiction.} Suppose that no $T_0$ is suitable for $\eta/2$ in place of $\eta$. Then there are $T_j\to\infty$ and policies $\pi_j$ with
+\begin{equation*}
+\sup_{\nu\in\Cl^K}\RT_n(\pi_j,\nu)<(\sbar\,\WK_K-\varepsilon)\sqrt n\qquad\text{for all integers }n\in[\tfrac\eta2T_j,T_j].
+\end{equation*}
+Let $Q$ be the limit policy of Lemma~\ref{lem:transfer}. For $u\in[\eta,1]$ and $n=\lfloor uT_j\rfloor$, which is at least $\frac\eta2T_j$ for $j$ large, we obtain in the limit
+\begin{equation}\label{eq:halfspace}
+c\,\rk_u(Q,h)\le(\sbar\,\WK_K-\varepsilon)\sqrt u\qquad\text{for all }u\in[\eta,1]\text{ and }h\in D^K .
+\end{equation}
+
+\emph{From $D^K$ to $\R^K$.} If $D=\R$ let $\hat Q:=Q$. If $D=(-\infty,0]$, let $\hat Q$ be a limit point in $\Wc$ of $\Tc_CQ$ as $C\to\infty$. By Lemma~\ref{lem:scaling}(i), (iii) and Lemma~\ref{cite:INC-P001-lem:g-act}(i),
+\begin{equation*}
+\rk_u(\Tc_CQ,h)=\rk_u(Q,h-C\1),
+\end{equation*}
+and $h-C\1\in D^K$ for $C$ large. So \eqref{eq:halfspace} holds for $\hat Q$ and all $h\in\R^K$, by continuity of the risk (Lemma~\ref{cite:INC-P001-lem:g-cont}). If $D=[0,\infty)$, use $\Tc_{-C}$.
+
+\emph{Conclusion.} The policy $\hat Q$ shows that $c\,\WKeta{\eta}\le\sbar\,\WK_K-\varepsilon$. Since $c\ge\sbar-\varepsilon'$, this contradicts \eqref{eq:choice}. So the theorem holds with $\eta/2$ in the role of $\eta$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:upper}}\label{sec:app-upper}
+
+This appendix proves that the policy of Definition~\ref{def:policy} attains the anytime value. The first lemma says that what has not been read of the arms is independent of the past.
+
+\subsection{Fresh arms}\label{sec:fresh}
+
+\begin{definition}[Extended arms]\label{def:extended}
+\uses{def:limit}
+Let $Q\in\Wi$. On an extension of the probability space let $\beta_1,\dots,\beta_K$ be independent standard Brownian motions, independent of $(X,\tau)$. The \emph{extended arms} are the processes $Y_1,\dots,Y_K$ on $[0,\infty)$ such that:
+\begin{itemize}
+\item for $r<\tau_k(\infty)$, $Y_k(r)$ is the value of $X_k$ at the times $t$ with $\tau_k(t)=r$;
+\item for $r\ge\tau_k(\infty)$, $Y_k(r):=X_k(\infty)+\beta_k(r-\tau_k(\infty))$.
+\end{itemize}
+Let $(\Ft^Q_t)$ be the usual augmentation of $(\Ft_t)$ under $Q$.
+\end{definition}
+
+The first item makes sense because $X_k$ is constant when its bracket $\tau_k$ is constant. On $\{\tau_k(\infty)<\infty\}$ the limit $X_k(\infty)$ exists almost surely. The martingale properties of $X$ are preserved in $(\Ft^Q_t)$, since $X$ is continuous.
+
+\begin{lemma}[Fresh arms]\label{lem:fresh}
+\uses{def:limit, def:extended}
+Let $Q\in\Wi$ and let $\theta$ be an almost surely finite stopping time of $(\Ft^Q_t)$. Then, conditionally on $\Ft^Q_\theta$, the processes
+\begin{equation*}
+\hat Y_k(r):=Y_k\big(\tau_k(\theta)+r\big)-Y_k\big(\tau_k(\theta)\big),\qquad r\ge0,\ k\in[K],
+\end{equation*}
+are independent standard Brownian motions.
+\end{lemma}
+\begin{proof}
+\uses{def:limit, def:extended}
+\emph{Idea.} This is Knight's theorem \citep{Kni71} after a stopping time; we follow the proof by exponential martingales of \citet{CY80}.
+
+Let $f_1,\dots,f_K$ be step functions on $[0,\infty)$ with compact support, left-continuous. For $t\ge\theta$ let
+\begin{equation*}
+M_t:=\sum_k\int_\theta^tf_k\big(\tau_k(v)-\tau_k(\theta)\big)\,dX_k(v),\qquad
+\langle M\rangle_t=\sum_k\int_0^{\tau_k(t)-\tau_k(\theta)}f_k(r)^2\,dr .
+\end{equation*}
+The bracket is bounded by $\sum_k\int f_k^2$. By Itô's formula, $\exp(iM_t+\frac12\langle M\rangle_t)$ is a local martingale; it is bounded, so it is a martingale that converges as $t\to\infty$, and
+\begin{equation*}
+\E\Big[\exp\Big(iM_\infty+\frac12\langle M\rangle_\infty\Big)\,\Big|\,\Ft^Q_\theta\Big]=1 .
+\end{equation*}
+Since $f_k$ is a step function, $M_\infty=\sum_k\int_0^{\tau_k(\infty)-\tau_k(\theta)}f_k\,d\hat Y_k$, a finite sum of increments of $\hat Y$. The remaining part of $\int_0^\infty f_kd\hat Y_k$ only involves $\beta_k$. Given $(X,\tau)$ it is Gaussian with mean $0$ and variance
+$\int_{\tau_k(\infty)-\tau_k(\theta)}^\infty f_k^2$. Integrating first over $\beta$, we get
+\begin{align*}
+\E\Big[e^{i\sum_k\int_0^\infty f_kd\hat Y_k}\Big|\Ft^Q_\theta\Big]&=\E\Big[e^{iM_\infty-\frac12\sum_k\int_{\tau_k(\infty)-\tau_k(\theta)}^\infty f_k^2}\Big|\Ft^Q_\theta\Big] && \text{(law of }\beta\text{)}\\
+&=e^{-\frac12\sum_k\int_0^\infty f_k^2}\ \E\Big[e^{iM_\infty+\frac12\langle M\rangle_\infty}\Big|\Ft^Q_\theta\Big] && \text{(value of }\langle M\rangle_\infty\text{)}\\
+&=e^{-\frac12\sum_k\int_0^\infty f_k^2} && \text{(previous display).}
+\end{align*}
+This is the characteristic function of the increments of independent Brownian motions, and it does not depend on the past.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:upper}}\label{sec:pf-upper}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+\proves{thm:upper}
+\uses{def:regret, def:limit, def:risk, def:anytime, def:policy, def:extended, lem:fresh, lem:scaling, prop:value, cite:INC-P001-lem:g-like}
+\emph{Idea.} We show that the policy sees rewards with the right law, that $c^n_k\le\tau_k(n-1)+1$, and that the likelihood of the rewards has the likelihood of $Q$ as conditional expectation.
+
+\emph{Setting.} Dividing the rewards by $\sigma$ divides the regret by $\sigma$, so we take $\sigma=1$, and write $h:=\mu$. We use the objects of Definition~\ref{def:policy} under $Q$. The quantity $c^n_k$ is the number of pulls of arm $k$ in the first $n$ rounds.
+
+\emph{Step 1: the requests.} We collect four facts.
+\begin{itemize}
+\item \emph{The time $\theta_n$ is a stopping time, and $A_{n+1}$ and $c^{n+1}$ are $\Ft^Q_{\theta_n}$-measurable.} The proof is by induction. The levels $c^n$ are $\Ft^Q_{\theta_{n-1}}$-measurable. On $\{\tau_k(t)>c^n_k\}$ we have $\theta_{n-1}\le t$, so this event is in $\Ft^Q_t$. The filtration is right-continuous.
+\item \emph{We have $\theta_{n-1}\le\theta_n\le n$.} The first inequality holds because the levels increase. For the second, the sum of the levels is $n$ and the sum of the clocks at time $t$ is $t$. So for $t>n$ some clock exceeds its level.
+\item \emph{At time $\theta_n$, $\tau_k(\theta_n)\le c^n_k$ for all $k$, with equality for $k=A_{n+1}$} (continuity of the clocks).
+\item \emph{For $n\ge1$ and every $k$,}
+\begin{equation}\label{eq:counts}
+c^n_k\le\tau_k(\theta_{n-1})+1 .
+\end{equation}
+This is clear if arm $k$ has not been pulled. Otherwise let $i\le n$ be its last pull. Then $c^n_k=c^{i-1}_k+1=\tau_k(\theta_{i-1})+1\le\tau_k(\theta_{n-1})+1$.
+\end{itemize}
+
+\emph{Step 2: the law of the rewards.} We show that under $Q$, given $(A_1,Z_1,\dots,A_n,Z_n,A_{n+1})$, the variable $Z_{n+1}$ is standard Gaussian. Apply Lemma~\ref{lem:fresh} at $\theta_n$, and work on the event $\{A_{n+1}=a\}$, which is in $\Ft^Q_{\theta_n}$.
+\begin{itemize}
+\item We have $\tau_a(\theta_n)=c^n_a$. So $Z_{n+1}=\hat Y_a(1)$, and all the previous rewards of arm $a$ are $\Ft^Q_{\theta_n}$-measurable.
+\item For $k\ne a$, the previous rewards of arm $k$ are functions of $\Ft^Q_{\theta_n}$-measurable variables and of $\hat Y_k$.
+\end{itemize}
+The processes $\hat Y_1,\dots,\hat Y_K$ are independent given $\Ft^Q_{\theta_n}$. So $Z_{n+1}$ is standard Gaussian and independent of the past arms and rewards on $\{A_{n+1}=a\}$.
+
+By induction, the law of $(A_i,Z_i)_{i\le n}$ under $Q$ is the law of the arms and rewards of the policy $\pi$ when all arms are $\mathcal N(0,1)$: the arms have the same conditional laws by definition of $\pi$, and the rewards by what precedes.
+
+\emph{Step 3: the instance $h$.} The likelihood ratio of the first $n$ rounds, between the means $h$ and the means $0$, is
+\begin{equation*}
+\mathcal L_n:=\prod_{i\le n}\exp\Big(h_{A_i}Z_i-\frac{h_{A_i}^2}2\Big)=\exp\Big(\sum_kh_kY_k(c^n_k)-\frac12\sum_kh_k^2c^n_k\Big).
+\end{equation*}
+Let $\theta:=\theta_{n-1}$ and $d_k:=c^n_k-\tau_k(\theta)\ge0$, which is $\Ft^Q_\theta$-measurable. With the notation of Lemma~\ref{lem:fresh} at $\theta$,
+\begin{equation*}
+\mathcal L_n=\lh_h(\theta)\,\exp\Big(\sum_kh_k\hat Y_k(d_k)-\frac12\sum_kh_k^2d_k\Big),
+\end{equation*}
+and the lemma gives
+\begin{equation}\label{eq:condlik}
+\E_Q\big[\mathcal L_n\,\big|\,\Ft^Q_\theta\big]=\lh_h(\theta).
+\end{equation}
+
+\emph{Step 4: conclusion.} For every arm $k$ and $n\ge1$,
+\begin{align*}
+\E_h[\N_k(n)]&=\E_Q[\mathcal L_n\,c^n_k] && \text{(Step 2, change of measure)}\\
+&=\E_Q[\lh_h(\theta_{n-1})\,c^n_k] && \text{(\eqref{eq:condlik}; }c^n_k\text{ is }\Ft^Q_{\theta_{n-1}}\text{-measurable)}\\
+&=\E_Q[\lh_h(n-1)\,c^n_k] && \text{(}\theta_{n-1}\le n-1\text{ and }\lh_h\text{ is a martingale)}\\
+&\le\E_Q[\lh_h(n-1)\,(\tau_k(n-1)+1)] && \text{(\eqref{eq:counts}; the clocks increase)}\\
+&=\E_Q[\lh_h(n-1)\,\tau_k(n-1)]+1 && \text{(}\E_Q[\lh_h(n-1)]=1\text{)}.
+\end{align*}
+Multiplying by the gaps and summing over $k$, we obtain
+\begin{equation*}
+\RT_n(\pi,\nu)\le\rk_{n-1}(Q,h)+\sum_k\Dl_k\le\WK_K\sqrt{n-1}+\sum_k\Dl_k .\qedhere
+\end{equation*}
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:attain}}\label{sec:app-attain}
+
+This appendix constructs, for every regular class, anytime policies whose constant is as close as we want to $\sbar\,\WK_K$. The skeleton is the following.
+\begin{itemize}
+\item The policy \texttt{Follow-the-game} is fed with \emph{virtual rewards}: the sum of a block of real rewards of one arm, plus a small Gaussian noise. The size of a block is proportional to the number of past pulls of the arm. So the blocks of each arm grow geometrically, and reading in advance costs only a factor $1+\delta$.
+\item Outside rare \emph{outliers}, the law of a virtual reward is at most $1+\eta$ times a Gaussian law, and the product of all the factors $1+\eta$ is close to $1$ (Lemma~\ref{lem:virtual}). So the regret before the first outlier is controlled by the Gaussian case (Lemma~\ref{lem:run}).
+\item An outlier could mislead the policy for ever. A sparse sequence of extra pulls serves to detect it, after which the policy restarts from scratch with larger blocks.
+\end{itemize}
+
+\subsection{The policy}\label{sec:block-policy}
+
+\begin{assumption}[Class and parameters]\label{ass:blocks}
+The laws of $\Cl$ have means in $[a,b]$, variances at most $\sbar^2$, and they satisfy $\int e^{\lambda(x-\mu)}\nu(dx)\le e^{\lambda^2\sigma_{\mathrm p}^2/2}$ for all $\lambda\in\R$, where $\mu$ is the mean of $\nu$. The number $\delta$ is in $(0,1)$, and $m\ge2/\delta^2$ is an integer.
+\end{assumption}
+
+This assumption holds until the end of the appendix. It implies that all the blocks below have sizes at least $2/\delta$. The letters $C,c>0$ denote constants that depend only on $K,a,b,\sbar,\sigma_{\mathrm p}$ and $\delta$, and may change from line to line; they do not depend on $m$.
+
+\begin{definition}[Virtual reward and outlier]\label{def:virtual}
+\uses{ass:blocks}
+Let $B\ge1$ be an integer. The \emph{virtual reward} of a block of size $B$ of an arm uses $B+2\lceil\delta B\rceil$ new rewards of this arm. Let $\hat s^2$ be half the mean of the squares of the differences of the last $2\lceil\delta B\rceil$ rewards, taken in pairs. The virtual reward is
+\begin{equation*}
+Z:=(\text{sum of the first }B\text{ rewards})+\sqrt{B\big(\delta+(\sbar^2-\hat s^2)^+\big)}\;G,
+\end{equation*}
+where $G$ is a standard Gaussian variable independent of everything else. If the arm has the mean $\mu$, the virtual reward is an \emph{outlier} when $|Z-B\mu|>3B^{1/2+1/16}$.
+\end{definition}
+
+The noise brings the variance per reward close to $\sbar^2+\delta$, whatever the variance of the arm.
+
+\begin{definition}[Policy \texttt{Block-follow-the-game}]\label{def:blockpolicy}
+\uses{def:policy, def:virtual, def:anytime, ass:blocks}
+Let $Q$ attain the minimum that defines $\WK_K$. The policy works in \emph{runs} $r=0,1,2,\dots$, and has two kinds of rounds.
+\begin{itemize}
+\item \emph{Test rounds.} The even round $t$ is a test round if some arm has fewer than $(\log t)^{10}$ test samples. The policy then pulls the arm with the fewest test samples, and the smallest index among these. So the test rounds are deterministic. We write $\tilde\mu_k(n)$ for the mean of the first $n$ test samples of arm $k$. They are used in the tests only.
+\item \emph{Block rounds.} In run $r$, the successive blocks of each arm have the sizes
+\begin{equation*}
+B_0:=2^rm,\qquad B_i:=\lceil\delta M_i\rceil,\quad M_i:=B_0+\dots+B_{i-1}\quad(i\ge1).
+\end{equation*}
+The arms of the blocks are chosen as in Definition~\ref{def:policy}, with levels $c^n_k\in\{0,M_1,M_2,\dots\}$: when arm $k$ is requested at the level $c^n_k=M_i$, the policy pulls a block of size $B_i$, and its virtual reward divided by $(\sbar^2+\delta)^{1/2}$ plays the role of $Y_k(M_{i+1})-Y_k(M_i)$.
+\item \emph{Tests.} Consider a completed block of the current run, of arm $k$, size $B$ and virtual reward $Z$. For each $j\ge0$ the test $j$ of this block is performed as soon as the block is completed and arm $k$ has $2^jB$ test samples. It fails if
+\begin{equation*}
+\Big|\frac ZB-\tilde\mu_k(2^jB)\Big|>2B^{-1/2+1/16}.
+\end{equation*}
+When a test fails, the run stops and run $r+1$ starts: it forgets the past virtual rewards and uses new rewards and a new randomization.
+\end{itemize}
+\end{definition}
+
+The conditional laws of Definition~\ref{def:policy} are defined up to null sets of the law, under $Q$, of the past arms and rewards, and we fix one version. This law gives Gaussian virtual rewards, and a virtual reward has a density for every law $\nu$, because of the noise. So the choice of the version does not matter.
+
+\subsection{Virtual rewards are almost Gaussian}\label{sec:virtual}
+
+\begin{lemma}[Domination by a Gaussian law]\label{lem:virtual}
+\uses{ass:blocks, def:virtual}
+Let $Z$ be the virtual reward of a block of size $B\ge1$ of an arm with law $\nu\in\Cl$ and mean $\mu$. Then:
+\begin{enumerate}[label=(\roman*)]
+\item for every Borel set $A\subseteq\{z:|z-B\mu|\le3B^{1/2+1/16}\}$,
+\begin{equation*}
+\Pb(Z\in A)\le\big(1+C\,B^{-1/8}\big)\;\mathcal N\big(B\mu,\,B(\sbar^2+\delta)\big)(A);
+\end{equation*}
+\item $\Pb\big(|Z-B\mu|>B^{1/2+1/16}\big)\le2\exp(-c\,B^{1/8})$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{ass:blocks, def:virtual}
+\emph{Idea.} At a distance $x\sqrt B$ from its mean with $|x|\le3B^{1/16}$, a sum of $B$ rewards has a Gaussian density up to a factor $1+O(B^{-1/8})$. This follows from an exponential tilting and a central limit theorem for densities, which holds thanks to the noise.
+
+\emph{Setting.} Let $s^2\le\sbar^2$ be the variance of $\nu$. Let
+\begin{equation*}
+v:=\delta+(\sbar^2-\hat s^2)^+\qquad\text{and}\qquad\varsigma^2:=\sbar^2+\delta .
+\end{equation*}
+We may suppose that $B$ is larger than a constant. Indeed, the density of $Z$ is at most $(2\pi\delta B)^{-1/2}$, and on the set considered that of the Gaussian law is at least $cB^{-1/2}$ when $B$ is bounded. So (i) holds with $C$ large for these $B$.
+
+\emph{Step 1: the variance.} The squares of the differences are sub-exponential, with mean $2s^2$. By Bernstein's inequality,
+\begin{equation}\label{eq:varest}
+\Pb\big(|\hat s^2-s^2|>B^{-1/4}\big)\le2e^{-c\sqrt B}.
+\end{equation}
+On the complement, the variance per reward is close to $\varsigma^2$:
+\begin{equation}\label{eq:varclose}
+|s^2+v-\varsigma^2|=|(\sbar^2-\hat s^2)^+-(\sbar^2-s^2)|\le B^{-1/4}.
+\end{equation}
+
+\emph{Step 2: the density given $v$.} We condition on $\hat s^2$, with $|\hat s^2-s^2|\le B^{-1/4}$. The first $B$ rewards are independent of it. Let $f$ be the conditional density of $U:=Z-B\mu$, and let $|x|\le3B^{1/16}$.
+
+Let $\psi$ be the logarithm of the Laplace transform of $\nu$ centred at $\mu$. Its derivatives up to the order $3$ are bounded on $[-1,1]$ by constants, so
+\begin{equation*}
+\psi(\lambda)\le\frac{s^2\lambda^2}2+C|\lambda|^3\qquad\text{for }|\lambda|\le1 .
+\end{equation*}
+We tilt the law of $U$ with the parameter
+\begin{equation*}
+\lambda:=\frac x{\sqrt B\,(s^2+v)},\qquad\text{which satisfies }|\lambda|\le C\,B^{-7/16}\text{ because }v\ge\delta .
+\end{equation*}
+Let $f^\lambda$ be the density of $U$ under the law weighted by $e^{\lambda U}/\E[e^{\lambda U}]$. Then
+\begin{align*}
+f(\sqrt Bx)&=\exp\Big(B\psi(\lambda)+\frac{Bv\lambda^2}2-\lambda\sqrt Bx\Big)\,f^\lambda(\sqrt Bx) && \text{(tilting)}\\
+&\le\exp\Big(-\frac{x^2}{2(s^2+v)}+C\,\frac{|x|^3}{\sqrt B}\Big)\,f^\lambda(\sqrt Bx) && \text{(bound on }\psi\text{; value of }\lambda\text{)}\\
+&\le\exp\Big(-\frac{x^2}{2\varsigma^2}+C\,x^2B^{-1/4}+C\,\frac{|x|^3}{\sqrt B}\Big)\,f^\lambda(\sqrt Bx) && \text{(by \eqref{eq:varclose})}\\
+&\le\exp\Big(-\frac{x^2}{2\varsigma^2}+C\,B^{-1/8}\Big)\,f^\lambda(\sqrt Bx) && (|x|\le3B^{1/16}).
+\end{align*}
+
+\emph{Step 3: the tilted density.} Under the tilted law, $U$ is the sum of $B$ independent copies of a variable with variance $\psi''(\lambda)$ and third absolute moment at most $C$, and of a Gaussian variable of variance $Bv$. The variance satisfies
+\begin{equation}\label{eq:tiltvar}
+|\psi''(\lambda)-s^2|\le C|\lambda|\le C\,B^{-7/16}.
+\end{equation}
+So $\sqrt Bf^\lambda(\sqrt B\,\cdot)$ is the convolution of the law of the normalised sum with the Gaussian density of variance $v\ge\delta$, whose third derivative is at most $C$. We replace the $B$ variables one by one by Gaussian variables with the same mean and variance (Lindeberg's method). Each replacement costs at most $CB^{-3/2}$. Hence
+\begin{align*}
+\sup_y\sqrt B\,f^\lambda(y)&\le\frac1{\sqrt{2\pi(\psi''(\lambda)+v)}}+\frac C{\sqrt B} && (B\text{ replacements)}\\
+&\le\frac1{\sqrt{2\pi\varsigma^2}}\big(1+C\,B^{-1/4}\big) && \text{(\eqref{eq:varclose} and \eqref{eq:tiltvar})}.
+\end{align*}
+With Step~2 we obtain, given $\hat s^2$ with $|\hat s^2-s^2|\le B^{-1/4}$,
+\begin{equation*}
+f(\sqrt Bx)\le\big(1+C\,B^{-1/8}\big)\,\frac1{\sqrt{2\pi B\varsigma^2}}\,e^{-x^2/(2\varsigma^2)}\qquad\text{for all }|x|\le3B^{1/16}.
+\end{equation*}
+
+\emph{Step 4: conclusion of (i).} When $|\hat s^2-s^2|>B^{-1/4}$ the conditional density is still at most $(2\pi\delta B)^{-1/2}$. By \eqref{eq:varest}, this event contributes to the density of $Z$ at most
+\begin{equation*}
+2e^{-c\sqrt B}\,(2\pi\delta B)^{-1/2}\le C\,B^{-1/2}\,e^{-c\sqrt B}.
+\end{equation*}
+On the set considered, the Gaussian density is at least
+\begin{equation*}
+c\,B^{-1/2}\,e^{-CB^{1/8}}.
+\end{equation*}
+So this contribution is at most $CB^{-1/8}$ times the Gaussian density, and (i) follows.
+
+\emph{Step 5: proof of (ii).} Given $\hat s^2$, the variable $U=Z-B\mu$ satisfies
+\begin{equation*}
+\E[e^{\lambda U}]\le\exp\Big(\frac{\lambda^2B}2\,\big(\sigma_{\mathrm p}^2+\sbar^2+\delta\big)\Big)\qquad\text{for all }\lambda\in\R .
+\end{equation*}
+Chernoff's inequality gives (ii).
+\end{proof}
+
+\subsection{One run}\label{sec:one-run}
+
+\begin{lemma}[Regret of a run before the first outlier]\label{lem:run}
+\uses{ass:blocks, def:regret, def:anytime, def:virtual, def:blockpolicy}
+Consider the run $r$ alone, without test rounds and without tests. For $T\ge1$ let $N'_k(T)$ be the number of pulls of arm $k$ in its first $T$ rounds, where we count only the blocks that begin when no completed block is an outlier. Then, for every $\nu\in\Cl^K$,
+\begin{equation*}
+\sum_k\Dl_k\,\E_\nu\big[N'_k(T)\big]\le(1+3\delta)\,\exp\big(C(2^rm)^{-1/8}\big)\Big((1+\delta)\sqrt{\sbar^2+\delta}\;\WK_K\sqrt T+2^rm\sum_k\Dl_k\Big).
+\end{equation*}
+\end{lemma}
+\begin{proof}
+\uses{ass:blocks, def:regret, def:limit, def:risk, def:anytime, def:policy, def:extended, def:virtual, def:blockpolicy, lem:virtual, lem:fresh, lem:scaling, thm:upper, cite:INC-P001-lem:g-like}
+\emph{Idea.} We compare the run with the same run on Gaussian virtual rewards, for which the proof of Theorem~\ref{thm:upper} applies with blocks in place of rounds.
+
+\emph{Setting.} Let $\varsigma^2:=\sbar^2+\delta$. Let $A_n$ and $Z_n$ be the arm and the virtual reward of the $n$-th block. Let $n_T$ be the number of blocks completed by round $T$. The length of a block depends only on its arm and its rank for this arm. So the event $\{n\le n_T\}$ is a function of $A_1,\dots,A_n$. Let $G_n$ be the event that none of the first $n$ blocks is an outlier. A block of size $B\ge2/\delta$ has at most $(1+3\delta)B$ rounds, and the block $n+1$ begins by round $T$ only if $n\le n_T$. Hence
+\begin{equation}\label{eq:blockpulls}
+N'_k(T)\le(1+3\delta)\sum_{n\ge0}\1(n\le n_T)\,\1_{G_n}\,\big(c^{n+1}_k-c^n_k\big).
+\end{equation}
+
+\emph{Step 1: Gaussian virtual rewards.} Let $\Pb^{\mathcal G}$ be the law of the sequence $(A_n,Z_n)$ when the virtual reward of a block of size $B$ of arm $k$ has the law $\mathcal N(B\mu_k,B\varsigma^2)$. Under $\Pb_\nu$ the virtual rewards of different blocks are independent, and the arms are drawn from the same conditional laws as under $\Pb^{\mathcal G}$. Each pair (arm, rank) occurs at most once. By Lemma~\ref{lem:virtual}(i), for every $n$ and every nonnegative function $\phi$ of $(A_1,Z_1,\dots,Z_n,A_{n+1})$ that vanishes when one of the $n$ blocks is an outlier,
+\begin{equation*}
+\E_\nu[\phi]\le\prod_{k}\prod_{i\ge0}\big(1+C\,B_i^{-1/8}\big)\;\E^{\mathcal G}[\phi]\le\exp\big(C(2^rm)^{-1/8}\big)\,\E^{\mathcal G}[\phi].
+\end{equation*}
+The last inequality holds because $B_i\ge\delta(1+\delta)^{i-1}2^rm$ for $i\ge1$. We apply it to $\phi:=\1(n\le n_T)\1_{G_n}(c^{n+1}_k-c^n_k)$, drop $\1_{G_n}$ on the right-hand side, and sum over $n$. The sum telescopes, and \eqref{eq:blockpulls} gives
+\begin{equation}\label{eq:blockgauss}
+\E_\nu[N'_k(T)]\le(1+3\delta)\exp\big(C(2^rm)^{-1/8}\big)\,\E^{\mathcal G}\big[c^{n_T+1}_k\big].
+\end{equation}
+
+\emph{Step 2: the levels and the clocks.} Dividing by $\varsigma$, we suppose that the virtual rewards have the variance of their size, and that the means are $h:=\mu/\varsigma$. We use the objects of Definition~\ref{def:policy} under $Q$, with the levels of Definition~\ref{def:blockpolicy}. Steps~1 and~2 of the proof of Theorem~\ref{thm:upper} do not use that the increments of the levels are $1$. They give the following facts.
+\begin{itemize}
+\item The law of $(A_i,Z_i)_i$ under $Q$ is the law under $\Pb^{\mathcal G}$ when $h=0$.
+\item The $\theta_n$ are stopping times, $c^{n+1}$ and $A_{n+1}$ are $\Ft^Q_{\theta_n}$-measurable, and $\theta_n\le\sum_kc^n_k$.
+\item If the last request of arm $k$ among the first $n+1$ was made at the level $M_i$ and at time $\theta_l$, $l\le n$, then $\tau_k(\theta_l)=M_i$. For $i\ge1$ we get $c_k^{n+1}=M_i+\lceil\delta M_i\rceil\le(1+\delta)\tau_k(\theta_n)+1$. For $i=0$, $c^{n+1}_k=2^rm$. So in all cases
+\begin{equation}\label{eq:blocklevels}
+c^{n+1}_k\le(1+\delta)\,\tau_k(\theta_n)+2^rm .
+\end{equation}
+\end{itemize}
+On $\{n_T=n\}$ we also have $\theta_n\le\sum_kc^n_k\le T$, since the first $n$ blocks are completed by round $T$.
+
+\emph{Step 3: the instance $h$.} Let $\mathcal L_n$ be the likelihood ratio of the first $n$ virtual rewards between the means $h$ and $0$. We have $c^n_k\ge\tau_k(\theta_n)$. So, as in \eqref{eq:condlik}, Lemma~\ref{lem:fresh} at the time $\theta_n$ gives
+\begin{equation*}
+\E_Q\big[\mathcal L_n\,\big|\,\Ft^Q_{\theta_n}\big]=\lh_h(\theta_n) .
+\end{equation*}
+Hence
+\begin{align*}
+\E^{\mathcal G}\big[c^{n_T+1}_k\big]&=\sum_n\E_Q\big[\mathcal L_n\,\1(n_T=n)\,c^{n+1}_k\big] && \text{(change of measure)}\\
+&=\sum_n\E_Q\big[\lh_h(\theta_n)\,\1(n_T=n)\,c^{n+1}_k\big] && (\1(n_T=n)\,c^{n+1}_k\text{ is }\Ft^Q_{\theta_n}\text{-measurable})\\
+&=\sum_n\E_Q\big[\lh_h(T)\,\1(n_T=n)\,c^{n+1}_k\big] && (\theta_n\le T\text{; }\lh_h\text{ is a martingale})\\
+&\le(1+\delta)\,\E_Q\big[\lh_h(T)\,\tau_k(T)\big]+2^rm && \text{(\eqref{eq:blocklevels}; the clocks increase)}.
+\end{align*}
+The gaps of $h$ are $\Dl_k/\varsigma$. Multiplying by $\Dl_k$ and summing over $k$,
+\begin{equation*}
+\sum_k\Dl_k\,\E^{\mathcal G}\big[c^{n_T+1}_k\big]\le(1+\delta)\,\varsigma\,\rk_T(Q,h)+2^rm\sum_k\Dl_k\le(1+\delta)\,\varsigma\,\WK_K\sqrt T+2^rm\sum_k\Dl_k .
+\end{equation*}
+With \eqref{eq:blockgauss} this is the claim.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:attain}}\label{sec:pf-attain}
+
+\begin{proof}[Proof of Theorem~\ref{thm:attain}]
+\proves{thm:attain}
+\uses{ass:blocks, def:regret, def:regular, def:anytime, def:virtual, def:blockpolicy, prop:value, thm:lower, lem:virtual, lem:run}
+\emph{Idea.} We separate the test rounds, the rounds of each run before its first outlier, and the rounds after it. The second part has the right constant. The two others are negligible.
+
+\emph{Setting.} Let $\nu\in\Cl^K$ and $T\ge1$. The gaps are at most $b-a$. We take $m$ larger than constants $C$ when needed.
+
+\emph{Step 1: test rounds.} By round $T$ each arm has at most $(\log T)^{10}+1$ test samples. So the regret of the test rounds is at most
+\begin{equation}\label{eq:testcost}
+K(b-a)\big((\log T)^{10}+1\big).
+\end{equation}
+Conversely, there is a constant $t_0$ such that at the end of every round $t\ge t_0$ each arm has at least $\frac12(\log t)^{10}$ test samples. We check it.
+
+There are at most $K((\log t)^{10}+1)$ test rounds before $t$. For $t$ large this is less than the number of even rounds in $[t/2,t]$. So one of them is not a test round, and at this round every arm had at least $(\log(t/2))^{10}$ test samples. Hence, for $n\ge\delta m$ and $m$ large,
+\begin{equation}\label{eq:testtime}
+\text{arm }k\text{ has at least }n\text{ test samples at the end of round }\big\lceil\exp\big((2n)^{1/10}\big)\big\rceil .
+\end{equation}
+
+\emph{Step 2: runs are rarely stopped.} For $r\ge1$ let $p_r$ be the probability that run $r$ exists. Then a test has failed in run $r-1$, for a block of an arm $k$, of size $B$, and some $j\ge0$. By the triangle inequality, one of the following events occurs:
+\begin{equation*}
+|Z-B\mu_k|>B^{1/2+1/16}\qquad\text{or}\qquad|\tilde\mu_k(2^jB)-\mu_k|>B^{-1/2+1/16}.
+\end{equation*}
+Their probabilities are at most
+\begin{equation*}
+2\exp(-cB^{1/8})\ \text{(Lemma~\ref{lem:virtual}(ii))}\qquad\text{and}\qquad 2\exp(-c\,2^jB^{1/8})\ \text{(the rewards are sub-Gaussian)}.
+\end{equation*}
+We sum over $j$, over the arms and over the sizes of the blocks of the run $r-1$, which are $2^{r-1}m$ and then at least $\delta(1+\delta)^{i-1}2^{r-1}m$, $i\ge1$:
+\begin{equation}\label{eq:pr}
+p_r\le C\exp\big(-c\,(2^{r-1}m)^{1/8}\big)\qquad(r\ge1).
+\end{equation}
+
+\emph{Step 3: before the outliers.} Consider the pulls of run $r$ in the blocks that begin when no completed block of this run is an outlier. We give to each run its own rewards and its own randomization, independent of the test samples. The existence of run $r$ depends only on the previous runs and on the test samples, so it is independent of the rewards of run $r$. Test rounds and tests can only delay or stop the run, so these pulls are among those counted in $N'_k(T)$. By Lemma~\ref{lem:run}, the regret of these pulls until round $T$, summed over $r$, is at most
+\begin{equation}\label{eq:before}
+(1+3\delta)\,e^{Cm^{-1/8}}\Big((1+\delta)\sqrt{\sbar^2+\delta}\;\WK_K\sqrt T\,\Big(1+\sum_{r\ge1}p_r\Big)+K(b-a)\,m\Big(1+\sum_{r\ge1}2^rp_r\Big)\Big).
+\end{equation}
+
+\emph{Step 4: after an outlier.} Let $\Xi$ be the number of rounds between the completion of a given block, of arm $k$ and size $B$, and the end of its run; let $\Xi:=0$ if this block does not exist or is not an outlier. Let $j^\star$ be the smallest $j\ge0$ with $|\tilde\mu_k(2^jB)-\mu_k|\le B^{-1/2+1/16}$. If the block is an outlier, its test $j^\star$ fails, because
+\begin{equation*}
+\Big|\frac ZB-\tilde\mu_k(2^{j^\star}B)\Big|>3B^{-1/2+1/16}-B^{-1/2+1/16}=2B^{-1/2+1/16}.
+\end{equation*}
+By \eqref{eq:testtime} the run ends at the latest one round after $\lceil\exp((2^{j^\star+1}B)^{1/10})\rceil$ or at the completion of the block. Hence
+\begin{align*}
+\E_\nu[\Xi]&\le C\,\Pb(\text{outlier})\,e^{(2B)^{1/10}}+C\sum_{j\ge1}\Pb(j^\star\ge j)\,e^{(2^{j+1}B)^{1/10}} && \text{(values of }j^\star\text{)}\\
+&\le C\,e^{-cB^{1/8}+(2B)^{1/10}}+C\sum_{j\ge1}e^{-c\,2^{j}B^{1/8}+(2^{j+1}B)^{1/10}} && \text{(Lemma~\ref{lem:virtual}(ii); tests)}\\
+&\le C\,e^{-c'B^{1/8}} && (\tfrac18>\tfrac1{10};\ B\ge\delta m\text{ large}).
+\end{align*}
+We sum over the arms, the blocks and the runs. The regret of the pulls made after an outlier of their run is at most
+\begin{equation}\label{eq:after}
+(b-a)\sum_{r\ge0}\sum_k\sum_{i\ge0}C\,e^{-c'B_i^{1/8}}\le C .
+\end{equation}
+
+\emph{Step 5: conclusion.} The sum of \eqref{eq:testcost}, \eqref{eq:before} and \eqref{eq:after} bounds $\RT_T(\pi,\nu)$. Let $\varepsilon>0$. We choose $\delta$, then $m$, such that the coefficient of $\sqrt T$ in \eqref{eq:before} is at most $\sbar\,\WK_K+\frac\varepsilon2$; this is possible by \eqref{eq:pr}. Finally $K(b-a)(\log T)^{10}\le\frac\varepsilon2\sqrt T+C_\varepsilon$ for a constant $C_\varepsilon$. This proves \eqref{eq:attain}.
+
+If $\Cl$ is regular, \eqref{eq:attain} and Theorem~\ref{thm:lower} show that the infimum in \eqref{eq:exact} is at most $\sbar\,\WK_K+\varepsilon$ for every $\varepsilon>0$, and at least $\sbar\,\WK_K$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:strict}}\label{sec:app-strict}
+
+This appendix proves the strict inequality. We suppose that one policy $Q$ is good at all times and look for a contradiction. Here is the skeleton; the numbers are those of the overview (Section~\ref{sec:overview}).
+\begin{itemize}
+\item Subsection~\ref{sec:invariant} reduces the game to policies and priors that ignore the average of the means, and constructs the limit $\rho$ of the least favourable priors.
+\item Subsection~\ref{sec:states} shows that, when two arms have the same posterior mean, the less pulled one is more informative (point 2).
+\item Subsection~\ref{sec:window} proves that $Q$ is optimal on every short window, so that it always follows the leader (point 1).
+\item Subsection~\ref{sec:local-game} studies the game that remains on a short window after a tie. Subsection~\ref{sec:blowup} shows that $Q$ converges to an optimal policy of this local game.
+\item Subsection~\ref{sec:excursions} describes the excursions of the leaders, and Subsection~\ref{sec:pf-strict} concludes (point 3).
+\end{itemize}
+
+\subsection{Invariant policies and the limit of the least favourable priors}\label{sec:invariant}
+
+\begin{definition}[Invariant policies, events and likelihoods]\label{def:invariant}
+\uses{def:limit, def:risk, def:translation}
+\dt{s:inv}Let $\Winv:=\{Q\in\Wc:\Tc_cQ=Q\text{ for all }c\in\R\}$. For $u\in(0,1]$ let $\Jc_u$ be the $\sigma$-field of the events $F\in\Ft_u$ with $\Phc_c^{-1}(F)=F$ for all $c\in\R$. The empirical mean of all rewards is
+\begin{equation*}
+\bar X(u):=\frac1u\sum_kX_k(u) .
+\end{equation*}
+\dt{s:Lambda}For $g\in\R^K$ and $u\in(0,1]$, the likelihood with an unknown average mean is
+\begin{equation}\label{eq:Lambda}
+\Lg_g(u):=\exp\Big(\sum_kg_k\big(X_k-\tau_k\bar X\big)-\frac12\Big[\sum_k\tau_kg_k^2-\frac1u\Big(\sum_k\tau_kg_k\Big)^2\Big]\Big)(u).
+\end{equation}
+\end{definition}
+
+The clocks are $\Jc$-adapted, and so is any function of $(X_k-\tau_k\bar X)_k$ and $\tau$.
+
+\begin{lemma}[The likelihood when the average mean is unknown]\label{lem:flat}
+\uses{def:limit, def:risk, def:invariant}
+Let $Q\in\Winv$ and $u\in(0,1]$.
+\begin{enumerate}[label=(\roman*)]
+\item For every $g\in\R^K$ and every $\Jc_u$-measurable $\phi\ge0$,
+\begin{equation*}
+\E_Q[\lh_g(u)\,\phi]=\E_Q[\Lg_g(u)\,\phi].
+\end{equation*}
+Consequently $(\Lg_g(u))_{u\in(0,1]}$ is a continuous $\Jc$-martingale under $Q$ with mean $1$. Moreover $\E_Q[\Lg_g(u)^2]\le e^{|g|^2}$, and $\Lg_{g+c\1}=\Lg_g$ for $c\in\R$.
+\item Under $Q$, $\bar X(u)$ is independent of $\Jc_u$, with law $\mathcal N(0,1/u)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{def:limit, def:risk, def:translation, def:invariant, lem:scaling, cite:INC-P001-lem:g-like}
+\emph{Idea.} We integrate the instance $g+c\1$ over $c\in\R$ in two ways.
+
+Since $\sum_kX_k(u)=u\bar X(u)$, the exponent of $\lh_{g+c\1}(u)$ is
+\begin{equation*}
+\sum_kg_kX_k(u)-\frac12\sum_k\tau_k(u)g_k^2+c\,\Big(u\bar X(u)-\sum_k\tau_k(u)g_k\Big)-\frac{uc^2}2 .
+\end{equation*}
+Integrating a Gaussian function and comparing with $g=0$, we get
+\begin{equation}\label{eq:integral}
+\int_\R\lh_{g+c\1}(u)\,dc=\Lg_g(u)\,I_u,\qquad I_u:=\int_\R\lh_{c\1}(u)\,dc=\sqrt{2\pi/u}\;e^{u\bar X(u)^2/2} .
+\end{equation}
+
+Since $\Tc_cQ=Q$, Lemma~\ref{lem:scaling}(iii) gives, for every $\Ft_u$-measurable $\psi\ge0$,
+\begin{equation}\label{eq:shift}
+\E_Q[\lh_{g+c\1}(u)\,\psi]=\E_Q[\lh_g(u)\;\psi\circ\Phc_c].
+\end{equation}
+
+Let $f\ge0$ be an integrable function on $\R$, and let $\psi:=\phi f(\bar X(u))$. We have
+\begin{equation*}
+\phi\circ\Phc_c=\phi\qquad\text{and}\qquad\bar X(u)\circ\Phc_c=\bar X(u)+c .
+\end{equation*}
+Integrating \eqref{eq:shift} over $c$, with \eqref{eq:integral} on the left,
+\begin{equation}\label{eq:twoways}
+\E_Q\big[\Lg_g(u)\,I_u\,f(\bar X(u))\,\phi\big]=\E_Q[\lh_g(u)\,\phi]\int_\R f(c)\,dc.
+\end{equation}
+
+\emph{(i)} Take $\int f=1$. Apply \eqref{eq:twoways} with $g=0$ and with $\Lg_g(u)\phi$, which is $\Jc_u$-measurable, in place of $\phi$. It says that the left-hand side of \eqref{eq:twoways} equals $\E_Q[\Lg_g(u)\phi]$. This is the first claim.
+
+The martingale property follows, since $\lh_g$ is a martingale and $\Jc_u\subseteq\Jc_v$ for $u\le v$. The bracket in \eqref{eq:Lambda} is at most $\sum_k\tau_kg_k^2\le|g|^2$. So $\Lg_g^2\le\Lg_{2g}\,e^{|g|^2}$, which gives the second moment. The invariance $\Lg_{g+c\1}=\Lg_g$ follows from \eqref{eq:integral}.
+
+\emph{(ii)} Let $f_0\ge0$ be bounded. Apply \eqref{eq:twoways} with $g=0$ and $f(c):=f_0(c)\sqrt{u/2\pi}\,e^{-uc^2/2}$. With the value of $I_u$ in \eqref{eq:integral}, this is
+\begin{equation*}
+\E_Q\big[f_0(\bar X(u))\,\phi\big]=\E_Q[\phi]\int f_0\,d\mathcal N(0,1/u) .
+\end{equation*}
+\end{proof}
+
+\begin{definition}[Priors and Bayes risk]\label{def:bayes}
+\uses{def:risk, def:invariant}
+\dt{s:bayes}Let $\Sz:=\{g\in\R^K:\sum_kg_k=0\}$. For a probability $\rho$ on $\Sz$ with bounded support let
+\begin{equation*}
+\bay(\rho):=\min_{Q\in\Winv}\int\rk_1(Q,g)\,\rho(dg).
+\end{equation*}
+A measure on $\Sz$ is \emph{exchangeable} if it is invariant by the permutations of the coordinates. For a measure $\rho$ on $\Sz$ and $t>0$, we write $\rho_t$ for the image of $\rho$ by $g\mapsto g/\sqrt t$.
+\end{definition}
+
+\begin{lemma}[Invariant policies suffice]\label{lem:invariant}
+\uses{def:limit, def:risk, def:invariant, def:bayes}
+\begin{enumerate}[label=(\roman*)]
+\item Let $V\ge0$, and let $Q\in\Wc$ satisfy $\rk_u(Q,h)\le V\sqrt u$ for all $u\in(0,1]$ and $h\in\R^K$. Then there is $\bar Q\in\Winv$ with the same property.
+\item $\VK_K=\sup_\rho\bay(\rho)$ over the finitely supported exchangeable probabilities $\rho$ on $\Sz$.
+\item For $t\in(0,1]$ and $\rho$ as in (ii), $\int\rk_t(Q,g)\,\rho_t(dg)\ge\sqrt t\,\bay(\rho)$ for every $Q\in\Winv$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{def:limit, def:risk, def:rescaled, def:translation, def:invariant, def:bayes, lem:scaling, cite:INC-P001-lem:g-compact, cite:INC-P001-lem:g-cont, cite:INC-P001-lem:g-act, cite:INC-P001-lem:g-avg}
+(i) Let $\bar Q$ be a limit point of $\bar Q_C$ (Lemma~\ref{cite:INC-P001-lem:g-avg}). By Lemma~\ref{lem:scaling}(i), (iii), $\rk_u(\Tc_cQ,h)=\rk_u(Q,h-c\1)\le V\sqrt u$. The risk $\rk_u$ is affine and continuous in the policy, so the bound passes to the averages and to the limit.
+
+(ii) The same argument with $u=1$ shows that $\VK_K$ is the minimum over $\Winv$ of $\sup_h\rk_1(Q,h)$. For $Q\in\Winv$ the risk is invariant by translation of $h$ along $\1$, so the supremum is over $\Sz$.
+
+The set $\Winv$ is convex and compact, since the maps $\Tc_c$ are continuous and commute with mixtures. The payoff $\int\rk_1(Q,g)\rho(dg)$ is affine and continuous in $Q$, and affine in $\rho$. Sion's minimax theorem, with the finitely supported $\rho$ and the coarsest topology that makes the payoffs continuous in $\rho$, gives $\VK_K=\sup_\rho\bay(\rho)$ over finitely supported $\rho$.
+
+Replacing $\rho$ by its average over permutations does not decrease $\bay$: this function is concave, as a minimum of affine functions, and it is invariant by permutations (Lemma~\ref{cite:INC-P001-lem:g-act}(ii)).
+
+(iii) By Lemma~\ref{lem:scaling}(i), $\rk_t(Q,g/\sqrt t)=\sqrt t\,\rk_1(\resc Qt,g)$, and $\resc Qt\in\Winv$ by Lemma~\ref{lem:scaling}(iii).
+\end{proof}
+
+We write $\VK_1:=0$. By Proposition~\ref{cite:INC-P001-prop:four} the sequence $(\VK_K)_{K\ge1}$ is nondecreasing.
+
+\begin{lemma}[The mass of the priors does not escape]\label{lem:escape}
+\uses{def:risk, def:spread, def:bayes}
+Let $K\ge2$ with $\VK_K>\VK_{K-1}$, where $\VK_1:=0$, and let $d:=\VK_K-\VK_{K-1}$. There are $0<\alpha<\beta$ and $c>0$ such that every finitely supported exchangeable probability $\rho$ on $\Sz$ with $\bay(\rho)\ge\VK_K-\frac d4$ satisfies
+\begin{equation*}
+\rho\big(\{g:\alpha\le\spr(g)\le\beta\}\big)\ge c .
+\end{equation*}
+\end{lemma}
+\begin{proof}
+\uses{def:limit, def:risk, def:spread, def:invariant, def:bayes, lem:scaling, cite:INC-P001-lem:g-compact, cite:INC-P001-lem:g-cont, cite:INC-P001-lem:g-avg, cite:INC-P001-thm:main}
+\emph{Idea.} When the spread is very large, at least one arm is very bad and can be eliminated almost for free. The problem that remains has $K-1$ arms, and costs at most $\VK_{K-1}$.
+
+\emph{The policy.} Let $\delta:=d/(4K)$. The policy $P$ gives the same time to all arms until the first time $\theta\le1$ at which $\max_kX_k-\min_kX_k=\delta$. If there is no such time it continues until $1$. At time $\theta$ it eliminates the arm with the smallest $X_k$. During $[\theta,1]$ it runs, on the new increments of the $K-1$ other arms, a minimiser for $\VK_{K-1}$ scaled to the length $1-\theta$ (for $K=2$, it pulls the remaining arm).
+
+\emph{Setting.} Let $h$ be an instance, let $\star$ be a best arm, and let $\Delta_k:=h_\star-h_k$. Let $\Delta'$ be the smallest gap of the arms $k\ne\star$. As functions of its own clock, $X_k$ is a Brownian motion with drift $h_k$.
+
+\emph{Step 1: before $\theta$.} Let $k$ be an arm with the largest gap, which is $\spr(h)$. Then $X_\star-X_k$ has the drift $\spr(h)$ on the common clock, and it is at most $\delta$ at $\theta\wedge1$. By optional stopping, $\spr(h)\,\E[\theta\wedge1]/K\le\delta$. So the regret before $\theta\wedge1$ is at most
+\begin{equation*}
+\spr(h)\,\E[\theta\wedge1]\le K\delta=\frac d4 .
+\end{equation*}
+
+\emph{Step 2: after $\theta$.} If $\star$ is not eliminated, the regret after $\theta$ is at most $\VK_{K-1}$ in conditional expectation. If $\star$ is eliminated, it is at most $\VK_{K-1}+\Delta'$. So the risk of $P$ is at most
+\begin{equation}\label{eq:elim}
+\frac d4+\VK_{K-1}+\Delta'\,p,\qquad p:=\Pb_h(\star\text{ is eliminated}).
+\end{equation}
+
+\emph{Step 3: the risk is bounded.} If $\star$ is eliminated then $X_k-X_\star$ reaches $\delta$ for some $k\ne\star$. This process is $\sqrt2$ times a Brownian motion, with drift $-\Delta_k\le-\Delta'$. So
+\begin{equation*}
+p\le\sum_{k\ne\star}e^{-\delta\Delta_k}\le Ke^{-\delta\Delta'},\qquad\text{and}\qquad \Delta'p\le\frac K{e\delta} .
+\end{equation*}
+The risk of $P$ is at most a constant $C$.
+
+\emph{Step 4: large spreads.} Let $v\in(0,1/K)$. Let $p_1(v)$ be the probability that $\theta>Kv$, and let $p_2(v)$ be the probability that $\sqrt2$ times a Brownian motion reaches $\delta$ before time $v$. Splitting according to $\{\theta>Kv\}$,
+\begin{align*}
+\Delta'p&\le\Delta'\min\big(Ke^{-\delta\Delta'},\,p_1(v)\big)+\Delta'\sum_{k\ne\star}\min\big(e^{-\delta\Delta'},\,p_2(v)\big) && \text{(Step 3; drifts are nonpositive)}\\
+&\le K\,\Delta'e^{-\delta\Delta'/2}\big(\sqrt{p_1(v)}+\sqrt{p_2(v)}\big) && (\min(x,y)\le\sqrt{xy})\\
+&\le\frac{2K}{e\delta}\big(\sqrt{p_1(v)}+\sqrt{p_2(v)}\big) && (xe^{-\delta x/2}\le2/(e\delta)).
+\end{align*}
+The number $p_2(v)$ does not depend on $h$ and tends to $0$ as $v\to0$. For fixed $v$, $p_1(v)$ is at most the probability that a Gaussian variable of mean $\spr(h)\,v$ and variance $2v$ is less than $\delta$. This probability tends to $0$ as $\spr(h)\to\infty$. So $\Delta'p\to0$ as $\spr(h)\to\infty$, uniformly in $h$.
+
+\emph{Step 5: conclusion.} Let $\alpha:=\frac12\VK_K$. By \eqref{eq:elim} and Step~4 there is $\beta>\alpha$ such that the risk of $P$ is at most $\VK_K-\frac d2$ when $\spr(h)\ge\beta$. The risk is always at most $\spr(h)$, hence it is at most $\VK_K-\frac d2$ when $\spr(h)\le\alpha$. These bounds depend on $h$ only through $\spr(h)$. So they hold for the averages $\bar P_C$ of $P$ and for a limit point $\bar P\in\Winv$ (Lemma~\ref{cite:INC-P001-lem:g-avg}). Therefore
+\begin{align*}
+\VK_K-\tfrac d4&\le\bay(\rho) && \text{(assumption)}\\
+&\le\VK_K-\tfrac d2+C\,\rho(\alpha\le\spr\le\beta) && \text{(risk of }\bar P\text{)},
+\end{align*}
+which gives the claim with $c:=d/(4C)$.
+\end{proof}
+
+From now on, until the end of Subsection~\ref{sec:excursions}, we work under the following assumption. We will show that it is contradictory.
+
+\begin{assumption}[A policy that is good at all times]\label{ass:good}
+\uses{def:risk, def:invariant}
+$K\ge2$ and $\VK_K>\VK_{K-1}$, where $\VK_1:=0$. The policy $Q\in\Winv$ satisfies $\rk_t(Q,h)\le\VK_K\sqrt t$ for all $t\in(0,1]$ and $h\in\R^K$.
+\end{assumption}
+
+\begin{lemma}[Limit of the least favourable priors]\label{lem:prior}
+\uses{ass:good, def:risk, def:bayes}
+Under Assumption~\ref{ass:good} there are finitely supported exchangeable probabilities $\rho^n$ on $\Sz$, $n\ge1$, with $\bay(\rho^n)\ge\VK_K-\frac1n$, and a measure $\prl$ on $\Sz$, such that\dt{s:rho}
+\begin{equation*}
+\int f\,d\rho^n\ \longrightarrow\ \int f\,d\prl\qquad\text{for every continuous }f\text{ that tends to }0\text{ at infinity}.
+\end{equation*}
+The measure $\prl$ is exchangeable, its mass is at most $1$, and
+\begin{equation}\label{eq:nondeg}
+\prl\big(\{g:g_i\ne g_k\}\big)>0\qquad\text{for all }i\ne k .
+\end{equation}
+\end{lemma}
+\begin{proof}
+\uses{ass:good, def:risk, def:bayes, def:spread, prop:value, lem:invariant, lem:escape}
+The value $\VK_K$ is finite (Proposition~\ref{prop:value}(iii)). So Lemma~\ref{lem:invariant}(ii) gives probabilities $\rho^n$ with $\bay(\rho^n)\ge\VK_K-\frac1n$. By Helly's theorem the convergence holds along a subsequence for some measure $\prl$. We keep this subsequence only; the bound on $\bay(\rho^n)$ remains true. The limit is exchangeable and its mass is at most $1$, because these properties hold for each $\rho^n$.
+
+It remains to prove \eqref{eq:nondeg}. Let $\alpha,\beta,c$ be given by Lemma~\ref{lem:escape}. Let $f:\Sz\to[0,1]$ be continuous with compact support, equal to $1$ on $\{\alpha\le\spr\le\beta\}$ and to $0$ on a neighbourhood of $0$. For $n$ large, Lemma~\ref{lem:escape} gives $\int f\,d\rho^n\ge c$. Hence $\int f\,d\prl\ge c$, and $\prl$ is not carried by $\{0\}$.
+If $\prl(\{g_i\ne g_k\})=0$ for one pair $i\ne k$, then by exchangeability this holds for all pairs. So $\prl$-almost every $g\in\Sz$ has equal coordinates, that is, $g=0$. This is a contradiction.
+\end{proof}
+
+From now on we fix $Q$, $(\rho^n)$ and $\prl$. We do not know whether $\prl$ has mass $1$ and we do not need it.
+
+We will also need that every arm is pulled.
+
+\begin{lemma}[Every arm is pulled]\label{lem:pulled}
+\uses{def:limit, def:risk}
+Let $V\ge0$ and let $Q\in\Wc$ satisfy $\rk_u(Q,h)\le V\sqrt u$ for all $u\in(0,1]$ and $h\in\R^K$. Then $Q(\tau_k(u)=0)=0$ for every arm $k$ and every $u\in(0,1]$.
+\end{lemma}
+\begin{proof}
+\uses{def:limit, def:risk}
+Let $h:=R\,e_k$ with $R>0$. On $\{\tau_k(u)=0\}$ we have $X_k(u)=0$, so $\lh_h(u)=1$, and the regret at time $u$ is $Ru$. Hence $Ru\,Q(\tau_k(u)=0)\le\rk_u(Q,h)\le V\sqrt u$, and $R\to\infty$ gives the claim.
+\end{proof}
+
+\subsection{At a tie, the less pulled arm is more informative}\label{sec:states}
+
+This subsection describes what the policy knows at a given time, and proves point~2 of the overview.
+
+\begin{definition}[States, posterior means and dispersions]\label{def:state}
+\uses{def:invariant, def:bayes, lem:prior}
+\dt{s:state}A \emph{state} is a pair $s=(y,a)$ with $y\in\R^K$, $\sum_ky_k=0$, $a\in(0,\infty)^K$ and $|a|:=\sum_ka_k\le1$. For a state $s$ and $g\in\Sz$ let
+\begin{equation}\label{eq:state-lik}
+\Lg_g(s):=\exp\Big(\sum_kg_ky_k-\frac12\sum_ka_k(g_k-\bar g)^2\Big),\qquad \bar g:=\frac1{|a|}\sum_ka_kg_k .
+\end{equation}
+When all clocks are positive at time $u$, the state at time $u$ is $\st(u):=\big((X_k-\tau_k\bar X)_k,\tau\big)(u)$.
+
+\dt{s:post}For $t\in(0,1]$, a state $s$ and an arm $k$ let
+\begin{equation*}
+\pmn_k(t,s):=\int g_k\,\Lg_g(s)\,\prl_t(dg),\qquad \qk_k(t,s):=\int(g_k-\bar g)^2\,\Lg_g(s)\,\prl_t(dg).
+\end{equation*}
+\end{definition}
+
+The state $\st(u)$ is $\Jc_u$-measurable, and $\Lg_g(\st(u))$ is the $\Lg_g(u)$ of \eqref{eq:Lambda}. Up to a common positive factor, $\pmn_k$ is the posterior mean of arm $k$ for the prior $\prl_t$, and $\qk_k$ its posterior dispersion around $\bar g$.
+
+\begin{lemma}[Gaussian bound]\label{lem:gauss}
+\uses{ass:good, def:bayes, def:state, lem:prior}
+For every state $s=(y,a)$ and every $g\in\Sz$,
+\begin{equation}\label{eq:gauss}
+\Lg_g(s)\ \le\ \exp\Big(|g||y|-\frac12\,|g|^2\min_ka_k\Big).
+\end{equation}
+The functions $\pmn_k$ and $\qk_k$ are $C^\infty$ in $(t,s)$, for $t\in(0,1]$, and can be differentiated under the integral.
+\end{lemma}
+\begin{proof}
+\uses{def:state, def:bayes, lem:prior}
+Since $\sum_kg_k=0$, we have
+\begin{equation*}
+\sum_k(g_k-\bar g)^2=|g|^2+K\bar g^2\ge|g|^2 .
+\end{equation*}
+This gives \eqref{eq:gauss}. For the second claim, by definition of $\prl_t$,
+\begin{equation*}
+\pmn_k(t,s)=\int\frac{g_k}{\sqrt t}\,\Lg_{g/\sqrt t}(s)\,\prl(dg),
+\end{equation*}
+and similarly for $\qk_k$. By \eqref{eq:gauss}, the integrand and each of its derivatives in $(t,s)$ are bounded uniformly in $g$, when $(t,s)$ stays in a compact set. The measure $\prl$ is finite, so we can differentiate under the integral.
+\end{proof}
+
+\begin{lemma}[At a tie, the less pulled arm is more informative]\label{lem:informative}
+\uses{ass:good, lem:prior, def:state}
+Let $t\in(0,1]$, let $s=(y,a)$ be a state and let $i\ne k$ be two arms with $\pmn_i(t,s)=\pmn_k(t,s)$.
+\begin{enumerate}[label=(\roman*)]
+\item If $a_i=a_k$, then $y_i=y_k$.
+\item If $a_i>a_k$, then $\qk_i(t,s)<\qk_k(t,s)$.
+\end{enumerate}
+The proof uses only that $\prl$ is exchangeable, finite and satisfies \eqref{eq:nondeg}, and that all $a_l$ are positive.
+\end{lemma}
+\begin{proof}
+\uses{lem:prior, def:bayes, def:state, lem:gauss}
+\emph{Idea.} We go from the state where the two arms have the same data to the state $s$, along a curve on which they stay tied. We compute the derivative of $\qk_i-\qk_k$ on the curve; it is negative for every prior.
+
+\emph{The curve.} For $\alpha\in[0,\alpha_1]$, $\alpha_1:=\frac12|a_i-a_k|$, and $\xi\in\R$ let $s(\alpha,\xi)$ be the state in which
+\begin{equation*}
+(a_i,a_k)\ \text{is replaced by}\ \tfrac{a_i+a_k}2(1,1)+\alpha(1,-1),\qquad (y_i,y_k)\ \text{is replaced by}\ \tfrac{y_i+y_k}2(1,1)+\xi(1,-1).
+\end{equation*}
+The other coordinates and $u:=|a|$ do not change. In this proof we write $\Lg_g$ for $\Lg_g(s(\alpha,\xi))$. Let
+\begin{equation*}
+e:=g_i-g_k\qquad\text{and}\qquad z:=\tfrac12(g_i+g_k)-\bar g .
+\end{equation*}
+Then
+\begin{equation}\label{eq:derivatives}
+\partial_\xi\Lg_g=e\,\Lg_g,\qquad \partial_\alpha\Lg_g=-\tfrac12\big((g_i-\bar g)^2-(g_k-\bar g)^2\big)\Lg_g=-e\,z\,\Lg_g,\qquad \partial_\alpha z=-\frac eu .
+\end{equation}
+In the second formula the derivative of $\bar g$ does not contribute, because $\bar g$ minimises $x\mapsto\sum_la_l(g_l-x)^2$.
+
+\emph{Ties.} Let $f(\alpha,\xi):=\int e\,\Lg_g\,\prl_t(dg)$, which is $\pmn_i-\pmn_k$ at $s(\alpha,\xi)$. By \eqref{eq:derivatives} and \eqref{eq:nondeg},
+\begin{equation*}
+\partial_\xi f=A:=\int e^2\,\Lg_g\,\prl_t(dg)>0 .
+\end{equation*}
+As $\xi\to\pm\infty$, $f$ tends to $\pm\infty$, since $\prl$ charges $\{e>0\}$ and $\{e<0\}$. So for each $\alpha$ there is exactly one $\xi(\alpha)$ with $f(\alpha,\xi(\alpha))=0$. For $\alpha=0$ the two arms play the same role, so $\xi(0)=0$. This proves (i).
+
+\emph{The derivative.} Suppose $a_i>a_k$. By uniqueness the state $s$ is $s(\alpha_1,\xi(\alpha_1))$. By the implicit function theorem $\xi(\cdot)$ is $C^1$, and
+\begin{equation*}
+\xi'=\langle z\rangle,\qquad\text{where}\qquad\langle\phi\rangle:=\frac1A\int\phi\,e^2\,\Lg_g\,\prl_t(dg)
+\end{equation*}
+is an average. Along the curve let
+\begin{equation*}
+G(\alpha):=\qk_i-\qk_k=2\int e\,z\,\Lg_g\,\prl_t(dg).
+\end{equation*}
+By the symmetry between the two arms $G(0)=0$. Moreover
+\begin{align*}
+G'(\alpha)&=2\int\Big(-\frac{e^2}u-e^2z^2+\xi'(\alpha)\,e^2z\Big)\Lg_g\,\prl_t(dg) && \text{(by \eqref{eq:derivatives})}\\
+&=-2A\Big(\frac1u+\langle z^2\rangle-\langle z\rangle^2\Big) && (\xi'=\langle z\rangle)\\
+&<0 && \text{(a variance is nonnegative)}.
+\end{align*}
+Hence $\qk_i-\qk_k=G(\alpha_1)<0$ at $s$.
+\end{proof}
+
+\subsection{A policy that is good at all times follows the leader}\label{sec:window}
+
+A policy that is good at all times is optimal for the prior $\rho^n$ on every short window, up to $1/n$. The next lemma passes to the limit in $n$. It controls the paths until they leave a neighbourhood of the initial state, so it needs no integrability of $\prl$.
+
+\begin{lemma}[Optimality on short windows]\label{lem:window}
+\uses{ass:good, def:limit, def:invariant, def:state, lem:prior}
+Let $\mathcal K$ be a compact set of states, let $\eta>0$ be at most a quarter of the smallest clock in $\mathcal K$, and let $\mathcal K'$ be the set of the states at distance at most $\eta$ from $\mathcal K$. There is a constant $C$, which depends on $\mathcal K$ and $\eta$, with the following property. Let $0<u<t\le1$, $\zeta:=t-u$, and let $F\in\Jc_u$ with $F\subseteq\{\st(u)\in\mathcal K\}$. Let $Q'\in\Winv$ be such that the paths stopped at $u$ have the same law under $Q$ and $Q'$, and the paths outside $F$ too. Let
+\begin{equation*}
+\kappa:=t\wedge\inf\{v\ge u:\st(v)\notin\mathcal K'\}.
+\end{equation*}
+Then, for every measurable $c$ with $|c|\le\sup_{k,t,\mathcal K}|\pmn_k|$, and with $c_u:=c(\st(u))$,
+\begin{equation}\label{eq:window}
+\E_{Q'}\Big[\1_F\int_u^\kappa\sum_k\big(\pmn_k(t,\st(v))-c_u\big)\,d\tau_k(v)\Big]\ \le\ \E_Q\Big[\1_F\int_u^\kappa\sum_k\big(\pmn_k(t,\st(v))-c_u\big)\,d\tau_k(v)\Big]+C\zeta^3\,Q(F).
+\end{equation}
+Moreover, for $R\in\{Q,Q'\}$,
+\begin{align}
+R(F\cap\{\kappa<t\})&\le C\zeta^2\,Q(F),\label{eq:exit}\\
+\E_R\Big[\1_F\sup_{u\le v\le\kappa}|\st(v)-\st(u)|\Big]&\le C\sqrt\zeta\,Q(F).\label{eq:move}
+\end{align}
+\end{lemma}
+\begin{proof}
+\uses{ass:good, def:limit, def:risk, def:invariant, def:bayes, def:state, lem:prior, lem:gauss, lem:flat, lem:invariant, cite:INC-P001-lem:g-compact, cite:INC-P001-lem:g-like}
+\emph{Idea.} Up to terms that do not depend on the policy, the integral of the posterior means against the clocks is the opposite of the Bayes risk at time $t$. The policy $Q$ is optimal up to $\frac1n$ for the prior $\rho^n$ at the horizon $t$, so a change of policy after $u$ increases this integral by at most $\frac1n$. Before the path leaves $\mathcal K'$ the posterior weights are controlled uniformly in $n$, so we can let $n\to\infty$. An exit from $\mathcal K'$ has a probability of order $\zeta^2$.
+
+\emph{Setting.} The set $\mathcal K'$ is compact, and all clocks of its states are bounded below. Constants $C$ depend only on $\mathcal K$ and $\eta$. Let $R\in\{Q,Q'\}$.
+
+\emph{Step 1: exits.} The clocks move by at most $\zeta$ during $[u,t]$. Since $u$ is bounded below on $F$, the definition of $\st$ gives
+\begin{equation*}
+\sup_{u\le v\le t}|\st(v)-\st(u)|\le C\Big(\sup_{u\le v\le t}|X(v)-X(u)|\,(1+\zeta)+\zeta\,\big(1+|\bar X(u)|\big)+|\st(u)|\zeta\Big).
+\end{equation*}
+The two random terms have the conditional moments
+\begin{align*}
+\E_R\Big[\sup_{u\le v\le t}|X(v)-X(u)|^4\,\Big|\,\Ft_u\Big]&\le C\zeta^2 && \text{(Doob; Lemma~\ref{cite:INC-P001-lem:g-compact}(ii) for the increments after }u\text{)},\\
+\E_R\big[\bar X(u)^4\,\big|\,\Jc_u\big]&=\frac3{u^2} && \text{(Lemma~\ref{lem:flat}(ii))}.
+\end{align*}
+So the fourth moment of the left-hand side on $F$ is at most $C\zeta^2\,Q(F)$. Markov's inequality gives \eqref{eq:exit}, and Jensen's inequality gives \eqref{eq:move}.
+
+\emph{Step 2: the payoff for $\rho^n$.} Let $\pmn^n_k$ be defined as $\pmn_k$ with $\rho^n$ in place of $\prl$. Let $\delta_k:=\tau_k(t)-\tau_k(u)$. Since $\sum_k\tau_k(t)=t$, the risk is
+\begin{equation*}
+\rk_t(R,g)=t\max_ig_i-\E_R\Big[\lh_g(t)\sum_kg_k\tau_k(t)\Big].
+\end{equation*}
+Before $u$ and outside $F$ the two policies have the same law, and $\lh_g$ is a martingale. Hence
+\begin{align*}
+\rk_t(Q,g)-\rk_t(Q',g)&=\E_{Q'}\Big[\lh_g(t)\1_F\sum_kg_k\delta_k\Big]-\E_Q\Big[\lh_g(t)\1_F\sum_kg_k\delta_k\Big] && \text{(same law elsewhere)}\\
+&=\E_{Q'}\Big[\Lg_g(t)\1_F\sum_kg_k\delta_k\Big]-\E_Q\Big[\Lg_g(t)\1_F\sum_kg_k\delta_k\Big] && \text{(Lemma~\ref{lem:flat}(i))}.
+\end{align*}
+We integrate with respect to $\rho^n_t$. By Assumption~\ref{ass:good} and Lemma~\ref{lem:invariant}(iii), the left-hand side becomes at most
+\begin{equation*}
+\sqrt t\,\VK_K-\sqrt t\,\bay(\rho^n)\le\frac1n .
+\end{equation*}
+On the right-hand side we use
+\begin{equation*}
+\int g_k\,\Lg_g(t)\,\rho^n_t(dg)=\pmn^n_k(t,\st(t)) .
+\end{equation*}
+The process $v\mapsto\pmn^n_k(t,\st(v))$ is a $\Jc$-martingale bounded in $L^2$, so for a partition $u=u_0<\dots<u_m=t$
+\begin{equation*}
+\E_R\big[\pmn^n_k(t,\st(t))\1_F\,\delta_k\big]=\sum_{i<m}\E_R\big[\pmn^n_k(t,\st(u_{i+1}))\,\1_F\,(\tau_k(u_{i+1})-\tau_k(u_i))\big].
+\end{equation*}
+When the partition is refined the sum converges to $\E_R[\1_F\int_u^t\pmn^n_k(t,\st(v))\,d\tau_k(v)]$, by dominated convergence and Doob's inequality. We have shown
+\begin{equation}\label{eq:nwindow}
+\E_{Q'}\Big[\1_F\int_u^t\sum_k\pmn^n_k(t,\st(v))\,d\tau_k(v)\Big]\le\E_Q\Big[\1_F\int_u^t\sum_k\pmn^n_k(t,\st(v))\,d\tau_k(v)\Big]+\frac1n .
+\end{equation}
+
+\emph{Step 3: after $\kappa$.} The process
+\begin{equation*}
+\Theta(v):=\sum_k\int|g_k|\,\Lg_g(v)\,\rho^n_t(dg)
+\end{equation*}
+is a continuous $\Jc$-martingale. The time $\kappa$ is a stopping time of the right-continuous version of $\Jc$, for which $\Theta$ is still a martingale. By \eqref{eq:gauss}, $\Theta$ is at most $C$ at time $\kappa$ on $F$, uniformly in $n$. Hence
+\begin{align*}
+\E_R\Big[\1_F\int_\kappa^t\sum_k|\pmn^n_k(t,\st(v))|\,d\tau_k(v)\Big]&\le\int_u^t\E_R\big[\1_F\1(\kappa\le v)\,\Theta(v)\big]\,dv && (d\tau_k\le dv)\\
+&=\int_u^t\E_R\big[\1_F\1(\kappa\le v)\,\Theta(\kappa)\big]\,dv && \text{(optional stopping)}\\
+&\le C\zeta\,R(F\cap\{\kappa<t\})\ \le\ C\zeta^3\,Q(F) && \text{(by \eqref{eq:exit})}.
+\end{align*}
+So in \eqref{eq:nwindow} we may replace $t$ by $\kappa$ in the bounds of the integrals, at the cost of $C\zeta^3Q(F)$. We may also subtract $c_u$, because $\sum_kd\tau_k(v)=dv$ and
+\begin{equation*}
+\E_R\big[\1_F\,|c_u|\,(t-\kappa)\big]\le C\zeta\,R(F\cap\{\kappa<t\})\le C\zeta^3\,Q(F) .
+\end{equation*}
+
+\emph{Step 4: $n\to\infty$.} By \eqref{eq:gauss}, for $s\in\mathcal K'$ the functions $g\mapsto g_k\Lg_g(s)$ are equicontinuous and tend to $0$ at infinity uniformly in $s$. So $\pmn^n_k(t,\cdot)\to\pmn_k(t,\cdot)$ uniformly on $\mathcal K'$, and \eqref{eq:nwindow} gives \eqref{eq:window}.
+\end{proof}
+
+\begin{definition}[Leaders and ties]\label{def:leaders}
+\uses{def:state}
+\dt{s:leaders}For a state $s=(y,a)$ let $\Ld(s)$ be the set of the arms $k$ that maximise $\pmn_k(|a|,s)$. We call them the \emph{leaders} at $s$. When $\Ld(s)$ has two elements or more, $s$ is a \emph{tie}.
+\end{definition}
+
+\begin{lemma}[Follow the leader]\label{lem:follow}
+\uses{ass:good, def:state, def:leaders}
+For almost every $t\in(0,1)$, $Q$-almost surely, the derivatives $\tau_k'(t)$ exist, and $\tau_k'(t)=0$ for every $k\notin\Ld(\st(t))$.
+\end{lemma}
+\begin{proof}
+\uses{ass:good, def:limit, def:risk, def:translation, def:invariant, def:state, def:leaders, lem:gauss, lem:flat, lem:window, lem:pulled, cite:INC-P001-lem:g-compact}
+\emph{Idea.} On a short window before $t$, we compare $Q$ with the policy that pulls the leader only.
+
+The clocks are $1$-Lipschitz, so by Fubini's theorem the derivatives exist almost surely for almost every $t$. We fix such a $t$, an arm $k$, a compact set $\mathcal K$ of states and $\delta>0$. For $\zeta\in(0,t)$ and $u:=t-\zeta$ let
+\begin{equation*}
+F_\zeta:=\big\{\st(u)\in\mathcal K,\ \max_i\pmn_i(t,\st(u))\ge\pmn_k(t,\st(u))+\delta\big\}\in\Jc_u .
+\end{equation*}
+Let $l$ be the smallest index that maximises $\pmn_i(t,\st(u))$.
+
+\emph{The comparison policy.} Let $Q'$ follow $Q$ until $u$ and outside $F_\zeta$; on $F_\zeta$ it pulls only arm $l$ during $[u,1]$, with an independent Brownian motion. The martingale conditions of Lemma~\ref{cite:INC-P001-lem:g-compact}(i) hold, so $Q'\in\Wc$. Moreover $Q'\in\Winv$: under $\lh_{-c\1}\cdot Q'$ the rewards have drift $-c$ on every clock, and $\Phc_c$ removes this drift. Before $u$ this gives the law of $Q$; the decision at $u$ is $\Jc_u$-measurable, hence not changed by $\Phc_c$; and the new increments get the law of a Brownian motion without drift.
+
+\emph{The comparison.} Take $c_u:=\pmn_l(t,\st(u))$. On $F_\zeta$ the stopped martingales $|g|\,\Lg_g(v\wedge\kappa)$, $v\ge u$, are bounded uniformly in $g$ by \eqref{eq:gauss}. By Fubini's theorem $\pmn_l(t,\st(v\wedge\kappa))$ is a bounded martingale on $F_\zeta$ after $u$, under $Q$ and under $Q'$ (Lemma~\ref{lem:flat}(i)). So
+\begin{equation*}
+\Big|\E_R\Big[\1_{F_\zeta}\int_u^\kappa\big(\pmn_l(t,\st(v))-c_u\big)dv\Big]\Big|=\Big|\E_R\big[\1_{F_\zeta}(t-\kappa)\big(\pmn_l(t,\st(\kappa))-c_u\big)\big]\Big|\le C\zeta^3Q(F_\zeta).
+\end{equation*}
+Under $Q'$ this is the payoff of the window. So Lemma~\ref{lem:window} gives
+\begin{equation*}
+\E_Q\Big[\1_{F_\zeta}\int_u^\kappa\sum_i\big(\pmn_l-\pmn_i\big)(t,\st(v))\,d\tau_i(v)\Big]\le C\zeta^3 .
+\end{equation*}
+At time $u$, $\pmn_l-\pmn_i$ is nonnegative, and at least $\delta$ for $i=k$. During $[u,\kappa]$ it changes by at most $C\sup_v|\st(v)-\st(u)|$. The expectation of this bound is at most $C\sqrt\zeta$, by \eqref{eq:move}. Hence
+\begin{equation*}
+\delta\,\E_Q\big[\1_{F_\zeta}(\tau_k(\kappa)-\tau_k(u))\big]\le C\zeta^3+C\zeta^{3/2},\qquad\text{and}\qquad \E_Q\Big[\1_{F_\zeta}\frac{\tau_k(t)-\tau_k(t-\zeta)}\zeta\Big]\le\frac{C\sqrt\zeta}\delta+C\zeta^2 .
+\end{equation*}
+
+\emph{Conclusion.} If $\st(t)$ is in the interior of $\mathcal K$ and $\max_i\pmn_i(t,\st(t))>\pmn_k(t,\st(t))+\delta$, then $\1_{F_\zeta}=1$ for $\zeta$ small. By Fatou's lemma, $\tau_k'(t)=0$ almost surely on this event. We take the union over a sequence of compact sets and a sequence $\delta\to0$; by Lemma~\ref{lem:pulled} all clocks are positive at $t$.
+\end{proof}
+
+\subsection{The local game after a tie}\label{sec:local-game}
+
+On a short window after a tie, the posterior means are linear functions of the new rewards. This gives the following game, with no prior. In Subsection~\ref{sec:blowup} the vector $v_j$ stands for the random variable $g_j-\bar g$ under the posterior law, so that $|v_j|^2$ is the dispersion $\qk_j$.
+
+\begin{definition}[Local game]\label{def:local}
+\uses{def:limit}
+\dt{s:local}Let $J$ be a finite set of at least two arms, and let $(v_j)_{j\in J}$ be vectors of a Euclidean space that are affinely independent. Let $\WJ$ be the set of the limit policies on $[0,1]$ with the set of arms $J$; we write $(\lr,\lc)$ for their rewards and clocks. The \emph{payoff} of $R\in\WJ$ at the horizon $r\in(0,1]$ is
+\begin{equation*}
+\Gam_r(R):=\E_R\Big[\sum_{j\in J}\int_0^r\big\langle Y(s),v_j\big\rangle\,d\lc_j(s)\Big],\qquad Y:=\sum_{j\in J}\lr_jv_j .
+\end{equation*}
+The \emph{weights} of the game are the $w\in\R^J$ with $\sum_jw_j=1$ such that $\hat v:=\sum_jw_jv_j$ is the point of the affine hull of $(v_j)$ that is closest to $0$. So $\langle v_j-v_k,\hat v\rangle=0$ for all $j,k$.
+\end{definition}
+
+The means of all arms of $J$ are equal exactly when $\langle Y,v_j-v_k\rangle=0$ for all $j,k$, that is, when $\lr\in\R w$. Let $(e_j)$ be the canonical basis of $\R^J$.
+
+\begin{definition}[Spider]\label{def:spider}
+\uses{def:local}
+A policy $R\in\WJ$ is a \emph{spider} if $R$-almost surely:
+\begin{enumerate}[label=(S\arabic*)]
+\item for every $s\in[0,1]$ there are $j\in J$ and $L,p\in\R$ with $\lr(s)=-Lw+p\,e_j$, and $p\,\langle v_j-v_k,v_j\rangle\ge0$ for all $k\in J$;
+\item on every interval on which $\lr(s)\notin\R w$, the arm $j$ of (S1) can be chosen constant, and $\lr_k$ is constant for every $k\ne j$.
+\end{enumerate}
+\end{definition}
+
+In words, a spider leaves a tie along the leg of one arm, the leader, and comes back to a tie before another arm is pulled. The next lemma computes everything about it. It is a form of the Brownian motion on rays introduced by Walsh; see \citet[Section~1]{BPY89}.
+
+\begin{lemma}[The law of a spider]\label{lem:spider}
+\uses{def:local, def:spider}
+Let $R$ be a spider, and suppose that $w$ is not one of the $e_j$. Let $J_\pm:=\{j:w_j\ne0\}$, $\nw:=\sum_j|w_j|$ and $\pi_j:=|w_j|/\nw$. Then:
+\begin{enumerate}[label=(\roman*)]
+\item almost surely, the set $\{s:\lr(s)\in\R w\}$ has Lebesgue measure $0$;
+\item almost surely, for every $r>0$, $\lc_j(r)>0$ for all $j\in J_\pm$, and $\lc_j(r)=0$ for all $j\notin J_\pm$;
+\item $\E_R[\lc_j(r)]=\pi_j\,r$ for all $j\in J$ and $r\in[0,1]$;
+\item there is a sign $\theta\in\{-1,1\}$ such that, for all $r\in[0,1]$,
+\begin{equation*}
+\Gam_r(R)=\Upsilon\,\gfn(r),\qquad \Upsilon:=\frac\theta{\nw}\sum_jw_j\,|v_j-\hat v|^2,\qquad \dt{s:gfn}\gfn(r):=\int_0^r\sqrt{2s/\pi}\,ds .
+\end{equation*}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{def:local, def:spider, cite:INC-P001-lem:g-compact}
+\emph{Idea.} The distance to the tie is a reflected Brownian motion, and the local time at the tie is distributed among the legs in proportion to $|w_j|$.
+
+\emph{Step 1: coordinates.} We have $v_j\ne\hat v$ for all $j$, by affine independence, since $w\ne e_j$. Hence
+\begin{equation}\label{eq:legsign}
+\sum_kw_k\langle v_j-v_k,v_j\rangle=\langle v_j-\hat v,v_j\rangle=|v_j-\hat v|^2>0 ,
+\end{equation}
+and there is $\varepsilon_j\in\{-1,1\}$ such that $\varepsilon_jp\ge0$ whenever $p$ satisfies the inequalities of (S1) for $j$.
+
+The decomposition in (S1) is unique when $p\ne0$. Indeed, let $-Lw+pe_j=-L'w+p'e_k$ with $j\ne k$ and $p,p'\ne0$. By (S1) the arms $j$ and $k$ both maximise $\langle Y,v_\cdot\rangle$ on their legs, so
+\begin{equation*}
+\langle v_j-v_k,v_j\rangle=0\qquad\text{and}\qquad\langle v_k-v_j,v_k\rangle=0 .
+\end{equation*}
+The sum of these two numbers is $|v_j-v_k|^2>0$, a contradiction.
+
+So there are processes $L$ and $(p_j)_{j\in J}$, at most one of the $p_j$ being nonzero at each time, with
+\begin{equation}\label{eq:legs}
+\lr_j=p_j-w_jL,\qquad \varepsilon_jp_j\ge0 .
+\end{equation}
+They are continuous, because the set of (S1) is closed and $|L|+|p|\le C|\lr|$ on it ($w$ is not proportional to an $e_j$).
+
+\emph{Step 2: proof of (i).} Let $\mathcal Z:=\{s:\lr(s)\in\R w\}=\{s:p_j(s)=0\text{ for all }j\}$. Let $j\ne k$ in $J_\pm$; there are such arms since $\sum_jw_j=1$ and $w$ is not one of the $e_l$. The martingale $w_k\lr_j-w_j\lr_k$ vanishes on $\mathcal Z$. Its bracket is $w_k^2\lc_j+w_j^2\lc_k$. By the occupation times formula, $\lc_j'=\lc_k'=0$ almost everywhere on $\mathcal Z$. For $l\notin J_\pm$, $\lr_l$ vanishes on $\mathcal Z$ and $\lc_l'=0$ almost everywhere on $\mathcal Z$. Since $\sum_j\lc_j'=1$, $\mathcal Z$ has measure $0$.
+
+On an interval on which $p_j\ne0$, (S2) says that $\lr_k$ is constant for $k\ne j$, hence so is its bracket $\lc_k$. Therefore
+\begin{equation}\label{eq:legclock}
+\lc_j'(s)=\1(p_j(s)\ne0)\qquad\text{for almost every }s,\text{ and }L\text{ is constant on the intervals outside }\mathcal Z .
+\end{equation}
+
+\emph{Step 3: signs.} We show that $\theta:=\varepsilon_j\,\mathrm{sgn}(w_j)$ is the same for all $j\in J_\pm$. By \eqref{eq:legs}, for $j\ne k$ in $J_\pm$,
+\begin{equation*}
+w_k\lr_j-w_j\lr_k=w_kp_j-w_jp_k .
+\end{equation*}
+If $\varepsilon_j\,\mathrm{sgn}(w_j)=-\varepsilon_k\,\mathrm{sgn}(w_k)$, then $w_kp_j$ and $-w_jp_k$ have the same constant sign. So this martingale, which starts at $0$, is $0$, and so are its bracket, $\lc_j$ and $\lc_k$. Then $\lr_j=0$ and $p_j=0$, hence $L=0$. By \eqref{eq:legs} every $\lr_l=p_l$ is a martingale of constant sign, so all $\lr_l$ and all clocks vanish. This is absurd.
+
+In the same way, for $l\notin J_\pm$ the martingale $\lr_l=p_l$ has a constant sign, so it is $0$ and arm $l$ is never pulled.
+
+\emph{Step 4: local time.} Let $\tilde L:=\theta L$. Let $j\ne k$ in $J_\pm$ and let $M$ be the martingale $w_k\lr_j-w_j\lr_k$ multiplied by $\mathrm{sgn}(w_k\varepsilon_j)$. By Step~3,
+\begin{equation*}
+M=|w_k||p_j|-|w_j||p_k|,\qquad\text{hence}\qquad|w_k||p_j|=M^+ .
+\end{equation*}
+Let $\ell$ be the local time of $M$ at $0$. Then
+\begin{align*}
+|w_k||p_j|&=\int\1(M>0)\,dM+\tfrac12\ell && \text{(Tanaka's formula)}\\
+&=|w_k|\,\varepsilon_j\lr_j+\tfrac12\ell && \text{(\eqref{eq:legclock}: }\lr_j\text{ moves only when }p_j\ne0\text{)}.
+\end{align*}
+By \eqref{eq:legs}, $|p_j|=\varepsilon_j\lr_j+|w_j|\tilde L$. So $\tilde L=\ell/(2|w_j||w_k|)$ is nondecreasing.
+
+Let
+\begin{equation*}
+|p|:=\sum_j|p_j|\qquad\text{and}\qquad B:=\sum_{j\in J_\pm}\varepsilon_j\lr_j .
+\end{equation*}
+The process $B$ is a Brownian motion, since its bracket is $\sum_j\lc_j(s)=s$. We have $|p|=B+\nw\tilde L\ge0$. Moreover $\tilde L$ increases only when $|p|=0$. By Skorokhod's lemma,
+\begin{equation}\label{eq:skorokhod}
+\nw\tilde L(s)=\max_{v\le s}(-B(v)),\qquad\text{hence}\qquad \E_R[\tilde L(s)]=\frac1{\nw}\sqrt{\frac{2s}\pi},
+\end{equation}
+and $|p|$ has the law of the absolute value of a Brownian motion.
+
+If $\lc_j(r)=0$ for some $j\in J_\pm$ and $r>0$, then $\lr_j=0$ and, by \eqref{eq:legclock}, $p_j=0$ on $[0,r]$. So $\tilde L=0$ and $B\ge0$ on $[0,r]$, which has probability $0$. This proves (ii).
+
+\emph{Step 5: proof of (iii).} Let $\lambda>0$ and $j\in J_\pm$. Itô's formula for $\sinh(\lambda|p_j|)$, with $|p_j|=\varepsilon_j\lr_j+|w_j|\tilde L$ and \eqref{eq:legclock}, gives
+\begin{equation*}
+\E_R[\sinh(\lambda|p_j(s)|)]=\frac{\lambda^2}2\int_0^s\E_R[\sinh(\lambda|p_j(v)|)]\,dv+\lambda|w_j|\,\E_R[\tilde L(s)] .
+\end{equation*}
+The function $\E_R[\sinh(\lambda|p|)]$ satisfies the same equation with $\nw$ in place of $|w_j|$, by summation. So the difference
+\begin{equation*}
+\E_R[\sinh(\lambda|p_j|)]-\pi_j\,\E_R[\sinh(\lambda|p|)]
+\end{equation*}
+solves a linear homogeneous equation, and is $0$. As this holds for every $\lambda>0$, and as the tails are Gaussian, the uniqueness of Laplace transforms gives
+\begin{equation*}
+R\big(|p_j(s)|\in A\big)=\pi_j\,R\big(|p(s)|\in A\big)\qquad\text{for all Borel sets }A\subseteq(0,\infty).
+\end{equation*}
+For $A=(0,\infty)$, \eqref{eq:legclock} and (i) give (iii).
+
+\emph{Step 6: proof of (iv).} Since $\langle v_j,\hat v\rangle=|\hat v|^2$, on the leg of arm $j$ we have
+\begin{equation*}
+\langle Y,v_j\rangle=-L|\hat v|^2+p_j|v_j|^2 .
+\end{equation*}
+By \eqref{eq:legclock},
+\begin{align*}
+\Gam_r(R)&=\int_0^r\E_R\Big[-L|\hat v|^2+\sum_jp_j|v_j|^2\Big]ds && \text{(only the leader is pulled)}\\
+&=\Big(\sum_jw_j|v_j|^2-|\hat v|^2\Big)\int_0^r\E_R[L]\,ds && (\E_R[\lr_j]=0\text{ in \eqref{eq:legs}})\\
+&=\Big(\sum_jw_j|v_j-\hat v|^2\Big)\frac\theta{\nw}\,\gfn(r) && \text{(\eqref{eq:skorokhod}; }\langle v_j,\hat v\rangle=|\hat v|^2\text{)}.\qedhere
+\end{align*}
+\end{proof}
+
+\begin{lemma}[An optimal spider uses only the most informative arms]\label{lem:optspider}
+\uses{def:local, def:spider}
+Let $R$ be a spider such that $\Gam_r(R)=\max_{\WJ}\Gam_r$ for every $r\in(0,1]$. Then:
+\begin{enumerate}[label=(\roman*)]
+\item almost surely, the set $\{s:\lr(s)\in\R w\}$ has Lebesgue measure $0$;
+\item $w_j\ge0$ for all $j$, and $w_j>0$ for at least two arms $j$;
+\item if $w_j>0$, then $|v_j|=\max_{k\in J}|v_k|$, and $\lc_j(r)>0$ almost surely for all $r>0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{def:local, def:spider, lem:spider}
+\emph{Idea.} We test $R$ against the policy that first pulls an arbitrary arm $l$ for a very short time, follows it while it leads, and then restarts. The gain is of the order of the square root of this time, and the cost is of the order of this time.
+
+\emph{Step 1: $w$ is not one of the $e_j$.} Suppose $w=e_j$. Then $\hat v=v_j$. For $k\ne j$ we have $\langle v_j-v_k,v_j\rangle=0$, hence
+\begin{equation*}
+\langle v_k-v_j,v_k\rangle=|v_k-v_j|^2>0 .
+\end{equation*}
+By (S1), $\lr_k\ge0$ for every $k\ne j$. So the martingale $\lr_k$ is $0$, and only arm $j$ is pulled. The payoff is then
+\begin{equation*}
+\Gam_1(R)=|v_j|^2\,\E_R\Big[\int_0^1\lr_j\,ds\Big]=0 .
+\end{equation*}
+
+Fix $k\ne j$ and consider the following policy. It pulls arm $k$ on $[0,\frac12]$. On $[\frac12,1]$ it pulls arm $k$ if $\lr_k(\frac12)>0$, and arm $j$ otherwise. Its payoff at the horizon $1$ is
+\begin{align*}
+\tfrac12\,\E\big[\lr_k(\tfrac12)^+|v_k|^2-\lr_k(\tfrac12)^-\langle v_k,v_j\rangle\big]&=\tfrac12\,\E\big[\lr_k(\tfrac12)^+\big]\,\langle v_k-v_j,v_k\rangle && (\E[\lr^+]=\E[\lr^-])\\
+&>0 .
+\end{align*}
+This contradicts the optimality of $R$. So Lemma~\ref{lem:spider} applies, and gives (i).
+
+\emph{Step 2: the test.} Let $v_\pi:=\sum_j\pi_jv_j$. We show that
+\begin{equation}\label{eq:test}
+\big|\,|v_l|^2-\langle v_l,v_\pi\rangle\,\big|\le\Upsilon\qquad\text{for every }l\in J .
+\end{equation}
+We have $\Upsilon\ge0$, because pulling a single arm has payoff $0$. Let $l\in J$, $e\in\{-1,1\}$ and $0<\varepsilon<r\le1$. The test policy pulls $l$ on $[0,\varepsilon]$. Let $x:=\lr_l(\varepsilon)$.
+\begin{itemize}
+\item If $ex\le0$, it runs from time $\varepsilon$ an independent copy of $R$ on the new increments. By Lemma~\ref{lem:spider}(iii) its conditional payoff on $[\varepsilon,r]$ is
+\begin{equation*}
+x\,(r-\varepsilon)\,\langle v_l,v_\pi\rangle+\Upsilon\,\gfn(r-\varepsilon) .
+\end{equation*}
+\item If $ex>0$, it pulls $l$ until the first time $H\ge\varepsilon$ at which $\lr_l=0$, then it runs an independent copy of $R$. Its conditional payoff on $[\varepsilon,r]$ is
+\begin{equation*}
+x\,(r-\varepsilon)\,|v_l|^2+\Upsilon\,\E\big[\gfn((r-H)^+)\,\big|\,x\big] .
+\end{equation*}
+\end{itemize}
+We bound the last expectation from below. On $[\varepsilon,H]$ let $\beta:=e(\lr_l-x)$, and continue it after $H$ as a Brownian motion. For $s\ge\varepsilon$ the strong Markov property at $H$ gives
+\begin{align*}
+\E\Big[\sqrt{2(s-H)^+/\pi}\,\Big|\,x\Big]&=\E\Big[\Big(\max_{\varepsilon\le v\le s}(-\beta(v))-|x|\Big)^+\,\Big|\,x\Big] && \text{(maximum after }H\text{)}\\
+&\ge\sqrt{2(s-\varepsilon)/\pi}-|x| && (y^+\ge y).
+\end{align*}
+Integrating over $s\in[\varepsilon,r]$, we obtain
+\begin{equation*}
+\E\big[\gfn((r-H)^+)\,\big|\,x\big]\ge\gfn(r-\varepsilon)-|x|\,(r-\varepsilon) .
+\end{equation*}
+The payoff on $[0,\varepsilon]$ is $0$. The variable $x$ is Gaussian with mean $0$ and variance $\varepsilon$, so
+\begin{equation*}
+\E\big[|x|\1(ex>0)\big]=\sqrt{\frac\varepsilon{2\pi}},\qquad \E\big[x\1(ex>0)\big]=e\sqrt{\frac\varepsilon{2\pi}}=-\E\big[x\1(ex\le0)\big] .
+\end{equation*}
+We sum the two cases. The test policy has a payoff at least
+\begin{equation*}
+\Upsilon\,\gfn(r-\varepsilon)+(r-\varepsilon)\sqrt{\frac\varepsilon{2\pi}}\,\Big(e\big(|v_l|^2-\langle v_l,v_\pi\rangle\big)-\Upsilon\Big).
+\end{equation*}
+By optimality this is at most
+\begin{equation*}
+\Upsilon\,\gfn(r)\le\Upsilon\,\gfn(r-\varepsilon)+\Upsilon\,\varepsilon\qquad\text{(the derivative of }\gfn\text{ is at most }1\text{ on }[0,1]).
+\end{equation*}
+We divide by $\sqrt\varepsilon$ and let $\varepsilon\to0$. This gives \eqref{eq:test}, since $e$ is arbitrary.
+
+\emph{Step 3: no negative weight.} Write $v_j=\hat v+x_j$. The vectors $x_j$ are orthogonal to $\hat v$ and not $0$, and $\sum_jw_jx_j=0$. Let
+\begin{equation*}
+n:=\sum_{w_j<0}|w_j|,\qquad X:=\sum_{w_j>0}w_jx_j=\sum_{w_j<0}|w_j|x_j .
+\end{equation*}
+Then $\nw=1+2n$ and $v_\pi=\hat v+\frac2{\nw}X$. So \eqref{eq:test} reads
+\begin{equation*}
+\Big|\,|x_l|^2-\frac2{\nw}\langle x_l,X\rangle\Big|\le\Upsilon\qquad\text{for every }l\in J .
+\end{equation*}
+On the other hand
+\begin{equation*}
+\sum_lw_l\Big(|x_l|^2-\frac2{\nw}\langle x_l,X\rangle\Big)=\sum_lw_l|x_l|^2=\theta \nw\Upsilon,\qquad \nw=\sum_l|w_l| .
+\end{equation*}
+So \eqref{eq:test} is an equality for each $l\in J_\pm$, with the sign of $\theta w_l$:
+\begin{equation*}
+|x_l|^2-\frac2{\nw}\langle x_l,X\rangle=\theta\,\mathrm{sgn}(w_l)\,\Upsilon .
+\end{equation*}
+We multiply by $|w_l|$ and sum over $l$; since $\sum_l|w_l|x_l=2X$ and $\sum_lw_l=1$,
+\begin{equation*}
+\sum_l|w_l||x_l|^2-\frac4{\nw}|X|^2=\theta\Upsilon=\frac1{\nw}\sum_lw_l|x_l|^2 .
+\end{equation*}
+Multiplying by $\nw=1+2n$ and separating the signs of the weights,
+\begin{equation}\label{eq:balance}
+2n\sum_{w_l>0}w_l|x_l|^2+2(1+n)\sum_{w_l<0}|w_l||x_l|^2=4|X|^2 .
+\end{equation}
+Suppose $n>0$. By Jensen's inequality the left-hand side is at least
+\begin{equation*}
+2|X|^2\Big(\frac n{1+n}+\frac{1+n}n\Big),
+\end{equation*}
+which is larger than $4|X|^2$ if $X\ne0$. If $X=0$, then \eqref{eq:balance} gives $x_l=0$ for $l\in J_\pm$, which is false. So $n=0$, and (ii) follows, since $\sum_jw_j=1$ and $w$ is not one of the $e_j$.
+
+\emph{Step 4: conclusion.} Now $\nw=1$ and $X=0$. Since $\Upsilon=\theta\sum_lw_l|x_l|^2\ge0$, we have $\theta=1$. By \eqref{eq:test},
+\begin{equation*}
+|x_l|^2\le\sum_jw_j|x_j|^2\qquad\text{for all }l\in J .
+\end{equation*}
+So every arm with $w_l>0$ satisfies $|x_l|=\max_{k}|x_k|$. Since $|v_l|^2=|\hat v|^2+|x_l|^2$, this is the first claim of (iii). The second one is Lemma~\ref{lem:spider}(ii).
+\end{proof}
+
+\subsection{On a short window after a tie, the policy converges to the local game}\label{sec:blowup}
+
+This subsection defines the local game at a tie, and shows that $Q$, seen on short windows that start near the tie, converges to an optimal policy of this game.
+
+\begin{definition}[Vectors at a state]\label{def:vectors}
+\uses{def:state, def:bayes, lem:prior, lem:gauss}
+\dt{s:vectors}Let $s_0=(y^0,a^0)$ be a state. For every arm $l\in[K]$ let $v_l$ be the function
+\begin{equation*}
+v_l:\ g\mapsto g_l-\bar g,\qquad\text{in }L^2\big(\Lg_g(s_0)\,\prl_{|a^0|}(dg)\big),
+\end{equation*}
+where $\bar g=\sum_ka^0_kg_k/|a^0|$.
+\end{definition}
+
+In particular $|v_l|^2=\qk_l(|a^0|,s_0)$.
+
+\begin{lemma}[The vectors are affinely independent]\label{lem:affine}
+\uses{ass:good, def:vectors}
+For every state $s_0$, the vectors $v_1,\dots,v_K$ of Definition~\ref{def:vectors} are affinely independent.
+\end{lemma}
+\begin{proof}
+\uses{def:vectors, def:bayes, lem:prior}
+Suppose that $\sum_lc_lv_l=0$ with $\sum_lc_l=0$ and $c\ne0$. The terms in $\bar g$ cancel, and $\Lg_g(s_0)>0$. So $\sum_lc_lg_l=0$ for $\prl$-almost every $g$. Two coefficients of $c$ are different, say $c_i\ne c_k$. Since $\prl$ is exchangeable, the equality remains true when $g_i$ and $g_k$ are exchanged. Subtracting the two equalities gives $(c_i-c_k)(g_i-g_k)=0$ almost everywhere, against \eqref{eq:nondeg}.
+\end{proof}
+
+\begin{definition}[Windows near a tie]\label{def:windows}
+\uses{ass:good, def:invariant, def:state, def:leaders, def:local, def:vectors, lem:affine}
+Let $s_0=(y^0,a^0)$ be a tie with $|a^0|<1$, and $J:=\Ld(s_0)$. The \emph{local game at $s_0$} is the one of Definition~\ref{def:local} for the vectors $v_j$, $j\in J$, of Definition~\ref{def:vectors}.
+
+Let $\zeta_i\to0$, let $u_i\in(0,1-\zeta_i)$, and let $F_i\in\Jc_{u_i}$ be events with $Q(F_i)>0$ on which
+\begin{equation}\label{eq:start}
+|\st(u_i)-s_0|\le\frac1i\qquad\text{and}\qquad \max_{j,k\in J}\big|\pmn_j-\pmn_k\big|(u_i,\st(u_i))\le\frac{\sqrt{\zeta_i}}i .
+\end{equation}
+Let $R_i$ be the law under $Q(\,\cdot\mid F_i)$ of the pair
+\begin{equation*}
+\lr^i(r):=\zeta_i^{-1/2}\big(X(u_i+\zeta_ir)-X(u_i)\big),\qquad \lc^i(r):=\zeta_i^{-1}\big(\tau(u_i+\zeta_ir)-\tau(u_i)\big),\qquad r\in[0,1].
+\end{equation*}
+\end{definition}
+
+By Lemma~\ref{cite:INC-P001-lem:g-compact}, $R_i\in\Wc$ and $(R_i)$ has limit points in $\Wc$.
+
+\begin{lemma}[Blow-up at a tie]\label{lem:blowup}
+\uses{ass:good, def:local, def:vectors, def:windows, def:state}
+Let $s_0$, $J$, $\zeta_i$, $u_i$, $F_i$ and $R_i$ be as in Definition~\ref{def:windows}. Then:
+\begin{enumerate}[label=(\roman*)]
+\item under $Q(\,\cdot\mid F_i)$, uniformly in $r\in[0,1]$ and in probability as $i\to\infty$, $\st(u_i+\zeta_ir)\to s_0$, and for all $j,k\in J$
+\begin{equation*}
+\zeta_i^{-1/2}\big(\pmn_j-\pmn_k\big)\big(u_i+\zeta_ir,\ \st(u_i+\zeta_ir)\big)=\Big\langle v_j-v_k,\ \sum_{l=1}^K\lr^i_l(r)\,v_l\Big\rangle+o(1),
+\end{equation*}
+with the vectors $v_1,\dots,v_K$ of Definition~\ref{def:vectors};
+\item every limit point $R$ of $(R_i)$ pulls no arm outside $J$; as an element of $\WJ$, it satisfies $\Gam_r(R)=\max_{\WJ}\Gam_r$ for every $r\in(0,1]$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{ass:good, def:limit, def:translation, def:invariant, def:state, def:leaders, def:local, def:vectors, def:windows, lem:prior, lem:gauss, lem:flat, lem:scaling, lem:window, lem:follow, cite:INC-P001-lem:g-V, cite:INC-P001-lem:g-compact, cite:INC-P001-lem:g-act, cite:INC-P001-lem:g-like}
+\emph{Idea.} On a short window the posterior means are, at the first order, linear in the new rewards; this gives (i). For (ii), we transport an arbitrary policy of the local game to the window, and compare it with $Q$ by Lemma~\ref{lem:window}. The payoffs are of order $\zeta^{3/2}$ and the error is of order $\zeta^3$, so the comparison passes to the limit.
+
+\emph{Setting.} We drop the index $i$ of $u$, $\zeta$ and $F$. Let $\mathcal K$ be a compact neighbourhood of $s_0$, and let $\eta$ and $\mathcal K'$ be as in Lemma~\ref{lem:window}; we take $\mathcal K$ and $\eta$ small enough for $\Ld(s)\subseteq J$ for all $s\in\mathcal K'$. This is possible because the functions $\pmn_k$ are continuous. By Lemma~\ref{lem:window} the path stays in $\mathcal K'$ during the window with a conditional probability that tends to $1$.
+
+\emph{Step 1: linearisation.} The likelihood $\Lg_g$ is a function of $(x-a\bar x,a)$ for any $x\in\R^K$ with $\bar x=\sum_kx_k/|a|$. We represent the state at time $u+\zeta r$ by the vector $x:=X-\bar X(u)\tau$, whose value at $u$ is the first component of $\st(u)$. Its increment is
+\begin{equation}\label{eq:increment}
+\sqrt\zeta\,\big(\lr^i(r)-\sqrt\zeta\,\bar X(u)\,\lc^i(r)\big),
+\end{equation}
+and $\bar X(u)$ is bounded in probability given $F$, by Lemma~\ref{lem:flat}(ii). For this representation $\partial_{x_l}\Lg_g=(g_l-\bar g)\Lg_g$ at time $u$. A Taylor expansion on $\mathcal K'$ gives, for $t\in[u,u+\zeta]$ and every arm $k$,
+\begin{equation}\label{eq:taylor}
+\pmn_k(t,\st(u+\zeta r))-\pmn_k(t,\st(u))=\sqrt\zeta\sum_{l}\lr^i_l(r)\int g_k(g_l-\bar g)\,\Lg_g(s_0)\,\prl_{|a^0|}(dg)+o(\sqrt\zeta).
+\end{equation}
+The integral is $\langle v_k,v_l\rangle+c_l$, where
+\begin{equation*}
+c_l:=\int\bar g\,(g_l-\bar g)\,\Lg_g(s_0)\,\prl_{|a^0|}(dg)
+\end{equation*}
+does not depend on $k$. Moreover $\pmn_k(t,s)$ is Lipschitz in $t$. With \eqref{eq:start} this proves (i). In \eqref{eq:taylor} the remainder divided by $\sqrt\zeta$ is bounded in $L^2$ before $\kappa$, by the moments of Lemma~\ref{lem:window}.
+
+\emph{Step 2: a competitor.} Let $R'\in\WJ$ and $r\in(0,1]$. We see $R'$ as a policy with $K$ arms. Let $Q'$ be the following policy: outside $F$ and until $u$ it is $Q$; on $F$, after $u$, it applies $R'$, rescaled to the length $\zeta$, to the rewards minus $\bar X(u)$. In formulas, given the past, $(X-X(u),\tau-\tau(u))$ has on $[u,u+\zeta]$ the law $\Tc_{\bar X(u)}$ of the rescaled $R'$. After $u+\zeta$ it pulls arm $1$.
+
+The policy $Q'$ is in $\Winv$. Indeed, when $\Phc_c$ is applied, $\bar X(u)$ becomes $\bar X(u)+c$. And $\Tc_c\Tc_b=\Tc_{b+c}$ (Lemma~\ref{cite:INC-P001-lem:g-act}(i)).
+
+Let $b:=\sqrt\zeta\,\bar X(u)$. Given the past, the vector \eqref{eq:increment} divided by $\sqrt\zeta$ and the clocks have the law of $R'$ weighted by the density
+\begin{equation*}
+\exp\Big(-b\sum_k\lr_k(1)-\frac{b^2}2\Big) .
+\end{equation*}
+This density tends to $1$ in $L^1$ when $b\to0$. So the law of $(\lr^i,\lc^i)$ under $Q'(\,\cdot\mid F)$ converges to $R'$.
+
+\emph{Step 3: the payoffs.} Fix $j_0\in J$, and apply Lemma~\ref{lem:window} with $t:=u+\zeta r$ and $c_u:=\pmn_{j_0}(t,\st(u))$. We divide \eqref{eq:window} by $\zeta^{3/2}Q(F)$; the error becomes $C\zeta^{3/2}$.
+
+Under $Q$, by Lemma~\ref{lem:follow}, only the arms of $\Ld(\st(v))\subseteq J$ are pulled before $\kappa$. This passes to the limit and gives the first claim of (ii). The same is true for $Q'$ by construction. By \eqref{eq:start} and \eqref{eq:taylor}, for $k\in J$,
+\begin{equation*}
+\zeta^{-1/2}\big(\pmn_k(t,\st(u+\zeta s))-c_u\big)=\Big\langle v_k,\sum_{l\in J}\lr^i_l(s)v_l\Big\rangle+\sum_{l\in J}c_l\lr^i_l(s)+o(1).
+\end{equation*}
+The functional
+\begin{equation*}
+(\lr,\lc)\longmapsto\sum_k\int_0^r\Big\langle\sum_l\lr_lv_l,v_k\Big\rangle\,d\lc_k
+\end{equation*}
+is continuous on $\Omega$ and bounded in $L^2$ along the sequence. The second sum contributes
+\begin{equation*}
+\sum_lc_l\,\E\Big[\int_0^r\lr^i_l(s)\,ds\Big],
+\end{equation*}
+which is $0$ under $Q$ and tends to $0$ under $Q'$. By Lemma~\ref{cite:INC-P001-lem:g-V}, along a subsequence with $R_i\to R$ the two sides of \eqref{eq:window} converge, and $\Gam_r(R')\le\Gam_r(R)$.
+\end{proof}
+
+\subsection{Excursions of the leaders}\label{sec:excursions}
+
+This subsection shows that, at almost every time, $Q$ has one leader. The intervals of time with one leader are the excursions. We prove that the clocks of the tied arms are different at the end of an excursion, then we find ties at which the limit of $Q$ is a spider.
+
+\begin{lemma}[There is almost always one leader]\label{lem:oneleader}
+\uses{ass:good, def:state, def:leaders}
+For almost every $u\in(0,1)$, $Q$-almost surely, $\Ld(\st(u))$ has exactly one element.
+\end{lemma}
+\begin{proof}
+\uses{ass:good, def:state, def:leaders, def:local, def:spider, def:windows, lem:gauss, lem:pulled, lem:blowup, lem:optspider}
+\emph{Idea.} If ties had a positive duration, the limit at such a tie would be an optimal policy of the local game that stays at a tie. Lemma~\ref{lem:optspider}(i) excludes it.
+
+Suppose the contrary. All clocks are positive at positive times (Lemma~\ref{lem:pulled}). So there is a set $J$ with at least two elements such that $\{\Ld(\st(u))=J\}$ has positive probability for a set of times $u$ of positive measure. By Lebesgue's differentiation theorem and dominated convergence we can choose such a $u$ with
+\begin{equation}\label{eq:density}
+\lim_{\zeta\to0}\ \E_Q\Big[\1\big(\Ld(\st(u))=J\big)\,\frac1\zeta\int_u^{u+\zeta}\1\big(\Ld(\st(v))\ne J\big)\,dv\Big]=0 .
+\end{equation}
+Let $s_0$ be a point of the support of the law of $\st(u)$ given $\{\Ld(\st(u))=J\}$ with $\Ld(s_0)=J$. Let $u_i:=u$ and
+\begin{equation*}
+F_i:=\big\{\Ld(\st(u))=J,\ |\st(u)-s_0|\le\tfrac1i\big\},
+\end{equation*}
+which has positive probability. Condition \eqref{eq:start} holds for every $\zeta_i$. We choose $\zeta_i\le\frac1i$ such that the expectation in \eqref{eq:density} is at most $Q(F_i)/i$.
+
+Let $R$ be a limit point of $(R_i)$. By the choice of $\zeta_i$, the proportion of the times of the window at which the leaders are not $J$ tends to $0$ in $Q(\,\cdot\mid F_i)$-probability. At the other times, Lemma~\ref{lem:blowup}(i) says that $\langle v_j-v_k,\sum_l\lr^i_lv_l\rangle=o(1)$ for $j,k\in J$. So $R$-almost surely $\lr(s)\in\R w$ for almost every $s$, hence for every $s$ by continuity. Then $R$ is a spider: (S1) holds with $p=0$ and (S2) says nothing. By Lemma~\ref{lem:blowup}(ii) it satisfies the assumption of Lemma~\ref{lem:optspider}, whose conclusion (i) is false for $R$. This is a contradiction.
+\end{proof}
+
+\begin{definition}[Excursions]\label{def:excursion}
+\uses{def:state, def:leaders}
+\dt{s:exc}Let $\mathcal O:=\{u\in(0,1):\Ld(\st(u))\text{ has exactly one element}\}$. When $\mathcal O$ is open, its connected components are the \emph{excursions}.
+\end{definition}
+
+\begin{lemma}[Structure of the excursions]\label{lem:excursions}
+\uses{ass:good, def:state, def:leaders, def:excursion}
+Almost surely:
+\begin{enumerate}[label=(\roman*)]
+\item the set $\mathcal O$ is open and has Lebesgue measure $1$;
+\item on each excursion the leader is constant, and the clocks and the rewards of the other arms are constant;
+\item if an excursion ends at $\beta<1$, then $\st(\beta)$ is a tie, and the leader of the excursion belongs to $\Ld(\st(\beta))$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{ass:good, def:state, def:leaders, def:excursion, lem:gauss, lem:pulled, lem:oneleader, lem:follow, def:limit}
+(i) By Lemma~\ref{lem:pulled} at the rational times, and since the clocks are nondecreasing, almost surely all clocks are positive at all times $u>0$. Then the map $u\mapsto\pmn_k(u,\st(u))$ is continuous on $(0,1]$ for each $k$ (Lemma~\ref{lem:gauss}). So $\mathcal O$ is open, and it has full measure by Lemma~\ref{lem:oneleader} and Fubini's theorem.
+
+(ii) By continuity the leader is constant on an excursion. By Lemma~\ref{lem:follow} the clocks of the other arms have derivative $0$ almost everywhere on it. The clocks are Lipschitz, so they are constant. The rewards of an arm are constant when its clock is, since this clock is their bracket.
+
+(iii) The end $\beta$ is not in the open set $\mathcal O$, so $\st(\beta)$ is a tie. By continuity the leader of the excursion maximises the posterior mean at $\beta$.
+\end{proof}
+
+\begin{lemma}[Ends of excursions]\label{lem:ends}
+\uses{ass:good, def:state, def:leaders, def:excursion}
+Almost surely:
+\begin{enumerate}[label=(\roman*)]
+\item at least one excursion ends before time $1$;
+\item if an excursion with leader $j$ ends at $\beta<1$, then $\tau_j(\beta)\ne\tau_k(\beta)$ for every $k\in\Ld(\st(\beta))$ with $k\ne j$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{ass:good, def:state, def:leaders, def:excursion, def:extended, lem:pulled, lem:excursions, lem:informative, lem:fresh, lem:scaling}
+(i) An excursion $(0,\beta)$ is impossible: only one arm would be pulled before $\beta$, against Lemma~\ref{lem:pulled}. So any excursion starts at some $\alpha>0$. By Lemma~\ref{lem:excursions}(i) there is an excursion that meets $(0,\alpha)$, and it ends at or before $\alpha<1$.
+
+(ii) Each excursion contains a rational number $q$. So it is enough to fix $q$ and $j\ne k$, and to show that the following event $E$ has probability $0$: the time $q$ belongs to an excursion with leader $j$ that ends at $\beta<1$, $k\in\Ld(\st(\beta))$ and $\tau_j(\beta)=\tau_k(\beta)$.
+
+On $E$ only arm $j$ is pulled during $[q,\beta]$, so $\beta=\beta^\star:=q+\tau_k(q)-\tau_j(q)$, which is known at time $q$. At $\beta$ the arms $j$ and $k$ have the same posterior mean and the same clock. By Lemma~\ref{lem:informative}(i) they have the same reward:
+\begin{equation*}
+X_j(q)+\hat Y_j(\beta^\star-q)=X_k(q),
+\end{equation*}
+where $\hat Y_j$ is the Brownian motion of the next rewards of arm $j$, which is independent of $\Ft_q$ (Lemma~\ref{lem:fresh}, which applies to policies on $[0,1]$ through Lemma~\ref{lem:scaling}(ii)). Given $\Ft_q$ and $\beta^\star>q$, the left-hand side has a Gaussian law with positive variance. So $E$ has probability $0$.
+\end{proof}
+
+\begin{lemma}[Near a tie of minimal size, the limit is a spider]\label{lem:minimal}
+\uses{ass:good, def:state, def:leaders, def:spider, def:windows, def:excursion}
+For $J\subseteq[K]$ let $E_J$ be the event that some excursion ends at a time $\beta<1$ with $\Ld(\st(\beta))=J$. Let $J$ have the smallest cardinal among the sets with $Q(E_J)>0$. Let $s_0=(y^0,a^0)$ be a state with $|a^0|<1$ and $\Ld(s_0)=J$ such that, for every $\delta>0$, with positive probability some excursion ends at a time $\beta<1$ with $\Ld(\st(\beta))=J$ and $|\st(\beta)-s_0|<\delta$. Then there are $\zeta_i$, $u_i$ and $F_i$ as in Definition~\ref{def:windows} such that every limit point of $(R_i)$ is a spider of the local game at $s_0$.
+\end{lemma}
+\begin{proof}
+\uses{ass:good, def:state, def:leaders, def:local, def:spider, def:windows, def:excursion, lem:gauss, lem:excursions, lem:blowup, lem:oneleader, lem:follow}
+\emph{Idea.} By minimality of $J$, every tie near $s_0$ involves all the arms of $J$. At such a tie the rescaled rewards are close to the line $\R w$, and between two ties only one arm moves. The limit inherits these two properties, which define a spider.
+
+\emph{Choice of the windows.} Let $\zeta_i:=1/i$. By assumption and by continuity of the paths, with positive probability there is a rational time at which \eqref{eq:start} holds. So there is a deterministic $u_i$ for which $F_i:=\{\eqref{eq:start}\text{ holds}\}$ has positive probability. We have $u_i\to|a^0|<1$.
+
+\emph{Step 1: near $s_0$, all ties are full.} Let $\delta>0$ be such that $\Ld(s)\subseteq J$ when $|s-s_0|\le\delta$. We work on the event, of conditional probability tending to $1$ (Lemma~\ref{lem:blowup}(i)), that the path stays at distance less than $\delta$ from $s_0$ during the window $[u_i,u_i+\zeta_i]$. Let $b>u_i$ be a time of the window that belongs to no excursion. We claim that
+\begin{equation}\label{eq:full}
+\Ld(\st(b))=J .
+\end{equation}
+Let $\varepsilon\in(0,b-u_i)$. By Lemma~\ref{lem:excursions}(i) some excursion meets $(b-\varepsilon,b)$. It ends at a time $\beta\in(b-\varepsilon,b]$, since $b$ belongs to no excursion. By the minimality of $J$, almost surely $\Ld(\st(\beta))$ has at least as many elements as $J$, and it is contained in $J$. So it is $J$. As $\varepsilon\to0$, continuity shows that all arms of $J$ maximise the posterior mean at $b$.
+
+\emph{Step 2: the last tie.} For $v$ in the window let $b(v)$ be the start of the excursion that contains $v$ if there is one and if this start is after $u_i$; let $b(v):=v$ if $v$ belongs to no excursion, and $b(v):=u_i$ otherwise. By \eqref{eq:full} and \eqref{eq:start}, the posterior means of the arms of $J$ at time $b(v)$ differ by at most $\sqrt{\zeta_i}/i$. No arm outside $J$ is pulled in the window (Lemma~\ref{lem:follow}). So Lemma~\ref{lem:blowup}(i) shows that, uniformly in $v$ and in probability,
+\begin{equation}\label{eq:lasttie}
+\lr^i\text{ at time }b(v)\text{ is at distance }o(1)\text{ from }\R w .
+\end{equation}
+Between $b(v)$ and $v$ only the leader $j$ of the excursion is pulled, so $\lr^i$ changes by a multiple of $e_j$. At time $v$ arm $j$ is the leader. Write $\lr^i(v)=-Lw+pe_j+o(1)$. Since $\hat v$ is orthogonal to the differences $v_j-v_k$, Lemma~\ref{lem:blowup}(i) gives
+\begin{equation*}
+p\,\langle v_j-v_k,v_j\rangle\ge-o(1)\qquad\text{for all }k\in J.
+\end{equation*}
+
+\emph{Step 3: the limit.} Let $R$ be a limit point. By Skorokhod's representation theorem applied to $(\lr^i,\lc^i)$ together with the path of the states $\st(u_i+\zeta_i\,\cdot)$, we may suppose that $(\lr^i,\lc^i)\to(\lr,\lc)$ almost surely, uniformly, and that the errors $o(1)$ tend to $0$ almost surely, along a subsequence. The conclusion of Step~2 passes to the limit, for every $r$, because $J$ is finite and $(L,p)$ can be chosen bounded. This is (S1).
+
+For (S2), let $[r_1,r_2]$ be an interval on which $\lr\notin\R w$. The distance from $\lr$ to $\R w$ is bounded below on it. By \eqref{eq:lasttie}, for $i$ large no time of $[r_1,r_2]$ corresponds to a tie. So this interval is contained in one excursion, with a leader $j_i$, and $\lr^i_k$ is constant on it for $k\ne j_i$. We extract a subsequence on which $j_i$ is constant and pass to the limit. An interval that is not closed is a union of such intervals $[r_1,r_2]$, and $J$ is finite, so $j$ can be chosen for the whole interval.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:strict}}\label{sec:pf-strict}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strict}]
+\proves{thm:strict}
+\uses{def:limit, def:risk, def:anytime, def:invariant, def:state, def:leaders, def:local, def:spider, def:vectors, def:windows, def:excursion, ass:good, prop:value, lem:prior, lem:gauss, lem:invariant, lem:informative, lem:follow, lem:affine, lem:excursions, lem:blowup, lem:optspider, lem:ends, lem:minimal, cite:INC-P001-prop:four, cite:INC-P001-thm:main}
+\emph{Idea.} If $\WK_K=\VK_K$, one policy $Q$ is optimal at every horizon. Near a tie of minimal size, the limit of $Q$ is an optimal spider. It uses at least two arms, and these arms are equally informative, so they have equal clocks at the tie (Lemma~\ref{lem:informative}). But at the end of an excursion the clocks of the tied arms are different (Lemma~\ref{lem:ends}).
+
+We show that $\WK_K>\VK_K$ by induction on $K\ge2$. Recall that $\VK_1=0<\VK_2$ (Theorem~\ref{cite:INC-P001-thm:main}).
+
+\emph{Step 1: reduction.} If $\VK_K=\VK_{K-1}$ then $K\ge3$, and
+\begin{align*}
+\WK_K&\ge\WK_{K-1} && \text{(Proposition~\ref{prop:value}(iv))}\\
+&>\VK_{K-1}=\VK_K && \text{(induction hypothesis)}.
+\end{align*}
+So we suppose $\VK_K>\VK_{K-1}$. Suppose, for a contradiction, that $\WK_K\le\VK_K$. The restriction to $[0,1]$ of a minimiser for $\WK_K$ is a policy in $\Wc$ whose risk is at most $\VK_K\sqrt t$ at every $t\in(0,1]$ and for every $h$. By Lemma~\ref{lem:invariant}(i) there is such a policy $Q$ in $\Winv$. So Assumption~\ref{ass:good} holds, and the results of the previous subsections apply to $Q$.
+
+\emph{Step 2: the good ties.} By Lemma~\ref{lem:ends}(i) there are sets $J$ with $Q(E_J)>0$. Let $J$ be one of minimal cardinal, and let $\mathcal S$ be the set of the states $s_0$ that satisfy the conditions of Lemma~\ref{lem:minimal}. The states $s_0\notin\mathcal S$ with $\Ld(s_0)=J$ are covered by countably many balls in which almost surely no excursion ends with the leaders $J$. Hence, almost surely,
+\begin{equation}\label{eq:support}
+\text{if an excursion ends at }\beta<1\text{ with }\Ld(\st(\beta))=J,\text{ then }\st(\beta)\in\mathcal S .
+\end{equation}
+
+Let $s_0=(y^0,a^0)\in\mathcal S$. Let $w(s_0)$ be the weights of the local game at $s_0$, and let $J_+(s_0)$ be the set of the $j\in J$ with $w_j(s_0)>0$. By Lemmas~\ref{lem:minimal} and~\ref{lem:blowup}(ii), a limit point $R$ of $(R_i)$ is a spider that is optimal at every horizon. So Lemma~\ref{lem:optspider} applies: $J_+(s_0)$ has at least two elements, and each of them maximises $|v_j|^2=\qk_j(|a^0|,s_0)$ over $J$. All arms of $J$ are tied at $s_0$. By Lemma~\ref{lem:informative}(ii), two arms of $J$ with different clocks have different $\qk_j$. We have shown that
+\begin{equation}\label{eq:equalclocks}
+a^0_j=a^0_k\qquad\text{for all }j,k\in J_+(s_0),\ s_0\in\mathcal S.
+\end{equation}
+
+\emph{Step 3: the contradiction.} Fix $s_0\in\mathcal S$, which is possible by \eqref{eq:support}, and let $R_i$ and $R$ be as in Step~2. Let $j\ne k$ be two elements of $J_+(s_0)$. By Lemma~\ref{lem:optspider}(iii), $R(\lc_j(1)>0\text{ and }\lc_k(1)>0)=1$. This event is open. So, for $i$ large in the subsequence, with a conditional probability that tends to $1$, both arms $j$ and $k$ are pulled during the window $[u_i,u_i+\zeta_i]$, and the path stays at distance less than $\delta$ from $s_0$ (Lemma~\ref{lem:blowup}(i)), for any fixed $\delta>0$.
+
+By Lemma~\ref{lem:follow} the window then meets an excursion with leader $j$ and an excursion with leader $k$. The first of the two ends in the window, at a time $\beta<1$. Let $j'\in\{j,k\}$ be its leader. For $\delta$ small, $\Ld(\st(\beta))\subseteq J$, and by minimality $\Ld(\st(\beta))=J$. By \eqref{eq:support}, $\st(\beta)\in\mathcal S$ almost surely.
+
+The scalar products of the vectors $v_l$ of the local game depend continuously on the state, by dominated convergence with the bound of Lemma~\ref{lem:gauss}. These vectors are affinely independent (Lemma~\ref{lem:affine}). So the weights are continuous on the states $s$ with $\Ld(s)=J$. For $\delta$ small, $j$ and $k$ belong to $J_+(\st(\beta))$, and \eqref{eq:equalclocks} gives $\tau_j(\beta)=\tau_k(\beta)$. But $j'$ is the leader of an excursion that ends at $\beta$, and the other arm belongs to $J=\Ld(\st(\beta))$. By Lemma~\ref{lem:ends}(ii), $\tau_j(\beta)\ne\tau_k(\beta)$ almost surely. This is a contradiction, and $\WK_K>\VK_K$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main}}\label{sec:pf-main}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\proves{thm:main}
+\uses{def:regret, def:regular, def:risk, def:anytime, thm:lower, thm:attain, thm:strict, cite:INC-P001-thm:main}
+\emph{(i)} Let $\pi$ be an anytime policy and $\varepsilon>0$. By Theorem~\ref{thm:lower}, for every $T\ge T_0$ there is $n_T\in[\eta T,T]$ with $\sup_\nu\RT_{n_T}(\pi,\nu)\ge(\sbar\,\WK_K-\varepsilon)\sqrt{n_T}$. Since $n_T\to\infty$, the limit superior is at least $\sbar\,\WK_K-\varepsilon$. Let $\varepsilon\to0$.
+
+\emph{(ii)} This is \eqref{eq:attain}.
+
+\emph{(iii)} The inequality $\WK_K>\VK_K$ is Theorem~\ref{thm:strict}. By (i), the left-hand side of the display is at least $\sbar\,\WK_K$, and by Theorem~\ref{cite:INC-P001-thm:main} the right-hand side is $\sbar\,\VK_K$, which is positive and finite.
+\end{proof}
+
+\section{Sources of the techniques}\label{sec:attribution}
+
+This appendix gives, for each technique of the proofs, the place where it is used and the earliest source that we found. ``Source not known'' means that our searches found none.
+
+\paragraph{The limit game and the lower bound}
+\begin{center}
+\begin{tabular}{@{}p{0.46\textwidth}p{0.48\textwidth}@{}}
+\toprule
+Technique (where) & Earliest source found \\
+\midrule
+Limit game, compactness of the limit policies, symmetries (all proofs) & \citet[Appendix~B]{INC-P001} \\
+Local alternatives at the scale $T^{-1/2}$, quadratic expansion of the likelihood, limits of adaptive policies (Lemmas~\ref{lem:local} and~\ref{lem:transfer}, Theorem~\ref{thm:lower}) & \citet[Sections~2.4 and~5]{Adu25}; for a fixed number of batches, \citet[Theorem~2]{HP23}; convergence of the processes for every sequence of policies, \citet[Theorems~1 and~3, Corollary~1]{Adu26}, proved for two arms and stated to extend to any fixed $K$ \\
+Bounded perturbations $(1+tg)\nu_0$ (Lemma~\ref{lem:local}, case (b)) & \citet[Proposition~C.3]{INC-P001}; a lower bound of the same type for one-armed bandits is \citet[Section~6]{Adu25}; see also \citet{Ste56} for the idea of a least favourable subfamily \\
+An unknown horizon as a supremum over the horizons of a normalised regret (Definition~\ref{def:anytime}) & \citet[Section~4.2, (4)]{LS14}, for experts, with the regret divided by its minimax value; \citet[(2.1)]{HLPR20}, with the regret divided by $\sqrt t$ \\
+Restarts at geometric times (Proposition~\ref{prop:value}(iii)) & the doubling trick; optimal ratio and factor $3.33$: \citet[remark after Theorem~5]{EGKR11} for the Hedge algorithm, \citet[Section~3.1 and Corollary~10]{BK18} for bandits \\
+Common fixed point of commuting affine maps (Proposition~\ref{prop:selfsimilar}) & Markov and Kakutani; see also \citet[Theorem~V.10.6]{DS58} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\pagebreak[3]
+\paragraph{The policies}
+\begin{center}
+\begin{tabular}{@{}p{0.46\textwidth}p{0.48\textwidth}@{}}
+\toprule
+Technique (where) & Earliest source found \\
+\midrule
+Independent Brownian motions on the clocks of orthogonal martingales (Lemma~\ref{lem:fresh}) & \citet{Kni71}; proof by exponential martingales, \citet{CY80} \\
+A discrete policy that runs ahead of the clocks of the limit policy (Definition~\ref{def:policy}, Theorem~\ref{thm:upper}) & \citet[Lemma~B.14]{INC-P001}; for continuous-time bandits, see also \citet{Man87} \\
+Blocks proportional to the past pulls of each arm (Definition~\ref{def:blockpolicy}) & the epochs of the algorithm UCB2, \citet[Section~2, Figure~2]{ACF02} \\
+Gaussian noise that raises the variance to the maximum of the class (Definition~\ref{def:virtual}) & \citet[Definition~5.1]{INC-P001} \\
+Exponential tilting and replacement of the variables one by one (Lemma~\ref{lem:virtual}) & Esscher and Lindeberg, textbook methods \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The strict inequality}
+\begin{center}
+\begin{tabular}{@{}p{0.46\textwidth}p{0.48\textwidth}@{}}
+\toprule
+Technique (where) & Earliest source found \\
+\midrule
+The myopic policy is Bayes for every number of rounds when both arms give the same information (Proposition~\ref{prop:known-average}) & for two Bernoulli arms with means of sum $1$, see also \citet{BJK56}; for two known laws with unknown assignment, see also \citet{Fel62}; for more arms, see also \citet{Rod78}; all three as described by \citet[Section~1]{CLZ22} \\
+From Bayes to minimax by the symmetry between the two arms (Proposition~\ref{prop:known-average}) & for two Bernoulli arms, \citet[Lemma~3.1]{KK23} \\
+A flat prior on the average mean (Lemma~\ref{lem:flat}) & \citet[Theorem~2]{Kol11}, for two arms, then \citet[(10)]{Kol17} \\
+Invariance under swaps of the arms and common shifts of the means, averaging of policies over translations (Lemma~\ref{lem:invariant}) & invariances: \citet[Lemma~1]{Kol11}, for two arms; averaging: the method of Hunt and Stein, see also \citet{Kie57}, used for this game by \citet[Lemma~B.18]{INC-P001} \\
+Elimination of a very bad arm at almost no cost (Lemma~\ref{lem:escape}) & for two arms, \citet[Section~2, Theorem~2]{Kol20}; for $K$ arms, the screening of \citet[Definition~5.1]{INC-P001} \\
+A policy that is Bayes at every horizon follows the posterior leader (Lemma~\ref{lem:follow}) & source not known \\
+Comparison of the posterior dispersions along the set of ties (Lemma~\ref{lem:informative}) & source not known for an exchangeable prior; for independent conjugate priors, see also \citet{Yu11}, where a smaller prior weight makes an arm more desirable \\
+Brownian motion on rays (Lemma~\ref{lem:spider}) & Walsh, as described by \citet[Section~1]{BPY89} \\
+Blow-up of a policy at a tie (Lemma~\ref{lem:blowup}) & source not known \\
+Test of a spider by insisting on one arm for a short time (Lemma~\ref{lem:optspider}) & source not known \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Notation}\label{sec:notation}
+
+Every symbol is a link to its definition.
+\begin{center}
+\begin{tabular}{@{}lp{0.47\textwidth}l@{}}
+\toprule
+Symbol & Meaning & Defined in \\
+\midrule
+$\RT_n$, $\N_k(n)$, $\Dl_k$ & regret, number of pulls, gap & Definition~\ref{def:regret} \\
+$\Cl$, $\sbar$ & class of laws, largest standard deviation & Definition~\ref{def:regular} \\
+$\Wc$, $\Wi$, $\Ft_t$ & limit policies on $[0,1]$ and on $[0,\infty)$, filtration & Definition~\ref{def:limit} \\
+$\lh_h(t)$, $\rk_t(Q,h)$ & likelihood and risk at time $t$ & Definition~\ref{def:risk} \\
+$\VK_K$ & value for a known horizon & Definition~\ref{def:risk} \\
+$\WK_K$, $\WKeta{\eta}$ & anytime value, value for a window & Definition~\ref{def:anytime} \\
+$\spr(h)$ & spread of an instance & Definition~\ref{def:spread} \\
+$\Tc_c$, $\Phc_c$ & translation of a policy and of a path & Definition~\ref{def:translation} \\
+$\resc Qt$ & policy rescaled from $[0,t]$ to $[0,1]$ & Definition~\ref{def:rescaled} \\
+$\Winv$, $\Jc_u$ & invariant policies and events & Definition~\ref{def:invariant} \\
+$\Lg_g(u)$ & likelihood with unknown average mean & Definition~\ref{def:invariant} \\
+$\Sz$, $\bay(\rho)$ & centred instances, Bayes risk of a prior & Definition~\ref{def:bayes} \\
+$\prl$, $\prl_t$ & limit of the least favourable priors, its image at horizon $t$ & Lemma~\ref{lem:prior}, Definition~\ref{def:bayes} \\
+$\st(u)$, $\Lg_g(s)$ & state at time $u$, likelihood at a state & Definition~\ref{def:state} \\
+$\pmn_k$, $\qk_k$ & unnormalised posterior mean and dispersion of arm $k$ & Definition~\ref{def:state} \\
+$\Ld(s)$ & leaders at a state & Definition~\ref{def:leaders} \\
+$\WJ$, $\Gam_r$, $w$, $\hat v$ & policies, payoff, weights of the local game & Definition~\ref{def:local} \\
+$\lr_j$, $\lc_j$ & rewards and clocks of the local game & Definition~\ref{def:local} \\
+$\gfn(r)$, $\Upsilon$, $\pi_j$ & payoff of a spider, proportions of its legs & Lemma~\ref{lem:spider} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\bibliographystyle{plainnat}
+\bibliography{refs,../../papers/library}
+
+\end{document}
