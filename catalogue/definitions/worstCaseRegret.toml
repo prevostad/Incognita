@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.worstCaseRegret"
+module = "Incognita.StochasticBandits.WorstCaseRegret"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:regret"
+meaning = "The worst-case regret of one policy: sup over the instances nu of the class E of its expected regret at horizon T."
+conventions = "Those of minimaxRegret, which is its infimum over the policies: valued in ℝ≥0∞, the policy is LML's Algorithm Unit α ℝ, rounds 0, ..., T - 1, the supremum runs over the Markov kernels of E."
+source = "[INC-P017, Definition def:regret and Theorem thm:main]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.iInf_worstCaseRegret", "Incognita.StochasticBandits.worstCaseRegret_le_iff"]
+exclusion = ["Incognita.StochasticBandits.worstCaseRegret_gaussian_ne_zero"]
+non_vacuity = ["Incognita.P017.main_lower_satisfiable", "Incognita.P017.main_upper_satisfiable", "Incognita.P017.main_price_satisfiable", "Incognita.P017.lower_window_satisfiable", "Incognita.P017.attain_upper_satisfiable", "Incognita.P017.attain_exact_satisfiable"]

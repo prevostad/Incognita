@@ -1,0 +1,26 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P017.main_upper
+sha256 c72ff66700886c4ffd5915471c1e729895f5b926f9276dd446a7aa57cf7c1474
+constant def Incognita.StochasticBandits.ContainsExpFamily
+constant def Incognita.StochasticBandits.ContainsPerturbations
+constant def Incognita.StochasticBandits.IsRegular
+constant def Incognita.StochasticBandits.RegularR1
+constant def Incognita.StochasticBandits.RegularR2
+constant def Incognita.StochasticBandits.productClass
+constant def Incognita.StochasticBandits.subGaussClass
+constant def Incognita.StochasticBandits.worstCaseRegret
+constant theorem Incognita.Statements.P017.main_upper
+constant inductive Incognita.StochasticBandits.LimitGame.IsHalfLinePolicy
+constant def Incognita.StochasticBandits.LimitGame.OmegaHalfLine
+constant def Incognita.StochasticBandits.LimitGame.anytimeValue
+constant def Incognita.StochasticBandits.LimitGame.halfLineAllocations
+constant def Incognita.StochasticBandits.LimitGame.halfLineFiltration
+constant def Incognita.StochasticBandits.LimitGame.likelihoodAt
+constant def Incognita.StochasticBandits.LimitGame.lossAt
+constant def Incognita.StochasticBandits.LimitGame.riskAt
+constant constructor Incognita.StochasticBandits.LimitGame.IsHalfLinePolicy.mk
+constant theorem Incognita.StochasticBandits.LimitGame.halfLineFiltration._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.halfLineFiltration._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.halfLineFiltration._proof_3
+constant theorem Incognita.StochasticBandits.LimitGame.likelihoodAt._proof_1

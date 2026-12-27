@@ -11,4 +11,4 @@ source = "[INC-P017, Definition def:rescaled]"
 witness = []
 known_cases = ["Incognita.StochasticBandits.LimitGame.measurable_rescaleMap", "Incognita.StochasticBandits.LimitGame.riskAt_map_rescaleMap"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P017.scaling_rescale_satisfiable", "Incognita.P017.scaling_translate_satisfiable"]

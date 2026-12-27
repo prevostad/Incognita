@@ -11,4 +11,4 @@ source = "[INC-P017, Proposition prop:known-average, Definition def:anytime]"
 witness = ["Incognita.StochasticBandits.LimitGame.anytimeValueOn_singleton_zero"]
 known_cases = ["Incognita.StochasticBandits.LimitGame.anytimeValueOn_univ", "Incognita.StochasticBandits.LimitGame.anytimeValueOn_mono"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P017.known_average_satisfiable"]

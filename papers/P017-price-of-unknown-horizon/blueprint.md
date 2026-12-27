@@ -5,14 +5,16 @@ Lean names of the paper's nodes. Statuses are computed by the audit, not stored 
 The paper has 31 results to freeze (theorems, propositions and lemmas, cited results excepted), the
 lemmas of its appendices included. They do not fit in one statements pull request (AGENTS.md §6.1, at
 most about 800 lines of Lean each). The first one adds the definitions of the anytime game and of the
-posterior states, with their checks, and freezes nothing. The next ones are described in "Plan of the
-next pull requests"; they also define the objects marked *planned* below.
+posterior states, with their checks, and freezes nothing. The second one freezes 8 results (18
+statements): the theorems `thm:main`, `thm:lower`, `thm:attain` and `thm:strict`, the three propositions,
+and `lem:scaling`. The 23 others are in "Plan of the next pull requests"; these pull requests also define
+the objects marked *planned* below.
 
 All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
-| def:regret | definition | Learning.Algorithm, Learning.trajMeasure, Bandits.regret | reused (LML), as in P001; modelling decision 1 |
+| def:regret | definition | Learning.Algorithm, Learning.trajMeasure, Bandits.regret, Incognita.StochasticBandits.worstCaseRegret, Incognita.StochasticBandits.minimaxRegret | the first three are reused (LML), as in P001; `worstCaseRegret` is new (`Incognita/StochasticBandits/WorstCaseRegret.lean`), `minimaxRegret` is P001's; modelling decisions 1 and 11 |
 | def:regular | definition | Incognita.StochasticBandits.RegularR1, Incognita.StochasticBandits.RegularR2, Incognita.StochasticBandits.IsRegular | reused from P001: "rich" is `RegularR2`, "regular" is `IsRegular` |
 | def:limit | definition | Incognita.StochasticBandits.LimitGame.IsLimitPolicy, Incognita.StochasticBandits.LimitGame.OmegaHalfLine, Incognita.StochasticBandits.LimitGame.halfLineAllocations, Incognita.StochasticBandits.LimitGame.halfLineFiltration, Incognita.StochasticBandits.LimitGame.IsHalfLinePolicy | $\mathcal W$ is reused from P001; $\mathcal W_\infty$ is new (`Incognita/StochasticBandits/AnytimeGame.lean`); modelling decision 2 |
 | def:risk | definition | Incognita.StochasticBandits.LimitGame.likelihoodAt, Incognita.StochasticBandits.LimitGame.lossAt, Incognita.StochasticBandits.LimitGame.riskAt, Incognita.StochasticBandits.LimitGame.value | the first three are new (`AnytimeGame.lean`); $V_K$ is reused from P001; modelling decision 3 |
@@ -28,15 +30,23 @@ All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`
 | def:state | definition | Incognita.StochasticBandits.LimitGame.stateSpace, Incognita.StochasticBandits.LimitGame.pathState, Incognita.StochasticBandits.LimitGame.clockMean, Incognita.StochasticBandits.LimitGame.stateLikelihood, Incognita.StochasticBandits.LimitGame.postMean, Incognita.StochasticBandits.LimitGame.postDispersion | new (`PosteriorStates.lean`); modelling decision 9 |
 | def:leaders | definition | Incognita.StochasticBandits.LimitGame.leaders | new (`PosteriorStates.lean`); a tie is `(leaders ρ s).Nontrivial`; modelling decision 9 |
 | def:excursion | definition | Incognita.StochasticBandits.LimitGame.oneLeaderTimes | new (`PosteriorStates.lean`): the set $\mathcal O$; modelling decision 10 |
-| def:local, def:spider | definition | - | *planned*, third pull request |
-| def:vectors, def:windows | definition | - | *planned*, third pull request for the vectors (used by `lem:affine`), fifth one for the windows |
-| def:policy, def:extended | definition | - | *planned*, fourth pull request |
-| ass:blocks, def:virtual, def:blockpolicy | definition | - | *planned*, fourth pull request |
+| def:local, def:spider | definition | - | *planned*, fourth pull request |
+| def:vectors, def:windows | definition | - | *planned*, fourth pull request for the vectors (used by `lem:affine`), sixth one for the windows |
+| def:policy, def:extended | definition | - | *planned*, fifth pull request |
+| ass:blocks, def:virtual, def:blockpolicy | definition | - | *planned*, fifth pull request |
+| thm:main | frozen | Incognita.Statements.P017.main_lower, Incognita.Statements.P017.main_upper, Incognita.Statements.P017.main_price, Incognita.Statements.P017.strict | (i), (ii), the display and the ratio of (iii), the first claim of (iii) |
+| thm:lower | frozen | Incognita.Statements.P017.lower_window |  |
+| thm:attain | frozen | Incognita.Statements.P017.attain_upper, Incognita.Statements.P017.attain_exact | `eq:attain`, `eq:exact` |
+| thm:strict | frozen | Incognita.Statements.P017.strict |  |
+| prop:value | frozen | Incognita.Statements.P017.value_attained, Incognita.Statements.P017.value_window, Incognita.Statements.P017.value_bounds, Incognita.Statements.P017.value_mono | (i), (ii), (iii), (iv) |
+| prop:selfsimilar | frozen | Incognita.Statements.P017.selfsimilar_policy, Incognita.Statements.P017.selfsimilar_value | (i)-(iii), "Moreover"; modelling decision 6 |
+| prop:known-average | frozen | Incognita.Statements.P017.known_average | modelling decision 13 |
+| lem:scaling | frozen | Incognita.Statements.P017.scaling_rescale, Incognita.Statements.P017.scaling_extend, Incognita.Statements.P017.scaling_translate, Incognita.Statements.P017.scaling_compact | (i), (ii), (iii), (iv) |
 
 ### Checks of the definitions
 
 They are in `Incognita/StochasticBandits/AnytimeGameChecks.lean` and
-`Incognita/StochasticBandits/PosteriorStatesChecks.lean`.
+`Incognita/StochasticBandits/PosteriorStatesChecks.lean`; those of `worstCaseRegret` are in its own file.
 
 | Definition | Checks |
 |---|---|
@@ -54,9 +64,11 @@ They are in `Incognita/StochasticBandits/AnytimeGameChecks.lean` and
 | `invariantBayesValue` | `bayesValue_le_invariantBayesValue` |
 | `postMean`, `postDispersion`, `leaders` | `postMean_perm`, `postDispersion_perm` (relabelling), `leaders_nonempty`, `leaders_eq_univ` (arms with the same data are all leaders), `coe_leaders_neg_postMean` (they are LMLExplore's `leaders` for the losses $-m_k$) |
 | `oneLeaderTimes` | exclusion `oneLeaderTimes_eq_empty` (the zero prior) |
+| `worstCaseRegret` | `iInf_worstCaseRegret` (its infimum over the policies is P001's `minimaxRegret`, by definition), `worstCaseRegret_le_iff` (a bound on it is a bound for every instance); exclusion `worstCaseRegret_gaussian_ne_zero` |
 
-`non_vacuity` is empty in the catalogue entries: no frozen statement uses the definitions yet. The
-pull requests that freeze the statements fill it.
+The witnesses of the frozen statements, `Incognita.P017.<name>_satisfiable`, are in
+`Incognita/P017/Witnesses.lean`. `non_vacuity` is empty in the catalogue entries of the definitions of
+`PosteriorStates.lean`: no frozen statement uses them yet.
 
 ## Modelling decisions
 
@@ -109,30 +121,105 @@ pull requests that freeze the statements fill it.
 10. **Excursions.** The paper defines them when $\mathcal O$ is open, as its connected components. No
     definition is needed beyond $\mathcal O$: the component of `u ∈ oneLeaderTimes ρ ω` is Mathlib's
     `connectedComponentIn (oneLeaderTimes ρ ω) u`.
+11. **Regret of a class.** $\sup_{\nu\in\mathcal C^K}\mathrm R_T(\pi,\nu)$ is
+    `worstCaseRegret alg (productClass fun _ ↦ C) T`, with the conventions of P001's `minimaxRegret`,
+    which is its infimum over `alg`. An anytime policy is an `alg` chosen before $T$. The infimum over the
+    policies that know $T$ is `minimaxRegret`.
+12. **Upper limits.** They are Mathlib's `Filter.limsup` of sequences in `ℝ≥0∞`. This is a complete
+    lattice, so the value is the usual upper limit and never a junk value (the roadmap forbids `limsup`
+    for real sequences only; P012's frozen statements use it in the same way). The strict inequality and
+    the ratio of `thm:main`(iii) and the infimum of `eq:exact` are then written as in the paper. A bound
+    $x\ge L-\varepsilon$ is written `L ≤ x + ε`.
+13. **The myopic policy.** "Pulls arm $1$ when $X_1>X_2$" is said on the clocks: almost surely, on every
+    open interval of times where $X_1>X_2$ the clock $\tau_2$ is constant. The statement is one existence
+    claim with this property and the two others (the policy beats every policy, it attains both values).
+    For the known horizon, the policy on $[0,1]$ is `rescaleHalfLine (Fin 2) 1 Qm`, the restriction of
+    $Q^{\mathrm m}$.
 
 ## Back-translations
 
-No frozen statement yet.
+The frozen statements, read from Lean alone. In all of them but `known_average`, the arms are a finite set
+of $K\ge2$ elements. $\mathcal W$ and $\mathcal W_\infty$ are the limit policies on $[0,1]$ and $[0,\infty)$;
+$V$, $W$ and $W^\eta$ are `value`, `anytimeValue` and `windowValue`; all the values, risks and regrets are in
+$[0,\infty]$. $S_T(\pi)$ is the supremum, over the Markov kernels $\nu$ with all their laws in $\mathcal C$, of
+the expected regret of the learner $\pi$ in the first $T$ rounds. "None" means no difference but those of
+form, listed in the docstrings.
+
+- `main_lower`: if $\mathcal C$ satisfies (R2) with $\bar\sigma$, every learner $\pi$ has
+  $\limsup_TS_T(\pi)/\sqrt T\ge\bar\sigma^+W$. Differences with `thm:main`(i): $\bar\sigma>0$ is not assumed.
+- `main_upper`: if $\mathcal C$ is regular with $\bar\sigma$ and $\varepsilon>0$, there are a learner $\pi$ and a
+  real $B$ with $S_T(\pi)\le(\bar\sigma W+\varepsilon)\sqrt T+B^+$ for every $T\ge1$. Differences with
+  `thm:main`(ii): none.
+- `main_price`: if $\mathcal C$ is regular and $\pi$ is a learner, the minimax regret divided by $\sqrt T$
+  converges to some $L\in[0,\infty]$, $L<\limsup_TS_T(\pi)/\sqrt T$, and
+  $W/V\le(\limsup_TS_T(\pi)/\sqrt T)/L$. Differences with `thm:main`(iii): none; the first claim $W>V$ is
+  `strict`.
+- `strict`: $V<W$. This is `thm:strict`. Differences: none.
+- `lower_window`: if $\mathcal C$ satisfies (R2) with $\bar\sigma$ and $\varepsilon>0$, there are $\eta\in(0,1)$ and
+  $T_0$ such that, for every $T\ge T_0$ and every learner $\pi$, some integer $n\in[\eta T,T]$ has
+  $\bar\sigma^+W\le S_n(\pi)/\sqrt n+\varepsilon$. Differences with `thm:lower`: $\bar\sigma>0$ is not assumed.
+- `attain_upper`: let $\bar\sigma>0$ and let $\mathcal C$ be a set of probabilities with means in $[a,b]$,
+  variances at most $\bar\sigma^2$ and centred moment generating functions at most
+  $e^{\lambda^2\sigma_{\mathrm p}^2/2}$. For every $\varepsilon>0$ there are $\pi$ and $B$ as in `main_upper`. This is the
+  first claim of `thm:attain`. Differences: none ($\bar\sigma>0$ is the convention of `def:regular`).
+- `attain_exact`: if $\mathcal C$ is regular with $\bar\sigma$, the infimum over the learners $\pi$ of
+  $\limsup_TS_T(\pi)/\sqrt T$ is $\bar\sigma W$. This is the second claim of `thm:attain`. Differences: none.
+- `value_attained`: some $Q\in\mathcal W_\infty$ has $\sup_{t>0}\sup_hr_t(Q,h)/\sqrt t=W$, and for every
+  $\eta\in(0,1]$ some $Q\in\mathcal W$ has $\sup_{t\in[\eta,1]}\sup_hr_t(Q,h)/\sqrt t=W^\eta$. This is
+  `prop:value`(i). Differences: none.
+- `value_window`: $W^1=V$, $\eta\mapsto W^\eta$ is nonincreasing on $(0,1]$, and it tends to $W$ as
+  $\eta\to0^+$. This is `prop:value`(ii). Differences: none.
+- `value_bounds`: $0<V\le W\le\varphi^{5/2}V<\infty$ and $\varphi^{5/2}<3.34$, with $\varphi$ the golden ratio.
+  This is `prop:value`(iii). Differences: none.
+- `value_mono`: $W$ for the arms `α` is at most $W$ for `α` and one more arm. This is `prop:value`(iv).
+  Differences: none.
+- `selfsimilar_policy`: some $Q\in\mathcal W_\infty$ has $\sup_{t>0}\sup_hr_t(Q,h)/\sqrt t=W$, is equal to its
+  image by the change of the unit of time by $t$ for every $t>0$, and, for every $t>0$, its restriction to
+  $[0,t]$ brought to $[0,1]$ is unchanged by every translation and every relabelling of the arms.
+  Differences with `prop:selfsimilar`(i)-(iii): (ii) and (iii), in words in the paper, are said on these
+  restrictions.
+- `selfsimilar_value`: $W$ is the least element of the set of the numbers $\sup_hr_1(Q,h)$, for the
+  $Q\in\mathcal W_\infty$ that are equal to their image by every change of the unit of time. This is the last
+  sentence of `prop:selfsimilar`. Differences: none.
+- `known_average`: with two arms, some $Q^{\mathrm m}\in\mathcal W_\infty$ has all these properties. Almost surely
+  the clock of an arm does not move on an open interval where its reward path is below that of the other
+  arm. For every $t>0$, $d\in\mathbb R$ and $Q\in\mathcal W_\infty$, $r_t(Q^{\mathrm m},(d,-d))$ is at most the
+  larger of $r_t(Q,(d,-d))$ and $r_t(Q,(-d,d))$. Restricted to the instances $(d,-d)$, the known-horizon value
+  is finite and equal to the anytime value; $Q^{\mathrm m}$ attains the second one, and its restriction to
+  $[0,1]$ is in $\mathcal W$ and attains the first one. Differences with `prop:known-average`: none.
+- `scaling_rescale`: for $Q\in\mathcal W_\infty$ and $t>0$, and for $Q\in\mathcal W$ and $t\in(0,1]$,
+  $Q^{[t]}\in\mathcal W$ and $r_t(Q,h)=\sqrt t\,r_1(Q^{[t]},\sqrt t\,h)$ for every $h$. This is `lem:scaling`(i).
+  Differences: none.
+- `scaling_extend`: for $Q\in\mathcal W$ and $L>0$, some $Q'\in\mathcal W_\infty$ has $Q'^{[L]}=Q$. This is
+  `lem:scaling`(ii). Differences: none.
+- `scaling_translate`: let $t\in(0,1]$. The map $Q\mapsto Q^{[t]}$ is a map of probabilities, continuous on
+  $\mathcal W$ for the weak topology. For $Q\in\mathcal W$ and $c\in\mathbb R$,
+  $(\mathsf T_cQ)^{[t]}=\mathsf T_{c\sqrt t}Q^{[t]}$; and if $\mathsf T_cQ=Q$, then
+  $\int\ell_{g+c\mathbf 1}(t)\,\psi\,dQ=\int\ell_g(t)\,(\psi\circ\Phi_c)\,dQ$ for every $g$ and every
+  $\mathcal F_t$-measurable $\psi$ with values in $[0,\infty]$. This is `lem:scaling`(iii). Differences: none.
+- `scaling_compact`: a sequence in $\mathcal W_\infty$ has a subsequence, and there is $Q\in\mathcal W_\infty$, with
+  $r_t(Q_n,h)\to r_t(Q,h)$ along it for all $t>0$ and $h$. This is `lem:scaling`(iv). Differences: none.
 
 ## Plan of the next pull requests
 
-1. The main statements and the results that only need the anytime game and P001 (11 results): Theorems
-   `thm:main`, `thm:lower`, `thm:attain` and `thm:strict`, Propositions `prop:value`, `prop:selfsimilar` and
-   `prop:known-average`, Lemmas `lem:scaling`, `lem:local`, `lem:transfer` and `lem:pulled`. They may need two
-   pull requests.
-2. The likelihood without the average mean, the priors and the local game (9 results), with the definitions of
-   `def:local`, `def:spider` and `def:vectors`: Lemmas `lem:flat`, `lem:invariant`, `lem:escape`, `lem:prior`,
-   `lem:gauss`, `lem:informative`, `lem:spider`, `lem:optspider` and `lem:affine`.
-3. The policies (4 results), with the definitions of `def:extended`, `def:policy`, `def:virtual` and
-   `def:blockpolicy`: Theorem `thm:upper`, Lemmas `lem:fresh`, `lem:virtual` and `lem:run`.
-4. The lemmas on a policy that is good at all times (7 results), with the definition of `def:windows`: Lemmas
-   `lem:window`, `lem:follow`, `lem:blowup`, `lem:oneleader`, `lem:excursions`, `lem:ends` and `lem:minimal`.
-   They wait for an answer to the first open problem.
+1. Third pull request, the limits of policies (3 results): Lemmas `lem:local`, `lem:transfer` and
+   `lem:pulled`. The first two wait for the new version of the paper that answers the erratum E1
+   (`errata.md`: the sign of $c$). One structure should hold the conclusion of `lem:local` (`ν₀`, `D`, `s`,
+   `c`, the densities `p`), so that `lem:transfer` can assume it; its witness is $\nu_0=\mathcal N(0,1)$,
+   $s(z)=z$, $c=1$, for which the difference in (c) is $0$. In (c) the logarithm of a density equal to $0$ is
+   $-\infty$ in the paper and $0$ in Lean: the event must contain the paths that meet a zero of the density.
+   `lem:pulled` waits for the proof of `value_bounds` (open problem 2).
+2. Fourth pull request, the likelihood without the average mean, the priors and the local game (9 results),
+   with the definitions of `def:local`, `def:spider` and `def:vectors`: Lemmas `lem:flat`, `lem:invariant`,
+   `lem:escape`, `lem:prior`, `lem:gauss`, `lem:informative`, `lem:spider`, `lem:optspider` and `lem:affine`.
+3. Fifth pull request, the policies (4 results), with the definitions of `def:extended`, `def:policy`,
+   `def:virtual` and `def:blockpolicy`: Theorem `thm:upper`, Lemmas `lem:fresh`, `lem:virtual` and `lem:run`.
+4. Sixth pull request, the lemmas on a policy that is good at all times (7 results), with the definition of
+   `def:windows`: Lemmas `lem:window`, `lem:follow`, `lem:blowup`, `lem:oneleader`, `lem:excursions`,
+   `lem:ends` and `lem:minimal`. They wait for an answer to the first open problem.
 
 Points to settle there:
 
-* An upper limit at least $L$ is written `∀ c < L, ∃ᶠ T in atTop, c < …`, in `ℝ≥0∞`. The strict inequality
-  and the ratio of Theorem `thm:main`(iii) must both be frozen.
 * The integrals $\int_0^r\langle Y,v_j\rangle\,d\omega_j$ of the local game are integrals against the
   Stieltjes measure of a clock (Mathlib's `StieltjesFunction` accepts $[0,1]$ as a domain).
 * Lemmas `lem:gauss`, `lem:informative` and `lem:affine` are stated in the paper under Assumption `ass:good`, but
@@ -153,3 +240,8 @@ Points to settle there:
    every time $t$, does not seem to help: the same argument would then contradict it. The owner has to
    decide whether these seven lemmas are frozen without a witness, or are steps of the proof of
    Theorem `thm:strict` that are not frozen.
+2. **The witness of `lem:pulled`.** The lemma assumes a policy $Q\in\mathcal W$ with $r_u(Q,h)\le V\sqrt u$ for
+   all $u\in(0,1]$ and $h$. A witness is a policy that is good at all small times, which is the content of
+   $W_K<\infty$ (Proposition `prop:value`(iii), proved by restarts at geometric times). The simple policies of
+   the library are not good at all times. Once `value_bounds`, `value_attained` and `scaling_rescale` are
+   proved, the restriction to $[0,1]$ of a minimiser for $W_K$ is the witness; the lemma is frozen then.

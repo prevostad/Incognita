@@ -11,4 +11,4 @@ source = "[INC-P017, Definition def:limit]"
 witness = ["Incognita.StochasticBandits.LimitGame.isHalfLinePolicy_halfLineArmPolicy", "Incognita.StochasticBandits.LimitGame.exists_isHalfLinePolicy"]
 known_cases = ["Incognita.StochasticBandits.LimitGame.riskAt_halfLineArmPolicy"]
 exclusion = ["Incognita.StochasticBandits.LimitGame.not_isHalfLinePolicy_dirac"]
-non_vacuity = []
+non_vacuity = ["Incognita.P017.scaling_rescale_satisfiable", "Incognita.P017.scaling_compact_satisfiable", "Incognita.P017.known_average_satisfiable"]
