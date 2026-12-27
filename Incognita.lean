@@ -676,6 +676,7 @@ public import Incognita.P014.UninformedFit
 public import Incognita.P014.Units
 public import Incognita.P014.Witnesses
 public import Incognita.P015.Alternatives
+public import Incognita.P015.BoundaryUniform
 public import Incognita.P015.Calm
 public import Incognita.P015.CalmBatch
 public import Incognita.P015.CheapPath
@@ -683,9 +684,11 @@ public import Incognita.P015.ConfirmLearner
 public import Incognita.P015.Corollaries
 public import Incognita.P015.FamilyRegularity
 public import Incognita.P015.GaussianMin
+public import Incognita.P015.LastNoisy
 public import Incognita.P015.Leader
 public import Incognita.P015.LowerLimsup
 public import Incognita.P015.MainLower
+public import Incognita.P015.Minimax
 public import Incognita.P015.Nets
 public import Incognita.P015.Noise
 public import Incognita.P015.NoiseCeiling
@@ -694,6 +697,7 @@ public import Incognita.P015.Noisy
 public import Incognita.P015.OneBatch
 public import Incognita.P015.PathCost
 public import Incognita.P015.PathMeasure
+public import Incognita.P015.PhaseLimit
 public import Incognita.P015.Poor
 public import Incognita.P015.Price
 public import Incognita.P015.PriceLearner
@@ -705,6 +709,7 @@ public import Incognita.P015.Springs
 public import Incognita.P015.Threshold
 public import Incognita.P015.Unroll
 public import Incognita.P015.UpperBound
+public import Incognita.P015.UpperLimit
 public import Incognita.P015.UpperRegret
 public import Incognita.P015.Witnesses
 public import Incognita.P016.CappedDecomposition

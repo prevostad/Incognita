@@ -109,6 +109,11 @@ upper bound. The fifth one freezes Theorem `thm:price`, the last result, and bui
 | lem:noisy | lemma | Incognita.P015.measureReal_noisy_le | Step 1 of the proof |
 | lem:noisy | lemma | Incognita.P015.indicator_exp_le, Incognita.P015.exists_summable_le, Incognita.P015.noisy_arith | Step 2 of the proof, with a pointwise bound in place of Hölder's inequality; see "Proofs of the lemmas of the upper bound" |
 | thm:price | lemma | Incognita.P015.eventually_cost_le | the upper limit of the expected cost of the path |
+| lem:recursion | lemma | Incognita.P015.exists_rec_abs_sub_le | the lemma with one more step, whose value is not known to be at most $1/x^2$ |
+| thm:upper | lemma | Incognita.P015.calm_or_last_noisy, Incognita.P015.tendsto_integral_div_of_noisy | (ii), Steps 3 to 5 of the proof, for arbitrary noisy events; also used for `thm:boundary` |
+| thm:boundary | lemma | Incognita.P015.exists_phase, Incognita.P015.exists_calm_level | Step 1 (the phases) and Step 2 (the levels of noise) of the proof |
+| thm:boundary | lemma | Incognita.P015.exists_phase_limit | Steps 5 and 6 of the proof, for any pairs whose maps $F$ converge; a constant pair gives `thm:upper`(ii) |
+| thm:boundary | lemma | Incognita.P015.exists_integral_count_le | Step 3 of the proof, before the choice of the pairs |
 
 ### Checks of the definitions
 
@@ -138,7 +143,7 @@ them.
 ### The learner of the witnesses
 
 The hypotheses of the lower bounds hold together only if a `β`-uniform learner exists on a grid whose
-ratios tend to some $x>1$. NAP is one for $\beta>x$, by Theorem `thm:upper`, which is not proved in Lean yet.
+ratios tend to some $x>1$. NAP is one for $\beta>x$, by Theorem `thm:upper`, which was not proved in Lean when the witnesses were written.
 So `Incognita/P015/ConfirmLearner.lean` builds a simpler learner, `confirmAlg`, for two Gaussian arms on
 the grid $t_\ell=16^{2^{\ell-1}}$ ($x=2$), and proves
 $E_\mu[N_c(t_\ell)]\le3072^2(\log t_\ell)^4\Delta_c^{-4}$ for all $\mu\in[0,1]^2$ and $\ell\ge1$
@@ -588,6 +593,20 @@ Hölder's inequality.
 lower bound on the count comes from `lem:noise`(iii) (`evidence_le_mul_information_add`) and not from a direct computation with
 square roots. All the steps after Step 3 are for one history (`calm_of_history`).
 
+`thm:upper`(ii) and `thm:boundary`(i) (`Incognita/P015/UpperLimit.lean` and `Incognita/P015/BoundaryUniform.lean`) are two cases of
+one lemma, `exists_phase_limit` (`Incognita/P015/PhaseLimit.lean`): the pairs $(\bar\beta_k,\bar\omega_k)$ are given, their maps $F$
+converge uniformly on $[0,1/x^2]$ to that of a limit pair, and the phases are chosen long enough. The proof follows the paper, with
+three differences of form.
+
+* The phases are a function $\ell\mapsto\varphi(\ell)$ that increases one by one, and the phase $k\ge1$ starts after a given rank
+  (`exists_phase`).
+* Steps 4 and 5 of `thm:upper`(ii) are one pointwise bound (`tendsto_integral_div_of_noisy`): $N_c(t_\ell)$ is at most its value
+  without noise plus the sum over the noisy ranks $j$ of $N_c(t_{j+1})+C\log t_\ell$, so the events $E_\ell$ and $E_{\ell,j}$ are not
+  needed.
+* The noisy ranks are summed phase by phase, and $\sum_k2^{-k}$ is made small by the choice of the first phase.
+
+`cor:minimax` (`Incognita/P015/Minimax.lean`) takes $\omega=\varepsilon/3$ and $\beta=4x^2+3x/\varepsilon$.
+
 ## Proof of the price of optimality
 
 `thm:price` (`Incognita/P015/Price.lean`) follows the paper. With $\theta=\frac{x-1}{x+\beta}$ and
@@ -596,9 +615,11 @@ the paper's reduction to $\eta<\theta$.
 
 ## Plan of the next pull requests
 
-First the limit `thm:upper`(ii), `upper_limit`: all the lemmas that it uses are proved (`calm_batch`, `noisy_paths`,
-`rec_converges`, `one_batch`). Then `cor:minimax`, `minimax_constant`, and the two items of `thm:boundary`,
-`boundary_uniform` and `boundary_superpolynomial`.
+First `thm:boundary`(ii), `boundary_superpolynomial`, the last statement of the upper bound. `exists_phase_limit` gives its
+limit, with the pairs $\bar\beta_k=2(k+1)x^2/(x-\frac12)$, $\bar\omega_k=1/(k+1)$ (the phases start at $k=0$ in Lean), the limit pair
+$(\infty,0)$ and $z^\star=1/x^2$. Its argument `r` makes the phase $k$ start late enough for condition (d) of the paper and for the
+second claim of `one_batch` with $\delta_\ell\le1/k$. `exists_integral_count_le` gives the bound on the counts before the
+comparison with $\Psi$. The regret (Step 4) uses `unroll_batches`(iv) and `exists_integral_unrolled_le`, as in `upper_regret`.
 
 On the side of the lower bounds, `lem:llr` and `lem:middle` are still open. The Lean proofs of the theorems do not use them.
 
