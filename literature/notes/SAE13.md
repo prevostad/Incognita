@@ -44,3 +44,6 @@ stays low with probability about $n^{-2\rho(1+\sqrt\Delta)^2}$ (Berry–Esseen).
 to be checked and the definition of UCB($\rho$) was not read. In the source it is proved in §2.2, Theorem 4: (1−2ρ)-consistency
 from the upper bound with $\beta\to1$, and no $\alpha<1-2\rho$ from its second part. The definition is
 $B_{k,s,t}=\hat X_{k,s}+\sqrt{\rho\log t/s}$. §1.5 places "the problem of selectivity" in §4.
+
+`catalogue/attribution/P016.md` (2026-12-27): Theorem 6 is a statement in probability of the lower bound without source data (P016 credits that form to LR85,
+which was not read). P016 (version 1) does not cite SAE13.
