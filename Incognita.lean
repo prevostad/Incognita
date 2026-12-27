@@ -708,6 +708,7 @@ public import Incognita.P016.CappedExplore
 public import Incognita.P016.CappedUpperBound
 public import Incognita.P016.CeilingFormula
 public import Incognita.P016.ConstantConvex
+public import Incognita.P016.ExactAsymptotics
 public import Incognita.P016.ExchangeRate
 public import Incognita.P016.ExchangeRateSource
 public import Incognita.P016.InnerAlternative
@@ -721,6 +722,7 @@ public import Incognita.P016.SameLaws
 public import Incognita.P016.SamplePathLowerBound
 public import Incognita.P016.SeveralSources
 public import Incognita.P016.SeveralSourcesAlternative
+public import Incognita.P016.SourceBudget
 public import Incognita.P016.SourceData
 public import Incognita.P016.SourceGameStack
 public import Incognita.P016.StackChangeOfMeasure
