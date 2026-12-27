@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.riskAt"
+module = "Incognita.StochasticBandits.AnytimeGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:risk"
+meaning = "The risk at time t, r_t(Q, h) = E_Q[l_h(t) sum_k (max_i h_i - h_k) tau_k(t)]."
+conventions = "In [0, oo], a lower Lebesgue integral; at t = 1 on [0, 1] it is LimitGame.risk, by definition."
+source = "[INC-P017, Definition def:risk]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.riskAt_one", "Incognita.StochasticBandits.LimitGame.riskAt_zero", "Incognita.StochasticBandits.LimitGame.riskAt_halfLineArmPolicy", "Incognita.StochasticBandits.LimitGame.riskAt_map_rescaleMap"]
+exclusion = []
+non_vacuity = []

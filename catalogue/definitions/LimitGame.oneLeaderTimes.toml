@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.oneLeaderTimes"
+module = "Incognita.StochasticBandits.PosteriorStates"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:excursion"
+meaning = "The set O of the times u in (0, 1) at which the state of the path has exactly one leader."
+conventions = "A subset of [0, 1]; when it is open its connected components are the excursions."
+source = "[INC-P017, Definition def:excursion]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.StochasticBandits.LimitGame.oneLeaderTimes_eq_empty"]
+non_vacuity = []

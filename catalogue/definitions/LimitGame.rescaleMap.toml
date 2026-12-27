@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.rescaleMap"
+module = "Incognita.StochasticBandits.AnytimeGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:rescaled"
+meaning = "The map (x, a) -> (r^(-1/2) x o f, r^(-1) a o f) between spaces of paths, for a continuous change of time f."
+conventions = "The changes of unit of time are f(s) = t s with r = t > 0."
+source = "[INC-P017, Definition def:rescaled]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.measurable_rescaleMap", "Incognita.StochasticBandits.LimitGame.riskAt_map_rescaleMap"]
+exclusion = []
+non_vacuity = []

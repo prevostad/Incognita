@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.windowValue"
+module = "Incognita.StochasticBandits.AnytimeGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:anytime"
+meaning = "The value for the window [eta, 1], W_K^eta = min over Q in W of sup over t in [eta, 1] and h of r_t(Q, h) / sqrt t."
+conventions = "In [0, oo], written as an infimum; eta is a real number, used in (0, 1]."
+source = "[INC-P017, Definition def:anytime]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.windowValue_one", "Incognita.StochasticBandits.LimitGame.windowValue_anti"]
+exclusion = []
+non_vacuity = []

@@ -745,6 +745,8 @@ public import Incognita.P016.SuboptimalMean
 public import Incognita.P016.TypicalSamples
 public import Incognita.P016.UniformLLN
 public import Incognita.P016.Witnesses
+public import Incognita.StochasticBandits.AnytimeGame
+public import Incognita.StochasticBandits.AnytimeGameChecks
 public import Incognita.StochasticBandits.ExpFamilyClasses
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
@@ -764,6 +766,8 @@ public import Incognita.StochasticBandits.LimitGameVariance
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.Models
+public import Incognita.StochasticBandits.PosteriorStates
+public import Incognita.StochasticBandits.PosteriorStatesChecks
 public import Incognita.StochasticBandits.RandomizedMinimax
 public import Incognita.StochasticBandits.Relations
 public import Incognita.StochasticBandits.ScreenCore
