@@ -11,8 +11,9 @@ lift the certification of every paper built on them (AGENTS.md sections 5.6 and 
   chosen), `notebook/` (hints, dead ends; read only: your notes go in `blueprint.md`, in
   `formalisation.tex` and in your summary), `errata.md`, `statement-corrections.md`.
 - `.agents/library-index.md`: every declaration of `Incognita/`, `Statements/` and the
-  dependencies except Mathlib, one line each (AGENTS.md §6.7); then the files it points to, and
-  Mathlib (Grep with `path` set to `.lake/packages/mathlib/Mathlib`); `AGENTS.md` §6.
+  dependencies except TauCeti and Mathlib, one line each (AGENTS.md §6.7); then the files it points
+  to, TauCeti and Mathlib (Grep with `path` set to `.lake/packages/TauCeti/TauCeti`, then to
+  `.lake/packages/mathlib/Mathlib`); `AGENTS.md` §6.
 
 ## Steps
 
@@ -20,7 +21,7 @@ lift the certification of every paper built on them (AGENTS.md sections 5.6 and 
    `blueprint.md` or in the library; for each standard step, **search `.agents/library-index.md`
    before writing any general lemma** (several words and synonyms), LMLExplore first, including the
    section of its newest `main` (AGENTS.md section 6.7: never reprove under another name what is
-   only there), then Mathlib. **Close one
+   only there), then TauCeti and Mathlib. **Close one
    branch at a time** (owner, 2026-11-19): choose one frozen statement, or one node it needs, and
    prove it **end to end** before starting another branch; never add lemmas that no frozen
    statement of this pull request reaches. Prefer the statements that make another one non-vacuous

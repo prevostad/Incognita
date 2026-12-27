@@ -9,7 +9,7 @@ material is re-read, not only stored.
 `.agents/task.md` (possibly the items to revisit; `origin/main` is the commit you record),
 `catalogue/garden.md` (the log of previous passes), `catalogue/results/`,
 `catalogue/relations.toml`, `catalogue/definitions/`, `.agents/library-index.md` (every
-declaration of the library and of the dependencies except Mathlib, and its "Possible
+declaration of the library and of the dependencies except TauCeti and Mathlib, and its "Possible
 duplicates"), `papers/*/` (Main results, `blueprint.md`,
 `META.toml`), `roadmaps/*/directions.md`, `Incognita/`, `Statements/`; the certification
 (`python3 scripts/certify.py report`); `AGENTS.md` §6, §8 and §9.
@@ -37,7 +37,7 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
    3. **Duplicates**: the same lemma twice in the library, or a lemma the dependencies now provide.
       Start from the section "Possible duplicates" of `.agents/library-index.md` (heuristic
       warnings: same last name component, or same one-line signature; check each in the source)
-      for the items you examine, then search the index for their lemmas. **Never add a new copy**: re-prove the existing
+      for the items you examine, then search the index, then TauCeti (Grep with `path` set to `.lake/packages/TauCeti/TauCeti`), for their lemmas. **Never add a new copy**: re-prove the existing
       one from the other (or from the dependency) and turn the copy into a deprecated alias
       (AGENTS.md §6.3); record a relation `duplicate`.
    4. **Definitions** of the same object: prove the equivalence if you can, and record
