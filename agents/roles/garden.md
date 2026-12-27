@@ -78,7 +78,8 @@ duplicates"), `papers/*/` (Main results, `blueprint.md`,
      paper states, or the confidence bands. A difference is `failed` only once a second computation
      finds it again. A number inside a theorem, proposition, corollary or lemma is a theoretical claim,
      proved in Lean, not here.
-   A check that covers the whole paper gets one row whose item is the paper alone (`P001`): level 3
+   A check that covers the whole paper gets one row whose item is the paper alone (`P001`; for
+   `back-translation`, `P001 (<n> frozen statements)`, all those that count): level 3
    needs it. If a pass covers only a part, its rows name the labels (`P001 fig:regret`), and the pass
    that finishes the rest adds the row of the whole paper, citing them. When the paper already has a
    row of the whole paper for this check (confirmed, failed or incomplete) below the last row `reset` of

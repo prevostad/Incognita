@@ -90,6 +90,9 @@ AGENTS.md §6.6 has the details. Three cases:
 Entry formats. The loop reads the heading `## E<k>` or `## SC<n>`, the line `- Frozen statement:`
 and the lines that start with `Revised in` or `Resolved by` (possibly as list items); entries are
 never renumbered, edited or deleted, later roles only add their line under them.
+CI (`scripts/certify.py check`) refuses an entry that closes nothing: the statement on `Resolved by`
+is frozen, of the same paper and on the result it replaces or that `- Node:` names; an `E<k>` has its
+`Revised in` line, with the new `paper.tex`, before `Resolved by`; `- Frozen statement:` has one name (one entry per statement).
 
 ```
 ## E1 (2026-11-20, prove, claude-opus-5-5)

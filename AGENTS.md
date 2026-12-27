@@ -423,6 +423,8 @@ General rules:
     be used by name without a node;
   - a proof longer than about a page is split into lemmas, by meaning rather than by length: the
     hierarchy follows mathematical importance, and the granular lemmas go to the appendices;
+  - every result is in one of these environments, in `paper.tex` itself (no `claim`, `theorem*`, `restatable`,
+    `\newtheorem`, `\input`): `certify.py check` refuses what it could not count;
   - no `\lean{…}` in `paper.tex`: the Lean names of its nodes are recorded in `blueprint.md` by
     `formalize-statements`; **never write `\leanok` or `\mathlibok`**: they come from the audit
     (inserted when the paper is built, never committed by an agent) and print the green
