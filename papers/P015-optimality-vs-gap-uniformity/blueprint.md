@@ -1,7 +1,7 @@
 # Blueprint of P015-optimality-vs-gap-uniformity
 
 Lean names of the paper's nodes. Statuses are computed by the audit, not stored here: in the table, the name
-after "proof:" is the name that the proof has or will have, and some of these proofs are not written yet.
+after "proof:" is the name of the proof.
 
 The paper has 29 results to freeze (theorems, corollaries, propositions and lemmas, cited results excepted),
 the lemmas of its appendices included. They do not fit in one statements pull request (AGENTS.md §6.1, at
@@ -114,6 +114,12 @@ upper bound. The fifth one freezes Theorem `thm:price`, the last result, and bui
 | thm:boundary | lemma | Incognita.P015.exists_phase, Incognita.P015.exists_calm_level | Step 1 (the phases) and Step 2 (the levels of noise) of the proof |
 | thm:boundary | lemma | Incognita.P015.exists_phase_limit | Steps 5 and 6 of the proof, for any pairs whose maps $F$ converge; a constant pair gives `thm:upper`(ii) |
 | thm:boundary | lemma | Incognita.P015.exists_integral_count_le | Step 3 of the proof, before the choice of the pairs |
+| thm:boundary | lemma | Incognita.P015.exists_rpow_le_of_one_lt | the part of Step 1 on $\Psi$ in (ii) |
+| thm:boundary | lemma | Incognita.P015.exists_regret_le, Incognita.P015.exists_tendsto_exponent | Step 4 of the proof: the regret for every exponent above the limit one, then one bound with an error $\delta_\ell\to0$ |
+| lem:llr | lemma | Incognita.P015.measureReal_le_abs_sum_le, Incognita.P015.sum_pull_lt_le | (i), Chebyshev's inequality for a sum over the first $n$ pulls of an arm, for any centred functions of the rewards |
+| lem:llr | lemma | Incognita.P015.measureReal_inter_sum_le_le_exp_mul | (ii), for any two sequences of kernels |
+| lem:middle | lemma | Incognita.P015.counts_of_cheap | the first two bounds of the lemma, for the counts of one path |
+| lem:middle | lemma | Incognita.P015.exists_middle_bound | Step 2 of the proof, for one slice, uniformly in $\varepsilon$ |
 
 ### Checks of the definitions
 
@@ -511,6 +517,14 @@ of a slice of large probability (`Incognita/P015/CheapPath.lean`): one of the $n
 and $v_\ell\le p/(2n)$ for $\ell$ large. The Lean proof takes $\eta_1=\eta/(8(1+\beta))$ and
 $\sigma=T^{-(\zeta+4\eta_1)/2}$, where the paper has $\eta/(4+6\beta)$ and $T^{-(\zeta+6\eta_1)/2}$.
 
+`lem:llr` and `lem:middle` are not used by the Lean proofs of the theorems. They have their own proofs.
+
+* `lem:llr` (`Incognita/P015/LogLikelihood.lean`) follows the paper. (ii) was the first half of the proof of
+  `measureReal_le_exp_add_exp_mul`, and is now a lemma on its own.
+* `lem:middle` (`Incognita/P015/MiddleBatch.lean`) follows the paper, with the slices of `measureReal_cheap_le_sum` and, in
+  Step 2, Chernoff's inequality (`exists_measureReal_le_exp_add`) in place of `lem:llr`. With
+  $n=\lfloor1/(\beta\eta)\rfloor+1$ slices it takes $p_1=p/(2n)$.
+
 `thm:lower`(ii), (iii) and the two corollaries follow the paper (`Incognita/P015/LowerLimsup.lean` and
 `Incognita/P015/Corollaries.lean`), with two small differences. The strict inequality in (ii) takes $\rho=\xi$ close to
 $\mu_a$ as in the paper, but uses the three-point identity
@@ -605,6 +619,11 @@ three differences of form.
   needed.
 * The noisy ranks are summed phase by phase, and $\sum_k2^{-k}$ is made small by the choice of the first phase.
 
+`thm:boundary`(ii) (`Incognita/P015/BoundarySuperpolynomial.lean`) is a third case of `exists_phase_limit`, with the pairs
+$\bar\beta_k=2(k+1)x^2/(x-\frac12)$, $\bar\omega_k=1/(k+1)$ (the phases start at $k=0$ in Lean) and the limit pair
+$(\infty,0)$. The regret is first bounded by $C_st_\ell^s$ for every $s>1-\frac1{2x}$, as in `thm:upper`(iii);
+`exists_tendsto_exponent` then gives one sequence $\delta_\ell\to0$.
+
 `cor:minimax` (`Incognita/P015/Minimax.lean`) takes $\omega=\varepsilon/3$ and $\beta=4x^2+3x/\varepsilon$.
 
 ## Proof of the price of optimality
@@ -615,13 +634,7 @@ the paper's reduction to $\eta<\theta$.
 
 ## Plan of the next pull requests
 
-First `thm:boundary`(ii), `boundary_superpolynomial`, the last statement of the upper bound. `exists_phase_limit` gives its
-limit, with the pairs $\bar\beta_k=2(k+1)x^2/(x-\frac12)$, $\bar\omega_k=1/(k+1)$ (the phases start at $k=0$ in Lean), the limit pair
-$(\infty,0)$ and $z^\star=1/x^2$. Its argument `r` makes the phase $k$ start late enough for condition (d) of the paper and for the
-second claim of `one_batch` with $\delta_\ell\le1/k$. `exists_integral_count_le` gives the bound on the counts before the
-comparison with $\Psi$. The regret (Step 4) uses `unroll_batches`(iv) and `exists_integral_unrolled_le`, as in `upper_regret`.
-
-On the side of the lower bounds, `lem:llr` and `lem:middle` are still open. The Lean proofs of the theorems do not use them.
+None: every frozen statement of the paper has a proof.
 
 ## Open problems
 
