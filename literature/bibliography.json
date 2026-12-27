@@ -1884,6 +1884,44 @@
     },
     "version": ""
   },
+  "BPY89": {
+    "uri": "https://www.numdam.org/item/SPS_1989__23__275_0/",
+    "citation": {
+      "id": "BPY89",
+      "type": "chapter",
+      "title": "On Walsh's Brownian motions",
+      "author": [
+        {
+          "family": "Barlow",
+          "given": "Martin"
+        },
+        {
+          "family": "Pitman",
+          "given": "Jim"
+        },
+        {
+          "family": "Yor",
+          "given": "Marc"
+        }
+      ],
+      "container-title": "Séminaire de Probabilités XXIII",
+      "collection-title": "Lecture Notes in Mathematics",
+      "collection-number": "1372",
+      "publisher": "Springer",
+      "page": "275-293",
+      "DOI": "10.1007/BFb0083979",
+      "URL": "https://www.numdam.org/item/SPS_1989__23__275_0/",
+      "issued": {
+        "date-parts": [
+          [
+            1989
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "BR60": {
     "uri": "https://doi.org/10.1214/aoms/1177705674",
     "citation": {
@@ -3697,6 +3735,34 @@
     "identifiers": {
       "doi": "10.1214/aoms/1177729991"
     },
+    "version": ""
+  },
+  "DS58": {
+    "uri": "",
+    "citation": {
+      "id": "DS58",
+      "type": "book",
+      "title": "Linear Operators, Part I: General Theory",
+      "author": [
+        {
+          "family": "Dunford",
+          "given": "Nelson"
+        },
+        {
+          "family": "Schwartz",
+          "given": "Jacob T."
+        }
+      ],
+      "publisher": "Interscience",
+      "issued": {
+        "date-parts": [
+          [
+            1958
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
     "version": ""
   },
   "EK86": {
@@ -7539,6 +7605,33 @@
       "arxiv": "1704.03631"
     },
     "version": "v1"
+  },
+  "Kol17a": {
+    "uri": "https://doi.org/10.1051/itmconf/20170901002",
+    "citation": {
+      "id": "Kol17a",
+      "type": "article-journal",
+      "title": "Minimax Normal Two-Armed Bandit with Indefinite Control Horizon",
+      "author": [
+        {
+          "family": "Kolnogorov",
+          "given": "Alexander"
+        }
+      ],
+      "container-title": "ITM Web of Conferences",
+      "volume": "9",
+      "page": "01002",
+      "DOI": "10.1051/itmconf/20170901002",
+      "issued": {
+        "date-parts": [
+          [
+            2017
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
   },
   "Kol20": {
     "uri": "https://doi.org/10.1134/S0032946020030059",

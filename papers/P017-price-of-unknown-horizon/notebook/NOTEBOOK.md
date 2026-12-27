@@ -72,6 +72,49 @@ Nothing below is proved in detail; none of it is claimed in the paper.
    on the tail faster than every power would suffice, but for many arms a minimax policy may leave an arm
    almost unpulled with a probability that is not small, and then the tail may really be polynomial.
 
+## 2026-12-27, revise (research round 1), claude-opus-5-6: W_K > V_K for every K
+
+Aim: the strong statement of C1. The stuck argument (items 1-7 above) needs the tail of the least favourable
+prior; power counting shows that a tail M^{-p} and an exploration threshold (p-2) log M are consistent for every
+p >= 3, so that route cannot work for K >= 5. New route, local, where the tail plays no role because all clocks are
+positive at a fixed time (the likelihoods are then Gaussian in g):
+
+1. *Reduction.* If V_K = V_{K-1} use induction (W_K >= W_{K-1} > V_{K-1}). If V_K > V_{K-1}, a policy that
+   eliminates one arm early has risk <= V_K - c for large spreads, so near-least favourable priors keep mass at
+   spreads of order one; their vague limit rho (a sub-probability) is not zero. Every statement below uses rho only.
+2. *Ties.* Exact computation: at a state where arms i, k have equal posterior means and a_i > a_k,
+   q_i < q_k with q_i = int (g_i - gbar)^2 Lambda_g rho. Proof: move along the tie curve from the symmetric state;
+   the derivative of q_i - q_k is -2A(1/u + Var(w)) < 0. Checked by `check_ties.py` (4000 random priors, K <= 5).
+3. *Blow-up at a tie.* On windows of length zeta after a tie, Q converges to a policy of a local game with payoff
+   E sum_j int <Y, v_j> d sigma_j, Y = sum N_l v_l, optimal at every horizon r in (0,1].
+4. *Minimal ties.* Take the smallest size of a tie at which an excursion of a strict leader ends. Near such a tie all
+   excursions end at the same tie set J, so the blow-up lives on a "spider" {-L w + p e_j}. Its payoff is explicit
+   (Walsh Brownian motion). Testing "pull arm l briefly, follow it while it leads, then restart" gives
+   |q_l - <v_l, v_pi>| <= kappa, and the algebra forces w >= 0 and q_j = max q for the arms used.
+5. So the arms used after such a tie have equal clocks. But at the end of an excursion of arm j the clock of j differs
+   from all the others almost surely (a Brownian motion has no atoms). Contradiction.
+
+Then, the other limits named by the judge:
+
+6. *Constant identified for Gaussian rewards only.* Solved up to epsilon (`thm:attain`). Dead end first: a screening phase at
+   every scale costs a constant fraction of the regret of each scale. What works: blocks of size delta times the past
+   pulls of the same arm, Gaussian noise that fills the variance up to sigma_bar^2 + delta, and only a one-sided
+   comparison of densities, 1 + O(B^{-1/8}), whose product over geometric blocks converges. Outliers (where the
+   comparison fails) are caught by (log t)^{10} separate samples; the exponents must satisfy 1/8 > 1/10, so that the
+   detection time exp((2B)^{1/10}) is negligible against the probability exp(-c B^{1/8}).
+7. *No structure of the optimal policy.* `prop:selfsimilar`: a minimiser that is invariant by scaling (Markov-Kakutani).
+   So W_K is the known-horizon game restricted to self-similar policies.
+8. *Size of the price.* `window_game.py`, multiplicative weights on a discretised game for two arms. Versions that failed: a
+   uniform time grid (much too coarse at the early horizons), bilinear interpolation (biased low, 0.61 for V_2), a free
+   start (the cost before the first time step was forgotten). Final: geometric time steps, cubic interpolation.
+   Ratios to the known horizon at equal step: 1.04 (window ratio 10), 1.06 (100 and 1000). Not certified.
+9. *Dependence on K.* Nothing proved. The strict inequality is local near a tie and gives no size.
+
+Two readings of the new proofs by agents that did not write them (same session, cold prompts). Corrected after them: the
+hypothesis of `lem:spider` was "no w_j is 1", which `lem:optspider` did not prove (with negative weights, w_j = 1 does not imply
+w = e_j: v = (1,0,1), (0,1,1), (2,1,1) gives w = (1, 1/2, -1/2)); it is now "w is not one of the e_j", which is all the proof
+needs. The neighbourhood in `lem:window` now has a free radius, since `lem:blowup` needs it small.
+
 ## Simulations
 
 - `sim.py tune` (1500 rounds): best parameters near b = 0.5, c = 0.4; c = 0 (follow the leader) diverges.
