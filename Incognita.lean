@@ -745,6 +745,7 @@ public import Incognita.P016.SuboptimalMean
 public import Incognita.P016.TypicalSamples
 public import Incognita.P016.UniformLLN
 public import Incognita.P016.Witnesses
+public import Incognita.P017.Witnesses
 public import Incognita.StochasticBandits.AnytimeGame
 public import Incognita.StochasticBandits.AnytimeGameChecks
 public import Incognita.StochasticBandits.ExpFamilyClasses
@@ -783,6 +784,7 @@ public import Incognita.StochasticBandits.TwoArmPolicies
 public import Incognita.StochasticBandits.TwoArmScheme
 public import Incognita.StochasticBandits.TwoArmTest
 public import Incognita.StochasticBandits.UCB
+public import Incognita.StochasticBandits.WorstCaseRegret
 public import Incognita.TransferBandits.BlockCappedUCB
 public import Incognita.TransferBandits.CappedTransfer
 public import Incognita.TransferBandits.CappedTransferChecks

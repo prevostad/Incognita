@@ -11,4 +11,4 @@ source = "[INC-P017, Definition def:anytime]"
 witness = []
 known_cases = ["Incognita.StochasticBandits.LimitGame.windowValue_one", "Incognita.StochasticBandits.LimitGame.windowValue_anti"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P017.value_attained_satisfiable", "Incognita.P017.value_window_satisfiable"]

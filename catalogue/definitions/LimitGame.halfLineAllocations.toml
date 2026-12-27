@@ -11,4 +11,4 @@ source = "[INC-P017, Definition def:limit]"
 witness = ["Incognita.StochasticBandits.LimitGame.halfLineArm_mem_halfLineAllocations"]
 known_cases = ["Incognita.StochasticBandits.LimitGame.measurableSet_setOf_mem_halfLineAllocations"]
 exclusion = ["Incognita.StochasticBandits.LimitGame.zero_not_mem_halfLineAllocations"]
-non_vacuity = []
+non_vacuity = ["Incognita.P017.scaling_rescale_satisfiable", "Incognita.P017.scaling_compact_satisfiable"]

@@ -1,0 +1,38 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P017.scaling_rescale
+sha256 ec102d24f430f0e8002f2a8c7a809382e5ccaa8c3cfb647d6cb35163848acb0c
+constant theorem Incognita.Statements.P017.scaling_rescale
+constant inductive Incognita.StochasticBandits.LimitGame.IsHalfLinePolicy
+constant inductive Incognita.StochasticBandits.LimitGame.IsLimitPolicy
+constant def Incognita.StochasticBandits.LimitGame.Omega
+constant def Incognita.StochasticBandits.LimitGame.OmegaHalfLine
+constant def Incognita.StochasticBandits.LimitGame.allocations
+constant def Incognita.StochasticBandits.LimitGame.filtration
+constant def Incognita.StochasticBandits.LimitGame.halfLineAllocations
+constant def Incognita.StochasticBandits.LimitGame.halfLineFiltration
+constant def Incognita.StochasticBandits.LimitGame.likelihood
+constant def Incognita.StochasticBandits.LimitGame.likelihoodAt
+constant def Incognita.StochasticBandits.LimitGame.loss
+constant def Incognita.StochasticBandits.LimitGame.lossAt
+constant def Incognita.StochasticBandits.LimitGame.rescaleHalfLine
+constant def Incognita.StochasticBandits.LimitGame.rescaleMap
+constant def Incognita.StochasticBandits.LimitGame.rescaleUnit
+constant def Incognita.StochasticBandits.LimitGame.risk
+constant def Incognita.StochasticBandits.LimitGame.riskAt
+constant def Incognita.StochasticBandits.LimitGame.unitDilation
+constant def Incognita.StochasticBandits.LimitGame.unitToHalfLine
+constant constructor Incognita.StochasticBandits.LimitGame.IsHalfLinePolicy.mk
+constant constructor Incognita.StochasticBandits.LimitGame.IsLimitPolicy.mk
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_3
+constant theorem Incognita.StochasticBandits.LimitGame.halfLineFiltration._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.halfLineFiltration._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.halfLineFiltration._proof_3
+constant theorem Incognita.StochasticBandits.LimitGame.likelihood._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.likelihoodAt._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.rescaleMap._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.unitDilation._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.unitToHalfLine._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.unitToHalfLine._proof_2

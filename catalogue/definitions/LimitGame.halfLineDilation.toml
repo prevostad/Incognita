@@ -11,4 +11,4 @@ source = "[INC-P017, Proposition prop:selfsimilar(i)]"
 witness = []
 known_cases = ["Incognita.StochasticBandits.LimitGame.selfScale_one"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P017.selfsimilar_policy_satisfiable", "Incognita.P017.selfsimilar_value_satisfiable"]
