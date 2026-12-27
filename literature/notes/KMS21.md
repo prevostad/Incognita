@@ -7,7 +7,8 @@
 | Read | NeurIPS PDF, text layer: §4 from Theorem 4.7, §5 in full (Algorithm 3, (2)–(4), Theorems 5.1–5.3). arXiv v1 PDF, text layer: Appendix B, Definitions B.1–B.5 and B.10–B.12, Lemma B.15 with its proof, B.3 (Lemma B.16, proof of Theorem 5.2), B.4 (proof of Theorem 5.3, Lemmas B.17–B.18). Not read: §1–§3, the rest of §4, §6–§7, Appendix A, the rest of Appendix B, Appendix C |
 | By, date | Claude Opus 5.6 (bibliographer), 2026-12-27 (attribution audit of P015) |
 
-Statements marked "verbatim" are transcribed from the text layer, formulas in LaTeX.
+Statements marked "verbatim" are transcribed from the text layer, formulas in LaTeX. The text layer of the arXiv PDF drops the
+letter $\epsilon$: Lemmas B.16 and B.18 were compared with the page images (pp. 30 and 33) on 2026-12-27.
 
 ## Results
 
@@ -22,9 +23,10 @@ next power of 2 (Algorithm 3). $B(t)$ is the last time before $t$ when a batch w
   and $\alpha>2$. Then, the regret of B-MOTS-J can be bounded as follows:
   $$R(T)=O\Bigl(\sqrt{KT}+\sum_{a=2}^k\Delta_a\Bigr),\qquad\lim_{T\to\infty}\frac{R(T)}{\log(T)}=\sum_{a:\Delta_a>0}\frac2{\Delta_a}.$$"
   The text before it says that B-MOTS-J "achieves both minimax and asymptotic optimality when the reward distribution is Gaussian".
-- **Lemma B.18 (arXiv, Appendix B.4), verbatim.** "for any $T>0$, $\epsilon>0$ that satisfies $\epsilon+\epsilon_T<\Delta_a$, we have
-  $$\mathbb E\Bigl[\sum_{s=1}^{T-1}\mathbb I\{G'_{ih(s)}(\epsilon)>1/T\}\Bigr]\le1+\frac4{\epsilon_T^2}+\frac{4\log T}{(\Delta_a-\epsilon-\epsilon_T)^2}.$$"
-  Lemma B.16 is the same with $\rho(\Delta_a-\epsilon-\epsilon_T)^2$ in the last denominator. Here $h(s)$ is "the largest power of 2 that is
+- **Lemma B.18 (arXiv, Appendix B.4, p. 33), verbatim.** "for any $\epsilon_T>0$, $\epsilon>0$ that satisfies $\epsilon+\epsilon_T<\Delta_a$, we have
+  $$\mathbb E\Bigl[\sum_{s=1}^{T-1}\mathbb I\{G'_{ih(s)}>1/T\}\Bigr]\le1+\frac4{\epsilon_T^2}+\frac{4\log T}{(\Delta_a-\epsilon-\epsilon_T)^2}.$$"
+  The index $i$ is the source's; the arm is $a$ in the rest of the lemma. Lemma B.16 (p. 30) is the same with $G'_{ah(s)}$ and with
+  $\rho(\Delta_a-\epsilon-\epsilon_T)^2$ in the last denominator. Here $h(s)$ is "the largest power of 2 that is
   less than or equal to" $s$ (Definition B.3).
 
 ## Reader's remark on the constant of Theorem 5.3 (not in the source)
