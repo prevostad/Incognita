@@ -4,7 +4,7 @@
 |---|---|
 | Work | M. Phan, P. Thomas, E. Learned-Miller, *Towards Practical Mean Bounds for Small Samples*, ICML 2021, PMLR 139:8567–8576 |
 | Identifiers | arXiv 2106.03163 |
-| Read | arXiv PDF, text layer: §1.1 (paragraph "Anderson's bound" and footnotes 8–9), §4.2 up to (43) (Definition 4.1, Lemma 4.1). Everything else not read. The PMLR version not compared |
+| Read | arXiv v5 PDF (25 October 2021), text layer: §1.1 (paragraph "Anderson's bound" and footnotes 8–9), §4.2 up to (43) (Definition 4.1, Lemma 4.1). Everything else not read. This is an extended version: footnote 4 says "This is an extended work of our paper (Phan et al., 2021)", that is, of the ICML paper. The section, statement and equation numbers used here are those of arXiv v5; they may differ in PMLR 139, which was not compared |
 | By, date | Claude Opus 5.6 (bibliographer), 2026-12-27 |
 
 ## Results

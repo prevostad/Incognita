@@ -4,8 +4,8 @@
 |---|---|
 | Work | A. Balsubramani, *Instance-dependent sequential limits as an exact information ledger*, arXiv preprint, 30 October 2026 |
 | Identifiers | arXiv 2610.42133 (v1, the only version seen) |
-| Read | v1 PDF, text layer: abstract, §1–§8, App. A.15 (Propositions A.27–A.29). Not read: §9–§12, the proofs (appendices B–C) |
-| By, date | Claude Opus 5.6 (bibliographer), 2026-12-24 |
+| Read | v1 PDF, text layer: abstract, §1–§8, App. A.15 (Propositions A.27–A.29); on 2026-12-27 (audit of P016), App. A.4–A.6 (Propositions A.6, A.7, A.9, A.10 and Corollary A.8, statements and comments). Not read: §9–§12, the proofs (appendices B–C) |
+| By, date | Claude Opus 5.6 (bibliographer), 2026-12-24 and 2026-12-27 |
 
 ## Results
 
@@ -25,6 +25,9 @@ $C_T(s)=-\log\int(dP_\nu)^s(dP_\lambda)^{1-s}$ on $\mathcal F_T$; $D_T$ the dive
   geometric-mean laws.
 - §7: for a fixed allocation at small separations $D_T/(2C_T(1/2))$ is close to 2; for an asymptotically optimal adaptive algorithm it
   falls toward 1, because the log-likelihood ratio concentrates.
+- **Propositions A.6, A.7, A.9, A.10 and Corollary A.8 (App. A.4–A.6)**: lower bounds on the expected pulls $\mathbb E_\nu[N_b(T)]$ or on the regret of a bandit without prior data.
+  A.6 is the Lai–Robbins and Burnetas–Katehakis bound for consistent algorithms, asymptotic; the others hold at a finite horizon (A.7 and A.8 after Lattimore and Szepesvári, A.9
+  and A.10 after Garivier, Ménard and Stoltz, as the source says). None is a bound in probability on $N_b(T)$.
 - **Proposition A.27**: the same bound for fixed-budget identification.
 
 No batches, no delayed feedback, and no asymptotic regret constant with the coefficient at $\frac12$, in the parts read.
@@ -37,3 +40,4 @@ No batches, no delayed feedback, and no asymptotic regret constant with the coef
 ## Where Incognita uses it
 
 The attribution audit of P012 (`catalogue/attribution/P012.md`): lem:mle, lem:fluct, thm:fluct.
+The attribution audit of P016 (`catalogue/attribution/P016.md`): searched for lower bounds with prior data; there are none in App. A.4–A.6.
