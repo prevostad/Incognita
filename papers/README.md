@@ -47,8 +47,8 @@ directory is ever deleted.
 
 The last condition that holds wins, in the order of the table (withdrawn over disputed over
 verified…). Entries of `errata.md` and `statement-corrections.md` are append-only (CI): never
-edited, renumbered or deleted; only `Revised in …` and `Resolved by …` lines are added under them. The loop computes what it needs from `main` (`scripts/loop.sh`: `statements_state`,
-`disputed_entries`, `freeze_entries` in `scripts/lib.sh`) and the audit's `--status`.
+edited, renumbered or deleted; only `Revised in …` and `Resolved by …` lines are added under them. The loop reads the state of each paper of `main` from
+`scripts/certify.py states`, with the audit's `--status`.
 
 ## Certification: computed, never stored
 

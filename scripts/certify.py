@@ -35,6 +35,9 @@
         "<D> <P><nnn>v<k>-><v>": dependencies of D revised since D cited them.
     certify.py [--repo DIR] disputed-deps
         "<D> <P>": papers depending on a disputed paper.
+    certify.py [--repo DIR] states [--audit FILE]
+        one line per paper, for the loop (cmd_states). FILE: the output of `lake exe audit --status`, `-` for
+        the standard input
     certify.py [--repo DIR] recheck-needed [--audit FILE]
         "<P> <check> <date>": Lean-verified papers disputed only by an earlier failed re-check
         whose library/statements/paper changed since that re-check (priority gardening targets).
@@ -468,7 +471,7 @@ def open_corrections(p):
 
 def waiting_entries(p):
     """[(id, old frozen statement (short name) or None, labels of its `- Node:` line)]: the entries that
-    wait for a statements pull request (freeze_entries of scripts/lib.sh): errata revised but not
+    wait for a statements pull request: errata revised but not
     resolved, statement corrections not resolved. Until then a claim of the paper has no correct
     frozen statement: the paper is not Lean-verified and the nodes have no green box (AGENTS.md 9)."""
     out = []
@@ -490,7 +493,7 @@ def lean_status(tree, audit_file):
                 if f.endswith(".lock"):
                     st[(d, f[:-5])] = "open"
     if audit_file:
-        with open(audit_file, encoding="utf-8") as f:
+        with (sys.stdin if audit_file == "-" else open(audit_file, encoding="utf-8")) as f:
             for line in f:
                 w = line.split()
                 if len(w) == 3 and w[2] in ("open", "proved", "refuted"):
@@ -1769,15 +1772,28 @@ def cmd_draw(args, tree):
     print("free D=%d C=%d" % (nd, nc))
 
 
-def cmd_unfrozen(args, tree):
-    """One line "<paper dir> <label> ..." per paper (not withdrawn) with results that have no frozen
-    statement yet (Paper.required_results): the loop runs formalize-statements on it again, and it
-    is not Lean-verified until they are frozen and proved (owner, 2026-12-01)."""
-    _ps, certs = certify(tree, getattr(args, "audit", None))
+def cmd_states(args, tree):
+    """One line per paper (not withdrawn), what the loop needs to choose its tasks (state_of in scripts/lib.sh):
+    `<paper dir> <statements> <level2> <disputed> <to-freeze> <missing>`, each list comma-separated, `-`
+    when empty.
+    - statements: `none` (no frozen statement); else, for those not superseded, `open` (one is still
+      open: prove has work), `settled` (none open, one refuted) or `proved`;
+    - level2: `yes` or `no`: Lean-verified (AGENTS.md 9), whatever disputes the paper besides;
+    - disputed: the errata neither revised nor resolved (revise);
+    - to-freeze: the entries that wait for a statements pull request (waiting_entries);
+    - missing: the results that have no frozen statement yet (Paper.required_results)."""
+    _ps, certs = certify(tree, args.audit)
+
+    def show(items):
+        return ",".join(x.replace(" ", "_") for x in items) or "-"
+
     for c in sorted(certs.values(), key=lambda x: x.paper.num):
-        if c.paper.withdrawn or not c.missing:
+        p, st = c.paper, set(c.frozen.values())
+        if p.withdrawn:
             continue
-        print("%s %s" % (c.paper.dir, " ".join(x.replace(" ", "_") for x in c.missing)))
+        state = "none" if not st else "open" if "open" in st else "settled" if "refuted" in st else "proved"
+        print(p.dir, state, "yes" if c.verified else "no", show(open_errata(p)), show(e[0] for e in c.waiting),
+              show(c.missing))
 
 
 # ---------------------------------------------------------------- dependencies
@@ -2092,7 +2108,7 @@ def main(argv):
     s = sub.add_parser("draw"); s.add_argument("roadmap")
     s.add_argument("--prs", required=True); s.add_argument("--seed", required=True)
     sub.add_parser("dependants")
-    s = sub.add_parser("unfrozen"); s.add_argument("--audit")
+    s = sub.add_parser("states"); s.add_argument("--audit")
     sub.add_parser("depchecks")
     s = sub.add_parser("disputed-deps"); s.add_argument("--audit")
     s = sub.add_parser("recheck-needed"); s.add_argument("--audit")
@@ -2116,7 +2132,7 @@ def main(argv):
             args.base = mb
     fn = {"report": cmd_report, "leanok": cmd_leanok, "bib": cmd_bib, "check": cmd_check,
           "items": cmd_items, "items-hash": cmd_items_hash, "draw": cmd_draw,
-          "dependants": cmd_dependants, "unfrozen": cmd_unfrozen,
+          "dependants": cmd_dependants, "states": cmd_states,
           "depchecks": cmd_depchecks, "disputed-deps": cmd_disputed_deps,
           "recheck-needed": cmd_recheck_needed,
           "add-candidates": cmd_add_candidates, "proposal": cmd_proposal,

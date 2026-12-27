@@ -609,42 +609,19 @@ mech_rebase() {  # pr H branch: 0 rebased and pushed, 1 needs an agent, 2 error,
 }
 
 # ---------------------------------------------------------------- what to do (SPEC 3.4, D5, D6)
+# The states of the papers are read once per pass (STATES, state_of in lib.sh). When they are unknown
+# (certify.py failed), choose_task proposes no task that needs them.
 paper_open_errata() {  # paper: disputed, not yet revised (an errata entry with neither "Revised in" nor "Resolved by")
-  [ -n "$(disputed_entries "$1")" ]
+  [ -n "$(state_of "$1" disputed)" ]
 }
 needs_statements() {  # paper: no frozen statement yet, entries waiting for corrected statements, or
                       # results of the paper without a frozen statement (owner, 2026-12-01)
-  [ -z "$(locks_of "$1")" ] || [ -n "$(freeze_entries "$1")" ] || has_unfrozen "$1"
+  [ "$(state_of "$1" statements)" = none ] || [ -n "$(state_of "$1" to-freeze)$(state_of "$1" missing)" ]
 }
-# has_unfrozen <paper>: some result of the paper has no frozen statement yet (certify.py unfrozen,
-# read once per pass). Non-zero when unknown: no task is started on an unknown.
-has_unfrozen() {
-  [ "$UNFROZEN_OK" = 1 ] && printf '%s\n' "$UNFROZEN" | awk -v p="$1" '$1 == p { f = 1 } END { exit !f }'
-}
-# unfrozen_results <paper>: those results, space-separated (empty if none or unknown).
-unfrozen_results() {
-  [ "$UNFROZEN_OK" = 1 ] && printf '%s\n' "$UNFROZEN" | awk -v p="$1" '$1 == p { $1 = ""; sub(/^ /, ""); print }'
-}
-# lean_verified <paper>: level 2 (AGENTS.md section 9): every frozen statement proved, every result of
-# the paper frozen and no entry waiting for a statement. Unknown counts as not verified.
+# lean_verified <paper>: level 2 (AGENTS.md section 9), with the audit of main. Unknown counts as not
+# verified.
 lean_verified() {
-  [ "$(statements_state "$1")" = verified ] && [ "$UNFROZEN_OK" = 1 ] && ! has_unfrozen "$1" \
-    && [ -z "$(freeze_entries "$1")" ]
-}
-# statements_state <paper>: none | open | verified | settled, from the audit status of main. Frozen
-# statements superseded by a resolved erratum or correction (papers/README.md) do not count.
-# open: some statement is still open (prove has work); verified: all proved; settled: none open,
-# some refuted (the paper is disputed or its corrected statements are frozen).
-statements_state() {
-  local n locks sup
-  locks=$(locks_of "$1")
-  [ -n "$locks" ] || { echo none; return; }
-  n=$(paper_num "$1")
-  if [ "$AUDIT_OK" != 1 ]; then echo open; return; fi
-  sup=$(superseded "$1" | tr '\n' ' ')
-  printf '%s\n' "$AUDIT" | awk -v n="$n" -v sup=" $sup " "$AWK_NUM"'
-    num($1) == n + 0 && index(sup, " " $2 " ") == 0 { seen = 1; if ($3 == "open") o = 1; else if ($3 == "refuted") r = 1 }
-    END { if (o || !seen) print "open"; else if (r) print "settled"; else print "verified" }'
+  [ "$AUDIT_OK" = 1 ] && [ "$(state_of "$1" level2)" = yes ]
 }
 # definitions_papers <roadmap>: the `definitions` papers of the roadmap on main.
 definitions_papers() {
@@ -686,6 +663,7 @@ accepted_unverified() {  # roadmap: papers on main not verified yet (the definit
   local r=$1 p c=0
   for p in $(papers_on_main); do
     [ "$(meta_get "$p" roadmap)" = "$r" ] || continue
+    [ "$(ls_main "papers/$p" | grep -cxF withdrawn.md)" = 0 ] || continue
     if paper_open_errata "$p"; then c=$(( c + 1 )); continue; fi
     [ "$(meta_get "$p" kind)" = definitions ] && continue
     lean_verified "$p" || c=$(( c + 1 ))
@@ -714,7 +692,7 @@ bib_targets() {  # the papers that wait for the bibliographer: external papers w
         && ! grep -qxF "literature/notes/$src.md" <<< "$notes" && { echo "$p"; continue; }
     fi
     # Novelty lives in catalogue/attribution/<prefix>.md (proof markers are additions only).
-    [ "$AUDIT_OK" = 1 ] && [ "$(meta_get "$p" kind)" = internal ] \
+    [ "$(meta_get "$p" kind)" = internal ] \
       && lean_verified "$p" \
       && ! grep -qxF "catalogue/attribution/$(printf '%s' "$p" | sed -E 's/^(P[0-9]+).*/\1/').md" <<< "$attr" \
       && echo "$p"
@@ -974,8 +952,8 @@ choose_task() {
     esac
     pick "$r" "$t" "$h" "$note" && return 0
   done
-  # main is red: no writing task (see 1).
-  [ "$MAIN_RED" = 1 ] && return 1
+  # main is red: no writing task (see 1); nor when the states of its papers are unknown.
+  [ "$MAIN_RED" = 1 ] || [ "$STATES_OK" != 1 ] && return 1
   # 3b. Priority gardening: a Lean-verified paper disputed only by an earlier failed re-check
   #     (after its fix landed, no open errata or statement corrections) is re-verified first so its
   #     dependants are uncapped.
@@ -1012,7 +990,7 @@ choose_task() {
     if [ "$(meta_get "$p" kind)" = definitions ]; then defs="$defs $p"; else rest="$rest $p"; fi
   done
   for p in $defs $rest; do
-    [ -n "$(freeze_entries "$p")" ] || continue
+    [ -n "$(state_of "$p" to-freeze)" ] || continue
     pick_statements "$p" && return 0
   done
   #    5c. revise: dependency checks, for papers that depend on a library paper revised since they
@@ -1031,7 +1009,7 @@ choose_task() {
   if [ "$AUDIT_OK" = 1 ]; then
     deps=$(certify_py dependants 2>/dev/null) || { log "certify.py dependants failed: no prove task in this pass"; deps=""; }
     for p in $(printf '%s\n' "$deps" | sort -k2,2nr -k1,1 | cut -d' ' -f1); do
-      [ "$(statements_state "$p")" = open ] || continue
+      [ "$(state_of "$p" statements)" = open ] || continue
       is_busy prove "$p" && continue
       pick prove "$p" "" "" && return 0
     done
@@ -1071,7 +1049,7 @@ choose_task() {
 }
 
 # ---------------------------------------------------------------- one pass
-MAIN_RED=0 AUDIT="" AUDIT_OK=0 MAIN_SHA="" UNFROZEN="" UNFROZEN_OK=0
+MAIN_RED=0 AUDIT="" AUDIT_OK=0 MAIN_SHA="" STATES="" STATES_OK=1
 one_pass() {  # 0 did something, 10 idle, 13 every possible task waits for its CLI's quota (QUOTA_SKIP), 11 GitHub unknown, 12 infrastructure failure, 3 logged out, 6 weekly cap
   STS=() LEAN=()
   NEEDS_REBASE=""
@@ -1089,9 +1067,12 @@ one_pass() {  # 0 did something, 10 idle, 13 every possible task waits for its C
     MAIN_RED=1
   else MAIN_RED=0; fi
   if AUDIT=$(audit_status); then AUDIT_OK=1; else AUDIT_OK=0; log "audit status of main unknown"; fi
-  # Results of accepted papers without a frozen statement (owner, 2026-12-01: Lean-verified means
-  # the whole paper). Unknown when certify.py fails: never read as "nothing missing".
-  if UNFROZEN=$(certify_py unfrozen 2>/dev/null); then UNFROZEN_OK=1; else UNFROZEN_OK=0; log "certify.py unfrozen failed: results to freeze unknown in this pass"; fi
+  if [ "$AUDIT_OK" = 1 ]; then STATES=$(paper_states "$AUDIT" 2>/dev/null); else STATES=$(paper_states 2>/dev/null); fi
+  if [ $? = 0 ]; then STATES_OK=1
+  else
+    [ "$STATES_OK" = 0 ] || record_event states-unknown - - "${M:0:12}"
+    STATES="" STATES_OK=0; log "certify.py states failed: only repairs, revisions and reviews in this pass"
+  fi
   # Merge one PR (or add the scripted commit an accepted paper needs first).
   try_merge && did=1
   # Roadmap proposals: veto windows, scripted approvals.

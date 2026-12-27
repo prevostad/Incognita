@@ -234,6 +234,7 @@ write_report() {
     done
     ev audit-failed | tail -n 1 | awk -F'\t' -v h="$(( INCOGNITA_AUDIT_RETRY / 3600 ))" \
       '{ print "- the audit build failed on " $5 " (tried again after " h " h on the same commit): prove, write-paper and the attribution audits wait for it" }'
+    ev states-unknown | tail -n 1 | awk -F'\t' '{ print "- `certify.py states` failed on main " $5 " (last at " $1 "): no writing task while it does" }'
     nocommit_list | while read -r r tg c st since; do
       echo "- $r $tg: $c sessions in a row ended without a commit on \`$st\` (since $since): it waits for a new head or a new main, at most $INCOGNITA_NOCOMMIT_NIGHTS nights (their summaries say why)"
     done

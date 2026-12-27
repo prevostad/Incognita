@@ -372,9 +372,9 @@ the same failure would get the same answer.
 its own clone of `main` (trusted after merge), cached per commit, never on agents' content. A paper is
 "verified" when it has lock files and every statement of its number is `proved`, except statements
 superseded by a resolved entry whose `Resolved by` line names another frozen statement of the same paper
-(`superseded` in `scripts/lib.sh`, as `scripts/certify.py`); "disputed" when `papers/<P>/errata.md` has an entry `## E<k>` with
-neither a `Revised in` nor a `Resolved by` line (formats: papers/README.md; parser: `entry_flags` in
-`scripts/lib.sh`). Locks: `--new-locks` writes missing locks only; `--refresh-new-locks` (writing roles,
+(`superseded` in `scripts/certify.py`); "disputed" when `papers/<P>/errata.md` has an entry `## E<k>` with
+neither a `Revised in` nor a `Resolved by` line (formats: papers/README.md). Both, and what
+remains to freeze, are computed in one place, `scripts/certify.py states`, which the loop reads once per pass. Locks: `--new-locks` writes missing locks only; `--refresh-new-locks` (writing roles,
 in their PR) rewrites only the locks absent from `origin/main`.
 
 `scripts/night.sh` supervises one night (started by `scripts/start-night.sh`, see "Launching a
