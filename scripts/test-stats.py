@@ -503,9 +503,6 @@ with tempfile.TemporaryDirectory() as t:
     ok("site: the numbers, with the cost at API prices and the papers it leaves out",
        "results proved in Lean out of" in shown["numbers"] and "The referees kept 4 of the open questions" in shown["numbers"]
        and "sessions of the loop would have cost about $" in shown["numbers"] and 'href="stats.json"' in shown["numbers"])
-    dg = dict(d, cost=dict(d["cost"], unpriced=2, estimated=dict(d["cost"]["estimated"], sessions=25)))
-    ok("site: the cost says what is estimated and what it leaves out", "at API prices, 25 of them estimated from similar "
-       "sessions, 2 without a known cost left out (" in S.html_site(dg)["numbers"])
     ok("json: serialisable", bool(json.dumps(d)))
 
     # ---- without a token: the repository's metrics only

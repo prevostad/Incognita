@@ -1769,12 +1769,10 @@ def html_site(d):
         out.append("The referees kept %d of the open questions left by the papers; %d are still open." % (
             sum(v["total"] for v in dirs), sum(v["open"] for v in dirs)))
     if c:
-        # A cost says how much of it is estimated, and what it leaves out (cost).
-        rough = ["%d of them estimated from similar sessions" % c["estimated"]["sessions"]] if c["estimated"]["sessions"] else []
-        rough += ["%d without a known cost left out" % c["unpriced"]] if c["unpriced"] else []
-        out.append("The {:,} sessions of the loop would have cost about ${:,.0f} at API prices{} (they ran on subscriptions); the "
+        # "about": the few sessions estimated or without a price are counted in stats.json only (owner, 2026-12-27).
+        out.append("The {:,} sessions of the loop would have cost about ${:,.0f} at API prices (they ran on subscriptions); the "
                    "interactive sessions, which wrote the {} papers of origin B or C, are not counted.".format(
-                       c["sessions"], c["usd"], "".join(", " + r for r in rough), sum(p["origin"][:1] in ("B", "C") for p in d["reuse"]["papers"].values())))
+                       c["sessions"], c["usd"], sum(p["origin"][:1] in ("B", "C") for p in d["reuse"]["papers"].values())))
     return {"size": svg_project_size(series), "ratios": ratios,
             "numbers": '<p>%s All the data: <a href="stats.json">stats.json</a>.</p>' % " ".join(out)}
 
