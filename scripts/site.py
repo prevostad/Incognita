@@ -212,7 +212,7 @@ def row(p, c, pdf, blueprint, score, url):
     if blueprint and need:
         count = '<a href="%s" title="blueprint: each result with its Lean status">%s</a>' % (e(blueprint), count)
     cells = [("", int(p.num), link("<b>%s</b>" % e(p.prefix))),
-             ("c-ti", plain(title).lower(), '<div class="tw">%s%s</div>' % (
+             ("", plain(title).lower(), '<div class="tw">%s%s</div>' % (
                  link(e(title), ' class="tl" title="%s"' % e(plain(title))),
                  ' <span class="pill">setting</span>' if p.kind == "definitions" else "")),
              ("c-or", p.meta.get("origin") or "", S.origin_pill(p.meta.get("origin"))),

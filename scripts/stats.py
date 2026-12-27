@@ -1682,7 +1682,7 @@ def svg_project_size(series):
     W, H, PW, GAP, L, T, B = 960, 250, 300, 30, 40, 66, 24
     ph = H - T - B
     panels = (("Lean", "library and frozen statements", (("lean", "Lean", "var(--s1)"),), "line"),
-              ("Papers", "accepted by the referees", (("papers", "Papers", "var(--s1)"),), "paper"),
+              ("Papers", "accepted", (("papers", "Papers", "var(--s1)"),), "paper"),
               ("Infrastructure", "what runs the loop", tuple(
                   (k, n, "var(--s%d)" % (i + 1)) for i, (k, n) in enumerate(INFRA_PARTS)), "line"))
     out = ['<div class="fig-card wide"><svg viewBox="0 0 %d %d" role="img" aria-label="Lines of Lean, accepted '
@@ -1769,9 +1769,12 @@ def html_site(d):
         out.append("The referees kept %d of the open questions left by the papers; %d are still open." % (
             sum(v["total"] for v in dirs), sum(v["open"] for v in dirs)))
     if c:
-        out.append("The {:,} sessions of the loop would have cost about ${:,.0f} at API prices (they ran on subscriptions); the "
+        # A cost says how much of it is estimated, and what it leaves out (cost).
+        rough = ["%d of them estimated from similar sessions" % c["estimated"]["sessions"]] if c["estimated"]["sessions"] else []
+        rough += ["%d without a known cost left out" % c["unpriced"]] if c["unpriced"] else []
+        out.append("The {:,} sessions of the loop would have cost about ${:,.0f} at API prices{} (they ran on subscriptions); the "
                    "interactive sessions, which wrote the {} papers of origin B or C, are not counted.".format(
-                       c["sessions"], c["usd"], sum(p["origin"][:1] in ("B", "C") for p in d["reuse"]["papers"].values())))
+                       c["sessions"], c["usd"], "".join(", " + r for r in rough), sum(p["origin"][:1] in ("B", "C") for p in d["reuse"]["papers"].values())))
     return {"size": svg_project_size(series), "ratios": ratios,
             "numbers": '<p>%s All the data: <a href="stats.json">stats.json</a>.</p>' % " ".join(out)}
 
