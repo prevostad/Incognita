@@ -38,3 +38,4 @@ survey credits Jiang and Guan (2018, Theorem 1) and Shapiro (2017, Example 3.7) 
 ## Where Incognita uses it
 
 `catalogue/attribution/P013.md`: lem:tv-max-mean.
+`catalogue/attribution/P016.md`: lem:ceiling, total variation case ($1-\int_0^1(F-L)_+$ is another form of the same value).

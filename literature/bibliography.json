@@ -1193,6 +1193,41 @@
     },
     "version": ""
   },
+  "BCB12": {
+    "uri": "https://doi.org/10.1561/2200000024",
+    "citation": {
+      "id": "BCB12",
+      "type": "article-journal",
+      "title": "Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems",
+      "author": [
+        {
+          "family": "Bubeck",
+          "given": "Sébastien"
+        },
+        {
+          "family": "Cesa-Bianchi",
+          "given": "Nicolò"
+        }
+      ],
+      "container-title": "Foundations and Trends in Machine Learning",
+      "volume": "5",
+      "issue": "1",
+      "page": "1-122",
+      "DOI": "10.1561/2200000024",
+      "issued": {
+        "date-parts": [
+          [
+            2012
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1561/2200000024",
+      "arxiv": "1204.5721"
+    },
+    "version": "arXiv v2 (3 Nov 2012)"
+  },
   "BCL13": {
     "uri": "https://arxiv.org/abs/1209.1727",
     "citation": {
@@ -2514,6 +2549,36 @@
     },
     "version": ""
   },
+  "CK15": {
+    "uri": "https://arxiv.org/abs/1505.02865",
+    "citation": {
+      "id": "CK15",
+      "type": "article",
+      "title": "Asymptotic Behavior of Minimal-Exploration Allocation Policies: Almost Sure, Arbitrarily Slow Growing Regret",
+      "author": [
+        {
+          "family": "Cowan",
+          "given": "Wesley"
+        },
+        {
+          "family": "Katehakis",
+          "given": "Michael N."
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2015
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1505.02865"
+    },
+    "version": "arXiv v2 (17 Dec 2015)"
+  },
   "CL16": {
     "uri": "https://proceedings.mlr.press/v49/carpentier16.html",
     "citation": {
@@ -3235,6 +3300,53 @@
       "doi": "10.1214/aos/1176347765"
     },
     "version": ""
+  },
+  "DGP18": {
+    "uri": "https://proceedings.mlr.press/r16/degenne18a.html",
+    "citation": {
+      "id": "DGP18",
+      "type": "paper-conference",
+      "title": "Bandits with Side Observations: Bounded vs. Logarithmic Regret",
+      "author": [
+        {
+          "family": "Degenne",
+          "given": "Rémy"
+        },
+        {
+          "family": "Garcelon",
+          "given": "Evrard"
+        },
+        {
+          "family": "Perchet",
+          "given": "Vianney"
+        }
+      ],
+      "container-title": "Proceedings of the 34th Conference on Uncertainty in Artificial Intelligence",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "R16",
+      "page": "466-475",
+      "editor": [
+        {
+          "family": "Globerson",
+          "given": "Amir"
+        },
+        {
+          "family": "Silva",
+          "given": "Ricardo"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2018
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1807.03558"
+    },
+    "version": "arXiv v1 (10 Jul 2018)"
   },
   "DHK08": {
     "uri": "https://www.learningtheory.org/colt2008/papers/80-Dani.pdf",
@@ -4677,6 +4789,41 @@
     },
     "version": ""
   },
+  "GM22": {
+    "uri": "https://doi.org/10.1287/msom.2022.1116",
+    "citation": {
+      "id": "GM22",
+      "type": "article-journal",
+      "title": "Adaptive Sequential Experiments with Unknown Information Arrival Processes",
+      "author": [
+        {
+          "family": "Gur",
+          "given": "Yonatan"
+        },
+        {
+          "family": "Momeni",
+          "given": "Ahmadreza"
+        }
+      ],
+      "container-title": "Manufacturing & Service Operations Management",
+      "volume": "24",
+      "issue": "5",
+      "page": "2666-2684",
+      "DOI": "10.1287/msom.2022.1116",
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1287/msom.2022.1116",
+      "arxiv": "1907.00107"
+    },
+    "version": "arXiv v6 (18 Dec 2020)"
+  },
   "GMS19": {
     "uri": "https://doi.org/10.1287/moor.2017.0928",
     "identifiers": {
@@ -4903,6 +5050,41 @@
       "arxiv": "2610.18055"
     },
     "version": "v1"
+  },
+  "GYZ23": {
+    "uri": "https://arxiv.org/abs/2308.03572",
+    "citation": {
+      "id": "GYZ23",
+      "type": "article",
+      "title": "Efficient Transfer Learning via Causal Bounds",
+      "author": [
+        {
+          "family": "Gong",
+          "given": "Xueping"
+        },
+        {
+          "family": "You",
+          "given": "Wei"
+        },
+        {
+          "family": "Zhang",
+          "given": "Jiheng"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      },
+      "note": "arXiv v5 (9 Jul 2025); v1 (7 Aug 2023), by Gong and Zhang, has the title 'Provably Efficient Learning in Partially Observable Contextual Bandit'"
+    },
+    "identifiers": {
+      "arxiv": "2308.03572"
+    },
+    "version": "arXiv v5 (9 Jul 2025)"
   },
   "GZ09": {
     "uri": "https://doi.org/10.1214/08-AAP589",
@@ -9397,6 +9579,53 @@
       "doi": "10.1214/aos/1176343284"
     },
     "version": ""
+  },
+  "PTL21": {
+    "uri": "https://proceedings.mlr.press/v139/phan21a.html",
+    "citation": {
+      "id": "PTL21",
+      "type": "paper-conference",
+      "title": "Towards Practical Mean Bounds for Small Samples",
+      "author": [
+        {
+          "family": "Phan",
+          "given": "My"
+        },
+        {
+          "family": "Thomas",
+          "given": "Philip"
+        },
+        {
+          "family": "Learned-Miller",
+          "given": "Erik"
+        }
+      ],
+      "container-title": "Proceedings of the 38th International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "139",
+      "page": "8567-8576",
+      "editor": [
+        {
+          "family": "Meila",
+          "given": "Marina"
+        },
+        {
+          "family": "Zhang",
+          "given": "Tong"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2106.03163"
+    },
+    "version": "arXiv v5 (25 Oct 2021), extended version of the ICML paper; parts cited with its numbering"
   },
   "PTRL21": {
     "uri": "https://proceedings.mlr.press/v139/papini21a.html",

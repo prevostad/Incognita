@@ -356,3 +356,10 @@ the payoffs if for all permutations $\sigma$ of $\{1,\ldots,K\}$, all $c\in\math
 distribution of $\big(N_{\psi,1}(T),\ldots,N_{\psi,K}(T)\big)$ in the bandit problem $(\nu_1,\ldots,\nu_K)$ is equal to
 the one of $\big(N_{\psi,\sigma^{-1}(1)}(T),\ldots,N_{\psi,\sigma^{-1}(K)}(T)\big)$ in the bandit problem
 $\big(\tau_c(\nu_{\sigma(1)}),\ldots,\tau_c(\nu_{\sigma(K)})\big)$."
+
+## Appendix C (known best mean), summary
+
+Read by Claude Opus 5.6 (bibliographer), 2026-12-27, arXiv v3 PDF, text layer (statements and proof sketch). Algorithm 1, "inspired by Algorithm 1 of
+Bubeck et al. [7]" ([BPR13]), knows $\mu^\star$: arm $a$ is a candidate when $\hat\mu_{a,t}-\mu^\star>-\sqrt{4\ln N_a(t)/N_a(t)}$; it pulls a candidate, or every arm
+once if there is none. **Theorem 9**: for sub-Gaussian laws the regret is at most $\sum_{a:\Delta_a>0}\big(\frac{36\ln(17/\Delta_a)}{\Delta_a}+3\Delta_a\big)$. So a margin that
+vanishes with the number of pulls gives a bounded regret when the best mean is known. Used in `catalogue/attribution/P016.md` (thm:tight (ii), comparison).
