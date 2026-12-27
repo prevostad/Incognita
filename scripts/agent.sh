@@ -273,7 +273,7 @@ meta_lines_at() {  # ref roadmap: "paper<TAB>directions<TAB>kind" of the papers 
   local ref=$1 r=$2 p m
   for p in $(repo_git ls-tree --name-only "$ref:papers" 2>/dev/null | grep -E '^P[0-9]+-'); do
     m=$(repo_git show "$ref:papers/$p/META.toml" 2>/dev/null) || continue
-    printf '%s\n' "$m" | grep -Eq "^roadmap[[:space:]]*=[[:space:]]*\"$r\"" || continue
+    printf '%s\n' "$m" | gq -E "^roadmap[[:space:]]*=[[:space:]]*\"$r\"" || continue
     printf '%s\t%s\t%s\n' "$p" "$(printf '%s\n' "$m" | sed -n -E 's/^directions[[:space:]]*=[[:space:]]*(.*)/\1/p' | head -n 1)" \
       "$(printf '%s\n' "$m" | sed -n -E 's/^kind[[:space:]]*=[[:space:]]*"([a-z]+)".*/\1/p' | head -n 1)"
   done
@@ -543,7 +543,7 @@ if [ "$role" = propose-roadmap ]; then
       rm_text=$(show_main "roadmaps/$r/ROADMAP.md") || continue
       st=$(printf '%s\n' "$rm_text" | sed -n -E 's/^\| Status \| \*\*([a-z]+)\*\*.*/\1/p' | head -n 1)
       dom=$(printf '%s\n' "$rm_text" | sed -n -E 's/^\| Domain \| `?([a-z0-9-]+)`?.*/\1/p' | head -n 1)
-      kn=$(show_main "roadmaps/$r/KNOWN.md" | head -n 1)
+      kn=$(show_main "roadmaps/$r/KNOWN.md" | sed -n 1p)
       ext=$(ls_main "roadmaps/$r/extensions" | tr '\n' ' ')
       fr=$(certify_py items "$r" --free 2>/dev/null | cut -d' ' -f1 | tr '\n' ' ')
       echo "| $r | ${st:-?} | ${dom:-?} | ${kn:-?} | ${ext:--} | ${fr:-none} |"
@@ -551,7 +551,7 @@ if [ "$role" = propose-roadmap ]; then
     echo
     echo "Domains of the approved roadmaps (a proposal inside one of them is approved after a veto"
     echo "window; a new domain needs the owner's explicit approval): $(for r in $(ls_main roadmaps); do
-        show_main "roadmaps/$r/ROADMAP.md" | grep -q '^| Status | \*\*approved' || continue
+        roadmap_approved "$r" || continue
         show_main "roadmaps/$r/ROADMAP.md" | sed -n -E 's/^\| Domain \| `?([a-z0-9-]+)`?.*/\1/p' | head -n 1
       done | sort -u | tr '\n' ' ')"
   } > "$ctx/roadmaps.md"
@@ -965,7 +965,7 @@ quota_cut=false
 [ -e "$tmp/cap-stop" ] && cut_reason=cap
 if [ "$is_error" = true ] && [ -z "$cut_reason" ]; then
   log "session error text: $(printf '%s' "$errtext" | one_line 300)"
-  if printf '%s' "$errtext" | grep -qiE "$LOGOUT_RE"; then
+  if printf '%s' "$errtext" | gq -iE "$LOGOUT_RE"; then
     record_event stop "$role" "$target" "$INCOGNITA_AGENT_CLI logged out"
     printf '%s\n' "$INCOGNITA_AGENT_CLI" > "$INCOGNITA_STATE/logged-out"   # read by loop.sh and night.sh
     if is_agy; then
@@ -977,7 +977,7 @@ if [ "$is_error" = true ] && [ -z "$cut_reason" ]; then
     exit 3
   fi
   limited=false reset=""
-  if printf '%s' "$errtext" | grep -qiE "$LIMIT_RE"; then
+  if printf '%s' "$errtext" | gq -iE "$LIMIT_RE"; then
     limited=true reset=$(limit_reset "$errtext")
   elif [ "$refused_at_start" = true ]; then
     # Refused at the start without a recognised message: a scoped limit at 100 % (one model's weekly
@@ -1239,8 +1239,8 @@ note_progress() {  # [new head]: updates the counter "stall <pr>" of a draft rou
   d=$(paper_of_ref "$H" | head -n 1)
   l=$(sed -n -E 's/^(- )?Progress: *`?([a-z]+:[A-Za-z0-9_.:-]+)`?.*/\2/p' "$summary" | head -n 1)
   if [ -n "${1:-}" ] && [ -n "$l" ] && [ -n "$d" ] \
-      && result_labels "$1" "$d" | grep -qxF -e "$l" \
-      && ! result_labels "$H" "$d" | grep -qxF -e "$l"; then
+      && result_labels "$1" "$d" | gq -xF -e "$l" \
+      && ! result_labels "$H" "$d" | gq -xF -e "$l"; then
     counter_set "stall $pr" 0
     progress_label=$l
     record_event progress "$role" "$pr" "$l"

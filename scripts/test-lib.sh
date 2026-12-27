@@ -151,6 +151,24 @@ try() {  # name role paper expect(0 pass, 1 refuse) setup-commands
   ok "whitelist: $name" '[ "$rc" = "$expect" ]'
   [ "$rc" = "$expect" ] || cat "$t/why"
 }
+# A long text at the left of a pipe (incident of 2026-12-26): the test at its right must read it all.
+ok "gq: finds a line at the start of a long input, as at its end; no match is no" \
+  '{ echo first; seq 200000; } | gq -x first && seq 200000 | gq -x 200000 && ! seq 200000 | gq -x none && ! : | gq x'
+{ echo 'Reviewed by owner: 2026-11-14'; seq 1 40000; } > roadmaps/BB/KNOWN.md
+{ cat roadmaps/BB/ROADMAP.md; seq 1 40000; } > "$t/rm.md"; mv "$t/rm.md" roadmaps/BB/ROADMAP.md
+git commit -qam long && git update-ref refs/remotes/origin/main HEAD
+ok "roadmaps_writable: long ROADMAP.md and KNOWN.md (200 KB)" '[ "$(roadmaps_writable)" = BB ]'
+{ echo 'Reviewed by owner: no'; echo 'Reviewed by owner: 2026-11-14'; seq 1 40000; } > roadmaps/BB/KNOWN.md
+git commit -qam unread && git update-ref refs/remotes/origin/main HEAD
+ok "roadmaps_writable: only the first line of KNOWN.md counts" '[ -z "$(roadmaps_writable)" ] && ! known_reviewed BB && roadmap_approved BB'
+{ echo 'Reviewed by owner: 2026-11-14'; seq 1 40000; } > roadmaps/BB/KNOWN.md; sed -i 's/\*\*approved\*\*/**proposed**/' roadmaps/BB/ROADMAP.md
+git commit -qam proposed && git update-ref refs/remotes/origin/main HEAD
+ok "roadmaps_writable: not a proposed roadmap" '[ -z "$(roadmaps_writable)" ] && known_reviewed BB && ! roadmap_approved BB'
+git update-ref refs/remotes/origin/main "$base"
+try "a secret at the start of a long diff refused" write-paper "" 1 \
+  'mkdir -p papers/P001-t; { echo "sk-ant-""oat01-ABCDEFGHIJKLMNOPQRSTUV"; seq 1 60000; } > papers/P001-t/paper.tex'
+ok "whitelist: that refusal names the secret" 'grep -q "looks like a secret" "$t/why"'
+try "a secret in a file with a NUL byte refused" write-paper "" 1 "mkdir -p papers/P001-t/notebook; printf 'a\\0b\\nkey: sk-an''t-ABCDEFGHIJKLMNOPQRSTUVWX\\n' > papers/P001-t/notebook/a.txt"
 try "write-paper adds a paper, notebook, exploration, literature" write-paper "" 0 \
   'mkdir -p papers/P001-test/notebook Exploration literature/notes; echo a > papers/P001-test/paper.tex; echo b > papers/P001-test/notebook/x.py; echo c > Exploration/A.lean; echo d > literature/notes/K.md'
 try "write-paper may not touch README.md" write-paper "" 1 'mkdir -p papers/P001-t; echo a > papers/P001-t/paper.tex; echo s >> README.md'
@@ -1217,6 +1235,11 @@ ok "Tau Ceti's rubrics are off by default (owner, 2026-11-20)" 'grep -qxF -- "$(
 
 # ---- scripts/stats.py on fixtures (no network)
 ok "stats.py: the fixture test (scripts/test-stats.py)" 'python3 -I "$here/test-stats.py" > "$t/stats.log" 2>&1 || { cat "$t/stats.log"; false; }'
+
+trap_lines() { grep -nE "\| *grep +([^|]* )?(-[a-zA-Z]*q|--quiet)|\| *head [^|)&;]*\| *(grep|gq)" "$@" | grep -vE "^[^:]*:[0-9]+: *#"; }
+printf '%s\n' 'x | grep -q a' 'x | grep -F -- a --quiet' 'x | head -1 | gq a' > "$t/traps.sh"
+ok "no \`| grep -q\` nor \`| head … | grep\` in the scripts of the loop: gq (scripts/lib.sh)" \
+  '[ "$(trap_lines "$t/traps.sh" /dev/null | wc -l)" = 3 ] && cat "$here"/{lib,loop,agent,agent-side,night,start-night}.sh >/dev/null && [ -z "$(trap_lines "$here"/{lib,loop,agent,agent-side,night,start-night}.sh)" ]'
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]
