@@ -3737,6 +3737,45 @@
     },
     "version": ""
   },
+  "EGKR11": {
+    "uri": "https://arxiv.org/abs/1110.6416",
+    "citation": {
+      "id": "EGKR11",
+      "type": "paper-conference",
+      "title": "Adaptive Hedge",
+      "author": [
+        {
+          "family": "van Erven",
+          "given": "Tim"
+        },
+        {
+          "family": "Grünwald",
+          "given": "Peter"
+        },
+        {
+          "family": "Koolen",
+          "given": "Wouter M."
+        },
+        {
+          "family": "de Rooij",
+          "given": "Steven"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems 24",
+      "page": "1656-1664",
+      "issued": {
+        "date-parts": [
+          [
+            2011
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1110.6416"
+    },
+    "version": "arXiv v1"
+  },
   "DS58": {
     "uri": "",
     "citation": {
@@ -8163,6 +8202,40 @@
       "doi": "10.1017/9781108571401"
     }
   },
+  "LS14": {
+    "uri": "https://proceedings.mlr.press/v32/luo14.html",
+    "citation": {
+      "id": "LS14",
+      "type": "paper-conference",
+      "title": "Towards Minimax Online Learning with Unknown Time Horizon",
+      "author": [
+        {
+          "family": "Luo",
+          "given": "Haipeng"
+        },
+        {
+          "family": "Schapire",
+          "given": "Robert E."
+        }
+      ],
+      "container-title": "Proceedings of the 31st International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "32",
+      "issue": "1",
+      "page": "226-234",
+      "issued": {
+        "date-parts": [
+          [
+            2014
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1307.8187"
+    },
+    "version": "arXiv v2"
+  },
   "LS17": {
     "uri": "https://proceedings.mlr.press/v54/lattimore17a.html",
     "citation": {
@@ -11763,6 +11836,33 @@
     },
     "identifiers": {
       "arxiv": "2609.13703"
+    },
+    "version": "v1"
+  },
+  "Yu11": {
+    "uri": "https://arxiv.org/abs/1103.3089",
+    "citation": {
+      "id": "Yu11",
+      "type": "article",
+      "title": "Structural Properties of Bayesian Bandits with Exponential Family Distributions",
+      "author": [
+        {
+          "family": "Yu",
+          "given": "Yaming"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "DOI": "10.48550/arXiv.1103.3089",
+      "issued": {
+        "date-parts": [
+          [
+            2011
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1103.3089"
     },
     "version": "v1"
   },

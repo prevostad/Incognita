@@ -16,7 +16,23 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
   $\bar\sigma W_K$ outside the Gaussian case (`thm:attain` has $+\varepsilon$; `oq:attain`); the behaviour
   of $W_K/V_K$ for many arms (`oq:K`); an explicit optimal policy (`prop:selfsimilar` gives its
   symmetries only).
-- Acceptance criteria: the item has none beyond its question.
+- Acceptance criteria of the roadmap, one by one:
+  1. model, class of algorithms, criterion: `thm:main` (regular class, anytime policies as in `def:regret`,
+     asymptotic constant of the worst-case regret, and a bound at every $T$);
+  2. closest known results, with failed derivations: next section;
+  3. an instance satisfying all hypotheses: `ex:instance`. The check against K1 concerns the
+     problem-dependent $\log T$ constant, on which a minimax constant says nothing; the class is not structured;
+  4. class for the lower bound: every policy, even one that knows $T$, judged on a window (`thm:lower`).
+     Algorithms for the upper bounds: `def:policy` and `def:blockpolicy`, with ties, start and tests fixed, given a
+     minimiser of the anytime game. The direction does not mention computation;
+  5. constants: $V_K$ and $W_K$ are values of games, not explicit, and depend on $K$ only; the constant $C$ of
+     `thm:attain` is existential and depends on $\varepsilon$, $K$ and the bounds of the class;
+  6. "optimal" is never defined: the exact constant pairs `thm:lower` and `thm:attain` in one class;
+  7. not routine: the known results give $V_K\le W_K$ and limit policies, never $W_K>V_K$;
+  8. not a building block;
+  9. only constants: C1 and D19 ask for them. Previous best: between $\bar\sigma V_K$ and
+     $3.34\,\bar\sigma V_K$ (P001 and restarts); now $\bar\sigma W_K$, with $W_K>V_K$;
+  10. C1 is a direction of the roadmap, not in its "not important" list.
 - Conventions: the limit policies on $[0,\infty)$ and the risk at time $t$ are added to P001's
   definitions; for $t=1$ they coincide.
 
@@ -27,6 +43,27 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
   allows a different policy at each horizon. Its upper bound with restarts gives an anytime constant
   $\varphi^{5/2}V_K$ (`prop:value`(iii)), never $V_K$, nor $W_K$. Its policy screens during $\delta T$ rounds, which an
   anytime policy cannot do at every scale; `thm:attain` uses blocks on the clock of each arm instead.
+- **[Adu26, Theorems 1 and 3, Corollary 1]** (two arms: every sequence of policies has a subsequence along which the
+  score and allocation processes converge jointly, also under local alternatives; the regret at the horizon
+  converges). The nearest result to `thm:lower`. *Attempt:* with bounded convergence it gives, for two arms, the
+  convergence of the regrets at all times $u$, that is `lem:transfer`. The derivation stops there: it contains no game over
+  times, so neither $W_K^\eta$ nor its limit $W_K$ (`prop:value`(ii)), no policy that attains $W_K$, and no comparison of $W_K$
+  with $V_K$. `lem:transfer` also covers every $K$, one-sided families and bounded perturbations, with a proof.
+- **K126 with [Adu25, Sections 2.4 and 5]** (diffusion limit: Bayes and minimax risk at a known horizon as the value of a
+  control problem). *Attempt:* applied at each horizon it gives, as P001, the lower bound $\bar\sigma V_K$ and one optimal policy
+  per horizon. Its equation is solved backwards from the known horizon; with a supremum over all
+  horizons there is no terminal time to start from, and nothing compares the two values.
+- **[HP23, Theorem 2]** (limit experiments with a fixed number of batches). *Attempt:* the policy may change at finitely
+  many fixed times only, so it does not represent a policy that adapts at every round, nor a supremum over all times.
+- **[LS14, Section 4.2, Theorem 3]** (two experts, adversarial losses: the supremum over the horizons of the regret divided by
+  its fixed-horizon value is at least $\sqrt2$ for every algorithm). The first strict price of an unknown horizon that we
+  found. *Attempt:* with full information the learner sees both losses at each round, so it does not choose the clock of the
+  observations, and the lower bound is a strategy of the adversary. Here the rewards are stochastic, there is no
+  adversary, and the obstruction is at the ties of the posterior means, which has no meaning there.
+- **INC-P009, `thm:main`** (exponential families, bounds uniform over the instances: the coefficient of $\log\log T$ in the number of
+  pulls of a bad arm is $-3/2$ for a known horizon and $-1/2$ for anytime policies). *Attempt:* the criterion is the second-order
+  term at gaps for which the regret is logarithmic. At gaps of order $T^{-1/2}$, which decide the minimax constant, such
+  expansions say nothing on the constant of $\sqrt T$. So it neither implies nor weakens `thm:main`.
 - **[HLPR20, Theorem 2.1]** (two experts, exact anytime constant $\gamma/2$ against $1/\sqrt{2\pi}$).
   *Attempt:* the lower bound there uses a random walk whose law does not depend on the learner; with
   bandit feedback the learner chooses the clock of the observations, and the state (difference of two
@@ -44,9 +81,10 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
   always equally informative, and `lem:informative` has no analogue.
 - **K20-K24** (minimax and anytime algorithms; [DP16, Theorem 3], [GHMS22, Theorem 3]): orders and large
   constants. *Attempt:* a constant above $V_K$ in an upper bound says nothing on a lower bound.
-- **K33** (anytime versus horizon-dependent robustness, [SA11, Theorem 3.3]): a separation for the upper
-  tail of the regret, not for its expectation in the minimax sense. It does not imply a separation of
-  the constants.
+- **K33 and K70** (anytime versus horizon-dependent robustness, [SA11, Theorem 3.3], which answers a conjecture of
+  [AMS09, Section 1]): a separation for the upper tail of the regret, not for its expectation in the minimax sense.
+  *Attempt:* the tail bounds are at a fixed instance as $T\to\infty$, and give no lower bound of order $\sqrt T$ that is uniform over
+  the instances. The paper cites both.
 
 ## Sanity checks
 
@@ -55,7 +93,8 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
 - Scale: $c\cdot$rewards multiplies $\bar\sigma$ and both sides by $c$. The upper bound is homogeneous.
 - $n=1$ in `thm:upper`: $R_1\le\sum_k\Delta_k$, true.
 - The argument of `thm:strict` must fail when the two arms are always equally informative (means of known
-  sum): it does, at `lem:informative` (the dispersions are then equal).
+  sum): it does, at `lem:informative` (the dispersions are then equal). Section 7 now proves directly, for two arms with a known
+  average mean, that the myopic policy is minimax at every horizon in the limit game.
 - It must also fail for a policy that is good at one time only: it does, because `lem:follow` then holds
   at $t=1$ only.
 - `lem:informative` checked numerically on random exchangeable priors and random ties
@@ -78,6 +117,8 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
    shrinks; the error $C\zeta^3Q(F)$ against a payoff of order $\zeta^{3/2}Q(F)$.
 4. `lem:run` with `lem:virtual`: a one-sided domination of densities, multiplied over a random number of blocks, and
    the independence of a run from the tests that stop it.
+5. The nodes made explicit in revision round 1 from the text of the earlier version: `lem:prior` (the limit prior, extracted along a
+   subsequence, with `eq:nondeg`), `lem:affine`, `def:windows` and `lem:excursions`. Their content did not change.
 
 ## Searches
 
@@ -99,6 +140,9 @@ All on 2026-12-27.
   "... \"random horizon\" minimax risk prior distribution of horizon known ...": [Kol17a]; no result with an unknown
   or adversarial horizon. "Barlow Pitman Yor \"On Walsh's Brownian motions\"": [BPY89]. "Markov-Kakutani ...
   \"V.10.6\"": the theorem number of [DS58], from citing works.
+- Revision round 1: no new search; the sources named by the referee and the judge were opened on arXiv or at the author's page
+  (next section). The referee's searches on the techniques of `lem:follow`, `lem:informative` (exchangeable prior), `lem:blowup` and
+  `lem:optspider` found no source, which agrees with ours.
 
 ## Reading notes
 
@@ -108,5 +152,12 @@ All on 2026-12-27.
 - [HLPR20]: arXiv v2, pp. 1-9 (Sections 1, 2.1, 2.2). The proofs were not read.
 - [BPY89]: pp. 275-279 (Section 1 and the start of Section 2).
 - [CGJLMVW26]: the abstract, through a fetch tool.
-- [Kol17a], [DS58]: not read; cited as "see also".
+- [LS14]: arXiv v2, Sections 1 to 4.2 (Theorems 2 and 3 as statements). The proofs were not read.
+- [EGKR11]: arXiv v1, Section 3 (Theorem 5 as a statement and the remark after it).
+- [BK18]: arXiv v1, Section 3.1 (practical considerations) and Corollary 10. [ACF02]: Section 2 (UCB2, Figure 2, Theorem 2 as a statement).
+- [Yu11]: the abstract page only; cited as "see also".
+- [Adu25], [Adu26] (v3; a version 4 of 22 December 2026 exists and was not read), [HP23], [Kol11], [Kol17], [Kol20], [SA11], [AMS09]:
+  through the notes of `literature/`, not opened again.
+- INC-P009 (version 2): Theorem 4.1 as a statement.
+- [Kol17a], [DS58], [Kie57], [Ste56], [Man87]: not read; cited as "see also" ([Kie57], [Ste56] and [Man87] from the source list of P001).
 - [KS91], [RY99], [Kni71] are cited for textbook facts or for priority, not read in this session.

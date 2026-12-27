@@ -115,6 +115,28 @@ hypothesis of `lem:spider` was "no w_j is 1", which `lem:optspider` did not prov
 w = e_j: v = (1,0,1), (0,1,1), (2,1,1) gives w = (1, 1/2, -1/2)); it is now "w is not one of the e_j", which is all the proof
 needs. The neighbourhood in `lem:window` now has a free radius, since `lem:blowup` needs it small.
 
+## 2026-12-27, revise (referee round 1), claude-opus-5-6
+
+No statement of a result and no step of a proof changed in substance. By defect:
+
+- SC1.1: optimal ratio of the restarts credited to AdaHedge (EGKR11) and BK18, after `prop:value` and in `sec:attribution`.
+- SC1.2: LS14 in the introduction, `sec:related`, `tab:comparison` and `sec:attribution` (`def:anytime`).
+- SC1.3: Adu25, HP23, Adu26 in `sec:related` and `sec:attribution`; comparison with Adu26 before `lem:transfer`.
+- SC1.4: DOSSIER, Closest known (Adu26, K126, HP23, LS14, P009), and the ten acceptance criteria.
+- SC1.5, SC1.6: new rows of `sec:attribution`, now three tables; "source not known" for `lem:blowup` and `lem:optspider`.
+- SC1.7: `sec:strict` proves that there is no price for h = (d,-d): the likelihood depends on X_1 - X_2, a Brownian motion under every
+  policy, so the symmetric Bayes risk is bounded below by a quantity that does not depend on the policy, and the myopic policy
+  attains it. The range of n is given in the introduction.
+- SC1.8: "Idea." in the eight proofs. SC1.10: opening sentences. SC1.11: SA11 and AMS09 in `sec:related`, with P009.
+- SC1.9: local game (N, sigma) -> (chi, omega); S, Phi, w, N renamed or removed in the proofs of `lem:flat`, `lem:escape`,
+  `lem:informative`, `lem:window`; the spread is defined in the appendix (`def:spread`). Items 2 to 4 above use the old letters.
+- SC1.12: displays in `lem:local`, `lem:transfer`, `lem:virtual`, `thm:attain`, `lem:flat`, `lem:escape`, `lem:window`, `lem:optspider`,
+  `lem:blowup`.
+- PF1.1, PF1.2: new nodes `lem:prior`, `def:spread`, `def:translation`, `def:rescaled`, `def:extended`, `ass:blocks`, `def:invariant`,
+  `def:bayes`, `def:state`, `lem:gauss`, `def:leaders`, `def:vectors`, `lem:affine`, `def:windows`, `def:excursion`, `lem:excursions`.
+- PF1.3: all `\uses` lists compared with the text by a script.
+- `oq:principle` is restricted to linear subspaces of means, as the referee suggested, which makes it a precise question.
+
 ## Simulations
 
 - `sim.py tune` (1500 rounds): best parameters near b = 0.5, c = 0.4; c = 0 (follow the leader) diverges.

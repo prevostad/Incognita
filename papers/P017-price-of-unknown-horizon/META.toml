@@ -16,5 +16,6 @@ depends_on = [
   "P001v7:lem:g-min",
   "P001v7:lem:g-act",
   "P001v7:lem:g-avg",
+  "P009v2:thm:main",
 ]
 keywords = ["anytime", "minimax constant", "unknown horizon", "limit game"]
