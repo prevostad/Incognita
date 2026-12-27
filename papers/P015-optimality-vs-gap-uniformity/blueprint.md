@@ -72,8 +72,8 @@ upper bound. The fifth one freezes Theorem `thm:price`, the last result, and bui
 | lem:net | frozen | Incognita.Statements.P015.suboptimal_net | (i), (ii); proof: Incognita.P015.suboptimal_net |
 | lem:onestep | frozen | Incognita.Statements.P015.one_batch | the two claims; proof: Incognita.P015.one_batch |
 | lem:unroll | frozen | Incognita.Statements.P015.unroll_batches | (i)-(iv); modelling decision 32; proof: Incognita.P015.unroll_batches |
-| lem:path | frozen | Incognita.Statements.P015.calm_batch | (i)-(iii); modelling decision 33 |
-| lem:noisy | frozen | Incognita.Statements.P015.noisy_paths | modelling decisions 32 and 33 |
+| lem:path | frozen | Incognita.Statements.P015.calm_batch | (i)-(iii); modelling decision 33; proof: Incognita.P015.calm_batch |
+| lem:noisy | frozen | Incognita.Statements.P015.noisy_paths | modelling decisions 32 and 33; proof: Incognita.P015.noisy_paths |
 | lem:family | lemma | Incognita.P015.exists_natParam_regularity, Incognita.P015.expFamilyDiv_sub_le | the parts that the proofs of the theorems use: $\theta$ is Lipschitz on $\mathcal J$, $\psi$ is below its tangent plus a quadratic term, $\mathrm{kl}$ is Lipschitz in its second argument |
 | lem:gaussmin | lemma | Incognita.P015.le_tiltCost_add_gaussianReal | the lower bound on the cost for $n'=1$ and $n=x$, for all real $\rho$ and $\xi$; the minimiser is in the proof of `lower_sup_gaussian` |
 | thm:lower | lemma | Incognita.P015.frequently_lt_of_recursion, Incognita.P015.exists_tiltCost_add_lt | Steps 2 and 3 of the proof |
@@ -100,6 +100,14 @@ upper bound. The fifth one freezes Theorem `thm:price`, the last result, and bui
 | lem:net | lemma | Incognita.P015.log_net_le, Incognita.P015.log_gap_mul_net_le | Steps 1 to 3 and Steps 4 and 5 of the proof, as inequalities between real numbers |
 | lem:net | lemma | Incognita.P015.eventually_net_constants | the relations of `lem:constants` that these steps use, with the error of `lem:alt` |
 | lem:onestep | lemma | Incognita.P015.count_le_or_net_open | the count of an arm that does not lead |
+| thm:upper | lemma | Incognita.P015.exists_rpow_le_rpow_succ | (iii): a power $t_i^{a+o(1)}$ is at most $t_{i+1}^s$ when $a<sx$ |
+| lem:path | lemma | Incognita.P015.sq_le_count_of_net_le_one, Incognita.P015.exp_le_count_leader | Steps 2 and 3 of the proof |
+| lem:path | lemma | Incognita.P015.abs_pseudoMean_sub_le, Incognita.P015.abs_sq_div_sub_one_le, Incognita.P015.abs_div_budget_sub_le, Incognita.P015.calm_accuracy | Step 4 of the proof |
+| lem:path | lemma | Incognita.P015.abs_inv_plan_sub_le, Incognita.P015.exists_plan_eq, Incognita.P015.calm_plans | Step 5 of the proof; `exists_plan_eq` serves the two degrees |
+| lem:path | lemma | Incognita.P015.calm_step, Incognita.P015.calm_of_history | Step 6 of the proof, and the lemma for one history |
+| lem:path | lemma | Incognita.P015.eventually_calm_constants | what "$\ell$ large" guarantees |
+| lem:noisy | lemma | Incognita.P015.measureReal_noisy_le | Step 1 of the proof |
+| lem:noisy | lemma | Incognita.P015.indicator_exp_le, Incognita.P015.exists_summable_le, Incognita.P015.noisy_arith | Step 2 of the proof, with a pointwise bound in place of Hölder's inequality; see "Proofs of the lemmas of the upper bound" |
 | thm:price | lemma | Incognita.P015.eventually_cost_le | the upper limit of the expected cost of the path |
 
 ### Checks of the definitions
@@ -566,6 +574,20 @@ $R_\ell+1\le B'\log(16t_\ell)$ for every rank $\ell\ge1$. The expectation in `le
 `exists_integral_unrolled_le`: a variable bounded by $\Pi_\ell(t_{\ell_0}+\sum_ie^{\min(Z_i,R_i)}c_i)$ with $0\le c_i\le D$ and
 $D\ge1$ has a mean of at most $D\exp(Cu_\ell^2)$.
 
+`thm:upper`(iii) (`Incognita/P015/UpperRegret.lean`) follows the paper, with an exponent $s'$ strictly between
+$(x-\frac12+\frac\omega8)/x$ and the exponent of the theorem.
+
+`lem:noisy` (`Incognita/P015/Noisy.lean`) differs from the paper in Step 2. Take $\varepsilon\in(0,1]$ with
+$\varepsilon R_i\le\gamma\log t_i$ at every rank. For $m=\min(Z_i,R_i)$ and every $s$, on the noisy event $E$ either
+$m-\gamma\log t_i\le s$, or $m-\gamma\log t_i\le m-\varepsilon s$. So
+$e^{m-\gamma\log t_i}\mathbf 1_E\le e^s\mathbf 1_E+e^{-\varepsilon s}e^m$ (`indicator_exp_le`). With
+$s=\frac\eta4\log t_\ell$, Step 1 bounds the mean of the first term and `lem:unroll`(iii) that of the second one. This replaces
+Hölder's inequality.
+
+`lem:path` (`Incognita/P015/Calm.lean` and `Incognita/P015/CalmBatch.lean`) follows the paper, with one difference: in Step 2 the
+lower bound on the count comes from `lem:noise`(iii) (`evidence_le_mul_information_add`) and not from a direct computation with
+square roots. All the steps after Step 3 are for one history (`calm_of_history`).
+
 ## Proof of the price of optimality
 
 `thm:price` (`Incognita/P015/Price.lean`) follows the paper. With $\theta=\frac{x-1}{x+\beta}$ and
@@ -574,11 +596,9 @@ the paper's reduction to $\eta<\theta$.
 
 ## Plan of the next pull requests
 
-First `upper_regret`, about 100 lines after `Incognita/P015/UpperBound.lean`. Take `unroll_batches`(iv) and
-`exists_integral_unrolled_le` with $c_i=t_i^{x-1/2+\omega/8+\delta_i}$ and $D=t_\ell^{s'}$, where $s'$ is strictly between
-$(x-\frac12+\frac\omega8)/x$ and the exponent $1-\frac1{2x}+\frac\omega8$ of the theorem. For $i$ large
-$x-\frac12+\frac\omega8+\delta_i\le s'x_{i+1}$, so $c_i\le t_{i+1}^{s'}\le D$, and `exists_exp_log_log_sq_le_rpow` absorbs
-$\exp(Cu_\ell^2)$. Then the limit `thm:upper`(ii), which also needs `lem:path` and `lem:noisy`.
+First the limit `thm:upper`(ii), `upper_limit`: all the lemmas that it uses are proved (`calm_batch`, `noisy_paths`,
+`rec_converges`, `one_batch`). Then `cor:minimax`, `minimax_constant`, and the two items of `thm:boundary`,
+`boundary_uniform` and `boundary_superpolynomial`.
 
 On the side of the lower bounds, `lem:llr` and `lem:middle` are still open. The Lean proofs of the theorems do not use them.
 
