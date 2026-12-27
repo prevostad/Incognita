@@ -2148,6 +2148,36 @@
     },
     "version": ""
   },
+  "BT24": {
+    "uri": "https://arxiv.org/abs/2403.18782",
+    "citation": {
+      "id": "BT24",
+      "type": "article",
+      "title": "Beyond boundaries: Gary Lorden's groundbreaking contributions to sequential analysis",
+      "author": [
+        {
+          "family": "Bartroff",
+          "given": "Jay"
+        },
+        {
+          "family": "Tartakovsky",
+          "given": "Alexander G."
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2024
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2403.18782"
+    },
+    "version": ""
+  },
   "BW88": {
     "uri": "https://doi.org/10.1214/lnms/1215466210",
     "citation": {
@@ -10096,6 +10126,32 @@
     },
     "version": ""
   },
+  "Pro03": {
+    "uri": "https://www3.stat.sinica.edu.tw/statistica/oldpdf/A13n110.pdf",
+    "citation": {
+      "id": "Pro03",
+      "type": "article-journal",
+      "title": "The Geometry of Two-Stage Tests",
+      "author": [
+        {
+          "family": "Proschan",
+          "given": "Michael A."
+        }
+      ],
+      "container-title": "Statistica Sinica",
+      "volume": "13",
+      "page": "163-177",
+      "issued": {
+        "date-parts": [
+          [
+            2003
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "QW26": {
     "uri": "https://arxiv.org/abs/2611.17500",
     "citation": {
@@ -11350,6 +11406,40 @@
     },
     "version": ""
   },
+  "SZZ23": {
+    "uri": "https://arxiv.org/abs/2304.04341",
+    "citation": {
+      "id": "SZZ23",
+      "type": "article",
+      "title": "Regret Distribution in Stochastic Bandits: Optimal Trade-off between Expectation and Tail Risk",
+      "author": [
+        {
+          "family": "Simchi-Levi",
+          "given": "David"
+        },
+        {
+          "family": "Zheng",
+          "given": "Zeyu"
+        },
+        {
+          "family": "Zhu",
+          "given": "Feng"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2304.04341"
+    },
+    "version": ""
+  },
   "Sha23": {
     "uri": "https://arxiv.org/abs/2308.14959",
     "citation": {
@@ -11491,6 +11581,44 @@
     "identifiers": {
       "arxiv": "2407.08654",
       "doi": "10.1137/24M167651X"
+    },
+    "version": ""
+  },
+  "TBFX25": {
+    "uri": "https://arxiv.org/abs/2510.20023",
+    "citation": {
+      "id": "TBFX25",
+      "type": "article",
+      "title": "Change, dependence, and discovery: Celebrating the work of T.L. Lai",
+      "author": [
+        {
+          "family": "Tartakovsky",
+          "given": "Alexander G."
+        },
+        {
+          "family": "Bartroff",
+          "given": "Jay"
+        },
+        {
+          "family": "Fuh",
+          "given": "Cheng-Der"
+        },
+        {
+          "family": "Xing",
+          "given": "Haipeng"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2510.20023"
     },
     "version": ""
   },
@@ -12275,6 +12403,40 @@
     },
     "identifiers": {
       "arxiv": "2502.17175"
+    },
+    "version": ""
+  },
+  "ZJM20": {
+    "uri": "https://arxiv.org/abs/2002.03217",
+    "citation": {
+      "id": "ZJM20",
+      "type": "paper-conference",
+      "title": "Inference for Batched Bandits",
+      "author": [
+        {
+          "family": "Zhang",
+          "given": "Kelly W."
+        },
+        {
+          "family": "Janson",
+          "given": "Lucas"
+        },
+        {
+          "family": "Murphy",
+          "given": "Susan A."
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems 33 (NeurIPS 2020)",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2002.03217"
     },
     "version": ""
   },
