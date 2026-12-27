@@ -62,8 +62,8 @@ upper bound. The fifth one freezes Theorem `thm:price`, the last result, and bui
 | lem:constants | frozen | Incognita.Statements.P015.rank_constants | modelling decision 30; proof: Incognita.P015.rank_constants |
 | lem:dispersion | frozen | Incognita.Statements.P015.dispersion_least | modelling decision 29; proof: Incognita.P015.dispersion_least |
 | lem:noise | frozen | Incognita.Statements.P015.noise_evidence | (i)-(iii); modelling decision 29; proof: Incognita.P015.noise_evidence |
-| lem:noise | frozen | Incognita.Statements.P015.noise_exp_moment | (iv); modelling decision 31 |
-| lem:noise | frozen | Incognita.Statements.P015.noise_ceiling_moment | (v) |
+| lem:noise | frozen | Incognita.Statements.P015.noise_exp_moment | (iv); modelling decision 31; proof: Incognita.P015.noise_exp_moment |
+| lem:noise | frozen | Incognita.Statements.P015.noise_ceiling_moment | (v); proof: Incognita.P015.noise_ceiling_moment |
 | lem:service | frozen | Incognita.Statements.P015.targets_served | modelling decisions 27 and 28; its docstring lists the conventions of the lemmas of the upper bound; proof: Incognita.P015.targets_served |
 | lem:spring | frozen | Incognita.Statements.P015.plan_springs | (i), (ii); modelling decision 10; proof: Incognita.P015.plan_springs |
 | lem:poor | frozen | Incognita.Statements.P015.poorly_sampled | (i), (ii); proof: Incognita.P015.poorly_sampled |
@@ -71,7 +71,7 @@ upper bound. The fifth one freezes Theorem `thm:price`, the last result, and bui
 | lem:leader | frozen | Incognita.Statements.P015.suboptimal_leader | proof: Incognita.P015.suboptimal_leader |
 | lem:net | frozen | Incognita.Statements.P015.suboptimal_net | (i), (ii); proof: Incognita.P015.suboptimal_net |
 | lem:onestep | frozen | Incognita.Statements.P015.one_batch | the two claims; proof: Incognita.P015.one_batch |
-| lem:unroll | frozen | Incognita.Statements.P015.unroll_batches | (i)-(iv); modelling decision 32 |
+| lem:unroll | frozen | Incognita.Statements.P015.unroll_batches | (i)-(iv); modelling decision 32; proof: Incognita.P015.unroll_batches |
 | lem:path | frozen | Incognita.Statements.P015.calm_batch | (i)-(iii); modelling decision 33 |
 | lem:noisy | frozen | Incognita.Statements.P015.noisy_paths | modelling decisions 32 and 33 |
 | lem:family | lemma | Incognita.P015.exists_natParam_regularity, Incognita.P015.expFamilyDiv_sub_le | the parts that the proofs of the theorems use: $\theta$ is Lipschitz on $\mathcal J$, $\psi$ is below its tangent plus a quadratic term, $\mathrm{kl}$ is Lipschitz in its second argument |
@@ -548,6 +548,24 @@ next lemmas.
 $\Delta_c^{-2\beta}e^mt_\ell^{-\gamma}=\exp(\beta D+m-\gamma L)$ and $\log\Delta_c=-\frac12D$. In `lem:net` the error $\delta_\ell$ is
 the sum of the error of `lem:alt`, of $|R_\ell/L-\kappa x^2|$ and of $|\log(2t_{\ell+1})/L-x|$.
 
+`lem:noise`(iv) (`Incognita/P015/Replay.lean` and `Incognita/P015/NoiseMoment.lean`) differs from the paper.
+
+* First bound. The paper conditions on the batches one after the other. In Lean the squares are made linear first: with
+  independent standard Gaussians $\xi_{c,j}$, $e^{\theta Z_\ell}$ is the mean over $\xi$ of
+  $\exp(\sum_{c,j}\sqrt\theta\,\xi_{c,j}\sqrt{m_{c,j}}(\bar X_{c,j}-\mu_c))$. For fixed $\xi$ the exponent is a sum over the
+  rounds, in which a pull of $c$ in batch $j$ has the parameter $\sqrt\theta\,\xi_{c,j}/\sqrt{m_{c,j}}$. It is predictable, since
+  the counts $m_{c,j}$ are decided at $t_{j-1}$ (`exists_batchCount_eq`). So the mean over the run is at most
+  $\exp(\sum\theta\xi_{c,j}^2/2)$, since the product of the weights of the rounds is a test supermartingale
+  (LMLExplore's `ProbabilityTheory.isTestSupermartingale_prod_of_hasCondLaw`). The mean over $\xi$ gives $(1-\theta)^{-K\ell/2}$.
+* Second bound. For every outcome $e^{\min(Z,r)}\le1+e\,r\,e^{\theta Z}$ with $\theta=r/(r+1)$ (`exp_min_le`). The first bound then
+  replaces Fubini's theorem and Markov's inequality.
+
+`lem:noise`(v), `lem:unroll` and `thm:upper`(i) (`Incognita/P015/NoiseCeiling.lean`, `Incognita/P015/Unroll.lean` and
+`Incognita/P015/UpperBound.lean`) follow the paper. With $u_\ell=\log\log(16t_\ell)\ge1$, they use $\ell\le Bu_\ell$ and
+$R_\ell+1\le B'\log(16t_\ell)$ for every rank $\ell\ge1$. The expectation in `lem:unroll`(iii) is a lemma on its own,
+`exists_integral_unrolled_le`: a variable bounded by $\Pi_\ell(t_{\ell_0}+\sum_ie^{\min(Z_i,R_i)}c_i)$ with $0\le c_i\le D$ and
+$D\ge1$ has a mean of at most $D\exp(Cu_\ell^2)$.
+
 ## Proof of the price of optimality
 
 `thm:price` (`Incognita/P015/Price.lean`) follows the paper. With $\theta=\frac{x-1}{x+\beta}$ and
@@ -556,8 +574,11 @@ the paper's reduction to $\eta<\theta$.
 
 ## Plan of the next pull requests
 
-First `lem:noise`(iv) and (v), the exponential moments of the noise, which `lem:unroll`(iii) needs. Then `lem:unroll`, and from it
-and `one_batch` the items (i) and (iii) of `thm:upper`. The limit `thm:upper`(ii) also needs `lem:path` and `lem:noisy`.
+First `upper_regret`, about 100 lines after `Incognita/P015/UpperBound.lean`. Take `unroll_batches`(iv) and
+`exists_integral_unrolled_le` with $c_i=t_i^{x-1/2+\omega/8+\delta_i}$ and $D=t_\ell^{s'}$, where $s'$ is strictly between
+$(x-\frac12+\frac\omega8)/x$ and the exponent $1-\frac1{2x}+\frac\omega8$ of the theorem. For $i$ large
+$x-\frac12+\frac\omega8+\delta_i\le s'x_{i+1}$, so $c_i\le t_{i+1}^{s'}\le D$, and `exists_exp_log_log_sq_le_rpow` absorbs
+$\exp(Cu_\ell^2)$. Then the limit `thm:upper`(ii), which also needs `lem:path` and `lem:noisy`.
 
 On the side of the lower bounds, `lem:llr` and `lem:middle` are still open. The Lean proofs of the theorems do not use them.
 
