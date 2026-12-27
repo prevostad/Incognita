@@ -505,9 +505,9 @@ the locks and proof markers on `main` with their history, `certify.py` (levels),
 
 `python3 scripts/stats.py --json -` prints them (`GH_TOKEN` set; without a token, or when GitHub
 cannot be read, what needs it is marked unavailable and the rest is still computed). The site
-(`scripts/site.py`, workflow Site, every day) publishes them as `stats.html` and `stats.json`, linked
-from the main page. Tests: `scripts/test-stats.py` (fixtures, no network) and the events block of the
-report in `scripts/test-lib.sh` (fake `gh`).
+(`scripts/site.py`, workflow Site, every day) publishes them all as `stats.json`, and shows a few of
+them on the page How it works (`html_site`). Tests: `scripts/test-stats.py` (fixtures, no network) and
+the events block of the report in `scripts/test-lib.sh` (fake `gh`).
 
 ## Settings (environment variables)
 

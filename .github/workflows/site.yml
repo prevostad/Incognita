@@ -3,12 +3,11 @@ name: Site
 # The public page of the accepted papers (GitHub Pages, https://prevostad.github.io/Incognita/):
 # every paper on main, compiled with its certification (scripts/certify.py leanok: the line under the
 # title and the green "LEAN APPROVED" boxes) in its two builds (the paper, and its blueprint with
-# every dependency printed), and scripts/site.py for the page: the three stages of
-# verification (refereeing, Lean, gardening) and the interest score of the scope referee; and
-# stats.html, the statistics of the loop (scripts/stats.py: pull requests, their reports, the raw
-# events of the nights on the issue "Night reports"; reading issues and pull requests is enough);
-# and how-it-works.html, the owner's description of the system (docs/site/how-it-works.html, wrapped
-# by site.py). The three pages share one navigation.
+# every dependency printed), and scripts/site.py for the two pages: the home page, with the table of the
+# papers (their level and the interest score of the scope referee), and how-it-works.html. Their text is
+# the owner's (docs/site/). The statistics of the loop (scripts/stats.py: pull requests, their reports,
+# the raw events of the nights on the issue "Night reports"; reading issues and pull requests is
+# enough) are published as stats.json, and a few of them shown on How it works.
 # The Lean status comes from the audit, never from the proof markers alone: the site is built from
 # the commit of the last green run of the workflow CI on a push to main, with the statuses that run
 # computed (`lake exe audit --status`, its artifact `certification`), passed as --audit to
