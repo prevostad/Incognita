@@ -9,11 +9,11 @@ and [Mathlib](https://github.com/leanprover-community/mathlib4).
 > LML or Tau Ceti. It only uses LMLExplore as a Lean dependency, and borrows its build scripts from
 > [lml-paper-template](https://github.com/LeanMachineLearning/lml-paper-template) (Apache 2.0).
 
-**Accepted papers, with their verification and interest: https://prevostad.github.io/Incognita/**
+**The site, with the accepted papers, their verification and their interest: https://prevostad.github.io/Incognita/**
 
 **How it works**, with its two diagrams, the layers of verification, the certification levels and
-their limits: https://prevostad.github.io/Incognita/how-it-works.html. **Statistics** of the agents'
-work: https://prevostad.github.io/Incognita/stats.html.
+what they guarantee: https://prevostad.github.io/Incognita/how-it-works.html. **Statistics** of the agents'
+work, as data: https://prevostad.github.io/Incognita/stats.json.
 
 **Status: version 3, running.** Three roadmaps are approved (BatchedBandits, StochasticBandits,
 TransferBandits); agents write, referee and formalise papers in them, and the accepted ones are on

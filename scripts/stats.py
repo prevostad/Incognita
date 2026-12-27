@@ -25,9 +25,9 @@ comments that carry it. Nights before these blocks existed are read from the tas
 night reports (sessions only, to the minute).
 
 Usage:
-    stats.py [--repo DIR] [--fixtures DIR] [--json FILE] [--html FILE]
-        Every metric (production, quality, formalisation, cost) as JSON (--json; "-": stdout) and as
-        an HTML fragment (--html; scripts/site.py puts it in the page stats.html of the site).
+    stats.py [--repo DIR] [--fixtures DIR] [--json FILE]
+        Every metric (production, quality, formalisation, cost) as JSON (--json; "-": stdout);
+        scripts/site.py publishes it as stats.json, and shows a few of them (html_site).
         GitHub is read with GH_TOKEN or GITHUB_TOKEN. Without a token, or when GitHub cannot be
         read, the metrics that need it are marked unavailable and the others (formalisation, merge
         trailers, errata: from the repository) are still computed. --fixtures DIR reads GitHub from
@@ -986,8 +986,8 @@ def function_lengths(path, text):
 
 
 def project_size(repo):
-    """Lines per day of the Lean library, the papers' LaTeX and the infrastructure (INFRA_PARTS); and,
-    now, the longest files of the infrastructure and the longest functions of its scripts."""
+    """Per day, the lines of the Lean library, of the papers' LaTeX and of the infrastructure (INFRA_PARTS),
+    and the number of papers; and, now, the longest files of the infrastructure and the longest functions of its scripts."""
     trees, texts = daily_files(repo, size_part)
     count = {b: len(t.splitlines()) for b, t in texts.items()}
     series = []
@@ -996,6 +996,7 @@ def project_size(repo):
         for p, b in files.items():
             row[size_part(p)] += count.get(b, 0)
         row["infrastructure"] = sum(row[k] for k, _ in INFRA_PARTS)
+        row["papers"] = sum(bool(re.match(r"papers/P\d{3}-[^/]+/paper\.tex$", p)) for p in files)
         series.append(row)
     now_files = trees[-1][1] if trees else {}
     infra = [(p, b) for p, b in now_files.items() if size_part(p) in dict(INFRA_PARTS)]
@@ -1190,7 +1191,6 @@ MADE_RE = re.compile(r"\b(?:pr|draft) #(\d+)\b")
 # session uses the latest rate effective on or before its UTC date (YYYY-MM-DD). Carbon and Argon
 # doubled on 2026-12-01 (2/0.10/10 -> 4/0.20/20). Matched by model prefix so effort suffixes inherit
 # their model's rate; unknown or future models remain "unpriced" until added here.
-API_PRICING_DATE = "2026-12-01"
 ESTIMATE_MIN = 5   # sessions with tokens of a price family needed to estimate the others from their duration
 API_PRICING = (
     ("gemini-4-neon", (("2026-01-01", (3.00, 0.15, 15.00)),)),
@@ -1401,7 +1401,7 @@ def cost(events, reports, prinfo, merged_prs):
     # through agy before 2026-12-01: its transcripts were not read then, and are gone) get the tokens per
     # second of the sessions of the same price family that recorded tokens (at least ESTIMATE_MIN of
     # them), priced at the session's own date like any other (estimate_usd); they are flagged
-    # "estimated", and every cost shown that contains one says so (cost_cell). Their tokens are not
+    # "estimated" in stats.json. Their tokens are not
     # added to the token totals. Without such a basis they stay unpriced: never $0.
     basis = collections.defaultdict(lambda: {"sessions": 0, "seconds": 0, "tokens": zero_tokens()})
     for t in tasks:
@@ -1637,70 +1637,7 @@ def collect(repo=".", fixtures=None, audit=None):
     return data
 
 
-# ---------------------------------------------------------------- HTML fragment
-def fmt(x, nd=1):
-    if x is None:
-        return "–"
-    if isinstance(x, float):
-        return ("%%.%df" % nd) % x
-    return str(x)
-
-
-def hours(s):
-    return fmt(round((s or 0) / 3600, 1))
-
-
-def money(x):
-    return "–" if x is None else "$%.0f" % x if x >= 100 else "$%.2f" % x
-
-
-def cost_cell(usd, unpriced, estimated):
-    """A cost with its sessions of unknown cost (cut sessions, models without a rate): never shown as $0;
-    "≈" when it contains estimated sessions (cost()), with their number. `estimated` has no default: a
-    caller cannot forget it."""
-    est = " (≈, %d estimated)" % estimated if estimated else ""
-    if not unpriced:
-        return money(usd) + est
-    if not usd:
-        return "unpriced (%d)" % unpriced
-    return "%s%s + %d unpriced" % (money(usd), est, unpriced)
-
-
-def tokens_cell(tok):
-    """In (cached) / out, in millions, when recorded."""
-    if not tok or not any(tok.values()):
-        return "–"
-    return "%.2fM (+%.2fM cached) / %.2fM" % (tok["in"] / 1e6, tok["cached"] / 1e6, tok["out"] / 1e6)
-
-
-def table(head, rows, num=()):
-    e = html.escape
-    out = ['<div class="scroll"><table><thead><tr>%s</tr></thead><tbody>'
-           % "".join('<th%s>%s</th>' % (' class="n"' if i in num else "", e(h)) for i, h in enumerate(head))]
-    for r in rows:
-        out.append("<tr>%s</tr>" % "".join('<td%s>%s</td>' % (' class="n"' if i in num else "", c)
-                                          for i, c in enumerate(r)))
-    if not rows:
-        out.append('<tr><td colspan="%d">(none)</td></tr>' % len(head))
-    out.append("</tbody></table></div>")
-    return "\n".join(out)
-
-
-def bar(x, top):
-    w = 0 if not top or not x else max(2, round(100 * x / top))
-    return '<span class="bar" style="width:%dpx"></span>' % w
-
-
-def pr_link(n):
-    return '<a href="https://github.com/%s/pull/%d">#%d</a>' % (html.escape(REPO), n, n)
-
-
-def fold(title, body, open_by_default=False, id_attr=None):
-    attrs = ' id="%s"' % html.escape(id_attr) if id_attr else ""
-    op = " open" if open_by_default else ""
-    return '<details class="fold"%s%s><summary>%s</summary>%s</details>' % (attrs, op, html.escape(title), body)
-
-
+# ---------------------------------------------------------------- what the site shows
 def origin_pill(orig):
     o = orig or "unknown"
     cls = "pill-a" if o == "A" else "pill-c" if o == "C" else "pill-b" if o.startswith("B") else ""
@@ -1714,109 +1651,13 @@ def level_pill(level, status):
 
 
 def progress_bar(required, covered, results_proved):
-    """Stacked inline bar over the results of the paper (required > 0): proved (green: the green box
+    """The Lean progress of a paper: stacked inline bar over its results (required > 0; owner, 2026-12-04:
+    in results, not in frozen statements, which a result may have several of): proved (green: the green box
     of the PDF), frozen but not all proved (amber), not frozen (grey)."""
     w_done = round(100 * results_proved / required, 1)
     w_part = round(100 * (covered - results_proved) / required, 1)
     return ('<span class="prog"><span class="p-done" style="width:%s%%"></span>'
             '<span class="p-part" style="width:%s%%"></span></span>') % (w_done, w_part)
-
-
-def lean_progress(required, covered, results_proved, percent=False):
-    """The Lean progress of a paper, on the Statistics page and on the cards of the main page (site.py):
-    counted in results of the paper (required_results; owner, 2026-12-04), not in frozen statements,
-    which a result may have several of, or none. In counts on the cards, in percentages on the
-    Statistics page, rounded down so that 100 % means all (owner, 2026-12-07). HTML."""
-    if not required:
-        return html.escape("no results (definitions only)")
-    if percent:
-        text = "%d %% proved, %d %% frozen, of %d results" % (
-            100 * results_proved // required, 100 * covered // required, required)
-    else:
-        text = "%d/%d results proved, %d/%d frozen" % (results_proved, required, covered, required)
-    return progress_bar(required, covered, results_proved) + html.escape(text)
-
-
-def svg_stacked_rounds(by_round):
-    """Stacked vertical bar chart of scope referee defects by round and severity class."""
-    scope = (by_round or {}).get("referee-scope") or {}
-    if not scope:
-        return ""
-    rounds = sorted(scope, key=lambda x: int(x) if x.isdigit() else 99)
-    totals = [sum(scope[r].get(c, 0) for c in CLASSES) for r in rounds]
-    ymax = max(totals) if totals else 0
-    if ymax == 0:
-        return ""
-    colors = {"fatal": "#b42318", "gap": "#d97706", "error": "#205ca4", "unclear": "#7c3aed", "style": "#9ca3af"}
-    W, H = 440, 220
-    pad_l, pad_r, pad_t, pad_b = 38, 14, 28, 38
-    pw, ph = W - pad_l - pad_r, H - pad_t - pad_b
-    n = len(rounds)
-    slot = pw / max(n, 1)
-    bw = min(44, max(16, slot * 0.55))
-    parts = ['<div class="fig-card"><svg viewBox="0 0 %d %d" role="img" aria-label="Scope referee defects by round">' % (W, H)]
-    parts.append('<text x="%d" y="16" font-size="12" font-weight="700" fill="var(--fg)">Scope referee defects by round</text>' % pad_l)
-    # Horizontal grid lines
-    for k in range(5):
-        val = round(ymax * k / 4)
-        y = pad_t + ph - (ph * k / 4)
-        parts.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="var(--line)" stroke-width="1"/>' % (pad_l, y, W - pad_r, y))
-        parts.append('<text x="%d" y="%.1f" font-size="10" text-anchor="end" fill="var(--muted)">%d</text>' % (pad_l - 6, y + 3, val))
-    for i, r in enumerate(rounds):
-        cx = pad_l + slot * (i + 0.5)
-        x = cx - bw / 2
-        y_cur = pad_t + ph
-        for cls in CLASSES:
-            v = scope[r].get(cls, 0)
-            if not v:
-                continue
-            bh = ph * v / ymax
-            y_cur -= bh
-            parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s"><title>Round %s · %s: %d</title></rect>'
-                         % (x, y_cur, bw, bh, colors[cls], html.escape(r), cls, v))
-        tot = totals[i]
-        parts.append('<text x="%.1f" y="%.1f" font-size="10" font-weight="600" text-anchor="middle" fill="var(--fg)">%d</text>'
-                     % (cx, y_cur - 4, tot))
-        parts.append('<text x="%.1f" y="%d" font-size="10.5" text-anchor="middle" fill="var(--muted)">Round %s</text>'
-                     % (cx, H - 20, html.escape(r)))
-    # Legend at bottom
-    lx = pad_l
-    for cls in CLASSES:
-        parts.append('<rect x="%d" y="%d" width="9" height="9" rx="2" fill="%s"/>' % (lx, H - 11, colors[cls]))
-        parts.append('<text x="%d" y="%d" font-size="9.5" fill="var(--muted)">%s</text>' % (lx + 12, H - 3, cls))
-        lx += 58 if cls != "unclear" else 64
-    parts.append('</svg><p class="fig-cap">Each defect counted once by ID; blocking defects (fatal, gap, error, unclear) vanish across revision rounds.</p></div>')
-    return "".join(parts)
-
-
-def svg_hbar(items, title, caption="", fmt_val=str, color="var(--accent)"):
-    """Horizontal bar chart SVG for [(label, value, extra_text)] sorted descending."""
-    items = [(l, v, ex) for l, v, ex in items if v and v > 0]
-    if not items:
-        return ""
-    vmax = max(v for _, v, _ in items)
-    row_h = 22
-    pad_l, pad_r, pad_t, pad_b = 115, 76, 28, 10
-    W = 440
-    H = pad_t + row_h * len(items) + pad_b
-    pw = W - pad_l - pad_r
-    parts = ['<div class="fig-card"><svg viewBox="0 0 %d %d" role="img" aria-label="%s">' % (W, H, html.escape(title))]
-    parts.append('<text x="8" y="16" font-size="12" font-weight="700" fill="var(--fg)">%s</text>' % html.escape(title))
-    for i, (lab, val, ex) in enumerate(items):
-        y = pad_t + i * row_h
-        bw = max(3, pw * val / vmax)
-        parts.append('<text x="%d" y="%d" font-size="10.5" text-anchor="end" fill="var(--fg)">%s</text>'
-                     % (pad_l - 8, y + 13, html.escape(lab)))
-        parts.append('<rect x="%d" y="%d" width="%.1f" height="13" rx="3" fill="%s" opacity="0.88"/>'
-                     % (pad_l, y + 3, bw, color))
-        txt = fmt_val(val) + (" " + ex if ex else "")
-        parts.append('<text x="%.1f" y="%d" font-size="10" fill="var(--muted)">%s</text>'
-                     % (pad_l + bw + 6, y + 13, html.escape(txt)))
-    parts.append("</svg>")
-    if caption:
-        parts.append('<p class="fig-cap">%s</p>' % html.escape(caption))
-    parts.append("</div>")
-    return "".join(parts)
 
 
 def axis_ticks(top):
@@ -1833,24 +1674,27 @@ def tick_label(v, top):
 
 
 def svg_project_size(series):
-    """Lines over time: Lean, LaTeX, infrastructure (its parts stacked). Three plots side by side, each with
-    its own scale, over the same dates (a day without a commit keeps its place on the axis)."""
+    """Over time: lines of Lean, papers (in steps), lines of infrastructure (its parts stacked). Three plots side
+    by side, each with its own scale, over the same dates (a day without a commit keeps its place on the axis)."""
     if len(series) < 2:
         return ""
     day = [datetime.date.fromisoformat(r["day"]).toordinal() for r in series]
     W, H, PW, GAP, L, T, B = 960, 250, 300, 30, 40, 66, 24
     ph = H - T - B
-    panels = (("Lean", "library and frozen statements", (("lean", "Lean", "var(--s1)"),)),
-              ("LaTeX", "papers", (("latex", "LaTeX", "var(--s1)"),)),
+    panels = (("Lean", "library and frozen statements", (("lean", "Lean", "var(--s1)"),), "line"),
+              ("Papers", "accepted", (("papers", "Papers", "var(--s1)"),), "paper"),
               ("Infrastructure", "what runs the loop", tuple(
-                  (k, n, "var(--s%d)" % (i + 1)) for i, (k, n) in enumerate(INFRA_PARTS))))
-    out = ['<div class="fig-card wide"><svg viewBox="0 0 %d %d" role="img" aria-label="Lines of Lean, LaTeX and '
-           'infrastructure over time">' % (W, H)]
+                  (k, n, "var(--s%d)" % (i + 1)) for i, (k, n) in enumerate(INFRA_PARTS)), "line"))
+    out = ['<div class="fig-card wide"><svg viewBox="0 0 %d %d" role="img" aria-label="Lines of Lean, accepted '
+           'papers and lines of infrastructure over time">' % (W, H)]
+
+    def count(n, unit):
+        return "{:,} {}{}".format(n, unit, "" if n == 1 else "s")
 
     def text(x, y, s, size=10, anchor="start", fill="var(--muted)", extra=""):
         out.append('<text x="%.1f" y="%.1f" font-size="%s" text-anchor="%s" fill="%s"%s>%s</text>'
                    % (x, y, size, anchor, fill, extra, html.escape(s)))
-    for n, (title, sub, parts) in enumerate(panels):
+    for n, (title, sub, parts, unit) in enumerate(panels):
         x0 = n * (PW + GAP)
         pw = PW - L - 6
         total = [sum(r[k] for k, _, _ in parts) for r in series]
@@ -1862,7 +1706,7 @@ def svg_project_size(series):
         def py(v):
             return T + ph - ph * v / ticks[-1]
         text(x0, 14, title, 12, fill="var(--fg)", extra=' font-weight="700"')
-        text(x0 + PW - 6, 14, "{:,} lines".format(total[-1]), 12, "end", "var(--fg)")
+        text(x0 + PW - 6, 14, count(total[-1], unit), 12, "end", "var(--fg)")
         if len(parts) == 1:
             text(x0, 30, sub)
         else:
@@ -1877,7 +1721,12 @@ def svg_project_size(series):
         base = [0] * len(series)
         for k, _, col in parts:
             upper = [b + r[k] for b, r in zip(base, series)]
-            line = " ".join("%.1f,%.1f" % (px(i), py(v)) for i, v in enumerate(upper))
+            pts = []
+            for i, v in enumerate(upper):
+                if unit == "paper" and i:   # a paper is accepted at once: a step, not a slope
+                    pts.append((px(i), py(upper[i - 1])))
+                pts.append((px(i), py(v)))
+            line = " ".join("%.1f,%.1f" % q for q in pts)
             back = " ".join("%.1f,%.1f" % (px(i), py(base[i])) for i in reversed(range(len(series))))
             out.append('<polygon points="%s %s" fill="%s" fill-opacity="%s"/>'
                        % (line, back, col, "0.12" if len(parts) == 1 else "0.35"))
@@ -1888,7 +1737,7 @@ def svg_project_size(series):
         for i, r in enumerate(series):   # the values of a day, on hover (the page has no script)
             a = px(i) if i == 0 else (px(i - 1) + px(i)) / 2
             b = px(i) if i == len(series) - 1 else (px(i) + px(i + 1)) / 2
-            tip = ["%s: %s lines" % (r["day"], "{:,}".format(total[i]))]
+            tip = ["%s: %s" % (r["day"], count(total[i], unit))]
             if len(parts) > 1:
                 tip += ["%s: %s" % (name, "{:,}".format(r[k])) for k, name, _ in parts]
             out.append('<rect class="hit" x="%.1f" y="%d" width="%.1f" height="%d"><title>%s</title></rect>'
@@ -1897,427 +1746,35 @@ def svg_project_size(series):
     return "".join(out)
 
 
-def html_size(size):
-    """The section "Size of the project"."""
-    if not size or not size["series"]:
-        return ""
-    e, out = html.escape, []
-    z = size["series"][-1]
-    out.append('<section><h2 id="size">Size of the project</h2>'
-               "<p>Lines on <code>main</code> (comments and blank lines included), at the end of each day with a "
-               "commit. The infrastructure is what runs "
-               "the loop: the scripts and workflows, their tests, and the rules and role files the agents follow "
-               "(not counted: roadmaps, literature, catalogue, and the copy of Tau Ceti's rubrics). Each plot has its "
-               "own scale. Today: one line of infrastructure for %s lines of Lean and LaTeX, and %s lines of tests "
-               "for 100 lines of scripts.</p>"
-               % ("%.1f" % ((z["lean"] + z["latex"]) / z["infrastructure"]) if z["infrastructure"] else "–",
-                  round(100 * z["tests"] / z["scripts"]) if z["scripts"] else "–"))
-    out.append(svg_project_size(size["series"]))
-    out.append("<p>Size alone does not tell whether the infrastructure is well built; long files and long "
-               "functions are where it gets hard to change.</p>")
-    out.append(table(["Longest functions of the scripts", "File", "Lines"],
-                     [["<code>%s</code>" % e(x["name"]), e(x["file"]), fmt(x["lines"])]
-                      for x in size["longest_functions"]], num=(2,)))
-    z_det = [table(["Longest files of the infrastructure", "Lines"],
-                   [[e(x["file"]), fmt(x["lines"])] for x in size["longest_files"]], num=(1,)),
-             table(["Day", "Lean", "LaTeX", "Infrastructure"] + [n for _, n in INFRA_PARTS],
-                   [[e(r["day"]), fmt(r["lean"]), fmt(r["latex"]), fmt(r["infrastructure"])]
-                    + [fmt(r[k]) for k, _ in INFRA_PARTS] for r in size["series"]], num=range(1, 7))]
-    out.append(fold("Longest files, and lines per day", "".join(z_det)))
-    out.append("</section>")
-    return "\n".join(out)
+def html_site(d):
+    """What the page "How it works" shows of the statistics (scripts/site.py puts it in the owner's text
+    docs/site/how-it-works.html): the figure of the size of the project, its ratios of today, and a few
+    numbers. What GitHub gives (the cost) is left out when it could not be read. Everything else is in
+    stats.json only (owner, 2026-12-27)."""
+    series = d["size"]["series"]
+    z = series[-1] if series else {}
+    ratios = ""
+    if z.get("scripts"):
+        ratios = "Today: one line of infrastructure for %.1f lines of Lean, and %d lines of tests for 100 lines of scripts." % (
+            z["lean"] / z["infrastructure"], round(100 * z["tests"] / z["scripts"]))
+    ps, dirs, c = d["formalisation"]["papers"], d["directions"].values(), d.get("cost")
 
-
-def html_fragment(d):
-    e = html.escape
-    out = []
-    p, q, f, c = d.get("production"), d.get("quality"), d["formalisation"], d.get("cost")
-    ru, interest_d, lean = d.get("reuse"), d.get("interest"), d.get("lean")
-    gh = d["github"]
-    if not gh["available"]:
-        out.append('<p class="warn">GitHub could not be read (%s): production, quality and cost are not shown.</p>'
-                   % e(gh["reason"] or "?"))
-
-    # ---- 0. KPI summary cards + reading legend
-    n_papers = len(f["papers"])
-    n_res = sum(1 for x in f["papers"] if x["kind"] != "definitions")
-    n_set = n_papers - n_res
-    n_lv2 = sum(1 for x in f["papers"] if x["level"] >= 2)
-    kpis = [
-        ("Papers on main", str(n_papers), "%d research · %d setting%s"
-         % (n_res, n_set, " · %d in review" % p["in_review"] if p and p["in_review"] else "")),
-        ("Lean-verified (L2+)", "%d / %d" % (n_lv2, n_papers),
-         "%d frozen · %d proved" % (f["frozen"], f["proved"])),
-    ]
-    if q:
-        tot_def = sum(sum(v.values()) for v in q["defects"].values())
-        blk_def = sum(q["defects"][r][cl] for r in REFEREES for cl in ("fatal", "gap", "error", "unclear"))
-        kpis.append(("Referee defects", str(tot_def), "%d blocking · %d style" % (blk_def, tot_def - blk_def)))
-        pi = q["paper_issues"]
-        pi_paper = sum(pi["by_type"]["paper"].values())
-        pi_form = sum(pi["by_type"]["formalisation"].values())
-        kpis.append(("Lean paper issues", "%d paper" % pi_paper,
-                     "%d formalisation · %d PRs tracked" % (pi_form, pi["prs"]["none"] + pi["prs"]["some"])))
+    def total(k):
+        return sum(p[k] for p in ps)
+    out = ["%d results proved in Lean out of %d." % (total("results_proved"), total("required")),
+           "The accepted papers needed %d corrections%s, and their Lean statements %d." % (
+               total("errata"), ", %d still to be made" % total("errata_open") if total("errata_open") else
+               ", all made" if total("errata") else "", total("corrections"))]
+    if any(v["total"] for v in dirs):
+        out.append("The referees kept %d of the open questions left by the papers; %d are still open." % (
+            sum(v["total"] for v in dirs), sum(v["open"] for v in dirs)))
     if c:
-        n_est = (c.get("estimated") or {}).get("sessions", 0)
-        kpis.append(("Loop cost (API-eq.)", ("≈ " if n_est else "") + money(c["usd"]),
-                     "%d sessions · %sh%s%s" % (c["sessions"], hours(c["seconds"]),
-                                                " · %d estimated" % n_est if n_est else "",
-                                                " · +%d unpriced" % c["unpriced"] if c["unpriced"] else "")))
-    if ru:
-        share_pct = "%d%%" % round(100 * ru["share_citing"]) if ru["share_citing"] is not None else "–"
-        kpis.append(("Library reuse", share_pct + " citing",
-                     "%d citations · %d Lean cross-uses" % (ru["edges"], ru["lean_edges"])))
-    out.append('<div class="kpis">' + "".join(
-        '<div class="kpi"><div class="k-label">%s</div><div class="k-val">%s</div><div class="k-sub">%s</div></div>'
-        % (e(l), e(v), e(s)) for l, v, s in kpis) + "</div>")
-    out.append('<div class="legend-box"><b>How to read this page:</b> the certification '
-               '<a href="how-it-works.html#levels">levels</a>, the <a href="how-it-works.html#origins">origins</a> of the papers '
-               'and the <a href="how-it-works.html#interest">interest scale</a> are defined on the page '
-               '<a href="how-it-works.html">How it works</a>.</div>')
-
-    # ---- 1. Papers & Lean coverage (unified main table)
-    out.append('<section><h2 id="formalisation">Papers &amp; Lean coverage</h2>')
-    out.append("<p>Every paper on <code>main</code> with its origin, scope-referee interest score, certification level, "
-               "and Lean progress counted in <b>results</b> of the paper (each theorem, proposition, corollary and lemma, "
-               "cited results excepted): green = proved (all its frozen statements proved: the green box of the PDF), "
-               "amber = frozen but not all proved, grey = not frozen yet (%d frozen statements, %d proved in all). "
-               "Level 2 requires every claim of every result frozen and proved.</p>" % (f["frozen"], f["proved"]))
-    int_map = {x["paper"]: x for x in (interest_d or {}).get("papers", [])}
-    ru_map = (ru or {}).get("papers") or {}
-    ms_map = (c or {}).get("milestones") or {}
-    paper_rows = []
-    for x in f["papers"]:
-        pid = x["paper"]
-        title = x.get("title") or x["dir"]
-        if len(title) > 58:
-            title = title[:57] + "…"
-        kind_tag = ' <span class="pill">setting</span>' if x["kind"] == "definitions" else ""
-        orig = ru_map.get(pid, {}).get("origin", "–")
-        ix = int_map.get(pid)
-        iscore = ('<a href="%s">%d/10</a>' % (e(ix["url"]), ix["score"])) if ix and ix.get("score") is not None else "–"
-        prog = lean_progress(x["required"], x["covered"], x["results_proved"], percent=True)
-        ms = ms_map.get(pid)
-        tot_cost = cost_cell(ms["usd_total"], ms["unpriced_total"], ms.get("estimated_total", 0)) if ms else "–"
-        link = '<a href="%s.pdf"><b>%s</b></a>' % (e(pid), e(pid))
-        paper_rows.append([link, '<span class="wrap">%s%s</span>' % (e(title), kind_tag), origin_pill(orig),
-                           iscore, level_pill(x["level"], x["status"]), prog, tot_cost])
-    out.append(table(["Paper", "Title", "Origin", "Interest", "Level", "Lean progress", "Loop cost"],
-                     paper_rows, num=(3, 6)))
-
-    # Detailed production & formalisation timeline folded
-    prod_parts = []
-    if p:
-        prod_parts.append('<h3 id="production">All paper submissions</h3><p>%d papers written (%d by the agents, %d by the owner): '
-                          "%d accepted, %d rejected, %d in review. Accepted papers: median %s days from submission to acceptance, "
-                          "%s revision rounds on average. New versions of accepted papers: %d opened, %d merged. Merges by the loop: %d.</p>"
-                          % (p["written"], p["by"]["agents"]["written"], p["by"]["owner"]["written"], p["accepted"],
-                             p["rejected"], p["in_review"], fmt(p["days_to_accept_median"]), fmt(p["revision_rounds_mean"]),
-                             p["new_versions"]["opened"], p["new_versions"]["merged"], d["merges"]["by_the_loop"]))
-        prod_parts.append(table(["Paper", "Pull request", "By", "State", "Submitted", "Accepted", "Days",
-                                 "Revision rounds", "Repairs", "Scope reports", "Proofs reports"],
-                                [[e(x["paper"] or "?"), pr_link(x["pr"]), e(x["by"]), e(x["state"]), e(x["submitted"]),
-                                  e(x["accepted"] or "–"), fmt(x["days_to_accept"]), fmt(x["revision_rounds"]),
-                                  fmt(x["repairs"]), fmt(x["scope_reports"]), fmt(x["proofs_reports"])]
-                                 for x in p["papers"]], num=(6, 7, 8, 9, 10)))
-    else:
-        prod_parts.append('<h3 id="production">Merges by role</h3>')
-    prod_parts.append(table(["Role", "Pull requests merged by the loop"],
-                            [[e(r), fmt(n)] for r, n in d["merges"]["by_role"].items()], num=(1,)))
-    if interest_d:
-        prod_parts.append('<h3 id="interest">Interest distribution</h3><p>Scope referee score out of 10 on the submission PR: '
-                          "median %s, mean %s.</p>" % (fmt(interest_d["median"]), fmt(interest_d["mean"])))
-        top_i = max(interest_d["distribution"].values(), default=0)
-        prod_parts.append(table(["Score", "Papers", ""],
-                                [[e(s), fmt(n), bar(n, top_i)] for s, n in interest_d["distribution"].items()], num=(1,)))
-    tl = f["timeline"]
-    if tl:
-        papers_tl = list(tl)
-        dates = sorted({x[0] for v in tl.values() for x in v})
-        rows = []
-        for dt in dates:
-            row = [e(dt)]
-            for pp in papers_tl:
-                last = [x for x in tl[pp] if x[0] <= dt]
-                row.append("%d / %d" % (last[-1][2], last[-1][1]) if last else "–")
-            rows.append(row)
-        prod_parts.append("<h3>Formalisation timeline</h3><p>Proved / frozen statements on the day they reached <code>main</code>.</p>")
-        prod_parts.append(table(["Day"] + papers_tl, rows, num=range(1, len(papers_tl) + 1)))
-    prod_parts.append("<h3>Errata &amp; statement corrections</h3>")
-    prod_parts.append(table(["Paper", "Version", "Roadmap", "Level", "Frozen", "Proved", "Refuted",
-                             "Errata (open)", "Statement corrections, claims added (resolved)"],
-                            [[e(x["paper"]), fmt(x["version"]), e(x["roadmap"] or "–"), e("%d %s" % (x["level"], x["status"])),
-                              fmt(x["frozen"]), fmt(x["proved"]), fmt(x["refuted"]), "%d (%d)" % (x["errata"], x["errata_open"]),
-                              "%d (%d)" % (x["corrections"], x["corrections_resolved"])] for x in f["papers"]],
-                            num=(1, 4, 5, 6, 7, 8)))
-    out.append(fold("Detailed submission history, interest distribution & formalisation timeline", "".join(prod_parts)))
-    out.append("</section>")
-
-    # ---- 2. Verification & defects caught
-    if q:
-        out.append('<section><h2 id="quality">Verification &amp; defects caught</h2>')
-        out.append("<p>Every paper goes through two AI referees (<em>scope</em>, then <em>proofs</em>), followed by Lean "
-                   "formalisation and independent re-checks. Defect classes: <b>fatal</b> (false/known/out of scope), "
-                   "<b>gap</b> (unjustified step), <b>error</b> (local fix), <b>unclear</b> (blocks reading), "
-                   "<b>style</b> (polish; blocks only by accumulation, once per PR).</p>")
-        # Visual pair: stacked defects by round + top defect criteria
-        crit_items = [(cr, sum(v.values()), "") for cr, v in q["defects_by_criterion"].items() if cr != "unspecified"]
-        crit_items.sort(key=lambda t: -t[1])
-        unspec_n = sum(q["defects_by_criterion"].get("unspecified", {}).values())
-        unspec_cap = ("%d older defects did not name a criterion (reports since 2026-12-01 require one)." % unspec_n
-                      if unspec_n else "Every defect names its criterion.")
-        c1 = svg_stacked_rounds(q["defects_by_round"])
-        c2 = svg_hbar(crit_items[:10], "Top criteria catching defects", unspec_cap)
-        if c1 or c2:
-            out.append('<div class="charts-grid">%s%s</div>' % (c1, c2))
-
-        out.append(table(["Referee"] + list(CLASSES) + ["Total"],
-                         [[e(k)] + [fmt(q["defects"][k][x]) for x in CLASSES] + [fmt(sum(q["defects"][k].values()))]
-                          for k in REFEREES], num=range(1, 7)))
-
-        pi = q["paper_issues"]
-        out.append("<h3>What formalisation finds</h3><p>Issues reported in <code>## Paper issues</code> by Lean and garden "
-                   "pull requests (and their fix rounds, AGENTS.md §6.6, since 2026-12-02): <b>%d</b> report none, "
-                   "<b>%d</b> report issues, <b>%d</b> malformed, %d older PRs without the section. "
-                   "<em>paper</em> = the paper itself had a flaw; <em>formalisation</em> = Lean mistranslated the paper.</p>"
-                   % (pi["prs"]["none"], pi["prs"]["some"], pi["prs"]["malformed"], pi["prs"]["unknown"]))
-        types = ISSUE_TYPES + ("other",)
-        out.append(table(["Where"] + list(types),
-                         [[e(w)] + [fmt(pi["by_type"][w][t]) for t in types] for w in pi["by_type"]],
-                         num=range(1, len(types) + 1)))
-
-        q_det = []
-        vs = ("accept", "major", "reject")
-        q_det.append("<h3>Referee verdicts</h3>")
-        q_det.append(table(["Referee"] + ["%s (all)" % v for v in vs] + ["%s (first report)" % v for v in vs],
-                           [[e(k)] + [fmt(q["referee_verdicts"][k].get(v, 0)) for v in vs]
-                            + [fmt(q["referee_first_round"][k].get(v, 0)) for v in vs] for k in REFEREES],
-                           num=range(1, 7)))
-        q_det.append("<h3>Defects by criterion (full)</h3>")
-        q_det.append(table(["Criterion"] + list(CLASSES) + ["Total"],
-                           [[e(cr)] + [fmt(v[x]) for x in CLASSES] + [fmt(sum(v.values()))]
-                            for cr, v in q["defects_by_criterion"].items()], num=range(1, 7)))
-        q_det.append("<h3>Defects by refereeing round</h3>")
-        q_det.append(table(["Referee", "Round"] + list(CLASSES),
-                           [[e(k), e(n)] + [fmt(v[x]) for x in CLASSES]
-                            for k in REFEREES for n, v in q["defects_by_round"][k].items()], num=range(2, 7)))
-        q_det.append("<h3>Lean PR reviews &amp; rubrics</h3>")
-        rv = ("approve", "request_changes", "reject")
-        q_det.append(table(["Review"] + list(rv), [[e(k)] + [fmt(q["review_verdicts"][k].get(v, 0)) for v in rv]
-                                                   for k in REVIEWS], num=(1, 2, 3)))
-        q_det.append(table(["Rubric (Tau Ceti)", "approve", "request_changes", "block"],
-                           [[e(k)] + [fmt(v[x]) for x in ("approve", "request_changes", "block")]
-                            for k, v in q["rubric_verdicts"].items()], num=(1, 2, 3)))
-        q_det.append("<p>Fix rounds per merged Lean pull request: %s on average.</p>" % fmt(q["fix_rounds_mean"]))
-        lp = (c or {}).get("per_lean_pr", {})
-        q_det.append(table(["Pull request", "Paper", "Role", "State", "Fix rounds", "Reviews", "Changes requested",
-                            "Rubric reports", "Blocks", "Cost: writing", "reviews", "rubrics"],
-                           [[pr_link(x["pr"]), e(x["paper"] or "–"), e(x["role"] or "?"), e(x["state"]),
-                             fmt(x["fix_rounds"]), fmt(x["reviews"]), fmt(x["changes_requested"]),
-                             fmt(x["rubric_reports"]), fmt(x["blocks"])]
-                            + ([cost_cell(lp[str(x["pr"])][k]["usd"], lp[str(x["pr"])][k]["unpriced"],
-                                          lp[str(x["pr"])][k].get("estimated", 0))
-                                for k in ("writing", "reviews", "rubrics")]
-                               if str(x["pr"]) in lp else ["–", "–", "–"])
-                            for x in q["lean_prs"]], num=range(4, 12)))
-        out.append(fold("Detailed referee verdicts, criteria breakdown, rubrics & Lean PRs", "".join(q_det)))
-        out.append("</section>")
-
-    # ---- 3. Cost & models
-    if c:
-        out.append('<section><h2 id="cost">Cost &amp; models</h2>')
-        out.append("<p><b>%d sessions</b> (%s hours), <b>%s</b> at API-equivalent prices (sessions run on consumer "
-                   "subscriptions; sessions without a reported cost or token count stay <em>unpriced</em>, never $0; "
-                   "interactive sessions writing origin B/C papers are not counted here). %s%s</p>"
-                   % (c["sessions"], hours(c["seconds"]),
-                      cost_cell(c["usd"], c["unpriced"], (c.get("estimated") or {}).get("sessions", 0)),
-                      "Of which ≈ %s for %d sessions recorded with neither cost nor tokens, estimated from their "
-                      "duration at the tokens per hour of the sessions of the same price family that recorded "
-                      "them (%s), at each session's date's rate. "
-                      % (money(c["estimated"]["usd"]), c["estimated"]["sessions"],
-                         e(", ".join("%s: %d sessions, %s h" % (f, b["sessions"], fmt(b["hours"]))
-                                     for f, b in c["estimated"]["basis"].items())))
-                      if (c.get("estimated") or {}).get("sessions") else "",
-                      "About %s per point of Claude weekly usage." % money(c["usd_per_weekly_point"])
-                      if c["usd_per_weekly_point"] else ""))
-        st = c["by_stage"]
-        stage_items = [(k, v["usd"], "(%d sess.%s)" % (v["sessions"], ", ≈ %d estimated" % v["estimated"]
-                                                         if v["estimated"] else ""))
-                       for k, v in st.items() if v["usd"]]
-        stage_items.sort(key=lambda t: -t[1])
-        out.append('<div id="stages">' + svg_hbar(
-            stage_items, "API-equivalent cost by pipeline stage",
-            "Reviews and fix rounds count in the stage of the pull request they work on.",
-            fmt_val=money, color="var(--ok)") + "</div>")
-
-        k_con = d.get("contributors") or {}
-        if k_con.get("models"):
-            pricing_note = ", ".join(
-                "%s ($%.2f / $%.3g / $%.2f per 1M in / cached / out)" % (pr, sched[0][1][0], sched[0][1][1], sched[0][1][2])
-                for pr, sched in API_PRICING)
-            out.append("<h3>Models</h3><p>Gemini costs are computed from recorded transcript tokens (sessions "
-                       "that recorded none: estimated, ≈, see above) using dated "
-                       "Google AI Studio / Vertex AI Paid Tier rates (current as of %s: %s).</p>"
-                       % (e(API_PRICING_DATE), e(pricing_note)))
-            out.append(table(["Model", "Sessions", "Hours", "Cost (API-eq.)", "Tokens: in (cached) / out"],
-                             [[e(n), fmt(v["sessions"]), hours(v["seconds"]), cost_cell(v["usd"], v.get("unpriced", 0), v.get("estimated", 0)),
-                               tokens_cell(v.get("tokens"))]
-                              for n, v in k_con["models"].items()], num=(1, 2, 3)))
-
-        c_det = []
-        top_r = max([r["usd"] for r in c["by_role"].values()], default=0)
-        c_det.append("<h3>By role</h3>")
-        c_det.append(table(["Role", "Sessions", "ok", "fail", "skip", "Hours", "Cost", "", "Cost/session"],
-                           [[e(k), fmt(r["sessions"]), fmt(r["ok"]), fmt(r["fail"]), fmt(r["skip"]), hours(r["seconds"]),
-                             cost_cell(r["usd"], r["unpriced"], r.get("estimated", 0)), bar(r["usd"], top_r),
-                             ("≈ " if r.get("estimated") else "")
-                             + money(r["usd"] / (r["sessions"] - r["unpriced"]) if r["sessions"] > r["unpriced"] else None)]
-                            for k, r in c["by_role"].items()], num=(1, 2, 3, 4, 5, 6, 8)))
-        ms = c.get("milestones") or {}
-        c_det.append("<h3>Per paper (acceptance &amp; Lean verification milestones)</h3>")
-        c_det.append(table(["Paper", "Accepted", "To acceptance", "Lean-verified", "To verification", "Total", "Sessions"],
-                           [[e(k), e((v["accepted_at"] or "–")[:10]),
-                             cost_cell(v["usd_to_acceptance"], v["unpriced_to_acceptance"],
-                                       v.get("estimated_to_acceptance") or 0),
-                             e((v["verified_at"] or "–")[:10]),
-                             cost_cell(v["usd_to_verification"], v["unpriced_to_verification"],
-                                       v.get("estimated_to_verification") or 0),
-                             cost_cell(v["usd_total"], v["unpriced_total"], v.get("estimated_total", 0)),
-                             fmt(v["sessions"])] for k, v in ms.items()], num=(2, 4, 5, 6)))
-        c_det.append("<h3>Per paper (writing vs reviews vs rubrics)</h3>")
-        c_det.append(table(["Paper", "Writing", "Reviews", "Rubrics", "Total", "Sessions"],
-                           [[e(k)] + [cost_cell(v[x]["usd"], v[x]["unpriced"], v[x]["estimated"])
-                                      for x in ("writing", "reviews", "rubrics")]
-                            + [cost_cell(sum(v[x]["usd"] for x in v), sum(v[x]["unpriced"] for x in v),
-                                         sum(v[x]["estimated"] for x in v)),
-                               fmt(sum(v[x]["sessions"] for x in v))]
-                            for k, v in c["per_paper"].items()], num=(1, 2, 3, 4, 5)))
-        top_n = max([n["usd"] for n in c["per_night"].values()], default=0)
-        qc = c["quota"]
-        c_det.append("<h3>By night</h3><p>Quota: %d sessions cut by a limit, %d rate limits, %d stops at the weekly cap; waits %s.</p>"
-                     % (qc["sessions_cut"], qc["rate_limits"], qc["weekly_cap_stops"],
-                        e(", ".join("%s %d min" % kv for kv in sorted(qc["wait_min"].items())) or "none")))
-        c_det.append(table(["Night", "Sessions", "Hours", "Cost", "", "Merges", "Quota waits (min)", "Idle (min)",
-                            "Cut", "Weekly usage", "Points", "Stopped"],
-                           [[e(k), fmt(n["sessions"]), hours(n["seconds"]), cost_cell(n["usd"], n["unpriced"], n.get("estimated", 0)),
-                             bar(n["usd"], top_n), fmt(n["merges"]),
-                             fmt(sum(n["quota_wait_min"].values()) if n["quota_wait_min"] is not None else None),
-                             fmt(n["idle_min"]), fmt(n["quota_cuts"] + n["rate_limits"]),
-                             "%s → %s %%" % (fmt(n["usage_start"], 0), fmt(n["usage_end"], 0)),
-                             fmt(n["usage_points"], 0), e("; ".join(r["stopped"] or "?" for r in n["runs"]) or "–")]
-                            for k, n in c["per_night"].items()], num=(1, 2, 3, 5, 6, 7, 8, 10)))
-        out.append(fold("Detailed cost by role, per paper, and by night", "".join(c_det)))
-        out.append("</section>")
-
-    # ---- 4. Origin, reuse & Lean library
-    if ru:
-        out.append('<section><h2 id="reuse">Origin &amp; reuse across papers</h2>'
-                   "<p>Measures whether papers build cumulatively on earlier papers in the library: <b>%d</b> citations "
-                   "(%s of papers cite at least one library paper) and <b>%d</b> cross-paper Lean declaration uses.</p>"
-                   % (ru["edges"], "%d%%" % round(100 * ru["share_citing"]) if ru["share_citing"] is not None else "–",
-                      ru["lean_edges"]))
-        out.append(table(["Origin", "Papers", "Citing a library paper", "Cited by one", "Interest (mean)"],
-                         [[origin_pill(o), fmt(v["papers"]), fmt(v["citing"]), fmt(v["cited"]), fmt(v["interest_mean"])]
-                          for o, v in ru["by_origin"].items()], num=(1, 2, 3, 4)))
-        out.append(table(["Paper", "Origin", "Cites", "Cited by", "Uses in Lean", "Used in Lean by"],
-                         [[e(k), origin_pill(v["origin"]), e(", ".join(v["depends_on"]) or "–"),
-                           e(", ".join(v["cited_by"]) or "–"), e(", ".join(v["lean_uses"]) or "–"),
-                           e(", ".join(v["lean_used_by"]) or "–")]
-                          for k, v in ru["papers"].items()]))
-        out.append("</section>")
-
-    out.append(html_size(d.get("size")))
-
-    if lean and lean["series"]:
-        last_l = lean["series"][-1]
-        pf = lean["proofs"]
-        out.append('<section><h2 id="lean">Lean library</h2>'
-                   "<p>Currently on <code>main</code>: <b>%d</b> library files (%s lines, <b>%d</b> theorems/lemmas, "
-                   "%d definitions) and <b>%d</b> frozen statement files (%d statements). Proof length: median %s lines, "
-                   "longest %s lines.</p>"
-                   % (last_l["Incognita"]["files"], "{:,}".format(last_l["Incognita"]["lines"]),
-                      last_l["Incognita"]["theorems"], last_l["Incognita"]["defs"],
-                      last_l["Statements"]["files"], last_l["Statements"]["theorems"],
-                      fmt(pf["median"]), fmt(pf["max"])))
-        l_det = []
-        rows = []
-        for r in lean["series"]:
-            a, s = r["Incognita"], r["Statements"]
-            rows.append([e(r["day"]), fmt(a["files"]), fmt(a["lines"]), fmt(a["theorems"]), fmt(a["defs"]),
-                         fmt(a["deprecated"]), fmt(s["files"]), fmt(s["lines"]), fmt(s["theorems"])])
-        l_det.append(table(["Day", "Library files", "lines", "theorems", "defs", "deprecated",
-                            "Statement files", "lines", "statements"], rows, num=range(1, 9)))
-        l_det.append("<h3>Proof length distribution</h3>")
-        l_det.append(table(["Lines", "Theorems and lemmas"], [[e(b), fmt(n)] for b, n in pf["buckets"].items()], num=(1,)))
-        l_det.append(table(["Longest", "File", "Lines"],
-                           [["<code>%s</code>" % e(x["name"]), e(x["file"]), fmt(x["lines"])] for x in pf["longest"]],
-                           num=(2,)))
-        out.append(fold("Daily Lean history & proof length distribution", "".join(l_det)))
-        out.append("</section>")
-
-    # ---- 5. Operational & reference tables (folded for external visitors)
-    out.append(html_more(d))
-    notes = []
-    if d.get("nights"):
-        notes.append("Nights with raw events: %s; from the night reports only: %s."
-                     % (", ".join(d["nights"]["with_events"]) or "none", ", ".join(d["nights"]["from_reports_only"]) or "none"))
-    for w in d.get("warnings") or []:
-        notes.append("Warning: %s." % w)
-    if notes:
-        out.append('<p class="sub">%s</p>' % e(" ".join(notes)))
-    return "\n".join(out)
-
-
-def html_more(d):
-    """Operational & reference tables folded under #details: contributors, loop efficiency, literature & directions."""
-    e = html.escape
-    out = ['<section><h2 id="details">Operational &amp; reference details</h2>']
-    k = d.get("contributors")
-    if k:
-        parts = ["<h3>Humans</h3>",
-                 table(["GitHub account", "Pull requests merged (human)", "Papers submitted (owner/* branches)"],
-                       [[e(n), fmt(v["prs_merged"]), fmt(v["owner_papers"])] for n, v in k["humans"].items()], num=(1, 2)),
-                 table(["Human author (META.toml)", "Papers"],
-                       [[e(n), e(", ".join(v))] for n, v in k["human_authors"].items()]),
-                 "<h3>Agents by role</h3>",
-                 table(["Role", "Pull requests opened", "merged", "Sessions", "Hours", "Cost"],
-                       [[e(n), fmt(v["prs_opened"]), fmt(v["prs_merged"]), fmt(v.get("sessions")), fmt(v.get("hours")),
-                         cost_cell(v.get("usd"), v.get("unpriced", 0), v.get("estimated", 0)) if "usd" in v else "–"]
-                        for n, v in k["agents_by_role"].items()], num=(1, 2, 3, 4, 5))]
-        out.append(fold("Contributors (humans & agent roles)", "".join(parts), id_attr="contributors"))
-    ef = d.get("efficiency")
-    if ef:
-        parts = [table(["Kind of pull request", "Merged", "Open to merge, median (h)", "mean (h)",
-                        "CI runs", "Build and check, median (min)", "mean (min)"],
-                       [[e(kk), fmt(ef["open_to_merge_hours"][kk]["count"]), fmt(ef["open_to_merge_hours"][kk]["median"]),
-                         fmt(ef["open_to_merge_hours"][kk]["mean"]), fmt(ef["ci_minutes"][kk]["count"]),
-                         fmt(ef["ci_minutes"][kk]["median"]), fmt(ef["ci_minutes"][kk]["mean"])]
-                        for kk in ef["open_to_merge_hours"]], num=range(1, 7))]
-        t = ef.get("tasks")
-        if t:
-            parts.append("<p>%d tasks: %d failed (%s), %d skipped (%s). Parked targets: %s. Loop restarts: %d; outputs "
-                         "refused: %d.</p>"
-                         % (t["total"], t["fail"], e(", ".join("%s %d" % kv for kv in t["fail_by_role"].items()) or "none"),
-                            t["skip"], e(", ".join("%s %d" % kv for kv in t["skip_reasons"].items()) or "none"),
-                            e(", ".join(t["parked"]) or "none"), t["loop_restarts"], t["refused"]))
-        out.append(fold("Loop efficiency (merge latency, CI duration, failures & skips)", "".join(parts), id_attr="efficiency"))
-    lit, dr = d.get("literature"), d.get("directions")
-    lit_parts = []
-    if lit:
-        tc = lit["to_be_checked"]
-        lit_parts.append("<p>%s references in <code>literature/bibliography.json</code>, %d source notes. Marked "
-                         '"(to be checked)": %d in the Lean files (%d files), %d in the papers (%d papers).</p>'
-                         % (fmt(lit["references"]), lit["source_notes"], tc["lean"]["occurrences"], len(tc["lean"]["files"]),
-                            tc["papers"]["occurrences"], len(tc["papers"]["files"])))
-    if dr:
-        lit_parts.append("<p>Candidate directions (<code>roadmaps/*/directions.md</code>): taken = an open paper PR "
-                         "names it; done = a paper on <code>main</code> serves it.</p>")
-        lit_parts.append(table(["Roadmap", "Total", "Open", "Taken", "Done", "Dropped"],
-                               [[e(r)] + [fmt(v[x]) for x in ("total", "open", "taken", "done", "dropped")]
-                                for r, v in dr.items()], num=range(1, 6)))
-    out.append(fold("Literature & candidate directions", "".join(lit_parts), id_attr="literature"))
-    out.append("</section>")
-    return "\n".join(out)
+        # "about": the few sessions estimated or without a price are counted in stats.json only (owner, 2026-12-27).
+        out.append("The {:,} sessions of the loop would have cost about ${:,.0f} at API prices (they ran on subscriptions); the "
+                   "interactive sessions, which wrote the {} papers of origin B or C, are not counted.".format(
+                       c["sessions"], c["usd"], sum(p["origin"][:1] in ("B", "C") for p in d["reuse"]["papers"].values())))
+    return {"size": svg_project_size(series), "ratios": ratios,
+            "numbers": '<p>%s All the data: <a href="stats.json">stats.json</a>.</p>' % " ".join(out)}
 
 
 # ---------------------------------------------------------------- command line
@@ -2354,7 +1811,6 @@ def main(argv):
     ap.add_argument("--repo", default=".")
     ap.add_argument("--fixtures", default=None)
     ap.add_argument("--json", default=None)
-    ap.add_argument("--html", default=None)
     a = ap.parse_args(argv)
     d = collect(a.repo, a.fixtures)
     if a.json:
@@ -2364,10 +1820,7 @@ def main(argv):
         else:
             with open(a.json, "w", encoding="utf-8") as f:
                 f.write(text + "\n")
-    if a.html:
-        with open(a.html, "w", encoding="utf-8") as f:
-            f.write(html_fragment(d) + "\n")
-    if not a.json and not a.html:
+    if not a.json:
         print("github: %s; sessions: %s; papers written: %s" % (
             "read" if d["github"]["available"] else "not read (%s)" % d["github"]["reason"],
             d["cost"]["sessions"] if d["cost"] else "?", d["production"]["written"] if d["production"] else "?"))

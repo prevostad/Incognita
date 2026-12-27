@@ -859,7 +859,7 @@ which is meant) may be handled by an `Ask-owner:` line instead. A reviewer who s
 without its erratum asks for it (`request_changes`, §6.8).
 A proof that departs from the paper's argument because that argument fails is a `proof gap`, even
 when no statement changes; a departure for convenience only is not an issue. The reviewer checks the
-section (§6.8); `scripts/stats.py` counts it (Statistics page).
+section (§6.8); `scripts/stats.py` counts it (`stats.json` on the site).
 
 - **(a) The Lean statement mistranslates the paper** (an implicit hypothesis left out, a junk value
   such as `x / 0 = 0` or a real `liminf` of an unbounded sequence, a convention such as 0-based

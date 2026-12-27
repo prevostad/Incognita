@@ -1,0 +1,136 @@
+<!-- The cycle of a paper, drawn by hand with the colours of the site (CSS variables: light and dark mode).
+     scripts/site.py puts it in both pages, at the name cycle in double braces. Orange: human; blue: agents; green: scripts. -->
+<svg viewBox="0 0 920 350" role="img" aria-label="The cycle of a paper in Incognita">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--fg)"/>
+    </marker>
+    <marker id="arr-bad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--bad)"/>
+    </marker>
+    <linearGradient id="hf" x1="0" x2="1" y1="0" y2="0"><stop offset=".5" stop-color="var(--human)"/><stop offset=".5" stop-color="var(--accent)"/></linearGradient>
+    <style>
+      .b-m{fill:url(#hf);fill-opacity:.2;stroke:url(#hf)}
+      .bx{rx:7;ry:7;stroke-width:1.4}
+      .b-h{fill:rgba(176,72,30,.08);stroke:var(--human)}
+      .b-a{fill:rgba(32,92,164,.08);stroke:var(--accent)}
+      .b-s{fill:rgba(26,127,55,.08);stroke:var(--ok)}
+      .t-h{font:700 11.5px system-ui,-apple-system,sans-serif;fill:var(--fg)}
+      .t-b{font:10px system-ui,-apple-system,sans-serif;fill:var(--muted)}
+      .t-l{font:600 9.5px system-ui,-apple-system,sans-serif;fill:var(--muted)}
+      .t-bad{font:600 9.5px system-ui,-apple-system,sans-serif;fill:var(--bad)}
+      .ln{fill:none;stroke:var(--fg);stroke-width:1.3;marker-end:url(#arr)}
+      .ln-d{fill:none;stroke:var(--fg);stroke-width:1.25;stroke-dasharray:4 3;marker-end:url(#arr)}
+      .ln-b{fill:none;stroke:var(--bad);stroke-width:1.25;stroke-dasharray:4 3;marker-end:url(#arr-bad)}
+      .lv{fill:rgba(26,127,55,.16);stroke:var(--ok);stroke-width:1.3}
+      .lv-t{font:700 10px system-ui,-apple-system,sans-serif;fill:var(--ok)}
+    </style>
+  </defs>
+  <!-- Top row: Open questions reviewed -> Candidate directions -->
+  <rect class="bx b-s" x="14" y="14" width="142" height="50"/>
+  <text class="t-h" x="85" y="33" text-anchor="middle">Candidate directions</text>
+  <text class="t-b" x="85" y="48" text-anchor="middle">from past open questions</text>
+
+  <rect class="bx b-a" x="320" y="14" width="248" height="50"/>
+  <text class="t-h" x="444" y="31" text-anchor="middle">Open questions reviewed</text>
+  <text class="t-b" x="444" y="45" text-anchor="middle">by a referee: new, interesting, on topic?</text>
+  <text class="t-b" x="444" y="57" text-anchor="middle">kept once the paper is accepted</text>
+
+  <!-- Main row: Roadmap -> Write -> Checks -> Two referees -> Accepted -->
+  <rect class="bx b-h" x="14" y="98" width="142" height="62"/>
+  <text class="t-h" x="85" y="117" text-anchor="middle">Roadmap</text>
+  <text class="t-b" x="85" y="131" text-anchor="middle">area, known results, directions</text>
+  <text class="t-b" x="85" y="146" text-anchor="middle">approved by the owner</text>
+
+  <rect class="bx b-a" x="192" y="98" width="142" height="62"/>
+  <text class="t-h" x="263" y="117" text-anchor="middle">Write a paper</text>
+  <text class="t-b" x="263" y="131" text-anchor="middle">agents alone (origin A);</text>
+  <text class="t-b" x="263" y="146" text-anchor="middle">rated, then reworked</text>
+
+  <rect class="bx b-s" x="372" y="98" width="142" height="62"/>
+  <text class="t-h" x="443" y="117" text-anchor="middle">Automated checks</text>
+  <text class="t-b" x="443" y="131" text-anchor="middle">the PDFs compile, the files</text>
+  <text class="t-b" x="443" y="146" text-anchor="middle">are complete, Lean builds</text>
+
+  <rect class="bx b-a" x="552" y="98" width="150" height="62"/>
+  <text class="t-h" x="627" y="117" text-anchor="middle">Two referees</text>
+  <text class="t-b" x="627" y="131" text-anchor="middle">novelty, then every proof</text>
+  <text class="t-b" x="627" y="146" text-anchor="middle">verdict checked by script</text>
+
+  <rect class="bx b-s" x="742" y="98" width="140" height="62"/>
+  <text class="t-h" x="812" y="117" text-anchor="middle">Accepted</text>
+  <text class="t-b" x="812" y="131" text-anchor="middle">both referees agree;</text>
+  <text class="t-b" x="812" y="146" text-anchor="middle">added to the library</text>
+  <circle cx="882" cy="98" r="10" fill="var(--card)"/><circle class="lv" cx="882" cy="98" r="10"/><text class="lv-t" x="882" y="101.5" text-anchor="middle">1</text>
+
+  <!-- Revision + interactive sessions -->
+  <rect class="bx b-m" x="192" y="182" width="142" height="46"/>
+  <text class="t-h" x="263" y="200" text-anchor="middle">Submit a paper</text>
+  <text class="t-b" x="263" y="215" text-anchor="middle">human, or human + AI (B, C)</text>
+
+  <rect class="bx b-a" x="462" y="182" width="148" height="46"/>
+  <text class="t-h" x="536" y="200" text-anchor="middle">Revise</text>
+  <text class="t-b" x="536" y="215" text-anchor="middle">answers both reports</text>
+
+  <!-- Bottom row (right to left): Freeze -> Prove -> Garden -> Certification -->
+  <rect class="bx b-a" x="720" y="268" width="162" height="58"/>
+  <text class="t-h" x="801" y="286" text-anchor="middle">Freeze every result</text>
+  <text class="t-b" x="801" y="300" text-anchor="middle">stated in Lean, compared</text>
+  <text class="t-b" x="801" y="313" text-anchor="middle">with the paper by an agent</text>
+
+  <rect class="bx b-a" x="506" y="268" width="168" height="58"/>
+  <text class="t-h" x="590" y="286" text-anchor="middle">Prove in Lean</text>
+  <text class="t-b" x="590" y="300" text-anchor="middle">proved, reviewed, audited;</text>
+  <text class="t-b" x="590" y="313" text-anchor="middle">errors in the paper noted</text>
+
+  <rect class="bx b-a" x="284" y="268" width="168" height="58"/>
+  <text class="t-h" x="368" y="286" text-anchor="middle">Gardening</text>
+  <text class="t-b" x="368" y="300" text-anchor="middle">later re-checks, and</text>
+  <text class="t-b" x="368" y="313" text-anchor="middle">links between results</text>
+
+  <rect class="bx b-s" x="52" y="268" width="174" height="58"/>
+  <text class="t-h" x="139" y="286" text-anchor="middle">Certification (0–3)</text>
+  <text class="t-b" x="139" y="300" text-anchor="middle">computed by a script,</text>
+  <text class="t-b" x="139" y="313" text-anchor="middle">shown on PDFs and site</text>
+
+  <!-- Arrows: main flow -->
+  <path class="ln" d="M 156 129 L 190 129"/>
+  <path class="ln" d="M 334 129 L 370 129"/>
+  <text class="t-l" x="352" y="123" text-anchor="middle">submit</text>
+  <path class="ln" d="M 514 129 L 550 129"/>
+  <path class="ln" d="M 702 129 L 740 129"/>
+
+  <!-- Arrows: upper loop (open questions) -->
+  <path class="ln" d="M 882 129 L 904 129 L 904 39 L 570 39"/>
+  <text class="t-l" x="742" y="33" text-anchor="middle">open questions</text>
+  <path class="ln" d="M 320 39 L 158 39"/>
+  <path class="ln" d="M 85 64 L 85 96"/>
+
+  <!-- Arrows: revision & interactive session -->
+  <path class="ln-d" d="M 627 160 L 627 205 L 612 205"/>
+  <text class="t-l" x="633" y="186" text-anchor="start">changes needed (≤4 rounds)</text>
+  <path class="ln-d" d="M 462 205 L 443 205 L 443 162"/>
+  <path class="ln" d="M 334 205 L 355 205 L 355 144 L 370 144"/>
+
+  <!-- Arrows: bottom formalisation row -->
+  <path class="ln" d="M 812 160 L 812 266"/>
+  <path class="ln" d="M 720 297 L 676 297"/>
+  <path class="ln" d="M 506 297 L 454 297"/>
+  <circle cx="480" cy="282" r="10" fill="var(--card)"/><circle class="lv" cx="480" cy="282" r="10"/><text class="lv-t" x="480" y="285.5" text-anchor="middle">2</text>
+  <path class="ln" d="M 284 297 L 228 297"/>
+  <circle cx="256" cy="282" r="10" fill="var(--card)"/><circle class="lv" cx="256" cy="282" r="10"/><text class="lv-t" x="256" y="285.5" text-anchor="middle">3</text>
+
+  <!-- Red back-arrows: erratum & failed re-check -->
+  <path class="ln-b" d="M 572 268 L 572 230"/>
+  <text class="t-bad" x="578" y="248" text-anchor="start">error found: level 0, and</text>
+  <text class="t-bad" x="578" y="259" text-anchor="start">a new version is refereed</text>
+  <path class="ln-b" d="M 416 268 L 416 247 L 510 247 L 510 230"/>
+  <text class="t-bad" x="412" y="243" text-anchor="end">paper wrong on re-check</text>
+
+  <!-- Legend -->
+  <rect class="bx b-h" x="14" y="333" width="14" height="10"/><text class="t-b" x="33" y="342">human</text><rect class="bx b-m" x="76" y="333" width="14" height="10"/><text class="t-b" x="95" y="342">human, or human + AI</text>
+  <rect class="bx b-a" x="205" y="333" width="14" height="10"/><text class="t-b" x="225" y="342">AI agents</text>
+  <rect class="bx b-s" x="372" y="333" width="14" height="10"/><text class="t-b" x="392" y="342">scripts, no judgement</text>
+  <circle cx="546" cy="338" r="7" fill="var(--card)"/><circle class="lv" cx="546" cy="338" r="7"/><text class="lv-t" x="546" y="341.5" text-anchor="middle">1</text>
+  <text class="t-b" x="558" y="342">certification level (1 accepted, 2 Lean-verified, 3 re-verified)</text>
+</svg>

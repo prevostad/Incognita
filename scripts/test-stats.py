@@ -20,14 +20,6 @@ os.environ.pop("INCOGNITA_REPORT_ISSUE", None)
 fails = 0
 
 
-def calls_fail(f):
-    try:
-        f()
-    except TypeError:
-        return True
-    return False
-
-
 def ok(name, cond):
     global fails
     print(("ok   " if cond else "FAIL ") + name)
@@ -432,13 +424,6 @@ with tempfile.TemporaryDirectory() as t:
     ok("estimate: priced at the session's own date (Carbon doubled on 2026-12-01), from its family's tokens",
        abs(dc["estimated"]["usd"] - 0.2) < 1e-9 and abs(dc["usd"] - round(S.ESTIMATE_MIN * 0.4 + 0.2, 2)) < 1e-9
        and dc["by_model"]["gemini-4-carbon"]["estimated"] == 1)
-    ok("estimate: the cell marks estimated costs, and cannot be called without saying how many",
-       S.cost_cell(1.5, 0, 1) == "$1.50 (≈, 1 estimated)"
-       and S.cost_cell(150, 2, 3) == "$150 (≈, 3 estimated) + 2 unpriced"
-       and calls_fail(lambda: S.cost_cell(1.5, 0)))
-    ok("agy: the cell never shows an unknown cost as $0",
-       S.cost_cell(0, 3, 0) == "unpriced (3)" and S.cost_cell(1.5, 1, 0) == "$1.50 + 1 unpriced" and S.cost_cell(2, 0, 0) == "$2.00"
-       and S.cost_cell(None, None, 0) == "–" and S.tokens_cell(gc["by_model"]["gemini-4-neon-high"]["tokens"]) == "0.27M (+1.16M cached) / 0.02M")
     log = os.path.join(t, "night.log")
     write(log, "2026-11-16 20:00:00 == session: write-paper BB, model opus, 14000s\n"
                "2026-11-16 21:30:00 == session: referee-scope 1, model sonnet, 3600s, PR #1 head abc\n")
@@ -475,7 +460,7 @@ with tempfile.TemporaryDirectory() as t:
     ok("size: lines of Lean, LaTeX and each part of the infrastructure per day",
        [r["day"] for r in z["series"]] == ["2026-11-16", "2026-11-17", "2026-11-18"]
        and z["series"][0] == {"day": "2026-11-16", "lean": 0, "latex": 3, "scripts": 0, "tests": 0, "rules": 0,
-                              "infrastructure": 0}
+                              "infrastructure": 0, "papers": 2}
        and z["series"][2]["lean"] == LEAN_A.count("\n") + 3)
     ok("size: the part of each file",
        [S.size_part(p) for p in ("scripts/loop.sh", "scripts/test-loop.sh", "scripts/server/test-sandbox.sh",
@@ -511,31 +496,13 @@ with tempfile.TemporaryDirectory() as t:
        and lit["to_be_checked"]["papers"]["files"] == {"papers/P001-alpha/paper.tex": 1})
     ok("directions: total, open, taken, done, dropped",
        d["directions"] == {"BB": {"total": 4, "open": 1, "taken": 1, "done": 1, "dropped": 1}})
-    frag = S.html_fragment(d)
-    # 2026-12-09: on the page, every cost that contains an estimated session says so.
-    import copy
-    de = copy.deepcopy(d)
-    gm = ("ok verdict approve https://x (turns 3, 100s, $?, model gemini-4-neon, tokens in 100000 cached 0 out 0)")
-    ce = S.cost([("2026-12-02", "2026-12-02 1%d:00:00" % i, "task", "review-pr", "7", gm, "events")
-                 for i in range(S.ESTIMATE_MIN)]
-                + [("2026-11-30", "2026-11-30 18:00:00", "task", "prove", "P001-alpha",
-                    "ok pr #9 (turns 1, 300s, $?, model gemini-4-neon)", "events")], [], {}, {})
-    te = ce.pop("_tasks")
-    ce["milestones"] = S.milestones(de["production"], de["formalisation"], te)
-    de["cost"] = ce
-    de["contributors"] = S.contributors([], de["formalisation"], te, ce["by_role"])
-    de["contributors"]["models"] = ce["by_model"]
-    fe, me = S.html_fragment(de), S.html_more(de)
-    ok("estimate: the page marks every cost with an estimate (headline, stage, model, role, night, paper, more)",
-       "≈ $" in fe and "1 estimated" in fe and "≈ 1 estimated" in fe
-       and fe.count("(≈, 1 estimated)") >= 5 and "(≈, 1 estimated)" in me
-       and "Of which ≈" in fe and "≈ $0.90" in fe)
-    ok("html: every section", all('id="%s"' % x in frag for x in (
-        "production", "quality", "formalisation", "cost", "stages", "contributors", "interest", "size", "lean",
-        "efficiency", "literature", "reuse", "details")))
-    ok("html: KPI cards, chart SVGs, folded operational tables; the pipeline diagram is on How it works",
-       'class="kpis"' in frag and "<svg " in frag and 'class="fold"' in frag and 'id="pipeline"' not in frag
-       and 'href="how-it-works.html#levels"' in frag)
+    shown = S.html_site(d)
+    ok("site: the figure of the size has the lines of Lean, the papers and the infrastructure",
+       all(">%s</text>" % x in shown["size"] for x in ("Lean", "Papers", "Infrastructure")) and "LaTeX" not in shown["size"]
+       and "<title>2026-11-16: 2 papers</title>" in shown["size"])
+    ok("site: the numbers, with the cost at API prices and the papers it leaves out",
+       "results proved in Lean out of" in shown["numbers"] and "The referees kept 4 of the open questions" in shown["numbers"]
+       and "sessions of the loop would have cost about $" in shown["numbers"] and 'href="stats.json"' in shown["numbers"])
     ok("json: serialisable", bool(json.dumps(d)))
 
     # ---- without a token: the repository's metrics only
@@ -545,7 +512,8 @@ with tempfile.TemporaryDirectory() as t:
        and d0["cost"] is None and d0["formalisation"]["frozen"] == 3 and d0["lean"]["proofs"]["count"] == 3
        and d0["literature"]["references"] == 2 and d0["directions"]["BB"]["taken"] is None
        and d0["efficiency"] is None and d0["interest"] is None)
-    ok("no token: the page says so", "could not be read" in S.html_fragment(d0))
+    ok("no token: the numbers leave the cost out", "$" not in S.html_site(d0)["numbers"]
+       and "results proved in Lean" in S.html_site(d0)["numbers"])
     # ---- GitHub failing in the middle: unavailable, never half-read
     os.remove(os.path.join(fx, "pulls.json"))
     d1 = S.collect(repo, fx)
@@ -574,62 +542,83 @@ with tempfile.TemporaryDirectory() as t:
     a = xr["P001"]
     ok("Lean progress: results proved, frozen and required, statements apart (stats.json)",
        (a.get("results_proved"), a["covered"], a["required"], a["proved"], a["frozen"]) == (1, 1, 2, 3, 3))
-    bar0 = ('<span class="prog"><span class="p-done" style="width:50.0%"></span><span class="p-part" style="width:0.0%">'
-            "</span></span>")
-    bar = bar0 + "1/2 results proved, 1/2 frozen"
-    fr = S.html_fragment(dr)
-    ok("Lean progress: the bar counts results, 50 % and not 100 %, in percentages on the Statistics page",
-       bar0 + "50 % proved, 50 % frozen, of 2 results" in fr and "width:100.0%" not in fr)
-    ok("Lean progress: percentages rounded down, 100 % only when all",
-       S.lean_progress(3, 3, 2, percent=True).endswith("66 % proved, 100 % frozen, of 3 results")
-       and S.lean_progress(1000, 1000, 999, percent=True).endswith("99 % proved, 100 % frozen, of 1000 results"))
-    row2 = next((r for r in fr.splitlines() if 'href="P002.pdf"' in r), "")
-    ok("Lean progress: a paper with no result says so, without a bar",
-       xr["P002"]["required"] == 0 and "no results (definitions only)" in row2 and 'class="prog"' not in row2)
-    # The cards of the main page show the same bar and text (site.py; `import site` is the standard module).
-    spec = importlib.util.spec_from_file_location("incognita_site", os.path.join(os.path.dirname(os.path.abspath(__file__)), "site.py"))
+
+    # ---- The site in two pages (owner, 2026-12-27): the home page (the system, the table of the papers) and How
+    # it works. The text is the owner's (docs/site/), the script fills in the figures, the table and the numbers.
+    # Offline: no token, no interest. (`import site` is the standard module.)
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    spec = importlib.util.spec_from_file_location("incognita_site", os.path.join(here, "scripts", "site.py"))
     W = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(W)
-    _ps, certs = W.C.certify(W.C.Tree(res), None)
-    ok("Lean progress: the cards of the main page in counts, without the list of results not frozen yet",
-       W.stages(certs["P001"])[1] == ("partial", bar)
-       and W.stages(certs["P002"])[1] == ("todo", "no results (definitions only)"))
-
-    # ---- The site in three pages (owner, 2026-12-07): papers, how it works, statistics, one navigation;
-    # how-it-works.html wraps the owner's file docs/site/how-it-works.html, which publishes no cost,
-    # quota or server, and a missing file never stops the main page. Offline: no token, no interest.
     W.TOKEN = W.S.TOKEN = ""
-    W.interest = lambda pr: (None, "", None)
-    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    how = os.path.join(here, "docs", "site", "how-it-works.html")
-    write(os.path.join(res, "docs/site/how-it-works.html"), open(how, encoding="utf-8").read())
-    out = os.path.join(t, "site")
-    W.main(["--repo", res, "--out", out])
-    pages = {f: open(os.path.join(out, f), encoding="utf-8").read()
-             for f in ("index.html", "how-it-works.html", "stats.html")}
-    navs = [re.search(r'<nav class="nav">.*?</nav>', pg, re.S) for pg in pages.values()]
-    links = [re.sub(r"</?b>|<a href=\"[^\"]*\">|</a>", "", m.group(0)) if m else None for m in navs]
-    ok("site: three pages with the same navigation",
-       all(navs) and len(set(links)) == 1 and all(x in links[0] for x in ("Papers", "How it works", "Statistics")))
-    sm = open(os.path.join(out, "sitemap.xml"), encoding="utf-8").read()
-    hw = pages["how-it-works.html"]
-    ok("site: how it works in the sitemap, with its two figures, the levels, origins and interest scale",
-       "how-it-works.html</loc>" in sm and hw.count("<svg ") == 2
-       and all('id="%s"' % x in hw for x in ("levels", "origins", "interest", "limits")))
-    ok("site: one definition of the interest scale, on how it works",
-       "Interest scale" not in pages["index.html"] and 'href="how-it-works.html"' in pages["index.html"]
-       and 'id="pipeline"' not in pages["stats.html"] and "#pipeline" not in pages["stats.html"])
-    page_text = re.sub(r"<[^>]+>", " ", open(how, encoding="utf-8").read()).lower()
+    W.interest = lambda pr: (None, None)
+    texts = {n: open(os.path.join(here, "docs", "site", n), encoding="utf-8").read()
+             for n in ("home.html", "how-it-works.html", "cycle.svg", "contact.html")}
+    for n, x in texts.items():
+        write(os.path.join(res, "docs/site", n), x)
+    pdfs, out = os.path.join(t, "pdfs"), os.path.join(t, "site")
+    for n in ("P001-alpha.pdf", "P001-alpha-blueprint.pdf"):
+        write(os.path.join(pdfs, n), "pdf\n")
+    W.main(["--repo", res, "--out", out, "--pdfs", pdfs])
+    home, hw, old, sm = (open(os.path.join(out, n), encoding="utf-8").read()
+                         for n in ("index.html", "how-it-works.html", "stats.html", "sitemap.xml"))
+    navs = [re.sub(r"</?b>|<a href=\"[^\"]*\">|</a>", "", re.search(r'<nav class="nav">.*?</nav>', x, re.S).group(0))
+            for x in (home, hw)]
+    ok("site: two pages with the same navigation", navs[0] == navs[1]
+       and all(x in navs[0] for x in ("Home", "Papers", "How it works", "Contact")))
+    ok("site: every name of the texts is filled in", "{{" not in home + hw)
+    ok("site: every link inside the site leads somewhere", not [
+        (a, b) for page in (home, hw) for a, b in re.findall(r'href="([\w.-]*)(?:#([\w-]+))?"', page)
+        if (a and not os.path.exists(os.path.join(out, a)))
+        or (b and 'id="%s"' % b not in {"": page, "index.html": home, "how-it-works.html": hw}.get(a, ""))])
+    rows = {m.group(1): m.group(0) for m in re.finditer(r"<tr><td.*?<b>(P\d{3})</b>.*?</tr>", home)}
+    ok("site: the table counts results, not frozen statements; its title opens the PDF",
+       list(rows) == ["P002", "P001"] and "width:50.0%" in rows["P001"] and ">1/2</span>" in rows["P001"]
+       and 'class="tl" title="P001-alpha" href="P001.pdf">P001-alpha</a>' in rows["P001"] and rows["P001"].count('href="P001.pdf"') == 2
+       and 'href="P001-blueprint.pdf"' in rows["P001"])
+    ok("site: a setting paper without results, a paper without PDF",
+       "no results" in rows["P002"] and "setting</span>" in rows["P002"] and "href=" not in rows["P002"])
+    ok("site: what is left to prove", "<b>1 result left to prove</b> of 2: 1 in P001." in home)
+    ok("site: only the paper of level 2 or more counts as verified", "\n0 verified in Lean." in home)
+    ok("site: canonical address, file of Google Search Console, blueprint in the sitemap",
+       all('<link rel="canonical" href="%s">' % (W.BASE + n) in x for n, x in (("", home), ("how-it-works.html", hw)))
+       and os.path.exists(os.path.join(out, W.GOOGLE_VERIFICATION)) and "P001-blueprint.pdf</loc>" in sm)
+    # One row at a time: a title to escape, a score, a disputed and a withdrawn paper.
+    ps, certs = W.C.certify(W.C.Tree(res))
+    p1, c1 = next(p for p in ps if p.prefix == "P001"), certs["P001"]
+    p1.tex = '\\title{A <b> & "c"}'
+    x = W.row(p1, c1, "P001.pdf", None, 7, "https://x/r?a=1&b=2")
+    ok("site: a title is escaped; the score opens the report", ">A &lt;b&gt; &amp; &quot;c&quot;</a>" in x and "A <b>" not in x
+       and '<a href="https://x/r?a=1&amp;b=2" title="the referee\'s report">7/10</a>' in x)
+    c1.status, c1.level, c1.disputed_why = "disputed", 0, ["errata E1"]
+    x = W.row(p1, c1, None, None, None, None)
+    ok("site: a disputed paper says so, and why", "0 · disputed" in x and 'title="errata E1"' in x)
+    c1.status = "withdrawn"
+    ok("site: a withdrawn paper is not left to prove", W.left_to_prove(certs) == "Every result is proved in Lean.")
+    write(os.path.join(t, "audit.txt"), "P001 s1 open\n")
+    W.main(["--repo", res, "--out", os.path.join(t, "site3"), "--audit", os.path.join(t, "audit.txt")])
+    ok("site: the statuses of the audit (--audit) win over the markers",
+       ">0/2</span>" in open(os.path.join(t, "site3", "index.html"), encoding="utf-8").read())
+    ok("site: titles as plain text", W.plain(r"$x^2/\mathcal K_{\inf}$ for every $x\ge1$, one $\log\log T$")
+       == "x^2/K_inf for every x≥1, one loglog T")
+    # (The figure of the size needs two days of commits: tested on html_site above.)
+    ok("site: the cycle on both pages, the layers on How it works", (home.count("<svg "), hw.count("<svg ")) == (1, 2))
+    ok("site: the former page of statistics leads to How it works, and is not in the sitemap",
+       "url=how-it-works.html#size" in old and "stats.html" not in sm and "how-it-works.html</loc>" in sm and "P001.pdf</loc>" in sm
+       and os.path.exists(os.path.join(out, "stats.json")))
+    page_text = re.sub(r"<[^>]+>", " ", texts["home.html"] + texts["how-it-works.html"]).lower()
     banned = ("subscription", "quota", "weekly", "server", "hetzner", "tauceti", "$", "dollar", "adrien", "prevost ")
-    ok("site: how it works publishes no cost, quota, server or name of the owner",
+    ok("site: the texts publish no cost, quota or server; the name of the owner is in the contact only",
        not [w for w in banned if w in page_text])
-    os.remove(os.path.join(res, "docs/site/how-it-works.html"))
-    out2 = os.path.join(t, "site2")
-    W.main(["--repo", res, "--out", out2])
-    ok("site: without the page's file, the other pages are still built, and the sitemap leaves it out",
-       os.path.exists(os.path.join(out2, "index.html")) and os.path.exists(os.path.join(out2, "stats.html"))
-       and not os.path.exists(os.path.join(out2, "how-it-works.html"))
-       and "how-it-works" not in open(os.path.join(out2, "sitemap.xml"), encoding="utf-8").read())
+
+    def collect(*a, **k):
+        raise RuntimeError("no statistics")
+    keep, W.S.collect = W.S.collect, collect
+    W.main(["--repo", res, "--out", os.path.join(t, "site2")])
+    W.S.collect = keep
+    ok("site: without the statistics, both pages are still built",
+       "could not be computed" in open(os.path.join(t, "site2", "how-it-works.html"), encoding="utf-8").read()
+       and "P001" in open(os.path.join(t, "site2", "index.html"), encoding="utf-8").read())
 
 # ---- a crossed night (owner, 2026-12-18): one usage line per CLI in the report; the dollars per
 # point of Claude's weekly usage count Claude's sessions and Claude's points only (Gemini's review of #383).
