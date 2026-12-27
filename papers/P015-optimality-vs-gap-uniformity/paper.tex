@@ -127,7 +127,7 @@ and assume that the batches grow so fast that
 \paragraph{Asymptotic optimality} With feedback after each round, the expected count of a sub-optimal
 arm $a$ is at least $\log t/\kl(\mean_a,\ms)$ to first order \citep{LR85}. Here $\mean_a$ is the mean
 of $a$, $\ms$ is the largest mean, and $\kl$ is the divergence between rewards with these means. On
-the grids above, \citet[Theorem~6.1]{INC-P000} shows that the optimal constant is multiplied by
+the grids above, \citet[Theorem~7.1]{INC-P000} shows that the optimal constant is multiplied by
 $x^2$: for a consistent learner,
 \begin{equation*}
 \limsup_{\ell\to\infty}\frac{\E_\mean[\Ng_a(\tl_\ell)]}{\log\tl_\ell}\ \ge\ \frac{x^2}{\kl(\mean_a,\ms)},
@@ -238,7 +238,7 @@ is not attained with a number of batches of order $\log\log T$.
 \paragraph{Imposed batches} \citet[Theorem~1]{KO21b} show that Thompson sampling keeps the sequential
 first-order behaviour when the batches grow slowly, a case where the ratio of the logarithms tends to
 $1$. \citet[Theorems~1--4]{QW26} give orders of magnitude for batch ends chosen by an adversary.
-\citet[Theorems~4.1 and~6.1]{INC-P000} gives the optimal constant $x^2$ among all consistent learners,
+\citet[Theorems~4.1 and~7.1]{INC-P000} gives the optimal constant $x^2$ among all consistent learners,
 for rewards in $[0,1]$.
 
 \paragraph{Multi-stage tests} The counts of an arm at successive batch ends are similar to the sample sizes of a multi-stage
@@ -274,7 +274,7 @@ Result & Factor & Bound polynomial in $1/$gap \\
 \addlinespace
 \citet[Theorem~4]{JTXHXG21}, static grid, anytime & above $1$, not quantified & not considered \\
 \addlinespace
-\citet[Theorem~6.1]{INC-P000}, imposed grid & $x^2$, attained & none given \\
+\citet[Theorem~7.1]{INC-P000}, imposed grid & $x^2$, attained & none given \\
 \midrule
 Theorem~\ref{thm:lower}, imposed grid, exponential families & above $x^2$, lower bound & assumed, degree $\beta$ \\
 \addlinespace
@@ -285,7 +285,7 @@ Theorem~\ref{thm:boundary}, imposed known grid, Gaussian & $x^2$, attained & no,
 \end{tabular}
 \end{table}
 
-\paragraph{Closest related work} The closest result is \citet[Theorem~6.1]{INC-P000}
+\paragraph{Closest related work} The closest result is \citet[Theorem~7.1]{INC-P000}
 (Table~\ref{tab:comparison}). Its lower bound $x^2$ holds for all consistent learners, a property of
 each instance separately; it cannot give more, since \HY{} attains it. Our lower bound uses the
 uniformity in the gap, through instances whose gap depends on the learner's behaviour one batch
@@ -1032,7 +1032,7 @@ a law $Q$ on $[0,1]$ and a real $u$, \citet{INC-P000} and \citet{INC-P006} use t
 The first result gives the constant of \HY. \citet{INC-P000} writes $\mathbf m$ for the means; its
 instances are the families of laws on $[0,1]$ whose largest mean is below $1$.
 
-\begin{theorem}[{From \citet{INC-P000}, Theorem~6.1(b)}]\label{cite:INC-P000-thm:main}
+\begin{theorem}[{From \citet{INC-P000}, Theorem~7.1(b)}]\label{cite:INC-P000-thm:main}
 \uses{def:learner, def:grid, def:infomodel}
 Let $(Q_c)_{c\in\Arms}$ be laws on $[0,1]$ whose largest mean $u$ is below $1$, let $a$ be an arm whose
 mean is below $u$, let $x\in[1,\infty)$ and consider a grid of $\Gx_x$. The learner \HY{} of $\Mz$, with

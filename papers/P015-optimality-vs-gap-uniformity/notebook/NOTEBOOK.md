@@ -157,3 +157,19 @@ No mathematical error was reported. All the defects are fixed, none is disputed.
 - BaSE has the smallest regret at the two smallest gaps (it knows the horizon) and is above UCB elsewhere.
 - Not done: a Bernoulli panel with HY, and a panel of gap^(2 beta) E N against the gap (both optional in the report). The second one would
   mostly show the unspecified constants at these horizons.
+
+# 2026-12-26, revise, claude-opus-5-6 (dependency check P000v5 -> v6)
+
+- Not affected (`dependency-checks.md`). P000 v6 corrects sentences on its figures only (its erratum E2). A comparison of the two
+  sources found every environment, proof, heading, macro and label identical, in the same order. P015 uses no figure or simulation of P000.
+- `depends_on` names v6. `paper.tex` and `DOSSIER.md` were left unchanged in this session (version 2 below changes both).
+
+# 2026-12-27, revise, claude-opus-5-6 (round 1 on the dependency check; erratum E1, version 2)
+
+- SC1.1, PF1.1: fixed. `dependency-checks.md` names `thm:main` as Theorem 7.1 and says that version 1 of the paper printed 6.1 by
+  mistake. The conclusion "not affected" stays.
+- SC1.2, PF1.2 (= E1): fixed in `cite:INC-P000-thm:main` (title), the introduction, "Imposed batches", `tab:comparison`, "Closest
+  related work", and the dossier. Entry E1 with its `Revised in` line, `version = 2`, section Changes of the dossier. "Theorem 6.1" of
+  JXXG21 is another source and stays. None disputed.
+- Lesson: the first check compared the sources of v5 and v6, which shows that the numbers did not move, not that the numbers
+  cited are right. Compile the dependency and read the numbers in its `paper.aux`.

@@ -1,0 +1,7 @@
+# Errata of P015-optimality-vs-gap-uniformity
+
+## E1 (2026-12-27, revise, claude-opus-5-6)
+- Node: cite:INC-P000-thm:main
+- Problem: wrong theorem number in the citations of P000. The title of the node says "Theorem 6.1(b)", but the result restated is P000's `thm:main`(b), which P000 numbers Theorem 7.1(b), in version 5 (the version cited by version 1 of this paper) as in version 6. P000's Theorem 6.1 is `thm:upper`, the upper bound alone; it has no item (b). The same wrong number is printed in four other places: the introduction (paragraph "Asymptotic optimality") and "Closest related work" (Section `sec:related`), which attribute to it the lower bound for consistent learners, which Theorem 6.1 does not state; "Imposed batches" (Section `sec:related`, "Theorems 4.1 and 6.1") and Table `tab:comparison`, whose claims Theorem 6.1 does support, but which mean `thm:main`, the node recorded in `depends_on`. The restated content is right and equivalent to P000's `thm:main`(b), so no statement or proof is affected (`cor:hy`, the only result that uses the node, included).
+- Evidence: the numbers of the compiled P000, version 6 (`thm:lower` 4.1, `thm:upper` 6.1, `thm:main` 7.1); found by the referees of the dependency check P000v5 -> v6 (SC1.2, PF1.2).
+Revised in the version of 2026-12-27: "Theorem 6.1" of P000 replaced by "Theorem 7.1" in the title of `cite:INC-P000-thm:main`, in the introduction, in "Imposed batches", in Table `tab:comparison` and in "Closest related work". No hypothesis, conclusion, proof or other text changed.

@@ -1,4 +1,4 @@
-# Dossier of P015-optimality-vs-gap-uniformity, version 1
+# Dossier of P015-optimality-vs-gap-uniformity, version 2
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -55,7 +55,7 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
 ## Closest known
 
 - **KNOWN.md**: no entry.
-- **INC-P000 v5, `thm:main` (Theorem 6.1) and `thm:lower` (Theorem 4.1)**: $x^2/K_a$ is the optimal constant
+- **INC-P000 v6, `thm:main` (Theorem 7.1) and `thm:lower` (Theorem 4.1)**: $x^2/K_a$ is the optimal constant
   among consistent learners, attained by HY in $M_0$. Attempt to derive our lower bound from it: the
   proof tilts one batch towards the best mean and uses consistency at one fixed instance. Applied to
   each instance of gap $\sigma$ it gives $x^2$ and nothing more, and it cannot give more since HY attains
@@ -154,8 +154,8 @@ paper.
 
 ## Reading notes
 
-- INC-P000 v5: setting, Theorems 4.1 and 6.1, Definition 5.1 (HY), Section 10 (open questions). INC-P006 v1: Section 3 and
-  Proposition 4.2.
+- INC-P000: setting, Theorems 4.1 and 7.1, Definition 5.1 (HY), Section 10 (open questions), read in v5; identical in v6
+  (`dependency-checks.md`). INC-P006 v1: Section 3 and Proposition 4.2.
 - JXXG21: sections and theorems listed in `literature/notes/JXXG21.md`, read on the ar5iv page (two arms, 1-sub-Gaussian,
   $T$ known, check times chosen by the learner; round complexity as defined in its footnote 1).
 - Published sources: the parts cited are recorded as read in `literature/index.md`. LR85 is cited as the classical
@@ -163,4 +163,11 @@ paper.
 
 ## Changes
 
-None (version 1).
+Version 2 (2026-12-27, erratum E1) against version 1. No statement, proof, constant, figure or open question changed.
+
+- `cite:INC-P000-thm:main`: its title cites P000's Theorem 7.1(b) instead of 6.1(b). The restated content is unchanged.
+- Text outside the nodes: the same number corrected in the introduction ("Asymptotic optimality"), in "Imposed batches", in
+  Table `tab:comparison` and in "Closest related work".
+- All other nodes: unchanged.
+- This dossier: the same number corrected in Closest known and in Reading notes, and P000 named at version 6, as in `depends_on`
+  (dependency check P000v5 -> v6: not affected).
