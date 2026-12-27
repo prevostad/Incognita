@@ -94,7 +94,9 @@ the file only grows: `scripts/certify.py check --base`):
   of the whole paper gives the number of statements read: CI refuses it unless it is the number of the
   frozen statements that count (not superseded) at `Main`. After such a row,
   checking what changed since is enough: `P001 (since 3f2a9c1e0b7d)`, with the `Main` of the last row of the
-  whole paper for the same check, below the last row `reset`. No other parenthesis is read (CI refuses it).
+  whole paper for the same check, below the last row `reset`. No other parenthesis is read (CI refuses it). The labels
+  of a confirmed `back-translation` come alone (`P001 thm:main, def:grid`): any other word is refused, since it may
+  say that a part was not read.
 - `Check`: `back-translation`, `double-formalisation`, `known-cases`, `coverage`, `numerical` (the
   **re-checks**, AGENTS.md §8), or `implication`, `contradiction`, `duplicate`, `same-object`,
   `directions`. One more, `reset`, is the owner's: `| <date> | owner | all papers | reset | <why> | <commit> |`
@@ -106,7 +108,8 @@ the file only grows: `scripts/certify.py check --base`):
   on a row of its own, and the whole paper is not confirmed until it is checked.
 - `Main`: the commit of `main` the pass started from (`origin/main` in task.md).
 
-`scripts/certify.py` reads the re-checks: a paper reaches level 3 when its last `back-translation`,
+`scripts/certify.py` reads the re-checks: a paper whose text changed since the Lean was checked is back at level 2
+once a `back-translation` that names what changed is confirmed (AGENTS.md §9). A paper reaches level 3 when its last `back-translation`,
 `coverage` and `numerical` rows on the whole paper are confirmed, for the current `paper.tex` and (the
 first two) the current frozen statements, and its counter counts the confirmed re-checks of the current `paper.tex`, one per check type and model
 (both ignore what was confirmed before the last row `reset`, which the owner adds when the checks change); if a

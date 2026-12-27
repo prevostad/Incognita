@@ -68,7 +68,9 @@ You **revise a paper** of the Incognita repository. Six situations (task.md says
    - A defect you believe wrong: do not obey it; answer with a mathematical argument in the notebook
      and in the summary.
    - **On a presentation revision**, never change the mathematical content of a node: the same
-     labels, hypotheses and conclusions (a statement may be reworded, never strengthened or
+     labels, hypotheses and conclusions, and do not touch the definitions, algorithms and macros without a
+   reason (any change of these after the freeze takes level 2 away until `garden` compares the Lean again: AGENTS.md
+   §9; a statement may be reworded, never strengthened or
      weakened), no node removed, new nodes only for restated cited results or for lemmas that were
      inline steps; proofs reorganised or expanded, not changed in substance. A defect that needs a
      change of a statement (a G or an F on the mathematics) is not answered there: dispute it, or

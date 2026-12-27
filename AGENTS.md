@@ -220,7 +220,9 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    `review-roadmap`; all others get `review-pr` (Tau Ceti's rubrics only when the owner turns them
    on, section 6.8);
 5. every 40 agent tasks (`INCOGNITA_ROTATION_EVERY`), one `garden` (once a proof marker exists) or
-   `bibliographer` task, alternately (§8);
+   `bibliographer` task, alternately (§8); before it, at once, a `garden` on a paper that only a re-check
+   keeps below level 2 (`certify.py recheck-needed`: a failed one after its fix, a text changed since the
+   Lean was checked);
 6. corrections of accepted papers, before any new proof (owner, 2026-12-22: an erratum may change
    statements that `prove` would still work on), in this order: `revise` for a disputed paper (an
    errata entry neither revised nor resolved): a new version; `formalize-statements` for entries
@@ -1011,7 +1013,8 @@ Lean does not check citations, and models invent plausible references. So:
 ## 8. Gardening
 
 The `garden` role revisits the **Lean-verified papers** (level 2 or 3, §9: every claim frozen,
-every frozen statement proved) and their results, oldest revisit first, and records each pass in `catalogue/garden.md`.
+every frozen statement proved), and first those that only a re-check keeps below it (`certify.py
+recheck-needed`), and their results, oldest revisit first, and records each pass in `catalogue/garden.md`.
 Before any paper is entirely Lean-verified, the loop runs no gardening pass (the owner,
 2026-11-17: the quota goes to formalisation first). A pass covers:
 
@@ -1053,7 +1056,7 @@ trailers of the loop's merge commits), the gardening log and the human audits. L
 |---|---|---|
 | 0 | submitted | an open pull request (also: disputed, withdrawn, or capped at 0 by a dependency) |
 | 1 | accepted | on `main`, after both referees accepted (or merged by the owner) |
-| 2 | Lean-verified | **every claim of every result of the paper frozen** (each theorem, proposition, corollary and lemma, used by other results or not; cited results excepted), every frozen statement proved (not superseded), and no entry of §6.6 waiting for a statement (an `SC<n>` not resolved, an `E<k>` revised but not resolved), audit OK (owner, 2026-12-01 and 2026-12-23: Lean-verified means every theoretical claim of the paper) |
+| 2 | Lean-verified | **every claim of every result of the paper frozen** (each theorem, proposition, corollary and lemma, used by other results or not; cited results excepted), every frozen statement proved (not superseded), and no entry of §6.6 waiting for a statement (an `SC<n>` not resolved, an `E<k>` revised but not resolved), no result, definition, assumption, algorithm or macro of `paper.tex` changed since it was last compared with the Lean (at the freeze, or by a later confirmed `back-translation` on the whole paper or on its label, before a `reset` too; owner, 2026-12-26), audit OK (owner, 2026-12-01 and 2026-12-23: Lean-verified means every theoretical claim of the paper) |
 | 3 | re-verified | level 2, and gardening confirmed on the **whole paper**, as it is now (§8): each frozen statement says what the paper says (`back-translation`), no theoretical claim is missing (`coverage`), the numerical claims hold (`numerical`) (owner, 2026-12-23). A new version of `paper.tex` asks for the three again, a new frozen statement for the first two |
 
 - The **level is capped** by the levels of the papers it depends on (§5.6); the paper is
