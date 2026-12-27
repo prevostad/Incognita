@@ -205,3 +205,18 @@ attributions, one source of a cited node, presentation, and the missing simulati
 
 - None new on the mathematics. The figure first drawn with `[t]` placement landed at the end of the
   paper; `[p]` puts it after Section 7.
+
+# Session 4 (2026-12-26, revise, dependency check P000v5 -> v6, claude-opus-5-6)
+
+Not affected: `paper.tex` and `DOSSIER.md` unchanged, version still 1; `depends_on` moved to P000v6.
+
+- P000 v6 answers its erratum E2: three interpretations of its figures (`fig:long`, `fig:hard`,
+  `fig:baba`) and one sentence of its Section 9.1. A script compared the two sources: the 150
+  environments (definitions, results, proofs, figures, ...), the list of labels and the section titles
+  are identical, in the same order. P000 v6 was compiled: the numbers cited here (3.2, 3.6, 4.1, 5.1,
+  6.1, 7.1, E.7, Subsection 9.1, Appendix I.1) are right.
+- The corrected sentences are about BaSE, BABA and P000's instances A, B, C. This paper simulates
+  neither algorithm and quotes no number of P000's figures; it reuses the implementations of HY, IMED
+  and KL-UCB, whose script did not change.
+- `DOSSIER.md` still says "INC-P000 v5" (the version read when the paper was written): it changes only
+  with a new version of `paper.tex`.
