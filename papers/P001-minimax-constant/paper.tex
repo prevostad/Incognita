@@ -78,7 +78,9 @@
   (2026-12-16) gives a more elementary proof of the density of discrete policies (Lemma~\ref{lem:g-step}), through the new Lemmas~\ref{lem:g-time} and~\ref{lem:g-restart}; no existing statement changes. Version~6
   (2026-12-19) completes a step of the proof of Lemma~\ref{lem:g-dense}: the approximating batched policies no longer read the observation at time~$0$; no
   statement changes. Version~7 (2026-12-19) completes Step~1 of the proof of Proposition~\ref{prop:K2-relax}: the completed blocks are ordered by their
-  completion times, so that they form a lattice path; no statement changes.}}
+  completion times, so that they form a lattice path; no statement changes. Version~8 (2026-12-28) corrects numbers outside the theorems (a rounding in
+  Definition~\ref{def:kappa}, Remarks~\ref{rem:many} and~\ref{rem:K2-size}, Sections~\ref{sec:related} and~\ref{sec:examples}) and completes the
+  attributions; no theorem, proposition, lemma or corollary changes.}}
 \date{2026-11-14}
 
 \begin{document}
@@ -102,7 +104,7 @@ $0.2256\le V_2\le4$; a computation in double precision, not certified, gives $0.
 
 In a stochastic bandit with $K$ arms and horizon $T$, a policy pulls one arm per round and observes its reward; its regret is the expected loss
 against the best arm. The minimax regret, the regret of the best policy against the worst instance of a class, is of order $\sqrt{KT}$. Its
-constant is not known. For rewards in $[0,1]$, the best published upper bound is $\sqrt{2KT}$ \citep[Theorem~6.1]{LS19}, and the classical
+constant is not known. For rewards in $[0,1]$, the best published upper bound is $\sqrt{2KT}$ \citep[Theorem~6]{LS19}, and the classical
 lower bound is $\frac1{20}\sqrt{KT}$ \citep[re-derived in][Appendix~B.1]{GMS19}: the two constants differ by a factor larger than $28$. So
 ``minimax optimal'' has so far meant optimal up to a constant factor.
 
@@ -120,7 +122,8 @@ $0.9025\,\lambda_K\sqrt{K-1}\le V_K\le2\sqrt2\sqrt K$ with $\lambda_K\to1$.
 Before this work, the constant was known only up to a large factor for every $K\ge3$ (Table~\ref{tab:related}). For two arms and unit-variance Gaussian
 rewards, Kolnogorov's papers study the same limit, as the supremum of the Bayes risks of a limiting equation, with the minimax theorem proved at each
 finite horizon; Theorem~\ref{thm:main} treats every $K$ and every regular class, identifies the limit as the value of a game for which it proves the
-minimax theorem, and gives a policy that attains it (Section~\ref{sec:related}).
+minimax theorem, and gives a policy that attains it (Section~\ref{sec:related}). For another criterion, the simple regret of best-arm identification,
+\citet{Kat25} proves an exact minimax constant of the same nature for every $K$.
 
 \paragraph{Our contributions}
 \begin{itemize}
@@ -242,7 +245,7 @@ Let $\us\approx1.256431$ be the positive root of $e^u=1+2u$, $\as:=\sqrt{2\us}\a
 \[
 \kap:=\frac{2\as}{1+(\as)^2}=\sqrt2\,\frac{1-e^{-\us}}{\sqrt{\us}}\approx0.902512,
 \]
-$\hb(q):=-q\log q-(1-q)\log(1-q)$ the binary entropy, and $\lamK_K:=\exp\big(-K\hb(1/K)/(K-1)\big)=1-O(\frac{\log K}K)$; for instance $\lamK_2=\frac14$, $\lamK_{10}\approx0.70$, $\lamK_{100}\approx0.94$.
+$\hb(q):=-q\log q-(1-q)\log(1-q)$ the binary entropy, and $\lamK_K:=\exp\big(-K\hb(1/K)/(K-1)\big)=1-O(\frac{\log K}K)$; for instance $\lamK_2=\frac14$, $\lamK_{10}\approx0.70$, $\lamK_{100}\approx0.95$.
 \end{definition}
 
 
@@ -328,8 +331,7 @@ $0.85$ ($K=100$), and it tends to $\kap$. Hence $0.9025\le\liminf_K\VK_K/\sqrt K
 \begin{remark}[many arms]\label{rem:many}
 The prior behind $\kap$ puts one good arm at a uniform position. Its Bayes risk, divided by $\sqrt{KT}$, tends to $\frac2a(1-e^{-a^2/2})$ as $T\to\infty$ then $K\to\infty$; it
 is attained by a breadth-first policy that lowers all arms together, and its maximum over $a$ is $\kap$. This prior is probably not least favorable: after finding a
-good arm, a policy cannot know whether a better one exists. In a limit search model, a restart policy has worst case about $1.12$ over all configurations of good arms
-(numerical). Whether $\lim_K\VK_K/\sqrt K$ exists is open.
+good arm, a policy cannot know whether a better one exists. Whether $\lim_K\VK_K/\sqrt K$ exists is open.
 \end{remark}
 
 
@@ -519,14 +521,14 @@ Remark~\ref{prop:K2}; Appendix~\ref{sec:app-exp} gives the details of the experi
 
 \section{Related work and context}\label{sec:related}
 
-This section compares the results with the published bounds on the minimax regret, then with the works on two arms and on diffusion limits, and
-says why none of them gives Theorem~\ref{thm:main}.
+This section compares the results with the published bounds on the minimax regret, then with the works on two arms, on diffusion limits and on the
+simple regret, and says why none of them gives Theorem~\ref{thm:main}.
 
 \paragraph{Minimax regret up to constants} In a stochastic bandit with $K$ arms and horizon $T$, the minimax regret is of order $\sqrt{KT}$. The first
 policy with a regret $O(\sqrt{KT})$ without logarithmic factor is MOSS \citep{AB09}: for rewards in $[0,1]$ and a known horizon, its regret is at most
 $49\sqrt{KT}$ \citep[Theorem~5]{AB09}. It was later extended to $1$-sub-Gaussian rewards, with the bound $39\sqrt{KT}+\sum_k\Delta_k$ \citep[Theorem~9.1]{LS},
 and to asymptotically optimal versions \citep{MG17,GHMS22}; see also \citet{DP16} for an anytime version. The best known upper constant is
-$\sqrt{2KT}$ for rewards in $[0,1]$ \citep[Theorem~6.1]{LS19}, non-constructive, and $\sqrt{2KT}+48K$ for an explicit policy \citep[Theorem~11]{ZL19}.
+$\sqrt{2KT}$ for rewards in $[0,1]$ \citep[Theorem~6]{LS19}, non-constructive, and $\sqrt{2KT}+48K$ for an explicit policy \citep[Theorem~11]{ZL19}.
 The lower bounds are $\frac1{20}\min(\sqrt{KT},T)$ for rewards in $[0,1]$ \citep[re-derived in][Appendix~B.1, following the original proof of
 \citealp{ACFS02}]{GMS19}, and $\frac1{27}\sqrt{(K-1)T}$ \citep[Theorem~15.2]{LS} or $\frac18\sqrt{KT}$ \citep[Exercise~15.2]{LS} for Gaussian rewards;
 for Bernoulli rewards, \citet[Section~5.2]{LWKW26} report the constant $\frac{\sqrt2-1}{\sqrt{32\log(4/3)}}>0.1365$ for the lower bound of
@@ -547,7 +549,7 @@ Source & Rewards & Bound on $\Rs_K(T)$ & Consequence for $\VK_K$\\ \midrule
 \citet[Theorem~6.11]{CBL06}, as reported by \citet[Section~5.2]{LWKW26} & Bernoulli & $>0.1365\sqrt{KT}$ & $\ge0.2730\sqrt K$\\
 Theorem~\ref{thm:bounds} & Gaussian, $T\ge2\us(K-1)$ & $\ge\kap\lamK_K\sqrt{(K-1)T}$ & $\ge\kap\lamK_K\sqrt{K-1}$\\ \midrule
 \citet[Theorem~5]{AB09} (MOSS) & $[0,1]$ & $\le49\sqrt{KT}$ & $\le98\sqrt K$\\
-\citet[Theorem~6.1]{LS19} & $[0,1]$ & $\le\sqrt{2KT}$ & $\le2\sqrt2\sqrt K$\\
+\citet[Theorem~6]{LS19} & $[0,1]$ & $\le\sqrt{2KT}$ & $\le2\sqrt2\sqrt K$\\
 \citet[Theorem~11]{ZL19} & $[0,1]$ & $\le\sqrt{2KT}+48K$ & $\le2\sqrt2\sqrt K$\\ \midrule
 Bather and Vogel, as quoted by \citet[Theorem~1]{KNS17} & Bernoulli, $K=2$ & asymptotic & $0.612\le\VK_2\le0.752$\\
 \citet{FvZ70} & Bernoulli, $K=2$ & asymptotic & $0.53\le\VK_2\le0.752$\\
@@ -560,9 +562,9 @@ hold for every $T$.}\label{tab:related}
 \end{table}
 
 \noindent Against these bounds, the lower bound of Theorem~\ref{thm:bounds} is $6.09$ ($K=2$) to $24.37$ ($K\to\infty$) times the constant of
-\citet[Theorem~15.2]{LS}, $1.27$ to $7.22$ times $\sqrt K/8$, and $1.59$ to $9.03$ times $\sqrt K/10$ (the ratios increase with $K$). Against
+\citet[Theorem~15.2]{LS}, $1.28$ to $7.22$ times $\sqrt K/8$, and $1.60$ to $9.03$ times $\sqrt K/10$ (the ratios increase with $K$). Against
 $0.2730\sqrt K$ it is weaker for $K=2$ ($0.2256<0.386$), barely larger for $K=3$ ($0.491$ against $0.473$), and larger for $K\ge4$, by a factor that
-increases to $\kap/0.2730\approx3.31$. Its upper bound is that of \citet[Theorem~6.1]{LS19}: the paper does not improve it. For two arms,
+increases to $\kap/0.2730\approx3.31$. Its upper bound is that of \citet[Theorem~6]{LS19}: the paper does not improve it. For two arms,
 Theorem~\ref{thm:bounds} ($0.2256\le\VK_2\le4$) is much weaker than the two-armed bounds of Bather and Vogel. The numerical evidence of
 Remark~\ref{prop:K2}, which is not a proved bound, would improve them only slightly on both sides. Its upper half is Vogel's threshold strategy (as described by \citealp[Theorem~1]{KNS17}, and \citealp[Section~I]{Kol16}) with a clock limit
 added (Definition~\ref{def:K2-tc}). We know of no rigorous bound on $\VK_3$ other than Theorem~\ref{thm:bounds}; \citet{Kol25} reports a three-armed
@@ -576,34 +578,77 @@ between the strategies and the priors has a value, equal to the Bayes risk of a 
 \citep[Theorem~1]{Kol11}. He uses this equality to prove the limit of $N^{-1/2}R^M_N$ on the close alternatives $\{|m_1-m_2|\le2cN^{-1/2}\}$, as the
 supremum over priors of the solution of a limiting equation \citep[Theorem~3]{Kol14}, and he reduces the minimax risk to close alternatives by an initial
 threshold stage \citep[Section~2, Theorem~2 and Corollary~1]{Kol20}. He derives the limiting equation, computes $\approx0.637$ at a half-gap $d\approx1.57$
-by a two-point prior \citep[Theorems~1--3 and~(21)]{Kol17}, see also \citet{Kol16}, and describes this derivation as non-rigorous \citep{Kol15,Kol20}. As far as
-we can tell from these papers, they give the existence of the limit for $K=2$ and unit-variance Gaussian rewards; we have not checked their
-proofs. Theorem~\ref{thm:main} differs in three ways: it holds for every $K$, which none of these works treats (for $K\ge3$, \citealp{Kol25} derives a
+by a two-point prior \citep[Theorems~1--3 and~(21)]{Kol17}, see also \citet{Kol16}, and describes this derivation as non-rigorous \citep{Kol15,Kol20}.
+
+As far as we can tell, \citet{Kol11}, \citet{Kol14} and \citet{Kol20} together give the existence of the limit for $K=2$ and unit-variance Gaussian
+rewards; we have not checked their proofs.
+
+For Bernoulli rewards, he argues that the normalized minimax risk is at least the Gaussian one, by a derivation that assumes a smooth solution of
+the limiting equation \citep[Section~6]{Kol20}; \citet[Section~5]{Kol21} states the same for exponential and Poisson rewards.
+
+Theorem~\ref{thm:main} differs in three ways: it holds for every $K$, which none of these works treats (for $K\ge3$, \citealp{Kol25} derives a
 limiting equation and a numerical example), and for every regular class, Bernoulli rewards included; it identifies the limit as the value of a game in
 continuous time, for which it proves the minimax theorem (Proposition~\ref{prop:four}(a)), with a lower bound uniform over all policies
 (Theorem~\ref{thm:lowEF} and Proposition~\ref{prop:lowtilt}); and it gives a policy attaining the constant for every $K$ (Theorem~\ref{thm:u-upper}).
 
-\paragraph{Diffusion asymptotics} \citet{Adu25} develops the decision theory of bandit experiments in the regime of gaps of order $T^{-1/2}$. For the
+\paragraph{Diffusion asymptotics: minimax bounds} \citet{Adu25} develops the decision theory of bandit experiments in the regime of gaps of order $T^{-1/2}$. For the
 minimax risk he proves lower bounds for the one-armed bandit, a parametric one \citep[Section~5.4, (5.8)]{Adu25}, whose sharpness is ``left for future
 research'', and a nonparametric one \citep[Section~6, (6.2)]{Adu25}; his conclusion says that ``for minimax risk, the paper only proves a lower bound''
 \citep[Section~7]{Adu25}. He works ``under a minimax theorem'' \citep[Section~2.4]{Adu25}, and notes that computing the least favourable prior for more than
-two arms ``is a lot more demanding''. \citet[Theorem~2]{HP23} give asymptotic representations with a fixed number of batches, without minimax regret; see
-also \citet{FG21,KW24,KZ21} for diffusion limits of given algorithms. \citet[Corollary~3.5]{KK23} compute the leading-order minimax regret of a
-structured special case, the two-armed Bernoulli bandit whose means sum to one, through the heat equation. None of these works identifies the minimax
-constant for $K\ge3$ or for an unstructured class, proves the minimax theorem in the limit, or gives a policy that attains the constant.
+two arms ``is a lot more demanding''.
+
+\paragraph{Diffusion asymptotics: batched policies} \citet[Theorem~2]{HP23} give asymptotic representations with a fixed number of batches, without
+minimax regret. For any $K$ and a fixed number of batches, \citet[Theorem~1]{CN23} prove that the batch means of a policy with almost everywhere continuous rules converge in law to a Gaussian sequential
+experiment, at a fixed instance; Theorem~\ref{thm:u-transfer} is of this type, for the cumulative regret and uniformly in the instance and in
+the variances.
+
+\paragraph{Diffusion asymptotics: given algorithms and structured cases} For the diffusion limits of given algorithms, see
+\citet{FG21,KW24,KZ21}. \citet[Corollary~3.5]{KK23} compute the leading-order minimax regret of a
+structured special case, the two-armed Bernoulli bandit whose means sum to one, through the heat equation.
+
+None of these works on diffusion asymptotics identifies the minimax constant for $K\ge3$ or for an unstructured class, proves the minimax theorem in the limit, or gives a policy that attains the constant.
+
+\paragraph{Limits of arbitrary policies} \citet{Adu26} studies two arms under local alternatives of order $T^{-1/2}$. Along a subsequence, the
+score and allocation processes of any sequence of policies converge to independent Brownian motions read at the clocks of an \emph{allocation process},
+adapted to their two-parameter filtration and to an external uniform variable \citep[Definition~1 and Theorem~1]{Adu26}. The limit policies of
+Definition~\ref{def:limit} describe such processes by their laws. The regret converges at each local alternative \citep[Theorem~3]{Adu26}, and the
+results are said to extend to any fixed $K$.
+
+For $K=2$, these two theorems and Proposition~\ref{prop:four}(a) imply the qualitative part of Theorem~\ref{thm:main}(i), when the laws of (R2)
+satisfy their assumptions; this deduction is ours. Take near-optimal policies and a finite set of local instances around one law $\nu_0$ of (R2), and pass
+to the limit. The limit is a limit policy: the brackets of the two arms are in \citet[Lemma~1]{Adu26}, and their cross-variation vanishes as in
+\citet[proof of Theorem~2.7]{MV94}. So the liminf is at least the standard deviation of $\nu_0$ times the value of the game on this finite set. When the
+family of (R2) lies on one side of $\nu_0$ only, the finite set is first translated, which does not change its value (Proposition~\ref{prop:four}(c)).
+Proposition~\ref{prop:four}(a) then takes the supremum over finite sets, and $\nu_0$ varies so that its standard deviation tends to $\sbar$.
+
+These theorems concern one sequence of policies at a time. They give neither the error $O(T^{-1/4})$, uniform over the policies, of
+Theorem~\ref{thm:lowEF} and Proposition~\ref{prop:lowtilt}, nor an upper bound on the minimax regret.
+
+\paragraph{Simple regret} The closest analogue of Theorem~\ref{thm:main} is for best-arm identification with a fixed budget. For every $K$,
+\citet[Theorems~6.1 and~6.2, Corollary~6.3]{Kat25} proves that the minimax simple regret, multiplied by $\sqrt T$, converges to an exact constant: the
+value of a Gaussian game, maximized over the common mean of the tied arms. The limit is attained by a pilot phase, which screens the arms and
+estimates the variances, followed by a policy computed for the game; \SC\ has the same two stages.
+
+The two results differ in their criterion and in their classes. The simple regret charges only the final recommendation, so exploration is free, whereas here every round is charged, and
+the two games have different losses. The classes also differ: in \citet[Definition~3.1]{Kat25} each arm has a fixed exponential family, with means in a
+compact interval and a variance bounded away from $0$. This contains neither all the laws on $[0,1]$ nor the Bernoulli laws with means in the whole of
+$[0,1]$. The table of known results of \citet[Table~1]{Kat25} has no exact minimax constant for the cumulative regret.
 
 \paragraph{Lower-bound technique} The fundamental inequality is \citet[(6)]{GMS19}. \citet[Appendix~B.1]{GMS19} re-prove a distribution-free
 $\Omega(\sqrt{KT})$ bound with it, by a single arm with few pulls and Pinsker's inequality. Averaging over the position of a good arm is
-\citet[Exercise~15.2]{LS}, and averaging $\kl$ over several pairs of laws by joint convexity is \citet[Section~3, (4)--(5), with Corollary~3]{GMS20}. The
-proof of Theorem~\ref{thm:bounds} combines them with an optimized height of the good arm, which yields the constant $\kap$.
+\citet[Exercise~15.2]{LS}, and averaging $\kl$ over several pairs of laws by joint convexity is \citet[Section~3, (4)--(5), with Corollary~3]{GMS20}. For
+two Gaussian arms, \citet[proof of Theorem~5]{BPR13} bound the error at each round by an exponential in $t$ and sum over the rounds. Maximizing their sum
+over the gap would give the constant $0.1595$ for large $T$ (our computation), against $\kap\lamK_2\approx0.2256$ here. The
+proof of Theorem~\ref{thm:bounds} combines these ideas, for $K$ arms, with an optimized height of the good arm, which yields the constant $\kap$.
 
 \paragraph{Other settings} In prediction with expert advice the minimax regret is $\sqrt{(T/2)\log N}$ asymptotically, and for a small number of experts it
 solves an explicit equation; see \citet{CB97,Cov66,GPS16,BEZ20}. In the infinitely-many-armed Bayesian bandit with uniform prior, an optimal constant is
 known together with a policy that attains it; see \citet{BCZ97,BP13}.
 
 \paragraph{Gap with the literature} The published bounds bracket $\Rs_K(T)/\sqrt{KT}$ between constants that differ by a large factor and say nothing
-about the existence of a limit; the works on two arms do not treat $K\ge3$ or other classes than the Gaussian one; the works on diffusion asymptotics
-assume the minimax theorem and prove only lower bounds on the minimax risk. Theorem~\ref{thm:main} closes this gap: the limit exists for every $K$ and
+about the existence of a limit; the works on two arms do not treat $K\ge3$, and beyond Gaussian rewards they give bounds, a formal comparison, or
+the constant of a structured Bernoulli case; the works on diffusion asymptotics give limits of given policies, or lower bounds on the minimax risk that
+assume the minimax theorem, and, for two arms, limits of arbitrary policies along subsequences, without a rate, an upper bound or a policy; and the exact constant known for every $K$ is that of the simple regret. Theorem~\ref{thm:main} closes this gap: the limit exists for every $K$ and
 every regular class, it is the value of a game for which the minimax theorem holds, and a policy attains it.
 
 \section{Numerical experiments}\label{sec:examples}\label{sec:exp}
@@ -613,7 +658,7 @@ which are proved.
 
 \paragraph{Setup} We compare \OPT\ (Definition~\ref{def:opt2}) with two policies that are minimax optimal up to a constant, MOSS \citep[Section~3]{AB09} and
 KL-UCB++ \citep{MG17}, and with three policies that are asymptotically optimal on fixed instances: KL-UCB \citep{CGMMS13}, Thompson sampling with a flat
-prior \citep{AG13} and IMED \citep{HT15}. Rewards are Gaussian with known variance $1$. Panel (a): $K=2$, $T=10^4$, gaps $2v/\sqrt T$ for $13$ values of
+prior \citep{KKM13} and IMED \citep{HT15}. Rewards are Gaussian with known variance $1$. Panel (a): $K=2$, $T=10^4$, gaps $2v/\sqrt T$ for $13$ values of
 $v\in[0.25,10]$, $600$ runs per point. Panel (b): $K=10$, $T=10^4$, one arm of mean $a\sqrt{K/T}$ and nine arms of mean $0$, $200$ runs per point. Panel (c):
 $K=2$, gap $0.2$, $T\in\{10^3,10^4,10^5\}$, $100$ runs. In each run the positions of the arms are drawn at random, so that tie-breaking rules play no role.
 The precise indices and parameters, and the scripts, are in Appendix~\ref{sec:app-exp}; the whole study takes about three minutes on a laptop.
@@ -647,8 +692,9 @@ little when the gap is a few times $1/\sqrt T$. \OPT\ peaks at $3/\sqrt T$, clos
 \paragraph{Worst case, ten arms} We have no implementable optimal policy for $K=10$, so panel (b) only measures how far the existing policies are from what is achievable on
 these instances. The best of them, KL-UCB++, reaches $1.275\sqrt{KT}$. The proved lower bound for this prior (Steps~1--4 of the proof of
 Theorem~\ref{thm:bounds} at fixed $a$) is at most $0.597\sqrt{KT}$, so the minimax constant $\VK_{10}/\sqrt{10}$ lies between $0.597$ (proved) and $1.275$
-(up to the finite horizon). The dashed curve, a conjectural representation of the myopic Bayes policy of this prior, stays below $0.771\sqrt{KT}$; if
-that policy is Bayes-optimal, the existing policies lose about $40\%$ ($1-0.771/1.275\approx0.395$) on these instances alone. Other instances may be
+(up to the finite horizon). The dashed curve, a conjectural representation of the myopic Bayes policy of this prior, stays below $0.78\sqrt{KT}$: its maximum
+over $a$, estimated by Monte Carlo, is about $0.774\sqrt{KT}$, for $a$ between $1.6$ and $1.7$. If
+that policy is Bayes-optimal, the existing policies lose about $40\%$ ($1-0.774/1.275\approx0.393$) on these instances alone. Other instances may be
 harder, so this says nothing about where $\VK_{10}$ lies in that interval.
 
 \paragraph{Fixed instances} Panel (c) shows the price of minimax optimality. At $T=10^3$ the gap $0.2$ is local ($0.2\sqrt T\approx6$) and \OPT\ is the best policy. At
@@ -727,10 +773,10 @@ $\mathrm{KL}(\mathbb P_1,\mathbb P_2)\ge\mathrm{kl}(\mathbb E_1[Z],\mathbb E_2[Z
 to $Z$ an indicator, it is the ``fundamental inequality'' \citep[(6)]{GMS19}. It is used in Step~1 of the proof of the lower bound of
 Theorem~\ref{thm:bounds}.
 
-\begin{theorem}[{From \citet[Theorem~6.1]{LS19}, adversarial bandits}]\label{cite:LS19-Thm6.1}
+\begin{theorem}[{From \citet[Theorem~6]{LS19}, adversarial bandits}]\label{cite:LS19-Thm6.1}
 The minimax regret for $k$-armed adversarial bandits satisfies $\mathfrak R^*_n\le\sqrt{2kn}$.
 \end{theorem}
-\noindent The numbering is that of arXiv:1902.00470. Here, as defined in \citet[Section~1]{LS19}, losses
+\noindent The numbering is that of the published version, which is also that of arXiv:1902.00470v2. Here, as defined in \citet[Section~1]{LS19}, losses
 $\mathcal L(a,x)=x_a\in[0,1]$ are chosen by an oblivious adversary, $x=(x_1,\dots,x_n)\in([0,1]^k)^n$, the learner observes the loss of the action it
 plays, a policy is ``a function mapping action/signal sequences to probability distributions over actions'' (no measurability
 in the signals is required), $\mathfrak R_n(\pi,x)=\max_{a\in[k]}\E\big[\sum_{t=1}^n\mathcal L(A_t,x_t)-\mathcal L(a,x_t)\big]$ (expectation over the
@@ -912,7 +958,7 @@ bracket of $X_k-h_k\tau_k$ is bounded by $1$, so it is a true martingale (Burkho
 Lemma~\ref{lem:g-disc}(c). This is the meaning of the formula for $\rk(Q,h)$.
 
 \begin{lemma}[$\Wc$ is convex and compact]\label{lem:g-compact}
-\uses{def:alloc}
+\uses{def:alloc, def:limit}
 \textit{Role.} The compact side of Sion's theorem in Proposition~\ref{prop:four}(a); existence of the minima (Lemma~\ref{lem:g-min}); limit points in the proofs of (b) and (c).
 
 \noindent\textit{Setting.}\dt{g:mart} $\gMc:=\{X_k,\ X_k^2-\tau_k,\ X_kX_j:\ k\ne j\in[K]\}$, a set of processes on $\Om$.
@@ -926,7 +972,7 @@ $\E_Q|M_t|<\infty$ and $\E_Q[(M_t-M_u)Z]=0$;
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-\uses{lem:g-UA, lem:g-V, def:alloc}
+\uses{lem:g-UA, lem:g-V, def:alloc, def:limit}
 \textit{Idea.} The martingale conditions are linear in $Q$ and pass to weak limits under uniform moment bounds; tightness comes from the
 Burkholder--Davis--Gundy inequality. The limit is a martingale for the filtration of $(X,\tau)$ jointly, which is exactly the definition of $\Wc$.
 
@@ -946,7 +992,8 @@ criterion \citep[Problem~2.4.11]{KS91} makes the laws of $X$ under $Q\in\Wc$ tig
 relatively compact by Prokhorov's theorem.
 
 Step 5: \emph{closedness.} Let $Q_n\in\Wc$ converge weakly to $Q$. Fix $M\in\gMc$, $u\le t$, and $Z:=\zeta(\omega(\cdot\wedge u))$ with $\zeta$ bounded and continuous on
-$\Om$, where $\omega(\cdot\wedge u):=(x(\cdot\wedge u),a(\cdot\wedge u))$. The function $(M_t-M_u)Z$ is continuous on $\Om$, because $M_t$ is a polynomial in $(x(t),a(t))$.
+$C([0,1],\R^K)\times C([0,1],\R^K)$, where $\omega(\cdot\wedge u):=(x(\cdot\wedge u),a(\cdot\wedge u))$ (for $u<1$ the stopped $a(\cdot\wedge u)$ is not an allocation, so
+$\omega(\cdot\wedge u)\notin\Om$). The function $(M_t-M_u)Z$ is continuous on $\Om$, because $M_t$ is a polynomial in $(x(t),a(t))$.
 By (ii) with $u=0$ and Cauchy--Schwarz, $\sup_n\E_{Q_n}[(M_t-M_u)^2Z^2]\le\|\zeta\|_\infty^2\sup_n\E_{Q_n}[(M_t-M_u)^2]<\infty$. Lemma~\ref{lem:g-V} gives, first, $\E_Q[M_t^2]<\infty$,
 and second,
 \[
@@ -1325,7 +1372,7 @@ $\E\big[\Phi\,\psi\big((Y_k(c_k\cdot)/\sqrt{c_k})_k\big)\big]=\E[\Phi]\int\psi\,
 \end{proof}
 
 \begin{lemma}[discrete policies are dense]\label{lem:g-step}
-\uses{def:alloc, def:g-pol}
+\uses{def:alloc, def:limit, def:g-pol}
 \textit{Role.} Density of discrete policies, used in Proposition~\ref{prop:four}(b) and in Lemma~\ref{lem:g-dense}.
 
 \noindent\textit{Setting.} $Q\in\Wc$.
@@ -1509,7 +1556,7 @@ The last claim follows with Lemma~\ref{lem:g-disc}(b) and the closedness of $\Wc
 \end{proof}
 
 \begin{lemma}[batched policies with continuous rules are dense]\label{lem:g-dense}
-\uses{def:alloc, def:sc, def:g-pol}
+\uses{def:alloc, def:limit, def:sc, def:g-pol}
 \textit{Role.} Density of batched policies in $\Wc$; continuous rules for the core of \SC\ (Corollary~\ref{cor:g-cont}).
 
 \noindent\textit{Setting.} $Q\in\Wc$.
@@ -1518,7 +1565,7 @@ The last claim follows with Lemma~\ref{lem:g-disc}(b) and the closedness of $\Wc
 $\{\gQp\pi:\pi\in\gBc\text{ with continuous rules}\}$.
 \end{lemma}
 \begin{proof}
-\uses{lem:g-step, def:g-pol, def:alloc}
+\uses{lem:g-step, lem:g-disc, lem:g-compact, def:g-pol, def:alloc, def:limit}
 \textit{Idea.} Lusin's theorem makes the decision maps of a discrete policy continuous outside an event of small probability. Then refine the grid and feed the
 continuous maps with the linear interpolation of the values of the path on the fine grid: by continuity, the decisions converge.
 
@@ -1552,7 +1599,7 @@ $\varphi$ on $\Om$, dominated convergence gives $\E\varphi(X^n,\tau^n)\to\E\varp
 Step 3: \emph{diagonal argument.} Let $d$ be the bounded-Lipschitz metric on $\mathcal P(\Om)$, which metrizes the weak topology; by Step~1, $d(\gQp\pi,\gQp{\tilde\pi})\le2\eta$.
 By Lemma~\ref{lem:g-step} there are $\pi_n\in\gDc$ with $d(\gQp{\pi_n},Q)\le1/n$. Step~1 with $\eta=1/n$ gives $\tilde\pi_n$ with continuous maps and
 $d(\gQp{\tilde\pi_n},\gQp{\pi_n})\le2/n$, and Step~2 gives $\pi^\flat_n\in\gBc$ with continuous rules and $d(\gQp{\pi^\flat_n},\gQp{\tilde\pi_n})\le1/n$. Hence
-$\gQp{\pi^\flat_n}\to Q$. The last claim follows as in Lemma~\ref{lem:g-step}.
+$\gQp{\pi^\flat_n}\to Q$. The last claim follows with Lemma~\ref{lem:g-disc}(b) and the closedness of $\Wc$ (Lemma~\ref{lem:g-compact}), as in Lemma~\ref{lem:g-step}.
 \end{proof}
 
 \begin{lemma}[reading the whole path does not help]\label{lem:g-bridge}
@@ -1933,7 +1980,7 @@ proved in Appendix~\ref{sec:app-upper} (Proposition~\ref{prop:u-local}).
 \noindent This appendix proves Theorem~\ref{thm:main}(i) and the lower bounds in Corollary~\ref{cor:examples}. The reader is assumed to know the stack model of
 bandits and standard facts on Brownian motion (strong Markov property, optional stopping, Wald's identities, the Cameron--Martin formula), which are used without
 proof. Three facts are cited from Appendix~\ref{sec:app-game}: discrete policies are limit policies (Lemma~\ref{lem:g-disc}), $\Wc$ is compact
-(Lemma~\ref{lem:g-compact}), and the risk is continuous (Lemma~\ref{lem:g-cont}); together with Proposition~\ref{prop:four}(b) ($\VK_K=\Vloc_K$) and~(d)
+(Lemma~\ref{lem:g-compact}), and the risk is continuous (Lemma~\ref{lem:g-cont}); together with Proposition~\ref{prop:four}(b) ($\VK_K=\Vloc_K$) and~(c)
 (translation invariance).
 
 \paragraph{Skeleton.} The lower bound reduces to a transfer theorem (Theorem~\ref{thm:lowEF}). Take a law $\nu_0$ of the class with standard deviation
@@ -1962,7 +2009,7 @@ Classes stable under bounded perturbations (the second case of (R2)) are handled
 Lem.~\ref{lem:skor} $\to$ Lem.~\ref{lem:timechange} $\to$ Thm~\ref{thm:lowEF} $\leftarrow$ Lem.~\ref{lem:simW};\\[1mm]
 Lem.~\ref{lem:staircase} $+$ Lemmas~\ref{lem:g-disc}, \ref{lem:g-compact}, \ref{lem:g-cont} $\to$ Lem.~\ref{lem:simW};\quad
 proof of Thm~\ref{thm:lowEF} $\to$ Prop.~\ref{prop:lowtilt};\\[1mm]
-Thm~\ref{thm:lowEF} $+$ Prop.~\ref{prop:lowtilt} $+$ Prop.~\ref{prop:four}(b), (d) $\to$ Thm~\ref{thm:main}(i) $\to$ Cor.~\ref{cor:examples} (lower bounds);\\[1mm]
+Thm~\ref{thm:lowEF} $+$ Prop.~\ref{prop:lowtilt} $+$ Prop.~\ref{prop:four}(b), (c) $\to$ Thm~\ref{thm:main}(i) $\to$ Cor.~\ref{cor:examples} (lower bounds);\\[1mm]
 Cor.~\ref{cor:u-gauss} $\to$ Cor.~\ref{cor:examples} (Gaussian bound).
 \end{tabular}
 \end{center}
@@ -2711,6 +2758,7 @@ at the ends of the batches is continuous as soon as it is continuous in these va
 variance is not exactly $\sbar^2$.
 
 \begin{definition}[discretization]\label{def:u-disc}\dt{u:disc}
+\uses{def:u-batched}
 Let $\pi=(m,(t_j),(F_j))$ be a batched policy, $T\ge1$, $m_0\in\R$ and $\sigma>0$, and let $R_j:=\lfloor t_jT\rfloor-\lfloor t_{j-1}T\rfloor$. The $T$-round
 policy $\uDisc{\pi}{T}{m_0,\sigma}$ draws $U\sim\mathrm{Unif}[0,1]$; its batch $j$ is made of the rounds $\lfloor t_{j-1}T\rfloor+1,\dots,\lfloor t_jT\rfloor$. Let
 $N^{(j)}_k$ be the number of pulls of arm $k$ in batches $1,\dots,j$ ($N^{(0)}:=0$), and $x_{k,1},x_{k,2},\dots$ the successive rewards of arm $k$. At the start
@@ -4190,6 +4238,7 @@ and define $\kS_{ab}(c',c'')\in\R^{N+1}$ by
 two boundary nodes is what makes the piecewise linear function vanish, or be negative, outside $[-u_{\max},u_{\max}]$, where $\kW_{ab}\ge0$ is all we know.
 
 \begin{definition}[algorithm: minorant of $\kL(d,\lambda)$ in exact arithmetic]\label{def:K2-inf}\dt{k:alg}
+\uses{def:K2-step}
 \leavevmode\par\smallskip\noindent\fbox{\begin{minipage}{0.96\linewidth}\small
 \noindent\hspace*{0.0em}\parbox[t]{\dimexpr\linewidth-0.0em\relax}{\raggedright \textbf{Input:} $d,\lambda>0$, $n\ge2$ ($\varepsilon:=1/n$), grid $u_j=-u_{\max}+jh$, $j=0,\dots,N$, margin $\kdfp\ge0$}\par
 \noindent\hspace*{0.0em}\parbox[t]{\dimexpr\linewidth-0.0em\relax}{\raggedright $c^{(ab)}\gets0$ for $a+b=n+1$}\par
@@ -4358,7 +4407,7 @@ computing $\kGam_s$ by an interval evaluation of $G_s$ or by quadrature, without
 \begin{remark}[size of the corrections]\label{rem:K2-size}
 At $n=100$ and $d=1.55$, the spectral solver of Appendix~\ref{sec:K2-num} applied to the recursion $\kW$ gives $0.61610$, and the certified scheme gives $0.61530$ ($h=0.004$)
 and $0.61590$ ($h=0.002$): the interpolation correction scales like $nh^2$. At $n=400$ the certified value is within about $2\cdot10^{-4}$ of the spectral one
-($0.6319$). The remaining distance to $0.6373$ is the cost of the relaxation, about $2.1\varepsilon$: the spectral values of $\sup_d\kL$ are $0.5962$, $0.6161$, $0.6266$,
+($0.6319$). The remaining distance to $0.6373$ is the cost of the relaxation, about $2.1\varepsilon$: the spectral values of $\sup_d\kL$ are $0.5964$, $0.6163$, $0.6266$,
 $0.6319$ for $\varepsilon=0.02$, $0.01$, $0.005$, $0.0025$. These spectral values are not certified.
 \end{remark}
 
@@ -4516,6 +4565,7 @@ $\omega_j^2-\omega_J^2\ge2\omega_J(\omega_j-\omega_J)=2\omega_J(j-J)\pi/b$, so $
 \subsubsection{What about large gaps?}
 
 \begin{lemma}[large gaps]\label{lem:K2-tail}
+\uses{def:K2-tc, lem:K2-rho}
 For $v\ge0$,
 \[
 \kr(v)\le2b+2v\,e^{-4vb}+2v(1-4S)\,\Phi(-2v\sqrt S).
@@ -4632,7 +4682,7 @@ $t$ the current round and $\log^+:=\max(\log,0)$.
 \item MOSS \citep[Section~9.1, Algorithm~7 of the online edition]{LS}: $\hat\mu_k+\sqrt{\frac4{N_k}\log^+\frac T{KN_k}}$.
 \item KL-UCB++ \citep{MG17}, Gaussian version: $\hat\mu_k+\sqrt{\frac{2g(N_k)}{N_k}}$ with $g(n):=\log^+\big(y(1+(\log^+y)^2)\big)$, $y:=\frac T{Kn}$.
 \item KL-UCB \citep{CGMMS13}, Gaussian version: $\hat\mu_k+\sqrt{\frac2{N_k}\big(\log(t\vee3)+\log\log(t\vee3)\big)}$.
-\item Thompson sampling \citep{AG13} with a flat prior: sample $\theta_k\sim\mathcal N(\hat\mu_k,1/N_k)$ and pull $\arg\max_k\theta_k$.
+\item Thompson sampling with a flat prior, the Jeffreys prior of the Gaussian mean \citep[Figure~1 and Theorem~1]{KKM13}: sample $\theta_k\sim\mathcal N(\hat\mu_k,1/N_k)$ and pull $\arg\max_k\theta_k$.
 \item IMED \citep{HT15}: pull $\arg\min_k\big(N_k(\max_i\hat\mu_i-\hat\mu_k)^2/2+\log N_k\big)$.
 \item \OPT: Definition~\ref{def:opt2} with $\varepsilon=0.0025$, $A=4$ and the threshold table $\thr$ of Appendix~\ref{sec:app-K2} (computed once, $4$ seconds; it does not
 depend on $T$). The grid point and the tie rule are those of Definition~\ref{def:opt2}.
@@ -4647,14 +4697,16 @@ $T\in\{10^3,10^4,10^5\}$, $100$ runs. In each run the positions of the arms are 
 \paragraph{Curves of panel (b).} For the prior with one good arm of height $a$ and nine arms of mean $0$, the myopic policy pulls an arm maximizing
 $S_k-\frac a2\sqrt{K/T}\,N_k$. In the limit $T\to\infty$ it lowers all arms together, and its regret has a representation through inverse Gaussian
 subordinators, which we do not derive here (a conjectural representation, not a result of the paper). We evaluate that representation by Monte Carlo
-($3\cdot10^4$ samples per value of $a$): this is the dashed curve of Figure~\ref{fig:exp}(b). It is a numerical illustration only: no result of the paper uses it. For a policy
+($3\cdot10^4$ samples per value of $a$, standard error about $0.003$): this is the dashed curve of Figure~\ref{fig:exp}(b). The maximum $0.774$ quoted in
+Section~\ref{sec:examples} comes from a longer run ($8\cdot10^5$ samples per value of $a$, standard error below $0.001$). The curve is a numerical illustration only: no result of the paper uses it. For a policy
 that is symmetric in the arms, the regret on the instance equals the Bayes risk under the prior. So the dashed curve bounds the policies of panel (b) from below, up to
 finite-$T$ effects, if the myopic policy is Bayes-optimal (see \citealp{Rod78}, for results of this type). The solid gray curve needs no such
 assumption: it is $a\lamK_K(1-e^{-\beta})/\beta$ with $\beta:=a^2K/(2(K-1))$, the bound of Steps~1--4 of Appendix~\ref{sec:app-bounds} at fixed $a$, divided by $\sqrt{KT}$.
 
 \paragraph{Code and reproduction.} The directory \texttt{notebook/} of the source of this paper holds the script of the runs, \texttt{simulations.py}, its
 output \texttt{resultats.json} (the numbers of Table~\ref{tab:exp}), and the script \texttt{figures.py}, which draws Figure~\ref{fig:exp} from
-\texttt{resultats.json} and computes the dashed curve (run \texttt{python3 figures.py} in that directory). The runs read the threshold table $\thr$, a file
+\texttt{resultats.json} and computes the dashed curve (run \texttt{python3 figures.py} in that directory). The script \texttt{check\_numbers.py} recomputes the
+maximum of that curve and the spectral values of Remark~\ref{rem:K2-size}. The runs read the threshold table $\thr$, a file
 computed by the recursion of Definition~\ref{def:K2-rec} with $\varepsilon=0.0025$.
 
 
@@ -4669,21 +4721,35 @@ the half-gap and the limiting equation, derived formally, are \citet[(26)--(27)]
 with alternating initial pulls are \citet[Theorem~2]{Kol12}; the value of the finite-horizon game over all randomized strategies, on a compact set of
 parameters, is \citet[Theorem~1]{Kol11}; the limit on close alternatives is \citet[Theorem~3]{Kol14}; the threshold form of the Bayes strategy is
 \citet[Theorem~2]{Kol15}. For two arms, the bounds on the constant of the order $\sqrt N$ are \citet{FvZ70} and, as quoted by \citet[Theorem~1]{KNS17},
-Bather and Vogel; see also \citet{Vog60,Bat83}.
+Bather and Vogel; see also \citet{Vog60,Bat83}. That the Bernoulli minimax risk is at least the Gaussian one is argued formally in
+\citet[Section~6]{Kol20} and \citet[Section~5]{Kol21}.
 \item \emph{Diffusion asymptotics of bandit experiments; minimax risk as a zero-sum game in the limit} (Appendix~\ref{sec:app-game}):
 \citet[Sections~2.4 and~5]{Adu25}, for the one-armed and two-armed bandit; asymptotic representations with a fixed number of batches:
-\citet[Theorem~2]{HP23}.
+\citet[Theorem~2]{HP23}. An exact minimax constant as the value of a Gaussian game, for every $K$ and for the simple regret:
+\citet[Corollary~6.3]{Kat25}.
 \item \emph{Limit policies as a convex, weakly compact set of laws of $(X,\tau)$ with $\langle X_k,X_j\rangle=\1\{k=j\}\tau_k$}
-(Definition~\ref{def:limit}, Lemma~\ref{lem:g-compact}): source not known in this form for bandits. Related ideas are the multiparameter time changes of
-continuous-time bandits and the compactification of relaxed controls; see \citet{Man87,EKNJ87}.
+(Definition~\ref{def:limit}, Lemma~\ref{lem:g-compact}): for two arms, the objects are the allocation processes of
+\citet[Definition~1 and Lemma~1]{Adu26}, obtained as limits of arbitrary policies in \citet[Theorem~1]{Adu26}. The time changes of independent Brownian
+motions and their brackets are older, in continuous-time bandits: \citet[(1.1)--(1.2) and proof of Theorem~2.7]{MV94} and
+\citet[(1.1)--(1.5)]{MSV90}, who credit Walsh for the notion in continuous time; see also \citet{Man87}, and \citet{EKNJ87} for the
+compactification of relaxed controls. The formulation as a convex compact set of laws defined by martingale constraints: source not known.
 \item \emph{Minimax theorem on the compact convex set of policies, with finitely supported priors} (Proposition~\ref{prop:four}(a)): Sion's theorem
 \citep{Sio58}, used in the form proved in Mathlib; for finite-action adversarial games, the same scheme (compactness of randomized policies, Sion's theorem,
-finitely supported priors) is \citet[Theorem~4.1 and Appendix~A]{LS19}. For two arms at a finite horizon, \citet[Theorem~1]{Kol11} proves that the game
+finitely supported priors) is \citet[Theorem~1 and Appendix~A]{LS19}. For two arms at a finite horizon, \citet[Theorem~1]{Kol11} proves that the game
 has a value. In the diffusion limit of bandits, \citet{Adu25} works under a minimax theorem (Section~2.4 of its arXiv version~16), which its first version
-calls an open question.
+calls an open question. For the simple regret, on a finite grid of instances and at a finite horizon, the duality is \citet[Lemma~C.3]{Kat25}, by the
+Kneser--Fan theorem.
 \item \emph{Density of discrete and batched policies} (Lemmas~\ref{lem:g-step}, \ref{lem:g-dense}): for the Bayes value, piecewise-constant
 (batched) policies approximate the continuous-time value in \citet[Section~3.3, Theorem~3]{Adu25} (one-armed Gaussian bandit, error $C(\Delta t)^{1/4}$).
-\emph{The Brownian-bridge argument} (Lemma~\ref{lem:g-bridge}): source not known.
+For the minimax value of the simple regret, with any finite set of arms and a finite set of instances, \citet[Theorem~D.5]{Kat25} bounds the error with $q$
+rounds by a constant times $q^{-1/4}$. Here the laws of the batched policies are dense in $\Wc$, and the instances range over a compact set.
+\item \emph{The Brownian-bridge argument} (Lemma~\ref{lem:g-bridge}): \citet[Appendix~B]{HP23}, already in the first version of that paper (February 2023,
+Corollary~2 and the remark after it). Subtracting from the Brownian motion the linear interpolation of its endpoint gives a bridge that does not depend on
+the drift and is independent of the endpoint; the limits of sequential statistics are then functions of the current value of the Gaussian process, of
+values of the bridge and of a uniform variable. The information times are fixed there, and no policy that reads the path is replaced by a batched one.
+\citet{HP23} say that a related construction was used by Hirano and Wright (2017). For bandits, \citet[proof of Theorem~D.5]{Kat25} makes this replacement, in two sentences, for
+policies that play one arm on each interval of the grid: given the increment over an interval, the bridge does not depend on the instance, so the
+external randomization can reproduce it. Lemma~\ref{lem:g-bridge} states and proves it for proportions, and for the law of the whole allocation.
 \item \emph{Each arm as a Brownian motion read at its own clock} (Lemma~\ref{lem:g-time}): a form of Knight's theorem on orthogonal continuous local martingales
 \citep{Kni71}, whose first simplified proof is \citet{Mey71} (we read neither; we read the theorem as Theorem~1 of \citealp{CY80}, which credits both). The proof by
 exponential martingales, with weights that are functions of the clocks, is that of \citet{CY80}; here the hypothesis bears on the exponential martingales themselves, the
@@ -4701,7 +4767,8 @@ Lemma~\ref{lem:g-time}. The lead is taken on all the arms at once, and the polic
 proportion positive. The convergence is in law. The construction is therefore written out in full in the proof of Lemma~\ref{lem:g-step}.
 \item \emph{Hunt--Stein averaging over translations, then over relabellings} (Lemma~\ref{lem:g-avg}, Proposition~\ref{prop:four}(c)): see \citet{Kie57}
 for sequential problems; in bandits, Kolnogorov's worst prior is uniform in the common mean \citep[(10)]{Kol17}, and the invariances of the two-armed
-game under swapping the arms and shifting the means are \citet[Lemma~1]{Kol11}.
+game under swapping the arms and shifting the means are \citet[Lemma~1]{Kol11}. For the simple regret, the monotonicity of the value in the number of
+arms is \citet[Lemma~D.7]{Kat25}, by another argument (the added arms get the lowest mean, and the policy simulates them; here an arm is duplicated).
 \item \emph{Skorokhod embedding of each arm's rewards} (Lemma~\ref{lem:skor}, Theorem~\ref{thm:lowEF}): Skorokhod's randomized embedding as in
 \citet[Section~37]{Bil95}; see also \citet{Obl04,Hal69}. Its use uniformly over the policies of a bandit: source not known.
 \item \emph{Likelihood ratio of the full array of rewards against the Cameron--Martin density} (Theorem~\ref{thm:lowEF}, Steps~3 and~6): the table
@@ -4710,16 +4777,24 @@ of rewards is the canonical bandit model \citep[Section~4.6]{LS}; the comparison
 one-dimensional subfamily is a classical idea of semiparametric statistics, see \citet{Ste56}; for bandits, the nonparametric minimax lower bound of
 \citet[Section~6, (6.2)]{Adu25} (one-armed) is of the same type.
 \item \emph{Functional central limit transfer of continuous batched cores} (Theorem~\ref{thm:u-transfer}): the martingale functional central limit theorem
-\citep[Chapter~7, Theorem~1.4(b)]{EK86}; weak-signal limits of given algorithms: see \citet{FG21,KW24,KZ21}.
+\citep[Chapter~7, Theorem~1.4(b)]{EK86}; the convergence of batched policies with almost everywhere continuous rules to a Gaussian sequential
+experiment, for any $K$ and a fixed instance, is \citet[Theorem~1]{CN23}; weak-signal limits of given algorithms: see \citet{FG21,KW24,KZ21}.
 \item \emph{Gap-free screening with radius $\sigma\sqrt{(2/n)(A+2\log(N/n))}$, then a core on the survivors} (Definition~\ref{def:sc},
-Lemmas~\ref{lem:u-dev}--\ref{lem:u-cost}): radii of the form $\log(T/s)/s$ as in MOSS \citep[Section~3]{AB09} and in the batched elimination
-of \citet{PRCS16}. For two Gaussian arms, the reduction of the minimax risk to close alternatives by an initial threshold stage, followed by a
+Lemmas~\ref{lem:u-dev}--\ref{lem:u-cost}): radii of the form $\sqrt{\log(T/s)/s}$ as in MOSS \citep[Section~3]{AB09}. The elimination rule is
+successive elimination, which \citet[Section~2]{PR13} attribute to \citet[Section~3.1, Algorithm~3]{EMM06}, where it identifies the best arm with a fixed
+confidence. The radius in $\log(T/s)$ for this rule, and a regret bound for every gap threshold, are in \citet[Policy~1, (2.1) and Theorem~2.1]{PR13}, whose Lemma~A.1 is a
+peeling inequality of the type of Lemma~\ref{lem:u-dev}; the batched elimination of \citet{PRCS16} came later. For two Gaussian arms, the reduction of the minimax risk to close alternatives by an initial threshold stage, followed by a
 strategy for close alternatives, is \citet[Section~2, Theorem~2 and Corollary~1]{Kol20} (its Lemma~1 uses Vogel's threshold idea), proposed
 before, numerically, as a ``modified Vogel's strategy'' \citep[Section~IV]{Kol16}: this is the two-arm ancestor of Stage~1 of \SC{} and of
-the reduction in Theorem~\ref{thm:u-upper}. The $K$-arm, gap-free form with variance equalization: source not known.
-\item \emph{Gaussian noise added to raise every variance to $\sbar^2$} (Definition~\ref{def:sc}, Stage~2): source not known.
+the reduction in Theorem~\ref{thm:u-upper}. For every $K$ and the simple regret, a screening phase followed by the policy of a Gaussian game is
+\citet[Section~5, Algorithm~1]{Kat25}. The form for the cumulative regret, whose cost does not depend on the gaps, with variance equalization: source not known.
+\item \emph{Gaussian noise added to raise every variance to $\sbar^2$} (Definition~\ref{def:sc}, Stage~2): \citet[proof of Lemma~D.3]{Kat25} adds
+independent Gaussian noise to each observation, to run a policy of the noisier of two Gaussian games on the other one. There it compares two values, with
+known variances; here it is a stage of the algorithm, with estimated variances.
 \item \emph{Block-revealing relaxation of the batched recursion, minorant scheme in exact arithmetic} (Proposition~\ref{prop:K2-relax},
-Definition~\ref{def:K2-inf}, Proposition~\ref{prop:K2-Lexact}): source not known.
+Definition~\ref{def:K2-inf}, Proposition~\ref{prop:K2-Lexact}): bounding the value of a dynamic program by revealing information early is the
+information relaxation of \citet[Lemma~2.1]{BSS10}, used here with a zero penalty and a partial relaxation. The block-revealing recursion and the minorant
+scheme: source not known.
 \item \emph{Test then commit, for the two-arm upper bound} (Definition~\ref{def:K2-tc}, Lemmas~\ref{lem:K2-cell} and~\ref{lem:K2-tail}): this is Vogel's threshold
 strategy, as described by \citet[Theorem~1]{KNS17} and \citet[Section~I, Theorem~1]{Kol16} (see also \citealp{Vog60}): use the two arms turn by
 turn until the difference of their total incomes exceeds $\alpha(DN)^{1/2}$, $\alpha\approx0.584$, then commit to the leader; it gives Vogel's
@@ -4728,8 +4803,10 @@ by series with explicit remainders. A sequential design for two arms is also \ci
 in \citet{GKL16}.
 \item \emph{Fundamental inequality, joint convexity of $\kl$, one good arm at a uniform position with an optimized height}
 (Theorem~\ref{thm:bounds}): \citet[(6) and Lemma~1]{GMS19}; averaging $\kl$: \citet[Section~3, (4)--(5), with Corollary~3]{GMS20}; the average over the
-position of the good arm: \citet[Exercise~15.2]{LS}, see also \citet{ACFS02}; the optimized height: source not known.
-\item \emph{The upper bound $\sqrt{2KT}$} (Theorem~\ref{thm:bounds}): \citet[Theorem~6.1]{LS19} (non-constructive, adversarial); for an explicit
+position of the good arm: \citet[Exercise~15.2]{LS}, see also \citet{ACFS02}. For two Gaussian arms, bounding the error at each round by an
+exponential in $t$ and summing over the rounds is \citet[proof of Theorem~5]{BPR13}. The $K$-armed form, with the factor $\lamK_K$ and an optimized height:
+source not known.
+\item \emph{The upper bound $\sqrt{2KT}$} (Theorem~\ref{thm:bounds}): \citet[Theorem~6]{LS19} (non-constructive, adversarial); for an explicit
 policy, $\sqrt{2KT}+48K$ \citep[Theorem~11]{ZL19}. The stochastic case as a special case of the oblivious adversarial one:
 \citet[Section~1]{AB09} (``an upper bound on this quantity in the adversarial case (and thus also in the stochastic case)''). The rounding of rewards in
 $[0,1]$ to Bernoulli trials with the same mean: \citet[Section~1.2, Algorithm~2]{AG12}. Its use to turn an adversarial policy into a Borel policy:

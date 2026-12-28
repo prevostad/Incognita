@@ -1,4 +1,4 @@
-# Dossier of P001-minimax-constant, version 7
+# Dossier of P001-minimax-constant, version 8
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -31,7 +31,7 @@ attribution section, and the reading admissions of the related work).
     non-asymptotic for Gaussian rewards and improves the Gaussian constants of [LS, Theorem 15.2]
     and [LS, Exercise 15.2] for every $K$, and the Bernoulli constant $0.2730\sqrt K$ reported in
     [LWKW26, Section 5.2] for [CBL06, Theorem 6.11] for $K\ge3$ only. The upper bound is the
-    published $\sqrt{2KT}$ [LS19, Theorem 6.1]. Order $\sqrt K$, up to the factors $0.9025$ and
+    published $\sqrt{2KT}$ [LS19, Theorem 6]. Order $\sqrt K$, up to the factors $0.9025$ and
     $2\sqrt2$. For two arms the proved bounds are those of `thm:bounds`, $0.2256\le V_2\le4$;
     Remark `prop:K2` (numerical evidence under (H$_{\rm fp}$), not a result since version 3) would
     sharpen slightly Bather's and Vogel's asymptotic bounds.
@@ -87,7 +87,7 @@ attribution section, and the reading admissions of the related work).
   constant is reported), $\frac1{27}\sqrt{(K-1)T}$ and $\frac18\sqrt{KT}$ for Gaussian rewards
   [LS, Theorem 15.2, Exercise 15.2], $>0.1365\sqrt{KT}$ for Bernoulli rewards ([CBL06, Theorem 6.11]
   through [LWKW26, Section 5.2]), and the upper bounds $49\sqrt{KT}$ [AB09, Theorem 5],
-  $\sqrt{2KT}$ [LS19, Theorem 6.1], $\sqrt{2KT}+48K$ [ZL19, Theorem 11]. Derivation attempt: they
+  $\sqrt{2KT}$ [LS19, Theorem 6], $\sqrt{2KT}+48K$ [ZL19, Theorem 11]. Derivation attempt: they
   bracket $R^\star/\sqrt{KT}$ between constants that differ by a factor larger than 28 for rewards
   in $[0,1]$; no limit follows. `thm:bounds` is consistent with them (in the normalization of
   [LS, Theorem 15.2], $\kappa\lambda_K\ge\frac1{27}$; for rewards in $[0,1]$ the upper bound
@@ -132,18 +132,45 @@ attribution section, and the reading admissions of the related work).
   future research"; Section 6, (6.2)); its conclusion says that "for minimax risk, the paper only
   proves a lower bound" (Section 7); it works "under a minimax theorem" (Section 2.4), which v1 calls
   "an open question" in bandits (Section 2.3). [HP23, Theorem 2]: asymptotic representations with a
-  fixed number of batches, no minimax regret. [KK23, Corollary 3.5]: leading-order minimax regret of
+  fixed number of batches, no minimax regret; [HP23, Appendix B] (v1: Corollary 2 and the remark after it) has the
+  Brownian bridge of `lem:g-bridge`, at fixed information times, without replacing a policy by a batched one. [KK23, Corollary 3.5]: leading-order minimax regret of
   the symmetric two-armed Bernoulli bandit (means summing to one), through the heat equation.
   Derivation attempt: [Adu25]'s lower bounds with the minimax theorem would give a lower bound for
   $K=2$ in a one-armed reduction; no upper bound, no $K\ge3$, and the minimax theorem is assumed.
   Fails at the minimax theorem in the limit (`prop:four`(a)) and at the uniform transfer over all
   policies (`thm:lowEF`, `thm:u-upper`).
+- **Limits of arbitrary policies: [Adu26]** (arXiv v3, 2026; found by the attribution audit). For two arms and any sequence of
+  policies, the score and allocation processes converge along a subsequence to Brownian motions read at the clocks of an
+  allocation process (Definition 1, Lemma 1, Theorem 1), and the regret converges at each local alternative (Theorem 3).
+  Derivation attempt for `thm:main`(i), $K=2$: take near-optimal policies on a finite set $H$ of local instances; the limit
+  $(x,q)$ is a martingale with the brackets of `def:limit` for the filtration $\mathcal I_t$, to which it is adapted, so its
+  law is a limit policy (Lemma 1 states the brackets; the zero cross-variation is in [MV94, proof of Theorem 2.7]). When the
+  family of (R2) is on one side of $\nu_0$ only, translate $H$ first (`prop:four`(c)). Hence $\liminf\ge\sigma(\nu_0)V_2(H)$, `prop:four`(a)
+  gives $\sup_HV_2(H)=V_2$ over finite sets, and $\nu_0$ varies so that $\sigma(\nu_0)\to\bar\sigma$. So the qualitative part of
+  `thm:main`(i) follows for $K=2$, when the laws of (R2) satisfy the assumptions of Adu26, and for every $K$ if its
+  assertion "our results extend to any fixed K" is right. Fails for: the rate and the uniformity over the policies
+  (`thm:lowEF`, `prop:lowtilt`), the upper bound, `prop:four`(a) itself. Its proofs (App. A) and its v4 were not read.
+- **Simple regret: [Kat25]** (arXiv v6, July 2026; found by the audit). The exact minimax constant of the simple regret for every
+  $K$, as the value of a Gaussian game (Theorems 6.1–6.2, Corollary 6.3): the nearest analogue of `thm:main` and of
+  Screen-Core. Derivation attempt: recommending an arm drawn from the pulls turns a policy with regret $R_T$ into a simple
+  regret at most $R_T/T$, so Kat25's lower bound bounds $V_K$ from below by its own constant for the classes it covers.
+  Fails for the rest: its constant is that of another loss, its strategy explores for the recommendation and its cumulative
+  regret is not controlled, and its classes (one fixed exponential family per arm, variance bounded away from 0) do not contain the
+  laws on $[0,1]$. The proofs of Theorems 6.1–6.2 were not read.
+- **Batched limits: [CN23, Theorem 1].** Convergence in law of batched policies to a Gaussian sequential experiment, any $K$, fixed
+  instance and known variances. With an integrability argument it would give `thm:u-transfer` at a fixed instance; not the
+  uniformity in the instance and the variances, which `thm:u-upper` needs (random virtual instance).
+- **Bernoulli rewards, two arms: [Kol20, Section 6], [Kol21, Section 5].** "Bernoulli risk at least the Gaussian one", by a
+  derivation that assumes a smooth solution: one half of the universality at $K=2$, claimed and not proved.
 - **Lower-bound technique.** [GMS19, (6)] (fundamental inequality); [GMS19, Appendix B.1] re-proves a
   distribution-free $\Omega(\sqrt{KT})$ bound by a single arm with few pulls and Pinsker, without a
   prior on the position and without convexity of kl. The uniform position of the good arm is that
   of [ACFS02, Theorem 5.1] (not read) and the average over the position is [LS, Exercise 15.2];
   averaging kl by joint convexity is [GMS20, Section 3, (4)–(5), Corollary 3]. No published proof
-  found that combines these with an optimized height of the good arm.
+  found that combines these with an optimized height of the good arm. For two Gaussian arms, [BPR13, proof of Theorem 5]
+  sums over the rounds a bound exponential in $t$, $\frac\Delta4\sum_{t\le T}e^{-t\Delta^2}$; its maximum over $\Delta$ is
+  $\approx0.1595\sqrt T$ (our computation), against $\kappa\lambda_2\approx0.2256$. (The last inequality printed in that proof does not
+  hold, see `literature/notes/BPR13.md`; the paper cites only the sum.)
 - Library papers: P000 (BatchedBandits) and P002 (TransferBandits) do not concern the minimax
   constant; `depends_on = []`.
 
@@ -206,7 +233,7 @@ proves Kolnogorov's claim" was removed from the introduction.
   $1+2\cdot1.256431=3.51286$), $a^\star=\sqrt{2u^\star}\approx1.585201$, and
   $\kappa=2a^\star/(1+a^{\star2})\approx3.170402/3.512862\approx0.902512$.
 - *Published constants.* For rewards in $[0,1]$ ($\bar\sigma=\frac12$), the upper bound gives
-  $\lim_TR^\star_K(T)/\sqrt T=\frac12V_K\le\sqrt{2K}$, the constant of [LS19, Theorem 6.1]; the lower
+  $\lim_TR^\star_K(T)/\sqrt T=\frac12V_K\le\sqrt{2K}$, the constant of [LS19, Theorem 6]; the lower
   bound $\kappa\lambda_K\sqrt{(K-1)T}$ exceeds $\frac1{27}\sqrt{(K-1)T}$ [LS, Theorem 15.2] and
   $\frac18\sqrt{KT}$ [LS, Exercise 15.2] for every $K\ge2$, since $\kappa\lambda_2\approx0.23>\frac1{27}$,
   $\kappa\lambda_2>\frac18\sqrt2\approx0.177$ and $\lambda_K\sqrt{(K-1)/K}$ increases with $K$. Against
@@ -221,7 +248,7 @@ proves Kolnogorov's claim" was removed from the introduction.
   $\mathcal C(a,b,\bar\sigma,\sigma_{\rm p})$ bound the means.
 - *Degenerate cases.* $K=2$: above. Bernoulli rewards: $\bar\sigma=\frac12$ (`cor:examples`); the
   Bernoulli laws of mean at most $\frac12$ have their law of largest variance at the boundary, and
-  the constant is unchanged by `prop:four`(d) (translation invariance). $T<K/\delta$: Screen-Core
+  the constant is unchanged by `prop:four`(c) (translation invariance). $T<K/\delta$: Screen-Core
   falls back to arm 1, which plays no role since `thm:u-upper` takes $T\ge2K/\delta$. Ties: the
   smallest-index rule for $i_0$; the bounds hold for every maximizer.
 - Consistency with `[Lean]` entries of KNOWN.md: KNOWN.md of StochasticBandits has no `[Lean]` entry.
@@ -321,6 +348,20 @@ Knight (1971), Meyer (1971), Mandelbaum (1987, Theorem 7) and Jacka, Warren and 
 - Man87 on Project Euclid (the article page and its PDF link): empty pages, so Theorem 7 and its proof are not read. What
   the paper takes from Man87 and JWW11, and what differs, is in its section "Sources of the techniques".
 
+Version 8 (2026-12-28). The searches are those of the attribution audit (`catalogue/attribution/P001.md`, 50 queries). Added in this
+session, for the two leads on the compactness of the policies that the audit left open:
+
+- Dal90: the Project Euclid page is empty; the Crossref record returns only the opening of the abstract. The body is not readable,
+  so the paper does not cite it.
+- arXiv:2308.05668v1 (Durandard, *Dynamic delegation in promotion contests*), PDF: Definition 1, Lemma 1.18 and its proof
+  read. The lemma asserts sequential compactness of the optional increasing paths for the *almost sure* convergence. We doubt
+  it as printed: controls that follow independent signs $\epsilon_n(\omega)$, known at a common earlier time, have no almost surely
+  convergent subsequence. It is also later than Dal90. Not cited.
+
+Version 8, revision round 1 of #630 (2026-12-28): no new search; the queries of the scope referee are in its report. Opened for its
+defects: arXiv:2302.03117v1 and v2 (HP23: the Brownian bridge), arXiv:1110.6084 (PR13: the origin of successive elimination), the JMLR
+page and PDF of EMM06 (§3.1). Hirano and Wright (2017) is not read: the paper reports only that HP23 names it.
+
 ## Reading notes
 
 What was read of each cited source is in `literature/index.md` and `literature/notes/`. Caveats
@@ -350,6 +391,44 @@ that the earlier versions printed in the paper:
   EK86, Bil95, Bil99, KS91, RY99, Kal02, Kec95.
 
 ## Changes
+
+**Version 8, revision round 1 of #630 (2026-12-28, role `revise`, Claude Opus 5.6).** Attribution, references and presentation. No
+statement changes, and no argument of a proof changes.
+- `lem:g-bridge` (sources of the techniques): HP23 credited before Kat25, with the differences. `def:sc`: successive elimination is credited to
+  EMM06, as PR13 says, and PR13 for the radius and the regret bound. New reference EMM06.
+- `cite:LS19-Thm6.1` and every citation of LS19: the printed numbers, Theorem 6 (was 6.1) and Theorem 1 (was 4.1). The label and the statement
+  are unchanged.
+- `lem:g-compact`, Step 5: the test function $\zeta$ lives on $C([0,1],\mathbb R^K)^2$, since the stopped allocation is not in $\mathcal A$.
+- `\uses` completed: `lem:g-compact`, `lem:g-step`, `lem:g-dense`, `def:u-disc`, `def:K2-inf`, `lem:K2-tail`. The last sentence of the proof
+  of `lem:g-dense` names the two lemmas it uses.
+- `sec:app-lower` (introduction, table of dependencies): `prop:four`(c), not (d).
+- `sec:related`: "Diffusion asymptotics" is split in three; the sentence on Kolnogorov's papers names them; the deduction from Adu26 says when
+  the instances are translated, where the zero cross-variation comes from and how $\bar\sigma$ is reached; the gap paragraph mentions the limits
+  of arbitrary policies.
+
+**Version 8 (2026-12-28, erratum E5, found by `garden`, and the attributions of the audit; role `revise`, Claude Opus 5.6).** No
+theorem, proposition, lemma, corollary, algorithm, assumption, macro or proof changes. No frozen statement is concerned.
+
+Erratum E5:
+- `rem:K2-size`: $0.5962\to0.5964$ and $0.6161\to0.6163$ (the old values were at $d=1.50$ and $1.55$, not suprema). Recomputed:
+  $0.59640$ at $d\approx1.465$, $0.61625$ at $d\approx1.517$, $0.62661$, $0.63191$.
+- `sec:exp`: "below $0.771$" becomes "below $0.78$", with the maximum $0.774$ and how it was estimated (`sec:app-exp`);
+  $0.395\to0.393$. Figure 1 is unchanged (its curve is the run with $3\cdot10^4$ samples).
+- `rem:many`: the sentence on a restart policy ($1.12$) is dropped: the search model was never defined, and nothing uses it.
+- `def:kappa`: the example $\lambda_{100}\approx0.95$ (was $0.94$); the definition is unchanged.
+- `sec:related`: ratios at $K=2$, $1.28$ and $1.60$ (were $1.27$, $1.59$).
+
+Attributions (corrections 1–10 of `catalogue/attribution/P001.md`; the owner's answer of 2026-12-28), text only:
+- 1, `def:limit`, `lem:g-compact`: Adu26, MV94, MSV90 in the sources of the techniques; "source not known" kept only for the convex
+  compact set of laws given by martingale constraints. Walsh is named through MSV90 and MV94, not cited.
+- 2, `thm:main`(i): new paragraph "Limits of arbitrary policies" of `sec:related`, with what follows for $K=2$.
+- 3, Kat25: a sentence of the introduction; new paragraph "Simple regret"; items on the minimax theorem, on batched policies, on the
+  monotonicity in $K$ and on the screening.
+- 4, Bernoulli rewards for two arms: Kol20 §6, Kol21 §5 in "Two arms"; the sentence of "Gap with the literature" corrected.
+- 5, `thm:u-transfer`: CN23. 6, screening: PR13 (and $\sqrt{\log(T/s)/s}$, the square root was missing). 7, `prop:K2-relax`: BSS10.
+  8, `thm:bounds`: BPR13. 9, `lem:g-bridge`, and 10, the added noise: Kat25, proofs of Theorem D.5 and Lemma D.3.
+- Not in the ten corrections: Thompson sampling with a flat prior is now credited to KKM13, no longer to AG13, whose Gaussian
+  algorithm has the prior $\mathcal N(0,1)$ and no asymptotic optimality theorem (`literature/notes/AG13.md`). AG13 leaves `refs.bib`.
 
 **Version 7 (2026-12-19, erratum E4, found by `prove`; role `revise`, Claude Opus 5.5).** E4 was a proof gap
 in the wording of Step 1 of the proof of `prop:K2-relax`. The events $R_{ij}$, $A_{ij}$ were defined by the coordinate of

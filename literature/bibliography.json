@@ -4291,6 +4291,41 @@
     "identifiers": {},
     "version": ""
   },
+  "EMM06": {
+    "uri": "https://www.jmlr.org/papers/v7/evendar06a.html",
+    "citation": {
+      "id": "EMM06",
+      "type": "article-journal",
+      "title": "Action Elimination and Stopping Conditions for the Multi-Armed Bandit and Reinforcement Learning Problems",
+      "author": [
+        {
+          "family": "Even-Dar",
+          "given": "Eyal"
+        },
+        {
+          "family": "Mannor",
+          "given": "Shie"
+        },
+        {
+          "family": "Mansour",
+          "given": "Yishay"
+        }
+      ],
+      "container-title": "Journal of Machine Learning Research",
+      "volume": "7",
+      "issue": "39",
+      "page": "1079-1105",
+      "issued": {
+        "date-parts": [
+          [
+            2006
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "Ess32": {
     "uri": "https://doi.org/10.1080/03461238.1932.10405883",
     "citation": {

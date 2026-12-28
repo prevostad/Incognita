@@ -601,3 +601,40 @@ then runs along the line to the corner, got A_ij and R_ij (two steps from (i,j))
 - Both builds compile (reader 96 pages, blueprint 99), no error, no undefined reference; no
   overfull line in the changed proof.
 - No dead end.
+
+## 2026-12-28, erratum E5 and attributions: version 8 (role revise, Claude Opus 5.6)
+
+Task: E5 (`errata.md`, found by `garden`): four numbers outside the theorems. The owner's answer of 2026-12-28 asks for the
+attributions of the audit (`catalogue/attribution/P001.md`) in the same version.
+
+- **E5, fixed.** Nodes changed: `def:kappa` (rounded example only). Remarks `rem:K2-size`, `rem:many`; text of `sec:related`,
+  `sec:exp`, `sec:app-exp`.
+  - Recomputed with `check_numbers.py` (output `check_numbers_output.txt`), written from the definitions: sup_d L_eps = 0.59640,
+    0.61625, 0.62661, 0.63191 for eps = 1/50, 1/100, 1/200, 1/400 (halving du changes them by 2e-6); L at d = 1.50 and 1.55 is
+    0.59622 and 0.61610, the old printed values. Dashed curve, 8e5 samples per point: 0.7740, 0.7743, 0.7750 at a = 1.6, 1.65, 1.7
+    (s.e. 0.0007), 0.7727 at a = 1.65 with half the step: maximum about 0.774, below 0.78.
+  - (3): the 1.12 is dropped, not recomputed. A definition would need the limit search model (K -> infinity, many good
+    arms) and the restart rule; neither was written anywhere.
+- **Attributions**: corrections 1–10 of the audit, all applied; list in DOSSIER.md, Changes. No statement or proof touched: the Idea
+  paragraph in the proof of `thm:bounds` ("no published source of this combination was found") stays, and is still true with BPR13
+  (two arms, no averaging, no lambda_K).
+- Dead end: the lead arXiv:2308.05668, Lemma 1.18, as a source of the compactness of W. It asserts almost sure sequential
+  compactness, which independent signs seem to contradict; our compactness is for laws. Not cited. Dal90 is unreadable.
+
+## 2026-12-28, revision round 1 of #630 (role revise, Claude Opus 5.6)
+
+Reports of `referee-scope` (major) and `referee-proofs` (accept) on head `ec45325`. Rebased on `main`, no conflict. No defect is disputed.
+
+- **SC1.1 (error), fixed**: `sec:attribution`, item of `lem:g-bridge`. HP23 v1 (Corollary 2, the remark after it, the end of its proof) and v2
+  (Appendix B) read: the referee's quotations are right. HP23 has the bridge, its independence of the endpoint and of h, at fixed information
+  times; it does not replace a policy that reads the path, and does not simulate the bridge. Hirano and Wright (2017): only as HP23's statement.
+- **SC1.2, fixed**: item of `def:sc`; EMM06 read (§3.1, Algorithm 3, Theorem 8), added to `refs.bib` and `literature/`.
+- **SC1.3, SC1.4, SC1.5, fixed**: `sec:related` (gap paragraph; Kol11, Kol14, Kol20 named, in a sentence placed before the Bernoulli
+  paragraph; "Diffusion asymptotics" in three paragraphs).
+- **PF1.1, fixed**: Theorem 6 and Theorem 1 of LS19 everywhere (text, table, node, sources, dossier); the label `cite:LS19-Thm6.1` stays.
+- **PF1.2, fixed**: `prop:four`(c) in `sec:app-lower` (twice) and in the dossier.
+- **PF1.3, fixed**: `\uses` of the six nodes. About ten more statements speak of limit policies without `def:limit` in their `\uses`
+  (`lem:g-cont`, `lem:g-min`, `lem:g-disc`, `lem:embed`, `lem:g-act`, `lem:g-avg`, `thm:lowEF`, `prop:lowtilt`, `lem:simW`, `prop:four`). All list
+  `def:risk`, which uses `def:limit`; left as they are, since the reports do not concern them.
+- **PF1.4, fixed**: `lem:g-compact`, Step 5. Stopping is continuous from Omega to C([0,1],R^K)^2 and generates F_u: the rest is unchanged.
+- **PF1.5, fixed**: the three points are in "Limits of arbitrary policies".
