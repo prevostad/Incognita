@@ -89,3 +89,38 @@ it), dropped.
 - Extends: D1, D7
 - Source: papers/P016-value-of-source-data, version 1, label oq:second
 - Rating: interest medium; novelty open: arXiv 2210.05660 has a central limit theorem without source data; two more queries found no bound over a class of learners; fit yes: random source sizes at second order; extends D1, D7 (referee-scope, pull request #551, head 59b37fecddcb)
+
+## C13 (2026-12-28, from P018v1 oq:horizon)
+- Title: When is the horizon worth nothing?
+- Statement: For a bandit model $\Th$, let $\beta(\Th)$ be the infimum of the $\beta$ for which Theorem~\ref{thm:price}(i) holds with $\beta$ in place of $\Ga_{K-1}$. There is no conflict between horizons if, for every fixed source data, some optimal numbers of pulls are nondecreasing in $T$, as when $K=2$ or when the arms have no common parameter. Is this condition necessary for $\beta(\Th)=1$? Our lower bounds do not decide it, because they compare finitely many horizons in particular models. The question makes sense beyond bandits: the upper bound $e$ only uses that, for each log-horizon, the sufficient allocations form a convex set, which shrinks when the horizon grows. This should hold in many sequential problems where evidence is bought and the horizon is not announced, for example in a finite class of episodic Markov decision processes with prior data.
+- Extends: D1, D6
+- Source: papers/P018-structured-prior-data, version 1, label oq:horizon
+- Rating: interest high; novelty open (round 1, queries 20 to 22; round 2, query 11; round 3, query 6; round 4, query 4; query 3 above); fit yes: prior data with an unknown horizon; extends D1, D6 (referee-scope, pull request #618, head e65d2b2ccc59)
+
+## C14 (2026-12-28, from P018v1 oq:arms)
+- Title: The price for four arms
+- Statement: What is $\Ga_3$? It is at least $\frac32$. Is the supremum in Definition~\ref{def:goods} attained by finitely many points, and what is the order of $e-\Ga_d$? The method of Lemma~\ref{lem:goods} stops at $d=2$, because in dimension two the sufficient purchases of a given cost form an interval and only pairs of horizons conflict. A pair never costs more than $\frac43$, in any dimension, so in dimension three some conflicts involve three horizons at once.
+- Extends: D1, D6
+- Source: papers/P018-structured-prior-data, version 1, label oq:arms
+- Rating: interest medium; novelty open (round 1, queries 26 to 31; round 3, query 4; round 4, query 5; query 4 above); fit yes: it is the exact price for four arms with prior data; extends D1, D6 (referee-scope, pull request #618, head e65d2b2ccc59)
+
+## C15 (2026-12-28, from P018v1 oq:frontier)
+- Title: One learner at all parameters
+- Statement: Let the sizes be deterministic with $\cT\to c\in[0,\infty)^{\Jc}$. Is there a consistent learner with $\limsup_T\E_\theta[\Reg_T]/\log T\le\Vs_\theta(c)$ for every $\theta\in\Tho$? Can it have, at the same time, the smaller limit $\V_\theta(c)$ at $\pi$-almost every $\theta$, for a given finite measure $\pi$? By Theorem~\ref{thm:generic} no learner is below $\Vs_\theta(c)$ outside a meagre set. Theorem~\ref{thm:almost} gives the second property alone, and Theorem~\ref{thm:main} the larger bound $\Vb_\theta(c)$ at every $\theta$. Without structure or prior data, \citet[Corollary~9.1]{Ram26} characterises the classes where one policy attains the lower bound at every instance, but does not treat the envelope. The methods stop there because the right speed for $\gT\to0$ depends on $\theta$, and the data do not reveal it.
+- Extends: D1
+- Source: papers/P018-structured-prior-data, version 1, label oq:frontier
+- Rating: interest medium; novelty open (round 1, queries 6, 7, 9; round 2, queries 4, 8, 12; round 3, query 3; round 4, query 7; query 5 above). Ramdas 2026, Corollary 9.1, treats product classes without prior data and not the envelope; fit yes: stated with source sizes; extends D1 (referee-scope, pull request #618, head e65d2b2ccc59)
+
+## C16 (2026-12-28, from P018v1 oq:nonparam)
+- Title: Classes without continuity
+- Statement: Let the laws be arbitrary on $[0,1]$, with a structure defined by the means only, such as the common shift of Section~\ref{sec:shift} with $\nu'_k$ of mean $\mk_k+b$. The divergences are then neither finite nor continuous. Is the exact regret still given by the programme, with $\kap k$ and $\kaps j$ replaced by the least divergences under constraints on the means? The method stops there because Lemma~\ref{lem:quant} needs a uniform approximation on finite partitions, which no fixed partition gives.
+- Extends: D1, D7
+- Source: papers/P018-structured-prior-data, version 1, label oq:nonparam
+- Rating: interest high; novelty open (round 1, queries 34, 35; round 3, query 7; round 4, query 6; query 6 above); fit yes: arbitrary laws on [0,1] with a structure on the means, the setting of the roadmap; extends D1, D7 (referee-scope, pull request #618, head e65d2b2ccc59)
+
+## C17 (2026-12-28, from P018v1 oq:second)
+- Title: Second order
+- Statement: For a finite $\Th$ and deterministic sizes with $\cT\to c$, what is the order of the least possible excess $\E_\theta[\Reg_T]-\V_\theta(c)\log T$, among the learners whose regret is at most $C\log T$ at every parameter, for a given constant $C$? Is it $\sqrt{\log T}$, the scale of the fluctuations of the evidence? The method gives only $o(\log T)$, as $\nz$ and $\xiT$ are not tuned.
+- Extends: D7
+- Source: papers/P018-structured-prior-data, version 1, label oq:second
+- Rating: interest medium; novelty open (round 1, queries 8, 36, 37; round 3, query 8; round 4, query 8; query 7 above); fit yes: second order with prior data; extends D7 (referee-scope, pull request #618, head e65d2b2ccc59)
