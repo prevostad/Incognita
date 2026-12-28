@@ -6,6 +6,7 @@ Authors: Incognita contributors
 module
 
 public import Incognita.P011.Approach
+public import Incognita.P015.GaussianMin
 public import Incognita.P015.PathCost
 
 /-! # P015, `thm:lower`(ii) and (iii): the constant of uniform learners is above `x² / kl`
@@ -18,8 +19,8 @@ Proofs of the frozen statements `Incognita.Statements.P015.lower_limsup` and
   from below (Step 2 of the paper's proof).
 * `exists_tiltCost_add_lt`: a small perturbation of the path `r = ξ = μ_a` costs less than
   `x kl(μ_a, μ⋆)`, which gives the strict inequality (Step 3).
-* `le_tiltCost_add_gaussianReal`: the minimum of the cost in the Gaussian case, as a sum of squares
-  [INC-P015, Lemma `lem:gaussmin`, for `n' = 1` and `n = x`].
+* `le_tiltCost_add_gaussianReal`: the minimum of the cost in the Gaussian case, from the sum of
+  squares `tiltCost_add_eq_gaussianReal` [INC-P015, Lemma `lem:gaussmin`, for `n' = 1` and `n = x`].
 -/
 
 @[expose] public section
@@ -262,11 +263,10 @@ lemma le_tiltCost_add_gaussianReal {x β : ℝ} (hx : 1 < x) (hβ : 0 < β) (m M
     (M - m) ^ 2 * ((1 + β) * x) / (2 * (x + β)) ≤
       tiltCost (gaussianReal 0 1) β M m ξ + (x - 1) * tiltCost (gaussianReal 0 1) β M r ξ := by
   have hx1 : 0 < x - 1 := sub_pos.2 hx
-  rw [tiltCost_gaussianReal, tiltCost_gaussianReal, div_le_iff₀ (by positivity)]
-  have h1 : 0 ≤ β * ((ξ - m) - (x - 1) * (r - ξ)) ^ 2 := by positivity
-  have h2 : 0 ≤ (β * (ξ - m) - (x - 1) * (M - r)) ^ 2 := by positivity
-  have h3 : 0 ≤ (x - 1) * (β * (r - ξ) - (M - r)) ^ 2 := by positivity
-  linarith
+  have h := tiltCost_add_eq_gaussianReal hβ one_pos hx m M r ξ
+  rw [one_mul] at h
+  rw [h, mul_one, mul_one, mul_div_mul_comm]
+  exact le_add_of_nonneg_right (by positivity)
 
 /-- [INC-P015, Theorem `thm:lower`(iii)] In the Gaussian case the supremum of `lower_limsup` is
 `(2 / Δ_a²) x² (x + β) / (1 + β)`. It is attained at `ξ = μ_a + Δ_a (x - 1) / (x + β)` and

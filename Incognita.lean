@@ -63,6 +63,7 @@ public import Incognita.BatchedBandits.Queue
 public import Incognita.BatchedBandits.Relations
 public import Incognita.BatchedBandits.RelationsP012
 public import Incognita.BatchedBandits.RelationsP014
+public import Incognita.BatchedBandits.RelationsP015
 public import Incognita.BatchedBandits.StackEvents
 public import Incognita.BatchedBandits.StackEventsXOne
 public import Incognita.BatchedBandits.StructuredClass

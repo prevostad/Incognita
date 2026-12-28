@@ -46,6 +46,28 @@ lemma exists_le_mul_rpow {φ : ℝ → ℝ} {p : ℝ} (hp : 0 < p)
   · have h3 := (div_lt_one (by linarith)).1 (hT t h)
     exact h3.le.trans (le_mul_of_one_le_left (by linarith) h2)
 
+/-- [INC-P015, proof of Corollary `cor:incompatible`] A learner whose counts are at most
+`φ(t_ℓ) Δ_c^{-2q}` on `J^α`, with `φ` subpolynomial and bounded on bounded sets, is `q`-uniform. -/
+lemma isGapUniform_of_le_subpolynomial {α : Type*} [Finite α] [DecidableEq α]
+    [MeasurableSpace α] [MeasurableSingletonClass α] {K : ℕ} {ρ : Measure ℝ} {J : Set ℝ}
+    (hJ : J ⊆ ρ.expFamilyMeans id) {g : Grid K} {q : ℝ} {φ : ℝ → ℝ}
+    (hφ : ∀ p : ℝ, 0 < p → Tendsto (fun t ↦ φ t / t ^ p) atTop (𝓝 0))
+    (hφb : ∀ T : ℝ, ∃ B : ℝ, ∀ t ∈ Set.Icc 2 T, φ t ≤ B) {alg : Algorithm Unit α ℝ}
+    (hN : ∀ m : α → ℝ, (∀ c, m c ∈ J) → ∀ [IsMarkovKernel (meanBandit ρ m)],
+      ∀ c, m c < ⨆ b, m b → ∀ ℓ : ℕ, 1 ≤ ℓ →
+        ∫ ω, (pullCount IT.action c (g.t ℓ) ω : ℝ)
+          ∂(trajMeasure alg (Environment.bandit (meanBandit ρ m))) ≤
+            φ (g.t ℓ) * ((⨆ b, m b) - m c) ^ (-2 * q)) :
+    IsGapUniform alg g (meanClass ρ J) q := by
+  intro p hp
+  obtain ⟨C, hC⟩ := exists_le_mul_rpow hp (hφ p hp) hφb
+  refine ⟨C, ?_⟩
+  rintro _ ⟨m, hm, rfl⟩ _ c hc ℓ hℓ
+  rw [gap_meanBandit fun c ↦ hJ (hm c)] at hc ⊢
+  refine (hN m hm c (sub_pos.1 hc) ℓ hℓ).trans ?_
+  gcongr
+  exact hC _ (by exact_mod_cast g.two_le_t hℓ)
+
 /-- [INC-P015, Corollary `cor:incompatible`] A batched learner on a grid with `x_ℓ → x > 1` whose
 counts are at most `φ(t_ℓ) Δ_c^{-2q}` on `J^α`, with `φ` subpolynomial, has an upper limit of
 `E_μ[N_a(t_ℓ)] / log t_ℓ` larger than `x² / kl(μ_a, μ⋆)`. The hypothesis `φ ≥ 1` is not used (frozen
@@ -69,15 +91,8 @@ theorem incompatible {α : Type*} [Fintype α] [DecidableEq α]
     ∃ c > x ^ 2 / ρ.expFamilyDiv id (μ a) (⨆ c, μ c), ∃ᶠ ℓ in atTop,
       c < (∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
         ∂(trajMeasure alg (Environment.bandit (meanBandit ρ μ)))) / Real.log (g.t ℓ) := by
-  have hu : IsGapUniform alg g (meanClass ρ (Set.Icc j₀ j₁)) q := fun p hp ↦ by
-    obtain ⟨C, hC⟩ := exists_le_mul_rpow hp (hφ p hp) hφb
-    refine ⟨C, ?_⟩
-    rintro _ ⟨m, hm, rfl⟩ _ c hc ℓ hℓ
-    rw [gap_meanBandit fun c ↦ hJ (hm c)] at hc ⊢
-    refine (hN m hm c (sub_pos.1 hc) ℓ hℓ).trans ?_
-    gcongr
-    exact hC _ (by exact_mod_cast g.two_le_t hℓ)
-  obtain ⟨h1, h2⟩ := lower_limsup hK ρ hj hJ hx g hg hq alg hb hu hμ hM ha
+  obtain ⟨h1, h2⟩ := lower_limsup hK ρ hj hJ hx g hg hq alg hb
+    (isGapUniform_of_le_subpolynomial hJ hφ hφb hN) hμ hM ha
   obtain ⟨c, hc1, hc2⟩ := exists_between h2
   exact ⟨c, hc1, h1 c hc2⟩
 
