@@ -719,3 +719,57 @@ lean = "Incognita.P016.dInf_unitLaws_eq_kInfUpper"
 justification = "the two forms of K_inf on the laws on [0, 1] are equal at every level mu < 1: dInf unitLaws (laws of mean > mu; P000, P008, P010) and kInfUpper on unitIntervalLaws (mean >= mu; P013, P016). At mu = 1 dInf is infinite, and kInfUpper is infinite when the law has mean < 1 (Incognita.P013.kInfUpper_one_eq_top) (proved in Incognita/P016/SeveralSourcesAlternative.lean, recorded now)"
 date = "2026-12-27"
 by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P009.hk_upper_klucb_const"
+to = "Incognita.P009.klucb_upper"
+lean = "Incognita.StochasticBandits.Relations.klucb_upper_of_hk_upper_klucb_const"
+justification = "P009 thm:hk-upper (i) with its constant C_2 (hk_upper_klucb_const: K_inf (E[N_a(T)] - 1) <= log T - (3/2) log log T + C_2 for every kappa and T >= 3 with a positive level), taken as a hypothesis in the form of its frozen statement, gives thm:main (i), upper bound, compact A (klucb_upper) at kappa = 0, where the level is positive for every T >= 3: same learner, same constant, divided by K_inf > 0. The frozen proof already goes this way"
+date = "2026-12-27"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P009.hk_upper_ucb2l"
+to = "Incognita.P009.ucb2l_upper_third"
+lean = "Incognita.StochasticBandits.Relations.ucb2l_upper_third_of_hk_upper_ucb2l"
+justification = "P009 thm:hk-upper (ii) (cost of UCB-2L at most l_h + 1/2 + eps_T for T >= max(T_2, K), with the expansion of l_h) gives thm:main (ii), upper bound: same expansion, same constant - log(4 sqrt(pi)) + 1/2, and an explicit threshold in K where thm:main only says that there is one. The frozen proof already goes this way"
+date = "2026-12-27"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P009.ucb2l_upper_third"
+to = "Incognita.P009.ucb2l_upper"
+lean = "Incognita.StochasticBandits.Relations.ucb2l_upper_of_ucb2l_upper_third"
+justification = "P009 thm:main (ii), upper bound (third order), gives the upper bound of thm:main (i) for the Gaussian family on R, for the same learner UCB-2L, with C_2 = 1: the terms - log log log T - log(4 sqrt(pi)) are nonpositive for T large, so the bound of (ii) is the smaller one. The frozen proof already goes this way"
+date = "2026-12-27"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P009.anytime_upper_klucbR"
+to = "Incognita.P009.klucbR_upper_anytime"
+lean = "Incognita.StochasticBandits.Relations.klucbR_upper_anytime_of_anytime_upper_klucbR"
+justification = "P009 thm:anytime-upper (ii) (KL-UCB-R on a compact A, any vartheta in (0, 1], kappa, l_min > 0) at vartheta = 1, kappa = 0, l_min = 1 gives thm:main (iii), upper bound, compact A: same constant, same rounds t >= 3, divided by K_inf > 0. The frozen proof already goes this way"
+date = "2026-12-27"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P009.anytime_upper_ucbR"
+to = "Incognita.P009.ucbR_upper_anytime"
+lean = "Incognita.StochasticBandits.Relations.ucbR_upper_anytime_of_anytime_upper_ucbR"
+justification = "P009 thm:anytime-upper (i) (UCB-R, any vartheta in (0, 1], kappa >= 0, l_min in [vartheta, 2]) at vartheta = 1, kappa = 0, l_min = 1 gives thm:main (iii), upper bound, A = R: same constant, same rounds t >= 3, divided by K_inf > 0. The frozen proof already goes this way"
+date = "2026-12-27"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P009.scClass_empty_gaussian"
+to = "Incognita.P009.scClass_empty_gaussian_class"
+lean = "Incognita.StochasticBandits.Relations.scClass_empty_gaussian_class_of_scClass_empty_gaussian"
+justification = "within P009 prop:sc-empty: the first sentence (no family of learners has E[N_k(T)] <= C log T / Delta_k^2 for every T >= T_0, any T_0 >= 2) at T_0 = 2 gives the second (the classes S_C(R) of the horizon-dependent and of the anytime learners are empty), for the same C and K; an anytime learner is a constant family. The frozen proof already goes this way"
+date = "2026-12-27"
+by = "claude-opus-5-6"

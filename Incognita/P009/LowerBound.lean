@@ -17,6 +17,7 @@ from `lower_segment` [INC-P009, Theorem `thm:lower`(i)] on a segment of the para
 
 * `IsParameterSet.exists_segment`: a parameter set contains a segment `[ϑ₀ - 4w₀, ϑ₀ + w₀]`.
 * `toReal_expFamilyKinf_pos`: `𝒦_a > 0` for a sub-optimal arm.
+* `le_div_kinf_add_one_of_mul_sub_one_le`: `𝒦_a (N - 1) ≤ X` gives `N ≤ X / 𝒦_a + 1`.
 * `eventually_class_lt_lower`: for `c < -3/2`, the class bound is below the lower bound.
 -/
 
@@ -54,6 +55,14 @@ lemma toReal_expFamilyKinf_pos {𝔪 : Measure ℝ} (h𝔪 : ∀ c : ℝ, ¬ id 
   refine lt_of_lt_of_le ?_ (hquad _ (left_mem_Icc.2 ha.le) _ (right_mem_Icc.2 ha.le)).1
   have : 0 < (⨆ k, θ k) - θ a := by linarith
   positivity
+
+/-- For a sub-optimal arm `a` of an instance with parameters in a parameter set,
+`𝒦_a (N - 1) ≤ X` gives `N ≤ X / 𝒦_a + 1`. -/
+lemma le_div_kinf_add_one_of_mul_sub_one_le {𝔪 : Measure ℝ} (h𝔪 : ∀ c : ℝ, ¬ id =ᵐ[𝔪] fun _ ↦ c)
+    {A : Set ℝ} (hA : IsParameterSet 𝔪 A) {α : Type*} [Finite α] {θ : α → ℝ} (hθ : ∀ k, θ k ∈ A)
+    {a : α} (ha : θ a < ⨆ k, θ k) {N X : ℝ} (h : (expFamilyKinf 𝔪 θ a).toReal * (N - 1) ≤ X) :
+    N ≤ X / (expFamilyKinf 𝔪 θ a).toReal + 1 := by
+  rwa [← sub_le_iff_le_add, le_div_iff₀ (toReal_expFamilyKinf_pos h𝔪 hA hθ ha), mul_comm]
 
 /-- A horizon above `e^x` has `log T ≥ x`. -/
 lemma le_log_of_ceil_exp_le {x : ℝ} {T : ℕ} (h : ⌈Real.exp x⌉₊ ≤ T) : x ≤ Real.log T :=
