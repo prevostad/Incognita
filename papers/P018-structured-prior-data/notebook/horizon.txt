@@ -1,0 +1,20 @@
+three scenarios: kappa21 0.7507 kappa31 0.7659 kappa32 0.3389 kappa' 0.2231
+r2 0.2664 r3 0.3917 rho 0.0646 V at c kappa'=1: 0.2664, at 1/2: 0.4426
+three scenarios, c kappa'=0.5, log T = 10: exploration regret/log T 0.925 +- 0.040, not committed 0/400
+three scenarios, c kappa'=0.5, log T = 20: exploration regret/log T 0.745 +- 0.024, not committed 0/400
+three scenarios, c kappa'=0.5, log T = 40: exploration regret/log T 0.671 +- 0.019, not committed 0/400
+three scenarios, c kappa'=0.5, log T = 80: exploration regret/log T 0.597 +- 0.011, not committed 0/400
+three scenarios, c kappa'=0.5, log T = 160: exploration regret/log T 0.566 +- 0.010, not committed 0/400
+three scenarios, c kappa'=0.5, log T = 320: exploration regret/log T 0.544 +- 0.005, not committed 0/400
+three scenarios, c kappa'=0.5, log T = 640: exploration regret/log T 0.538 +- 0.005, not committed 0/400
+three scenarios, c kappa'=0.5, log T = 1280: exploration regret/log T 0.531 +- 0.002, not committed 0/400
+three scenarios, c kappa'=0.5, log T = 2560: exploration regret/log T 0.536 +- 0.002, not committed 0/400
+three scenarios, c kappa'=1.0, log T = 10: exploration regret/log T 0.649 +- 0.034, not committed 0/400
+three scenarios, c kappa'=1.0, log T = 20: exploration regret/log T 0.511 +- 0.018, not committed 0/400
+three scenarios, c kappa'=1.0, log T = 40: exploration regret/log T 0.424 +- 0.011, not committed 0/400
+three scenarios, c kappa'=1.0, log T = 80: exploration regret/log T 0.381 +- 0.007, not committed 0/400
+three scenarios, c kappa'=1.0, log T = 160: exploration regret/log T 0.349 +- 0.005, not committed 0/400
+three scenarios, c kappa'=1.0, log T = 320: exploration regret/log T 0.341 +- 0.004, not committed 0/400
+three scenarios, c kappa'=1.0, log T = 640: exploration regret/log T 0.326 +- 0.003, not committed 0/400
+three scenarios, c kappa'=1.0, log T = 1280: exploration regret/log T 0.320 +- 0.001, not committed 0/400
+three scenarios, c kappa'=1.0, log T = 2560: exploration regret/log T 0.321 +- 0.001, not committed 0/400

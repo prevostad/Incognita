@@ -56,3 +56,5 @@ is an arm; unlike in Lai–Robbins, the parameter is common to all arms.
 
 - P012: "see also" in the related work; the attribution audit (`catalogue/attribution/P012.md`).
 - P007: "see also".
+- `papers/P018-structured-prior-data/` (revision of 2026-12-27): related work, `tab:comparison` and the sources of the techniques: Theorems 3.1 and 4.2 are
+  `thm:finite` without prior data. Lemma 3.1 is a source of its Lemma A.1 (`cite:INC-P016-lem:lln`).

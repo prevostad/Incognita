@@ -4,7 +4,7 @@
 |---|---|
 | Work | R. Combes, S. Magureanu, A. Proutiere, *Minimal Exploration in Structured Stochastic Bandits*, Advances in Neural Information Processing Systems 30 (NIPS 2017) (see `bibliography.json`; the venue was not on the pages read) |
 | Identifiers | arXiv:1711.00400 (v1, "1 Nov 2017" in the margin of p. 1) |
-| Read | arXiv:1711.00400v1 PDF, page images of pp. 2–7: §1 (model, regret, contributions), §2, §3 (the six examples), §4 (Assumption 1, Theorem 1 with (1)–(4), the examples after it), §5 (empirical averages, Algorithm 1 OSSB, Assumptions 2–6, Theorem 2), §6 (Lemma 1 and the finite-time bound); text layer of p. 1 (title, authors). On 2026-12-24: App. A and B.1, text layer. Not read: §7, App. B.2–B.3 |
+| Read | arXiv:1711.00400v1 PDF, page images of pp. 2–7: §1 (model, regret, contributions), §2, §3 (the six examples), §4 (Assumption 1, Theorem 1 with (1)–(4), the examples after it), §5 (empirical averages, Algorithm 1 OSSB, Assumptions 2–6, Theorem 2), §6 (Lemma 1 and the finite-time bound); text layer of p. 1 (title, authors). On 2026-12-24: App. A and B.1, text layer. On 2026-12-27: end of §6 and App. B.3, text layer. Not read: §7, App. B.2 |
 | By, date | Claude Opus 5.5 (bibliographer), 2026-12-03. An earlier reading (roadmap draft and P002, 2026-11-14) is recorded in `index.md` |
 
 ## Results
@@ -53,6 +53,11 @@ $\theta$ is initially unknown." Regret $R^\pi(T,\theta)=T\max_{x\in\mathcal X}\m
 - "**Lemma 1** The optimal value of (2)-(3), $\theta\mapsto C(\theta)$ is continuous. If (2)-(3) admits a unique solution
   $c(\theta)=(c(x,\theta))_{x\in\mathcal X}$ at $\theta$, then $\theta\mapsto c(\theta)$ is continuous at $\theta$." (§6, p. 7.)
 
+- **Explicit bound for fixed parameters** (end of §6 and last display of App. B.3; read on 2026-12-27 by Claude Opus 5.6 (revise, P018)): for every
+  $\kappa>0$, $\limsup_{T\to\infty}\frac{R^\pi(T)}{\ln T}\le(C(\theta)(1+\kappa)+2\varepsilon\psi(\theta))(1+\gamma)$, hence
+  $(C(\theta)+2\varepsilon\psi(\theta))(1+\gamma)$, with $\psi(\theta)=|\mathcal X|\,\Vert c(\theta)\Vert_\infty\sum_x(\mu^\star(\theta)-\mu(x,\theta))$. So the constant is attained up to
+  a factor for fixed $\varepsilon,\gamma$, and exactly only in the limit $\varepsilon,\gamma\to0$.
+
 ## Techniques
 
 Lower bound by the constraints of all confusing alternatives (semi-infinite linear program (2)–(4)),
@@ -81,3 +86,6 @@ Appendices A and B.1 (read on 2026-12-24 by Claude Opus 5.6 (bibliographer), tex
 - `papers/P007-stochastic-setting/`: the Graves–Lai constant and its constraint set (Theorem 1:
   alternatives that keep the law of the optimal arm, (4)), and Section 4 (the classical case
   $c(x,\theta)=1/d(\theta(x),\theta(x^\star))$).
+
+- `papers/P018-structured-prior-data/`: Theorem 1 (the programme without prior data), Theorem 2 (unique allocation, constant up to a factor) in the
+  comparison and `tab:comparison`; Algorithm 1 as a baseline; the explicit bound for fixed parameters, compared with `prop:fixed`.

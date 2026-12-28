@@ -1,0 +1,15 @@
+m = 5, h = 0.50: rho = 1.7164   (e = 2.7183)
+m = 10, h = 0.50: rho = 1.9436   (e = 2.7183)
+m = 20, h = 0.50: rho = 2.0605   (e = 2.7183)
+m = 20, h = 0.25: rho = 2.1877   (e = 2.7183)
+m = 40, h = 0.25: rho = 2.3258   (e = 2.7183)
+m = 60, h = 0.25: rho = 2.3639   (e = 2.7183)
+m = 60, h = 0.15: rho = 2.4265   (e = 2.7183)
+F = 0.3: E[sum of levels]/F = 2.7183
+F = 1.0: E[sum of levels]/F = 2.7188
+F = 7.0: E[sum of levels]/F = 2.7181
+stage 1: v_a = 1.6487, B_a = 1.6487, (1 + 2 eta) B_a = 1.6817
+stage 2: v_a = 2.7348, B_a = 2.7183, (1 + 2 eta) B_a = 2.7726
+stage 3: v_a = 4.5090, B_a = 4.4817, (1 + 2 eta) B_a = 4.5713
+stage 4: v_a = 7.4341, B_a = 7.3891, (1 + 2 eta) B_a = 7.5368
+mean of the raised arm in the last alternative: 0.8058 (> 3/4)

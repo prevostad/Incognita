@@ -1153,6 +1153,64 @@
     },
     "version": "journal pages, author's PDF"
   },
+  "BBDFGKPZ26": {
+    "uri": "https://doi.org/10.4230/LIPIcs.ESA.2026.158",
+    "citation": {
+      "id": "BBDFGKPZ26",
+      "type": "paper-conference",
+      "title": "Online and Incremental Fractional Vertex Cover on Trees",
+      "author": [
+        {
+          "family": "Baligács",
+          "given": "Júlia"
+        },
+        {
+          "family": "Bosek",
+          "given": "Bartłomiej"
+        },
+        {
+          "family": "Disser",
+          "given": "Yann"
+        },
+        {
+          "family": "Feldmann",
+          "given": "Andreas Emil"
+        },
+        {
+          "family": "Gutowski",
+          "given": "Grzegorz"
+        },
+        {
+          "family": "Kępińska",
+          "given": "Katarzyna"
+        },
+        {
+          "family": "Putra",
+          "given": "Paweł"
+        },
+        {
+          "family": "Zych-Pawlewicz",
+          "given": "Anna"
+        }
+      ],
+      "container-title": "34th Annual European Symposium on Algorithms (ESA 2026)",
+      "collection-title": "LIPIcs",
+      "volume": "388",
+      "page": "158",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.4230/LIPIcs.ESA.2026.158",
+      "arxiv": "2608.24630"
+    },
+    "version": "arXiv v1 (26 Aug 2026)"
+  },
   "BBK21": {
     "uri": "https://doi.org/10.1287/mnsc.2020.3605",
     "citation": {
@@ -2735,6 +2793,48 @@
     },
     "version": "arXiv v2 (17 Dec 2015)"
   },
+  "CKNY08": {
+    "uri": "https://doi.org/10.1007/s00453-007-9005-x",
+    "citation": {
+      "id": "CKNY08",
+      "type": "article-journal",
+      "title": "Incremental Medians via Online Bidding",
+      "author": [
+        {
+          "family": "Chrobak",
+          "given": "Marek"
+        },
+        {
+          "family": "Kenyon",
+          "given": "Claire"
+        },
+        {
+          "family": "Noga",
+          "given": "John"
+        },
+        {
+          "family": "Young",
+          "given": "Neal E."
+        }
+      ],
+      "container-title": "Algorithmica",
+      "volume": "50",
+      "issue": "4",
+      "page": "455-478",
+      "issued": {
+        "date-parts": [
+          [
+            2008
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1007/s00453-007-9005-x",
+      "arxiv": "cs/0504103"
+    },
+    "version": "arXiv v3 (28 May 2020)"
+  },
   "CL16": {
     "uri": "https://proceedings.mlr.press/v49/carpentier16.html",
     "citation": {
@@ -3571,6 +3671,37 @@
     "identifiers": {},
     "version": ""
   },
+  "DK19": {
+    "uri": "https://arxiv.org/abs/1902.03475",
+    "citation": {
+      "id": "DK19",
+      "type": "article",
+      "title": "Pure Exploration with Multiple Correct Answers",
+      "author": [
+        {
+          "family": "Degenne",
+          "given": "Rémy"
+        },
+        {
+          "family": "Koolen",
+          "given": "Wouter M."
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2019,
+            2,
+            9
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1902.03475"
+    },
+    "version": "arXiv v1 (9 Feb 2019)"
+  },
   "DKM19": {
     "uri": "https://proceedings.neurips.cc/paper/2019/hash/8d1de7457fa769ece8d93a13a59c8552-Abstract.html",
     "citation": {
@@ -3632,6 +3763,36 @@
       "arxiv": "1906.10431"
     },
     "version": ""
+  },
+  "DM23": {
+    "uri": "https://arxiv.org/abs/2206.02326",
+    "citation": {
+      "id": "DM23",
+      "type": "paper-conference",
+      "title": "Asymptotic Instance-Optimal Algorithms for Interactive Decision Making",
+      "author": [
+        {
+          "family": "Dong",
+          "given": "Kefan"
+        },
+        {
+          "family": "Ma",
+          "given": "Tengyu"
+        }
+      ],
+      "container-title": "The Eleventh International Conference on Learning Representations (ICLR 2023)",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2206.02326"
+    },
+    "version": "arXiv v2 (12 Jun 2023)"
   },
   "DN26": {
     "uri": "https://arxiv.org/abs/2611.12140",
@@ -6413,6 +6574,53 @@
     },
     "version": ""
   },
+  "JKMDLV20": {
+    "uri": "https://arxiv.org/abs/2006.05879",
+    "citation": {
+      "id": "JKMDLV20",
+      "type": "article",
+      "title": "Planning in Markov Decision Processes with Gap-Dependent Sample Complexity",
+      "author": [
+        {
+          "family": "Jonsson",
+          "given": "Anders"
+        },
+        {
+          "family": "Kaufmann",
+          "given": "Emilie"
+        },
+        {
+          "family": "Ménard",
+          "given": "Pierre"
+        },
+        {
+          "family": "Darwiche Domingues",
+          "given": "Omar"
+        },
+        {
+          "family": "Leurent",
+          "given": "Edouard"
+        },
+        {
+          "family": "Valko",
+          "given": "Michal"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2020,
+            6,
+            10
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2006.05879"
+    },
+    "version": "arXiv v1 (10 Jun 2020)"
+  },
   "JLL23": {
     "uri": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/62bf42cc047db5b290e7d5737c1f6a8d-Abstract-Conference.html",
     "citation": {
@@ -8452,6 +8660,47 @@
       "doi": "10.1145/3188745.3188918"
     },
     "version": ""
+  },
+  "LNRW10": {
+    "uri": "https://doi.org/10.1137/070698257",
+    "citation": {
+      "id": "LNRW10",
+      "type": "article-journal",
+      "title": "A General Approach for Incremental Approximation and Hierarchical Clustering",
+      "author": [
+        {
+          "family": "Lin",
+          "given": "Guolong"
+        },
+        {
+          "family": "Nagarajan",
+          "given": "Chandrashekhar"
+        },
+        {
+          "family": "Rajaraman",
+          "given": "Rajmohan"
+        },
+        {
+          "family": "Williamson",
+          "given": "David P."
+        }
+      ],
+      "container-title": "SIAM Journal on Computing",
+      "volume": "39",
+      "issue": "8",
+      "page": "3633-3669",
+      "DOI": "10.1137/070698257",
+      "issued": {
+        "date-parts": [
+          [
+            2010
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1137/070698257"
+    }
   },
   "LR85": {
     "uri": "https://doi.org/10.1016/0196-8858(85)90002-8",
@@ -11251,6 +11500,41 @@
     },
     "version": ""
   },
+  "SLS25": {
+    "uri": "https://arxiv.org/abs/2502.08259",
+    "citation": {
+      "id": "SLS25",
+      "type": "article",
+      "title": "Balancing optimism and pessimism in offline-to-online learning",
+      "author": [
+        {
+          "family": "Sentenac",
+          "given": "Flore"
+        },
+        {
+          "family": "Lee",
+          "given": "Ilbin"
+        },
+        {
+          "family": "Szepesvári",
+          "given": "Csaba"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2025,
+            2,
+            12
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2502.08259"
+    },
+    "version": "arXiv v3 (7 Dec 2026)"
+  },
   "SMM20": {
     "uri": "https://arxiv.org/abs/2006.16569",
     "citation": {
@@ -11621,6 +11905,41 @@
       "arxiv": "2510.20023"
     },
     "version": ""
+  },
+  "TPL21": {
+    "uri": "https://arxiv.org/abs/2106.13013",
+    "citation": {
+      "id": "TPL21",
+      "type": "article",
+      "title": "A Fully Problem-Dependent Regret Lower Bound for Finite-Horizon MDPs",
+      "author": [
+        {
+          "family": "Tirinzoni",
+          "given": "Andrea"
+        },
+        {
+          "family": "Pirotta",
+          "given": "Matteo"
+        },
+        {
+          "family": "Lazaric",
+          "given": "Alessandro"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2021,
+            6,
+            24
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2106.13013"
+    },
+    "version": "arXiv v1 (24 Jun 2021)"
   },
   "TPRL20": {
     "uri": "https://proceedings.neurips.cc/paper/2020/hash/0f34314d2dd0c1b9311cb8f40eb4f255-Abstract.html",
