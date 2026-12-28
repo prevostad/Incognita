@@ -745,6 +745,11 @@ public import Incognita.P016.SuboptimalMean
 public import Incognita.P016.TypicalSamples
 public import Incognita.P016.UniformLLN
 public import Incognita.P016.Witnesses
+public import Incognita.P017.ScalingCompact
+public import Incognita.P017.ScalingRescale
+public import Incognita.P017.ScalingTranslate
+public import Incognita.P017.ValueAttained
+public import Incognita.P017.ValueMono
 public import Incognita.P017.Witnesses
 public import Incognita.StochasticBandits.AnytimeGame
 public import Incognita.StochasticBandits.AnytimeGameChecks
