@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.sizeRatio"
+module = "Incognita.TransferBandits.StructuredGame"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:source"
+meaning = "The vector c_T = N'(T) / log T, in [0, infinity]^J, read on the source data."
+conventions = "Used for T >= 2."
+source = "[INC-P018, def:source]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

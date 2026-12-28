@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.alternatives"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:value"
+meaning = "The alternatives A_theta: the parameters under which k_star keeps its law but is not optimal."
+conventions = "\"Keeps its law\" is kappa_{k_star}(theta, vartheta) = 0."
+source = "[INC-P018, def:value]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

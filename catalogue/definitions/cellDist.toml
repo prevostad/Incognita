@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.cellDist"
+module = "Incognita.TransferBandits.LaplaceEvidence"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:good"
+meaning = "The l1 distance between the frequencies of the cells in the first n observations and the law P^(h)."
+conventions = "None."
+source = "[INC-P018, def:good]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

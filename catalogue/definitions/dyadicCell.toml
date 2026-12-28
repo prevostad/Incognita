@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.dyadicCell"
+module = "Incognita.TransferBandits.LaplaceEvidence"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:cells"
+meaning = "The index of the dyadic cell of level h of a point of [0, 1]."
+conventions = "Cells indexed from 0 by Fin (2^h): the cell i is the paper's C_{h,i+1}. Closed on the right, as in the paper; TauCeti's unitInterval.cellIdx is closed on the left, and x -> 1 - x exchanges the two."
+source = "[INC-P018, def:cells]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.dyadicCell_eq_iff", "Incognita.TransferBandits.dyadicCell_zero", "Incognita.TransferBandits.coe_dyadicCell_eq_sub_cellIdx"]
+exclusion = []
+non_vacuity = []

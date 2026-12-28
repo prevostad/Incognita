@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.IsRegular"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:regular"
+meaning = "A regular parameter: theta in Theta_1 with V_theta(c) equal to the closed value for every c in [0, infinity]^J."
+conventions = "None."
+source = "[INC-P018, def:regular]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

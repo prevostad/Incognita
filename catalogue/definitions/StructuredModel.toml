@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:model"
+meaning = "A structured bandit model with sources: for each parameter theta, the laws nu_{theta,k} of the arms and nu'_{theta,j} of the sources, all on [0, 1]."
+conventions = "Arms alpha and sources iota are types, finite in the statements; iota may be empty. Compactness of Theta and K >= 2 are hypotheses of the statements."
+source = "[INC-P018, def:model]"
+
+[checks]
+witness = ["Incognita.TransferBandits.threeScenarioModel"]
+known_cases = ["Incognita.TransferBandits.commonShiftModel_target_mean", "Incognita.TransferBandits.commonShiftModel_source_mean"]
+exclusion = []
+non_vacuity = []

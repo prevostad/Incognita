@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.threeScenarioModel"
+module = "Incognita.TransferBandits.StructuredExamples"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:three"
+meaning = "The three-scenario model: three Bernoulli arms, one source, three parameters."
+conventions = "Parameters theta, vartheta_1, vartheta_2 and arms 1, 2, 3 are 0, 1, 2."
+source = "[INC-P018, def:three]"
+
+[checks]
+witness = ["Incognita.TransferBandits.zero_mem_uniqueOptimal_threeScenarioModel"]
+known_cases = ["Incognita.TransferBandits.gap_threeScenarioModel"]
+exclusion = []
+non_vacuity = []

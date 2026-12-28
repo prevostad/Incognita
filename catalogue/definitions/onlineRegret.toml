@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.onlineRegret"
+module = "Incognita.TransferBandits.StructuredGame"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:game"
+meaning = "The regret R_T = sum_k Delta_k N_k(T) of an online history of T rounds."
+conventions = "A function of the history, for the target laws nu."
+source = "[INC-P018, def:game]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.onlineRegret_eq_sum_gap", "Incognita.TransferBandits.integral_onlineRegret"]
+exclusion = []
+non_vacuity = []

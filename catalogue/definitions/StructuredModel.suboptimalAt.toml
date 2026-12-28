@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.suboptimalAt"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:model"
+meaning = "The set B_k of the parameters under which the arm k is not optimal."
+conventions = "Written with LML's gap: 0 < gap."
+source = "[INC-P018, def:model]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.mem_suboptimalAt_iff"]
+exclusion = []
+non_vacuity = []

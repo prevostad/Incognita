@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.HasContinuousDivergences"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "ass:model"
+meaning = "The divergences kappa_k and kappa'_j are finite and continuous on Theta x Theta."
+conventions = "Continuity for the order topology of [0, infinity]."
+source = "[INC-P018, ass:model]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

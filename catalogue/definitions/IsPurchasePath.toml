@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsPurchasePath"
+module = "Incognita.TransferBandits.PurchasePrice"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:goods"
+meaning = "Points z_1 <= ... <= z_m with z_i in P_i and |z_i|_1 <= beta |p_i|_1."
+conventions = "The l1 norm is the sum of the coordinates."
+source = "[INC-P018, def:goods]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.purchasePrice_of_monotone"]
+exclusion = []
+non_vacuity = []

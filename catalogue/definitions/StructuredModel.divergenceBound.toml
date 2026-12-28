@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.divergenceBound"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "lem:cont"
+meaning = "The number kappa_bar = 1 + max of all the divergences kappa_k and kappa'_j over Theta x Theta."
+conventions = "A supremum in [0, infinity]; that it is finite is a claim of the lemma."
+source = "[INC-P018, lem:cont]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

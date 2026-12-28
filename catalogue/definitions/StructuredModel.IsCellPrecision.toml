@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.IsCellPrecision"
+module = "Incognita.TransferBandits.EvidenceSchedule"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "lem:quant"
+meaning = "The conclusions (a) and (b) of the lemma for given eta, h and rho: closeness on the cells gives closeness of the divergences and of the means."
+conventions = "Bounds |x - y| <= eta on divergences are x <= y + eta for all ordered pairs of parameters."
+source = "[INC-P018, lem:quant]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

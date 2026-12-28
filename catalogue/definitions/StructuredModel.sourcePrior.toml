@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.sourcePrior"
+module = "Incognita.TransferBandits.StructuredGame"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:source"
+meaning = "The law of the source data Z_T under P_theta, for given size maps."
+conventions = "sourceLaw of [INC-P003] for the source laws of theta."
+source = "[INC-P018, def:source]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.priorGame_sourcePrior"]
+exclusion = []
+non_vacuity = []
