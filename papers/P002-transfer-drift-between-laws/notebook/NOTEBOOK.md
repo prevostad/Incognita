@@ -318,3 +318,77 @@ Presentation revision: no statement and no proof changed in substance.
   (lem:J, lem:sub-reduction, lem:deviation, lem:optimal-arm), or treat the empty set separately
   (lem:types (c)); lem:index already says "when it is nonempty". Table in DOSSIER.md §11.
 - No dead end. Version 3 in META.toml; front matter and `\date` updated.
+
+## 2026-12-28, Claude Opus 5.6 (revise, erratum E2 and attributions): version 4
+
+- **E2: fixed.** `paper.tex`, interpretation of `tab:simulation` (Section 9.3): 24 of the 40 runs, not 23.
+  Recount of `calculs/sim.txt`, lines `tv 25.0`: the 16 seeds with $N_2>1$ are those of the erratum. The
+  same slip is in the section of 2026-11-16 above ("23 runs of 40"), left as it was written, and was in
+  DOSSIER.md §10 (corrected there). The other figures of the table and of its interpretation were
+  recomputed from `sim.txt`: right.
+- **Attributions: corrected** with the sources of `catalogue/attribution/P002.md`, as the owner asked
+  (2026-12-28), only in sentences outside the nodes, `refs.bib` and the appendix on sources. List place by
+  place in DOSSIER.md §12. The two inaccurate sentences were "not printed in GMS19" (the inequality of
+  lem:kl-lower is in its §4.1) and the credit of the exponential moment to [PMRM26, Lemma 17] alone
+  ([PMM25, Lemma 10] is earlier).
+- The audit left [Csi98, Lemma II.1] "to be checked", because its formulas are lost in the text layer of
+  the PDF. The page images are readable: Lemma II.1 counts the types, Lemma II.2 bounds the probability of
+  a type class. So [Csi98] replaces [CK11], which nobody here has read.
+- Not used, because not read: Berge, Posner, Müller (1997).
+- `longtable` is not among the allowed packages (AGENTS.md §5.2): the table of sources is split in three.
+- Checks: every node, proof, `\uses`, label and macro is the same text as in version 3 (script).
+
+## 2026-12-28, Claude Opus 5.6 (revise, revision round 1 of #631): scope and proofs referees
+
+Both reports are `major` on d4cac6f, with no gap. No rebase: `main` changed nothing that this branch touches.
+
+- **SC1.1: fixed.** Appendix J of [AJSS23] read in the PDF (arXiv v1, pp. 41–44): Proposition J.1, (54), Theorem J.2
+  are as in `literature/notes/AJSS23.md`. Added in sec:related ("Historical and offline data"), in the bullet on
+  historical data, in two rows of sec:attribution, and in DOSSIER.md §2, §6. Table tab:comparison is unchanged:
+  the report asked for sentences only.
+- **SC1.2: fixed.** Row on history of sec:attribution: [PMM25, Theorem 6, with the lower bound (3)].
+- **SC1.3: fixed.** The two paragraphs of DOSSIER.md §2 are rewritten in their current state.
+- **PF1.1: fixed.** The sentence of sec:mean-drift quoted both parts of prop:criteria for a comparison that (a) alone
+  governs. The same slip was in DOSSIER.md §2, and the range of $c$ was missing in "In short" (for
+  prop:criteria and for prop:tv) and in the text after prop:criteria. All corrected. Other uses of "exactly when"
+  re-read: right.
+- **PF1.2, PF1.3: fixed**, in the proofs of lem:J (c) and lem:deviation (Step 3). For lem:deviation with $\theta=1$:
+  $q_\theta=r$ is feasible, so $H_\varrho(r)=0$ and no type has $nH_\varrho(r)>u$; nothing to add.
+- **PF1.4 to PF1.7: fixed**: `\uses` completed; $\mu_a<\mu^\star$ in the statement of lem:D; the nonempty second set
+  in Step 3 of its proof; the link of $\mathcal A_T$ in def:proof-notation. The text of lem:D and of
+  def:proof-notation changes, so `certify.py` will ask for a new back-translation before level 2 (AGENTS.md §9);
+  the new version asks for one before level 3 in any case.
+- **Erratum E3** records PF1.1 to PF1.3 (errors of version 3), with its line `Revised in`.
+
+## 2026-12-28, Claude Opus 5.6 (revise, revision round 2 of #631): scope and proofs referees
+
+Scope `major` (SC2.1, SC2.2: attribution), proofs `accept` (PF2.1, style) on 035914f. No node, proof, `\uses`, table
+or macro changes in this round: sentences outside the nodes, three rows of sec:attribution, `refs.bib`, DOSSIER.md, `literature/`.
+
+- **SC2.1: fixed.** [GM22] read in the PDFs of arXiv v6 (§5, Appendices A.2, A.6, A.7), v1 and v2. The referee is right on both
+  points. Two finer locators: the split for equal laws is a lemma for any laws, Lemma 8 of v6, already Lemma 4 of v1 (2019), more general
+  than display (7); and the conference version [GM18] (NeurIPS 2018) has Theorem 1 and the split in its proof sketch, one year before
+  v1. So the paper cites [GM18] first. Lemmas 2 and 5 of v6 are not among the results of v1 and v2. Text: sec:related ("Historical and
+  offline data", first bullet of "Closest related work", "Techniques"), a new paragraph after prop:lower, the opening of
+  Appendix E, the rows "Change of measure" and "Structure of the constant" of sec:attribution.
+- **SC2.2: fixed.** Necessary amount without drift: [GM18, Theorem 1] and [GM22, Theorem 1], in order and in the worst case, then
+  [AJSS23, Proposition J.1], with the constant and for each instance; [BSX22, Proposition EC.4] cited for the pairing with [SJ12].
+  sec:related, the bullet on historical data, the row "History before the game".
+- **PF2.1: fixed.** DOSSIER.md §2, paragraph on the mean model.
+- Reduction noted for later: the proof of [GM22, Lemma 2] carries over to the class $\Theta$ and gives $D_a(c_a)$ for learners with
+  $\mathbb E N_k(T)\le C\log T/\Delta_k^2$ on $\Theta$; with $o(T^\alpha)$ instead, the same argument gives $(1-\alpha)\log T$ and covers
+  $\mathcal C(N')$, so it is a second proof of prop:lower (DOSSIER.md §2).
+- Fetching a PDF with the web tool gives no text, but saves the file: `pdftotext -layout` on it works.
+
+## 2026-12-28, Claude Opus 5.6 (revise, revision round 3 of #631): scope referee
+
+Scope `major` (SC3.1, attribution), proofs `accept` with no defect, on 9f5ff93. No node, proof, `\uses`, captioned table or macro changes.
+
+- **SC3.1: fixed.** [DGP18] read in the PDF of arXiv v1 (§2, §3.1, Appendix A to A.2, Theorems 3 and 4). The referee is right on both
+  points: the split $\mathrm{KL}=\mathbb E_1O_i(T)(\Delta+\Delta_i)^2/2$ and the constraint $\mathbb E_1O_i(T)\ge2h_i(T)/(\Delta+\Delta_i)^2$ are displayed
+  there. The constant $2/\Delta_i^2$ (limit $T\to\infty$, then $\Delta\to0$) is not printed; the paper gives it as a consequence. Text: a new
+  paragraph in sec:related ("Historical and offline data"), the bullet on historical data, the rows "Change of measure" and "History before
+  the game" of sec:attribution, with the version read. In the paper the shift is written $\varepsilon$, since $\Delta$ is the lower bound on the
+  gaps in the paragraph before.
+- The sentence "no upper bound of these papers attains this constant" now covers [DGP18] too: checked on its Theorems 3
+  ($24\log T/\Delta_i$) and 4 (up to a constant $C_\eta$).

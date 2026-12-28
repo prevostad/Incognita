@@ -3,7 +3,8 @@
 Material that serves the referees and the owner but not the reader of `paper.tex` (writing rules
 v1, D3). Created for version 2 (presentation revision, 2026-11-15, claude-opus-5-5): everything
 below except the last two sections was in the text of version 1 and has been moved here unchanged
-(LaTeX turned into Markdown; KNOWN and roadmap ids kept).
+(LaTeX turned into Markdown; KNOWN and roadmap ids kept). Later versions correct it; Sections 9 to 12
+say what changed.
 
 ## 1. Roadmap correspondence
 
@@ -63,7 +64,9 @@ extends D8(c) and K5; oq:random extends D1 and D8.
 
 ## 2. Closest known, by KNOWN id, with the derivation attempts
 
-The "Closest known" section of version 1, verbatim except for the LaTeX. The published results it
+The "Closest known" section of version 1, except the paragraphs on a known finite support and on
+historical data, rewritten in version 4, the paragraph on auxiliary observations, new in version 4, and
+two corrections in the paragraph on the mean model. The published results it
 discusses are compared in the paper itself (Section 2 with Table 1, and Section 6.1), cited by
 publication.
 
@@ -80,6 +83,32 @@ found no discussion there of total variation, Kolmogorov or Wasserstein distance
 structure of the constant. *Attempt to derive Theorem thm:main:* the Gaussian upper bound does not
 apply to laws on $S$, and for the mean gap it gives the mean constant only.
 
+**An earlier lower bound over pairs of laws: auxiliary observations [GM22] (first version [GM18]).** Gur
+and Momeni study a sub-Gaussian bandit where $h_{k,t}$ auxiliary observations of arm $k$ arrive before
+round $t$, whatever the learner does; deterministic source sizes are the case $h_{k,1}=N'_k$, then $0$.
+Their auxiliary laws give an unbiased estimate of the mean through a mapping $\varphi_k$, known in their
+§§3–4 and unknown in their §5. (Numbers of arXiv v6.)
+- [GM22, Appendix A.7, Lemma 5]: the divergence of the history is
+  $\sum_k[\mathrm{KL}(\nu_k,\tilde\nu_k)\mathbb E n_k+\mathrm{KL}(\nu^{aux}_k,\tilde\nu^{aux}_k)\sum_sh_{k,s}]$, the identity of
+  [PMM25, Lemma 7], five years earlier. For auxiliary laws equal to the reward laws: [GM22, Lemma 8], which is
+  Lemma 4 of arXiv v1 (2019), and, for Gaussian laws, [DGP18, Appendix A] and the proof sketch of
+  [GM18, Theorem 1], both of 2018.
+- [GM22, §5.2, Lemma 2]: for policies with $\mathbb E n_k\le C\log T/\Delta_k^2$ on the whole class, a lower bound
+  on the regret of each instance, a supremum over the alternatives $(\tilde\nu,\tilde\nu^{aux})$ of the class. With all the
+  data at the start, its proof gives $\mathbb E N_k(T)\ge(\log T-N'_k\mathrm{KL}(\nu'_k,\tilde\nu'_k)-\log\log T-O(1))/\mathrm{KL}(\nu_k,\tilde\nu_k)$.
+
+*Attempt to derive Proposition prop:lower from it:* the proof uses the class only to require that the
+alternative belongs to it, so it carries over to the class $\Theta$ of the paper and gives the constant
+$D_a(c_a)$ at first order, for the learners that satisfy the bound $C\log T/\Delta_k^2$ with one $C$ on all of
+$\Theta$. The statement does not cover $\mathcal C(N')$, but the argument does: with $o(T^\alpha)$ in place of
+$C\log T/\Delta_k^2$, their inequality on the error probabilities gives
+$\mathbb E N_a(T)\mathrm{KL}(\nu_a,q)+N'_a\mathrm{KL}(\nu'_a,q')\ge(1-\alpha)\log T-O(1)$ for every $\alpha>0$, which is the
+conclusion of Step 3 of the proof of prop:lower. So prop:lower is within reach of the method of [GM22]; the
+paper says that it is not new. *Attempt to derive Theorem thm:main:* the upper bounds of
+[GM22] (Theorems 4 and 6) are for linear mappings of the means and hold up to multiplicative constants;
+none gives $D_a(c_a)$, nor uses a distance between laws. Nothing there compares distances or gives a
+criterion for a gain or a threshold.
+
 **The mean model: KNOWN K2–K4 and K8 [PMRM26].** With a mean drift, K2 is the lower bound and K3 the
 upper bound of KL-UCB-Transfer (K8) on $\mathcal P([0,1])$, with random source sizes. *Attempt:* if
 $d$ has (M), every instance of $\Theta$ has $|\mu_k-\mu'_k|<L_k$, so K3 applies to K8 on $\Theta$ and
@@ -87,10 +116,12 @@ gives, for $N'_a/\log T\to c_a$ and $1\in S$ (then $\mathcal K_{\inf}$ on $[0,1]
 $\mathcal K_S$ on laws carried by $S$: the projection on a bounded support adds mass only at $1$,
 [HT10, Theorem 8 and its proof]; for finitely supported competitors this is Lemma lem:projection),
 $\limsup\mathbb E N_a(T)/\log T\le(1-c_a K'_0)_+/K_0=D^{\rm mean}_a(c_a)$ (Proposition prop:order).
-This is Theorem thm:main(ii) exactly when $D^d_a(c_a)=D^{\rm mean}_a(c_a)$, and the attempt fails
-exactly when $d(Q^\star,Q'^\star)>L_a$ or $d(Q^\star,\nu'_a)>L_a$ (Proposition prop:criteria): K8 uses
-the source only through its mean, and the lower bound shows that no algorithm doing so can be optimal
-there. Example ex:no-drift is such a case, with $d=\mathrm{TV}$.
+This is Theorem thm:main(ii) exactly when $D^d_a(c_a)=D^{\rm mean}_a(c_a)$, and, for $c_a>0$ with
+$c_aK'_0<1$, the attempt fails exactly when $d(Q^\star,Q'^\star)>L_a$ (Proposition prop:criteria(a);
+corrected in version 4, erratum E3); for the other $c_a$ the two constants are equal. K8 uses
+the source only through its mean. No learner consistent for the mean-drift model can be optimal there:
+Proposition prop:lower and Proposition prop:order(a), with the mean gap, give it at least
+$D^{\rm mean}_a(c_a)\log T$ pulls (corrected in version 4, PF2.1). Example ex:no-drift is such a case, with $d=\mathrm{TV}$.
 
 **The drift on one optimal arm only: KNOWN K5.** Theorem thm:main asks for
 $d(\nu_{i^\star},\nu'_{i^\star})<L_{i^\star}$ on one optimal arm and for nothing on the other arms.
@@ -102,24 +133,56 @@ gap. *(Version 2: [PMRM26, Theorem 5] has now been read, see Section 6 below; th
 
 **KL-UCB on a known finite support [BK96, CGMMS13].** Without a source ($N'=0$), Theorem thm:main is
 the first-order bound of KL-UCB with the divergence computed on the known support $S$. The model of
-laws on a known finite support is that of Burnetas and Katehakis [BK96] (we read only its abstract,
-which says that its assumptions are verified for nonparametric discrete laws with finite support). It
-is the earliest source we found for the index "maximum of the mean over the laws on the known support
-in a KL ball of the empirical law" and for its asymptotic optimality on that model, so that, for
-$N'=0$, the index of Definition def:algo and Theorem thm:main(i) at first order are theirs (to be
-checked: the section of [BK96] on discrete laws was not read). [CGMMS13, Theorem 2] (arXiv v4
+laws on a known finite support is that of Burnetas and Katehakis [BK96, §4.1], for laws that charge
+every point of the support. It is the earliest source we found for the index "maximum of the mean over
+the laws on the known support in a KL ball of the empirical law" [BK96, (4.2)] and for its asymptotic
+optimality on that model [BK96, Theorem 1(2), Proposition 3]. So, for $N'=0$, the index of Definition
+def:algo and Theorem thm:main(i) at first order are theirs, up to their smoothed empirical law, their
+rate $\log k$ and the laws that do not charge all of $S$. [CGMMS13, Theorem 2] (arXiv v4
 numbering) proves, with explicit second-order terms, the bound $\log T/\mathcal K_{\inf}(\nu_a,\mu^\star)$
 for empirical KL-UCB on finitely supported laws of $[0,1]$ (support not known, $\mu^\star<1$,
 $\mathcal K_{\inf}$ over finitely supported laws of $[0,1]$); its constant equals ours when $1\in S$
 (for a competitor $q$, apply Lemma lem:projection on $S\cup\mathrm{supp}\,q$: the projection adds
 mass only at $1$), and is larger otherwise. The novelty is the source term.
 
-**Historical data without drift [SJ12].** Shivaswamy and Joachims study bandits in which observations
-of the arms are available before the game, from the same laws; from their abstract (the only part we
-read), a logarithmic amount of historic data can reduce the regret from logarithmic to constant. This
-is the phenomenon of Proposition prop:threshold with no drift. What the drift adds is the threshold
-$G^d$, which depends on $d$ and on $L_a$ (Proposition prop:threshold), and the constant $D_a(c)$
-below it.
+**Historical data without drift [SJ12, DGP18, GM18, GM22, BSX22, AJSS23].** Shivaswamy and Joachims study bandits in which
+observations of the arms are available before the game, from the same laws. [SJ12, Theorem 2] is an
+upper bound for HUCB1: $H_j\ge8\log(n+H_j)/\Delta_j^2$ samples of each suboptimal arm $j$ are enough for
+a constant regret. It comes with no lower bound and no threshold.
+
+[GM22, Theorem 1] (first [GM18, Theorem 1], for observations with the laws of the rewards and at most one
+per arm and round) is a lower bound on the worst-case regret over the instances with gaps at least
+$\Delta$. With $N'_k$ observations before round 1 it reads
+$\frac{C_1}\Delta\sum_k(\log\frac{C_2\Delta^2T}K-C_3\Delta^2N'_k)$, so a history of order $\log T/\Delta^2$ per arm, on average, is
+necessary to remove the $\log T$ term from the worst case. [BSX22, Proposition EC.4] states this
+conclusion and pairs it with [SJ12, Theorem 2]. The orders only, not for each instance.
+
+For each instance, the earliest source found is [DGP18] (arXiv, July 2018), for unit-variance Gaussian arms
+and free observations with the laws of the arms, received during the game. With $O_i=N_i+F_i$ (pulls and free
+observations), Appendix A has the split $\mathrm{KL}=\mathbb E_1O_i(T)(\Delta+\Delta_i)^2/2$, where the alternative puts
+arm $i$ at $\Delta$ above the best arm, and, for algorithms with
+$\mathbb E R_T\le C\sum_i\log T/\Delta_i+C_0\sum_i\Delta_i$ on every instance,
+$\mathbb E_1O_i(T)\ge2h_i(T)/(\Delta+\Delta_i)^2$ with $h_i(T)=\log T-\log\log T+O(1)$. Lemma 2 is the consequence for the
+regret, with $\Delta=\Delta_i$. Letting $T\to\infty$, then $\Delta\to0$ (our deduction, not printed there), gives
+$2/\Delta_i^2=1/\mathrm{KL}$. Section 3.1 says that the argument does not see when an arm is observed, so it covers a
+history. Its upper bounds (Theorems 3 and 4) do not attain this constant.
+
+Appendix J of [AJSS23] treats the
+regret with offline data from the online laws, collected by an adaptive policy:
+- [AJSS23, Proposition J.1], a lower bound for one-parameter exponential families: every consistent
+  algorithm has
+  $\liminf_T(\mathbb E N^o_a(T)+\mathbb E N_a(T))/\log T\ge1/\mathrm{KL}(\mu_a,\mu_1)$, so an amount of
+  history of order $\log T$ is also necessary, in expectation;
+- [AJSS23, Theorem J.2], an upper bound for unit-variance Gaussian arms and the algorithm o-o UCB:
+  $\mathbb E N_a(T)\le\mathbb E[\max\{1,8\log T/\Delta_a^2-N^o_a+1\}]+o(\log T)$, four times the constant
+  $2/\Delta_a^2$ of the lower bound.
+
+This is the phenomenon of Proposition prop:threshold with no drift. *Attempt to derive the results
+from them:* without drift ($\nu'_a=\nu_a$) and with $L_a$ tending to $0$, the constant of the lower
+bounds is that of a Gaussian or exponential family, not of $\mathcal P_S$ for $|S|\ge3$, and the upper bounds do
+not match it; with $L_a>0$ the learner does not know that the laws are equal, and the constant is
+$D_a(c)$, not $(1/\mathcal K_0-c)_+$. What the drift adds is the threshold $1/G^d$, which depends on $d$
+and on $L_a$ (Proposition prop:threshold), and the constant $D_a(c)$ below it.
 
 **Structured bandits [MCP14, CMP17].** The index of Definition def:algo maximises a mean under one KL
 budget shared by several samples tied by a constraint. So does the index of OSLB and CKL-UCB for
@@ -221,6 +284,17 @@ drift between laws, nor the structure of the constant.
 Version 2 (2026-11-15): one page read, no search: the HTML of arXiv:2610.21582v1 ([PMRM26]) for the
 statements of Theorems 2, 3, 5 and Proposition 4 (recorded in `literature/index.md`).
 
+Version 4 (2026-12-28): no new search on novelty. The 28 queries of the attribution audit
+(`catalogue/attribution/P002.md`, 2026-12-10) are the searches behind the new attributions. Pages
+fetched on 2026-12-28 to read the cited parts: arXiv:2509.19098v1 (HTML), arXiv:0905.2776v3 (PDF),
+arXiv:math/0209021v1 (PDF), arXiv:2610.21582v1 (PDF, §10), and the PDF of [Csi98] in the publisher's
+layout. Revision round 1 (2026-12-28), no search: arXiv:2306.09048v1 (PDF, Appendix J), named by the
+scope referee. Revision round 2 (2026-12-28): arXiv:1907.00107 (PDF, v1, v2 and v6) and arXiv:1910.08693v7
+(PDF), named by the scope referee; the query "Gur Momeni Adaptive Learning with Unknown Information Flows
+NeurIPS 2018 pdf supplemental lower bound proof", for the conference version that [GM22] mentions, which
+found [GM18]; then its PDF on proceedings.neurips.cc. Revision round 3 (2026-12-28), no search:
+arXiv:1807.03558v1 (PDF), named by the scope referee.
+
 ## 6. Reading notes on the citations
 
 What was read of each source cited by the paper, and how version 2 cites it (writing rules v1, D4: a
@@ -249,6 +323,27 @@ Version 1's attribution table also said "standard: Berge's maximum theorem (refe
 not in the bibliography of the library)" for Lemma lem:lsc and "standard (reference to be checked)"
 for Lemma lem:ipm-order; version 2 says "classical" without a reference for both (each lemma is
 proved in full in the paper).
+
+**Version 4 (2026-12-28).** The rows that change, and the new sources. "Repository" means: read by an
+earlier session and recorded in `literature/index.md` and `literature/notes/`.
+
+| Key | Read | How version 4 cites it |
+|---|---|---|
+| BK96 | pp. 122–142 (repository, `notes/BK96.md`) | Theorem 1(1), Theorem 1(2), Proposition 2(a) and (c), Proposition 3, Remark 8, §4.1, (4.2) |
+| SJ12 | §§1–4 (repository, `notes/SJ12.md`) | Theorem 2, an upper bound |
+| PMM25 | as above; Appendix A, Lemma 7 and (3) (repository); Lemmas 7–11, statements, and the proof sketch of Lemma 10 (2026-12-28) | also Lemmas 7, 8, 10, 11, and Theorem 6 with (3) for the history that removes the $\log T$ term |
+| PMRM26 | as above; Appendix E, Lemmas 22 and 23 (repository); §10 (2026-12-28) | also Appendix E (Lemmas 22, 23, proof of Theorem 2) and §10 |
+| GMS19 | as above; §4.1 and §4.2, Lemma 3 (repository, `notes/GMS19.md`) | also §4.1 (the inequality of lem:kl-lower) and §4.2, Lemma 3 |
+| HT11 | arXiv v3: §3.2 (Theorem 5), §3.3 (Lemma 6, proofs of Lemma 9 and of Theorem 5(i)) (2026-12-28) | those parts; supports in $[-1,0]$ there |
+| GS02 | §2, §3 with (5), (6), Theorem 4 (2026-12-28) | those parts |
+| Csi98 | §I, §II with Lemmas II.1 and II.2 (2026-12-28) | those parts |
+| AJSS23 | §2, Appendix B.1, (10) (repository, `notes/AJSS23.md`); Appendix J (2026-12-28; also in the note) | Appendix B.1, (10); Appendix J: Proposition J.1, (54), Theorem J.2 |
+| DGP18 | arXiv v1: §3 (Definition 1, Lemmas 2–3, Theorems 1–2, statements), Appendix A.3 (repository); §2, comments of §3.1, Theorems 3–4 (statements), Appendix A to A.2 (2026-12-28; `notes/DGP18.md`) | Appendix A; §3.1; Lemma 2 |
+| GM18 | §2, §3 to the start of §3.1 (2026-12-28; `notes/GM18.md`) | Theorem 1; §3, key ideas of its proof |
+| GM22 | arXiv v6: §§2–3 (repository), §5 to Theorem 6, Appendices A.2, A.6, A.7, Lemma 8; arXiv v1: §2, Theorem 1, §7.1, Appendix A.2, Lemma 4 (2026-12-28; `notes/GM22.md`) | Theorem 1; §5.2, Lemma 2; Appendix A.7, Lemma 5; Lemma 8; Theorems 4 and 6 (statements) |
+| BSX22 | arXiv v7: Appendix G to the paragraph after Proposition EC.4 (2026-12-28; `notes/BSX22.md`) | Appendix G, Proposition EC.4 |
+| CK11 | not read | no longer cited (replaced by Csi98) |
+| SS07, O88 | not read | unchanged: "see", "see also" |
 
 ## 7. Presentation revision v2: what changed (first pass, 2026-11-15)
 
@@ -300,6 +395,8 @@ the paper's notation ($\ln\to\log$, $q\to\tilde p$), with the two marked bounds;
 new Lemma lem:kl-lower, proved from it (drop the nonnegative term $(1-p)\log\frac1{1-\tilde p}$, bound
 the bracket by $-\log2$); the proof of prop:lower `\uses` lem:kl-lower in place of cite:GMS19-11.
 The mathematics of the lower bound is unchanged (the same inequality, now proved).
+*(Corrected in version 4: [GMS19] does print the inequality, in §4.1 (p. 16 of arXiv v3), with "see
+(11)". That (11) itself is an identity stands, and so do the two nodes.)*
 
 **New text claims outside the nodes** (for the scope referee; each comes with its justification in
 the paper):
@@ -565,7 +662,8 @@ the constants (docs/writing.md W16), and the paper says so.
 Results (`notebook/calculs/sim.txt`, $T=10^4$, 40 runs each; mean of $N_2(T)$ ± standard error,
 first-order value in brackets): KL-UCB $56.4\pm2.1$ [55.5]; KL-UCB-Transfer $c=5$: $56.7\pm2.6$
 [55.5], $c=25$: $59.2\pm2.4$ [55.5]; KL-UCB-TV-Transfer $c=5$: $37.4\pm2.2$ [42.0], $c=25$:
-$3.2\pm0.7$ [0], with 23 of the 40 runs at 1 (the initial pull only).
+$3.2\pm0.7$ [0], with 24 of the 40 runs at 1 (the initial pull only; written 23 until version 3,
+erratum E2).
 
 **Length.** Reader PDF 43 pages (before this round 41). Theorem 6.1 is on page 10 (it had moved to
 page 11 with the definitions added to the introduction for SC1.4, and is back on page 10 after the
@@ -610,3 +708,75 @@ Front matter: the footnote of the author line and `\date` record version 3; the 
   treated separately: $\kappa_q=\infty$).
 
 So no result of the paper other than lem:lsc (b) itself changes.
+
+## 12. Version 4 (2026-12-28): errata E2 and E3, attributions
+
+**Erratum E2.** Section 9.3, "Interpretation of Table 3" (`tab:simulation`): "in 24 of the 40 runs, only
+once, at the initial round" (was 23). Recounted in `notebook/calculs/sim.txt`: of the 40 lines `tv 25.0`,
+24 have $N_2(T)=1$. The five rows of the table were recomputed from the same file (means, standard
+errors, smallest and largest values) and are right, and so is the ratio $0.66$ of the text.
+
+**Attributions** (the owner's answer of 2026-12-28: they are corrected in the same version as the
+erratum, with the sources of `catalogue/attribution/P002.md`). Each change is a sentence outside the
+nodes, a bibliography entry, or a row of the appendix on sources.
+
+| Place | Change |
+|---|---|
+| §2, KL-UCB on a finite support | index and optimality on a known finite support credited to [BK96, §4.1, (4.2), Theorem 1(2), Proposition 3] (was "see also"); dual form of $\mathcal K_{\inf}$: [HT11, Theorem 5] beside [HT10] |
+| §2, historical data; closest related work | [SJ12, Theorem 2] described as what it is, a sufficient amount of history (was "this is Proposition 7.3 without drift"); [AJSS23] added, with its regret bounds without drift, Proposition J.1 (a necessary amount, with its constant) and Theorem J.2; before it, [GM18] and [GM22, Theorem 1] (a necessary amount, in order and in the worst case), paired with [SJ12] by [BSX22]; [DGP18, Appendix A] (a necessary amount for each instance, Gaussian laws); [GM22, Lemma 2], the earlier lower bound over pairs of laws |
+| §2, gap | [PMRM26, §10] names other notions of distance as open |
+| §2, techniques | [Csi98] in place of [CK11]; [HT11, §3]; [PMM25, Lemma 10] before [PMRM26, Lemma 17]; [BK96, Proposition 2(a)]; [GM22, Lemma 5], then [PMM25, Lemma 7]; [PMRM26, Lemma 22] |
+| §4.3, after prop:lower | new paragraph "An earlier lower bound of the same form": [GM22, §5.2, Lemma 2 and Appendix A.7], with the three differences |
+| §4.1 | [BK96, Theorem 1(1)], with the model of its §4.1 (laws that charge every point); for every law on $S$ the bound is prop:lower without source |
+| §5.1 | the index on a known support: [BK96, (4.2)] |
+| App. A, after cite:GMS19-11; App. E, after lem:kl-lower | the inequality of lem:kl-lower is printed in [GMS19, §4.1] (the paper said that it is not) |
+| App. B, after lem:ipm, lem:ipm-order, lem:types, lem:projection | [GS02]; [GS02]; [Csi98, Lemmas II.1, II.2] and [HT11, proof of Lemma 9]; [HT11, proof of Theorem 5(i)] beside [HT10] |
+| App. C, after lem:J-zero | [GMS19, §4.2, Lemma 3] for the mixture with a Dirac mass |
+| App. D, after lem:decomposition, lem:optimal-arm, lem:sub-reduction, lem:sub-kl, lem:sub-constant, lem:source | [BK96, Proposition 2(c)]; [PMM25, Lemmas 10, 11] before [PMRM26, Lemma 17], and what is new is the drift $d$ (was "the source sample is new"); [BK96, Remark 8] and [PMM25, Lemma 8]; [BK96, Proposition 2(a)] twice; [PMM25, Lemma 10] |
+| App. E, opening | [PMRM26, Appendix E, Lemma 22]: one game for the source and target samples; [GM22, Lemma 5]: the split of the divergence |
+| App. G, after lem:weak-duality | the dual form for one law: [HT11, Theorem 5], [HT10] |
+| App. I | the table rewritten as three tables, with the rows above; new rows: the $\mathrm{kl}$ inequality, decomposition and counting, neighbourhood of the true law, mixture with a Dirac mass; the divergence split is credited to [DGP18, Appendix A], [GM18, §3] and [GM22, Lemmas 8 and 5], before [AJSS23], (10) and (54), and [PMM25]; the history that removes the $\log T$ term to [SJ12, Theorem 2] (sufficient), [GM18, Theorem 1], [GM22, Theorem 1] and [BSX22] (necessary, in order), [DGP18, Appendix A and Lemma 2] (necessary, for each instance, Gaussian laws) and [AJSS23, Proposition J.1] (necessary, with its constant, exponential families) without drift, and to [PMM25, Theorem 6, with (3)] for Gaussian laws; the ratio maximised over the alternatives to [GM22, Lemma 2], before [PMRM26] |
+| `refs.bib` | added AJSS23, BSX22, Csi98, DGP18, GM18, GM22, GS02, HT11; removed CK11; pages of GMS19 |
+
+**Erratum E3** (revision round 1: PF1.1 to PF1.3 of the proofs referee; the errors were in version 3).
+
+| Place | Change |
+|---|---|
+| §6.1, comparison with KL-UCB-Transfer | the constant for $d$ is below the mean-drift constant exactly when $d(Q^\star,Q'^\star)>L_a$, for $c_a>0$ with $c_a\mathcal K'_0<1$ (was: "or $d(Q^\star,\nu'_a)>L_a$", no range of $c$); the other cases are said to be equalities |
+| §2, closest related work; §7, "In short" and after prop:criteria | the same: part (a) only, with its range of $c$; the range $c\in(0,1/\mathcal K'_0)$ of prop:tv also in "In short" |
+| proof of lem:J (c) | "the left side is $\infty$" (was "both sides are") |
+| proof of lem:deviation, Step 3 | $\le$ (was $<$); "if $\mathrm{KL}(r,p)=\infty$, the left side is $0$" (was "both sides are $0$") |
+
+**Nodes.** No hypothesis and no conclusion changed. Node by node against version 3 (compared by a script):
+
+| Node | Change |
+|---|---|
+| lem:D, statement | "let $a$ be an arm with $\mu_a<\mu^\star$" written in it (PF1.5); the opening of the appendix already assumed it, and the frozen `constant_sup` and `constant_degenerate` have it |
+| def:proof-notation | the letter $\mathcal A$ of $\mathcal A_T$ no longer links to the arm pulled $A_t$ (PF1.7); same printed symbol |
+| proofs of lem:J, lem:deviation | erratum E3 |
+| proof of lem:D, Step 3 | the case where the ratio is $0$ on all pairs: the second set is not empty (PF1.6) |
+| proofs of cor:optimal, lem:criterion-point | a reference to lem:projection where $\mathcal K_S(\nu_k,\mu^\star)>0$ and $\mathcal K_0>0$ are used (PF1.4) |
+| `\uses` | statements: lem:deviation, lem:source (+ lem:types), cor:optimal (+ def:model), cite:GMS19-6 (def:laws, def:model), cite:GMS19-11 (def:laws); proofs: cor:optimal (+ def:laws, def:model, lem:projection), lem:criterion-point (+ lem:projection), prop:w1 (+ prop:bernoulli) (PF1.4) |
+
+Every other statement and proof, the macros, the labels, the captioned tables, the figure and the
+algorithm are the same text as in version 3.
+
+**Precise points, for the referees.**
+- [GS02] does not print $W_1\le(x_{\max}-x_{\min})\,\mathrm{KS}$. It prints $d_W=\int|F-G|$ on the line; the paper
+  says that the bound follows. Its Theorem 4 is $d_W\le\mathrm{diam}(\Omega)\,d_{TV}$.
+- [BK96] uses a smoothed empirical law and the rate $\log k$; the paper says so in §5.1.
+- [HT11] was read in arXiv v3 (February 2010), not in the journal; Appendix I says so.
+- [AJSS23, (10)] is for offline data from the online laws, and is asserted there without proof;
+  Appendix I says so. In [AJSS23, Proposition J.1] the offline counts enter through their expectation,
+  and in Theorem J.2 the expectation is outside the maximum; the paper keeps to sentences that hold for both.
+- [GM22, Lemma 2] bounds the regret, a sum over the suboptimal arms; the display of the paper after
+  prop:lower is the bound of its proof for one arm and one alternative, with $h_{k,1}=N'_k$. The constants
+  inside the logarithm are printed differently in the statement and at the end of the proof; they are in
+  the $O(1)$. The numbers are those of arXiv v6; Lemmas 2 and 5 are not among the results of v1 and v2, and v3 to
+  v5 were not opened, so the paper dates them by v6.
+- [GM22, Lemma 5] is printed as an identity for a history that holds averages of the mapped auxiliary
+  observations. For averages only $\le$ holds in general; for the raw observations it is an identity. The
+  lower bound needs $\le$, so nothing depends on this.
+
+**Left out, not read:** Berge (1959/1963) and Posner (1975) for lem:lsc, Müller (1997) for the integral
+probability metrics. [SS07] and [O88] stay as "see" and "see also".

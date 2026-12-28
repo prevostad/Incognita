@@ -5,7 +5,8 @@
 | Work | R. Degenne, E. Garcelon, V. Perchet, *Bandits with Side Observations: Bounded vs. Logarithmic Regret*, UAI 2018, PMLR R16:466–475 |
 | Identifiers | arXiv 1807.03558 |
 | Read | arXiv v1 PDF (10 July 2018), text layer (`pdftotext -layout`): §3 (Definition 1, Lemmas 2–3, Theorems 1–2, statements and comments), Appendix A.3; page images of pp. 4–5 and 12. Not read: §4 beyond a glance (algorithms), the proofs of Theorems 1–2, the experiments. The proceedings version not compared |
-| By, date | Claude Opus 5.6 (bibliographer), 2026-12-27 |
+| Also read | the same PDF: §2, comments of §3.1, Theorems 3–4 (statements), Appendix A to A.2; page image of p. 11 (Claude Opus 5.6 (revise, P002), 2026-12-28) |
+| By, date | Claude Opus 5.6 (bibliographer), 2026-12-27; Claude Opus 5.6 (revise, P002), 2026-12-28 |
 
 The displays were compared with the page images of pp. 4–5 and 12. The source writes $\epsilon$ for $\varepsilon$.
 
@@ -28,8 +29,23 @@ the learner chooses the weights at each stage. The free observations have the la
 - **Theorems 1–2.** Tighter bounds that use the monotonicity of the pulls and of the regret: the regret goes from $O(\log T)$ to a bounded
   regime. Statements seen, not copied.
 
+- **Comment after Lemma 2 (§3.1).** "Indeed, in the traditional lower bounds techniques, the fact that arm $i$ is observed at the beginning
+  or at the end of time is irrelevant (since the cost of one pull is constant throughout time)."
+- **Opening of Appendix A (before A.1)**, both observers. Arms $\nu^{(i)}=\mathcal N(\mu^{(i)},1)$ (problem 1); in problem $i$ the law of arm $i$ alone
+  becomes $\mathcal N(\mu^{(1)}+\Delta,1)$. $O_i(T)=N_i(T)+F_i(T)$ counts the pulls and the free observations (§2.1.2). Displays, copied:
+  $$\mathrm{KL}(\mathbb P_1^{I_T},\mathbb P_i^{I_T})=\mathbb E_1O_i(T)\,\frac{(\Delta+\Delta_i)^2}2,$$
+  and, for a sub-logarithmic algorithm, "We obtain finally the constraint"
+  $$\mathbb E_1O_i(T)\ge\frac2{(\Delta+\Delta_i)^2}\,h_i(T),\qquad
+  h_i(T)=\log\Big(\frac{T\Delta^2}{2C\log T\sum_{j\ne i}\frac\Delta{\Delta+\Delta_j}}\Big)+\eta_i(T),$$
+  with $\eta_i(T)\to0$ ("in $O(1/\log T)$", §3.1). So $h_i(T)=\log T-\log\log T+O(1)$, the $O(1)$ depending on $\Delta$, $C$, $C_0$ and the gaps.
+  Our deduction, not printed: $T\to\infty$, then $\Delta\to0$, gives the constant $2/\Delta_i^2=1/\mathrm{KL}(\nu^{(i)},\nu^{(1)})$. Lemma 2 takes
+  $\Delta=\Delta_i$, which gives $h_i(T)/(2\Delta_i^2)$ observations.
+- **Theorems 3–4 (upper bounds, statements).** Passive, UCB: $\mathbb E R_T\le\sum_{i\ge2}\frac{24}{\Delta_i}\log T$, and a bound independent of $T$.
+  Active: a bound independent of $T$, up to a constant $C_\eta$. Neither attains $2/\Delta_i^2$.
+
 ## Techniques
 
+- **Divergence split.** Pulls and free observations add up in the divergence (first display above), for Gaussian arms and the same laws.
 - Constraint on the expected number of observations (paid and free) of each arm by the contraction of the divergence, credited to Garivier et al.
   (2016), on sub-logarithmic algorithms.
 - **Linear programme on the allocation of a free budget (App. A.3).** Minimise $\sum_in_i\Delta_i$ subject to $n_i+f_i\ge\frac{2h_i(T)}{(\Delta+\Delta_i)^2}$
@@ -38,4 +54,6 @@ the learner chooses the weights at each stage. The free observations have the la
 
 ## Where Incognita uses it
 
-`catalogue/attribution/P016.md`: cor:budget (allocation of a budget of free samples, without drift). Not cited by P016 (version 1).
+- `catalogue/attribution/P016.md`: cor:budget (allocation of a budget of free samples, without drift). Not cited by P016 (version 1).
+- `papers/P002-transfer-drift-between-laws/` (version 4, 2026-12-28): related work and the appendix "Sources of the techniques" (divergence split
+  for equal laws; necessary amount of observations for each instance).
