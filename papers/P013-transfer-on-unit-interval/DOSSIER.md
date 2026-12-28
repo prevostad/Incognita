@@ -1,4 +1,4 @@
-# Dossier of P013-transfer-on-unit-interval, version 1
+# Dossier of P013-transfer-on-unit-interval, version 2
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -109,7 +109,7 @@ acceptance. Private KNOWN entries are cited by id only, never quoted (the roadma
   alternatives that need not satisfy the constraint; ours uses only alternatives in $\Theta$ with
   strict constraint and finite divergences (`lem:perturb`). Not a new result: credited as such in
   the paper ("This bound is PMM25 Theorem 3 for laws on [0,1]").
-- **INC-P002 (v3), thm:main and cor:optimal.** The finite-support case. Attempt to derive
+- **INC-P002 (v4), thm:main and cor:optimal.** The finite-support case. Attempt to derive
   `thm:main`: P002 applies only to laws carried by a known finite set; a law with a density is not.
   `thm:main`(i)-(ii) is P002's theorem applied to the rounded instance, after `lem:rounding` and
   `lem:reduction` (the new steps: contraction of the four distances by rounding, mean preservation,
@@ -165,6 +165,16 @@ acceptance. Private KNOWN entries are cited by id only, never quoted (the roadma
   Lemma 6. This is the no-transfer analogue of `thm:refined`; it does not give `thm:main` or
   `thm:refined` (no source data, no drift constraint, no coupled pair). Its grid of size $O(\log T)$
   is much faster than our schedule (`oq:second`). Cited in the Related work and in `oq:second`.
+- **[SA26, Lemma B.5]** (found by the attribution audit). For one law and one divergence, the smallest divergence to
+  a law of given mean on a grid tends to that on $[0,1]^K$, by the argument of `lem:J-order` and `lem:J-limit`: it gives
+  the last claim of `thm:main`(iii) for $\mathcal K_{\inf}$. Attempt to derive the rest: the programme has a pair of laws and the
+  constraint $d(Q,Q')\le L_a$, so the rounding must contract $d$ and $d$ must be weakly lower semicontinuous
+  (`lem:rounding`(b), `lem:lsc-d`); SA26 has no pair and no distance, and no learner.
+- **[PW12, Definitions 3-4, Proposition 8] and [RBDMT18, Proposition 6]** (audit). The rounding kernel and its hat functions,
+  outside bandits. They give `lem:rounding`(a), `lem:hat` and, in one line, the contraction of KS and $W_1$; no bandit, no
+  transfer programme.
+- **[KSW25, Proposition 6.13]** (audit). `lem:tv-max-mean` for $L\in(0,1)$, a tool of `prop:splitting`; no divergence, so it does
+  not give $\Lambda_{\mathrm{TV}}$.
 - **arXiv:2606.09191 (risk-averse TS; search snippet only).** Uses grid-restricted divergences and
   lower semicontinuity to pass to the continuum, the same template as `lem:J-limit`, without source
   data. Not cited (not read).
@@ -209,11 +219,17 @@ acceptance. Private KNOWN entries are cited by id only, never quoted (the roadma
   P002's primal solver `p002_d8.py` on `ex:instance` ($M=2$, diff $\le 10^{-8}$) and on a 5-point
   instance with $\nu\neq\nu'$ (diff $\le 2\cdot10^{-8}$), and used to compute the continuum
   constants of `ex:instance` (`notebook/dual_constants13.py`: $1/\mathcal K_{\inf}=5.2777$,
-  $\Lambda_{\mathrm{TV}}=0.048328$, $1/\Lambda_{\mathrm{TV}}=20.692$, $D_2(5)=3.7325<4.0024$,
-  $D_2(10)=2.3347<2.7271$, $D_2(25)=0$, strictly below the additive bound). At $c=0$, `thm:tv-dual`
+  $\Lambda_{\mathrm{TV}}=0.048326$, $1/\Lambda_{\mathrm{TV}}=20.693$, $D_2(5)=3.7326<4.0025$,
+  $D_2(10)=2.3347<2.7272$, $D_2(25)=0$, strictly below the additive bound). At $c=0$, `thm:tv-dual`
   reduces to Honda–Takemura's 1D dual; at $t=0$, `prop:splitting`(a) recovers $\mathcal K_{\inf}(\nu'_a,\mu^\star-L_a)$.
 - `prop:grid-barrier` checked numerically on `ex:instance` with $M_t=\lceil80\log(t\vee3)\rceil$,
-  $c=25$, $T=3000$: indices collapse to $-\infty$ and arm 2 is pulled 2859/3000 times.
+  $c=25$, $T=3000$ (`notebook/barrier13.py`, 8 runs): arm 2 is pulled 2275/3000 times on average (1486 to
+  2956); the index of arm 1 is $-\infty$ at 2712 or more of the 2998 rounds in every run, both indices at 88
+  to 2986 rounds. This grid is coarser than the proposition asks ($6Bc/\eta\approx1729$ here, against 80), so
+  the runs show the mechanism and do not test the statement.
+- Version 2, the constants of `ex:instance`: the dual on the rounded laws with exact masses agrees with P002's
+  primal solver (`p002_d8.py`) for $M=2$ and $M=4$ (values in the notebook, session 6), and $\Lambda_{\mathrm{TV}}$ computed by
+  `thm:tv-dual` and by `prop:splitting`(a) agree to $10^{-8}$.
 - `lem:types-count`, `lem:types-source`, `lem:types-dev`: at $m=1$, $\binom{n+1}{1}=n+1$ and
   $\sum_{n\ge0}(n+1)z^n=(1-z)^{-2}$; at $\eta\to0$, $b_1=\eta^3/4\to0$ and the bound blows up.
 - `lem:opt-fast`: for any $\psi(m)\to\infty$, $A-\psi(m)\le0$ eventually, so $C_\star<\infty$; if
@@ -299,6 +315,9 @@ acceptance. Private KNOWN entries are cited by id only, never quoted (the roadma
   names Rockafellar-Uryasev (2000), Shapiro (2017, SIAM J. Optim. 27(4), Section 3.2) and Jiang-Guan
   (2018); not read.
 
+- 2026-12-28 (version 2): no new search on novelty; the queries for the attributions are the 37 of
+  `catalogue/attribution/P013.md`. Opened: the arXiv PDFs of FG15, SA26, RBDMT18, KSW25 and PW12 (Reading notes).
+
 ## Reading notes
 
 - PMM25: Theorem 3, Lemma 7, Appendix A, from `literature/notes/PMM25.md` (verbatim statements read
@@ -317,8 +336,44 @@ acceptance. Private KNOWN entries are cited by id only, never quoted (the roadma
 - RH20 Theorem 5 (nonparametric Thompson sampling on arbitrary laws on $[0,1]$), from
   `literature/notes/RH20.md`; CGMMS13 Theorem 2 is for finitely supported laws ($\mu_a>0$,
   $\mu^\star<1$), from `literature/notes/CGMMS13.md` (revision round 1, SC1.1).
+- For the attributions of version 2, text layers of the arXiv PDFs opened again on 2026-12-28: FG15 v1 (Theorem 2: for
+  $p=1$ and dimension 1, $\mathbb P(W_1\ge x)\le Ce^{-cNx^2}$ for $x\le1$ on a bounded support, $C$ and $c$ not explicit), SA26 v1
+  (Lemma B.5 and its proof), RBDMT18 v1 (Proposition 6), KSW25 v3 (Proposition 6.13 and the start of its proof), PW12 v2
+  (Definitions 3-4, Proposition 8). From the notes and `literature/index.md`: Agr20 ((IV.1)), Csi98 (Lemmas II.1-II.2), GM22
+  (Appendix A.7, Lemma 5), PMRM26 (Lemma 17 and its proof), RH20 (proof of Lemma 6), HT10 (Section 4.1).
+- INC-P002 v4: compared with v3, environment by environment (`dependency-checks.md`).
 - INC-P002 v3, proof of `lem:D` (Appendix C, Step 3: mixing a coupled pair with the endpoint Dirac
   mass and a common law), for the attribution of `lem:perturb`.
+
+## Changes in version 2 (2026-12-28: errata E1, E2, E3 and the attributions)
+
+By `revise`, Claude Opus 5.6. Every environment of `paper.tex` (definitions, statements, proofs, algorithm, example, open
+questions), every macro and every label is identical to version 1; the changes are in the text between them. No frozen
+statement is concerned.
+
+- **E1** (`sec:examples`): $6.466$, $5.512$, $1.137$ in `tab:constants`, $20.693$ twice in the text; the sentence on the quadrature
+  says how it is split, and that the masses of the rounded laws are exact; `fig:constants` redrawn (curves moved by less than
+  $10^{-3}$).
+- **E2** (`sec:examples`): new paragraph "Runs on a grid that is too fine", on 8 runs instead of one, with the rounds at which
+  each index is empty; it says that this grid is coarser than those of `prop:grid-barrier`.
+- **E3** (`sec:related`): the range of $c$ in the comparison with the mean drift on a finite support; what `prop:gain` compares.
+- **Interpretation of `fig:counts`**: "less than half as often as the published baselines" is replaced by "less often", with the
+  standard errors of the four means ($1.2$, $1.7$, $4.2$, $3.7$, from `summary13.txt`). The re-check of 2026-12-28
+  (`catalogue/garden.md`) found with new runs that the factor 2 does not hold for the refined grid ($25.0$ against $42.4$).
+- **Attributions** (`catalogue/attribution/P013.md`; owner's answer of 2026-12-28), text next to the statements and
+  `sec:attribution` only:
+  1. hat functions, contraction for KS and $W_1$: RBDMT18 (`sec:related`, after `lem:rounding`, table);
+  2. rounding to a grid: PW12 before AG12 and RH20 (same places);
+  3. source moment uniform over random sizes: PMRM26, Lemma 17 (after `lem:types-source`, `sec:overview`, table);
+  4. limit of the programmes: SA26, Lemma B.5 (`sec:related`, after `lem:J-limit`, table);
+  5. un-rounding: RH20, Lemma 6 has the bound and not the technique (after `prop:rate`, table);
+  6. largest mean in a total-variation ball: KSW25, Proposition 6.13 (before `lem:tv-max-mean`, table);
+  7. sources of the audit's tables for classical tools: Csi98 and Agr20 (`lem:types-count`), FG15 (`lem:w1-emp`(b));
+  8. not in the audit, but read since for P002 version 4: GM22, Appendix A.7, Lemma 5, for the divergence split with source data,
+     earlier than PMM25 (table).
+  In `sec:related`, "What is new is threefold: the rounding also contracts the distances" becomes "What is new is its use in
+  the transfer model": the contraction is elementary.
+- `depends_on`: P002v4 (`dependency-checks.md`: not affected). Title block: version note and date.
 
 ## Changes in revision round 1 (2026-12-21)
 

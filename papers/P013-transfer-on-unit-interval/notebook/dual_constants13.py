@@ -6,9 +6,14 @@ Computes:
   - Lambda_TV and 1/Lambda_TV on [0,1]
   - Exact continuum constant D_2(c) on [0,1] vs the additive bound (1 - c*Lambda_TV)_+/K_inf
   - Grid constants D^(M)_2(c) for M = 2, 4, 8, 16
-  - Certified dual lower bounds on J_2(x, c) proving strict coupling on ex:instance
+Version 2 (erratum E1): the masses of the rounded laws are exact, and the quadrature on [0,1] is split
+at the kinks of the integrand (version 1 used one Gauss-Legendre rule across them, which moved the last
+digit of four constants). Lambda_TV is also computed by prop:splitting(a) with exact integrals.
+Usage, from the root of the repository (4 processes):
+  python3 papers/P013-transfer-on-unit-interval/notebook/dual_constants13.py
 Writes dual_constants13.txt and fig_constants.pdf.
 """
+from multiprocessing import Pool
 import numpy as np
 from scipy.optimize import minimize, minimize_scalar, brentq
 import matplotlib
@@ -20,26 +25,45 @@ L = 0.11
 INTERVALS = [(0.0, 0.1, 0.01), (0.45, 0.55, 0.98), (0.9, 1.0, 0.01)]
 
 
-def continuum_quadrature(n_gl=64):
-    gl_x, gl_w = np.polynomial.legendre.leggauss(n_gl)
-    ys = np.concatenate([0.5 * (b - a) * gl_x + 0.5 * (a + b) for a, b, _ in INTERVALS])
-    ws = np.concatenate([0.5 * gl_w * m for _, _, m in INTERVALS])
-    return ys, ws
+GL_X, GL_W = np.polynomial.legendre.leggauss(40)
+
+
+def continuum_quadrature(breaks=()):
+    """Gauss-Legendre nodes and weights for nu_2, each density interval split at the points of breaks."""
+    ys, ws = [], []
+    for a, b, m in INTERVALS:
+        cuts = [a] + sorted(t for t in breaks if a < t < b) + [b]
+        for lo, hi in zip(cuts[:-1], cuts[1:]):
+            ys.append(0.5 * (hi - lo) * GL_X + 0.5 * (lo + hi))
+            ws.append(0.5 * GL_W * (hi - lo) / (b - a) * m)
+    return np.concatenate(ys), np.concatenate(ws)
+
+
+def kinks(params, x, c, mustar, L_val):
+    """The two points y where the integrand of thm:tv-dual changes regime when p = p' (nu_2 = nu'_2)."""
+    lam, eta, v = params
+    if c == 0.0 or lam <= 1e-14:
+        return ()
+    u = x + c - v - eta * L_val
+    return (mustar + (u + eta - (v - eta) * x / c) / lam, mustar + (u - v * x / c) / lam)
 
 
 def rounded_law(M):
-    """Exact rounded law nu_2 rho_M on S_M = {0, 1/M, ..., 1} via Gauss-Legendre integration of hat functions."""
-    ys_q, ws_q = continuum_quadrature(64)
-    grid = np.linspace(0.0, 1.0, M + 1)
-    p = np.zeros(M + 1)
-    for i in range(M + 1):
-        phi = np.maximum(1.0 - np.abs(M * ys_q - i), 0.0)
-        p[i] = np.sum(ws_q * phi)
-    return grid, p
+    """Exact rounded law nu_2 rho_M on S_M = {0, 1/M, ..., 1}: closed-form integrals of the hat functions."""
+    def H(z):  # primitive of s -> max(1 - |s|, 0), from -1
+        z = np.clip(z, -1.0, 1.0)
+        return np.where(z <= 0, 0.5 * (1 + z) ** 2, 0.5 + z - 0.5 * z ** 2)
+    i = np.arange(M + 1)
+    p = sum(m / (b - a) * (H(M * b - i) - H(M * a - i)) / M for a, b, m in INTERVALS)
+    return i / M, p
 
 
 def dual_eval_and_grad(params, ys, p, pp, x, c, mustar, L_val):
+    """Minus the dual objective and its gradient; ys = None stands for the continuous law nu_2 = nu'_2."""
     lam, eta, v = params
+    if ys is None:
+        ys, p = continuum_quadrature(kinks(params, x, c, mustar, L_val))
+        pp = p
     S = x + c
     u = S - v - eta * L_val
     A1 = u - lam * (1.0 - mustar)
@@ -151,29 +175,64 @@ def D_from_dual(ys, p, pp, c, mustar=MUSTAR, L_val=L):
     return brentq(lambda x: tv_dual(ys, p, pp, x, c, mustar, L_val)[0] - 1.0, 1e-9, hi + 0.1, xtol=1e-9)
 
 
+def lam_tv_formula():
+    """Lambda_TV by the formula of prop:splitting(a), with exact integrals of the logarithm:
+    sup over t of max over lam of the integral of log(1 - lam (max(y, t) - mu_t)), mu_t = mu* - (1 - t) L."""
+    def log_int(lo, hi, lam, m):  # integral over [lo, hi] of log(1 - lam (y - m))
+        F = lambda y: -((1 - lam * (y - m)) * np.log(1 - lam * (y - m)) - (1 - lam * (y - m))) / lam
+        return F(hi) - F(lo)
+
+    def value(t, lam):
+        m = MUSTAR - (1 - t) * L
+        tot = 0.0
+        for a, b, w in INTERVALS:
+            s = min(max(t, a), b)
+            tot += w / (b - a) * ((s - a) * np.log(1 - lam * (t - m)) + (log_int(s, b, lam, m) if s < b else 0.0))
+        return tot
+
+    def best(t):
+        m = MUSTAR - (1 - t) * L
+        r = minimize_scalar(lambda lam: -value(t, lam), bounds=(1e-6, (1 - 1e-12) / (1 - m)), method="bounded",
+                            options={"xatol": 1e-11})
+        return -r.fun
+    ts = np.linspace(0.0, 0.99, 100)
+    t0 = ts[np.argmax([best(t) for t in ts])]
+    r = minimize_scalar(lambda t: -best(t), bounds=(t0 - 0.01, t0 + 0.01), method="bounded", options={"xatol": 1e-9})
+    return -r.fun, r.x
+
+
+GRIDS = [2, 4, 8, 16]
+
+
+def D_all(c):
+    """[D_2(c), D^(2)_2(c), D^(4)_2(c), D^(8)_2(c), D^(16)_2(c)]"""
+    return [D_from_dual(None, None, None, c)] + [D_from_dual(y, p, p, c) for y, p in map(rounded_law, GRIDS)]
+
+
 def main():
-    ys_c, ws_c = continuum_quadrature(64)
-    K_inf, _ = tv_dual(ys_c, ws_c, ws_c, 1.0, 0.0)
-    Lam_TV, lam_z = tv_dual(ys_c, ws_c, ws_c, 0.0, 1.0)
+    K_inf, _ = tv_dual(None, None, None, 1.0, 0.0)
+    Lam_TV, _ = tv_dual(None, None, None, 0.0, 1.0)
+    Lam_f, t_f = lam_tv_formula()
 
     lines = []
     lines.append(f"Continuum ex:instance (mu*={MUSTAR}, L={L}):")
     lines.append(f"  K_inf     = {K_inf:.8f},  1/K_inf     = {1/K_inf:.6f}")
     lines.append(f"  Lambda_TV = {Lam_TV:.8f},  1/Lambda_TV = {1/Lam_TV:.6f}")
+    lines.append(f"  Lambda_TV by prop:splitting(a), exact integrals: {Lam_f:.8f} at t = {t_f:.5f}")
 
-    cs_table = [0, 2, 5, 10, 15, 20, 25]
-    grids = [2, 4, 8, 16]
-    grid_data = {M: rounded_law(M) for M in grids}
+    cs_table = [0.0, 2.0, 5.0, 10.0, 15.0, 20.0, 25.0]
+    cs_plot = np.linspace(0.0, 30.0, 61)
+    with Pool(4) as pool:
+        table = pool.map(D_all, cs_table, chunksize=1)
+        curves = np.array(pool.map(D_all, [float(c) for c in cs_plot], chunksize=1))
 
-    header = f"{'c':>4s} | {'D_cont':>8s} | {'D_add':>8s} | " + " | ".join(f"D^({M:d})" for M in grids)
+    header = f"{'c':>4s} | {'D_cont':>8s} | {'D_add':>8s} | " + " | ".join(f"D^({M:d})" for M in GRIDS)
     lines.append("")
     lines.append(header)
     lines.append("-" * len(header))
-    for c in cs_table:
-        dc = D_from_dual(ys_c, ws_c, ws_c, float(c))
+    for c, row in zip(cs_table, table):
         dadd = max(0.0, 1.0 - c * Lam_TV) / K_inf
-        dgs = [D_from_dual(grid_data[M][0], grid_data[M][1], grid_data[M][1], float(c)) for M in grids]
-        lines.append(f"{c:4d} | {dc:8.4f} | {dadd:8.4f} | " + " | ".join(f"{v:6.4f}" for v in dgs))
+        lines.append(f"{c:4.0f} | {row[0]:8.4f} | {dadd:8.4f} | " + " | ".join(f"{v:6.4f}" for v in row[1:]))
 
     text = "\n".join(lines) + "\n"
     print(text)
@@ -181,13 +240,9 @@ def main():
         f.write(text)
 
     # Plot curves for c in [0, 30]
-    cs_plot = np.linspace(0.0, 30.0, 61)
-    y_cont = [D_from_dual(ys_c, ws_c, ws_c, float(c)) for c in cs_plot]
+    y_cont = curves[:, 0]
     y_add = [max(0.0, 1.0 - c * Lam_TV) / K_inf for c in cs_plot]
-    y_g = {}
-    for M in [2, 4, 8]:
-        g_y, g_p = grid_data[M]
-        y_g[M] = [D_from_dual(g_y, g_p, g_p, float(c)) for c in cs_plot]
+    y_g = {M: curves[:, 1 + j] for j, M in enumerate(GRIDS)}
 
     fig, ax = plt.subplots(figsize=(6.4, 3.8))
     ax.axhline(1.0 / K_inf, color="#666666", ls="--", lw=1.2,
