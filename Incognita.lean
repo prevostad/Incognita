@@ -88,6 +88,7 @@ public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForLML.SequentialLearning.AlgorithmMixture
 public import Incognita.ForMathlib.Analysis.Fourier.AddCircle
 public import Incognita.ForMathlib.Analysis.PSeries
+public import Incognita.ForMathlib.Analysis.ParametricExpIntegral
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.CommonMinorant
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.StrictConvex
@@ -746,6 +747,9 @@ public import Incognita.P016.SuboptimalMean
 public import Incognita.P016.TypicalSamples
 public import Incognita.P016.UniformLLN
 public import Incognita.P016.Witnesses
+public import Incognita.P017.Flat
+public import Incognita.P017.GaussSmooth
+public import Incognita.P017.Informative
 public import Incognita.P017.ScalingCompact
 public import Incognita.P017.ScalingExtend
 public import Incognita.P017.ScalingRescale
