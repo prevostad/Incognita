@@ -1778,6 +1778,43 @@
     "identifiers": {},
     "version": ""
   },
+  "BKM20": {
+    "uri": "https://proceedings.neurips.cc/paper/2020/hash/3ab6be46e1d6b21d59a3c3a0b9d0f6ef-Abstract.html",
+    "citation": {
+      "id": "BKM20",
+      "type": "paper-conference",
+      "title": "Sub-sampling for Efficient Non-Parametric Bandit Exploration",
+      "author": [
+        {
+          "family": "Baudry",
+          "given": "Dorian"
+        },
+        {
+          "family": "Kaufmann",
+          "given": "Emilie"
+        },
+        {
+          "family": "Maillard",
+          "given": "Odalric-Ambrym"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems 33 (NeurIPS 2020)",
+      "volume": "33",
+      "page": "5468-5478",
+      "publisher": "Curran Associates, Inc.",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2010.14323"
+    },
+    "version": "arXiv v1 (27 Oct 2020)"
+  },
   "BKMS22": {
     "uri": "https://jmlr.org/papers/v23/20-1384.html",
     "citation": {

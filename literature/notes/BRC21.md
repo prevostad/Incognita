@@ -4,7 +4,7 @@
 |---|---|
 | Work | D. Baudry, Y. Russac, O. Cappé, *On Limited-Memory Subsampling Strategies for Bandits*, Proceedings of the 38th International Conference on Machine Learning, PMLR 139, pp. 727–737, 2021 |
 | Identifiers | arXiv 2106.10935 (v1, 21 Jun 2021, the only version on the arXiv page read) |
-| Read | arXiv:2106.10935v1 PDF, text layer (`pdftotext -layout`): end of §1, §2 from the lower bound on, §3 opening, Algorithm 1 (LB-SDA), §3.1 with (2), §3.2 up to Lemma 2 (statements), §3.3 opening. Not read: the proofs, §4 onwards, the appendices, the PMLR version |
+| Read | arXiv:2106.10935v1 PDF, text layer (`pdftotext -layout`): abstract, §1, §2 from the lower bound on, §3 opening, Algorithm 1 (LB-SDA), §3.1 with (2), §3.2 up to Lemma 2 (statements), §3.3 opening. Not read: the proofs, §4 onwards, the appendices, the PMLR version |
 | By, date | Claude Opus 5.6 (revise, P010), 2026-12-28 |
 
 ## Results
@@ -23,6 +23,10 @@
 
 ## Techniques
 
+- **The last-block rule is not theirs.** The abstract says that the rule was "proposed in the recent work of Baudry et al.
+  (2020) under the name of 'last-block subsampling'", and §1 that LB-SDA was "introduced by Baudry et al. (2020)", without
+  theoretical guarantees. That work is [BKM20](BKM20.md), §2. The contribution here is the analysis (Theorem 1), the
+  limited memory and the non-stationary variant.
 - A deterministic subsampling rule, the last block of the leader's observations. §3.1 compares it with the
   algorithms of Baudry et al. (2020), "where the sampler is randomized", and credits Baransi et al. (2014) for the
   arguments why subsampling works.
@@ -30,6 +34,6 @@
 
 ## Where Incognita uses it
 
-- `papers/P010-deterministic-vs-adaptive-sources/` (version 2, `sec:related`, `sec:attribution`): an earlier average
-  over the last observations only. The purpose differs: BC-UCB builds a confidence bound on the last block of a
+- `papers/P010-deterministic-vs-adaptive-sources/` (version 2, `sec:related`, `sec:attribution`): the analysis of LB-SDA, an
+  earlier algorithm that averages over the last observations only (BKM20). The purpose differs: BC-UCB builds a confidence bound on the last block of a
   source sample.

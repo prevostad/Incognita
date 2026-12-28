@@ -167,6 +167,8 @@ All on 2026-12-10:
 
 - 2026-12-28 (version 2): no new search on novelty; the queries for the attributions are the 20 of `catalogue/attribution/P010.md`. Pages
   opened: the arXiv and PMLR pages of BRC21 (metadata), and the PDFs listed under Reading notes.
+- 2026-12-28 (version 2, revision round 1): `Baudry Kaufmann Maillard "Sub-sampling for Efficient Non-Parametric Bandit Exploration" NeurIPS 2020
+  proceedings volume 33 pages`; opened: the arXiv page and PDF of BKM20, its NeurIPS page and BibTeX file, the arXiv PDF of BRC21 again.
 
 ## Reading notes
 
@@ -182,7 +184,8 @@ All on 2026-12-10:
   $\mu^\star=0.8<1$).
 - PMRM26 (arXiv v1): §5.1–§5.2 read again for version 2 (the indices, $\delta_t=\ln t+\ln\ln t$, Algorithm 1). Its Algorithm 1 breaks ties
   uniformly at random; the simulation takes the smallest arm, as the paper says.
-- For the attributions of version 2: ZB17 (§5), GM11 (arXiv v1, §1, Algorithm 3), BRC21 (arXiv v1, §3.1), GHMS22 (arXiv v3, §4.1) and
+- For the attributions of version 2: ZB17 (§5), GM11 (arXiv v1, §1, Algorithm 3), BKM20 (arXiv v1, §1–§2), BRC21 (arXiv v1, abstract, §1,
+  §3.1, statement of Theorem 1), GHMS22 (arXiv v3, §4.1) and
   LS (online edition, §4.6, Exercise 4.4), text layers read on 2026-12-28; BK96 (Remark 8) as recorded in `literature/notes/BK96.md`. Doob
   (1936, 1953) is not read: the paper names Doob's optional skipping only as GHMS22 recalls it.
 - INC-P003 v1: `lem:mixture` (l. 868–874), restated as `cite:INC-P003-lem:mixture` (revision round 1).
@@ -216,9 +219,17 @@ Attributions (`catalogue/attribution/P010.md`; owner's answer of 2026-12-28), te
   skipping through GHMS22 §4.1; ACF02 §1 for the model only;
 - the union over the values of a count or of a size, and each value of the count used once (`lem:termA`, `lem:termC`, `prop:subpoly`): ACF02,
   BK96 Remark 8, GHMS22 §4.1;
-- averages over the last observations only: GM11 and BRC21.
+- averages over the last observations only: GM11; for the last block of one arm, BKM20 (LB-SDA), analysed by BRC21.
 
 Title block: version note and date.
+
+Revision round 1 of version 2 (2026-12-28), text outside the nodes only:
+- LB-SDA and its last-block average credited to BKM20 instead of BRC21, which keeps the analysis (`sec:related`, `sec:attribution`; SC1.1);
+- $\mathcal K_{\inf}$, $\hat\nu_k(t)$ and $\hat\nu'_k$ have an anchor in `sec:examples` and a row in `sec:notation`; Section 2 refers to
+  `eq:klucb-transfer` instead of using $\mathcal K_{\inf}$ before its definition (SC1.2);
+- interpretation of `fig:counts`: two causes for the gap between UCB1 and KL-UCB, the exploration of UCB1 (313 to 89 pulls) and the whole
+  empirical law (89 to 15) (SC1.3);
+- `eq:klucb-transfer`: the source term is 0 when $N'_k=0$ (PF1.3).
 
 ## Changes (revision round 1, 2026-12-10)
 

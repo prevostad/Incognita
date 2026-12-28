@@ -202,3 +202,23 @@ None in the mathematics.
 - Rebased on `53e3ef1` (P004 version 2, #632). One conflict, the row GHMS22 of `literature/index.md`: P004 and P010 had each added the part
   they read on the same day; the merged row keeps both. `paper.tex`, `DOSSIER.md`, `refs.bib` and `errata.md` are unchanged.
 - P010 does not cite P004, so its version 2 does not affect this paper. The first display of the proof of `lem:termC` is still as above.
+
+# 2026-12-28, revise (version 2, round 1 of #635), claude-opus-5-6
+
+Reports on `93e8a054b981`: referee-scope `major` (SC1.1 error, SC1.2–SC1.4 style), referee-proofs `accept` (PF1.1–PF1.4 style). No node changed.
+
+- **SC1.1 (error), fixed**: `sec:related` ("Averages over the last observations only") and `sec:attribution`. BKM20 (arXiv v1, §2, "Particular
+  instances") proposes the last-block sampler and LB-SDA; BRC21 says so in its abstract and §1, which the previous round had not read in full. New
+  entry and note BKM20; note and index row of BRC21 corrected.
+- **SC1.2 (style), fixed**: anchors in `sec:examples`, two rows in `sec:notation`, Section 2 refers to `eq:klucb-transfer`. The links are written with
+  `\sy` in place, as for $\ell$: no new macro (owner's answer of 2026-12-28). The second definition of $\mathcal K_{\inf}$, in `oq:constants`,
+  stays: open questions are outside the scope of this version.
+- **SC1.3 (style), fixed**: two causes. UCB1 is the quadratic divergence $2(\mu-\hat\mu)^2$ at the level $4\log t$. The count 89.1 of the kl-UCB
+  index with the Bernoulli divergence at the level $\log t+\log\log t$ is in `simulate_output.txt`; no new run.
+- **PF1.3 (style), fixed**: convention for $N'_k=0$ after `eq:klucb-transfer` (PMRM26, §5.2).
+- **SC1.4 = PF1.1, PF1.2, PF1.4 (style), not changed**: they are inside proofs or their `\uses`. The owner's answer for this version excludes changes of
+  proofs, and the question asked about $C$ in `lem:termC` has no answer yet. The referees make these corrections conditional on that permission. To do
+  when allowed: $C\to E_{\rm sub}$ in the first display of the proof of `lem:termC`; `def:source`, `def:stack` and
+  `cite:INC-P003-lem:prior-game` in the `\uses` of the proof of (b), `def:source` in that of (a); in the proof of (c), "for some $j\ge1$" and
+  "almost surely" for the bound on $N_2(T)$ on $G$.
+- `oq:constants` and P016: question of the scope referee to the owner, no answer yet; nothing changed.
