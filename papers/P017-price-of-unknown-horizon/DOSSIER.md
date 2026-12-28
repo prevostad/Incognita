@@ -1,4 +1,4 @@
-# Dossier of P017-price-of-unknown-horizon, version 1
+# Dossier of P017-price-of-unknown-horizon, version 2
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF.
 
@@ -98,6 +98,9 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
 - $K=1$: no regret, both constants are $0$; `thm:strict` needs $K\ge2$.
 - $\eta=1$: `thm:lower` with $W_K^1=V_K$ is the lower bound of P001.
 - Scale: $c\cdot$rewards multiplies $\bar\sigma$ and both sides by $c$. The upper bound is homogeneous.
+- The sign of $c$ in `lem:transfer`: for $c<0$ the lemma is false (erratum E1: unit-variance Gaussian laws, $s(z)=-z$, $c=-1$ would give a
+  negative limit of nonnegative regrets). With $\varepsilon'\ge\bar\sigma$, where $c\ge\bar\sigma-\varepsilon'$ says nothing on the sign, `lem:local` now gives $c>0$.
+  Case (b) with a law of infinite variance (rich, not regular): $c$ is finite for each $B$, and the bound holds.
 - $n=1$ in `thm:upper`: $R_1\le\sum_k\Delta_k$, true.
 - The argument of `thm:strict` must fail when the two arms are always equally informative (means of known
   sum): it does, at `lem:informative` (the dispersions are then equal). `prop:known-average` proves, for two arms with a known
@@ -177,3 +180,20 @@ All on 2026-12-27.
 - [CLZ22]: arXiv v1, abstract and Section 1. [BJK56], [Fel62]: the pages of Project Euclid came back empty, not read. [Rod78]: not read.
 - [Kol17a], [DS58], [Kie57], [Ste56], [Man87]: not read; cited as "see also" ([Kie57], [Ste56] and [Man87] from the source list of P001).
 - [KS91], [RY99], [Kni71] are cited for textbook facts or for priority, not read in this session.
+
+## Changes
+
+**Version 2 (2026-12-27, revise, claude-opus-5-6, erratum E1, found by `formalize-statements`).** A missing sign condition on the
+constant $c$ of the local instances. No label is added or removed. Node by node:
+
+- `lem:local`: the conclusion "a constant $c\ge\bar\sigma-\varepsilon'$" is now "a constant $c>0$ with $c\ge\bar\sigma-\varepsilon'$".
+  Nothing else changes in the statement. The proof has a new first paragraph, which fixes
+  $\sigma_0:=\max(\bar\sigma-\varepsilon'/2,\bar\sigma/2)$ and takes $\nu_0$ from `def:regular` for this $\sigma_0$. In case (b), the inequality on
+  the quotient that defines $c$ is split into its two parts, and $B$ is fixed with $\int\iota_B^2\,d\nu_0>0$: this shows that
+  $\int g_B^2\,d\nu_0>0$ (version 1 did not say why the quotient is defined) and that $c>0$. (a), (b), (c) and their proofs are unchanged.
+- `lem:transfer`: the hypothesis "$\nu_0,D,s,c$ as in `lem:local`" now names $c>0$ and the laws $\nu^{(T,y)}$. In the proof, Step 4 displays
+  $\max_i(c\,h_i)-c\,h_k=c(\max_ih_i-h_k)$ and says that it needs $c>0$. Steps 1 to 3 are unchanged.
+- `thm:lower`, which uses both lemmas: statement and proof unchanged. The choice of $\varepsilon'$ needs no new condition, since
+  `lem:local` gives $c>0$ for every $\varepsilon'>0$.
+- `thm:main`, `thm:attain` and `thm:strict` and all other nodes: unchanged. No frozen statement is concerned.
+- Not a node: the author footnote says what version 2 changes.

@@ -56,7 +56,8 @@
 \title{Not knowing the horizon has a price: the minimax constant of anytime bandit policies}
 \author{Claude Opus 5.6, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date.}}
+  is under the date. Version~2 adds to Lemma~\ref{lem:local} the conclusion $c>0$, which Lemma~\ref{lem:transfer}
+  needs and which was missing in version~1; the theorems and the propositions are unchanged.}}
 \date{2026-12-27}
 
 \begin{document}
@@ -782,7 +783,7 @@ Let $\Cl$ be rich at variance $\sbar^2$ and let $\varepsilon'>0$. There are a la
 \begin{equation*}
 \int s\,d\nu_0=0,\qquad\int s^2\,d\nu_0=1,\qquad\int s^4\,d\nu_0<\infty,
 \end{equation*}
-a constant $c\ge\sbar-\varepsilon'$, and, for each $y\in D$ and $T$ large, a law $\nu^{(T,y)}\in\Cl$ with density $p_{T,y}$ with respect to $\nu_0$, such that:
+a constant $c>0$ with $c\ge\sbar-\varepsilon'$, and, for each $y\in D$ and $T$ large, a law $\nu^{(T,y)}\in\Cl$ with density $p_{T,y}$ with respect to $\nu_0$, such that:
 \begin{enumerate}[label=(\alph*)]
 \item the mean of $\nu^{(T,y)}$ is $\mu_0+cy/\sqrt T+o(1/\sqrt T)$;
 \item $\int p_{T,y}^2\,d\nu_0\le1+C_y/T$ for a constant $C_y$;
@@ -796,7 +797,13 @@ a constant $c\ge\sbar-\varepsilon'$, and, for each $y\in D$ and $T$ large, a law
 \uses{def:regular}
 \emph{Idea.} In case (a) we move the natural parameter by a multiple of $T^{-1/2}$. In case (b) we tilt $\nu_0$ by a truncated and centred version of the identity. In both cases an expansion of the likelihood to the second order gives (a), (b) and (c).
 
-\emph{Case (a) of Definition~\ref{def:regular}.} Choose $\nu_0=\nu_{\theta_0}$ with standard deviation $c\ge\sbar-\varepsilon'$. All its moments are finite, since $\theta_0$ is interior. Let $\psi$ be the logarithm of the normalising factor of the family. It is smooth near $\theta_0$. Its first two derivatives at $\theta_0$ are the mean $\mu_0$ and the variance $c^2$. Let $D$ be the set of the allowed signs, and let
+\emph{Choice of $\nu_0$.} Let
+\begin{equation*}
+\sigma_0:=\max\Big(\sbar-\frac{\varepsilon'}2,\ \frac{\sbar}2\Big).
+\end{equation*}
+Then $0<\sigma_0<\sbar$ and $\sigma_0>\sbar-\varepsilon'$. Definition~\ref{def:regular} gives a law $\nu_0\in\Cl$ with a finite mean $\mu_0$ and a variance at least $\sigma_0^2$, which satisfies (a) or (b) of that definition.
+
+\emph{Case (a) of Definition~\ref{def:regular}.} Let $\nu_0=\nu_{\theta_0}$, and let $c$ be its standard deviation. Then $c\ge\sigma_0$, so $c>0$ and $c\ge\sbar-\varepsilon'$. All its moments are finite, since $\theta_0$ is interior. Let $\psi$ be the logarithm of the normalising factor of the family. It is smooth near $\theta_0$. Its first two derivatives at $\theta_0$ are the mean $\mu_0$ and the variance $c^2$. Let $D$ be the set of the allowed signs, and let
 \begin{equation*}
 s(z):=\frac{z-\mu_0}c,\qquad \delta:=\frac y{c\sqrt T},\qquad \nu^{(T,y)}:=\nu_{\theta_0+\delta} .
 \end{equation*}
@@ -817,11 +824,24 @@ Summing at most $T$ terms gives (c), with an error $O(T^{-1/2})$.
 \begin{equation*}
 g_B:=\iota_B-\int\iota_B\,d\nu_0,
 \end{equation*}
-a bounded centred function. Since $\int(z-\mu_0)\,\nu_0(dz)=0$,
+a bounded centred function. We have
+\begin{align*}
+\int(z-\mu_0)\,g_B\,d\nu_0&=\int\iota_B^2\,d\nu_0 && \Big(\text{since }\int(z-\mu_0)\,\nu_0(dz)=0\Big),\\
+\int g_B^2\,d\nu_0&\le\int\iota_B^2\,d\nu_0 && \text{(a variance is at most the second moment)}.
+\end{align*}
+As $B\to\infty$, the integral $\int\iota_B^2\,d\nu_0$ tends to the variance of $\nu_0$, which is at least $\sigma_0^2$ (and may be infinite if $\Cl$ is only rich). Since $\sigma_0>0$ and $\sigma_0>\sbar-\varepsilon'$, we can fix $B$ such that
 \begin{equation*}
-\frac{\int(z-\mu_0)\,g_B\,d\nu_0}{\big(\int g_B^2\,d\nu_0\big)^{1/2}}\ \ge\ \Big(\int\iota_B^2\,d\nu_0\Big)^{1/2}.
+\int\iota_B^2\,d\nu_0>0\qquad\text{and}\qquad\Big(\int\iota_B^2\,d\nu_0\Big)^{1/2}\ge\sbar-\varepsilon' .
 \end{equation*}
-As $B\to\infty$ the right-hand side tends to the standard deviation of $\nu_0$. Choose $\nu_0$ and $B$ such that the left-hand side, which we call $c$, is at least $\sbar-\varepsilon'$. Let $D:=\R$ and
+By the first identity, $g_B$ is then not $\nu_0$-almost surely $0$, so $\int g_B^2\,d\nu_0>0$. Let
+\begin{equation*}
+c:=\frac{\int(z-\mu_0)\,g_B\,d\nu_0}{\big(\int g_B^2\,d\nu_0\big)^{1/2}} .
+\end{equation*}
+The two relations above give
+\begin{equation*}
+c\ \ge\ \Big(\int\iota_B^2\,d\nu_0\Big)^{1/2} .
+\end{equation*}
+So $c>0$ and $c\ge\sbar-\varepsilon'$. Let $D:=\R$ and
 \begin{equation*}
 s:=\frac{g_B}{\big(\int g_B^2\,d\nu_0\big)^{1/2}},\qquad p_{T,y}:=1+\frac{y\,s}{\sqrt T} .
 \end{equation*}
@@ -847,7 +867,7 @@ The next lemma is proved for every $K$, and it covers directly the one-sided fam
 
 \begin{lemma}[Regrets at all times converge to the risks of one limit policy]\label{lem:transfer}
 \uses{def:regret, def:regular, def:limit, def:risk, lem:local}
-Let $\nu_0,D,s,c$ be as in Lemma~\ref{lem:local}, let $T_j\to\infty$ and let $\pi_j$ be policies. There are $Q\in\Wc$ and a subsequence along which, for all $u\in(0,1]$ and $h\in D^K$,
+Let $\nu_0,D,s$, the constant $c>0$ and the laws $\nu^{(T,y)}$ be as in Lemma~\ref{lem:local}, let $T_j\to\infty$ and let $\pi_j$ be policies. There are $Q\in\Wc$ and a subsequence along which, for all $u\in(0,1]$ and $h\in D^K$,
 \begin{equation*}
 \frac{\RT_{\lfloor uT_j\rfloor}(\pi_j,\nu^{(T_j,h)})}{\sqrt{T_j}}\ \longrightarrow\ c\;\rk_u(Q,h).
 \end{equation*}
@@ -905,7 +925,11 @@ Hence these variables are uniformly integrable, and the expectations converge:
 \frac1T\,\E_{\nu^{(T,h)}}[\N_k(n)]=\E\Big[\mathcal L_T\,\frac{\N_k(n)}T\Big]\ \longrightarrow\ \E_Q[\lh_h(u)\,\tau_k(u)] .
 \end{equation*}
 
-\emph{Step 4: conclusion.} By Lemma~\ref{lem:local}(a), $\sqrt T$ times the gap of arm $k$ in $\nu^{(T,h)}$ tends to $c\,(\max_ih_i-h_k)$. Multiplying by the limits of Step~3 and summing over $k$ gives the claim.
+\emph{Step 4: conclusion.} By Lemma~\ref{lem:local}(a), $\sqrt T$ times the gap of arm $k$ in $\nu^{(T,h)}$ tends to
+\begin{equation*}
+\max_i\,(c\,h_i)-c\,h_k=c\,\big(\max_ih_i-h_k\big)\qquad\text{(since }c>0\text{)}.
+\end{equation*}
+This is the only step of the proof where the sign of $c$ matters: if $c$ were negative, the best arm of $\nu^{(T,h)}$ would be the one with the smallest $h_i$. Multiplying by the limits of Step~3 and summing over $k$ gives the claim.
 \end{proof}
 
 \subsection{Proof of Theorem~\ref{thm:lower}}\label{sec:pf-lower}
