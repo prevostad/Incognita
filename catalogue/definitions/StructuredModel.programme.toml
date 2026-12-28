@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.programme"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:value"
+meaning = "The programme W_theta(D; c): the least cost of the allocations whose information, with that of c source samples, is at least 1 against every parameter of D."
+conventions = "In [0, infinity]; the infimum over the empty set is infinity. The cost is P012's allocationCost (ofReal_allocationCost)."
+source = "[INC-P018, def:value]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.programme_empty"]
+exclusion = []
+non_vacuity = []

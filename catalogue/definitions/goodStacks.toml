@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.goodStacks"
+module = "Incognita.TransferBandits.EvidenceSchedule"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:good"
+meaning = "The stacks whose cell frequencies are at l1 distance at most r from the laws on the cells, for every number of observations in {n_0, ..., m} and every arm. The good event Omega_T is this condition for the arms and for the sources."
+conventions = "A set of stacks, for one kernel."
+source = "[INC-P018, def:good]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.goodStacks_mono"]
+exclusion = []
+non_vacuity = []

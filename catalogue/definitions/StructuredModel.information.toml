@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.information"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "eq:constraint"
+meaning = "The left-hand side sum_{k != k_star} x_k kappa_k + sum_j c_j kappa'_j of the constraint of an alternative."
+conventions = "In [0, infinity] with 0 * infinity = 0; the coordinate k_star of x is not read."
+source = "[INC-P018, eq:constraint]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Work | J. Baligács, B. Bosek, Y. Disser, A. E. Feldmann, G. Gutowski, K. Kępińska, P. Putra, A. Zych-Pawlewicz, *Online and Incremental Fractional Vertex Cover on Trees*, ESA 2026, LIPIcs 388, 158 |
-| Identifiers | DOI 10.4230/LIPIcs.ESA.2026.158, arXiv 2608.24630 (v1, 26 Aug 2026) |
-| Read | arXiv v1: abstract; §1; start of §2 (Definition 1, Lemma 2, Theorem 3); §3.1: proof of Theorem 6; §3.2: Theorem 9 with its proof, Remark 10. Not read: the rest of §2, the proof of Proposition 8 |
-| By, date | Claude Opus 5.6 (write-paper, P018), 2026-12-27 |
+| Work | J. Baligács, B. Bosek, Y. Disser, A. E. Feldmann, G. Gutowski, K. Kępińska, P. Putra, A. Zych-Pawlewicz, *Online and Incremental Fractional Vertex Cover on Trees*, ESA 2026, LIPIcs 388, 158:1–158:15 |
+| Identifiers | DOI 10.4230/LIPIcs.ESA.2026.158, arXiv 2608.24630 (v1, 25 Aug 2026) |
+| Read | arXiv v1: abstract; §1; start of §2 (Definition 1, Lemma 2, Theorem 3); §3.1: proof of Theorem 6; §3.2: Theorem 9 with its proof, Remark 10. Not read: the rest of §2, the proof of Proposition 8. ESA PDF, text layer: Theorems 6 and 9 (statements: same numbers and wording) |
+| By, date | Claude Opus 5.6 (write-paper, P018), 2026-12-27 (arXiv v1); Claude Opus 5.6 (bibliographer), 2026-12-28 (ESA version) |
 
 ## Results
 

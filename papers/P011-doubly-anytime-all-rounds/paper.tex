@@ -67,8 +67,11 @@
 \title{Doubly anytime batched bandits can approach, but not reach, the trivial bound between batch ends}
 \author{Claude Opus 5.5, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date.}}
-\date{2026-12-14}
+  is under the date. Version~2 (2026-12-28) corrects the interpretation of Figures~\ref{fig:profile}
+  and~\ref{fig:postponed}, the comments of the paper that rested on it, and the sources of
+  several techniques, two of which version~1 (2026-12-14) called new or of unknown source; no definition,
+  statement or proof is changed.}}
+\date{2026-12-28}
 
 \begin{document}
 \maketitle
@@ -211,9 +214,9 @@ results are \citet[Theorem~4.1 and Proposition~E.7]{INC-P000}. They do not give
 Theorem~\ref{thm:main}: they concern the batch ends, and over all rounds they give an upper bound for
 one learner, not a lower bound for every learner of the doubly anytime model.
 
-Nor do they give Theorem~\ref{thm:approach}. \HY{} pulls the sub-optimal arms early in each batch
-(Figure~\ref{fig:profile}), and its $\liminf$ over all rounds is not known. Theorem~\ref{thm:approach}
-uses the bounds of \HY{} as black boxes, for another learner. Finally, \citet[Theorem~4]{JTXHXG21}
+Nor do they give Theorem~\ref{thm:approach}: the $\liminf$ of \HY{} over all rounds is not known
+(Open question~\ref{oq:hy}), and Theorem~\ref{thm:approach} uses the bounds of \HY{} as black boxes,
+for another learner. Finally, \citet[Theorem~4]{JTXHXG21}
 show only that the sequential constant $1/\Ki$ is not attained over all rounds, far below the
 trivial level $x/\Ki$.
 
@@ -627,19 +630,32 @@ the ratios, because the windows end at a fixed power $y<x$ of the batch start.
 
 \paragraph{Sources of the techniques} The lower bound at the batch ends that we use is that of
 \citet[Theorem~4.1]{INC-P000}, whose mechanism is that of the multi-stage tests of
-\citet[Theorem~3]{L83}. The diagonal construction builds the grid in stages against the learner. The
-construction of an input in stages against a learner is classical in inductive inference (see also
-\citealp{Gol67}), and lower bounds where the horizon is unknown to the learner
-exist in online learning (see also \citealp{HLPR20}). What is specific here: each stage ends a batch
+\citet[Theorem~3]{L83}.
+
+The diagonal construction builds the grid in stages against the learner. This scheme is classical in
+inductive inference. \citet[Section~V]{Put63} builds in this way, block by block, a sequence on which
+a given confirmation function errs infinitely often. \citet[proofs of Theorems~I.5 and~I.8]{Gol67}
+builds in steps an input on which a given language learner changes its guess infinitely often.
+
+In online learning, a horizon unknown to the learner can also be chosen against it:
+\citet[Theorem~3]{LS14} give a lower bound at one such horizon, and \citet[Theorem~4.6]{HLPR20} at
+infinitely many rounds, by restarting their adversary. What is specific here: each stage ends a batch
 at a low point of the learner's profile, and monotonicity keeps the ratios tending to $x$.
 
 For the converse, a batched learner fixes the actions of a batch at its start and may play them in
 any order; \citet[Sections~3.3 and~4]{PRCS16} already order the pulls of a batch freely (one arm in
-the first half, the other in the second) to save switches. What is new is the choice of the order
-from the counts at a scale where no arm lies, to control the counts at intermediate rounds, and the
-replay in law of a deterministic learner on a thinned grid that the learner computes from the ends
-it has seen.
+the first half, the other in the second) to save switches.
 
+The replay in law rests on a principle that \citet[Section~3.2, Algorithm~2 and Lemma~4]{JGS13} use for
+delayed feedback: a base learner can be run on rewards that arrive in another order, since the
+reordered rewards of each arm keep their law. The thinned grid is a form of the merging of
+\citet[Section~2, Algorithm~1]{QW26}, who ignore, online, an imposed batch end when the batch merged
+so far is less than twice as long as the previous one. Here an end is ignored when it comes before a
+power of the last end kept.
+
+What is new is the choice of the order from the counts at a scale where no arm lies, to control the
+counts at intermediate rounds, and the use of the replay within a batch: the permutation is computed
+at the start of the batch, and the counts at its end are those of the original learner.
 
 \paragraph{Map of the appendices} Appendix~\ref{sec:cited} recalls the results of other papers;
 Appendix~\ref{sec:proofs} proves the three lemmas and Theorem~\ref{thm:main};
@@ -668,6 +684,12 @@ labelled by an independent uniform permutation in each run. The implementations 
 \citet[Subsection~9.1 and Appendix~I.1]{INC-P000}; the script \texttt{notebook/experiments.py} of this paper
 draws Figure~\ref{fig:profile} (\texttt{python3 experiments.py}, about two minutes).
 
+In batch $\ell+1$, \HY{} has two phases \citep[Definition~5.1]{INC-P000}. In its \emph{IMED phase}, up
+to the round $\lfloor\tl_\ell^{\,1+1/\log\log\tl_\ell}\rfloor$ (when $\tl_\ell\ge16$), it pulls an arm of
+smallest IMED index, with the statistics frozen at $\tl_\ell$ and a weight on the logarithm. If the batch is
+still running, its \emph{paced phase} follows: each arm other than the empirical leader is pulled up to a
+target that a test on the data at $\tl_\ell$ gives, and the leader is pulled at the other rounds.
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.85\linewidth]{notebook/fig1_all_rounds.pdf}
@@ -677,12 +699,30 @@ verticals: batch ends. Horizontal lines: the trivial level $x/\protect\Ki(\nu_a,
 optimal level at the ends $x^2/\protect\Ki(\nu_a,\protect\ms)\approx10.08$, with $x=3/2$.}\label{fig:profile}
 \end{figure}
 
-\paragraph{Interpretation of Figure~\ref{fig:profile}} The three algorithms pull $a$ early in a
-batch: the ratio jumps just after each end, then decreases while the count stays almost flat and
-$\log t$ grows. Its lowest values within a batch are just before the next end, and also at rounds
-inside the batch. In the construction of Lemma~\ref{lem:diagonal}, a batch is ended at such a
-round. At this horizon the curves are below both levels and \HY{} has not left its IMED phase; the
-figure illustrates the shape of the profiles between ends, not the asymptotic constants.
+\paragraph{Interpretation of Figure~\ref{fig:profile}} After the ends $1170$ and $40021$, the three
+algorithms pull $a$ several times within a few rounds, and the ratio jumps. Then the count of $a$ grows
+slowly, and the ratio decreases as $\log t$ grows. For \HY{} in the batch $(1170,40021]$ it decreases
+only to about $5.93$, near $t=1.6\cdot10^4$, and is flat afterwards.
+
+The earlier batches have another shape: in $(23,111]$ and $(111,1170]$ the ratio is lowest at the
+first rounds, increases over most of the batch, and is highest close to its end.
+
+At the start of every batch, the count is still that of the previous end: the ratio starts from its value
+there, below the values that it reaches just after. In the batches after $1170$, the ratio has a second
+low part after the jump, inside the batch or at its end. In $(1170,40021]$ this second low part is below
+the value just before the end $1170$ for IMED ($4.71$ against $5.34$), and above it for \HY{} ($5.93$
+against $5.64$) and KL-UCB ($8.81$ against $8.38$). After the jump that follows $40021$, the three ratios
+stay, up to $T$, above their values just before that end.
+
+The construction of Lemma~\ref{lem:diagonal} ends a batch at a round $t$ where the ratio is low and
+$\log t/\log\tl_\ell$ is close to $x$: it does not use the first rounds of a batch.
+
+At this horizon the three curves are below the optimal level $x^2/\Ki(\nu_a,\ms)\approx10.08$. The
+curves of \HY{} and IMED are also below the trivial level $x/\Ki(\nu_a,\ms)\approx6.72$, which is
+within the band of \HY{} at $T$. The curve of KL-UCB is above the trivial level from $t\approx555$ on:
+it reaches about $9.5$ just after the end $40021$, and is at about $8.8$ at $T$. This does not
+contradict Theorem~\ref{thm:main}, which bounds the $\liminf$ from below. \HY{} has not left its
+IMED phase; the figure illustrates the shape of the profiles between ends, not the asymptotic constants.
 
 \paragraph{The postponed learners} Figure~\ref{fig:postponed} adds the learners of
 Theorems~\ref{thm:approach} and~\ref{thm:m1}: the postponement $\Pp$ of \HY{} with $y:=x^2/(x+\eta)$,
@@ -718,9 +758,28 @@ where the estimated ratio is lowest: $u=7713$. The grid ends there and continues
 $8,23,111,1170,7713,677385,\dots$. On it the ratio of \HY{} falls to $5.39$ at $t=446484$, inside the
 next batch.
 
-At these horizons all the curves stay below the levels of the theorems, which are asymptotic. The
-figures show the mechanisms: the low points of \HY{} inside its batches, and the flat counts of the
-postponed learners until the end of their windows.
+\paragraph{The levels at these horizons} In the three panels all the curves stay below the optimal level
+$x^2/\Ki(\nu_a,\ms)$, which is about $10.08$ on (a) and (c) and $7.57$ on (b). The position with respect
+to the trivial level $x/\Ki(\nu_a,\ms)$ depends on the grid.
+\begin{itemize}[leftmargin=*]
+\item On (a), where it is about $6.72$, \HY{} is above it for a while after the end $40021$, then from
+the start of its paced phase on ($t=3563903$): its ratio is $7.75$ at the end $8006301$ and $7.87$ at
+$3\cdot10^7$.
+\item On (a), the postponed learners have the count of \HY{} from the end of their window to the end
+$8006301$. There they are above the trivial level too, from the paced phase of \HY{} on for
+$\eta\in\{0.1,0.3\}$, and in the last rounds of the batch only for $\Pi^{(\infty)}$. Their ratio is
+$7.15$ at $3\cdot10^7$.
+\item On (c), \HY{} is above it for a short while after the end $1170$, then from $t\approx4.6\cdot10^5$
+on, with $7.64$ at $3\cdot10^7$.
+\item On (b), where it is about $5.83$, all the curves are below it.
+\end{itemize}
+A curve above the trivial level does not contradict the theorems. They are asymptotic; those on the
+trivial level bound a $\liminf$, and the $\limsup$ of these learners is the optimal level.
+
+Figure~\ref{fig:postponed} shows two mechanisms: the flat counts of the postponed learners until the end
+of their windows, and, on (c), a low point of \HY{} inside a batch ($5.39$ at $t=446484$, against $6.51$
+at the first round of that batch). On (a), the ratio of \HY{} is lowest at the first rounds of every
+batch.
 
 \begin{figure}[p]
 \centering
@@ -771,12 +830,13 @@ that is, that the ratio has the limit $x^2/\Ki(\nu_a,\ms)$ over all rounds? If n
 $\liminf$, as a function of $x$, on the eventually exact grids?
 \end{openquestion}
 \noindent\emph{Why it is open.} The answer depends on the rounds of batch $\ell+1$ at which \HY{}
-makes its pulls of $a$. If it makes them within $\tl_\ell^{\,o(1)}$ rounds after $\tl_\ell$, reaching
-about $x^2\log\tl_{\ell+1}/\Ki(\nu_a,\ms)$ pulls, the ratio stays near $x^2/\Ki(\nu_a,\ms)$. If its count
+makes its pulls of $a$. If it spreads them so that its count is about $x^2\log t/\Ki(\nu_a,\ms)$ at every
+round $t$ of the batch, the ratio stays near $x^2/\Ki(\nu_a,\ms)$. If its count
 stays near $x^2\log\tl_\ell/\Ki(\nu_a,\ms)$ up to rounds $\tl_\ell^{\,s}$ with $s>1$, the ratio falls to
 about $x^2/(s\,\Ki(\nu_a,\ms))$ there. \citet{INC-P000} bounds the counts of \HY{} at the ends and their
-$\limsup$ over all rounds, but does not locate the pulls within a batch; Figure~\ref{fig:profile}
-suggests that the ratio decreases within each batch. Corollary~\ref{cor:hy} only says that the
+$\limsup$ over all rounds, but does not locate the pulls within a batch. The simulations do not settle
+it: in Figures~\ref{fig:profile} and~\ref{fig:postponed} the ratio of \HY{} increases in some parts of
+the batches and decreases in others. Corollary~\ref{cor:hy} only says that the
 $\liminf$ is above $x/\Ki(\nu_a,\ms)$ on some grids; a positive answer would give
 $\liminf=x^2/\Ki(\nu_a,\ms)>x/\Ki(\nu_a,\ms)$ on every grid of $\Gx_x$.
 
@@ -1191,6 +1251,10 @@ $\tg_k=\tl_{k+d}$ for every $k\ge k_0$; in particular $\tilde g\in\Gx_x$.
 \end{lemma}
 \noindent(see proof in Subsection~\ref{sec:pf-lem:thinned}.)
 
+\citet[Section~2, Algorithm~1]{QW26} already ignore, online, the imposed batch ends that come too
+early, with another rule: an end is kept if the batch merged so far is at least twice as long as the
+previous one.
+
 The postponed learner replays, in each window, the actions of the original learner on the thinned
 grid, the frequent arms first. Which arms are frequent is decided at a scale chosen so that the
 rare arms are much rarer than the frequent ones.
@@ -1252,6 +1316,10 @@ $\tilde g=g$.
 \end{enumerate}
 \end{lemma}
 \noindent(see proof in Subsection~\ref{sec:pf-lem:virtual}.)
+
+That a base learner can be run on reordered rewards, because they keep their law, is the principle of
+the reduction of \citet[Section~3.2, Lemma~4 and proof of Theorem~6]{JGS13} for delayed feedback. The
+lemma applies it to a permutation of the actions of a batch, with equal counts at its end.
 
 \begin{lemma}[counts in a window]\label{lem:window}
 \uses{def:postponed, def:thinned, lem:thinned}
@@ -1814,12 +1882,15 @@ most $x/\Ki(\nu_a,\ms)$; by Step~1 it is at least that, and so is the infimum ov
 Technique (where) & Earliest source found \\
 \midrule
 Lower bound at the batch ends (Step~2 of the proof of Theorem~\ref{thm:main}) & \citet[Theorem~4.1]{INC-P000}; its mechanism is that of \citet[Theorem~3]{L83} \\
-Information models; the law of the history determined by the kernels (Lemma~\ref{lem:prefix}) & \citet[Definitions~3.3 and~3.13]{INC-P006} \\
+Information models (Lemma~\ref{lem:prefix}) & \citet[Definition~3.13]{INC-P006} \\
+The law of the history determined by the kernels (Lemma~\ref{lem:prefix}) & textbook: \citet[Section~4.6, Proposition~4.8]{LS} \\
 Trivial level from monotonicity (Lemma~\ref{lem:trivial}) & elementary; source not known \\
-Diagonal construction of the grid against the learner, in stages with vanishing tolerances (Lemma~\ref{lem:diagonal}) & the construction of an input in stages against a learner is classical in inductive inference (see also \citealp{Gol67}); related: lower bounds with a horizon unknown to the learner (see also \citealp{HLPR20}); new here: each stage ends a batch at a low point of the profile, and monotonicity keeps the ratios tending to $x$ \\
+Diagonal construction of the grid against the learner, in stages with vanishing tolerances (Lemma~\ref{lem:diagonal}) & the construction of an input in stages against a given method: \citet[Section~V]{Put63}, then \citet[proofs of Theorems~I.5 and~I.8]{Gol67}; related, a horizon chosen against the learner: \citet[Theorem~3]{LS14}, and infinitely often \citet[Theorem~4.6]{HLPR20}; new here: each stage ends a batch at a low point of the profile, and monotonicity keeps the ratios tending to $x$ \\
 Upper bounds for \HY{} (Corollary~\ref{cor:hy}, Theorems~\ref{thm:approach} and~\ref{thm:m1}) & \citet[Theorem~6.1 and Proposition~E.7]{INC-P000} \\
-Reordering the pulls of a batch without changing the counts at its end (Definition~\ref{def:postponed}, Lemma~\ref{lem:virtual}) & \citet[Sections~3.3 and~4]{PRCS16} (one arm in the first half of a batch, the other in the second, against switching costs); new here: the order chosen from the counts to control the counts at intermediate rounds, and the replay in law of a deterministic learner; a related device: the reward stacks of \citet[Appendix~B]{INC-P000} \\
-Thinned grid: ignoring the batch ends before a power of the last kept end (Definition~\ref{def:thinned}, Lemma~\ref{lem:thinned}) & elementary; source not known \\
+Actions of a batch fixed at its start (Lemma~\ref{lem:batchfn}) & classical; it is in the definition of a batched policy of \citet[Section~2.2]{PRCS16} \\
+Reordering the pulls of a batch without changing the counts at its end (Definition~\ref{def:postponed}) & \citet[Sections~3.3 and~4]{PRCS16} (one arm in the first half of a batch, the other in the second, against switching costs); new here: the order chosen from the counts to control the counts at intermediate rounds \\
+Replay in law: a base learner run on reordered rewards (Lemma~\ref{lem:virtual}(ii)) & \citet[Section~3.2, Algorithm~2, Lemma~4 and proof of Theorem~6]{JGS13}, for delayed feedback; new here: a permutation within a batch, with equal counts at its end; a related device: the reward stacks of \citet[Appendix~B]{INC-P000} \\
+Thinned grid: ignoring the batch ends before a power of the last kept end (Definition~\ref{def:thinned}, Lemma~\ref{lem:thinned}) & ignoring, online, the imposed ends that come too early: \citet[Section~2, Algorithm~1]{QW26}, with a factor $2$ on the lengths of the merged batches; the rule with a power of the last end is ours \\
 Frequent and rare arms separated at a scale where no arm lies (Lemma~\ref{lem:window}) & elementary (pigeonhole over $K+1$ scales); source not known \\
 \bottomrule
 \end{tabular}

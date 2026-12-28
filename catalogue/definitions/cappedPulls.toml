@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.cappedPulls"
+module = "Incognita.TransferBandits.EvidenceSchedule"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:sched"
+meaning = "The number min(ceil(w log T), floor(T / K))."
+conventions = "T is real, K and w are arguments."
+source = "[INC-P018, def:sched]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.IsSlowSchedule.maxPulls_eq"]
+exclusion = []
+non_vacuity = []

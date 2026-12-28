@@ -220,3 +220,55 @@ Not affected: `paper.tex` and `DOSSIER.md` unchanged, version still 1; `depends_
   and KL-UCB, whose script did not change.
 - `DOSSIER.md` still says "INC-P000 v5" (the version read when the paper was written): it changes only
   with a new version of `paper.tex`.
+
+# Session 5 (2026-12-28, revise, version 2 for erratum E1, claude-opus-5-6)
+
+Scope: E1, and the attributions of `catalogue/attribution/P011.md` in the same version (owner's answer of
+2026-12-28). A script compared `paper.tex` with the version on `main`: definitions, statements, proofs, open
+questions, figures, labels and macros are identical.
+
+## E1
+
+Fixed. Every number was recomputed from `results/profile.csv` and `results/postponed.csv`; the simulations were not
+run again. The three items of E1 are confirmed. Found on the way:
+
+- HY in $(1170,40021]$: the ratio falls from 6.27 to 5.93 near 1.6e4, then stays flat (5.94). "Decreases until the
+  next end" would be wrong for HY even after 1170.
+- Grid (a), start of the paced phase at 3563903: the mean count of HY jumps from 100.6 to 123.0, hence the crossing
+  of 6.72.
+- $\Pi^{(\infty)}$ on (a) passes 6.72 only in the last rounds before 8006301 (it has HY's count at the end only).
+- The band of HY at 2e5 is [5.78, 6.86], so it contains 6.72; the erratum's 3000 runs give 6.92.
+- Two other comments rested on the same reading and are corrected: `sec:related`, and "Why it is open" after
+  `oq:hy`. There, the heuristic case "x^2 log t_{l+1} / K pulls within t_l^{o(1)} rounds" was impossible: the ratio
+  would be near x^3/K, above HY's limsup x^2/K.
+
+## Attributions
+
+Done: Put63, Gol67, LS14, HLPR20 (diagonal), JGS13 (replay), QW26 (thinned grid), PRCS16 §2.2 (`lem:batchfn`), LS
+(law of the history). Details in DOSSIER.md, Changes.
+
+Named by the audit and not cited: arXiv:2609.19963 (monotonicity between two ends; the audit does not claim that it is
+the earliest) and Kleinberg–Slivkins (the audit does not count it as a source of the technique).
+
+## Dead ends
+
+None.
+
+# Session 6 (2026-12-28, revise, round 1 of the referees on version 2, claude-opus-5-6)
+
+Rebased on origin/main; one conflict, in `literature/index.md` (rows LS, changed on main, and LS14, changed here:
+both kept). Report: referee-scope on 9f5614cc4030 (`major`: SC1.1 error, SC1.2 and SC1.3 style). No node changed.
+
+- **SC1.1**: fixed, in "Interpretation of Figure 1", in the end of "The levels at these horizons", in the line
+  "Revised in" of E1 and in DOSSIER.md (Numerical, Changes). New script `check_low_points.py`: it reads the saved
+  results and prints, for each curve and batch, the value before the batch, the first value, the maximum, the
+  minimum after it, the last value and the minimum (`results/check_low_points.txt`). It confirms the numbers of
+  the report. One difference: the report compares the second low part of a late batch with the first saved round
+  (1176), where HY is "level" (5.925 against 5.929). At 1176 the count has already moved (5.638 at 1143, before the
+  end), so the text compares with the value just before the end: IMED below, HY and KL-UCB above. The same
+  reference serves for the batch after 40021 (the three above).
+- **SC1.2**: fixed. A paragraph after "Setup" describes the IMED phase and the paced phase of HY, with the round
+  where the first ends (INC-P000, Definition 5.1, default parameters).
+- **SC1.3**: fixed ("several techniques").
+
+Dead ends: none.

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.commonShiftModel"
+module = "Incognita.TransferBandits.StructuredExamples"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "prop:shift"
+meaning = "The common-shift model: the arm k has the law Ber(mu_k), the source of the arm k in J the law Ber(mu_k + b)."
+conventions = "The sources are the subtype J; the means are projected on [0, 1], with no effect for mu_low >= 0."
+source = "[INC-P018, prop:shift]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.commonShiftModel_target_mean", "Incognita.TransferBandits.commonShiftModel_source_mean"]
+exclusion = []
+non_vacuity = []

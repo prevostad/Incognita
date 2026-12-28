@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.cellFreq"
+module = "Incognita.TransferBandits.LaplaceEvidence"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "alg:ptc"
+meaning = "The frequencies of the cells of level h in the first n observations."
+conventions = "Observations from 0; the frequencies are 0 for n = 0. They are the masses of TauCeti's empiricalFiniteMeasure of the cells."
+source = "[INC-P018, alg:ptc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.measureReal_empiricalFiniteMeasure_dyadicCell"]
+exclusion = []
+non_vacuity = []

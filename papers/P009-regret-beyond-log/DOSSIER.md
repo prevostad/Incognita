@@ -1,13 +1,13 @@
-# Dossier of P009-regret-beyond-log, version 2
+# Dossier of P009-regret-beyond-log, version 3
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the owner need and the
 reader does not. Written by Claude (Opus 5.5) in the owner's interactive session, at the owner's request, from
 research pistes run by agents of that session; not a paper of the owner (no `human_authors`), as P004.
 Every proof was checked by at least one independent AI agent before the paper was written, and the whole paper was
 refereed once by three agents on 2026-11-30 (scope, proofs of Appendices A–E, proofs of Appendices F–H and of the
-simulations; verdict `major`, answered in version 1). The formalisation in Lean is in progress: most statements are
-frozen and part of the lemmas are proved (`blueprint.md`; the proof markers `catalogue/results/P009-*.toml`), but not
-the main theorems. No human referee has read the proofs.
+simulations; verdict `major`, answered in version 1). The statements are frozen in Lean, and the attribution audit
+of 2026-12-24 (`catalogue/attribution/P009.md`) counts 100 of them: 99 proved, the main theorems included, and one
+refuted and replaced (`statement-corrections.md`, SC1). No human referee has read the proofs.
 
 ## Roadmap correspondence
 
@@ -94,15 +94,53 @@ the main theorems. No human referee has read the proofs.
 - **K33** [SA11]: anytime versus horizon-dependent, for regret tails; our separation is for the expectation at
   second order, a different criterion: it does not follow.
 - **K36** ($\log\log$ forced exploration in structured classes): relevant to `oq:structured` (no coefficient there).
+- **K115** [Lai87, Example 1, (2.28)–(2.34)], after Chernoff and Ray (1965): the Bayes rule of the one-armed Gaussian
+  bandit with horizon $N$ has the level $g(n/N)$, $g(t)=\log t^{-1}-\frac12\log\log t^{-1}-\frac12\log16\pi+o(1)$. *Attempt:* at
+  a count $n$ of order $\log N$ (a fixed gap) this is $\log N-\frac32\log\log N+O(1)$, the level of `thm:main`(i): the
+  **level** is known since then, and the paper says so (version 3). The theorem does not follow. The source bounds the
+  counts at first order only (Theorem 2), so it has no coefficient of $\log\log N$ for $\mathbb E N_a(N)$, above or below;
+  its Bayes optimality is for one prior and one unknown arm, and gives no lower bound for every learner, uniform over the
+  instances.
+- **K113** [Lai87, (2.4)–(2.6), Theorems 2 and 3(i)]: Lai's index with $\xi>-3/2$ has the first-order Bayes risk.
+  *Attempt:* the uniform count asymptotics behind it are of first order; see also [Lai87] below for the link of
+  $\xi$ with $-5/2$ and $-3/2$, upper bounds only.
+- **K122** [L16, Theorems 1, 5 and 12]: the finite-horizon Gittins index. *Attempt:* its level is that of `thm:main`(i), but its
+  regret bounds are of first order with unspecified constants; see [L16] below.
 - **Published, not in KNOWN** (added to `literature/` by the pull request, see "Reading notes"):
   - [RZ24] Ren and Zhang, the upper bound $-3/2$ for the Gaussian family with a known horizon, uniform (Theorem 1,
     Corollary 5, read in arXiv v2); no lower bound; "anytime UCB indices left for future work" (conclusion). Their
     proof conditions on the frozen minimum of the optimal index and does not give the anytime case. Our
     `thm:hk-upper`(ii) and `thm:ma3` improve it to the third order; the exponential-family case is not in it.
+  - [L16, Theorem 1 and (6)] (added in version 3; read in arXiv v3): the finite-horizon Gittins index of a Gaussian arm
+    with a fixed posterior variance has the level $\log m-\frac32\log\log m+O(1)$ when $m$ rounds are left. So the level of
+    `thm:main`(i) is older than [RZ24]; it is older than L16 too (K115). *Attempt:* the regret bounds of L16 (Theorem 5) are of first order with
+    unspecified universal constants, and its index changes with the number of rounds left; no bound with the coefficient
+    $-3/2$ on $\mathbb E N_a(T)$ is stated, and no lower bound. Page 8 explains the powers of the logarithm in words only
+    ("Any higher power would lead to super-logarithmic regret"). The paper does not quote this sentence as a
+    result: for the constant level $\log T-\beta\log\log T$ the normalised failure cost tends to $0$ at a fixed gap, and its
+    supremum over the gaps has the order $(\log T)^{\beta-3/2}$ (`prop:fixed`), super-logarithmic only for $\beta>5/2$.
   - [Lai87]: upper confidence bounds at the level $g(n/N)$ with $g(t)\ge\log t^{-1}+\xi\log\log t^{-1}$,
     $\xi>-3/2$ ((2.5)–(2.6)); Theorem 1(ii) bounds the crossing probability by
     $O((Nd^2)^{-1}(\log Nd^2)^{-\xi-1/2})$; regret results of first order only (Theorem 2, uniform over a range of
-    gaps).
+    gaps). Page 1097 says why $\xi>-3/2$: $N$ times this bound is then of smaller order than the expected number of
+    pulls, and of larger order if $\xi<-3/2$. *Attempt (our computation, version 3):* at a fixed gap the arm leaves at
+    $n\asymp\log N$, where the level is $\log N+(\xi-1)\log\log N+O(1)$; so $\xi=-3/2$ is the coefficient $-5/2$ of
+    `thm:sc`, and the normalised failure cost $O((\log N)^{-\xi-1/2})$ is bounded for $\xi\ge-1/2$, the coefficient $-3/2$ of
+    `thm:main`. (2.12) is an upper bound, for one family of indices and at a fixed gap: it gives neither a lower
+    bound nor a remainder uniform over the instances. The case $\xi=-1/2$ is Example 1 of the source (K115).
+  - [Mai17] (added in version 3): Lemma 9 of arXiv v1, a bound on one block of counts for a level that varies with the
+    count (the known form of `lem:maximal`, `lem:blocks-kl`(i) and, without the factor $e^{-mx^2/2}$, `lem:ma3-blocks`);
+    Theorem 18, Lai's asymptotic bound of 1988 restated. *Attempt:* with $K=1$ and $\alpha=1$ in its notation,
+    a failure at the round $t$ has probability $O(t^{-1}(\log t)^{-\xi-1/2})$ at a fixed gap, with a bounded sum over $t$ for
+    $\xi>1/2$, that is above the coefficient $-1/2$ of `thm:main`(iii). Bounds on the failure only, asymptotic, at a
+    fixed gap; no regret bound in the source.
+  - [Pau99, Proposition 2.2] (added in version 3): for two laws and any stopping time $T$ with $P_0(T<\infty)\le1/b$,
+    $E_1[M]_T\ge2\log b$, by Jensen's inequality; applied to the mixture of the alternatives, for a Wiener process (p. 185).
+    The inequality for two laws is older: [ARR25, p. 5] credits a lower bound of this kind to Wald (1945), and
+    [Lai97, §1.3] reports the optimality of the one-sided SPRT among these stopping times. Lerche (1986, IMS Lecture Notes 8)
+    seems to credit it to Darling and Robbins (1967): search extracts only, so the paper cites DR67 as "see also".
+    *Attempt:* this is the first step of `lem:mixture`. It has no finite horizon, no moving range of alternatives, no slightly
+    good null and no factor $\log(u_1/u_0)$.
   - [Hon19]: the level $\log(t/N^\alpha)$; Theorem 1 contains $-\alpha\log\log T$ inside a first-order term
     $1/d(\mu_i+\epsilon,\mu^\star-\epsilon)$ at a fixed $\epsilon$; Remark 2 states the negative second order at the
     optimal first order as expected, not proved. The paper now says so (the previous version claimed "$-\alpha$").
@@ -119,8 +157,11 @@ the main theorems. No human referee has read the proofs.
   - [HKZ24, Theorem 3.2, Corollary 3.5]: the regret of UCB with a constant level is, up to $1+o(1)$ uniformly, a
     deterministic fixed-point value; at $\sqrt{2\log T}$ the worst case exceeds $\sqrt{KT}$ by $\sqrt{\log T}$.
     Its error $\sqrt{\log\log T/\log T}$ in ratio is too coarse to see a $\log\log T$ term.
-- **Library papers.** P007 (setting; used for learners, runs, counts, $\mathcal S_C$ and the stack lemma). No library
-  paper serves D1 or D2. P001 (exact minimax constant) is the paper `oq:joint` relates to; it is not cited in
+- **Library papers.** P007 (setting; used for learners, runs, counts, $\mathcal S_C$ and the stack lemma). No other
+  paper of this roadmap serves its D1 or D2: the D1 and D2 in the META.toml of P014 and P015 are those of
+  `BatchedBandits`, and those of P016 are those of `TransferBandits`, which are other questions (explicit second-order bounds
+  with batches; the constant with a drift between the source and the target). P017 (price of an unknown horizon) cites
+  `thm:main` for comparison only: it treats the minimax constant, at gaps of order $T^{-1/2}$. P001 (exact minimax constant) is the paper `oq:joint` relates to; it is not cited in
   `paper.tex`, because a citation of `INC-P001` would require a `depends_on` entry for a result the paper does not
   use; the open question states the property in words ($\sup_\theta R_T\le(1+o(1))\inf_\pi\sup_\theta R_T$). The
   owner's earlier unsubmitted draft on the Gaussian second order (not in the repository) is superseded by this paper.
@@ -160,8 +201,8 @@ the main theorems. No human referee has read the proofs.
 1. **`lem:mixture`, proof of (ii), and the Gaussian constants of `thm:lower`(i), (iii).** Checked line by line by
    the proofs referee of 30/11 (constants $c'_{\rm E}(1)=4.0139\cdot10^{-9}$, $C_{\rm LB}=30.418$, $C_{\rm any}=30.968$
    recomputed); the rounding of the paper is now $30.43$ and $30.98$. Since then `lem:mixture` is proved in Lean, its
-   Gaussian constants included (`mixture_lower`, `mixture_lower_localized`, `mixture_constants_gaussian`);
-   `thm:lower` is not formalised.
+   Gaussian constants included (`mixture_lower`, `mixture_lower_localized`, `mixture_constants_gaussian`), and so is
+   `thm:lower` (`catalogue/attribution/P009.md` counts every active frozen statement as proved).
 2. **`lem:stack-U`** (new in this version): the disintegration of the run given $U=u$ (Ionescu-Tulcea with a
    parameter) is written in three steps; it should be the first node formalised, with P007's `lem:stack`.
 3. **`thm:ma3` and `lem:blocks`.** $C_{\rm HK}\le51.1$ is a floating-point evaluation without interval arithmetic
@@ -193,6 +234,16 @@ the main theorems. No human referee has read the proofs.
   issues, pages, DOIs/ISBNs) for `BR60` (Bahadur & Ranga Rao 1960), `Ess32` (Esscher 1932), `Doo49` (Doob 1949),
   `RS70` (Robbins & Siegmund 1970), and `Ler86` (Lerche 1986), and confirmed the numbering of `LS` Theorem 9.1 and
   Lemma 9.3 (MOSS running-minimum and peeling analysis).
+- 28/12/2026 (version 3): no new search on novelty. The 44 queries of the attribution audit
+  (`catalogue/attribution/P009.md`, 2026-12-24) are the searches behind the new attributions. Two sources were
+  fetched to check what the paper cites: the PDF of arXiv:1511.06014v3 and the PMLR PDF of [Mai17].
+- 28/12/2026 (version 3, after the scope report). Three queries on the source of the lower bound for two laws: "Lerche
+  \"Sequential analysis and the law of the iterated logarithm\" Darling and Robbins 1967 lower bound expected sample size …"
+  and "Darling Robbins \"Iterated logarithm inequalities\" 1967 tests with power one expected sample size lower bound …"
+  (extracts of Lerche's chapter that credit Darling and Robbins (1967), with a garbled formula); "Wald 1945 \"Sequential
+  tests of statistical hypotheses\" lower bound expected number of observations …" (later papers credit Wald). One on the
+  boundary: "Chernoff Ray 1965 … optimal boundary expansion log log 16 pi …" (nothing beyond Lai). Read: Lai (2001), §6,
+  and [ARR25], p. 5. Not accessible: DR67 (PMC asks for a browser check, Europe PMC refuses), Lerche's chapter (empty page).
 
 ## Reading notes
 
@@ -214,6 +265,27 @@ What was read on 30/11/2026 (details and verbatim formulas in `literature/notes/
 - [Lai87] whole (JSTOR scan); [Lai97] §1 (pp. 33–39); [FT12] arXiv v2 §1, §3; [Vov09] §§1–3.
 - [LeC53]: not read (no full text found); cited only "as reported by [Vov09, Section 2]". [Bah64]: no longer cited.
 - [GMS19], [L18], [ARR25], [FT12], [Lai97], [Vov09]: as before (26/11).
+
+Version 3 (28/12/2026). "Repository": read by the bibliographer on 24/12/2026, `literature/notes/`.
+
+| Key | Read | How version 3 cites it |
+|---|---|---|
+| L16 | arXiv v3, pp. 4–9 (repository); text of pp. 2–8 (28/12) | Theorem 1, (6), Theorem 5, p. 8 |
+| Mai17 | arXiv v1, pp. 9–13 (repository); PMLR text of §4 up to the end of the discussion, pp. 10–14 of the PDF (28/12) | Lemma 9 of arXiv v1; Theorems 17–19 of PMLR |
+| Pau99 | pp. 178–185 (repository) | Proposition 2.2 |
+| Lai87 | whole (30/11) | also (2.12) and p. 1097 |
+| AB09 | Appendices C and D (repository) | Appendix C (was "see also") |
+| RZ24 | v2, whole (30/11; repository for §3.1 and Lemma 11) | also (12)–(13), §3.1, Lemma 11, proof of Theorem 6 |
+| L18 | also Appendix A, pp. 20–22 (repository) | also Lemma 12(a) |
+| Lai01 | text of pp. 338–339, §6, (6.8)–(6.11) (28/12) | §6, (6.10), "see also" |
+| ARR25 | v2, text of the related work, pp. 4–5 (28/12) | p. 5, credit to Wald (1945) |
+| Lai97 | §1.3 (repository) | also for the one-sided SPRT |
+| DR67 | whole (30/11; the note does not mention the bound) | also "see also" for the bound for two laws |
+
+The one-dimensional lemma of [Mai17] (Lemma 9 of arXiv v1) was not found in the PMLR text, where Theorem 17 is
+followed directly by Theorem 18. The paper cites it "of the arXiv version", and `refs.bib` says which numbers
+are which. Not read, so named only as reported by others: Lai (1988), Chernoff and Ray (1965), Wald (1945). Lerche (1986):
+"see also" for the boundaries only.
 
 ## Interest (as expected by the author, honest)
 
@@ -238,6 +310,49 @@ non-asymptotic, moving-window form of Pollak's principle; the thresholds are ast
   (proofs referee, 30/11)
 
 ## Changes
+
+### Version 3 (2026-12-28, revise, claude-opus-5-6, erratum E2 and attributions)
+
+**Erratum E2.** Two sentences outside the nodes, recomputed by `notebook/sims/check_erratum_e2.py`:
+- `sec:intro`: "$\log\log T$ is between $1.9$ and $3.1$" (was "$2$ and $3$"); the values are $1.9326$ and $3.0313$.
+- Interpretation of Figure `fig:profile`: the count "increases, up to the noise"; the only decrease among the 49 saved
+  curves is named (Thompson sampling, $K=2$, $T=10^4$, $3.257\to3.248$, standard error $0.05$).
+
+**Attributions** (the owner's answer of 2026-12-28: they are corrected in the same version as the erratum, with the
+sources of `catalogue/attribution/P009.md`). Every change is outside the nodes.
+
+| Place | Change |
+|---|---|
+| `sec:related`, second order, upper bounds | [L16]: the level $\log T-\frac32\log\log T$ in the finite-horizon Gittins index; [Lai87]: why $\xi>-3/2$, and the link with $-5/2$ and $-3/2$, said to be our computation |
+| `sec:related`, tests of power one; Role of `lem:mixture` | [Pau99, Proposition 2.2] for the first step |
+| After `thm:main`, `tab:comparison` | [L16] in the comparison, and a row for it |
+| After `prop:fixed` | for $\beta\le3/2$, (i) up to the constant follows from [RZ24, (12)–(13)] |
+| Roles of `lem:maximal`, `lem:blocks-kl`, `lem:ma3-blocks` | [Mai17, Lemma 9 of arXiv v1], after [CGMMS13] |
+| Role of `lem:reduction`; opening of `sec:pf-ma3` | [AB09, Appendix C], first step (was [LS], with [AB09] as "see also") |
+| Role of `lem:sum-failures` | [Lai87, (2.12)], [Mai17, Theorem 19]: other bounds for exponential families |
+| After `lem:crossing`; Role of `lem:3-unif` | [RZ24, proof of Theorem 1]: item (iv); the bound with the constants $2$ and $\frac32$ |
+| Role of `lem:blocks` | [RZ24, Lemma 11], [L18, Lemma 12(a)], [LS, Lemma 9.3]: bounds of the same kind, and why they do not give the lemma |
+| `sec:attribution` | two new items (the level; the power of the logarithm); the items on the mixture, the maximal inequality, the reduction, the crossing bounds and MOSS rewritten accordingly |
+| `refs.bib` | added L16, Mai17, Pau99, Lai01 |
+
+**After the reports of 2026-12-28 on this version** (scope SC1.1–SC1.6, proofs PF1.1):
+
+| Defect | Place | Change |
+|---|---|---|
+| SC1.1 | `sec:related`; after `thm:main`; `tab:comparison` (row Lai87); `sec:attribution`, item 1; Closest known | the level is credited first to [Lai87, Example 1, (2.29)], after Chernoff and Ray (1965) as reported there, then to [L16]; why neither gives the theorem; K113, K115, K122 added here |
+| SC1.2 | `sec:related`; Role of `lem:mixture`; `sec:attribution`, item on the mixture | the inequality for two laws is said to be classical (Wald 1945 as credited by [ARR25]; see also [DR67], [Lai97]); [Pau99] kept for the proof by Jensen and for the mixture (p. 185) |
+| SC1.3 | after `lem:blocks`; `sec:attribution`, item on MOSS | one reason per source; levels compared by `notebook/sims/check_levels.py` |
+| SC1.4 | `sec:attribution`, item 2 | the level $\log(t/n)+\xi\log\log(t/n)$ written |
+| SC1.5 | `sec:related` | the failure cost replaced by the displayed quantity $\mathcal K_{\inf}Np_N$, with $p_N$ defined |
+| SC1.6 | Closest known, library papers | sentence kept, since D1 and D2 are numbered per roadmap; made explicit |
+| PF1.1 | `lem:3-pstar`, `lem:3-unif`, `lem:3-pointwise` | `lem:crossing` added to the `\uses` of the three statements |
+
+**Nodes.** None changed: a script compared the 119 definition, statement, proof and algorithm environments with
+version 2 (identical text), and the preamble, the labels, `\uses` and `\proves` (identical, except the three `\uses` of PF1.1). To
+re-check: the sentences above.
+
+**Not read:** Lai (1988), Chernoff and Ray (1965) and Wald (1945) are named only as reported by [Mai17], [Lai87] and
+[ARR25]; Lerche (1986) stays "see also". The sums of `lem:2a-sums` and `lem:2b-gauss`(a), classical, stay without a source.
 
 ### Version 2 (2026-12-22, revise, claude-opus-5-6, erratum E1)
 

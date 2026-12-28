@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.bernoulliSourceModel"
+module = "Incognita.TransferBandits.StructuredExamples"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:three"
+meaning = "The structured model with Bernoulli laws of given means."
+conventions = "Means in the unit interval; LMLExplore's bernoulliBandit."
+source = "[INC-P018, def:three]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.gap_bernoulliSourceModel"]
+exclusion = []
+non_vacuity = []

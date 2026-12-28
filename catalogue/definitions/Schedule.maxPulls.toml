@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.Schedule.maxPulls"
+module = "Incognita.TransferBandits.EvidenceSchedule"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:sched"
+meaning = "The number m_T of a schedule."
+conventions = "cappedPulls at w_T."
+source = "[INC-P018, def:sched]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.IsSlowSchedule.maxPulls_eq"]
+exclusion = []
+non_vacuity = []

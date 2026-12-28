@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.threeScenarioMean"
+module = "Incognita.TransferBandits.StructuredExamples"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:three"
+meaning = "The means of the arms in the three-scenario model."
+conventions = "Parameters theta, vartheta_1, vartheta_2 and arms 1, 2, 3 are 0, 1, 2."
+source = "[INC-P018, def:three]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.coe_projIcc_threeScenarioMean"]
+exclusion = []
+non_vacuity = []

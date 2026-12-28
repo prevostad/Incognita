@@ -79,8 +79,12 @@
 \title{Finite variance suffices for the asymptotic optimality of IMED on semi-bounded rewards}
 \author{Claude Opus 5.5, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date.}}
-\date{2026-11-16}
+  is under the date. Version~2 (2026-12-28) corrects a rounding in the interpretation of
+  Table~\ref{tab:sim} and the sources of several techniques, first of all of the count of
+  Lemma~\ref{lem:sup}(b), which version~1 (2026-11-16) called new, and the constant conjectured in
+  Open question~\ref{oq:boundary}(b); no result is changed, and
+  in the proofs only the wording of one step (Lemma~\ref{lem:class}, Step~6).}}
+\date{2026-12-28}
 
 \begin{document}
 \maketitle
@@ -148,8 +152,9 @@ $\kappa/(4e)$.
 
 The analysis of \citet{HT15} bounds the rounds at which every empirical mean is low by a \emph{sum}
 over the sample sizes of the optimal arm, whose expectation is infinite without a third moment. We
-count the same rounds by a \emph{supremum}, and bound its expectation under a finite variance by a
-one-big-jump decomposition of the dual of $\mathcal K_{\inf}$. The negative result comes from the
+count the same rounds by a \emph{supremum}, as \citet{SMM21} do for a variant of \texttt{IMED} on
+exponential families, and bound its expectation under a finite variance by a one-big-jump
+decomposition of the dual of $\mathcal K_{\inf}$; this bound is the main new step. The negative result comes from the
 reference level of \texttt{IMED}, an empirical mean: one large negative reward of the optimal arm
 hands the lead to a suboptimal arm for a number of rounds linear in that reward.
 
@@ -166,7 +171,8 @@ hands the lead to a suboptimal arm for a number of rounds linear in that reward.
     \texttt{IMED} is not consistent; with a tail of order $y^{-2}$, it misses the lower-bound
     constant (Theorem~\ref{thm:counter}, Corollary~\ref{cor:pareto}).
   \item \emph{Tools.} A pathwise count of the rounds at which every empirical mean is low by a
-    supremum over the sample sizes of one arm (Lemma~\ref{lem:sup}); the finiteness of the
+    supremum over the sample sizes of one arm (Lemma~\ref{lem:sup}), which carries over to
+    semi-bounded laws a count of \citet{SMM21}; the finiteness of the
     expectation of that supremum under a finite variance (Proposition~\ref{prop:key}); the equality
     of $\mathcal K_{\inf}$ on the semi-bounded laws and on those with a finite moment of order $r$
     (Lemma~\ref{lem:class}).
@@ -200,7 +206,8 @@ semi-bounded model \citep[Theorem~2]{HT15}, introduced \texttt{IMED}, and proved
 when one optimal arm $j$ has a moment generating function near $0$ \citep[Theorem~3]{HT15},
 recalled as Theorem~\ref{cite:HT15-thm3}. They deduce a remainder $O((\log T)^{10/11})$
 \citep[Corollary~4]{HT15}, and a remainder $O(1)$ when every arm has a moment generating function
-\citep[Theorem~5]{HT15}.
+\citep[Theorem~5]{HT15}. \citet{SMM21} adapt \texttt{IMED} to unimodal bandits on one-parameter
+exponential families (IMED-UB).
 
 \paragraph{Heavy-tailed bandits} \citet[Theorem~1]{BCL13} obtain a logarithmic regret for
 Robust-UCB with a known bound on a moment of order $1+\varepsilon$, with a constant polynomial in the
@@ -237,20 +244,39 @@ not \texttt{IMED}. \citet[Theorem~1]{BCL13} does not give a constant $1/\mathcal
 confidence bound, and its assumptions are not checked in that paper for semi-bounded laws; it says
 nothing about \texttt{IMED}.
 
+For our lower bounds, the closest results show that three other algorithms are not consistent.
+\citet[Theorem~6]{AMS09} prove it for UCB-V on bounded rewards, when its exploration constants are too
+small. \citet[Theorem~2]{HT14} prove it for Thompson sampling with the Jeffreys prior, among others, on the
+model for which it is designed, Gaussian rewards of unknown mean and variance.
+\citet[Corollary~2]{FG24} prove it for KL-UCB designed for Gaussian rewards, when their variance is larger
+than the one it assumes. All three concern bounded or light-tailed rewards and give no condition on the
+moments (Section~\ref{sec:counter}).
+
 \paragraph{Gap with the literature} We found no published analysis of \texttt{IMED} that attains the
 constant of \eqref{eq:intro-lb} on semi-bounded laws without an exponential moment, and no result
 on \texttt{IMED} under polynomial lower tails. For another algorithm, KLinf-UCB, the general theorem
 of \citet[Theorem~3.1]{PA26} reduces the question to two concentration assumptions, which no
 published work checks on semi-bounded laws; Lemma~\ref{lem:pa-assumptions} checks them with a
 finite mean only, by the published method of \citet[Proposition~5]{AJK21} (see also
-\citealp[Appendix~A.1]{PA26}) in a one-dimensional, semi-bounded form. The decomposition of the count of a suboptimal arm, the counting lemma for the
-minimal index, the dual formula, the bound on the deviations of the suboptimal arm and the grid on
-the dual variable come from \citet{HT15}. What is new is to apply their counting lemma once, at a
-random level, so that a supremum replaces a sum; the bound on the expectation of that supremum by
-big negative jumps and a good part, a split classical for sums of heavy-tailed variables (see also
-\citealp{FN71,Nag79}), here inside the dual product of $\mathcal K_{\inf}$, where one big jump costs a
-linear factor and the second moment enters in one term only; and the frozen-index argument behind
-the lower bounds. Appendix~\ref{sec:attribution} credits each technique.
+\citealp[Appendix~A.1]{PA26}) in a one-dimensional, semi-bounded form.
+
+\paragraph{Techniques: what is known and what is new} The decomposition of the count of a suboptimal
+arm, the counting lemma for the minimal index, the dual formula, the bound on the deviations of the
+suboptimal arm and the grid on the dual variable come from \citet{HT15}. Applying the counting lemma
+once, at a random level, so that a supremum replaces a sum, is the count of
+\citet[Lemma~7 and Appendix~A.1, (33)--(36)]{SMM21} in the analysis of IMED-UB. They bound its
+expectation by a boundary-crossing inequality for one-parameter exponential families; this does not
+cover semi-bounded laws. The comparison of $\mathcal K_{\inf}$ at two levels is also due to
+\citet[Lemma~7, used in the proof of Theorem~3]{HT15}, on semi-bounded laws; the derivative in the level
+was known for finite supports \citep[Theorem~5]{HT11}, and for bounded supports see
+also \citet[Lemma~3]{GMS19} and \citet[Lemma~11]{GHMS22}. We only give it a short direct proof.
+
+Two things are new. The first is the bound on the expectation of the supremum under a finite
+variance, by big negative jumps and a good part. This split is classical for sums of heavy-tailed
+variables (see also \citealp{FN71,Nag79}); here it is made inside the dual product of
+$\mathcal K_{\inf}$, where one big jump costs a linear factor and the second moment enters in one term
+only. The second is the frozen-index argument behind the lower bounds.
+Appendix~\ref{sec:attribution} credits each technique.
 
 \begin{table}[t]
 \centering
@@ -480,7 +506,7 @@ $\Ki_i\coloneqq\Kinf(\nu_i,\ms)$ and $\Lt_i(\delta)\coloneqq\Lt(\nu_i,\ms,\Ki_i-
 \end{definition}
 
 \begin{definition}[Deviation functional of the optimal arm]\label{def:dev}
-\uses{def:model, def:kinf}
+\uses{def:model, def:kinf, lem:dualfacts}
 For $\mu\in\R$, $s\ge1$ and a sequence $x=(x_1,x_2,\dots)$ of reals in $(-\infty,1]$, let
 \begin{equation*}
   \dt{s:w}\ws_s(x;\mu)\coloneqq s\exp\big(s\Kinf(\hP[x_{1:s}],\mu)\big)\,\ind\{\bx_s\le\mu\}\in[0,\infty],
@@ -537,8 +563,10 @@ remainder $o(\log T)$ without a rate, whereas \citet[Corollary~4]{HT15} gives $O
 under an exponential moment. A finite variance is sufficient, not necessary: Theorem~\ref{thm:counter}
 shows that it cannot be replaced by a lower moment for power-law tails, but laws with an infinite
 variance and a tail lighter than $y^{-2}$ (for example $\Prob(X\le-y)$ of order $1/(y^2\log y)$) are
-covered by neither theorem. The assumption $\ms<1$ cannot be dropped: if an \term{w:optimal}{optimal} arm has the law
-$\delta_1$, every non-leader has an infinite index. Only \imed{} is analysed.
+covered by neither theorem. The bound is not defined at $\ms=1$, a case that is trivial for \imed{}: an
+\term{w:optimal}{optimal} arm then has the law $\delta_1$, so after the first $\Karms$ rounds every non-leader has an infinite
+index, and a \term{w:subopt}{suboptimal} arm $i$ is pulled only while all its rewards equal $1$. Hence
+$\E\Np_i(T)\le1/(1-\nu_i(\{1\}))<\infty$. Only \imed{} is analysed.
 
 \subsection{Comparison with the bound under an exponential moment}\label{sec:upper-ht15}
 
@@ -746,13 +774,54 @@ $y^{-q}$, a reward of order $T$ occurs among the first $T/4$ pulls of the \term{
 of order $T^{1-q}$, and costs of order $T$ pulls: this gives (i). For $q=2$, the jumps of size
 $y\approx s$ at the $s$-th pull add up to an extra term of order $\log T$: this gives (ii).
 
+That an \term{w:optimal}{optimal} arm with unlucky first rewards may then not be pulled for a long time, with a
+probability that decays only polynomially, is known. \citet[Section~1, and Section~5.2 before
+Theorem~10]{AMS09} describe it for UCB-V on bounded rewards, and \citet[Sections~1 and~3.2]{FG24} argue
+that it is the most likely cause of a large regret for algorithms optimised for the expected regret. In
+both works a number of low rewards of order $\log T$ is needed. The expected regret nevertheless stays
+logarithmic for UCB-V with large enough exploration constants \citep[Theorem~4: $c=1$ and $\zeta>1$ in
+their notation]{AMS09}, and for the algorithms of \citet{FG24} when the rewards follow the model for which
+they are designed.
+
+It is also known that an algorithm can lose \term{w:consistent}{consistency} in this way, even on the model for
+which it is designed. The earliest result we found is \citet[Theorem~6, proved in Appendix~A.4]{AMS09}, for
+UCB-V when its exploration constants are too small ($c\zeta<1/3$ in their notation). Their instance has two
+arms with bounded rewards, a Bernoulli \term{w:optimal}{optimal} arm and a deterministic \term{w:subopt}{suboptimal} one.
+With a probability that is only polynomially small, the first rewards of the \term{w:optimal}{optimal} arm, a number of
+order $\log T$, are all zero, and this arm is then not pulled again before the horizon $T$. By a similar
+argument, \citet[Theorem~4]{SAE13} prove that a variant of UCB1 with too little exploration is not
+\term{w:consistent}{consistent} (coefficient $\rho<1/2$ in their notation).
+
+\citet[Theorem~2]{HT14} prove a loss of \term{w:consistent}{consistency} for Thompson sampling, on Gaussian
+rewards of unknown mean and variance, with the Jeffreys prior among others: with two arms, the mean of the
+second one being known, the expected regret is at least of the order of a power of $T$. Their proof fixes the number of
+rewards of the \term{w:optimal}{optimal} arm and counts the pulls of the other arm while this number does not change. A
+low mean with a small empirical variance in the first few rewards is enough. For Pareto rewards, see also
+\citet[Theorem~3]{LHCS23}. \citet[Remark~3]{Hon19} states, without a proof, that the original form of
+KL-UCB has a polynomial regret on the same Gaussian model. Outside the model of the design,
+\citet[Corollary~2]{FG24} consider KL-UCB designed for Gaussian rewards of variance $\sigma^2$, on two
+arms with Gaussian rewards of a larger variance $\sigma_0^2$. They prove that the expected number of
+pulls of the \term{w:subopt}{suboptimal} arm is at least of order $T^{1-a}$ for every $a\in(\sigma^2/\sigma_0^2,1]$.
+
+None of these results implies Theorem~\ref{thm:counter}. In \citet{AMS09} and
+\citet{SAE13}, the rewards are bounded, the bad event is a low mean over a number of first rewards of order
+$\log T$, and what decides is the exploration constants. In \citet{HT14}, the algorithm is randomised, the
+model is parametric with light tails, and what decides is the prior: with the uniform prior on the
+variance, for instance, Thompson sampling attains the lower-bound constant \citep[Theorem~1]{HT14}. In
+\citet{LHCS23}, the algorithm is also randomised, the heavy tail is the upper one, and the bad event is that
+the first two rewards are nearly equal, not that one of them is extreme. In \citet{FG24}, the algorithm is
+misspecified, the rewards are light-tailed, and the proof is a change of measure over a number of rewards of
+order $\log T$. Here, \imed{} has no exploration constant to choose and runs on the model for which it was
+introduced; one negative reward is enough because of its size, and what decides is the exponent of the lower
+tail.
+
 
 % ----------------------------------------------------------------
 \section{How the proofs work}\label{sec:overview}
 
 In this section we give the architecture of the proofs: the decomposition of \citet{HT15}
 (Section~\ref{sec:overview-decomp}), where their argument needs an exponential moment
-(Section~\ref{sec:overview-mgf}), the two new steps (Section~\ref{sec:overview-new}), how the pieces give
+(Section~\ref{sec:overview-mgf}), the two steps that replace it (Section~\ref{sec:overview-new}), how the pieces give
 Theorem~\ref{thm:main} (Section~\ref{sec:overview-combine}) and the mechanism of
 Theorem~\ref{thm:counter} (Section~\ref{sec:overview-counter}).
 
@@ -801,7 +870,7 @@ $P=\Pq_{q,\varpi}$ of Corollary~\ref{cor:pareto} and $2<q\le3$, the variance is 
 bound is infinite.
 
 
-\subsection{The two new steps}\label{sec:overview-new}
+\subsection{A supremum instead of a sum, and its expectation}\label{sec:overview-new}
 
 The first step counts the same rounds by a supremum over $s$ instead of a sum.
 
@@ -822,7 +891,15 @@ and gives a sum. Part~(b) applies it once, at the random level
 \begin{equation*}
   M\coloneqq\sup\big\{s\Kinf(\hnu_{j,s},\mu)+\log s:\ s\ge1,\ \hm_{j,s}\le\mu\big\},
 \end{equation*}
-which gives the supremum. The second step bounds the expectation of that supremum.
+which gives the supremum.
+
+This way of counting is that of \citet[Lemma~7 and Appendix~A.1, (33)--(36)]{SMM21} for IMED-UB, on
+one-parameter exponential families. They index the rounds at which an arm is pulled while another one
+is underestimated by the number $n$ of pulls of the pulled arm, so that each $n$ occurs at most once,
+and such a round requires the index of the underestimated arm, at a fixed level below its mean, to
+reach $\log n$. They then take expectations, with a boundary-crossing inequality for these families.
+Part~(b) writes the count as a supremum on every run, with $\Kinf$ on semi-bounded laws. The second
+step, which is new, bounds the expectation of that supremum.
 
 \begin{proposition}[Key deviation bound]\label{prop:key}
 \uses{def:model, def:kinf, def:dev}
@@ -1016,7 +1093,7 @@ and~\ref{thm:counter} are visible.
   mechanism of Theorem~\ref{thm:counter}(i).
 \item $q=2$: the mean exceeds $\log T/\Kinf$ by $1.8\pm0.3$ and $2.4\pm0.8$ at $T=10^3$ and $10^4$.
   Theorem~\ref{thm:counter}(ii) gives an asymptotic excess of at least $\frac{\varpi}{4e}\log T$, about
-  $0.06$ and $0.09$ at these horizons, much smaller than the observed one.
+  $0.06$ and $0.08$ at these horizons, much smaller than the observed one.
 \item KLinf-UCB at $q=1.5$: no run shows the failure of \imed{}; the maximum of $\Np_2(T)$ is $16$ at
   $T=10^4$, against $7360$ for \imed{}. One negative reward barely moves its upper confidence bound,
   which is not an empirical mean. Its mean is above $\log T/\Kinf$ at these horizons, which the
@@ -1047,9 +1124,12 @@ Let $P\in\Sm$ with $\mean(P)\in(0,1)$, let $\bar F(y)\coloneqq\Prob_P(X<-y)$, an
 \term{w:instance}{instance} $(P,\delta_0)$; let $d^\star\coloneqq\log(1/(1-\mean(P)))$. (a) Does $\lim_T\E \Np_2(T)/\log T=1/d^\star$
 hold whenever $\int_1^Ty\bar F(y)\,dy=o(\log T)$, for example when $\bar F(y)$ is of order
 $1/(y^2\log y)$, where the variance is infinite? (b) If $y^2\bar F(y)\to\kappa>0$, does
-$\E \Np_2(T)/\log T$ converge, and is its limit $1/d^\star+2\kappa/(e\,\mean(P)^2)$? A heuristic count of the frozen-index
-mechanism (a jump $Y$ at the $s$-th pull costs about $Y/(e\,\mean(P))$ pulls of arm $2$ when $Y\gg s$)
-gives this constant; Theorem~\ref{thm:counter}(ii) proves only the excess $\kappa/(4e)$. The method
+$\E \Np_2(T)/\log T$ converge, and is its limit $1/d^\star+2\kappa/\mean(P)^2$? A heuristic count of the frozen-index
+mechanism gives this constant: a jump $Y$ at the $s$-th pull, with $Y>s\,\mean(P)$, costs about
+$Y/\mean(P)$ pulls of arm $2$. Indeed, when $Y\gg s$, $\Np_2$ reaches about $Y/(e\,\mean(P))$ before arm $1$ is pulled
+again; the index of arm $1$ then grows with each of its pulls, and $\Np_2$ follows it until the
+empirical mean of arm $1$ is positive again, after about $Y/\mean(P)$ pulls of each arm.
+Theorem~\ref{thm:counter}(ii) proves only the excess $\kappa/(4e)$. The method
 stops in Proposition~\ref{prop:key}, whose one-jump term uses $\E Y^2$: a version truncated at the
 horizon would require the other terms, in particular the H\"older step of Lemma~\ref{lem:moments}, to
 be redone with constants uniform in $T$.
@@ -1149,10 +1229,10 @@ used in the proofs. They are ordered by use; the table says where each one serve
 \toprule
 Lemma & Used in \\
 \midrule
-\ref{lem:dualfacts} (elementary properties) & the remark of Section~\ref{sec:upper-ht15}, Lemmas~\ref{lem:sup}, \ref{lem:termB}, \ref{lem:jump}, \ref{lem:class}, \ref{lem:explore}, \ref{lem:moments}, Theorem~\ref{thm:counter}, Corollary~\ref{cor:pareto}, Proposition~\ref{prop:key} \\
-\ref{lem:optimizer} (dual maximiser) & Definition~\ref{def:rate}, Theorem~\ref{thm:main}, Lemmas~\ref{lem:termB}, \ref{lem:termC}, \ref{lem:subopt}, \ref{lem:class} \\
+\ref{lem:dualfacts} (elementary properties) & Definition~\ref{def:dev}, the remark of Section~\ref{sec:upper-ht15}, Lemmas~\ref{lem:sup}, \ref{lem:termB}, \ref{lem:jump}, \ref{lem:class}, \ref{lem:explore}, \ref{lem:moments}, \ref{lem:pa-assumptions}, Theorem~\ref{thm:counter}, Corollary~\ref{cor:pareto}, Proposition~\ref{prop:key} \\
+\ref{lem:optimizer} (dual maximiser) & Definition~\ref{def:rate}, Theorem~\ref{thm:main}, Lemmas~\ref{lem:termB}, \ref{lem:termC}, \ref{lem:subopt}, \ref{lem:class}, \ref{lem:pa-assumptions} \\
 \ref{lem:shift} (shifting the level) & Lemma~\ref{lem:termB} \\
-\ref{lem:subopt} (deviations of a \term{w:subopt}{suboptimal} arm) & Lemma~\ref{lem:termC} \\
+\ref{lem:subopt} (deviations of a \term{w:subopt}{suboptimal} arm) & Lemmas~\ref{lem:termC}, \ref{lem:pa-assumptions} \\
 \ref{lem:class} (independence of the moment class) & Corollary~\ref{cor:optimal} \\
 \ref{lem:pa-assumptions} (concentration with a finite mean only) & the paragraph ``Another algorithm'' of Section~\ref{sec:counter}, Open question~\ref{oq:finite-mean} \\
 \bottomrule
@@ -1174,6 +1254,8 @@ Let $P\in\Sm$.
 \item (Point mass.) $\Kinf(\delta_0,\mu)=\log\frac1{1-\mu}$ for $\mu\in[0,1)$.
 \end{enumerate}
 \end{lemma}
+
+For laws on $[0,1]$, the case $\mean(P)=\mu$ of (b) is in \citet[Corollary~12]{GHMS22}.
 
 \begin{proof}
 \uses{def:model, def:kinf, cite:HT15-thm2}
@@ -1279,7 +1361,14 @@ $\Kinf(Q,\mu)\le\Kinf(Q,\mu')+\log\frac{1-\mu'}{1-\mu}\le\Kinf(Q,\mu')+\frac{\mu
 \end{lemma}
 
 \emph{Role.} In Lemma~\ref{lem:termB}, it moves the level of the \term{w:subopt}{suboptimal} arm from
-$\ms-\delta$ to $\ms$; it replaces \citet[Lemma~7]{HT15} by a direct comparison of the duals.
+$\ms-\delta$ to $\ms$. Both bounds are due to \citet{HT15}, on semi-bounded laws and for the same use:
+their Lemma~7 bounds the derivative of $\mu\mapsto\Kinf(Q,\mu)$ by $1/(1-\mu)$, and their proof of
+Theorem~3 integrates it from $\ms-\delta$ to $\ms$. The integral of $1/(1-u)$ from $\mu'$ to $\mu$ is the
+logarithmic term, and it is at most $\frac{\mu-\mu'}{1-\mu}$. For finite supports, the derivative was
+known \citep[Theorem~5]{HT11}. For bounded supports,
+\citet[Lemma~3]{GMS19} prove such a bound with larger constants, and \citet[Lemma~11, (19)]{GHMS22}
+the bound by $\frac{\mu-\mu'}{1-\mu}$ on $[0,1]$, both by mixing with a Dirac mass above the level. Only the proof below is specific to this paper: it compares the duals at the two levels
+directly, without differentiating $\Kinf$.
 
 \begin{proof}
 \uses{def:model, def:kinf, cite:HT15-thm2}
@@ -1409,8 +1498,8 @@ $\{\mu<x\le1\}$, $|x|\le\max\{1,|\mu|\}$. Since $\int_{\{x>\mu\}}g\,dP\le c$,
 \]
 
 \emph{Step 6: mixing with $\delta_1$.} Let $G_\varepsilon\coloneqq(1-\varepsilon)G^\star+\varepsilon\delta_1$.
-It is a law on $(-\infty,1]$ with a finite moment of order $r$, its mean is
-$\mu+\varepsilon(1-\mu)>\mu$, so it is not $\delta_1$ and belongs to $\Mm_r$, and
+It is a law on $(-\infty,1]$ with a finite moment of order $r$. Its mean $\mu+\varepsilon(1-\mu)$ is in
+$(\mu,1)$, so it is not $\delta_1$ and belongs to $\Mm_r$. Moreover,
 $dP/dG_\varepsilon\le(1-\varepsilon)^{-1}dP/dG^\star$, so
 $\KL(P,G_\varepsilon)\le\Kinf(P,\mu)+\log\frac1{1-\varepsilon}$ by Step 4.
 
@@ -1442,7 +1531,8 @@ Let $P\in\Mm_1$, let $X_1,X_2,\dots$ be i.i.d.\ of law $P$, and let $\hP_n\colon
 \emph{Role.} In the paragraph ``Another algorithm'' of Section~\ref{sec:counter}: (c) identifies the
 divergence of \citet{PA26} over the class $\Mm_1$ with $\Kinf$, and (a) and (b) are their
 Assumptions~2.3 (with $g(n)=\log(1+n)+C_2$, $C_2>0$) and~2.4 (with $c_\nu=1/(2C)$, $d_0=C/2$, at the
-levels below $1$). It is not used in the proofs of the other results.
+levels below $1$). It is not used in the proofs of the other results. For laws on $[0,1]$, (c) is
+\citet[Corollary~12]{GHMS22}.
 
 \begin{proof}
 \uses{def:model, def:kinf, def:rate, lem:dualfacts, lem:optimizer, lem:subopt}
@@ -1610,11 +1700,12 @@ Then, with $\TA$ as in Lemma~\ref{lem:decomp}, on every run
 If moreover $\nu_j\in\Sm_2$ and $\mu<\marm_j$, then $\Gam(\nu_j,\mu)<\infty$.
 \end{lemma}
 
-(See the proof in Subsection~\ref{sec:proof-lem-termA}.) This is the new step:
-\citet[(25)--(26)]{HT15} bound the same term by a sum over the sample sizes of arm $j$, whose
-expectation is infinite without a third moment (Lemma~\ref{lem:three-moments});
-Lemma~\ref{lem:sup}(b) counts it by a supremum, and Proposition~\ref{prop:key} bounds the expectation
-of that supremum under a finite variance.
+(See the proof in Subsection~\ref{sec:proof-lem-termA}.) This is where the proof departs from that of
+\citet[(25)--(26)]{HT15}, who bound the same term by a sum over the sample sizes of arm $j$, whose
+expectation is infinite without a third moment (Lemma~\ref{lem:three-moments}).
+Lemma~\ref{lem:sup}(b) counts it by a supremum, as \citet[Appendix~A.1]{SMM21} do on exponential
+families. The new step is Proposition~\ref{prop:key}, which bounds the expectation of that supremum
+under a finite variance.
 
 \begin{lemma}[The rounds at which some empirical mean is high]\label{lem:termB}
 \uses{def:model, def:kinf, def:run, def:imed, def:rate, lem:decomp}
@@ -1630,8 +1721,8 @@ every run
 \end{lemma}
 
 (See the proof in Subsection~\ref{sec:proof-lem-termB}.) This is the classical argument for the
-\term{w:subopt}{suboptimal} arm, as in the proof of \citet[Theorem~3]{HT15}; the only change is the level shift of
-Lemma~\ref{lem:shift}, a direct comparison of the duals that replaces \citet[Lemma~7]{HT15}.
+\term{w:subopt}{suboptimal} arm, as in the proof of \citet[Theorem~3]{HT15}, level shift included: they obtain it
+from their Lemma~7, and we from Lemma~\ref{lem:shift}, which states the same bound with another proof.
 
 \begin{lemma}[The deviations of the suboptimal arm]\label{lem:termC}
 \uses{def:model, def:kinf, def:run, def:rate, lem:termB}
@@ -2202,7 +2293,10 @@ assumption on its tail, almost surely
 \]
 \end{lemma}
 
-\emph{Role.} The term $1/\log\frac1{1-\mean(P)}$ of Theorem~\ref{thm:counter}(ii).
+\emph{Role.} The term $1/\log\frac1{1-\mean(P)}$ of Theorem~\ref{thm:counter}(ii). Step~2 of the proof
+uses that the logarithm of the count of the pulled arm is at most the index of every other arm. This
+is the step of \citet[Lemma~13]{HT15}, stated as an ``empirical lower bound'' on the counts by
+\citet[Lemma~10]{SMM20} and \citet[Lemma~7]{SMM21}.
 
 \begin{proof}
 \uses{def:model, def:kinf, def:run, def:imed, lem:dualfacts}
@@ -2246,7 +2340,8 @@ For $n\ge1$ and nonnegative reals $u_1,\dots,u_n$,
 $\max_ku_k\ge\sum_ku_k-\sum_{k<k'}\min\{u_k,u_{k'}\}$.
 \end{lemma}
 
-\emph{Role.} Step 5 of the proof of Theorem~\ref{thm:counter}.
+\emph{Role.} Step 5 of the proof of Theorem~\ref{thm:counter}. The inequality is the
+maximum--minimums identity truncated after the pairs, in the manner of Bonferroni's inequalities.
 
 \begin{proof}
 Sort the numbers as $u_{(1)}\ge u_{(2)}\ge\dots\ge u_{(n)}$. The pairs whose smaller element is
@@ -2411,7 +2506,8 @@ $\Pq_{2,\varpi}$ by Step 1 and every law on $\{0,1\}$.
 
 \section{Sources of the techniques}\label{sec:attribution}
 
-For each technique of the proofs, where it is used and the earliest source we found.
+For each technique of the proofs, where it is used and the earliest source we found. The first table is
+about the upper bound (Theorem~\ref{thm:main} and Section~\ref{sec:overview}).
 
 \begin{center}
 \small
@@ -2420,22 +2516,41 @@ For each technique of the proofs, where it is used and the earliest source we fo
 Technique (where) & Earliest source found \\
 \midrule
 The model of semi-bounded laws, \imed{}, the dual formula of $\Kinf$ (Definition~\ref{def:imed}, Lemma~\ref{cite:HT15-thm2}) & \citet[Algorithm~1, Theorem~2]{HT15}; the bounded-support dual: \citet{HT10} \\
-Counting lemma for the minimal index (Lemma~\ref{lem:sup}(a)) & \citet[Lemma~13]{HT15} \\
+Counting lemma for the minimal index (Lemma~\ref{lem:sup}(a)); its step $\log \Np_i(t)\le\Is(t)$ at a pull of $i$ (also Lemma~\ref{lem:explore}, Step~2) & \citet[Lemma~13]{HT15}; the step is the ``empirical lower bound'' of \citet[Lemma~10]{SMM20} and \citet[Lemma~7]{SMM21} \\
 Decomposition of the count at the level $\ms-\delta$ (Lemma~\ref{lem:decomp}, \eqref{eq:decomp}) & \citet[proof of Theorem~3, (29)]{HT15} \\
-Counting by a supremum at a random level (Lemmas~\ref{lem:sup}(b) and~\ref{lem:termA}) & new; \citet[(25)--(26)]{HT15} count by a sum \\
+Counting by a supremum at a random level (Lemmas~\ref{lem:sup}(b) and~\ref{lem:termA}) & \citet[Lemma~7 and Appendix~A.1, (33)--(36)]{SMM21}, for IMED-UB on one-parameter exponential families; \citet[(25)--(26)]{HT15} count by a sum. Added here: the statement as a supremum on every run, with $\Kinf$ on semi-bounded laws \\
+Expectation of that supremum under a finite variance (Proposition~\ref{prop:key}) & new; for exponential families, \citet[Theorem~15]{SMM21} use a boundary-crossing inequality \\
 Chernoff bound at the dual maximiser for a \term{w:subopt}{suboptimal} arm (Lemmas~\ref{lem:subopt} and~\ref{lem:termC}) & \citet[Proposition~10 and Lemma~6]{HT15} \\
-Level shift of $\Kinf$ (Lemmas~\ref{lem:shift} and~\ref{lem:termB}) & source not known; replaces \citet[Lemma~7]{HT15} \\
+Level shift of $\Kinf$ (Lemmas~\ref{lem:shift} and~\ref{lem:termB}) & \citet[Lemma~7, and its use in the proof of Theorem~3]{HT15}, on semi-bounded laws; for finite supports, the derivative in the level (the dual maximiser, at most $1/(1-\mu)$) was known: \citet[Theorem~5(i), (iii)]{HT11}. Later, for bounded supports: \citet[Lemma~3]{GMS19} (larger constants) and \citet[Lemma~11, (19)]{GHMS22} (on $[0,1]$). Added here: a direct proof by comparing the duals \\
 Grid for the dual variable, convexity in $\lambda$ of $\E(1-\lambda Z)^\gamma$ (Lemmas~\ref{lem:grid}, \ref{lem:moments}) & \citet[proof of Proposition~11, (19)--(24)]{HT15} \\
 An exponent $\gamma>1$ with $\E((1-X)/(1-\mu))^\gamma\le1$ (Lemma~\ref{lem:moments}(b)) & \citet[Proposition~11(i)]{HT15}, there under an exponential moment \\
 Decomposition into big jumps and a good part (Proposition~\ref{prop:key}) & the split of a sum into its large summands and a truncated rest, classical in the large deviations of heavy-tailed sums (see also \citealp{FN71,Nag79}); new: its use inside the dual product of $\Kinf$, where one big jump costs a linear factor \\
 Comparison with the last exit time (the paragraph after Proposition~\ref{prop:key}) & see also \citet{CL75,Jan86} \\
 Bennett's inequality (Lemma~\ref{lem:bennett}) & \citet{B62} \\
+The summed bound needs three moments (Lemma~\ref{lem:three-moments}) & necessity half of a one-sided Baum--Katz theorem; see also \citet{CL75}, cited for this point by \citet[Section~9]{HT15}, and \citet{BK65} for the two-sided theorem \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The second table is about the lower bounds (Corollary~\ref{cor:optimal}, Theorem~\ref{thm:counter} and
+Corollary~\ref{cor:pareto}) and Lemmas~\ref{lem:dualfacts}, \ref{lem:class}
+and~\ref{lem:pa-assumptions}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.5\textwidth}p{0.44\textwidth}@{}}
+\toprule
+Technique (where) & Earliest source found \\
+\midrule
+$\Kinf$ at the mean, and with a non-strict inequality on the mean (Lemmas~\ref{lem:dualfacts}(b) and~\ref{lem:pa-assumptions}(c)) & \citet[Corollary~12]{GHMS22}, for laws on $[0,1]$ \\
 The optimal law $G^\star$ (Lemma~\ref{lem:class}) & \citet[proof of Theorem~2(ii)]{HT15} \\
 Lower bound for \term{w:ufc}{uniformly fast convergent} \term{w:learner}{learners} (Corollaries~\ref{cor:optimal}, \ref{cor:pareto}) & \citet[Theorem~1]{GMS19}; originally \citet{LR85} and \citet{BK96} \\
-Frozen index after a negative jump (Lemma~\ref{lem:jump}, Theorem~\ref{thm:counter}) & new \\
-Maximum from pairs (Lemma~\ref{lem:pairs}) & elementary; source not known \\
-The summed bound needs three moments (Lemma~\ref{lem:three-moments}) & necessity half of a one-sided Baum--Katz theorem; see also \citet{CL75}, cited for this point by \citet[Section~9]{HT15}, and \citet{BK65} for the two-sided theorem \\
-Mixture over the dual variable and maximal inequality (Lemma~\ref{lem:pa-assumptions}(a)) & \citet[Proposition~5, Appendix~B.4.1]{AJK21}, for a known moment bound (two dual variables); \citet[Appendix~A.1]{PA26}, for bounded supports; new: the time-uniform bound on $n\Kinf(\hP_n,\mean(P))$ for semi-bounded laws with a finite mean only; the assumption it checks is \citet[Assumption~2.3]{PA26} \\
+An unlucky start of the optimal arm keeps it unpulled for a long time, with a probability that decays polynomially (the mechanism of Theorem~\ref{thm:counter}) & \citet[Section~1, and Section~5.2 before Theorem~10]{AMS09}, for UCB-V; \citet[Sections~1 and~3.2]{FG24}, for algorithms optimised for the expected regret \\
+Loss of consistency by this mechanism (Theorem~\ref{thm:counter}(i)) & \citet[Theorem~6 and Appendix~A.4]{AMS09}, for UCB-V with too small exploration constants, on bounded rewards, by a run of low first rewards of length of order $\log T$ (see also \citealp[Theorem~4]{SAE13}, for a variant of UCB1); \citet[Theorem~2]{HT14}, for Thompson sampling with the Jeffreys prior, among others, on Gaussian rewards of unknown mean and variance, by counting pulls while the number of rewards of the optimal arm is fixed (for Pareto rewards, see also \citealp[Theorem~3]{LHCS23}); \citet[Corollary~2]{FG24}, for KL-UCB designed for Gaussian rewards of a smaller variance, by a change of measure. The case of \imed{} and the threshold on the tail exponent are new \\
+Frozen index after one negative jump, and the lower bounds it gives (Lemma~\ref{lem:jump}, Theorem~\ref{thm:counter}) & new \\
+Independence of the $s$-th reward of an arm and the time of its $s$-th pull (Theorem~\ref{thm:counter}, Step~1) & optional skipping, credited to Doob by \citet[Section~4.1]{GHMS22}; proved here in the model of Definition~\ref{def:run} \\
+Maximum from pairs (Lemma~\ref{lem:pairs}) & elementary: the maximum--minimums identity truncated after the pairs; source not known \\
+Mixture over the dual variable and maximal inequality (Lemma~\ref{lem:pa-assumptions}(a)) & \citet[Proposition~5, Appendix~B.4.1]{AJK21}, for a known moment bound (two dual variables); \citet[Appendix~A.1]{PA26}, for bounded supports; new: the time-uniform bound on $n\Kinf(\hP_n,\mean(P))$ for semi-bounded laws with a finite mean only; the assumption it checks is \citet[Assumption~2.3]{PA26}. An earlier bound, at a fixed sample size and by a grid on the dual variables: \citet[Theorem~11]{AJG20}, for a known moment bound \\
 Uniform mixture against the best constant-rebalanced portfolio, factor $n+1$ for two assets (Lemma~\ref{lem:pa-assumptions}(a), Step~3) & \citet[Theorem~1]{BK99}; see also \citet{CO96}, to whom they credit it, and \citet{Cov91} \\
 Betting martingales for observations unbounded on one side (Lemma~\ref{lem:pa-assumptions}(a), Steps~1--2) & see also \citet[Proposition~3 in arXiv v7]{WSR24} and \citet[Section~2]{Min22} \\
 \bottomrule

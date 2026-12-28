@@ -4,6 +4,7 @@ and of a too-fine grid (M_t = ceil(80 * log(t v 3)), illustrating prop:grid-barr
 
 Usage: python3 sim_refined13.py MODE C T RUNS SEED
   MODE in {'rfast', 'barrier'}
+The runs of the barrier with the rounds at which each index is empty: barrier13.py.
 """
 import sys
 import time
@@ -233,7 +234,9 @@ def rate_base(t):
     return np.log(t) + np.log(np.log(t))
 
 
-def run_sim(mode, c, T, seed):
+def run_sim(mode, c, T, seed, rec=None):
+    """One run; if rec is a list, appends at each round t > K the pair (index of arm 1 empty, index of
+    arm 2 empty). Recording draws no random number, so it does not change the run."""
     rng = np.random.default_rng(seed)
     K = 2
     n2 = int(np.floor(c * np.log(T)))
@@ -283,9 +286,14 @@ def run_sim(mode, c, T, seed):
                     c0, z0 = idx[0].cost(ys, cnt[0] / N[0], src_r[0], N[0], n2, u_mid, warm=idx[0].prev_z)
                     if c0 <= d:
                         a = 0
+                        if rec is not None:
+                            e2 = idx[1].cost(ys, cnt[1] / N[1], src_r[1], N[1], n2, 0.0)[0] > d
+                            rec.append((False, bool(e2)))
 
             if a is None:
                 U = np.array([idx[k].solve(ys, cnt[k] / N[k], src_r[k], N[k], n2, d, cur_M) for k in range(K)])
+                if rec is not None:
+                    rec.append((U[0] == -np.inf, U[1] == -np.inf))
                 if np.all(U == -np.inf):
                     a = int(rng.integers(0, K))
                 else:

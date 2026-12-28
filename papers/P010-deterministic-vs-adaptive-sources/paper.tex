@@ -1,5 +1,7 @@
 % P010: deterministic source sizes against adaptive sources. Rules: AGENTS.md section 5,
 % docs/writing.md.
+% Version 2 (2026-12-28): erratum E1 (the KL-UCB curve of fig:counts, sec:examples) and the attributions
+% (sec:related, sec:attribution); no node, statement or proof changes (DOSSIER.md, Changes).
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -55,8 +57,10 @@
 adaptive sources in transfer bandits}
 \author{claude-opus-5-5, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date.}}
-\date{2026-12-10}
+  is under the date. Version~2 (2026-12-28) corrects the simulation of KL-UCB in
+  Section~\ref{sec:examples}, which version~1 (2026-12-10) ran with another index than the one it cited,
+  and completes the sources of the techniques; the results and their proofs are unchanged.}}
+\date{2026-12-28}
 
 \begin{document}
 \maketitle
@@ -130,8 +134,8 @@ the simulations and Section~\ref{sec:open} the open questions. The proofs are in
 bound and an algorithm that attains it for Gaussian rewards and deterministic source sizes; their
 class of learners is defined with deterministic sizes. \citet{PMRM26} treat rewards in $[0,1]$
 with source sizes produced by an unknown adaptive policy; their class quantifies over every prior
-strategy, and their algorithm KL-UCB-Transfer uses the source through
-$N'_a\,\mathcal K_{\inf}(\hat\nu'_a,\mu-L_a)$. \citet{INC-P003} formalise the setting with size rules
+strategy, and their algorithm KL-UCB-Transfer adds to the index of KL-UCB a term built from the source
+sample, displayed in \eqref{eq:klucb-transfer}. \citet{INC-P003} formalise the setting with size rules
 (stopping points of the source filtration) and state, as an open question, whether the classes
 defined with deterministic sizes, with prior bandit games and with all size rules are equal.
 
@@ -163,6 +167,17 @@ the source data and the drift bound. Its cap reads only the last values of the s
 MIN-UCB does not do, and does not pool the online rewards. The lower bound of \citet[Theorem~3]{CL24}
 is stated over policies consistent on Gaussian instances with the fixed offline sizes, a class
 defined, like $\Cdet$, with deterministic sizes.
+
+Capping an index by side information is older than MIN-UCB. The algorithm B-kl-UCB of
+\citet[Section~5, Algorithm~1]{ZB17} pulls the arm maximising the minimum of a kl-UCB index and a known
+upper bound on the mean of the arm, derived from the observational law of a source agent. That bound is
+given exactly, with no sample size, so the question of fixed or adaptive sizes does not arise there.
+
+Averages over the last observations only are not new either. The sliding-window UCB of
+\citet[Section~1, Algorithm~3]{GM11} averages the rewards of the last rounds, against non-stationarity,
+and LB-SDA compares an arm with the last block of observations of the leader, as a subsampling rule: the
+algorithm is due to \citet[Section~2]{BKM20}, and its regret is bounded by \citet[Theorem~1]{BRC21}.
+Neither builds a confidence bound on the last block of a source sample.
 
 In offline-to-online linear bandits, \citet{CTTS26} assume a fixed offline design. They show
 \citep[Appendix~C, Proposition~C.1]{CTTS26} that a confidence interval valid for a fixed design
@@ -483,33 +498,74 @@ $\gap_2=0.2$. Theorem~\ref{thm:main}(b) gives $\E[\Nc_2(T)]\le200\log T+2$ for e
 item (c) gives $\E[\Nc_2(T)]\ge(1-e^{-T})(T-1)$ against the game.
 \end{example}
 
-\paragraph{Setup} On the instance of Example~\ref{ex:instance}, with $T=10^4$ and $50$ runs, we
-run \bcucb{} exactly as in Definition~\ref{def:bcucb}, UCB1 \citep{ACF02} and KL-UCB
-\citep{CGMMS13} (both ignore the source), and KL-UCB-Transfer \citep[Section~5.2]{PMRM26}, with the
-deterministic sizes $n=(300,300)$ (so that $n_k\ge\mt_t$ for every $t\le T$). We also run \bcucb{}
+\paragraph{Algorithms} On the instance of Example~\ref{ex:instance}, we compare four algorithms. Each pulls
+every arm once, then the arm of largest index (the smallest arm in case of a tie).
+\begin{itemize}
+\item \bcucb{}, exactly as in Definition~\ref{def:bcucb}.
+\item UCB1 \citep{ACF02}, which ignores the source.
+\item KL-UCB, which ignores the source: the empirical KL-UCB algorithm of
+  \citet[Section~5, Algorithm~3]{CGMMS13}, with the level of their Theorem~2. With \dt{s:nuhat}$\hat\nu_k(t)$ the
+  empirical law of the $\Nc_k(t)$ online rewards of arm $k$, its index is
+\begin{equation}\label{eq:klucb}
+\sup\big\{\mu\in[0,1]:\ \Nc_k(t)\,\sy{s:kinf}{\mathcal K_{\inf}}(\sy{s:nuhat}{\hat\nu}_k(t),\mu)\le\log t+\log\log t\big\},
+\end{equation}
+  where \dt{s:kinf}$\mathcal K_{\inf}(P,\mu):=\inf\{\KL(P,Q):Q\in\Pc,\ m(Q)>\mu\}$.
+\item KL-UCB-Transfer \citep[Section~5.2]{PMRM26}, which adds a source term to the same index, at the same
+  level. With \dt{s:nuhatp}$\hat\nu'_k$ the empirical law of the $\Np_k$ source values of arm $k$, its index is
+\begin{equation}\label{eq:klucb-transfer}
+\sup\big\{\mu\in[0,1]:\ \Nc_k(t)\,\sy{s:kinf}{\mathcal K_{\inf}}(\sy{s:nuhat}{\hat\nu}_k(t),\mu)
++\Np_k\,\sy{s:kinf}{\mathcal K_{\inf}}(\sy{s:nuhatp}{\hat\nu'}_k,\mu-L_k)\le\log t+\log\log t\big\}.
+\end{equation}
+  with the source term equal to $0$ when $\Np_k=0$.
+\end{itemize}
+
+\paragraph{Setup} The horizon is $T=10^4$ and each curve is a mean over $1000$ runs. The four algorithms run
+with the deterministic sizes $n=(300,300)$, so that $n_k\ge\mt_t$ for every $t\le T$. We also run \bcucb{}
 against the game of Theorem~\ref{thm:main}(c). Here $\mt_T=231$, so the game has $J\approx10^{165.5}$
 blocks and $T'\approx10^{168}$ rounds: its source sizes are of order $10^{168}$ and cannot be
 drawn; \bcucb{} reads only the size of arm 1 and its last $\mt_t$ values, which are zeros on the
 event of probability at least $1-e^{-T}$ used in the proof, so we simulate the game on that event.
-KL-UCB-Transfer reads the whole source sample, so it cannot be run against this game. The script
-\texttt{notebook/simulate.py} of this paper's directory produces Figure~\ref{fig:counts} in about a
-minute.
+KL-UCB-Transfer reads the whole source sample, so it cannot be run against this game.
+
+The script \texttt{notebook/simulate.py} of this paper's directory (\texttt{python3 simulate.py}, with a fixed
+seed) produces Figure~\ref{fig:counts} in about half a minute on four cores.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=.8\linewidth]{notebook/fig_counts.pdf}
 \caption{Mean number of pulls of the suboptimal arm 2 against the round, on the instance of
-Example~\ref{ex:instance}, over 50 runs; the bands are two standard errors. Logarithmic axes.}
+Example~\ref{ex:instance}, over 1000 runs; the bands are two standard errors. Logarithmic axes.}
 \label{fig:counts}
 \end{figure}
 
-\paragraph{Interpretation of Figure~\ref{fig:counts}} With fixed sizes, \bcucb{} pulls arm 2 as
-often as UCB1 (about 312 pulls at $T=10^4$). The source values of arm 2 all equal $0.6$, so its
+\paragraph{Interpretation of Figure~\ref{fig:counts}} At $T=10^4$ and with fixed sizes, \bcucb{} has pulled
+arm 2 as often as UCB1, about 312 and 313 times. The source values of arm 2 all equal $0.6$, so its
 cap is $\Gk_2(t)=0.6+0.2+0.2=1$, above $\mean_1=0.8$: the cap never uses the source to exclude
-arm 2. It binds only while $\ucb_2(t)>1$, that is while $\Nc_2(t)<12.5\log t$, at early rounds
-where the counts are small, and changes the final count of arm 2 little. KL-UCB pulls arm 2 about 89 times and
-KL-UCB-Transfer about 2 times, since its source term excludes arm 2 from the start. Against the
-game, \bcucb{} pulls arm 2 at every round after the first two: the count grows linearly, as in
+arm 2.
+
+This cap binds only while $\ucb_2(t)>1$, that is while $\Nc_2(t)<12.5\log t$, and it delays the pulls of
+arm 2. While it binds, arm 1 is pulled as long as its own index exceeds $1$, that is until $\Nc_1(t)$ is
+about $50\log t$. The count of arm 2 then catches up with that of UCB1, near $t=500$.
+
+KL-UCB pulls arm 2 about 15 times and KL-UCB-Transfer about 2 times. The indices \eqref{eq:klucb} and
+\eqref{eq:klucb-transfer} differ only by the source term, so this difference is the effect of the source. With
+$300$ source values equal to $0.6$, the index of arm 2 stays below $0.815$ up to $T$, and arm 2 is pulled
+only when the index of arm 1 is lower still.
+
+The difference between UCB1 and KL-UCB does not come from the source, which both ignore. It has two causes, both
+in the index. The first is the larger exploration of UCB1, whose index can be written
+\begin{equation*}
+\ucb_k(t)=\sup\big\{\mu\in\mathbb R:\ 2\,\Nc_k(t)\,(\mu-\muhat_k(t))^2\le4\log t\big\} .
+\end{equation*}
+Its level is $4\log t$ instead of $\log t+\log\log t$, and its divergence is quadratic. With the Bernoulli
+divergence between the means and the level of \eqref{eq:klucb}, the same simulation gives about 89 pulls of
+arm 2 instead of 313 (the script prints this count; the figure does not show the curve).
+
+The second cause is that KL-UCB reads the whole empirical law, which accounts for the passage from about 89 to
+about 15 pulls. Arm 2 is a Dirac mass, for which $\sy{s:kinf}{\mathcal K_{\inf}}(\delta_{0.6},0.8)=\log2\approx0.69$; the
+Bernoulli divergence between the same means is only about $0.10$.
+
+Against the game, \bcucb{} pulls arm 2 at every round after the first two: the count grows linearly, as in
 Theorem~\ref{thm:main}(c). The figure shows a single finite horizon; the separation itself is the
 asymptotic statement of the theorem.
 
@@ -638,7 +694,8 @@ Let $\sigma$ be a deterministic bandit algorithm and $\nu\in\Pc^K$. In the stack
 $(A_1,Y_1,\dots,A_T,Y_T)$ has law $\mathbb Q^T_{\sigma,\nu}$: given $H_{t-1}$, $A_t$ is the choice of
 $\sigma$ and $Y_t$ has law $\nu_{A_t}$.
 \end{lemma}
-\noindent(see the proof in Subsection~\ref{sec:pf-stack}).
+\noindent(see the proof in Subsection~\ref{sec:pf-stack}). This is a known fact:
+\citet[Section~4.6 and Exercise~4.4]{LS} state it for their reward-stack model.
 
 The three terms of the decomposition are the following counts.
 
@@ -931,10 +988,13 @@ bounds is $o(T^\alpha)$.
 \toprule
 Technique (where) & Earliest source found \\
 \midrule
-UCB analysis by a decomposition on the count (Lemmas~\ref{lem:decomposition}, \ref{lem:termA}, \ref{lem:termC}) & \citet[proof of Theorem~1]{ACF02} \\
-Stack model of the rewards (Lemma~\ref{lem:stack}) & \citet[Section~1]{ACF02} \\
+UCB analysis by a decomposition on the count (Lemmas~\ref{lem:decomposition}, \ref{lem:termA}, \ref{lem:termC}) & \citet[proof of Theorem~1]{ACF02}; for a capped index, the split between a low index of the optimal arm and a high index of the suboptimal arm (Lemma~\ref{lem:decomposition}) is in \citet[proof sketch of Theorem~3]{ZB17} \\
+Union over the values of a random count (Lemma~\ref{lem:termA}) or of a random size (Proposition~\ref{prop:subpoly}) & for counts, \citet[proof of Theorem~1]{ACF02}, described as optional skipping by \citet[Section~4.1, Example~1]{GHMS22} \\
+Each value of the count used at most once (Lemmas~\ref{lem:decomposition}, \ref{lem:termC}) & \citet[Remark~8]{BK96}; see also \citet[Section~4.1, Example~2]{GHMS22} \\
+Stack model of the rewards (Definition~\ref{def:stack}), law of its history (Lemma~\ref{lem:stack}) & the model, \citet[Section~1]{ACF02}; the law, \citet[Section~4.6 and Exercise~4.4]{LS}; the root is Doob's optional skipping, as recalled by \citet[Section~4.1]{GHMS22} \\
 Concentration (Lemmas~\ref{lem:termA}--\ref{lem:termC}) & \citet{H63} \\
-UCB index capped by (the minimum with) a bound built from the source data and the drift bound (Definition~\ref{def:bcucb}) & \citet[Section~4, Algorithm~1]{CL24} \\
+UCB index capped by (the minimum with) a bound built from the source data and the drift bound (Definition~\ref{def:bcucb}) & for a known bound derived from a source agent, \citet[Section~5, Algorithm~1]{ZB17}; for a bound built from offline samples and a bias bound, \citet[Section~4, Algorithm~1]{CL24} \\
+Mean of the last observations only (the cap \eqref{eq:cap}) & for other purposes, \citet[Section~1, Algorithm~3]{GM11}, over the last rounds; for the last block of observations of one arm, \citet[Section~2]{BKM20}, whose algorithm LB-SDA is analysed by \citet[Section~3]{BRC21} \\
 Size rules, prior bandit games and the mixture over the source data (Theorem~\ref{thm:main}(a), \eqref{eq:mixture}) & \citet{INC-P003} \\
 Exploiting a bound valid only at fixed sample sizes by a data-dependent stopping (Theorem~\ref{thm:main}(c)) & the optional-stopping problem of sequential analysis, as recalled by \citet[Section~2.1]{Sha23}: see also \citet{Gre38}, \citet{Fel40}, \citet[Section~4]{R52} and \citet{Ans54}; the level of repeated significance tests, \citet{AMR69} as described by \citet[Section~2]{Lai01} \\
 \bottomrule
@@ -959,6 +1019,8 @@ $\Cl,\Cgame,\Cdet$ & classes of consistent learners & Definition~\ref{def:classe
 $\w$, $\mt_t$ & cap margin, block length & Section~\ref{sec:main} \\
 $\Bk_k(t)$, $\Gk_k(t)$ & block mean, cap & \eqref{eq:cap} \\
 $\muhat_k(t)$, $\ucb_k(t)$, $\U_k(t)$ & online mean, UCB1 index, index of \bcucb{} & \eqref{eq:index} \\
+$\sy{s:kinf}{\mathcal K_{\inf}}(P,\mu)$ & infimum of $\KL(P,Q)$ over laws $Q$ of mean above $\mu$ & Section~\ref{sec:examples} \\
+$\sy{s:nuhat}{\hat\nu}_k(t)$, $\sy{s:nuhatp}{\hat\nu'}_k$ & empirical laws, online and source & Section~\ref{sec:examples} \\
 \sy{s:ell}{$\ell$}, $\Eon$, $\Ecap$, $\Esub$ & count threshold, counting terms of the proof of (b) & Definition~\ref{def:terms} \\
 \bottomrule
 \end{tabular}

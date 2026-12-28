@@ -180,3 +180,50 @@ Verdict: not affected. `paper.tex` unchanged; `depends_on` moved to `P007v2`; a 
   \texttt{UCB-P}, `lem:3-unif`): each has its range, or is real at $T=2$ (`DOSSIER.md`, Sanity checks). No other change.
 - Frozen statements: those of the three lemmas already carry $T\ge3$, so none should have to change (the
   `Resolved by` line is left to `formalize-statements`).
+
+## 2026-12-28, revise (erratum E2 and attributions, version 3), claude-opus-5-6
+
+- **E2, fixed.** (1) $\log\log T$ is $1.9326$ at $T=10^3$ and $3.0313$ at $T=10^9$; it passes $2$ at $T\approx1618.2$ and $3$ at
+  $T\approx5.285\cdot10^8$. The introduction now says "between $1.9$ and $3.1$". (2) Figure `fig:profile`: among the 49
+  curves with a saved file, one decrease between consecutive gaps (Thompson sampling, $K=2$, $T=10^4$,
+  $0.10857\to0.10885$: $3.2566\to3.2475$, standard errors $0.0505$ and $0.0500$). The text now says "up to the noise" and
+  names it. Script `sims/check_erratum_e2.py`, output `out/check_erratum_e2.txt`. For $K=2$, $T=10^5$, KL-UCB-switch and
+  MOSS have the exact representation only, no simulation file.
+- **Attributions, corrected** in the same version, as the owner asked on 2026-12-28. Sources: the audit
+  `catalogue/attribution/P009.md`. The list of places is in `DOSSIER.md`, Changes, Version 3.
+- **Checked in the sources before citing:** [L16] Theorem 1, (6), Theorem 5 and the remark of p. 8 (arXiv v3);
+  [Mai17] in the PMLR version: Theorems 17 to 19 are Theorems 1 to 3 of arXiv v1, and the one-dimensional lemma (Lemma 9 of
+  arXiv v1) was not found there. It is therefore cited as the lemma of the arXiv version.
+- **Our computation, not in the sources:** Lai's level at a fixed gap is $\log N+(\xi-1)\log\log N+O(1)$ at the exit count,
+  so $\xi=-3/2$ there is the coefficient $-5/2$, and a bounded failure cost ($\xi\ge-1/2$) is $-3/2$. The paper says that it is
+  a computation, for upper bounds only.
+- No node, proof, macro, label or `\uses` changed (compared with version 2 by a script).
+
+## 2026-12-28, revise (round 1 on version 3: scope SC1.1–SC1.6, proofs PF1.1), claude-opus-5-6
+
+- **SC1.1, fixed.** The level is in [Lai87, Example 1, (2.29)] ($\xi=-1/2$), after Chernoff and Ray (1965). Checked again:
+  `sims/check_levels.py`, part (a), gives $g(n/N)-(\log N-\frac32\log\log N)\to-\log c-\frac12\log16\pi$ at $n=c\log N$. The same boundary
+  is (6.10) of Lai (2001), read this time. Changed: `sec:related`, the comparison after `thm:main`, the row Lai87 of
+  `tab:comparison`, `sec:attribution` (item 1), and K113, K115, K122 in the dossier.
+- **SC1.2, fixed, first source not settled.** The inequality for two laws is older than Paulsen, but its first source was not
+  read. Read: [ARR25, p. 5] (lower bounds "established earlier" by Wald (1945) and Farrell (1964)) and [Lai97, §1.3]
+  (the one-sided SPRT minimises $E_1T$ under $P_0(T<\infty)\le\alpha$, after Chow, Robbins and Siegmund 1971). Not read: DR67 again
+  (our note of its §5 says "remarks" only; whoever opens it should look there for $E_\theta T\ge2\log(1/b)/\theta^2$) and Lerche's
+  chapter (IMS Lecture Notes 8, 1986, (3)). The paper says "classical", with DR67 as "see also".
+- **SC1.3, fixed.** The two printed reasons held for RZ24 only. Part (b) of `sims/check_levels.py`: with $c_{\mathrm M}=1/2$ the level of
+  L18 is above ours at every ratio of the table; that of LS is above for $n/s\ge e$ and below for $n/s\le1$; that of RZ24 is at
+  most ours for $n/s\ge e$, where its lemma would do, and has no value for $s>n$.
+- **SC1.4, SC1.5, fixed** (`sec:attribution`, item 2; `sec:related`).
+- **SC1.6, disputed in part.** The sentence is true: directions are numbered per roadmap. P014 and P015 are in `BatchedBandits`,
+  P016 in `TransferBandits`; no other paper of `StochasticBandits` has D1 or D2 in its META.toml. The dossier now says it, with a
+  line on P017, which cites `thm:main`.
+- **PF1.1, fixed:** `lem:crossing` added to the `\uses` of `lem:3-pstar`, `lem:3-unif` and `lem:3-pointwise`. No cycle: `lem:crossing`
+  uses none of them. `certify.py` ignores `\uses` when it compares the text of the nodes, so level 2 is not affected.
+- No statement, proof, macro or label changed.
+
+## 2026-12-28, revise (repair: conflict with `main`), claude-opus-5-6
+
+- Rebased on `main` at ce0f65f, after the merge of P004 v2 (#632). One conflict, in `literature/index.md`: two adjacent rows,
+  AMS09 (changed on `main`) and ARR25 (changed here). Each side's row is kept; a row-by-row comparison with the merge base
+  shows that no row was changed by both.
+- No defect to answer, and nothing else changed in this directory: the paper, the dossier and `refs.bib` are those of round 1.

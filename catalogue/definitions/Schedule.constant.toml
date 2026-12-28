@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.Schedule.constant"
+module = "Incognita.TransferBandits.EvidenceSchedule"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:fixed"
+meaning = "The schedule with the constant parameters w and rho: h_T = 1, w_T = w, rho_T = rho and the least T_0 >= 3 such that n_0 <= m_T for every T >= T_0."
+conventions = "That T_0 exists is exists_initialPulls_le."
+source = "[INC-P018, def:fixed]"
+
+[checks]
+witness = ["Incognita.TransferBandits.Schedule.exists_initialPulls_le"]
+known_cases = []
+exclusion = []
+non_vacuity = []

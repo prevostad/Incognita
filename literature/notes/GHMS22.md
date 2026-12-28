@@ -25,7 +25,8 @@ the mean; $\mathrm{Ber}(p)$ the Bernoulli law.
 - **Lemma 11 (regularity of $\mathcal K_{\inf}$), p. 21.** "For all $\nu\in\mathcal P[0,1]$ and all $\mu\in(0,1)$,
   $\forall\varepsilon\in[0,\mu]$, $\mathcal K_{\inf}(\nu,\mu)\leqslant\mathcal K_{\inf}(\nu,\mu-\varepsilon)+\frac{\varepsilon}{1-\mu}$, (19) and
   $\forall\varepsilon\in[0,\mu-\mathrm E(\nu)]$, $\mathcal K_{\inf}(\nu,\mu)\geqslant\mathcal K_{\inf}(\nu,\mu-\varepsilon)+2\varepsilon^2$. (20)"
-  The text before it: (20) "relies on the same arguments as (7), namely, the data-processing inequality
+  The text before it (§4.4.1, p. 20 of the arXiv v3 PDF, text layer, 2026-12-28): (19) "first appeared as Lemma 7 in
+  Honda and Takemura (2015), see also Garivier et al. (2019, Lemma 3) for a later but simpler proof"; (20) "relies on the same arguments as (7), namely, the data-processing inequality
   for Kullback-Leibler divergences and Pinsker's inequality".
 - **Corollary 12, p. 21.** "For all $\nu\in\mathcal P[0,1]$, the function $\mathcal K_{\inf}(\nu,\cdot):\mu\in(0,1)\mapsto\mathcal K_{\inf}(\nu,\mu)$ is
   left-continuous. In particular, on the one hand, $\mathcal K_{\inf}(\nu,\mathrm E(\nu))=0$ whenever $\mathrm E(\nu)\in(0,1)$, and on
@@ -72,3 +73,5 @@ the mean; $\mathrm{Ber}(p)$ the Bernoulli law.
   `papers/P001-minimax-constant/paper.tex`: KL-UCB-switch (no part cited).
 - `Incognita/BatchedBandits/Deviations.lean`, `KInf/Deviations.lean`, `DualGrid.lean`: docstrings,
   `[GHMS22, Section 2.3]`.
+- `papers/P004-imed-finite-variance/paper.tex` (version 2, 2026-12-28): Lemma 11, (19) and Appendix B.1 for the level
+  shift, Corollary 12 for the non-strict inequality, Section 4.1 for optional skipping.

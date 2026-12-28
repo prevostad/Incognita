@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.cellLaw"
+module = "Incognita.TransferBandits.LaplaceEvidence"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:cells"
+meaning = "The law P^(h) of the cell of level h of an observation of law P."
+conventions = "A measure on Fin (2^h)."
+source = "[INC-P018, def:cells]"
+
+[checks]
+witness = ["Incognita.TransferBandits.isProbabilityMeasure_cellLaw"]
+known_cases = []
+exclusion = []
+non_vacuity = []

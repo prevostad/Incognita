@@ -1,4 +1,4 @@
-# Dossier of P010-deterministic-vs-adaptive-sources, version 1
+# Dossier of P010-deterministic-vs-adaptive-sources, version 2
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -66,6 +66,11 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   so it says nothing on $\mathcal C^{\rm game}_L$ or $\mathcal C_L$, and MIN-UCB is not a
   separating learner as far as we can tell (see the notebook, 2026-12-10: a union over the sizes
   seems to show MIN-UCB $\in\mathcal C_L$; not claimed in the paper, posed as `oq:natural` (i)).
+- **ZB17** (Zhang–Bareinboim, IJCAI 2017, §5, Algorithm 1, Theorem 3; found by the attribution audit). B-kl-UCB takes
+  $\min\{U_x(t),h_x\}$, a kl-UCB index capped by a known upper bound $h_x$ on the mean, computed from the observational law of a
+  source agent: the structure of BC-UCB's index, before CL24. Attempt to derive `thm:main`: $h_x$ is a number given to the
+  learner, with no sample and no size, so no source strategy enters; its lower bound (Theorem 4) is over classically consistent
+  strategies. Nothing on the classes.
 - **CTTS26** (Chandak–Tkachuk–Tan–Szepesvári, arXiv:2610.12990v1, App. C, Prop. C.1, Remark 2):
   offline-to-online linear bandits with a fixed offline design; Prop. C.1 shows that a
   fixed-design confidence interval for $\langle e_d,\theta\rangle$ loses its coverage under an
@@ -95,6 +100,12 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
 
 - $K=2$: item (c) gives $\mathbb E N_2(T)\ge(1-e^{-T})(T-1)$; the simulation gives 9999 at $T=10^4$
   (arm 1 pulled once). With fixed sizes, BC-UCB behaves like UCB1 on the example (312 vs 313 pulls).
+- Numbers of `sec:examples` (version 2, 1000 runs, standard errors in brackets): BC-UCB 311.7 (0.3), UCB1 313.1 (0.3), KL-UCB with
+  $\mathcal K_{\inf}$ 15.0 (0.02), KL-UCB-Transfer 2.1 (0.08). They agree with the evidence of E1 (15.0 and 1.9, other seeds and
+  another program). Check: $\mathcal K_{\inf}(\delta_{0.6},0.8)=\log2$ and
+  $(\log T+\log\log T)/\log2\approx16.5$ at $T=10^4$. kl-UCB with the Bernoulli divergence, the curve of version 1, gives 89.1.
+- The index of arm 2 under KL-UCB-Transfer: with $N_2\ge1$ and 300 source values, at most 0.8140 at $t=T$ (the level increases with $t$),
+  below the 0.815 of the text.
 - $N'_k=0$ or $N'_k<b_t$: cap $=+\infty$, BC-UCB is UCB1; item (b) holds (term $E_{\rm cap}=0$).
 - Boundary $\mu_{k^\star}=\mu'_{k^\star}+L_{k^\star}$: allowed in item (b) (only $\le$ used).
 - Ties: $\min\arg\max$; in (c) the inequalities $U_1<\mu_2<U_2$ are strict, so ties do not matter.
@@ -154,6 +165,11 @@ All on 2026-12-10:
   Crossref bibliographic queries for Feller 1940 and Greenwood 1938 (no record; the second refused,
   429).
 
+- 2026-12-28 (version 2): no new search on novelty; the queries for the attributions are the 20 of `catalogue/attribution/P010.md`. Pages
+  opened: the arXiv and PMLR pages of BRC21 (metadata), and the PDFs listed under Reading notes.
+- 2026-12-28 (version 2, revision round 1): `Baudry Kaufmann Maillard "Sub-sampling for Efficient Non-Parametric Bandit Exploration" NeurIPS 2020
+  proceedings volume 33 pages`; opened: the arXiv page and PDF of BKM20, its NeurIPS page and BibTeX file, the arXiv PDF of BRC21 again.
+
 ## Reading notes
 
 - INC-P003 v1: `paper.tex` lines 200–520 (setting, `def:consistency`, `def:prior-game`,
@@ -161,9 +177,17 @@ All on 2026-12-10:
 - INC-P008 v1: `thm:main` statement.
 - ACF02: as recorded in `literature/index.md` (§1 model, Theorem 1, Figure 1, proof of Theorem 1).
 - PMRM26, PMM25: as recorded in `literature/index.md` and KNOWN.md; cited for the setting,
-  KL-UCB-Transfer (Section 4) and the class (Section 4.2, quoted by P003).
+  KL-UCB-Transfer (Section 5.2) and the class (Section 4.2, quoted by P003).
 - H63: classic (Hoeffding's inequality), cited for a standard fact.
-- CGMMS13: KL-UCB (Algorithm 1), used in the simulations.
+- CGMMS13 (arXiv v4): §5, Algorithm 3 (empirical KL-UCB), Theorem 2 (the level $\log t+\log\log t$), used in the simulations; §6.1
+  (kl-UCB with the Bernoulli divergence), no longer used in the paper. Theorem 2 applies to the example (finite supports, positive means,
+  $\mu^\star=0.8<1$).
+- PMRM26 (arXiv v1): §5.1–§5.2 read again for version 2 (the indices, $\delta_t=\ln t+\ln\ln t$, Algorithm 1). Its Algorithm 1 breaks ties
+  uniformly at random; the simulation takes the smallest arm, as the paper says.
+- For the attributions of version 2: ZB17 (§5), GM11 (arXiv v1, §1, Algorithm 3), BKM20 (arXiv v1, §1–§2), BRC21 (arXiv v1, abstract, §1,
+  §3.1, statement of Theorem 1), GHMS22 (arXiv v3, §4.1) and
+  LS (online edition, §4.6, Exercise 4.4), text layers read on 2026-12-28; BK96 (Remark 8) as recorded in `literature/notes/BK96.md`. Doob
+  (1936, 1953) is not read: the paper names Doob's optional skipping only as GHMS22 recalls it.
 - INC-P003 v1: `lem:mixture` (l. 868–874), restated as `cite:INC-P003-lem:mixture` (revision round 1).
 - CL24 (v2): as recorded in `literature/index.md` (§2.1, §4 Algorithm 1, Lemma 1, Theorem 2,
   Corollary 1, Definitions 1–3, Theorem 3).
@@ -174,6 +198,38 @@ All on 2026-12-10:
   `literature/notes/Sha23.md`. Gre38, Fel40, DR67b: not read (metadata from Sha23's references and,
   for DR67b, Crossref); cited as "see also".
 - DR67: as recorded in `literature/notes/DR67.md` ((8), p. 1189).
+
+## Changes (version 2, 2026-12-28: erratum E1 and the attributions)
+
+By `revise`, Claude Opus 5.6. No definition, lemma, theorem, proposition, algorithm, macro or proof changes: every environment and its
+label are those of version 1, and `depends_on` is unchanged. No frozen statement is concerned.
+
+Erratum E1 (`sec:examples`, `fig:counts`):
+- KL-UCB is simulated with the index of CGMMS13, Algorithm 3 ($\mathcal K_{\inf}$, level $\log t+\log\log t$); version 1 ran kl-UCB with the
+  Bernoulli divergence under that name. New displays `eq:klucb` and `eq:klucb-transfer` give both indices.
+- "Setup" is split in "Algorithms" and "Setup"; 1000 runs instead of 50; new figure.
+- Interpretation: KL-UCB about 15 pulls (was 89), KL-UCB-Transfer about 2; the passage from 15 to 2 is the effect of the source term. New: why
+  UCB1 and KL-UCB differ, and why the curve of BC-UCB with fixed sizes stays flat up to $t\approx100$ and joins that of UCB1 near $t=500$ (its
+  cap on arm 2 binds; the curve was the same in version 1, which did not explain it). The phrase "its source term excludes arm 2 from the start"
+  is replaced by a bound on the index of arm 2.
+
+Attributions (`catalogue/attribution/P010.md`; owner's answer of 2026-12-28), text only:
+- capped index: ZB17 before CL24 (`sec:related`, `sec:attribution`); its two-term split, next to ACF02, for `lem:decomposition`;
+- `lem:stack`: LS §4.6 and Exercise 4.4 for the law of the history (a sentence after the lemma, a row of `sec:attribution`), Doob's optional
+  skipping through GHMS22 §4.1; ACF02 §1 for the model only;
+- the union over the values of a count or of a size, and each value of the count used once (`lem:termA`, `lem:termC`, `prop:subpoly`): ACF02,
+  BK96 Remark 8, GHMS22 §4.1;
+- averages over the last observations only: GM11; for the last block of one arm, BKM20 (LB-SDA), analysed by BRC21.
+
+Title block: version note and date.
+
+Revision round 1 of version 2 (2026-12-28), text outside the nodes only:
+- LB-SDA and its last-block average credited to BKM20 instead of BRC21, which keeps the analysis (`sec:related`, `sec:attribution`; SC1.1);
+- $\mathcal K_{\inf}$, $\hat\nu_k(t)$ and $\hat\nu'_k$ have an anchor in `sec:examples` and a row in `sec:notation`; Section 2 refers to
+  `eq:klucb-transfer` instead of using $\mathcal K_{\inf}$ before its definition (SC1.2);
+- interpretation of `fig:counts`: two causes for the gap between UCB1 and KL-UCB, the exploration of UCB1 (313 to 89 pulls) and the whole
+  empirical law (89 to 15) (SC1.3);
+- `eq:klucb-transfer`: the source term is 0 when $N'_k=0$ (PF1.3).
 
 ## Changes (revision round 1, 2026-12-10)
 

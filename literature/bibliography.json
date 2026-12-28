@@ -1194,22 +1194,39 @@
         }
       ],
       "container-title": "34th Annual European Symposium on Algorithms (ESA 2026)",
-      "collection-title": "LIPIcs",
+      "collection-title": "Leibniz International Proceedings in Informatics (LIPIcs)",
       "volume": "388",
-      "page": "158",
+      "page": "158:1-158:15",
       "issued": {
         "date-parts": [
           [
             2026
           ]
         ]
-      }
+      },
+      "editor": [
+        {
+          "family": "Bille",
+          "given": "Philip"
+        },
+        {
+          "family": "Pettie",
+          "given": "Seth"
+        },
+        {
+          "family": "Storandt",
+          "given": "Sabine"
+        }
+      ],
+      "publisher": "Schloss Dagstuhl – Leibniz-Zentrum für Informatik",
+      "ISBN": "978-3-95977-445-1",
+      "DOI": "10.4230/LIPIcs.ESA.2026.158"
     },
     "identifiers": {
       "doi": "10.4230/LIPIcs.ESA.2026.158",
       "arxiv": "2608.24630"
     },
-    "version": "arXiv v1 (26 Aug 2026)"
+    "version": "arXiv v1 (25 Aug 2026)"
   },
   "BBK21": {
     "uri": "https://doi.org/10.1287/mnsc.2020.3605",
@@ -1761,6 +1778,43 @@
     "identifiers": {},
     "version": ""
   },
+  "BKM20": {
+    "uri": "https://proceedings.neurips.cc/paper/2020/hash/3ab6be46e1d6b21d59a3c3a0b9d0f6ef-Abstract.html",
+    "citation": {
+      "id": "BKM20",
+      "type": "paper-conference",
+      "title": "Sub-sampling for Efficient Non-Parametric Bandit Exploration",
+      "author": [
+        {
+          "family": "Baudry",
+          "given": "Dorian"
+        },
+        {
+          "family": "Kaufmann",
+          "given": "Emilie"
+        },
+        {
+          "family": "Maillard",
+          "given": "Odalric-Ambrym"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems 33 (NeurIPS 2020)",
+      "volume": "33",
+      "page": "5468-5478",
+      "publisher": "Curran Associates, Inc.",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2010.14323"
+    },
+    "version": "arXiv v1 (27 Oct 2020)"
+  },
   "BKMS22": {
     "uri": "https://jmlr.org/papers/v23/20-1384.html",
     "citation": {
@@ -2087,6 +2141,54 @@
     },
     "version": ""
   },
+  "BRC21": {
+    "uri": "https://proceedings.mlr.press/v139/baudry21b.html",
+    "citation": {
+      "id": "BRC21",
+      "type": "paper-conference",
+      "title": "On Limited-Memory Subsampling Strategies for Bandits",
+      "author": [
+        {
+          "family": "Baudry",
+          "given": "Dorian"
+        },
+        {
+          "family": "Russac",
+          "given": "Yoan"
+        },
+        {
+          "family": "Cappé",
+          "given": "Olivier"
+        }
+      ],
+      "container-title": "Proceedings of the 38th International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Meila",
+          "given": "Marina"
+        },
+        {
+          "family": "Zhang",
+          "given": "Tong"
+        }
+      ],
+      "volume": "139",
+      "page": "727-737",
+      "publisher": "PMLR",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2106.10935"
+    },
+    "version": "arXiv v1 (21 Jun 2021)"
+  },
   "BS12": {
     "uri": "https://proceedings.mlr.press/v23/bubeck12b.html",
     "citation": {
@@ -2205,6 +2307,45 @@
       "doi": "10.1287/opre.1090.0796"
     },
     "version": ""
+  },
+  "BSX22": {
+    "uri": "https://doi.org/10.1287/mnsc.2022.4322",
+    "citation": {
+      "id": "BSX22",
+      "type": "article-journal",
+      "title": "Online Pricing with Offline Data: Phase Transition and Inverse Square Law",
+      "author": [
+        {
+          "family": "Bu",
+          "given": "Jinzhi"
+        },
+        {
+          "family": "Simchi-Levi",
+          "given": "David"
+        },
+        {
+          "family": "Xu",
+          "given": "Yunzong"
+        }
+      ],
+      "container-title": "Management Science",
+      "volume": "68",
+      "issue": "12",
+      "page": "8568-8588",
+      "DOI": "10.1287/mnsc.2022.4322",
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1287/mnsc.2022.4322",
+      "arxiv": "1910.08693"
+    },
+    "version": "arXiv v7 (17 Nov 2021)"
   },
   "BT24": {
     "uri": "https://arxiv.org/abs/2403.18782",
@@ -2827,7 +2968,8 @@
             2008
           ]
         ]
-      }
+      },
+      "DOI": "10.1007/s00453-007-9005-x"
     },
     "identifiers": {
       "doi": "10.1007/s00453-007-9005-x",
@@ -3672,10 +3814,10 @@
     "version": ""
   },
   "DK19": {
-    "uri": "https://arxiv.org/abs/1902.03475",
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2019/hash/60cb558c40e4f18479664069d9642d5a-Abstract.html",
     "citation": {
       "id": "DK19",
-      "type": "article",
+      "type": "paper-conference",
       "title": "Pure Exploration with Multiple Correct Answers",
       "author": [
         {
@@ -3690,12 +3832,39 @@
       "issued": {
         "date-parts": [
           [
-            2019,
-            2,
-            9
+            2019
           ]
         ]
-      }
+      },
+      "container-title": "Advances in Neural Information Processing Systems",
+      "volume": "32",
+      "editor": [
+        {
+          "family": "Wallach",
+          "given": "H."
+        },
+        {
+          "family": "Larochelle",
+          "given": "H."
+        },
+        {
+          "family": "Beygelzimer",
+          "given": "A."
+        },
+        {
+          "family": "d'Alché-Buc",
+          "given": "F."
+        },
+        {
+          "family": "Fox",
+          "given": "E."
+        },
+        {
+          "family": "Garnett",
+          "given": "R."
+        }
+      ],
+      "publisher": "Curran Associates, Inc."
     },
     "identifiers": {
       "arxiv": "1902.03475"
@@ -4175,7 +4344,11 @@
             1958
           ]
         ]
-      }
+      },
+      "collection-title": "Pure and Applied Mathematics",
+      "volume": "7",
+      "publisher-place": "New York",
+      "note": "With the assistance of William G. Bade and Robert G. Bartle"
     },
     "identifiers": {},
     "version": ""
@@ -4284,6 +4457,41 @@
         "date-parts": [
           [
             1987
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
+  "EMM06": {
+    "uri": "https://www.jmlr.org/papers/v7/evendar06a.html",
+    "citation": {
+      "id": "EMM06",
+      "type": "article-journal",
+      "title": "Action Elimination and Stopping Conditions for the Multi-Armed Bandit and Reinforcement Learning Problems",
+      "author": [
+        {
+          "family": "Even-Dar",
+          "given": "Eyal"
+        },
+        {
+          "family": "Mannor",
+          "given": "Shie"
+        },
+        {
+          "family": "Mansour",
+          "given": "Yishay"
+        }
+      ],
+      "container-title": "Journal of Machine Learning Research",
+      "volume": "7",
+      "issue": "39",
+      "page": "1079-1105",
+      "issued": {
+        "date-parts": [
+          [
+            2006
           ]
         ]
       }
@@ -5236,6 +5444,62 @@
       "arxiv": "0805.3415",
       "doi": "10.1007/978-3-642-24412-4_16"
     },
+    "version": ""
+  },
+  "GM18": {
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2018/hash/9e740b84bb48a64dde25061566299467-Abstract.html",
+    "citation": {
+      "id": "GM18",
+      "type": "paper-conference",
+      "title": "Adaptive Learning with Unknown Information Flows",
+      "author": [
+        {
+          "family": "Gur",
+          "given": "Yonatan"
+        },
+        {
+          "family": "Momeni",
+          "given": "Ahmadreza"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "issued": {
+        "date-parts": [
+          [
+            2018
+          ]
+        ]
+      },
+      "volume": "31",
+      "publisher": "Curran Associates, Inc.",
+      "editor": [
+        {
+          "family": "Bengio",
+          "given": "S."
+        },
+        {
+          "family": "Wallach",
+          "given": "H."
+        },
+        {
+          "family": "Larochelle",
+          "given": "H."
+        },
+        {
+          "family": "Grauman",
+          "given": "K."
+        },
+        {
+          "family": "Cesa-Bianchi",
+          "given": "N."
+        },
+        {
+          "family": "Garnett",
+          "given": "R."
+        }
+      ]
+    },
+    "identifiers": {},
     "version": ""
   },
   "GM22": {
@@ -6575,10 +6839,10 @@
     "version": ""
   },
   "JKMDLV20": {
-    "uri": "https://arxiv.org/abs/2006.05879",
+    "uri": "https://proceedings.neurips.cc/paper/2020/hash/0d85eb24e2add96ff1a7021f83c1abc9-Abstract.html",
     "citation": {
       "id": "JKMDLV20",
-      "type": "article",
+      "type": "paper-conference",
       "title": "Planning in Markov Decision Processes with Gap-Dependent Sample Complexity",
       "author": [
         {
@@ -6609,12 +6873,36 @@
       "issued": {
         "date-parts": [
           [
-            2020,
-            6,
-            10
+            2020
           ]
         ]
-      }
+      },
+      "container-title": "Advances in Neural Information Processing Systems",
+      "volume": "33",
+      "page": "1253-1263",
+      "editor": [
+        {
+          "family": "Larochelle",
+          "given": "H."
+        },
+        {
+          "family": "Ranzato",
+          "given": "M."
+        },
+        {
+          "family": "Hadsell",
+          "given": "R."
+        },
+        {
+          "family": "Balcan",
+          "given": "M. F."
+        },
+        {
+          "family": "Lin",
+          "given": "H."
+        }
+      ],
+      "publisher": "Curran Associates, Inc."
     },
     "identifiers": {
       "arxiv": "2006.05879"
@@ -8486,6 +8774,74 @@
     },
     "identifiers": {
       "arxiv": "2605.10289"
+    },
+    "version": ""
+  },
+  "LHCS23": {
+    "uri": "https://proceedings.mlr.press/v202/lee23d.html",
+    "citation": {
+      "id": "LHCS23",
+      "type": "paper-conference",
+      "title": "Optimality of Thompson Sampling with Noninformative Priors for Pareto Bandits",
+      "author": [
+        {
+          "family": "Lee",
+          "given": "Jongyeong"
+        },
+        {
+          "family": "Honda",
+          "given": "Junya"
+        },
+        {
+          "family": "Chiang",
+          "given": "Chao-Kai"
+        },
+        {
+          "family": "Sugiyama",
+          "given": "Masashi"
+        }
+      ],
+      "container-title": "Proceedings of the 40th International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "202",
+      "page": "18810-18851",
+      "publisher": "PMLR",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      },
+      "editor": [
+        {
+          "family": "Krause",
+          "given": "Andreas"
+        },
+        {
+          "family": "Brunskill",
+          "given": "Emma"
+        },
+        {
+          "family": "Cho",
+          "given": "Kyunghyun"
+        },
+        {
+          "family": "Engelhardt",
+          "given": "Barbara"
+        },
+        {
+          "family": "Sabato",
+          "given": "Sivan"
+        },
+        {
+          "family": "Scarlett",
+          "given": "Jonathan"
+        }
+      ]
+    },
+    "identifiers": {
+      "arxiv": "2302.01544"
     },
     "version": ""
   },
@@ -10394,6 +10750,41 @@
         "date-parts": [
           [
             2003
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
+  "Put63": {
+    "uri": "http://fitelson.org/confirmation/carnap_schilpp_volume.pdf",
+    "citation": {
+      "id": "Put63",
+      "type": "chapter",
+      "title": "\"Degree of Confirmation\" and Inductive Logic",
+      "author": [
+        {
+          "family": "Putnam",
+          "given": "Hilary"
+        }
+      ],
+      "editor": [
+        {
+          "family": "Schilpp",
+          "given": "Paul Arthur"
+        }
+      ],
+      "container-title": "The Philosophy of Rudolf Carnap",
+      "collection-title": "The Library of Living Philosophers",
+      "collection-number": "11",
+      "publisher": "Open Court",
+      "publisher-place": "La Salle, Illinois",
+      "page": "761-783",
+      "issued": {
+        "date-parts": [
+          [
+            1963
           ]
         ]
       }

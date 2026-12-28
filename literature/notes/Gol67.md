@@ -32,8 +32,8 @@ Copied from the page images.
 
 ## Where Incognita uses it
 
-`papers/P011-doubly-anytime-all-rounds/`: "see also", for the construction in stages of an input against a
-learner (Section "How the proofs work" and the Appendix "Sources of the techniques", for `lem:diagonal`). The
+`papers/P011-doubly-anytime-all-rounds/` (cited for the proofs of Theorems I.5 and I.8 since version 2; "see also" in
+version 1), for the construction in stages of an input against a learner, after [Put63](Put63.md) (Section "How the proofs work" and the Appendix "Sources of the techniques", for `lem:diagonal`). The
 description agrees with the source. Both constructions continue the current prefix by an input on which the
 learner's guarantee applies, wait for the learner's behaviour that this guarantee forces, then change the input.
 P011's Lemma `lem:diagonal` is not in the source. See `catalogue/attribution/P011.md`.

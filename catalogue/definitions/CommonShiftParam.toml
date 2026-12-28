@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.CommonShiftParam"
+module = "Incognita.TransferBandits.StructuredExamples"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "prop:shift"
+meaning = "The parameters (mu, b) of the common-shift model: mu_k and mu_k + b in [mu_low, 1 - mu_low], |b| <= b_max."
+conventions = "A subtype of (alpha -> R) x R, with its metric."
+source = "[INC-P018, prop:shift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

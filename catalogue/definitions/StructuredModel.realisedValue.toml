@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.realisedValue"
+module = "Incognita.TransferBandits.StructuredGame"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:realised"
+meaning = "The realised value v_T: the least cost of the allocations with sum_{k != k_star} x_k kappa_k(theta, vartheta) >= log T - lambda_T(vartheta) for every alternative."
+conventions = "The log-likelihood ratios lambda_T are an argument, in [-infinity, infinity], because prop:literal chooses versions of the densities. The cost is P012's allocationCost."
+source = "[INC-P018, def:realised]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.realisedValue_zero"]
+exclusion = []
+non_vacuity = []

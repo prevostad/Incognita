@@ -41,6 +41,9 @@ The definitions of p. 8, (6), Theorem 3.2 and Lemmas 3.4 and 3.6 are copied verb
   Then, $\sum_{i=1}^ne^{-2cCF(\Delta_i)\Delta_i^2}\le4\alpha$. (7)"
 - **Corollary 3.3 (p. 10), summary, not copied.** It generalises Farrell's lower bound for one-sided tests in a
   one-parameter exponential family. Farrell (1964) is cited for the "Farrell regime" (p. 5).
+- **Related work (p. 5; text layer, Claude Opus 5.6 (revise, P009), 2026-12-28).** Robbins and Siegmund (1974) showed that
+  the expected sample sizes of their tests "matched the two lower bounds established earlier by Wald [1945] and Farrell
+  [1964]". So the authors credit the lower bound $\log(1/\alpha)/\mathrm{KL}$ (small error, fixed gap) to Wald (1945), not read here.
 - **v1 differs (summary).** Its Theorem 3.2 has no $\mathcal S_C$ and its Lemma 3.6 no common anchor (the step
   "optimizing the right-hand side over $P'$" does not hold for a sum without a common minimiser); v2 adds the
   anchor, and its Remark 2 (p. 9) says that a fully assumption-free Farrell bound is false.
@@ -55,4 +58,4 @@ by Lemma 3.4 (a single-alternative change of measure, proved by data processing,
 
 `papers/P009-regret-beyond-log/`: related work, Table of the Appendix "Sources of the techniques" (a sum of
 one-alternative changes of measure over disjoint scales, close to the anytime argument of `thm:lower`(ii), with an
-exponent $2\lambda$ and no factor $\sqrt\lambda$).
+exponent $2\lambda$ and no factor $\sqrt\lambda$). Version 3 (2026-12-28) also cites p. 5 for the credit to Wald (1945).

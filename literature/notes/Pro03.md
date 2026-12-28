@@ -38,3 +38,5 @@ weighting of the stages.
 `catalogue/attribution/P015.md`: precursor, for two stages and one known null value, of the sum over the batches of
 $m_{c,j}(\bar X_{c,j}-\mu_c)^2$ and of its $\chi^2$ moments (`lem:noise`, `def:noise`). Not there: several arms, unknown means, a minimum over the
 means (the dispersion), a bandit.
+
+`papers/P015-optimality-vs-gap-uniformity/paper.tex` (version 3, 2026-12-28): `sec:overview` and `sec:attribution`, independence of the stage scores and sum of their squares.
