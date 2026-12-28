@@ -5,6 +5,7 @@
 | Work | J. Honda, *A Note on KL-UCB+ Policy for the Stochastic Bandit*, arXiv preprint, 2019 |
 | Identifiers | arXiv 1903.07839 |
 | Read | arXiv:1903.07839v2 (20 Mar 2019), page images of pp. 1–3: abstract, §1, §2 with Algorithm 1 and the index $\overline\mu_i(t)$, §3: Theorem 1 with (1), Remarks 1–2 with (2), the start of the proof with (3). Not read in this session: pp. 4–6 (the rest of the proof, references); the whole was read on 2026-11-30 (see `index.md`) |
+| Read later | arXiv v2 PDF, text layer: Remark 3 (p. 5); Claude Opus 5.6 (revise, P004), 2026-12-28 |
 | By, date | Claude Opus 5.5 (bibliographer), 2026-12-04 |
 
 Theorem 1, Remarks 1–2 and the index are copied verbatim from the page images.
@@ -35,6 +36,11 @@ where $\Gamma(\cdot)$ is the gamma function and $n_i=\sup\{x\ge0:x^\alpha\mathrm
   $\limsup_{T\to\infty}\frac{\mathbb E[\mathrm{regret}(T)]-\sum_{i\ne i^*}\frac{(\mu^*-\mu_i)\log T}{d(\mu_i,\mu^*)}}{\log\log T}<0$ for the KL-UCB($\alpha$) policy with $\alpha>0$, although it makes
   the analysis much longer." Not proved in the note.
 
+- **Remark 3 (p. 5, after the proof), summary and last sentence verbatim** (text layer, 2026-12-28). The proof uses two properties of
+  Bernoulli laws that fail in most models. "In fact, for the case of normal distributions with unknown means and variances, we can
+  show by evaluating a term similar to (5) that the (original form of) KL-UCB policy [4] and Thompson sampling with Jeffreys prior
+  [12] incur polynomial regret." Its [4] is CHK18. No proof is given.
+
 ## Techniques
 
 - Regret decomposition (3) into pulls of a suboptimal arm while the best index is at least $\mu^*-\epsilon$ (A) and rounds where it
@@ -48,3 +54,5 @@ where $\Gamma(\cdot)$ is the gamma function and $n_i=\sup\{x\ge0:x^\alpha\mathrm
 `papers/P009-regret-beyond-log/`: related work ([Hon19, Theorem 1 and Remark 2]: the level $\log(t/N^\alpha)$, the term
 $-\alpha\log\log T$ in (2) beside a first order optimal only up to the fixed $\epsilon$, and the negative second order stated as
 expected, not proved), which agrees with Theorem 1 and Remark 2 above.
+
+`papers/P004-imed-finite-variance/` (version 2, 2026-12-28), `sec:counter`: Remark 3, cited as a statement without a proof.

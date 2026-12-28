@@ -73,4 +73,4 @@ of $a$.
 
 `catalogue/attribution/P004.md` (bibliographer, 2026-12-18). It is the earliest source found for the
 count by a supremum at a random level of P004's lem:sup(b), and Lemma 7 is the step of P004's
-lem:explore. Not cited in any paper.
+lem:explore. Cited for both in `papers/P004-imed-finite-variance/paper.tex` since its version 2 (2026-12-28).

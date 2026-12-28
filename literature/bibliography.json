@@ -8692,6 +8692,74 @@
     },
     "version": ""
   },
+  "LHCS23": {
+    "uri": "https://proceedings.mlr.press/v202/lee23d.html",
+    "citation": {
+      "id": "LHCS23",
+      "type": "paper-conference",
+      "title": "Optimality of Thompson Sampling with Noninformative Priors for Pareto Bandits",
+      "author": [
+        {
+          "family": "Lee",
+          "given": "Jongyeong"
+        },
+        {
+          "family": "Honda",
+          "given": "Junya"
+        },
+        {
+          "family": "Chiang",
+          "given": "Chao-Kai"
+        },
+        {
+          "family": "Sugiyama",
+          "given": "Masashi"
+        }
+      ],
+      "container-title": "Proceedings of the 40th International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "202",
+      "page": "18810-18851",
+      "publisher": "PMLR",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      },
+      "editor": [
+        {
+          "family": "Krause",
+          "given": "Andreas"
+        },
+        {
+          "family": "Brunskill",
+          "given": "Emma"
+        },
+        {
+          "family": "Cho",
+          "given": "Kyunghyun"
+        },
+        {
+          "family": "Engelhardt",
+          "given": "Barbara"
+        },
+        {
+          "family": "Sabato",
+          "given": "Sivan"
+        },
+        {
+          "family": "Scarlett",
+          "given": "Jonathan"
+        }
+      ]
+    },
+    "identifiers": {
+      "arxiv": "2302.01544"
+    },
+    "version": ""
+  },
   "LHJG26": {
     "uri": "https://arxiv.org/abs/2607.05226",
     "citation": {
