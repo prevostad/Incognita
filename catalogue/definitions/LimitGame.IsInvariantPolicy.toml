@@ -11,4 +11,4 @@ source = "[INC-P017, Definition def:invariant]"
 witness = ["Incognita.StochasticBandits.LimitGame.exists_isInvariantPolicy"]
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P017.flat_likelihood_satisfiable", "Incognita.P017.flat_martingale_satisfiable", "Incognita.P017.flat_mean_satisfiable"]

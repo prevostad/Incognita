@@ -1,0 +1,22 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P017.transfer_regret
+sha256 ab8b5ec1716847ede4b9c9c38d50a3ae375b1105358c91c8d61b09e28217fb71
+constant inductive Incognita.StochasticBandits.IsLocalFamily
+constant def Incognita.StochasticBandits.localInstance
+constant def Incognita.StochasticBandits.localLaw
+constant def Incognita.StochasticBandits.worstCaseRegret
+constant theorem Incognita.Statements.P017.transfer_regret
+constant constructor Incognita.StochasticBandits.IsLocalFamily.mk
+constant inductive Incognita.StochasticBandits.LimitGame.IsLimitPolicy
+constant def Incognita.StochasticBandits.LimitGame.Omega
+constant def Incognita.StochasticBandits.LimitGame.allocations
+constant def Incognita.StochasticBandits.LimitGame.filtration
+constant def Incognita.StochasticBandits.LimitGame.likelihoodAt
+constant def Incognita.StochasticBandits.LimitGame.lossAt
+constant def Incognita.StochasticBandits.LimitGame.riskAt
+constant constructor Incognita.StochasticBandits.LimitGame.IsLimitPolicy.mk
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_3
+constant theorem Incognita.StochasticBandits.LimitGame.likelihoodAt._proof_1

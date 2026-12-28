@@ -7,7 +7,9 @@ lemmas of its appendices included. They do not fit in one statements pull reques
 most about 800 lines of Lean each). The first one adds the definitions of the anytime game and of the
 posterior states, with their checks, and freezes nothing. The second one freezes 8 results (18
 statements): the theorems `thm:main`, `thm:lower`, `thm:attain` and `thm:strict`, the three propositions,
-and `lem:scaling`. The 23 others are in "Plan of the next pull requests"; these pull requests also define
+and `lem:scaling`. The third one freezes 7 results (10 statements): the lemmas `lem:local` and `lem:transfer`,
+corrected by version 2 of the paper (erratum E1), `lem:flat`, `lem:escape`, `lem:prior`, `lem:gauss` and
+`lem:informative`. The 16 others are in "Plan of the next pull requests"; these pull requests also define
 the objects marked *planned* below.
 
 All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`.
@@ -26,7 +28,8 @@ All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`
 | def:spread | definition | - | one difference, written out in the statement that uses it, as in P001 |
 | def:invariant | definition | Incognita.StochasticBandits.LimitGame.IsInvariantPolicy, Incognita.StochasticBandits.LimitGame.invariantFiltration, Incognita.StochasticBandits.LimitGame.empiricalMean, Incognita.StochasticBandits.LimitGame.invariantLikelihood | new (`Incognita/StochasticBandits/PosteriorStates.lean`); modelling decision 7 |
 | def:bayes | definition | Incognita.StochasticBandits.LimitGame.IsExchangeablePrior, Incognita.StochasticBandits.LimitGame.invariantBayesValue, Incognita.StochasticBandits.LimitGame.scaledPrior | new (`PosteriorStates.lean`); modelling decision 8 |
-| ass:good | assumption | - | no definition yet: Open problems |
+| lem:local | definition | Incognita.StochasticBandits.localLaw, Incognita.StochasticBandits.localInstance, Incognita.StochasticBandits.IsLocalFamily | new (`Incognita/StochasticBandits/LocalFamily.lean`): the laws $\nu^{(T,y)}$, the instances $\nu^{(T,h)}$, and the conclusion of the lemma; modelling decision 14 |
+| ass:good | assumption | - | no definition yet; `prior_limit`, `gauss_bound`, `gauss_smooth` and `informative` assume only what their proofs use (modelling decision 15); the seven lemmas of the sixth pull request will need it |
 | def:state | definition | Incognita.StochasticBandits.LimitGame.stateSpace, Incognita.StochasticBandits.LimitGame.pathState, Incognita.StochasticBandits.LimitGame.clockMean, Incognita.StochasticBandits.LimitGame.stateLikelihood, Incognita.StochasticBandits.LimitGame.postMean, Incognita.StochasticBandits.LimitGame.postDispersion | new (`PosteriorStates.lean`); modelling decision 9 |
 | def:leaders | definition | Incognita.StochasticBandits.LimitGame.leaders | new (`PosteriorStates.lean`); a tie is `(leaders ρ s).Nontrivial`; modelling decision 9 |
 | def:excursion | definition | Incognita.StochasticBandits.LimitGame.oneLeaderTimes | new (`PosteriorStates.lean`): the set $\mathcal O$; modelling decision 10 |
@@ -41,6 +44,13 @@ All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`
 | prop:value | frozen | Incognita.Statements.P017.value_attained, Incognita.Statements.P017.value_window, Incognita.Statements.P017.value_bounds, Incognita.Statements.P017.value_mono | (i), (ii), (iii), (iv) |
 | prop:selfsimilar | frozen | Incognita.Statements.P017.selfsimilar_policy, Incognita.Statements.P017.selfsimilar_value | (i)-(iii), "Moreover"; modelling decision 6 |
 | prop:known-average | frozen | Incognita.Statements.P017.known_average | modelling decision 13 |
+| lem:local | frozen | Incognita.Statements.P017.local_family | version 2 of the paper (E1); modelling decision 14 |
+| lem:transfer | frozen | Incognita.Statements.P017.transfer_regret | version 2 of the paper (E1); modelling decision 14 |
+| lem:flat | frozen | Incognita.Statements.P017.flat_likelihood, Incognita.Statements.P017.flat_martingale, Incognita.Statements.P017.flat_mean | (i) first claim, (i) "Consequently" and "Moreover", (ii) |
+| lem:escape | frozen | Incognita.Statements.P017.escape | modelling decision 15 |
+| lem:prior | frozen | Incognita.Statements.P017.prior_limit | modelling decision 15 |
+| lem:gauss | frozen | Incognita.Statements.P017.gauss_bound, Incognita.Statements.P017.gauss_smooth | `eq:gauss`, the second claim; modelling decision 15 |
+| lem:informative | frozen | Incognita.Statements.P017.informative | (i) and (ii); modelling decision 15 |
 | lem:scaling | frozen | Incognita.Statements.P017.scaling_rescale, Incognita.Statements.P017.scaling_extend, Incognita.Statements.P017.scaling_translate, Incognita.Statements.P017.scaling_compact | (i), (ii), (iii), (iv) |
 | lem:scaling | proved | Incognita.P017.scaling_rescale | (i), in `Incognita/P017/ScalingRescale.lean`, as in the paper: `Incognita.P017.isLimitPolicy_map_rescaleMap` (the martingale conditions through a monotone change of time), then `isLimitPolicy_rescaleHalfLine`, `isLimitPolicy_rescaleUnit` and the risks `riskAt_eq_mul_risk_rescaleHalfLine`, `riskAt_eq_mul_risk_rescaleUnit`. The same file proves the converse used by (iv) and by `prop:value`(iv), `Incognita.P017.isHalfLinePolicy_of_rescaleHalfLine`: a law on $[0,\infty)$ whose rescaled restrictions to all the $[0,n]$ are in $\mathcal W$ is in $\mathcal W_\infty$ |
 | lem:scaling | proved | Incognita.P017.scaling_translate | (iii), in `Incognita/P017/ScalingTranslate.lean`, as in the paper: $\ell_{-c\mathbf 1}(1)$ is replaced by $\ell_{-c\mathbf 1}(t)$ against the $\mathcal F_t$-measurable functions (`Incognita.P017.lintegral_likelihood_mul`), then `rescaleMap_shiftMap`, `likelihood_rescaleMap` and the identity $\ell_{-c\mathbf 1}(t)\cdot(\ell_{g+c\mathbf 1}(t)\circ\Phi_c)=\ell_g(t)$ (`likelihoodAt_mul_likelihoodAt_shiftMap`), which holds arm by arm |
@@ -51,7 +61,7 @@ All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`
 ### Checks of the definitions
 
 They are in `Incognita/StochasticBandits/AnytimeGameChecks.lean` and
-`Incognita/StochasticBandits/PosteriorStatesChecks.lean`; those of `worstCaseRegret` are in its own file.
+`Incognita/StochasticBandits/PosteriorStatesChecks.lean`; those of `worstCaseRegret` and `IsLocalFamily` are in their own files.
 
 | Definition | Checks |
 |---|---|
@@ -69,11 +79,12 @@ They are in `Incognita/StochasticBandits/AnytimeGameChecks.lean` and
 | `invariantBayesValue` | `bayesValue_le_invariantBayesValue` |
 | `postMean`, `postDispersion`, `leaders` | `postMean_perm`, `postDispersion_perm` (relabelling), `leaders_nonempty`, `leaders_eq_univ` (arms with the same data are all leaders), `coe_leaders_neg_postMean` (they are LMLExplore's `leaders` for the losses $-m_k$) |
 | `oneLeaderTimes` | exclusion `oneLeaderTimes_eq_empty` (the zero prior) |
+| `IsLocalFamily` | witness `isLocalFamily_gaussian` (the laws $\mathcal N(y/\sqrt T,1)$ around $\mathcal N(0,1)$); exclusion `not_isLocalFamily_dirac` |
 | `worstCaseRegret` | `iInf_worstCaseRegret` (its infimum over the policies is P001's `minimaxRegret`, by definition), `worstCaseRegret_le_iff` (a bound on it is a bound for every instance); exclusion `worstCaseRegret_gaussian_ne_zero` |
 
 The witnesses of the frozen statements, `Incognita.P017.<name>_satisfiable`, are in
-`Incognita/P017/Witnesses.lean`. `non_vacuity` is empty in the catalogue entries of the definitions of
-`PosteriorStates.lean`: no frozen statement uses them yet.
+`Incognita/P017/Witnesses.lean`. `non_vacuity` is empty in the catalogue entries of `pathState`, `leaders` and
+`oneLeaderTimes`: no frozen statement uses them yet.
 
 ## Modelling decisions
 
@@ -140,6 +151,20 @@ The witnesses of the frozen statements, `Incognita.P017.<name>_satisfiable`, are
     claim with this property and the two others (the policy beats every policy, it attains both values).
     For the known horizon, the policy on $[0,1]$ is `rescaleHalfLine (Fin 2) 1 Qm`, the restriction of
     $Q^{\mathrm m}$.
+14. **Local instances.** `IsLocalFamily C ν₀ D s c p` is the conclusion of Lemma `lem:local`, except the bound
+    $c\ge\bar\sigma-\varepsilon'$, and the hypothesis of Lemma `lem:transfer`. The data are the densities
+    `p T y`; the laws and the instances are made from them (`localLaw`, `localInstance`). "$T$ large" depends on
+    $y$, as in the paper, so $\nu^{(T,h)}$ is an instance for $T$ large only, and its regret is written
+    `worstCaseRegret π {ν} n`, the supremum over one instance, which needs no proof that `ν` is a Markov kernel.
+    In (c) the logarithm of a density equal to $0$ is $-\infty$ in the paper and $0$ in Lean: the event of the
+    deviations contains the sequences that meet a zero of the density.
+15. **Lemmas under Assumption `ass:good`.** The assumption cannot hold (Theorem `thm:strict`), so a statement that
+    has it as a hypothesis has no witness. Lemmas `lem:prior`, `lem:gauss` and `lem:informative` do not speak of the
+    policy $Q$ of the assumption, and are frozen with the hypotheses that their proofs use: $V_K>V_{K-1}$ for
+    `prior_limit`, a finite exchangeable measure on $\mathsf S$ for `gauss_smooth`, the same with (`eq:nondeg`) for
+    `informative` (the paper says so in the lemma), none for `gauss_bound`. They imply the printed ones.
+    $V_{K-1}$ is `value (Fin (Fintype.card α - 1))`; for $K=2$ it is the value for one arm, which is $0$
+    (`Incognita.P017.value_eq_zero_of_subsingleton`), the paper's convention $V_1:=0$.
 
 ## Back-translations
 
@@ -204,33 +229,71 @@ form, listed in the docstrings.
   $\mathcal F_t$-measurable $\psi$ with values in $[0,\infty]$. This is `lem:scaling`(iii). Differences: none.
 - `scaling_compact`: a sequence in $\mathcal W_\infty$ has a subsequence, and there is $Q\in\mathcal W_\infty$, with
   $r_t(Q_n,h)\to r_t(Q,h)$ along it for all $t>0$ and $h$. This is `lem:scaling`(iv). Differences: none.
+- `local_family`: if $\bar\sigma>0$, $\mathcal C$ satisfies (R2) with $\bar\sigma$ and $\varepsilon'>0$, there are a
+  probability $\nu_0\in\mathcal C$ with a finite mean, $D\in\{\mathbb R,[0,\infty),(-\infty,0]\}$, a measurable $s$
+  with $\int s\,d\nu_0=0$, $\int s^2d\nu_0=1$ and $s^4$ integrable, $c>0$ with $c\ge\bar\sigma-\varepsilon'$, and
+  functions $p_{T,y}$ with, for each $y\in D$: for $T$ large, $p_{T,y}$ is measurable and nonnegative and
+  $p_{T,y}\cdot\nu_0$ is a probability of $\mathcal C$ with a finite mean; $\sqrt T$ times the difference of the means of
+  $p_{T,y}\cdot\nu_0$ and $\nu_0$ tends to $cy$; for some $B$ and $T$ large, $\int p_{T,y}^2d\nu_0\le1+B/T$; and for
+  every $\delta>0$, the probability that, for some $m\le T$, one of the first $m$ observations is a zero of
+  $p_{T,y}$ or the difference in (c) is at least $\delta$, tends to $0$. This is `lem:local` of version 2.
+  Differences: none.
+- `transfer_regret`: for $(\nu_0,D,s,c,p)$ with all these properties but $c\ge\bar\sigma-\varepsilon'$ (so $c>0$),
+  integers $T_j\to\infty$ and learners $\pi_j$, there are one $Q\in\mathcal W$ and one subsequence along which, for
+  all $u\in(0,1]$ and $h\in D^K$, the regret of $\pi_j$ in $\lfloor uT_j\rfloor$ rounds in the instance
+  $(p_{T_j,h_k}\cdot\nu_0)_k$, divided by $\sqrt{T_j}$, tends to $c\,r_u(Q,h)$. Differences with `lem:transfer` of
+  version 2: that $\mathcal C$ is rich is not assumed.
+- `flat_likelihood`: for $Q\in\mathcal W^{\mathrm{inv}}$, $u\in(0,1]$, $g\in\mathbb R^K$ and a $\mathcal J_u$-measurable
+  $\phi$ with values in $[0,\infty]$, $\int\ell_g(u)\,\phi\,dQ=\int\Lambda_g(u)\,\phi\,dQ$. This is the first claim of
+  `lem:flat`(i). Differences: none.
+- `flat_martingale`: for $Q\in\mathcal W^{\mathrm{inv}}$ and $g\in\mathbb R^K$: for $0<u\le v\le1$, $\Lambda_g(u)$ is
+  $\mathcal J_u$-measurable, integrable, of mean $1$, and is the conditional expectation of $\Lambda_g(v)$ given
+  $\mathcal J_u$; $u\mapsto\Lambda_g(u)$ is continuous on $(0,1]$ for every path;
+  $\int\Lambda_g(u)^2dQ\le e^{\sum_kg_k^2}$; and $\Lambda_{g+c\mathbf 1}(u)=\Lambda_g(u)$ at every path whose second
+  component is a clock. These are the other claims of `lem:flat`(i). Differences: none.
+- `flat_mean`: for $Q\in\mathcal W^{\mathrm{inv}}$ and $u\in(0,1]$, the σ-algebra generated by $\bar X(u)$ is independent of
+  $\mathcal J_u$ under $Q$, and the image of $Q$ by $\bar X(u)$ is $\mathcal N(0,1/u)$. This is `lem:flat`(ii).
+  Differences: none.
+- `escape`: if the value for $K-1$ arms is less than $V_K$, there are reals $0<a<b$ and $c>0$ such that every
+  probability $\rho$ carried by a finite set and by $\mathsf S$, invariant by the permutations, with
+  $V_K\le b(\rho)+(V_K-V_{K-1})/4$, gives a mass at least $c$ to the $g$ with
+  $a\le\max_kg_k-\min_kg_k\le b$. This is `lem:escape`. Differences: none.
+- `prior_limit`: if the value for $K-1$ arms is less than $V_K$, there are probabilities $\rho_n$, $n\ge0$, each carried
+  by a finite set and by $\mathsf S$ and invariant by the permutations, with $V_K\le b(\rho_n)+1/(n+1)$, and a measure
+  $\rho$ carried by $\mathsf S$, invariant by the permutations, of mass at most $1$, which gives a positive mass to
+  $\{g_i\ne g_k\}$ for all $i\ne k$, such that $\int f\,d\rho_n\to\int f\,d\rho$ for every continuous $f$ on
+  $\mathbb R^K$ that tends to $0$ at infinity. Differences with `lem:prior`: the policy of `ass:good` is not assumed.
+- `gauss_bound`: for a pair $s=(y,a)$ with $\sum_ky_k=0$, $a_k>0$, $\sum_ka_k\le1$, and $g$ with $\sum_kg_k=0$,
+  $\Lambda_g(s)\le\exp(|g||y|-\frac12|g|^2\min_ka_k)$, with Euclidean norms. This is `eq:gauss` of `lem:gauss`.
+  Differences: `ass:good` is not assumed.
+- `gauss_smooth`: let $\rho$ be a finite measure carried by $\mathsf S$ and invariant by the permutations,
+  $t\in(0,1]$, $s$ a state and $k$ an arm. At $(t,s)$, the functions $m_k$ and $q_k$ of
+  $(t,y,a)\in\mathbb R\times\mathbb R^K\times\mathbb R^K$ are $C^\infty$, and for every $n\ge0$ the $n$-th derivative of
+  the integrand, written at $g/\sqrt t$, is $\rho$-integrable with integral the $n$-th derivative of the function.
+  This is the second claim of `lem:gauss`. Differences: $\rho$ is not only the measure of `lem:prior`.
+- `informative`: let $\rho$ be as in `gauss_smooth`, with $\rho(g_j\ne g_l)>0$ for all $j\ne l$, $t\in(0,1]$, $s=(y,a)$
+  a state, and $i\ne k$ with $m_i(t,s)=m_k(t,s)$. If $a_i=a_k$ then $y_i=y_k$; if $a_k<a_i$ then
+  $q_i(t,s)<q_k(t,s)$. This is `lem:informative`. Differences: $\rho$ is not only the measure of `lem:prior`.
 
 ## Plan of the next pull requests
 
-1. Third pull request, the limits of policies (3 results): Lemmas `lem:local`, `lem:transfer` and
-   `lem:pulled`. The first two wait for the new version of the paper that answers the erratum E1
-   (`errata.md`: the sign of $c$). One structure should hold the conclusion of `lem:local` (`ν₀`, `D`, `s`,
-   `c`, the densities `p`), so that `lem:transfer` can assume it; its witness is $\nu_0=\mathcal N(0,1)$,
-   $s(z)=z$, $c=1$, for which the difference in (c) is $0$. In (c) the logarithm of a density equal to $0$ is
-   $-\infty$ in the paper and $0$ in Lean: the event must contain the paths that meet a zero of the density.
-   `lem:pulled` waits for the proof of `value_bounds` (open problem 2).
-2. Fourth pull request, the likelihood without the average mean, the priors and the local game (9 results),
-   with the definitions of `def:local`, `def:spider` and `def:vectors`: Lemmas `lem:flat`, `lem:invariant`,
-   `lem:escape`, `lem:prior`, `lem:gauss`, `lem:informative`, `lem:spider`, `lem:optspider` and `lem:affine`.
-3. Fifth pull request, the policies (4 results), with the definitions of `def:extended`, `def:policy`,
+1. Fourth pull request, the local game (3 results), with the definitions of `def:local`, `def:spider` and
+   `def:vectors`: Lemmas `lem:spider`, `lem:optspider` and `lem:affine`.
+2. Fifth pull request, the policies (4 results), with the definitions of `def:extended`, `def:policy`,
    `def:virtual` and `def:blockpolicy`: Theorem `thm:upper`, Lemmas `lem:fresh`, `lem:virtual` and `lem:run`.
-4. Sixth pull request, the lemmas on a policy that is good at all times (7 results), with the definition of
-   `def:windows`: Lemmas `lem:window`, `lem:follow`, `lem:blowup`, `lem:oneleader`, `lem:excursions`,
-   `lem:ends` and `lem:minimal`. They wait for an answer to the first open problem.
+3. Sixth pull request, the lemmas on a policy that is good at all times (7 results), with the definitions of
+   `def:windows` and of `ass:good`: Lemmas `lem:window`, `lem:follow`, `lem:blowup`, `lem:oneleader`,
+   `lem:excursions`, `lem:ends` and `lem:minimal` (open problem 1: frozen as printed, without a witness).
+4. Once `value_bounds`, `value_attained` and `scaling_rescale` are proved: Lemmas `lem:invariant` and `lem:pulled`
+   (open problem 2).
 
 Points to settle there:
 
 * The integrals $\int_0^r\langle Y,v_j\rangle\,d\omega_j$ of the local game are integrals against the
   Stieltjes measure of a clock (Mathlib's `StieltjesFunction` accepts $[0,1]$ as a domain).
-* Lemmas `lem:gauss`, `lem:informative` and `lem:affine` are stated in the paper under Assumption `ass:good`, but
-  their proofs use only properties of the prior: finite and carried by $\mathsf S$, and, for the last two,
-  exchangeable with (`eq:nondeg`). The paper says so itself for `lem:informative`. Lemma `lem:prior` uses only
-  $V_K>V_{K-1}$. With these hypotheses the four statements imply the printed ones and have witnesses.
+* Lemma `lem:affine` is stated in the paper under Assumption `ass:good`, but its proof uses only that the prior is
+  finite, exchangeable on $\mathsf S$ and satisfies (`eq:nondeg`): it is to be stated as `informative`
+  (modelling decision 15).
 
 ## Open problems
 
@@ -240,13 +303,13 @@ Points to settle there:
    error: the proof of Theorem `thm:strict` is by contradiction, and the paper announces that the assumption is
    contradictory. But the lemmas `lem:window`, `lem:follow`, `lem:blowup`, `lem:oneleader`,
    `lem:excursions`, `lem:ends` and `lem:minimal`, stated under it, are then true for a reason that has nothing
-   to do with their content, and no witness `_satisfiable` can exist (AGENTS.md §6.4 requires one). Replacing
-   the assumption by what the proofs use, that $Q$ is Bayes optimal for $\rho^n_t$ up to $\frac1n$ at
-   every time $t$, does not seem to help: the same argument would then contradict it. The owner has to
-   decide whether these seven lemmas are frozen without a witness, or are steps of the proof of
-   Theorem `thm:strict` that are not frozen.
-2. **The witness of `lem:pulled`.** The lemma assumes a policy $Q\in\mathcal W$ with $r_u(Q,h)\le V\sqrt u$ for
+   to do with their content, and no witness `_satisfiable` can exist. **The owner's answer (2026-12-27)**: they are frozen as
+   printed, without a satisfiability witness (to be said in `Incognita/P017/Witnesses.lean`), and each is proved by
+   its own argument, as in the paper, without `thm:strict` nor any proof that the assumption is contradictory.
+2. **The witness of `lem:pulled` and `lem:invariant`(i).** Both assume a policy $Q\in\mathcal W$ with $r_u(Q,h)\le V\sqrt u$ for
    all $u\in(0,1]$ and $h$. A witness is a policy that is good at all small times, which is the content of
    $W_K<\infty$ (Proposition `prop:value`(iii), proved by restarts at geometric times). The simple policies of
    the library are not good at all times. Once `value_bounds`, `value_attained` and `scaling_rescale` are
-   proved, the restriction to $[0,1]$ of a minimiser for $W_K$ is the witness; the lemma is frozen then.
+   proved, the restriction to $[0,1]$ of a minimiser for $W_K$ is the witness; the two lemmas are frozen then. `lem:invariant` waits
+   as a whole: its items (ii) and (iii) have witnesses, but a result frozen in part needs an entry `SC<n>`, which could
+   not be resolved before that.

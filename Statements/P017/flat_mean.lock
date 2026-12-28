@@ -1,0 +1,28 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P017.flat_mean
+sha256 c041f34d5b6d8216dc9f960a37d75b7f5a2dec07ade6a25f92d9174fdb1853dc
+constant theorem Incognita.Statements.P017.flat_mean
+constant inductive Incognita.StochasticBandits.LimitGame.IsInvariantPolicy
+constant inductive Incognita.StochasticBandits.LimitGame.IsLimitPolicy
+constant def Incognita.StochasticBandits.LimitGame.Omega
+constant def Incognita.StochasticBandits.LimitGame.allocations
+constant def Incognita.StochasticBandits.LimitGame.empiricalMean
+constant def Incognita.StochasticBandits.LimitGame.filtration
+constant def Incognita.StochasticBandits.LimitGame.invariantFiltration
+constant def Incognita.StochasticBandits.LimitGame.likelihood
+constant def Incognita.StochasticBandits.LimitGame.shiftMap
+constant def Incognita.StochasticBandits.LimitGame.translate
+constant constructor Incognita.StochasticBandits.LimitGame.IsInvariantPolicy.mk
+constant constructor Incognita.StochasticBandits.LimitGame.IsLimitPolicy.mk
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_3
+constant theorem Incognita.StochasticBandits.LimitGame.invariantFiltration._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.invariantFiltration._proof_3
+constant theorem Incognita.StochasticBandits.LimitGame.invariantFiltration._proof_4
+constant theorem Incognita.StochasticBandits.LimitGame.invariantFiltration._proof_5
+constant theorem Incognita.StochasticBandits.LimitGame.invariantFiltration._proof_6
+constant theorem Incognita.StochasticBandits.LimitGame.likelihood._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.shiftMap._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.shiftMap._proof_2

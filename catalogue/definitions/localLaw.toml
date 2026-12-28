@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.localLaw"
+module = "Incognita.StochasticBandits.LocalFamily"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "lem:local"
+meaning = "The local law nu^(T,y): the measure of density p T y with respect to nu0."
+conventions = "The density is real, written with ENNReal.ofReal; for T large in a local family it is nonnegative and the measure is a probability."
+source = "[INC-P017, Lemma lem:local]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P017.transfer_regret_satisfiable"]

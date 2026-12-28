@@ -11,4 +11,4 @@ source = "[INC-P017, Definition def:invariant]"
 witness = []
 known_cases = ["Incognita.StochasticBandits.LimitGame.measurable_clock_invariantFiltration", "Incognita.StochasticBandits.LimitGame.measurable_pathState_invariantFiltration", "Incognita.StochasticBandits.LimitGame.measurable_invariantLikelihood_invariantFiltration", "Incognita.StochasticBandits.LimitGame.inf_iInf_invariants_le_invariantFiltration"]
 exclusion = ["Incognita.StochasticBandits.LimitGame.not_measurableSet_invariantFiltration"]
-non_vacuity = []
+non_vacuity = ["Incognita.P017.flat_likelihood_satisfiable", "Incognita.P017.flat_martingale_satisfiable", "Incognita.P017.flat_mean_satisfiable"]
