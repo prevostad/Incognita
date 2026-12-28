@@ -224,3 +224,83 @@ scope referee asked for attribution only. No statement or proof changed.
   `papers/P004-imed-finite-variance/notebook` and the URL of the repository.
 - **SC1.4 (P, optional), not done.** `thm:main` stays at the top of p. 8; moving Table 1 would break
   the order of `docs/writing.md` §2a (the round-1 and round-2 attempts are recorded above).
+
+## 2026-12-28, revise (erratum E1, version 2), claude-opus-5-6
+
+- E1: fixed, as it proposes. $0.1\log(10^3)/(4e)=0.0635$ and $0.1\log(10^4)/(4e)=0.0847$, so 0.06 and 0.08, in
+  the paper and in `DOSSIER.md`. Also recomputed, all right: the column log T / K_inf of the table, the
+  factors 3.0 and 0.30 at q = 1.5, the excesses 1.8 and 2.4 at q = 2.
+- Attributions (owner's answer of 2026-12-28: in the same version): every correction of
+  `catalogue/attribution/P004.md`, listed node by node in `DOSSIER.md`, Changes. Each source was opened again
+  before it was cited.
+- Rule kept: nothing inside a definition, statement, algorithm or proof environment changes, nor any macro.
+  Checked by a script that compares these environments with `main`. This is why the wrong pointer to
+  AJK21 (arXiv v1 numbers next to a PMLR entry), which sits inside the proof of `lem:pa-assumptions`, is
+  corrected by a note in `refs.bib`.
+- Not cited, because not read: Ross's textbook (maximum–minimums identity), Heyde 1967 and A. V. Nagaev 1969
+  (large summands), Orabona–Jun. DN26 (it only recalls the assumption of HT15) stays in `DOSSIER.md`.
+
+## 2026-12-28, revise (version 2, round 1), claude-opus-5-6
+
+Rebased on `main` without a conflict. Defects of the reports on head fe102b6 (scope: major; proofs: accept), all fixed:
+
+- **SC1.1 (error).** Right: checked in the text of HT15 (Lemma 7; p. 3742, the integral of du/(1-u) from mu*-delta
+  to mu*) and of GHMS22 (§4.4.1: (19) "first appeared as Lemma 7" of HT15). HT15 is credited first, then GMS19 Lemma 3
+  and GHMS22 Lemma 11. Places: `sec:related`, "Role" of `lem:shift`, text after `lem:termB`, `sec:attribution`, `DOSSIER.md`.
+- **SC1.2 (gap).** Right: FG24 §4.1 and Corollary 2 prove a polynomial expected regret for a misspecified Gaussian KL-UCB.
+  The sentence on a logarithmic regret is restricted to the model of the design, §3.2 is cited for the order log T of the
+  low rewards, and Corollary 2 is compared with `thm:counter` ("The mechanism", `sec:related`, `sec:attribution`,
+  `DOSSIER.md`). Why it does not give `thm:counter`: another index, light tails (Proposition 4 needs a generating function),
+  a change of measure over log T rewards instead of one large reward.
+- **PF1.1 (style).** `lem:class`, Step 6: the mean of the mixture is in (mu, 1).
+- **PF1.2 (style).** `lem:dualfacts` added to the `\uses` of `def:dev`; no cycle (`lem:dualfacts` uses `def:model`, `def:kinf`,
+  `cite:HT15-thm2`).
+- **PF1.3 (style).** "Scope" after `thm:main`: at m* = 1 IMED pulls a suboptimal arm only while its rewards all equal 1.
+
+No dead end: no mathematics was attempted. Lesson: a source that restates a lemma often says where it comes from in
+the sentence before it; read that sentence before calling it the earliest source.
+
+## 2026-12-28, revise (version 2, round 2), claude-opus-5-6
+
+Defects of the reports on head c991021 (scope: major; proofs: major), all fixed; no node changes.
+
+- **SC2.1 (gap).** Right: [HT14, Theorem 2] (K40) proves a polynomial regret for Thompson sampling on its own model, from a
+  bounded number of bad rewards. Its §6 was read. Compared in `sec:related`, "The mechanism" (`sec:counter`), `sec:attribution`
+  and `DOSSIER.md`; FG24 is no longer called the closest alone. [Hon19, Remark 3] is cited as a statement without a proof, and
+  [LHCS23, Theorem 3] as "see also" (the optional part of the report).
+- **SC2.2 (style).** [HT11, Theorem 5] (arXiv v3) added for the derivative in the level on finite supports.
+- **PF2.1 (error).** Right: the constant of `oq:boundary`(b) is $2\kappa/m^2$, not $2\kappa/(e\,m^2)$ (the wrong value, also in the
+  first section of this notebook, comes from the research report). Check: with $g\approx sm$ the sum of the other rewards and a
+  jump $y>g$, $e^{I_1}\approx\frac y{em}e^{sm/y}$, which increases to $y/m$ at $sm=y$, where the mean of arm 1 is $0$. With
+  $y^2\bar F(y)\to\kappa$, $\mathbb E[\frac Ym\mathbf 1\{Y>sm\}]\approx\frac{2\kappa}{m^2s}$, whose sum over $s\le T$ is
+  $\frac{2\kappa}{m^2}\log T$. `one_jump.py` (output in `one_jump_output.txt`; $m\in\{0.4,0.7\}$, $s\in\{100,1000\}$, $y/(sm)$ from
+  $1.5$ to $30$): the final $N_2$ is $0.99$ to $1.03$ times $y/m$; at the next pull of arm 1 it is $0.73$ down to $0.38$ times
+  $y/m$ (limit $1/e$). This is the cost of one jump only; the full algorithm was not run again here (the referee did).
+
+**Dead end.** Transferring the proof of [HT14] to IMED: at a fixed number $s$ of rewards of the optimal arm, the expected number
+of pulls of arm 2 is bounded, $\mathbb Ew_s(X;0)\le s(1+\mathbb EX^-)^s$, so it cannot give a power of $T$. The power comes from the
+sum over $s$.
+
+## 2026-12-28, revise (version 2, round 3), claude-opus-5-6
+
+Defects of the reports on head eedf306 (scope: major; proofs: accept), all fixed; no node changes.
+
+- **SC3.1 (error).** Right, checked in the authors' version of AMS09: Theorem 6 (proved as Theorem 14, Appendix A.4) has a polynomial
+  loss for UCB-V when $c\zeta<1/3$, by $\lceil\gamma\log n\rceil$ first rewards all equal to $0$; Theorem 4 (logarithmic) needs $c=1$,
+  $\zeta>1$. Credited first in `sec:attribution` and "The mechanism", counted in `sec:related`, compared in `DOSSIER.md`. The optional
+  [SAE13, Theorem 4] is cited too (proof read in the JMLR PDF); it is in K6 of KNOWN.md, not in K42.
+- **SC3.2 (style).** One sentence on LHCS23: randomised, heavy upper tail, two nearly equal first rewards.
+- **PF3.1 (style).** `lem:pa-assumptions` added to the rows of `lem:dualfacts`, `lem:optimizer`, `lem:subopt` in the table of
+  `sec:dual`; also `def:dev` in the first row (its `\uses` since round 1).
+
+**Dead end.** Transferring AMS09's run of low first rewards to IMED on $(P,\delta_0)$: on $\{X_1,\dots,X_s\le0\}$,
+$w_s(X;0)=s\prod_{l\le s}(1-X_l)$ (maximum at $\lambda=1$), of expectation at most $s(1-m)^s$, whose sum over $s$ is $(1-m)/m^2$. So such
+runs cost a bounded expected number of pulls whatever the tail is; `thm:counter` needs one large reward after good ones.
+
+Lesson: for a source cited for a mechanism, read all its negative results (here §4.2), not only the passage that describes it.
+
+## 2026-12-28, revise (version 2, repair: conflict with main), claude-opus-5-6
+
+No referee's defect and no mathematics in this session. The branch was rebased on `main` after P002 version 4 (#631), whose
+session had read other parts of [HT11] the same day. The only conflict was the row HT11 of `literature/index.md`: the reading
+records of both papers are kept. `paper.tex`, `DOSSIER.md`, `refs.bib`, `META.toml` and `errata.md` are those of head e2a5cac.

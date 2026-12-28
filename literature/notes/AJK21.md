@@ -95,7 +95,8 @@ region, Lemma 17 with $d=2$ gives $N_b(n)\mathrm{KL}_{\inf}(\hat\mu_b(n),m(\mu_b
   techniques" cite "[AJK21, Proposition 5, (proof in) Appendix B.4.1]". The refs.bib of P004 points to the
   PMLR version, where that proof is Appendix B.1.1 and Appendix B.4 is about the optimal arm; B.4.1 is the
   arXiv v1 numbering (table above). The content credited (mixture over the two dual variables, Ville's
-  inequality) is the one of that proof.
+  inequality) is the one of that proof. Since version 2 of P004 (2026-12-28), its refs.bib says that these are the
+  numbers of arXiv v1.
 - `roadmaps/StochasticBandits/KNOWN.md`: K17, K50.
 
 Checked 2026-12-07 (bibliographer, against Corollary 2 above): the node `cite:AJK21-cor2` of P005 is Corollary 2 with $\epsilon$ renamed $\beta$, $m(\mu_1)$ written $\mu^*$ and the non-strict $\mathrm{KL}_{\inf}^{\mathcal L}$ of (3); the renaming line records the count convention ($n-1$ rounds), which does not change the limit.

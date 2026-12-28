@@ -45,5 +45,10 @@ to be checked and the definition of UCB($\rho$) was not read. In the source it i
 from the upper bound with $\beta\to1$, and no $\alpha<1-2\rho$ from its second part. The definition is
 $B_{k,s,t}=\hat X_{k,s}+\sqrt{\rho\log t/s}$. §1.5 places "the problem of selectivity" in §4.
 
+`papers/P004-imed-finite-variance/paper.tex` (version 2, 2026-12-28), `sec:counter` and `sec:attribution`: Theorem 4 (its lower
+bound, with $\rho<1/2$), an index policy that loses consistency by a low start of the optimal arm. The proof (pp. 195–196) was read again
+in the text layer by Claude Opus 5.6 (revise, P004): with $T_n=\lceil\rho\log n/\Delta\rceil$, if the mean of the first $T_n$ rewards of
+arm 1 is below $\frac12-(1+1/\sqrt\Delta)\Delta$, arm 1 is pulled at most $T_n$ times up to $n$.
+
 `catalogue/attribution/P016.md` (2026-12-27): Theorem 6 is a statement in probability of the lower bound without source data (P016 credits that form to LR85,
 which was not read). P016 (version 1) does not cite SAE13.
