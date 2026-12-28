@@ -2104,6 +2104,54 @@
     },
     "version": ""
   },
+  "BRC21": {
+    "uri": "https://proceedings.mlr.press/v139/baudry21b.html",
+    "citation": {
+      "id": "BRC21",
+      "type": "paper-conference",
+      "title": "On Limited-Memory Subsampling Strategies for Bandits",
+      "author": [
+        {
+          "family": "Baudry",
+          "given": "Dorian"
+        },
+        {
+          "family": "Russac",
+          "given": "Yoan"
+        },
+        {
+          "family": "Cappé",
+          "given": "Olivier"
+        }
+      ],
+      "container-title": "Proceedings of the 38th International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Meila",
+          "given": "Marina"
+        },
+        {
+          "family": "Zhang",
+          "given": "Tong"
+        }
+      ],
+      "volume": "139",
+      "page": "727-737",
+      "publisher": "PMLR",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2106.10935"
+    },
+    "version": "arXiv v1 (21 Jun 2021)"
+  },
   "BS12": {
     "uri": "https://proceedings.mlr.press/v23/bubeck12b.html",
     "citation": {
