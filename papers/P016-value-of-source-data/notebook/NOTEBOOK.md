@@ -145,3 +145,14 @@ comparisons take the difference. The simulations were not run again: neither the
 - cor:same-laws. First idea: obtain it from thm:main with L -> 0. This fails, because the class changes with L and consistency is not uniform over the classes. Prop. 4.3 with the class {(nu, nu)} is direct, and one source
   sample then counts exactly as one pull.
 - cor:same-laws has no matching upper bound here: the constant of AJSS23, Theorem J.2, is 8/gap^2 against 2/gap^2 for unit-variance Gaussian laws.
+
+# 2026-12-28, revise (dependency check P013v1 -> v2, P010v1 -> v2), claude-opus-5-6
+
+Not affected; the reasons, node by node, are in `dependency-checks.md`. Only `depends_on` changes; `paper.tex` stays at version 1. Method: the environments and
+proofs of the two versions of P013 and of P010 compared as source text by a script (none differs), and the numbers cited here read in the `.aux` files of the new versions.
+
+For the next version of `paper.tex` (not a reason for one now):
+
+- the comments "Equivalent to P013, version 1" above the `cite:INC-P013-…` nodes can say version 2;
+- P013 version 2 names earlier sources for tools that `sec:attribution` also credits (Csi98 for the count of types, GM22 for the change of measure with auxiliary samples): to be looked at in the
+  presentation revision for the attributions that the owner has announced.
