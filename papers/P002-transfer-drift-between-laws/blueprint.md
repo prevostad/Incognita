@@ -421,7 +421,8 @@ every such triple (equivalent to the paper's, where `ν, ν'` and `L` are arbitr
   `𝒫_S²` with `m(q) > μ⋆`, `d(q, q') < L_a` and both divergences finite; and for every `γ > 0`,
   `J_a(D_a(c) + γ, c) ≥ 1 + γ 𝒦₀`. Differences: `R` in `[0,∞]` (truncated subtraction, `x/∞ = 0`
   is the paper's `R := 0` when `KL(ν_a, q) = ∞`), compared with the real `D_a(c)` through
-  `ofReal`; the standing `μ_a < μ⋆` of the appendix is a hypothesis.
+  `ofReal`; `μ_a < μ⋆` is a hypothesis, as in the statement of version 4 of the paper (up to
+  version 3 it was the standing assumption of the appendix).
 - **`constant_degenerate`** (lem:D, last sentence). Same, with `μ⋆ = x_max` instead of
   `μ⋆ < x_max`: `D_a(c) = 0`, `J_a(x, c) = ∞` for every `x > 0`, and no pair has `m(q) > μ⋆`,
   `d(q, q') < L_a` and finite divergences. Differences: "the second supremum is over the empty
@@ -481,6 +482,11 @@ None open. Resolved:
 
 - lem:lsc (b) was false when `𝒵` is empty (E1 of `errata.md`); version 3 of the paper (2026-12-07)
   assumes `𝒵` nonempty, as the frozen `lsc_inf` already did, so no frozen statement changes.
+- E2 and E3 of `errata.md` (a count in the text on tab:simulation; a sentence of sec:mean-drift and
+  two side remarks in the proofs of lem:J and lem:deviation): version 4 of the paper (2026-12-28)
+  corrects them. Compared node by node with version 3, the only change in the text of a result is
+  that lem:D writes its hypothesis `μ_a < μ⋆`, which `constant_sup` and `constant_degenerate` already
+  have (`ha`); so no frozen statement changes.
 
 Not a problem of the paper, but recorded here:
 
