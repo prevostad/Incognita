@@ -300,6 +300,14 @@ try "fix-main may not touch Statements/" fix-main "" 1 'mkdir -p Statements/P001
 # library.bib is generated, never committed; dependency checks (AGENTS.md 5.6)
 try "write-paper may not commit papers/library.bib" write-paper "" 1 'mkdir -p papers/P001-t; echo a > papers/P001-t/paper.tex; echo b > papers/library.bib'
 try "revise: dependency-checks.md" revise P001-test 0 'mkdir -p papers/P001-test; echo d > papers/P001-test/dependency-checks.md'
+# A source correction (AGENTS.md 5.6): the line "Corrected in version" of its own paper's audit.
+git checkout -q -f "$base"; mkdir -p catalogue/attribution; echo a > catalogue/attribution/P001.md; echo b > catalogue/attribution/P002.md
+git add -A; git commit -qm audits; git update-ref refs/remotes/origin/main HEAD; base_a=$base; base=$(git rev-parse HEAD)
+try "revise: the attribution audit of its paper" revise P001-test 0 'mkdir -p papers/P001-test; echo p > papers/P001-test/paper.tex; echo c >> catalogue/attribution/P001.md'
+try "revise may not write the audit of another paper" revise P001-test 1 'echo c >> catalogue/attribution/P002.md'
+try "revise may not create an audit" revise P003-test 1 'echo c > catalogue/attribution/P003.md'
+try "revise may not delete an audit" revise P001-test 1 'rm catalogue/attribution/P001.md'
+base=$base_a; git update-ref refs/remotes/origin/main "$base"
 try "revise may not commit library.bib" revise P001-test 1 'mkdir -p papers/P001-test; echo b > papers/library.bib'
 try "fix-main may not commit library.bib" fix-main "" 1 'mkdir -p papers; echo b > papers/library.bib'
 # P000 is a number like the others (L4)
@@ -672,7 +680,7 @@ git checkout -q -- catalogue; git reset -q --hard HEAD^
 ok "text: a changed theorem, and its green box goes" '[[ "$(ed "s/\\(label{thm:main}\\) /\\1 If n > 2, /")" == "1 accepted"* ]] && ! git diff --quiet && C report | grep -F "[P001]" | grep -q "was checked: thm:main" && C leanok >/dev/null && ! grep -q "incognitaverified{thm:main}" papers/P001-first/certification.tex'
 rm -f papers/*/certification.tex; th=$(cm "theorem")
 ok "text: gardening is asked to compare it" '[ "$(C recheck-needed)" = "P001-first back-translation labels thm:main" ]'
-ok "text: the states say not level 2, though every statement is proved" '[ "$(C states | sed -n 1p)" = "P001-first proved no - - -" ]'
+ok "text: the states say not level 2, though every statement is proved" '[ "$(C states | sed -n 1p)" = "P001-first proved no - - - -" ]'
 ok "text: another label confirms nothing" '[[ "$(g3 "$(row "P001 thm:main-b, def:grid" back-translation confirmed "$th")")" == "1 accepted"* ]]'
 ok "text: a check failed, not done, or of another kind confirms nothing" '[[ "$(g3 "$(row "P001 thm:main" back-translation "not checked: too long" "$th")")$(g3 "$(row "P001 thm:main" double-formalisation confirmed "$th")")" == "1 accepted"*"1 accepted"* && "$(g3 "$(row "P001 thm:main" back-translation "failed: SC9" "$th")")" == "0 disputed"* ]]'
 ok "text: failed on two labels, cleared by one row for each" '[[ "$(g3 "$(row "P001 thm:main, def:grid" back-translation "failed: SC9" "$th")$(row "P001 thm:main" back-translation confirmed "$th")")" == "0 disputed"* && "$(g3 "$(row "P001 thm:main, def:grid" back-translation "failed: SC9" "$th")$(row "P001 thm:main" back-translation confirmed "$th")$(row "P001 def:grid" back-translation confirmed "$th")")" == 2* && "$(g3 "$(row "P001 thm:main (i)" back-translation "failed: SC9" "$th")$(row "P001 thm:main" back-translation confirmed "$th")")" == 2* ]]'
@@ -729,14 +737,14 @@ ok "certify: the green boxes of the PDF are the proved results of the site" '[ "
 cp papers/P001-first/paper.tex "$t/p1keep.tex"
 printf '%s\n' '\begin{proposition}\label{prop:extra} P. \end{proposition}' '\begin{lemma}\label{lem:used} L. \end{lemma}' '\begin{proof}\uses{lem:used} x \end{proof}' '\begin{theorem}[{\cite[Theorem~1]{K7}}]\label{cite:K7-1} C. \end{theorem}' >> papers/P001-first/paper.tex
 ok "certify: a result without a frozen statement keeps the paper at level 1, and is named" '[ "$(lv P001)" = "1 accepted (by the owner)" ] && C report | grep -F "[P001]" | grep -qF "frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used"'
-ok "certify: states names them, the used lemma too; a cited result is not required" '[ "$(C states | sed -n 1p)" = "P001-first proved no - - prop:extra,lem:used" ]'
+ok "certify: states names them, the used lemma too; a cited result is not required" '[ "$(C states | sed -n 1p)" = "P001-first proved no - - prop:extra,lem:used -" ]'
 C leanok >/dev/null
 ok "certify: the PDF line says what is not frozen yet, and re-checks are not a level" 'grep -qF "being formalised in Lean (1 of 1 frozen statements proved; frozen: 1 of 3 results; not frozen yet: prop:extra, lem:used)." papers/P001-first/certification.tex'
 stmt P001 extra2 '[INC-P001, Proposition `prop:extra`]'
 printf 'paper = "P001-first"\nlabel = "prop:extra"\nstatement = "Incognita.Statements.P001.extra2"\nproof = "Incognita.P001.extra2"\nstatus = "proved"\n' > catalogue/results/P001-extra2.toml
 stmt P001 used2 '[INC-P001, Lemma `lem:used`]'
 printf 'paper = "P001-first"\nlabel = "lem:used"\nstatement = "Incognita.Statements.P001.used2"\nproof = "Incognita.P001.used2"\nstatus = "proved"\n' > catalogue/results/P001-used2.toml
-ok "certify: once it is frozen and proved, the paper is Lean-verified, its re-checks to redo for level 3" '[ "$(lv P001)" = "2 Lean-verified" ] && [ "$(C states | sed -n 1p)" = "P001-first proved yes - - -" ]'
+ok "certify: once it is frozen and proved, the paper is Lean-verified, its re-checks to redo for level 3" '[ "$(lv P001)" = "2 Lean-verified" ] && [ "$(C states | sed -n 1p)" = "P001-first proved yes - - - -" ]'
 cp "$t/p1keep.tex" papers/P001-first/paper.tex; rm -f Statements/P001/extra2.* Statements/P001/used2.* catalogue/results/P001-extra2.toml catalogue/results/P001-used2.toml
 C leanok >/dev/null
 # A node with two frozen statements, one proved: the grey mark, never the green box; a statement
@@ -809,6 +817,55 @@ git checkout -q "$own" -- papers/P004-own
 sed -i 's/^human_authors = \["A. Owner"\]$/human_authors = ["Someone"]/' papers/P004-own/META.toml
 ok "attribution: replacing human_authors fails" '[[ "$(C check --base "$own" 2>&1)" == *"human_authors never changes"* ]]'
 git rm -rqf papers/P004-own; git commit -qm "remove P004"
+# Source correction (owner, 2026-12-28; AGENTS.md 5.6): the audit asks for it, `revise` answers it in the next
+# version, whose statements are those of the base, citations aside.
+mkpaper P005-src 1 '["P001v2:thm:main"]' 'Source not known. \begin{lemma}\label{lem:a} L \cite[Theorem~1]{INC-P001}. \end{lemma}'
+mkdir -p catalogue/attribution; au=catalogue/attribution/P005.md
+printf '# Attribution audit of P005\n\nBy m, d.\n' > $au
+ok "source correction: an audit without its line \"Paper to correct\" fails" '[[ "$(C check 2>&1)" == *"P005.md: exactly one line"* ]]'
+printf '# Attribution audit of P005\n\nPaper to correct: maybe\n' > $au
+ok "source correction: nor with another word" '[[ "$(C check 2>&1)" == *"P005.md: exactly one line"* ]]'
+src() { C states --audit - < /dev/null | awk '$1 == "P005-src" { print $7 }'; }
+for w in no owner yes; do printf '# Attribution audit of P005\n\nPaper to correct: %s\n' $w > $au; echo "$w $(src)"; done > "$t/src"
+ok "source correction: asked by yes only" 'C check >/dev/null && [ "$(tr "\n" ";" < "$t/src")" = "no -;owner -;yes yes;" ]'
+git add -A; git commit -qm P005; sb=$(git rev-parse HEAD)
+sed -i 's/Source not known/By the first paper/; s/Theorem~1/Theorem~2/' papers/P005-src/paper.tex
+sed -i 's/^version = 1$/version = 2/' papers/P005-src/META.toml
+printf '\nCorrected in version 2: the source of lem:a.\n' >> $au
+ok "source correction: sentences and citations changed, statements kept: passes" '[ -z "$(C check --base "$sb" 2>&1 | grep error)" ]'
+ok "source correction: done, not asked again" '[ "$(src)" = - ]'
+sed -i 's/ L .cite/ L2 \\cite/' papers/P005-src/paper.tex
+ok "source correction: a statement changed fails" '[[ "$(C check --base "$sb" 2>&1)" == *"a source correction changes no statement"*"lem:a"* ]]'
+sed -i 's/ L2 .cite/ L \\cite/; s/^.begin{theorem}/\\begin{lemma}\\label{lem:new} N. \\end{lemma}\n&/' papers/P005-src/paper.tex
+ok "source correction: a new result fails" '[[ "$(C check --base "$sb" 2>&1)" == *"a source correction changes no statement"*"lem:new"* ]]'
+sed -i 's/lem:new} N\./cite:INC-P001-main} N \\cite[Theorem~1]{INC-P001}./' papers/P005-src/paper.tex
+ok "source correction: a new cited result passes" '[ -z "$(C check --base "$sb" 2>&1 | grep error)" ]'
+sed -i 's/^Corrected in version 2/Corrected in version 3/' $au
+ok "source correction: the line names the version of the pull request" '[[ "$(C check --base "$sb" 2>&1)" == *"names the version of paper.tex that this pull request writes (2)"* ]]'
+sed -i 's/^Corrected in version 3.*/Corrected in v2/' $au
+ok "source correction: the line has its format" '[[ "$(C check 2>&1)" == *"write \"Corrected in version"* ]]'
+sed -i 's/^Corrected in v2/Corrected in version 2: x./' $au; git add -A; git commit -qm "P005 v2"
+sed -i '/^Corrected in/d' $au
+ok "source correction: the line is never removed" '[[ "$(C check --base HEAD 2>&1)" == *"is never changed nor removed"* ]]'
+git checkout -q "$sb" -- papers/P005-src $au
+ok "source correction: a line without a new version of the paper fails" '[[ "$(printf "\nCorrected in version 2: x.\n" >> $au; C check --base "$sb" 2>&1)" == *"names the version of paper.tex"* ]]'
+# A new cited result brings a macro that no statement used: nothing changes; a macro of a statement redefined does.
+git checkout -q "$sb" -- papers/P005-src $au; printf '\nCorrected in version 2: x.\n' >> $au
+sed -i 's/^version = 1$/version = 2/' papers/P005-src/META.toml
+sed -i 's/^.begin{theorem}/\\newcommand{\\zz}{z}\\begin{lemma}\\label{cite:INC-P001-main} $\\zz$ \\cite[Theorem~1]{INC-P001}. \\end{lemma}\n&/' papers/P005-src/paper.tex
+ok "source correction: a macro used by a cited result only passes" '[ -z "$(C check --base "$sb" 2>&1 | grep error)" ]'
+# An erratum found in the same pull request (a dependency that changed) frees the statements too.
+sed -i 's/thm:main} T\./thm:main} T changed./; s/^.date{.*/\\date{2026-12-28}/' papers/P005-src/paper.tex
+printf '# Errata\n\n## E1 (2026-12-28, revise, m)\n- Node: thm:main\n- Problem: x.\nRevised in the version of 2026-12-28: fixed.\n' > papers/P005-src/errata.md
+ok "source correction: with an erratum added in the same version, the statement may change" '[ -z "$(C check --base "$sb" 2>&1 | grep error)" ]'
+git checkout -q "$sb" -- papers/P005-src $au; git rm -qf --cached papers/P005-src/errata.md 2>/dev/null; rm -f papers/P005-src/errata.md
+# With an open erratum, the same version corrects both: the statement may change.
+printf '# Errata\n\n## E1 (2026-12-28, garden, m)\n- Node: thm:main\n- Problem: x.\n' > papers/P005-src/errata.md
+git checkout -q "$sb" -- $au; git add -A; git commit -qm "P005 E1"; sb=$(git rev-parse HEAD)
+sed -i 's/thm:main} T\./thm:main} T changed./; s/^.date{.*/\\date{2026-12-28}/' papers/P005-src/paper.tex; sed -i 's/^version = 1$/version = 2/' papers/P005-src/META.toml
+printf 'Revised in the version of 2026-12-28: fixed.\n' >> papers/P005-src/errata.md; printf '\nCorrected in version 2: x.\n' >> $au
+ok "source correction: with an erratum in the same version, the statement may change" '[ -z "$(C check --base "$sb" 2>&1 | grep error)" ]'
+git reset -q --hard; git rm -rqf papers/P005-src $au; git commit -qm "remove P005"
 # Roadmap items and candidate directions.
 ok "certify: items (closed, covered, open)" '[ "$(C items BB | tr "\n" ";")" = "F0 open;D1 covered P001;D2 closed;" ]'
 cat > "$t/scope.md" <<'EOF'

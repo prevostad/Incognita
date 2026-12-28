@@ -36,9 +36,9 @@ case "$1" in
     esac ;;
   pr)
     case "$2" in
-      # Closed pull requests with a label: $FAKE/closed-<label>.json; GitHub fails on that list when
+      # Closed pull requests with a label: $FAKE/closed-<label>.json (--search: closed-unmerged.json); GitHub fails on that list when
       # $FAKE/fail-label-<label>.json exists.
-      list) lab=""; prev=""; for a in "$@"; do [ "$prev" = --label ] && lab=$a; prev=$a; done
+      list) lab=""; prev=""; for a in "$@"; do [ "$prev" = --label ] && lab=$a; [ "$prev" = --search ] && lab=unmerged; prev=$a; done
             [ -n "$lab" ] && [ -e "$FAKE/fail-label-$lab.json" ] && { echo "HTTP 502" >&2; exit 1; }
             if [[ " $* " == *" --state open "* ]]; then cat "$FAKE/prs.json"
             elif [ -n "$lab" ] && [ -f "$FAKE/closed-$lab.json" ]; then cat "$FAKE/closed-$lab.json"
@@ -603,6 +603,57 @@ on_main Statements/P001/a.lock x
 on_main Statements/P002/b.lock x
 mkdir -p "$t/home/state/audit"; printf 'P001 a open\nP002 b open\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"
 pass "prove: the paper others depend on first" "== task: prove P002-b"
+
+# A source correction (owner, 2026-12-28; AGENTS.md 5.6): the audit asks for it, `revise` runs without the owner.
+world "Reviewed by owner: 2026-11-14"
+free_items
+on_main papers/P002-b/META.toml "$(meta 1 '[]' | sed 's/^kind = .*/kind = "definitions"/')"
+on_main papers/P002-b/paper.tex x
+on_main Statements/P002/b.lock x
+SRC='printf "roadmap = \"BB\"\nkind = \"definitions\"\ndirections = [\"D1\"]\nauthors = [\"m\"]\nversion = 2\ndepends_on = []\n" > papers/P002-b/META.toml; echo v2 > papers/P002-b/paper.tex; echo "Corrected in version 2: x." >> catalogue/attribution/P002.md'
+srcaudit() { mkdir -p "$t/home/state/audit"; printf 'P002 b proved\n' > "$t/home/state/audit/$(git -C "$t/w" rev-parse main).txt"; }
+on_main catalogue/attribution/P002.md "Paper to correct: no"; srcaudit
+nopass "an audit with nothing to correct: no source correction" "== task: revise P002-b"
+on_main catalogue/attribution/P002.md "Paper to correct: owner"; srcaudit
+nopass "an audit that leaves the decision to the owner: no source correction" "== task: revise P002-b"
+on_main catalogue/attribution/P002.md "Paper to correct: yes"; srcaudit
+pass "an audit that asks for it: revise (source correction)" "== task: revise P002-b"
+pass "task.md explains the source correction" "Source correction (AGENTS.md section 5.6): the attribution audit"
+printf '[{"number": 80, "body": "Role: `revise`. Target: `P002-b`. Model: `m`.", "createdAt": "2020-01-01T00:00:00Z"}, {"number": 81, "body": "Role: `revise`. Target: `P003-c`. Model: `m`.", "createdAt": "2100-01-01T00:00:00Z"}]' > "$FAKE/closed-unmerged.json"
+pass "a revision refused before the audit, or of another paper, does not stop it" "== task: revise P002-b"
+printf '[{"number": 80, "body": "Role: `revise`. Target: `P002-b`. Model: `m`.", "createdAt": "2100-01-01T00:00:00Z"}]' > "$FAKE/closed-unmerged.json"
+pass "a source correction refused by the referees: the log says that it waits for the owner" "P002-b: its source correction was refused"
+nopass "a source correction refused, or closed by the owner, is not asked again" "== task: revise P002-b"
+rm -f "$FAKE/closed-unmerged.json" "$t"/home/state/marks/*source-correction*
+: > "$FAKE/fail-label-unmerged.json"
+nopass "the closed pull requests cannot be read: not asked in this pass" "== task: revise P002-b"
+pass "and the log does not call it refused" "source correction not asked in this pass"
+rm -f "$FAKE/fail-label-unmerged.json" "$t"/home/state/marks/*source-correction*
+h=$(prx 82 revise P002-b "$SRC")
+nopass "its pull request open: not asked twice" "== task: revise P002-b"
+pass "its pull request goes to referee-scope" "== task: referee-scope 82"
+pass "the referee knows that it is a source correction" 'makes a **source correction** of the accepted paper `P002-b`'
+for c in "Referee scope:referee-scope" "Referee proofs:referee-proofs" "Incognita review:referees"; do status "$h" "${c%%:*}" "${c#*:}" accept success; done
+pass "accepted by both, it is merged (the audit of its paper included)" "would merge #82 (paper"
+echo '[]' > "$FAKE/prs.json"
+h=$(prx 83 revise P002-b "${SRC%;*}")
+agent revise 83
+aok "a session cut before the line of the audit: the next one is told of the source correction" \
+  '[ "$ARC" = 0 ] && [[ "$AOUT" == *"Source correction (AGENTS.md section 5.6): the attribution audit"* ]]'
+echo '[]' > "$FAKE/prs.json"
+h=$(prx 84 revise P002-b "$SRC"); owner_pr 84 owner/p002-v2
+agent referee-scope 84
+aok "a source correction of the owner is not judged as a presentation revision" \
+  '[ "$ARC" = 0 ] && [[ "$AOUT" == *"makes a **source correction**"* ]] && [[ "$AOUT" != *"is a **presentation revision**"* ]]'
+echo '[]' > "$FAKE/prs.json"
+on_main papers/P002-b/errata.md "$(printf '# E\n\n## E1 (2026-12-28, garden, m)\n- Node: thm:main\n- Problem: x.')"; srcaudit
+agent revise P002-b
+aok "an erratum and a source correction: one session, one version" \
+  '[ "$ARC" = 0 ] && [[ "$AOUT" == *"for the errata entries E1"* ]] && [[ "$AOUT" == *"the same version and pull request as for an erratum"* ]]'
+printf '[{"number": 80, "body": "Role: `revise`. Target: `P002-b`. Model: `m`.", "createdAt": "2100-01-01T00:00:00Z"}]' > "$FAKE/closed-unmerged.json"
+agent revise P002-b
+aok "an erratum after a refused source correction: the erratum only" \
+  '[ "$ARC" = 0 ] && [[ "$AOUT" == *"for the errata entries E1"* ]] && [[ "$AOUT" != *"Source correction (AGENTS.md section 5.6)"* ]]'
 
 # Lean pull requests (owner, 2026-11-17): reviewed like LMLExplore's, by Tau Ceti's 11 rubrics, one
 # session each, in order, after the Incognita review; merged only when every rubric approves the head.

@@ -41,8 +41,14 @@ or none: then choose below), `literature/` (`README.md`,
       you did not, and conversely.
    5. Write `catalogue/attribution/<prefix>.md` (format in `catalogue/README.md`): a verdict per
       frozen statement (`new`, `rediscovery of [KEY, part]`, `known: [KEY, part]`), the technique
-      table, every query with its date, and the disagreements with the referee. If a result is
-      known, add an `Ask-owner:` line to the summary.
+      table, every query with its date, and the disagreements with the referee. Under the title, the
+      line `Paper to correct:` says what follows (AGENTS.md §5.6):
+      - `yes`: the paper gives no source, a later one or a wrong one where you read a better one, or claims
+        as new something that is not. List each correction in the audit: the place in the paper, what it
+        says, the source with its part. `revise` then corrects the paper: ask the owner nothing;
+      - `no`: nothing to correct, or only differences that would not change what the paper says;
+      - `owner`: a **main** result is known, so that the interest of the paper is in question, or the
+        paper has `human_authors`. Add an `Ask-owner:` line to the summary.
 
 If none of the three applies, change nothing and commit nothing: say so in `.agents/summary.md`
 and stop.

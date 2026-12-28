@@ -466,6 +466,58 @@ def open_errata(p):
     return [e[0] for e in entries(p.errata) if not e[1] and not e[2]]
 
 
+# The attribution audit of a paper (catalogue/attribution/<prefix>.md, format in catalogue/README.md) says whether
+# the sources the paper gives are to be corrected; `revise` adds the second line with the version that does it
+# (a source correction, AGENTS.md 5.6; owner, 2026-12-28).
+TO_CORRECT = re.compile(r"^Paper to correct: *(.*?) *$", re.M)
+CORRECTED_IN = re.compile(r"^Corrected in version ([0-9]+): \S", re.M)
+
+
+def audit_path(p):
+    return "catalogue/attribution/%s.md" % p.prefix
+
+
+def sources_to_correct(tree, p):
+    text = tree.read(audit_path(p)) or ""
+    return TO_CORRECT.findall(text) == ["yes"] and not CORRECTED_IN.search(text)
+
+
+def audit_errors(tree, p, old_tree=None, old=None):
+    """The two lines of the attribution audit of p; with the base (old: p there), the version that corrects the
+    sources: the next one, whose statements and definitions are those of the base, citations aside. With an
+    erratum, open there or added here, the same version may change statements: the referees check it."""
+    where, text = audit_path(p), tree.read(audit_path(p))
+    if text is None:
+        return []
+    errs, done = [], CORRECTED_IN.findall(text)
+    if TO_CORRECT.findall(text) not in (["yes"], ["no"], ["owner"]):
+        errs.append('%s: exactly one line "Paper to correct: yes", "no" or "owner" (catalogue/README.md)' % where)
+    if len(re.findall(r"^Corrected in", text, re.M)) != len(done):
+        errs.append('%s: write "Corrected in version <k>: <what changed>"' % where)
+    if old is None:
+        return errs
+    before = CORRECTED_IN.findall(old_tree.read(where) or "")
+    if done[:len(before)] != before:
+        errs.append('%s: a line "Corrected in version" is never changed nor removed' % where)
+    new = done[len(before):]
+    if not new:
+        return errs
+    if new != [str(p.version)] or p.version != old.version + 1:
+        errs.append('%s: "Corrected in version" names the version of paper.tex that this pull request writes (%d)'
+                    % (where, old.version + 1))
+    if not open_errata(old) and len(entries(p.errata)) == len(entries(old.errata)):
+        def texts(q):   # a cited result (label cite:) may get another source: the referees check it
+            return [{k: " ".join(CITATION.sub(" ", v).split()) for k, v in part.items() if not k.startswith("cite:")}
+                    for part in statement_texts(q.tex)]
+        pairs = list(zip(texts(old), texts(p)))   # results, definitions, macros (a macro that only one side uses: a cited result)
+        moved = sorted({k for i, (a, b) in enumerate(pairs) for k in (set(a) & set(b) if i == 2 else set(a) | set(b))
+                        if a.get(k) != b.get(k)})
+        if moved:
+            errs.append("papers/%s/paper.tex: a source correction changes no statement, definition nor macro, citations "
+                        "aside (AGENTS.md 5.6): %s. Put the source next to it, not in it" % (p.dir, ", ".join(moved)))
+    return errs
+
+
 def open_corrections(p):
     return [e[0] for e in entries(p.corrections, ("SC",)) if not e[2]]
 
@@ -743,6 +795,9 @@ MACRO_RE = re.compile(r"\\(?:(?:re|provide)?(?:new)?command|DeclareRobustCommand
 
 
 MACRO_USE = re.compile(r"\\(?:[A-Za-z@]+|[^A-Za-z\s])")
+
+
+CITATION = re.compile(r"~?\\[Cc]ite[a-zA-Z]*\*?\s*(?:\[[^\]]*\]\s*)*\{[^}]*\}")
 
 
 def statement_texts(tex):
@@ -1361,6 +1416,8 @@ def check_tree(tree, base=None):
         if re.search(r"\\(leanok|mathlibok)\b", t):
             errors.append("papers/%s/paper.tex: \\leanok and \\mathlibok come from the audit, never from the paper" % p.dir)
         errors += unreadable_results(p)
+        if base is None:
+            errors += audit_errors(tree, p)
     # Boxes come only from certification.tex (generated): no .tex file of a paper may set them, nor
     # touch the internals of blueprint-macros.sty (only the switch \ifincognita@blueprint is read).
     for d in tree.ls("papers"):
@@ -1403,6 +1460,7 @@ def check_tree(tree, base=None):
         for p in ps:
             w = "papers/%s/META.toml" % p.dir
             b = bidx.get(p.prefix)
+            errors += audit_errors(tree, p, bt, b)
             # A new or changed paper.tex: what never appears in it, and its DOSSIER.md (AGENTS.md
             # 5.2). Papers that the pull request does not change are not checked again.
             if p.tex and (b is None or b.tex != p.tex):
@@ -1909,14 +1967,15 @@ def cmd_draw(args, tree):
 
 def cmd_states(args, tree):
     """One line per paper (not withdrawn), what the loop needs to choose its tasks (state_of in scripts/lib.sh):
-    `<paper dir> <statements> <level2> <disputed> <to-freeze> <missing>`, each list comma-separated, `-`
+    `<paper dir> <statements> <level2> <disputed> <to-freeze> <missing> <sources>`, each list comma-separated, `-`
     when empty.
     - statements: `none` (no frozen statement); else, for those not superseded, `open` (one is still
       open: prove has work), `settled` (none open, one refuted) or `proved`;
     - level2: `yes` or `no`: Lean-verified (AGENTS.md 9), whatever disputes the paper besides;
     - disputed: the errata neither revised nor resolved (revise);
     - to-freeze: the entries that wait for a statements pull request (waiting_entries);
-    - missing: the results that have no frozen statement yet (Paper.required_results)."""
+    - missing: the results that have no frozen statement yet (Paper.required_results);
+    - sources: `yes` when its attribution audit asks for a source correction not done yet (revise)."""
     _ps, certs = certify(tree, args.audit)
 
     def show(items):
@@ -1928,7 +1987,7 @@ def cmd_states(args, tree):
             continue
         state = "none" if not st else "open" if "open" in st else "settled" if "refuted" in st else "proved"
         print(p.dir, state, "yes" if c.verified else "no", show(open_errata(p)), show(e[0] for e in c.waiting),
-              show(c.missing))
+              show(c.missing), "yes" if sources_to_correct(tree, p) else "-")
 
 
 # ---------------------------------------------------------------- dependencies

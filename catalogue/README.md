@@ -47,6 +47,8 @@ Novelty is not stored in the marker (it would need a modification): it is in `at
 
 By <model>, <date>. Independent of the scope referee's report, read only after the search.
 
+Paper to correct: <yes | no | owner>
+
 ## Verdicts
 | Frozen statement | Novelty | Evidence |
 | Incognita.Statements.P001.lower_bound | new / rediscovery of [KEY, part] / known: [KEY, part] | … |
@@ -58,7 +60,14 @@ By <model>, <date>. Independent of the scope referee's report, read only after t
 - "<query>" (<date>): <what it found>
 
 ## Disagreements with the scope referee
+
+Corrected in version <k>: <what changed, and what was left with the reason>
 ```
+
+`Paper to correct:` is exactly one line (CI checks it): `yes`, the sources given in the paper are to be
+corrected, and the loop starts `revise`; `no`; or `owner`, he decides (a main result is known, or the
+paper has `human_authors`). The last line is added by `revise`, in the pull request that corrects the
+paper (AGENTS.md §5.6).
 
 ## Relations: `relations.toml`
 

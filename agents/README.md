@@ -14,7 +14,7 @@ settings, the setup and the launch.
 | `draft-judge` | `draft-judge <PR>` (a new paper's draft in its research phase, AGENTS.md §3) | report (comment `draft-judge`, first line `Verdict: <n>/10`); no status | author | 60 min |
 | `referee-scope` | `referee-scope <PR>` (reads the reader build) | report (comment) + status `Referee scope` | reviewer | 60 min |
 | `referee-proofs` | `referee-proofs <PR>` (reads the blueprint build) | report (comment) + status `Referee proofs` | reviewer | 60 min |
-| `revise` | `revise <PR>` (revision or repair of a paper PR, an owner's presentation revision included) or `revise <Paper>` (disputed, or a dependency check) | its paper's `paper.tex`, `DOSSIER.md`, `refs.bib`, `META.toml`, `notebook/`, `errata.md`, `dependency-checks.md`; `literature/` | author | 90 min |
+| `revise` | `revise <PR>` (revision or repair of a paper PR, an owner's presentation revision included) or `revise <Paper>` (disputed, a source correction, or a dependency check) | its paper's `paper.tex`, `DOSSIER.md`, `refs.bib`, `META.toml`, `notebook/`, `errata.md`, `dependency-checks.md`, the `Corrected in version` line of its attribution audit; `literature/` | author | 90 min |
 | `formalize-statements` | `formalize-statements <Paper>` | `Statements/P<nnn>/` (`.lean`, `.lock`; additions), `Statements.lean` (imports), `Incognita/`, `catalogue/definitions/`, the paper's `blueprint.md`, `errata.md`, `statement-corrections.md` | author | 90 min |
 | `review-statements` | `review-statements <PR>` | report + status `Incognita review` | reviewer | 30 min |
 | `prove` | `prove <Paper>` | `Incognita/`, `catalogue/results/P<nnn>-<name>.toml` (additions), the paper's `blueprint.md`, `formalisation.tex`, `errata.md`, `statement-corrections.md` | author | 90 min |
@@ -296,7 +296,9 @@ Pass after pass until the deadline (`INCOGNITA_DEADLINE`), never exiting on its 
    papers without locks, or with results not frozen yet); every `formalize-statements`: at most one
    statements PR open per roadmap; the roadmap's `definitions` paper first, then a paper only once
    that paper and all its dependencies have locks on `main`; `bibliographer <P>` for a paper that waits for it (an external paper
-   without its source note, a verified internal paper without `catalogue/attribution/<P>.md`);
+   without its source note, a verified internal paper without `catalogue/attribution/<P>.md`), then
+   `revise` for a source correction (an audit with `Paper to correct: yes` and no `Corrected in version`
+   line; not again after one closed without a merge);
    `propose-roadmap <R>` for an approved roadmap whose KNOWN.md is
    reviewed and that has no free item (`certify.py items --free`, or a write-paper task whose draw,
    `certify.py draw`, found none since its items last changed); `write-paper` in approved roadmaps whose

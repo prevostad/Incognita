@@ -64,7 +64,7 @@ AGENTS.md, section 9.
 ## Versions and dependencies
 
 A paper is submitted as version 1; each new `paper.tex` after acceptance (an erratum, an affected
-dependency, a presentation revision of the owner, AGENTS.md §5.6) is the next version, in the same
+dependency, a source correction, a presentation revision of the owner, AGENTS.md §5.6) is the next version, in the same
 pull request as `version` in META.toml (CI checks
 it); `papers/library.bib` is generated from it, never committed. A paper that depends on another records the
 version it read: `depends_on = ["P001v2:thm:main"]`. When a dependency gets a new version, the loop

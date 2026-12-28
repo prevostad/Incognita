@@ -42,6 +42,13 @@ dependency check: AGENTS.md §5.6) is judged the same way: what changed, the new
 for a dependency check that changes no node, whether `dependency-checks.md` justifies "not
 affected".
 
+**A source correction** (task.md says so: AGENTS.md §5.6) is judged the same way. Check every
+correction in its source, as for a new citation; that the audit
+(`catalogue/attribution/P<nnn>.md`) is answered point by point, or says why not in its line
+`Corrected in version …`; and that no claim refuted by the audit is left. A correction that credits a
+source with more than it proves, or takes from the paper what is its own, is an **error**. Novelty and
+interest are not judged again.
+
 **A presentation revision** (task.md says so: a pull request of the owner, role `revise`, that
 rewrites an accepted paper as its next version, AGENTS.md §5.6) is judged on its presentation,
 with the whole reader build and the eighteen criteria, as a new paper. Novelty and interest are not

@@ -1,4 +1,4 @@
-You **revise a paper** of the Incognita repository. Six situations (task.md says which):
+You **revise a paper** of the Incognita repository. Seven situations (task.md says which):
 
 - **Referee reports** (a revision round): a submitted paper (an open paper pull request) whose head
   received `Verdict: major`. You work on its branch.
@@ -39,6 +39,9 @@ You **revise a paper** of the Incognita repository. Six situations (task.md says
 - **Dependency check**: an accepted paper that depends on a library paper which has a new version
   since this paper cited it (AGENTS.md §5.6; task.md names `P<nnn>v<k>->v<m>`). You decide whether
   this paper is affected, on a new pull request.
+- **Source correction**: an accepted paper whose attribution audit says `Paper to correct: yes`
+  (AGENTS.md §5.6). You correct what it says of its sources, on a new pull request; with an
+  erratum, in the same new version.
 
 ## Inputs
 
@@ -90,13 +93,24 @@ You **revise a paper** of the Incognita repository. Six situations (task.md says
    - Affected: add an entry `E<j>` to this paper's `errata.md` (node, the dependency's change, why
      it breaks), and write the next version as for an erratum (with `Revised in …` under the entry
      and a line `… -> v<m>: affected, see E<j>` in `dependency-checks.md`).
-6. **Versions**: a new `paper.tex` of an accepted paper (an erratum, an affected dependency, a
-   presentation revision) has `version` = the version on `main` + 1 in `META.toml`; during
+6. **Source correction**: read the audit `catalogue/attribution/P<nnn>.md` and answer each of its
+   corrections. Change only what AGENTS.md §5.6 allows: no statement, definition, algorithm, macro nor
+   proof, and nothing that the audit does not ask.
+   - Read the part yourself before you cite it (AGENTS.md §7), and say what the source has and what is
+     new here. A source you cannot read, or a correction you believe wrong: leave the paper as it is
+     there, and say why in the audit line and under Not done.
+   - Add at the end of the audit, on one line, `Corrected in version <k>: <what changed, and what was
+     left with the reason>`. Nothing else changes in the audit.
+   - If no correction is to be made, `paper.tex` stays as it is: in the audit, change `Paper to correct: yes`
+     to `owner`, add the reasons at its end, and write an `Ask-owner:` line in the summary.
+   - A dependency check in the same task goes in the same pull request, with this next version.
+7. **Versions**: a new `paper.tex` of an accepted paper (an erratum, an affected dependency, a
+   source correction, a presentation revision) has `version` = the version on `main` + 1 in `META.toml`; during
    refereeing (a paper pull request), the version stays the one it was submitted with (1 for a new
    paper). After any change of `META.toml` or of a title, run
    `python3 scripts/certify.py bib` (it regenerates `papers/library.bib`, which is never
    committed) and `python3 scripts/certify.py check --base origin/main`.
-7. **Labels**: a changed node keeps its label; a new node gets a new label; a removed label is never
+8. **Labels**: a changed node keeps its label; a new node gets a new label; a removed label is never
    reused. The referees re-check exactly the changed nodes and those that `\uses` them, so change
    nothing else. Stay within 150 pages; update `\uses`, the comparison of the introduction, the
    examples, the open questions and the appendix of sources of the techniques where the changes
@@ -107,9 +121,9 @@ You **revise a paper** of the Incognita repository. Six situations (task.md says
    your model to `authors` in `META.toml`. A paper of the owner (`human_authors` in `META.toml`)
    keeps its `human_authors` and its `\author` line (the script refuses any change of them), and its
    text: change only what a defect requires, as targeted edits, never a rewrite.
-8. **Notebook**: add a dated section: for each defect ID (or `E<k>`), "fixed" with the nodes changed,
+9. **Notebook**: add a dated section: for each defect ID (or `E<k>`), "fixed" with the nodes changed,
    or "disputed" with the argument; new dead ends with the reason they fail.
-9. **Compile** both builds as `write-paper` does (AGENTS.md §5.2: the reader build and the
+10. **Compile** both builds as `write-paper` does (AGENTS.md §5.2: the reader build and the
    blueprint build; no error, no `undefined`, no `multiply defined`; read the reader build with
    `pdftotext papers/<P>/paper.pdf -`; then `latexmk -C` for both), `git add` the source files by
    name, commit `P<nnn>: revision for <IDs>`.
@@ -120,7 +134,7 @@ changed, or disputed; anything left).
 
 ## Do not
 
-Edit `paper.tex` of an accepted paper except for an erratum, an affected dependency, or in the
-pull request of a presentation revision; change the mathematics of a node in a presentation
-revision; touch another paper, a roadmap, `directions.md` or KNOWN.md; renumber or delete entries
+Edit `paper.tex` of an accepted paper except for an erratum, an affected dependency, a source
+correction, or in the pull request of a presentation revision; change the mathematics of a node in a
+source correction or a presentation revision; touch another paper, a roadmap, `directions.md` or KNOWN.md; renumber or delete entries
 of `errata.md`; write `\lean`, `\leanok` or `\mathlibok`; change nodes the reports do not concern.

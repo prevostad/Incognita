@@ -70,7 +70,8 @@ head; `AGENTS.md`.
   `garden.md` and `directions.md` only gain lines.
 - **Literature** (`bibliographer`): check at least two notes or metadata entries against the source
   on the web (statements exactly as in the source, parts read honestly marked); for an attribution
-  audit, queries recorded and the verdict justified.
+  audit, queries recorded, the verdicts justified, and the line `Paper to correct:` in accordance with
+  what the audit found (AGENTS.md §5.6: `yes` makes `revise` correct the paper).
 - **Repair of `main`** (`fix-pr`): the smallest change that makes CI green; nothing weakened.
 - **Exploration**: nothing outside `Exploration/` imports it; it builds.
 

@@ -79,6 +79,10 @@ the nodes it has not covered.
    complete" with every node of `main`. A changed statement, a removed node or a proof that lost a
    step: **gap** (to be undone in the revision). You need not re-check from scratch the steps that are
    unchanged, but check every step that was rewritten.
+8. **A source correction** (task.md says so, AGENTS.md §5.6). Read the diff of `paper.tex` with the
+   version on `main`: outside an erratum that the same version answers, no statement, definition,
+   algorithm, macro nor proof has changed, and a new cited node (`cite:`) says what its source says. Any other change is a
+   **gap** (to be undone). You need not re-check the unchanged proofs.
 
 ## Verdict and report
 

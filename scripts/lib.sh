@@ -1559,11 +1559,23 @@ locks_of() {  # paper: lock files of its frozen statements (any Statements/ dir 
 paper_states() {
   if [ $# -gt 0 ]; then certify_py states --audit - <<< "$1"; else certify_py states; fi
 }
-# state_of <paper> statements|level2|disputed|to-freeze|missing: that field of $STATES, its list
+# correction_refused <paper>: 0 when a pull request that revised it was closed without a merge (rejected by
+# the referees, or closed by the owner) since its attribution audit last changed: its source correction is
+# not asked again by itself (AGENTS.md 5.6); the owner reopens the pull request, or changes the audit. 1
+# when none was; 2 when GitHub or git does not answer.
+correction_refused() {
+  local since n
+  since=$(repo_git log -1 --format=%ct origin/main -- "catalogue/attribution/${1%%-*}.md") && [ -n "$since" ] || return 2
+  n=$(ghr pr list --state closed --search "is:unmerged in:body \"Target: $1\"" --limit 100 --json body,createdAt \
+    --jq "[.[] | select((.body // \"\" | startswith(\"Role: \`revise\`. Target: \`$1\`.\"))
+            and (.createdAt | fromdateiso8601) > $since)] | length") && [ -n "$n" ] || return 2
+  [ "$n" != 0 ]
+}
+# state_of <paper> statements|level2|disputed|to-freeze|missing|sources: that field of $STATES, its list
 # space-separated; empty for "none of them" and for a paper that is not there (states unknown).
 state_of() {
   printf '%s\n' "$STATES" | awk -v p="$1" -v f="$2" '
-    BEGIN { k["statements"] = 2; k["level2"] = 3; k["disputed"] = 4; k["to-freeze"] = 5; k["missing"] = 6 }
+    BEGIN { k["statements"] = 2; k["level2"] = 3; k["disputed"] = 4; k["to-freeze"] = 5; k["missing"] = 6; k["sources"] = 7 }
     $1 == p { v = $k[f]; if (v != "-") { gsub(/,/, " ", v); print v } }'
 }
 
@@ -1637,8 +1649,10 @@ role_allows() {
       paper_file "$path" "" 'paper\.tex|DOSSIER\.md|refs\.bib|META\.toml|notebook/.+' && return 0
       case "$path" in literature/*) [ "$st" != D ] && return 0 ;; esac ;;
     revise)
-      # Its paper only: a revision round, an erratum, a dependency check, or a presentation revision
-      # of an accepted paper on an owner/ branch (AGENTS.md 5.6).
+      # Its paper only: a revision round, an erratum, a source correction (with the line it adds to the
+      # paper's attribution audit), a dependency check, or a presentation revision of an accepted paper
+      # on an owner/ branch (AGENTS.md 5.6).
+      [ -n "$paper" ] && [ "$path" = "catalogue/attribution/${paper%%-*}.md" ] && [ "$st" = M ] && return 0
       [ -n "$paper" ] && paper_file "$path" "$paper" 'paper\.tex|DOSSIER\.md|refs\.bib|META\.toml|notebook/.+|errata\.md|dependency-checks\.md' && return 0
       case "$path" in literature/*) [ "$st" != D ] && return 0 ;; esac ;;
     propose-roadmap)
