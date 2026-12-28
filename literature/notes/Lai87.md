@@ -60,4 +60,5 @@ and Lemma 1 (proof of Theorem 1, p. 1095).
 
 `papers/P009-regret-beyond-log/`: related work (levels $\log(N/n)+\xi\log\log(N/n)$ with $\xi>-3/2$, first-order
 results uniform over a range of gaps), Table 2 (Theorem 2), the Appendix "Sources of the techniques" (Theorem 1(ii),
-an upper bound of the order of the Mills factor; the levels that decrease with the count).
+an upper bound of the order of the Mills factor; the levels that decrease with the count). Version 3 (2026-12-28): also p. 1097
+and Example 1, (2.29), as the first source of the level $\log N-\frac32\log\log N$ at a count of order $\log N$.

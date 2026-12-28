@@ -187,8 +187,10 @@
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
   is under the date. Version~2 (2026-12-22) adds to Lemmas~\ref{lem:ma3-normal}(ii), \ref{lem:ma3-tail}
   and~\ref{lem:2b-decomp} the hypothesis $T\ge3$, missing in version~1 (2026-11-30); the theorems are
-  unchanged.}}
-\date{2026-12-22}
+  unchanged. Version~3 (2026-12-28) corrects two sentences of the text (the range of $\log\log T$ in
+  Section~\ref{sec:intro}, the reading of Figure~\ref{fig:profile}) and completes the credits to earlier works; no
+  statement or proof changes.}}
+\date{2026-12-28}
 
 \begin{document}
 \maketitle
@@ -222,7 +224,7 @@ second-order term is at least $-9\log\log T$ in a class of learners whose number
 $\log T/\Delta_a^2$. Uniformly over the instances, the best second-order term proved for an algorithm is
 $-\frac32\log\log T$ \citep{RZ24}, for Gaussian rewards with a known horizon; the other published bounds hold at a
 fixed instance, and none was proved optimal. The second order is not a detail at practical horizons:
-$\log\log T$ is between $2$ and $3$ for $T\in[10^3,10^9]$, of the same size as the constants that separate the
+$\log\log T$ is between $1.9$ and $3.1$ for $T\in[10^3,10^9]$, of the same size as the constants that separate the
 algorithms in simulations, and the question ``which index is best after $\log T$'' is also the question of how
 much the horizon is worth.
 
@@ -308,8 +310,31 @@ first-order coefficient divided by four and one alternative: it fixes no second-
 \paragraph{Second order, upper bounds} \citet[Theorem~1 and Corollary~5]{RZ24} analyse, for Gaussian rewards and
 a known horizon, the index $\hat\mu_a+b/\sqrt{N_a}$ with a level $b$ that depends on $T$ only. With
 $b^2/2=\log T-\frac32\log\log T+O(1)$, their bound gives the coefficient $-3/2$ uniformly over the instances. They
-prove no lower bound and leave the anytime case open. The other upper bounds hold at a fixed instance
-(Table~\ref{tab:comparison}):
+prove no lower bound and leave the anytime case open.
+
+The level itself is older. It is already in the Bayes rule of the one-armed Gaussian bandit: $N$ observations are
+shared between an arm of unknown mean, with a normal prior, and a known arm of mean $0$. The rule leaves the unknown
+arm at the first count $n$ where its posterior mean is below $-a_{n,N}$, and \citet[Example~1, (2.29)]{Lai87} gives, after
+Chernoff and Ray (1965) as reported there, $a_{n,N}\approx\sqrt{2g(n/N)/n}$ with
+\begin{equation*}
+  g(t)\ =\ \log t^{-1}-\frac12\log\log t^{-1}-\frac12\log(16\pi)+o(1)\qquad(t\to0)
+\end{equation*}
+(see also \citealp[Section~6, (6.10)]{Lai01}). At a fixed gap an arm is left at a count $n$ of order $\log N$, where
+\begin{equation*}
+  g(n/N)\ =\ \log N-\frac32\log\log N+O(1).
+\end{equation*}
+
+For $K$ Gaussian arms, \citet[Theorem~1 and~(6)]{L16} shows that the finite-horizon
+Gittins index of an arm with posterior mean $\nu$ and fixed posterior variance $\sigma^2$, when $m$ rounds are left,
+is $\nu+\sqrt{2\sigma^2\log\beta}$ with
+\begin{equation*}
+  \log\beta\ =\ \log m-\frac32\log\log m+O(1)\qquad(m\to\infty).
+\end{equation*}
+The powers of the logarithm in the bounds on the index are explained there as a trade-off between failure
+probability and exploration (p.~8), without a lower bound for other strategies. The regret bounds of that paper are of
+first order, with unspecified constants \citep[Theorem~5]{L16}.
+
+The other upper bounds hold at a fixed instance (Table~\ref{tab:comparison}):
 \begin{itemize}[nosep]
 \item IMED \citep[Theorem~5]{HT15}, anytime, with an existential negative coefficient;
 \item KL-UCB-switch \citep[Theorem~2]{GHMS22}, with the coefficient $-1$ on $[0,1]$ with a known horizon, and
@@ -318,11 +343,33 @@ prove no lower bound and leave the anytime case open. The other upper bounds hol
   next to a first-order term that is optimal only up to a fixed $\varepsilon$; the optimal first order with a
   negative second order is stated there as expected, not proved.
 \end{itemize}
-\citet[(2.5)--(2.6) and Theorem~2]{Lai87} introduced upper confidence bounds at the level
-$\log(N/n)+\xi\log\log(N/n)$, where $N$ is the horizon, $n$ the count and $\xi>-3/2$, with results of first order,
-uniform over a range of gaps. \citet[Theorem~3.2]{HKZ24} show that the regret of the constant-level index is, up to
-a factor $1+o(1)$ uniform over the instances, a deterministic fixed-point value; at the level $\sqrt{2\log T}$ its
-worst-case regret exceeds the minimax rate by a factor $\sqrt{\log T}$ \citep[Corollary~3.5]{HKZ24}.
+
+\citet[(2.5)--(2.6)]{Lai87} introduced upper confidence bounds at the level $\log(N/n)+\xi\log\log(N/n)$, where $N$
+is the horizon and $n$ the count. The condition $\xi>-3/2$ is assumed there for the following reason (p.~1097): by
+the bound on the crossing probability (Theorem~1(ii)), $N$ times the probability of a failure is of smaller order than
+the expected number of pulls if $\xi>-3/2$, and of larger order if $\xi<-3/2$. The results on the number of pulls are
+of first order, uniform over a range of gaps (Theorem~2); there is no lower bound at second order. The boundary of the
+one-armed bandit above has $\xi=-1/2$, and these indices extend it to several arms and to exponential families.
+
+This condition is related to our coefficients, by a computation that is not in that paper. At a fixed gap, a
+sub-optimal arm is abandoned at a count $n$ of order $\log N$, where this level is
+\begin{equation*}
+  \log N+(\xi-1)\log\log N+O(1).
+\end{equation*}
+So $\xi=-3/2$ corresponds to the coefficient $-5/2$ of Theorem~\ref{thm:sc}, and $\xi=-1/2$, the value of the one-armed
+bandit, to the coefficient $-3/2$ of Theorem~\ref{thm:main}.
+
+The same computation applies to the failures. Let $p_N$ be the probability that the index of an optimal arm falls, at
+some count, below its parameter by more than a fixed amount. A failure costs at most $N$ pulls of the sub-optimal arm
+$a$, and the bound on the crossing probability gives
+\begin{equation*}
+  \Kinf a\,N\,p_N\ =\ O\big((\log N)^{-\xi-1/2}\big).
+\end{equation*}
+This stays bounded for $\xi\ge-1/2$. The computation concerns the upper bounds of one family of indices at a fixed gap;
+it gives no lower bound and no remainder uniform over the instances.
+
+\citet[Theorem~3.2]{HKZ24} show that the regret of the constant-level index is, up to a factor $1+o(1)$ uniform over
+the instances, a deterministic fixed-point value; at the level $\sqrt{2\log T}$ its worst-case regret exceeds the minimax rate by a factor $\sqrt{\log T}$ \citep[Corollary~3.5]{HKZ24}.
 
 \paragraph{Minimax and index policies} The level $\log_+(T/(KN))$ of MOSS \citep{AB09} gives a worst-case
 regret $O(\sqrt{KT})$. KL-UCB++ \citep{MG17} and KL-UCB-switch \citep{GHMS22} are minimax and first-order optimal
@@ -349,6 +396,17 @@ $\log B+\frac12\log\log B+O(1)$ \citep[Theorem~1]{Pol78}, attained by the mixtur
 Our mixture lemma is a non-asymptotic version of the
 converse statement, on an interval that moves with the horizon; in a bandit the sign is reversed, because the
 failures under the null are what the regret pays (Table~\ref{tab:dictionary} in Appendix~\ref{sec:attribution}).
+Its first step is a change of measure from the null to the mixture, followed by Jensen's inequality. For i.i.d.\
+observations of law $P_0$ or $P_1$ it gives
+\begin{equation*}
+  \mathrm{KL}(P_1,P_0)\,\E_1[\tau]\ \ge\ \log b\qquad\text{for every stopping time $\tau$ with }\
+  P_0(\tau<\infty)\le1/b .
+\end{equation*}
+This inequality is classical: \citet[p.~5]{ARR25} credit a lower bound of this kind to Wald (1945), and
+\citet[Section~1.3]{Lai97} recalls that the one-sided sequential probability ratio test minimises $\E_1[\tau]$ under
+this constraint (see also \citealp{DR67}). \citet[Proposition~2.2]{Pau99} proves it in continuous time by
+Jensen's inequality, for two laws, and applies it to the mixture of the alternatives (p.~185).
+
 \citet[Lemma~3.6]{ARR25} sum one-alternative changes of measure over disjoint scales, close to our anytime argument
 but with no factor $\sqrt\lambda$.
 
@@ -547,7 +605,10 @@ scales of time below $T$, which costs exactly one $\log\log T$. With a known hor
 Gaussian family after $-\log\log\log T$, with a remainder bounded independently of $K$.
 
 \paragraph{Comparison with the literature} The coefficient $-3/2$ of the upper bound was known for the Gaussian
-family with a known horizon \citep{RZ24}. The lower bounds, the anytime coefficient, the third order and the other
+family with a known horizon \citep{RZ24}. The level $\log T-\frac32\log\log T+O(1)$ is older: at a fixed gap it is that of
+the Bayes rule of the one-armed Gaussian bandit \citep[Example~1]{Lai87}, and it is that of the finite-horizon
+Gittins index \citep[Theorem~1]{L16}. These two works bound the number of pulls or the regret at first order only, and
+have no lower bound at second order. The lower bounds, the anytime coefficient, the third order and the other
 exponential families are not in the works of Table~\ref{tab:comparison}.
 
 \begin{table}[ht]
@@ -559,7 +620,8 @@ exponential families are not in the works of Table~\ref{tab:comparison}.
 \toprule
 \raggedright Setting & \raggedright Coefficient & \raggedright both bounds & Reference \tabularnewline
 \midrule
-\raggedright exponential families, known horizon, uniform over a range of gaps & \raggedright first order only & no & \citet[Theorem~2]{Lai87} \tabularnewline
+\raggedright exponential families, known horizon, uniform over a range of gaps & \raggedright first order only; the level of the one-armed Bayes rule has $-3/2$ at a fixed gap & no & \citet[Theorem~2 and Example~1]{Lai87} \tabularnewline
+\raggedright Gaussian, known horizon, finite-horizon Gittins index & \raggedright first order only; the level of the index has $-3/2$ & no & \citet[Theorems~1 and~5]{L16} \tabularnewline
 \raggedright super-fast convergent class, fixed instance & \raggedright lower bound $-9$ & no & \citet[Theorem~5]{GMS19} \tabularnewline
 \raggedright Gaussian, finite time & \raggedright first order $\frac14$, one alternative & no & \citet[Theorem~10]{L18} \tabularnewline
 \raggedright bounded supports, anytime, fixed instance & \raggedright upper bound $-C'$, $C'$ existential & no & \citet[Theorem~5]{HT15} \tabularnewline
@@ -818,7 +880,9 @@ Let $\beta\ge0$, $\kappa\in\R$, and let $\pi_T$ be \ucbc{}.
 \paragraph{Pointwise versus uniform} At a fixed gap the failure cost of \ucbc{} tends to $0$: this is (i). At a
 fixed horizon its supremum over the gaps, reached near $\Delta\asymp1/\sqrt{\log T}$, grows like
 $(\log T)^{\beta-3/2}$: this is (iii). As for the superefficient estimator of Hodges (see \citealp{Vov09},
-Section~2), the learner is good at every fixed instance and bad in shrinking neighbourhoods of it.
+Section~2), the learner is good at every fixed instance and bad in shrinking neighbourhoods of it. For
+$\beta\le3/2$, the bound~(i) with another constant also follows from the proof of Theorem~1 of
+\citet[(12)--(13)]{RZ24}, which bounds the pulls of each arm for every constant level.
 
 \paragraph{The class of Garivier, M\'enard and Stoltz} \citet[Theorem~5]{GMS19} prove the only published
 second-order lower bound, in the class $\SC C$ and for pointwise remainders: every learner of $\SC C$ satisfies,
@@ -1151,7 +1215,9 @@ guarantee uniform over the instances, not for a small regret at a given one.
 
 \paragraph{Interpretation of Figure~\ref{fig:profile}} At every horizon and for both numbers of arms, the normalised
 count is small in the minimax regime, where the arms are hardly told apart and all the algorithms nearly coincide,
-and it increases with the gap over the whole grid.
+and it increases, up to the noise, with the gap over the whole grid. The only decrease is that of Thompson sampling
+for two arms at $T=10^4$, from $3.257$ to $3.248$ between the nearly equal gaps $0.10857$ and $0.10885$, far below
+the standard error $0.05$.
 \begin{itemize}[nosep]
 \item Outside the minimax regime \mathree{} has the smallest normalised count, except for two arms at $T=10^4$ and
   the gaps $0.017$ to $0.036$, where ADA-UCB is lower within the noise (standardised differences at most $1.4$).
@@ -1601,8 +1667,9 @@ of $\tau$ is made beyond its cost~\eqref{eq:H}.
 
 Form~(i) loses a factor $\wv(\nst)\asymp(\log\nst)^4$, that is $(\log\log T)^4$ in the applications, which is
 harmless at second order; form~(ii) removes it, which the third order needs. The lemma is a non-asymptotic version, on a range of alternatives that moves with
-the horizon, of the minimax bound of \citet{Pol78} for tests of power one (Section~\ref{sec:related}). In the main
-text it is stated informally in Section~\ref{sec:overview}.
+the horizon, of the minimax bound of \citet{Pol78} for tests of power one (Section~\ref{sec:related}). The first step
+of its proof, the change of measure and Jensen's inequality, is classical for two laws; \citet[Proposition~2.2 and
+p.~185]{Pau99} applies it to the mixture of the alternatives (Section~\ref{sec:related}). In the main text the lemma is stated informally in Section~\ref{sec:overview}.
 
 
 \paragraph{Skeleton of the proof} The proof of form~(i) has five movements, one per group of steps; form~(ii)
@@ -1679,7 +1746,9 @@ $N\ge1$ and $y>0$. Then
 \emph{Role.} The tail of the generalized likelihood ratio on a dyadic block, by a single fixed alternative and
 Ville's inequality; no assumption on the family beyond the window. It gives Corollary~\ref{cor:maximal} and the
 rare event of Step~3d of the proof of form~(ii); it also bounds failure probabilities of the anytime indices
-(Appendix~\ref{sec:pf-anytime}).
+(Appendix~\ref{sec:pf-anytime}). For the full ratio of a one-parameter family, a bound on one block is
+\citet[Lemma~9 of the arXiv version]{Mai17}, credited there to the proof of \citet{CGMMS13}; with a constant level it
+gives $e^{-y/2}$ on each side of $\lambda$. The ratio restricted to a window is at most the full one.
 
 \begin{corollary}[Expected maximum]\label{cor:maximal}
 \uses{lem:maximal}
@@ -3615,7 +3684,8 @@ $\tauA a{\gamma'}\le\tauA a\gamma$.
 $\MsA$ on the stack of $\star$ only. The stacks are independent.
 \end{proof}
 \emph{Role.} Step~1 of parts~(i) and~(ii), and of Theorems~\ref{thm:anytime-upper} and~\ref{thm:ma3}; the
-other arms, their number and the tie rule do not enter.
+other arms, their number and the tie rule do not enter. For MOSS, and at fixed thresholds, this reduction is the
+first step of the proof of \citet[Appendix~C]{AB09}.
 
 \subsection{What does the restricted index look like?}
 
@@ -3693,7 +3763,9 @@ Then for all $a_1\le w<\theta\le a_2$ and $\ell>0$, with $X_1,X_2,\dots$ i.i.d.\
 \end{lemma}
 \noindent(see proof in Subsection~\ref{sec:2a-pf-sum}.)
 \emph{Role.} The failure term of part~(i). It is the version for exponential families of Lemma~8
-of \citet{RZ24}; the restriction of the index to $\Ac$ removes any special treatment of the small counts.
+of \citet{RZ24}; the restriction of the index to $\Ac$ removes any special treatment of the small counts. Bounds of
+another form on the crossing probability in exponential families are in \citet[(2.12)]{Lai87}, asymptotic, and in
+\citet[Theorem~19]{Mai17}, non-asymptotic.
 
 \begin{lemma}[Maximal inequality for the restricted likelihood ratio]\label{lem:blocks-kl}
 \uses{def:family, lem:glr-index}
@@ -3711,7 +3783,9 @@ Let $\lambda\in\Ac$, $X_1,X_2,\dots$ i.i.d.\ of law $\Pt\lambda$ and $\ell>0$. T
 \end{lemma}
 \noindent(see proof in Subsection~\ref{sec:2a-pf-blocks}.)
 \emph{Role.} The probability of the partial term of part~(i): the optimal index falls below its own parameter
-before $T$.
+before $T$. Both bounds are known for the full likelihood ratio, which is at least the restricted one: (i) is
+\citet[Lemma~9 of the arXiv version]{Mai17} with a constant level, and (ii), up to the constants, is the bound of
+\citet{CGMMS13} recalled in \citet[Theorem~17]{Mai17}.
 
 \subsection{How long does a sub-optimal arm stay?}
 
@@ -4675,11 +4749,13 @@ Let $\Sw n$ be a random walk with $\mathcal N(0,1)$ steps, and let $b>0$, $\gamm
 \end{enumerate}
 \end{lemma}
 \noindent(see proof in Subsection~\ref{sec:3-pf-cross}.) Item~(i) is Lemma~8 of \citet{RZ24}; since its middle term
-does not depend on $m$, (i) also holds with $m=\infty$.
+does not depend on $m$, (i) also holds with $m=\infty$. Item~(iv) is a step of the proof of Theorem~1 of \citet{RZ24}
+(their Section~3.1).
 \emph{Role.} Items (i)--(ii) bound the failure terms of Lemma~\ref{lem:decomposition}, (iii) makes $\Psit$
 explicit, (iv) bounds the normal term.
 
 \begin{lemma}[An explicit bound on $p^\ast$]\label{lem:3-pstar}
+\uses{lem:crossing}
 For $b\ge1$ and $m\ge1$,
 \begin{equation*}
   \pstc(b,m)\ \le\ \min\Big\{1,\ 4\sqrt e\,\big((b^2+1)\log m+1\big)\frac{\varphi(b)}{b}\Big\}.
@@ -6314,8 +6390,8 @@ its first exit below the minimum of the index of an optimal arm. This splits $\K
   \item the failures on the branch cost at most $31\kM Ke^{-\cM}$ for every gap (Lemma~\ref{lem:blocks}).
   \end{itemize}
 \end{itemize}
-Part~(i) follows the MOSS analysis of \citet[Chapter~9]{LS} (see also \citealp{AB09}), with a block bound for the
-branch (Lemma~\ref{lem:ma3-blocks}).
+Part~(i) follows the analysis of MOSS, due to \citet[Appendix~C]{AB09} and presented in \citet[Chapter~9]{LS}, with a
+block bound for the branch (Lemma~\ref{lem:ma3-blocks}).
 Part~(ii) compares the two costs in three regimes of gaps. In the last column of the table, (i) and (ii) are the
 parts of Theorem~\ref{thm:ma3}.
 
@@ -6554,6 +6630,19 @@ Let $S'_s$ be the sum of $s$ i.i.d.\ variables of law $\mathcal N(0,1)$. Then, f
 $s_{\mathrm p}=\tbnp$: the failures of the optimal arm on the branch cost a constant, whatever the gap
 (Lemma~\ref{lem:ma3-tail}(ii)).
 
+Bounds of the same kind, of order $1/(nx^2)$ for every gap $x$, are known for other levels. Write the boundary as
+$\sqrt{2s\Lambda}$, with a level $\Lambda$ that depends on the ratio $n/s$; here $n=T/(\kM K)$, and the level is
+$\cM+\log(1+n/s)$. None of these bounds gives the lemma, each for its own reason:
+\begin{itemize}[nosep]
+\item \citet[Lemma~11]{RZ24}, with the constant $1.7068$, has the level $\log\max\{n/s,e\}$ and covers only the counts
+  $s\le n$. Here all the counts beyond $s_{\mathrm p}$ are covered, and the level decreases to $\cM$, which is below $1$
+  for \mathree{}.
+\item \citet[Lemma~12(a)]{L18} covers every count, at the level $\log\big((y+e)\log^{1/2}(y+e)\big)$ with $y=n/s$. It is at
+  least $1$, and larger than $\log(1+y)$ by about $\frac12\log\log y$ when $y$ is large.
+\item \citet[Lemma~9.3]{LS} covers every count, at the level $2\log\max\{n/s,1\}$: twice $\log(n/s)$ when $s<n$.
+\end{itemize}
+A bound for a higher boundary does not give one for a lower boundary.
+
 \begin{lemma}[Blocks of a Gaussian index]\label{lem:ma3-blocks}
 Let $X_1,X_2,\dots$ be i.i.d.\ of law $\mathcal N(\theta_0,1)$, $\hat\mu_n$ their empirical means, $x>0$,
 $G:[1,\infty)\to[0,\infty)$ non-increasing, and $1\le m\le M$. Then
@@ -6564,7 +6653,8 @@ $G:[1,\infty)\to[0,\infty)$ non-increasing, and $1\le m\le M$. Then
 \noindent(see proof in Subsection~\ref{sec:2b-pf-ma3-blocks}.)
 
 \noindent\emph{Role.} The failures on the branch in the regret bound of part~(i) of Theorem~\ref{thm:ma3}, block by
-block, without counting the blocks.
+block, without counting the blocks. Without the factor $e^{-mx^2/2}$, the bound is that of
+\citet[Lemma~9 of the arXiv version]{Mai17} for the Gaussian family.
 
 \begin{lemma}[Tail of the fall of the optimal index]\label{lem:ma3-tail}
 \uses{lem:blocks, lem:2b-gauss}
@@ -8457,7 +8547,7 @@ $\gdec s$, $\gpdec s$, $\qdec s$, $\rdec T$ are the terms of Lemma~\ref{lem:deco
 the boundary $\Gb(t,n)=\blev t$.
 
 \begin{lemma}[Uniform remainder of a constant level]\label{lem:3-unif}
-\uses{def:model}
+\uses{def:model, lem:crossing}
 Let $\ell>0$, $b:=\sqrt{2\ell}$ and $T\ge2$, and let a learner pull every arm once and then the arm of largest
 Gaussian index $\hat\mu_{k,n}+b/\sqrt n$ at the rounds $K+1,\dots,T$ (this is \ucbc{} at the horizon $T$ when $\ell$ is
 its level $\log T-\beta\log\log T-\kappa$). Then, for every $\theta\in\R^K$ and every sub-optimal arm $a$,
@@ -8490,10 +8580,12 @@ $\Ka a=\Delta^2/2$,
 \end{align*}
 The bound~\eqref{eq:3-final} applies because it uses only $\Gb(T,n)=b$ for all $n$.
 \end{proof}
-\emph{Role.} The class bound of the constant level with $\beta=5/2$, in the proof of Theorem~\ref{thm:sc}(iii).
+\emph{Role.} The class bound of the constant level with $\beta=5/2$, in the proof of Theorem~\ref{thm:sc}(iii). The
+proof of Theorem~1 of \citet[(12)--(13)]{RZ24} gives this bound with the smaller constants $2$ and $\frac32$ in place
+of the two factors $4$.
 
 \begin{lemma}[Pointwise remainder of \texttt{UCB-A}]\label{lem:3-pointwise}
-\uses{def:model}
+\uses{def:model, lem:crossing}
 \dt{s:3-h1}Let $\hone(x):=1+4/x+8/x^2$ for $x>0$. Run \ucba{} with a non-decreasing level $\lev$. Then, for every
 $\theta\in\R^K$, every sub-optimal arm $a$ and every $T\ge2$,
 \begin{equation*}
@@ -9137,23 +9229,43 @@ the right side of~\eqref{eq:exact-two} without the expectation agree on every ru
 
 For each technique of the proofs, where it is used and the earliest source we found.
 \begin{itemize}
+\item \emph{The level $\log T-\frac32\log\log T$} (Theorem~\ref{thm:main}(i), \ucbtwo{}, \klucbA{}, \ucbc{}): up to
+  $O(1)$ and at a fixed gap, it is the level of the Bayes rule of the one-armed Gaussian bandit, $\xi=-1/2$ in the next
+  item \citep[Example~1, (2.29)]{Lai87}, after Chernoff and Ray (1965) as reported there. It is also the level of the
+  finite-horizon Gittins index of a Gaussian arm, with two-sided bounds \citep[Theorem~1 and~(6)]{L16}. The first regret bound we found with this second-order coefficient is \citet[Corollary~5]{RZ24}.
+\item \emph{The role of the power of the logarithm in the failure probability} (Theorems~\ref{thm:main}
+  and~\ref{thm:sc}): \citet[(2.12) and p.~1097]{Lai87}, for the levels $\log(N/n)+\xi\log\log(N/n)$ and a known
+  horizon $N$. The link of the condition $\xi>-3/2$ with the coefficients $-5/2$ and $-3/2$
+  (Section~\ref{sec:related}) is our computation. For anytime learners, the asymptotic bound of Lai (1988), as
+  restated by \citet[Theorem~18]{Mai17} for the level $\log(t/n)+\xi\log\log(t/n)$ at the round $t$ and the count $n$,
+  gives at a fixed gap a failure probability
+  $O(t^{-1}(\log t)^{-\xi-1/2})$ at the round $t$. By the same computation, its sum over the rounds is bounded for
+  $\xi>1/2$, that is for coefficients above $-1/2$.
 \item \emph{Counts as randomized stopping times in the model of stacks} (Lemmas~\ref{lem:stack-U}
   and~\ref{lem:stopping}): the model of stacks is in \citet[Section~4.6]{LS}; the form used is
   \citet[Lemma~6.2]{INC-P007}, applied given the randomization.
 \item \emph{Change of measure towards a log-uniform mixture of alternatives, Jensen's inequality and a Laplace
   bound} (Lemma~\ref{lem:mixture}): the mixture principle and the factor $\frac12\log\log$ are those of tests of
   power one, with the mixture rules of \citet{Rob70}, the expansion of their expected sample size of
-  \citet[Theorem~1]{PS75} and its optimality \citep[Theorem~1]{Pol78}. The non-asymptotic form with a range of
+  \citet[Theorem~1]{PS75} and its optimality \citep[Theorem~1]{Pol78}. For two laws, the lower bound on the expected
+  sample size of any stopping time of small probability under the null is classical: \citet[p.~5]{ARR25} credit a bound
+  of this kind to Wald (1945) (see also \citealp{DR67} and \citealp[Section~1.3]{Lai97}). The proof by a change of
+  measure and Jensen's inequality is in \citet[Proposition~2.2]{Pau99}, for two laws and in continuous time, with its
+  application to the mixture of the alternatives for a Wiener process (p.~185); we do not know its first source. The
+  non-asymptotic form with a range of
   alternatives that moves with the horizon, a slightly good null and the explicit factor $\log(u_1/u_0)$, and the
   bound by concavity for exponential families, are written here. The lower bound on the probability of stopping
   under the null from costs on several alternatives is also in \citet[Lemma~3.6]{ARR25}, by a sum of
   one-alternative changes of measure on disjoint events.
-\item \emph{Maximal inequality on geometric blocks} (Lemma~\ref{lem:maximal}), with one alternative per block and
-  Ville's inequality: the device (geometric blocks of the sample size, one exponential martingale per block,
-  a maximal inequality, a union bound over the blocks) is that of \citet{DR67}, Section~1, (2)--(8). In bandits it is
-  the peeling argument of \citet[Theorem~10]{GC11}, at a fixed time, and of \citet{CGMMS13}, uniformly in the sample
-  size (Lemma~11 of their supplementary material). The windowed form, a generalized likelihood ratio restricted to a
-  window of alternatives with one alternative per dyadic block chosen at the information $y/(2N)$, is written here.
+\item \emph{Maximal inequality on geometric blocks} (Lemmas~\ref{lem:maximal}, \ref{lem:blocks-kl}
+  and~\ref{lem:ma3-blocks}), with one alternative per block and Ville's inequality: the device (geometric blocks of
+  the sample size, one exponential martingale per block, a maximal inequality, a union bound over the blocks) is that
+  of \citet{DR67}, Section~1, (2)--(8). In bandits it is the peeling argument of \citet[Theorem~10]{GC11}, at a fixed
+  time, and of \citet{CGMMS13}, uniformly in the sample size (Lemma~11 of their supplementary material).
+  For a one-parameter family, one block of counts and a level that varies with the count, the bound is
+  \citet[Lemma~9 of the arXiv version]{Mai17}, credited there to the proof of \citet{CGMMS13}. It covers the ratio
+  restricted to a window of alternatives, which is at most the full one; the proof for the restricted ratio, with one
+  alternative per block, is written out here.
 \item \emph{Robbins mixture absorbing the iterated logarithm} (Lemma~\ref{lem:robbins}, Lemma~\ref{lem:mixture}(ii)):
   the normal mixture martingale of \citet[Section~1, (5)--(8) and (17)--(18)]{Rob70}.
 \item \emph{One alternative and the data-processing inequality for second-order lower bounds}: \citet{GMS19};
@@ -9163,22 +9275,29 @@ For each technique of the proofs, where it is used and the earliest source we fo
   \citet[Section~2]{Vov09}; the argument is written here.
 \item \emph{Reduction of frozen indices to the exit time below the minimum of the optimal index}
   (Lemma~\ref{lem:reduction}): reducing the pulls of a sub-optimal arm to the running minimum of the optimal arm's
-  index is used for MOSS in \citet[Theorem~9.1 and Lemma~9.3]{LS}; the explicit conditioning on this minimum via
+  index is the first step of the proof of \citet[Appendix~C]{AB09} for MOSS (see also the presentation of
+  \citealp[Theorem~9.1 and Lemma~9.3]{LS}); the explicit conditioning on this minimum via
   independent reward stacks is in \citet[Theorem~1]{RZ24}; the form for every $K$ and every frozen index is written
   here.
 \item \emph{Crossing bounds at the precision of the ratio of Mills} (Lemmas~\ref{lem:crossing} and~\ref{lem:mills}):
-  item (i) of Lemma~\ref{lem:crossing} is \citet[Lemma~8]{RZ24}; an upper bound of the same order on the crossing
-  probability, for exponential families, is \citet[Theorem~1(ii)]{Lai87}. Sharp large-deviation tail bounds obtained
+  item (i) of Lemma~\ref{lem:crossing} is \citet[Lemma~8]{RZ24}, and item~(iv) is a step of the proof of their
+  Theorem~1, which also gives Lemma~\ref{lem:3-unif} with smaller constants. An upper bound of the same order on the
+  crossing probability, for exponential families, is \citet[Theorem~1(ii)]{Lai87}; a non-asymptotic bound, with other
+  constants, is \citet[Theorem~19]{Mai17}. Sharp large-deviation tail bounds obtained
   by exponential tilting (see also \citealp{Ess32}) combined with a normal approximation on the tilted law are
   classical in large-deviation theory (see also \citealp{BR60}); the non-asymptotic identity for the restricted
   generalized likelihood ratio index of Lemma~\ref{lem:mills} is written here.
 \item \emph{Overshoot of a random walk} (normal costs of the indices of exponential families): \citet[Theorem~1]{Lor70}.
 \item \emph{Berry--Esseen with an explicit constant}: \citet[Corollary~1]{She11}.
 \item \emph{Levels of the type of MOSS and their blocks} (\mathree): the MOSS index is \citet[Figure~3]{AB09} and
-  its block analysis is presented in \citet[Chapter~9]{LS} (see also \citealp{AB09}). In Lemma~\ref{lem:blocks}, the
+  its analysis, with a geometric grid of the counts, is in \citet[Appendix~C]{AB09} and is presented in
+  \citet[Chapter~9]{LS}. Bounds of the kind of Lemma~\ref{lem:blocks}, uniform in the gap, are
+  \citet[Lemma~11]{RZ24}, \citet[Lemma~12(a)]{L18} and \citet[Lemma~9.3]{LS}, for other levels or a shorter range of
+  counts (the comparison is after Lemma~\ref{lem:blocks}). In Lemma~\ref{lem:blocks}, the
   Brownian linear-boundary crossing probability $e^{-2ab}$ is classical (see also \citealp{Doo49}), and approximating
   curved or concave Brownian boundaries by linear bounds is a standard device in sequential analysis (see also
-  \citealp{RS70} and \citealp{Ler86}); the geometric-block bound tailored to the MOSS branch is written here.
+  \citealp{RS70} and \citealp{Ler86}); the version for the branch of \mathree{} is written here. The bound of the normal cost by the level at the exit count (Lemma~\ref{lem:ma3-normal}(i)) is also a
+  device of the proof of Theorem~6 of \citet{RZ24}.
 \item \emph{Decomposition pull by pull for levels that depend on the round, and the raise at small counts}
   (Lemmas~\ref{lem:decomposition}--\ref{lem:normal-raised}): written here; levels that decrease with the count, of
   the form $\log(N/n)+\xi\log\log(N/n)$ for the horizon $N$ and the count $n$, go back to

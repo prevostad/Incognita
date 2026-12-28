@@ -30,4 +30,6 @@ p. 185). For normal priors the expansion is credited to Lerche (1986), not read.
 
 ## Where Incognita uses it
 
-`catalogue/attribution/P009.md`: the "mixture, then Jensen" step of `lem:mixture`. P009 (version 2) does not cite it.
+`catalogue/attribution/P009.md`: the "mixture, then Jensen" step of `lem:mixture`. `papers/P009-regret-beyond-log/`
+(version 3, 2026-12-28) cites Proposition 2.2 and p. 185 for it, and says that the inequality for two laws is older:
+see [notes/ARR25.md](ARR25.md) (p. 5) and [notes/Lai97.md](Lai97.md) (§1.3).
