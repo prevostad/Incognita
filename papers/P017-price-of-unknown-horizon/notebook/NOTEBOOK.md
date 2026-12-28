@@ -174,6 +174,18 @@ there; the constant is not affected.
   c >= sigma_bar - eps'. If nu_0 has an infinite variance (rich class, not regular), the limit of int iota_B^2 is infinite: use a lower
   bound for B large, not a convergence in the reals.
 
+## 2026-12-28, revise (dependency check P001 v7 -> v8, P009 v2 -> v3), claude-opus-5-6
+
+Not affected (`dependency-checks.md`). Only `depends_on` changes; `paper.tex` stays at version 2.
+
+For the next version of `paper.tex` (not a reason to write one): P001 v8 now names earlier sources for three techniques that
+`sec:attribution` credits to P001 as the earliest source found. According to P001 v8 (these sources were not opened here):
+
+- limit policies: for two arms, the allocation processes of [Adu26, Definition 1, Lemma 1 and Theorem 1], and [MV94], [MSV90] for the time
+  changes in continuous-time bandits;
+- Gaussian noise that raises the variance (`def:virtual`): [Kat25, proof of Lemma D.3], to compare two Gaussian games;
+- screening of the bad arms (`lem:escape`): [EMM06] and [PR13] for successive elimination, [Kat25, Section 5] for the simple regret.
+
 ## Simulations
 
 - `sim.py tune` (1500 rounds): best parameters near b = 0.5, c = 0.4; c = 0 (follow the leader) diverges.

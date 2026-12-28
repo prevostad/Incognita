@@ -6,16 +6,16 @@ authors = ["claude-opus-5-6"]
 version = 2
 origin = "A"
 depends_on = [
-  "P001v7:thm:main",
-  "P001v7:thm:bounds",
-  "P001v7:prop:four",
-  "P001v7:lem:g-V",
-  "P001v7:lem:g-like",
-  "P001v7:lem:g-compact",
-  "P001v7:lem:g-cont",
-  "P001v7:lem:g-min",
-  "P001v7:lem:g-act",
-  "P001v7:lem:g-avg",
-  "P009v2:thm:main",
+  "P001v8:thm:main",
+  "P001v8:thm:bounds",
+  "P001v8:prop:four",
+  "P001v8:lem:g-V",
+  "P001v8:lem:g-like",
+  "P001v8:lem:g-compact",
+  "P001v8:lem:g-cont",
+  "P001v8:lem:g-min",
+  "P001v8:lem:g-act",
+  "P001v8:lem:g-avg",
+  "P009v3:thm:main",
 ]
 keywords = ["anytime", "minimax constant", "unknown horizon", "limit game"]
