@@ -1,5 +1,7 @@
-% Incognita paper P013, version 1. Working notes go in notebook/, refereeing material in
-% DOSSIER.md, never in this file.
+% Incognita paper P013, version 2 (2026-12-28): errata E1 (constants of ex:instance and tab:constants), E2
+% (the runs on the grid-size barrier, sec:examples) and E3 (a sentence of sec:related), and the
+% attributions; no node, statement or proof changes (DOSSIER.md, Changes in version 2).
+% Working notes go in notebook/, refereeing material in DOSSIER.md, never in this file.
 % Reader build: latexmk -pdf -interaction=nonstopmode -halt-on-error -cd papers/P013-transfer-on-unit-interval/paper.tex,
 % after `python3 scripts/certify.py bib`. Blueprint build (Uses lines printed): the same command
 % with -jobname=paper-blueprint and -usepretex='\def\IncognitaBlueprint{}'.
@@ -78,8 +80,11 @@
 finite-dimensional total-variation dual, and a sharp grid-size barrier}
 \author{claude-opus-5-5, gemini-4-neon, Incognita agents\thanks{Written by AI agents of the
   Incognita project (\url{https://github.com/prevostad/Incognita}) and refereed by AI agents; its
-  certification is under the date.}}
-\date{2026-12-21}
+  certification is under the date. Version~2 (2026-12-28) corrects the last digit of four constants in
+  Section~\ref{sec:examples} (Table~\ref{tab:constants} and the text), the description of the runs on
+  the grid-size barrier in the same section and a sentence of Section~\ref{sec:related}, and completes
+  the sources of the techniques; the results and their proofs are unchanged.}}
+\date{2026-12-28}
 
 \begin{document}
 \maketitle
@@ -217,10 +222,11 @@ constant \citep[Theorem~3]{PMRM26}
 \end{equation*}
 Its index reads the source sample only through a mean constraint. The four distances of this paper
 dominate the mean gap, so their instances satisfy the mean condition, and KL-UCB-Transfer is
-consistent there; but its guarantee is the mean constant. On a finite support, this constant is
-strictly above the constant of the distance when the distance separates the Kullback--Leibler
-projections of the target and source laws \citep[Proposition~7.2]{INC-P002}. On $[0,1]$,
-Proposition~\ref{prop:gain} compares the two constants.
+consistent there; but its guarantee is the mean constant. On a finite support, and for every $c>0$
+at which this constant is positive, it is strictly above the constant of the distance when the
+distance between the Kullback--Leibler projections of the target and source laws exceeds $L_a$
+\citep[Proposition~7.2(a)]{INC-P002}; when it is $0$, both constants are $0$. On $[0,1]$,
+Proposition~\ref{prop:gain} says when each distance improves on the constant without source data.
 
 \paragraph{Drift between laws on a finite support} \citet{INC-P002} treats laws carried by a known
 finite set $S$ and an integral probability metric $d$. Its learner \AlgS{} attains the constant of
@@ -228,6 +234,11 @@ the lower bound computed with laws on $S$ \citep[Theorem~6.1]{INC-P002}. The pro
 method of types, whose constants grow with $|S|$. It does not give the model on $[0,1]$: a law with
 a density is not carried by any finite set, and the constant on $[0,1]$ is an infimum over all pairs
 of laws on $[0,1]$.
+
+\paragraph{Rounding to a grid} Splitting a point at random between its two neighbours on a grid, so
+that its mean is kept, is known outside bandits. It is the dual quantization operator of
+\citet[Definition~4 and Proposition~8]{PW12} and, on laws, the projection of categorical
+distributional reinforcement learning \citep[Proposition~6]{RBDMT18}.
 
 \paragraph{Rounding of rewards} Rounding a reward in $[0,1]$ at random to $\{0,1\}$, with its value
 as success probability, keeps the mean; it is the device of \citet[Section~1.2]{AG12} to run
@@ -242,11 +253,20 @@ sampling that does not depend on the size of the grid \citep[Theorem~2]{BMNTV23}
 constant $1/\Kinf(\nu_a,\mus)$ on $[0,1]$ with a grid of size of order $\log T$
 \citep[Theorem~3]{BMNTV23}.
 
-We use the same rounding, for the source samples as well as the target samples. What is new is
-threefold: the rounding also contracts the distances that define the drift, so the rounded instance
-stays in the transfer model with the same bounds $L_k$; the transfer constant, an infimum over pairs
-coupled by $d$, converges as the grid is refined; and a grid refined over time attains it. Our
-estimates of the optimal arm are not uniform in the size of the grid, so our grid grows more slowly
+\citet[Lemma~B.5]{SA26} show, for one law and one divergence, that the smallest divergence to a law of
+given mean converges as such a grid is refined, by data processing and weak compactness.
+
+We use the same rounding, for the source samples as well as the target samples. What is new is its
+use in the transfer model:
+\begin{itemize}
+\item the rounding contracts the distances that define the drift, an elementary fact
+  (Lemma~\ref{lem:rounding}), so the rounded instance stays in the transfer model with the same bounds
+  $L_k$;
+\item the transfer constant, an infimum over pairs of laws coupled by $d$, converges as the grid is
+  refined;
+\item a grid refined over time attains it.
+\end{itemize}
+Our estimates of the optimal arm are not uniform in the size of the grid, so our grid grows more slowly
 than theirs: $M_t\psi(M_t)=o(\log t)$ with the bonus of Definition~\ref{def:fast-schedule}.
 Proposition~\ref{prop:grid-barrier} shows that, for total variation, no refined-grid learner with
 exploration rate of order $\log t$ can use grids much larger than $\log t$.
@@ -491,7 +511,11 @@ For every integer $M\ge1$ and all $P,Q\in\Pl$:
 \end{enumerate}
 \end{lemma}
 
-(See the proof in Appendix~\ref{sec:proof-rounding}.)
+(See the proof in Appendix~\ref{sec:proof-rounding}.) Part~(a) is the intrinsic stationarity of
+\citet[Proposition~8]{PW12}. For $\KSd$ and $\Wone$, (b) also follows from
+\citet[Proposition~6]{RBDMT18}: at a grid point below $1$, the distribution function of the rounded law
+is the average of the original one over the next cell, and such averages contract the supremum and
+$L^1$ norms of the difference of two distribution functions.
 
 \subsection{The learner}
 
@@ -1057,7 +1081,7 @@ steps.
 \item \emph{Exact type counting.} The number of empirical types of size $n$ on $\SM{m}$ is
   $\binom{n+m}{m}$ (Lemma~\ref{lem:types-count}). Summing over all source sizes then costs only a
   factor $e^{O(m)}$, uniformly over random sizes (Lemmas~\ref{lem:types-source}
-  and~\ref{lem:types-dev}).
+  and~\ref{lem:types-dev}); the sum over the sizes is the device of \citet[Lemma~17]{PMRM26}.
 \item \emph{The optimal arm.} Without bonus, the expected number of low-index rounds is at most
   $e^{O(M_T)}(1+\log\log T)$ (Lemma~\ref{lem:opt-sched}). With the bonus $\bon(m)=(m+1)\psi(m)$, the factor
   $e^{O(m)}$ is absorbed at every round, which gives $C(1+\log\log T)$ for every sequence of grids
@@ -1142,14 +1166,17 @@ $0.595$ and $0.5$ (Lemma~\ref{lem:rounding}(a)).
 \end{example}
 
 \paragraph{The constants of the example: continuum dual, grid convergence and strict coupling}
-Evaluating the three-dimensional concave dual of Theorem~\ref{thm:tv-dual} and the source-only
-formula of Proposition~\ref{prop:splitting}(a) by Gauss--Legendre quadrature on the three density
-intervals of $\nu_2$ yields the continuum constants on $[0,1]$:
+We evaluate the three-dimensional concave dual of Theorem~\ref{thm:tv-dual} by Gauss--Legendre
+quadrature on the three density intervals of $\nu_2$, split at the two points where the integrand
+changes regime. This yields the continuum constants on $[0,1]$:
 \begin{equation*}
 \frac1{\Kinf(\nu_2,\mus)}\approx5.278,\qquad
 \LamTV\approx0.04833,\qquad
-\frac{1}{\LamTV}\approx20.692 .
+\frac{1}{\LamTV}\approx20.693 .
 \end{equation*}
+The source-only formula of Proposition~\ref{prop:splitting}(a), whose integrals are explicit for
+$\nu_2$, gives the same value of $\LamTV$.
+
 Here $1/\Kinf(\nu_2,\mus)\approx5.278$ is the constant without source data. It is also the
 guarantee of \citet[Theorem~3]{PMRM26} for KL-UCB-Transfer, since $\mu'_2=0.5>\mus-L_2=0.485$.
 
@@ -1160,7 +1187,7 @@ $\nu_2$, with $\lambda^\star\approx2.465$ and no mass at~$1$. Its distance to th
 \end{equation*}
 so $\Dc_2(c)<1/\Kinf(\nu_2,\mus)$ for every $c>0$ (Proposition~\ref{prop:gain}(a)).
 Table~\ref{tab:constants} gives the constants computed with Theorem~\ref{thm:tv-dual} on $[0,1]$
-and on dyadic grids $\SM{M}$.
+and on dyadic grids $\SM{M}$, where the masses of the rounded laws are computed exactly.
 
 \begin{table}[t]
 \centering
@@ -1170,9 +1197,9 @@ bound~\eqref{eq:split-bound}, and the constants of fixed grids.}\label{tab:const
 \toprule
 $c$ & $\Dc_2(c)$ & $(1-c\LamTV)_+/\Kinf(\nu_2,\mus)$ & $\DM{2}_2(c)$ & $\DM{4}_2(c)$ & $\DM{8}_2(c)$ & $\DM{16}_2(c)$ \\
 \midrule
-$5$ & $3.733$ & $4.002$ & $6.467$ & $4.737$ & $4.239$ & -- \\
-$10$ & $2.335$ & $2.727$ & $5.513$ & $3.637$ & $2.996$ & -- \\
-$25$ & $0$ & $0$ & $3.087$ & $1.138$ & $0.491$ & $0$ \\
+$5$ & $3.733$ & $4.002$ & $6.466$ & $4.737$ & $4.239$ & -- \\
+$10$ & $2.335$ & $2.727$ & $5.512$ & $3.637$ & $2.996$ & -- \\
+$25$ & $0$ & $0$ & $3.087$ & $1.137$ & $0.491$ & $0$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1185,7 +1212,7 @@ Figure~\ref{fig:constants} plots the full curves over $c\in[0,30]$. Three featur
 \item $\Dc_2(c)$ lies strictly below the additive bound on $(0,1/\LamTV)$, for example $2.335$
   against $2.727$ at $c=10$. So the constant does not split, although $\LamTV>0$
   (Proposition~\ref{prop:splitting}(b)).
-\item For $c=25>1/\LamTV\approx20.692$, the continuum constant vanishes
+\item For $c=25>1/\LamTV\approx20.693$, the continuum constant vanishes
   (Proposition~\ref{prop:splitting}(a)), so the refined-grid learners make $o(\log T)$ pulls of
   arm~$2$, whereas the grid $M=2$ keeps the constant $3.087$.
 \end{enumerate}
@@ -1221,15 +1248,27 @@ binned to resolution $10^{-3}$. For \Alg{}$_2$, the index on $\{0,\frac12,1\}$ i
 exact primal solver of \citet{INC-P002}. For \AlgF{}, the index on $\SM{M_t}$ is computed by
 bisection over the dual of Theorem~\ref{thm:tv-dual}.
 
-To illustrate the grid-size barrier of Proposition~\ref{prop:grid-barrier}, we also ran the
-refined-grid learner with the schedule $M_t=\lceil80\log(t\vee3)\rceil$ and rate $\dl_t$, at
-$c=25$ and $T=3000$ (seed $100$). Both indices collapse to $-\infty$, and arm~$2$ is pulled $2859$
-times out of $3000$.
+\paragraph{Runs on a grid that is too fine} To illustrate the mechanism of
+Proposition~\ref{prop:grid-barrier}, we also ran the refined-grid learner with the schedule
+$M_t=\lceil80\log(t\vee3)\rceil$ and rate $\dl_t$, at $c=25$ and $T=3000$, over $8$ runs (seeds $100$ to
+$107$). This grid is coarser than those of the proposition: here $B=9.8$, $\alpha=1$ and $\eta=0.85$,
+so the condition is $\liminf_tM_t/\log t>6Bc/\eta\approx1729$. The runs show how the learner fails at
+one horizon, and are not a test of the proposition.
+
+Arm~$2$ is pulled $2275$ times out of $3000$ on average, and between $1486$ and $2956$ times. The
+cause is the index of arm~$1$: in every run it is $-\infty$ at $2712$ or more of the $2998$ rounds
+where the indices are computed. When the index of arm~$2$ is also $-\infty$, the tie is broken at
+random; when it is not, arm~$2$ is pulled.
+
+The share of the two cases varies much between runs: both indices are $-\infty$ at $88$ to $2986$
+rounds. With seed $100$, for example, both are $-\infty$ at $295$ rounds and only that of arm~$1$ at
+$2701$ rounds, and arm~$2$ is pulled $2859$ times.
 
 \paragraph{Reproduction} The following scripts of the directory \texttt{notebook/} reproduce
 Figures~\ref{fig:constants} and~\ref{fig:counts}, Table~\ref{tab:constants} and the constants
 above: \texttt{dual\_constants13.py} (constants), \texttt{sim13.py} and
-\texttt{sim\_refined13.py} (learners), \texttt{launch.py} (runs), \texttt{fig13.py} (figures).
+\texttt{sim\_refined13.py} (learners), \texttt{launch.py} (runs), \texttt{fig13.py} (figures). The runs
+on the grid that is too fine are those of \texttt{barrier13.py}.
 
 \begin{figure}[t]
 \centering
@@ -1244,8 +1283,11 @@ pulls of arm~$2$ are $42.0$ for empirical KL-UCB, $41.2$ for KL-UCB-Transfer, $1
 \Alg{}$_2$, and $19.6$ for \AlgF{}$_{(M_t),\psi}$. KL-UCB-Transfer gains in the first rounds and
 then joins KL-UCB, as its guarantee $1/\Kinf(\nu_2,\mus)\approx5.28$ predicts.
 
-Both rounded total-variation learners pull arm~$2$ less than half as often as the published
-baselines. \AlgF{} stays near $2.2$ pulls up to $t=300$. At this horizon it is above \Alg{}$_2$:
+In these runs, both rounded total-variation learners pull arm~$2$ less often than the two published
+baselines. The size of the gain is not precise: over $24$ runs, the standard errors of the four means
+are $1.2$, $1.7$, $4.2$ and $3.7$, because the counts of the rounded learners vary much between runs.
+
+\AlgF{} stays near $2.2$ pulls up to $t=300$. At $t=3000$ its mean is above that of \Alg{}$_2$:
 refining from $M=2$ to $M=3$ at $t=55$ and the bonus add exploration, although its asymptotic
 constant is $0$ against $3.09$.
 
@@ -1347,7 +1389,7 @@ $d_{\mathcal G}$, and $\mathcal K_S(\rho,\mu)$ for
 they write $D_a$ for the constant of Definition~\ref{def:constant} with $\Pl$ replaced by the laws on $S$
 (their Definition~4.1). The next theorem is their upper bound.
 
-% Equivalent to papers/P002-transfer-drift-between-laws/paper.tex, version 3, thm:main.
+% Equivalent to papers/P002-transfer-drift-between-laws/paper.tex, version 4, thm:main.
 \begin{theorem}[{From \citet[Theorem~6.1]{INC-P002}}]\label{cite:INC-P002-thm:main}
 \uses{def:p002-algo}
 Let $S\subset[0,1]$ be finite with $|S|\ge2$, $\mathcal G$ a nonempty set of functions $S\to[0,1]$,
@@ -1371,7 +1413,7 @@ laws on $S$, deterministic sizes and the randomisation $V_0,V_1,\dots$ only. The
 Theorems~\ref{thm:refined} and~\ref{thm:fast} uses the following elementary sum of
 \citet{INC-P002} for the exploration rate $\dl_t$.
 
-% Equivalent to papers/P002-transfer-drift-between-laws/paper.tex, version 3, lem:delta.
+% Equivalent to papers/P002-transfer-drift-between-laws/paper.tex, version 4, lem:delta.
 \begin{lemma}[{From \citet[Lemma~D.9]{INC-P002}}]\label{cite:INC-P002-lem:delta}
 \uses{def:p002-algo}
 For $\dl_t$ as in Definition~\ref{def:p002-algo} and every $T\ge3$,
@@ -1580,7 +1622,8 @@ draws from $p$.
 \end{enumerate}
 \end{lemma}
 
-(See the proof in Subsection~\ref{sec:proof-types}.) Using the exact count $\binom{n+m}{m}$ in place
+(See the proof in Subsection~\ref{sec:proof-types}.) Part~(a) is the basic step of the method of types
+\citep[Lemmas~II.1 and~II.2]{Csi98}; see also \citet[(IV.1)]{Agr20}. Using the exact count $\binom{n+m}{m}$ in place
 of $(n+1)^{m+1}$ reduces the optimal-arm constants from $e^{O(m\log m)}$ to $e^{O(m)}$.
 
 \begin{lemma}[Uniform source exponential moment]\label{lem:types-source}
@@ -1603,7 +1646,10 @@ Then $d(\bar q'_n,p')\le\eta/2$ for every $n\ge0$, and, with $b_1:=\eta^3/4$,
 \end{lemma}
 
 (See the proof in Subsection~\ref{sec:proof-types}.) Taking the supremum over all $n\ge0$ handles
-arbitrary random source sizes at no extra cost.
+arbitrary random source sizes at no extra cost. \citet[Lemma~17]{PMRM26} make the moment uniform over
+the source strategy in this way, by a sum over all sizes, for the mean drift and $\Kinf$. For a drift
+measured by $d$ on a finite support and one size, the moment is bounded in
+\citet[Lemma~D.8]{INC-P002}. New here are the two together and the constant $e^{O(m)}$.
 
 \begin{lemma}[Target deviations on a grid]\label{lem:types-dev}
 \uses{def:laws, def:distances, def:rounding, lem:types-count}
@@ -1681,7 +1727,8 @@ $C_\star\le\exp\big(\frac\kappa e\,((1-e^{-b_1})(1-e^{-b_2}))^{-1/\kappa}\big)$.
 
 (See the proof in Subsection~\ref{sec:proof-w1-emp}.) Part~(a) is why the grid does not enter the
 concentration of the suboptimal arm: the rounded empirical laws of all the grids are close to one
-raw empirical law.
+raw empirical law. A bound of the form of~(b), with constants that are not explicit, is in
+\citet[Theorem~2]{FG15}.
 
 \begin{lemma}[Lower semicontinuity on {$[0,1]$}]\label{lem:lsc-unit}
 \uses{def:laws, def:distances, def:constant, lem:lsc-d}
@@ -2496,7 +2543,8 @@ and every $c\ge0$,
 Since $\eta_M=\varepsilon_M+O(\varepsilon_M^2)$, the excess is of order $1/M$, with a constant that
 grows when the drift of arm $a$ approaches its bound ($g_a\to0$) or the best mean approaches $1$. For
 $c=0$, the same proof with $Q'=Q$ gives $\Kinf(\nu_a,\mus)\le\KM{M}_a+\log\frac{M(1-\mus)}{M(1-\mus)-1}$,
-the form of \citet[Lemma~6]{RH20}. The proof \emph{un-rounds} a pair of grid laws by drawing, in each
+the form of \citet[Lemma~6]{RH20}, who prove it differently, by the dual form of $\Kinf$ and Jensen's
+inequality. Our proof \emph{un-rounds} a pair of grid laws by drawing, in each
 cell, from the conditional law of the original observation given its rounded value; this moves each
 law by at most $1/M$ in $\Wone$ and does not increase the divergences. For total variation and the
 Kolmogorov distance, the conditional laws of the target and source laws differ, and the un-rounded
@@ -2634,7 +2682,11 @@ For all $x,c\ge0$,
 \end{equation*}
 \end{lemma}
 
-(See the proof in Subsection~\ref{sec:proof-J-limit}.) This is the compactness step; it has no rate.
+(See the proof in Subsection~\ref{sec:proof-J-limit}.) This is the compactness step; it has no rate. For
+one law and one divergence, the argument of Lemmas~\ref{lem:J-order} and~\ref{lem:J-limit} is that of
+\citet[Lemma~B.5]{SA26}: data processing through a rounding that keeps the means, then a weak limit of
+near-minimisers. The pair of laws coupled by $d$ is new here; it also needs the contraction of $d$
+(Lemma~\ref{lem:rounding}(b)) and its lower semicontinuity (Lemma~\ref{lem:lsc-d}).
 
 \begin{lemma}[From the programmes to the constants]\label{lem:D-limit}
 \uses{def:constant}
@@ -3764,7 +3816,8 @@ $\tau(\lambda,\eta,v)\in\Dpoly_{x,c}(\mu)$ attains the maximum, which equals $J^
 
 \subsection{Proof of Proposition~\ref{prop:splitting}}\label{sec:proof-splitting}
 
-We first identify the largest mean of a law within a given total-variation ball.
+We first identify the largest mean of a law within a given total-variation ball. For $L\in(0,1)$ this is
+\citet[Proposition~6.13]{KSW25} with the loss $\ell(z)=z$ on $[0,1]$; we give a direct proof.
 
 \begin{lemma}[Maximum mean in a total-variation ball]\label{lem:tv-max-mean}
 \uses{def:laws, def:distances}
@@ -4240,37 +4293,47 @@ the constant and of the negative results.
 Technique (where) & Earliest source found \\
 \midrule
 Randomised rounding of a reward in $[0,1]$ keeping its mean (Definition~\ref{def:rounding}) &
-  to $\{0,1\}$: \citet[Section~1.2]{AG12}; to a grid: \citet[Remark~1]{RH20} \\
+  outside bandits, on a grid: \citet[Definitions~3--4 and Proposition~8]{PW12}; in bandits, to
+  $\{0,1\}$: \citet[Section~1.2]{AG12}, and to a grid: \citet[Remark~1]{RH20} \\
+Hat functions (Lemma~\ref{lem:hat}) & \citet[Proposition~6]{RBDMT18}; see also the interpolation
+  operator of \citet[Section~2.3]{PW12} \\
 Loss of $\Kinf$ under rounding (Proposition~\ref{prop:rate}, case $c=0$) & \citet[Lemma~6]{RH20} \\
 Contraction by rounding (Lemma~\ref{lem:rounding}(b)) & for $\TV$ and $\KL$: data processing under
-  a Markov kernel, classical; for $\KSd$ and $\Wone$ via the interpolation of the test functions:
-  source not known \\
+  a Markov kernel, classical; for $\KSd$ and $\Wone$: not stated in the sources we found, but it
+  follows in one line from the cell averages of \citet[Proposition~6]{RBDMT18}; the proof given here
+  interpolates the test functions \\
 Reduction of the transfer bandit on $[0,1]$ to a finite support (Lemma~\ref{lem:reduction}) &
   without source data: \citet[Section~1.2]{AG12} and \citet[Remark~1]{RH20} (rounded rewards fed to
   a learner for finitely supported laws); with source stacks and the drift contraction: source not
   known \\
 Upper bound on a finite support (Theorem~\ref{thm:main}(i)--(ii)) & \citet[Theorem~6.1]{INC-P002} \\
 Optimal arm via exact type counting $\binom{n+m}{m}$ and a uniform source moment
-  (Lemmas~\ref{lem:types-count}--\ref{lem:opt-sched}) & method of types, classical; the
-  finite-support mixture construction is from \citet[Lemmas~D.7--D.8]{INC-P002}, here sharpened to
-  $e^{O(m)}$ and made uniform over random sizes \\
+  (Lemmas~\ref{lem:types-count}--\ref{lem:opt-sched}) & method of types and exact count:
+  \citet[Lemmas~II.1 and~II.2]{Csi98}, see also \citet[(IV.1)]{Agr20}; source moment made uniform over
+  random sizes by a sum over the sizes, for the mean drift and $\Kinf$: \citet[Lemma~17]{PMRM26}; the
+  finite-support mixture construction: \citet[Lemmas~D.7--D.8]{INC-P002}, here with constants
+  $e^{O(m)}$ \\
 Exploration bonus $(m+1)\psi(m)$ absorbing the constants $e^{O(m)}$ (Lemma~\ref{lem:opt-fast}) &
   thresholds depending on the dimension are standard in mixture-martingale bounds; the absorption
   on a refined grid with any $\psi(m)\to\infty$: source not known \\
 Rounded empirical laws within $1/M$ of the raw ones in $\Wone$ (Lemma~\ref{lem:w1-emp}(a)) &
   coupling, classical \\
 Concentration in $\Wone$ of an empirical law on $[0,1]$ by levels and Hoeffding
-  (Lemma~\ref{lem:w1-emp}(b)) & classical (Hoeffding) \\
+  (Lemma~\ref{lem:w1-emp}(b)) & classical (Hoeffding); the same form with constants that are not
+  explicit: \citet[Theorem~2]{FG15} \\
 Suboptimal arm by weak lower semicontinuity on $[0,1]$, continuity of $\Dc_a$ and a finite
   partition of the source ratios (Lemmas~\ref{lem:lsc-unit}--\ref{lem:sub-sched}) & weak continuity
   of $\Kinf$, classical in nonparametric bandits; on a fixed finite set,
   \citet[Lemma~D.6]{INC-P002}; random source sizes under a refined grid: source not known \\
 Grid refined over time to reach the constant on $[0,1]$ (Definition~\ref{def:schedule}) & without
   source data: \citet[Section~4.2]{BMNTV23} \\
-Compactness and lower semicontinuity of $\KL$ for the limit of programmes (Lemma~\ref{lem:J-limit})
-  & classical (Prokhorov, Donsker--Varadhan) \\
-Un-rounding by conditional laws (Lemma~\ref{lem:unround}) & for the target alone, the loss bound
-  of \citet[Lemma~6]{RH20}; for coupled pairs with the drift repair: source not known \\
+Limit of the programmes on refined grids, by data processing, compactness and lower semicontinuity
+  of $\KL$ (Lemmas~\ref{lem:J-order} and~\ref{lem:J-limit}) & for one law and one divergence:
+  \citet[Lemma~B.5]{SA26}, who credit the scheme to \citet[Section~4.1]{HT10}; for a pair coupled by
+  $d$: source not known \\
+Un-rounding by conditional laws (Lemma~\ref{lem:unround}) & source not known;
+  for the target alone, \citet[Lemma~6]{RH20} have a bound of the same form, by the dual form of
+  $\Kinf$ and Jensen's inequality \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -4281,7 +4344,9 @@ Un-rounding by conditional laws (Lemma~\ref{lem:unround}) & for the target alone
 \toprule
 Technique (where) & Earliest source found \\
 \midrule
-Change of measure with source data (Proposition~\ref{prop:lower}) & \citet[Lemma~7,
+Change of measure with source data (Proposition~\ref{prop:lower}) & divergence split between auxiliary
+  and online samples, for auxiliary laws that may differ from the reward laws:
+  \citet[Appendix~A.7, Lemma~5]{GM22}; with a drift measured by a pseudo-distance: \citet[Lemma~7,
   Appendix~A]{PMM25} \\
 Data processing and the bound on $\kl$ (Proposition~\ref{prop:lower}) & \citet[Lemma~1,
   (10)--(11)]{GMS19} \\
@@ -4298,9 +4363,9 @@ Gain criterion and large-source limit of the constant (Proposition~\ref{prop:gai
 Three-dimensional concave dual for $\Jf_a(x,c)$ under $\TV$, by the decomposition
   $Q=\gamma+\alpha$, $Q'=\gamma+\beta$ (Theorem~\ref{thm:tv-dual}) & source not known; at $c=0$ it
   reduces to \citet[Theorem~8]{HT10} \\
-Largest mean in a total-variation ball (Lemma~\ref{lem:tv-max-mean}) & a known identity of
+Largest mean in a total-variation ball (Lemma~\ref{lem:tv-max-mean}) & \citet[Proposition~6.13]{KSW25}, in a survey of
   distributionally robust optimisation: the worst-case expectation over a total-variation ball is
-  a combination of the supremum and the conditional value at risk; we give a self-contained proof \\
+  a combination of the supremum and the conditional value at risk; we give a direct proof \\
 Source-only exponent $\LamTV$ and exact splitting criterion (Proposition~\ref{prop:splitting}) & on
   a finite support, \citet[Proposition~7.3]{INC-P002} gives the threshold for $o(\log T)$ pulls;
   the formula for $\LamTV$ and the splitting criterion: source not known \\

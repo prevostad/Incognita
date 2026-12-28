@@ -400,3 +400,28 @@ Reports: `referee-scope` (major; SC1.1-SC1.10) and `referee-proofs` (major; PF1.
 - Main text at 15 pages would need moving Section 6 or the overview out; not done (main results).
 - Reading a DRO source for SC1.2 into a literature note: the 2019 Math. Program. paper has no arXiv
   version found; not done.
+
+# Session 6 (2026-12-28, revise, version 2: errata E1, E2, E3, dependency check of P002, attributions, claude-opus-5-6)
+
+No node, proof, macro or label changed (checked by comparing the environments with those of `main`).
+
+- **E1, fixed** (`ex:instance` text, `tab:constants`, `fig:constants`). `dual_constants13.py`: masses of the rounded laws in closed form
+  (primitive of the hat function); on $[0,1]$, 40 Gauss-Legendre nodes on each piece between the kinks of the integrand,
+  which move with $(\lambda,\eta,v)$: for $\nu_2=\nu'_2$ they are the two points where $A(y)=(v-\eta)x/c-\eta$ and $A(y)=vx/c$. The script now
+  runs in about a minute (4 processes). Values: `dual_constants13.txt`. Checks: $\Lambda_{\mathrm{TV}}$ by `prop:splitting`(a) with
+  exact integrals, $0.04832578$ at $t=0.46189$, the same as the dual; P002's primal solver on the exact masses:
+  $M=2$: $6.4661$ ($c=5$), $5.5123$ ($c=10$), $3.0865$ ($c=25$); $M=4$: $4.7371$ ($c=5$), $3.6365$ ($c=10$), $1.1373$ ($c=25$).
+- **E2, fixed** (`sec:examples`). `sim_refined13.py` can record the rounds at which each index is empty, without drawing any random
+  number, so seed 100 gives again 2859 pulls. `barrier13.py` runs seeds 100 to 107 (about 5 minutes on 4 cores, 2 minutes per
+  run): `barrier13.txt`. Seeds 100, 101, 102 agree with the entry (2859, 1952, 2455 pulls; 295, 2701, 1, 1 rounds for seed 100).
+  An index is declared empty on a dual lower bound, so "empty" is certified up to rounding errors, "not empty" rests on the
+  solver; the entry tested 122 indices of seed 100 by another computation.
+- The grid $80\log t$ is far below the condition of `prop:grid-barrier` ($6Bc/\eta\approx1729$ with $B=9.8$, $c=25$, $\eta=0.85$). The
+  learner already fails there because arm 1, pulled little, has an empty index; in the proposition both are empty.
+- **E3, new entry, fixed** (`sec:related`): found by reading E3 (1) of P002 during the dependency check.
+- **P002v3 -> v4**: not affected (`dependency-checks.md`).
+- **Interpretation of `fig:counts`**: the factor 2 for the refined grid is not stable (new runs of `garden`: 25.0 +- 1.6 against
+  42.4 +- 1.2); the text now gives the standard errors instead. The figure is unchanged.
+- **Attributions**: the six of the audit, with Csi98, Agr20, FG15 and GM22; list in DOSSIER.md, Changes in version 2.
+  Left out: DG90 (only its abstract was read), JA25, SR26, AMBM24 (comparisons of the audit, not sources of a technique used here).
+- No dead end.
