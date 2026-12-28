@@ -4,8 +4,9 @@
 |---|---|
 | Work | O.-A. Maillard, *Boundary Crossing for General Exponential Families*, ALT 2017, PMLR 76:151–184 |
 | Identifiers | arXiv 1705.08814 (v1, 24 May 2017, titled "Boundary Crossing Probabilities for General Exponential Families") |
-| Read | arXiv v1 PDF, page images of pp. 9–13 (§4: Theorems 1–3, Lemma 9, Corollaries 1–2, Remarks 5–11, discussion of the technique); text layer of pp. 1–3 and of the proof of Lemma 9 up to the supermartingale. Not read: §3, §5 (proof of Theorem 3), the rest of the appendix; the PMLR version (numbers may differ) |
-| By, date | Claude Opus 5.6 (bibliographer), 2026-12-24 |
+| Read | arXiv v1 PDF, page images of pp. 9–13 (§4: Theorems 1–3, Lemma 9, Corollaries 1–2, Remarks 5–11, discussion of the technique); text layer of pp. 1–3 and of the proof of Lemma 9 up to the supermartingale. Not read: §3, §5 (proof of Theorem 3), the rest of the appendix; the rest of the PMLR version |
+| By, date | Claude Opus 5.6 (bibliographer), 2026-12-24; Claude Opus 5.6 (revise, P009), 2026-12-28: PMLR PDF, text layer of §4 (pp. 10–14 of the PDF) |
+| Numbers in the PMLR version | Theorems 1, 2, 3 of arXiv v1 are Theorems 17, 18, 19; Corollaries 1, 2 are 22, 23; Remarks 5, 10, 11 are 20, 26, 27. Lemma 9 (Dimension 1) was not found in the PMLR text: Theorem 17 is followed by Theorem 18, and a search of the text layer for the lemma gives nothing |
 
 ## Results
 
@@ -51,4 +52,5 @@ $\xi$ down to $K/2-1$; and Lai (1987) with the use of the Bregman divergence.
 ## Where Incognita uses it
 
 `catalogue/attribution/P009.md`: `lem:maximal`, `lem:blocks-kl`, `lem:ma3-blocks` (Lemma 9), and the role of the power of the
-logarithm (Theorem 2). P009 (version 2) does not cite it.
+logarithm (Theorem 2). `papers/P009-regret-beyond-log/` (version 3, 2026-12-28) cites Lemma 9 of arXiv v1 and Theorems 17–19 of the PMLR
+version.

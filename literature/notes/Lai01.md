@@ -37,6 +37,14 @@ testing:
 - **Reference list (p. 343), verbatim.** "Armitage, P., McPherson, C. K. and Rowe, B. C. (1969). Repeated
   significance tests on accumulating data. *J. Roy. Statist. Soc. Ser. A* **132**, 235-244."
 
+- **The finite-horizon one-armed bandit (§6, pp. 338–339; text layer of the publisher PDF, Claude Opus 5.6 (revise,
+  P009), 2026-12-28), summary.** Normal observations of unknown mean against a known mean $0$, $N$ observations in all,
+  normal prior: the optimal rule samples the unknown arm until $T^*=\inf\{n\le N:\hat\mu_n+a_{n,N}\le0\}$. Lai (1987)
+  approximates $a_{n,N}$ by $\sqrt{v_n}\,h(n/N)$, $v_n$ the posterior variance. By (6.10), for $0<t\le0.01$,
+  $h(t)=\{2\log t^{-1}-\log\log t^{-1}-\log16\pi+0.99\exp(-0.038t^{-1/2})\}^{1/2}$. The boundary was "first studied by Chernoff and
+  Ray (1965)"; $h(t)=\tilde\psi(t^{-1})+o(1)$ as $t\to0$, with $\tilde\psi$ the discounted analogue (6.8) of Chang and Lai (1987). With
+  $h^2=2g$, this agrees with [Lai87, (2.29)]. Lai's index for several arms is (6.11).
+
 ## Techniques
 
 None used by Incognita. The survey frames the RST of Armitage, McPherson and Rowe as a fixed-level test
@@ -49,3 +57,5 @@ $\alpha$ and is computed numerically (§2, pp. 310–311).
 appendix "Sources of the techniques"): cited for §2, the inflation of the level by repeated significance
 tests (Armitage, McPherson and Rowe 1969), as the read source of the optional-stopping phenomenon
 exploited by `thm:main` (c).
+
+`papers/P009-regret-beyond-log/` (version 3, 2026-12-28): "see also" for (6.10), the boundary of the one-armed bandit.

@@ -60,4 +60,5 @@ images, with the sentences that attribute them; the rest is summarised.
 `papers/P009-regret-beyond-log/`: the related work on tests of power one ("see also [Lai97, Section 1.3]" after
 the $\log B+\frac12\log\log B+O(1)$ of [Pol78, Theorem 1] and the mixture rules of Rob70). The source agrees: (1.11)
 reports Pollak's theorem with the same constants, for $\Theta=[a,b]$ not containing $0$ and a positive continuous
-mixing density. See [notes/Pol78.md](Pol78.md) for the statement in the original.
+mixing density. See [notes/Pol78.md](Pol78.md) for the statement in the original. Version 3 (2026-12-28) also cites §1.3 for the
+optimality of the one-sided SPRT among the stopping times with $P_0(T<\infty)\le\alpha$.
