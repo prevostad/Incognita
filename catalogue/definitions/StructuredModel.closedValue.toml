@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.closedValue"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:value"
+meaning = "The closed value: the programme on the closed set of alternatives."
+conventions = "In [0, infinity]."
+source = "[INC-P018, def:value]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.toleranceValue_zero", "Incognita.TransferBandits.StructuredModel.value_le_closedValue"]
+exclusion = []
+non_vacuity = []

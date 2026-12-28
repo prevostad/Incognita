@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.uniqueOptimal"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:model"
+meaning = "The set Theta_1 of the parameters with a single optimal arm."
+conventions = "k_star is LML's bestArm; every other arm has a positive gap."
+source = "[INC-P018, def:model]"
+
+[checks]
+witness = ["Incognita.TransferBandits.zero_mem_uniqueOptimal_threeScenarioModel"]
+known_cases = []
+exclusion = []
+non_vacuity = []

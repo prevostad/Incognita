@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.laplaceEvidence"
+module = "Incognita.TransferBandits.LaplaceEvidence"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:laplace"
+meaning = "The Laplace evidence l^h_n(P) of n observations against P: the log-likelihood ratio of Laplace's rule of succession on the cells against P."
+conventions = "In [-infinity, infinity], never -infinity; LMLExplore's laplacePredictor on the cells; observations from 0. It is the logarithm of LMLExplore's predictorLikelihoodRatio when P charges the cells observed; infinity otherwise, where that real ratio is 0."
+source = "[INC-P018, def:laplace]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.laplaceEvidence_eq_coe", "Incognita.TransferBandits.laplaceEvidence_eq_log_predictorLikelihoodRatio", "Incognita.TransferBandits.laplaceEvidence_eq_top", "Incognita.TransferBandits.laplaceEvidence_ne_bot", "Incognita.TransferBandits.laplaceEvidence_zero"]
+exclusion = []
+non_vacuity = []

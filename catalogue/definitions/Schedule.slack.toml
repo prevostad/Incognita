@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.Schedule.slack"
+module = "Incognita.TransferBandits.EvidenceSchedule"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:sched"
+meaning = "The number xi_T = w_T^(-1/2) of a schedule."
+conventions = "Real power."
+source = "[INC-P018, def:sched]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

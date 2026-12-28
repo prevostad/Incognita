@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsPriorEvidence"
+module = "Incognita.TransferBandits.EvidenceSchedule"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:evidence"
+meaning = "A prior evidence at one horizon: G(theta), measurable in the prior data, with (G1) E_theta[exp G(theta)] <= 1, (G2) G bounded below for each value of the prior data, (G3) Theta finite or G a function of a countable variable."
+conventions = "G has values in EReal; (G2) excludes -infinity. The countable variable has values in the natural numbers."
+source = "[INC-P018, def:evidence]"
+
+[checks]
+witness = ["Incognita.TransferBandits.isPriorEvidence_zero"]
+known_cases = []
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.priceOfGoods"
+module = "Incognita.TransferBandits.PurchasePrice"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:goods"
+meaning = "The price Gamma_d of d goods: the supremum of Gamma(p_1, ..., p_m) over m >= 1 and the points of [0, infinity)^d with nondecreasing l1 norms."
+conventions = "In [0, infinity]; m >= 1 is written Fin (n + 1)."
+source = "[INC-P018, def:goods]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.priceOfGoods_one", "Incognita.TransferBandits.one_le_priceOfGoods"]
+exclusion = []
+non_vacuity = []

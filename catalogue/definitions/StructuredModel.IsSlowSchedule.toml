@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.IsSlowSchedule"
+module = "Incognita.TransferBandits.EvidenceSchedule"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:slow"
+meaning = "A slow schedule: T_0 >= 16, w_T -> infinity and (S1)-(S6) for all real T' >= T >= T_0."
+conventions = "(S4) is about the good event of the arms and of the sources; existence is lem:schedule, not frozen yet."
+source = "[INC-P018, def:slow]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.IsSlowSchedule.maxPulls_eq"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.value"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:value"
+meaning = "The value V_theta(c) = W_theta(A_theta; c), for c in [0, infinity]^J."
+conventions = "In [0, infinity]."
+source = "[INC-P018, def:value]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.value_eq_gravesLai"]
+exclusion = []
+non_vacuity = []

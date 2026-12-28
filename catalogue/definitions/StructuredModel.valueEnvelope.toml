@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.valueEnvelope"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:envelope"
+meaning = "The envelope V^sharp_theta(c): the infimum over the open sets O containing theta of the supremum of the value over O and Theta_1."
+conventions = "In [0, infinity]."
+source = "[INC-P018, def:envelope]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.valueEnvelope_eq_limsup", "Incognita.TransferBandits.StructuredModel.value_le_valueEnvelope"]
+exclusion = []
+non_vacuity = []

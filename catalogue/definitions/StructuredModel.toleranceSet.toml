@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.toleranceSet"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:tolvalue"
+meaning = "The set D^g_theta: the closure of B_{k_star} for g = 0, the parameters under which the gap of k_star is at least g for g > 0."
+conventions = "Defined for real g; only g >= 0 is used."
+source = "[INC-P018, def:tolvalue]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.toleranceValue_zero"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.Schedule"
+module = "Incognita.TransferBandits.EvidenceSchedule"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:sched"
+meaning = "A schedule: T_0 >= 3 and, for every real T >= T_0, w_T >= 1, h_T >= 1 and rho_T > 0, with n_0 <= m_T."
+conventions = "The functions are defined for every real T and constrained for T >= T_0 only; K is the number of arms."
+source = "[INC-P018, def:sched]"
+
+[checks]
+witness = ["Incognita.TransferBandits.Schedule.constant"]
+known_cases = []
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.sourceEvidence"
+module = "Incognita.TransferBandits.EvidenceSchedule"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:evidence"
+meaning = "The evidence of the source data: the sum over the sources of the Laplace evidence of their first min(N'_j, m) samples."
+conventions = "The level h and the bound m are arguments (h_T and m_T of the schedule)."
+source = "[INC-P018, def:evidence]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.sourceEvidence_of_sizes_zero"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.suboptimalBy"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:ptc"
+meaning = "The set B^g_k: B_k for the tolerance g = 0, and the parameters under which the gap of k is at least g for g > 0."
+conventions = "One conjunction (0 < gap and g <= gap) covers the two cases of the paper."
+source = "[INC-P018, def:ptc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.suboptimalBy_zero", "Incognita.TransferBandits.StructuredModel.suboptimalBy_of_pos"]
+exclusion = []
+non_vacuity = []

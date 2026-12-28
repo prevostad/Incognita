@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.purchaseSet"
+module = "Incognita.TransferBandits.PurchasePrice"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:goods"
+meaning = "The set P_i: the convex hull of {p_i, ..., p_m} plus the orthant [0, infinity)^d."
+conventions = "Points Fin d -> R, horizons from 0."
+source = "[INC-P018, def:goods]"
+
+[checks]
+witness = ["Incognita.TransferBandits.self_mem_purchaseSet"]
+known_cases = ["Incognita.TransferBandits.purchaseSet_antitone"]
+exclusion = []
+non_vacuity = []

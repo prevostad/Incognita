@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.purchasePrice"
+module = "Incognita.TransferBandits.PurchasePrice"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:goods"
+meaning = "The price Gamma(p_1, ..., p_m): the least beta >= 1 for which there is such a path."
+conventions = "An infimum in [0, infinity]."
+source = "[INC-P018, def:goods]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.purchasePrice_of_monotone", "Incognita.TransferBandits.one_le_purchasePrice"]
+exclusion = []
+non_vacuity = []

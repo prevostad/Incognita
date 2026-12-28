@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.IsConsistentLearner"
+module = "Incognita.TransferBandits.StructuredGame"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:cons"
+meaning = "A consistent learner for prior data of law P T theta: E_theta[R_T] = o(T^c) for every theta and every c > 0."
+conventions = "The learner is a sequence indexed by the horizon; an anytime learner is a constant sequence."
+source = "[INC-P018, def:cons]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.isConsistentLearner_sourcePrior_iff"]
+exclusion = []
+non_vacuity = []

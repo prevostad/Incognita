@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.toleranceValue"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:tolvalue"
+meaning = "The value with a tolerance Phi^g_theta(c): the programme on the parameters of D^g_theta under which k_star keeps its law."
+conventions = "In [0, infinity]."
+source = "[INC-P018, def:tolvalue]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.toleranceValue_zero", "Incognita.TransferBandits.StructuredModel.toleranceValue_le_value"]
+exclusion = []
+non_vacuity = []

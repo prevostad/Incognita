@@ -804,8 +804,10 @@ public import Incognita.TransferBandits.Consistency
 public import Incognita.TransferBandits.CriticalArm
 public import Incognita.TransferBandits.DriftSets
 public import Incognita.TransferBandits.EmpiricalTransfer
+public import Incognita.TransferBandits.EvidenceSchedule
 public import Incognita.TransferBandits.Examples
 public import Incognita.TransferBandits.LMLHistory
+public import Incognita.TransferBandits.LaplaceEvidence
 public import Incognita.TransferBandits.LawDrift
 public import Incognita.TransferBandits.LawDriftChecks
 public import Incognita.TransferBandits.LawDriftCompact
@@ -834,6 +836,7 @@ public import Incognita.TransferBandits.Means
 public import Incognita.TransferBandits.OnlineKL
 public import Incognita.TransferBandits.PriorData
 public import Incognita.TransferBandits.PriorGame
+public import Incognita.TransferBandits.PurchasePrice
 public import Incognita.TransferBandits.Relations
 public import Incognita.TransferBandits.RelationsP010
 public import Incognita.TransferBandits.RelationsP013
@@ -845,6 +848,9 @@ public import Incognita.TransferBandits.SourceClasses
 public import Incognita.TransferBandits.SourceKL
 public import Incognita.TransferBandits.SourceLaw
 public import Incognita.TransferBandits.SourceStrategy
+public import Incognita.TransferBandits.StructuredExamples
+public import Incognita.TransferBandits.StructuredGame
+public import Incognita.TransferBandits.StructuredModel
 public import Incognita.TransferBandits.UnitDrift
 public import Incognita.TransferBandits.UnitDriftChecks
 public import Incognita.TransferBandits.UnitGridConstant

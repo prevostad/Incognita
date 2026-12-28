@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.closedAlternatives"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:value"
+meaning = "The parameters of the closure of B_{k_star} under which k_star keeps its law."
+conventions = "The closure is taken before the condition on the law, as in the paper."
+source = "[INC-P018, def:value]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

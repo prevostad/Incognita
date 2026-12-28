@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.sourceKL"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:model"
+meaning = "The divergence kappa'_j(theta, vartheta) = KL(nu'_{theta,j}, nu'_{vartheta,j}) of the source j."
+conventions = "Mathlib's klDiv, in [0, infinity]."
+source = "[INC-P018, def:model]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

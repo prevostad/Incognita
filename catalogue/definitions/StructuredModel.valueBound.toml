@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.valueBound"
+module = "Incognita.TransferBandits.StructuredModel"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "lem:value"
+meaning = "The bound H_theta = sum_{k != k_star} Delta_k / (2 Delta_min^2) of the values."
+conventions = "Delta_min is BatchedBandits.minGap, the smallest positive gap; meant for theta in Theta_1."
+source = "[INC-P018, lem:value]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []
