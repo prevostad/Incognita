@@ -1,0 +1,22 @@
+1. sup over d of L_eps (spectral scheme, not certified)
+   eps=1/50 du=0.0125: 0.596400 at d=1.4654
+   eps=1/50 du=0.00625: 0.596402 at d=1.4652
+   eps=1/100 du=0.0125: 0.616250 at d=1.5171
+   eps=1/100 du=0.00625: 0.616251 at d=1.5170
+   eps=1/200 du=0.0125: 0.626607 at d=1.5452
+   eps=1/400 du=0.0125: 0.631914 at d=1.5601
+   not suprema: eps=1/50, d=1.50: 0.596224; eps=1/100, d=1.55: 0.616104
+2. dashed curve of Figure 1(b), K=10, 800000 samples per line
+   a=1.5 step=0.002: 0.7689 +- 0.0006
+   a=1.6 step=0.002: 0.7740 +- 0.0006
+   a=1.65 step=0.002: 0.7743 +- 0.0006
+   a=1.7 step=0.002: 0.7750 +- 0.0007
+   a=1.75 step=0.002: 0.7737 +- 0.0007
+   a=1.65 step=0.001: 0.7727 +- 0.0006
+3. roundings
+   kappa=0.902512 lambda_2=0.250000 lambda_10=0.696837 lambda_100=0.945003
+   ratio to sqrt(K-1)/27: 6.0920 (K=2) to 24.3678
+   ratio to sqrt(K)/8: 1.2763 (K=2) to 7.2201
+   ratio to sqrt(K)/10: 1.5954 (K=2) to 9.0251
+   two arms, [BPR13] bound (Delta/4) sum exp(-t Delta^2): 0.1595 sqrt(T)
+   1 - 0.774/1.275 = 0.3929
