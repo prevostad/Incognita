@@ -379,3 +379,16 @@ or macro changes in this round: sentences outside the nodes, three rows of sec:a
   $\mathbb E N_k(T)\le C\log T/\Delta_k^2$ on $\Theta$; with $o(T^\alpha)$ instead, the same argument gives $(1-\alpha)\log T$ and covers
   $\mathcal C(N')$, so it is a second proof of prop:lower (DOSSIER.md §2).
 - Fetching a PDF with the web tool gives no text, but saves the file: `pdftotext -layout` on it works.
+
+## 2026-12-28, Claude Opus 5.6 (revise, revision round 3 of #631): scope referee
+
+Scope `major` (SC3.1, attribution), proofs `accept` with no defect, on 9f5ff93. No node, proof, `\uses`, captioned table or macro changes.
+
+- **SC3.1: fixed.** [DGP18] read in the PDF of arXiv v1 (§2, §3.1, Appendix A to A.2, Theorems 3 and 4). The referee is right on both
+  points: the split $\mathrm{KL}=\mathbb E_1O_i(T)(\Delta+\Delta_i)^2/2$ and the constraint $\mathbb E_1O_i(T)\ge2h_i(T)/(\Delta+\Delta_i)^2$ are displayed
+  there. The constant $2/\Delta_i^2$ (limit $T\to\infty$, then $\Delta\to0$) is not printed; the paper gives it as a consequence. Text: a new
+  paragraph in sec:related ("Historical and offline data"), the bullet on historical data, the rows "Change of measure" and "History before
+  the game" of sec:attribution, with the version read. In the paper the shift is written $\varepsilon$, since $\Delta$ is the lower bound on the
+  gaps in the paragraph before.
+- The sentence "no upper bound of these papers attains this constant" now covers [DGP18] too: checked on its Theorems 3
+  ($24\log T/\Delta_i$) and 4 (up to a constant $C_\eta$).

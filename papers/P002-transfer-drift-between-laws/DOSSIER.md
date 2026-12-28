@@ -91,7 +91,8 @@ Their auxiliary laws give an unbiased estimate of the mean through a mapping $\v
 - [GM22, Appendix A.7, Lemma 5]: the divergence of the history is
   $\sum_k[\mathrm{KL}(\nu_k,\tilde\nu_k)\mathbb E n_k+\mathrm{KL}(\nu^{aux}_k,\tilde\nu^{aux}_k)\sum_sh_{k,s}]$, the identity of
   [PMM25, Lemma 7], five years earlier. For auxiliary laws equal to the reward laws: [GM22, Lemma 8], which is
-  Lemma 4 of arXiv v1 (2019), and, for Gaussian laws, inside the proof sketch of [GM18, Theorem 1].
+  Lemma 4 of arXiv v1 (2019), and, for Gaussian laws, [DGP18, Appendix A] and the proof sketch of
+  [GM18, Theorem 1], both of 2018.
 - [GM22, §5.2, Lemma 2]: for policies with $\mathbb E n_k\le C\log T/\Delta_k^2$ on the whole class, a lower bound
   on the regret of each instance, a supremum over the alternatives $(\tilde\nu,\tilde\nu^{aux})$ of the class. With all the
   data at the start, its proof gives $\mathbb E N_k(T)\ge(\log T-N'_k\mathrm{KL}(\nu'_k,\tilde\nu'_k)-\log\log T-O(1))/\mathrm{KL}(\nu_k,\tilde\nu_k)$.
@@ -144,7 +145,7 @@ $\mathcal K_{\inf}$ over finitely supported laws of $[0,1]$); its constant equal
 (for a competitor $q$, apply Lemma lem:projection on $S\cup\mathrm{supp}\,q$: the projection adds
 mass only at $1$), and is larger otherwise. The novelty is the source term.
 
-**Historical data without drift [SJ12, GM18, GM22, BSX22, AJSS23].** Shivaswamy and Joachims study bandits in which
+**Historical data without drift [SJ12, DGP18, GM18, GM22, BSX22, AJSS23].** Shivaswamy and Joachims study bandits in which
 observations of the arms are available before the game, from the same laws. [SJ12, Theorem 2] is an
 upper bound for HUCB1: $H_j\ge8\log(n+H_j)/\Delta_j^2$ samples of each suboptimal arm $j$ are enough for
 a constant regret. It comes with no lower bound and no threshold.
@@ -155,6 +156,16 @@ $\Delta$. With $N'_k$ observations before round 1 it reads
 $\frac{C_1}\Delta\sum_k(\log\frac{C_2\Delta^2T}K-C_3\Delta^2N'_k)$, so a history of order $\log T/\Delta^2$ per arm, on average, is
 necessary to remove the $\log T$ term from the worst case. [BSX22, Proposition EC.4] states this
 conclusion and pairs it with [SJ12, Theorem 2]. The orders only, not for each instance.
+
+For each instance, the earliest source found is [DGP18] (arXiv, July 2018), for unit-variance Gaussian arms
+and free observations with the laws of the arms, received during the game. With $O_i=N_i+F_i$ (pulls and free
+observations), Appendix A has the split $\mathrm{KL}=\mathbb E_1O_i(T)(\Delta+\Delta_i)^2/2$, where the alternative puts
+arm $i$ at $\Delta$ above the best arm, and, for algorithms with
+$\mathbb E R_T\le C\sum_i\log T/\Delta_i+C_0\sum_i\Delta_i$ on every instance,
+$\mathbb E_1O_i(T)\ge2h_i(T)/(\Delta+\Delta_i)^2$ with $h_i(T)=\log T-\log\log T+O(1)$. Lemma 2 is the consequence for the
+regret, with $\Delta=\Delta_i$. Letting $T\to\infty$, then $\Delta\to0$ (our deduction, not printed there), gives
+$2/\Delta_i^2=1/\mathrm{KL}$. Section 3.1 says that the argument does not see when an arm is observed, so it covers a
+history. Its upper bounds (Theorems 3 and 4) do not attain this constant.
 
 Appendix J of [AJSS23] treats the
 regret with offline data from the online laws, collected by an adaptive policy:
@@ -168,7 +179,7 @@ regret with offline data from the online laws, collected by an adaptive policy:
 
 This is the phenomenon of Proposition prop:threshold with no drift. *Attempt to derive the results
 from them:* without drift ($\nu'_a=\nu_a$) and with $L_a$ tending to $0$, the constant of the lower
-bound is that of an exponential family, not of $\mathcal P_S$ for $|S|\ge3$, and the upper bound does
+bounds is that of a Gaussian or exponential family, not of $\mathcal P_S$ for $|S|\ge3$, and the upper bounds do
 not match it; with $L_a>0$ the learner does not know that the laws are equal, and the constant is
 $D_a(c)$, not $(1/\mathcal K_0-c)_+$. What the drift adds is the threshold $1/G^d$, which depends on $d$
 and on $L_a$ (Proposition prop:threshold), and the constant $D_a(c)$ below it.
@@ -281,7 +292,8 @@ layout. Revision round 1 (2026-12-28), no search: arXiv:2306.09048v1 (PDF, Appen
 scope referee. Revision round 2 (2026-12-28): arXiv:1907.00107 (PDF, v1, v2 and v6) and arXiv:1910.08693v7
 (PDF), named by the scope referee; the query "Gur Momeni Adaptive Learning with Unknown Information Flows
 NeurIPS 2018 pdf supplemental lower bound proof", for the conference version that [GM22] mentions, which
-found [GM18]; then its PDF on proceedings.neurips.cc.
+found [GM18]; then its PDF on proceedings.neurips.cc. Revision round 3 (2026-12-28), no search:
+arXiv:1807.03558v1 (PDF), named by the scope referee.
 
 ## 6. Reading notes on the citations
 
@@ -326,6 +338,7 @@ earlier session and recorded in `literature/index.md` and `literature/notes/`.
 | GS02 | §2, §3 with (5), (6), Theorem 4 (2026-12-28) | those parts |
 | Csi98 | §I, §II with Lemmas II.1 and II.2 (2026-12-28) | those parts |
 | AJSS23 | §2, Appendix B.1, (10) (repository, `notes/AJSS23.md`); Appendix J (2026-12-28; also in the note) | Appendix B.1, (10); Appendix J: Proposition J.1, (54), Theorem J.2 |
+| DGP18 | arXiv v1: §3 (Definition 1, Lemmas 2–3, Theorems 1–2, statements), Appendix A.3 (repository); §2, comments of §3.1, Theorems 3–4 (statements), Appendix A to A.2 (2026-12-28; `notes/DGP18.md`) | Appendix A; §3.1; Lemma 2 |
 | GM18 | §2, §3 to the start of §3.1 (2026-12-28; `notes/GM18.md`) | Theorem 1; §3, key ideas of its proof |
 | GM22 | arXiv v6: §§2–3 (repository), §5 to Theorem 6, Appendices A.2, A.6, A.7, Lemma 8; arXiv v1: §2, Theorem 1, §7.1, Appendix A.2, Lemma 4 (2026-12-28; `notes/GM22.md`) | Theorem 1; §5.2, Lemma 2; Appendix A.7, Lemma 5; Lemma 8; Theorems 4 and 6 (statements) |
 | BSX22 | arXiv v7: Appendix G to the paragraph after Proposition EC.4 (2026-12-28; `notes/BSX22.md`) | Appendix G, Proposition EC.4 |
@@ -710,7 +723,7 @@ nodes, a bibliography entry, or a row of the appendix on sources.
 | Place | Change |
 |---|---|
 | §2, KL-UCB on a finite support | index and optimality on a known finite support credited to [BK96, §4.1, (4.2), Theorem 1(2), Proposition 3] (was "see also"); dual form of $\mathcal K_{\inf}$: [HT11, Theorem 5] beside [HT10] |
-| §2, historical data; closest related work | [SJ12, Theorem 2] described as what it is, a sufficient amount of history (was "this is Proposition 7.3 without drift"); [AJSS23] added, with its regret bounds without drift, Proposition J.1 (a necessary amount, with its constant) and Theorem J.2; before it, [GM18] and [GM22, Theorem 1] (a necessary amount, in order and in the worst case), paired with [SJ12] by [BSX22]; [GM22, Lemma 2], the earlier lower bound over pairs of laws |
+| §2, historical data; closest related work | [SJ12, Theorem 2] described as what it is, a sufficient amount of history (was "this is Proposition 7.3 without drift"); [AJSS23] added, with its regret bounds without drift, Proposition J.1 (a necessary amount, with its constant) and Theorem J.2; before it, [GM18] and [GM22, Theorem 1] (a necessary amount, in order and in the worst case), paired with [SJ12] by [BSX22]; [DGP18, Appendix A] (a necessary amount for each instance, Gaussian laws); [GM22, Lemma 2], the earlier lower bound over pairs of laws |
 | §2, gap | [PMRM26, §10] names other notions of distance as open |
 | §2, techniques | [Csi98] in place of [CK11]; [HT11, §3]; [PMM25, Lemma 10] before [PMRM26, Lemma 17]; [BK96, Proposition 2(a)]; [GM22, Lemma 5], then [PMM25, Lemma 7]; [PMRM26, Lemma 22] |
 | §4.3, after prop:lower | new paragraph "An earlier lower bound of the same form": [GM22, §5.2, Lemma 2 and Appendix A.7], with the three differences |
@@ -722,8 +735,8 @@ nodes, a bibliography entry, or a row of the appendix on sources.
 | App. D, after lem:decomposition, lem:optimal-arm, lem:sub-reduction, lem:sub-kl, lem:sub-constant, lem:source | [BK96, Proposition 2(c)]; [PMM25, Lemmas 10, 11] before [PMRM26, Lemma 17], and what is new is the drift $d$ (was "the source sample is new"); [BK96, Remark 8] and [PMM25, Lemma 8]; [BK96, Proposition 2(a)] twice; [PMM25, Lemma 10] |
 | App. E, opening | [PMRM26, Appendix E, Lemma 22]: one game for the source and target samples; [GM22, Lemma 5]: the split of the divergence |
 | App. G, after lem:weak-duality | the dual form for one law: [HT11, Theorem 5], [HT10] |
-| App. I | the table rewritten as three tables, with the rows above; new rows: the $\mathrm{kl}$ inequality, decomposition and counting, neighbourhood of the true law, mixture with a Dirac mass; the divergence split is credited to [GM18, §3] and [GM22, Lemmas 8 and 5], before [AJSS23], (10) and (54), and [PMM25]; the history that removes the $\log T$ term to [SJ12, Theorem 2] (sufficient), [GM18, Theorem 1], [GM22, Theorem 1] and [BSX22] (necessary, in order) and [AJSS23, Proposition J.1] (necessary, with its constant) without drift, and to [PMM25, Theorem 6, with (3)] for Gaussian laws; the ratio maximised over the alternatives to [GM22, Lemma 2], before [PMRM26] |
-| `refs.bib` | added AJSS23, BSX22, Csi98, GM18, GM22, GS02, HT11; removed CK11; pages of GMS19 |
+| App. I | the table rewritten as three tables, with the rows above; new rows: the $\mathrm{kl}$ inequality, decomposition and counting, neighbourhood of the true law, mixture with a Dirac mass; the divergence split is credited to [DGP18, Appendix A], [GM18, §3] and [GM22, Lemmas 8 and 5], before [AJSS23], (10) and (54), and [PMM25]; the history that removes the $\log T$ term to [SJ12, Theorem 2] (sufficient), [GM18, Theorem 1], [GM22, Theorem 1] and [BSX22] (necessary, in order), [DGP18, Appendix A and Lemma 2] (necessary, for each instance, Gaussian laws) and [AJSS23, Proposition J.1] (necessary, with its constant, exponential families) without drift, and to [PMM25, Theorem 6, with (3)] for Gaussian laws; the ratio maximised over the alternatives to [GM22, Lemma 2], before [PMRM26] |
+| `refs.bib` | added AJSS23, BSX22, Csi98, DGP18, GM18, GM22, GS02, HT11; removed CK11; pages of GMS19 |
 
 **Erratum E3** (revision round 1: PF1.1 to PF1.3 of the proofs referee; the errors were in version 3).
 

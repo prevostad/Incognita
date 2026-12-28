@@ -309,6 +309,21 @@ arms, is also necessary to remove the $\log T$ term from the worst case over the
 are at least $\Delta$. It gives an order, not a constant. \citet[Appendix~G,
 Proposition~EC.4]{BSX22} pair it with the upper bound of \citet{SJ12}.
 
+For each instance, a necessary amount follows from the lower bound of \citet{DGP18} for Gaussian laws
+of variance $1$. In their model free observations of the arms, with the laws of the rewards, arrive
+during the game. The regret of the algorithm is assumed to be at most
+$C\sum_j\log T/\Delta_j+C_0\sum_j\Delta_j$ on every instance and at every horizon $T$, for two constants
+$C$ and $C_0$ and with sums over the suboptimal arms. Then,
+for every $\varepsilon>0$, the expected number of observations of a suboptimal arm $a$, pulls and free
+observations together, is at least
+\begin{equation*}
+\frac{2}{(\Delta_a+\varepsilon)^2}\,\big(\log T-\log\log T-O(1)\big)
+\end{equation*}
+\citep[Appendix~A]{DGP18}, where the $O(1)$ depends on $\varepsilon$, $C$, $C_0$ and the instance. Letting
+$T\to\infty$, then $\varepsilon\to0$, gives the constant $2/\Delta_a^2$, the inverse of the divergence
+between the laws of $a$ and of the best arm. The argument does not depend on when an arm is observed
+\citep[Section~3.1]{DGP18}, so it also covers a history.
+
 \citet{AJSS23}, whose main subject is best-arm identification with offline
 data from the same laws, also bound the regret. For one-parameter exponential families, a consistent
 algorithm needs, for each suboptimal arm $a$, at least
@@ -376,9 +391,11 @@ Theorem~\ref{thm:main}, for the following reasons.
 \item \emph{KL-UCB} \citep{CGMMS13} is the case without source data.
 \item \emph{Historical data without drift}: to remove the $\log T$ term, an amount of history of
   order $\log T$ is enough \citep[Theorem~2]{SJ12}. It is also necessary, in order and in the worst
-  case \citep[Theorem~1]{GM22}, and, for one-parameter exponential families, with the constant
-  $1/\KL(\nu_a,\nu_1)$, for each instance and in expectation \citep[Proposition~J.1]{AJSS23}. No upper
-  bound of these papers attains the constant of this last lower bound. The source laws are the target
+  case \citep[Theorem~1]{GM22}, and, for each instance and in expectation, with the constant
+  $1/\KL(\nu_a,\nu_1)$: for Gaussian laws and algorithms with a logarithmic regret bound on every
+  instance \citep[Appendix~A]{DGP18}, then for one-parameter exponential families and every
+  consistent algorithm \citep[Proposition~J.1]{AJSS23}. No upper
+  bound of these papers attains this last constant. The source laws are the target
   laws there, or give unbiased estimates of the target means through a known mapping. With a drift,
   Proposition~\ref{prop:threshold} gives the exact threshold $1/G^d$, which depends on $d$ and $L_a$,
   and Theorem~\ref{thm:main} the constant below it.
@@ -2788,6 +2805,7 @@ gain is modest here (about $16\%$ at $c=10$).
 
 For each technique of the proofs, where it is used and the earliest source we found. The numbers of
 \citet{HT11} are those of the third arXiv version (February 2010), which predates \citet{HT10}; those
+of \citet{DGP18} are those of the arXiv version (July 2018), which contains the appendix cited; those
 of \citet{GM22} are those of the sixth arXiv version (December 2020), and those of \citet{BSX22} of
 the seventh (November 2021). The first table is about the lower bound, the second about the algorithm, its analysis and the constant,
 the third about the tools.
@@ -2800,7 +2818,8 @@ the third about the tools.
 \midrule
 \raggedright Change of measure with source data (Proposition~\ref{prop:lower}) &
 \raggedright divergence split between offline and online samples, for auxiliary data with the laws of
-the rewards: \citet[Section~3, key ideas of the proof of Theorem~1]{GM18}, for Gaussian laws, then
+the rewards: \citet[Appendix~A]{DGP18} and \citet[Section~3, key ideas of the proof of
+Theorem~1]{GM18}, both for Gaussian laws, then
 \citet[Lemma~8]{GM22} (Lemma~4 of its first arXiv version, June 2019); for offline data from an adaptive
 policy: \citet{AJSS23}, in best-arm identification (Appendix~B.1, (10), asserted without proof) and for
 the regret (Appendix~J, (54)); for source laws different from the target laws:
@@ -2848,7 +2867,9 @@ mean gap\tabularnewline
 \raggedright History before the game reducing the regret to $o(\log T)$ (Proposition~\ref{prop:threshold}) &
 \raggedright without drift, a sufficient amount: \citet[Theorem~2]{SJ12}; a necessary amount, in order
 and in the worst case: \citet[Theorem~1]{GM18}, \citet[Theorem~1]{GM22}, paired with the sufficient one by
-\citet[Appendix~G, Proposition~EC.4]{BSX22}; with the constant $1/\KL$, for each instance and in expectation:
+\citet[Appendix~G, Proposition~EC.4]{BSX22}; for each instance and in expectation:
+\citet[Appendix~A and Lemma~2]{DGP18}, Gaussian laws, free observations received during the game; then, with
+the constant $1/\KL$ for one-parameter exponential families and every consistent algorithm,
 \citet[Proposition~J.1]{AJSS23}; with a mean drift: \citet[Theorem~6, with the lower bound~(3)]{PMM25}
 for Gaussian laws and \citet[Theorems~2 and~3]{PMRM26} on $[0,1]$\tabularnewline
 \addlinespace[3pt]
