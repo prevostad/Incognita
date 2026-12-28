@@ -10757,6 +10757,41 @@
     "identifiers": {},
     "version": ""
   },
+  "Put63": {
+    "uri": "http://fitelson.org/confirmation/carnap_schilpp_volume.pdf",
+    "citation": {
+      "id": "Put63",
+      "type": "chapter",
+      "title": "\"Degree of Confirmation\" and Inductive Logic",
+      "author": [
+        {
+          "family": "Putnam",
+          "given": "Hilary"
+        }
+      ],
+      "editor": [
+        {
+          "family": "Schilpp",
+          "given": "Paul Arthur"
+        }
+      ],
+      "container-title": "The Philosophy of Rudolf Carnap",
+      "collection-title": "The Library of Living Philosophers",
+      "collection-number": "11",
+      "publisher": "Open Court",
+      "publisher-place": "La Salle, Illinois",
+      "page": "761-783",
+      "issued": {
+        "date-parts": [
+          [
+            1963
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "QW26": {
     "uri": "https://arxiv.org/abs/2611.17500",
     "citation": {

@@ -48,6 +48,8 @@ instant $t$", and $G^*_{i,n}=\max_{1\le t\le n}G_{i,t}$ (p. 7).
 
 - `catalogue/attribution/P011.md`: Lemma 4 and the proof of Theorem 6 as the earliest source found of the replay in
   law of a base learner on reordered rewards (P011, `lem:virtual`(ii)). JGS13 does not reorder the actions of a batch.
+- `papers/P011-doubly-anytime-all-rounds/` (version 2): cited for this (Section "How the proofs work", after
+  `lem:virtual`, Appendix "Sources of the techniques").
 - `papers/P000-hy-unknown-imposed-grid/paper.tex` (paragraph "Delayed feedback" and the table of related
   settings) and `papers/P006-batched-setting/paper.tex` (Introduction): "the reduction of
   \citet[Theorem~6]{JGS13} adds to the regret without delays a term proportional to the largest number

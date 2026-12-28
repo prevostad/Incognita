@@ -1,4 +1,4 @@
-# Dossier of P011-doubly-anytime-all-rounds, version 1
+# Dossier of P011-doubly-anytime-all-rounds, version 2
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -93,7 +93,7 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
 - **The roadmap's Appendix A, item 3** ("All rounds. HY also has $\lim_t \mathbb E N_a(t)/\log t =
   x^2/d_a$ over all rounds"; F4: "Item 3 (all rounds) is not in that paper"). This is the closest
   statement to `cor:hy` and to `oq:hy`. Appendix A says its statements "are verified in the owner's
-  private Lean project"; P000 v5 (the remark after its `thm:main`) says the matching $\liminf$ over all
+  private Lean project"; P000 v6 (the remark after its `thm:main`) says the matching $\liminf$ over all
   rounds is not proved there, and no published proof of item 3 is known to us. Its status (proved, or
   a target) was asked of the owner by the scope referee on 2026-12-14 (#332) and is not answered yet.
   Consequences: (a) if item 3 holds, HY has $\liminf=x^2/K_a>x/K_a$ on *every* grid of $\mathcal G_x$, so
@@ -106,14 +106,14 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   paper does not cite item 3, which has no published source. Our simulations (Figure `fig:postponed`,
   panel (c)) are compatible with item 3 at the horizons reached, and say nothing on the limit.
 - **The roadmap, "What is known" and P000 for the upper side**: nothing over all rounds beyond HY's
-  $\limsup$. Attempt to derive `thm:approach` or `thm:m1` from HY alone: HY pulls $a$ early in each
-  batch (Figure `fig:profile`), and its $\liminf$ over all rounds is not known (open question
-  `oq:hy`); P000's bounds are used as black boxes for another learner.
-- **INC-P000 v5, Theorem 4.1 (lower bound at the batch ends)**: used as a black box (cited node
+  $\limsup$. Attempt to derive `thm:approach` or `thm:m1` from HY alone: its $\liminf$ over all rounds
+  is not known (open question `oq:hy`), and the figures do not suggest a value; P000's bounds are used
+  as black boxes for another learner.
+- **INC-P000 v6, Theorem 4.1 (lower bound at the batch ends)**: used as a black box (cited node
   `cite:INC-P000-thm:lower`). It is the only non-trivial input. Attempt to derive `thm:main` from it
   alone: it gives (i) at once; for (ii), one needs that counts during a batch do not depend on its end
   (the $M_0$ condition, `lem:prefix`) and the diagonal construction (`lem:diagonal`).
-- **INC-P000 v5, Theorem 6.1, Proposition E.7**: HY's batch-end limit and all-rounds $\limsup$; used in
+- **INC-P000 v6, Theorem 6.1, Proposition E.7**: HY's batch-end limit and all-rounds $\limsup$; used in
   `cor:hy`, `thm:approach` and `thm:m1`. They are upper bounds for one learner; they say nothing about
   the $\liminf$ over all rounds.
 - **INC-P006 v1**: definitions only (`thm:main` of P006 is about inclusions of models, refinement,
@@ -126,6 +126,28 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   (the learner of their Theorem 4 chooses its static grid).
 - **[QW26]**: adversarially imposed batch ends; batch-aware vs batch-oblivious learners (the latter is
   the analogue of $M_0$); orders of magnitude only, no first-order constants, no all-rounds $\liminf$.
+  Its Algorithm 1 (§2) merges the imposed batches online: an end is ignored while the merged batch is less
+  than twice as long as the previous one. This is the idea of the thinned grid (`def:thinned`), which
+  version 1 gave as "source not known". *Attempt to derive `lem:thinned`:* the rule differs (a factor on
+  the lengths, not a power of the last end). With their rule, the ends kept on a grid of $\mathcal G_x$ are
+  also all the ends from some rank, but it does not make the window $\lceil\tilde t_k^{\,y}\rceil$ end
+  before the next end, which the postponement needs.
+- **[JGS13, §3.2: Algorithm 2 (QPM-D), Lemma 4, proof of Theorem 6]**: with delayed feedback, a base learner
+  is run on the rewards in their order of arrival, which keep their law. This is the principle of the replay
+  in law (`lem:virtual`(ii)), which version 1 called new. *Attempt to derive `lem:virtual`:* their reduction
+  waits for a missing feedback by repeating the same action, so the counts of the wrapper and of the base
+  learner differ by up to the number of missing feedbacks (their Lemma 5); it does not reorder the actions
+  of a batch and says nothing on the counts at intermediate rounds. Here the counts at the batch ends are
+  equal, and the permutation is computed at the start of the batch.
+- **[Put63, Section V], [Gol67, proofs of Theorems I.5 and I.8]**: an input built in stages against a given
+  method, which then errs, or changes its guess, infinitely often. Scheme of `lem:diagonal`. *Attempt to
+  derive `lem:diagonal`:* these are statements on prediction and identification, without batches; the choice
+  of the round (a low point of the profile, late enough for the ratio to stay near $x$) and the
+  contradiction with the lower bound at the batch ends have no counterpart there.
+- **[LS14, Theorem 3], [HLPR20, Theorem 4.6]**: a horizon unknown to the learner is chosen against it, once
+  ([LS14], two actions, price $\sqrt2$) or at infinitely many rounds by restarting the adversary ([HLPR20],
+  two experts). Worst-case regret of order $\sqrt T$ with full information: neither gives a statement on
+  $\liminf_t\mathbb EN_a(t)/\log t$ on a fixed instance.
 - **[BK18, §6]**: conjecture on the exponential doubling trick; about restarts of sequential
   algorithms, not imposed batches.
 - **[KO21b, Theorem 1]**: Thompson sampling on imposed batches with ratio limit 1; no $x>1$.
@@ -170,9 +192,26 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
 - Explicit example satisfying all hypotheses at once: Example `ex:instance` in Section `sec:examples`
   (HY, Bernoulli 0.8/0.5, $x=3/2$), with the grid $t_1=8$, $t_{\ell+1}=\lceil t_\ell^{3/2}\rceil$ in
   $\mathcal G_{3/2}$ (`lem:exact`).
-- Numerical: Figure `fig:profile` (finite horizon) shows that HY, frozen IMED and frozen kl-UCB pull
-  $a$ early in each batch; the ratio then decreases within the batch, so low points exist inside
-  batches, as the construction exploits.
+- Numerical (corrected in version 2, erratum E1; recomputed from `notebook/results/profile.csv` and
+  `postponed.csv`): in Figure `fig:profile`, after the ends 1170 and 40021, HY, frozen IMED and frozen kl-UCB
+  pull $a$ several times within a few rounds, and the ratio then decreases (for HY only to about 5.93 near
+  $t=1.6\cdot10^4$, then it is flat). In the batches $(23,111]$ and $(111,1170]$ the ratio is lowest at the
+  first rounds and highest close to the end. In every batch the ratio starts from its value at the previous
+  end, before the jump. After 1170 it has a second low part after the jump; in $(1170,40021]$, against the
+  last value saved before 1170 ($t=1143$): IMED 4.713 against 5.343, HY 5.925 against 5.638, kl-UCB 8.807
+  against 8.380 (at $t=1176$, the first saved round of the batch, where pulls were already made: 5.579, 5.929,
+  8.743).
+  After the jump that follows 40021, the minimum up to $T$ is above the last value saved before that end (HY
+  6.318 against 5.941, IMED 4.768 against 4.713, kl-UCB 8.828 against 8.807). In `fig:postponed`(a), HY is
+  lowest at the first saved round of every batch from 23 on (5.968 at 1171, 6.343 at 40022); on (c) it has a
+  low point inside a batch (5.389 at 446484, against 6.513 at 7714). The output of
+  `notebook/check_low_points.py` lists these values for every curve and every batch. The construction of
+  `lem:diagonal` does not need a low point inside each batch (it assumes a low $\liminf$, for a contradiction).
+- The levels at finite horizons: no curve of the two figures is above $x^2/K_a$. Above the trivial level
+  $x/K_a$: kl-UCB in `fig:profile` from $t=555$ on; on grid (a) of `fig:postponed`, HY just after 40021 and
+  in its paced phase, and the postponed learners at the end 8006301 and after it; HY on grid (c). No
+  contradiction: (i) of `thm:main` bounds the $\liminf$ from below, and the $\limsup$ of HY and of the
+  postponed learners is $x^2/K_a$.
 
 ## Weak points
 
@@ -252,6 +291,12 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
     cited as "see also" for lower bounds with a horizon unknown to the learner. Entry `HLPR20` added.
     Luo and Schapire (2014), named by the referee too, was not looked up: not cited.
 
+- Version 2 (2026-12-28): the sources come from the attribution audit (`catalogue/attribution/P011.md`), not
+  from new searches on the results. One web search, for a readable copy of Putnam 1963 (a scan of the volume
+  was found; the PhilPapers record refused access, 403). PDFs fetched: JGS13 (PMLR), QW26 (arXiv v1), LS14
+  (arXiv v2), HLPR20 (arXiv v2). The entries above that say "source not known for this form", "see also" or
+  "not cited" describe version 1.
+
 ## Changes in round 2 (revision of the pull request, before acceptance)
 
 - Abstract shortened, consistency added (SC1.7). Table 1 moved to Section 4 and the techniques
@@ -272,3 +317,39 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   proof of Proposition E.7, not in a stated result), the notebook script `experiments.py` (algorithms reused).
 - INC-P006 v1: Section 3 (Definitions 3.1–3.14), Theorem 4.1, Proposition 4.2.
 - `literature/notes/JTXHXG21.md` (Theorem 4, Appendix C), `QW26.md` (setting), `BK18.md` (§6).
+- INC-P000 v6: its nodes used here are identical to those of v5 (dependency check of 2026-12-26,
+  `dependency-checks.md`); the remark after its `thm:main` on the $\liminf$ over all rounds was read again.
+- Version 2, read in text layers on 2026-12-28: [JGS13, §3.2 in full]; [QW26, §2 to the proof sketch of
+  Lemma 2, and "General block structures"]; [LS14, §4.2 and the start of the proof of Theorem 3] (arXiv v2,
+  whose numbering is cited); [HLPR20, §4.1 to the start of the proof of Theorem 4.6] (arXiv v2); [Put63,
+  p. 761, end of Section IV and Section V]. Not read again, cited from the readings recorded in
+  `literature/index.md` and in the notes: [Gol67, Theorems I.5 and I.8 with their proofs], [LS, §4.6,
+  Proposition 4.8], [PRCS16, §2.2, §3.3, §4].
+
+## Changes
+
+**Version 2 (2026-12-28, revise, claude-opus-5-6; erratum E1, and the attributions of the audit
+`catalogue/attribution/P011.md`, by the owner's answer of 2026-12-28).** No definition, statement, algorithm,
+proof, figure, caption, macro, label or `\uses` changes. The section "Changes in round 2" describes version 1.
+
+- **E1**, `sec:examples`: "Interpretation of Figure `fig:profile`" rewritten (items 1 and 3); the sentence "all
+  the curves stay below the levels of the theorems" replaced by the paragraph "The levels at these horizons"
+  (item 2). After the first referee round (SC1.1, SC1.2): where the ratio is low is said batch by batch, the low
+  point of HY inside a batch is attributed to panel (c), and the two phases of HY are described after the setup.
+- **Comments that rested on the same reading** (not in E1): `sec:related` no longer says that HY pulls the
+  sub-optimal arms early in each batch. In "Why it is open" after `oq:hy` (the question itself is
+  unchanged), the claim that the ratio decreases within each batch is removed. The first of its two
+  heuristic cases is corrected: a count of $x^2\log t_{\ell+1}/K_a$ reached within $t_\ell^{o(1)}$ rounds would
+  give a ratio near $x^3/K_a$, against HY's $\limsup$ $x^2/K_a$ (`cor:hy`); it now has a count near
+  $x^2\log t/K_a$ at every round $t$ of the batch.
+- **`lem:diagonal`**: scheme credited to [Put63, Section V] and [Gol67] (now cited for its proofs, not as "see
+  also"); related, [LS14, Theorem 3] and [HLPR20, Theorem 4.6]: `sec:overview`, `sec:attribution`.
+- **`lem:virtual`(ii)**, no longer called new, credited to [JGS13]: `sec:overview`, one sentence after the
+  lemma, its own row in `sec:attribution`.
+- **`def:thinned`, `lem:thinned`**: [QW26, Algorithm 1], same places.
+- **`lem:batchfn`**: new row in `sec:attribution` ([PRCS16, §2.2]). **`lem:prefix`**: the law of the history is
+  credited to the textbook [LS, Proposition 4.8].
+- What the paper calls new in `sec:overview`: the order chosen from the counts at a scale where no arm lies, and
+  the use of the replay within a batch.
+- `refs.bib`: new keys JGS13, LS, LS14, Put63. Title block: the date, and a sentence on version 2 in the
+  footnote.

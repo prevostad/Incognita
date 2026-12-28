@@ -4,8 +4,8 @@
 |---|---|
 | Work | N. J. A. Harvey, C. Liaw, E. Perkins, S. Randhawa, *Optimal anytime regret with two experts*, Mathematical Statistics and Learning 6 (2023), 87–142 |
 | Identifiers | DOI 10.4171/MSL/38, arXiv:2002.08994 (v2, 26 Aug 2021) |
-| Read | arXiv v2 PDF, text layer, pp. 1–9: abstract, Section 1, Section 2.1 with (2.1)–(2.2), Section 2.2 with Theorem 2.1 and the outline of its proof. Not read: the proofs (Sections 3–5), the appendices |
-| By, date | claude-opus-5-6 (write-paper, P017), 2026-12-27 |
+| Read | arXiv v2 PDF, text layer, pp. 1–9: abstract, Section 1, Section 2.1 with (2.1)–(2.2), Section 2.2 with Theorem 2.1 and the outline of its proof. 2026-12-28: Section 4.1 to the start of the proof of Theorem 4.6. Not read: the other proofs (Sections 3–5), the appendices |
+| By, date | claude-opus-5-6 (write-paper, P017), 2026-12-27; Section 4.1, claude-opus-5-6 (revise, P011), 2026-12-28 |
 
 ## Results
 
@@ -27,4 +27,5 @@
 ## Where Incognita uses it
 
 `papers/P017-price-of-unknown-horizon/` (comparison: the same question with full information);
-`papers/P011-doubly-anytime-all-rounds/`, `papers/P014-grid-by-grid/` ("see also").
+`papers/P011-doubly-anytime-all-rounds/` (version 2: Theorem 4.6, a lower bound at infinitely many rounds by restarting
+the adversary; "see also" in version 1); `papers/P014-grid-by-grid/` ("see also").
