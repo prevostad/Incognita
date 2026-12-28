@@ -201,3 +201,18 @@ rebased on `main` (6cbbaf7), without conflict. No label was added or removed, an
   since by Fubini they agree, for almost every sample, with 1/q_u at almost every u, and the infimum over these u is still minus infinity.
 
 Left to do: unchanged, see round 1.
+
+# 2026-12-28, revise (round 4), claude-opus-5-6
+
+Reports on e667c1a: referee-proofs `accept` (no defect), referee-scope `major` (SC4.1, gap; SC4.2, style). Both are fixed, none is disputed. No label was added or
+removed, and no statement changed.
+
+- **SC4.1 (dependency on P017, disputed since its erratum E1), fixed by removal.** The revision of P017 (#623) was not merged when this round was written:
+  `origin/main` (6cbbaf7) has P017 at version 1, with E1 open. So the second option of the report applies. Removed: the sentence of Section 2, "Unknown horizon", that
+  cited Theorem 4.1 of P017; `P017v1:thm:main` in `depends_on`; the entries of the DOSSIER in "Closest known" and "Reading notes". The DOSSIER says so in "Searches". No
+  proof, no `\uses` list and no comparison of a main result used it. E1 does not affect the theorem that was cited, so a later version may cite P017 again, at its version 2.
+- **SC4.2 (long paragraph), fixed.** Proof of `lem:quant`: Step 4 is split into Step 4 (the two limits have the same laws, with the bound at level h displayed) and
+  Step 5 (the contradiction, with the two limits displayed). Same argument. Two reasons that were implicit are now written: the continuity of the laws on the cells
+  (`lem:cont`, already in the `\uses` list) and the fact that the dyadic cells generate the Borel sigma-field (already in Step 1).
+
+Left to do: unchanged, see round 1.

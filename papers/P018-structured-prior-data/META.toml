@@ -13,6 +13,5 @@ depends_on = [
   "P016v1:prop:peek",
   "P016v1:lem:source-lr",
   "P016v1:lem:lln",
-  "P017v1:thm:main",
 ]
 keywords = ["structured bandits", "prior data", "transfer", "Graves-Lai constant", "sample-path lower bound", "anytime", "online bidding"]

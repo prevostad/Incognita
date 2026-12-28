@@ -116,8 +116,6 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
   learner is not randomised; `lem:cost` and `lem:purchases` do this. (ii) The lower bound of Theorem 2(b) is for integral bids in $[n]$;
   a learner may buy fractions, and may keep and complete them later. `lem:bidding` is proved from scratch for this relaxation, and
   Steps 3 to 8 of the proof of `thm:price` build a bandit that realises it. (iii) The value for a fixed number of arms has no analogue there. No statement of [CKNY08] is used in a proof.
-- **INC-P017, `thm:main`** (the minimax constant of anytime policies is strictly larger). *Attempt:* worst case over the gaps of order
-  $T^{-1/2}$, without prior data; it says nothing on the constant of $\log T$ at a fixed instance.
 - **[BK18, Remark 8]** (factor 4 on a bound $C\log T$ by restarts). *Attempt:* applied to `thm:main` it multiplies $\sup_c V_\theta(c)$, not
   $V_\theta(c_T)$, and the ratio to $V_\theta(c_T)$ is unbounded.
 - **[SLS25, Theorem 1]** (offline data, horizon doubled when unknown). The budget term of its upper bound is doubled. There is no lower bound for an
@@ -230,10 +228,13 @@ Section 6 and Appendix B.3) were opened.
 Added in the revision of round 3 (2026-12-27): no new query. The sources of Lemmas A.1 and A.2 are those of the attribution audit of INC-P016
 (`catalogue/attribution/P016.md`), read through the notes of `literature/`.
 
+Changed in the revision of round 4 (2026-12-28): no new query. The paper no longer cites the library's result on the minimax constant of anytime
+policies, since that paper has an erratum not yet revised. It was context in Section 2 (worst case over gaps of order $T^{-1/2}$, no prior data),
+used in no proof and in no comparison of a main result.
+
 ## Reading notes
 
 - INC-P016 (version 1): Theorem 4.1, Propositions 4.2, 4.3 and 6.7, Corollaries 4.5 and 4.6, Lemmas B.1 to B.3 with their proofs, open questions.
-- INC-P017 (version 1): Section 4 with Theorem 4.1 (statement).
 - [DM23] (Appendix B.5 included), [CKNY08], [BBDFGKPZ26], [DK19], [JKMDLV20], [SLS25] and [TPL21]: see their notes in `literature/`.
 - [Ram26]: Sections 1 to 5, Corollary 9.1 and Appendix C, from the extracted text of the arXiv version 1; the proofs of its Appendix A were not checked.
 - [CMP17]: in addition to its note, the end of Section 6 and Appendix B.3.

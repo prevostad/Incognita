@@ -196,7 +196,7 @@ arms themselves, with counts chosen in advance. \citet{AJSS23} study best-arm id
 one arm at a time, so the constant is a sum over the arms.
 
 \paragraph{Unknown horizon} A learner made for a known horizon can be restarted at increasing horizons. For a regret $C\log T$, restarts at the times $T_0^{2^i}$ multiply the bound by $4$
-\citep[Remark~8]{BK18}. With offline data, \citet[Theorem~1]{SLS25} double the horizon and pay twice the exploration budget in their upper bound. In the minimax sense and without prior data, \citet[Theorem~4.1]{INC-P017} proves that ignoring the horizon costs a constant factor larger than $1$, without a closed form.
+\citep[Remark~8]{BK18}. With offline data, \citet[Theorem~1]{SLS25} double the horizon and pay twice the exploration budget in their upper bound.
 
 Our factor comes from online bidding \citep{CKNY08}: an unknown threshold must be reached by successive bids, all of which are paid. There, the best ratio is $4$ for deterministic bids and $e$ for random ones \citep[Theorems~1 and~2]{CKNY08}. When the purchases are divisible, as in their fractional medians (Theorem~11), the average of the random bids is itself a strategy. We use this for pulls.
 
@@ -1133,7 +1133,21 @@ It is enough to find $h_0$ and $\rho$ for (a) and for (b) separately, for one $k
 \end{align*}
 a contradiction.
 
-\emph{Step 4 (claim (b)).} Suppose that no $h_0$ works for (b). Then there are infinitely many levels $h$ for which no $\rho$ works. So there are $h_i\to\infty$ and $\theta'_i,\theta''_i$ that violate the conclusion, while $\|\q{\nut{\theta'_i}k}{h_i}-\q{\nut{\theta''_i}k}{h_i}\|_1\le1/i$. Along a subsequence $\theta'_i\to\theta'$ and $\theta''_i\to\theta''$. Fix a level $h$. For $h_i\ge h$ the cells of level $h$ are unions of cells of level $h_i$, so the same bound holds at level $h$, and in the limit $\q{\nut{\theta'}k}h=\q{\nut{\theta''}k}h$. This holds for every $h$, so $\nut{\theta'}k=\nut{\theta''}k$. Then $\kap k(\theta',\cdot)=\kap k(\theta'',\cdot)$ and $\mk_k(\theta')=\mk_k(\theta'')$. Since $\kap k$ is uniformly continuous on $\Th\times\Th$ and $\mk_k$ is continuous, $\sup_\vt|\kap k(\theta'_i,\vt)-\kap k(\theta''_i,\vt)|\to0$ and $\mk_k(\theta'_i)-\mk_k(\theta''_i)\to0$, a contradiction.
+\emph{Step 4 (claim (b): two limits with the same laws).} Suppose that no $h_0$ works for (b). Then there are infinitely many levels $h$ for which no $\rho$ works. So there are $h_i\to\infty$ and $\theta'_i,\theta''_i\in\Th$ that violate the conclusion of (b), while their laws on the cells of level $h_i$ are at distance at most $1/i$. Along a subsequence $\theta'_i\to\theta'$ and $\theta''_i\to\theta''$.
+
+Fix a level $h$. For $h_i\ge h$ the cells of level $h$ are unions of cells of level $h_i$, so
+\begin{equation*}
+\|\q{\nut{\theta'_i}k}h-\q{\nut{\theta''_i}k}h\|_1\ \le\ \|\q{\nut{\theta'_i}k}{h_i}-\q{\nut{\theta''_i}k}{h_i}\|_1\ \le\ \frac1i.
+\end{equation*}
+The laws on the cells are continuous in the parameter (Lemma~\ref{lem:cont}), so $\q{\nut{\theta'}k}h=\q{\nut{\theta''}k}h$ in the limit. This holds for every $h$, and the dyadic cells generate the Borel $\sigma$-field. Hence $\nut{\theta'}k=\nut{\theta''}k$.
+
+\emph{Step 5 (claim (b): contradiction).} By Step~4, $\kap k(\theta',\cdot)=\kap k(\theta'',\cdot)$ and $\mk_k(\theta')=\mk_k(\theta'')$. Since $\kap k$ is uniformly continuous on $\Th\times\Th$ and $\mk_k$ is continuous, as $i\to\infty$,
+\begin{equation*}
+\sup_{\vt\in\Th}|\kap k(\theta'_i,\vt)-\kap k(\theta''_i,\vt)|\to0
+\qquad\text{and}\qquad
+|\mk_k(\theta'_i)-\mk_k(\theta''_i)|\to0.
+\end{equation*}
+For $i$ large both are at most $\eta$, so $\theta'_i$ and $\theta''_i$ satisfy the conclusion of (b), a contradiction.
 \end{proof}
 
 \begin{definition}[Good event]\label{def:good}
