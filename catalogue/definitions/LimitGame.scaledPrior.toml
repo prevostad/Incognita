@@ -11,4 +11,4 @@ source = "[INC-P017, Definition def:bayes]"
 witness = []
 known_cases = ["Incognita.StochasticBandits.LimitGame.scaledPrior_one", "Incognita.StochasticBandits.LimitGame.IsExchangeablePrior.scaledPrior"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P017.gauss_smooth_satisfiable", "Incognita.P017.informative_satisfiable"]

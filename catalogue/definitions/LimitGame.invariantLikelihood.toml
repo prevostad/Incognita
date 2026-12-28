@@ -11,4 +11,4 @@ source = "[INC-P017, Definition def:invariant, eq:Lambda]"
 witness = []
 known_cases = ["Incognita.StochasticBandits.LimitGame.invariantLikelihood_shiftMap", "Incognita.StochasticBandits.LimitGame.stateLikelihood_pathState"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P017.flat_likelihood_satisfiable", "Incognita.P017.flat_martingale_satisfiable"]

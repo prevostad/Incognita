@@ -769,6 +769,7 @@ public import Incognita.StochasticBandits.LimitGameStaircase
 public import Incognita.StochasticBandits.LimitGameStrong
 public import Incognita.StochasticBandits.LimitGameStrongChecks
 public import Incognita.StochasticBandits.LimitGameVariance
+public import Incognita.StochasticBandits.LocalFamily
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.Models

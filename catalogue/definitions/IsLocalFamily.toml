@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.IsLocalFamily"
+module = "Incognita.StochasticBandits.LocalFamily"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "lem:local"
+meaning = "A local family in the class C around the law nu0: directions D (R, [0, oo) or (-oo, 0]), a centred score s of variance 1 with a finite fourth moment, a constant c > 0 and densities p T y such that, for y in D, the laws p T y . nu0 are in C for T large, with (a) the mean mu0 + c y / sqrt T + o(1 / sqrt T), (b) a second moment of the density at most 1 + C_y / T, (c) a quadratic expansion of the log-likelihood ratio, uniform over the m <= T first observations, in probability."
+conventions = "T is an integer, and how large it must be depends on y. The observations of (c) are the coordinates of the infinite product of nu0, from the index 0. The event of (c) contains the sequences that meet a zero of the density, where the paper's logarithm is -oo and Lean's is 0. The bound c >= sigma - eps' of the lemma is not a field."
+source = "[INC-P017, Lemma lem:local, version 2]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.isLocalFamily_gaussian"]
+known_cases = []
+exclusion = ["Incognita.StochasticBandits.not_isLocalFamily_dirac"]
+non_vacuity = ["Incognita.P017.transfer_regret_satisfiable"]

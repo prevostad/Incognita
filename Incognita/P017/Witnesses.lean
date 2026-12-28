@@ -5,8 +5,10 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.P001.BoundsValue
 public import Incognita.P001.ValuesAttained
 public import Incognita.StochasticBandits.AnytimeGameChecks
+public import Incognita.StochasticBandits.LocalFamily
 public import Incognita.StochasticBandits.PosteriorStatesChecks
 public import Incognita.StochasticBandits.WorstCaseRegret
 
@@ -17,7 +19,9 @@ For each frozen statement `Incognita.Statements.P017.<name>`, the lemma
 at once. The arms are `Bool` (`K = 2`), the class is the set of the laws on `[0, 1]`, which is
 regular with `σ̄ = 1/2` (`isRegular_unitLaws`), and the policies of the limit games are those that
 always pull one arm (`exists_isHalfLinePolicy`, `exists_isLimitPolicy`). The statements about the
-values of the games have no hypothesis but `K ≥ 2`: their witness is `K = 2`.
+values of the games have no hypothesis but `K ≥ 2`: their witness is `K = 2`. The lemmas on the
+priors use `V_1 = 0 < V_2` (`value_one_lt_value_two`), and those on the states the prior that gives
+the mass `1/2` to `(1, -1)` and to `(-1, 1)` (`pairPrior_satisfiable`).
 -/
 
 @[expose] public section
@@ -131,5 +135,151 @@ lemma scaling_translate_satisfiable :
 lemma scaling_compact_satisfiable :
     Nontrivial Bool ∧ ∃ Qs : ℕ → Measure (OmegaHalfLine Bool), ∀ n, IsHalfLinePolicy Bool (Qs n) :=
   ⟨inferInstance, exists_isHalfLinePolicy.elim fun Q hQ ↦ ⟨fun _ ↦ Q, fun _ ↦ hQ⟩⟩
+
+/-! ### Lemmas `lem:local` and `lem:transfer` -/
+
+/-- The class of the Gaussian laws with a mean in `[-1, 1]` and a variance at most `1`. -/
+lemma gaussian_mem_class : ∀ m ∈ Set.Icc (-1 : ℝ) 1, gaussianReal m 1 ∈
+    {ν | ∃ μ ∈ Set.Icc (-1 : ℝ) 1, ∃ v : ℝ≥0, (v : ℝ) ≤ 1 ^ 2 ∧ ν = gaussianReal μ v} :=
+  fun m hm ↦ ⟨m, hm, 1, by simp, rfl⟩
+
+/-- `local_family`: the Gaussian laws with means in `[-1, 1]` and variances at most `1`, which are
+rich with `σ̄ = 1 > 0`, and `ε' = 1`. -/
+lemma local_family_satisfiable :
+    ∃ (C : Set (Measure ℝ)) (σbar ε' : ℝ), 0 < σbar ∧ RegularR2 C σbar ∧ 0 < ε' :=
+  ⟨_, 1, 1, one_pos, (isRegular_gaussian (a := -1) (b := 1) (by norm_num) one_pos).2, one_pos⟩
+
+/-- `transfer_regret`: two arms, the local family of the laws `𝒩(y/√T, 1)` around `𝒩(0, 1)` in the
+class of `local_family_satisfiable`, the horizons `T_j = j`, and the policy that always pulls the
+arm `true`. -/
+lemma transfer_regret_satisfiable :
+    Nontrivial Bool ∧ ∃ (C : Set (Measure ℝ)) (ν₀ : Measure ℝ) (D : Set ℝ) (s : ℝ → ℝ) (c : ℝ)
+      (p : ℕ → ℝ → ℝ → ℝ) (T : ℕ → ℕ), IsLocalFamily C ν₀ D s c p ∧
+        Filter.Tendsto T Filter.atTop Filter.atTop ∧ Nonempty (ℕ → Algorithm Unit Bool ℝ) :=
+  ⟨inferInstance, _, _, _, _, _, _, fun j ↦ j, isLocalFamily_gaussian gaussian_mem_class,
+    Filter.tendsto_id, ⟨fun _ ↦ Algorithm.const (Measure.dirac true)⟩⟩
+
+/-! ### Lemma `lem:flat` -/
+
+/-- `flat_likelihood`: two arms, an invariant policy, `u = 1` and `φ = 1`. -/
+lemma flat_likelihood_satisfiable :
+    Nontrivial Bool ∧ ∃ (Q : Measure (Omega Bool)) (u : I) (φ : Omega Bool → ENNReal),
+      IsInvariantPolicy Bool Q ∧ 0 < u ∧ Measurable[invariantFiltration Bool u] φ :=
+  ⟨inferInstance, exists_isInvariantPolicy.imp fun _ hQ ↦
+    ⟨1, fun _ ↦ 1, hQ, one_pos, measurable_const⟩⟩
+
+/-- `flat_martingale`: two arms and an invariant policy. -/
+lemma flat_martingale_satisfiable :
+    Nontrivial Bool ∧ ∃ Q : Measure (Omega Bool), IsInvariantPolicy Bool Q :=
+  ⟨inferInstance, exists_isInvariantPolicy⟩
+
+/-- `flat_mean`: two arms, an invariant policy and `u = 1`. -/
+lemma flat_mean_satisfiable :
+    Nontrivial Bool ∧ ∃ (Q : Measure (Omega Bool)) (u : I), IsInvariantPolicy Bool Q ∧ 0 < u :=
+  ⟨inferInstance, exists_isInvariantPolicy.imp fun _ hQ ↦ ⟨1, hQ, one_pos⟩⟩
+
+/-! ### Lemmas `lem:escape` and `lem:prior` -/
+
+/-- With one arm there is no regret: `V_1 = 0`, the paper's convention. -/
+lemma value_eq_zero_of_subsingleton {α : Type*} [Fintype α] [Nonempty α] [Subsingleton α]
+    [DecidableEq α] : value α = 0 := by
+  obtain ⟨Q, hQ⟩ := Incognita.P001.exists_isLimitPolicy (α := α)
+  refine le_antisymm ((iInf₂_le Q hQ).trans (iSup_le fun h ↦ ?_)) bot_le
+  have hsup : ∀ k, ⨆ i, h i = h k := fun k ↦
+    le_antisymm (ciSup_le fun i ↦ (congrArg h (Subsingleton.elim i k)).le)
+      (le_ciSup (Set.finite_range h).bddAbove k)
+  have hloss : ∀ ω, loss α h ω = 0 := fun ω ↦
+    Finset.sum_eq_zero fun k _ ↦ by rw [hsup k, sub_self, zero_mul]
+  simp [risk, hloss]
+
+/-- `V_1 = 0 < V_2`. -/
+lemma value_one_lt_value_two : value (Fin (Fintype.card Bool - 1)) < value Bool := by
+  have h1 : value (Fin (Fintype.card Bool - 1)) = 0 := value_eq_zero_of_subsingleton (α := Fin 1)
+  rw [h1]
+  refine lt_of_lt_of_le (ENNReal.ofReal_pos.2 ?_) (Incognita.P001.bounds (α := Bool)).1
+  exact mul_pos (mul_pos kappa_pos (lambdaK_pos _)) (Real.sqrt_pos.2 (by norm_num))
+
+/-- `escape`: two arms, for which `V_1 = 0 < V_2`. -/
+lemma escape_satisfiable :
+    Nontrivial Bool ∧ value (Fin (Fintype.card Bool - 1)) < value Bool :=
+  ⟨inferInstance, value_one_lt_value_two⟩
+
+/-- `prior_limit`: two arms, for which `V_1 = 0 < V_2`. -/
+lemma prior_limit_satisfiable :
+    Nontrivial Bool ∧ value (Fin (Fintype.card Bool - 1)) < value Bool :=
+  ⟨inferInstance, value_one_lt_value_two⟩
+
+/-! ### Lemmas `lem:gauss` and `lem:informative` -/
+
+/-- With two arms, the prior `½ δ_{(1, -1)} + ½ δ_{(-1, 1)}` is a probability, it is exchangeable
+and carried by `S`, and it charges the instances with two different coordinates. -/
+lemma pairPrior_satisfiable :
+    ∃ ρ : Measure (Bool → ℝ), ρ = (2⁻¹ : ENNReal) • Measure.dirac (fun b ↦ if b then 1 else -1) +
+        (2⁻¹ : ENNReal) • Measure.dirac (fun b ↦ if b then -1 else 1) ∧
+      IsProbabilityMeasure ρ ∧ IsExchangeablePrior ρ ∧ ∀ j l, j ≠ l → 0 < ρ {g | g j ≠ g l} := by
+  refine ⟨_, rfl, ⟨by simp [ENNReal.inv_two_add_inv_two]⟩, ⟨?_, ?_⟩, fun j l hjl ↦ ?_⟩
+  · rw [ae_add_measure_iff]
+    exact ⟨Measure.ae_smul_measure (by simp [ae_dirac_eq]) _,
+      Measure.ae_smul_measure (by simp [ae_dirac_eq]) _⟩
+  · refine mem_exchangeableLaws.2 fun e ↦ ?_
+    have hmap : ∀ g : Bool → ℝ, ((2⁻¹ : ENNReal) • Measure.dirac g).map (fun g k ↦ g (e k)) =
+        (2⁻¹ : ENNReal) • Measure.dirac fun k ↦ g (e k) := fun g ↦ by
+      rw [Measure.map_smul, Measure.map_dirac' (measurable_perm_coord e)]
+      exact (measurable_perm_coord e).aemeasurable
+    rw [Measure.map_add _ _ (measurable_perm_coord e), hmap, hmap]
+    rcases Bool.eq_false_or_eq_true (e true) with h | h
+    · have h' : e false = false := by
+        rcases Bool.eq_false_or_eq_true (e false) with h' | h'
+        · exact absurd (e.injective (h.trans h'.symm)) (by simp)
+        · exact h'
+      congr 3 <;> · ext b; cases b <;> simp [h, h']
+    · have h' : e false = true := by
+        rcases Bool.eq_false_or_eq_true (e false) with h' | h'
+        · exact h'
+        · exact absurd (e.injective (h.trans h'.symm)) (by simp)
+      rw [add_comm]
+      congr 3 <;> · ext b; cases b <;> simp [h, h']
+  · refine lt_of_lt_of_le ?_ (Measure.le_add_right le_rfl _)
+    have : (fun b : Bool ↦ if b then (1 : ℝ) else -1) ∈ {g : Bool → ℝ | g j ≠ g l} := by
+      cases j <;> cases l <;> simp_all <;> norm_num
+    simp [Measure.dirac_apply_of_mem this]
+
+/-- The state `y = 0`, `a = (1/2, 1/4)` for two arms: the arm `true` has been pulled more. -/
+lemma state_mem : ((fun _ ↦ 0, fun b ↦ if b then 1 / 2 else 1 / 4) : (Bool → ℝ) × (Bool → ℝ)) ∈
+    stateSpace Bool :=
+  ⟨by simp, fun b ↦ by cases b <;> norm_num, by norm_num⟩
+
+/-- `gauss_bound`: two arms, a state and the instance `g = (1, -1)`. -/
+lemma gauss_bound_satisfiable :
+    Nontrivial Bool ∧ ∃ (s : (Bool → ℝ) × (Bool → ℝ)) (g : Bool → ℝ),
+      s ∈ stateSpace Bool ∧ ∑ k, g k = 0 ∧ g ≠ 0 :=
+  ⟨inferInstance, _, fun b ↦ if b then 1 else -1, state_mem, by simp,
+    fun h ↦ by simpa using congrFun h true⟩
+
+/-- `gauss_smooth`: two arms, the prior of `pairPrior_satisfiable`, `t = 1` and a state. -/
+lemma gauss_smooth_satisfiable :
+    Nontrivial Bool ∧ ∃ (ρ : Measure (Bool → ℝ)) (t : ℝ) (s : (Bool → ℝ) × (Bool → ℝ)),
+      IsFiniteMeasure ρ ∧ IsExchangeablePrior ρ ∧ t ∈ Set.Ioc (0 : ℝ) 1 ∧ s ∈ stateSpace Bool :=
+  let ⟨ρ, _, _, hρ, _⟩ := pairPrior_satisfiable
+  ⟨inferInstance, ρ, 1, _, inferInstance, hρ, by simp, state_mem⟩
+
+/-- `informative`: two arms, the prior of `pairPrior_satisfiable`, `t = 1`, and the state `y = 0`,
+`a = (1/2, 1/4)`. It is a tie, `m_true = m_false = 0`, in which the arm `true` has been pulled
+more, so the hypothesis of (ii) holds too. -/
+lemma informative_satisfiable :
+    Nontrivial Bool ∧ ∃ (ρ : Measure (Bool → ℝ)) (t : ℝ) (s : (Bool → ℝ) × (Bool → ℝ)) (i k : Bool),
+      IsFiniteMeasure ρ ∧ IsExchangeablePrior ρ ∧ (∀ j l, j ≠ l → 0 < ρ {g | g j ≠ g l}) ∧
+        t ∈ Set.Ioc (0 : ℝ) 1 ∧ s ∈ stateSpace Bool ∧ i ≠ k ∧
+        postMean ρ t s i = postMean ρ t s k ∧ s.2 k < s.2 i := by
+  obtain ⟨ρ, hρ, hP, hex, hnd⟩ := pairPrior_satisfiable
+  refine ⟨inferInstance, ρ, 1, _, true, false, inferInstance, hex, hnd, by simp, state_mem, by simp,
+    ?_, by norm_num⟩
+  have key : ∀ k, postMean ρ 1 (fun _ ↦ 0, fun b ↦ if b then 1 / 2 else 1 / 4) k = 0 := fun k ↦ by
+    rw [postMean, scaledPrior_one, hρ, integral_add_measure
+      ((integrable_dirac (by simp)).smul_measure (by simp))
+      ((integrable_dirac (by simp)).smul_measure (by simp)), integral_smul_measure,
+      integral_smul_measure, integral_dirac, integral_dirac]
+    cases k <;> simp [stateLikelihood, clockMean] <;> ring_nf
+  rw [key, key]
 
 end Incognita.P017

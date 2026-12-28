@@ -11,4 +11,4 @@ source = "[INC-P017, Definition def:state]"
 witness = []
 known_cases = ["Incognita.StochasticBandits.LimitGame.stateLikelihood_pathState", "Incognita.StochasticBandits.LimitGame.stateLikelihood_perm"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P017.gauss_bound_satisfiable", "Incognita.P017.gauss_smooth_satisfiable", "Incognita.P017.informative_satisfiable"]
