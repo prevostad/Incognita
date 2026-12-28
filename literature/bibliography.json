@@ -1778,6 +1778,43 @@
     "identifiers": {},
     "version": ""
   },
+  "BKM20": {
+    "uri": "https://proceedings.neurips.cc/paper/2020/hash/3ab6be46e1d6b21d59a3c3a0b9d0f6ef-Abstract.html",
+    "citation": {
+      "id": "BKM20",
+      "type": "paper-conference",
+      "title": "Sub-sampling for Efficient Non-Parametric Bandit Exploration",
+      "author": [
+        {
+          "family": "Baudry",
+          "given": "Dorian"
+        },
+        {
+          "family": "Kaufmann",
+          "given": "Emilie"
+        },
+        {
+          "family": "Maillard",
+          "given": "Odalric-Ambrym"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems 33 (NeurIPS 2020)",
+      "volume": "33",
+      "page": "5468-5478",
+      "publisher": "Curran Associates, Inc.",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2010.14323"
+    },
+    "version": "arXiv v1 (27 Oct 2020)"
+  },
   "BKMS22": {
     "uri": "https://jmlr.org/papers/v23/20-1384.html",
     "citation": {
@@ -2103,6 +2140,54 @@
       "doi": "10.1214/aoms/1177705674"
     },
     "version": ""
+  },
+  "BRC21": {
+    "uri": "https://proceedings.mlr.press/v139/baudry21b.html",
+    "citation": {
+      "id": "BRC21",
+      "type": "paper-conference",
+      "title": "On Limited-Memory Subsampling Strategies for Bandits",
+      "author": [
+        {
+          "family": "Baudry",
+          "given": "Dorian"
+        },
+        {
+          "family": "Russac",
+          "given": "Yoan"
+        },
+        {
+          "family": "Cappé",
+          "given": "Olivier"
+        }
+      ],
+      "container-title": "Proceedings of the 38th International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "editor": [
+        {
+          "family": "Meila",
+          "given": "Marina"
+        },
+        {
+          "family": "Zhang",
+          "given": "Tong"
+        }
+      ],
+      "volume": "139",
+      "page": "727-737",
+      "publisher": "PMLR",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2106.10935"
+    },
+    "version": "arXiv v1 (21 Jun 2021)"
   },
   "BS12": {
     "uri": "https://proceedings.mlr.press/v23/bubeck12b.html",

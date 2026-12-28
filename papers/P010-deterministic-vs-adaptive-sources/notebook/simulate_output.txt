@@ -1,6 +1,8 @@
-python3 simulate.py (T = 10000, 50 runs, seed 20261210), 2026-12-10:
-BC-UCB     det   E N_2(T) =     312.4 (sd 10.7)
-UCB1       det   E N_2(T) =     313.3 (sd 11.8)
-KL-UCB     det   E N_2(T) =      88.9 (sd 3.5)
-KL-UCB-Tr  det   E N_2(T) =       1.6 (sd 1.4)
-BC-UCB     game  E N_2(T) =    9999.0 (sd 0.0)
+python3 simulate.py, 2026-12-28 (version 2; KL-UCB with K_inf, kl-UCB with the Bernoulli kl for comparison only):
+T = 10000, 1000 runs, seed 20261228, source sizes (300,300) for det
+BC-UCB     det   E N_2(T) =   311.66 (sd 10.03, standard error 0.32)
+UCB1       det   E N_2(T) =   313.05 (sd 10.58, standard error 0.33)
+KL-UCB     det   E N_2(T) =    15.01 (sd 0.77, standard error 0.02)
+KL-UCB-Tr  det   E N_2(T) =     2.10 (sd 2.51, standard error 0.08)
+BC-UCB     game  E N_2(T) =  9999.00 (sd 0.00, standard error 0.00)
+kl-UCB     det   E N_2(T) =    89.10 (sd 7.18, standard error 0.23)

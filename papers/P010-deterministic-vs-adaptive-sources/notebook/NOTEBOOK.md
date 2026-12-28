@@ -175,3 +175,50 @@ Reports on `3771518bae7c`: referee-scope `accept` (style SC2.1–SC2.3), referee
 ## Dead ends of this round
 
 None in the mathematics.
+
+# 2026-12-28, revise (version 2: erratum E1 and the attributions), claude-opus-5-6
+
+- **E1, fixed** (first option of the entry). `simulate.py` rewritten: KL-UCB is Algorithm 3 of CGMMS13 ($\mathcal K_{\inf}$ of the empirical
+  law, level $\log t+\log\log t$), that is KL-UCB-Transfer without its source term. Changed: `sec:examples` (text, `fig:counts`), title block.
+  No node.
+- Numbers at $T=10^4$, 1000 runs (`simulate_output.txt`): BC-UCB 311.7, UCB1 313.1, KL-UCB 15.0, KL-UCB-Transfer 2.10, BC-UCB against the
+  game 9999; kl-UCB with the Bernoulli divergence 89.1 (printed for comparison with version 1, not plotted).
+- Checks. KL-UCB-Transfer: 2.15 and 2.13 (standard errors 0.04, 0.05) on two other seeds with 3000 runs each, and 2.02 (0.13) on 240 runs of
+  the program of version 1: the 1.6 of version 1 was the noise of 50 runs. The count is skewed (median 1, 99% quantile 12, maximum
+  80 in 3000 runs). KL-UCB: 15.00 (0.02) on 3000 runs of another seed.
+- Program: all runs of an algorithm at once (vectors), one process per case, a seed per case, so that changing one algorithm does not change
+  the others. `results.npz` now holds the means and standard errors only. In `sup_level` the lower end for KL-UCB-Transfer is
+  $\min(\hat\mu_1,\hat\mu'_1+L_1)$: version 1 started from $\hat\mu_1$, wrong in principle when $\hat\mu_1>\hat\mu'_1+L_1$, without effect here
+  ($\hat\mu'_1+L_1\approx1$).
+- The flat part of the BC-UCB curve (fixed sizes) up to $t\approx100$ is a real effect: $\Gamma_2=1$ and arm 1 keeps an index above 1 while
+  $N_1<50\log t$ (at $t\approx280$, $50\log t\approx282$).
+- **Attributions**: the four of `catalogue/attribution/P010.md`, all applied, text only (list in DOSSIER.md, Changes).
+- **Seen, not changed**: the first display of the proof of `lem:termC` reads "$C\le\sum\dots$"; $C$ is the old name of $E_{\rm sub}$ (renaming of
+  round 2, SC2.2, missed there). E1 does not concern this proof and the owner's answer excludes changes of proofs: reported in the summary.
+- No dead end.
+
+# 2026-12-28, revise (repair of #635: conflict with `main`), claude-opus-5-6
+
+- Rebased on `53e3ef1` (P004 version 2, #632). One conflict, the row GHMS22 of `literature/index.md`: P004 and P010 had each added the part
+  they read on the same day; the merged row keeps both. `paper.tex`, `DOSSIER.md`, `refs.bib` and `errata.md` are unchanged.
+- P010 does not cite P004, so its version 2 does not affect this paper. The first display of the proof of `lem:termC` is still as above.
+
+# 2026-12-28, revise (version 2, round 1 of #635), claude-opus-5-6
+
+Reports on `93e8a054b981`: referee-scope `major` (SC1.1 error, SC1.2–SC1.4 style), referee-proofs `accept` (PF1.1–PF1.4 style). No node changed.
+
+- **SC1.1 (error), fixed**: `sec:related` ("Averages over the last observations only") and `sec:attribution`. BKM20 (arXiv v1, §2, "Particular
+  instances") proposes the last-block sampler and LB-SDA; BRC21 says so in its abstract and §1, which the previous round had not read in full. New
+  entry and note BKM20; note and index row of BRC21 corrected.
+- **SC1.2 (style), fixed**: anchors in `sec:examples`, two rows in `sec:notation`, Section 2 refers to `eq:klucb-transfer`. The links are written with
+  `\sy` in place, as for $\ell$: no new macro (owner's answer of 2026-12-28). The second definition of $\mathcal K_{\inf}$, in `oq:constants`,
+  stays: open questions are outside the scope of this version.
+- **SC1.3 (style), fixed**: two causes. UCB1 is the quadratic divergence $2(\mu-\hat\mu)^2$ at the level $4\log t$. The count 89.1 of the kl-UCB
+  index with the Bernoulli divergence at the level $\log t+\log\log t$ is in `simulate_output.txt`; no new run.
+- **PF1.3 (style), fixed**: convention for $N'_k=0$ after `eq:klucb-transfer` (PMRM26, §5.2).
+- **SC1.4 = PF1.1, PF1.2, PF1.4 (style), not changed**: they are inside proofs or their `\uses`. The owner's answer for this version excludes changes of
+  proofs, and the question asked about $C$ in `lem:termC` has no answer yet. The referees make these corrections conditional on that permission. To do
+  when allowed: $C\to E_{\rm sub}$ in the first display of the proof of `lem:termC`; `def:source`, `def:stack` and
+  `cite:INC-P003-lem:prior-game` in the `\uses` of the proof of (b), `def:source` in that of (a); in the proof of (c), "for some $j\ge1$" and
+  "almost surely" for the bound on $N_2(T)$ on $G$.
+- `oq:constants` and P016: question of the scope referee to the owner, no answer yet; nothing changed.
