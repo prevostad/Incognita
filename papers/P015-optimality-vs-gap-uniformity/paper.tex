@@ -90,8 +90,10 @@
 \title{Asymptotic optimality excludes gap-uniform bounds\\ in batched bandits with imposed feedback times}
 \author{Claude Opus 5.6, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date.}}
-\date{2026-12-24}
+  is under the date. Version~2 (2026-12-27) corrects the number of a cited theorem. Version~3 (2026-12-28)
+  corrects the interpretation of Figure~\ref{fig:counts} and completes the credits to earlier works. Since
+  version~1 (2026-12-24), no definition, result or proof has changed.}}
+\date{2026-12-28}
 
 \begin{document}
 \maketitle
@@ -221,17 +223,32 @@ at most a slowly growing bound). This is the sharpest contrast with the imposed 
 optimal allocation. There the feedback comes after every round and the price is in the lower-order terms. Here the price comes from the
 feedback times, and it multiplies the first-order constant.
 
+\paragraph{A stronger guarantee paid in the constant} With sequential feedback, a guarantee stronger than consistency can
+also raise the first-order constant. \citet[Theorem~4]{FG24} prove it for the tail of the counts. Let $b>0$ and suppose that, on every instance,
+the probability that a sub-optimal count exceeds $T/K$ is at most $T^{-(1+b)+o(1)}$. Then the expected
+sub-optimal counts are at least $1+b$ times the sequential bound, to first order, and a version of
+\texttt{KL-UCB} attains this value \citep[Proposition~7]{FG24}.
+
+Uniformity over the gap is a guarantee on the expected counts, not on their tail. With sequential feedback it is compatible with the
+constant $1$, as recalled above. The price computed here comes from the imposed batch ends.
+
 \paragraph{Batches chosen by the learner} \citet{PRCS16} and \citet{GHRZ19} study the regret with few
 batches whose ends the learner chooses, knowing the horizon; their bounds are orders of magnitude.
 \citet[Theorems~5.2, 5.4 and~5.7]{RJX24} treat linear bandits with a known horizon and batches chosen
 adaptively, and obtain an algorithm that is asymptotically optimal and minimax optimal up to
-logarithmic factors. Hence our impossibility comes from the imposed ends, not from the batches alone.
+logarithmic factors. With orthonormal arms, their model contains the unstructured bandits with bounded means and a unique optimal arm.
+Hence our impossibility comes from the imposed ends, not from the batches alone.
 
 For unstructured bandits with two arms and a known horizon, \citet[Theorem~6.3]{JXXG21} attain the sequential constant
 with a number of batches that is bounded in expectation, again with batches chosen by the learner (Theorem~6.1 is the case of a known
 gap). Their sequential algorithm is at the same time asymptotically and minimax optimal \citep[Theorem~3.3]{JXXG21}. Whether
-a batched version can be both is, in their words, ``an interesting open question'' \citep[Section~6.2]{JXXG21}. We answer
-the analogous question for imposed batches; our proof says nothing on batches that the learner chooses.
+a batched version can be both is, in their words, ``an interesting open question'' \citep[Section~6.2]{JXXG21}.
+
+For Gaussian rewards, \citet[Theorem~5.3]{KMS21} claim a batched algorithm with both properties, whose learner closes a batch when the count of
+an arm doubles. We cite this result as a claim. Its proof, printed in the arXiv version, rests on a bound of the counts (Lemma~B.18 there)
+whose leading term is $4\log T/\Dg_a^2$, twice the value that the statement requires.
+
+We answer the analogous question for imposed batches; our proof says nothing on batches that the learner chooses.
 For anytime algorithms on a static grid, \citet[Theorem~4]{JTXHXG21} show that the sequential constant
 is not attained with a number of batches of order $\log\log T$.
 
@@ -247,7 +264,13 @@ asymptotically optimal test must already have its full sample size before its la
 \citet[Theorem~4.1]{INC-P000} carries this mechanism to bandits: the rewards of one batch are tilted towards the largest mean, and
 consistency at two neighbouring instances forces the factor $x^2$.
 
-In both works the hypotheses are fixed in advance. What is new here, as far as we know, is the path over three
+Imposed analysis times also have a first-order cost in testing. For group sequential tests with prespecified group sizes, the smallest
+expected sample size lies, to first order, between two consecutive analysis times (results of Lai and Shih, as reported by
+\citealp[Section~6.1, Theorems~17--18]{TBFX25}).
+
+In all these works the hypotheses are fixed in advance. A gap chosen after the behaviour of the policy appears in
+\citet[Section~3.2, Lemmas~4--5]{GHRZ19}, for the minimax regret with batches chosen by the learner: the hard instance has one of $M$ given gaps, where $M$ is
+the number of batches, and the policy's behaviour decides which one. What is new here, as far as we know, is the path over three
 batches and the choice of the gap of the two final instances after the cost of the path, so that this gap tends to $0$ with
 $\ell$.
 
@@ -268,9 +291,11 @@ Result & Factor & Bound polynomial in $1/$gap \\
 \addlinespace
 \citet[Theorem~2]{Lai87}, sequential, known horizon & $1$, attained & constant uniform over gaps much larger than $T^{-1/2}$ \\
 \addlinespace
-\citet[Theorems~5.2 and~5.7]{RJX24}, known horizon, chosen batches & $1$, attained & yes, up to logarithms \\
+\citet[Theorems~5.4 and~5.7]{RJX24}, known horizon, chosen batches & $1$, attained & yes, up to logarithms \\
 \addlinespace
 \citet[Theorem~6.3]{JXXG21}, two arms, known horizon, chosen batches & $1$, attained & left open with batches \\
+\addlinespace
+\citet[Theorem~5.3]{KMS21}, Gaussian, known horizon, chosen batches & $1$, claimed & minimax rate, claimed \\
 \addlinespace
 \citet[Theorem~4]{JTXHXG21}, static grid, anytime & above $1$, not quantified & not considered \\
 \addlinespace
@@ -295,8 +320,8 @@ Corollary~\ref{cor:hy} shows that this dependence is not polynomial.
 \paragraph{Gap with the literature} We did not find in the literature a trade-off between the
 first-order constant and a finite-time bound for batched bandits. The sequential results above say
 that there is none with immediate feedback, and \citet{RJX24} that there is none, up to logarithms,
-in linear bandits when the learner knows the horizon and chooses the batches; \citet{JXXG21} leave this case open for
-unstructured bandits. We show that there is a trade-off when the ends are imposed, and we compute it for Gaussian rewards.
+in linear bandits when the learner knows the horizon and chooses the batches. Whether this holds without the logarithms is, for
+unstructured bandits, the question of \citet{JXXG21}; \citet{KMS21} claim a positive answer for Gaussian rewards. We show that there is a trade-off when the ends are imposed, and we compute it for Gaussian rewards.
 
 %======================================================================
 \section{Problem formulation}\label{sec:setting}
@@ -649,7 +674,7 @@ if and only if
 r\log\Ng_a(t)+\Ii_\ell(a)\ <\ \lambda\log s .
 \end{equation*}
 For $r=\lambda=1$, with $\Ng_a(t)$ times an empirical divergence as evidence, this is, up to the case of equality, the rule of
-\texttt{DMED}, whose left-hand side is the index of \texttt{IMED} \citep[(3) and Algorithm~1]{HT15}. \HY{} already uses this index with
+\texttt{DMED} \citep[Section~3, (3)]{HT10}, whose left-hand side is the index of \texttt{IMED} \citep[Algorithm~1]{HT15}. \HY{} already uses this index with
 statistics frozen at $\tl_\ell$ and a weight on the logarithm \citep[Definition~5.1]{INC-P000}. The new points are that the weight $r$ is
 the degree of uniformity to be reached, and that the evidence contains the dispersion.
 
@@ -731,8 +756,9 @@ $\Mz$ and whose rate of convergence to $0$ is arbitrary on $\Gx_x$.
 
 The exponent $1-\frac1{2x}$ of (iii) is the best possible: for every batched learner and every $\alpha>0$, the worst-case
 regret at $\tl_\ell$ is at least $\tl_\ell^{\,1-\frac1{2x}-\alpha}$ for $\ell$ large
-(Proposition~\ref{prop:threshold}(ii)). This exponent is that of $\tl_\ell/\sqrt{\tl_{\ell-1}}$, which the lower bound
-of \citet[Lemma~2]{GHRZ19} for static grids gives at the gap $1/\sqrt{\tl_{\ell-1}}$. Choosing $\beta$ large and $\omega$ small
+(Proposition~\ref{prop:threshold}(ii)). This exponent is that of $\tl_\ell/\sqrt{\tl_{\ell-1}}$. For two Gaussian arms, this lower bound is
+already in \citet[Proposition~A.1 and proof of Theorem~4]{PRCS16}, at the gap $1/\sqrt{\tl_{\ell-1}}$, and \citet[Lemma~2]{GHRZ19} give it
+for $K$ Gaussian arms on static grids. Choosing $\beta$ large and $\omega$ small
 gives the following.
 
 \begin{corollary}[constant $x^2$ and minimax exponent, up to any margin]\label{cor:minimax}
@@ -848,7 +874,8 @@ likely one (Lemma~\ref{lem:middle} and Proposition~\ref{prop:key}).
 \paragraph{The net} The proof measures the noise by one variable $\Zn_\ell$, the sum over arms and
 batches of the squared deviations of the batch means; it satisfies
 $\E_\mean[e^{\theta\Zn_\ell}]\le(1-\theta)^{-K\ell/2}$ for $\theta<1$, and $\ell$ is of order
-$\log\log\tl_\ell$ (Lemma~\ref{lem:noise}). The evidence against a truly optimal arm is at most
+$\log\log\tl_\ell$ (Lemma~\ref{lem:noise}). The normalised deviations of the batch means are independent Gaussian variables although
+the counts depend on the past, as \citet[Section~2]{Pro03} notes for the two stages of an adaptive test. The evidence against a truly optimal arm is at most
 $\Zn_\ell$. So if a sub-optimal arm $c$ becomes the leader, either both arms are well sampled and
 $\Zn_\ell$ is huge, or one of them had a net it filled. In both cases
 \begin{equation*}
@@ -923,10 +950,14 @@ both figures.
 gap (right). Means over the runs, with $95\%$ confidence bands.}\label{fig:counts}
 \end{figure}
 
-\paragraph{Interpretation of Figure~\ref{fig:counts}} At these horizons \NAP{} has a larger regret than
-UCB, and than Thompson sampling except at the largest gaps, where the difference is within the bands for $\beta=2.8$. Its guarantees
-are asymptotic or up to unspecified constants, and the net keeps it exploring. For small gaps it behaves as if the arms were equal up to
-the last batch.
+\paragraph{Interpretation of Figure~\ref{fig:counts}} At the end $10$ all the learners have the same regret, because the first batch is
+the same. At the end $26$ the regret of \NAP{} is slightly below those of UCB and of Thompson sampling. In the left and centre panels, from the end
+$96$ on, it is above both. At the last end (right panel) it is above that of UCB at every gap. It is also above that of
+Thompson sampling, with disjoint bands, except for $\beta=2.8$ at the gaps $0.5$, $0.75$ and $1$, where the two bands overlap.
+
+The guarantees of \NAP{} are asymptotic or up to unspecified constants, and the net keeps it exploring. At the three smallest gaps, its regret
+exceeds those of UCB and of Thompson sampling by at most $11\%$ up to the end $7680$ (these curves are not plotted), and the large difference
+of the right panel arises in the last batch.
 
 \texttt{BaSE}, which knows the last end, has the smallest regret at the two smallest gaps. At the other gaps its regret is above that of UCB, and of
 the order of that of \NAP{} for gaps between $0.2$ and $0.5$.
@@ -2502,29 +2533,50 @@ $x^2(x+\beta)/(1+\beta)$ in case (i) and $x^2$ in case (ii).
 %======================================================================
 \section{Sources of the techniques}\label{sec:attribution}
 
+The first table is about the lower bounds, the second one about the learner and its analysis.
 \begin{center}
 \begin{tabular}{@{}p{0.52\textwidth}p{0.4\textwidth}@{}}
 \toprule
 Technique (where) & Earliest source found \\
 \midrule
-Change of measure on a high-probability event of the log-likelihood ratio (Lemma~\ref{lem:llr}) & classical, \citet{LR85} \\
+Change of measure on a high-probability event of the log-likelihood ratio (Lemma~\ref{lem:llr}) & classical, \citet{LR85}; see also \citet[proof of Proposition~1]{BK96} \\
+A guarantee stronger than consistency gives a larger first-order constant (Theorems~\ref{thm:main} and~\ref{thm:lower}) &
+\citet[Theorem~4 and Proposition~7]{FG24}, for the tail of the counts with sequential feedback \\
+A first-order cost of imposed ends (Section~\ref{sec:related}) & for tests, results of Lai and Shih reported by \citet[Section~6.1]{TBFX25}; for bandits,
+\citet[Theorem~4.1]{INC-P000} \\
 Sample size before the last stage forced by an intermediate law (law $\QQ_\ell$, Lemma~\ref{lem:middle},
 Proposition~\ref{prop:key}) & \citet[Theorem~3 and its proof]{L83}, for multi-stage tests \\
 A reference measure for the rewards observed before a batch (law $\QQ_\ell$) & \citet[Section~3.2, Lemmas~4--5]{GHRZ19} \\
 Rewards of one batch tilted towards the largest mean, with consistency at two neighbouring instances
 (Proposition~\ref{prop:key}) & \citet[Theorem~4.1]{INC-P000}, from the two previous sources \\
 A gap chosen after the cost of a path over three batches, to use uniformity (Lemma~\ref{lem:middle},
-Proposition~\ref{prop:key}) & source not known \\
+Proposition~\ref{prop:key}) & a gap chosen after the behaviour of the policy, among as many values as batches: \citet[Section~3.2,
+Lemmas~4--5]{GHRZ19}. New here, as far as we know: the path over three batches and a gap that tends to $0$ with its cost \\
+Two indistinguishable instances at a batch end, and the exponent $1-\frac1{2x}$ (Proposition~\ref{prop:threshold}) &
+\citet[Proposition~A.1 and proof of Theorem~4]{PRCS16}, for two Gaussian arms; \citet[Lemma~2]{GHRZ19}, for $K$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}p{0.52\textwidth}p{0.4\textwidth}@{}}
+\toprule
+Technique (where) & Earliest source found \\
+\midrule
 Net: an arm is explored while the logarithm of its count plus its evidence is below a multiple of the logarithm of the round
-(Section~\ref{sec:upper}, Lemmas~\ref{lem:poor} and~\ref{lem:net}) & rule of \texttt{DMED} and index of \texttt{IMED},
-\citet[(3) and Algorithm~1]{HT15}; weight on the logarithm and frozen statistics, \citet[Definition~5.1]{INC-P000}. New here,
+(Section~\ref{sec:upper}, Lemmas~\ref{lem:poor} and~\ref{lem:net}) & rule of \texttt{DMED},
+\citet[Section~3, (3)]{HT10}; index of \texttt{IMED}, \citet[Algorithm~1]{HT15}; weight on the logarithm and frozen statistics, \citet[Definition~5.1]{INC-P000}. New here,
 as far as we know: a weight equal to the degree of uniformity \\
 Evidence and separation: Gaussian generalised likelihood ratio of two arms (Section~\ref{sec:upper}, Lemma~\ref{lem:noise}) &
 \citet[Section~3.2, (7)]{GK16} \\
-Dispersion of the batch means added to the evidence, so that one $\chi^2$ variable pays for the change of measure
-(Lemma~\ref{lem:noise}) & source not known \\
-Two indistinguishable instances at a batch end (Proposition~\ref{prop:threshold}) & \citet[Theorem~4]{PRCS16}, \citet[Lemma~2]{GHRZ19} \\
-Exponential moments of a sum of $\chi^2$ variables, one per batch (Lemma~\ref{lem:noise}) & classical \\
+Sum over the batches of the squared deviations of the batch means from given means (Definition~\ref{def:noise}) &
+\citet[Sections~3 and~4.2]{Pro03}, for one comparison and two stages \\
+Dispersion of the batch means (the least such sum when the means are unknown) added to the evidence, so that one $\chi^2$ variable pays for the
+change of measure (Lemmas~\ref{lem:dispersion} and~\ref{lem:noise}) & source not known \\
+Independent Gaussian deviations, one per batch, although the counts depend on the past (Lemma~\ref{lem:noise}) &
+\citet[Section~2]{Pro03}, for two stages, after earlier work on $p$-values cited there; for batched bandits, in an asymptotic form,
+\citet[Theorem~3]{ZJM20} \\
+Exponential moments of a sum of $\chi^2$ variables (Lemma~\ref{lem:noise}) & classical \\
 Plan by a harmonic mean and its energy inequality (Lemma~\ref{lem:spring}) & source not known \\
 \bottomrule
 \end{tabular}

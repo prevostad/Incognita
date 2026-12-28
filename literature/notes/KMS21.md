@@ -50,3 +50,5 @@ rewards, also from that work; decomposition of the counts after Lattimore–Szep
 
 - `catalogue/attribution/P015.md`: a published claim on the question of [JXXG21, Section 6.2] for batches chosen by the learner.
 - `papers/P000-hy-unknown-imposed-grid/refs.bib` has the key.
+
+`papers/P015-optimality-vs-gap-uniformity/paper.tex` (version 3, 2026-12-28): Theorem 5.3 as a claim, with the factor 2 of Lemma B.18.

@@ -32,3 +32,5 @@ beforehand; there is no regret and no uniformity in a vanishing separation.
 ## Where Incognita uses it
 
 `catalogue/attribution/P015.md`: a precursor of a first-order cost of imposed ends, in testing.
+
+`papers/P015-optimality-vs-gap-uniformity/paper.tex` (version 3, 2026-12-28): `sec:related` and `sec:attribution`, Theorems 17–18.

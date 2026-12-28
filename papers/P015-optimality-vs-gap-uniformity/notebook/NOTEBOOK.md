@@ -173,3 +173,32 @@ No mathematical error was reported. All the defects are fixed, none is disputed.
   JXXG21 is another source and stays. None disputed.
 - Lesson: the first check compared the sources of v5 and v6, which shows that the numbers did not move, not that the numbers
   cited are right. Compile the dependency and read the numbers in its `paper.aux`.
+
+# 2026-12-28, revise, claude-opus-5-6 (erratum E2 and attributions, version 3)
+
+Scope: E2, and the attributions of `catalogue/attribution/P015.md` in the same version (owner's answer of 2026-12-28). A script
+compared `paper.tex` with `main`, environment by environment: only `tab:comparison` differs (one row added, two theorem numbers).
+
+## E2
+
+- Fixed (text of "Interpretation of Figure 1"; no node). Numbers recomputed from `results.json` by `check_erratum_e2.py`; the simulations were not run again.
+- The fix proposed in the entry ("from the end 96 on, larger than UCB") is true in the plotted panels, not at every gap: at the gap 0.05
+  NAP is below UCB and Thompson sampling at 96 (bands overlapping) and at 7680. So the text names the panels.
+- Found on the way: "for small gaps it behaves as if the arms were equal up to the last batch" is not what the data say (shares 36%,
+  29%, 21% at 7680). What they say: up to 7680 NAP is within 11% of UCB and Thompson sampling, and the last batch makes the difference
+  (ratio up to 6.8). Replaced.
+- The other sentences on the figure were checked too (BaSE; the crossing of the two values of beta, at the last end): true.
+
+## Attributions
+
+Done: HT10, PRCS16 (Proposition A.1), Pro03, ZJM20, GHRZ19 (Lemmas 4-5 for the gap), FG24, TBFX25 (for Lai and Shih), KMS21 (as a claim), RJX24
+(orthonormal arms; 5.4 instead of 5.2 in the table), BK96. Details in DOSSIER.md, Changes.
+
+- KMS21: Appendix B.4 read again (arXiv v1). The asymptotic part refers to Lemma B.18, with 4 log T / gap^2: twice the constant claimed. The
+  paper says this and does not judge the statement.
+- Not cited: Lai and Shih 2004 (paywall), Bauer and Koehne 1994, Proschan and Hunsberger 1995 (not read), BT24 (restates L83, which is cited),
+  SZZ23 (orders only; FG24 is the source with a constant).
+
+## Dead ends
+
+None (no mathematics in this session).
