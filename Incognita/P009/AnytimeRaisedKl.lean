@@ -343,9 +343,8 @@ private lemma le_div_kinf_add_one_of_compact {𝔪 : Measure ℝ} (h𝔪 : ∀ c
     {a₁ a₂ : ℝ} (h₁₂ : a₁ < a₂) (hA : Set.Icc a₁ a₂ ⊆ interior (integrableExpSet id 𝔪))
     {α : Type*} [Finite α] {θ : α → ℝ} (hθ : ∀ k, θ k ∈ Set.Icc a₁ a₂) {a : α}
     (ha : θ a < ⨆ k, θ k) {N X : ℝ} (h : (expFamilyKinf 𝔪 θ a).toReal * (N - 1) ≤ X) :
-    N ≤ X / (expFamilyKinf 𝔪 θ a).toReal + 1 := by
-  rwa [← sub_le_iff_le_add, le_div_iff₀ (toReal_expFamilyKinf_pos h𝔪
-    (.inl ⟨a₁, a₂, h₁₂, rfl, hA⟩) hθ ha), mul_comm]
+    N ≤ X / (expFamilyKinf 𝔪 θ a).toReal + 1 :=
+  le_div_kinf_add_one_of_mul_sub_one_le h𝔪 (.inl ⟨a₁, a₂, h₁₂, rfl, hA⟩) hθ ha h
 
 /-- **[INC-P009, Theorem `thm:anytime-upper`(ii)]** `KL-UCB-R_𝒜` on a compact parameter set, with
 `ϑ ∈ (0, 1]`, `κ ∈ ℝ` and `ℓ_min > 0`: there is `C_R`, depending on the family, on `𝒜` and on these

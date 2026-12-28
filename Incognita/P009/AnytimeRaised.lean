@@ -5,6 +5,7 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.P009.LowerBound
 public import Incognita.P009.NormalRaised
 public import Incognita.P009.RaisedSum
 
@@ -153,12 +154,9 @@ lemma sum_cdf_raised_le {ϑ ℓ Δ : ℝ} (hϑ : 0 < ϑ) (hϑ₁ : ϑ ≤ 1) (h�
 /-- For a sub-optimal arm, `𝒦_inf (N - 1) ≤ X` gives `N ≤ X / 𝒦_inf + 1`. -/
 private lemma le_div_kinf_add_one {α : Type*} [Finite α] {θ : α → ℝ} {a : α} (ha : θ a < ⨆ k, θ k)
     {N X : ℝ} (h : (StochasticBandits.expFamilyKinf (gaussianReal 0 1) θ a).toReal * (N - 1) ≤ X) :
-    N ≤ X / (StochasticBandits.expFamilyKinf (gaussianReal 0 1) θ a).toReal + 1 := by
-  have : 0 < (⨆ k, θ k) - θ a := sub_pos.2 ha
-  rw [← sub_le_iff_le_add, le_div_iff₀ (by
-    rw [StochasticBandits.expFamilyKinf_gaussian, ENNReal.toReal_ofReal (by positivity)]
-    positivity), mul_comm]
-  exact h
+    N ≤ X / (StochasticBandits.expFamilyKinf (gaussianReal 0 1) θ a).toReal + 1 :=
+  le_div_kinf_add_one_of_mul_sub_one_le gaussian_not_ae_eq_const (.inr ⟨rfl, rfl⟩)
+    (fun _ ↦ Set.mem_univ _) ha h
 
 /-- [INC-P009, Theorem `thm:anytime-upper`(i)] `UCB-R` with `ϑ ∈ (0, 1]`, `κ ≥ 0` and
 `ℓ_min ∈ [ϑ, 2]`: there is `C_R`, depending on these parameters only, such that for every Gaussian

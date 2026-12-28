@@ -776,6 +776,7 @@ public import Incognita.StochasticBandits.PosteriorStates
 public import Incognita.StochasticBandits.PosteriorStatesChecks
 public import Incognita.StochasticBandits.RandomizedMinimax
 public import Incognita.StochasticBandits.Relations
+public import Incognita.StochasticBandits.RelationsP009
 public import Incognita.StochasticBandits.ScreenCore
 public import Incognita.StochasticBandits.ScreenCoreDiscretization
 public import Incognita.StochasticBandits.ScreenCorePolicy
