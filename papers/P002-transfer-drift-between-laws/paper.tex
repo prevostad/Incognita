@@ -1,7 +1,9 @@
-% Incognita paper P002, version 3: erratum E1 (lem:lsc(b) needs a nonempty compact space) on
-% version 2, the presentation revision of the accepted version 1 in the owner's house style
-% (docs/writing.md, sections 2 and 2a; criterion W15; model: arXiv:2610.21582).
-% The correspondence with version 1 and the changes of version 3 are in DOSSIER.md. Working notes go in notebook/, refereeing material in DOSSIER.md, never in
+% Incognita paper P002, version 4: errata E2 (one count in the interpretation of
+% tab:simulation) and E3 (a sentence of sec:mean-drift, two side remarks in the proofs of lem:J and
+% lem:deviation), and the attributions, on version 3 (erratum E1: lem:lsc(b) needs a nonempty
+% compact space) and version 2, the presentation revision of the accepted version 1 in the owner's
+% house style (docs/writing.md, sections 2 and 2a; criterion W15; model: arXiv:2610.21582).
+% The correspondence with version 1 and the changes of versions 3 and 4 are in DOSSIER.md. Working notes go in notebook/, refereeing material in DOSSIER.md, never in
 % this file.
 % Reader build: latexmk -pdf -interaction=nonstopmode -halt-on-error -cd papers/P002-transfer-drift-between-laws/paper.tex,
 % after `python3 scripts/certify.py bib`. Blueprint build (Uses lines printed): the same command
@@ -103,8 +105,12 @@ support and an index policy that attains it}
   and refereed by AI agents. Version~2 (2026-11-16) rewrites the presentation of version~1
   (2026-11-14); the results and their proofs are unchanged. Version~3 (2026-12-07) adds to
   Lemma~\ref{lem:lsc}(b) the hypothesis, missing until then, that the compact space is nonempty;
-  every use of the lemma was already to a nonempty space, and no other result changes.}}
-\date{2026-12-07}
+  every use of the lemma was already to a nonempty space, and no other result changes.
+  Version~4 (2026-12-28) corrects one count in the interpretation of Table~\ref{tab:simulation}, a
+  sentence of Section~\ref{sec:mean-drift} on when the constant is smaller than with a mean drift,
+  two side remarks in the proofs of Lemmas~\ref{lem:J} and~\ref{lem:deviation}, and the attribution
+  of several techniques; no result changes.}}
+\date{2026-12-28}
 
 \begin{document}
 \maketitle
@@ -284,12 +290,42 @@ the boundary $\mu'_a=\mu^\star-L_a$ \citep[Proposition~4]{PMRM26}, and an analys
 
 \paragraph{KL-UCB and laws on a finite support} Without source data, our index is KL-UCB with the
 divergence computed on the known support. Empirical KL-UCB \citep[Theorem~2]{CGMMS13} attains the
-constant $1/\Kinf(\nu_a,\mu^\star)$ for finitely supported laws on $[0,1]$; see also
-\citet{BK96} for laws on a known finite support. The dual form of $\Kinf$ on a bounded support is
-due to \citet[Theorems~5 and~8]{HT10}.
+constant $1/\Kinf(\nu_a,\mu^\star)$ for finitely supported laws on $[0,1]$. On a known finite
+support, the index and its asymptotic optimality are due to \citet[Section~4.1, (4.2), with
+Theorem~1(2) and Proposition~3]{BK96}, for laws that charge every point of the support. The dual
+form of $\Kinf$ is due to \citet[Theorem~5]{HT11} for finitely supported laws and to
+\citet[Theorems~5 and~8]{HT10} on a bounded support.
 
 \paragraph{Historical and offline data} \citet{SJ12} show that a logarithmic amount of history from
-the same laws can make the regret constant. With biased offline data, the bias is bounded through
+the same laws can make the regret constant: at horizon $n$, $H_j\ge8\log(n+H_j)/\Delta_j^2$ samples
+of each suboptimal arm $j$, of gap $\Delta_j$, are enough for their algorithm HUCB1
+\citep[Theorem~2]{SJ12}.
+
+\citet{GM18,GM22} study auxiliary observations of the arms, received at times that do not depend on
+the learner; a history is the case where they all come before round~$1$. Their lower bound on the
+worst-case regret \citep[Theorem~1]{GM22}, first stated for observations with the laws of the rewards
+\citep[Theorem~1]{GM18}, shows that a history of order $\log T/\Delta^2$ per arm, on average over the
+arms, is also necessary to remove the $\log T$ term from the worst case over the instances whose gaps
+are at least $\Delta$. It gives an order, not a constant. \citet[Appendix~G,
+Proposition~EC.4]{BSX22} pair it with the upper bound of \citet{SJ12}.
+
+\citet{AJSS23}, whose main subject is best-arm identification with offline
+data from the same laws, also bound the regret. For one-parameter exponential families, a consistent
+algorithm needs, for each suboptimal arm $a$, at least
+\begin{equation*}
+\frac{\log T}{\KL(\nu_a,\nu_1)}\,(1-o(1))
+\end{equation*}
+samples of $a$ in expectation, offline and online together, where arm~$1$ is the best
+\citep[Proposition~J.1]{AJSS23}. For Gaussian laws of variance $1$, their algorithm o-o UCB has an
+upper bound in which the offline samples of $a$ are subtracted from $8\log T/(\mu_1-\mu_a)^2$
+\citep[Theorem~J.2]{AJSS23}, four times the amount of the lower bound.
+
+When the auxiliary laws differ from the laws of the rewards, \citet[Section~5.2, Lemma~2]{GM22} have a
+lower bound for each instance, a supremum over alternatives that move both laws. It has the form of
+the later bound of \citet[Theorem~3]{PMM25}, but the two laws are tied by an unknown mapping, not by
+a distance. We compare it with Proposition~\ref{prop:lower} in Section~\ref{sec:lower}.
+
+With biased offline data, the bias is bounded through
 the means only \citep[(4)]{CL24}, \citep{LFCK26}, and the algorithms cannot use a drift between
 laws. See also \citet{KT26} for Wasserstein ambiguity sets used to borrow external data in clinical
 trials, a testing problem.
@@ -331,15 +367,21 @@ Theorem~\ref{thm:main}, for the following reasons.
   deterministic sizes; Proposition~\ref{prop:lower} is a variant of it on laws carried by $S$, and
   Lemma~\ref{lem:D} identifies its constant with~\eqref{eq:sup-form}. It is a lower bound and gives
   no algorithm; the upper bound of the same paper \citep[Theorem~6]{PMM25} is for Gaussian laws and
-  the mean gap only.
+  the mean gap only. The earlier lower bound of \citet[Lemma~2]{GM22} is for laws tied by an unknown
+  mapping, and no upper bound there attains its constant.
 \item \emph{The mean drift} \citep{PMRM26}: KL-UCB-Transfer reads the source sample through a mean
   constraint only. On our instances its guarantee is the mean-drift constant
   $D^{\dmean}_a(c_a)$, which exceeds the lower bound $D^d_a(c_a)$ exactly in the cases of
-  Proposition~\ref{prop:criteria} (Section~\ref{sec:mean-drift}).
+  Proposition~\ref{prop:criteria}(a) (Section~\ref{sec:mean-drift}).
 \item \emph{KL-UCB} \citep{CGMMS13} is the case without source data.
-\item \emph{Historical data without drift} \citep{SJ12}: this is Proposition~\ref{prop:threshold}
-  without drift; the drift adds the threshold $1/G^d$, which depends on $d$ and $L_a$, and the
-  constant below it.
+\item \emph{Historical data without drift}: to remove the $\log T$ term, an amount of history of
+  order $\log T$ is enough \citep[Theorem~2]{SJ12}. It is also necessary, in order and in the worst
+  case \citep[Theorem~1]{GM22}, and, for one-parameter exponential families, with the constant
+  $1/\KL(\nu_a,\nu_1)$, for each instance and in expectation \citep[Proposition~J.1]{AJSS23}. No upper
+  bound of these papers attains the constant of this last lower bound. The source laws are the target
+  laws there, or give unbiased estimates of the target means through a known mapping. With a drift,
+  Proposition~\ref{prop:threshold} gives the exact threshold $1/G^d$, which depends on $d$ and $L_a$,
+  and Theorem~\ref{thm:main} the constant below it.
 \item \emph{Structured bandits} \citep{MCP14,CMP17} and \emph{biased offline data}
   \citep{CL24,LFCK26}: the samples are pulled by the learner, or the bias is bounded through the
   means only.
@@ -347,16 +389,21 @@ Theorem~\ref{thm:main}, for the following reasons.
 
 \paragraph{Gap with the literature} For a drift measured between laws, a lower bound was known
 \citep[Theorem~3]{PMM25} but no algorithm attaining it, and no description of its constant: when it
-is smaller than with a mean drift, when it vanishes, and how it depends on the distance. What is new
+is smaller than with a mean drift, when it vanishes, and how it depends on the distance;
+\citet[Section~10]{PMRM26} name other notions of distance than the mean gap as an open direction.
+What is new
 here, as far as we found, is the index policy \Alg{} with its optimality on a known finite support,
 the structure results of Section~\ref{sec:structure}, and the examples where a distance between laws
 transfers and the mean does not.
 
 \paragraph{Techniques} The upper bound follows the analysis of KL-UCB of \citet{CGMMS13} with the
-method of types \citep[see][]{CK11}; the source of the optimal arm is handled with a margin, as in
-\citet[Lemma~17]{PMRM26}, and that of the suboptimal arm by lower semicontinuity. The lower bound is
-the change of measure of \citet[(6)]{GMS19} with the source samples as forced pulls, as in substance
-in \citet[Appendix~A]{PMM25}. Appendix~\ref{sec:attribution} lists the sources of each technique.
+method of types \citep{Csi98}, used on finite supports by \citet[Section~3]{HT11}. The source of the
+optimal arm is handled with a margin and an exponential moment, as in \citet[Lemma~10]{PMM25} for
+Gaussian laws and \citet[Lemma~17]{PMRM26} on $[0,1]$, and that of the suboptimal arm by lower
+semicontinuity, in the neighbourhood scheme of \citet[Proposition~2(a)]{BK96}. The lower bound is
+the change of measure of \citet[(6)]{GMS19} with the source samples as forced pulls: the divergence
+is that of \citet[Appendix~A.7, Lemma~5]{GM22} and \citet[Lemma~7]{PMM25}, and \citet[Appendix~E, Lemma~22]{PMRM26} also write the source
+and target samples as one game. Appendix~\ref{sec:attribution} lists the sources of each technique.
 
 % ----------------------------------------------------------------
 \section{Problem formulation}\label{sec:setting}
@@ -486,14 +533,16 @@ setting, state the lower bound for it and explain what it means.
 
 \subsection{Lower bound in the classical setting}
 
-Without source data, the lower bound of \citet{BK96} says that every
+Without source data, the lower bound of \citet[Theorem~1(1)]{BK96} says that every
 learner consistent on the laws carried by $S$ satisfies, for every arm $a$ with $\mk_a<\mus<\xmax$,
 \begin{equation*}
 \liminf_{T\to\infty}\frac{\E \Nc_a(T)}{\log T}\ge\frac{1}{\Ks(\nu_a,\mus)}.
 \end{equation*}
 To rule out an alternative law $q$ of arm $a$ with $\mean(q)>\mus$, the learner needs
 $\log T/\KL(\nu_a,q)$ pulls of $a$, and $\Ks(\nu_a,\mus)$ is the divergence of the closest such
-alternative. This is also the case without source of Proposition~\ref{prop:lower} below.
+alternative. On a known finite support, \citet[Section~4.1]{BK96} consider the laws that charge every
+point; for every law on $S$, the bound is the case without source of Proposition~\ref{prop:lower}
+below.
 
 \subsection{The constant of the transfer setting}
 
@@ -552,6 +601,26 @@ finite, and the constraint set of Definition~\ref{def:constant} is closed. We pr
 needed to pair it with Theorem~\ref{thm:main}. It also applies to every learner of the class of
 \citet[Section~4.2]{PMRM26} when $d$ has \propM{} (Appendix~\ref{sec:proof-lower}).
 
+\paragraph{An earlier lower bound of the same form} In the model of \citet{GM22}, each arm has
+auxiliary observations, whose law may differ from the law of its rewards. Source data are the case
+where they all come before round~$1$. The proof of their Lemma~2 (Section~5.2 and Appendix~A.7) then
+gives, for every alternative $(\tilde\nu,\tilde\nu')$ of their class that changes the laws of arm $a$
+only and makes it the best arm,
+\begin{equation*}
+\E \Nc_a(T)\ge\frac{\log T-N'_a\,\KL(\nu'_a,\tilde\nu'_a)-\log\log T-O(1)}{\KL(\nu_a,\tilde\nu_a)},
+\end{equation*}
+where the $O(1)$ depends neither on $T$ nor on $N'_a$. This is the ratio of~\eqref{eq:sup-form} at first order.
+Three points differ from Proposition~\ref{prop:lower}.
+\begin{itemize}
+\item The two laws of an arm are tied by an unknown mapping, which turns an auxiliary observation into
+  an unbiased estimate of the mean reward, and not by a distance.
+\item The learners satisfy $\E \Nc_k(T)\le C\log T/(\mus-\mk_k)^2$ for every suboptimal arm $k$, with
+  one constant $C$ for the whole class of instances. This is a stronger requirement than the
+  consistency of Definition~\ref{def:class}.
+\item The upper bounds of that paper (Theorems~4 and~6) hold up to multiplicative constants, and none
+  attains the constant of the lower bound.
+\end{itemize}
+
 \subsection{What the constant means}\label{sec:meaning}
 
 Assume $\mus<\xmax$. (If $\mus=\xmax$, then $\Dc_a\equiv0$ by Lemma~\ref{lem:D}: the
@@ -598,7 +667,8 @@ KL-UCB pulls at each round an arm whose index, an upper confidence bound on its 
 \begin{equation*}
 \max\big\{\mean(q):\ q\in\Simp,\ \Nc_k(t)\,\KL(\hnu_k(t),q)\le\dl_t\big\},
 \end{equation*}
-for an exploration rate $\dl_t$ of order $\log t$. For the mean drift, KL-UCB-Transfer
+for an exploration rate $\dl_t$ of order $\log t$; \citet[(4.2)]{BK96} introduced this index, with the
+rate $\log t$ and a smoothed empirical law. For the mean drift, KL-UCB-Transfer
 \citep[Section~5.2]{PMRM26} adds the source sample: the candidate mean $\mu$ of the target law must be
 compatible with the target observations and, through the mean constraint, with a source law of mean
 at least $\mu-L_k$, inside one budget for both samples.
@@ -712,7 +782,7 @@ with $\mk_a<\mus$:
 (See the proof in Appendix~\ref{sec:proof-upper}.)
 
 \begin{corollary}[Asymptotic optimality]\label{cor:optimal}
-\uses{def:class, def:constant, def:algo, thm:main, prop:lower}
+\uses{def:model, def:class, def:constant, def:algo, thm:main, prop:lower}
 Let $(\nu,\nu')\in\Thet$, and assume that $N'_k(T)/\log T\to c_k\in[0,\infty)$ for every arm $k$
 with $\mk_k<\mus$. Then the learner \Alg{} belongs to $\Cons(N')$ for
 every sequence $N'$, and, for every arm $a$ with $\mk_a<\mus$,
@@ -776,9 +846,15 @@ carried by $S$, because the projection on a bounded support adds mass only at $1
 (\citealp[Theorem~8 and its proof]{HT10}; for finitely supported competitors this is
 Lemma~\ref{lem:projection}).
 
-This is Theorem~\ref{thm:main}(ii) exactly when $\Dc^d_a(c_a)=\Dc^{\dmean}_a(c_a)$, and
-Proposition~\ref{prop:criteria} (\emph{criteria for a gain}) says when it is not: exactly when
-$d(\Qs,\Qps)>L_a$ or $d(\Qs,\nu'_a)>L_a$. There KL-UCB-Transfer, which reads the source sample
+This is Theorem~\ref{thm:main}(ii) exactly when $\Dc^d_a(c_a)=\Dc^{\dmean}_a(c_a)$. The two
+constants are equal in the extreme cases: both are $1/\Ko$ if $c_a=0$, and both are $0$ if
+$c_a\Kop\ge1$ (Proposition~\ref{prop:order}) or $\mus=\xmax$ (Lemma~\ref{lem:D}). For
+$\mus<\xmax$ and $c_a>0$ with $c_a\Kop<1$, Proposition~\ref{prop:criteria}(a) (\emph{criteria for a
+gain}) says when they differ: exactly when
+\begin{equation*}
+d(\Qs,\Qps)>L_a .
+\end{equation*}
+There KL-UCB-Transfer, which reads the source sample
 through a mean constraint only, is guaranteed the mean constant only, strictly above the lower bound
 $\Dc^d_a(c_a)$. Example~\ref{ex:no-drift} is such a case, with $d=\TV$.
 
@@ -811,14 +887,16 @@ Section~\ref{sec:examples}.
 \item The constant is ordered: $\Dc^{\TV}_a\le \Dc^{\KSd}_a\le \Dc^{\Wone}_a\le \Dc^{\dmean}_a$, and
   $\Dc^{\dmean}_a=(1-c\Kop)_+/\Ko$ when $\mean(\nu'_a)\le\mus+L_a$
   (Proposition~\ref{prop:order}).
-\item A distance between laws beats the mean exactly when it separates the two KL projections,
-  $d(\Qs,\Qps)>L_a$, and the source helps at all exactly when $d(\Qs,\nu'_a)>L_a$
-  (Proposition~\ref{prop:criteria}).
+\item For $c>0$ with $c\Kop<1$, and when $\mean(\nu'_a)\le\mus+L_a$, a distance with \propM{} beats
+  the mean exactly when it separates the two KL projections, $d(\Qs,\Qps)>L_a$
+  (Proposition~\ref{prop:criteria}(a)).
+\item For $c>0$, the source helps at all exactly when $d(\Qs,\nu'_a)>L_a$
+  (Proposition~\ref{prop:criteria}(b)).
 \item The constant is $0$ exactly when $c\ge1/\Gd^d$ (Proposition~\ref{prop:threshold}).
 \item Bernoulli laws gain nothing (Proposition~\ref{prop:bernoulli}), nor does $\Wone$ when the
-  source law equals the target law (Proposition~\ref{prop:w1}); total variation gains strictly as
-  soon as the source law must move and the projections differ at an interior atom
-  (Proposition~\ref{prop:tv}).
+  source law equals the target law (Proposition~\ref{prop:w1}); total variation gains strictly, for
+  $c\in(0,1/\Kop)$, as soon as the source law must move ($\Kop>0$) and the projections differ at an
+  interior atom (Proposition~\ref{prop:tv}).
 \end{itemize}
 
 \subsection{Ordering and criteria}
@@ -857,8 +935,9 @@ $\mk_a<\mus<\xmax$, and let $c>0$. Then:
 
 \paragraph{Comparison with the mean drift} For the mean gap, (b) is the condition
 $\mkp_a<\mus-L_a$ under which the source improves on KL-UCB in the mean-drift model
-\citep[Section~6]{PMRM26}. Part~(a) is new: it says that a distance between laws improves on the
-mean drift exactly when the pair of Kullback--Leibler projections violates the drift bound.
+\citep[Section~6]{PMRM26}. Part~(a) is new: it says that, as long as $c\Kop<1$, a distance between
+laws improves on the mean drift exactly when the pair of Kullback--Leibler projections violates the
+drift bound. For $c\Kop\ge1$ both constants are $0$.
 
 \subsection{The threshold of \texorpdfstring{$o(\log T)$}{o(log T)} pulls}
 
@@ -1194,7 +1273,7 @@ for $c=25$: here the source law of arm~2 is compatible in mean with the hardest 
 mean constraint discards nothing, however many source samples there are. With $c=5$,
 KL-UCB-$\TV$-Transfer pulls arm~2 about a third less often than KL-UCB. With $c=25$, above the
 threshold $1/\Gd^{\TV}=23.505$ of Example~\ref{ex:no-drift}, it pulls arm~2 a few times only: in
-$23$ of the $40$ runs, only once, at the initial round. These figures illustrate the results at one
+$24$ of the $40$ runs, only once, at the initial round. These figures illustrate the results at one
 horizon, where $\log T$ is about $9$ and the second-order terms are not negligible; they are not a
 measurement of the constants. For instance, the ratio of the means at $c=5$ is $0.66$, while the
 ratio of the first-order values is $0.76$.
@@ -1280,6 +1359,7 @@ $(p,q)$ for the arguments of $\kl$. Here the learner is any learner, the two pro
 $\tilde\nu$, the number of arms is $\bar K$, and the arguments of $\kl$ are $(p,\tilde p)$.
 
 \begin{lemma}[{From \citet{GMS19}, inequality~(6)}]\label{cite:GMS19-6}
+\uses{def:laws, def:model}
 Let $\bar K\ge1$, let $\nu=(\nu_k)_{k\le\bar K}$ and $\tilde\nu=(\tilde\nu_k)_{k\le\bar K}$ be two
 bandit problems (laws on $\mathbb R$ with an expectation), let $T\ge1$, and let a learner interact
 with each of them. For every random variable $Z\in[0,1]$ measurable with respect to the history up
@@ -1292,6 +1372,7 @@ and with $\tilde\nu$.
 \end{lemma}
 
 \begin{lemma}[{From \citet{GMS19}, (11)}]\label{cite:GMS19-11}
+\uses{def:laws}
 For all $(p,\tilde p)\in[0,1]^2$,
 \begin{equation*}
 \kl(p,\tilde p)=p\log\frac1{\tilde p}+(1-p)\log\frac1{1-\tilde p}+\big(p\log p+(1-p)\log(1-p)\big),
@@ -1302,8 +1383,8 @@ where $p\log\frac1{\tilde p}\ge0$ and $p\log p+(1-p)\log(1-p)\ge-\log2$.
 In \citet{GMS19}, (11) is an identity, with the two bounds marked under the terms. The terms are
 read with the conventions of Definition~\ref{def:laws} ($0\cdot\infty=0$, so $0\log0=0$) and
 $\log\frac10=+\infty$; all terms but the last lie in $[0,\infty]$, so the sum is well defined. The
-inequality used in the lower bound is not printed in \citet{GMS19}; it is Lemma~\ref{lem:kl-lower},
-proved from Lemma~\ref{cite:GMS19-11}.
+inequality used in the lower bound is Lemma~\ref{lem:kl-lower}, proved from
+Lemma~\ref{cite:GMS19-11}; \citet[Section~4.1]{GMS19} print it, with a reference to (11).
 
 We also use by name a few textbook facts: Gibbs' inequality ($\KL(r,q)\ge0$, with equality only if
 $r=q$), the convexity of $\KL$, the triangle inequality, Abel summation, and the fact that a lower
@@ -1333,7 +1414,8 @@ For $q,q',r,r'\in\Simp$ and $\tau\in[0,1]$:
 \end{lemma}
 
 (See the proof in Subsection~\ref{sec:proof-lem-ipm}.) \emph{Role.} Used in almost every proof: (b)
-for the mixtures that keep a pair feasible, (c) to compare $d$ with $\TV$, (d) for compactness.
+for the mixtures that keep a pair feasible, (c) to compare $d$ with $\TV$, (d) for compactness. The
+form of $\TV$ as a supremum in (c) is classical \citep[Section~2, (1) and~(2)]{GS02}.
 
 \begin{lemma}[Order of the four examples]\label{lem:ipm-order}
 \uses{def:laws, def:ipm}
@@ -1347,7 +1429,9 @@ four examples of Definition~\ref{def:ipm} have \propM{}.
 
 (See the proof in Subsection~\ref{sec:proof-lem-ipm-order}.) \emph{Role.} The ordering of the
 constants (Proposition~\ref{prop:order}) and the $\Wone$ results (Propositions~\ref{prop:threshold}
-and~\ref{prop:w1}).
+and~\ref{prop:w1}). The inequalities are classical: \citet{GS02} give the Wasserstein distance on the
+line as $\int|\Fd_q-\Fd_{q'}|$ (Section~2), which is at most $(\xmax-\xmin)\KSd(q,q')$ on $S$, and
+$\KSd\le\TV$ (Section~3, (5) and~(6)).
 
 \begin{lemma}[Lower semicontinuity]\label{lem:lsc}
 \uses{def:laws}
@@ -1382,7 +1466,9 @@ Let $q\in\Simp$, $n\ge1$, and let $\hat q_n$ be the empirical law of $n$ i.i.d.\
 
 (See the proof in Subsection~\ref{sec:proof-lem-types}.) \emph{Role.} Every concentration bound of
 the paper (Lemmas~\ref{lem:deviation}, \ref{lem:source}, \ref{lem:sub-kl}
-and~\ref{lem:sub-constant}).
+and~\ref{lem:sub-constant}). Parts~(a) and~(b) are the basic bounds of the method of types
+\citep[Lemmas~II.1 and~II.2]{Csi98}; \citet[Section~3.3, proof of Lemma~9]{HT11} use them in the
+analysis of a bandit policy on finite supports.
 
 \begin{lemma}[KL projection on $\Simp$]\label{lem:projection}
 \uses{def:laws}
@@ -1396,8 +1482,9 @@ $\Ks(\rho,\ell)=0$.
 \end{lemma}
 
 (See the proof in Subsection~\ref{sec:proof-lem-projection}.) \emph{Role.} The projections $\Qs$,
-$\Qps$ of Definition~\ref{def:constant}, and all the structure results. The tilted form is that of
-\citet[Theorem~8]{HT10} on $[0,1]$; the proof below is direct.
+$\Qps$ of Definition~\ref{def:constant}, and all the structure results. The tilted form, with
+its atom at the largest point, is that of \citet[Section~3.3, proof of Theorem~5(i)]{HT11} for
+finitely supported laws and of \citet[Theorem~8]{HT10} on $[0,1]$; the proof below is direct.
 
 \begin{lemma}[Likelihood ratio order]\label{lem:lr}
 \uses{def:laws}
@@ -1613,11 +1700,14 @@ For $\mu\in(\mk_a,\xmax)$ and $c\ge0$, $\Jf_a(x,c;\mu)\to \Jf_a(0,c;\mu)$ as $x\
 \end{lemma}
 
 (See the proof in Subsection~\ref{sec:proof-lem-J-zero}.) \emph{Role.} The case $\Dc_a(c)=0$ of
-Lemma~\ref{lem:D}(b), and Proposition~\ref{prop:threshold}.
+Lemma~\ref{lem:D}(b), and Proposition~\ref{prop:threshold}. The proof mixes an alternative with a
+Dirac mass at $\xmax$; \citet[Section~4.2, Lemma~3]{GMS19} use such a mixture for $\Kinf$, where a
+weight $\alpha$ costs $\log\frac1{1-\alpha}$ in divergence.
 
 \begin{lemma}[The constant as a supremum]\label{lem:D}
 \uses{def:laws, def:ipm, def:constant}
-Let $c\ge0$ and assume $\mus<\xmax$. For $(q,q')\in\Simp^2$ with $\mean(q)\ge\mus$, let
+Let $a$ be an arm with $\mk_a<\mus$, let $c\ge0$, and assume $\mus<\xmax$. For $(q,q')\in\Simp^2$
+with $\mean(q)\ge\mus$, let
 \begin{equation*}
 \dt{s:ratio}\Rat(q,q'):=\frac{(1-c\KL(\nu'_a,q'))_+}{\KL(\nu_a,q)},
 \end{equation*}
@@ -1670,7 +1760,7 @@ is well defined, and Step~2 of the proof of Lemma~\ref{lem:sub-reduction}.
   \begin{equation*}
   x'\KL(\nu_a,q)+c\KL(\nu'_a,q')\ge x\KL(\nu_a,q)+c\KL(\nu'_a,q')+(x'-x)\Ks(\nu_a,\mu)
   \end{equation*}
-  (both sides are $\infty$ if $\KL(\nu_a,q)=\infty$ and $x'>0$; if $x'=0$ then $x=0$). Taking the
+  (the left side is $\infty$ if $\KL(\nu_a,q)=\infty$ and $x'>0$; if $x'=0$ then $x=0$). Taking the
   infimum gives the increment bound, and monotonicity since $\Ks\ge0$. On $(0,\infty)$, pairs with
   $\KL(\nu_a,q)=\infty$ or $c\KL(\nu'_a,q')=\infty$ have objective $\infty$ and can be dropped,
   since $\Jf_a$ is finite by (b); the others give affine functions of $x$. An infimum of affine
@@ -1754,6 +1844,10 @@ So, for $c>0$ (for $c=0$ the numerator is $1$),
 \end{equation*}
 which tends to $\Rat(q,q')$ as $\lambda\to0$ and $\tau\to0$.
 
+If $\Rat=0$ on all of $\Pairs_a(\mus)$, both suprema are $0$, provided that the second set is not
+empty. It is not: the same construction applied to the pair $(\dirac,\dirac)\in\Pairs_a(\mus)$ gives a
+strict pair with finite divergences.
+
 \emph{Step 4 (bound).} By Lemma~\ref{lem:J}(c) with $x=0$, $\Jf_a(x,c)\ge x\Ko\ge1$ for
 $x\ge1/\Ko$.
 
@@ -1796,7 +1890,7 @@ $\mk_a<\mus$. Its gap is $\dt{s:gap}\gap_a:=\mus-\mk_a$. The margin of the optim
 \dt{w:adm}An \emph{admissible} $\varepsilon$ is an $\varepsilon\in(0,1]$ with $\varepsilon<\gap_a$;
 for it, $\dt{s:theta}\theta:=\min(\varepsilon,\etam/2)$, and the two counts are
 \begin{equation*}
-\dt{s:cA}\mathcal \At_T:=\sum_{t=K}^{T-1}\ind\big(\Ix_{i^\star}(t)<\mus-\varepsilon\big),\qquad
+\dt{s:cA}\mathcal A_T:=\sum_{t=K}^{T-1}\ind\big(\Ix_{i^\star}(t)<\mus-\varepsilon\big),\qquad
 \dt{s:cB}\mathcal B_T:=\sum_{t=K}^{T-1}\ind\big(\At_{t+1}=a,\ \Ix_a(t)\ge\mus-\varepsilon\big).
 \end{equation*}
 \end{definition}
@@ -1835,7 +1929,7 @@ $T\ge K$,
 \end{lemma}
 
 (See the proof in Subsection~\ref{sec:proof-lem-decomposition}.) This is the classical
-decomposition of index policies; it is deterministic.
+decomposition of index policies \citep[Proposition~2(c) and its proof]{BK96}; it is deterministic.
 
 From this decomposition we use the following lemmas to control each term.
 
@@ -1854,9 +1948,10 @@ Then, for every $T\ge3$ and every sequence of source sizes,
 
 (See the proof in Subsection~\ref{sec:optimal-arm}.) The target sample of $i^\star$ is handled as in
 the classical proof of KL-UCB, with a deviation inequality under a $d$-constraint
-(Lemma~\ref{lem:deviation}); the source sample is new: it is handled through an analysis law within
-the margin $\etam$ and its exponential moment (Lemma~\ref{lem:source}), as \citet[Lemma~17]{PMRM26}
-do for the mean gap.
+(Lemma~\ref{lem:deviation}). The source sample is handled through an analysis law within the margin
+$\etam$ and its exponential moment (Lemma~\ref{lem:source}), as \citet[Lemmas~10 and~11]{PMM25} do for
+Gaussian laws and the mean gap, and \citet[Lemma~17]{PMRM26} for laws on $[0,1]$ and the mean gap;
+what is new is the drift measured by $d$.
 
 \begin{lemma}[Reduction for the suboptimal arm]\label{lem:sub-reduction}
 \uses{def:laws, def:ipm, def:model, def:constant, def:algo, def:proof-notation}
@@ -1873,7 +1968,8 @@ Then
 \end{lemma}
 
 (See the proof in Subsection~\ref{sec:suboptimal-arm}.) Classical: the counting over the values of
-$\Nc_a(t)$ of index policies; no contribution here. The first inequality serves part~(ii) of
+$\Nc_a(t)$ of index policies \citep[Remark~8]{BK96}, with a source term in
+\citet[Lemma~8]{PMM25} for Gaussian laws and the mean gap; no contribution here. The first inequality serves part~(ii) of
 Theorem~\ref{thm:main} (Lemma~\ref{lem:sub-constant}); the second serves part~(i)
 (Lemma~\ref{lem:sub-kl}).
 
@@ -1889,8 +1985,8 @@ every $\xi\in(0,\Ke)$ there is $\varrho_\xi>0$ such that, for every $T\ge3$,
 \end{lemma}
 
 (See the proof in Subsection~\ref{sec:proof-lem-sub-kl}.) As in the classical proof of KL-UCB
-\citep{CGMMS13}, with the method of types in place of their deviation inequalities; no
-contribution here.
+\citep{CGMMS13}, with the method of types in place of their deviation inequalities; the argument on a
+neighbourhood of $\nu_a$ is that of \citet[Proposition~2(a)]{BK96}. No contribution here.
 
 \begin{lemma}[The constant term]\label{lem:sub-constant}
 \uses{def:laws, def:ipm, def:model, def:constant, def:algo, def:proof-notation}
@@ -1905,7 +2001,8 @@ this $\varepsilon$ satisfies
 
 (See the proof in Subsection~\ref{sec:proof-lem-sub-constant}.) This lemma is new: it is the only
 place where the source sample of the suboptimal arm enters, through the margin of
-Lemma~\ref{lem:D}(b) and a lower-semicontinuity argument.
+Lemma~\ref{lem:D}(b) and a lower-semicontinuity argument. Without source data, the scheme, a
+neighbourhood of the true law and no rate, is that of \citet[Proposition~2(a)]{BK96}.
 
 From these lemmas the proof of the theorem is short.
 
@@ -1950,10 +2047,11 @@ $c_a$.
 
 \begin{proof}[Proof of Corollary~\ref{cor:optimal}]
 \proves{cor:optimal}
-\uses{def:class, def:constant, def:algo, thm:main, prop:lower}
+\uses{def:laws, def:model, def:class, def:constant, def:algo, thm:main, prop:lower, lem:projection}
 On $\Thet$ every arm satisfies the drift condition, in particular an optimal arm, so
 Theorem~\ref{thm:main}(i) applies for every sequence $N'$: every suboptimal arm has
-$\E \Nc_k(T)=O(\log T)=o(T^\alpha)$, since $\Ks(\nu_k,\mus)>0$. So \Alg{} lies in $\Cons(N')$.
+$\E \Nc_k(T)=O(\log T)=o(T^\alpha)$, since $\Ks(\nu_k,\mus)>0$ (Lemma~\ref{lem:projection} if
+$\mus<\xmax$; it is $\infty$ if $\mus=\xmax$). So \Alg{} lies in $\Cons(N')$.
 Proposition~\ref{prop:lower} (\emph{the lower bound}, with $\cbar_a=c_a$) and
 Theorem~\ref{thm:main}(ii) give
 \begin{equation*}
@@ -1968,7 +2066,7 @@ The bound of Lemma~\ref{lem:optimal-arm} rests on three concentration facts, sta
 in the subsections that follow.
 
 \begin{lemma}[Deviation under a $d$-constraint]\label{lem:deviation}
-\uses{def:laws, def:ipm, lem:ipm, lem:lsc}
+\uses{def:laws, def:ipm, lem:ipm, lem:lsc, lem:types}
 Let $p\in\Simp$, $\varepsilon,\varrho\in(0,1]$, $\theta:=\min(\varepsilon,\varrho)$, and
 \begin{equation*}
 \dt{s:H}\Hr_\varrho(r):=\min\{\KL(r,q):q\in\Simp,\ \mean(q)\ge \mean(p)-\varepsilon,\ d(q,p)\le\varrho\}
@@ -1985,7 +2083,7 @@ $\hat p_n$ be the empirical law of $n\ge1$ i.i.d.\ draws from $p$. Then, for eve
 optimal arm in Lemma~\ref{lem:optimal-arm}, with $p=\nu_{i^\star}$ and $\varrho=\etam/2$.
 
 \begin{lemma}[Exponential moment of the source of the optimal arm]\label{lem:source}
-\uses{def:laws, def:ipm}
+\uses{def:laws, def:ipm, lem:types}
 Let $p'\in\Simp$, $\eta\in(0,1]$, $n\ge0$, and let $\hat p'$ be the empirical law of $n$ i.i.d.\
 draws from $p'$. Let $\dt{s:qbar}\qbar':=p'$ if $n=0$; $\qbar':=\hat p'$ if $n\ge1$ and
 $d(\hat p',p')\le\eta/2$; and $\qbar':=(1-\frac\eta2)p'+\frac\eta2\hat p'$ otherwise. Let
@@ -1997,7 +2095,8 @@ $\dt{s:Lambda}\Lam:=n\KL(\hat p',\qbar')$ ($\Lam:=0$ if $n=0$). Then $d(\qbar',p
 
 (See the proof in Subsection~\ref{sec:proof-lem-source}.) \emph{Role.} The source sample of the
 optimal arm in Lemma~\ref{lem:optimal-arm}, with $p'=\nu'_{i^\star}$ and $n=N'_{i^\star}$: the bound
-does not depend on $n$.
+does not depend on $n$. A bounded exponential moment of the source term is the technique of
+\citet[Lemma~10]{PMM25}, for Gaussian laws and the mean gap.
 
 \begin{lemma}[The exploration rate]\label{lem:delta}
 \uses{def:algo}
@@ -2214,9 +2313,9 @@ $\KL(r,\cdot)$,
 \end{equation*}
 So, by Lemma~\ref{lem:types}(b),
 \begin{equation*}
-\PP(\hat p_n=r)\le e^{-n\Hr_\varrho(r)-n\theta\kap_p(\theta)}<e^{-u-n\theta\kap_p(\theta)}
+\PP(\hat p_n=r)\le e^{-n\Hr_\varrho(r)-n\theta\kap_p(\theta)}\le e^{-u-n\theta\kap_p(\theta)}
 \end{equation*}
-(both sides are $0$ if $\KL(r,p)=\infty$). Sum over the at most $(n+1)^{|S|}$ types.
+(if $\KL(r,p)=\infty$, the left side is $0$). Sum over the at most $(n+1)^{|S|}$ types.
 \end{proof}
 
 \subsection{Proof of Lemma~\ref{lem:source}}\label{sec:proof-lem-source}
@@ -2262,7 +2361,9 @@ since $\log\log3>0.09$. Finally $\dl_t\ge\log t$, so $\dl_t\le z$ implies $t\le 
 
 In this appendix we prove Proposition~\ref{prop:lower}. The proof follows
 \citet[Appendix~A]{PMM25}, with the source samples written as forced pulls so that the change of
-measure of Lemma~\ref{cite:GMS19-6} applies as stated.
+measure of Lemma~\ref{cite:GMS19-6} applies as stated; \citet[Appendix~E, Lemma~22]{PMRM26} also write
+the source and target samples as one game. The split of the divergence between source samples and
+pulls is already in \citet[Appendix~A.7, Lemma~5]{GM22}.
 
 \paragraph{Relation with the class of \texorpdfstring{\citet{PMRM26}}{Prevost et al. (2026)}} The
 class $\mathcal C_L$ of \citet[Section~4.2]{PMRM26} asks for consistency on every pair of laws on
@@ -2283,7 +2384,7 @@ For all $p,\tilde p\in[0,1]$,
 
 (See the proof in Subsection~\ref{sec:proof-lem-kl-lower}.) \emph{Role.} Step~2 of the proof of
 Proposition~\ref{prop:lower}, with $p=1-\E \Nc_a(T)/T$. It is a direct consequence of
-Lemma~\ref{cite:GMS19-11}, not printed in this form in \citet{GMS19}.
+Lemma~\ref{cite:GMS19-11}, printed in \citet[Section~4.1]{GMS19}.
 
 \begin{proof}[Proof of Proposition~\ref{prop:lower}]
 \proves{prop:lower}
@@ -2383,13 +2484,13 @@ and~\ref{prop:tv}.
 
 \begin{proof}
 \proves{lem:criterion-point}
-\uses{def:constant, lem:J}
+\uses{def:constant, lem:J, lem:projection}
 We split according to whether $\Jf^d(x_0,c)>1$ or $\Jf^d(x_0,c)=1$.
 \begin{itemize}
 \item If $\Jf^d(x_0,c)>1$, continuity (Lemma~\ref{lem:J}(c)) gives $\Jf^d(x,c)>1$ for some $x<x_0$, so
   $\Dc^d(c)\le x<x_0$.
 \item If $\Jf^d(x_0,c)=1$, then for $x<x_0$ Lemma~\ref{lem:J}(c) gives
-  $\Jf^d(x,c)\le1-(x_0-x)\Ko<1$, so $\Dc^d(c)\ge x_0$.\qedhere
+  $\Jf^d(x,c)\le1-(x_0-x)\Ko<1$, as $\Ko>0$ (Lemma~\ref{lem:projection}), so $\Dc^d(c)\ge x_0$.\qedhere
 \end{itemize}
 \end{proof}
 
@@ -2503,7 +2604,7 @@ d(\Qs,\Qps)\le\TV(\Qs,\Qps)=|\mean(\Qs)-\mean(\Qps)|\le L_a
 
 \begin{proof}
 \proves{prop:w1}
-\uses{def:ipm, def:constant, lem:projection, lem:lr, lem:ipm-order, prop:order, prop:criteria}
+\uses{def:ipm, def:constant, lem:projection, lem:lr, lem:ipm-order, prop:order, prop:criteria, prop:bernoulli}
 \emph{Idea.} Without drift, the two projections are tilts of the same law at two levels, so they are
 ordered in likelihood ratio; then their $\Wone$ distance equals their mean gap, at most $L_a$, and
 Proposition~\ref{prop:criteria}(a) gives no gain.
@@ -2590,7 +2691,8 @@ $\phi:=(\sigma g-\lambda\,\mathrm{id})/x+\zeta>0$ and $\phi':=\zeta'-\sigma g/c>
 \end{lemma}
 
 (See the proof in Subsection~\ref{sec:proof-lem-weak-duality}.) \emph{Role.} The upper certificates
-$\Dc_a(c)\le x$ of Section~\ref{sec:numerics}.
+$\Dc_a(c)\le x$ of Section~\ref{sec:numerics}. For one law and a mean constraint, the dual problem is
+that of $\Kinf$ (\citealp[Theorem~5]{HT11}; \citealp[(5) and Theorem~8]{HT10}).
 
 \subsection{Proof of Lemma~\ref{lem:weak-duality}}\label{sec:proof-lem-weak-duality}
 
@@ -2684,44 +2786,120 @@ gain is modest here (about $16\%$ at $c=10$).
 % ----------------------------------------------------------------
 \section{Sources of the techniques}\label{sec:attribution}
 
-For each technique of the proofs, where it is used and the earliest source we found.
+For each technique of the proofs, where it is used and the earliest source we found. The numbers of
+\citet{HT11} are those of the third arXiv version (February 2010), which predates \citet{HT10}; those
+of \citet{GM22} are those of the sixth arXiv version (December 2020), and those of \citet{BSX22} of
+the seventh (November 2021). The first table is about the lower bound, the second about the algorithm, its analysis and the constant,
+the third about the tools.
 
 \begin{center}
 \small
-\begin{tabular}{@{}p{0.42\textwidth}p{0.53\textwidth}@{}}
+\begin{tabular}{@{}p{0.34\textwidth}p{0.62\textwidth}@{}}
 \toprule
 \raggedright Technique (where) & \raggedright Earliest source found\tabularnewline
 \midrule
-\raggedright Change of measure with source data and a pseudo-distance (Proposition~\ref{prop:lower}) &
-\citet[Theorem~3]{PMM25}; data-processing form \citet[(6), (11)]{GMS19}\tabularnewline
-\raggedright Source as forced pulls of extra arms (Proposition~\ref{prop:lower}, Step~1) & \raggedright source not known; the
-decomposition of the divergence with a source is in substance in \citet[Appendix~A]{PMM25}; see also
-\citet[Theorem~2]{PMRM26}\tabularnewline
+\raggedright Change of measure with source data (Proposition~\ref{prop:lower}) &
+\raggedright divergence split between offline and online samples, for auxiliary data with the laws of
+the rewards: \citet[Section~3, key ideas of the proof of Theorem~1]{GM18}, for Gaussian laws, then
+\citet[Lemma~8]{GM22} (Lemma~4 of its first arXiv version, June 2019); for offline data from an adaptive
+policy: \citet{AJSS23}, in best-arm identification (Appendix~B.1, (10), asserted without proof) and for
+the regret (Appendix~J, (54)); for source laws different from the target laws:
+\citet[Appendix~A.7, Lemma~5]{GM22}; with a drift measured
+by a pseudo-distance: \citet[Theorem~3, Lemma~7]{PMM25}; data-processing form:
+\citet[(6), (11)]{GMS19}\tabularnewline
+\addlinespace[3pt]
+\raggedright Source and target samples as one game (Proposition~\ref{prop:lower}, Step~1) &
+\raggedright \citet[Appendix~E, Lemma~22]{PMRM26}, for a source strategy; here each source law is an extra arm,
+pulled a fixed number of times\tabularnewline
+\addlinespace[3pt]
+\raggedright $\kl(p,\tilde p)\ge p\log\frac1{\tilde p}-\log2$ (Lemma~\ref{lem:kl-lower}) &
+\raggedright \citet[Section~4.1]{GMS19}\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.62\textwidth}@{}}
+\toprule
+\raggedright Technique (where) & \raggedright Earliest source found\tabularnewline
+\midrule
 \raggedright Index ``maximum of the mean over a divergence ball of pairs'' (Definition~\ref{def:algo}) &
-\citet[Section~5.2, (4)]{PMM25} (source-penalised index, Gaussian laws, mean gap), then
-KL-UCB-Transfer \citep[Section~5.2]{PMRM26}, for the mean gap; empirical KL-UCB
-\citep[Section~5]{CGMMS13}; without source, on a known finite support, see also \citet{BK96}; a mean
-maximised under one KL budget over several samples tied by a structure: \citet[Section~4.1]{MCP14}
-(OSLB, CKL-UCB)\tabularnewline
-\raggedright Margin on the source of the optimal arm, exponential moment (Lemmas~\ref{lem:source},
-\ref{lem:optimal-arm}) & \raggedright \citet[Lemma~17]{PMRM26}, for $\Kinf$ and the mean gap\tabularnewline
-\raggedright Method of types (Lemma~\ref{lem:types}) & \raggedright classical; see \citet{CK11}\tabularnewline
-\raggedright Mixture $(1-\theta)p+\theta r$ giving a gain $\theta\KL$ (Lemma~\ref{lem:deviation}) & \raggedright source not
-known\tabularnewline
-\raggedright Tilted form of the KL projection on a bounded support (Lemma~\ref{lem:projection}) &
-\citet[Theorems~5 and~8, proof of Theorem~8]{HT10}, on $[0,1]$ by Lagrangian duality; the weights
-$\rho(y)/(1-\lambda(y-\ell))$ have the form of empirical-likelihood weights, see also \citet{O88};
-the proof by $\log u\le u-1$ given here: source not known\tabularnewline
-\raggedright Semicontinuity of marginal functions (Lemma~\ref{lem:lsc}) & \raggedright classical (a form of Berge's maximum
-theorem)\tabularnewline
-\raggedright Likelihood-ratio order implies the usual stochastic order (Lemma~\ref{lem:lr}) & \raggedright classical; see
-\citet{SS07}\tabularnewline
-\raggedright $|\mean(q)-\mean(q')|\le \Wone\le\KSd\le\TV$ on $[0,1]$ (Lemma~\ref{lem:ipm-order}) & \raggedright classical; the proof by
-Abel summation given here uses the definitions only\tabularnewline
+\raggedright one sample, known finite support: \citet[(4.2)]{BK96}; empirical KL-UCB:
+\citet[Section~5]{CGMMS13}; one budget over several samples tied by a structure:
+\citet[Section~4.1]{MCP14} (OSLB, CKL-UCB); source-penalised index, mean gap:
+\citet[Section~5.2, (4)]{PMM25} for Gaussian laws, then \citet[Section~5.2]{PMRM26} on $[0,1]$\tabularnewline
+\addlinespace[3pt]
+\raggedright Decomposition of the pulls (Lemma~\ref{lem:decomposition}); counting over the values of $\Nc_a(t)$
+(Lemma~\ref{lem:sub-reduction}) &
+\raggedright \citet[Proposition~2(c) and its proof, Remark~8]{BK96}; the counting with a source term:
+\citet[Lemma~8]{PMM25}, Gaussian laws, mean gap\tabularnewline
+\addlinespace[3pt]
+\raggedright Neighbourhood of the true law, for the suboptimal arm (Lemmas~\ref{lem:sub-kl}
+and~\ref{lem:sub-constant}) &
+\raggedright \citet[Proposition~2(a) and its proof]{BK96}, without source; its use with a source sample and the
+margin of Lemma~\ref{lem:D}(b): source not known\tabularnewline
+\addlinespace[3pt]
+\raggedright Margin on the source of the optimal arm, exponential moment (Lemmas~\ref{lem:source}
+and~\ref{lem:optimal-arm}) &
+\raggedright \citet[Lemma~10]{PMM25}, Gaussian laws, mean gap; then \citet[Lemma~17]{PMRM26}, for $\Kinf$ and the
+mean gap\tabularnewline
+\addlinespace[3pt]
 \raggedright History before the game reducing the regret to $o(\log T)$ (Proposition~\ref{prop:threshold}) &
-\citet{SJ12}, without drift\tabularnewline
-\raggedright Structure of the constant (Propositions~\ref{prop:order} to~\ref{prop:tv}), weak duality
-(Lemma~\ref{lem:weak-duality}) & \raggedright source not known\tabularnewline
+\raggedright without drift, a sufficient amount: \citet[Theorem~2]{SJ12}; a necessary amount, in order
+and in the worst case: \citet[Theorem~1]{GM18}, \citet[Theorem~1]{GM22}, paired with the sufficient one by
+\citet[Appendix~G, Proposition~EC.4]{BSX22}; with the constant $1/\KL$, for each instance and in expectation:
+\citet[Proposition~J.1]{AJSS23}; with a mean drift: \citet[Theorem~6, with the lower bound~(3)]{PMM25}
+for Gaussian laws and \citet[Theorems~2 and~3]{PMRM26} on $[0,1]$\tabularnewline
+\addlinespace[3pt]
+\raggedright Structure of the constant (Lemma~\ref{lem:D}, Propositions~\ref{prop:order} to~\ref{prop:tv}) &
+\raggedright the ratio maximised over the alternatives: \citet[Section~5.2, Lemma~2]{GM22}, for laws
+tied by an unknown mapping, up to $\log\log T$ and constants; for the mean gap:
+\citet[Appendix~E, proof of Theorem~2]{PMRM26}; the comparison of distances: source not known\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.62\textwidth}@{}}
+\toprule
+\raggedright Technique (where) & \raggedright Earliest source found\tabularnewline
+\midrule
+\raggedright Method of types (Lemma~\ref{lem:types}) &
+\raggedright \citet[Lemmas~II.1 and~II.2]{Csi98}, who traces the ideas to Sanov and Hoeffding and the systematic
+development to a book with K\"orner (Section~I); in a bandit analysis on finite supports:
+\citet[Section~3.3, proof of Lemma~9]{HT11}\tabularnewline
+\addlinespace[3pt]
+\raggedright Mixture $(1-\theta)p+\theta r$ giving a gain $\theta\KL$ (Lemma~\ref{lem:deviation}) &
+\raggedright source not known; other uses of mixtures of alternatives: \citet[Section~4.2, Lemma~3]{GMS19},
+\citet[Appendix~E, Lemma~23]{PMRM26}\tabularnewline
+\addlinespace[3pt]
+\raggedright Mixture with a Dirac mass at $\xmax$ (Lemmas~\ref{lem:J-zero} and~\ref{lem:D}) &
+\raggedright \citet[Section~4.2, Lemma~3]{GMS19}, for $\Kinf$, with a Dirac mass at a point far enough to the
+right\tabularnewline
+\addlinespace[3pt]
+\raggedright Tilted form of the KL projection (Lemma~\ref{lem:projection}) &
+\raggedright \citet[Section~3.3, proof of Theorem~5(i)]{HT11}, for finitely supported laws, by Lagrange
+multipliers; \citet[Theorems~5 and~8, proof of Theorem~8]{HT10}, on $[0,1]$; the weights
+$\rho(y)/(1-\lambda(y-\ell))$ have the form of empirical-likelihood weights, see also \citet{O88}; the
+proof by $\log u\le u-1$ given here: source not known\tabularnewline
+\addlinespace[3pt]
+\raggedright Weak duality (Lemma~\ref{lem:weak-duality}) &
+\raggedright for one law and a mean constraint, the dual form of $\Kinf$: \citet[Theorem~5]{HT11},
+\citet[(5) and Theorem~8]{HT10}; for a pair of laws tied by $d$: source not known\tabularnewline
+\addlinespace[3pt]
+\raggedright Semicontinuity of marginal functions (Lemma~\ref{lem:lsc}) &
+\raggedright classical (a form of Berge's maximum theorem); for the smallest divergence to a law of larger mean,
+in a bandit analysis: \citet[Lemma~6]{HT11}\tabularnewline
+\addlinespace[3pt]
+\raggedright Likelihood-ratio order implies the usual stochastic order (Lemma~\ref{lem:lr}) &
+\raggedright classical; see \citet{SS07}\tabularnewline
+\addlinespace[3pt]
+\raggedright $\TV$ as a supremum (Lemma~\ref{lem:ipm}(c)); $|\mean(q)-\mean(q')|\le\Wone\le\KSd\le\TV$ on $[0,1]$
+(Lemma~\ref{lem:ipm-order}) &
+\raggedright classical; \citet[Section~2, (1) and~(2), and Section~3, (5), (6) and Theorem~4]{GS02}; the proof
+by Abel summation given here uses the definitions only\tabularnewline
 \bottomrule
 \end{tabular}
 \end{center}

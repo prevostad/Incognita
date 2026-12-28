@@ -2206,6 +2206,45 @@
     },
     "version": ""
   },
+  "BSX22": {
+    "uri": "https://doi.org/10.1287/mnsc.2022.4322",
+    "citation": {
+      "id": "BSX22",
+      "type": "article-journal",
+      "title": "Online Pricing with Offline Data: Phase Transition and Inverse Square Law",
+      "author": [
+        {
+          "family": "Bu",
+          "given": "Jinzhi"
+        },
+        {
+          "family": "Simchi-Levi",
+          "given": "David"
+        },
+        {
+          "family": "Xu",
+          "given": "Yunzong"
+        }
+      ],
+      "container-title": "Management Science",
+      "volume": "68",
+      "issue": "12",
+      "page": "8568-8588",
+      "DOI": "10.1287/mnsc.2022.4322",
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1287/mnsc.2022.4322",
+      "arxiv": "1910.08693"
+    },
+    "version": "arXiv v7 (17 Nov 2021)"
+  },
   "BT24": {
     "uri": "https://arxiv.org/abs/2403.18782",
     "citation": {
@@ -5271,6 +5310,62 @@
       "arxiv": "0805.3415",
       "doi": "10.1007/978-3-642-24412-4_16"
     },
+    "version": ""
+  },
+  "GM18": {
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2018/hash/9e740b84bb48a64dde25061566299467-Abstract.html",
+    "citation": {
+      "id": "GM18",
+      "type": "paper-conference",
+      "title": "Adaptive Learning with Unknown Information Flows",
+      "author": [
+        {
+          "family": "Gur",
+          "given": "Yonatan"
+        },
+        {
+          "family": "Momeni",
+          "given": "Ahmadreza"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems",
+      "issued": {
+        "date-parts": [
+          [
+            2018
+          ]
+        ]
+      },
+      "volume": "31",
+      "publisher": "Curran Associates, Inc.",
+      "editor": [
+        {
+          "family": "Bengio",
+          "given": "S."
+        },
+        {
+          "family": "Wallach",
+          "given": "H."
+        },
+        {
+          "family": "Larochelle",
+          "given": "H."
+        },
+        {
+          "family": "Grauman",
+          "given": "K."
+        },
+        {
+          "family": "Cesa-Bianchi",
+          "given": "N."
+        },
+        {
+          "family": "Garnett",
+          "given": "R."
+        }
+      ]
+    },
+    "identifiers": {},
     "version": ""
   },
   "GM22": {

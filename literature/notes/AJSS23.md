@@ -106,3 +106,5 @@
   the remark after `cor:same-laws`; Appendix B.1 in the appendix "Sources of the techniques".
 - `papers/P018-structured-prior-data/` (revision of 2026-12-27): related work; Appendix J, regret with offline data; Appendix B.1 in the
   appendix "Sources of the techniques".
+- `papers/P002-transfer-drift-between-laws/` (version 4, 2026-12-28): related work (Proposition J.1, Theorem J.2: the regret
+  without drift) and the appendix "Sources of the techniques" (Appendix B.1, (10); Appendix J, (54), Proposition J.1).
