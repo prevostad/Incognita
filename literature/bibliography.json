@@ -1194,22 +1194,39 @@
         }
       ],
       "container-title": "34th Annual European Symposium on Algorithms (ESA 2026)",
-      "collection-title": "LIPIcs",
+      "collection-title": "Leibniz International Proceedings in Informatics (LIPIcs)",
       "volume": "388",
-      "page": "158",
+      "page": "158:1-158:15",
       "issued": {
         "date-parts": [
           [
             2026
           ]
         ]
-      }
+      },
+      "editor": [
+        {
+          "family": "Bille",
+          "given": "Philip"
+        },
+        {
+          "family": "Pettie",
+          "given": "Seth"
+        },
+        {
+          "family": "Storandt",
+          "given": "Sabine"
+        }
+      ],
+      "publisher": "Schloss Dagstuhl – Leibniz-Zentrum für Informatik",
+      "ISBN": "978-3-95977-445-1",
+      "DOI": "10.4230/LIPIcs.ESA.2026.158"
     },
     "identifiers": {
       "doi": "10.4230/LIPIcs.ESA.2026.158",
       "arxiv": "2608.24630"
     },
-    "version": "arXiv v1 (26 Aug 2026)"
+    "version": "arXiv v1 (25 Aug 2026)"
   },
   "BBK21": {
     "uri": "https://doi.org/10.1287/mnsc.2020.3605",
@@ -2866,7 +2883,8 @@
             2008
           ]
         ]
-      }
+      },
+      "DOI": "10.1007/s00453-007-9005-x"
     },
     "identifiers": {
       "doi": "10.1007/s00453-007-9005-x",
@@ -3711,10 +3729,10 @@
     "version": ""
   },
   "DK19": {
-    "uri": "https://arxiv.org/abs/1902.03475",
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2019/hash/60cb558c40e4f18479664069d9642d5a-Abstract.html",
     "citation": {
       "id": "DK19",
-      "type": "article",
+      "type": "paper-conference",
       "title": "Pure Exploration with Multiple Correct Answers",
       "author": [
         {
@@ -3729,12 +3747,39 @@
       "issued": {
         "date-parts": [
           [
-            2019,
-            2,
-            9
+            2019
           ]
         ]
-      }
+      },
+      "container-title": "Advances in Neural Information Processing Systems",
+      "volume": "32",
+      "editor": [
+        {
+          "family": "Wallach",
+          "given": "H."
+        },
+        {
+          "family": "Larochelle",
+          "given": "H."
+        },
+        {
+          "family": "Beygelzimer",
+          "given": "A."
+        },
+        {
+          "family": "d'Alché-Buc",
+          "given": "F."
+        },
+        {
+          "family": "Fox",
+          "given": "E."
+        },
+        {
+          "family": "Garnett",
+          "given": "R."
+        }
+      ],
+      "publisher": "Curran Associates, Inc."
     },
     "identifiers": {
       "arxiv": "1902.03475"
@@ -4214,7 +4259,11 @@
             1958
           ]
         ]
-      }
+      },
+      "collection-title": "Pure and Applied Mathematics",
+      "volume": "7",
+      "publisher-place": "New York",
+      "note": "With the assistance of William G. Bade and Robert G. Bartle"
     },
     "identifiers": {},
     "version": ""
@@ -6705,10 +6754,10 @@
     "version": ""
   },
   "JKMDLV20": {
-    "uri": "https://arxiv.org/abs/2006.05879",
+    "uri": "https://proceedings.neurips.cc/paper/2020/hash/0d85eb24e2add96ff1a7021f83c1abc9-Abstract.html",
     "citation": {
       "id": "JKMDLV20",
-      "type": "article",
+      "type": "paper-conference",
       "title": "Planning in Markov Decision Processes with Gap-Dependent Sample Complexity",
       "author": [
         {
@@ -6739,12 +6788,36 @@
       "issued": {
         "date-parts": [
           [
-            2020,
-            6,
-            10
+            2020
           ]
         ]
-      }
+      },
+      "container-title": "Advances in Neural Information Processing Systems",
+      "volume": "33",
+      "page": "1253-1263",
+      "editor": [
+        {
+          "family": "Larochelle",
+          "given": "H."
+        },
+        {
+          "family": "Ranzato",
+          "given": "M."
+        },
+        {
+          "family": "Hadsell",
+          "given": "R."
+        },
+        {
+          "family": "Balcan",
+          "given": "M. F."
+        },
+        {
+          "family": "Lin",
+          "given": "H."
+        }
+      ],
+      "publisher": "Curran Associates, Inc."
     },
     "identifiers": {
       "arxiv": "2006.05879"

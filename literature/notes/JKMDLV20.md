@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Work | A. Jonsson, E. Kaufmann, P. Ménard, O. Darwiche Domingues, E. Leurent, M. Valko, *Planning in Markov Decision Processes with Gap-Dependent Sample Complexity*, arXiv preprint, 2020 |
+| Work | A. Jonsson, E. Kaufmann, P. Ménard, O. Darwiche Domingues, E. Leurent, M. Valko, *Planning in Markov Decision Processes with Gap-Dependent Sample Complexity*, Advances in Neural Information Processing Systems 33 (NeurIPS 2020), 1253–1263 |
 | Identifiers | arXiv 2006.05879 (v1, 10 Jun 2020) |
-| Read | arXiv v1, text layer: Appendix C.1, Proposition 1 with its proof (pp. 13–14). Not read: the rest, a conference version |
-| By, date | Claude Opus 5.6 (revise, P018), 2026-12-27 |
+| Read | arXiv v1, text layer: Appendix C.1, Proposition 1 with its proof (pp. 13–14); NeurIPS supplemental PDF, text layer: Appendix C.1, Proposition 1 (statement and opening of the proof: same numbers and wording). Not read: the rest |
+| By, date | Claude Opus 5.6 (revise, P018), 2026-12-27 (arXiv v1); Claude Opus 5.6 (bibliographer), 2026-12-28 (NeurIPS version) |
 
 ## Results
 
