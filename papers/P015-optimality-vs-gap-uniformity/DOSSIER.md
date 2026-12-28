@@ -1,4 +1,4 @@
-# Dossier of P015-optimality-vs-gap-uniformity, version 2
+# Dossier of P015-optimality-vs-gap-uniformity, version 3
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -68,7 +68,9 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   not see finite-time bounds.
 - **[RJX24, Theorems 5.2, 5.4, 5.7]**: linear bandits, known horizon, chosen adaptive batches: asymptotic
   optimality and minimax optimality (up to logarithms) together. No contradiction: there the learner may
-  end a batch when its evidence is sufficient. It shows that the trade-off is due to the imposed ends.
+  end a batch when its evidence is sufficient. It shows that the trade-off is due to the imposed ends. With orthonormal
+  arms (our deduction: $d=K$, and the program (3.1) of the source gives $\sum_a2/\Delta_a$) the model contains unstructured
+  bandits with a unique optimal arm. Theorem 5.2 is a lower bound on the number of batches; "attained" rests on 5.4 and 5.7.
 - **[JXXG21, Theorems 3.3, 6.1 and 6.3, Section 6.2]** (arXiv numbering): two arms, 1-sub-Gaussian rewards, horizon known. A
   batched algorithm attains the sequential constant with a number of batches bounded in expectation (gap known: 6.1; unknown:
   6.3), and a sequential one is asymptotically and minimax optimal at once (3.3). Its Section 6.2 calls the batched
@@ -76,6 +78,18 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   threaten the novelty: with chosen batches the learner looks when its evidence is sufficient, the constant is the
   sequential one, and no lower bound or trade-off is stated in the parts read. Our proof uses that the ends are imposed (three successive
   decisions at ends fixed in advance), so it says nothing on their question, which the paper says.
+- **[KMS21, Theorem 5.3]**: a published claim on that question: B-MOTS-J, Gaussian rewards, batches closed when a count doubles, both
+  properties at once. Cited as a claim (owner's answer of 2026-12-27). Reason, read in the arXiv version: the asymptotic part is said to be
+  "similar to the proof of Theorem 5.2" with Lemma B.18, whose leading term is $4\log T/\Delta_a^2$, whereas the
+  statement needs $2\log T/\Delta_a^2$. We do not say that the statement is false. No threat to the novelty: the ends are chosen.
+- **[FG24, Theorem 4 and Proposition 7]**: sequential feedback; a regret tail lighter by $1+b$ in the exponent multiplies the constant by
+  $1+b$, and a version of KL-UCB attains it. *Attempt to derive `thm:lower`:* its hypothesis bounds the probability of a count of order
+  $T$, a $\beta$-uniform learner satisfies no such bound beyond Markov's inequality, and the theorem has no batches; for
+  sequential feedback uniformity has no price, so no argument that ignores the imposed ends can give our constant.
+- **[TBFX25, §6.1, Theorems 17-18]**, reporting Lai and Shih (Biometrika 2004, not read: behind a paywall): with imposed analysis times, the
+  least expected size of a test is between two consecutive times, to first order. Fixed hypotheses; nothing uniform in a vanishing gap.
+- **[Pro03, §2, §3, §4.2]**: two-stage tests; stage scores independent and Gaussian although the second size depends on the first stage;
+  sum of their squares as a statistic. Source of a tool of `lem:noise`; no bandit, no unknown means, hence no dispersion.
 - **[L83, Theorem 3 and its proof]**: multi-stage tests; an intermediate law forces the sample size before the last stage. P000's
   lower bound is the bandit form of this mechanism. The hypotheses are fixed there, as in P000, so it gives $x^2$ at most;
   the step that is not in it is the choice of the final gap after the cost of the path.
@@ -86,10 +100,13 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
 - **[WF23, Theorems 1.1 and 1.3]**: sequential interactive decision making; the lower-order terms of an instance-optimal algorithm
   must pay for learning the optimal allocation. There the price is in the lower-order terms and the first-order constant is
   attained; here the price multiplies the constant. Neither implies the other.
-- **[GHRZ19, Lemma 2], [PRCS16, Theorem 4]**: two-point lower bound on a static grid with a gap of order
-  $1/\sqrt{t_{\ell-1}}$. It gives `prop:threshold`(ii) (the exponent $1-1/(2x)$) almost at once, and its
-  argument gives `prop:threshold`(i). Both are credited (Section 6.3 and Appendix `sec:attribution`); neither gives
-  a first-order constant.
+- **[PRCS16, Proposition A.1 and proof of Theorem 4], [GHRZ19, Lemma 2]**: two-point lower bound on a given grid with a gap of order
+  $1/\sqrt{t_{\ell-1}}$, for two Gaussian arms, then for $K$. It is `prop:threshold`(ii) (the exponent $1-1/(2x)$) in the Gaussian case, so
+  this item is known there and new only for the other families; its argument gives `prop:threshold`(i). Both are credited
+  (Section 6.3 and Appendix `sec:attribution`); neither gives a first-order constant.
+- **[GHRZ19, §3.2, Lemmas 4-5]**: the hard instance has the gap of the event, among $M$, that the policy makes likely. Precursor
+  of the gap chosen after the cost in `lem:middle`. The gaps are $M$ given values and the aim is the minimax regret: no path over three
+  batches, and no gap that tends to 0 with the cost of a path.
 - **[KO21b, Theorem 1]**: slowly growing batches, $x=1$. **[QW26, Theorems 1–4]**: adversarial ends, orders
   of magnitude.
 - **INC-P011**: all rounds against batch ends, in $M_0$. Another trade-off (the $\liminf$ over all rounds), no
@@ -149,6 +166,10 @@ All on 2026-12-24.
 - "asymptotically optimal bandit algorithm lower-order term must be superpolynomial in 1/gap": nothing.
 - "optimal batched linear bandits asymptotically optimal and minimax optimal simultaneously": RJX24.
 
+Version 3 (2026-12-28): the sources come from the attribution audit (`catalogue/attribution/P015.md`), not from new searches on the
+results. One search, "Lai Shih 2004 Power, sample size and adaptation considerations in the design of group sequential clinical trials
+Biometrika pdf": only the publisher's page, access refused to non-subscribers; the original is not cited.
+
 The works named here by an arXiv number or a year only were seen in search results, not read, and are not cited in the
 paper.
 
@@ -159,9 +180,34 @@ paper.
 - JXXG21: sections and theorems listed in `literature/notes/JXXG21.md`, read on the ar5iv page (two arms, 1-sub-Gaussian,
   $T$ known, check times chosen by the learner; round complexity as defined in its footnote 1).
 - Published sources: the parts cited are recorded as read in `literature/index.md`. LR85 is cited as the classical
-  source of the sequential lower bound only; the statement used is that of BK96, Proposition 1, and LS.
+  source of the sequential lower bound and of its change of measure; the statement used is that of BK96, Proposition 1, and LS.
+- Version 3, read on 2026-12-28 in text layers: [KMS21, contributions, §5, Appendices B.3 and B.4] (arXiv v1), [ZJM20, §5.1 with Theorem 3
+  and the paragraphs after (4)] (arXiv). Not read again, cited from the readings recorded in `literature/index.md` and in the notes: HT10 §3,
+  PRCS16 Appendix A, FG24 §5.2 and §6.1, Pro03, TBFX25 §6.1, GHRZ19 §3.2, RJX24 §3 and §5, BK96 (proof of Proposition 1).
 
 ## Changes
+
+**Version 3 (2026-12-28, erratum E2, and the attributions of the audit `catalogue/attribution/P015.md`, by the owner's answer of
+2026-12-28) against version 2.** No definition, assumption, statement, proof, algorithm, figure, open question, label, macro or `\uses`
+changes (compared by a script, environment by environment). The text changes are:
+
+- **E2**, `sec:examples`, "Interpretation of Figure `fig:counts`": first sentence replaced by what holds end by end (10: equal; 26: NAP below
+  UCB and Thompson sampling; from 96 on, in the two panels over time: above; last end: gap by gap). The restriction to the plotted panels
+  is ours: at the gap 0.05, NAP is below both at 96 (bands overlapping) and at 7680.
+- Same paragraph, not in E2: "For small gaps it behaves as if the arms were equal up to the last batch" was not supported (at 7680 the bad
+  arm has 36%, 29%, 21% of the pulls at the gaps 0.05, 0.08, 0.12, for all the learners but BaSE to within 2 points). Replaced by a
+  comparison of the regrets (ratio at most 1.103 up to 7680, up to 6.8 at the last end). Script `notebook/check_erratum_e2.py`.
+- **Rule of DMED**: [HT10, §3, (3)] instead of HT15 (Section 6.1, `sec:attribution`). HT15 stays for the index of IMED.
+- **Exponent $1-1/(2x)$**: [PRCS16, Proposition A.1 and proof of Theorem 4] for two Gaussian arms, before GHRZ19 (Section 6.3, `sec:attribution`).
+- **Batch scores**: [Pro03] for their independence and for the sum of their squares, [ZJM20, Theorem 3] for the asymptotic form in batched
+  bandits (`sec:overview`, `sec:attribution`). The dispersion (unknown means) stays "source not known".
+- **Gap chosen after the behaviour of the policy**: [GHRZ19, §3.2, Lemmas 4-5]; what is new is said next to it (`sec:related`, `sec:attribution`).
+- **A stronger guarantee paid in the constant**: [FG24], new paragraph of `sec:related` and row of `sec:attribution`.
+- **First-order cost of imposed analysis times**: Lai and Shih through [TBFX25, §6.1] (`sec:related`, `sec:attribution`).
+- **Batches chosen by the learner**: the claim of [KMS21, Theorem 5.3] (`sec:related`, a row of `tab:comparison`, "Gap with the literature"); RJX24
+  covers unstructured bandits with a unique optimal arm; its row of `tab:comparison` cites Theorems 5.4 and 5.7 instead of 5.2 and 5.7.
+- `sec:attribution` is split into two tables (one no longer fits on a page). BK96 added next to LR85 for the change of measure.
+- `refs.bib`: new keys FG24, HT10, KMS21, Pro03, TBFX25, ZJM20. Title block: the date, and a sentence on the versions in the footnote.
 
 Version 2 (2026-12-27, erratum E1) against version 1. No statement, proof, constant, figure or open question changed.
 

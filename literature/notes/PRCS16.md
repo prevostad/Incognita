@@ -67,3 +67,5 @@ grid": Theorem 4 as a minimax lower bound in terms of the number of batches, whi
 confirms), the ETC baseline remark of the experiments (Figure 1, Section 2.2: two arms), and the
 techniques table (Appendix A, the quotation "a product distribution of at most $t_{J(t)-1}$ marginals",
 copied correctly).
+
+`papers/P015-optimality-vs-gap-uniformity/paper.tex` (version 3, 2026-12-28): Proposition A.1 and the proof of Theorem 4, as the source of the worst-case exponent.
