@@ -818,3 +818,12 @@ lean = "Incognita.P015.le_tiltCost_add_gaussianReal"
 justification = "the Gaussian minimum of lem:gaussmin at n' = 1 and n = x was proved a second time, by another sum of squares, for thm:lower (iii): it is now proved, with the same type, from the general identity"
 date = "2026-12-28"
 by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P016.sample_path_lower_bound"
+to = "Incognita.P013.lower_bound"
+lean = "Incognita.TransferBandits.Relations.lower_bound_of_sample_path_lower_bound"
+justification = "P016 thm:main (iii), at the learner and the deterministic sizes at hand, implies P013 prop:lower: limsup N'_a(T) / log T < infinity makes the ratios bounded, hence tight, and D_a is continuous and nonincreasing. Same constant D_a(cbar_a), same class of learners (consistent on Theta^< for the sizes N'), same four distances, hypotheses no stronger; P016 also covers the closed class, random sizes and learners that know the horizon"
+date = "2026-12-28"
+by = "claude-opus-5-6"

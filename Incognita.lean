@@ -845,6 +845,7 @@ public import Incognita.TransferBandits.PurchasePrice
 public import Incognita.TransferBandits.Relations
 public import Incognita.TransferBandits.RelationsP010
 public import Incognita.TransferBandits.RelationsP013
+public import Incognita.TransferBandits.RelationsP016
 public import Incognita.TransferBandits.RoundedTransfer
 public import Incognita.TransferBandits.Setting
 public import Incognita.TransferBandits.SeveralSources
