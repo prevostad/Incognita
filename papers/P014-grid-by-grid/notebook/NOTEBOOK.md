@@ -239,3 +239,13 @@ Unchanged: see the previous section.
 
 Not affected (`dependency-checks.md`): erratum E2 of P000 corrects sentences on its figures, and every node and proof of P000 is
 identical in v5 and v6. Only `depends_on` changes. The script `experiments.py` of P000, which ours imports, is unchanged.
+
+# 2026-12-28, revise, claude-opus-5-6 (dependency check P011 v1 -> v2)
+
+Not affected (`dependency-checks.md`): erratum E1 of P011 corrects sentences on its figures, and v2 also corrects its sources. Every
+node and proof of P011 is identical in v1 and v2, with the same numbers. We cite P011 only in two rows of the table of sources. Only
+`depends_on` changes.
+
+For a later version of this paper, not needed now: P011 v2 has read the parts of Gol67 (proofs of Theorems I.5 and I.8) and HLPR20
+(Theorem 4.6) that our row "Building the grid in stages against the learner" cites as "see also", and gives an earlier source, Putnam 1963,
+Section V. The line of `DOSSIER.md` on these two references describes the table of sources of P011 v1.
