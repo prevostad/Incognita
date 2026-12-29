@@ -1,0 +1,198 @@
+/-
+Copyright (c) 2026 Incognita contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Incognita contributors
+-/
+module
+
+public import Incognita.P005.Exact
+public import Incognita.P005.ExactUpper
+public import Incognita.P007.Gaussian
+public import Incognita.P007.Kurtosis
+public import Incognita.StochasticBandits.ExpFamilyClasses
+
+/-! # P005 and P009 on Gaussian arms
+
+P005 (KL-UCB for the laws of kurtosis at most `κ`) and P009 (index policies in one-parameter
+exponential families) have in common, for `κ ≥ 3`, the Gaussian instances with unit variance. P005
+measures the difficulty of an arm by `𝒦_inf` over all the laws of kurtosis at most `κ`, P009 by
+`𝒦_inf` over the laws `𝒩(θ, 1)`. This file compares the two numbers with the classical value for
+Gaussian laws of unknown variance, `½ log (1 + Δ² / v)`, and draws the consequences for the
+learners.
+
+## Main statements
+
+* `Relations.dInf_kurtosisLaws_gaussianReal_le` (known case of [INC-P005, Definition `def:kinf`]):
+  for `κ ≥ 3`, `𝒦(𝒩(m, v), μ) ≤ ½ log (1 + (μ - m)² / v)`.
+* `Relations.dInf_kurtosisLaws_lt_expFamilyKinf`: on a Gaussian instance with unit variance, the
+  `𝒦_inf` of P005 is strictly below that of P009 at every sub-optimal arm.
+* `Relations.exists_klucbKurt_tendsto_regret_gaussian` (known case of [INC-P005, Corollary
+  `cor:exact`(ii)]): on Gaussian arms the limit of `E R_T / log T` for KL-UCB-Kurt is at least the
+  constant `∑ 2 Δ_a / log (1 + Δ_a² / v_a)` of the Gaussian laws of unknown variance.
+* `Relations.not_isConsistent_of_satisfiesPointwiseBoundAnytime`: a learner with the first-order
+  bound of P009 at one sub-optimal arm of one Gaussian instance is not consistent over `𝓗_κ^K`. So
+  the upper bounds of P009 do not contradict the lower bound of P005: they hold for other learners
+  (`Relations.not_isConsistent_of_mem_uniformClassAnytime`, for the whole class `𝒰_c^any`).
+-/
+
+@[expose] public section
+
+open MeasureTheory ProbabilityTheory Filter Learning Bandits LMLExplore.Bandits
+
+open scoped ENNReal NNReal Topology
+
+namespace Incognita.StochasticBandits.Relations
+
+/-- For `κ ≥ 3`, every Gaussian law with a positive variance is in `𝓗_κ`: its kurtosis is `3`
+[INC-P007, Lemma `lem:kurt`(iii)]. -/
+lemma gaussianLaws_subset_kurtosisLaws {κ : ℝ} (hκ : 3 ≤ κ) : gaussianLaws ⊆ kurtosisLaws κ := by
+  rintro _ ⟨m, v, hv, rfl⟩
+  exact ((P007.kurtosisLaws_witnesses (by linarith)).2 m v hv).2 hκ
+
+/-- **Known case** of [INC-P005, Definition `def:kinf`], stated without a proof in [INC-P005,
+Section `sec:examples`]: for `κ ≥ 3` and `m ≤ μ`, `𝒦(𝒩(m, v), μ) ≤ ½ log (1 + (μ - m)² / v)`, the
+value over the Gaussian laws of unknown variance [INC-P007, Lemma `lem:kinf-gauss`]. -/
+lemma dInf_kurtosisLaws_gaussianReal_le {κ : ℝ} (hκ : 3 ≤ κ) {m μ : ℝ} {v : ℝ≥0} (hv : 0 < v)
+    (hμ : m ≤ μ) :
+    dInf (kurtosisLaws κ) (gaussianReal m v) μ ≤
+      ENNReal.ofReal (1 / 2 * Real.log (1 + (μ - m) ^ 2 / v)) :=
+  (dInf_anti (gaussianLaws_subset_kurtosisLaws hκ)).trans_eq (P007.kinf_gaussian hv hμ)
+
+variable {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
+
+/-- **P005 against P009**: for `κ ≥ 3`, at a sub-optimal arm of a Gaussian instance with unit
+variance, the `𝒦_inf` of [INC-P005, Definition `def:kinf`] (over the laws of kurtosis at most `κ`)
+is strictly below the `𝒦_inf` of [INC-P009, Definition `def:model`] (over the laws `𝒩(θ, 1)`):
+`½ log (1 + Δ²) < Δ² / 2`. -/
+lemma dInf_kurtosisLaws_lt_expFamilyKinf [Finite α] {κ : ℝ} (hκ : 3 ≤ κ) {θ : α → ℝ} {a : α}
+    (ha : θ a < ⨆ k, θ k) :
+    dInf (kurtosisLaws κ) (expFamilyBandit (gaussianReal 0 1) θ a)
+        (⨆ k, ∫ x, id x ∂(expFamilyBandit (gaussianReal 0 1) θ k)) <
+      expFamilyKinf (gaussianReal 0 1) θ a := by
+  have hΔ : 0 < ((⨆ k, θ k) - θ a) ^ 2 := pow_pos (sub_pos.2 ha) 2
+  simp_rw [expFamilyBandit_gaussian, id_eq, integral_id_gaussianReal]
+  rw [expFamilyKinf_gaussian]
+  refine (dInf_kurtosisLaws_gaussianReal_le hκ one_pos ha.le).trans_lt
+    ((ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 ?_)
+  have := Real.log_lt_sub_one_of_pos (x := 1 + ((⨆ k, θ k) - θ a) ^ 2) (by positivity)
+    (by linarith)
+  rw [NNReal.coe_one, div_one]
+  linarith
+
+/-- **Known case** of [INC-P005, Corollary `cor:exact`(ii)]: let `κ ≥ 3` and let `ν` be a bandit
+with the Gaussian arms `𝒩(m_a, v_a)`, `v_a > 0`, and at least one sub-optimal arm. The regret of
+KL-UCB-Kurt divided by `log T` has a limit, at least
+`∑_{a : Δ_a > 0} 2 Δ_a / log (1 + Δ_a² / v_a)`, the constant of the Gaussian laws with unknown
+variances: the learner does not know that the arms are Gaussian. -/
+lemma exists_klucbKurt_tendsto_regret_gaussian [Fintype α] [Nontrivial α] [DecidableEq α] {κ : ℝ}
+    (hκ : 3 ≤ κ) {ν : Kernel α ℝ} [IsMarkovKernel ν] {m : α → ℝ} {v : α → ℝ≥0}
+    (hv : ∀ a, 0 < v a) (hν : ∀ a, ν a = gaussianReal (m a) (v a)) (hsub : ∃ a, 0 < gap ν a)
+    {alg : Algorithm Unit α ℝ} (halg : IsKLUCBKurt κ alg) :
+    ∃ C : ℝ, ∑ a ∈ Finset.univ.filter (fun a ↦ 0 < gap ν a),
+        2 * gap ν a / Real.log (1 + gap ν a ^ 2 / v a) ≤ C ∧
+      Tendsto (fun T : ℕ ↦ (∫ ω, regret ν IT.action T ω
+        ∂(trajMeasure alg (Environment.bandit ν))) / Real.log T) atTop (𝓝 C) := by
+  have hκ1 : 1 < κ := by linarith
+  have hmem : ν ∈ productClass fun _ : α ↦ kurtosisLaws κ := fun a ↦ by
+    rw [hν a]
+    exact gaussianLaws_subset_kurtosisLaws hκ (gaussianReal_mem_gaussianLaws (m a) (hv a))
+  refine ⟨_, ?_, (P005.klucbKurt_tendsto_regret hκ1 hmem hsub halg).2⟩
+  have hK := fun a ha ↦ P005.kinf_best_mean_pos_lt_top hκ1 hmem (a := a) ha
+  rw [ENNReal.toReal_sum fun a ha ↦
+    ENNReal.div_ne_top ENNReal.ofReal_ne_top (hK a (Finset.mem_filter.1 ha).2).1.ne']
+  refine Finset.sum_le_sum fun a ha ↦ ?_
+  have hgap : 0 < gap ν a := (Finset.mem_filter.1 ha).2
+  have hva : (0 : ℝ) < v a := hv a
+  have hm : ∫ x, id x ∂(ν a) = m a := by
+    rw [hν a]
+    simp
+  have hlog : 0 < Real.log (1 + gap ν a ^ 2 / v a) :=
+    Real.log_pos (by linarith [div_pos (pow_pos hgap 2) hva])
+  have hle : (dInf (kurtosisLaws κ) (ν a) (⨆ b, ∫ x, id x ∂(ν b))).toReal ≤
+      1 / 2 * Real.log (1 + gap ν a ^ 2 / v a) := by
+    refine ENNReal.toReal_le_of_le_ofReal (by positivity) ?_
+    have h := dInf_kurtosisLaws_gaussianReal_le hκ (m := m a) (μ := ⨆ b, ∫ x, id x ∂(ν b))
+      (hv a) (by rw [← hm]; exact (sub_pos.1 hgap).le)
+    rwa [← hν a, ← hm] at h
+  rw [ENNReal.toReal_div, ENNReal.toReal_ofReal hgap.le]
+  calc 2 * gap ν a / Real.log (1 + gap ν a ^ 2 / v a)
+      = gap ν a / (1 / 2 * Real.log (1 + gap ν a ^ 2 / v a)) := by field_simp
+    _ ≤ _ := div_le_div_of_nonneg_left hgap.le
+        (ENNReal.toReal_pos (hK a hgap).1.ne' (hK a hgap).2.ne) hle
+
+/-- **P005 and P009 do not contradict each other**: let `κ ≥ 3`. A learner that satisfies the
+anytime bound `(log t + c log log t + C) / 𝒦_inf + 1` of [INC-P009, Definition `def:sc`] for one
+sub-optimal arm of one Gaussian instance with unit variance is not consistent over `𝓗_κ^K`: a
+consistent learner pulls this arm at least `log t / 𝒦` times to first order, with the `𝒦` of
+[INC-P005, Corollary `cor:exact`(i)], strictly smaller (`dInf_kurtosisLaws_lt_expFamilyKinf`). -/
+lemma not_isConsistent_of_satisfiesPointwiseBoundAnytime [Finite α] [DecidableEq α] {κ : ℝ}
+    (hκ : 3 ≤ κ) {c : ℝ} {alg : Algorithm Unit α ℝ} {θ : α → ℝ} {a : α} (ha : θ a < ⨆ k, θ k)
+    (h : SatisfiesPointwiseBoundAnytime (gaussianReal 0 1) c alg θ a) :
+    ¬ IsConsistent alg (productClass fun _ : α ↦ kurtosisLaws κ) := by
+  intro halg
+  obtain ⟨C, T', -, hT'⟩ := h
+  set ν := expFamilyBandit (gaussianReal 0 1) θ with hνdef
+  set K := (expFamilyKinf (gaussianReal 0 1) θ a).toReal with hKdef
+  have hKeq : expFamilyKinf (gaussianReal 0 1) θ a = ENNReal.ofReal K := by
+    rw [hKdef, ENNReal.ofReal_toReal]
+    rw [expFamilyKinf_gaussian]
+    exact ENNReal.ofReal_ne_top
+  have hKpos : 0 < K := by
+    rw [hKdef, expFamilyKinf_gaussian, ENNReal.toReal_ofReal (by positivity)]
+    have := pow_pos (sub_pos.2 ha) 2
+    positivity
+  -- a level `c'` strictly between the two first-order terms
+  have hlt : ENNReal.ofReal (1 / K) <
+      (dInf (kurtosisLaws κ) (ν a) (⨆ b, ∫ x, id x ∂(ν b)))⁻¹ := by
+    rw [one_div, ENNReal.ofReal_inv_of_pos hKpos, ENNReal.inv_lt_inv, ← hKeq]
+    exact dInf_kurtosisLaws_lt_expFamilyKinf hκ ha
+  obtain ⟨r, hr₁, hr₂⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 hlt
+  have hr : 1 / K < r := by
+    rw [ENNReal.ofReal_lt_coe_iff (by positivity)] at hr₁
+    exact hr₁
+  have hν : ∀ b, ν b ∈ kurtosisLaws κ := fun b ↦ by
+    rw [hνdef, expFamilyBandit_gaussian]
+    exact gaussianLaws_subset_kurtosisLaws hκ (gaussianReal_mem_gaussianLaws (θ b) one_pos)
+  have hlow := eventually_mul_log_le_integral_pullCount_of_isConsistent (a := a)
+    (M := fun _ ↦ kurtosisLaws κ) (fun _ hQ ↦ hQ.1) halg (fun b _ ↦ hν b) (c := r)
+    (by rwa [ENNReal.ofReal_coe_nnreal])
+  -- the upper bound is `log t / K + o(log t)`
+  have hlog : Tendsto (fun t : ℕ ↦ Real.log t) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have ho : (fun x : ℝ ↦ (c * Real.log x + C) / K + 1) =o[atTop] fun x ↦ x := by
+    have h1 : (fun x : ℝ ↦ c * Real.log x + C) =o[atTop] fun x ↦ x :=
+      (Real.isLittleO_log_id_atTop.const_mul_left c).add (Asymptotics.isLittleO_const_id_atTop C)
+    simpa only [div_eq_inv_mul] using
+      (h1.const_mul_left K⁻¹).add (Asymptotics.isLittleO_const_id_atTop (1 : ℝ))
+  have hsmall := hlog.eventually (ho.bound (half_pos (sub_pos.2 hr)))
+  obtain ⟨t, ht₁, ht₂, ht₃, ht₄⟩ := (hlow.and (hsmall.and
+    ((eventually_ge_atTop T').and (hlog.eventually_gt_atTop 0)))).exists
+  have hup := hT' t ht₃
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos ht₄] at ht₂
+  have h2 := (le_abs_self _).trans ht₂
+  have h3 : (Real.log t + c * Real.log (Real.log t) + C) / K + 1 =
+      1 / K * Real.log t + ((c * Real.log (Real.log t) + C) / K + 1) := by ring
+  have h4 : 0 < (r - 1 / K) * Real.log t := mul_pos (sub_pos.2 hr) ht₄
+  rw [h3] at hup
+  linarith [ht₁.trans hup]
+
+/-- For `κ ≥ 3`, no learner of the anytime class `𝒰_c^any` of [INC-P009, Definition `def:values`],
+for the Gaussian family and a set `A` with at least two parameters, is consistent over `𝓗_κ^K`. In
+particular KL-UCB-Kurt, which is consistent [INC-P005, Corollary `cor:exact`(ii)], is in no such
+class. -/
+lemma not_isConsistent_of_mem_uniformClassAnytime [Finite α] [Nontrivial α] [DecidableEq α] {κ : ℝ}
+    (hκ : 3 ≤ κ) {A : Set ℝ} (hA : A.Nontrivial) {c : ℝ} {alg : Algorithm Unit α ℝ}
+    (h : alg ∈ uniformClassAnytime (gaussianReal 0 1) A c) :
+    ¬ IsConsistent alg (productClass fun _ : α ↦ kurtosisLaws κ) := by
+  obtain ⟨x, hx, y, hy, hxy⟩ := hA.exists_lt
+  obtain ⟨a, b, hab⟩ := exists_pair_ne α
+  obtain ⟨C, T₀, hT₀, h⟩ := h
+  set θ : α → ℝ := fun k ↦ if k = a then x else y with hθ
+  have ha : θ a < ⨆ k, θ k :=
+    lt_of_lt_of_le (by simp [hθ, hab.symm, hxy]) (le_ciSup (Set.finite_range θ).bddAbove b)
+  refine not_isConsistent_of_satisfiesPointwiseBoundAnytime hκ ha
+    ⟨C, T₀, hT₀, fun t ht ↦ h t ht θ (fun k ↦ ?_) a ha⟩
+  simp only [hθ]
+  split_ifs <;> assumption
+
+end Incognita.StochasticBandits.Relations
