@@ -754,11 +754,14 @@ public import Incognita.P017.Flat
 public import Incognita.P017.GaussSmooth
 public import Incognita.P017.Informative
 public import Incognita.P017.LocalFamily
+public import Incognita.P017.LowerWindow
 public import Incognita.P017.ScalingCompact
 public import Incognita.P017.ScalingExtend
 public import Incognita.P017.ScalingRescale
 public import Incognita.P017.ScalingTranslate
 public import Incognita.P017.SelfSimilar
+public import Incognita.P017.TransferCoupling
+public import Incognita.P017.TransferRegret
 public import Incognita.P017.TwoArmLeader
 public import Incognita.P017.TwoArmSpider
 public import Incognita.P017.ValueAttained
