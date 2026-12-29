@@ -1,15 +1,21 @@
-"""Fast exact 3D-dual simulation of Rounded-Transfer^+ (refined grid M_t = ceil(sqrt(log(t v 3))),
-bonus omega(m) = kappa*(m+1)*log(m+1) with kappa = 0.05, valid by exact type counting in thm:fast)
-and of a too-fine grid (M_t = ceil(80 * log(t v 3)), illustrating prop:grid-barrier) on ex:instance.
+"""Simulation of Rounded-Transfer^+ (refined grid M_t = ceil(sqrt(log(t v 3))), bonus
+omega(m) = kappa*(m+1)*log(m+1) with kappa = 0.05, thm:fast) and of the refined-grid learner on a
+too-fine grid (M_t = ceil(80 * log(t v 3)), illustrating prop:grid-barrier) on ex:instance.
 
 Usage: python3 sim_refined13.py MODE C T RUNS SEED
   MODE in {'rfast', 'barrier'}
-The runs of the barrier with the rounds at which each index is empty: barrier13.py.
+All the runs of the paper: rfast13.py (figure fig:counts) and barrier13.py (grid that is too fine).
+
+The index is found by bisection on the threshold mu. Each test "is there a pair (q, q') with
+mean(q) >= mu, TV(q, q') <= L and N KL(r, q) + N' KL(r', q') <= delta?" is decided from both sides
+(class FastTVIndex): "no" rests on a value of the dual of thm:tv-dual above delta, "yes" on an
+explicit pair that satisfies the constraints and has cost at most delta. In particular an index is
+declared finite only when such a pair is found at mu = 0. (Until version 2 of the paper, "yes"
+rested on a dual maximisation by SLSQP that sometimes stopped too early: erratum E4.)
 """
 import sys
 import time
 import numpy as np
-from scipy.optimize import minimize
 
 L = 0.11
 CHECK = [10, 20, 50, 100, 200, 300, 500, 1000, 2000, 3000]
@@ -28,138 +34,140 @@ def round_to_grid(x, w, M):
     return j + (w < M * x - j).astype(int)
 
 
-def dual_obj_grad_tv(params, ys, r, r2, n, n2, mu, L_val):
-    lam, eta, v = params
-    S = n + n2
-    u = S - v - eta * L_val
-    A1 = u - lam * (1.0 - mu)
-    if lam < -1e-12 or eta < -1e-12 or v < -1e-12 or A1 + eta < -1e-12 or A1 + v < -1e-12:
-        return 1e12, np.zeros(3)
-
-    xp = n * r
-    cpp = n2 * r2
-    tot = xp + cpp
-    mask = tot > 0
-    if not np.any(mask):
-        return 0.0, np.zeros(3)
-
-    xp_m = xp[mask]
-    cpp_m = cpp[mask]
-    A_m = u - lam * (ys[mask] - mu)
-    y_m = ys[mask]
-    tot_m = tot[mask]
-
-    r1 = (v > eta) & ((v - eta) * xp_m > (A_m + eta) * cpp_m)
-    r2_m = (A_m > 0) & (v * xp_m < A_m * cpp_m)
-    r3 = ~(r1 | r2_m)
-
-    w1 = np.empty_like(A_m)
-    w2 = np.empty_like(A_m)
-    if np.any(r1):
-        w1[r1] = A_m[r1] + eta
-        w2[r1] = v - eta
-    if np.any(r2_m):
-        w1[r2_m] = A_m[r2_m]
-        w2[r2_m] = v
-    if np.any(r3):
-        Av = A_m[r3] + v
-        w1[r3] = xp_m[r3] * Av / tot_m[r3]
-        w2[r3] = cpp_m[r3] * Av / tot_m[r3]
-
-    pos1 = xp_m > 0
-    pos2 = cpp_m > 0
-    if np.any(pos1 & (w1 <= 1e-300)) or np.any(pos2 & (w2 <= 1e-300)):
-        return 1e12, np.zeros(3)
-
-    val = 0.0
-    if np.any(pos1):
-        val += np.sum(xp_m[pos1] * np.log(w1[pos1] / n))
-    if np.any(pos2):
-        val += np.sum(cpp_m[pos2] * np.log(w2[pos2] / n2))
-
-    dlam = deta = dv = 0.0
-    if np.any(r1):
-        q1 = np.where(xp_m[r1] > 0, xp_m[r1] / w1[r1], 0.0)
-        q2 = np.where(cpp_m[r1] > 0, cpp_m[r1] / w2[r1], 0.0)
-        dlam += -np.sum(q1 * (y_m[r1] - mu))
-        deta += np.sum(q1 * (1.0 - L_val)) - np.sum(q2)
-        dv += -np.sum(q1) + np.sum(q2)
-    if np.any(r2_m):
-        q1 = np.where(xp_m[r2_m] > 0, xp_m[r2_m] / w1[r2_m], 0.0)
-        q2 = np.where(cpp_m[r2_m] > 0, cpp_m[r2_m] / w2[r2_m], 0.0)
-        dlam += -np.sum(q1 * (y_m[r2_m] - mu))
-        deta += -L_val * np.sum(q1)
-        dv += -np.sum(q1) + np.sum(q2)
-    if np.any(r3):
-        s3 = tot_m[r3] / (A_m[r3] + v)
-        dlam += -np.sum(s3 * (y_m[r3] - mu))
-        deta += -L_val * np.sum(s3)
-    return -val, -np.array([dlam, deta, dv])
-
-
 class FastTVIndex:
+    """The index of eq:index for d = TV on the grid ys, by bisection on mu.
+
+    The least cost at mu is the maximum of the concave dual G(lam, eta, v) of thm:tv-dual. We
+    minimise the cost plus eps * (sum over the cells of -log q - log q') by Newton's method on its
+    dual, for eps decreasing to 0: the penalised dual is differentiable, while G is not (cells
+    charged by one sample only). At every point the value of G is a lower bound of the least cost, and
+    the minimising pair of the Lagrangian, normalised, is a candidate pair, used only after its
+    constraints are checked."""
+
+    # statistics over all the tests: decided by a dual value, by a feasible pair, not decided
+    stats = {'dual': 0, 'pair': 0, 'undecided': 0}
+
     def __init__(self, L_val):
         self.L = L_val
         self.prev_u = None
-        self.prev_z = None
         self.prev_M = None
 
     def is_definitely_empty(self, r, r2, n, n2, delta):
+        """The sufficient condition of lem:almost-empty."""
         if n2 > 0 and n > 0:
             theta = float(np.sum(r[r2 > 0]))
             if (1.0 - theta) - np.sqrt(delta / (2.0 * n)) - delta / n2 > self.L + 1e-9:
                 return True
         return False
 
-    def cost(self, ys, r, r2, n, n2, mu, warm=None):
+    def bounds(self, ys, r, r2, n, n2, mu, delta=None, gap=1e-9):
+        """(lo, up) with lo <= least cost at mu <= up; stops as soon as lo > delta or up <= delta."""
+        if float(r @ ys) >= mu and 0.5 * float(np.sum(np.abs(r - r2))) <= self.L:
+            return 0.0, 0.0
+        L_val, S = self.L, float(n + n2)
+        cells = (r > 0) | (r2 > 0)
+        cells[-1] = True                 # the cell y = 1 can receive mass at no cost
+        r, r2, dy = r[cells], r2[cells], ys[cells] - mu
+        xp, cp = n * r, n2 * r2
+        p1, p2 = xp > 0, cp > 0
+        xp1, cp2, r_1, r2_2 = xp[p1], cp[p2], r[p1], r2[p2]
+        b = 1.0 - mu
+
+        def value(z, x, c, eps):
+            """Penalised dual at z with the weights x, c, and the pair (q, q')."""
+            lam, eta, v = z
+            if min(lam, eta, v) <= 0:
+                return -np.inf, None
+            A = S - v - eta * L_val - lam * dy
+            w = A + v
+            if A[-1] + eta <= 0 or w[-1] <= 0:
+                return -np.inf, None
+            R1 = (v - eta) * x > (A + eta) * c
+            R2 = v * x < A * c
+            R3 = ~(R1 | R2)
+            w1 = np.where(R1, A + eta, np.where(R2, A, x * w / (x + c)))
+            w2 = np.where(R1, v - eta, np.where(R2, v, c * w / (x + c)))
+            F = float(x @ np.log(w1) + c @ np.log(w2)) + eps * float(np.log(z).sum())
+            return F, (x / w1, c / w2, R1, R2, R3, A)
+
+        def dual_value(z, A):
+            """G(z), the integrand of thm:tv-dual with the original weights."""
+            _, eta, v = z
+            w = A + v
+            R1 = (v > eta) & ((v - eta) * xp > (A + eta) * cp)
+            R2 = (A > 0) & (v * xp < A * cp)
+            tot = np.where(xp + cp > 0, xp + cp, 1.0)
+            w1 = np.where(R1, A + eta, np.where(R2, A, xp * w / tot))[p1]
+            w2 = np.where(R1, v - eta, np.where(R2, v, cp * w / tot))[p2]
+            return float(xp1 @ np.log(w1 / n) + cp2 @ np.log(w2 / n2))
+
+        def pair_cost(q, q2):
+            """Cost of the pair made feasible: normalised, the missing mass of q' put at y = 1, then
+            both laws mixed with the Dirac mass at 1, which raises the mean and lowers TV."""
+            m = q.sum()
+            q, q2 = q / m, q2 / m
+            if q2.sum() < 1.0:
+                q2[-1] += 1.0 - q2.sum()
+            else:
+                q2 = q2 / q2.sum()
+            m, tv = float(q @ dy), float(np.maximum(q - q2, 0.0).sum())
+            t = max(0.0, 1.0 - L_val / tv if tv > L_val else 0.0, -m / (b - m) if m < 0 else 0.0)
+            if t > 0:
+                q, q2 = (1.0 - t) * q, (1.0 - t) * q2
+                q[-1] += t
+                q2[-1] += t
+            return float(xp1 @ np.log(r_1 / q[p1]) + cp2 @ np.log(r2_2 / q2[p2]))
+
+        lo, up = 0.0, np.inf
+        z = np.array([0.1 * S / b, 0.1 * S, 0.5 * S])
+        eps = 0.1 * S / len(xp)
+        while True:
+            x, c = xp + eps, cp + eps
+            F, d = value(z, x, c, eps)
+            for _ in range(60):
+                q, q2, R1, R2, R3, A = d
+                sq = q.sum()
+                g = np.array([-(q @ dy), (q - q2)[R1].sum() - L_val * sq, q2.sum() - sq]) + eps / z
+                # Hessian of the opposite: one term per cell and marginal
+                wa = q * q / np.where(R3, x + c, x)
+                a = np.stack([-dy, R1 - L_val, R3 - 1.0])
+                H = (a * wa) @ a.T
+                h1, h2 = float((q2 * q2 / c)[R1].sum()), float((q2 * q2 / c)[R2].sum())
+                H[1, 1] += h1
+                H[2, 2] += h1 + h2
+                H[1, 2] -= h1
+                H[2, 1] -= h1
+                H[[0, 1, 2], [0, 1, 2]] += eps / z**2
+                step = np.linalg.solve(H, g)
+                dec = float(g @ step)
+                if dec < 1e-16 * eps:
+                    break
+                t = 1.0
+                while t > 1e-10:
+                    F1, d1 = value(z + t * step, x, c, eps)
+                    # near the maximum (dec small) F is flat to rounding errors: full step
+                    if F1 >= F + 0.1 * t * dec or (dec < 1e-4 * eps and F1 > -np.inf):
+                        break
+                    t *= 0.5
+                else:
+                    break
+                z, F, d = z + t * step, F1, d1
+            lo = max(lo, dual_value(z, d[5]))
+            up = min(up, pair_cost(d[0], d[1]))
+            if (delta is not None and (lo > delta or up <= delta)) or up - lo <= gap * max(1.0, lo) or eps < 1e-12 * S:
+                return lo, up
+            eps *= 0.05
+
+    def feasible(self, ys, r, r2, n, n2, mu, delta):
+        """Is there a pair of cost at most delta at the threshold mu?"""
         if mu >= 1.0 - 1e-12:
-            return 0.0 if r[-1] >= 1.0 - 1e-15 else np.inf, None
-        S = float(n + n2)
-        L_val = self.L
-        cons = [
-            {'type': 'ineq', 'fun': lambda z: S - z[2] + z[1] * (1.0 - L_val) - z[0] * (1.0 - mu),
-             'jac': lambda z: np.array([-(1.0 - mu), 1.0 - L_val, -1.0])},
-            {'type': 'ineq', 'fun': lambda z: S - z[1] * L_val - z[0] * (1.0 - mu),
-             'jac': lambda z: np.array([-(1.0 - mu), -L_val, 0.0])},
-        ]
-        bounds = [(0.0, S / (1.0 - mu)), (0.0, S / L_val), (0.0, S / L_val)]
-
-        # Quick feasibility check: if m(r) >= mu and TV(r, r2) <= L, cost is 0!
-        if float(r @ ys) >= mu and 0.5 * float(np.sum(np.abs(r - r2))) <= L_val + 1e-12:
-            return 0.0, None
-
-        if warm is not None:
-            lam0, eta0, v0 = warm
-            eta0 = min(max(eta0, 1e-6), 0.95 * S / L_val)
-            lam0 = min(max(lam0, 1e-6), 0.95 * (S - eta0 * L_val) / (1.0 - mu))
-            v0 = min(max(v0, 1e-6), 0.95 * (S - lam0 * (1.0 - mu) + eta0 * (1.0 - L_val)))
-            res = minimize(dual_obj_grad_tv, [lam0, eta0, v0],
-                           args=(ys, r, r2, float(n), float(n2), mu, L_val),
-                           method='SLSQP', jac=True, bounds=bounds, constraints=cons,
-                           options={'ftol': 1e-6, 'maxiter': 35})
-            val, _ = dual_obj_grad_tv(res.x, ys, r, r2, float(n), float(n2), mu, L_val)
-            if res.success and val < 1e11:
-                return max(-val, 0.0), res.x
-
-        best = -np.inf
-        best_z = None
-        for z0 in [
-            [0.1 * S / (1.0 - mu), 0.1 * S, 0.5 * n2 + 0.1 * n],
-            [0.4 * S / (1.0 - mu), 0.3 * S / L_val, 0.7 * n2 + 0.05 * n],
-        ]:
-            lam0, eta0, v0 = z0
-            eta0 = min(max(eta0, 1e-6), 0.45 * S / L_val)
-            lam0 = min(max(lam0, 1e-6), 0.45 * (S - eta0 * L_val) / (1.0 - mu))
-            v0 = min(max(v0, 1e-6), 0.9 * (S - lam0 * (1.0 - mu) + eta0 * (1.0 - L_val)))
-            res = minimize(dual_obj_grad_tv, [lam0, eta0, v0],
-                           args=(ys, r, r2, float(n), float(n2), mu, L_val),
-                           method='SLSQP', jac=True, bounds=bounds, constraints=cons,
-                           options={'ftol': 1e-7, 'maxiter': 50})
-            val, _ = dual_obj_grad_tv(res.x, ys, r, r2, float(n), float(n2), mu, L_val)
-            if -val > best and val < 1e11:
-                best = -val
-                best_z = res.x
-        return max(best, 0.0), best_z
+            return bool(r[-1] >= 1.0 - 1e-15)
+        lo, up = self.bounds(ys, r, r2, n, n2, mu, delta)
+        if lo > delta:
+            self.stats['dual'] += 1
+            return False
+        self.stats['pair' if up <= delta else 'undecided'] += 1
+        return bool(up <= delta)
 
     def solve(self, ys, r, r2, n, n2, delta, M, tol=2e-4):
         if self.is_definitely_empty(r, r2, n, n2, delta):
@@ -167,65 +175,46 @@ class FastTVIndex:
             return -np.inf
         if self.prev_M != M:
             self.prev_u = None
-            self.prev_z = None
             self.prev_M = M
 
+        def ok(mu):
+            return self.feasible(ys, r, r2, n, n2, mu, delta)
+
         lo, hi = 0.0, 1.0 - 1e-6
-        warm = self.prev_z
         if self.prev_u is not None and 0.0 < self.prev_u < 1.0 - 1e-5:
-            c_prev, z_prev = self.cost(ys, r, r2, n, n2, self.prev_u, warm=warm)
-            if c_prev <= delta:
+            step = 0.01
+            if ok(self.prev_u):
                 lo = self.prev_u
-                warm = z_prev
-                step = 0.01
                 while lo + step < 1.0 - 1e-6:
-                    ch, zh = self.cost(ys, r, r2, n, n2, lo + step, warm=warm)
-                    if ch > delta:
+                    if not ok(lo + step):
                         hi = lo + step
                         break
                     lo = lo + step
-                    warm = zh
                     step *= 2.0
             else:
                 hi = self.prev_u
-                warm = z_prev
-                step = 0.01
                 found_lo = False
                 while hi - step > 0.0:
-                    cl, zl = self.cost(ys, r, r2, n, n2, hi - step, warm=warm)
-                    if cl <= delta:
+                    if ok(hi - step):
                         lo = hi - step
-                        warm = zl
                         found_lo = True
                         break
                     hi = hi - step
-                    warm = zl
                     step *= 2.0
-                if not found_lo:
-                    c0, z0 = self.cost(ys, r, r2, n, n2, 0.0, warm=warm)
-                    if c0 > delta:
-                        self.prev_u = None
-                        self.prev_z = None
-                        return -np.inf
-                    lo, warm = 0.0, z0
-        else:
-            c0, z0 = self.cost(ys, r, r2, n, n2, 0.0)
-            if c0 > delta:
-                self.prev_u = None
-                self.prev_z = None
-                return -np.inf
-            warm = z0
+                if not found_lo and not ok(0.0):
+                    self.prev_u = None
+                    return -np.inf
+        elif not ok(0.0):
+            self.prev_u = None
+            return -np.inf
 
         while hi - lo > tol:
             mid = 0.5 * (lo + hi)
-            cm, zm = self.cost(ys, r, r2, n, n2, mid, warm=warm)
-            if cm <= delta:
+            if ok(mid):
                 lo = mid
-                warm = zm
             else:
                 hi = mid
         self.prev_u = lo
-        self.prev_z = warm
         return lo
 
 
@@ -281,19 +270,17 @@ def run_sim(mode, c, T, seed, rec=None):
             if (not grid_changed and last_a == 0 and idx[0].prev_u is not None
                     and idx[1].prev_u is not None and idx[0].prev_u > idx[1].prev_u + 0.005):
                 u_mid = min(idx[1].prev_u + 0.002, 0.5 * (idx[0].prev_u + idx[1].prev_u))
-                c1, z1 = idx[1].cost(ys, cnt[1] / N[1], src_r[1], N[1], n2, u_mid, warm=idx[1].prev_z)
-                if c1 > d:
-                    c0, z0 = idx[0].cost(ys, cnt[0] / N[0], src_r[0], N[0], n2, u_mid, warm=idx[0].prev_z)
-                    if c0 <= d:
-                        a = 0
-                        if rec is not None:
-                            e2 = idx[1].cost(ys, cnt[1] / N[1], src_r[1], N[1], n2, 0.0)[0] > d
-                            rec.append((False, bool(e2)))
+                if (not idx[1].feasible(ys, cnt[1] / N[1], src_r[1], N[1], n2, u_mid, d)
+                        and idx[0].feasible(ys, cnt[0] / N[0], src_r[0], N[0], n2, u_mid, d)):
+                    a = 0
+                    if rec is not None:
+                        e2 = not idx[1].feasible(ys, cnt[1] / N[1], src_r[1], N[1], n2, 0.0, d)
+                        rec.append((False, bool(e2)))
 
             if a is None:
                 U = np.array([idx[k].solve(ys, cnt[k] / N[k], src_r[k], N[k], n2, d, cur_M) for k in range(K)])
                 if rec is not None:
-                    rec.append((U[0] == -np.inf, U[1] == -np.inf))
+                    rec.append((bool(U[0] == -np.inf), bool(U[1] == -np.inf)))
                 if np.all(U == -np.inf):
                     a = int(rng.integers(0, K))
                 else:
@@ -319,4 +306,4 @@ if __name__ == '__main__':
     for i in range(runs):
         res = run_sim(mode, c, T, seed + i)
         print(mode, c, seed + i, *res, flush=True)
-    print(f"# elapsed {time.time()-t0:.1f}s", file=sys.stderr)
+    print(f"# elapsed {time.time()-t0:.1f}s, tests {FastTVIndex.stats}", file=sys.stderr)

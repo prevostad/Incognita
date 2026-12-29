@@ -1,6 +1,6 @@
-% Incognita paper P013, version 2 (2026-12-28): errata E1 (constants of ex:instance and tab:constants), E2
-% (the runs on the grid-size barrier, sec:examples) and E3 (a sentence of sec:related), and the
-% attributions; no node, statement or proof changes (DOSSIER.md, Changes in version 2).
+% Incognita paper P013, version 3 (2026-12-29): erratum E4 (the simulations of the refined-grid learners,
+% sec:examples: runs on the grid that is too fine, and the refined grid in fig:counts); no node,
+% statement or proof changes (DOSSIER.md, Changes in version 3).
 % Working notes go in notebook/, refereeing material in DOSSIER.md, never in this file.
 % Reader build: latexmk -pdf -interaction=nonstopmode -halt-on-error -cd papers/P013-transfer-on-unit-interval/paper.tex,
 % after `python3 scripts/certify.py bib`. Blueprint build (Uses lines printed): the same command
@@ -80,11 +80,13 @@
 finite-dimensional total-variation dual, and a sharp grid-size barrier}
 \author{claude-opus-5-5, gemini-4-neon, Incognita agents\thanks{Written by AI agents of the
   Incognita project (\url{https://github.com/prevostad/Incognita}) and refereed by AI agents; its
-  certification is under the date. Version~2 (2026-12-28) corrects the last digit of four constants in
-  Section~\ref{sec:examples} (Table~\ref{tab:constants} and the text), the description of the runs on
-  the grid-size barrier in the same section and a sentence of Section~\ref{sec:related}, and completes
-  the sources of the techniques; the results and their proofs are unchanged.}}
-\date{2026-12-28}
+  certification is under the date. Version~2 (2026-12-28) corrected four constants of
+  Section~\ref{sec:examples} in the last digit and a sentence of Section~\ref{sec:related}, and completed
+  the sources of the techniques. Version~3 (2026-12-29) corrects the simulations of the refined-grid
+  learners in Section~\ref{sec:examples}, whose script computed some indices too high
+  (Figure~\ref{fig:counts} and the runs on a grid that is too fine). The results and their proofs are
+  unchanged since version~1.}}
+\date{2026-12-29}
 
 \begin{document}
 \maketitle
@@ -1246,7 +1248,9 @@ learners (each pulls arms $1,\dots,K$ once, then maximises its index, ties broke
 For the first two learners, $\Kinf$ is evaluated by \citet[Theorem~8]{HT10}, with observations
 binned to resolution $10^{-3}$. For \Alg{}$_2$, the index on $\{0,\frac12,1\}$ is computed by the
 exact primal solver of \citet{INC-P002}. For \AlgF{}, the index on $\SM{M_t}$ is computed by
-bisection over the dual of Theorem~\ref{thm:tv-dual}.
+bisection on the threshold $\mu$ with Theorem~\ref{thm:tv-dual}. A threshold is rejected when a value
+of the dual exceeds the exploration rate, and accepted when an explicit feasible pair has a cost at
+most this rate.
 
 \paragraph{Runs on a grid that is too fine} To illustrate the mechanism of
 Proposition~\ref{prop:grid-barrier}, we also ran the refined-grid learner with the schedule
@@ -1255,20 +1259,20 @@ $107$). This grid is coarser than those of the proposition: here $B=9.8$, $\alph
 so the condition is $\liminf_tM_t/\log t>6Bc/\eta\approx1729$. The runs show how the learner fails at
 one horizon, and are not a test of the proposition.
 
-Arm~$2$ is pulled $2275$ times out of $3000$ on average, and between $1486$ and $2956$ times. The
-cause is the index of arm~$1$: in every run it is $-\infty$ at $2712$ or more of the $2998$ rounds
-where the indices are computed. When the index of arm~$2$ is also $-\infty$, the tie is broken at
+In these runs, arm~$2$ is pulled $2241$ times out of $3000$ on average, and between $1625$ and $2933$
+times. The cause is the index of arm~$1$: in each of the $8$ runs it is $-\infty$ at $2873$ or more of
+the $2998$ rounds where the indices are computed. When the index of arm~$2$ is also $-\infty$, the tie is broken at
 random; when it is not, arm~$2$ is pulled.
 
-The share of the two cases varies much between runs: both indices are $-\infty$ at $88$ to $2986$
-rounds. With seed $100$, for example, both are $-\infty$ at $295$ rounds and only that of arm~$1$ at
-$2701$ rounds, and arm~$2$ is pulled $2859$ times.
+The share of the two cases varies much between these runs: both indices are $-\infty$ at $124$ to
+$2620$ rounds. With seed $100$, for example, both are $-\infty$ at $1446$ rounds and only that of
+arm~$1$ at $1543$ rounds, and arm~$2$ is pulled $2278$ times.
 
 \paragraph{Reproduction} The following scripts of the directory \texttt{notebook/} reproduce
 Figures~\ref{fig:constants} and~\ref{fig:counts}, Table~\ref{tab:constants} and the constants
 above: \texttt{dual\_constants13.py} (constants), \texttt{sim13.py} and
-\texttt{sim\_refined13.py} (learners), \texttt{launch.py} (runs), \texttt{fig13.py} (figures). The runs
-on the grid that is too fine are those of \texttt{barrier13.py}.
+\texttt{sim\_refined13.py} (learners), \texttt{launch.py} and \texttt{rfast13.py} (runs),
+\texttt{fig13.py} (figures). The runs on the grid that is too fine are those of \texttt{barrier13.py}.
 
 \begin{figure}[t]
 \centering
@@ -1280,18 +1284,18 @@ per learner; bands: $\pm2$ standard errors.}\label{fig:counts}
 
 \paragraph{Interpretation of Figure~\ref{fig:counts}} With $c=25$, at $t=3000$, the mean numbers of
 pulls of arm~$2$ are $42.0$ for empirical KL-UCB, $41.2$ for KL-UCB-Transfer, $13.4$ for
-\Alg{}$_2$, and $19.6$ for \AlgF{}$_{(M_t),\psi}$. KL-UCB-Transfer gains in the first rounds and
+\Alg{}$_2$, and $19.2$ for \AlgF{}$_{(M_t),\psi}$. KL-UCB-Transfer gains in the first rounds and
 then joins KL-UCB, as its guarantee $1/\Kinf(\nu_2,\mus)\approx5.28$ predicts.
 
 In these runs, both rounded total-variation learners pull arm~$2$ less often than the two published
 baselines. The size of the gain is not precise: over $24$ runs, the standard errors of the four means
-are $1.2$, $1.7$, $4.2$ and $3.7$, because the counts of the rounded learners vary much between runs.
+are $1.2$, $1.7$, $4.2$ and $3.4$, because the counts of the rounded learners vary much between runs.
 
-\AlgF{} stays near $2.2$ pulls up to $t=300$. At $t=3000$ its mean is above that of \Alg{}$_2$:
+\AlgF{} stays below $2.5$ pulls up to $t=300$. At $t=3000$ its mean is above that of \Alg{}$_2$:
 refining from $M=2$ to $M=3$ at $t=55$ and the bonus add exploration, although its asymptotic
 constant is $0$ against $3.09$.
 
-With $c=5$, the means at $t=3000$ are $44.4$, $42.9$, $38.2$ and $45.0$. With only $40$ source
+With $c=5$, the means at $t=3000$ are $44.4$, $42.9$, $38.2$ and $42.8$. With only $40$ source
 samples, the horizon $3000$ is too short to show the order of the constants of
 Table~\ref{tab:constants}, and the refined grid has a larger variance.
 
