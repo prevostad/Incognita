@@ -24,6 +24,7 @@ limit is a law on `[0, ∞)`, and it is a policy by `isHalfLinePolicy_of_rescale
 
 * `continuous_rescaleMap`, `tendsto_rescaleHalfLine`: the change of unit is weakly continuous.
 * `exists_isCompact_measure_compl_le_halfLine`: `𝒲_∞` is tight.
+* `exists_tendsto_halfLine`: `𝒲_∞` is weakly sequentially compact.
 * `Incognita.P017.scaling_compact` [INC-P017, Lemma `lem:scaling`(iv)].
 -/
 
@@ -136,6 +137,25 @@ lemma exists_isCompact_measure_compl_le_halfLine {ε : ℝ≥0∞} (hε : 0 < ε
     (hK n).isClosed.measurableSet.compl]
   exact hKQ n _ (isLimitPolicy_rescaleHalfLine hQ (by positivity))
 
+/-- **Compactness of `𝒲_∞`**: every sequence in `𝒲_∞` has a subsequence that converges weakly, on
+the space of paths on `[0, ∞)`, to a policy of `𝒲_∞` (Prokhorov's theorem). -/
+lemma exists_tendsto_halfLine [Nontrivial α] (P : ℕ → ProbabilityMeasure (OmegaHalfLine α))
+    (hP : ∀ n, IsHalfLinePolicy α (P n : Measure _)) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ Q : ProbabilityMeasure (OmegaHalfLine α),
+      IsHalfLinePolicy α (Q : Measure _) ∧ Tendsto (P ∘ φ) atTop (𝓝 Q) := by
+  have hT : IsTightMeasureSet {((μ : ProbabilityMeasure (OmegaHalfLine α)) :
+      Measure (OmegaHalfLine α)) | μ ∈ Set.range P} := by
+    refine isTightMeasureSet_iff_exists_isCompact_measure_compl_le.2 fun ε hε ↦ ?_
+    obtain ⟨K, hK, hKQ⟩ := exists_isCompact_measure_compl_le_halfLine (α := α) hε
+    refine ⟨K, hK, ?_⟩
+    rintro _ ⟨_, ⟨n, rfl⟩, rfl⟩
+    exact hKQ _ (hP n)
+  obtain ⟨Q, -, φ, hφ, hlim⟩ := (isCompact_closure_of_isTightMeasureSet hT).tendsto_subseq
+    fun n ↦ subset_closure ⟨n, rfl⟩
+  exact ⟨φ, hφ, Q, isHalfLinePolicy_of_rescaleHalfLine fun n ↦
+    Incognita.P001.isLimitPolicy_of_tendsto (tendsto_rescaleHalfLine hlim _)
+      fun m ↦ isLimitPolicy_rescaleHalfLine (hP (φ m)) (by positivity), hlim⟩
+
 end Paths
 
 /-- [INC-P017, Lemma `lem:scaling`(iv)] Every sequence `(Q_n)` in `𝒲_∞` has a subsequence for which
@@ -153,24 +173,12 @@ theorem scaling_compact
           Filter.Tendsto
             (fun n ↦ Incognita.StochasticBandits.LimitGame.riskAt (Qs (φ n)) h t) Filter.atTop
             (nhds (Incognita.StochasticBandits.LimitGame.riskAt Q h t)) := by
-  let P : ℕ → ProbabilityMeasure (OmegaHalfLine α) := fun n ↦ ⟨Qs n, (hQs n).isProbabilityMeasure⟩
-  have hT : IsTightMeasureSet {((μ : ProbabilityMeasure (OmegaHalfLine α)) :
-      Measure (OmegaHalfLine α)) | μ ∈ Set.range P} := by
-    refine isTightMeasureSet_iff_exists_isCompact_measure_compl_le.2 fun ε hε ↦ ?_
-    obtain ⟨K, hK, hKQ⟩ := exists_isCompact_measure_compl_le_halfLine (α := α) hε
-    refine ⟨K, hK, ?_⟩
-    rintro _ ⟨_, ⟨n, rfl⟩, rfl⟩
-    exact hKQ _ (hQs n)
-  obtain ⟨Q, -, φ, hφ, hlim⟩ := (isCompact_closure_of_isTightMeasureSet hT).tendsto_subseq
-    fun n ↦ subset_closure ⟨n, rfl⟩
-  have hres : ∀ t : ℝ≥0, 0 < t → IsLimitPolicy α (rescaleHalfLine α t (Q : Measure _)) :=
-    fun t ht ↦ Incognita.P001.isLimitPolicy_of_tendsto (tendsto_rescaleHalfLine hlim t)
-      fun n ↦ isLimitPolicy_rescaleHalfLine (hQs (φ n)) ht
-  refine ⟨φ, hφ, Q, isHalfLinePolicy_of_rescaleHalfLine fun n ↦ hres _ (by positivity),
-    fun t ht h ↦ ?_⟩
+  obtain ⟨φ, hφ, Q, hQ, hlim⟩ :=
+    exists_tendsto_halfLine (fun n ↦ ⟨Qs n, (hQs n).isProbabilityMeasure⟩) hQs
+  refine ⟨φ, hφ, Q, hQ, fun t ht h ↦ ?_⟩
   simp_rw [riskAt_eq_mul_risk_rescaleHalfLine ht]
   exact ENNReal.Tendsto.const_mul (Incognita.P001.tendsto_risk
-    (fun n ↦ isLimitPolicy_rescaleHalfLine (hQs (φ n)) ht) (hres t ht)
+    (fun n ↦ isLimitPolicy_rescaleHalfLine (hQs (φ n)) ht) (isLimitPolicy_rescaleHalfLine hQ ht)
     (tendsto_rescaleHalfLine hlim t) tendsto_const_nhds) (Or.inr ENNReal.ofReal_ne_top)
 
 end Incognita.P017

@@ -87,6 +87,7 @@ public import Incognita.ForLML.Probability.VilleIID
 public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForLML.SequentialLearning.AlgorithmMixture
 public import Incognita.ForMathlib.Analysis.Fourier.AddCircle
+public import Incognita.ForMathlib.Analysis.MarkovKakutani
 public import Incognita.ForMathlib.Analysis.PSeries
 public import Incognita.ForMathlib.Analysis.ParametricExpIntegral
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
@@ -95,6 +96,7 @@ public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.StrictConve
 public import Incognita.ForMathlib.MeasureTheory.Integral.ExpTail
 public import Incognita.ForMathlib.MeasureTheory.Integral.LintegralSq
 public import Incognita.ForMathlib.MeasureTheory.Measure.NullSections
+public import Incognita.ForMathlib.MeasureTheory.Measure.ProbabilityMeasureFixedPoint
 public import Incognita.ForMathlib.MeasureTheory.Measure.ProbabilityMeasureNhds
 public import Incognita.ForMathlib.MeasureTheory.Measure.WeakConvergence
 public import Incognita.ForMathlib.MeasureTheory.Measure.WithDensity
@@ -754,6 +756,7 @@ public import Incognita.P017.ScalingCompact
 public import Incognita.P017.ScalingExtend
 public import Incognita.P017.ScalingRescale
 public import Incognita.P017.ScalingTranslate
+public import Incognita.P017.SelfSimilar
 public import Incognita.P017.ValueAttained
 public import Incognita.P017.ValueBounds
 public import Incognita.P017.ValueMono

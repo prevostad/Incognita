@@ -20,6 +20,7 @@ policy. On `[0, ∞)` this is Lemma `lem:scaling`(iv); on `[0, 1]` it is the com
 
 * `exists_iSup_eq_iInf`: a supremum of sequentially continuous functions attains its infimum on a
   sequentially compact set.
+* `tendsto_riskAt_unit`: the risk at time `t` is weakly continuous on `𝒲`.
 * `exists_tendsto_riskAt_unit`: the analogue of `scaling_compact` for the policies on `[0, 1]`.
 * `Incognita.P017.value_attained` [INC-P017, Proposition `prop:value`(i)].
 -/
@@ -55,6 +56,18 @@ section Unit
 
 variable {α : Type*} [Fintype α] [Nontrivial α] [DecidableEq α]
 
+/-- For `t ∈ (0, 1]`, the risk at time `t` is weakly continuous on `𝒲`, along sequences. -/
+lemma tendsto_riskAt_unit {Qs : ℕ → ProbabilityMeasure (Omega α)} {Q : ProbabilityMeasure (Omega α)}
+    (hQs : ∀ n, IsLimitPolicy α (Qs n : Measure _)) (hQ : IsLimitPolicy α (Q : Measure _))
+    (hlim : Tendsto Qs atTop (𝓝 Q)) {t : I} (ht : 0 < t) (h : α → ℝ) :
+    Tendsto (fun n ↦ riskAt (Qs n : Measure _) h t) atTop (𝓝 (riskAt (Q : Measure _) h t)) := by
+  have hres := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ Q hlim
+    (continuous_rescaleMap (α := α) (t : ℝ) (unitDilation t))
+  simp_rw [riskAt_eq_mul_risk_rescaleUnit ht]
+  exact ENNReal.Tendsto.const_mul (Incognita.P001.tendsto_risk
+    (fun n ↦ isLimitPolicy_rescaleUnit (hQs n) ht) (isLimitPolicy_rescaleUnit hQ ht)
+    hres tendsto_const_nhds) (Or.inr ENNReal.ofReal_ne_top)
+
 /-- Every sequence of limit policies on `[0, 1]` has a subsequence whose risks converge, at all
 times `t ∈ (0, 1]` and in all instances, to those of a limit policy. -/
 lemma exists_tendsto_riskAt_unit (Qs : ℕ → Measure (Omega α)) (hQs : ∀ n, IsLimitPolicy α (Qs n)) :
@@ -64,13 +77,7 @@ lemma exists_tendsto_riskAt_unit (Qs : ℕ → Measure (Omega α)) (hQs : ∀ n,
   let P : ℕ → ProbabilityMeasure (Omega α) := fun n ↦ ⟨Qs n, (hQs n).isProbabilityMeasure⟩
   obtain ⟨Q, hQ, φ, hφ, hlim⟩ :=
     (Incognita.P001.limitPolicies_convex_compact (α := α)).2.tendsto_subseq (x := P) hQs
-  refine ⟨φ, hφ, Q, hQ, fun t ht h ↦ ?_⟩
-  have hres := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ Q hlim
-    (continuous_rescaleMap (α := α) (t : ℝ) (unitDilation t))
-  simp_rw [riskAt_eq_mul_risk_rescaleUnit ht]
-  exact ENNReal.Tendsto.const_mul (Incognita.P001.tendsto_risk
-    (fun n ↦ isLimitPolicy_rescaleUnit (hQs (φ n)) ht) (isLimitPolicy_rescaleUnit hQ ht)
-    hres tendsto_const_nhds) (Or.inr ENNReal.ofReal_ne_top)
+  exact ⟨φ, hφ, Q, hQ, fun t ht h ↦ tendsto_riskAt_unit (fun n ↦ hQs (φ n)) hQ hlim ht h⟩
 
 end Unit
 
