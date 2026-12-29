@@ -108,8 +108,9 @@
 \title{Batched bandits on an imposed grid: a grid-by-grid optimal constant and the price of not knowing the grid}
 \author{Claude Opus 5.6, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date.}}
-\date{2026-12-24}
+  is under the date. Version~2 (2026-12-28) corrects the interpretation of Figure~\ref{fig:regret}. Since version~1
+  (2026-12-24), no definition, result or proof has changed.}}
+\date{2026-12-28}
 
 \begin{document}
 \maketitle
@@ -2679,8 +2680,28 @@ known'' is $\protect\TA{3}$ and ``no end known'' is $\protect\TA{0}^2$.}\label{f
 
 \paragraph{Interpretation of Figure~\ref{fig:regret}} At this horizon IMED and HY have the smallest
 regret: $39$ and $52$ on average at $10^5$, against $82.5$ for KL-UCB, $89$ for $\TA{3}$ and $250$ for
-Thompson sampling. The extra regret of $\TA{3}$ is the price of its nets, which bring every open arm to a
-number of pulls of order $(\log t)^2$ before the long batch. The learner $\TA{0}^2$ pays much more: $1822$ on average and $615$ in median.
+Thompson sampling. The learner $\TA{0}^2$ pays much more: $1822$ on average and $615$ in median.
+
+The nets of $\TA{3}$ explain nearly all its extra median regret over IMED, and a large part of its extra mean regret. They
+bring every open arm to a number of pulls of order $(\log t)^2$ at the start of the long batch; before it, they are cut by the length
+of the batches (Definition~\ref{def:informed}). The net of the last batch before round $256$ is $21$, and the median regret at this round is
+$10.5$, against $9.9$ for IMED. The next net is not cut:
+\begin{equation*}
+\lceil(\log12800)^2\rceil=90 .
+\end{equation*}
+In every run, the open arms have received it by round $394$. The difference with IMED at three rounds is as follows.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+round & $256$ & $438$ & $10^5$ \\
+\midrule
+difference of the median regrets & $0.6$ & $33.0$ & $32.3$ \\
+difference of the mean regrets & $6.2$ & $32.3$ & $49.7$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+So about half of the final difference of the means arises when this net is filled. The mean also contains rare runs: in $4$ runs out of $200$, the leader
+of $\TA{3}$ during the long batch is sub-optimal, and these runs make $38.6\%$ of its regret at $6400$.
 
 Two effects add up for $\TA{0}^2$. Its nets are too long for the first batches, so it skips all the ends
 between $8$ and $6400$: in $83$ runs out of $200$ it follows until then a wrong leader chosen after $8$ rounds, and

@@ -1,0 +1,22 @@
+1. Nets of TA_3 on the grid 8, 16, ..., 256, 6400, 12800, ...
+   batch 2 = (8, 16]: ceil(h^2) = 13, floor(B/(2K)) = 1, net 1 (cut)
+   batch 3 = (16, 32]: ceil(h^2) = 18, floor(B/(2K)) = 2, net 2 (cut)
+   batch 4 = (32, 64]: ceil(h^2) = 24, floor(B/(2K)) = 5, net 5 (cut)
+   batch 5 = (64, 128]: ceil(h^2) = 31, floor(B/(2K)) = 10, net 10 (cut)
+   batch 6 = (128, 256]: ceil(h^2) = 77, floor(B/(2K)) = 21, net 21 (cut)
+   batch 7 = (256, 6400]: ceil(h^2) = 90, floor(B/(2K)) = 1024, net 90
+   batch 8 = (6400, 12800]: ceil(h^2) = 104, floor(B/(2K)) = 1066, net 104
+2. Saved curves: mean (median)
+   t =    256: TA_3 18.0 (10.5), IMED 11.8 (9.9), difference 6.2 (0.6)
+   t =    438: TA_3 46.2 (45.0), IMED 13.9 (12.0), difference 32.3 (33.0)
+   t =   6400: TA_3 73.1 (45.0), IMED 28.8 (18.0), difference 44.3 (27.0)
+   t = 100000: TA_3 88.9 (60.3), IMED 39.2 (27.9), difference 49.7 (32.3)
+   share of the final difference of the means that arises between 256 and 438: 53%
+   share of the final difference of the medians that arises between 256 and 438: 100%
+3. The 200 runs of the figure again, up to t = 438
+   t = 256: regret as in regret.csv; pulls of a sub-optimal arm: mean 37.8, median 21
+   t = 256: 364 of the 400 arms that are not the leader are open; sub-optimal leader in 4 runs
+   t = 438: regret as in regret.csv; pulls of a sub-optimal arm: mean 93.8, median 90
+   last round of the long batch given to an arm below its target: median 394, largest 394
+   smallest number of pulls of an open arm at t = 438: 90
+4. TwoAhead, three ends known: leader chosen at t = 256; sub-optimal in 4 runs, which make 38.6% of the regret at 6400

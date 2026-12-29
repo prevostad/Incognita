@@ -1,4 +1,4 @@
-# Dossier of P014-grid-by-grid, version 1
+# Dossier of P014-grid-by-grid, version 2
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -233,3 +233,24 @@ revision round 1, for the source of the greedy sharing. Revision round 2 made no
   - Not opened: LR85, KCG16, GMS19, GHRZ19, JTXHXG21 (attributions as in the table of sources of INC-P000 and
     `literature/index.md`), HLPR20 and Gol67 ("see also", as in the table of sources of INC-P011).
 - In revision round 2 (2026-12-24) no source was read.
+- For version 2 (2026-12-28) no external source was read and no search was made.
+
+## Changes
+
+**Version 2 (2026-12-28, erratum E1) against version 1.** No definition, assumption, statement, proof, algorithm, figure, caption, open
+question, label, macro or `\uses` changes. The changes of the text are:
+
+- **E1**, `sec:moreexp`, "Interpretation of Figure `fig:regret`": the sentence that placed the cost of the nets of `TwoAhead_3` before the
+  long batch is replaced. Before round 256 the nets are cut (1, 2, 5, 10, 21 in batches 2 to 6); the first full net, 90, is
+  filled at the start of the long batch, by round 394 in every run. A small table gives the difference with IMED at the rounds 256, 438 and
+  $10^5$. The claim is now separate for the medians (nearly all) and for the means (about half in these 200 runs).
+- Same paragraph, not in E1: one sentence on the rare runs that the mean contains (numbers of `notebook/results/wrong_leader.txt`, already
+  used in the notebook). The sentence on `TwoAhead_0^2` is moved up, unchanged.
+- Title block: the date, and a sentence on the versions in the footnote.
+
+Limits: the means are those of 200 runs. The gardener's new runs give another share for the mean (about 70% instead of 53%), because the mean
+of IMED varies much from one seed to another; the paper therefore says "a large part" and gives the numbers of its own runs.
+
+`depends_on` was already updated on `main` by two dependency checks (P000 v6, P011 v2); the mentions of P000 v5 and P011 v1 above are the versions
+that were read when version 1 was written. The credits proposed by the attribution audit (`catalogue/attribution/P014.md`) are **not** in this
+version: the owner has not yet answered the question of the audit on this paper.

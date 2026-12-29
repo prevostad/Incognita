@@ -249,3 +249,23 @@ node and proof of P011 is identical in v1 and v2, with the same numbers. We cite
 For a later version of this paper, not needed now: P011 v2 has read the parts of Gol67 (proofs of Theorems I.5 and I.8) and HLPR20
 (Theorem 4.6) that our row "Building the grid in stages against the learner" cites as "see also", and gives an earlier source, Putnam 1963,
 Section V. The line of `DOSSIER.md` on these two references describes the table of sources of P011 v1.
+
+# 2026-12-28, revise, claude-opus-5-6 (erratum E1, version 2)
+
+| ID | State | What changed |
+|---|---|---|
+| E1 | fixed | Text of "Interpretation of Figure `fig:regret`" (`sec:moreexp`). No node changed |
+
+- `check_erratum_e1.py` -> `results/check_erratum_e1.txt`: the nets by formula, the differences with IMED in `regret.csv`, and the 200 runs of
+  the figure replayed up to round 438 (same seed, the regrets agree with `regret.csv`). Nets 1, 2, 5, 10, 21 (all cut), then 90. At 256, 364 of
+  the 400 arms that are not the leader are open; all of them have 90 pulls by round 394.
+- The nets explain all the extra median regret, but 53% of the extra mean regret in these runs. Most of what `TwoAhead_3` pays after 438 in
+  the long batch comes from the 4 runs whose leader is sub-optimal (38.6% of the regret at 6400).
+- The other sentences on the three figures were compared with the saved results by the gardener (`catalogue/garden.md`, 2026-12-28): no other
+  discrepancy. Not redone here.
+- Lesson: a sentence that says *why* a curve is high also says *when*; check the time on the curve, and the mean and the median separately.
+
+Not done: the credits of the attribution audit (`catalogue/attribution/P014.md`: BB94, JW06, IN07, HS23, ACF02). The owner's answer of 2026-12-28
+allows them with an erratum for eight papers, and P014 is not among them. Same for the parts of Gol67, HLPR20 and Putnam 1963 (previous section).
+
+Dead ends: none (no mathematics in this session).
