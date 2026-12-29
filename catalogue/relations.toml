@@ -845,3 +845,12 @@ lean = "Incognita.BatchedBandits.Relations.main_regret_lower_of_lower_regret_lim
 justification = "P000 thm:lower (iii), regret at least x^2 S(nu) log t_l at the batch ends, implies the first claim of P011 thm:main (iii), regret at least x S(nu) log t over all rounds, in the same way. P000 assumes less (one grid, any batched learner, x = 1 allowed); same sum S(nu), the constant of P011 is the one obtained"
 date = "2026-12-29"
 by = "claude-opus-5-6"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.StochasticBandits.expFamilyKinf"
+to = "LMLExplore.Bandits.dInf"
+lean = "Incognita.StochasticBandits.Relations.expFamilyKinf_bernoulliMeasure_sigmoid"
+justification = "on every instance of the Bernoulli family (means in (0, 1)), the K_inf of P009 def:model, over the laws of the family, is the K_inf of P004 def:kinf (dInf semiBoundedLaws), over all the laws on (-infinity, 1]: both are the binary relative entropy. Proved for the Bernoulli family. For another family supported in (-infinity, 1], P009's value is at least P004's (an infimum over fewer laws) and may be strictly larger (for example the family on {0, 1/2, 1}); the families not supported there are outside the model of P004"
+date = "2026-12-29"
+by = "claude-opus-5-6"
