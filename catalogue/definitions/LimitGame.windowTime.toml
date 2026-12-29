@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.windowTime"
+module = "Incognita.StochasticBandits.TieWindows"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:windows"
+meaning = "The change of time r -> u + zeta r from [0, 1] to the window [u, u + zeta]."
+conventions = "The values are projected on [0, 1]; used for 0 <= zeta <= 1 - u."
+source = "[INC-P017, Definition def:windows]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.windowMap_zero_one"]
+exclusion = []
+non_vacuity = []

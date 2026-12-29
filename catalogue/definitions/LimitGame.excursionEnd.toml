@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.excursionEnd"
+module = "Incognita.StochasticBandits.TieWindows"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:excursion"
+meaning = "The end of the excursion that contains the time u: the supremum of the connected component of u in O."
+conventions = "Used for u in O = oneLeaderTimes rho omega."
+source = "[INC-P017, Definition def:excursion]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.le_excursionEnd"]
+known_cases = []
+exclusion = []
+non_vacuity = []

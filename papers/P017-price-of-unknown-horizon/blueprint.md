@@ -10,8 +10,10 @@ statements): the theorems `thm:main`, `thm:lower`, `thm:attain` and `thm:strict`
 and `lem:scaling`. The third one freezes 7 results (10 statements): the lemmas `lem:local` and `lem:transfer`,
 corrected by version 2 of the paper (erratum E1), `lem:flat`, `lem:escape`, `lem:prior`, `lem:gauss` and
 `lem:informative`. The fourth one freezes 2 results (3 statements), `lem:spider` and `lem:optspider`, with the
-definitions of the local game. The 14 others are in "Plan of the next pull requests"; these pull requests also
-define the objects marked *planned* below.
+definitions of the local game. The fifth one freezes 10 results (12 statements): `lem:pulled`, `lem:invariant`,
+`lem:affine` and the seven lemmas on a policy that is good at all times, with the definitions of the vectors at a
+state and of the windows near a tie. The 4 others are in "Plan of the next pull request", which also defines the
+objects marked *planned* below.
 
 All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`.
 
@@ -30,15 +32,19 @@ All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`
 | def:invariant | definition | Incognita.StochasticBandits.LimitGame.IsInvariantPolicy, Incognita.StochasticBandits.LimitGame.invariantFiltration, Incognita.StochasticBandits.LimitGame.empiricalMean, Incognita.StochasticBandits.LimitGame.invariantLikelihood | new (`Incognita/StochasticBandits/PosteriorStates.lean`); modelling decision 7 |
 | def:bayes | definition | Incognita.StochasticBandits.LimitGame.IsExchangeablePrior, Incognita.StochasticBandits.LimitGame.invariantBayesValue, Incognita.StochasticBandits.LimitGame.scaledPrior | new (`PosteriorStates.lean`); modelling decision 8 |
 | lem:local | definition | Incognita.StochasticBandits.localLaw, Incognita.StochasticBandits.localInstance, Incognita.StochasticBandits.IsLocalFamily | new (`Incognita/StochasticBandits/LocalFamily.lean`): the laws $\nu^{(T,y)}$, the instances $\nu^{(T,h)}$, and the conclusion of the lemma; modelling decision 14 |
-| ass:good | assumption | - | no definition yet; `prior_limit`, `gauss_bound`, `gauss_smooth` and `informative` assume only what their proofs use (modelling decision 15); the seven lemmas of the seventh pull request will need it |
+| ass:good | assumption | Incognita.StochasticBandits.LimitGame.IsGoodPolicy | new (`Incognita/StochasticBandits/TieWindows.lean`); used by the seven lemmas of modelling decision 18; `prior_limit`, `gauss_bound`, `gauss_smooth`, `informative` and `affine` assume only what their proofs use (modelling decision 15) |
+| lem:prior | definition | Incognita.StochasticBandits.LimitGame.IsLeastFavourableLimit | new (`TieWindows.lean`): the measure $\varrho$ that the paper fixes after the lemma; modelling decision 18 |
 | def:state | definition | Incognita.StochasticBandits.LimitGame.stateSpace, Incognita.StochasticBandits.LimitGame.pathState, Incognita.StochasticBandits.LimitGame.clockMean, Incognita.StochasticBandits.LimitGame.stateLikelihood, Incognita.StochasticBandits.LimitGame.postMean, Incognita.StochasticBandits.LimitGame.postDispersion | new (`PosteriorStates.lean`); modelling decision 9 |
 | def:leaders | definition | Incognita.StochasticBandits.LimitGame.leaders | new (`PosteriorStates.lean`); a tie is `(leaders ρ s).Nontrivial`; modelling decision 9 |
-| def:excursion | definition | Incognita.StochasticBandits.LimitGame.oneLeaderTimes | new (`PosteriorStates.lean`): the set $\mathcal O$; modelling decision 10 |
+| def:excursion | definition | Incognita.StochasticBandits.LimitGame.oneLeaderTimes, Incognita.StochasticBandits.LimitGame.excursionEnd | the set $\mathcal O$ (`PosteriorStates.lean`), and the end of an excursion, new (`TieWindows.lean`); modelling decision 10 |
 | def:local | definition | Incognita.StochasticBandits.LimitGame.clockMeasure, Incognita.StochasticBandits.LimitGame.localPayoff, Incognita.StochasticBandits.LimitGame.IsLocalWeights | new (`Incognita/StochasticBandits/LocalGame.lean`): the measure $d\omega_j$ of a clock, the payoff $\Gamma_r(R)$, the weights; modelling decision 16 |
 | def:spider | definition | Incognita.StochasticBandits.LimitGame.spiderLeg, Incognita.StochasticBandits.LimitGame.IsSpider | new (`LocalGame.lean`): the points of (S1) for one arm, and the spiders; modelling decision 17 |
-| def:vectors, def:windows | definition | - | *planned*, fifth pull request for the vectors (used by `lem:affine`), seventh one for the windows |
-| def:policy, def:extended | definition | - | *planned*, sixth pull request |
-| ass:blocks, def:virtual, def:blockpolicy | definition | - | *planned*, sixth pull request |
+| def:vectors | definition | Incognita.StochasticBandits.LimitGame.stateMeasure, Incognita.StochasticBandits.LimitGame.stateVector | new (`TieWindows.lean`); modelling decision 19 |
+| def:windows | definition | Incognita.StochasticBandits.LimitGame.windowTime, Incognita.StochasticBandits.LimitGame.windowMap, Incognita.StochasticBandits.LimitGame.windowLaw, Incognita.StochasticBandits.LimitGame.IsTieWindows, Incognita.StochasticBandits.LimitGame.IsWindowLimit | new (`TieWindows.lean`): the pair $(\chi^i,\omega^i)$, its law $R_i$, the sequences, the limit points; modelling decision 20 |
+| lem:window | definition | Incognita.StochasticBandits.LimitGame.stateDist, Incognita.StochasticBandits.LimitGame.closeStates | new (`TieWindows.lean`): the distance of two states, and the set $\mathcal K'$; modelling decision 21 |
+| lem:blowup | definition | Incognita.StochasticBandits.LimitGame.restrictArms | new (`TieWindows.lean`): a policy that pulls only the arms of $J$, seen in $\mathcal W_J$ |
+| def:policy, def:extended | definition | - | *planned*, next pull request |
+| ass:blocks, def:virtual, def:blockpolicy | definition | - | *planned*, next pull request |
 | thm:main | frozen | Incognita.Statements.P017.main_lower, Incognita.Statements.P017.main_upper, Incognita.Statements.P017.main_price, Incognita.Statements.P017.strict | (i), (ii), the display and the ratio of (iii), the first claim of (iii) |
 | thm:lower | frozen | Incognita.Statements.P017.lower_window |  |
 | thm:attain | frozen | Incognita.Statements.P017.attain_upper, Incognita.Statements.P017.attain_exact | `eq:attain`, `eq:exact` |
@@ -55,6 +61,16 @@ All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`
 | lem:informative | frozen | Incognita.Statements.P017.informative | (i) and (ii); modelling decision 15 |
 | lem:spider | frozen | Incognita.Statements.P017.spider_law, Incognita.Statements.P017.spider_payoff | (i)-(iii), (iv); modelling decisions 16 and 17 |
 | lem:optspider | frozen | Incognita.Statements.P017.optspider | (i)-(iii); modelling decisions 16 and 17 |
+| lem:pulled | frozen | Incognita.Statements.P017.pulled |  |
+| lem:invariant | frozen | Incognita.Statements.P017.invariant_policy, Incognita.Statements.P017.invariant_minimax, Incognita.Statements.P017.invariant_scaled | (i), (ii), (iii) |
+| lem:affine | frozen | Incognita.Statements.P017.affine | modelling decisions 15 and 19 |
+| lem:window | frozen | Incognita.Statements.P017.window | `eq:window`, `eq:exit`, `eq:move`; modelling decisions 18 and 21 |
+| lem:follow | frozen | Incognita.Statements.P017.follow | modelling decision 18 |
+| lem:blowup | frozen | Incognita.Statements.P017.blowup | (i) and (ii); modelling decisions 18 and 20 |
+| lem:oneleader | frozen | Incognita.Statements.P017.one_leader | modelling decision 18 |
+| lem:excursions | frozen | Incognita.Statements.P017.excursions | (i)-(iii); modelling decisions 10 and 18 |
+| lem:ends | frozen | Incognita.Statements.P017.ends | (i) and (ii); modelling decisions 10 and 18 |
+| lem:minimal | frozen | Incognita.Statements.P017.minimal | modelling decisions 18 and 20 |
 | lem:scaling | frozen | Incognita.Statements.P017.scaling_rescale, Incognita.Statements.P017.scaling_extend, Incognita.Statements.P017.scaling_translate, Incognita.Statements.P017.scaling_compact | (i), (ii), (iii), (iv) |
 | lem:scaling | proved | Incognita.P017.scaling_rescale | (i), in `Incognita/P017/ScalingRescale.lean`, as in the paper: `Incognita.P017.isLimitPolicy_map_rescaleMap` (the martingale conditions through a monotone change of time), then `isLimitPolicy_rescaleHalfLine`, `isLimitPolicy_rescaleUnit` and the risks `riskAt_eq_mul_risk_rescaleHalfLine`, `riskAt_eq_mul_risk_rescaleUnit`. The same file proves the converse used by (iv) and by `prop:value`(iv), `Incognita.P017.isHalfLinePolicy_of_rescaleHalfLine`: a law on $[0,\infty)$ whose rescaled restrictions to all the $[0,n]$ are in $\mathcal W$ is in $\mathcal W_\infty$ |
 | lem:scaling | proved | Incognita.P017.scaling_translate | (iii), in `Incognita/P017/ScalingTranslate.lean`, as in the paper: $\ell_{-c\mathbf 1}(1)$ is replaced by $\ell_{-c\mathbf 1}(t)$ against the $\mathcal F_t$-measurable functions (`Incognita.P017.lintegral_likelihood_mul`), then `rescaleMap_shiftMap`, `likelihood_rescaleMap` and the identity $\ell_{-c\mathbf 1}(t)\cdot(\ell_{g+c\mathbf 1}(t)\circ\Phi_c)=\ell_g(t)$ (`likelihoodAt_mul_likelihoodAt_shiftMap`), which holds arm by arm |
@@ -77,8 +93,9 @@ All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`
 ### Checks of the definitions
 
 They are in `Incognita/StochasticBandits/AnytimeGameChecks.lean`,
-`Incognita/StochasticBandits/PosteriorStatesChecks.lean` and
-`Incognita/StochasticBandits/LocalGameChecks.lean`; the spider with two arms is in
+`Incognita/StochasticBandits/PosteriorStatesChecks.lean`,
+`Incognita/StochasticBandits/LocalGameChecks.lean` and
+`Incognita/StochasticBandits/TieWindowsChecks.lean`; the spider with two arms is in
 `Incognita/P017/TwoArmLeader.lean` and `Incognita/P017/TwoArmSpider.lean`; those of `worstCaseRegret` and `IsLocalFamily` are in their own files.
 
 | Definition | Checks |
@@ -101,12 +118,17 @@ They are in `Incognita/StochasticBandits/AnytimeGameChecks.lean`,
 | `IsLocalWeights` | witness `exists_isLocalWeights` (for every family of vectors); `IsLocalWeights.unique` (for affinely independent vectors), `IsLocalWeights.inner_eq` ($\langle\hat v,v_j\rangle=\vert\hat v\vert^2$, the last sentence of `def:local`) |
 | `spiderLeg` | `smul_mem_spiderLeg` (it contains $\mathbb Rw$); known case and exclusion `Incognita.P017.mem_spiderLeg_iff` (for $v=(1,-1)$, the leg of an arm is where it is not behind) |
 | `IsSpider`, `localPayoff` | witness `Incognita.P017.isSpider_leader` (two arms, $v=(1,-1)$: the policy that follows the leader, from `Incognita.P017.exists_isLimitPolicy_leader`); `Incognita.P017.localPayoff_leader` (its payoff is $\mathbb E\int_0^r\vert\chi_0-\chi_1\vert ds$) and `Incognita.P017.localPayoff_le_integral_abs` (no policy does better) |
+| `stateVector`, `stateMeasure` | `memLp_sub_clockMean_stateMeasure` (the function $g_l-\bar g$ is in $L^2$ for a finite exchangeable prior on $\mathsf S$ and a state, so the convention $v_l=0$ is never used); known case `norm_stateVector_sq` ($\vert v_l\vert^2=q_l(\vert a\vert,s)$, the sentence after `def:vectors`) |
+| `closeStates` | witness `subset_closeStates` ($\mathcal K\subseteq\mathcal K'$) |
+| `windowMap`, `windowLaw`, `restrictArms` | `measurable_windowMap`, `measurable_restrictArms` (the image laws are not junk values); known case `windowMap_zero_one` (the window $[0,1]$ gives back the path) |
+| `excursionEnd` | `le_excursionEnd` (an excursion ends after each of its times) |
 | `IsLocalFamily` | witness `isLocalFamily_gaussian` (the laws $\mathcal N(y/\sqrt T,1)$ around $\mathcal N(0,1)$); exclusion `not_isLocalFamily_dirac` |
 | `worstCaseRegret` | `iInf_worstCaseRegret` (its infimum over the policies is P001's `minimaxRegret`, by definition), `worstCaseRegret_le_iff` (a bound on it is a bound for every instance); exclusion `worstCaseRegret_gaussian_ne_zero` |
 
 The witnesses of the frozen statements, `Incognita.P017.<name>_satisfiable`, are in
-`Incognita/P017/Witnesses.lean`. `non_vacuity` is empty in the catalogue entries of `pathState`, `leaders` and
-`oneLeaderTimes`: no frozen statement uses them yet.
+`Incognita/P017/Witnesses.lean`, except for the seven statements under Assumption `ass:good` (open problem 1).
+`non_vacuity` is empty in the catalogue entries of the definitions that only these seven statements use (`pathState`,
+`leaders`, `oneLeaderTimes`, `IsGoodPolicy`, `IsLeastFavourableLimit`, the windows, `excursionEnd`…).
 
 ## Modelling decisions
 
@@ -158,7 +180,9 @@ The witnesses of the frozen statements, `Incognita.P017.<name>_satisfiable`, are
    LMLExplore's `LMLExplore.OnlineLearning.leaders` (a `Finset` of minimisers) for the losses $-m_k(|a|,s)$.
 10. **Excursions.** The paper defines them when $\mathcal O$ is open, as its connected components. No
     definition is needed beyond $\mathcal O$: the component of `u ∈ oneLeaderTimes ρ ω` is Mathlib's
-    `connectedComponentIn (oneLeaderTimes ρ ω) u`.
+    `connectedComponentIn (oneLeaderTimes ρ ω) u`. Its end is `excursionEnd ρ ω u`, the supremum of this component in
+    $[0,1]$, and "some excursion", "each excursion" are quantifiers on `u ∈ oneLeaderTimes ρ ω`. The leader of the
+    excursion is the only leader at `u`; that it is constant is `lem:excursions`(ii).
 11. **Regret of a class.** $\sup_{\nu\in\mathcal C^K}\mathrm R_T(\pi,\nu)$ is
     `worstCaseRegret alg (productClass fun _ ↦ C) T`, with the conventions of P001's `minimaxRegret`,
     which is its infimum over `alg`. An anytime policy is an `alg` chosen before $T$. The infimum over the
@@ -184,7 +208,8 @@ The witnesses of the frozen statements, `Incognita.P017.<name>_satisfiable`, are
     has it as a hypothesis has no witness. Lemmas `lem:prior`, `lem:gauss` and `lem:informative` do not speak of the
     policy $Q$ of the assumption, and are frozen with the hypotheses that their proofs use: $V_K>V_{K-1}$ for
     `prior_limit`, a finite exchangeable measure on $\mathsf S$ for `gauss_smooth`, the same with (`eq:nondeg`) for
-    `informative` (the paper says so in the lemma), none for `gauss_bound`. They imply the printed ones.
+    `informative` (the paper says so in the lemma), none for `gauss_bound`. `affine` (`lem:affine`) is in the same case,
+    with the hypotheses of `informative` on the prior. They imply the printed ones.
     $V_{K-1}$ is `value (Fin (Fintype.card α - 1))`; for $K=2$ it is the value for one arm, which is $0$
     (`Incognita.P017.value_eq_zero_of_subsingleton`), the paper's convention $V_1:=0$.
 16. **The local game.** The set $J$ is the type of the arms, and $\mathcal W_J$ is `IsLimitPolicy α`. The vectors are
@@ -200,6 +225,29 @@ The witnesses of the frozen statements, `Incognita.P017.<name>_satisfiable`, are
 17. **Spiders.** The points of (S1) for the arm $j$ are the set `spiderLeg v w j`. In (S2) an interval of $[0,1]$ is a
     set `A` with `A.OrdConnected`, open or not, empty or not. One null set serves all the times and all the intervals,
     as in the paper's "$R$-almost surely".
+
+18. **The seven lemmas under Assumption `ass:good`.** `lem:window`, `lem:follow`, `lem:blowup`, `lem:oneleader`,
+    `lem:excursions`, `lem:ends` and `lem:minimal` are frozen as printed: they assume `IsGoodPolicy α Q`
+    (`ass:good`) and `IsLeastFavourableLimit α ρ`. The paper fixes $(\varrho^n)$ and $\varrho$ after
+    `lem:prior`; the statements hold for every $\varrho$ that has the properties of that lemma, and
+    `prior_limit` gives one. No statement speaks of the $\varrho^n$, so their existence is a field. No witness: open
+    problem 1. The argument of the paper is to be followed in the proofs, without `strict`.
+19. **Vectors at a state.** `stateVector ρ s l` is an element of Mathlib's `Lp ℝ 2` for the measure
+    `stateMeasure ρ s`, so that the frozen statements of the local game (`spider_law`, `optspider`), which take vectors
+    of any real inner product space, apply to it.
+20. **Windows.** $\zeta_i>0$ is implicit in the paper ($u_i\in(0,1-\zeta_i)$ and $\zeta_i^{-1/2}$). The index
+    $i\ge1$ of the paper is $i+1$ with $i\ge0$, so $\frac1i$ is `1 / (i + 1)`. The conditional law is Mathlib's
+    `ProbabilityTheory.cond`. A limit point is the weak limit of a subsequence; on the Polish space of the paths it is
+    the same as a cluster point. The weak convergence is Mathlib's `TendstoInDistribution` for the maps `windowMap`
+    (`isWindowLimit_iff_tendstoInDistribution`). "Uniformly in $r$ and in probability" is: for every $\varepsilon>0$, the conditional
+    probability that the quantity is at least $\varepsilon$ for some $r$ tends to $0$. In the proof of `lem:minimal`,
+    $\zeta_i=1/i$ and $u_i<1-\zeta_i$ are for $i$ large only ($u_i\to\vert a^0\vert<1$): the first terms are to
+    be dropped, which keeps (`eq:start`) since its bounds decrease with $i$.
+21. **Distance of two states.** The paper writes $\vert\mathrm{st}(v)-\mathrm{st}(u)\vert$ and "at distance at most
+    $\eta$" without naming the norm on the pairs. As $\vert\cdot\vert$ is Euclidean everywhere else in the paper,
+    `stateDist` is the Euclidean distance of $\mathbb R^K\times\mathbb R^K$, that is, Mathlib's `dist` on
+    `WithLp 2 (EuclideanSpace ℝ α × EuclideanSpace ℝ α)` (`stateDist_eq_dist`), not its `dist` on the plain product
+    (the maximum norm). The time $\kappa$ of `lem:window` is Mathlib's `hittingBtwn`.
 
 ## Back-translations
 
@@ -329,31 +377,71 @@ where $\chi\notin\mathbb Rw$, one $j$ serves all the times and the $\chi_k$, $k\
   are positive; and if $w_j>0$, then $\vert v_k\vert\le\vert v_j\vert$ for all $k$, and almost surely $\omega_j(r)>0$
   for all $r>0$. This is `lem:optspider`. Differences: the space may have infinite dimension.
 
-## Plan of the next pull requests
+In the next five, $K\ge2$, and $\mathcal W$, $\mathcal W^{\mathrm{inv}}$ and $r_u(Q,h)\in[0,\infty]$ are as above.
 
-1. Fifth pull request (3 results), with the definition of `def:vectors`: Lemmas `lem:affine`, `lem:pulled` and
-   `lem:invariant`. Their statements and witnesses were written and compiled during the fourth one, and left out for
-   its size only; how they were written is below.
-2. Sixth pull request, the policies (4 results), with the definitions of `def:extended`, `def:policy`,
-   `def:virtual` and `def:blockpolicy`: Theorem `thm:upper`, Lemmas `lem:fresh`, `lem:virtual` and `lem:run`.
-3. Seventh pull request, the lemmas on a policy that is good at all times (7 results), with the definitions of
-   `def:windows` and of `ass:good`: Lemmas `lem:window`, `lem:follow`, `lem:blowup`, `lem:oneleader`,
-   `lem:excursions`, `lem:ends` and `lem:minimal` (open problem 1: frozen as printed, without a witness).
+- `pulled`: if $V\in[0,\infty)$ and $Q\in\mathcal W$ has $r_u(Q,h)\le V\sqrt u$ for all $u\in(0,1]$ and
+  $h\in\mathbb R^K$, then $Q(\tau_k(u)=0)=0$ for every arm $k$ and $u\in(0,1]$. This is `lem:pulled`. Differences:
+  none.
+- `invariant_policy`: under the same hypotheses, some $Q'\in\mathcal W^{\mathrm{inv}}$ has $r_u(Q',h)\le V\sqrt u$
+  for all $u\in(0,1]$ and $h$. This is `lem:invariant`(i). Differences: none.
+- `invariant_minimax`: $V_K$ is the supremum of $b(\rho)$ over the probabilities $\rho$ carried by a finite set and by
+  $\mathsf S$ and invariant by the permutations. This is `lem:invariant`(ii). Differences: none.
+- `invariant_scaled`: for such a $\rho$, $t\in(0,1]$ and $Q\in\mathcal W^{\mathrm{inv}}$,
+  $\sqrt t\,b(\rho)\le\int r_t(Q,g)\,\rho_t(dg)$. This is `lem:invariant`(iii). Differences: none.
+- `affine`: let $\rho$ be a finite measure carried by $\mathsf S$, invariant by the permutations, with
+  $\rho(g_j\ne g_l)>0$ for all $j\ne l$, and let $s_0=(y,a)$ be a state. The classes of the functions $g_l-\bar g$,
+  $l$ an arm, in $L^2$ of the measure $\Lambda_g(s_0)\rho_{\vert a\vert}(dg)$ are affinely independent. This is
+  `lem:affine`. Differences: $\rho$ is not only the measure of `lem:prior`.
 
-For the fifth pull request:
+In the last seven, $V_{K-1}<V_K$, $Q\in\mathcal W^{\mathrm{inv}}$ has $r_t(Q,h)\le V_K\sqrt t$ for all $t\in(0,1]$
+and $h$, and $\varrho$ is a measure carried by $\mathsf S$, invariant by the permutations, of mass at most $1$, with
+$\varrho(g_i\ne g_k)>0$ for all $i\ne k$, which is the limit, against the continuous functions that tend to $0$ at
+infinity, of a sequence of finitely supported exchangeable probabilities $\rho_n$ on $\mathsf S$ with
+$V_K\le b(\rho_n)+1/(n+1)$. $L(s)$ is the set of the arms that maximise $m_k(\vert a\vert,s)$, and $\mathcal O$ is the
+set of the times of $(0,1)$ at which $L(\mathrm{st}(u))$ has one element.
 
-* `def:vectors`: the measure $\Lambda_g(s)\rho_{\vert a\vert}(dg)$ is
-  `(scaledPrior (∑ k, s.2 k) ρ).withDensity fun g ↦ ENNReal.ofReal (stateLikelihood g s)`, and $v_l$ is the class in
-  `Lp ℝ 2` of this measure of `fun g ↦ g l - clockMean g s`, and `0` if this function is not in $L^2$. Checks: it is in
-  $L^2$ for a finite prior carried by $\mathsf S$ and a state (`Incognita.P017.integrable_mul_stateLikelihood`), and
-  $\vert v_l\vert^2$ is `postDispersion ρ (∑ k, s.2 k) s l`.
-* `lem:affine` is stated in the paper under Assumption `ass:good`, but its proof uses only that the prior is finite,
-  exchangeable on $\mathsf S$ and satisfies (`eq:nondeg`): it is to be stated as `informative` (modelling decision 15).
-  Witness: `Incognita.P017.pairPrior_satisfiable` and `Incognita.P017.state_mem`.
-* `lem:pulled` and `lem:invariant`(i): the bound is `riskAt Q h u ≤ V * ENNReal.ofReal √u` with `V : ℝ≥0`. Witness:
-  open problem 2.
-* `lem:invariant`(ii) and (iii): a finitely supported exchangeable probability is written as in `escape`. Witness of
-  (iii): `Incognita.P017.pairPrior_satisfiable`, `exists_isInvariantPolicy` and $t=1$.
+- `window`: let $\mathcal K$ be a compact set of states and let $\eta>0$ with $\eta\le a_k/4$ for every
+  $(y,a)\in\mathcal K$ and $k$. There is a real $C$ such that, for all $0<u<t\le1$, $F\in\mathcal J_u$ contained in
+  $\{\mathrm{st}(u)\in\mathcal K\}$, and $Q'\in\mathcal W^{\mathrm{inv}}$ equal to $Q$ on $\mathcal F_u$ and on the
+  events contained in $F^c$, with $\kappa$ the first time of $[u,t]$ at which $\mathrm{st}$ is not a state at Euclidean
+  distance at most $\eta$ from $\mathcal K$, and $t$ if there is none: for every measurable $c$ bounded by
+  $\sup\vert m_k(r,s)\vert$ over $k$, $r\in(0,1]$ and $s\in\mathcal K$, the integral over $F$ of
+  $\sum_k\int_{(u,\kappa]}(m_k(t,\mathrm{st}(v))-c(\mathrm{st}(u)))\,d\tau_k(v)$ is at most as large under $Q'$ as
+  under $Q$, up to $C(t-u)^3Q(F)$; and under $Q$ and under $Q'$, $F\cap\{\kappa<t\}$ has a probability at most
+  $C(t-u)^2Q(F)$ and the integral over $F$ of $\sup_{v\in[u,\kappa]}\vert\mathrm{st}(v)-\mathrm{st}(u)\vert$ is at
+  most $C\sqrt{t-u}\,Q(F)$. This is `lem:window`. Differences: none.
+- `follow`: for almost every $t\in[0,1]$, $Q$-almost surely all the clocks are differentiable at $t$, with derivative
+  $0$ for the arms outside $L(\mathrm{st}(t))$. This is `lem:follow`. Differences: none.
+- `blowup`: let $s_0=(y^0,a^0)$ be a state with $\vert a^0\vert<1$ and at least two leaders, whose set is $J$, and let
+  $(\zeta_i,u_i,F_i)$ be windows near $s_0$ in the sense of `def:windows`. Under $Q(\cdot\mid F_i)$, the supremum over
+  $r\in[0,1]$ of $\vert\mathrm{st}(u_i+\zeta_ir)-s_0\vert$, and for $j,k\in J$ that of
+  $\vert\zeta_i^{-1/2}(m_j-m_k)(u_i+\zeta_ir,\mathrm{st}(u_i+\zeta_ir))-\langle v_j-v_k,\sum_l\chi^i_l(r)v_l\rangle\vert$,
+  tend to $0$ in probability. If a probability $R$ is the weak limit of a subsequence of the laws of
+  $(\chi^i,\omega^i)$ under $Q(\cdot\mid F_i)$, then $R$-almost surely the clocks of the arms outside $J$ are $0$, the
+  image $R_J$ of $R$ by the restriction to the arms of $J$ is a limit policy, and $\Gamma_r(R')\le\Gamma_r(R_J)$ for
+  every limit policy $R'$ for the arms $J$ and $r\in(0,1]$. This is `lem:blowup`. Differences: none.
+- `one_leader`: for almost every $u\in[0,1]$, $Q$-almost surely $L(\mathrm{st}(u))$ has exactly one element. This is
+  `lem:oneleader`. Differences: none.
+- `excursions`: $Q$-almost surely, $\mathcal O$ is open and of measure $1$, and for every $u\in\mathcal O$ there is an
+  arm $j$ which is the only leader at all the times of the component of $u$ in $\mathcal O$; on this component the clocks
+  and the rewards of the other arms are constant; and if its supremum $\beta$ is less than $1$, then
+  $\mathrm{st}(\beta)$ is a state with at least two leaders, and $j$ is one of them. This is `lem:excursions`.
+  Differences: none.
+- `ends`: $Q$-almost surely, some component of $\mathcal O$ has a supremum less than $1$; and if a component with the only
+  leader $j$ has a supremum $\beta<1$, then $\tau_j(\beta)\ne\tau_k(\beta)$ for every other leader $k$ at
+  $\mathrm{st}(\beta)$. This is `lem:ends`. Differences: none.
+- `minimal`: let $E_J$ be the set of the paths for which some component of $\mathcal O$ has a supremum $\beta<1$ with
+  $L(\mathrm{st}(\beta))=J$. Let $J$ have $Q(E_J)>0$ and a cardinal at most that of every $J'$ with $Q(E_{J'})>0$. Let
+  $s_0$ be a state with $\vert a^0\vert<1$ and $L(s_0)=J$ such that, for every $\delta>0$, the same event with moreover
+  $\vert\mathrm{st}(\beta)-s_0\vert<\delta$ has a positive probability. Then there are windows $(\zeta_i,u_i,F_i)$ near
+  $s_0$ such that every limit point $R$ of the laws $R_i$ almost surely does not pull the arms outside $J$, and its
+  restriction to the arms of $J$ is a spider for the vectors $(v_j)_{j\in J}$ and their weights. This is `lem:minimal`.
+  Differences: none.
+
+## Plan of the next pull request
+
+The sixth pull request, the policies (4 results), with the definitions of `def:extended`, `def:policy`, `def:virtual`
+and `def:blockpolicy`: Theorem `thm:upper`, Lemmas `lem:fresh`, `lem:virtual` and `lem:run`.
 
 ## Open problems
 
@@ -364,10 +452,9 @@ For the fifth pull request:
    contradictory. But the lemmas `lem:window`, `lem:follow`, `lem:blowup`, `lem:oneleader`,
    `lem:excursions`, `lem:ends` and `lem:minimal`, stated under it, are then true for a reason that has nothing
    to do with their content, and no witness `_satisfiable` can exist. **The owner's answer (2026-12-27)**: they are frozen as
-   printed, without a satisfiability witness (to be said in `Incognita/P017/Witnesses.lean`), and each is proved by
+   printed, without a satisfiability witness (said in `Incognita/P017/Witnesses.lean`), and each is proved by
    its own argument, as in the paper, without `thm:strict` nor any proof that the assumption is contradictory.
-2. **The witness of `lem:pulled` and `lem:invariant`(i)** (solved, to be used by the fifth pull request). Both assume a
-   policy $Q\in\mathcal W$ with $r_u(Q,h)\le V\sqrt u$ for all $u\in(0,1]$ and $h$. `value_bounds`, `value_attained`
-   and `scaling_rescale` are proved, so the witness is `rescaleHalfLine Bool 1 Q`, the restriction to $[0,1]$ of a
-   policy $Q$ that attains $W_2$ (`Incognita.P017.value_attained`), with $V=W_2$, which is finite
-   (`Incognita.P017.value_bounds`); the bound is `Incognita.P017.riskAt_div_sqrt_rescaleHalfLine` with $L=1$.
+2. **The witness of `lem:pulled` and `lem:invariant`(i)** (solved: `Incognita.P017.exists_forall_riskAt_le`). Both
+   assume a policy $Q\in\mathcal W$ with $r_u(Q,h)\le V\sqrt u$ for all $u\in(0,1]$ and $h$. The witness is the
+   restriction to $[0,1]$ of a policy that attains $W_2$ (`Incognita.P017.value_attained`), with $V=W_2$, which is
+   finite (`Incognita.P017.value_bounds`).

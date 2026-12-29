@@ -1,0 +1,31 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P017.invariant_scaled
+sha256 598a3837b8edf68a1ba55620de928cb01d91338a1301a9a991834a3e8fa7604a
+constant theorem Incognita.Statements.P017.invariant_scaled
+constant inductive Incognita.StochasticBandits.LimitGame.IsExchangeablePrior
+constant inductive Incognita.StochasticBandits.LimitGame.IsInvariantPolicy
+constant inductive Incognita.StochasticBandits.LimitGame.IsLimitPolicy
+constant def Incognita.StochasticBandits.LimitGame.Omega
+constant def Incognita.StochasticBandits.LimitGame.allocations
+constant def Incognita.StochasticBandits.LimitGame.filtration
+constant def Incognita.StochasticBandits.LimitGame.invariantBayesValue
+constant def Incognita.StochasticBandits.LimitGame.likelihood
+constant def Incognita.StochasticBandits.LimitGame.likelihoodAt
+constant def Incognita.StochasticBandits.LimitGame.loss
+constant def Incognita.StochasticBandits.LimitGame.lossAt
+constant def Incognita.StochasticBandits.LimitGame.risk
+constant def Incognita.StochasticBandits.LimitGame.riskAt
+constant def Incognita.StochasticBandits.LimitGame.scaledPrior
+constant def Incognita.StochasticBandits.LimitGame.shiftMap
+constant def Incognita.StochasticBandits.LimitGame.translate
+constant constructor Incognita.StochasticBandits.LimitGame.IsExchangeablePrior.mk
+constant constructor Incognita.StochasticBandits.LimitGame.IsInvariantPolicy.mk
+constant constructor Incognita.StochasticBandits.LimitGame.IsLimitPolicy.mk
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_3
+constant theorem Incognita.StochasticBandits.LimitGame.likelihood._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.likelihoodAt._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.shiftMap._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.shiftMap._proof_2
