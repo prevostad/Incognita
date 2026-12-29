@@ -52,6 +52,15 @@ and its witness is `Incognita.P018.<name>_satisfiable`, in `Incognita/P018/Witne
 | lem:agree | lemma | `values_agree` | frozen; decision 14 |
 | cor:product | corollary | `product_value` | frozen; decision 15 |
 | prop:shift | proposition | `shift_regular` (first claim and (i)), `shift_value` ((ii)-(iv)) | frozen; decisions 11, 15 |
+| lem:cont | proved | `Incognita.P018.mean_tv_kl` | in `Incognita/P018/ModelContinuity.lean`, as in the paper: LMLExplore's bound of a difference of integrals by the total variation, and its Pinsker inequality |
+| lem:cont | proved | `Incognita.P018.model_continuous` | in `Incognita/P018/ModelContinuity.lean`, as in the paper; near `θ ∈ Θ_1` its best arm stays the only optimal arm (`Incognita.P018.eventually_forall_mean_lt`) |
+| lem:value | proved | `Incognita.P018.information_ge` | (a), in `Incognita/P018/Value.lean`, as in the paper |
+| lem:value | proved | `Incognita.P018.value_attained` | (b), in `Incognita/P018/Value.lean`, as in the paper; the minimiser is in a box that depends neither on `𝒟` nor on `c` (`Incognita.P018.exists_mem_box_programme_eq`) |
+| lem:value | proved | `Incognita.P018.value_convex` | (c), in `Incognita/P018/Value.lean`. The sublevel sets in `c` are projections of closed sets along the compact box, in place of subsequences (for convenience) |
+| lem:value | proved | `Incognita.P018.value_continuous` | (d), in `Incognita/P018/ValueContinuity.lean`. The margin of `x + ε` is that of the paper; the information is jointly lower semicontinuous in `(θ, c, ϑ)`, products `∞ · 0` included, and the compact set `𝒟` replaces the subsequences (for convenience). The common step with `lem:usc` is `Incognita.P018.eventually_programme_lt` |
+| lem:usc | proved | `Incognita.P018.value_semicontinuous` | in `Incognita/P018/ValueContinuity.lean`, from `Incognita.P018.eventually_programme_lt`. That `c` is finite and `g ≤ 1` is not used |
+| lem:regular | proved | `Incognita.P018.regular_of_dense` | in `Incognita/P018/ValueContinuity.lean`, as in the paper |
+| cor:product | proved | `Incognita.P018.product_value` | in `Incognita/P018/ProductValue.lean`, as in the paper (`Incognita.P018.forall_alternatives_iff_of_product`). Compactness and `K ≥ 2` are not used |
 | lem:laplace, lem:quant, lem:schedule, lem:evid, lem:source, lem:bidding, lem:goods, lem:paths, lem:ucb | lemma | - | not frozen yet: plan, item 1 |
 | thm:main, thm:pointwise, thm:almost, thm:generic, thm:finite | theorem | - | not frozen yet: plan, item 2 |
 | prop:frontier, prop:literal, prop:fixed | proposition | - | not frozen yet: plan, item 2 |
