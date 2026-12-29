@@ -8,6 +8,9 @@ module
 public import Incognita.P001.BoundsValue
 public import Incognita.P001.ValuesAttained
 public import Incognita.P017.TwoArmSpider
+public import Incognita.P017.ValueAttained
+public import Incognita.P017.ValueBounds
+public import Incognita.P017.ValueWindow
 public import Incognita.StochasticBandits.AnytimeGameChecks
 public import Incognita.StochasticBandits.LocalFamily
 public import Incognita.StochasticBandits.PosteriorStatesChecks
@@ -24,6 +27,18 @@ values of the games have no hypothesis but `K ≥ 2`: their witness is `K = 2`. 
 priors use `V_1 = 0 < V_2` (`value_one_lt_value_two`), and those on the states the prior that gives
 the mass `1/2` to `(1, -1)` and to `(-1, 1)` (`pairPrior_satisfiable`). The spider of
 `lem:spider` and `lem:optspider` is the policy that follows the leader (`exists_isSpider_optimal`).
+The policy of `lem:pulled` and `lem:invariant`(i) is the restriction to `[0, 1]` of a policy that
+attains the anytime value `W_2`, which is finite (`exists_forall_riskAt_le`).
+
+**Statements without a witness.** The seven statements `window`, `follow`, `blowup`, `one_leader`,
+`excursions`, `ends` and `minimal` (Lemmas `lem:window`, `lem:follow`, `lem:blowup`,
+`lem:oneleader`, `lem:excursions`, `lem:ends` and `lem:minimal`) have none, and cannot have one:
+they are stated in the paper under Assumption `ass:good` (`LimitGame.IsGoodPolicy`), a policy that
+is good at all times, and Theorem `thm:strict` says that there is no such policy. They are the steps
+of its proof by contradiction. By the owner's decision (2026-12-27) they are frozen as printed,
+without a witness; in its place the contradiction itself is to be proved, as `strict`, and each of
+the seven is to be proved by its own argument, without `strict` nor any other proof that the
+assumption is contradictory.
 -/
 
 @[expose] public section
@@ -309,5 +324,71 @@ lemma optspider_satisfiable :
           localPayoff v r R' ≤ localPayoff v r R :=
   let ⟨hv, hw, _, R, hR, hmax⟩ := exists_isSpider_optimal
   ⟨inferInstance, _, _, R, hv, hw, hR, fun r _ ↦ hmax r⟩
+
+/-! ### Lemmas `lem:pulled`, `lem:invariant` and `lem:affine` -/
+
+/-- A limit policy on `[0, 1]` for two arms with `r_u(Q, h) ≤ V √u` for all `u ∈ (0, 1]` and `h`:
+the restriction to `[0, 1]` of a policy that attains `W_2`, with `V = W_2 < ∞`. -/
+lemma exists_forall_riskAt_le :
+    ∃ (V : ℝ≥0) (Q : Measure (Omega Bool)), IsLimitPolicy Bool Q ∧
+      ∀ u : I, 0 < u → ∀ h : Bool → ℝ, riskAt Q h u ≤ V * ENNReal.ofReal √(u : ℝ) := by
+  obtain ⟨Q, hQ, hW⟩ := (value_attained (α := Bool)).1
+  have hfin : anytimeValue Bool ≠ ⊤ :=
+    ((value_bounds (α := Bool)).2.2.1.trans_lt (value_bounds (α := Bool)).2.2.2.1).ne
+  refine ⟨(anytimeValue Bool).toNNReal, rescaleHalfLine Bool 1 Q,
+    isLimitPolicy_rescaleHalfLine hQ one_pos, fun u hu h ↦ ?_⟩
+  have hu' : (0 : ℝ) < u := unitInterval.coe_pos.2 hu
+  have hpos : 0 < unitToHalfLine 1 u := by
+    rw [← NNReal.coe_pos, coe_unitToHalfLine]
+    simpa using hu'
+  rw [ENNReal.coe_toNNReal hfin, ← ENNReal.div_le_iff
+    (ENNReal.ofReal_pos.2 (Real.sqrt_pos.2 hu')).ne' ENNReal.ofReal_ne_top]
+  have key := riskAt_div_sqrt_rescaleHalfLine one_pos Q h u
+  rw [NNReal.coe_one, Real.sqrt_one, one_smul] at key
+  rw [← key, ← hW]
+  exact le_iSup₂_of_le (unitToHalfLine 1 u) hpos (le_iSup_of_le h le_rfl)
+
+/-- `pulled`: two arms and the policy of `exists_forall_riskAt_le`, at `u = 1`. -/
+lemma pulled_satisfiable :
+    Nontrivial Bool ∧ (∃ (V : ℝ≥0) (Q : Measure (Omega Bool)), IsLimitPolicy Bool Q ∧
+      ∀ u : I, 0 < u → ∀ h : Bool → ℝ, riskAt Q h u ≤ V * ENNReal.ofReal √(u : ℝ)) ∧
+        ∃ u : I, 0 < u :=
+  ⟨inferInstance, exists_forall_riskAt_le, 1, one_pos⟩
+
+/-- `invariant_policy`: two arms and the policy of `exists_forall_riskAt_le`. -/
+lemma invariant_policy_satisfiable :
+    Nontrivial Bool ∧ ∃ (V : ℝ≥0) (Q : Measure (Omega Bool)), IsLimitPolicy Bool Q ∧
+      ∀ u : I, 0 < u → ∀ h : Bool → ℝ, riskAt Q h u ≤ V * ENNReal.ofReal √(u : ℝ) :=
+  ⟨inferInstance, exists_forall_riskAt_le⟩
+
+/-- `invariant_minimax`: two arms; the prior of `pairPrior_satisfiable` is one of the priors of the
+supremum. -/
+lemma invariant_minimax_satisfiable :
+    Nontrivial Bool ∧ ∃ ρ : Measure (Bool → ℝ), IsProbabilityMeasure ρ ∧
+      (∃ F : Finset (Bool → ℝ), ρ (↑F)ᶜ = 0) ∧ IsExchangeablePrior ρ := by
+  classical
+  obtain ⟨ρ, hρ, hP, hex, _⟩ := pairPrior_satisfiable
+  refine ⟨inferInstance, ρ, hP,
+    ⟨{fun b ↦ if b then 1 else -1, fun b ↦ if b then -1 else 1}, ?_⟩, hex⟩
+  rw [hρ]
+  simp
+
+/-- `invariant_scaled`: two arms, `t = 1`, the prior of `pairPrior_satisfiable` and an invariant
+policy. -/
+lemma invariant_scaled_satisfiable :
+    Nontrivial Bool ∧ ∃ (t : I) (ρ : Measure (Bool → ℝ)) (Q : Measure (Omega Bool)), 0 < t ∧
+      IsProbabilityMeasure ρ ∧ (∃ F : Finset (Bool → ℝ), ρ (↑F)ᶜ = 0) ∧ IsExchangeablePrior ρ ∧
+        IsInvariantPolicy Bool Q :=
+  let ⟨_, ρ, hP, hF, hex⟩ := invariant_minimax_satisfiable
+  let ⟨Q, hQ⟩ := exists_isInvariantPolicy (α := Bool)
+  ⟨inferInstance, 1, ρ, Q, one_pos, hP, hF, hex, hQ⟩
+
+/-- `affine`: two arms, the prior of `pairPrior_satisfiable` and the state of `state_mem`. -/
+lemma affine_satisfiable :
+    Nontrivial Bool ∧ ∃ (ρ : Measure (Bool → ℝ)) (s₀ : (Bool → ℝ) × (Bool → ℝ)),
+      IsFiniteMeasure ρ ∧ IsExchangeablePrior ρ ∧ (∀ j l, j ≠ l → 0 < ρ {g | g j ≠ g l}) ∧
+        s₀ ∈ stateSpace Bool :=
+  let ⟨ρ, _, _, hρ, hnd⟩ := pairPrior_satisfiable
+  ⟨inferInstance, ρ, _, inferInstance, hρ, hnd, state_mem⟩
 
 end Incognita.P017

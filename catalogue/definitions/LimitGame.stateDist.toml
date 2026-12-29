@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.stateDist"
+module = "Incognita.StochasticBandits.TieWindows"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "lem:window"
+meaning = "The Euclidean distance of two states, seen in R^K x R^K."
+conventions = "Mathlib's dist of WithLp 2 (EuclideanSpace R alpha x EuclideanSpace R alpha), not that of the plain product, which is that of the maximum norm."
+source = "[INC-P017, Lemma lem:window]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.stateDist_eq_dist"]
+exclusion = []
+non_vacuity = []

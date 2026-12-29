@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.IsLeastFavourableLimit"
+module = "Incognita.StochasticBandits.TieWindows"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "lem:prior"
+meaning = "A limit of least favourable priors: an exchangeable measure on S of mass at most 1, with rho(g_i != g_k) > 0 for i != k, that is the limit, against the continuous functions that tend to 0 at infinity, of finitely supported exchangeable probabilities rho^n with b(rho^n) >= V_K - 1/n."
+conventions = "The paper's n >= 1 is n + 1 with n >= 0. Its existence is the frozen statement prior_limit."
+source = "[INC-P017, Lemma lem:prior]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []
