@@ -1,0 +1,26 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P018.shift_value
+sha256 c0667c35771696b5dd60d43bc66dda483eb6ebb0ae377c1fb0cd10212ffa6392
+constant def Incognita.BatchedBandits.allocationCost
+constant def Incognita.BatchedBandits.minGap
+constant def Incognita.TransferBandits.CommonShiftParam
+constant inductive Incognita.TransferBandits.StructuredModel
+constant def Incognita.TransferBandits.bernoulliSourceModel
+constant def Incognita.TransferBandits.commonShiftModel
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.Statements.P018.shift_value
+constant def Incognita.TransferBandits.StructuredModel.alternatives
+constant def Incognita.TransferBandits.StructuredModel.information
+constant constructor Incognita.TransferBandits.StructuredModel.mk
+constant def Incognita.TransferBandits.StructuredModel.programme
+constant def Incognita.TransferBandits.StructuredModel.source
+constant def Incognita.TransferBandits.StructuredModel.sourceKL
+constant def Incognita.TransferBandits.StructuredModel.suboptimalAt
+constant def Incognita.TransferBandits.StructuredModel.target
+constant def Incognita.TransferBandits.StructuredModel.targetKL
+constant def Incognita.TransferBandits.StructuredModel.uniqueOptimal
+constant def Incognita.TransferBandits.StructuredModel.value
+constant theorem Incognita.TransferBandits.bernoulliSourceModel._proof_1
+constant theorem Incognita.TransferBandits.commonShiftModel._proof_1
+constant theorem Incognita.TransferBandits.threeScenarioModel._proof_5

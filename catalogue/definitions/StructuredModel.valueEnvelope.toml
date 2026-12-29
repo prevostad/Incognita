@@ -11,4 +11,4 @@ source = "[INC-P018, def:envelope]"
 witness = []
 known_cases = ["Incognita.TransferBandits.StructuredModel.valueEnvelope_eq_limsup", "Incognita.TransferBandits.StructuredModel.value_le_valueEnvelope"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P018.value_semicontinuous_satisfiable"]

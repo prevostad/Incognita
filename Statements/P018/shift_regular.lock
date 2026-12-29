@@ -1,0 +1,30 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P018.shift_regular
+sha256 36750b3b3313ee759d0cedc6b6f5f6b1598780a4aa8dc50f03a2889acd3abb5e
+constant def Incognita.BatchedBandits.allocationCost
+constant def Incognita.TransferBandits.CommonShiftParam
+constant inductive Incognita.TransferBandits.StructuredModel
+constant def Incognita.TransferBandits.bernoulliSourceModel
+constant def Incognita.TransferBandits.commonShiftModel
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.Statements.P018.shift_regular
+constant inductive Incognita.TransferBandits.StructuredModel.HasContinuousDivergences
+constant def Incognita.TransferBandits.StructuredModel.IsRegular
+constant def Incognita.TransferBandits.StructuredModel.alternatives
+constant def Incognita.TransferBandits.StructuredModel.closedAlternatives
+constant def Incognita.TransferBandits.StructuredModel.closedValue
+constant def Incognita.TransferBandits.StructuredModel.information
+constant constructor Incognita.TransferBandits.StructuredModel.mk
+constant def Incognita.TransferBandits.StructuredModel.programme
+constant def Incognita.TransferBandits.StructuredModel.source
+constant def Incognita.TransferBandits.StructuredModel.sourceKL
+constant def Incognita.TransferBandits.StructuredModel.suboptimalAt
+constant def Incognita.TransferBandits.StructuredModel.target
+constant def Incognita.TransferBandits.StructuredModel.targetKL
+constant def Incognita.TransferBandits.StructuredModel.uniqueOptimal
+constant def Incognita.TransferBandits.StructuredModel.value
+constant theorem Incognita.TransferBandits.bernoulliSourceModel._proof_1
+constant theorem Incognita.TransferBandits.commonShiftModel._proof_1
+constant theorem Incognita.TransferBandits.threeScenarioModel._proof_5
+constant constructor Incognita.TransferBandits.StructuredModel.HasContinuousDivergences.mk

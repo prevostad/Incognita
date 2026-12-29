@@ -11,4 +11,4 @@ source = "[INC-P018, def:model]"
 witness = ["Incognita.TransferBandits.threeScenarioModel"]
 known_cases = ["Incognita.TransferBandits.commonShiftModel_target_mean", "Incognita.TransferBandits.commonShiftModel_source_mean"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P018.change_of_measure_satisfiable", "Incognita.P018.exchange_prior_satisfiable", "Incognita.P018.exchange_source_satisfiable", "Incognita.P018.information_ge_satisfiable", "Incognita.P018.lower_finite_satisfiable", "Incognita.P018.lower_source_satisfiable", "Incognita.P018.lower_truncated_satisfiable", "Incognita.P018.mean_tv_kl_satisfiable", "Incognita.P018.model_continuous_satisfiable", "Incognita.P018.product_value_satisfiable", "Incognita.P018.regular_of_dense_satisfiable", "Incognita.P018.shift_regular_satisfiable", "Incognita.P018.shift_value_satisfiable", "Incognita.P018.value_attained_satisfiable", "Incognita.P018.value_continuous_satisfiable", "Incognita.P018.value_convex_satisfiable", "Incognita.P018.value_semicontinuous_satisfiable", "Incognita.P018.values_agree_satisfiable"]
