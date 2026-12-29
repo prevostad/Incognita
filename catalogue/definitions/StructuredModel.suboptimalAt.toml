@@ -11,4 +11,4 @@ source = "[INC-P018, def:model]"
 witness = []
 known_cases = ["Incognita.TransferBandits.StructuredModel.mem_suboptimalAt_iff"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P018.model_continuous_satisfiable"]

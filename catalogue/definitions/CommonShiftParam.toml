@@ -11,4 +11,4 @@ source = "[INC-P018, prop:shift]"
 witness = []
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P018.shift_regular_satisfiable", "Incognita.P018.shift_value_satisfiable"]

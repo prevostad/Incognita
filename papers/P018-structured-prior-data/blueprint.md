@@ -3,12 +3,15 @@
 Lean names of the paper's nodes. Statuses are computed by the audit, not stored here.
 
 The paper has about forty results to freeze, the lemmas of its appendices included. They do not fit in
-one statements pull request (AGENTS.md §6.1). The first one adds the definitions of the model, of the
-value, of the evidence, of the schedules and of the price of `d` goods, with their checks, and freezes
-nothing. The next ones are described in "Plan of the next pull requests"; they also define the objects
-marked *planned* below.
+one statements pull request (AGENTS.md §6.1). The first one added the definitions of the model, of the
+value, of the evidence, of the schedules and of the price of `d` goods, with their checks. The second one
+freezes the results on the value and the lower bounds: twelve results, in eighteen statements. The next
+ones are described in "Plan of the next pull requests"; they also define the objects marked *planned*
+below.
 
-All the names without a namespace are in `Incognita.TransferBandits`.
+The names of definitions without a namespace are in `Incognita.TransferBandits`. The frozen statements
+are in `Incognita.Statements.P018`, one file each; the proof of `<name>` will be `Incognita.P018.<name>`,
+and its witness is `Incognita.P018.<name>_satisfiable`, in `Incognita/P018/Witnesses.lean`.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -31,12 +34,32 @@ All the names without a namespace are in `Incognita.TransferBandits`.
 | def:good | definition | `goodStacks` | `EvidenceSchedule.lean`; decision 9 |
 | lem:quant | definition | `StructuredModel.IsCellPrecision` | `EvidenceSchedule.lean`: the conclusions (a) and (b), which (S2) also uses; decision 9 |
 | def:slow | definition | `StructuredModel.IsSlowSchedule` | `EvidenceSchedule.lean`; decision 9 |
-| def:ptc | definition | `StructuredModel.suboptimalBy` (`𝓑^g_k`) | `StructuredModel.lean`; the learner itself (alg:ptc) is *planned*, third pull request |
+| def:ptc | definition | `StructuredModel.suboptimalBy` (`𝓑^g_k`) | `StructuredModel.lean`; the learner itself (alg:ptc) is *planned* |
 | def:fixed | definition | `Schedule.constant` | `EvidenceSchedule.lean`: the schedule; the learner is that of alg:ptc |
 | def:goods | definition | `purchaseSet` (`P_i`), `IsPurchasePath`, `purchasePrice` (`Γ`), `priceOfGoods` (`Γ_d`) | `Incognita/TransferBandits/PurchasePrice.lean`; decision 10 |
 | def:three | definition | `bernoulliSourceModel`, `threeScenarioMean`, `threeScenarioModel` | `Incognita/TransferBandits/StructuredExamples.lean`; decision 11 |
 | prop:shift | definition | `CommonShiftParam`, `commonShiftModel` | `StructuredExamples.lean`: the model of the statement; decision 11 |
-| def:epochs, def:missing, def:apaths, def:apt, def:safe | definition | - | *planned*, fourth pull request |
+| def:epochs, def:missing, def:apaths, def:apt, def:safe | definition | - | *planned*, with the anytime learner |
+| lem:regular | lemma | `regular_of_dense` | frozen |
+| lem:cont | lemma | `mean_tv_kl` (the two inequalities), `model_continuous` (the other claims) | frozen; decision 12 |
+| lem:value | lemma | `information_ge` (a), `value_attained` (b), `value_convex` (c), `value_continuous` (d) | frozen; decision 2 |
+| lem:usc | lemma | `value_semicontinuous` | frozen |
+| lem:change | lemma | `change_of_measure` | frozen; decision 13 |
+| lem:exchange | lemma | `exchange_prior` (a), `exchange_source` (b) | frozen; decisions 13, 14 |
+| lem:truncated | lemma | `lower_truncated` | frozen; decision 14 |
+| lem:lower | lemma | `lower_source` ((a) and (b)) | frozen; decision 14 |
+| lem:lower-finite | lemma | `lower_finite` | frozen; decision 14 |
+| lem:agree | lemma | `values_agree` | frozen; decision 14 |
+| cor:product | corollary | `product_value` | frozen; decision 15 |
+| prop:shift | proposition | `shift_regular` (first claim and (i)), `shift_value` ((ii)-(iv)) | frozen; decisions 11, 15 |
+| lem:laplace, lem:quant, lem:schedule, lem:evid, lem:source, lem:bidding, lem:goods, lem:paths, lem:ucb | lemma | - | not frozen yet: plan, item 1 |
+| thm:main, thm:pointwise, thm:almost, thm:generic, thm:finite | theorem | - | not frozen yet: plan, item 2 |
+| prop:frontier, prop:literal, prop:fixed | proposition | - | not frozen yet: plan, item 2 |
+| lem:plan, lem:risk, lem:run, lem:tolerance | lemma | - | not frozen yet: plan, item 2 |
+| cor:noprior, cor:budget | corollary | - | not frozen yet: plan, item 2 |
+| thm:price | theorem | - | not frozen yet: plan, item 3 |
+| prop:three | proposition | - | not frozen yet: plan, item 3 |
+| lem:explore, lem:epochs, lem:cost, lem:purchases | lemma | - | not frozen yet: plan, item 3 |
 
 ### Checks of the definitions
 
@@ -61,8 +84,14 @@ They are in the files of the definitions.
 | `StructuredModel.IsSlowSchedule` | `IsSlowSchedule.maxPulls_eq` (the consequence stated in (S1)); a witness is Lemma `lem:schedule`, to freeze |
 | `purchasePrice`, `priceOfGoods` | `purchasePrice_of_monotone`, `priceOfGoods_one` (`Γ_1 = 1`), `one_le_priceOfGoods` |
 
-`non_vacuity` is empty in the catalogue entries: no frozen statement uses the definitions yet. The pull
-requests that freeze the statements fill it.
+In the catalogue entries, `non_vacuity` lists the witnesses of the frozen statements that use the
+definition, directly or through another definition. It is empty for the definitions of the evidence, of
+the schedules and of the goods, which no frozen statement uses yet.
+
+The witnesses use one model, `pairModel`: two arms and two sources, `θ ∈ {0, 1}²`, the arm `false` and its
+source of law `Ber(1/4 + θ_false/2)`, the arm `true` and its source of law `Ber(1/2)`. Its parameter
+`(0, 0)` has an alternative, so the constraints are not empty. The learner is P016's KL-UCB. For the common
+shift, `μ = (1/4, 1/2)`, `b = 0`, `μ̲ = 1/8` and `b̄ = 1`.
 
 ## Modelling decisions
 
@@ -111,23 +140,105 @@ requests that freeze the statements fill it.
 11. **Examples.** Real means are projected on `[0, 1]`; the lemmas on the means show that the projection does
     nothing. In the three-scenario model the parameters `θ, ϑ_1, ϑ_2` and the arms `1, 2, 3` are `0, 1, 2`.
     In the common-shift model the set `𝒥 ⊂ [K]` is a `Set α`, and the sources are its elements.
+12. **Total variation.** Mathlib's `tvDist P Q` is the total mass of `|P - Q|`, twice the paper's distance:
+    the inequalities are written with `tvDist / 2`.
+13. **Densities.** `λ_T(ϑ)` is P016's `priorLogRatio (P θ) (P ϑ)`, in `EReal`, `⊤` on the singular part. It is
+    one version of the density; another one changes the events of these lemmas on a `ℙ_θ`-null set only.
+    The change of measure is on the space of the stacks, as in P016's statement of the same name; the
+    online randomisation is there explicit, and the learner is given by its choice functions.
+14. **Regret against value.** The regret is real and the value is in `[0, ∞]`. The value is at most `H_θ`, by
+    `lem:value`(b), so the lower bounds for source data use its `toReal`. The realised value may be `∞` on
+    a null set, so `lower_finite` compares in `[0, ∞]`, with `ε log T` on the side of the regret, and
+    `values_agree` writes `|a - b|` as `(a - b) + (b - a)` with the truncated subtraction. A probability
+    that tends to `0` is a limit in `[0, ∞]` along the integers `T`.
+15. **Quotients in `[0, ∞]`.** In `cor:product` and `prop:shift` the divergences in the denominators are
+    positive and finite, so the quotients are those of the reals, and `sup ∅ = 0` is that of `[0, ∞]`.
 
 ## Back-translations
 
-No frozen statement yet.
+The frozen statements, read from Lean alone. In all of them, `M` is a structured model: a type `Θ` of
+parameters and, for each `θ`, laws on `[0, 1]` for the arms and for the sources. There are `K ≥ 2` arms and
+finitely many sources, possibly none; `Θ` is a compact metric space; and all the divergences
+`κ_k(θ, ϑ)`, `κ'_j(θ, ϑ)` are finite and continuous in the pair (except in the two statements on the common
+shift, where this is proved). `Θ_1` is the set of the `θ` for which every arm but `k⋆` has a positive gap.
+"Consistent" is: for every `ϑ ∈ Θ` and `α > 0`, the mean regret under `ϑ` is `o(T^α)`. "None" means no
+difference but those of form, listed in the docstrings and in the decisions above. That `Θ` is nonempty is
+never a hypothesis: it follows from `θ ∈ Θ`, and `mean_tv_kl`, `model_continuous` and
+`value_semicontinuous` hold for an empty `Θ` too.
+
+- `regular_of_dense`: let `θ ∈ Θ_1`. If, for every set `S` of sources, each point of `𝓐̄_θ` with
+  `κ'_j(θ, ·) = 0` on `S` is a limit of points of `𝓐_θ` with the same property, then `V_θ(c) = V̄_θ(c)` for
+  every `c ∈ [0, ∞]^𝒥`. The same conclusion holds if `𝓐_θ = 𝓐̄_θ`, and if `Θ` is finite. Differences with
+  `lem:regular`: none.
+- `mean_tv_kl`: for all `θ, ϑ` and `k`, the means of the arm `k` differ by at most half of the total mass of
+  `|ν_{θ,k} - ν_{ϑ,k}|`, which is at most `√(κ_k(θ, ϑ)/2)`. Differences with the first sentence of
+  `lem:cont`: none.
+- `model_continuous`: as `ϑ → θ`, the laws of each arm and of each source under `ϑ` tend in total variation
+  to those under `θ`; the mean of each arm and the best mean are continuous in `θ`; for each `k`, the set of
+  the `θ` for which `k` has a positive gap is open, and so is `Θ_1`; `1` plus the supremum of all the
+  divergences is finite. Differences with the rest of `lem:cont`: the maximum over `Θ × Θ` is a supremum.
+- `information_ge`: let `θ ∈ Θ_1` and `ϑ ∈ 𝓐̄_θ`. The sum of `κ_k(θ, ϑ)` over the arms `k ≠ k⋆` is at least twice
+  the square of the smallest positive gap under `θ`. Differences with `lem:value`(a): none.
+- `value_attained`: let `θ ∈ Θ_1` and `𝒟 ⊆ 𝓐̄_θ`. The function `c ↦ W_θ(𝒟; c)` on `[0, ∞]^𝒥` is nonincreasing
+  for the coordinatewise order. For every `c`, `W_θ(𝒟; c) ≤ H_θ`, and some finite `x ≥ 0` satisfies all the
+  constraints of `𝒟`, has the cost `W_θ(𝒟; c)`, and has `x_k ≤ H_θ/Δ_min` for `k ≠ k⋆`. Differences with
+  `lem:value`(b): none.
+- `value_convex`: under the same hypotheses, `W_θ(𝒟; ·)` is convex on `[0, ∞)^𝒥` and lower semicontinuous on
+  `[0, ∞]^𝒥`. Differences with `lem:value`(c): none.
+- `value_continuous`: if moreover `𝒟` is closed, `W_θ(𝒟; ·)` is continuous on `[0, ∞]^𝒥`. Differences with
+  `lem:value`(d): none.
+- `value_semicontinuous`: let `c ∈ [0, ∞)^𝒥` and `g ∈ [0, 1]`. On `Θ_1`, the functions `θ ↦ Φ^g_θ(c)` and
+  `θ ↦ V̄_θ(c)` are upper semicontinuous, and `V_θ(c) ≤ V^♯_θ(c) ≤ V̄_θ(c)`. Differences with `lem:usc`: none.
+- `change_of_measure`: let `θ ∈ Θ_1`, `ϑ ∈ Θ`, `T ≥ 1`. The prior data have the law `P ϑ` under `ϑ`, an
+  independent variable has the law `Q`, and the stacks of the arms are independent of them; the arm of
+  each round is a measurable function of the prior data, of this variable and of the past. For every
+  measurable set `E` of values of (prior data, variable, history of `T` rounds) and every real `z`, the
+  probability under `θ` that these data are in `E` and that `λ_T(ϑ)` plus the log-likelihood ratios of the
+  rewards received is at most `z` is at most `e^z` times the probability of `E` under `ϑ`. Differences with
+  `lem:change`: none.
+- `exchange_prior`: let `θ ∈ Θ_1`, `ϑ ∈ 𝓐_θ`, `δ ∈ (0, 1)`, `B > 0`, any prior data and a consistent learner.
+  The probability under `θ` that `λ_T(ϑ) + ∑_{k≠k⋆} κ_k(θ, ϑ) N_k(T) ≤ (1 - δ) log T` and that
+  `N_k(T) ≤ B log T` for each `k ≠ k⋆` tends to `0`. Differences with `lem:exchange`(a): none.
+- `exchange_source`: the same with source data whose sizes are size rules, and a set `S` of sources with
+  `κ'_j(θ, ϑ) = 0`: `λ_T(ϑ)` is replaced by `∑_{j∉S} κ'_j(θ, ϑ) N'_j(T)`, and `N'_j(T) ≤ B log T` is added for
+  each `j ∉ S`. Differences with `lem:exchange`(b): none.
+- `lower_truncated`: let the sizes be size rules, `θ ∈ Θ_1`, `B > 0`, `ε > 0` and a consistent learner. The
+  probability under `θ` that `R_T < (V_θ(c) - ε) log T` tends to `0`, where `c_j` is `N'_j(T)/log T` if this
+  is at most `B` and `∞` otherwise. Differences with `lem:truncated`: none.
+- `lower_source`: let the sizes be size rules, `θ ∈ Θ_1`, `ε > 0` and a consistent learner. For every `B > 0`,
+  the probability under `θ` that `R_T < (V_θ(c_T) - ε) log T` and all the ratios `c_{T,j}` are at most `B`
+  tends to `0`. If `θ` is regular, the probability of the first event alone tends to `0`. Differences with
+  `lem:lower`: none.
+- `lower_finite`: let `Θ` be finite, any prior data, `θ ∈ Θ_1`, `ε > 0` and a consistent learner. The
+  probability under `θ` that `R_T + ε log T < v_T` tends to `0`, where `v_T` is the least cost of an `x ≥ 0`
+  with `∑_{k≠k⋆} x_k κ_k(θ, ϑ) + λ_T(ϑ) ≥ log T` for every `ϑ ∈ 𝓐_θ`. Differences with `lem:lower-finite`:
+  none.
+- `values_agree`: let `Θ` be finite, source data whose sizes are size rules, and `θ ∈ Θ_1`. The mean under `θ`
+  of `|v_T/log T - V_θ(c_T)|` tends to `0`. Differences with `lem:agree`: none.
+- `product_value`: let `Θ` be a product over the arms of compact metric spaces, with one source for each arm,
+  such that the laws of the arm `k` and of the source `k` are equal under two parameters with the same
+  coordinate `k`. For `θ ∈ Θ_1` and `c ∈ [0, ∞)^K`, `V_θ(c)` is the sum over `k ≠ k⋆` of `Δ_k` times the
+  supremum of `(1 - c_k κ'_k(θ, ϑ))_+/κ_k(θ, ϑ)` over the `ϑ` with `μ_k(ϑ) > μ⋆(θ)`. Differences with
+  `cor:product`: none.
+- `shift_regular`: let `μ̲ ∈ (0, 1/2)`, `b̄ > 0` and a set `𝒥` of arms. In the common-shift model all the
+  divergences are finite and continuous. If `θ = (μ, b) ∈ Θ_1` has all the `μ_k` and `μ_k + b` in
+  `(μ̲, 1 - μ̲)`, `|b| < b̄` and `b - Δ_k ≠ -b̄` for each `k ≠ k⋆`, then `θ` is regular. Differences with
+  the first claim and (i) of `prop:shift`: none.
+- `shift_value`: for such a `θ`, without the last condition: `V_θ(0) = ∑_{k≠k⋆} Δ_k/kl(μ_k, μ_{k⋆})`; if `𝒥` is
+  the set of the arms `k ≠ k⋆`, the value at infinite sizes is the least of the
+  `Δ_k/kl(μ_k, μ_k + Δ_min)`, `k ≠ k⋆`, when `b - Δ_min > -b̄`, and `0` when `b - Δ_min < -b̄`; if `𝒥` is the
+  set of all the arms, it is `0`. Differences with `prop:shift`(ii)-(iv): none.
 
 ## Plan of the next pull requests
 
-1. The value and the lower bounds, which need no new definition: Lemmas `lem:regular`, `lem:cont`,
-   `lem:value`, `lem:usc`, `lem:change`, `lem:exchange`, `lem:truncated`, `lem:lower`, `lem:lower-finite` and
-   `lem:agree`, Corollaries `cor:noprior`, `cor:budget` and `cor:product`, Proposition `prop:shift`.
-2. The evidence, the schedules and the goods, which need no new definition either: Lemmas `lem:laplace`,
+1. The evidence, the schedules and the goods, which need no new definition: Lemmas `lem:laplace`,
    `lem:quant`, `lem:schedule`, `lem:evid`, `lem:source`, `lem:bidding`, `lem:goods` and `lem:paths`, and
    Lemma `lem:ucb`.
-3. The learner `Plan-Test-Commit` (alg:ptc) and its results: Lemmas `lem:plan`, `lem:risk`, `lem:run` and
+2. The learner `Plan-Test-Commit` (alg:ptc) and its results: Lemmas `lem:plan`, `lem:risk`, `lem:run` and
    `lem:tolerance`, Theorems `thm:main`, `thm:pointwise`, `thm:almost`, `thm:generic` and `thm:finite`,
-   Propositions `prop:frontier`, `prop:literal` and `prop:fixed`. They may need two pull requests.
-4. The anytime learner (def:epochs, def:missing, def:apaths, def:apt, def:safe) and its results: Lemmas
+   Propositions `prop:frontier`, `prop:literal` and `prop:fixed`, and Corollaries `cor:noprior` and
+   `cor:budget`, each of which has a claim on this learner. They may need two pull requests.
+3. The anytime learner (def:epochs, def:missing, def:apaths, def:apt, def:safe) and its results: Lemmas
    `lem:explore`, `lem:epochs`, `lem:cost` and `lem:purchases`, Theorem `thm:price` and Proposition `prop:three`.
 
 Points to settle there:

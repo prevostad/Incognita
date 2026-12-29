@@ -1,0 +1,14 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P018.mean_tv_kl
+sha256 fae65111f66e8c9e8d8fc901694052294b9bcce40c7c7903b25381055a72c664
+constant inductive Incognita.TransferBandits.StructuredModel
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.Statements.P018.mean_tv_kl
+constant inductive Incognita.TransferBandits.StructuredModel.HasContinuousDivergences
+constant constructor Incognita.TransferBandits.StructuredModel.mk
+constant def Incognita.TransferBandits.StructuredModel.source
+constant def Incognita.TransferBandits.StructuredModel.sourceKL
+constant def Incognita.TransferBandits.StructuredModel.target
+constant def Incognita.TransferBandits.StructuredModel.targetKL
+constant constructor Incognita.TransferBandits.StructuredModel.HasContinuousDivergences.mk

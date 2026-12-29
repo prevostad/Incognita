@@ -1,0 +1,36 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P018.values_agree
+sha256 22967f2ff6d8aa01b47124abc064f632be489930eff7e2f510628af670ec9466
+constant def Incognita.BatchedBandits.allocationCost
+constant inductive Incognita.TransferBandits.IsSizeRule
+constant def Incognita.TransferBandits.IsSourceStrategy
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceSpace
+constant inductive Incognita.TransferBandits.StructuredModel
+constant def Incognita.TransferBandits.boxRestrict
+constant def Incognita.TransferBandits.boxSigma
+constant def Incognita.TransferBandits.priorLogRatio
+constant def Incognita.TransferBandits.sizeRatio
+constant def Incognita.TransferBandits.sourceCount
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.sourceLaw
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.Statements.P018.values_agree
+constant constructor Incognita.TransferBandits.IsSizeRule.mk
+constant inductive Incognita.TransferBandits.StructuredModel.HasContinuousDivergences
+constant def Incognita.TransferBandits.StructuredModel.alternatives
+constant def Incognita.TransferBandits.StructuredModel.information
+constant constructor Incognita.TransferBandits.StructuredModel.mk
+constant def Incognita.TransferBandits.StructuredModel.programme
+constant def Incognita.TransferBandits.StructuredModel.realisedValue
+constant def Incognita.TransferBandits.StructuredModel.source
+constant def Incognita.TransferBandits.StructuredModel.sourceKL
+constant def Incognita.TransferBandits.StructuredModel.sourcePrior
+constant def Incognita.TransferBandits.StructuredModel.suboptimalAt
+constant def Incognita.TransferBandits.StructuredModel.target
+constant def Incognita.TransferBandits.StructuredModel.targetKL
+constant def Incognita.TransferBandits.StructuredModel.uniqueOptimal
+constant def Incognita.TransferBandits.StructuredModel.value
+constant constructor Incognita.TransferBandits.StructuredModel.HasContinuousDivergences.mk

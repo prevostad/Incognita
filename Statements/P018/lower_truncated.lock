@@ -1,0 +1,46 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P018.lower_truncated
+sha256 8b1f4faf564d0563ed47c7bda9644c214074ee290b500f5c7debb07fc534198c
+constant def Incognita.BatchedBandits.allocationCost
+constant inductive Incognita.TransferBandits.IsSizeRule
+constant def Incognita.TransferBandits.IsSourceStrategy
+constant inductive Incognita.TransferBandits.PriorDataAlgorithm
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceSpace
+constant inductive Incognita.TransferBandits.StructuredModel
+constant def Incognita.TransferBandits.boxRestrict
+constant def Incognita.TransferBandits.boxSigma
+constant def Incognita.TransferBandits.onlineCount
+constant def Incognita.TransferBandits.onlineRegret
+constant def Incognita.TransferBandits.priorGame
+constant def Incognita.TransferBandits.sizeRatio
+constant def Incognita.TransferBandits.sourceCount
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.sourceLaw
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.Statements.P018.lower_truncated
+constant constructor Incognita.TransferBandits.IsSizeRule.mk
+constant constructor Incognita.TransferBandits.PriorDataAlgorithm.mk
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel
+constant def Incognita.TransferBandits.PriorDataAlgorithm.policy
+constant def Incognita.TransferBandits.PriorDataAlgorithm.stepKernel
+constant inductive Incognita.TransferBandits.StructuredModel.HasContinuousDivergences
+constant def Incognita.TransferBandits.StructuredModel.IsConsistentLearner
+constant def Incognita.TransferBandits.StructuredModel.alternatives
+constant def Incognita.TransferBandits.StructuredModel.information
+constant constructor Incognita.TransferBandits.StructuredModel.mk
+constant def Incognita.TransferBandits.StructuredModel.programme
+constant def Incognita.TransferBandits.StructuredModel.source
+constant def Incognita.TransferBandits.StructuredModel.sourceKL
+constant def Incognita.TransferBandits.StructuredModel.sourcePrior
+constant def Incognita.TransferBandits.StructuredModel.suboptimalAt
+constant def Incognita.TransferBandits.StructuredModel.target
+constant def Incognita.TransferBandits.StructuredModel.targetKL
+constant def Incognita.TransferBandits.StructuredModel.uniqueOptimal
+constant def Incognita.TransferBandits.StructuredModel.value
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel._f
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel.match_1
+constant theorem Incognita.TransferBandits.PriorDataAlgorithm.stepKernel._proof_1
+constant constructor Incognita.TransferBandits.StructuredModel.HasContinuousDivergences.mk

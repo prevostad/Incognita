@@ -11,4 +11,4 @@ source = "[INC-P018, def:game]"
 witness = []
 known_cases = ["Incognita.TransferBandits.onlineRegret_eq_sum_gap", "Incognita.TransferBandits.integral_onlineRegret"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P018.lower_finite_satisfiable", "Incognita.P018.lower_source_satisfiable", "Incognita.P018.lower_truncated_satisfiable"]

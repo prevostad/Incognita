@@ -1,0 +1,32 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P018.lower_finite
+sha256 6e5d5c661007f2235596b5c8923c4107976df6ad550a1a7ed9b3e7f8106200d9
+constant def Incognita.BatchedBandits.allocationCost
+constant inductive Incognita.TransferBandits.PriorDataAlgorithm
+constant inductive Incognita.TransferBandits.StructuredModel
+constant def Incognita.TransferBandits.onlineCount
+constant def Incognita.TransferBandits.onlineRegret
+constant def Incognita.TransferBandits.priorGame
+constant def Incognita.TransferBandits.priorLogRatio
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.Statements.P018.lower_finite
+constant constructor Incognita.TransferBandits.PriorDataAlgorithm.mk
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel
+constant def Incognita.TransferBandits.PriorDataAlgorithm.policy
+constant def Incognita.TransferBandits.PriorDataAlgorithm.stepKernel
+constant inductive Incognita.TransferBandits.StructuredModel.HasContinuousDivergences
+constant def Incognita.TransferBandits.StructuredModel.IsConsistentLearner
+constant def Incognita.TransferBandits.StructuredModel.alternatives
+constant constructor Incognita.TransferBandits.StructuredModel.mk
+constant def Incognita.TransferBandits.StructuredModel.realisedValue
+constant def Incognita.TransferBandits.StructuredModel.source
+constant def Incognita.TransferBandits.StructuredModel.sourceKL
+constant def Incognita.TransferBandits.StructuredModel.suboptimalAt
+constant def Incognita.TransferBandits.StructuredModel.target
+constant def Incognita.TransferBandits.StructuredModel.targetKL
+constant def Incognita.TransferBandits.StructuredModel.uniqueOptimal
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel._f
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel.match_1
+constant theorem Incognita.TransferBandits.PriorDataAlgorithm.stepKernel._proof_1
+constant constructor Incognita.TransferBandits.StructuredModel.HasContinuousDivergences.mk

@@ -11,4 +11,4 @@ source = "[INC-P018, def:three]"
 witness = []
 known_cases = ["Incognita.TransferBandits.gap_bernoulliSourceModel"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P018.shift_regular_satisfiable", "Incognita.P018.shift_value_satisfiable"]

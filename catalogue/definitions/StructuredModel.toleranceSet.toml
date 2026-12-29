@@ -11,4 +11,4 @@ source = "[INC-P018, def:tolvalue]"
 witness = []
 known_cases = ["Incognita.TransferBandits.StructuredModel.toleranceValue_zero"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P018.value_semicontinuous_satisfiable"]

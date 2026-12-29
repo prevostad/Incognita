@@ -11,4 +11,4 @@ source = "[INC-P018, prop:shift]"
 witness = []
 known_cases = ["Incognita.TransferBandits.commonShiftModel_target_mean", "Incognita.TransferBandits.commonShiftModel_source_mean"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P018.shift_regular_satisfiable", "Incognita.P018.shift_value_satisfiable"]

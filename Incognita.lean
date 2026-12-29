@@ -766,6 +766,7 @@ public import Incognita.P017.ValueBounds
 public import Incognita.P017.ValueMono
 public import Incognita.P017.ValueWindow
 public import Incognita.P017.Witnesses
+public import Incognita.P018.Witnesses
 public import Incognita.StochasticBandits.AnytimeGame
 public import Incognita.StochasticBandits.AnytimeGameChecks
 public import Incognita.StochasticBandits.ExpFamilyClasses
