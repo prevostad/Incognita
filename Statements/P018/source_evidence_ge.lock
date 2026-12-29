@@ -1,0 +1,43 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P018.source_evidence_ge
+sha256 362f74314865e6d2abd9faf26058fd1feacf581b191502b21c104f156e689e3c
+constant inductive Incognita.TransferBandits.Schedule
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceSpace
+constant inductive Incognita.TransferBandits.StructuredModel
+constant def Incognita.TransferBandits.cappedPulls
+constant def Incognita.TransferBandits.cellDist
+constant def Incognita.TransferBandits.cellFreq
+constant def Incognita.TransferBandits.cellLaw
+constant def Incognita.TransferBandits.dyadicCell
+constant def Incognita.TransferBandits.goodStacks
+constant def Incognita.TransferBandits.initialPulls
+constant def Incognita.TransferBandits.laplaceEvidence
+constant def Incognita.TransferBandits.sizeRatio
+constant def Incognita.TransferBandits.sourceCount
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.Statements.P018.source_evidence_ge
+constant def Incognita.TransferBandits.Schedule.level
+constant def Incognita.TransferBandits.Schedule.maxPulls
+constant constructor Incognita.TransferBandits.Schedule.mk
+constant def Incognita.TransferBandits.Schedule.radius
+constant def Incognita.TransferBandits.Schedule.start
+constant def Incognita.TransferBandits.Schedule.width
+constant inductive Incognita.TransferBandits.StructuredModel.HasContinuousDivergences
+constant inductive Incognita.TransferBandits.StructuredModel.IsCellPrecision
+constant inductive Incognita.TransferBandits.StructuredModel.IsSlowSchedule
+constant def Incognita.TransferBandits.StructuredModel.divergenceBound
+constant constructor Incognita.TransferBandits.StructuredModel.mk
+constant def Incognita.TransferBandits.StructuredModel.source
+constant def Incognita.TransferBandits.StructuredModel.sourceEvidence
+constant def Incognita.TransferBandits.StructuredModel.sourceKL
+constant def Incognita.TransferBandits.StructuredModel.target
+constant def Incognita.TransferBandits.StructuredModel.targetKL
+constant theorem Incognita.TransferBandits.dyadicCell._proof_2
+constant theorem Incognita.TransferBandits.dyadicCell._proof_3
+constant constructor Incognita.TransferBandits.StructuredModel.HasContinuousDivergences.mk
+constant constructor Incognita.TransferBandits.StructuredModel.IsCellPrecision.mk
+constant constructor Incognita.TransferBandits.StructuredModel.IsSlowSchedule.mk

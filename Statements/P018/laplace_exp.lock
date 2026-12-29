@@ -1,0 +1,10 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P018.laplace_exp
+sha256 ea9836323631003656e5beac00632228fded3bce7a009e78860e5641f25e5bd6
+constant def Incognita.TransferBandits.cellLaw
+constant def Incognita.TransferBandits.dyadicCell
+constant def Incognita.TransferBandits.laplaceEvidence
+constant theorem Incognita.Statements.P018.laplace_exp
+constant theorem Incognita.TransferBandits.dyadicCell._proof_2
+constant theorem Incognita.TransferBandits.dyadicCell._proof_3

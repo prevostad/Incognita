@@ -1,0 +1,17 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P018.ucb_regret
+sha256 636b00f4b8688de99caf92d20218a5e352a8b2b29d9cc66e30ab818fae009e69
+constant def Incognita.BatchedBandits.firstArgmax
+constant theorem Incognita.BatchedBandits.isSome_argmax_ofFn
+constant def Incognita.BatchedBandits.ucbAlg
+constant def Incognita.BatchedBandits.ucbArm
+constant def Incognita.BatchedBandits.ucbIndex
+constant inductive Incognita.TransferBandits.StructuredModel
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.BatchedBandits.ucbAlg._proof_1
+constant theorem Incognita.BatchedBandits.ucbIndex._proof_1
+constant theorem Incognita.Statements.P018.ucb_regret
+constant theorem Incognita.TransferBandits.StructuredModel.isMarkovKernel_target
+constant constructor Incognita.TransferBandits.StructuredModel.mk
+constant def Incognita.TransferBandits.StructuredModel.target

@@ -6,6 +6,8 @@ Authors: Incognita contributors
 module
 
 public import Incognita.P016.Witnesses
+public import Incognita.TransferBandits.EvidenceSchedule
+public import Incognita.TransferBandits.PurchasePrice
 public import Incognita.TransferBandits.StructuredExamples
 public import Incognita.TransferBandits.StructuredGame
 
@@ -20,13 +22,17 @@ The instance is `pairModel`: two arms (`Bool`), one source per arm, and the para
 and `pairOne = (1, 1)` is an alternative: the arm `true` keeps its law and is not optimal. The space
 of the parameters is finite, and it is a product as in Corollary `cor:product`. The learner is the
 KL-UCB that ignores its prior data, of `Incognita.P016.Witnesses`, and the sizes are `0`. For the
-common shift, `shiftParam` has the means `1/4` and `1/2` and the shift `0`. -/
+common shift, `shiftParam` has the means `1/4` and `1/2` and the shift `0`.
+
+The statements on a slow schedule use `pointModel`, with one parameter and the laws `δ_0`, for
+which `exists_isSlowSchedule_pointModel` gives a slow schedule. Those on anytime learners use
+KL-UCB, consistent in every model (`isConsistentLearner_klucb`). -/
 
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Bandits Filter Incognita.TransferBandits
 
-open scoped ENNReal NNReal unitInterval
+open scoped ENNReal NNReal Pointwise Topology unitInterval
 
 namespace Incognita.P018
 
@@ -184,6 +190,15 @@ lemma value_attained_satisfiable :
       θ ∈ M.uniqueOptimal ∧ D ⊆ M.closedAlternatives θ ∧ D.Nonempty :=
   let ⟨M, θ, D, h1, h2, h3, h4, _, h5⟩ := value_continuous_satisfiable
   ⟨M, θ, D, h1, h2, h3, h4, h5⟩
+
+/-- Hypotheses of `robust_plan` (lem:plan), with a nonempty set of alternatives. -/
+lemma robust_plan_satisfiable :
+    ∃ (M : StructuredModel (Bool → TwoPoints) Bool Bool) (θ : Bool → TwoPoints)
+      (D : Set (Bool → TwoPoints)) (ε : ℝ), 2 ≤ Fintype.card Bool ∧ M.HasContinuousDivergences ∧
+      θ ∈ M.uniqueOptimal ∧ D ⊆ closure (M.suboptimalAt (bestArm (M.target θ))) ∧ IsClosed D ∧
+      0 < ε ∧ D.Nonempty :=
+  let ⟨M, θ, D, h1, h2, h3, h4, h5, h6⟩ := value_continuous_satisfiable
+  ⟨M, θ, D, 1, h1, h2, h3, fun _ h ↦ (h4 h).1, h5, one_pos, h6⟩
 
 /-- Hypotheses of `value_convex` (lem:value (c)), with a nonempty set of alternatives. -/
 lemma value_convex_satisfiable :
@@ -363,5 +378,396 @@ lemma shift_regular_satisfiable :
     fun k ↦ by cases k <;> norm_num [shiftParam], fun k ↦ by cases k <;> norm_num [shiftParam],
     by norm_num [shiftParam], fun k _ ↦ by
       rw [gap_shiftParam]; cases k <;> norm_num [shiftParam]⟩
+
+/-! ### A slow schedule -/
+
+/-- The model with one parameter, two arms and one source, whose laws are all `δ_0`. -/
+noncomputable def pointModel : StructuredModel Unit Bool Unit where
+  target _ := Kernel.const _ (Measure.dirac 0)
+  source _ := Kernel.const _ (Measure.dirac 0)
+  target_mem _ := ⟨inferInstance, fun _ ↦ by simp [ae_dirac_eq]⟩
+  source_mem _ := ⟨inferInstance, fun _ ↦ by simp [ae_dirac_eq]⟩
+
+lemma pointModel_continuous : pointModel.HasContinuousDivergences where
+  targetKL_ne_top k θ ϑ := by simp [StructuredModel.targetKL, pointModel]
+  sourceKL_ne_top j θ ϑ := by simp [StructuredModel.sourceKL, pointModel]
+  continuous_targetKL _ := continuous_of_discreteTopology
+  continuous_sourceKL _ := continuous_of_discreteTopology
+
+/-- The null stacks have the frequencies of the cells of `δ_0`. -/
+lemma zero_mem_goodStacks {β : Type*} [MeasurableSpace β] (h : ℕ) {n₀ : ℕ} (hn₀ : 1 ≤ n₀)
+    (m : ℕ) : (0 : β → ℕ → ℝ) ∈ goodStacks (Kernel.const β (Measure.dirac (0 : ℝ))) h 1 n₀ m := by
+  intro n hn k
+  have hn0 : (n : ℝ) ≠ 0 := by have := hn₀.trans hn.1; positivity
+  refine le_of_eq_of_le (Finset.sum_eq_zero fun i _ ↦ ?_) zero_le_one
+  rw [abs_eq_zero, sub_eq_zero, cellFreq, cellLaw, Kernel.const_apply,
+    Measure.map_dirac' (measurable_dyadicCell h)]
+  by_cases hi : dyadicCell h 0 = i
+  · simp [Learning.pullCount, hi, hn0, Measure.real]
+  · simp [Learning.pullCount, hi, Measure.real]
+
+/-- The good event has probability one in `pointModel`. -/
+lemma pointModel_good (θ : Unit) (h : ℕ) {n₀ : ℕ} (hn₀ : 1 ≤ n₀) (m : ℕ) :
+    ((sourceMeasure (pointModel.source θ)).prod
+      (Measure.infinitePi fun k ↦ Measure.infinitePi fun _ : ℕ ↦ pointModel.target θ k))
+      {x | x.1.2 ∈ goodStacks (pointModel.source θ) h 1 n₀ m ∧
+        x.2 ∈ goodStacks (pointModel.target θ) h 1 n₀ m}ᶜ = 0 := by
+  refine measure_mono_null (t := {x | x.1.2 = 0 ∧ x.2 = 0}ᶜ)
+    (Set.compl_subset_compl.2 fun x hx ↦ ?_) ?_
+  · exact ⟨by rw [hx.1]; exact zero_mem_goodStacks h hn₀ m,
+      by rw [hx.2]; exact zero_mem_goodStacks h hn₀ m⟩
+  · have hm : MeasurableSet {x : SourceSpace Unit × (Bool → ℕ → ℝ) | x.1.2 = 0 ∧ x.2 = 0}ᶜ :=
+      ((measurableSet_eq_fun (measurable_snd.comp measurable_fst) measurable_const).inter
+        (measurableSet_eq_fun measurable_snd measurable_const)).compl
+    simp only [sourceMeasure, pointModel, Kernel.const_apply, Measure.infinitePi_dirac,
+      Measure.prod_dirac]
+    rw [Measure.map_apply (by fun_prop) hm, Measure.map_apply (by fun_prop)
+      (hm.preimage (by fun_prop))]
+    convert measure_empty (μ := Measure.infinitePi fun _ : ℕ ↦ (volume : Measure I))
+    ext x
+    simp [funext_iff]
+
+/-- The factor `w_T = (log log log T)^{1/3}`. -/
+noncomputable def slowWidth (T : ℝ) : ℝ := Real.log (Real.log (Real.log T)) ^ (1 / 3 : ℝ)
+
+/-- The bounds that a large horizon satisfies. -/
+lemma eventually_slow : ∀ᶠ T : ℝ in atTop, 16 ≤ T ∧ 2 ≤ Real.log T ∧ 1 ≤ Real.log (Real.log T) ∧
+    1 ≤ Real.log (Real.log (Real.log T)) ∧
+    Real.log (Real.log T) ≤ Real.log T ^ (1 / 8 : ℝ) ∧
+    6 * Real.log (Real.log T) ^ 3 ≤ Real.log T ∧ 6 * Real.log T ^ 2 + 8 ≤ √T := by
+  have h1 := Real.tendsto_log_atTop
+  have h2 := h1.comp h1
+  have h3 := h1.comp h2
+  have h4 := (isLittleO_log_rpow_atTop (r := 1 / 8) (by norm_num)).def one_pos
+  have h5 := (Real.isLittleO_pow_log_id_atTop (n := 3)).def (c := 1 / 6) (by norm_num)
+  have h6 := (Real.isLittleO_pow_log_id_atTop (n := 2)).def (c := 1 / 48) (by norm_num)
+  filter_upwards [eventually_ge_atTop 16, h1.eventually_ge_atTop 2, h2.eventually_ge_atTop 1,
+    h3.eventually_ge_atTop 1, h1.eventually h4, h1.eventually h5,
+    Real.tendsto_sqrt_atTop.eventually h6, Real.tendsto_sqrt_atTop.eventually_ge_atTop 16]
+    with T a1 a2 a3 a4 a5 a6 a7 a8
+  simp only [Function.comp_apply] at a3 a4
+  refine ⟨a1, a2, a3, a4, ?_, ?_, ?_⟩
+  · rw [Real.norm_of_nonneg (by linarith), Real.norm_of_nonneg (by positivity), one_mul] at a5
+    exact a5
+  · rw [Real.norm_of_nonneg (by positivity), id, Real.norm_of_nonneg (by linarith)] at a6
+    linarith
+  · rw [Real.norm_of_nonneg (by positivity), id, Real.norm_of_nonneg (by linarith),
+      Real.log_sqrt (by linarith)] at a7
+    nlinarith
+
+/-- Witness of `StructuredModel.IsSlowSchedule`: a slow schedule for `pointModel`, of factor
+`slowWidth`, with two cells and the radius `1`. -/
+lemma exists_isSlowSchedule_pointModel : ∃ S : Schedule Bool, pointModel.IsSlowSchedule S := by
+  obtain ⟨A, hA⟩ := eventually_atTop.1 eventually_slow
+  obtain ⟨N₁, -, hN₁⟩ := Schedule.exists_initialPulls_le (α := Bool) le_rfl
+  have hK : (Fintype.card Bool : ℝ) = 2 := by simp
+  set N : ℕ := max 16 (max ⌈A⌉₊ N₁) with hN
+  have hb (T : ℝ) (hT : N ≤ T) := hA T ((Nat.le_ceil A).trans ((by
+    exact_mod_cast (le_max_left _ _).trans (le_max_right 16 _) : (⌈A⌉₊ : ℝ) ≤ N).trans hT))
+  have hw1 (T : ℝ) (hT : N ≤ T) : 1 ≤ slowWidth T :=
+    Real.one_le_rpow (hb T hT).2.2.2.1 (by norm_num)
+  have hwℓ (T : ℝ) (hT : N ≤ T) : slowWidth T ≤ Real.log (Real.log T) := by
+    obtain ⟨-, -, h3, h4, -⟩ := hb T hT
+    calc slowWidth T ≤ Real.log (Real.log (Real.log T)) ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le h4 (by norm_num)
+      _ ≤ _ := by rw [Real.rpow_one]; exact Real.log_le_self (by linarith)
+  have hwL (T : ℝ) (hT : N ≤ T) : slowWidth T ≤ Real.log T :=
+    (hwℓ T hT).trans (Real.log_le_self (by linarith [(hb T hT).2.1]))
+  have hceil (T : ℝ) (hT : N ≤ T) : (⌈slowWidth T * Real.log T⌉₊ : ℝ) ≤ Real.log T ^ 2 + 1 := by
+    have h2 := (hb T hT).2.1
+    have := (Nat.ceil_lt_add_one (a := slowWidth T * Real.log T)
+      (by have := hw1 T hT; positivity)).le
+    nlinarith [hwL T hT]
+  have hlog (T T' : ℝ) (hT : N ≤ T) (h : T ≤ T') : Real.log T ≤ Real.log T' :=
+    Real.log_le_log (by linarith [(hb T hT).1]) h
+  have hloglog (T T' : ℝ) (hT : N ≤ T) (h : T ≤ T') :
+      Real.log (Real.log T) ≤ Real.log (Real.log T') :=
+    Real.log_le_log (by linarith [(hb T hT).2.1]) (hlog T T' hT h)
+  have hmono (T T' : ℝ) (hT : N ≤ T) (h : T ≤ T') : slowWidth T ≤ slowWidth T' := by
+    obtain ⟨-, -, h3, h4, -⟩ := hb T hT
+    exact Real.rpow_le_rpow (by linarith)
+      (Real.log_le_log (by linarith) (hloglog T T' hT h)) (by norm_num)
+  let S : Schedule Bool :=
+    { start := N
+      width := slowWidth
+      level := fun _ ↦ 1
+      radius := fun _ ↦ 1
+      three_le_start := le_trans (by norm_num) (le_max_left _ _)
+      one_le_width := hw1
+      one_le_level := fun _ _ ↦ le_rfl
+      radius_pos := fun _ _ ↦ one_pos
+      initialPulls_le := fun T hT ↦ (hN₁ T (le_trans (by
+        exact_mod_cast (le_max_right _ _).trans (le_max_right 16 _)) hT)).trans
+        (min_le_min_right _ (Nat.ceil_mono (mul_le_mul_of_nonneg_right (hw1 T hT)
+          (by linarith [(hb T hT).2.1])))) }
+  have hm (T : ℝ) (hT : N ≤ T) : (S.maxPulls T : ℝ) ≤ ⌈slowWidth T * Real.log T⌉₊ := by
+    exact_mod_cast min_le_left _ _
+  refine ⟨S, ?_⟩
+  constructor
+  · exact le_max_left _ _
+  · exact (tendsto_rpow_atTop (by norm_num)).comp (Real.tendsto_log_atTop.comp
+      (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop))
+  · exact hmono
+  · intro T T' hT h
+    have h2 := (hb T hT).2.1
+    refine min_le_min (Nat.ceil_mono (mul_le_mul (hmono T T' hT h) (hlog T T' hT h)
+      (by linarith) ((zero_le_one.trans (hw1 T hT)).trans (hmono T T' hT h)))) (Nat.floor_mono ?_)
+    gcongr
+  · exact fun T hT ↦ (hwℓ T hT).trans (hb T hT).2.2.2.2.1
+  · exact hwℓ
+  · intro T hT
+    rw [hK]
+    linarith [hceil T hT, (hb T hT).2.2.2.2.2.2]
+  · intro T hT
+    have hη : 0 ≤ (slowWidth T ^ 3)⁻¹ := by have := hw1 T hT; positivity
+    constructor
+    · intro k θ' ϑ p _ _
+      simp [StructuredModel.targetKL, pointModel]
+    · intro k θ' ϑ p _ _
+      simp [StructuredModel.sourceKL, pointModel]
+    · intro k θ' θ'' _
+      exact ⟨by simpa [pointModel] using hη, fun ϑ ↦ by simp [StructuredModel.targetKL, pointModel]⟩
+    · intro k θ' θ'' _ ϑ
+      simp [StructuredModel.sourceKL, pointModel]
+  · intro T hT
+    obtain ⟨-, h2, h3, -, -, h6, -⟩ := hb T hT
+    have hw := hw1 T hT
+    have hlog3 : Real.log (S.maxPulls T + 1) ≤ 3 * Real.log (Real.log T) := by
+      rw [← Real.log_rpow (by linarith) 3 |>.symm.symm]
+      refine Real.log_le_log (by positivity) ?_
+      have : Real.log T ^ (3 : ℝ) = Real.log T ^ 3 := by exact_mod_cast Real.rpow_natCast _ 3
+      rw [this]
+      nlinarith [hm T hT, hceil T hT]
+    rw [le_div_iff₀ (by change 0 < slowWidth T ^ 2; positivity)]
+    have hw2 : slowWidth T ^ 2 ≤ Real.log (Real.log T) ^ 2 := by gcongr; exact hwℓ T hT
+    calc (2 : ℝ) ^ S.level T * Real.log (S.maxPulls T + 1) * slowWidth T ^ 2
+        ≤ 2 ^ 1 * (3 * Real.log (Real.log T)) * Real.log (Real.log T) ^ 2 := by gcongr
+      _ = 6 * Real.log (Real.log T) ^ 3 := by ring
+      _ ≤ _ := h6
+  · intro T hT θ
+    refine (pointModel_good θ _ (Nat.one_le_ceil_iff.2 (Real.sqrt_pos.2 ?_)) _).trans_le zero_le
+    linarith [(hb T hT).2.1]
+  · intro T hT
+    have h2 := (hb T hT).2.1
+    have hw := hw1 T hT
+    refine (hm T hT).trans ?_
+    have := (Nat.ceil_lt_add_one (a := slowWidth T * Real.log T) (by positivity)).le
+    change _ ≤ 2 * slowWidth T * Real.log T
+    nlinarith
+  · intro T T' hT h hTT'
+    obtain ⟨-, h2, h3, h4, -⟩ := hb T hT
+    have hw := hw1 T hT
+    have h3' : 1 ≤ Real.log (Real.log T') := h3.trans (hloglog T T' hT h)
+    have ha : slowWidth T ^ 3 = Real.log (Real.log (Real.log T)) := by
+      rw [slowWidth, ← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]; norm_num
+    have h5 : Real.log (Real.log T') ≤ 2 * Real.log (Real.log T) := by
+      have := Real.log_le_log (by linarith [hlog T T' hT h]) hTT'
+      rwa [Real.log_pow, Nat.cast_ofNat] at this
+    have h6 : Real.log (Real.log (Real.log T')) ≤ 1 + Real.log (Real.log (Real.log T)) := by
+      have := Real.log_le_log (by linarith) h5
+      rw [Real.log_mul (by norm_num) (by linarith)] at this
+      linarith [Real.log_two_lt_d9]
+    change slowWidth T' ≤ slowWidth T + (slowWidth T ^ 2)⁻¹
+    have hs : 0 ≤ slowWidth T + (slowWidth T ^ 2)⁻¹ := by positivity
+    rw [slowWidth, one_div, Real.rpow_inv_le_iff_of_pos
+      (zero_le_one.trans (h4.trans (Real.log_le_log (by linarith) (hloglog T T' hT h)))) hs
+      (by norm_num), show (3 : ℝ) = (3 : ℕ) by norm_num, Real.rpow_natCast]
+    have hi : slowWidth T ^ 2 * (slowWidth T ^ 2)⁻¹ = 1 := mul_inv_cancel₀ (by positivity)
+    have hi0 : 0 < (slowWidth T ^ 2)⁻¹ := by positivity
+    generalize (slowWidth T ^ 2)⁻¹ = b at *
+    have : (slowWidth T + b) ^ 3 = slowWidth T ^ 3 + 3 * (slowWidth T ^ 2 * b) +
+      3 * slowWidth T * b ^ 2 + b ^ 3 := by ring
+    rw [this, hi, ha]
+    have : 0 ≤ 3 * slowWidth T * b ^ 2 + b ^ 3 := by positivity
+    linarith
+
+/-! ### The upper bounds: evidence, cells and schedules -/
+
+/-- Hypotheses of `ucb_regret` (lem:ucb). -/
+lemma ucb_regret_satisfiable :
+    ∃ (_ : StructuredModel (Bool → TwoPoints) Bool Bool) (_ : Bool → TwoPoints),
+      2 ≤ Fintype.card Bool :=
+  ⟨pairModel, pairZero, le_rfl⟩
+
+/-- Hypotheses of `laplace_lower` (lem:laplace (a)): one observation, two cells, and the law of the
+arm `false`. -/
+lemma laplace_lower_satisfiable :
+    ∃ (h n : ℕ) (y : ℕ → ℝ) (P : Measure ℝ), 1 ≤ h ∧ 1 ≤ n ∧ (∀ i < n, y i ∈ Set.Icc (0 : ℝ) 1) ∧
+      IsProbabilityMeasure P ∧ ∀ᵐ x ∂P, x ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨1, 1, 0, pairModel.target pairZero false, le_rfl, le_rfl, fun _ _ ↦ by simp, inferInstance,
+    (pairModel.target_mem pairZero).2 false⟩
+
+/-- Hypotheses of `laplace_exp` (lem:laplace (b)): one stack of law `Ber(1/4)`, on the space of its
+values, and the size `1`. -/
+lemma laplace_exp_satisfiable :
+    ∃ (μ : Measure (Unit × ℕ → ℝ)) (h : ℕ) (P : Unit → Measure ℝ)
+      (ζ : Unit → ℕ → (Unit × ℕ → ℝ) → ℝ) (ϖ : (Unit × ℕ → ℝ) → Unit) (E : Set (Unit × ℕ → ℝ))
+      (τ : (Unit × ℕ → ℝ) → Unit → ℕ), IsProbabilityMeasure μ ∧ 1 ≤ h ∧
+      (∀ l, IsProbabilityMeasure (P l) ∧ ∀ᵐ x ∂(P l), x ∈ Set.Icc (0 : ℝ) 1) ∧
+      (∀ l i, Measurable (ζ l i)) ∧ (∀ l i, HasLaw (ζ l i) (P l) μ) ∧ Measurable ϖ ∧
+      iIndepFun (fun p : Unit × ℕ ↦ ζ p.1 p.2) μ ∧
+      IndepFun ϖ (fun ω (p : Unit × ℕ) ↦ ζ p.1 p.2 ω) μ ∧
+      ∀ n : Unit → ℕ, MeasurableSet[MeasurableSpace.comap
+        (fun ω ↦ (ϖ ω, fun (l : Unit) (i : Fin (n l)) ↦ ζ l i ω)) inferInstance]
+          (E ∩ {ω | τ ω = n}) := by
+  refine ⟨Measure.infinitePi fun _ ↦ pairModel.target pairZero false, 1,
+    fun _ ↦ pairModel.target pairZero false, fun l i ω ↦ ω (l, i), fun _ ↦ (), Set.univ,
+    fun _ _ ↦ 1, inferInstance, le_rfl,
+    fun _ ↦ ⟨inferInstance, (pairModel.target_mem pairZero).2 false⟩, fun _ _ ↦ by fun_prop,
+    fun l i ↦ (measurePreserving_eval_infinitePi
+      (fun _ : Unit × ℕ ↦ pairModel.target pairZero false) (l, i)).hasLaw, measurable_const,
+    iIndepFun_infinitePi (X := fun _ x ↦ x) fun _ ↦ measurable_id, indepFun_const_left _ _,
+    fun n ↦ ?_⟩
+  exact MeasurableSet.univ.inter (MeasurableSet.const _)
+
+/-- Hypotheses of `cell_precision` (lem:quant), with `η = 1`. -/
+lemma cell_precision_satisfiable :
+    ∃ (M : StructuredModel (Bool → TwoPoints) Bool Bool) (η : ℝ),
+      2 ≤ Fintype.card Bool ∧ M.HasContinuousDivergences ∧ 0 < η :=
+  ⟨pairModel, 1, le_rfl, pairModel_continuous, one_pos⟩
+
+/-- Hypotheses of `slow_schedule` (lem:schedule). -/
+lemma slow_schedule_satisfiable :
+    ∃ M : StructuredModel (Bool → TwoPoints) Bool Bool,
+      2 ≤ Fintype.card Bool ∧ M.HasContinuousDivergences :=
+  mean_tv_kl_satisfiable
+
+/-- Hypotheses of `source_prior_evidence` (lem:source, first claim): the constant schedule of
+parameters `w = ρ = 1`, at its first horizon. -/
+lemma source_prior_evidence_satisfiable :
+    ∃ (M : StructuredModel (Bool → TwoPoints) Bool Bool) (ρ : ℕ → SourceSpace Bool → Bool → ℕ)
+      (S : Schedule Bool) (T : ℕ), 2 ≤ Fintype.card Bool ∧ M.HasContinuousDivergences ∧
+      IsSourceStrategy ρ ∧ S.start ≤ T :=
+  ⟨pairModel, noSamples, Schedule.constant Bool 1 1 le_rfl one_pos, _, le_rfl, pairModel_continuous,
+    isSourceStrategy_noSamples, le_rfl⟩
+
+/-- Hypotheses of `evidence_ge` (lem:evid). -/
+lemma evidence_ge_satisfiable :
+    ∃ (M : StructuredModel Unit Bool Unit) (S : Schedule Bool) (_ : Unit) (T : ℝ),
+      2 ≤ Fintype.card Bool ∧ M.HasContinuousDivergences ∧ M.IsSlowSchedule S ∧ S.start ≤ T :=
+  let ⟨S, hS⟩ := exists_isSlowSchedule_pointModel
+  ⟨pointModel, S, (), S.start, le_rfl, pointModel_continuous, hS, le_rfl⟩
+
+/-- Hypotheses of `source_evidence_ge` (lem:source, second claim). -/
+lemma source_evidence_ge_satisfiable :
+    ∃ (M : StructuredModel Unit Bool Unit) (S : Schedule Bool) (_ : Unit) (s : ℕ → ℝ),
+      2 ≤ Fintype.card Bool ∧ M.HasContinuousDivergences ∧ M.IsSlowSchedule S ∧
+      ∀ T : ℕ, s T = Fintype.card Unit * (3 + 2 * M.divergenceBound.toReal) / S.width T ^ 2 :=
+  let ⟨S, hS⟩ := exists_isSlowSchedule_pointModel
+  ⟨pointModel, S, (), _, le_rfl, pointModel_continuous, hS, fun _ ↦ rfl⟩
+
+/-! ### Goods and purchases -/
+
+/-- Hypotheses of `fractional_bidding` (lem:bidding): one good, `γ = 2` and `β = 1`. -/
+lemma fractional_bidding_satisfiable :
+    ∃ (d : ℕ) (γ β : ℝ) (q : Fin d → Fin d → ℝ), 1 ≤ d ∧ 1 < γ ∧ 0 < β ∧ (∀ k a, 0 ≤ q k a) ∧
+      (∀ k, Monotone (q k)) ∧ (∀ a, 1 ≤ ∑ k ∈ Finset.Ici a, q k a) ∧
+      ∀ a : Fin d, ∑ k : Fin d, γ ^ ((k : ℕ) + 1) * q k a ≤ β * γ ^ ((a : ℕ) + 1) :=
+  ⟨1, 2, 1, fun _ _ ↦ 1, le_rfl, one_lt_two, one_pos, fun _ _ ↦ zero_le_one,
+    fun _ ↦ monotone_const, fun a ↦ by
+      rw [Finset.sum_const, nsmul_one]
+      exact_mod_cast Finset.card_pos.2 ⟨a, Finset.mem_Ici.2 le_rfl⟩,
+    fun a ↦ by simp [Subsingleton.elim a 0]⟩
+
+/-- `goods_values` (lem:goods and thm:price (iii)) has no hypothesis but `d ≥ 1`. -/
+lemma goods_values_satisfiable : ∃ d : ℕ, 1 ≤ d := ⟨1, le_rfl⟩
+
+/-- Hypotheses of `monotone_purchases` (lem:paths): two goods, all the horizons, and the points of
+cost at least `u`, which change with `u`. -/
+lemma monotone_purchases_satisfiable :
+    ∃ (d : ℕ) (δ : Fin d → ℝ) (J : Set ℕ) (S : ℕ → Set (Fin d → ℝ)), 1 ≤ d ∧ (∀ k, 0 < δ k) ∧
+      J.OrdConnected ∧ J.Nonempty ∧ (∀ u ∈ J, (S u).Nonempty) ∧ (∀ u ∈ J, IsClosed (S u)) ∧
+      (∀ u ∈ J, Convex ℝ (S u)) ∧ (∀ u ∈ J, S u ⊆ Set.Ici 0) ∧ AntitoneOn S J ∧
+      ∀ u ∈ J, S u + Set.Ici 0 ⊆ S u := by
+  refine ⟨2, fun _ ↦ 1, Set.univ, fun u ↦ Set.Ici fun _ ↦ (u : ℝ), one_le_two, fun _ ↦ one_pos,
+    Set.ordConnected_univ, Set.univ_nonempty, fun u _ ↦ ⟨_, Set.self_mem_Ici⟩,
+    fun u _ ↦ isClosed_Ici, fun u _ ↦ convex_Ici _, fun u _ ↦ Set.Ici_subset_Ici.2 fun _ ↦ ?_,
+    fun u _ v _ huv ↦ Set.Ici_subset_Ici.2 fun _ ↦ ?_, fun u _ ↦ ?_⟩
+  · simp
+  · simpa using huv
+  · rintro _ ⟨x, hx, y, hy, rfl⟩
+    exact Set.mem_Ici.2 (le_add_of_le_of_nonneg (Set.mem_Ici.1 hx) (Set.mem_Ici.1 hy))
+
+/-! ### Consistent anytime learners -/
+
+/-- The learner that ignores its prior data and plays KL-UCB is an anytime learner, consistent for
+all the source data. For two arms and one stack per arm this is
+`Incognita.P016.klucbLearner_isConsistentUnder`. -/
+lemma isConsistentLearner_klucb {Θ α ι : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    [MeasurableSpace α] [MeasurableSingletonClass α] [MeasurableSpace ι]
+    (hK : 2 ≤ Fintype.card α) (M : StructuredModel Θ α ι) (ρ : ℕ → SourceSpace ι → ι → ℕ) :
+    M.IsConsistentLearner (M.sourcePrior ρ)
+      fun _ ↦ PriorDataAlgorithm.ofAlgorithm (Source ι) LMLExplore.Bandits.klucb := by
+  rw [StructuredModel.isConsistentLearner_sourcePrior_iff]
+  rintro _ _ ⟨θ, hθ⟩ k hk c hc
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj hθ
+  refine (P008.ofAlgorithm_isConsistentOn_unitBandits hK Relations.isConsistentOnUnit_klucb
+    (M.target θ) (M.target θ) ⟨M.target_mem θ, M.target_mem θ⟩ (fun _ ↦ constSize 0)
+    (fun _ ↦ isSizeRule_constSize 0) k ((lt_bestMean_iff _ k).1 hk) c hc).congr fun T ↦ ?_
+  have h (s : Source ι) : (PriorDataAlgorithm.ofAlgorithm (Source ι)
+      LMLExplore.Bandits.klucb).onlineKernel (M.target θ) T = Kernel.const _ (onlineKernel
+        (TransferAlgorithm.ofAlgorithm LMLExplore.Bandits.klucb) (M.target θ) T (0 : Source α)) :=
+    Kernel.ext fun z ↦ PriorDataAlgorithm.onlineKernel_ofAlgorithm _ _ T z _
+  have h' : onlineKernel (TransferAlgorithm.ofAlgorithm LMLExplore.Bandits.klucb) (M.target θ) T =
+      Kernel.const _ (onlineKernel (TransferAlgorithm.ofAlgorithm LMLExplore.Bandits.klucb)
+        (M.target θ) T (0 : Source α)) :=
+    Kernel.ext fun s ↦ (PriorDataAlgorithm.onlineKernel_ofAlgorithm _ _ T s s).symm.trans
+      (PriorDataAlgorithm.onlineKernel_ofAlgorithm _ _ T s _)
+  congr 1
+  rw [gameMeasure, h', sourceGame, priorGame, h 0, Measure.compProd_const, Measure.compProd_const,
+    integral_fun_snd fun h : Fin T → α × ℝ ↦ (onlineCount k h : ℝ),
+    integral_fun_snd fun h : Fin T → α × ℝ ↦ (onlineCount k h : ℝ)]
+  simp
+
+/-- Hypotheses of `generic_lower` (thm:generic): the sizes `0` and `c = 0`. -/
+lemma generic_lower_satisfiable :
+    ∃ (M : StructuredModel (Bool → TwoPoints) Bool Bool) (n : ℕ → Bool → ℕ) (c : Bool → ℝ≥0)
+      (π : ℕ → PriorDataAlgorithm (Source Bool) Bool), 2 ≤ Fintype.card Bool ∧
+      M.HasContinuousDivergences ∧
+      (∀ j, Tendsto (fun T : ℕ ↦ (n T j : ℝ) / Real.log T) atTop (𝓝 (c j))) ∧
+      M.IsConsistentLearner (M.sourcePrior fun T ↦ constSize (n T)) π ∧
+      M.uniqueOptimal.Nonempty :=
+  ⟨pairModel, 0, 0, _, le_rfl, pairModel_continuous, fun _ ↦ by simp,
+    isConsistentLearner_klucb le_rfl _ _, pairZero, pairZero_mem⟩
+
+/-- `no_uniform_learner` (prop:frontier) has no hypothesis. The learners of its claim (ii) exist in
+every model with two arms and no source. -/
+lemma no_uniform_learner_satisfiable (M : StructuredModel (Bool → TwoPoints) Bool Empty) :
+    ∃ π, M.IsConsistentLearner (M.sourcePrior fun _ ↦ constSize 0) π :=
+  ⟨_, isConsistentLearner_klucb le_rfl _ _⟩
+
+/-- Hypotheses of `price_upper` (thm:price (i)), those of its conclusion included. -/
+lemma price_upper_satisfiable :
+    ∃ (M : StructuredModel (Bool → TwoPoints) Bool Bool) (ρ : ℕ → SourceSpace Bool → Bool → ℕ),
+      2 ≤ Fintype.card Bool ∧ M.HasContinuousDivergences ∧ IsSourceStrategy ρ ∧
+      M.uniqueOptimal.Nonempty :=
+  ⟨pairModel, noSamples, le_rfl, pairModel_continuous, isSourceStrategy_noSamples, pairZero,
+    pairZero_mem⟩
+
+/-- Hypotheses of `price_lower` (thm:price (ii)): two arms and `β = 1/2`. The learners of its
+conclusion exist in every model (`isConsistentLearner_klucb`). -/
+lemma price_lower_satisfiable :
+    ∃ β : ℝ≥0∞, 2 ≤ Fintype.card Bool ∧ 0 < β ∧ β < priceOfGoods (Fintype.card Bool - 1) :=
+  ⟨2⁻¹, le_rfl, by simp, ENNReal.one_half_lt_one.trans_le (one_le_priceOfGoods _)⟩
+
+/-- Hypotheses of `three_scenarios` (prop:three): the sizes of the statement, and KL-UCB. -/
+lemma three_scenarios_satisfiable :
+    ∃ (r : Fin 3 → ℝ) (n : ℕ → ℕ) (π : PriorDataAlgorithm (Source (Fin 1)) (Fin 3)),
+      (∀ k, r k =
+        gap (threeScenarioModel.target 0) k / (threeScenarioModel.targetKL k 0 1).toReal) ∧
+      (∀ T < 2 ^ 4 ^ 1, n T = 0) ∧
+      (∀ i ≥ 1, ∀ T, 2 ^ 4 ^ i ≤ T → T < 2 ^ 4 ^ (i + 1) →
+        n T = ⌈Real.log (2 ^ 4 ^ i) / (threeScenarioModel.sourceKL 0 0 2).toReal⌉₊) ∧
+      threeScenarioModel.IsConsistentLearner
+        (threeScenarioModel.sourcePrior fun T ↦ constSize fun _ ↦ n T) fun _ ↦ π := by
+  refine ⟨_, fun T ↦ if T < 2 ^ 4 ^ 1 then 0 else ⌈Real.log (2 ^ 4 ^ (Nat.log 4 (Nat.log 2 T))) /
+      (threeScenarioModel.sourceKL 0 0 2).toReal⌉₊, _, fun _ ↦ rfl, fun T hT ↦ ite_eq_left hT,
+    fun i hi T h1 h2 ↦ ?_, isConsistentLearner_klucb (by simp) _ _⟩
+  have hT : ¬ T < 2 ^ 4 ^ 1 := not_lt.2 ((Nat.pow_le_pow_right two_pos
+    (Nat.pow_le_pow_right (by norm_num) hi)).trans h1)
+  have h0 : T ≠ 0 := by rintro rfl; exact hT (by norm_num)
+  have h3 : Nat.log 4 (Nat.log 2 T) = i := Nat.log_eq_of_pow_le_of_lt_pow
+    (Nat.le_log_of_pow_le one_lt_two h1) (Nat.log_lt_of_lt_pow h0 h2)
+  simp only [hT, ite_false, h3]
 
 end Incognita.P018

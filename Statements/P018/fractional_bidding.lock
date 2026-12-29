@@ -1,0 +1,5 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P018.fractional_bidding
+sha256 a0c14ad07a20f02cafd5d674f771a873ad52ae6fd0d0d2e531ca717b738b8e16
+constant theorem Incognita.Statements.P018.fractional_bidding

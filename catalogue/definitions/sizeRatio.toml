@@ -11,4 +11,4 @@ source = "[INC-P018, def:source]"
 witness = []
 known_cases = []
 exclusion = []
-non_vacuity = ["Incognita.P018.lower_source_satisfiable", "Incognita.P018.lower_truncated_satisfiable", "Incognita.P018.values_agree_satisfiable"]
+non_vacuity = ["Incognita.P018.lower_source_satisfiable", "Incognita.P018.lower_truncated_satisfiable", "Incognita.P018.price_upper_satisfiable", "Incognita.P018.source_evidence_ge_satisfiable", "Incognita.P018.values_agree_satisfiable"]

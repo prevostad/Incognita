@@ -11,4 +11,4 @@ source = "[INC-P018, def:laplace]"
 witness = []
 known_cases = ["Incognita.TransferBandits.laplaceEvidence_eq_coe", "Incognita.TransferBandits.laplaceEvidence_eq_log_predictorLikelihoodRatio", "Incognita.TransferBandits.laplaceEvidence_eq_top", "Incognita.TransferBandits.laplaceEvidence_ne_bot", "Incognita.TransferBandits.laplaceEvidence_zero"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P018.evidence_ge_satisfiable", "Incognita.P018.laplace_exp_satisfiable", "Incognita.P018.laplace_lower_satisfiable", "Incognita.P018.source_evidence_ge_satisfiable", "Incognita.P018.source_prior_evidence_satisfiable"]

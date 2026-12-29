@@ -4,11 +4,11 @@ roadmap = "TransferBandits"
 paper = "P018-structured-prior-data"
 label = "def:slow"
 meaning = "A slow schedule: T_0 >= 16, w_T -> infinity and (S1)-(S6) for all real T' >= T >= T_0."
-conventions = "(S4) is about the good event of the arms and of the sources; existence is lem:schedule, not frozen yet."
+conventions = "(S4) is about the good event of the arms and of the sources; existence for every model is lem:schedule."
 source = "[INC-P018, def:slow]"
 
 [checks]
-witness = []
+witness = ["Incognita.P018.exists_isSlowSchedule_pointModel"]
 known_cases = ["Incognita.TransferBandits.StructuredModel.IsSlowSchedule.maxPulls_eq"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P018.evidence_ge_satisfiable", "Incognita.P018.slow_schedule_satisfiable", "Incognita.P018.source_evidence_ge_satisfiable"]
