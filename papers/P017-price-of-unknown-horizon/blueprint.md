@@ -97,6 +97,7 @@ All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`
 | lem:invariant | proved | Incognita.P017.invariant_scaled | (iii), in `Incognita/P017/Invariant.lean`, as in the paper, by the change of unit of `lem:scaling`; the hypotheses on $\rho$ are not used |
 | lem:pulled | proved | Incognita.P017.pulled | in `Incognita/P017/Pulled.lean`, as in the paper. The paper's "on $\{\tau_k(u)=0\}$ we have $X_k(u)=0$" is `Incognita.P017.ae_eq_zero_of_clock_eq_zero`, from the martingale $X_k^2-\tau_k$ on a grid of $[0,u]$ whose mesh tends to $0$ |
 | lem:affine | proved | Incognita.P017.affine | in `Incognita/P017/Affine.lean`, as in the paper |
+| prop:known-average | proved | Incognita.P017.known_average | in `Incognita/P017/KnownAverage.lean`. The lower bound is that of the paper (Steps 2 and 3): `Incognita.P017.risk_add_risk_eq` writes the sum of the two risks with the integrals of the likelihoods against the clocks, and `Incognita.P017.exists_le_risk_add_risk` compares it with $2\Psi_1(d)$. The identity $\mathbb E_Q[\ell_h(1)\tau_k(1)]=\mathbb E_Q[\int\ell_hd\tau_k]$, for every number of arms, is `Incognita.P017.lintegral_likelihood_mul_clock` (`Incognita/P017/LikelihoodClock.lean`): Fatou's lemma on a grid gives one inequality for each arm, and the sums over the arms are both $1$. The myopic policy is built another way, for convenience: no stochastic integral, but a fixed point (Markov–Kakutani) among the policies on $[0,1]$ that follow the leader, invariant by the exchange of the arms and by the changes of unit (`Incognita.P017.exists_leader_invariant`), then `exists_forall_rescaleHalfLine_eq`. The finiteness is that of $V_2$; the numerical value of $\Psi^\star$ is not in the statement |
 
 ### Checks of the definitions
 
@@ -466,3 +467,9 @@ and `def:blockpolicy`: Theorem `thm:upper`, Lemmas `lem:fresh`, `lem:virtual` an
    assume a policy $Q\in\mathcal W$ with $r_u(Q,h)\le V\sqrt u$ for all $u\in(0,1]$ and $h$. The witness is the
    restriction to $[0,1]$ of a policy that attains $W_2$ (`Incognita.P017.value_attained`), with $V=W_2$, which is
    finite (`Incognita.P017.value_bounds`).
+3. **A way to prove `lem:escape`** (a suggestion, not checked in Lean). The paper's policy restarts at a random time
+   $\theta$, which the library does not provide. But $\mathfrak b(\rho)$ is an infimum over the policies for one prior
+   $\rho$, so the policy may depend on $\rho$; only $\alpha,\beta,c$ may not. Since $\rho$ has a finite support, its
+   spreads are at most some $S(\rho)$, and the elimination may be decided at the times $j/N$ only, with $N$ large
+   depending on $S(\rho)$: the overshoot of a cell then costs little, and the policy is a discrete policy of INC-P001
+   before the elimination. The invariance is then obtained by averaging, since the bounds depend on the spread only.
