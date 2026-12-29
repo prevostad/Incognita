@@ -753,6 +753,7 @@ public import Incognita.P016.Witnesses
 public import Incognita.P017.Flat
 public import Incognita.P017.GaussSmooth
 public import Incognita.P017.Informative
+public import Incognita.P017.LocalFamily
 public import Incognita.P017.ScalingCompact
 public import Incognita.P017.ScalingExtend
 public import Incognita.P017.ScalingRescale
