@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.spiderLeg"
+module = "Incognita.StochasticBandits.LocalGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:spider"
+meaning = "The leg of the arm j: the rewards -L w + p e_j with p <v_j - v_k, v_j> >= 0 for every arm k."
+conventions = "The set of the points of condition (S1) for the arm j; it contains the line R w."
+source = "[INC-P017, Definition def:spider]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.smul_mem_spiderLeg", "Incognita.P017.mem_spiderLeg_iff"]
+exclusion = ["Incognita.P017.mem_spiderLeg_iff"]
+non_vacuity = ["Incognita.P017.spider_law_satisfiable", "Incognita.P017.spider_payoff_satisfiable", "Incognita.P017.optspider_satisfiable"]

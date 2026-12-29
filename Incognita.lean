@@ -757,6 +757,8 @@ public import Incognita.P017.ScalingExtend
 public import Incognita.P017.ScalingRescale
 public import Incognita.P017.ScalingTranslate
 public import Incognita.P017.SelfSimilar
+public import Incognita.P017.TwoArmLeader
+public import Incognita.P017.TwoArmSpider
 public import Incognita.P017.ValueAttained
 public import Incognita.P017.ValueBounds
 public import Incognita.P017.ValueMono
@@ -781,6 +783,8 @@ public import Incognita.StochasticBandits.LimitGameStrong
 public import Incognita.StochasticBandits.LimitGameStrongChecks
 public import Incognita.StochasticBandits.LimitGameVariance
 public import Incognita.StochasticBandits.LocalFamily
+public import Incognita.StochasticBandits.LocalGame
+public import Incognita.StochasticBandits.LocalGameChecks
 public import Incognita.StochasticBandits.Minimax
 public import Incognita.StochasticBandits.MinimaxConstants
 public import Incognita.StochasticBandits.Models

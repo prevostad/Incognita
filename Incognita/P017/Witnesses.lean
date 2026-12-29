@@ -7,6 +7,7 @@ module
 
 public import Incognita.P001.BoundsValue
 public import Incognita.P001.ValuesAttained
+public import Incognita.P017.TwoArmSpider
 public import Incognita.StochasticBandits.AnytimeGameChecks
 public import Incognita.StochasticBandits.LocalFamily
 public import Incognita.StochasticBandits.PosteriorStatesChecks
@@ -21,7 +22,8 @@ regular with `σ̄ = 1/2` (`isRegular_unitLaws`), and the policies of the limit 
 always pull one arm (`exists_isHalfLinePolicy`, `exists_isLimitPolicy`). The statements about the
 values of the games have no hypothesis but `K ≥ 2`: their witness is `K = 2`. The lemmas on the
 priors use `V_1 = 0 < V_2` (`value_one_lt_value_two`), and those on the states the prior that gives
-the mass `1/2` to `(1, -1)` and to `(-1, 1)` (`pairPrior_satisfiable`).
+the mass `1/2` to `(1, -1)` and to `(-1, 1)` (`pairPrior_satisfiable`). The spider of
+`lem:spider` and `lem:optspider` is the policy that follows the leader (`exists_isSpider_optimal`).
 -/
 
 @[expose] public section
@@ -281,5 +283,31 @@ lemma informative_satisfiable :
       integral_smul_measure, integral_dirac, integral_dirac]
     cases k <;> simp [stateLikelihood, clockMean] <;> ring_nf
   rw [key, key]
+
+/-! ### Lemmas `lem:spider` and `lem:optspider` -/
+
+/-- `spider_law`: two arms, `v = (1, -1)` in `ℝ`, the weights `w = (1/2, 1/2)`, and the policy that
+follows the leader. -/
+lemma spider_law_satisfiable :
+    Nontrivial (Fin 2) ∧ ∃ (v : Fin 2 → ℝ) (w : Fin 2 → ℝ) (R : Measure (Omega (Fin 2))),
+      AffineIndependent ℝ v ∧ IsLocalWeights v w ∧ (∀ j, w ≠ Pi.single j 1) ∧ IsSpider v w R :=
+  let ⟨hv, hw, hne, R, hR, _⟩ := exists_isSpider_optimal
+  ⟨inferInstance, _, _, R, hv, hw, hne, hR⟩
+
+/-- `spider_payoff`: the instance of `spider_law_satisfiable`. -/
+lemma spider_payoff_satisfiable :
+    Nontrivial (Fin 2) ∧ ∃ (v : Fin 2 → ℝ) (w : Fin 2 → ℝ) (R : Measure (Omega (Fin 2))),
+      AffineIndependent ℝ v ∧ IsLocalWeights v w ∧ (∀ j, w ≠ Pi.single j 1) ∧ IsSpider v w R :=
+  spider_law_satisfiable
+
+/-- `optspider`: the instance of `spider_law_satisfiable`, whose payoff is maximal at every
+horizon. -/
+lemma optspider_satisfiable :
+    Nontrivial (Fin 2) ∧ ∃ (v : Fin 2 → ℝ) (w : Fin 2 → ℝ) (R : Measure (Omega (Fin 2))),
+      AffineIndependent ℝ v ∧ IsLocalWeights v w ∧ IsSpider v w R ∧
+        ∀ r : I, 0 < r → ∀ R' : Measure (Omega (Fin 2)), IsLimitPolicy (Fin 2) R' →
+          localPayoff v r R' ≤ localPayoff v r R :=
+  let ⟨hv, hw, _, R, hR, hmax⟩ := exists_isSpider_optimal
+  ⟨inferInstance, _, _, R, hv, hw, hR, fun r _ ↦ hmax r⟩
 
 end Incognita.P017

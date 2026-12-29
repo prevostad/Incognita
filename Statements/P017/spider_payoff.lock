@@ -1,0 +1,26 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P017.spider_payoff
+sha256 0a9e9851f79878d3e00f022842d1a44346799881ca56ce3deed9347a8aabbb0d
+constant theorem Incognita.Statements.P017.spider_payoff
+constant inductive Incognita.StochasticBandits.LimitGame.IsLimitPolicy
+constant inductive Incognita.StochasticBandits.LimitGame.IsLocalWeights
+constant inductive Incognita.StochasticBandits.LimitGame.IsSpider
+constant def Incognita.StochasticBandits.LimitGame.Omega
+constant def Incognita.StochasticBandits.LimitGame.allocations
+constant def Incognita.StochasticBandits.LimitGame.clockMeasure
+constant def Incognita.StochasticBandits.LimitGame.filtration
+constant def Incognita.StochasticBandits.LimitGame.localPayoff
+constant def Incognita.StochasticBandits.LimitGame.spiderLeg
+constant constructor Incognita.StochasticBandits.LimitGame.IsLimitPolicy.mk
+constant constructor Incognita.StochasticBandits.LimitGame.IsLocalWeights.mk
+constant constructor Incognita.StochasticBandits.LimitGame.IsSpider.mk
+constant theorem Incognita.StochasticBandits.LimitGame.clockMeasure._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.clockMeasure._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.clockMeasure._proof_3
+constant theorem Incognita.StochasticBandits.LimitGame.clockMeasure._proof_4
+constant theorem Incognita.StochasticBandits.LimitGame.clockMeasure._proof_5
+constant theorem Incognita.StochasticBandits.LimitGame.clockMeasure._proof_6
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.filtration._proof_3

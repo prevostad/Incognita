@@ -855,6 +855,7 @@ public import Statements.P017.lower_window
 public import Statements.P017.main_lower
 public import Statements.P017.main_price
 public import Statements.P017.main_upper
+public import Statements.P017.optspider
 public import Statements.P017.prior_limit
 public import Statements.P017.scaling_compact
 public import Statements.P017.scaling_extend
@@ -862,6 +863,8 @@ public import Statements.P017.scaling_rescale
 public import Statements.P017.scaling_translate
 public import Statements.P017.selfsimilar_policy
 public import Statements.P017.selfsimilar_value
+public import Statements.P017.spider_law
+public import Statements.P017.spider_payoff
 public import Statements.P017.strict
 public import Statements.P017.transfer_regret
 public import Statements.P017.value_attained

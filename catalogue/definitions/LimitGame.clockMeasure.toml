@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.clockMeasure"
+module = "Incognita.StochasticBandits.LocalGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:local"
+meaning = "The measure d tau_j on [0, 1] of the clock of the arm j, for which the integrals of the local game are written."
+conventions = "Mathlib's Stieltjes measure of t -> tau_j(t); 0 when this function is not nondecreasing (it is for every allocation)."
+source = "[INC-P017, Definition def:local]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.clockMeasure_Ioc", "Incognita.StochasticBandits.LimitGame.clockMeasure_Icc", "Incognita.StochasticBandits.LimitGame.sum_clockMeasure"]
+exclusion = []
+non_vacuity = ["Incognita.P017.spider_payoff_satisfiable", "Incognita.P017.optspider_satisfiable"]
