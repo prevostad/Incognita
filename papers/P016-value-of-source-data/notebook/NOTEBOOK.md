@@ -156,3 +156,11 @@ For the next version of `paper.tex` (not a reason for one now):
 - the comments "Equivalent to P013, version 1" above the `cite:INC-P013-…` nodes can say version 2;
 - P013 version 2 names earlier sources for tools that `sec:attribution` also credits (Csi98 for the count of types, GM22 for the change of measure with auxiliary samples): to be looked at in the
   presentation revision for the attributions that the owner has announced.
+
+# 2026-12-29, revise (dependency check P013v2 -> v3), claude-opus-5-6
+
+Not affected; the reasons, node by node, are in `dependency-checks.md`. Only `depends_on` changes; `paper.tex` stays at version 1. Same method as on 2026-12-28 (environments and proofs compared as
+source text, numbers read in the `.aux` file of the new version). The defect behind E4 of P013 (an optimiser that stops too early) was looked for in `simulate.py` by reading its index computations:
+they use closed forms and bisections only. The simulations were not run again.
+
+For the next version of `paper.tex`: the comments "Equivalent to P013, version 1" above the `cite:INC-P013-…` nodes can say version 3.
