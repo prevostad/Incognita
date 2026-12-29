@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.requestReward"
+module = "Incognita.StochasticBandits.FollowTheGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:policy"
+meaning = "The reward Y_a(M_{i+1}) - Y_a(M_i) of the request n, of the arm a requested i times before; the paper's Z_{n+1} when M_i = i."
+conventions = "Requests numbered from 0."
+source = "[INC-P017, Definition def:policy]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.aemeasurable_request"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P017.upper_gaussian_satisfiable", "Incognita.P017.one_run_satisfiable"]

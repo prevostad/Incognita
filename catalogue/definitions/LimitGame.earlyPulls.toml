@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.earlyPulls"
+module = "Incognita.StochasticBandits.FollowTheGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "lem:run"
+meaning = "N'_k(T): the number of pulls of the arm k in the first T rounds of a run, counting only the blocks that begin when no completed block is an outlier."
+conventions = "Read on the first T blocks, which contain the first T rounds (every block has at least one round when b >= 1 and delta > 0). A block not completed at T counts for its rounds before T."
+source = "[INC-P017, Lemma lem:run]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P017.one_run_satisfiable"]

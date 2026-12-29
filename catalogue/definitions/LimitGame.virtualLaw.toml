@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.virtualLaw"
+module = "Incognita.StochasticBandits.FollowTheGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:virtual"
+meaning = "The law of the virtual reward of a block of size B of an arm with law nu."
+conventions = "An image law by a measurable map (measurable_virtualReward), so not a junk value when nu is a probability measure."
+source = "[INC-P017, Definition def:virtual]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.measurable_virtualReward"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P017.virtual_domination_satisfiable", "Incognita.P017.virtual_tail_satisfiable"]

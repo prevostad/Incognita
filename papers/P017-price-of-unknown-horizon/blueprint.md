@@ -12,8 +12,9 @@ corrected by version 2 of the paper (erratum E1), `lem:flat`, `lem:escape`, `lem
 `lem:informative`. The fourth one freezes 2 results (3 statements), `lem:spider` and `lem:optspider`, with the
 definitions of the local game. The fifth one freezes 10 results (12 statements): `lem:pulled`, `lem:invariant`,
 `lem:affine` and the seven lemmas on a policy that is good at all times, with the definitions of the vectors at a
-state and of the windows near a tie. The 4 others are in "Plan of the next pull request", which also defines the
-objects marked *planned* below.
+state and of the windows near a tie. The sixth one freezes the 4 last results (5 statements), `thm:upper`,
+`lem:fresh`, `lem:virtual` and `lem:run`, with the definitions of the policies that follow the game. Every result
+of the paper has then its frozen statements.
 
 All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`.
 
@@ -43,10 +44,18 @@ All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`
 | def:windows | definition | Incognita.StochasticBandits.LimitGame.windowTime, Incognita.StochasticBandits.LimitGame.windowMap, Incognita.StochasticBandits.LimitGame.windowLaw, Incognita.StochasticBandits.LimitGame.IsTieWindows, Incognita.StochasticBandits.LimitGame.IsWindowLimit | new (`TieWindows.lean`): the pair $(\chi^i,\omega^i)$, its law $R_i$, the sequences, the limit points; modelling decision 20 |
 | lem:window | definition | Incognita.StochasticBandits.LimitGame.stateDist, Incognita.StochasticBandits.LimitGame.closeStates | new (`TieWindows.lean`): the distance of two states, and the set $\mathcal K'$; modelling decision 21 |
 | lem:blowup | definition | Incognita.StochasticBandits.LimitGame.restrictArms | new (`TieWindows.lean`): a policy that pulls only the arms of $J$, seen in $\mathcal W_J$ |
-| def:policy, def:extended | definition | - | *planned*, next pull request |
-| ass:blocks, def:virtual, def:blockpolicy | definition | - | *planned*, next pull request |
+| def:extended | definition | Incognita.StochasticBandits.LimitGame.gameLaw, Incognita.StochasticBandits.LimitGame.extendedArm | new (`Incognita/StochasticBandits/FollowTheGame.lean`); the usual augmentation is `(halfLineFiltration α).rightCont.nullAugment Q` (Mathlib, Tau Ceti), as in P001; modelling decision 22 |
+| def:policy | definition | Incognita.StochasticBandits.LimitGame.requestTime, Incognita.StochasticBandits.LimitGame.requestedArms, Incognita.StochasticBandits.LimitGame.nextArm, Incognita.StochasticBandits.LimitGame.requestCounts, Incognita.StochasticBandits.LimitGame.requestArm, Incognita.StochasticBandits.LimitGame.requestReward, Incognita.StochasticBandits.LimitGame.requestHist, Incognita.StochasticBandits.LimitGame.requestKernel, Incognita.StochasticBandits.LimitGame.followTheGame | new (`FollowTheGame.lean`); modelling decision 23 |
+| ass:blocks | assumption | Incognita.StochasticBandits.subGaussClass | reused from P001: the conditions on the laws; $\delta\in(0,1)$ and $m\ge2/\delta^2$ are hypotheses of the statements |
+| def:virtual | definition | Incognita.StochasticBandits.LimitGame.blockLength, Incognita.StochasticBandits.LimitGame.pairVariance, Incognita.StochasticBandits.LimitGame.virtualReward, Incognita.StochasticBandits.LimitGame.IsOutlier, Incognita.StochasticBandits.LimitGame.blockLaw, Incognita.StochasticBandits.LimitGame.virtualLaw | new (`FollowTheGame.lean`); modelling decision 24 |
+| def:blockpolicy | definition | Incognita.StochasticBandits.LimitGame.blockLevel, Incognita.StochasticBandits.LimitGame.blockSize, Incognita.StochasticBandits.LimitGame.blockRank, Incognita.StochasticBandits.LimitGame.runSize, Incognita.StochasticBandits.LimitGame.runVirtual, Incognita.StochasticBandits.LimitGame.blockKernel, Incognita.StochasticBandits.LimitGame.blockFollowTheGame | new (`FollowTheGame.lean`): one run, without test rounds and without tests, the only part that a statement uses; modelling decision 25 |
+| lem:run | definition | Incognita.StochasticBandits.LimitGame.runStart, Incognita.StochasticBandits.LimitGame.earlyPulls | new (`FollowTheGame.lean`): the number $N'_k(T)$; modelling decision 25 |
 | thm:main | frozen | Incognita.Statements.P017.main_lower, Incognita.Statements.P017.main_upper, Incognita.Statements.P017.main_price, Incognita.Statements.P017.strict | (i), (ii), the display and the ratio of (iii), the first claim of (iii) |
 | thm:lower | frozen | Incognita.Statements.P017.lower_window |  |
+| thm:upper | frozen | Incognita.Statements.P017.upper_gaussian | modelling decision 23 |
+| lem:fresh | frozen | Incognita.Statements.P017.fresh_arms | modelling decision 22 |
+| lem:virtual | frozen | Incognita.Statements.P017.virtual_domination, Incognita.Statements.P017.virtual_tail | (i), (ii); modelling decision 24 |
+| lem:run | frozen | Incognita.Statements.P017.one_run | modelling decision 25 |
 | thm:attain | frozen | Incognita.Statements.P017.attain_upper, Incognita.Statements.P017.attain_exact | `eq:attain`, `eq:exact` |
 | thm:strict | frozen | Incognita.Statements.P017.strict |  |
 | prop:value | frozen | Incognita.Statements.P017.value_attained, Incognita.Statements.P017.value_window, Incognita.Statements.P017.value_bounds, Incognita.Statements.P017.value_mono | (i), (ii), (iii), (iv) |
@@ -105,7 +114,9 @@ They are in `Incognita/StochasticBandits/AnytimeGameChecks.lean`,
 `Incognita/StochasticBandits/PosteriorStatesChecks.lean`,
 `Incognita/StochasticBandits/LocalGameChecks.lean` and
 `Incognita/StochasticBandits/TieWindowsChecks.lean`; the spider with two arms is in
-`Incognita/P017/TwoArmLeader.lean` and `Incognita/P017/TwoArmSpider.lean`; those of `worstCaseRegret` and `IsLocalFamily` are in their own files.
+`Incognita/P017/TwoArmLeader.lean` and `Incognita/P017/TwoArmSpider.lean`; those of `worstCaseRegret` and `IsLocalFamily` are in their own files;
+those of the policies that follow the game are in `Incognita/StochasticBandits/FollowTheGameChecks.lean` and,
+for the sizes of the blocks and the measurability of the virtual rewards, in `FollowTheGame.lean`.
 
 | Definition | Checks |
 |---|---|
@@ -133,6 +144,13 @@ They are in `Incognita/StochasticBandits/AnytimeGameChecks.lean`,
 | `excursionEnd` | `le_excursionEnd` (an excursion ends after each of its times) |
 | `IsLocalFamily` | witness `isLocalFamily_gaussian` (the laws $\mathcal N(y/\sqrt T,1)$ around $\mathcal N(0,1)$); exclusion `not_isLocalFamily_dirac` |
 | `worstCaseRegret` | `iInf_worstCaseRegret` (its infimum over the policies is P001's `minimaxRegret`, by definition), `worstCaseRegret_le_iff` (a bound on it is a bound for every instance); exclusion `worstCaseRegret_gaussian_ne_zero` |
+| `extendedArm` | known case `extendedArm_eq_of_clock_eq` ($Y_k(r)$ is the value of $X_k$ at every time at which its clock is $r$, when $X_k$ does not move while its clock does not); `exists_measurable_extendedArm` (it is measurable on the clocks) |
+| `requestTime`, `requestedArms`, `nextArm` | `exists_level_lt`, `requestedArms_nonempty` (on a clock some arm is always requested, so the arbitrary arm of `nextArm` is never used); `mem_requestedArms_iff`; known case `requestTime_eq_hittingAfter` (the time of the request is Mathlib's `hittingAfter` of $\{x:x_k>M_{c_k}\text{ for some }k\}$, with $\infty$ sent to $0$) |
+| `requestCounts` | known cases `sum_requestCounts` (there are $n$ requests before the request $n$) and `requestCounts_eq_pullCount` (they are LML's `pullCount` of the arms `requestArm`) |
+| `blockRank` | by definition LML's `pullCount'` of the arm of the block, in the history before it; `measurable_blockRank` |
+| `requestArm`, `requestReward`, `requestHist`, `requestKernel` | `aemeasurable_requestArm`, `aemeasurable_requestHist` (under a policy of $\mathcal W_\infty$ they are random variables, so `requestKernel` is the conditional law and not the junk value of `condDistrib`) |
+| `blockLevel`, `blockSize` | known cases `blockSize_zero`, `blockSize_succ`, `sum_blockSize` ($B_0=b$, $B_i=\lceil\delta M_i\rceil$, $M_i=B_0+\dots+B_{i-1}$) |
+| `virtualReward`, `virtualLaw`, `runVirtual` | `measurable_virtualReward`, `measurable_runVirtual` (the image law and the kernel of the policy are not junk values) |
 
 The witnesses of the frozen statements, `Incognita.P017.<name>_satisfiable`, are in
 `Incognita/P017/Witnesses.lean`, except for the seven statements under Assumption `ass:good` (open problem 1).
@@ -257,6 +275,30 @@ The witnesses of the frozen statements, `Incognita.P017.<name>_satisfiable`, are
     `stateDist` is the Euclidean distance of $\mathbb R^K\times\mathbb R^K$, that is, Mathlib's `dist` on
     `WithLp 2 (EuclideanSpace ℝ α × EuclideanSpace ℝ α)` (`stateDist_eq_dist`), not its `dist` on the plain product
     (the maximum norm). The time $\kappa$ of `lem:window` is Mathlib's `hittingBtwn`.
+22. **Extended arms.** The extension of the probability space is the product of the space of the paths and of $K$
+    Wiener measures (`gameLaw Q`). For $r<\tau_k(\infty)$, $Y_k(r)$ is the value of $X_k$ at the first time with
+    $\tau_k\ge r$: the paper's value at any time with $\tau_k(t)=r$ is almost surely the same. $X_k(\infty)$ is a
+    `limUnder`, read only when the clock of the arm is bounded. "Conditionally on $\mathcal F^Q_\theta$, independent
+    standard Brownian motions" is written as: the σ-algebra of all the $\hat Y_k(r)$ is independent of
+    $\mathcal F^Q_\theta$, the $\hat Y_k$ are independent, and each is a Brownian motion. The two are equivalent, since
+    the conditional law is not random.
+23. **`Follow-the-game`.** The requests are defined for any sequence of levels $M_0,M_1,\dots$: the level of an arm
+    requested $i$ times is $M_i$. With $M_i=i$ it is `def:policy`, and with the sums of the sizes of the blocks it is the
+    choice of the arms in `def:blockpolicy`. The "smallest $k$" is for a linear order on the type of the arms, so the
+    statements that speak of these policies assume `[LinearOrder α]`; they hold for every order. "Immediately
+    after $\theta_n$" is "at all the times $t>\theta_n$". The conditional law is Mathlib's `condDistrib`, one version,
+    fixed; the paper says that the version does not matter.
+24. **Virtual rewards.** The data of a block are an infinite sequence of independent rewards, of which the block reads
+    the first $B+2\lceil\delta B\rceil$, and the noise $G$. This avoids data whose type depends on the size of the block.
+    The constants $C$ and $c$ of `lem:virtual` are chosen before the law $\nu$ and the size $B$. The class $\mathcal C$ of
+    `ass:blocks` is replaced by the largest one, `subGaussClass a b σbar σp`.
+25. **One run.** Lemma `lem:run` considers a run alone, without test rounds and without tests. The arm is chosen at the
+    beginning of each block, from the completed blocks, so the run is a learner that plays whole blocks: its actions are
+    the arms of the blocks, and its feedback is the data of a block. $N'_k(T)$ is computed from the first $T$
+    blocks, which contain the first $T$ rounds since every block has at least one round; a block cut by the round $T$
+    counts for its rounds before $T$. The rest of `def:blockpolicy` (test rounds, tests, restarts) is in no frozen
+    statement: `attain_upper` says that some policy exists, and the policy is built in its proof. So it has no Lean
+    definition.
 
 ## Back-translations
 
@@ -447,10 +489,44 @@ set of the times of $(0,1)$ at which $L(\mathrm{st}(u))$ has one element.
   restriction to the arms of $J$ is a spider for the vectors $(v_j)_{j\in J}$ and their weights. This is `lem:minimal`.
   Differences: none.
 
-## Plan of the next pull request
+In the next five, $Q\in\mathcal W_\infty$, $\beta$ is a vector of $K$ independent Wiener processes independent of
+$(X,\tau)$, and $Y_k(r)$ is $X_k$ at the first time with $\tau_k\ge r$ if $\tau_k$ exceeds $r$ at some time, and
+$\lim X_k+\beta_k(r-\sup\tau_k)$ otherwise. The arms are linearly ordered, except in `fresh_arms`. For a sequence of
+levels $M$, the requests are made one after the other: the next one is made at the infimum $\theta$ of the times at which
+$\tau_k>M_{c_k}$ for some $k$, where $c_k$ is the number of requests of $k$ so far; its arm $a$ is the smallest $k$ with
+$\tau_k(t)>M_{c_k}$ for all $t>\theta$; its reward is $Y_a(M_{c_a+1})-Y_a(M_{c_a})$.
 
-The sixth pull request, the policies (4 results), with the definitions of `def:extended`, `def:policy`, `def:virtual`
-and `def:blockpolicy`: Theorem `thm:upper`, Lemmas `lem:fresh`, `lem:virtual` and `lem:run`.
+- `fresh_arms`: let $\theta$ be a stopping time with values in $[0,\infty]$, finite $Q$-almost surely, of the
+  right-continuous modification of the filtration of $(X,\tau)$ completed by the $Q$-null sets, and let
+  $\hat Y_k(r)=Y_k(\tau_k(\theta)+r)-Y_k(\tau_k(\theta))$. Under the law of $((X,\tau),\beta)$, the σ-algebra of all the
+  $\hat Y_k(r)$ is independent of the events of $\mathcal F_\theta$, the processes $\hat Y_k$ are independent, and each is
+  a Brownian motion with almost surely continuous paths. This is `lem:fresh`. Differences: none.
+- `upper_gaussian`: let $Q$ be such that $\sup_{t>0}\sup_hr_t(Q,h)/\sqrt t=W$, let $\sigma>0$, $\mu\in\mathbb R^K$ and
+  $n\ge1$, and let the arm $k$ have the law $\mathcal N(\mu_k,\sigma^2)$. Consider the learner which, after $n'$ rounds, draws
+  its arm from the conditional law under $Q$ of the arm of the request $n'$ given the first $n'$ arms and rewards, for the
+  levels $0,1,2,\dots$, at the past arms and the past rewards divided by $\sigma$. Its expected regret in $n$ rounds is at
+  most $\sigma W\sqrt{n-1}+\sum_k\Delta_k$. This is `thm:upper`. Differences: none.
+- `virtual_domination`: let $\bar\sigma>0$ and $\delta\in(0,1)$. There is $C>0$ such that, for every probability $\nu$ with
+  a mean $\mu\in[a,b]$, a variance at most $\bar\sigma^2$ and a centred moment generating function at most
+  $e^{\lambda^2\sigma_{\mathrm p}^2/2}$, every integer $B\ge1$ and every Borel set $A$ on which
+  $\vert z-B\mu\vert\le3B^{1/2+1/16}$, the law of
+  $\sum_{i<B}x_i+\sqrt{B(\delta+(\bar\sigma^2-\hat s^2)^+)}\,g$ gives $A$ a mass at most $1+CB^{-1/8}$ times that of
+  $\mathcal N(B\mu,B(\bar\sigma^2+\delta))$; here the $x_i$ are independent of law $\nu$, $g$ is an independent standard
+  Gaussian variable, and $\hat s^2$ is half the mean of the $\lceil\delta B\rceil$ squares
+  $(x_{B+2j}-x_{B+2j+1})^2$. This is `lem:virtual`(i). Differences: $C$ does not depend on $K$, which is not in the
+  statement.
+- `virtual_tail`: with the same objects, there is $c>0$ such that the same law gives a mass at most
+  $2\exp(-cB^{1/8})$ to $\{\vert z-B\mu\vert>B^{1/2+1/16}\}$. This is `lem:virtual`(ii). Differences: as for (i).
+- `one_run`: let $\bar\sigma>0$ and $\delta\in(0,1)$. There is $C>0$ such that the following holds for all integers
+  $m\ge2/\delta^2$ and $r\ge0$, every $Q$ as in `upper_gaussian`, every bandit $\nu$ whose laws satisfy the conditions of
+  `virtual_domination`, and $T\ge1$. A learner plays blocks. The block of rank $i$ of an arm has the size $B_i$, with
+  $B_0=2^rm$ and $B_i=\lceil\delta(B_0+\dots+B_{i-1})\rceil$, and it lasts $B_i+2\lceil\delta B_i\rceil$ rounds. The arm of
+  the next block is drawn from the conditional law under $Q$ of the arm of the next request, for the levels
+  $M_i=B_0+\dots+B_{i-1}$, given the arms of the past blocks and their virtual rewards divided by
+  $\sqrt{\bar\sigma^2+\delta}$. Let $N_k$ be the number of the first $T$ rounds that are in a block of the arm $k$ before
+  which no block has a virtual reward at a distance more than $3B^{1/2+1/16}$ from $B$ times the mean of its arm. Then
+  $\sum_k\Delta_k\mathbb E[N_k]\le(1+3\delta)e^{C(2^rm)^{-1/8}}((1+\delta)\sqrt{\bar\sigma^2+\delta}\,W\sqrt T
+  +2^rm\sum_k\Delta_k)$. This is `lem:run`. Differences: none.
 
 ## Open problems
 

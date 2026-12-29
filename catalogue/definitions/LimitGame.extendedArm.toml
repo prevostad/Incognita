@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.extendedArm"
+module = "Incognita.StochasticBandits.FollowTheGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:extended"
+meaning = "The extended arm Y_k(r): the value of X_k when its clock is r, continued by the Brownian motion beta_k after tau_k(infinity)."
+conventions = "For r < tau_k(infinity), the value of X_k at the first time with tau_k >= r; X_k(infinity) is limUnder atTop, used only when the clock is bounded."
+source = "[INC-P017, Definition def:extended]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.exists_measurable_extendedArm"]
+known_cases = ["Incognita.StochasticBandits.LimitGame.extendedArm_eq_of_clock_eq"]
+exclusion = []
+non_vacuity = ["Incognita.P017.fresh_arms_satisfiable", "Incognita.P017.upper_gaussian_satisfiable", "Incognita.P017.one_run_satisfiable"]

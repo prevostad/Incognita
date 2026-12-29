@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.blockSize"
+module = "Incognita.StochasticBandits.FollowTheGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:blockpolicy"
+meaning = "The size B_i of the block of rank i of an arm: B_0 = b and B_i = ceil(delta M_i) for i >= 1."
+conventions = "Written M_{i+1} - M_i in the natural numbers; the levels are nondecreasing, so nothing is lost."
+source = "[INC-P017, Definition def:blockpolicy]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.blockSize_zero", "Incognita.StochasticBandits.LimitGame.blockSize_succ"]
+exclusion = []
+non_vacuity = ["Incognita.P017.one_run_satisfiable"]
