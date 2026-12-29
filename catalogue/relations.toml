@@ -827,3 +827,21 @@ lean = "Incognita.TransferBandits.Relations.lower_bound_of_sample_path_lower_bou
 justification = "P016 thm:main (iii), at the learner and the deterministic sizes at hand, implies P013 prop:lower: limsup N'_a(T) / log T < infinity makes the ratios bounded, hence tight, and D_a is continuous and nonincreasing. Same constant D_a(cbar_a), same class of learners (consistent on Theta^< for the sizes N'), same four distances, hypotheses no stronger; P016 also covers the closed class, random sizes and learners that know the horizon"
 date = "2026-12-28"
 by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P000.lower_liminf"
+to = "Incognita.P011.main_lower"
+lean = "Incognita.BatchedBandits.Relations.main_lower_of_lower_liminf"
+justification = "P000 thm:lower (i)-(ii), x^2 / K_inf at the batch ends for logarithmic counts, implies P011 thm:main (i), x / K_inf over all rounds, because the counts are non-decreasing and log t_(l+1) / log t_l -> x. P000 assumes less: consistency and logarithmic counts on the grid at hand only, for any batched learner (P011: a learner of M_0, on every grid with ratio limit x), and allows x = 1. The constant of P011 is the one obtained, not improved"
+date = "2026-12-29"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P000.lower_regret_liminf"
+to = "Incognita.P011.main_regret_lower"
+lean = "Incognita.BatchedBandits.Relations.main_regret_lower_of_lower_regret_liminf"
+justification = "P000 thm:lower (iii), regret at least x^2 S(nu) log t_l at the batch ends, implies the first claim of P011 thm:main (iii), regret at least x S(nu) log t over all rounds, in the same way. P000 assumes less (one grid, any batched learner, x = 1 allowed); same sum S(nu), the constant of P011 is the one obtained"
+date = "2026-12-29"
+by = "claude-opus-5-6"
