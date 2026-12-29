@@ -61,6 +61,7 @@ public import Incognita.BatchedBandits.Prepare
 public import Incognita.BatchedBandits.Profile
 public import Incognita.BatchedBandits.Queue
 public import Incognita.BatchedBandits.Relations
+public import Incognita.BatchedBandits.RelationsP011
 public import Incognita.BatchedBandits.RelationsP012
 public import Incognita.BatchedBandits.RelationsP014
 public import Incognita.BatchedBandits.RelationsP015
