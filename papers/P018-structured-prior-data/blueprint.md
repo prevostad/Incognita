@@ -61,6 +61,11 @@ and its witness is `Incognita.P018.<name>_satisfiable`, in `Incognita/P018/Witne
 | lem:usc | proved | `Incognita.P018.value_semicontinuous` | in `Incognita/P018/ValueContinuity.lean`, from `Incognita.P018.eventually_programme_lt`. That `c` is finite and `g ≤ 1` is not used |
 | lem:regular | proved | `Incognita.P018.regular_of_dense` | in `Incognita/P018/ValueContinuity.lean`, as in the paper |
 | cor:product | proved | `Incognita.P018.product_value` | in `Incognita/P018/ProductValue.lean`, as in the paper (`Incognita.P018.forall_alternatives_iff_of_product`). Compactness and `K ≥ 2` are not used |
+| lem:change | proved | `Incognita.P018.change_of_measure` | in `Incognita/P018/ChangeOfMeasure.lean`, on the stacks: every arm may change its law (`Incognita.P018.infinitePi_stackHist_change_all`), where [INC-P016] changes one arm. That `θ ∈ Θ_1` and `T ≥ 1` is not used |
+| lem:exchange | proved | `Incognita.P018.exchange_prior` | (a), in `Incognita/P018/Exchange.lean`, as in the paper; the bound at one horizon is `Incognita.P018.measure_exchange_le` |
+| lem:exchange | proved | `Incognita.P018.exchange_source` | (b), in `Incognita/P018/Exchange.lean`, from (a) with `δ/2` and the law of large numbers of the sources (`Incognita.P018.tendsto_sourcePrior_lt_priorLogRatio`) |
+| lem:truncated | proved | `Incognita.P018.lower_truncated` | in `Incognita/P018/LowerSource.lean`, as in the paper: a violated constraint (`Incognita.P018.exists_alternative_lt`), a finite net of the alternatives (`Incognita.P018.exists_finite_net`), a union bound |
+| lem:lower | proved | `Incognita.P018.lower_source` | (a) and (b), in `Incognita/P018/LowerSource.lean`. For (b), a compactness argument on `[0, ∞]^𝒥` gives the level `B` (`Incognita.P018.exists_level_value_le`), in place of a distance and the uniform continuity (for convenience) |
 | lem:laplace, lem:quant, lem:schedule, lem:evid, lem:source, lem:bidding, lem:goods, lem:paths, lem:ucb | lemma | - | not frozen yet: plan, item 1 |
 | thm:main, thm:pointwise, thm:almost, thm:generic, thm:finite | theorem | - | not frozen yet: plan, item 2 |
 | prop:frontier, prop:literal, prop:fixed | proposition | - | not frozen yet: plan, item 2 |

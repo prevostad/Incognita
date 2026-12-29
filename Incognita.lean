@@ -772,6 +772,9 @@ public import Incognita.P017.ValueBounds
 public import Incognita.P017.ValueMono
 public import Incognita.P017.ValueWindow
 public import Incognita.P017.Witnesses
+public import Incognita.P018.ChangeOfMeasure
+public import Incognita.P018.Exchange
+public import Incognita.P018.LowerSource
 public import Incognita.P018.ModelContinuity
 public import Incognita.P018.ProductValue
 public import Incognita.P018.Value
