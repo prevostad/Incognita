@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.IsLocalWeights"
+module = "Incognita.StochasticBandits.LocalGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:local"
+meaning = "The vector of the weights of the local game: sum_j w_j = 1, and sum_j w_j v_j is the point of the affine hull of the v_j that is closest to 0."
+conventions = "A predicate on w: the weights exist for every family of vectors, and are unique when the vectors are affinely independent."
+source = "[INC-P017, Definition def:local]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.exists_isLocalWeights"]
+known_cases = ["Incognita.StochasticBandits.LimitGame.IsLocalWeights.inner_eq", "Incognita.StochasticBandits.LimitGame.IsLocalWeights.unique"]
+exclusion = []
+non_vacuity = ["Incognita.P017.spider_law_satisfiable", "Incognita.P017.spider_payoff_satisfiable", "Incognita.P017.optspider_satisfiable"]

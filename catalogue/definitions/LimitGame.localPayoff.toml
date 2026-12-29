@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.localPayoff"
+module = "Incognita.StochasticBandits.LocalGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:local"
+meaning = "The payoff of the local game at the horizon r, Gamma_r(R) = E_R[sum_j int_0^r <Y(s), v_j> d omega_j(s)] with Y = sum_l chi_l v_l."
+conventions = "The vectors are a family in a real inner product space; Bochner integrals, over (0, r] for the clocks, which have no atom."
+source = "[INC-P017, Definition def:local]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.P017.localPayoff_leader", "Incognita.P017.localPayoff_le_integral_abs"]
+exclusion = []
+non_vacuity = ["Incognita.P017.spider_payoff_satisfiable", "Incognita.P017.optspider_satisfiable"]
