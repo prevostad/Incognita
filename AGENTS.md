@@ -130,7 +130,7 @@ modified only.
 | Role | May change |
 |---|---|
 | `write-paper` | one new directory `papers/<P>/` (number from task.md): `paper.tex`, `DOSSIER.md`, `refs.bib`, `META.toml`, `notebook/`; `literature/` (no deletion); `Exploration/`, `Exploration.lean` |
-| `revise` | its paper's `paper.tex`, `DOSSIER.md`, `refs.bib`, `META.toml`, `notebook/`, `errata.md` (lines `Revised in …`, §6.6, and entries after a dependency check) and `dependency-checks.md` (§5.6); `literature/` (no deletion); `Exploration/`, `Exploration.lean` |
+| `revise` | its paper's `paper.tex`, `DOSSIER.md`, `refs.bib`, `META.toml`, `notebook/`, `errata.md` (lines `Revised in …`, §6.6, and entries after a dependency check) and `dependency-checks.md` (§5.6); its paper's attribution audit `catalogue/attribution/P<nnn>.md` (its line `Paper to correct` or `Corrected in version`, §5.6); `literature/` (no deletion); `Exploration/`, `Exploration.lean` |
 | `formalize-statements` | `Statements/P<nnn>/*.lean` and `*.lock` (additions only), `Statements.lean` (added imports only); `Incognita/` (no deletion), `Incognita.lean`; `catalogue/definitions/` (no deletion); its paper's `blueprint.md`, `errata.md`, `statement-corrections.md`; `Exploration/`, `Exploration.lean` |
 | `prove` | `Incognita/` (no deletion), `Incognita.lean`; `catalogue/results/P<nnn>-<name>.toml` (additions only); its paper's `blueprint.md`, `formalisation.tex`, `errata.md`, `statement-corrections.md`; `Exploration/`, `Exploration.lean` |
 | `bibliographer` | `literature/` and `catalogue/attribution/` (no deletion); `refs.bib` of any paper (metadata fields only) |
@@ -141,8 +141,8 @@ modified only.
 
 The root files `Incognita.lean`, `Statements.lean`, `Exploration.lean` change only by import lines.
 Nothing under `papers/` is ever deleted. An accepted `paper.tex` (and its `DOSSIER.md`) changes only
-by a new version: after an erratum (§6.6, case b), an affected dependency, or a presentation
-revision (§5.6).
+by a new version: after an erratum (§6.6, case b), an affected dependency, a source correction, or a
+presentation revision (§5.6).
 
 **The owner only** (refused for every role): `README.md`, `AGENTS*.md`, `CLAUDE*.md`, `GEMINI*.md` and
 `CONTRIBUTING.md` anywhere (so every `README.md` of `catalogue/`, `literature/`, `papers/`…),
@@ -236,7 +236,8 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    paper first, then a paper only once that paper and every paper it depends on have frozen
    statements;
 9. `bibliographer` on a paper that waits for it: an external paper without its source note, or a
-   verified internal paper without its attribution audit;
+   verified internal paper without its attribution audit; then `revise` for a source correction, when
+   the audit of a paper asks for one (§5.6);
 10. `propose-roadmap` for an approved roadmap (KNOWN.md reviewed) with no free item left (§4);
 11. `write-paper`, in an approved roadmap whose `KNOWN.md` is reviewed and which has a free item,
     while the roadmap has no open `write-paper` pull request, drafts and papers of the owner
@@ -650,8 +651,8 @@ merged by the loop once it approves) → statements frozen → `prove` (proof pu
 gardening (§8). Its certification (§9) follows these steps.
 
 **An accepted `paper.tex` is never edited**, except by a new version (§5.6): after an erratum
-(§6.6, case b), an affected dependency, or a presentation revision submitted by the owner; its
-`DOSSIER.md` changes only with it. What formalisation adds lives next to it: `blueprint.md` (Lean
+(§6.6, case b), an affected dependency, a source correction, or a presentation revision submitted by
+the owner; its `DOSSIER.md` changes only with it. What formalisation adds lives next to it: `blueprint.md` (Lean
 names, modelling decisions) and `formalisation.tex` (extra lemmas, §6.6 case c). The owner may veto
 any paper after the fact (`withdrawn.md`).
 
@@ -659,9 +660,22 @@ any paper after the fact (`withdrawn.md`).
 
 - **Identifiers.** A paper is `P<nnn>` for good; its **version** is `version` in META.toml: 1 when
   submitted (refereeing rounds do not change it), and +1 with each new `paper.tex` after acceptance
-  (an erratum, an affected dependency, a presentation revision). CI checks it: a changed
+  (an erratum, an affected dependency, a source correction, a presentation revision). CI checks it: a changed
   `paper.tex` of a paper on `main` must come with the next version, and a version changes only with
   `paper.tex`.
+- **Source correction** of an accepted paper (owner, 2026-12-28: without asking him). The attribution
+  audit (§7) says, in the line `Paper to correct:`, whether the sources that the paper gives are to
+  be corrected. If `yes`, `revise` writes the next version, which changes only what the paper says of
+  its sources: its sentences on them, a claim that something is new or has no known source, the
+  bibliography, the cited nodes (`cite:`), the appendix on the sources of the techniques, and
+  `DOSSIER.md`. No statement, definition, algorithm, macro nor proof changes: a source goes next to a
+  statement, not in it (only a citation already in it may change; the next `back-translation` then
+  compares it again, §9). Its pull request adds to the audit `Corrected in version <k>: <what changed>`,
+  which ends the request; CI compares the statements with those of `main`, citations aside. With an open
+  erratum, both go in one version, and the referees check the statements. The two referees decide, as
+  for an erratum. If its pull request is closed without a merge, the loop does not ask again: the owner
+  decides. If `revise` finds that nothing is to be corrected, it changes `yes` to `owner` in the audit,
+  with the reason, and asks him.
 - **Presentation revision** of an accepted paper (the owner's decision, 2026-11-15: P000 and P002
   first). A new version whose `paper.tex` is rewritten for presentation, submitted by the owner on
   a branch `owner/<slug>` whose pull request's first line is ``Role: `revise`. Target:
@@ -1008,7 +1022,8 @@ Lean does not check citations, and models invent plausible references. So:
   the paper's notation, equivalently (§5.2); for the rest, quote at most a short phrase and
   summarise in your own words.
 - Novelty is never claimed by the author: the bibliographer's attribution audit
-  (`catalogue/attribution/`) decides `new`, `rediscovery of [KEY]` or `known: [KEY]`.
+  (`catalogue/attribution/`) decides `new`, `rediscovery of [KEY]` or `known: [KEY]`, and whether the
+  sources given in the paper are to be corrected (`Paper to correct:`, §5.6).
 
 ## 8. Gardening
 
@@ -1091,7 +1106,7 @@ trailers of the loop's merge commits), the gardening log and the human audits. L
 | `draft-judge` | author | rates the interest of a new paper's draft in its research phase, for its authors (§3); read-only |
 | `referee-scope` | reviewer | novelty and bibliography (technique by technique), KNOWN.md, roadmap fit, interest, attribution, presentation (reader build) |
 | `referee-proofs` | reviewer | checks every node and proof line by line (blueprint build) |
-| `revise` | author | answers referee reports, an erratum or a dependency check, and revises a presentation revision: new version of the paper |
+| `revise` | author | answers referee reports, an erratum, a source correction or a dependency check, and revises a presentation revision: new version of the paper |
 | `formalize-statements` | author | phase 1: definitions, frozen statements, witnesses, `blueprint.md` |
 | `review-statements` | reviewer (`INCOGNITA_MODEL_FREEZE`) | fidelity of phase 1: back-translation, definitions, witnesses |
 | `prove` | author | phase 2: proofs of frozen statements, one coherent area per pull request; `formalisation.tex` (optional); errata |

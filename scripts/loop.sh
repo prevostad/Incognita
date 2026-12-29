@@ -447,7 +447,7 @@ try_merge() {
     paper=$(repo_git diff --name-only --no-renames "$mb" "$ah" -- papers | sed -n -E 's#^papers/(P[^/]+)/.*#\1#p' | head -n 1)
     case "$role" in
       formalize-statements|prove) paper=$(paper_of_num "$(paper_num "$target")" || echo "$target") ;;
-      # A new version of an accepted paper (an erratum, a dependency check, or a presentation
+      # A new version of an accepted paper (an erratum, a source correction, a dependency check, or a presentation
       # revision of the owner, AGENTS.md 5.6): the paper named by the target, as in agent.sh.
       revise) if [[ "$target" =~ ^P[0-9]+-[A-Za-z0-9-]+$ ]]; then paper=$target; fi ;;
       loop) paper=$target ;;
@@ -1026,6 +1026,18 @@ choose_task() {
       pick bibliographer "$p" "" "The paper $p waits for its source notes or its attribution audit." && return 0
     done
   fi
+  #    Then revise: a source correction, when the audit asks for one (owner, 2026-12-28: without waiting
+  #    for him; AGENTS.md section 5.6). With an erratum, step 5a does both in the same version.
+  for p in $(papers_on_main); do
+    [ -n "$(state_of "$p" sources)" ] || continue
+    is_busy revise "$p" && continue
+    correction_refused "$p"; case $? in
+      0) mark_has "source-correction $p" || { log "$p: its source correction was refused: waits for the owner"; mark_set "source-correction $p"; }
+         continue ;;
+      2) log "$p: source correction not asked in this pass: its closed pull requests could not be read"; continue ;;
+    esac
+    pick revise "$p" "" "Source correction: the attribution audit of the paper asks for it." && return 0
+  done
   # 9. propose-roadmap for an approved roadmap with no free item left (AGENTS.md section 4).
   if ! is_busy propose-roadmap "*"; then
     for r in $(roadmaps_writable); do

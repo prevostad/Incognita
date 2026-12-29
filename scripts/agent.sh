@@ -631,9 +631,22 @@ if [ "$role" = revise ] && [ -n "$pr" ]; then
     add_situation "Repair of a paper pull request (failed build, conflict with \`main\`, or an incomplete draft), not a revision round: no referee asked for changes on this head."
   fi
 fi
+# A source correction (AGENTS.md 5.6): the pull request of `revise` that adds to the attribution audit of
+# its paper the line "Corrected in version".
+audit=catalogue/attribution/${paper%%-*}.md source_correction=0
+corrected_lines() { grep -c '^Corrected in version'; }
+if [ -n "$pr" ] && [ "$pr_role" = revise ] && [ -n "$paper" ] \
+    && [ "$(repo_git show "$H:$audit" 2>/dev/null | corrected_lines)" -gt "$(show_main "$audit" | corrected_lines)" ]; then
+  source_correction=1
+  add_situation "This pull request makes a **source correction** of the accepted paper \`$paper\` (AGENTS.md section 5.6), asked by its attribution audit \`$audit\`. For it, only what the paper says of its sources changes: no statement, definition nor proof. An erratum, if the pull request also answers one, changes what its entry says. The version on \`main\`: \`git show origin/main:papers/$paper/paper.tex\`."
+  case "$role" in
+    referee-scope) add_situation "As scope referee: check each correction against the audit and its source, that the audit's findings are all answered (corrected, or the reason given), and that no claim of novelty is left that the audit refutes; novelty and interest are not judged again." ;;
+    referee-proofs) add_situation "As proof referee: check on the diff with \`main\` that no statement, definition nor proof changed, except for an erratum (CI compares the statements when there is none, never the proofs)." ;;
+  esac
+fi
 # A presentation revision of an accepted paper (AGENTS.md 5.6): a pull request of the owner (branch
 # owner/*, role revise) that rewrites a paper on main as its next version, every node unchanged.
-if [ -n "$pr" ] && [ "$pr_role" = revise ] && [ "${branch#owner/}" != "$branch" ] && [ -n "$paper" ] \
+if [ "$source_correction" = 0 ] && [ -n "$pr" ] && [ "$pr_role" = revise ] && [ "${branch#owner/}" != "$branch" ] && [ -n "$paper" ] \
     && [ -n "$(ls_main "papers/$paper")" ]; then
   mv_=$(show_main "papers/$paper/META.toml" | sed -n -E 's/^version[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' | head -n 1)
   mv_=${mv_:-1}
@@ -671,6 +684,13 @@ if [ "$role" = revise ] && [ -z "$pr" ]; then
   [ -n "$de" ] && add_situation "The paper \`$paper\` is disputed: write its next version for the errata entries $de (\`papers/$paper/errata.md\`), on a new pull request: \`version = $(( ${cur_version:-1} + 1 ))\` in META.toml."
   dc=$(certify_py depchecks 2>/dev/null | awk -v p="$paper" '$1 == p { printf "%s ", $2 }')
   [ -n "$dc" ] && add_situation "Dependency check (AGENTS.md section 5.6): library papers this paper depends on have a new version since it cited them: $dc. For each, compare the nodes this paper uses (\`depends_on\` in META.toml) with the new version. Not affected: add a line to \`papers/$paper/dependency-checks.md\` and update \`depends_on\` to the new version (paper.tex unchanged, same version). Affected: add an entry \`E<k>\` to \`papers/$paper/errata.md\` and write the next version (\`version = $(( ${cur_version:-1} + 1 ))\`), with the line \`Revised in …\` under it."
+fi
+# The source correction that the attribution audit asks for (AGENTS.md 5.6), unless it was refused: in the new
+# version, or in an open one of the loop that does not have it yet (a session cut before that).
+if [ "$role" = revise ] && [ "$source_correction" = 0 ] && { [ -z "$pr" ] || [ "${branch#owner/}" = "$branch" ]; } \
+    && [ -n "$(state_of "$paper" sources)" ]; then
+  correction_refused "$paper"
+  [ $? = 1 ] && add_situation "Source correction (AGENTS.md section 5.6): the attribution audit \`$audit\` finds sources that \`$paper\` does not give, or gives wrongly. Correct them in the next version (\`version = $(( $(show_main "papers/$paper/META.toml" | sed -n -E 's/^version[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' | head -n 1) + 1 ))\` in META.toml; the same version and pull request as for an erratum or a dependency check), as step 6 of your role file says, and add the line \`Corrected in version <k>: …\` to the audit."
 fi
 if [ "$role" = write-paper ] || [ "$role" = revise ]; then
   add_situation "Before compiling, \`python3 scripts/certify.py bib\` writes \`papers/library.bib\` (generated, never committed: the keys \`INC-P<nnn>\` of the library); compile both builds, the reader's and the blueprint (AGENTS.md section 5.2); before the last commit, \`python3 scripts/certify.py check --base origin/main\` (it also checks what never appears in a new or changed \`paper.tex\`, and its \`DOSSIER.md\`)."
