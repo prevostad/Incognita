@@ -9,6 +9,6 @@ source = "[INC-P017, Definition def:windows]"
 
 [checks]
 witness = []
-known_cases = ["Incognita.StochasticBandits.LimitGame.windowMap_zero_one"]
+known_cases = ["Incognita.StochasticBandits.LimitGame.windowMap_zero_one", "Incognita.StochasticBandits.LimitGame.windowMap_eq_cellPath"]
 exclusion = []
 non_vacuity = []

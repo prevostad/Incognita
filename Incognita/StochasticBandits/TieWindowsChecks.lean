@@ -7,6 +7,7 @@ module
 
 public import Incognita.P017.Informative
 public import Incognita.StochasticBandits.AnytimeGameChecks
+public import Incognita.StochasticBandits.LimitGameStrong
 public import Incognita.StochasticBandits.TieWindows
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
@@ -22,8 +23,12 @@ The checks of AGENTS.md §6.4 for the definitions of `Incognita.StochasticBandit
 * `stateDist_eq_dist` (known case): `stateDist` is Mathlib's distance of the `L²` product of two
   Euclidean spaces.
 * `subset_closeStates` (witness): the set `𝒦'` contains `𝒦`.
+* `closeStates_eq_cthickening` (known case): for a compact `𝒦`, the set `𝒦'` is made of the states
+  in Mathlib's closed thickening of `𝒦`.
 * `measurable_windowMap`, `measurable_restrictArms`: the image laws are not junk values.
 * `windowMap_zero_one` (known case): the window `[0, 1]` gives back the paths.
+* `windowMap_eq_cellPath` (known case): on a cell of a grid, `windowMap` is `TimeGrid.cellPath` in
+  the units of the window.
 * `isWindowLimit_iff_tendstoInDistribution` (known case): `IsWindowLimit` is Mathlib's convergence
   in distribution of the pairs `(χ^i, ω^i)` along a subsequence.
 * `le_excursionEnd`: an excursion ends after each of its times.
@@ -107,6 +112,20 @@ lemma subset_closeStates {𝒦 : Set ((α → ℝ) × (α → ℝ))} (h𝒦 : �
     (hη : 0 ≤ η) : 𝒦 ⊆ closeStates 𝒦 η :=
   fun s hs ↦ ⟨h𝒦 hs, s, hs, by simpa [stateDist] using hη⟩
 
+/-- **Known case**: for a compact `𝒦` and `η ≥ 0`, the set `𝒦'` is made of the states in Mathlib's
+closed `η`-thickening of `𝒦`, for the distance of `stateDist_eq_dist`. -/
+lemma closeStates_eq_cthickening {𝒦 : Set ((α → ℝ) × (α → ℝ))} (h𝒦 : IsCompact 𝒦) {η : ℝ}
+    (hη : 0 ≤ η) :
+    letI e : (α → ℝ) × (α → ℝ) → WithLp 2 (EuclideanSpace ℝ α × EuclideanSpace ℝ α) :=
+      fun s ↦ WithLp.toLp 2 (WithLp.toLp 2 s.1, WithLp.toLp 2 s.2)
+    closeStates 𝒦 η = stateSpace α ∩ e ⁻¹' Metric.cthickening η (e '' 𝒦) := by
+  have he : Continuous fun s : (α → ℝ) × (α → ℝ) ↦
+      (WithLp.toLp 2 (WithLp.toLp 2 s.1, WithLp.toLp 2 s.2) :
+        WithLp 2 (EuclideanSpace ℝ α × EuclideanSpace ℝ α)) := by fun_prop
+  rw [(h𝒦.image he).cthickening_eq_biUnion_closedBall hη]
+  ext s
+  simp [closeStates, stateDist_eq_dist]
+
 end Vectors
 
 section Windows
@@ -127,6 +146,16 @@ lemma windowMap_zero_one {ω : Omega α} (h1 : ω.1 0 = 0) (h2 : ω.2 0 = 0) :
   have ht : ∀ r : I, windowTime 0 1 r = r := fun r ↦ by simp [windowTime]
   refine Prod.ext (ContinuousMap.ext fun r ↦ ?_) (ContinuousMap.ext fun r ↦ ?_) <;>
     simp [windowMap, rescaleMap, ht, h1, h2]
+
+/-- **Known case**: on the cell `[t_i, t_{i+1}]` of a grid, the rewards and the clocks on the window
+are the cell paths `TimeGrid.cellPath`, multiplied by `ζ^{-1/2}` and `ζ⁻¹` with
+`ζ = t_{i+1} - t_i`. -/
+lemma windowMap_eq_cellPath (g : TimeGrid) (i : Fin g.m) (ω : Omega α) :
+    windowMap (g.t i.castSucc) ((g.t i.succ : ℝ) - g.t i.castSucc) ω =
+      ((√((g.t i.succ : ℝ) - g.t i.castSucc))⁻¹ • g.cellPath i ω.1,
+        ((g.t i.succ : ℝ) - g.t i.castSucc)⁻¹ • g.cellPath i ω.2) := by
+  refine Prod.ext (ContinuousMap.ext fun s ↦ ?_) (ContinuousMap.ext fun s ↦ ?_) <;>
+    simp [windowMap, rescaleMap, windowTime, TimeGrid.cellPath, mul_comm]
 
 /-- Forgetting the arms outside `J` is a measurable map of the paths. -/
 lemma measurable_restrictArms (J : Finset α) : Measurable (restrictArms (α := α) J) := by

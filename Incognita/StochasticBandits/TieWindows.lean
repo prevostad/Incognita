@@ -93,7 +93,8 @@ noncomputable def stateDist (s s' : (α → ℝ) × (α → ℝ)) : ℝ :=
   √(∑ k, (s.1 k - s'.1 k) ^ 2 + ∑ k, (s.2 k - s'.2 k) ^ 2)
 
 /-- The set `𝒦'` of the **states at distance at most `η` from `𝒦`** [INC-P017, Lemma
-`lem:window`]. -/
+`lem:window`]. For a compact `𝒦` and `η ≥ 0`, it is the set of the states in Mathlib's
+`Metric.cthickening η 𝒦`, for the distance of `stateDist_eq_dist` (`closeStates_eq_cthickening`). -/
 def closeStates (𝒦 : Set ((α → ℝ) × (α → ℝ))) (η : ℝ) : Set ((α → ℝ) × (α → ℝ)) :=
   {s | s ∈ stateSpace α ∧ ∃ s' ∈ 𝒦, stateDist s s' ≤ η}
 
@@ -120,12 +121,15 @@ section Windows
 variable {α : Type*}
 
 /-- The change of time `r ↦ u + ζ r` from `[0, 1]` to the window `[u, u + ζ]`. It is used for
-`0 ≤ ζ ≤ 1 - u`; the values are projected on `[0, 1]`. -/
+`0 ≤ ζ ≤ 1 - u`; the values are projected on `[0, 1]`. On the cell `[t_i, t_{i+1}]` of a grid, it is
+the change of time of `TimeGrid.cellPath`. -/
 noncomputable def windowTime (u : I) (ζ : ℝ) : C(I, I) :=
   ⟨fun r ↦ Set.projIcc 0 1 zero_le_one ((u : ℝ) + ζ * r), by fun_prop⟩
 
 /-- The **rewards and clocks on a window** [INC-P017, Definition `def:windows`]: the pair
-`χ(r) = ζ^{-1/2} (X(u + ζ r) - X(u))`, `ω(r) = ζ⁻¹ (τ(u + ζ r) - τ(u))`, `r ∈ [0, 1]`. -/
+`χ(r) = ζ^{-1/2} (X(u + ζ r) - X(u))`, `ω(r) = ζ⁻¹ (τ(u + ζ r) - τ(u))`, `r ∈ [0, 1]`. On the cell
+`[t_i, t_{i+1}]` of a grid, these are the cell paths `TimeGrid.cellPath` of `X` and `τ`, multiplied
+by `ζ^{-1/2}` and `ζ⁻¹` (`windowMap_eq_cellPath`). -/
 noncomputable def windowMap (u : I) (ζ : ℝ) (ω : Omega α) : Omega α :=
   rescaleMap ζ (windowTime u ζ)
     (ω.1 - ContinuousMap.const I (ω.1 u), ω.2 - ContinuousMap.const I (ω.2 u))

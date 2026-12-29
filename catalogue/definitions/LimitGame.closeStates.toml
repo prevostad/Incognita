@@ -4,11 +4,11 @@ roadmap = "StochasticBandits"
 paper = "P017-price-of-unknown-horizon"
 label = "lem:window"
 meaning = "The set K' of the states at distance at most eta from a set K of states."
-conventions = "For the Euclidean distance."
+conventions = "For the Euclidean distance (stateDist). For a compact K and eta >= 0, the states in Mathlib's Metric.cthickening of K."
 source = "[INC-P017, Lemma lem:window]"
 
 [checks]
 witness = ["Incognita.StochasticBandits.LimitGame.subset_closeStates"]
-known_cases = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.closeStates_eq_cthickening"]
 exclusion = []
 non_vacuity = []
