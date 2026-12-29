@@ -1,4 +1,4 @@
-# Dossier of P013-transfer-on-unit-interval, version 2
+# Dossier of P013-transfer-on-unit-interval, version 3
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -223,9 +223,11 @@ acceptance. Private KNOWN entries are cited by id only, never quoted (the roadma
   $D_2(10)=2.3347<2.7272$, $D_2(25)=0$, strictly below the additive bound). At $c=0$, `thm:tv-dual`
   reduces to Honda–Takemura's 1D dual; at $t=0$, `prop:splitting`(a) recovers $\mathcal K_{\inf}(\nu'_a,\mu^\star-L_a)$.
 - `prop:grid-barrier` checked numerically on `ex:instance` with $M_t=\lceil80\log(t\vee3)\rceil$,
-  $c=25$, $T=3000$ (`notebook/barrier13.py`, 8 runs): arm 2 is pulled 2275/3000 times on average (1486 to
-  2956); the index of arm 1 is $-\infty$ at 2712 or more of the 2998 rounds in every run, both indices at 88
-  to 2986 rounds. This grid is coarser than the proposition asks ($6Bc/\eta\approx1729$ here, against 80), so
+  $c=25$, $T=3000$ (`notebook/barrier13.py`, 8 runs): in these runs arm 2 is pulled 2241/3000 times on
+  average (1625 to 2933), the index of arm 1 is $-\infty$ at 2873 or more of the 2998 rounds, and both indices at
+  124 to 2620 rounds. Each emptiness is certified from both sides, and the counts are those that `garden` found
+  with its own test (E4). In 39 other runs of `garden`, the index of arm 1 is empty at fewer than 2712 rounds in 3
+  runs (the least is 2070), and arm 2 is pulled 2101 times on average. This grid is coarser than the proposition asks ($6Bc/\eta\approx1729$ here, against 80), so
   the runs show the mechanism and do not test the statement.
 - Version 2, the constants of `ex:instance`: the dual on the rounded laws with exact masses agrees with P002's
   primal solver (`p002_d8.py`) for $M=2$ and $M=4$ (values in the notebook, session 6), and $\Lambda_{\mathrm{TV}}$ computed by
@@ -344,6 +346,26 @@ acceptance. Private KNOWN entries are cited by id only, never quoted (the roadma
 - INC-P002 v4: compared with v3, environment by environment (`dependency-checks.md`).
 - INC-P002 v3, proof of `lem:D` (Appendix C, Step 3: mixing a coupled pair with the endpoint Dirac
   mass and a common law), for the attribution of `lem:perturb`.
+
+## Changes in version 3 (2026-12-29: erratum E4)
+
+By `revise`, Claude Opus 5.6. Only text of `sec:examples` between the environments, the title block and one figure file
+change: definitions, statements, proofs, algorithm, example, table, open questions, macros and labels are identical to those
+of version 2. No frozen statement is concerned.
+
+- **E4** (`sec:examples`, "Runs on a grid that is too fine"): new counts, stated for these 8 runs only.
+- **Same cause, found while correcting E4** (`fig:counts` and its interpretation). The solver of `sim_refined13.py` took the
+  value where SLSQP stopped for the least cost; when it stopped too early, the cost was too low and the index too high, also
+  for finite indices on the small grids of the refined learner. Example (seed 101, $c=25$, $M=2$, one observation, threshold
+  $0.7096$, rate $1.357$): old cost $1.236$, true cost $6.3115$ (two bounds and an independent primal solver). The 48 runs of
+  the refined grid are redone with the same seeds, and 27 of them change. At $t=3000$: $19.2\pm3.4$ (was $19.6\pm3.7$) for $c=25$,
+  $42.8\pm3.9$ (was $45.0\pm5.0$) for $c=5$. The three other learners use other solvers and are unchanged. No comparison
+  made in the text changes.
+- **Setup**: one sentence says how each step of the bisection is decided. **Reproduction**: `rfast13.py`, the driver of the 48
+  runs. Title block: version note and date.
+- Check of the new solver on 1600 random programmes (2 to 640 cells): lower bound never above the upper one, relative gap
+  at most $5\cdot10^{-5}$; 48 small ones agree with an independent primal solver. In the runs of the paper, no test of
+  `barrier13.py` and 2 tests of `rfast13.py` were left undecided (the threshold is then rejected).
 
 ## Changes in version 2 (2026-12-28: errata E1, E2, E3 and the attributions)
 

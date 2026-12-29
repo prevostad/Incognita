@@ -1,9 +1,12 @@
-seed | pulls of arm 2 | rounds with both indices empty, only arm 1, only arm 2, none
-100 | 2859 |  295 2701    1    1
-101 | 1952 | 1854 1018  126    0
-102 | 2455 | 1081 1917    0    0
-103 | 2133 | 1129 1583  102  184
-104 | 2283 | 1418 1580    0    0
-105 | 1486 | 2986   11    1    0
-106 | 2076 | 1521 1334  113   30
-107 | 2956 |   88 2909    1    0
+seed | pulls of arm 2 | rounds with both indices empty, only arm 1, only arm 2, none | undecided tests
+100 | 2278 | 1446 1543    0    9 | 0
+101 | 1670 | 2610  388    0    0 | 0
+102 | 2713 |  321 2552   13  112 | 0
+103 | 2142 | 1602 1357   39    0 | 0
+104 | 2283 | 1418 1580    0    0 | 0
+105 | 1625 | 2620  303   75    0 | 0
+106 | 2285 | 1462 1536    0    0 | 0
+107 | 2933 |  124 2873    1    0 | 0
+pulls of arm 2: mean 2241.1, min 1625, max 2933
+both indices empty: mean 1450.4, min 124, max 2620
+index of arm 1 empty: mean 2966.9, min 2873, max 2998

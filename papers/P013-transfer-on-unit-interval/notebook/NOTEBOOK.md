@@ -425,3 +425,23 @@ No node, proof, macro or label changed (checked by comparing the environments wi
 - **Attributions**: the six of the audit, with Csi98, Agr20, FG15 and GM22; list in DOSSIER.md, Changes in version 2.
   Left out: DG90 (only its abstract was read), JA25, SR26, AMBM24 (comparisons of the audit, not sources of a technique used here).
 - No dead end.
+
+# Session 7 (2026-12-29, revise, version 3: erratum E4, claude-opus-5-6)
+
+No node, proof, macro or label changed (environments compared with those of `main` by a script).
+
+- **E4, fixed** (`sec:examples`). `FastTVIndex` rewritten: every test "least cost at the threshold mu <= delta?" is decided
+  from both sides, by a dual value above delta (no) or an explicit feasible pair of cost <= delta (yes). The random numbers and
+  the path of the bisection are those of version 2, so runs can be compared seed by seed. `barrier13.txt`: the counts of the
+  entry are found again exactly (2241 on average, 1625 to 2933; seed 100: 2278 pulls, 1446 and 1543 rounds), no undecided test.
+- **Also affected: the refined grid of `fig:counts`** (not in the entry). Old and new solver run on the same states: at each of
+  the 6 indices that differ by more than 1e-3 (4 sample runs), the old one is too high; an independent primal solver confirms
+  the new one at the 5 of them recomputed. The 48 runs are redone by `rfast13.py`; 27 change. Means at T = 3000: 19.2 (19.6) for c = 25, 42.8 (45.0)
+  for c = 5. `summary13.txt`, `fig_counts.pdf` redrawn by `fig13.py`; `rtv`, `klucb`, `kltr` do not use this solver.
+- **Dead ends (solver)**:
+  - A log barrier on the five linear constraints of the dual only: Newton stalls, since the integrand is not differentiable
+    where one sample alone charges a cell (it contains min(eta, v) or min(0, A)). The barrier must be on the masses q, q'
+    (weights N r + eps, N' r' + eps), which makes the penalised dual differentiable.
+  - Stopping Newton at decrement 1e-6 eps: the recovered pair misses a mass of order 1e-3, because the free masses are eps over
+    a slack of order eps. Stop at 1e-16 eps, with full steps near the maximum (the line search is blocked by rounding errors).
+- Running time on 4 cores: `barrier13.py` 1 minute, `rfast13.py` 7 minutes.
