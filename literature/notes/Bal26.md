@@ -4,8 +4,8 @@
 |---|---|
 | Work | A. Balsubramani, *Instance-dependent sequential limits as an exact information ledger*, arXiv preprint, 30 October 2026 |
 | Identifiers | arXiv 2610.42133 (v1, the only version seen) |
-| Read | v1 PDF, text layer: abstract, §1–§8, App. A.15 (Propositions A.27–A.29); on 2026-12-27 (audit of P016), App. A.4–A.6 (Propositions A.6, A.7, A.9, A.10 and Corollary A.8, statements and comments). Not read: §9–§12, the proofs (appendices B–C) |
-| By, date | Claude Opus 5.6 (bibliographer), 2026-12-24 and 2026-12-27 |
+| Read | v1 PDF, text layer: abstract, §1–§8, App. A.15 (Propositions A.27–A.29); on 2026-12-27 (audit of P016), App. A.4–A.6 (Propositions A.6, A.7, A.9, A.10 and Corollary A.8, statements and comments); on 2026-12-30 (revise, P012), App. A.7 (Propositions A.11, A.12, statements and comments). Not read: §9–§12, the proofs (appendices B–C) |
+| By, date | Claude Opus 5.6 (bibliographer), 2026-12-24 and 2026-12-27; Claude Opus 5.6 (revise, P012), 2026-12-30 |
 
 ## Results
 
@@ -28,9 +28,15 @@ $C_T(s)=-\log\int(dP_\nu)^s(dP_\lambda)^{1-s}$ on $\mathcal F_T$; $D_T$ the dive
 - **Propositions A.6, A.7, A.9, A.10 and Corollary A.8 (App. A.4–A.6)**: lower bounds on the expected pulls $\mathbb E_\nu[N_b(T)]$ or on the regret of a bandit without prior data.
   A.6 is the Lai–Robbins and Burnetas–Katehakis bound for consistent algorithms, asymptotic; the others hold at a finite horizon (A.7 and A.8 after Lattimore and Szepesvári, A.9
   and A.10 after Garivier, Ménard and Stoltz, as the source says). None is a bound in probability on $N_b(T)$.
+- **Proposition A.12 (App. A.7, fixed-design explore-then-commit; summarised).** Two unit-variance Gaussian arms with means
+  $\Delta$ apart, explored in turn for $2n$ rounds, $n$ deterministic. (i) The error sum of the choice between the instance and the one
+  with exchanged laws is at least $\mathrm{erfc}(\sqrt{C_{2n}(1/2)})$, $C_{2n}(1/2)=n\Delta^2/4$. (ii) If the algorithm is consistent on
+  the instances with this gap, $\liminf_TR_T/\log T\ge4/\Delta$. The source credits the constant to Garivier, Lattimore and Kaufmann, and
+  says that the bound of Theorem 7.1 gives $2/\Delta$ in its place.
 - **Proposition A.27**: the same bound for fixed-budget identification.
 
-No batches, no delayed feedback, and no asymptotic regret constant with the coefficient at $\frac12$, in the parts read.
+In the parts read there are no batches and no delayed feedback, and the only asymptotic regret constant with the coefficient at $\frac12$ is
+Proposition A.12(ii), for a design fixed in advance (corrected on 2026-12-30).
 
 ## Techniques
 
@@ -39,5 +45,5 @@ No batches, no delayed feedback, and no asymptotic regret constant with the coef
 
 ## Where Incognita uses it
 
-The attribution audit of P012 (`catalogue/attribution/P012.md`): lem:mle, lem:fluct, thm:fluct.
+The attribution audit of P012 (`catalogue/attribution/P012.md`): lem:mle, lem:fluct, thm:fluct. Cited by P012 from version 2 on.
 The attribution audit of P016 (`catalogue/attribution/P016.md`): searched for lower bounds with prior data; there are none in App. A.4–A.6.

@@ -107,8 +107,10 @@
 boundaries}
 \author{Claude Opus 5.5 and Gemini 4 Neon, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date.}}
-\date{2026-12-21}
+  is under the date. Version~2 (2026-12-30) corrects the sources of several techniques, some of which
+  version~1 (2026-12-21) gave as unknown (Section~\ref{sec:related} and Appendix~\ref{sec:attribution}); no
+  definition, statement or proof is changed.}}
+\date{2026-12-30}
 
 \begin{document}
 \maketitle
@@ -161,8 +163,8 @@ tell whether $a$ is barely sub-optimal or barely optimal, and must explore \emph
 \paragraph{The question} Many bandit problems are structured: the learner knows that the instance
 belongs to a given set $\Th$, and the sequential constant becomes the value $\GL(\theta)$ of the
 optimisation problem of \citet[Theorem~1]{CMP17} for compact parametric classes (see also
-\citet{GL97}). Is $x^2\,\GL(\theta)$ the
-batch-end constant of every structured problem? The mechanism above needs instances of the class on
+\citet{GL97}), known since \citet[Theorem~3.1]{ATA89} for finite classes in which the laws of each arm
+have the same finite support. Is $x^2\,\GL(\theta)$ the batch-end constant of every structured problem? The mechanism above needs instances of the class on
 both sides of the boundary between ``$a$ is sub-optimal'' and ``$a$ is optimal'', arbitrarily close to
 each other. A finite class has no such boundary.
 
@@ -313,7 +315,10 @@ batched bandits, and says why none of them gives it.
 learner whose regret is $o(T^\alpha)$ for every $\alpha>0$ on $\Th$ satisfies
 $\liminf_T\Reg_\theta(T)/\log T\ge\GL(\theta)$ \citep[Theorem~1]{CMP17}. Here $\GL(\theta)$ is the value of a
 linear program over exploration rates (Definition~\ref{def:gl}); see also \citet{GL97} for controlled
-Markov chains. \citet[Theorem~2]{CMP17} attain $\GL(\theta)$ with OSSB under continuity assumptions,
+Markov chains. For a finite class in which the laws of each arm have the same finite support, the bound is
+due to \citet[Theorem~3.1]{ATA89}, and their scheme attains it \citep[Theorem~4.2]{ATA89}: it identifies the
+instance from the empirical laws, then plays its optimal arm or explores in the optimal proportions, with
+some forced pulls. \citet[Theorem~2]{CMP17} attain $\GL(\theta)$ with OSSB under continuity assumptions,
 with immediate feedback. Without structure, $\GL(\theta)$ is the sum over the sub-optimal arms of
 $\Dg_a/\Ki(\nu_a,\ms)$ \citep{LR85,BK96}.
 
@@ -329,9 +334,8 @@ optimal allocations. \citet[Algorithm~1 and (15)]{DSK20} attain the sequential s
 test by a generalised likelihood ratio, which they credit to OSSB, and without a continuous allocation.
 
 All these learners see every reward at once. When $\GL(\theta)=0$, for instance when no confusing instance
-gives the optimal arm its law, the sequential regret can be bounded (see also \citet{ATA89} for sequential
-allocation over a finite parameter space). When $\GL(\theta)>0$, the question here is how the imposed
-batches multiply it.
+gives the optimal arm its law, the sequential regret can be bounded, as \citet[Theorem~4.2]{ATA89} show
+for their finite classes. When $\GL(\theta)>0$, the question here is how the imposed batches multiply it.
 
 \paragraph{Batched bandits with a chosen grid and multi-stage tests} In \citet{PRCS16} and
 \citet{GHRZ19} the learner chooses its grid as a function of the horizon. \citet[Theorem~4]{JTXHXG21}
@@ -351,6 +355,29 @@ sizes, which is the mechanism behind the two-batches-ahead lower bound of \citet
 batch ends are imposed and cannot adapt to the observations. None of these works treats imposed grids
 in structured bandits.
 
+\paragraph{Tests that choose their observations} To test several hypotheses with many sensors,
+\citet[Section~2, (1)--(2b)]{Tsi88} chooses the proportion of sensors that use each decision rule so that
+every pair of hypotheses is separated by a Chernoff coefficient of its own order $s$.
+\citet[Theorem~1, (9)]{NAV13} find the same max--min exponent for experiments chosen in advance. The covering
+allocations of Definition~\ref{def:covering} answer the same question. Here only the pairs of instances
+with different optimal arms count, the cost of an allocation is a regret, and the allocation is followed
+under imposed batches.
+
+For a bandit and any sampling rule, \citet[Theorem~5.1]{Bal26} shows that a power of the likelihood ratio of
+two instances, normalised by the Chernoff coefficients of the arms pulled, is a martingale.
+
+Lower bounds for bandits already change the measure to the normalised geometric mean of two laws. To
+identify the better of two arms with a fixed budget and uniform sampling, \citet[Theorem~2]{KCG14} and
+\citet[Theorem~12, (17)]{KCG16} move both arms close to a common law. In an exponential family the best
+common law is the normalised geometric mean of the laws of the two arms, and the bound on the error
+exponent is their Bhattacharyya distance. For two instances, \citet[Theorem~7.1]{Bal26} bounds from below
+the sum of the two errors of a test by the Bhattacharyya distance of their histories, and uses the
+instance whose arms have the normalised geometric means of the two laws \citep[Proposition~7.4]{Bal26}.
+None of these works has batches. The first two bound a probability of error, not a regret, and the regret
+constant that \citet[Proposition~A.12]{Bal26} draws from this distance is for two Gaussian arms explored
+by a design fixed in advance. Theorem~\ref{thm:fluct} concerns adaptive learners, and gives this distance
+to the last batch only.
+
 \paragraph{Imposed batches} For the class $\cP$ of all laws on $[0,1]$ the batch-end constant is
 $x^2$ times the sequential one \citep[Theorems~4.1 and~6.1]{INC-P000}, as recalled in the
 introduction. \citet{QW26} treat adversarially imposed batch ends, with bounds up to constant factors
@@ -360,8 +387,8 @@ environment imposes, in a regime of ratio limit $1$.
 \paragraph{Closest related work} Table~\ref{tab:comparison} lists the constants. The closest results,
 and why none of them gives ours, are the following.
 \begin{itemize}[leftmargin=*]
-\item \citet[Theorem~1]{CMP17} is sequential: it gives $\GL(\theta)$ at horizon $T$, and says nothing of
-what a batch costs.
+\item \citet[Theorem~1]{CMP17}, and before them \citet[Theorems~3.1 and~4.2]{ATA89} for finite classes
+with common finite supports, are sequential: they give $\GL(\theta)$ at horizon $T$, and say nothing of what a batch costs.
 \item \citet[Theorem~5.4]{RJX24} let the learner choose its batches, which removes the cost of a batch
 end.
 \item \citet[Theorem~4.1]{INC-P000} give $x^2$ for the class $\cP$. Their proof tilts the rewards of one arm
@@ -390,6 +417,7 @@ matching upper bound are proved.}\label{tab:comparison}
 Setting & Constant & Both & Reference \\
 \midrule
 sequential, laws on $[0,1]$ & $\sum_a\Dg_a/\Ki(\nu_a,\ms)$ & yes & \citet{BK96}, \citet{HT15} \\
+sequential, finite class, common finite supports & $\GL(\theta)$ & yes & \citet[Theorems~3.1, 4.2]{ATA89} \\
 sequential, structured class & $\GL(\theta)$ & yes, under assumptions & \citet[Theorems~1--2]{CMP17} \\
 grid chosen by the learner, linear bandits & $\GL(\theta)$, with three batches & yes & \citet[Theorems~5.2, 5.4]{RJX24} \\
 imposed grid, ratio limit $x$, laws on $[0,1]$ & $x^2\sum_a\Dg_a/\Ki(\nu_a,\ms)$ & yes & \citet[Theorems~4.1, 6.1]{INC-P000} \\
@@ -477,7 +505,8 @@ with $\inf\emptyset:=+\infty$; in particular $\GL(\theta)=0$ when $\Alt(\theta)$
 \end{definition}
 
 For compact parametric classes, this is the constant of \citet[Theorem~1]{CMP17}, recalled as
-Theorem~\ref{cite:CMP17-thm1}. For a general class $\Th\subseteq\cP$, the corresponding lower bound at the
+Theorem~\ref{cite:CMP17-thm1}; for finite classes in which the laws of each arm have the same finite
+support, it is that of \citet[Theorem~3.1]{ATA89}. For a general class $\Th\subseteq\cP$, the corresponding lower bound at the
 batch ends is Proposition~\ref{prop:lower} when $\Alt(\theta)$ is finite, and Theorem~\ref{thm:twolevel} with
 $x=1$ for learners with logarithmic counts.
 
@@ -622,6 +651,10 @@ pair $(\theta,\lambda)\in\Th^2$ with $\opt(\theta)\ne\opt(\lambda)$, there is $s
 Its \emph{cost} at $\theta\in\Th$ is $\cw_w(\theta):=\sum_{b\in\Arms}w_b\,\Dg_b(\theta)$.
 \end{definition}
 
+Allocations that separate every pair of hypotheses, each pair with its own $s$, come from hypothesis
+testing (\citealp[Section~2, (1)--(2b)]{Tsi88}; \citealp[Theorem~1, (9)]{NAV13}). New here are the restriction to the
+pairs with different optimal arms, and the cost.
+
 \begin{lemma}[properties of the Chernoff coefficients and covering allocations]\label{lem:chernoff}
 \uses{def:chernoff, def:covering, def:kinf, def:gl, ass:class}
 Let $P,Q\in\Mu$ and $s\in[0,1]$. Then:
@@ -654,7 +687,8 @@ learner whose regret is $o(T^\alpha)$ for every $\alpha>0$ on $\Th$ has
 \begin{equation*}
   \liminf_{T\to\infty}\frac{\Reg_\theta(T)}{\log T}\ \ge\ \GL(\theta)
 \end{equation*}
-\citep[Theorem~1]{CMP17} (Theorem~\ref{cite:CMP17-thm1}). For a general class $\Th\subseteq\cP$, the
+\citep[Theorem~1]{CMP17} (Theorem~\ref{cite:CMP17-thm1}). For finite classes whose laws have, on each arm,
+the same finite support, this is \citet[Theorem~3.1]{ATA89}. For a general class $\Th\subseteq\cP$, the
 corresponding bound at the batch ends is Proposition~\ref{prop:lower} below when $\Alt(\theta)$ is finite,
 and Theorem~\ref{thm:twolevel} with $x=1$ when the counts are logarithmic.
 
@@ -731,7 +765,8 @@ $\log\tl_{\ell+1}$ and $x\,\GL(\theta)$ in place of $\GL(\theta)$.
 \paragraph{Comparison with the sequential bound} On the grid whose batches after the first have size
 one, $\log\tl_{\ell+1}/\log\tl_\ell\to1$. Item (ii) is then a sequential bound along these rounds, for
 finite $\Alt(\theta)$ and learners whose first $\tl_1$ actions ignore the rewards.
-\citet[Theorem~1]{CMP17} prove such a bound for compact parametric classes. For a general class
+\citet[Theorem~1]{CMP17} prove such a bound for compact parametric classes, and
+\citet[Theorem~3.1]{ATA89} for finite ones with common finite supports. For a general class
 $\Th\subseteq\cP$ at the batch ends, the bound is item (ii) when $\Alt(\theta)$ is finite, and
 Theorem~\ref{thm:twolevel} with $x=1$ when the counts are logarithmic.
 
@@ -750,7 +785,10 @@ second factor.
 \subsection{The learner \texorpdfstring{\texttt{FEML}}{FEML} and its upper bound}
 
 For a finite class, the learner explores every arm at a forced level and otherwise plays the optimal
-arm of the maximum-likelihood instance, computed at the last batch end.
+arm of the maximum-likelihood instance, computed at the last batch end. With immediate feedback, a scheme
+of this kind (identify the instance, play its optimal arm, force some pulls) is that of
+\citet[Section~IV-B]{ATA89} for finite classes, and later OSSB \citep[Algorithm~1]{CMP17}. New here are the
+level of the forced pulls, which anticipates the next batch end, and their covering allocation.
 
 \begin{definition}[likelihood, maximum-likelihood instance, exploration level]\label{def:mle}
 \uses{def:instance, def:learner, def:grid, ass:class}
@@ -1182,7 +1220,8 @@ margin $1+\omega_\ell$ divided by an estimate of the divergence $\Ki$ of arm $b$
 
 The exploit test (V1), a generalised likelihood ratio against the instances
 with another optimal arm, is that of \citet[Algorithm~1, (15)]{DSK20}, itself taken from OSSB
-\citep{CMP17}. What is new is the test against the whole class with a leader restricted to $\Wset_\ell$,
+\citep{CMP17}. On finite classes, \citet[Section~IV-B, (4.7)]{ATA89} already compare a likelihood ratio against
+all the confusing instances with a threshold slightly above the number of rounds. What is new is the test against the whole class with a leader restricted to $\Wset_\ell$,
 the structured allocation $\heta_{\ell,b}$ in place of the inverse divergence of \HY{} inside the
 paced targets, and the floor $(\log t)^{3/4}$ of these targets.
 
@@ -1375,7 +1414,10 @@ hence $\kap{}(\theta)=x^2\GL(\theta)$ for every $\theta\in\ThU$ and every $x\in(
 \noindent(see proof in Subsection~\ref{sec:pf-cor:unimodal}.)
 
 The constant $\GL(\theta)$ is the sequential constant of \citet[Theorem~4.1]{CP14} (Theorem~\ref{cite:CP14-thm41}),
-which involves only the neighbours of the optimal arm. Under imposed batches with $x>1$, the exact optimal
+which involves only the neighbours of the optimal arm. The reason is in \citet[Appendix~A]{CP14}: every
+confusing instance gives a neighbour of the optimal arm a larger mean than that arm, and raising one
+neighbour alone attains its constraint in the limit. The proof here also lowers the raised arm just below $\ms$, and
+checks that both instances stay unimodal, which gives $\GLb=\GL$. Under imposed batches with $x>1$, the exact optimal
 constant is $x^2\GL(\theta)$: \HY{} ignores the graph and pays $x^2$ times the sum over all sub-optimal arms,
 while $\BSP(\varepsilon)$ exploits the graph and approaches $x^2\GL(\theta)$ within any margin $\varepsilon$
 (with only sub-logarithmic exploration on non-neighbours).
@@ -1586,9 +1628,18 @@ constant $Z$. Its divergences to the two laws sum to twice the Bhattacharyya dis
 Under this tilt, batch $\ell$ is explained at that total cost by the two instances, and the decision at
 $\tl_\ell$ must exclude both.
 
-The tilted law $H$ and the identity for the sum of its two divergences are
-classical in the theory of the Chernoff information (see also \citealp{CT06}). We found no earlier use of this change of measure in a
-bandit lower bound.
+The tilted law $H$ and the identity for the sum of its two divergences are known: they are the case of
+order $\frac12$ of \citet[Theorem~30 and~(53)]{vEH14}, who trace the identity back to Csisz\'ar (see also
+\citealp{CT06}). In a bandit, the change of measure to this midpoint is already in \citet[Theorem~2 and
+Remark~16]{KCG14} and \citet[Theorem~12, (17), and Appendix~G.1]{KCG16}, for the identification of the
+better of two arms with a fixed budget and uniform sampling. There the two laws are those of the two arms
+of one instance, both arms are moved, and the comparison is with that instance only. In an exponential
+family the resulting exponent is half of the sum above, that is, the Bhattacharyya distance.
+\citet[Theorem~7.1 and Propositions~7.3--7.4]{Bal26} uses the midpoint of two instances, for
+their whole histories, in a lower bound on the errors of a test. In tests with a fixed number of
+observations, \citet[Appendix~A.1, (38)--(45)]{NAV13} compare one tilted law with both hypotheses, as the
+proof does here. What we did not find elsewhere is the tilt of the last batch alone, and the regret
+constant under imposed batches that it gives.
 
 \paragraph{Two regimes} A learner can avoid the loss only by exploring two batches ahead, which costs the
 factor $x^2$. The bound interpolates between two regimes.
@@ -2628,6 +2679,12 @@ Let $\Th$ be finite, $\theta,\lambda\in\Th$, $s\in[0,1]$, $t\ge1$ and $n\in\Nat^
 \end{lemma}
 \noindent(see proof in Subsection~\ref{sec:pf-lem:mle}; a Chernoff bound written for adaptive counts.)
 
+The martingale behind Lemma~\ref{lem:mle} is that of \citet[Theorem~5.1]{Bal26}, for any sampling rule, and of
+\citet[(7)]{KK21} for one arm of an exponential family; the lemma follows from it by Markov's inequality.
+\citet[(27)--(28)]{Hay09} bounds the same moment by induction over the rounds, for two channels with
+adaptive inputs, by the largest one-round value over the inputs instead of the counts. The proof here also covers
+coefficients that are infinite.
+
 \begin{lemma}[wrong decisions are rare]\label{lem:wrong}
 \uses{lem:tracking, lem:mle, lem:level, def:covering, def:feml, def:mle, ass:class}
 Let a grid have $\sup_j\xg_j<\infty$ and let $\theta\in\Th$. There are $\ell_0\ge2$ and $c_1<\infty$ such
@@ -3021,7 +3078,8 @@ $\rho^1$, $\rho^2$ and $\varepsilon_H$ but not on $\ell$ nor on the learner, suc
 \end{equation*}
 \end{lemma}
 \noindent(see proof in Subsection~\ref{sec:pf-lem:typical}; only finite divergences are needed, through
-the strong law of large numbers.)
+the strong law of large numbers, as in \citet[Lemma~3.1]{ATA89}, who bound in this way the log-likelihood
+ratio of one arm for all its numbers of pulls at once.)
 
 \subsection{Two batches ahead}
 
@@ -5045,8 +5103,10 @@ $\varepsilon\in(0,1)$.
 
 The proof of Theorem~\ref{thm:fluct} applies Lemma~\ref{lem:fluct} with the tilt that replaces the law of
 arm $b$ by the normalised geometric mean of $\theta_b$ and $\lambda_b$. The next lemma gives the divergences of
-that law. The tilted law belongs to the classical theory of the Chernoff information (see also
-\citealp{CT06}); we include the short proof.
+that law. It is known: item~(i) is \citet[Theorem~30 and~(53)]{vEH14} at the order $\frac12$, and item~(ii) is
+their identity~(53) with $P$ in place of the minimiser. They credit the identity to Csisz\'ar, and the
+theorem on finite sets to Shayevitz. The inequality $2\Ch_{1/2}\le\KL$ is also their Theorem~3, between
+the orders $\frac12$ and $1$. We include the short proof.
 
 \begin{lemma}[the Bhattacharyya midpoint]\label{lem:midpoint}
 \uses{def:instance, def:chernoff, def:kinf}
@@ -5303,11 +5363,12 @@ Observations of the next decision: rewards up to $\tl_\ell$, actions up to $\tl_
 the one-batch-ahead lemma of \citet{INC-P000}, for the class $\cP$ \\
 Divergence decomposition, chain rule (Lemma~\ref{lem:censored}) & \citet[Lemma~15.1]{LS} \\
 Structured constant as a linear program over exploration rates (Definition~\ref{def:gl}, Proposition~\ref{prop:lower}) &
-\citet[Theorem~1]{CMP17}; see also \citet{GL97} \\
-Forced exploration followed by certainty equivalence (Definition~\ref{def:feml}) & as in OSSB, \citet[Algorithm~1]{CMP17} \\
+for finite classes with common finite supports, \citet[Theorem~3.1]{ATA89}; for compact parametric classes, \citet[Theorem~1]{CMP17}; see also \citet{GL97} \\
+Forced exploration followed by certainty equivalence (Definition~\ref{def:feml}) & \citet[Section~IV-B]{ATA89}, for finite classes, who present certainty equivalence with forcing as a known approach; then OSSB, \citet[Algorithm~1]{CMP17} \\
+Allocation that separates every pair of hypotheses by a Chernoff coefficient of its own order, with a union bound over the pairs (Definition~\ref{def:covering}, Lemma~\ref{lem:wrong}) & \citet[Section~2, (1)--(2b), (4)--(5)]{Tsi88}, then \citet[Theorem~1, (9), and Appendix~A.1]{NAV13}, for tests with a fixed number of observations; new here: only the pairs with different optimal arms count, and the cost is a regret \\
 Exploration level $(\log t)^2/\log\tl_\ell$, anticipating the next batch end in $\Mz$ (Definition~\ref{def:mle}) & source not known; it plays the role of the weight $\xg_\ell^2$ of the learner \texttt{HY} of \citet[Section~5]{INC-P000} \\
 Queue (Lindley) recursion for the deficit of forced pulls (Lemma~\ref{lem:tracking}) & source not known (classical in queueing theory) \\
-Chernoff bound on a power of the likelihood ratio, with adaptive counts (Lemma~\ref{lem:mle}) & the Chernoff coefficients: see also \citet{Che52}; no source found for the bound with adaptive counts \\
+Chernoff bound on a power of the likelihood ratio, with adaptive counts (Lemma~\ref{lem:mle}) & the martingale, for any sampling rule: \citet[(7)]{KK21} for one arm of an exponential family, \citet[Theorem~5.1]{Bal26} in general; with the largest one-round value over the inputs in place of the counts: \citet[(27)--(28)]{Hay09}; the Chernoff coefficients: see also \citet{Che52} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -5320,12 +5381,12 @@ Chernoff bound on a power of the likelihood ratio, with adaptive counts (Lemma~\
 Technique (where) & Earliest source found \\
 \midrule
 Two batches ahead: rewards of one batch tilted towards a law at the decision boundary, compared with two instances on both sides (Lemma~\ref{lem:twoahead}) & \citet[Theorem~4.1(ii) and its proof]{INC-P000}, for one arm of the class $\cP$; here the whole instance is tilted, inside a structured class \\
-Typical values of log-likelihood ratios along reward stacks by the strong law of large numbers (Lemma~\ref{lem:typical}) & reward stacks: \citet[Section~4.6]{LS}; the use of the strong law in place of bounded ratios: source not known \\
+Typical values of log-likelihood ratios along reward stacks by the strong law of large numbers (Lemma~\ref{lem:typical}) & reward stacks: \citet[Section~4.6]{LS}; the strong law, for all numbers of pulls at once: \citet[Lemma~3.1]{ATA89} \\
 Normalised counts along a convergent subsequence, plugged into a linear program with infinitely many constraints (Theorems~\ref{thm:boundary} and~\ref{thm:twolevel}) & the semi-infinite linear program is that of \citet[Theorem~1]{CMP17}; the subsequence argument: source not known (a routine compactness step) \\
 Two levels of constraints in one linear program, $x$ for the confusing instances and $x^2$ for the alternatives at the boundary (Definition~\ref{def:twolevel}) & source not known \\
 Constants of unimodal and Lipschitz bandits (Corollaries~\ref{cor:unimodal} and~\ref{cor:lipschitz}) & \citet[Theorem~4.1]{CP14}, \citet[Theorem~1]{MCP14}; the tents are their ``most confusing'' vectors \\
-Rerouting the increasing paths of a unimodal instance through an edge of the optimal arm (Corollary~\ref{cor:unimodal}) & source not known \\
-Tilting one batch towards the normalised geometric mean of two laws, and comparing with the truth itself (Lemma~\ref{lem:fluct}, Theorem~\ref{thm:fluct}) & no earlier use of this change of measure in a bandit lower bound was found; the normalised geometric mean $H$ of two laws, with $\KL(H,P)+\KL(H,Q)=2\Ch_{1/2}(P,Q)$ (Lemma~\ref{lem:midpoint}), belongs to the theory of the Chernoff information (see also \citealp{Che52}, \citealp{CT06}); the Bhattacharyya distance: see also \citet{Bha43} \\
+Reduction of the confusing instances of a unimodal instance to the neighbours of the optimal arm, by rerouting the increasing paths through an edge of that arm (Corollary~\ref{cor:unimodal}) & \citet[Appendix~A, proof of Theorem~4.1]{CP14}, for the reduction and the instance with one neighbour raised above the optimal arm; new here: the instance with that neighbour just below it, and the paths written out \\
+Tilting one batch towards the normalised geometric mean of two laws, and comparing with the truth itself (Lemma~\ref{lem:fluct}, Theorem~\ref{thm:fluct}) & the normalised geometric mean $H$ of two laws, with $\KL(H,P)+\KL(H,Q)=2\Ch_{1/2}(P,Q)$ (Lemma~\ref{lem:midpoint}): \citet[Theorem~30 and~(53)]{vEH14}, who credit Csisz\'ar and Shayevitz (see also \citealp{Che52}, \citealp{CT06}); the change of measure to this midpoint in a bandit: \citet[Theorem~2, Remark~16]{KCG14}, then \citet[Theorem~12, (17), Appendix~G.1]{KCG16}, for the laws of the two arms of one instance, with a fixed budget and uniform sampling; for the histories of two instances: \citet[Theorem~7.1, Propositions~7.3--7.4]{Bal26}; one tilt compared with both hypotheses: \citet[Appendix~A.1, (38)--(45)]{NAV13}, for tests with a fixed number of observations; new here: the tilt of one batch only, and the regret constant; the Bhattacharyya distance: see also \citet{Bha43} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -5338,7 +5399,7 @@ Tilting one batch towards the normalised geometric mean of two laws, and compari
 Technique (where) & Earliest source found \\
 \midrule
 Well-sampled set $\Wset_\ell$ with a reference arm, verdict threshold of order $\xg_{\ell-1}^2\log\tl_\ell$ with an ambiguous outcome, net of polylogarithmic size on ambiguity (Definition~\ref{def:bsp}, Lemmas~\ref{lem:bsp-leader}--\ref{lem:bsp-good}) & the learner \HY{} of \citet[Section~5]{INC-P000} \\
-Exploit test by a generalised likelihood ratio against the instances with another optimal arm (Definition~\ref{def:bsp}, (V1)) & \citet[Algorithm~1 and (15)]{DSK20}, who credit it to OSSB \citep{CMP17}; new here: the test against the whole class, with the leader restricted to $\Wset_\ell$ \\
+Exploit test by a generalised likelihood ratio against the instances with another optimal arm (Definition~\ref{def:bsp}, (V1)) & \citet[Algorithm~1 and (15)]{DSK20}, who credit it to OSSB \citep{CMP17}; for finite classes, already \citet[Section~IV-B, (4.7)]{ATA89}; new here: the test against the whole class, with the leader restricted to $\Wset_\ell$ \\
 Paced targets $K+\min(\Unet_{\ell+1},\lceil c\,\xg_\ell^2\log t\rceil)$ with the cap $\Unet_{\ell+1}$, and the rule ``first arm below its target, else the leader'' (Definition~\ref{def:bsp}) & the paced phase of \HY{} \citep[Section~5, definition of \HY{}, items (6)--(7)]{INC-P000}, where $c$ is a margin divided by an estimated $\Ki$; new here: the structured allocation, $c=(1+\frac{3\varepsilon}{4})\heta_{\ell,b}$, and the floor $(\log t)^{3/4}$ (the latter in the spirit of the forced exploration of OSSB, \citet[Algorithm~1]{CMP17}) \\
 Strictly convex selection of a unique allocation of the structured linear program, continuous in the instance, with no uniqueness of its minimisers (Lemmas~\ref{lem:bsp-alloc} and~\ref{lem:bsp-continuity}) & \citet[Section~6, (19)--(20) and Proposition~4]{VPG24}, with a quadratic objective over nearly optimal allocations; here a homogeneous $\ell_{1+\sigma}$ objective over all feasible allocations \\
 Multi-arm KL concentration by $(1+\alpha)$-peeling of the counts and an exponential product martingale (Lemma~\ref{lem:multi-kl}) & \citet[Theorem~2 and Appendix~B]{MCP14}, in a one-sided form; the lemma is proved again because the two-sided form is used \\

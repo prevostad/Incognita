@@ -7335,6 +7335,43 @@
     },
     "version": ""
   },
+  "KCG14": {
+    "uri": "https://proceedings.mlr.press/v35/kaufmann14.html",
+    "citation": {
+      "id": "KCG14",
+      "type": "paper-conference",
+      "title": "On the Complexity of A/B Testing",
+      "author": [
+        {
+          "family": "Kaufmann",
+          "given": "Emilie"
+        },
+        {
+          "family": "Cappé",
+          "given": "Olivier"
+        },
+        {
+          "family": "Garivier",
+          "given": "Aurélien"
+        }
+      ],
+      "container-title": "Proceedings of The 27th Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "35",
+      "page": "461-481",
+      "issued": {
+        "date-parts": [
+          [
+            2014
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1405.3224"
+    },
+    "version": ""
+  },
   "KCG16": {
     "uri": "https://jmlr.org/papers/v17/kaufman16a.html",
     "citation": {

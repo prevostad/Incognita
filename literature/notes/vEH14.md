@@ -26,4 +26,4 @@ $\frac12$ and $1$ is $2\mathrm{Ch}_{1/2}\le D(P\|Q)$ with its case of equality.
 
 ## Where Incognita uses it
 
-The attribution audit of P012 (`catalogue/attribution/P012.md`): lem:midpoint, lem:chernoff (ii), the comparison of thm:fluct.
+The attribution audit of P012 (`catalogue/attribution/P012.md`): lem:midpoint, lem:chernoff (ii), the comparison of thm:fluct. Cited by P012 from version 2 on.

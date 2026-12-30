@@ -1,4 +1,4 @@
-# Dossier of P012-finite-classes-linear-factor, version 1
+# Dossier of P012-finite-classes-linear-factor, version 2
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -167,7 +167,7 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   family (credited), with two changes that the batched setting forces: the exploration level
   $(\log t)^2/\log t_\ell$ instead of $c(x,\hat\theta)(1+\gamma)\log t$, and an allocation covering
   every ordered pair with Chernoff coefficients instead of the solution of the KL linear program at
-  the estimate.
+  the estimate. The same family is older on finite classes: [ATA89, §IV-B] (below).
 - [QW26]: adversarial batch ends, orders of magnitude in $\alpha=\max_j b_j/t_{j-1}$, unstructured
   $K$-armed bandits; no first-order constant, no structured class.
 - [JTXHXG21], [PRCS16], [GHRZ19]: chosen grids; do not apply.
@@ -177,8 +177,8 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   finite classes ($x=1$). Lattimore–Munos arXiv:1411.2919 (abstract read, 2026-12-20): finite-armed
   structured bandits where the mean of an arm may depend on the others, an algorithm with bounded
   regret in some cases and near-matching problem-dependent lower bounds. Not in the bibliography, so the
-  citation was dropped in revision round 1 (SC1.3); the related work keeps ATA89 as "see also" for the
-  case $C(\theta)=0$. Panaganti et al. arXiv:2003.01328: not read, not cited; sequential (no batches).
+  citation was dropped in revision round 1 (SC1.3); for the case $C(\theta)=0$ the related work cites
+  [ATA89, Theorem 4.2] (version 2). Panaganti et al. arXiv:2003.01328: not read, not cited; sequential (no batches).
 - [CP14, Theorem 4.1], [MCP14, Theorem 1] (notes in `literature/notes/`): sequential constants of
   unimodal and Lipschitz bandits. Deriving `cor:unimodal`, `cor:lipschitz` from them: impossible, they
   are sequential; our corollaries show that their alternatives are alternatives at the boundary, multiply
@@ -191,14 +191,41 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   form, which the certification step of `lem:bsp-leader` needs; the paper now says so (SC1.18).
 - [L83, Theorem 3] (read in `literature/index.md`): three-stage hypothesis tests with adaptive stage
   sizes; cited in related work and `oq:finite` for comparison with imposed batch schedules.
-- [ATA89]: cited only as "see also" in related work for sequential finite-parameter allocation (not
-  read, as recorded in `literature/index.md`).
+- [ATA89, Theorems 3.1 and 4.2, Lemma 3.1, §IV-B] (read for version 2): the closest sequential work for
+  finite classes. Finite state space, laws of a control mutually absolutely continuous, unique best
+  control. Theorem 3.1 is the lower bound with the constant $C(\theta)$ (its min–max form is the linear
+  program by homogeneity); Theorem 4.2 attains it, with bounded loss when no instance is confusing. The
+  scheme identifies the instance, plays its optimal arm or explores in the optimal proportions, with
+  forced pulls. Deriving `thm:main` from it: impossible, it observes every reward at once. At $x=1$ it gives
+  the lower bound of `thm:main`(i) for its classes, at every horizon.
+- [Tsi88, §2] and [NAV13, Theorem 1, (9)] (read for version 2): the allocation of observations that
+  maximises, over the pairs of hypotheses, the smallest Chernoff exponent, each pair with its own $s$. This is
+  the problem behind `def:covering`; ours keeps only the pairs with different optimal arms and has a regret as
+  cost. Deriving `thm:upper` from them: impossible, the number of observations is fixed and there is no regret.
+- [Bal26, Theorem 5.1] (read for version 2; arXiv preprint of 2026-10-30, seven weeks before version 1): the
+  martingale of `lem:mle`, for any sampling rule; `lem:mle` follows by Markov's inequality, except for the
+  arms with an infinite coefficient. [KK21, (7)]: the same for one arm of an exponential family. [Hay09,
+  (27)–(28)]: the moment bounded by $n$ times the largest one-round value over the inputs.
 - Finite classes with full support (`thm:fluct`): the change of measure towards the normalised
   geometric mean of two laws is the classical device behind the Chernoff/Bhattacharyya exponents of
   testing two hypotheses with a fixed sample (Chernoff 1952, Bhattacharyya 1943, Cover–Thomas §11.9:
   entries Che52, Bha43, CT06 added on 2026-12-21 with checked metadata, but their texts were not
-  reachable, so the paper cites them as "see also"). No earlier use of this change of measure in a bandit
-  lower bound was found (the paper says so). Deriving `thm:fluct` from
+  reachable, so the paper cites them as "see also"). The identity of `lem:midpoint` is [vEH14, Theorem 30 and
+  (53)] at the order $\frac12$. Version 1 said that no earlier use of this change of measure in a bandit lower
+  bound was found; this was wrong. The earliest use found is [KCG14, Theorem 2 and Remark 16] (COLT 2014), then
+  [KCG16, Theorem 12, (17), App. G.1] (named by the scope referee, SC1.1 of version 2; the audit does not discuss
+  it): the exponent of the error of identifying the better of two arms, fixed budget, uniform sampling, is at most
+  the infimum of half the sum of the divergences from an alternative to the laws of the two arms; in an exponential
+  family it is approached at the common law of natural parameter $(\theta_1+\theta_2)/2$, which is the normalised
+  geometric mean, and the value is $\mathrm{Ch}_{1/2}$ by [vEH14, (53)]. Deriving `thm:fluct` from it: impossible. The two
+  laws are those of two arms of one instance, not of one arm under two instances; one instance is compared, not both;
+  there are no batches and no regret. Later, [Bal26, Theorem 7.1, Propositions 7.3–7.4] uses the midpoint for the
+  histories of two bandit instances. [Bal26, Proposition A.12(ii)] even draws a first-order regret constant,
+  $4/\Delta$, from the Bhattacharyya distance, for two unit-variance Gaussian arms explored in turn by a design
+  fixed in advance (the source credits the constant to Garivier, Lattimore and Kaufmann); the attribution
+  audit did not mention it. Deriving `thm:fluct` from it: impossible, `thm:fluct` is about adaptive learners
+  under imposed batches, and only the last batch counts by $2\mathrm{Ch}_{1/2}$. [NAV13, App. A.1, (38)–(45)]
+  compares one tilted law with both hypotheses, for a fixed number of observations, as `lem:fluct` does. Deriving `thm:fluct` from
   `prop:lower`: impossible, `prop:lower` counts every sample by its divergence and gives only
   $x\Delta_b/D$.
 - Literature beyond the library: no paper found that studies structured or finite-class bandits
@@ -403,6 +430,15 @@ pp. 3–7 (Definition 5.1, Theorems 5.2 and 5.4); arXiv:1405.4758 (MCP14) Append
 Crossref, zbMATH and Open Library records of Che52, Bha43 and CT06 (texts not reachable). Recorded in
 `literature/index.md` and the notes.
 
+Version 2 (2026-12-30) ran no new search. Its sources come from the 43 queries of the attribution audit
+(`catalogue/attribution/P012.md`, 2026-12-24). The PDFs of ATA89, Tsi88, NAV13, Hay09, vEH14, Bal26, KK21 and
+CP14 were fetched and the cited parts read again in them.
+
+Version 2, revision round 1 (2026-12-30), for SC1.1, web search: "lower bound probability of error adaptive sampling
+two populations change of measure to midpoint natural parameter Bhattacharyya distance both hypotheses controlled
+sensing bandit before 2014": KCG16 and later work on identification; nothing earlier (excerpts only). KCG14, the
+conference paper of the authors of KCG16, was then opened: it has the same bound.
+
 ## Reading notes
 
 No new source was read for a citation in this session beyond what `literature/index.md` already
@@ -421,3 +457,45 @@ Research round 3 (2026-12-21): MCP14 Theorem 2 and Theorem 3 through `literature
 P000 v5 (`lem:single`, `lem:pair`, `def:hy`, Section 7.1) read in the repository; `L83` (Theorem 3,
 already recorded as read in `literature/index.md`) and `ATA89` (cited as "see also" only, as recorded
 in `literature/index.md`).
+
+Version 2 (2026-12-30), read in the PDFs: ATA89 (scan, pp. 258–265: Theorem 3.1, Lemma 3.1, §IV-B with (4.7),
+Theorem 4.2), Tsi88 (scan, pp. 167–174), NAV13 (arXiv v6: §III up to Theorem 1, App. A.1 with (32)–(34) and
+(38)–(45)), Hay09 (arXiv: the adaptive method of §III, (24)–(29)), vEH14 (arXiv: Theorem 3, Theorem 30 with (53),
+Remark 3), Bal26 (arXiv v1: §2 opening, §5, §7, App. A.5–A.7), KK21 (JMLR: §2.3 with (7)), CP14 (arXiv: App. A,
+proof of Theorem 4.1). In revision round 1: KCG16 (JMLR PDF: §5.1 with Theorem 12, (17) and the formula of $I^*$ for
+exponential families, App. G.1, G.2 with Lemma 27 and Remark 28), KCG14 (arXiv v2: §2, Theorems 1–2, §4, §6.1, App. D;
+Theorem 2, Lemma 15 and Remark 16 compared with the PMLR PDF of 2014: the same), Hay09 (the definition of the one-round
+value in Theorem 1, and (27)–(29)). The earlier remarks above that ATA89 is "see also" only describe version 1.
+
+## Changes
+
+**Version 2 (2026-12-30, revise, claude-opus-5-6; source correction asked by the audit
+`catalogue/attribution/P012.md`).** No definition, assumption, statement, proof, algorithm, figure, open
+question, label, macro or `\uses` changes: a script compared every environment with version 1. No open erratum.
+
+- **ATA89** (correction 1): the constant and the attaining scheme on finite classes, credited in the
+  introduction ("The question"), `sec:related` ("Sequential structured bandits", "Closest related work",
+  a new row of `tab:comparison`), after `def:gl`, "The classical result" and "Comparison with the sequential bound"
+  of `sec:main`, before `def:mle` (the scheme, next to the learner of `def:feml`), and `sec:attribution`. "See also" removed.
+- **Tsi88, NAV13** (correction 2): the source of `def:covering` and of the union over pairs of `lem:wrong`:
+  new paragraph "Tests that choose their observations" of `sec:related`, one sentence after `def:covering`, a new row
+  of `sec:attribution`.
+- **ATA89, Lemma 3.1** (correction 3): the strong law of `lem:typical`: after the lemma, `sec:attribution`
+  ("source not known" removed).
+- **CP14, App. A** (correction 4): the reduction to the neighbours in `cor:unimodal`: after the corollary,
+  `sec:attribution`. The source has the reduction (Step 2 of our proof) and the instance with one
+  neighbour raised (our $\lambda^+$, without checking its paths); the instance $\lambda^-$ is not in it, and the paper says so.
+- **Bal26, KK21, Hay09** (correction 5): `lem:mle`: "Tests that choose their observations", after the lemma,
+  `sec:attribution` ("no source found" removed).
+- **Bal26, NAV13** (correction 6): `thm:fluct`, `lem:fluct`: the sentence "We found no earlier use of this change of
+  measure in a bandit lower bound" is replaced, in `sec:fullsupport` and in `sec:attribution`; what stays new is
+  the tilt of the last batch alone and the regret constant under imposed batches.
+- **KCG14, KCG16** (SC1.1 of the scope referee): the change of measure to the midpoint in a bandit lower bound, credited
+  before Bal26 in `sec:related` ("Tests that choose their observations"), `sec:fullsupport` and `sec:attribution`.
+- Wording (SC1.2, SC1.3): the condition of ATA89 (common finite supports) is written wherever its lower bound is
+  credited; the one-round value of Hay09 is "the largest over the inputs".
+- **vEH14** (correction 7): `lem:midpoint`: before the lemma, "The tilt towards the normalised geometric mean",
+  `sec:attribution`. CT06 and Che52, not read, stay as "see also".
+- From the audit's table of techniques: [ATA89, §IV-B, (4.7)] for the test (V1) of `def:bsp` ("Sources" paragraph,
+  `sec:attribution`), and [vEH14, Theorem 3] for $2\mathrm{Ch}_{1/2}\le\mathrm{KL}$ (before `lem:midpoint`).
+- `refs.bib`: new keys Tsi88, NAV13, Hay09, vEH14, Bal26, KK21, KCG14, KCG16. Title block: the date, and a sentence on version 2.

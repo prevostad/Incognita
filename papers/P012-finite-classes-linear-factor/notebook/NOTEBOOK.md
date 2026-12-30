@@ -499,3 +499,52 @@ P000v6. Method: a script compared the two versions of P000's `paper.tex`: the en
 proofs, open questions, figures), the labels and the headings are identical and in the same order; the
 only changes are a header comment and sentences on figures (erratum E2 of P000). The three cited nodes of
 this paper were read again against v6: no difference with the restatements.
+
+# Source correction, version 2 (2026-12-30, revise, claude-opus-5-6)
+
+Audit answered: `catalogue/attribution/P012.md` (seven corrections). None disputed. Each source was opened again
+and the cited part read before it was cited (list in DOSSIER.md, Reading notes).
+
+## Correction by correction
+1. ATA89, finite classes: fixed. Theorem 3.1, (3.3) is min over the proportions of the worst ratio of cost to
+   information; scaling the proportions gives the linear program of `def:gl`. Hypothesis (2.5): the laws of an arm have a
+   common finite support; the paper says it where it credits the bound. Places: introduction, `sec:related`,
+   `tab:comparison`, after `def:gl`, `sec:main` (three places), `sec:attribution`.
+2. Tsi88, NAV13, covering allocations: fixed (`sec:related`, after `def:covering`, `sec:attribution`).
+3. ATA89 Lemma 3.1, `lem:typical`: fixed (after the lemma, `sec:attribution`).
+4. CP14 App. A, `cor:unimodal`: fixed, with a limit that the audit does not state. CP14 shows that a
+   confusing instance raises a neighbour above the optimal arm, and that raising this neighbour alone gives
+   its constraint. It has no instance with the neighbour just below the optimal arm, which is what an alternative
+   at the boundary needs. The paper credits the first two and keeps the third.
+5. Bal26 Theorem 5.1, KK21 (7), Hay09 (27)-(28), `lem:mle`: fixed (after the lemma, `sec:related`,
+   `sec:attribution`). The audit knew KK21 (7) through Bal26 only; it was read here (JMLR PDF, Section 2.3): one
+   arm of an exponential family, any sampling rule.
+6. Bal26 Section 7, NAV13 App. A.1, `thm:fluct`: fixed. The audit writes that Bal26 has "no regret constant with this
+   coefficient". Its Proposition A.12(ii) has one, 4/Delta, for two Gaussian arms and a design fixed in advance
+   (error of the test written through C(1/2)). So the paper does not repeat the audit's words: it cites the
+   proposition and says what differs (adaptive learners, last batch only).
+7. vEH14 Theorem 30 and (53), `lem:midpoint`: fixed. (53) at R = P_{1/2} is item (i), at R = P item (ii).
+
+Also from the audit's table of techniques: ATA89 (4.7) for the test (V1), vEH14 Theorem 3 for 2Ch_{1/2} <= KL.
+Left as they are: the rows that the audit marks "same" or "not found", and `lem:multi-kl` (the audit
+keeps MCP14 as the source; KK21 Theorem 7 and CMP17 Lemma 2 are only related).
+
+## Check that nothing else moved
+A script compared `paper.tex` with the version of `main`: the 479 environments (statements, proofs,
+algorithms, displays, figures), the preamble with its macros, and the lists of labels, `\uses` and
+headings are identical.
+
+# Revision round 1 of version 2 (2026-12-30, revise, claude-opus-5-6)
+
+Reports answered: referee-scope (SC1.1–SC1.3, verdict major) and referee-proofs (accept, no defect). None disputed. No
+statement, proof, label, macro or `\uses` changed.
+
+- SC1.1 (error): fixed in `sec:related`, `sec:fullsupport`, `sec:attribution`. KCG16 read in the JMLR PDF (Theorem 12, (17),
+  App. G.1, Lemma 27): the referee is right. The proof in G.1 is for any alternative; the midpoint is explicit in the
+  formula of I* for exponential families (p. 19). An older source was found on the way: the conference paper of the same
+  authors, KCG14 (COLT 2014), Theorem 2 and Remark 16, with the same bound; compared with the PMLR text, because the
+  arXiv v2 is of 2015. It is cited first. Bal26 stays for the midpoint of two instances.
+- SC1.2 (style): fixed. Condition (2.5) of ATA89 added in the three sentences named, and also in "Closest related work" and
+  in the row of `def:gl` in `sec:attribution`, which had the same omission.
+- SC1.3 (style): fixed after `lem:mle` and in `sec:attribution` (Hay09 defines the one-round value by a supremum over the
+  inputs, after (11)).
