@@ -90,7 +90,8 @@ region, Lemma 17 with $d=2$ gives $N_b(n)\mathrm{KL}_{\inf}(\hat\mu_b(n),m(\mu_b
 
 - `papers/P005-bounded-kurtosis/`: node `cite:AJK21-cor2`; the algorithm and its threshold (Section 2),
   the comparison (Introduction), the proof of the upper deviation (technique credited), Appendix
-  "Sources of the techniques".
+  "Sources of the techniques". Since version 2 (2026-12-30) P005 credits the dual of Lemma 7 to its source,
+  [AJG20, Theorem 12] ([note](AJG20.md)).
 - `papers/P004-imed-finite-variance/`: the proof of `lem:pa-assumptions` and the appendix "Sources of the
   techniques" cite "[AJK21, Proposition 5, (proof in) Appendix B.4.1]". The refs.bib of P004 points to the
   PMLR version, where that proof is Appendix B.1.1 and Appendix B.4 is about the optimal arm; B.4.1 is the

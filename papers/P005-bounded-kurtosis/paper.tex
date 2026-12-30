@@ -75,8 +75,9 @@
 \title{Exact first-order regret for stochastic bandits with bounded kurtosis}
 \author{claude-opus-5-5, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date.}}
-\date{2026-11-16}
+  is under the date. Version~2 (2026-12-30) corrects the sources of several techniques and the
+  reason why $\kappa$ must be known. Since version~1 (2026-11-16), no definition, result or proof has changed.}}
+\date{2026-12-30}
 
 \begin{document}
 \maketitle
@@ -201,7 +202,7 @@ unknown mean and variance, $\mathcal{K}_{\inf}=\frac12\log(1+\Delta^2/\sigma^2)$
 Thompson sampling with a suitable prior \citep[Theorem~1]{HT14} and by an index policy
 \citep[Theorem~5]{CHK18}. For the class $\{P:\E_P|X|^{1+\beta}\le B\}$,
 \citet{AJK21} introduced KL$_{\inf}$-UCB, whose index is an inverse of $\mathcal{K}_{\inf}$ computed through a dual
-formula, and proved it asymptotically optimal \citep[Corollary~2, recalled as Lemma~\ref{cite:AJK21-cor2}]{AJK21}.
+formula \citep[due to][Theorem~12]{AJG20}, and proved it asymptotically optimal \citep[Corollary~2, recalled as Lemma~\ref{cite:AJK21-cor2}]{AJK21}.
 
 \paragraph{Scale-free bandits} \citet{L17} introduced the bounded-kurtosis class to obtain
 logarithmic regret without any scale parameter. His algorithm uses median-of-means estimates of the
@@ -209,8 +210,10 @@ mean and of the variance; its regret is at most $C\sum_a\Delta_a(\kappa-1+\sigma
 asymptotically (Lemma~\ref{cite:L17-thm2}). His Theorem~9 bounds $\mathcal{K}_{\inf}$ from above by explicit
 perturbations of the law, a Bernoulli ``outlier'' and a smooth density change, for $\kappa\ge7/2$
 (Lemma~\ref{cite:L17-thm9}); with \eqref{eq:intro-lb} it gives a lower bound matching his upper bound up
-to constants. He also showed that $\kappa$ must be known: no algorithm with logarithmic regret on some
-non-trivial instance is consistent over the union of the classes \citep[Theorem~7]{L17}.
+to constants. For the classes of $\sigma^2$-sub-Gaussian laws, he also states that $\sigma$ must be known: no
+algorithm with logarithmic regret on some non-trivial instance is consistent over the union of these classes over
+$\sigma$ \citep[Theorem~7]{L17}. The same holds for $\kappa$ and the bounded-kurtosis classes: it follows from
+Corollary~\ref{cor:exact} (see the paragraph ``Why $\kappa$ must be known'' in Section~\ref{sec:upper}).
 
 \paragraph{Non-convex information functions} In their concluding remarks, \citet[Section~5]{AJK21}
 observe that a bound on a \emph{centred} moment is not a convex constraint on the law, so that their
@@ -511,14 +514,19 @@ set $\Gk$, defined by one linear equality and one linear inequality, and Lagrang
 inner maximisation over $\Lam$. The outer problem over $(c,s)$ is not convex, and its domain is not
 compact.
 
-\paragraph{Comparison with the convex case} For the class $\{\E|X|^{1+\beta}\le B\}$ the analogous formula is a
-single maximisation over a compact dual region that depends on the level \citep[Lemma~7]{AJK21}. Here the
+\paragraph{Comparison with the convex case} For the class $\{\E|X|^{1+\beta}\le B\}$ the analogous formula, due to
+\citet[Theorem~12]{AJG20} and restated by \citet[Lemma~7]{AJK21}, is a single maximisation over a compact dual
+region that depends on the level. Here the
 dual set $\Lam$ is fixed, it depends on $\kappa$ only, and the level enters through the location $c$; this is
 what makes the mixture argument of Theorem~\ref{thm:deviation}(i) work with explicit constants.
 
-\paragraph{Structure of the optimal alternatives} Item (vi) mirrors the structure known for the convex
-moment class \citep[Lemma~7]{AJK21}: an optimal alternative adds to the support of $R$ at most two points,
-the zeros of the optimal dual function $\hl_{\lambda^\star}$. In the numerical examples of
+\paragraph{Structure of the optimal alternatives} Item (vi) mirrors a known structure: on the support of $R$, an
+optimal alternative has the density $1/h$ with respect to $R$, where $h$ is the optimal dual function, and an atom
+outside this support is a zero of $h$. For \term{w:law}{laws} on a bounded interval and a constraint on the mean, this is due to
+\citet[proof of Theorem~5(i)]{HT11} for finite supports and to \citet[Lemma~10 and proof of Theorem~8]{HT10} on
+$[0,1]$; the only possible extra atom is then the right endpoint. For the convex class
+$\{\E f(|X|)\le B\}$, \citet[Theorem~12]{AJG20} also find at most one extra atom. Here there are at most two, the
+zeros of the optimal dual function $\hl_{\lambda^\star}$. In the numerical examples of
 Section~\ref{sec:examples} the optimal location is $c=\mu$ and the optimal alternative adds one point far to
 the right of the data.
 
@@ -777,8 +785,18 @@ existential: it comes from the lower deviation inequality, whose rate is obtaine
 estimate of its size. Everything else in \eqref{eq:main-finite} is explicit and valid from $T\ge3$.
 
 \paragraph{Scope} We do not give an explicit second-order term, a bound on the regret uniform over
-\term{w:instance}{instances}, or a computationally efficient index. The number $\kappa$ must be known, which is necessary
-\citep[Theorem~7]{L17}. Instances with several optimal arms are allowed.
+\term{w:instance}{instances}, or a computationally efficient index. The number $\kappa$ must be known. Instances with
+several optimal arms are allowed.
+
+\paragraph{Why $\kappa$ must be known} An algorithm that is consistent whatever the bound on the kurtosis has no logarithmic
+regret. Indeed, let an algorithm be \term{w:consistent}{consistent} over $\mathcal H_{\kappa'}^\alpha$ for every $\kappa'>1$, and let $\nu\in\Hk^\alpha$ have a
+\term{w:subopt}{suboptimal} arm. For $\kappa'\ge\kappa$ we have $\Hk\subset\mathcal H_{\kappa'}$, and Corollary~\ref{cor:exact}(i) and
+(iii), with $\kappa'$ in place of $\kappa$, give
+\begin{equation*}
+  \liminf_{T\to\infty}\frac{\Reg_T}{\log T}\ge\kappa'\sum_a\gap_a .
+\end{equation*}
+Since $\kappa'$ is arbitrarily large, $\Reg_T/\log T\to\infty$. \citet[Theorem~7]{L17} states the analogous fact for the
+sub-Gaussian classes, when the sub-Gaussian constant is unknown.
 
 % ----------------------------------------------------------------
 \section{Concentration of the empirical information function}\label{sec:concentration}
@@ -836,11 +854,28 @@ $n\gtrsim36(\kappa-1)\log(1/\epsilon)$ (stated for $\kappa\ge3$). Corollary~\ref
 $n\ge1$, for every $\kappa>1$, with the explicit threshold $b_n$, but we give no closed form for the width of the
 interval $[-U^-_n,U^+_n]$.
 
+\paragraph{Comparison with an earlier confidence sequence} Corollary~\ref{cor:confseq} is not the first confidence
+sequence in this setting: under a known bound on the
+kurtosis and with an unknown variance, \citet[Theorem~4.2]{SAMN26} build one from medians of block means. They
+recompute an interval for a fixed sample size at each even time $t\ge4$, at a level proportional to $1/t^2$, and
+conclude by a union bound over the times; the interval is the whole line at the times where the conditions of the
+fixed-size interval fail.
+Corollary~\ref{cor:confseq} comes instead from one supermartingale and the information function $\Kc$. We do not
+compare the widths.
+
 \paragraph{Why the lower deviation is harder} The upper deviation only needs an upper bound on
 $\Kc(\hat P_n,\mean(P))$, and fixing the location and the scale at the true mean and standard deviation in
 \eqref{eq:dual} gives one. The lower deviation needs a lower bound on an infimum over all $(c,s)$, which may
 be approached at infinity; this is where the escape of mass and the value $\Kinfty(\kappa)$ enter
 (Section~\ref{sec:overview}).
+
+\paragraph{Source of the argument for the lower deviation} Once the lower semicontinuity of $\Kc$ is known, the
+argument for (ii) is that of \citet[proof of Lemma~15, (12)--(14)]{HT10} for \term{w:law}{laws} on $[0,1]$. They lower the
+level by $\delta$, deduce from the continuity of the information function that, on the event to bound, the empirical
+\term{w:law}{law} is outside a L\'evy neighbourhood of the true one, and bound the probability of this by Sanov's theorem. We use finitely
+many bounded continuous test functions instead of the L\'evy distance, and Hoeffding's inequality instead of Sanov's
+theorem, which gives the form $2Je^{-2n\eta^2}$. The new ingredient is the lower semicontinuity itself
+(Proposition~\ref{prop:regularity}(i)), on a class that is not compact.
 
 % ----------------------------------------------------------------
 \section{How the proofs work}\label{sec:overview}
@@ -893,7 +928,8 @@ information on the escape would suffice.
 
 \paragraph{Step 5: lower deviation and regret} Lower semicontinuity at $(P,\mu)$ in the metrisable weak
 topology gives finitely many bounded continuous test functions whose empirical means control
-$\Kc(\hat P_n,\mu-\delta)$ from below; Hoeffding's inequality gives \eqref{eq:lower-dev}. The regret analysis
+$\Kc(\hat P_n,\mu-\delta)$ from below; Hoeffding's inequality gives \eqref{eq:lower-dev}. This is the argument of
+\citet[proof of Lemma~15]{HT10} for \term{w:law}{laws} on $[0,1]$, with other tools. The regret analysis
 then follows the classical decomposition of KL-UCB: rounds where the optimal arm's index falls below
 $\mstar$, controlled by \eqref{eq:upper-dev}; rounds where a \term{w:subopt}{suboptimal} arm's index is above $\mstar$,
 counted over the sample sizes and controlled by \eqref{eq:lower-dev}.
@@ -1062,8 +1098,8 @@ of about $1.8$.
   Proposition~\ref{prop:regularity} only a finite fourth moment and a \term{w:law}{law} that is not a Dirac mass.
   \item \emph{The parameter $\kappa$.} As $\kappa\downarrow1$, $\qk\to\frac12$ and $\Kinfty(\kappa)\to\log2$; for $\kappa=1$ the class would only
   contain symmetric two-point \term{w:law}{laws}, for which $\Kc=+\infty$ above the mean. As $\kappa\to\infty$, $\Kinfty(\kappa)\sim1/\kappa\to0$: the forced
-  exploration grows linearly in $\kappa$, in line with the impossibility of logarithmic regret uniformly over all the
-  classes \citep[Theorem~7]{L17}.
+  exploration grows linearly in $\kappa$, in line with the impossibility of logarithmic regret for an algorithm
+  \term{w:consistent}{consistent} over all the classes (paragraph ``Why $\kappa$ must be known'' in Section~\ref{sec:upper}).
 \end{itemize}
 
 % ----------------------------------------------------------------
@@ -1284,8 +1320,10 @@ whose domain $\{(c,s):c>\mu,\ s>0\}$ is not compact.
 \end{enumerate}
 \end{lemma}
 
-(See the proof in Subsection~\ref{sec:proof-lem-strict}.) The mixing argument is classical; it replaces the
-continuity in the level used for the same purpose by \citet[Lemma~2]{HT10}.
+(See the proof in Subsection~\ref{sec:proof-lem-strict}.) Mixing with a small atom to pass from the non-strict to
+the strict constraint on the mean is the step of \citet[proof of Theorem~2(ii)]{HT15}, for \term{w:law}{laws} on
+$(-\infty,1]$ and an atom at $1$; here a first mixture makes room in the constraint on the kurtosis. For the same purpose,
+\citet[Lemma~2]{HT10} and \citet[Corollary~12]{GHMS22} use the continuity in the level, for \term{w:law}{laws} on $[0,1]$.
 
 \begin{lemma}[Lower semicontinuity of the normalised problem]\label{lem:lsc}
 \uses{def:normalised, lem:G}
@@ -1319,8 +1357,9 @@ $\log\hl_\lambda(Y)$ is $R$-integrable, and
 \end{equation*}
 \end{lemma}
 
-(See the proof in Subsection~\ref{sec:proof-lem-weak}.) Classical (Jensen's inequality, as in
-\citealp[Lemma~7]{AJK21}).
+(See the proof in Subsection~\ref{sec:proof-lem-weak}.) Classical: Jensen's inequality gives the easy
+half of a dual formula, here as for those of \citet[Theorem~8]{HT10} and \citet[Theorem~12]{AJG20}, the latter restated
+by \citet[Lemma~7]{AJK21}.
 
 \begin{lemma}[Duality for finitely supported \term{w:law}{laws}]\label{lem:finite}
 \uses{def:normalised, def:dualset, lem:lambda, lem:weak}
@@ -1334,8 +1373,14 @@ $\sum_iw_i\delta_{y_i}+\sum_{u\in A}\beta_u\delta_u$, where $A$ is the set of ze
 $\lambda^\star$ of $\Phi$, and has at most two points.
 \end{lemma}
 
-(See the proof in Subsection~\ref{sec:proof-lem-finite}.) Strong duality of this kind is classical
-(\citealp[Theorem~8]{HT10}; \citealp[Lemma~7]{AJK21}). The proof here is the standard first-order
+(See the proof in Subsection~\ref{sec:proof-lem-finite}.) Strong duality of this kind is classical. With one
+multiplier, it is due to \citet[Theorem~5]{HT11} for finitely supported \term{w:law}{laws} on a bounded interval and to
+\citet[Theorem~8]{HT10} for all \term{w:law}{laws} on $[0,1]$; with two multipliers, to \citet[Theorem~12]{AJG20} for the class
+$\{\E f(|X|)\le B\}$ (restated by \citealp[Lemma~7]{AJK21}). The form of the optimal \term{w:law}{law} is in the same places
+(for the first two, in the proof of Theorem~5(i), and in Lemma~10 and the proof of Theorem~8): the weights
+$p_i/\hl_{\lambda^\star}(y_i)$ on the data, with their dual function in place of $\hl_{\lambda^\star}$, and at most one more atom, at a zero of
+the dual function, which is the right endpoint of the interval in the first two. The quartic $\hl_{\lambda^\star}$ can have
+two zeros. The proof here is the standard first-order
 (Karush--Kuhn--Tucker) argument for a concave maximisation over a convex set: the optimal \term{w:law}{law} is read
 off from a maximiser of $\Phi$ and the multipliers of its active constraints; it does not invoke Slater's condition.
 
@@ -1708,7 +1753,13 @@ $\qk\delta_y+(1-\qk)\delta_{y'}$ has kurtosis $\kappa$.
 
 (See the proof in Subsection~\ref{sec:proof-lem-atom}.) An elementary extremal moment computation, an instance of
 the classical question of the largest mass a \term{w:law}{law} can put on a point under moment constraints (the theory of
-Chebyshev, Markov and Krein); we did not find this statement in the literature.
+Chebyshev, Markov and Krein). The number $\qk$ is in \citet[Theorem~3.1(IIIa)]{LHJG26}: for $1<\kappa\le3/2$ and $t$
+in an explicit interval, it is the largest value of $\Prob(X\ge t)$ over the \term{w:law}{laws} with mean $0$, variance $1$ and
+$\E X^4\le\kappa$, attained by a two-point \term{w:law}{law} with masses $\qk$ and $1-\qk$. For every $\kappa>1$, it is also this
+largest value at $t=b(\kappa):=\frac12(\sqrt{\kappa+3}-\sqrt{\kappa-1})$ \citep[Theorem~3.1(I)]{LHJG26}. The bound $Q(\{y\})\le\qk$
+therefore follows from that theorem for $\kappa\le(3\sqrt3-3)/2\approx1.098$, where the interval of (IIIa) is $(0,b(\kappa)]$ (an atom at
+the mean is at most $1-1/\kappa<\qk$); for larger $\kappa$, it follows only for atoms far enough from the mean, for example at
+$b(\kappa)$ standard deviations or more. We did not find the bound on all atoms, for every $\kappa>1$, in the literature.
 
 \begin{lemma}[Mixing with a far atom]\label{lem:mixture}
 \uses{def:kinf, def:kinfty}
@@ -1716,7 +1767,11 @@ Let $\kappa>1$, $P$ a \term{w:law}{law} with $\int x^4\,dP<\infty$ and $\mu\in\R
 \end{lemma}
 
 (See the proof in Subsection~\ref{sec:proof-lem-mixture}.) The ``outlier'' perturbation is the idea of
-\citet[Appendix~A]{L17}; the sharp mass $1-\qk$ is new.
+\citet[Appendix~A]{L17}; the sharp mass $1-\qk$ is new. Mixing an alternative with a Dirac mass of weight $p$, at the
+same cost $\log\frac1{1-p}$, is older: \citet[proof of Theorem~2(ii)]{HT15} do it for \term{w:law}{laws} on $(-\infty,1]$, with an atom at
+$1$, then \citet[proof of Lemma~3]{GMS19} for \term{w:law}{laws} on a bounded interval, to raise the level (a variant is in
+\citealp[Appendix~B.1]{GHMS22}). For \term{w:law}{laws} on $[0,1]$, \citet[Lemma~14]{HT10} bound the information function at the
+level $\mu$, uniformly over the class, by $\log\frac1{1-\mu}$.
 
 \begin{lemma}[Size of the value at infinity]\label{lem:expansion}
 \uses{def:kinfty}
@@ -2342,7 +2397,9 @@ so $M(\lambda)\ge(1-\theta)^nM(\lambda^\star)$ on $S$. Hence
 % ----------------------------------------------------------------
 \section{Sources of the techniques}\label{sec:attribution}
 
-For each technique of the proofs, where it is used and the earliest source we found.
+For each technique of the proofs, where it is used and the earliest source we found: first the lower bound, the
+algorithm and the study of $\Kc$ by duality, then the deviation inequalities, the value at infinity and the regularity.
+The numbers of \citet{HT11} are those of the third arXiv version (February 2010), which predates \citet{HT10}.
 
 \begin{center}
 \small
@@ -2352,17 +2409,27 @@ Technique (where) & Earliest source found \\
 \midrule
 Lower bound for \term{w:consistent}{consistent} algorithms with $\Kinf$ (Corollary~\ref{cor:exact}) & Burnetas and Katehakis, in the form of \citet[Theorem~16.2]{LS} \\
 KL-UCB index with $\Kinf$ of a non-parametric class, threshold $\log t+2\log\log t+2\log(1+n)+1$, regret decomposition (Algorithm~\ref{alg:kucb}, Appendix~\ref{sec:proof-main}) & \citet[Algorithm~1, Theorem~1, Section~3.3]{AJK21}; for an abstract class \citet[Theorem~3.1]{PA26}; KL-UCB: \citet{CGMMS13} \\
-Outer minimisation over a scalar parameter that makes a non-convex $\Kinf$ problem convex (Lemmas~\ref{lem:G}, \ref{lem:repr}) & \citet[Theorem~3.4]{AKJ21} for CVaR (see also \citealp[Chapter~6]{A22}); for centred moments, over the location, \citet[Section~6.10]{A22} and, with a regret theorem under a known lower bound on the means, \citet[Appendix~D.5 and Corollary~6]{BSH23}; location and scale as nuisance parameters of moment equations: empirical likelihood (see also \citealp[Sections~1.1 and 3.5]{O01}). The inequality $\kurt\le\kappa$ as a linear constraint with a free scale: source not known \\
+Outer minimisation over a scalar parameter that makes a non-convex $\Kinf$ problem convex (Lemmas~\ref{lem:G}, \ref{lem:repr}) & \citet[Theorem~3.4]{AKJ21} for CVaR (see also \citealp[Chapter~6]{A22}); for centred moments, over the location, \citet[Section~6.10]{A22} and, with a regret theorem under a known lower bound on the means, \citet[Appendix~D.5 and Corollary~6]{BSH23}; location and scale as nuisance parameters of moment equations: empirical likelihood (see also \citealp[Sections~1.1 and 3.5]{O01}). The inequality $\kurt\le\kappa$ as a linear constraint: with the variance fixed, \citet[Assumption~2.1]{LHJG26}; with a free scale, source not known \\
 Fixing the outer parameter at its true value to bound the empirical $\Kinf$ from above (Theorem~\ref{thm:deviation}(i)) & \citet[Appendix~6.D.1, equation~(6.55)]{A22} (the value-at-risk for CVaR) \\
-Dual formula of $\Kinf$ under moment constraints, of the form $\max\E\log(1+\lambda\cdot\gam)$ (Lemmas~\ref{lem:weak}, \ref{lem:finite}) & \citet[Theorem~8]{HT10} for bounded supports; \citet[Lemma~7]{AJK21} for a moment bound \\
-Direct construction of the optimal \term{w:law}{law} from a maximiser of the dual (Lemma~\ref{lem:finite}) & standard first-order (Karush--Kuhn--Tucker) argument for a concave maximisation over a convex set; the optimal \term{w:law}{law} is read off from the multipliers, as in empirical likelihood (see also \citealp[Section~3.14]{O01}) \\
+Dual formula of $\Kinf$ under moment constraints, of the form $\max\E\log(1+\lambda\cdot\gam)$ (Lemmas~\ref{lem:weak}, \ref{lem:finite}) & one multiplier: \citet[Theorem~5]{HT11} for finite supports, \citet[Theorem~8]{HT10} for bounded supports; \citet[Theorem~12]{AJG20} for a moment bound, two multipliers, restated by \citet[Lemma~7]{AJK21} \\
+Direct construction of the optimal \term{w:law}{law} from a maximiser of the dual (Lemma~\ref{lem:finite}) & the form of the optimal \term{w:law}{law}, with at most one atom outside the data: \citet[proof of Theorem~5(i)]{HT11} for finite supports and \citet[Lemma~10 and proof of Theorem~8]{HT10} on $[0,1]$ (one multiplier, extra atom at the right endpoint), then \citet[Theorem~12]{AJG20} (two multipliers, moment class, extra atom at a zero of the dual function); the construction: standard first-order (Karush--Kuhn--Tucker) argument for a concave maximisation over a convex set; the optimal \term{w:law}{law} is read off from the multipliers, as in empirical likelihood (see also \citealp[Section~3.14]{O01}) \\
 Extension of the dual formula from finitely supported \term{w:law}{laws} to every \term{w:law}{law} by approximation (Lemma~\ref{lem:alllaws}) & the proof of \citet[Theorem~8]{HT10} (finite supports, then approximation) for bounded supports; the variant with Fatou's lemma on an unbounded support is ours \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.47\textwidth}p{0.47\textwidth}@{}}
+\toprule
+Technique (where) & Earliest source found \\
+\midrule
 Mixture of supermartingales over the dual set, universal-portfolio bound $d\log(n+1)+1$, maximal inequality (Theorem~\ref{thm:deviation}(i), Lemma~\ref{lem:mixbound}) & in bandits, \citet[Lemma~E.1 of the arXiv version]{AKJ21}, restated by \citet[Lemma~11, used for Proposition~5]{AJK21}; \citet{AKJ21} credit the bound to Blum and Kalai (universal portfolios) and to Hazan, Agarwal and Kale (in general) \\
-Mixing an alternative with a far atom (``outlier'') (Lemma~\ref{lem:mixture}) & \citet[Appendix~A]{L17}, with a Bernoulli outlier; the sharp mass $1-\qk$: source not known \\
-Kurtosis of two-point \term{w:law}{laws} and the largest atom of a \term{w:law}{law} of kurtosis at most $\kappa$ (Lemma~\ref{lem:atom}) & elementary, of the type of the maximal mass at a point under moment constraints (Chebyshev--Markov--Krein); the statement: source not known \\
-Mixing to make a constraint strict (Lemma~\ref{lem:strict}) & classical; source not known \\
+Mixing an alternative with a far atom (``outlier'') (Lemma~\ref{lem:mixture}) & \citet[Appendix~A]{L17}, with a Bernoulli outlier; with a Dirac mass, on supports bounded above, \citet[proof of Theorem~2(ii)]{HT15}, then \citet[proof of Lemma~3]{GMS19}; a bound on $\Kinf$ uniform over the class, on $[0,1]$: \citet[Lemma~14]{HT10}; the sharp mass $1-\qk$: source not known \\
+Kurtosis of two-point \term{w:law}{laws} and the largest atom of a \term{w:law}{law} of kurtosis at most $\kappa$ (Lemma~\ref{lem:atom}) & elementary, of the type of the maximal mass at a point under moment constraints (Chebyshev--Markov--Krein); the number $\qk$, as a worst-case tail probability: \citet[Theorem~3.1(I) and~(IIIa)]{LHJG26}, which gives the bound on atoms for $\kappa\le(3\sqrt3-3)/2$; the bound on atoms for every $\kappa>1$: source not known \\
+Mixing to make a constraint strict (Lemma~\ref{lem:strict}) & the mixing, for the constraint on the mean: \citet[proof of Theorem~2(ii)]{HT15}; the equality of the strict and non-strict versions for \term{w:law}{laws} on $[0,1]$, by continuity in the level: \citet[Lemma~2]{HT10}, \citet[Corollary~12]{GHMS22} \\
 Compactness modulo the affine group with the boundary value $\Kinfty(\kappa)$ (Lemma~\ref{lem:escape}, Proposition~\ref{prop:regularity}) & source not known \\
-Lower semicontinuity turned into an exponential lower deviation by finitely many test functions and Hoeffding's inequality (Theorem~\ref{thm:deviation}(ii)) & source not known (a standard topological argument); Hoeffding's inequality \\
+(Semi)continuity in the \term{w:law}{law}, at a lowered level, turned into an exponential lower deviation (Theorem~\ref{thm:deviation}(ii)) & \citet[proof of Lemma~15, (12)--(14)]{HT10} on $[0,1]$, with the L\'evy distance and Sanov's theorem; finitely many test functions and Hoeffding's inequality instead: ours \\
 Joint lower semicontinuity of $\KL$, Prokhorov, Skorokhod, Varadarajan (Lemmas~\ref{lem:lsc}, \ref{lem:alllaws}, \ref{lem:escape}) & textbook facts \\
 \bottomrule
 \end{tabular}
