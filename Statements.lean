@@ -891,6 +891,7 @@ public import Statements.P017.window
 public import Statements.P018.bad_events
 public import Statements.P018.cell_precision
 public import Statements.P018.change_of_measure
+public import Statements.P018.close_estimate
 public import Statements.P018.evidence_ge
 public import Statements.P018.exact_upper
 public import Statements.P018.exchange_prior
@@ -903,6 +904,7 @@ public import Statements.P018.goods_values
 public import Statements.P018.information_ge
 public import Statements.P018.laplace_exp
 public import Statements.P018.laplace_lower
+public import Statements.P018.late_explorations
 public import Statements.P018.literal_failure
 public import Statements.P018.lower_finite
 public import Statements.P018.lower_source
@@ -922,10 +924,12 @@ public import Statements.P018.regular_of_dense
 public import Statements.P018.robust_plan
 public import Statements.P018.shift_regular
 public import Statements.P018.shift_value
+public import Statements.P018.short_explorations
 public import Statements.P018.slow_schedule
 public import Statements.P018.source_budget
 public import Statements.P018.source_evidence_ge
 public import Statements.P018.source_prior_evidence
+public import Statements.P018.sufficient_purchases
 public import Statements.P018.three_scenarios
 public import Statements.P018.ucb_regret
 public import Statements.P018.value_almost

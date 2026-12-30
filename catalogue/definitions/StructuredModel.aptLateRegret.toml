@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.aptLateRegret"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "lem:epochs"
+meaning = "The regret of the late explorations: with L = L_(u_T), the regret of the explorations of the epochs u <= u_T with L_u > sqrt(L), if all the epochs with L_u >= L^(1/4) are good, and 0 otherwise."
+conventions = "u_T is the epoch of the round T - 1, from 0. Only the rounds before the horizon T are counted."
+source = "[INC-P018, lem:epochs]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable"]

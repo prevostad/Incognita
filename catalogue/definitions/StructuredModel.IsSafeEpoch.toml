@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.IsSafeEpoch"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:safe"
+meaning = "The epoch u is safe: all the epochs v <= u with L_v >= sqrt(L_u) are good."
+conventions = "The epochs v are numbered from 1."
+source = "[INC-P018, def:safe]"
+
+[checks]
+witness = ["Incognita.P018.isSafeEpoch_unitModel"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.aptArm"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The arm of Anytime Plan-Test-Commit after a history."
+conventions = "Rounds from 0."
+source = "[INC-P018, def:apt]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.measurable_aptArm"]
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

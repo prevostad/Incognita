@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.epochPath"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apaths"
+meaning = "The path z_(v,u)(theta') of theta' from the epoch v: the points of IsEpochPath chosen by a fixed rule, infinity when S_(v,u)(theta') is empty, then truncated at sqrt(w_u) L_u."
+conventions = "The fixed rule is Classical.epsilon. The value is finite: the truncation is a part of the definition."
+source = "[INC-P018, def:apaths]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.goalTime"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The first number t >= t_0 of rounds after which each arm k has at least g k pulls: the end of a step 'pull each arm k until n_k >= g k'."
+conventions = "Mathlib's MeasureTheory.hittingAfter, of the set Set.Ici g by the process t ↦ countAt h t, with 0 in place of ⊤ (no such t in the history); the learner uses it only after the goals are reached."
+source = "[INC-P018, def:apt, (E1) and (E3)]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.goalTime_eq_sInf"]
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

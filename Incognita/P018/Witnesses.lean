@@ -6,7 +6,7 @@ Authors: Incognita contributors
 module
 
 public import Incognita.P016.Witnesses
-public import Incognita.TransferBandits.PlanTestCommit
+public import Incognita.TransferBandits.AnytimePlanTestCommitMeasurable
 public import Incognita.TransferBandits.PurchasePrice
 public import Incognita.TransferBandits.StructuredExamples
 public import Incognita.TransferBandits.StructuredGame
@@ -787,6 +787,82 @@ lemma one_tolerance_satisfiable :
   ⟨unitModel, S, (), 0, 1, fun _ ↦ constSize 0, le_rfl, hasContinuousDivergences_unit _, hS,
     pairZero_mem, by simp, one_pos, fun _ ↦ isSizeRule_constSize 0, fun T ↦ by
       rw [hr]; exact ⟨⟨0, mem_goodStacks_two _ _ _ _ _⟩, ⟨0, mem_goodStacks_two _ _ _ _ _⟩⟩⟩
+
+/-! ### The learner `Anytime Plan-Test-Commit` -/
+
+/-- With one parameter and the radius `2`, the estimate always exists and the test, which has no
+alternative to exclude, always succeeds: UCB1 is never played. -/
+lemma not_playsUCB_unitModel {S : Schedule Bool} (hr : ∀ T, S.radius T = 2)
+    (e : Fin (Fintype.card Bool) ≃ Bool) (s : Source Unit) (X : Bool → ℕ → ℝ) (u : ℕ) :
+    ¬ unitModel.PlaysUCB S e s X u := by
+  rintro ⟨n, -, τ, h⟩
+  have hB (k : Bool) (hk : k = bestArm (unitModel.target ())) (ϑ : Unit) :
+      ϑ ∉ unitModel.suboptimalAt k := fun hϑ ↦ by
+    subst hk; exact hϑ.ne' gap_bestArm
+  have hE (h : Fin n → Bool × ℝ) (v : ℕ) : unitModel.aptEstimate S s h v = some () := by
+    have hD : (unitModel.aptEstimates S s (observedStack h) (countAt h
+        (StructuredModel.estimateTime S h v)) v).Nonempty :=
+      ⟨(), pairZero_mem, fun k ↦ by rw [hr]; exact cellDist_le_two .., fun j _ ↦ by
+        rw [hr]; exact cellDist_le_two ..⟩
+    exact dite_eq_left hD
+  unfold StructuredModel.aptPhase at h
+  simp only [hE] at h
+  split_ifs at h with h1 h2 h3 h4
+  exact h4 fun ϑ hϑ ↦ (hB _ rfl ϑ hϑ).elim
+
+/-- With the radius `2`, every epoch is safe. -/
+lemma isSafeEpoch_unitModel {S : Schedule Bool} (hr : ∀ T, S.radius T = 2) (x' : Unit → ℕ → ℝ)
+    (X : Bool → ℕ → ℝ) (u : ℕ) : unitModel.IsSafeEpoch S () x' X u := fun v _ _ ↦ by
+  simp only [StructuredModel.IsGoodEpoch, hr]
+  exact ⟨mem_goodStacks_two _ _ _ _ _, mem_goodStacks_two _ _ _ _ _⟩
+
+/-- Hypotheses of `short_explorations` (lem:explore). -/
+lemma short_explorations_satisfiable :
+    ∃ (M : StructuredModel Unit Bool Unit) (S : Schedule Bool), 2 ≤ Fintype.card Bool ∧
+      M.HasContinuousDivergences ∧ M.IsSlowSchedule S :=
+  let ⟨S, hS, _⟩ := exists_isSlowSchedule_unit unitModel
+  ⟨unitModel, S, le_rfl, hasContinuousDivergences_unit _, hS⟩
+
+/-- Hypotheses of `late_explorations` (lem:epochs), those of its conclusion included: UCB1 is not
+played in the safe epochs, and all the epochs are safe. -/
+lemma late_explorations_satisfiable :
+    ∃ (M : StructuredModel Unit Bool Unit) (S : Schedule Bool) (θ : Unit)
+      (ρ : ℕ → SourceSpace Unit → Unit → ℕ), 2 ≤ Fintype.card Bool ∧ M.HasContinuousDivergences ∧
+      M.IsSlowSchedule S ∧ IsSourceStrategy ρ ∧ θ ∈ M.uniqueOptimal ∧
+      ∀ (e : Fin (Fintype.card Bool) ≃ Bool) (T : ℕ) (ω : SourceSpace Unit) (X : Bool → ℕ → ℝ)
+        (u : ℕ), M.IsSafeEpoch S θ ω.2 X u ∧ ¬ M.PlaysUCB S e (sourceData (ρ T) ω) X u :=
+  let ⟨S, hS, hr⟩ := exists_isSlowSchedule_unit unitModel
+  ⟨unitModel, S, (), fun _ ↦ constSize 0, le_rfl, hasContinuousDivergences_unit _, hS,
+    fun _ ↦ isSizeRule_constSize 0, pairZero_mem, fun e _ _ X u ↦
+      ⟨isSafeEpoch_unitModel hr _ X u, not_playsUCB_unitModel hr e _ X u⟩⟩
+
+/-- Hypotheses of `close_estimate` (lem:cost), those of its conclusion included, in every epoch:
+`θ' = θ` and `v = u`. -/
+lemma close_estimate_satisfiable :
+    ∃ (M : StructuredModel Unit Bool Unit) (S : Schedule Bool) (θ : Unit), 2 ≤ Fintype.card Bool ∧
+      M.HasContinuousDivergences ∧ M.IsSlowSchedule S ∧ θ ∈ M.uniqueOptimal ∧
+      ∀ (n : Unit → ℕ) (u : ℕ), 1 ≤ u → ∃ v ∈ Set.Icc 1 u, √(S.logEpoch u) ≤ S.logEpoch v ∧
+        ∃ θ', M.IsEpochClose S n v θ θ' := by
+  obtain ⟨S, hS, _⟩ := exists_isSlowSchedule_unit unitModel
+  refine ⟨unitModel, S, (), le_rfl, hasContinuousDivergences_unit _, hS, pairZero_mem,
+    fun n u hu ↦ ⟨u, ⟨hu, le_rfl⟩, ?_, (), ?_⟩⟩
+  · have h := S.one_le_logEpoch u
+    exact Real.sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
+  · have h : 0 ≤ (S.width (S.epochHorizon u) ^ 3)⁻¹ := by
+      have := S.one_le_width _ (S.start_le_epochHorizon u)
+      positivity
+    exact ⟨fun k ϑ ↦ by simpa using h, fun k ↦ by simpa using h, fun j _ ϑ ↦ by simpa using h⟩
+
+/-- Hypotheses of `sufficient_purchases` (lem:purchases), those of its conclusion included: all the
+epochs are safe. -/
+lemma sufficient_purchases_satisfiable :
+    ∃ (M : StructuredModel Unit Bool Unit) (S : Schedule Bool) (θ : Unit)
+      (ρ : ℕ → SourceSpace Unit → Unit → ℕ), 2 ≤ Fintype.card Bool ∧ M.HasContinuousDivergences ∧
+      M.IsSlowSchedule S ∧ θ ∈ M.uniqueOptimal ∧ IsSourceStrategy ρ ∧
+      ∀ (ω : SourceSpace Unit) (X : Bool → ℕ → ℝ) (u : ℕ), M.IsSafeEpoch S θ ω.2 X u :=
+  let ⟨S, hS, hr⟩ := exists_isSlowSchedule_unit unitModel
+  ⟨unitModel, S, (), fun _ ↦ constSize 0, le_rfl, hasContinuousDivergences_unit _, hS,
+    pairZero_mem, fun _ ↦ isSizeRule_constSize 0, fun _ X u ↦ isSafeEpoch_unitModel hr _ X u⟩
 
 /-! ### Goods and purchases -/
 

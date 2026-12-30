@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.IsEpochClose"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:safe"
+meaning = "theta' is v-close to theta: the divergences and the means of the arms, and the divergences of the sources with at least n_(0,v) samples, are within eta_v = w_v^(-3) of those of theta."
+conventions = "The divergences are compared through toReal; they are finite under ass:model."
+source = "[INC-P018, def:safe]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.close_estimate_satisfiable"]

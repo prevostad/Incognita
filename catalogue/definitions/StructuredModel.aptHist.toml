@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.aptHist"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The history of the first n rounds of Anytime Plan-Test-Commit in the stack model."
+conventions = "For given source data and stacks of the arms."
+source = "[INC-P018, def:apt]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

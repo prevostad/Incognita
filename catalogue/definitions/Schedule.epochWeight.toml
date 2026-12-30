@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.Schedule.epochWeight"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The weight a_(u,v) = alpha_v prod_(s=v+1..u) (1 - alpha_s) of the path of the epoch v in the target of the epoch u."
+conventions = "Used for 1 <= v <= u."
+source = "[INC-P018, def:apt, (E3)]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.Schedule.sum_epochWeight"]
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.runEstimate"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The estimate of the epoch u of a run of Anytime Plan-Test-Commit."
+conventions = "Read in the history until the end of the epoch u."
+source = "[INC-P018, def:apt, (E2)]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

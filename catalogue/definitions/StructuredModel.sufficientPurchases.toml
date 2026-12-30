@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.sufficientPurchases"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:missing"
+meaning = "The set S_(v,u)(theta') of the purchases x >= 0 whose information against each alternative of theta' is at least the missing evidence of every epoch from v to u."
+conventions = "The vectors are indexed by all the arms; the coordinate of the optimal arm under theta' is free."
+source = "[INC-P018, def:missing]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.close_estimate_satisfiable", "Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

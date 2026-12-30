@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.aptGoal"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The numbers of pulls that end (E3): m_u for the optimal arm under the estimate, the target rounded up for the others."
+conventions = "'n_k >= z' for a real z is 'n_k is at least the integer ceiling of z'."
+source = "[INC-P018, def:apt, (E3)]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

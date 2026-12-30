@@ -841,6 +841,8 @@ public import Incognita.StochasticBandits.TwoArmScheme
 public import Incognita.StochasticBandits.TwoArmTest
 public import Incognita.StochasticBandits.UCB
 public import Incognita.StochasticBandits.WorstCaseRegret
+public import Incognita.TransferBandits.AnytimePlanTestCommit
+public import Incognita.TransferBandits.AnytimePlanTestCommitMeasurable
 public import Incognita.TransferBandits.BlockCappedUCB
 public import Incognita.TransferBandits.CappedTransfer
 public import Incognita.TransferBandits.CappedTransferChecks
