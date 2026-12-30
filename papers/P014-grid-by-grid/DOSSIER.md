@@ -129,7 +129,10 @@ Added in version 3, from the attribution audit (`catalogue/attribution/P014.md`)
   criterion is a $\limsup$ along the ends of an infinite grid, and the value $X^2$ comes from `thm:main`(i). Only the idea carries over.
 - **[JW06, Theorems 3 and 4]**: online travelling salesman on a half-line, each city announced a time $a$ in advance; best competitive ratio
   $\max(1,\frac32-a/L)$. An analogue of `thm:horizon` in another problem. Neither the bound nor the proof gives ours.
-- **[HS23, Theorem 11]**: rewards of unknown range, $\liminf R_T/\ln T=+\infty$ for every consistent learner. An analogue of `thm:adapt` and `cor:three`(i)-(ii).
+- **[L17, Theorem 7]**: sub-Gaussian rewards of unknown scale; a learner consistent for every scale has $\limsup R_n/\log n=\infty$ on every instance with a
+  sub-optimal arm. The earliest source found for the phenomenon of `thm:adapt` and `cor:three`(i)-(ii). The source omits the proof. The unknown bound is on the
+  rewards and the grid plays no role, so it gives nothing for a fixed class of laws.
+- **[HS23, Theorem 11]**, later: rewards of unknown range, $\liminf R_T/\ln T=+\infty$ for every consistent learner. An analogue of `thm:adapt` and `cor:three`(i)-(ii).
   The proof shows $\mathcal K_{\inf}=0$ on the larger class of laws. Here the class of laws is fixed and $\mathcal K_{\inf}>0$, so it gives nothing.
 
 ## Sanity checks
@@ -227,7 +230,8 @@ revision round 1, for the source of the greedy sharing. Revision round 2 made no
 - "RAND RM-1832 Dantzig "Discrete-Variable Extremum Problems" knapsack "ratio" "a_j" linear programming
   fractional item pdf": the RAND memorandum of the same title, then read.
 
-For version 3 no search was made: the sources come from the 44 queries of the attribution audit (`catalogue/attribution/P014.md`, 2026-12-26).
+For version 3 no search was made: the sources come from the 44 queries of the attribution audit (`catalogue/attribution/P014.md`, 2026-12-26), and L17 from the
+scope referee's report (round 1).
 
 ## Reading notes
 
@@ -253,6 +257,9 @@ For version 3 no search was made: the sources come from the 44 queries of the at
 - For version 3 (2026-12-30), read in the source:
   - ACF02: proof of Theorem 1 (pp. 242-243). BB94: pp. 80-81, page images. Bre98: Sections 1 and 2 (in part) of the report BRICS RS-95-50, not the journal text.
   - JW06: Sections 3.1-3.2 of the authors' version of January 2006, not the journal text. HS23: Appendix A.2 of arXiv v3, not the JMLR text.
+  - L17 (revision round 1): Section 3 of arXiv v1 (the classes, consistency, Theorem 7, Remark 8), not the NIPS text. HS23 says that the published version omits some
+    remarks. HS23, round 1: also its passages on Lattimore (2017) (Section 1.1, end of Section 2.2, Appendices A.2-A.3). It speaks there of Gaussian laws; the class
+    printed in L17 is the $\sigma^2$-sub-Gaussian laws, and the paper says so.
   - LS14: Section 4.2 of arXiv v2. HLPR20: Theorem 4.6 of arXiv v2. Put63: pp. 768-769.
   - INC-P000 v6: statements of Theorem 4.1 and Lemma C.1.
   - Not accessible: the article IN07 (its results were seen only in the summary of the second author's thesis) and Gol67 (read by the bibliographer on
@@ -264,12 +271,12 @@ For version 3 no search was made: the sources come from the 44 queries of the at
 proof, algorithm, figure, open question, label, macro or `\uses` changes. The changes are:
 
 - `sec:intro`, contribution "A horizon, not a number of ends": one sentence, with BB94.
-- `sec:related`: two new paragraphs, "Online algorithms that see a part of the future" (BB94, Bre98, JW06) and "Adaptation to an unknown bound" (HS23); in "Closest
-  related work", three sentences on the lower bounds of `cor:infinite`(i) and `cor:liminf` that follow from INC-P000.
-- `sec:price`: one sentence after `thm:units` (BB94), one after `thm:horizon` (JW06), one after `cor:three` (HS23), all outside the statements.
+- `sec:related`: two new paragraphs, "Online algorithms that see a part of the future" (BB94, Bre98, JW06) and "Adaptation to an unknown bound" (L17, HS23); in "Closest
+  related work", three sentences on the lower bounds of `cor:infinite`(i) and `cor:liminf` that follow from INC-P000, and "this lemma" is now "their Lemma C.7(ii)" in the sentence on `thm:short`.
+- `sec:price`: one sentence after `thm:units` (BB94), one after `thm:horizon` (JW06), one after `cor:three` (L17, HS23), all outside the statements.
 - `sec:attribution`: the row on the union bound names ACF02 in place of "source not known", and also names `lem:prep-bad`; the row on the grid built in stages names Put63
   and LS14, and the part of HLPR20; four new rows (`thm:units`, `thm:horizon`, `def:price`, `thm:adapt` with `cor:three`). The table is cut in two, because it no longer fits on one page.
-- `refs.bib`: ACF02, BB94, Bre98, HS23, JW06, LS14, Put63. Title block: the date and the sentence on the versions.
+- `refs.bib`: ACF02, BB94, Bre98, HS23, JW06, L17, LS14, Put63. Title block: the date and the sentence on the versions.
 
 Left as they are: "source not known" for the largest cost bounded by the increments of the nets (`lem:prep-path`), since the audit found no exact source either.
 

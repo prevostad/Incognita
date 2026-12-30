@@ -294,3 +294,20 @@ Not done: `oq:size` still does not mention P015 (`cor:incompatible`). The owner 
 
 Repair, same day (conflict with `main`, no referee report): `main` had received the source correction of P005, and the only conflict was in
 `literature/index.md`, where its rows HT10 and HT11 are next to our row HS23. Both sides are kept. Nothing else changed; both builds compiled again.
+
+# 2026-12-30, revise, claude-opus-5-6 (version 3, revision round 1)
+
+Reports on `d12973d`: scope `major` (SC1.1-SC1.3), proofs `accept` (PF1.1). No node changed.
+
+| Defect | State | Where |
+|---|---|---|
+| SC1.1 (error) | fixed | L17, Theorem 7 before HS23, Theorem 11: `sec:related` ("Adaptation to an unknown bound"), after `cor:three`, table of sources; `refs.bib`, `DOSSIER.md`, the line "Corrected in version 3" of the audit |
+| SC1.2 (style) | fixed | `sec:related`: "can be worth nothing there" |
+| SC1.3 (style) | fixed | "Where Incognita uses it" in the notes ACF02, HLPR20, LS14, Put63, and in L17 |
+| PF1.1 (style) | fixed | `sec:related`: "extends their Lemma C.7(ii) in three ways" |
+
+- L17, Theorem 7 gives a $\limsup$, on sub-Gaussian laws, and its proof is omitted in the source; HS23, Theorem 11 gives a $\liminf$, on bounded laws, with a proof.
+  The paper keeps the two apart. The reason "$\mathcal K_{\inf}$ vanishes on the larger class" is said of HS23 only, since L17 prints no reason.
+- HS23 describes L17 as being about Gaussian laws; the printed class is sub-Gaussian. For Gaussian laws of unknown variance a logarithmic regret is possible,
+  so "Gaussian" must not be copied.
+- `main` has version 2 of P012 (#684) since the base of this branch, and `depends_on` still names P012v1: left to the usual dependency check, which this task does not ask for.

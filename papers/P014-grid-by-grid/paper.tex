@@ -253,8 +253,8 @@ where the size of a stage must be planned before its data are seen \citep{L83}. 
 chooses the stages.
 
 \paragraph{Online algorithms that see a part of the future} Theorems~\ref{thm:units} and~\ref{thm:horizon} have analogues for online
-algorithms, whose performance is measured by the competitive ratio. A lookahead counted in requests is worth nothing there. \citet[Theorem~3.4]{BB94}
-prove it for server systems: each request can be repeated until the copies fill the lookahead. \citet[Section~1]{Bre98} says the same of paging.
+algorithms, whose performance is measured by the competitive ratio. A lookahead counted in requests can be worth nothing there. \citet[Theorem~3.4]{BB94}
+prove this for server systems: each request can be repeated until the copies fill the lookahead. \citet[Section~1]{Bre98} says the same of paging.
 
 A notice measured in time can be worth something. In the online travelling salesman problem on a half-line, suppose that each city is announced a time $s$ before
 the date from which it can be visited (or at time $0$, if this date is before $s$), and let $L$ be the length of the shortest tour. The best competitive ratio of a deterministic algorithm is then
@@ -262,10 +262,12 @@ $\max(1,\frac32-\frac sL)$ \citep[Theorems~3 and~4]{JW06}.
 
 These results concern other problems, and we use none of them in the proofs. In Theorem~\ref{thm:units} the batches of one round play the part of the repeated requests.
 
-\paragraph{Adaptation to an unknown bound} The closest result that we know to Theorem~\ref{thm:adapt} and Corollary~\ref{cor:three} concerns
-bounded rewards whose range is unknown. For every consistent learner and every instance with a sub-optimal arm, the regret divided by $\log T$ then tends to infinity
-\citep[Theorem~11]{HS23}. There the unknown bound is on the rewards, and the reason is that $\Ki$ vanishes on the larger class of laws. Here it is on the
-grid: $\Ka$ does not change, and the loss comes from a grid built against the learner.
+\paragraph{Adaptation to an unknown bound} The closest results that we know to Theorem~\ref{thm:adapt} and Corollary~\ref{cor:three} concern
+an unknown bound on the rewards. \citet[Theorem~7]{L17} states, without a proof, that a learner consistent for sub-Gaussian rewards of every scale never has a logarithmic regret:
+on every instance with a sub-optimal arm, the $\limsup$ of the regret divided by $\log T$ is infinite. For bounded rewards of unknown range, \citet[Theorem~11]{HS23} prove that
+this ratio tends to infinity, for every consistent learner and every instance with a sub-optimal arm. The reason in their proof is that $\Ki$ vanishes on the larger class of laws.
+
+In our results the unknown bound is on the grid: $\Ka$ does not change, and the loss comes from a grid built against the learner.
 
 \begin{table}[t]
 \centering\small
@@ -309,7 +311,7 @@ their Lemma~C.1 covers the other ends.
 The other lower bounds of Corollaries~\ref{cor:infinite}(i) and~\ref{cor:liminf} also follow from their results. The $\liminf$ in Corollary~\ref{cor:infinite}(i) is their Lemma~C.1.
 In Corollary~\ref{cor:liminf}, the bound $x/\Ka$ is this lemma, and the bound $x^2/\Ka$ for logarithmic counts is their Theorem~4.1. The learners of these two corollaries are not in their paper.
 
-Our Theorem~\ref{thm:short} extends this lemma in three ways. It skips groups of short batches. It holds along any infinite set of ranks, with the hypothesis on these ranks only; Corollary~\ref{cor:infinite}(iii) and
+Our Theorem~\ref{thm:short} extends their Lemma~C.7(ii) in three ways. It skips groups of short batches. It holds along any infinite set of ranks, with the hypothesis on these ranks only; Corollary~\ref{cor:infinite}(iii) and
 Theorem~\ref{thm:adapt} use this. It has no condition on the length of batch $\ell+1$, nor of the batch after the group. The learner that uses the second option of Theorem~\ref{thm:dichotomy} is new.
 
 Their upper bound does not give Theorem~\ref{thm:main}(ii). It is stated for the grids with a limit $x$,
@@ -914,7 +916,7 @@ every $X$, Theorem~\ref{thm:adapt}(ii) would give $\price_{\nu,a}(\Pi,1)=\infty$
 
 \paragraph{Interpretation} Consistency alone forces the loss for $k\le1$. While the batches double, such a learner cannot see that the batch after the current one will be very long. If its counts
 are too small for a long batch at some end, a grid can use it. So for every $X$ there is a grid whose ratios tend to $1$ and on which the learner pays a factor at least $X$. A learner of $\Mk{2}$ is warned one batch in advance. It can use the second option of Theorem~\ref{thm:dichotomy}: it plans for a ratio $X_0$, and
-when a longer batch is announced it makes many pulls of every arm. It is then consistent on all these grids, but we bound its factor only for $X<X_0$, and by Corollary~\ref{cor:three}(ii) the factor is infinite for $X$ large. See also \citet[Theorem~11]{HS23}, where an unknown bound on the rewards makes the first-order constant infinite for every consistent learner.
+when a longer batch is announced it makes many pulls of every arm. It is then consistent on all these grids, but we bound its factor only for $X<X_0$, and by Corollary~\ref{cor:three}(ii) the factor is infinite for $X$ large. See also \citet[Theorem~7]{L17} and \citet[Theorem~11]{HS23}, where an unknown bound on the rewards makes the first-order constant infinite for every consistent learner.
 
 \paragraph{Scope} The price is a worst case over the class: on a given grid, a learner of $\Mz$ may lose less. Theorem~\ref{thm:adapt} concerns the learners that are consistent on all the grids of $\GX_X$. A learner of $\Mz$ that
 has to be consistent only on the grids with convergent ratios loses nothing on them, as we now show.
@@ -2788,7 +2790,7 @@ Building the grid in stages against the learner (proofs of Theorems~\ref{thm:pri
 Batches of one round that use up the known ends (Theorem~\ref{thm:units}) & repeated requests that use up a finite lookahead: \citet[Theorem~3.4]{BB94}, for server systems; also \citet[Section~1]{Bre98}, for paging. Specific here: the statement on batch ends and the factor $X^2$ \\
 Advance notice measured in time, and the best factor as a function of its length (Theorem~\ref{thm:horizon}) & an analogue in another problem, with another proof: \citet[Theorems~3 and~4]{JW06} \\
 Loss with respect to a learner that knows the future (Definition~\ref{def:price}) & see also \citet[Section~4.2, (4)]{LS14}, where the regret is divided by its minimax value for a known horizon \\
-Consistency on a union of classes that forces an infinite constant (Theorem~\ref{thm:adapt}, Corollary~\ref{cor:three}) & see also \citet[Theorem~11]{HS23}, for rewards of unknown range, with another proof \\
+Consistency on a union of classes that forces an infinite constant (Theorem~\ref{thm:adapt}, Corollary~\ref{cor:three}) & an analogue, with the unknown bound on the rewards: \citet[Theorem~7]{L17}, for sub-Gaussian rewards of unknown scale, stated without a proof; then \citet[Theorem~11]{HS23}, for rewards of unknown range, with a proof that differs from ours \\
 Playing the best arm of all, rejecting against an arm with many pulls (Definition~\ref{def:prepare}) & HY \citep[Definition~5.1, items (2) and (3)]{INC-P000}; see also \citet{LR85}, where the arms are compared with a leader that has many observations \\
 Requests made in the last rounds of a batch (Definitions~\ref{def:prepare} and~\ref{def:horizonlearner}) & \citet[Subsection~3.3 and Section~4]{PRCS16} already order the pulls of a batch freely; \citet[Definition~C.4]{INC-P011} postpones the rare pulls of a batch \\
 Bounding the largest cost by the increments of the nets (Lemma~\ref{lem:prep-path}) & summation by parts; source not known \\
