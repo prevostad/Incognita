@@ -765,6 +765,7 @@ public import Incognita.P017.ScalingExtend
 public import Incognita.P017.ScalingRescale
 public import Incognita.P017.ScalingTranslate
 public import Incognita.P017.SelfSimilar
+public import Incognita.P017.SmoothedSum
 public import Incognita.P017.TransferCoupling
 public import Incognita.P017.TransferRegret
 public import Incognita.P017.TwoArmLeader
@@ -773,6 +774,7 @@ public import Incognita.P017.ValueAttained
 public import Incognita.P017.ValueBounds
 public import Incognita.P017.ValueMono
 public import Incognita.P017.ValueWindow
+public import Incognita.P017.VirtualReward
 public import Incognita.P017.Witnesses
 public import Incognita.P018.ChangeOfMeasure
 public import Incognita.P018.Exchange
