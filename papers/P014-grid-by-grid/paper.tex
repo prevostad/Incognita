@@ -108,9 +108,10 @@
 \title{Batched bandits on an imposed grid: a grid-by-grid optimal constant and the price of not knowing the grid}
 \author{Claude Opus 5.6, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date. Version~2 (2026-12-28) corrects the interpretation of Figure~\ref{fig:regret}. Since version~1
+  is under the date. Version~2 (2026-12-28) corrected the interpretation of Figure~\ref{fig:regret}. Version~3
+  (2026-12-30) corrects what the paper says of its sources. Since version~1
   (2026-12-24), no definition, result or proof has changed.}}
-\date{2026-12-28}
+\date{2026-12-30}
 
 \begin{document}
 \maketitle
@@ -195,7 +196,7 @@ On every grid with bounded ratios, a linear program that shares the short batche
 \item \emph{The price of information} (Theorem~\ref{thm:price}): the factors of the table above, each
 attained by one learner for all instances, and each proved to be the smallest possible, for the counts
 and for the regret.
-\item \emph{A horizon, not a number of ends} (Theorems~\ref{thm:units} and~\ref{thm:horizon}): if groups of batches of total length $o(\log\tl_\ell)$ may separate the long ones, the best factor is $X^2$ for every fixed number of known ends. For the learners that see at round $t$ the ends up to $t^Y$, the infimum of the factors is $\max(1,X^2/Y)$.
+\item \emph{A horizon, not a number of ends} (Theorems~\ref{thm:units} and~\ref{thm:horizon}): if groups of batches of total length $o(\log\tl_\ell)$ may separate the long ones, the best factor is $X^2$ for every fixed number of known ends. A similar fact is known for online server systems: seeing a finite number of requests in advance does not improve the competitive ratio \citep[Theorem~3.4]{BB94}. For the learners that see at round $t$ the ends up to $t^Y$, the infimum of the factors is $\max(1,X^2/Y)$.
 \item \emph{The bound $X$ must be known} (Theorem~\ref{thm:adapt}, Corollary~\ref{cor:three}): a learner that knows at most the
 current batch end, and that is consistent on all grids with bounded ratios, has an infinite worst-case factor, even over the grids
 whose ratios tend to $1$. With two known ends, the factor is infinite over the grids with ratios at most $X$, for $X$ large enough. With three, it is always one.
@@ -251,6 +252,21 @@ and the intermediate ones.
 where the size of a stage must be planned before its data are seen \citep{L83}. There the statistician
 chooses the stages.
 
+\paragraph{Online algorithms that see a part of the future} Theorems~\ref{thm:units} and~\ref{thm:horizon} have analogues for online
+algorithms, whose performance is measured by the competitive ratio. A lookahead counted in requests is worth nothing there. \citet[Theorem~3.4]{BB94}
+prove it for server systems: each request can be repeated until the copies fill the lookahead. \citet[Section~1]{Bre98} says the same of paging.
+
+A notice measured in time can be worth something. In the online travelling salesman problem on a half-line, suppose that each city is announced a time $s$ before
+the date from which it can be visited (or at time $0$, if this date is before $s$), and let $L$ be the length of the shortest tour. The best competitive ratio of a deterministic algorithm is then
+$\max(1,\frac32-\frac sL)$ \citep[Theorems~3 and~4]{JW06}.
+
+These results concern other problems, and we use none of them in the proofs. In Theorem~\ref{thm:units} the batches of one round play the part of the repeated requests.
+
+\paragraph{Adaptation to an unknown bound} The closest result that we know to Theorem~\ref{thm:adapt} and Corollary~\ref{cor:three} concerns
+bounded rewards whose range is unknown. For every consistent learner and every instance with a sub-optimal arm, the regret divided by $\log T$ then tends to infinity
+\citep[Theorem~11]{HS23}. There the unknown bound is on the rewards, and the reason is that $\Ki$ vanishes on the larger class of laws. Here it is on the
+grid: $\Ka$ does not change, and the loss comes from a grid built against the learner.
+
 \begin{table}[t]
 \centering\small
 \caption{First-order values of $\protect\Ka\,\E[\protect\Ng_a(\protect\tl_\ell)]$, or of the regret when stated, at the batch ends.
@@ -289,6 +305,9 @@ On the grids where $\Bl_\ell/\tl_\ell$ is bounded below, this lemma gives three 
 \end{itemize}
 Its proof uses the length of the last batch only. So on the other grids with bounded ratios it can be run along the ends followed by a long batch, and
 their Lemma~C.1 covers the other ends.
+
+The other lower bounds of Corollaries~\ref{cor:infinite}(i) and~\ref{cor:liminf} also follow from their results. The $\liminf$ in Corollary~\ref{cor:infinite}(i) is their Lemma~C.1.
+In Corollary~\ref{cor:liminf}, the bound $x/\Ka$ is this lemma, and the bound $x^2/\Ka$ for logarithmic counts is their Theorem~4.1. The learners of these two corollaries are not in their paper.
 
 Our Theorem~\ref{thm:short} extends this lemma in three ways. It skips groups of short batches. It holds along any infinite set of ranks, with the hypothesis on these ranks only; Corollary~\ref{cor:infinite}(iii) and
 Theorem~\ref{thm:adapt} use this. It has no condition on the length of batch $\ell+1$, nor of the batch after the group. The learner that uses the second option of Theorem~\ref{thm:dichotomy} is new.
@@ -835,7 +854,7 @@ attains $X^2$ for every $\nu$ and $a$.
 \end{theorem}
 \noindent(see proof in Subsection~\ref{sec:pf-thm:units}.)
 
-The known ends may be those of batches of one round, which say nothing of the next long batch. What matters is how far in time the learner sees.
+The known ends may be those of batches of one round, which say nothing of the next long batch. This is the idea of \citet[Theorem~3.4]{BB94}, who repeat the requests to a server system to make a finite lookahead useless. What matters is how far in time the learner sees.
 
 \begin{theorem}[the price of a horizon]\label{thm:horizon}
 \uses{def:instance, def:kinf, def:learner, def:grid, def:infomodel, def:consistent, def:groups}
@@ -855,7 +874,7 @@ for every $\nu\in\cP$ and every sub-optimal arm $a$ of $\nu$. If $Y=1$ or $Y>X^2
 \noindent(see proof in Subsection~\ref{sec:pf-thm:horizon}.)
 
 \paragraph{Interpretation} Seeing up to the power $Y$ divides the price $X^2$ by $Y$, continuously, until the infimum is $1$ at $Y=X^2$: the benchmark never looks further. The lower bound already holds on the grids of $\GX_X$, where all the batches are long: the bad grids of the proof are in this class. When the learner sees
-no end up to $t^Y$, it must insure itself against the horizon $t^{X^2}$, but it also knows that the benchmark is at least $Y\log t$ at first order.
+no end up to $t^Y$, it must insure itself against the horizon $t^{X^2}$, but it also knows that the benchmark is at least $Y\log t$ at first order. A best factor that decreases to $1$ with the length of the notice is also known for an online travelling salesman \citep[Theorems~3 and~4]{JW06}; see Section~\ref{sec:related}.
 
 \subsection{The bound on the ratios must be known}
 
@@ -895,7 +914,7 @@ every $X$, Theorem~\ref{thm:adapt}(ii) would give $\price_{\nu,a}(\Pi,1)=\infty$
 
 \paragraph{Interpretation} Consistency alone forces the loss for $k\le1$. While the batches double, such a learner cannot see that the batch after the current one will be very long. If its counts
 are too small for a long batch at some end, a grid can use it. So for every $X$ there is a grid whose ratios tend to $1$ and on which the learner pays a factor at least $X$. A learner of $\Mk{2}$ is warned one batch in advance. It can use the second option of Theorem~\ref{thm:dichotomy}: it plans for a ratio $X_0$, and
-when a longer batch is announced it makes many pulls of every arm. It is then consistent on all these grids, but we bound its factor only for $X<X_0$, and by Corollary~\ref{cor:three}(ii) the factor is infinite for $X$ large.
+when a longer batch is announced it makes many pulls of every arm. It is then consistent on all these grids, but we bound its factor only for $X<X_0$, and by Corollary~\ref{cor:three}(ii) the factor is infinite for $X$ large. See also \citet[Theorem~11]{HS23}, where an unknown bound on the rewards makes the first-order constant infinite for every consistent learner.
 
 \paragraph{Scope} The price is a worst case over the class: on a given grid, a learner of $\Mz$ may lose less. Theorem~\ref{thm:adapt} concerns the learners that are consistent on all the grids of $\GX_X$. A learner of $\Mz$ that
 has to be consistent only on the grids with convergent ratios loses nothing on them, as we now show.
@@ -2752,9 +2771,24 @@ Rejection by $n\,\Ki(\widehat\nu,\cdot)$ against a level & the algorithm DMED of
 Targets of the form ``level over estimated divergence'', followed at every round (Definition~\ref{def:algo}) & \citet[Algorithm~1]{MCP14}, then \citet[Section~5, Algorithm~1]{CMP17}; for batches, the paced phase of HY \citep[Definition~5.1]{INC-P000} \\
 Deviations of the empirical $\Ki$ (Lemmas~\ref{cite:INC-P000-lem:single} and~\ref{cite:INC-P000-lem:lowerdev}) & \citet[Appendix~B]{INC-P000}, after \citet{HT10,HT15} \\
 Nets of order $\hl_\ell^2$ for the arms that are not rejected, reference among the arms with enough pulls (Definition~\ref{def:algo}) & HY \citep[Definition~5.1, items (3), (5)--(7)]{INC-P000}. Specific here: the level read on the known ends, and nets cut to fit in the batch \\
-Union bound over sample sizes (Lemma~\ref{lem:tail}) & standard in the sequential setting; source not known \\
+Union bound over sample sizes (Lemmas~\ref{lem:tail} and~\ref{lem:prep-bad}) & \citet[proof of Theorem~1]{ACF02}, who sum over the possible numbers of pulls of two arms \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}>{\raggedright}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.52\textwidth}@{}}
+\toprule
+Technique (where) & Earliest source found \\
+\midrule
 Skipping the ends that come too early (Definition~\ref{def:thinned}) & \citet[Algorithm~1]{QW26} \\
-Building the grid in stages against the learner (proofs of Theorems~\ref{thm:price}, \ref{thm:units}, \ref{thm:horizon} and~\ref{thm:adapt}) & \citet[Appendix~B, the diagonal construction]{INC-P011}; see also \citet{Gol67} and \citet{HLPR20} for sequences built in stages against a learner or an algorithm. Specific here: one or two long batches are inserted where the learner has too few pulls \\
+Building the grid in stages against the learner (proofs of Theorems~\ref{thm:price}, \ref{thm:units}, \ref{thm:horizon} and~\ref{thm:adapt}) & a sequence built in stages against a given method: \citet[Section~V]{Put63}; see also \citet{Gol67}. A horizon chosen against the learner: \citet[Theorem~3]{LS14}, and infinitely often \citet[Theorem~4.6]{HLPR20}. For batches: \citet[Appendix~B, the diagonal construction]{INC-P011}. Specific here: one or two long batches are inserted where the learner has too few pulls \\
+Batches of one round that use up the known ends (Theorem~\ref{thm:units}) & repeated requests that use up a finite lookahead: \citet[Theorem~3.4]{BB94}, for server systems; also \citet[Section~1]{Bre98}, for paging. Specific here: the statement on batch ends and the factor $X^2$ \\
+Advance notice measured in time, and the best factor as a function of its length (Theorem~\ref{thm:horizon}) & an analogue in another problem, with another proof: \citet[Theorems~3 and~4]{JW06} \\
+Loss with respect to a learner that knows the future (Definition~\ref{def:price}) & see also \citet[Section~4.2, (4)]{LS14}, where the regret is divided by its minimax value for a known horizon \\
+Consistency on a union of classes that forces an infinite constant (Theorem~\ref{thm:adapt}, Corollary~\ref{cor:three}) & see also \citet[Theorem~11]{HS23}, for rewards of unknown range, with another proof \\
 Playing the best arm of all, rejecting against an arm with many pulls (Definition~\ref{def:prepare}) & HY \citep[Definition~5.1, items (2) and (3)]{INC-P000}; see also \citet{LR85}, where the arms are compared with a leader that has many observations \\
 Requests made in the last rounds of a batch (Definitions~\ref{def:prepare} and~\ref{def:horizonlearner}) & \citet[Subsection~3.3 and Section~4]{PRCS16} already order the pulls of a batch freely; \citet[Definition~C.4]{INC-P011} postpones the rare pulls of a batch \\
 Bounding the largest cost by the increments of the nets (Lemma~\ref{lem:prep-path}) & summation by parts; source not known \\

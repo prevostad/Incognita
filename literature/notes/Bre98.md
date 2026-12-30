@@ -25,4 +25,4 @@ cost, not by a number of requests.
 ## Where Incognita uses it
 
 `catalogue/attribution/P014.md`: the pair `thm:units`, `thm:horizon` of `papers/P014-grid-by-grid/` (a number of known ends is
-worth nothing, a horizon in time is worth something) has the same structure. P014 version 1 does not cite it.
+worth nothing, a horizon in time is worth something) has the same structure. P014 cites it since version 3 (2026-12-30), in Section `sec:related` and the table of sources.

@@ -1,4 +1,4 @@
-# Dossier of P014-grid-by-grid, version 2
+# Dossier of P014-grid-by-grid, version 3
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -118,6 +118,20 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   point between ends. `thm:price` uses the same principle with two inserted batches. Its Definition C.4
   (`def:postponed`) places rare pulls late in a batch, as rule (d) of `def:prepare` does; credited.
 
+Added in version 3, from the attribution audit (`catalogue/attribution/P014.md`):
+
+- **INC-P000, Lemma C.1 and Theorem 4.1**, for the corollaries of Section 5.1. The two lower bounds of `cor:liminf` are these two results; the
+  $\liminf$ of `cor:infinite`(i) is Lemma C.1, and its $\limsup$ follows from Lemma C.7(ii) (above). So these lower bounds are known inside the
+  library; the learners of the two corollaries are not there. Said in "Closest related work".
+- **[BB94, Theorem 3.4]**, then [Bre98, Section 1]: a finite lookahead counted in requests does not improve the competitive ratio, since each request
+  can be repeated. This is the idea of `thm:units`. Attempt to derive `thm:units` from it: their proof turns a learner with a lookahead into
+  one without, for the ratio of two costs of a server system on finite sequences of requests. Here a batch of one round is not a copy of the batch before, the
+  criterion is a $\limsup$ along the ends of an infinite grid, and the value $X^2$ comes from `thm:main`(i). Only the idea carries over.
+- **[JW06, Theorems 3 and 4]**: online travelling salesman on a half-line, each city announced a time $a$ in advance; best competitive ratio
+  $\max(1,\frac32-a/L)$. An analogue of `thm:horizon` in another problem. Neither the bound nor the proof gives ours.
+- **[HS23, Theorem 11]**: rewards of unknown range, $\liminf R_T/\ln T=+\infty$ for every consistent learner. An analogue of `thm:adapt` and `cor:three`(i)-(ii).
+  The proof shows $\mathcal K_{\inf}=0$ on the larger class of laws. Here the class of laws is fixed and $\mathcal K_{\inf}>0$, so it gives nothing.
+
 ## Sanity checks
 
 - $x_\ell\to1$: `thm:main` gives $1/K_a$ on $\log t_\ell$, the sequential constant. $x_\ell\to x$: $x^2$, as P000.
@@ -213,6 +227,8 @@ revision round 1, for the source of the greedy sharing. Revision round 2 made no
 - "RAND RM-1832 Dantzig "Discrete-Variable Extremum Problems" knapsack "ratio" "a_j" linear programming
   fractional item pdf": the RAND memorandum of the same title, then read.
 
+For version 3 no search was made: the sources come from the 44 queries of the attribution audit (`catalogue/attribution/P014.md`, 2026-12-26).
+
 ## Reading notes
 
 - INC-P000 v5: Definitions 3.2 and 5.1, Theorems 4.1, 6.1, 7.1, Lemmas B.1, B.6, B.9, B.10, C.1, C.3,
@@ -234,8 +250,28 @@ revision round 1, for the source of the greedy sharing. Revision round 2 made no
     `literature/index.md`), HLPR20 and Gol67 ("see also", as in the table of sources of INC-P011).
 - In revision round 2 (2026-12-24) no source was read.
 - For version 2 (2026-12-28) no external source was read and no search was made.
+- For version 3 (2026-12-30), read in the source:
+  - ACF02: proof of Theorem 1 (pp. 242-243). BB94: pp. 80-81, page images. Bre98: Sections 1 and 2 (in part) of the report BRICS RS-95-50, not the journal text.
+  - JW06: Sections 3.1-3.2 of the authors' version of January 2006, not the journal text. HS23: Appendix A.2 of arXiv v3, not the JMLR text.
+  - LS14: Section 4.2 of arXiv v2. HLPR20: Theorem 4.6 of arXiv v2. Put63: pp. 768-769.
+  - INC-P000 v6: statements of Theorem 4.1 and Lemma C.1.
+  - Not accessible: the article IN07 (its results were seen only in the summary of the second author's thesis) and Gol67 (read by the bibliographer on
+    2026-12-23, `literature/notes/Gol67.md`; it stays a "see also"). Not cited for this reason: IN07, and Allulli, Ausiello and Laura (2005) and its 2008 sequel.
 
 ## Changes
+
+**Version 3 (2026-12-30, source correction) against version 2.** It answers the attribution audit `catalogue/attribution/P014.md`. No definition, assumption, statement,
+proof, algorithm, figure, open question, label, macro or `\uses` changes. The changes are:
+
+- `sec:intro`, contribution "A horizon, not a number of ends": one sentence, with BB94.
+- `sec:related`: two new paragraphs, "Online algorithms that see a part of the future" (BB94, Bre98, JW06) and "Adaptation to an unknown bound" (HS23); in "Closest
+  related work", three sentences on the lower bounds of `cor:infinite`(i) and `cor:liminf` that follow from INC-P000.
+- `sec:price`: one sentence after `thm:units` (BB94), one after `thm:horizon` (JW06), one after `cor:three` (HS23), all outside the statements.
+- `sec:attribution`: the row on the union bound names ACF02 in place of "source not known", and also names `lem:prep-bad`; the row on the grid built in stages names Put63
+  and LS14, and the part of HLPR20; four new rows (`thm:units`, `thm:horizon`, `def:price`, `thm:adapt` with `cor:three`). The table is cut in two, because it no longer fits on one page.
+- `refs.bib`: ACF02, BB94, Bre98, HS23, JW06, LS14, Put63. Title block: the date and the sentence on the versions.
+
+Left as they are: "source not known" for the largest cost bounded by the increments of the nets (`lem:prep-path`), since the audit found no exact source either.
 
 **Version 2 (2026-12-28, erratum E1) against version 1.** No definition, assumption, statement, proof, algorithm, figure, caption, open
 question, label, macro or `\uses` changes. The changes of the text are:
@@ -252,5 +288,5 @@ Limits: the means are those of 200 runs. The gardener's new runs give another sh
 of IMED varies much from one seed to another; the paper therefore says "a large part" and gives the numbers of its own runs.
 
 `depends_on` was already updated on `main` by two dependency checks (P000 v6, P011 v2); the mentions of P000 v5 and P011 v1 above are the versions
-that were read when version 1 was written. The credits proposed by the attribution audit (`catalogue/attribution/P014.md`) are **not** in this
-version: the owner has not yet answered the question of the audit on this paper.
+that were read when version 1 was written. The credits proposed by the attribution audit (`catalogue/attribution/P014.md`) were not in version 2;
+they are in version 3.
