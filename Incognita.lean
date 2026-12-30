@@ -791,10 +791,14 @@ public import Incognita.P017.ValueMono
 public import Incognita.P017.ValueWindow
 public import Incognita.P017.VirtualReward
 public import Incognita.P017.Witnesses
+public import Incognita.P018.BadEvents
 public import Incognita.P018.CellPrecision
 public import Incognita.P018.ChangeOfMeasure
+public import Incognita.P018.Consistent
 public import Incognita.P018.Evidence
 public import Incognita.P018.Exchange
+public import Incognita.P018.ExplorationEnd
+public import Incognita.P018.ExplorationLaw
 public import Incognita.P018.ExplorationRun
 public import Incognita.P018.LaplaceExp
 public import Incognita.P018.LaplaceLower
