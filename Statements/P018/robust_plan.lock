@@ -1,0 +1,19 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P018.robust_plan
+sha256 e3ca200d70ccc6876e1b63274e0bac78a23b22fc1d648919234e6d73d2437753
+constant def Incognita.BatchedBandits.allocationCost
+constant inductive Incognita.TransferBandits.StructuredModel
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.Statements.P018.robust_plan
+constant inductive Incognita.TransferBandits.StructuredModel.HasContinuousDivergences
+constant def Incognita.TransferBandits.StructuredModel.information
+constant constructor Incognita.TransferBandits.StructuredModel.mk
+constant def Incognita.TransferBandits.StructuredModel.programme
+constant def Incognita.TransferBandits.StructuredModel.source
+constant def Incognita.TransferBandits.StructuredModel.sourceKL
+constant def Incognita.TransferBandits.StructuredModel.suboptimalAt
+constant def Incognita.TransferBandits.StructuredModel.target
+constant def Incognita.TransferBandits.StructuredModel.targetKL
+constant def Incognita.TransferBandits.StructuredModel.uniqueOptimal
+constant constructor Incognita.TransferBandits.StructuredModel.HasContinuousDivergences.mk

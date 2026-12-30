@@ -1,0 +1,10 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P018.monotone_purchases
+sha256 6d65fbbcd8f97c8d11baa0d834bda399e51d5f5f702f80ca522a0f887e135c0d
+constant inductive Incognita.TransferBandits.IsPurchasePath
+constant def Incognita.TransferBandits.priceOfGoods
+constant def Incognita.TransferBandits.purchasePrice
+constant def Incognita.TransferBandits.purchaseSet
+constant theorem Incognita.Statements.P018.monotone_purchases
+constant constructor Incognita.TransferBandits.IsPurchasePath.mk

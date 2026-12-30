@@ -11,4 +11,4 @@ source = "[INC-P018, def:three]"
 witness = ["Incognita.TransferBandits.zero_mem_uniqueOptimal_threeScenarioModel"]
 known_cases = ["Incognita.TransferBandits.gap_threeScenarioModel"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P018.three_scenarios_satisfiable"]

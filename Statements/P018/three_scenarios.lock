@@ -1,0 +1,46 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P018.three_scenarios
+sha256 74f82be92b4984db8bfc81677143244c7322e6abe5614aca4596924b70da4721
+constant def Incognita.BatchedBandits.allocationCost
+constant inductive Incognita.TransferBandits.PriorDataAlgorithm
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceSpace
+constant inductive Incognita.TransferBandits.StructuredModel
+constant def Incognita.TransferBandits.bernoulliSourceModel
+constant def Incognita.TransferBandits.constSize
+constant def Incognita.TransferBandits.onlineCount
+constant def Incognita.TransferBandits.onlineRegret
+constant def Incognita.TransferBandits.priorGame
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.sourceLaw
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.TransferBandits.threeScenarioMean
+constant def Incognita.TransferBandits.threeScenarioModel
+constant def Incognita.TransferBandits.unitBandits
+constant theorem Incognita.Statements.P018.three_scenarios
+constant constructor Incognita.TransferBandits.PriorDataAlgorithm.mk
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel
+constant def Incognita.TransferBandits.PriorDataAlgorithm.policy
+constant def Incognita.TransferBandits.PriorDataAlgorithm.stepKernel
+constant def Incognita.TransferBandits.StructuredModel.IsConsistentLearner
+constant def Incognita.TransferBandits.StructuredModel.alternatives
+constant def Incognita.TransferBandits.StructuredModel.information
+constant constructor Incognita.TransferBandits.StructuredModel.mk
+constant def Incognita.TransferBandits.StructuredModel.programme
+constant def Incognita.TransferBandits.StructuredModel.source
+constant def Incognita.TransferBandits.StructuredModel.sourceKL
+constant def Incognita.TransferBandits.StructuredModel.sourcePrior
+constant def Incognita.TransferBandits.StructuredModel.suboptimalAt
+constant def Incognita.TransferBandits.StructuredModel.target
+constant def Incognita.TransferBandits.StructuredModel.targetKL
+constant def Incognita.TransferBandits.StructuredModel.value
+constant theorem Incognita.TransferBandits.bernoulliSourceModel._proof_1
+constant theorem Incognita.TransferBandits.threeScenarioModel._proof_1
+constant theorem Incognita.TransferBandits.threeScenarioModel._proof_2
+constant theorem Incognita.TransferBandits.threeScenarioModel._proof_3
+constant theorem Incognita.TransferBandits.threeScenarioModel._proof_4
+constant theorem Incognita.TransferBandits.threeScenarioModel._proof_5
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel._f
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel.match_1
+constant theorem Incognita.TransferBandits.PriorDataAlgorithm.stepKernel._proof_1

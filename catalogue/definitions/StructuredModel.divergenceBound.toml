@@ -11,4 +11,4 @@ source = "[INC-P018, lem:cont]"
 witness = []
 known_cases = []
 exclusion = []
-non_vacuity = ["Incognita.P018.model_continuous_satisfiable"]
+non_vacuity = ["Incognita.P018.model_continuous_satisfiable", "Incognita.P018.source_evidence_ge_satisfiable"]
