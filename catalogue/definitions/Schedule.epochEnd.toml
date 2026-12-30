@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.Schedule.epochEnd"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:epochs"
+meaning = "The number of the rounds up to the end of the epoch u: the integer part of e^(L_u)."
+conventions = "Rounds from 0: the epoch u >= 1 is the set of the rounds n with epochEnd (u-1) <= n < epochEnd u."
+source = "[INC-P018, def:epochs]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.Schedule.epochEnd_zero", "Incognita.TransferBandits.Schedule.epochEnd_mono"]
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

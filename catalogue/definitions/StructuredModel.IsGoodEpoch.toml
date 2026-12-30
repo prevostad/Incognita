@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.IsGoodEpoch"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:safe"
+meaning = "The epoch u is good: the good event holds at T = e^(L_u)."
+conventions = "A property of the stacks of the sources and of the arms."
+source = "[INC-P018, def:safe]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.aptExploration"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The exploration of the epoch u >= 1 of a run: its rounds in (E1) and (E3)."
+conventions = "A finite set of rounds, numbered from 0."
+source = "[INC-P018, def:apt]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.APTPhase"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "What Anytime Plan-Test-Commit does at a round: the first T_0 rounds, the exploration with its goals, the commitment to an arm, or UCB1 started after tau rounds."
+conventions = "The steps (E1) and (E3) are one constructor, with different goals."
+source = "[INC-P018, def:apt]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

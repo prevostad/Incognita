@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.IsEpochPath"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apaths"
+meaning = "The points z_u, u >= v, of lem:paths for the nonempty sets S_(v,u)(theta'): z_u is in the set, 0 at the optimal arm, nondecreasing in u, and costs at most Gamma_(K-1) times the least cost."
+conventions = "The epochs with an empty set are not constrained. The least cost is an infimum in [0, infinity]."
+source = "[INC-P018, def:apaths]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

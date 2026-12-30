@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.Schedule.epochStep"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:epochs"
+meaning = "The number alpha_u = w_u^(-3/2), the weight of the path of the epoch u in its own target."
+conventions = "Real power."
+source = "[INC-P018, def:epochs]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

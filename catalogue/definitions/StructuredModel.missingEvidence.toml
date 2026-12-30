@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.missingEvidence"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:missing"
+meaning = "The missing evidence need_u(theta', vartheta): (1 + zeta_u) L_u, minus w_u L_u times the divergence of the optimal arm under theta', minus the sum over the sources of min(n_j, w_u L_u) times their divergences."
+conventions = "A real number; the divergences are finite under ass:model, so their toReal is exact."
+source = "[INC-P018, def:missing]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.close_estimate_satisfiable", "Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

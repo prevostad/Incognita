@@ -11,8 +11,9 @@ other results that need no definition of the paper's learners: fourteen results,
 fourth one defines the learner `Plan-Test-Commit` and freezes the three theorems and the three lemmas on its
 regret with a slow schedule: six results, in seven statements. The fifth one freezes the other results on
 this learner: the finite classes, the constant parameters, the failure of the realised value and the two
-corollaries, five results in five statements. The next one is described in "Plan of the next pull
-requests"; it also defines the objects marked *planned* below.
+corollaries, five results in five statements. The sixth one defines the learner `Anytime Plan-Test-Commit`
+and freezes the four lemmas on it that Theorem `thm:price`(i) uses: four results in four statements. No result
+of the paper remains to freeze.
 
 The names of definitions without a namespace are in `Incognita.TransferBandits`. The frozen statements
 are in `Incognita.Statements.P018`, one file each; the proof of `<name>` will be `Incognita.P018.<name>`,
@@ -46,7 +47,12 @@ and its witness is `Incognita.P018.<name>_satisfiable`, in `Incognita/P018/Witne
 | def:goods | definition | `purchaseSet` (`P_i`), `IsPurchasePath`, `purchasePrice` (`Γ`), `priceOfGoods` (`Γ_d`) | `Incognita/TransferBandits/PurchasePrice.lean`; decision 10 |
 | def:three | definition | `bernoulliSourceModel`, `threeScenarioMean`, `threeScenarioModel` | `Incognita/TransferBandits/StructuredExamples.lean`; decision 11 |
 | prop:shift | definition | `CommonShiftParam`, `commonShiftModel` | `StructuredExamples.lean`: the model of the statement; decision 11 |
-| def:epochs, def:missing, def:apaths, def:apt, def:safe | definition | - | *planned*, with the anytime learner |
+| def:epochs | definition | `Schedule.logEpoch` (`L_u`), `Schedule.epochHorizon` (`e^{L_u}`), `Schedule.epochEnd`, `Schedule.epochOf`, `Schedule.epochStep` (`α_u`), `StructuredModel.epochMargin` (`ζ_u`) | `Incognita/TransferBandits/AnytimePlanTestCommit.lean`; decision 36 |
+| def:missing | definition | `StructuredModel.missingEvidence` (`need_u`), `StructuredModel.sufficientPurchases` (`S_{v,u}`) | `AnytimePlanTestCommit.lean`; decision 37 |
+| def:apaths | definition | `StructuredModel.IsEpochPath`, `StructuredModel.epochPath` (`z_{v,u}(θ')`) | `AnytimePlanTestCommit.lean`; decision 38 |
+| def:apt | definition | `Schedule.epochWeight` (`a_{u,v}`), `countAt`, `goalTime`, `APTPhase`, `StructuredModel.aptEstimates`, `StructuredModel.estimateTime`, `StructuredModel.aptEstimate` (`θ̂_u`), `StructuredModel.estimatePath` (`z_{v,u}`), `StructuredModel.aptTarget` (`z̄_u`), `StructuredModel.aptGoal`, `StructuredModel.aptPhase`, `StructuredModel.aptPlay`, `StructuredModel.aptArm`, `StructuredModel.anytimePlanTestCommit`; on a run: `StructuredModel.aptHist`, `StructuredModel.runEstimate`, `StructuredModel.runTarget`, `StructuredModel.aptExploration`, `StructuredModel.PlaysUCB`; reused: `observedStack`, `StructuredModel.totalEvidence`, `StructuredModel.sourceEvidence`, P006's `ucbArm`, `firstArgmax`, Mathlib's `hittingAfter` (`goalTime` is this hitting time for the counts, with `0` in place of `⊤`) | `AnytimePlanTestCommit.lean`; that the learner is measurable is `StructuredModel.measurable_aptArm`, in `Incognita/TransferBandits/AnytimePlanTestCommitMeasurable.lean`; decisions 39, 40 |
+| def:safe | definition | `StructuredModel.IsGoodEpoch`, `StructuredModel.IsSafeEpoch`, `StructuredModel.IsEpochClose` | `AnytimePlanTestCommit.lean`; decision 41 |
+| lem:epochs | definition | `StructuredModel.aptLateRegret` (`R°_T`) | `AnytimePlanTestCommit.lean`; decision 42 |
 | lem:regular | lemma | `regular_of_dense` | frozen |
 | lem:cont | lemma | `mean_tv_kl` (the two inequalities), `model_continuous` (the other claims) | frozen; decision 12 |
 | lem:value | lemma | `information_ge` (a), `value_attained` (b), `value_convex` (c), `value_continuous` (d) | frozen; decision 2 |
@@ -104,7 +110,10 @@ and its witness is `Incognita.P018.<name>_satisfiable`, in `Incognita/P018/Witne
 | prop:fixed | proposition | `fixed_parameters` | frozen; decision 34 |
 | cor:noprior | corollary | `no_prior_data` | frozen; decision 35 |
 | cor:budget | corollary | `source_budget` | frozen; decision 35 |
-| lem:explore, lem:epochs, lem:cost, lem:purchases | lemma | - | not frozen yet: see the plan |
+| lem:explore | lemma | `short_explorations` | frozen; decisions 36, 39 |
+| lem:epochs | lemma | `late_explorations` | frozen; decision 42 |
+| lem:cost | lemma | `close_estimate` | frozen; decisions 37, 41, 43 |
+| lem:purchases | lemma | `sufficient_purchases` | frozen; decisions 41, 43 |
 
 ### Checks of the definitions
 
@@ -131,6 +140,12 @@ They are in the files of the definitions.
 | `StructuredModel.planTestCommit` | `measurable_ptcArm`: with a prior evidence, the choices are measurable (the remark after alg:ptc), so that `PriorDataAlgorithm.ofArms` never returns its fixed arm; `planTestCommit_policy`: the learner pulls `ptcArm`; `priorStackHist_ptcArm`: the link with P016's stack model |
 | `StructuredModel.ptcState` | `ptcCommits_of_subsingleton`: with one parameter the learner commits to an optimal arm at the first test; `ptcStep_congr`: an iteration reads the first `n_k` rewards of each arm, through their cells |
 | `StructuredModel.ptcPlans` | `forall_plans_iff`: the real plans can be replaced by rational ones |
+| `Schedule.logEpoch`, `Schedule.epochEnd`, `Schedule.epochOf` | `Schedule.epochOf_eq_iff`: the round `n` is in the epoch `u ≥ 1` if and only if `e^{L_{u-1}} < n + 1 ≤ e^{L_u}`; `Schedule.epochEnd_zero`: the epoch `0` is the first `T_0` rounds; `Schedule.logEpoch_mono`, `Schedule.one_le_logEpoch` |
+| `Schedule.epochWeight` | `Schedule.sum_epochWeight`: the weights sum to `1 - ∏ (1 - α_v)` |
+| `goalTime` | `goalTime_eq_sInf`: it is the least `t ≥ t₀` at which every arm `k` has at least `g k` pulls, and `0` if there is none |
+| `StructuredModel.anytimePlanTestCommit` | `measurable_aptArm`: the choices are measurable (the remark after def:apt), so that `PriorDataAlgorithm.ofArms` never returns its fixed arm; `anytimePlanTestCommit_policy`: the learner pulls `aptArm` |
+| `StructuredModel.aptPhase` | `aptPhase_congr`: the phase reads the arms pulled, the sizes, and the rewards and the samples through their cells |
+| `StructuredModel.PlaysUCB`, `StructuredModel.IsSafeEpoch` | `Incognita.P018.not_playsUCB_unitModel`: with one parameter and the radius `2`, UCB1 is never played; `Incognita.P018.isSafeEpoch_unitModel`: every epoch is safe |
 | `purchasePrice`, `priceOfGoods` | `purchasePrice_of_monotone`, `priceOfGoods_one` (`Γ_1 = 1`), `one_le_priceOfGoods` |
 
 In the catalogue entries, `non_vacuity` lists the witnesses of the frozen statements that use the
@@ -152,6 +167,9 @@ exists, for every model and any prior data: KL-UCB, which ignores them (`isConsi
 For `goods_values`, `price_lower`, `no_uniform_learner` and `literal_failure` the hypotheses are nearly empty,
 and so are the witnesses. The witness of `fixed_parameters` is `pairModel` at `(0, 0)`, which has an
 alternative: `κ₀ > 0` since `Θ` is finite, and a large `w` satisfies the two conditions of claim (ii).
+The four statements on the anytime learner use `unitModel` and the slow schedule of radius `2`: every epoch is
+safe, the estimate exists and the test succeeds, so UCB1 is never played, which is the hypothesis of
+`late_explorations`(b). For `close_estimate`, `θ' = θ` and `v = u`.
 
 ## Modelling decisions
 
@@ -295,6 +313,35 @@ alternative: `κ₀ > 0` since `Θ` is finite, and a large `w` satisfies the two
     of the sources is empty, so there is one value of the source data. In `source_budget` the mean sizes are
     integrals in `[0, ∞]` over the source space: a size that is not integrable does not satisfy the bound.
     "Attains this value" is the convergence of the ratio to `V_θ(c̄)`; the paper's `c̄` is `b`.
+36. **Epochs.** The rounds are numbered from 0, so the epoch `u ≥ 1` is the set of the rounds `n` with
+    `⌊e^{L_{u-1}}⌋ ≤ n < ⌊e^{L_u}⌋`, and the first `T_0` rounds are called the epoch 0. The values of the schedule
+    in the epoch `u` are those at the real horizon `e^{L_u}` (decision 8). The epoch `u_T` of the paper's round
+    `T` is `epochOf (T - 1)`. The statements are about the epochs `u ≥ 1`, those of the paper.
+37. **Missing evidence.** It may be negative, so it is a real number, written with the `toReal` of the
+    divergences, which are finite by `ass:model`. The purchases are vectors `x : α → ℝ≥0` over all the arms, as in
+    decision 2: the coordinate of `k̂` is free, and its cost is `0`.
+38. **Paths.** `IsEpochPath` says what `lem:paths` gives for the epochs where `S_{v,u}(θ')` is not empty; these are
+    an interval, since the sets do not increase with `u`. A path is one of these families, chosen by
+    `Classical.epsilon`, as in decision 27. That one exists is `lem:paths` (`monotone_purchases`), and the definition
+    does not claim it. The truncation at `√w_u L_u` is a part of the definition, so the paths are finite.
+39. **The anytime learner.** It is a function of the source data and of the history: at each round it recomputes
+    the estimates and the targets of the epochs, and then its phase. "Arm 1" is the first arm of the order `e`,
+    which is also the order of UCB1. The paper does not fix the order of the pulls inside (E1) and (E3): the learner pulls the first arm with the most pulls left. "UCB1, started without
+    memory" reads only the rounds after its start. The estimate and the target of the epoch `u` of a run are
+    read in the history until the end of this epoch.
+40. **Measurability.** The phase is a function of the sizes, of the arms pulled and of finitely many cells, which take
+    countably many values; `measurable_aptArm` proves the remark that follows def:apt. The horizon acts through
+    the source data only, so `anytimePlanTestCommit` is one learner, a constant sequence in decision 4.
+41. **Good, safe and close.** These are properties of the stacks, as in decision 18, and of the sizes for
+    `IsEpochClose`. The number `η_v` is `w_v^{-3}`.
+42. **Late explorations.** `aptLateRegret` counts the rounds of the explorations before the horizon `T` only. The
+    paper lets the learner play until the end of the epoch `u_T`, which gives a larger `R°_T`: the inequality of
+    `late_explorations` is the stronger one, and it implies that of the paper. In (b), the hypothesis on UCB1 is for every
+    horizon and at every point, which is what `lem:purchases`(a) gives; `Q_T` is a measurable function of the source
+    point and of the stacks of the arms.
+43. **Constants.** The numbers `u_ε` and `u'_ε` are functions of `ε`, and they are chosen, like `u_1`, `u_2` and `C`,
+    before the sizes, the order of the arms, the horizon and the stacks. The minimum of the cost over
+    `S_{v,u}(θ')` is an infimum in `[0, ∞]`.
 
 ## Back-translations
 
@@ -489,18 +536,39 @@ never a hypothesis: it follows from `θ ∈ Θ`, and `mean_tv_kl`, `model_contin
   the horizons has an upper limit of `E_θ[R_T]/log T - V_θ(c_T)` of at least
   `(1/(ϱ_3 - ϱ_2) + 2/ϱ_2)⁻¹`, and this number is larger than `0.06`. Differences with `prop:three`: none.
 
+- `short_explorations`: let the schedule be slow. For every order of the arms, all source data and all stacks of
+  the arms, and for each epoch `u ≥ 1` of the run of `Anytime Plan-Test-Commit`: the number of rounds of the epoch
+  in which the learner explores is at most `K(m_u + 1)`, which is at most `e^{L_u/2}`, which is less than
+  `⌊e^{L_u}⌋ - ⌊e^{L_{u-1}}⌋`. For `u ≥ 2` and each arm, the target of the epoch `u` is `1 - α_u` times the sum over
+  `1 ≤ v ≤ u - 1` of `a_{u-1,v}` times the path at `u` of the estimate of the epoch `v`, plus `α_u` times the path at
+  `u` of the estimate of the epoch `u`; and it is at least `1 - α_u` times the target of the epoch `u - 1`.
+  Differences with `lem:explore`: none.
+- `late_explorations`: let the schedule be slow, the sizes size rules, and any order of the arms. With `u_T` the
+  epoch of the `T`-th round, `L_{u_T}/log T → 1`. The learner is consistent. Let `θ ∈ Θ_1` be such that, from some
+  epoch on, UCB1 is played in no safe epoch, for any horizon, source point and stacks. Then there are
+  measurable `Q_T ≥ 0` with `R_T ≤ R°_T + Q_T` at every point for `T > T_0`, whose mean under `θ` divided by `log T` tends
+  to `0`. Here `R°_T` is the sum of the gaps of the arms pulled before the horizon in the explorations of the
+  epochs `u ≤ u_T` with `L_u > √L_{u_T}`, if all the epochs `1 ≤ u ≤ u_T` with `L_u ≥ L_{u_T}^{1/4}` are good, and `0`
+  otherwise. Differences with `lem:epochs`: `R°_T` leaves out the rounds after the horizon, which is stronger, and
+  the hypothesis on UCB1 is for every horizon and at every point, not almost surely (decision 42).
+- `close_estimate`: let the schedule be slow and `θ ∈ Θ_1`. There are `u_1` and, for `ε > 0`, `u_ε ≥ u_1` such that,
+  for all sizes `n`, `u ≥ u_1`, `1 ≤ v ≤ u` with `L_v ≥ √L_u`, and `θ'` that is `v`-close to `θ`: `θ' ∈ Θ_1` has the same
+  best arm; its gaps are within `2w_v^{-3}` of those of `θ`, and `2w_v^{-3}` is at most half of the smallest positive gap; the
+  missing evidences of `θ'` and `θ` in the epoch `u` against each `ϑ` differ by at most
+  `(2(1 + |𝒥|) + 2|𝒥|κ̄) L_u/w_u²`; `S_{v,u}(θ')` is not empty, and if `u ≥ u_ε` the infimum over it of the cost with the
+  gaps of `θ'` is at most `(V̄_θ(n/L_u) + ε) L_u`. Differences with `lem:cost`: none.
+- `sufficient_purchases`: let the schedule be slow and `θ ∈ Θ_1`. There are `C ≥ 1`, `u_2` and, for `ε > 0`, `u'_ε` such
+  that, for every order of the arms, all size rules, every horizon `T`, every source point and all stacks of the
+  arms, and every safe epoch `u ≥ max(1, u_2)`: the estimate of the epoch exists and has the best arm `k⋆`, and
+  UCB1 is not played in the epoch; the target of each arm `k ≠ k⋆` is at most `C L_u`; and if `u ≥ u'_ε`, the sum of
+  the gaps under `θ` times the targets is at most `(Γ_{K-1} V̄_θ(N'(T)/L_u) + ε) L_u`. Differences with
+  `lem:purchases`: none.
+
 ## Plan of the next pull requests
 
-The anytime learner (def:epochs, def:missing, def:apaths, def:apt, def:safe) and its results: Lemmas
-`lem:explore`, `lem:epochs`, `lem:cost` and `lem:purchases`. If they do not fit in one pull request, the
-definitions with their checks come first. No other result of the paper remains.
-
-Points to settle there:
-
-* The epochs of the anytime learner use real horizons `T = e^{L_u}`, and `planTestCommit` an integer one; the
-  functions of a schedule are defined at real horizons (decision 8).
-* The paths of `def:apaths` are chosen by a fixed rule among the points that `lem:paths` gives; the learner is
-  measurable because its decisions read countably many values, as for `Plan-Test-Commit` (decision 27).
+Every result of the paper has its frozen statements. The next pull requests prove them. The statement `price_upper`
+(`thm:price`(i)) follows from the four lemmas on `Anytime Plan-Test-Commit`, with `goods_values` and
+`value_continuous`.
 
 ## Open problems
 

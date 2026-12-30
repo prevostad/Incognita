@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.Schedule.logEpoch"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:epochs"
+meaning = "The log-horizon L_u of the epoch u: L_0 = log T_0 and L_(u+1) = L_u (1 + 1/w_u), with w_u the factor of the schedule at the horizon e^(L_u)."
+conventions = "The horizon e^(L_u) is a real number, not its integer part."
+source = "[INC-P018, def:epochs]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.Schedule.logEpoch_mono", "Incognita.TransferBandits.Schedule.one_le_logEpoch"]
+exclusion = []
+non_vacuity = ["Incognita.P018.close_estimate_satisfiable", "Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

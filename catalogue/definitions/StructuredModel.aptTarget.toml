@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.aptTarget"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The target of the epoch u: the sum, with the weights a_(u,v), of the paths of the estimates of the epochs v <= u."
+conventions = "A real number for each arm; the epochs v are numbered from 1."
+source = "[INC-P018, def:apt, (E3)]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

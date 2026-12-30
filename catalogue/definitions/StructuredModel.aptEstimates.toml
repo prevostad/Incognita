@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.aptEstimates"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The admissible estimates of the epoch u: the parameters of Theta_1 whose laws on the cells are at l1 distance at most rho_u from the frequencies of the arms and of the sources with at least n_(0,u) samples."
+conventions = "For given stacks and counts of the arms; the samples are truncated at m_u."
+source = "[INC-P018, def:apt, (E2)]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

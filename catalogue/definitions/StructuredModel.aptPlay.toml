@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.aptPlay"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The arm pulled in a phase of Anytime Plan-Test-Commit."
+conventions = "In the exploration, the first arm with the most pulls left; the paper leaves the order free. UCB1 reads only the rounds after its start."
+source = "[INC-P018, def:apt]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.measurable_aptPlay"]
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

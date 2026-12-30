@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.anytimePlanTestCommit"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The learner Anytime Plan-Test-Commit, for an order of the arms and a schedule."
+conventions = "One learner for all the horizons; the horizon acts through the source data only."
+source = "[INC-P018, def:apt]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.anytimePlanTestCommit_policy"]
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable"]

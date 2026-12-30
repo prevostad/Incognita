@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.Schedule.epochOf"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:epochs"
+meaning = "The epoch that contains the round n: the least u with n + 1 <= e^(L_u)."
+conventions = "Rounds from 0: n is the paper's round n + 1. The first T_0 rounds are the epoch 0."
+source = "[INC-P018, def:epochs]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.Schedule.epochOf_eq_iff"]
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

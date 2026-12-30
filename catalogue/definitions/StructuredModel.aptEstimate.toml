@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.aptEstimate"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The estimate of the epoch u in a history: an admissible one at the end of (E1), chosen by a fixed rule, or none."
+conventions = "The rule depends only on the set of the admissible estimates."
+source = "[INC-P018, def:apt, (E2)]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.countAt"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The number of pulls of the arm k in the first t rounds of a history."
+conventions = "If t is more than the length of the history, the whole history is counted."
+source = "[INC-P018, def:apt]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.countAt_le"]
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

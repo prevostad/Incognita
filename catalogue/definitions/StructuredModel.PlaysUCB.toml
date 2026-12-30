@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.PlaysUCB"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "UCB1 is played in the epoch u >= 1 of a run."
+conventions = "At one round of the epoch at least."
+source = "[INC-P018, def:apt, (E4)]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.P018.not_playsUCB_unitModel"]
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.aptPhase"
+module = "Incognita.TransferBandits.AnytimePlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:apt"
+meaning = "The phase of Anytime Plan-Test-Commit at a round, as a function of the source data and of the history: (E1), (E2), (E3) with its test, or (E4)."
+conventions = "Recomputed from the history at each round. The evidence of the test uses the counts at the end of (E3), truncated at m_u."
+source = "[INC-P018, def:apt]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.aptPhase_congr"]
+exclusion = []
+non_vacuity = ["Incognita.P018.late_explorations_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]
