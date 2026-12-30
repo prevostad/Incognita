@@ -131,3 +131,32 @@ See DOSSIER.md (Searches).
 - Ratio KL(P_i, P^+) / K_F(P_i, mu(Q)) computed for six families; values in DOSSIER.md (Sanity checks).
 - An independent agent (fresh context) read the proofs; its eight remarks are corrected (list in DOSSIER.md, Weak points).
 - PA26 generalises discrimination equivalence to all classes and has no example beyond FG24. The Gaussians with unknown variance are one: let the variance of the bad arm tend to 0.
+
+# 2026-12-30, revise (round 1, reports on `715ccac80a39`), claude-opus-5-6
+
+Nothing is disputed. No theorem, proposition or corollary changes its claim, except that `cor:ends` now fixes $K$ (PF1.3). New nodes: `lem:oneduel`, `def:guardlevels`.
+
+## Scope report
+
+- SC1.1 (gap). INC-P015 is compared in `sec:intro`, `sec:related` ("Gaussian rewards on imposed grids", "Closest related work"), Table 1, after `cor:families` (known up to $\varepsilon$ there) and after `cor:ends` ($\Theta=(-1,2)$). META: `depends_on`. Dossier: closest known, C12 (first half only).
+- SC1.2 (error). "Gap with the literature" rewritten: two constants are known outside $[0,1]$ (KO21b at $x=1$; INC-P015). Two rows added to Table 1.
+- SC1.3 (error). FG24, Propositions 1 and 2, and PA26, Examples 4.3 and 4.4, credited in `sec:related`, after `prop:guards` ("What was known") and in the table of sources (three rows). The words "source not known" remain for the guards, the restricted parameters and the use with batches only.
+- SC1.4 (error). CK15, Theorem 1, in `sec:related`, `sec:free` and the table, with the difference (almost sure, sequential).
+- SC1.5 (error). ZCYC19, Theorem 3, before Ram26 in the table and in `sec:cited`. Hoeffding: not read, so only reported as the credit given by ZCYC19.
+- SC1.6. `refs.bib`: ANKJ20 at AISTATS 2021 with its numbers (Section 4.3, Theorem 4); KO21b at ISIT 2021, numbers of arXiv v1, said in the entry.
+- SC1.7. Credit to Ram26 in "Two arms suffice" and a row in the table.
+- SC1.8. `def:regular` is in Section 3, the two learners are described before `thm:main`, the levels of the guarded learners are in `def:guardlevels` (Appendix C). Moved to appendices too: `prop:regular`, the comparison with discrimination equivalence. The comparisons asked by SC1.1 to SC1.4 take the room that this frees:
+  the main text still has about 19 pages.
+- SC1.9. "Idea" before the proofs of `cor:families` and `prop:guards`.
+- SC1.10. Every `align` row has a reason (checked by a script: 78 rows). The chains named in the report are now `align` displays.
+- SC1.11. Costs of duels $\Xi,\overline\Xi,\xi,\bar\xi$; set of instances $\mathcal I$; $\mu_{\max}$ for $D^{1/(1+\gamma)}$; $r'_k$ in `def:medians`; $g_\circ$ for the prefix of a grid; $W_n$ in `lem:lln`; $M_1,M_2$ in `lem:chain`; $D_n$ in `lem:unlift`, as in `lem:pairbox`; $\delta$ in (S3).
+- SC1.12. Split: `def:schedule`, `def:fragile`, items 3 and 4 of `def:lift` (with (eq:avail)), the comparison with sequential feedback, Step 1 of `lem:plan`, the setting of `thm:exact`(iii), Step 5 of `prop:guards` (now Steps 5 and 6).
+- Advice also followed: Wald's identity named; XMWX26 next to `def:pairbox`; C7 in `\extends` of `oq:between`; `oq:ends` has a first case (unimodal Gaussian bandits), and linear bandits, out of the scope of the roadmap, are removed; D3 called an extension; weak point 7 settled.
+
+## Proofs report
+
+- PF1.1. `def:schedule` in the `\uses` of `def:bad`.
+- PF1.2. `prop:guards`(a), heavy tails, Step 4: the two small-sample cases have one item each ($\Psi$ bounded on the event; (G2) empty).
+- PF1.3. $K$ fixed in `cor:ends`; the proof says that the value does not depend on it.
+- PF1.4. `lem:oneduel`, for two laws of $\mathcal F$ with different means; used in `lem:errors`, `lem:gain` (laws $R'$, $\nu_d$) and `lem:pairbox` (laws $R_1$, $R_2$).
+- PF1.5. `thm:exact`(iii), Step 3: the bound of `lem:lln` does not depend on the learner, which varies with $\ell$.

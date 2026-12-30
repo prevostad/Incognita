@@ -18,9 +18,11 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
     - **The exact constant** (`thm:exact`, `prop:guards`, `cor:ends`): $x^2/\mathcal K_a$, without $\varepsilon$, on grids with limit $x$ and long batches, needs
       $k^\star=0$ known end for $[0,1]$, for a bounded moment and for the exponential families with $\inf\Theta>-\infty$ or a lowest atom; it needs $k^\star=2$ for Gaussian laws and for all the other
       exponential families. A positive result ((i), (ii)) and an impossibility ((iii), every learner of $M_1$).
-  - **D3** (mixed regime), for these classes: `thm:main`(i) and (iii) hold on every grid with bounded ratios and long
+  - **D3** (mixed regime): an **extension** of INC-P014, which covers it for $[0,1]$, to these classes. `thm:main`(i) and (iii) hold on every grid with bounded ratios and long
     batches, convergent or not, with the benchmark $\log t_{\ell+2}/\mathcal K_a$; `thm:price` gives the factors
-    $X^2,X^2,X,1$ for 0, 1, 2, 3 known ends. For $[0,1]$ this is INC-P014.
+    $X^2,X^2,X,1$ for 0, 1, 2, 3 known ends, by the same proof as INC-P014.
+- Candidate **C12** (`directions.md`: a learner of $M_0$ for the Gaussian case of INC-P015 with constant at most $2x^2/\Delta^2$ **and** a bound $\varphi(t)\Psi(1/\Delta)$ at every end): `cor:ends`(iii), with
+  $\Theta=(-1,2)$, gives the first half only. The remainder of `Lift` is existential, so the second half is not answered, and C12 stays open.
 - What the items ask that the paper does not give: the exact constant for a class that has no guard and is not fragile (`oq:dichotomy`);
   the remainders are existential; short batches are not treated for these classes in `thm:main`(i); the exact factor of a
   pair that is not regular, in a class that is not convex (`oq:between`, with a candidate value).
@@ -32,7 +34,7 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   4. Lower bound, class of learners: batched on $g$, consistent at the batch ends on $\mathcal F$, counts of $a$ in $O(\log t_{\ell+2})$ at $t_{\ell+1}$ for the
      $\liminf$; it may know the whole grid. In `thm:between`: logarithmic counts on all instances. Met.
   5. Upper bound, algorithm by its formula: `def:params`, `def:duel`, `def:lift`, `def:levels` (ties, initialisation, missing samples);
-     information used: `lem:levels`, Step 1. For `thm:exact`: `def:guard`, `def:lift` (size of a test), `def:levels`(d), (e); the guards are explicit in the proof of `prop:guards`. Met.
+     information used: `lem:levels`, Step 1. For `thm:exact`: `def:guard`, `def:lift` (size of a test), `def:guardlevels`(a), (b); the guards are explicit in the proof of `prop:guards`. Met.
   6. First-order constant explicit; second-order terms existential, said in "Scope and constants". Met.
   7. "Optimal": for learners batched on $g$, only when both bounds are present (`thm:main`(iii), `cor:families`). An "optimal box" is a
      defined word: a sequential learner that attains $1/\mathcal K_{\mathcal F}$. Met.
@@ -49,13 +51,23 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   of all integrable laws with a logarithmic learner nothing of this exists. Fails at the definition of the algorithm. Attempt for `thm:lower`:
   the proof has the same structure; the laws $(1-s)G+s\delta_1$ are not in the class (Gaussian, exponential family), and the
   log-likelihood ratios are unbounded. Repaired by `def:regular` and `lem:lln`: this part is an **extension**, said in the paper.
+- **INC-P015 v3, Corollary 6.3 and Theorem 6.5(ii)**: Gaussian rewards of variance 1, means in $[0,1]$, every grid with limit $x>1$. Corollary 6.3: for each $\varepsilon$, a learner of $M_0$, whose parameters may depend on $x$,
+  with constant at most $(1+\varepsilon)2x^2/\Delta^2$ and an almost minimax regret. Theorem 6.5(ii): exactly $2x^2/\Delta^2$, with a superpolynomial finite-time bound, for a schedule that depends on the whole grid.
+  - Overlap: for these laws the value in `cor:families`(b) was **known** up to $\varepsilon$, and with the grid known for the exact value. Said in `sec:related`, in Table 1 and after `cor:families` and `cor:ends`.
+  - New here for these laws: one learner for all $x\ge1$ and all means; the exact constant without margin and without the grid when $\inf\Theta>-\infty$; the impossibility in $M_1$ for arbitrary means. No contradiction with
+    `cor:ends`: with means in $[0,1]$ one can take $\Theta=(-1,2)$, so $k^\star=0$.
+  - Attempt to derive `thm:main` from it: its learners plan with $2\log(\cdot)/\widehat\Delta^2$ and its proofs use Gaussian deviations of empirical means; neither exists for a class seen through a box. Fails at the definition of the algorithm.
+  - What it has and P019 has not: finite-time and minimax guarantees, and the exact price of uniformity in the gap (its Theorem 4.1).
+- **[KO21b, Theorem 1]**: finite variance, a unique optimal arm, subexponential batches (so $x=1$), even adversarial: the regret of batched Thompson sampling divided by $\log T$ tends almost surely to $\sum_c2/\Delta_c$. A first-order constant
+  outside $[0,1]$, **known** at $x=1$; it is the optimal one for Gaussian laws of variance 1 only. It says nothing for $x>1$, nor on the expectation.
 - **`thm:exact`(i), (ii) against INC-P000 v6, Section 8 and Theorem 6.1**: on $[0,1]$ the exact constant without future ends is known; the strict gain in the exponent comes from
   deviation inequalities of the empirical $\mathcal K_{\inf}$. Attempt to derive (i) from it: for another class, such an inequality with a strict gain is needed. For Gaussian laws it is false (it would contradict (iii)).
   So the condition must see the class: this is (G2) with a strong (G1). The gain is obtained from the protection of the law $R'$ by the box (`lem:gain`(iii)); no deviation of an information constant is used.
 - **`thm:exact`(iii) against FG24 (Theorem 1, Definition 3, Lemma 1) and PA26 (Definition 4.2, Theorem 4.1)**: with sequential feedback, an optimal policy prefers the second-best arm with probability
   $T^{-1+o(1)}$ in discrimination equivalent classes. Attempt to derive (iii): their event has probability $T^{-1+o(1)}$ for one fixed policy and the horizon $T$; its cost is $T^{o(1)}$, and it does not contradict a logarithmic regret,
   which indeed holds. The contradiction needs a horizon that the learner could not foresee, a grid that keeps the limit $x$, and rewards of batch $\ell+1$ that are uninformative for both alternatives (the law $G$). Fails at the
-  passage from the probability to the expected count. The classification in `prop:guards`(c) **is** that of FG24, Lemma 1, for the full family (credited); the guards, and the restriction of the parameters, are not there.
+  passage from the probability to the expected count. The classification in `prop:guards`(c) **is** that of FG24, Lemma 1 and Propositions 1 and 2, for the full family (credited in the text and in the table of sources); that bounded supports and bounded moments are on the other side is PA26, Examples 4.3 and 4.4 (credited).
+  The guards, the restriction of the parameters and the use with batches are not there.
   Relation of the definitions: `def:fragile` asks for one pair only, but with $\mathcal K_{\mathcal F}\to\infty$ and a law $P^-$; neither definition is shown to imply the other.
 - **INC-P014 v3, Theorems 4.1, 4.2, 5.3, 7.2, Definition D.1**: the grid-by-grid benchmark, the price of information, the thinned grid, for
   $[0,1]$. `thm:price`(i) uses the same construction of grids: **same proof**, with `thm:lower` in place of its lower bound (credited).
@@ -69,13 +81,16 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   from an e-process; with batches, the number of samples of the next test must be fixed two ends before, for a level not known in $M_0$, and
   the errors must be summed over the ends at the horizon $t_{\ell+2}$. The e-process has no control of the expected count needed at a future level. Fails at the
   planning. It also assumes an optimal policy and positive information numbers.
-- **[Ram26, Theorem 6]**: for a known law, tests with exponent $D(P\Vert R)$ against every fixed $R$. It is quoted as `cite:Ram26-thm6` and it is the core of `prop:pair`. What `prop:pair` adds:
+- **[Ram26, Theorem 3 and the remark after Theorem 2]**: for optimal policies, two arms suffice: **known**, credited in "Two arms suffice". Here the box need not be optimal, and that the information constant is positive is a consequence (`lem:boxlower`), not an assumption.
+- **[Ram26, Theorem 6]**, after **[ZCYC19, Theorem 3]** (goodness-of-fit tests with the same exponent, by Sanov's theorem; earlier, credited): for a known law, tests with exponent $D(P\Vert R)$ against every fixed $R$. It is quoted as `cite:Ram26-thm6` and it is the core of `prop:pair`. What `prop:pair` adds:
   a bandit learner that uses this test at one pair and stays logarithmic on all instances (screening, vote of a given box as a fallback, phases of geometric level). Attempt to derive `prop:pair` from
   Theorems 2, 3 or Lemma 5(a) of the same paper: they give one policy for all pairs, and need a countable class or a common e-process; Appendix C shows that this fails for some classes with
   a logarithmic learner. Fails at the uniformity over the pairs, which `prop:pair` does not claim. The lower half of `prop:pair` is its Theorem 1 (**known**), proved again in a few lines.
 - **[JGS13, Theorem 6]**: black-box reduction for delays, additive term equal to the largest number of missing rewards; on geometric batches it is of order $t$.
-- **[ANKJ20, Theorems 1, 3, 5]**: no logarithmic regret for the union of the moment classes; regret $f(t)\log t$ with sequential feedback. `prop:free` is the
-  analogue on imposed grids. It needs only finite means; their Theorems 3 and 5 are for laws with a finite moment of order $1+\epsilon$.
+- **[CK15, Theorem 1]**: finite means only, any slowly growing $g$, pseudo-regret $O(g(n))$ almost surely with sequential feedback. Earliest source found of the idea of `prop:free`. Attempt to derive `prop:free`: the source notes that uniform integrability can fail, so its
+  bound does not pass to the expectation; and it has no batches. Fails at both.
+- **[ANKJ20, Theorems 1, 3, 4]** (numbers of the AISTATS version; Theorem 4 is Theorem 5 of arXiv v1): no logarithmic regret for the union of the moment classes; regret $f(t)\log t$ with sequential feedback. `prop:free` is the
+  analogue on imposed grids. It needs only finite means; their Theorems 3 and 4 are for laws with a finite moment of order $1+\epsilon$.
 - **[JTXHXG21, Theorem 4]**: exponential families, static grid, the sequential constant is not attained; no constant.
 - **[GSZW25, Theorems 1 and 3]**: batched bandits with a bounded moment of order $1+\varepsilon$, grid chosen by the learner; orders in $T$ and $M$, no first-order constant.
 - **C4** (`directions.md`): asks for $x^2C(\theta)$ in structured problems and mentions unstructured parametric families. `cor:families`(b) answers this last part.
@@ -123,7 +138,7 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
 5. `lem:gain`(iii): the change of law is made at a stopping time of the stack of the optimal arm, and the box must protect the instance with $R'$. `thm:exact`(iii), Steps 2 to 4: the order of the limits ($i$ fixed, then $\ell\to\infty$), and
    the event $H$ of probability of order $\varepsilon_i$ only. `prop:guards`(a), heavy tails, Step 3: the tilted law must stay in the class when the moment constraint is saturated.
 6. Outside the proofs: the asymptotic regime starts at astronomically large horizons, because the length of the duels grows like $j^{1/16}$. The paper says that `Lift` is not practical.
-7. `cite:HT15-thm3`: the convention on ties is ours; that the proof of the source holds with it was checked on the summary of this proof in `literature/notes/HT15.md`, not on the source.
+7. (Settled.) `cite:HT15-thm3`: the convention on ties is ours. The scope referee of round 1 compared it with the proof of Theorem 3 in the source (p. 3742): it is compatible.
 8. Novelty: the test hidden in a policy is due to [Ram26]; the lower bounds for regular pairs have the structure of INC-P000.
 
 Two independent agents (same model, fresh context, not referees) read the proofs before the submission. The first read Appendices B to E line by line, before `prop:pair` was added. It found no false
@@ -131,7 +146,8 @@ statement; it found the missing tie rule of IMED, four sentences of the text tha
 the new proof of `thm:between`, `cite:Ram26-thm6` against its source, and `oq:between`. It found no error in the proofs; it found one false informal sentence (after `thm:between`) and clashes of
 notation. All is corrected. In the research round, after judgement 1, a third agent of the same kind read Appendices B, C and E, `lem:boxlower`, `prop:pair`, `thm:exact`, `prop:guards` and `cor:ends`. It found no error that invalidates a theorem; it found
 a false sentence on Gaussian laws of unknown variance with restricted means, a statement on the left tail that needed the full parameter set, a guard that could be negative, a density that was not positive outside $[0,1]$, and
-missing hypotheses in informal sentences. All is corrected. Nobody but the author has read the text after these corrections.
+missing hypotheses in informal sentences. All is corrected. The two referees of round 1 read the paper after these corrections; the proofs referee found no error. The revision of round 1 (statements unchanged, one new lemma `lem:oneduel`, `def:guardlevels` split from
+`def:levels`, justifications added) has been read by its author only.
 
 ## Searches
 
@@ -166,11 +182,17 @@ All on 2026-12-30.
 - For `thm:exact`: "batched bandits exogenous batch schedule geometric batches optimal regret constant squared growth ratio Lai-Robbins lower bound "batch" log T constant future batch sizes unknown 2026": QW26 (orders only, cited); nothing on constants.
 - For `cor:ends`: "bandit algorithm must know future batch sizes lookahead asymptotic optimality batched feedback unknown next batch size adversarial grid exponential family": KO21b (cited), Jin et al. 2021; no statement on the number of ends to be known.
 
+- Round 1 of the revision, for SC1.5 and SC1.6: searches on Zhu, Chen, Yang and Chen (universal goodness-of-fit tests with kernels, AISTATS 2019) and on the AISTATS 2021 version of ANKJ20; both found on proceedings.mlr.press and read (below).
+
 ## Reading notes
 
-- PA26, arXiv v1, extracted text of pp. 4 to 7: Section 4.1 and 4.2 in full, Section 4.3 to Corollary 4.8 (statements). FG24: the note only.
+- Revision of round 1 (texts extracted from the PDFs): FG24, arXiv v8, Propositions 1 and 2 with their proofs, Examples 1 to 4; PA26, Examples 4.3 and 4.4; CK15, arXiv v2, Theorems 1, 2 and 4 (statements); ZCYC19, PMLR version, Sections 1 to 4.1 and Theorem 4 (statement);
+  ANKJ20, PMLR version, Theorems 1 and 3, Section 4.3 with Theorem 4; KO21b, arXiv v1, Section II.A and Theorem 1; Ram26, Theorems 2 and 3 and the remark between them; arXiv:2609.19963v3 (XMWX26), Corollary F.20 with its proof.
+- INC-P015 v3: the setting, Theorem 4.1, Corollary 6.3, Theorem 6.5; numbers compared with a fresh build.
+
+- PA26, arXiv v1, extracted text of pp. 4 to 7: Section 4.1 and 4.2 in full, Section 4.3 to Corollary 4.8 (statements).
 - Ram26, arXiv v1, extracted text: Theorem 2, Theorem 6 with its proof, Appendix A.1. ANKJ20, arXiv v1, extracted text: Sections 2 to 4, Theorems 1 to 3, Appendices A (Theorem 4, Lemma 1) and D (Algorithms 3 and 4, Theorem 5).
 - CHK18, JMLR PDF: policy (13), Theorems 2 and 5.
-- INC-P000 v6, INC-P006 v1, INC-P012 v2, INC-P014 v3: the parts listed in `depends_on`.
+- INC-P000 v6, INC-P006 v1, INC-P012 v2, INC-P014 v3, INC-P015 v3: the parts listed in `depends_on`.
 - GSZW25: excerpts of the arXiv HTML v3 through a web reading tool, no proof.
-- HT15, CGMMS13, AJK21, JGS13, FG24, JTXHXG21, KO21b, QW26, L83, BK96: through the notes and the index of `literature/`, not opened again in this session.
+- HT15, CGMMS13, AJK21, JGS13, JTXHXG21, QW26, L83, BK96: through the notes and the index of `literature/`, not opened again. W. Hoeffding's paper of 1965 (credited by ZCYC19): not read.

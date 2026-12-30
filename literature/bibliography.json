@@ -840,10 +840,10 @@
     "version": ""
   },
   "ANKJ20": {
-    "uri": "https://arxiv.org/abs/2006.12038",
+    "uri": "https://proceedings.mlr.press/v130/ashutosh21a.html",
     "citation": {
       "id": "ANKJ20",
-      "type": "article",
+      "type": "paper-conference",
       "title": "Bandit algorithms: Letting go of logarithmic regret for statistical robustness",
       "author": [
         {
@@ -863,19 +863,24 @@
           "given": "Krishna"
         }
       ],
-      "container-title": "arXiv preprint",
+      "container-title": "Proceedings of The 24th International Conference on Artificial Intelligence and Statistics (AISTATS)",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "publisher": "PMLR",
+      "volume": "130",
+      "page": "622-630",
       "issued": {
         "date-parts": [
           [
-            2020
+            2021
           ]
         ]
-      }
+      },
+      "note": "The key keeps the year 2020 of arXiv v1, where the theorem on medians of means is Theorem 5 of Appendix D; it is Theorem 4 of Section 4.3 in the proceedings"
     },
     "identifiers": {
       "arxiv": "2006.12038"
     },
-    "version": "v1"
+    "version": "PMLR 130"
   },
   "ARR25": {
     "uri": "https://arxiv.org/abs/2504.19952",
@@ -13053,6 +13058,44 @@
     },
     "version": ""
   },
+  "XMWX26": {
+    "uri": "https://arxiv.org/abs/2609.19963",
+    "citation": {
+      "id": "XMWX26",
+      "type": "article",
+      "title": "Exact Regret Frontiers and Externality Scheduling in Centralized Serial-Dictatorship Bandits",
+      "author": [
+        {
+          "family": "Xu",
+          "given": "Lishang"
+        },
+        {
+          "family": "Ma",
+          "given": "Guodong"
+        },
+        {
+          "family": "Weng",
+          "given": "Pengcheng"
+        },
+        {
+          "family": "Xia",
+          "given": "Zixuan"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2609.19963"
+    },
+    "version": "v3 (3 Oct 2026)"
+  },
   "YTC25": {
     "uri": "https://arxiv.org/abs/2505.23165",
     "citation": {
@@ -13181,6 +13224,48 @@
       "doi": "10.24963/ijcai.2017/186"
     },
     "version": "IJCAI-17 proceedings PDF (ijcai.org/proceedings/2017/0186.pdf)"
+  },
+  "ZCYC19": {
+    "uri": "https://proceedings.mlr.press/v89/zhu19b.html",
+    "citation": {
+      "id": "ZCYC19",
+      "type": "paper-conference",
+      "title": "Universal Hypothesis Testing with Kernels: Asymptotically Optimal Tests for Goodness of Fit",
+      "author": [
+        {
+          "family": "Zhu",
+          "given": "Shengyu"
+        },
+        {
+          "family": "Chen",
+          "given": "Biao"
+        },
+        {
+          "family": "Yang",
+          "given": "Pengfei"
+        },
+        {
+          "family": "Chen",
+          "given": "Zhitang"
+        }
+      ],
+      "container-title": "Proceedings of the Twenty-Second International Conference on Artificial Intelligence and Statistics (AISTATS)",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "publisher": "PMLR",
+      "volume": "89",
+      "page": "1544-1553",
+      "issued": {
+        "date-parts": [
+          [
+            2019
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1802.07581"
+    },
+    "version": "PMLR 89"
   },
   "ZHC25": {
     "uri": "https://proceedings.mlr.press/v291/zhang25b.html",
