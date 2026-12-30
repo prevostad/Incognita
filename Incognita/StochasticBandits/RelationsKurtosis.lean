@@ -33,6 +33,14 @@ learners.
   bound of P009 at one sub-optimal arm of one Gaussian instance is not consistent over `𝓗_κ^K`. So
   the upper bounds of P009 do not contradict the lower bound of P005: they hold for other learners
   (`Relations.not_isConsistent_of_mem_uniformClassAnytime`, for the whole class `𝒰_c^any`).
+
+The last section is about P005 alone, and about all the laws of `𝓗_κ`: consequences of [INC-P005,
+Corollary `cor:exact`] for a learner that is not given the bound `κ` on the kurtosis.
+
+* `Relations.eventually_mul_sum_gap_mul_log_le_regret`: a learner consistent over `𝓗_{κ'}^K` pays
+  at least `κ' ∑_a Δ_a log T` on every instance of `𝓗_κ^K` with a sub-optimal arm, for `κ ≤ κ'`.
+* `Relations.tendsto_regret_div_log_atTop_of_forall_isConsistent`: a learner consistent over
+  `𝓗_{κ'}^K` for every `κ' > 1` has `E R_T / log T → ∞` on these instances.
 -/
 
 @[expose] public section
@@ -194,5 +202,63 @@ lemma not_isConsistent_of_mem_uniformClassAnytime [Finite α] [Nontrivial α] [D
     ⟨C, T₀, hT₀, fun t ht ↦ h t ht θ (fun k ↦ ?_) a ha⟩
   simp only [hθ]
   split_ifs <;> assumption
+
+/-! ### Learners that are not given the bound on the kurtosis -/
+
+/-- **Consequence** of [INC-P005, Corollary `cor:exact`(i) and (iii)], stated in the paragraph "Why
+`κ` must be known" of [INC-P005, Section `sec:upper`]: let `1 < κ'`, `κ ≤ κ'`, and let `ν ∈ 𝓗_κ^K`
+have a sub-optimal arm. A learner consistent over `𝓗_{κ'}^K` has
+`liminf_T E R_T / log T ≥ κ' ∑_a Δ_a` on `ν`, in the form `κ' (∑_a Δ_a) log T ≤ E R_T` for all large
+`T`: `𝓗_κ ⊆ 𝓗_{κ'}`, and every term of the constant of `𝓗_{κ'}` is more than `κ' Δ_a`. -/
+lemma eventually_mul_sum_gap_mul_log_le_regret [Fintype α] [Nontrivial α] {κ κ' : ℝ}
+    (hκ' : 1 < κ') (hκκ' : κ ≤ κ') {ν : Kernel α ℝ} [IsMarkovKernel ν]
+    (hν : ν ∈ productClass fun _ : α ↦ kurtosisLaws κ) (hsub : ∃ a, 0 < gap ν a)
+    {alg : Algorithm Unit α ℝ}
+    (halg : IsConsistent alg (productClass fun _ : α ↦ kurtosisLaws κ')) :
+    ∀ᶠ T : ℕ in atTop, κ' * (∑ a, gap ν a) * Real.log T ≤
+      ∫ ω, regret ν IT.action T ω ∂(trajMeasure alg (Environment.bandit ν)) := by
+  have hν' : ν ∈ productClass fun _ : α ↦ kurtosisLaws κ' := fun a ↦
+    ⟨(hν a).1, (hν a).2.1, (hν a).2.2.1, (hν a).2.2.2.trans hκκ'⟩
+  have hK := kurtKinfInfty_pos hκ'
+  refine (P005.cstar_lower_bound hκ' hν' hsub).2.2 alg halg _ ?_
+  have hsum : ∑ a, gap ν a = ∑ a ∈ Finset.univ.filter (fun a ↦ 0 < gap ν a), gap ν a :=
+    (Finset.sum_filter_of_ne fun _ _ h ↦ lt_of_le_of_ne gap_nonneg (Ne.symm h)).symm
+  have hlt : κ' * ∑ a, gap ν a <
+      ∑ a ∈ Finset.univ.filter (fun a ↦ 0 < gap ν a), gap ν a / kurtKinfInfty κ' := by
+    rw [hsum, Finset.mul_sum]
+    obtain ⟨a, ha⟩ := hsub
+    exact Finset.sum_lt_sum_of_nonempty ⟨a, Finset.mem_filter.2 ⟨Finset.mem_univ a, ha⟩⟩
+      fun b hb ↦ (P005.cstar_term_ge hκ' hν' (Finset.mem_filter.1 hb).2).2
+  have hpos : 0 < ∑ a ∈ Finset.univ.filter (fun a ↦ 0 < gap ν a), gap ν a / kurtKinfInfty κ' :=
+    lt_of_le_of_lt (mul_nonneg (by linarith) (Finset.sum_nonneg fun _ _ ↦ gap_nonneg)) hlt
+  refine ((ENNReal.ofReal_lt_ofReal_iff hpos).2 hlt).trans_le ?_
+  rw [ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ div_nonneg gap_nonneg hK.le]
+  exact Finset.sum_le_sum fun b hb ↦ (P005.cstar_term_ge hκ' hν' (Finset.mem_filter.1 hb).2).1
+
+/-- **Consequence** of [INC-P005, Corollary `cor:exact`(i) and (iii)], stated in the paragraph "Why
+`κ` must be known" of [INC-P005, Section `sec:upper`]: a learner consistent over `𝓗_{κ'}^K` for
+every `κ' > 1` has `E R_T / log T → ∞` on every instance of every `𝓗_κ^K` with a sub-optimal arm. So
+no learner has a logarithmic regret without a known bound on the kurtosis. -/
+lemma tendsto_regret_div_log_atTop_of_forall_isConsistent [Finite α] [Nontrivial α] {κ : ℝ}
+    {ν : Kernel α ℝ} [IsMarkovKernel ν] (hν : ν ∈ productClass fun _ : α ↦ kurtosisLaws κ)
+    (hsub : ∃ a, 0 < gap ν a) {alg : Algorithm Unit α ℝ}
+    (halg : ∀ κ' : ℝ, 1 < κ' → IsConsistent alg (productClass fun _ : α ↦ kurtosisLaws κ')) :
+    Tendsto (fun T : ℕ ↦ (∫ ω, regret ν IT.action T ω
+      ∂(trajMeasure alg (Environment.bandit ν))) / Real.log T) atTop atTop := by
+  cases nonempty_fintype α
+  have hS : 0 < ∑ a, gap ν a := by
+    obtain ⟨a, ha⟩ := hsub
+    exact Finset.sum_pos' (fun _ _ ↦ gap_nonneg) ⟨a, Finset.mem_univ a, ha⟩
+  have hlog : Tendsto (fun T : ℕ ↦ Real.log T) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  refine tendsto_atTop.2 fun b ↦ ?_
+  have hκ' : 1 < max (max κ 2) (b / ∑ a, gap ν a) :=
+    one_lt_two.trans_le ((le_max_right _ _).trans (le_max_left _ _))
+  filter_upwards [eventually_mul_sum_gap_mul_log_le_regret hκ'
+    ((le_max_left _ _).trans (le_max_left _ _)) hν hsub (halg _ hκ'),
+    hlog.eventually_gt_atTop 0] with T h1 h2
+  rw [le_div_iff₀ h2]
+  refine le_trans (mul_le_mul_of_nonneg_right ?_ h2.le) h1
+  exact (div_le_iff₀ hS).1 (le_max_right _ _)
 
 end Incognita.StochasticBandits.Relations

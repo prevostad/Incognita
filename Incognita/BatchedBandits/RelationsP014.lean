@@ -9,6 +9,7 @@ public import Incognita.BatchedBandits.GridClasses
 public import Incognita.BatchedBandits.LowerBound
 public import Incognita.BatchedBandits.TwoAheadLearners
 public import Incognita.P011.MainLower
+public import Incognita.P014.LiminfAttained
 
 /-! # Relations involving P014 (and P000)
 
@@ -29,6 +30,8 @@ of [INC-P000, Lemma `lem:twobatches`(i)] is not among them.
   Theorem `thm:dichotomy`(i).
 * `Relations.main_lower_of_dichotomy_lower`: Theorem `thm:dichotomy`(i) implies Theorem
   `thm:main`(i), without the bounded ratios.
+* `Relations.limsup_lower_of_main_lower`: Theorem `thm:main`(i) implies its version without
+  logarithmic counts, with a `limsup` (the paragraph "Scope" after the theorem).
 * `Relations.one_batch_ahead_of_dichotomy_lower`, `Relations.two_batches_ahead_of_dichotomy_lower`:
   it implies [INC-P000, Lemmas `lem:onebatch` and `lem:twobatches`(ii)].
 * `Relations.lower_liminf_of_dichotomy_lower`, `Relations.lower_limsup_of_dichotomy_lower`,
@@ -162,6 +165,34 @@ lemma main_lower_of_dichotomy_lower
       ∀ᶠ ℓ in atTop, c < (∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
         ∂(trajMeasure alg (Environment.bandit ν))) / Real.log (g.t (ℓ + 2)) :=
   eventually_lt_div_logEnd_add_two h (exists_le_logEnd_add_two hlog)
+
+omit [MeasurableSingletonClass α] in
+/-- **Consequence** of [INC-P014, Theorem `thm:main`(i)], stated in the paragraph "Scope" that
+follows it: on a grid with bounded ratios, and without the condition of logarithmic counts,
+`limsup_ℓ E[N_a(t_ℓ)] / log t_{ℓ+2} ≥ 1 / 𝒦_a`. If the `limsup` were smaller, the counts would be at
+most `c log t_{ℓ+2} ≤ c X² log t_ℓ`, so logarithmic, and `thm:main`(i) would apply. -/
+lemma limsup_lower_of_main_lower (hratio : ∃ X : ℝ, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X)
+    (h : (∃ C : ℝ, ∀ᶠ ℓ in atTop, ∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
+        ∂(trajMeasure alg (Environment.bandit ν)) ≤ C * Real.log (g.t ℓ)) →
+      ∀ c < 1 / (LMLExplore.Bandits.dInf unitLaws (ν a) (⨆ b, ∫ y, id y ∂(ν b))).toReal,
+        ∀ᶠ ℓ in atTop, c < (∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
+          ∂(trajMeasure alg (Environment.bandit ν))) / Real.log (g.t (ℓ + 2))) :
+    ∀ c < 1 / (LMLExplore.Bandits.dInf unitLaws (ν a) (⨆ b, ∫ y, id y ∂(ν b))).toReal,
+      ∃ᶠ ℓ in atTop, c < (∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
+        ∂(trajMeasure alg (Environment.bandit ν))) / Real.log (g.t (ℓ + 2)) := by
+  intro c hc
+  by_contra hne
+  have hle := not_frequently.1 hne
+  obtain ⟨X, hX⟩ := hratio
+  refine absurd (h ⟨|c| * X ^ 2, ?_⟩ c hc) fun hev ↦ ?_
+  · filter_upwards [hle, P014.eventually_logEnd_add_two_le hX] with ℓ h1 h2
+    calc ∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ) ∂(trajMeasure alg (Environment.bandit ν))
+        ≤ c * g.logEnd (ℓ + 2) := (div_le_iff₀ (g.logEnd_pos (by omega))).1 (not_lt.1 h1)
+      _ ≤ |c| * g.logEnd (ℓ + 2) := mul_le_mul_of_nonneg_right (le_abs_self c) (g.logEnd_nonneg _)
+      _ ≤ |c| * (X ^ 2 * g.logEnd ℓ) := mul_le_mul_of_nonneg_left h2 (abs_nonneg c)
+      _ = |c| * X ^ 2 * Real.log (g.t ℓ) := by rw [Grid.logEnd]; ring
+  · obtain ⟨ℓ, h1, h2⟩ := (hev.and hle).exists
+    exact h2 h1
 
 /-- **Implication** ([INC-P014, Theorem `thm:dichotomy`(i)] ⇒ [INC-P000, Lemma `lem:onebatch`]):
 `J` is the set of the ranks `j` where `E[N_a(t_{j+1})] ≤ c log t_{j+2}`, `c < 1 / 𝒦_a`; if it were
