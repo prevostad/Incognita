@@ -160,3 +160,5 @@ not $\mu_a>0$ for all arms; §5); `papers/P000-hy-unknown-imposed-grid/` and
 `papers/P008-transfer-lower-bound/` ("Algorithm 1 and Corollary 1" for kl-UCB with the Bernoulli divergence:
 Corollary 1 names Algorithm 2, the exponential-family form of Algorithm 1); `papers/P009-regret-beyond-log/`
 ((2), the strict inequality in $\mathcal K_{\inf}$; Lemma 11 of the supplement, read in arXiv v3).
+
+`papers/P019-sequential-to-batched/`: node `cite:CGMMS13-thm1` (Theorem 1, for two arms); KL-UCB is the box of `cor:families`(b).

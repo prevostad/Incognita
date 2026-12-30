@@ -101,3 +101,4 @@ region, Lemma 17 with $d=2$ gives $N_b(n)\mathrm{KL}_{\inf}(\hat\mu_b(n),m(\mu_b
 - `roadmaps/StochasticBandits/KNOWN.md`: K17, K50.
 
 Checked 2026-12-07 (bibliographer, against Corollary 2 above): the node `cite:AJK21-cor2` of P005 is Corollary 2 with $\epsilon$ renamed $\beta$, $m(\mu_1)$ written $\mu^*$ and the non-strict $\mathrm{KL}_{\inf}^{\mathcal L}$ of (3); the renaming line records the count convention ($n-1$ rounds), which does not change the limit.
+- `papers/P019-sequential-to-batched/`: node `cite:AJK21-cor2` (Corollary 2, for two arms); KL$_{\inf}$-UCB is the box of `cor:families`(d).

@@ -83,3 +83,4 @@
   grid points, and no quantitative factor in the statement.
 - `papers/P006-batched-setting/`: related work (Theorem 4; anytime learners on a static grid chosen by
   the learner).
+- `papers/P019-sequential-to-batched/`: Theorem 4 in `sec:related` (exponential families, no constant).

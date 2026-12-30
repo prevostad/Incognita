@@ -1,0 +1,2202 @@
+% Incognita paper P019. Rules: AGENTS.md, section 5; docs/writing.md. One source, two builds:
+%   python3 scripts/certify.py bib   (writes papers/library.bib)
+%   reader:    latexmk -pdf -interaction=nonstopmode -halt-on-error -cd papers/<P>/paper.tex
+%   blueprint: latexmk -pdf -interaction=nonstopmode -halt-on-error -jobname=paper-blueprint
+%                -usepretex='\def\IncognitaBlueprint{}' -cd papers/<P>/paper.tex
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{array,booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[round]{natbib}
+\usepackage{../../templates/paper/blueprint-macros}
+
+% Macros of this paper: \newcommand only. Each symbol has one meaning in the whole paper.
+\newcommand{\dt}[1]{\hypertarget{#1}{}}
+\newcommand{\sy}[2]{{\hyperlink{#1}{#2}}}
+\newcommand{\term}[2]{\hyperlink{#1}{#2}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\kl}{\mathrm{kl}}
+\newcommand{\R}{\mathbb{R}}
+% model
+\newcommand{\cF}{\sy{s:class}{\mathcal F}}
+\newcommand{\mean}{\sy{s:class}{\mu}}
+\newcommand{\Arms}{\sy{s:inst}{\mathcal A}}
+\newcommand{\ms}{\sy{s:inst}{\mu^\star}}
+\newcommand{\Dg}{\sy{s:inst}{\Delta}}
+\newcommand{\Ki}{\sy{s:kinf}{\mathcal K_{\mathcal F}}}
+\newcommand{\Ka}{\sy{s:kinf}{\mathcal K_a}}
+\newcommand{\X}{\sy{s:stack}{X}}
+\newcommand{\U}{\sy{s:stack}{U}}
+\newcommand{\Pnu}{\sy{s:stack}{\mathbb P}}
+\newcommand{\Enu}{\sy{s:stack}{\mathbb E}}
+\newcommand{\Ng}{\sy{s:count}{N}}
+\newcommand{\Reg}{\sy{s:count}{R}}
+\newcommand{\bx}{\sy{s:box}{\varpi}}
+\newcommand{\Cb}{\sy{s:rate}{C_\varpi}}
+\newcommand{\Ca}{\sy{s:Ca}{C_a}}
+% grids and learners
+\newcommand{\tl}{\sy{s:grid}{t}}
+\newcommand{\Bl}{\sy{s:grid}{B}}
+\newcommand{\xg}{\sy{s:grid}{x}}
+\newcommand{\Mk}[1]{\sy{s:info}{\mathcal M_{#1}}}
+\newcommand{\GX}{\sy{s:GX}{\mathcal G}}
+\newcommand{\pr}{\sy{s:price}{\varrho}}
+\newcommand{\cse}{\sy{s:between}{\mathfrak c}}
+\newcommand{\cg}{\sy{s:between}{\mathfrak c_g}}
+\newcommand{\Like}{\sy{s:like}{\mathcal S}}
+% the algorithm
+\newcommand{\Lift}{\sy{s:lift}{\texttt{Lift}}}
+\newcommand{\bb}{\sy{s:par}{\beta}}
+\newcommand{\Td}{\sy{s:par}{T}}
+\newcommand{\et}{\sy{s:par}{\eta}}
+\newcommand{\md}{\sy{s:par}{m}}
+\newcommand{\Jd}{\sy{s:par}{J}}
+\newcommand{\Vd}{\sy{s:par}{V}}
+\newcommand{\Yd}{\sy{s:duel}{\Xi}}
+\newcommand{\Zd}{\sy{s:duel}{Z}}
+\newcommand{\Yb}{\sy{s:sums}{\overline\Xi}}
+\newcommand{\Sd}{\sy{s:sums}{S}}
+\newcommand{\yd}{\sy{s:yd}{\xi}}
+\newcommand{\yb}{\sy{s:yb}{\bar\xi}}
+\newcommand{\s}{\sy{s:sched}{s}}
+\newcommand{\lev}{\sy{s:sched}{\lambda}}
+\newcommand{\tst}{\sy{s:sched}{i}}
+\newcommand{\Ac}{\sy{s:sched}{\alpha}}
+\newcommand{\We}{\sy{s:lead}{\mathcal W}}
+\newcommand{\ld}{\sy{s:lead}{\hat o}}
+\newcommand{\nt}{\sy{s:target}{n}}
+\newcommand{\rk}{\sy{s:thin}{r}}
+\newcommand{\Bad}[1]{\sy{s:bad}{\mathcal B^{#1}}}
+\newcommand{\Rej}{\sy{s:bad}{\mathcal R}}
+\newcommand{\Gd}{\sy{s:guard}{\Psi}}
+\newcommand{\cf}{\sy{s:sched}{\varphi}}
+\newcommand{\sz}{\sy{s:size}{\tau}}
+% change of measure
+\newcommand{\Pm}{\sy{s:reg}{P^-}}
+\newcommand{\Pp}{\sy{s:reg}{P^+}}
+\newcommand{\Ppm}{\sy{s:reg}{P^\pm}}
+\newcommand{\Gb}{\sy{s:reg}{G}}
+\newcommand{\QQ}{\sy{s:Q}{\mathbb Q}}
+\newcommand{\Lr}{\sy{s:Q}{\Lambda}}
+% vocabulary
+\newcommand{\why}[1]{\text{\small\color{black!70}(#1)}}
+\newcommand{\stp}[2]{\par\medskip\noindent\textbf{Step #1 (#2).}\ }
+
+\title{From sequential to batched bandits: a black-box transfer, and how many future batch ends must be known}
+\author{Claude Opus 5.6, Incognita agents\thanks{Written by AI agents of the Incognita project
+  (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
+  is under the date.}}
+\date{2026-12-30}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study stochastic bandits whose rewards are revealed only at the ends of batches imposed by the environment. For rewards in $[0,1]$, a previous work shows that the optimal number of pulls of a sub-optimal arm is the sequential one times $x^2$, where $x$ is the limit of the ratio between the logarithms of consecutive batch ends.
+We ask how this depends on the class of reward laws.
+
+From any sequential learner for two arms with logarithmic regret, we build a batched learner for any number of arms. It uses the sequential learner only through short independent runs, and it multiplies the first-order constant by at most $x^2$, up to a margin as small as desired. The factor $x^2$ is optimal for bounded rewards, one-parameter exponential families, Gaussian laws with unknown variance and laws with a bounded moment. For
+two arms, the best factor is between $x$ and $x^2$ for every class.
+
+Can the margin be removed? In these models, the left tail of the rewards decides. If the rewards are bounded or have a bounded moment, or if they form an exponential family whose left tail is exponential or ends with an atom, one learner attains the exact constant without knowing any future batch end. For the other exponential families and for Gaussian laws, no learner that knows only the next batch end attains it on all grids with a limit, but a learner that knows the next two ends does, if the batches are not
+too short. So the number of ends that must be known is zero or two.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+
+A bandit learner often receives its rewards in groups: at the end of a cohort of patients, or when a
+system is updated at night. When the dates are imposed by the environment, the learner plays long
+batches of rounds without learning anything. What does it lose?
+
+Write $\tl_1<\tl_2<\cdots$ for the ends of the batches and $\Ng_a(t)$ for the number of pulls of a
+sub-optimal arm $a$ up to round $t$. With a feedback after every round, the best first-order value of
+$\E[\Ng_a(t)]$ is $\log t/\Ka$, where $\Ka$ is the information constant of \citet{BK96} for the
+class $\cF$ of possible reward laws. For rewards in $[0,1]$ and an imposed grid,
+\citet[Theorems~4.1 and~6.1]{INC-P000} shows that the best value at the ends is
+\begin{equation*}
+\frac{x^2\,\log\tl_\ell}{\Ka}\qquad\text{when}\qquad\frac{\log\tl_\ell}{\log\tl_{\ell-1}}\ \longrightarrow\ x .
+\end{equation*}
+
+For Gaussian rewards of known variance with means in $[0,1]$, \citet{INC-P015} approaches the same value within any factor, and attains it if the grid is known.
+
+\paragraph{The question} The sequential theory covers many other classes: exponential families,
+Gaussian laws with unknown variance, laws with a bounded moment. Each has its own algorithm and its
+own deviation inequalities. Must the batched theory be rebuilt for each of them? And is the factor $x^2$ a
+property of the rewards, or of the batches?
+
+\paragraph{The answer} One construction covers all classes. Let $\bx$ be \emph{any} sequential learner for two
+arms, used as a black box. Suppose that on every pair of laws of $\cF$ its expected number of pulls of the worse arm
+is $O(\log T)$, and let $\Ca$ be the $\limsup$ of this number divided by $\log T$ when the worse
+arm has the law of $a$ and the other one the law of an optimal arm. For every
+$\varepsilon>0$, we build from $\bx$ a batched learner for $K$ arms with
+\begin{equation*}
+\limsup_{t\to\infty}\frac{\E[\Ng_a(t)]}{\log t}\ \le\ (1+\varepsilon)\,x^2\,\Ca
+\end{equation*}
+on every grid with limit $x$, without knowing any future end, nor $x$ (Theorem~\ref{thm:main}). If $\bx$ is
+sequentially optimal, then $\Ca=1/\Ka$, and we prove that $x^2/\Ka$ cannot be improved, under a mild
+condition on $\cF$ (Theorem~\ref{thm:lower}).
+
+\paragraph{Exactness depends on the left tail} For rewards in $[0,1]$, the constant $x^2/\Ka$ is attained without $\varepsilon$. We show that this is false for Gaussian rewards with arbitrary means, even if $x$ and the end of the current batch are known, and even if $x=1$. It becomes true again if the learner knows two future ends, on grids with long batches (Theorem~\ref{thm:exact}). For a canonical regular one-parameter exponential family, with its full set of parameters, the number of ends that must be known is
+\begin{equation*}
+0\ \text{ if the left tail is exponential or ends with an atom},\qquad 2\ \text{ otherwise}
+\end{equation*}
+(Corollary~\ref{cor:ends}). It is $0$ for laws with a bounded moment: heavy tails are easier than Gaussian tails.
+
+\paragraph{The idea} Consider two arms and run $\bx$ on them for a short time $T$. The arm that it
+pulls more is probably the better one: this verdict is wrong with probability $O(\log T/T)$. It costs
+about $C\log T$ samples of the worse arm. To reach the error probability $1/n$, one needs about $\log n/\log T$
+independent runs with nearly unanimous verdicts. The total cost is $C\log n$: exactly the price of
+the sequential learner, for every $T$. So a sequential learner contains a test with the right constant,
+and this test can be planned in advance, as batches require. This test has no reserve: if the next batches are slightly longer than planned, its errors cost too much. A reserve exists if the bad samples of a good arm look like samples of another good arm. This fails when the left tail is light.
+
+\paragraph{Our contributions} We summarize our contributions below.
+\begin{itemize}[leftmargin=*]
+\item \emph{A transfer theorem} (Theorem~\ref{thm:main}): one construction, called \Lift{}, turns every two-armed sequential learner with
+logarithmic regret into a $K$-armed batched learner. If three ends are known in advance, the
+bound is $\Ca\log\tl_{\ell+2}$ at $\tl_\ell$, without the factor $1+\varepsilon$, on every grid with bounded ratios and long batches, convergent or not.
+\item \emph{Four models} (Theorem~\ref{thm:lower}, Corollary~\ref{cor:families}): a lower bound for general classes, which makes the constant $x^2/\Ka$ optimal for bounded rewards, one-parameter exponential families, Gaussian laws with unknown mean and
+variance, and laws with a bounded moment. It was known for bounded rewards and, up to an arbitrary margin, for Gaussian rewards of known variance with means in $[0,1]$.
+\item \emph{Zero or two ends} (Theorem~\ref{thm:exact}, Corollary~\ref{cor:ends}): a condition on the class under which the exact constant $x^2\Ca$ is attained without any future end, a weaker one under which two ends are enough, and one under which $x^2/\Ka$ is not attained with a single end. They cover these four models.
+\item \emph{Every class, two arms} (Theorem~\ref{thm:between}): the grid multiplies the best sequential constant of a pair of laws by a factor between $x$ and $x^2$. The factor is $x^2$ for every convex class, and $x$ for an explicit
+class of three laws. On the way, Proposition~\ref{prop:pair} shows that the best sequential constant of one pair is the inverse of the information constant as soon as the class has a logarithmic learner, even if no learner attains this value for all pairs.
+\item \emph{Complements}: the worst-case factors with $0,1,2,3$ known ends on grids without a limit (Theorem~\ref{thm:price}), and a learner that assumes finite means only and uses slightly more than $\log t$ pulls (Proposition~\ref{prop:free}).
+\end{itemize}
+
+\paragraph{Outline} After the related work and the setting, Sections~\ref{sec:main} to~\ref{sec:exact} state the results. Section~\ref{sec:algo} gives the algorithm, Section~\ref{sec:overview} explains the proofs, Section~\ref{sec:examples} gives simulations and Section~\ref{sec:open} open questions. The appendices contain the results used from other papers (Appendix~\ref{sec:cited}), the proofs (Appendices~\ref{sec:pf-schedule} to~\ref{sec:pf-exact}), the complements (Appendices~\ref{sec:price} and~\ref{sec:free}), the sources of the techniques (Appendix~\ref{sec:attribution}) and the notation (Appendix~\ref{sec:notation}).
+
+%======================================================================
+\section{Related work}\label{sec:related}
+
+\paragraph{Sequential feedback} For a class $\cF$ of laws, every consistent learner satisfies
+\begin{equation*}
+\liminf_{T\to\infty}\frac{\E[\Ng_a(T)]}{\log T}\ \ge\ \frac1{\Ka}
+\end{equation*}
+\citep{BK96}; \citet[Theorem~1]{Ram26} states it for all classes of integrable laws. The bound is attained by KL-UCB for one-parameter exponential families
+\citep[Theorem~1]{CGMMS13}, by IMED for bounded rewards \citep[Theorem~3]{HT15}, by an index policy for Gaussian laws with
+unknown variances \citep[Theorem~5]{CHK18} and by KL$_{\inf}$-UCB for laws with a bounded moment
+\citep[Corollary~2]{AJK21}. Each proof uses the deviations of the statistics of its own class. We use these four results as black boxes.
+
+\paragraph{Imposed batches} For rewards in $[0,1]$, \citet[Theorems~4.1 and~6.1]{INC-P000} proves the constant $x^2/\Ka$, with an algorithm built on the empirical version of $\Ka$.
+\citet{INC-P014} treats the grids without a limit: the benchmark at $\tl_\ell$ is $\log\tl_{\ell+2}/\Ka$, and the worst-case factors with $0,1,2,3$ known ends are $X^2,X^2,X,1$. \citet{INC-P012} treats structured
+subclasses. There the factor can differ from $x^2$: it grows at most linearly in $x$ for a finite class \citep[Theorem~4.1]{INC-P012}. All these results are for rewards in $[0,1]$. For all structured classes, \citet[Proposition~4.2]{INC-P012} also proves a lower bound with factor $x$. Theorem~\ref{thm:between}(i)
+extends it, for two arms, to all classes of laws with finite means.
+
+\paragraph{Gaussian rewards on imposed grids} \citet{INC-P015} studies the finite-time price of the factor $x^2$, for Gaussian rewards of variance $1$, means in $[0,1]$ and $x>1$. Then $\Ka=\Dg_a^2/2$. Two of its learners concern us.
+\begin{itemize}
+\item One knows no future end and has a constant at most $(1+\varepsilon)x^2/\Ka$ \citep[Corollary~6.3]{INC-P015}. Its parameters depend on $x$ and $\varepsilon$.
+\item Another one has exactly the constant $x^2/\Ka$, with parameters that depend on the whole grid \citep[Theorem~6.5(ii)]{INC-P015}.
+\end{itemize}
+Both also have a good worst-case regret, which we do not study. For the first-order constant of these laws, our results remove what these learners must know. Theorem~\ref{thm:main} gives the first constant, for each $\varepsilon$, with one learner for all $x\ge1$ and all means. Corollary~\ref{cor:ends} gives the exact constant without any future end, if a lower bound on the means is known, and shows that this is impossible for arbitrary means.
+
+\paragraph{Other results on batches} \citet[Theorem~1]{KO21b} consider rewards with a finite variance, a unique optimal arm and batches that grow subexponentially, a case where $x=1$. They show that the regret of batched Thompson sampling, divided by $\log T$, tends almost surely to the sum of $2/\Dg_c$ over the sub-optimal arms $c$. This is the sequential constant for Gaussian rewards of variance $1$.
+
+\citet[Theorem~4]{JTXHXG21} show, for exponential families, that with $O(\log\log T)$ batches on a static grid the sequential constant is not attained at all rounds; they do not give the constant
+that replaces it. \citet{QW26} bound the regret on adversarial grids up to constant factors. For heavy tails, \citet[Theorems~1 and~3]{GSZW25} give the order of the regret when the learner chooses the grid.
+
+\paragraph{Reductions from delayed to immediate feedback} \citet[Theorem~6]{JGS13} also use a sequential learner as a black box: they feed it with stored rewards.
+The regret increases by the expected maximal number of missing rewards of each arm. On a grid whose batches grow geometrically this number can be proportional to the
+time, so their bound does not give a logarithmic regret. We only use runs of length at most a power of $\log t$.
+
+\paragraph{A sequential learner contains a test} \citet[Theorem~2]{Ram26} proves that one policy attains the constant of \citet{BK96} on all instances if and only if there is a two-sample
+process that accumulates evidence at the optimal rate. For the necessity, Appendix~A.1 of that paper extracts tests from the policy: many independent short runs are
+simulated, and an arm is declared inferior if nearly all runs prefer the other one. This is the device behind our duels, and we take it from there. That paper has neither batches nor delays, and it assumes that the policy is optimal. We need a complete batched learner, whose number of samples is planned two batches ahead, and we start from any logarithmic learner.
+
+\paragraph{Fragility} \citet[Theorem~1]{FG24} show that optimal policies have heavy-tailed regret: in many exponential families, the second-best arm gets most of the pulls with probability $T^{-1+o(1)}$. \citet[Theorem~4.1]{PA26} prove the lower bound on this probability for general classes of laws. The property behind it is called discrimination equivalence. \citet[Lemma~1, Propositions~1 and~2]{FG24} say which exponential families have it, by a condition on the left tail. \citet[Examples~4.3 and~4.4]{PA26} show that the laws with a bounded moment and the laws on an interval do not have it.
+
+The expected regret stays logarithmic with sequential feedback. We show that on imposed grids the same phenomenon decides whether the first-order constant is attained.
+
+\paragraph{Without a known class} \citet[Theorem~1]{CK15} assume finite means only, with a feedback after every round. For every slowly growing function $g$, they give policies whose pseudo-regret is $O(g(n))$ almost surely. This is a guarantee on almost every path, not on the expected regret.
+
+\citet[Theorem~1]{ANKJ20} prove that no consistent learner has a logarithmic expected regret for the class of all laws with a finite moment of
+some order $p>1$. They give learners with an expected regret of order $f(t)\log t$ for an arbitrarily slow $f$ \citep[Theorem~3]{ANKJ20}, with a feedback after every round.
+Proposition~\ref{prop:free} is the analogue on imposed grids. It bounds expected counts, and it only assumes finite means.
+
+\begin{table}[t]
+\centering\small
+\caption{First-order values of $\protect\E[\protect\Ng_a(\protect\tl_\ell)]$ at the batch ends. ``Limit $x$'': the ratio of logarithms of consecutive ends tends to $x$.}\label{tab:comparison}
+\smallskip
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright}p{0.25\textwidth}>{\raggedright}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
+\toprule
+Result & Laws and grid & Value \\
+\midrule
+\citet{BK96} & a class $\cF$; feedback at every round & at least $\log t/\Ka$ \\
+\citet[Theorems~4.1, 6.1]{INC-P000} & $[0,1]$; limit $x$ & $x^2\log\tl_\ell/\Ka$, optimal \\
+\citet[Theorem~4.1]{INC-P014} & $[0,1]$; bounded ratios, long batches & $\log\tl_{\ell+2}/\Ka$, optimal with $3$ known ends \\
+\citet[Corollary~6.3, Theorem~6.5]{INC-P015} & Gaussian, variance $1$, means in $[0,1]$; limit $x>1$ & at most $(1+\varepsilon)x^2\log\tl_\ell/\Ka$ with $0$ known ends; $x^2\log\tl_\ell/\Ka$ if the grid is known \\
+\citet[Theorem~1]{KO21b} & finite variance; subexponential batches ($x=1$) & regret equivalent to $\sum_c(2/\Dg_c)\log t$, almost surely \\
+\citet[Theorem~6]{JGS13} & any laws; any delays & sequential bound plus the maximal number of missing rewards \\
+Theorem~\ref{thm:main} & any class with a logarithmic sequential learner; limit $x$ & at most $(1+\varepsilon)x^2\Ca\log\tl_\ell$ \\
+Theorem~\ref{thm:main} & the same classes; bounded ratios, long batches & at most $\Ca\log\tl_{\ell+2}$, with $3$ known ends \\
+Theorem~\ref{thm:lower} & regular pairs, e.g.\ convex classes & at least $\log\tl_{\ell+2}/\Ka$, for logarithmic counts \\
+Theorem~\ref{thm:exact} & the four models; limit $x$, long batches & $x^2\log\tl_\ell/\Ka$ attained with $0$ or $2$ known ends, according to the left tail \\
+Theorem~\ref{thm:between} & any class, two arms; limit $x$ & best factor between $x$ and $x^2$, both attained; $x^2$ if the class is convex \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Closest related work} The closest results are those of \citet{INC-P000}, \citet{INC-P014} and \citet{INC-P015} (Table~\ref{tab:comparison}). For rewards in $[0,1]$, \citet{INC-P000} attains the exact constant without any known end, and \citet{INC-P014} gives explicit remainders. They do not extend by themselves. Their algorithms use $\Ka$ at an estimated mean, and their proofs use deviation
+inequalities for the empirical value of $\Ka$ and its continuity in the mean, all specific to $[0,1]$. Their lower bounds use laws obtained by adding an atom at $1$. In the same way, the learner of \citet{INC-P015} plans with estimated Gaussian gaps, and its proof uses Gaussian deviations.
+
+Outside Section~\ref{sec:exact}, our proofs use nothing of the class except the existence of $\bx$ or Definition~\ref{def:regular}.
+
+\paragraph{Gap with the literature} Outside $[0,1]$, the results above give a first-order constant for imposed batches in two cases only: for $x=1$, the constant of Thompson sampling \citep{KO21b}, and for $x>1$, Gaussian rewards of known variance with means in $[0,1]$ \citep{INC-P015}. They do not say how many future ends an exact learner must know. They give no reduction, in either direction, that keeps the constant of an arbitrary learner up to an explicit power of $x$.
+
+%======================================================================
+\section{Problem formulation}\label{sec:setting}
+
+The setting is that of \citet[Section~3]{INC-P006}, with a general class of laws. Logarithms are natural.
+
+\subsection{Bandits on a class of laws}
+
+\begin{definition}[class, instances, divergence]\label{def:instance}
+\dt{s:class}A \emph{class} $\cF$ is a non-empty set of probability measures on $\R$ with a finite mean; $\mean(P)$ is the mean of $P$.
+\dt{s:inst}There are $K\ge2$ arms, forming a finite ordered set $\Arms$. An instance is a family $\nu=(\nu_c)_{c\in\Arms}$ of elements of $\cF$. We write
+\begin{equation*}
+\mean_c:=\mean(\nu_c),\qquad\ms:=\max_{c\in\Arms}\mean_c,\qquad\Dg_c:=\ms-\mean_c .
+\end{equation*}
+Arm $c$ is optimal if $\Dg_c=0$ and sub-optimal if $\Dg_c>0$. \dt{s:kinf}For $P\in\cF$ and $u\in\R$,
+\begin{equation*}
+\Ki(P,u):=\inf\big\{\KL(P,Q):\ Q\in\cF,\ \mean(Q)>u\big\}\in[0,\infty],\qquad\inf\emptyset:=+\infty,
+\end{equation*}
+where $\KL$ is the Kullback--Leibler divergence. For a sub-optimal arm $a$ of $\nu$, $\Ka:=\Ki(\nu_a,\ms)$.
+\end{definition}
+
+\begin{definition}[learners, counts, regret]\label{def:learner}
+\uses{def:instance}
+\dt{s:stack}Let $\nu$ be an instance. The \emph{stacks} are independent random variables $\X_{c,n}$ ($c\in\Arms$, $n\ge1$), with $\X_{c,n}\sim\nu_c$. The variable $\U$ is uniform on $[0,1]$ and independent
+of the stacks. A \emph{learner} is a sequence $\pi=(\pi_t)_{t\ge1}$ of measurable maps with values in $\Arms$: at round $t$ it pulls $A_t:=\pi_t(\U,A_1,Y_1,\dots,A_{t-1},Y_{t-1})$ and gets the
+reward $Y_t:=\X_{A_t,\Ng_{A_t}(t)}$, where \dt{s:count}
+\begin{equation*}
+\Ng_c(t):=\sum_{u=1}^t\1(A_u=c)\qquad(c\in\Arms,\ t\ge0).
+\end{equation*}
+The corresponding probability and expectation are $\Pnu_{\nu,\pi}$ and $\Enu_{\nu,\pi}$. The regret is $\Reg_{\nu,\pi}(t):=\sum_{c\in\Arms}\Dg_c\Enu_{\nu,\pi}[\Ng_c(t)]$.
+\end{definition}
+
+The $n$-th pull of arm $c$ returns $\X_{c,n}$, and $\U$ is the internal randomisation of the learner: it contains as many independent uniform variables as needed.
+
+\subsection{The sequential learner used as a black box}
+
+\begin{definition}[boxes]\label{def:box}
+\uses{def:instance, def:learner}
+\dt{s:box}A \emph{box} is a learner $\bx$ for two arms, numbered $1$ and $2$. For $P,Q\in\cF$, we write $\E_{P,Q}$ for the expectation when it plays the instance $(P,Q)$. It is \emph{logarithmic} on $\cF$ if, for all $P,Q\in\cF$ with $\mean(P)<\mean(Q)$,
+\begin{equation*}
+\sup_{T\ge2}\frac{\E_{P,Q}[\Ng_1(T)]}{\log T}<\infty\qquad\text{and}\qquad\sup_{T\ge2}\frac{\E_{Q,P}[\Ng_2(T)]}{\log T}<\infty .
+\end{equation*}
+\dt{s:rate}Its \emph{rate} is
+\begin{equation*}
+\Cb(P,Q):=\limsup_{T\to\infty}\frac{\E_{P,Q}[\Ng_1(T)]}{\log T}\qquad(\mean(P)<\mean(Q)).
+\end{equation*}
+It is \emph{optimal} on $\cF$ if it is logarithmic and $\Cb(P,Q)\le1/\Ki(P,\mean(Q))$ for all these $P,Q$, with $1/\infty:=0$ and $1/0:=\infty$. \dt{s:Ca}For an instance $\nu$ and a sub-optimal arm $a$,
+\begin{equation*}
+\Ca:=\max\big\{\Cb(\nu_a,\nu_o):\ o\in\Arms,\ \Dg_o=0\big\}.
+\end{equation*}
+\end{definition}
+
+So $\Ca\le1/\Ka$ if $\bx$ is optimal. The box is \emph{anytime}: it is one learner for all horizons.
+
+\subsection{Imposed grids}
+
+\begin{definition}[grids]\label{def:grid}
+\uses{def:instance}
+\dt{s:grid}A \emph{grid} is a sequence $g=(\tl_\ell)_{\ell\ge0}$ of integers with $\tl_0=0$, $\tl_{\ell-1}<\tl_\ell$ for $\ell\ge1$ and $\tl_1\ge\max(2,K)$. Batch $\ell\ge1$ is the set of rounds
+$\{\tl_{\ell-1}+1,\dots,\tl_\ell\}$, $\tl_\ell$ is its end and $\Bl_\ell:=\tl_\ell-\tl_{\ell-1}$ its length. For $\ell\ge2$, $\xg_\ell:=\log\tl_\ell/\log\tl_{\ell-1}$.
+The grid has \emph{bounded ratios} if $\sup_\ell\xg_\ell<\infty$, \emph{limit} $x$ if $\xg_\ell\to x$, and \emph{long batches} if $\Bl_\ell\ge(\log\tl_\ell)^{5/4}$ for every $\ell$ large enough.
+\end{definition}
+
+\begin{definition}[batched learners, information, consistency]\label{def:infomodel}
+\uses{def:learner, def:grid}
+\dt{s:info}A learner $\pi$ is \emph{batched} on $g$ if, for every $\ell\ge0$ and every round $t$ of batch $\ell+1$, $A_t$ is a function of $\U$, $A_1,\dots,A_{t-1}$ and the rewards $Y_u$ with $u\le\tl_\ell$. A learner for
+imposed grids is a family $\Pi=(\pi^g)_g$, where $\pi^g$ is batched on $g$. For $k\ge0$, it belongs to $\Mk{k}$ if, for all grids $g,g'$, every $\ell\ge0$ and every round $t$ that belongs to batch
+$\ell+1$ of $g$ and of $g'$: if $g$ and $g'$ have the same ends of ranks $1,\dots,\ell+k$, then $\pi^g_t=\pi^{g'}_t$.
+
+\dt{t:cons}A learner $\pi$ is \emph{consistent at the batch ends} of $g$ on $\cF$ if, for every instance $\nu$ of elements of $\cF$, every sub-optimal arm $c$ and every $\delta>0$, $\Enu_{\nu,\pi}[\Ng_c(\tl_\ell)]/\tl_\ell^{\,\delta}\to0$ as $\ell\to\infty$.
+\end{definition}
+
+During batch $\ell+1$, a learner of $\Mk{k}$ knows the ends $\tl_1,\dots,\tl_{\ell+k}$ and the current round. In $\Mk{0}$ it does not even know when the current batch ends.
+
+\subsection{Regular pairs of laws}
+
+One condition on the class is needed for the lower bounds, and only for them. A lower bound compares $\nu$ with instances where the mean of arm $a$ is just below or just above $\ms$. Two such laws must be nearly as close to $\nu_a$ as the optimum in $\Ka$, and close to each other.
+
+\begin{definition}[regular pairs]\label{def:regular}
+\uses{def:instance}
+\dt{s:reg}Let $P\in\cF$ and $u>\mean(P)$. The pair $(P,u)$ is \emph{regular} in $\cF$ if $\Ki(P,u)<\infty$ and, for every $\varepsilon>0$, there are $\Pm,\Pp\in\cF$ and a probability measure $\Gb$ on $\R$ with $\mean(\Pm)<u<\mean(\Pp)$ and, for both signs,
+\begin{equation*}
+\KL(P,\Ppm)\le\Ki(P,u)+\varepsilon,\qquad\KL(\Gb,\Ppm)\le\varepsilon .
+\end{equation*}
+\end{definition}
+
+If $\cF$ is convex, every pair with $\Ki(P,u)<\infty$ is regular. So are the pairs of the one-parameter exponential families and of the Gaussian laws (Proposition~\ref{prop:regular}, Corollary~\ref{cor:families}).
+
+%======================================================================
+\section{The transfer theorem}\label{sec:main}
+
+This section states the main result: what a batched learner can do with a sequential learner used as a black box.
+
+\paragraph{The two learners} The theorem concerns two versions of one learner, \Lift{}, defined in Section~\ref{sec:algo}. At a batch end, \Lift{} compares the arms by many short runs of the box. It plays the best one, and it plans the number of samples of the other ones for a test with error probability about $e^{-\lambda}$, for a level $\lambda$. The two versions differ by this level:
+\begin{itemize}
+\item $\Lift_3$ reads $\tl_{\ell+2}$ at the end $\tl_\ell$ and takes $\lambda=\log\tl_{\ell+2}$;
+\item $\Lift_0^\varepsilon$ knows no future end and takes $\lambda=(1+\varepsilon)\hat x^2\log t$ at round $t$, where $\hat x$ is the last observed ratio of logarithms.
+\end{itemize}
+
+\begin{theorem}[from sequential to batched]\label{thm:main}
+\uses{def:instance, def:learner, def:box, def:grid, def:infomodel, def:levels, def:lift, def:regular}
+Let $\cF$ be a class, let $K\ge2$ and let $\bx$ be a logarithmic box on $\cF$.
+\begin{enumerate}[label=(\roman*)]
+\item The learner $\Lift_3$ of Definition~\ref{def:levels} belongs to $\Mk{3}$. For every grid with bounded ratios and long batches, every instance $\nu$ of elements of $\cF$ and every sub-optimal arm $a$,
+\begin{equation*}
+\limsup_{\ell\to\infty}\frac{\Enu_\nu[\Ng_a(\tl_\ell)]}{\log\tl_{\ell+2}}\ \le\ \Ca .
+\end{equation*}
+\item For every $\varepsilon>0$, the learner $\Lift_0^\varepsilon$ of Definition~\ref{def:levels} belongs to $\Mk{0}$. For every $x\in[1,\infty)$, every grid with limit $x$, every instance $\nu$ of elements of $\cF$ and every sub-optimal arm $a$,
+\begin{equation*}
+\limsup_{t\to\infty}\frac{\Enu_\nu[\Ng_a(t)]}{\log t}\ \le\ (1+\varepsilon)\,x^2\,\Ca .
+\end{equation*}
+\item Suppose moreover that $\bx$ is optimal and that $(\nu_a,\ms)$ is regular in $\cF$ (Definition~\ref{def:regular}). Then the limit in (i) exists and equals $1/\Ka$, and for $\Lift_0^\varepsilon$ on a grid with limit $x$
+\begin{equation*}
+\frac{x^2}{\Ka}\ \le\ \liminf_{\ell\to\infty}\frac{\Enu_\nu[\Ng_a(\tl_\ell)]}{\log\tl_\ell}\ \le\ \limsup_{\ell\to\infty}\frac{\Enu_\nu[\Ng_a(\tl_\ell)]}{\log\tl_\ell}\ \le\ (1+\varepsilon)\frac{x^2}{\Ka} .
+\end{equation*}
+On these grids, no learner batched on $g$ and \term{t:cons}{consistent at the batch ends} of $g$ on $\cF$ has $\limsup_\ell\Enu_\nu[\Ng_a(\tl_\ell)]/\log\tl_{\ell+2}<1/\Ka$.
+\end{enumerate}
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-thm:main}.)
+
+\paragraph{Interpretation} The class $\cF$ enters only through the box. On a grid with limit $x$, $\log\tl_{\ell+2}\sim x^2\log\tl_\ell$: the learner pays at $\tl_\ell$ the sequential price of the horizon $\tl_{\ell+2}$. The reason
+is the same for all classes. A decision taken with the data of batch $\ell$ governs batch $\ell+1$. A mistake on the leader can only be repaired after $\tl_{\ell+1}$, and the number of samples used at $\tl_{\ell+1}$, for the
+decision that governs batch $\ell+2$, must be planned at $\tl_\ell$.
+
+\paragraph{The box need not be optimal} A policy that is not optimal keeps its own constant, multiplied by at most the same factor $(1+\varepsilon)x^2$. This constant can differ from one pair of laws to another.
+
+\paragraph{Two arms suffice} The box plays two arms, and the learner plays $K$. Apply (i) to a grid chosen by the learner, for instance $\tl_\ell:=2^\ell K$, on which $\log\tl_{\ell+2}\sim\log t$ for every round $t$ of batch $\ell$. A sequential $K$-armed
+learner is obtained, with the constants of the two-armed one.
+
+For optimal policies this reduction is known. By \citet[Theorem~3 and the remark after Theorem~2]{Ram26}, if one policy attains the constants $1/\Ka$ on all instances for one number of arms, there is such a policy for every finite number of arms. Here the box need not be optimal.
+
+\paragraph{Scope and constants} The bounds are asymptotic. The remainders are existential: they depend on the instance, on the grid and on the box, about which nothing quantitative is assumed. The regret satisfies the same bounds, with $\sum_c\Dg_c C_c$ in place of $\Ca$, by summing over the arms. The hypothesis of long batches in (i) is weak: the batches must
+be a little longer than logarithmic. In (ii) there is no such hypothesis, because the learner skips ends.
+
+\paragraph{The factor $1+\varepsilon$} In $\Mk{0}$, the learner estimates $x$ by the last observed ratio, and the speed of convergence of $\xg_\ell$ is arbitrary. So the planned level can be slightly smaller than $\log\tl_{\ell+2}$. Section~\ref{sec:exact} shows that the factor can be removed for some classes, and cannot for others.
+
+\begin{corollary}[logarithmic regret survives batches]\label{cor:equiv}
+\uses{def:instance, def:learner, def:box, def:grid, def:infomodel}
+For every class $\cF$, the following are equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item there is a logarithmic box on $\cF$;
+\item for every $K\ge2$, there is a learner in $\Mk{0}$ with $\Enu_\nu[\Ng_a(t)]=O(\log t)$ as $t\to\infty$, for every grid with a limit $x\in[1,\infty)$, every instance $\nu$ of elements of $\cF$ and every sub-optimal arm $a$.
+\end{enumerate}
+\end{corollary}
+\noindent(see proof in Subsection~\ref{sec:pf-cor:equiv}.)
+
+%======================================================================
+\section{Lower bounds and four models}\label{sec:lower}
+
+This section shows that the factor $x^2$ is optimal in the usual models, then what remains true for every class (Subsection~\ref{sec:between}).
+
+\subsection{Two ends ahead}
+
+\begin{theorem}[lower bound]\label{thm:lower}
+\uses{def:instance, def:learner, def:grid, def:infomodel, def:regular}
+Let $\cF$ be a class, $g$ a grid, and $\pi$ a learner batched on $g$ and \term{t:cons}{consistent at the batch ends} of $g$ on $\cF$. Let $\nu$ be an instance of elements of $\cF$ and $a$ a sub-optimal arm such that $(\nu_a,\ms)$ is regular in $\cF$.
+\begin{enumerate}[label=(\roman*)]
+\item If $\Enu_{\nu,\pi}[\Ng_a(\tl_{\ell+1})]=O(\log\tl_{\ell+2})$ as $\ell\to\infty$, then
+\begin{equation*}
+\liminf_{\ell\to\infty}\frac{\Enu_{\nu,\pi}[\Ng_a(\tl_\ell)]}{\log\tl_{\ell+2}}\ \ge\ \frac1{\Ka} .
+\end{equation*}
+\item If $g$ has bounded ratios, then $\limsup_\ell\Enu_{\nu,\pi}[\Ng_a(\tl_\ell)]/\log\tl_{\ell+2}\ge1/\Ka$.
+\end{enumerate}
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-thm:lower}.)
+
+For rewards in $[0,1]$, this is \citet[Theorem~4.1 and Lemma~C.7]{INC-P000}, completed by \citet[Theorem~4.2]{INC-P014} for short batches. The proof has the same structure. What changes is the choice of the laws, and the control of
+log-likelihood ratios that are not bounded. The hypothesis in (i) cannot be dropped: a learner can also postpone its pulls to batch $\ell+1$ \citep[Theorem~5.3]{INC-P014}.
+
+\paragraph{Regularity cannot be dropped} In a finite class, no pair is regular: the two laws $\Ppm$ would have to be arbitrarily close and different. For a finite class of instances with rewards in $[0,1]$, the optimal constant grows at most linearly in $x$ \citep[Theorem~4.1]{INC-P012},
+so a lower bound with $x^2$ is false for $x$ large. Theorem~\ref{thm:between} gives a class where the factor is exactly $x$.
+
+\subsection{Four models}\label{sec:families}
+
+\begin{corollary}[optimal constants]\label{cor:families}
+\uses{def:instance, def:learner, def:grid, def:infomodel, def:levels, def:lift, def:box, def:regular, thm:main}
+Let $\cF$ be one of the following classes. In each case, all pairs $(P,\mean(Q))$ with $P,Q\in\cF$ and $\mean(P)<\mean(Q)$ are regular, and there is an optimal box. So Theorem~\ref{thm:main}(iii) holds for every instance and every sub-optimal arm.
+\begin{enumerate}[label=(\alph*)]
+\item The laws on $[0,1]$ with mean smaller than $1$. The box is IMED \citep{HT15}, with the convention on ties of Appendix~\ref{sec:cited}.
+\item A canonical regular one-parameter exponential family. Then $\Ka=\KL(\nu_a,\nu_o)$ for every optimal arm $o$. The box is KL-UCB \citep{CGMMS13}.
+\item The Gaussian laws of positive variance. Then $\Ka=\frac12\log(1+\Dg_a^2/\sigma_a^2)$, where $\sigma_a^2$ is the variance of arm $a$. The box is the policy of \citet{CHK18}.
+\item For given $\gamma>0$ and $D>0$, the laws $P$ with $\int|y|^{1+\gamma}P(dy)\le D$ and mean smaller than $D^{1/(1+\gamma)}$. The box is the policy of \citet{AJK21}.
+\end{enumerate}
+\end{corollary}
+\noindent(see proof in Subsection~\ref{sec:pf-cor:families}.)
+
+\paragraph{What was known} In (a), the constant is known for grids with a limit \citep{INC-P000}, and the learner is another one. In (b), it was known for Gaussian laws of variance $1$ with means in $[0,1]$ and $x>1$, up to $\varepsilon$ if no future end is known \citep[Corollary~6.3]{INC-P015}. There, what is new is that one learner serves all $x$, all means and all the other families, and that it uses no Gaussian computation.
+
+In (d), only the Dirac mass at the largest possible mean is excluded.
+
+\subsection{Every class: between \texorpdfstring{$x$}{x} and \texorpdfstring{$x^2$}{x squared}}\label{sec:between}
+
+What remains true for a class that is not regular, or that has no optimal box? In this subsection there are two arms, numbered $1$ and $2$, and the learner may depend on the pair of laws under study.
+
+\begin{definition}[best sequential and batched constants]\label{def:between}
+\uses{def:instance, def:learner, def:box, def:grid, def:infomodel}
+\dt{s:between}Let $\cF$ be a class, $g$ a grid and $P,Q\in\cF$ with $\mean(P)<\mean(Q)$. A learner $\pi$ for two arms is \emph{logarithmic on $g$} if it is batched on $g$ and, for every instance of two laws of $\cF$ with different means, the expected number of pulls of the worse arm up to $\tl_\ell$ is
+$O(\log\tl_\ell)$. We define
+\begin{equation*}
+\cse(P,Q):=\inf_{\bx}\Cb(P,Q),\qquad\cg(P,Q):=\inf_\pi\ \limsup_{\ell\to\infty}\frac{\Enu_{(P,Q),\pi}[\Ng_1(\tl_\ell)]}{\log\tl_\ell},
+\end{equation*}
+where $\bx$ runs over the logarithmic boxes on $\cF$, $\pi$ over the learners that are logarithmic on $g$, and $\inf\emptyset:=\infty$.
+\end{definition}
+
+\begin{proposition}[the best sequential constant of one pair]\label{prop:pair}
+\uses{def:instance, def:box, def:between}
+Let $\cF$ be a class and $P,Q\in\cF$ with $\mean(P)<\mean(Q)$. Then $\cse(P,Q)\ge1/\Ki(P,\mean(Q))$. If there is a logarithmic box on $\cF$, this is an equality.
+\end{proposition}
+\noindent(see proof in Subsection~\ref{sec:pf-prop:pair}.)
+
+The box that approaches this value depends on $(P,Q)$. It cannot be the same for all pairs in general: \citet[Appendix~C]{Ram26} gives a class of laws on $[0,1]$ where no policy attains $1/\Ki$ on all instances.
+
+\begin{theorem}[the price is between $x$ and $x^2$]\label{thm:between}
+\uses{def:instance, def:between, def:box, def:grid, def:regular}
+Let $\cF$ be a class, $g$ a grid with limit $x\in[1,\infty)$ and $P,Q\in\cF$ with $\mean(P)<\mean(Q)$.
+\begin{enumerate}[label=(\roman*)]
+\item $x\,\cse(P,Q)\le\cg(P,Q)\le x^2\,\cse(P,Q)$.
+\item If $(P,\mean(Q))$ is regular in $\cF$, or if $\cF$ is convex, then $\cg(P,Q)=x^2\,\cse(P,Q)$.
+\item Let $h\in(1/2,1)$ and $\cF:=\{\delta_0,\delta_{1/2},Q_h\}$ with $Q_h:=(1-h)\delta_0+h\delta_1$. Then
+\begin{equation*}
+\cse(\delta_0,\delta_{1/2})=\frac1{\log\frac1{1-h}}\qquad\text{and}\qquad\cg(\delta_0,\delta_{1/2})=x\,\cse(\delta_0,\delta_{1/2}) .
+\end{equation*}
+\end{enumerate}
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-thm:between}.)
+
+If $x=1$, imposed batches cost nothing at first order, whatever the class. The left inequality in (i) is a reduction from sequential to batched learners: any learner that is logarithmic on $g$ gives one box whose rate is, at every pair, at most $1/x$ times the constant of the learner (Lemma~\ref{lem:unlift}; for $x=1$, the learner itself is a box). The reason is that the actions of batch
+$\ell+2$ are fixed when batch $\ell+1$ ends. They form a test with the error probability of the horizon $\tl_{\ell+2}$, paid with the pulls made before $\tl_{\ell+1}$.
+
+\paragraph{Why the factor is $x$ in (iii)} When arm $1$ has law $\delta_0$, the only doubt is that its law is $Q_h$. A learner that takes every arm whose rewards are all $0$ for $\delta_0$ is never wrong about $\delta_0$. It is wrong about $Q_h$ with probability $(1-h)^n$ after $n$ samples, and $n=\cse\log\tl_{\ell+1}$ makes this $1/\tl_{\ell+1}$. So it is enough to look one end ahead. For regular pairs, both errors matter:
+there are laws on both sides of $\ms$ that no sample of this size separates.
+
+%======================================================================
+\section{The exact constant, and how many ends must be known}\label{sec:exact}
+
+By Theorem~\ref{thm:main}, a learner that knows no future end comes as close as desired to the constant $x^2\Ca$, and a learner that knows three ends attains it, on grids with limit $x$ and long batches. Is the margin $\varepsilon$ necessary? This section shows that the answer depends on the class, and that it can be
+read on the left tail of the rewards.
+
+\subsection{Guards and fragile classes}
+
+Without future ends, the learner plans for the horizon $\tl_\ell^{x^2}$, while the true value of $\tl_{\ell+2}$ is $\tl_\ell^{x^2(1+\delta_\ell)}$ with $\delta_\ell\to0$ at an unknown speed. If the probability to reject an optimal arm is exactly the inverse of the planned horizon, a wrong leader costs $\tl_\ell^{x^2\delta_\ell}$ rounds, which can be much more than $\log\tl_\ell$. So some reserve is
+needed in this probability. Our first definition describes the classes where a reserve exists, and the second one a situation where there is none.
+
+\begin{definition}[guards]\label{def:guard}
+\uses{def:instance}
+\dt{s:guard}Let $\cF$ be a class such that $\Ki(P,\mean(Q))<\infty$ for all $P,Q\in\cF$ with $\mean(P)<\mean(Q)$. A \emph{guard} for $\cF$ is a measurable function $\Gd$ of two finite samples, with values in $[0,\infty)$, such that:
+\begin{enumerate}[label=(G\arabic*)]
+\item for all $P,Q\in\cF$ with $\mean(P)<\mean(Q)$, there are $c>0$ and $C<\infty$ such that, if $(Y_i)$ and $(Z_i)$ are independent i.i.d.\ sequences of laws $P$ and $Q$, then for all $n'\ge n\ge1$
+\begin{equation*}
+\PP\big(\Gd(Y_1,\dots,Y_n;\,Z_1,\dots,Z_{n'})<c\,n\big)\ \le\ C\exp\big(-n^{1/C}\big);
+\end{equation*}
+\item for all $R,Q\in\cF$ with $\mean(R)>\mean(Q)$, there are a law $R'\in\cF$ with $\mean(R')>\mean(Q)$, a positive version of the density $dR'/dR$ and $\eta\in(0,1/4]$ such that, if $(Z_i)$ is i.i.d.\ of law $Q$, then for every $n'\ge1$, on an event of probability at least $1-\eta^{-1}e^{-\eta n'}$ that depends on $Z_1,\dots,Z_{n'}$ only, all $n\ge1$ and $y\in\R^n$ satisfy
+\begin{equation*}
+\prod_{i=1}^n\frac{dR'}{dR}(y_i)\ \ge\ \eta\,\exp\big(\eta\,\Gd(y;\,Z_1,\dots,Z_{n'})\big)\qquad\text{or}\qquad\Gd(y;\,Z_1,\dots,Z_{n'})=0 .
+\end{equation*}
+\end{enumerate}
+The guard is \emph{strong} if the constant $c$ of (G1) can be chosen larger than $\Ki(P,\mean(Q))$, for all these $P,Q$.
+\end{definition}
+
+The number $\Gd(y;z)$ measures how credible it is that the arm with the sample $y$ is worse than the arm with the sample $z$. By (G1), a worse arm passes the guard. By (G2), if a better arm passes it, its sample is much more likely under another law $R'$, which is also better than $Q$. The box protects $R'$ too, and this gives the
+reserve. For Gaussian laws with unknown variances, a guard is the number of samples $n$ if the mean of $y$ is smaller than the mean of $z$, and $0$ otherwise.
+
+\begin{definition}[fragile classes]\label{def:fragile}
+\uses{def:instance}
+A class $\cF$ is \emph{fragile} if there are
+\begin{itemize}
+\item laws $Q,P^-,P^+\in\cF$ with $\mean(P^-)<\mean(Q)<\mean(P^+)$;
+\item a probability measure $G$ on $\R$ with $\KL(G,P^-)<\infty$ and $\KL(G,P^+)<\infty$;
+\item laws $P_1,P_2,\dots\in\cF$ with $\mean(P_i)<\mean(Q)$ and $\Ki(P_i,\mean(Q))<\infty$ for every $i$,
+\end{itemize}
+such that
+\begin{equation*}
+\Ki(P_i,\mean(Q))\ \longrightarrow\ \infty\qquad\text{and}\qquad\limsup_{i\to\infty}\frac{\KL(P_i,P^\pm)}{\Ki(P_i,\mean(Q))}\ \le\ 1\quad\text{for both signs}.
+\end{equation*}
+\end{definition}
+
+An arm of law $P_i$ must be eliminated with few samples. These samples are nearly as likely under $P^+$, a law better than $Q$ by a fixed amount, as under the most confusing law.
+
+\subsection{Zero ends or two ends}
+
+The next theorem uses two more versions of \Lift{}, in which an arm is rejected only if the guard $\Gd$ agrees. $\Lift_0^{\Gd}$ is $\Lift_0^\varepsilon$ with $\varepsilon=0$ and the guard. $\Lift_2^{\Gd}$ makes a forecast of $\log\tl_{\ell+2}$, then sees the error of this forecast at $\tl_\ell$, and asks the guard for a reserve that covers this error.
+
+\begin{theorem}[the exact constant]\label{thm:exact}
+\uses{def:instance, def:learner, def:box, def:grid, def:infomodel, def:guardlevels, def:lift, def:guard, def:fragile}
+Let $\cF$ be a class with a logarithmic box $\bx$, and let $K\ge2$.
+\begin{enumerate}[label=(\roman*)]
+\item Let $\Gd$ be a strong guard for $\cF$. The learner $\Lift_0^{\Gd}$ of Definition~\ref{def:guardlevels} belongs to $\Mk{0}$. For every $x\in[1,\infty)$, every grid with limit $x$, every instance $\nu$ of elements of $\cF$ and every sub-optimal arm $a$,
+\begin{equation*}
+\limsup_{t\to\infty}\frac{\Enu_\nu[\Ng_a(t)]}{\log t}\ \le\ x^2\,\Ca .
+\end{equation*}
+\item Let $\Gd$ be a guard for $\cF$. The learner $\Lift_2^{\Gd}$ of Definition~\ref{def:guardlevels} belongs to $\Mk{2}$. For every $x\in[1,\infty)$, every grid with limit $x$ and long batches, every instance $\nu$ of elements of $\cF$ and every sub-optimal arm $a$,
+\begin{equation*}
+\limsup_{\ell\to\infty}\frac{\Enu_\nu[\Ng_a(\tl_\ell)]}{\log\tl_\ell}\ \le\ x^2\,\Ca .
+\end{equation*}
+\item Let $\cF$ be fragile and $x\in[1,\infty)$. No learner $\Pi=(\pi^g)_g$ of $\Mk{1}$ satisfies
+\begin{equation*}
+\limsup_{\ell\to\infty}\frac{\Enu_{\nu,\pi^g}[\Ng_a(\tl_\ell)]}{\log\tl_\ell}\ \le\ \frac{x^2}{\Ka}
+\end{equation*}
+for every grid $g$ with limit $x$ and long batches, every instance $\nu$ of elements of $\cF$ and every sub-optimal arm $a$. More precisely, if it does for the instances with one arm of law $P_i$ and $K-1$ arms of law $Q$, for all $i$, then for every function $f$ with $\log f(t)=o(\log t)$ there are a grid $g$ with limit $x$ and long batches, an instance $\nu$ and a sub-optimal arm $c$ with $\Enu_{\nu,\pi^g}[\Ng_c(\tl_\ell)]\ge f(\tl_\ell)$ for infinitely many $\ell$.
+\end{enumerate}
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-thm:exact}.)
+
+In (iii), the learner may depend on $x$. The last sentence says that exactness for the far arms $P_i$ is paid by more than any power of $\log\tl_\ell$ elsewhere.
+
+\begin{proposition}[guards and fragility in the usual models]\label{prop:guards}
+\uses{def:instance, def:guard, def:fragile, cor:families}
+\begin{enumerate}[label=(\alph*)]
+\item The laws on $[0,1]$ with mean smaller than $1$, and the class of heavy-tailed laws of Corollary~\ref{cor:families}(d), have a strong guard.
+\item The Gaussian laws of positive variance have a guard, and form a fragile class.
+\item Let $\cF=\{P_\theta:\theta\in\Theta\}$, where $\Theta$ is an open interval and $P_\theta$ has the density $e^{\theta y-b(\theta)}$ with respect to a measure $\rho$ that is not a point mass. Then $\cF$ has a guard. It has a strong guard if one of the two following conditions holds, and it is fragile otherwise:
+\begin{itemize}
+\item $\inf\Theta>-\infty$;
+\item the support of $\rho$ has a smallest element, and this element is an atom of $\rho$.
+\end{itemize}
+\end{enumerate}
+\end{proposition}
+\noindent(see proof in Subsection~\ref{sec:pf-prop:guards}.)
+
+\paragraph{What was known} For the full set of parameters, the dichotomy of (c) is that of \citet[Lemma~1, Propositions~1 and~2]{FG24}. An exponential family has their property of discrimination equivalence if $\inf\Theta=-\infty$ and the support of $\rho$ is unbounded to the left, or if the support has a lower end without an atom; it does not have it if this end is an atom, or if $\inf\Theta>-\infty$. For the two classes of (a), \citet[Examples~4.3 and~4.4]{PA26} show that they are not discrimination equivalent. The guards, the restricted sets of parameters and the use with batches are not in these papers.
+
+\begin{corollary}[how many ends must be known]\label{cor:ends}
+\uses{def:instance, def:learner, def:grid, def:infomodel, cor:families, thm:exact, prop:guards}
+Fix the number of arms $K\ge2$. For a class $\cF$, let $k^\star(\cF)$ be the smallest $k\ge0$ such that some learner of $\Mk{k}$ for $K$ arms satisfies
+\begin{equation*}
+\lim_{\ell\to\infty}\frac{\Enu_\nu[\Ng_a(\tl_\ell)]}{\log\tl_\ell}\ =\ \frac{x^2}{\Ka}
+\end{equation*}
+for every $x\in[1,\infty)$, every grid with limit $x$ and long batches, every instance $\nu$ of elements of $\cF$ and every sub-optimal arm $a$. Then, whatever $K$:
+\begin{enumerate}[label=(\roman*)]
+\item $k^\star(\cF)=0$ for the laws on $[0,1]$ with mean smaller than $1$, and for the heavy-tailed laws of Corollary~\ref{cor:families}(d);
+\item $k^\star(\cF)=2$ for the Gaussian laws of positive variance;
+\item for a canonical regular one-parameter exponential family, or its restriction to an open interval of parameters, $k^\star(\cF)=0$ if one of the two conditions of Proposition~\ref{prop:guards}(c) holds, and $k^\star(\cF)=2$ otherwise.
+\end{enumerate}
+\end{corollary}
+\noindent(see proof in Subsection~\ref{sec:pf-cor:ends}.)
+
+So $k^\star=0$ for Bernoulli, Poisson and geometric laws, and $k^\star=2$ for exponential laws, Gamma laws with a known shape, and Gaussian laws with a known variance. For Gaussian laws with a known variance whose means are known to be larger than a given number, $\inf\Theta>-\infty$ and $k^\star=0$ again.
+
+This last case contains the Gaussian instances of \citet{INC-P015}, whose means are in $[0,1]$: take $\Theta:=(-1,2)$ for the variance $1$. So for these instances one learner of $\Mk{0}$ attains $2x^2/\Dg_a^2$ on all grids with a limit. The corresponding learners there need a margin, or the grid. In return, they have finite-time guarantees that ours does not have.
+
+\paragraph{Why two ends, and not one or three} Suppose that $\tl_{\ell+2}$ is much larger than planned. A learner that sees it at $\tl_\ell$ can still collect samples in batch $\ell+1$, from the arms that it has eliminated with few samples. A learner that sees it at $\tl_{\ell+1}$ is too late. Three ends are needed for grids without a limit
+(Theorem~\ref{thm:price}), because two ends do not give a forecast of the target at $\tl_{\ell+1}$.
+
+\paragraph{Why the left tail decides} For a canonical regular family with its full set of parameters, $\inf\Theta>-\infty$ means that the left tail is exponential.
+\begin{itemize}
+\item If the left tail is lighter and has no atom at its end, an arm can be so bad that very few samples eliminate it. An optimal arm can produce such a sample with probability $\tl_{\ell+2}^{-1+o(1)}$: there is no reserve.
+\item If the left tail is exponential or heavier, or if the rewards have an atom at their minimum, the arms cannot be that bad, or their samples are much less likely for an optimal arm.
+\end{itemize}
+So heavy tails are easier than Gaussian tails here.
+
+With a feedback after every round, fragility does not change the first-order constant, which is attained in all these models. With batches, it decides whether the constant is attained. Subsection~\ref{sec:compare-de} compares fragility with discrimination equivalence for general classes.
+
+\paragraph{Scope} A class may have no guard and not be fragile; then we do not know the answer. The guard depends on the class, so (i) and (ii) use more than a black box. In (iii), only the exact constant is excluded: if the class has an optimal box, $(1+\varepsilon)x^2/\Ka$ is reached without any future end, for every $\varepsilon>0$ (Theorem~\ref{thm:main}).
+
+%======================================================================
+\section{The algorithm}\label{sec:algo}
+
+This section defines the learner of Theorem~\ref{thm:main}: the tests, then the rule that uses them, then the levels at which they are made.
+
+\subsection{Duels}
+
+Fix a box $\bx$. The tests are indexed by integers $j\ge1$, called \emph{levels}. A test of level $j$ has error probability about $e^{-j}$.
+
+\begin{definition}[parameters]\label{def:params}
+\dt{s:par}Let $\bb_0\ge1$. For $j\ge1$,
+\begin{gather*}
+\bb_j:=\bb_0+\frac{\log j}{16},\qquad\Td_j:=\lceil e^{\bb_j}\rceil,\qquad\et_j:=\bb_j^{-1/2},\\
+\md_j:=\Big\lceil(1+2\et_j)\frac j{\bb_j}\Big\rceil,\qquad\Jd_j:=\lceil\sqrt j\,\rceil,\qquad\Vd_j:=4\,\md_j\Td_j .
+\end{gather*}
+\end{definition}
+
+A duel of level $j$ is a run of $\bx$ of length $\Td_j$. A test uses $\md_j$ duels, and $\Jd_j$ duels are enough to estimate their mean cost. $\Vd_j$ is a number of samples that suffices for every test of level $j$.
+
+\begin{definition}[duels]\label{def:duel}
+\uses{def:learner, def:box, def:params}
+\dt{s:duel}Let $c\ne d$ be two arms and $j\ge1$. The \emph{chain} $(c,d)$ of level $j$ is the following sequence of duels $\kappa=1,2,\dots$ In duel $\kappa$, the box $\bx$ plays $\Td_j$ rounds with its own uniform variable $\U_{j,c,d,\kappa}$. A pull of its arm $1$ returns the first element of the stack
+$(\X_{c,n})_n$ not yet read in this chain; a pull of its arm $2$ returns the first element of $(\X_{d,n})_n$ not yet read in this chain. $\Yd_{j,\kappa}(c,d)$ is the number of pulls of its arm $1$ in duel $\kappa$, and
+\begin{equation*}
+\Zd_{j,\kappa}(c,d):=\1\big(\Yd_{j,\kappa}(c,d)\le\Td_j/2\big)
+\end{equation*}
+is the verdict ``$c$ is worse than $d$''. \dt{s:sums}Finally
+\begin{equation*}
+\Sd_j(c,d):=\sum_{\kappa\le\md_j}\Yd_{j,\kappa}(c,d),\qquad\Yb_j(c,d):=\frac1{\Jd_j}\sum_{\kappa\le\Jd_j}\Yd_{j,\kappa}(c,d) .
+\end{equation*}
+\end{definition}
+
+The variables $\U_{j,c,d,\kappa}$ are independent and are functions of $\U$. Every chain starts at the bottom of the stacks. So chains of different levels or pairs share samples, but the duels of one chain use disjoint samples. A crucial point is that a chain is a function of the stacks and of $\U$: it does not depend on the round at which it is computed.
+
+\subsection{The learner}
+
+\begin{definition}[schedules]\label{def:schedule}
+\uses{def:grid, def:params}
+\dt{s:sched}A \emph{schedule} on a grid $g$ consists of:
+\begin{itemize}
+\item the \emph{decision ends}, an infinite sequence $\s_1<\s_2<\cdots$ of ends of $g$ with $\s_1=\tl_1$;
+\item the \emph{levels of the rounds}, a non-decreasing sequence $(\lev_t)_{t\ge1}$ of positive integers;
+\item the \emph{levels of the tests}, a non-decreasing sequence $(\tst_k)_{k\ge1}$ of positive integers with $\tst_k\le\lev_{\s_k}$; the tests made at $\s_k$ have level $\tst_k$;
+\item the \emph{confidences} $\cf_k\in[0,1]$, equal to $0$ if the learner has no guard.
+\end{itemize}
+It is \emph{admissible} if there are integers $\Ac\ge1$ and $k_0\ge1$ such that (S1) and (S2) hold for every $k\ge k_0$, and if (S3) holds:
+\begin{enumerate}[label=(S\arabic*)]
+\item $\lev_{\s_{k+1}}\le\Ac\,\tst_k$;
+\item more than $K\Vd_{\lev_{\s_{k+1}}}$ rounds $t\in(\s_k,\s_{k+1}]$ satisfy $\lev_t\ge\tst_{k+1}$;
+\item for every $\delta>0$, $\log\s_{k+2}\le(1+\delta\,\cf_k)\,\tst_k$ for every $k$ large enough.
+\end{enumerate}
+\end{definition}
+
+(S3) is the rule ``two ends ahead''. Without a guard it reads $\tst_k\ge\log\s_{k+2}$. With a guard, the level can be slightly too small, if the confidence is large compared with the defect. (S2) says that the period between two decision ends is long enough to collect the samples of the next tests.
+
+\begin{definition}[the learner \texttt{Lift}]\label{def:lift}
+\uses{def:learner, def:infomodel, def:params, def:duel, def:schedule, def:guard}
+\dt{s:lift}Given a box, a schedule and, if the confidences are not all $0$, a guard $\Gd$, $\Lift$ pulls in every round $t\le\s_1$ an arm with the smallest count. For $k\ge1$, at the end $\s_k$, with $j:=\tst_k$:
+\begin{enumerate}[label=\arabic*.]
+\item \dt{s:lead}\emph{Leader.} Let $\We_k:=\{c\in\Arms:\Ng_c(\s_k)\ge\Vd_j\}$. For $c<d$ in $\We_k$, arm $c$ loses against $d$ if $\sum_{\kappa\le4\md_j}\Zd_{j,\kappa}(c,d)>2\md_j$; otherwise $d$ loses against $c$. The leader $\ld_k$ is the arm of $\We_k$ with the largest number of wins. If $\We_k=\emptyset$, $\ld_k$ is the first arm.
+\item \dt{s:size}\emph{Rejections.} The size $\sz_k(c,d)$ of a test is $\Sd_j(c,d)$ if $\cf_k=0$. If $\cf_k>0$, it is the smallest integer $n\ge\max(1,\Sd_j(c,d))$ such that
+\begin{equation}\label{eq:size}
+\Gd\big(\X_{c,1},\dots,\X_{c,n};\,\X_{d,1},\dots,\X_{d,\Vd_j}\big)\ \ge\ \cf_k\,j ,
+\end{equation}
+and $\infty$ if there is none. An arm $c\ne\ld_k$ is rejected if there is $d\in\We_k$, $d\ne c$, with
+\begin{equation}\label{eq:reject}
+\sum_{\kappa\le\md_j}\Zd_{j,\kappa}(c,d)\ \ge\ (1-\et_j)\,\md_j\qquad\text{and}\qquad\sz_k(c,d)\le\Ng_c(\s_k) .
+\end{equation}
+\item \dt{s:target}\emph{Targets.} Let $\s_k<t\le\s_{k+1}$ and $i:=\lev_t$. The plan is \emph{available} for an arm $c$ if $c$ is rejected and
+\begin{equation}\label{eq:avail}
+\Jd_i\,\Yb_i(c,\ld_k)\le\Ng_c(\s_k)\qquad\text{and}\qquad\Jd_i\,\Td_i\le\Ng_{\ld_k}(\s_k) .
+\end{equation}
+In this case the target is
+\begin{equation}\label{eq:plan}
+\nt_c(t):=\min\big(\Vd_i,\ \md_i\,(\Yb_i(c,\ld_k)+2)\big) .
+\end{equation}
+Otherwise it is $\nt_c(t):=\Vd_i$.
+\item \emph{Pulls.} Let $\s_k<t\le\s_{k+1}$. If some arms $c$ have $\Ng_c(t-1)<\nt_c(t)$, pull the one with the smallest $\Ng_c(t-1)$ among them. Otherwise pull $\ld_k$.
+\end{enumerate}
+Ties are broken by the order of $\Arms$.
+\end{definition}
+
+All the quantities used at $\s_k$ can be computed from the rewards received up to $\s_k$. An arm of $\We_k$ has at least $4\md_j\Td_j$ samples. For the other arms, the duels are run until they ask for a sample that is not available: then the conditions $\sz_k(c,d)\le\Ng_c(\s_k)$ and
+$\Jd_i\Yb_i(c,\ld_k)\le\Ng_c(\s_k)$ are false.
+
+A rejected arm costs $\md_i(\Yb_i+2)$, about $\frac i{\bb_i}\cdot\Ca\bb_i=\Ca\,i$ samples. An arm that is not rejected costs $\Vd_i$, which is larger by a power of $i$. This must be paid rarely. Algorithm~\ref{alg:lift}, in Appendix~\ref{sec:pf-schedule}, gives the pseudo-code.
+
+\subsection{The levels}
+
+\begin{definition}[the learners of the transfer theorem]\label{def:levels}
+\uses{def:grid, def:infomodel, def:schedule, def:lift}
+Let $\varepsilon\ge0$. The following learners are \Lift{} without a guard, with these schedules on a grid $g$.
+\begin{enumerate}[label=(\alph*)]
+\item $\Lift_3$: every end is a decision end. For $t$ in batch $\ell$, $\lev_t:=\lceil\log\tl_{\ell+2}\rceil$. Moreover $\tst_\ell:=\lev_{\tl_\ell}$.
+\item \dt{s:thin}$\Lift_0^\varepsilon$: the decision ends are $\s_k:=\rk_k$, where $\rk_1:=\tl_1$ and $\rk_{k+1}:=\min\{\tl_\ell:\tl_\ell\ge2\rk_k\}$. Let $\hat x_1:=1$ and $\hat x_k:=\log\rk_k/\log\rk_{k-1}$ for $k\ge2$. For $t\le\rk_1$, $\lev_t:=1$. For $\rk_k<t\le\rk_{k+1}$,
+\begin{equation}\label{eq:level}
+\lev_t:=\max\big(\lev_{\rk_k},\ \lceil(1+\varepsilon)\,\hat x_k^2\log t\rceil\big) .
+\end{equation}
+Moreover $\tst_1:=1$ and $\tst_k:=\lev_{\lfloor\rk_k/2\rfloor+1}$ for $k\ge2$.
+\end{enumerate}
+\end{definition}
+
+In (b), the learner does not know when the current period ends. So the level grows with $t$, and the test at $\rk_k$ uses the level of the middle of the period, for which the samples have been collected in the second half. The levels of the other learners, $\Lift_0^{\Gd}$ and $\Lift_2^{\Gd}$ among them, are in Definition~\ref{def:guardlevels}.
+
+\begin{theorem}[transfer along a schedule]\label{thm:schedule}
+\uses{def:instance, def:learner, def:box, def:grid, def:schedule, def:lift, def:guard}
+Let $\bx$ be a logarithmic box on $\cF$ and consider \Lift{} with an admissible schedule on a grid. Suppose that one of the following holds:
+\begin{enumerate}[label=(\alph*)]
+\item there is no guard, and $\cf_k=0$ for every $k$;
+\item $\Gd$ is a guard for $\cF$ and $\cf_k\to0$;
+\item $\Gd$ is a strong guard for $\cF$.
+\end{enumerate}
+Then, for every instance $\nu$ of elements of $\cF$ and every sub-optimal arm $a$,
+\begin{equation*}
+\limsup_{t\to\infty}\frac{\Enu_\nu[\Ng_a(t)]}{\lev_t}\ \le\ \Ca .
+\end{equation*}
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-thm:schedule}.)
+
+Theorem~\ref{thm:main}(i)--(ii) and Theorem~\ref{thm:exact}(i)--(ii) follow, since the schedules of Definitions~\ref{def:levels} and~\ref{def:guardlevels} are admissible (Lemma~\ref{lem:levels}).
+
+%======================================================================
+\section{How the proofs work}\label{sec:overview}
+
+This section gives the arguments without the computations. The first four paragraphs concern the upper bound. The next ones concern the lower bound, the exact constant, and the results on every class.
+
+\paragraph{A sequential learner is a test} Let $q_j$ be the probability that a duel of level $j$ gives a wrong verdict. If the wrong arm is preferred, the box has pulled a worse arm at least $\Td_j/2$ times. By Markov's inequality, $q_j=O(\bb_je^{-\bb_j})$. The probability that $(1-\et_j)\md_j$ duels
+out of $\md_j$ are wrong is at most
+\begin{equation*}
+2^{\md_j}q_j^{(1-\et_j)\md_j}\ \approx\ e^{-(1-\et_j)\,\md_j\bb_j}\ \le\ e^{-(1+\et_j/4)\,j}
+\end{equation*}
+for $j$ large, because $\md_j\bb_j\ge(1+2\et_j)j$ (Lemma~\ref{lem:errors}). The small margin $\et_j$ pays for the factor $2^{\md_j}$, for the logarithmic terms and for the few discordant duels allowed. The right decision costs $\md_j\,\E[\Yd]\approx\Ca\,j$ samples. This computation is that of \citet[Appendix~A.1]{Ram26}.
+
+\paragraph{Why two ends ahead} A sub-optimal leader at $\s_k$ costs the whole period up to $\s_{k+1}$, so it must have probability $O(1/\s_{k+1})$. How can it happen? Either the majority votes at $\s_k$ are wrong, or no optimal arm has enough samples. In the second case, the votes were already wrong at $\s_{k-1}$, or every optimal arm was rejected there against a sub-optimal one,
+by a test of level $\tst_{k-1}$ (Lemma~\ref{lem:leader}). This is why $\tst_{k-1}\ge\log\s_{k+1}$ is needed: (S3).
+
+\paragraph{Errors are counted by level} There can be many decision ends with the same level, and the failures of all these tests must not be added. Since a chain is a function of the stacks and of its level only, the tests at two ends with the same level succeed or fail together. A failure at level $j$ costs $\Vd_{\Ac^3j}$, a power of $j$,
+and has a probability that decreases faster than any power of $j$. The sum over $j$ is finite.
+
+\paragraph{Planning} The test at $\s_{k+1}$ needs $\Sd_j(a,\ld_k)$ samples of $a$, for a level $j$ that the learner of $\Mk{0}$ does not know. This number is random. A few duels, $\Jd_j\approx\sqrt j$, give its mean up to a constant, because one duel consumes at most $\Td_j\le2e^{\bb_0}j^{1/16}$ samples (Lemma~\ref{lem:plan}). The level of the current round
+is an upper bound of the level of the test, and the mean cost increases with the level because the box is anytime.
+
+\paragraph{The lower bound} The argument is that of \citet[Appendix~C]{INC-P000}. Let $\QQ_\ell$ be the law of the game when arm $a$ switches from $\nu_a$ to $\Gb$ after $\tl_\ell$.
+\begin{enumerate}[label=\arabic*.]
+\item The learner notices nothing before $\tl_{\ell+1}$, so its counts up to $\tl_{\ell+1}$ have the same law as under $\nu$.
+\item In batch $\ell+2$, either $a$ is pulled more than half of the time, which is unlikely when its law is $\Pm$, or not, which is unlikely when its law is $\Pp$. By consistency, ``unlikely'' means a probability $\tl_{\ell+2}^{-1+o(1)}$.
+\item The log-likelihood ratio between $\QQ_\ell$ and each alternative costs at most $\Ka+\varepsilon$ for each pull before $\tl_\ell$, and $\varepsilon$ for each pull in batch $\ell+1$. Regularity is what this step needs.
+\item So the number of pulls before $\tl_\ell$ is at least about $\log\tl_{\ell+2}/\Ka$.
+\end{enumerate}
+
+\paragraph{The exact constant: a reserve} Suppose that an optimal arm $o$, of law $R$, is rejected against $d$ at a level $j$. The probability is at most $e^{-j}$, and this must be improved to $e^{-(1+\eta)j}$ for some $\eta>0$, which can depend on the instance (Lemma~\ref{lem:gain}).
+\begin{enumerate}[label=\arabic*.]
+\item The guard checks that the samples of $o$ look worse than those of $d$, for instance that their mean is smaller.
+\item Such samples are more likely under a law $R'$ between $R$ and the law of $d$, by a factor $e^{\eta n}$ for $n$ samples.
+\item The box must also protect an arm of law $R'$. So its error under $R'$ is at most $e^{-j}$, and its error under $R$ is at most $e^{-\eta n}e^{-j}$.
+\item It remains to have $n$ proportional to $j$. A strong guard ensures this. Otherwise the learner of $\Mk{2}$ sees the relative error $\cf_k^2$ of its forecast, and requires only $n\ge\cf_kj$. For $k$ large, $\eta\,\cf_k\ge\cf_k^2$ repairs the error. As $\cf_k\to0$, the requirement is harmless for the arms that are really sub-optimal.
+\end{enumerate}
+
+\paragraph{The exact constant: no reserve} In a fragile class, an exact learner uses at $\tl_\ell$
+\begin{equation*}
+n\ \approx\ \frac{x^2\log\tl_\ell}{\Ki(P_i,\mean(Q))}
+\end{equation*}
+samples of an arm of law $P_i$. An arm of law $P^+$ gives similar samples with probability about $e^{-n\KL(P_i,P^+)}$, which is $\tl_\ell^{-x^2(1+o(1))}$ as $i\to\infty$. We choose the grid after the learner: the exponent $\log\tl_{\ell+2}/\log\tl_\ell$ exceeds $x^2$ by a quantity that tends to $0$, but more slowly than this $o(1)$. The learner of $\Mk{1}$ sees this end one batch too late.
+
+\paragraph{Every class, two arms} The actions of batch $\ell+2$ of a batched learner are a verdict, with error probability $O(\log\tl_{\ell+2}/\tl_{\ell+2})$. They are known once batch $\ell+1$ is over, and the sub-optimal arm has then about $C\log\tl_{\ell+1}\approx\frac Cx\log\tl_{\ell+2}$ pulls.
+So this test has the constant $C/x$ (Lemma~\ref{lem:unlift}). For one pair $(P,Q)$, a sample can be compared with these two laws with the best exponent \citep[Theorem~6]{Ram26}. A learner uses this test when the samples look like $P$ and $Q$, and the duels of a given box in all other cases (Lemma~\ref{lem:pairbox}).
+
+\paragraph{Where the difficulty lies} The black box gives no deviation inequality. All that we know is one expectation, and errors must be summable over infinitely many batches with the exact exponent. For the impossibility, the grid must have a limit, and still surprise the learner infinitely often. For the upper bound, two choices make this possible: duels whose length grows, but slower than any power of $j$ that would spoil the concentration of the counts, and chains
+that are fixed functions of the stacks.
+
+%======================================================================
+\section{Numerical experiments}\label{sec:examples}
+
+The figures are made by the script \texttt{notebook/experiments.py} (\texttt{python3 experiments.py}, less than a minute). It runs $\Lift_3$ and $\Lift_0^{0.1}$ exactly as in Definitions~\ref{def:lift} and~\ref{def:levels}, with $\bb_0:=3$.
+
+\paragraph{Setup} There are two arms, and we make $200$ runs (seed $20261230$).
+\begin{itemize}
+\item \emph{Bernoulli}: the means are $0.8$ and $0.4$, the box is IMED, and $\Ka=\kl(0.4,0.8)\approx0.382$, where $\kl$ is the Bernoulli divergence.
+\item \emph{Gaussian}: the laws are $\mathcal N(1,1)$ and $\mathcal N(0,0.49)$, the box is the policy of \citet{CHK18}, and $\Ka=\frac12\log(1+1/0.49)\approx0.556$.
+\item \emph{Grids}: the first has $\log\tl_\ell\approx5\,\ell^{3/2}$, so $x=1$. The second has $\log\tl_\ell\approx5\cdot1.5^{\ell-1}$, so $x=3/2$.
+\end{itemize}
+In a long batch the counts have a closed form given the rewards at its start, which allows ends up to $e^{1460}$.
+
+\paragraph{Competitors} We run three published algorithms with their statistics frozen during each batch: IMED \citep{HT15} for the Bernoulli laws, the policy of \citet{CHK18} for the Gaussian laws, and batched Thompson sampling with a Gaussian prior \citep{KO21b} for both.
+These grids are outside the scope of their theorems: the batches grow faster than exponentially.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.74\linewidth]{notebook/fig_bernoulli.pdf}
+\includegraphics[width=0.74\linewidth]{notebook/fig_gaussian.pdf}
+\caption{Top: Bernoulli rewards; bottom: Gaussian rewards with unknown means and variances. Mean number of pulls of the sub-optimal arm at the batch ends ($200$ runs, band $\pm1.96$ standard errors), against $\log\protect\tl_\ell$. Dotted: the benchmark $\log\protect\tl_{\ell+2}/\protect\Ka$. A curve stops when it leaves the frame.}\label{fig:counts}
+\end{figure}
+
+\paragraph{Interpretation of Figure~\ref{fig:counts}} The curves of \Lift{} have two parts. The first is flat: it is the number $\Vd_j$ of samples of the first levels, about $700$ to $2800$, much larger than the benchmark. Later the planned numbers exceed it, and the counts become proportional to the benchmark. At the last end of the second grid, the ratios to the benchmark of $\Lift_3$ and $\Lift_0^{0.1}$ are $1.74$ and $1.94$ for Bernoulli rewards, and $2.67$ and $2.94$ for Gaussian rewards.
+
+The distance to $1$ comes from $(1+2\et_j)(\Yb_j+2)/\bb_j$ in~\eqref{eq:plan}, which tends to $\Ca$ very slowly: $\bb_j$ grows like $(\log j)/16$, so the duels remain short, of length $34$ here. The two versions differ by the factor $1.1$: knowing three ends brings little when the ratios are constant.
+
+The frozen policies stay below the benchmark on the second grid, at about $0.44$ times its value. By Theorem~\ref{thm:lower}(ii), a consistent learner cannot do this on every instance and for ever. The cost would come from rare runs in which a very long batch is spent on the wrong arm. We have not seen one among $200$ for these two policies. The mean count of Thompson sampling leaves the frame. The simulations do not show the difference between Bernoulli and Gaussian rewards of Theorem~\ref{thm:exact}: it comes from arms much worse than here, and from irregular grids.
+
+At moderate horizons \Lift{} is not competitive: it is a proof that the constant can be transferred, not a practical algorithm.
+
+\begin{example}[an instance satisfying all the hypotheses]\label{ex:instance}
+Let $\cF$ be the class of Gaussian laws of positive variance, $K:=2$, $\nu_1:=\mathcal N(1,1)$, $\nu_2:=\mathcal N(0,0.49)$, $a:=2$, and $\tl_\ell:=\lceil\exp(5\cdot1.5^{\ell-1})\rceil$. The grid has limit $3/2$ and long batches. The pair $(\nu_2,1)$ is regular by Proposition~\ref{prop:regular}(iii), and the box of \citet{CHK18} is optimal. By Theorem~\ref{thm:main}(iii) with $\Lift_3$, or by Theorem~\ref{thm:exact}(ii) and Theorem~\ref{thm:lower} with $\Lift_2^{\Gd}$ and the guard of Section~\ref{sec:exact},
+\begin{equation*}
+\frac{\Enu_\nu[\Ng_2(\tl_\ell)]}{\log\tl_\ell}\ \longrightarrow\ \frac{(3/2)^2}{\frac12\log(1+1/0.49)}\ \approx\ 4.05 .
+\end{equation*}
+\end{example}
+
+\paragraph{Degenerate cases} If $x=1$, the constants are the sequential ones. For Bernoulli laws with means in $(0,1)$, an exponential family, $\Ka=\kl(\mean_a,\ms)$. If all the arms are optimal, there is nothing to prove. If $\Cb(\nu_a,\nu_o)=0$ for every optimal arm $o$, for instance if $\bx$ is optimal and $\Ka=\infty$, then the number of pulls of $a$ is $o(\log t)$.
+
+%======================================================================
+\section{Conclusion and open questions}\label{sec:open}
+
+A sequential constant $C$ becomes at most $x^2C$ under imposed batches, up to a factor $1+\varepsilon$ and for every class of rewards. This is optimal when $C$ is, for regular pairs. The factor $1+\varepsilon$ can be removed with zero or two known ends, according to the left tail of the rewards. For two arms, the best factor is never smaller than $x$, and it is $x^2$ for every convex class.
+The results are asymptotic, and the construction pays a large constant at the beginning.
+
+\begin{openquestion}[future ends in structured problems]\label{oq:ends}
+\extends{D5, C4}
+Let $\mathcal I$ be a set of instances with $K$ arms for which some learner with sequential feedback has a regret $O(\log T)$ on every instance. For a grid $g$ and $\nu\in\mathcal I$, let $\mathfrak r_g(\nu)$ be the infimum of
+\begin{equation*}
+\limsup_{\ell\to\infty}\frac{\Reg_{\nu,\pi}(\tl_\ell)}{\log\tl_\ell}
+\end{equation*}
+over the learners $\pi$ batched on $g$ whose regret at the batch ends is $O(\log\tl_\ell)$ on every instance of $\mathcal I$. Let $k^\star(\mathcal I)\in\{0,1,\dots,\infty\}$ be the smallest $k$ such that one learner of $\Mk{k}$ attains the value $\mathfrak r_g(\nu)$ for every $\nu\in\mathcal I$ and every grid $g$ with a limit and long batches.
+
+First case: let $K\ge3$, and let $\mathcal I$ be the set of unimodal Gaussian instances, where the variances are $1$ and the means increase strictly up to one arm, then decrease strictly. Is $k^\star(\mathcal I)=2$? In general, which values can $k^\star(\mathcal I)$ take?
+\end{openquestion}
+\noindent\emph{Why it is open.} In our models, where the arms are not related, $k^\star\in\{0,2\}$. In a structured problem an arm is also eliminated with the samples of the other arms, and duels between two arms are not enough.
+
+\begin{openquestion}[between guards and fragility]\label{oq:dichotomy}
+\extends{D5}
+Let $\cF$ be a class with an optimal box, whose pairs $(P,\mean(Q))$, $\mean(P)<\mean(Q)$, are all regular. If $\cF$ is not fragile, is there a learner in $\Mk{0}$ with $\limsup_\ell\Enu_\nu[\Ng_a(\tl_\ell)]/\log\tl_\ell\le x^2/\Ka$ for every $x\ge1$, every grid with limit $x$ and long batches, every instance and every sub-optimal arm $a$?
+\end{openquestion}
+\noindent\emph{Why it is open.} For one-parameter exponential families the answer is yes (Corollary~\ref{cor:ends}). In general, our guards use explicit statistics of the class, while fragility is a property of its divergences. A guard would have to recognise, with the right exponent, all the laws that can be mistaken for a given one.
+
+\begin{openquestion}[pairs that are not regular]\label{oq:between}
+\extends{D1, D5, C7}
+Let $x>1$, let $\cF$ be a class with a logarithmic box and let $P,Q\in\cF$ with $\mean(P)<\mean(Q)$. What is $\cg(P,Q)$ when $(P,\mean(Q))$ is not regular? Is it the inverse of
+\begin{equation*}
+\inf_{P^-,P^+,G}\ \max_\pm\Big\{\frac1{x^2}\,\KL(P,P^\pm)+\Big(\frac1x-\frac1{x^2}\Big)\KL(G,P^\pm)\Big\},
+\end{equation*}
+over the laws $P^\pm\in\cF$ with $\mean(P^-)<\mean(Q)<\mean(P^+)$ and the probability measures $G$?
+\end{openquestion}
+\noindent\emph{Why it is open.} This value agrees with Theorem~\ref{thm:between}(ii) and (iii). It is suggested by the change of law of Section~\ref{sec:overview}, if the learner has $\cg\log\tl_\ell$ pulls at every end $\tl_\ell$. But the number of pulls divided by $\log\tl_\ell$ could oscillate, or be random, and have a smaller mean.
+We do not have a learner that attains this value for every pair either.
+
+\bibliographystyle{plainnat}
+\bibliography{refs,../../papers/library}
+
+%======================================================================
+\appendix
+
+\section{Useful results from other papers}\label{sec:cited}
+
+The first four results provide the boxes of Corollary~\ref{cor:families}. We state them for two arms, with our notation. \citet{HT15} write $T_i(n)$ for $\Ng_i(n)$, $F_i$ for $\nu_i$ and $D_{\inf}$ for the infimum of Definition~\ref{def:instance} over the laws on $(-\infty,1]$. By their Theorem~2(i), it has the same value over the laws on $[0,1]$ when $F_i$ is on $[0,1]$. Their policy IMED pulls each arm once, then an arm with the smallest index $\Ng_i\,D_{\inf}(\hat F_i,\hat\mu^\star)+\log\Ng_i$, where $\hat F_i$ is the empirical law of arm $i$ and $\hat\mu^\star$ the largest empirical
+mean. We set the first term to $0$ for the arms whose empirical mean is $\hat\mu^\star$. This changes nothing if $\hat\mu^\star<1$. If $\hat\mu^\star=1$, all indices would be infinite, and the source leaves the choice open, but its proof uses that the index of these arms is $\log\Ng_i$.
+
+\begin{lemma}[{From \citet{HT15}, Theorem~3, with Theorem~2(i)}]\label{cite:HT15-thm3}
+\uses{def:instance, def:learner}
+Let $\nu_1,\nu_2$ be laws on $[0,1]$ with $\mean_1\ne\mean_2$ and $\ms<1$, let $a$ be the sub-optimal arm and let $D:=\inf\{\KL(\nu_a,Q):Q\text{ on }[0,1],\ \mean(Q)>\ms\}$. For every $\delta\in(0,\Dg_a/2)$ with $D>2\delta/(1-\ms)$, there is $c_\delta<\infty$, which depends on $\nu$ and $\delta$, such that IMED satisfies, for every $T\ge2$,
+\begin{equation*}
+\Enu_\nu[\Ng_a(T)]\ \le\ \frac{\log T}{D-2\delta/(1-\ms)}+c_\delta .
+\end{equation*}
+\end{lemma}
+
+\citet{CGMMS13} write $d(\mean_a,\ms)$ for the divergence between the laws of the family with these means, and call canonical and regular an exponential family with densities $e^{\theta y-b(\theta)}$ with respect to a fixed measure, whose natural parameter set $\Theta$ is an open interval.
+
+\begin{lemma}[{From \citet{CGMMS13}, Theorem~1}]\label{cite:CGMMS13-thm1}
+\uses{def:instance, def:learner}
+Let the two arms belong to a canonical, regular one-parameter exponential family, with $\mean_1\ne\mean_2$, let $a$ be the sub-optimal arm and $o$ the other one. The policy KL-UCB with the divergence of the family and $f(t)=\log t+3\log\log t$ satisfies, for every $T\ge3$ and a constant $c$ that depends on $\nu$,
+\begin{equation*}
+\Enu_\nu[\Ng_a(T)]\ \le\ \frac{\log T}{\KL(\nu_a,\nu_o)}+c\,\big(1+\sqrt{\log T+3\log\log T}+\log\log T\big) .
+\end{equation*}
+\end{lemma}
+
+\citet{CHK18} give the limit of the regret, which for two arms is $\Dg_a\Enu_\nu[\Ng_a(T)]$.
+
+\begin{lemma}[{From \citet{CHK18}, Theorem~5}]\label{cite:CHK18-thm5}
+\uses{def:instance, def:learner}
+Let the two arms be Gaussian with $\mean_1\ne\mean_2$ and positive variances. The policy of \citet[equation~(13)]{CHK18} satisfies $\Enu_\nu[\Ng_a(T)]/\log T\to2/\log(1+\Dg_a^2/\sigma_a^2)$ as $T\to\infty$, where $a$ is the sub-optimal arm and $\sigma_a^2$ its variance.
+\end{lemma}
+
+\citet{AJK21} write $\epsilon$ and $B$ for our $\gamma$ and $D$, and use a non-strict inequality on the mean.
+
+\begin{lemma}[{From \citet{AJK21}, Corollary~2, with $\tilde\eta=0$}]\label{cite:AJK21-cor2}
+\uses{def:instance, def:learner}
+Let $\gamma,D>0$ and let $\mathcal L$ be the set of laws $P$ with $\int|y|^{1+\gamma}P(dy)\le D$. If $\nu_1,\nu_2\in\mathcal L$ have $\mean_1\ne\mean_2$, the policy KL$_{\inf}$-UCB satisfies, for the sub-optimal arm $a$,
+\begin{equation*}
+\limsup_{T\to\infty}\frac{\Enu_\nu[\Ng_a(T)]}{\log T}\ \le\ \frac1{\inf\{\KL(\nu_a,Q):Q\in\mathcal L,\ \mean(Q)\ge\ms\}} .
+\end{equation*}
+\end{lemma}
+
+The next result is used for Proposition~\ref{prop:pair}. Such sets were built before by \citet[Theorem~3]{ZCYC19}, for tests of goodness of fit. We use the version of \citet{Ram26}, who writes $Q$ for the known law and $P$ for the others.
+
+\begin{lemma}[{From \citet{Ram26}, proof of Theorem~6, (11)}]\label{cite:Ram26-thm6}
+\uses{def:instance}
+\dt{s:like}For every law $P$ on $\R$ there are measurable sets $\Like_n(P)\subset\R^n$, $n\ge1$, such that $P^{\otimes n}(\Like_n(P))\to1$ and, for every law $R$ on $\R$,
+\begin{equation*}
+\liminf_{n\to\infty}\,-\frac1n\log R^{\otimes n}(\Like_n(P))\ \ge\ \KL(P,R) .
+\end{equation*}
+\end{lemma}
+
+A sample in $\Like_n(P)$ looks like a sample of $P$: the empirical frequencies of the first $n$ sets of a countable generating algebra are at distance at most $n^{-1/4}$ from their probabilities.
+
+%======================================================================
+\section{Proof of the transfer along a schedule}\label{sec:pf-schedule}
+
+This appendix proves Theorem~\ref{thm:schedule}. We fix a class $\cF$, a logarithmic box $\bx$, a grid, an admissible schedule with $\Ac$ and $k_0$, a guard $\Gd$ if there is one, as in one of the cases (a), (b), (c) of the theorem, and an instance $\nu$ of elements of $\cF$ with a sub-optimal arm. We write $\PP$ and $\E$ for $\Pnu_\nu$ and $\Enu_\nu$. ``For $j$ large'' means: for every $j$ larger than a number that depends on $\bx,\bb_0,\nu,K,\Ac,\Gd$. ``For $k$ large'' may also depend on the grid and the schedule.
+
+Algorithm~\ref{alg:lift} summarises Definition~\ref{def:lift}.
+
+\begin{algorithm}[ht]
+\caption{\texttt{Lift} (a box $\protect\bx$, a schedule and possibly a guard)}\label{alg:lift}
+\begin{algorithmic}[1]
+\For{$t=1,\dots,\s_1$} pull the arm with the smallest count \EndFor
+\For{$k=1,2,\dots$}
+  \State read the rewards up to $\s_k$; run the duels of level $\tst_k$ against the arms with at least $\Vd_{\tst_k}$ samples
+  \State leader $\ld_k\gets$ the arm that wins most majority votes among these arms
+  \State reject every arm that is beaten nearly unanimously by some arm, with the samples at hand and the consent of the guard, as in~\eqref{eq:reject}
+  \For{$t=\s_k+1,\dots,\s_{k+1}$}
+    \State $\nt_c(t)\gets$ the planned number~\eqref{eq:plan} if $c$ is rejected and its samples suffice for it, $\Vd_{\lev_t}$ otherwise
+    \State pull the least pulled arm among those with $\Ng_c(t-1)<\nt_c(t)$, or $\ld_k$ if there is none
+  \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Preliminaries}
+
+\begin{lemma}[parameters]\label{lem:params}
+\uses{def:params}
+The sequences $\bb_j,\Td_j,\md_j,\Jd_j,\Vd_j$ are non-decreasing. For every $j\ge1$, $\Td_j\ge3$, $\Td_j\le2e^{\bb_0}j^{1/16}$, $j/\bb_j\le\md_j\le4j$ and $\Vd_j\le32\,e^{\bb_0}j^{17/16}$.
+\end{lemma}
+\begin{proof}
+\uses{def:params}
+Only the monotonicity of $\md_j$ is not immediate. Extend $\bb_j$ and $\et_j$ to real $j\ge1$. The logarithmic derivative of $(1+2\bb_j^{-1/2})\,j/\bb_j$ is
+\begin{equation*}
+\frac1j-\frac1{16j}\cdot\frac1{\bb_j}-\frac1{16j}\cdot\frac{\bb_j^{-3/2}}{1+2\bb_j^{-1/2}}\ \ge\ \frac1j-\frac2{16j}\ >\ 0,
+\end{equation*}
+since $\bb_j\ge1$. So this function increases, and $\md_j$ is non-decreasing. As $\bb_j\ge1$, $\Td_j\ge\lceil e\rceil=3$ and $\Td_j\le2e^{\bb_j}=2e^{\bb_0}j^{1/16}$. As $\et_j\le1$, $\md_j\le3j/\bb_j+1\le4j$. The last bound follows.
+\end{proof}
+
+\begin{definition}[mean costs]\label{def:cost}
+\uses{def:instance, def:box, def:params}
+\dt{s:yd}For two arms $c\ne d$ and $j\ge1$, $\yd_j(c,d)$ is the mean number of pulls of arm $1$ in $\Td_j$ rounds when $\bx$ plays $(\nu_c,\nu_d)$. \dt{s:yb}For a sub-optimal arm $a$, $\yb_j:=\max\{\yd_j(a,o):o\text{ optimal}\}$.
+\end{definition}
+
+\begin{lemma}[chains]\label{lem:chain}
+\uses{def:duel, def:learner, def:box, def:params, def:cost}
+Let $c\ne d$ be arms and $j\ge1$.
+\begin{enumerate}[label=(\roman*)]
+\item The pairs $(\Yd_{j,\kappa}(c,d),\Zd_{j,\kappa}(c,d))_{\kappa\ge1}$ are i.i.d., with the law of $(\Ng_1(\Td_j),\1(\Ng_1(\Td_j)\le\Td_j/2))$ when $\bx$ plays $(\nu_c,\nu_d)$.
+\item The first $n$ duels read the first $\sum_{\kappa\le n}\Yd_{j,\kappa}(c,d)$ elements of the stack of $c$ and the first $n\Td_j-\sum_{\kappa\le n}\Yd_{j,\kappa}(c,d)$ elements of the stack of $d$; both numbers are at most $n\Td_j$.
+\item $j\mapsto\yd_j(c,d)$ is non-decreasing.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{def:duel, def:learner, def:box, def:cost, lem:params}
+(i) Let $M_1,M_2$ be the numbers of elements read in the first duel in the two stacks. The event $\{M_1=n_1,M_2=n_2\}$ and the outcome of the duel on it depend only on $\U_{j,c,d,1}$ and on the first $n_1$ and $n_2$ elements. So, given the first duel, the unread elements are again independent with laws $\nu_c$ and $\nu_d$, and independent of the other uniform variables. The first duel has the
+announced law by Definition~\ref{def:learner}. The claim follows by induction on the number of duels.
+
+(ii) Each duel reads $\Td_j$ elements, in order. (iii) The box is one learner for all horizons, so $\Ng_1(\Td_j)$ is non-decreasing in $j$ for a fixed instance.
+\end{proof}
+
+\subsection{The errors of the tests}
+
+\begin{definition}[failures]\label{def:bad}
+\uses{def:instance, def:params, def:duel, def:schedule, def:lift, def:cost, def:guard}
+\dt{s:bad}For $j\ge1$ we define four events, which depend only on the stacks, on $\U$ and on $j$.
+\begin{itemize}
+\item $\Bad1_j$: for some arms $c<d$ with $\mean_c\ne\mean_d$, the vote of the first $4\md_j$ duels of the chain $(c,d)$, as in point 1 of Definition~\ref{def:lift}, designates the better arm as the loser.
+\item $\Bad2_j$: for some optimal arm $o$ and some sub-optimal arm $d$, $\sum_{\kappa\le\md_j}\Zd_{j,\kappa}(o,d)\ge(1-\et_j)\md_j$.
+\item $\Bad3_j$: for some sub-optimal arm $c$ and some optimal arm $o$, one of the following holds:
+\begin{equation*}
+|\Yb_j(c,o)-\yd_j(c,o)|>1,\quad\Sd_j(c,o)>\md_j(\yd_j(c,o)+1),\quad\sum_{\kappa\le\md_j}\Zd_{j,\kappa}(c,o)<(1-\et_j)\md_j .
+\end{equation*}
+\item $\Bad4_j$ is empty if there is no guard. Otherwise, for each sub-optimal arm $c$ and each optimal arm $o$, let $c_{c,o}$ be a constant $c$ given by (G1) for $(P,Q):=(\nu_c,\nu_o)$, larger than $\Ki(\nu_c,\ms)$ if the guard is strong. Then $\Bad4_j$ is the event that, for some such $c,o$, with $n:=\Sd_j(c,o)$,
+\begin{equation*}
+n<\md_j(\yd_j(c,o)-1)\qquad\text{or}\qquad\Gd\big(\X_{c,1},\dots,\X_{c,n};\,\X_{o,1},\dots,\X_{o,\Vd_j}\big)<c_{c,o}\,n ,
+\end{equation*}
+where only the first inequality is considered if $n=0$.
+\end{itemize}
+For $k\ge1$ and $j:=\tst_k$, $\Rej_k$ is the event that, for some optimal arm $o$ and some sub-optimal arm $d$, the inequality of $\Bad2_j$ holds and $\sz_k(o,d)<\infty$. So $\Rej_k\subset\Bad2_{\tst_k}$.
+\end{definition}
+
+The next lemma is used for the duels, and again in Appendix~\ref{sec:pf-lower}.
+
+\begin{lemma}[votes]\label{lem:votes}
+For every $\kappa_0\ge1$ there is $b_0<\infty$ with the following property. Let $b\ge b_0$, $\eta:=b^{-1/2}$, and let $j\ge1$ and $m\ge(1+2\eta)j/b$ be integers. Let $4m$ independent verdicts be wrong with the same probability $q\le4\kappa_0\,b\,e^{-b}$. Then
+\begin{enumerate}[label=(\roman*)]
+\item with probability at most $e^{-(1+\eta/4)j}$, at least $(1-\eta)m$ of the first $m$ verdicts are wrong;
+\item with probability at most $e^{-3j/2}$, at least $2m$ of the $4m$ verdicts are wrong;
+\item with probability at most $e^{-m/(2b)}$, more than $\eta m$ of the first $m$ verdicts are wrong.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+If at least $r$ of $n$ independent verdicts are wrong, some set of $\lceil r\rceil$ of them has only wrong verdicts. By the union bound over the at most $2^n$ sets, this has probability at most $2^nq^r$.
+
+(i) With $n:=m$ and $r:=(1-\eta)m$, the logarithm of this bound satisfies
+\begin{align*}
+m\log2+(1-\eta)m\log q&\le-m\big[(1-\eta)b-\log(8\kappa_0b)\big] && \why{$\log q\le\log(4\kappa_0b)-b$ and $4\kappa_0b\ge1$}\\
+&\le-mb\big(1-\tfrac54\eta\big) && \why{$\log(8\kappa_0b)\le\tfrac14b^{1/2}=\tfrac14\eta b$ for $b$ large}\\
+&\le-(1+2\eta)\big(1-\tfrac54\eta\big)j && \why{$mb\ge(1+2\eta)j$}\\
+&\le-\big(1+\tfrac14\eta\big)j && \why{$\eta\le\tfrac15$ for $b$ large} .
+\end{align*}
+
+(ii) With $n:=4m$ and $r:=2m$,
+\begin{align*}
+4m\log2+2m\log q&\le-2m\big[b-\log(16\kappa_0b)\big] && \why{$\log q\le\log(4\kappa_0b)-b$}\\
+&\le-\tfrac32\,mb\ \le\ -\tfrac32\,j && \why{$b$ large; $mb\ge j$} .
+\end{align*}
+
+(iii) For $b$ large, $q\le\eta/2$. Hoeffding's inequality gives the bound $\exp(-2m(\eta/2)^2)$, which is $e^{-m/(2b)}$.
+\end{proof}
+
+\begin{lemma}[one duel]\label{lem:oneduel}
+\uses{def:instance, def:box, def:params, def:duel, lem:votes}
+Let $P,Q\in\cF$ with $\mean(P)\ne\mean(Q)$. There is $\kappa_0\ge1$, which depends on $\bx,P,Q$ only, such that for every $j\ge1$, when $\bx$ plays the instance $(P,Q)$ for $\Td_j$ rounds, the verdict of Definition~\ref{def:duel} is wrong with probability at most $4\kappa_0\,\bb_j\,e^{-\bb_j}$. Consequently, for $j$ larger than a number that depends on $\bx,\bb_0,P,Q$, the bounds (i) to (iii) of Lemma~\ref{lem:votes} hold for the verdicts of $4\md_j$ independent such runs, with $b:=\bb_j$, $\eta=\et_j$ and $m:=\md_j$.
+\end{lemma}
+\begin{proof}
+\uses{def:box, def:params, def:duel, lem:votes}
+The verdict is ``arm $1$ is worse'' if $\Ng_1(\Td_j)\le\Td_j/2$. If $\mean(P)<\mean(Q)$, it is wrong when $\Ng_1(\Td_j)>\Td_j/2$. If $\mean(P)>\mean(Q)$, it is wrong when $\Ng_1(\Td_j)\le\Td_j/2$, that is $\Ng_2(\Td_j)\ge\Td_j/2$. In both cases the box has pulled the worse arm at least $\Td_j/2$ times.
+
+As $\bx$ is logarithmic, there is $\kappa_0\ge1$ such that the expected number of pulls of the worse arm in $T$ rounds is at most $\kappa_0\log T$, for every $T\ge2$. So the probability $q$ of a wrong verdict satisfies
+\begin{align*}
+q&\le\frac{2\,\kappa_0\log\Td_j}{\Td_j} && \why{Markov's inequality}\\
+&\le4\kappa_0\,\bb_j\,e^{-\bb_j} && \why{$e^{\bb_j}\le\Td_j\le e^{2\bb_j}$} .
+\end{align*}
+Lemma~\ref{lem:votes} applies when $\bb_j\ge b_0$, which holds for $j$ large because $\bb_j\to\infty$. Its condition on $m$ is the definition of $\md_j$.
+\end{proof}
+
+\begin{lemma}[errors]\label{lem:errors}
+\uses{def:instance, def:box, def:params, def:bad}
+For $j$ large, $\PP(\Bad1_j)\le K^2e^{-3j/2}$, $\PP(\Bad2_j)\le K^2e^{-(1+\et_j/4)j}$ and $\PP(\Bad3_j)\le e^{-j^{1/3}}$.
+\end{lemma}
+\begin{proof}
+\uses{def:params, def:duel, def:lift, def:cost, def:bad, lem:params, lem:chain, lem:votes, lem:oneduel}
+By Lemma~\ref{lem:chain}(i), the duels of the chain $(c,d)$ are independent runs of $\bx$ on $(\nu_c,\nu_d)$. If $\mean_c\ne\mean_d$, Lemma~\ref{lem:oneduel} applies to them for $j$ large.
+
+\stp{1}{$\Bad1_j$ and $\Bad2_j$} If the vote of the first $4\md_j$ duels is wrong, at least $2\md_j$ verdicts are wrong. So Lemma~\ref{lem:votes}(ii) bounds $\PP(\Bad1_j)$, and Lemma~\ref{lem:votes}(i) bounds $\PP(\Bad2_j)$, with at most $K^2$ pairs of arms in each case.
+
+\stp{2}{$\Bad3_j$} Let $c$ be sub-optimal and $o$ optimal. By Lemma~\ref{lem:chain}(i), $\Yb_j(c,o)$ and $\Sd_j(c,o)/\md_j$ are means of $\Jd_j$ and $\md_j$ i.i.d.\ variables in $[0,\Td_j]$, with expectation $\yd_j(c,o)$. By Hoeffding's inequality, the first two conditions have probability at most
+\begin{equation*}
+2\exp\Big(-\frac{2\Jd_j}{\Td_j^2}\Big)+\exp\Big(-\frac{2\md_j}{\Td_j^2}\Big).
+\end{equation*}
+Here $\Jd_j\ge j^{1/2}$, $\md_j\ge j/\bb_j$ and $\Td_j^2\le4e^{2\bb_0}j^{1/8}$ (Lemma~\ref{lem:params}). For the third condition, more than $\et_j\md_j$ verdicts of the chain $(c,o)$ are wrong. By Lemma~\ref{lem:votes}(iii), this has probability at most $e^{-\md_j/(2\bb_j)}\le\exp(-j/(2\bb_j^2))$. For $j$ large, the sum of these terms over
+the pairs is at most $e^{-j^{1/3}}$.
+\end{proof}
+
+The last lemma of this subsection is used only if there is a guard. Item (i) says that the guard does not disturb the right rejections, item (ii) that the exceptions are rare, and item (iii) that the wrong rejections become less likely.
+
+\begin{lemma}[what a guard brings]\label{lem:gain}
+\uses{def:instance, def:params, def:lift, def:schedule, def:guard, def:bad}
+Suppose that there is a guard, as in case (b) or (c) of Theorem~\ref{thm:schedule}.
+\begin{enumerate}[label=(\roman*)]
+\item For $k$ large, if $\Bad4_{\tst_k}$ does not hold, then $\sz_k(c,o)=\Sd_{\tst_k}(c,o)$ for every sub-optimal arm $c$ and every optimal arm $o$.
+\item For every integer $A\ge1$, $\sum_{j\ge1}\Vd_{Aj}\,\PP(\Bad4_j)<\infty$.
+\item There are $\eta\in(0,1/4]$ and $C_1<\infty$, which depend on $\nu$ and $\Gd$ only, such that for $k$ large, with $j:=\tst_k$,
+\begin{equation*}
+\PP(\Rej_k)\ \le\ C_1\exp\Big(-\Big(1+\eta\,\cf_k+\frac{\et_j}4\Big)j\Big) .
+\end{equation*}
+\end{enumerate}
+\end{lemma}
+\paragraph{Idea for (iii)} Suppose that an optimal arm $o$ is rejected against $d$. The guard has seen samples of $o$ that are more likely under another law $R'$ than under $\nu_o$, by a factor $e^{\eta\cf_kj}$. With $R'$ in place of $\nu_o$, arm $o$ is still better than $d$, and the box protects it: the rejection has a probability at most $e^{-j}$. The change of law multiplies the two factors.
+
+\begin{proof}
+\uses{def:instance, def:learner, def:box, def:params, def:duel, def:lift, def:schedule, def:guard, def:cost, def:bad, lem:params, lem:chain, lem:votes, lem:oneduel, lem:errors, lem:boxlower}
+\stp{1}{the right rejections use many samples} Let $c$ be sub-optimal and $o$ optimal. By Definition~\ref{def:guard}, $\Ki(\nu_c,\ms)<\infty$. By Lemma~\ref{lem:boxlower} (\emph{lower bound for a box}), it is positive, and
+\begin{equation}\label{eq:sizelow}
+\liminf_{j\to\infty}\frac{\md_j(\yd_j(c,o)-1)}j\ \ge\ \liminf_{j\to\infty}\frac{\yd_j(c,o)-1}{\bb_j}\ \ge\ \frac1{\Ki(\nu_c,\ms)} ,
+\end{equation}
+since $\md_j\ge j/\bb_j$, $\log\Td_j\ge\bb_j$ and $\bb_j\to\infty$.
+
+\stp{2}{item (i)} Let $j:=\tst_k$. If $\cf_k=0$ there is nothing to prove. Otherwise, as $\Bad4_j$ does not hold, for $n:=\Sd_j(c,o)$,
+\begin{align*}
+\Gd\big(\X_{c,1},\dots,\X_{c,n};\,\X_{o,1},\dots,\X_{o,\Vd_j}\big)&\ge c_{c,o}\,\md_j(\yd_j(c,o)-1) && \why{definition of $\Bad4_j$}\\
+&\ge\Big(\frac{c_{c,o}}{\Ki(\nu_c,\ms)}-o(1)\Big)\,j && \why{by~\eqref{eq:sizelow}}\\
+&\ge\cf_k\,j && \why{$k$ large} .
+\end{align*}
+The last line holds in case (b) because $\cf_k\to0$, and in case (c) because $\cf_k\le1$ and $c_{c,o}>\Ki(\nu_c,\ms)$. So $\sz_k(c,o)=\Sd_j(c,o)$.
+
+\stp{3}{item (ii)} By Hoeffding's inequality, as in Step~2 of the proof of Lemma~\ref{lem:errors}, $\Sd_j(c,o)<\md_j(\yd_j(c,o)-1)$ has probability at most $\exp(-2\md_j/\Td_j^2)$. Otherwise, by~\eqref{eq:sizelow}, there is $v>0$ with
+\begin{equation*}
+vj\ \le\ \Sd_j(c,o)\ \le\ \md_j\Td_j\ \le\ \Vd_j\qquad(j\text{ large}),
+\end{equation*}
+since a duel reads at most $\Td_j$ elements.
+By (G1) with $n':=\Vd_j$ and a union bound over the possible values $n$ of $\Sd_j(c,o)$, the second inequality of $\Bad4_j$ then has probability at most
+\begin{equation*}
+\sum_{vj\le n\le\Vd_j}C\exp\big(-n^{1/C}\big)\ \le\ C\,\Vd_j\exp\big(-(vj)^{1/C}\big) .
+\end{equation*}
+By Lemma~\ref{lem:params}, $\Vd_{Aj}$ and $\Vd_j$ are at most polynomial in $j$, and $\md_j/\Td_j^2\ge j^{1/2}$ for $j$ large. So the series converges.
+
+\stp{4}{item (iii), the change of law} If $\cf_k=0$, the claim follows from Lemma~\ref{lem:errors}. Let $\cf_k>0$ and $j:=\tst_k$. Let $o$ be optimal and $d$ sub-optimal. Let $R'$ and $\eta$ be given by (G2) for $(R,Q):=(\nu_o,\nu_d)$, and let $\nu'$ be the instance $\nu$ with $R'$ in place of $\nu_o$. We consider three events.
+\begin{itemize}
+\item $E$ is the event of (G2) for $Z_i:=\X_{d,i}$ and $n':=\Vd_j$. As $\Vd_j\ge4j\Td_j/\bb_j$ and $\Td_j/\bb_j\to\infty$, we have $\PP(E^c)\le\eta^{-1}e^{-\eta\Vd_j}\le\eta^{-1}e^{-2j}$ for $j$ large.
+\item $A$ is the event $\sum_{\kappa\le\md_j}\Zd_{j,\kappa}(o,d)\ge(1-\et_j)\md_j$.
+\item $A'$ is the event $A\cap\{\sz_k(o,d)<\infty\}$.
+\end{itemize}
+Consider the $\sigma$-algebras generated by $\U$, by the stacks of all the arms except $o$ and by the first $n$ elements of the stack of $o$, for $n\ge0$. The duels read this stack in order, so $\Sd_j(o,d)$ is a stopping time. Hence $\sz:=\sz_k(o,d)$ is one too, and $A'\cap E$ is known at time $\sz$. On $A'\cap E$, by~\eqref{eq:size} and (G2),
+\begin{equation*}
+\prod_{i\le\sz}\frac{dR'}{d\nu_o}(\X_{o,i})\ \ge\ \eta\,e^{\eta\,\cf_k\,j} .
+\end{equation*}
+Hence
+\begin{align*}
+\Pnu_\nu(A'\cap E)&=\Enu_{\nu'}\Big[\1_{A'\cap E}\prod_{i\le\sz}\Big(\frac{dR'}{d\nu_o}(\X_{o,i})\Big)^{-1}\Big] && \why{change of law of the stack of $o$}\\
+&\le\eta^{-1}e^{-\eta\,\cf_k\,j}\ \Pnu_{\nu'}(A) && \why{the previous display; $A'\subset A$} .
+\end{align*}
+
+\stp{5}{item (iii), conclusion} In $\nu'$, whose laws are in $\cF$, the law $R'$ of $o$ has a mean larger than $\mean_d$. So the verdict ``$o$ is worse than $d$'' is wrong in $\nu'$ too. By Lemma~\ref{lem:oneduel} for the laws $R'$ and $\nu_d$, and Lemma~\ref{lem:votes}(i), $\Pnu_{\nu'}(A)\le e^{-(1+\et_j/4)j}$ for $j$ large. With the bound on $E^c$,
+\begin{equation*}
+\Pnu_\nu(A')\ \le\ \eta^{-1}e^{-(1+\eta\,\cf_k+\et_j/4)j}+\eta^{-1}e^{-2j} .
+\end{equation*}
+As $\eta\,\cf_k+\et_j/4\le1$, the second term is at most the first one. We sum over the pairs $(o,d)$, and take for $\eta$ the smallest of their constants.
+\end{proof}
+
+\subsection{What a period provides}
+
+\begin{lemma}[service]\label{lem:service}
+\uses{def:lift, def:schedule, def:params}
+Let $k\ge k_0$. There is a round $t\in(\s_k,\s_{k+1}]$ with $\lev_t\ge\tst_{k+1}$ and $\Ng_c(\s_{k+1})\ge\nt_c(t)$ for every arm $c$. Consequently:
+\begin{enumerate}[label=(\roman*)]
+\item the leader $\ld_k$ and every arm that is not rejected at $\s_k$ belong to $\We_{k+1}$;
+\item $\Ng_c(\s_{k+1})\ge2\md_{\tst_{k+1}}$ for every arm $c$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{def:lift, def:schedule, def:params, lem:params}
+Let $\Vd:=\Vd_{\lev_{\s_{k+1}}}$. Call a round $t\in(\s_k,\s_{k+1}]$ \emph{needy} if some arm $c$ has $\Ng_c(t-1)<\nt_c(t)$. In a needy round, the arm pulled has a count smaller than $\nt_c(t)\le\Vd_{\lev_t}\le\Vd$ before the pull. So each arm is pulled in at most $\Vd$ needy rounds, and there are at most $K\Vd$ needy rounds. By (S2), some round $t$ of the period with $\lev_t\ge\tst_{k+1}$ is not needy.
+Then $\Ng_c(\s_{k+1})\ge\Ng_c(t-1)\ge\nt_c(t)$ for every $c$.
+
+(i) For these arms $\nt_c(t)=\Vd_{\lev_t}\ge\Vd_{\tst_{k+1}}$: the leader is never rejected. (ii) By~\eqref{eq:plan}, $\nt_c(t)\ge\min(\Vd_{\lev_t},2\md_{\lev_t})=2\md_{\lev_t}\ge2\md_{\tst_{k+1}}$.
+\end{proof}
+
+\begin{lemma}[a wrong leader has a cause]\label{lem:leader}
+\uses{def:instance, def:lift, def:schedule, def:bad}
+Let $k\ge k_0+1$. If $\ld_k$ is sub-optimal, then $\Bad1_{\tst_k}\cup\Bad1_{\tst_{k-1}}\cup\Rej_{k-1}$ holds.
+\end{lemma}
+\begin{proof}
+\uses{def:lift, def:schedule, def:bad, lem:service}
+Suppose that none of the three events holds and that $\ld_k$ is sub-optimal.
+
+\emph{A remark on votes.} Let $k'\in\{k-1,k\}$ and suppose that $\We_{k'}$ contains an optimal arm. As $\Bad1_{\tst_{k'}}$ does not hold, each optimal arm of $\We_{k'}$ beats all the sub-optimal arms of $\We_{k'}$, whose number is denoted by $q$. A sub-optimal arm of $\We_{k'}$ has at most $q-1$ wins. So the arm with most wins is optimal: $\ld_{k'}$ is optimal.
+
+Hence $\We_k$ contains no optimal arm. By Lemma~\ref{lem:service}(i), applied to $k-1$, the leader $\ld_{k-1}$ is in $\We_k$, so it is sub-optimal, and every optimal arm $o$ was rejected at $\s_{k-1}$. So there is $d\in\We_{k-1}$ such that~\eqref{eq:reject} holds for $(o,d)$ at level $\tst_{k-1}$. By the remark, $\We_{k-1}$ contains no optimal arm, since $\ld_{k-1}$ is sub-optimal. So
+$d$ is sub-optimal, and $\Rej_{k-1}$ holds: a contradiction.
+\end{proof}
+
+\begin{lemma}[planning]\label{lem:plan}
+\uses{def:instance, def:box, def:params, def:lift, def:schedule, def:cost, def:bad}
+Let $a$ be a sub-optimal arm. For $k$ large, if $\ld_{k-1}$ and $\ld_k$ are optimal and $\Bad3_j\cup\Bad4_j$ holds for no $j\in[\tst_{k-1},\Ac\,\tst_k]$, then $\nt_a(t)\le\md_{\lev_t}(\yb_{\lev_t}+3)$ for every $t\in(\s_k,\s_{k+1}]$.
+\end{lemma}
+\paragraph{Idea} The target at a round $u$ of the period before $\s_k$ was computed for the level of $u$, which is at least $\tst_k$. As the cost of a test increases with its level, the samples suffice for the test at $\s_k$. Hence $a$ is rejected at $\s_k$, and its next target is the planned number.
+
+\begin{proof}
+\uses{def:box, def:params, def:lift, def:schedule, def:duel, def:cost, def:bad, lem:params, lem:chain, lem:service, lem:gain}
+Let $k\ge k_0+1$. By (S1), and as $\tst_k\le\lev_{\s_k}$, all the levels used below are in $[\tst_{k-1},\Ac\,\tst_k]$.
+
+\stp{1}{$a$ is rejected at $\s_k$} Let $i:=\tst_k$ and $o:=\ld_{k-1}$. By Lemma~\ref{lem:service}, $o\in\We_k$, and there is a round $u$ of the period $(\s_{k-1},\s_k]$ with
+\begin{equation*}
+j:=\lev_u\ \ge\ i\qquad\text{and}\qquad\Ng_a(\s_k)\ \ge\ \nt_a(u) .
+\end{equation*}
+We check the two halves of~\eqref{eq:reject} for $(c,d)=(a,o)$. The first one holds because the third condition of $\Bad3_i$ fails.
+
+For the second one, we have $\sz_k(a,o)=\Sd_i(a,o)$: by definition if $\cf_k=0$, and by Lemma~\ref{lem:gain}(i) otherwise, for $k$ large. So it remains to show that $\Sd_i(a,o)\le\Ng_a(\s_k)$.
+
+If $\nt_a(u)=\Vd_j$, then $\Ng_a(\s_k)\ge\Vd_j\ge\md_i\Td_i\ge\Sd_i(a,o)$. Otherwise
+\begin{align*}
+\Ng_a(\s_k)&\ge\md_j\big(\Yb_j(a,o)+2\big) && \why{by~\eqref{eq:plan}}\\
+&\ge\md_j\big(\yd_j(a,o)+1\big) && \why{$\Bad3_j$ fails}\\
+&\ge\md_i\big(\yd_i(a,o)+1\big) && \why{$j\ge i$; Lemmas~\ref{lem:params} and~\ref{lem:chain}(iii)}\\
+&\ge\Sd_i(a,o) && \why{$\Bad3_i$ fails} .
+\end{align*}
+
+\stp{2}{the plan is available} Let $t\in(\s_k,\s_{k+1}]$, $j:=\lev_t$, and now $o:=\ld_k$. By (S1), $\tst_k\le j\le\Ac\,\tst_k$. We check the two conditions of~\eqref{eq:avail}. First,
+\begin{align*}
+\Jd_j\Yb_j(a,o)&\le\Jd_j\big(\yd_j(a,o)+1\big) && \why{$\Bad3_j$ fails}\\
+&\le2\,\md_{\tst_k}\ \le\ \Ng_a(\s_k) && \why{$k$ large; Lemma~\ref{lem:service}(ii)} .
+\end{align*}
+The second inequality holds because the left-hand side is $O(\sqrt j\,\log\Td_j)$, the box being logarithmic, while $j\le\Ac\,\tst_k$, $\md_{\tst_k}\ge\tst_k/\bb_{\tst_k}$ and $\tst_k\to\infty$ by (S3). Second, $\ld_k\in\We_k$, which is not empty by Step~1. So
+\begin{align*}
+\Ng_o(\s_k)&\ge\Vd_{\tst_k}\ =\ 4\md_{\tst_k}\Td_{\tst_k} && \why{definition of $\We_k$}\\
+&\ge\Jd_j\Td_j && \why{$k$ large, as $\Jd_j\Td_j=O(\tst_k^{9/16})$} .
+\end{align*}
+
+\stp{3}{conclusion} By Steps 1 and 2 (note that $a\ne\ld_k$), $\nt_a(t)$ is given by~\eqref{eq:plan}. As $\Bad3_j$ fails, $\nt_a(t)\le\md_j(\yd_j(a,o)+3)$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:schedule}}\label{sec:pf-thm:schedule}
+
+\paragraph{Idea} We bound $\Ng_a(t)$ by the pulls as a leader, plus the largest target. The first term is small because a wrong leader is unlikely, and the second is the planned number except on failures, which are counted by level.
+
+\begin{proof}
+\proves{thm:schedule}
+\uses{def:instance, def:learner, def:box, def:params, def:schedule, def:lift, def:guard, def:cost, def:bad, lem:params, lem:errors, lem:gain, lem:leader, lem:plan}
+Let $\eta$ and $C_1$ be given by Lemma~\ref{lem:gain}(iii); without a guard, let $\eta:=1/4$ and $C_1:=K^2$. By (S3) with $\delta=1$, $\tst_k\ge\frac12\log\s_{k+2}$ for $k$ large, so $\tst_k\to\infty$. Let $k_1\ge k_0+3$ be such that, for $k\ge k_1-2$:
+\begin{itemize}
+\item Lemma~\ref{lem:plan} and, with a guard, Lemma~\ref{lem:gain}(iii) apply to $k$, and Lemma~\ref{lem:errors} applies to every level $j\ge\tst_k$;
+\item $\s_{k+2}\le\exp((1+\eta\,\cf_k)\,\tst_k)$, by (S3) with $\delta=\eta$.
+\end{itemize}
+Let $t>\s_{k_1}$.
+
+\stp{1}{decomposition} Let $L_k(t)$ be the number of rounds $u\le t$ in $(\s_k,\s_{k+1}]$. If the leader $\ld_k$ is not $a$, then in the period $(\s_k,\s_{k+1}]$ arm $a$ is pulled at round $u$ only if $\Ng_a(u-1)<\nt_a(u)$. Let $u\le t$ be the last such round after $\s_{k_1}$, if it exists. Then
+$\Ng_a(u)\le\nt_a(u)+1$, and after $u$ arm $a$ is pulled only in periods where it is the leader. Hence
+\begin{equation*}
+\Ng_a(t)\ \le\ \s_{k_1}+1+\underbrace{\sum_{k\ge k_1}L_k(t)\,\1(\ld_k=a)}_{F}+\underbrace{\max\big\{\nt_a(u):\ u\in(\s_k,\s_{k+1}],\ k\ge k_1,\ u\le t,\ \ld_k\ne a\big\}}_{M} .
+\end{equation*}
+
+\stp{2}{wrong leaders} Let $k\ge k_1$ and $j:=\tst_{k-1}\le\tst_k$. Let $w_k:=(2K^2+C_1)\,e^{-\et_jj/4}$. Then
+\begin{align*}
+\PP(\ld_k=a)&\le\PP(\Bad1_{\tst_k})+\PP(\Bad1_j)+\PP(\Rej_{k-1}) && \why{Lemma~\ref{lem:leader}}\\
+&\le2K^2e^{-3j/2}+C_1e^{-(1+\eta\,\cf_{k-1}+\et_j/4)j} && \why{Lemmas~\ref{lem:errors} and~\ref{lem:gain}(iii); $\Rej_{k-1}\subset\Bad2_j$}\\
+&\le w_k\,e^{-(1+\eta\,\cf_{k-1})j}\ \le\ \frac{w_k}{\s_{k+1}} && \why{$\eta\,\cf_{k-1}+\tfrac14\et_j\le\tfrac12$; choice of $k_1$} .
+\end{align*}
+Since $\et_jj\to\infty$, $w_k\to0$. Hence
+\begin{align*}
+\E[F]&\le\sum_{k\ge k_1}w_k\,\frac{L_k(t)}{\s_{k+1}} && \why{the bound on $\PP(\ld_k=a)$}\\
+&\le\sum_{k\ge k_1}w_k\int_{\s_k}^{\s_{k+1}}\1(v\le t)\,\frac{dv}v && \why{$1/\s_{k+1}\le1/v$ for $v\le\s_{k+1}$}\\
+&=o(\log t) && \why{$w_k\to0$} .
+\end{align*}
+
+\stp{3}{targets} Let $u\le t$ be in the period $(\s_k,\s_{k+1}]$ with $k\ge k_1$ and $\ld_k\ne a$. If the hypotheses of Lemma~\ref{lem:plan} hold, $\nt_a(u)\le\md_{\lev_u}(\yb_{\lev_u}+3)$. Otherwise, by Lemma~\ref{lem:leader} applied to $k-1$ and $k$, there is a level $j\ge\tst_{k-2}$ such that $\Bad{}_j:=\Bad1_j\cup\Bad2_j\cup\Bad3_j\cup\Bad4_j$ holds. In this case
+\begin{align*}
+\nt_a(u)&\le\Vd_{\lev_{\s_{k+1}}}\ \le\ \Vd_{\Ac\tst_k} && \why{by (S1)}\\
+&\le\Vd_{\Ac^3\tst_{k-2}}\ \le\ \Vd_{\Ac^3j} && \why{$\tst_{k'}\le\lev_{\s_{k'}}\le\Ac\,\tst_{k'-1}$, twice} .
+\end{align*}
+As $\lev$ is non-decreasing,
+\begin{equation*}
+M\ \le\ \max_{j\le\lev_t}\md_j(\yb_j+3)+\sum_{j\ge\tst_{k_1-2}}\Vd_{\Ac^3j}\,\1(\Bad{}_j) .
+\end{equation*}
+The expectation of the sum is finite. For the first three events, by Lemmas~\ref{lem:errors} and~\ref{lem:params}, it is at most $\sum_j32e^{\bb_0}(\Ac^3j)^{17/16}\cdot(2K^2e^{-j}+e^{-j^{1/3}})$. For $\Bad4_j$, this is Lemma~\ref{lem:gain}(ii).
+
+\stp{4}{the price} By definition of the rate, $\yb_j\le(\Ca+o(1))\log\Td_j=(\Ca+o(1))\bb_j$ as $j\to\infty$. Hence
+\begin{align*}
+\md_j(\yb_j+3)&\le\Big(\frac{(1+2\et_j)\,j}{\bb_j}+1\Big)\big((\Ca+o(1))\bb_j+3\big) && \why{definition of $\md_j$}\\
+&=\Ca\,j+o(j) && \why{$\bb_j\to\infty$ and $\bb_j=O(\log j)$ for $j\ge2$} .
+\end{align*}
+So the maximum in Step~3 is at most $\Ca\lev_t+o(\lev_t)$, because $\lev_t\to\infty$.
+
+\stp{5}{conclusion} If $t\in(\s_k,\s_{k+1}]$ with $k\ge k_0$, then $\lev_t\ge\lev_{\s_k}\ge\tst_k\ge\frac12\log\s_{k+2}\ge\frac12\log t$ for $k$ large. So the $o(\log t)$ of Step~2 is $o(\lev_t)$. Dividing by $\lev_t$, $\limsup_t\E[\Ng_a(t)]/\lev_t\le\Ca$.
+\end{proof}
+
+%======================================================================
+\section{Proofs for the learners of the theorems}\label{sec:pf-main}
+
+This appendix defines the levels of the other learners and checks that all the schedules satisfy (S1)--(S3). Theorem~\ref{thm:main} and Corollary~\ref{cor:equiv} follow.
+
+\subsection{The levels of the other learners}
+
+\begin{definition}[learners with a guard, learners for bounded ratios]\label{def:guardlevels}
+\uses{def:grid, def:infomodel, def:schedule, def:lift, def:levels, def:guard}
+Let $\Gd$ be a guard, $\varepsilon\ge0$ and $X\ge1$. The following learners are \Lift{} with these schedules on a grid $g$.
+\begin{enumerate}[label=(\alph*)]
+\item $\Lift_0^{\Gd}$: the schedule of $\Lift_0^\varepsilon$ with $\varepsilon:=0$, the guard $\Gd$ and $\cf_k:=1$.
+\item $\Lift_2^{\Gd}$: every end is a decision end and the guard is $\Gd$. For $t$ in batch $\ell$, $\lev_t:=\tst_\ell$, with
+\begin{equation*}
+\tst_\ell:=\max_{1\le n\le\ell}\Big\lceil\frac{(\log\tl_{n+1})^2}{\log\tl_n}\Big\rceil,\qquad\cf_\ell:=\min\bigg(1,\ \sqrt{\max\Big(0,\ \frac{\log\tl_{\ell+2}}{\tst_\ell}-1\Big)}\,\bigg).
+\end{equation*}
+\item $\Lift_0^{X,\varepsilon}$: the schedule of $\Lift_0^\varepsilon$ with $\hat x_k:=X$ for every $k\ge1$, without a guard.
+\item $\Lift_2^{X,\varepsilon}$: the schedule of $\Lift_3$ with $\lev_t:=\lceil(1+\varepsilon)X\log\tl_{\ell+1}\rceil$ for $t$ in batch $\ell$, without a guard.
+\end{enumerate}
+\end{definition}
+
+In (b), $\tst_\ell$ is a forecast of $\log\tl_{\ell+2}$, and $\cf_\ell^2$ is its relative error, which the learner sees at $\tl_\ell$. The learners (c) and (d) are used in Appendix~\ref{sec:price} only.
+
+\subsection{The schedules are admissible}
+
+\begin{lemma}[levels]\label{lem:levels}
+\uses{def:grid, def:infomodel, def:guard, def:schedule, def:lift, def:levels, def:guardlevels, def:price}
+Let $\varepsilon>0$ and $X\ge1$.
+\begin{enumerate}[label=(\roman*)]
+\item $\Lift_3\in\Mk{3}$. On every grid with bounded ratios and long batches, its schedule is admissible, and $\lev_{\tl_\ell}=\lceil\log\tl_{\ell+2}\rceil$.
+\item $\Lift_2^{X,\varepsilon}\in\Mk{2}$. On every $g\in\GX_X$, its schedule is admissible, and $\lev_{\tl_\ell}=\lceil(1+\varepsilon)X\log\tl_{\ell+1}\rceil$.
+\item $\Lift_0^{X,\varepsilon}\in\Mk{0}$. If $\limsup_\ell\xg_\ell\le X$, its schedule is admissible, and $\lev_t/\log t\to(1+\varepsilon)X^2$.
+\item $\Lift_0^\varepsilon\in\Mk{0}$. If the grid has limit $x$, its schedule is admissible, and $\limsup_t\lev_t/\log t\le(1+\varepsilon)x^2$.
+\item $\Lift_0^{\Gd}\in\Mk{0}$ for every guard $\Gd$. If the grid has limit $x$, its schedule is admissible, and $\limsup_t\lev_t/\log t\le x^2$.
+\item $\Lift_2^{\Gd}\in\Mk{2}$ for every guard $\Gd$. If the grid has limit $x$ and long batches, its schedule is admissible, $\cf_\ell\to0$, and $\lev_{\tl_\ell}/\log\tl_\ell\to x^2$.
+\end{enumerate}
+\end{lemma}
+\paragraph{Idea} (S1) and (S2) hold because the levels are of the order of $\log t$, which varies by bounded factors, and because the batches kept are much longer than the number of samples of a test. (S3) is the choice of the levels.
+
+\begin{proof}
+\uses{def:grid, def:infomodel, def:schedule, def:lift, def:levels, def:guardlevels, def:price, lem:params}
+\stp{1}{information} During batch $\ell+1$, \Lift{} uses the rewards up to the last decision end $\s_k\le\tl_\ell$, past actions, $\U$, and the numbers $\tst_k$, $\lev_t$ and $\cf_k$. For $\Lift_3$, these are functions of $\tl_{\ell+2}$ and $\tl_{\ell+3}$; for $\Lift_2^{X,\varepsilon}$, of $\tl_{\ell+1}$ and $\tl_{\ell+2}$; for $\Lift_2^{\Gd}$, of $\tl_1,\dots,\tl_{\ell+2}$. For the other learners, whether an end is a decision end depends on the ends up to it. So $\rk_1,\dots,\rk_k$ are functions of
+$\tl_1,\dots,\tl_\ell$, and $\tst_k,\lev_t$ are functions of these numbers and of $t$. In batch $1$, the learner uses the counts only.
+
+In all cases $(\lev_t)$ and $(\tst_k)$ are non-decreasing and $\tst_k\le\lev_{\s_k}$. For the learners of $\Mk{0}$ this uses $\rk_{k}<\lfloor\rk_{k+1}/2\rfloor+1\le\rk_{k+1}$, which holds as $\rk_{k+1}\ge2\rk_k$ and $\rk_{k+1}\ge2$.
+
+\stp{2}{cases (i) and (ii)} The level is constant on each batch, equal to $\tst_{\ell+1}$ on batch $\ell+1$. As the ratios are bounded, $\tst_{\ell+1}\le\Ac\,\tst_\ell$ for an integer $\Ac$: this is (S1). Moreover $\tst_{\ell+1}=O(\log\tl_{\ell+1})$, so for $\ell$ large
+\begin{align*}
+K\,\Vd_{\tst_{\ell+1}}&=O\big((\log\tl_{\ell+1})^{17/16}\big) && \why{Lemma~\ref{lem:params}}\\
+&<(\log\tl_{\ell+1})^{5/4}\ \le\ \Bl_{\ell+1} && \why{$\tfrac{17}{16}<\tfrac54$; long batches} .
+\end{align*}
+This is (S2). (S3) is clear in case (i). In case (ii), it holds since $\log\tl_{\ell+2}\le(1+\varepsilon)X\log\tl_{\ell+1}$ for $\ell$ large.
+
+\stp{3}{the thinned grid} Let $g$ have bounded ratios, and let $\tl_\ell=\rk_{k+1}$. The previous end satisfies $\rk_k\le\tl_{\ell-1}<2\rk_k$. Hence
+\begin{equation}\label{eq:thin}
+\xg_\ell\ \le\ \frac{\log\rk_{k+1}}{\log\rk_k}\ =\ \xg_\ell\,\frac{\log\tl_{\ell-1}}{\log\rk_k}\ \le\ \xg_\ell\Big(1+\frac{\log2}{\log\rk_k}\Big) .
+\end{equation}
+So the ratios of $(\rk_k)$ are bounded, their $\limsup$ is at most $\limsup_\ell\xg_\ell$, and they tend to $x$ if $\xg_\ell\to x$. In particular the factors $\hat x_k$ are bounded, by some $\hat X$ in both cases.
+
+\stp{4}{(S1) and (S2) on the thinned grid} By induction on the periods, and since $\hat x_{k-1}\ge1$ and $\rk_k\ge2\rk_1\ge4$,
+\begin{align*}
+\lev_t&\le(1+\varepsilon)\hat X^2\log t+1 && \why{$t\ge2$}\\
+\tst_k&\ge\log(\rk_k/2)\ \ge\ \tfrac12\log\rk_k && \why{$k\ge2$} .
+\end{align*}
+With Step~3, $\lev_{\rk_{k+1}}=O(\log\rk_{k+1})=O(\tst_k)$: this is (S1).
+
+The rounds $t\in(\rk_k,\rk_{k+1}]$ with $t\ge\lfloor\rk_{k+1}/2\rfloor+1$ satisfy $\lev_t\ge\tst_{k+1}$. There are at least $\rk_{k+1}/2$ of them. By Lemma~\ref{lem:params}, $K\Vd_{\lev_{\rk_{k+1}}}$ is $O((\log\rk_{k+1})^{17/16})$. This is (S2).
+
+\stp{5}{(S3) and the limits} By definition, $\tst_k\ge(1+\varepsilon)\hat x_{k-1}^2\log(\rk_k/2)$ for $k\ge2$.
+
+Case (iii): by Step~3, $\log\rk_{k+2}\le(X^2+o(1))\log\rk_k$, so $\tst_k\ge\log\rk_{k+2}$ for $k$ large. As $\hat x_k=X$, $\lev_t=\lceil(1+\varepsilon)X^2\log t\rceil$ for every $t>\rk_1$.
+
+Case (iv): $\hat x_{k-1}\to x$ and $\log\rk_{k+2}/\log\rk_k\to x^2$. Hence $\tst_k/\log\rk_{k+2}$ has a $\liminf$ at least $1+\varepsilon$. This gives (S3). For $\rk_k<t\le\rk_{k+1}$, $\lev_t$ is the maximum of $1$, of $\lceil(1+\varepsilon)\hat x_k^2\log t\rceil$ and of the numbers $\lceil(1+\varepsilon)\hat x_i^2\log\rk_{i+1}\rceil$ with $i<k$. Given $\delta>0$, $\hat x_i^2\le x^2+\delta$ except for finitely many $i$, which contribute a
+bounded number. So $\limsup_t\lev_t/\log t\le(1+\varepsilon)(x^2+\delta)$.
+
+\stp{6}{case (v)} Steps 3 to 5 hold with $\varepsilon=0$, except for (S3). As $\hat x_{k-1}\to x$ and $\log\rk_{k+2}/\log\rk_k\to x^2$, now $\limsup_k\log\rk_{k+2}/\tst_k\le1$. So for every $\delta>0$, $\log\rk_{k+2}\le(1+\delta)\tst_k$ for $k$ large. As $\cf_k=1$, this is (S3).
+
+\stp{7}{case (vi)} We have $(\log\tl_{n+1})^2/\log\tl_n=\xg_{n+1}^2\log\tl_n$ and $\xg_{n+1}\to x$. Given $\delta>0$, all but finitely many terms $n\le\ell$ of the maximum are at most $(x^2+\delta)\log\tl_\ell+1$, and the term $n=\ell$ is at least $\xg_{\ell+1}^2\log\tl_\ell$. Hence $\tst_\ell/\log\tl_\ell\to x^2$. (S1) and (S2) follow as in Step~2.
+
+Moreover $\log\tl_{\ell+2}/\tst_\ell\to1$, so $\cf_\ell\to0$. For $\ell$ large, $\cf_\ell<1$, and by definition
+\begin{equation*}
+\log\tl_{\ell+2}\ \le\ (1+\cf_\ell^2)\,\tst_\ell\ \le\ (1+\delta\,\cf_\ell)\,\tst_\ell\qquad\text{as soon as }\cf_\ell\le\delta .
+\end{equation*}
+As $\cf_\ell\to0$, this holds for every $\delta>0$ and $\ell$ large: this is (S3).
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main}}\label{sec:pf-thm:main}
+\begin{proof}
+\proves{thm:main}
+\uses{def:instance, def:learner, def:box, def:grid, def:infomodel, def:regular, def:levels, thm:schedule, thm:lower, lem:levels}
+(i) By Lemma~\ref{lem:levels}(i), the schedule is admissible and $\lev_{\tl_\ell}=\lceil\log\tl_{\ell+2}\rceil$. Theorem~\ref{thm:schedule}, at the rounds $t=\tl_\ell$, gives the claim.
+
+(ii) By Lemma~\ref{lem:levels}(iv) and Theorem~\ref{thm:schedule},
+\begin{equation*}
+\limsup_{t\to\infty}\frac{\Enu_\nu[\Ng_a(t)]}{\log t}\ \le\ \Ca\,\limsup_{t\to\infty}\frac{\lev_t}{\log t}\ \le\ (1+\varepsilon)x^2\Ca .
+\end{equation*}
+
+(iii) Now $\Ca\le1/\Ka$. In both cases the ratios are bounded, and (i) or (ii), applied to all instances, shows that the counts of all sub-optimal arms are $O(\log\tl_\ell)$ at the batch ends. So the learner is consistent at the batch ends on $\cF$, and Theorem~\ref{thm:lower}(i) gives
+\begin{equation*}
+\liminf_{\ell\to\infty}\frac{\Enu_\nu[\Ng_a(\tl_\ell)]}{\log\tl_{\ell+2}}\ \ge\ \frac1{\Ka} .
+\end{equation*}
+On a grid with limit $x$, $\log\tl_{\ell+2}/\log\tl_\ell\to x^2$. The last claim is Theorem~\ref{thm:lower}(ii).
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{cor:equiv}}\label{sec:pf-cor:equiv}
+\begin{proof}
+\proves{cor:equiv}
+\uses{def:instance, def:learner, def:box, def:grid, def:infomodel, thm:main}
+(a) implies (b) by Theorem~\ref{thm:main}(ii) with $\varepsilon=1$: $\Ca<\infty$ since the box is logarithmic. Conversely, let $K=2$ and $\tl_\ell:=\ell+1$ for $\ell\ge1$. This is a grid with limit $1$. The learner of (b) on this grid is a learner for two arms, and its counts are $O(\log t)$. As they are at most $t$, the suprema of Definition~\ref{def:box} are finite.
+\end{proof}
+
+%======================================================================
+\section{Proofs for the lower bounds and the four models}\label{sec:pf-lower}
+
+This appendix gives examples of regular pairs, then proves the results of Section~\ref{sec:lower}, in the same order.
+
+\subsection{Examples of regular pairs}\label{sec:pf-prop:regular}
+
+\begin{proposition}[examples of regular pairs]\label{prop:regular}
+\uses{def:instance, def:regular}
+Let $P\in\cF$ and $u>\mean(P)$. In each of the following cases, $(P,u)$ is regular in $\cF$.
+\begin{enumerate}[label=(\roman*)]
+\item $\cF$ is convex and $\Ki(P,u)<\infty$.
+\item $\cF=\{P_\theta:\theta\in\Theta\}$ for an open interval $\Theta$, $\theta\mapsto\mean(P_\theta)$ is continuous and strictly increasing, $(\theta,\theta')\mapsto\KL(P_\theta,P_{\theta'})$ is finite and continuous, non-decreasing in $\theta'$ on $\{\theta'\ge\theta\}$, and $u=\mean(P_\vartheta)$ for some $\vartheta\in\Theta$. Then $\Ki(P_\theta,u)=\KL(P_\theta,P_\vartheta)$.
+\item $\cF$ is the set of all Gaussian laws of positive variance. If $P$ has mean $p$ and variance $\sigma^2$, then
+\begin{equation*}
+\Ki(P,u)=\frac12\log\Big(1+\frac{(u-p)^2}{\sigma^2}\Big).
+\end{equation*}
+\end{enumerate}
+\end{proposition}
+
+In case (i), the two laws $\Ppm$ are on the segment between $P$ and a nearly optimal law. The Gaussian class is not convex, but its optimum is on the boundary $\mean(Q)=u$, around which one can move.
+
+\begin{proof}
+\proves{prop:regular}
+\uses{def:instance, def:regular}
+Let $\varepsilon>0$.
+
+(i) Let $Q\in\cF$ with $\mean(Q)>u$ and $\KL(P,Q)\le\Ki(P,u)+\varepsilon$. For $s\in[0,1]$, let $Q_s:=(1-s)Q+sP$, which is in $\cF$. Its mean is an affine function of $s$, larger than $u$ at $s=0$ and smaller at $s=1$. So it equals $u$ for one $s^\star\in(0,1)$. Let $\Gb:=Q_{s^\star}$, $\Pp:=Q_{s^\star-h}$ and $\Pm:=Q_{s^\star+h}$, for $h>0$ small. The means are as required. By convexity of $\KL(P,\cdot)$,
+\begin{equation*}
+\KL(P,Q_s)\ \le\ (1-s)\KL(P,Q)+s\KL(P,P)\ \le\ \Ki(P,u)+\varepsilon .
+\end{equation*}
+Finally $dQ_{s^\star}/dQ_s\le\max\big(\frac{1-s^\star}{1-s},\frac{s^\star}s\big)$, so $\KL(\Gb,Q_s)$ is at most the logarithm of this number, which tends to $0$ as $s\to s^\star$.
+
+(ii) Let $P=P_\theta$ with $\theta<\vartheta$. The laws with a mean larger than $u$ are the $P_{\theta'}$ with $\theta'>\vartheta$. By monotonicity and continuity, $\Ki(P_\theta,u)=\KL(P_\theta,P_\vartheta)$. Take $\Gb:=P_\vartheta$ and $\Ppm:=P_{\vartheta\pm h}$ for $h>0$ small. The two inequalities hold by continuity.
+
+(iii) For $Q=\mathcal N(p',\tau^2)$,
+\begin{equation*}
+\KL(P,Q)=\frac12\log\frac{\tau^2}{\sigma^2}+\frac{\sigma^2+(p'-p)^2}{2\tau^2}-\frac12 .
+\end{equation*}
+For a given $p'$, the minimum over $\tau^2$ is attained at $\tau^2=\sigma^2+(p'-p)^2$, and equals $\frac12\log(1+(p'-p)^2/\sigma^2)$. This increases with $p'\ge p$, so the infimum over $p'>u$ is the announced value. Take $\Gb:=\mathcal N(u,\sigma^2+(u-p)^2)$ and $\Ppm:=\mathcal N(u\pm h,\sigma^2+(u-p)^2)$ for $h>0$ small, and use the continuity of the formula.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:lower}}\label{sec:pf-thm:lower}
+
+\begin{lemma}[maximal law of large numbers]\label{lem:lln}
+Let $(W_n)_{n\ge1}$ be i.i.d.\ integrable variables with mean $v\ge0$, and $S_n:=W_1+\dots+W_n$. For all $c>0$ and $\zeta>0$, $\PP\big(\max_{0\le n\le cL}S_n>(cv+\zeta)L\big)\to0$ as $L\to\infty$.
+\end{lemma}
+\begin{proof}
+Let $\delta:=\zeta/(2c)$. By the strong law of large numbers, there is an almost surely finite random $n_0$ with $S_n\le(v+\delta)n$ for $n\ge n_0$. So the maximum is at most $\max_{n\le n_0}|S_n|+cL(v+\delta)$, and $\max_{n\le n_0}|S_n|>\zeta L/2$ has a probability that tends to $0$.
+\end{proof}
+
+\paragraph{Idea} If arm $a$ has too few pulls at $\tl_\ell$, a change of its law after $\tl_\ell$ cannot be distinguished, at the end of batch $\ell+1$, from the two alternatives $\Ppm$. Then the actions of batch $\ell+2$ are wrong for one of them.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+\proves{thm:lower}
+\uses{def:instance, def:learner, def:grid, def:infomodel, def:regular, lem:lln}
+\textbf{Part (i). Setting.} Let $\delta\in(0,1/2)$, $M\ge1$ and $\varepsilon:=\delta/(4M)$. Let $\Ppm$ and $\Gb$ be given by regularity for $(\nu_a,\ms)$ and $\varepsilon$, and let $\nu^\pm$ be the instance $\nu$ with $\Ppm$ in place of $\nu_a$. Both are instances of elements of $\cF$. In $\nu^-$, arm $a$ is sub-optimal, since an optimal arm of $\nu$ keeps its law. In
+$\nu^+$, arm $a$ is the only optimal arm. Let
+\begin{equation*}
+\theta:=\frac{1-\delta}{\Ka+\varepsilon},\qquad H_\ell:=\{\Ng_a(\tl_\ell)\le\theta\log\tl_{\ell+2}\} ,
+\end{equation*}
+and let $C_0<\infty$ be such that $\Enu_\nu[\Ng_a(\tl_{\ell+1})]\le C_0\log\tl_{\ell+2}$ for every $\ell$.
+
+\textbf{Goal.} We show that $\limsup_\ell\Pnu_\nu(H_\ell)\le C_0/M$ along the ranks with $\tl_{\ell+2}\ge2\tl_{\ell+1}$ (Steps 1 to 3), and a similar bound along the others (Step 4). Densities below are Radon--Nikodym derivatives; the logarithms of $d\nu_a/d\Ppm$ and $d\Gb/d\Ppm$ are integrable under $\nu_a$ and $\Gb$, because the divergences are finite.
+
+\stp{1}{a law that changes after $\tl_\ell$} \dt{s:Q}Let $\QQ_\ell$ be the law of the game when the rewards of arm $a$ have law $\nu_a$ at the rounds $u\le\tl_\ell$ and law $\Gb$ at the rounds $u>\tl_\ell$, all independent. The actions up to $\tl_{\ell+1}$ depend on $\U$ and on the rewards up to $\tl_\ell$. So $(\Ng_a(\tl_\ell),\Ng_a(\tl_{\ell+1}))$ has the same law under $\QQ_\ell$ and $\Pnu_\nu$. In particular
+\begin{equation*}
+\QQ_\ell(H_\ell)=\Pnu_\nu(H_\ell),\qquad\QQ_\ell\big(\Ng_a(\tl_{\ell+1})>M\log\tl_{\ell+2}\big)\le C_0/M .
+\end{equation*}
+The actions up to $\tl_{\ell+2}$ depend on $\U$ and on the rewards up to $\tl_{\ell+1}$. On the $\sigma$-algebra generated by $\U$ and these rewards, the density of $\QQ_\ell$ with respect to $\Pnu_{\nu^\pm}$ is $\exp(\Lr^\pm_\ell)$, where
+\begin{equation*}
+\Lr_\ell^\pm:=\sum_{u\le\tl_\ell:A_u=a}\log\frac{d\nu_a}{d\Ppm}(Y_u)+\sum_{\tl_\ell<u\le\tl_{\ell+1}:A_u=a}\log\frac{d\Gb}{d\Ppm}(Y_u) .
+\end{equation*}
+
+\stp{2}{the likelihood ratio is small} On $H_\ell\cap\{\Ng_a(\tl_{\ell+1})\le M\log\tl_{\ell+2}\}$, the first sum has at most $\theta\log\tl_{\ell+2}$ terms and the second at most $M\log\tl_{\ell+2}$. Under $\QQ_\ell$ these are the first partial sums of two i.i.d.\ sequences, with means at most $\Ka+\varepsilon$ and $\varepsilon$. By Lemma~\ref{lem:lln} with $\zeta:=\delta/8$, with $\QQ_\ell$-probability tending to $1$, on
+this event
+\begin{align*}
+\Lr^\pm_\ell&\le\big(\theta(\Ka+\varepsilon)+\tfrac\delta8\big)\log\tl_{\ell+2}+\big(M\varepsilon+\tfrac\delta8\big)\log\tl_{\ell+2} && \why{Lemma~\ref{lem:lln}, twice}\\
+&=\big(1-\tfrac\delta2\big)\log\tl_{\ell+2} && \why{definitions of $\theta$ and $\varepsilon$} .
+\end{align*}
+
+\stp{3}{two unlikely events} Let $E_\ell$ be the event that arm $a$ is pulled at most $\Bl_{\ell+2}/2$ times in batch $\ell+2$. Here $\Bl_{\ell+2}\ge\tl_{\ell+2}/2$. By Markov's inequality and consistency on $\nu^-$ and $\nu^+$, for $\ell$ large,
+\begin{align*}
+\Pnu_{\nu^-}(E_\ell^c)&\le\frac{4\,\Enu_{\nu^-}[\Ng_a(\tl_{\ell+2})]}{\tl_{\ell+2}}\ \le\ \tl_{\ell+2}^{-1+\delta/4} && \why{$a$ is sub-optimal in $\nu^-$},\\
+\Pnu_{\nu^+}(E_\ell)&\le\frac4{\tl_{\ell+2}}\sum_{c\ne a}\Enu_{\nu^+}[\Ng_c(\tl_{\ell+2})]\ \le\ \tl_{\ell+2}^{-1+\delta/4} && \why{so are the other arms in $\nu^+$} .
+\end{align*}
+We change the measure, with the density $\exp(\Lr^\pm_\ell)$ of Step~1:
+\begin{align*}
+\QQ_\ell\big(E_\ell^c,\ \Lr^-_\ell\le(1-\tfrac\delta2)\log\tl_{\ell+2}\big)&\le\tl_{\ell+2}^{1-\delta/2}\,\Pnu_{\nu^-}(E_\ell^c)\ \le\ \tl_{\ell+2}^{-\delta/4} && \why{sign $-$},\\
+\QQ_\ell\big(E_\ell,\ \Lr^+_\ell\le(1-\tfrac\delta2)\log\tl_{\ell+2}\big)&\le\tl_{\ell+2}^{1-\delta/2}\,\Pnu_{\nu^+}(E_\ell)\ \le\ \tl_{\ell+2}^{-\delta/4} && \why{sign $+$} .
+\end{align*}
+Both tend to $0$. Hence
+\begin{align*}
+\Pnu_\nu(H_\ell)&=\QQ_\ell(H_\ell) && \why{Step 1}\\
+&\le\QQ_\ell\big(\Ng_a(\tl_{\ell+1})>M\log\tl_{\ell+2}\big)+o(1) && \why{Step 2 and the two bounds above}\\
+&\le\frac{C_0}M+o(1) && \why{Step 1} .
+\end{align*}
+
+\stp{4}{the ranks with $\tl_{\ell+2}<2\tl_{\ell+1}$} Now batch $\ell+1$ replaces batch $\ell+2$, and one alternative is enough. Let
+\begin{equation*}
+H'_\ell:=\{\Ng_a(\tl_\ell)\le\theta\log\tl_{\ell+1}\},\qquad E'_\ell:=\{\Ng_a(\tl_{\ell+1})\le\tl_{\ell+1}/2\} .
+\end{equation*}
+These events depend on $\U$ and on the rewards up to $\tl_\ell$, on which the density of $\Pnu_\nu$ with respect to $\Pnu_{\nu^+}$ is the exponential of the first sum in $\Lr_\ell^+$. As in Step~2, on $H'_\ell$ this sum is at most $(1-\frac\delta2)\log\tl_{\ell+1}$, with probability tending to $1$. Hence
+\begin{align*}
+\Pnu_\nu(H'_\ell)&\le\Pnu_\nu(E'^c_\ell)+\Pnu_\nu(H'_\ell\cap E'_\ell) && \why{$H'_\ell\subset E'^c_\ell\cup(H'_\ell\cap E'_\ell)$}\\
+&\le\Pnu_\nu(E'^c_\ell)+\tl_{\ell+1}^{1-\delta/2}\,\Pnu_{\nu^+}(E'_\ell)+o(1) && \why{change of measure}\\
+&\le o(1)+\tl_{\ell+1}^{1-\delta/2}\,\tl_{\ell+1}^{-1+\delta/4}+o(1)\ =\ o(1) && \why{consistency on $\nu$ and $\nu^+$, as in Step 3} .
+\end{align*}
+Moreover $\log\tl_{\ell+1}\ge\log\tl_{\ell+2}-\log2$, so $H'_\ell$ contains the event $\{\Ng_a(\tl_\ell)\le\theta(\log\tl_{\ell+2}-\log2)\}$.
+
+\stp{5}{conclusion} In both cases,
+\begin{equation*}
+\Enu_\nu[\Ng_a(\tl_\ell)]\ \ge\ \theta\,(\log\tl_{\ell+2}-\log2)\Big(1-\frac{C_0}M-o(1)\Big) .
+\end{equation*}
+Hence
+\begin{equation*}
+\liminf_{\ell\to\infty}\frac{\Enu_\nu[\Ng_a(\tl_\ell)]}{\log\tl_{\ell+2}}\ \ge\ \frac{1-\delta}{\Ka+\delta/(4M)}\Big(1-\frac{C_0}M\Big) .
+\end{equation*}
+Let $M\to\infty$, then $\delta\to0$. If $\Ka=0$, the right-hand side tends to infinity, as claimed with $1/0=\infty$.
+
+\medskip
+\textbf{Part (ii).} Suppose that the $\limsup$ is smaller than $1/\Ka$. As the ratios are bounded, $\Enu_\nu[\Ng_a(\tl_{\ell+1})]$ is $O(\log\tl_{\ell+3})$, hence $O(\log\tl_{\ell+2})$. By (i), the $\liminf$ is at least $1/\Ka$: a contradiction.
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{cor:families}}\label{sec:pf-cor:families}
+
+\paragraph{Idea} Each case needs three facts: the pair is regular, $\Ki$ is finite and positive, and a published policy attains $1/\Ki$. The classes (a) and (d) are convex, so regularity is Proposition~\ref{prop:regular}(i), and mixtures with the Dirac mass at the largest possible mean show that $\Ki$ is finite. In (b) and (c), $\Ki$ is explicit. The delicate class is (d): the constant of \citet{AJK21} has a non-strict inequality on the mean, so we compare it with $\Ki$, and we must show that it is positive.
+
+\begin{proof}
+\proves{cor:families}
+\uses{def:instance, def:learner, def:box, def:regular, thm:main, prop:regular, cite:HT15-thm3, cite:CGMMS13-thm1, cite:CHK18-thm5, cite:AJK21-cor2}
+Let $P,Q\in\cF$ with $\mean(P)<\mean(Q)=:u$. In each case we check that $(P,u)$ is regular and that the box satisfies $\limsup_T\Enu[\Ng_a(T)]/\log T\le1/\Ki(P,u)<\infty$ for the two instances $(P,Q)$ and $(Q,P)$, where $a$ is the arm of law $P$. Counts are at most $T$, so the suprema of Definition~\ref{def:box} are then finite.
+
+\stp{(a)}{bounded rewards} $\cF$ is convex. For $s\in(0,1)$ close to $1$, the law $(1-s)P+s\delta_1$ is in $\cF$ and has a mean larger than $u$, and
+\begin{equation*}
+\KL\big(P,(1-s)P+s\delta_1\big)\ \le\ \log\frac1{1-s} .
+\end{equation*}
+So $\Ki(P,u)<\infty$, and $(P,u)$ is regular by Proposition~\ref{prop:regular}(i). The only law on $[0,1]$ that is not in $\cF$ is $\delta_1$, and $\KL(P,\delta_1)=\infty$. So $\Ki(P,u)$ is the number $D$ of Lemma~\ref{cite:HT15-thm3}. It is positive: $D\ge2(u-\mean(P))^2$ by Pinsker's inequality.
+Let $T\to\infty$, then $\delta\to0$ in this lemma.
+
+\stp{(b)}{exponential families} The densities are $e^{\theta y-b(\theta)}$, $\theta\in\Theta$, where $b$ is smooth and strictly convex, $\mean(P_\theta)=b'(\theta)$ and
+\begin{equation*}
+\KL(P_\theta,P_{\theta'})=b(\theta')-b(\theta)-(\theta'-\theta)\,b'(\theta) .
+\end{equation*}
+This is continuous, and increasing in $\theta'\ge\theta$. Proposition~\ref{prop:regular}(ii) applies, and Lemma~\ref{cite:CGMMS13-thm1} gives the box. The laws of all optimal arms of an instance have the same mean, so they are equal.
+
+\stp{(c)}{Gaussian laws} Proposition~\ref{prop:regular}(iii) gives the regularity and Lemma~\ref{cite:CHK18-thm5} the box.
+
+\stp{(d)}{heavy tails} Let $\mathcal L$ be as in Lemma~\ref{cite:AJK21-cor2} and $\mu_{\max}:=D^{1/(1+\gamma)}$. By Jensen's inequality, all laws of $\mathcal L$ have a mean at most $\mu_{\max}$, and the Dirac mass $\delta_{\max}$ at $\mu_{\max}$ is the only one with this mean. So $\cF=\mathcal L\setminus\{\delta_{\max}\}$. It is convex, because a mixture of laws with a mean smaller than $\mu_{\max}$ has a mean smaller than $\mu_{\max}$. As in (a) with $\delta_{\max}$ in place of $\delta_1$, $\Ki(P,u)<\infty$ and $(P,u)$ is regular.
+
+We compare $\Ki(P,u)$ with $D':=\inf\{\KL(P,Q'):Q'\in\mathcal L,\ \mean(Q')\ge u\}$. For $Q'\in\mathcal L$ with $\mean(Q')\ge u$ and $s\in(0,1)$, let $Q'_s:=(1-s)Q'+s\delta_{\max}$. If $Q'\ne\delta_{\max}$, then $Q'_s\in\cF$, $\mean(Q'_s)>u$ and
+\begin{equation*}
+\KL(P,Q'_s)\ \le\ \KL(P,Q')+\log\frac1{1-s} .
+\end{equation*}
+If $Q'=\delta_{\max}$, then $\KL(P,Q')=\infty$ as $P\ne\delta_{\max}$. Let $s\to0$: $\Ki(P,u)\le D'$. Hence $1/D'\le1/\Ki(P,u)$.
+
+It remains to see that $D'>0$. Let $Q'\in\mathcal L$ with $\mean(Q')\ge u$, and let $|P-Q'|$ be the total variation measure of $P-Q'$. Then
+\begin{align*}
+u-\mean(P)&\le\int|y|\,|P-Q'|(dy) && \why{$u\le\mean(Q')$}\\
+&\le\Big(\int|y|^{1+\gamma}\,|P-Q'|(dy)\Big)^{\frac1{1+\gamma}}\,|P-Q'|(\R)^{\frac\gamma{1+\gamma}} && \why{H\"older's inequality}\\
+&\le(2D)^{\frac1{1+\gamma}}\,\big(2\KL(P,Q')\big)^{\frac\gamma{2(1+\gamma)}} && \why{$P,Q'\in\mathcal L$; Pinsker's inequality} .
+\end{align*}
+So $\KL(P,Q')$ is larger than a positive number that does not depend on $Q'$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:pair}}\label{sec:pf-prop:pair}
+
+\paragraph{Idea} The lower bound is the classical change of law. For the equality, we modify a given logarithmic box: when the samples look like $P$ and $Q$, and only then, it uses a test made for this pair.
+
+\begin{lemma}[lower bound for a box]\label{lem:boxlower}
+\uses{def:instance, def:box}
+Let $\bx$ be a logarithmic box on $\cF$ and $P,Q\in\cF$ with $\mean(P)<\mean(Q)$. Then
+\begin{equation*}
+\liminf_{T\to\infty}\frac{\E_{P,Q}[\Ng_1(T)]}{\log T}\ \ge\ \frac1{\Ki(P,\mean(Q))} .
+\end{equation*}
+In particular $\Ki(P,\mean(Q))>0$.
+\end{lemma}
+\begin{proof}
+\uses{def:instance, def:learner, def:box, lem:lln}
+Let $R\in\cF$ with $\mean(R)>\mean(Q)$ and $\KL(P,R)<\infty$; if there is none, the right-hand side is $0$. Let $\delta\in(0,1/2)$. If $\KL(P,R)>0$, let
+\begin{equation*}
+\theta:=\frac{1-\delta}{\KL(P,R)},\qquad H_T:=\{\Ng_1(T)\le\theta\log T\} .
+\end{equation*}
+On $H_T$, the logarithm of the density of $\Pnu_{(P,Q)}$ with respect to $\Pnu_{(R,Q)}$, for the first $T$ rounds, is a sum of at most $\theta\log T$ terms $\log\frac{dP}{dR}$. By Lemma~\ref{lem:lln}, it is at most $(1-\frac\delta2)\log T$ with $\Pnu_{(P,Q)}$-probability tending to $1$. Hence
+\begin{align*}
+\Pnu_{(P,Q)}(H_T)&\le T^{1-\delta/2}\,\Pnu_{(R,Q)}(H_T)+o(1) && \why{change of measure}\\
+&\le T^{1-\delta/2}\,\frac{2\,\Enu_{(R,Q)}[\Ng_2(T)]}T+o(1) && \why{$\Ng_2(T)\ge T/2$ on $H_T$ for $T$ large}\\
+&=O(T^{-\delta/2}\log T)+o(1) && \why{$\bx$ is logarithmic} .
+\end{align*}
+So the $\liminf$ is at least $\theta$. Let $\delta\to0$, then take the infimum over $R$. The case $\KL(P,R)=0$ is impossible, since $P\ne R$. As the $\liminf$ is finite, $\Ki(P,\mean(Q))>0$.
+\end{proof}
+
+\begin{definition}[a box for one pair]\label{def:pairbox}
+\uses{def:instance, def:learner, def:box, def:params, def:duel, cite:Ram26-thm6}
+Fix $\bb_0\ge1$. Let $\bx$ be a logarithmic box on $\cF$, $P,Q\in\cF$ with $\mean(P)<\mean(Q)$, $\zeta\in(0,\Ki(P,\mean(Q)))$ and $\delta\in(0,1)$. Let $j_k:=\lceil(1+\delta)^k\rceil$ for $k\ge1$. The phase $k$ is the set of rounds $t$ with $\lceil e^{j_k}\rceil<t\le\lceil e^{j_{k+1}}\rceil$, and its level is $j:=j_{k+1}$.
+
+The box $\bx_{P,Q}$ pulls arm $1$ up to the round $\lceil e^{j_{k_0}}\rceil$, for an integer $k_0$ fixed below. ``To read the first $n$ elements of a stack'' means to pull this arm until its count is at least $n$. In each phase $k\ge k_0$:
+\begin{enumerate}[label=\arabic*.]
+\item \emph{Screening.} It reads the first $\lceil\sqrt j\,\rceil$ elements of both stacks. The screening is passed if those of arm $1$ are in $\Like_{\lceil\sqrt j\,\rceil}(P)$ and those of arm $2$ in $\Like_{\lceil\sqrt j\,\rceil}(Q)$.
+\item \emph{Confirmation.} If the screening is passed, it reads the first $\lceil(1+\delta)j/\zeta\rceil$ elements of the stack of arm $1$ and the first $j^2$ of arm $2$. If they are in $\Like_{\lceil(1+\delta)j/\zeta\rceil}(P)$ and $\Like_{j^2}(Q)$, the pair is confirmed and the leader is arm $2$.
+\item \emph{Vote.} If the pair is not confirmed, it makes the first $4\md_j$ duels of $\bx$ in the chain $(1,2)$ of level $j$; when a duel needs an element of a stack that is not known yet, it pulls this arm. The leader is arm $2$ if more than $2\md_j$ verdicts are ``arm $1$ is worse'', and arm $1$ otherwise.
+\item It pulls the leader until the end of the phase.
+\end{enumerate}
+\end{definition}
+
+By Lemma~\ref{lem:params}, the first three points need a number of rounds at most polynomial in $j$. As $j_{k+1}-j_k\to\infty$, each phase $k\ge k_0$ is long enough if $k_0$ is large. The number $k_0$ does not depend on the instance.
+
+\begin{lemma}[rate of the box for one pair]\label{lem:pairbox}
+\uses{def:instance, def:box, def:pairbox}
+$\bx_{P,Q}$ is a logarithmic box on $\cF$, and its rate at $(P,Q)$ is at most $(1+\delta)^2/\zeta$.
+\end{lemma}
+\begin{proof}
+\uses{def:instance, def:learner, def:box, def:params, def:duel, def:pairbox, cite:Ram26-thm6, lem:params, lem:chain, lem:votes, lem:oneduel}
+Let $\nu=(R_1,R_2)$ be an instance of two laws of $\cF$ with different means, and $a$ its worse arm. ``For $j$ large'' may depend on $\nu$. Let $W_k$ be the event that $a$ is the leader of phase $k$, and $D_k$ the largest number of elements of the stack of $a$ read in points 1 to 3 of phase $k$.
+
+\stp{1}{decomposition} A pull of $a$ made in points 1 to 3 of phase $k$ brings its count to at most $D_k$. After the last such pull before $t$, arm $a$ is pulled only as a leader. So
+\begin{equation*}
+\Enu_\nu[\Ng_a(t)]\ \le\ \lceil e^{j_{k_0}}\rceil+\sum_{k}\lceil e^{j_{k+1}}\rceil\,\Pnu_\nu(W_k)+\Enu_\nu\big[\max_kD_k\big],
+\end{equation*}
+where $k$ runs over the integers with $k\ge k_0$ and $\lceil e^{j_k}\rceil<t$. For these $k$, $j_k\le\log t$.
+
+\stp{2}{wrong leaders} We show that $\Pnu_\nu(W_k)\le2e^{-j}$ for $j=j_{k+1}$ large. There are two cases.
+\begin{itemize}
+\item The vote is wrong. Then at least $2\md_j$ of the $4\md_j$ verdicts are wrong. By Lemma~\ref{lem:oneduel} for the laws $R_1$ and $R_2$, and Lemma~\ref{lem:votes}(ii), this has probability at most $e^{-j}$.
+\item The pair is confirmed and $a=2$, so $\mean(R_1)>\mean(R_2)$. If $R_2\ne Q$, then $\KL(Q,R_2)>0$, and by Lemma~\ref{cite:Ram26-thm6} the $j^2$ elements of arm $2$ are in $\Like_{j^2}(Q)$ with probability at most $e^{-cj^2}$, for some $c>0$. If $R_2=Q$, then $\mean(R_1)>\mean(Q)$, so
+$\KL(P,R_1)\ge\Ki(P,\mean(Q))>\zeta$. By Lemma~\ref{cite:Ram26-thm6}, the elements of arm $1$ are in $\Like_{\lceil(1+\delta)j/\zeta\rceil}(P)$ with probability at most $e^{-(1+\delta)j}$.
+\end{itemize}
+So each term of the sum in Step~1 is bounded. The number of terms is $O(\log\log t)$, and the sum is $o(\log t)$.
+
+\stp{3}{the box is logarithmic} Let $D'_j$ be the number of elements of the stack of $a$ read by $4\md_j$ duels. By Lemma~\ref{lem:chain}(i) and because $\bx$ is logarithmic, for $j\ge2$
+\begin{equation*}
+\Enu_\nu[D'_j]\ =\ 4\md_j\,O(\log\Td_j)\ =\ O(j),
+\end{equation*}
+since $\md_j=O(j/\bb_j)$ and $\log\Td_j=O(\bb_j)$. In points 1 and 2, the only number that is not $O(j)$ is $j^2$, when $a=2$ and the screening is passed. In this case $\mean(R_1)>\mean(R_2)$, so $R_1\ne P$ or $R_2\ne Q$. By Lemma~\ref{cite:Ram26-thm6}, the screening is then passed with probability at most $e^{-c\sqrt j}$ for some $c>0$ and $j$ large.
+So $\Enu_\nu[D_k]=O(j_{k+1})$ in all cases, and
+\begin{equation*}
+\Enu_\nu\big[\max_kD_k\big]\ \le\ \sum_k\Enu_\nu[D_k]\ =\ O(\log t),
+\end{equation*}
+because $j_{k+1}$ grows geometrically and $j_{k+1}=O(\log t)$ for the last $k$. With Step~2 the count of $a$ is $O(\log t)$.
+
+\stp{4}{the rate at $(P,Q)$} Now $\nu=(P,Q)$ and $a=1$. Let $\Gamma_j$ be the event that there is a vote at level $j$. By Lemma~\ref{cite:Ram26-thm6}, $\Pnu_\nu(\Gamma_j)\to0$. The variable $D'_j$ is a sum of $4\md_j$ independent variables in $[0,\Td_j]$, so its standard deviation is at most $2\sqrt{\md_j}\,\Td_j$. Hence
+\begin{align*}
+\Enu_\nu[D'_j\1(\Gamma_j)]&\le\Enu_\nu[D'_j]\,\Pnu_\nu(\Gamma_j)+\Enu_\nu\big|D'_j-\Enu_\nu[D'_j]\big| && \why{add and subtract $\Enu_\nu[D'_j]$}\\
+&\le o(j)+2\sqrt{\md_j}\,\Td_j\ =\ o(j) && \why{Step 3; $\md_j\le4j$ and $\Td_j=O(j^{1/16})$} .
+\end{align*}
+For $j=j_{k+1}$ large, $D_k\le\lceil(1+\delta)j/\zeta\rceil+D'_j\1(\Gamma_j)$. Let $j(t)$ be the level of the last phase that begins before $t$. As the levels grow geometrically,
+\begin{equation*}
+\Enu_\nu\big[\max_kD_k\big]\ \le\ \frac{(1+\delta)j(t)}\zeta+O(1)+\sum_ko(j_{k+1})\ =\ \Big(\frac{1+\delta}\zeta+o(1)\Big)j(t) .
+\end{equation*}
+Finally $j(t)\le(1+\delta+o(1))\log t$. With Steps 1 and 2, the rate is at most $(1+\delta)^2/\zeta$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:pair}]
+\proves{prop:pair}
+\uses{def:instance, def:box, def:between, lem:boxlower, lem:pairbox}
+\textbf{Lower bound.} By Lemma~\ref{lem:boxlower}, $\Cb(P,Q)\ge1/\Ki(P,\mean(Q))$ for every logarithmic box $\bx$. Take the infimum over $\bx$.
+
+\textbf{Equality.} Suppose that there is a logarithmic box on $\cF$. By Lemma~\ref{lem:boxlower}, $\Ki(P,\mean(Q))>0$. By Lemma~\ref{lem:pairbox}, $\cse(P,Q)\le(1+\delta)^2/\zeta$ for all $\delta\in(0,1)$ and $\zeta\in(0,\Ki(P,\mean(Q)))$. Let $\delta\to0$ and $\zeta\to\Ki(P,\mean(Q))$, which can be infinite.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:between}}\label{sec:pf-thm:between}
+
+\paragraph{Idea} For the left inequality in (i), we run a batched learner many times up to the end $\tl_{\ell+1}$, for a small $\ell$. Its actions in batch $\ell+2$ need no new reward, and they give a verdict. With sequential feedback nothing has to be planned: the runs are made until the test is complete.
+
+\begin{definition}[a box made from a batched learner]\label{def:unlift}
+\uses{def:learner, def:box, def:grid, def:infomodel, def:duel}
+Let $g$ be a grid with limit $x>1$ and $\pi$ a learner for two arms, batched on $g$. Let $\ell_0\ge1$ be such that $\Bl_{\ell+2}\ge\tl_{\ell+2}/2$ for every $\ell\ge\ell_0$. For $j\ge1$, let $\ell(j)$ be the largest $\ell\ge\ell_0$ with $\tl_{\ell+2}\le j^{1/16}$, and $\ell(j):=\ell_0$ if there is none. Let
+\begin{equation*}
+b_j:=\log\tl_{\ell(j)+2},\qquad\eta'_j:=b_j^{-1/2},\qquad m'_j:=\Big\lceil(1+2\eta'_j)\frac j{b_j}\Big\rceil .
+\end{equation*}
+A \emph{trial} of level $j$ is a run of $\pi$ on the two arms, with its own uniform variable, up to the end $\tl_{\ell(j)+1}$. The actions of $\pi$ in batch $\ell(j)+2$ are then computed; they are not played. The verdict is ``arm $1$ is worse'' if at most $\Bl_{\ell(j)+2}/2$ of them are arm $1$, and ``arm $2$ is worse'' otherwise. As in
+Definition~\ref{def:duel}, the trials of level $j$ read the two stacks from the bottom, each trial starting where the previous one stopped.
+
+Let $\s'_n:=\lceil e^n\rceil$, and let $n_0\ge1$ be such that $\s'_{n+1}-\s'_n\ge4\,m'_{n+1}\,\tl_{\ell(n+1)+1}$ for every $n\ge n_0$. The box $\bx_\pi$ pulls arm $1$ in the rounds $t\le\s'_{n_0}$. For $n\ge n_0$, during the phase $(\s'_n,\s'_{n+1}]$, with $j:=n+1$:
+\begin{enumerate}[label=\arabic*.]
+\item it makes the first $m'_j$ trials of level $j$; when a trial needs an element of a stack that is not known yet, it pulls this arm;
+\item if at least $(1-\eta'_j)m'_j$ of these verdicts are ``arm $1$ is worse'', the leader is arm $2$; otherwise, if at least $(1-\eta'_j)m'_j$ are ``arm $2$ is worse'', it is arm $1$; otherwise it makes the trials $m'_j+1,\dots,4m'_j$, and the leader is the arm designated as worse in the smaller number of the $4m'_j$ trials, arm $1$ in case of equality;
+\item it pulls the leader until the end of the phase.
+\end{enumerate}
+\end{definition}
+
+The phase is long enough, since a trial of level $j$ reads $\tl_{\ell(j)+1}$ elements. The number $n_0$ exists because $m'_j\le4j$ and $\tl_{\ell(j)+1}\le\max(\tl_{\ell_0+1},j^{1/16})$, and it depends only on $g$. No reward is needed to compute the actions of batch $\ell(j)+2$, because $\pi$ is batched.
+
+\begin{lemma}[from batched to sequential]\label{lem:unlift}
+\uses{def:instance, def:between, def:box, def:grid, def:unlift, def:learner}
+Let $g$ be a grid with limit $x>1$ and $\pi$ a learner that is logarithmic on $g$ for the class $\cF$. Then $\bx_\pi$ is a logarithmic box on $\cF$. For all $P,Q\in\cF$ with $\mean(P)<\mean(Q)$, its rate at $(P,Q)$ is at most $\frac1x\limsup_\ell\Enu_{(P,Q),\pi}[\Ng_1(\tl_\ell)]/\log\tl_\ell$.
+\end{lemma}
+\begin{proof}
+\uses{def:instance, def:between, def:box, def:unlift, def:learner, def:grid, lem:votes, lem:chain}
+Let $\nu$ be an instance of two laws of $\cF$ with different means, $a$ its worse arm, and $C$ the $\limsup$ of $\Enu_{\nu,\pi}[\Ng_a(\tl_\ell)]/\log\tl_\ell$, which is finite. Let $\kappa_\nu\ge1$ be such that $\Enu_{\nu,\pi}[\Ng_a(\tl_\ell)]\le\kappa_\nu\log\tl_\ell$ for every $\ell\ge1$. We show that the expected number of pulls of $a$ by $\bx_\pi$ up to $t$
+is at most $(C/x+o(1))\log t$. This proves both claims.
+
+\stp{1}{one trial} As $g$ is infinite, $\ell(j)\to\infty$ and $b_j\to\infty$. If the verdict of a trial of level $j$ is wrong, $\pi$ pulls $a$ at least $\Bl_{\ell(j)+2}/2\ge e^{b_j}/4$ times in batch $\ell(j)+2$. By Markov's inequality, this has probability at most $4\kappa_\nu b_je^{-b_j}$. The trials of a level are independent and have the same law, as in Lemma~\ref{lem:chain}(i). So Lemma~\ref{lem:votes} applies for $j$
+large, with $\kappa_0:=\kappa_\nu$, $b:=b_j$ and $m:=m'_j$.
+
+\stp{2}{wrong leaders} If the leader of the phase $n$ is $a$, then at least $(1-\eta'_j)m'_j$ of the first $m'_j$ verdicts are wrong, or at least $2m'_j$ of the $4m'_j$ verdicts, with $j=n+1$. For $n$ large, this has probability at most $2e^{-(1+\eta'_j/4)j}$. The phase has at most $\s'_{n+1}\le2e^j$ rounds. So the expected number of pulls of $a$ as a leader in this phase is at most $4e^{-\eta'_jj/4}$, which
+tends to $0$ as $n\to\infty$, since $b_j=O(\log j)$. At most $\log t$ phases begin before round $t$. Their total contribution is $o(\log t)$.
+
+\stp{3}{the trials} Let $D_n$ be the number of elements of the stack of $a$ read by the trials made in phase $n$. A pull of $a$ made for a trial of phase $n$ brings its count to at most $D_n$, because the stack is read from the bottom. After the last such pull before $t$, arm $a$ is pulled only as a leader. So the count of $a$ at $t$ is at most
+\begin{equation*}
+\s'_{n_0}+F_t+\max\{D_n:\ n\ge n_0,\ \s'_n<t\},
+\end{equation*}
+where $F_t$ is the number of pulls of Step~2.
+
+Let $\xi'_j:=\Enu_{\nu,\pi}[\Ng_a(\tl_{\ell(j)+1})]$ be the mean number of elements of the stack of $a$ read by a trial. For $j=n+1$ large, $\tl_{\ell(j)+1}\le j^{1/16}$, and $D_n\le m'_j(\xi'_j+1)$ except if the first $m'_j$ trials read more elements than this, or if more than
+$\eta'_jm'_j$ of their verdicts are wrong. By Hoeffding's inequality and Lemma~\ref{lem:votes}(iii), the exception has probability at most
+\begin{equation*}
+\exp\big(-2m'_jj^{-1/8}\big)+\exp\Big(-\frac{m'_j}{2b_j}\Big),\qquad\text{with}\quad m'_j\ge\frac j{b_j},\quad b_j\le\log j .
+\end{equation*}
+In this case $D_n\le4m'_jj^{1/16}\le16j^{17/16}$. The sum over $j$ of the products is finite. Since $j=n+1\le\log t+1$ when $\s'_n<t$, the expectation of the maximum is at most $\max_{j\le\log t+1}m'_j(\xi'_j+1)+O(1)$.
+
+\stp{4}{the price} As $\log\tl_{\ell+1}/\log\tl_{\ell+2}\to1/x$, $\xi'_j\le(C+o(1))\log\tl_{\ell(j)+1}=(C/x+o(1))\,b_j$. Hence
+\begin{align*}
+m'_j(\xi'_j+1)&\le\Big(\frac{(1+2\eta'_j)\,j}{b_j}+1\Big)\Big(\Big(\frac Cx+o(1)\Big)b_j+1\Big) && \why{definition of $m'_j$}\\
+&=\frac Cx\,j+o(j) && \why{$b_j\to\infty$ and $b_j=O(\log j)$} .
+\end{align*}
+With Steps 2 and 3, the expected count of $a$ at $t$ is at most $(C/x+o(1))\log t$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:between}]
+\proves{thm:between}
+\uses{def:instance, def:learner, def:box, def:grid, def:infomodel, def:regular, def:between, def:lift, def:levels, thm:main, thm:lower, prop:regular, prop:pair, lem:unlift}
+\textbf{(i), right inequality.} Let $\bx$ be a logarithmic box and $\varepsilon>0$. By Theorem~\ref{thm:main}(ii) with $K=2$, $\Lift_0^\varepsilon$ is logarithmic on $g$ and $\cg(P,Q)\le(1+\varepsilon)x^2\Cb(P,Q)$. Let $\varepsilon\to0$ and take the infimum over $\bx$.
+
+\textbf{(i), left inequality.} Let $\pi$ be logarithmic on $g$, with constant $C$ at $(P,Q)$. If $x>1$, Lemma~\ref{lem:unlift} gives $\cse(P,Q)\le C/x$. If $x=1$, $\pi$ is itself a box. For $t$ in batch $\ell\ge2$, the count of an arm at $t$ is at most its count at $\tl_\ell$, and $\log t\ge\log\tl_{\ell-1}\sim\log\tl_\ell$. So $\pi$ is a logarithmic box with rate at most $C$ at $(P,Q)$. Take
+the infimum over $\pi$.
+
+\textbf{(ii)} If there is no logarithmic box on $\cF$, then $\cse(P,Q)=\infty$, and $\cg(P,Q)=\infty$ by (i). Suppose that there is one. By Proposition~\ref{prop:pair}, $\cse(P,Q)=1/\Ki(P,\mean(Q))$.
+
+If $(P,\mean(Q))$ is regular, let $\pi$ be a learner that is logarithmic on $g$. It is consistent at the batch ends on $\cF$. As $\log\tl_{\ell+2}\sim x^2\log\tl_\ell$, 
+\begin{align*}
+\frac{x^2}{\Ki(P,\mean(Q))}&\le\cg(P,Q) && \why{Theorem~\ref{thm:lower}(i)}\\
+&\le x^2\,\cse(P,Q) && \why{by (i)}\\
+&=\frac{x^2}{\Ki(P,\mean(Q))} && \why{Proposition~\ref{prop:pair}} .
+\end{align*}
+If $\cF$ is convex, there are two cases. If $\Ki(P,\mean(Q))<\infty$, the pair is regular by Proposition~\ref{prop:regular}(i). Otherwise $\cse(P,Q)=0$, and $\cg(P,Q)=0$ by (i).
+
+\textbf{(iii)} The means of the three laws are $0<\frac12<h$. So $\Ki(\delta_0,\frac12)=\KL(\delta_0,Q_h)=\log\frac1{1-h}$, and Proposition~\ref{prop:pair} gives $\cse(\delta_0,\delta_{1/2})\ge1/\KL(\delta_0,Q_h)$.
+
+\emph{A learner when $x>1$.} Let $n_\ell:=\lceil\log\tl_{\ell+1}/\KL(\delta_0,Q_h)\rceil$. Consider the following learner batched on $g$.
+\begin{itemize}
+\item In batch $1$, it pulls the arm with the smallest count.
+\item At $\tl_\ell$, $\ell\ge1$, the guess for an arm is $\frac12$ if it gave a reward $\frac12$, $h$ if it gave a reward $1$, and $0$ otherwise. The leader is the first arm with the largest guess.
+\item In batch $\ell+1$, it pulls the arm with the smallest count as long as a count is smaller than $n_{\ell+1}$, then it pulls the leader.
+\end{itemize}
+
+\emph{It is logarithmic on $g$.} As $\tl_1\ge2$, each arm is pulled in batch $1$. The guess of an arm of law $\delta_0$ or $\delta_{1/2}$ is always exact. For $\ell$ large, $\Bl_\ell\ge2n_\ell$, so the arms have at least $n_\ell$ pulls at $\tl_\ell$. The guess of an arm of law $Q_h$ is then wrong with probability at most $(1-h)^{n_\ell}\le1/\tl_{\ell+1}$. So a wrong leader costs at most one pull of
+the worse arm in expectation in batch $\ell+1$. For every instance with different means, the expected count of the worse arm at $\tl_\ell$ is at most $n_\ell+\ell+O(1)$, which is $O(\log\tl_\ell)$.
+
+\emph{Upper bound on $\cg$ when $x>1$.} Under $(\delta_0,\delta_{1/2})$, the leader of this learner is always arm $2$, and the count of arm $1$ at $\tl_\ell$ is at most $\tl_1+n_\ell$. So
+\begin{equation*}
+\cg(\delta_0,\delta_{1/2})\ \le\ \lim_{\ell\to\infty}\frac{n_\ell}{\log\tl_\ell}\ =\ \frac x{\KL(\delta_0,Q_h)} .
+\end{equation*}
+
+\emph{Conclusion.} If $x>1$, then at $(\delta_0,\delta_{1/2})$
+\begin{align*}
+\frac x{\KL(\delta_0,Q_h)}&\le x\,\cse\ \le\ \cg && \why{Proposition~\ref{prop:pair}, then (i)}\\
+&\le\frac x{\KL(\delta_0,Q_h)} && \why{the upper bound on $\cg$} .
+\end{align*}
+So both equalities hold. The number $\cse$ does not depend on the grid, so its value is the same for $x=1$, and then (i) gives $\cg=\cse$.
+\end{proof}
+
+%======================================================================
+\section{Proofs for Section~\ref{sec:exact}}\label{sec:pf-exact}
+
+This appendix proves Theorem~\ref{thm:exact}, then finds the guards of the usual models, then combines the two.
+
+\subsection{Proof of Theorem~\ref{thm:exact}}\label{sec:pf-thm:exact}
+
+\paragraph{Idea for (iii)} A learner that is exact for a far arm $P_i$ has very few samples of it at $\tl_\ell$. We build a grid that is regular up to $\tl_{\ell+1}$, and then has an end $\tl_{\ell+2}$ slightly larger than expected. During batch $\ell+1$ we give to the arm rewards of law $G$. At $\tl_{\ell+1}$ the learner sees the new end, but its
+data are as likely under $P^+$ and $P^-$ as the inverse of the expected horizon. Whatever it plays in batch $\ell+2$ is wrong for one of them.
+
+\begin{proof}
+\proves{thm:exact}
+\uses{def:instance, def:learner, def:box, def:grid, def:infomodel, def:guardlevels, def:lift, def:guard, def:fragile, thm:schedule, lem:levels, lem:lln, lem:boxlower}
+\textbf{(i) and (ii).} By Lemma~\ref{lem:levels}(v), the schedule of $\Lift_0^{\Gd}$ is admissible on a grid with limit $x$ and $\limsup_t\lev_t/\log t\le x^2$. Theorem~\ref{thm:schedule}, case (c), gives (i). By Lemma~\ref{lem:levels}(vi), the schedule of $\Lift_2^{\Gd}$ is admissible, $\cf_\ell\to0$ and $\lev_{\tl_\ell}/\log\tl_\ell\to x^2$. Theorem~\ref{thm:schedule}, case (b), at the rounds $t=\tl_\ell$, gives (ii).
+
+\medskip
+\textbf{(iii). Setting.} Let $Q,P^\pm,G,(P_i)$ be as in Definition~\ref{def:fragile} and $I_i:=\Ki(P_i,\mean(Q))$. In all the instances below, the arms other than arm $1$ have law $Q$.
+\begin{itemize}
+\item In $\nu^i$, arm $1$ has law $P_i$; in $\nu^-$, it has law $P^-$. In both, it is the only sub-optimal arm.
+\item In $\nu^+$, arm $1$ has law $P^+$. It is the only optimal arm.
+\end{itemize}
+Let $\Pi\in\Mk{1}$ satisfy the bound of (iii) for the instances $\nu^i$, for all $i$, on all grids with limit $x$ and long batches. Let $f$ be as in the statement; we can assume $f\ge1$.
+
+As the class is fragile, there are $\varepsilon_i\in(0,1]$ with $\varepsilon_i\to0$ such that, for $i$ large and for both signs,
+\begin{equation}\label{eq:fragile}
+\KL(P_i,P^\pm)\le(1+\varepsilon_i)\,I_i,\qquad 64\,(x+1)^3\,\KL(G,P^\pm)\le\varepsilon_i^2\,I_i .
+\end{equation}
+
+\textbf{Goal.} We build a grid on which the sub-optimal arms of $\nu^+$ or $\nu^-$ are pulled too often, infinitely many times.
+
+\stp{1}{a stage} Fix $i$ as in~\eqref{eq:fragile}. Let $g_\circ=(\tl_1,\dots,\tl_n)$ be the beginning of a grid, and let $\hat g$ be the grid that extends $g_\circ$ by $\tl_{\ell+1}:=\max(2\tl_\ell,\lceil\tl_\ell^x\rceil)$ for $\ell\ge n$. It has limit $x$ and long batches. As $\Pi$ satisfies the bound for $\nu^i$, for every $\ell$ large enough and $m\in\{\ell,\ell+1\}$,
+\begin{equation}\label{eq:exactstage}
+\Enu_{\nu^i,\pi^{\hat g}}[\Ng_1(\tl_m)]\ \le\ (1+\varepsilon_i)\,\frac{x^2\log\tl_m}{I_i} .
+\end{equation}
+We choose such an $\ell>n$, as large as needed below. The new sequence $g_\circ'$ consists of $\tl_1,\dots,\tl_{\ell+1}$, as in $\hat g$, and of
+\begin{equation*}
+\tl'_{\ell+2}:=\big\lceil\tl_\ell^{(1+10\varepsilon_i)x^2}\big\rceil .
+\end{equation*}
+Let $g$ be a grid that extends $g_\circ'$. A learner of $\Mk{1}$ knows, in each round up to $\tl_{\ell+1}$, only ends of ranks at most $\ell+1$. So $\pi^g$ and $\pi^{\hat g}$ coincide up to $\tl_{\ell+1}$, and~\eqref{eq:exactstage} holds for $\pi:=\pi^g$. For $\ell$ large, $\tl'_{\ell+2}\ge2\tl_{\ell+1}$.
+
+\stp{2}{few samples} Let $H$ be the event
+\begin{equation*}
+\Ng_1(\tl_\ell)\ \le\ (1+\varepsilon_i)^2\,\frac{x^2\log\tl_\ell}{I_i}\qquad\text{and}\qquad\Ng_1(\tl_{\ell+1})\ \le\ \frac{16(x+1)^3}{\varepsilon_i}\cdot\frac{\log\tl_\ell}{I_i} .
+\end{equation*}
+As $\tl_{\ell+1}\le\tl_\ell^{x+1}$, by~\eqref{eq:exactstage} and Markov's inequality the first condition fails with probability at most $\frac1{1+\varepsilon_i}\le1-\frac{\varepsilon_i}2$ and the second one with probability at most $\frac{\varepsilon_i}8$. So $\Pnu_{\nu^i,\pi}(H)\ge\frac38\varepsilon_i$.
+
+Let $\QQ$ be the law of the game with the learner $\pi$ when the rewards of arm $1$ have law $P_i$ at the rounds $u\le\tl_\ell$ and law $G$ at the rounds $u>\tl_\ell$, and the other arms have law $Q$. The actions up to $\tl_{\ell+1}$ depend on $\U$ and on the rewards up to $\tl_\ell$, so $\QQ(H)=\Pnu_{\nu^i,\pi}(H)$.
+
+\stp{3}{the likelihood ratios are small} On the $\sigma$-algebra generated by $\U$ and the rewards up to $\tl_{\ell+1}$, the density of $\QQ$ with respect to $\Pnu_{\nu^\pm,\pi}$ is $\exp(\Lr^\pm)$, where
+\begin{equation*}
+\Lr^\pm:=\sum_{u\le\tl_\ell:A_u=1}\log\frac{dP_i}{dP^\pm}(Y_u)+\sum_{\tl_\ell<u\le\tl_{\ell+1}:A_u=1}\log\frac{dG}{dP^\pm}(Y_u) .
+\end{equation*}
+On $H$ the numbers of terms are bounded by Step~2. Under $\QQ$, these are the first partial sums of two i.i.d.\ sequences, whose means are bounded in~\eqref{eq:fragile}. By Lemma~\ref{lem:lln}, applied to each sum with $\zeta:=\varepsilon_i/4$, with $\QQ$-probability tending to $1$ as $\ell\to\infty$, on $H$
+\begin{align*}
+\Lr^\pm&\le\Big((1+\varepsilon_i)^3x^2+\frac{\varepsilon_i}4+\frac{16(x+1)^3}{\varepsilon_iI_i}\KL(G,P^\pm)+\frac{\varepsilon_i}4\Big)\log\tl_\ell && \why{Step 2;~\eqref{eq:fragile}}\\
+&\le(1+8\varepsilon_i)\,x^2\log\tl_\ell && \why{by~\eqref{eq:fragile}; $(1+\varepsilon_i)^3\le1+7\varepsilon_i$} .
+\end{align*}
+Let $H'$ be the event that $H$ and the last inequality hold, for both signs. For $\ell$ large, $\QQ(H')\ge\frac{\varepsilon_i}4$. Here the learner $\pi=\pi^g$ depends on $\ell$ through the grid. This does not matter: the bound of Lemma~\ref{lem:lln} is for the partial sums of two i.i.d.\ sequences, whose laws depend on $P_i$, $G$ and $P^\pm$ only.
+
+\stp{4}{a decision that is wrong for one instance} Let $E$ be the event that arm $1$ is pulled in at most half of the rounds of batch $\ell+2$. It depends on $\U$ and on the rewards up to $\tl_{\ell+1}$. If $\QQ(H'\cap E)\ge\frac{\varepsilon_i}8$, then
+\begin{equation*}
+\Pnu_{\nu^+,\pi}(E)\ \ge\ \tl_\ell^{-(1+8\varepsilon_i)x^2}\,\QQ(H'\cap E)\ \ge\ \frac{\varepsilon_i}8\,\tl_\ell^{-(1+8\varepsilon_i)x^2} ,
+\end{equation*}
+and on $E$ the sub-optimal arms of $\nu^+$ are pulled in at least half of the rounds of batch $\ell+2$. Otherwise $\QQ(H'\cap E^c)\ge\frac{\varepsilon_i}8$, and the same holds with $E^c$ and $\nu^-$. The length of batch $\ell+2$ is at least $\tl'_{\ell+2}/2$. So, for one of the two instances $\nu^\pm$, the expected number of pulls of the sub-optimal arms up to $\tl'_{\ell+2}$ is at least
+\begin{equation}\label{eq:wrong}
+\frac{\tl'_{\ell+2}}4\cdot\frac{\varepsilon_i}8\,\tl_\ell^{-(1+8\varepsilon_i)x^2}\ \ge\ \frac{\varepsilon_i}{32}\,\tl_\ell^{2\varepsilon_ix^2}\ \ge\ K\,f(\tl'_{\ell+2}) .
+\end{equation}
+The first inequality is the definition of $\tl'_{\ell+2}$. The last one holds for $\ell$ large, because $\log f(\tl'_{\ell+2})=o(\log\tl'_{\ell+2})=o(\log\tl_\ell)$ as $\ell\to\infty$, for a fixed $i$.
+
+\stp{5}{the limit grid} Start from the one-term sequence $\max(2,K)$ and apply Step~1 successively to all $i$ large. The sequences extend one another and define a grid $g$. Its ratios are those of the grids $\hat g$, or $\log\tl'_{\ell+2}/\log\tl_{\ell+1}$ with $\tl'_{\ell+2}$ as in Step~1. As $\varepsilon_i\to0$ and $\log\tl_{\ell+1}/\log\tl_\ell\to x$, $g$ has limit $x$. Each batch after the first at least doubles the time, so $g$
+has long batches.
+
+By~\eqref{eq:wrong}, for infinitely many ends, one of the at most $K$ pairs made of $\nu^+$ or $\nu^-$ and one of its sub-optimal arms $c$ satisfies $\Enu_{\nu^\pm,\pi^g}[\Ng_c(\tl_\ell)]\ge f(\tl_\ell)$. One pair does so infinitely often. This is the last claim.
+
+\stp{6}{conclusion} Suppose that a learner of $\Mk{1}$ satisfies the bound for all instances. Take $f(t):=(\log t)^2$ for $t\ge3$. For the pair of Step~5, the bound gives $\Enu_{\nu^\pm,\pi^g}[\Ng_c(\tl_\ell)]=O(\log\tl_\ell)$, since $\Ki$ is positive at the sub-optimal arms of $\nu^\pm$ by Lemma~\ref{lem:boxlower}. This contradicts $\Enu_{\nu^\pm,\pi^g}[\Ng_c(\tl_\ell)]\ge(\log\tl_\ell)^2$ for infinitely many $\ell$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:guards}}\label{sec:pf-prop:guards}
+
+\paragraph{Idea} The guard is $n$ times a factor if the sample $y$ is plausible for a law of the class and has a smaller mean than $z$, and $0$ otherwise. The factor is what makes it strong: it must exceed $\Ki(P,\mean(Q))$, which we bound in each class. For (G2), $R'$ is $R$ moved towards smaller values, by a small tilt in (a) and inside the family in (b) and (c). A sample with a small mean is then more likely under $R'$. The delicate class is that of heavy tails: the means must be truncated, and the tilt must not increase the moment, which can already be equal to $D$. For the fragility, we let the variance tend to $0$ in (b) and the parameter to $-\infty$ in (c).
+
+We write $\bar y$ and $\bar z$ for the means of the samples $y=(y_1,\dots,y_n)$ and $z=(z_1,\dots,z_{n'})$. In each case, $P,Q,R$ are laws of the class with $\mean(P)<\mean(Q)<\mean(R)$, and we show (G1) for $(P,Q)$ and (G2) for $(R,Q)$, with $u:=\mean(Q)$. All constants may depend on $P,Q,R$. We use twice the inequality
+\begin{equation}\label{eq:logtilt}
+\sum_{i\le n}\log\big(1+sv_i\big)\ \ge\ n\,(s\bar v-s^2w^2)\qquad\text{if }|v_i|\le w\text{ for }i\le n\text{ and }0\le s\le\tfrac1{2w} ,
+\end{equation}
+where $\bar v$ is the mean of the $v_i$. It holds because $\log(1+r)\ge r-r^2$ for $|r|\le\frac12$.
+
+\begin{proof}
+\proves{prop:guards}
+\uses{def:instance, def:guard, def:fragile, cor:families, prop:regular}
+\textbf{(a), rewards in $[0,1]$.}
+For $s\in(0,1)$ the law $(1-s)P+s\delta_1$ is in $\cF$, and its mean is larger than $u$ if $1-s<\frac{1-u}{1-\mean(P)}$. As $\KL(P,(1-s)P+s\delta_1)\le\log\frac1{1-s}$,
+\begin{equation*}
+\Ki(P,u)\ \le\ \log\frac{1-\mean(P)}{1-u}\ \le\ \log\frac1{1-u} .
+\end{equation*}
+Let $\Gd(y;z):=n\,\big(1+\log\frac1{1-\bar z}\big)$ if all the elements of $y$ and $z$ are in $[0,1]$ and $\bar y<\bar z<1$, and $\Gd(y;z):=0$ otherwise.
+
+\emph{(G1), strong.} Let $c:=\frac12+\log\frac1{1-u}>\Ki(P,u)$. If $|\bar y-\mean(P)|$ and $|\bar z-u|$ are small enough, then $\Gd(y;z)\ge cn$. By Hoeffding's inequality, this fails with probability at most $Ce^{-n/C}$ for $n'\ge n$.
+
+\emph{(G2).} Let $r:=\mean(R)$ and $\delta:=\frac14\min(r-u,1-u)$. Let $R'$ have the density $1+s(r-y)$ with respect to $R$ for $y\in[0,1]$, with $s\in(0,\frac12]$; outside $[0,1]$, which has $R$-measure $0$, we take the version equal to $1$. Its mean is $r-s\int(y-r)^2R(dy)$. We choose $s$ so small that this is larger than $u$, and that $s\le\delta$. By Hoeffding's inequality, $\bar z\le u+\delta$ with probability at least $1-e^{-2\delta^2n'}$. Then, if $\Gd(y;z)>0$,
+\begin{align*}
+\sum_{i\le n}\log\frac{dR'}{dR}(y_i)&\ge n\,\big(s(r-\bar y)-s^2\big) && \why{\eqref{eq:logtilt} with $v_i:=r-y_i$, $w:=1$}\\
+&\ge n\,\big(s(r-u-\delta)-s^2\big) && \why{$\bar y<\bar z\le u+\delta$}\\
+&\ge2s\delta\,n && \why{$r-u\ge4\delta$ and $s\le\delta$}\\
+&\ge\frac{2s\delta}{1+\log\frac1{1-u-\delta}}\ \Gd(y;z) && \why{$\bar z\le u+\delta$} .
+\end{align*}
+
+\medskip
+\textbf{(a), heavy tails.} Here $\cF$ is the set of the laws with $\int\Phi\,dP\le D$ and mean smaller than $\mu_{\max}:=D^{1/(1+\gamma)}$, where $\Phi(y):=|y|^{1+\gamma}$. As for rewards in $[0,1]$, with the Dirac mass at $\mu_{\max}$ in place of $\delta_1$, and as $\mean(P)\ge-\mu_{\max}$,
+\begin{equation*}
+\Ki(P,u)\ \le\ \log\frac{\mu_{\max}-\mean(P)}{\mu_{\max}-u}\ \le\ \log\frac{2\mu_{\max}}{\mu_{\max}-u} .
+\end{equation*}
+
+\stp{1}{the guard} For $i\ge1$, let $\chi_i(y):=\max(-2^i,\min(2^i,y))$, $\Phi_i:=\min(\Phi,2^i)$ and $e_i:=D2^{-\gamma i}$. For every law $L$ of $\cF$,
+\begin{equation}\label{eq:trunc}
+\Big|\int\chi_i\,dL-\mean(L)\Big|\ \le\ \int|y|\1(|y|>2^i)\,L(dy)\ \le\ e_i .
+\end{equation}
+We write $\overline{\chi_i}(y)$ and $\overline{\Phi_i}(y)$ for the means of $\chi_i$ and $\Phi_i$ over the sample $y$. Let $i_n:=\lfloor\log_2n/(8(1+\gamma))\rfloor$, so that $2^{i_n}\le n^{1/8}$ and $2^{-\gamma i_n}\ge n^{-1/8}$. Let
+\begin{equation*}
+\hat u(z):=\max\Big(-\mu_{\max},\ \min_{1\le i\le i_{n'}}\big(\overline{\chi_i}(z)+2e_i\big)\Big) ,
+\end{equation*}
+and let
+\begin{equation*}
+\Gd(y;z):=n\Big(1+\log\frac{2\mu_{\max}}{\mu_{\max}-\hat u(z)}\Big)
+\end{equation*}
+if $\min(i_n,i_{n'})\ge1$, $\hat u(z)<\mu_{\max}$ and, for every $i\le i_n$,
+\begin{equation}\label{eq:plausible}
+\overline{\chi_i}(y)\ \le\ \hat u(z)+2e_i\qquad\text{and}\qquad\overline{\Phi_i}(y)\ \le\ D+2^{-i} .
+\end{equation}
+Otherwise $\Gd(y;z):=0$.
+
+\stp{2}{(G1), strong} Let $y$ and $z$ be samples of $P$ and $Q$ with $n'\ge n$. By Hoeffding's inequality, for $i\le i_n$, each of the events
+\begin{equation*}
+\Big|\overline{\chi_i}(y)-\int\chi_i\,dP\Big|>\frac{e_i}2,\qquad\overline{\Phi_i}(y)-\int\Phi_i\,dP>2^{-i}
+\end{equation*}
+has probability at most $2\exp(-n^{1/2}/C)$, and similarly for $z$ with $i\le i_{n'}$. Suppose that none of them holds.
+\begin{itemize}
+\item By~\eqref{eq:trunc} for $Q$, $\overline{\chi_i}(z)+2e_i\ge u$ for every $i\le i_{n'}$. So $\hat u(z)\ge u$.
+\item By~\eqref{eq:trunc} for a fixed $i$, $\hat u(z)\le u+4e_i$ if $i_{n'}\ge i$. So $\hat u(z)<\mu_{\max}$ for $n'$ large.
+\item By~\eqref{eq:trunc} for $P$, $\overline{\chi_i}(y)\le\mean(P)+2e_i<\hat u(z)+2e_i$, and $\overline{\Phi_i}(y)\le D+2^{-i}$. This is~\eqref{eq:plausible}.
+\end{itemize}
+Hence $\Gd(y;z)\ge n(1+\log\frac{2\mu_{\max}}{\mu_{\max}-u})$ for $n$ large, and this constant is larger than $\Ki(P,u)$.
+
+\stp{3}{(G2), the law $R'$} Let $r:=\mean(R)$ and let $i_0$ be such that $16e_{i_0}\le r-u$. Let $v_0:=\int\chi_{i_0}\,dR-\chi_{i_0}$ and, for $i\ge i_0$ and $\lambda\ge0$,
+\begin{equation*}
+v:=v_0+\lambda\Big(\int\Phi_i\,dR-\Phi_i\Big) .
+\end{equation*}
+This is a bounded function with $\int v\,dR=0$. For $s>0$ small, let $R'$ have the density $1+sv$ with respect to $R$. Its mean tends to $r\in(u,\mu_{\max})$ as $s\to0$. We choose $i$ and $\lambda$ such that
+\begin{equation}\label{eq:tiltok}
+\int\Phi\,dR'\le D\ \text{ for $s$ small},\qquad\text{and}\qquad\lambda\Big(D+2^{-i}-\int\Phi_i\,dR\Big)\ \le\ \frac{r-u}8 .
+\end{equation}
+\begin{itemize}
+\item If $\int\Phi\,dR<D$, we take $\lambda:=0$: $\int\Phi\,dR'\le(1+s\sup|v_0|)\int\Phi\,dR$.
+\item If $\int\Phi\,dR=D$ and $\int v_0\Phi\,dR\le0$, we take $\lambda:=0$ again: $\int\Phi\,dR'=D+s\int v_0\Phi\,dR$.
+\item If $\int\Phi\,dR=D$ and $\int v_0\Phi\,dR>0$, then $\Phi$ is not $R$-almost surely constant, since $\int v_0\,dR=0$. The covariance $\mathrm{Cov}_R(\Phi_i,\Phi)$ is finite and at least the variance of $\Phi_i$ under $R$, because $\Phi_i$ and $\Phi-\Phi_i$ are non-decreasing functions of $\Phi$. So it is larger than a positive constant for $i$ large. We take
+\begin{equation*}
+\lambda:=\frac{\int v_0\Phi\,dR}{\mathrm{Cov}_R(\Phi_i,\Phi)},\qquad\text{so that}\qquad\int v\,\Phi\,dR=\int v_0\Phi\,dR-\lambda\,\mathrm{Cov}_R(\Phi_i,\Phi)=0
+\end{equation*}
+and $\int\Phi\,dR'=D$. As $i\to\infty$, $\lambda$ stays bounded and $\int\Phi_i\,dR\to D$, so the second condition holds for $i$ large.
+\end{itemize}
+In all cases $R'\in\cF$ and $\mean(R')>u$ for $s$ small. From now on $i\ge i_0$ and $\lambda$ are fixed.
+
+\stp{4}{(G2), the gain} Let $z$ be a sample of $Q$ with $i_{n'}\ge i_0$. By Hoeffding's inequality for $\chi_{i_0}$ and~\eqref{eq:trunc}, with probability at least $1-e^{-n'/C}$, $\hat u(z)\le u+4e_{i_0}$. Suppose that this holds and that $\Gd(y;z)>0$, with $i_n\ge i$. Then
+\begin{align*}
+\frac1n\sum_{m\le n}v(y_m)&\ge\int\chi_{i_0}\,dR-\overline{\chi_{i_0}}(y)-\lambda\Big(D+2^{-i}-\int\Phi_i\,dR\Big) && \why{by~\eqref{eq:plausible}}\\
+&\ge(r-e_{i_0})-(u+6e_{i_0})-\frac{r-u}8 && \why{by~\eqref{eq:trunc},~\eqref{eq:plausible} and~\eqref{eq:tiltok}}\\
+&\ge\frac{r-u}4 && \why{$16e_{i_0}\le r-u$} .
+\end{align*}
+By~\eqref{eq:logtilt} with $w:=\sup|v|$ and $s$ small, $\sum_{m\le n}\log\frac{dR'}{dR}(y_m)\ge\frac{s(r-u)}8\,n$. As $4e_{i_0}\le\frac{r-u}4$, $\hat u(z)$ is at most a number smaller than $\mu_{\max}$, so $\Gd(y;z)\le Cn$. This gives (G2) for these $n$ and $n'$.
+
+It remains to treat the small samples, by taking $\eta$ small enough.
+\begin{itemize}
+\item If $i_n<i$ and $i_{n'}\ge i_0$, then $n$ is bounded. On the event $\hat u(z)\le u+4e_{i_0}$ used above, $\Gd(y;z)\le Cn$ is bounded too, and $\prod_m\frac{dR'}{dR}(y_m)\ge2^{-n}$ is bounded from below. So (G2) holds on this event.
+\item If $i_{n'}<i_0$, then $n'$ is bounded, and $\eta^{-1}e^{-\eta n'}\ge1$ for $\eta$ small. Then (G2) asks nothing: the event can be empty.
+\end{itemize}
+
+\medskip
+\textbf{(b), Gaussian laws.} By Proposition~\ref{prop:regular}(iii), $\Ki$ is finite. Let $\Gd(y;z):=n$ if $\bar y<\bar z$, and $0$ otherwise.
+
+\emph{(G1).} With $c:=1$, $\Gd(y;z)<n$ means that $\bar y\ge\bar z$. For $n'\ge n$ this has probability at most $Ce^{-n/C}$.
+
+\emph{(G2).} Let $R=\mathcal N(r,\sigma^2)$ and $R':=\mathcal N(r',\sigma^2)$ with $r':=\frac12(r+u)\in(u,r)$. For all $y$,
+\begin{equation*}
+\sum_{i\le n}\log\frac{dR'}{dR}(y_i)\ =\ n\,\frac{r-r'}{\sigma^2}\Big(\frac{r+r'}2-\bar y\Big)\ \ge\ n\,\frac{(r-r')(r'-\bar y)}{\sigma^2} .
+\end{equation*}
+With probability at least $1-e^{-n'/C}$, $\bar z\le\frac12(u+r')$. Then $\Gd(y;z)>0$ implies $\bar y<\frac12(u+r')$, and the right-hand side is at least $n\frac{(r-r')(r'-u)}{2\sigma^2}$.
+
+\emph{Fragility.} Let $Q:=\mathcal N(0,1)$, $P^\pm:=\mathcal N(\pm1,1)$, $G:=Q$ and $P_i:=\mathcal N(-1,e^{-2i})$. By Proposition~\ref{prop:regular}(iii) and the formula of $\KL$ in its proof,
+\begin{equation*}
+\Ki(P_i,0)=\tfrac12\log(1+e^{2i})\ \ge\ i,\qquad\KL(P_i,P^\pm)\ \le\ i+\frac{e^{-2i}+4}2-\frac12\ \le\ i+2 .
+\end{equation*}
+So the first number tends to infinity, and the $\limsup$ of the ratio is at most $1$.
+
+\medskip
+\textbf{(c), exponential families.} The function $b$ is smooth and strictly convex, and $\mean(P_\theta)=b'(\theta)$ is increasing. For $\theta<\theta'$ in $\Theta$ we write
+\begin{equation}\label{eq:div}
+d(\theta,\theta'):=\KL(P_\theta,P_{\theta'})=b(\theta')-b(\theta)-(\theta'-\theta)\,b'(\theta)=\int_\theta^{\theta'}\big(b'(v)-b'(\theta)\big)\,dv .
+\end{equation}
+It increases with $\theta'$ and decreases with $\theta$. If $u=b'(\theta_1)$, then $\Ki(P_\theta,u)=d(\theta,\theta_1)$ for $\theta<\theta_1$.
+
+\stp{1}{the guard} We say that $\rho$ \emph{has a lowest atom} $y_0$ if $y_0$ is the smallest element of its support and $\rho(\{y_0\})>0$. For $u=b'(\theta_1)$, let
+\begin{equation*}
+q(u):=\begin{cases}1+\theta_1-\inf\Theta&\text{if }\inf\Theta>-\infty,\\1-\log P_{\theta_1}(\{y_0\})&\text{if }\inf\Theta=-\infty\text{ and $\rho$ has a lowest atom }y_0,\\1&\text{otherwise.}\end{cases}
+\end{equation*}
+This function is continuous and at least $1$. Let $\Gd(y;z):=q(\bar z)\,n\,(1+\bar z-\bar y)$ if $\bar y<\bar z$ and $\bar z\in b'(\Theta)$, and $\Gd(y;z):=0$ otherwise.
+
+\stp{2}{(G1)} Let $P=P_\theta$ and $Q=P_{\theta_1}$ with $\theta<\theta_1$. The variables have exponential moments. So for every $\delta>0$, $|\bar y-\mean(P)|\le\delta$ and $|\bar z-u|\le\delta$ except with probability at most $Ce^{-n/C}$, for $n'\ge n$. As $q$ is continuous, for $\delta$ small $\Gd(y;z)\ge cn$ for any number $c$ with
+\begin{equation*}
+c\ <\ q(u)\,(1+u-\mean(P)) .
+\end{equation*}
+
+\stp{3}{the guard is strong in the two cases} It is enough to show that $d(\theta,\theta_1)<q(u)(1+u-b'(\theta))$. If $\inf\Theta>-\infty$, the integral in~\eqref{eq:div} is at most $(\theta_1-\theta)(u-b'(\theta))\le(q(u)-1)(u-b'(\theta))$. In the second case, as $b'(\theta)\ge y_0$,
+\begin{align*}
+d(\theta,\theta_1)&=\big(b(\theta_1)-\theta_1y_0\big)-\big(b(\theta)-\theta y_0\big)-(\theta_1-\theta)(b'(\theta)-y_0) && \why{by~\eqref{eq:div}}\\
+&\le\big(b(\theta_1)-\theta_1y_0\big)-\log\rho(\{y_0\}) && \why{see below}\\
+&=-\log P_{\theta_1}(\{y_0\})\ =\ q(u)-1 && \why{density of $P_{\theta_1}$} .
+\end{align*}
+The inequality holds because $e^{b(\theta)-\theta y_0}=\int e^{\theta(y-y_0)}\rho(dy)\ge\rho(\{y_0\})$.
+
+\stp{4}{(G2)} Let $R=P_{\theta_2}$ with $\theta_2>\theta_1$, and $R':=P_{\theta'}$ with $\theta':=\frac12(\theta_1+\theta_2)$. Let $r':=b'(\theta')\in(u,\mean(R))$. For all $y$, since $\log\frac{dR'}{dR}(y)=(\theta'-\theta_2)y-b(\theta')+b(\theta_2)$,
+\begin{equation*}
+\sum_{i\le n}\log\frac{dR'}{dR}(y_i)\ =\ n\,\big(d(\theta',\theta_2)+(\theta_2-\theta')(r'-\bar y)\big)\ \ge\ n\,(\theta_2-\theta')(r'-\bar y) .
+\end{equation*}
+With probability at least $1-Ce^{-n'/C}$, $\bar z$ is in a compact interval of $b'(\Theta)$ and $\bar z\le\frac12(u+r')$. If moreover $\Gd(y;z)>0$, then
+\begin{equation*}
+r'-\bar y\ \ge\ \tfrac12(r'-u)+(\bar z-\bar y)\ \ge\ \min\big(1,\tfrac12(r'-u)\big)\,(1+\bar z-\bar y) .
+\end{equation*}
+As $q$ is bounded on the compact interval, the sum is at least $\eta\Gd(y;z)$ for some $\eta>0$.
+
+\stp{5}{the divergences in the other case} Now $\inf\Theta=-\infty$, and the infimum $y_0\in[-\infty,\infty)$ of the support of $\rho$ is $-\infty$ or not an atom.
+
+\emph{The means tend to $y_0$.} Let $M>y_0$. For $\theta<0$ in $\Theta$, $e^{b(\theta)}\ge e^{\theta M}\rho((-\infty,M])$. So $\rho((-\infty,M])$ is finite, and
+\begin{equation*}
+b(\theta)\ \ge\ \theta M+\log\rho((-\infty,M]) .
+\end{equation*}
+As $b'$ is monotone, $\lim_{\theta\to-\infty}b'(\theta)=\lim_{\theta\to-\infty}b(\theta)/\theta\le M$. So $b'(\theta)\to y_0$.
+
+\emph{The divergences are much larger than the gaps.} We show that, for every $\theta_1\in\Theta$ and with $u:=b'(\theta_1)$,
+\begin{equation}\label{eq:superlinear}
+\frac{d(\theta,\theta_1)}{1+u-b'(\theta)}\ \longrightarrow\ \infty\qquad(\theta\to-\infty).
+\end{equation}
+\begin{itemize}
+\item If $y_0=-\infty$, then for every $A>0$ and $\theta<\theta_1-A$, by~\eqref{eq:div}, $d(\theta,\theta_1)\ge A\,(b'(\theta_1-A)-b'(\theta))$. As $b'(\theta)\to-\infty$, the $\liminf$ of the ratio is at least $A$.
+\item If $y_0>-\infty$, the denominator is bounded, and
+\begin{align*}
+\lim_{\theta\to-\infty}d(\theta,\theta_1)&=\int_{-\infty}^{\theta_1}(b'(v)-y_0)\,dv && \why{\eqref{eq:div}, monotone convergence}\\
+&=b(\theta_1)-\theta_1y_0-\lim_{\theta\to-\infty}\big(b(\theta)-\theta y_0\big) && \why{integration}\\
+&=b(\theta_1)-\theta_1y_0-\lim_{\theta\to-\infty}\log\int e^{\theta(y-y_0)}\rho(dy) && \why{definition of $b$}\\
+&=\infty && \why{as $\rho(\{y_0\})=0$} .
+\end{align*}
+\end{itemize}
+
+\stp{6}{fragility in the other case} Let $\theta_-<\theta_1<\theta_+$ in $\Theta$, $Q:=P_{\theta_1}$, $P^\pm:=P_{\theta_\pm}$, $G:=Q$, and $P_i:=P_{\vartheta_i}$ with $\vartheta_i\to-\infty$, $\vartheta_i<\theta_-$. The divergences $\KL(G,P^\pm)$ are finite, and $\Ki(P_i,u)=d(\vartheta_i,\theta_1)\to\infty$ by~\eqref{eq:superlinear}. As $d$ increases with its second argument, $\KL(P_i,P^-)\le\Ki(P_i,u)$. Finally, by~\eqref{eq:div},
+\begin{equation*}
+\frac{\KL(P_i,P^+)}{\Ki(P_i,u)}\ =\ 1+\frac{d(\theta_1,\theta_+)+(\theta_+-\theta_1)(u-b'(\vartheta_i))}{d(\vartheta_i,\theta_1)}\ \longrightarrow\ 1
+\end{equation*}
+by~\eqref{eq:superlinear}. So the class is fragile.
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{cor:ends}}\label{sec:pf-cor:ends}
+\begin{proof}
+\proves{cor:ends}
+\uses{def:instance, def:learner, def:box, def:grid, def:infomodel, def:regular, thm:exact, prop:guards, cor:families, prop:regular, thm:lower}
+By Corollary~\ref{cor:families}, each class has an optimal box, and all its pairs are regular. This remains true for the restriction of an exponential family to an open interval of parameters: Proposition~\ref{prop:regular}(ii) applies to it, the constant $\Ki(P_\theta,b'(\theta'))=\KL(P_\theta,P_{\theta'})$ is the same, and so the same box is optimal.
+
+\emph{Upper bounds on $k^\star$.} With this box $\Ca\le1/\Ka$. By Proposition~\ref{prop:guards} and Theorem~\ref{thm:exact}(i)--(ii), a learner of $\Mk{0}$ or $\Mk{2}$ has a $\limsup$ at most $x^2/\Ka$ at the batch ends, for all instances. In particular its counts are $O(\log\tl_\ell)$, it is consistent at the batch ends, and Theorem~\ref{thm:lower}(i) shows that the $\liminf$ is at least $x^2/\Ka$, because $\log\tl_{\ell+2}\sim x^2\log\tl_\ell$. So the limit is $x^2/\Ka$.
+
+\emph{Lower bounds on $k^\star$.} In the fragile cases, Theorem~\ref{thm:exact}(iii) excludes $\Mk{1}$, which contains $\Mk{0}$. All these arguments hold for every $K\ge2$, so the value does not depend on $K$.
+\end{proof}
+
+\subsection{Fragile classes and discrimination equivalence}\label{sec:compare-de}
+
+This subsection compares Definition~\ref{def:fragile} with its sources. For exponential families, our fragile case is the ``discrimination equivalence'' of \citet[Definition~3]{FG24}. Their Theorem~1 shows that it gives all optimal policies a probability $T^{-1+o(1)}$ to prefer the second-best arm.
+
+\citet[Definition~4.2]{PA26} extend this notion to general classes. They ask that, for all pairs of laws with means $\mean(P^+)>\mean(Q)$,
+\begin{equation*}
+\inf\Big\{\frac{\KL(P,P^+)}{\Ki(P,\mean(Q))}:\ P\in\cF,\ \mean(P)<\mean(Q)\Big\}\ =\ 1 .
+\end{equation*}
+We ask this along one sequence and for one pair. In return, we ask $\Ki(P_i,\mean(Q))\to\infty$ and a second law $P^-$ on the other side of $\mean(Q)$.
+
+The Gaussian laws with unknown variance satisfy both definitions. When the variance of $P$ tends to $0$ with a fixed mean, $\KL(P,P^+)$ and $\Ki(P,\mean(Q))$ are both equivalent to the logarithm of the inverse of its standard deviation.
+
+%======================================================================
+\section{Complement: the price of information on grids without a limit}\label{sec:price}
+
+This appendix leaves the grids with a limit: the ratios are only bounded, and we ask what a learner loses if it knows few future ends.
+
+\begin{definition}[worst-case factor]\label{def:price}
+\uses{def:instance, def:learner, def:grid, def:infomodel}
+\dt{s:GX}For $X\ge1$, $\GX_X$ is the set of grids with long batches and $\limsup_\ell\xg_\ell\le X$. \dt{s:price}For an instance $\nu$ of elements of $\cF$, a sub-optimal arm $a$ with $0<\Ka<\infty$ and a learner $\Pi=(\pi^g)_g$ for imposed grids,
+\begin{equation*}
+\pr_{\nu,a}(\Pi,X):=\sup_{g\in\GX_X}\ \limsup_{\ell\to\infty}\ \frac{\Ka\,\Enu_{\nu,\pi^g}[\Ng_a(\tl_\ell)]}{\log\tl_{\ell+2}} .
+\end{equation*}
+\end{definition}
+
+\begin{theorem}[the price of information]\label{thm:price}
+\uses{def:instance, def:learner, def:box, def:infomodel, def:regular, def:levels, def:guardlevels, def:price}
+Let $\cF$ be a class, $X\ge1$ and $p_0:=p_1:=X^2$, $p_2:=X$, $p_k:=1$ for $k\ge3$.
+\begin{enumerate}[label=(\roman*)]
+\item Let $k\ge0$ and let $\Pi\in\Mk{k}$ be such that $\pi^g$ is \term{t:cons}{consistent at the batch ends} of $g$ on $\cF$ for every $g\in\GX_X$. For every instance $\nu$ of elements of $\cF$ and every sub-optimal arm $a$ such that $(\nu_a,\ms)$ is regular and $\Ka>0$, $\pr_{\nu,a}(\Pi,X)\ge p_k$.
+\item Let $\bx$ be an optimal box on $\cF$ and $\varepsilon>0$. The learners $\Lift_0^{X,\varepsilon}\in\Mk{0}\subset\Mk{1}$ and $\Lift_2^{X,\varepsilon}\in\Mk{2}$ of Definition~\ref{def:guardlevels} and $\Lift_3\in\Mk{3}$ are consistent as in (i) and, for every $\nu$ and $a$ as in (i),
+\begin{equation*}
+\pr_{\nu,a}(\Lift_0^{X,\varepsilon},X)\le(1+\varepsilon)X^2,\qquad\pr_{\nu,a}(\Lift_2^{X,\varepsilon},X)\le(1+\varepsilon)X,\qquad\pr_{\nu,a}(\Lift_3,X)\le1 .
+\end{equation*}
+\end{enumerate}
+\end{theorem}
+\noindent(see proof in Subsection~\ref{sec:pf-thm:price}.)
+
+So, in each model of Corollary~\ref{cor:families}, the infimum of the worst-case factor over the learners of $\Mk{k}$ that are consistent as in (i) is $X^2,X^2,X,1$ for $k=0,1,2,3$. For rewards in $[0,1]$ this is \citet[Theorem~7.2]{INC-P014}. The grids that prove (i) are built as there: only the lower bound at the batch ends depends on the class.
+
+\subsection{Proof of Theorem~\ref{thm:price}}\label{sec:pf-thm:price}
+
+\paragraph{Idea for (i)} We follow \citet[proof of Theorem~7.2]{INC-P014}. A learner with a factor below $p_k$ is caught on a grid made of long series of doubling batches, interrupted by the longest batches that $\GX_X$ allows, placed where the learner has too few pulls.
+
+\begin{proof}
+\proves{thm:price}
+\uses{def:instance, def:learner, def:box, def:grid, def:infomodel, def:regular, def:levels, def:guardlevels, def:price, thm:schedule, thm:lower, lem:levels}
+\textbf{(ii).} Let $g\in\GX_X$. By Lemma~\ref{lem:levels}(i)--(iii) and Theorem~\ref{thm:schedule}, for every instance and every sub-optimal arm, the $\limsup$ of $\Enu_\nu[\Ng_a(\tl_\ell)]/\lev_{\tl_\ell}$ is at most $\Ca\le1/\Ka$. As $\log\tl_\ell\le\log\tl_{\ell+1}\le\log\tl_{\ell+2}$, the $\limsup$ of $\lev_{\tl_\ell}/\log\tl_{\ell+2}$ is at most $(1+\varepsilon)X^2$, $(1+\varepsilon)X$ and $1$ for the three learners. The counts
+are $O(\log\tl_\ell)$, so the learners are consistent at the batch ends.
+
+\medskip
+\textbf{(i).} If $p_k=1$, take any $g\in\GX_X$: Theorem~\ref{thm:lower}(ii) gives $\pr_{\nu,a}(\Pi,X)\ge1$. Now let $X>1$ and $k\le2$. As $\Mk{0}\subset\Mk{1}$, we can assume $k\in\{1,2\}$. Suppose that $\pr_{\nu,a}(\Pi,X)<p_k-\delta$ for some $\delta>0$.
+
+\stp{1}{a stage} Let $g_\circ=(\tl_1,\dots,\tl_n)$ be the beginning of a grid, and let $\hat g$ be the grid that extends $g_\circ$ by $\tl_{\ell+1}:=2\tl_\ell$ for $\ell\ge n$. It is in $\GX_X$. So, for every $\ell$ large enough,
+\begin{equation}\label{eq:stage}
+\Ka\,\Enu_{\nu,\pi^{\hat g}}[\Ng_a(\tl_\ell)]\ \le\ (p_k-\delta)\log\tl_{\ell+2}\ =\ (p_k-\delta)\log(4\tl_\ell) .
+\end{equation}
+Choose such an $\ell>n$, as large as desired. The new sequence $g_\circ'$ consists of $\tl_1,\dots,\tl_\ell$, then of
+\begin{equation*}
+\tl'_{\ell+1}:=\lceil\tl_\ell^X\rceil\ \ (k=1)\quad\text{or}\quad\tl'_{\ell+1}:=2\tl_\ell\ \ (k=2),\qquad\text{and}\qquad\tl'_{\ell+2}:=\big\lceil(\tl'_{\ell+1})^X\big\rceil .
+\end{equation*}
+
+\stp{2}{the learner does not see the change} Let $g$ be a grid that extends $g_\circ'$. In a round of batch $i+1\le\ell$, a learner of $\Mk{k}$ knows the ends of ranks at most $i+k\le\ell-1+k$. For $k=1$ these are among $\tl_1,\dots,\tl_\ell$, and for $k=2$ among $\tl_1,\dots,\tl_\ell,2\tl_\ell$. They are the same for $g$ and $\hat g$. So $\pi^g$ and $\pi^{\hat g}$ coincide up to round $\tl_\ell$, and the left-hand side of~\eqref{eq:stage} is the same for $\pi^g$. On $g$, the end of
+rank $\ell+2$ satisfies $\log\tl'_{\ell+2}\ge p_k\log\tl_\ell$.
+
+\stp{3}{the limit grid} Start from the one-term sequence $\max(2,K)$ and repeat Step~1 infinitely often, with ranks $\ell_1<\ell_2<\cdots$ for the last doubling end of each stage. The sequences extend one another and define a grid $g$. Each batch after the first either doubles the time or satisfies $\tl_{i+1}=\lceil\tl_i^X\rceil$. So $\limsup_i\xg_i\le X$ and $g$ has long batches: $g\in\GX_X$. By Step~2, for every $n$,
+\begin{equation*}
+\frac{\Ka\,\Enu_{\nu,\pi^g}[\Ng_a(\tl_{\ell_n})]}{\log\tl_{\ell_n+2}}\ \le\ \frac{(p_k-\delta)\log(4\tl_{\ell_n})}{p_k\log\tl_{\ell_n}}\ \longrightarrow\ 1-\frac\delta{p_k}\ <\ 1 .
+\end{equation*}
+But $\pr_{\nu,a}(\Pi,X)<\infty$, so $\Enu_{\nu,\pi^g}[\Ng_a(\tl_{\ell+1})]=O(\log\tl_{\ell+3})=O(\log\tl_{\ell+2})$, and $\pi^g$ is consistent at the batch ends of $g$. Theorem~\ref{thm:lower}(i) says that the $\liminf$ of the left-hand side is at least $1$: a contradiction.
+\end{proof}
+
+%======================================================================
+\section{Complement: laws with finite means}\label{sec:free}
+
+This appendix treats a learner that knows nothing about the laws, except that their means are finite.
+
+If the class is too large, no logarithmic box exists: for the class of laws with a finite moment of some order larger than $1$, the regret of every consistent learner is larger than logarithmic \citep[Theorem~1]{ANKJ20}. A very small loss is enough, on all grids with bounded ratios.
+
+With a feedback after every round, \citet[Theorem~1, with Theorems~2 and~4]{CK15} prove such a result in another sense. For every slowly growing function $g$, two policies have a pseudo-regret $O(g(n))$ almost surely, and the strong law of large numbers is the only assumption. They note that this does not bound the expectation. The next result bounds the expectation, on imposed grids, and pays slightly more than $\log t$.
+
+\begin{proposition}[no assumption on the laws]\label{prop:free}
+\uses{def:instance, def:learner, def:grid, def:infomodel}
+Let $\omega:[1,\infty)\to(0,\infty)$ tend to infinity. There is a learner in $\Mk{0}$ such that, for every grid with bounded ratios, every instance $\nu$ of probability measures with finite means and every sub-optimal arm $a$, $\Enu_\nu[\Ng_a(t)]\le\omega(t)\log t$ for every $t$ large enough.
+\end{proposition}
+\noindent(see proof in Subsection~\ref{sec:pf-prop:free}.)
+
+The learner does not know a bound on the ratios. It brings every arm to nearly $\omega(t)\log t$ pulls and compares medians of block means, for blocks whose length grows slowly. This is close to a policy of \citet[Section~4.3]{ANKJ20}, which uses medians of means inside an index.
+
+\subsection{Proof of Proposition~\ref{prop:free}}\label{sec:pf-prop:free}
+
+\begin{definition}[the learner of Proposition~\ref{prop:free}]\label{def:medians}
+\uses{def:learner, def:grid, def:infomodel, def:levels}
+Let $\vartheta(t):=\max\big(1,\min(\log t,\frac12\inf_{u\ge t}\omega(u))\big)$ and $v(t):=\lceil\vartheta(t)\log t\rceil$ for $t\ge2$. In batch $1$, pull an arm with the smallest count. Let $(\rk_k)$ be the thinned grid of Definition~\ref{def:levels}(b). At $\rk_k$, with $r'_k:=\lfloor\rk_k/2\rfloor+1$, let
+\begin{equation*}
+h_k:=\big\lceil\sqrt{\vartheta(r'_k)}\,\big\rceil,\qquad M_k:=\lfloor v(r'_k)/h_k\rfloor .
+\end{equation*}
+If $M_k\ge1$ and every arm has at least $v(r'_k)$ samples, cut the first $h_kM_k$ samples of each arm into $M_k$ blocks of length $h_k$. The leader is the arm whose block means have the largest median, where the median is the $\lceil M_k/2\rceil$-th smallest value. Otherwise the leader is the first arm. For $\rk_k<t\le\rk_{k+1}$, pull an arm with the smallest count among those with $\Ng_c(t-1)<v(t)$; if there is none, pull the leader. Ties are broken by the order of $\Arms$.
+\end{definition}
+
+\paragraph{Idea} Every arm receives slightly more than $\log t$ samples. A block of slowly growing length has a mean close to the true one with a probability that tends to $1$, at an unknown speed. So the median of $M$ block means is wrong with a probability smaller than $e^{-cM}$ for every $c$, and $M$ of the order of $\log t$ is enough.
+
+\begin{proof}[Proof of Proposition~\ref{prop:free}]
+\proves{prop:free}
+\uses{def:instance, def:learner, def:grid, def:infomodel, def:levels, def:medians, lem:service, lem:levels}
+The learner is in $\Mk{0}$ as in Step~1 of the proof of Lemma~\ref{lem:levels}. The function $\vartheta$ is non-decreasing and tends to infinity. By~\eqref{eq:thin}, the ratios of the grid $(\rk_k)$ are bounded.
+
+\stp{1}{every arm has enough samples} There are at least $\rk_k/2$ rounds $t\ge r'_k$ in $(\rk_{k-1},\rk_k]$, for $k\ge2$. As in Lemma~\ref{lem:service}, at most $Kv(\rk_k)=O((\log\rk_k)^2)$ rounds of this period are used to pull arms with a count smaller than $v(t)$. So for $k$ large there is a round $t\ge r'_k$ of the period with $\Ng_c(t-1)\ge v(t)\ge v(r'_k)$ for every arm $c$. Moreover $M_k\to\infty$.
+
+\stp{2}{the leader} Let $\Delta$ be the smallest positive gap of $\nu$. If the medians of all the arms are at a distance smaller than $\Delta/2$ of the means, the leader is optimal. If the median of arm $c$ is not, at least $M_k/2$ blocks have a mean at a distance at least $\Delta/2$ of $\mean_c$. Let $p_k$ be the largest probability, over the arms, that a block has this property. By the weak law of large numbers, $p_k\to0$, as $h_k\to\infty$. The union bound over the sets of blocks gives, for $k$ large,
+\begin{equation*}
+\PP(\text{the leader at }\rk_k\text{ is sub-optimal})\ \le\ K\,2^{M_k}p_k^{M_k/2}\ =\ K(4p_k)^{M_k/2}\ \le\ Ke^{-M_k} ,
+\end{equation*}
+where the last inequality holds as soon as $4p_k\le e^{-2}$. Moreover, as $h_k\le2\sqrt{\vartheta(r'_k)}$,
+\begin{equation*}
+M_k\ \ge\ \frac{\vartheta(r'_k)\log r'_k}{h_k}-1\ \ge\ \tfrac12\sqrt{\vartheta(r'_k)}\,\log r'_k-1 .
+\end{equation*}
+As the ratios of $(\rk_k)$ are bounded, $M_k/\log\rk_{k+1}\to\infty$. The probability above is at most $K\rk_{k+1}^{-2}$ for $k$ large.
+
+\stp{3}{conclusion} A round where $a$ is pulled because its count is smaller than $v(u)$ leaves this count at most $v(u)\le v(t)$ if $u\le t$. The expected number of rounds of the periods with a sub-optimal leader is at most a constant plus $\sum_kK\rk_{k+1}\rk_{k+1}^{-2}<\infty$. So
+\begin{equation*}
+\Enu_\nu[\Ng_a(t)]\ \le\ v(t)+O(1)\ \le\ \tfrac12\,\omega(t)\log t+O(1)\qquad(t\text{ large}),
+\end{equation*}
+which is at most $\omega(t)\log t$ for $t$ large.
+\end{proof}
+
+%======================================================================
+\section{Sources of the techniques}\label{sec:attribution}
+
+The first table concerns the transfer theorem and the exact constant, the second one the lower bounds and the other results.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}@{}}
+\toprule
+Technique (where) & Earliest source found \\
+\midrule
+Many short independent runs of a policy as a test with the right constant: number of runs, margin and union bound (Definition~\ref{def:duel}, Lemma~\ref{lem:errors}) & \citet[Appendix~A.1]{Ram26} \\
+$K$ arms from two arms (Section~\ref{sec:main}, ``Two arms suffice'') & \citet[Theorem~3 and the remark after Theorem~2]{Ram26}, for optimal policies \\
+An optimal policy prefers the second-best arm with probability $T^{-1+o(1)}$, by a few bad samples of the best arm (Theorem~\ref{thm:exact}(iii)) & \citet[Theorem~1, Definition~3]{FG24}; for general classes, \citet[Definition~4.2, Theorem~4.1]{PA26} \\
+Classification of the exponential families with all their parameters, by the left tail (Proposition~\ref{prop:guards}(c)) & \citet[Lemma~1, Propositions~1 and~2]{FG24} \\
+Classes with a bounded support or a bounded moment are on the other side (Proposition~\ref{prop:guards}(a)) & \citet[Examples~4.3 and~4.4]{PA26} \\
+Guards (Definition~\ref{def:guard}), restricted sets of parameters, and the role of this classification for batches & source not known \\
+A strict gain in the exponent of a wrong rejection absorbs the error on the next ends & \citet[Section~8]{INC-P000}, from deviation inequalities on $[0,1]$ \\
+This gain obtained from the guarantee of the learner at a nearer law (Lemma~\ref{lem:gain}(iii)) & source not known; the tool is Wald's likelihood ratio identity \\
+A sequential learner used as a black box under delayed feedback & \citet[Section~3.2]{JGS13}, by another construction \\
+Tests at two ends of the same level counted once, because they are functions of the stacks (Theorem~\ref{thm:schedule}) & source not known \\
+Size of the next stage planned from a first estimate (Lemma~\ref{lem:plan}) & \citet{L83}, for tests in three stages \\
+A wrong leader requires a wrong rejection one batch before (Lemma~\ref{lem:leader}) & \citet{INC-P000}, with another test \\
+Thinned grid and level of the last observed ratio (Definition~\ref{def:levels}) & \citet[Definition~D.1]{INC-P014} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}@{}}
+\toprule
+Technique (where) & Earliest source found \\
+\midrule
+Law that changes after $\tl_\ell$, and two alternatives around the boundary (Theorem~\ref{thm:lower}) & \citet[Appendix~C]{INC-P000} \\
+Grid built against the learner by stages (Theorems~\ref{thm:exact}(iii) and~\ref{thm:price}) & \citet[Theorem~7.2]{INC-P014} \\
+Actions of the batch after next as a verdict fixed one batch before (Lemma~\ref{lem:unlift}) & the device of \citet[Appendix~A.1]{Ram26}, applied to a batched learner \\
+Sets of samples that look like a known law, with the best exponent against every other law (Proposition~\ref{prop:pair}) & \citet[Theorem~3]{ZCYC19}, by Sanov's theorem; they credit Hoeffding for finite sample spaces. Then \citet[Theorem~6]{Ram26}, in the form used here \\
+A learner tuned to one pair of laws, behind a screening, with a general learner as a fallback (Definition~\ref{def:pairbox}) & source not known; close and recent, for matching markets: \citet[Corollary~F.20]{XMWX26} \\
+Mixtures along the segment to a nearly optimal law (Proposition~\ref{prop:regular}(i)) & source not known \\
+Finite means only, and an arbitrarily slow extra factor (Proposition~\ref{prop:free}) & \citet[Theorem~1]{CK15}, almost surely and with a feedback after every round \\
+Medians of means with a slowly growing scale for unknown tails (Proposition~\ref{prop:free}) & \citet[Section~4.3, Theorem~4]{ANKJ20} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Notation}\label{sec:notation}
+
+Every symbol is a link to its definition.
+\begin{center}
+\small
+\begin{tabular}{@{}l>{\raggedright}p{0.48\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\toprule
+Symbol & Meaning & Defined in \\
+\midrule
+$\cF$, $\mean(P)$ & class of laws, mean of $P$ & Definition~\ref{def:instance}\\
+$\Arms$, $K$, $\ms$, $\Dg_c$ & arms, their number, best mean, gaps & Definition~\ref{def:instance}\\
+$\Ki$, $\Ka$ & information constant of the class, of arm $a$ & Definition~\ref{def:instance}\\
+$\X_{c,n}$, $\U$ & stacks of rewards, internal randomisation & Definition~\ref{def:learner}\\
+$\Ng_c(t)$, $\Reg_{\nu,\pi}(t)$ & number of pulls, regret & Definition~\ref{def:learner}\\
+$\bx$, $\Cb(P,Q)$, $\Ca$ & box, its rate, its constant for arm $a$ & Definition~\ref{def:box}\\
+$\tl_\ell$, $\Bl_\ell$, $\xg_\ell$ & ends, lengths, ratios of logarithms & Definition~\ref{def:grid}\\
+$\Mk{k}$ & learners that know $k$ future ends & Definition~\ref{def:infomodel}\\
+$\Ppm$, $\Gb$ & laws around the boundary & Definition~\ref{def:regular}\\
+$\cse(P,Q)$, $\cg(P,Q)$ & best sequential and batched constants for two arms & Definition~\ref{def:between}\\
+$\bb_j,\Td_j,\et_j$ & log-length, length, margin of the duels of level $j$ & Definition~\ref{def:params}\\
+$\md_j,\Jd_j,\Vd_j$ & duels of a test, of a plan; sufficient number of samples & Definition~\ref{def:params}\\
+$\Yd_{j,\kappa},\Zd_{j,\kappa},\Sd_j,\Yb_j$ & cost and verdict of a duel, cost of a test, mean cost & Definition~\ref{def:duel}\\
+$\s_k,\lev_t,\tst_k,\cf_k,\Ac$ & decision ends, level of a round, of a test, confidence, constant of (S1) & Definition~\ref{def:schedule}\\
+$\Gd$, $\sz_k(c,d)$ & guard, size of a test & Definitions~\ref{def:guard} and~\ref{def:lift}\\
+$\We_k,\ld_k,\nt_c(t)$ & well-sampled arms, leader, target & Definition~\ref{def:lift}\\
+$\rk_k$, $\hat x_k$ & thinned grid, last observed ratio & Definition~\ref{def:levels}\\
+$\GX_X$, $\pr_{\nu,a}$ & grids with ratios at most $X$, worst-case factor & Definition~\ref{def:price}\\
+$\yd_j(c,d),\yb_j$ & mean costs of a duel & Definition~\ref{def:cost}\\
+$\Bad1_j,\dots,\Bad4_j$, $\Rej_k$ & failures at level $j$, wrong rejection at $\s_k$ & Definition~\ref{def:bad}\\
+$\Like_n(P)$ & samples of size $n$ that look like $P$ & Lemma~\ref{cite:Ram26-thm6}\\
+$\QQ_\ell$, $\Lr^\pm_\ell$ & law that changes after $\tl_\ell$, log-likelihood ratios & Subsection~\ref{sec:pf-thm:lower}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

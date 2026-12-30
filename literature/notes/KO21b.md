@@ -61,3 +61,5 @@ within a batch, (3), so the measurement effort $S_i(T_j)$ is a sum over batch cy
   learner's working model, and $2/\Delta_i$ is optimal only for unit-variance Gaussian rewards, as the
   paragraph "Imposed batches" of P000 says). Condition (6) is copied correctly by P000.
 - `papers/P006-batched-setting/`: Section II.A (adversarial batch ends).
+- `papers/P019-sequential-to-batched/`: `sec:related` with Table `tab:comparison` (Theorem 1: the first-order constant for finite variance when $x=1$,
+  almost surely); baseline of the experiments.
