@@ -95,6 +95,14 @@ private lemma sub_eq_zero_of_smul {w x : α → ℝ} (θ : ℝ) {j k : α} (hj :
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {v : α → E} {w : α → ℝ}
 
+/-- If the weights are not one of the `e_j`, then for each arm another arm has a nonzero weight. -/
+lemma exists_ne_weight_ne_zero (hw : IsLocalWeights v w) (hne : ∀ j, w ≠ Pi.single j 1) (j : α) :
+    ∃ k, j ≠ k ∧ w k ≠ 0 := by
+  by_contra! h
+  have h1 : w j = 1 := by
+    rw [← hw.sum_eq_one, Finset.sum_eq_single j (fun k _ hk ↦ h k hk.symm) (by simp)]
+  exact hne j (funext fun k ↦ by rcases eq_or_ne k j with rfl | hk <;> simp_all [eq_comm])
+
 /-- On the leg `-L w + p e_j`, the number `p` has the sign of a fixed number `ε_j ≠ 0`. -/
 private lemma exists_leg_sign (hv : AffineIndependent ℝ v) (hw : IsLocalWeights v w)
     (hne : ∀ j, w ≠ Pi.single j 1) (j : α) : ∃ ε : ℝ, ε ≠ 0 ∧ ∀ x ∈ spiderLeg v w j,
@@ -251,18 +259,23 @@ lemma ae_clockMeasure_eq_restrict [Nontrivial α] (hR : IsSpider v w R) {θ : �
       Measure.restrict_eq_zero.2 (hnull j k hj hk i hi)) (by simp)]
   exact (Measure.restrict_eq_self_of_ae_mem (mem_ae_iff.2 h1)).symm
 
+/-- An integral over `(0, r]` in `[0, 1]` is an integral over an interval of `ℝ`. -/
+lemma setIntegral_Ioc_unitInterval (G : ℝ → ℝ) (r : I) :
+    ∫ s : I in Set.Ioc 0 r, G s = ∫ x in (0 : ℝ)..r, G x := by
+  have hsub : Set.Ioc (0 : ℝ) r ∩ Set.Icc 0 1 = Set.Ioc (0 : ℝ) r :=
+    Set.inter_eq_left.2 fun x hx ↦ ⟨hx.1.le, hx.2.trans r.property.2⟩
+  rw [intervalIntegral.integral_of_le r.property.1, ← hsub, ← Measure.restrict_restrict
+    measurableSet_Ioc, ← map_comap_subtypeVal measurableSet_Icc,
+    (MeasurableEmbedding.subtypeVal measurableSet_Icc).setIntegral_map]
+  rfl
+
 /-- The equation `D(r) = c ∫_0^r D(s) ds` has only the solution `0`. -/
-private lemma eq_zero_of_eq_mul_integral {D : I → ℝ} (hD : Continuous D) {c : ℝ}
+lemma eq_zero_of_eq_mul_integral {D : I → ℝ} (hD : Continuous D) {c : ℝ}
     (h : ∀ r, D r = c * ∫ s in Set.Ioc 0 r, D s) (r : I) : D r = 0 := by
   set G : ℝ → ℝ := fun x ↦ D (Set.projIcc 0 1 zero_le_one x)
   have hG : Continuous G := hD.comp continuous_projIcc
   have hconv : ∀ r : I, ∫ s in Set.Ioc 0 r, D s = ∫ x in (0 : ℝ)..r, G x := fun r ↦ by
-    have hsub : Set.Ioc (0 : ℝ) r ∩ Set.Icc 0 1 = Set.Ioc (0 : ℝ) r :=
-      Set.inter_eq_left.2 fun x hx ↦ ⟨hx.1.le, hx.2.trans r.property.2⟩
-    rw [intervalIntegral.integral_of_le r.property.1, ← hsub, ← Measure.restrict_restrict
-      measurableSet_Ioc, ← map_comap_subtypeVal measurableSet_Icc,
-      (MeasurableEmbedding.subtypeVal measurableSet_Icc).setIntegral_map]
-    simp only [G, Set.projIcc_val]; rfl
+    simp only [← setIntegral_Ioc_unitInterval G, G, Set.projIcc_val]
   have hz := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right (K := |c|) (a := 0) (b := 1)
     (f := fun x ↦ ∫ t in (0 : ℝ)..x, G t) (f' := G)
     (intervalIntegral.continuous_primitive (fun _ _ ↦ hG.intervalIntegrable _ _) 0).continuousOn
@@ -492,11 +505,7 @@ theorem spider_law
   obtain ⟨θ, hθ, hform⟩ := exists_spider_form hv hw hne hR
   have hclock := ae_clockMeasure_eq_restrict hR hθ (hform.mono fun p h ↦ h.2)
   -- another arm with a nonzero weight
-  have hother : ∀ j, ∃ k, j ≠ k ∧ w k ≠ 0 := fun j ↦ by
-    by_contra! h
-    have h1 : w j = 1 := by
-      rw [← hw.sum_eq_one, Finset.sum_eq_single j (fun k _ hk ↦ h k hk.symm) (by simp)]
-    exact hne j (funext fun k ↦ by rcases eq_or_ne k j with rfl | hk <;> simp_all [eq_comm])
+  have hother := exists_ne_weight_ne_zero hw hne
   have hi : ∀ᵐ p ∂R, volume {s : I | p.1 s ∈ Submodule.span ℝ {w}} = 0 := by
     filter_upwards [hclock, hform, hL.ae_mem] with p hp h0 hp2
     rw [← sum_clockMeasure hp2.2, FunLike.coe_sum, Finset.sum_apply]
