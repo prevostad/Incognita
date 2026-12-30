@@ -793,11 +793,14 @@ public import Incognita.P018.CellPrecision
 public import Incognita.P018.ChangeOfMeasure
 public import Incognita.P018.Evidence
 public import Incognita.P018.Exchange
+public import Incognita.P018.ExplorationRun
 public import Incognita.P018.LaplaceExp
 public import Incognita.P018.LaplaceLower
 public import Incognita.P018.LowerFinite
 public import Incognita.P018.LowerSource
 public import Incognita.P018.ModelContinuity
+public import Incognita.P018.OnePlan
+public import Incognita.P018.OneTolerance
 public import Incognita.P018.ProductValue
 public import Incognita.P018.RobustPlan
 public import Incognita.P018.SlowSchedule
