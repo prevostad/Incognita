@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.truncatedMeanLearner"
+module = "Incognita.StochasticBandits.TruncatedMean"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "cor:exact"
+meaning = "The learner that pulls an arm of maximal truncatedMeanIndex: consistent on all the bandits whose rewards have a mean, so over H_kappa for every kappa at once."
+conventions = "LMLExplore's indexAlgorithm (ties broken by LML's argmax); anytime, deterministic; rounds from 0."
+source = "not in the paper: the witness that a learner can be consistent whatever the bound on the kurtosis (paragraph 'Why kappa must be known', sec:upper)"
+
+[checks]
+witness = ["Incognita.StochasticBandits.isConsistent_truncatedMeanLearner", "Incognita.StochasticBandits.isConsistent_truncatedMeanLearner_kurtosisLaws"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P005.unknown_kurtosis_regret_satisfiable"]

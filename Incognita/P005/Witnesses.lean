@@ -8,6 +8,7 @@ module
 public import Incognita.P000.Witnesses
 public import Incognita.P005.Regularity
 public import Incognita.P007.Kurtosis
+public import Incognita.StochasticBandits.TruncatedMean
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.KLUCBKurt
 public import Incognita.StochasticBandits.KurtosisDual
@@ -41,6 +42,8 @@ hypotheses at once. Throughout `κ = 3`.
   statements that take such a learner assume one (the hypothesis `h`), as P004's
   `ufc_lower_bound_satisfiable`; that of `lem:termC` assumes the constants of
   `thm:deviation`(ii) (`kinf_lower_deviation`, open) at `(𝒩(0, 1), 1, ε)`.
+* The consequence of `cor:exact` on an unknown `κ`: the same `κ = 4` and `gaussianExampleInst`, with
+  the learner `truncatedMeanLearner`, consistent over `𝓗_{κ'}^Bool` for every `κ'`: no assumption.
 -/
 
 @[expose] public section
@@ -430,6 +433,18 @@ lemma cstar_term_ge_satisfiable :
       ν ∈ productClass (fun _ : Bool ↦ kurtosisLaws κ) ∧ 0 < gap ν a :=
   ⟨4, gaussianExampleInst, false, by norm_num, inferInstance, gaussianExampleInst_mem,
     by rw [gap_gaussianExampleInst_false]; norm_num⟩
+
+/-- Consequence of `cor:exact`, "Why `κ` must be known": `κ = 4`, `gaussianExampleInst` (arm `false`
+suboptimal), and `truncatedMeanLearner`, which is consistent over `𝓗_{κ'}^Bool` for every `κ'`
+(`isConsistent_truncatedMeanLearner_kurtosisLaws`). -/
+lemma unknown_kurtosis_regret_satisfiable :
+    ∃ (κ : ℝ) (ν : Kernel Bool ℝ) (alg : Algorithm Unit Bool ℝ), 1 < κ ∧ IsMarkovKernel ν ∧
+      ν ∈ productClass (fun _ : Bool ↦ kurtosisLaws κ) ∧ (∃ a, 0 < gap ν a) ∧
+      ∀ κ' : ℝ, 1 < κ' →
+        LMLExplore.Bandits.IsConsistent alg (productClass (fun _ : Bool ↦ kurtosisLaws κ')) :=
+  ⟨4, gaussianExampleInst, truncatedMeanLearner, by norm_num, inferInstance,
+    gaussianExampleInst_mem, ⟨false, by rw [gap_gaussianExampleInst_false]; norm_num⟩,
+    fun κ' _ ↦ isConsistent_truncatedMeanLearner_kurtosisLaws κ'⟩
 
 /-- `cor:exact`(iv), item (i): `κ = 4` and `gaussianExampleInst ∈ (𝓗_4^<)^Bool`, with its
 suboptimal arm `false`. -/

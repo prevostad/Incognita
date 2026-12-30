@@ -855,6 +855,7 @@ public import Incognita.StochasticBandits.SemiBounded
 public import Incognita.StochasticBandits.SmallLossRegret
 public import Incognita.StochasticBandits.TieWindows
 public import Incognita.StochasticBandits.TieWindowsChecks
+public import Incognita.StochasticBandits.TruncatedMean
 public import Incognita.StochasticBandits.TwoArmData
 public import Incognita.StochasticBandits.TwoArmDataChecks
 public import Incognita.StochasticBandits.TwoArmGridTest
