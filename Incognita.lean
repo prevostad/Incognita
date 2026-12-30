@@ -872,6 +872,8 @@ public import Incognita.TransferBandits.LearnerMixture
 public import Incognita.TransferBandits.LogPulls
 public import Incognita.TransferBandits.Means
 public import Incognita.TransferBandits.OnlineKL
+public import Incognita.TransferBandits.PlanTestCommit
+public import Incognita.TransferBandits.PlanTestCommitMeasurable
 public import Incognita.TransferBandits.PriorData
 public import Incognita.TransferBandits.PriorGame
 public import Incognita.TransferBandits.PurchasePrice

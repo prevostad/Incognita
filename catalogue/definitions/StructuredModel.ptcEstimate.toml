@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.ptcEstimate"
+module = "Incognita.TransferBandits.PlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:ptc"
+meaning = "The estimate: an admissible one, or an arbitrary parameter if there is none."
+conventions = "The fixed rule of the paper is Classical.epsilon, which depends on the set of the admissible estimates only."
+source = "[INC-P018, alg:ptc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.bad_events_satisfiable", "Incognita.P018.exact_upper_satisfiable", "Incognita.P018.one_plan_satisfiable", "Incognita.P018.one_tolerance_satisfiable", "Incognita.P018.ptc_consistent_satisfiable", "Incognita.P018.value_almost_satisfiable", "Incognita.P018.value_pointwise_satisfiable"]

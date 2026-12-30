@@ -888,9 +888,11 @@ public import Statements.P017.value_window
 public import Statements.P017.virtual_domination
 public import Statements.P017.virtual_tail
 public import Statements.P017.window
+public import Statements.P018.bad_events
 public import Statements.P018.cell_precision
 public import Statements.P018.change_of_measure
 public import Statements.P018.evidence_ge
+public import Statements.P018.exact_upper
 public import Statements.P018.exchange_prior
 public import Statements.P018.exchange_source
 public import Statements.P018.fractional_bidding
@@ -906,9 +908,12 @@ public import Statements.P018.mean_tv_kl
 public import Statements.P018.model_continuous
 public import Statements.P018.monotone_purchases
 public import Statements.P018.no_uniform_learner
+public import Statements.P018.one_plan
+public import Statements.P018.one_tolerance
 public import Statements.P018.price_lower
 public import Statements.P018.price_upper
 public import Statements.P018.product_value
+public import Statements.P018.ptc_consistent
 public import Statements.P018.regular_of_dense
 public import Statements.P018.robust_plan
 public import Statements.P018.shift_regular
@@ -918,8 +923,10 @@ public import Statements.P018.source_evidence_ge
 public import Statements.P018.source_prior_evidence
 public import Statements.P018.three_scenarios
 public import Statements.P018.ucb_regret
+public import Statements.P018.value_almost
 public import Statements.P018.value_attained
 public import Statements.P018.value_continuous
 public import Statements.P018.value_convex
+public import Statements.P018.value_pointwise
 public import Statements.P018.value_semicontinuous
 public import Statements.P018.values_agree

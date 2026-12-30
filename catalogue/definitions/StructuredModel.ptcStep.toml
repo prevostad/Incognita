@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.ptcStep"
+module = "Incognita.TransferBandits.PlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:ptc"
+meaning = "One iteration of the loop of Plan-Test-Commit, on given stacks."
+conventions = "A state whose phase is not the exploration does not change."
+source = "[INC-P018, alg:ptc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.ptcStep_congr"]
+exclusion = []
+non_vacuity = ["Incognita.P018.bad_events_satisfiable", "Incognita.P018.exact_upper_satisfiable", "Incognita.P018.one_plan_satisfiable", "Incognita.P018.one_tolerance_satisfiable", "Incognita.P018.ptc_consistent_satisfiable", "Incognita.P018.value_almost_satisfiable", "Incognita.P018.value_pointwise_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.PTCFallsBack"
+module = "Incognita.TransferBandits.PlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:ptc"
+meaning = "Plan-Test-Commit ends its exploration by playing UCB1 on the given stacks."
+conventions = "A property of the stacks and of the prior evidence."
+source = "[INC-P018, alg:ptc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.bad_events_satisfiable"]

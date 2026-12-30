@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.PriorDataAlgorithm.ofArms"
+module = "Incognita.TransferBandits.PlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:game"
+meaning = "The deterministic learner with prior data whose arm at the round n is a given function of the prior data and of the history."
+conventions = "Where the function is not measurable the definition returns a fixed arm; for Plan-Test-Commit this does not happen (measurable_ptcArm)."
+source = "[INC-P018, def:game]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.PriorDataAlgorithm.ofArms_policy"]
+exclusion = []
+non_vacuity = ["Incognita.P018.exact_upper_satisfiable", "Incognita.P018.ptc_consistent_satisfiable", "Incognita.P018.value_almost_satisfiable", "Incognita.P018.value_pointwise_satisfiable"]

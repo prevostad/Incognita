@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.IsSufficient"
+module = "Incognita.TransferBandits.PlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:ptc"
+meaning = "The numbers of pulls p suffice at the level L: sum_a p_a kappa_a(theta, vartheta) + gamma(vartheta) >= L for every vartheta in B^g_k."
+conventions = "The inequality is in [-infinity, infinity]; p is real and nonnegative."
+source = "[INC-P018, (eq:plan)]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.IsSufficient.mono"]
+exclusion = []
+non_vacuity = ["Incognita.P018.bad_events_satisfiable", "Incognita.P018.exact_upper_satisfiable", "Incognita.P018.one_plan_satisfiable", "Incognita.P018.one_tolerance_satisfiable", "Incognita.P018.ptc_consistent_satisfiable", "Incognita.P018.value_almost_satisfiable", "Incognita.P018.value_pointwise_satisfiable"]
