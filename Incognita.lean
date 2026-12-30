@@ -759,6 +759,7 @@ public import Incognita.P017.FreshArms
 public import Incognita.P017.GaussSmooth
 public import Incognita.P017.Informative
 public import Incognita.P017.Invariant
+public import Incognita.P017.JumpDynkin
 public import Incognita.P017.KnownAverage
 public import Incognita.P017.LikelihoodClock
 public import Incognita.P017.LinearReward
@@ -778,6 +779,7 @@ public import Incognita.P017.ScalingTranslate
 public import Incognita.P017.SelfSimilar
 public import Incognita.P017.SmoothedSum
 public import Incognita.P017.SpiderLaw
+public import Incognita.P017.SpiderPayoff
 public import Incognita.P017.TransferCoupling
 public import Incognita.P017.TransferRegret
 public import Incognita.P017.TwoArmLeader
