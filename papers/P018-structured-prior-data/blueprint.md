@@ -93,6 +93,12 @@ and its witness is `Incognita.P018.<name>_satisfiable`, in `Incognita/P018/Witne
 | lem:exchange | proved | `Incognita.P018.exchange_source` | (b), in `Incognita/P018/Exchange.lean`, from (a) with `δ/2` and the law of large numbers of the sources (`Incognita.P018.tendsto_sourcePrior_lt_priorLogRatio`) |
 | lem:truncated | proved | `Incognita.P018.lower_truncated` | in `Incognita/P018/LowerSource.lean`, as in the paper: a violated constraint (`Incognita.P018.exists_alternative_lt`), a finite net of the alternatives (`Incognita.P018.exists_finite_net`), a union bound |
 | lem:lower | proved | `Incognita.P018.lower_source` | (a) and (b), in `Incognita/P018/LowerSource.lean`. For (b), a compactness argument on `[0, ∞]^𝒥` gives the level `B` (`Incognita.P018.exists_level_value_le`), in place of a distance and the uniform continuity (for convenience) |
+| lem:laplace | proved | `Incognita.P018.laplace_lower` | (a), in `Incognita/P018/LaplaceLower.lean`, as in the paper: the probability of a sequence under its type and Laplace's rule (LMLExplore's `prod_le_choose_mul_prod_laplacePredictor`) |
+| lem:laplace | proved | `Incognita.P018.laplace_exp` | (b), in `Incognita/P018/LaplaceExp.lean`. In place of a change of law, each factor of the evidence is completed by the mass of the cells that the law does not charge, so that its conditional mean is exactly 1 (for convenience) |
+| lem:quant | proved | `Incognita.P018.cell_precision` | in `Incognita/P018/CellPrecision.lean`. Step 1 is LML's `klDiv_eq_iSup_map` (`Incognita.P018.klDiv_eq_iSup_cellLaw`); Steps 2 to 5 are increasing covers by open sets and minima on compact sets, in place of subsequences (for convenience). That `K ≥ 2` is not used |
+| lem:evid | proved | `Incognita.P018.evidence_ge` | in `Incognita/P018/Evidence.lean`, from `lem:laplace` (a) and the properties (S2), (S3) and (S5) of the schedule |
+| lem:source | proved | `Incognita.P018.source_prior_evidence` | first claim, in `Incognita/P018/Evidence.lean`, from `lem:laplace` (b) at the sizes of the sources |
+| lem:source | proved | `Incognita.P018.source_evidence_ge` | second claim, in `Incognita/P018/Evidence.lean`, from `lem:laplace` (a), as for `lem:evid` |
 | thm:finite | theorem | `lower_finite` (i), `finite_upper` (ii) | frozen; decisions 28, 32 |
 | prop:literal | proposition | `literal_failure` | frozen; decisions 5, 33 |
 | prop:fixed | proposition | `fixed_parameters` | frozen; decision 34 |

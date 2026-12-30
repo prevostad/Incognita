@@ -81,6 +81,7 @@ public import Incognita.BatchedBandits.UpperBoundAssembly
 public import Incognita.BatchedBandits.WaterLevel
 public import Incognita.ForLML.InformationTheory.KullbackLeibler.Bernoulli
 public import Incognita.ForLML.InformationTheory.KullbackLeibler.Convex
+public import Incognita.ForLML.InformationTheory.LaplaceMixture
 public import Incognita.ForLML.Online.Bandit.Algorithms.Regret.UCB
 public import Incognita.ForLML.Probability.HasCondDistrib
 public import Incognita.ForLML.Probability.SubGaussianMaximal
@@ -779,8 +780,12 @@ public import Incognita.P017.ValueMono
 public import Incognita.P017.ValueWindow
 public import Incognita.P017.VirtualReward
 public import Incognita.P017.Witnesses
+public import Incognita.P018.CellPrecision
 public import Incognita.P018.ChangeOfMeasure
+public import Incognita.P018.Evidence
 public import Incognita.P018.Exchange
+public import Incognita.P018.LaplaceExp
+public import Incognita.P018.LaplaceLower
 public import Incognita.P018.LowerSource
 public import Incognita.P018.ModelContinuity
 public import Incognita.P018.ProductValue
