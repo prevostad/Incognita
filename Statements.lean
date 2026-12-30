@@ -347,6 +347,7 @@ public import Statements.P005.normalised_class
 public import Statements.P005.normalised_convex_compact
 public import Statements.P005.normalised_moments
 public import Statements.P005.strict_class_lower_bound
+public import Statements.P005.unknown_kurtosis_regret
 public import Statements.P005.weak_duality
 public import Statements.P006.grid_batchOf
 public import Statements.P006.grid_logEnd

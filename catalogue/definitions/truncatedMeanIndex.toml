@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.truncatedMeanIndex"
+module = "Incognita.StochasticBandits.TruncatedMean"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "cor:exact"
+meaning = "The index of truncatedMeanLearner at round n: +∞ if the arm has been pulled at most l^4 times, l = floor(log2 n), and otherwise its truncated mean at the level l."
+conventions = "In EReal; rounds from 0; the number of pulls is LML's pullCount' n h a; the truncated mean is LML's empMean' of the history with truncated feedback (Hist.mapFeedback, Mathlib's truncation)."
+source = "not in the paper: the witness that a learner can be consistent whatever the bound on the kurtosis (paragraph 'Why kappa must be known', sec:upper)"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P005.unknown_kurtosis_regret_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.truncatedDeviation"
+module = "Incognita.StochasticBandits.TruncatedMean"
+roadmap = "StochasticBandits"
+paper = "P005-bounded-kurtosis"
+label = "cor:exact"
+meaning = "The event of LML's array model that, for some s in (l^4, t], the mean of the first s entries of the row a truncated at l is at least u, or that of the row b is at most v."
+conventions = "Used only in the proof that truncatedMeanLearner is consistent; s is the number of pulls."
+source = "not in the paper: the witness that a learner can be consistent whatever the bound on the kurtosis (paragraph 'Why kappa must be known', sec:upper)"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P005.unknown_kurtosis_regret_satisfiable"]

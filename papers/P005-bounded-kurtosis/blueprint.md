@@ -14,7 +14,9 @@ lemmas: `thm:deviation`, `cor:confseq`, `lem:G`, `lem:repr`, `lem:strict`, `lem:
 `thm:main`, `cor:exact`, `lem:decomp`, `lem:termA`, `lem:termB`, `lem:termC` (11 statements; see
 Open problems for the reason of the order). Every result of the paper now has its frozen
 statements. The fifth froze the last sentence of `thm:deviation`, "the events are measurable"
-(statement correction SC1, 1 statement).
+(statement correction SC1, 1 statement). The sixth froze the claims of the paragraph "Why $\kappa$
+must be known" of Section `sec:upper`, a consequence of `cor:exact` (statement correction SC2, 1
+statement).
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -55,6 +57,8 @@ statements. The fifth froze the last sentence of `thm:deviation`, "the events ar
 | cor:exact | frozen | Incognita.Statements.P005.cstar_term_ge | (iii); proof `Incognita.P005.cstar_term_ge` (`Incognita/P005/Exact.lean`), from `prop:kinfty`(ii) and (iv) |
 | cor:exact | frozen | Incognita.Statements.P005.strict_class_lower_bound | (iv), the identity and item (i) for $\mathcal H^<_\kappa$; proof `Incognita.P005.strict_class_lower_bound` (`Incognita/P005/Exact.lean`): the identity is `lem:strict`(b), then as (i) |
 | cor:exact | frozen | Incognita.Statements.P005.klucbKurt_strict_class | (iv), item (ii) for $\mathcal H^<_\kappa$; proof `Incognita.P005.klucbKurt_strict_class` (`Incognita/P005/ExactUpper.lean`), as in the paper: `(𝓗_κ^<)^α ⊆ 𝓗_κ^α`, and the constant by the identity of `strict_class_lower_bound` |
+| cor:exact | frozen | Incognita.Statements.P005.unknown_kurtosis_regret | consequence of (i) and (iii), the paragraph "Why $\kappa$ must be known" of `sec:upper` (SC2); to be proved from `Incognita.StochasticBandits.Relations.eventually_mul_sum_gap_mul_log_le_regret` and `Incognita.StochasticBandits.Relations.tendsto_regret_div_log_atTop_of_forall_isConsistent` (`Incognita/StochasticBandits/RelationsKurtosis.lean`) |
+| (witness of SC2) | definition | Incognita.StochasticBandits.truncatedMeanLearner, Incognita.StochasticBandits.truncatedMeanIndex, Incognita.StochasticBandits.truncatedDeviation | new (`Incognita/StochasticBandits/TruncatedMean.lean`), not in the paper: a learner consistent over $\mathcal H_\kappa^\alpha$ for every $\kappa$ (decision 17) |
 | thm:deviation | frozen | Incognita.Statements.P005.kinf_upper_deviation | (i), with its consequence at a fixed $n$; proof `Incognita.P005.kinf_upper_deviation` (`Incognita/P005/UpperDeviation.lean`), Steps 1 and 2 of the paper: the bets $h_\lambda(Y_i)$ are e-variables (`isEVar_dualBet`; the constant $1$ for $\lambda\notin\Lambda$), their products and their mixture over $\pi$ are test supermartingales on the canonical space (LMLExplore's `IsEVar.isTestSupermartingale_prod_piLT`, `isTestSupermartingale_lintegral`), Ville's inequality; Step 2 is `ofReal_exp_le_lintegral_dualBet`, through `kinf_le_normalisedKinf` (`lem:repr`, `lem:strict`(a)), `isGreatest_empirical` (`lem:finite`) and `mixture_dual_set` |
 | thm:deviation | frozen | Incognita.Statements.P005.kinf_lower_deviation | (ii); proof `Incognita.P005.kinf_lower_deviation` (`Incognita/P005/LowerDeviation.lean`), Steps 3 and 4 of the paper: the neighbourhood from `prop:regularity`(i) (`kinf_gt_mem_nhds`, first countability), the basic weak neighbourhood with test functions in $[0,1]$ (`Incognita.ProbabilityMeasure.exists_finset_of_mem_nhds`), Hoeffding and a union bound; the events are bounded in outer measure, so `lem:index`(i) is not used |
 | thm:deviation | frozen | Incognita.Statements.P005.deviation_measurableSet | the last sentence, "the events are measurable" (SC1): the two events of (i) and the event of (ii), for measurable `X n`; proof `Incognita.P005.deviation_measurableSet` (`Incognita/P005/DeviationMeasurable.lean`), as in the paper, from `lem:index`(i) (`kinf_empirical_usc`, through `measurable_dInf_empirical_range`, `Incognita/P005/TermC.lean`) and, for the first event, a countable union; the hypotheses on the law and the independence of the samples are not used |
@@ -253,6 +257,18 @@ statements. The fifth froze the last sentence of `thm:deviation`, "the events ar
     hypotheses of the appendix that a lemma's claim does not involve are not arguments of its
     statement ($\varepsilon$ in `lem:decomp`; $a$, $\varepsilon$, $\delta$ in `lem:termA`; the learner
     and $T$ in `lem:termC`).
+17. **The unknown $\kappa$ (SC2).** The paragraph "Why $\kappa$ must be known" is outside every node; its
+    two claims are one statement, attached to `cor:exact`, whose items (i) and (iii) give them.
+    "Consistent whatever the bound on the kurtosis" is `∀ κ' > 1, IsConsistent alg 𝓗_{κ'}^α`, a
+    hypothesis on the learner. The bound $\liminf_TR_T/\log T\ge\kappa'\sum_a\Delta_a$ is in eventual form
+    at the constant itself, as SC2 asks: the inequality of (iii) is strict, so (i) applies at the real
+    number $\kappa'\sum_a\Delta_a<C^\star(\nu)$. The hypothesis would make the statement empty if no learner
+    satisfied it, so the witness gives one: `truncatedMeanLearner` pulls the arms pulled at most
+    $\ell^4$ times, $\ell=\lfloor\log_2n\rfloor$, then the arm with the largest mean of the rewards
+    truncated to $(-\ell,\ell]$ (Mathlib's `truncation`). By Hoeffding's inequality it pulls a
+    suboptimal arm at most $\ell(T)^4+C$ times in expectation on every bandit whose rewards have a
+    mean ($C$ depends on the bandit), hence it is consistent over $\mathcal H_\kappa^\alpha$ for every
+    $\kappa$.
 
 ## Back-translations
 
@@ -504,6 +520,13 @@ number, finite by (i)). Differences: none in content.
 $\Delta_a/\mathcal K_\infty(\kappa)\le\Delta_a/\mathcal K_a$ (in $[0,\infty]$) and
 $\kappa\Delta_a<\Delta_a/\mathcal K_\infty(\kappa)$. Differences: none.
 
+**`unknown_kurtosis_regret`** (`cor:exact`, consequence: "Why $\kappa$ must be known"). For $\kappa>1$,
+$\nu\in\mathcal H_\kappa^\alpha$ with a suboptimal arm, and a learner that is consistent over
+$\mathcal H_{\kappa'}^\alpha$ for every real $\kappa'>1$: for every real $\kappa'\ge\kappa$, eventually
+$\kappa'(\sum_a\Delta_a)\log T\le R_T$; and $R_T/\log T\to+\infty$. Differences: the `liminf` in eventual
+form, at the constant itself, which implies the printed inequality (decision 17); "no logarithmic
+regret" is the divergence of $R_T/\log T$, as at the end of the paragraph.
+
 **`strict_class_lower_bound`** (`cor:exact`(iv), identity and (i)). With
 $\mathcal H^<_\kappa=\{Q\in\mathcal H_\kappa:\mathrm{kurt}\,Q<\kappa\}$: $\mathcal K_{\inf}(P,\mu;\mathcal H^<_\kappa)=\mathcal K(P,\mu)$
 for every law $P$ and $\mu$; and for $\nu\in(\mathcal H^<_\kappa)^\alpha$ with a suboptimal arm, the
@@ -565,3 +588,6 @@ property of its conclusion (decision 16).
   of `klucbKurt_termC` assumes the constants of `thm:deviation`(ii) (`kinf_lower_deviation`, open at the time; proved since).
   These hypotheses are exactly the conclusions of frozen statements of the paper; once they are
   proved, the witnesses become unconditional.
+- The hypothesis of `unknown_kurtosis_regret` on the learner has an unconditional witness
+  (`truncatedMeanLearner`, decision 17), which is also consistent over $\mathcal H_\kappa^\alpha$ for
+  each $\kappa$.
