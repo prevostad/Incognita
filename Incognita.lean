@@ -871,6 +871,7 @@ public import Incognita.TransferBandits.LawTransferUpper
 public import Incognita.TransferBandits.LearnerMixture
 public import Incognita.TransferBandits.LogPulls
 public import Incognita.TransferBandits.Means
+public import Incognita.TransferBandits.MixtureEvidence
 public import Incognita.TransferBandits.OnlineKL
 public import Incognita.TransferBandits.PlanTestCommit
 public import Incognita.TransferBandits.PlanTestCommitMeasurable

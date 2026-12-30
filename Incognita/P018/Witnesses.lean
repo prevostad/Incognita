@@ -26,7 +26,8 @@ common shift, `shiftParam` has the means `1/4` and `1/2` and the shift `0`.
 
 The statements on a slow schedule use models with one parameter, for which
 `exists_isSlowSchedule_unit` gives a slow schedule: `pointModel`, whose laws are `δ_0`, and
-`unitModel`, whose arms have the laws of `pairModel` under `pairZero`. Those on anytime learners use
+`unitModel`, whose arms have the laws of `pairModel` under `pairZero`; with other sources, or none,
+`exists_isSlowSchedule_subsingleton` gives the schedule. Those on anytime learners use
 KL-UCB, consistent in every model (`isConsistentLearner_klucb`). -/
 
 @[expose] public section
@@ -591,6 +592,21 @@ lemma exists_isSlowSchedule_unit (M : StructuredModel Unit Bool Unit) :
 lemma exists_isSlowSchedule_pointModel : ∃ S : Schedule Bool, pointModel.IsSlowSchedule S :=
   (exists_isSlowSchedule_unit _).imp fun _ h ↦ h.1
 
+/-- A slow schedule for the models with one parameter, whatever the sources: that of
+`exists_isSlowSchedule_unit`, for which every point is in the good event. -/
+lemma exists_isSlowSchedule_subsingleton {ι : Type*} [MeasurableSpace ι]
+    (M : StructuredModel Unit Bool ι) : ∃ S : Schedule Bool, M.IsSlowSchedule S := by
+  obtain ⟨S, hS, hr⟩ := exists_isSlowSchedule_unit
+    ⟨M.target, pointModel.source, M.target_mem, pointModel.source_mem⟩
+  refine ⟨S, { hS with
+    isCellPrecision := fun T hT ↦ { hS.isCellPrecision T hT with
+      sourceKL_le_klDiv := fun j θ' ϑ p _ _ ↦ by simp [StructuredModel.sourceKL]
+      source_close := fun j θ' θ'' _ ϑ ↦ by simp [StructuredModel.sourceKL] }
+    measure_compl_good_le := fun T _ θ ↦
+      (measure_mono_null (t := ∅) ?_ measure_empty).trans_le zero_le }⟩
+  rw [hr]
+  exact fun x hx ↦ hx ⟨mem_goodStacks_two _ _ _ _ _, mem_goodStacks_two _ _ _ _ _⟩
+
 /-! ### The upper bounds: evidence, cells and schedules -/
 
 /-- Hypotheses of `ucb_regret` (lem:ucb). -/
@@ -885,5 +901,99 @@ lemma three_scenarios_satisfiable :
   have h3 : Nat.log 4 (Nat.log 2 T) = i := Nat.log_eq_of_pow_le_of_lt_pow
     (Nat.le_log_of_pow_le one_lt_two h1) (Nat.log_lt_of_lt_pow h0 h2)
   simp only [hT, ite_false, h3]
+
+/-! ### Finite classes, constant parameters and the corollaries -/
+
+/-- Hypotheses of `finite_upper` (thm:finite (ii)), those of its conclusion included, with trivial
+prior data. That the evidence is a prior evidence for all prior data is
+`isPriorEvidence_mixtureEvidence`. -/
+lemma finite_upper_satisfiable :
+    ∃ (M : StructuredModel Unit Bool Unit) (S : Schedule Bool) (P : ℕ → Unit → Measure Unit)
+      (θ : Unit), Finite Unit ∧ 2 ≤ Fintype.card Bool ∧ M.HasContinuousDivergences ∧
+      M.IsSlowSchedule S ∧ (∀ T ϑ, IsProbabilityMeasure (P T ϑ)) ∧ θ ∈ M.uniqueOptimal :=
+  let ⟨S, hS, _⟩ := exists_isSlowSchedule_unit unitModel
+  ⟨unitModel, S, fun _ _ ↦ Measure.dirac (), (), inferInstance, le_rfl,
+    hasContinuousDivergences_unit _, hS, fun _ _ ↦ inferInstance, pairZero_mem⟩
+
+/-- `literal_failure` (prop:literal) has no hypothesis but `c > 0`: that the continuous versions of
+the densities exist is one of its claims, and the slow schedules exist by lem:schedule. -/
+lemma literal_failure_satisfiable : ∃ c : ℝ, 0 < c := ⟨1, one_pos⟩
+
+/-- Hypotheses of `fixed_parameters` (prop:fixed), those of its claim (ii) included, at a parameter
+that has an alternative: as `Θ` is finite, `κ₀ > 0`, and every large `w` satisfies them. -/
+lemma fixed_parameters_satisfiable :
+    ∃ (M : StructuredModel (Bool → TwoPoints) Bool Bool) (p q : (Bool → TwoPoints) → Bool → I)
+      (w r : ℝ) (ρ : ℕ → SourceSpace Bool → Bool → ℕ) (θ : Bool → TwoPoints) (κ₀ : ℝ≥0∞),
+      2 ≤ Fintype.card Bool ∧ (∀ θ k, (p θ k : ℝ) ∈ Set.Ioo (0 : ℝ) 1) ∧
+      (∀ θ j, (q θ j : ℝ) ∈ Set.Ioo (0 : ℝ) 1) ∧ M = bernoulliSourceModel p q ∧ 1 ≤ w ∧ 0 < r ∧
+      IsSourceStrategy ρ ∧ θ ∈ M.uniqueOptimal ∧ (M.alternatives θ).Nonempty ∧
+      κ₀ = sInf {κ | 0 < κ ∧ ∃ ϑ ∈ M.suboptimalAt (bestArm (M.target θ)),
+        κ = M.targetKL (bestArm (M.target θ)) θ ϑ ∨ ∃ j, κ = M.sourceKL j θ ϑ} ∧
+      ENNReal.ofReal (1 + w ^ (-(1 / 2) : ℝ)) < ENNReal.ofReal w * κ₀ ∧
+      (1 + w ^ (-(1 / 2) : ℝ)) * (M.valueBound θ / BatchedBandits.minGap (M.target θ)) < w := by
+  have hI (θ : Bool → TwoPoints) (k : Bool) : (pairPoint θ k : ℝ) ∈ Set.Ioo (0 : ℝ) 1 :=
+    ⟨by linarith [(pairMean_mem θ k).1, show (pairPoint θ k : ℝ) = pairMean θ k from rfl],
+      by linarith [(pairMean_mem θ k).2, show (pairPoint θ k : ℝ) = pairMean θ k from rfl]⟩
+  set A : Set ℝ≥0∞ := {κ | 0 < κ ∧
+    ∃ ϑ ∈ pairModel.suboptimalAt (bestArm (pairModel.target pairZero)),
+      κ = pairModel.targetKL (bestArm (pairModel.target pairZero)) pairZero ϑ ∨
+        ∃ j, κ = pairModel.sourceKL j pairZero ϑ} with hA
+  have hfin : A.Finite := by
+    refine ((Set.finite_range fun ϑ ↦ pairModel.targetKL (bestArm (pairModel.target pairZero))
+      pairZero ϑ).union (Set.finite_range fun x : Bool × (Bool → TwoPoints) ↦
+        pairModel.sourceKL x.1 pairZero x.2)).subset ?_
+    rintro κ ⟨-, ϑ, -, rfl | ⟨j, rfl⟩⟩
+    exacts [Or.inl ⟨ϑ, rfl⟩, Or.inr ⟨(j, ϑ), rfl⟩]
+  have hκ : sInf A ≠ 0 := by
+    rcases A.eq_empty_or_nonempty with h | h
+    · simp [h]
+    · exact (h.csInf_mem hfin).1.ne'
+  obtain ⟨n, hn⟩ := ENNReal.exists_nat_mul_gt hκ (ENNReal.ofReal_ne_top (r := 2))
+  set b : ℝ := pairModel.valueBound pairZero /
+    BatchedBandits.minGap (pairModel.target pairZero) with hb
+  have hw : 1 ≤ 1 + n + 2 * |b| := by
+    linarith [abs_nonneg b, Nat.cast_nonneg (α := ℝ) n]
+  refine ⟨pairModel, pairPoint, pairPoint, 1 + n + 2 * |b|, 1, noSamples, pairZero, sInf A, le_rfl,
+    hI, hI, rfl, hw, one_pos, isSourceStrategy_noSamples, pairZero_mem, ⟨pairOne, pairOne_mem⟩,
+    rfl, ?_, ?_⟩
+  · have h1 := Real.rpow_le_one_of_one_le_of_nonpos hw (by norm_num : (-(1 / 2) : ℝ) ≤ 0)
+    refine (ENNReal.ofReal_le_ofReal (by linarith : _ ≤ (2 : ℝ))).trans_lt (hn.trans_le ?_)
+    gcongr
+    rw [← ENNReal.ofReal_natCast]
+    exact ENNReal.ofReal_le_ofReal (by linarith [abs_nonneg b])
+  · have h1 := Real.rpow_le_one_of_one_le_of_nonpos hw (by norm_num : (-(1 / 2) : ℝ) ≤ 0)
+    have h0 : 0 ≤ (1 + n + 2 * |b|) ^ (-(1 / 2) : ℝ) := by positivity
+    nlinarith [le_abs_self b, abs_nonneg b, Nat.cast_nonneg (α := ℝ) n]
+
+/-- Hypotheses of `no_prior_data` (cor:noprior), those of its conclusion included: the arms of
+`unitModel`, without sources. -/
+lemma no_prior_data_satisfiable :
+    ∃ (M : StructuredModel Unit Bool Empty) (θ : Unit) (π : ℕ → PriorDataAlgorithm (Source Empty)
+      Bool) (S : Schedule Bool), 2 ≤ Fintype.card Bool ∧ M.HasContinuousDivergences ∧
+      θ ∈ M.uniqueOptimal ∧ M.IsConsistentLearner (M.sourcePrior fun _ ↦ constSize 0) π ∧
+      M.IsSlowSchedule S ∧ M.IsRegular θ := by
+  let M : StructuredModel Unit Bool Empty :=
+    bernoulliSourceModel (fun _ ↦ pairPoint pairZero) fun _ j ↦ j.elim
+  obtain ⟨S, hS⟩ := exists_isSlowSchedule_subsingleton M
+  refine ⟨M, (), _, S, le_rfl, ⟨fun k θ ϑ ↦ by simp [StructuredModel.targetKL], fun j ↦ j.elim,
+    fun _ ↦ continuous_of_discreteTopology, fun j ↦ j.elim⟩, pairZero_mem,
+    isConsistentLearner_klucb le_rfl M _, hS, pairZero_mem, fun c ↦ ?_⟩
+  simp only [StructuredModel.value, StructuredModel.closedValue, StructuredModel.alternatives,
+    StructuredModel.closedAlternatives, (isClosed_discrete _).closure_eq]
+
+/-- Hypotheses of `source_budget` (cor:budget), those of its conclusion included: the budget
+`b = 1`, and the sizes `0`. -/
+lemma source_budget_satisfiable :
+    ∃ (M : StructuredModel Unit Bool Unit) (θ : Unit) (b : Unit → ℝ≥0)
+      (ρ : ℕ → SourceSpace Unit → Unit → ℕ) (π : ℕ → PriorDataAlgorithm (Source Unit) Bool)
+      (S : Schedule Bool), 2 ≤ Fintype.card Bool ∧ M.HasContinuousDivergences ∧ M.IsRegular θ ∧
+      IsSourceStrategy ρ ∧ (∀ j, ∀ T : ℕ, 2 ≤ T →
+        ∫⁻ ω, (ρ T ω j : ℝ≥0∞) ∂(sourceMeasure (M.source θ)) ≤
+          ENNReal.ofReal (b j * Real.log T)) ∧
+      M.IsConsistentLearner (M.sourcePrior ρ) π ∧ M.IsSlowSchedule S :=
+  let ⟨S, hS, _⟩ := exists_isSlowSchedule_unit unitModel
+  ⟨unitModel, (), 1, fun _ ↦ constSize 0, _, S, le_rfl, hasContinuousDivergences_unit _,
+    unitModel_isRegular, fun _ ↦ isSizeRule_constSize 0, fun _ _ _ ↦ by simp [constSize],
+    isConsistentLearner_klucb le_rfl _ _, hS⟩
 
 end Incognita.P018

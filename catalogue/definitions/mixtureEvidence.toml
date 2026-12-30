@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.mixtureEvidence"
+module = "Incognita.TransferBandits.MixtureEvidence"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "thm:finite"
+meaning = "The prior evidence of arbitrary prior data for a finite class: G(theta) = log of the mean over theta' in Theta of the likelihood ratios dP_theta'/dP_theta at the prior data."
+conventions = "Values in EReal. The likelihood ratios are the exponentials of P016's priorLogRatio, equal to +infinity on the singular part; that of P_theta with respect to itself is 1 everywhere, as in the paper."
+source = "[INC-P018, thm:finite (ii)]"
+
+[checks]
+witness = ["Incognita.TransferBandits.isPriorEvidence_mixtureEvidence"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.finite_upper_satisfiable"]

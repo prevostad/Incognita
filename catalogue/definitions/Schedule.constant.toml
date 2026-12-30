@@ -11,4 +11,4 @@ source = "[INC-P018, def:fixed]"
 witness = ["Incognita.TransferBandits.Schedule.exists_initialPulls_le"]
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P018.fixed_parameters_satisfiable"]

@@ -11,4 +11,4 @@ source = "[INC-P018, def:ptc]"
 witness = []
 known_cases = ["Incognita.TransferBandits.StructuredModel.planTestCommit_policy"]
 exclusion = []
-non_vacuity = ["Incognita.P018.exact_upper_satisfiable", "Incognita.P018.value_almost_satisfiable", "Incognita.P018.value_pointwise_satisfiable"]
+non_vacuity = ["Incognita.P018.exact_upper_satisfiable", "Incognita.P018.fixed_parameters_satisfiable", "Incognita.P018.literal_failure_satisfiable", "Incognita.P018.no_prior_data_satisfiable", "Incognita.P018.source_budget_satisfiable", "Incognita.P018.value_almost_satisfiable", "Incognita.P018.value_pointwise_satisfiable"]
