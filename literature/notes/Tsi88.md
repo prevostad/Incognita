@@ -34,4 +34,4 @@ different rules.
 
 ## Where Incognita uses it
 
-The attribution audit of P012 (`catalogue/attribution/P012.md`): covering allocations (def:covering).
+The attribution audit of P012 (`catalogue/attribution/P012.md`): covering allocations (def:covering). Cited by P012 from version 2 on.

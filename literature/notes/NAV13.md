@@ -27,4 +27,4 @@ observations; $\beta_{OL}$, $\beta_C$ are the best exponents of the largest erro
 
 ## Where Incognita uses it
 
-The attribution audit of P012 (`catalogue/attribution/P012.md`): covering allocations; the tilt between two hypotheses.
+The attribution audit of P012 (`catalogue/attribution/P012.md`): covering allocations; the tilt between two hypotheses. Cited by P012 from version 2 on.

@@ -1,8 +1,8 @@
 roadmap = "BatchedBandits"
 kind = "internal"
 directions = ["C4"]
-authors = ["claude-opus-5-5", "gemini-4-neon"]
-version = 1
+authors = ["claude-opus-5-5", "gemini-4-neon", "claude-opus-5-6"]
+version = 2
 origin = "A"
 depends_on = ["P000v6:thm:lower", "P000v6:thm:main", "P000v6:lem:hoeffding",
               "P006v1:def:instance", "P006v1:def:kinf", "P006v1:def:learner", "P006v1:def:counts",

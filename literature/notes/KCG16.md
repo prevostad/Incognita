@@ -57,7 +57,7 @@ fixed-budget and fixed-confidence complexities (§1).
   $$\limsup_{t\to\infty}-\frac1t\log p_t(\nu)\le c^*(\nu),\quad\text{where}\quad c^*(\nu):=\inf_{(\nu'_1,\nu'_2)\in\mathcal M:\mu'_1<\mu'_2}\max\{\mathrm{KL}(\nu'_1,\nu_1),\mathrm{KL}(\nu'_2,\nu_2)\}\,.$$
   Moreover, any consistent algorithm using a uniform sampling strategy satisfies
   $$\limsup_{t\to\infty}-\frac1t\log p_t(\nu)\le I^*(\nu),\quad\text{where}\quad I^*(\nu):=\inf_{(\nu'_1,\nu'_2)\in\mathcal M:\mu'_1<\mu'_2}\frac{\mathrm{KL}(\nu'_1,\nu_1)+\mathrm{KL}(\nu'_2,\nu_2)}2.\qquad(17)$$"
-  Proof in Appendix G.1 (not read). The quantities $c^*,I^*$ differ in general from $c_*,I_*$ of the
+  Proof in Appendix G.1 (below). The quantities $c^*,I^*$ differ in general from $c_*,I_*$ of the
   fixed-confidence Theorem 6.
 - **Gaussian case (p. 18).** $c^*(\nu)=c_*(\nu)$; the static strategy drawing $n_1=\lceil\sigma_1t/(\sigma_1+\sigma_2)\rceil$ times arm 1 has
   $\liminf_t-\frac1t\log p_t(\nu)\ge\frac{(\mu_1-\mu_2)^2}{2(\sigma_1+\sigma_2)^2}=c^*(\nu)$, hence "$\kappa_B(\nu)=\kappa_C(\nu)=\frac{2(\sigma_1+\sigma_2)^2}{(\mu_1-\mu_2)^2}$".
@@ -70,7 +70,7 @@ fixed-budget and fixed-confidence complexities (§1).
 - **Theorem 14 (p. 19), verbatim.** "For two-armed Bernoulli bandit models, $\kappa_C(\nu)>\kappa_B(\nu)$." After it: "So far,
   it is not known whether there exists a universal strategy, that would satisfy $p_t(\nu)\le\exp(-\mathrm K^*(\theta_1,\theta_2)t)$
   on every Bernoulli bandit model"; uniform sampling with the empirical best arm has $p_t(\nu)\le\exp(-I^*(\nu)t)$
-  (Lemma 27, not read), matching (17).
+  (Lemma 27, below), matching (17).
 - **Lemma 15 (p. 20), verbatim.** "Let $\nu$ and $\nu'$ be two bandit models such that $\mathcal S^*_m(\nu)\ne\mathcal S^*_m(\nu')$. Then
   $$\max\bigl(\mathbb P_\nu(\mathcal S\ne\mathcal S^*_m(\nu)),\mathbb P_{\nu'}(\mathcal S\ne\mathcal S^*_m(\nu'))\bigr)\ge\frac14\exp\Bigl(-\sum_{a=1}^K\mathbb E_\nu[N_a]\mathrm{KL}(\nu_a,\nu'_a)\Bigr)\,."$$
 - **Theorem 16 (p. 20), verbatim.** In the class $\mathcal M_m$ of Gaussian models with equal known variance $\sigma^2$: "Let
@@ -86,8 +86,23 @@ fixed-budget and fixed-confidence complexities (§1).
   Fixed confidence: LUCB gives $\kappa_C(\nu)\le292H(\nu)$; the lower bound of Mannor and Tsitsiklis (2004) and the
   worst-case bound of Kalyanakrishnan et al. (2012).
 
+Read 2026-12-30 by Claude Opus 5.6 (revise, P012), JMLR PDF, text layer of pp. 18–19 and 38–40:
+
+- **$I^*$ in an exponential family (§5.1, p. 19).** $I^*(\nu)=\frac12\bigl[\mathrm K(\frac{\theta_1+\theta_2}2,\theta_1)+\mathrm K(\frac{\theta_1+\theta_2}2,\theta_2)\bigr]$,
+  $\theta_1,\theta_2$ the natural parameters of the two arms. (Remark of the reader: the law of parameter $(\theta_1+\theta_2)/2$ is the
+  normalised geometric mean of the two laws, so $I^*(\nu)$ is their Bhattacharyya distance, by [vEH14, (53)] at the order $\frac12$.)
+- **Proof of Theorem 12 (App. G.1, p. 38), summary.** Lemma 1 at $\sigma=t$, under an alternative $\nu'$ whose best arm is arm 2, with
+  the event that arm 1 is recommended: $\sum_a\mathbb E_{\nu'}[N_a(t)]\mathrm{KL}(\nu'_a,\nu_a)\ge d(\mathbb P_{\nu'}(\mathcal A),\mathbb P_\nu(\mathcal A))$; consistency under both
+  models, then the infimum over $\nu'$. Uniform sampling replaces the counts by $t/2$. Only the instance $\nu$ is compared with $\nu'$.
+- **Lemma 27 and Remark 28 (App. G.2, p. 39), summary.** With $n_1=\alpha n$, $n_2=(1-\alpha)n$ samples of two arms of an exponential family,
+  $\mu(\theta_1)>\mu(\theta_2)$, the empirical means are in the wrong order with probability at most $\exp(-(n_1+n_2)g_\alpha(\theta_1,\theta_2))$ (27),
+  $g_\alpha(\theta_1,\theta_2)=\alpha\mathrm K(\alpha\theta_1+(1-\alpha)\theta_2,\theta_1)+(1-\alpha)\mathrm K(\alpha\theta_1+(1-\alpha)\theta_2,\theta_2)$. At $\alpha=\frac12$ the exponent is $I^*(\nu)$, which matches (17).
+- The bound for uniform sampling and the case $\alpha=\frac12$ are already in the conference paper [KCG14, Theorem 2, Remark 16].
+
 ## Techniques
 
+- Change of measure, in a bandit lower bound, to an instance whose two arms have laws close to a common law, the normalised
+  geometric mean in an exponential family (Theorem 12, (17), App. G.1; before it [KCG14, Theorem 2]).
 - Change of distribution at a stopping time through the log-likelihood ratio (Lemma 18), conditional
   Jensen on an event and its complement (Lemma 19, (19)), and Wald's lemma for the per-arm sums of
   i.i.d. log-likelihood ratios ((18), credited to Siegmund 1985). §1.2 (p. 6) presents Lemma 1 as "the
@@ -105,6 +120,7 @@ fixed-budget and fixed-confidence complexities (§1).
   the techniques table.
 - `papers/P008-transfer-lower-bound/`: the techniques table (for events at a stopping time, [KCG16,
   Lemma 1]).
+- `papers/P012-finite-classes-linear-factor/`, from version 2 on: the change of measure to the midpoint (`thm:fluct`).
 - `roadmaps/StochasticBandits/KNOWN.md`: K2, K98 (Lemma 1); K105 (§1.1, Theorems 12–14, 16; checked against
   the source on 2026-12-03: the statements agree; the sign and the absence of a prefactor in Theorem 16,
   left "to be checked" in K105, are as K105 writes them, with $H'(\nu)$ for the source's name of $H(\nu)$).
