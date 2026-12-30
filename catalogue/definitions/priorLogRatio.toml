@@ -11,4 +11,4 @@ source = "[INC-P016, prop:general]"
 witness = []
 known_cases = ["Incognita.TransferBandits.priorLogRatio_ae_eq", "Incognita.TransferBandits.priorLogRatio_ae_eq_top"]
 exclusion = []
-non_vacuity = ["Incognita.P016.change_of_measure_satisfiable", "Incognita.P016.exchange_rate_prior_data_satisfiable"]
+non_vacuity = ["Incognita.P016.change_of_measure_satisfiable", "Incognita.P016.exchange_rate_prior_data_satisfiable", "Incognita.P018.finite_upper_satisfiable"]

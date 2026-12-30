@@ -9,8 +9,10 @@ freezes the results on the value and the lower bounds: twelve results, in eighte
 one freezes the results on UCB1, the evidence, the schedules and the goods, the robust plan, and the four
 other results that need no definition of the paper's learners: fourteen results, in seventeen statements. The
 fourth one defines the learner `Plan-Test-Commit` and freezes the three theorems and the three lemmas on its
-regret with a slow schedule: six results, in seven statements. The next ones are described in "Plan of the
-next pull requests"; they also define the objects marked *planned* below.
+regret with a slow schedule: six results, in seven statements. The fifth one freezes the other results on
+this learner: the finite classes, the constant parameters, the failure of the realised value and the two
+corollaries, five results in five statements. The next one is described in "Plan of the next pull
+requests"; it also defines the objects marked *planned* below.
 
 The names of definitions without a namespace are in `Incognita.TransferBandits`. The frozen statements
 are in `Incognita.Statements.P018`, one file each; the proof of `<name>` will be `Incognita.P018.<name>`,
@@ -39,6 +41,7 @@ and its witness is `Incognita.P018.<name>_satisfiable`, in `Incognita/P018/Witne
 | def:slow | definition | `StructuredModel.IsSlowSchedule` | `EvidenceSchedule.lean`; decision 9 |
 | def:ptc | definition | `StructuredModel.suboptimalBy` (`𝓑^g_k`), `StructuredModel.totalEvidence` (`Λ_n`), `StructuredModel.planTestCommit`, `StructuredModel.sourcePlanTestCommit` (with the evidence of the source data) | `StructuredModel.lean` for the first, `Incognita/TransferBandits/PlanTestCommit.lean` for the others; decisions 25-27 |
 | alg:ptc | definition | `StructuredModel.ptcEstimates`, `StructuredModel.IsSufficient` (eq:plan), `StructuredModel.ptcPlans`; the loop on stacks: `StructuredModel.ptcStep` (`ptcEstimate`, `ptcDecide`, `ptcReplan`), `StructuredModel.ptcState`, `StructuredModel.PTCCommits`, `StructuredModel.PTCFallsBack`; the learner round by round: `observedStack`, `StructuredModel.ptcPlay`, `StructuredModel.ptcArm`, `StructuredModel.ptcHist`; reused: P006's `ucbArm`, `firstArgmax`, P001's `ScreenCore.tableOf` | `PlanTestCommit.lean`; that the learner is measurable is `StructuredModel.measurable_ptcArm`, in `Incognita/TransferBandits/PlanTestCommitMeasurable.lean`; decisions 25-27 |
+| thm:finite | definition | `mixtureEvidence` (the evidence `𝔾_T` of claim (ii)) | `Incognita/TransferBandits/MixtureEvidence.lean`; decision 32 |
 | def:fixed | definition | `Schedule.constant` | `EvidenceSchedule.lean`: the schedule; the learner is that of alg:ptc |
 | def:goods | definition | `purchaseSet` (`P_i`), `IsPurchasePath`, `purchasePrice` (`Γ`), `priceOfGoods` (`Γ_d`) | `Incognita/TransferBandits/PurchasePrice.lean`; decision 10 |
 | def:three | definition | `bernoulliSourceModel`, `threeScenarioMean`, `threeScenarioModel` | `Incognita/TransferBandits/StructuredExamples.lean`; decision 11 |
@@ -90,10 +93,12 @@ and its witness is `Incognita.P018.<name>_satisfiable`, in `Incognita/P018/Witne
 | lem:exchange | proved | `Incognita.P018.exchange_source` | (b), in `Incognita/P018/Exchange.lean`, from (a) with `δ/2` and the law of large numbers of the sources (`Incognita.P018.tendsto_sourcePrior_lt_priorLogRatio`) |
 | lem:truncated | proved | `Incognita.P018.lower_truncated` | in `Incognita/P018/LowerSource.lean`, as in the paper: a violated constraint (`Incognita.P018.exists_alternative_lt`), a finite net of the alternatives (`Incognita.P018.exists_finite_net`), a union bound |
 | lem:lower | proved | `Incognita.P018.lower_source` | (a) and (b), in `Incognita/P018/LowerSource.lean`. For (b), a compactness argument on `[0, ∞]^𝒥` gives the level `B` (`Incognita.P018.exists_level_value_le`), in place of a distance and the uniform continuity (for convenience) |
-| thm:finite | theorem | - | not frozen yet: plan, item 1 |
-| prop:literal, prop:fixed | proposition | - | not frozen yet: plan, item 1 |
-| cor:noprior, cor:budget | corollary | - | not frozen yet: plan, item 1 |
-| lem:explore, lem:epochs, lem:cost, lem:purchases | lemma | - | not frozen yet: plan, item 2 |
+| thm:finite | theorem | `lower_finite` (i), `finite_upper` (ii) | frozen; decisions 28, 32 |
+| prop:literal | proposition | `literal_failure` | frozen; decisions 5, 33 |
+| prop:fixed | proposition | `fixed_parameters` | frozen; decision 34 |
+| cor:noprior | corollary | `no_prior_data` | frozen; decision 35 |
+| cor:budget | corollary | `source_budget` | frozen; decision 35 |
+| lem:explore, lem:epochs, lem:cost, lem:purchases | lemma | - | not frozen yet: see the plan |
 
 ### Checks of the definitions
 
@@ -114,8 +119,9 @@ They are in the files of the definitions.
 | `cellFreq` | `measureReal_empiricalFiniteMeasure_dyadicCell`: the masses of TauCeti's empirical law `empiricalFiniteMeasure` of the cells |
 | `laplaceEvidence` | `laplaceEvidence_eq_coe` (the formula of the paper), `laplaceEvidence_eq_log_predictorLikelihoodRatio` (the logarithm of LMLExplore's likelihood ratio), `laplaceEvidence_eq_top`, `laplaceEvidence_ne_bot` |
 | `IsPriorEvidence` | witness `isPriorEvidence_zero` |
+| `mixtureEvidence` | witness `isPriorEvidence_mixtureEvidence`: it is a prior evidence, for all prior data |
 | `Schedule` | witness `Schedule.constant` |
-| `StructuredModel.IsSlowSchedule` | `IsSlowSchedule.maxPulls_eq` (the consequence stated in (S1)); witnesses `Incognita.P018.exists_isSlowSchedule_unit` (every model with one parameter, two arms and one source), `Incognita.P018.exists_isSlowSchedule_pointModel` |
+| `StructuredModel.IsSlowSchedule` | `IsSlowSchedule.maxPulls_eq` (the consequence stated in (S1)); witnesses `Incognita.P018.exists_isSlowSchedule_unit` (every model with one parameter, two arms and one source), `Incognita.P018.exists_isSlowSchedule_pointModel`, `Incognita.P018.exists_isSlowSchedule_subsingleton` (any sources) |
 | `StructuredModel.planTestCommit` | `measurable_ptcArm`: with a prior evidence, the choices are measurable (the remark after alg:ptc), so that `PriorDataAlgorithm.ofArms` never returns its fixed arm; `planTestCommit_policy`: the learner pulls `ptcArm`; `priorStackHist_ptcArm`: the link with P016's stack model |
 | `StructuredModel.ptcState` | `ptcCommits_of_subsingleton`: with one parameter the learner commits to an optimal arm at the first test; `ptcStep_congr`: an iteration reads the first `n_k` rewards of each arm, through their cells |
 | `StructuredModel.ptcPlans` | `forall_plans_iff`: the real plans can be replaced by rational ones |
@@ -137,8 +143,9 @@ laws `Ber(1/4)` and `Ber(1/2)`; its parameter is regular. The radius `ρ_T = 2` 
 double. In these models no parameter is an alternative. This only shows that the hypotheses are compatible: the existence for every model is Lemma
 `lem:schedule`. For the statements on all the consistent learners, the witness is that such a learner
 exists, for every model and any prior data: KL-UCB, which ignores them (`isConsistentLearner_klucb`).
-For `goods_values`, `price_lower` and `no_uniform_learner` the hypotheses are nearly empty, and so are the
-witnesses.
+For `goods_values`, `price_lower`, `no_uniform_learner` and `literal_failure` the hypotheses are nearly empty,
+and so are the witnesses. The witness of `fixed_parameters` is `pairModel` at `(0, 0)`, which has an
+alternative: `κ₀ > 0` since `Θ` is finite, and a large `w` satisfies the two conditions of claim (ii).
 
 ## Modelling decisions
 
@@ -264,6 +271,24 @@ witnesses.
 31. **The good event for one run.** `one_plan` and `one_tolerance` are claims at every point of the good event, as
     in decision 18. `one_plan` is about any prior data, so its good event is the condition on the arms only
     (`def:good`); this contains the event of the paper for source data.
+32. **Finite classes.** The likelihood ratios of `mixtureEvidence` are the exponentials of P016's
+    `priorLogRatio`, `∞` on the singular part. The ratio of `ϑ` to itself is `1` at every point, as in the paper;
+    the density of Mathlib is `1` almost everywhere only, and (G2) is about every point. That it is a prior
+    evidence is a claim of `finite_upper`, and also the lemma `isPriorEvidence_mixtureEvidence`, which makes the
+    learner measurable. The realised value may be `∞` on a null set, so the difference is in `[0, ∞]`, as in
+    decision 14.
+33. **Versions of the densities.** In `literal_failure`, "the version that is continuous on `[0, 1]`" is two
+    claims: a family of continuous versions exists, and claim (i) holds for every such family. The function
+    `λ_T` is then the sum over the samples of the logarithms, in `[-∞, ∞]`, which is the formula of
+    `cite:INC-P016-lem:source-lr`. The model and `θ` are chosen before `c`.
+34. **Constant parameters.** The laws are Bernoulli, so the model is a `bernoulliSourceModel`, and `ass:model` is
+    not a hypothesis. `κ_∘` is an infimum in `[0, ∞]`, equal to `∞` for the empty set; the set is finite, so
+    a nonempty one contains it. The paper's `ρ` is `r`, since `ρ` is the size rule in Lean. The probability of a
+    wrong commitment is in the stack model, as in decision 30.
+35. **Corollaries.** The limits of `E_θ[R_T]/log T` are in `[0, ∞]`, as in decision 20. In `no_prior_data` the type
+    of the sources is empty, so there is one value of the source data. In `source_budget` the mean sizes are
+    integrals in `[0, ∞]` over the source space: a size that is not integrable does not satisfy the bound.
+    "Attains this value" is the convergence of the ratio to `V_θ(c̄)`; the paper's `c̄` is `b`.
 
 ## Back-translations
 
@@ -396,6 +421,32 @@ never a hypothesis: it follows from `θ ∈ Θ`, and `mean_tv_kl`, `model_contin
   order of the arms, all size rules, `T ≥ T_1` and all the stacks of the sources and of the arms in the good
   event, the learner with the tolerance `g` and the evidence of the source data has
   `R_T ≤ (Φ^g_θ(c_T) + 2ε) log T` and commits to `k⋆`. Differences with `lem:tolerance`: none.
+- `finite_upper`: let `Θ` be finite, any slow schedule, any order of the arms and any prior data. For each `T`,
+  the logarithm of the mean over `ϑ' ∈ Θ` of the likelihood ratios of `ϑ'` to `ϑ`, that of `ϑ` to itself being
+  `1`, satisfies (G1), (G2) and (G3). `Plan-Test-Commit` with this evidence and the tolerance `0` is consistent,
+  and for every `θ ∈ Θ_1` the mean under `θ` of `|R_T - v_T|`, divided by `log T`, tends to `0`, where `v_T` is
+  the realised value of `lower_finite`. Differences with `thm:finite`(ii): none; (i) is `lower_finite`.
+- `literal_failure`: there are a model with two arms and one source, with finite and continuous divergences, and
+  a regular `θ`, such that each density of the source law under `θ` with respect to that under `ϑ` has a
+  version continuous on `[0, 1]`, and for every `c > 0`, with the sizes `⌈c log T⌉`: for all families of such
+  versions and every `T ≥ 2`, almost surely under `θ`, the realised value computed with the sum of their
+  logarithms at the samples is `∞`; for every slow schedule and order of the arms, `Plan-Test-Commit` is
+  consistent and the mean under `θ` of `|R_T/log T - V_θ(c)|` tends to `0`; and `V_θ(c) < V_θ(0) < ∞`.
+  Differences with `prop:literal`: none.
+- `fixed_parameters`: let `Θ` be finite, Bernoulli laws with means in `(0, 1)`, size rules, `w ≥ 1` and `r > 0`.
+  `Plan-Test-Commit` with cells of level `1`, the factor `w`, the radius `r` and the tolerance `0` is consistent,
+  and for `T ≥ T_0` and every `θ` it commits to an arm of positive gap with probability at most `1/T`. Let
+  `θ ∈ Θ_1` and let `κ₀` be the infimum of the positive numbers among the `κ_{k⋆}(θ, ϑ)` and `κ'_j(θ, ϑ)`,
+  `ϑ ∈ 𝓑_{k⋆}`. If `w κ₀ > 1 + w^{-1/2}` and `w > (1 + w^{-1/2}) H_θ/Δ_min`, the upper limit of the mean under `θ`
+  of `(R_T/log T - V_θ(c_T))_+` is at most `V_θ(0)/√w`. Differences with `prop:fixed`: none.
+- `no_prior_data`: without sources, let `θ ∈ Θ_1`. For every consistent learner the lower limit of
+  `E_θ[R_T]/log T` is at least `V_θ`. For every slow schedule and order of the arms, the upper limit of this
+  ratio for `Plan-Test-Commit` is at most `V̄_θ`, and if `θ` is regular the mean under `θ` of
+  `|R_T/log T - V_θ|` tends to `0`. Differences with `cor:noprior`: none.
+- `source_budget`: let `θ` be regular and `b ∈ [0, ∞)^𝒥`. For all size rules whose mean sizes under `θ` are at most
+  `b_j log T` for `T ≥ 2`, and every learner consistent for them, the lower limit of `E_θ[R_T]/log T` is at
+  least `V_θ(b)`. For the sizes `⌊b_j log T⌋`, every slow schedule and order of the arms, this ratio tends to
+  `V_θ(b)` for `Plan-Test-Commit`. Differences with `cor:budget`: none.
 - `robust_plan`: let `θ ∈ Θ_1` and a closed set `𝒟` in the closure of the set of the parameters where `k⋆(θ)` has a
   positive gap; let `𝒟_0` be the part of `𝒟` where `κ_{k⋆}(θ, ·) = 0`. For every `ε > 0` there are positive
   `w_ε`, `X_ε`, `ζ_ε` such that, for all `w ≥ w_ε` and `c ∈ [0, ∞]^𝒥`, some `x ≥ 0` with `x_k ≤ X_ε` for `k ≠ k⋆`
@@ -434,20 +485,16 @@ never a hypothesis: it follows from `θ ∈ Θ`, and `mean_tv_kl`, `model_contin
 
 ## Plan of the next pull requests
 
-1. The other results on `Plan-Test-Commit`: Theorem `thm:finite`, with the prior evidence of its claim (ii) (the
-   logarithm of the mean of the likelihood ratios, in `[-∞, ∞]`, from P016's `priorLogRatio`), Propositions
-   `prop:literal` and `prop:fixed`, and Corollaries `cor:noprior` and `cor:budget`.
-2. The anytime learner (def:epochs, def:missing, def:apaths, def:apt, def:safe) and its results: Lemmas
-   `lem:explore`, `lem:epochs`, `lem:cost` and `lem:purchases`.
+The anytime learner (def:epochs, def:missing, def:apaths, def:apt, def:safe) and its results: Lemmas
+`lem:explore`, `lem:epochs`, `lem:cost` and `lem:purchases`. If they do not fit in one pull request, the
+definitions with their checks come first. No other result of the paper remains.
 
 Points to settle there:
 
-* `prop:literal` is about versions of the densities: `realisedValue` takes the function `λ_T` as an argument, and
-  the statement must quantify over the versions that are continuous.
-* The upper limit of `prop:fixed` and the limits of `cor:noprior` and `cor:budget` are of ratios `E_θ[R_T]/log T`:
-  write them in `[0, ∞]`, as in decision 20.
 * The epochs of the anytime learner use real horizons `T = e^{L_u}`, and `planTestCommit` an integer one; the
   functions of a schedule are defined at real horizons (decision 8).
+* The paths of `def:apaths` are chosen by a fixed rule among the points that `lem:paths` gives; the learner is
+  measurable because its decisions read countably many values, as for `Plan-Test-Commit` (decision 27).
 
 ## Open problems
 
