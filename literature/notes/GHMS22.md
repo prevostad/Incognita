@@ -76,4 +76,5 @@ the mean; $\mathrm{Ber}(p)$ the Bernoulli law.
 - `papers/P004-imed-finite-variance/paper.tex` (version 2, 2026-12-28): Lemma 11, (19) and Appendix B.1 for the level
   shift, Corollary 12 for the non-strict inequality, Section 4.1 for optional skipping.
 - `papers/P005-bounded-kurtosis/paper.tex` (version 2, 2026-12-30): Corollary 12 (strict and non-strict versions, after
-  `lem:strict`) and Appendix B.1 (mixing with a Dirac mass, after `lem:mixture`).
+  `lem:strict`) and Appendix B.1 (mixing with a Dirac mass, after `lem:mixture`, as a variant of [HT15, proof of
+  Theorem 2(ii)] and [GMS19, proof of Lemma 3]).

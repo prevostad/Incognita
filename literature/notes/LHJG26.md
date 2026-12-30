@@ -29,6 +29,6 @@ Polynomial majorants of an indicator (sum-of-squares certificates), matched with
 
 ## Where Incognita uses it
 
-- `papers/P005-bounded-kurtosis/paper.tex` (version 2, 2026-12-30): Theorem 3.1(IIIa) after `lem:atom` (the value is the $q_\kappa$ of
-  P005), Assumption 2.1 in the appendix "Sources of the techniques". `DOSSIER.md` says for which $\kappa$ the lemma follows from it.
+- `papers/P005-bounded-kurtosis/paper.tex` (version 2, 2026-12-30): Theorem 3.1(I) at $t=b(\kappa)$ and (IIIa) after `lem:atom` (the value is
+  the $q_\kappa$ of P005; the lemma follows for $\kappa\le\kappa^{**}$), Assumption 2.1 in the appendix "Sources of the techniques". `DOSSIER.md` gives the derivation.
 - `catalogue/attribution/P005.md`.

@@ -77,10 +77,10 @@ last section.
 - **K62** ([L17, Section 4]) and **K63** ([LS, Section 16.4]): the open problem (optimal constants for
   bounded kurtosis); answered at first order by `cor:exact`. The second open problem of K62
   (non-parametric Thompson sampling) is `oq:randomised`.
-- **K43**: $\kappa$ must be known. Consistent with the paper ($\kappa$ is an input; Scope paragraph). K43(i) gives
+- **K43**: $\kappa$ must be known. Consistent with the paper ($\kappa$ is an input). K43(i) gives
   [L17, Theorem 7] as its source; as printed (arXiv v1, read again on 2026-12-30) that theorem is on the
   sub-Gaussian classes $\bigcup_{\sigma\ge0}\mathcal H_\sigma^k$, and its proof is omitted there. Since version 2 the paper
-  cites it for these classes only, and the paragraph "Scope" derives the fact for the kurtosis from
+  cites it for these classes only, and the paragraph "Why $\kappa$ must be known" (Section 6) derives the fact for the kurtosis from
   `cor:exact`(i), (iii): an algorithm consistent over $\mathcal H_{\kappa'}^\alpha$ for every $\kappa'>1$ has
   $\liminf R_T/\log T\ge\kappa'\sum_a\Delta_a$ for every $\kappa'\ge\kappa$, on every instance of $\mathcal H_\kappa^\alpha$ with a
   suboptimal arm. It is a remark, not a node.
@@ -101,6 +101,16 @@ last section.
   reason (1) given for AJK21 ($\mathcal H_\kappa$ is not convex); at a fixed $(c,s)$ the class $\mathcal G_\kappa$ is convex, but its
   constraint $\mathbb E\varphi(Y)\le0$ is not of the form $\mathbb Ef(|Y|)\le B$ with $f$ convex (the quartic $\varphi$ is not convex), hence
   up to two extra atoms.
+- **[HT11, Theorem 5 and proof of (i)]** (arXiv v3, February 2010) and **[HT10, Lemma 10, Theorem 8 and its proof]** (COLT 2010):
+  before AJG20, the dual with one multiplier and the form of the optimal law, for a constraint on the mean: weights
+  $f_i/(1-(x_i-\mu)\nu^*)$, and, when their sum is less than 1, the missing mass at the right endpoint of the support interval, where the dual
+  function vanishes. HT11 has finite supports in $[-1,0]$ (Kuhn–Tucker conditions), HT10 all laws on $[0,1]$. This is the
+  earliest source found for the form of the optimal law in `lem:finite` and `prop:dual`(vi) (SC1.1 of the round on
+  version 2; HT11 found in the library's own notes and P002). It does not give `lem:finite`: one linear constraint, a bounded interval.
+- **[HT15, proof of Theorem 2(ii), p. 3735]** and **[GMS19, proof of Lemma 3]** (SC1.2): mixing with a Dirac mass. HT15:
+  $(1-\epsilon)G^*+\epsilon\delta_1$ on $(-\infty,1]$, at cost $-\log(1-\epsilon)$, to pass from $\mathrm E\ge\mu$ to $\mathrm E>\mu$: the same step
+  as the second mixture of `lem:strict`. GMS19: $(1-\alpha)m'+\alpha\delta_x$ on $[0,M]$, at cost $\ln\frac1{1-\alpha}$, to raise the level. What is
+  ours: the first mixture of `lem:strict` (two symmetric atoms, for the kurtosis), and the sharp mass $1-q_\kappa$ of `lem:mixture`.
 - **[HT10, §5, proof of Lemma 15, (12)–(14)]** (version 2, from the audit): the step of `thm:deviation`(ii), on
   $[0,1]$: level lowered by $\delta$, continuity of the information function in the law, then an exponential bound on the
   empirical law leaving a Lévy neighbourhood (Sanov). What is ours: the lower semicontinuity on a class that is
@@ -114,7 +124,7 @@ last section.
   $\kappa\le(3\sqrt3-3)/2\approx1.098$ the plateau is the whole of $0<t\le b(\kappa)$, so every atom away from the mean is covered,
   and an atom at the mean is at most $1-1/\kappa<q_\kappa$ (Cauchy–Schwarz): the bound of `lem:atom` then follows. For larger
   $\kappa$, an atom close to the mean is not covered: a bound on the tail at a small $t$ (their regime IIIb) is not a bound on
-  the atom at $t$. The paper keeps its own proof, for every $\kappa>1$, and says what IIIa has.
+  the atom at $t$. The paper keeps its own proof, for every $\kappa>1$, and says what I and IIIa give.
 - **[SAMN26, Theorem 4.2]** (J. Indian Soc. Probab. Stat., online 25 Aug 2026; version 2, from the audit): an earlier
   anytime confidence sequence for the mean under a known kurtosis bound and an unknown variance: a fixed-$t$
   block-median interval at each even $t\ge4$, at the level $\delta_t=6\delta/(\pi^2t^2)$, and a union bound. `cor:confseq` is
@@ -190,7 +200,7 @@ last section.
 - **$\kappa$.** $\kappa\le1$: the class is empty for $\kappa<1$ and contains only symmetric two-point laws for
   $\kappa=1$ (excluded by $\kappa>1$; there $\mathcal K=+\infty$ above the mean). $\kappa\downarrow1$: $q_\kappa\to1/2$,
   $\mathcal K_\infty\to\log2$. $\kappa\to\infty$: $\mathcal K_\infty\sim1/\kappa\to0$; consistent with K43 (no logarithmic regret
-  for an algorithm consistent over all the classes; derived in the paragraph "Scope").
+  for an algorithm consistent over all the classes; derived in the paragraph "Why $\kappa$ must be known").
 - **$K=2$, Gaussian arms** ($\kappa=3$, $\mathcal N(1,1)$ and $\mathcal N(0,1)$, Section 9): hypotheses hold (kurtosis 3);
   the constant $1/\mathcal K(\mathcal N(0,1),1)$ is at least $1/\mathcal K_\infty(3)=4.21$ (rigorous, `prop:kinfty`(ii)) and at
   least the Gaussian-model constant $2.885$ (K14), as it must be for a larger class; numerics suggest
@@ -248,7 +258,7 @@ The three steps the authors are least sure of, most doubtful first:
    per the scope referee's searches). (b) `thm:deviation`(ii) has an existential rate, so no explicit
    second-order term (`oq:finite`).
    (c) Since version 2 the step of `thm:deviation`(ii) is credited to [HT10, proof of Lemma 15], the dual with its
-   optimal law to [AJG20, Theorem 12], and the number $q_\kappa$ is found in [LHJG26, Theorem 3.1(IIIa)]; what is
+   optimal law to [HT11, Theorem 5], [HT10, Theorem 8] and [AJG20, Theorem 12], and the number $q_\kappa$ is found in [LHJG26, Theorem 3.1(IIIa)]; what is
    claimed new there is the lower semicontinuity on a class that is not compact, and the bound on atoms for every
    $\kappa>1$.
 
@@ -334,6 +344,9 @@ listed below.
   publisher's page, through a fetch tool (extracts, not the full text): Assumption 3.4, Remark 3.8, Definition 4.1,
   Theorem 4.2, Corollary 4.3; [GHMS22] JMLR PDF: Corollary 12 with its proof, Corollary 13, Appendix B.1 (proof of
   (19)). Notes `AJG20.md`, `LHJG26.md`, `SAMN26.md` added.
+- Version 2, revision round 1 (2026-12-30), text layers of the PDFs: [HT11] arXiv v3, Lemma 4, Theorem 5, the proof of
+  Theorem 5(i) up to (31); [HT10] §4.3 (Lemmas 9–10, Theorem 8, with the proofs); [HT15] JMLR, the proof of Theorem 2 up to p. 3736;
+  [GMS19] arXiv v3, Lemma 3 with its proof, Remark 4; [LHJG26] arXiv v2, Theorem 3.1 (I)–(IIIb).
 
 ## Material left out of the paper
 
@@ -427,20 +440,22 @@ statement, definition, algorithm, macro or proof changes; only what the paper sa
   deviation" (Section 7), a sentence in Step 5 of Section 8, and the row of Appendix H, which said "source not known":
   [HT10, proof of Lemma 15, (12)–(14)].
 - **Dual formula and its optimal law, `lem:weak`, `lem:finite`, `prop:dual`(vi)** (point 2): [AJG20, Theorem 12]
-  credited in Related work, in the two paragraphs after `prop:dual`, in the remarks after the two lemmas and in two rows
+  (two multipliers), and before it [HT11, Theorem 5] and [HT10, Lemma 10, Theorem 8] (one multiplier) for the dual and the form of the
+  optimal law; AJG20 credited in Related work, in the two paragraphs after `prop:dual`, in the remarks after the two lemmas and in two rows
   of Appendix H; AJK21 is said to restate it.
-- **Largest atom, `lem:atom`** (point 3): [LHJG26, Theorem 3.1(IIIa)] for the number $q_\kappa$, in the remark after the
-  lemma and in Appendix H; "we did not find" now bears on the bound on atoms for every $\kappa>1$.
+- **Largest atom, `lem:atom`** (point 3): [LHJG26, Theorem 3.1(I), (IIIa)] for the number $q_\kappa$, and for the bound itself when
+  $\kappa\le(3\sqrt3-3)/2$, in the remark after the lemma and in Appendix H; "we did not find" now bears on the bound on atoms for every $\kappa>1$.
 - **"$\kappa$ must be known"** (point 4): the three citations of [L17, Theorem 7]. Related work says that it is on the
-  sub-Gaussian classes; the paragraph "Scope" after `cor:exact` derives the fact for the kurtosis classes from
+  sub-Gaussian classes; the paragraph "Why $\kappa$ must be known" after `cor:exact` derives the fact for the kurtosis classes from
   `cor:exact`; the bullet "The parameter $\kappa$" of Section 9 points to that paragraph.
 - **`cor:confseq`** (first precision): the paragraph after it says that [SAMN26, Theorem 4.2] is an earlier confidence
   sequence in this setting, and how the two differ.
-- **Far atom, `lem:mixture`** (second precision): [GHMS22, Appendix B.1] (a Dirac mass, on $[0,1]$) and [HT10, Lemma 14]
+- **Far atom, `lem:mixture`** (second precision): [HT15, proof of Theorem 2(ii)], then [GMS19, proof of Lemma 3], with
+  [GHMS22, Appendix B.1] as a variant (a Dirac mass, supports bounded above), and [HT10, Lemma 14]
   (the bound over the class), in the remark after the lemma and in Appendix H.
-- **From the audit's table of techniques:** `lem:strict`: [GHMS22, Corollary 12] beside [HT10, Lemma 2]; the kurtosis
+- **From the audit's table of techniques:** `lem:strict`: [HT15, proof of Theorem 2(ii)] for the mixing, [GHMS22, Corollary 12] beside [HT10, Lemma 2]; the kurtosis
   constraint made linear with the variance fixed: [LHJG26, Assumption 2.1] (Appendix H).
-- Appendix H is now in two tables, since one no longer fitted on a page. `refs.bib`: AJG20, GHMS22, LHJG26, SAMN26 added.
+- Appendix H is now in two tables, since one no longer fitted on a page. `refs.bib`: AJG20, GHMS22, GMS19, HT11, HT15, LHJG26, SAMN26 added.
 - Left out: Armstrong–Kolesár–Plagborg-Møller (arXiv:2004.03448), Devroye–Lerasle–Lugosi–Oliveira (arXiv:1509.05845),
   Hjort–McKeague–Van Keilegom (arXiv:0904.2949) and Pearson's inequality, which the audit knows from search results
   only and does not ask to cite: not read. [BK99] for `lem:mixbound`: the audit marks that attribution "same".

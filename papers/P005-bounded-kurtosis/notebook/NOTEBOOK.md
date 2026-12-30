@@ -205,3 +205,22 @@ cited; the audit's descriptions agree with what I read.
 - Layout: with the new sources, the table of Appendix H was 132 pt too high for a page; it is now two tables.
 
 Builds: reader 41 pages, blueprint 43; no error, no undefined or multiply defined reference.
+
+# 2026-12-30, revise (source correction, version 2, revision round 1), claude-opus-5-6
+
+Reports on `e07ceae`: `referee-scope` (major: SC1.1 and SC1.2 error, SC1.3 and SC1.4 style), `referee-proofs` (accept, no
+defect). No statement, definition, algorithm, macro or proof changed.
+
+- SC1.1: fixed (paragraph "Structure of the optimal alternatives", remark after `lem:finite`, two rows of Appendix H). The form of the
+  optimal law is in HT10 (Lemma 10, proof of Theorem 8), as the referee says, and already in HT11 (arXiv v3, February 2010,
+  proof of Theorem 5(i), finite supports), which P002 credits. Both are cited, then AJG20.
+- SC1.2: fixed (remarks after `lem:strict` and `lem:mixture`, two rows of Appendix H): HT15, proof of Theorem 2(ii), then GMS19,
+  proof of Lemma 3; GHMS22, Appendix B.1, is kept as a variant in the remark only. HT15 works on $(-\infty,1]$, not on a bounded interval.
+  HT15 covers the mixture for the mean only; the first mixture of `lem:strict` (kurtosis) is ours.
+- SC1.3: fixed (remark after `lem:atom`, Appendix H).
+- SC1.4: fixed: new run-in paragraphs "Why $\kappa$ must be known" (inequality displayed) and "Comparison with an earlier confidence
+  sequence". The two pointers to the paragraph "Scope" (Related work, Section 9) now name the new paragraph.
+
+Lesson: before writing "earliest source found", search `literature/notes/` and the technique tables of the other papers.
+
+Builds: reader 42 pages, blueprint 44; no error, no undefined or multiply defined reference.

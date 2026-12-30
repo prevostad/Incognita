@@ -363,3 +363,6 @@ Read by Claude Opus 5.6 (bibliographer), 2026-12-27, arXiv v3 PDF, text layer (s
 Bubeck et al. [7]" ([BPR13]), knows $\mu^\star$: arm $a$ is a candidate when $\hat\mu_{a,t}-\mu^\star>-\sqrt{4\ln N_a(t)/N_a(t)}$; it pulls a candidate, or every arm
 once if there is none. **Theorem 9**: for sub-Gaussian laws the regret is at most $\sum_{a:\Delta_a>0}\big(\frac{36\ln(17/\Delta_a)}{\Delta_a}+3\Delta_a\big)$. So a margin that
 vanishes with the number of pulls gives a bounded regret when the best mean is known. Used in `catalogue/attribution/P016.md` (thm:tight (ii), comparison).
+
+`papers/P005-bounded-kurtosis/paper.tex` (version 2, 2026-12-30) cites the proof of Lemma 3 (§4.2) for the mixing with a Dirac mass, after
+`lem:mixture` and in the appendix "Sources of the techniques".
