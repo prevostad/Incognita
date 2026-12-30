@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.blockKernel"
+module = "Incognita.StochasticBandits.FollowTheGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:blockpolicy"
+meaning = "The blocks of all the arms: the environment of a run, seen as a bandit whose feedback is the data of a whole block."
+conventions = "The arms are countable, so every map is a kernel. It is a Markov kernel when nu is one."
+source = "[INC-P017, Lemma lem:run]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P017.one_run_satisfiable"]

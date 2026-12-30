@@ -851,6 +851,7 @@ public import Statements.P017.flat_likelihood
 public import Statements.P017.flat_martingale
 public import Statements.P017.flat_mean
 public import Statements.P017.follow
+public import Statements.P017.fresh_arms
 public import Statements.P017.gauss_bound
 public import Statements.P017.gauss_smooth
 public import Statements.P017.informative
@@ -865,6 +866,7 @@ public import Statements.P017.main_price
 public import Statements.P017.main_upper
 public import Statements.P017.minimal
 public import Statements.P017.one_leader
+public import Statements.P017.one_run
 public import Statements.P017.optspider
 public import Statements.P017.prior_limit
 public import Statements.P017.pulled
@@ -878,10 +880,13 @@ public import Statements.P017.spider_law
 public import Statements.P017.spider_payoff
 public import Statements.P017.strict
 public import Statements.P017.transfer_regret
+public import Statements.P017.upper_gaussian
 public import Statements.P017.value_attained
 public import Statements.P017.value_bounds
 public import Statements.P017.value_mono
 public import Statements.P017.value_window
+public import Statements.P017.virtual_domination
+public import Statements.P017.virtual_tail
 public import Statements.P017.window
 public import Statements.P018.change_of_measure
 public import Statements.P018.exchange_prior

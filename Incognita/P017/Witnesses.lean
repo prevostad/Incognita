@@ -12,9 +12,11 @@ public import Incognita.P017.ValueAttained
 public import Incognita.P017.ValueBounds
 public import Incognita.P017.ValueWindow
 public import Incognita.StochasticBandits.AnytimeGameChecks
+public import Incognita.StochasticBandits.FollowTheGame
 public import Incognita.StochasticBandits.LocalFamily
 public import Incognita.StochasticBandits.PosteriorStatesChecks
 public import Incognita.StochasticBandits.WorstCaseRegret
+public import TauCeti.Probability.Process.Filtration.NullAugmentation
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P017
 
@@ -28,7 +30,8 @@ priors use `V_1 = 0 < V_2` (`value_one_lt_value_two`), and those on the states t
 the mass `1/2` to `(1, -1)` and to `(-1, 1)` (`pairPrior_satisfiable`). The spider of
 `lem:spider` and `lem:optspider` is the policy that follows the leader (`exists_isSpider_optimal`).
 The policy of `lem:pulled` and `lem:invariant`(i) is the restriction to `[0, 1]` of a policy that
-attains the anytime value `W_2`, which is finite (`exists_forall_riskAt_le`).
+attains the anytime value `W_2`, which is finite (`exists_forall_riskAt_le`). The rewards of
+`thm:upper`, `lem:virtual` and `lem:run` are Gaussian, of variance `1` and means in `[-1, 1]`.
 
 **Statements without a witness.** The seven statements `window`, `follow`, `blowup`, `one_leader`,
 `excursions`, `ends` and `minimal` (Lemmas `lem:window`, `lem:follow`, `lem:blowup`,
@@ -390,5 +393,70 @@ lemma affine_satisfiable :
         s₀ ∈ stateSpace Bool :=
   let ⟨ρ, _, _, hρ, hnd⟩ := pairPrior_satisfiable
   ⟨inferInstance, ρ, _, inferInstance, hρ, hnd, state_mem⟩
+
+/-! ### Theorem `thm:upper` and Lemmas `lem:fresh`, `lem:virtual` and `lem:run` -/
+
+/-- `fresh_arms`: two arms, a policy on `[0, ∞)` and the constant time `θ = 1`. -/
+lemma fresh_arms_satisfiable :
+    Nontrivial Bool ∧ ∃ (Q : Measure (OmegaHalfLine Bool)) (θ : OmegaHalfLine Bool → WithTop ℝ≥0),
+      IsHalfLinePolicy Bool Q ∧
+        IsStoppingTime ((halfLineFiltration Bool).rightCont.nullAugment Q) θ ∧
+          ∀ᵐ ω ∂Q, θ ω ≠ ⊤ :=
+  ⟨inferInstance, exists_isHalfLinePolicy.imp fun _ hQ ↦
+    ⟨fun _ ↦ ((1 : ℝ≥0) : WithTop ℝ≥0), hQ, isStoppingTime_const _ 1,
+      Filter.Eventually.of_forall fun _ ↦ WithTop.coe_ne_top⟩⟩
+
+/-- Two Gaussian arms of variance `1`: the arm `true` has the mean `1` and the arm `false` the
+mean `0`. They satisfy the conditions of Assumption `ass:blocks` for `[a, b] = [-1, 1]` and
+`σ̄ = σ_p = 1`. -/
+lemma exists_gaussian_arms :
+    ∃ (μ : Bool → ℝ) (ν : Kernel Bool ℝ), IsMarkovKernel ν ∧ μ false < μ true ∧
+      (∀ k, ν k = gaussianReal (μ k) ((1 : ℝ) ^ 2).toNNReal) ∧
+        ∀ k, ν k ∈ subGaussClass (-1) 1 1 1 :=
+  ⟨fun k ↦ if k then 1 else 0,
+    Kernel.ofFunOfCountable fun k ↦ gaussianReal (if k then 1 else 0) ((1 : ℝ) ^ 2).toNNReal,
+    ⟨fun k ↦ inferInstanceAs (IsProbabilityMeasure (gaussianReal _ _))⟩, by simp, fun _ ↦ rfl,
+    fun k ↦ gaussianReal_mem_subGaussClass (by cases k <;> norm_num) (by simp)⟩
+
+/-- `upper_gaussian`: two arms, a policy that attains `W_2`, `σ = 1`, the arms of
+`exists_gaussian_arms` and `n = 2`. -/
+lemma upper_gaussian_satisfiable :
+    Nontrivial Bool ∧ (∃ Q : Measure (OmegaHalfLine Bool), IsProbabilityMeasure Q ∧
+      IsHalfLinePolicy Bool Q ∧ ⨆ (t : ℝ≥0) (_ : 0 < t), ⨆ h : Bool → ℝ,
+        riskAt Q h t / ENNReal.ofReal √t = anytimeValue Bool) ∧
+      ∃ (s : ℝ) (μ : Bool → ℝ) (ν : Kernel Bool ℝ) (n : ℕ), 0 < s ∧ IsMarkovKernel ν ∧
+        (∀ k, ν k = gaussianReal (μ k) (s ^ 2).toNNReal) ∧ 1 ≤ n :=
+  let ⟨Q, hQ, hW⟩ := (value_attained (α := Bool)).1
+  let ⟨μ, ν, hν, _, hg, _⟩ := exists_gaussian_arms
+  ⟨inferInstance, ⟨Q, hQ.isProbabilityMeasure, hQ, hW⟩, 1, μ, ν, 2, one_pos, hν, hg, by norm_num⟩
+
+/-- `virtual_domination`: the law `𝒩(0, 1)`, `[a, b] = [-1, 1]`, `σ̄ = σ_p = 1`, `δ = 1/2`, `B = 1`,
+and the set `A = {0}`. -/
+lemma virtual_domination_satisfiable :
+    ∃ (a b σbar σp δ : ℝ) (ν : Measure ℝ) (B : ℕ) (A : Set ℝ), 0 < σbar ∧ δ ∈ Set.Ioo (0 : ℝ) 1 ∧
+      ν ∈ subGaussClass a b σbar σp ∧ 1 ≤ B ∧ MeasurableSet A ∧ A.Nonempty ∧
+        A ⊆ {z | |z - B * ∫ x, x ∂ν| ≤ 3 * (B : ℝ) ^ (1 / 2 + 1 / 16 : ℝ)} :=
+  ⟨-1, 1, 1, 1, 1 / 2, gaussianReal 0 1, 1, {0}, one_pos, by norm_num,
+    gaussianReal_mem_subGaussClass (by norm_num) (by simp), le_rfl, measurableSet_singleton 0,
+    Set.singleton_nonempty 0, by simp⟩
+
+/-- `virtual_tail`: the law `𝒩(0, 1)`, `[a, b] = [-1, 1]`, `σ̄ = σ_p = 1`, `δ = 1/2` and `B = 1`. -/
+lemma virtual_tail_satisfiable :
+    ∃ (a b σbar σp δ : ℝ) (ν : Measure ℝ) (B : ℕ), 0 < σbar ∧ δ ∈ Set.Ioo (0 : ℝ) 1 ∧
+      ν ∈ subGaussClass a b σbar σp ∧ 1 ≤ B :=
+  let ⟨a, b, σbar, σp, δ, ν, B, _, hσ, hδ, hν, hB, _⟩ := virtual_domination_satisfiable
+  ⟨a, b, σbar, σp, δ, ν, B, hσ, hδ, hν, hB⟩
+
+/-- `one_run`: two arms, `[a, b] = [-1, 1]`, `σ̄ = σ_p = 1`, `δ = 1/2`, `m = 8 = 2/δ²`, any run
+`r`, a policy that attains `W_2`, the arms of `exists_gaussian_arms` and `T = 1`. -/
+lemma one_run_satisfiable :
+    Nontrivial Bool ∧ (∃ Q : Measure (OmegaHalfLine Bool), IsProbabilityMeasure Q ∧
+      IsHalfLinePolicy Bool Q ∧ ⨆ (t : ℝ≥0) (_ : 0 < t), ⨆ h : Bool → ℝ,
+        riskAt Q h t / ENNReal.ofReal √t = anytimeValue Bool) ∧
+      ∃ (a b σbar σp δ : ℝ) (m T : ℕ) (ν : Kernel Bool ℝ), 0 < σbar ∧ δ ∈ Set.Ioo (0 : ℝ) 1 ∧
+        2 / δ ^ 2 ≤ m ∧ IsMarkovKernel ν ∧ (∀ k, ν k ∈ subGaussClass a b σbar σp) ∧ 1 ≤ T :=
+  let ⟨_, ν, hν, _, _, hc⟩ := exists_gaussian_arms
+  ⟨inferInstance, upper_gaussian_satisfiable.2.1, -1, 1, 1, 1, 1 / 2, 8, 1, ν, one_pos,
+    by norm_num, by norm_num, hν, hc, le_rfl⟩
 
 end Incognita.P017

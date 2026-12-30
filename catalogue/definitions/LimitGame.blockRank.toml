@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.blockRank"
+module = "Incognita.StochasticBandits.FollowTheGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:blockpolicy"
+meaning = "The rank of the block i among the blocks of its arm: the number of the blocks before i with the same arm. It is LML's Learning.pullCount' of this arm in the history before the block i."
+conventions = "Blocks and ranks numbered from 0."
+source = "[INC-P017, Definition def:blockpolicy]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.measurable_blockRank"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P017.one_run_satisfiable"]

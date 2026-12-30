@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.requestedArms"
+module = "Incognita.StochasticBandits.FollowTheGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:policy"
+meaning = "The arms whose clock exceeds its level at all the times after theta."
+conventions = "'Immediately after theta' is 'at every time t > theta': the clocks are nondecreasing."
+source = "[INC-P017, Definition def:policy]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.requestedArms_nonempty"]
+known_cases = ["Incognita.StochasticBandits.LimitGame.mem_requestedArms_iff"]
+exclusion = []
+non_vacuity = ["Incognita.P017.upper_gaussian_satisfiable", "Incognita.P017.one_run_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.requestTime"
+module = "Incognita.StochasticBandits.FollowTheGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:policy"
+meaning = "The time theta = inf {t : tau_k(t) > M_{c_k} for some k} of the next request, when the arm k has been requested c_k times. It is Mathlib's hitting time MeasureTheory.hittingAfter of the set {x : M_{c_k} < x_k for some k} by the clock, from the time 0."
+conventions = "Any sequence M of levels: M_i = i for Follow-the-game, the sums of the sizes of the blocks for Block-follow-the-game. The set is not empty on a clock (exists_level_lt); for a path where it is empty the value is 0, where hittingAfter is infinite."
+source = "[INC-P017, (eq:requests)]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.exists_level_lt"]
+known_cases = ["Incognita.StochasticBandits.LimitGame.requestTime_eq_hittingAfter"]
+exclusion = []
+non_vacuity = ["Incognita.P017.upper_gaussian_satisfiable", "Incognita.P017.one_run_satisfiable"]

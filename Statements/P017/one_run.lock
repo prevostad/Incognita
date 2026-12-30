@@ -1,0 +1,56 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P017.one_run
+sha256 d8d4396b9ee6ac5963b235407a1e2cc5189fc8b2b089b069faa89198705f0178
+constant def Incognita.StochasticBandits.subGaussClass
+constant theorem Incognita.Statements.P017.one_run
+constant inductive Incognita.StochasticBandits.LimitGame.IsHalfLinePolicy
+constant def Incognita.StochasticBandits.LimitGame.IsOutlier
+constant def Incognita.StochasticBandits.LimitGame.OmegaHalfLine
+constant def Incognita.StochasticBandits.LimitGame.anytimeValue
+constant def Incognita.StochasticBandits.LimitGame.blockFollowTheGame
+constant def Incognita.StochasticBandits.LimitGame.blockKernel
+constant def Incognita.StochasticBandits.LimitGame.blockLaw
+constant def Incognita.StochasticBandits.LimitGame.blockLength
+constant def Incognita.StochasticBandits.LimitGame.blockLevel
+constant def Incognita.StochasticBandits.LimitGame.blockRank
+constant def Incognita.StochasticBandits.LimitGame.blockSize
+constant def Incognita.StochasticBandits.LimitGame.earlyPulls
+constant def Incognita.StochasticBandits.LimitGame.extendedArm
+constant def Incognita.StochasticBandits.LimitGame.gameLaw
+constant def Incognita.StochasticBandits.LimitGame.halfLineAllocations
+constant def Incognita.StochasticBandits.LimitGame.halfLineFiltration
+constant theorem Incognita.StochasticBandits.LimitGame.instIsMarkovKernelProdForallNatRealBlockKernel
+constant def Incognita.StochasticBandits.LimitGame.likelihoodAt
+constant def Incognita.StochasticBandits.LimitGame.lossAt
+constant def Incognita.StochasticBandits.LimitGame.nextArm
+constant def Incognita.StochasticBandits.LimitGame.pairVariance
+constant def Incognita.StochasticBandits.LimitGame.requestArm
+constant def Incognita.StochasticBandits.LimitGame.requestCounts
+constant def Incognita.StochasticBandits.LimitGame.requestHist
+constant def Incognita.StochasticBandits.LimitGame.requestKernel
+constant def Incognita.StochasticBandits.LimitGame.requestReward
+constant def Incognita.StochasticBandits.LimitGame.requestTime
+constant def Incognita.StochasticBandits.LimitGame.requestedArms
+constant def Incognita.StochasticBandits.LimitGame.riskAt
+constant def Incognita.StochasticBandits.LimitGame.runSize
+constant def Incognita.StochasticBandits.LimitGame.runStart
+constant def Incognita.StochasticBandits.LimitGame.runVirtual
+constant def Incognita.StochasticBandits.LimitGame.virtualReward
+constant constructor Incognita.StochasticBandits.LimitGame.IsHalfLinePolicy.mk
+constant theorem Incognita.StochasticBandits.LimitGame.IsOutlier._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.IsOutlier._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.blockFollowTheGame._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.blockFollowTheGame._proof_2
+constant def Incognita.StochasticBandits.LimitGame.blockLevel._f
+constant def Incognita.StochasticBandits.LimitGame.blockLevel.match_1
+constant theorem Incognita.StochasticBandits.LimitGame.blockRank._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.halfLineFiltration._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.halfLineFiltration._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.halfLineFiltration._proof_3
+constant theorem Incognita.StochasticBandits.LimitGame.likelihoodAt._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.pairVariance._proof_1
+constant def Incognita.StochasticBandits.LimitGame.requestCounts._f
+constant def Incognita.StochasticBandits.LimitGame.requestCounts.match_1
+constant theorem Incognita.StochasticBandits.LimitGame.requestKernel._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.requestKernel._proof_2

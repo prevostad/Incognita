@@ -1,0 +1,35 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P017.upper_gaussian
+sha256 9154f4388aff5189320919e780f177565dc18ba30b3280b878ffa31fcba66e2b
+constant theorem Incognita.Statements.P017.upper_gaussian
+constant inductive Incognita.StochasticBandits.LimitGame.IsHalfLinePolicy
+constant def Incognita.StochasticBandits.LimitGame.OmegaHalfLine
+constant def Incognita.StochasticBandits.LimitGame.anytimeValue
+constant def Incognita.StochasticBandits.LimitGame.extendedArm
+constant def Incognita.StochasticBandits.LimitGame.followTheGame
+constant def Incognita.StochasticBandits.LimitGame.gameLaw
+constant def Incognita.StochasticBandits.LimitGame.halfLineAllocations
+constant def Incognita.StochasticBandits.LimitGame.halfLineFiltration
+constant def Incognita.StochasticBandits.LimitGame.likelihoodAt
+constant def Incognita.StochasticBandits.LimitGame.lossAt
+constant def Incognita.StochasticBandits.LimitGame.nextArm
+constant def Incognita.StochasticBandits.LimitGame.requestArm
+constant def Incognita.StochasticBandits.LimitGame.requestCounts
+constant def Incognita.StochasticBandits.LimitGame.requestHist
+constant def Incognita.StochasticBandits.LimitGame.requestKernel
+constant def Incognita.StochasticBandits.LimitGame.requestReward
+constant def Incognita.StochasticBandits.LimitGame.requestTime
+constant def Incognita.StochasticBandits.LimitGame.requestedArms
+constant def Incognita.StochasticBandits.LimitGame.riskAt
+constant constructor Incognita.StochasticBandits.LimitGame.IsHalfLinePolicy.mk
+constant theorem Incognita.StochasticBandits.LimitGame.followTheGame._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.followTheGame._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.halfLineFiltration._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.halfLineFiltration._proof_2
+constant theorem Incognita.StochasticBandits.LimitGame.halfLineFiltration._proof_3
+constant theorem Incognita.StochasticBandits.LimitGame.likelihoodAt._proof_1
+constant def Incognita.StochasticBandits.LimitGame.requestCounts._f
+constant def Incognita.StochasticBandits.LimitGame.requestCounts.match_1
+constant theorem Incognita.StochasticBandits.LimitGame.requestKernel._proof_1
+constant theorem Incognita.StochasticBandits.LimitGame.requestKernel._proof_2

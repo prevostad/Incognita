@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.requestKernel"
+module = "Incognita.StochasticBandits.FollowTheGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:policy"
+meaning = "The conditional law, under Q, of the arm of the request n given the first n arms and rewards."
+conventions = "Mathlib's condDistrib, one version fixed once and for all; the variables are measurable up to a null set for a limit policy, so it is not a junk value."
+source = "[INC-P017, Definition def:policy]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.LimitGame.aemeasurable_requestArm", "Incognita.StochasticBandits.LimitGame.aemeasurable_requestHist"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P017.upper_gaussian_satisfiable", "Incognita.P017.one_run_satisfiable"]

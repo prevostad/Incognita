@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.LimitGame.blockLevel"
+module = "Incognita.StochasticBandits.FollowTheGame"
+roadmap = "StochasticBandits"
+paper = "P017-price-of-unknown-horizon"
+label = "def:blockpolicy"
+meaning = "The levels M_i = B_0 + ... + B_{i-1} of the blocks of an arm in a run whose first blocks have the size b."
+conventions = "b = 2^r m for the run r of the paper."
+source = "[INC-P017, Definition def:blockpolicy]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.LimitGame.sum_blockSize"]
+exclusion = []
+non_vacuity = ["Incognita.P017.one_run_satisfiable"]

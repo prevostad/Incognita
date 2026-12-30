@@ -1,0 +1,11 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P017.virtual_tail
+sha256 9b1747c395bc01c8acd67773eade57804d9afd71ce206a804c6bf44a23856c7b
+constant def Incognita.StochasticBandits.subGaussClass
+constant theorem Incognita.Statements.P017.virtual_tail
+constant def Incognita.StochasticBandits.LimitGame.blockLaw
+constant def Incognita.StochasticBandits.LimitGame.pairVariance
+constant def Incognita.StochasticBandits.LimitGame.virtualLaw
+constant def Incognita.StochasticBandits.LimitGame.virtualReward
+constant theorem Incognita.StochasticBandits.LimitGame.pairVariance._proof_1

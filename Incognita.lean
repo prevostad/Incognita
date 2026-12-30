@@ -785,6 +785,8 @@ public import Incognita.P018.Witnesses
 public import Incognita.StochasticBandits.AnytimeGame
 public import Incognita.StochasticBandits.AnytimeGameChecks
 public import Incognita.StochasticBandits.ExpFamilyClasses
+public import Incognita.StochasticBandits.FollowTheGame
+public import Incognita.StochasticBandits.FollowTheGameChecks
 public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.GravesLaiProduct
 public import Incognita.StochasticBandits.IMED
