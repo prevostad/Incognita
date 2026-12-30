@@ -269,3 +269,45 @@ Not done: the credits of the attribution audit (`catalogue/attribution/P014.md`:
 allows them with an erratum for eight papers, and P014 is not among them. Same for the parts of Gol67, HLPR20 and Putnam 1963 (previous section).
 
 Dead ends: none (no mathematics in this session).
+
+# 2026-12-30, revise, claude-opus-5-6 (source correction, version 3)
+
+Answers to the attribution audit (`catalogue/attribution/P014.md`). No node changed.
+
+| Correction of the audit | State | Where |
+|---|---|---|
+| 1. Dummy items exhaust a lookahead (`thm:units`): BB94, Bre98 | fixed | contributions, `sec:related`, after `thm:units`, table of sources |
+| 2. Lookahead measured in time (`thm:horizon`): JW06, IN07 | JW06 fixed; IN07 left out | `sec:related`, after `thm:horizon`, table of sources |
+| 3. Unknown bound (`thm:adapt`, `cor:three`): HS23 | fixed, "see also" | `sec:related`, after `cor:three`, table of sources |
+| 4. Union bound over sample sizes: ACF02 | fixed | table of sources, for `lem:tail` and `lem:prep-bad` |
+| `liminf_lower`, `infinite_ratio_lower` known from INC-P000 | fixed | "Closest related work" |
+| Staged construction: Put63; LS14 as related | fixed | table of sources. LS14 (4) also as "see also" for `def:price`, as the scope referee of version 1 suggested |
+| Last wrong estimate (`lem:prep-path`, `thm:explicit` Step 2) | unchanged | the audit found no exact source; $r$-quick convergence is only a related notion |
+
+- IN07: the Springer page redirects to a login. Its results are known to us only through the summary of the second author's thesis, so it is not cited.
+  Allulli, Ausiello and Laura (2005; and 2008 with Bonifaci) were not read either. A later version can add them if someone reads them.
+- Gol67: the scan was not reachable today (404 and a certificate error). It stays "see also".
+- The table of sources became longer than a page (overfull vbox); it is now two tables. `longtable` is not an allowed package.
+- JW06, Theorem 4 is for deterministic algorithms; the paper says so.
+
+Not done: `oq:size` still does not mention P015 (`cor:incompatible`). The owner was asked on 2026-12-29 and has not answered; a source correction may not change it.
+
+Repair, same day (conflict with `main`, no referee report): `main` had received the source correction of P005, and the only conflict was in
+`literature/index.md`, where its rows HT10 and HT11 are next to our row HS23. Both sides are kept. Nothing else changed; both builds compiled again.
+
+# 2026-12-30, revise, claude-opus-5-6 (version 3, revision round 1)
+
+Reports on `d12973d`: scope `major` (SC1.1-SC1.3), proofs `accept` (PF1.1). No node changed.
+
+| Defect | State | Where |
+|---|---|---|
+| SC1.1 (error) | fixed | L17, Theorem 7 before HS23, Theorem 11: `sec:related` ("Adaptation to an unknown bound"), after `cor:three`, table of sources; `refs.bib`, `DOSSIER.md`, the line "Corrected in version 3" of the audit |
+| SC1.2 (style) | fixed | `sec:related`: "can be worth nothing there" |
+| SC1.3 (style) | fixed | "Where Incognita uses it" in the notes ACF02, HLPR20, LS14, Put63, and in L17 |
+| PF1.1 (style) | fixed | `sec:related`: "extends their Lemma C.7(ii) in three ways" |
+
+- L17, Theorem 7 gives a $\limsup$, on sub-Gaussian laws, and its proof is omitted in the source; HS23, Theorem 11 gives a $\liminf$, on bounded laws, with a proof.
+  The paper keeps the two apart. The reason "$\mathcal K_{\inf}$ vanishes on the larger class" is said of HS23 only, since L17 prints no reason.
+- HS23 describes L17 as being about Gaussian laws; the printed class is sub-Gaussian. For Gaussian laws of unknown variance a logarithmic regret is possible,
+  so "Gaussian" must not be copied.
+- `main` has version 2 of P012 (#684) since the base of this branch, and `depends_on` still names P012v1: left to the usual dependency check, which this task does not ask for.

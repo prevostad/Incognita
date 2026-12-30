@@ -46,3 +46,6 @@ techniques", as the earliest source found of the construction in stages of an in
 `lem:diagonal`). Common to both: the current prefix is continued by an input on which the method's guarantee applies,
 until the behaviour that the guarantee forces, and the input is then changed. Not in the source: batches, counts, the
 control of the ratios of the grid. See `catalogue/attribution/P011.md`, which names it from a secondary source.
+
+`papers/P014-grid-by-grid/` (version 3): table of sources, Section V, for the grids built in stages against the learner (`thm:price`,
+`thm:units`, `thm:horizon`, `thm:adapt`).

@@ -28,4 +28,5 @@
 
 `papers/P017-price-of-unknown-horizon/` (comparison: the same question with full information);
 `papers/P011-doubly-anytime-all-rounds/` (version 2: Theorem 4.6, a lower bound at infinitely many rounds by restarting
-the adversary; "see also" in version 1); `papers/P014-grid-by-grid/` ("see also").
+the adversary; "see also" in version 1); `papers/P014-grid-by-grid/` (version 3: Theorem 4.6,
+in the table of sources, for a horizon chosen against the learner infinitely often; "see also" before).

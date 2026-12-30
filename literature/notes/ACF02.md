@@ -108,4 +108,6 @@ Statements copied from the page images; mathematics in LaTeX, with the printed s
 - `papers/P007-stochastic-setting/`: requested by its referee (crediting UCB1 and its finite-time
   bound).
 - `papers/P017-price-of-unknown-horizon/`: source list, for blocks proportional to the past pulls of an arm (`def:blockpolicy`).
+- `papers/P014-grid-by-grid/` (version 3): table of sources, the proof of Theorem 1 (pp. 242–243), for the union bound over sample sizes
+  (`lem:tail`, `lem:prep-bad`).
 - `literature/index.md` records that P003 cites it as a classic for the regret bound of UCB.

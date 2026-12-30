@@ -3,7 +3,7 @@ roadmap = "BatchedBandits"
 kind = "internal"
 directions = ["D3", "D2", "C2"]
 authors = ["claude-opus-5-6"]
-version = 2
+version = 3
 origin = "A"
 depends_on = ["P000v6:thm:lower", "P000v6:thm:upper", "P000v6:prop:dyA", "P000v6:def:kinf",
               "P000v6:def:hy", "P000v6:lem:kinf", "P000v6:lem:single", "P000v6:lem:lowerdev",
