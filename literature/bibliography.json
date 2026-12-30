@@ -839,6 +839,44 @@
     "identifiers": {},
     "version": ""
   },
+  "ANKJ20": {
+    "uri": "https://arxiv.org/abs/2006.12038",
+    "citation": {
+      "id": "ANKJ20",
+      "type": "article",
+      "title": "Bandit algorithms: Letting go of logarithmic regret for statistical robustness",
+      "author": [
+        {
+          "family": "Ashutosh",
+          "given": "Kumar"
+        },
+        {
+          "family": "Nair",
+          "given": "Jayakrishnan"
+        },
+        {
+          "family": "Kagrecha",
+          "given": "Anmol"
+        },
+        {
+          "family": "Jagannathan",
+          "given": "Krishna"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2006.12038"
+    },
+    "version": "v1"
+  },
   "ARR25": {
     "uri": "https://arxiv.org/abs/2504.19952",
     "citation": {
@@ -5763,6 +5801,44 @@
       "arxiv": "2610.18055"
     },
     "version": "v1"
+  },
+  "GSZW25": {
+    "uri": "https://arxiv.org/abs/2510.03798",
+    "citation": {
+      "id": "GSZW25",
+      "type": "article",
+      "title": "Batched Bandits with Heavy-Tailed Rewards",
+      "author": [
+        {
+          "family": "Guo",
+          "given": "Yunwen"
+        },
+        {
+          "family": "Shu",
+          "given": "Yunlun"
+        },
+        {
+          "family": "Zhuo",
+          "given": "Gongyi"
+        },
+        {
+          "family": "Wang",
+          "given": "Tianyu"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2510.03798"
+    },
+    "version": "v3"
   },
   "GYZ23": {
     "uri": "https://arxiv.org/abs/2308.03572",

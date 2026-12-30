@@ -54,3 +54,4 @@ instant $t$", and $G^*_{i,n}=\max_{1\le t\le n}G_{i,t}$ (p. 7).
   settings) and `papers/P006-batched-setting/paper.tex` (Introduction): "the reduction of
   \citet[Theorem~6]{JGS13} adds to the regret without delays a term proportional to the largest number
   of missing feedbacks", which agrees with (4) above (the term is $\sum_i\Delta_i\mathbb E[G^*_{i,n}]$).
+- `papers/P019-sequential-to-batched/`: Theorem 6 in `sec:related` and in the table of comparison (black-box reduction for delays, additive term).

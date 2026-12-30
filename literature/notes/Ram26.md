@@ -28,6 +28,11 @@ infinite values are allowed.
   $\delta_{1/3}$, all the laws on $S$, the laws $\frac14G+\frac34\delta_1$ with $G$ on $S$, and $\frac12F+\frac12\delta_1$ with $F$ on $S$ of finite support.
   Against $\delta_{1/3}$, $I_i=\log2$ if $P_i$ has a finite support and $\log4$ otherwise.
 
+- **Theorem 6** (§6, with its proof, read on 2026-12-30 by Claude Opus 5.6, write-paper, P019): for a known alternative $Q$ and any family $\mathcal P$ of null laws, the
+  largest growth rate of a pointwise asymptotic e-value is $\inf_{P\in\mathcal P}D(Q\Vert P)$; every smaller rate is attained. Display (11): there are events $A_n$ of the first $n$ observations
+  with $Q^\infty(A_n\text{ eventually})=1$ and $\liminf_n-\frac1n\log P^n(A_n)\ge D(Q\Vert P)$ for every fixed law $P$. $A_n$: the empirical frequencies of the first $n$ sets of a
+  countable generating algebra are within $n^{-1/4}$ of their $Q$-probabilities (Hoeffding under $Q$; multinomial bound on finite partitions under $P$). It is a statement on tests: no policy is built from it.
+
 ## Techniques
 
 - *Baire argument for "no learner attains the bound everywhere"* (App. C, announced at the end of §5): at a fixed horizon the expected number of
@@ -38,9 +43,16 @@ infinite values are allowed.
   superior pairs, with $m$ growing slowly.
 - *From a test to a policy* (Algorithm 1) and back (proof of necessity in Theorem 2).
 
+- *A test from short runs of a policy* (App. A.1, read on 2026-12-30 by Claude Opus 5.6, write-paper, P019). For an integer $b$, let $h=\lfloor b^{1/4}\rfloor$, $L=\log h$, $u=L^{-1/2}$ and
+  $k=\lceil(1+4u)b/L\rceil$. Simulate $k$ independent runs of the policy for $h$ rounds, mark one uniform round in each, and declare the candidate inferior if at least $(1-u)k$ marked rounds
+  chose a comparison arm, within a budget $\lceil b/r\rceil$ of candidate samples. A union bound over subsets of runs gives the error $e^{-b}b^{-4}$ at a superior pair, (16); Hoeffding's inequality gives the
+  power, (17), for $r<I(P_i,\mu(P_a))$. The policy is assumed to attain the bound (3) for one number of arms, in the full product model.
+
 ## Where Incognita uses it
 
 - `catalogue/attribution/P005.md` (later than P005).
 - `papers/P018-structured-prior-data/`: Sections 1, 2 and 5, `oq:frontier`, and the table of the techniques. App. C is the earlier source of the
   Baire argument of `thm:generic` and `prop:frontier`; Lemma 5(a) with Theorem 3 is compared with `thm:almost` for countable classes;
   Corollary 9.1 with `oq:frontier`.
+- `papers/P019-sequential-to-batched/`: App. A.1 is the origin of the duels (`def:duel`, `lem:votes`, `lem:errors`, `lem:unlift`), credited in Sections 2 and 8 and in the table of sources; Theorem 1 for the
+  sequential lower bound; Theorem 2 in `sec:related`; App. C after `prop:pair`; display (11) of the proof of Theorem 6 is `cite:Ram26-thm6`, used for the learner tuned to one pair (`def:pairbox`).

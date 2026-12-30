@@ -46,3 +46,4 @@ the JMLR version, (16)), on which the finite-horizon bound rests.
 - `roadmaps/StochasticBandits/KNOWN.md`, K15 (checked 2026-12-03): its "[CHK18, Theorem 4]" (the limit) and
   "[CHK18, Theorem 5]" (the $(\ln n)^{3/4}\ln\ln n$ bound) follow arXiv v2, as K15 says. In the JMLR version, the version of
   the entry, they are Theorems 5 and 6 (the "JMLR numbering to be checked" of K15).
+- `papers/P019-sequential-to-batched/`: Theorem 5 (JMLR numbering) as the node `cite:CHK18-thm5`; the policy (13) is the box of the Gaussian experiment.
