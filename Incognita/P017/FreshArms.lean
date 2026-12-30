@@ -195,7 +195,37 @@ lemma map_restrict_grid_restart {E : Type*} [MeasurableSpace E] {μ : Measure E}
   · rw [← Measure.restrict_iUnion_ae (fun i j hij ↦ ((hdisj hij).preimage _).aedisjoint) hE'm']
     exact hWm.restrict
 
+/-- The independent Brownian motions of the extension of the probability space start at `0`. -/
+lemma ae_snd_eval_zero (Q : Measure (OmegaHalfLine α)) :
+    ∀ᵐ p ∂gameLaw Q, ∀ k, p.2 k 0 = 0 :=
+  Measure.quasiMeasurePreserving_snd.ae (Filter.eventually_all.2 fun k ↦
+    (measurePreserving_eval (fun _ : α ↦ TauCeti.wienerMeasure) k).quasiMeasurePreserving.ae
+      TauCeti.ae_eval_zero_wienerMeasure)
+
 variable [Nontrivial α] [DecidableEq α]
+
+/-- **Every arm is a continuous function of its clock**, almost surely
+(`ae_exists_eq_comp_clock`, for the perturbed arms with `ε_n = 1 / (n + 1)`). -/
+lemma ae_exists_comp_clock {Q : Measure (OmegaHalfLine α)} (hQ : IsHalfLinePolicy α Q) :
+    ∀ᵐ p ∂gameLaw Q, ∃ y : α → C(ℝ≥0, ℝ), ∀ k t, p.1.1 t k = y k (p.1.2 t k).toNNReal := by
+  have := hQ.isProbabilityMeasure
+  choose Y hYm hYe hYlaw using fun n : ℕ ↦
+    exists_perturbed_arms hQ (ε := 1 / ((n : ℝ≥0) + 1)) (by positivity)
+  have hmem : ∀ᵐ p ∂gameLaw Q, p.1.1 0 = 0 ∧ p.1.2 ∈ halfLineAllocations α :=
+    Measure.quasiMeasurePreserving_fst.ae hQ.ae_mem
+  have hYW : ∀ n, (gameLaw Q).map (Y n) = Measure.pi fun _ : α ↦ TauCeti.wienerMeasure := by
+    intro n
+    have h := hYlaw n 0 Set.univ (@MeasurableSet.univ _ (halfLineFiltration α 0))
+    rw [Set.preimage_univ, Measure.restrict_univ, measure_univ, one_smul] at h
+    rw [← h]
+    refine Measure.map_congr ?_
+    filter_upwards [ae_snd_eval_zero Q, hmem, hYe n] with p hp0 hp hpY
+    funext k
+    ext r
+    have h0 := hpY k 0
+    simp only [hp.1, hp.2.2.1, Pi.zero_apply, Real.toNNReal_zero, mul_zero, add_zero, hp0] at h0
+    simp [restartPath, hp.2.2.1, h0]
+  exact ae_exists_eq_comp_clock hQ tendsto_one_div_add_atTop_nhds_zero_nat hYm hYe hYW
 
 /-- **The extended arms restarted at a stopping time** [INC-P017, Lemma `lem:fresh`], as a random
 vector `Z` of continuous paths: on every event `A ∈ 𝓕^Q_θ` it has the law `Q(A) 𝕎^{⊗α}`. -/
@@ -217,25 +247,10 @@ lemma exists_restarted_extendedArm {Q : Measure (OmegaHalfLine α)} (hQ : IsHalf
   have hε : ∀ n, 0 < ε n := fun n ↦ by positivity
   have hε0 : Tendsto ε atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
   choose Y hYm hYe hYlaw using fun n ↦ exists_perturbed_arms hQ (hε n)
-  have hβ0 : ∀ᵐ p ∂gameLaw Q, ∀ k, p.2 k 0 = 0 :=
-    Measure.quasiMeasurePreserving_snd.ae (Filter.eventually_all.2 fun k ↦
-      (measurePreserving_eval (fun _ : α ↦ TauCeti.wienerMeasure) k).quasiMeasurePreserving.ae
-        TauCeti.ae_eval_zero_wienerMeasure)
+  have hβ0 := ae_snd_eval_zero Q
   have hmem : ∀ᵐ p ∂gameLaw Q, p.1.1 0 = 0 ∧ p.1.2 ∈ halfLineAllocations α :=
     Measure.quasiMeasurePreserving_fst.ae hQ.ae_mem
-  have hYW : ∀ n, (gameLaw Q).map (Y n) = Measure.pi fun _ : α ↦ TauCeti.wienerMeasure := by
-    intro n
-    have h := hYlaw n 0 Set.univ (@MeasurableSet.univ _ (halfLineFiltration α 0))
-    rw [Set.preimage_univ, Measure.restrict_univ, measure_univ, one_smul] at h
-    rw [← h]
-    refine Measure.map_congr ?_
-    filter_upwards [hβ0, hmem, hYe n] with p hp0 hp hpY
-    funext k
-    ext r
-    have h0 := hpY k 0
-    simp only [hp.1, hp.2.2.1, Pi.zero_apply, Real.toNNReal_zero, mul_zero, add_zero, hp0] at h0
-    simp [restartPath, hp.2.2.1, h0]
-  have hfac := ae_exists_eq_comp_clock hQ hε0 hYm hYe hYW
+  have hfac := ae_exists_comp_clock hQ
   -- the extended arms as a random vector of continuous paths
   have hlim : ∀ᵐ p ∂gameLaw Q, ∃ z : α → C(ℝ≥0, ℝ), (∀ k r, z k r = extendedArm p k r) ∧
       Tendsto (fun n ↦ Y n p) atTop (𝓝 z) := by

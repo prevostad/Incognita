@@ -764,6 +764,9 @@ public import Incognita.P017.LocalFamily
 public import Incognita.P017.LowerWindow
 public import Incognita.P017.PerturbedArms
 public import Incognita.P017.Pulled
+public import Incognita.P017.RequestLaw
+public import Incognita.P017.RequestPath
+public import Incognita.P017.RequestStopping
 public import Incognita.P017.ScalingCompact
 public import Incognita.P017.ScalingExtend
 public import Incognita.P017.ScalingRescale
@@ -774,6 +777,7 @@ public import Incognita.P017.TransferCoupling
 public import Incognita.P017.TransferRegret
 public import Incognita.P017.TwoArmLeader
 public import Incognita.P017.TwoArmSpider
+public import Incognita.P017.UpperGaussian
 public import Incognita.P017.ValueAttained
 public import Incognita.P017.ValueBounds
 public import Incognita.P017.ValueMono
