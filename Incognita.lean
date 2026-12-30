@@ -581,6 +581,7 @@ public import Incognita.P012.Unimodal
 public import Incognita.P012.Witnesses
 public import Incognita.P012.WitnessesBSP
 public import Incognita.P012.WitnessesClasses
+public import Incognita.P012.WitnessesRemarks
 public import Incognita.P012.WitnessesTilt
 public import Incognita.P013.ConstantContinuity
 public import Incognita.P013.ConstantMargin

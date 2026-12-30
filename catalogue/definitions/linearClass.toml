@@ -11,4 +11,4 @@ source = "[INC-P012, Definition def:linear]"
 witness = ["Incognita.P012.twoArmInstance_mem_linearClass"]
 known_cases = ["Incognita.P012.linearClass_canonical"]
 exclusion = []
-non_vacuity = ["Incognita.P012.linear_constants_satisfiable", "Incognita.P012.linear_regret_lower_satisfiable", "Incognita.P012.linear_bsp_satisfiable", "Incognita.P012.linear_isRegularIn_satisfiable"]
+non_vacuity = ["Incognita.P012.linear_constants_satisfiable", "Incognita.P012.linear_regret_lower_satisfiable", "Incognita.P012.linear_bsp_satisfiable", "Incognita.P012.linear_isRegularIn_satisfiable", "Incognita.P012.linear_irregular_allocation_satisfiable", "Incognita.P012.linear_irregular_bsp_satisfiable"]
