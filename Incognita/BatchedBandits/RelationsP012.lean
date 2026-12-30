@@ -8,6 +8,8 @@ module
 public import Incognita.BatchedBandits.FEML
 public import Incognita.BatchedBandits.HY
 public import Incognita.P012.Bernoulli
+public import Incognita.P012.LastBatchRegret
+public import Incognita.P012.TwoFull
 
 /-! # Relations involving P012 (and P000, P006)
 
@@ -43,6 +45,9 @@ Placed in a separate module so that `Incognita.BatchedBandits.Relations`, which
   (ii) of [INC-P012, Corollary `cor:twofull`], applied to `FEML` on grids with a ratio limit
   `n → ∞`, are compatible only if `Ch⋆_{q,r} ≤ 2 Bh_{q,r}`, which is item (iii) of the corollary:
   no contradiction.
+* `Relations.batchEndConstant_twoFull_bounds`: items (i) and (ii) of the same corollary bracket the
+  optimal batch-end constant `κ(θ^q)` of `Θ_{q,r}`, which is strictly above `x C(θ^q)` (the text
+  after the corollary). This one uses the proved statements, not hypotheses.
 -/
 
 @[expose] public section
@@ -570,5 +575,54 @@ lemma chernoff_le_two_mul_half_of_twoFull_bounds {q r : I} (hq2 : (q : ℝ) < 1 
   obtain ⟨-, hinfo, hfeml⟩ := hupper hε
   obtain ⟨hcons, hle⟩ := hfeml g n hn1 hgn
   exact (hlower g hn1 hgn _ (hinfo.isBatched g) hcons).1.trans hle
+
+/-- **Consequence** of [INC-P012, Corollary `cor:twofull`(i) and (ii)], stated in the text that
+follows it: on the class `Θ_{q,r}` and on every grid with ratio limit `x > 1`, the optimal batch-end
+constant `κ(θ^q)` [INC-P012, Definition `def:kappa`] satisfies
+`x² (1/2 - q) / (kl(q, r) + 2 (x - 1) Bh) ≤ κ(θ^q) ≤ x (1/2 - q) / Ch⋆` and `κ(θ^q) > x C(θ^q)`. The
+lower bound holds for every learner of the infimum, the upper one is that of `FEML(w, ε)`, `ε → 0`.
+-/
+lemma batchEndConstant_twoFull_bounds {q r : I} (hq : 0 < (q : ℝ)) (hq2 : (q : ℝ) < 1 / 2)
+    (hr2 : 1 / 2 < (r : ℝ)) (hr : (r : ℝ) < 1) {Θ : Set (Kernel Bool ℝ)}
+    (hΘ : Θ = {twoArmInstance q, twoArmInstance r}) {Bh Chs : ℝ≥0∞}
+    (hBh : Bh = chernoffCoeff (1 / 2) (twoArmInstance q false) (twoArmInstance r false))
+    (hChs : Chs = ⨆ s ∈ Set.Icc (0 : ℝ) 1,
+      chernoffCoeff s (twoArmInstance q false) (twoArmInstance r false))
+    (g : Grid (Fintype.card Bool)) {x : ℝ} (hx : 1 < x) (hg : Tendsto g.ratio atTop (𝓝 x)) :
+    ENNReal.ofReal (x ^ 2 * (1 / 2 - q)) /
+        (LMLExplore.klBer q r + ENNReal.ofReal (2 * (x - 1)) * Bh) ≤
+      batchEndConstant Θ g (twoArmInstance q) ∧
+    batchEndConstant Θ g (twoArmInstance q) ≤ ENNReal.ofReal (x * (1 / 2 - q)) / Chs ∧
+    ENNReal.ofReal x * structuredConstant Θ (twoArmInstance q) <
+      batchEndConstant Θ g (twoArmInstance q) := by
+  obtain ⟨-, -, hB0, -, -, hBC, -⟩ := P012.twoFull_constants hq hq2 hr2 hr hΘ hBh hChs
+  have hC0 : Chs ≠ 0 := by
+    rintro rfl
+    simp [nonpos_iff_eq_zero.1 hBC] at hB0
+  have hne : Nonempty Θ := ⟨⟨twoArmInstance q, by simp [hΘ]⟩⟩
+  have hfin : Finite Θ := by
+    rw [hΘ]
+    exact Set.toFinite _
+  -- `FEML(w, ε)` is one of the learners of the infimum
+  have hfeml (ε : ℝ) (hε : 0 < ε) := P012.twoFull_feml hq hq2 hr2 hr hΘ hChs rfl
+    (Finite.equivFin Θ).symm (Fintype.equivFin Bool).symm hε
+  have hlow : ENNReal.ofReal (x ^ 2 * (1 / 2 - q)) /
+      (LMLExplore.klBer q r + ENNReal.ofReal (2 * (x - 1)) * Bh) ≤
+        batchEndConstant Θ g (twoArmInstance q) :=
+    le_iInf₂ fun alg h ↦
+      (P012.twoFull_regret_lower hq hq2 hr2 hr hΘ hBh g hx hg alg h.1 h.2).1
+  refine ⟨hlow, ?_, lt_of_lt_of_le ?_ hlow⟩
+  · have hlim : Tendsto (fun ε : ℝ ↦ ENNReal.ofReal ((1 + ε) * (x * (1 / 2 - q))) / Chs) (𝓝[>] 0)
+        (𝓝 (ENNReal.ofReal ((1 + 0) * (x * (1 / 2 - q))) / Chs)) := by
+      refine ENNReal.Tendsto.div_const (ENNReal.tendsto_ofReal ?_) (Or.inr hC0)
+      exact ((tendsto_id.mono_left nhdsWithin_le_nhds).const_add 1).mul_const _
+    rw [add_zero, one_mul] at hlim
+    refine ge_of_tendsto hlim ?_
+    filter_upwards [self_mem_nhdsWithin] with ε hε
+    obtain ⟨-, hinfo, h⟩ := hfeml ε hε
+    exact (iInf₂_le _ ⟨hinfo.isBatched g, (h g x hx hg).1⟩).trans (h g x hx hg).2
+  · obtain ⟨-, hinfo, h⟩ := hfeml 1 one_pos
+    exact (P012.twoFull_regret_lower hq hq2 hr2 hr hΘ hBh g hx hg _ (hinfo.isBatched g)
+      (h g x hx hg).1).2
 
 end Incognita.BatchedBandits.Relations
