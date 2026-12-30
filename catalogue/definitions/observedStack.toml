@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.observedStack"
+module = "Incognita.TransferBandits.PlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:ptc"
+meaning = "The stacks of the arms as far as they are observed in a history: the value j of the arm k is the reward of its (j+1)-th pull."
+conventions = "From index 0; 0 where there is no pull. It is the reward table ScreenCore.tableOf of P001."
+source = "[INC-P018, alg:ptc]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P018.bad_events_satisfiable", "Incognita.P018.exact_upper_satisfiable", "Incognita.P018.one_plan_satisfiable", "Incognita.P018.one_tolerance_satisfiable", "Incognita.P018.ptc_consistent_satisfiable", "Incognita.P018.value_almost_satisfiable", "Incognita.P018.value_pointwise_satisfiable"]

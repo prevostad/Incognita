@@ -128,6 +128,20 @@ lemma measureReal_empiricalFiniteMeasure_dyadicCell (h : ℕ) (y : ℕ → ℝ) 
 noncomputable def cellDist (P : Measure ℝ) (h : ℕ) (y : ℕ → ℝ) (n : ℕ) : ℝ :=
   ∑ i, |cellFreq h y n i - (cellLaw P h).real {i}|
 
+/-- The `ℓ₁` distance between the frequencies of the cells and a law is at most `2`. -/
+lemma cellDist_le_two (P : Measure ℝ) [IsProbabilityMeasure P] (h : ℕ) (y : ℕ → ℝ) (n : ℕ) :
+    cellDist P h y n ≤ 2 := by
+  have h1 : ∑ i, cellFreq h y n i ≤ 1 := by
+    simp only [cellFreq, ← Finset.sum_div, ← Nat.cast_sum, sum_pullCount]
+    exact div_self_le_one _
+  have h2 : ∑ i, (cellLaw P h).real {i} = 1 := by simp
+  calc cellDist P h y n ≤ ∑ i, (cellFreq h y n i + (cellLaw P h).real {i}) :=
+        Finset.sum_le_sum fun i _ ↦ by
+          have : 0 ≤ cellFreq h y n i := by unfold cellFreq; positivity
+          have : 0 ≤ (cellLaw P h).real {i} := measureReal_nonneg
+          rw [abs_le]; constructor <;> linarith
+    _ ≤ 2 := by rw [Finset.sum_add_distrib]; linarith
+
 /-! ### The Laplace evidence -/
 
 /-- The **Laplace evidence** `ℓ^h_n(P)` of the observations `y 0, …, y (n - 1)` against the law `P`

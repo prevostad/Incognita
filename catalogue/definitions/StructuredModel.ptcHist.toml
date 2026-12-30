@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.ptcHist"
+module = "Incognita.TransferBandits.PlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:ptc"
+meaning = "The history of the T rounds of Plan-Test-Commit in the stack model."
+conventions = "Stacks from index 0."
+source = "[INC-P018, def:game and alg:ptc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.priorStackHist_ptcArm"]
+exclusion = []
+non_vacuity = ["Incognita.P018.bad_events_satisfiable", "Incognita.P018.one_plan_satisfiable", "Incognita.P018.one_tolerance_satisfiable"]

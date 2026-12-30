@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.StructuredModel.ptcPlans"
+module = "Incognita.TransferBandits.PlanTestCommit"
+roadmap = "TransferBandits"
+paper = "P018-structured-prior-data"
+label = "def:ptc"
+meaning = "The admissible plans: the integer p between n and m that suffice and cost at most K plus the infimum of the costs of the real ones."
+conventions = "The infimum is written as a bound for every real solution."
+source = "[INC-P018, alg:ptc]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.StructuredModel.forall_plans_iff"]
+exclusion = []
+non_vacuity = ["Incognita.P018.bad_events_satisfiable", "Incognita.P018.exact_upper_satisfiable", "Incognita.P018.one_plan_satisfiable", "Incognita.P018.one_tolerance_satisfiable", "Incognita.P018.ptc_consistent_satisfiable", "Incognita.P018.value_almost_satisfiable", "Incognita.P018.value_pointwise_satisfiable"]

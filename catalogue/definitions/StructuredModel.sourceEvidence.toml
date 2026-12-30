@@ -11,4 +11,4 @@ source = "[INC-P018, def:evidence]"
 witness = []
 known_cases = ["Incognita.TransferBandits.StructuredModel.sourceEvidence_of_sizes_zero"]
 exclusion = []
-non_vacuity = ["Incognita.P018.source_evidence_ge_satisfiable", "Incognita.P018.source_prior_evidence_satisfiable"]
+non_vacuity = ["Incognita.P018.exact_upper_satisfiable", "Incognita.P018.one_tolerance_satisfiable", "Incognita.P018.source_evidence_ge_satisfiable", "Incognita.P018.source_prior_evidence_satisfiable", "Incognita.P018.value_almost_satisfiable", "Incognita.P018.value_pointwise_satisfiable"]
