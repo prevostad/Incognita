@@ -752,6 +752,7 @@ public import Incognita.P016.TypicalSamples
 public import Incognita.P016.UniformLLN
 public import Incognita.P016.Witnesses
 public import Incognita.P017.Affine
+public import Incognita.P017.BlockLevels
 public import Incognita.P017.ExtendedArmsPath
 public import Incognita.P017.Flat
 public import Incognita.P017.FreshArms
@@ -762,11 +763,13 @@ public import Incognita.P017.KnownAverage
 public import Incognita.P017.LikelihoodClock
 public import Incognita.P017.LocalFamily
 public import Incognita.P017.LowerWindow
+public import Incognita.P017.OneRun
 public import Incognita.P017.PerturbedArms
 public import Incognita.P017.Pulled
 public import Incognita.P017.RequestLaw
 public import Incognita.P017.RequestPath
 public import Incognita.P017.RequestStopping
+public import Incognita.P017.RunLaw
 public import Incognita.P017.ScalingCompact
 public import Incognita.P017.ScalingExtend
 public import Incognita.P017.ScalingRescale

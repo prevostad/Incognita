@@ -22,8 +22,9 @@ nondecreasing sequence `M` of levels.
   stopping time, plus restarted arms that are independent of the past.
 * `hasCondDistrib_requestReward`: given the past requests, the reward of a request is a centered
   Gaussian variable, whose variance is the difference of the two levels read.
-* `lintegral_exp_extendedArm`: the likelihood ratio of the rewards of the requests, against the
-  numbers of requests, is the likelihood ratio of the anytime game at the time of the last request.
+* `lintegral_exp_extendedArm_mul`, `lintegral_exp_extendedArm`: the likelihood ratio of the rewards
+  of the requests, against a function of the past of the last request or of the numbers of
+  requests, is the likelihood ratio of the anytime game at the time of the last request.
 -/
 
 @[expose] public section
@@ -287,6 +288,56 @@ lemma lintegral_exp_restarted (h x m : α → ℝ) (c : α → ℝ≥0) (hm : �
     Incognita.P001.lintegral_exp_cell_eq_one hY, mul_one]
 
 /-- **The likelihood ratio of the rewards of the requests** [INC-P017, proof of Theorem `thm:upper`,
+Step 3]: against a function `f` of the past of the request `n`, the exponential of the arms read up
+to their levels `M_{c_k}`, with `c` the numbers of requests after the request `n`, has the integral
+of the likelihood ratio of the anytime game at the time of this request. -/
+lemma lintegral_exp_extendedArm_mul (hQ : IsHalfLinePolicy α Q) {M : ℕ → ℕ} (hM : Monotone M)
+    (n : ℕ) (h : α → ℝ)
+    (hθ : IsStoppingTime ((halfLineFiltration α).rightCont.nullAugment Q)
+      fun ω ↦ (requestTime M (requestCounts M ω.2 n) ω.2 : WithTop ℝ≥0))
+    {f : OmegaHalfLine α → ℝ≥0∞} (hf : Measurable[hθ.measurableSpace] f) :
+    ∫⁻ p, ENNReal.ofReal (Real.exp (∑ k,
+        (h k * extendedArm p k (M (requestCounts M p.1.2 (n + 1) k)) -
+          h k ^ 2 * M (requestCounts M p.1.2 (n + 1) k) / 2))) * f p.1 ∂gameLaw Q =
+      ∫⁻ ω, ENNReal.ofReal
+        (likelihoodAt h (requestTime M (requestCounts M ω.2 n) ω.2) ω) * f ω ∂Q := by
+  have := hQ.isProbabilityMeasure
+  have hclk : ∀ᵐ ω ∂Q, ω.2 ∈ halfLineAllocations α := hQ.ae_mem.mono fun _ h ↦ h.2
+  obtain ⟨Z, hZm, hZ, hlaw⟩ :=
+    exists_restarted_extendedArm hQ hθ (ae_of_all _ fun _ ↦ WithTop.coe_ne_top)
+  simp only [WithTop.untopD_coe] at hZ
+  have hle : ∀ ω : OmegaHalfLine α, ω.2 ∈ halfLineAllocations α → ∀ k,
+      0 ≤ ω.2 (requestTime M (requestCounts M ω.2 n) ω.2) k ∧
+        ω.2 (requestTime M (requestCounts M ω.2 n) ω.2) k ≤
+          (M (requestCounts M ω.2 (n + 1) k) : ℝ≥0) := fun ω hω k ↦ by
+    rw [NNReal.coe_natCast]
+    exact ⟨clock_nonneg hω _ k, (clock_requestTime_le hω M _ k).trans
+      (Nat.cast_le.2 (hM (requestCounts_mono M ω.2 n.le_succ k)))⟩
+  -- the function of the past and of the restarted arms
+  let ψ : (α → ℕ) → (((α → ℝ) × (α → ℝ)) × ℝ≥0∞) × (α → C(ℝ≥0, ℝ)) → ℝ≥0∞ := fun c q ↦
+    ENNReal.ofReal (Real.exp (∑ k, (h k * (q.1.1.1 k +
+      q.2 k ((M (c k) : ℝ≥0) - (q.1.1.2 k).toNNReal)) - h k ^ 2 * (M (c k) : ℝ≥0) / 2)))
+  have hψ : ∀ c, Measurable (ψ c) := fun c ↦ by
+    refine (Finset.measurable_fun_sum _ fun k _ ↦ ?_).exp.ennreal_ofReal
+    have he : Measurable fun q : (((α → ℝ) × (α → ℝ)) × ℝ≥0∞) × (α → C(ℝ≥0, ℝ)) ↦
+        (q.2 k, (M (c k) : ℝ≥0) - (q.1.1.2 k).toNNReal) := by fun_prop
+    exact ((((measurable_pi_apply k).comp measurable_fst.fst.fst).add
+      ((continuous_eval (F := C(ℝ≥0, ℝ))).measurable.comp he)).const_mul _).sub_const _
+  refine Eq.trans (lintegral_congr_ae ?_) ((lintegral_comp_restarted hθ hZm hlaw
+    (measurable_requestCounts_succ hclk hM n) ((measurable_stopped_coord hθ).prodMk hf)
+      fun c ↦ (hψ c).mul measurable_fst.snd).trans (lintegral_congr_ae (hclk.mono fun ω hω ↦ ?_)))
+  · filter_upwards [hZ, ae_extendedArm_clock hQ,
+      Measure.quasiMeasurePreserving_fst.ae hclk] with p hp hX hτ
+    simp only [ψ]
+    congr 4
+    funext k
+    rw [hp, add_tsub_cancel_of_le (Real.toNNReal_le_iff_le_coe.2 (hle _ hτ k).2), hX,
+      NNReal.coe_natCast]
+    ring
+  · refine (lintegral_mul_const _ ((hψ _).comp measurable_prodMk_left)).trans ?_
+    exact congrArg (· * _) (lintegral_exp_restarted h _ _ _ (hle ω hω))
+
+/-- **The likelihood ratio of the rewards of the requests** [INC-P017, proof of Theorem `thm:upper`,
 Step 3]: against a function of the numbers of requests `c` after the request `n`, the exponential of
 the arms read up to their levels `M_{c_k}` has the integral of the likelihood ratio of the anytime
 game at the time of the request `n`. -/
@@ -299,42 +350,9 @@ lemma lintegral_exp_extendedArm (hQ : IsHalfLinePolicy α Q) {M : ℕ → ℕ} (
       ∫⁻ ω, ENNReal.ofReal
         (likelihoodAt h (requestTime M (requestCounts M ω.2 n) ω.2) ω) *
           f (requestCounts M ω.2 (n + 1)) ∂Q := by
-  have := hQ.isProbabilityMeasure
   have hclk : ∀ᵐ ω ∂Q, ω.2 ∈ halfLineAllocations α := hQ.ae_mem.mono fun _ h ↦ h.2
-  have hθ := isStoppingTime_requestTime hclk hM n
-  obtain ⟨Z, hZm, hZ, hlaw⟩ :=
-    exists_restarted_extendedArm hQ hθ (ae_of_all _ fun _ ↦ WithTop.coe_ne_top)
-  simp only [WithTop.untopD_coe] at hZ
-  have hle : ∀ ω : OmegaHalfLine α, ω.2 ∈ halfLineAllocations α → ∀ k,
-      0 ≤ ω.2 (requestTime M (requestCounts M ω.2 n) ω.2) k ∧
-        ω.2 (requestTime M (requestCounts M ω.2 n) ω.2) k ≤
-          (M (requestCounts M ω.2 (n + 1) k) : ℝ≥0) := fun ω hω k ↦ by
-    rw [NNReal.coe_natCast]
-    exact ⟨clock_nonneg hω _ k, (clock_requestTime_le hω M _ k).trans
-      (Nat.cast_le.2 (hM (requestCounts_mono M ω.2 n.le_succ k)))⟩
-  -- the function of the past and of the restarted arms
-  let ψ : (α → ℕ) → ((α → ℝ) × (α → ℝ)) × (α → C(ℝ≥0, ℝ)) → ℝ≥0∞ := fun c q ↦
-    ENNReal.ofReal (Real.exp (∑ k, (h k * (q.1.1 k +
-      q.2 k ((M (c k) : ℝ≥0) - (q.1.2 k).toNNReal)) - h k ^ 2 * (M (c k) : ℝ≥0) / 2)))
-  have hψ : ∀ c, Measurable (ψ c) := fun c ↦ by
-    refine (Finset.measurable_fun_sum _ fun k _ ↦ ?_).exp.ennreal_ofReal
-    have he : Measurable fun q : ((α → ℝ) × (α → ℝ)) × (α → C(ℝ≥0, ℝ)) ↦
-        (q.2 k, (M (c k) : ℝ≥0) - (q.1.2 k).toNNReal) := by fun_prop
-    exact ((((measurable_pi_apply k).comp measurable_fst.fst).add
-      ((continuous_eval (F := C(ℝ≥0, ℝ))).measurable.comp he)).const_mul _).sub_const _
-  refine Eq.trans (lintegral_congr_ae ?_) ((lintegral_comp_restarted hθ hZm hlaw
-    (measurable_requestCounts_succ hclk hM n) (measurable_stopped_coord hθ)
-      fun c ↦ (hψ c).mul_const (f c)).trans (lintegral_congr_ae (hclk.mono fun ω hω ↦ ?_)))
-  · filter_upwards [hZ, ae_extendedArm_clock hQ,
-      Measure.quasiMeasurePreserving_fst.ae hclk] with p hp hX hτ
-    simp only [ψ]
-    congr 4
-    funext k
-    rw [hp, add_tsub_cancel_of_le (Real.toNNReal_le_iff_le_coe.2 (hle _ hτ k).2), hX,
-      NNReal.coe_natCast]
-    ring
-  · refine (lintegral_mul_const _ ((hψ _).comp measurable_prodMk_left)).trans ?_
-    exact congrArg (· * _) (lintegral_exp_restarted h _ _ _ (hle ω hω))
+  exact lintegral_exp_extendedArm_mul hQ hM n h (isStoppingTime_requestTime hclk hM n)
+    ((measurable_of_countable f).comp (measurable_requestCounts_succ hclk hM n))
 
 end Requests
 
