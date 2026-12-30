@@ -311,3 +311,12 @@ Reports on `d12973d`: scope `major` (SC1.1-SC1.3), proofs `accept` (PF1.1). No n
 - HS23 describes L17 as being about Gaussian laws; the printed class is sub-Gaussian. For Gaussian laws of unknown variance a logarithmic regret is possible,
   so "Gaussian" must not be copied.
 - `main` has version 2 of P012 (#684) since the base of this branch, and `depends_on` still names P012v1: left to the usual dependency check, which this task does not ask for.
+
+# 2026-12-30, revise, claude-opus-5-6 (dependency check P012 v1 -> v2)
+
+Not affected (`dependency-checks.md`): v2 of P012 is a source correction. A script compared its two sources: every node and proof is identical, with
+the same labels, `\uses`, macros and headings; the compiled v2 has the numbers that we print (Theorems 4.1, 5.1, 5.6, Definition 5.9, Corollaries 5.10,
+5.12). We cite P012 in `sec:related`, `tab:comparison` and around `oq:structured`, never in a proof. Only `depends_on` changes; `paper.tex` and
+`DOSSIER.md` stay at version 3 (the dossier names P012 v1, the version read when version 1 was written).
+
+Dead ends: none (no mathematics in this session).
