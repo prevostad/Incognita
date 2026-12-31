@@ -761,6 +761,8 @@ public import Incognita.P016.UniformLLN
 public import Incognita.P016.Witnesses
 public import Incognita.P017.Affine
 public import Incognita.P017.BlockLevels
+public import Incognita.P017.Elimination
+public import Incognita.P017.Escape
 public import Incognita.P017.ExtendedArmsPath
 public import Incognita.P017.Flat
 public import Incognita.P017.FreshArms
@@ -791,6 +793,7 @@ public import Incognita.P017.SelfSimilar
 public import Incognita.P017.SmoothedSum
 public import Incognita.P017.SpiderLaw
 public import Incognita.P017.SpiderPayoff
+public import Incognita.P017.SwitchPolicy
 public import Incognita.P017.TransferCoupling
 public import Incognita.P017.TransferRegret
 public import Incognita.P017.TwoArmLeader
