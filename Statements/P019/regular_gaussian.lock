@@ -1,0 +1,8 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P019.regular_gaussian
+sha256 d787813b56f579232101ef9bfc5f4b96b55122bcc4948cd2d718ab5ec4913b33
+constant inductive Incognita.BatchedBandits.IsRegularPair
+constant def Incognita.StochasticBandits.gaussianLaws
+constant constructor Incognita.BatchedBandits.IsRegularPair.mk
+constant theorem Incognita.Statements.P019.regular_gaussian

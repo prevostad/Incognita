@@ -8,7 +8,7 @@ conventions = "The inverse is that of the extended nonnegative reals: 1 / infini
 source = "[INC-P019, Definition def:box]"
 
 [checks]
-witness = []
+witness = ["Incognita.P019.isOptimalBox_klucb"]
 known_cases = ["Incognita.BatchedBandits.boxConstant_le_of_isOptimalBox"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.main_optimal_box_satisfiable"]

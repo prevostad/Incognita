@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:box]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.boxConstant_le_of_isOptimalBox"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.main_three_ends_satisfiable", "Incognita.P019.main_no_end_satisfiable"]

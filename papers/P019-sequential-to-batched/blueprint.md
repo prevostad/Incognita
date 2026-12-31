@@ -8,8 +8,10 @@ are split. The first pull request (#708) adds the definitions that do not depend
 (classes, boxes, regular pairs, best constants, guards, fragile classes, long batches), the parameters
 and the duels, and the tool for the learners' internal randomisation. The second one adds the
 algorithm: the schedules, the learner `Lift` and its six versions, the mean costs and the failures of
-the tests, and the worst-case factor. Neither freezes a statement. What the next ones add is in "Plan
-of the next pull requests" below.
+the tests, and the worst-case factor. Neither freezes a statement. The third one freezes the results that
+need no other definition: the transfer theorem, its corollary, the lower bounds, the regular pairs, the
+results of Subsection `sec:between` and Proposition `prop:free` (14 statements), with their witnesses.
+What the next ones add is in "Plan of the next pull requests" below.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -32,18 +34,32 @@ of the next pull requests" below.
 | def:cost | definition | Incognita.BatchedBandits.Lift.expectedCost, Incognita.BatchedBandits.Lift.maxExpectedCost | new (`Incognita/BatchedBandits/LiftFailures.lean`) |
 | def:bad | definition | Incognita.BatchedBandits.Lift.wrongVote, Incognita.BatchedBandits.Lift.wrongVerdicts, Incognita.BatchedBandits.Lift.atypicalCost, Incognita.BatchedBandits.Lift.guardFailure, Incognita.BatchedBandits.Lift.wrongRejection | new (`LiftFailures.lean`): $\mathcal B^1_j$ to $\mathcal B^4_j$ and $\mathcal R_k$; modelling decision 14 |
 | def:price | definition | Incognita.BatchedBandits.longGridClass, Incognita.BatchedBandits.classPriceFactor | new (`GridClasses.lean`), from P014's `worstFactor`; modelling decision 6 |
+| thm:main | frozen | Incognita.Statements.P019.main_three_ends | (i); proof: Incognita.P019.main_three_ends |
+| thm:main | frozen | Incognita.Statements.P019.main_no_end | (ii); proof: Incognita.P019.main_no_end |
+| thm:main | frozen | Incognita.Statements.P019.main_optimal_box | (iii), its three claims; proof: Incognita.P019.main_optimal_box |
+| cor:equiv | frozen | Incognita.Statements.P019.exists_box_iff | proof: Incognita.P019.exists_box_iff |
+| thm:lower | frozen | Incognita.Statements.P019.lower_liminf | (i); proof: Incognita.P019.lower_liminf |
+| thm:lower | frozen | Incognita.Statements.P019.lower_limsup | (ii); proof: Incognita.P019.lower_limsup |
+| prop:regular | frozen | Incognita.Statements.P019.regular_convex | (i); proof: Incognita.P019.regular_convex |
+| prop:regular | frozen | Incognita.Statements.P019.regular_family | (ii); proof: Incognita.P019.regular_family |
+| prop:regular | frozen | Incognita.Statements.P019.regular_gaussian | (iii); proof: Incognita.P019.regular_gaussian |
+| prop:pair | frozen | Incognita.Statements.P019.sequential_constant | proof: Incognita.P019.sequential_constant |
+| thm:between | frozen | Incognita.Statements.P019.between_bounds | (i); proof: Incognita.P019.between_bounds |
+| thm:between | frozen | Incognita.Statements.P019.between_regular | (ii); proof: Incognita.P019.between_regular |
+| thm:between | frozen | Incognita.Statements.P019.between_three_laws | (iii); proof: Incognita.P019.between_three_laws |
+| prop:free | frozen | Incognita.Statements.P019.finite_means | proof: Incognita.P019.finite_means |
 
 ### Checks of the definitions
 
 | Definition | Checks |
 |---|---|
-| `IsLawClass` | witness `isLawClass_gaussianLaws`; exclusion `not_isLawClass_of_zero_mem` |
+| `IsLawClass` | witnesses `isLawClass_gaussianLaws`, `Incognita.P019.isLawClass_bernLaws`; exclusion `not_isLawClass_of_zero_mem` |
 | `Algorithm.mixture` | `lintegral_hist_mixture` (Kuhn's theorem: it gives the histories the law of the randomised learner, in every environment), `isBatched_mixture`, `infoModel_mixture` |
 | `pairBandit` | `pairBandit_zero`, `pairBandit_one`, `pairBandit_mem_productClass` |
-| `IsLogarithmicBox` | witness `isLogarithmicBox_of_forall_integral_eq` (all the laws of the class have the same mean, a degenerate case); exclusion `not_isLogarithmicBox_const` (the box that always pulls the first arm) |
-| `boxRate`, `IsOptimalBox`, `boxConstant` | `boxConstant_le_of_isOptimalBox` (the remark after Definition `def:box`: $C_a\le1/\mathcal K_a$ for an optimal box) |
+| `IsLogarithmicBox` | witness `isLogarithmicBox_of_forall_integral_eq` (all the laws of the class have the same mean, a degenerate case) and `Incognita.P019.isOptimalBox_klucb`; exclusion `not_isLogarithmicBox_const` (the box that always pulls the first arm) |
+| `boxRate`, `IsOptimalBox`, `boxConstant` | witness `Incognita.P019.isOptimalBox_klucb` (KL-UCB, on the Bernoulli laws of mean smaller than 1); `boxConstant_le_of_isOptimalBox` (the remark after Definition `def:box`: $C_a\le1/\mathcal K_a$ for an optimal box) |
 | `Grid.HasLongBatches` | `HasLongBatches.tendsto_length_div_log` (it implies the condition of P014's `gridClass`); witness `hasLongBatches_doublyExp`; exclusion `not_hasLongBatches_sequential` |
-| `IsRegularPair` | exclusion `not_isRegularPair_singleton` (a simple case of "In a finite class, no pair is regular") |
+| `IsRegularPair` | witness `Incognita.P019.isRegularPair_bernLaws`; exclusion `not_isRegularPair_singleton` (a simple case of "In a finite class, no pair is regular") |
 | `sequentialConstant`, `gridConstant` | `sequentialConstant_eq_top`, `gridConstant_eq_top` (the convention $\inf\emptyset=\infty$) |
 | `IsGuard` | exclusion `not_isGuard_zero` (the zero statistic is not a guard) |
 | `IsFragile` | exclusion `not_isFragile_singleton` |
@@ -61,10 +77,12 @@ of the next pull requests" below.
 | `Lift.wrongRejection` | `Lift.wrongRejection_subset` ($\mathcal R_k\subset\mathcal B^2_{i_k}$), `Lift.wrongRejection_zero` |
 | `longGridClass`, `classPriceFactor` | witness `doublyExp_mem_longGridClass`, exclusion `sequential_notMem_longGridClass`; `longGridClass_subset_gridClass`, `classPriceFactor_unitLaws_le` (relations to P014) |
 
-There is no witness yet, in Lean, of an admissible schedule, of an optimal box, of a regular pair, of a guard or of a fragile
-class. The pull requests that freeze statements with these hypotheses must add them, in
-`Incognita/P019/Witnesses.lean`. `non_vacuity` is empty in the catalogue entries: no frozen statement
-uses these definitions yet.
+The witnesses of the hypotheses of the frozen statements are in `Incognita/P019/Witnesses.lean`. They use
+one class, `bernLaws` (the laws $\mathrm{Ber}(q)$, $q\in[0,1)$), KL-UCB as the box, and the instance
+$(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. There is no witness yet, in Lean, of an admissible schedule, of a
+guard or of a fragile class. The pull requests that freeze statements with these hypotheses must add them,
+in the same file. `non_vacuity` is empty in the catalogue entries of the definitions that no frozen
+statement uses yet.
 
 ## Modelling decisions
 
@@ -140,9 +158,73 @@ uses these definitions yet.
     argument `b`, which the statements choose by (G1). $\mathcal R_k$ has the arguments $j=i_k$ and
     $\varphi=\varphi_k$. Without a guard $\mathcal B^4_j$ is empty: the statements then leave it out.
 
+15. **Form of the bounds.** The bounds on `limsup` and `liminf` are inequalities in `ℝ≥0∞`, on `ENNReal.ofReal`
+    of the quotient, and $1/\mathcal K_a$ is `(dInf F (ν a) m⋆)⁻¹`. The older papers write "for every `c < L`,
+    eventually `c < …`" in `ℝ`; here the constants $C_a$, $\mathfrak c$ and $\mathfrak c_g$ are already in
+    `ℝ≥0∞`. "$O(\log t)$" is Mathlib's `=O[atTop]`.
+16. **Convexity** of a class is `Convex ℝ≥0∞ F`: `ℝ≥0∞` acts on measures, and two weights of sum 1 are at
+    most 1.
+
 ## Back-translations
 
-No statement is frozen yet. The new definitions, read back from Lean alone:
+### Frozen statements
+
+Read from Lean alone. `F` is a non-empty set of probability measures with finite means, `ν` a kernel with all
+its laws in `F`, `a` an arm with a positive gap, $m^\star$ the largest mean of `ν`, $\mathcal K_a$ is
+`dInf F (ν a) m⋆`, $N_a(t)$ the number of pulls of `a` in the first `t` rounds, and `K ≥ 2` the number of arms.
+
+- `main_three_ends`: let `box` be logarithmic on `F`, `β₀ ≥ 1` and `e` a numbering of the arms. The family
+  `liftThree e box β₀` is in $\mathcal M_3$ (each member is batched on its grid). For every grid whose ratios
+  are eventually below a constant and that has long batches, every `ν` and `a`, the limsup over $\ell$ of
+  $E[N_a(t_\ell)]/\log t_{\ell+2}$ is at most `boxConstant box ν a`. Differences with `thm:main`(i): none but the
+  form.
+- `main_no_end`: with the same data and `ε > 0`, the family `liftZero e box β₀ ε` is in $\mathcal M_0$, and for
+  every `x ≥ 1`, every grid whose ratios tend to `x`, every `ν` and `a`, the limsup over all the rounds `t` of
+  $E[N_a(t)]/\log t$ is at most $(1+\varepsilon)x^2$ times `boxConstant box ν a`. Differences with
+  `thm:main`(ii): none but the form.
+- `main_optimal_box`: let `box` be optimal on `F` and `(ν a, m⋆)` a regular pair. (1) On every grid with
+  eventually bounded ratios and long batches, $E[N_a(t_\ell)]/\log t_{\ell+2}$ tends to $1/\mathcal K_a$ for
+  `liftThree`. (2) For every `ε > 0`, `x ≥ 1` and grid of limit `x`, for `liftZero`, the liminf of
+  $E[N_a(t_\ell)]/\log t_\ell$ is at least $x^2/\mathcal K_a$ and its limsup at most
+  $(1+\varepsilon)x^2/\mathcal K_a$. (3) On every grid as in (1) or as in (2), every learner batched on it and
+  consistent at its ends on the instances of `F` has a limsup of $E[N_a(t_\ell)]/\log t_{\ell+2}$ at least
+  $1/\mathcal K_a$. Differences with `thm:main`(iii): the inequality `liminf ≤ limsup` is left out, since it
+  always holds; "no learner has a limsup smaller than" is written "every learner has a limsup at least".
+- `exists_box_iff`: `F` has a logarithmic box if and only if, for every `K ≥ 2`, there is a family of learners
+  for the arms `Fin K`, in $\mathcal M_0$, such that $E[N_a(t)]=O(\log t)$ for every grid whose ratios tend to
+  some `x ≥ 1`, every `ν` and `a`. Differences with `cor:equiv`: none but the form.
+- `lower_liminf`: let `π` be batched on `g` and consistent at its ends on the instances of `F`, and
+  `(ν a, m⋆)` a regular pair. If $E[N_a(t_{\ell+1})]=O(\log t_{\ell+2})$, the liminf of
+  $E[N_a(t_\ell)]/\log t_{\ell+2}$ is at least $1/\mathcal K_a$. `lower_limsup`: with the same data, if the ratios
+  of `g` are eventually below a constant, the limsup is at least $1/\mathcal K_a$. Differences with
+  `thm:lower`: none but the form.
+- `regular_convex`: if `F` is convex, `P ∈ F`, $m(P)<u$ and `dInf F P u` is finite, then `(P, u)` is a regular
+  pair of `F`. This is `prop:regular`(i).
+- `regular_family`: let `Θ` be an open order-connected set of reals and `p` a function such that the laws
+  `p θ`, `θ ∈ Θ`, form a class, their mean is continuous and strictly increasing on `Θ`, their divergences are
+  finite and jointly continuous on `Θ × Θ`, and $\theta'\mapsto\mathrm{KL}(p_\theta,p_{\theta'})$ is non-decreasing on
+  the $\theta'\ge\theta$ of `Θ`. For `θ, ϑ ∈ Θ` with $m(p_\theta)<m(p_\vartheta)$, the pair of `p θ` and
+  $m(p_\vartheta)$ is regular and its `dInf` is $\mathrm{KL}(p_\theta,p_\vartheta)$. This is `prop:regular`(ii).
+- `regular_gaussian`: for `v > 0` and `m < u`, the pair of $\mathcal N(m,v)$ and `u` is regular in the set of the
+  Gaussian laws of positive variance, and its `dInf` is $\frac12\log(1+(u-m)^2/v)$. This is
+  `prop:regular`(iii).
+- `sequential_constant`: for `P, Q ∈ F` with $m(P)<m(Q)$, `sequentialConstant F P Q` is at least
+  $1/$`dInf F P m(Q)`, and equal to it if `F` has a logarithmic box. Differences with `prop:pair`: none.
+- `between_bounds`: for a grid for two arms whose ratios tend to `x ≥ 1` and `P, Q ∈ F` with $m(P)<m(Q)$,
+  `gridConstant F g P Q` is between `x` and $x^2$ times `sequentialConstant F P Q`. `between_regular`: it is
+  $x^2$ times this constant if `(P, m(Q))` is regular or if `F` is convex. Differences with
+  `thm:between`(i)–(ii): none but the form.
+- `between_three_laws`: with the same grid, $1/2<h<1$ and `F` the set of $\delta_0$, $\delta_{1/2}$ and
+  $(1-h)\delta_0+h\delta_1$, `sequentialConstant` at $(\delta_0,\delta_{1/2})$ is $1/\log(1/(1-h))$ and
+  `gridConstant` is `x` times it. Differences with `thm:between`(iii): none.
+- `finite_means`: for every real function `w`, positive on $[1,\infty)$ and tending to infinity, there is a family
+  of learners in $\mathcal M_0$ such that, for every grid with eventually bounded ratios, every kernel `ν` of
+  probability measures with a finite mean and every arm `a` of positive gap, $E[N_a(t)]\le w(t)\log t$ for `t`
+  large. Differences with `prop:free`: `w` is defined on all the reals, and its values below 1 play no role.
+
+### Definitions
+
+The definitions of this paper, read back from Lean alone:
 
 - `IsLogarithmicBox F box`: for all probability measures `P, Q` in `F` with mean of `P` smaller than
   the mean of `Q`, there is a real `C` such that, for every `T ≥ 2`, the expected number of pulls of
@@ -209,24 +291,22 @@ No statement is frozen yet. The new definitions, read back from Lean alone:
 
 ## Plan of the next pull requests
 
-1. the remaining definitions: `def:pairbox`, `def:unlift`, `def:medians`; the classes and the boxes of
-   Corollary `cor:families`; the witnesses;
-2. `thm:main`, `cor:equiv`, `thm:lower`, `cor:families`, `thm:schedule`, `prop:regular`;
-3. `prop:pair`, `thm:between`, `thm:exact`, `prop:guards`, `cor:ends`, `thm:price`, `prop:free`;
-4. the lemmas on the tests and on `Lift`: `lem:params`, `lem:chain`, `lem:votes`, `lem:oneduel`,
+Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:between`, `prop:free`.
+
+1. `thm:schedule`, `thm:exact`, `prop:guards`, `cor:ends` and `thm:price`, with the witnesses of an
+   admissible schedule, of a guard, of a strong guard and of a fragile class (the Gaussian laws, by the
+   formula of `prop:regular`(iii));
+2. `cor:families`, with its classes (heavy tails, exponential families by LMLExplore's
+   `Measure.expFamily`);
+3. the lemmas on the tests and on `Lift`: `lem:params`, `lem:chain`, `lem:votes`, `lem:oneduel`,
    `lem:errors`, `lem:gain`, `lem:service`, `lem:leader`, `lem:plan`, `lem:levels`;
-5. the lemmas of the lower bounds and of the reductions: `lem:lln`, `lem:boxlower`, `lem:pairbox`,
-   `lem:unlift`.
-
-The statements of items 2 and 3 that do not use the definitions of item 1 can be frozen first.
-
-A possible witness of an optimal box and of a regular pair: the laws on $[0,1]$ with mean smaller than
-$1$. The learner of P000 on a grid whose ratios tend to $1$ attains the sequential constant there
-(`Incognita.BatchedBandits.hyAlg_exists_integral_pullCount_le_of_eq_one`), and the class is convex.
+4. the remaining definitions `def:pairbox`, `def:unlift`, `def:medians`, and the lemmas of the lower bounds
+   and of the reductions: `lem:lln`, `lem:boxlower`, `lem:pairbox`, `lem:unlift`.
 
 ## Open problems
 
-- The witnesses listed after the table of checks (an admissible schedule, an optimal box, a regular pair, a guard, a fragile
-  class) are missing. An optimal box is the largest one: Corollary `cor:families` takes IMED, KL-UCB
-  and the policies of two papers, whose bounds are cited results.
+- The witnesses of an admissible schedule, of a guard and of a fragile class are missing.
+- The optimal boxes of Corollary `cor:families` are IMED, KL-UCB and the policies of two papers, whose
+  bounds are cited results. In Lean, KL-UCB is an optimal box on the Bernoulli laws of mean smaller than 1
+  (`Incognita.P019.isOptimalBox_klucb`).
 - No node read so far was found ambiguous or false.

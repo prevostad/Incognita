@@ -8,7 +8,7 @@ conventions = "The class is a set F of measures and the conditions are a Prop; t
 source = "[INC-P019, Definition def:instance]"
 
 [checks]
-witness = ["Incognita.BatchedBandits.isLawClass_gaussianLaws"]
+witness = ["Incognita.BatchedBandits.isLawClass_gaussianLaws", "Incognita.P019.isLawClass_bernLaws"]
 known_cases = []
 exclusion = ["Incognita.BatchedBandits.not_isLawClass_of_zero_mem"]
-non_vacuity = []
+non_vacuity = ["Incognita.P019.main_three_ends_satisfiable", "Incognita.P019.main_no_end_satisfiable", "Incognita.P019.main_optimal_box_satisfiable", "Incognita.P019.exists_box_iff_satisfiable", "Incognita.P019.lower_liminf_satisfiable", "Incognita.P019.lower_limsup_satisfiable", "Incognita.P019.regular_convex_satisfiable", "Incognita.P019.regular_family_satisfiable", "Incognita.P019.sequential_constant_satisfiable", "Incognita.P019.between_bounds_satisfiable", "Incognita.P019.between_regular_satisfiable"]

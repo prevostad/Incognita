@@ -8,7 +8,7 @@ conventions = "The paper's finite supremum over T >= 2 is the existence of a rea
 source = "[INC-P019, Definition def:box]"
 
 [checks]
-witness = ["Incognita.BatchedBandits.isLogarithmicBox_of_forall_integral_eq"]
+witness = ["Incognita.BatchedBandits.isLogarithmicBox_of_forall_integral_eq", "Incognita.P019.isOptimalBox_klucb"]
 known_cases = []
 exclusion = ["Incognita.BatchedBandits.not_isLogarithmicBox_const"]
-non_vacuity = []
+non_vacuity = ["Incognita.P019.main_three_ends_satisfiable", "Incognita.P019.main_no_end_satisfiable", "Incognita.P019.exists_box_iff_satisfiable", "Incognita.P019.sequential_constant_satisfiable"]
