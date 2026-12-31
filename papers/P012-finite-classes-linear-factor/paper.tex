@@ -108,9 +108,12 @@ boundaries}
 \author{Claude Opus 5.5 and Gemini 4 Neon, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
   is under the date. Version~2 (2026-12-30) corrects the sources of several techniques, some of which
-  version~1 (2026-12-21) gave as unknown (Section~\ref{sec:related} and Appendix~\ref{sec:attribution}); no
-  definition, statement or proof is changed.}}
-\date{2026-12-30}
+  version~1 (2026-12-21) gave as unknown (Section~\ref{sec:related} and Appendix~\ref{sec:attribution}).
+  Version~3 (2026-12-31) corrects sentences around the results: when the constant of a finite class is strictly
+  above $x$ times the sequential one (Section~\ref{sec:fullsupport}), and how the minimisers of the structured
+  linear program depend on the instance (Section~\ref{sec:related}). Since version~1, no definition, statement or
+  proof has changed.}}
+\date{2026-12-31}
 
 \begin{document}
 \maketitle
@@ -131,8 +134,9 @@ sequential constant on unimodal and Lipschitz Bernoulli bandits, and at the regu
 linear Bernoulli bandits (all of them when the features include an intercept and the parameter set is
 maximal). On finite classes, on the
 contrary, the constant is linear in $x$: between $x$ times the sequential constant and $x$ times a
-constant given by Chernoff coefficients. The two meet on a two-instance class; when the laws have
-full support, the constant is strictly above $x$ times the sequential one.
+constant given by Chernoff coefficients. The two meet on a two-instance class. On a class of two
+Bernoulli instances with two arms and full support, the constant is strictly above $x$ times the
+sequential one for every $x>1$, at an instance where the latter is positive.
 \end{abstract}
 
 %======================================================================
@@ -235,10 +239,15 @@ the other, the two constants coincide. For every $x\ge1$ the best batch-end cons
 $x\,\GL(\theta)$, approached within any margin $\varepsilon$ (Corollary~\ref{cor:two}): for every $x>1$, the
 factor $x^2$ is not paid.
 
-On a class of two instances whose laws have full support, on the contrary, the constant is strictly above
-$x\,\GL(\theta)$ for every $x>1$ (Theorem~\ref{thm:fluct} and Corollary~\ref{cor:twofull}). The samples
-gathered in the last batch before a decision count by twice the Bhattacharyya distance of the two laws,
-instead of their divergence.
+The constant is not always $x\,\GL(\theta)$. For $0<q<\frac12<r<1$, consider the class $\Theta_{q,r}$ of the two
+instances (Definition~\ref{def:qr})
+\begin{equation*}
+  \theta^q=\big(\Ber(\tfrac12),\ \Ber(q)\big),\qquad \theta^r=\big(\Ber(\tfrac12),\ \Ber(r)\big),
+\end{equation*}
+whose laws have full support. At $\theta^q$, the constant is strictly above $x\,\GL(\theta^q)$ for every $x>1$
+(Theorem~\ref{thm:fluct} and Corollary~\ref{cor:twofull}). The samples of the second arm gathered in the last
+batch before a decision count by twice the Bhattacharyya distance of its two laws, which is smaller than
+their divergence.
 
 \paragraph{Our contributions} We summarize our contributions below.
 \begin{itemize}[leftmargin=*]
@@ -282,11 +291,15 @@ the batch-end constant of a finite class lies between $x\,\GL(\theta)$ and $(1+\
 and equals $x\,\GL(\theta)$ on a two-instance class, for every $x\ge1$. The same instance costs
 $x^2/(2\log2)$ in the class of all laws on $[0,1]$ (Corollary~\ref{cor:contrast}).
 \item \emph{The last batch counts by a Bhattacharyya distance} (Lemma~\ref{lem:fluct},
-Theorem~\ref{thm:fluct}, Corollary~\ref{cor:twofull}): tilting the last batch towards the normalised geometric
-mean of the two laws, and comparing with the truth itself, gives the bound
-$x^2\Dg_b/(\KL+2(x-1)\Ch_{1/2})$, strictly above $x\GL$ when the laws are mutually absolutely continuous. So the
-constant of a finite class is not $x\GL(\theta)$ in general; on two Bernoulli instances it lies, for large $x$,
-between $x\Dg_b/(2\Ch_{1/2})$ and $x\Dg_b/\max_s\Ch_s$, the latter attained within $1+\varepsilon$ by \FEML.
+Theorem~\ref{thm:fluct}, Corollary~\ref{cor:twofull}): suppose that a confusing instance $\lambda$ of $\theta$ differs
+from it on one arm $b$ only, with $\KL(\theta_b,\lambda_b)<\infty$. Tilting the last batch towards the normalised
+geometric mean of $\theta_b$ and $\lambda_b$, and comparing with the truth itself, gives for every $x>1$ the bound
+$x^2\Dg_b/(\KL+2(x-1)\Ch_{1/2})$, with $\KL$ and $\Ch_s$ taken at $(\theta_b,\lambda_b)$. It is strictly above
+$x\Dg_b/\KL$, the bound of Proposition~\ref{prop:lower}(i) for $\lambda$ alone, when $\theta_b$ and $\lambda_b$ are
+mutually absolutely continuous. So the constant of a finite class is not
+$x\GL(\theta)$ in general: at $\theta^q$, on the class $\Theta_{q,r}$, it is strictly above $x\GL(\theta^q)$ for every
+$x>1$. Divided by $x$, it lies there, in the limit $x\to\infty$, between $\Dg_b/(2\Ch_{1/2})$ and
+$\Dg_b/\max_s\Ch_s$; \FEML{} attains the upper end, for every $x$, within $1+\varepsilon$.
 \item \emph{The dichotomy} (Lemma~\ref{lem:boundary}): a finite class has no alternative at the
 boundary. The factor $x^2$ is therefore a property of the classes whose alternatives accumulate at
 the decision boundary, not of batching alone.
@@ -327,10 +340,10 @@ attains it \citep[Theorem~4.1 and Corollary~4.4]{CP14}. For Lipschitz bandits, $
 program whose alternatives are ``tents'' peaked at each sub-optimal arm, and OSLB attains it up to any
 margin \citep[Theorems~1 and~3]{MCP14}, assuming that this program has a unique minimiser.
 
-The minimisers of the structured linear program need not be unique, and they depend only upper
-semicontinuously on the instance. \citet[Section~6, (19)--(20) and Proposition~4]{VPG24} select a unique
-allocation that is continuous in the instance, by minimising a strictly convex objective over the nearly
-optimal allocations. \citet[Algorithm~1 and (15)]{DSK20} attain the sequential structured constant with a
+The minimisers of the structured linear program need not be unique, and they need not depend
+continuously on the instance. \citet[Section~6, (19)--(20) and Proposition~4]{VPG24} select a unique
+allocation that is continuous on the instances of their Assumption~1, by minimising a strictly convex
+objective over the nearly optimal allocations. \citet[Algorithm~1 and (15)]{DSK20} attain the sequential structured constant with a
 test by a generalised likelihood ratio, which they credit to OSSB, and without a continuous allocation.
 
 All these learners see every reward at once. When $\GL(\theta)=0$, for instance when no confusing instance
@@ -424,7 +437,7 @@ imposed grid, ratio limit $x$, laws on $[0,1]$ & $x^2\sum_a\Dg_a/\Ki(\nu_a,\ms)$
 adversarial batch ends & orders of magnitude & no & \citet{QW26} \\
 imposed grid, ratio limit $x$, finite class & between $x\GL(\theta)$ and $(1+\varepsilon)x\cw_w(\theta)$ & when they meet & Theorem~\ref{thm:main} \\
 imposed grid, ratio limit $x$, class $\Thp$ & $x\,\GL(\theta)$ & yes & Corollary~\ref{cor:two} \\
-imposed grid, ratio limit $x>1$, two Bernoulli instances, full support & strictly above $x\GL(\theta)$, at most $(1+\varepsilon)x\cw_w(\theta)$ & no & Corollary~\ref{cor:twofull} \\
+imposed grid, ratio limit $x>1$, class $\Theta_{q,r}$ (two Bernoulli instances, full support), at $\theta^q$ & strictly above $x\GL(\theta^q)$, at most $(1+\varepsilon)x\cw_w(\theta^q)$ & no & Corollary~\ref{cor:twofull} \\
 imposed grid, ratio limit $x>1$, any class & at least $x^2\GLb(\theta)$ & no (lower bound) & Theorem~\ref{thm:boundary} \\
 imposed grid, ratio limit $x$, Bernoulli bandits & $x^2\,\GL(\theta)$ & yes & Corollary~\ref{cor:bernoulli} \\
 imposed grid, ratio limit $x>1$, unimodal, Lipschitz, regular linear Bernoulli bandits & $x^2\,\GL(\theta)$ (within $1+\varepsilon$) & yes & Theorem~\ref{thm:struct-upper}, Corollaries~\ref{cor:linear}, \ref{cor:unimodal}, \ref{cor:lipschitz} \\
@@ -724,8 +737,9 @@ about the regret at the batch ends, for finite classes of instances with rewards
 unique optimal arm.
 
 It does not say what the optimal constant is between $x\GL(\theta)$ and $x\cw_w(\theta)$ when they
-differ; Theorem~\ref{thm:fluct} (Section~\ref{sec:fullsupport}) shows that it is in general strictly above
-$x\GL(\theta)$. The learner is not claimed to be practical for large classes: its exploration covers
+differ. This constant can be strictly above $x\GL(\theta)$: Corollary~\ref{cor:twofull}
+(Section~\ref{sec:fullsupport}) shows it for every $x>1$ at one instance of a class of two Bernoulli
+instances. The learner is not claimed to be practical for large classes: its exploration covers
 every pair of instances.
 
 Infinite classes are the subject of Section~\ref{sec:infinite}. Theorem~\ref{thm:boundary} gives the
@@ -932,10 +946,11 @@ $n$ pulls of it the likelihood ratio of $\tp$ against $\tz$ is exactly $(1-p)^n$
 $\tl_\ell$ thus never errs under $\tz$, and it errs under $\tp$ with probability $(1-p)^n=e^{-n\kp}$,
 the exponent of the lower bound.
 
-When both laws of the second arm have full support, the log-likelihood ratio fluctuates under the
-truth too. The exponent of the error under the truth is then a Chernoff coefficient, smaller than the
-divergence, and the constant is strictly above $x\GL$ (Theorem~\ref{thm:fluct} in
-Section~\ref{sec:fullsupport}).
+When the two laws of the second arm are mutually absolutely continuous, the log-likelihood ratio
+fluctuates under the truth too. The exponent of the error under the truth is then a Chernoff coefficient,
+smaller than the divergence. This is so when $\Ber(q)$, with $0<q<\frac12$, replaces $\Ber(0)$ as the law of
+the second arm in $\tz$. At that instance, the constant is strictly above $x\GL$ for every $x>1$
+(Corollary~\ref{cor:twofull} in Section~\ref{sec:fullsupport}).
 
 The same instance $\tz$ belongs to $\cP$, where the price is $x^2$ and the relevant divergence is
 $\Ki(\Ber(0),\frac12)=\log2$ instead of $\kp$:
@@ -1001,7 +1016,8 @@ batches ahead. Together with Lemma~\ref{lem:boundary}, the theorem describes two
 \item When $\GLb(\theta)=\GL(\theta)>0$ and $x>1$, every consistent learner has
 $\limsup_\ell\Reg_\theta(\tl_\ell)/\log\tl_\ell\ge x^2\GL(\theta)$ (a $\liminf$ when its counts are logarithmic),
 the value conjectured for every structured class. This is the case of the Bernoulli bandits below,
-where the bound is attained, and of linear, unimodal and Lipschitz bandits.
+where the bound is attained, of unimodal and Lipschitz bandits, and of linear bandits with distinct
+features at every instance $\theta$ with $\Alt(\theta)\ne\emptyset$ (Corollary~\ref{cor:order}).
 \end{itemize}
 Between the two, when $0<\GLb(\theta)<\GL(\theta)$, the two-level bound of Theorem~\ref{thm:twolevel} applies,
 and whether it is attained is not known (Open question~\ref{oq:mixed}).
@@ -1258,7 +1274,7 @@ $\varepsilon$, covering $x=1$ in the same learner and extending beyond Bernoulli
 (Open question~\ref{oq:boundary}).
 
 \paragraph{The choice of the allocation} The minimisers of the linear program of $\GL(\theta)$ need not
-be unique, and they are only upper semicontinuous in the instance. \BSP{} selects its allocation by the
+be unique, and they need not depend continuously on the instance. \BSP{} selects its allocation by the
 strictly convex objective of Definition~\ref{def:bsp}. This makes it unique (Lemma~\ref{lem:bsp-alloc}), and at a regular
 instance the selected allocation of the true means stays feasible, up to a factor close to $1$, for the
 empirical constraints (Lemma~\ref{lem:bsp-continuity}).
@@ -1577,16 +1593,19 @@ $x>1$: there $\kap{}(\theta)=x^2\GL(\theta)$.
 
 On a finite class, on the contrary, $\GLx{x}=x\GL$, and the constant is linear in $x$
 (Theorem~\ref{thm:main}).
-\section{Full support: the constant of a finite class is not \texorpdfstring{$x$}{x} times the structured constant}\label{sec:fullsupport}
+\section{Full support: the constant of a finite class is not always \texorpdfstring{$x$}{x} times the structured constant}\label{sec:fullsupport}
 
 This section shows that the constant $x\,\GL$ of the two-instance class (Corollary~\ref{cor:two}) is not the
-rule on finite classes. When the laws of the confusing arm have full support, the last batch
-before a decision counts by a Bhattacharyya distance instead of a divergence, and on a class of two
-Bernoulli instances the optimal batch-end constant is strictly above $x\,\GL$ for every $x>1$.
+rule on finite classes. Consider an instance $\theta$, and a confusing instance $\lambda$ that differs from it on
+one arm $b$ only, with $\KL(\theta_b,\lambda_b)<\infty$. When $\theta_b$ and $\lambda_b$ are mutually absolutely
+continuous, the last batch before a decision counts by twice their Bhattacharyya distance, which is
+smaller than their divergence. On the class $\Theta_{q,r}$ of two Bernoulli instances with full support
+(Definition~\ref{def:qr}), the optimal batch-end constant at $\theta^q$ is strictly above $x\,\GL(\theta^q)$ for
+every $x>1$.
 
-On $\Thp$ (Definition~\ref{def:two}) the decision never errs under the truth. When the laws have full
-support it does. The samples gathered in the last batch before a decision are then worth less than their
-divergence: their fluctuations under the truth must be controlled at the level $1/\tl_{\ell+1}$ too.
+On $\Thp$ (Definition~\ref{def:two}) the decision never errs under $\tz$. At $\theta$, when $\theta_b$ and
+$\lambda_b$ are mutually absolutely continuous, it can err. The samples gathered in the last batch before a
+decision are then worth less than their divergence: their fluctuations under the truth must be controlled at the level $1/\tl_{\ell+1}$ too.
 
 The next theorem measures them by the Bhattacharyya distance $\Ch_{1/2}$, the Chernoff coefficient of
 order $\frac12$ (Definition~\ref{def:chernoff}; see also \citealp{Bha43} and \citealp{Che52}).
@@ -1612,8 +1631,9 @@ absolutely continuous, and then the bound is strictly larger than $x\Dg_b(\theta
 \end{theorem}
 \noindent(see proof in Subsection~\ref{sec:pf-thm:fluct}.)
 
-\paragraph{Interpretation} For such a pair, the bound of Proposition~\ref{prop:lower}(ii) is
-$x\Dg_b(\theta)/\KL(\theta_b,\lambda_b)$: it counts every sample of $b$ by its divergence. Theorem~\ref{thm:fluct}
+\paragraph{Interpretation} For $\lambda$ alone, Proposition~\ref{prop:lower}(i) gives the bound
+$x\Dg_b(\theta)/\KL(\theta_b,\lambda_b)$, which is $x\GL(\theta)$ when $\lambda$ is the only confusing instance of
+$\theta$. It counts every sample of $b$ by its divergence. Theorem~\ref{thm:fluct}
 counts the samples gathered by $\tl_{\ell-1}$ by $\KL(\theta_b,\lambda_b)$. It counts those of batch $\ell$, allocated
 at $\tl_{\ell-1}$, by $2\Ch_{1/2}(\theta_b,\lambda_b)$ only.
 
@@ -2164,9 +2184,10 @@ every regular instance, determining the exact optimal batch-end constant $\kap{}
 unimodal, Lipschitz and regular linear Bernoulli bandits (and \HY{} attains it without a margin for all
 $x\ge1$ on unstructured Bernoulli bandits). For finite classes the constant is linear in $x$: at least
 $x\GL(\theta)$ for every consistent learner, at most $(1+\varepsilon)x\cw_w(\theta)$ for \FEML{} in $\Mz$, and
-exactly $x\GL(\theta)$ on a two-instance class where the decision cannot err under the truth; when the laws
-have full support it is strictly above $x\GL(\theta)$, because the samples of the last batch count by a
-Bhattacharyya distance.
+exactly $x\GL(\theta)$ on the two-instance class $\Thp$, where the decision cannot err under $\tz$. On the class
+$\Theta_{q,r}$ of two Bernoulli instances with full support, it is strictly above $x\GL(\theta^q)$ at $\theta^q$ for
+every $x>1$, because the samples of the last batch count by twice a Bhattacharyya distance, smaller than
+the divergence.
 
 The limitations are the following.
 \begin{itemize}[leftmargin=*]
@@ -2174,8 +2195,8 @@ The limitations are the following.
 second-order terms are existential; at feasible horizons they dominate (Section~\ref{sec:exp-bsp}).
 \item When $0<\GLb(\theta)<\GL(\theta)$, we do not know whether the two-level bound is attained.
 \item The lower bounds with a $\liminf$ assume logarithmic counts.
-\item On finite classes with full support, the optimal constant is bracketed rather than determined,
-even for two Bernoulli instances.
+\item On finite classes with full support, the optimal constant is in general bracketed rather than
+determined, even at $\theta^q$ on the class $\Theta_{q,r}$ of two Bernoulli instances.
 \end{itemize}
 
 \begin{openquestion}[margin-free, $x\ge1$ and non-Bernoulli structured learners]\label{oq:boundary}
@@ -5401,7 +5422,7 @@ Technique (where) & Earliest source found \\
 Well-sampled set $\Wset_\ell$ with a reference arm, verdict threshold of order $\xg_{\ell-1}^2\log\tl_\ell$ with an ambiguous outcome, net of polylogarithmic size on ambiguity (Definition~\ref{def:bsp}, Lemmas~\ref{lem:bsp-leader}--\ref{lem:bsp-good}) & the learner \HY{} of \citet[Section~5]{INC-P000} \\
 Exploit test by a generalised likelihood ratio against the instances with another optimal arm (Definition~\ref{def:bsp}, (V1)) & \citet[Algorithm~1 and (15)]{DSK20}, who credit it to OSSB \citep{CMP17}; for finite classes, already \citet[Section~IV-B, (4.7)]{ATA89}; new here: the test against the whole class, with the leader restricted to $\Wset_\ell$ \\
 Paced targets $K+\min(\Unet_{\ell+1},\lceil c\,\xg_\ell^2\log t\rceil)$ with the cap $\Unet_{\ell+1}$, and the rule ``first arm below its target, else the leader'' (Definition~\ref{def:bsp}) & the paced phase of \HY{} \citep[Section~5, definition of \HY{}, items (6)--(7)]{INC-P000}, where $c$ is a margin divided by an estimated $\Ki$; new here: the structured allocation, $c=(1+\frac{3\varepsilon}{4})\heta_{\ell,b}$, and the floor $(\log t)^{3/4}$ (the latter in the spirit of the forced exploration of OSSB, \citet[Algorithm~1]{CMP17}) \\
-Strictly convex selection of a unique allocation of the structured linear program, continuous in the instance, with no uniqueness of its minimisers (Lemmas~\ref{lem:bsp-alloc} and~\ref{lem:bsp-continuity}) & \citet[Section~6, (19)--(20) and Proposition~4]{VPG24}, with a quadratic objective over nearly optimal allocations; here a homogeneous $\ell_{1+\sigma}$ objective over all feasible allocations \\
+Strictly convex selection of a unique allocation of the structured linear program, continuous at the regular instances, with no uniqueness of its minimisers (Lemmas~\ref{lem:bsp-alloc} and~\ref{lem:bsp-continuity}) & \citet[Section~6, (19)--(20) and Proposition~4]{VPG24}, with a quadratic objective over nearly optimal allocations; here a homogeneous $\ell_{1+\sigma}$ objective over all feasible allocations \\
 Multi-arm KL concentration by $(1+\alpha)$-peeling of the counts and an exponential product martingale (Lemma~\ref{lem:multi-kl}) & \citet[Theorem~2 and Appendix~B]{MCP14}, in a one-sided form; the lemma is proved again because the two-sided form is used \\
 Hoeffding's inequality with a union bound over the sample sizes (Lemma~\ref{lem:hoeffding-stack}) & \citet[Lemma~B.3]{INC-P000} \\
 Affine rescaling of mean vectors fixing the optimal arm at $\ms$ to check boundary regularity (Lemma~\ref{lem:affine-regular}) & source not known \\

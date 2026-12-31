@@ -548,3 +548,28 @@ statement, proof, label, macro or `\uses` changed.
   in the row of `def:gl` in `sec:attribution`, which had the same omission.
 - SC1.3 (style): fixed after `lem:mle` and in `sec:attribution` (Hay09 defines the one-round value by a supremum over the
   inputs, after (11)).
+
+# Errata E1 and E2, version 3 (2026-12-31, revise, claude-opus-5-6)
+
+Both entries are right; none disputed. Both are about sentences around the results: `thm:fluct`, `cor:twofull`, `cor:order`
+and `lem:bsp-continuity` have the right hypotheses, so no node changes.
+
+- E1: fixed (`sec:related`, `sec:infinite`). Recomputed: on the triangle, $\eta_2=49.51$, $49.65$, $49.66$ for
+  $\delta=0.01$, $10^{-3}$, $10^{-4}$, against $0$ at $\delta=0$. The first fix of the entry was taken (no
+  semicontinuity claim at all) rather than the restriction to Lipschitz bandits, since nothing uses the claim.
+- E2: fixed in every place that it names. Recomputed: (3a) $C=0.9102$, and the bound of `thm:fluct` over $x$ is $0.457$,
+  $0.597$, $0.797$, $0.869$ at $x=1.01$, $2$, $10$, $10^6$; (3b) $\mathrm{KL}=10.361$, $\mathrm{Ch}_{1/2}=0.6954>\log2$. The order
+  of the two ends of `cor:twofull` was checked on a $12\times12$ grid of $(q,r)$ and five values of $x$.
+- Why the abstract says "at an instance where the latter is positive": with two arms, if $C(\theta)>0$ then the other
+  instance is confusing, so it keeps the law of the optimal arm and differs on the other arm only, and `thm:fluct` applies
+  (Bernoulli laws of means in $(0,1)$ are mutually absolutely continuous). With three arms or more the confusing instance may
+  differ on several arms, which `thm:fluct` does not treat: hence "with two arms".
+- Found while reading for the same omission: "Constants and scope" of `sec:main`, the title of `sec:fullsupport`, the
+  interpretation of `thm:fluct` (it quoted `prop:lower`(ii), whose bound is $xC(\theta)$ and not $x\Delta_b/\mathrm{KL}$ when there
+  are other confusing instances; item (i) is the right one), the last limitation of `sec:open`, the VPG24 row of
+  `sec:attribution`. Fixed too.
+- Left as it is: "Degenerate cases" of `sec:exp-feml` ("When $\Lambda(\theta)$ is empty, [...] the regret of FEML is
+  $o(\log t_\ell)$"), true for the learner of that subsection but not for every covering allocation. The question to the
+  owner of 2026-12-30 on this sentence has no answer yet.
+- Check: a script compared all definitions, statements, proofs, algorithms, figures, examples and open questions, the labels,
+  `\uses` and macros with version 2: identical. One heading changes (`sec:fullsupport`).
