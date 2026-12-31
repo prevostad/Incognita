@@ -18,7 +18,8 @@ source space and of the stacks of the arms.
 
 * `isPriorEvidence_sourceData`: the evidence of the source data, on the source space.
 * `priorGame_sourcePlanTestCommit`: the game of the learner.
-* `setIntegral_sourceRegret_le`: `lem:risk` for this game. -/
+* `setIntegral_ptcRegret_le`: `lem:risk` without the randomisation, for any prior data;
+  `setIntegral_sourceRegret_le`: the case of source data. -/
 
 @[expose] public section
 
@@ -53,6 +54,36 @@ lemma not_ptcFallsBack_of_ptcCommits {Θ α ι : Type*} [Fintype α] [Measurable
     cases hj
   · rw [ptcState_eq_of_end e S g T γ X (by simp [hj]) hij, hj] at hi
     cases hi
+
+/-- [INC-P018, Lemma `lem:risk`] on the product of the prior data and of the stacks. -/
+lemma setIntegral_ptcRegret_le {Θ α ι 𝒵 : Type*} [MetricSpace Θ] [CompactSpace Θ] [Nonempty Θ]
+    [Fintype α] [DecidableEq α] [Nonempty α] [MeasurableSpace α] [MeasurableSingletonClass α]
+    [Finite ι] [MeasurableSpace ι] [MeasurableSingletonClass ι] [MeasurableSpace 𝒵]
+    (hK : 2 ≤ Fintype.card α) {M : StructuredModel Θ α ι} (hM : M.HasContinuousDivergences)
+    {S : Schedule α} (e : Fin (Fintype.card α) ≃ α) {T : ℕ} (hT : S.start ≤ T)
+    {P : Θ → Measure 𝒵} [∀ ϑ, IsProbabilityMeasure (P ϑ)] {G : 𝒵 → Θ → EReal}
+    (hG : IsPriorEvidence P G) {θ : Θ} {g : ℝ} (hg : g ∈ Set.Icc (0 : ℝ) 1)
+    (hgθ : ∀ k, 0 < gap (M.target θ) k → g ≤ gap (M.target θ) k) {C : ℝ}
+    (hC : ∀ (e' : Fin (Fintype.card α) ≃ α) (T' n : ℕ), 3 ≤ T' → 1 ≤ n → n ≤ T' →
+        ∫ ω, regret (M.target θ) IT.action n ω
+          ∂(trajMeasure (BatchedBandits.ucbAlg e') (Environment.bandit (M.target θ))) ≤
+            C * Real.log T')
+    {W : Measure (𝒵 × (α → ℕ → ℝ))} (hW : W = (P θ).prod
+      (Measure.infinitePi fun k ↦ Measure.infinitePi fun _ : ℕ ↦ M.target θ k))
+    {F : Set (𝒵 × (α → ℕ → ℝ))} (hF : MeasurableSet F)
+    (hUF : ∀ x, M.PTCFallsBack e S g T (G x.1) x.2 → x ∈ F) :
+    ∫ x in F, onlineRegret (M.target θ) (M.ptcHist e S g T (G x.1) x.2) ∂W ≤
+      (Fintype.card α * S.maxPulls T + C * Real.log T) * W.real F + 1 := by
+  subst hW
+  have hdrop := measurePreserving_drop_randomisation (P θ) (Measure.dirac ()) (M.target θ)
+  have hR : Measurable fun x : 𝒵 × (α → ℕ → ℝ) ↦
+      onlineRegret (M.target θ) (M.ptcHist e S g T (G x.1) x.2) :=
+    (measurable_onlineRegret _ _).comp (measurable_ptcHist e g hG)
+  have h := (bad_events hK hM S e hT hG (Measure.dirac ()) θ hg hgθ).2.2 C hC _
+    (hdrop.measurable hF) (ae_of_all _ fun x hx ↦ hUF (x.1, x.2.2) hx)
+  rw [measureReal_def, hdrop.measure_preimage hF.nullMeasurableSet, ← measureReal_def] at h
+  refine Eq.trans_le ?_ h
+  rw [← hdrop.map_eq, setIntegral_map hF hR.aestronglyMeasurable hdrop.measurable.aemeasurable]
 
 section Source
 
@@ -127,22 +158,9 @@ lemma setIntegral_sourceRegret_le [DecidableEq α] (hK : 2 ≤ Fintype.card α)
       (M.sourceEvidence (S.level T) (S.maxPulls T) (sourceData (ρ T) x.1)) x.2 → x ∈ F) :
     ∫ x in F, onlineRegret (M.target θ) (M.ptcHist e S g T
         (M.sourceEvidence (S.level T) (S.maxPulls T) (sourceData (ρ T) x.1)) x.2) ∂W ≤
-      (Fintype.card α * S.maxPulls T + C * Real.log T) * W.real F + 1 := by
-  subst hW
-  have hG := isPriorEvidence_sourceData (S := S) hK hM hρ hT
-  have hdrop := measurePreserving_drop_randomisation (sourceMeasure (M.source θ))
-    (Measure.dirac ()) (M.target θ)
-  have key : ∀ f : SourceSpace ι × (α → ℕ → ℝ) → ℝ, Measurable f →
-      ∫ x in F, f x ∂((sourceMeasure (M.source θ)).prod
-        (Measure.infinitePi fun k ↦ Measure.infinitePi fun _ : ℕ ↦ M.target θ k)) =
-      ∫ x in (fun x : SourceSpace ι × Unit × (α → ℕ → ℝ) ↦ (x.1, x.2.2)) ⁻¹' F, f (x.1, x.2.2)
-        ∂(priorStackMeasure (sourceMeasure (M.source θ)) (Measure.dirac ()) (M.target θ)) :=
-    fun f hf ↦ by
-      rw [← hdrop.map_eq, setIntegral_map hF hf.aestronglyMeasurable hdrop.measurable.aemeasurable]
-  have h := (bad_events hK hM S e hT hG (Measure.dirac ()) θ hg hgθ).2.2 C hC _
-    (hdrop.measurable hF) (ae_of_all _ fun x hx ↦ hUF (x.1, x.2.2) hx)
-  rw [measureReal_def, hdrop.measure_preimage hF.nullMeasurableSet, ← measureReal_def] at h
-  exact (key _ (measurable_sourceRegret hK hM hρ e g hT θ)).trans_le h
+      (Fintype.card α * S.maxPulls T + C * Real.log T) * W.real F + 1 :=
+  setIntegral_ptcRegret_le hK hM e hT (isPriorEvidence_sourceData (S := S) hK hM hρ hT) hg hgθ hC hW
+    hF hUF
 
 end Source
 

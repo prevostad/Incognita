@@ -61,6 +61,17 @@ section Deterministic
 variable {Θ α ι : Type*} [MeasurableSpace α] [MeasurableSpace ι] [Fintype α] [Nonempty α]
   {M : StructuredModel Θ α ι} {θ : Θ} {T : ℕ} {lam : Θ → EReal}
 
+omit [Fintype α] [Nonempty α] in
+/-- The information of an allocation, in `EReal`, is a real sum: the divergences are finite. -/
+lemma coe_sum_mul_targetKL [TopologicalSpace Θ] (hM : M.HasContinuousDivergences) (A : Finset α)
+    (x : α → ℝ≥0) (ϑ : Θ) : ((∑ k ∈ A, x k * M.targetKL k θ ϑ : ℝ≥0∞) : EReal) =
+      ((∑ k ∈ A, x k * (M.targetKL k θ ϑ).toReal : ℝ) : EReal) := by
+  have hne (k : α) : (x k : ℝ≥0∞) * M.targetKL k θ ϑ ≠ ∞ :=
+    ENNReal.mul_ne_top ENNReal.coe_ne_top (hM.targetKL_ne_top k θ ϑ)
+  rw [← EReal.coe_ennreal_toReal (ENNReal.sum_ne_top.2 fun k _ ↦ hne k),
+    ENNReal.toReal_sum fun k _ ↦ hne k]
+  simp only [ENNReal.toReal_mul, ENNReal.coe_toReal]
+
 open Classical in
 /-- An allocation that costs less than the realised value violates one of its constraints. -/
 lemma exists_alternative_of_lt_realisedValue [TopologicalSpace Θ] (hM : M.HasContinuousDivergences)
@@ -72,15 +83,8 @@ lemma exists_alternative_of_lt_realisedValue [TopologicalSpace Θ] (hM : M.HasCo
   by_contra! hcon
   refine h.not_ge (iInf₂_le x fun ϑ hϑ ↦ ?_)
   have h1 := hcon ϑ hϑ
-  have h2 : ((∑ k ∈ Finset.univ.erase (bestArm (M.target θ)), x k * M.targetKL k θ ϑ : ℝ≥0∞) :
-      EReal) = ((∑ k ∈ Finset.univ.erase (bestArm (M.target θ)),
-        (M.targetKL k θ ϑ).toReal * x k : ℝ) : EReal) := by
-    have hne (k : α) : (x k : ℝ≥0∞) * M.targetKL k θ ϑ ≠ ∞ :=
-      ENNReal.mul_ne_top ENNReal.coe_ne_top (hM.targetKL_ne_top k θ ϑ)
-    rw [← EReal.coe_ennreal_toReal (ENNReal.sum_ne_top.2 fun k _ ↦ hne k),
-      ENNReal.toReal_sum fun k _ ↦ hne k]
-    simp only [ENNReal.toReal_mul, ENNReal.coe_toReal, mul_comm]
-  rw [h2]
+  simp only [mul_comm (M.targetKL _ θ ϑ).toReal] at h1
+  rw [coe_sum_mul_targetKL hM]
   generalize lam ϑ = l at h1 ⊢
   induction l with
   | bot => simp at h1
@@ -88,6 +92,32 @@ lemma exists_alternative_of_lt_realisedValue [TopologicalSpace Θ] (hM : M.HasCo
   | coe l =>
     norm_cast at h1 ⊢
     linarith
+
+/-- If no log-likelihood ratio is below `-s`, the realised value is at most
+`(∑_k Δ_k) (log T + s) / (2 Δ_min²)`, that is, `H_θ (log T + s)`
+[INC-P018, proof of Theorem `thm:finite`, Step 3]. -/
+lemma realisedValue_le_of_neg_le [MetricSpace Θ] [CompactSpace Θ] [Finite ι]
+    [MeasurableSingletonClass α] [MeasurableSingletonClass ι] (hK : 2 ≤ Fintype.card α)
+    (hM : M.HasContinuousDivergences) (hθ : θ ∈ M.uniqueOptimal) {s : ℝ} (hs : 0 ≤ s)
+    (hlam : ∀ ϑ, ((-s : ℝ) : EReal) ≤ lam ϑ) :
+    M.realisedValue θ T lam ≤ ENNReal.ofReal
+      ((∑ k, gap (M.target θ) k) * ((Real.log T + s) / (2 * minGap (M.target θ) ^ 2))) := by
+  classical
+  have h0 := minGap_pos hK hθ
+  have hl : 0 ≤ Real.log T := Real.log_natCast_nonneg T
+  have hy : 0 ≤ (Real.log T + s) / (2 * minGap (M.target θ) ^ 2) := by positivity
+  by_contra! h
+  obtain ⟨ϑ, hϑ, hlt⟩ := exists_alternative_of_lt_realisedValue hM
+    (x := fun _ ↦ ((Real.log T + s) / (2 * minGap (M.target θ) ^ 2)).toNNReal)
+    (lt_of_eq_of_lt (by
+      simp only [allocationCost, Real.coe_toNNReal _ hy, ← Finset.mul_sum]
+      rw [mul_comm]) h)
+  rw [← Finset.sum_mul, Real.coe_toNNReal _ hy] at hlt
+  have h2 := (add_le_add_left (hlam ϑ) _).trans_lt hlt
+  norm_cast at h2
+  have h3 := mul_le_mul_of_nonneg_right (two_mul_minGap_sq_le_sum hK hM hθ hϑ) hy
+  rw [mul_div_cancel₀ _ (by positivity)] at h3
+  linarith
 
 /-- If no log-likelihood ratio is below `-log T`, the realised value is at most
 `(∑_k Δ_k) log T / Δ_min²` [INC-P018, proof of Lemma `lem:lower-finite`, Step 1]. -/
@@ -97,24 +127,8 @@ lemma realisedValue_le_of_neg_log_le [MetricSpace Θ] [CompactSpace Θ] [Finite 
     (hlam : ∀ ϑ, ((-Real.log T : ℝ) : EReal) ≤ lam ϑ) :
     M.realisedValue θ T lam ≤ ENNReal.ofReal
       ((∑ k, gap (M.target θ) k) * (Real.log T / minGap (M.target θ) ^ 2)) := by
-  classical
-  have h0 := minGap_pos hK hθ
-  have hl : 0 ≤ Real.log T := Real.log_natCast_nonneg T
-  by_contra! h
-  obtain ⟨ϑ, hϑ, hlt⟩ := exists_alternative_of_lt_realisedValue hM
-    (x := fun _ ↦ (Real.log T / minGap (M.target θ) ^ 2).toNNReal) (lt_of_eq_of_lt (by
-      simp only [allocationCost, Real.coe_toNNReal _ (show 0 ≤ Real.log T /
-        minGap (M.target θ) ^ 2 by positivity), ← Finset.mul_sum]
-      rw [mul_comm]) h)
-  have h1 := two_mul_minGap_sq_le_sum hK hM hθ hϑ
-  rw [← Finset.sum_mul, Real.coe_toNNReal _ (by positivity)] at hlt
-  have h2 := (add_le_add_left (hlam ϑ) _).trans_lt hlt
-  norm_cast at h2
-  have h3 := mul_le_mul_of_nonneg_right h1
-    (show 0 ≤ Real.log T / minGap (M.target θ) ^ 2 by positivity)
-  have h4 : 2 * minGap (M.target θ) ^ 2 * (Real.log T / minGap (M.target θ) ^ 2) =
-      2 * Real.log T := by field_simp
-  linarith
+  have h := realisedValue_le_of_neg_le (T := T) hK hM hθ (Real.log_natCast_nonneg T) hlam
+  rwa [← two_mul, mul_div_mul_left _ _ two_ne_zero] at h
 
 end Deterministic
 
