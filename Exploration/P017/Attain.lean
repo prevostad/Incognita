@@ -589,7 +589,7 @@ lemma exists_algorithm_le {α : Type*} [Fintype α] [Nontrivial α] [LinearOrder
         (fun k ↦ ENNReal.ofReal (Bandits.gap ν k)) T ω) (add_le_add_left (le_trans (le_of_eq
           (ENNReal.ofReal_sum_of_nonneg fun n _ ↦ by split_ifs <;> positivity).symm)
             (ENNReal.ofReal_le_ofReal (hC₂' (fun n k ↦ rk n (red n (IT.hist n ω)) k)
-              (fun n ↦ sum_pullCount'_eq n _) T hT))) _))
+              (fun n ↦ sum_pullCount' n _) T hT))) _))
       rw [← sum_add_distrib, ← sum_add_distrib]
       refine sum_le_sum fun n _ ↦ ?_
       have hw := prod_le_one (s := range n) fun i _ ↦ prob_le_one

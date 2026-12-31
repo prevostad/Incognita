@@ -86,12 +86,6 @@ lemma lintegral_reduced_succ {α : Type*} [Fintype α] [Nontrivial α] [LinearOr
   subst hred
   rfl
 
-/-- The numbers of blocks of the arms in a run of `n` blocks have the sum `n`. -/
-lemma sum_pullCount'_eq {α : Type*} [Fintype α] [DecidableEq α] (n : ℕ) (h : Fin n → α × ℝ) :
-    ∑ k, pullCount' (𝓞 := Unit) n (fun j ↦ ((), h j)) k = n := by
-  simp only [pullCount']
-  rw [← card_eq_sum_card_fiberwise fun _ _ ↦ mem_coe.2 (mem_univ _), card_univ, Fintype.card_fin]
-
 /-- **Unrolling of the runs** [INC-P017, proof of Theorem `thm:attain`]. `X n` and `A n` are the
 first `n` blocks and the arm of the next one, in a run without tests. The cost `v` of the learner of
 `exists_algorithm_tested` over `T` rounds is at most the cost of this run, where the block `n` has
@@ -258,7 +252,7 @@ lemma lintegral_start_le {α Ω : Type*} [Fintype α] [DecidableEq α] [Measurab
   refine (hall T).trans_eq ?_
   have h1 : ∀ ω, T - s T (X T ω) = 0 := fun ω ↦ by
     refine Nat.sub_eq_zero_of_le ?_
-    calc T = ∑ k, r T (X T ω) k := by rw [hr, sum_pullCount'_eq]
+    calc T = ∑ k, r T (X T ω) k := by rw [hr, sum_pullCount']
       _ ≤ _ := sum_le_sum fun k _ ↦ by
         simpa using card_nsmul_le_sum (range (r T (X T ω) k)) Λ 1 fun i _ ↦ hΛ i
   simp only [h1, hV0, mul_zero, lintegral_zero, add_zero]

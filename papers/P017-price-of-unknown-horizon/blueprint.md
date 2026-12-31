@@ -570,7 +570,7 @@ $\tau_k(t)>M_{c_k}$ for all $t>\theta$; its reward is $Y_a(M_{c_a+1})-Y_a(M_{c_a
 5. **The proof of `thm:attain` and `thm:main`(ii) is a draft** (2026-12-31), in `Exploration/P017/`, not reviewed and
    not counted as proved: the statements `attain_upper`, `main_upper` and `attain_exact` are still open, without markers.
    `Incognita.Exploration.P017.attain_upper`, `main_upper` and `attain_exact` have the frozen types and no `sorry`. It
-   has about 1,900 lines, more than one pull request may add. The files, in the order of their dependencies, with the
+   has about 1,850 lines, more than one pull request may add. The files, in the order of their dependencies, with the
    place where each can go: `AttainHiddenState` (a learner with a hidden state is an algorithm;
    `Incognita/ForLML/SequentialLearning/`), `AttainBlocks` (so is a learner that plays in blocks; same directory),
    `AttainLearner` (the learner with tests), `AttainRun` (its cost along one run), `Attain` (the theorems), the last

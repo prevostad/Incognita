@@ -7,6 +7,7 @@ module
 
 public import Exploration.P017.AttainBlocks
 public import Incognita.StochasticBandits.FollowTheGame
+public import LMLExplore.Probability.ProductMeasure
 
 /-! # P017, `thm:attain`: runs with tests, as one learner
 
@@ -20,7 +21,6 @@ This is a variant of [INC-P017, Definition `def:blockpolicy`]: the test samples 
 instead of a schedule in rounds, each test uses fresh samples, and all the runs have the same first
 size. The theorem only asks for some policy.
 
-* `lintegral_infinitePi_update`: a coordinate of a product law can be drawn again.
 * `exists_algorithm_tested`: the learner, with the dynamic programming inequality of its blocks.
 
 Draft (not reviewed, namespace `Incognita.Exploration.P017`), without `sorry`: a part of the proof
@@ -37,45 +37,6 @@ open scoped ENNReal
 namespace Incognita.Exploration.P017
 
 open Incognita.StochasticBandits.LimitGame
-
-/-- A coordinate of a product law can be drawn again. -/
-lemma lintegral_infinitePi_update {ι X : Type*} [DecidableEq ι] [MeasurableSpace X]
-    (μ : ι → Measure X) [∀ i, IsProbabilityMeasure (μ i)] (i₀ : ι) {f : (ι → X) → ℝ≥0∞}
-    (hf : Measurable f) :
-    ∫⁻ y, ∫⁻ x, f (Function.update x i₀ y) ∂Measure.infinitePi μ ∂μ i₀ =
-      ∫⁻ x, f x ∂Measure.infinitePi μ := by
-  have hu : Measurable fun q : X × (ι → X) ↦ Function.update q.2 i₀ q.1 := by
-    refine measurable_pi_iff.2 fun i ↦ ?_
-    rcases eq_or_ne i i₀ with rfl | hi
-    · simpa using measurable_fst
-    · simp only [Function.update_of_ne hi]
-      fun_prop
-  have h : ((μ i₀).prod (Measure.infinitePi μ)).map (fun q ↦ Function.update q.2 i₀ q.1) =
-      Measure.infinitePi μ := by
-    refine Measure.eq_infinitePi _ fun s t ht ↦ ?_
-    rw [Measure.map_apply hu (.pi s.countable_toSet fun i _ ↦ ht i)]
-    by_cases hi : i₀ ∈ s
-    · have : (fun q : X × (ι → X) ↦ Function.update q.2 i₀ q.1) ⁻¹' (Set.pi s t) =
-          t i₀ ×ˢ Set.pi (s.erase i₀ : Finset ι) t := by
-        ext q
-        simp only [Set.mem_preimage, Set.mem_pi, mem_coe, Set.mem_prod, mem_erase]
-        refine ⟨fun h ↦ ⟨by simpa using h i₀ hi, fun i hi' ↦ by simpa [hi'.1] using h i hi'.2⟩,
-          fun h i his ↦ ?_⟩
-        rcases eq_or_ne i i₀ with rfl | hne
-        · simpa using h.1
-        · simpa [hne] using h.2 i ⟨hne, his⟩
-      rw [this, Measure.prod_prod, Measure.infinitePi_pi _ fun i _ ↦ ht i,
-        mul_prod_erase s (fun i ↦ μ i (t i)) hi]
-    · have : (fun q : X × (ι → X) ↦ Function.update q.2 i₀ q.1) ⁻¹' (Set.pi s t) =
-          Set.univ ×ˢ Set.pi s t := by
-        ext q
-        simp only [Set.mem_preimage, Set.mem_pi, mem_coe, Set.mem_prod, Set.mem_univ, true_and]
-        refine forall₂_congr fun i his ↦ ?_
-        rw [Function.update_of_ne (ne_of_mem_of_not_mem his hi)]
-      rw [this, Measure.prod_prod, measure_univ, one_mul, Measure.infinitePi_pi _ fun i _ ↦ ht i]
-  calc _ = ∫⁻ q, f (Function.update q.2 i₀ q.1) ∂(μ i₀).prod (Measure.infinitePi μ) :=
-        (lintegral_prod _ (hf.comp hu).aemeasurable).symm
-    _ = _ := by rw [← lintegral_map hf hu, h]
 
 variable {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
   [MeasurableSingletonClass α]
@@ -339,8 +300,9 @@ lemma exists_algorithm_tested [DecidableEq α] (π : ∀ n, Kernel (Fin n → α
           Measurable fun q : (ℕ → ℝ) × (α × ℕ → ℝ) ↦ ((y, q.2), q.1)))).trans ?_
         refine (lintegral_lintegral_swap (f := fun y z ↦ ∫⁻ x, f (Function.update x j y, z)
           ∂Measure.infinitePi fun _ ↦ ν a) h2.lintegral_prod_right'.aemeasurable).trans ?_
-        exact lintegral_congr fun z ↦ lintegral_infinitePi_update (fun _ ↦ ν a) j
-          (f := fun x ↦ f (x, z)) (hf.comp (by fun_prop))
+        exact lintegral_congr fun z ↦ by
+          simpa using (Measure.lintegral_infinitePi_update (fun _ ↦ ν a) j (ν a)
+            (f := fun x ↦ f (x, z)) (hf.comp (by fun_prop))).symm
       · obtain ⟨i, hi⟩ : ∃ i, i = (e' (j - ℓ m), (j - ℓ m) / K) := ⟨_, rfl⟩
         have h1 : arm (m, j) = i.1 := (ite_eq_right hj').trans (by rw [hi])
         have h2 : Measurable fun q : (ℝ × (ℕ → ℝ)) × (α × ℕ → ℝ) ↦
@@ -353,8 +315,9 @@ lemma exists_algorithm_tested [DecidableEq α] (π : ∀ n, Kernel (Fin n → α
           Measurable fun q : (ℕ → ℝ) × (α × ℕ → ℝ) ↦ ((y, q.1), q.2))).aemeasurable).trans ?_
         refine (lintegral_lintegral_swap (f := fun y x ↦ ∫⁻ z, f (x, Function.update z i y)
           ∂Measure.infinitePi fun p : α × ℕ ↦ ν p.1) h2.lintegral_prod_right'.aemeasurable).trans ?_
-        exact lintegral_congr fun x ↦ lintegral_infinitePi_update (fun p : α × ℕ ↦ ν p.1) i
-          (f := fun z ↦ f (x, z)) (hf.comp (by fun_prop))
+        exact lintegral_congr fun x ↦ by
+          simpa using (Measure.lintegral_infinitePi_update (fun p : α × ℕ ↦ ν p.1) i (ν i.1)
+            (f := fun z ↦ f (x, z)) (hf.comp (by fun_prop))).symm
   · refine (hVT T).trans_eq ?_
     rw [lintegral_map (hVm T) hst]
     simp only [hpad0]
