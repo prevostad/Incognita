@@ -41,11 +41,11 @@ namespace Incognita.P001
 
 open Incognita.StochasticBandits.LimitGame
 
-/-- There is a limit policy on every finite nonempty set of arms: the policy that gives all the time
-to one arm and observes on it the Brownian motion `ω ↦ ω(t) - ω(0)` of Wiener measure on
+/-- **The policy that pulls one arm**: for every arm `l` there is a limit policy that gives all the
+time to `l`. It observes on `l` the Brownian motion `ω ↦ ω(t) - ω(0)` of Wiener measure on
 `C(ℝ≥0, ℝ)`, relative to its natural filtration (`isLimitPolicy_singleArmPolicy`). -/
-lemma exists_isLimitPolicy {α : Type*} [Fintype α] [Nonempty α] [DecidableEq α] :
-    ∃ Q : Measure (Omega α), IsLimitPolicy α Q := by
+lemma exists_isLimitPolicy_singleArm {α : Type*} [Fintype α] [DecidableEq α] (l : α) :
+    ∃ Q : Measure (Omega α), IsLimitPolicy α Q ∧ ∀ᵐ ω ∂Q, ω.2 = singleArm α l := by
   let W : ℝ≥0 → C(ℝ≥0, ℝ) → ℝ := fun t ω ↦ ω t - ω 0
   have hcont : ∀ ω, Continuous (W · ω) := fun ω ↦ ω.continuous.sub continuous_const
   have hmeas : ∀ t, StronglyMeasurable (W t) := fun t ↦
@@ -53,8 +53,17 @@ lemma exists_isLimitPolicy {α : Type*} [Fintype α] [Nonempty α] [DecidableEq 
   have hB : IsPreBrownianReal W TauCeti.wienerMeasure :=
     TauCeti.isPreBrownianReal_eval_wienerMeasure.congr fun _ ↦
       TauCeti.ae_eval_zero_wienerMeasure.mono fun ω h ↦ by simp [W, h]
-  exact ⟨_, isLimitPolicy_singleArmPolicy (hB.isFilteredPreBrownianReal_natural hmeas) hcont
-    (fun _ ↦ sub_self _) (Classical.arbitrary α)⟩
+  have hW := hB.isFilteredPreBrownianReal_natural hmeas
+  exact ⟨_, isLimitPolicy_singleArmPolicy hW hcont (fun _ ↦ sub_self _) l,
+    (ae_map_iff (measurable_singleArmMap hW hcont l).aemeasurable
+    ((isClosed_singleton (x := singleArm α l)).preimage continuous_snd).measurableSet).2
+      (ae_of_all _ fun _ ↦ rfl)⟩
+
+/-- There is a limit policy on every finite nonempty set of arms: the policy that gives all the time
+to one arm (`exists_isLimitPolicy_singleArm`). -/
+lemma exists_isLimitPolicy {α : Type*} [Fintype α] [Nonempty α] [DecidableEq α] :
+    ∃ Q : Measure (Omega α), IsLimitPolicy α Q :=
+  (exists_isLimitPolicy_singleArm (Classical.arbitrary α)).imp fun _ h ↦ h.1
 
 /-- [INC-P001, Lemma `lem:g-min`(iii)] for `B_K(Π)`, given a limit policy: the infimum
 `B_K(Π) = inf_{Q ∈ 𝒲} ∫ r(Q, h) Π(dh)` is attained (a lower semicontinuous function on the compact

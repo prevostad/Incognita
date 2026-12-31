@@ -775,10 +775,14 @@ public import Incognita.P017.Elimination
 public import Incognita.P017.Escape
 public import Incognita.P017.ExtendedArmsPath
 public import Incognita.P017.Flat
+public import Incognita.P017.Follow
+public import Incognita.P017.FollowClock
+public import Incognita.P017.FollowWindow
 public import Incognita.P017.FreshArms
 public import Incognita.P017.GaussSmooth
 public import Incognita.P017.Informative
 public import Incognita.P017.Invariant
+public import Incognita.P017.InvariantSwitch
 public import Incognita.P017.JumpDynkin
 public import Incognita.P017.KnownAverage
 public import Incognita.P017.LeaderPolicy
@@ -805,6 +809,7 @@ public import Incognita.P017.SelfSimilar
 public import Incognita.P017.SmoothedSum
 public import Incognita.P017.SpiderLaw
 public import Incognita.P017.SpiderPayoff
+public import Incognita.P017.SwitchKernel
 public import Incognita.P017.SwitchPolicy
 public import Incognita.P017.TransferCoupling
 public import Incognita.P017.TransferRegret
