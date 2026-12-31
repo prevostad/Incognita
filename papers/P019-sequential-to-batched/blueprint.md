@@ -48,6 +48,7 @@ What the next ones add is in "Plan of the next pull requests" below.
 | thm:between | frozen | Incognita.Statements.P019.between_regular | (ii); proof: Incognita.P019.between_regular |
 | thm:between | frozen | Incognita.Statements.P019.between_three_laws | (iii); proof: Incognita.P019.between_three_laws |
 | prop:free | frozen | Incognita.Statements.P019.finite_means | proof: Incognita.P019.finite_means |
+| lem:lln | lemma | Incognita.tendsto_measure_exists_mul_add_lt_sum_range | reused (`Incognita/ForMathlib/Probability/StrongLawDeviation.lean`), in a form that implies the paper's: $\mathbb P(\exists n,\ S_n>n(v+\delta)+\beta)\to0$ as $\beta\to\infty$, applied with $\delta=\zeta/(2c)$ and $\beta=\zeta L/2$. The proof of `thm:lower` uses its case of log-likelihood ratios, `Incognita.tendsto_infinitePi_exists_lt_sum_llr` |
 
 ### Checks of the definitions
 
@@ -301,7 +302,19 @@ Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:be
 3. the lemmas on the tests and on `Lift`: `lem:params`, `lem:chain`, `lem:votes`, `lem:oneduel`,
    `lem:errors`, `lem:gain`, `lem:service`, `lem:leader`, `lem:plan`, `lem:levels`;
 4. the remaining definitions `def:pairbox`, `def:unlift`, `def:medians`, and the lemmas of the lower bounds
-   and of the reductions: `lem:lln`, `lem:boxlower`, `lem:pairbox`, `lem:unlift`.
+   and of the reductions: `lem:boxlower`, `lem:pairbox`, `lem:unlift` (`lem:lln` was already in the
+   library).
+
+## Notes on the proofs
+
+- `thm:lower` (`Incognita/P019/LowerBound.lean`): the steps 1 to 3 are the paper's
+  (`exists_tendsto_measureReal_lt_sum_llr`, `exists_tendsto_measureReal_inter_le`,
+  `exists_tendsto_measureReal_counts_le`, `eventually_measureReal_count_le`). The event $E_\ell$ is
+  $\{t_{\ell+2}\le2N_a(t_{\ell+2})\}$, on the count since the first round instead of the count in batch
+  $\ell+2$, so the case $t_{\ell+2}<2t_{\ell+1}$ of Step 4 needs no separate argument.
+- `prop:regular` (`Incognita/P019/RegularPairs.lean`): the paper's proofs, with the common step in
+  `exists_close_of_curve`. In (ii), neither the continuity of the mean nor the hypothesis that $\Theta$ is
+  an interval is used. The value in (iii) is P007's `kinf_gaussian`.
 
 ## Open problems
 
