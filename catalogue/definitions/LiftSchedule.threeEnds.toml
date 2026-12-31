@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LiftSchedule.threeEnds"
+module = "Incognita.BatchedBandits.LiftLevels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:levels"
+meaning = "The schedule of Lift_3: every end is a decision end, and the level in batch l is the ceiling of log t_{l+2}."
+conventions = "The batch of the paper's round t is the one of the round n = t - 1."
+source = "[INC-P019, Definition def:levels]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.LiftSchedule.isSchedule_threeEnds"]
+known_cases = ["Incognita.BatchedBandits.LiftSchedule.threeEnds_testLevel"]
+exclusion = []
+non_vacuity = []

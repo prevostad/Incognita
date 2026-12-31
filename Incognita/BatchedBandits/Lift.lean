@@ -13,9 +13,6 @@ public import Incognita.StochasticBandits.ScreenCorePolicy
 
 /-! # The learner `Lift`
 
-**Draft** of `Incognita/BatchedBandits/Lift.lean`, for the next statements pull request of P019
-(`papers/P019-sequential-to-batched/blueprint.md`).
-
 The learner `Lift` of [INC-P019, Definitions `def:schedule` and `def:lift`]: it turns a sequential
 learner for two arms (a box) into a learner for `K` arms, batched on an imposed grid. At its
 decision ends it compares the arms by chains of duels (`Incognita.BatchedBandits.Duels`).
@@ -431,7 +428,9 @@ variable {α : Type*} [DecidableEq α] [Nonempty α] {n : ℕ}
 
 /-- The **stacks observed** in the rounds `< s` of a history: `histStack s h c i` is the reward of
 the `(i + 1)`-th pull of the arm `c` among these rounds, and `0` if there is none. It is the reward
-table `ScreenCore.tableOf` of the history. -/
+table `ScreenCore.tableOf` of the history. For `s = n` it is the `TransferBandits.observedStack` of
+[INC-P018] (`histStack_eq_observedStack`, in `Incognita.BatchedBandits.RelationsP019`); `lift` needs
+the cutoff `s`, since it decides from the rewards read at its last decision end. -/
 noncomputable def histStack (s : ℕ) (h : Hist Unit α ℝ n) : α → ℕ → ℝ :=
   StochasticBandits.ScreenCore.tableOf s
     (fun i ↦ if hi : i < n then (h ⟨i, hi⟩).action else Classical.arbitrary α)

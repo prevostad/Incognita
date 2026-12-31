@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LiftSchedule.uninformedLevel"
+module = "Incognita.BatchedBandits.LiftLevels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:levels"
+meaning = "The levels of the rounds of the learners without future ends: 1 up to r_1, then max(lambda_{r_k}, ceiling of (1 + eps) y_k^2 log t) for r_k < t <= r_{k+1}."
+conventions = "t is the paper's round. For t > r_1 it is levelOn of P014 on the doubled grid, for the factors sqrt(1 + eps) y_k, rounded up; for t <= r_1 it is 1, where levelOn is max(1, (1 + eps) y_1^2 log r_1)."
+source = "[INC-P019, Definition def:levels]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.LiftSchedule.uninformedLevel_doubling", "Incognita.BatchedBandits.LiftSchedule.uninformedLevel_mono", "Incognita.BatchedBandits.LiftSchedule.uninformedLevel_eq_levelOn"]
+exclusion = []
+non_vacuity = []

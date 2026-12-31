@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.currentLeader"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "The leader of the period of the round n, computed from the history."
+conventions = "Rounds are numbered from 0 (the paper's round t is n = t - 1); the order of the arms is an enumeration e : Fin K ≃ α."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

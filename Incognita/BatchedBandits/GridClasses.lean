@@ -27,6 +27,9 @@ the information models, and the worst-case factor of a learner for imposed grids
   Definition `def:groups`].
 * `worstFactor 𝒢 u`: `sup_{g ∈ 𝒢} limsup_ℓ u g ℓ`, in `[0, ∞]`; `priceFactor π ν a X` is the factor
   `ϱ_{ν,a}(Π, X)` and `groupPriceFactor π ν a X` the factor `ϱ°_{ν,a}(Π, X)`.
+* `longGridClass K X`, `classPriceFactor F π ν a X`: the same class with the condition
+  `Grid.HasLongBatches`, and the factor for a class `F` of reward laws [INC-P019, Definition
+  `def:price`].
 * `SeesUpToPower Y π`: a learner for imposed grids that sees up to the power `Y` [INC-P014, Theorem
   `thm:horizon`].
 
@@ -35,6 +38,8 @@ the information models, and the worst-case factor of a learner for imposed grids
 * `gridClass_mono`, `groupedGridClass_mono`; `doublyExp_mem_gridClass` (witness) and
   `sequential_notMem_gridClass` (exclusion); `hasLongBatches_doublyExp` (witness) and
   `not_hasLongBatches_sequential` (exclusion).
+* `longGridClass_subset_gridClass`, `classPriceFactor_unitLaws_le`: relations to [INC-P014];
+  `doublyExp_mem_longGridClass` (witness), `sequential_notMem_longGridClass` (exclusion).
 * `gridClass_subset_groupedGridClass`: "the class `𝒢°_X` contains `𝒢_X`".
 * `eventually_longEnd_groupIndex_add_two`: "there `r_{k(ℓ)+2} = t_{ℓ+2}` for large `ℓ`".
 * `InfoModel.seesUpToPower_one`: a learner of `𝓜_0` sees up to the power `1`.
@@ -294,6 +299,25 @@ lemma not_hasLongBatches_sequential {K s : ℕ} (hs : max 2 K ≤ s) :
     ¬ (Grid.sequential s hs).HasLongBatches :=
   fun h ↦ not_tendsto_length_div_log_sequential hs h.tendsto_length_div_log
 
+/-- The class **`𝒢_X`** of [INC-P019, Definition `def:price`]: the grids with long batches and
+`limsup_ℓ x_ℓ ≤ X`, in `EReal` as for `gridClass`. The paper takes `X ≥ 1`. -/
+def longGridClass (K : ℕ) (X : ℝ) : Set (Grid K) :=
+  {g | g.HasLongBatches ∧ limsup (fun ℓ ↦ (g.ratio ℓ : EReal)) atTop ≤ X}
+
+/-- **Relation to an existing notion**: this class is contained in the class `𝒢_X` of [INC-P014],
+whose condition on the lengths is weaker. -/
+lemma longGridClass_subset_gridClass (K : ℕ) (X : ℝ) : longGridClass K X ⊆ gridClass K X :=
+  fun _ hg ↦ ⟨hg.2, hg.1.tendsto_length_div_log⟩
+
+/-- **Witness**: the doubly exponential grid. -/
+lemma doublyExp_mem_longGridClass {K s : ℕ} (hs : max 2 K ≤ s) :
+    Grid.doublyExp s hs ∈ longGridClass K 2 :=
+  ⟨hasLongBatches_doublyExp hs, (doublyExp_mem_gridClass hs).1⟩
+
+/-- **Exclusion**: the sequential grid is in no class. -/
+lemma sequential_notMem_longGridClass {K s : ℕ} (hs : max 2 K ≤ s) (X : ℝ) :
+    Grid.sequential s hs ∉ longGridClass K X := fun h ↦ not_hasLongBatches_sequential hs h.1
+
 /-! ### The worst-case factor -/
 
 /-- The **worst case** over a class `𝒢` of grids of the upper limit of a sequence of nonnegative
@@ -330,6 +354,25 @@ noncomputable def priceFactor (π : Grid (Fintype.card α) → Algorithm Unit α
 lemma priceFactor_mono (π : Grid (Fintype.card α) → Algorithm Unit α ℝ) (ν : Kernel α ℝ)
     [IsMarkovKernel ν] (a : α) {X X' : ℝ} (h : X ≤ X') :
     priceFactor π ν a X ≤ priceFactor π ν a X' := worstFactor_mono (gridClass_mono _ h) _
+
+/-- The **worst-case factor** `ϱ_{ν,a}(Π, X) = sup_{g ∈ 𝒢_X} limsup_ℓ 𝒦_a E[N_a(t_ℓ)] / log t_{ℓ+2}`
+for a class `F` of reward laws [INC-P019, Definition `def:price`], in `ℝ≥0∞`: `𝒦_a = 𝒦_F(ν_a, m⋆)`
+and `𝒢_X` is `longGridClass`. The paper defines it for `0 < 𝒦_a < ∞`, where `toReal` changes
+nothing. -/
+noncomputable def classPriceFactor (F : Set (Measure ℝ))
+    (π : Grid (Fintype.card α) → Algorithm Unit α ℝ) (ν : Kernel α ℝ) [IsMarkovKernel ν] (a : α)
+    (X : ℝ) : ℝ≥0∞ :=
+  worstFactor (longGridClass (Fintype.card α) X) fun g ℓ ↦
+    (LMLExplore.Bandits.dInf F (ν a) (⨆ b, ∫ y, id y ∂(ν b))).toReal *
+      (∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ) ∂(trajMeasure (π g) (Environment.bandit ν))) /
+        Real.log (g.t (ℓ + 2))
+
+/-- **Relation to an existing notion**: for the laws on `[0, 1]`, the factor is at most that of
+[INC-P014], whose class of grids is larger. -/
+lemma classPriceFactor_unitLaws_le (π : Grid (Fintype.card α) → Algorithm Unit α ℝ)
+    (ν : Kernel α ℝ) [IsMarkovKernel ν] (a : α) (X : ℝ) :
+    classPriceFactor unitLaws π ν a X ≤ priceFactor π ν a X :=
+  worstFactor_mono (longGridClass_subset_gridClass _ X) _
 
 /-- The **worst-case factor with groups of short batches**
 `ϱ°_{ν,a}(Π, X) = sup_{g ∈ 𝒢°_X} limsup_ℓ 𝒦_a E[N_a(t_ℓ)] / log r_{k(ℓ)+2}` [INC-P014, Definition

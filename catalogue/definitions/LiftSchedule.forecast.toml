@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LiftSchedule.forecast"
+module = "Incognita.BatchedBandits.LiftLevels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:guardlevels"
+meaning = "The schedule of Lift_2^Psi: every end is a decision end, the level in batch l is the forecast i_l, and the confidence is min(1, sqrt(max(0, log t_{l+2} / i_l - 1)))."
+conventions = "For l >= 1."
+source = "[INC-P019, Definition def:guardlevels]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.LiftSchedule.isSchedule_forecast"]
+known_cases = []
+exclusion = []
+non_vacuity = []

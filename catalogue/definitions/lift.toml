@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.lift"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "The learner Lift made from a box, a schedule and a guard: one LML algorithm, the mixture over the seeds of the deterministic learners Lift.seeded."
+conventions = "Rounds are numbered from 0 (the paper's round t is n = t - 1); the order of the arms is an enumeration e : Fin K ≃ α. Without a guard, the statistic is 0 and the confidences are 0."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.isBatched_lift"]
+known_cases = []
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.target"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "The target n_c(t) at a round of level i: min(V_i, m_i (mean cost + 2)) if the plan is available, and V_i otherwise."
+conventions = "u are the seeds of the duels, X the stacks numbered from 0, N the counts at the decision end s_k, and j = i_k is the level of its tests. It is a real number, as in the paper."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Lift.target_le_maxSamples"]
+exclusion = []
+non_vacuity = []

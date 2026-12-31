@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LiftSchedule"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:schedule"
+meaning = "The data of a schedule of Lift: decision ends s_k, levels lambda_t of the rounds, levels i_k of the tests, confidences phi_k."
+conventions = "Data only: the conditions are in LiftSchedule.IsSchedule. The indices are the paper's (k >= 1, t >= 1); the values at 0 are not used."
+source = "[INC-P019, Definition def:schedule]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.LiftSchedule.isSchedule_threeEnds"]
+known_cases = []
+exclusion = []
+non_vacuity = []

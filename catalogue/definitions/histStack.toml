@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.histStack"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "The stacks observed in the rounds < s of a history, completed by 0."
+conventions = "For s = n it is observedStack of P018, read through histPairs; the cutoff s is the last decision end. The paper stops a duel that asks for a missing sample; here it goes on with zeros, and the conditions that use it are false because they need more samples than the count."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.histStack_congr", "Incognita.BatchedBandits.histStack_eq_observedStack"]
+exclusion = []
+non_vacuity = []

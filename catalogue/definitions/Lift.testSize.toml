@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.testSize"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "The size tau_k(c,d) of a test: S_j(c,d) if phi = 0, otherwise the smallest n >= max(1, S_j(c,d)) for which the guard is at least phi j, and infinity if there is none."
+conventions = "u are the seeds of the duels, X the stacks numbered from 0, N the counts at the decision end s_k, and j = i_k is the level of its tests. The value is in ℕ∞."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Lift.testSize_le_iff"]
+exclusion = []
+non_vacuity = []

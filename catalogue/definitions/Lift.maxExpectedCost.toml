@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.maxExpectedCost"
+module = "Incognita.BatchedBandits.LiftFailures"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:cost"
+meaning = "The largest mean cost of the arm a against an optimal arm at level j."
+conventions = "A real supremum, which is a maximum for finitely many arms."
+source = "[INC-P019, Definition def:cost]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Lift.exists_maxExpectedCost_eq"]
+exclusion = []
+non_vacuity = []

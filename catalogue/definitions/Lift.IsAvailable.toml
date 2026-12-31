@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.IsAvailable"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "The plan is available for c at a round of level i: c is rejected, J_i times the mean cost against the leader is at most N_c(s_k), and J_i T_i is at most the count of the leader."
+conventions = "u are the seeds of the duels, X the stacks numbered from 0, N the counts at the decision end s_k, and j = i_k is the level of its tests."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

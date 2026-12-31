@@ -50,6 +50,9 @@ public import Incognita.BatchedBandits.KInf.Deviations
 public import Incognita.BatchedBandits.KInf.Dual
 public import Incognita.BatchedBandits.KInf.Shift
 public import Incognita.BatchedBandits.LastRounds
+public import Incognita.BatchedBandits.Lift
+public import Incognita.BatchedBandits.LiftFailures
+public import Incognita.BatchedBandits.LiftLevels
 public import Incognita.BatchedBandits.LogInequalities
 public import Incognita.BatchedBandits.LowerBound
 public import Incognita.BatchedBandits.LowerBound.Assembly
@@ -68,6 +71,7 @@ public import Incognita.BatchedBandits.RelationsP011
 public import Incognita.BatchedBandits.RelationsP012
 public import Incognita.BatchedBandits.RelationsP014
 public import Incognita.BatchedBandits.RelationsP015
+public import Incognita.BatchedBandits.RelationsP019
 public import Incognita.BatchedBandits.StackEvents
 public import Incognita.BatchedBandits.StackEventsXOne
 public import Incognita.BatchedBandits.StructuredClass

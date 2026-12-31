@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.next"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "The arm pulled at the round n with the seeds u: the least pulled arm up to s_1; then the least pulled arm among those below their target if there is one, and the leader otherwise."
+conventions = "Rounds are numbered from 0 (the paper's round t is n = t - 1); the order of the arms is an enumeration e : Fin K ≃ α."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Lift.pullCount'_next_le", "Incognita.BatchedBandits.Lift.isBelowTarget_next", "Incognita.BatchedBandits.Lift.next_of_forall_not"]
+exclusion = []
+non_vacuity = []

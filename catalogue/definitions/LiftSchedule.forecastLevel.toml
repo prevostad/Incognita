@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LiftSchedule.forecastLevel"
+module = "Incognita.BatchedBandits.LiftLevels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:guardlevels"
+meaning = "The forecast i_l of log t_{l+2}: the maximum over 1 <= n <= l of the ceilings of (log t_{n+1})^2 / log t_n."
+conventions = "For l >= 1."
+source = "[INC-P019, Definition def:guardlevels]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

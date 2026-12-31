@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.testCost"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:duel"
+meaning = "The sum S_j(c,d) of the costs of the first m_j duels of the chain (c,d) of level j."
+conventions = "u are the seeds, X the stacks."
+source = "[INC-P019, Definition def:duel]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

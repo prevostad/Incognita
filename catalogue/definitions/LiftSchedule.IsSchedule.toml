@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LiftSchedule.IsSchedule"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:schedule"
+meaning = "The data form a schedule on the grid g: the s_k are increasing ends of g with s_1 = t_1, the levels are positive and non-decreasing with i_k <= lambda_{s_k}, the confidences are in [0,1]."
+conventions = "A learner without a guard has the confidences 0."
+source = "[INC-P019, Definition def:schedule]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.LiftSchedule.isSchedule_threeEnds", "Incognita.BatchedBandits.LiftSchedule.isSchedule_twoEnds", "Incognita.BatchedBandits.LiftSchedule.isSchedule_forecast", "Incognita.BatchedBandits.LiftSchedule.isSchedule_uninformed"]
+known_cases = []
+exclusion = []
+non_vacuity = []

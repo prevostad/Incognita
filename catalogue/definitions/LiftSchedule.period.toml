@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LiftSchedule.period"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "The period k of the round n: the largest k >= 1 with s_k <= n, that is s_k < t <= s_{k+1} for t = n + 1; 0 before the first decision end."
+conventions = "Rounds are numbered from 0."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.LiftSchedule.IsSchedule.period_eq_iff"]
+exclusion = []
+non_vacuity = []

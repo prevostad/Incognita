@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.doublingEnd"
+module = "Incognita.BatchedBandits.LiftLevels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:levels"
+meaning = "The ends r_k kept by the learners without future ends: r_1 = t_1 and r_{k+1} is the first end that is at least 2 r_k."
+conventions = "r_0 = 0."
+source = "[INC-P019, Definition def:levels]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.doublingEnd_one", "Incognita.BatchedBandits.Grid.two_mul_doublingEnd_le"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.leader"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "The leader: the arm of W_k with the largest number of wins, the first one in case of ties; the first arm if W_k is empty."
+conventions = "u are the seeds of the duels, X the stacks numbered from 0, N the counts at the decision end s_k, and j = i_k is the level of its tests."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Lift.leader_mem_wellSampled"]
+exclusion = []
+non_vacuity = []

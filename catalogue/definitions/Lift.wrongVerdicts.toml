@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.wrongVerdicts"
+module = "Incognita.BatchedBandits.LiftFailures"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:bad"
+meaning = "The event B^2_j: for an optimal arm o and a sub-optimal arm d, at least (1 - eta_j) m_j of the first m_j verdicts say that o is worse than d."
+conventions = "A set of pairs (seeds, stacks); the law is chosen by the statements. The order of the arms is an enumeration e : Fin K ≃ α."
+source = "[INC-P019, Definition def:bad]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

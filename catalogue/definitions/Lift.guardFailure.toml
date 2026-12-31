@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.guardFailure"
+module = "Incognita.BatchedBandits.LiftFailures"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:bad"
+meaning = "The event B^4_j with a guard: for a sub-optimal arm c and an optimal arm o, S_j is too small, or it is not 0 and the guard is smaller than b_{c,o} S_j."
+conventions = "A set of pairs (seeds, stacks); the law is chosen by the statements. The order of the arms is an enumeration e : Fin K ≃ α. The constants b are arguments; without a guard the paper's event is empty."
+source = "[INC-P019, Definition def:bad]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

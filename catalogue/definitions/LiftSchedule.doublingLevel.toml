@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LiftSchedule.doublingLevel"
+module = "Incognita.BatchedBandits.LiftLevels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:levels"
+meaning = "The levels at the ends r_k: 1 at r_1, then the maximum of the previous one and of the ceiling of (1 + eps) y_k^2 log r_{k+1}."
+conventions = "y stands for the paper's x-hat (or X). For k >= 2 the level at r_k is levelOn of P014 at r_k, rounded up (uninformedLevel_doubling, uninformedLevel_eq_levelOn)."
+source = "[INC-P019, Definition def:levels]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.LiftSchedule.uninformedLevel_doubling"]
+exclusion = []
+non_vacuity = []

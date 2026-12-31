@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.worseVotes"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:duel"
+meaning = "The number of the first r duels of the chain (c,d) of level j whose verdict is 'c is worse than d'."
+conventions = "u are the seeds, X the stacks."
+source = "[INC-P019, Definition def:duel]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.duelPulls"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:duel"
+meaning = "The variable Xi_{j,k+1}(c,d): the number of pulls of its first arm by the box in the duel k of the chain (c,d) of level j."
+conventions = "u are the seeds, X the stacks; duels are numbered from 0."
+source = "[INC-P019, Definition def:duel]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

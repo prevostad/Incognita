@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.liftTwoFactor"
+module = "Incognita.BatchedBandits.LiftLevels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:guardlevels"
+meaning = "The learner Lift_2^{X,eps}: Lift without a guard, with the schedule LiftSchedule.twoEnds."
+conventions = "A family indexed by the grid; the paper takes X >= 1."
+source = "[INC-P019, Definition def:guardlevels]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.isBatched_liftTwoFactor"]
+known_cases = []
+exclusion = []
+non_vacuity = []
