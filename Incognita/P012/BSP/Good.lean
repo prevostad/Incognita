@@ -13,8 +13,8 @@ public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
 `bsp_good_batches`: `∑_{j ≥ ℓ_2} (K + U_{j+1}) P_θ(ĉ_j = a, 𝒢_jᶜ) < ∞` under `BSP(ε)` at a regular
 instance [INC-P012, Lemma `lem:bsp-good`].
 
-* `BSP.isGood_of_accurate`: Steps 1 to 4 of the paper's proof, from the deterministic lemmas of
-  `Incognita/P012/BSP/GoodStep.lean`.
+* `BSP.isCertified_of_accurate`, `BSP.isGood_of_accurate`: Steps 1 to 4 of the paper's proof, from
+  the deterministic lemmas of `Incognita/P012/BSP/GoodStep.lean`.
 * `BSP.exists_inaccurate_le`: Step 5, the probability that the leader is `a` and the means are
   inaccurate is at most `C L e^{-c L^{3/4}}`, `L = log t_ℓ`.
 * The sum is then bounded by the series of the wrong leaders (`bsp_wrong_leader_summable`) and by
@@ -48,6 +48,70 @@ lemma ae_feedback_eq_zero_or_eq_one [Finite α] (alg : Algorithm Unit α ℝ) {�
 
 lemma radius_nonneg {K : ℕ} (g : Grid K) (ℓ : ℕ) : 0 ≤ BSP.radius g ℓ :=
   Real.rpow_nonneg (Real.log_natCast_nonneg _) _
+
+/-- [INC-P012, proof of Lemma `lem:bsp-good`, Steps 1 to 3] Let `ℓ ≥ 1` be a rank satisfying the
+conditions of the paper's `ℓ_2`, and `η ≥ 0` weights such that the constraints of `η` at the
+empirical means `m̂(t_{ℓ+1})` hold up to the factor `1 - ε/20`. If the leader is `a = a⋆(θ)` at
+`t_ℓ` and `t_{ℓ+1}`, the allocation at `t_ℓ` is at least `(1 - ε/20) η`, and the empirical means are
+accurate at `t_{ℓ+1}`, then the leader is certified at `t_{ℓ+1}`. -/
+lemma isCertified_of_accurate {O : ℕ → Ω → Unit} {A : ℕ → Ω → α} {Y : ℕ → Ω → ℝ} {ω : Ω}
+    {e : Fin (Fintype.card α) ≃ α} {g : Grid (Fintype.card α)} {ℓ : ℕ}
+    (hΘ : Θ ⊆ bernoulliClass α) (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
+    (hrun : ∀ n, A n ω = BSP.next Θ e ε g n (history O A Y n ω))
+    (hbin : ∀ n, Y n ω = 0 ∨ Y n ω = 1) (hℓ : 1 ≤ ℓ)
+    (hlong : 2 * Fintype.card α * (Fintype.card α + g.netSize 2 (ℓ + 1)) ≤
+      (g.t (ℓ + 1) : ℝ) - g.t ℓ)
+    (hG5 : (1 - ε / 20) * Real.log (g.t (ℓ + 1)) ≤ Real.log ((g.t (ℓ + 1) : ℝ) / 2))
+    (hG7 : BSP.threshold ε g (ℓ + 1) ≤
+      ((g.t (ℓ + 1) : ℝ) - g.t ℓ) * Real.log (g.t (ℓ + 1)) ^ (-(1 / 2 : ℝ)))
+    {θ : Kernel α ℝ} {η : α → ℝ} (hη : ∀ b, 0 ≤ η b)
+    {δ₀ Δ : ℝ} (hΔ : 0 < Δ) (hgap : ∀ b, b ≠ bestArm θ → Δ ≤ meanVec θ (bestArm θ) - meanVec θ b)
+    (hδΔ : δ₀ < Δ / 4) (h01 : ∀ b, δ₀ < meanVec θ b ∧ δ₀ < 1 - meanVec θ b)
+    (hP1 : ∀ l ∈ BSP.localAlternatives Θ (fun b ↦ empMean A Y b (g.t (ℓ + 1)) ω) (bestArm θ)
+      (BSP.radius g (ℓ + 1)), ENNReal.ofReal (1 - ε / 20) ≤ ∑ b ∈ univ.erase (bestArm θ),
+        ENNReal.ofReal (η b) * LMLExplore.klBer (empMean A Y b (g.t (ℓ + 1)) ω) (meanVec l b))
+    (hall : ∀ b, b ≠ bestArm θ → (1 - ε / 20) * η b ≤
+      BSP.batchAllocation Θ e ε g ℓ (history O A Y (g.t ℓ) ω) b)
+    (hR1' : BSP.radius g (ℓ + 1) ≤ δ₀)
+    (hR2 : ∀ b, (1 + 3 * ε / 4) * g.ratio ℓ ^ 2 * η b * Real.log (g.t (ℓ + 1)) ≤
+      g.netSize 2 (ℓ + 1))
+    (hR3 : BSP.threshold ε g (ℓ + 1) ≤ Δ ^ 2 / 8 * g.netSize 2 (ℓ + 1))
+    (hlead : BSP.leader e g ℓ (history O A Y (g.t ℓ) ω) = bestArm θ)
+    (hlead' : BSP.leader e g (ℓ + 1) (history O A Y (g.t (ℓ + 1)) ω) = bestArm θ)
+    (hA' : ∀ b, |empMean A Y b (g.t (ℓ + 1)) ω - meanVec θ b| ≤ δ₀) :
+    BSP.IsCertified Θ e ε g (ℓ + 1) (history O A Y (g.t (ℓ + 1)) ω) := by
+  have hpm : HY.pseudoMean 0 (history O A Y (g.t (ℓ + 1)) ω) (g.t (ℓ + 1)) =
+      fun b ↦ empMean A Y b (g.t (ℓ + 1)) ω := funext fun b ↦ pseudoMean_zero_history _ b
+  have hv01 (b : α) : empMean A Y b (g.t (ℓ + 1)) ω ∈ Set.Ioo (0 : ℝ) 1 := by
+    have h := abs_le.mp (hA' b)
+    exact ⟨by linarith [h.1, (h01 b).1], by linarith [h.2, (h01 b).2]⟩
+  -- Step 1
+  have hgapv (b : α) (hb : b ≠ bestArm θ) :
+      Δ / 2 < empMean A Y (bestArm θ) (g.t (ℓ + 1)) ω - empMean A Y b (g.t (ℓ + 1)) ω := by
+    linarith [(abs_le.mp (hA' (bestArm θ))).1, (abs_le.mp (hA' b)).2, hgap b hb]
+  have hB : BSP.IsBinary (history O A Y (g.t (ℓ + 1)) ω) (g.t (ℓ + 1)) :=
+    (isBinary_history le_rfl).mpr fun i _ ↦ hbin i
+  refine ⟨hB, ?_, ?_, ?_, ?_⟩
+  · -- Steps 2 and 3
+    rw [BSP.testStat, ite_eq_left hB, hlead', hpm]
+    refine le_iInf₂ fun l hl ↦ ?_
+    simp only [HY.count_history le_rfl]
+    have hIcc (b : α) := Set.Ioo_subset_Icc_self (hv01 b)
+    by_cases hcert : BSP.IsCertified Θ e ε g ℓ (history O A Y (g.t ℓ) ω)
+    · exact threshold_le_sum_of_isCertified_prev hΘ hε hrun hℓ hlong hG5 hG7 hη hR2 hlead hcert
+        hall hIcc hP1 hl.1 hl.2
+    · refine ofReal_le_sum_of_le_count (hΘ hl.1) hl.2 hIcc (half_pos hΔ).le
+        (fun b hb ↦ (hgapv b hb).le) (fun b ↦ (Nat.le_add_left _ _).trans
+          (((bsp_batch_bounds hΘ e hε g O A Y ω hrun hℓ rfl).2 hlong).2.1 hcert b).1)
+        (hR3.trans_eq (by ring))
+  · rw [hpm]
+    exact hv01
+  · rw [hlead', hpm]
+    intro b hb
+    linarith [hgapv b hb]
+  · rw [hlead', hpm]
+    intro b hb
+    linarith [hgapv b hb]
 
 /-- [INC-P012, proof of Lemma `lem:bsp-good`, Steps 1 to 4] Let `ℓ ≥ 1` be a rank satisfying the
 conditions of the paper's `ℓ_2`; in (R1), `ρ ≤ δ₀ < Δ/4` is enough. If the leader is `a = a⋆(θ)` at
@@ -92,39 +156,13 @@ lemma isGood_of_accurate {O : ℕ → Ω → Unit} {A : ℕ → Ω → α} {Y : 
   have hIoo {v : α → ℝ} (hv : ∀ b, |v b - meanVec θ b| ≤ δ₀) (b : α) : v b ∈ Set.Ioo (0 : ℝ) 1 := by
     have h := abs_le.mp (hv b)
     exact ⟨by linarith [h.1, (h01 b).1], by linarith [h.2, (h01 b).2]⟩
-  have hv01 := hIoo hA'.1
-  have hP' := hP _ hv01 hA'.1 _ ⟨radius_nonneg g _, hR1'⟩
-  -- Step 1
-  have hgapv (b : α) (hb : b ≠ bestArm θ) :
-      Δ / 2 < empMean A Y (bestArm θ) (g.t (ℓ + 1)) ω - empMean A Y b (g.t (ℓ + 1)) ω := by
-    linarith [(abs_le.mp (hA'.1 (bestArm θ))).1, (abs_le.mp (hA'.1 b)).2, hgap b hb]
-  have hB : BSP.IsBinary (history O A Y (g.t (ℓ + 1)) ω) (g.t (ℓ + 1)) :=
-    (isBinary_history le_rfl).mpr fun i _ ↦ hbin i
+  have hP' := hP _ (hIoo hA'.1) hA'.1 _ ⟨radius_nonneg g _, hR1'⟩
   have hC : BSP.IsCertified Θ e ε g (ℓ + 1) (history O A Y (g.t (ℓ + 1)) ω) := by
-    refine ⟨hB, ?_, ?_, ?_, ?_⟩
-    · -- Steps 2 and 3
-      rw [BSP.testStat, ite_eq_left hB, hlead', hpm]
-      refine le_iInf₂ fun l hl ↦ ?_
-      simp only [HY.count_history le_rfl]
-      have hIcc (b : α) := Set.Ioo_subset_Icc_self (hv01 b)
-      by_cases hcert : BSP.IsCertified Θ e ε g ℓ (history O A Y (g.t ℓ) ω)
-      · refine threshold_le_sum_of_isCertified_prev hΘ hε hrun hℓ hlong hG5 hG7
-          (fun b ↦ hη ▸ allocation_nonneg _ _ _ _ _ b) hR2 hlead hcert (fun b hb ↦ ?_) hIcc
-          hP'.1 hl.1 hl.2
-        rw [BSP.batchAllocation, hlead, hpm]
-        exact ((hP _ (hIoo hA.1) hA.1 _ ⟨radius_nonneg g _, hR1⟩).2 hA.2 b hb).1
-      · refine ofReal_le_sum_of_le_count (hΘ hl.1) hl.2 hIcc (half_pos hΔ).le
-          (fun b hb ↦ (hgapv b hb).le) (fun b ↦ (Nat.le_add_left _ _).trans
-            (((bsp_batch_bounds hΘ e hε g O A Y ω hrun hℓ rfl).2 hlong).2.1 hcert b).1)
-          (hR3.trans_eq (by ring))
-    · rw [hpm]
-      exact hv01
-    · rw [hlead', hpm]
-      intro b hb
-      linarith [hgapv b hb]
-    · rw [hlead', hpm]
-      intro b hb
-      linarith [hgapv b hb]
+    refine isCertified_of_accurate hΘ hε hrun hbin hℓ hlong hG5 hG7
+      (fun b ↦ hη ▸ allocation_nonneg _ _ _ _ _ b) hΔ hgap hδΔ h01 hP'.1 (fun b hb ↦ ?_) hR1' hR2
+      hR3 hlead hlead' hA'.1
+    rw [BSP.batchAllocation, hlead, hpm]
+    exact ((hP _ (hIoo hA.1) hA.1 _ ⟨radius_nonneg g _, hR1⟩).2 hA.2 b hb).1
   -- Step 4
   refine ⟨hlead', hC, fun b hb ↦ ?_⟩
   rw [BSP.batchAllocation, hlead', hpm, ← hη]
