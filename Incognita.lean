@@ -764,11 +764,14 @@ public import Incognita.P017.Informative
 public import Incognita.P017.Invariant
 public import Incognita.P017.JumpDynkin
 public import Incognita.P017.KnownAverage
+public import Incognita.P017.LeaderPolicy
 public import Incognita.P017.LikelihoodClock
 public import Incognita.P017.LinearReward
 public import Incognita.P017.LocalFamily
 public import Incognita.P017.LowerWindow
+public import Incognita.P017.MergeArms
 public import Incognita.P017.OneRun
+public import Incognita.P017.OptSpider
 public import Incognita.P017.PerturbedArms
 public import Incognita.P017.Pulled
 public import Incognita.P017.RequestLaw
