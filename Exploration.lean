@@ -6,3 +6,11 @@ public import Exploration.P001.StrongModelDrafts
 public import Exploration.P004.Counter
 public import Exploration.P004.KInf
 public import Exploration.P006.DoubleFormalisation
+public import Exploration.P017.Window
+public import Exploration.P017.WindowClock
+public import Exploration.P017.WindowExit
+public import Exploration.P017.WindowLaw
+public import Exploration.P017.WindowLimit
+public import Exploration.P017.WindowPayoff
+public import Exploration.P017.WindowRisk
+public import Exploration.P017.WindowTime

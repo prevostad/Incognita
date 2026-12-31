@@ -780,6 +780,7 @@ public import Incognita.P017.MergeArms
 public import Incognita.P017.OneRun
 public import Incognita.P017.OptSpider
 public import Incognita.P017.PerturbedArms
+public import Incognita.P017.PriorLimit
 public import Incognita.P017.Pulled
 public import Incognita.P017.RequestLaw
 public import Incognita.P017.RequestPath
