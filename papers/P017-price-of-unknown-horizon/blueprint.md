@@ -564,9 +564,22 @@ $\tau_k(t)>M_{c_k}$ for all $t>\theta$; its reward is $Y_a(M_{c_a+1})-Y_a(M_{c_a
    bound that does not depend on $N$, and a limit policy as $N\to\infty$ has the bound without this term.
 4. **The proof of `lem:window`** (solved: `Incognita.P017.window`, see its row). The files `Window*.lean` of
    `Exploration/P017/` are the first draft of this proof: nothing uses them, and `Incognita/P017/WindowPath.lean` and
-   `Incognita/P017/Window.lean` replace them. Only `WindowLaw.lean` has a statement that is not in the final proof and
-   that `lem:blowup` may need: the rewards and the clocks on a window, in its units, have the law of a limit policy
-   (`isLimitPolicy_windowLaw`).
+   `Incognita/P017/Window.lean` replace them. The one statement of these drafts that `lem:blowup` needs, that the
+   rewards and the clocks on a window, in its units, have the law of a limit policy, is now
+   `Incognita.P017.isLimitPolicy_windowLaw`, in `Incognita/P017/WindowLaw.lean`.
 5. **The proof of `thm:attain` and `thm:main`(ii)** (solved: `Incognita.P017.attain_upper`, `main_upper` and
    `attain_exact`, see their rows). The files `Attain*.lean` of `Exploration/P017/` are the first draft of this proof:
    nothing uses them, and `Incognita/P017/Attain.lean` replaces them.
+6. **The proof of `lem:blowup` is a draft** (2026-12-31), in `Exploration/P017/`, not reviewed and not counted as
+   proved: the statement `blowup` is still open, without a marker. `Incognita.Exploration.P017.blowup` has the frozen
+   type and no `sorry`. With its tools it has about 2,100 lines, more than one pull request may add. The tools are in
+   `Incognita/P017/`: `WindowLaw.lean` (the law on a window), `LocalPayoff.lean` (the local payoff under weak limits, and
+   for policies that pull only the arms of $J$) and `TieLinear.lean` (`(eq:taylor)`). The two files `BlowupWindow.lean`
+   and `Blowup.lean` of `Exploration/P017/` are the rest, and move to `Incognita/P017/` in the next pull request. The plan
+   is that of the paper: (i) from the exit probability and `(eq:taylor)`, (ii) by comparing $Q$ with a competitor on the
+   window, in `lem:window`. Four points are different, for convenience. (1) That no arm outside $J$ is pulled in the
+   limit comes from the same comparison, where the time outside $J$ has a penalty $A$ for every $A\ge0$, and not from
+   `lem:follow`. (2) The states on the window are compared with the state at its start, without the representation of
+   the rewards by $X-\bar X(u)\tau$. (3) The limit in the local payoff, whose integrand is not continuous, uses Vitali's
+   and Tietze's theorems. (4) A policy on the arms of $J$ is seen as a policy on all the arms by
+   `Incognita.P017.exists_isLimitPolicy_merge`. The hypothesis $\lvert a^0\rvert<1$ is not used.
