@@ -791,6 +791,7 @@ public import Incognita.P017.LeaderPolicy
 public import Incognita.P017.LikelihoodClock
 public import Incognita.P017.LinearReward
 public import Incognita.P017.LocalFamily
+public import Incognita.P017.LocalPayoff
 public import Incognita.P017.LowerWindow
 public import Incognita.P017.MergeArms
 public import Incognita.P017.OneRun
@@ -813,6 +814,7 @@ public import Incognita.P017.SpiderLaw
 public import Incognita.P017.SpiderPayoff
 public import Incognita.P017.SwitchKernel
 public import Incognita.P017.SwitchPolicy
+public import Incognita.P017.TieLinear
 public import Incognita.P017.TransferCoupling
 public import Incognita.P017.TransferRegret
 public import Incognita.P017.TwoArmLeader
@@ -824,6 +826,7 @@ public import Incognita.P017.ValueMono
 public import Incognita.P017.ValueWindow
 public import Incognita.P017.VirtualReward
 public import Incognita.P017.Window
+public import Incognita.P017.WindowLaw
 public import Incognita.P017.WindowPath
 public import Incognita.P017.Witnesses
 public import Incognita.P018.BadEventCost
