@@ -131,6 +131,7 @@ and its witness is `Incognita.P018.<name>_satisfiable`, in `Incognita/P018/Witne
 | lem:explore | proved | `Incognita.P018.short_explorations` | in `Incognita/P018/ShortExplorations.lean`, as in the paper. The points of def:apaths exist (`Incognita.P018.exists_isEpochPath`, from `lem:paths`), and the paths are nondecreasing (`Incognita.P018.epochPath_mono`). The bound of the exploration is `Incognita.P018.card_aptExploration_le`. The paper uses without comment that the estimate of an epoch is the same in all the later histories: this is `Incognita.P018.aptEstimate_aptHist_eq`, since the step (E1) ends in its epoch (`Incognita.P018.exists_estimateTime`). That the divergences are continuous is not used |
 | lem:purchases | proved | `Incognita.P018.sufficient_purchases` | in `Incognita/P018/SufficientPurchases.lean` and `Incognita/P018/SafeEstimates.lean`, as in the paper. The weight of the old estimates is `Incognita.P018.eventually_one_sub_sum_epochWeight_le`; the paths of the recent ones, from `lem:cost`, are `Incognita.P018.exists_recent_paths`; the test is `Incognita.P018.exists_test_fails_of_playsUCB` and `Incognita.P018.logEpoch_le_totalEvidence`. That the sizes are size rules is not used |
 | lem:epochs | proved | `Incognita.P018.late_explorations` | in `Incognita/P018/LateExplorations.lean` and `Incognita/P018/EpochRun.lean`, as in the paper. The paper uses without comment that an epoch is its exploration followed by one phase, a commitment or UCB1, until its end: this is `Incognita.P018.exists_epoch_end`. Steps 1 and 2 are `Incognita.P018.lintegral_epochRegret_le`, for fixed source data, with the facts on a stopped exploration that `lem:risk` uses too (`Incognita.P018.onlineRegret_restart_ucb`, `Incognita.P018.setLIntegral_exp_laplaceEvidence_le`, `Incognita.P018.setLIntegral_shift_eq`). The number of epochs is `Incognita.P018.cast_le_two_mul_log_logEpoch_sq`: `u ≤ 2 (log L_u)²`, from `w_u ≤ log L_u`, in place of `C L^{1/8} log L` (for convenience). Claim (a) is `Incognita.P018.anytimePlanTestCommit_consistent`, and Step 3 is `Incognita.P018.measure_exists_not_good_le`. That the divergences are continuous and that `θ ∈ Θ_1` are not used |
+| thm:price | proved | `Incognita.P018.price_upper` | (i), in `Incognita/P018/PriceUpper.lean`, as in the paper, for `Anytime Plan-Test-Commit` with a slow schedule. Step 1 is `Incognita.P018.onlineCount_lt_of_mem_aptExploration` (an arm is pulled in an exploration below its goals only), `Incognita.P018.exists_runTarget_le_add` (the targets hardly decrease) and `Incognita.P018.aptLateRegret_le_sum`; Step 2 is `Incognita.P018.eventually_aptLateRegret_le`. The value at the sizes `N'(T)/L` is compared with that at `c_T` by the convexity of the closed value (`Incognita.P018.closedValue_mul_le`), in place of its uniform continuity (for convenience) |
 | thm:finite | theorem | `lower_finite` (i), `finite_upper` (ii) | frozen; decisions 28, 32 |
 | prop:literal | proposition | `literal_failure` | frozen; decisions 5, 33 |
 | prop:fixed | proposition | `fixed_parameters` | frozen; decision 34 |
@@ -592,9 +593,20 @@ never a hypothesis: it follows from `θ ∈ Θ`, and `mean_tv_kl`, `model_contin
 
 ## Plan of the next pull requests
 
-Every result of the paper has its frozen statements. The next pull requests prove them. The statement `price_upper`
-(`thm:price`(i)) follows from the four lemmas on `Anytime Plan-Test-Commit`, with `goods_values` and
-`value_continuous`.
+Every result of the paper has its frozen statements. Four of them remain to prove: `price_lower`
+(`thm:price`(ii)), `three_scenarios`, `literal_failure` and `fixed_parameters`.
+
+1. `price_lower`: a complete proof, without `sorry` and with the text of the frozen statement, is in
+   `Exploration/P018/PriceModel.lean` (the constraints, the model and its values) and
+   `Exploration/P018/PriceLower.lean` (the rest). With `price_upper` it exceeded the size of one pull request. The
+   next one moves the two files to `Incognita/P018/`, with the namespace `Incognita.P018`, and adds the marker.
+   Differences with the paper, for convenience: the horizons are `⌊exp(s_{i+1} A^r)⌋` and the sizes powers of an
+   integer `A`, so that the upper bound of the values is exact; the constraints of `P_i` come from the
+   Minkowski-Weyl theorem of Tau Ceti; one large `r` replaces the limits along a subsequence, with purchases that
+   suffice up to a factor `1 - ε`.
+2. `three_scenarios` can use two lemmas of this draft: `integral_onlineCount_mono` (the mean numbers of pulls of an
+   anytime learner grow with the horizon) and `eventually_le_integral_evidence` (they provide the evidence `log T`).
+   It also needs numerical bounds of logarithms.
 
 ## Open problems
 
