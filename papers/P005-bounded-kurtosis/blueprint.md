@@ -16,7 +16,9 @@ Open problems for the reason of the order). Every result of the paper now has it
 statements. The fifth froze the last sentence of `thm:deviation`, "the events are measurable"
 (statement correction SC1, 1 statement). The sixth froze the claims of the paragraph "Why $\kappa$
 must be known" of Section `sec:upper`, a consequence of `cor:exact` (statement correction SC2, 1
-statement).
+statement). The seventh froze two paragraphs of Section `sec:lower`, "Failure at Dirac masses" after
+`prop:regularity` (SC3) and "Structure of the optimal alternatives" after `prop:dual` (SC4), 2
+statements; the errata E1 and E2, revised in version 3 of the paper, change no frozen statement.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -38,6 +40,7 @@ statement).
 | prop:dual | frozen | Incognita.Statements.P005.normalisedKinf_dual | (iv), both cases; proof `Incognita.P005.normalisedKinf_dual` (`Incognita/P005/AllLaws.lean`), `lem:alllaws` without the upper semicontinuity |
 | prop:dual | frozen | Incognita.Statements.P005.kinf_dual | (v), (`eq:dual`); proof `Incognita.P005.kinf_dual` (`Incognita/P005/AllLaws.lean`), (i) then (iv) for each $\tau_{c,s}P$, as in the paper |
 | prop:dual | frozen | Incognita.Statements.P005.normalisedKinf_finite_support | (vi); proof `Incognita.P005.normalisedKinf_finite_support` (`Incognita/P005/FiniteSupport.lean`), `lem:finite` applied to the atoms of `R` (`finite_duality_finset`) |
+| prop:dual, lem:finite | frozen | Incognita.Statements.P005.optimal_law_weights | the paragraph "Structure of the optimal alternatives" after `prop:dual`, and the weights $p_i/h_{\lambda^\star}(y_i)$ in the text after `lem:finite` (SC4); the equality case of `lem:weak`, hand proof in SC4 (decision 19) |
 | prop:kinfty | frozen | Incognita.Statements.P005.largest_atom | (i); proof `Incognita.P005.largest_atom` (`Incognita/P005/LargestAtom.lean`) |
 | prop:kinfty | frozen | Incognita.Statements.P005.kinf_le_kinfInfty | (ii); proof `Incognita.P005.kinf_le_kinfInfty` (`Incognita/P005/Mixture.lean`) |
 | prop:kinfty | frozen | Incognita.Statements.P005.kinf_dirac | (iii); proof `Incognita.P005.kinf_dirac` (`Incognita/P005/ValueAtInfinity.lean`), directly on the class: lower bound by data processing on the atom, upper bound attained by the two-point law (no `lem:G`, `lem:repr`, `lem:mixture`) |
@@ -45,6 +48,7 @@ statement).
 | prop:regularity | frozen | Incognita.Statements.P005.kinf_lowerSemicontinuous | (i); proof `Incognita.P005.kinf_lowerSemicontinuous` (`Incognita/P005/Regularity.lean`), by contradiction along a subsequence with `𝒦(P_n, μ_n) < b`, through `exists_subseq_of_kinf_lt` (`lem:repr`, `lem:strict`(a), `lem:escape`) |
 | prop:regularity | frozen | Incognita.Statements.P005.kinf_continuous_level | (ii); proof `Incognita.P005.kinf_continuous_level` (`Incognita/P005/Regularity.lean`); left-continuity from (i) with `P_n = P` (`kinf_continuousWithinAt_Iic`), the limit from `exists_subseq_of_kinf_lt` at the levels `μ_n = n` |
 | prop:regularity | frozen | Incognita.Statements.P005.kinf_pos | (iii); proof `Incognita.P005.kinf_pos` (`Incognita/P005/Regularity.lean`), `exists_subseq_of_kinf_lt` with `b_n = 1/(n+1)`; the hypothesis `∫ x⁴ dP < ∞` is not used |
+| prop:regularity | frozen | Incognita.Statements.P005.kinf_lsc_fails_dirac | the paragraph "Failure at Dirac masses" after the proposition (SC3); follows from `Incognita.StochasticBandits.Relations.liminf_dInf_kurtosisLaws_lt_dirac` (`Incognita/StochasticBandits/RelationsKurtosis.lean`, index $n+1$), and `kinf_eq_kinf_ge` for $\mathcal K^{\ge}$ (decision 18) |
 | cor:largegap | frozen | Incognita.Statements.P005.kinf_large_gap | proof `Incognita.P005.kinf_large_gap` (`Incognita/P005/Regularity.lean`), as in the paper |
 | lem:index | frozen | Incognita.Statements.P005.kinf_empirical_usc | (i), the empirical $\mathcal K$ is upper semicontinuous, hence Borel; proof `Incognita.P005.kinf_empirical_usc` (`Incognita/P005/FiniteSupport.lean`), Steps 1 and 3 of the paper: $\mathcal K_{\mathcal G}(\hat P_x)=\max_\Lambda F(x,\cdot)$ by `lem:finite` with equal points grouped (`isGreatest_empirical`), upper semicontinuity by the tube lemma on the compact $\Lambda$ instead of a subsequence, and no countable reduction (an infimum of upper semicontinuous functions is upper semicontinuous); Step 2 (lower semicontinuity) is not needed |
 | lem:index | frozen | Incognita.Statements.P005.klucbKurt_wellDefined | (i), the index is Borel in the history, and some learner has `IsKLUCBKurt κ alg` (the paper's "a well-defined algorithm"); proof `Incognita.P005.klucbKurt_wellDefined` (`Incognita/P005/WellDefined.lean`), Step 4 of the paper (`measurable_klucbKurtIndex`, the supremum over $\mu\in\mathbb Q$); the learner pulls LML's measurable `argmax` of the indicator of the unpulled arms, then of the indices |
@@ -269,6 +273,16 @@ statement).
     suboptimal arm at most $\ell(T)^4+C$ times in expectation on every bandit whose rewards have a
     mean ($C$ depends on the bandit), hence it is consistent over $\mathcal H_\kappa^\alpha$ for every
     $\kappa$.
+18. **Failure at Dirac masses (SC3).** The laws $\mathcal N(0,n^{-2})$, $n\ge1$, are a sequence
+    `P : ℕ → ProbabilityMeasure ℝ` constrained for $n\ge1$ only: at $n=0$ the variance `(0 ^ 2)⁻¹` would be
+    the junk value $0$, so `P 0` is left free. $\mathcal K^{\ge}$ is written inline (decision 2). The value
+    $\mathcal K^{\ge}(\delta_0,0)$ and the strict inequality with the `liminf`, which the paper leaves to the
+    reader, are conjuncts, as SC3 asks.
+19. **Weights of the optimal laws (SC4).** The data ($y$, $p$, $R$, $\Phi$) are those of `finite_duality`
+    (decision 14), and $\lambda^\star$ is any maximiser, a hypothesis. The density $1/h_{\lambda^\star}$ with
+    respect to $R$ is written on the atoms of $R$, $Q(\{y_i\})=p_i/h_{\lambda^\star}(y_i)$. The claim is about
+    every optimal law, which is why it is not a part of `finite_duality` (one optimal law, carried by
+    $\{y_i\}\cup A$). The statement is attached to both results after which the paper says it.
 
 ## Back-translations
 
@@ -317,6 +331,15 @@ carries all the mass that $Q$ gives to the non-atoms of $R$. Differences: "at mo
 the support of $R$" is read as in `lem:finite`: outside the support of $R$, $Q$ is carried by at most
 two points.
 
+**`optimal_law_weights`** (`prop:dual`, "Structure of the optimal alternatives"; `lem:finite`, the
+weights). For an injective $y:\mathrm{Fin}\,k\to\mathbb R$, weights $p_i>0$ of sum $1$,
+$R=\sum_ip_i\delta_{y_i}$, $\Phi(\lambda)=\sum_ip_i\log h_\lambda(y_i)\in[-\infty,\infty)$ and a point
+$\lambda^\star\in\Lambda$ that maximises $\Phi$ on $\Lambda$: $h_{\lambda^\star}(y_i)>0$ for every $i$; and every
+$Q\in\mathcal G$ with $\mathrm{KL}(R,Q)=\mathcal K_{\mathcal G}(R)$ has $Q\{y_i\}=p_i/h_{\lambda^\star}(y_i)$ for
+every $i$ and gives no mass to the points that are neither a $y_i$ nor a zero of $h_{\lambda^\star}$.
+Differences: the density with respect to $R$ is written on the atoms of $R$; "the optimal dual function"
+is $h_{\lambda^\star}$ for any maximiser; the positivity, implicit in the paper's quotient, is a conjunct.
+
 **`largest_atom`** (`prop:kinfty`(i)). Every $Q\in$ `kurtosisLaws κ` has $Q\{y\}\le q_\kappa$ for every
 $y$; for $y'\ne y$, the law $q_\kappa\delta_y+(1-q_\kappa)\delta_{y'}$ is in `kurtosisLaws κ`, gives the
 mass $q_\kappa$ to $y$, and has kurtosis $\kappa$. Differences: none (masses in `ℝ≥0∞`).
@@ -341,6 +364,14 @@ $\mu'\to\infty$. Differences: the unused standing $\mu$ of the proposition is om
 
 **`kinf_pos`** (`prop:regularity`(iii)). For such a law $P$ and $\mu>\int x\,dP$,
 $\mathcal K(P,\mu)>0$. Differences: none.
+
+**`kinf_lsc_fails_dirac`** (`prop:regularity`, "Failure at Dirac masses"). For $\kappa\ge3$ and probability
+measures $P_0,P_1,\dots$ with $P_n=\mathcal N(0,1/n^2)$ for $n\ge1$: for every $n\ge1$, $P_n\in$
+`kurtosisLaws κ`, $\int x\,dP_n=0$, $\mathcal K(P_n,0)=0$, and the infimum of $\mathrm{KL}(P_n,Q)$ over
+$Q\in$ `kurtosisLaws κ` with $\int x\,dQ\ge0$ is $0$; $P_n\to\delta_0$ in `ProbabilityMeasure ℝ`;
+$\mathcal K(\delta_0,0)$ and the same infimum at $\delta_0$ equal $\mathcal K_\infty(\kappa)$, which is positive;
+and $\liminf_n\mathcal K(P_n,0)<\mathcal K(\delta_0,0)$. Differences: the value of the non-strict infimum at
+$\delta_0$, the positivity and the strict inequality are written out (decision 18).
 
 **`kinf_large_gap`** (`cor:largegap`). For $P\in$ `kurtosisLaws κ` with $m=\int x\,dP$ and
 $\sigma=\sqrt{\mathrm{Var}P}$: $\mathcal K(P,m+\Delta)=\mathcal K(\tau_{m,\sigma}P,\Delta/\sigma)$ for every

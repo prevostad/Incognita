@@ -6,6 +6,7 @@ Authors: Incognita contributors
 module
 
 public import Incognita.P000.Witnesses
+public import Incognita.P005.FiniteDuality
 public import Incognita.P005.Regularity
 public import Incognita.P007.Kurtosis
 public import Incognita.StochasticBandits.TruncatedMean
@@ -13,6 +14,7 @@ public import Incognita.StochasticBandits.GravesLai
 public import Incognita.StochasticBandits.KLUCBKurt
 public import Incognita.StochasticBandits.KurtosisDual
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P005
 
@@ -44,6 +46,10 @@ hypotheses at once. Throughout `κ = 3`.
   `thm:deviation`(ii) (`kinf_lower_deviation`, open) at `(𝒩(0, 1), 1, ε)`.
 * The consequence of `cor:exact` on an unknown `κ`: the same `κ = 4` and `gaussianExampleInst`, with
   the learner `truncatedMeanLearner`, consistent over `𝓗_{κ'}^Bool` for every `κ'`: no assumption.
+* The paragraph after `prop:regularity` (failure at Dirac masses): `κ = 3` and the Gaussian laws of
+  the statement.
+* The paragraph after `prop:dual` (weights of the optimal laws): `κ = 4`, `R = δ_0` and the
+  maximiser `λ⋆ = (0, 1/12)`, for which `h_{λ⋆}(y) = (y² - 4)² / 12` has the zeros `±2`.
 -/
 
 @[expose] public section
@@ -155,6 +161,13 @@ lemma kinf_large_gap_satisfiable :
     ∃ (κ : ℝ) (P : Measure ℝ) (m σ : ℝ), 1 < κ ∧ P ∈ kurtosisLaws κ ∧ m = ∫ x, id x ∂P ∧
       σ = √(variance id P) :=
   ⟨3, bernHalf, _, _, by norm_num, bernHalf_mem, rfl, rfl⟩
+
+/-- The paragraph "Failure at Dirac masses" after `prop:regularity`: `κ = 3` and
+`P_n = 𝒩(0, n⁻²)` (for `n = 0`, Mathlib's `𝒩(0, 0) = δ_0`). -/
+lemma kinf_lsc_fails_dirac_satisfiable :
+    ∃ (κ : ℝ) (P : ℕ → ProbabilityMeasure ℝ), 3 ≤ κ ∧
+      ∀ n : ℕ, 1 ≤ n → (P n : Measure ℝ) = gaussianReal 0 ((n : NNReal) ^ 2)⁻¹ :=
+  ⟨3, fun n ↦ ⟨gaussianReal 0 ((n : NNReal) ^ 2)⁻¹, inferInstance⟩, le_rfl, fun _ _ ↦ rfl⟩
 
 /-! ### `lem:index` -/
 
@@ -271,6 +284,48 @@ lemma finite_duality_satisfiable :
           ((Real.log (kurtDualIntegrand κ lam (y i)) : ℝ) : EReal) else ⊥) :=
   ⟨3, 1, fun _ ↦ 0, fun _ ↦ 1, _, _, by norm_num, Function.injective_of_subsingleton _,
     fun _ ↦ one_pos, by simp, rfl, fun _ ↦ rfl⟩
+
+/-- The paragraph "Structure of the optimal alternatives" after `prop:dual`: `κ = 4`, the one-point
+law `R = δ_0`, `Φ` its definition, and `λ⋆ = (0, 1/12)`. Here `h_{λ⋆}(y) = (y² - 4)² / 12 ≥ 0`, and
+`λ⋆` is a maximiser: `Φ(λ) = log (1 + 4 λ₂)`, and `h_λ(2) + h_λ(-2) = 2 - 24 λ₂ ≥ 0` for `λ ∈ Λ`. An
+optimal law `Q`, quantified inside the conclusion, exists by `finite_duality`. -/
+lemma optimal_law_weights_satisfiable :
+    ∃ (κ : ℝ) (k : ℕ) (y : Fin k → ℝ) (p : Fin k → ℝ) (R : Measure ℝ) (Φ : ℝ × ℝ → EReal)
+      (lamStar : ℝ × ℝ),
+      1 < κ ∧ Function.Injective y ∧ (∀ i, 0 < p i) ∧ ∑ i, p i = 1 ∧
+      R = ∑ i, ENNReal.ofReal (p i) • Measure.dirac (y i) ∧
+      (∀ lam, Φ lam = ∑ i, ((p i : ℝ) : EReal) *
+        (if 0 < kurtDualIntegrand κ lam (y i) then
+          ((Real.log (kurtDualIntegrand κ lam (y i)) : ℝ) : EReal) else ⊥)) ∧
+      lamStar ∈ kurtDualSet κ ∧ IsMaxOn Φ (kurtDualSet κ) lamStar ∧
+      ∃ Q ∈ normalisedKurtosisLaws κ, InformationTheory.klDiv R Q = normalisedKinf κ R := by
+  have hmem : ((0, 1 / 12) : ℝ × ℝ) ∈ kurtDualSet 4 := by
+    refine ⟨by norm_num, fun y ↦ ?_⟩
+    simp only [kurtDualIntegrand, kurtQuartic]
+    nlinarith [sq_nonneg (y ^ 2 - 4)]
+  have hmax : IsMaxOn (fun lam : ℝ × ℝ ↦ ∑ _i : Fin 1, (((1 : ℝ) : ℝ) : EReal) *
+      (if 0 < kurtDualIntegrand 4 lam 0 then
+        ((Real.log (kurtDualIntegrand 4 lam 0) : ℝ) : EReal) else ⊥))
+      (kurtDualSet 4) (0, 1 / 12) := by
+    refine isMaxOn_iff.2 fun lam hlam ↦ ?_
+    have h1 := hlam.2 2
+    have h2 := hlam.2 (-2)
+    have hle : kurtDualIntegrand 4 lam 0 ≤ kurtDualIntegrand 4 (0, 1 / 12) 0 := by
+      simp only [kurtDualIntegrand, kurtQuartic] at h1 h2 ⊢
+      linarith
+    have hpos : 0 < kurtDualIntegrand 4 (0, 1 / 12) 0 := by
+      norm_num [kurtDualIntegrand, kurtQuartic]
+    simp only [Finset.univ_unique, Finset.sum_const, Finset.card_singleton, one_smul,
+      EReal.coe_one, one_mul, ite_eq_left hpos]
+    split_ifs with h
+    · exact EReal.coe_le_coe_iff.2 (Real.log_le_log h hle)
+    · exact bot_le
+  obtain ⟨-, Q, hQ, hKL, -⟩ := (finite_duality (κ := 4) (by norm_num) (fun _ : Fin 1 ↦ (0 : ℝ))
+    (Function.injective_of_subsingleton _) (fun _ ↦ 1) (fun _ ↦ one_pos) (by simp) _ rfl _
+    (fun _ ↦ rfl)).2 _ hmem hmax
+  exact ⟨4, 1, fun _ ↦ 0, fun _ ↦ 1, _, _, (0, 1 / 12), by norm_num,
+    Function.injective_of_subsingleton _, fun _ ↦ one_pos, by simp, rfl, fun _ ↦ rfl, hmem, hmax,
+    Q, hQ, hKL⟩
 
 /-- `lem:alllaws`: `κ = 3`, `R = δ_0`. -/
 lemma duality_all_laws_satisfiable :
