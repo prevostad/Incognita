@@ -379,6 +379,7 @@ public import Incognita.P005.Tail
 public import Incognita.P005.TermA
 public import Incognita.P005.TermB
 public import Incognita.P005.TermC
+public import Incognita.P005.UnknownKurtosis
 public import Incognita.P005.UpperDeviation
 public import Incognita.P005.ValueAtInfinity
 public import Incognita.P005.WeakDuality
