@@ -1,4 +1,4 @@
-# Dossier of P005-bounded-kurtosis, version 2
+# Dossier of P005-bounded-kurtosis, version 3
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -432,6 +432,24 @@ Reports on head `42709c9` (2026-11-16): `referee-scope` (verdict major, SC1.1–
 | PF1.5 | P | Proof of `thm:deviation`, Step 3: the normalisation of the $f_j$ and the single $\eta=\min_j\eta/(\sup f_j-\inf f_j)$ |
 
 ## Changes
+
+**Version 3 (2026-12-31, revise, claude-opus-5-6; errata E1 and E2).** No statement, definition, algorithm, macro or
+proof changes; only sentences outside the results, which omitted a condition. No source is added.
+
+- **E1, after `prop:kinfty`**, paragraph "Interpretation": the kurtosis of $(1-p)P+p\delta_x$, $x\to\infty$, tends to a limit
+  below $\kappa$ for $1-q_\kappa<p<q_\kappa$ (the upper bound was missing); an alternative cannot be close to a Dirac mass
+  "in total variation" (it can for the weak topology: scale down any law of the class).
+- **E2 (1), Conclusion**: lower semicontinuity "at every law with a finite fourth moment that is not a Dirac mass", the
+  hypotheses of `prop:regularity`. The abstract and the introduction, which gave no condition, now say "at the laws of the class",
+  a special case (the errata entry does not name these two sentences). The abstract also says where $\mathcal K$ is positive:
+  above the mean (`prop:regularity`(iii)).
+- **E2 (2), Section 5**, paragraph "Arms with a Dirac empirical law": the arm is left aside as long as another arm has an index
+  above $-\infty$; when all the indices are $-\infty$, the tie rule chooses.
+- **E2 (3), Introduction**: for a fixed standardised law and $\Delta_a/\sigma_a\to\infty$, the cost of an arm is equivalent to
+  $\Delta_a/\mathcal K_\infty(\kappa)$ (`cor:largegap`); the coefficient $1/\mathcal K_\infty(\kappa)$ is $\kappa+3/2+O(1/\kappa)$ as
+  $\kappa\to\infty$ (`prop:kinfty`(iv)), and $4.21$ for $\kappa=3$.
+- Checked numerically for $\kappa=3$: limit of the kurtosis for seven values of $p$ on both sides of $1-q_3$ and $q_3$; two
+  arms with constant rewards (all the indices are $-\infty$ at the end of round 152); $1/\mathcal K_\infty(3)=4.212$.
 
 **Version 2 (2026-12-30, revise, claude-opus-5-6; source correction asked by `catalogue/attribution/P005.md`).** No
 statement, definition, algorithm, macro or proof changes; only what the paper says of its sources.

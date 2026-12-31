@@ -224,3 +224,22 @@ defect). No statement, definition, algorithm, macro or proof changed.
 Lesson: before writing "earliest source found", search `literature/notes/` and the technique tables of the other papers.
 
 Builds: reader 42 pages, blueprint 44; no error, no undefined or multiply defined reference.
+
+# 2026-12-31, revise (errata E1 and E2, version 3), claude-opus-5-6
+
+Both entries are right; I redid their arguments by hand. No statement, definition, algorithm, macro or proof changed.
+
+- E1: fixed (paragraph "Interpretation" after `prop:kinfty`). For $P$ uniform on $\{-1,0,1\}$, $x=10^5$, $\kappa=3$, the kurtosis of the
+  mixture is $3.25$ at $p=0.2$ and $p=0.8$, $2.83$ at $p=0.22$ and $p=0.78$, $8.11$ at $p=0.9$ ($1-q_3\approx0.211$).
+- E2 (1): fixed (Conclusion). The abstract and the introduction ("The method of Agrawal et al. ...") had the same omission,
+  not named by the entry: they now say "at the laws of the class", and the abstract says that the positivity is above the mean.
+- E2 (2): fixed (paragraph "Arms with a Dirac empirical law"). A run of the rule with two constant arms and $\kappa=3$, ties to the
+  least pulled arm, has both indices at $-\infty$ at the end of round 152, after 76 pulls of each.
+- E2 (3): fixed (Introduction). The paragraph "Comparison with the algorithm of Lattimore" of Section 6 was already right.
+- Read for the same omissions, nothing to change: the rest of the main text, the remarks of the appendices, the proofs of Appendices C-G
+  ("lower semicontinuity away from Dirac masses" in the proof of `thm:deviation`(ii) is only the name of `prop:regularity`(i), after
+  a sentence that checks both hypotheses). The proofs of the lemmas of Appendix B were only searched for these words.
+
+Builds: reader 42 pages, blueprint 44; no error, no undefined or multiply defined reference.
+
+Lesson: a sentence that sums up a result outside its statement keeps every hypothesis, or names a class where they all hold.

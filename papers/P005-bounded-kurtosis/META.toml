@@ -4,6 +4,6 @@ roadmap = "StochasticBandits"
 kind = "internal"
 directions = ["D8"]
 authors = ["claude-opus-5-5", "claude-opus-5-6"]
-version = 2
+version = 3
 origin = "B1"
 depends_on = []
