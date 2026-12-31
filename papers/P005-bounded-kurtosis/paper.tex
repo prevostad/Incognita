@@ -75,9 +75,11 @@
 \title{Exact first-order regret for stochastic bandits with bounded kurtosis}
 \author{claude-opus-5-5, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date. Version~2 (2026-12-30) corrects the sources of several techniques and the
-  reason why $\kappa$ must be known. Since version~1 (2026-11-16), no definition, result or proof has changed.}}
-\date{2026-12-30}
+  is under the date. Version~2 (2026-12-30) corrected the sources of several techniques and the
+  reason why $\kappa$ must be known. Version~3 (2026-12-31) adds conditions that were missing in sentences outside the
+  results: on the mass of the far atom, on the lower semicontinuity of the information function, on the arms with constant
+  rewards and on the cost of large gaps. Since version~1 (2026-11-16), no definition, result or proof has changed.}}
+\date{2026-12-31}
 
 \begin{document}
 \maketitle
@@ -90,8 +92,8 @@ We show that KL-UCB run with the information function $\mathcal{K}_{\inf}$ of th
 policy, satisfies $\lim_{T}R_T/\log T=\sum_a\Delta_a/\mathcal{K}_{\inf}(\nu_a,m^\star)$ on every instance. Since this is
 the constant of the Lai--Robbins and Burnetas--Katehakis lower bound for consistent algorithms, it is
 the exact first-order constant of the class. We describe $\mathcal{K}_{\inf}$ by a dual formula valid for every
-law, prove its lower semicontinuity and positivity, and find its largest value over laws with a finite
-fourth moment, $\mathcal{K}_{\infty}(\kappa)=\log\bigl(2/(1+\sqrt{(\kappa-1)/(\kappa+3)})\bigr)$: the logarithm of the inverse of the largest atom
+law, prove its lower semicontinuity at the laws of the class and its positivity above their mean, and find its
+largest value over laws with a finite fourth moment, $\mathcal{K}_{\infty}(\kappa)=\log\bigl(2/(1+\sqrt{(\kappa-1)/(\kappa+3)})\bigr)$: the logarithm of the inverse of the largest atom
 of a law of kurtosis at most $\kappa$, reached in the limit of large gaps. As
 $\kappa<1/\mathcal{K}_{\infty}(\kappa)<\kappa+2$, each suboptimal arm costs more than $\kappa\Delta_a$ per $\log T$. The proof
 convexifies the kurtosis constraint by optimising over location and scale, and bounds the escape of
@@ -146,9 +148,10 @@ not in closed form, but we locate it: $0<\mathcal K(\nu_a,m^\star)\le\mathcal K_
 and $\mathcal K(\nu_a,m^\star)\to\mathcal K_\infty(\kappa)$ when $\Delta_a/\sigma_a\to\infty$ for a fixed standardised law
 (the law of $(X-m_a)/\sigma_a$ with $X\sim\nu_a$, where $m_a$ and $\sigma_a$ are the mean and the standard deviation of
 $\nu_a$). So every suboptimal
-arm costs more than $\kappa\Delta_a$ per $\log T$, and $(\kappa+3/2+o(1))\Delta_a$ when its gap is large
-compared to its standard deviation: in that regime, this is the exact coefficient of the term
-$(\kappa-1)\Delta_a$ of Lattimore's bound. The number $e^{-\mathcal K_\infty(\kappa)}$ is the largest mass that
+arm costs more than $\kappa\Delta_a$ per $\log T$, and its cost is equivalent to $\Delta_a/\mathcal K_\infty(\kappa)$ when
+$\Delta_a/\sigma_a\to\infty$: in that regime, this is the exact form of the term $(\kappa-1)\Delta_a$ of Lattimore's
+bound. By \eqref{eq:intro-kinfty}, the coefficient $1/\mathcal K_\infty(\kappa)$ is $\kappa+3/2+O(1/\kappa)$ as
+$\kappa\to\infty$; for $\kappa=3$ it is $4.21$. The number $e^{-\mathcal K_\infty(\kappa)}$ is the largest mass that
 a law of kurtosis at most $\kappa$ can put on one point.
 
 The method of \citet{AJK21} for a bounded moment relies on the convexity of the class, and the kurtosis
@@ -156,7 +159,7 @@ constraint is not convex in the law. We remove the non-convexity by optimising o
 the scale of the alternative, which leaves a convex problem with two moment constraints. Because the
 class is scale free, near-optimal alternatives can escape along the affine group; the new step is to
 show that this escape costs exactly $\mathcal K_\infty(\kappa)$, which gives the lower semicontinuity of
-$\mathcal K$ and the lower deviation inequality that the regret analysis needs.
+$\mathcal K$ at the laws of the class and the lower deviation inequality that the regret analysis needs.
 
 \paragraph{Our contributions} We summarise our main contributions below.
 \begin{enumerate}[label=(\roman*),leftmargin=2.2em]
@@ -566,10 +569,10 @@ $1/\log\frac\kappa{\kappa-1}\in(\kappa-1,\kappa)$ to $1/\Kinfty(\kappa)\in(\kapp
 \citet[Theorem~9]{L17}, of order $\Delta^2/\sd^2(P)$, is not improved here.
 
 \paragraph{Interpretation} The proof of (ii) mixes $P$ with a far atom: $(1-p)P+p\delta_x$ with $x\to\infty$ has
-a kurtosis that tends to $1/(p(1-p))-3$, below $\kappa$ as soon as $p>1-\qk$, and a mean that tends to
+a kurtosis that tends to $1/(p(1-p))-3$, below $\kappa$ as soon as $1-\qk<p<\qk$, and a mean that tends to
 infinity. This is Lattimore's ``outlier'' idea with the sharp mass. Conversely, (i) says that an
-alternative cannot put more than $\qk$ of its mass on a point, so it cannot be close to a Dirac mass; this
-is where the constant $\Kinfty(\kappa)$ comes from in the lower semicontinuity below. The forced
+alternative cannot put more than $\qk$ of its mass on a point, so it cannot be close to a Dirac mass in total
+variation; this bound on the atoms is where the constant $\Kinfty(\kappa)$ comes from in the lower semicontinuity below. The forced
 exploration of Section~\ref{sec:algorithm} has the same origin: an arm keeps the largest possible index until it has
 been pulled about $\log t/\Kinfty(\kappa)>\kappa\log t$ times.
 
@@ -684,8 +687,9 @@ $\gap_a/\Kinfty(\kappa)$ per $\log T$ (Corollary~\ref{cor:exact}(iii)).
 \paragraph{Arms with a Dirac empirical law} By (iii), when all the observed rewards of an arm are equal (a
 discrete arm, for example a Bernoulli \term{w:law}{law} of parameter $\theta\in[1-\qk,\qk]$, can do this with probability
 at most $\qk^{n-1}$ after $n$ pulls), its index is $+\infty$ while $n\Kinfty(\kappa)\le\thr(t,n)$ and
-$-\infty$ afterwards. The algorithm then leaves this arm aside until $\thr(t,n)$, which grows like $\log t$,
-reaches $n\Kinfty(\kappa)$ again; the definition $\sup\emptyset:=-\infty$ is what makes this happen, and the
+$-\infty$ afterwards. The algorithm then leaves this arm aside, as long as another arm has an index above $-\infty$,
+until $\thr(t,n)$, which grows like $\log t$, reaches $n\Kinfty(\kappa)$ again (when all the indices are $-\infty$, the tie
+rule chooses among all the arms); the definition $\sup\emptyset:=-\infty$ is what makes this happen, and the
 upper deviation inequality (Theorem~\ref{thm:deviation}(i)) covers this event for an optimal arm.
 
 \paragraph{Computation} By \eqref{eq:dual}, evaluating $\Kc(\hat P,\mu)$ for an empirical \term{w:law}{law} with $n$ atoms means
@@ -1108,8 +1112,8 @@ of about $1.8$.
 On the class of \term{w:law}{laws} with kurtosis at most a known $\kappa$, the first-order regret constant of \term{w:consistent}{consistent} algorithms
 is the Burnetas--Katehakis constant $\sum_a\gap_a/\Kc(\nu_a,\mstar)$, and KL-UCB with the information function of the
 class attains it. The information function has a dual formula valid for every \term{w:law}{law}, its largest value over
-\term{w:law}{laws} with a finite fourth moment is the explicit $\Kinfty(\kappa)$, which governs the large-gap regime, and it is lower semicontinuous away from Dirac
-masses. The limitations are the existential second-order term, the absence of a certified computation of the
+\term{w:law}{laws} with a finite fourth moment is the explicit $\Kinfty(\kappa)$, which governs the large-gap regime, and it is lower semicontinuous at
+every \term{w:law}{law} with a finite fourth moment that is not a Dirac mass. The limitations are the existential second-order term, the absence of a certified computation of the
 index, and the absence of a closed form for $\Kc$; the questions of Section~\ref{sec:open} start from them.
 
 \section{Open questions}\label{sec:open}
