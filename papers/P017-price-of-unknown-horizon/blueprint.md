@@ -120,6 +120,7 @@ All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`
 | thm:attain | proved | Incognita.P017.attain_upper | `eq:attain`, in `Incognita/P017/Attain.lean`. The policy is close to that of `def:blockpolicy`, with two differences, for convenience (the theorem only asks for some policy). (1) The test rounds are not spread in time: after its block $n$ (from $n=0$) a run takes $D_n=(b(n+1)^2)^8$ fresh samples of each arm, with $b$ the size of the first blocks, and compares with their means all its past blocks of size at most $D_n$ (`Incognita.P017.exists_test`). (2) After a failed test the same run starts again, with the same $b$ instead of a doubled first size. The cost $v$ over $T$ rounds is then at most the cost along one run without tests, where the block $n$ has the probability that the tests before it are passed as weight, plus $v$ times the probability that a test fails (`Incognita.P017.exists_algorithm_restart`, in `Incognita/P017/RestartedRuns.lean`). With `lem:run` before the first outlier, `lem:virtual`(ii) and $b$ large, $v\le(\text{bound of }$`lem:run`$)+\delta\sqrt T+C+\delta v$ (`Incognita.P017.exists_algorithm_le`), and $v$ is finite, so no sum over the runs is needed. That a learner with a hidden state, or that plays in blocks, is one `Algorithm` is `Learning.exists_algorithm_hiddenState` and `Learning.exists_algorithm_blocks`, in `Incognita/ForLML/SequentialLearning/BlockLearner.lean` |
 | thm:main | proved | Incognita.P017.main_upper | (ii), in `Incognita/P017/Attain.lean`, as in the paper, from `attain_upper` |
 | thm:attain | proved | Incognita.P017.attain_exact | `eq:exact`, in `Incognita/P017/Attain.lean`, as in the paper, from `main_upper` and `main_lower` |
+| lem:window | proved | Incognita.P017.window | `eq:window`, `eq:exit`, `eq:move`, in `Incognita/P017/WindowPath.lean` (Step 1 and the laws up to $\kappa$) and `Incognita/P017/Window.lean` (Steps 2-4). The steps are those of the paper; three differences, for convenience. (1) The time integral of the likelihood up to $\kappa$ is a measure on the pairs (path, time) (`Incognita.P017.exists_window_measure`: the clocks have an adapted density, and the martingale property is used at fixed times), and the event $\{\kappa<t\}$ is treated by optional stopping (`Incognita.P017.setLIntegral_invariantLikelihood_lt_le`). (2) The regret at $t$ is a function of the clocks, so the risk is a mean under the law $\Lambda_g(t)\,dR$ and the part of the past is the same for $Q$ and $Q'$ (`Incognita.P017.exists_abs_riskAt_toReal_sub_le`). (3) The limit $n\to\infty$ is taken for one function of $g$, the difference of the two payoffs, cut at $\pm B/(1+\lvert g\rvert^2)$ (`Incognita.P017.integral_scaledPrior_le`); Fubini's theorem then gives the posterior means (`Incognita.P017.integral_sum_mul_integral_invariantLikelihood`) |
 
 ### Checks of the definitions
 
@@ -560,16 +561,11 @@ $\tau_k(t)>M_{c_k}$ for all $t>\theta$; its reward is $Y_a(M_{c_a+1})-Y_a(M_{c_a
    $\theta$, which the library does not provide. The elimination is decided at the times $j/N$ only, by switches at
    deterministic times. The number $N$ does not depend on the prior: the risk is at most $2\,\mathrm{sp}(h)/N$ plus a
    bound that does not depend on $N$, and a limit policy as $N\to\infty$ has the bound without this term.
-4. **The proof of `lem:window` is a draft** (2026-12-31), in `Exploration/P017/`, not reviewed and not counted as
-   proved: the statement `window` is still open, without a marker. `Incognita.Exploration.P017.window` has the frozen
-   type and no `sorry`. It has about 2,400 lines, more than one pull request may add, so it moves to `Incognita/P017/` in
-   parts. The files, in the order of their dependencies: `WindowLaw`, `WindowExit` (Step 1); `WindowClock`, `WindowTime`
-   (the likelihood up to $\kappa$); `WindowRisk` (Step 2), `WindowLimit` (Step 4), `WindowPayoff` and `Window`. The steps
-   are those of the paper, with three differences, for convenience. (1) No optional stopping in continuous time: the
-   clock and the indicator of $\kappa$ are averaged over intervals of length $1/n$, the martingale property is used at
-   fixed times, and $n\to\infty$. (2) The likelihood is integrated up to $\kappa$ at once, for a fixed $g$, instead of up
-   to $t$ and then cut at $\kappa$. (3) The limit $n\to\infty$ is taken for one function of $g$ that tends to $0$ at
-   infinity, the difference of the two payoffs, and Fubini's theorem then gives the posterior means.
+4. **The proof of `lem:window`** (solved: `Incognita.P017.window`, see its row). The files `Window*.lean` of
+   `Exploration/P017/` are the first draft of this proof: nothing uses them, and `Incognita/P017/WindowPath.lean` and
+   `Incognita/P017/Window.lean` replace them. Only `WindowLaw.lean` has a statement that is not in the final proof and
+   that `lem:blowup` may need: the rewards and the clocks on a window, in its units, have the law of a limit policy
+   (`isLimitPolicy_windowLaw`).
 5. **The proof of `thm:attain` and `thm:main`(ii)** (solved: `Incognita.P017.attain_upper`, `main_upper` and
    `attain_exact`, see their rows). The files `Attain*.lean` of `Exploration/P017/` are the first draft of this proof:
    nothing uses them, and `Incognita/P017/Attain.lean` replaces them.
