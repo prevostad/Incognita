@@ -816,6 +816,8 @@ public import Incognita.P017.ValueBounds
 public import Incognita.P017.ValueMono
 public import Incognita.P017.ValueWindow
 public import Incognita.P017.VirtualReward
+public import Incognita.P017.Window
+public import Incognita.P017.WindowPath
 public import Incognita.P017.Witnesses
 public import Incognita.P018.BadEventCost
 public import Incognita.P018.BadEvents
