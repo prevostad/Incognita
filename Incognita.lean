@@ -96,6 +96,7 @@ public import Incognita.ForLML.Probability.VilleIID
 public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForLML.SequentialLearning.AlgorithmMixture
 public import Incognita.ForLML.SequentialLearning.BlockLearner
+public import Incognita.ForLML.SequentialLearning.FiniteActions
 public import Incognita.ForMathlib.Analysis.Fourier.AddCircle
 public import Incognita.ForMathlib.Analysis.MarkovKakutani
 public import Incognita.ForMathlib.Analysis.PSeries
@@ -113,6 +114,7 @@ public import Incognita.ForMathlib.MeasureTheory.Measure.WithDensity
 public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
 public import Incognita.ForMathlib.Probability.Distributions.Gaussian.IsGaussianProcess
 public import Incognita.ForMathlib.Probability.Independence.Basic
+public import Incognita.ForMathlib.Probability.Independence.CountEvents
 public import Incognita.ForMathlib.Probability.Independence.Freezing
 public import Incognita.ForMathlib.Probability.Independence.Prod
 public import Incognita.ForMathlib.Probability.Kernel.CompProdMap
@@ -874,6 +876,8 @@ public import Incognita.P018.ValueJensen
 public import Incognita.P018.ValuePointwise
 public import Incognita.P018.ValuesAgree
 public import Incognita.P018.Witnesses
+public import Incognita.P019.BlockLeader
+public import Incognita.P019.FiniteMeans
 public import Incognita.P019.LowerBound
 public import Incognita.P019.RegularPairs
 public import Incognita.P019.Witnesses
