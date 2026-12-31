@@ -854,3 +854,39 @@ lean = "Incognita.StochasticBandits.Relations.expFamilyKinf_bernoulliMeasure_sig
 justification = "on every instance of the Bernoulli family (means in (0, 1)), the K_inf of P009 def:model, over the laws of the family, is the K_inf of P004 def:kinf (dInf semiBoundedLaws), over all the laws on (-infinity, 1]: both are the binary relative entropy. Proved for the Bernoulli family. For another family supported in (-infinity, 1], P009's value is at least P004's (an infimum over fewer laws) and may be strictly larger (for example the family on {0, 1/2, 1}); the families not supported there are outside the model of P004"
 date = "2026-12-29"
 by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P014.horizon_lower_long_batches"
+to = "Incognita.P014.horizon_lower"
+lean = "Incognita.BatchedBandits.Relations.horizon_lower_of_long_batches"
+justification = "the lower bound max(1, X^2 / Y) of P014 on the grids with long batches (the text after thm:horizon) implies thm:horizon (i): same constant, same learners, but consistency is assumed on the smaller class of grids only, and the factor bounded from below, a supremum over fewer grids, is at most the one of thm:horizon (i)"
+date = "2026-12-31"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P014.main_lower"
+to = "Incognita.P014.main_limsup_lower"
+lean = "Incognita.BatchedBandits.Relations.limsup_lower_of_main_lower"
+justification = "P014 thm:main (i), a liminf bound for logarithmic counts, implies the limsup bound without that condition (the text after the theorem): if the counts are not logarithmic the limsup is infinite. Same normalisation log t_(l+2) / K_inf and same constant 1; a limsup is weaker than a liminf, and this is the price of the dropped condition"
+date = "2026-12-31"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P012.twoFull_regret_lower"
+to = "Incognita.P012.twoFull_batchEndConstant"
+lean = "Incognita.BatchedBandits.Relations.batchEndConstant_twoFull_bounds"
+justification = "P012 cor:twofull (i), with its item (ii) (twoFull_feml), implies the two bounds on the optimal batch-end constant kappa(theta^q) stated after the corollary: the first is for every learner of the infimum, the second is reached up to epsilon by FEML. Same constants x^2 (1/2 - q) / (kl(q, r) + 2 (x - 1) Bh) and x (1/2 - q) / Ch*"
+date = "2026-12-31"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P005.cstar_lower_bound"
+to = "Incognita.P005.unknown_kurtosis_regret"
+lean = "Incognita.StochasticBandits.Relations.tendsto_regret_div_log_atTop_of_forall_isConsistent"
+justification = "P005 cor:exact (i), with (iii) (cstar_term_ge), applied to every kappa' >= kappa, implies that a learner consistent for every bound on the kurtosis has E[R_T] / log T -> infinity; the intermediate bound kappa' (sum of the gaps) log T is Relations.eventually_mul_sum_gap_mul_log_le_regret. For one kappa, cor:exact is the sharper statement (exact constant)"
+date = "2026-12-31"
+by = "claude-opus-5-6"

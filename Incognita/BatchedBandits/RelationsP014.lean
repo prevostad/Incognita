@@ -9,6 +9,7 @@ public import Incognita.BatchedBandits.GridClasses
 public import Incognita.BatchedBandits.LowerBound
 public import Incognita.BatchedBandits.TwoAheadLearners
 public import Incognita.P011.MainLower
+public import Incognita.P014.HorizonLower
 public import Incognita.P014.LiminfAttained
 
 /-! # Relations involving P014 (and P000)
@@ -40,6 +41,8 @@ of [INC-P000, Lemma `lem:twobatches`(i)] is not among them.
   Theorem `thm:main`(a), (c), lower bounds].
 * `Relations.liminf_lower_of_lower_liminf`: [INC-P000, Lemma `lem:onebatch` and Theorem `thm:lower`]
   imply the two lower bounds of [INC-P014, Corollary `cor:liminf`].
+* `Relations.horizon_lower_of_long_batches`: the lower bound of [INC-P014, Theorem `thm:horizon`]
+  on the grids with long batches (the text after the theorem) implies its item (i).
 * `Relations.main_upper_of_groups_upper`: [INC-P014, Theorem `thm:groups`(ii)], with `r = g`,
   implies Theorem `thm:main`(ii).
 * `Relations.three_ends_sufficient_of_price_attained`: [INC-P014, Theorem `thm:price`, the learner
@@ -359,6 +362,20 @@ lemma liminf_lower_of_lower_liminf {x : ℝ} (hx : 1 < x) (hg : Tendsto g.ratio 
     (by rwa [one_div_mul_eq_div]), fun ⟨C, hC⟩ ↦ hlower (Or.inr (.of_bound C ?_))⟩
   filter_upwards [hC] with ℓ hℓ
   rwa [Real.norm_of_nonneg (h0 ℓ), Real.norm_of_nonneg (Real.log_natCast_nonneg _)]
+
+omit [MeasurableSingletonClass α] in
+/-- **Implication** ([INC-P014, the text after Theorem `thm:horizon`] ⇒ Theorem `thm:horizon`(i)):
+the lower bound `max(1, X² / Y)` on the class `𝒢_X`, for a learner consistent on the grids of `𝒢_X`,
+gives the one on the larger class `𝒢°_X`, whose factor is at least that of `𝒢_X`. -/
+lemma horizon_lower_of_long_batches {π : Grid (Fintype.card α) → Algorithm Unit α ℝ} {X Y : ℝ}
+    (h : (∀ g ∈ gridClass (Fintype.card α) X,
+        IsConsistentAtBatchEnds (π g) g (unitBandits α)) →
+      ENNReal.ofReal (max 1 (X ^ 2 / Y)) ≤ priceFactor π ν a X)
+    (hc : ∀ g ∈ groupedGridClass (Fintype.card α) X,
+      IsConsistentAtBatchEnds (π g) g (unitBandits α)) :
+    ENNReal.ofReal (max 1 (X ^ 2 / Y)) ≤ groupPriceFactor π ν a X :=
+  (h fun g hg ↦ hc g (gridClass_subset_groupedGridClass _ X hg)).trans
+    (P014.priceFactor_le_groupPriceFactor π ν a X)
 
 end Lower
 
