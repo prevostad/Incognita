@@ -556,6 +556,7 @@ public import Incognita.P012.BatchEndConstant
 public import Incognita.P012.BatchObs
 public import Incognita.P012.Bernoulli
 public import Incognita.P012.BernoulliBoundary
+public import Incognita.P012.BoundRegimes
 public import Incognita.P012.Boundary
 public import Incognita.P012.BoundaryInfo
 public import Incognita.P012.BoundaryRegret
