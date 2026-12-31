@@ -315,6 +315,15 @@ Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:be
 - `prop:regular` (`Incognita/P019/RegularPairs.lean`): the paper's proofs, with the common step in
   `exists_close_of_curve`. In (ii), neither the continuity of the mean nor the hypothesis that $\Theta$ is
   an interval is used. The value in (iii) is P007's `kinf_gaussian`.
+- `prop:free` (`Incognita/P019/BlockLeader.lean`, `Incognita/P019/FiniteMeans.lean`): the three steps are
+  the paper's (`le_pullCount_of_explore`; `exists_blockLeader` and `eventually_streamMeasure_leader_le`;
+  `integral_pullCount_le_add_tsum`), for a simpler learner than that of `def:medians`, which the frozen
+  statement does not fix. The leader is the arm that beats the most arms by a majority of the votes of
+  the blocks, instead of the arm with the largest median. It is computed at every end of $g$, not on the
+  thinned grid $(r_k)$, and the errors are summed over the rounds instead of the periods. The target is
+  $v(n)=q(n)^2\lfloor\log_2n\rfloor$, with integers $q\to\infty$, $q^2\le\omega/4$, and
+  $q(\lfloor s/2\rfloor)\lfloor\log_2\lfloor s/2\rfloor\rfloor$ blocks of $q(\lfloor s/2\rfloor)$ samples
+  at the end $s$.
 
 ## Open problems
 
