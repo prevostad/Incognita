@@ -821,6 +821,8 @@ public import Incognita.P018.Exchange
 public import Incognita.P018.ExplorationEnd
 public import Incognita.P018.ExplorationLaw
 public import Incognita.P018.ExplorationRun
+public import Incognita.P018.FinitePlan
+public import Incognita.P018.FiniteUpper
 public import Incognita.P018.FractionalBidding
 public import Incognita.P018.Goods
 public import Incognita.P018.LaplaceExp
@@ -835,6 +837,7 @@ public import Incognita.P018.OnePlan
 public import Incognita.P018.OneTolerance
 public import Incognita.P018.ProductValue
 public import Incognita.P018.PurchaseSet
+public import Incognita.P018.RealisedValue
 public import Incognita.P018.RobustPlan
 public import Incognita.P018.SlowSchedule
 public import Incognita.P018.SourceBudget
@@ -844,6 +847,7 @@ public import Incognita.P018.Value
 public import Incognita.P018.ValueContinuity
 public import Incognita.P018.ValueJensen
 public import Incognita.P018.ValuePointwise
+public import Incognita.P018.ValuesAgree
 public import Incognita.P018.Witnesses
 public import Incognita.StochasticBandits.AnytimeGame
 public import Incognita.StochasticBandits.AnytimeGameChecks
