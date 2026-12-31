@@ -824,6 +824,7 @@ public import Incognita.P018.ExplorationRun
 public import Incognita.P018.FinitePlan
 public import Incognita.P018.FiniteUpper
 public import Incognita.P018.FractionalBidding
+public import Incognita.P018.GenericLower
 public import Incognita.P018.Goods
 public import Incognita.P018.LaplaceExp
 public import Incognita.P018.LaplaceLower
@@ -833,6 +834,7 @@ public import Incognita.P018.MeanRegret
 public import Incognita.P018.ModelContinuity
 public import Incognita.P018.MonotonePurchases
 public import Incognita.P018.NoPriorData
+public import Incognita.P018.NoUniformLearner
 public import Incognita.P018.OnePlan
 public import Incognita.P018.OneTolerance
 public import Incognita.P018.ProductValue
@@ -844,6 +846,7 @@ public import Incognita.P018.SourceBudget
 public import Incognita.P018.SourceRun
 public import Incognita.P018.UCBRegret
 public import Incognita.P018.Value
+public import Incognita.P018.ValueAlmost
 public import Incognita.P018.ValueContinuity
 public import Incognita.P018.ValueJensen
 public import Incognita.P018.ValuePointwise
