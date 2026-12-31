@@ -728,6 +728,8 @@ public import Statements.P013.unrounding
 public import Statements.P013.w1_empirical
 public import Statements.P014.adapt_lower
 public import Statements.P014.adapt_upper
+public import Statements.P014.allgrids_benchmarks_agree
+public import Statements.P014.allgrids_common_value
 public import Statements.P014.allgrids_lower
 public import Statements.P014.allgrids_upper
 public import Statements.P014.benchmark_properties
@@ -744,10 +746,12 @@ public import Statements.P014.explicit_bound
 public import Statements.P014.groups_lower
 public import Statements.P014.groups_upper
 public import Statements.P014.horizon_lower
+public import Statements.P014.horizon_lower_long_batches
 public import Statements.P014.horizon_sees
 public import Statements.P014.horizon_upper
 public import Statements.P014.infinite_ratio_example
 public import Statements.P014.infinite_ratio_lower
+public import Statements.P014.infinite_ratio_no_benchmark
 public import Statements.P014.infinite_ratio_parity
 public import Statements.P014.infinite_ratio_upper
 public import Statements.P014.informed_fit
@@ -756,6 +760,7 @@ public import Statements.P014.likelihood_ratio_typical
 public import Statements.P014.liminf_attained
 public import Statements.P014.liminf_lower
 public import Statements.P014.logbatch
+public import Statements.P014.main_limsup_lower
 public import Statements.P014.main_lower
 public import Statements.P014.main_regret_lower
 public import Statements.P014.main_regret_upper

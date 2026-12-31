@@ -683,6 +683,7 @@ public import Incognita.P014.Typical
 public import Incognita.P014.UninformedFit
 public import Incognita.P014.Units
 public import Incognita.P014.Witnesses
+public import Incognita.P014.WitnessesRemarks
 public import Incognita.P015.Alternatives
 public import Incognita.P015.BoundarySuperpolynomial
 public import Incognita.P015.BoundaryUniform

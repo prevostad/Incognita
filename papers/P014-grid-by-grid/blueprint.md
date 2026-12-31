@@ -21,7 +21,9 @@ batches and the price of a horizon: Theorems `thm:allgrids`, `thm:groups`, `thm:
 `TwoAhead` and its lemmas: Theorem `thm:explicit`, Corollary `cor:uniform`, Lemmas `lem:service`, `lem:leader`,
 `lem:decomp`, `lem:targets`, `lem:tail`, `lem:kdev`, `lem:asym`, `lem:informed` and `lem:thinned`. The eighth one, the last,
 freezes the lemmas on `Prepare`: Lemmas `lem:prep-service`, `lem:prep-leader`, `lem:prep-counts`, `lem:prep-bad`, `lem:prep-path`
-and `lem:sharing`. Every result of the paper then has its frozen statements.
+and `lem:sharing`. Every result of the paper then has its frozen statements. A ninth one adds the claims made in the text that
+follows `thm:main`, `thm:horizon`, `thm:allgrids` and `cor:infinite` (entries SC1 to SC4 of `statement-corrections.md`), with no
+new definition.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -46,10 +48,12 @@ and `lem:sharing`. Every result of the paper then has its frozen statements.
 | def:subgrid | definition | Incognita.BatchedBandits.Grid.subGrid, Incognita.BatchedBandits.Grid.keptRank, Incognita.BatchedBandits.Grid.keptStep, Incognita.BatchedBandits.Grid.farRank, Incognita.BatchedBandits.Grid.criticalRank, Incognita.BatchedBandits.Grid.IsCritical, Incognita.BatchedBandits.Grid.skipWidth | new (`Incognita/BatchedBandits/SubGrid.lean`); modelling decision 22 |
 | def:Q | definition | Incognita.BatchedBandits.tiltedMeasure, Incognita.BatchedBandits.logLikelihoodRatio | reused from P012 (`Incognita/BatchedBandits/TiltedMeasure.lean`), at the rank $\ell+1$; $S(\nu)$ is P012's `allLawsConstant ν` |
 | thm:main | frozen | Incognita.Statements.P014.main_lower, Incognita.Statements.P014.main_upper, Incognita.Statements.P014.main_regret_lower, Incognita.Statements.P014.main_regret_upper, Incognita.Statements.P014.learners_infoModel | (i); (ii); (iii) lower bound; (iii) limit; $\mathsf{TA}_3\in\mathcal M_3$ in (ii); proofs: the same names in Incognita.P014 |
+| thm:main | frozen | Incognita.Statements.P014.main_limsup_lower | the text after the theorem (SC1): (i) with a $\limsup$, without the condition of logarithmic counts; to prove from `Incognita.P014.main_lower`, by `Incognita.BatchedBandits.Relations.limsup_lower_of_main_lower` |
 | thm:short | frozen | Incognita.Statements.P014.skip_short_batches | proof: Incognita.P014.skip_short_batches |
 | cor:critical | frozen | Incognita.Statements.P014.critical_batch_lengths | proof: Incognita.P014.critical_batch_lengths |
 | thm:dichotomy | frozen | Incognita.Statements.P014.dichotomy_lower, Incognita.Statements.P014.dichotomy_upper, Incognita.Statements.P014.dichotomy_upper_prepare | (i); (ii); (ii) for the learner `Prepare`, with its consistency (two sentences after the theorem); proofs: the same names in Incognita.P014 |
 | cor:infinite | frozen | Incognita.Statements.P014.infinite_ratio_lower, Incognita.Statements.P014.infinite_ratio_upper, Incognita.Statements.P014.infinite_ratio_parity, Incognita.Statements.P014.infinite_ratio_example | (i), (ii), (iii) and the example of a grid after the corollary; proofs: the same names in Incognita.P014 |
+| cor:infinite | frozen | Incognita.Statements.P014.infinite_ratio_no_benchmark | the text after the corollary (SC4): no sequence is a lower bound for all the learners that one of them attains; modelling decision 49; to prove from the two learners of `infinite_ratio_parity`, which bound the sequence by $2\log t_{\ell+1}/\mathcal K_a$, and the second claim of `infinite_ratio_lower` |
 | cor:liminf | frozen | Incognita.Statements.P014.liminf_attained, Incognita.Statements.P014.liminf_lower | the learner; the two lower bounds; proofs: the same names in Incognita.P014 |
 | lem:change | frozen | Incognita.Statements.P014.change_of_measure | proof: Incognita.P014.change_of_measure |
 | lem:typical | frozen | Incognita.Statements.P014.likelihood_ratio_typical | proof: Incognita.P014.likelihood_ratio_typical |
@@ -60,9 +64,12 @@ and `lem:sharing`. Every result of the paper then has its frozen statements.
 | lem:member | frozen | Incognita.Statements.P014.learners_infoModel | proof: Incognita.P014.learners_infoModel |
 | thm:groups | frozen | Incognita.Statements.P014.groups_lower, Incognita.Statements.P014.groups_upper | (i) and the lower bound of (iii); (ii) and the limit of (iii); modelling decision 33; proofs: the same names in Incognita.P014 |
 | thm:allgrids | frozen | Incognita.Statements.P014.allgrids_lower, Incognita.Statements.P014.allgrids_upper | (i); (ii); proofs: the same names in Incognita.P014 |
+| thm:allgrids | frozen | Incognita.Statements.P014.allgrids_common_value | the text after the theorem (SC3), first sentence: the common value of the two benchmarks is optimal; modelling decision 46; to prove from `allgrids_upper`, `benchmark_properties` (the regret is $O(\log t_\ell)$) and `allgrids_lower` |
+| thm:allgrids | frozen | Incognita.Statements.P014.allgrids_benchmarks_agree | the text after the theorem (SC3), second sentence: when the two benchmarks agree; modelling decision 47; to prove with $\vartheta_\ell=\min(\log t_\ell,\max(1,v_\ell-1))$, where $v$ is non-decreasing, tends to infinity and is at most $\omega$: the windows $C$ and $\vartheta_\ell$ then contain the same ends for large $\ell$ |
 | cor:logbatch | frozen | Incognita.Statements.P014.logbatch | modelling decision 34; proof: Incognita.P014.logbatch |
 | thm:units | frozen | Incognita.Statements.P014.units_lower, Incognita.Statements.P014.units_attained | the lower bound; the learner $\mathsf{TA}_0^X$; proofs: the same names in Incognita.P014 |
 | thm:horizon | frozen | Incognita.Statements.P014.horizon_lower, Incognita.Statements.P014.horizon_upper | (i); (ii); the notion "sees up to the power $Y$" is Incognita.BatchedBandits.SeesUpToPower (`Incognita/BatchedBandits/GridClasses.lean`), modelling decision 13; proofs: the same names in Incognita.P014 |
+| thm:horizon | frozen | Incognita.Statements.P014.horizon_lower_long_batches | the text after the theorem (SC2): (i) on the grids of $\mathcal G_X$; modelling decision 48; to prove as `Incognita.P014.horizon_lower`, whose grids are in `gridClass`, with `eventually_longEnd_groupIndex_add_two` for the benchmark |
 | lem:bench | frozen | Incognita.Statements.P014.benchmark_properties | modelling decision 35; proof: Incognita.P014.benchmark_properties |
 | lem:subgrid | frozen | Incognita.Statements.P014.subgrid_properties | proof: Incognita.P014.subgrid_properties |
 | lem:sees | frozen | Incognita.Statements.P014.horizon_sees | modelling decision 36; proof: Incognita.P014.horizon_sees |
@@ -154,6 +161,12 @@ the factors of `lem:thinned` are $y_k=2$, every end is kept, and the hypothesis 
 that follow `Prepare` share one witness (`Incognita.P014.prepare_leader_rare_satisfiable`): `Prepare` itself, on the doubly
 exponential grid with the plan $\psi_\ell=\log t_{\ell+1}$, for which every end is hurried. For `lem:sharing` the plan is
 $\psi_\ell=\log t_{\ell+2}$, for which no end is hurried.
+
+The witnesses of the statements on the text after the results are in `Incognita/P014/WitnessesRemarks.lean`. For
+`allgrids_common_value` the grid is the doubly exponential one, with the windows 1 and $\log t_\ell$, for which the two
+benchmarks agree. For `allgrids_benchmarks_agree` it is the grid of `cor:logbatch` with $c=1$ and $x=2$, for $C=2$ and
+$\omega_\ell=t_\ell/\log t_\ell$, with short groups at infinitely many ends: this proves the sentence "The next corollary gives an
+example" of the paper.
 
 ### Proofs
 
@@ -412,6 +425,20 @@ $\varrho_{\nu,a}(\Pi,1)\ge X^{2-r}$; for $r=1$ and $k\le1$, a finite factor is n
     and may depend on the learner. $o(\psi_\ell)$ is `=o[atTop]`.
 45. **`lem:sharing`** is about `Prepare` itself ($k_0=1$), so its claim is almost sure under `trajMeasure`. $F(n,m)$ is `sharingValue`
     with one constraint, as $v(\nu)$ in `cor:logbatch`: an infimum, over a set that contains $\kappa=m$.
+46. **The common value of the two benchmarks** (after `thm:allgrids`). The benchmarks depend on $\nu$, so their agreement,
+    $\Gamma_\ell(\vartheta)/\Gamma_\ell(w)\to1$, is a condition on each $\nu$, and the learner is chosen before $\nu$. This is stronger than
+    the form of SC3, where the agreement is assumed for every $\nu$ at once. The paper does not name the constant window: it is any
+    $w>0$. The claims are stated for both benchmarks. "Optimal among the learners with logarithmic regret" has two halves: one
+    learner attains the value, with a regret $O(\log t_\ell)$, and no learner with such a regret does better.
+47. **Groups at most $C\log t_\ell$ long or much longer** (after `thm:allgrids`). A group that follows $t_\ell$ is the set of the
+    batches $\ell+1,\dots,q$, of length $t_q-t_\ell$, for any $q>\ell$. "Much longer" is at least $\omega_\ell\log t_\ell$ for one sequence
+    $\omega_\ell\to\infty$, the same for all $q$. The first claim, the equality of the benchmarks for large $\ell$, is more than the
+    agreement at first order of the paper; it is what SC3 (b) says.
+48. **The lower bound of a horizon on $\mathcal G_X$** (after `thm:horizon`). Both the supremum and the consistency are over `gridClass`:
+    the hypothesis on the learner is weaker than in `horizon_lower`, as SC2 asks.
+49. **No positivity for the sequence $s$** (after `cor:infinite`). SC4 has $s_\ell>0$. In Lean $s$ is any real sequence: the lower
+    bound for one learner already gives $s_\ell>0$ for large $\ell$, since the counts are nonnegative and $x/0=0$. That bound is
+    for all the learners batched on the grid and consistent, not only those with some rate.
 
 ## Back-translations
 
@@ -624,6 +651,34 @@ batched on `g` whose runs follow the rules from rank $k_0$ almost surely under $
   $2\eta\sum N_c(t_{k+1})$ plus the infimum of $\sum\Delta_c\kappa_c$ over the $\kappa$ with $\kappa_c\ge N_c(t_k)$ and
   $\sum\max(N_c(t_{k+1})-\kappa_c,0)\le t_{k+1}-t$, all the sums being over the sub-optimal arms. This is `lem:sharing`.
 
+The next ones are claims of the text that follows the results (SC1 to SC4 of `statement-corrections.md`), with the
+conventions of the first list.
+
+- `main_limsup_lower`: the ratios of `g` are eventually at most some number; `alg` is batched and consistent. For every
+  $c<1/\mathcal K_a$, $E_\nu[N_a(t_\ell)]/\log t_{\ell+2}>c$ for infinitely many $\ell$. Nothing is assumed on the counts. This is the
+  sentence of the paragraph "Scope" after `thm:main`. Difference with the text: none but the form.
+- `horizon_lower_long_batches`: let $X,Y\ge1$, and `π` a family of learners that sees up to the power $Y$, as in
+  `horizon_lower`. If it is consistent on every grid of `gridClass K X`, `priceFactor π ν a X`, the supremum over this class of
+  the upper limit of $\mathcal K_aE_\nu[N_a(t_\ell)]/\log t_{\ell+2}$, is at least $\max(1,X^2/Y)$. This is the sentence of the paragraph
+  "Interpretation" after `thm:horizon`. Difference with the text: none but the form (modelling decision 48).
+- `allgrids_common_value`: the ratios of `g` are eventually bounded, $w>0$, and `ϑ` is a window that tends to infinity. Say that
+  $\nu$ is good if the benchmark of `ϑ` divided by that of the constant window $w$ tends to 1. There is one batched consistent
+  learner such that, for every $\nu$ of the class with a sub-optimal arm, the regret at $t_\ell$ is at most $C\log t_\ell$ for large
+  $\ell$, with $C$ depending on $\nu$, and, if $\nu$ is good, the regret divided by either benchmark tends to 1. For every good $\nu$ with
+  a sub-optimal arm and every batched consistent learner whose regret under $\nu$ is at most $C\log t_\ell$ for large $\ell$, the regret
+  divided by either benchmark is eventually more than every $c'<1$. This is the first sentence on the two benchmarks in the
+  paragraph "Interpretation" after `thm:allgrids`. Difference with the text: the agreement is a condition on each $\nu$ (modelling
+  decision 46).
+- `allgrids_benchmarks_agree`: the ratios of `g` are eventually bounded, $C>0$, $\omega_\ell\to\infty$, and for all $q>\ell\ge1$,
+  $t_q-t_\ell$ is at most $C\log t_\ell$ or at least $\omega_\ell\log t_\ell$. There is a window that tends to infinity such that, for every $\nu$
+  of the class with a sub-optimal arm, its benchmark is equal to that of the constant window $C$ for all large $\ell$, and their
+  quotient tends to 1. This is the second sentence. Difference with the text: the equality for large $\ell$ is stated too (modelling
+  decision 47).
+- `infinite_ratio_no_benchmark`: on the grids of `infinite_ratio_lower`, for $\nu$ and $a$ fixed, no real sequence $s$ has both
+  properties: for every batched consistent learner and every $c<1$, $E_\nu[N_a(t_\ell)]/s_\ell>c$ for all large $\ell$; and for one of
+  them and every $c>1$, $E_\nu[N_a(t_\ell)]/s_\ell<c$ for all large $\ell$. This is the last sentence of the text after `cor:infinite`.
+  Difference with the text: none in content (modelling decision 49).
+
 The definitions, read back from Lean alone:
 
 - `TwoAhead.next e g lev U n h`: if `n < t_1`, the arm of index `n mod K`. Otherwise let `ℓ` be the
@@ -702,7 +757,10 @@ continuations. The limit of the stages is `exists_set_frequently`, taken out of 
 
 ## State of the formalisation
 
-All the definitions are in the library, every result of the paper is frozen, and every frozen statement is proved.
+All the definitions are in the library, every result of the paper is frozen, and every frozen statement of a result is proved. The
+five statements on the text after `thm:main`, `thm:horizon`, `thm:allgrids` and `cor:infinite` (SC1 to SC4) are frozen and not yet
+proved: `main_limsup_lower`, `horizon_lower_long_batches`, `allgrids_common_value`, `allgrids_benchmarks_agree` and
+`infinite_ratio_no_benchmark`.
 
 **Route of the proof of `thm:allgrids`(ii)** (`Incognita/P014/AllGridsUpper.lean`). The intermediate program $f_k$ of Step 4
 and the expectation of $\eta_k$ are not used. Let $\tilde t_k\le t_\ell<\tilde t_{k+1}$, let $\kappa$ attain the minimum in
