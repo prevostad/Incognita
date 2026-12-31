@@ -6,12 +6,16 @@ Authors: Incognita contributors
 module
 
 public import LeanMachineLearning.SequentialLearning.FiniteActions
+public import LMLExplore.SequentialLearning.FiniteActions
 
 /-! # Expected numbers of pulls from the probabilities of errors
 
 `Incognita.integral_pullCount_le_add_tsum`: the expected number of pulls of an action `a` is at most
 a threshold `V`, plus a constant, plus the sum of the probabilities of the events that contain a
 pull of `a` when its count is above `V`. It is LML's `Learning.pullCount_le_add` in expectation.
+
+`LMLExplore.card_filter_action_eq_and_pullCount_lt_le`: at most `k` rounds play an arm that was
+pulled fewer than `k` times before (in LMLExplore's `main`, not in the pinned version).
 -/
 
 @[expose] public section
@@ -75,3 +79,21 @@ lemma integral_pullCount_le_add_tsum {α Ω : Type*} [DecidableEq α] [Measurabl
   exact le_rfl
 
 end Incognita
+
+namespace LMLExplore
+
+variable {α Ω : Type*} [DecidableEq α] {A : ℕ → Ω → α}
+
+-- upstream: LMLExplore card_filter_action_eq_and_pullCount_lt_le
+-- (in its `main`, not in the pinned version)
+/-- At most `k` rounds play an arm `a` that was pulled fewer than `k` times before. -/
+lemma card_filter_action_eq_and_pullCount_lt_le (a : α) (k n : ℕ) (ω : Ω) :
+    #{t ∈ range n | A t ω = a ∧ pullCount A a t ω < k} ≤ k := by
+  refine (card_le_card_of_injOn (t := range k) (fun t ↦ pullCount A a t ω)
+    (fun t ht ↦ ?_) fun t ht t' ht' h ↦ ?_).trans_eq (card_range k)
+  · simpa using (mem_filter.1 ht).2.2
+  · have h1 := (mem_filter.1 ht).2.1
+    have h2 := (mem_filter.1 ht').2.1
+    exact injective_pullCount_action A ω (by simpa only [h1, h2, Prod.mk.injEq, and_true] using h)
+
+end LMLExplore
