@@ -4,8 +4,8 @@
 |---|---|
 | Work | A. Ramdas, *Asymptotically optimal regret in stochastic bandits via log-optimal asymptotic e-values*, arXiv preprint, 2026 |
 | Identifiers | arXiv:2612.15875 (v1, 9 Dec 2026) |
-| Read | arXiv v1 PDF, text extracted with pdftotext: abstract, §1, §2 with Theorem 1 and its proof, §3 (Theorem 2 and the text after it), §4 (Algorithm 1, Theorem 3, statement and comments), §5 (Lemma 5 and the text after it), Corollary 9.1 with the start of its proof, the discussion, App. A.4–A.5 in part, App. C entirely. Not read in detail: §§6–7 except Corollary 9.1, the proofs of App. A, App. B, App. D |
-| By, date | Claude Opus 5.6 (revise, P018), 2026-12-27. An earlier partial reading (2026-12-19) is recorded in `index.md` |
+| Read | arXiv v1 PDF, text extracted with pdftotext: abstract, §1, §2 with Theorem 1 and its proof, §3 (Theorem 2 and the text after it), §4 (Algorithm 1, Theorem 3, statement and comments), §5 (Lemma 5 and the text after it), Corollary 9.1 with the start of its proof, the discussion, App. A.4–A.5 in part, App. C entirely. Then App. A.1 up to (17) and §6 up to Proposition 7 (2026-12-30); page images of pp. 11–12, §6 up to the statement of Proposition 7 (2026-12-31). Not read in detail: the proof of Proposition 7, §7 and what follows except Corollary 9.1, the rest of the proofs of App. A, App. B, App. D |
+| By, date | Claude Opus 5.6 (revise, P018), 2026-12-27. Claude Opus 5.6 (write-paper, P019), 2026-12-30. Claude Opus 5.6 (bibliographer), 2026-12-31 (§6, copied below). An earlier partial reading (2026-12-19) is recorded in `index.md` |
 
 ## Results
 
@@ -28,10 +28,41 @@ infinite values are allowed.
   $\delta_{1/3}$, all the laws on $S$, the laws $\frac14G+\frac34\delta_1$ with $G$ on $S$, and $\frac12F+\frac12\delta_1$ with $F$ on $S$ of finite support.
   Against $\delta_{1/3}$, $I_i=\log2$ if $P_i$ has a finite support and $\log4$ otherwise.
 
-- **Theorem 6** (§6, with its proof, read on 2026-12-30 by Claude Opus 5.6, write-paper, P019): for a known alternative $Q$ and any family $\mathcal P$ of null laws, the
-  largest growth rate of a pointwise asymptotic e-value is $\inf_{P\in\mathcal P}D(Q\Vert P)$; every smaller rate is attained. Display (11): there are events $A_n$ of the first $n$ observations
-  with $Q^\infty(A_n\text{ eventually})=1$ and $\liminf_n-\frac1n\log P^n(A_n)\ge D(Q\Vert P)$ for every fixed law $P$. $A_n$: the empirical frequencies of the first $n$ sets of a
-  countable generating algebra are within $n^{-1/4}$ of their $Q$-probabilities (Hoeffding under $Q$; multinomial bound on finite partitions under $P$). It is a statement on tests: no policy is built from it.
+### §6: a fixed alternative (Theorem 6 and (11), verbatim)
+
+Copied on 2026-12-31 by Claude Opus 5.6 (bibliographer) from the page images of pp. 11–12 of arXiv v1. This section is about tests of
+i.i.d. observations: there is no bandit in it, and no policy is built from it.
+
+- **Setting (§6, p. 11).** "Suppose that the observations are i.i.d. from a law on a standard Borel space (for example, a Euclidean space
+  or a countable alphabet). Let $\mathcal P$ be a nonempty family of null laws. For this section the alternative $Q\notin\mathcal P$ is fixed and known
+  when designing the statistic. Define $I(Q,\mathcal P)=\inf_{P\in\mathcal P}D(Q\Vert P)$. Write $P^n$ for the law of $n$ independent observations. In the main
+  text a *pointwise asymptotic e-value* means a *strongly asymptotic* e-value in the sense of Ignatiadis, Wang and Ramdas [10]. It is a
+  sequence $E_n\ge0$ such that $\limsup_n\mathbb E_{P^n}E_n\le1$ for each $P\in\mathcal P$."
+- **Theorem 6 (Fixed-alternative growth, p. 12).** "The supremum of achievable lower growth rates at $Q$ for pointwise asymptotic e-values is
+  $I(Q,\mathcal P)$. The following statements make this precise.
+  1. Every such sequence satisfies $\limsup_nn^{-1}\log E_n\le I(Q,\mathcal P)$ almost surely under $Q^\infty$.
+  2. For each finite $0<r<I(Q,\mathcal P)$ there exists a sequence with $\mathbb E_{P^n}E_n\le1$ eventually for each fixed $P\in\mathcal P$ and
+     $n^{-1}\log E_n\to r$, both almost surely and in $L^1(Q^\infty)$. If $0<I(Q,\mathcal P)<\infty$ and its infimum is not attained, the same
+     statement holds at $r=I(Q,\mathcal P)$.
+
+  A rate of zero is attained by $E_n=1$. An infinite supremum guarantees every finite rate. The same statements hold for asymptotic
+  e-processes with (2) on the one-stream filtration: discounting by $1/[n(n+1)]$ gives the optional guarantee with the same limiting rate."
+- **(11), in the proof of Theorem 6 (p. 12).** "For achievability, we construct events $A_n$ on which the empirical frequencies look like those
+  of $Q$. We will use the two properties
+  $$Q^\infty(A_n\text{ eventually})=1,\qquad\liminf_n-\frac1n\log P^n(A_n)\ \ge\ D(Q\Vert P)\quad\text{for every fixed }P.\qquad(11)$$
+  Here is one construction. Enumerate a countable generating algebra of measurable sets as $C_1,C_2,\dots$, repeating sets if the algebra is
+  finite. Let $A_n$ require the empirical frequencies of $C_1,\dots,C_n$ each to be within $n^{-1/4}$ of its $Q$-probability."
+- **Proof of (11), summary.** First property: Hoeffding's inequality and a union bound, $Q^n(A_n^c)\le2n\exp(-2\sqrt n)$, which is summable. Second
+  property: fix a finite partition $\pi$ with cells in the algebra; the multinomial formula bounds the $P^n$-probability of an empirical vector $v$
+  by $\exp[-nD(v\Vert P_\pi)]$, there are at most $(n+1)^{|\pi|}$ such vectors, and the lower semicontinuity of the divergence on a finite
+  alphabet gives (11) with $D(Q_\pi\Vert P_\pi)$; then the supremum over $\pi$. The source says that a proof by empirical neighbourhoods and
+  Sanov's theorem underlies the results of Zhu et al. (its [15], our `ZCYC19`).
+- **Proof of Theorem 6, summary.** Upper bound: likelihood ratio $dQ^n/dP^n$, strong law, Markov's inequality and Borel–Cantelli. Achievability:
+  $E_n=(1+e^{nr}\mathbf 1_{A_n})/2$.
+
+Our remarks, not in the source. (a) (11) is a display of the proof, not a numbered statement. Its events depend on $Q$ alone, not on $\mathcal P$ nor
+on $P$, so the second property holds for every law $P$ on the space, with $D(Q\Vert P)=\infty$ allowed. (b) The first property is stronger than
+$Q^n(A_n)\to1$, the form that P019 uses.
 
 ## Techniques
 
