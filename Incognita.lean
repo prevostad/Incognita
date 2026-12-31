@@ -849,11 +849,14 @@ public import Incognita.P018.ProductValue
 public import Incognita.P018.PurchaseSet
 public import Incognita.P018.RealisedValue
 public import Incognita.P018.RobustPlan
+public import Incognita.P018.SafeEstimates
 public import Incognita.P018.ShiftRegular
 public import Incognita.P018.ShiftValue
+public import Incognita.P018.ShortExplorations
 public import Incognita.P018.SlowSchedule
 public import Incognita.P018.SourceBudget
 public import Incognita.P018.SourceRun
+public import Incognita.P018.SufficientPurchases
 public import Incognita.P018.UCBRegret
 public import Incognita.P018.Value
 public import Incognita.P018.ValueAlmost
