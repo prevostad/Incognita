@@ -818,6 +818,7 @@ public import Incognita.P018.BadEventCost
 public import Incognita.P018.BadEvents
 public import Incognita.P018.CellPrecision
 public import Incognita.P018.ChangeOfMeasure
+public import Incognita.P018.CloseEstimate
 public import Incognita.P018.Consistent
 public import Incognita.P018.Evidence
 public import Incognita.P018.ExactUpper
@@ -845,6 +846,8 @@ public import Incognita.P018.ProductValue
 public import Incognita.P018.PurchaseSet
 public import Incognita.P018.RealisedValue
 public import Incognita.P018.RobustPlan
+public import Incognita.P018.ShiftRegular
+public import Incognita.P018.ShiftValue
 public import Incognita.P018.SlowSchedule
 public import Incognita.P018.SourceBudget
 public import Incognita.P018.SourceRun
