@@ -6,6 +6,7 @@ Authors: Incognita contributors
 module
 
 public import Incognita.P001.LimitPoliciesClosed
+public import Incognita.P017.SwitchKernel
 public import Incognita.P017.ValueBounds
 
 /-! # A limit policy that switches to another one on an event of the past
@@ -105,77 +106,12 @@ lemma martingale_switch [IsFiniteMeasure Q] [IsProbabilityMeasure R]
       (Q.restrict Aᶜ + ((Q.restrict A).prod R).map Ψ) := by
   have hb0 : ∀ s ≤ t, b s = 0 := fun s hs ↦ by
     rw [hb, Real.toNNReal_eq_zero]; exact sub_nonpos.2 (Subtype.coe_le_coe.2 hs)
-  have hΨm := measurable_switch hΨ
-  have htrim := (switch_law (Q := Q) hΨ ha hb0 hR0 hA).2.2
-  set Q' := Q.restrict Aᶜ + ((Q.restrict A).prod R).map Ψ with hQ'
-  let f : I → Omega α → ℝ := fun s ω ↦ g (ω.1 s, ω.2 s)
-  have hfm : ∀ s, StronglyMeasurable[filtration α s] (f s) := fun s ↦
-    stronglyMeasurable_comp_coord hg s
-  have hfm' : ∀ s, StronglyMeasurable (f s) := fun s ↦ (hfm s).mono ((filtration α).le s)
-  -- after the time `t`, the path is that of `R` started at the point of the first path at `t`
-  have hafter : ∀ s, t ≤ s → ∀ p, f s (Ψ p) = g (p.1.1 t + p.2.1 (b s), p.1.2 t + p.2.2 (b s)) :=
-    fun s hs p ↦ by simp [f, hΨ, ha, min_eq_right hs]
-  -- before the time `t`, the integrals are those under `Q`
-  have hbefore : ∀ s ≤ t, ∀ B, MeasurableSet[filtration α t] B →
-      ∫ ω in B, f s ω ∂Q' = ∫ ω in B, f s ω ∂Q := fun s hs B hB ↦ by
-    have hs' := (hfm s).mono ((filtration α).mono hs)
-    rw [setIntegral_trim ((filtration α).le t) hs' hB, htrim,
-      ← setIntegral_trim ((filtration α).le t) hs' hB]
-  have hintA : ∀ s, t ≤ s → Integrable (fun p ↦ f s (Ψ p)) ((Q.restrict A).prod R) :=
-    fun s hs ↦ by
-      simp only [hafter s hs]
-      refine (hint (b s)).mono_measure ?_
-      rw [← Measure.restrict_univ (μ := R), Measure.prod_restrict, Measure.restrict_univ]
-      exact Measure.restrict_le_self
-  have hintQ' : ∀ s, Integrable (f s) Q' := fun s ↦ by
-    rcases le_total s t with hs | hs
-    · have hs' := (hfm s).mono ((filtration α).mono hs)
-      refine integrable_of_integrable_trim ((filtration α).le t) ?_
-      rw [htrim]
-      exact (hQ.integrable s).trim _ hs'
-    · exact (hQ.integrable s).restrict.add_measure
-        ((integrable_map_measure (hfm' s).aestronglyMeasurable hΨm.aemeasurable).2 (hintA s hs))
-  have hlate : ∀ s v, t ≤ s → s ≤ v → ∀ B, MeasurableSet[filtration α s] B →
-      ∫ ω in B, f v ω ∂Q' = ∫ ω in B, f s ω ∂Q' := fun s v hs hsv B hB ↦ by
-    have hB' := (filtration α).le s B hB
-    have hsplit : ∀ v', t ≤ v' → ∫ ω in B, f v' ω ∂Q' = ∫ ω in B ∩ Aᶜ, f v' ω ∂Q +
-        ∫ ω in A, (∫ r in (fun r ↦ Ψ (ω, r)) ⁻¹' B, f v' (Ψ (ω, r)) ∂R) ∂Q := fun v' hv' ↦ by
-      have h1 := (hintQ' v').restrict (s := B)
-      rw [hQ', Measure.restrict_add] at h1 ⊢
-      rw [integral_add_measure h1.left_of_add_measure h1.right_of_add_measure,
-        Measure.restrict_restrict hB', setIntegral_map hB' (hfm' v').aestronglyMeasurable
-          hΨm.aemeasurable, ← integral_indicator (hΨm hB'), integral_prod]
-      · congr 1
-        refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
-        exact integral_indicator (hΨm.comp measurable_prodMk_left hB')
-      · exact (hintA v' hv').indicator (hΨm hB')
-    rw [hsplit v (hs.trans hsv), hsplit s hs]
-    congr 1
-    · exact (hQ.setIntegral_eq hsv (hB.inter ((filtration α).mono hs _ hA.compl))).symm
-    · refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
-      simp only [hafter _ hs, hafter _ (hs.trans hsv)]
-      have hbm : b s ≤ b v := by
-        rw [hb, hb]; exact Real.toNNReal_le_toNNReal (sub_le_sub_right (Subtype.coe_le_coe.2 hsv) _)
-      refine ((hR _ _).setIntegral_eq hbm (measurableSet_preimage_of_coord (fun u hu ↦ ?_)
-        hB)).symm
-      have hbu : b u ≤ b s := by
-        rw [hb, hb]; exact Real.toNNReal_le_toNNReal (sub_le_sub_right (Subtype.coe_le_coe.2 hu) _)
-      have h2 := (Filtration.stronglyAdapted_natural (fun v ↦
-        (measurable_coord_halfLine α v).stronglyMeasurable) (b u)).measurable.mono
-          ((halfLineFiltration α).mono hbu) le_rfl
-      simp only [hΨ]
-      exact (h2.fst.const_add (ω.1 (a u))).prodMk (h2.snd.const_add (ω.2 (a u)))
-  rw [← Measure.map_id (μ := Q')]
-  refine martingale_map measurable_id hfm hintQ' fun s v hsv B hB ↦ ?_
-  change ∫ ω in B, f v ω ∂Q' = ∫ ω in B, f s ω ∂Q'
-  rcases le_total t s with hs | hs
-  · exact hlate s v hs hsv B hB
-  have hBt := (filtration α).mono hs B hB
-  rcases le_total v t with hv | hv
-  · rw [hbefore v hv B hBt, hbefore s hs B hBt]
-    exact (hQ.setIntegral_eq hsv hB).symm
-  · rw [hlate t v le_rfl hv B hBt, hbefore t le_rfl B hBt, hbefore s hs B hBt]
-    exact (hQ.setIntegral_eq hs hB).symm
+  have hbm : Monotone b := fun u v h ↦ by
+    rw [hb, hb]; exact Real.toNNReal_le_toNNReal (sub_le_sub_right (Subtype.coe_le_coe.2 h) _)
+  simpa only [Measure.compProd_const] using martingale_switch_kernel (N := Kernel.const _ R)
+    (fun v ↦ (Filtration.stronglyAdapted_natural (fun v ↦
+      (measurable_coord_halfLine α v).stronglyMeasurable) v).measurable) hΨ ha hb0 hbm
+    (fun _ ↦ hR0) hA hg hQ (fun _ ↦ hR) (by simpa only [Measure.compProd_const] using hint)
 
 variable [DecidableEq α]
 
@@ -189,53 +125,17 @@ lemma isLimitPolicy_switch (hQ : IsLimitPolicy α Q) (hR : IsHalfLinePolicy α R
     IsLimitPolicy α (Q.restrict Aᶜ + ((Q.restrict A).prod R).map Ψ) := by
   have := hQ.isProbabilityMeasure
   have := hR.isProbabilityMeasure
-  have hA' := (filtration α).le t A hA
-  have hΨm := measurable_switch hΨ
-  have hR0 : ∀ᵐ r ∂R, r.1 0 = 0 ∧ r.2 0 = 0 := hR.ae_mem.mono fun r hr ↦ ⟨hr.1, hr.2.2.1⟩
   have hbm : Monotone b := fun u v h ↦ by
     rw [hb, hb]; exact Real.toNNReal_le_toNNReal (sub_le_sub_right (Subtype.coe_le_coe.2 h) _)
-  have ham : Monotone a := fun u v h ↦ by rw [ha, ha]; exact min_le_min_right _ h
-  have hi1 := fun (s : I) (k : α) ↦ (hQ.martingale k).integrable s
-  have hi2 := fun (v : ℝ≥0) (k : α) ↦ (hR.martingale k).integrable v
-  refine ⟨⟨?_⟩, ?_, fun k ↦ ?_, fun k j ↦ ?_⟩
-  · have h : ((Q.restrict A).prod R) Set.univ = Q A := by
-      rw [← Set.univ_prod_univ, Measure.prod_prod]; simp
-    rw [add_apply, Measure.map_apply hΨm .univ, Set.preimage_univ, h, Measure.restrict_apply_univ,
-      add_comm, measure_add_measure_compl hA', measure_univ]
-  · refine ae_add_measure_iff.2 ⟨ae_restrict_of_ae hQ.ae_mem,
-      (ae_map_iff hΨm.aemeasurable (measurableSet_setOf_mem_allocations α)).2 ?_⟩
-    filter_upwards [Measure.quasiMeasurePreserving_snd.ae hR.ae_mem,
-      Measure.quasiMeasurePreserving_fst.ae (ae_restrict_of_ae hQ.ae_mem)] with p hp hp'
-    have ha0 : a 0 = 0 := by rw [ha]; exact min_eq_left unitInterval.nonneg'
-    have hb0 : b 0 = 0 := by
-      rw [hb, Real.toNNReal_eq_zero]; simpa using t.property.1
-    rw [hΨ]
-    refine ⟨by simp [ha0, hb0, hp.1, hp'.1], fun k u v huv ↦ ?_,
-      by simp [ha0, hb0, hp.2.2.1, hp'.2.2.1], fun s ↦ ?_⟩
-    · exact add_le_add (hp'.2.1 k (ham huv)) (hp.2.1 k (hbm huv))
-    · simp only [ContinuousMap.add_apply, ContinuousMap.comp_apply, Pi.add_apply,
-        Finset.sum_add_distrib, hp.2.2.2, hp'.2.2.2]
-      rw [ha, hb, Real.coe_toNNReal']
-      rcases le_total s t with h | h
-      · simp [min_eq_left h, Subtype.coe_le_coe.2 h]
-      · simp [min_eq_right h, Subtype.coe_le_coe.2 h]
-  · refine martingale_switch hΨ ha hb hR0 hA (g := fun p ↦ p.1 k) (by fun_prop) (hQ.martingale k)
-      (fun x _ ↦ ?_) fun v ↦ ((hi1 t k).comp_fst R).add ((hi2 v k).comp_snd Q)
-    exact (martingale_const (halfLineFiltration α) R (x k)).add (hR.martingale k)
-  · refine martingale_switch hΨ ha hb hR0 hA (continuous_bracket k j) (hQ.martingale_mul k j)
-      (fun x u ↦ ?_) fun v ↦ ?_
-    · convert ((martingale_const (halfLineFiltration α) R
-        (x k * x j - if k = j then u k else 0)).add (hR.martingale_mul k j)).add
-        (((hR.martingale j).smul (x k)).add ((hR.martingale k).smul (x j))) using 1
-      funext v r
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      split_ifs <;> ring
-    · convert ((((hQ.martingale_mul k j).integrable t).comp_fst R).add
-        (((hR.martingale_mul k j).integrable v).comp_snd Q)).add
-        (((hi1 t k).mul_prod (hi2 v j)).add ((hi1 t j).mul_prod (hi2 v k))) using 1
-      funext p
-      simp only [Pi.add_apply]
-      split_ifs <;> ring
+  simpa only [Measure.compProd_const] using isLimitPolicy_switch_kernel (N := Kernel.const _ R)
+    (z := 0) (e := fun v : ℝ≥0 ↦ (v : ℝ)) (G := {r | r.1 0 = 0 ∧ r.2 ∈ halfLineAllocations α}) hQ
+    (fun v ↦ (Filtration.stronglyAdapted_natural (fun v ↦
+      (measurable_coord_halfLine α v).stronglyMeasurable) v).measurable) hΨ ha
+    (fun s hs ↦ by
+      rw [hb, Real.toNNReal_eq_zero]; exact sub_nonpos.2 (Subtype.coe_le_coe.2 hs)) hbm
+    (fun _ ↦ zero_le) (fun s ↦ by rw [hb, Real.coe_toNNReal'])
+    measurableSet_setOf_mem_halfLineAllocations (fun r hr ↦ ⟨hr.1, hr.2.1, hr.2.2.1, hr.2.2.2⟩)
+    (fun _ ↦ hR.ae_mem) (fun _ ↦ hR.martingale) (fun _ ↦ hR.martingale_mul) hA
 
 /-- **Switching on an event of the past.** Let `Q ∈ 𝒲`, `A ∈ 𝓕_t` and `R ∈ 𝒲_∞`. There is a limit
 policy with the law `Q` outside `A` whose risk on `A` is that of `Q` before the time `t` and that of
