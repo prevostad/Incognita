@@ -591,6 +591,7 @@ public import Statements.P012.bernoulli_constants
 public import Statements.P012.bernoulli_hy
 public import Statements.P012.bernoulli_regret_lower
 public import Statements.P012.bernoulli_regret_lower_one
+public import Statements.P012.bhattacharyya_bound_regimes
 public import Statements.P012.bhattacharyya_midpoint
 public import Statements.P012.boundaryConstant_pos
 public import Statements.P012.boundary_alternative_liminf
@@ -661,10 +662,12 @@ public import Statements.P012.summable_wrong_batches
 public import Statements.P012.tiltedMeasure_change_of_measure
 public import Statements.P012.tilted_typical_values
 public import Statements.P012.twoFull_batchEndConstant
+public import Statements.P012.twoFull_bounds_tendsto
 public import Statements.P012.twoFull_constants
 public import Statements.P012.twoFull_feml
 public import Statements.P012.twoFull_regret_lower
 public import Statements.P012.twoInstance_batchEndConstant
+public import Statements.P012.twoInstance_bhattacharyya
 public import Statements.P012.twoInstance_constants
 public import Statements.P012.twoInstance_feml
 public import Statements.P012.twoInstance_feml_lt_sq

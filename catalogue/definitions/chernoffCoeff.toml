@@ -11,4 +11,4 @@ source = "[INC-P012, Definition def:chernoff]"
 witness = []
 known_cases = ["Incognita.P012.chernoffCoeff_self", "Incognita.P012.chernoffCoeff_eq_mul_renyiDiv", "Incognita.P012.chernoffCoeff_eq_mul_renyiDiv_one_sub", "Incognita.P012.chernoffCoeff_half"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P012.twoFull_bounds_tendsto_satisfiable", "Incognita.P012.bhattacharyya_bound_regimes_satisfiable", "Incognita.P012.twoInstance_bhattacharyya_satisfiable"]

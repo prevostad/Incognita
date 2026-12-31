@@ -25,7 +25,9 @@ one, which needs no new definition, adds Theorem `thm:struct-upper`, Lemma `lem:
 Corollaries `cor:linear` and `cor:unimodal`. The eighth one, the last, which needs no new definition
 either, adds Corollaries `cor:lipschitz` and `cor:order`: every result of the paper is frozen. A ninth
 one adds the claims made in the text that follows `cor:two`, `cor:linear`, `cor:unimodal` and
-`cor:twofull` (entries SC1 to SC4 of `statement-corrections.md`), with no new definition.
+`cor:twofull` (entries SC1 to SC4 of `statement-corrections.md`), with no new definition. A tenth one
+adds two more claims of the text, the limits after `cor:twofull` (SC5) and the paragraph "Two regimes"
+after `thm:fluct` (SC6), with no new definition either.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -118,11 +120,14 @@ one adds the claims made in the text that follows `cor:two`, `cor:linear`, `cor:
 | cor:order | frozen | Incognita.Statements.P012.order_classes | $C_\partial=C>0$ on the four Bernoulli classes; proved by `Incognita.P012.order_classes` (`Incognita/P012/Order.lean`): $C=C_\partial>0$ by `lem:twolevel`(iv), with the alternatives at the boundary of the four corollaries, instead of the paper's direct bound of $C$ from a confusing instance |
 | thm:fluct | frozen | Incognita.Statements.P012.regret_limsup_bhattacharyya | the lower bound; proved by `Incognita.P012.regret_limsup_bhattacharyya` (`Incognita/P012/LastBatchRegret.lean`), from `lem:fluct` and `lem:midpoint`(i): the tilt is `Incognita.P012.exists_bhattacharyya_midpoint_tilt`, the shift of one and two indices `Incognita.P012.sq_le_mul_of_one_le_liminf` |
 | thm:fluct | frozen | Incognita.Statements.P012.two_mul_chernoffCoeff_half_le_klDiv | $b\ne a^\star(\theta)$, $2\mathrm{Ch}_{1/2}\le\mathrm{KL}$, the case of equality, the strict inequalities; proved by `Incognita.P012.two_mul_chernoffCoeff_half_le_klDiv` (`Incognita/P012/Midpoint.lean`), from `lem:midpoint`(ii) |
+| thm:fluct | frozen | Incognita.Statements.P012.bhattacharyya_bound_regimes | the paragraph "Two regimes" after the theorem (SC6): (a) the bound is $x\Delta_b/\mathrm{KL}$ when $2\mathrm{Ch}_{1/2}=\mathrm{KL}$, (b) it is equivalent to $x\Delta_b/(2\mathrm{Ch}_{1/2})$ as $x\to\infty$ |
+| thm:fluct | frozen | Incognita.Statements.P012.twoInstance_bhattacharyya | the same paragraph, (a): $\Theta_p$ is in this case; to prove from `Incognita.P012.chernoffCoeff_one_dirac_bernoulliMeasure`, `Incognita.P012.chernoffCoeff_le_two_mul_half` and `two_mul_chernoffCoeff_half_le_klDiv` |
 | def:qr | definition | Incognita.BatchedBandits.twoArmInstance | $\Theta_{q,r}$ = `{twoArmInstance q, twoArmInstance r}`; $\mathrm{Bh}_{q,r}$ = `chernoffCoeff (1/2) (Ber q) (Ber r)` and $\mathrm{Ch}^\star_{q,r}$ = `⨆ s ∈ [0, 1], chernoffCoeff s …` inline |
 | cor:twofull | frozen | Incognita.Statements.P012.twoFull_constants | the class, $C(\theta^q)$, $0<2\mathrm{Bh}_{q,r}<\mathrm{kl}(q,r)$, and (iii); proved by `Incognita.P012.twoFull_constants` (`Incognita/P012/TwoFull.lean`); $\mathrm{Ch}^\star_{q,r}\le2\mathrm{Bh}_{q,r}$ by the monotonicity of the Rényi divergence in its order (`Incognita.P012.chernoffCoeff_le_two_mul_half`) instead of the concavity of $s\mapsto\mathrm{Ch}_s$ |
 | cor:twofull | frozen | Incognita.Statements.P012.twoFull_regret_lower | (i); proved by `Incognita.P012.twoFull_regret_lower` (`Incognita/P012/LastBatchRegret.lean`), from `thm:fluct` |
 | cor:twofull | frozen | Incognita.Statements.P012.twoFull_feml | (ii); proved by `Incognita.P012.twoFull_feml` (`Incognita/P012/TwoFull.lean`), from `thm:upper` |
 | cor:twofull | frozen | Incognita.Statements.P012.twoFull_batchEndConstant | the text after the corollary (SC2): the bounds on $\kappa(\theta^q)$ and $\kappa(\theta^q)>x\,C(\theta^q)$; proved by `Incognita.P012.twoFull_batchEndConstant` (`Incognita/P012/BatchEndConstant.lean`), which is `Incognita.BatchedBandits.Relations.batchEndConstant_twoFull_bounds` |
+| cor:twofull | frozen | Incognita.Statements.P012.twoFull_bounds_tendsto | the text after the corollary (SC5): the two bounds on $\kappa(\theta^q)$, divided by $x$, tend to $(\frac12-q)/(2\mathrm{Bh}_{q,r})$ and $(\frac12-q)/\mathrm{Ch}^\star_{q,r}$ |
 | cite:GMS19-Lemma1, cite:GMS19-kl, cite:CMP17-thm1, cite:CP14-thm41, cite:MCP14-thm1, cite:INC-P000-thm:lower, cite:INC-P000-thm:main, cite:INC-P000-lem:hoeffding | cited | (not frozen) | cited results are not frozen; the P000 nodes are P000's frozen statements |
 | lem:censored | frozen | Incognita.Statements.P012.klDiv_batchObs | $O_\ell$ is `Incognita.BatchedBandits.batchObs`; the divergence of the first $r$ rounds is `Incognita.P012.klDiv_map_hist_eq_sum` (`Incognita/P012/Lower.lean`), without the actions of batch $\ell+1$, which `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo` accounts for; proved by `Incognita.P012.klDiv_batchObs` (`Incognita/P012/BatchObs.lean`): both inequalities by data processing, one of them through the environment that follows $\lambda$ before $t_\ell$ and $\theta$ afterwards (`Incognita.P012.map_batchObs_eq`), instead of the chain rule on $O_\ell$ |
 | lem:decomp | frozen | Incognita.Statements.P012.feml_count_decomposition | pathwise (modelling decision 19); proved by `Incognita.P012.feml_count_decomposition` (`Incognita/P012/FEML/Run.lean`), by induction on the rounds |
@@ -416,6 +421,11 @@ statements on the text after the corollaries, `Incognita/P012/WitnessesRemarks.l
     $\mathbb E_\theta[N_b(t_\ell)]/\log t_\ell\to0$, for the arms $b\ne a^\star(\theta)$ not adjacent to
     $a^\star(\theta)$. The witness has three arms (the path $0-1-2$), since on two arms a unimodal
     class that is not empty has no such arm.
+41. **Large $x$** (after `thm:fluct` and `cor:twofull`). The limits are along $x\to\infty$ in $\mathbb R$, of
+    the expressions of the bounds in `ℝ≥0∞`, with no grid nor learner: the paper speaks of the bounds, not
+    of $\kappa$. After `cor:twofull` the paper divides by $x$, and so does the statement. After
+    `thm:fluct` it says that the bound "is about" $x\Delta_b/(2\mathrm{Ch}_{1/2})$: this is the
+    equivalence, the quotient of the two tending to $1$. All the limits are positive and finite.
 
 ## Back-translations
 
@@ -891,6 +901,26 @@ are mutually absolutely continuous, the inequality is strict and
 
 Difference with the paper's node: none in content.
 
+### `Incognita.Statements.P012.bhattacharyya_bound_regimes` (thm:fluct, "Two regimes" after it)
+
+From the Lean alone: `Θ` satisfying `IsStructuredClass`, `θ ∈ Θ`, `l` a confusing instance of `θ` in `Θ` with
+`l b ≠ θ b`, `l c = θ c` for every `c ≠ b`, and `KL(θ_b, l_b) ≠ ∞`. Write
+`B(x) = ofReal (x² Δ_b(θ)) / (KL(θ_b, l_b) + ofReal (2 (x - 1)) * Ch_(1/2)(θ_b, l_b))`. If
+`2 Ch_(1/2)(θ_b, l_b) = KL(θ_b, l_b)`, then `B(x) = ofReal (x Δ_b(θ)) / KL(θ_b, l_b)` for every `x > 1`. In every case,
+`B(x) / (ofReal (x Δ_b(θ)) / (2 Ch_(1/2)(θ_b, l_b)))` tends to `1` as the real `x` tends to infinity.
+
+Difference with the paper's text: "about" is read as this equivalence (modelling decision 41).
+
+### `Incognita.Statements.P012.twoInstance_bhattacharyya` (thm:fluct, "Two regimes" after it, (a), the class $\Theta_p$)
+
+From the Lean alone: `1/2 < p < 1`, `Θ = {twoArmInstance 0, twoArmInstance p}`. The instance `twoArmInstance p` is
+confusing for `twoArmInstance 0` in `Θ`; their laws on the arm `false` differ, those on the other arm are the same;
+`KL(Ber(0), Ber(p)) ≠ ∞`, and `2 Ch_(1/2)(Ber(0), Ber(p)) = KL(Ber(0), Ber(p))`.
+
+Difference with the paper's text: the truth is $\theta^\circ$, the only instance of $\Theta_p$ with a confusing one.
+The reason given, a likelihood ratio constant under the truth, is the equality condition of
+`two_mul_chernoffCoeff_half_le_klDiv`.
+
 ### `Incognita.Statements.P012.twoFull_constants` (cor:twofull, the class, the constants and (iii))
 
 From the Lean alone: `0 < q < 1/2 < r < 1`, `Θ = {(Ber(1/2), Ber(q)), (Ber(1/2), Ber(r))}`,
@@ -926,6 +956,15 @@ coefficient at `1/2` of the two laws of the arm `false`, `Chs` its supremum over
 `ofReal x * structuredConstant Θ (twoArmInstance q) < κ`.
 
 Difference with the paper's text: none in content.
+
+### `Incognita.Statements.P012.twoFull_bounds_tendsto` (cor:twofull, the limits in the text after it)
+
+From the Lean alone: `0 < q < 1/2 < r < 1`, `Bh` and `Chs` as in `twoFull_batchEndConstant`. As the real `x` tends to
+infinity, `ofReal (x² (1/2 - q)) / (klBer q r + ofReal (2 (x - 1)) * Bh) / ofReal x` tends to
+`ofReal (1/2 - q) / (2 Bh)`. For every `x > 0`, `ofReal (x (1/2 - q)) / Chs / ofReal x = ofReal (1/2 - q) / Chs`, and
+the left side tends to the right one as `x` tends to infinity.
+
+Difference with the paper's text: none in content; the equality for every `x > 0` is not printed in the paper.
 
 ### `Incognita.Statements.P012.bsp_allocation_unique` (lem:bsp-alloc (i), (ii))
 
