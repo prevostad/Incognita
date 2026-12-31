@@ -10,6 +10,7 @@ public import Incognita.BatchedBandits.HY
 public import Incognita.P012.Bernoulli
 public import Incognita.P012.LastBatchRegret
 public import Incognita.P012.TwoFull
+public import Incognita.P012.Unimodal
 
 /-! # Relations involving P012 (and P000, P006)
 
@@ -48,6 +49,11 @@ Placed in a separate module so that `Incognita.BatchedBandits.Relations`, which
 * `Relations.batchEndConstant_twoFull_bounds`: items (i) and (ii) of the same corollary bracket the
   optimal batch-end constant `κ(θ^q)` of `Θ_{q,r}`, which is strictly above `x C(θ^q)` (the text
   after the corollary). This one uses the proved statements, not hypotheses.
+* `Relations.structuredConstant_lt_top_of_finite_confusing`: `C(θ) < ∞` when `Λ(θ)` is finite (the
+  text after [INC-P012, Proposition `prop:lower`]), from Lemma `lem:chernoff` on the finite class
+  `{θ} ∪ Λ(θ)`.
+* `Relations.isRegularIn_bernoulliClass`: every instance of `Θ_B` is regular (the text after
+  [INC-P012, Definition `def:regular`]): Corollary `cor:unimodal` on the complete graph.
 -/
 
 @[expose] public section
@@ -624,5 +630,38 @@ lemma batchEndConstant_twoFull_bounds {q r : I} (hq : 0 < (q : ℝ)) (hq2 : (q :
   · obtain ⟨-, hinfo, h⟩ := hfeml 1 one_pos
     exact (P012.twoFull_regret_lower hq hq2 hr2 hr hΘ hBh g hx hg _ (hinfo.isBatched g)
       (h g x hx hg).1).2
+
+/-! ### Finiteness and regularity -/
+
+section Constants
+
+variable {α : Type*} [Fintype α] [Nontrivial α] [MeasurableSpace α] {Θ : Set (Kernel α ℝ)}
+  {θ : Kernel α ℝ}
+
+/-- **Consequence** of [INC-P012, Lemma `lem:chernoff`(ii) and (iv)], stated in the text after
+Proposition `prop:lower`: if `Λ(θ)` is finite, then `C(θ) < ∞`, for a class `Θ` that may be
+infinite. The class `{θ} ∪ Λ(θ)` is finite and has a covering allocation, which satisfies the
+constraints of `C(θ)`. -/
+lemma structuredConstant_lt_top_of_finite_confusing (hΘ : IsStructuredClass Θ) (hθ : θ ∈ Θ)
+    (hfin : (confusing Θ θ).Finite) : structuredConstant Θ θ < ∞ := by
+  have hsub : insert θ (confusing Θ θ) ⊆ Θ := Set.insert_subset hθ fun _ hl ↦ hl.1.1
+  obtain ⟨w, hw⟩ := P012.exists_isCovering (Θ := insert θ (confusing Θ θ))
+    ⟨hsub.trans hΘ.1, fun l hl ↦ hΘ.2 l (hsub hl)⟩ (hfin.insert θ)
+  refine lt_of_le_of_lt (iInf₂_le (fun b ↦ (w b : ℝ≥0∞)) fun l hl ↦ ?_)
+    (ENNReal.sum_lt_top.2 fun b _ ↦ ENNReal.mul_lt_top ENNReal.coe_lt_top ENNReal.ofReal_lt_top)
+  obtain ⟨s, hs, h1⟩ := hw θ (Set.mem_insert _ _) l (Set.mem_insert_of_mem _ hl)
+    (P012.bestArm_ne_of_mem_confusing hl).symm
+  exact h1.trans (Finset.sum_le_sum fun b _ ↦ mul_le_mul_right
+    (P012.chernoffCoeff_le_klDiv ((hΘ.1 hθ).1 b) ((hΘ.1 hl.1.1).1 b) hs) _)
+
+/-- **Known case** of [INC-P012, Corollary `cor:unimodal`], stated in the text after Definition
+`def:regular`: every instance of the Bernoulli class `Θ_B` is regular in `Θ_B`, the unimodal class
+of the complete graph. -/
+lemma isRegularIn_bernoulliClass [MeasurableSingletonClass α] (hθ : θ ∈ bernoulliClass α) :
+    IsRegularIn (bernoulliClass α) θ := by
+  classical
+  exact ((P012.unimodal_constants (⊤ : SimpleGraph α) P012.unimodalClass_top.symm).2.2 θ hθ).1
+
+end Constants
 
 end Incognita.BatchedBandits.Relations

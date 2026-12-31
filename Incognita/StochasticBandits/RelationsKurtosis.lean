@@ -10,6 +10,7 @@ public import Incognita.P005.ExactUpper
 public import Incognita.P007.Gaussian
 public import Incognita.P007.Kurtosis
 public import Incognita.StochasticBandits.ExpFamilyClasses
+public import TauCeti.Probability.Distributions.Gaussian.Continuity
 
 /-! # P005 and P009 on Gaussian arms
 
@@ -34,8 +35,15 @@ learners.
   the upper bounds of P009 do not contradict the lower bound of P005: they hold for other learners
   (`Relations.not_isConsistent_of_mem_uniformClassAnytime`, for the whole class `𝒰_c^any`).
 
-The last section is about P005 alone, and about all the laws of `𝓗_κ`: consequences of [INC-P005,
-Corollary `cor:exact`] for a learner that is not given the bound `κ` on the kurtosis.
+Two sections are about P005 alone. The first one shows, with Gaussian laws, that the lower
+semicontinuity of `𝒦` fails at the Dirac masses.
+
+* `Relations.liminf_dInf_kurtosisLaws_lt_dirac`: for `κ ≥ 3`, `𝒩(0, (n + 1)⁻²) → δ_0` weakly and
+  `𝒦(𝒩(0, (n + 1)⁻²), 0) = 0`, while `𝒦(δ_0, 0) = 𝒦_∞(κ) > 0` (the paragraph after [INC-P005,
+  Proposition `prop:regularity`]).
+
+The last section is about all the laws of `𝓗_κ`: consequences of [INC-P005, Corollary `cor:exact`]
+for a learner that is not given the bound `κ` on the kurtosis.
 
 * `Relations.eventually_mul_sum_gap_mul_log_le_regret`: a learner consistent over `𝓗_{κ'}^K` pays
   at least `κ' ∑_a Δ_a log T` on every instance of `𝓗_κ^K` with a sub-optimal arm, for `κ ≤ κ'`.
@@ -65,6 +73,44 @@ lemma dInf_kurtosisLaws_gaussianReal_le {κ : ℝ} (hκ : 3 ≤ κ) {m μ : ℝ}
     dInf (kurtosisLaws κ) (gaussianReal m v) μ ≤
       ENNReal.ofReal (1 / 2 * Real.log (1 + (μ - m) ^ 2 / v)) :=
   (dInf_anti (gaussianLaws_subset_kurtosisLaws hκ)).trans_eq (P007.kinf_gaussian hv hμ)
+
+/-! ### No lower semicontinuity at a Dirac mass -/
+
+/-- **Failure at Dirac masses** [INC-P005, the paragraph after Proposition `prop:regularity`]: the
+hypothesis that the limit law is not a Dirac mass cannot be removed from the lower semicontinuity
+(i) of the proposition. For `κ ≥ 3`, the laws `P_n = 𝒩(0, (n + 1)⁻²)` are in `𝓗_κ`, have mean `0`
+and `𝒦(P_n, 0) = 0`, and converge weakly to `δ_0`, where `𝒦(δ_0, 0) = 𝒦_∞(κ) > 0`. -/
+lemma liminf_dInf_kurtosisLaws_lt_dirac {κ : ℝ} (hκ : 3 ≤ κ) {P : ℕ → ProbabilityMeasure ℝ}
+    (hP : ∀ n : ℕ, (P n : Measure ℝ) = gaussianReal 0 (((n : ℝ≥0) + 1) ^ 2)⁻¹) :
+    (∀ n, (P n : Measure ℝ) ∈ kurtosisLaws κ ∧ ∫ x, id x ∂(P n : Measure ℝ) = 0 ∧
+      dInf (kurtosisLaws κ) (P n : Measure ℝ) 0 = 0) ∧
+    Tendsto P atTop (𝓝 (⟨Measure.dirac 0, inferInstance⟩ : ProbabilityMeasure ℝ)) ∧
+    dInf (kurtosisLaws κ) (Measure.dirac 0) 0 = ENNReal.ofReal (kurtKinfInfty κ) ∧
+    liminf (fun n ↦ dInf (kurtosisLaws κ) (P n : Measure ℝ) 0) atTop <
+      dInf (kurtosisLaws κ) (Measure.dirac 0) 0 := by
+  have hv (n : ℕ) : 0 < (((n : ℝ≥0) + 1) ^ 2)⁻¹ := by positivity
+  have hzero (n : ℕ) : dInf (kurtosisLaws κ) (P n : Measure ℝ) 0 = 0 := by
+    have h := dInf_kurtosisLaws_gaussianReal_le hκ (hv n) (le_refl (0 : ℝ))
+    rw [hP n]
+    simpa using h
+  have hdirac := P005.kinf_dirac (κ := κ) (by linarith) 0 0
+  refine ⟨fun n ↦ ⟨?_, ?_, hzero n⟩, ?_, hdirac, ?_⟩
+  · rw [hP n]
+    exact gaussianLaws_subset_kurtosisLaws hκ ⟨0, _, hv n, rfl⟩
+  · rw [hP n]
+    exact integral_id_gaussianReal
+  · have hvar : Tendsto (fun n : ℕ ↦ (((n : ℝ≥0) + 1) ^ 2)⁻¹) atTop (𝓝 0) :=
+      tendsto_inv_atTop_zero.comp ((tendsto_pow_atTop two_ne_zero).comp
+        (tendsto_atTop_mono (fun _ ↦ le_self_add) tendsto_natCast_atTop_atTop))
+    have h := (TauCeti.Probability.continuous_gaussianReal.tendsto (0, 0)).comp
+      ((tendsto_const_nhds (x := (0 : ℝ))).prodMk_nhds hvar)
+    have h0 : (gaussianReal 0 0).toProbabilityMeasure =
+        (⟨Measure.dirac 0, inferInstance⟩ : ProbabilityMeasure ℝ) :=
+      Subtype.ext (gaussianReal_zero_var 0)
+    rw [← h0]
+    exact h.congr fun n ↦ Subtype.ext (hP n).symm
+  · simp only [hzero, liminf_const, hdirac]
+    exact ENNReal.ofReal_pos.2 (kurtKinfInfty_pos (by linarith))
 
 variable {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
 
