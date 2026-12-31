@@ -111,8 +111,9 @@ boundaries}
   version~1 (2026-12-21) gave as unknown (Section~\ref{sec:related} and Appendix~\ref{sec:attribution}).
   Version~3 (2026-12-31) corrects sentences around the results: when the constant of a finite class is strictly
   above $x$ times the sequential one (Section~\ref{sec:fullsupport}), and how the minimisers of the structured
-  linear program depend on the instance (Section~\ref{sec:related}). Since version~1, no definition, statement or
-  proof has changed.}}
+  linear program, and the allocation of \texttt{BSP}, depend on the instance (Sections~\ref{sec:related}
+  and~\ref{sec:overview}). Since version~1, no definition and no result of the paper has changed, and the proofs are
+  the same up to one wording (Lemma~\ref{lem:mle}, Step~2).}}
 \date{2026-12-31}
 
 \begin{document}
@@ -292,14 +293,17 @@ and equals $x\,\GL(\theta)$ on a two-instance class, for every $x\ge1$. The same
 $x^2/(2\log2)$ in the class of all laws on $[0,1]$ (Corollary~\ref{cor:contrast}).
 \item \emph{The last batch counts by a Bhattacharyya distance} (Lemma~\ref{lem:fluct},
 Theorem~\ref{thm:fluct}, Corollary~\ref{cor:twofull}): suppose that a confusing instance $\lambda$ of $\theta$ differs
-from it on one arm $b$ only, with $\KL(\theta_b,\lambda_b)<\infty$. Tilting the last batch towards the normalised
-geometric mean of $\theta_b$ and $\lambda_b$, and comparing with the truth itself, gives for every $x>1$ the bound
-$x^2\Dg_b/(\KL+2(x-1)\Ch_{1/2})$, with $\KL$ and $\Ch_s$ taken at $(\theta_b,\lambda_b)$. It is strictly above
-$x\Dg_b/\KL$, the bound of Proposition~\ref{prop:lower}(i) for $\lambda$ alone, when $\theta_b$ and $\lambda_b$ are
-mutually absolutely continuous. So the constant of a finite class is not
-$x\GL(\theta)$ in general: at $\theta^q$, on the class $\Theta_{q,r}$, it is strictly above $x\GL(\theta^q)$ for every
-$x>1$. Divided by $x$, it lies there, in the limit $x\to\infty$, between $\Dg_b/(2\Ch_{1/2})$ and
-$\Dg_b/\max_s\Ch_s$; \FEML{} attains the upper end, for every $x$, within $1+\varepsilon$.
+from it on one arm $b$ only, with a finite divergence. Then, for every $x>1$, every learner consistent on $\Th$ has
+\begin{equation*}
+  \limsup_{\ell\to\infty}\frac{\Reg_\theta(\tl_\ell)}{\log\tl_\ell}\ \ge\
+  \frac{x^2\,\Dg_b(\theta)}{\KL(\theta_b,\lambda_b)+2(x-1)\,\Ch_{1/2}(\theta_b,\lambda_b)} .
+\end{equation*}
+The proof tilts the last batch towards the normalised geometric mean of $\theta_b$ and $\lambda_b$. When these two
+laws are mutually absolutely continuous, the bound is strictly above that of Proposition~\ref{prop:lower}(i) for
+$\lambda$ alone.
+
+So the constant of a finite class is not $x\GL(\theta)$ in general: at $\theta^q$, on the class $\Theta_{q,r}$, it is
+strictly above $x\GL(\theta^q)$ for every $x>1$. Section~\ref{sec:fullsupport} brackets it.
 \item \emph{The dichotomy} (Lemma~\ref{lem:boundary}): a finite class has no alternative at the
 boundary. The factor $x^2$ is therefore a property of the classes whose alternatives accumulate at
 the decision boundary, not of batching alone.
@@ -1280,8 +1284,8 @@ instance the selected allocation of the true means stays feasible, up to a facto
 empirical constraints (Lemma~\ref{lem:bsp-continuity}).
 
 This is in the spirit of \citet{VPG24}, who select a
-unique, continuous allocation by a strictly convex objective among the near-optimal solutions of the
-program. \citet{DSK20} attain the sequential structured constant with no unique or continuous allocation
+unique allocation, continuous on the instances of their Assumption~1, by a strictly convex objective among the
+near-optimal solutions of the program. \citet{DSK20} attain the sequential structured constant with no unique or continuous allocation
 at all.
 
 What is new here is the use of such a selection under imposed batches, in $\Mz$. The allocation is
@@ -1306,8 +1310,8 @@ this event by
 \end{equation*}
 up to a polylogarithmic factor, which stays summable after multiplication by the batch size $\Bg_{\ell+1}$.
 \item On the other batches, the forced exploration at level $(\log t)^{3/4}$ keeps every empirical mean
-accurate. So $\heta_{\ell-1}$ approaches the unique minimiser of the objective at the true means, and the
-leader passes the certification test at $\tl_\ell$ without triggering the net.
+accurate. At a regular instance, $\heta_{\ell-1}$ then approaches the unique minimiser of the objective at the true
+means, and the leader passes the certification test at $\tl_\ell$ without triggering the net.
 \end{enumerate}
 
 \subsection{Linear bandits}
@@ -1401,7 +1405,7 @@ along which the means increase strictly,
 \end{definition}
 
 \begin{corollary}[unimodal bandits: $x^2\GL$ for $x>1$, every instance being regular]\label{cor:unimodal}
-\uses{thm:boundary, thm:struct-upper, lem:boundary, lem:kinf-ber, def:unimodal, def:bernoulli, def:boundary, def:regular, def:bsp, def:gl, def:kappa, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, cite:INC-P000-thm:main}
+\uses{thm:boundary, thm:struct-upper, lem:boundary, lem:kinf-ber, def:unimodal, def:bernoulli, def:boundary, def:regular, def:bsp, def:gl, def:kappa, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, cite:INC-P000-thm:main, def:learner, def:instance}
 The class $\ThU$ is included in $\ThB\subseteq\cP$ and satisfies Assumption~\ref{ass:class}, and every
 $\theta\in\ThU$ is regular in $\ThU$. Let $\theta\in\ThU$, $a:=\opt(\theta)$ and $\ms:=\ms(\theta)$. Then
 \begin{equation*}
@@ -1458,7 +1462,7 @@ The tent at $c$ is the smallest Lipschitz modification of the means of $\theta$ 
 to $\ms$.
 
 \begin{corollary}[Lipschitz bandits: $x^2\GL$ for $x>1$, every instance being regular]\label{cor:lipschitz}
-\uses{thm:boundary, thm:struct-upper, lem:boundary, lem:kinf-ber, def:lipschitz, def:bernoulli, def:boundary, def:regular, def:bsp, def:gl, def:kappa, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, cite:INC-P000-thm:main}
+\uses{thm:boundary, thm:struct-upper, lem:boundary, lem:kinf-ber, def:lipschitz, def:bernoulli, def:boundary, def:regular, def:bsp, def:gl, def:kappa, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, cite:INC-P000-thm:main, def:learner, def:instance}
 The class $\ThLip$ is included in $\ThB\subseteq\cP$ and satisfies Assumption~\ref{ass:class}, and every
 $\theta\in\ThLip$ is regular in $\ThLip$. Let $\theta\in\ThLip$, $a:=\opt(\theta)$ and $\ms:=\ms(\theta)$. Then,
 writing $m_b:=\mean_b(\theta)$,
@@ -1691,7 +1695,7 @@ With the densities of the two laws on $\{0,1\}$ (see the proof of Corollary~\ref
 \end{equation*}
 
 \begin{corollary}[two instances with full support]\label{cor:twofull}
-\uses{def:qr, thm:fluct, thm:main, def:gl, def:covering, def:feml, def:chernoff, def:kinf, ass:class, def:consistent, def:grid, def:infomodel, def:learner, lem:chernoff}
+\uses{def:qr, thm:fluct, thm:main, def:gl, def:covering, def:feml, def:chernoff, def:kinf, ass:class, def:consistent, def:grid, def:infomodel, def:learner, lem:chernoff, def:instance}
 Let $0<q<\frac12<r<1$. The class $\Theta_{q,r}$ of Definition~\ref{def:qr} satisfies Assumption~\ref{ass:class}, $\GL(\theta^q)=(\frac12-q)/\kl(q,r)$, and
 $0<2\mathrm{Bh}_{q,r}<\kl(q,r)$. For every $x\in(1,\infty)$ and every grid with ratio limit $x$:
 \begin{enumerate}[label=(\roman*)]
@@ -1817,8 +1821,10 @@ of the linear program of $\GL$ against the instances of the class with another o
 the optimal arm is within a small radius, and minimises over them the strictly convex objective of
 Definition~\ref{def:bsp}, a sum of the costs of the arms raised to a power slightly above $1$. The
 minimiser is unique. Its cost exceeds the value of the linear program by a factor below
-$1+\varepsilon/10$. At every regular instance, as the means converge to those of $\theta$ and the radius
-to $0$, the minimiser converges to the one computed from $\theta$ itself.
+$1+\varepsilon/10$. At a regular instance, the minimiser converges to the one computed from $\theta$ itself as the
+means converge to those of $\theta$ and the radius to $0$, provided that the error on the mean of the optimal arm is
+at most half the radius. On the good batches of item~4, the radius $(\log\tl_\ell)^{-1/4}$ of \BSP{} is large enough
+for this.
 \item \emph{Deterministic batch service} (Lemma~\ref{lem:bsp-service}). Once the batch is large enough,
 \begin{equation*}
   \Bg_{\ell+1}\ \ge\ 2K\big(K+\lceil(\log\tl_\ell)^2\rceil\big),
@@ -1838,7 +1844,8 @@ an event of probability at most
 \end{equation*}
 summable against $\Bg_{j+1}$.
 \item \emph{Good-batch certification} (Lemma~\ref{lem:bsp-good}). Forced exploration at the
-sub-logarithmic level $(\log t)^{3/4}$ keeps every empirical mean close to $m_b$. Then $\heta_{j-1}$ is close
+sub-logarithmic level $(\log t)^{3/4}$ keeps every empirical mean close to $m_b$, and the error on the mean of the
+optimal arm below half the radius. At a regular instance, $\heta_{j-1}$ is then close
 to the minimiser computed from $\theta$, and the leader passes the GLR test at $\tl_j$ deterministically:
 ambiguous good batches cost $O(1)$.
 \item \emph{Decomposition} (Lemma~\ref{lem:bsp-decomp}). A three-line induction separates the paced
@@ -2019,8 +2026,9 @@ $x$ tested (table of the notebook), as Corollary~\ref{cor:two}(ii) predicts. The
 values: they illustrate the linear dependence in $x$, they do not prove a constant.
 
 \paragraph{Degenerate cases} For $x=1$ the lower and upper constants are $\GL(\tz)$ and
-$(1+\varepsilon)\GL(\tz)$, those of the sequential structured problem. When $\Alt(\theta)$ is empty, for
-instance at $\tp$, $\GL(\theta)=0$ and the regret of \FEML{} is $o(\log\tl_\ell)$. With $K=2$ arms and
+$(1+\varepsilon)\GL(\tz)$, those of the sequential structured problem. At $\tp$, the
+set $\Alt(\tp)$ is empty, $\GL(\tp)=0$ and the regret of $\FEML(w^p,\varepsilon)$ is $o(\log\tl_\ell)$
+(Corollary~\ref{cor:two}(ii)). With $K=2$ arms and
 Bernoulli rewards, $\Thp$ is the class of Example~\ref{ex:instance}.
 
 \subsection{The learner \texorpdfstring{\texttt{BSP}}{BSP} on unimodal and linear instances}\label{sec:exp-bsp}
@@ -2352,7 +2360,7 @@ For every such instance $\theta$, with optimal arm $a$,
 \end{theorem}
 
 \citet{MCP14} write $\theta_k$ for the mean of arm $k$, $x_k\in\R$ for the position of arm $k$ (our
-$\dist(k,i)$ is their $|x_k-x_i|$), $L$ for $\Lip$, $I$ for $\kl$, $\lambda^k$ for the tent $\tent^k$ and
+$z_k$; our $\dist(k,i)$ is their $|x_k-x_i|$), $L$ for $\Lip$, $I$ for $\kl$, $\lambda^k$ for the tent $\tent^k$ and
 $c_k$ for $\eta_k$; their class contains the vectors of means in $[0,1]^K$ that satisfy the Lipschitz
 condition, ties included; the tent $\tent^k$ is given by the same formula. In the constraints below, the term of
 an optimal arm $i$ is $0$, since $\tent^k_i=\ms$ there; the source sums over all arms in the same way. The
@@ -2360,8 +2368,9 @@ theorem is quoted for comparison with Corollary~\ref{cor:lipschitz}.
 
 % Verbatim: literature/notes/MCP14.md, Section 3, Theorem 1, (2)-(4).
 \begin{theorem}[{From \citet[Theorem~1]{MCP14}}]\label{cite:MCP14-thm1}
-\uses{def:gl, ass:class, def:learner, def:kinf}
-Let a learner be uniformly good on the Lipschitz Bernoulli instances (immediate feedback). For every
+\uses{def:gl, ass:class, def:learner, def:kinf, def:lipschitz}
+Let the arms be points $z_k$ of the real line, with $\dist(k,i):=|z_k-z_i|$, and let a learner be uniformly good on
+the Lipschitz Bernoulli instances of constant $\Lip$ (immediate feedback). For every
 such instance $\theta$ with best mean $\ms$, $\liminf_{T\to\infty}\Reg_\theta(T)/\log T$ is at least the minimal
 value of
 \begin{gather*}
@@ -2494,7 +2503,7 @@ gives the strict inequality.
 
 \begin{proof}
 \proves{cor:two}
-\uses{thm:main, def:gl, def:covering, def:feml, def:chernoff, def:kinf, ass:class, def:consistent, def:infomodel, def:grid, def:instance, def:two}
+\uses{thm:main, def:gl, def:covering, def:feml, def:chernoff, def:kinf, ass:class, def:consistent, def:infomodel, def:grid, def:instance, def:two, def:learner}
 \stp1{the class}Under $\tz$ the means are $\frac12$ and $0$: the unique optimal arm is $1$, $\ms(\tz)=\frac12$,
 $\Dg_2(\tz)=\frac12$. Under $\tp$ the means are $\frac12$ and $p>\frac12$: the unique optimal arm is $2$,
 $\ms(\tp)=p<1$. So $\Thp\subseteq\cP$ satisfies Assumption~\ref{ass:class}.
@@ -2525,7 +2534,7 @@ equal to $0$). For (iii), $\varepsilon<x-1$ gives $(1+\varepsilon)x/(2\kp)<x^2/(
 
 \begin{proof}
 \proves{cor:contrast}
-\uses{cor:two, def:kinf, def:consistent, def:grid, cite:INC-P000-thm:lower, thm:upper, def:two}
+\uses{cor:two, def:kinf, def:consistent, def:grid, cite:INC-P000-thm:lower, thm:upper, def:two, def:learner, def:instance}
 \stp1{the divergence}For $Q\in\Mu$, $\KL(\Ber(0),Q)=\log\frac1{Q(\{0\})}$, and a law of mean $m$ on $[0,1]$ has
 $Q(\{0\})\le1-m$. Hence
 \begin{equation*}
@@ -2911,7 +2920,7 @@ $M_t:=\prod_{u=1}^{t}V_u$ satisfies $\Et_\theta[M_t]\le1$.
 $f_{\theta,A_u}(Y_u)>0$ for every $u$, so $\Lik_t(\theta)>0$. On $E$, $\Lik_t(\lambda)\ge\Lik_t(\theta)>0$, so
 $f_{\lambda,A_u}(Y_u)>0$ for every $u\le t$. If $\Ch_s(\theta_c,\lambda_c)=\infty$ for an arm $c$, then $g_c=0$
 $\theta_c$-almost everywhere (its integral is $0$), so $f_{\lambda,c}(Y_u)=0$ almost surely at the rounds where
-$c$ is pulled; hence, almost surely on $E$, no arm with an infinite coefficient is pulled before $t$. In
+$c$ is pulled; hence, almost surely on $E$, no arm with an infinite coefficient is pulled up to round $t$. In
 particular, if $n_c\ge1$ for such an arm, $\Pt_\theta(E)=0$ and the lemma holds. Otherwise, almost surely
 on $E$,
 \begin{align*}
@@ -3481,7 +3490,7 @@ $\KL(\Ber(p),\Ber(m+s))=\kl(p,m+s)\to\kl(p,m)$ as $s\to0$, by (i).
 
 \begin{proof}[Proof of Corollary~\ref{cor:bernoulli}]
 \proves{cor:bernoulli}
-\uses{thm:boundary, prop:lower, lem:boundary, lem:kinf-ber, def:boundary, def:gl, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, cite:INC-P000-thm:main, def:bernoulli}
+\uses{thm:boundary, prop:lower, lem:boundary, lem:kinf-ber, def:boundary, def:gl, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, cite:INC-P000-thm:main, def:bernoulli, def:learner, def:instance}
 \stp1{the class}An instance of $\ThB$ has laws on $\{0,1\}\subseteq[0,1]$, means in $(0,1)$, hence $\ms<1$,
 and a unique optimal arm. So $\ThB\subseteq\cP$ satisfies Assumption~\ref{ass:class}. Fix
 $\theta\in\ThB$ and write $m_b:=\mean_b(\theta)$, so that $\theta_b=\Ber(m_b)$, $\ms=m_a$, and
@@ -3549,8 +3558,8 @@ arms $b\ne\opt(\theta)$ have $\Dg_b(\theta)>0$). Its constant at $\theta$ is
 \section{Proof of Theorem~\ref{thm:struct-upper}}\label{sec:pf-struct-upper}
 
 This appendix proves Theorem~\ref{thm:struct-upper}: the properties of the strictly convex allocation
-(Lemma~\ref{lem:bsp-alloc}) and its continuity at regular instances (Lemma~\ref{lem:bsp-continuity}), the
-concentration inequalities (Lemmas~\ref{lem:hoeffding-stack} and~\ref{lem:multi-kl}), the deterministic
+(Lemma~\ref{lem:bsp-alloc}) and its convergence at a regular instance, when the radius dominates the error on the mean
+of the optimal arm (Lemma~\ref{lem:bsp-continuity}), the concentration inequalities (Lemmas~\ref{lem:hoeffding-stack} and~\ref{lem:multi-kl}), the deterministic
 batch bounds of $\BSP(\varepsilon)$ (Lemma~\ref{lem:bsp-service}), the ranks of the grid
 (Lemma~\ref{lem:bsp-grid}), the leader error bound (Lemma~\ref{lem:bsp-leader}), the good-batch
 certification and allocation bound (Lemma~\ref{lem:bsp-good}), the decomposition
@@ -4550,7 +4559,7 @@ $\theta$ is regular in $\Th$.
 
 \begin{proof}
 \proves{lem:affine-regular}
-\uses{def:regular, def:instance, ass:class, def:gl}
+\uses{def:regular, def:instance, ass:class, def:gl, def:bernoulli}
 Since $\ms,m'_a\in(0,1)$, $\gamma:=\gamma(m')\in(0,1]$, and for every $c\in\Arms$, $m'_c\in(0,1)$ gives
 $\tilde m_c=\ms+\gamma(m'_c-m'_a)>\ms-\gamma m'_a\ge0$ and
 $\tilde m_c<\ms+\gamma(1-m'_a)\le\ms+(1-\ms)=1$. Clearly $\tilde m_a=\ms$, and $u\mapsto\ms+\gamma(u-m'_a)$
@@ -4572,7 +4581,7 @@ in $\Bset$ and allow a small shift along $\fe_a$ to restore $\langle\fe_a,\beta\
 
 \begin{proof}[Proof of Corollary~\ref{cor:linear}]
 \proves{cor:linear}
-\uses{thm:boundary, thm:struct-upper, lem:path, lem:boundary, lem:kinf-ber, lem:affine-regular, def:boundary, def:regular, def:bsp, def:gl, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, def:bernoulli, def:linear}
+\uses{thm:boundary, thm:struct-upper, lem:path, lem:boundary, lem:kinf-ber, lem:affine-regular, def:boundary, def:regular, def:bsp, def:gl, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, def:bernoulli, def:linear, def:learner, def:instance, def:kappa}
 \stp1{the class}The laws of an instance of $\ThL$ are Bernoulli laws with means in $(0,1)$, so $\ms<1$,
 and the optimal arm is unique by definition. So $\ThL\subseteq\ThB\subseteq\cP$ satisfies Assumption~\ref{ass:class}.
 Fix $\theta\in\ThL$, a parameter $\beta_0\in\Bset$ of it, $a:=\opt(\theta)$ and $\ms:=\langle\fe_a,\beta_0\rangle$.
@@ -4689,7 +4698,7 @@ edge between that neighbour and the optimal arm.
 
 \begin{proof}
 \proves{cor:unimodal}
-\uses{thm:boundary, thm:struct-upper, lem:boundary, lem:kinf-ber, lem:affine-regular, def:boundary, def:regular, def:bsp, def:gl, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, cite:INC-P000-thm:main, def:bernoulli, def:unimodal, def:kappa}
+\uses{thm:boundary, thm:struct-upper, lem:boundary, lem:kinf-ber, lem:affine-regular, def:boundary, def:regular, def:bsp, def:gl, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, cite:INC-P000-thm:main, def:bernoulli, def:unimodal, def:kappa, def:learner, def:instance}
 \stp1{the class}An instance of $\ThU$ has Bernoulli laws with means in $(0,1)$, hence $\ms<1$, and a unique
 optimal arm. So $\ThU\subseteq\ThB\subseteq\cP$ satisfies Assumption~\ref{ass:class}. Fix $\theta\in\ThU$, write
 $m_b:=\mean_b(\theta)$, so that $m_a=\ms>m_b$ for $b\ne a$, and let
@@ -4753,7 +4762,7 @@ alternatives at the boundary: lowering or raising the peak of a tent by $s$ keep
 
 \begin{proof}
 \proves{cor:lipschitz}
-\uses{thm:boundary, thm:struct-upper, lem:boundary, lem:kinf-ber, lem:affine-regular, def:boundary, def:regular, def:bsp, def:gl, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, cite:INC-P000-thm:main, def:bernoulli, def:lipschitz, def:kappa}
+\uses{thm:boundary, thm:struct-upper, lem:boundary, lem:kinf-ber, lem:affine-regular, def:boundary, def:regular, def:bsp, def:gl, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, cite:INC-P000-thm:main, def:bernoulli, def:lipschitz, def:kappa, def:learner, def:instance}
 \stp1{the class}As in the proof of Corollary~\ref{cor:unimodal}, $\ThLip\subseteq\ThB\subseteq\cP$ satisfies
 Assumption~\ref{ass:class}. Fix $\theta\in\ThLip$, write $m_b:=\mean_b(\theta)$, and let $V$ be the value of the
 linear program of the corollary (with the tents as constraints).
@@ -4920,7 +4929,7 @@ $\Reg_\theta(\tl_\ell)\ge\Dg_b(\theta)n_b(\ell)$, so the $\limsup$ of item (ii) 
 
 \begin{proof}
 \proves{cor:order}
-\uses{thm:twolevel, lem:twolevel, def:twolevel, def:boundary, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, cite:INC-P000-thm:main, cor:bernoulli, cor:linear, cor:unimodal, cor:lipschitz, def:bernoulli, def:linear, def:unimodal, def:lipschitz, def:cp, def:kappa}
+\uses{thm:twolevel, lem:twolevel, def:twolevel, def:boundary, def:kinf, def:consistent, def:infomodel, def:grid, ass:class, cite:INC-P000-thm:main, cor:bernoulli, cor:linear, cor:unimodal, cor:lipschitz, def:bernoulli, def:linear, def:unimodal, def:lipschitz, def:cp, def:kappa, def:gl, def:learner, def:instance}
 \stp1{$\GLP(\theta)$ is finite and positive}Let $a:=\opt(\theta)$ and $b\ne a$, so that
 $\mean_b(\theta)<\ms(\theta)<1$. Let $Q\in\Mu$ with $\mean(Q)>\ms(\theta)$ and $\KL(\theta_b,Q)<\infty$. For laws on
 $[0,1]$ the difference of the means is at most the total variation distance, which is at most
@@ -5294,7 +5303,7 @@ which is the bound of the theorem.
 
 \begin{proof}
 \proves{cor:twofull}
-\uses{def:qr, thm:fluct, thm:main, def:gl, def:covering, def:feml, def:chernoff, def:kinf, ass:class, def:consistent, def:grid, def:infomodel, def:learner, lem:chernoff}
+\uses{def:qr, thm:fluct, thm:main, def:gl, def:covering, def:feml, def:chernoff, def:kinf, ass:class, def:consistent, def:grid, def:infomodel, def:learner, lem:chernoff, def:instance}
 \stp1{the class}Under $\theta^q$ the means are $\frac12>q$, and under $\theta^r$ they are $\frac12<r<1$. So the
 optimal arms are unique, $1$ and $2$, and the best means are below $1$: $\Theta_{q,r}\subseteq\cP$ satisfies
 Assumption~\ref{ass:class}. The instance $\theta^r$ gives arm $1$ the law of $\theta^q$, and arm $1$ is not optimal
@@ -5422,7 +5431,7 @@ Technique (where) & Earliest source found \\
 Well-sampled set $\Wset_\ell$ with a reference arm, verdict threshold of order $\xg_{\ell-1}^2\log\tl_\ell$ with an ambiguous outcome, net of polylogarithmic size on ambiguity (Definition~\ref{def:bsp}, Lemmas~\ref{lem:bsp-leader}--\ref{lem:bsp-good}) & the learner \HY{} of \citet[Section~5]{INC-P000} \\
 Exploit test by a generalised likelihood ratio against the instances with another optimal arm (Definition~\ref{def:bsp}, (V1)) & \citet[Algorithm~1 and (15)]{DSK20}, who credit it to OSSB \citep{CMP17}; for finite classes, already \citet[Section~IV-B, (4.7)]{ATA89}; new here: the test against the whole class, with the leader restricted to $\Wset_\ell$ \\
 Paced targets $K+\min(\Unet_{\ell+1},\lceil c\,\xg_\ell^2\log t\rceil)$ with the cap $\Unet_{\ell+1}$, and the rule ``first arm below its target, else the leader'' (Definition~\ref{def:bsp}) & the paced phase of \HY{} \citep[Section~5, definition of \HY{}, items (6)--(7)]{INC-P000}, where $c$ is a margin divided by an estimated $\Ki$; new here: the structured allocation, $c=(1+\frac{3\varepsilon}{4})\heta_{\ell,b}$, and the floor $(\log t)^{3/4}$ (the latter in the spirit of the forced exploration of OSSB, \citet[Algorithm~1]{CMP17}) \\
-Strictly convex selection of a unique allocation of the structured linear program, continuous at the regular instances, with no uniqueness of its minimisers (Lemmas~\ref{lem:bsp-alloc} and~\ref{lem:bsp-continuity}) & \citet[Section~6, (19)--(20) and Proposition~4]{VPG24}, with a quadratic objective over nearly optimal allocations; here a homogeneous $\ell_{1+\sigma}$ objective over all feasible allocations \\
+Strictly convex selection of a unique allocation of the structured linear program, with no uniqueness of its minimisers; at a regular instance it converges as the means converge and the radius tends to $0$, if the radius is at least twice the error on the mean of the optimal arm (Lemmas~\ref{lem:bsp-alloc} and~\ref{lem:bsp-continuity}) & \citet[Section~6, (19)--(20) and Proposition~4]{VPG24}, with a quadratic objective over nearly optimal allocations; here a homogeneous $\ell_{1+\sigma}$ objective over all feasible allocations \\
 Multi-arm KL concentration by $(1+\alpha)$-peeling of the counts and an exponential product martingale (Lemma~\ref{lem:multi-kl}) & \citet[Theorem~2 and Appendix~B]{MCP14}, in a one-sided form; the lemma is proved again because the two-sided form is used \\
 Hoeffding's inequality with a union bound over the sample sizes (Lemma~\ref{lem:hoeffding-stack}) & \citet[Lemma~B.3]{INC-P000} \\
 Affine rescaling of mean vectors fixing the optimal arm at $\ms$ to check boundary regularity (Lemma~\ref{lem:affine-regular}) & source not known \\

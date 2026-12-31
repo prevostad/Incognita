@@ -55,7 +55,8 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
     $\Theta\subseteq\Theta_{\mathrm B}$ for every $x\in(1,\infty)$, and achieves
     $\limsup_\ell R_\theta(t_\ell)/\log t_\ell\le(1+\varepsilon)x^2 C(\theta)$ at every regular
     instance $\theta\in\Theta$. (It assumes no uniqueness of the LP minimiser, but this is not new:
-    VPG24 select a continuous allocation by a strictly convex objective, and DSK20 need none; what is
+    VPG24 select an allocation, continuous on the instances of their Assumption 1, by a strictly convex
+    objective, and DSK20 need none; what is
     new is the batched learner of $\mathcal M_0$, see Closest known.)
   - **Exact optimal constants determined on all three classical structured classes** (`lem:affine-regular`,
     updated `cor:unimodal`, `cor:lipschitz`, `cor:linear`):
@@ -114,7 +115,7 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   $\Theta\subset\mathcal P$ is not constrained by it, and `cor:contrast` shows the two classes give
   different constants at the same instance ($x^2/\log 2$ versus $(1+\varepsilon)x/\log4$ for the count
   of the second arm of $\theta^\circ$ with $p=3/4$).
-- [INC-P000, Theorem 4.1 = `thm:lower`] (library, v5): the same statement as above, with the
+- [INC-P000, Theorem 4.1 = `thm:lower`] (library, v6): the same statement as above, with the
   one-batch lemma `lem:onebatch` ($\liminf\mathbb E N_a(t_\ell)/\log t_{\ell+1}\ge1/K_{\inf}$) for
   $\mathcal P$. Our `prop:lower` is the structured analogue of `lem:onebatch`, with the same
   observation vector $O_\ell$ (credited in the appendix "Sources of the techniques"). Deriving `prop:lower` from `lem:onebatch`:
@@ -303,6 +304,12 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   `cor:linear`, $\eta_2=0$ at $(0.5,0.4)$, but $\eta_2=1/\mathrm{kl}(0.4-\delta,0.5-\delta)\to49.66$ at
   $(0.5-\delta,0.4-\delta)$ as $\delta\to0$. Nothing in the proofs uses it: `lem:bsp-continuity` is about the
   allocation of BSP, at a regular instance.
+- The allocation of BSP at a regular instance: the condition $\lvert\vartheta_a-m_a\rvert\le\rho/2$ of
+  `lem:bsp-continuity`(iii) cannot be dropped. In the class of means $\theta=(0.5,0.4)$, $\lambda=(0.5,0.6)$,
+  $\theta_n=(0.5+1/n,0.4)$, $n\ge3$, the instance $\theta$ is regular and its allocation has
+  $\eta_2=1/\mathrm{kl}(0.4,0.6)\approx12.33$. At the means of $\theta_n$ with radius $1/(2n)$, or $0$, there is no
+  localised alternative and the allocation is $0$. BSP meets the condition on its good batches: its radius is
+  $(\log t_\ell)^{-1/4}$, and the event $\mathcal A_j$ in the proof of `lem:bsp-good` contains it.
 - `cor:unimodal` on the complete graph: every arm is a neighbour of $a$, and $C=C_{\mathcal P}$, as for
   Bernoulli bandits; `cor:lipschitz` with $L_{\mathrm{Lip}}$ large: the tents raise one arm only, and
   $C=C_{\mathcal P}$ again. `lem:twolevel`: $C_1=C$, $C_x=xC$ on finite classes, $C_x=x^2C$ when
@@ -332,7 +339,7 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   - Non-regular linear triangle (`cor:linear` remark): $\mathcal B=\mathrm{int}\,\mathrm{conv}\{(0.5,0.5),(0.3,0.48),(0.8,0.1)\}$,
     interior point $(0.5,0.4)$ (barycentric coordinates $(18/43,15/43,10/43)$) has $\Lambda(\theta)=\emptyset$
     yet $\widehat\Lambda_\ell$ sees alternatives near $(0.5,0.5)$ from below, showing why regularity is
-    needed for continuity of $\hat\eta_\ell$ and for `BSP`'s upper bound.
+    needed for the convergence of $\hat\eta_\ell$ to the allocation at the true means and for `BSP`'s upper bound.
   - Consistency on non-regular instances: `lem:bsp-leader` and `thm:struct-upper`(i) do not use
     regularity, so $\texttt{BSP}(\varepsilon)$ is consistent on every $\Theta\subseteq\Theta_{\mathrm B}$.
   - Algebraic margin checks verified symbolically: $(1-\frac\varepsilon{40})(1+\frac\varepsilon8)-(1+\frac\varepsilon{40})(1+\frac\varepsilon{16})=\frac{\varepsilon(8-3\varepsilon)}{640}>0$,
@@ -470,16 +477,16 @@ No new source was read for a citation in this session beyond what `literature/in
 records as read: GMS19 (Lemma 1, (8), §4.1 inequality), CMP17 (§4 Theorem 1, Algorithm 1), LS (Lemma
 15.1 statement), HT15 (Algorithm 1), KO21b (whole), QW26 (setting), JTXHXG21 (Theorem 4), PRCS16,
 GHRZ19, BK96, LR85 (classics). GL97 is cited as "see also" only (not read). The library papers P000
-(v5: Theorem 4.1, its one-batch lemma and its proof, the definition of HY) and P006 (v1: Section 3
+(read in v5, unchanged in v6: Theorem 4.1, its one-batch lemma and its proof, the definition of HY) and P006 (v1: Section 3
 definitions) were read in the repository.
 
 Research round 2 (2026-12-20): CP14 (Theorem 4.1) and MCP14 (Theorem 1) through their notes in
-`literature/notes/`; Lattimore–Munos arXiv:1411.2919 (abstract page only); P000 v5, the definition of
+`literature/notes/`; Lattimore–Munos arXiv:1411.2919 (abstract page only); P000 (read in v5, unchanged in v6), the definition of
 HY and the outline of its upper bound for $x>1$ (the lemma on the leader, the deviation inequality for
 pairs), read in the repository for `oq:boundary`.
 
 Research round 3 (2026-12-21): MCP14 Theorem 2 and Theorem 3 through `literature/notes/MCP14.md`;
-P000 v5 (`lem:single`, `lem:pair`, `def:hy`, Section 7.1) read in the repository; `L83` (Theorem 3,
+P000 (`lem:single`, `lem:pair`, `def:hy`, Section 7.1; read in v5, unchanged in v6) read in the repository; `L83` (Theorem 3,
 already recorded as read in `literature/index.md`) and `ATA89` (cited as "see also" only, as recorded
 in `literature/index.md`).
 
@@ -494,14 +501,23 @@ value in Theorem 1, and (27)–(29)). The earlier remarks above that ATA89 is "s
 
 ## Changes
 
-**Version 3 (2026-12-31, revise, claude-opus-5-6; errata E1 and E2).** Only sentences of the text around the
-results change. No definition, assumption, statement, proof, algorithm, figure, open question, label, macro or
-`\uses` changes: a script compared every such environment with version 2. No source is added.
+**Version 3 (2026-12-31, revise, claude-opus-5-6; errata E1 and E2).** Sentences of the text around the
+results change. No definition, assumption, result of the paper, algorithm, figure, open question, label or macro
+changes: a script compared them with version 2. No source is added. In the nodes, only this changes:
+
+- `lem:mle`, proof, Step 2: "pulled before $t$" becomes "pulled up to round $t$", which is what the step proves and uses;
+- `cite:MCP14-thm1` (cited, used in no proof): the statement says that the arms are points of the real line, with
+  the distance between them as metric, and names the constant; before, only the text around it said so;
+- `\uses`: missing definitions added in the statements of `cor:unimodal`, `cor:lipschitz`, `cor:twofull`,
+  `cite:MCP14-thm1`, and in the proofs of `cor:two`, `cor:contrast`, `cor:bernoulli`, `cor:linear`, `cor:order`,
+  `lem:affine-regular`, `cor:unimodal`, `cor:lipschitz`, `cor:twofull`.
+
+In the text:
 
 - **E2** (conditions under which the constant is strictly above $xC(\theta)$):
   - abstract; `sec:intro`, the paragraph before "Our contributions" (it now defines $\Theta_{q,r}$ and speaks of
-    $\theta^q$) and the item "The last batch counts by a Bhattacharyya distance" (hypotheses of `thm:fluct`, comparison
-    with $x\Delta_b/\mathrm{KL}$, limit $x\to\infty$);
+    $\theta^q$) and the item "The last batch counts by a Bhattacharyya distance" (hypotheses of `thm:fluct`, its
+    bound displayed, comparison with `prop:lower`(i) for $\lambda$ alone; the bracket is left to `sec:fullsupport`);
   - `tab:comparison`, row of `cor:twofull`; `sec:main`, "Why the two-instance class is exact"; `sec:infinite`,
     "Interpretation" of `thm:boundary` (linear bandits: $\Lambda(\theta)\ne\emptyset$, distinct features);
     `sec:fullsupport`, first two paragraphs; `sec:open`, first paragraph.
@@ -511,9 +527,16 @@ results change. No definition, assumption, statement, proof, algorithm, figure, 
     `sec:open`, last limitation.
 - **E1** (minimisers of the structured linear program): `sec:related` and "The choice of the allocation" in
   `sec:infinite` say that they need not be unique nor depend continuously on the instance. For the same reason,
-  the selection of VPG24 is said to be continuous on the instances of their Assumption 1 (`sec:related`), and that
-  of BSP at the regular instances (`sec:attribution`).
-- This file: Roadmap correspondence, the entry on VPG24, two sanity checks. Title block: the date, a sentence on version 3.
+  the selection of VPG24 is said to be continuous on the instances of their Assumption 1 (`sec:related`,
+  `sec:infinite`). The allocation of BSP is said to converge, at a regular instance, as the means converge and the
+  radius tends to $0$, if the radius is at least twice the error on the mean of the optimal arm, which is
+  `lem:bsp-continuity`(iii) (`sec:overview`, item 1 of the structured upper bound; `sec:attribution`; opening of
+  `sec:pf-struct-upper`). "At a regular instance" is added in item 4 of the same list and in step 4 of "How BSP
+  controls the leader" (`sec:infinite`).
+- `sec:exp-feml`, "Degenerate cases": the regret $o(\log t_\ell)$ is stated for $\mathrm{FEML}(w^p,\varepsilon)$ at
+  $\theta^p$ (`cor:two`(ii)). A general covering allocation $w$ with $c_w(\theta)>0$ still explores when
+  $\Lambda(\theta)=\emptyset$.
+- This file: Roadmap correspondence, the entry on VPG24, three sanity checks, the version of P000. Title block: the date, a sentence on version 3.
 
 **Version 2 (2026-12-30, revise, claude-opus-5-6; source correction asked by the audit
 `catalogue/attribution/P012.md`).** No definition, assumption, statement, proof, algorithm, figure, open

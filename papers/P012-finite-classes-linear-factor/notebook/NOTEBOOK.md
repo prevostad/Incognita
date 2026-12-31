@@ -573,3 +573,31 @@ and `lem:bsp-continuity` have the right hypotheses, so no node changes.
   owner of 2026-12-30 on this sentence has no answer yet.
 - Check: a script compared all definitions, statements, proofs, algorithms, figures, examples and open questions, the labels,
   `\uses` and macros with version 2: identical. One heading changes (`sec:fullsupport`).
+
+# Revision round 1 of version 3 (2026-12-31, revise, claude-opus-5-6)
+
+Reports answered: referee-scope (SC1.1-SC1.5) and referee-proofs (PF1.1-PF1.5), both `major` for the same error. None
+disputed. No definition, result of the paper, algorithm, label or macro changed.
+
+- SC1.1, SC1.2, PF1.1 (error): fixed in `sec:overview` (structured upper bound, item 1) and `sec:attribution`, in the
+  `Revised in` line of E1 and in `DOSSIER.md` (Changes, and a new sanity check with the counterexample). Dead end to
+  remember: "the allocation of BSP is continuous at the regular instances" is false, whether the radius is $0$ or tends to
+  $0$ faster than the error on the mean of the optimal arm: the localised alternatives can then be empty along the
+  sequence. Regularity controls the limits of the alternatives, not their existence; the condition
+  $\lvert\vartheta_a-m_a\rvert\le\rho/2$ of `lem:bsp-continuity`(iii) gives the existence, since the alternatives of
+  $\theta$ itself stay in the ball.
+- Same kind of omission, not named by the reports: step 4 of "How BSP controls the leader" and item 4 of the overview
+  said that $\hat\eta$ approaches the minimiser at the true means without "at a regular instance" (false on the triangle
+  after `cor:linear`); the opening of `sec:pf-struct-upper` said "its continuity at regular instances". Fixed.
+- SC1.3 (style): fixed in `sec:infinite` (Assumption 1 of VPG24).
+- SC1.4 (style): fixed in `sec:exp-feml`: the sentence is about $\mathrm{FEML}(w^p,\varepsilon)$ at $\theta^p$. This is the
+  wording that the question of 2026-12-30 to the owner proposed; the referee asks for it.
+- SC1.5 (style): the item of "Our contributions" displays the bound; the bracket stays in `sec:fullsupport`.
+- PF1.2 (style): the missing `\uses` are added, as listed.
+- PF1.3 (style): `cite:MCP14-thm1` says that the metric is that of the real line, and uses `def:lipschitz`. It does not say
+  "the instances of `def:lipschitz`": the class of the source contains the ties, so a learner uniformly good on the
+  smaller class of the paper would make the restatement stronger than the source.
+- PF1.4 (style): `lem:mle`, Step 2: "up to round $t$". The footnote of the title said that no proof had changed since version
+  1; it now names this wording.
+- PF1.5 (style): P000 is v6 in `DOSSIER.md`. The reading notes keep "read in v5", which is what happened, and add
+  "unchanged in v6" (`dependency-checks.md`).
