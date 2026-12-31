@@ -48,12 +48,12 @@ new definition.
 | def:subgrid | definition | Incognita.BatchedBandits.Grid.subGrid, Incognita.BatchedBandits.Grid.keptRank, Incognita.BatchedBandits.Grid.keptStep, Incognita.BatchedBandits.Grid.farRank, Incognita.BatchedBandits.Grid.criticalRank, Incognita.BatchedBandits.Grid.IsCritical, Incognita.BatchedBandits.Grid.skipWidth | new (`Incognita/BatchedBandits/SubGrid.lean`); modelling decision 22 |
 | def:Q | definition | Incognita.BatchedBandits.tiltedMeasure, Incognita.BatchedBandits.logLikelihoodRatio | reused from P012 (`Incognita/BatchedBandits/TiltedMeasure.lean`), at the rank $\ell+1$; $S(\nu)$ is P012's `allLawsConstant ν` |
 | thm:main | frozen | Incognita.Statements.P014.main_lower, Incognita.Statements.P014.main_upper, Incognita.Statements.P014.main_regret_lower, Incognita.Statements.P014.main_regret_upper, Incognita.Statements.P014.learners_infoModel | (i); (ii); (iii) lower bound; (iii) limit; $\mathsf{TA}_3\in\mathcal M_3$ in (ii); proofs: the same names in Incognita.P014 |
-| thm:main | frozen | Incognita.Statements.P014.main_limsup_lower | the text after the theorem (SC1): (i) with a $\limsup$, without the condition of logarithmic counts; to prove from `Incognita.P014.main_lower`, by `Incognita.BatchedBandits.Relations.limsup_lower_of_main_lower` |
+| thm:main | frozen | Incognita.Statements.P014.main_limsup_lower | the text after the theorem (SC1): (i) with a $\limsup$, without the condition of logarithmic counts; proof: Incognita.P014.main_limsup_lower |
 | thm:short | frozen | Incognita.Statements.P014.skip_short_batches | proof: Incognita.P014.skip_short_batches |
 | cor:critical | frozen | Incognita.Statements.P014.critical_batch_lengths | proof: Incognita.P014.critical_batch_lengths |
 | thm:dichotomy | frozen | Incognita.Statements.P014.dichotomy_lower, Incognita.Statements.P014.dichotomy_upper, Incognita.Statements.P014.dichotomy_upper_prepare | (i); (ii); (ii) for the learner `Prepare`, with its consistency (two sentences after the theorem); proofs: the same names in Incognita.P014 |
 | cor:infinite | frozen | Incognita.Statements.P014.infinite_ratio_lower, Incognita.Statements.P014.infinite_ratio_upper, Incognita.Statements.P014.infinite_ratio_parity, Incognita.Statements.P014.infinite_ratio_example | (i), (ii), (iii) and the example of a grid after the corollary; proofs: the same names in Incognita.P014 |
-| cor:infinite | frozen | Incognita.Statements.P014.infinite_ratio_no_benchmark | the text after the corollary (SC4): no sequence is a lower bound for all the learners that one of them attains; modelling decision 49; to prove from the two learners of `infinite_ratio_parity`, which bound the sequence by $2\log t_{\ell+1}/\mathcal K_a$, and the second claim of `infinite_ratio_lower` |
+| cor:infinite | frozen | Incognita.Statements.P014.infinite_ratio_no_benchmark | the text after the corollary (SC4): no sequence is a lower bound for all the learners that one of them attains; modelling decision 49; proof: Incognita.P014.infinite_ratio_no_benchmark |
 | cor:liminf | frozen | Incognita.Statements.P014.liminf_attained, Incognita.Statements.P014.liminf_lower | the learner; the two lower bounds; proofs: the same names in Incognita.P014 |
 | lem:change | frozen | Incognita.Statements.P014.change_of_measure | proof: Incognita.P014.change_of_measure |
 | lem:typical | frozen | Incognita.Statements.P014.likelihood_ratio_typical | proof: Incognita.P014.likelihood_ratio_typical |
@@ -64,12 +64,12 @@ new definition.
 | lem:member | frozen | Incognita.Statements.P014.learners_infoModel | proof: Incognita.P014.learners_infoModel |
 | thm:groups | frozen | Incognita.Statements.P014.groups_lower, Incognita.Statements.P014.groups_upper | (i) and the lower bound of (iii); (ii) and the limit of (iii); modelling decision 33; proofs: the same names in Incognita.P014 |
 | thm:allgrids | frozen | Incognita.Statements.P014.allgrids_lower, Incognita.Statements.P014.allgrids_upper | (i); (ii); proofs: the same names in Incognita.P014 |
-| thm:allgrids | frozen | Incognita.Statements.P014.allgrids_common_value | the text after the theorem (SC3), first sentence: the common value of the two benchmarks is optimal; modelling decision 46; to prove from `allgrids_upper`, `benchmark_properties` (the regret is $O(\log t_\ell)$) and `allgrids_lower` |
-| thm:allgrids | frozen | Incognita.Statements.P014.allgrids_benchmarks_agree | the text after the theorem (SC3), second sentence: when the two benchmarks agree; modelling decision 47; to prove with $\vartheta_\ell=\min(\log t_\ell,\max(1,v_\ell-1))$, where $v$ is non-decreasing, tends to infinity and is at most $\omega$: the windows $C$ and $\vartheta_\ell$ then contain the same ends for large $\ell$ |
+| thm:allgrids | frozen | Incognita.Statements.P014.allgrids_common_value | the text after the theorem (SC3), first sentence: the common value of the two benchmarks is optimal; modelling decision 46; proof: Incognita.P014.allgrids_common_value |
+| thm:allgrids | frozen | Incognita.Statements.P014.allgrids_benchmarks_agree | the text after the theorem (SC3), second sentence: when the two benchmarks agree; modelling decision 47; proof: Incognita.P014.allgrids_benchmarks_agree |
 | cor:logbatch | frozen | Incognita.Statements.P014.logbatch | modelling decision 34; proof: Incognita.P014.logbatch |
 | thm:units | frozen | Incognita.Statements.P014.units_lower, Incognita.Statements.P014.units_attained | the lower bound; the learner $\mathsf{TA}_0^X$; proofs: the same names in Incognita.P014 |
 | thm:horizon | frozen | Incognita.Statements.P014.horizon_lower, Incognita.Statements.P014.horizon_upper | (i); (ii); the notion "sees up to the power $Y$" is Incognita.BatchedBandits.SeesUpToPower (`Incognita/BatchedBandits/GridClasses.lean`), modelling decision 13; proofs: the same names in Incognita.P014 |
-| thm:horizon | frozen | Incognita.Statements.P014.horizon_lower_long_batches | the text after the theorem (SC2): (i) on the grids of $\mathcal G_X$; modelling decision 48; to prove as `Incognita.P014.horizon_lower`, whose grids are in `gridClass`, with `eventually_longEnd_groupIndex_add_two` for the benchmark |
+| thm:horizon | frozen | Incognita.Statements.P014.horizon_lower_long_batches | the text after the theorem (SC2): (i) on the grids of $\mathcal G_X$; modelling decision 48; proof: Incognita.P014.horizon_lower_long_batches |
 | lem:bench | frozen | Incognita.Statements.P014.benchmark_properties | modelling decision 35; proof: Incognita.P014.benchmark_properties |
 | lem:subgrid | frozen | Incognita.Statements.P014.subgrid_properties | proof: Incognita.P014.subgrid_properties |
 | lem:sees | frozen | Incognita.Statements.P014.horizon_sees | modelling decision 36; proof: Incognita.P014.horizon_sees |
@@ -211,7 +211,12 @@ example" of the paper.
 | thm:units, lower bound | Incognita.P014.units_lower | `Incognita/P014/Units.lean`, `BlockGrid.lean`; see the route below |
 | thm:units, equality | Incognita.P014.units_attained | `Incognita/P014/Units.lean`; the bound of the counts of $\mathsf{TA}_0^X$ of the row of `thm:price` (ii), and $r_{k(\ell)+2}\ge t_\ell$; `units_lower` with $k=0$ |
 | lem:sees | Incognita.P014.horizon_sees | `Incognita/P014/HorizonSees.lean`; the paper's proof, with one threshold: $t_0$ is such that $2t\le t^Y$ for $t\ge t_0$, and at the round $t$ the learner reads the ends $r_j\le\frac12t^Y$ only, whose status depends on the ends up to $2r_j\le t^Y$ (`horizonNext_eq_of_range_iff`) |
-| thm:horizon (i) | Incognita.P014.horizon_lower | `Incognita/P014/HorizonLower.lean`; see the route below |
+| thm:horizon (i) | Incognita.P014.horizon_lower | `Incognita/P014/HorizonLower.lean`; `horizon_lower_long_batches` and $\varrho_{\nu,a}(\Pi,X)\le\varrho^\circ_{\nu,a}(\Pi,X)$ (`priceFactor_le_groupPriceFactor`) |
+| thm:horizon, the text after it (SC2) | Incognita.P014.horizon_lower_long_batches | `Incognita/P014/HorizonLower.lean`; the proof of (i), whose grids are in $\mathcal G_X$; see the route below. The lower bound on the counts is `main_lower` |
+| thm:main, the text after it (SC1) | Incognita.P014.main_limsup_lower | `Incognita/P014/Remarks.lean`; `main_lower`, by `Relations.limsup_lower_of_main_lower` (`Incognita/BatchedBandits/RelationsP014.lean`): the paper's argument |
+| thm:allgrids, the text after it (SC3), first sentence | Incognita.P014.allgrids_common_value | `Incognita/P014/Remarks.lean`; the learner of `allgrids_upper`, whose regret is $O(\log t_\ell)$ by `benchmark_properties`, and `allgrids_lower`; the bounds pass from one benchmark to the other by `eventually_lt_mul_of_tendsto` (`Incognita/BatchedBandits/LowerBound/Assembly.lean`) |
+| thm:allgrids, the text after it (SC3), second sentence | Incognita.P014.allgrids_benchmarks_agree | `Incognita/P014/Remarks.lean`; $\vartheta_\ell=\min(\log t_\ell,\max(1,v_\ell-1))$, where $v\le\omega$ is non-decreasing and tends to infinity: for large $\ell$ the windows $C$ and $\vartheta_\ell$ contain the same ends |
+| cor:infinite, the text after it (SC4) | Incognita.P014.infinite_ratio_no_benchmark | `Incognita/P014/Remarks.lean`; the two learners of `infinite_ratio_parity` give $s_\ell\le4\log t_{\ell+1}/\mathcal K_a$ for large $\ell$, against the second claim of `infinite_ratio_lower` |
 | thm:horizon (ii) | Incognita.P014.horizon_upper | `Incognita/P014/HorizonPlan.lean` (Step 4 and the plan part of Step 6), `HorizonUpper.lean`; the paper's proof: `horizonInput_follows` is Step 5, `prepare_count_le` is applied on the grid $(r_k)$ (`exists_longGrid_longEnd`), and `units_attained` is the case $Y=1$ |
 | cor:three (iii) | Incognita.P014.three_ends_sufficient | `Incognita/P014/ThreeEnds.lean`; `main_upper` on each grid of $\mathcal G_X$ and `price_lower` with $k=3$ |
 | lem:prep-service | Incognita.P014.prepare_requests_met | `Incognita/P014/PrepareRun.lean`; the paper's proof, for any inputs of the rules with non-decreasing ends (`Prepare.pullCount_eq_max`, `Prepare.net_le_pullCount_played`, `Prepare.net_le_or_isRejected`, `Prepare.hurriedNet_le_pullCount`, `Prepare.reference_succ_spec`). No condition on the plan is used |
@@ -747,7 +752,7 @@ $h$ is that of `exists_gridClass_frequently` with $r=0$, as for `thm:price`(i). 
 `groups_lower`(iii), written on $\mathcal G^\circ_X$ in `eventually_lt_count_of_groupedGridClass`; the case $X=1$ is not
 separate.
 
-**Route of the proof of `thm:horizon`(i)** (`Incognita/P014/HorizonLower.lean`). The grids are given by a sequence
+**Route of the proof of `thm:horizon`(i)** (`Incognita/P014/HorizonLower.lean`, `horizon_lower_long_batches`). The grids are given by a sequence
 $x$ of exponents, $t_{\ell+1}=\max(2t_\ell,\lfloor t_\ell^{x_\ell}\rfloor+1)$ (`exists_powGrid`, from which the grids of
 `thm:price`(i) are now obtained too). Let $p=\min(X,Y)$ and $p'=Y/p$, both in $[1,X]$ when $Y<X^2$. The two cases $Y<X$ and
 $X\le Y$ of the paper's short continuation are the exponents $p,p'$, and the long continuation is $X,X$. The exponents of
@@ -757,10 +762,8 @@ continuations. The limit of the stages is `exists_set_frequently`, taken out of 
 
 ## State of the formalisation
 
-All the definitions are in the library, every result of the paper is frozen, and every frozen statement of a result is proved. The
-five statements on the text after `thm:main`, `thm:horizon`, `thm:allgrids` and `cor:infinite` (SC1 to SC4) are frozen and not yet
-proved: `main_limsup_lower`, `horizon_lower_long_batches`, `allgrids_common_value`, `allgrids_benchmarks_agree` and
-`infinite_ratio_no_benchmark`.
+All the definitions are in the library, every result of the paper is frozen, and every frozen statement is proved, the five
+statements on the text after `thm:main`, `thm:horizon`, `thm:allgrids` and `cor:infinite` (SC1 to SC4) included.
 
 **Route of the proof of `thm:allgrids`(ii)** (`Incognita/P014/AllGridsUpper.lean`). The intermediate program $f_k$ of Step 4
 and the expectation of $\eta_k$ are not used. Let $\tilde t_k\le t_\ell<\tilde t_{k+1}$, let $\kappa$ attain the minimum in
