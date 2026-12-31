@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:grid]"
 witness = ["Incognita.BatchedBandits.hasLongBatches_doublyExp"]
 known_cases = ["Incognita.BatchedBandits.Grid.HasLongBatches.tendsto_length_div_log"]
 exclusion = ["Incognita.BatchedBandits.not_hasLongBatches_sequential"]
-non_vacuity = []
+non_vacuity = ["Incognita.P019.main_three_ends_satisfiable", "Incognita.P019.main_optimal_box_satisfiable"]

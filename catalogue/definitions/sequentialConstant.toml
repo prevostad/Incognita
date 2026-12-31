@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:between]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.sequentialConstant_eq_top"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.sequential_constant_satisfiable", "Incognita.P019.between_bounds_satisfiable", "Incognita.P019.between_regular_satisfiable", "Incognita.P019.between_three_laws_satisfiable"]

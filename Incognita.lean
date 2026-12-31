@@ -865,6 +865,7 @@ public import Incognita.P018.ValueJensen
 public import Incognita.P018.ValuePointwise
 public import Incognita.P018.ValuesAgree
 public import Incognita.P018.Witnesses
+public import Incognita.P019.Witnesses
 public import Incognita.StochasticBandits.AnytimeGame
 public import Incognita.StochasticBandits.AnytimeGameChecks
 public import Incognita.StochasticBandits.ExpFamilyClasses
