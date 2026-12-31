@@ -21,6 +21,7 @@ that falls back on UCB1 plays UCB1 on the part of the stacks that the exploratio
 * `exists_ptcState_end`: the exploration ends.
 * `ptcState_eq_of_end`, `ptcState_congr`: the last state is constant, and depends only on the
   observations made.
+* `onlineRegret_restart_ucb`: the regret of a run that plays UCB1 without memory from a round on.
 * `onlineRegret_ptcHist_fallback`: the regret of a run that falls back on UCB1. -/
 
 @[expose] public section
@@ -32,6 +33,19 @@ open Incognita.BatchedBandits (ucbArm)
 open scoped ENNReal NNReal
 
 namespace Incognita.P018
+
+/-- The history of the first `n` rounds reads only the observations that it counts. -/
+lemma stackHist_congr {α : Type*} (f : (n : ℕ) → (Fin n → α × ℝ) → α) {X X' : α → ℕ → ℝ} {n : ℕ}
+    (h : ∀ a, ∀ l < onlineCount a (stackHist f X n), X' a l = X a l) {m : ℕ} (hm : m ≤ n) :
+    stackHist f X' m = stackHist f X m := by
+  classical
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    have hlt := onlineCount_stackHist_mono f X (f m (stackHist f X m)) hm
+    beta_reduce at hlt
+    rw [onlineCount_stackHist_succ, ite_eq_left rfl] at hlt
+    rw [stackHist_succ, stackHist_succ, ih (by omega), h _ _ (by omega)]
 
 variable {Θ α ι : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSpace ι]
   {M : StructuredModel Θ α ι}
@@ -250,6 +264,56 @@ lemma ucbArm_congr {n m : ℕ} (hnm : n = m) {h : Fin n → α × ℝ} {h' : Fin
   exact congrArg _ (congrArg _ (funext hh))
 
 open Classical in
+/-- [INC-P018, proof of Lemma `lem:risk`, Step 3] **A run that plays UCB1 without memory** in the
+rounds `N ≤ n < N + R`: its regret is that of its first `N` rounds plus the regret of UCB1 on the
+part of the stacks that these rounds have not read. -/
+lemma onlineRegret_restart_ucb (f : (n : ℕ) → (Fin n → α × ℝ) → α) (X : α → ℕ → ℝ) {N R : ℕ}
+    {c : α → ℕ} (hc : ∀ a, onlineCount a (stackHist f X N) = c a)
+    (h : ∀ n (hn : N ≤ n), n < N + R → f n (stackHist f X n) =
+      ucbArm e (n - N) (pairsHist fun j ↦ stackHist f X n ⟨N + j, by omega⟩))
+    (ν : ProbabilityTheory.Kernel α ℝ) :
+    onlineRegret ν (stackHist f X (N + R)) = ∑ a, gap ν a * c a +
+      onlineRegret ν (stackHist (fun n h ↦ ucbArm e n (pairsHist h)) (fun a l ↦ X a (c a + l))
+        R) := by
+  set H := stackHist f X with hH
+  set U : (n : ℕ) → Fin n → α × ℝ := stackHist (fun n h ↦ ucbArm e n (pairsHist h))
+    (fun a l ↦ X a (c a + l)) with hU
+  have key : ∀ r ≤ R, (∀ (j : ℕ) (hj : j < r), H (N + r) ⟨N + j, by omega⟩ = U r ⟨j, hj⟩) ∧
+      ∀ a, onlineCount a (H (N + r)) = c a + onlineCount a (U r) := fun r ↦ by
+    induction r with
+    | zero =>
+      refine fun _ ↦ ⟨fun j hj ↦ (Nat.not_lt_zero _ hj).elim, fun a ↦ ?_⟩
+      have h3 : onlineCount a (U 0) = 0 := by simp [onlineCount]
+      rw [h3]
+      exact hc a
+    | succ r ih =>
+      intro hr
+      have ih := ih (by omega)
+      have harm : f (N + r) (H (N + r)) = ucbArm e r (pairsHist (U r)) := by
+        rw [h (N + r) (by omega) (by omega)]
+        exact ucbArm_congr e (Nat.add_sub_cancel_left N r) fun j ↦
+          ih.1 j (by have := j.isLt; omega)
+      have hHs : H (N + (r + 1)) = Fin.snoc (α := fun _ ↦ α × ℝ) (H (N + r))
+          (f (N + r) (H (N + r)), X (f (N + r) (H (N + r)))
+            (onlineCount (f (N + r) (H (N + r))) (H (N + r)))) := stackHist_succ _ _ _
+      have hUs : U (r + 1) = Fin.snoc (α := fun _ ↦ α × ℝ) (U r)
+          (ucbArm e r (pairsHist (U r)), X (ucbArm e r (pairsHist (U r)))
+            (c (ucbArm e r (pairsHist (U r))) +
+              onlineCount (ucbArm e r (pairsHist (U r))) (U r))) := stackHist_succ _ _ _
+      refine ⟨fun j hj ↦ ?_, fun a ↦ ?_⟩
+      · rw [hHs, hUs, harm, ih.2]
+        rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj' | rfl
+        · simpa [Fin.snoc, hj', show N + j < N + r by omega] using ih.1 j hj'
+        · simp [Fin.snoc]
+      · have h1 := onlineCount_stackHist_succ f X (N + r) a
+        have h2 := onlineCount_stackHist_succ (fun n h ↦ ucbArm e n (pairsHist h))
+          (fun a l ↦ X a (c a + l)) r a
+        rw [← hH, harm] at h1
+        rw [← hU] at h2
+        rw [← add_assoc, h1, h2, ih.2, add_assoc]
+  simp only [onlineRegret, (key R le_rfl).2, Nat.cast_add, mul_add, Finset.sum_add_distrib]
+
+open Classical in
 /-- [INC-P018, proof of Lemma `lem:risk`, Step 3] **A run that falls back on UCB1**: its regret is
 the cost of the exploration plus the regret of UCB1 on the part of the stacks that the exploration
 has not read. -/
@@ -267,45 +331,14 @@ lemma onlineRegret_ptcHist_fallback (hT : S.start ≤ T) {i : ℕ}
   have hafter := fun r ↦ ptcArm_after_exploration (M := M) e g γ X hT (fun _ ↦ rfl) hi hend
     (Nat.le_add_right _ r)
   set c := (M.ptcState e S g T γ X i).counts with hc
-  set N := ∑ a, c a with hN
-  set H : (n : ℕ) → Fin n → α × ℝ := stackHist (fun _ h ↦ M.ptcArm e S g T γ h) X with hH
-  set U : (n : ℕ) → Fin n → α × ℝ := stackHist (fun n h ↦ ucbArm e n (pairsHist h))
-    (fun a l ↦ X a (c a + l)) with hU
-  have key : ∀ r, (∀ (j : ℕ) (hj : j < r), H (N + r) ⟨N + j, by omega⟩ = U r ⟨j, hj⟩) ∧
-      ∀ a, onlineCount a (H (N + r)) = c a + onlineCount a (U r) := fun r ↦ by
-    induction r with
-    | zero =>
-      refine ⟨fun j hj ↦ (Nat.not_lt_zero _ hj).elim, fun a ↦ ?_⟩
-      have h3 : onlineCount a (U 0) = 0 := by simp [onlineCount]
-      rw [h3]
-      exact le_antisymm (hle a) (le_onlineCount_of_sum_le _ X hle le_rfl a)
-    | succ r ih =>
-      have harm : M.ptcArm e S g T γ (H (N + r)) = ucbArm e r (pairsHist (U r)) := by
-        rw [hafter r]
-        simp only [StructuredModel.ptcPlay, hf]
-        exact ucbArm_congr e (Nat.add_sub_cancel_left N r) fun j ↦ ih.1 j (by have := j.isLt; omega)
-      have hHs : H (N + (r + 1)) = Fin.snoc (α := fun _ ↦ α × ℝ) (H (N + r))
-          (M.ptcArm e S g T γ (H (N + r)), X (M.ptcArm e S g T γ (H (N + r)))
-            (onlineCount (M.ptcArm e S g T γ (H (N + r))) (H (N + r)))) := stackHist_succ _ _ _
-      have hUs : U (r + 1) = Fin.snoc (α := fun _ ↦ α × ℝ) (U r)
-          (ucbArm e r (pairsHist (U r)), X (ucbArm e r (pairsHist (U r)))
-            (c (ucbArm e r (pairsHist (U r))) +
-              onlineCount (ucbArm e r (pairsHist (U r))) (U r))) := stackHist_succ _ _ _
-      refine ⟨fun j hj ↦ ?_, fun a ↦ ?_⟩
-      · rw [hHs, hUs, harm, ih.2]
-        rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj' | rfl
-        · simpa [Fin.snoc, hj', show N + j < N + r by omega] using ih.1 j hj'
-        · simp [Fin.snoc]
-      · have h1 := onlineCount_stackHist_succ (fun _ h ↦ M.ptcArm e S g T γ h) X (N + r) a
-        have h2 := onlineCount_stackHist_succ (fun n h ↦ ucbArm e n (pairsHist h))
-          (fun a l ↦ X a (c a + l)) r a
-        rw [← hH, harm] at h1
-        rw [← hU] at h2
-        rw [← add_assoc, h1, h2, ih.2, add_assoc]
-  have hcount : ∀ a, onlineCount a (M.ptcHist e S g T γ X) = c a + onlineCount a (U (T - N)) :=
-    fun a ↦ by
-      rw [← (key (T - N)).2 a, Nat.add_sub_cancel' hNT]
-      rfl
-  simp only [onlineRegret, hcount, Nat.cast_add, mul_add, Finset.sum_add_distrib]
+  have h := onlineRegret_restart_ucb e (fun _ h ↦ M.ptcArm e S g T γ h) X (N := ∑ a, c a)
+    (R := T - ∑ a, c a) (fun a ↦ le_antisymm (hle a) (le_onlineCount_of_sum_le _ X hle le_rfl a))
+    (fun n hn _ ↦ ?_) (M.target θ)
+  · rw [Nat.add_sub_cancel' hNT] at h
+    exact h
+  · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hn
+    refine (hafter r).trans ?_
+    simp only [StructuredModel.ptcPlay, hf]
+    rfl
 
 end Incognita.P018

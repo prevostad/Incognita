@@ -825,6 +825,7 @@ public import Incognita.P018.CellPrecision
 public import Incognita.P018.ChangeOfMeasure
 public import Incognita.P018.CloseEstimate
 public import Incognita.P018.Consistent
+public import Incognita.P018.EpochRun
 public import Incognita.P018.Evidence
 public import Incognita.P018.ExactUpper
 public import Incognita.P018.Exchange
@@ -838,6 +839,7 @@ public import Incognita.P018.GenericLower
 public import Incognita.P018.Goods
 public import Incognita.P018.LaplaceExp
 public import Incognita.P018.LaplaceLower
+public import Incognita.P018.LateExplorations
 public import Incognita.P018.LowerFinite
 public import Incognita.P018.LowerSource
 public import Incognita.P018.MeanRegret

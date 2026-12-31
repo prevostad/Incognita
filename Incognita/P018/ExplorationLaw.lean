@@ -20,6 +20,8 @@ fixed function `γ`, and the stacks of the arms are random.
 
 ## Main statements
 
+* `setLIntegral_exp_laplaceEvidence_le`, `setLIntegral_shift_eq`: the evidence, and the part of the
+  stacks not read, at the last state `F` of an exploration, for any learner.
 * `exists_lastState`: the last state of the exploration, as a measurable function of the stacks.
 * `mul_measure_wrong_commitment_le`: a wrong commitment has probability at most `e^{γ(θ)} / T`.
 * `lintegral_ucb_eq`: the regret of UCB1 in the stack model is that of LML's trajectories.
@@ -58,6 +60,86 @@ lemma lintegral_ucb_eq {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] 
     (v := fun X s ↦ ucbArm e s (pairsHist (stackHist (fun n h ↦ ucbArm e n (pairsHist h)) X s)))
       fun _ _ ↦ rfl).2.symm
   exact lintegral_congr fun X ↦ by simp only [onlineRegret, onlineCount_stackHist_eq_pullCount]
+
+section Stopped
+
+variable {α σ : Type*} [Fintype α] [MeasurableSpace α] [Countable σ] {ν : Kernel α ℝ}
+  [IsMarkovKernel ν] {F : (α → ℕ → ℝ) → σ} {c : σ → α → ℕ}
+
+/-- [INC-P018, Lemma `lem:laplace`(b)] **The evidence against the true laws at a stopping time**, on
+an event that depends on the last state only. -/
+lemma setLIntegral_exp_laplaceEvidence_le (hν : ∀ k, ∀ᵐ x ∂(ν k), x ∈ Set.Icc (0 : ℝ) 1)
+    (hF : ∀ s, MeasurableSet (F ⁻¹' {s}))
+    (hcongr : ∀ X X', (∀ a, ∀ l < c (F X) a, X' a l = X a l) → F X' = F X) (W : Set σ) {h : ℕ}
+    (hh : 1 ≤ h) (m : ℕ) :
+    ∫⁻ X in F ⁻¹' W, EReal.exp (∑ k, laplaceEvidence h (min (c (F X) k) m) (fun i ↦ X k i) (ν k))
+      ∂(Measure.infinitePi fun k ↦ Measure.infinitePi fun _ : ℕ ↦ ν k) ≤ 1 := by
+  classical
+  set μ := Measure.infinitePi fun k ↦ Measure.infinitePi fun _ : ℕ ↦ ν k with hμ
+  have hm : ∀ V : Set σ, MeasurableSet (F ⁻¹' V) := fun V ↦ by
+    rw [← Set.biUnion_of_singleton V, Set.preimage_iUnion₂]
+    exact .biUnion V.to_countable fun s _ ↦ hF s
+  have hcoord : ∀ k i, MeasurePreserving (fun X : α → ℕ → ℝ ↦ X k i) μ (ν k) :=
+    fun k i ↦ (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ ν k) i).comp
+      (measurePreserving_eval_infinitePi (fun k ↦ Measure.infinitePi fun _ : ℕ ↦ ν k) k)
+  refine laplace_exp (μ := μ) hh (P := fun k ↦ ν k) (fun k ↦ ⟨inferInstance, hν k⟩)
+    (ζ := fun k i X ↦ X k i) (fun k i ↦ by fun_prop) (fun k i ↦ (hcoord k i).hasLaw)
+    (ϖ := fun _ ↦ ()) measurable_const (iIndepFun_stacks ν)
+    (indepFun_const_left _ _) (τ := fun X ↦ c (F X)) (fun n ↦ ?_) _
+  -- the event `E ∩ {τ = n}` reads the first `n` observations
+  let ex : Unit × ((k : α) → Fin (n k) → ℝ) → α → ℕ → ℝ := fun y k i ↦
+    if h : i < n k then y.2 k ⟨i, h⟩ else 0
+  have hex : Measurable ex := .of_eval fun k ↦ .of_eval fun i ↦ by
+    by_cases h : i < n k
+    · simp only [ex, h, dite_true]; fun_prop
+    · simp only [ex, h, dite_false]; fun_prop
+  refine ⟨ex ⁻¹' (F ⁻¹' {s | s ∈ W ∧ c s = n}), hex (hm _), ?_⟩
+  ext X
+  have hagree : ∀ k, ∀ l < n k, ex ((), fun k (i : Fin (n k)) ↦ X k i) k l = X k l :=
+    fun k l hl ↦ by simp [ex, hl]
+  simp only [Set.mem_preimage, Set.mem_inter_iff, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨h1, h2⟩
+    rw [← hcongr _ X fun k l hl ↦ (hagree k l (by rwa [h2] at hl)).symm] at h1 h2
+    exact ⟨h1, h2⟩
+  · rintro ⟨h1, h2⟩
+    rw [hcongr X _ fun k l hl ↦ hagree k l (by rwa [h2] at hl)]
+    exact ⟨h1, h2⟩
+
+omit [Fintype α] [Countable σ] in
+/-- [INC-P018, proof of Lemma `lem:risk`, Step 3] **The part of the stacks not read at a stopping
+time** is independent of the last state, and has the law of the stacks. -/
+lemma setLIntegral_shift_eq [Finite α] (hF : ∀ s, MeasurableSet (F ⁻¹' {s}))
+    (hcongr : ∀ X X', (∀ a, ∀ l < c (F X) a, X' a l = X a l) → F X' = F X) (s : σ)
+    {ψ : (α → ℕ → ℝ) → ℝ≥0∞} (hψ : Measurable ψ) :
+    ∫⁻ X in F ⁻¹' {s}, ψ (fun a l ↦ X a (c s a + l))
+        ∂(Measure.infinitePi fun k ↦ Measure.infinitePi fun _ : ℕ ↦ ν k) =
+      (Measure.infinitePi fun k ↦ Measure.infinitePi fun _ : ℕ ↦ ν k) (F ⁻¹' {s}) *
+        ∫⁻ Y, ψ Y ∂(Measure.infinitePi fun k ↦ Measure.infinitePi fun _ : ℕ ↦ ν k) := by
+  set μ := Measure.infinitePi fun k ↦ Measure.infinitePi fun _ : ℕ ↦ ν k with hμ
+  let shift : (α → ℕ → ℝ) → α → ℕ → ℝ := fun X a l ↦ X a (c s a + l)
+  have hshift : Measurable shift := by fun_prop
+  have hsplice : MeasurePreserving _ (μ.prod μ) μ :=
+    P001.measurePreserving_splice_stack ν (c s)
+  change ∫⁻ X in F ⁻¹' {s}, (ψ ∘ shift) X ∂μ = _
+  rw [← hsplice.setLIntegral_comp_preimage (hF s) (hψ.comp hshift)]
+  have hpre : (fun (q : (α → ℕ → ℝ) × (α → ℕ → ℝ)) k i ↦
+      if i < c s k then q.1 k i else q.2 k (i - c s k)) ⁻¹' (F ⁻¹' {s}) =
+        (F ⁻¹' {s}) ×ˢ Set.univ := by
+    ext q
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_prod, Set.mem_univ, and_true]
+    constructor <;> intro h <;> refine (hcongr _ _ fun a l hl ↦ ?_).trans h <;>
+      rw [h] at hl <;> simp [hl]
+  have hsh : ∀ q : (α → ℕ → ℝ) × (α → ℕ → ℝ), shift (fun k i ↦
+      if i < c s k then q.1 k i else q.2 k (i - c s k)) = q.2 := fun q ↦ by
+    funext a l
+    simp [shift]
+  simp only [Function.comp_apply, hsh]
+  rw [hpre, ← Measure.prod_restrict, Measure.restrict_univ,
+    ← lintegral_map hψ measurable_snd, Measure.map_snd_prod, lintegral_smul_measure,
+    Measure.restrict_apply_univ, smul_eq_mul]
+
+end Stopped
 
 variable {Θ α ι : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSpace ι]
   {M : StructuredModel Θ α ι} [Nonempty Θ] [Nonempty α] (e : Fin (Fintype.card α) ≃ α)
@@ -131,37 +213,10 @@ lemma mul_measure_wrong_commitment_le (hκ : M.divergenceBound ≠ ∞) (hT : S.
     rw [StructuredModel.totalEvidence] at h1
     have h2 := EReal.exp_monotone h1
     rwa [EReal.exp_add, EReal.exp_coe, Real.exp_log (by positivity), ENNReal.ofReal_natCast] at h2
-  have hcoord : ∀ k i, MeasurePreserving (fun X : α → ℕ → ℝ ↦ X k i) μ (M.target θ k) :=
-    fun k i ↦ (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ M.target θ k) i).comp
-      (measurePreserving_eval_infinitePi (fun k ↦ Measure.infinitePi fun _ : ℕ ↦ M.target θ k) k)
   have hlap : ∫⁻ X in E, EReal.exp (∑ k, laplaceEvidence (S.level T)
-      (min ((F X).counts k) (S.maxPulls T)) (fun i ↦ X k i) (M.target θ k)) ∂μ ≤ 1 := by
-    refine laplace_exp (μ := μ) (S.one_le_level T (by exact_mod_cast hT))
-      (P := fun k ↦ M.target θ k) (fun k ↦ ⟨inferInstance, (M.target_mem θ).2 k⟩)
-      (ζ := fun k i X ↦ X k i) (fun k i ↦ by fun_prop) (fun k i ↦ (hcoord k i).hasLaw)
-      (ϖ := fun _ ↦ ()) measurable_const (iIndepFun_stacks (M.target θ))
-      (indepFun_const_left _ _) (τ := fun X ↦ (F X).counts) (fun n ↦ ?_) _
-    -- the event `E ∩ {τ = n}` reads the first `n` observations
-    let ex : Unit × ((k : α) → Fin (n k) → ℝ) → α → ℕ → ℝ := fun y k i ↦
-      if h : i < n k then y.2 k ⟨i, h⟩ else 0
-    have hex : Measurable ex := .of_eval fun k ↦ .of_eval fun i ↦ by
-      by_cases h : i < n k
-      · simp only [ex, h, dite_true]; fun_prop
-      · simp only [ex, h, dite_false]; fun_prop
-    have hA : MeasurableSet (E ∩ {X | (F X).counts = n}) :=
-      hEm.inter (hFm (.of_discrete (s := {t : PTCState α | t.counts = n})))
-    refine ⟨ex ⁻¹' (E ∩ {X | (F X).counts = n}), hex hA, ?_⟩
-    ext X
-    have hagree : ∀ k, ∀ l < n k, ex ((), fun k (i : Fin (n k)) ↦ X k i) k l = X k l :=
-      fun k l hl ↦ by simp [ex, hl]
-    simp only [hE, Set.mem_preimage, Set.mem_inter_iff, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨h1, h2⟩
-      rw [← hFcongr _ X fun k l hl ↦ (hagree k l (by rwa [h2] at hl)).symm] at h1 h2
-      exact ⟨h1, h2⟩
-    · rintro ⟨h1, h2⟩
-      rw [hFcongr X _ fun k l hl ↦ hagree k l (by rwa [h2] at hl)]
-      exact ⟨h1, h2⟩
+      (min ((F X).counts k) (S.maxPulls T)) (fun i ↦ X k i) (M.target θ k)) ∂μ ≤ 1 :=
+    setLIntegral_exp_laplaceEvidence_le (c := PTCState.counts) (M.target_mem θ).2
+      (fun s ↦ hFm .of_discrete) hFcongr W (S.one_le_level T (by exact_mod_cast hT)) _
   calc (T : ℝ≥0∞) * μ {X | ∃ k, 0 < gap (M.target θ) k ∧ M.PTCCommits e S g T γ X k}
       ≤ T * μ E := by gcongr
     _ = ∫⁻ _ in E, T ∂μ := (setLIntegral_const _ _).symm
@@ -219,7 +274,6 @@ lemma setLIntegral_fallback_le [DecidableEq α] [MeasurableSingletonClass α]
     · simpa [h0, regret_eq_sum_gap] using hB
     · exact hucb n h0 (Nat.sub_le _ _)
   let shift : (α → ℕ → ℝ) → α → ℕ → ℝ := fun X a l ↦ X a (s.counts a + l)
-  have hshift : Measurable shift := by fun_prop
   -- the regret, in the last state `s`
   have hle : ∀ X ∈ F ⁻¹' {s},
       ENNReal.ofReal (onlineRegret (M.target θ) (M.ptcHist e S g T γ X)) ≤
@@ -239,26 +293,8 @@ lemma setLIntegral_fallback_le [DecidableEq α] [MeasurableSingletonClass α]
     simp only [ψ, shift]
     congr!
   -- the unread part of the stacks is independent of the last state
-  have hsplice : MeasurePreserving _ (μ.prod μ) μ :=
-    P001.measurePreserving_splice_stack (M.target θ) s.counts
-  have hind : ∫⁻ X in F ⁻¹' {s}, ψ (shift X) ∂μ = μ (F ⁻¹' {s}) * ∫⁻ Y, ψ Y ∂μ := by
-    change ∫⁻ X in F ⁻¹' {s}, (ψ ∘ shift) X ∂μ = _
-    rw [← hsplice.setLIntegral_comp_preimage (hmeas s hs) (hψ.comp hshift)]
-    have hpre : (fun (q : (α → ℕ → ℝ) × (α → ℕ → ℝ)) k i ↦
-        if i < s.counts k then q.1 k i else q.2 k (i - s.counts k)) ⁻¹' (F ⁻¹' {s}) =
-          (F ⁻¹' {s}) ×ˢ Set.univ := by
-      ext q
-      simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_prod, Set.mem_univ, and_true]
-      constructor <;> intro h <;> refine (hFcongr _ _ fun a l hl ↦ ?_).trans h <;>
-        rw [h] at hl <;> simp [hl]
-    have hsh : ∀ q : (α → ℕ → ℝ) × (α → ℕ → ℝ), shift (fun k i ↦
-        if i < s.counts k then q.1 k i else q.2 k (i - s.counts k)) = q.2 := fun q ↦ by
-      funext a l
-      simp [shift]
-    simp only [Function.comp_apply, hsh]
-    rw [hpre, ← Measure.prod_restrict, Measure.restrict_univ,
-      ← lintegral_map hψ measurable_snd, Measure.map_snd_prod, lintegral_smul_measure,
-      Measure.restrict_apply_univ, smul_eq_mul]
+  have hind : ∫⁻ X in F ⁻¹' {s}, ψ (shift X) ∂μ = μ (F ⁻¹' {s}) * ∫⁻ Y, ψ Y ∂μ :=
+    setLIntegral_shift_eq (c := PTCState.counts) (fun s ↦ hFm .of_discrete) hFcongr s hψ
   calc _ ≤ ∫⁻ X in F ⁻¹' {s}, (ENNReal.ofReal A + ψ (shift X)) ∂μ :=
         setLIntegral_mono' (hmeas s hs) hle
     _ = ENNReal.ofReal A * μ (F ⁻¹' {s}) + μ (F ⁻¹' {s}) * ∫⁻ Y, ψ Y ∂μ := by
