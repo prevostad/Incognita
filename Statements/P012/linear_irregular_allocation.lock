@@ -1,0 +1,21 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P012.linear_irregular_allocation
+sha256 bbd9fb6c1a264d041ef479cb885d164033f043871976736524ea621f539ac6a7
+constant def Incognita.BatchedBandits.IsRegularIn
+constant def Incognita.BatchedBandits.bernoulliClass
+constant def Incognita.BatchedBandits.confusing
+constant def Incognita.BatchedBandits.linearClass
+constant def Incognita.BatchedBandits.meanVec
+constant def Incognita.BatchedBandits.sameOptLaw
+constant def Incognita.BatchedBandits.structuredConstant
+constant def Incognita.BatchedBandits.twoArmInstance
+constant def Incognita.StochasticBandits.alt
+constant def Incognita.StochasticBandits.gravesLai
+constant def Incognita.BatchedBandits.BSP.allocation
+constant def Incognita.BatchedBandits.BSP.feasible
+constant def Incognita.BatchedBandits.BSP.localAlternatives
+constant def Incognita.BatchedBandits.BSP.objective
+constant theorem Incognita.BatchedBandits.linearClass._proof_1
+constant theorem Incognita.BatchedBandits.twoArmInstance._proof_3
+constant theorem Incognita.Statements.P012.linear_irregular_allocation

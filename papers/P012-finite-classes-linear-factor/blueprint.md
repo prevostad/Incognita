@@ -23,7 +23,9 @@ learner `BSP` (Definitions `def:bsp` and `def:bsp-feasible`) and the lemmas of t
 `lem:bsp-service`, `lem:bsp-grid`, `lem:bsp-leader`, `lem:bsp-good` and `lem:bsp-decomp`. The seventh
 one, which needs no new definition, adds Theorem `thm:struct-upper`, Lemma `lem:affine-regular` and
 Corollaries `cor:linear` and `cor:unimodal`. The eighth one, the last, which needs no new definition
-either, adds Corollaries `cor:lipschitz` and `cor:order`: every result of the paper is frozen.
+either, adds Corollaries `cor:lipschitz` and `cor:order`: every result of the paper is frozen. A ninth
+one adds the claims made in the text that follows `cor:two`, `cor:linear`, `cor:unimodal` and
+`cor:twofull` (entries SC1 to SC4 of `statement-corrections.md`), with no new definition.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -68,6 +70,7 @@ either, adds Corollaries `cor:lipschitz` and `cor:order`: every result of the pa
 | cor:two | frozen | Incognita.Statements.P012.twoInstance_regret_lower | (i); proved by `Incognita.P012.twoInstance_regret_lower`, from `thm:main`(i) |
 | cor:two | frozen | Incognita.Statements.P012.twoInstance_feml | (ii); proved by `Incognita.P012.twoInstance_feml`, from `thm:upper` |
 | cor:two | frozen | Incognita.Statements.P012.twoInstance_feml_lt_sq | (iii); proved by `Incognita.P012.twoInstance_feml_lt_sq`, from (ii) |
+| cor:two | frozen | Incognita.Statements.P012.twoInstance_batchEndConstant | the text after the corollary (SC3): $\kappa(\theta^\circ)=x\,C(\theta^\circ)=x/(2k_p)$, approached by learners of $\mathcal M_0$ that do not know $x$; to prove from (i), (ii) and `twoInstance_constants`, $\varepsilon\to0$ as in `Incognita.BatchedBandits.Relations.batchEndConstant_twoFull_bounds` |
 | cor:contrast | frozen | Incognita.Statements.P012.contrast_count_lower | first claim (consistency on $\mathcal P$); proved by `Incognita.P012.contrast_count_lower` (`Incognita/P012/TwoInstance.lean`), from `Incognita.P000.lower_limsup` |
 | cor:contrast | frozen | Incognita.Statements.P012.contrast_feml_count | second claim (`FEML`); proved by `Incognita.P012.contrast_feml_count`, from `thm:upper`(ii) |
 | thm:boundary | frozen | Incognita.Statements.P012.boundary_alternative_liminf | (i), first claim; proved by `Incognita.P012.boundary_alternative_liminf` (`Incognita/P012/BoundaryInfo.lean`), from `Incognita.P012.two_batches_ahead` |
@@ -89,11 +92,14 @@ either, adds Corollaries `cor:lipschitz` and `cor:order`: every result of the pa
 | cor:linear | frozen | Incognita.Statements.P012.linear_regret_lower | (i); proved by `Incognita.P012.linear_regret_lower` (`Incognita/P012/Linear.lean`), from `thm:boundary` |
 | cor:linear | frozen | Incognita.Statements.P012.linear_bsp | (ii); proved by `Incognita.P012.linear_bsp` (`Incognita/P012/Linear.lean`), from `thm:struct-upper` |
 | cor:linear | frozen | Incognita.Statements.P012.linear_isRegularIn | (iii), the general condition and the case of an intercept on the maximal domain; proved by `Incognita.P012.linear_isRegularIn` (`Incognita/P012/Linear.lean`), with `Incognita.P012.isRegularIn_linearClass` (Step 6) and `Incognita.P012.isRegularIn_linearClass_of_intercept` (Step 7) |
+| cor:linear | frozen | Incognita.Statements.P012.linear_irregular_allocation | the example after the corollary (SC1): the class, $\Lambda(\theta)=\emptyset$, $C(\theta)=0$, the irregularity, and the allocation $\eta_\sigma$, discontinuous at $\mu(\theta)$ with limit $1/\mathrm{kl}(0.4,0.5)$ |
+| cor:linear | frozen | Incognita.Statements.P012.linear_irregular_bsp | the same example (SC1), the learner: almost surely the leader is eventually arm 1 and certified, with $\hat\eta_{\ell,2}\to1/\mathrm{kl}(0.4,0.5)$, and the upper bound of $\mathrm{BSP}(\varepsilon)$ fails at $\theta$; sketch of proof in modelling decision 38 |
 | def:unimodal | definition | Incognita.BatchedBandits.unimodalClass | new |
 | cor:unimodal | frozen | Incognita.Statements.P012.unimodal_constants | the class, the regularity of every instance, and $C_\partial=C=\sum_{b\in N(a)}\Delta_b/\mathrm{kl}(m_b,m^\star)$; proved by `Incognita.P012.unimodal_constants` (`Incognita/P012/Unimodal.lean`), with `Incognita.P012.exists_adj_klBer_le_klDiv` (Step 2), `Incognita.P012.update_mem_unimodalClass` and `Incognita.P012.update_mem_boundaryAlternatives_unimodalClass` (Step 3), `Incognita.P012.isRegularIn_unimodalClass` (Step 4) |
 | cor:unimodal | frozen | Incognita.Statements.P012.unimodal_regret_lower | (i); proved by `Incognita.P012.unimodal_regret_lower` (`Incognita/P012/Unimodal.lean`), from `thm:boundary` |
 | cor:unimodal | frozen | Incognita.Statements.P012.unimodal_hy | (ii); proved by `Incognita.P012.unimodal_hy` (`Incognita/P012/Unimodal.lean`), from `Incognita.P012.bernoulli_hy` |
 | cor:unimodal | frozen | Incognita.Statements.P012.unimodal_bsp | (iii); proved by `Incognita.P012.unimodal_bsp` (`Incognita/P012/Unimodal.lean`), from `thm:struct-upper` |
+| cor:unimodal | frozen | Incognita.Statements.P012.unimodal_bsp_nonneighbour_count | the text after the corollary (SC4): $\mathbb E_\theta[N_b(t_\ell)]=o(\log t_\ell)$ at the non-neighbours $b$ of $a^\star(\theta)$; to prove from `Incognita.P012.BSP.exists_integral_pullCount_le` (`Incognita/P012/BSP/Upper.lean`) and $\eta^\star_b=0$ |
 | def:lipschitz | definition | Incognita.BatchedBandits.lipschitzClass, Incognita.BatchedBandits.tent | new |
 | cor:lipschitz | frozen | Incognita.Statements.P012.lipschitz_constants | the class, the regularity of every instance, and $C_\partial=C$ = the value of the linear program of the tents; proved by `Incognita.P012.lipschitz_constants` (`Incognita/P012/Lipschitz.lean`), with `Incognita.P012.exists_mem_lipschitzClass_max` (Step 2, the instances $\lambda^\pm$), `Incognita.P012.exists_boundary_tent` (Step 2), `Incognita.P012.klBer_tent_le_klDiv` (Step 3) and `Incognita.P012.isRegularIn_lipschitzClass` (Step 5) |
 | cor:lipschitz | frozen | Incognita.Statements.P012.lipschitz_regret_lower | (i); proved by `Incognita.P012.lipschitz_regret_lower` (`Incognita/P012/Lipschitz.lean`), from `thm:boundary` |
@@ -116,6 +122,7 @@ either, adds Corollaries `cor:lipschitz` and `cor:order`: every result of the pa
 | cor:twofull | frozen | Incognita.Statements.P012.twoFull_constants | the class, $C(\theta^q)$, $0<2\mathrm{Bh}_{q,r}<\mathrm{kl}(q,r)$, and (iii); proved by `Incognita.P012.twoFull_constants` (`Incognita/P012/TwoFull.lean`); $\mathrm{Ch}^\star_{q,r}\le2\mathrm{Bh}_{q,r}$ by the monotonicity of the Rényi divergence in its order (`Incognita.P012.chernoffCoeff_le_two_mul_half`) instead of the concavity of $s\mapsto\mathrm{Ch}_s$ |
 | cor:twofull | frozen | Incognita.Statements.P012.twoFull_regret_lower | (i); proved by `Incognita.P012.twoFull_regret_lower` (`Incognita/P012/LastBatchRegret.lean`), from `thm:fluct` |
 | cor:twofull | frozen | Incognita.Statements.P012.twoFull_feml | (ii); proved by `Incognita.P012.twoFull_feml` (`Incognita/P012/TwoFull.lean`), from `thm:upper` |
+| cor:twofull | frozen | Incognita.Statements.P012.twoFull_batchEndConstant | the text after the corollary (SC2): the bounds on $\kappa(\theta^q)$ and $\kappa(\theta^q)>x\,C(\theta^q)$; already in the library as `Incognita.BatchedBandits.Relations.batchEndConstant_twoFull_bounds` |
 | cite:GMS19-Lemma1, cite:GMS19-kl, cite:CMP17-thm1, cite:CP14-thm41, cite:MCP14-thm1, cite:INC-P000-thm:lower, cite:INC-P000-thm:main, cite:INC-P000-lem:hoeffding | cited | (not frozen) | cited results are not frozen; the P000 nodes are P000's frozen statements |
 | lem:censored | frozen | Incognita.Statements.P012.klDiv_batchObs | $O_\ell$ is `Incognita.BatchedBandits.batchObs`; the divergence of the first $r$ rounds is `Incognita.P012.klDiv_map_hist_eq_sum` (`Incognita/P012/Lower.lean`), without the actions of batch $\ell+1$, which `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo` accounts for; proved by `Incognita.P012.klDiv_batchObs` (`Incognita/P012/BatchObs.lean`): both inequalities by data processing, one of them through the environment that follows $\lambda$ before $t_\ell$ and $\theta$ afterwards (`Incognita.P012.map_batchObs_eq`), instead of the chain rule on $O_\ell$ |
 | lem:decomp | frozen | Incognita.Statements.P012.feml_count_decomposition | pathwise (modelling decision 19); proved by `Incognita.P012.feml_count_decomposition` (`Incognita/P012/FEML/Run.lean`), by induction on the rounds |
@@ -194,7 +201,8 @@ which also has a second witness for `IsRegularIn`, with a confusing instance
 Non-vacuity of the frozen statements: `Incognita/P012/Witnesses.lean` and, for those on the tilted
 measure and the last batch, `Incognita/P012/WitnessesTilt.lean`, for the lemmas on `BSP`,
 `Incognita/P012/WitnessesBSP.lean`, and for `thm:struct-upper`, `lem:affine-regular`, `cor:linear`,
-`cor:unimodal`, `cor:lipschitz` and `cor:order`, `Incognita/P012/WitnessesClasses.lean`
+`cor:unimodal`, `cor:lipschitz` and `cor:order`, `Incognita/P012/WitnessesClasses.lean`, and for the
+statements on the text after the corollaries, `Incognita/P012/WitnessesRemarks.lean`
 (`<name>_satisfiable`).
 
 ## Modelling decisions
@@ -381,6 +389,32 @@ measure and the last batch, `Incognita/P012/WitnessesTilt.lean`, for the lemmas 
     grid. The last sentence, on the four classes, is one conjunction, each side being for every graph,
     metric and $L$, or features and $D$, under the hypotheses of Definitions `def:unimodal`,
     `def:lipschitz` and `def:linear`.
+38. **The irregular linear instance** (the example after `cor:linear`). The arms are `Bool` and $\theta$ is
+    `twoArmInstance q` with `(q : ℝ) = 2 / 5`, as in the other two-arm statements (decision 22); the
+    triangle is `interior (convexHull ℝ {…})` in `EuclideanSpace ℝ (Fin 2)`, with the three vertices of
+    the paper. The paper writes $\hat\eta_{\ell,2}\to1/\mathrm{kl}(0.4,0.5)$ without a mode of
+    convergence. Two statements say it: `linear_irregular_allocation` for the map $\eta_\sigma$, along
+    all deterministic sequences under the condition of `lem:bsp-continuity`(iii), and
+    `linear_irregular_bsp` for the random $\hat\eta_\ell$ of a run, almost surely. Since the paper
+    defines $\hat\eta_\ell$ only at a certified leader, the second also says that the leader is
+    eventually certified. Sketch of proof (by hand, not in Lean): `bsp_wrong_leader_summable` does not
+    assume regularity and gives $\hat c_\ell=1$ for every large $\ell$ (Borel–Cantelli);
+    `Incognita.P012.exists_inaccurate_le` does not either and gives accurate means with
+    $|\hat m_1-0.5|\le\rho_\ell/2$. After an ambiguous batch every arm has at least
+    $\lceil(\log t_\ell)^2\rceil$ pulls, which certifies the leader. After a certified one, arm 2 has at least about
+    $(1+\frac{3\varepsilon}4)x_\ell^2\log t_{\ell+1}/\mathrm{kl}(0.4,0.5)$ pulls, and an instance with
+    optimal arm 2 within $\rho_{\ell+1}$ of $\hat m_1$ has $m_2>\hat m_1-\rho_{\ell+1}$, so the statistic
+    passes the threshold $(1+\frac\varepsilon4)x_\ell^2\log t_{\ell+1}$
+    (`Incognita.P012.threshold_le_sum_of_isCertified_prev`, with $(0,1/\mathrm{kl}(0.4,0.5))$ as
+    $\eta$). The same count of arm 2 gives the failure of the upper bound, by Fatou's lemma.
+39. **The optimal batch-end constant on two instances** (after `cor:two` and `cor:twofull`). The
+    infimum over learners is `batchEndConstant`, as in decision 34. "Approached by learners of
+    $\mathcal M_0$ that do not know $x$" is a family of algorithms in `InfoModel 0`, chosen after
+    $\delta$ and before the grid and $x$.
+40. **Sub-logarithmic exploration** (after `cor:unimodal`) is on the expected counts at the batch ends,
+    $\mathbb E_\theta[N_b(t_\ell)]/\log t_\ell\to0$, for the arms $b\ne a^\star(\theta)$ not adjacent to
+    $a^\star(\theta)$. The witness has three arms (the path $0-1-2$), since on two arms a unimodal
+    class that is not empty has no such arm.
 
 ## Back-translations
 
@@ -672,6 +706,18 @@ of the regret at `(Ber(1/2), Ber(0))` over `log t_ℓ` is `<` `ofReal (x²) * st
 
 Difference with the paper's node: none; `ε > 0` is that of item (ii).
 
+### `Incognita.Statements.P012.twoInstance_batchEndConstant` (cor:two, the text after it)
+
+From the Lean alone: `1/2 < p < 1`, `Θ = {twoArmInstance 0, twoArmInstance p}`, `k = log (1/(1-p))`. On every
+grid with `g.ratio → x`, `1 ≤ x`, `batchEndConstant Θ g (twoArmInstance 0)` is equal to
+`ofReal x * structuredConstant Θ (twoArmInstance 0)` and to `ofReal (x/(2k))`. For every `δ > 0` there is a family
+of algorithms in `InfoModel 0` which, for every such `x` and grid, is consistent at the batch ends on `Θ`, the
+`limsup` of its normalised regret at `twoArmInstance 0` being at most
+`ofReal ((1 + δ) x) * structuredConstant Θ (twoArmInstance 0)`.
+
+Difference with the paper's text: none in content; the learners of the infimum are batched on the grid, as in
+Definition `def:kappa` (modelling decision 39).
+
 ### `Incognita.Statements.P012.contrast_count_lower` (cor:contrast, first claim)
 
 From the Lean alone: two arms, a grid with `g.ratio → x`, `1 < x`, `alg` batched and consistent at the batch
@@ -870,6 +916,16 @@ From the Lean alone: same class with orders of `Θ` and of the arms, `w = (0, 1 
 
 Difference with the paper's node: none in content.
 
+### `Incognita.Statements.P012.twoFull_batchEndConstant` (cor:twofull, the text after it)
+
+From the Lean alone: `0 < q < 1/2 < r < 1`, `Θ = {twoArmInstance q, twoArmInstance r}`, `Bh` the Chernoff
+coefficient at `1/2` of the two laws of the arm `false`, `Chs` its supremum over `s ∈ [0, 1]`. On every grid with
+`g.ratio → x`, `1 < x`, `κ = batchEndConstant Θ g (twoArmInstance q)` satisfies
+`ofReal (x² (1/2 - q)) / (klBer q r + ofReal (2 (x - 1)) * Bh) ≤ κ ≤ ofReal (x (1/2 - q)) / Chs` and
+`ofReal x * structuredConstant Θ (twoArmInstance q) < κ`.
+
+Difference with the paper's text: none in content.
+
 ### `Incognita.Statements.P012.bsp_allocation_unique` (lem:bsp-alloc (i), (ii))
 
 From the Lean alone: `Θ ⊆ bernoulliClass α`, at least two arms, `ε ∈ (0, 1)`, `σ = log(1 + ε/10) / log K`,
@@ -1053,6 +1109,33 @@ and `D` is the set of all `β` with `⟨φ_b, β⟩ ∈ (0, 1)` for every `b`, e
 
 Difference with the paper's node: none in content; the closure is in $\mathbb R^{\mathcal A}$ (modelling decision 10).
 
+### `Incognita.Statements.P012.linear_irregular_allocation` (cor:linear, the example after it, the allocation)
+
+From the Lean alone: `q = 2/5`; `φ` sends the arm `true` to the first and `false` to the second vector of the
+canonical basis of `ℝ²`; `D` is the interior of the convex hull of `(1/2, 1/2)`, `(3/10, 12/25)` and `(4/5, 1/10)`;
+`Θ = linearClass φ D`; write `θ = twoArmInstance q`, the instance `(Ber(1/2), Ber(2/5))`. Then: `φ` is injective, `D` is
+non-empty, open and convex, with inner products in `(0, 1)`; `θ ∈ Θ`, its best arm is `true`, it has no confusing
+instance, `structuredConstant Θ θ = 0`, and `θ` is not regular in `Θ`; for every `δ > 0` some instance of `Θ` with
+best arm `false` has its two means in `(1/2 - δ, 1/2)`; `localAlternatives Θ v true ρ` is not empty when `ρ > 0` and
+`|v true - 1/2| ≤ ρ/2`; `1 / kl(2/5, 1/2) > 0`; and for every `σ > 0`, the allocation at the means of `θ`, the arm
+`true` and `ρ = 0` is `0`, while at `(v n, true, ρ n)` its coordinate `false` tends to `1 / kl(2/5, 1/2)` for all
+`v n → meanVec θ` and `ρ n → 0` with `ρ n > 0` and `|v n true - 1/2| ≤ ρ n / 2`.
+
+Difference with the paper's text: the convergence is that of the map $\eta_\sigma$, not of the random
+$\hat\eta_\ell$, which is in the next statement (modelling decision 38); the conditions of `def:linear` and the
+value $0$ at $\rho=0$, implicit in the paper, are stated.
+
+### `Incognita.Statements.P012.linear_irregular_bsp` (cor:linear, the example after it, the learner)
+
+From the Lean alone: `q`, `φ`, `D`, `Θ` and `θ` as in `linear_irregular_allocation`, an order of the arms,
+`ε ∈ (0, 1)`, a grid with `g.ratio → x`, `1 < x`, and the law of the trajectory of `bsp Θ e ε g` on the bandit `θ`.
+Almost surely, for every large `ℓ` the leader at `t_ℓ` is `true` and is certified, and the coordinate `false` of
+`batchAllocation` at `t_ℓ` tends to `1 / kl(2/5, 1/2)`. Moreover the `limsup` of `ofReal (R_θ(t_ℓ) / log t_ℓ)` is
+strictly larger than `ofReal ((1 + ε) x²) * structuredConstant Θ θ`.
+
+Difference with the paper's text: the mode of convergence (almost sure) and the certification of the leader for
+large $\ell$, which the paper leaves implicit, are stated (modelling decision 38).
+
 ### `Incognita.Statements.P012.unimodal_constants` (cor:unimodal, the class and the constants)
 
 From the Lean alone: a simple graph `G` on the arms and `Θ = unimodalClass G`. Then `Θ ⊆ bernoulliClass α`,
@@ -1082,6 +1165,14 @@ Difference with the paper's node: none in content (modelling decision 23).
 From the Lean alone: `linear_bsp` with `Θ = unimodalClass G` and without the hypothesis that `θ` is regular.
 
 Difference with the paper's node: none in content (modelling decision 34).
+
+### `Incognita.Statements.P012.unimodal_bsp_nonneighbour_count` (cor:unimodal, the text after it)
+
+From the Lean alone: `Θ = unimodalClass G`, an order of the arms, `ε ∈ (0, 1)`, a grid with `g.ratio → x`, `1 < x`,
+`θ ∈ Θ`, and an arm `b ≠ bestArm θ` not adjacent to `bestArm θ` in `G`. Under `bsp Θ e ε g` on `θ`, the expected number
+of pulls of `b` in the first `t_ℓ` rounds, divided by `log t_ℓ`, tends to `0`.
+
+Difference with the paper's text: none in content (modelling decision 40).
 
 ### `Incognita.Statements.P012.lipschitz_constants` (cor:lipschitz, the class and the constants)
 

@@ -635,6 +635,8 @@ public import Statements.P012.last_batch_both_instances
 public import Statements.P012.likelihood_ratio_tail
 public import Statements.P012.linear_bsp
 public import Statements.P012.linear_constants
+public import Statements.P012.linear_irregular_allocation
+public import Statements.P012.linear_irregular_bsp
 public import Statements.P012.linear_isRegularIn
 public import Statements.P012.linear_regret_lower
 public import Statements.P012.lipschitz_bsp
@@ -658,9 +660,11 @@ public import Statements.P012.structuredConstant_le_allocationCost
 public import Statements.P012.summable_wrong_batches
 public import Statements.P012.tiltedMeasure_change_of_measure
 public import Statements.P012.tilted_typical_values
+public import Statements.P012.twoFull_batchEndConstant
 public import Statements.P012.twoFull_constants
 public import Statements.P012.twoFull_feml
 public import Statements.P012.twoFull_regret_lower
+public import Statements.P012.twoInstance_batchEndConstant
 public import Statements.P012.twoInstance_constants
 public import Statements.P012.twoInstance_feml
 public import Statements.P012.twoInstance_feml_lt_sq
@@ -671,6 +675,7 @@ public import Statements.P012.twoLevelConstant_eq_of_boundary_eq
 public import Statements.P012.two_batches_ahead_of_le_log
 public import Statements.P012.two_mul_chernoffCoeff_half_le_klDiv
 public import Statements.P012.unimodal_bsp
+public import Statements.P012.unimodal_bsp_nonneighbour_count
 public import Statements.P012.unimodal_constants
 public import Statements.P012.unimodal_hy
 public import Statements.P012.unimodal_regret_lower
