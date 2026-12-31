@@ -567,3 +567,17 @@ $\tau_k(t)>M_{c_k}$ for all $t>\theta$; its reward is $Y_a(M_{c_a+1})-Y_a(M_{c_a
    fixed times, and $n\to\infty$. (2) The likelihood is integrated up to $\kappa$ at once, for a fixed $g$, instead of up
    to $t$ and then cut at $\kappa$. (3) The limit $n\to\infty$ is taken for one function of $g$ that tends to $0$ at
    infinity, the difference of the two payoffs, and Fubini's theorem then gives the posterior means.
+5. **The proof of `thm:attain` and `thm:main`(ii) is a draft** (2026-12-31), in `Exploration/P017/`, not reviewed and
+   not counted as proved: the statements `attain_upper`, `main_upper` and `attain_exact` are still open, without markers.
+   `Incognita.Exploration.P017.attain_upper`, `main_upper` and `attain_exact` have the frozen types and no `sorry`. It
+   has about 1,850 lines, more than one pull request may add. The files, in the order of their dependencies, with the
+   place where each can go: `AttainHiddenState` (a learner with a hidden state is an algorithm;
+   `Incognita/ForLML/SequentialLearning/`), `AttainBlocks` (so is a learner that plays in blocks; same directory),
+   `AttainLearner` (the learner with tests), `AttainRun` (its cost along one run), `Attain` (the theorems), the last
+   three to `Incognita/P017/`. A natural split is the first three files, then the last two; no frozen statement reaches
+   the first part before the second is there. The policy is not exactly that of `def:blockpolicy`, for convenience (the
+   theorems only ask for some policy). (1) There are no test rounds spread in time: after its $n$-th block (from $n=0$)
+   a run takes $D_n=(b(n+1)^2)^8$ fresh samples of each arm, and compares with their means all its past blocks of size
+   at most $D_n$. (2) After a failed test the same run starts again, with the same first size $b$ instead of a doubled
+   one. The cost $v$ over $T$ rounds then satisfies $v\le(\text{bound of }$`lem:run`$)+\varepsilon\sqrt T+C+C_0b^{-1/8}v$,
+   and $v$ is finite, so a large $b$ is enough and no sum over the runs is needed.
