@@ -11,4 +11,4 @@ source = "[INC-P012, Definition def:gl]"
 witness = ["Incognita.P012.twoArmInstance_mem_confusing"]
 known_cases = []
 exclusion = ["Incognita.P012.not_mem_confusing_self"]
-non_vacuity = ["Incognita.P012.boundary_eq_structured_of_path_satisfiable"]
+non_vacuity = ["Incognita.P012.boundary_eq_structured_of_path_satisfiable", "Incognita.P012.bhattacharyya_bound_regimes_satisfiable", "Incognita.P012.twoInstance_bhattacharyya_satisfiable"]

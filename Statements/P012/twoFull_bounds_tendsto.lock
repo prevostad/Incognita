@@ -1,0 +1,9 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P012.twoFull_bounds_tendsto
+sha256 4171dfaa8d4dc9f122992bdae579f37dbc32e146fe0c5330dddbb27080356629
+constant def Incognita.BatchedBandits.chernoffCoeff
+constant def Incognita.BatchedBandits.twoArmInstance
+constant theorem Incognita.BatchedBandits.linearClass._proof_1
+constant theorem Incognita.BatchedBandits.twoArmInstance._proof_3
+constant theorem Incognita.Statements.P012.twoFull_bounds_tendsto

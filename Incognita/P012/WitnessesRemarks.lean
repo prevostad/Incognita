@@ -12,7 +12,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Hasse
 
 The lemma `<name>_satisfiable` gives explicit objects satisfying all the hypotheses of
 `Incognita.Statements.P012.<name>` at once (AGENTS.md §6.4), for the claims made in the text that
-follows Corollaries `cor:linear`, `cor:two`, `cor:twofull` and `cor:unimodal` (entries SC1 to SC4 of
+follows Corollaries `cor:linear`, `cor:two`, `cor:twofull` and `cor:unimodal`, and Theorem
+`thm:fluct` (entries SC1 to SC6 of
 `papers/P012-finite-classes-linear-factor/statement-corrections.md`). The grids are doubly
 exponential (ratio limit `x = 2`) and the margin is `ε = 1/2`. A non-neighbour of the optimal arm
 needs three arms: the graph is the path `0 - 1 - 2` and the instance is
@@ -20,7 +21,7 @@ needs three arms: the graph is the path `0 - 1 - 2` and the instance is
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Learning Bandits Filter
+open MeasureTheory ProbabilityTheory InformationTheory Learning Bandits Filter
 open Incognita.BatchedBandits Incognita.P000
 
 open scoped unitInterval
@@ -67,6 +68,28 @@ lemma twoInstance_batchEndConstant_satisfiable :
       Tendsto g.ratio atTop (nhds x) ∧ 0 < δ :=
   ⟨threeQuarters, dExpTwo, 2, 1, half_lt_threeQuarters, threeQuarters_lt_one, by norm_num,
     tendsto_ratio_dExpTwo, one_pos⟩
+
+/-- After `cor:twofull`, the limits: `q = 1/4` and `r = 3/4`; `Bh_{q,r}` and `Ch⋆_{q,r}` are given
+by their defining equations. -/
+lemma twoFull_bounds_tendsto_satisfiable :
+    ∃ q r : I, 0 < (q : ℝ) ∧ (q : ℝ) < 1 / 2 ∧ 1 / 2 < (r : ℝ) ∧ (r : ℝ) < 1 :=
+  twoFull_constants_satisfiable
+
+/-! ### The two regimes of the bound of `thm:fluct` -/
+
+/-- After `thm:fluct`, the two regimes: the class `Θ_B`, `θ = (Ber(1/2), Ber(1/4))`,
+`λ = (Ber(1/2), Ber(3/4))` and the arm `2`. The equality assumed in the case (a) is a hypothesis of
+that case only; `Incognita.Statements.P012.twoInstance_bhattacharyya` gives a pair satisfying it. -/
+lemma bhattacharyya_bound_regimes_satisfiable :
+    ∃ (Θ : Set (Kernel Bool ℝ)) (θ l : Kernel Bool ℝ) (b : Bool), IsStructuredClass Θ ∧
+      θ ∈ Θ ∧ l ∈ confusing Θ θ ∧ l b ≠ θ b ∧ (∀ c, c ≠ b → l c = θ c) ∧
+      klDiv (θ b) (l b) ≠ ⊤ := by
+  obtain ⟨Θ, -, θ, l, b, h1, -, h2⟩ := two_mul_chernoffCoeff_half_le_klDiv_satisfiable
+  exact ⟨Θ, θ, l, b, h1, h2⟩
+
+/-- After `thm:fluct`, the class `Θ_p`: `p = 3/4`; `Θ_p` is given by its defining equation. -/
+lemma twoInstance_bhattacharyya_satisfiable : ∃ p : I, 1 / 2 < (p : ℝ) ∧ (p : ℝ) < 1 :=
+  ⟨threeQuarters, half_lt_threeQuarters, threeQuarters_lt_one⟩
 
 /-! ### A non-neighbour of the optimal arm of a unimodal instance -/
 
