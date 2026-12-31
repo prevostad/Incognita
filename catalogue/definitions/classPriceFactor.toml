@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.classPriceFactor"
+module = "Incognita.BatchedBandits.GridClasses"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:price"
+meaning = "The worst-case factor of a learner for imposed grids, for a class F of reward laws: the supremum over longGridClass of the limsup of K_a E[N_a(t_l)] / log t_{l+2}."
+conventions = "In [0, ∞]; the paper takes 0 < K_a < ∞, where toReal changes nothing."
+source = "[INC-P019, Definition def:price]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.classPriceFactor_unitLaws_le"]
+exclusion = []
+non_vacuity = []

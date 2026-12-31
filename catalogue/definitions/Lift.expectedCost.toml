@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.expectedCost"
+module = "Incognita.BatchedBandits.LiftFailures"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:cost"
+meaning = "The mean cost xi_j(c,d) of a duel: the expected number of pulls of the first arm in T_j rounds when the box plays (nu_c, nu_d)."
+conventions = "The paper's arm 1 of the box is the arm 0."
+source = "[INC-P019, Definition def:cost]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Lift.expectedCost_mem_Icc"]
+exclusion = []
+non_vacuity = []

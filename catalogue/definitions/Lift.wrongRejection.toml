@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.wrongRejection"
+module = "Incognita.BatchedBandits.LiftFailures"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:bad"
+meaning = "The event R_k: for an optimal arm o and a sub-optimal arm d, the inequality of B^2_j holds and the size of the test is finite."
+conventions = "A set of pairs (seeds, stacks); the law is chosen by the statements. The order of the arms is an enumeration e : Fin K ≃ α. The level j = i_k and the confidence phi = phi_k are arguments."
+source = "[INC-P019, Definition def:bad]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Lift.wrongRejection_subset", "Incognita.BatchedBandits.Lift.wrongRejection_zero"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.wellSampled"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "The set W_k of the arms with at least V_j samples at s_k."
+conventions = "u are the seeds of the duels, X the stacks numbered from 0, N the counts at the decision end s_k, and j = i_k is the level of its tests."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

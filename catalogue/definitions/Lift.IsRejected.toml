@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.IsRejected"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "The arm c is not the leader and some d ≠ c of W_k has at least (1 - eta_j) m_j verdicts 'c is worse than d' among m_j, with tau_k(c,d) <= N_c(s_k)."
+conventions = "u are the seeds of the duels, X the stacks numbered from 0, N the counts at the decision end s_k, and j = i_k is the level of its tests."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.BatchedBandits.Lift.not_isRejected_leader"]
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LiftSchedule.uninformed"
+module = "Incognita.BatchedBandits.LiftLevels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:levels"
+meaning = "The schedule of the learners without future ends, for factors y and a constant confidence: decision ends r_k, levels uninformedLevel, i_1 = 1 and i_k the level of the round floor(r_k / 2) + 1."
+conventions = "It serves def:levels(b) and def:guardlevels(a), (c)."
+source = "[INC-P019, Definition def:levels]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.LiftSchedule.isSchedule_uninformed"]
+known_cases = []
+exclusion = []
+non_vacuity = []

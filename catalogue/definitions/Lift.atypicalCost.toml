@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.atypicalCost"
+module = "Incognita.BatchedBandits.LiftFailures"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:bad"
+meaning = "The event B^3_j: for a sub-optimal arm c and an optimal arm o, the mean cost is far from its expectation, or S_j is too large, or too few verdicts say that c is worse."
+conventions = "A set of pairs (seeds, stacks); the law is chosen by the statements. The order of the arms is an enumeration e : Fin K ≃ α."
+source = "[INC-P019, Definition def:bad]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

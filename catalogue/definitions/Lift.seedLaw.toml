@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.seedLaw"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:duel"
+meaning = "The law of the seeds: independent and uniform on [0,1]."
+conventions = "They are drawn before the first round."
+source = "[INC-P019, Definition def:duel]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.Seed"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:duel"
+meaning = "The uniform variables of all the duels: u (j, c, d, k) is the sequence of seeds of the duel k of the chain (c, d) of level j."
+conventions = "Duels are numbered from 0."
+source = "[INC-P019, Definition def:duel]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

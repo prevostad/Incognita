@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.seeded"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "Lift for given seeds, a deterministic LML algorithm."
+conventions = "Rounds are numbered from 0 (the paper's round t is n = t - 1); the order of the arms is an enumeration e : Fin K ≃ α."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.Lift.isBatched_seeded"]
+known_cases = ["Incognita.BatchedBandits.Lift.seeded_policy"]
+exclusion = []
+non_vacuity = []

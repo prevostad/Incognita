@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.liftThree"
+module = "Incognita.BatchedBandits.LiftLevels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:levels"
+meaning = "The learner Lift_3, for imposed grids."
+conventions = "A family of LML algorithms indexed by the grid."
+source = "[INC-P019, Definition def:levels]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.isBatched_liftThree"]
+known_cases = []
+exclusion = []
+non_vacuity = []

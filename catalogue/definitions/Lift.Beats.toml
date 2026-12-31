@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.Beats"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "The arm c wins the vote against d: for c before d, at most 2 m_j of the first 4 m_j duels of the chain (c,d) say that c is worse; for d before c, more than 2 m_j of those of the chain (d,c) say that d is worse."
+conventions = "u are the seeds of the duels, X the stacks numbered from 0, N the counts at the decision end s_k, and j = i_k is the level of its tests."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Lift.beats_iff_not_beats"]
+exclusion = []
+non_vacuity = []

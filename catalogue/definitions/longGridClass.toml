@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.longGridClass"
+module = "Incognita.BatchedBandits.GridClasses"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:price"
+meaning = "The grids with long batches and an upper limit of the ratios at most X."
+conventions = "The limsup is in EReal. It is smaller than P014's gridClass."
+source = "[INC-P019, Definition def:price]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.doublyExp_mem_longGridClass"]
+known_cases = ["Incognita.BatchedBandits.longGridClass_subset_gridClass"]
+exclusion = ["Incognita.BatchedBandits.sequential_notMem_longGridClass"]
+non_vacuity = []

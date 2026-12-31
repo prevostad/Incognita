@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LiftSchedule.twoEnds"
+module = "Incognita.BatchedBandits.LiftLevels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:guardlevels"
+meaning = "The schedule of Lift_2^{X,eps}: every end is a decision end, and the level in batch l is the ceiling of (1 + eps) X log t_{l+1}."
+conventions = "The paper takes X >= 1 and eps >= 0."
+source = "[INC-P019, Definition def:guardlevels]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.LiftSchedule.isSchedule_twoEnds"]
+known_cases = []
+exclusion = []
+non_vacuity = []

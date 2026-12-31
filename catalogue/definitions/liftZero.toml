@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.liftZero"
+module = "Incognita.BatchedBandits.LiftLevels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:levels"
+meaning = "The learner Lift_0^eps, for imposed grids."
+conventions = "A family indexed by the grid; the paper takes eps >= 0."
+source = "[INC-P019, Definition def:levels]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.isBatched_liftZero"]
+known_cases = []
+exclusion = []
+non_vacuity = []

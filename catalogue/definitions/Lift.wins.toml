@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.wins"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:lift"
+meaning = "The number of wins of the arm c against the other arms of W_k."
+conventions = "u are the seeds of the duels, X the stacks numbered from 0, N the counts at the decision end s_k, and j = i_k is the level of its tests."
+source = "[INC-P019, Definition def:lift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.doubling"
+module = "Incognita.BatchedBandits.LiftLevels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:levels"
+meaning = "The grid of the ends r_k."
+conventions = "Its ratio is the paper's factor x-hat, equal to 1 at k = 1."
+source = "[INC-P019, Definition def:levels]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Grid.isFiner_doubling"]
+exclusion = []
+non_vacuity = []

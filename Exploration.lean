@@ -19,5 +19,3 @@ public import Exploration.P017.WindowLimit
 public import Exploration.P017.WindowPayoff
 public import Exploration.P017.WindowRisk
 public import Exploration.P017.WindowTime
-public import Exploration.P019.Lift
-public import Exploration.P019.LiftLevels

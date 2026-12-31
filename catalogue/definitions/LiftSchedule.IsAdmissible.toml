@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.LiftSchedule.IsAdmissible"
+module = "Incognita.BatchedBandits.Lift"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:schedule"
+meaning = "The conditions (S1), (S2), (S3): the level at the next decision end is at most A i_k, the next period has more than K V rounds of level at least i_{k+1}, and log s_{k+2} <= (1 + delta phi_k) i_k for k large, for every delta > 0."
+conventions = "A is the paper's alpha. K and beta_0 are arguments, since (S2) uses V_j."
+source = "[INC-P019, Definition def:schedule]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []
