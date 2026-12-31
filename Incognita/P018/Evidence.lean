@@ -186,6 +186,56 @@ lemma exists_countable_sourceEvidence {Θ α ι : Type*} [MeasurableSpace α] [F
   exact ⟨fun s ↦ e (F s), Function.extend (fun s ↦ e (F s)) (M.sourceEvidence h m) 0,
     (measurable_of_countable e).comp hF, fun s ↦ (hfac.extend_apply 0 s).symm⟩
 
+/-- The evidence of the source data against a parameter is measurable. -/
+@[fun_prop]
+lemma measurable_sourceEvidence {Θ α ι : Type*} [MeasurableSpace α] [Fintype ι]
+    [MeasurableSpace ι] (M : StructuredModel Θ α ι) (h m : ℕ) (ϑ : Θ) :
+    Measurable fun s ↦ M.sourceEvidence h m s ϑ := by
+  obtain ⟨f, g, hf, hg⟩ := exists_countable_sourceEvidence M h m
+  simp_rw [hg]
+  exact (measurable_from_nat (f := fun n ↦ g n ϑ)).comp hf
+
+/-- [INC-P018, proof of Lemma `lem:source`, Step 1] (G1): **the exponential of the evidence of the
+source data** against the true parameter has a mean of at most `1`, for every level `h ≥ 1` of the
+cells and every bound `m` of the numbers of samples. -/
+lemma lintegral_exp_sourceEvidence_le {Θ α ι : Type*} [MeasurableSpace α] [Fintype ι]
+    [MeasurableSpace ι] (M : StructuredModel Θ α ι)
+    {ρ : ℕ → SourceSpace ι → ι → ℕ} (hρ : IsSourceStrategy ρ) {h : ℕ} (hh : 1 ≤ h) (m T : ℕ)
+    (ϑ : Θ) : ∫⁻ s, EReal.exp (M.sourceEvidence h m s ϑ) ∂(M.sourcePrior ρ T ϑ) ≤ 1 := by
+  rw [StructuredModel.sourcePrior, sourceLaw,
+    lintegral_map (measurable_sourceEvidence M h m ϑ).ereal_exp
+      (measurable_sourceData (hρ T).measurable)]
+  have hsnd : MeasurePreserving (Prod.snd : SourceSpace ι → ι → ℕ → ℝ)
+      (sourceMeasure (M.source ϑ))
+      (Measure.infinitePi fun j ↦ Measure.infinitePi fun _ : ℕ ↦ M.source ϑ j) :=
+    measurePreserving_snd
+  have hlaw : ∀ j i, HasLaw (fun ω : SourceSpace ι ↦ ω.2 j i) (M.source ϑ j)
+      (sourceMeasure (M.source ϑ)) := fun j i ↦
+    ((measurePreserving_eval_infinitePi (fun _ : ℕ ↦ M.source ϑ j) i).comp
+      ((measurePreserving_eval_infinitePi (fun j ↦ Measure.infinitePi fun _ : ℕ ↦
+        M.source ϑ j) j).comp hsnd)).hasLaw
+  have hind : iIndepFun (fun (p : ι × ℕ) (ω : SourceSpace ι) ↦ ω.2 p.1 p.2)
+      (sourceMeasure (M.source ϑ)) := by
+    have h0 := iIndepFun_uncurry_infinitePi' (X := fun (_ : ι) (_ : ℕ) (x : ℝ) ↦ x)
+      (fun j _ ↦ M.source ϑ j) fun _ _ ↦ measurable_id
+    rw [iIndepFun_iff_map_fun_eq_infinitePi_map (by fun_prop)] at h0 ⊢
+    simp_rw [fun p : ι × ℕ ↦ (hlaw p.1 p.2).map_eq]
+    rw [← hsnd.map_eq, Measure.map_map (by fun_prop) measurable_snd] at h0
+    refine h0.trans (congrArg _ (funext fun p ↦ ?_))
+    rw [Measure.map_map (by fun_prop) measurable_snd]
+    exact (hlaw p.1 p.2).map_eq
+  refine le_trans (le_of_eq ?_) (laplace_exp (μ := sourceMeasure (M.source ϑ))
+    hh (P := fun j ↦ M.source ϑ j)
+    (fun j ↦ ⟨inferInstance, (M.source_mem ϑ).2 j⟩) (ζ := fun j i ω ↦ ω.2 j i)
+    (fun j i ↦ by fun_prop) hlaw (ϖ := Prod.fst) measurable_fst hind ?_ (E := Set.univ)
+    (τ := ρ T) (fun n ↦ ?_) m)
+  · rw [Measure.restrict_univ]
+    exact lintegral_congr fun ω ↦ by rw [sourceEvidence_sourceData]
+  · exact (indepFun_prod measurable_id measurable_id).comp measurable_id
+      (ψ := fun (z : ι → ℕ → ℝ) (p : ι × ℕ) ↦ z p.1 p.2) (by fun_prop)
+  · rw [Set.univ_inter]
+    exact (hρ T).measurableSet_eq n
+
 /-- [INC-P018, Lemma `lem:source`, first claim] Let the sizes be size rules and `T ≥ T_0`. For
 every schedule, the evidence of the source data is a prior evidence. -/
 @[nolint unusedArguments]
@@ -196,43 +246,8 @@ theorem source_prior_evidence {Θ α ι : Type*} [MetricSpace Θ] [CompactSpace 
     (hρ : IsSourceStrategy ρ) (S : Schedule α) {T : ℕ} (hT : S.start ≤ T) :
     IsPriorEvidence (M.sourcePrior ρ T) (M.sourceEvidence (S.level T) (S.maxPulls T)) := by
   obtain ⟨f, g, hf, hg⟩ := exists_countable_sourceEvidence M (S.level T) (S.maxPulls T)
-  have hmeas : ∀ ϑ, Measurable fun s ↦ M.sourceEvidence (S.level T) (S.maxPulls T) s ϑ :=
-    fun ϑ ↦ by
-      simp_rw [hg]
-      exact (measurable_from_nat (f := fun n ↦ g n ϑ)).comp hf
-  refine ⟨hmeas, fun ϑ ↦ ?_, fun s ↦ ?_, .inr ⟨f, g, hf, hg⟩⟩
-  · rw [StructuredModel.sourcePrior, sourceLaw,
-      lintegral_map (hmeas ϑ).ereal_exp (measurable_sourceData (hρ T).measurable)]
-    have hsnd : MeasurePreserving (Prod.snd : SourceSpace ι → ι → ℕ → ℝ)
-        (sourceMeasure (M.source ϑ))
-        (Measure.infinitePi fun j ↦ Measure.infinitePi fun _ : ℕ ↦ M.source ϑ j) :=
-      measurePreserving_snd
-    have hlaw : ∀ j i, HasLaw (fun ω : SourceSpace ι ↦ ω.2 j i) (M.source ϑ j)
-        (sourceMeasure (M.source ϑ)) := fun j i ↦
-      ((measurePreserving_eval_infinitePi (fun _ : ℕ ↦ M.source ϑ j) i).comp
-        ((measurePreserving_eval_infinitePi (fun j ↦ Measure.infinitePi fun _ : ℕ ↦
-          M.source ϑ j) j).comp hsnd)).hasLaw
-    have hind : iIndepFun (fun (p : ι × ℕ) (ω : SourceSpace ι) ↦ ω.2 p.1 p.2)
-        (sourceMeasure (M.source ϑ)) := by
-      have h0 := iIndepFun_uncurry_infinitePi' (X := fun (_ : ι) (_ : ℕ) (x : ℝ) ↦ x)
-        (fun j _ ↦ M.source ϑ j) fun _ _ ↦ measurable_id
-      rw [iIndepFun_iff_map_fun_eq_infinitePi_map (by fun_prop)] at h0 ⊢
-      simp_rw [fun p : ι × ℕ ↦ (hlaw p.1 p.2).map_eq]
-      rw [← hsnd.map_eq, Measure.map_map (by fun_prop) measurable_snd] at h0
-      refine h0.trans (congrArg _ (funext fun p ↦ ?_))
-      rw [Measure.map_map (by fun_prop) measurable_snd]
-      exact (hlaw p.1 p.2).map_eq
-    refine le_trans (le_of_eq ?_) (laplace_exp (μ := sourceMeasure (M.source ϑ))
-      (S.one_le_level T (by exact_mod_cast hT)) (P := fun j ↦ M.source ϑ j)
-      (fun j ↦ ⟨inferInstance, (M.source_mem ϑ).2 j⟩) (ζ := fun j i ω ↦ ω.2 j i)
-      (fun j i ↦ by fun_prop) hlaw (ϖ := Prod.fst) measurable_fst hind ?_ (E := Set.univ)
-      (τ := ρ T) (fun n ↦ ?_) (S.maxPulls T))
-    · rw [Measure.restrict_univ]
-      exact lintegral_congr fun ω ↦ by rw [sourceEvidence_sourceData]
-    · exact (indepFun_prod measurable_id measurable_id).comp measurable_id
-        (ψ := fun (z : ι → ℕ → ℝ) (p : ι × ℕ) ↦ z p.1 p.2) (by fun_prop)
-    · rw [Set.univ_inter]
-      exact (hρ T).measurableSet_eq n
+  refine ⟨measurable_sourceEvidence M _ _, fun ϑ ↦ ?_, fun s ↦ ?_, .inr ⟨f, g, hf, hg⟩⟩
+  · exact lintegral_exp_sourceEvidence_le M hρ (S.one_le_level T (by exact_mod_cast hT)) _ T ϑ
   · refine ne_bot_of_le_ne_bot (EReal.coe_ne_bot
       (∑ _j : ι, -(2 ^ S.level T * Real.log (S.maxPulls T + 1)))) (le_iInf fun ϑ ↦ ?_)
     rw [EReal.coe_finsetSum]

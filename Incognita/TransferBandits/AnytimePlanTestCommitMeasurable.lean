@@ -19,6 +19,7 @@ so the choices of the learner are measurable. This is a check of the definition 
 ## Main statements
 
 * `StructuredModel.aptPhase_congr`: the phase reads the sizes, the arms pulled and the cells.
+* `StructuredModel.measurableSet_aptPhase_eq`: the phases are measurable.
 * `StructuredModel.measurable_aptArm`, `StructuredModel.anytimePlanTestCommit_policy`: the learner
   pulls the arm `aptArm`.
 -/
@@ -132,39 +133,42 @@ lemma measurable_aptPlay (p : APTPhase α) (n : ℕ) :
   · exact measurable_const
   · exact (BatchedBandits.measurable_ucbArm e _).comp ((measurable_pairsHist _).comp (by fun_prop))
 
+/-- **The phases of `Anytime Plan-Test-Commit` are measurable**: each one is the phase of a
+measurable set of source data and histories. -/
+lemma measurableSet_aptPhase_eq (n : ℕ) (p : APTPhase α) :
+    MeasurableSet {q : Source ι × (Fin n → α × ℝ) | M.aptPhase S q.1 q.2 = p} := by
+  let l (v : ℕ) : ℕ := S.level (S.epochHorizon v)
+  -- the sizes are countable; for given sizes, finitely many cells are read
+  have hsize (N : ι → ℕ) : MeasurableSet {q : Source ι × (Fin n → α × ℝ) |
+      q.1.1 = N ∧ M.aptPhase S q.1 q.2 = p} := by
+    let v (q : Source ι × (Fin n → α × ℝ)) := (q.1.1, fun i ↦ (q.2 i).1,
+      fun (w : Fin (S.epochOf n + 1)) (j : ι) (i : Fin (N j)) ↦ dyadicCell (l w) (q.1.2 j i),
+      fun (w : Fin (S.epochOf n + 1)) (k : α) (i : Fin n) ↦
+        dyadicCell (l w) (observedStack q.2 k i))
+    have hv : Measurable v := by
+      refine Measurable.prodMk (by fun_prop) (Measurable.prodMk (by fun_prop)
+        (Measurable.prodMk ?_ ?_))
+      · exact Measurable.of_eval fun w ↦ Measurable.of_eval fun j ↦ Measurable.of_eval fun i ↦
+          (measurable_dyadicCell _).comp (by fun_prop)
+      · exact Measurable.of_eval fun w ↦ Measurable.of_eval fun k ↦ Measurable.of_eval fun i ↦
+          (measurable_dyadicCell _).comp ((measurable_observedStack k i).comp measurable_snd)
+    refine measurableSet_setOfPred.2 (measurable_of_factorsThrough hv fun q q' hq ↦ ?_)
+    obtain ⟨h1, h2, h3, h4⟩ := by simpa only [v, Prod.mk.injEq] using hq
+    rw [h1]
+    refine propext (and_congr_right fun hN ↦ ?_)
+    rw [M.aptPhase_congr S h1 (congrFun h2)
+      (fun w hw j i hi ↦ congrFun (congrFun (congrFun h3 ⟨w, by omega⟩) j)
+        ⟨i, by rwa [h1, hN] at hi⟩)
+      fun w hw k i hi ↦ congrFun (congrFun (congrFun h4 ⟨w, by omega⟩) k) ⟨i, hi⟩]
+  convert MeasurableSet.iUnion hsize using 1
+  ext q
+  simp
+
 /-- **The choices of `Anytime Plan-Test-Commit` are measurable** [INC-P018, the remark after
 def:apt]. -/
 lemma measurable_aptArm (n : ℕ) :
     Measurable fun p : Source ι × (Fin n → α × ℝ) ↦ M.aptArm S e p.1 p.2 := by
-  let l (v : ℕ) : ℕ := S.level (S.epochHorizon v)
-  have hphase (p : APTPhase α) :
-      MeasurableSet ((fun q : Source ι × (Fin n → α × ℝ) ↦ M.aptPhase S q.1 q.2) ⁻¹' {p}) := by
-    -- the sizes are countable; for given sizes, finitely many cells are read
-    have hsize (N : ι → ℕ) : MeasurableSet {q : Source ι × (Fin n → α × ℝ) |
-        q.1.1 = N ∧ M.aptPhase S q.1 q.2 = p} := by
-      let v (q : Source ι × (Fin n → α × ℝ)) := (q.1.1, fun i ↦ (q.2 i).1,
-        fun (w : Fin (S.epochOf n + 1)) (j : ι) (i : Fin (N j)) ↦ dyadicCell (l w) (q.1.2 j i),
-        fun (w : Fin (S.epochOf n + 1)) (k : α) (i : Fin n) ↦
-          dyadicCell (l w) (observedStack q.2 k i))
-      have hv : Measurable v := by
-        refine Measurable.prodMk (by fun_prop) (Measurable.prodMk (by fun_prop)
-          (Measurable.prodMk ?_ ?_))
-        · exact Measurable.of_eval fun w ↦ Measurable.of_eval fun j ↦ Measurable.of_eval fun i ↦
-            (measurable_dyadicCell _).comp (by fun_prop)
-        · exact Measurable.of_eval fun w ↦ Measurable.of_eval fun k ↦ Measurable.of_eval fun i ↦
-            (measurable_dyadicCell _).comp ((measurable_observedStack k i).comp measurable_snd)
-      refine measurableSet_setOfPred.2 (measurable_of_factorsThrough hv fun q q' hq ↦ ?_)
-      obtain ⟨h1, h2, h3, h4⟩ := by simpa only [v, Prod.mk.injEq] using hq
-      rw [h1]
-      refine propext (and_congr_right fun hN ↦ ?_)
-      rw [M.aptPhase_congr S h1 (congrFun h2)
-        (fun w hw j i hi ↦ congrFun (congrFun (congrFun h3 ⟨w, by omega⟩) j)
-          ⟨i, by rwa [h1, hN] at hi⟩)
-        fun w hw k i hi ↦ congrFun (congrFun (congrFun h4 ⟨w, by omega⟩) k) ⟨i, hi⟩]
-    convert MeasurableSet.iUnion hsize using 1
-    ext q
-    simp
-  exact measurable_apply_of_countable hphase
+  exact measurable_apply_of_countable (M.measurableSet_aptPhase_eq S n)
     fun p ↦ (measurable_aptPlay e p n).comp measurable_snd
 
 /-- The learner `Anytime Plan-Test-Commit` pulls the arm `aptArm`. -/
