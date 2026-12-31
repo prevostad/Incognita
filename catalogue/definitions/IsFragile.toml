@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsFragile"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:fragile"
+meaning = "The class F is fragile: some laws P_i of F have K_F(P_i, m(Q)) -> infinity and are asymptotically as close to P- and P+, two laws of F with means on both sides of m(Q) and at a finite divergence from a common law G, as K_F(P_i, m(Q)) allows."
+conventions = "The laws P_i are indexed from 0. The quotients KL(P_i, P+-) / K_F(P_i, m(Q)) are in [0, infinity]; their denominator is positive and finite for i large."
+source = "[INC-P019, Definition def:fragile]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.BatchedBandits.not_isFragile_singleton"]
+non_vacuity = []

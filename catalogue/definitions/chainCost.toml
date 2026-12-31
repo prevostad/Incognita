@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.chainCost"
+module = "Incognita.BatchedBandits.Duels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:duel"
+meaning = "The variable Xi of a duel of a chain: the number of pulls of the first arm in this duel."
+conventions = "Duels numbered from 0: the duel k is the paper's duel k + 1. The length T, the seeds and the stacks are arguments."
+source = "[INC-P019, Definition def:duel]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.chainRead_fst"]
+exclusion = []
+non_vacuity = []

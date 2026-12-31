@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.chainRead"
+module = "Incognita.BatchedBandits.Duels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:duel"
+meaning = "The numbers of rewards of the two stacks read by the first n duels of a chain, each duel starting at the first unread rewards."
+conventions = "Duels numbered from 0: the duel k is the paper's duel k + 1."
+source = "[INC-P019, Definition def:duel]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.chainRead_fst", "Incognita.BatchedBandits.chainRead_fst_add_snd"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.beta"
+module = "Incognita.BatchedBandits.Duels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:params"
+meaning = "The parameter beta_j = beta_0 + log(j) / 16 of the tests of level j."
+conventions = "The paper takes beta_0 >= 1 and j >= 1; the definition is stated for all values."
+source = "[INC-P019, Definition def:params]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Lift.parameters_one"]
+exclusion = []
+non_vacuity = []

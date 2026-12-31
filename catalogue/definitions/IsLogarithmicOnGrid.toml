@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsLogarithmicOnGrid"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:between"
+meaning = "A learner for two arms is logarithmic on the grid g for the class F: it is batched on g and the expected number of pulls of the worse arm up to t_l is O(log t_l) for every instance of two laws of F with different means."
+conventions = "The worse arm is an arm with a positive gap; with equal means there is none. The constant of the O depends on the instance."
+source = "[INC-P019, Definition def:between]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

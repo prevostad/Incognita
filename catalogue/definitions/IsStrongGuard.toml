@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsStrongGuard"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:guard"
+meaning = "A guard is strong: the constant c of (G1) can be chosen larger than K_F(P, m(Q))."
+conventions = "The comparison is in the extended nonnegative reals, K_F being finite for a guard."
+source = "[INC-P019, Definition def:guard]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.BatchedBandits.not_isGuard_zero"]
+non_vacuity = []

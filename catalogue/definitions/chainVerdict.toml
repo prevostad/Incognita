@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.chainVerdict"
+module = "Incognita.BatchedBandits.Duels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:duel"
+meaning = "The verdict Z of a duel of a chain: 1 if the box pulled its first arm at most T/2 times (the first arm is worse), and 0 otherwise."
+conventions = "A natural number, 0 or 1; T/2 is a real number. Duels numbered from 0."
+source = "[INC-P019, Definition def:duel]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

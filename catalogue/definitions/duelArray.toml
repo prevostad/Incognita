@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.duelArray"
+module = "Incognita.BatchedBandits.Duels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:duel"
+meaning = "The rewards that a duel reads when p1 and p2 rewards of the stacks x and y are already read: the unread parts of the two stacks."
+conventions = "Stacks indexed from 0; the array of LML's array model, with the arm 0 on x and the arm 1 on y."
+source = "[INC-P019, Definition def:duel]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

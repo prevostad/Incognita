@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.numMeanDuels"
+module = "Incognita.BatchedBandits.Duels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:params"
+meaning = "The number J_j = ceil(sqrt(j)) of duels that estimate the mean cost of a duel of level j."
+conventions = "A natural number."
+source = "[INC-P019, Definition def:params]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Lift.parameters_one"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.duelLength"
+module = "Incognita.BatchedBandits.Duels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:params"
+meaning = "The length T_j = ceil(exp(beta_j)) of a duel of level j."
+conventions = "A natural number."
+source = "[INC-P019, Definition def:params]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.Lift.three_le_duelLength", "Incognita.BatchedBandits.Lift.parameters_one"]
+exclusion = []
+non_vacuity = []

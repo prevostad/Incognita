@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.boxConstant"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:box"
+meaning = "The constant C_a of the arm a of an instance: the largest rate of the box on the pairs (nu_a, nu_o), o an optimal arm."
+conventions = "A supremum in [0, infinity], which is a maximum for finitely many arms. The paper takes a sub-optimal."
+source = "[INC-P019, Definition def:box]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.boxConstant_le_of_isOptimalBox"]
+exclusion = []
+non_vacuity = []
