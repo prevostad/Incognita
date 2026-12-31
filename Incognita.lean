@@ -95,6 +95,7 @@ public import Incognita.ForLML.Probability.SubGaussianMaximal
 public import Incognita.ForLML.Probability.VilleIID
 public import Incognita.ForLML.SequentialLearning.Algorithm
 public import Incognita.ForLML.SequentialLearning.AlgorithmMixture
+public import Incognita.ForLML.SequentialLearning.BlockLearner
 public import Incognita.ForMathlib.Analysis.Fourier.AddCircle
 public import Incognita.ForMathlib.Analysis.MarkovKakutani
 public import Incognita.ForMathlib.Analysis.PSeries
@@ -768,6 +769,7 @@ public import Incognita.P016.TypicalSamples
 public import Incognita.P016.UniformLLN
 public import Incognita.P016.Witnesses
 public import Incognita.P017.Affine
+public import Incognita.P017.Attain
 public import Incognita.P017.BlockLevels
 public import Incognita.P017.Elimination
 public import Incognita.P017.Escape
@@ -793,6 +795,7 @@ public import Incognita.P017.Pulled
 public import Incognita.P017.RequestLaw
 public import Incognita.P017.RequestPath
 public import Incognita.P017.RequestStopping
+public import Incognita.P017.RestartedRuns
 public import Incognita.P017.RunLaw
 public import Incognita.P017.ScalingCompact
 public import Incognita.P017.ScalingExtend
