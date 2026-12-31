@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsLogarithmicBox"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:box"
+meaning = "A learner for two arms is logarithmic on the class F: for all P, Q in F with m(P) < m(Q), the expected number of pulls of the arm of law P in T >= 2 rounds is at most C log T, in the instances (P, Q) and (Q, P)."
+conventions = "The paper's finite supremum over T >= 2 is the existence of a real constant C, which depends on P and Q."
+source = "[INC-P019, Definition def:box]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.isLogarithmicBox_of_forall_integral_eq"]
+known_cases = []
+exclusion = ["Incognita.BatchedBandits.not_isLogarithmicBox_const"]
+non_vacuity = []

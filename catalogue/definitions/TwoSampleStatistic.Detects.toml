@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.TwoSampleStatistic.Detects"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:guard"
+meaning = "The inequality of (G1) for the laws P, Q and the constant c > 0: for some C, the probability that the statistic of independent samples of sizes n and n' >= n >= 1 is smaller than c n is at most C exp(-n^(1/C))."
+conventions = "The samples have the product law; C is positive (a constant C <= 0 never works for all n)."
+source = "[INC-P019, Definition def:guard, (G1)]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.BatchedBandits.not_isGuard_zero"]
+non_vacuity = []

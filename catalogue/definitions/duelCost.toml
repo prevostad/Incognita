@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.duelCost"
+module = "Incognita.BatchedBandits.Duels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:duel"
+meaning = "The cost of a duel: the number of pulls of its first arm by the box in T rounds, on the unread rewards of two stacks."
+conventions = "The box is run in LML's array model (Bandits.ArrayModel); the paper's uniform variable of the duel is a sequence of seeds in [0, 1]."
+source = "[INC-P019, Definition def:duel]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.duelCost_le"]
+exclusion = []
+non_vacuity = []

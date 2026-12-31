@@ -18,7 +18,8 @@ the information models, and the worst-case factor of a learner for imposed grids
 ## Main definitions
 
 * `gridClass K X`: the class `𝒢_X` of the grids with `limsup x_ℓ ≤ X` and `B_ℓ / log t_ℓ → ∞`
-  [INC-P014, Definition `def:price`].
+  [INC-P014, Definition `def:price`]; `Grid.HasLongBatches`: `B_ℓ ≥ (log t_ℓ)^{5/4}` for `ℓ` large
+  [INC-P019, Definition `def:grid`].
 * `Grid.IsLongEnd g ℓ`, `Grid.longRank g k`, `Grid.longEnd g k`, `Grid.groupIndex g ℓ`: the ends
   `r_k` followed by a batch longer than a logarithm, their ranks, and `k(ℓ)`
   [INC-P014, Definition `def:groups`].
@@ -32,7 +33,8 @@ the information models, and the worst-case factor of a learner for imposed grids
 ## Main statements
 
 * `gridClass_mono`, `groupedGridClass_mono`; `doublyExp_mem_gridClass` (witness) and
-  `sequential_notMem_gridClass` (exclusion).
+  `sequential_notMem_gridClass` (exclusion); `hasLongBatches_doublyExp` (witness) and
+  `not_hasLongBatches_sequential` (exclusion).
 * `gridClass_subset_groupedGridClass`: "the class `𝒢°_X` contains `𝒢_X`".
 * `eventually_longEnd_groupIndex_add_two`: "there `r_{k(ℓ)+2} = t_{ℓ+2}` for large `ℓ`".
 * `InfoModel.seesUpToPower_one`: a learner of `𝓜_0` sees up to the power `1`.
@@ -62,6 +64,29 @@ lemma gridClass_mono (K : ℕ) {X X' : ℝ} (h : X ≤ X') : gridClass K X ⊆ g
 namespace Grid
 
 variable {K : ℕ} (g : Grid K)
+
+/-- The grid has **long batches** [INC-P019, Definition `def:grid`]: `B_ℓ ≥ (log t_ℓ)^{5/4}` for
+every `ℓ` large enough, `B_ℓ = t_ℓ - t_{ℓ-1}` being the length of batch `ℓ`. This is a little more
+than the condition `B_ℓ / log t_ℓ → ∞` of `gridClass` (`HasLongBatches.tendsto_length_div_log`). -/
+def HasLongBatches : Prop :=
+  ∀ᶠ ℓ in atTop, Real.log (g.t ℓ) ^ (5 / 4 : ℝ) ≤ (g.t ℓ : ℝ) - g.t (ℓ - 1)
+
+variable {g} in
+/-- **Relation to an existing notion**: long batches satisfy the condition of [INC-P014, Definition
+`def:price`], `B_ℓ / log t_ℓ → ∞`. -/
+lemma HasLongBatches.tendsto_length_div_log (hg : g.HasLongBatches) :
+    Tendsto (fun ℓ ↦ ((g.t ℓ : ℝ) - g.t (ℓ - 1)) / Real.log (g.t ℓ)) atTop atTop := by
+  have h1 : Tendsto (fun ℓ ↦ Real.log (g.t ℓ) ^ (1 / 4 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num)).comp g.tendsto_logEnd_atTop
+  refine tendsto_atTop_mono' _ ?_ h1
+  filter_upwards [hg, eventually_ge_atTop 1] with ℓ hℓ hℓ1
+  have h2 : 0 < Real.log (g.t ℓ) := g.logEnd_pos hℓ1
+  rw [le_div_iff₀ h2]
+  calc Real.log (g.t ℓ) ^ (1 / 4 : ℝ) * Real.log (g.t ℓ)
+      = Real.log (g.t ℓ) ^ (5 / 4 : ℝ) := by
+        rw [← Real.rpow_add_one h2.ne']
+        norm_num
+    _ ≤ _ := hℓ
 
 /-! ### Groups of short batches -/
 
@@ -221,11 +246,33 @@ lemma doublyExp_mem_gridClass {K s : ℕ} (hs : max 2 K ≤ s) :
     push_cast
     nlinarith
 
-/-- **Exclusion**: the sequential grid is in no class `𝒢_X`: its batches after the first have one
-round. -/
-lemma sequential_notMem_gridClass {K s : ℕ} (hs : max 2 K ≤ s) (X : ℝ) :
-    Grid.sequential s hs ∉ gridClass K X := by
-  rintro ⟨-, h⟩
+/-- **Witness**: the doubly exponential grid has long batches. -/
+lemma hasLongBatches_doublyExp {K s : ℕ} (hs : max 2 K ≤ s) :
+    (Grid.doublyExp (K := K) s hs).HasLongBatches := by
+  set g := Grid.doublyExp (K := K) s hs
+  have ht : Tendsto (fun ℓ ↦ (g.t ℓ : ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp g.strictMono.tendsto_atTop
+  have h1 := ((isLittleO_log_rpow_rpow_atTop (5 / 4) one_pos).comp_tendsto ht).def
+    (show (0 : ℝ) < 1 / 2 by norm_num)
+  filter_upwards [h1, eventually_ge_atTop 2] with ℓ h2 hℓ
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hℓ
+  have hsq : g.t (m + 2) = g.t (m + 1) ^ 2 := by
+    simp only [g, Grid.doublyExp_t (show 1 ≤ m + 2 by omega),
+      Grid.doublyExp_t (show 1 ≤ m + 1 by omega), show m + 2 - 1 = m + 1 by omega,
+      show m + 1 - 1 = m by omega, pow_succ, pow_mul]
+  have h3 : (2 : ℝ) ≤ g.t (m + 1) := by exact_mod_cast g.two_le_t (by omega)
+  have h4 : (g.t (m + 2) : ℝ) = (g.t (m + 1) : ℝ) ^ 2 := by exact_mod_cast hsq
+  simp only [Function.comp_apply, Real.rpow_one, Real.norm_natCast] at h2
+  refine (le_abs_self _).trans (h2.trans ?_)
+  rw [show m + 2 - 1 = m + 1 by omega, h4]
+  nlinarith
+
+/-- The batches of the sequential grid after the first have one round, so `B_ℓ / log t_ℓ` does not
+tend to infinity. -/
+lemma not_tendsto_length_div_log_sequential {K s : ℕ} (hs : max 2 K ≤ s) :
+    ¬ Tendsto (fun ℓ ↦ (((Grid.sequential s hs).t ℓ : ℝ) - (Grid.sequential s hs).t (ℓ - 1)) /
+      Real.log ((Grid.sequential s hs).t ℓ)) atTop atTop := by
+  intro h
   obtain ⟨ℓ, h1, h2, h3⟩ := ((h.eventually_gt_atTop 1).and ((eventually_ge_atTop 2).and
     ((Grid.tendsto_logEnd_atTop (Grid.sequential s hs)).eventually_ge_atTop 1))).exists
   have h4 : (((Grid.sequential s hs).t ℓ : ℝ) - (Grid.sequential s hs).t (ℓ - 1)) = 1 := by
@@ -236,6 +283,16 @@ lemma sequential_notMem_gridClass {K s : ℕ} (hs : max 2 K ≤ s) (X : ℝ) :
   rw [h4] at h1
   have := div_le_one_of_le₀ h3 (by linarith : (0 : ℝ) ≤ _)
   exact absurd h1 (not_lt.mpr this)
+
+/-- **Exclusion**: the sequential grid is in no class `𝒢_X`. -/
+lemma sequential_notMem_gridClass {K s : ℕ} (hs : max 2 K ≤ s) (X : ℝ) :
+    Grid.sequential s hs ∉ gridClass K X :=
+  fun h ↦ not_tendsto_length_div_log_sequential hs h.2
+
+/-- **Exclusion**: the sequential grid does not have long batches. -/
+lemma not_hasLongBatches_sequential {K s : ℕ} (hs : max 2 K ≤ s) :
+    ¬ (Grid.sequential s hs).HasLongBatches :=
+  fun h ↦ not_tendsto_length_div_log_sequential hs h.tendsto_length_div_log
 
 /-! ### The worst-case factor -/
 

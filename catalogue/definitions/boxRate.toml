@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.boxRate"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:box"
+meaning = "The rate of a box on the pair (P, Q): limsup over T of E_{P,Q}[N_1(T)] / log T."
+conventions = "In [0, infinity], through ENNReal.ofReal, so a limsup that is infinite has the value infinity. The paper takes m(P) < m(Q)."
+source = "[INC-P019, Definition def:box]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

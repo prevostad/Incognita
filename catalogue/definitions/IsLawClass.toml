@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsLawClass"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:instance"
+meaning = "A class of reward laws: a non-empty set of probability measures on R with a finite mean."
+conventions = "The class is a set F of measures and the conditions are a Prop; the instances of elements of F are the kernels of productClass (fun _ => F); K_F(P, u) is LMLExplore's dInf F P u."
+source = "[INC-P019, Definition def:instance]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.isLawClass_gaussianLaws"]
+known_cases = []
+exclusion = ["Incognita.BatchedBandits.not_isLawClass_of_zero_mem"]
+non_vacuity = []

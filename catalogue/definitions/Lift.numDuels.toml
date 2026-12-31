@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.numDuels"
+module = "Incognita.BatchedBandits.Duels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:params"
+meaning = "The number m_j = ceil((1 + 2 eta_j) j / beta_j) of duels of a test of level j."
+conventions = "A natural number."
+source = "[INC-P019, Definition def:params]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

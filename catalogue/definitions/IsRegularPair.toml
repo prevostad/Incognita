@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsRegularPair"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:regular"
+meaning = "The pair (P, u) is regular in the class F: P is in F, m(P) < u, K_F(P, u) is finite and, for every eps > 0, two laws of F with means on both sides of u have a divergence from P at most K_F(P, u) + eps and a divergence at most eps from a common law G."
+conventions = "eps is a positive element of the nonnegative reals; G is a probability measure that need not be in F."
+source = "[INC-P019, Definition def:regular]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.BatchedBandits.not_isRegularPair_singleton"]
+non_vacuity = []

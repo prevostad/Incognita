@@ -3,13 +3,16 @@ module  -- shake: keep-all --deprecated_module: ignore
 public import Incognita.Basic
 public import Incognita.BatchedBandits.BSP
 public import Incognita.BatchedBandits.Batched
+public import Incognita.BatchedBandits.BatchedMixture
 public import Incognita.BatchedBandits.Benchmark
 public import Incognita.BatchedBandits.BernoulliClasses
+public import Incognita.BatchedBandits.Box
 public import Incognita.BatchedBandits.ChangeOfMeasure
 public import Incognita.BatchedBandits.Consistency
 public import Incognita.BatchedBandits.Counting
 public import Incognita.BatchedBandits.Deviations
 public import Incognita.BatchedBandits.DualGrid
+public import Incognita.BatchedBandits.Duels
 public import Incognita.BatchedBandits.EmpiricalArms
 public import Incognita.BatchedBandits.ExampleLearners
 public import Incognita.BatchedBandits.FEML

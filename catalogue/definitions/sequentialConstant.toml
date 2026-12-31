@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.sequentialConstant"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:between"
+meaning = "The best sequential constant of the pair (P, Q) in the class F: the infimum of the rates of the logarithmic boxes."
+conventions = "In [0, infinity]; the infimum over the empty set is infinity."
+source = "[INC-P019, Definition def:between]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.sequentialConstant_eq_top"]
+exclusion = []
+non_vacuity = []

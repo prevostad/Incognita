@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Lift.maxSamples"
+module = "Incognita.BatchedBandits.Duels"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:params"
+meaning = "The number V_j = 4 m_j T_j of samples that suffices for every test of level j."
+conventions = "A natural number."
+source = "[INC-P019, Definition def:params]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

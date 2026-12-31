@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.pairBandit"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:box"
+meaning = "The two-armed instance (P, Q)."
+conventions = "Arms Fin 2: the paper's arm 1 is 0 and has the law P, its arm 2 is 1 and has the law Q."
+source = "[INC-P019, Definition def:box]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.pairBandit_zero", "Incognita.BatchedBandits.pairBandit_one", "Incognita.BatchedBandits.pairBandit_mem_productClass"]
+exclusion = []
+non_vacuity = []

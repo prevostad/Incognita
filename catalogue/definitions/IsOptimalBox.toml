@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsOptimalBox"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:box"
+meaning = "A box is optimal on the class F: it is logarithmic and its rate on (P, Q) is at most 1 / K_F(P, m(Q)) for all P, Q in F with m(P) < m(Q)."
+conventions = "The inverse is that of the extended nonnegative reals: 1 / infinity = 0 and 1 / 0 = infinity, as in the paper."
+source = "[INC-P019, Definition def:box]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.boxConstant_le_of_isOptimalBox"]
+exclusion = []
+non_vacuity = []

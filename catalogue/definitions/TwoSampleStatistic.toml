@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.TwoSampleStatistic"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:guard"
+meaning = "A measurable function of two finite samples with values in [0, infinity)."
+conventions = "One function for each pair of sample sizes n, n'; the zero statistic is given to a learner without a guard."
+source = "[INC-P019, Definition def:guard]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.TwoSampleStatistic.zero_apply"]
+known_cases = []
+exclusion = []
+non_vacuity = []

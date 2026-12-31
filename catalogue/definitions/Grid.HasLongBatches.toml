@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.Grid.HasLongBatches"
+module = "Incognita.BatchedBandits.GridClasses"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:grid"
+meaning = "The grid has long batches: the length of batch l is at least (log t_l)^(5/4) for every l large enough."
+conventions = "The length t_l - t_{l-1} is a difference of real numbers. It implies the condition B_l / log t_l -> infinity of gridClass (P014)."
+source = "[INC-P019, Definition def:grid]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.hasLongBatches_doublyExp"]
+known_cases = ["Incognita.BatchedBandits.Grid.HasLongBatches.tendsto_length_div_log"]
+exclusion = ["Incognita.BatchedBandits.not_hasLongBatches_sequential"]
+non_vacuity = []

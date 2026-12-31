@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.IsGuard"
+module = "Incognita.BatchedBandits.Box"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:guard"
+meaning = "A two-sample statistic is a guard for the class F: the information constants of F are finite, a worse arm passes the guard (G1), and the samples of a better arm that pass it are much more likely under another law R' of F, also better (G2)."
+conventions = "The positive version of dR'/dR is a measurable function f > 0 with R' = f R; the event of (G2) that depends on Z_1, ..., Z_n' only is a measurable set of samples."
+source = "[INC-P019, Definition def:guard]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = ["Incognita.BatchedBandits.not_isGuard_zero"]
+non_vacuity = []
