@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.chainArm"
+module = "Incognita.BatchedBandits.StackLearner"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:duel"
+meaning = "The arm whose stack is read at the step r of a chain of duels of length T: the arm pulled by the box at the round r % T of the duel r / T."
+conventions = "Steps, rounds and duels are numbered from 0."
+source = "[INC-P019, Definition def:duel]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.card_chainArm_eq"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.PairBox.vote"
+module = "Incognita.BatchedBandits.PairBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:pairbox"
+meaning = "The arm pulled in the vote of a phase: the arm of the next element that the first 4 m_j duels of the chain (1, 2) need, then the leader of this vote."
+conventions = "The leader is the second arm if more than 2 m_j verdicts say that the first arm is worse, and the first arm otherwise."
+source = "[INC-P019, Definition def:pairbox]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

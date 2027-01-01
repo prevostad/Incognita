@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.UnliftBox.trialLength"
+module = "Incognita.BatchedBandits.UnliftBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:unlift"
+meaning = "The number t_{l(j)+1} of rounds played by a trial of level j."
+conventions = "A natural number."
+source = "[INC-P019, Definition def:unlift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P019.unlift_satisfiable"]

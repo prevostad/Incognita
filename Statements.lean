@@ -995,6 +995,7 @@ public import Statements.P019.main_optimal_box
 public import Statements.P019.main_three_ends
 public import Statements.P019.maximal_lln
 public import Statements.P019.one_duel
+public import Statements.P019.pair_box
 public import Statements.P019.params_bounds
 public import Statements.P019.planning
 public import Statements.P019.price_lower
@@ -1005,5 +1006,6 @@ public import Statements.P019.regular_gaussian
 public import Statements.P019.schedule_transfer
 public import Statements.P019.sequential_constant
 public import Statements.P019.service
+public import Statements.P019.unlift
 public import Statements.P019.votes
 public import Statements.P019.wrong_leader

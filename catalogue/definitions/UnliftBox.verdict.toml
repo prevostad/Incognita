@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.UnliftBox.verdict"
+module = "Incognita.BatchedBandits.UnliftBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:unlift"
+meaning = "The verdict of a trial: 1 (the first arm is worse) if at most half of the actions of the learner in the batch l + 2 are the first arm, and 0 otherwise."
+conventions = "These actions are computed on the stacks completed by 0 after the elements that the trial read. Trials are numbered from 0."
+source = "[INC-P019, Definition def:unlift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

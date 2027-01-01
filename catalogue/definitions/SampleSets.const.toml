@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.SampleSets.const"
+module = "Incognita.BatchedBandits.PairBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "cite:Ram26-thm6"
+meaning = "The sets of the constant samples (y, ..., y)."
+conventions = "Typical for the Dirac mass at y; used as a witness only."
+source = "[INC-P019, Lemma cite:Ram26-thm6]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.SampleSets.isTypical_dirac"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P019.pair_box_satisfiable"]

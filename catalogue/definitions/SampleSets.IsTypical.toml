@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.SampleSets.IsTypical"
+module = "Incognita.BatchedBandits.PairBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "cite:Ram26-thm6"
+meaning = "The sets are typical for the law P: a sample of P is in the set with probability tending to 1, and for every law R a sample of R is in it with probability at most exp(-(KL(P, R) - o(1)) n)."
+conventions = "The second condition is written without logarithm: for every c < KL(P, R), the probability is at most exp(-c n) for n large."
+source = "[INC-P019, Lemma cite:Ram26-thm6]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.SampleSets.isTypical_dirac"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P019.pair_box_satisfiable"]

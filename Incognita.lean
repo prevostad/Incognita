@@ -62,6 +62,7 @@ public import Incognita.BatchedBandits.MeanBandit
 public import Incognita.BatchedBandits.NAP
 public import Incognita.BatchedBandits.NAPSchedule
 public import Incognita.BatchedBandits.OneBatchAhead
+public import Incognita.BatchedBandits.PairBox
 public import Incognita.BatchedBandits.Plan
 public import Incognita.BatchedBandits.Postponed
 public import Incognita.BatchedBandits.Prepare
@@ -76,6 +77,7 @@ public import Incognita.BatchedBandits.RelationsP015
 public import Incognita.BatchedBandits.RelationsP019
 public import Incognita.BatchedBandits.StackEvents
 public import Incognita.BatchedBandits.StackEventsXOne
+public import Incognita.BatchedBandits.StackLearner
 public import Incognita.BatchedBandits.StructuredClass
 public import Incognita.BatchedBandits.SubGrid
 public import Incognita.BatchedBandits.Sums
@@ -86,6 +88,7 @@ public import Incognita.BatchedBandits.TwoAhead
 public import Incognita.BatchedBandits.TwoAheadBound
 public import Incognita.BatchedBandits.TwoAheadLearners
 public import Incognita.BatchedBandits.TwoBatchesAhead
+public import Incognita.BatchedBandits.UnliftBox
 public import Incognita.BatchedBandits.UpperBoundAssembly
 public import Incognita.BatchedBandits.WaterLevel
 public import Incognita.ForLML.InformationTheory.KullbackLeibler.Bernoulli
@@ -922,6 +925,7 @@ public import Incognita.P019.RegularPairs
 public import Incognita.P019.ThreeLaws
 public import Incognita.P019.Votes
 public import Incognita.P019.Witnesses
+public import Incognita.P019.WitnessesBoxes
 public import Incognita.StochasticBandits.AnytimeGame
 public import Incognita.StochasticBandits.AnytimeGameChecks
 public import Incognita.StochasticBandits.ExpFamilyClasses

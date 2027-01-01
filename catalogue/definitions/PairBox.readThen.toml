@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.PairBox.readThen"
+module = "Incognita.BatchedBandits.PairBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:pairbox"
+meaning = "Read the first a elements of the first stack and the first b of the second one, then play c: the next arm to pull, for given counts."
+conventions = "The first arm is read before the second one; the paper does not fix this order."
+source = "[INC-P019, Definition def:pairbox]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

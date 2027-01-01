@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.PairBox.phaseEnd"
+module = "Incognita.BatchedBandits.PairBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:pairbox"
+meaning = "The round at which the phase k begins, the integer part from above of exp(j_k)."
+conventions = "The phase k is phaseEnd k <= n < phaseEnd (k + 1), with rounds from 0."
+source = "[INC-P019, Definition def:pairbox]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P019.pair_box_satisfiable"]

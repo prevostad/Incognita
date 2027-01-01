@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.PairBox.confirmSize"
+module = "Incognita.BatchedBandits.PairBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:pairbox"
+meaning = "The number of samples of the first arm in the confirmation, the integer part from above of (1 + delta) j / zeta."
+conventions = "A natural number."
+source = "[INC-P019, Definition def:pairbox]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P019.pair_box_satisfiable"]

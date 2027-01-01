@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.UnliftBox.phaseEnd"
+module = "Incognita.BatchedBandits.UnliftBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:unlift"
+meaning = "The round s'_n at which the phase n begins, the integer part from above of exp(n)."
+conventions = "The phase n is phaseEnd n <= m < phaseEnd (n + 1), with rounds from 0."
+source = "[INC-P019, Definition def:unlift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P019.unlift_satisfiable"]

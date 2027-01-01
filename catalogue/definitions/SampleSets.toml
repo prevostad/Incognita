@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.SampleSets"
+module = "Incognita.BatchedBandits.PairBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "cite:Ram26-thm6"
+meaning = "A measurable set of samples of each size n, a subset of R^n."
+conventions = "The type of the paper's sets T_n(P), n >= 1; the size 0 is included and plays no role."
+source = "[INC-P019, Lemma cite:Ram26-thm6]"
+
+[checks]
+witness = ["Incognita.BatchedBandits.SampleSets.isTypical_dirac"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P019.pair_box_satisfiable"]
