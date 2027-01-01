@@ -30,3 +30,5 @@ Synchronisation of the lower envelopes of the indices; the Skorokhod problem for
 ## Where Incognita uses it
 
 `catalogue/attribution/P017.md`: an earlier source, in a bandit, for the structure of `lem:spider` (two arms with unequal weights; the sum of the legs for every $d$).
+
+`papers/P017-price-of-unknown-horizon/` (version 3): after `def:spider`, `sec:attribution` (§8).

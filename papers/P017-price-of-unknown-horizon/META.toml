@@ -3,7 +3,7 @@ roadmap = "StochasticBandits"
 kind = "internal"
 directions = ["C1"]
 authors = ["claude-opus-5-6"]
-version = 2
+version = 3
 origin = "A"
 depends_on = [
   "P001v8:thm:main",
