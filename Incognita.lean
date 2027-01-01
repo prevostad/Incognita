@@ -805,6 +805,7 @@ public import Incognita.P017.LinearReward
 public import Incognita.P017.LocalFamily
 public import Incognita.P017.LocalPayoff
 public import Incognita.P017.LowerWindow
+public import Incognita.P017.MainPrice
 public import Incognita.P017.MergeArms
 public import Incognita.P017.Minimal
 public import Incognita.P017.OneLeader
@@ -827,6 +828,7 @@ public import Incognita.P017.SmoothedSum
 public import Incognita.P017.SpiderLaw
 public import Incognita.P017.SpiderLimit
 public import Incognita.P017.SpiderPayoff
+public import Incognita.P017.Strict
 public import Incognita.P017.SwitchKernel
 public import Incognita.P017.SwitchPolicy
 public import Incognita.P017.TieDuration
