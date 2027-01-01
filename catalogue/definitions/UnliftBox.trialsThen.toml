@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.UnliftBox.trialsThen"
+module = "Incognita.BatchedBandits.UnliftBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:unlift"
+meaning = "Make the first r trials of level j, then play b: the arm of the next element that these trials need, and b if they are all known."
+conventions = "The trials of a level are a chain of duels of the learner, of length t_{l(j)+1}."
+source = "[INC-P019, Definition def:unlift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

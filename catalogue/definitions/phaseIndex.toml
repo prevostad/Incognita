@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.phaseIndex"
+module = "Incognita.BatchedBandits.StackLearner"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:pairbox"
+meaning = "The phase of a round, for given ends E of the phases: the largest k with E k <= n."
+conventions = "Rounds from 0: the paper's round t is n = t - 1, so the phase k is E k < t <= E (k + 1). It is 0 if no k satisfies E k <= n."
+source = "[INC-P019, Definition def:pairbox]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.phaseIndex_eq", "Incognita.BatchedBandits.Grid.batchOf_eq_phaseIndex_add_one", "Incognita.BatchedBandits.LiftSchedule.IsSchedule.period_eq_phaseIndex", "Incognita.BatchedBandits.phaseIndex_phaseStart"]
+exclusion = []
+non_vacuity = []

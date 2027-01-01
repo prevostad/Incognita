@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.PairBox.play"
+module = "Incognita.BatchedBandits.PairBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:pairbox"
+meaning = "The arm pulled in a phase of level j: screening, confirmation if it is passed, vote if the pair is not confirmed, then the leader."
+conventions = "A function of the seeds, the observed stacks and the counts."
+source = "[INC-P019, Definition def:pairbox]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

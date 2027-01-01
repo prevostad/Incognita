@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.UnliftBox.numTrials"
+module = "Incognita.BatchedBandits.UnliftBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:unlift"
+meaning = "The number m'_j of trials of a test of level j, the integer part from above of (1 + 2 eta'_j) j / b_j."
+conventions = "A natural number."
+source = "[INC-P019, Definition def:unlift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P019.unlift_satisfiable"]

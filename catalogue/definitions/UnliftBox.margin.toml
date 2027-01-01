@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.UnliftBox.margin"
+module = "Incognita.BatchedBandits.UnliftBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:unlift"
+meaning = "The margin eta'_j = b_j^(-1/2), with b_j = log t_{l(j)+2}."
+conventions = "A real number."
+source = "[INC-P019, Definition def:unlift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P019.unlift_satisfiable"]

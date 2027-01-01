@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.nextRequest"
+module = "Incognita.BatchedBandits.StackLearner"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:pairbox"
+meaning = "The arm of the first of R requests whose element is not known, and b if they are all known. The step r asks for the next element of the stack of A r, and the first N c elements of the stack of c are known."
+conventions = "Steps are numbered from 0. Used for \"when a duel needs an element of a stack that is not known yet, it pulls this arm\"."
+source = "[INC-P019, Definition def:pairbox]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.nextRequest_of_forall", "Incognita.BatchedBandits.nextRequest_of_isLeast"]
+exclusion = []
+non_vacuity = []

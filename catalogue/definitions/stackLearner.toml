@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.stackLearner"
+module = "Incognita.BatchedBandits.StackLearner"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:pairbox"
+meaning = "The learner that draws seeds once and plays at each round a given measurable function of the seeds, of the rewards of each arm in the order of its pulls, and of the counts."
+conventions = "One LML algorithm, the mixture over the seeds. The stacks are completed by 0 after the observed elements."
+source = "[INC-P019, Definition def:pairbox]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P019.pair_box_satisfiable", "Incognita.P019.unlift_satisfiable"]

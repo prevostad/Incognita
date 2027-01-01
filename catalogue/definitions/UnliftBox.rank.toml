@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.UnliftBox.rank"
+module = "Incognita.BatchedBandits.UnliftBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:unlift"
+meaning = "The rank l(j): the largest l >= l_0 with t_{l+2} <= j^(1/16), and l_0 if there is none."
+conventions = "A maximum over l <= j, which loses nothing."
+source = "[INC-P019, Definition def:unlift]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.BatchedBandits.UnliftBox.rank_eq", "Incognita.BatchedBandits.UnliftBox.rank_eq_of_forall"]
+exclusion = []
+non_vacuity = ["Incognita.P019.unlift_satisfiable"]

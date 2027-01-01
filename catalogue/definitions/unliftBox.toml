@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.unliftBox"
+module = "Incognita.BatchedBandits.UnliftBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:unlift"
+meaning = "The sequential box made from a learner for two arms, batched on a grid: it runs the learner many times up to an end t_{l+1} and uses its actions in the batch l + 2, which need no new reward, as verdicts."
+conventions = "The grid, l_0 and n_0 are arguments; their conditions are hypotheses of the statements."
+source = "[INC-P019, Definition def:unlift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P019.unlift_satisfiable"]

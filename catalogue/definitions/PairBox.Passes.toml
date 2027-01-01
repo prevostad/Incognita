@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.PairBox.Passes"
+module = "Incognita.BatchedBandits.PairBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:pairbox"
+meaning = "The condition of the screening and of the confirmation: the first a elements of the first stack and the first b of the second one are in the given sets."
+conventions = "The paper's arm 1 is the arm 0."
+source = "[INC-P019, Definition def:pairbox]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

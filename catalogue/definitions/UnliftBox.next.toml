@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.UnliftBox.next"
+module = "Incognita.BatchedBandits.UnliftBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:unlift"
+meaning = "The arm pulled at a round by the box made from a batched learner: the first arm before the phase n_0, then the decision of the phase n at the level n + 1."
+conventions = "Rounds from 0."
+source = "[INC-P019, Definition def:unlift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

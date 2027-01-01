@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.UnliftBox.play"
+module = "Incognita.BatchedBandits.UnliftBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:unlift"
+meaning = "The arm pulled in a phase of level j: the first m'_j trials, then the leader if one verdict has a proportion at least 1 - eta'_j; otherwise the trials up to 4 m'_j, then the leader of this vote."
+conventions = "The first arm is the leader in case of equality."
+source = "[INC-P019, Definition def:unlift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

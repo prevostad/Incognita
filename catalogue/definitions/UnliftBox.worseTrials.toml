@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.UnliftBox.worseTrials"
+module = "Incognita.BatchedBandits.UnliftBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:unlift"
+meaning = "The number of the first r trials of level j whose verdict is that the first arm is worse."
+conventions = "The seeds are those of the chain (1, 2) of level j."
+source = "[INC-P019, Definition def:unlift]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

@@ -110,6 +110,26 @@ lemma sequentialConstant_le_of_oneSided (hD : 0 < D)
     ((sub_pos.2 hPQ).trans_le (sub_le_gap (pairBandit P Q) 0 1))
   exact (iInf₂_le π hbox).trans (limsup_ofReal_div_log_le hC tendsto_id)
 
+/-- **Batched learners for one-sided tests** [INC-P019, proof of Theorem `thm:between`(iii)]: the
+learner of `exists_algorithm_of_oneSided`, for two arms, is logarithmic on `g`. -/
+lemma exists_isLogarithmicOnGrid_of_oneSided (hD : 0 < D)
+    (hF : ∀ P ∈ F, ∀ R ∈ F, P[id] < R[id] →
+      ∃ c : ℝ, P (Set.Ioi c) = 0 ∧ R (Set.Iic c) ≤ ENNReal.ofReal (Real.exp (-D)))
+    (g : Grid 2) {x : ℝ} (hx : 1 ≤ x) (hg : Tendsto g.ratio atTop (𝓝 x)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ π : Algorithm Unit (Fin 2) ℝ, IsLogarithmicOnGrid F g π ∧
+      ∀ ν ∈ productClass (fun _ : Fin 2 ↦ F), ∀ [IsMarkovKernel ν], ∀ a, 0 < gap ν a →
+        ∃ C : ℝ, ∀ T : ℕ, ∫ ω, (pullCount IT.action a T ω : ℝ)
+          ∂(trajMeasure π (Environment.bandit ν)) ≤ (1 + ε) * x / D * Real.log T + C := by
+  obtain ⟨π, hb, hπ⟩ := exists_algorithm_of_oneSided hD hF (α := Fin 2) g hx hg hε
+  refine ⟨π, ⟨hb, fun ν hν _ a ha ↦ ?_⟩, hπ⟩
+  obtain ⟨C, hC⟩ := hπ ν hν a ha
+  obtain ⟨C', hC'⟩ := exists_le_mul_log hC
+  refine Asymptotics.IsBigO.of_bound C' ?_
+  filter_upwards [eventually_ge_atTop 1] with ℓ hℓ
+  rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ Nat.cast_nonneg _),
+    Real.norm_of_nonneg (Real.log_natCast_nonneg _)]
+  exact hC' _ (g.two_le_t hℓ)
+
 /-- **The batched constant for one-sided tests** [INC-P019, proof of Theorem `thm:between`(iii)]: if
 two laws of `F` with different means are separated by a one-sided test with error `e^{-D}`, then
 `𝔠_g(P, Q) ≤ x / D` on a grid with limit `x`. -/
@@ -120,15 +140,7 @@ lemma gridConstant_le_of_oneSided (hD : 0 < D)
     (hP : P ∈ F) (hQ : Q ∈ F) (hPQ : P[id] < Q[id]) :
     gridConstant F g P Q ≤ ENNReal.ofReal (x / D) := by
   refine le_ofReal_div_of_forall fun ε hε ↦ ?_
-  obtain ⟨π, hb, hπ⟩ := exists_algorithm_of_oneSided hD hF (α := Fin 2) g hx hg hε
-  have hlog : IsLogarithmicOnGrid F g π := ⟨hb, fun ν hν _ a ha ↦ by
-    obtain ⟨C, hC⟩ := hπ ν hν a ha
-    obtain ⟨C', hC'⟩ := exists_le_mul_log hC
-    refine Asymptotics.IsBigO.of_bound C' ?_
-    filter_upwards [eventually_ge_atTop 1] with ℓ hℓ
-    rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ Nat.cast_nonneg _),
-      Real.norm_of_nonneg (Real.log_natCast_nonneg _)]
-    exact hC' _ (g.two_le_t hℓ)⟩
+  obtain ⟨π, hlog, hπ⟩ := exists_isLogarithmicOnGrid_of_oneSided hD hF g hx hg hε
   obtain ⟨C, hC⟩ := hπ (pairBandit P Q) (pairBandit_mem_productClass.2 ⟨hP, hQ⟩) 0
     ((sub_pos.2 hPQ).trans_le (sub_le_gap (pairBandit P Q) 0 1))
   exact (iInf₂_le π hlog).trans (limsup_ofReal_div_log_le hC g.strictMono.tendsto_atTop)

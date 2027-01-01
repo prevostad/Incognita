@@ -17,6 +17,8 @@ The fifth one freezes the lemmas of the appendix on the duels and on `Lift` (`le
 `lem:lln` and `lem:boxlower` (14 statements). It adds no definition.
 The sixth one freezes `lem:levels`, `prop:guards` and `cor:ends` (13 statements), with one definition, the
 numbers of future ends that suffice for the exact constant.
+The seventh one freezes the two reductions of the appendix, `lem:pairbox` and `lem:unlift` (2 statements), with
+the definitions of the two boxes `def:pairbox` and `def:unlift`.
 What the next ones add is in "Plan of the next pull requests" below.
 
 | Label | Kind | Lean name | Notes |
@@ -40,6 +42,9 @@ What the next ones add is in "Plan of the next pull requests" below.
 | def:cost | definition | Incognita.BatchedBandits.Lift.expectedCost, Incognita.BatchedBandits.Lift.maxExpectedCost | new (`Incognita/BatchedBandits/LiftFailures.lean`) |
 | def:bad | definition | Incognita.BatchedBandits.Lift.wrongVote, Incognita.BatchedBandits.Lift.wrongVerdicts, Incognita.BatchedBandits.Lift.atypicalCost, Incognita.BatchedBandits.Lift.guardFailure, Incognita.BatchedBandits.Lift.wrongRejection | new (`LiftFailures.lean`): $\mathcal B^1_j$ to $\mathcal B^4_j$ and $\mathcal R_k$; modelling decision 14 |
 | def:price | definition | Incognita.BatchedBandits.longGridClass, Incognita.BatchedBandits.classPriceFactor | new (`GridClasses.lean`), from P014's `worstFactor`; modelling decision 6 |
+| def:pairbox | definition | Incognita.BatchedBandits.pairBox, Incognita.BatchedBandits.PairBox.next, Incognita.BatchedBandits.PairBox.play, Incognita.BatchedBandits.PairBox.vote, Incognita.BatchedBandits.PairBox.level | new (`Incognita/BatchedBandits/PairBox.lean`, with the common parts of the two boxes in `StackLearner.lean`); modelling decisions 25 and 26 |
+| cite:Ram26-thm6 | definition | Incognita.BatchedBandits.SampleSets, Incognita.BatchedBandits.SampleSets.IsTypical | new (`PairBox.lean`): the sets $\mathcal T_n(P)$ and their properties, a hypothesis of `pair_box`; modelling decision 26 |
+| def:unlift | definition | Incognita.BatchedBandits.unliftBox, Incognita.BatchedBandits.UnliftBox.next, Incognita.BatchedBandits.UnliftBox.play, Incognita.BatchedBandits.UnliftBox.verdict, Incognita.BatchedBandits.UnliftBox.rank | new (`Incognita/BatchedBandits/UnliftBox.lean`); modelling decisions 25 and 27 |
 | cor:ends | definition | Incognita.BatchedBandits.exactFutureEnds | new (`Incognita/BatchedBandits/FutureEnds.lean`): $k^\star(\mathcal F)$ is the least element of this set; modelling decision 23 |
 | thm:main | frozen | Incognita.Statements.P019.main_three_ends | (i); proof: Incognita.P019.main_three_ends |
 | thm:main | frozen | Incognita.Statements.P019.main_no_end | (ii); proof: Incognita.P019.main_no_end |
@@ -90,6 +95,8 @@ What the next ones add is in "Plan of the next pull requests" below.
 | cor:ends | frozen | Incognita.Statements.P019.ends_no_end | (i), its two classes; proof: Incognita.P019.ends_no_end |
 | cor:ends | frozen | Incognita.Statements.P019.ends_gaussian | (ii); proof: Incognita.P019.ends_gaussian |
 | cor:ends | frozen | Incognita.Statements.P019.ends_exp_family | (iii); modelling decision 22; proof: Incognita.P019.ends_exp_family |
+| lem:pairbox | frozen | Incognita.Statements.P019.pair_box | its two claims; modelling decision 26; proof: Incognita.P019.pair_box |
+| lem:unlift | frozen | Incognita.Statements.P019.unlift | its two claims; modelling decision 27; proof: Incognita.P019.unlift |
 | lem:lln | lemma | Incognita.tendsto_measure_exists_mul_add_lt_sum_range | reused (`Incognita/ForMathlib/Probability/StrongLawDeviation.lean`), in a form that implies the paper's: $\mathbb P(\exists n,\ S_n>n(v+\delta)+\beta)\to0$ as $\beta\to\infty$, applied with $\delta=\zeta/(2c)$ and $\beta=\zeta L/2$. The proof of `thm:lower` uses its case of log-likelihood ratios, `Incognita.tendsto_infinitePi_exists_lt_sum_llr` |
 | lem:params | lemma | Incognita.P019.beta_mono, Incognita.P019.duelLength_mono, Incognita.P019.duelLength_le, Incognita.P019.numDuels_mono, Incognita.P019.le_numDuels_mul_beta, Incognita.P019.numDuels_le, Incognita.P019.maxSamples_mono, Incognita.P019.maxSamples_le | the parts of the lemma (`Incognita/P019/DuelParams.lean`), used by `Incognita.P019.params_bounds`; $T_j\ge3$ is `Lift.three_le_duelLength` |
 | lem:chain | lemma | Incognita.P019.exists_duelShape, Incognita.P019.iIndepFun_chainCost, Incognita.P019.iIndepFun_duelPulls (i), Incognita.P019.chainCost_congr (ii) | the steps of the lemma (`Incognita/P019/DuelLaw.lean`), used by `chain_law`, `chain_samples` and `chain_cost_mono`; the independence is `ProbabilityTheory.iIndepFun_comp_restartPoint` (`Incognita/ForLML/Probability/RestartIndep.lean`) |
@@ -126,8 +133,14 @@ What the next ones add is in "Plan of the next pull requests" below.
 | `Lift.wrongRejection` | `Lift.wrongRejection_subset` ($\mathcal R_k\subset\mathcal B^2_{i_k}$), `Lift.wrongRejection_zero` |
 | `longGridClass`, `classPriceFactor` | witness `doublyExp_mem_longGridClass`, exclusion `sequential_notMem_longGridClass`; `longGridClass_subset_gridClass`, `classPriceFactor_unitLaws_le` (relations to P014) |
 | `exactFutureEnds` | witness `Incognita.P019.zero_mem_exactFutureEnds` (no future end is needed for the class $\{\delta_0,\delta_{1/2}\}$, where the constant is $x^2/\infty=0$); `exactFutureEnds_mono` (the set is closed upwards, since $\mathcal M_k\subset\mathcal M_{k'}$). No exclusion is proved: that $1$ is not in the set for the Gaussian laws is a part of the frozen `ends_gaussian` |
+| `phaseIndex` | `phaseIndex_eq` (the phase $k$ is $E_k\le n<E_{k+1}$); `Grid.batchOf_eq_phaseIndex_add_one`, `LiftSchedule.IsSchedule.period_eq_phaseIndex`, `phaseIndex_phaseStart` (relations to the batch of a round, to the period of a schedule and to LMLExplore's `PhasedElimination.phaseIndex`, in `Incognita/BatchedBandits/RelationsP019.lean`) |
+| `chainArm`, `nextRequest` | `card_chainArm_eq` (the requests of a chain are the elements that `chainRead` counts); `nextRequest_of_forall`, `nextRequest_of_isLeast` (the two cases) |
+| `SampleSets.IsTypical` | witness `SampleSets.isTypical_dirac`: for $\delta_y$, the sets of the one sample $(y,\dots,y)$ |
+| `UnliftBox.rank` | `UnliftBox.rank_eq`, `UnliftBox.rank_eq_of_forall` (the two cases of the definition of $\ell(j)$) |
+| `pairBox`, `unliftBox` | no check beyond their measurability and the witnesses of the hypotheses: that they are logarithmic boxes is the content of the frozen `pair_box` and `unlift` |
 
-The witnesses of the hypotheses of the frozen statements are in `Incognita/P019/Witnesses.lean`. Most of them
+The witnesses of the hypotheses of the frozen statements are in `Incognita/P019/Witnesses.lean`, and those of
+`pair_box` and `unlift` in `Incognita/P019/WitnessesBoxes.lean`. Most of them
 use one class, `bernLaws` (the laws $\mathrm{Ber}(q)$, $q\in[0,1)$), KL-UCB as the box, and the instance
 $(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. The other ones:
 
@@ -147,7 +160,12 @@ $(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. The other ones:
 - `lem:levels` (`levels_two_guard_satisfiable`): the grid $2^{2^{\ell-1}}$, whose ratios tend to $2$, satisfies the
   conditions of the six parts, with $X=2$;
 - the exponential families (`ends_exp_family_satisfiable`): $\rho=\mathcal N(0,1)$, with $\Theta=(0,\infty)$ for the
-  first case and $\Theta=\mathbb R$ for "otherwise". `guard_bounded` and `guard_gaussian` have no hypothesis.
+  first case and $\Theta=\mathbb R$ for "otherwise". `guard_bounded` and `guard_gaussian` have no hypothesis;
+- `pair_box` and `unlift` use the class `threeLaws`, of the laws $\delta_0$, $\delta_{1/2}$ and $\mathrm{Ber}(3/4)$. For
+  `pair_box`: KL-UCB, the pair $(\delta_0,\delta_{1/2})$, whose constant is $\log4>\zeta=1$, and $\delta=1/2$. For
+  `unlift`: the grid $2^{2^{\ell-1}}$, of limit $2$, and the learner of `thm:between`(iii)
+  (`exists_isLogarithmicOnGrid_of_oneSided`). Both witnesses prove that the phases are long enough from some rank
+  on (`exists_pairBox_phase_long`, `exists_unliftBox_phase_long`, the latter on every grid).
 
 `non_vacuity` is empty in the catalogue entries of the definitions that no frozen statement names.
 
@@ -270,6 +288,25 @@ $(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. The other ones:
     depends on $\beta_0$, which is any real at least 1. Every limit in `t` is over all the rounds. The
     claims are about the schedule only, so the box is arbitrary; "for every guard `Ψ`" is "for every class
     and every guard for it".
+25. **The two boxes are stack learners.** `stackLearner P f` draws the seeds once and plays a function of the
+    seeds, of the observed stacks completed by `0`, and of the counts. It is one LML algorithm, a mixture
+    (decision 3). "When a duel needs an element of a stack that is not known yet, it pulls this arm" is
+    `nextRequest`: the steps of the chain are followed in order up to the first element that is not known. Up to
+    that step the chain depends on observed rewards only, so the completed values play no role. Each round
+    computes the whole phase again from the stacks; the points of a phase are nested conditions.
+26. **The box for one pair.** The sets $\mathcal T_n(P)$ come from a cited lemma, which the definition uses only
+    through its two properties. They are variables of `pairBox`, and the properties are the hypothesis
+    `SampleSets.IsTypical`. So `pair_box` does not depend on the cited result, and is for all such sets. The
+    integer $k_0$ "fixed below" is a variable with the condition that the paper gives for it: each phase $k\ge k_0$
+    has enough rounds for the points 1 to 3, counted in the worst case ($2\lceil\sqrt j\,\rceil$ for the screening,
+    $\lceil(1+\delta)j/\zeta\rceil+j^2$ for the confirmation, $V_j$ for the vote). The box reads the stack of the
+    first arm before that of the second one: the paper does not fix this order.
+27. **The box made from a batched learner.** $\ell_0$ and $n_0$ are variables with the conditions of the
+    definition. A trial is a duel of `π` of length $t_{\ell(j)+1}$, and the trials of a level are a chain. The
+    actions of the batch $\ell(j)+2$ are those of the same run continued, on stacks where the elements that the
+    trial did not read are `0` (Mathlib's `Set.indicator`, for `Set.Iio a`). `IsBatched` says that the policy
+    does not depend on these rewards, but the array model chooses a function of the seeds for each history: this
+    function could depend on them, so the definition fixes their values. The box then uses observed rewards only.
 
 ## Back-translations
 
@@ -456,6 +493,18 @@ uniform in everything that is quantified after it.
   `Θ` be a non-empty open order-connected subset of it. For `K ≥ 2` arms and the same `F`, the least element is
   `0` if one of the two conditions of `guard_exp_family` holds, and `2` if neither does. Differences with
   `cor:ends`(iii): none but the form (decision 22).
+- `pair_box`: let `box` be logarithmic on `F`, `P, Q ∈ F` with $m(P)<m(Q)$, `LP` and `LQ` measurable sets of samples
+  of each size, typical for `P` and for `Q`, `β₀ ≥ 1`, $0<\zeta<$ `dInf F P m(Q)`, $0<\delta<1$ and `k₀ ≥ 1` such
+  that each phase $k\ge k_0$ has at least
+  $2\lceil\sqrt j\,\rceil+\lceil(1+\delta)j/\zeta\rceil+j^2+V_j$ rounds, $j=j_{k+1}$. Then
+  `pairBox box LP LQ β₀ ζ δ k₀` is logarithmic on `F`, and its rate at `(P, Q)` is at most $(1+\delta)^2/\zeta$.
+  Differences with `lem:pairbox`: none but the form (decision 26).
+- `unlift`: let `g` be a grid for two arms whose ratios tend to `x > 1`, `π` logarithmic on `g` for `F`, `ℓ₀ ≥ 1` with
+  $t_{\ell+2}-t_{\ell+1}\ge t_{\ell+2}/2$ for $\ell\ge\ell_0$, and `n₀ ≥ 1` such that
+  $\lceil e^{n+1}\rceil-\lceil e^n\rceil\ge4m'_{n+1}t_{\ell(n+1)+1}$ for $n\ge n_0$. Then `unliftBox g π ℓ₀ n₀` is
+  logarithmic on `F` and, for all `P, Q ∈ F` with $m(P)<m(Q)$, its rate at `(P, Q)` is at most $1/x$ times the limsup
+  over $\ell$ of $E[N_1(t_\ell)]/\log t_\ell$ for `π` on `(P, Q)`. Differences with `lem:unlift`: none but the form
+  (decision 27).
 
 ### Definitions
 
@@ -526,22 +575,40 @@ The definitions of this paper, read back from Lean alone:
 - `exactFutureEnds α F`: the natural numbers `k` for which one family `π` in `𝓜_k`, for the arms `α`, satisfies,
   for every real `x ≥ 1`, every grid with long batches whose ratios tend to `x`, every instance `ν` of laws of
   `F` and every arm `a` of positive gap: `E[N_a(t_ℓ)] / log t_ℓ` tends to `x² / dInf F (ν a) m⋆`, in `[0, ∞]`.
+- `stackLearner P f`: a seed `u` of law `P` is drawn once; at the round `n`, the arm is `f n` of `u`, of the rewards of
+  each arm in the order of its pulls before `n`, followed by zeros, and of the counts before `n`.
+- `SampleSets.IsTypical L P`: the probability that `n` independent samples of `P` are in `L n` tends to 1, and for every
+  probability measure `R` and every finite `c < KL(P, R)`, the probability for `n` samples of `R` is at most
+  `e^{-c n}` for `n` large.
+- `pairBox box LP LQ β₀ ζ δ k₀`: with `j_k = ⌈(1 + δ)^k⌉`, it pulls the arm `0` in the rounds `n < ⌈e^{j_{k₀}}⌉`. At a
+  round with `⌈e^{j_k}⌉ ≤ n < ⌈e^{j_{k+1}}⌉` and `j = j_{k+1}`: an arm with less than `⌈√j⌉` pulls is pulled, the arm `0`
+  first. If the first `⌈√j⌉` rewards of the two arms are in `LP` and `LQ`, the arm `0` is pulled up to
+  `⌈(1 + δ) j / ζ⌉` pulls, then the arm `1` up to `j²`; if these rewards are in `LP` and `LQ`, the arm `1` is pulled. If
+  one of the two conditions fails, it pulls the arm of the first unknown element that `4 m_j` duels of `box` need; if
+  there is none, the arm `1` if more than `2 m_j` verdicts say that the arm `0` is worse, and the arm `0` otherwise.
+- `unliftBox g π ℓ₀ n₀`: it pulls the arm `0` in the rounds `m < ⌈e^{n₀}⌉`. At a round with `⌈e^n⌉ ≤ m < ⌈e^{n+1}⌉` and
+  `j = n + 1`: it pulls the arm of the first unknown element that `m'_j` runs of `π` of length `t_{ℓ(j)+1}` need. If
+  there is none, it pulls the arm `1` if at least `(1 - η'_j) m'_j` verdicts say that the arm `0` is worse, the arm `0`
+  if at least `(1 - η'_j) m'_j` say the contrary; otherwise it does the same with `4 m'_j` runs, and then pulls the arm
+  `1` if more than half of the verdicts say that the arm `0` is worse, and the arm `0` otherwise. The verdict of a run
+  is that the arm `0` is worse if at most half of the actions in the batch `ℓ(j) + 2` of the same run, continued with
+  rewards `0`, are the arm `0`.
 
 ## Plan of the next pull requests
 
 Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:between`, `prop:free`,
 `thm:schedule`, `thm:exact`, `thm:price`, `lem:params`, `lem:chain`, `lem:votes`, `lem:oneduel`, `lem:errors`,
 `lem:gain`, `lem:service`, `lem:leader`, `lem:plan`, `lem:lln`, `lem:boxlower`, `lem:levels`, `prop:guards`,
-`cor:ends`.
+`cor:ends`, `lem:pairbox`, `lem:unlift`.
 
 1. `cor:families`: for each of its four classes, all pairs are regular, and there is an optimal box which is the
    policy that the corollary names; the values of $\mathcal K_a$ in (b) and (c); and the sentence on `thm:main`(iii).
    The policies are index policies (`Incognita.StochasticBandits.IsIndexPolicy`), which says nothing of the ties,
    and IMED (`IsIMED`) for (a). New definitions: the indices of KL-UCB for the exploration function of [CGMMS13]
    (with LMLExplore's `Measure.expFamilyUpper`), of the policy of [CHK18] and of that of [AJK21]. The classes are
-   those of decision 22;
-2. the remaining definitions `def:pairbox`, `def:unlift`, `def:medians`, and the lemmas of the reductions:
-   `lem:pairbox`, `lem:unlift`.
+   those of decision 22.
+
+`def:medians` has no Lean definition: it is the learner of the proof of `prop:free`, which no statement names.
 
 ## Notes on the proofs
 

@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.PairBox.level"
+module = "Incognita.BatchedBandits.PairBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:pairbox"
+meaning = "The level j_k, the integer part from above of (1 + delta)^k."
+conventions = "Defined for k = 0 too, which the box does not use."
+source = "[INC-P019, Definition def:pairbox]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P019.pair_box_satisfiable"]

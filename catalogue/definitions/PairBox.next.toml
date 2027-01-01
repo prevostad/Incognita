@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.PairBox.next"
+module = "Incognita.BatchedBandits.PairBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:pairbox"
+meaning = "The arm pulled at a round by the box for one pair: the first arm before the phase k_0, then the decision of the phase k at the level j_{k+1}."
+conventions = "Rounds from 0."
+source = "[INC-P019, Definition def:pairbox]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = []

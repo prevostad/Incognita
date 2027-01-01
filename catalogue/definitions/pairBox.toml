@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.pairBox"
+module = "Incognita.BatchedBandits.PairBox"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "def:pairbox"
+meaning = "The box for one pair of laws (P, Q), made from a logarithmic box: it uses a test made for this pair when the samples look like samples of P and Q, and the vote of the box otherwise."
+conventions = "The typical sets, beta_0, zeta, delta and k_0 are arguments. That each phase k >= k_0 is long enough is a hypothesis of the statements."
+source = "[INC-P019, Definition def:pairbox]"
+
+[checks]
+witness = []
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P019.pair_box_satisfiable"]
