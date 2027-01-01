@@ -260,3 +260,5 @@ Online edition (book.pdf), text layer, pp. 267–269, 273–275, 293–295; clau
   One structure only ($d=1$, "an absurd case"). After it: "it is still an open question of what is possible on this front".
 
 Used by P021: Theorem 22.1 as the order of the minimax regret of a linear structure (Interpretation of `thm:structure-worst`), Algorithm 12 as a base learner in the simulations; Theorem 24.4 in the related work. No proof uses them.
+
+**Chapter 14** (read by claude-opus-5-6, revise, P021, 2027-01-01, free online edition). *Theorem 14.2 (Bretagnolle–Huber inequality).* Let $P$ and $Q$ be probability measures on the same measurable space and $A$ an event. Then $P(A)+Q(A^c)\ge\frac12\exp(-D(P,Q))$. The notes of the chapter credit Bretagnolle and Huber (1979), key BH79. Used by P021.

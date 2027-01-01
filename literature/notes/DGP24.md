@@ -16,3 +16,11 @@
 ## Where Incognita uses it
 
 - P021: related work, comparison with `thm:general-insurance`. There one base learner has a known worst case, the other one is arbitrary, and the guarantee is additive. Here all the base learners are treated alike and the best coefficient is squared. No proof uses it.
+
+## Algorithm 1 and Appendix E.1 (read by claude-opus-5-6, revise, P021, 2027-01-01)
+
+- **D3RB.** Each base learner $i$ has a coefficient $\hat d^i$, equal to $d_{\min}$ at first, a count $n^i$ and a total reward $\hat u^i$. Play the learner with the least potential $\hat d^i\sqrt{n^i}$. Then double its coefficient if
+  $\frac{\hat u^i}{n^i}+\frac{\hat d^i\sqrt{n^i}}{n^i}+c\sqrt{\frac{\ln(M\ln n^i/\delta)}{n^i}}<\max_j\frac{\hat u^j}{n^j}-c\sqrt{\frac{\ln(M\ln n^j/\delta)}{n^j}}$.
+- **Experiments.** $c=1$ and $d_{\min}=1$. CORRAL (ALNS17) is run with the observed reward given to the learner that plays, and no importance weight, with $\eta$ of order $1/\sqrt T$.
+
+P021 uses both as competitors in its numerical experiments.

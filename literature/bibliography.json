@@ -713,6 +713,74 @@
     },
     "version": "v5"
   },
+  "AL99": {
+    "uri": "https://mlanthology.org/icml/1999/abe1999icml-associative/",
+    "citation": {
+      "id": "AL99",
+      "type": "paper-conference",
+      "title": "Associative Reinforcement Learning using Linear Probabilistic Concepts",
+      "author": [
+        {
+          "family": "Abe",
+          "given": "Naoki"
+        },
+        {
+          "family": "Long",
+          "given": "Philip M."
+        }
+      ],
+      "container-title": "Proceedings of the Sixteenth International Conference on Machine Learning (ICML 1999)",
+      "page": "3-11",
+      "issued": {
+        "date-parts": [
+          [
+            1999
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
+  "ALNS17": {
+    "uri": "http://proceedings.mlr.press/v65/agarwal17b.html",
+    "citation": {
+      "id": "ALNS17",
+      "type": "paper-conference",
+      "title": "Corralling a Band of Bandit Algorithms",
+      "author": [
+        {
+          "family": "Agarwal",
+          "given": "Alekh"
+        },
+        {
+          "family": "Luo",
+          "given": "Haipeng"
+        },
+        {
+          "family": "Neyshabur",
+          "given": "Behnam"
+        },
+        {
+          "family": "Schapire",
+          "given": "Robert E."
+        }
+      ],
+      "container-title": "Proceedings of the 2017 Conference on Learning Theory",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "65",
+      "page": "12-38",
+      "issued": {
+        "date-parts": [
+          [
+            2017
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "AMBM24": {
     "uri": "https://proceedings.mlr.press/v237/agrawal24a.html",
     "citation": {
@@ -1721,6 +1789,40 @@
     },
     "version": ""
   },
+  "BH79": {
+    "uri": "https://doi.org/10.1007/BF00535278",
+    "citation": {
+      "id": "BH79",
+      "type": "article-journal",
+      "title": "Estimation des densités: risque minimax",
+      "author": [
+        {
+          "family": "Bretagnolle",
+          "given": "J."
+        },
+        {
+          "family": "Huber",
+          "given": "C."
+        }
+      ],
+      "container-title": "Zeitschrift für Wahrscheinlichkeitstheorie und Verwandte Gebiete",
+      "volume": "47",
+      "issue": "2",
+      "page": "119-137",
+      "DOI": "10.1007/BF00535278",
+      "issued": {
+        "date-parts": [
+          [
+            1979
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1007/BF00535278"
+    },
+    "version": ""
+  },
   "BJK56": {
     "uri": "https://doi.org/10.1214/aoms/1177728073",
     "citation": {
@@ -2588,6 +2690,33 @@
       "arxiv": "2610.42133"
     },
     "version": "v1"
+  },
+  "Bar02": {
+    "uri": "https://projecteuclid.org/euclid.bj/1078435219",
+    "citation": {
+      "id": "Bar02",
+      "type": "article-journal",
+      "title": "Non-asymptotic minimax rates of testing in signal detection",
+      "author": [
+        {
+          "family": "Baraud",
+          "given": "Y."
+        }
+      ],
+      "container-title": "Bernoulli",
+      "volume": "8",
+      "issue": "5",
+      "page": "577-606",
+      "issued": {
+        "date-parts": [
+          [
+            2002
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
   },
   "Bat83": {
     "uri": "https://doi.org/10.1007/978-1-4612-5612-0_1",
@@ -3703,6 +3832,36 @@
     },
     "identifiers": {
       "doi": "10.1214/aoms/1177729330"
+    },
+    "version": ""
+  },
+  "Che59": {
+    "uri": "https://doi.org/10.1214/aoms/1177706205",
+    "citation": {
+      "id": "Che59",
+      "type": "article-journal",
+      "title": "Sequential Design of Experiments",
+      "author": [
+        {
+          "family": "Chernoff",
+          "given": "Herman"
+        }
+      ],
+      "container-title": "The Annals of Mathematical Statistics",
+      "volume": "30",
+      "issue": "3",
+      "page": "755-770",
+      "DOI": "10.1214/aoms/1177706205",
+      "issued": {
+        "date-parts": [
+          [
+            1959
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aoms/1177706205"
     },
     "version": ""
   },
@@ -4877,6 +5036,40 @@
       "doi": "10.1287/opre.2023.0283"
     },
     "version": ""
+  },
+  "FGH23": {
+    "uri": "https://arxiv.org/abs/2301.08215",
+    "citation": {
+      "id": "FGH23",
+      "type": "article",
+      "title": "Tight Guarantees for Interactive Decision Making with the Decision-Estimation Coefficient",
+      "author": [
+        {
+          "family": "Foster",
+          "given": "Dylan J."
+        },
+        {
+          "family": "Golowich",
+          "given": "Noah"
+        },
+        {
+          "family": "Han",
+          "given": "Yanjun"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      },
+      "note": "arXiv preprint"
+    },
+    "identifiers": {
+      "arxiv": "2301.08215"
+    },
+    "version": "arXiv v1 (19 Jan 2023)"
   },
   "FN71": {
     "uri": "https://doi.org/10.1137/1116071",
@@ -7007,6 +7200,33 @@
     },
     "version": "v1"
   },
+  "Ing97": {
+    "uri": "MR1456646",
+    "citation": {
+      "id": "Ing97",
+      "type": "article-journal",
+      "title": "Some problems of hypothesis testing leading to infinitely divisible distributions",
+      "author": [
+        {
+          "family": "Ingster",
+          "given": "Yu. I."
+        }
+      ],
+      "container-title": "Mathematical Methods of Statistics",
+      "volume": "6",
+      "issue": "1",
+      "page": "47-69",
+      "issued": {
+        "date-parts": [
+          [
+            1997
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "Ito21": {
     "uri": "https://proceedings.neurips.cc/paper_files/paper/2021/hash/3d191ef6e236bd1b9bdb9ff4743c47fe-Abstract.html",
     "citation": {
@@ -8469,6 +8689,36 @@
     "identifiers": {
       "arxiv": "2206.04646",
       "doi": "10.52202/068431-0755"
+    },
+    "version": ""
+  },
+  "KV18": {
+    "uri": "https://arxiv.org/abs/1805.01626",
+    "citation": {
+      "id": "KV18",
+      "type": "paper-conference",
+      "title": "Estimating Learnability in the Sublinear Data Regime",
+      "author": [
+        {
+          "family": "Kong",
+          "given": "Weihao"
+        },
+        {
+          "family": "Valiant",
+          "given": "Gregory"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems 31 (NeurIPS 2018)",
+      "issued": {
+        "date-parts": [
+          [
+            2018
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1805.01626"
     },
     "version": ""
   },
@@ -11995,6 +12245,36 @@
     },
     "version": ""
   },
+  "RZ10": {
+    "uri": "https://arxiv.org/abs/1003.1630",
+    "citation": {
+      "id": "RZ10",
+      "type": "paper-conference",
+      "title": "Nonparametric Bandits with Covariates",
+      "author": [
+        {
+          "family": "Rigollet",
+          "given": "Philippe"
+        },
+        {
+          "family": "Zeevi",
+          "given": "Assaf"
+        }
+      ],
+      "container-title": "Proceedings of the 23rd Conference on Learning Theory (COLT 2010)",
+      "issued": {
+        "date-parts": [
+          [
+            2010
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1003.1630"
+    },
+    "version": "arXiv v1 (8 Mar 2010)"
+  },
   "RZ24": {
     "uri": "https://arxiv.org/abs/2410.02279",
     "citation": {
@@ -12693,6 +12973,39 @@
     },
     "version": ""
   },
+  "SNL14": {
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2014/hash/8cfb39d9174128beb141866808bd154e-Abstract.html",
+    "citation": {
+      "id": "SNL14",
+      "type": "paper-conference",
+      "title": "Exploiting easy data in online optimization",
+      "author": [
+        {
+          "family": "Sani",
+          "given": "Amir"
+        },
+        {
+          "family": "Neu",
+          "given": "Gergely"
+        },
+        {
+          "family": "Lazaric",
+          "given": "Alessandro"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems 27 (NIPS 2014)",
+      "page": "810-818",
+      "issued": {
+        "date-parts": [
+          [
+            2014
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "SR26": {
     "uri": "https://arxiv.org/abs/2611.02130",
     "citation": {
@@ -12787,6 +13100,39 @@
     "identifiers": {
       "arxiv": "2304.04341"
     },
+    "version": ""
+  },
+  "SZZ23b": {
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/6ffa1f5ad26addef897dcb938e525db7-Abstract-Conference.html",
+    "citation": {
+      "id": "SZZ23b",
+      "type": "paper-conference",
+      "title": "Stochastic Multi-armed Bandits: Optimal Trade-off among Optimality, Consistency, and Tail Risk",
+      "author": [
+        {
+          "family": "Simchi-Levi",
+          "given": "David"
+        },
+        {
+          "family": "Zheng",
+          "given": "Zeyu"
+        },
+        {
+          "family": "Zhu",
+          "given": "Feng"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems 36 (NeurIPS 2023)",
+      "page": "35619-35630",
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
     "version": ""
   },
   "Sha23": {
@@ -13533,6 +13879,47 @@
       "arxiv": "2001.03710"
     },
     "version": "v2 (7 Feb 2024)"
+  },
+  "WSLS16": {
+    "uri": "https://proceedings.mlr.press/v48/wu16.html",
+    "citation": {
+      "id": "WSLS16",
+      "type": "paper-conference",
+      "title": "Conservative Bandits",
+      "author": [
+        {
+          "family": "Wu",
+          "given": "Yifan"
+        },
+        {
+          "family": "Shariff",
+          "given": "Roshan"
+        },
+        {
+          "family": "Lattimore",
+          "given": "Tor"
+        },
+        {
+          "family": "Szepesvári",
+          "given": "Csaba"
+        }
+      ],
+      "container-title": "Proceedings of The 33rd International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "48",
+      "page": "1254-1262",
+      "issued": {
+        "date-parts": [
+          [
+            2016
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1602.04282"
+    },
+    "version": "arXiv v1 (13 Feb 2016)"
   },
   "WSR24": {
     "uri": "https://doi.org/10.1093/jrsssb/qkad009",

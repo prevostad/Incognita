@@ -1,0 +1,31 @@
+T=10000000, 24 runs, seed 20270103. Regret at T (two standard errors).
+arms: least h 0.0040, K log T=161.2
+  trust right
+    base                          0 (     0)
+    U                          9057 (   236)
+    insured m=1 h=0.0040       6464 (   180)   bounds     682505 and     602210  ok=True   base learner stopped in 0.00 of the runs, mean stop 10000000
+    insured m=4 h=0.0161       2945 (    78)   bounds     170626 and    2408841  ok=True   base learner stopped in 0.00 of the runs, mean stop 10000000
+    corral                     6018 (   126)
+    d3rb                       4178 (   363)
+  trust wrong
+    base                    2000000 (     0)
+    U                           994 (    26)
+    insured m=1 h=0.0040     204830 (   320)   bounds   36000000 and     602210  ok=True   base learner stopped in 1.00 of the runs, mean stop 2039717
+    insured m=4 h=0.0161     849622 (  1308)   bounds   10500000 and    2408841  ok=True   base learner stopped in 1.00 of the runs, mean stop 5304530
+    corral                    13740 (    72)
+    d3rb                       2931 (    28)
+contexts: least h 0.0254, c=1613.1
+  trust right
+    base                          0 (     0)
+    U                         15922 (    34)
+    insured m=1 h=0.0254       7834 (    18)   bounds     254018 and    1524108  ok=True   base learner stopped in 0.00 of the runs, mean stop 10000000
+    insured m=4 h=0.1016       1845 (     9)   bounds      63505 and    6096433  ok=True   base learner stopped in 0.00 of the runs, mean stop 10000000
+    corral                     5357 (   153)
+    d3rb                       9490 (  1098)
+  trust wrong
+    base                    4476842 (    97)
+    U                         15476 (    26)
+    insured m=1 h=0.0254     598050 (   662)   bounds   13430527 and    1524108  ok=True   base learner stopped in 1.00 of the runs, mean stop 1729683
+    insured m=4 h=0.1016    3105146 (  6130)   bounds    6715264 and    6096433  ok=True   base learner stopped in 1.00 of the runs, mean stop 7023820
+    corral                    29150 (    51)
+    d3rb                      18161 (    33)

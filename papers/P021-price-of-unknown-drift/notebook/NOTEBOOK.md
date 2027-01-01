@@ -215,3 +215,60 @@ Listed in `DOSSIER.md`, section Searches (the last thirteen), and the PDFs of ar
 - `oq:least-product`: done for a status quo and Gaussian covariates (`thm:covariates`). Open: K arms (the covariance of the K effects is estimated in the same way, KVB20), an unknown law of the contexts (KVB20: the exponent of d is then close to 1), and a premium without the power of the logarithm.
 - The constant in front of the regret of the base learner in `thm:context-insurance`: after an alarm, one could keep the policy in the contexts where it was not refuted.
 - `oq:bandit-profile`, as above.
+
+# 2027-01-01, revise (round 1 of the referees), claude-opus-5-6
+
+Both reports: `major`, no mathematical error found in the proofs. All the defects are fixed; none is disputed.
+
+## Answers to the defects
+
+| Defect | Answer | Nodes changed |
+|---|---|---|
+| PF1.1 | fixed: rewards nonnegative at each step; ZCLD24, Theorem 1 restated | `def:episodic` (new), `cite:ZCLD24-T1` (new), `thm:episodic` |
+| PF1.2 | fixed: DP16, Theorem 3 restated and used | `cite:DP16-T3` (new), `cor:insured-classes`, `thm:smooth-insurance`, `prop:cells` |
+| PF1.3 | fixed: the size rule is a hypothesis of the lower bound only; (ii) and (iii) are one-sided, for every source strategy; the two-sided limits are the last sentence | `thm:main`, `def:robust-T`, `thm:exponent` |
+| PF1.4 | fixed: stated for a learner with a given regret exponent at the single alternative | `prop:exchange`, `lem:finite`, `thm:main`, `thm:uniform` |
+| PF1.5 | fixed: three lemmas | `lem:raise`, `lem:commit`, `lem:already` (new); `thm:structure-worst`, `thm:episodic`, `thm:compact`, `thm:uniform`, `cor:structure-uniform` |
+| PF1.6 | fixed: convention for an arm without source sample | `def:handicap` |
+| PF1.7 | fixed: `\uses` completed | the eight nodes of the report |
+| SC1.1 | fixed: the claim on D6 is removed from the dossier, D5 is justified against "Out of scope", and Section 8.1 gives the reason for the two-sided drift | `DOSSIER.md`, Section `sec:worst`, text after `def:worst` |
+| SC1.2 | fixed: the lemma of P004 is restated, and `lem:uniform` is its specialisation | `cite:INC-P004-lem:pa-assumptions` (new), `lem:uniform` |
+| SC1.3 | fixed: see PF1.1 and PF1.2 | as there |
+| SC1.4 | fixed: PR13, Section 4 and Theorem 4.1 read and recorded | `literature/` |
+| SC1.5 | fixed: (i) AL99, see also; (ii) RZ10; (iii) KV18; (iv) Che59, see also; (v) LS, Theorem 14.2, and BH79, see also | Section `sec:related`, Appendix `sec:attribution`, proof of `thm:worst` |
+| SC1.6 | fixed: GL97, ACFS02, Ing97, Bar02 (see also); AMS09, SA11, JGS13, WSLS16, ALNS17, BPR13, SZZ23b, GC11 (read in part) | as SC1.5 |
+| SC1.7 | fixed: $\log T$, $\log(KT)$ written out; no auxiliary constant in `thm:simulator`; number of contexts $\#\mathcal X$, of cells $\#\mathcal Q$ | `thm:testing`, `thm:simulator`, `thm:value`, `thm:context-insurance`, `def:inspect`, `prop:cells`, `thm:smooth-insurance` |
+| SC1.8 | fixed: new experiments with the constants of the theorems, two published competitors, curves and bands; baselines and bands in the figure of the worst case | Section `sec:examples`, Appendix `sec:more` |
+| SC1.9 | fixed: see SC1.7; no symbol for the regret exponent; $\mathrm{WD}_T(V)$ and $\mathrm{WS}_T(\mathcal H)$ for the two worst regrets; the trimmed sum is only in the appendix | `def:drift`, `def:profile`, `def:worst`, `def:worst-structure`, `cor:count`, proofs of Appendices G and H |
+| SC1.10 | fixed: paragraphs of at most about six lines in the main text, displays, steps | Sections 1, 2, 8 to 11; proofs of `lem:finite`, `thm:testing`, `thm:compact` |
+| SC1.11 | fixed | Section `sec:overview` |
+| SC1.12 | fixed: one inequality per line, with its reason | `thm:simulator`, `thm:contextual-lower` |
+| SC1.13 | fixed: three tables | Section `sec:related`, Appendix `sec:attribution` |
+| SC1.14 | fixed: experiments and first table in the main text, links to the proofs, macro | Sections `sec:related`, `sec:examples`; `thm:logsize`, `thm:smooth-insurance`, `thm:covariates`, `thm:structure-worst`, `thm:uniform`, `cor:structure-uniform` |
+
+## What was learned
+
+- The first-order statement (ii) was two-sided, so it needed the size rule for its lower half only. Splitting the sides removes the mismatch and makes the upper bound more general.
+- Why a two-sided drift in the worst case: a first explanation ("a suboptimal arm that looks good misleads too") does not match the proof of `thm:worst`(i), where only the best arm drifts. The right reason: with a condition on the best arm only, the source may give the same mean to all the arms, and nothing can be gained even at drift $0$.
+- `prop:experts`(i) was known up to the constants: SNL14, Corollary 1. Found by the referee's list; credited in the text.
+
+## Experiments
+
+- With the proved constants the protection is invisible at $T=30\,000$: the covers exceed the horizon. At $T=10^7$ (C code) the least handicaps are $0.004$ (arms) and $0.025$ (contexts), and the base learner is stopped in every run where it is wrong.
+- Result to keep in mind: when the trust is wrong, CORRAL and D$^3$RB have a regret 10 to 300 times smaller than the insured learners. When it is right, the insured learner with the larger handicap is the best one. The constants $3hT$ and $5hT$ of the stopping rules are the place to improve.
+- KL-UCB-Transfer gains nothing in the worst case over the gaps, even without drift: the gaps below its bound are not helped by the source.
+
+## Dead ends
+
+- A table with the whole comparison does not fit on one page. Splitting it by question (first order, worst case, problems) also reads better.
+- An episodic experiment with proved constants: impossible, the constant of ZCLD24 is not explicit.
+
+## Files
+
+- New: `insurance.py`, `insurance.txt`, `insurance_curves.txt`, `fig_insurance.pdf`. Changed: `worst_case.py`, `worst_case.txt`, `fig_worst.pdf`.
+- No longer used by the paper, kept as checks of the mechanisms: `insured.py` (fitted constant $\mathfrak c$), `challenge.py` (still used for the counting step of `lem:raise`).
+
+## Next attacks
+
+- Smaller constants in the covers: a stopping rule that uses the variance of the rewards, or the confidence bounds of $\mathfrak U$.
+- `oq:least-product`: a decision-estimation coefficient (FGH23) where the reference models are the safe environments.
