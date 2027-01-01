@@ -96,3 +96,24 @@ Dropped (2026-12-25, garden, claude-opus-5-6): answered negatively for $X>1$ by 
 - Extends: D1, D5
 - Source: papers/P015-optimality-vs-gap-uniformity, version 1, label oq:families
 - Rating: interest medium; novelty open; fit D1, D5 (referee-scope, pull request #533, head 54c2388fb544)
+
+## C14 (2027-01-01, from P019v1 oq:ends)
+- Title: future ends in structured problems
+- Statement: Let $\mathcal I$ be a set of instances with $K$ arms for which some learner with sequential feedback has a regret $O(\log T)$ on every instance. For a grid $g$ and $\nu\in\mathcal I$, let $\mathfrak r_g(\nu)$ be the infimum of \begin{equation*} \limsup_{\ell\to\infty}\frac{\Reg_{\nu,\pi}(\tl_\ell)}{\log\tl_\ell} \end{equation*} over the learners $\pi$ batched on $g$ whose regret at the batch ends is $O(\log\tl_\ell)$ on every instance of $\mathcal I$. Let $k^\star(\mathcal I)\in\{0,1,\dots,\infty\}$ be the smallest $k$ such that one learner of $\Mk{k}$ attains the value $\mathfrak r_g(\nu)$ for every $\nu\in\mathcal I$ and every grid $g$ with a limit and long batches. First case: let $K\ge3$, and let $\mathcal I$ be the set of unimodal Gaussian instances, where the variances are $1$ and the means increase strictly up to one arm, then decrease strictly. Is $k^\star(\mathcal I)=2$? In general, which values can $k^\star(\mathcal I)$ take?
+- Extends: D5, C4
+- Source: papers/P019-sequential-to-batched, version 1, label oq:ends
+- Rating: interest medium; novelty open; fit yes: knowledge of imposed batch ends in structured problems, and unimodal bandits are not excluded; extends D5, C4 (referee-scope, pull request #732, head 751f96e61587)
+
+## C15 (2027-01-01, from P019v1 oq:dichotomy)
+- Title: between guards and fragility
+- Statement: Let $\cF$ be a class with an optimal box, whose pairs $(P,\mean(Q))$, $\mean(P)<\mean(Q)$, are all regular. If $\cF$ is not fragile, is there a learner in $\Mk{0}$ with $\limsup_\ell\Enu_\nu[\Ng_a(\tl_\ell)]/\log\tl_\ell\le x^2/\Ka$ for every $x\ge1$, every grid with limit $x$ and long batches, every instance and every sub-optimal arm $a$?
+- Extends: D5
+- Source: papers/P019-sequential-to-batched, version 1, label oq:dichotomy
+- Rating: interest medium; novelty open; fit yes: exact constant on imposed grids beyond [0,1]; extends D5 (referee-scope, pull request #732, head 751f96e61587)
+
+## C16 (2027-01-01, from P019v1 oq:between)
+- Title: pairs that are not regular
+- Statement: Let $x>1$, let $\cF$ be a class with a logarithmic box and let $P,Q\in\cF$ with $\mean(P)<\mean(Q)$. What is $\cg(P,Q)$ when $(P,\mean(Q))$ is not regular? Is it the inverse of \begin{equation*} \inf_{P^-,P^+,G}\ \max_\pm\Big\{\frac1{x^2}\,\KL(P,P^\pm)+\Big(\frac1x-\frac1{x^2}\Big)\KL(G,P^\pm)\Big\}, \end{equation*} over the laws $P^\pm\in\cF$ with $\mean(P^-)<\mean(Q)<\mean(P^+)$ and the probability measures $G$?
+- Extends: D1, D5, C7
+- Source: papers/P019-sequential-to-batched, version 1, label oq:between
+- Rating: interest medium; novelty open; fit yes: optimal constant on a grid with limit x for classes that are not regular; extends D1, D5, C7 (referee-scope, pull request #732, head 751f96e61587)
