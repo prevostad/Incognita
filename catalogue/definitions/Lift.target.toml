@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:lift]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.Lift.target_le_maxSamples"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.service_satisfiable", "Incognita.P019.planning_satisfiable"]

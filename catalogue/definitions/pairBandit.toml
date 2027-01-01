@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:box]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.pairBandit_zero", "Incognita.BatchedBandits.pairBandit_one", "Incognita.BatchedBandits.pairBandit_mem_productClass"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.chain_law_satisfiable", "Incognita.P019.one_duel_satisfiable", "Incognita.P019.box_lower_satisfiable"]

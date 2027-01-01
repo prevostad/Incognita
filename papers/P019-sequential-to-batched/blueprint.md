@@ -13,6 +13,8 @@ need no other definition: the transfer theorem, its corollary, the lower bounds,
 results of Subsection `sec:between` and Proposition `prop:free` (14 statements), with their witnesses.
 The fourth one freezes the theorems on `Lift` (`thm:schedule`, `thm:exact`, `thm:price`) and `lem:params`
 (8 statements), with the witnesses of a strong guard, of an admissible schedule and of a fragile class.
+The fifth one freezes the lemmas of the appendix on the duels and on `Lift` (`lem:chain` to `lem:plan`),
+`lem:lln` and `lem:boxlower` (14 statements). It adds no definition.
 What the next ones add is in "Plan of the next pull requests" below.
 
 | Label | Kind | Lean name | Notes |
@@ -58,6 +60,20 @@ What the next ones add is in "Plan of the next pull requests" below.
 | lem:params | frozen | Incognita.Statements.P019.params_bounds | proof: Incognita.P019.params_bounds |
 | thm:price | frozen | Incognita.Statements.P019.price_lower | (i); proof: Incognita.P019.price_lower |
 | thm:price | frozen | Incognita.Statements.P019.price_upper | (ii); proof: Incognita.P019.price_upper |
+| lem:chain | frozen | Incognita.Statements.P019.chain_law | (i); proof: Incognita.P019.chain_law |
+| lem:chain | frozen | Incognita.Statements.P019.chain_samples | (ii); proof: Incognita.P019.chain_samples |
+| lem:chain | frozen | Incognita.Statements.P019.chain_cost_mono | (iii); proof: Incognita.P019.chain_cost_mono |
+| lem:votes | frozen | Incognita.Statements.P019.votes | (i)–(iii), with one $b_0$; proof: Incognita.P019.votes |
+| lem:oneduel | frozen | Incognita.Statements.P019.one_duel | its two claims; proof: Incognita.P019.one_duel |
+| lem:errors | frozen | Incognita.Statements.P019.errors | proof: Incognita.P019.errors |
+| lem:gain | frozen | Incognita.Statements.P019.gain_size | (i); proof: Incognita.P019.gain_size |
+| lem:gain | frozen | Incognita.Statements.P019.gain_summable | (ii); proof: Incognita.P019.gain_summable |
+| lem:gain | frozen | Incognita.Statements.P019.gain_rejection | (iii); proof: Incognita.P019.gain_rejection |
+| lem:service | frozen | Incognita.Statements.P019.service | the round $t$, (i) and (ii); modelling decision 20; proof: Incognita.P019.service |
+| lem:leader | frozen | Incognita.Statements.P019.wrong_leader | modelling decision 20; proof: Incognita.P019.wrong_leader |
+| lem:plan | frozen | Incognita.Statements.P019.planning | modelling decisions 20 and 21; proof: Incognita.P019.planning |
+| lem:lln | frozen | Incognita.Statements.P019.maximal_lln | proof: Incognita.P019.maximal_lln |
+| lem:boxlower | frozen | Incognita.Statements.P019.box_lower | its two claims; proof: Incognita.P019.box_lower |
 | lem:lln | lemma | Incognita.tendsto_measure_exists_mul_add_lt_sum_range | reused (`Incognita/ForMathlib/Probability/StrongLawDeviation.lean`), in a form that implies the paper's: $\mathbb P(\exists n,\ S_n>n(v+\delta)+\beta)\to0$ as $\beta\to\infty$, applied with $\delta=\zeta/(2c)$ and $\beta=\zeta L/2$. The proof of `thm:lower` uses its case of log-likelihood ratios, `Incognita.tendsto_infinitePi_exists_lt_sum_llr` |
 | lem:params | draft | Incognita.Exploration.P019.beta_mono, Incognita.Exploration.P019.duelLength_mono, Incognita.Exploration.P019.duelLength_le, Incognita.Exploration.P019.numDuels_mono, Incognita.Exploration.P019.le_numDuels_mul_beta, Incognita.Exploration.P019.numDuels_le, Incognita.Exploration.P019.maxSamples_mono, Incognita.Exploration.P019.maxSamples_le | draft, without `sorry`, in `Exploration/P019/DuelParams.lean`; $T_j\ge3$ is `Lift.three_le_duelLength`. The monotonicity of $J_j=\lceil\sqrt j\rceil$ is not stated |
 | lem:chain | draft | Incognita.Exploration.P019.iIndepFun_duelPulls (i), Incognita.Exploration.P019.chainCost_congr (ii), Incognita.Exploration.P019.expectedCost_mono (iii) | draft, without `sorry`, in `Exploration/P019/DuelLaw.lean`. (i): independence of the $\Xi_{j,\kappa}$ and their mean (the $Z_{j,\kappa}$ are functions of them). (ii): the costs depend only on the samples read; the numbers of samples are `chainRead_fst` and `chainRead_fst_add_snd` |
@@ -106,7 +122,11 @@ $(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. The other ones:
   $P^-=\frac14M+\frac34\delta_0$ and $P^+=\frac14M+\frac34\delta_1$. Here
   $\mathcal K(P_i,m(Q))=\mathrm{KL}(P_i,P^\pm)=\log4+(i+1)\log2$. The hypothesis of
   `exact_fragile_growth` on the learner holds for `firstRewardAlg`, which pulls the arm of law $P_i$ at most
-  $t_1$ times.
+  $t_1$ times;
+- the lemmas on `Lift` (`planning_satisfiable`): the constants $c_{c,o}$ of $\mathcal B^4_j$ come from the
+  strong guard `meanGuard` (`exists_guard_constants`), and a run of `Lift` exists for all seeds and stacks
+  (`exists_lift_run`, by recursion on the rounds);
+- `votes`, `one_duel` and `maximal_lln`: the coordinates of an infinite product of probability measures.
 
 `non_vacuity` is empty in the catalogue entries of the definitions that no frozen statement names.
 
@@ -195,6 +215,22 @@ $(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. The other ones:
 18. **The data of a fragile class.** The second claim of `thm:exact`(iii) is about the laws $P_i$ and $Q$ of
     Definition `def:fragile`. `IsFragile F` hides them behind existential quantifiers, so
     `exact_fragile_growth` has them as variables, with the conditions of `IsFragile`.
+19. **The law of the seeds and the stacks** in the lemmas on the duels is
+    `(Lift.seedLaw α).prod (streamMeasure ν)`. LML's stream `x` has the indices in the order (number, arm),
+    so the stacks of the pair `p` are `fun a i ↦ p.2 i a`, as in the drafts.
+20. **Runs of `Lift`.** `lem:service`, `lem:leader` and `lem:plan` are claims about every outcome, not about
+    probabilities. They are stated for fixed seeds `u` and stacks `X` and a trajectory `ω` whose actions are
+    those of `Lift.next` and whose rewards are read in order in the stacks: these two conditions determine
+    `ω`. The proof of `thm:schedule` must transfer them to `trajMeasure (lift …)`. The leader, the
+    rejections and the targets are those of the true stacks `X`, as in the paper, while `Lift.next` computes
+    them on `histStack`; so the proofs need the equivalence of decision 11 in Lean. The constants $\alpha$
+    (here `A`) and $k_0$ of (S1)–(S2) are variables with these conditions, since the lemmas name them. In
+    `lem:service` and `lem:leader` the box, `Ψ` and the schedule have no other hypothesis than (S1)–(S2).
+21. **The guard in the lemmas.** `lem:gain` is for the cases (b) and (c) of `thm:schedule`. The constants
+    $c_{c,o}$ are any `b` with (G1), larger than $\mathcal K(\nu_c,m^\star)$ if the guard is strong, as in
+    Definition `def:bad`. In (ii) the schedule plays no role, and both cases say that `Ψ` is a guard. In
+    (iii) $\eta$ and $C_1$ "depend on $\nu$ and $\Psi$ only": they are chosen before the box, $\beta_0$, the
+    grid and the schedule. In `lem:plan`, $\mathcal B^4_j$ is a variable `B₄`, empty in the case (a).
 
 ## Back-translations
 
@@ -291,6 +327,61 @@ its laws in `F`, `a` an arm with a positive gap, $m^\star$ the largest mean of `
   and, for the same `ν` and `a` as in `price_lower`, their `classPriceFactor` is at most $(1+\varepsilon)X^2$,
   $(1+\varepsilon)X$ and `1`. Differences with `thm:price`(ii): none but the form.
 
+In the statements below, a seed `u` and stacks `X` have the law of decision 19, and "for `j` (or `k`) large" is
+uniform in everything that is quantified after it.
+
+- `chain_law`: for a box, `β₀ ≥ 1`, an instance `ν`, arms `c ≠ d` and a level `j ≥ 1`, the pairs (number of pulls
+  of `c`, verdict) of the duels `κ = 0, 1, …` of the chain `(c, d)` are independent, and each has the law of
+  $(N,\mathbb 1(N\le T_j/2))$, where $N$ is the number of pulls of the arm `0` in $T_j$ rounds of the box on
+  $(\nu_c,\nu_d)$. This is `lem:chain`(i).
+- `chain_samples`: for the same data, all `u` and `X` and every `n`, let `r` be the number of pulls of `c` in the
+  first `n` duels. These duels read `r` elements of the stack of `c` and $nT_j-r$ of the stack of `d`, both at
+  most $nT_j$, and their numbers of pulls are the same for all stacks that have the same first `r` and
+  $nT_j-r$ elements. Differences with `lem:chain`(ii): the last claim says "the first elements" without the
+  definition of a chain.
+- `chain_cost_mono`: $\xi_j(c,d)$ is non-decreasing on `j ≥ 1`. This is `lem:chain`(iii).
+- `votes`: for `κ₀ ≥ 1` there is a real `b₀` such that, for `b ≥ b₀`, $\eta=b^{-1/2}$, integers `j ≥ 1` and
+  $m\ge(1+2\eta)j/b$ and `4m` independent Boolean variables, each true with the same probability
+  $q\le4\kappa_0be^{-b}$: at least $(1-\eta)m$ of the first `m` are true with probability at most
+  $e^{-(1+\eta/4)j}$, at least `2m` of the `4m` with probability at most $e^{-3j/2}$, and more than $\eta m$ of
+  the first `m` with probability at most $e^{-m/(2b)}$. Differences with `lem:votes`: none.
+- `one_duel`: for a box logarithmic on `F` and `P, Q ∈ F` of different means, there is `κ₀ ≥ 1` such that, for
+  every `β₀ ≥ 1`: for `j ≥ 1`, the event that "$N\le T_j/2$" and "$m(P)<m(Q)$" are not equivalent has probability
+  at most $4\kappa_0\beta_je^{-\beta_j}$; and for `j` large, the three bounds of `votes` with $b=\beta_j$,
+  $\eta=\eta_j$, $m=m_j$ hold for the number of such events among $4m_j$ independent copies of $N$.
+  Differences with `lem:oneduel`: `κ₀` does not depend on `β₀`, which the paper says too; the second claim is
+  about copies of $N$, on any probability space, instead of the runs themselves.
+- `errors`: for a box logarithmic on `F`, an instance `ν` of laws of `F` and `j` large, `wrongVote`,
+  `wrongVerdicts` and `atypicalCost` have probabilities at most $K^2e^{-3j/2}$, $K^2e^{-(1+\eta_j/4)j}$ and
+  $e^{-j^{1/3}}$. Differences with `lem:errors`: none.
+- `gain_size`: let `D` be an admissible schedule on a grid and `Ψ` a guard, with confidences that tend to 0, or a
+  strong guard; let `b` be constants as in decision 21. For `k` large, outside `guardFailure` at the level
+  $i_k$, the size of the test of `c` against `o` is $S_{i_k}(c,o)$ for all arms `c` of positive gap and `o` of
+  gap 0. This is `lem:gain`(i).
+- `gain_summable`: for a guard `Ψ`, the same `b` and an integer `A ≥ 1`, the series of $V_{Aj}$ times the
+  probability of `guardFailure` at the level `j` converges. This is `lem:gain`(ii).
+- `gain_rejection`: for a guard `Ψ` and an instance `ν`, there are $0<\eta\le1/4$ and a real $C_1$ such that, for
+  every logarithmic box, `β₀ ≥ 1` and admissible schedule with confidences that tend to 0 or any confidences if
+  `Ψ` is strong, for `k` large, `wrongRejection` has probability at most
+  $C_1\exp(-(1+\eta\varphi_k+\eta_{i_k}/4)i_k)$. This is `lem:gain`(iii).
+- `service`: for a run of `Lift` (decision 20) with (S1)–(S2) from `k₀` on, and `k ≥ k₀`: some round
+  $t\in(s_k,s_{k+1}]$ has a level at least $i_{k+1}$ and every count at $s_{k+1}$ is at least the target at the
+  level of `t`; the leader at $s_k$ and the arms not rejected at $s_k$ have at least $V_{i_{k+1}}$ samples at
+  $s_{k+1}$; every arm has at least $2m_{i_{k+1}}$. Differences with `lem:service`: none but the form.
+- `wrong_leader`: for such a run and `k ≥ k₀ + 1`, if the leader at $s_k$ has a positive gap, then `(u, X)` is in
+  `wrongVote` at the level $i_k$ or $i_{k-1}$, or in `wrongRejection` at the level $i_{k-1}$ with the confidence
+  $\varphi_{k-1}$. Differences with `lem:leader`: none but the form.
+- `planning`: in the setting of `schedule_transfer`, with constants `A`, `k₀` of (S1)–(S2) and an arm `a` of
+  positive gap: for `k` large and every run of `Lift`, if the leaders at $s_{k-1}$ and $s_k$ have gap 0 and
+  `(u, X)` is in neither `atypicalCost` nor `B₄` for every level `j` with $i_{k-1}\le j\le Ai_k$, then for every
+  $t\in(s_k,s_{k+1}]$ the target of `a` at the level of `t` is at most $m(\bar\xi+3)$ at this level.
+  Differences with `lem:plan`: none but the form.
+- `maximal_lln`: for i.i.d. integrable variables of mean `v ≥ 0` and `c, ζ > 0`, the probability that some `n ≤ cL`
+  has $S_n>(cv+\zeta)L$ tends to 0 as the real `L` tends to infinity. Differences with `lem:lln`: none.
+- `box_lower`: for a box logarithmic on `F` and `P, Q ∈ F` with $m(P)<m(Q)$, the liminf of $E[N_1(T)]/\log T$ on
+  the instance `(P, Q)` is at least $1/$`dInf F P m(Q)`, and this `dInf` is positive. Differences with
+  `lem:boxlower`: none.
+
 ### Definitions
 
 The definitions of this paper, read back from Lean alone:
@@ -361,17 +452,15 @@ The definitions of this paper, read back from Lean alone:
 ## Plan of the next pull requests
 
 Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:between`, `prop:free`,
-`thm:schedule`, `thm:exact`, `thm:price`, `lem:params`.
+`thm:schedule`, `thm:exact`, `thm:price`, `lem:params`, `lem:chain`, `lem:votes`, `lem:oneduel`, `lem:errors`,
+`lem:gain`, `lem:service`, `lem:leader`, `lem:plan`, `lem:lln`, `lem:boxlower`.
 
-1. `lem:lln` in the paper's form (for real `L → ∞`, the probability that some `n ≤ c L` has
-   `S_n > (c v + ζ) L` tends to `0`), which follows from the library lemma of the table; `lem:levels` (for the six
-   schedules); `prop:guards` and `cor:ends`;
+1. `lem:levels` (for the six schedules, with the existing definitions); `prop:guards` and `cor:ends`, with the
+   classes of `cor:families` that they need;
 2. `cor:families`, with its classes (heavy tails, exponential families by LMLExplore's
    `Measure.expFamily`);
-3. the lemmas on the tests and on `Lift`: `lem:chain`, `lem:votes`, `lem:oneduel`, `lem:errors`, `lem:gain`,
-   `lem:service`, `lem:leader`, `lem:plan`;
-4. the remaining definitions `def:pairbox`, `def:unlift`, `def:medians`, and the lemmas of the lower bounds
-   and of the reductions: `lem:boxlower`, `lem:pairbox`, `lem:unlift`.
+3. the remaining definitions `def:pairbox`, `def:unlift`, `def:medians`, and the lemmas of the reductions:
+   `lem:pairbox`, `lem:unlift`.
 
 ## Notes on the proofs
 
@@ -404,6 +493,8 @@ Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:be
   `RestartIndep.lean`, `DuelLaw.lean`, `DuelErrors.lean`; namespace `Incognita.Exploration.P019`): not reviewed and
   not counted as proved, because no proof of a frozen statement uses them yet. They move to `Incognita/` with the
   proof that uses them (`RestartIndep.lean` to `Incognita/ForLML/Probability/`, the others to `Incognita/P019/`).
+- `maximal_lln` follows from `Incognita.tendsto_measure_exists_mul_add_lt_sum_range` (see the table). The frozen
+  `errors` has the paper's explicit bounds, which are stronger than the limits of the draft `tendsto_failures`.
 - In these drafts, a chain is LMLExplore's round restarted on the unread entries of a table (`exists_duelShape`),
   and the independence is `iIndepFun_comp_restartPoint`. `lem:oneduel` and `lem:votes` assume $\beta_0\ge1$ and that
   the laws of the instance are in the class $\mathcal F$ on which the box is logarithmic. They hold for every law

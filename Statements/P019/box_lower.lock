@@ -1,0 +1,13 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P019.box_lower
+sha256 066323a883238106fa8fa9a3736b3e7b398e7f410fb97bfb3cd5a27c83484200
+constant inductive Incognita.BatchedBandits.IsLawClass
+constant def Incognita.BatchedBandits.IsLogarithmicBox
+constant theorem Incognita.BatchedBandits.instIsMarkovKernelFinOfNatNatRealPairBanditOfIsProbabilityMeasure
+constant def Incognita.BatchedBandits.pairBandit
+constant constructor Incognita.BatchedBandits.IsLawClass.mk
+constant theorem Incognita.BatchedBandits.IsLogarithmicBox._proof_1
+constant theorem Incognita.BatchedBandits.pairBandit._proof_1
+constant theorem Incognita.BatchedBandits.pairBandit._proof_2
+constant theorem Incognita.Statements.P019.box_lower

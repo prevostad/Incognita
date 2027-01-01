@@ -5,6 +5,7 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.BatchedBandits.LiftFailures
 public import Incognita.BatchedBandits.LiftLevels
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Dirac
 public import Incognita.P006.KnownCases
@@ -28,7 +29,10 @@ Theorems `thm:schedule` and `thm:exact` need more:
 * the schedule of `Lift_3` on `dexpTwo` is admissible (`isAdmissible_threeEnds_dexpTwo`);
 * `fragileLaws` is a fragile class of laws on `[0, 1]` (`isFragile_fragileLaws`), and on its
   instances `(P_i, Q)` the learner `firstRewardAlg true false` of `𝓜_0` has bounded costs
-  (`integral_pullCount_firstRewardAlg_le`). -/
+  (`integral_pullCount_firstRewardAlg_le`).
+
+The lemmas on `Lift` need a run of the learner for given seeds and stacks (`exists_lift_run`) and
+the constants of the event `ℬ⁴_j` (`exists_guard_constants`). -/
 
 @[expose] public section
 
@@ -39,7 +43,7 @@ open Incognita.P006 (two_le_card_bool)
 open Incognita.P011 (dexpTwo hyFamily hyFamily_isConsistent tendsto_ratio_doublyExp)
 open Incognita.P014 (dexpTwo_ratio_le)
 
-open scoped ENNReal NNReal Topology unitInterval
+open scoped ENNReal NNReal Topology unitInterval Finset
 
 namespace Incognita.P019
 
@@ -1127,5 +1131,213 @@ lemma price_upper_satisfiable :
 
 /-- `Incognita.Statements.P019.params_bounds`: `β₀ = 1` and `j = 1`. -/
 lemma params_bounds_satisfiable : ∃ (β₀ : ℝ) (j : ℕ), 1 ≤ β₀ ∧ 1 ≤ j := ⟨1, 1, le_rfl, le_rfl⟩
+
+/-! ### The lemmas on the duels and on `Lift` -/
+
+/-- A sequence can be defined by a rule that gives each term from the previous ones. -/
+lemma exists_forall_eq_rec {β : Type*} (f : (n : ℕ) → (Fin n → β) → β) :
+    ∃ ω : ℕ → β, ∀ n, ω n = f n fun i ↦ ω i :=
+  ⟨fun n ↦ Nat.strongRecOn n fun n ih ↦ f n fun i ↦ ih i i.isLt, fun n ↦ Nat.strongRecOn_eq _ n⟩
+
+/-- **Witness** of the runs of `Lift` in `service`, `wrong_leader` and `planning`: there is one for
+all the parameters, seeds and stacks. -/
+lemma exists_lift_run {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (e : Fin (Fintype.card α) ≃ α) (box : Algorithm Unit (Fin 2) ℝ) (β₀ : ℝ)
+    (Ψ : TwoSampleStatistic) (D : LiftSchedule) (u : Lift.Seed α) (X : α → ℕ → ℝ) :
+    ∃ ω : ℕ → Round Unit α ℝ, (∀ n, IT.action n ω = Lift.next e box β₀ Ψ D u n (IT.hist n ω)) ∧
+      ∀ n, IT.feedback n ω = X (IT.action n ω) (pullCount IT.action (IT.action n ω) n ω) := by
+  obtain ⟨ω, hω⟩ := exists_forall_eq_rec fun n (h : Hist Unit α ℝ n) ↦
+    (((), Lift.next e box β₀ Ψ D u n h,
+      X (Lift.next e box β₀ Ψ D u n h) (pullCount' n h (Lift.next e box β₀ Ψ D u n h))) :
+      Round Unit α ℝ)
+  have hact n : IT.action n ω = Lift.next e box β₀ Ψ D u n (IT.hist n ω) :=
+    congrArg Round.action (hω n)
+  refine ⟨ω, hact, fun n ↦ ?_⟩
+  rw [pullCount_eq_pullCount' (O := IT.obs) (R' := IT.feedback), hact]
+  exact congrArg Round.feedback (hω n)
+
+/-- **Witness** of the constants of `ℬ⁴_j` in `gain_size`, `gain_summable` and `planning`, for
+`bernLaws`, `meanGuard` and the example instance. -/
+lemma exists_guard_constants : ∃ b : Bool → Bool → ℝ, ∀ c o, 0 < gap exampleBandit c →
+    gap exampleBandit o = 0 → meanGuard.Detects (exampleBandit c) (exampleBandit o) (b c o) ∧
+      (IsStrongGuard bernLaws meanGuard → dInf bernLaws (exampleBandit c)
+        (⨆ i, (exampleBandit i)[id]) < ENNReal.ofReal (b c o)) := by
+  have h (c o : Bool) : ∃ b : ℝ, 0 < gap exampleBandit c → gap exampleBandit o = 0 →
+      meanGuard.Detects (exampleBandit c) (exampleBandit o) b ∧
+      (IsStrongGuard bernLaws meanGuard → dInf bernLaws (exampleBandit c)
+        (⨆ i, (exampleBandit i)[id]) < ENNReal.ofReal b) := by
+    by_cases hco : 0 < gap exampleBandit c ∧ gap exampleBandit o = 0
+    · have ho : (exampleBandit o)[id] = ⨆ i, (exampleBandit i)[id] := (sub_eq_zero.1 hco.2).symm
+      obtain ⟨b, hb, hd⟩ := isStrongGuard_meanGuard.detects_gt _ (exampleBandit_mem c) _
+        (exampleBandit_mem o) (by rw [ho]; exact sub_pos.1 hco.1)
+      exact ⟨b, fun _ _ ↦ ⟨hd, fun _ ↦ ho ▸ hb⟩⟩
+    · exact ⟨0, fun h1 h2 ↦ (hco ⟨h1, h2⟩).elim⟩
+  choose b hb using h
+  exact ⟨b, hb⟩
+
+/-- `Incognita.Statements.P019.chain_law`: KL-UCB, `β₀ = 1`, the example instance, its two arms and
+the level `1`. The hypotheses of `chain_samples` and `chain_cost_mono` are among these, with any
+seeds, stacks and number of duels. -/
+lemma chain_law_satisfiable :
+    ∃ (_ : Algorithm Unit (Fin 2) ℝ) (β₀ : ℝ) (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν)
+      (c d : Bool) (j : ℕ) (_ : Lift.Seed Bool) (_ : Bool → ℕ → ℝ), 1 ≤ β₀ ∧ c ≠ d ∧ 1 ≤ j :=
+  ⟨klucb, 1, exampleBandit, inferInstance, false, true, 1, fun _ _ ↦ 0, fun _ _ ↦ 0, le_rfl,
+    Bool.false_ne_true, le_rfl⟩
+
+/-- `Incognita.Statements.P019.chain_samples`: see `chain_law_satisfiable`. -/
+alias chain_samples_satisfiable := chain_law_satisfiable
+
+/-- `Incognita.Statements.P019.chain_cost_mono`: see `chain_law_satisfiable`. -/
+alias chain_cost_mono_satisfiable := chain_law_satisfiable
+
+/-- `Incognita.Statements.P019.votes`: `κ₀ = 1` and, for the quantifiers of the conclusion, for
+every `b₀`, a larger `b`, `j = m = 1` and the coordinates of an infinite product of laws
+`Ber(e^{-b})`. -/
+lemma votes_satisfiable (b₀ : ℝ) :
+    ∃ (κ₀ b η : ℝ) (j m : ℕ) (P : Measure (ℕ → Bool)) (_ : IsProbabilityMeasure P)
+      (W : ℕ → (ℕ → Bool) → Bool) (q : ℝ), 1 ≤ κ₀ ∧ b₀ ≤ b ∧ η = b ^ (-(1 / 2 : ℝ)) ∧ 1 ≤ j ∧
+      (1 + 2 * η) * (j / b) ≤ m ∧ (∀ i < 4 * m, Measurable (W i)) ∧
+      iIndepFun (fun i : Fin (4 * m) ↦ W i) P ∧ (∀ i < 4 * m, P.real {ω | W i ω = true} = q) ∧
+      q ≤ 4 * κ₀ * b * Real.exp (-b) := by
+  have hb : 3 ≤ max b₀ 3 := le_max_right _ _
+  set b := max b₀ 3
+  have hη : b ^ (-(1 / 2 : ℝ)) ≤ 1 :=
+    Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num)
+  let q : I := ⟨Real.exp (-b), (Real.exp_pos _).le, Real.exp_le_one_iff.2 (by linarith)⟩
+  refine ⟨1, b, _, 1, 1, Measure.infinitePi fun _ ↦ Ber(true, false, q), inferInstance,
+    fun i ω ↦ ω i, q, le_rfl, le_max_left _ _, rfl, le_rfl, ?_, fun i _ ↦ measurable_pi_apply i,
+    (iIndepFun_infinitePi (X := fun _ x ↦ x) fun _ ↦ measurable_id).precomp Fin.val_injective,
+    fun i _ ↦ ?_, ?_⟩
+  · push_cast
+    rw [mul_one_div, div_le_one (by linarith)]
+    linarith
+  · have h := (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ Ber(true, false, q))
+      i).measureReal_preimage (MeasurableSet.singleton true).nullMeasurableSet
+    rw [bernoulliMeasure_true_false_real_singleton] at h
+    exact h
+  · exact le_mul_of_one_le_left (Real.exp_pos _).le (by linarith)
+
+/-- `Incognita.Statements.P019.one_duel`: `bernLaws`, KL-UCB, `Ber(1/2)` and `Ber(7/10)` and, for
+the quantifiers of the conclusion, `β₀ = 1` and, for every `j`, the coordinates of an infinite
+product. -/
+lemma one_duel_satisfiable (j : ℕ) :
+    ∃ (F : Set (Measure ℝ)) (box : Algorithm Unit (Fin 2) ℝ) (P Q : Measure ℝ)
+      (_ : IsProbabilityMeasure P) (_ : IsProbabilityMeasure Q) (β₀ : ℝ) (μ : Measure (ℕ → ℕ))
+      (_ : IsProbabilityMeasure μ) (Y : ℕ → (ℕ → ℕ) → ℕ), IsLawClass F ∧ IsLogarithmicBox F box ∧
+      P ∈ F ∧ Q ∈ F ∧ P[id] ≠ Q[id] ∧ 1 ≤ β₀ ∧
+      (∀ i < 4 * Lift.numDuels β₀ j, HasLaw (Y i)
+        ((trajMeasure box (Environment.bandit (pairBandit P Q))).map
+          (pullCount IT.action 0 (Lift.duelLength β₀ j))) μ) ∧
+      iIndepFun (fun i : Fin (4 * Lift.numDuels β₀ j) ↦ Y i) μ := by
+  have hm : Measurable (pullCount (IT.action (𝓞 := Unit) (𝓐 := Fin 2) (𝓨 := ℝ)) 0
+      (Lift.duelLength 1 j)) := measurable_pullCount (fun n ↦ IT.measurable_action n) _ _
+  let p : I := ⟨1 / 2, by norm_num, by norm_num⟩
+  let q : I := ⟨7 / 10, by norm_num, by norm_num⟩
+  let R : Measure ℕ := (trajMeasure klucb (Environment.bandit
+    (pairBandit Ber((1 : ℝ), 0, p) Ber((1 : ℝ), 0, q)))).map
+      (pullCount IT.action 0 (Lift.duelLength 1 j))
+  have hR : IsProbabilityMeasure R := 
+    (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).2 inferInstance
+  refine ⟨bernLaws, klucb, Ber((1 : ℝ), 0, p), Ber((1 : ℝ), 0, q), inferInstance, inferInstance, 1,
+    Measure.infinitePi fun _ ↦ R, inferInstance, fun i ω ↦ ω i,
+    isLawClass_bernLaws, isOptimalBox_klucb.isLogarithmicBox, ⟨p, by norm_num [p], rfl⟩,
+    ⟨q, by norm_num [q], rfl⟩, ?_, le_rfl,
+    fun i _ ↦ (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ R) i).hasLaw,
+    (iIndepFun_infinitePi (X := fun _ x ↦ x) fun _ ↦ measurable_id).precomp Fin.val_injective⟩
+  rw [integral_bernoulli, integral_bernoulli]
+  norm_num
+
+/-- `Incognita.Statements.P019.errors`: see `main_three_ends_satisfiable`. -/
+alias errors_satisfiable := main_three_ends_satisfiable
+
+/-- `Incognita.Statements.P019.gain_size`: the instance of `schedule_transfer_satisfiable`, for
+which the two alternatives for the guard hold, and the constants of `exists_guard_constants`;
+`A = 1`. The hypotheses of `gain_summable` and `gain_rejection` are among these. -/
+lemma gain_size_satisfiable :
+    ∃ (F : Set (Measure ℝ)) (box : Algorithm Unit (Fin 2) ℝ) (β₀ : ℝ)
+      (g : Grid (Fintype.card Bool)) (D : LiftSchedule) (Ψ : TwoSampleStatistic)
+      (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν) (b : Bool → Bool → ℝ) (A : ℕ), IsLawClass F ∧
+      2 ≤ Fintype.card Bool ∧ IsLogarithmicBox F box ∧ 1 ≤ β₀ ∧ D.IsSchedule g ∧
+      D.IsAdmissible (Fintype.card Bool) β₀ ∧ (IsGuard F Ψ ∧ Tendsto D.conf atTop (𝓝 0)) ∧
+      IsStrongGuard F Ψ ∧ ν ∈ productClass (fun _ ↦ F) ∧
+      (∀ c o, 0 < gap ν c → gap ν o = 0 → Ψ.Detects (ν c) (ν o) (b c o) ∧
+        (IsStrongGuard F Ψ → dInf F (ν c) (⨆ i, (ν i)[id]) < ENNReal.ofReal (b c o))) ∧ 1 ≤ A :=
+  have ⟨b, hb⟩ := exists_guard_constants
+  ⟨bernLaws, klucb, 1, dexpTwo, LiftSchedule.threeEnds dexpTwo, meanGuard, exampleBandit,
+    inferInstance, b, 1, isLawClass_bernLaws, two_le_card_bool,
+    isOptimalBox_klucb.isLogarithmicBox, le_rfl, LiftSchedule.isSchedule_threeEnds _,
+    isAdmissible_threeEnds_dexpTwo, ⟨isStrongGuard_meanGuard.toIsGuard, tendsto_const_nhds⟩,
+    isStrongGuard_meanGuard, exampleBandit_mem, hb, le_rfl⟩
+
+/-- `Incognita.Statements.P019.gain_summable`: see `gain_size_satisfiable`. -/
+alias gain_summable_satisfiable := gain_size_satisfiable
+
+/-- `Incognita.Statements.P019.gain_rejection`: see `gain_size_satisfiable`. -/
+alias gain_rejection_satisfiable := gain_size_satisfiable
+
+/-- `Incognita.Statements.P019.planning`: the instance of `gain_size_satisfiable`, for which the
+alternatives for the guard hold, (a) with `Ψ = 0`, (b) and (c) with `Ψ = meanGuard`, the constants
+`A` and `k₀` of this admissible schedule and, for every statistic and all seeds and stacks, a run of
+`Lift`. The hypotheses of `service` and `wrong_leader` are among these, with `k = k₀ + 1`. -/
+lemma planning_satisfiable :
+    ∃ (F : Set (Measure ℝ)) (e : Fin (Fintype.card Bool) ≃ Bool) (box : Algorithm Unit (Fin 2) ℝ)
+      (β₀ : ℝ) (g : Grid (Fintype.card Bool)) (D : LiftSchedule) (A k₀ : ℕ)
+      (Ψ : TwoSampleStatistic) (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν) (b : Bool → Bool → ℝ)
+      (a : Bool), IsLawClass F ∧ 2 ≤ Fintype.card Bool ∧ IsLogarithmicBox F box ∧ 1 ≤ β₀ ∧
+      D.IsSchedule g ∧ D.IsAdmissible (Fintype.card Bool) β₀ ∧ 1 ≤ A ∧ 1 ≤ k₀ ∧
+      (∀ k, k₀ ≤ k → D.level (D.stop (k + 1)) ≤ A * D.testLevel k ∧
+        Fintype.card Bool * Lift.maxSamples β₀ (D.level (D.stop (k + 1))) <
+          #{t ∈ Finset.Ioc (D.stop k) (D.stop (k + 1)) | D.testLevel (k + 1) ≤ D.level t}) ∧
+      ν ∈ productClass (fun _ ↦ F) ∧ (∀ k, 1 ≤ k → D.conf k = 0) ∧
+      (IsGuard F Ψ ∧ Tendsto D.conf atTop (𝓝 0)) ∧ IsStrongGuard F Ψ ∧
+      (∀ c o, 0 < gap ν c → gap ν o = 0 → Ψ.Detects (ν c) (ν o) (b c o) ∧
+        (IsStrongGuard F Ψ → dInf F (ν c) (⨆ i, (ν i)[id]) < ENNReal.ofReal (b c o))) ∧
+      0 < gap ν a ∧
+      ∀ (Ψ' : TwoSampleStatistic) (u : Lift.Seed Bool) (X : Bool → ℕ → ℝ),
+        ∃ (ω : ℕ → Round Unit Bool ℝ) (N : ℕ → Bool → ℕ),
+          (∀ n, IT.action n ω = Lift.next e box β₀ Ψ' D u n (IT.hist n ω)) ∧
+          (∀ n, IT.feedback n ω =
+            X (IT.action n ω) (pullCount IT.action (IT.action n ω) n ω)) ∧
+          ∀ k c, N k c = pullCount IT.action c (D.stop k) ω := by
+  obtain ⟨b, hb⟩ := exists_guard_constants
+  obtain ⟨A, k₀, hA, hk₀, hS⟩ := isAdmissible_threeEnds_dexpTwo.1
+  refine ⟨bernLaws, (Fintype.equivFin Bool).symm, klucb, 1, dexpTwo,
+    LiftSchedule.threeEnds dexpTwo, A, k₀, meanGuard, exampleBandit, inferInstance, b, false,
+    isLawClass_bernLaws, two_le_card_bool, isOptimalBox_klucb.isLogarithmicBox, le_rfl,
+    LiftSchedule.isSchedule_threeEnds _, isAdmissible_threeEnds_dexpTwo, hA, hk₀, hS,
+    exampleBandit_mem, fun _ _ ↦ rfl, ⟨isStrongGuard_meanGuard.toIsGuard, tendsto_const_nhds⟩,
+    isStrongGuard_meanGuard, hb, exampleBandit_gap, fun Ψ' u X ↦ ?_⟩
+  obtain ⟨ω, hact, hrew⟩ := exists_lift_run (Fintype.equivFin Bool).symm klucb 1 Ψ'
+    (LiftSchedule.threeEnds dexpTwo) u X
+  exact ⟨ω, _, hact, hrew, fun _ _ ↦ rfl⟩
+
+/-- `Incognita.Statements.P019.service`: see `planning_satisfiable`. -/
+alias service_satisfiable := planning_satisfiable
+
+/-- `Incognita.Statements.P019.wrong_leader`: see `planning_satisfiable`. -/
+alias wrong_leader_satisfiable := planning_satisfiable
+
+/-! ### The lemmas of the lower bounds -/
+
+/-- `Incognita.Statements.P019.maximal_lln`: the coordinates of an infinite product of laws
+`Ber(1/2)` on `{0, 1}`, and `c = ζ = 1`. -/
+lemma maximal_lln_satisfiable :
+    ∃ (P : Measure (ℕ → ℝ)) (_ : IsProbabilityMeasure P) (W : ℕ → (ℕ → ℝ) → ℝ) (v c ζ : ℝ),
+      Integrable (W 0) P ∧ iIndepFun W P ∧ (∀ i, IdentDistrib (W i) (W 0) P P) ∧ P[W 0] = v ∧
+      0 ≤ v ∧ 0 < c ∧ 0 < ζ := by
+  let q : I := ⟨1 / 2, by norm_num, by norm_num⟩
+  have h (i : ℕ) : HasLaw (fun ω : ℕ → ℝ ↦ ω i) Ber((1 : ℝ), 0, q)
+      (Measure.infinitePi fun _ ↦ Ber((1 : ℝ), 0, q)) :=
+    (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ Ber((1 : ℝ), 0, q)) i).hasLaw
+  refine ⟨_, inferInstance, fun i ω ↦ ω i, 1 / 2, 1, 1, ?_,
+    iIndepFun_infinitePi (P := fun _ ↦ Ber((1 : ℝ), 0, q)) (X := fun _ x ↦ x)
+      fun _ ↦ measurable_id, fun i ↦ (h i).identDistrib (h 0), ?_, by norm_num, one_pos, one_pos⟩
+  · exact (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ Ber((1 : ℝ), 0, q))
+      0).integrable_comp_of_integrable
+        (isLawClass_bernLaws.integrable _ ⟨q, by norm_num [q], rfl⟩)
+  · exact (h 0).integral_eq.trans (integral_bernoulli q)
+
+/-- `Incognita.Statements.P019.box_lower`: see `between_regular_satisfiable`. -/
+alias box_lower_satisfiable := between_regular_satisfiable
 
 end Incognita.P019

@@ -1,0 +1,44 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P019.errors
+sha256 b48f6175ac24c121eeba4153eaae5042ba1b6316519e070f28846af2a0a67e9d
+constant inductive Incognita.BatchedBandits.IsLawClass
+constant def Incognita.BatchedBandits.IsLogarithmicBox
+constant def Incognita.BatchedBandits.chainCost
+constant def Incognita.BatchedBandits.chainRead
+constant def Incognita.BatchedBandits.chainVerdict
+constant def Incognita.BatchedBandits.duelArray
+constant def Incognita.BatchedBandits.duelCost
+constant theorem Incognita.BatchedBandits.instIsMarkovKernelFinOfNatNatRealPairBanditOfIsProbabilityMeasure
+constant def Incognita.BatchedBandits.pairBandit
+constant def Incognita.StochasticBandits.productClass
+constant constructor Incognita.BatchedBandits.IsLawClass.mk
+constant theorem Incognita.BatchedBandits.IsLogarithmicBox._proof_1
+constant def Incognita.BatchedBandits.Lift.Beats
+constant def Incognita.BatchedBandits.Lift.Seed
+constant def Incognita.BatchedBandits.Lift.atypicalCost
+constant def Incognita.BatchedBandits.Lift.beta
+constant def Incognita.BatchedBandits.Lift.duelLength
+constant def Incognita.BatchedBandits.Lift.duelPulls
+constant def Incognita.BatchedBandits.Lift.eta
+constant def Incognita.BatchedBandits.Lift.expectedCost
+constant def Incognita.BatchedBandits.Lift.meanCost
+constant def Incognita.BatchedBandits.Lift.numDuels
+constant def Incognita.BatchedBandits.Lift.numMeanDuels
+constant def Incognita.BatchedBandits.Lift.seedLaw
+constant def Incognita.BatchedBandits.Lift.testCost
+constant def Incognita.BatchedBandits.Lift.worseVotes
+constant def Incognita.BatchedBandits.Lift.wrongVerdicts
+constant def Incognita.BatchedBandits.Lift.wrongVote
+constant def Incognita.BatchedBandits.chainRead._f
+constant def Incognita.BatchedBandits.chainRead.match_1
+constant theorem Incognita.BatchedBandits.duelCost._proof_1
+constant theorem Incognita.BatchedBandits.duelCost._proof_2
+constant theorem Incognita.BatchedBandits.duelCost._proof_3
+constant theorem Incognita.BatchedBandits.pairBandit._proof_1
+constant theorem Incognita.BatchedBandits.pairBandit._proof_2
+constant theorem Incognita.Statements.P019.errors
+constant theorem Incognita.BatchedBandits.Lift.beta._proof_1
+constant theorem Incognita.BatchedBandits.Lift.eta._proof_1
+constant theorem Incognita.BatchedBandits.Lift.expectedCost._proof_1
+constant theorem Incognita.BatchedBandits.Lift.expectedCost._proof_2

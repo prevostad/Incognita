@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:cost]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.Lift.exists_maxExpectedCost_eq"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.planning_satisfiable"]

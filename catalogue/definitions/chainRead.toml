@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:duel]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.chainRead_fst", "Incognita.BatchedBandits.chainRead_fst_add_snd"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.chain_samples_satisfiable"]

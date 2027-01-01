@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:duel]"
 witness = []
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.chain_law_satisfiable"]
