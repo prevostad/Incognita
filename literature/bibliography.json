@@ -3625,6 +3625,36 @@
     "identifiers": {},
     "version": ""
   },
+  "Cov73": {
+    "uri": "https://doi.org/10.1214/aos/1176342507",
+    "citation": {
+      "id": "Cov73",
+      "type": "article-journal",
+      "title": "On Determining the Irrationality of the Mean of a Random Variable",
+      "author": [
+        {
+          "family": "Cover",
+          "given": "Thomas M."
+        }
+      ],
+      "container-title": "The Annals of Statistics",
+      "issued": {
+        "date-parts": [
+          [
+            1973
+          ]
+        ]
+      },
+      "volume": "1",
+      "issue": "5",
+      "page": "862-871",
+      "DOI": "10.1214/aos/1176342507"
+    },
+    "identifiers": {
+      "doi": "10.1214/aos/1176342507"
+    },
+    "version": ""
+  },
   "Cov91": {
     "uri": "https://doi.org/10.1111/j.1467-9965.1991.tb00002.x",
     "citation": {
@@ -6356,6 +6386,49 @@
     },
     "version": "v2"
   },
+  "HRMS21": {
+    "uri": "https://doi.org/10.1214/20-AOS1991",
+    "citation": {
+      "id": "HRMS21",
+      "type": "article-journal",
+      "title": "Time-uniform, nonparametric, nonasymptotic confidence sequences",
+      "author": [
+        {
+          "family": "Howard",
+          "given": "Steven R."
+        },
+        {
+          "family": "Ramdas",
+          "given": "Aaditya"
+        },
+        {
+          "family": "McAuliffe",
+          "given": "Jon"
+        },
+        {
+          "family": "Sekhon",
+          "given": "Jasjeet"
+        }
+      ],
+      "container-title": "The Annals of Statistics",
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      },
+      "volume": "49",
+      "issue": "2",
+      "page": "1055-1080",
+      "DOI": "10.1214/20-AOS1991"
+    },
+    "identifiers": {
+      "doi": "10.1214/20-AOS1991",
+      "arxiv": "1810.08240"
+    },
+    "version": "arXiv v10 (23 Nov 2026)"
+  },
   "HS23": {
     "uri": "https://jmlr.org/papers/v24/21-0148.html",
     "citation": {
@@ -7984,6 +8057,40 @@
     "identifiers": {
       "doi": "10.1007/978-1-4612-0949-2"
     },
+    "version": ""
+  },
+  "KSN95": {
+    "uri": "",
+    "citation": {
+      "id": "KSN95",
+      "type": "article-journal",
+      "title": "On Cover's Consistent Estimator",
+      "author": [
+        {
+          "family": "Koplowitz",
+          "given": "J."
+        },
+        {
+          "family": "Steif",
+          "given": "J. E."
+        },
+        {
+          "family": "Nerman",
+          "given": "O."
+        }
+      ],
+      "container-title": "Scandinavian Journal of Statistics",
+      "issued": {
+        "date-parts": [
+          [
+            1995
+          ]
+        ]
+      },
+      "volume": "22",
+      "page": "395-397"
+    },
+    "identifiers": {},
     "version": ""
   },
   "KSU19": {
@@ -9646,6 +9753,32 @@
     },
     "version": ""
   },
+  "Les26": {
+    "uri": "https://arxiv.org/abs/2612.45222",
+    "citation": {
+      "id": "Les26",
+      "type": "article",
+      "title": "Exact exceptional sets in Cover's rationality problem",
+      "author": [
+        {
+          "family": "Leshem",
+          "given": "Amir"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2612.45222"
+    },
+    "version": "v1"
+  },
   "Lor70": {
     "uri": "https://doi.org/10.1214/aoms/1177697092",
     "citation": {
@@ -9828,6 +9961,41 @@
       "arxiv": "1702.07211"
     },
     "version": ""
+  },
+  "MM07": {
+    "uri": "https://doi.org/10.1214/009053607000000325",
+    "citation": {
+      "id": "MM07",
+      "type": "article-journal",
+      "title": "Optimal third root asymptotic bounds in the statistical estimation of thresholds",
+      "author": [
+        {
+          "family": "Merkl",
+          "given": "Franz"
+        },
+        {
+          "family": "Mohammadi",
+          "given": "Leila"
+        }
+      ],
+      "container-title": "The Annals of Statistics",
+      "issued": {
+        "date-parts": [
+          [
+            2007
+          ]
+        ]
+      },
+      "volume": "35",
+      "issue": "5",
+      "page": "2193-2218",
+      "DOI": "10.1214/009053607000000325"
+    },
+    "identifiers": {
+      "doi": "10.1214/009053607000000325",
+      "arxiv": "0712.0894"
+    },
+    "version": "arXiv v1 (6 Dec 2007)"
   },
   "MRT09": {
     "uri": "https://doi.org/10.1109/TAC.2009.2031725",
@@ -12580,6 +12748,33 @@
     },
     "version": "arXiv:2007.07302v3 (10 Jul 2023)"
   },
+  "Vil39": {
+    "uri": "https://www.numdam.org/item/THESE_1939__218__1_0/",
+    "citation": {
+      "id": "Vil39",
+      "type": "thesis",
+      "title": "Étude critique de la notion de collectif",
+      "author": [
+        {
+          "family": "Ville",
+          "given": "Jean"
+        }
+      ],
+      "genre": "PhD thesis",
+      "collection-title": "Thèses de l'entre-deux-guerres",
+      "collection-number": "218",
+      "number-of-pages": "124",
+      "issued": {
+        "date-parts": [
+          [
+            1939
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": "Numdam scan of the thesis"
+  },
   "Vog60": {
     "uri": "https://doi.org/10.1214/aoms/1177705907",
     "citation": {
@@ -12920,6 +13115,36 @@
       "arxiv": "2102.05406"
     },
     "version": ""
+  },
+  "WS24": {
+    "uri": "https://arxiv.org/abs/2001.03710",
+    "citation": {
+      "id": "WS24",
+      "type": "article",
+      "title": "Prediction with eventual almost sure guarantees",
+      "author": [
+        {
+          "family": "Wu",
+          "given": "Changlong"
+        },
+        {
+          "family": "Santhanam",
+          "given": "Narayana"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2024
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2001.03710"
+    },
+    "version": "v2 (7 Feb 2024)"
   },
   "WSR24": {
     "uri": "https://doi.org/10.1093/jrsssb/qkad009",
