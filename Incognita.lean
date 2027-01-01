@@ -899,7 +899,9 @@ public import Incognita.P018.Witnesses
 public import Incognita.P019.BlockLeader
 public import Incognita.P019.FiniteMeans
 public import Incognita.P019.LowerBound
+public import Incognita.P019.OneSidedLearner
 public import Incognita.P019.RegularPairs
+public import Incognita.P019.ThreeLaws
 public import Incognita.P019.Witnesses
 public import Incognita.StochasticBandits.AnytimeGame
 public import Incognita.StochasticBandits.AnytimeGameChecks
