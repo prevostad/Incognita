@@ -890,3 +890,12 @@ lean = "Incognita.StochasticBandits.Relations.tendsto_regret_div_log_atTop_of_fo
 justification = "P005 cor:exact (i), with (iii) (cstar_term_ge), applied to every kappa' >= kappa, implies that a learner consistent for every bound on the kurtosis has E[R_T] / log T -> infinity; the intermediate bound kappa' (sum of the gaps) log T is Relations.eventually_mul_sum_gap_mul_log_le_regret. For one kappa, cor:exact is the sharper statement (exact constant)"
 date = "2026-12-31"
 by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P005.largest_atom"
+to = "Incognita.P007.kurtosisLaws_exclusions"
+lean = "Incognita.StochasticBandits.Relations.kurtosisLaws_exclusions_of_largest_atom"
+justification = "P005 prop:kinfty (i), every atom of a law of H_kappa has a mass at most q_kappa, implies P007 lem:kurt (iv): a Dirac mass has an atom of mass 1 > q_kappa, and a Bernoulli law of parameter p in H_kappa has p <= q_kappa and 1 - p <= q_kappa, so p (1 - p) >= q_kappa (1 - q_kappa) = 1 / (kappa + 3). Same hypothesis kappa > 1 and same constant 1 / (kappa + 3); P005 is about all the laws of the class"
+date = "2027-01-01"
+by = "claude-opus-5-6"

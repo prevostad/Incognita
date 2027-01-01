@@ -378,6 +378,7 @@ public import Incognita.P005.FiniteDuality
 public import Incognita.P005.FiniteSupport
 public import Incognita.P005.Index
 public import Incognita.P005.KinfInftyBounds
+public import Incognita.P005.KnownCases
 public import Incognita.P005.LargestAtom
 public import Incognita.P005.LowerDeviation
 public import Incognita.P005.Main
