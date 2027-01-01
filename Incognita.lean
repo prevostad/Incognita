@@ -783,6 +783,7 @@ public import Incognita.P017.BlockLevels
 public import Incognita.P017.Blowup
 public import Incognita.P017.BlowupWindow
 public import Incognita.P017.Elimination
+public import Incognita.P017.Ends
 public import Incognita.P017.Escape
 public import Incognita.P017.Excursions
 public import Incognita.P017.ExtendedArmsPath
@@ -804,6 +805,7 @@ public import Incognita.P017.LocalFamily
 public import Incognita.P017.LocalPayoff
 public import Incognita.P017.LowerWindow
 public import Incognita.P017.MergeArms
+public import Incognita.P017.Minimal
 public import Incognita.P017.OneLeader
 public import Incognita.P017.OneRun
 public import Incognita.P017.OptSpider
@@ -822,6 +824,7 @@ public import Incognita.P017.ScalingTranslate
 public import Incognita.P017.SelfSimilar
 public import Incognita.P017.SmoothedSum
 public import Incognita.P017.SpiderLaw
+public import Incognita.P017.SpiderLimit
 public import Incognita.P017.SpiderPayoff
 public import Incognita.P017.SwitchKernel
 public import Incognita.P017.SwitchPolicy
