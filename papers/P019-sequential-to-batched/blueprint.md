@@ -115,6 +115,9 @@ the paper is then frozen.
 | lem:leader | lemma | Incognita.P019.gap_leader_eq_zero | the remark on votes (`Incognita/P019/LiftRuns.lean`) |
 | lem:boxlower | lemma | Incognita.P019.inv_klDiv_le_liminf_of_box | the bound for one alternative (`Incognita/P019/ThreeLaws.lean`), used by `box_lower` and by `inv_klDiv_le_sequentialConstant` |
 | lem:gain | lemma | Incognita.P019.eventually_mul_beta_le_expectedCost | (i), Step 1 (`Incognita/P019/GuardSize.lean`) |
+| lem:gain | lemma | Incognita.P019.exists_mul_le_numDuels_mul, Incognita.P019.measureReal_guardFailure_le, Incognita.P019.summable_maxSamples_mul | (ii), Steps 1 and 3 (`Incognita/P019/GuardGain.lean`), used by `gain_summable` |
+| lem:gain | lemma | Incognita.P019.mul_measure_iUnion_le_of_le_prod, Incognita.P019.mul_measure_rejection_le, Incognita.P019.exists_rejection_le | (iii), Steps 4 and 5 (`GuardGain.lean`), used by `gain_rejection` |
+| thm:schedule | lemma | Incognita.P019.pullCount_le_of_forall_le (Step 1), Incognita.P019.eventually_stop_mul_wrongLeader_le (Step 2), Incognita.P019.eventually_target_le_or, Incognita.P019.exists_guardFailure, Incognita.P019.summable_failures (Step 3), Incognita.P019.eventually_numDuels_mul_le (Step 4), Incognita.P019.eventually_log_le_level (Step 5), Incognita.P019.lintegral_pullCount_lift_le | the steps of the theorem (`Incognita/P019/ScheduleTransfer.lean`), used by `schedule_transfer`; the last one is the passage from the runs to the expectation |
 | lem:plan | lemma | Incognita.P019.tendsto_testLevel, Incognita.P019.testCost_le_of_target_le (Step 1), Incognita.P019.eventually_numMeanDuels_mul_le (Step 2) | `tendsto_testLevel` is in `Incognita/P019/GuardSize.lean`, the others in `Planning.lean` and `DuelParams.lean` |
 
 ### Checks of the definitions
@@ -741,12 +744,19 @@ Every result of the paper is frozen: no other statement is planned.
   by the counts, so the duels are the same on the other one (`duelPulls_congr`, from `chainCost_congr`).
 - `lem:plan` (`Incognita/P019/Planning.lean`): the paper's proof. Step 2 uses $\xi_j\le T_j$ instead of the
   logarithmic bound (`eventually_numMeanDuels_mul_le`, in `DuelParams.lean`).
-- What the proof of `thm:schedule` needs without a guard follows from `errors`:
-  $s_{k+1}\,\mathbb P(\hat o_k=a)\to0$ (Step 2, by (S3) with $\varphi=0$) and
-  $\sum_jV_{\alpha^3j}\,\mathbb P(\mathcal B_j)<\infty$ (Step 3, since $V_j=O(j^{17/16})$).
-- What remains for `main_three_ends`, in this order: (1) `thm:schedule`(a) along an admissible schedule: the
-  decomposition of Step 1 for a run, with `wrong_leader` and `planning`, then the expectation by
-  `Learning.lintegral_hist_mixture`; (2) `lem:levels`(i).
+- `lem:gain`(ii) (`Incognita/P019/GuardGain.lean`): the paper's proof. The size of the test is replaced by each
+  of its at most $V_j$ possible values, and (G1) is applied to each one.
+- `lem:gain`(iii) (`GuardGain.lean`): the change of law is made on the disjoint events "the size of the test is $n$",
+  each of which depends on $n$ samples of the rejected arm and $V_j$ samples of the others
+  (`mul_measure_iUnion_le_of_le_prod`), and not with a stopping time.
+- `thm:schedule` (`Incognita/P019/ScheduleTransfer.lean`): the paper's steps, on the runs for given seeds and stacks,
+  then `Learning.lintegral_hist_mixture` for the expectation. Three differences. (1) Step 2 counts the rounds of all the
+  periods $k$ in which $\mathcal B^1_{i_k}\cup\mathcal B^1_{i_{k-1}}\cup\mathcal R_{k-1}$ occurs, instead of those whose
+  leader is $a$; by `wrong_leader` these events contain the wrong leaders. (2) The events are replaced by measurable
+  ones of the same probability (`toMeasurable`), so their measurability is not proved. (3) Without a guard,
+  $\mathcal B^4_j$ is empty (`exists_guardFailure`).
+- What remains for `main_three_ends`: `lem:levels`(i) (`levels_three`), then `schedule_transfer` at the batch ends.
+  `exact_guard`, `exact_strong_guard` and `price_upper` need in the same way the other parts of `lem:levels`.
 
 ## Open problems
 
