@@ -119,6 +119,10 @@ the paper is then frozen.
 | lem:gain | lemma | Incognita.P019.mul_measure_iUnion_le_of_le_prod, Incognita.P019.mul_measure_rejection_le, Incognita.P019.exists_rejection_le | (iii), Steps 4 and 5 (`GuardGain.lean`), used by `gain_rejection` |
 | thm:schedule | lemma | Incognita.P019.pullCount_le_of_forall_le (Step 1), Incognita.P019.eventually_stop_mul_wrongLeader_le (Step 2), Incognita.P019.eventually_target_le_or, Incognita.P019.exists_guardFailure, Incognita.P019.summable_failures (Step 3), Incognita.P019.eventually_numDuels_mul_le (Step 4), Incognita.P019.eventually_log_le_level (Step 5), Incognita.P019.lintegral_pullCount_lift_le | the steps of the theorem (`Incognita/P019/ScheduleTransfer.lean`), used by `schedule_transfer`; the last one is the passage from the runs to the expectation |
 | lem:plan | lemma | Incognita.P019.tendsto_testLevel, Incognita.P019.testCost_le_of_target_le (Step 1), Incognita.P019.eventually_numMeanDuels_mul_le (Step 2) | `tendsto_testLevel` is in `Incognita/P019/GuardSize.lean`, the others in `Planning.lean` and `DuelParams.lean` |
+| lem:levels | lemma | Incognita.P019.infoModel_lift, Incognita.P019.infoModel_lift_of_batch, Incognita.P019.doubling_t_eq_of_t_eq, Incognita.P019.infoModel_lift_uninformed | Step 1 (`Incognita/P019/LiftInfo.lean`), used for the six learners |
+| lem:levels | lemma | Incognita.P019.eventually_mul_maxSamples_lt, Incognita.P019.isAdmissible_of_batch (Step 2), Incognita.P019.tendsto_forecastLevel_div (Step 7) | (i), (ii) and (vi) (`Incognita/P019/Levels.lean`) |
+| lem:levels | lemma | Incognita.P019.eventually_ratio_doubling, Incognita.P019.tendsto_ratio_doubling (Step 3), Incognita.P019.tendsto_uninformedLevel_div, Incognita.P019.isAdmissible_uninformed (Steps 4 to 6) | (iii), (iv) and (v) (`Incognita/P019/LevelsDoubling.lean`) |
+| thm:main, thm:exact | lemma | Incognita.limsup_ofReal_div_le | the change of normalisation (`Incognita/ForMathlib/Topology/ENNRealLimsup.lean`), used by the four upper bounds of `Incognita/P019/MainUpper.lean` |
 
 ### Checks of the definitions
 
@@ -755,8 +759,19 @@ Every result of the paper is frozen: no other statement is planned.
   leader is $a$; by `wrong_leader` these events contain the wrong leaders. (2) The events are replaced by measurable
   ones of the same probability (`toMeasurable`), so their measurability is not proved. (3) Without a guard,
   $\mathcal B^4_j$ is empty (`exists_guardFailure`).
-- What remains for `main_three_ends`: `lem:levels`(i) (`levels_three`), then `schedule_transfer` at the batch ends.
-  `exact_guard`, `exact_strong_guard` and `price_upper` need in the same way the other parts of `lem:levels`.
+- `lem:levels` (`Incognita/P019/LiftInfo.lean`, `Levels.lean`, `LevelsDoubling.lean`): the paper's steps, with two
+  lemmas of admissibility, one for the schedules in which every end is a decision end (`isAdmissible_of_batch`) and one
+  for the schedules on the doubled grid (`isAdmissible_uninformed`). The second one treats (iii), (iv) and (v)
+  together: the factors tend to $x$, the ratios of the doubled grid are at most $x+o(1)$, and $\varepsilon>0$ or
+  $\varphi>0$. In the three cases it gives the limit $\lambda_t/\log t\to(1+\varepsilon)x^2$
+  (`tendsto_uninformedLevel_div`), a little more than the upper limits of (iv) and (v).
+- `thm:main`(i), (ii) and `thm:exact`(i), (ii) (`Incognita/P019/MainUpper.lean`): the paper's proofs. The constant
+  $C_a$ can be $\infty$ in `limsup_ofReal_div_le`, so its finiteness is not needed.
+- What remains for `price_upper` and `main_optimal_box`: the consistency of the learners at the batch ends, from the
+  bounds on all the instances (`schedule_transfer` with `levels_zero_factor`, `levels_two_factor` and
+  `levels_three`; `main_three_ends` and `main_no_end`), then `lower_liminf` and `lower_limsup` for the second one.
+  `exists_box_iff` needs `main_no_end` with $\varepsilon=1$, the finiteness of $C_a$ for a logarithmic box, and the
+  sequential grid for the converse.
 
 ## Open problems
 

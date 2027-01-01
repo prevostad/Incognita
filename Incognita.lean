@@ -135,6 +135,7 @@ public import Incognita.ForMathlib.Probability.Process.Stopping
 public import Incognita.ForMathlib.Probability.ProductMeasure
 public import Incognita.ForMathlib.Probability.StrongLawDeviation
 public import Incognita.ForMathlib.Topology.Algebra.InfiniteSum.Tail
+public import Incognita.ForMathlib.Topology.ENNRealLimsup
 public import Incognita.ForTauCeti.Probability.BrownianMotion.CameronMartin
 public import Incognita.ForTauCeti.Probability.BrownianMotion.Cosine
 public import Incognita.ForTauCeti.Probability.BrownianMotion.ExponentialPi
@@ -920,8 +921,12 @@ public import Incognita.P019.FragileGrid
 public import Incognita.P019.FragileStage
 public import Incognita.P019.GuardGain
 public import Incognita.P019.GuardSize
+public import Incognita.P019.Levels
+public import Incognita.P019.LevelsDoubling
+public import Incognita.P019.LiftInfo
 public import Incognita.P019.LiftRuns
 public import Incognita.P019.LowerBound
+public import Incognita.P019.MainUpper
 public import Incognita.P019.OneSidedLearner
 public import Incognita.P019.Planning
 public import Incognita.P019.PriceLower
