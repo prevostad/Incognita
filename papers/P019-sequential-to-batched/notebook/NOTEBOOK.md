@@ -160,3 +160,8 @@ Nothing is disputed. No theorem, proposition or corollary changes its claim, exc
 - PF1.3. $K$ fixed in `cor:ends`; the proof says that the value does not depend on it.
 - PF1.4. `lem:oneduel`, for two laws of $\mathcal F$ with different means; used in `lem:errors`, `lem:gain` (laws $R'$, $\nu_d$) and `lem:pairbox` (laws $R_1$, $R_2$).
 - PF1.5. `thm:exact`(iii), Step 3: the bound of `lem:lln` does not depend on the learner, which varies with $\ell$.
+
+# 2027-01-01, revise (dependency check P012v2 -> v3), claude-opus-5-6
+
+Not affected: `paper.tex` and `DOSSIER.md` unchanged, `depends_on` updated, reasons in `dependency-checks.md`. Consistency seen on the way: on the class of `thm:between`(iii), P012 `thm:fluct` gives
+the factor $x$ exactly, since $2\mathrm{Ch}_{1/2}(\delta_0,Q_h)=\mathrm{KL}(\delta_0,Q_h)=\log\frac1{1-h}$.
