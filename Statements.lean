@@ -659,10 +659,13 @@ public import Statements.P012.regret_limsup_twoLevel
 public import Statements.P012.regret_lower_finite
 public import Statements.P012.regret_lower_of_finite_confusing
 public import Statements.P012.regret_one_batch_ahead
+public import Statements.P012.single_confusing_bound
 public import Statements.P012.structuredConstant_le_allocationCost
+public import Statements.P012.structuredConstant_lt_top_of_finite
 public import Statements.P012.summable_wrong_batches
 public import Statements.P012.tiltedMeasure_change_of_measure
 public import Statements.P012.tilted_typical_values
+public import Statements.P012.twoBernoulli_batchEndConstant
 public import Statements.P012.twoFull_batchEndConstant
 public import Statements.P012.twoFull_bounds_tendsto
 public import Statements.P012.twoFull_constants
