@@ -368,6 +368,7 @@ public import Incognita.P005.AllLaws
 public import Incognita.P005.ConfidenceSequence
 public import Incognita.P005.Decomp
 public import Incognita.P005.DeviationMeasurable
+public import Incognita.P005.DiracFailure
 public import Incognita.P005.DualSet
 public import Incognita.P005.Escape
 public import Incognita.P005.Exact
@@ -383,6 +384,7 @@ public import Incognita.P005.Mixture
 public import Incognita.P005.MixtureDualSet
 public import Incognita.P005.NormalisedClass
 public import Incognita.P005.NormalisedCompact
+public import Incognita.P005.OptimalWeights
 public import Incognita.P005.Regularity
 public import Incognita.P005.Strict
 public import Incognita.P005.Tail
