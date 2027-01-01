@@ -21,8 +21,9 @@ purchases that suffice, and its regret is at least the price of the path.
 
 * `integral_onlineCount_mono`: the mean numbers of pulls of an anytime learner grow with the
   horizon.
-* `eventually_le_integral_evidence`: the mean numbers of pulls of a consistent learner provide the
-  evidence `log T` against every alternative (Step 8 of the paper).
+* `eventually_le_integral_evidence_of_le_mul`, `eventually_le_integral_evidence`: the mean numbers
+  of pulls of a consistent learner provide the evidence `log T` against every alternative (Step 8
+  of the paper).
 * `purchasePrice_le_of_monotone`: mean numbers of pulls that nearly suffice bound the price.
 * `price_lower` [INC-P018, thm:price(ii)]. -/
 
@@ -77,6 +78,120 @@ lemma ae_sourceCount_eq [Finite ι] (n : ℕ → ι → ℕ) (π : PriorDataAlgo
   simp [f, hne] at hx
 
 open Classical in
+/-- [INC-P018, proof of Theorem `thm:price`(ii), Step 8, and of Proposition `prop:three`, Step 2]
+For deterministic sizes, along horizons at which the sizes are at most `A log T` and the mean
+numbers of pulls at most `C log T`, the evidence of a consistent learner against an alternative is
+on average at least `(1 - δ) log T`. -/
+lemma eventually_le_integral_evidence_of_le_mul (hK : 2 ≤ Fintype.card α)
+    (hM : M.HasContinuousDivergences) {θ ϑ : Θ} (hθ : θ ∈ M.uniqueOptimal)
+    (hϑ : ϑ ∈ M.alternatives θ) {n : ℕ → ι → ℕ} {π : ℕ → PriorDataAlgorithm (Source ι) α}
+    (hπ : M.IsConsistentLearner (M.sourcePrior fun T ↦ constSize (n T)) π) {T : ℕ → ℕ}
+    (hT : Tendsto T atTop atTop) {A : ℝ} (hA0 : 0 ≤ A)
+    (hn : ∀ᶠ r in atTop, ∀ j, (n (T r) j : ℝ) ≤ A * Real.log (T r)) {C : ℝ} (hC0 : 0 ≤ C)
+    (hC : ∀ᶠ r in atTop, ∀ k ≠ bestArm (M.target θ),
+      ∫ x, (onlineCount k x.2 : ℝ) ∂(priorGame (M.sourcePrior (fun T ↦ constSize (n T)) (T r) θ)
+        (M.target θ) (π (T r)) (T r)) ≤ C * Real.log (T r)) {δ : ℝ} (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) :
+    ∀ᶠ r in atTop, (1 - δ) * Real.log (T r) ≤
+      ∑ k ∈ Finset.univ.erase (bestArm (M.target θ)), (M.targetKL k θ ϑ).toReal *
+        ∫ x, (onlineCount k x.2 : ℝ) ∂(priorGame (M.sourcePrior (fun T ↦ constSize (n T)) (T r) θ)
+          (M.target θ) (π (T r)) (T r)) +
+      ∑ j, (M.sourceKL j θ ϑ).toReal * n (T r) j := by
+  obtain ⟨η, hη⟩ : ∃ η, η = δ / 3 := ⟨_, rfl⟩
+  have hη0 : 0 < η := by linarith [hδ.1]
+  have hη1 : η < 1 / 3 := by linarith [hδ.2]
+  set B : ℝ := 1 + A + Fintype.card α * C / η with hB
+  have hB1 : 1 + A ≤ B := le_add_of_nonneg_right (by positivity)
+  have hBη : Fintype.card α * C ≤ η * B := by
+    rw [hB, mul_add, mul_div_cancel₀ _ hη0.ne']
+    exact le_add_of_nonneg_left (by positivity)
+  have hex := (exchange_source hK hM hθ (fun T ↦ isSizeRule_constSize (n T)) hπ hϑ
+    (δ := η) ⟨hη0, by linarith⟩ (by linarith : 0 < B) (S := ∅) (by simp)).comp hT
+  filter_upwards [hn, hC, hT.eventually_ge_atTop 2,
+    hex.eventually_le_const (ENNReal.ofReal_pos.2 hη0)] with r hn hC hT2 hE
+  set Q := priorGame (M.sourcePrior (fun T ↦ constSize (n T)) (T r) θ) (M.target θ) (π (T r)) (T r)
+  set K := Finset.univ.erase (bestArm (M.target θ)) with hKdef
+  set ℓ := Real.log (T r)
+  have hℓ : 0 < ℓ := Real.log_pos (by exact_mod_cast hT2)
+  set S := ∑ j, (M.sourceKL j θ ϑ).toReal * n (T r) j with hS
+  have hS0 : 0 ≤ S := by positivity
+  have hBℓ : 0 < B * ℓ := mul_pos (by linarith) hℓ
+  have hB0 : 0 < B := by linarith
+  set E : Set (Source ι × (Fin (T r) → α × ℝ)) := {x | ∑ k ∈ K, (M.targetKL k θ ϑ).toReal *
+        onlineCount k x.2 + ∑ j ∈ (∅ : Finset ι)ᶜ, (M.sourceKL j θ ϑ).toReal * sourceCount j x.1 ≤
+      (1 - η) * ℓ ∧ (∀ k ≠ bestArm (M.target θ), (onlineCount k x.2 : ℝ) ≤ B * ℓ) ∧
+      ∀ j ∉ (∅ : Finset ι), (sourceCount j x.1 : ℝ) ≤ B * ℓ} with hE'
+  change Q E ≤ _ at hE
+  have hint (k : α) := integrable_onlineCount_snd k Q
+  -- the bound, almost surely
+  set g := (1 - η) * ℓ - S with hg
+  have hX0 (x : Source ι × (Fin (T r) → α × ℝ)) :
+      0 ≤ ∑ k ∈ K, (M.targetKL k θ ϑ).toReal * (onlineCount k x.2 : ℝ) := by positivity
+  have hEX : ∫ x, ∑ k ∈ K, (M.targetKL k θ ϑ).toReal * (onlineCount k x.2 : ℝ) ∂Q =
+      ∑ k ∈ K, (M.targetKL k θ ϑ).toReal * ∫ x, (onlineCount k x.2 : ℝ) ∂Q := by
+    rw [integral_finsetSum _ fun k _ ↦ (hint k).const_mul _]
+    simp only [integral_const_mul]
+  rw [← hEX]
+  rcases le_or_gt g 0 with hg0 | hg0
+  · have := integral_nonneg_of_ae (μ := Q) (.of_forall hX0)
+    nlinarith
+  set F : Source ι × (Fin (T r) → α × ℝ) → ℝ := (toMeasurable Q E).indicator 1 with hF
+  have hind : Integrable F Q :=
+    (integrable_const 1).indicator (measurableSet_toMeasurable Q E)
+  have hsum : Integrable (fun x ↦ ∑ k ∈ K, (onlineCount k x.2 : ℝ) / (B * ℓ)) Q :=
+    integrable_finsetSum _ fun k _ ↦ (hint k).div_const _
+  have hae : (fun x ↦ g * (1 - F x -
+      ∑ k ∈ K, (onlineCount k x.2 : ℝ) / (B * ℓ))) ≤ᵐ[Q]
+      fun x ↦ ∑ k ∈ K, (M.targetKL k θ ϑ).toReal * (onlineCount k x.2 : ℝ) := by
+    filter_upwards [ae_sourceCount_eq n (π (T r)) (T r) θ] with x hx
+    have h1 : 0 ≤ F x :=
+      Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _
+    have h2 : 0 ≤ ∑ k ∈ K, (onlineCount k x.2 : ℝ) / (B * ℓ) := by positivity
+    rcases le_or_gt g (∑ k ∈ K, (M.targetKL k θ ϑ).toReal * (onlineCount k x.2 : ℝ)) with h | h
+    · nlinarith
+    refine le_trans (mul_nonpos_of_nonneg_of_nonpos hg0.le ?_) (hX0 x)
+    by_cases h3 : ∀ k ≠ bestArm (M.target θ), (onlineCount k x.2 : ℝ) ≤ B * ℓ
+    · have hxA : x ∈ E := by
+        refine ⟨?_, h3, fun j _ ↦ ?_⟩
+        · simp only [Finset.compl_empty, hx]
+          linarith
+        · rw [hx]
+          exact (hn j).trans (mul_le_mul_of_nonneg_right (by linarith) hℓ.le)
+      rw [hF, Set.indicator_of_mem (subset_toMeasurable Q E hxA), Pi.one_apply]
+      linarith
+    · push Not at h3
+      obtain ⟨k, hk, hlt⟩ := h3
+      have h4 : (onlineCount k x.2 : ℝ) / (B * ℓ) ≤ ∑ k ∈ K, (onlineCount k x.2 : ℝ) / (B * ℓ) :=
+        Finset.single_le_sum (f := fun k ↦ (onlineCount k x.2 : ℝ) / (B * ℓ))
+          (fun k _ ↦ by positivity) (Finset.mem_erase.2 ⟨hk, Finset.mem_univ k⟩)
+      linarith [(one_lt_div hBℓ).2 hlt]
+  -- its mean
+  have h := integral_mono_ae (((integrable_const 1).sub hind |>.sub hsum).const_mul g)
+    (integrable_finsetSum _ fun k _ ↦ (hint k).const_mul _) hae
+  rw [integral_const_mul, integral_sub' ((integrable_const 1).sub hind) hsum,
+    integral_sub' (integrable_const 1) hind, hF,
+    integral_indicator_one (measurableSet_toMeasurable Q E),
+    integral_finsetSum _ fun k _ ↦ (hint k).div_const _] at h
+  simp only [integral_div, integral_const, probReal_univ, smul_eq_mul, mul_one] at h
+  have h1 : Q.real (toMeasurable Q E) ≤ η := by
+    rw [measureReal_def, measure_toMeasurable]
+    exact ENNReal.toReal_le_of_le_ofReal hη0.le hE
+  have h2 : ∑ k ∈ K, (∫ x, (onlineCount k x.2 : ℝ) ∂Q) / (B * ℓ) ≤ η := by
+    calc _ ≤ ∑ _k ∈ K, C / B := Finset.sum_le_sum fun k hk ↦ by
+          rw [div_le_div_iff₀ hBℓ (by positivity)]
+          have := hC k (Finset.ne_of_mem_erase hk)
+          nlinarith
+      _ ≤ Fintype.card α * C / B := by
+          rw [Finset.sum_const, nsmul_eq_mul, mul_div_assoc]
+          gcongr
+          exact Finset.card_le_univ K
+      _ ≤ η := by rwa [div_le_iff₀ (by positivity)]
+  have h3 : g * (1 - 2 * η) ≤ g * (1 - Q.real (toMeasurable Q E) -
+      ∑ k ∈ K, (∫ x, (onlineCount k x.2 : ℝ) ∂Q) / (B * ℓ)) :=
+    mul_le_mul_of_nonneg_left (by linarith) hg0.le
+  have h4 : g ≤ ℓ := by nlinarith
+  nlinarith
+
+open Classical in
 /-- [INC-P018, proof of Theorem `thm:price`(ii), Step 8] For deterministic sizes, along horizons at
 which the sizes are at most `log T` and the mean numbers of pulls at most `C log T`, the evidence
 of a consistent learner against an alternative is on average at least `(1 - δ) log T`. -/
@@ -92,100 +207,9 @@ lemma eventually_le_integral_evidence (hK : 2 ≤ Fintype.card α) (hM : M.HasCo
       ∑ k ∈ Finset.univ.erase (bestArm (M.target θ)), (M.targetKL k θ ϑ).toReal *
         ∫ x, (onlineCount k x.2 : ℝ) ∂(priorGame (M.sourcePrior (fun T ↦ constSize (n T)) (T r) θ)
           (M.target θ) (π (T r)) (T r)) +
-      ∑ j, (M.sourceKL j θ ϑ).toReal * n (T r) j := by
-  obtain ⟨η, hη⟩ : ∃ η, η = δ / 3 := ⟨_, rfl⟩
-  have hη0 : 0 < η := by linarith [hδ.1]
-  have hη1 : η < 1 / 3 := by linarith [hδ.2]
-  set B : ℝ := 1 + Fintype.card α * C / η with hB
-  have hB1 : 1 ≤ B := le_add_of_nonneg_right (by positivity)
-  have hBη : Fintype.card α * C ≤ η * B := by
-    rw [hB, mul_add, mul_div_cancel₀ _ hη0.ne']
-    linarith
-  have hex := (exchange_source hK hM hθ (fun T ↦ isSizeRule_constSize (n T)) hπ hϑ
-    (δ := η) ⟨hη0, by linarith⟩ (zero_lt_one.trans_le hB1) (S := ∅) (by simp)).comp hT
-  filter_upwards [hn, hC, hT.eventually_ge_atTop 2,
-    hex.eventually_le_const (ENNReal.ofReal_pos.2 hη0)] with r hn hC hT2 hE
-  set Q := priorGame (M.sourcePrior (fun T ↦ constSize (n T)) (T r) θ) (M.target θ) (π (T r)) (T r)
-  set K := Finset.univ.erase (bestArm (M.target θ)) with hKdef
-  set ℓ := Real.log (T r)
-  have hℓ : 0 < ℓ := Real.log_pos (by exact_mod_cast hT2)
-  set S := ∑ j, (M.sourceKL j θ ϑ).toReal * n (T r) j with hS
-  have hS0 : 0 ≤ S := by positivity
-  have hBℓ : 0 < B * ℓ := by positivity
-  set A : Set (Source ι × (Fin (T r) → α × ℝ)) := {x | ∑ k ∈ K, (M.targetKL k θ ϑ).toReal *
-        onlineCount k x.2 + ∑ j ∈ (∅ : Finset ι)ᶜ, (M.sourceKL j θ ϑ).toReal * sourceCount j x.1 ≤
-      (1 - η) * ℓ ∧ (∀ k ≠ bestArm (M.target θ), (onlineCount k x.2 : ℝ) ≤ B * ℓ) ∧
-      ∀ j ∉ (∅ : Finset ι), (sourceCount j x.1 : ℝ) ≤ B * ℓ} with hA
-  change Q A ≤ _ at hE
-  have hint (k : α) := integrable_onlineCount_snd k Q
-  -- the bound, almost surely
-  set g := (1 - η) * ℓ - S with hg
-  have hX0 (x : Source ι × (Fin (T r) → α × ℝ)) :
-      0 ≤ ∑ k ∈ K, (M.targetKL k θ ϑ).toReal * (onlineCount k x.2 : ℝ) := by positivity
-  have hEX : ∫ x, ∑ k ∈ K, (M.targetKL k θ ϑ).toReal * (onlineCount k x.2 : ℝ) ∂Q =
-      ∑ k ∈ K, (M.targetKL k θ ϑ).toReal * ∫ x, (onlineCount k x.2 : ℝ) ∂Q := by
-    rw [integral_finsetSum _ fun k _ ↦ (hint k).const_mul _]
-    simp only [integral_const_mul]
-  rw [← hEX]
-  rcases le_or_gt g 0 with hg0 | hg0
-  · have := integral_nonneg_of_ae (μ := Q) (.of_forall hX0)
-    nlinarith
-  set F : Source ι × (Fin (T r) → α × ℝ) → ℝ := (toMeasurable Q A).indicator 1 with hF
-  have hind : Integrable F Q :=
-    (integrable_const 1).indicator (measurableSet_toMeasurable Q A)
-  have hsum : Integrable (fun x ↦ ∑ k ∈ K, (onlineCount k x.2 : ℝ) / (B * ℓ)) Q :=
-    integrable_finsetSum _ fun k _ ↦ (hint k).div_const _
-  have hae : (fun x ↦ g * (1 - F x -
-      ∑ k ∈ K, (onlineCount k x.2 : ℝ) / (B * ℓ))) ≤ᵐ[Q]
-      fun x ↦ ∑ k ∈ K, (M.targetKL k θ ϑ).toReal * (onlineCount k x.2 : ℝ) := by
-    filter_upwards [ae_sourceCount_eq n (π (T r)) (T r) θ] with x hx
-    have h1 : 0 ≤ F x :=
-      Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _
-    have h2 : 0 ≤ ∑ k ∈ K, (onlineCount k x.2 : ℝ) / (B * ℓ) := by positivity
-    rcases le_or_gt g (∑ k ∈ K, (M.targetKL k θ ϑ).toReal * (onlineCount k x.2 : ℝ)) with h | h
-    · nlinarith
-    refine le_trans (mul_nonpos_of_nonneg_of_nonpos hg0.le ?_) (hX0 x)
-    by_cases h3 : ∀ k ≠ bestArm (M.target θ), (onlineCount k x.2 : ℝ) ≤ B * ℓ
-    · have hxA : x ∈ A := by
-        refine ⟨?_, h3, fun j _ ↦ ?_⟩
-        · simp only [Finset.compl_empty, hx]
-          linarith
-        · rw [hx]
-          exact (hn j).trans (le_mul_of_one_le_left hℓ.le hB1)
-      rw [hF, Set.indicator_of_mem (subset_toMeasurable Q A hxA), Pi.one_apply]
-      linarith
-    · push Not at h3
-      obtain ⟨k, hk, hlt⟩ := h3
-      have h4 : (onlineCount k x.2 : ℝ) / (B * ℓ) ≤ ∑ k ∈ K, (onlineCount k x.2 : ℝ) / (B * ℓ) :=
-        Finset.single_le_sum (f := fun k ↦ (onlineCount k x.2 : ℝ) / (B * ℓ))
-          (fun k _ ↦ by positivity) (Finset.mem_erase.2 ⟨hk, Finset.mem_univ k⟩)
-      linarith [(one_lt_div hBℓ).2 hlt]
-  -- its mean
-  have h := integral_mono_ae (((integrable_const 1).sub hind |>.sub hsum).const_mul g)
-    (integrable_finsetSum _ fun k _ ↦ (hint k).const_mul _) hae
-  rw [integral_const_mul, integral_sub' ((integrable_const 1).sub hind) hsum,
-    integral_sub' (integrable_const 1) hind, hF,
-    integral_indicator_one (measurableSet_toMeasurable Q A),
-    integral_finsetSum _ fun k _ ↦ (hint k).div_const _] at h
-  simp only [integral_div, integral_const, probReal_univ, smul_eq_mul, mul_one] at h
-  have h1 : Q.real (toMeasurable Q A) ≤ η := by
-    rw [measureReal_def, measure_toMeasurable]
-    exact ENNReal.toReal_le_of_le_ofReal hη0.le hE
-  have h2 : ∑ k ∈ K, (∫ x, (onlineCount k x.2 : ℝ) ∂Q) / (B * ℓ) ≤ η := by
-    calc _ ≤ ∑ _k ∈ K, C / B := Finset.sum_le_sum fun k hk ↦ by
-          rw [div_le_div_iff₀ hBℓ (by positivity)]
-          have := hC k (Finset.ne_of_mem_erase hk)
-          nlinarith
-      _ ≤ Fintype.card α * C / B := by
-          rw [Finset.sum_const, nsmul_eq_mul, mul_div_assoc]
-          gcongr
-          exact Finset.card_le_univ K
-      _ ≤ η := by rwa [div_le_iff₀ (by positivity)]
-  have h3 : g * (1 - 2 * η) ≤ g * (1 - Q.real (toMeasurable Q A) -
-      ∑ k ∈ K, (∫ x, (onlineCount k x.2 : ℝ) ∂Q) / (B * ℓ)) :=
-    mul_le_mul_of_nonneg_left (by linarith) hg0.le
-  have h4 : g ≤ ℓ := by nlinarith
-  nlinarith
+      ∑ j, (M.sourceKL j θ ϑ).toReal * n (T r) j :=
+  eventually_le_integral_evidence_of_le_mul hK hM hθ hϑ hπ hT zero_le_one
+    (by simpa only [one_mul] using hn) hC0 hC hδ
 
 end Game
 

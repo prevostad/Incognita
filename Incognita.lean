@@ -878,6 +878,7 @@ public import Incognita.P018.SlowSchedule
 public import Incognita.P018.SourceBudget
 public import Incognita.P018.SourceRun
 public import Incognita.P018.SufficientPurchases
+public import Incognita.P018.ThreeScenarios
 public import Incognita.P018.UCBRegret
 public import Incognita.P018.Value
 public import Incognita.P018.ValueAlmost
