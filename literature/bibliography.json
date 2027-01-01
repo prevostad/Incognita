@@ -2456,6 +2456,44 @@
     },
     "version": ""
   },
+  "BZZ22": {
+    "uri": "https://doi.org/10.1016/j.spa.2025.104672",
+    "citation": {
+      "id": "BZZ22",
+      "type": "article-journal",
+      "title": "Walsh spider diffusions as time changed multi-parameter processes",
+      "author": [
+        {
+          "family": "Bayraktar",
+          "given": "Erhan"
+        },
+        {
+          "family": "Zhang",
+          "given": "Jingjie"
+        },
+        {
+          "family": "Zhang",
+          "given": "Xin"
+        }
+      ],
+      "container-title": "Stochastic Processes and their Applications",
+      "volume": "188",
+      "page": "104672",
+      "DOI": "10.1016/j.spa.2025.104672",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1016/j.spa.2025.104672",
+      "arxiv": "2204.07101"
+    },
+    "version": "v4"
+  },
   "Bal26": {
     "uri": "https://arxiv.org/abs/2610.42133",
     "citation": {
@@ -4458,6 +4496,37 @@
     },
     "version": ""
   },
+  "EKK97": {
+    "uri": "https://www.math.columbia.edu/~ik/bandit.pdf",
+    "citation": {
+      "id": "EKK97",
+      "type": "article-journal",
+      "title": "Synchronization and optimality for multi-armed bandit problems in continuous time",
+      "author": [
+        {
+          "family": "El Karoui",
+          "given": "Nicole"
+        },
+        {
+          "family": "Karatzas",
+          "given": "Ioannis"
+        }
+      ],
+      "container-title": "Computational and Applied Mathematics",
+      "volume": "16",
+      "issue": "2",
+      "page": "117-151",
+      "issued": {
+        "date-parts": [
+          [
+            1997
+          ]
+        ]
+      }
+    },
+    "identifiers": {},
+    "version": ""
+  },
   "EKMM21": {
     "uri": "https://doi.org/10.1609/aaai.v35i8.16901",
     "citation": {
@@ -5874,6 +5943,40 @@
       "arxiv": "2510.03798"
     },
     "version": "v3"
+  },
+  "GW92": {
+    "uri": "https://doi.org/10.1214/aos/1176348788",
+    "citation": {
+      "id": "GW92",
+      "type": "article-journal",
+      "title": "The Learning Component of Dynamic Allocation Indices",
+      "author": [
+        {
+          "family": "Gittins",
+          "given": "John"
+        },
+        {
+          "family": "Wang",
+          "given": "You-Gan"
+        }
+      ],
+      "container-title": "The Annals of Statistics",
+      "volume": "20",
+      "issue": "3",
+      "page": "1625-1636",
+      "DOI": "10.1214/aos/1176348788",
+      "issued": {
+        "date-parts": [
+          [
+            1992
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "doi": "10.1214/aos/1176348788"
+    },
+    "version": ""
   },
   "GYZ23": {
     "uri": "https://arxiv.org/abs/2308.03572",
