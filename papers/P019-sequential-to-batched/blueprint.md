@@ -392,6 +392,14 @@ Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:be
   $v(n)=q(n)^2\lfloor\log_2n\rfloor$, with integers $q\to\infty$, $q^2\le\omega/4$, and
   $q(\lfloor s/2\rfloor)\lfloor\log_2\lfloor s/2\rfloor\rfloor$ blocks of $q(\lfloor s/2\rfloor)$ samples
   at the end $s$.
+- `thm:between`(iii) (`Incognita/P019/OneSidedLearner.lean`, `Incognita/P019/ThreeLaws.lean`): a direct
+  proof, which uses neither (i) nor `prop:pair`. The learner (`exists_algorithm_of_oneSided`) is the one
+  of `prop:free` with another leader, the arm with the largest sample, and about
+  $(1+\varepsilon)\frac xD\log n$ samples at the round $n$, $D=\log\frac1{1-h}$; its errors have a finite sum.
+  The paper takes $\varepsilon=0$ and treats $x=1$ apart; with $\varepsilon>0$ one learner serves every $x\ge1$,
+  and the sequential grid gives the box. Both lower bounds use the one alternative $(Q_h,\delta_{1/2})$:
+  LMLExplore's Lai–Robbins bound for a box (`inv_klDiv_le_sequentialConstant`, a case of `lem:boxlower`),
+  and P012's `single_confusing_bound` on the grid (`div_klDiv_le_gridConstant`).
 - `lem:params` to `lem:errors` are **drafts**, without `sorry`, in `Exploration/P019/` (`DuelParams.lean`,
   `RestartIndep.lean`, `DuelLaw.lean`, `DuelErrors.lean`; namespace `Incognita.Exploration.P019`): not reviewed and
   not counted as proved, because no proof of a frozen statement uses them yet. They move to `Incognita/` with the
