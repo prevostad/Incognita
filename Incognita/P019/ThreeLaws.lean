@@ -154,12 +154,13 @@ section Lower
 variable {F : Set (Measure ℝ)} {P Q R : Measure ℝ} [IsProbabilityMeasure P]
   [IsProbabilityMeasure Q] [IsProbabilityMeasure R]
 
-/-- **The sequential lower bound from one law** (Lai–Robbins, [LS, Theorem 16.2]): if
-`m(P) < m(Q) < m(R)` for three laws of `F`, then `𝔠(P, Q) ≥ 1 / KL(P, R)`. -/
-lemma inv_klDiv_le_sequentialConstant (hQ : Q ∈ F) (hR : R ∈ F) (hPQ : P[id] < Q[id])
-    (hQR : Q[id] < R[id]) (hkl : klDiv P R ≠ ∞) :
-    (klDiv P R)⁻¹ ≤ sequentialConstant F P Q := by
-  refine le_iInf₂ fun box hbox ↦ ?_
+/-- **The lower bound for a box from one law** (Lai–Robbins, [LS, Theorem 16.2]): if
+`m(P) < m(Q) < m(R)` for three laws of `F`, then `liminf_T E_{P,Q}[N_1(T)] / log T ≥ 1 / KL(P, R)`
+for every logarithmic box. -/
+lemma inv_klDiv_le_liminf_of_box {box : Algorithm Unit (Fin 2) ℝ} (hbox : IsLogarithmicBox F box)
+    (hQ : Q ∈ F) (hR : R ∈ F) (hPQ : P[id] < Q[id]) (hQR : Q[id] < R[id]) (hkl : klDiv P R ≠ ∞) :
+    (klDiv P R)⁻¹ ≤ liminf (fun T : ℕ ↦ ENNReal.ofReal ((∫ ω, (pullCount IT.action 0 T ω : ℝ)
+      ∂(trajMeasure box (Environment.bandit (pairBandit P Q)))) / Real.log T)) atTop := by
   have hc : LMLExplore.Bandits.IsConsistent box {pairBandit R Q} := by
     refine (isConsistentAtBatchEnds_of_isBigO (Grid.sequential (K := 2) 2 (by simp)) ?_)
       |>.isConsistent_of_sequential _
@@ -185,12 +186,19 @@ lemma inv_klDiv_le_sequentialConstant (hQ : Q ∈ F) (hR : R ∈ F) (hPQ : P[id]
     (ν := pairBandit P Q) hc rfl (a := 0) (fun b hb ↦ by
       obtain rfl : b = 1 := by omega
       rfl) (by rw [iSup_pairBandit, max_eq_right hPQ.le]; exact hQR) hkl hc1
-  refine le_trans ?_ liminf_le_limsup
   refine le_liminf_of_le (by isBoundedDefault) ?_
   filter_upwards [h, eventually_ge_atTop 2] with T hT hT2
   rw [← ENNReal.ofReal_coe_nnreal]
   refine ENNReal.ofReal_le_ofReal ((le_div_iff₀ (Real.log_pos ?_)).2 hT)
   exact_mod_cast hT2
+
+/-- **The sequential lower bound from one law** (Lai–Robbins, [LS, Theorem 16.2]): if
+`m(P) < m(Q) < m(R)` for three laws of `F`, then `𝔠(P, Q) ≥ 1 / KL(P, R)`. -/
+lemma inv_klDiv_le_sequentialConstant (hQ : Q ∈ F) (hR : R ∈ F) (hPQ : P[id] < Q[id])
+    (hQR : Q[id] < R[id]) (hkl : klDiv P R ≠ ∞) :
+    (klDiv P R)⁻¹ ≤ sequentialConstant F P Q :=
+  le_iInf₂ fun _ hbox ↦
+    (inv_klDiv_le_liminf_of_box hbox hQ hR hPQ hQR hkl).trans liminf_le_limsup
 
 omit [IsProbabilityMeasure R] in
 /-- **The batched lower bound from one law**: if `m(P) < m(Q) < m(R) < 1` for three laws of `F` on
