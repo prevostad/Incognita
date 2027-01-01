@@ -124,3 +124,10 @@ it), dropped.
 - Extends: D7
 - Source: papers/P018-structured-prior-data, version 1, label oq:second
 - Rating: interest medium; novelty open (round 1, queries 8, 36, 37; round 3, query 8; round 4, query 8; query 7 above); fit yes: second order with prior data; extends D7 (referee-scope, pull request #618, head e65d2b2ccc59)
+
+## C18 (2027-01-01, from P021v1 oq:bandit-profile)
+- Title: An adaptive source and any profile
+- Statement: In the setting of Theorem~\ref{thm:bandit-source}, what is the regret exponent of \AlgR{} for an arbitrary profile $\bet_1$? It is at least $\Ga_+$. It can be larger if the source samples of arm $1$ are atypically low, which makes the profile act at a larger drift. This costs a factor $T^{-c\KL(P',\nu'_1)}$ for $c\log T$ samples that look like $P'$. The source algorithm decides $c$, and it may stop sampling arm $1$ because its samples are low. So the pair $(c,P')$ is constrained by this algorithm. For KL-UCB, is the constraint $c\,\Kinf(P',\mkp_j)\ge1$, and is the exponent the supremum of the bracket in~\eqref{eq:Gammau} over such pairs and $u\in[0,1]$?
+- Extends: D3
+- Source: papers/P021-price-of-unknown-drift, version 1, label oq:bandit-profile
+- Rating: interest medium; novelty open; fit yes: transfer bandits with source collected by a consistent bandit algorithm under an unknown drift profile; extends D3 (referee-scope, pull request #761, head a8bf31ed5f2a)
