@@ -5,6 +5,7 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.BatchedBandits.FutureEnds
 public import Incognita.BatchedBandits.LiftFailures
 public import Incognita.BatchedBandits.LiftLevels
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Dirac
@@ -32,7 +33,9 @@ Theorems `thm:schedule` and `thm:exact` need more:
   (`integral_pullCount_firstRewardAlg_le`).
 
 The lemmas on `Lift` need a run of the learner for given seeds and stacks (`exists_lift_run`) and
-the constants of the event `ℬ⁴_j` (`exists_guard_constants`). -/
+the constants of the event `ℬ⁴_j` (`exists_guard_constants`).
+
+For `cor:ends`, `zero_mem_exactFutureEnds` is the witness of the definition `exactFutureEnds`. -/
 
 @[expose] public section
 
@@ -1316,6 +1319,118 @@ alias service_satisfiable := planning_satisfiable
 
 /-- `Incognita.Statements.P019.wrong_leader`: see `planning_satisfiable`. -/
 alias wrong_leader_satisfiable := planning_satisfiable
+
+/-! ### Lemma `lem:levels` -/
+
+/-- `Incognita.Statements.P019.levels_two_guard`: `bernLaws`, `meanGuard`, KL-UCB, `β₀ = ε = 1`,
+`X = x = 2` and the grid `dexpTwo`, for the quantifiers of the conclusion: its limit is `2`, its
+ratios are bounded, its batches are long, and it is in `𝒢_2`. The hypotheses of the six parts of
+Lemma `lem:levels` are among these. -/
+lemma levels_two_guard_satisfiable :
+    ∃ (F : Set (Measure ℝ)) (Ψ : TwoSampleStatistic) (_ : Fin (Fintype.card Bool) ≃ Bool)
+      (_ : Algorithm Unit (Fin 2) ℝ) (β₀ X ε x : ℝ) (g : Grid (Fintype.card Bool)),
+      IsLawClass F ∧ IsGuard F Ψ ∧ 2 ≤ Fintype.card Bool ∧ 1 ≤ β₀ ∧ 1 ≤ X ∧ 0 < ε ∧ 1 ≤ x ∧
+      Tendsto g.ratio atTop (𝓝 x) ∧ (∃ X : ℝ, ∀ᶠ ℓ in atTop, g.ratio ℓ ≤ X) ∧
+      g.HasLongBatches ∧ g ∈ longGridClass (Fintype.card Bool) X ∧
+      limsup (fun ℓ ↦ (g.ratio ℓ : EReal)) atTop ≤ X :=
+  ⟨bernLaws, meanGuard, (Fintype.equivFin Bool).symm, klucb, 1, 2, 1, 2, dexpTwo,
+    isLawClass_bernLaws, isStrongGuard_meanGuard.toIsGuard, two_le_card_bool, le_rfl, one_le_two,
+    one_pos, one_le_two, tendsto_ratio_doublyExp _, dexpTwo_ratio_le, hasLongBatches_doublyExp _,
+    doublyExp_mem_longGridClass _, (doublyExp_mem_longGridClass _).2⟩
+
+/-- `Incognita.Statements.P019.levels_three`: see `levels_two_guard_satisfiable`. -/
+alias levels_three_satisfiable := levels_two_guard_satisfiable
+
+/-- `Incognita.Statements.P019.levels_two_factor`: see `levels_two_guard_satisfiable`. -/
+alias levels_two_factor_satisfiable := levels_two_guard_satisfiable
+
+/-- `Incognita.Statements.P019.levels_zero_factor`: see `levels_two_guard_satisfiable`. -/
+alias levels_zero_factor_satisfiable := levels_two_guard_satisfiable
+
+/-- `Incognita.Statements.P019.levels_zero`: see `levels_two_guard_satisfiable`. -/
+alias levels_zero_satisfiable := levels_two_guard_satisfiable
+
+/-- `Incognita.Statements.P019.levels_zero_guard`: see `levels_two_guard_satisfiable`. -/
+alias levels_zero_guard_satisfiable := levels_two_guard_satisfiable
+
+/-! ### Proposition `prop:guards` and Corollary `cor:ends` -/
+
+/-- `Incognita.Statements.P019.guard_bounded` and `Incognita.Statements.P019.guard_gaussian` have no
+hypothesis; their classes are not empty. -/
+lemma guard_bounded_satisfiable :
+    {P ∈ unitLaws | P[id] < 1}.Nonempty ∧ gaussianLaws.Nonempty :=
+  ⟨⟨Ber((1 : ℝ), 0, 0), bernoulliMeasure_mem_unitLaws 0, by simp⟩,
+    ⟨_, gaussianReal_mem_gaussianLaws 0 one_pos⟩⟩
+
+/-- `Incognita.Statements.P019.guard_gaussian`: see `guard_bounded_satisfiable`. -/
+alias guard_gaussian_satisfiable := guard_bounded_satisfiable
+
+/-- `Incognita.Statements.P019.guard_heavy_tails`: `γ = D = 1`; the class contains `δ_0`. -/
+lemma guard_heavy_tails_satisfiable :
+    ∃ γ D : ℝ, 0 < γ ∧ 0 < D ∧ {P ∈ momentLaws γ D | P[id] < D ^ (1 / (1 + γ))}.Nonempty :=
+  ⟨1, 1, one_pos, one_pos, Measure.dirac 0, dirac_zero_mem_momentLaws one_pos, by simp⟩
+
+/-- `Incognita.Statements.P019.ends_exp_family`: two arms and the family of `ρ = 𝒩(0, 1)`, that is
+the laws `𝒩(θ, 1)`. The first case holds for `Θ = (0, ∞)` and the second one for `Θ = ℝ`. The
+hypotheses of `guard_exp_family` hold too. -/
+lemma ends_exp_family_satisfiable :
+    ∃ (ρ : Measure ℝ) (Θ Θ' : Set ℝ), 2 ≤ Fintype.card Bool ∧ NeZero ρ ∧
+      (∀ c : ℝ, ¬ id =ᵐ[ρ] fun _ ↦ c) ∧ IsOpen (integrableExpSet id ρ) ∧
+      (IsOpen Θ ∧ Θ.OrdConnected ∧ Θ.Nonempty ∧ Θ ⊆ integrableExpSet id ρ ∧
+        (BddBelow Θ ∨ ∃ y₀, IsLeast ρ.support y₀ ∧ 0 < ρ {y₀})) ∧
+      (IsOpen Θ' ∧ Θ'.OrdConnected ∧ Θ'.Nonempty ∧ Θ' ⊆ integrableExpSet id ρ ∧
+        ¬ (BddBelow Θ' ∨ ∃ y₀, IsLeast ρ.support y₀ ∧ 0 < ρ {y₀})) := by
+  have hu : integrableExpSet id (gaussianReal 0 1) = Set.univ := integrableExpSet_id_gaussianReal
+  have := nullSingletonClass_gaussianReal (μ := 0) one_ne_zero
+  refine ⟨gaussianReal 0 1, Set.Ioi 0, Set.univ, two_le_card_bool, inferInstance,
+    not_ae_eq_const_gaussianReal 0 one_ne_zero, hu ▸ isOpen_univ,
+    ⟨isOpen_Ioi, Set.ordConnected_Ioi, Set.nonempty_Ioi, hu ▸ Set.subset_univ _,
+      .inl bddBelow_Ioi⟩,
+    ⟨isOpen_univ, Set.ordConnected_univ, Set.univ_nonempty, hu.ge, ?_⟩⟩
+  rintro (h | ⟨y, -, hy⟩)
+  · exact not_bddBelow_univ h
+  · simp at hy
+
+/-- `Incognita.Statements.P019.guard_exp_family`: see `ends_exp_family_satisfiable`. -/
+alias guard_exp_family_satisfiable := ends_exp_family_satisfiable
+
+/-- `Incognita.Statements.P019.ends_gaussian`: two arms. -/
+lemma ends_gaussian_satisfiable : 2 ≤ Fintype.card Bool := two_le_card_bool
+
+/-- `Incognita.Statements.P019.ends_no_end`: two arms and, for the quantifiers of the conclusion,
+`γ = D = 1`. -/
+lemma ends_no_end_satisfiable : ∃ γ D : ℝ, 2 ≤ Fintype.card Bool ∧ 0 < γ ∧ 0 < D :=
+  ⟨1, 1, two_le_card_bool, one_pos, one_pos⟩
+
+/-- **Witness** of `exactFutureEnds`: no future end is needed for the class `{δ_0, δ_{1/2}}`, for
+which the constant is `x² / ∞ = 0`: the learner `firstRewardAlg true false` of `𝓜_0` has bounded
+costs on its instances. -/
+lemma zero_mem_exactFutureEnds :
+    0 ∈ exactFutureEnds Bool {Measure.dirac (0 : ℝ), Measure.dirac (1 / 2)} := by
+  refine ⟨firstRewardAlg true false, infoModel_firstRewardAlg true false,
+    fun x _ g _ _ ν _ hν a ha ↦ ?_⟩
+  have hmean (b : Bool) : (ν b)[id] ≤ 1 / 2 := by
+    rcases hν b with h | h <;> rw [h] <;> simp
+  have hsup : ⨆ b, (ν b)[id] ≤ 1 / 2 := ciSup_le hmean
+  have ha0 : ν a = Measure.dirac 0 := (hν a).resolve_right fun h ↦ by
+    rw [gap, h, integral_dirac] at ha
+    exact absurd (sub_pos.1 ha) (not_lt.2 hsup)
+  have hlt : 0 < ⨆ b, (ν b)[id] := by simpa [gap, ha0] using ha
+  obtain ⟨o, ho⟩ := exists_lt_of_lt_ciSup hlt
+  have ho' : ν o = Measure.dirac (1 / 2) := (hν o).resolve_left fun h ↦ by simp [h] at ho
+  have hb : ∀ b ≠ a, ν b = Measure.dirac (1 / 2) := fun b hba ↦ by
+    have hoa : o ≠ a := fun h ↦ by simp [h, ha0] at ho
+    rwa [show b = o by revert hba hoa; cases a <;> cases b <;> cases o <;> simp]
+  have hK : dInf {Measure.dirac (0 : ℝ), Measure.dirac (1 / 2)} (ν a) (⨆ b, (ν b)[id]) = ⊤ := by
+    refine top_le_iff.1 (le_dInf_iff.2 fun Q hQ hm ↦ ?_)
+    have h1 : 1 / 2 ≤ ⨆ b, (ν b)[id] := by
+      have := le_ciSup (f := fun b ↦ (ν b)[id]) (Set.finite_range _).bddAbove o
+      simpa [ho'] using this
+    have h2 : Q[id] ≤ 1 / 2 := by rcases hQ with rfl | rfl <;> simp
+    exact absurd (h1.trans_lt hm) (not_lt.2 h2)
+  rw [hK, ENNReal.inv_top, mul_zero]
+  exact tendsto_of_le_liminf_of_limsup_le zero_le
+    (limsup_firstRewardAlg_le g ν (by norm_num) ha0 hb 0)
 
 /-! ### The lemmas of the lower bounds -/
 

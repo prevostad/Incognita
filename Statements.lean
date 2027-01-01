@@ -965,6 +965,9 @@ public import Statements.P019.box_lower
 public import Statements.P019.chain_cost_mono
 public import Statements.P019.chain_law
 public import Statements.P019.chain_samples
+public import Statements.P019.ends_exp_family
+public import Statements.P019.ends_gaussian
+public import Statements.P019.ends_no_end
 public import Statements.P019.errors
 public import Statements.P019.exact_fragile
 public import Statements.P019.exact_fragile_growth
@@ -975,6 +978,16 @@ public import Statements.P019.finite_means
 public import Statements.P019.gain_rejection
 public import Statements.P019.gain_size
 public import Statements.P019.gain_summable
+public import Statements.P019.guard_bounded
+public import Statements.P019.guard_exp_family
+public import Statements.P019.guard_gaussian
+public import Statements.P019.guard_heavy_tails
+public import Statements.P019.levels_three
+public import Statements.P019.levels_two_factor
+public import Statements.P019.levels_two_guard
+public import Statements.P019.levels_zero
+public import Statements.P019.levels_zero_factor
+public import Statements.P019.levels_zero_guard
 public import Statements.P019.lower_liminf
 public import Statements.P019.lower_limsup
 public import Statements.P019.main_no_end

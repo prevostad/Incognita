@@ -15,6 +15,8 @@ The fourth one freezes the theorems on `Lift` (`thm:schedule`, `thm:exact`, `thm
 (8 statements), with the witnesses of a strong guard, of an admissible schedule and of a fragile class.
 The fifth one freezes the lemmas of the appendix on the duels and on `Lift` (`lem:chain` to `lem:plan`),
 `lem:lln` and `lem:boxlower` (14 statements). It adds no definition.
+The sixth one freezes `lem:levels`, `prop:guards` and `cor:ends` (13 statements), with one definition, the
+numbers of future ends that suffice for the exact constant.
 What the next ones add is in "Plan of the next pull requests" below.
 
 | Label | Kind | Lean name | Notes |
@@ -38,6 +40,7 @@ What the next ones add is in "Plan of the next pull requests" below.
 | def:cost | definition | Incognita.BatchedBandits.Lift.expectedCost, Incognita.BatchedBandits.Lift.maxExpectedCost | new (`Incognita/BatchedBandits/LiftFailures.lean`) |
 | def:bad | definition | Incognita.BatchedBandits.Lift.wrongVote, Incognita.BatchedBandits.Lift.wrongVerdicts, Incognita.BatchedBandits.Lift.atypicalCost, Incognita.BatchedBandits.Lift.guardFailure, Incognita.BatchedBandits.Lift.wrongRejection | new (`LiftFailures.lean`): $\mathcal B^1_j$ to $\mathcal B^4_j$ and $\mathcal R_k$; modelling decision 14 |
 | def:price | definition | Incognita.BatchedBandits.longGridClass, Incognita.BatchedBandits.classPriceFactor | new (`GridClasses.lean`), from P014's `worstFactor`; modelling decision 6 |
+| cor:ends | definition | Incognita.BatchedBandits.exactFutureEnds | new (`Incognita/BatchedBandits/FutureEnds.lean`): $k^\star(\mathcal F)$ is the least element of this set; modelling decision 23 |
 | thm:main | frozen | Incognita.Statements.P019.main_three_ends | (i); proof: Incognita.P019.main_three_ends |
 | thm:main | frozen | Incognita.Statements.P019.main_no_end | (ii); proof: Incognita.P019.main_no_end |
 | thm:main | frozen | Incognita.Statements.P019.main_optimal_box | (iii), its three claims; proof: Incognita.P019.main_optimal_box |
@@ -74,6 +77,19 @@ What the next ones add is in "Plan of the next pull requests" below.
 | lem:plan | frozen | Incognita.Statements.P019.planning | modelling decisions 20 and 21; proof: Incognita.P019.planning |
 | lem:lln | frozen | Incognita.Statements.P019.maximal_lln | proof: Incognita.P019.maximal_lln |
 | lem:boxlower | frozen | Incognita.Statements.P019.box_lower | its two claims; proof: Incognita.P019.box_lower |
+| lem:levels | frozen | Incognita.Statements.P019.levels_three | (i), $\mathtt{Lift}_3$; proof: Incognita.P019.levels_three |
+| lem:levels | frozen | Incognita.Statements.P019.levels_two_factor | (ii), $\mathtt{Lift}_2^{X,\varepsilon}$; proof: Incognita.P019.levels_two_factor |
+| lem:levels | frozen | Incognita.Statements.P019.levels_zero_factor | (iii), $\mathtt{Lift}_0^{X,\varepsilon}$; proof: Incognita.P019.levels_zero_factor |
+| lem:levels | frozen | Incognita.Statements.P019.levels_zero | (iv), $\mathtt{Lift}_0^\varepsilon$; proof: Incognita.P019.levels_zero |
+| lem:levels | frozen | Incognita.Statements.P019.levels_zero_guard | (v), $\mathtt{Lift}_0^\Psi$; proof: Incognita.P019.levels_zero_guard |
+| lem:levels | frozen | Incognita.Statements.P019.levels_two_guard | (vi), $\mathtt{Lift}_2^\Psi$; proof: Incognita.P019.levels_two_guard |
+| prop:guards | frozen | Incognita.Statements.P019.guard_bounded | (a), laws on $[0,1]$; proof: Incognita.P019.guard_bounded |
+| prop:guards | frozen | Incognita.Statements.P019.guard_heavy_tails | (a), heavy tails; proof: Incognita.P019.guard_heavy_tails |
+| prop:guards | frozen | Incognita.Statements.P019.guard_gaussian | (b); proof: Incognita.P019.guard_gaussian |
+| prop:guards | frozen | Incognita.Statements.P019.guard_exp_family | (c); modelling decision 22; proof: Incognita.P019.guard_exp_family |
+| cor:ends | frozen | Incognita.Statements.P019.ends_no_end | (i), its two classes; proof: Incognita.P019.ends_no_end |
+| cor:ends | frozen | Incognita.Statements.P019.ends_gaussian | (ii); proof: Incognita.P019.ends_gaussian |
+| cor:ends | frozen | Incognita.Statements.P019.ends_exp_family | (iii); modelling decision 22; proof: Incognita.P019.ends_exp_family |
 | lem:lln | lemma | Incognita.tendsto_measure_exists_mul_add_lt_sum_range | reused (`Incognita/ForMathlib/Probability/StrongLawDeviation.lean`), in a form that implies the paper's: $\mathbb P(\exists n,\ S_n>n(v+\delta)+\beta)\to0$ as $\beta\to\infty$, applied with $\delta=\zeta/(2c)$ and $\beta=\zeta L/2$. The proof of `thm:lower` uses its case of log-likelihood ratios, `Incognita.tendsto_infinitePi_exists_lt_sum_llr` |
 | lem:params | draft | Incognita.Exploration.P019.beta_mono, Incognita.Exploration.P019.duelLength_mono, Incognita.Exploration.P019.duelLength_le, Incognita.Exploration.P019.numDuels_mono, Incognita.Exploration.P019.le_numDuels_mul_beta, Incognita.Exploration.P019.numDuels_le, Incognita.Exploration.P019.maxSamples_mono, Incognita.Exploration.P019.maxSamples_le | draft, without `sorry`, in `Exploration/P019/DuelParams.lean`; $T_j\ge3$ is `Lift.three_le_duelLength`. The monotonicity of $J_j=\lceil\sqrt j\rceil$ is not stated |
 | lem:chain | draft | Incognita.Exploration.P019.iIndepFun_duelPulls (i), Incognita.Exploration.P019.chainCost_congr (ii), Incognita.Exploration.P019.expectedCost_mono (iii) | draft, without `sorry`, in `Exploration/P019/DuelLaw.lean`. (i): independence of the $\Xi_{j,\kappa}$ and their mean (the $Z_{j,\kappa}$ are functions of them). (ii): the costs depend only on the samples read; the numbers of samples are `chainRead_fst` and `chainRead_fst_add_snd` |
@@ -109,6 +125,7 @@ What the next ones add is in "Plan of the next pull requests" below.
 | `Lift.expectedCost`, `Lift.maxExpectedCost` | `Lift.expectedCost_mem_Icc`, `Lift.exists_maxExpectedCost_eq` |
 | `Lift.wrongRejection` | `Lift.wrongRejection_subset` ($\mathcal R_k\subset\mathcal B^2_{i_k}$), `Lift.wrongRejection_zero` |
 | `longGridClass`, `classPriceFactor` | witness `doublyExp_mem_longGridClass`, exclusion `sequential_notMem_longGridClass`; `longGridClass_subset_gridClass`, `classPriceFactor_unitLaws_le` (relations to P014) |
+| `exactFutureEnds` | witness `Incognita.P019.zero_mem_exactFutureEnds` (no future end is needed for the class $\{\delta_0,\delta_{1/2}\}$, where the constant is $x^2/\infty=0$); `exactFutureEnds_mono` (the set is closed upwards, since $\mathcal M_k\subset\mathcal M_{k'}$). No exclusion is proved: that $1$ is not in the set for the Gaussian laws is a part of the frozen `ends_gaussian` |
 
 The witnesses of the hypotheses of the frozen statements are in `Incognita/P019/Witnesses.lean`. Most of them
 use one class, `bernLaws` (the laws $\mathrm{Ber}(q)$, $q\in[0,1)$), KL-UCB as the box, and the instance
@@ -126,7 +143,11 @@ $(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. The other ones:
 - the lemmas on `Lift` (`planning_satisfiable`): the constants $c_{c,o}$ of $\mathcal B^4_j$ come from the
   strong guard `meanGuard` (`exists_guard_constants`), and a run of `Lift` exists for all seeds and stacks
   (`exists_lift_run`, by recursion on the rounds);
-- `votes`, `one_duel` and `maximal_lln`: the coordinates of an infinite product of probability measures.
+- `votes`, `one_duel` and `maximal_lln`: the coordinates of an infinite product of probability measures;
+- `lem:levels` (`levels_two_guard_satisfiable`): the grid $2^{2^{\ell-1}}$, whose ratios tend to $2$, satisfies the
+  conditions of the six parts, with $X=2$;
+- the exponential families (`ends_exp_family_satisfiable`): $\rho=\mathcal N(0,1)$, with $\Theta=(0,\infty)$ for the
+  first case and $\Theta=\mathbb R$ for "otherwise". `guard_bounded` and `guard_gaussian` have no hypothesis.
 
 `non_vacuity` is empty in the catalogue entries of the definitions that no frozen statement names.
 
@@ -231,6 +252,24 @@ $(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. The other ones:
     Definition `def:bad`. In (ii) the schedule plays no role, and both cases say that `Ψ` is a guard. In
     (iii) $\eta$ and $C_1$ "depend on $\nu$ and $\Psi$ only": they are chosen before the box, $\beta_0$, the
     grid and the schedule. In `lem:plan`, $\mathcal B^4_j$ is a variable `B₄`, empty in the case (a).
+22. **The classes of `prop:guards` and `cor:ends`.** The laws on $[0,1]$ are `unitLaws`, the heavy-tailed ones
+    are P007's `momentLaws γ D`, the Gaussian ones are `gaussianLaws`, each with the paper's condition on the
+    mean. The law $P_\theta$ of an exponential family is LMLExplore's `ρ.expFamily id θ`, the normalised
+    $e^{\theta y}\rho(dy)$, and $\Theta$ is a non-empty open order-connected set contained in
+    `integrableExpSet id ρ`: an open interval, bounded or not, on which the densities exist. A canonical regular
+    family is one whose natural parameter set `integrableExpSet id ρ` is open (it is always an interval), and
+    the full family is the case $\Theta=$ `integrableExpSet id ρ`. "$\rho$ is not a point mass" is LMLExplore's
+    condition that the identity is not `ρ`-almost everywhere constant. `cor:ends`(iii) does not have this
+    hypothesis, so the statement only asks for $\rho\ne0$: for a point mass, the class has one law and the
+    atom condition holds, so the claim is $k^\star=0$, which is true since no arm is sub-optimal.
+23. **The number $k^\star(\mathcal F)$.** `exactFutureEnds α F` is the set of the natural numbers `k` for which a
+    learner of $\mathcal M_k$ has the limit of `cor:ends`. The statements say `IsLeast … 0` and `IsLeast … 2`
+    instead of an equality for an infimum, whose value on the empty set would be `0`. The set depends on the
+    arms `α`; "whatever $K$" is the quantifier on `α` in the statements.
+24. **The lemma on the levels.** "Its schedule is admissible" is `IsSchedule g` and `IsAdmissible K β₀`: (S2)
+    depends on $\beta_0$, which is any real at least 1. Every limit in `t` is over all the rounds. The
+    claims are about the schedule only, so the box is arbitrary; "for every guard `Ψ`" is "for every class
+    and every guard for it".
 
 ## Back-translations
 
@@ -381,6 +420,42 @@ uniform in everything that is quantified after it.
 - `box_lower`: for a box logarithmic on `F` and `P, Q ∈ F` with $m(P)<m(Q)$, the liminf of $E[N_1(T)]/\log T$ on
   the instance `(P, Q)` is at least $1/$`dInf F P m(Q)`, and this `dInf` is positive. Differences with
   `lem:boxlower`: none.
+- `levels_three`: for a numbering `e` of `K ≥ 2` arms, any box and `β₀ ≥ 1`, the family `liftThree e box β₀` is in
+  $\mathcal M_3$. On every grid with eventually bounded ratios and long batches, the four sequences `threeEnds g`
+  form a schedule that is admissible for `K` and `β₀`, and their level at the round $t_\ell$ is
+  $\lceil\log t_{\ell+2}\rceil$ for every $\ell\ge1$. Differences with `lem:levels`(i): none but the form.
+- `levels_two_factor`: for `X ≥ 1` and `ε > 0`, `liftTwoFactor e box β₀ X ε` is in $\mathcal M_2$. On every grid with
+  long batches and limsup of the ratios at most `X`, `twoEnds g X ε` is an admissible schedule whose level at
+  $t_\ell$ is $\lceil(1+\varepsilon)X\log t_{\ell+1}\rceil$ for $\ell\ge1$. This is `lem:levels`(ii).
+- `levels_zero_factor`: for the same `X` and `ε`, `liftZeroFactor e box β₀ X ε` is in $\mathcal M_0$. On every grid
+  with limsup of the ratios at most `X`, without a condition on the batches, the schedule without future ends of
+  constant factor `X` is admissible and its level at `t`, divided by $\log t$, tends to $(1+\varepsilon)X^2$. This
+  is `lem:levels`(iii).
+- `levels_zero`: for `ε > 0`, `liftZero e box β₀ ε` is in $\mathcal M_0$. For every `x ≥ 1` and every grid whose
+  ratios tend to `x`, the schedule without future ends, whose factors are the ratios of the doubled grid, is
+  admissible and the limsup of the level at `t` over $\log t$ is at most $(1+\varepsilon)x^2$. This is
+  `lem:levels`(iv). `levels_zero_guard`: the same for `liftZeroGuard e box β₀ Ψ`, `Ψ` a guard of some class, with
+  `ε = 0`, confidences `1` and the bound $x^2$. This is `lem:levels`(v).
+- `levels_two_guard`: for `Ψ` a guard of some class, `liftTwoGuard e box β₀ Ψ` is in $\mathcal M_2$. For every
+  `x ≥ 1` and every grid with long batches whose ratios tend to `x`, `forecast g` is an admissible schedule, its
+  confidences tend to 0 and its level at $t_\ell$ over $\log t_\ell$ tends to $x^2$. This is `lem:levels`(vi).
+- `guard_bounded`: the set of the probability measures on $[0,1]$ of mean smaller than 1 has a strong guard.
+  `guard_heavy_tails`: for `γ, D > 0`, so does the set of the probability measures with
+  $\int|y|^{1+\gamma}dP\le D$ and mean smaller than $D^{1/(1+\gamma)}$. Together they are `prop:guards`(a).
+- `guard_gaussian`: the set of the Gaussian laws of positive variance has a guard and is fragile. This is
+  `prop:guards`(b).
+- `guard_exp_family`: let `ρ` be a measure on the reals for which the identity is not almost everywhere constant,
+  and `Θ` a non-empty open order-connected set of reals at which $e^{\theta y}$ is `ρ`-integrable. The set `F` of the
+  normalised laws $e^{\theta y}\rho(dy)$, $\theta\in\Theta$, has a guard. If `Θ` is bounded below, or if the
+  support of `ρ` has a least element of positive mass, `F` has a strong guard. If neither holds, `F` is
+  fragile. Differences with `prop:guards`(c): none but the form (decision 22).
+- `ends_no_end`: for `K ≥ 2` arms, `0` is the least element of `exactFutureEnds` for the class of `guard_bounded`,
+  and for the one of `guard_heavy_tails` for all `γ, D > 0`. `ends_gaussian`: `2` is its least element for the
+  Gaussian laws of positive variance. These are `cor:ends`(i) and (ii).
+- `ends_exp_family`: let `ρ` be non-zero with an open set of reals at which $e^{\theta y}$ is integrable, and let
+  `Θ` be a non-empty open order-connected subset of it. For `K ≥ 2` arms and the same `F`, the least element is
+  `0` if one of the two conditions of `guard_exp_family` holds, and `2` if neither does. Differences with
+  `cor:ends`(iii): none but the form (decision 22).
 
 ### Definitions
 
@@ -448,18 +523,24 @@ The definitions of this paper, read back from Lean alone:
   Definition `def:bad`, with the constants `b c o` in `guardFailure`.
 - `classPriceFactor F π ν a X`: the supremum, over the grids with long batches and
   `limsup x_ℓ ≤ X`, of the limsup of `𝒦_F(ν_a, m⋆) E[N_a(t_ℓ)] / log t_{ℓ+2}`.
+- `exactFutureEnds α F`: the natural numbers `k` for which one family `π` in `𝓜_k`, for the arms `α`, satisfies,
+  for every real `x ≥ 1`, every grid with long batches whose ratios tend to `x`, every instance `ν` of laws of
+  `F` and every arm `a` of positive gap: `E[N_a(t_ℓ)] / log t_ℓ` tends to `x² / dInf F (ν a) m⋆`, in `[0, ∞]`.
 
 ## Plan of the next pull requests
 
 Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:between`, `prop:free`,
 `thm:schedule`, `thm:exact`, `thm:price`, `lem:params`, `lem:chain`, `lem:votes`, `lem:oneduel`, `lem:errors`,
-`lem:gain`, `lem:service`, `lem:leader`, `lem:plan`, `lem:lln`, `lem:boxlower`.
+`lem:gain`, `lem:service`, `lem:leader`, `lem:plan`, `lem:lln`, `lem:boxlower`, `lem:levels`, `prop:guards`,
+`cor:ends`.
 
-1. `lem:levels` (for the six schedules, with the existing definitions); `prop:guards` and `cor:ends`, with the
-   classes of `cor:families` that they need;
-2. `cor:families`, with its classes (heavy tails, exponential families by LMLExplore's
-   `Measure.expFamily`);
-3. the remaining definitions `def:pairbox`, `def:unlift`, `def:medians`, and the lemmas of the reductions:
+1. `cor:families`: for each of its four classes, all pairs are regular, and there is an optimal box which is the
+   policy that the corollary names; the values of $\mathcal K_a$ in (b) and (c); and the sentence on `thm:main`(iii).
+   The policies are index policies (`Incognita.StochasticBandits.IsIndexPolicy`), which says nothing of the ties,
+   and IMED (`IsIMED`) for (a). New definitions: the indices of KL-UCB for the exploration function of [CGMMS13]
+   (with LMLExplore's `Measure.expFamilyUpper`), of the policy of [CHK18] and of that of [AJK21]. The classes are
+   those of decision 22;
+2. the remaining definitions `def:pairbox`, `def:unlift`, `def:medians`, and the lemmas of the reductions:
    `lem:pairbox`, `lem:unlift`.
 
 ## Notes on the proofs

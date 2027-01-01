@@ -16,6 +16,7 @@ public import Incognita.BatchedBandits.Duels
 public import Incognita.BatchedBandits.EmpiricalArms
 public import Incognita.BatchedBandits.ExampleLearners
 public import Incognita.BatchedBandits.FEML
+public import Incognita.BatchedBandits.FutureEnds
 public import Incognita.BatchedBandits.GapUniform
 public import Incognita.BatchedBandits.Grid
 public import Incognita.BatchedBandits.GridClasses

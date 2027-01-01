@@ -1,0 +1,42 @@
+/-
+Copyright (c) 2026 Incognita contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Incognita contributors
+-/
+module
+
+public import Incognita.BatchedBandits.LiftLevels
+
+/-! # P019, `lem:levels`(ii): the schedule of `Lift_2^{X,ε}` is admissible
+
+One frozen statement of the paper P019 (`papers/P019-sequential-to-batched`); its docstring gives
+the statement in words and every difference of form with the paper. -/
+
+@[expose] public section
+
+open MeasureTheory ProbabilityTheory Filter Learning Bandits Incognita.BatchedBandits
+  Incognita.StochasticBandits
+
+/-- [INC-P019, Lemma `lem:levels`(ii)] Let `K ≥ 2`, `ε > 0` and `X ≥ 1`. The learner `Lift_2^{X,ε}`
+belongs to `𝓜_2`. On every grid of `𝒢_X`, its schedule is admissible, and
+`λ_{t_ℓ} = ⌈(1 + ε) X log t_{ℓ+1}⌉` for every `ℓ ≥ 1`.
+
+The conventions common to the frozen statements of P019 are in the docstring of
+`Incognita.Statements.P019.main_three_ends`.
+* `𝒢_X` is `longGridClass K X` (Definition `def:price`).
+* The schedule is `D = LiftSchedule.twoEnds g X ε`, with `λ_t = D.level t`.
+  "Its schedule is admissible" is `D.IsSchedule g`, the first list of Definition `def:schedule`, and
+  `D.IsAdmissible K β₀`, (S1)–(S3), where `β₀ ≥ 1` is the parameter of Definition `def:params`.
+* The learner for imposed grids is the family `g ↦ liftTwoFactor e box β₀ X ε g`, for any box: the
+  lemma uses no property of the box. -/
+theorem Incognita.Statements.P019.levels_two_factor {α : Type*} [Fintype α] [DecidableEq α]
+    [Nonempty α] [MeasurableSpace α] [MeasurableSingletonClass α] (hK : 2 ≤ Fintype.card α)
+    (e : Fin (Fintype.card α) ≃ α) (box : Algorithm Unit (Fin 2) ℝ) {β₀ : ℝ} (hβ₀ : 1 ≤ β₀)
+    {X : ℝ} (hX : 1 ≤ X) {ε : ℝ} (hε : 0 < ε) :
+    InfoModel (2 : ℕ∞) (liftTwoFactor e box β₀ X ε) ∧
+      ∀ g ∈ longGridClass (Fintype.card α) X,
+        (LiftSchedule.twoEnds g X ε).IsSchedule g ∧
+        (LiftSchedule.twoEnds g X ε).IsAdmissible (Fintype.card α) β₀ ∧
+        ∀ ℓ, 1 ≤ ℓ → (LiftSchedule.twoEnds g X ε).level (g.t ℓ) =
+          ⌈(1 + ε) * X * Real.log (g.t (ℓ + 1))⌉₊ := by
+  sorry
