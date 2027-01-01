@@ -29,3 +29,5 @@ A Walsh process as a time change of independent reflecting processes, where the 
 ## Where Incognita uses it
 
 `catalogue/attribution/P017.md`: source for the structure of `lem:spider` with any number of legs and unequal proportions.
+
+`papers/P017-price-of-unknown-horizon/` (version 3): after `def:spider`, `sec:attribution` (Theorem 2.1).

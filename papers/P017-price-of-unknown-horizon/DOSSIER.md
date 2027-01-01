@@ -1,4 +1,4 @@
-# Dossier of P017-price-of-unknown-horizon, version 2
+# Dossier of P017-price-of-unknown-horizon, version 3
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF.
 
@@ -93,6 +93,27 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
   *Attempt:* the tail bounds are at a fixed instance as $T\to\infty$, and give no lower bound of order $\sqrt T$ that is uniform over
   the instances. The paper cites both.
 
+Added in version 3, from the attribution audit (`catalogue/attribution/P017.md`):
+
+- **[CB97, Theorem 4.6.3 and Appendix C]** (1997; prediction with expert advice): restarts with a guess multiplied by $c$. The factor
+  $\sqrt{c(c-1)}/(\sqrt c-1)$ is least at $c=\varphi^2$, where it is $\varphi^{3/2}/(\varphi-1)=\varphi^{5/2}$ (the last equality is ours). It is the optimisation of
+  `prop:value`(iii), before [EGKR11] and [BK18]; the quantity guessed is the loss of the best expert, not the time. *Attempt to derive `thm:main`:*
+  it is an upper bound for one way to lose the knowledge of a parameter. It gives $\mathrm W_K\le\varphi^{5/2}\mathrm V_K$ with our proof, and no lower bound.
+- **[MV94, Section 6]** (1994; $d$ independent Brownian arms with the same increasing reward function, discounted): the optimal strategy follows the leader, and
+  $B_{T^*}(t)=\xi_t-\frac1dL_te$, stated without proof. This is (S1) of `def:spider` with $w=\frac1de$. The relations that determine $T^*$ are credited there to [Man87].
+  **[EKK97, Section 8]** (1997): with different rewards, at most one excursion $S_i$ is positive at a time, and $\sum_iS_i$ is a reflecting Brownian motion by the Skorokhod
+  problem, as in Step 4 of the proof of `lem:spider`. For two arms with $\nu_2(\alpha x)=\nu_1(x)$, $S_1-S_2$ is a skew Brownian motion, with unequal weights when $\alpha<1$.
+  **[BZZ22, Theorem 2.1]** (arXiv 2022): a Walsh diffusion with $N$ legs and proportions $\alpha_i>0$ is a time change of independent reflecting diffusions, whose clocks solve
+  $\sum_is_i=t$, $L^i(s_i)/\alpha_i=L^j(s_j)/\alpha_j$. *Attempt to derive `lem:spider`:* (i) to (iii) follow once the process is known to be a Walsh Brownian motion with the
+  proportions $\pi_j$. None of the three sources says that (S1) and (S2) force this, with weights of any sign and an unknown orientation of the legs (Steps 1 to 3); nor do they have the
+  payoff (iv). In these works the leader is the arm with the best index, for a discounted reward; they compare no policies at a tie, so `lem:optspider` and `thm:strict` do not follow.
+- **[GW92]**, as reported by [Yu11, Section 1], and **[Yu11, Theorem 2, Corollary 2]**: at equal prior means, the arm with the smaller prior weight has the larger Gittins index (GW92:
+  Bernoulli arms with Beta priors, normal arms with normal priors; Yu11: exponential families, and the value of the bandit). *Attempt to derive `lem:informative`:* the arms are independent there,
+  while $\rho$ is only exchangeable and carried by $\sum_kg_k=0$; and a comparison of values says nothing on $\mathrm q_i$ and $\mathrm q_k$.
+- **[Bat83]**, as reported by [KK23, Section 1, the text after Corollary 3.10 and Section 4]: for two Bernoulli arms with means of sum 1 and the uniform prior, the myopic policy is Bayes optimal and the
+  leading term of the Bayesian pseudoregret is $.265\sqrt T$. This is the value of `prop:known-average`, divided by 2. **[FvZ70, abstract]**: the asymptotic minimax risk of two Bernoulli arms is between
+  $0.265N^{1/2}$ and $0.376N^{1/2}$; the lower bound comes from the optimal symmetric strategy for $\alpha+\beta=1$. Neither considers an unknown horizon.
+
 ## Sanity checks
 
 - $K=1$: no regret, both constants are $0$; `thm:strict` needs $K\ge2$.
@@ -135,7 +156,7 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
 
 ## Searches
 
-All on 2026-12-27.
+All on 2026-12-27, except the last item.
 
 - "anytime vs fixed horizon minimax regret constant stochastic multi-armed bandit unknown horizon price
   exact constant sqrt(T)": orders only ([DP16], [BK18]).
@@ -159,6 +180,9 @@ All on 2026-12-27.
 - Revision round 2: "Bradt Johnson Karlin 1956 ..." (two queries) and "Feldman 1962 \"Contributions to the two-armed bandit problem\"
   myopic": records of [BJK56] and [Fel62], and [CLZ22], which describes them. "symmetric two-armed Gaussian bandit known sum of means
   diffusion Brownian limit myopic policy minimax every horizon Bather 1983": [KK23] only; no statement in a Gaussian limit game.
+- Version 3 (2027-01-01): the sources come from the 35 queries of the attribution audit (`catalogue/attribution/P017.md`). Three queries were added, to open them: "Mandelbaum Vanderbei
+  "Brownian Bandits" pdf manuscript 1993 ..." (then the manuscript, on the page of R. J. Vanderbei); "Gittins Wang 1992 "The Learning Component of Dynamic Allocation Indices" abstract ..."
+  (abstract only, which agrees with Yu11); "Fabius van Zwet 1970 "Some Remarks on the Two-Armed Bandit" abstract ... "0.265" "0.376" ..." (excerpts only, which agree with the abstract).
 
 ## Reading notes
 
@@ -171,7 +195,7 @@ All on 2026-12-27.
 - [LS14]: arXiv v2, Sections 1 to 4.2 (Theorems 2 and 3 as statements). The proofs were not read.
 - [EGKR11]: arXiv v1, Section 3 (Theorem 5 as a statement and the remark after it).
 - [BK18]: arXiv v1, Section 3.1 (practical considerations) and Corollary 10. [ACF02]: Section 2 (UCB2, Figure 2, Theorem 2 as a statement).
-- [Yu11]: the abstract page only; cited as "see also".
+- [Yu11]: for version 3, arXiv v1, Section 1, Theorem 2 and Corollary 2 (statements), Section 8 (until version 2, the abstract page only).
 - [Adu25], [Adu26] (v3; a version 4 of 22 December 2026 exists and was not read), [HP23], [Kol11], [Kol17], [Kol20], [SA11], [AMS09]:
   through the notes of `literature/`, not opened again.
 - INC-P009 (version 2): Theorem 4.1 as a statement.
@@ -180,8 +204,23 @@ All on 2026-12-27.
 - [CLZ22]: arXiv v1, abstract and Section 1. [BJK56], [Fel62]: the pages of Project Euclid came back empty, not read. [Rod78]: not read.
 - [Kol17a], [DS58], [Kie57], [Ste56], [Man87]: not read; cited as "see also" ([Kie57], [Ste56] and [Man87] from the source list of P001).
 - [KS91], [RY99], [Kni71] are cited for textbook facts or for priority, not read in this session.
+- For version 3 (2027-01-01), text layers: [CB97], author's copy, Section 4.6 from Lemma 4.6.1, the start and the end of Appendix C; [MV94], authors' manuscript, Section 6; [EKK97], authors' preprint, Section 8,
+  (8.6) to (8.12) and (8.16) to (8.20), acknowledgements; [BZZ22], arXiv v4, the passages of Section 1 on bandits and on skew Brownian motion, Assumption 2.1, Theorem 2.1; [KK23], arXiv v5, Section 1 (the Bayesian setting and the list of advances), the text
+  after Corollary 3.10, Section 4 (start). The printed versions of [MV94], [EKK97] and [BZZ22] were not compared.
+- [FvZ70]: the abstract only, rebuilt from the index of OpenAlex. [GW92], [Bat83]: not read (no accessible text); cited as "see also", through [Yu11] and [KK23].
 
 ## Changes
+
+**Version 3 (2027-01-01, revise, claude-opus-5-6, source correction).** It answers the attribution audit `catalogue/attribution/P017.md`. No definition, assumption, statement, proof, figure, open question, label, macro or
+`\uses` changes. The changes are:
+
+- `sec:setting`, after `prop:value`: the ratio $\varphi^2$ and the factor $\varphi^{5/2}$ credited to [CB97], before [EGKR11] and [BK18].
+- `tab:comparison`, row "Two Bernoulli arms, means of sum 1": [Bat83] for the Bayesian value.
+- `sec:strict`, after `prop:known-average`: the value $0.265$ credited to [Bat83] (through [KK23]) and [FvZ70]; this part is now a paragraph of its own.
+- `sec:overview`, "Where the difficulty lies": [MV94] for the structure of the rewards near a tie.
+- `sec:local-game`, after `def:spider`: a new paragraph on [MV94], [EKK97] and [BZZ22].
+- `sec:attribution`: three rows changed (restarts, posterior dispersions, Brownian motion on rays); page breaks before the tables.
+- `refs.bib`: Bat83, BZZ22, CB97, EKK97, FvZ70, GW92, MV94. Title block: the date and the footnote on the versions.
 
 **Version 2 (2026-12-27, revise, claude-opus-5-6, erratum E1, found by `formalize-statements`).** A missing sign condition on the
 constant $c$ of the local instances. No label is added or removed. Node by node:

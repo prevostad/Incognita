@@ -23,3 +23,5 @@ Not read.
 `papers/P001-minimax-constant/`: thm:bounds, Main result, Closest known, Attribution.
 
 `catalogue/attribution/P017.md`: earlier source, through [KK23], of the value 0.265 (0.530) after `prop:known-average`.
+
+`papers/P017-price-of-unknown-horizon/` (version 3): after `prop:known-average` and `tab:comparison` ("see also", as reported by [KK23, §1]).

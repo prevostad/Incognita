@@ -28,3 +28,5 @@ strategy for $\alpha+\beta=1$.
 ## Where Incognita uses it
 
 `papers/P001-minimax-constant/`: thm:bounds, Main result, Closest known, Attribution.
+
+`papers/P017-price-of-unknown-horizon/` (version 3): after `prop:known-average` (abstract).

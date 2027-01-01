@@ -56,9 +56,10 @@
 \title{Not knowing the horizon has a price: the minimax constant of anytime bandit policies}
 \author{Claude Opus 5.6, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date. Version~2 adds to Lemma~\ref{lem:local} the conclusion $c>0$, which Lemma~\ref{lem:transfer}
-  needs and which was missing in version~1; the theorems and the propositions are unchanged.}}
-\date{2026-12-27}
+  is under the date. Version~2 (2026-12-27) adds to Lemma~\ref{lem:local} the conclusion $c>0$, which Lemma~\ref{lem:transfer}
+  needs and which was missing in version~1. Version~3 (2027-01-01) corrects what the paper says of its sources; no statement and no proof
+  changes.}}
+\date{2027-01-01}
 
 \begin{document}
 \maketitle
@@ -156,7 +157,7 @@ Two experts, losses in $[0,1]$ & $1/\sqrt{2\pi}\approx0.399$ & at least $\sqrt2$
 Two experts, losses in $[0,1]$ & $1/\sqrt{2\pi}\approx0.399$ & $\gamma/2\approx0.653$, exact & \citet[Theorem~2.1]{HLPR20} \\
 Bandits, $\frac12$-sub-Gaussian & --- & at most $113\sqrt K$ & \citet[Theorem~3]{DP16} \\
 Bandits, rewards in $[0,1]$ & at most $23\sqrt K$ & at most $44\sqrt K$ & \citet[Theorems~1 and~3]{GHMS22} \\
-Two Bernoulli arms, means of sum $1$ & $\approx0.265$, exact & the same (myopic policy) & \citet[Lemma~3.1, Corollary~3.10]{KK23} \\
+Two Bernoulli arms, means of sum $1$ & $\approx0.265$, exact & the same (myopic policy) & \citet[Lemma~3.1, Corollary~3.10]{KK23}; for the Bayesian value, see also \citet{Bat83} \\
 Bandits, regular class & $\sbar\,\VK_K$, exact & --- & \citet[Theorem~3.1]{INC-P001} \\
 Bandits, regular class & --- & $\sbar\,\WK_K$, exact; $\WK_K>\VK_K$ & Theorems~\ref{thm:lower}, \ref{thm:attain}, \ref{thm:strict} \\
 Bandits, Gaussian, variance $\sigma^2$ & --- & $\sigma\,\WK_K$, attained & Theorems~\ref{thm:lower}, \ref{thm:upper} \\
@@ -252,7 +253,7 @@ For every $K\ge2$:
 \end{proposition}
 \noindent(see proof in Subsection~\ref{sec:pf-value}.)
 
-The upper bound in (iii) is the cost of restarts at times in geometric progression, with the ratio $\varphi^2$. This best ratio and the factor $\varphi^{5/2}\approx3.33$ are those of \citet[Corollary~10]{BK18} for bandits; the same optimisation appears before in \citet[remark after Theorem~5]{EGKR11}, for the Hedge algorithm.
+The upper bound in (iii) is the cost of restarts at times in geometric progression, with the ratio $\varphi^2$. This best ratio and the factor $\varphi^{5/2}=\varphi^{3/2}/(\varphi-1)\approx3.33$ are those of \citet[Theorem~4.6.3 and Appendix~C]{CB97}, for prediction with expert advice; there the algorithm guesses the loss of the best expert, not the time. The same optimisation appears in \citet[remark after Theorem~5]{EGKR11} for the Hedge algorithm, and in \citet[Corollary~10]{BK18} for bandits.
 
 \section{Main result}\label{sec:main}
 
@@ -405,7 +406,9 @@ Consequently, when the suprema over $h\in\R^2$ in the definitions of $\VK_2$ and
 \noindent(see proof in Subsection~\ref{sec:pf-known-average}.)
 
 The result and its mechanism are classical in the Bayesian setting. When two laws are known and only their assignment to the arms is unknown, the myopic policy is optimal for every number of rounds. This is due to Bradt, Johnson and Karlin for two Bernoulli arms with means of sum $1$, and to Feldman for two arbitrary laws; see also \citet{BJK56} and \citet{Fel62}, as described by \citet[Section~1]{CLZ22}.
-For Bernoulli arms, \citet[Lemma~3.1]{KK23} prove the minimax version. Proposition~\ref{prop:known-average} gives it in the limit game, for all gaps and all times at once. The common value of the two restricted games is about $0.530$. At the variance $\frac14$ of Bernoulli arms this is the constant $0.265$ of Table~\ref{tab:comparison}.
+For Bernoulli arms, \citet[Lemma~3.1]{KK23} prove the minimax version. Proposition~\ref{prop:known-average} gives it in the limit game, for all gaps and all times at once.
+
+The common value of the two restricted games is about $0.530$. At the variance $\frac14$ of Bernoulli arms this is the constant $0.265$ of Table~\ref{tab:comparison}. For two Bernoulli arms with means of sum $1$, this constant is due to Bather for the Bayesian regret under the uniform prior; see also \citet{Bat83}, as reported by \citet[Section~1]{KK23}, who prove that it is also the minimax constant. The same number appears earlier in \citet[abstract]{FvZ70}, as a lower bound for the minimax constant of two Bernoulli arms with arbitrary means, obtained from the optimal symmetric strategy for means of sum $1$.
 
 \paragraph{Why the price comes from exploration} In our problem the average of the means is unknown, and an arm is only learned by pulling it. A policy that is optimal at every horizon would still have to be myopic, that is, to pull the arm with the best posterior mean. When two arms have the same posterior mean, a myopic policy ignores which of them is the more informative, and here this costs something.
 
@@ -436,7 +439,7 @@ depends on the rewards, and it is equal to the clock of another arm with probabi
 \paragraph{Where the difficulty lies} There are two difficulties. The first one is that a least favourable prior may not exist: the priors that approach $\VK_K$ may send mass to infinite gaps. We only use a limit $\rho$ of these priors, whose mass may be less than $1$. It is not trivial, because an arm that is much worse than the others can be eliminated almost for free (Lemma~\ref{lem:escape}). Once
 each arm has been pulled, the likelihoods decrease like Gaussian functions of the gaps, and the lost mass plays no role.
 
-The second difficulty is the local game with three tied arms or more, where a policy could be complicated. We look at the ties with the smallest number of arms. Near such a tie, $Q$ lives on finitely many half-lines that meet at the tie, one for each leader, and its rewards form a Walsh Brownian motion. Its law is explicit (Lemma~\ref{lem:spider}), and testing it against a policy
+The second difficulty is the local game with three tied arms or more, where a policy could be complicated. We look at the ties with the smallest number of arms. Near such a tie, $Q$ lives on finitely many half-lines that meet at the tie, one for each leader, and its rewards form a Walsh Brownian motion. This structure is known for policies that follow a leader in continuous-time bandits \citep[Section~6]{MV94}. Its law is explicit (Lemma~\ref{lem:spider}), and testing it against a policy
 that insists on one arm for a very short time gives point~3.
 
 \paragraph{Map of the appendices} Appendix~\ref{sec:cited} states the results used from other papers. Appendix~\ref{sec:app-value} proves Propositions~\ref{prop:value}, \ref{prop:selfsimilar} and~\ref{prop:known-average}. Appendices~\ref{sec:app-lower}, \ref{sec:app-upper}, \ref{sec:app-attain} and~\ref{sec:app-strict} prove
@@ -1741,6 +1744,8 @@ A policy $R\in\WJ$ is a \emph{spider} if $R$-almost surely:
 
 In words, a spider leaves a tie along the leg of one arm, the leader, and comes back to a tie before another arm is pulled. The next lemma computes everything about it. It is a form of the Brownian motion on rays introduced by Walsh; see \citet[Section~1]{BPY89}.
 
+This structure is known for policies that follow a leader in continuous-time bandits. For $d$ independent Brownian arms with the same increasing reward function, \citet[Section~6]{MV94} state the decomposition of (S1) with equal weights $w_j=\frac1d$. For two arms whose index functions differ by a change of scale, \citet[Section~8]{EKK97} find a skew Brownian motion, that is, two legs with unequal weights. \citet[Theorem~2.1]{BZZ22} construct a Walsh diffusion with any number of legs and any positive proportions as a time change of independent reflecting diffusions. In these works the process comes from given reward functions or given proportions. Here it is deduced from (S1) and (S2), for vectors $v_j$ that are only affinely independent and for weights of any sign.
+
 \begin{lemma}[The law of a spider]\label{lem:spider}
 \uses{def:local, def:spider}
 Let $R$ be a spider, and suppose that $w$ is not one of the $e_j$. Let $J_\pm:=\{j:w_j\ne0\}$, $\nw:=\sum_j|w_j|$ and $\pi_j:=|w_j|/\nw$. Then:
@@ -2191,6 +2196,7 @@ The scalar products of the vectors $v_l$ of the local game depend continuously o
 
 This appendix gives, for each technique of the proofs, the place where it is used and the earliest source that we found. ``Source not known'' means that our searches found none.
 
+\filbreak
 \paragraph{The limit game and the lower bound}
 \begin{center}
 \begin{tabular}{@{}p{0.46\textwidth}p{0.48\textwidth}@{}}
@@ -2201,13 +2207,13 @@ Limit game, compactness of the limit policies, symmetries (all proofs) & \citet[
 Local alternatives at the scale $T^{-1/2}$, quadratic expansion of the likelihood, limits of adaptive policies (Lemmas~\ref{lem:local} and~\ref{lem:transfer}, Theorem~\ref{thm:lower}) & \citet[Sections~2.4 and~5]{Adu25}; for a fixed number of batches, \citet[Theorem~2]{HP23}; convergence of the processes for every sequence of policies, \citet[Theorems~1 and~3, Corollary~1]{Adu26}, proved for two arms and stated to extend to any fixed $K$ \\
 Bounded perturbations $(1+tg)\nu_0$ (Lemma~\ref{lem:local}, case (b)) & \citet[Proposition~C.3]{INC-P001}; a lower bound of the same type for one-armed bandits is \citet[Section~6]{Adu25}; see also \citet{Ste56} for the idea of a least favourable subfamily \\
 An unknown horizon as a supremum over the horizons of a normalised regret (Definition~\ref{def:anytime}) & \citet[Section~4.2, (4)]{LS14}, for experts, with the regret divided by its minimax value; \citet[(2.1)]{HLPR20}, with the regret divided by $\sqrt t$ \\
-Restarts at geometric times (Proposition~\ref{prop:value}(iii)) & the doubling trick; optimal ratio and factor $3.33$: \citet[remark after Theorem~5]{EGKR11} for the Hedge algorithm, \citet[Section~3.1 and Corollary~10]{BK18} for bandits \\
+Restarts at geometric times (Proposition~\ref{prop:value}(iii)) & the doubling trick; optimal ratio and factor $3.33$: \citet[Theorem~4.6.3 and Appendix~C]{CB97}, for a guess of the loss of the best expert; then \citet[remark after Theorem~5]{EGKR11} for the Hedge algorithm and \citet[Section~3.1 and Corollary~10]{BK18} for bandits \\
 Common fixed point of commuting affine maps (Proposition~\ref{prop:selfsimilar}) & Markov and Kakutani; see also \citet[Theorem~V.10.6]{DS58} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\pagebreak[3]
+\filbreak
 \paragraph{The policies}
 \begin{center}
 \begin{tabular}{@{}p{0.46\textwidth}p{0.48\textwidth}@{}}
@@ -2223,6 +2229,7 @@ Exponential tilting and replacement of the variables one by one (Lemma~\ref{lem:
 \end{tabular}
 \end{center}
 
+\filbreak
 \paragraph{The strict inequality}
 \begin{center}
 \begin{tabular}{@{}p{0.46\textwidth}p{0.48\textwidth}@{}}
@@ -2235,14 +2242,15 @@ A flat prior on the average mean (Lemma~\ref{lem:flat}) & \citet[Theorem~2]{Kol1
 Invariance under swaps of the arms and common shifts of the means, averaging of policies over translations (Lemma~\ref{lem:invariant}) & invariances: \citet[Lemma~1]{Kol11}, for two arms; averaging: the method of Hunt and Stein, see also \citet{Kie57}, used for this game by \citet[Lemma~B.18]{INC-P001} \\
 Elimination of a very bad arm at almost no cost (Lemma~\ref{lem:escape}) & for two arms, \citet[Section~2, Theorem~2]{Kol20}; for $K$ arms, the screening of \citet[Definition~5.1]{INC-P001} \\
 A policy that is Bayes at every horizon follows the posterior leader (Lemma~\ref{lem:follow}) & source not known \\
-Comparison of the posterior dispersions along the set of ties (Lemma~\ref{lem:informative}) & source not known for an exchangeable prior; for independent conjugate priors, see also \citet{Yu11}, where a smaller prior weight makes an arm more desirable \\
-Brownian motion on rays (Lemma~\ref{lem:spider}) & Walsh, as described by \citet[Section~1]{BPY89} \\
+Comparison of the posterior dispersions along the set of ties (Lemma~\ref{lem:informative}) & source not known for an exchangeable prior; for independent conjugate priors, a smaller prior weight makes an arm more desirable at equal prior means: for the Gittins index of Bernoulli and normal arms, see also \citet{GW92}, as reported by \citet[Section~1]{Yu11}; for exponential families, \citet[Theorem~2]{Yu11}. These results compare values, not posterior dispersions \\
+Brownian motion on rays (Lemma~\ref{lem:spider}) & Walsh, as described by \citet[Section~1]{BPY89}; for policies that follow a leader in a continuous-time bandit, \citet[Section~6]{MV94} (equal weights; see also \citet{Man87}, to which they refer) and \citet[Section~8]{EKK97} (two arms, skew Brownian motion); as a time change of independent processes, \citet[Theorem~2.1]{BZZ22} \\
 Blow-up of a policy at a tie (Lemma~\ref{lem:blowup}) & source not known \\
 Test of a spider by insisting on one arm for a short time (Lemma~\ref{lem:optspider}) & source not known \\
 \bottomrule
 \end{tabular}
 \end{center}
 
+\filbreak
 \section{Notation}\label{sec:notation}
 
 Every symbol is a link to its definition.

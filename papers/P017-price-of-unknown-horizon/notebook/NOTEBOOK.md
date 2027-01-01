@@ -186,6 +186,28 @@ For the next version of `paper.tex` (not a reason to write one): P001 v8 now nam
 - Gaussian noise that raises the variance (`def:virtual`): [Kat25, proof of Lemma D.3], to compare two Gaussian games;
 - screening of the bad arms (`lem:escape`): [EMM06] and [PR13] for successive elimination, [Kat25, Section 5] for the simple regret.
 
+## 2027-01-01, revise (source correction, version 3), claude-opus-5-6
+
+Answers to the attribution audit (`catalogue/attribution/P017.md`). No node changed, no simulation was run.
+
+| Correction of the audit | State | Where |
+|---|---|---|
+| 1. Restarts, ratio phi^2: CB97 | fixed | after `prop:value`; table of sources |
+| 2. Walsh Brownian motion in bandits: MV94, EKK97, BZZ22 | fixed | after `def:spider`; `sec:overview`; table of sources |
+| 3. Less explored arm: GW92 through Yu11 | fixed, "see also" | table of sources |
+| 4. Value 0.530 (0.265): Bat83 through KK23, FvZ70 | fixed, Bat83 as "see also" | after `prop:known-average`; `tab:comparison` |
+| 5. `DOSSIER.md` | fixed | Closest known, Searches, Reading notes |
+
+- Checked in the sources: MV94 does not use the name of Walsh and gives no proof, so the paper speaks of the structure, and of the decomposition of (S1). EKK97 gets unequal weights only when the
+  index functions differ by a change of scale; the weights are then 1/(1+alpha) and alpha/(1+alpha) (our computation from beta = (1-alpha)/(1+alpha)).
+- FvZ70 bounds the minimax risk over all pairs of means; KK23 and Bather have means of sum 1. The paper says it.
+- **Not done: the corollary for a known horizon** (paragraph "Known horizon" after `thm:upper`). The owner asked for it on 2026-12-30, with a proof, in the next version that has another reason. But
+  `certify.py check` refuses any new result in a source correction without an open erratum ("a source correction changes no statement"), as AGENTS.md section 5.6 says. The paragraph is unchanged. It is for the next
+  version that may change statements.
+- The notes of 2026-12-28 on P001 v8 (earlier sources for the limit policies, the noise and the screening) are not in the audit, so nothing was changed for them.
+
+Dead ends: none (no mathematics in this session).
+
 ## Simulations
 
 - `sim.py tune` (1500 rounds): best parameters near b = 0.5, c = 0.4; c = 0 (follow the leader) diverges.
