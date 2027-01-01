@@ -19,9 +19,11 @@ limit grid is that of the union of these sets.
   the same ends up to the rank `n`;
 * `exists_set_frequently`: the limit of the stages, for the sets of ranks;
 * `mem_gridClass_of_doubling`: they are in `𝒢_X`, and in `𝒢_1` when `S` is finite;
-* `exists_gridClass_frequently`: the limit grid. For a property `P` that holds at every large rank
-  of every grid of `𝒢_1`, there is a grid of `𝒢_X` with infinitely many ranks `ℓ` at which it has
-  the ends of a grid of `𝒢_1` with `P` up to the rank `ℓ + r`, but `log t_{ℓ+2} ≥ X^{2-r} log t_ℓ`.
+  `hasLongBatches_of_doubling`: they have long batches;
+* `exists_doubling_frequently`, `exists_gridClass_frequently`: the limit grid. For a property `P`
+  that holds at every large rank of every grid of `𝒢_1`, there is a grid of `𝒢_X` with infinitely
+  many ranks `ℓ` at which it has the ends of a grid of `𝒢_1` with `P` up to the rank `ℓ + r`, but
+  `log t_{ℓ+2} ≥ X^{2-r} log t_ℓ`.
 -/
 
 @[expose] public section
@@ -195,30 +197,49 @@ lemma mem_gridClass_of_doubling {K : ℕ} {X : ℝ} {g : Grid K}
       Nat.add_sub_cancel, ← mul_div_assoc]
     exact div_le_div_of_nonneg_right (by linarith) (g.logEnd_nonneg _)
 
-/-- **The limit grid** of the proofs of [INC-P014, Theorems `thm:price`(i) and `thm:adapt`(i)-(ii)].
-Let `X ≥ 1`, `r ≤ 1`, and let `P` hold at every large rank of every grid of `𝒢_1`. There is a grid
-`g ∈ 𝒢_X` such that, for infinitely many `ℓ`, `log t_{ℓ+2} ≥ X^{2-r} log t_ℓ` and `g` has the same
-ends up to the rank `ℓ + r` as a grid `g' ∈ 𝒢_1` which has `P` at `ℓ` and doubles from `ℓ` on. -/
-lemma exists_gridClass_frequently {K : ℕ} {X : ℝ} (hX : 1 ≤ X) {r : ℕ} (hr : r ≤ 1)
-    {P : Grid K → ℕ → Prop} (hP : ∀ g ∈ gridClass K 1, ∀ᶠ ℓ in atTop, P g ℓ) :
-    ∃ g ∈ gridClass K X, ∃ᶠ ℓ in atTop, X ^ (2 - r) * g.logEnd ℓ ≤ g.logEnd (ℓ + 2) ∧
-      ∃ g' ∈ gridClass K 1, P g' ℓ ∧ (∀ j ≤ ℓ + r, g.t j = g'.t j) ∧
-        ∀ j, ℓ ≤ j → g'.t (j + 1) = 2 * g'.t j := by
+/-- A grid whose ends at least double has long batches: `B_ℓ ≥ t_ℓ / 2`. -/
+lemma hasLongBatches_of_doubling {K : ℕ} {g : Grid K}
+    (hdbl : ∀ ℓ, 1 ≤ ℓ → 2 * g.t ℓ ≤ g.t (ℓ + 1)) : g.HasLongBatches := by
+  have ht : Tendsto (fun ℓ ↦ (g.t ℓ : ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp g.strictMono.tendsto_atTop
+  have h1 := ((isLittleO_log_rpow_rpow_atTop (5 / 4) one_pos).comp_tendsto ht).def
+    (show (0 : ℝ) < 1 / 2 by norm_num)
+  filter_upwards [h1, eventually_ge_atTop 2] with ℓ h2 hℓ
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ ℓ by omega)
+  have h3 : 2 * (g.t m : ℝ) ≤ g.t (m + 1) := by exact_mod_cast hdbl m (by omega)
+  simp only [Function.comp_apply, Real.rpow_one, Real.norm_natCast] at h2
+  rw [Nat.add_sub_cancel]
+  linarith [(le_abs_self _).trans h2]
+
+/-- **The limit grid** of the proofs of [INC-P014, Theorems `thm:price`(i) and `thm:adapt`(i)-(ii)]
+and [INC-P019, Theorem `thm:price`(i)]. Let `X ≥ 1`, `r ≤ 1`, and let `P` hold at every large rank
+of every grid whose ends at least double, and double exactly from some rank on. There is a grid `g`,
+whose ends at least double, with `log t_{ℓ+1} ≤ log 2 + X log t_ℓ`, such that, for infinitely many
+`ℓ`, `log t_{ℓ+2} ≥ X^{2-r} log t_ℓ` and `g` has the same ends up to the rank `ℓ + r` as a grid `g'`
+which has `P` at `ℓ` and doubles from `ℓ` on. -/
+lemma exists_doubling_frequently {K : ℕ} {X : ℝ} (hX : 1 ≤ X) {r : ℕ} (hr : r ≤ 1)
+    {P : Grid K → ℕ → Prop} (hP : ∀ g : Grid K, (∀ ℓ, 1 ≤ ℓ → 2 * g.t ℓ ≤ g.t (ℓ + 1)) →
+      (∀ᶠ ℓ in atTop, g.logEnd (ℓ + 1) ≤ Real.log 2 + 1 * g.logEnd ℓ) → ∀ᶠ ℓ in atTop, P g ℓ) :
+    ∃ g : Grid K, (∀ ℓ, 1 ≤ ℓ → 2 * g.t ℓ ≤ g.t (ℓ + 1)) ∧
+      (∀ᶠ ℓ in atTop, g.logEnd (ℓ + 1) ≤ Real.log 2 + X * g.logEnd ℓ) ∧
+      ∃ᶠ ℓ in atTop, X ^ (2 - r) * g.logEnd ℓ ≤ g.logEnd (ℓ + 2) ∧
+        ∃ g' : Grid K, P g' ℓ ∧ (∀ j ≤ ℓ + r, g.t j = g'.t j) ∧
+          ∀ j, ℓ ≤ j → g'.t (j + 1) = 2 * g'.t j := by
   classical
   obtain ⟨G, hdbl, hout, hin, hagree⟩ := exists_stepGrid K hX
   have hlog (S : Set ℕ) (ℓ : ℕ) (hℓ : 1 ≤ ℓ) (h : ℓ ∉ S) :
       (G S).logEnd (ℓ + 1) = Real.log 2 + (G S).logEnd ℓ := by
     rw [Grid.logEnd, hout S ℓ hℓ h, Nat.cast_mul, Nat.cast_two,
       Real.log_mul two_ne_zero ((G S).t_pos hℓ).ne', Grid.logEnd]
-  -- a finite set of ranks gives a grid of `𝒢_1`
-  have hfin (S : Finset ℕ) : G S ∈ gridClass K 1 := by
-    refine mem_gridClass_of_doubling (hdbl S) ?_
+  -- with a finite set of ranks, the ends double exactly from some rank on
+  have hfin (S : Finset ℕ) :
+      ∀ᶠ ℓ in atTop, (G S).logEnd (ℓ + 1) ≤ Real.log 2 + 1 * (G S).logEnd ℓ := by
     filter_upwards [eventually_gt_atTop (S.sup id), eventually_ge_atTop 1] with ℓ h1 h2
     rw [hlog S ℓ h2 fun h ↦ absurd (Finset.le_sup (f := id) (Finset.mem_coe.1 h)) (not_le.2 h1),
       one_mul]
   obtain ⟨S, hS⟩ := exists_set_frequently hr (P := fun S ℓ ↦ P (G S) ℓ)
-    fun S ↦ (hP _ (hfin S)).frequently
-  refine ⟨G S, mem_gridClass_of_doubling (hdbl S) ?_,
+    fun S ↦ (hP _ (hdbl S) (hfin S)).frequently
+  refine ⟨G S, hdbl S, ?_,
     (hS.and_eventually (eventually_ge_atTop 1)).mono ?_⟩
   · filter_upwards [eventually_ge_atTop 1] with ℓ hℓ
     by_cases h : ℓ ∈ S
@@ -226,7 +247,7 @@ lemma exists_gridClass_frequently {K : ℕ} {X : ℝ} (hX : 1 ≤ X) {r : ℕ} (
     · rw [hlog S ℓ hℓ h]
       nlinarith [(G S).logEnd_nonneg ℓ]
   · rintro ℓ ⟨⟨A, hPA, hA, hSA, hmem⟩, hℓ⟩
-    refine ⟨?_, G (A : Set ℕ), hfin A, hPA, hagree _ _ _ hSA,
+    refine ⟨?_, G (A : Set ℕ), hPA, hagree _ _ _ hSA,
       fun j hj ↦ hout _ j (by omega) fun h ↦ absurd (hA j h) (not_lt.2 hj)⟩
     · have h1 := (hin S (ℓ + 1) (by omega) (hmem _ (by omega) (by omega))).1
       have hX0 : 0 ≤ X := by linarith
@@ -237,5 +258,21 @@ lemma exists_gridClass_frequently {K : ℕ} {X : ℝ} (hX : 1 ≤ X) {r : ℕ} (
         exact mul_le_mul_of_nonneg_left h2 hX0
       · rw [show 2 - 1 = 1 from rfl, pow_one]
         exact mul_le_mul_of_nonneg_left ((G S).logEnd_monotone (Nat.le_succ ℓ)) hX0
+
+/-- **The limit grid** of the proofs of [INC-P014, Theorems `thm:price`(i) and `thm:adapt`(i)-(ii)].
+Let `X ≥ 1`, `r ≤ 1`, and let `P` hold at every large rank of every grid of `𝒢_1`. There is a grid
+`g ∈ 𝒢_X` such that, for infinitely many `ℓ`, `log t_{ℓ+2} ≥ X^{2-r} log t_ℓ` and `g` has the same
+ends up to the rank `ℓ + r` as a grid `g' ∈ 𝒢_1` which has `P` at `ℓ` and doubles from `ℓ` on. -/
+lemma exists_gridClass_frequently {K : ℕ} {X : ℝ} (hX : 1 ≤ X) {r : ℕ} (hr : r ≤ 1)
+    {P : Grid K → ℕ → Prop} (hP : ∀ g ∈ gridClass K 1, ∀ᶠ ℓ in atTop, P g ℓ) :
+    ∃ g ∈ gridClass K X, ∃ᶠ ℓ in atTop, X ^ (2 - r) * g.logEnd ℓ ≤ g.logEnd (ℓ + 2) ∧
+      ∃ g' ∈ gridClass K 1, P g' ℓ ∧ (∀ j ≤ ℓ + r, g.t j = g'.t j) ∧
+        ∀ j, ℓ ≤ j → g'.t (j + 1) = 2 * g'.t j := by
+  obtain ⟨g, h1, h2, h3⟩ := exists_doubling_frequently hX hr
+    (P := fun g ℓ ↦ g ∈ gridClass K 1 ∧ P g ℓ) fun g h1 h2 ↦
+      have hg := mem_gridClass_of_doubling h1 h2
+      (hP g hg).mono fun _ h ↦ ⟨hg, h⟩
+  exact ⟨g, mem_gridClass_of_doubling h1 h2,
+    h3.mono fun _ ⟨h4, g', ⟨h5, h6⟩, h7⟩ ↦ ⟨h4, g', h5, h6, h7⟩⟩
 
 end Incognita.P014

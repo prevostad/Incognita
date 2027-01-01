@@ -29,6 +29,7 @@ open MeasureTheory Learning Bandits Finset Filter Topology Incognita Incognita.B
   Incognita.BatchedBandits.Lift
 
 open ProbabilityTheory hiding beta
+open Incognita.P019
 
 namespace Incognita.Exploration.P019
 
