@@ -21,7 +21,8 @@ first plan costs little more than any sufficient plan, it is kept, and it passes
 * `ptcEstimates_nonempty`, `ptcEstimate_close`: on the good event the estimate exists, and it is
   close to `θ` [INC-P018, proof of lem:run, Step 1].
 * `le_totalEvidence_of_isSufficient`: a plan carried out passes the test (Step 4).
-* `ptcStep_of_close`, `exists_ptcState_commit`: the first plan is kept until the commitment.
+* `ptcStep_of_close_of_level`, `exists_ptcState_commit_of_level`: the first plan is kept until the
+  commitment.
 * `one_plan` [INC-P018, lem:run]. -/
 
 @[expose] public section
@@ -206,15 +207,16 @@ variable [Nonempty Θ] [Nonempty α] (e : Fin (Fintype.card α) ≃ α) {S : Sch
 /-- [INC-P018, proof of Lemma `lem:run`, Steps 2 to 4] **One iteration.** Let the estimate be
 `η`-close to `θ`. The state has no plan yet, or a plan which suffices for `θ` and costs little more
 than `n°`. Then the learner commits to `k⋆`, or the next state has such a plan; if there was already
-a plan, it is kept, and an arm is pulled. -/
-lemma ptcStep_of_close (hη : 0 ≤ η) (hc : 0 ≤ c) (hn₀ : 1 ≤ initialPulls T)
+a plan, it is kept, and an arm is pulled. The numbers `n°` suffice at the level
+`(1 + ξ_T) log T + K η m_T`; for `η = 0` this is the level that [INC-P018, prop:fixed] uses. -/
+lemma ptcStep_of_close_of_level (hη : 0 ≤ η) (hc : 0 ≤ c) (hn₀ : 1 ≤ initialPulls T)
     (hfin : ∀ a ϑ, M.targetKL a θ ϑ ≠ ∞)
     (hgap : ∀ a ≠ bestArm (M.target θ), 2 * η < gap (M.target θ) a)
     (hnum : 4 * Fintype.card α * η * S.maxPulls T + Fintype.card α * c ≤
       S.slack T * Real.log T)
     (hn' : ∀ a, initialPulls T ≤ n' a ∧ n' a ≤ S.maxPulls T)
-    (hs' : M.IsSufficient γ g ((1 + 2 * S.slack T) * Real.log T) θ (bestArm (M.target θ))
-      (fun a ↦ (n' a : ℝ≥0)))
+    (hs' : M.IsSufficient γ g ((1 + S.slack T) * Real.log T +
+      Fintype.card α * η * S.maxPulls T) θ (bestArm (M.target θ)) (fun a ↦ (n' a : ℝ≥0)))
     {s : PTCState α} (hphase : s.phase = .explore)
     (hb : ∀ a, initialPulls T ≤ s.counts a ∧ s.counts a ≤ S.maxPulls T)
     (hp : ∀ k p, s.plan = some (k, p) → ∀ a, s.counts a ≤ p a ∧ p a ≤ S.maxPulls T)
@@ -300,15 +302,16 @@ lemma ptcStep_of_close (hη : 0 ≤ η) (hc : 0 ≤ c) (hn₀ : 1 ≤ initialPul
     exact ⟨a, lt_min (by omega) (by omega)⟩
 
 /-- [INC-P018, proof of Lemma `lem:run`] **The run commits to `k⋆`**, if all the estimates are
-`η`-close to `θ`, and its exploration costs little more than `n°`. -/
-lemma exists_ptcState_commit (hT : S.start ≤ T) (hη : 0 ≤ η) (hc : 0 ≤ c)
+`η`-close to `θ`, and its exploration costs little more than `n°`. The numbers `n°` suffice at the
+level of `ptcStep_of_close_of_level`. -/
+lemma exists_ptcState_commit_of_level (hT : S.start ≤ T) (hη : 0 ≤ η) (hc : 0 ≤ c)
     (hn₀ : 1 ≤ initialPulls T) (hfin : ∀ a ϑ, M.targetKL a θ ϑ ≠ ∞)
     (hgap : ∀ a ≠ bestArm (M.target θ), 2 * η < gap (M.target θ) a)
     (hnum : 4 * Fintype.card α * η * S.maxPulls T + Fintype.card α * c ≤
       S.slack T * Real.log T)
     (hn' : ∀ a, initialPulls T ≤ n' a ∧ n' a ≤ S.maxPulls T)
-    (hs' : M.IsSufficient γ g ((1 + 2 * S.slack T) * Real.log T) θ (bestArm (M.target θ))
-      (fun a ↦ (n' a : ℝ≥0)))
+    (hs' : M.IsSufficient γ g ((1 + S.slack T) * Real.log T +
+      Fintype.card α * η * S.maxPulls T) θ (bestArm (M.target θ)) (fun a ↦ (n' a : ℝ≥0)))
     (hclose : ∀ n : α → ℕ, (∀ a, initialPulls T ≤ n a ∧ n a ≤ S.maxPulls T) →
       (∀ a, |(M.target (M.ptcEstimate γ (S.level T) (S.radius T) X n) a)[id] -
         (M.target θ a)[id]| ≤ η) ∧
@@ -346,7 +349,7 @@ lemma exists_ptcState_commit (hT : S.start ≤ T) (hη : 0 ≤ η) (hc : 0 ≤ c
     induction i with
     | zero => exact .inl ⟨rfl, rfl, fun _ ↦ rfl⟩
     | succ i ih =>
-      rcases ptcStep_of_close e hη hc hn₀ hfin hgap hnum hn' hs' (hi i i.le_succ) (hb i)
+      rcases ptcStep_of_close_of_level e hη hc hn₀ hfin hgap hnum hn' hs' (hi i i.le_succ) (hb i)
         (ptcState_bounds e g γ X hT i).2 (hclose _ (hb i)) (fun a ϑ ↦ hev a ϑ _ (hb i a))
         (ih fun j hj ↦ hi j (hj.trans i.le_succ)) with h | ⟨-, -, h⟩
       · have := hi (i + 1) le_rfl
@@ -355,7 +358,7 @@ lemma exists_ptcState_commit (hT : S.start ≤ T) (hη : 0 ≤ η) (hc : 0 ≤ c
       · rw [ptcState_succ]
         exact .inr h
   have hstep (i : ℕ) (hi : ∀ j ≤ i, (M.ptcState e S g T γ X j).phase = .explore) :=
-    ptcStep_of_close e hη hc hn₀ hfin hgap hnum hn' hs' (hi i le_rfl) (hb i)
+    ptcStep_of_close_of_level e hη hc hn₀ hfin hgap hnum hn' hs' (hi i le_rfl) (hb i)
       (ptcState_bounds e g γ X hT i).2 (hclose _ (hb i)) (fun a ϑ ↦ hev a ϑ _ (hb i a)) (hJ i hi)
   -- the exploration ends, since every iteration but the first one makes a pull
   have hex : ∃ i, (M.ptcState e S g T γ X i).phase ≠ .explore := by
@@ -401,6 +404,88 @@ lemma exists_ptcState_commit (hT : S.start ≤ T) (hη : 0 ≤ η) (hc : 0 ≤ c
     dsimp only
     linarith
   · exact (hmono fun a ↦ ((ptcState_bounds e g γ X hT i).2 _ _ h1 a).1).trans h2
+
+omit [Nonempty Θ] in
+/-- The level `(1 + 2 ξ_T) log T` of [INC-P018, (eq:good-plan)] is at least that of
+`ptcStep_of_close_of_level`. -/
+lemma isSufficient_level_of_two_mul (hη : 0 ≤ η) (hc : 0 ≤ c)
+    (hnum : 4 * Fintype.card α * η * S.maxPulls T + Fintype.card α * c ≤
+      S.slack T * Real.log T)
+    (hs' : M.IsSufficient γ g ((1 + 2 * S.slack T) * Real.log T) θ (bestArm (M.target θ))
+      (fun a ↦ (n' a : ℝ≥0))) :
+    M.IsSufficient γ g ((1 + S.slack T) * Real.log T + Fintype.card α * η * S.maxPulls T) θ
+      (bestArm (M.target θ)) (fun a ↦ (n' a : ℝ≥0)) := by
+  have hm0 : (0 : ℝ) ≤ Fintype.card α * η * S.maxPulls T := by positivity
+  have hc0 : (0 : ℝ) ≤ Fintype.card α * c := by positivity
+  exact isSufficient_of_le (by linarith) hs'
+
+/-- `ptcStep_of_close_of_level` at the level `(1 + 2 ξ_T) log T`. -/
+lemma ptcStep_of_close (hη : 0 ≤ η) (hc : 0 ≤ c) (hn₀ : 1 ≤ initialPulls T)
+    (hfin : ∀ a ϑ, M.targetKL a θ ϑ ≠ ∞)
+    (hgap : ∀ a ≠ bestArm (M.target θ), 2 * η < gap (M.target θ) a)
+    (hnum : 4 * Fintype.card α * η * S.maxPulls T + Fintype.card α * c ≤
+      S.slack T * Real.log T)
+    (hn' : ∀ a, initialPulls T ≤ n' a ∧ n' a ≤ S.maxPulls T)
+    (hs' : M.IsSufficient γ g ((1 + 2 * S.slack T) * Real.log T) θ (bestArm (M.target θ))
+      (fun a ↦ (n' a : ℝ≥0)))
+    {s : PTCState α} (hphase : s.phase = .explore)
+    (hb : ∀ a, initialPulls T ≤ s.counts a ∧ s.counts a ≤ S.maxPulls T)
+    (hp : ∀ k p, s.plan = some (k, p) → ∀ a, s.counts a ≤ p a ∧ p a ≤ S.maxPulls T)
+    (hclose : (∀ a, |(M.target (M.ptcEstimate γ (S.level T) (S.radius T) X s.counts) a)[id] -
+        (M.target θ a)[id]| ≤ η) ∧
+      (∀ a ϑ, M.targetKL a (M.ptcEstimate γ (S.level T) (S.radius T) X s.counts) ϑ ≤
+        M.targetKL a θ ϑ + ENNReal.ofReal η) ∧
+      ∀ a ϑ, M.targetKL a θ ϑ ≤
+        M.targetKL a (M.ptcEstimate γ (S.level T) (S.radius T) X s.counts) ϑ + ENNReal.ofReal η)
+    (hev : ∀ a ϑ, ((s.counts a * M.targetKL a θ ϑ : ℝ≥0∞) : EReal) -
+      ((η * S.maxPulls T + c : ℝ) : EReal) ≤
+        laplaceEvidence (S.level T) (s.counts a) (X a) (M.target ϑ a))
+    (hJ : (s.plan = none ∧ s.margin = 0 ∧ ∀ a, s.counts a = initialPulls T) ∨
+      ∃ p, s.plan = some (bestArm (M.target θ), p) ∧
+        M.IsSufficient γ g ((1 + S.slack T) * Real.log T - Fintype.card α * η * S.maxPulls T) θ
+          (bestArm (M.target θ)) (fun a ↦ (p a : ℝ≥0)) ∧
+        allocationCost (fun a ↦ (p a : ℝ≥0)) (M.target θ) ≤
+          allocationCost (fun a ↦ (n' a : ℝ≥0)) (M.target θ) + Fintype.card α +
+            4 * Fintype.card α * η * S.maxPulls T) :
+    M.ptcStep e S g T γ X s = { s with phase := .commit (bestArm (M.target θ)) } ∨
+      (M.ptcStep e S g T γ X s).phase = .explore ∧
+      (s.plan ≠ none → ∃ a, s.counts a < (M.ptcStep e S g T γ X s).counts a) ∧
+      ∃ p, (M.ptcStep e S g T γ X s).plan = some (bestArm (M.target θ), p) ∧
+        M.IsSufficient γ g ((1 + S.slack T) * Real.log T - Fintype.card α * η * S.maxPulls T) θ
+          (bestArm (M.target θ)) (fun a ↦ (p a : ℝ≥0)) ∧
+        allocationCost (fun a ↦ (p a : ℝ≥0)) (M.target θ) ≤
+          allocationCost (fun a ↦ (n' a : ℝ≥0)) (M.target θ) + Fintype.card α +
+            4 * Fintype.card α * η * S.maxPulls T :=
+  ptcStep_of_close_of_level e hη hc hn₀ hfin hgap hnum hn'
+    (isSufficient_level_of_two_mul hη hc hnum hs') hphase hb hp hclose hev hJ
+
+/-- `exists_ptcState_commit_of_level` at the level `(1 + 2 ξ_T) log T`, that of
+[INC-P018, (eq:good-plan)]. -/
+lemma exists_ptcState_commit (hT : S.start ≤ T) (hη : 0 ≤ η) (hc : 0 ≤ c)
+    (hn₀ : 1 ≤ initialPulls T) (hfin : ∀ a ϑ, M.targetKL a θ ϑ ≠ ∞)
+    (hgap : ∀ a ≠ bestArm (M.target θ), 2 * η < gap (M.target θ) a)
+    (hnum : 4 * Fintype.card α * η * S.maxPulls T + Fintype.card α * c ≤
+      S.slack T * Real.log T)
+    (hn' : ∀ a, initialPulls T ≤ n' a ∧ n' a ≤ S.maxPulls T)
+    (hs' : M.IsSufficient γ g ((1 + 2 * S.slack T) * Real.log T) θ (bestArm (M.target θ))
+      (fun a ↦ (n' a : ℝ≥0)))
+    (hclose : ∀ n : α → ℕ, (∀ a, initialPulls T ≤ n a ∧ n a ≤ S.maxPulls T) →
+      (∀ a, |(M.target (M.ptcEstimate γ (S.level T) (S.radius T) X n) a)[id] -
+        (M.target θ a)[id]| ≤ η) ∧
+      (∀ a ϑ, M.targetKL a (M.ptcEstimate γ (S.level T) (S.radius T) X n) ϑ ≤
+        M.targetKL a θ ϑ + ENNReal.ofReal η) ∧
+      ∀ a ϑ, M.targetKL a θ ϑ ≤
+        M.targetKL a (M.ptcEstimate γ (S.level T) (S.radius T) X n) ϑ + ENNReal.ofReal η)
+    (hev : ∀ a ϑ, ∀ n ∈ Set.Icc (initialPulls T) (S.maxPulls T),
+      ((n * M.targetKL a θ ϑ : ℝ≥0∞) : EReal) - ((η * S.maxPulls T + c : ℝ) : EReal) ≤
+        laplaceEvidence (S.level T) n (X a) (M.target ϑ a)) :
+    ∃ i, (∀ j < i, (M.ptcState e S g T γ X j).phase = .explore) ∧
+      (M.ptcState e S g T γ X i).phase = .commit (bestArm (M.target θ)) ∧
+      allocationCost (fun a ↦ ((M.ptcState e S g T γ X i).counts a : ℝ≥0)) (M.target θ) ≤
+        allocationCost (fun a ↦ (n' a : ℝ≥0)) (M.target θ) + Fintype.card α +
+          4 * Fintype.card α * η * S.maxPulls T :=
+  exists_ptcState_commit_of_level e hT hη hc hn₀ hfin hgap hnum hn'
+    (isSufficient_level_of_two_mul hη hc hnum hs') hclose hev
 
 end Deterministic
 

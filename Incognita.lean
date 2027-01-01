@@ -843,6 +843,7 @@ public import Incognita.P017.WindowPath
 public import Incognita.P017.Witnesses
 public import Incognita.P018.BadEventCost
 public import Incognita.P018.BadEvents
+public import Incognita.P018.BernoulliEvidence
 public import Incognita.P018.CellPrecision
 public import Incognita.P018.ChangeOfMeasure
 public import Incognita.P018.CloseEstimate
@@ -856,6 +857,8 @@ public import Incognita.P018.ExplorationLaw
 public import Incognita.P018.ExplorationRun
 public import Incognita.P018.FinitePlan
 public import Incognita.P018.FiniteUpper
+public import Incognita.P018.FixedParameters
+public import Incognita.P018.FixedPlan
 public import Incognita.P018.FractionalBidding
 public import Incognita.P018.GenericLower
 public import Incognita.P018.Goods
