@@ -586,6 +586,7 @@ public import Incognita.P012.LinearIrregularBSP
 public import Incognita.P012.Lipschitz
 public import Incognita.P012.Lower
 public import Incognita.P012.Midpoint
+public import Incognita.P012.OneConfusing
 public import Incognita.P012.Order
 public import Incognita.P012.StackQ
 public import Incognita.P012.Tilted
