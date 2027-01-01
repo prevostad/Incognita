@@ -775,6 +775,8 @@ public import Incognita.P016.Witnesses
 public import Incognita.P017.Affine
 public import Incognita.P017.Attain
 public import Incognita.P017.BlockLevels
+public import Incognita.P017.Blowup
+public import Incognita.P017.BlowupWindow
 public import Incognita.P017.Elimination
 public import Incognita.P017.Escape
 public import Incognita.P017.ExtendedArmsPath
