@@ -1,0 +1,19 @@
+constants: 0 violations of 58200
+part (i), h=0.132, m=484848485: false alarms 0.0000, missed 0.0000 (allowed 0.25)
+part (i), h=1.000, m=63999936: false alarms 0.0000, missed 0.0000 (allowed 0.25)
+simulator: 60 classes, false alarms 0.0070, missed 0.0088 (allowed 0.25); violations of Step 3: 0
+  with a twelve times smaller plan: false alarms up to 0.74, missed up to 0.34
+  gap +0.0000: regret          0, of phi          0, stop None
+  gap -0.0003: regret        863, of phi          0, stop None
+  gap -0.0030: regret       2323, of phi          0, stop None
+  gap -0.0300: regret       2659, of phi          0, stop None
+  gap -0.6000: regret       2497, of phi          0, stop None
+  gap +0.0030: regret     785650, of phi     805306, stop None
+  gap +0.0300: regret    7102720, of phi    8053064, stop None
+  gap +0.1000: regret   18291541, of phi   26843546, stop ('tests', 3)
+  gap +0.1300: regret   11518475, of phi   34896609, stop ('tests', 2)
+  gap +0.3000: regret   10938703, of phi   80530637, stop ('tests', 1)
+  gap +0.6000: regret    7053308, of phi  161061274, stop ('tests', 0)
+part (ii), T=2^28, B=49152, J=12, k=156: largest error of a test 0.000 (allowed 0.25)
+  largest regret in a safe environment 2659; T/B = 5461; 31 L^2 T/B = 63771607
+  largest regret 18291541 = 19.2 L B (allowed 80 L B)

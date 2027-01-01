@@ -1,0 +1,20 @@
+S=1000, K=3, T=1e+09, h=0.0386, m=25, 20 runs; 56 K L^2/h = 2.08e+06
+  uniform  always right, a = 0.3                       : loss/h   0.00  alarm 0.00  tau/T 1.000  regret/(hT) 0.001 (max 0.001)  inspections 4.24e+04
+  uniform  always right, a = h                         : loss/h   0.00  alarm 0.00  tau/T 1.000  regret/(hT) 0.001 (max 0.002)  inspections 5.7e+04
+  uniform  always wrong, a = h                         : loss/h   1.00  alarm 1.00  tau/T 0.654  regret/(hT) 0.656 (max 0.701)  inspections 5.54e+04
+  uniform  always wrong, a = 4h                        : loss/h   4.00  alarm 1.00  tau/T 0.048  regret/(hT) 0.193 (max 0.210)  inspections 5.03e+04
+  uniform  always wrong, a = 10h                       : loss/h  10.00  alarm 1.00  tau/T 0.011  regret/(hT) 0.107 (max 0.117)  inspections 2.69e+04
+  uniform  wrong on 10% of the contexts, a = 0.4       : loss/h   1.03  alarm 0.95  tau/T 0.109  regret/(hT) 0.112 (max 1.028)  inspections 3.69e+04
+  uniform  wrong on 40% of the contexts, a = 0.4       : loss/h   4.14  alarm 1.00  tau/T 0.022  regret/(hT) 0.094 (max 0.227)  inspections 3.35e+04
+  uniform  wrong in the first 0.1% of the rounds, a = 10h: loss/h   0.01  alarm 0.00  tau/T 1.000  regret/(hT) 0.011 (max 0.011)  inspections 3.83e+04
+  uniform  wrong in the last half, a = 10h             : loss/h   5.00  alarm 1.00  tau/T 0.508  regret/(hT) 0.082 (max 0.084)  inspections 3.81e+04
+  Zipf     always right, a = 0.3                       : loss/h   0.00  alarm 0.00  tau/T 1.000  regret/(hT) 0.001 (max 0.001)  inspections 3.44e+04
+  Zipf     always right, a = h                         : loss/h   0.00  alarm 0.00  tau/T 1.000  regret/(hT) 0.001 (max 0.001)  inspections 4.51e+04
+  Zipf     always wrong, a = h                         : loss/h   1.00  alarm 1.00  tau/T 0.118  regret/(hT) 0.119 (max 0.513)  inspections 3.7e+04
+  Zipf     always wrong, a = 4h                        : loss/h   4.00  alarm 1.00  tau/T 0.026  regret/(hT) 0.105 (max 0.225)  inspections 3.29e+04
+  Zipf     always wrong, a = 10h                       : loss/h  10.00  alarm 1.00  tau/T 0.010  regret/(hT) 0.102 (max 0.208)  inspections 2.23e+04
+  Zipf     wrong on 10% of the contexts, a = 0.4       : loss/h   0.95  alarm 0.90  tau/T 0.157  regret/(hT) 0.156 (max 1.037)  inspections 2.81e+04
+  Zipf     wrong on 40% of the contexts, a = 0.4       : loss/h   4.04  alarm 1.00  tau/T 0.025  regret/(hT) 0.104 (max 0.291)  inspections 2.57e+04
+  Zipf     wrong in the first 0.1% of the rounds, a = 10h: loss/h   0.01  alarm 0.00  tau/T 1.000  regret/(hT) 0.011 (max 0.011)  inspections 3.17e+04
+  Zipf     wrong in the last half, a = 10h             : loss/h   5.00  alarm 1.00  tau/T 0.508  regret/(hT) 0.082 (max 0.084)  inspections 3.11e+04
+constants of the proof: 0 violations of 1335

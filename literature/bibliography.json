@@ -764,6 +764,41 @@
     },
     "version": ""
   },
+  "AMM21": {
+    "uri": "https://arxiv.org/abs/2006.09255",
+    "citation": {
+      "id": "AMM21",
+      "type": "paper-conference",
+      "title": "Corralling Stochastic Bandit Algorithms",
+      "author": [
+        {
+          "family": "Arora",
+          "given": "Raman"
+        },
+        {
+          "family": "Marinov",
+          "given": "Teodor V."
+        },
+        {
+          "family": "Mohri",
+          "given": "Mehryar"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      },
+      "container-title": "Proceedings of the 24th International Conference on Artificial Intelligence and Statistics",
+      "volume": "130"
+    },
+    "identifiers": {
+      "arxiv": "2006.09255"
+    },
+    "version": "arXiv v3 (28 Feb 2021)"
+  },
   "AMR69": {
     "uri": "https://doi.org/10.2307/2343787",
     "citation": {
@@ -881,6 +916,40 @@
       "arxiv": "2006.12038"
     },
     "version": "PMLR 130"
+  },
+  "APP20": {
+    "uri": "https://arxiv.org/abs/2006.05491",
+    "citation": {
+      "id": "APP20",
+      "type": "article",
+      "title": "Regret Balancing for Bandit and RL Model Selection",
+      "author": [
+        {
+          "family": "Abbasi-Yadkori",
+          "given": "Yasin"
+        },
+        {
+          "family": "Pacchiano",
+          "given": "Aldo"
+        },
+        {
+          "family": "Phan",
+          "given": "My"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "note": "arXiv preprint"
+    },
+    "identifiers": {
+      "arxiv": "2006.05491"
+    },
+    "version": "arXiv v1 (9 Jun 2020)"
   },
   "ARR25": {
     "uri": "https://arxiv.org/abs/2504.19952",
@@ -5134,6 +5203,40 @@
       ]
     }
   },
+  "GCG17": {
+    "uri": "https://arxiv.org/abs/1704.06880",
+    "citation": {
+      "id": "GCG17",
+      "type": "paper-conference",
+      "title": "Misspecified Linear Bandits",
+      "author": [
+        {
+          "family": "Ghosh",
+          "given": "Avishek"
+        },
+        {
+          "family": "Chowdhury",
+          "given": "Sayak Ray"
+        },
+        {
+          "family": "Gopalan",
+          "given": "Aditya"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2017
+          ]
+        ]
+      },
+      "container-title": "Proceedings of the AAAI Conference on Artificial Intelligence"
+    },
+    "identifiers": {
+      "arxiv": "1704.06880"
+    },
+    "version": "arXiv v1 (23 Apr 2017)"
+  },
   "GF16": {
     "uri": "https://papers.nips.cc/paper/2016/hash/452bf208bf901322968557227b8f6efe-Abstract.html",
     "citation": {
@@ -9093,6 +9196,40 @@
     },
     "version": ""
   },
+  "LAR24": {
+    "uri": "https://arxiv.org/abs/2407.00950",
+    "citation": {
+      "id": "LAR24",
+      "type": "article",
+      "title": "Causal Bandits: The Pareto Optimal Frontier of Adaptivity, a Reduction to Linear Bandits, and Limitations around Unknown Marginals",
+      "author": [
+        {
+          "family": "Liu",
+          "given": "Ziyi"
+        },
+        {
+          "family": "Attias",
+          "given": "Idan"
+        },
+        {
+          "family": "Roy",
+          "given": "Daniel M."
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2024
+          ]
+        ]
+      },
+      "note": "arXiv preprint"
+    },
+    "identifiers": {
+      "arxiv": "2407.00950"
+    },
+    "version": "arXiv v1 (1 Jul 2024)"
+  },
   "LFCK26": {
     "uri": "https://arxiv.org/abs/2605.10289",
     "citation": {
@@ -10644,6 +10781,78 @@
     },
     "version": "v1"
   },
+  "PDG22": {
+    "uri": "https://arxiv.org/abs/2206.14912",
+    "citation": {
+      "id": "PDG22",
+      "type": "article",
+      "title": "Best of Both Worlds Model Selection",
+      "author": [
+        {
+          "family": "Pacchiano",
+          "given": "Aldo"
+        },
+        {
+          "family": "Dann",
+          "given": "Christoph"
+        },
+        {
+          "family": "Gentile",
+          "given": "Claudio"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      },
+      "note": "arXiv preprint"
+    },
+    "identifiers": {
+      "arxiv": "2206.14912"
+    },
+    "version": "arXiv v1 (29 Jun 2022)"
+  },
+  "PDGB20": {
+    "uri": "https://arxiv.org/abs/2012.13045",
+    "citation": {
+      "id": "PDGB20",
+      "type": "article",
+      "title": "Regret Bound Balancing and Elimination for Model Selection in Bandits and RL",
+      "author": [
+        {
+          "family": "Pacchiano",
+          "given": "Aldo"
+        },
+        {
+          "family": "Dann",
+          "given": "Christoph"
+        },
+        {
+          "family": "Gentile",
+          "given": "Claudio"
+        },
+        {
+          "family": "Bartlett",
+          "given": "Peter"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "note": "arXiv preprint"
+    },
+    "identifiers": {
+      "arxiv": "2012.13045"
+    },
+    "version": "arXiv v1 (24 Dec 2020)"
+  },
   "PGPK21": {
     "uri": "https://arxiv.org/abs/2111.02071",
     "citation": {
@@ -10838,6 +11047,56 @@
       "arxiv": "2605.29748"
     },
     "version": "v2"
+  },
+  "PPARZLS20": {
+    "uri": "https://arxiv.org/abs/2003.01704",
+    "citation": {
+      "id": "PPARZLS20",
+      "type": "article",
+      "title": "Model Selection in Contextual Stochastic Bandit Problems",
+      "author": [
+        {
+          "family": "Pacchiano",
+          "given": "Aldo"
+        },
+        {
+          "family": "Phan",
+          "given": "My"
+        },
+        {
+          "family": "Abbasi-Yadkori",
+          "given": "Yasin"
+        },
+        {
+          "family": "Rao",
+          "given": "Anup"
+        },
+        {
+          "family": "Zimmert",
+          "given": "Julian"
+        },
+        {
+          "family": "Lattimore",
+          "given": "Tor"
+        },
+        {
+          "family": "Szepesvári",
+          "given": "Csaba"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "note": "arXiv preprint"
+    },
+    "identifiers": {
+      "arxiv": "2003.01704"
+    },
+    "version": "arXiv v3 (4 Dec 2022)"
   },
   "PR13": {
     "uri": "https://doi.org/10.1214/13-AOS1101",
@@ -13764,6 +14023,40 @@
     },
     "version": "v1"
   },
+  "ZN22": {
+    "uri": "https://arxiv.org/abs/2102.06593",
+    "citation": {
+      "id": "ZN22",
+      "type": "paper-conference",
+      "title": "Pareto Optimal Model Selection in Linear Bandits",
+      "author": [
+        {
+          "family": "Zhu",
+          "given": "Yinglun"
+        },
+        {
+          "family": "Nowak",
+          "given": "Robert"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      },
+      "container-title": "Proceedings of the International Conference on Artificial Intelligence and Statistics",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "151",
+      "page": "6793-6813",
+      "publisher": "PMLR"
+    },
+    "identifiers": {
+      "arxiv": "2102.06593"
+    },
+    "version": "arXiv v2 (16 Mar 2022)"
+  },
   "ZS21": {
     "uri": "https://jmlr.org/papers/v22/19-753.html",
     "citation": {
@@ -13969,5 +14262,367 @@
       "arxiv": "1206.2459"
     },
     "version": ""
+  },
+  "FR20": {
+    "uri": "https://arxiv.org/abs/2002.04926",
+    "citation": {
+      "id": "FR20",
+      "type": "paper-conference",
+      "title": "Beyond UCB: Optimal and Efficient Contextual Bandits with Regression Oracles",
+      "author": [
+        {
+          "family": "Foster",
+          "given": "Dylan J."
+        },
+        {
+          "family": "Rakhlin",
+          "given": "Alexander"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "container-title": "Proceedings of the 37th International Conference on Machine Learning",
+      "volume": "119",
+      "page": "3199-3210"
+    },
+    "identifiers": {
+      "arxiv": "2002.04926"
+    },
+    "version": ""
+  },
+  "MZ21": {
+    "uri": "https://arxiv.org/abs/2110.13282",
+    "citation": {
+      "id": "MZ21",
+      "type": "paper-conference",
+      "title": "The Pareto Frontier of model selection for general Contextual Bandits",
+      "author": [
+        {
+          "family": "Marinov",
+          "given": "Teodor V."
+        },
+        {
+          "family": "Zimmert",
+          "given": "Julian"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      },
+      "container-title": "Advances in Neural Information Processing Systems",
+      "volume": "34"
+    },
+    "identifiers": {
+      "arxiv": "2110.13282"
+    },
+    "version": "arXiv v1 (25 Oct 2021)"
+  },
+  "CDDZ22": {
+    "uri": "https://arxiv.org/abs/2203.04274",
+    "citation": {
+      "id": "CDDZ22",
+      "type": "paper-conference",
+      "title": "Leveraging Initial Hints for Free in Stochastic Linear Bandits",
+      "author": [
+        {
+          "family": "Cutkosky",
+          "given": "Ashok"
+        },
+        {
+          "family": "Dann",
+          "given": "Chris"
+        },
+        {
+          "family": "Das",
+          "given": "Abhimanyu"
+        },
+        {
+          "family": "Zhang",
+          "given": "Qiuyi"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      },
+      "container-title": "Proceedings of The 33rd International Conference on Algorithmic Learning Theory",
+      "volume": "167",
+      "page": "282-318"
+    },
+    "identifiers": {
+      "arxiv": "2203.04274"
+    },
+    "version": ""
+  },
+  "DGP24": {
+    "uri": "https://arxiv.org/abs/2306.02869",
+    "citation": {
+      "id": "DGP24",
+      "type": "paper-conference",
+      "title": "Data-Driven Online Model Selection With Regret Guarantees",
+      "author": [
+        {
+          "family": "Dann",
+          "given": "Christoph"
+        },
+        {
+          "family": "Gentile",
+          "given": "Claudio"
+        },
+        {
+          "family": "Pacchiano",
+          "given": "Aldo"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2024
+          ]
+        ]
+      },
+      "container-title": "Proceedings of The 27th International Conference on Artificial Intelligence and Statistics",
+      "volume": "238",
+      "page": "1531-1539"
+    },
+    "identifiers": {
+      "arxiv": "2306.02869"
+    },
+    "version": ""
+  },
+  "DMKV21": {
+    "uri": "https://arxiv.org/abs/2010.03531",
+    "citation": {
+      "id": "DMKV21",
+      "type": "paper-conference",
+      "title": "Episodic Reinforcement Learning in Finite MDPs: Minimax Lower Bounds Revisited",
+      "author": [
+        {
+          "family": "Darwiche Domingues",
+          "given": "Omar"
+        },
+        {
+          "family": "Ménard",
+          "given": "Pierre"
+        },
+        {
+          "family": "Kaufmann",
+          "given": "Emilie"
+        },
+        {
+          "family": "Valko",
+          "given": "Michal"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2021
+          ]
+        ]
+      },
+      "container-title": "Proceedings of the 32nd International Conference on Algorithmic Learning Theory",
+      "volume": "132",
+      "page": "578-598"
+    },
+    "identifiers": {
+      "arxiv": "2010.03531"
+    },
+    "version": ""
+  },
+  "ZCLD24": {
+    "uri": "https://arxiv.org/abs/2307.13586",
+    "citation": {
+      "id": "ZCLD24",
+      "type": "paper-conference",
+      "title": "Settling the sample complexity of online reinforcement learning",
+      "author": [
+        {
+          "family": "Zhang",
+          "given": "Zihan"
+        },
+        {
+          "family": "Chen",
+          "given": "Yuxin"
+        },
+        {
+          "family": "Lee",
+          "given": "Jason D."
+        },
+        {
+          "family": "Du",
+          "given": "Simon S."
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2024
+          ]
+        ]
+      },
+      "container-title": "Proceedings of Thirty Seventh Conference on Learning Theory",
+      "volume": "247",
+      "page": "5213-5219"
+    },
+    "identifiers": {
+      "arxiv": "2307.13586"
+    },
+    "version": ""
+  },
+  "BCL20": {
+    "uri": "https://arxiv.org/abs/2006.03632",
+    "citation": {
+      "id": "BCL20",
+      "type": "article",
+      "title": "Rate-adaptive model selection over a collection of black-box contextual bandit algorithms",
+      "author": [
+        {
+          "family": "Bibaut",
+          "given": "Aurélien F."
+        },
+        {
+          "family": "Chambaz",
+          "given": "Antoine"
+        },
+        {
+          "family": "van der Laan",
+          "given": "Mark J."
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2006.03632"
+    },
+    "version": "arXiv v1 (5 Jun 2020)"
+  },
+  "KVB20": {
+    "uri": "https://arxiv.org/abs/1912.06111",
+    "citation": {
+      "id": "KVB20",
+      "type": "paper-conference",
+      "title": "Sublinear optimal policy value estimation in contextual bandits",
+      "author": [
+        {
+          "family": "Kong",
+          "given": "Weihao"
+        },
+        {
+          "family": "Brunskill",
+          "given": "Emma"
+        },
+        {
+          "family": "Valiant",
+          "given": "Gregory"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "container-title": "Proceedings of the 23rd International Conference on Artificial Intelligence and Statistics",
+      "volume": "108",
+      "page": "4377-4387"
+    },
+    "identifiers": {
+      "arxiv": "1912.06111"
+    },
+    "version": "arXiv v2 (13 Dec 2019)"
+  },
+  "FKL19": {
+    "uri": "https://arxiv.org/abs/1906.00531",
+    "citation": {
+      "id": "FKL19",
+      "type": "article",
+      "title": "Model selection for contextual bandits",
+      "author": [
+        {
+          "family": "Foster",
+          "given": "Dylan J."
+        },
+        {
+          "family": "Krishnamurthy",
+          "given": "Akshay"
+        },
+        {
+          "family": "Luo",
+          "given": "Haipeng"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2019
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1906.00531"
+    },
+    "version": "arXiv v3 (14 Nov 2019)"
+  },
+  "LKPMB23": {
+    "uri": "https://arxiv.org/abs/2302.09451",
+    "citation": {
+      "id": "LKPMB23",
+      "type": "article",
+      "title": "Estimating optimal policy value in general linear contextual bandits",
+      "author": [
+        {
+          "family": "Lee",
+          "given": "Jonathan N."
+        },
+        {
+          "family": "Kong",
+          "given": "Weihao"
+        },
+        {
+          "family": "Pacchiano",
+          "given": "Aldo"
+        },
+        {
+          "family": "Muthukumar",
+          "given": "Vidya"
+        },
+        {
+          "family": "Brunskill",
+          "given": "Emma"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2302.09451"
+    },
+    "version": "arXiv v1 (19 Feb 2023)"
   }
 }

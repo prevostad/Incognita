@@ -1,0 +1,18 @@
+contextual bandit: T=30000, 8 runs; largest (regret of U)^2/n over n and both environments 13.9; c=27.8, sqrt(cT)=913, least h=0.0609
+  trust right: B alone       0   U alone    646
+    h=0.061: insured     293 (sd     5)  mean stop   30000  bounds     1827 and    10961  ok=True
+    h=0.122: insured     131 (sd     3)  mean stop   30000  bounds      913 and    21922  ok=True
+    h=0.244: insured      58 (sd     4)  mean stop   30000  bounds      457 and    43844  ok=True
+  trust wrong: B alone   13431   U alone    562
+    h=0.061: insured    5163 (sd   190)  mean stop   13735  bounds    40292 and    10961  ok=True
+    h=0.122: insured   11827 (sd   550)  mean stop   27690  bounds    26861 and    21922  ok=True
+    h=0.244: insured   13266 (sd     9)  mean stop   30000  bounds    20146 and    43844  ok=True
+episodic MDP: T=30000, 8 runs; largest (regret of U)^2/n over n and both environments 33.3; c=66.7, sqrt(cT)=1414, least h=0.0943
+  trust right: B alone       0   U alone    450
+    h=0.094: insured     280 (sd    31)  mean stop   30000  bounds     2828 and    16970  ok=True
+    h=0.189: insured      70 (sd    14)  mean stop   30000  bounds     1414 and    33940  ok=True
+    h=0.377: insured      30 (sd     2)  mean stop   30000  bounds      707 and    67880  ok=True
+  trust wrong: B alone   13598   U alone    377
+    h=0.094: insured    7850 (sd   329)  mean stop   21317  bounds    40793 and    16970  ok=True
+    h=0.189: insured   12985 (sd    21)  mean stop   30000  bounds    27195 and    33940  ok=True
+    h=0.377: insured   13503 (sd     7)  mean stop   30000  bounds    20397 and    67880  ok=True

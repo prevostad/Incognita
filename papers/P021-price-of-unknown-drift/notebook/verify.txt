@@ -1,0 +1,20 @@
+K=3, T=30000, b=0.5, 120 runs
+arm 1 is the best: means (0.6, 0.5, 0.5), (1-b) log T / kl = [  0. 253. 253.]
+   fixed     alone: regret     0.0 (  0.0)   pulls [30000.     0.     0.]
+   fixed  budget 5: regret    36.6 (  2.9)   pulls [29634.   172.   193.]
+         sum of gap * E max(N_base, (1-b) log T / kl): 50.5
+   fixed  budget 1: regret    36.6 (  2.9)   pulls [29634.   172.   193.]
+   klucb     alone: regret    76.3 (  4.2)   pulls [29237.   368.   395.]
+   klucb  budget 5: regret    76.3 (  4.2)   pulls [29237.   368.   395.]
+         sum of gap * E max(N_base, (1-b) log T / kl): 79.5
+   klucb  budget 1: regret    76.3 (  4.2)   pulls [29237.   368.   395.]
+arm 3 is the best: means (0.6, 0.5, 0.8), (1-b) log T / kl = [49. 23.  0.]
+   fixed     alone: regret  6000.0 (  0.0)   pulls [30000.     0.     0.]
+   fixed  budget 5: regret  3006.7 (  0.7)   pulls [15002.    21. 14977.]
+         sum of gap * E max(N_base, (1-b) log T / kl): 6006.9
+   fixed  budget 1: regret  1047.1 ( 11.3)   pulls [ 5016.   146. 24838.]
+   klucb     alone: regret    29.8 (  1.9)   pulls [   86.    42. 29872.]
+   klucb  budget 5: regret    29.8 (  1.9)   pulls [   86.    42. 29872.]
+         sum of gap * E max(N_base, (1-b) log T / kl): 30.9
+   klucb  budget 1: regret    29.8 (  1.9)   pulls [   86.    42. 29872.]
+the bounds (i) hold; time 49 s

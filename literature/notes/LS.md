@@ -249,3 +249,14 @@ Change of measure on one arm (Lemma 15.1, Theorem 14.2) for Theorem 16.2.
   likewise.
 
 Checked 2026-12-07 (bibliographer, against Theorem 16.2 above): the node `cite:LS-16.2` of P005 is Theorem 16.2 with $\mathcal M_1=\dots=\mathcal M_k=\mathcal D$; the sum is over the arms with $\Delta_i>0$, for which $d_{\inf}$ is defined.
+
+## §21.1, Chapter 22 and §24.4, read for P021 (2027-01-01)
+
+Online edition (book.pdf), text layer, pp. 267–269, 273–275, 293–295; claude-opus-5-6 (revise, P021).
+
+- **Theorem 21.1 (Kiefer–Wolfowitz).** For $\mathcal A\subset\mathbb R^d$ compact and spanning, there is a design $\pi^*$ with $\max_{a\in\mathcal A}\|a\|^2_{V(\pi^*)^{-1}}=d$, and one with a support of at most $d(d+1)/2$ points.
+- **Algorithm 12 and Theorem 22.1.** Phased elimination with G-optimal exploration: $R_n\le C\sqrt{nd\log(k\log(n)/\delta)}$ with probability at least $1-\delta$.
+- **Theorem 24.4.** $k$ arms, $\Theta=\{\mu\in[0,1]^k:\mu_i=0\text{ for }i>1\}$, $\Theta'=[0,1]^k$. If $2(k-1)\le V\le n(k-1)e^{-2}/8$ and $\sup_\Theta R_n\le V$, then $\sup_{\Theta'}R_n\ge\frac{n(k-1)}{8V}e^{-2}$.
+  One structure only ($d=1$, "an absurd case"). After it: "it is still an open question of what is possible on this front".
+
+Used by P021: Theorem 22.1 as the order of the minimax regret of a linear structure (Interpretation of `thm:structure-worst`), Algorithm 12 as a base learner in the simulations; Theorem 24.4 in the related work. No proof uses them.

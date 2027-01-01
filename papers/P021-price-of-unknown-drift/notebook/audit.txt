@@ -1,0 +1,16 @@
+A. constants: 0 violations of 14880; largest Jk/(28 L^2) = 0.533
+B. known best mean, T = 16384, C = 399, bound min(2 R_B, 6C) + 3, 20 games each
+   best arm   R =     0.0  R_B =     0.0  bound =     3.0  switches 0.00  ok
+   gap 0.01   R =   163.8  R_B =   163.8  bound =   330.7  switches 0.00  ok
+   gap 0.1    R =  1312.7  R_B =  1638.4  bound =  2395.4  switches 1.00  ok
+   gap 0.5    R =  1273.4  R_B =  8192.0  bound =  2395.4  switches 1.00  ok
+   late 1/2   R =  1281.9  R_B =  1638.4  bound =  2395.4  switches 1.00  ok
+   late 0.95  R =   656.0  R_B =   656.0  bound =  1315.0  switches 0.00  ok
+C. T = 4194304, J = 10, k = 244: single estimates wrong 0.0000 (allowed 0.25), medians wrong 0 of 2000, largest |D - Lambda|/(2C) = 0.418 (allowed 1)
+D. full information, T = 16384, K = 20, C = 456, 20 games each; premium bound 3
+   best       R =     0.0  R_B =     0.0  bound =     3.0  switches 0.00  ok
+   gap 0.02   R =   327.7  R_B =   327.7  bound =   658.4  switches 0.00  ok
+   gap 0.1    R =  1447.7  R_B =  1638.4  bound =  2739.9  switches 1.00  ok
+   gap 0.5    R =  1449.3  R_B =  8192.0  bound =  2739.9  switches 1.00  ok
+   late 1/2   R =  1453.6  R_B =  4096.0  bound =  2739.9  switches 1.00  ok
+   lower bound: 0 violations of 4000 in the inequalities between constants
