@@ -1,4 +1,4 @@
-# Dossier of P012-finite-classes-linear-factor, version 2
+# Dossier of P012-finite-classes-linear-factor, version 3
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF: what the referees and the
 owner need and the reader does not. It changes only with a new version of `paper.tex` after
@@ -41,8 +41,12 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   - `thm:twolevel`: a two-level program $C_x(\theta)$ (boundary alternatives at level $x^2$, other
     confusing instances at level $x$), a lower bound for every class with logarithmic counts; it covers
     infinite $\Lambda(\theta)$ and the mixed case of `oq:mixed` (lower side);
-  - `thm:fluct`, `cor:twofull`: for full-support pairs the finite-class constant is strictly above
-    $xC(\theta)$ for every $x>1$; this answers the main question of the former `oq:finite` negatively
+  - `thm:fluct`, `cor:twofull`: on the class $\Theta_{q,r}$ of two Bernoulli instances with full support,
+    the constant at $\theta^q$ is strictly above $xC(\theta^q)$ for every $x>1$. In general, when a confusing
+    instance $\lambda$ of $\theta$ differs from it on one arm $b$ only, with $\theta_b$ and $\lambda_b$ mutually
+    absolutely continuous and $\mathrm{KL}(\theta_b,\lambda_b)<\infty$, the constant is strictly above
+    $x\Delta_b(\theta)/\mathrm{KL}(\theta_b,\lambda_b)$, which is $xC(\theta)$ if $\lambda$ is the only confusing
+    instance and can be smaller otherwise; full support is not enough (Sanity checks); this answers the main question of the former `oq:finite` negatively
     (the constant of a finite class is not $xC$ in general; Chernoff-type coefficients enter).
 - Research round 3 (2026-12-21, answer to draft-judge judgement 3):
   - **C4(ii) solved up to $(1+\varepsilon)$ for every $x>1$ on structured Bernoulli classes**
@@ -51,7 +55,8 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
     $\Theta\subseteq\Theta_{\mathrm B}$ for every $x\in(1,\infty)$, and achieves
     $\limsup_\ell R_\theta(t_\ell)/\log t_\ell\le(1+\varepsilon)x^2 C(\theta)$ at every regular
     instance $\theta\in\Theta$. (It assumes no uniqueness of the LP minimiser, but this is not new:
-    VPG24 select a continuous allocation by a strictly convex objective, and DSK20 need none; what is
+    VPG24 select an allocation, continuous on the instances of their Assumption 1, by a strictly convex
+    objective, and DSK20 need none; what is
     new is the batched learner of $\mathcal M_0$, see Closest known.)
   - **Exact optimal constants determined on all three classical structured classes** (`lem:affine-regular`,
     updated `cor:unimodal`, `cor:lipschitz`, `cor:linear`):
@@ -64,8 +69,8 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   simultaneously with $x>1$ in a single structured learner of $\mathcal M_0$, as well as extending
   $\texttt{BSP}(\varepsilon)$ beyond Bernoulli laws to general laws on $[0,1]$ or unbounded exponential
   families (`oq:boundary`); whether $C_x$ is attained when $0<C_\partial<C$ (`oq:mixed`); the exact
-  constant of a finite class with full support (`oq:finite`: bracketed, even for two Bernoulli
-  instances); removing the margin $\varepsilon$ on $\Theta_p$ (`oq:margin`).
+  constant of a finite class with full support (`oq:finite`: bracketed in general, even at $\theta^q$ on
+  the class $\Theta_{q,r}$ of two Bernoulli instances); removing the margin $\varepsilon$ on $\Theta_p$ (`oq:margin`).
 - Acceptance criteria of the roadmap, one by one:
   1. information model, class, criterion stated in the main result: `thm:main` (lower bound: every
      batched learner on the grid, i.e. $\mathcal M_\infty$; upper bound: $\mathcal M_0$; class: a finite
@@ -110,7 +115,7 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   $\Theta\subset\mathcal P$ is not constrained by it, and `cor:contrast` shows the two classes give
   different constants at the same instance ($x^2/\log 2$ versus $(1+\varepsilon)x/\log4$ for the count
   of the second arm of $\theta^\circ$ with $p=3/4$).
-- [INC-P000, Theorem 4.1 = `thm:lower`] (library, v5): the same statement as above, with the
+- [INC-P000, Theorem 4.1 = `thm:lower`] (library, v6): the same statement as above, with the
   one-batch lemma `lem:onebatch` ($\liminf\mathbb E N_a(t_\ell)/\log t_{\ell+1}\ge1/K_{\inf}$) for
   $\mathcal P$. Our `prop:lower` is the structured analogue of `lem:onebatch`, with the same
   observation vector $O_\ell$ (credited in the appendix "Sources of the techniques"). Deriving `prop:lower` from `lem:onebatch`:
@@ -150,8 +155,10 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   under imposed batches the threshold must anticipate the next batch end ($x_{\ell-1}^2\log t_\ell$) and
   a wrong exploitation costs a whole batch.
 - [VPG24, Section 6, (19)-(20), Proposition 4; Section 5.1, Proposition 3] (read 2026-12-21, numbering of
-  arXiv v3): because the minimisers of the structured LP are only upper semicontinuous, they select a
-  unique allocation, continuous in the instance, by a strictly convex (quadratic) objective over the
+  arXiv v3): because the minimisers of the structured LP need not be unique nor depend
+  continuously on the instance (they state upper semicontinuity for Lipschitz Bernoulli bandits, Example 4
+  (Continued); it fails for other classes, Sanity checks), they select a
+  unique allocation, continuous on the instances of their Assumption 1, by a strictly convex (quadratic) objective over the
   nearly optimal allocations. `lem:bsp-alloc` and `lem:bsp-continuity` use the same idea with a
   homogeneous $\ell_{1+\sigma}$ objective over all feasible allocations; the paper no longer presents the
   absence of an LP-uniqueness assumption as an advance (SC1.2).
@@ -280,6 +287,29 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   sequential value.
 - `cor:twofull` numbers recomputed: $q=1/4$, $r=3/4$, $x=2$: $D=\frac12\log3=0.5493$,
   $B=C^\star=\log(2/\sqrt3)=0.1438$, lower bound $1.195$, $xC=0.910$, FEML $3.476(1+\varepsilon)$, $x^2C=1.82$.
+- The strict inequality needs its conditions (erratum E2; in each case the first arm has the same law under all
+  the instances, and every number was recomputed for version 3):
+  - a confusing instance: at $\theta^r$ in $\Theta_{q,r}$, $\Lambda(\theta^r)=\emptyset$, and the constant is
+    $0=xC(\theta^r)$ by `thm:main`(ii);
+  - mutual absolute continuity, not only full support: first arm of mean $0.6$, second arm uniform $U$ on
+    $[0,1]$ under $\theta$ and $\frac12U+\frac12\delta_1$ under $\lambda$. Then $2\mathrm{Ch}_{1/2}=\mathrm{KL}=\log2$,
+    $(0,1/\log2)$ is covering, and the constant at $\theta$ is exactly $xC(\theta)=0.1x/\log2$;
+  - $C(\theta)=\Delta_b(\theta)/\mathrm{KL}(\theta_b,\lambda_b)$ for the $\lambda$ of `thm:fluct`: for the three Bernoulli instances of means
+    $(\frac12,\frac14,\frac14)$, $(\frac12,\frac34,\frac14)$, $(\frac12,\frac14,\frac34)$, the bound of `thm:fluct` at the first
+    one is at most $0.869x$, below $xC(\theta)=0.910x$. When an instance $\lambda'$ of
+    second law $\mathrm{Beta}(14,1)$ is added to the class $\{\theta,\lambda\}$ of the item above (uniform law $U$),
+    `thm:fluct` applies to $\lambda'$, and the constant at $\theta$ is still $xC(\theta)$, given by $\lambda$ ($\mathrm{Ch}_{1/2}(U,\mathrm{Beta}(14,1))=0.6954>\log2$);
+  - $x>1$: at $x=1$ the bound of `thm:fluct` is $\Delta_b/\mathrm{KL}(\theta_b,\lambda_b)$ itself.
+- The minimisers of the structured LP are not upper semicontinuous in general (erratum E1): on the triangle of
+  `cor:linear`, $\eta_2=0$ at $(0.5,0.4)$, but $\eta_2=1/\mathrm{kl}(0.4-\delta,0.5-\delta)\to49.66$ at
+  $(0.5-\delta,0.4-\delta)$ as $\delta\to0$. Nothing in the proofs uses it: `lem:bsp-continuity` is about the
+  allocation of BSP, at a regular instance.
+- The allocation of BSP at a regular instance: the condition $\lvert\vartheta_a-m_a\rvert\le\rho/2$ of
+  `lem:bsp-continuity`(iii) cannot be dropped. In the class of means $\theta=(0.5,0.4)$, $\lambda=(0.5,0.6)$,
+  $\theta_n=(0.5+1/n,0.4)$, $n\ge3$, the instance $\theta$ is regular and its allocation has
+  $\eta_2=1/\mathrm{kl}(0.4,0.6)\approx12.33$. At the means of $\theta_n$ with radius $1/(2n)$, or $0$, there is no
+  localised alternative and the allocation is $0$. BSP meets the condition on its good batches: its radius is
+  $(\log t_\ell)^{-1/4}$, and the event $\mathcal A_j$ in the proof of `lem:bsp-good` contains it.
 - `cor:unimodal` on the complete graph: every arm is a neighbour of $a$, and $C=C_{\mathcal P}$, as for
   Bernoulli bandits; `cor:lipschitz` with $L_{\mathrm{Lip}}$ large: the tents raise one arm only, and
   $C=C_{\mathcal P}$ again. `lem:twolevel`: $C_1=C$, $C_x=xC$ on finite classes, $C_x=x^2C$ when
@@ -309,7 +339,7 @@ acceptance. Private KNOWN entries are cited by id only, never quoted.
   - Non-regular linear triangle (`cor:linear` remark): $\mathcal B=\mathrm{int}\,\mathrm{conv}\{(0.5,0.5),(0.3,0.48),(0.8,0.1)\}$,
     interior point $(0.5,0.4)$ (barycentric coordinates $(18/43,15/43,10/43)$) has $\Lambda(\theta)=\emptyset$
     yet $\widehat\Lambda_\ell$ sees alternatives near $(0.5,0.5)$ from below, showing why regularity is
-    needed for continuity of $\hat\eta_\ell$ and for `BSP`'s upper bound.
+    needed for the convergence of $\hat\eta_\ell$ to the allocation at the true means and for `BSP`'s upper bound.
   - Consistency on non-regular instances: `lem:bsp-leader` and `thm:struct-upper`(i) do not use
     regularity, so $\texttt{BSP}(\varepsilon)$ is consistent on every $\Theta\subseteq\Theta_{\mathrm B}$.
   - Algebraic margin checks verified symbolically: $(1-\frac\varepsilon{40})(1+\frac\varepsilon8)-(1+\frac\varepsilon{40})(1+\frac\varepsilon{16})=\frac{\varepsilon(8-3\varepsilon)}{640}>0$,
@@ -439,22 +469,24 @@ two populations change of measure to midpoint natural parameter Bhattacharyya di
 sensing bandit before 2014": KCG16 and later work on identification; nothing earlier (excerpts only). KCG14, the
 conference paper of the authors of KCG16, was then opened: it has the same bound.
 
+Version 3 (2026-12-31) ran no search and cites no new source.
+
 ## Reading notes
 
 No new source was read for a citation in this session beyond what `literature/index.md` already
 records as read: GMS19 (Lemma 1, (8), §4.1 inequality), CMP17 (§4 Theorem 1, Algorithm 1), LS (Lemma
 15.1 statement), HT15 (Algorithm 1), KO21b (whole), QW26 (setting), JTXHXG21 (Theorem 4), PRCS16,
 GHRZ19, BK96, LR85 (classics). GL97 is cited as "see also" only (not read). The library papers P000
-(v5: Theorem 4.1, its one-batch lemma and its proof, the definition of HY) and P006 (v1: Section 3
+(read in v5, unchanged in v6: Theorem 4.1, its one-batch lemma and its proof, the definition of HY) and P006 (v1: Section 3
 definitions) were read in the repository.
 
 Research round 2 (2026-12-20): CP14 (Theorem 4.1) and MCP14 (Theorem 1) through their notes in
-`literature/notes/`; Lattimore–Munos arXiv:1411.2919 (abstract page only); P000 v5, the definition of
+`literature/notes/`; Lattimore–Munos arXiv:1411.2919 (abstract page only); P000 (read in v5, unchanged in v6), the definition of
 HY and the outline of its upper bound for $x>1$ (the lemma on the leader, the deviation inequality for
 pairs), read in the repository for `oq:boundary`.
 
 Research round 3 (2026-12-21): MCP14 Theorem 2 and Theorem 3 through `literature/notes/MCP14.md`;
-P000 v5 (`lem:single`, `lem:pair`, `def:hy`, Section 7.1) read in the repository; `L83` (Theorem 3,
+P000 (`lem:single`, `lem:pair`, `def:hy`, Section 7.1; read in v5, unchanged in v6) read in the repository; `L83` (Theorem 3,
 already recorded as read in `literature/index.md`) and `ATA89` (cited as "see also" only, as recorded
 in `literature/index.md`).
 
@@ -468,6 +500,43 @@ Theorem 2, Lemma 15 and Remark 16 compared with the PMLR PDF of 2014: the same),
 value in Theorem 1, and (27)–(29)). The earlier remarks above that ATA89 is "see also" only describe version 1.
 
 ## Changes
+
+**Version 3 (2026-12-31, revise, claude-opus-5-6; errata E1 and E2).** Sentences of the text around the
+results change. No definition, assumption, result of the paper, algorithm, figure, open question, label or macro
+changes: a script compared them with version 2. No source is added. In the nodes, only this changes:
+
+- `lem:mle`, proof, Step 2: "pulled before $t$" becomes "pulled up to round $t$", which is what the step proves and uses;
+- `cite:MCP14-thm1` (cited, used in no proof): the statement says that the arms are points of the real line, with
+  the distance between them as metric, and names the constant; before, only the text around it said so;
+- `\uses`: missing definitions added in the statements of `cor:unimodal`, `cor:lipschitz`, `cor:twofull`,
+  `cite:MCP14-thm1`, and in the proofs of `cor:two`, `cor:contrast`, `cor:bernoulli`, `cor:linear`, `cor:order`,
+  `lem:affine-regular`, `cor:unimodal`, `cor:lipschitz`, `cor:twofull`.
+
+In the text:
+
+- **E2** (conditions under which the constant is strictly above $xC(\theta)$):
+  - abstract; `sec:intro`, the paragraph before "Our contributions" (it now defines $\Theta_{q,r}$ and speaks of
+    $\theta^q$) and the item "The last batch counts by a Bhattacharyya distance" (hypotheses of `thm:fluct`, its
+    bound displayed, comparison with `prop:lower`(i) for $\lambda$ alone; the bracket is left to `sec:fullsupport`);
+  - `tab:comparison`, row of `cor:twofull`; `sec:main`, "Why the two-instance class is exact"; `sec:infinite`,
+    "Interpretation" of `thm:boundary` (linear bandits: $\Lambda(\theta)\ne\emptyset$, distinct features);
+    `sec:fullsupport`, first two paragraphs; `sec:open`, first paragraph.
+  - The same omission, in places that E2 does not name: `sec:main`, "Constants and scope" ("in general strictly
+    above"); the title of `sec:fullsupport` ("not always"); "Interpretation" of `thm:fluct` (the bound for $\lambda$
+    alone is that of `prop:lower`(i); it is $xC(\theta)$ when $\lambda$ is the only confusing instance);
+    `sec:open`, last limitation.
+- **E1** (minimisers of the structured linear program): `sec:related` and "The choice of the allocation" in
+  `sec:infinite` say that they need not be unique nor depend continuously on the instance. For the same reason,
+  the selection of VPG24 is said to be continuous on the instances of their Assumption 1 (`sec:related`,
+  `sec:infinite`). The allocation of BSP is said to converge, at a regular instance, as the means converge and the
+  radius tends to $0$, if the radius is at least twice the error on the mean of the optimal arm, which is
+  `lem:bsp-continuity`(iii) (`sec:overview`, item 1 of the structured upper bound; `sec:attribution`; opening of
+  `sec:pf-struct-upper`). "At a regular instance" is added in item 4 of the same list and in step 4 of "How BSP
+  controls the leader" (`sec:infinite`).
+- `sec:exp-feml`, "Degenerate cases": the regret $o(\log t_\ell)$ is stated for $\mathrm{FEML}(w^p,\varepsilon)$ at
+  $\theta^p$ (`cor:two`(ii)). A general covering allocation $w$ with $c_w(\theta)>0$ still explores when
+  $\Lambda(\theta)=\emptyset$.
+- This file: Roadmap correspondence, the entry on VPG24, three sanity checks, the version of P000. Title block: the date, a sentence on version 3.
 
 **Version 2 (2026-12-30, revise, claude-opus-5-6; source correction asked by the audit
 `catalogue/attribution/P012.md`).** No definition, assumption, statement, proof, algorithm, figure, open

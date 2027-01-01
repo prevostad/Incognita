@@ -548,3 +548,56 @@ statement, proof, label, macro or `\uses` changed.
   in the row of `def:gl` in `sec:attribution`, which had the same omission.
 - SC1.3 (style): fixed after `lem:mle` and in `sec:attribution` (Hay09 defines the one-round value by a supremum over the
   inputs, after (11)).
+
+# Errata E1 and E2, version 3 (2026-12-31, revise, claude-opus-5-6)
+
+Both entries are right; none disputed. Both are about sentences around the results: `thm:fluct`, `cor:twofull`, `cor:order`
+and `lem:bsp-continuity` have the right hypotheses, so no node changes.
+
+- E1: fixed (`sec:related`, `sec:infinite`). Recomputed: on the triangle, $\eta_2=49.51$, $49.65$, $49.66$ for
+  $\delta=0.01$, $10^{-3}$, $10^{-4}$, against $0$ at $\delta=0$. The first fix of the entry was taken (no
+  semicontinuity claim at all) rather than the restriction to Lipschitz bandits, since nothing uses the claim.
+- E2: fixed in every place that it names. Recomputed: (3a) $C=0.9102$, and the bound of `thm:fluct` over $x$ is $0.457$,
+  $0.597$, $0.797$, $0.869$ at $x=1.01$, $2$, $10$, $10^6$; (3b) $\mathrm{KL}=10.361$, $\mathrm{Ch}_{1/2}=0.6954>\log2$. The order
+  of the two ends of `cor:twofull` was checked on a $12\times12$ grid of $(q,r)$ and five values of $x$.
+- Why the abstract says "at an instance where the latter is positive": with two arms, if $C(\theta)>0$ then the other
+  instance is confusing, so it keeps the law of the optimal arm and differs on the other arm only, and `thm:fluct` applies
+  (Bernoulli laws of means in $(0,1)$ are mutually absolutely continuous). With three arms or more the confusing instance may
+  differ on several arms, which `thm:fluct` does not treat: hence "with two arms".
+- Found while reading for the same omission: "Constants and scope" of `sec:main`, the title of `sec:fullsupport`, the
+  interpretation of `thm:fluct` (it quoted `prop:lower`(ii), whose bound is $xC(\theta)$ and not $x\Delta_b/\mathrm{KL}$ when there
+  are other confusing instances; item (i) is the right one), the last limitation of `sec:open`, the VPG24 row of
+  `sec:attribution`. Fixed too.
+- Left as it is: "Degenerate cases" of `sec:exp-feml` ("When $\Lambda(\theta)$ is empty, [...] the regret of FEML is
+  $o(\log t_\ell)$"), true for the learner of that subsection but not for every covering allocation. The question to the
+  owner of 2026-12-30 on this sentence has no answer yet.
+- Check: a script compared all definitions, statements, proofs, algorithms, figures, examples and open questions, the labels,
+  `\uses` and macros with version 2: identical. One heading changes (`sec:fullsupport`).
+
+# Revision round 1 of version 3 (2026-12-31, revise, claude-opus-5-6)
+
+Reports answered: referee-scope (SC1.1-SC1.5) and referee-proofs (PF1.1-PF1.5), both `major` for the same error. None
+disputed. No definition, result of the paper, algorithm, label or macro changed.
+
+- SC1.1, SC1.2, PF1.1 (error): fixed in `sec:overview` (structured upper bound, item 1) and `sec:attribution`, in the
+  `Revised in` line of E1 and in `DOSSIER.md` (Changes, and a new sanity check with the counterexample). Dead end to
+  remember: "the allocation of BSP is continuous at the regular instances" is false, whether the radius is $0$ or tends to
+  $0$ faster than the error on the mean of the optimal arm: the localised alternatives can then be empty along the
+  sequence. Regularity controls the limits of the alternatives, not their existence; the condition
+  $\lvert\vartheta_a-m_a\rvert\le\rho/2$ of `lem:bsp-continuity`(iii) gives the existence, since the alternatives of
+  $\theta$ itself stay in the ball.
+- Same kind of omission, not named by the reports: step 4 of "How BSP controls the leader" and item 4 of the overview
+  said that $\hat\eta$ approaches the minimiser at the true means without "at a regular instance" (false on the triangle
+  after `cor:linear`); the opening of `sec:pf-struct-upper` said "its continuity at regular instances". Fixed.
+- SC1.3 (style): fixed in `sec:infinite` (Assumption 1 of VPG24).
+- SC1.4 (style): fixed in `sec:exp-feml`: the sentence is about $\mathrm{FEML}(w^p,\varepsilon)$ at $\theta^p$. This is the
+  wording that the question of 2026-12-30 to the owner proposed; the referee asks for it.
+- SC1.5 (style): the item of "Our contributions" displays the bound; the bracket stays in `sec:fullsupport`.
+- PF1.2 (style): the missing `\uses` are added, as listed.
+- PF1.3 (style): `cite:MCP14-thm1` says that the metric is that of the real line, and uses `def:lipschitz`. It does not say
+  "the instances of `def:lipschitz`": the class of the source contains the ties, so a learner uniformly good on the
+  smaller class of the paper would make the restatement stronger than the source.
+- PF1.4 (style): `lem:mle`, Step 2: "up to round $t$". The footnote of the title said that no proof had changed since version
+  1; it now names this wording.
+- PF1.5 (style): P000 is v6 in `DOSSIER.md`. The reading notes keep "read in v5", which is what happened, and add
+  "unchanged in v6" (`dependency-checks.md`).
