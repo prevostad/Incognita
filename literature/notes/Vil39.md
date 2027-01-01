@@ -33,3 +33,4 @@ symbols. In the pages read, Ville states the formula for a general $F$ and does 
 
 - `catalogue/attribution/P018.md`: earliest source read for the mixture likelihood ratio of `def:laplace` and `lem:laplace`(b) in
   `papers/P018-structured-prior-data/`, for two cells.
+- `papers/P018-structured-prior-data/` (version 2, 2027-01-01): table of sources, row on the mixture likelihood ratio ((22)-(23)).

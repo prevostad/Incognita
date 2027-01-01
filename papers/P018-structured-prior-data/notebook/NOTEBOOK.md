@@ -216,3 +216,26 @@ removed, and no statement changed.
   (`lem:cont`, already in the `\uses` list) and the fact that the dyadic cells generate the Borel sigma-field (already in Step 1).
 
 Left to do: unchanged, see round 1.
+
+# 2027-01-01, revise, claude-opus-5-6 (source correction, version 2)
+
+Answers to the attribution audit (`catalogue/attribution/P018.md`). No node changed, no simulation was run.
+
+| Correction of the audit | State | Where |
+|---|---|---|
+| 1. Baire's theorem for one learner: MM07 | fixed | `sec:frontier` ("Earlier uses of Baire's theorem"), `sec:overview`, `sec:degenerate-lit`, table of sources |
+| 2. Borel-Cantelli over the parameters: Cov73, KSN95 | fixed; KSN95 as "see also", with Les26 | `sec:frontier` ("Category and measure"), `sec:overview`, `sec:degenerate-lit`, table of sources (one row changed, one added) |
+| 3. Linear programme of `lem:bidding`: CKNY08, Lemmas 1 and 2 | fixed | `sec:overview`, table of sources, `DOSSIER.md` |
+| 4. Mixture likelihood ratio: Vil39 | fixed | table of sources |
+| 5. Discontinuity of the value: VPG24, Section 5.1 | fixed | `sec:related` |
+| 6. Unique best arm in CMP17, Theorem 2 | fixed | `sec:related` |
+| 7. `DOSSIER.md` | fixed | Closest known, Searches |
+
+- Checked in the sources: MM07 (the sets $F_m$ are closed and nowhere dense; the bound outside their union is in the proof, the statement is a supremum over an open set);
+  Cov73 (Theorem 1 needs a finite second moment, and Theorem 2 only confidence intervals); CKNY08 (the programme of Lemma 1 asks only for $x(t,b)\ge0$).
+- CMP17: the uniqueness of the best arm is used at every parameter in the proof of their Lemma 1 (the set of alternatives must be closed and locally constant).
+- Les26 is later than version 1 (28 December 2026). It is cited for a proof that can be read, not as an earlier source; the earlier source is KSN95.
+- Details were first written in Section 5; they are now in `sec:degenerate-lit`, to keep the main text short. It still ends about ten lines down page 17 (it ended on page 16).
+- Putter and van Zwet (1996): both links on Project Euclid return empty pages. If someone reads it, it may be an earlier source for correction 1 and for superefficiency.
+
+Dead ends: none (no mathematics in this session).
