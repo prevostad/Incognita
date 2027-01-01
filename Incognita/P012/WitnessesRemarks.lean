@@ -5,6 +5,7 @@ Authors: Incognita contributors
 -/
 module
 
+public import Incognita.P012.TwoFull
 public import Incognita.P012.WitnessesClasses
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 
@@ -12,8 +13,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Hasse
 
 The lemma `<name>_satisfiable` gives explicit objects satisfying all the hypotheses of
 `Incognita.Statements.P012.<name>` at once (AGENTS.md §6.4), for the claims made in the text that
-follows Corollaries `cor:linear`, `cor:two`, `cor:twofull` and `cor:unimodal`, and Theorem
-`thm:fluct` (entries SC1 to SC6 of
+follows Corollaries `cor:linear`, `cor:two`, `cor:twofull` and `cor:unimodal`, Theorem `thm:fluct`
+and Proposition `prop:lower`, and in the abstract (entries SC1 to SC9 of
 `papers/P012-finite-classes-linear-factor/statement-corrections.md`). The grids are doubly
 exponential (ratio limit `x = 2`) and the margin is `ε = 1/2`. A non-neighbour of the optimal arm
 needs three arms: the graph is the path `0 - 1 - 2` and the instance is
@@ -90,6 +91,64 @@ lemma bhattacharyya_bound_regimes_satisfiable :
 /-- After `thm:fluct`, the class `Θ_p`: `p = 3/4`; `Θ_p` is given by its defining equation. -/
 lemma twoInstance_bhattacharyya_satisfiable : ∃ p : I, 1 / 2 < (p : ℝ) ∧ (p : ℝ) < 1 :=
   ⟨threeQuarters, half_lt_threeQuarters, threeQuarters_lt_one⟩
+
+/-! ### One confusing instance, and finitely many -/
+
+/-- In the class `Θ_{1/4,3/4}`, the only confusing instance of `(Ber(1/2), Ber(1/4))` is
+`(Ber(1/2), Ber(3/4))`. -/
+lemma confusing_oneQuarter_threeQuarters :
+    confusing {twoArmInstance oneQuarter, twoArmInstance threeQuarters}
+      (twoArmInstance oneQuarter) = {twoArmInstance threeQuarters} := by
+  refine Set.Subset.antisymm (fun l hl ↦ ?_) (Set.singleton_subset_iff.2
+    (twoArmInstance_mem_confusing_of_mem oneQuarter_lt_half half_lt_threeQuarters (Or.inr rfl)))
+  rcases hl.1.1 with rfl | h
+  · exact absurd hl (not_mem_confusing_self _ _)
+  · exact h
+
+/-- After `prop:lower`: the class `Θ_{1/4,3/4}` and `θ = (Ber(1/2), Ber(1/4))`, whose set of
+confusing instances is finite and not empty. -/
+lemma structuredConstant_lt_top_of_finite_satisfiable :
+    ∃ (Θ : Set (Kernel Bool ℝ)) (θ : Kernel Bool ℝ), IsStructuredClass Θ ∧ θ ∈ Θ ∧
+      (confusing Θ θ).Finite ∧ (confusing Θ θ).Nonempty := by
+  refine ⟨_, twoArmInstance oneQuarter, (twoFull_setting (q := oneQuarter) (r := threeQuarters)
+    (by norm_num) oneQuarter_lt_half half_lt_threeQuarters threeQuarters_lt_one).1, Or.inl rfl, ?_⟩
+  rw [confusing_oneQuarter_threeQuarters]
+  exact ⟨Set.finite_singleton _, Set.singleton_nonempty _⟩
+
+/-- The abstract: `θ = (Ber(1/2), Ber(1/4))` and `λ = (Ber(1/2), Ber(3/4))`, with `C(θ) > 0`, and
+the grid `𝖣_2` with `x = 2`; `Θ` is given by its defining equation. -/
+lemma twoBernoulli_batchEndConstant_satisfiable :
+    ∃ (θ l : Kernel Bool ℝ) (_ : IsMarkovKernel θ) (g : Grid (Fintype.card Bool)) (x : ℝ),
+      θ ∈ bernoulliClass Bool ∧ l ∈ bernoulliClass Bool ∧ 0 < structuredConstant {θ, l} θ ∧
+      1 < x ∧ Tendsto g.ratio atTop (nhds x) := by
+  refine ⟨twoArmInstance oneQuarter, twoArmInstance threeQuarters, inferInstance, dExpTwo, 2,
+    twoArmInstance_oneQuarter_mem,
+    twoArmInstance_mem_bernoulliClass_of_half_lt half_lt_threeQuarters threeQuarters_lt_one, ?_,
+    by norm_num, tendsto_ratio_dExpTwo⟩
+  rw [(twoFull_constants (q := oneQuarter) (r := threeQuarters) (by norm_num) oneQuarter_lt_half
+    half_lt_threeQuarters threeQuarters_lt_one rfl rfl rfl).2.1]
+  exact ENNReal.div_pos (ENNReal.ofReal_pos.2 (by norm_num)).ne'
+    (LMLExplore.klBer_ne_top ⟨by norm_num, threeQuarters_lt_one⟩)
+
+/-- After `thm:fluct`, the interpretation: the class `Θ_{1/4,3/4}`, the grid `𝖣_2` with `x = 2`, HY,
+`θ = (Ber(1/2), Ber(1/4))` and `λ = (Ber(1/2), Ber(3/4))`, which differs from `θ` on the arm `false`
+only. The hypothesis of the last claim, that `λ` is the only confusing instance, also holds. -/
+lemma single_confusing_bound_satisfiable :
+    ∃ (Θ : Set (Kernel Bool ℝ)) (g : Grid (Fintype.card Bool)) (x : ℝ)
+      (alg : Algorithm Unit Bool ℝ) (θ : Kernel Bool ℝ) (_ : IsMarkovKernel θ)
+      (l : Kernel Bool ℝ) (b : Bool), IsStructuredClass Θ ∧ 1 ≤ x ∧
+      Tendsto g.ratio atTop (nhds x) ∧ IsBatched alg g ∧ IsConsistentAtBatchEnds alg g Θ ∧
+      θ ∈ Θ ∧ l ∈ confusing Θ θ ∧ l b ≠ θ b ∧ (∀ c, c ≠ b → l c = θ c) ∧
+      klDiv (θ b) (l b) ≠ ⊤ ∧ confusing Θ θ = {l} := by
+  obtain ⟨hS, hl, hne, -, -⟩ := twoFull_setting (q := oneQuarter) (r := threeQuarters)
+    (by norm_num) oneQuarter_lt_half half_lt_threeQuarters threeQuarters_lt_one
+  refine ⟨_, dExpTwo, 2, hyDExpTwo, twoArmInstance oneQuarter, inferInstance,
+    twoArmInstance threeQuarters, false, hS, by norm_num, tendsto_ratio_dExpTwo,
+    hyDExpTwo_isBatched, hyDExpTwo_isConsistent hS.1, Or.inl rfl, hl, hne, fun c hc ↦ ?_,
+    klDiv_twoArmInstance_ne_top _ (by norm_num) threeQuarters_lt_one false,
+    confusing_oneQuarter_threeQuarters⟩
+  obtain rfl : c = true := by simpa using hc
+  exact twoArmInstance_true _ _
 
 /-! ### A non-neighbour of the optimal arm of a unimodal instance -/
 

@@ -27,7 +27,10 @@ either, adds Corollaries `cor:lipschitz` and `cor:order`: every result of the pa
 one adds the claims made in the text that follows `cor:two`, `cor:linear`, `cor:unimodal` and
 `cor:twofull` (entries SC1 to SC4 of `statement-corrections.md`), with no new definition. A tenth one
 adds two more claims of the text, the limits after `cor:twofull` (SC5) and the paragraph "Two regimes"
-after `thm:fluct` (SC6), with no new definition either.
+after `thm:fluct` (SC6), with no new definition either. An eleventh one, for version 3 of the paper,
+adds the finiteness of $C(\theta)$ after `prop:lower` (SC7), the claim of the abstract on two Bernoulli
+instances (SC8) and the paragraph "Interpretation" after `thm:fluct` (SC9), with no new definition.
+Version 3 changes no definition and no result.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -60,6 +63,7 @@ after `thm:fluct` (SC6), with no new definition either.
 | prop:lower | frozen | Incognita.Statements.P012.one_batch_ahead | (i); proved by `Incognita.P012.one_batch_ahead` (`Incognita/P012/Lower.lean`), with the change of measure `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo`: Bretagnolle–Huber at the arm a⋆(λ) instead of the paper's binary relative entropy at a⋆(θ) |
 | prop:lower | frozen | Incognita.Statements.P012.regret_one_batch_ahead | (ii), first claim; proved by `Incognita.P012.regret_one_batch_ahead`, with `Incognita.P012.mul_structuredConstant_le` |
 | prop:lower | frozen | Incognita.Statements.P012.regret_lower_of_finite_confusing | (ii), second claim (ratio limit $x$); proved by `Incognita.P012.regret_lower_of_finite_confusing` |
+| prop:lower | frozen | Incognita.Statements.P012.structuredConstant_lt_top_of_finite | the text after the proposition (SC7): $C(\theta)<\infty$ when $\Lambda(\theta)$ is finite; the library has it as `Incognita.BatchedBandits.Relations.structuredConstant_lt_top_of_finite_confusing` (`Incognita/BatchedBandits/RelationsP012.lean`) |
 | def:mle | definition | Incognita.BatchedBandits.FEML.armDensity, Incognita.BatchedBandits.FEML.likelihood, Incognita.BatchedBandits.FEML.mle, Incognita.BatchedBandits.Grid.explorationLevel | new (`Incognita/BatchedBandits/FEML.lean`); modelling decisions 17 and 18 |
 | def:feml | definition | Incognita.BatchedBandits.feml, Incognita.BatchedBandits.FEML.next, Incognita.BatchedBandits.FEML.IsUnderexplored | new; batch 1 is P006's `roundRobinArm` |
 | thm:upper | frozen | Incognita.Statements.P012.feml_infoModel_zero | first claim (with `thm:main`(ii)); proved by `Incognita.P012.feml_infoModel_zero` (`Incognita/P012/FEML/Run.lean`) |
@@ -122,12 +126,14 @@ after `thm:fluct` (SC6), with no new definition either.
 | thm:fluct | frozen | Incognita.Statements.P012.two_mul_chernoffCoeff_half_le_klDiv | $b\ne a^\star(\theta)$, $2\mathrm{Ch}_{1/2}\le\mathrm{KL}$, the case of equality, the strict inequalities; proved by `Incognita.P012.two_mul_chernoffCoeff_half_le_klDiv` (`Incognita/P012/Midpoint.lean`), from `lem:midpoint`(ii) |
 | thm:fluct | frozen | Incognita.Statements.P012.bhattacharyya_bound_regimes | the paragraph "Two regimes" after the theorem (SC6): (a) the bound is $x\Delta_b/\mathrm{KL}$ when $2\mathrm{Ch}_{1/2}=\mathrm{KL}$, (b) it is equivalent to $x\Delta_b/(2\mathrm{Ch}_{1/2})$ as $x\to\infty$; proved by `Incognita.P012.bhattacharyya_bound_regimes` (`Incognita/P012/BoundRegimes.lean`), (b) from the limit of the bound divided by $x$, `Incognita.P012.tendsto_sq_mul_div_div` |
 | thm:fluct | frozen | Incognita.Statements.P012.twoInstance_bhattacharyya | the same paragraph, (a): $\Theta_p$ is in this case; proved by `Incognita.P012.twoInstance_bhattacharyya` (`Incognita/P012/BoundRegimes.lean`): $\mathrm{KL}=\mathrm{Ch}_1$ (`Incognita.P012.chernoffCoeff_one_dirac_bernoulliMeasure`), $\mathrm{Ch}_1\le2\mathrm{Ch}_{1/2}$ (`Incognita.P012.chernoffCoeff_le_two_mul_half`) and $2\mathrm{Ch}_{1/2}\le\mathrm{KL}$ (`Incognita.P012.two_mul_chernoffCoeff_half_le_klDiv`) |
+| thm:fluct | frozen | Incognita.Statements.P012.single_confusing_bound | the paragraph "Interpretation" after the theorem (SC9): for $\lambda$ alone, the bound $x\Delta_b/\mathrm{KL}(\theta_b,\lambda_b)$ on the $\liminf$, equal to $x\,C(\theta)$ when $\Lambda(\theta)=\{\lambda\}$; route of a proof in modelling decision 43 |
 | def:qr | definition | Incognita.BatchedBandits.twoArmInstance | $\Theta_{q,r}$ = `{twoArmInstance q, twoArmInstance r}`; $\mathrm{Bh}_{q,r}$ = `chernoffCoeff (1/2) (Ber q) (Ber r)` and $\mathrm{Ch}^\star_{q,r}$ = `⨆ s ∈ [0, 1], chernoffCoeff s …` inline |
 | cor:twofull | frozen | Incognita.Statements.P012.twoFull_constants | the class, $C(\theta^q)$, $0<2\mathrm{Bh}_{q,r}<\mathrm{kl}(q,r)$, and (iii); proved by `Incognita.P012.twoFull_constants` (`Incognita/P012/TwoFull.lean`); $\mathrm{Ch}^\star_{q,r}\le2\mathrm{Bh}_{q,r}$ by the monotonicity of the Rényi divergence in its order (`Incognita.P012.chernoffCoeff_le_two_mul_half`) instead of the concavity of $s\mapsto\mathrm{Ch}_s$ |
 | cor:twofull | frozen | Incognita.Statements.P012.twoFull_regret_lower | (i); proved by `Incognita.P012.twoFull_regret_lower` (`Incognita/P012/LastBatchRegret.lean`), from `thm:fluct` |
 | cor:twofull | frozen | Incognita.Statements.P012.twoFull_feml | (ii); proved by `Incognita.P012.twoFull_feml` (`Incognita/P012/TwoFull.lean`), from `thm:upper` |
 | cor:twofull | frozen | Incognita.Statements.P012.twoFull_batchEndConstant | the text after the corollary (SC2): the bounds on $\kappa(\theta^q)$ and $\kappa(\theta^q)>x\,C(\theta^q)$; proved by `Incognita.P012.twoFull_batchEndConstant` (`Incognita/P012/BatchEndConstant.lean`), which is `Incognita.BatchedBandits.Relations.batchEndConstant_twoFull_bounds` |
 | cor:twofull | frozen | Incognita.Statements.P012.twoFull_bounds_tendsto | the text after the corollary (SC5): the two bounds on $\kappa(\theta^q)$, divided by $x$, tend to $(\frac12-q)/(2\mathrm{Bh}_{q,r})$ and $(\frac12-q)/\mathrm{Ch}^\star_{q,r}$; proved by `Incognita.P012.twoFull_bounds_tendsto` (`Incognita/P012/BoundRegimes.lean`), from `Incognita.P012.tendsto_sq_mul_div_div` and `twoFull_constants` |
+| cor:twofull | frozen | Incognita.Statements.P012.twoBernoulli_batchEndConstant | the sentence of the abstract (SC8): $\kappa(\theta)>x\,C(\theta)$ on every class of two Bernoulli instances with two arms and full support, where $C(\theta)>0$; route of a proof in modelling decision 42 |
 | cite:GMS19-Lemma1, cite:GMS19-kl, cite:CMP17-thm1, cite:CP14-thm41, cite:MCP14-thm1, cite:INC-P000-thm:lower, cite:INC-P000-thm:main, cite:INC-P000-lem:hoeffding | cited | (not frozen) | cited results are not frozen; the P000 nodes are P000's frozen statements |
 | lem:censored | frozen | Incognita.Statements.P012.klDiv_batchObs | $O_\ell$ is `Incognita.BatchedBandits.batchObs`; the divergence of the first $r$ rounds is `Incognita.P012.klDiv_map_hist_eq_sum` (`Incognita/P012/Lower.lean`), without the actions of batch $\ell+1$, which `Incognita.P012.exp_neg_klDiv_map_hist_le_of_seesRewardsUpTo` accounts for; proved by `Incognita.P012.klDiv_batchObs` (`Incognita/P012/BatchObs.lean`): both inequalities by data processing, one of them through the environment that follows $\lambda$ before $t_\ell$ and $\theta$ afterwards (`Incognita.P012.map_batchObs_eq`), instead of the chain rule on $O_\ell$ |
 | lem:decomp | frozen | Incognita.Statements.P012.feml_count_decomposition | pathwise (modelling decision 19); proved by `Incognita.P012.feml_count_decomposition` (`Incognita/P012/FEML/Run.lean`), by induction on the rounds |
@@ -426,6 +432,19 @@ statements on the text after the corollaries, `Incognita/P012/WitnessesRemarks.l
     of $\kappa$. After `cor:twofull` the paper divides by $x$, and so does the statement. After
     `thm:fluct` it says that the bound "is about" $x\Delta_b/(2\mathrm{Ch}_{1/2})$: this is the
     equivalence, the quotient of the two tending to $1$. All the limits are positive and finite.
+42. **Two Bernoulli instances in general** (the abstract). "Full support" is `bernoulliClass Bool`, means in
+    $(0,1)$, which also holds the unique optimal arm of `ass:class`. The class is `{θ, l}` and the instance is
+    its first element, which is no restriction; neither arm is assumed to be the optimal one. The paper's "at an
+    instance where the latter is positive" is the hypothesis $0<C(\theta)$, and not the existence of a confusing
+    instance, which is equivalent. Route of a proof: $C(\theta)>0$ gives $\Lambda(\theta)=\{\lambda\}$
+    (`Incognita.P012.structuredConstant_eq_zero_of_confusing_eq_empty`), $C(\theta)=\Delta_b/\mathrm{KL}$ as in
+    decision 43, and `regret_limsup_bhattacharyya` with the last claim of `two_mul_chernoffCoeff_half_le_klDiv`.
+43. **One confusing instance** (after `thm:fluct`). The paper says that `prop:lower`(i) "gives the bound"
+    $x\Delta_b/\mathrm{KL}(\theta_b,\lambda_b)$ without naming the bounded quantity. The statement takes
+    $R_\theta(t_\ell)/\log t_\ell$, that of the theorem, with a $\liminf$ and $x\ge1$, as in the proposition.
+    Route of a proof: `regret_lower_of_finite_confusing` on the class $\{\theta,\lambda\}$, where $\lambda$ is
+    the only confusing instance of $\theta$; $C(\theta)\ge\Delta_b/\mathrm{KL}$ is
+    `Incognita.P012.div_klDiv_le_structuredConstant`, and the weight $1/\mathrm{KL}$ on $b$ gives the equality.
 
 ## Back-translations
 
@@ -519,6 +538,13 @@ From the Lean alone: same setting, with moreover `g.ratio → x`, `1 ≤ x`; if 
 finite, then `ofReal x * structuredConstant Θ θ ≤ liminf_ℓ ofReal (R_θ(t_ℓ) / log t_ℓ)`.
 
 Difference with the paper's node: none in content ($x\in[1,\infty)$ by Definition `def:grid`).
+
+### `Incognita.Statements.P012.structuredConstant_lt_top_of_finite` (prop:lower, the text after it)
+
+From the Lean alone: at least two arms, `Θ` satisfying `IsStructuredClass` (finite or not), `θ ∈ Θ`. If
+`confusing Θ θ` is finite, then `structuredConstant Θ θ < ∞`.
+
+Difference with the paper's text: none in content; the reason given there is not a conclusion.
 
 ### `Incognita.Statements.P012.regret_lower_finite` (thm:main (i))
 
@@ -921,6 +947,17 @@ Difference with the paper's text: the truth is $\theta^\circ$, the only instance
 The reason given, a likelihood ratio constant under the truth, is the equality condition of
 `two_mul_chernoffCoeff_half_le_klDiv`.
 
+### `Incognita.Statements.P012.single_confusing_bound` (thm:fluct, "Interpretation" after it)
+
+From the Lean alone: `Θ` satisfying `IsStructuredClass`, a grid with `g.ratio → x`, `1 ≤ x`, `alg` batched and
+consistent at the batch ends on `Θ`, `θ ∈ Θ`, `l` a confusing instance of `θ` in `Θ` with `l b ≠ θ b`, `l c = θ c`
+for every `c ≠ b`, and `KL(θ_b, l_b) ≠ ∞`. Then `ofReal (x Δ_b(θ)) / KL(θ_b, l_b)` is at most the `liminf` of
+`ofReal (R_θ(t_ℓ) / log t_ℓ)`. If moreover `confusing Θ θ = {l}`, the same quotient is equal to
+`ofReal x * structuredConstant Θ θ`.
+
+Difference with the paper's text: the bounded quantity and the range `x ≥ 1` are made explicit (modelling
+decision 43).
+
 ### `Incognita.Statements.P012.twoFull_constants` (cor:twofull, the class, the constants and (iii))
 
 From the Lean alone: `0 < q < 1/2 < r < 1`, `Θ = {(Ber(1/2), Ber(q)), (Ber(1/2), Ber(r))}`,
@@ -965,6 +1002,14 @@ infinity, `ofReal (x² (1/2 - q)) / (klBer q r + ofReal (2 (x - 1)) * Bh) / ofRe
 the left side tends to the right one as `x` tends to infinity.
 
 Difference with the paper's text: none in content; the equality for every `x > 0` is not printed in the paper.
+
+### `Incognita.Statements.P012.twoBernoulli_batchEndConstant` (cor:twofull, the sentence of the abstract)
+
+From the Lean alone: `θ` and `l` are in `bernoulliClass Bool` (two arms, Bernoulli laws with means in `(0, 1)`, a
+unique arm with the largest mean) and `Θ = {θ, l}`. If `0 < structuredConstant Θ θ`, then on every grid with
+`g.ratio → x`, `1 < x`, `ofReal x * structuredConstant Θ θ < batchEndConstant Θ g θ`.
+
+Difference with the paper's text: none in content (modelling decision 42).
 
 ### `Incognita.Statements.P012.bsp_allocation_unique` (lem:bsp-alloc (i), (ii))
 
