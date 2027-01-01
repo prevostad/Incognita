@@ -103,6 +103,11 @@ What the next ones add is in "Plan of the next pull requests" below.
 | lem:votes | lemma | Incognita.P019.exists_votes_le | the three bounds for independent events, without measurability (`Incognita/P019/Votes.lean`); used by `votes` and `one_duel` |
 | lem:oneduel | lemma | Incognita.P019.exists_measureReal_wrongVerdict_le | the first claim (`Incognita/P019/DuelErrors.lean`) |
 | lem:errors | lemma | Incognita.P019.eventually_votes_le (Step 1), Incognita.P019.measureReal_sum_duelPulls_le, Incognita.P019.exists_atypical_le (Step 2) | for two arms, `c` being worse than `d` (`Incognita/P019/DuelErrors.lean`); `errors` adds the union bound over the pairs |
+| lem:service | lemma | Incognita.P019.leader_congr, Incognita.P019.isRejected_congr, Incognita.P019.target_congr, Incognita.P019.isBelowTarget_hist_iff, Incognita.P019.two_mul_numDuels_le_target | the equivalence of modelling decision 11 (the decisions on `histStack` are those on the true stacks), then the bound of (ii) (`Incognita/P019/LiftRuns.lean`) |
+| lem:leader | lemma | Incognita.P019.gap_leader_eq_zero | the remark on votes (`Incognita/P019/LiftRuns.lean`) |
+| lem:boxlower | lemma | Incognita.P019.inv_klDiv_le_liminf_of_box | the bound for one alternative (`Incognita/P019/ThreeLaws.lean`), used by `box_lower` and by `inv_klDiv_le_sequentialConstant` |
+| lem:gain | lemma | Incognita.P019.eventually_mul_beta_le_expectedCost | (i), Step 1 (`Incognita/P019/GuardSize.lean`) |
+| lem:plan | lemma | Incognita.P019.tendsto_testLevel, Incognita.P019.testCost_le_of_target_le (Step 1), Incognita.P019.eventually_numMeanDuels_mul_le (Step 2) | `tendsto_testLevel` is in `Incognita/P019/GuardSize.lean`, the others in `Planning.lean` and `DuelParams.lean` |
 
 ### Checks of the definitions
 
@@ -664,19 +669,22 @@ Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:be
   wrong verdicts among $m_j$ for $(d,c)$ (for $\mathcal B^2_j$), and more than $\eta_jm_j$ for $(c,d)$ (for
   $\mathcal B^3_j$). The three exponents of $\mathcal B^3_j$ are compared with $j^{3/8}$
   (`exists_exponents_atypical`), then with $j^{1/3}$.
-- `maximal_lln` follows from `Incognita.tendsto_measure_exists_mul_add_lt_sum_range` (see the table), and
-  `box_lower` from the proof of `inv_klDiv_le_sequentialConstant` (`ThreeLaws.lean`), which bounds the `liminf`
-  for one alternative: what remains is the infimum over the alternatives. Neither is written yet.
+- `maximal_lln` follows from `Incognita.tendsto_measure_exists_mul_add_lt_sum_range` (see the table); it is not
+  written yet.
+- `lem:boxlower` and `lem:gain`(i) (`Incognita/P019/GuardSize.lean`): the paper's proofs. The $o(1)$ of Step 2 is a
+  margin $\delta>0$: for some $L<1/\mathcal K(\nu_c,m^\star)$, $\varphi_k+\delta\le c_{c,o}L$ for $k$ large
+  (`exists_guard_margin`).
+- `lem:service` and `lem:leader` (`Incognita/P019/LiftRuns.lean`): the paper's proofs, after the equivalence of
+  decision 11. A condition of `Lift` that is true on one of the two stacks bounds the samples that its duels read
+  by the counts, so the duels are the same on the other one (`duelPulls_congr`, from `chainCost_congr`).
+- `lem:plan` (`Incognita/P019/Planning.lean`): the paper's proof. Step 2 uses $\xi_j\le T_j$ instead of the
+  logarithmic bound (`eventually_numMeanDuels_mul_le`, in `DuelParams.lean`).
 - What the proof of `thm:schedule` needs without a guard follows from `errors`:
   $s_{k+1}\,\mathbb P(\hat o_k=a)\to0$ (Step 2, by (S3) with $\varphi=0$) and
   $\sum_jV_{\alpha^3j}\,\mathbb P(\mathcal B_j)<\infty$ (Step 3, since $V_j=O(j^{17/16})$).
-- What remains for `main_three_ends`, in this order: (1) `lem:service`, `lem:leader` and `lem:plan` with
-  $\varphi=0$, for fixed seeds and stacks: by `chainCost_congr` the decisions made on `histStack` are those
-  made on the true stacks (`histStack_history_eq` in `FiniteMeans.lean`), and the needy rounds are counted
-  by `card_filter_action_eq_and_pullCount_lt_le`; Step 2 of `lem:plan` can use $\xi_j\le T_j$ instead of the
-  logarithmic bound (`eventually_numMeanDuels_mul_le`, proved in `Exploration/P019/PlanSamples.lean`);
-  (2) `thm:schedule`(a) along an admissible schedule, in expectation by `Learning.lintegral_hist_mixture`;
-  (3) `lem:levels`(i).
+- What remains for `main_three_ends`, in this order: (1) `thm:schedule`(a) along an admissible schedule: the
+  decomposition of Step 1 for a run, with `wrong_leader` and `planning`, then the expectation by
+  `Learning.lintegral_hist_mixture`; (2) `lem:levels`(i).
 
 ## Open problems
 
