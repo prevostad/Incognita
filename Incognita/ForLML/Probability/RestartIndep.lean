@@ -13,18 +13,15 @@ public import LeanMachineLearning.ForMathlib.Probability.Independence.Basic
 LMLExplore's `ProbabilityTheory.restartPoint σ j` is the point at which the `j`-th round starts,
 when a round that reads the entries below `σ` is restarted on the seeds and on the observations not
 yet read. Each of these points has the law `arrayLaw ρ ν` (`map_restartPoint`). Here: functions of
-the entries read by each round are independent.
-
-Draft (not reviewed, namespace `Incognita.Exploration.P019`), without `sorry`: no frozen
-statement uses it yet. With the proof that uses it, it moves to
-`Incognita/ForLML/Probability/RestartIndep.lean`, namespace `ProbabilityTheory`.
+the entries read by each round are independent. This is used for the duels of a chain
+[INC-P019, Lemma `lem:chain`].
 -/
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Finset
+open MeasureTheory Finset
 
-namespace Incognita.Exploration.P019
+namespace ProbabilityTheory
 
 variable {𝓤 𝓧 α β : Type*} [MeasurableSpace 𝓤] [MeasurableSpace 𝓧] [MeasurableSpace β] [Finite α]
   {σ : (ℕ → 𝓤) × (ℕ → α → 𝓧) → ℕ × (α → ℕ)} {f : (ℕ → 𝓤) × (ℕ → α → 𝓧) → β}
@@ -46,4 +43,4 @@ lemma iIndepFun_comp_restartPoint (ρ : Measure 𝓤) [IsProbabilityMeasure ρ] 
   simp only [← restartPoint_def] at hind
   exact hind.symm
 
-end Incognita.Exploration.P019
+end ProbabilityTheory
