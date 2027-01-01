@@ -1,0 +1,19 @@
+means [0.3, 0.375, 0.44999999999999996, 0.5249999999999999, 0.6]; KL-UCB constant 13.614; linear constant 1.632
+b=0.0: value 13.614 (from the definition 13.614); bounds [13.614, 13.614]; x = [5.44, 9.74, 21.89, 86.77]
+b=0.25: value 10.211 (from the definition 10.211); bounds [10.211, 10.619]; x = [4.08, 7.3, 16.41, 65.08]
+b=0.5: value 6.807 (from the definition 6.807); bounds [6.807, 7.623]; x = [2.72, 4.87, 10.94, 43.38]
+b=0.75: value 3.404 (from the definition 3.404); bounds [3.404, 4.628]; x = [1.36, 2.43, 5.47, 21.69]
+b=0.9: value 2.341 (from the definition 2.341); bounds [1.632, 2.831]; x = [3.81, 0.97, 2.19, 8.68]
+b=1.0: value 1.632 (from the definition 1.632); bounds [1.632, 1.632]; x = [5.44, 0.0, 0.0, 0.0]
+b=0.5, log T=10, best arm 40 log T times: plan with margin 0.1 rejects all wrong scenarios with frequency 0.00
+b=0.5, log T=100, best arm 40 log T times: plan with margin 0.1 rejects all wrong scenarios with frequency 0.00
+b=0.5, log T=1000, best arm 40 log T times: plan with margin 0.1 rejects all wrong scenarios with frequency 0.00
+b=0.5, log T=10000, best arm 40 log T times: plan with margin 0.1 rejects all wrong scenarios with frequency 0.00
+b=0.5, log T=10, best arm 2000 log T times: plan with margin 0.1 rejects all wrong scenarios with frequency 0.00
+b=0.5, log T=100, best arm 2000 log T times: plan with margin 0.1 rejects all wrong scenarios with frequency 0.17
+b=0.5, log T=1000, best arm 2000 log T times: plan with margin 0.1 rejects all wrong scenarios with frequency 0.80
+b=0.5, log T=10000, best arm 2000 log T times: plan with margin 0.1 rejects all wrong scenarios with frequency 1.00
+b=0.75, log T=10, best arm 2000 log T times: plan with margin 0.1 rejects all wrong scenarios with frequency 0.00
+b=0.75, log T=100, best arm 2000 log T times: plan with margin 0.1 rejects all wrong scenarios with frequency 0.12
+b=0.75, log T=1000, best arm 2000 log T times: plan with margin 0.1 rejects all wrong scenarios with frequency 0.75
+b=0.75, log T=10000, best arm 2000 log T times: plan with margin 0.1 rejects all wrong scenarios with frequency 1.00

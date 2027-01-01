@@ -1,0 +1,6 @@
+typical size c log T with c = 48.48; linear regret from c = 189.0 on
+exponent at this deterministic size (cor:logsize, second case): 0.751
+T=1000: mean size / (c log T) = 0.39; frequency of a size above 50 log T: 0.0163, 100 log T: 0.0012, 189 log T: 0.0000
+T=3000: mean size / (c log T) = 0.52; frequency of a size above 50 log T: 0.0508, 100 log T: 0.0015, 189 log T: 0.0000
+T=10000: mean size / (c log T) = 0.66; frequency of a size above 50 log T: 0.1223, 100 log T: 0.0012, 189 log T: 0.0000
+T=30000: mean size / (c log T) = 0.76; frequency of a size above 50 log T: 0.1990, 100 log T: 0.0018, 189 log T: 0.0000

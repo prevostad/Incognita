@@ -1,0 +1,29 @@
+1. one block: frequency of |A-a| > 8/sqrt(n) and of |U-rho^2| > 23 rho/sqrt(n) + 91 sqrt(d)/n (bound 1/8); quantile 7/8 of the deviations over sqrt(d)/n + rho/sqrt(n)
+   d=   1 n=    2 rho=0.0: 0.000 0.000   7.57
+   d=   1 n=    2 rho=0.1: 0.000 0.000   5.33
+   d=   1 n=    2 rho=1.9: 0.005 0.005   3.75
+   d=  10 n=    8 rho=0.0: 0.000 0.000   10.54
+   d=  10 n=    8 rho=0.1: 0.000 0.000   7.96
+   d=  10 n=    8 rho=1.9: 0.000 0.000   7.52
+   d= 100 n=   64 rho=0.0: 0.000 0.000   8.17
+   d= 100 n=   64 rho=0.1: 0.000 0.000   7.35
+   d= 100 n=   64 rho=1.9: 0.005 0.000   9.45
+   d= 400 n=   64 rho=0.0: 0.000 0.000   9.39
+   d= 400 n=   64 rho=0.1: 0.000 0.000   7.98
+   d= 400 n=   64 rho=1.9: 0.000 0.000   9.04
+   d= 400 n= 1024 rho=0.0: 0.000 0.000   8.85
+   d= 400 n= 1024 rho=0.1: 0.000 0.000   7.61
+   d= 400 n= 1024 rho=1.9: 0.005 0.000   8.56
+2. least ratio v(P')/v(P''): 0.512 (needed: more than 1/3)
+3. d=       1: largest regret of the exploration / (sqrt(d) log(T)^3.5 / h) so far 25.5, wrong decisions 0
+3. d=     100: largest regret of the exploration / (sqrt(d) log(T)^3.5 / h) so far 25.5, wrong decisions 0
+3. d=   10000: largest regret of the exploration / (sqrt(d) log(T)^3.5 / h) so far 25.5, wrong decisions 0
+3. d= 1000000: largest regret of the exploration / (sqrt(d) log(T)^3.5 / h) so far 25.5, wrong decisions 0
+4. constants of the lower bound: 0 violations of 288
+5. signal/noise of the test, in units of rho^2 n / sqrt(d): random contexts, and contexts chosen along one direction
+   n=   50 random: 0.696
+   n=   50 chosen: 0.811
+   n=  200 random: 0.710
+   n=  200 chosen: 0.757
+   n= 1000 random: 0.704
+   n= 1000 chosen: 0.732

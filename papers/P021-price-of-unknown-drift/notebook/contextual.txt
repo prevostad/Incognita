@@ -1,0 +1,7 @@
+Part 1: 200000 random rounds; largest left minus right side in the proof of lem:squarecb (must be <= 0): -3.14e-03
+Part 2: constants of the lower bound
+   violations of the numerical inequalities: 0 of 25200
+   K=2, m=4096, v n/K=4.3, log m=8.3, pulls: largest signal: mean of Z 1.009, sd 0.040, frozen 0.0000
+   K=2, m=4096, v n/K=4.3, log m=8.3, pulls: policy 1: mean of Z 1.002, sd 0.044, frozen 0.0000
+   K=5, m=4096, v n/K=3.5, log m=8.3, pulls: largest signal: mean of Z 0.989, sd 0.091, frozen 0.0000
+   K=5, m=4096, v n/K=3.5, log m=8.3, pulls: policy 1: mean of Z 0.994, sd 0.059, frozen 0.0000

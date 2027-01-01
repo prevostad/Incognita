@@ -1,0 +1,31 @@
+check 1: least fraction of comparable gaps 0.500 (claim: at least 0.5); largest KL / bound 0.431 (claim: at most 1)
+K=50, d=2, T=30000, 8 runs; sqrt(dT)=245, sqrt(KT)=1225, KT=1500000
+largest mean regret over the slopes [0.02, 0.05, 0.1, 0.2, 0.4] (2 standard errors)
+ base     h        inside          outside       product / (KT)
+  ucb   none     2251 (  61)      3090 (   63)      4.64
+ line   none     1939 (  41)     13870 (  141)      17.93
+ line  0.131     2691 (  41)      9069 (  135)      16.27
+ line  0.262     2204 (  50)     11006 (  120)      16.17
+ line  0.524     2007 (  52)     13634 (   57)      18.24
+fixed   none        0 (   0)     12000 (    0)      0.00
+fixed  0.131     1035 (  13)      7639 (   23)      5.27
+fixed  0.262      564 (  14)      9559 (   38)      3.59
+fixed  0.524      250 (   3)     12143 (    4)      2.02
+both bounds of the theorem hold on every instance; time 14 s
+
+check 1: least fraction of comparable gaps 0.500 (claim: at least 0.5); largest KL / bound 0.431 (claim: at most 1)
+K=10, d=2, T=200000, 4 runs; sqrt(dT)=632, sqrt(KT)=1414, KT=2000000
+largest mean regret over the slopes [0.02, 0.05, 0.1, 0.2, 0.4] (2 standard errors)
+ base     h        inside          outside       product / (KT)
+  ucb   none     2287 ( 351)      2527 (  114)      2.89
+ line   none     7078 ( 854)     69115 (35065)      244.59
+ line  0.025     5869 ( 276)     31749 ( 9968)      93.16
+ line  0.049     6877 ( 209)     47137 (20270)      162.08
+ line  0.099     7194 ( 766)     56037 (26195)      201.55
+ line  0.198     7148 ( 814)     61955 (30157)      221.43
+fixed   none        0 (   0)     80000 (    0)      0.00
+fixed  0.025     1043 (  78)     35952 (  212)      18.75
+fixed  0.049      660 (  58)     53667 (   29)      17.70
+fixed  0.099      343 (  12)     64300 (  109)      11.04
+fixed  0.198      193 (  14)     71419 (   78)      6.88
+both bounds of the theorem hold on every instance; time 55 s
