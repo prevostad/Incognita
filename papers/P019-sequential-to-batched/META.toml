@@ -8,7 +8,7 @@ origin = "A"
 depends_on = ["P000v6:thm:lower", "P000v6:thm:upper", "P000v6:lem:twobatches",
               "P006v1:def:instance", "P006v1:def:kinf", "P006v1:def:learner", "P006v1:def:counts",
               "P006v1:def:grid", "P006v1:def:logratio", "P006v1:def:batched", "P006v1:def:infomodel",
-              "P006v1:def:consistent", "P012v2:thm:main", "P012v2:prop:lower", "P014v3:thm:main", "P014v3:thm:short",
+              "P006v1:def:consistent", "P012v3:thm:main", "P012v3:prop:lower", "P014v3:thm:main", "P014v3:thm:short",
               "P014v3:thm:dichotomy", "P014v3:thm:price", "P014v3:def:thinned",
               "P015v3:cor:minimax", "P015v3:thm:boundary"]
 keywords = ["batched bandits", "imposed grid", "black-box reduction", "exponential families", "heavy tails", "price of information"]
