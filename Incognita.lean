@@ -905,9 +905,14 @@ public import Incognita.P018.ValuePointwise
 public import Incognita.P018.ValuesAgree
 public import Incognita.P018.Witnesses
 public import Incognita.P019.BlockLeader
+public import Incognita.P019.DuelParams
+public import Incognita.P019.ExactFragile
 public import Incognita.P019.FiniteMeans
+public import Incognita.P019.FragileGrid
+public import Incognita.P019.FragileStage
 public import Incognita.P019.LowerBound
 public import Incognita.P019.OneSidedLearner
+public import Incognita.P019.PriceLower
 public import Incognita.P019.RegularPairs
 public import Incognita.P019.ThreeLaws
 public import Incognita.P019.Witnesses

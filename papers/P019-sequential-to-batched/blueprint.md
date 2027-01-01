@@ -91,7 +91,7 @@ What the next ones add is in "Plan of the next pull requests" below.
 | cor:ends | frozen | Incognita.Statements.P019.ends_gaussian | (ii); proof: Incognita.P019.ends_gaussian |
 | cor:ends | frozen | Incognita.Statements.P019.ends_exp_family | (iii); modelling decision 22; proof: Incognita.P019.ends_exp_family |
 | lem:lln | lemma | Incognita.tendsto_measure_exists_mul_add_lt_sum_range | reused (`Incognita/ForMathlib/Probability/StrongLawDeviation.lean`), in a form that implies the paper's: $\mathbb P(\exists n,\ S_n>n(v+\delta)+\beta)\to0$ as $\beta\to\infty$, applied with $\delta=\zeta/(2c)$ and $\beta=\zeta L/2$. The proof of `thm:lower` uses its case of log-likelihood ratios, `Incognita.tendsto_infinitePi_exists_lt_sum_llr` |
-| lem:params | draft | Incognita.Exploration.P019.beta_mono, Incognita.Exploration.P019.duelLength_mono, Incognita.Exploration.P019.duelLength_le, Incognita.Exploration.P019.numDuels_mono, Incognita.Exploration.P019.le_numDuels_mul_beta, Incognita.Exploration.P019.numDuels_le, Incognita.Exploration.P019.maxSamples_mono, Incognita.Exploration.P019.maxSamples_le | draft, without `sorry`, in `Exploration/P019/DuelParams.lean`; $T_j\ge3$ is `Lift.three_le_duelLength`. The monotonicity of $J_j=\lceil\sqrt j\rceil$ is not stated |
+| lem:params | lemma | Incognita.P019.beta_mono, Incognita.P019.duelLength_mono, Incognita.P019.duelLength_le, Incognita.P019.numDuels_mono, Incognita.P019.le_numDuels_mul_beta, Incognita.P019.numDuels_le, Incognita.P019.maxSamples_mono, Incognita.P019.maxSamples_le | the parts of the lemma (`Incognita/P019/DuelParams.lean`), used by `Incognita.P019.params_bounds`; $T_j\ge3$ is `Lift.three_le_duelLength` |
 | lem:chain | draft | Incognita.Exploration.P019.iIndepFun_duelPulls (i), Incognita.Exploration.P019.chainCost_congr (ii), Incognita.Exploration.P019.expectedCost_mono (iii) | draft, without `sorry`, in `Exploration/P019/DuelLaw.lean`. (i): independence of the $\Xi_{j,\kappa}$ and their mean (the $Z_{j,\kappa}$ are functions of them). (ii): the costs depend only on the samples read; the numbers of samples are `chainRead_fst` and `chainRead_fst_add_snd` |
 | lem:votes | draft | Incognita.Exploration.P019.eventually_votes_le | draft, without `sorry`, in `Exploration/P019/DuelErrors.lean`, directly for the verdicts of two arms with $m(\nu_c)<m(\nu_d)$: (i) for the chain $(d,c)$ only, (ii) for the chains $(c,d)$ and $(d,c)$, (iii) for the chain $(c,d)$ only; see the notes for the exponents and the hypotheses |
 | lem:oneduel | draft | Incognita.Exploration.P019.exists_measureReal_wrongVerdict_le, Incognita.Exploration.P019.eventually_votes_le | draft, without `sorry`, in `Exploration/P019/DuelErrors.lean`: the probability of a wrong verdict, for the chains $(c,d)$ and $(d,c)$, and its consequence for the votes; see the notes for the hypotheses |
@@ -570,10 +570,25 @@ Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:be
   and the sequential grid gives the box. Both lower bounds use the one alternative $(Q_h,\delta_{1/2})$:
   LMLExplore's Lai–Robbins bound for a box (`inv_klDiv_le_sequentialConstant`, a case of `lem:boxlower`),
   and P012's `single_confusing_bound` on the grid (`div_klDiv_le_gridConstant`).
-- `lem:params` to `lem:errors` are **drafts**, without `sorry`, in `Exploration/P019/` (`DuelParams.lean`,
-  `RestartIndep.lean`, `DuelLaw.lean`, `DuelErrors.lean`; namespace `Incognita.Exploration.P019`): not reviewed and
-  not counted as proved, because no proof of a frozen statement uses them yet. They move to `Incognita/` with the
-  proof that uses them (`RestartIndep.lean` to `Incognita/ForLML/Probability/`, the others to `Incognita/P019/`).
+- `lem:params` (`Incognita/P019/DuelParams.lean`): the monotonicity of $m_j$ compares $\beta_i$ and $\beta_j$,
+  $i\le j$, by the factor $\theta=(j/i)^{1/16}$, with $\theta^2\le j/i$, instead of a logarithmic derivative.
+- `thm:price`(i) (`Incognita/P019/PriceLower.lean`): the learner is run on one grid, the limit grid of P014
+  (`P014.exists_doubling_frequently`), instead of the paper's finite sequences of ends. At infinitely many
+  $\ell$, its count at $t_\ell$ is that of a grid that doubles from $\ell$ on, which contradicts
+  `lower_liminf`. For $k\ge3$, `lower_limsup` on any grid of the class.
+- `thm:exact`(iii) (`Incognita/P019/FragileGrid.lean`, `FragileStage.lean`, `ExactFragile.lean`): the steps are
+  the paper's, with three differences. (1) The stages are finite sets of ranks, as in P014, instead of
+  finite sequences of ends: after the $n$-th rank of the set the exponent is $x+1/n$, and the index $i$ is
+  chosen after this excess (`exists_grid_frequently_of_excess`). (2) The change of measure is that of `thm:lower`,
+  with error terms that depend neither on the grid nor on the learner
+  (`exists_tendsto_forall_measureReal_counts_le`), and the decision of Step 4 is read on the count of the arm
+  up to $t_{\ell+2}$. (3) The first claim uses $f(t)=e^{\sqrt{\log t}}$ instead of $(\log t)^2$, which vanishes at
+  $t=1$, and $\mathcal K_c>0$ comes from `inv_klDiv_le_sequentialConstant` (`dInf_ne_zero_of_box`).
+- `lem:chain` to `lem:errors` are **drafts**, without `sorry`, in `Exploration/P019/` (`DuelParams.lean`, which
+  keeps the comparisons of $\beta_j$ and $m_j$ with the powers of $j$, `RestartIndep.lean`, `DuelLaw.lean`,
+  `DuelErrors.lean`; namespace `Incognita.Exploration.P019`): not reviewed and not counted as proved, because no
+  proof of a frozen statement uses them yet. They move to `Incognita/` with the proof that uses them
+  (`RestartIndep.lean` to `Incognita/ForLML/Probability/`, the others to `Incognita/P019/`).
 - `maximal_lln` follows from `Incognita.tendsto_measure_exists_mul_add_lt_sum_range` (see the table). The frozen
   `errors` has the paper's explicit bounds, which are stronger than the limits of the draft `tendsto_failures`.
 - In these drafts, a chain is LMLExplore's round restarted on the unread entries of a table (`exists_duelShape`),

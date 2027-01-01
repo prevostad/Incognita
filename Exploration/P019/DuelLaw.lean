@@ -27,6 +27,8 @@ statement uses it yet. It moves to `Incognita/P019/` with the proof that uses it
 open MeasureTheory ProbabilityTheory Learning Bandits Finset Incognita.BatchedBandits
   Incognita.BatchedBandits.Lift
 
+open Incognita.P019
+
 namespace Incognita.Exploration.P019
 
 variable (box : Algorithm Unit (Fin 2) ℝ) (T : ℕ)

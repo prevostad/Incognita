@@ -29,7 +29,11 @@ consistency this has a small probability (`eventually_measureReal_count_le`).
 
 The paper distinguishes whether `t_{ℓ+2} ≥ 2 t_{ℓ+1}`. Here the split is on
 `t_{ℓ+2} ≤ 2 N_a(t_{ℓ+2})`, as in `Incognita.P012.two_batches_ahead`, so the length of the batch
-does not enter. -/
+does not enter.
+
+The error terms of the change of measure depend neither on the grid nor on the learner
+(`exists_tendsto_forall_measureReal_counts_le`). The proof of `thm:exact`(iii), which changes the
+grid at each stage, uses this (`Incognita/P019/FragileStage.lean`). -/
 
 @[expose] public section
 
@@ -135,13 +139,14 @@ lemma exists_tendsto_measureReal_lt_sum_llr (ν ν' : Kernel α ℝ) [IsMarkovKe
 `KL(ν_a, κ_a) ≤ k₁` and `KL(ν'_a, κ_a) ≤ k₂`, and let `Q` be the law of the run whose rewards have
 the laws `ν` before `t_ℓ` and `ν'` from `t_ℓ` on. For an event `E` seen before the batch `ℓ + 2`,
 `Q(N_a(t_ℓ) ≤ x, N_a(t_{ℓ+1}) ≤ y, E) ≤ p β + e^{x (k₁ + ζ) + y (k₂ + ζ) + 2 β} P_κ(E)`, with
-`p → 0` that does not depend on `ℓ`. -/
-lemma exists_tendsto_measureReal_inter_le {K : ℕ} (g : Grid K) {π : Algorithm Unit α ℝ}
-    (hb : IsBatched π g) (ν ν' κ : Kernel α ℝ) [IsMarkovKernel ν] [IsMarkovKernel ν']
-    [IsMarkovKernel κ] (a : α) (hν' : ∀ c, c ≠ a → ν' c = ν c) (hκ : ∀ c, c ≠ a → κ c = ν c)
+`p → 0` that depends neither on `ℓ` nor on the grid and the learner. -/
+lemma exists_tendsto_forall_measureReal_inter_le (ν ν' κ : Kernel α ℝ) [IsMarkovKernel ν]
+    [IsMarkovKernel ν'] [IsMarkovKernel κ] (a : α) (hν' : ∀ c, c ≠ a → ν' c = ν c)
+    (hκ : ∀ c, c ≠ a → κ c = ν c)
     (h : klDiv (ν a) (κ a) ≠ ∞) (h' : klDiv (ν' a) (κ a) ≠ ∞) {k₁ k₂ ζ : ℝ} (hζ : 0 < ζ)
     (hk₁ : (klDiv (ν a) (κ a)).toReal ≤ k₁) (hk₂ : (klDiv (ν' a) (κ a)).toReal ≤ k₂) :
-    ∃ p : ℝ → ℝ, Tendsto p atTop (𝓝 0) ∧ ∀ (ℓ : ℕ) (β x y : ℝ) {E : Set (ℕ → Round Unit α ℝ)},
+    ∃ p : ℝ → ℝ, Tendsto p atTop (𝓝 0) ∧ ∀ {K : ℕ} (g : Grid K) {π : Algorithm Unit α ℝ},
+      IsBatched π g → ∀ (ℓ : ℕ) (β x y : ℝ) {E : Set (ℕ → Round Unit α ℝ)},
       MeasurableSet[MeasurableSpace.comap
         (batchObs IT.action IT.feedback (g.t (ℓ + 1)) (g.t (ℓ + 2))) inferInstance] E →
       (trajMeasure π (Environment.banditSeq fun n ↦ if n < g.t ℓ then ν else ν')).real
@@ -150,7 +155,7 @@ lemma exists_tendsto_measureReal_inter_le {K : ℕ} (g : Grid K) {π : Algorithm
         p β + Real.exp (x * (k₁ + ζ) + y * (k₂ + ζ) + 2 * β) *
           (trajMeasure π (Environment.bandit κ)).real E := by
   obtain ⟨p, hp, hle⟩ := exists_tendsto_measureReal_lt_sum_llr ν ν' a (κ a) h h' hζ
-  refine ⟨p, hp, fun ℓ β x y E hE ↦ ?_⟩
+  refine ⟨p, hp, fun g π hb ℓ β x y E hE ↦ ?_⟩
   have h01 : g.t ℓ ≤ g.t (ℓ + 1) := g.strictMono.monotone ℓ.le_succ
   have h12 : g.t (ℓ + 1) ≤ g.t (ℓ + 2) := g.strictMono.monotone (ℓ + 1).le_succ
   let L : ℕ → α → ℝ → ℝ := fun n c z ↦
@@ -196,19 +201,37 @@ lemma exists_tendsto_measureReal_inter_le {K : ℕ} (g : Grid K) {π : Algorithm
       rw [h1]
       exact withDensity_one.le
 
+/-- `exists_tendsto_forall_measureReal_inter_le` for one learner. -/
+lemma exists_tendsto_measureReal_inter_le {K : ℕ} (g : Grid K) {π : Algorithm Unit α ℝ}
+    (hb : IsBatched π g) (ν ν' κ : Kernel α ℝ) [IsMarkovKernel ν] [IsMarkovKernel ν']
+    [IsMarkovKernel κ] (a : α) (hν' : ∀ c, c ≠ a → ν' c = ν c) (hκ : ∀ c, c ≠ a → κ c = ν c)
+    (h : klDiv (ν a) (κ a) ≠ ∞) (h' : klDiv (ν' a) (κ a) ≠ ∞) {k₁ k₂ ζ : ℝ} (hζ : 0 < ζ)
+    (hk₁ : (klDiv (ν a) (κ a)).toReal ≤ k₁) (hk₂ : (klDiv (ν' a) (κ a)).toReal ≤ k₂) :
+    ∃ p : ℝ → ℝ, Tendsto p atTop (𝓝 0) ∧ ∀ (ℓ : ℕ) (β x y : ℝ) {E : Set (ℕ → Round Unit α ℝ)},
+      MeasurableSet[MeasurableSpace.comap
+        (batchObs IT.action IT.feedback (g.t (ℓ + 1)) (g.t (ℓ + 2))) inferInstance] E →
+      (trajMeasure π (Environment.banditSeq fun n ↦ if n < g.t ℓ then ν else ν')).real
+          ({ω | (pullCount IT.action a (g.t ℓ) ω : ℝ) ≤ x ∧
+            (pullCount IT.action a (g.t (ℓ + 1)) ω : ℝ) ≤ y} ∩ E) ≤
+        p β + Real.exp (x * (k₁ + ζ) + y * (k₂ + ζ) + 2 * β) *
+          (trajMeasure π (Environment.bandit κ)).real E := by
+  obtain ⟨p, hp, h⟩ := exists_tendsto_forall_measureReal_inter_le ν ν' κ a hν' hκ h h' hζ hk₁ hk₂
+  exact ⟨p, hp, h g hb⟩
+
 /-- **The learner is wrong for one of two instances** [INC-P019, proof of Theorem `thm:lower`]. Let
 `κ⁻` and `κ⁺` differ from `ν` at the arm `a` only, and let `G` be a law such that
 `KL(ν_a, κ^±_a) ≤ k₁` and `KL(G, κ^±_a) ≤ k₂`. For the event `E = {t_{ℓ+2} ≤ 2 N_a(t_{ℓ+2})}`,
 `P_ν(N_a(t_ℓ) ≤ x, N_a(t_{ℓ+1}) ≤ y) ≤
   p β + e^{x (k₁ + ζ) + y (k₂ + ζ) + 2 β} (P_{κ⁻}(E) + P_{κ⁺}(Eᶜ))`,
-with `p → 0` that does not depend on `ℓ`. -/
-lemma exists_tendsto_measureReal_counts_le {K : ℕ} (g : Grid K) {π : Algorithm Unit α ℝ}
-    (hb : IsBatched π g) (ν κm κp : Kernel α ℝ) [IsMarkovKernel ν] [IsMarkovKernel κm]
-    [IsMarkovKernel κp] (a : α) (hκm : ∀ c, c ≠ a → κm c = ν c) (hκp : ∀ c, c ≠ a → κp c = ν c)
+with `p → 0` that depends neither on `ℓ` nor on the grid and the learner. -/
+lemma exists_tendsto_forall_measureReal_counts_le (ν κm κp : Kernel α ℝ) [IsMarkovKernel ν]
+    [IsMarkovKernel κm] [IsMarkovKernel κp] (a : α) (hκm : ∀ c, c ≠ a → κm c = ν c)
+    (hκp : ∀ c, c ≠ a → κp c = ν c)
     (G : Measure ℝ) [IsProbabilityMeasure G] {k₁ k₂ : ℝ≥0} {ζ : ℝ} (hζ : 0 < ζ)
     (hm : klDiv (ν a) (κm a) ≤ k₁) (hp : klDiv (ν a) (κp a) ≤ k₁) (hGm : klDiv G (κm a) ≤ k₂)
     (hGp : klDiv G (κp a) ≤ k₂) :
-    ∃ p : ℝ → ℝ, Tendsto p atTop (𝓝 0) ∧ ∀ (ℓ : ℕ) (β x y : ℝ),
+    ∃ p : ℝ → ℝ, Tendsto p atTop (𝓝 0) ∧ ∀ {K : ℕ} (g : Grid K) {π : Algorithm Unit α ℝ},
+      IsBatched π g → ∀ (ℓ : ℕ) (β x y : ℝ),
       (trajMeasure π (Environment.bandit ν)).real
           {ω | (pullCount IT.action a (g.t ℓ) ω : ℝ) ≤ x ∧
             (pullCount IT.action a (g.t (ℓ + 1)) ω : ℝ) ≤ y} ≤
@@ -230,11 +253,11 @@ lemma exists_tendsto_measureReal_counts_le {K : ℕ} (g : Grid K) {π : Algorith
     ENNReal.toReal_le_coe_of_le_coe hx
   have hfin {x : ℝ≥0∞} {k : ℝ≥0} (hx : x ≤ k) : x ≠ ∞ := ne_top_of_le_ne_top ENNReal.coe_ne_top hx
   rw [← hν'a] at hGm hGp
-  obtain ⟨pm, hpm, hlem⟩ := exists_tendsto_measureReal_inter_le g hb ν ν' κm a hν' hκm (hfin hm)
+  obtain ⟨pm, hpm, hlem⟩ := exists_tendsto_forall_measureReal_inter_le ν ν' κm a hν' hκm (hfin hm)
     (hfin hGm) hζ (hreal hm) (hreal hGm)
-  obtain ⟨pp, hpp, hlep⟩ := exists_tendsto_measureReal_inter_le g hb ν ν' κp a hν' hκp (hfin hp)
+  obtain ⟨pp, hpp, hlep⟩ := exists_tendsto_forall_measureReal_inter_le ν ν' κp a hν' hκp (hfin hp)
     (hfin hGp) hζ (hreal hp) (hreal hGp)
-  refine ⟨fun β ↦ pm β + pp β, by simpa using hpm.add hpp, fun ℓ β x y ↦ ?_⟩
+  refine ⟨fun β ↦ pm β + pp β, by simpa using hpm.add hpp, fun g π hb ℓ β x y ↦ ?_⟩
   have h01 : g.t ℓ ≤ g.t (ℓ + 1) := g.strictMono.monotone ℓ.le_succ
   set U := {ω : ℕ → Round Unit α ℝ | (pullCount IT.action a (g.t ℓ) ω : ℝ) ≤ x ∧
     (pullCount IT.action a (g.t (ℓ + 1)) ω : ℝ) ≤ y}
@@ -265,12 +288,49 @@ lemma exists_tendsto_measureReal_counts_le {K : ℕ} (g : Grid K) {π : Algorith
   have hcover : U ⊆ U ∩ E ∪ U ∩ Eᶜ := by rw [Set.inter_union_compl]
   rw [hUQ]
   refine (measureReal_mono hcover).trans ((measureReal_union_le _ _).trans ?_)
-  have h1 := hlem ℓ β x y hE
-  have h2 := hlep ℓ β x y hE.compl
+  have h1 := hlem g hb ℓ β x y hE
+  have h2 := hlep g hb ℓ β x y hE.compl
   rw [mul_add]
   linarith
 
+/-- `exists_tendsto_forall_measureReal_counts_le` for one learner. -/
+lemma exists_tendsto_measureReal_counts_le {K : ℕ} (g : Grid K) {π : Algorithm Unit α ℝ}
+    (hb : IsBatched π g) (ν κm κp : Kernel α ℝ) [IsMarkovKernel ν] [IsMarkovKernel κm]
+    [IsMarkovKernel κp] (a : α) (hκm : ∀ c, c ≠ a → κm c = ν c) (hκp : ∀ c, c ≠ a → κp c = ν c)
+    (G : Measure ℝ) [IsProbabilityMeasure G] {k₁ k₂ : ℝ≥0} {ζ : ℝ} (hζ : 0 < ζ)
+    (hm : klDiv (ν a) (κm a) ≤ k₁) (hp : klDiv (ν a) (κp a) ≤ k₁) (hGm : klDiv G (κm a) ≤ k₂)
+    (hGp : klDiv G (κp a) ≤ k₂) :
+    ∃ p : ℝ → ℝ, Tendsto p atTop (𝓝 0) ∧ ∀ (ℓ : ℕ) (β x y : ℝ),
+      (trajMeasure π (Environment.bandit ν)).real
+          {ω | (pullCount IT.action a (g.t ℓ) ω : ℝ) ≤ x ∧
+            (pullCount IT.action a (g.t (ℓ + 1)) ω : ℝ) ≤ y} ≤
+        p β + Real.exp (x * (k₁ + ζ) + y * (k₂ + ζ) + 2 * β) *
+          ((trajMeasure π (Environment.bandit κm)).real
+              {ω | (g.t (ℓ + 2) : ℝ) ≤ 2 * (pullCount IT.action a (g.t (ℓ + 2)) ω : ℝ)} +
+            (trajMeasure π (Environment.bandit κp)).real
+              {ω | (g.t (ℓ + 2) : ℝ) ≤ 2 * (pullCount IT.action a (g.t (ℓ + 2)) ω : ℝ)}ᶜ) := by
+  obtain ⟨p, hp', h⟩ := exists_tendsto_forall_measureReal_counts_le ν κm κp a hκm hκp G hζ hm hp hGm
+    hGp
+  exact ⟨p, hp', h g hb⟩
+
 end Setting
+
+/-- The instance `ν` of elements of `F` with the law `R ∈ F` instead of `ν_a` for the arm `a`. -/
+lemma exists_kernel_update {α : Type*} [Finite α] [MeasurableSpace α] [MeasurableSingletonClass α]
+    {F : Set (Measure ℝ)} (hF : IsLawClass F) {ν : Kernel α ℝ} (hν : ν ∈ productClass (fun _ ↦ F))
+    (a : α) {R : Measure ℝ} (hR : R ∈ F) : ∃ κ : Kernel α ℝ, IsMarkovKernel κ ∧
+      κ ∈ productClass (fun _ ↦ F) ∧ κ a = R ∧ ∀ c, c ≠ a → κ c = ν c := by
+  classical
+  have h1 : (Kernel.ofFunOfCountable (Function.update ν a R) : Kernel α ℝ) a = R := by
+    simp [Kernel.ofFunOfCountable]
+  have h2 (c : α) (hc : c ≠ a) :
+      (Kernel.ofFunOfCountable (Function.update ν a R) : Kernel α ℝ) c = ν c := by
+    simp [Kernel.ofFunOfCountable, hc]
+  have h3 (c : α) : (Kernel.ofFunOfCountable (Function.update ν a R) : Kernel α ℝ) c ∈ F := by
+    by_cases hc : c = a
+    · rw [hc, h1]; exact hR
+    · rw [h2 c hc]; exact hν c
+  exact ⟨_, ⟨fun c ↦ hF.isProbabilityMeasure _ (h3 c)⟩, h3, h1, h2⟩
 
 /-- **The count at `t_ℓ` is at least `c log t_{ℓ+2}` in probability** [INC-P019, proof of Theorem
 `thm:lower`(i)]. Under the hypotheses of the theorem, if `c 𝒦_a < 1`, then
@@ -307,20 +367,8 @@ lemma eventually_measureReal_count_le {α : Type*} [Fintype α] [DecidableEq α]
   -- the two alternatives, and the law close to both
   obtain ⟨Pm, hPm, Pp, hPp, G, hG, hPmu, hPpu, hm, hp, hGm, hGp⟩ := hreg.exists_close ζ hζ
   rw [← hk, ← ENNReal.coe_add] at hm hp
-  have hker (R : Measure ℝ) (hR : R ∈ F) : ∃ κ : Kernel α ℝ, IsMarkovKernel κ ∧
-      κ ∈ productClass (fun _ ↦ F) ∧ κ a = R ∧ ∀ c, c ≠ a → κ c = ν c := by
-    have h1 : (Kernel.ofFunOfCountable (Function.update ν a R) : Kernel α ℝ) a = R := by
-      simp [Kernel.ofFunOfCountable]
-    have h2 (c : α) (hc : c ≠ a) :
-        (Kernel.ofFunOfCountable (Function.update ν a R) : Kernel α ℝ) c = ν c := by
-      simp [Kernel.ofFunOfCountable, hc]
-    have h3 (c : α) : (Kernel.ofFunOfCountable (Function.update ν a R) : Kernel α ℝ) c ∈ F := by
-      by_cases hc : c = a
-      · rw [hc, h1]; exact hR
-      · rw [h2 c hc]; exact hν c
-    exact ⟨_, ⟨fun c ↦ hF.isProbabilityMeasure _ (h3 c)⟩, h3, h1, h2⟩
-  obtain ⟨κm, _, hκmF, hκma, hκm⟩ := hker Pm hPm
-  obtain ⟨κp, _, hκpF, hκpa, hκp⟩ := hker Pp hPp
+  obtain ⟨κm, _, hκmF, hκma, hκm⟩ := exists_kernel_update hF hν a hPm
+  obtain ⟨κp, _, hκpF, hκpa, hκp⟩ := exists_kernel_update hF hν a hPp
   have hgap {κ : Kernel α ℝ} {b b' : α} (h : (κ b)[id] < (κ b')[id]) : 0 < gap κ b :=
     sub_pos.2 (h.trans_le (le_ciSup (f := fun c ↦ (κ c)[id]) (Finite.bddAbove_range _) b'))
   -- `a` is sub-optimal for `κ⁻`, the other arms are sub-optimal for `κ⁺`

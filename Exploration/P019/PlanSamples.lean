@@ -15,7 +15,7 @@ proof of [INC-P019, Lemma `lem:plan`], with which it moves to `Incognita/P019/`.
 
 @[expose] public section
 
-open Filter Topology Incognita.BatchedBandits Incognita.BatchedBandits.Lift
+open Filter Topology Incognita.BatchedBandits Incognita.BatchedBandits.Lift Incognita.P019
 
 namespace Incognita.Exploration.P019
 
