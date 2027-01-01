@@ -5,7 +5,7 @@ Authors: Incognita contributors
 -/
 module
 
-public import Exploration.P019.DuelParams
+public import Incognita.P019.DuelParams
 
 /-! # P019, for `lem:plan`: the samples used to estimate the mean costs
 

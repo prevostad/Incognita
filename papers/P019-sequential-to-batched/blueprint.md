@@ -92,10 +92,10 @@ What the next ones add is in "Plan of the next pull requests" below.
 | cor:ends | frozen | Incognita.Statements.P019.ends_exp_family | (iii); modelling decision 22; proof: Incognita.P019.ends_exp_family |
 | lem:lln | lemma | Incognita.tendsto_measure_exists_mul_add_lt_sum_range | reused (`Incognita/ForMathlib/Probability/StrongLawDeviation.lean`), in a form that implies the paper's: $\mathbb P(\exists n,\ S_n>n(v+\delta)+\beta)\to0$ as $\beta\to\infty$, applied with $\delta=\zeta/(2c)$ and $\beta=\zeta L/2$. The proof of `thm:lower` uses its case of log-likelihood ratios, `Incognita.tendsto_infinitePi_exists_lt_sum_llr` |
 | lem:params | lemma | Incognita.P019.beta_mono, Incognita.P019.duelLength_mono, Incognita.P019.duelLength_le, Incognita.P019.numDuels_mono, Incognita.P019.le_numDuels_mul_beta, Incognita.P019.numDuels_le, Incognita.P019.maxSamples_mono, Incognita.P019.maxSamples_le | the parts of the lemma (`Incognita/P019/DuelParams.lean`), used by `Incognita.P019.params_bounds`; $T_j\ge3$ is `Lift.three_le_duelLength` |
-| lem:chain | draft | Incognita.Exploration.P019.iIndepFun_duelPulls (i), Incognita.Exploration.P019.chainCost_congr (ii), Incognita.Exploration.P019.expectedCost_mono (iii) | draft, without `sorry`, in `Exploration/P019/DuelLaw.lean`. (i): independence of the $\Xi_{j,\kappa}$ and their mean (the $Z_{j,\kappa}$ are functions of them). (ii): the costs depend only on the samples read; the numbers of samples are `chainRead_fst` and `chainRead_fst_add_snd` |
-| lem:votes | draft | Incognita.Exploration.P019.eventually_votes_le | draft, without `sorry`, in `Exploration/P019/DuelErrors.lean`, directly for the verdicts of two arms with $m(\nu_c)<m(\nu_d)$: (i) for the chain $(d,c)$ only, (ii) for the chains $(c,d)$ and $(d,c)$, (iii) for the chain $(c,d)$ only; see the notes for the exponents and the hypotheses |
-| lem:oneduel | draft | Incognita.Exploration.P019.exists_measureReal_wrongVerdict_le, Incognita.Exploration.P019.eventually_votes_le | draft, without `sorry`, in `Exploration/P019/DuelErrors.lean`: the probability of a wrong verdict, for the chains $(c,d)$ and $(d,c)$, and its consequence for the votes; see the notes for the hypotheses |
-| lem:errors | draft | Incognita.Exploration.P019.tendsto_failures | draft, without `sorry`, in `Exploration/P019/DuelErrors.lean`: $e^j\,\mathbb P(\mathcal B^1_j)\to0$, $e^j\,\mathbb P(\mathcal B^2_j)\to0$ and $j^4\,\mathbb P(\mathcal B^3_j)\to0$ instead of the paper's explicit bounds; see the notes |
+| lem:chain | lemma | Incognita.P019.exists_duelShape, Incognita.P019.iIndepFun_chainCost, Incognita.P019.iIndepFun_duelPulls (i), Incognita.P019.chainCost_congr (ii) | the steps of the lemma (`Incognita/P019/DuelLaw.lean`), used by `chain_law`, `chain_samples` and `chain_cost_mono`; the independence is `ProbabilityTheory.iIndepFun_comp_restartPoint` (`Incognita/ForLML/Probability/RestartIndep.lean`) |
+| lem:votes | lemma | Incognita.P019.exists_votes_le | the three bounds for independent events, without measurability (`Incognita/P019/Votes.lean`); used by `votes` and `one_duel` |
+| lem:oneduel | lemma | Incognita.P019.exists_measureReal_wrongVerdict_le | the first claim (`Incognita/P019/DuelErrors.lean`) |
+| lem:errors | lemma | Incognita.P019.eventually_votes_le (Step 1), Incognita.P019.measureReal_sum_duelPulls_le, Incognita.P019.exists_atypical_le (Step 2) | for two arms, `c` being worse than `d` (`Incognita/P019/DuelErrors.lean`); `errors` adds the union bound over the pairs |
 
 ### Checks of the definitions
 
@@ -238,7 +238,7 @@ $(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. The other ones:
     `exact_fragile_growth` has them as variables, with the conditions of `IsFragile`.
 19. **The law of the seeds and the stacks** in the lemmas on the duels is
     `(Lift.seedLaw α).prod (streamMeasure ν)`. LML's stream `x` has the indices in the order (number, arm),
-    so the stacks of the pair `p` are `fun a i ↦ p.2 i a`, as in the drafts.
+    so the stacks of the pair `p` are `fun a i ↦ p.2 i a`.
 20. **Runs of `Lift`.** `lem:service`, `lem:leader` and `lem:plan` are claims about every outcome, not about
     probabilities. They are stated for fixed seeds `u` and stacks `X` and a trajectory `ω` whose actions are
     those of `Lift.next` and whose rewards are read in order in the stacks: these two conditions determine
@@ -584,24 +584,23 @@ Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:be
   (`exists_tendsto_forall_measureReal_counts_le`), and the decision of Step 4 is read on the count of the arm
   up to $t_{\ell+2}$. (3) The first claim uses $f(t)=e^{\sqrt{\log t}}$ instead of $(\log t)^2$, which vanishes at
   $t=1$, and $\mathcal K_c>0$ comes from `inv_klDiv_le_sequentialConstant` (`dInf_ne_zero_of_box`).
-- `lem:chain` to `lem:errors` are **drafts**, without `sorry`, in `Exploration/P019/` (`DuelParams.lean`, which
-  keeps the comparisons of $\beta_j$ and $m_j$ with the powers of $j$, `RestartIndep.lean`, `DuelLaw.lean`,
-  `DuelErrors.lean`; namespace `Incognita.Exploration.P019`): not reviewed and not counted as proved, because no
-  proof of a frozen statement uses them yet. They move to `Incognita/` with the proof that uses them
-  (`RestartIndep.lean` to `Incognita/ForLML/Probability/`, the others to `Incognita/P019/`).
-- `maximal_lln` follows from `Incognita.tendsto_measure_exists_mul_add_lt_sum_range` (see the table). The frozen
-  `errors` has the paper's explicit bounds, which are stronger than the limits of the draft `tendsto_failures`.
-- In these drafts, a chain is LMLExplore's round restarted on the unread entries of a table (`exists_duelShape`),
-  and the independence is `iIndepFun_comp_restartPoint`. `lem:oneduel` and `lem:votes` assume $\beta_0\ge1$ and that
-  the laws of the instance are in the class $\mathcal F$ on which the box is logarithmic. They hold for every law
-  of the seeds and stacks under which the costs of each chain $(c,d)$, $c\ne d$, of each level $j$ are independent
-  with mean $\xi_j(c,d)$. In `lem:votes`, with $m(\nu_c)<m(\nu_d)$: (i), at least
-  $(1-\eta_j)m_j$ wrong verdicts among $m_j$, is for the chain $(d,c)$ only (used for $\mathcal B^2_j$); (ii), the
-  vote of $4m_j$ duels, for the chains $(c,d)$ and $(d,c)$ (used for $\mathcal B^1_j$); (iii), more than
-  $\eta_jm_j$ wrong verdicts among $m_j$, for the chain $(c,d)$ only (used for $\mathcal B^3_j$). In (iii) the
-  union bound $2^mq^{\eta m}\le e^{-m}$ replaces Hoeffding's inequality. The bounds of `lem:votes`(i) and (ii) are
-  both used in the form $e^{-(1+\eta_j/4)j}$. The limits of `tendsto_failures` are weaker than the bounds of
-  `lem:errors`, and are what the proof of `thm:schedule` needs without a guard:
+- `lem:chain` (`Incognita/P019/DuelLaw.lean`): a chain is LMLExplore's round restarted on the unread entries
+  of a table (`exists_duelShape`), and the independence is `ProbabilityTheory.iIndepFun_comp_restartPoint`,
+  instead of the paper's induction on the number of duels. The law of a duel is that of the numbers of pulls in
+  LML's array model.
+- `lem:votes` (`Incognita/P019/Votes.lean`): the paper's union bound for (i) and (ii). For (iii) the same bound,
+  $2^mq^{\eta m}\le e^{-m}\le e^{-m/(2b)}$, replaces Hoeffding's inequality.
+- `lem:oneduel` and `lem:errors` (`Incognita/P019/DuelErrors.lean`): the paper's proofs. In the
+  second claim of `one_duel`, the numbers of pulls are only almost everywhere measurable (`HasLaw`), so its
+  proof uses `exists_votes_le` and not `votes`. With $m(\nu_c)<m(\nu_d)$, `eventually_votes_le` gives the
+  vote of $4m_j$ duels for the chains $(c,d)$ and $(d,c)$ (used for $\mathcal B^1_j$), at least $(1-\eta_j)m_j$
+  wrong verdicts among $m_j$ for $(d,c)$ (for $\mathcal B^2_j$), and more than $\eta_jm_j$ for $(c,d)$ (for
+  $\mathcal B^3_j$). The three exponents of $\mathcal B^3_j$ are compared with $j^{3/8}$
+  (`exists_exponents_atypical`), then with $j^{1/3}$.
+- `maximal_lln` follows from `Incognita.tendsto_measure_exists_mul_add_lt_sum_range` (see the table), and
+  `box_lower` from the proof of `inv_klDiv_le_sequentialConstant` (`ThreeLaws.lean`), which bounds the `liminf`
+  for one alternative: what remains is the infimum over the alternatives. Neither is written yet.
+- What the proof of `thm:schedule` needs without a guard follows from `errors`:
   $s_{k+1}\,\mathbb P(\hat o_k=a)\to0$ (Step 2, by (S3) with $\varphi=0$) and
   $\sum_jV_{\alpha^3j}\,\mathbb P(\mathcal B_j)<\infty$ (Step 3, since $V_j=O(j^{17/16})$).
 - What remains for `main_three_ends`, in this order: (1) `lem:service`, `lem:leader` and `lem:plan` with

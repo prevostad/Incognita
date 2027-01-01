@@ -16,7 +16,7 @@ logarithmic derivative of `(1 + 2 η_j) j / β_j`; here `numDuels_mono` compares
 
 @[expose] public section
 
-open Incognita.BatchedBandits Incognita.BatchedBandits.Lift
+open Filter Incognita.BatchedBandits Incognita.BatchedBandits.Lift
 
 namespace Incognita.P019
 
@@ -161,5 +161,26 @@ theorem params_bounds {β₀ : ℝ} (hβ₀ : 1 ≤ β₀) :
   · rw [div_le_iff₀ (by linarith [one_le_beta hβ₀ j])]
     exact (le_numDuels_mul_beta hβ₀ j).trans' (le_mul_of_one_le_left (by positivity)
       (by linarith [(eta_mem hβ₀ j).1]))
+
+/-! ### Comparisons with the powers of the level -/
+
+lemma tendsto_beta (β₀ : ℝ) : Tendsto (beta β₀) atTop atTop :=
+  tendsto_atTop_add_const_left _ _
+    ((Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).atTop_div_const (by norm_num))
+
+/-- [INC-P019, proof of Lemma `lem:errors`] `β_j` is negligible with respect to every power of
+`j`. -/
+lemma eventually_beta_le_mul_rpow (β₀ : ℝ) {c r : ℝ} (hc : 0 < c) (hr : 0 < r) :
+    ∀ᶠ j : ℕ in atTop, beta β₀ j ≤ c * (j : ℝ) ^ r := by
+  have h1 := ((isLittleO_log_rpow_atTop hr).comp_tendsto tendsto_natCast_atTop_atTop).def hc
+  have h2 := ((tendsto_rpow_atTop hr).comp tendsto_natCast_atTop_atTop).eventually_ge_atTop
+    (2 * β₀ / c)
+  filter_upwards [h1, h2, eventually_ge_atTop 1] with j h1 h2 hj
+  have h3 : 0 ≤ (j : ℝ) ^ r := by positivity
+  simp only [Function.comp_apply, Real.norm_eq_abs, abs_of_nonneg h3,
+    abs_of_nonneg (Real.log_natCast_nonneg j)] at h1 h2
+  rw [div_le_iff₀ hc] at h2
+  unfold beta
+  nlinarith
 
 end Incognita.P019

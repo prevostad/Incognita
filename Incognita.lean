@@ -93,6 +93,7 @@ public import Incognita.ForLML.InformationTheory.KullbackLeibler.Convex
 public import Incognita.ForLML.InformationTheory.LaplaceMixture
 public import Incognita.ForLML.Online.Bandit.Algorithms.Regret.UCB
 public import Incognita.ForLML.Probability.HasCondDistrib
+public import Incognita.ForLML.Probability.RestartIndep
 public import Incognita.ForLML.Probability.SubGaussianMaximal
 public import Incognita.ForLML.Probability.VilleIID
 public import Incognita.ForLML.SequentialLearning.Algorithm
@@ -907,6 +908,8 @@ public import Incognita.P018.ValuePointwise
 public import Incognita.P018.ValuesAgree
 public import Incognita.P018.Witnesses
 public import Incognita.P019.BlockLeader
+public import Incognita.P019.DuelErrors
+public import Incognita.P019.DuelLaw
 public import Incognita.P019.DuelParams
 public import Incognita.P019.ExactFragile
 public import Incognita.P019.FiniteMeans
@@ -917,6 +920,7 @@ public import Incognita.P019.OneSidedLearner
 public import Incognita.P019.PriceLower
 public import Incognita.P019.RegularPairs
 public import Incognita.P019.ThreeLaws
+public import Incognita.P019.Votes
 public import Incognita.P019.Witnesses
 public import Incognita.StochasticBandits.AnytimeGame
 public import Incognita.StochasticBandits.AnytimeGameChecks

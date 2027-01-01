@@ -5,21 +5,19 @@ Authors: Incognita contributors
 -/
 module
 
-public import Exploration.P019.DuelParams
-public import Exploration.P019.RestartIndep
 public import Incognita.BatchedBandits.LiftFailures
-public import Incognita.P004.Counterexample
+public import Incognita.ForLML.Probability.RestartIndep
+public import Incognita.P019.DuelParams
 
 /-! # P019, `lem:chain`: the duels of a chain are independent runs of the box
 
 A chain of duels is a round restarted on the unread entries of a table with two sources, in the
 sense of LMLExplore's `ProbabilityTheory.restartPoint`: the seeds of a duel are one seed of the
 table, and the two stacks are its two columns (`exists_duelShape`). So the costs of the duels are
-i.i.d. (`iIndepFun_duelPulls`), and the first `n` of them depend only on the samples that they
-read (`chainCost_congr`).
+i.i.d., with the law of the cost of a run of the box (`iIndepFun_duelPulls`), and the first `n` of
+them depend only on the samples that they read (`chainCost_congr`).
 
-Draft (not reviewed, namespace `Incognita.Exploration.P019`), without `sorry`: no frozen
-statement uses it yet. It moves to `Incognita/P019/` with the proof that uses it.
+The three parts of the lemma are `chain_law`, `chain_samples` and `chain_cost_mono`.
 -/
 
 @[expose] public section
@@ -27,9 +25,7 @@ statement uses it yet. It moves to `Incognita/P019/` with the proof that uses it
 open MeasureTheory ProbabilityTheory Learning Bandits Finset Incognita.BatchedBandits
   Incognita.BatchedBandits.Lift
 
-open Incognita.P019
-
-namespace Incognita.Exploration.P019
+namespace Incognita.P019
 
 variable (box : Algorithm Unit (Fin 2) ℝ) (T : ℕ)
 
@@ -107,22 +103,20 @@ lemma chainCost_congr {w : ℕ → ℕ → unitInterval} {x y x' y' : ℕ → �
   have h2 := (dependsOnBelow_restartShape_comp_restartPoint hσ hσ hκ).eq_of_agreeBelow h
   exact ((hsh ω' κ).2.trans (by rw [h2])).trans (hsh ω κ).2.symm
 
-/-- [INC-P019, Lemma `lem:chain`(i)] The costs of the duels of a chain are independent, with the
-mean cost of a run of the box on the two laws, when the chain reads two columns of a table. -/
+/-- [INC-P019, Lemma `lem:chain`(i)] The costs of the duels of a chain are i.i.d., with the law of
+the cost of a run of the box on the two laws, when the chain reads two columns of a table. -/
 lemma iIndepFun_chainCost (P Q : Measure ℝ) [IsProbabilityMeasure P] [IsProbabilityMeasure Q] :
     iIndepFun (fun κ (ω : (ℕ → ℕ → unitInterval) × (ℕ → Fin 2 → ℝ)) ↦
         chainCost box T ω.1 (ω.2 · 0) (ω.2 · 1) κ)
       (arrayLaw (Measure.infinitePi fun _ : ℕ ↦ volume) (pairBandit P Q)) ∧
-    ∀ κ, ∫ ω, (chainCost box T ω.1 (ω.2 · 0) (ω.2 · 1) κ : ℝ)
-        ∂(arrayLaw (Measure.infinitePi fun _ : ℕ ↦ volume) (pairBandit P Q)) =
-      ∫ ω, (pullCount IT.action 0 T ω : ℝ)
-        ∂(trajMeasure box (Environment.bandit (pairBandit P Q))) := by
+    ∀ κ, (arrayLaw (Measure.infinitePi fun _ : ℕ ↦ volume) (pairBandit P Q)).map
+        (fun ω ↦ chainCost box T ω.1 (ω.2 · 0) (ω.2 · 1) κ) =
+      (trajMeasure box (Environment.bandit (pairBandit P Q))).map (pullCount IT.action 0 T) := by
   obtain ⟨σ, hσm, hσ, hσ0, hsh⟩ := exists_duelShape box T
   have hf : Measurable fun ω ↦ (σ ω).2 0 := (measurable_pi_apply 0).comp hσm.snd
   simp only [fun ω κ ↦ (hsh ω κ).2]
   refine ⟨iIndepFun_comp_restartPoint _ _ hσm hσ hf (dependsOnBelow_iff.2 fun ω ω' h ↦ by
     rw [hσ.eq_of_agreeBelow h]), fun κ ↦ ?_⟩
-  rw [Incognita.P004.integral_pullCount_eq_arrayMeasure]
   have h1 := map_restartPoint (Measure.infinitePi fun _ : ℕ ↦ (volume : Measure unitInterval))
     (pairBandit P Q) hσm hσ κ
   have h2 : MeasurePreserving (fun ω : (ℕ → ℕ → unitInterval) × (ℕ → Fin 2 → ℝ) ↦ (ω.1 0, ω.2))
@@ -131,23 +125,37 @@ lemma iIndepFun_chainCost (P Q : Measure ℝ) [IsProbabilityMeasure P] [IsProbab
     rw [arrayLaw_def]
     exact (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ Measure.infinitePi fun _ : ℕ ↦
       (volume : Measure unitInterval)) 0).prod (MeasurePreserving.id _)
-  have hf' : Measurable fun ω ↦ ((σ ω).2 0 : ℝ) := measurable_from_nat.comp hf
-  rw [← integral_map (f := fun ω ↦ ((σ ω).2 0 : ℝ))
-    (measurable_restartPoint hσm κ).aemeasurable hf'.aestronglyMeasurable, h1]
-  simp only [hσ0]
-  rw [← h2.map_eq, integral_map h2.aemeasurable]
-  exact (measurable_from_nat.comp (measurable_pullCount (ArrayModel.measurable_action box) 0
-    T)).aestronglyMeasurable
+  -- in LMLExplore's newest `main`: `Learning.IsAlgEnvSeq.map_pullCount_eq_arrayMeasure`
+  have h3 := (((IT.isAlgEnvSeq_trajMeasure box
+      (Environment.bandit (pairBandit P Q))).identDistrib_pullCount_sumRewards
+    (ArrayModel.isAlgEnvSeq_arrayMeasure box (pairBandit P Q))).comp
+      (u := fun z : ℕ → Fin 2 → ℕ × ℝ ↦ (z T 0).1) (by fun_prop)).map_eq
+  calc (arrayLaw (Measure.infinitePi fun _ : ℕ ↦ volume) (pairBandit P Q)).map
+        (fun ω ↦ (σ (restartPoint σ κ ω)).2 0)
+    _ = (arrayLaw (Measure.infinitePi fun _ : ℕ ↦ volume) (pairBandit P Q)).map
+        fun ω ↦ (σ ω).2 0 := by
+        conv_rhs => rw [← h1, Measure.map_map hf (measurable_restartPoint hσm κ)]
+        rfl
+    _ = (ArrayModel.arrayMeasure (pairBandit P Q)).map (pullCount (ArrayModel.action box) 0 T) := by
+        simp only [hσ0]
+        rw [← h2.map_eq, Measure.map_map
+          (measurable_pullCount (ArrayModel.measurable_action box) 0 T) h2.measurable]
+        rfl
+    _ = _ := h3.symm
+
+section Stacks
 
 variable {α : Type*} [MeasurableSpace α] (ν : Kernel α ℝ) [IsMarkovKernel ν] (β₀ : ℝ)
 
 /-- [INC-P019, Lemma `lem:chain`(i)] The variables `Ξ_{j,κ}(c, d)` of the chain `(c, d)` of level
-`j` are independent, with mean `ξ_j(c, d)`. -/
+`j` are i.i.d., with the law of `N_1(T_j)` when the box plays `(ν_c, ν_d)`. -/
 lemma iIndepFun_duelPulls {c d : α} (hcd : c ≠ d) (j : ℕ) :
     iIndepFun (fun κ (p : Seed α × (ℕ → α → ℝ)) ↦
         duelPulls box β₀ p.1 (fun a i ↦ p.2 i a) j c d κ) ((seedLaw α).prod (streamMeasure ν)) ∧
-    ∀ κ, ∫ p, (duelPulls box β₀ p.1 (fun a i ↦ p.2 i a) j c d κ : ℝ)
-      ∂((seedLaw α).prod (streamMeasure ν)) = expectedCost box β₀ ν j c d := by
+    ∀ κ, ((seedLaw α).prod (streamMeasure ν)).map
+        (fun p ↦ duelPulls box β₀ p.1 (fun a i ↦ p.2 i a) j c d κ) =
+      (trajMeasure box (Environment.bandit (pairBandit (ν c) (ν d)))).map
+        (pullCount IT.action 0 (duelLength β₀ j)) := by
   let Φ : Seed α × (ℕ → α → ℝ) → (ℕ → ℕ → unitInterval) × (ℕ → Fin 2 → ℝ) :=
     Prod.map (fun u κ ↦ u (j, c, d, κ)) fun x i b ↦ x i (![c, d] b)
   have hinj : Function.Injective ![c, d] := by
@@ -183,17 +191,77 @@ lemma iIndepFun_duelPulls {c d : α} (hcd : c ≠ d) (j : ℕ) :
     refine h.trans (prod_congr rfl fun i hi ↦ ?_)
     exact (hΦ.measure_preimage (hm i (hs i hi)).nullMeasurableSet).symm
   · intro κ
-    rw [expectedCost, ← he κ, ← hΦ.map_eq, integral_map hΦ.aemeasurable]
-    · rfl
-    · exact (measurable_from_nat.comp (hm κ)).aestronglyMeasurable
+    rw [← he κ, ← hΦ.map_eq, Measure.map_map (hm κ) hΦ.measurable]
+    rfl
 
-omit β₀ in
-/-- [INC-P019, Lemma `lem:chain`(iii)] `ξ_j(c, d)` is non-decreasing in `j`: the box is one learner
-for all horizons. -/
-lemma expectedCost_mono (β₀ : ℝ) (c d : α) : Monotone fun j ↦ expectedCost box β₀ ν j c d := by
-  intro i j hij
+end Stacks
+
+/-! ### The frozen statements -/
+
+/-- [INC-P019, Lemma `lem:chain`(i)] Let `c ≠ d` be arms and `j ≥ 1`. The pairs
+`(Ξ_{j,κ}(c, d), Z_{j,κ}(c, d))`, `κ ≥ 1`, are i.i.d., with the law of
+`(N_1(T_j), 𝟙(N_1(T_j) ≤ T_j / 2))` when the box plays `(ν_c, ν_d)`. The hypotheses `β₀ ≥ 1` and
+`j ≥ 1` are not used. -/
+theorem chain_law {α : Type*} [MeasurableSpace α]
+    (box : Algorithm Unit (Fin 2) ℝ) {β₀ : ℝ} (_hβ₀ : 1 ≤ β₀) (ν : Kernel α ℝ) [IsMarkovKernel ν]
+    {c d : α} (hcd : c ≠ d) {j : ℕ} (_hj : 1 ≤ j) :
+    iIndepFun (fun (κ : ℕ) (p : Lift.Seed α × (ℕ → α → ℝ)) ↦
+        (Lift.duelPulls box β₀ p.1 (fun a i ↦ p.2 i a) j c d κ,
+          chainVerdict box (Lift.duelLength β₀ j) (fun κ ↦ p.1 (j, c, d, κ)) (fun i ↦ p.2 i c)
+            (fun i ↦ p.2 i d) κ))
+      ((Lift.seedLaw α).prod (streamMeasure ν)) ∧
+    ∀ κ : ℕ, ((Lift.seedLaw α).prod (streamMeasure ν)).map (fun p ↦
+        (Lift.duelPulls box β₀ p.1 (fun a i ↦ p.2 i a) j c d κ,
+          chainVerdict box (Lift.duelLength β₀ j) (fun κ ↦ p.1 (j, c, d, κ)) (fun i ↦ p.2 i c)
+            (fun i ↦ p.2 i d) κ)) =
+      (trajMeasure box (Environment.bandit (pairBandit (ν c) (ν d)))).map (fun ω ↦
+        (pullCount IT.action 0 (Lift.duelLength β₀ j) ω,
+          if (pullCount IT.action 0 (Lift.duelLength β₀ j) ω : ℝ) ≤ Lift.duelLength β₀ j / 2
+            then 1 else 0)) := by
+  obtain ⟨hi, he⟩ := iIndepFun_duelPulls box ν β₀ hcd j
+  have hX : Measurable fun (p : Lift.Seed α × (ℕ → α → ℝ)) a i ↦ p.2 i a := by fun_prop
+  let g : ℕ → ℕ × ℕ := fun n ↦ (n, if (n : ℝ) ≤ Lift.duelLength β₀ j / 2 then 1 else 0)
+  have hg : Measurable g := measurable_from_nat
+  refine ⟨hi.comp (fun _ ↦ g) fun _ ↦ hg, fun κ ↦ ?_⟩
+  have h := congrArg (Measure.map g) (he κ)
+  rw [Measure.map_map hg (measurable_duelPulls box β₀ measurable_fst hX j c d κ),
+    Measure.map_map hg (measurable_pullCount IT.measurable_action 0 _)] at h
+  exact h
+
+/-- [INC-P019, Lemma `lem:chain`(ii)] Let `c ≠ d` be arms and `j ≥ 1`. The first `n` duels of the
+chain `(c, d)` of level `j` read the first `r = ∑_{κ ≤ n} Ξ_{j,κ}(c, d)` elements of the stack of
+`c` and the first `n T_j - r` elements of the stack of `d`; both numbers are at most `n T_j`. The
+hypotheses `β₀ ≥ 1`, `c ≠ d` and `j ≥ 1` are not used. -/
+theorem chain_samples {α : Type*} (box : Algorithm Unit (Fin 2) ℝ)
+    {β₀ : ℝ} (_hβ₀ : 1 ≤ β₀) {c d : α} (_hcd : c ≠ d) {j : ℕ} (_hj : 1 ≤ j) (u : Lift.Seed α)
+    (X : α → ℕ → ℝ) (n : ℕ) {r : ℕ}
+    (hr : r = ∑ κ ∈ Finset.range n, Lift.duelPulls box β₀ u X j c d κ) :
+    chainRead box (Lift.duelLength β₀ j) (fun κ ↦ u (j, c, d, κ)) (X c) (X d) n =
+        (r, n * Lift.duelLength β₀ j - r) ∧
+      r ≤ n * Lift.duelLength β₀ j ∧ n * Lift.duelLength β₀ j - r ≤ n * Lift.duelLength β₀ j ∧
+      ∀ X' : α → ℕ → ℝ, (∀ i < r, X' c i = X c i) →
+        (∀ i < n * Lift.duelLength β₀ j - r, X' d i = X d i) →
+          ∀ κ < n, Lift.duelPulls box β₀ u X' j c d κ = Lift.duelPulls box β₀ u X j c d κ := by
+  have h1 := chainRead_fst box (Lift.duelLength β₀ j) (fun κ ↦ u (j, c, d, κ)) (X c) (X d) n
+  have h2 := chainRead_fst_add_snd box (Lift.duelLength β₀ j) (fun κ ↦ u (j, c, d, κ)) (X c) (X d) n
+  have h3 : (chainRead box (Lift.duelLength β₀ j) (fun κ ↦ u (j, c, d, κ)) (X c) (X d) n).1 = r :=
+    h1.trans hr.symm
+  have h4 : (chainRead box (Lift.duelLength β₀ j) (fun κ ↦ u (j, c, d, κ)) (X c) (X d) n).2 =
+      n * Lift.duelLength β₀ j - r := by omega
+  refine ⟨Prod.ext h3 h4, by omega, Nat.sub_le _ _, fun X' hc hd κ hκ ↦ ?_⟩
+  exact chainCost_congr box _ (fun i hi ↦ (hc i (h3 ▸ hi)).symm)
+    (fun i hi ↦ (hd i (h4 ▸ hi)).symm) hκ
+
+/-- [INC-P019, Lemma `lem:chain`(iii)] For two arms `c ≠ d`, `j ↦ ξ_j(c, d)` is non-decreasing on
+the levels `j ≥ 1`: the box is one learner for all horizons. The hypotheses `β₀ ≥ 1` and `c ≠ d` are
+not used. -/
+theorem chain_cost_mono {α : Type*} [MeasurableSpace α]
+    (box : Algorithm Unit (Fin 2) ℝ) {β₀ : ℝ} (_hβ₀ : 1 ≤ β₀) (ν : Kernel α ℝ) [IsMarkovKernel ν]
+    {c d : α} (_hcd : c ≠ d) :
+    MonotoneOn (fun j ↦ Lift.expectedCost box β₀ ν j c d) (Set.Ici 1) := by
+  intro i _ j _ hij
   exact integral_mono (integrable_pullCount IT.measurable_action 0 _)
     (integrable_pullCount IT.measurable_action 0 _) fun ω ↦ by
     exact_mod_cast pullCount_mono 0 (duelLength_mono β₀ hij) ω
 
-end Incognita.Exploration.P019
+end Incognita.P019
