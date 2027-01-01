@@ -49,3 +49,5 @@ Our remark (2027-01-01), not in the source. Put $q_b(T)=\sum_{t\le T}x(t,b)$. Th
 $1,\dots,n$ instead of $\gamma,\dots,\gamma^d$: $q_b$ is nondecreasing in $T$, $\sum_{b\ge T}q_b(T)\ge1$ and $\sum_bb\,q_b(T)\le\beta T$. So the purchases that are
 fractional and spread over the stages are already in Lemma 1, and explicit dual variables in Lemma 2. New in P018: the geometric grid and the
 non-asymptotic bound for each $d$. See `catalogue/attribution/P018.md`.
+
+Version 2 of P018 (2027-01-01) says so: Section 9 (proof of Lemma 1) and the table of sources (proof of Theorem 2(b), Lemmas 1 and 2).

@@ -106,3 +106,4 @@ Appendices A and B.1 (read on 2026-12-24 by Claude Opus 5.6 (bibliographer), tex
 - `papers/P018-structured-prior-data/`: Theorem 1 (the programme without prior data), Theorem 2 (unique allocation, constant up to a factor) in the
   comparison and `tab:comparison`; Algorithm 1 as a baseline; the explicit bound for fixed parameters, compared with `prop:fixed`.
 - `catalogue/attribution/P018.md`: the remark on Lemma 1 above.
+- `papers/P018-structured-prior-data/`, version 2 (2027-01-01): adds the hypothesis that the best arm is unique at every parameter (Assumption 1, as the proof in App. B.2 uses it).

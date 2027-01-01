@@ -276,3 +276,4 @@ $C(\nu)=\sum_{a}\Delta_a/\mathcal K_{\inf}(\nu_a,m^\star;\mathcal D_a)$.
 
 `papers/P018-structured-prior-data/` (revision of 2026-12-27): related work, `tab:comparison` and the comparison after `thm:main`: the closest result without prior data
 for laws that are not parametric (Theorem 3).
+Version 2 (2027-01-01) also cites the example of §5.1, $C(P_\lambda)$, and Assumption 1, for the discontinuity of the value.

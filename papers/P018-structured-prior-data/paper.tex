@@ -97,8 +97,9 @@
 \title{What prior data are worth in a structured bandit:\\ exact regret and the price of an unknown horizon}
 \author{claude-opus-5-6, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date.}}
-\date{2026-12-27}
+  is under the date. Version~2 (2027-01-01) corrects what the paper says of its sources. Since version~1
+  (2026-12-27), no definition, result or proof has changed.}}
+\date{2027-01-01}
 
 \begin{document}
 \maketitle
@@ -174,7 +175,7 @@ Section~\ref{sec:related} compares with the literature, Section~\ref{sec:overvie
 % ----------------------------------------------------------------
 \section{Related work and context}\label{sec:related}
 
-\paragraph{Structured bandits} For finite classes, \citet[Theorems~3.1 and~4.2]{ATA89} prove a lower bound in probability and give an algorithm that attains it. For general classes, the lower bound~\eqref{eq:intro-V} without the source term is \citet[Theorem~1]{CMP17}, who credit Graves and Lai \citep[see also][]{GL97}. Their algorithm OSSB solves the programme at the empirical means. For Bernoulli or Gaussian observations and a unique optimal allocation, it attains the bound up to a factor that tends to $1$ as its two parameters tend to $0$ (their Theorem~2). \citet[Theorem~10]{LS17} treat linear bandits.
+\paragraph{Structured bandits} For finite classes, \citet[Theorems~3.1 and~4.2]{ATA89} prove a lower bound in probability and give an algorithm that attains it. For general classes, the lower bound~\eqref{eq:intro-V} without the source term is \citet[Theorem~1]{CMP17}, who credit Graves and Lai \citep[see also][]{GL97}. Their algorithm OSSB solves the programme at the empirical means. For Bernoulli or Gaussian observations, if the best arm is unique at every parameter and the optimal allocation is unique, it attains the bound up to a factor that tends to $1$ as its two parameters tend to $0$ (their Theorem~2). \citet[Theorem~10]{LS17} treat linear bandits.
 
 \citet[Theorem~3]{DSK20} replace the exact solution by two online learners that approach a saddle point, for one-parameter families with a regular structure. \citet[Theorem~3]{VPG24} treat closed convex classes of laws with finitely many rewards. At interior parameters with a unique best arm, their algorithm attains the constant up to an $\varepsilon$ fixed in advance. It selects continuously a nearly optimal allocation, so uniqueness is not needed. \citet{JZ20} study what these asymptotic methods cost at finite horizons.
 
@@ -208,7 +209,7 @@ exact regret of structured bandits. Table~\ref{tab:comparison} in Section~\ref{s
 
 Joining the two raises four difficulties. The programme has a random
 right-hand side, which may be unbounded. All alternatives must be excluded at once, while the likelihood ratio of the prior data has no
-regularity in $\vartheta$. The value is discontinuous in $\theta$ at some parameters. And prior data tie the
+regularity in $\vartheta$. The value is discontinuous in $\theta$ at some parameters. This already happens without prior data, in an example of \citet[Section~5.1]{VPG24}, whose Assumption~1 excludes such parameters. And prior data tie the
 optimal allocation to the horizon, so that learning without the horizon is a separate problem.
 
 % ----------------------------------------------------------------
@@ -530,11 +531,15 @@ There is a model with $K=2$ and $\Jc=\emptyset$, satisfying Assumption~\ref{ass:
 
 \paragraph{Category and measure} So the exceptional set of Theorem~\ref{thm:generic} may be small for the topology only. For estimators, the parameters of superefficiency form a Lebesgue-null set \citep[see also][]{LeC53}. Here one learner can beat the envelope almost everywhere, and still every learner pays it at a dense set of parameters.
 
+This contrast is known for the problem of \citet[Theorems~1 and~2]{Cov73}, to decide from the tosses of a coin whether its mean is rational; see also \citet{KSN95} for the category. Arm~$1$ of Proposition~\ref{prop:frontier} is such a coin (Appendix~\ref{sec:degenerate-lit}). The proposition adds the bandit and the level that the learner pays.
+
 In this model \PTC{} with $\gT=0$ satisfies $\limsup_T\E_{\theta_s}[\Reg_T]/\log T\le\Vb_{\theta_s}$ for all $s$. So $\Vb$ is there the best constant for one learner, outside a meagre set.
 
-\paragraph{The same argument without structure} \citet[Appendix~C]{Ram26} considers two arms whose laws range over a class of laws on $[0,1]$, for which the constant of the lower bound has no point of continuity. No policy attains it at every instance, because the expected number of pulls at a fixed horizon is continuous in total variation, and a pointwise limit of continuous functions has points of continuity by Baire's theorem. This argument also applies to the model of Proposition~\ref{prop:frontier}, and shows that no learner attains $\V_\theta$ everywhere.
+\paragraph{Earlier uses of Baire's theorem} The scheme of the proof of Theorem~\ref{thm:generic} is that of \citet[Lemma~3.2 and its proof]{MM07}, who bound from below the error of any sequence of estimators outside a meagre set of laws (Appendix~\ref{sec:degenerate-lit}).
 
-Theorem~\ref{thm:generic} adds how much one learner must pay, the envelope, and where, outside a meagre set. It allows a structure across the arms and prior data. But it does not apply to the class of \citet{Ram26}, where some divergences are infinite, and we have no necessary and sufficient condition like Corollary~9.1 there.
+For bandits without structure, \citet[Appendix~C]{Ram26} considers two arms whose laws range over a class of laws on $[0,1]$, for which the constant of the lower bound has no point of continuity. No policy attains it at every instance, because the expected number of pulls at a fixed horizon is continuous in total variation, and a pointwise limit of continuous functions has points of continuity by Baire's theorem. This argument also applies to the model of Proposition~\ref{prop:frontier}, and shows that no learner attains $\V_\theta$ everywhere.
+
+To the scheme of \citet{MM07}, Theorem~\ref{thm:generic} adds how much one learner must pay: the envelope, which comes from the lower bound in probability of Theorem~\ref{thm:main}. It concerns the regret, and allows a structure across the arms and prior data. But it does not apply to the class of \citet{Ram26}, where some divergences are infinite, and we have no necessary and sufficient condition like Corollary~9.1 there.
 
 % ----------------------------------------------------------------
 \section{Can the likelihood ratios replace the sizes?}\label{sec:likelihood}
@@ -699,13 +704,13 @@ If the regret is smaller than the value by $\varepsilon\log T$, then the pulls v
 \item \emph{One plan is enough.} With high probability all the estimates are so close to $\theta$ that the first plan stays valid until it has been carried out, and then passes the test (Lemma~\ref{lem:run}). Otherwise the learner loses at most $K\m$ rounds, plus the $O(\log T)$ regret of UCB1.
 \end{enumerate}
 
-\paragraph{Degenerate parameters} With a constant tolerance the same analysis gives the value, from a horizon that depends on $\theta$. This horizon is bounded outside a set of small measure, and the Borel--Cantelli lemma gives Theorem~\ref{thm:almost}. Theorem~\ref{thm:generic} is a Baire category argument, like that of \citet[Appendix~C]{Ram26}. It is based on the lower bound and on the continuity of $\theta\mapsto\E_\theta[\Reg_T]$ for fixed $T$.
+\paragraph{Degenerate parameters} With a constant tolerance the same analysis gives the value, from a horizon that depends on $\theta$. This horizon is bounded outside a set of small measure, and the Borel--Cantelli lemma over the parameters, used as by \citet{Cov73}, gives Theorem~\ref{thm:almost}. Theorem~\ref{thm:generic} is a Baire category argument, with the scheme of \citet[Lemma~3.2]{MM07} for estimators; see also \citet[Appendix~C]{Ram26} for bandits. It is based on the lower bound and on the continuity of $\theta\mapsto\E_\theta[\Reg_T]$ for fixed $T$.
 
 \paragraph{The price of the horizon, upper bound (Appendix~\ref{sec:proof-anytime})} The learner works in epochs, during which $\log t$ is nearly constant. For its current estimate, it computes the sets of the sufficient purchases at all the future epochs. They are convex and shrink. By definition of $\Ga_{K-1}$ there is a monotone path through them that costs at most $\Ga_{K-1}$ times the least cost at each epoch. The learner follows a weighted average of the paths of its past estimates.
 
 Three facts are needed. The path of each recent estimate is sufficient for $\theta$, up to an error that a small margin compensates. The average moves so slowly that, at each epoch, the learner owns little more than its current target. And the weight of the early estimates, which may be wrong, tends to $0$ faster than the margin.
 
-\paragraph{The price of the horizon, lower bound} Let $p_1,\dots,p_m$ be points of Definition~\ref{def:goods}. We build a model in which $m$ horizons share the same source data and, at the $i$-th one, the sufficient purchases are those of $P_i$. All previous evidence is negligible for it. By Lemma~\ref{lem:exchange} at the $m$ horizons, the expected pulls of an anytime learner give points $z_1\le\dots\le z_m$ with $z_i\in P_i$. So the ratio is at least $\Ga(p_1,\dots,p_m)$. Points $p_a$ with a single nonzero coordinate $\gamma^a$, on the axis $a$, give a fractional version of online bidding. A dual solution of its linear programme gives $e$ as $d\to\infty$ and $\gamma\to1$.
+\paragraph{The price of the horizon, lower bound} Let $p_1,\dots,p_m$ be points of Definition~\ref{def:goods}. We build a model in which $m$ horizons share the same source data and, at the $i$-th one, the sufficient purchases are those of $P_i$. All previous evidence is negligible for it. By Lemma~\ref{lem:exchange} at the $m$ horizons, the expected pulls of an anytime learner give points $z_1\le\dots\le z_m$ with $z_i\in P_i$. So the ratio is at least $\Ga(p_1,\dots,p_m)$. Points $p_a$ with a single nonzero coordinate $\gamma^a$, on the axis $a$, give a fractional version of online bidding. Its linear programme is that of \citet[proof of Lemma~1]{CKNY08}, with the prices $\gamma^a$ instead of $1,\dots,n$. A dual solution gives $e$ as $d\to\infty$ and $\gamma\to1$.
 % ----------------------------------------------------------------
 \section{Numerical experiments}\label{sec:examples}
 
@@ -1701,7 +1706,15 @@ Every $\tau_s$ is a limit of points $\vt_i$, since $s$ is a limit of distinct ra
 
 \subsection{Earlier results on degenerate parameters}\label{sec:degenerate-lit}
 
-In this subsection we compare Section~\ref{sec:frontier} with two earlier works, both without prior data.
+In this subsection we compare Section~\ref{sec:frontier} with earlier works, all without prior data. We start with tests and estimation, then turn to bandits and decision problems.
+
+\paragraph{Rational means} \citet[Theorems~1 and~2]{Cov73} decides from repeated tosses of a coin whether its mean is rational. The decision threshold is relaxed slowly, so that the sets of bad parameters have summable Lebesgue measures. The decision is then almost surely right from some time on, at every rational mean and at almost every irrational one. The tolerances of Theorem~\ref{thm:almost} are chosen in the same way.
+
+But any procedure with this property at every rational mean has it only at a meagre set of irrational ones (see also \citealp{KSN95}; a recent proof is in \citealp[Proposition~B.1]{Les26}). In the model of Proposition~\ref{prop:frontier}, the mean of arm~$1$ is affine in $s$ with rational coefficients, and an alternative that keeps the law of this arm exists if and only if $s$ is rational. So (iii) and (ii) of this proposition have the form of these two facts. They concern the regret, and (ii) gives its level.
+
+\paragraph{Baire's theorem for estimators} \citet[Lemma~3.2]{MM07} consider a sequence of estimators of a parameter of the law. At a fixed sample size, a smoothed probability that the estimator is accurate is continuous in the law, because the total variation distance is. Under their conditions, the laws at which this probability stays above a given level for all large sample sizes then form a meagre set. At every other law, the probability of a large error is bounded below for infinitely many sample sizes.
+
+The proof of Theorem~\ref{thm:generic} follows this scheme with $\E_\theta[\Reg_T]/\log T$. What it adds is the level, which is the envelope of the values at the neighbouring parameters.
 
 \paragraph{Ambiguous parameters} For two arms, \citet[Appendix~A]{LM14} call \emph{ambiguous} the parameters at which no alternative keeps the mean of the best arm, while alternatives come arbitrarily close. This is the case of $\theta$ in Example~\ref{ex:irregular}.
 
@@ -2352,13 +2365,15 @@ Technique (where) & Earliest source found \\
 \addlinespace[3pt]
 \raggedright Explore, estimate, plan, test, commit, with UCB as a fallback (Algorithm~\ref{alg:ptc}) & \raggedright\arraybackslash \citet[Algorithm~1]{LS17}, linear bandits; \citet[Algorithm~1]{DM23}, general observations \\
 \addlinespace[3pt]
-\raggedright Mixture likelihood ratio with Laplace's rule (Definition~\ref{def:laplace}, Lemma~\ref{lem:laplace}) & \raggedright\arraybackslash uniform Dirichlet mixture for laws on a finite set: \citet[Appendix~C.1, Proposition~1]{JKMDLV20}, with a cost of the same order; Krichevsky--Trofimov mixture in a stopping rule for bandits: \citet[Theorem~10, Lemma~11]{GK16}. Added here: cells whose level grows with $T$, and the product with source stacks of random size \\
+\raggedright Mixture likelihood ratio with Laplace's rule (Definition~\ref{def:laplace}, Lemma~\ref{lem:laplace}) & \raggedright\arraybackslash for two cells and one sequence, \citet[Chapter~V, (22)--(23)]{Vil39}: every mixture is a martingale, with a bound uniform in the sample size, and Laplace's rule is the uniform mixture. Uniform Dirichlet mixture for laws on a finite set: \citet[Appendix~C.1, Proposition~1]{JKMDLV20}, with a cost of the same order; Krichevsky--Trofimov mixture in a stopping rule for bandits: \citet[Theorem~10, Lemma~11]{GK16}. Added here: cells whose level grows with $T$, and the product with source stacks of random size \\
 \addlinespace[3pt]
 \raggedright Uniform convergence of divergences on dyadic cells (Lemma~\ref{lem:quant}) & Dini's theorem; source not known in this context \\
 \addlinespace[3pt]
-\raggedright Baire category for the regret of one learner (Theorem~\ref{thm:generic}) & \raggedright\arraybackslash \citet[end of Section~5 and Appendix~C]{Ram26}: continuity in total variation at a fixed horizon and Baire's theorem, for a product class without prior data. Added here: the envelope, a bound outside a meagre set, structure and prior data. For the measure of superefficiency sets, see also \citet{LeC53} \\
+\raggedright Baire category for the regret of one learner (Theorem~\ref{thm:generic}) & \raggedright\arraybackslash \citet[Lemma~3.2 and its proof]{MM07}, for estimators: continuity in total variation at a fixed sample size, closed nowhere dense sets, a bound outside a meagre set. For bandits without structure or prior data: \citet[end of Section~5 and Appendix~C]{Ram26}. Added here: the envelope, structure and prior data. For the measure of superefficiency sets, see also \citet{LeC53} \\
 \addlinespace[3pt]
-\raggedright Tolerances chosen by the Borel--Cantelli lemma on sets of large measure (Theorem~\ref{thm:almost}) & \raggedright\arraybackslash source not known in this context. One policy for all the instances of a countable product class, by another method: \citet[Lemma~5(a), Theorem~3]{Ram26} \\
+\raggedright Tolerances chosen by the Borel--Cantelli lemma on sets of large measure (Theorem~\ref{thm:almost}) & \raggedright\arraybackslash \citet[Theorems~1 and~2]{Cov73}, to decide whether a mean is in a countable set: a threshold relaxed so slowly that the sets of bad parameters have summable Lebesgue measures. Added here: any finite measure on a compact class, tolerances in a programme, one sequence for all size rules. One policy for all the instances of a countable product class, by another method: \citet[Lemma~5(a), Theorem~3]{Ram26} \\
+\addlinespace[3pt]
+\raggedright Success at almost every parameter, but only on a meagre set (Proposition~\ref{prop:frontier}) & \raggedright\arraybackslash for the rationality of the mean of a coin: \citet[Theorem~1]{Cov73} for the measure; for the category, see also \citet{KSN95}, with a recent proof in \citet[Proposition~B.1]{Les26}. Added here: the bandit model and the level of the regret \\
 \addlinespace[3pt]
 \raggedright Constant parameters with a controlled excess (Proposition~\ref{prop:fixed}) & \raggedright\arraybackslash \citet[Algorithm~1, Theorem~2 and end of Section~6]{CMP17}. Added here: prior data, no unique allocation; the excess is measured by the value without prior data \\
 \addlinespace[3pt]
@@ -2372,7 +2387,7 @@ Technique (where) & Earliest source found \\
 \addlinespace[3pt]
 \raggedright Path through intervals under difference constraints (Lemma~\ref{lem:goods}) & \raggedright\arraybackslash classical for systems of difference constraints; source not known in this context \\
 \addlinespace[3pt]
-\raggedright Dual solution for the ratio $e$ (Lemma~\ref{lem:bidding}) & \raggedright\arraybackslash \citet[Theorem~2(b)]{CKNY08}, for bids in $\{1,\dots,n\}$. Added here: fractional purchases that may be spread over all the stages, a geometric grid, and explicit dual variables \\
+\raggedright Linear programme and dual solution for the ratio $e$ (Lemma~\ref{lem:bidding}) & \raggedright\arraybackslash \citet[proof of Theorem~2(b), Lemmas~1 and~2]{CKNY08}, for the prices $1,\dots,n$: fractional purchases that may be spread over all the stages, and explicit dual variables, whose ratio tends to $e$. Added here: a geometric grid of prices, and a bound for each $d$ \\
 \addlinespace[3pt]
 \raggedright Deterministic sizes by Jensen's inequality (Corollary~\ref{cor:budget}) & \raggedright\arraybackslash without structure, \citet[Lemma~21]{HZT26} and \citet[Corollary~4.6]{INC-P016} \\
 \addlinespace[3pt]

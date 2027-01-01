@@ -1,4 +1,4 @@
-# Dossier of P018-structured-prior-data, version 1
+# Dossier of P018-structured-prior-data, version 2
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF.
 
@@ -113,9 +113,11 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
   `lem:goods` for $d\ge4$, and their upper bound uses the tree. Neither $\Gamma_2=4/3$ nor the bound $e$ follows.
 - **[CKNY08, Theorems 1 and 2]** (online bidding). *Attempt for `thm:price`:* (i) the random grid gives $e$ in expectation for one
   monotone sequence of thresholds. Here the purchases are vectors, made with estimates that change, for constraints that change, and the
-  learner is not randomised; `lem:cost` and `lem:purchases` do this. (ii) The lower bound of Theorem 2(b) is for integral bids in $[n]$;
-  a learner may buy fractions, and may keep and complete them later. `lem:bidding` is proved from scratch for this relaxation, and
-  Steps 3 to 8 of the proof of `thm:price` build a bandit that realises it. (iii) The value for a fixed number of arms has no analogue there. No statement of [CKNY08] is used in a proof.
+  learner is not randomised; `lem:cost` and `lem:purchases` do this. (ii) The lower bound of Theorem 2(b) is stated for bids in $[n]$,
+  but its proof already contains the relaxation used here. The programme (LP) in the proof of Lemma 1 has variables $x(t,b)\ge0$ for all $t,b\in[n]$; with
+  $q_b(T)=\sum_{t\le T}x(t,b)$ it is (B1)-(B3) of `lem:bidding` for the prices $1,\dots,n$. Lemma 2 gives explicit dual variables with the ratio $(1-o(1))e$.
+  With Step 3 of `lem:goods` for these prices, this gives $\liminf_d\Gamma_d\ge e$ (our deduction). `lem:bidding` adds the geometric grid and a bound for each
+  $d$, with its own proof. Steps 3 to 8 of the proof of `thm:price` build a bandit that realises the programme, which has no analogue there. (iii) The value for a fixed number of arms has no analogue there. No statement of [CKNY08] is used in a proof.
 - **[BK18, Remark 8]** (factor 4 on a bound $C\log T$ by restarts). *Attempt:* applied to `thm:main` it multiplies $\sup_c V_\theta(c)$, not
   $V_\theta(c_T)$, and the ratio to $V_\theta(c_T)$ is unbounded.
 - **[SLS25, Theorem 1]** (offline data, horizon doubled when unknown). The budget term of its upper bound is doubled. There is no lower bound for an
@@ -124,6 +126,26 @@ Refereed and versioned with `paper.tex`, never compiled into the PDF.
   averages when the optimum is not unique). *Attempt for `lem:purchases`:* Lemma 6 of [DK19] needs one limit set of weights. Here the target moves with
   the epoch, and a uniform average would keep the wrong early estimates with a weight $1/u$, which is not smaller than the margin $1/w_u^2$ in general.
 - **[AJSS23], [HZT26], [CL24]**: offline samples of the arms themselves or with a known bias bound; alternatives move one arm.
+
+Added in version 2, from the attribution audit (`catalogue/attribution/P018.md`):
+
+- **[MM07, Lemma 3.2 and its proof]** (2007; any sequence of estimators): the laws where an estimator is good at all large sample sizes form a meagre set, by
+  continuity in total variation at a fixed sample size and closed nowhere dense sets. This is the scheme of the proof of `thm:generic`, earlier than [Ram26] and closer to
+  it, since it bounds an upper limit outside a meagre set. *Attempt to derive `thm:generic`:* their hypothesis is a two-point condition on the entropy, with laws $Q_n\to P$
+  that are hard to tell from $P$ at the sample size $n$. It gives an error probability, not a regret of order $\log T$ with its constant. The level $V^\sharp$ needs
+  `thm:main`(i) at the neighbouring parameters. Only the scheme carries over.
+- **[Cov73, Theorems 1 and 2]** (1973; is a mean in a given countable set?): right from some time on at every point of the countable set and at almost every other
+  parameter, by a threshold relaxed so slowly that the sets of bad parameters have summable Lebesgue measures. This is the choice of the tolerances in `thm:almost`.
+  In the model of `prop:frontier`, arm 1 is a coin and alternatives exist exactly at the rational $s$, so Cover's problem is contained in it. *Attempt to derive
+  `prop:frontier`(iii):* use the test on the rewards of arm 1, and commit to this arm if it says "irrational". Consistency would need the probability of this answer at a rational
+  parameter to be $o(T^{\alpha-1})$ for every $\alpha>0$, which the source does not give (it has finitely many errors, almost surely), and it says nothing for a general class, for the value with a tolerance, or for prior data.
+- **[KSN95, Theorem 2]** (not read, "see also"), proved in [Les26, Proposition B.1] (later than version 1): a test for the coin that is eventually right at every rational is so only at a meagre
+  set of irrationals. The same contrast as in `prop:frontier`(ii), without a bandit and without a level.
+- **[Vil39, Chapter V, (22)-(23)]** (1939): for coin tossing every mixture of likelihood ratios is a martingale, with a bound uniform in the sample size. `lem:laplace`(b) is
+  this for the uniform mixture, on $2^h$ cells, for several stacks with random counts.
+- **[VPG24, Section 5.1]**: a two-armed Bernoulli example where the constant is discontinuous in the parameter. Their Assumption 1 excludes such parameters; Section 5 of the paper studies them.
+- **[CMP17, Theorem 2], hypotheses**: the best arm is unique (their Assumption 1), for every parameter as the proof of their Lemma 1 uses it. The model of `prop:frontier` has ties at the
+  $\tau_s$, so their theorem does not apply to it and there is no contradiction.
 
 ## Sanity checks
 
@@ -232,6 +254,10 @@ Changed in the revision of round 4 (2026-12-28): no new query. The paper no long
 policies, since that paper has an erratum not yet revised. It was context in Section 2 (worst case over gaps of order $T^{-1/2}$, no prior data),
 used in no proof and in no comparison of a main result.
 
+For version 2 (2027-01-01) the sources come from the 41 queries of the attribution audit (`catalogue/attribution/P018.md`). One query was added:
+- "Putter van Zwet "Resampling: consistency of substitution estimators" Annals of Statistics 1996 pdf "first category" superefficiency": the article, whose two links on
+  Project Euclid return empty pages. The extracts say that superefficiency points form a set of the first category (Example 3.3). Not read, so not cited.
+
 ## Reading notes
 
 - INC-P016 (version 1): Theorem 4.1, Propositions 4.2, 4.3 and 6.7, Corollaries 4.5 and 4.6, Lemmas B.1 to B.3 with their proofs, open questions.
@@ -242,3 +268,21 @@ used in no proof and in no comparison of a main result.
 - [CMP17], [DSK20], [LS17], [JZ20], [BK18], [PMM25], [PMRM26], [HZT26], [AJSS23], [CL24], [ACF02], [CGMMS13], [LM14], [VPG24], [ATA89], [GK16],
   [BK96] (Remark 7(b) and the proof of Proposition 1), [Lai09] (Section 2.1):
   through the notes and the index of `literature/`.
+- For version 2 (2027-01-01), read in the source: [Cov73] pp. 862-870; [MM07] Lemma 3.2 with its proof (arXiv v1, not the journal text); [Vil39] pp. 85-93; [CKNY08] proof of
+  Theorem 2 with Lemmas 1 and 2 (arXiv version); [VPG24] Assumption 1 and the example of Section 5.1 (arXiv v3); [CMP17] Assumptions 1 to 6, Theorem 2 and Appendix B.2
+  (arXiv v1); [Les26] the history in Section 1, and Appendix B. Not read: [KSN95] (no free text found), cited as "see also".
+
+## Changes
+
+**Version 2 (2027-01-01, source correction) against version 1.** It answers the attribution audit `catalogue/attribution/P018.md`. No definition, assumption, statement,
+proof, algorithm, figure, open question, label, macro or `\uses` changes. The changes are:
+
+- `sec:related`: the hypothesis on the best arm in [CMP17, Theorem 2]; the discontinuity of the value credited to [VPG24, Section 5.1].
+- `sec:frontier`, after `prop:frontier`: Cover's problem in "Category and measure"; the last paragraph, now called "Earlier uses of Baire's theorem", starts with [MM07], and no longer says that
+  the place (outside a meagre set) is added by `thm:generic`.
+- `sec:overview`: [Cov73] and [MM07] in "Degenerate parameters", [CKNY08, proof of Lemma 1] in the lower bound on the price.
+- `sec:degenerate-lit`: two new paragraphs, "Rational means" and "Baire's theorem for estimators", and the sentence that opens the subsection.
+- `sec:attribution`: four rows changed (mixture, Baire, Borel-Cantelli, linear programme), one added (`prop:frontier`).
+- `refs.bib`: Cov73, KSN95, Les26, MM07, Vil39. Title block: the date and a sentence on the versions.
+
+The main text now ends at the top of page 17 (it ended on page 16).

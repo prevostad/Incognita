@@ -32,3 +32,4 @@
 - `catalogue/attribution/P018.md`: history of the contrast "almost every parameter, but only a meagre set" of `prop:frontier` in
   `papers/P018-structured-prior-data/`. Les26 is later than that paper (28 December 2026 against 27 December 2026); only the older works that it
   credits count as earlier sources.
+- `papers/P018-structured-prior-data/` (version 2, 2027-01-01): cited for a recent proof of the category statement (Proposition B.1), next to a "see also" for `KSN95`.

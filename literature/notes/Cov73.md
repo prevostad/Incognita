@@ -45,3 +45,4 @@ only at the times $n(j)$.
 - `catalogue/attribution/P018.md`: earliest source found for the choice of the tolerances in `thm:almost` of
   `papers/P018-structured-prior-data/` (a slowly relaxed threshold, chosen so that the sets of bad parameters have summable measures), and for the
   rational/irrational dichotomy behind `prop:frontier`.
+- `papers/P018-structured-prior-data/` (version 2, 2027-01-01): Section 5 ("Category and measure"), Section 9, the appendix on degenerate parameters and the table of sources (Theorems 1 and 2).
