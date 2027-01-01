@@ -5,24 +5,25 @@ Authors: Incognita contributors
 -/
 module
 
-public import Exploration.P017.BlowupWindow
+public import Incognita.P017.BlowupWindow
 
-/-! # Near a tie, the policy converges to the local game
+/-! # P017, `lem:blowup`: near a tie, the policy converges to the local game
 
-The end of the proof of [INC-P017, Lemma `lem:blowup`], after the tools of
-`Exploration.P017.BlowupWindow`.
+The proof of the frozen statement `Incognita.Statements.P017.blowup` [INC-P017, Lemma `lem:blowup`],
+with the tools of `Incognita.P017.BlowupWindow`. The plan is that of the paper: (i) comes from the
+exit probability and `(eq:taylor)`, and (ii) from the comparison of `Q` with a competitor on the
+window (`Incognita.P017.window`).
 
 * `mixture_ge`: the payoff of the competitor is close to that of the policy of the local game that
   it applies.
-* `exists_eventually_payoff_le`: Step 3, the comparison of `Incognita.P017.window` in the units of
-  the window. `A` times the time spent outside `J` is subtracted from the payoff of `Q`, for every
-  `A`: at the limit no arm outside `J` is pulled. The paper gets this from Lemma `lem:follow`.
+* `exists_eventually_payoff_le`: Step 3, the comparison in the units of the window. `A` times the
+  time spent outside `J` is subtracted from the payoff of `Q`, for every `A`: at the limit no arm
+  outside `J` is pulled. The paper gets this from Lemma `lem:follow`.
 * `tendsto_exit`, `tendsto_postMean_sub`: the two claims of (i).
-* `blowup`: the type of the frozen statement `Incognita.Statements.P017.blowup`. The hypothesis
-  `|a⁰| < 1` is not used.
 
-Draft without `sorry` (not reviewed, namespace `Incognita.Exploration.P017`). It waits for the proof
-pull request of `blowup`, which moves the two files to `Incognita/P017/`.
+## Main statement
+
+* `Incognita.P017.blowup` [INC-P017, Lemma `lem:blowup`]. The hypothesis `|a⁰| < 1` is not used.
 -/
 
 @[expose] public section
@@ -31,9 +32,9 @@ open MeasureTheory ProbabilityTheory Filter Topology
 
 open scoped ENNReal NNReal unitInterval InnerProductSpace
 
-namespace Incognita.Exploration.P017
+namespace Incognita.P017
 
-open Incognita.P017 Incognita.StochasticBandits.LimitGame
+open Incognita.StochasticBandits.LimitGame
 
 section Compare
 
@@ -45,7 +46,7 @@ omit [Nontrivial α] [DecidableEq α] in
 /-- The mixtures of the small translations `𝒯_b R` pull the same arms as `R`, and their payoffs are
 close to that of `R`. -/
 lemma mixture_ge {R μ : Measure (Omega α)} [IsProbabilityMeasure μ]
-    {N : Kernel (Omega α) (Omega α)} [IsMarkovKernel N] {b : Omega α → ℝ}
+    {N : Kernel (Omega α) (Omega α)} {b : Omega α → ℝ}
     (hN : ∀ ω, N ω = translate α (b ω) R) (hz : ∀ᵐ p ∂R, ∀ k, k ∉ J → ∀ r : I, p.2 r k = 0)
     {H : Omega α → ℝ} (hHi : Integrable H (N ∘ₘ μ)) {ε D : ℝ}
     (hT : ∀ b, |∫ p, H p ∂translate α b R - ∫ p, H p ∂R| ≤ ε + D * b ^ 2)
@@ -389,8 +390,8 @@ lemma tendsto_postMean_sub [IsFiniteMeasure ρ] (hQ : IsInvariantPolicy α Q)
 
 end Compare
 
-/-- [INC-P017, Lemma `lem:blowup`] Near a tie, the policy converges to an optimal policy of the
-local game. The type is that of `Incognita.Statements.P017.blowup`. -/
+/-- [INC-P017, Lemma `lem:blowup`] **Blow-up at a tie**: the frozen statement
+`Incognita.Statements.P017.blowup`. -/
 theorem blowup
     {α : Type*} [Fintype α] [Nontrivial α] [DecidableEq α]
     {Q : MeasureTheory.Measure (Incognita.StochasticBandits.LimitGame.Omega α)}
@@ -507,4 +508,4 @@ theorem blowup
     localPayoff_map_restrictArms hRl hJn hz (stateVector ρ s₀) c r]
   simpa using key r hr 0 le_rfl R₀ hR₀ hz₀
 
-end Incognita.Exploration.P017
+end Incognita.P017

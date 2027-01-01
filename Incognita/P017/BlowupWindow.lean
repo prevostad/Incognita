@@ -23,8 +23,7 @@ Tools for the proof of [INC-P017, Lemma `lem:blowup`].
   up to an error; `window_average_le` is its mean, for every invariant policy.
 * `eventually_gap_le`: the arms outside `J` are behind the leaders by much more than `√ζ_i`.
 
-Draft without `sorry` (not reviewed, namespace `Incognita.Exploration.P017`), used by
-`Exploration.P017.Blowup`.
+They are used in `Incognita.P017.Blowup`.
 -/
 
 @[expose] public section
@@ -33,9 +32,9 @@ open MeasureTheory ProbabilityTheory Filter Topology
 
 open scoped ENNReal NNReal unitInterval InnerProductSpace
 
-namespace Incognita.Exploration.P017
+namespace Incognita.P017
 
-open Incognita.P017 Incognita.StochasticBandits.LimitGame
+open Incognita.StochasticBandits.LimitGame
 
 section Competitor
 
@@ -201,8 +200,8 @@ lemma exists_moment_le (hs₀ : s₀ ∈ stateSpace α) (hwin : IsTieWindows Q �
       Integrable f (ProbabilityTheory.cond R G) ∧ ∫ ω, f ω ∂ProbabilityTheory.cond R G ≤ D :=
     fun f D hf hf0 hD h ↦ by
       have h2 : ∫⁻ ω, ENNReal.ofReal (f ω) ∂ProbabilityTheory.cond R G ≤ ENNReal.ofReal D := by
-        rw [ProbabilityTheory.cond, lintegral_smul_measure, smul_eq_mul,
-          ENNReal.inv_mul_le_iff hG0 (measure_ne_top R G), mul_comm]
+        rw [ProbabilityTheory.lintegral_cond, ENNReal.inv_mul_le_iff hG0 (measure_ne_top R G),
+          mul_comm]
         exact h
       have h3 : Integrable f (ProbabilityTheory.cond R G) := ⟨hf.aestronglyMeasurable,
         (hasFiniteIntegral_iff_ofReal (ae_of_all _ hf0)).2 (h2.trans_lt ENNReal.ofReal_lt_top)⟩
@@ -595,4 +594,4 @@ lemma window_average_le (hρ : IsExchangeablePrior ρ) (hR : IsInvariantPolicy �
 
 end Average
 
-end Incognita.Exploration.P017
+end Incognita.P017

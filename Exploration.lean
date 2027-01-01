@@ -11,8 +11,6 @@ public import Exploration.P017.AttainBlocks
 public import Exploration.P017.AttainHiddenState
 public import Exploration.P017.AttainLearner
 public import Exploration.P017.AttainRun
-public import Exploration.P017.Blowup
-public import Exploration.P017.BlowupWindow
 public import Exploration.P017.Window
 public import Exploration.P017.WindowClock
 public import Exploration.P017.WindowExit
