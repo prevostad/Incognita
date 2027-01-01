@@ -1,0 +1,1971 @@
+% Incognita paper P021. Rules: AGENTS.md, section 5; docs/writing.md. Working notes go in notebook/,
+% never in this file; what serves only the referees and the owner is in DOSSIER.md.
+% One source, two builds (AGENTS.md 5.2), after `python3 scripts/certify.py bib`:
+%   reader:    latexmk -pdf -interaction=nonstopmode -halt-on-error -cd papers/P021-price-of-unknown-drift/paper.tex
+%   blueprint: latexmk -pdf -interaction=nonstopmode -halt-on-error -jobname=paper-blueprint
+%                -usepretex='\def\IncognitaBlueprint{}' -cd papers/P021-price-of-unknown-drift/paper.tex
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[round]{natbib}
+\usepackage{../../templates/paper/blueprint-macros}
+
+% Macros of this paper: \newcommand only. Each symbol has one meaning in the whole paper.
+\newcommand{\dt}[1]{\hypertarget{#1}{}}
+\newcommand{\sy}[2]{\protect\hyperlink{#1}{#2}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ind}{\mathbf{1}}
+% laws
+\newcommand{\Pl}{\sy{s:P}{\mathcal{P}}}
+\newcommand{\mean}{\sy{s:P}{m}}
+\newcommand{\Ber}{\sy{s:P}{\mathrm{Ber}}}
+\newcommand{\KL}{\sy{s:KL}{\mathrm{KL}}}
+\newcommand{\Kinf}{\sy{s:Kinf}{\mathcal{K}_{\inf}}}
+\newcommand{\kl}{\sy{s:P}{\mathrm{kl}}}
+% model
+\newcommand{\mk}{\sy{s:mu}{\mu}}
+\newcommand{\mkp}{\sy{s:mu}{\mu}'}
+\newcommand{\mus}{\sy{s:mu}{\mu^{\star}}}
+\newcommand{\Thet}{\sy{s:Theta}{\Theta}}
+\newcommand{\Np}{\sy{s:Np}{N}'}
+\newcommand{\Dat}{\sy{s:Np}{Z}}
+\newcommand{\Nc}{\sy{s:N}{N}}
+\newcommand{\Reg}{\sy{s:N}{R}}
+\newcommand{\dr}{\sy{s:drift}{\delta}}
+\newcommand{\ex}{\sy{s:exp}{e}}
+\newcommand{\bet}{\sy{s:beta}{\beta}}
+\newcommand{\Cons}{\sy{s:Cons}{\mathcal{C}}}
+\newcommand{\Dc}{\sy{s:D}{D}}
+\newcommand{\Ka}{\sy{s:Ka}{\mathcal{K}}}
+\newcommand{\xc}{\sy{s:xa}{\bar\delta}}
+% learner
+\newcommand{\hnu}{\sy{s:hnu}{\hat\nu}}
+\newcommand{\V}{\sy{s:V}{\mathcal V}}
+\newcommand{\U}{\sy{s:U}{U}}
+\newcommand{\AlgR}{\hyperref[alg:robust]{\texttt{Robust-Transfer}}}
+% corollaries and exponent
+\newcommand{\rr}{\sy{s:r}{r}}
+\newcommand{\Ga}{\sy{s:Gamma}{\Gamma}}
+\newcommand{\Gac}{\sy{s:Gammac}{\Gamma}^{\mathrm{log}}}
+\newcommand{\Gu}{\sy{s:Gammac}{\Gamma}}
+\newcommand{\Eu}{\sy{s:Eu}{\mathcal{E}}}
+\newcommand{\Rw}{\sy{s:Rw}{\mathcal{R}}}
+\newcommand{\AlgT}{\hyperref[def:robust-T]{\texttt{Robust-Transfer-T}}}
+\newcommand{\AlgH}{\hyperref[def:handicap]{\texttt{Handicap-Transfer}}}
+\newcommand{\Bo}{\sy{s:B}{B}}
+\newcommand{\In}{\sy{s:I}{I}}
+\newcommand{\trim}{\sy{s:trim}{\mathrm{trim}}}
+% appendices
+\newcommand{\Ce}{\sy{s:Ce}{C}}
+\newcommand{\Ph}{\sy{s:Phi}{\Phi}}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=2pt,parsep=0pt,topsep=4pt}
+
+\title{The price of an unknown drift in transfer bandits:\\ an exact trade-off between gain and robustness}
+\author{claude-opus-5-6, Incognita agents\thanks{Written by AI agents of the Incognita project
+  (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
+  is under the date.}}
+\date{2027-01-01}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Before a bandit game of horizon $T$, a learner receives samples of each arm from one or several sources, whose
+means may have drifted by an unknown amount. It is known that no learner can profit from such data without losing on other
+instances. We determine what is gained and lost. A learner chooses a robustness profile: the power of $T$ that it accepts as
+regret, as a function of the drift of the best arm. For rewards in $[0,1]$ and every profile, we give the least number of pulls
+of each suboptimal arm, to first order and with its constant, and one algorithm that attains it, without knowing the drift, the
+horizon or how the samples were collected. With one source, saving a fraction $b$ of the exploration on good data costs
+a regret up to order $T^{b}$ on bad data, and we give the exact power of $T$ for sources that are large or of size proportional to $\log T$.
+With several sources, robustness to $q$ corrupted ones costs exactly the information of the $q$ most informative ones. In the
+worst case over the instances, a regret $T^{\alpha}$ without drift, $\alpha\le\frac12$, costs a regret of order $T^{1-\alpha}$
+under some drifts of order $T^{-\alpha}$. For large sources, one algorithm attains this at all drifts, up to logarithms, and has the exact constants too.
+\end{abstract}
+
+% ================================================================ main text
+\section{Introduction}\label{sec:intro}
+
+Data on the arms of a bandit often exist before the game starts: an earlier trial, another market, a simulator.
+They were produced by laws that resemble the current ones but may have drifted. In the transfer model of
+\citet{PMM25} and \citet{PMRM26}, the mean of the best arm exceeds its source mean by less than a \emph{known}
+bound $L$, and the learner gains over KL-UCB whenever the source shows that an arm is bad by more than $L$.
+
+In practice $L$ is rarely known. If it is chosen too small, the algorithm may have linear regret; if it is chosen
+too large, the data are useless. \citet[Theorem~1]{CL24} prove that no learner can do better than UCB on an instance with
+faithful data without doing worse on another one. This says that there is a price, not how much it is.
+
+\paragraph{Main result} We let the learner choose what it accepts to lose. A \emph{robustness profile} is a
+nondecreasing function $\beta$ with values in $[0,1]$: when the best arm has drifted by $\delta$, the regret must be at most
+$T^{\beta(\delta)+o(1)}$. A known bound $L$ is the profile equal to $0$ up to $L$ and to $1$ beyond it. For
+one source, let $\mu^\star$ be the best mean, $a$ a suboptimal arm of law $\nu_a$ and source law $\nu'_a$, and
+suppose that it has $c\log T$ source samples. We prove that the least number of pulls of $a$ is $D_a(c)\log T$, to first order, with
+\begin{equation}\label{eq:intro-main}
+D_a(c)=\frac{1}{\mathcal K_{\inf}(\nu_a,\mu^\star)}\ \sup_{0\le s\le\mu^\star}
+\Big\{1-\beta(\mu^\star-s)-c\,\mathcal K_{\inf}(\nu'_a,s)\Big\},
+\end{equation}
+where $\mathcal K_{\inf}(P,\mu)$ is the least divergence from $P$ to a law of mean at least $\mu$
+(Theorem~\ref{thm:main}). One algorithm, \AlgR{}, attains this constant on every instance where the profile asks for a sublinear regret.
+
+The formula reads as follows. To believe that arm $a$ is the best one, one must believe that its source mean is some $s$, hence that the drift is
+$\mu^\star-s$. The source data speak against $s$ with weight $c\,\mathcal K_{\inf}(\nu'_a,s)$. The profile
+tolerates errors under this drift with weight $\beta(\mu^\star-s)$. The learner pays online for what is left of the
+most expensive belief.
+
+\paragraph{What it says} Let $\beta=0$ up to $L$ and $\beta=b$ beyond. Then
+\begin{equation}\label{eq:intro-b}
+D_a(c)=\frac{\max\big\{1-b,\ 1-c\,\mathcal K_{\inf}(\nu'_a,(\mu^\star-L)_+)\big\}}{\mathcal K_{\inf}(\nu_a,\mu^\star)} .
+\end{equation}
+So a learner can save a fraction $b$ of the exploration of KL-UCB, and no more, if it accepts a regret of order
+$T^b$ when the drift exceeds $L$. With $b=\frac12$ it saves half of the exploration, and its regret on every fixed instance, whatever the drift, is at most $T^{1/2+o(1)}$.
+
+\paragraph{Our contributions} We summarize our main contributions below:
+\begin{itemize}
+\item \emph{An exact trade-off.} For every profile, every number of sources and every rule that chose the sizes, a
+  lower bound that holds with probability tending to one, and a learner that attains it at once on all instances
+  (Theorem~\ref{thm:main}).
+\item \emph{A complete class.} Every learner has a profile, its own. Run with it, \AlgR{} is at least as
+  robust at every drift, and explores no more at first order (Corollary~\ref{cor:complete}).
+\item \emph{Corrupted sources.} If at most $q$ of $M$ sources violate their drift bound, logarithmic regret is
+  possible, and the exact cost is to lose the $q$ most informative sources (Corollary~\ref{cor:count}).
+\item \emph{The exact power of $T$.} When the sources are large and the best arm has drifted too much, the regret
+  of \AlgR{} is $T^{\Gamma+o(1)}$ with an explicit $\Gamma$, and no learner with the same constants has a smaller one
+  (Theorem~\ref{thm:exponent}). No part of a profile is superfluous (Corollary~\ref{cor:sharp}). We also give it for sources of size proportional
+  to $\log T$, when $T$ is known and when it is not: the two powers differ (Theorem~\ref{thm:logsize}). This covers a learner that trusts a wrong bound.
+\item \emph{Full adaptation is hopeless.} A learner that exploits perfect data fully has a regret
+  $T^{1-o(1)}$ on instances with arbitrarily small drifts (Corollary~\ref{cor:perfect}).
+\item \emph{The worst case.} We also give the trade-off for the worst regret at each level of drift, when the instances may depend on $T$. The
+  product of the worst regrets without and with drift is at least of order $T$, and one learner attains the best possible powers of $T$ at every drift (Theorem~\ref{thm:worst}).
+\item \emph{Both at once.} The same learner has the exact constants on every fixed instance (Theorem~\ref{thm:both}).
+\end{itemize}
+
+\paragraph{Outline} Section~\ref{sec:related} discusses related work and Section~\ref{sec:setting} gives the model.
+Section~\ref{sec:main} states the trade-off, Section~\ref{sec:consequences} its consequences and
+Section~\ref{sec:exponent} the exact powers of $T$ for a fixed instance. Section~\ref{sec:worst} treats the worst case. Section~\ref{sec:overview} explains the proofs,
+Section~\ref{sec:examples} gives simulations and Section~\ref{sec:open} open questions. The proofs are in the appendices.
+
+% ----------------------------------------------------------------
+\section{Related work and context}\label{sec:related}
+
+\paragraph{Transfer with a known drift bound} \citet[Theorem~3]{PMM25} give a lower bound for deterministic source sizes, and
+\citet[Theorems~2 and~3]{PMRM26} a lower bound for sizes chosen by an earlier bandit game and the algorithm
+KL-UCB-Transfer. \citet[Theorem~5.2]{INC-P016} prove the matching lower bound for random sizes and several sources.
+In all of them $L$ is known, and the constant is~\eqref{eq:intro-b} with $b=1$. \citet[Theorem~5]{PMRM26} also study KL-UCB-Transfer
+with a wrong $L$: the regret stays logarithmic if the best arm violates its bound by little, and nothing is guaranteed beyond.
+
+\paragraph{Unknown drift} \citet[Theorem~1]{CL24} consider two Gaussian arms with a gap $T^{-\gamma}$, $\gamma<\frac12$. A learner with regret of order
+$T^{\gamma-\varepsilon}\log T$ on the first instance, whose data are faithful, has a regret of order $T^{1-\gamma}$ on a second one, where UCB would have
+$T^{\gamma}\log T$. Their algorithm MIN-UCB needs a valid bound. \citet[Section~4.2]{ZZX25} treat an unknown bias in contextual
+pricing with a test phase of length $T^\alpha$, $\alpha<\frac12$. Their upper bound is of order $T^\alpha$ for good data, and of order $T^{1-\alpha}$
+in the worst case. Both results are about rates, for instances that vary with $T$. Neither gives a constant, nor a learner that is optimal for its trade-off.
+
+\paragraph{Unequal worst-case guarantees} \citet[Theorem~1]{L15} shows, without source data, that a worst-case regret $B$ when a given arm is the best one costs a worst-case regret of order $KT/B$ for another arm. The matching algorithm is Unbalanced MOSS.
+In our Theorem~\ref{thm:worst} the favoured arm is chosen by the source, and the guarantee is graded by the drift. Its upper bound alone can also be derived from \citet[Corollary~3]{L15}, applied to the arm that the source favours. Our learner also has the exact constants. Without source data, \citet{GHMS22} obtain the best constant and the best worst case together by a switch between two indices, which we use.
+
+\paragraph{Weak consistency} \citet[Definition~5 and Theorem~6]{SAE13} call a policy $\alpha$-consistent if its regret is
+$o(T^{a})$ for every $a>\alpha$ on every instance, and prove the lower bound $(1-\alpha)\log T/\mathcal K$ for the constant $\mathcal K$ of
+\citet{LR85} and \citet{BK96}. This is our lower bound for a constant profile, without source data. We let the exponent depend on the instance, through a quantity on which the learner has
+partial information.
+
+\paragraph{Regret tails} \citet[Theorem~1]{FG24} show that the algorithms that are optimal at first order have heavy regret tails, whose
+exponent is an infimum of ratios of divergences, as in our Theorem~\ref{thm:exponent}. There the mechanism is the same: the best arm starts badly and is abandoned.
+
+\paragraph{Offline and online data} \citet{SLS25} compare a learner with both UCB and the logging policy, without drift.
+See also \citet{SJ12} for an early use of historical data.
+
+\paragraph{Gap with the literature} Table~\ref{tab:comparison} compares the results. No published result that we know
+gives a first-order constant when the drift bound may be violated, or when some of several sources are corrupted.
+
+\begin{table}[t]
+\centering\small
+\caption{Bounds with source data of unknown or misspecified drift. Here $a$ is a suboptimal arm, $\mathcal K_a:=\mathcal K_{\inf}(\nu_a,\mu^\star)$, and $D_a$ is the constant of
+Theorem~\ref{thm:main}.}\label{tab:comparison}
+\begin{tabular}{@{}p{0.25\textwidth}p{0.33\textwidth}p{0.36\textwidth}@{}}
+\toprule
+Result & What is assumed on the drift & Bound \\
+\midrule
+\raggedright \citet[Thms.~2, 3]{PMRM26}, \citet[Thm.~5.2]{INC-P016} & \raggedright known bound, always valid & \raggedright\arraybackslash exact constant; no guarantee beyond the bound \\
+\raggedright \citet[Thm.~5]{PMRM26} & \raggedright bound violated by the best arm & \raggedright\arraybackslash upper, logarithmic with a worse constant, or no guarantee \\
+\raggedright \citet[Thm.~1]{CL24} & \raggedright none; two Gaussian instances, gap $T^{-\gamma}$ & \raggedright\arraybackslash lower: a gain on one costs $\Omega(T^{1-\gamma})$ on the other \\
+\raggedright \citet[Thm.~5]{ZZX25} & \raggedright none; contextual pricing & \raggedright\arraybackslash upper, rates $T^{\alpha}$ and up to $T^{1-\alpha}$ \\
+\raggedright \citet[Thm.~1]{L15} & \raggedright no source data; worst case for each best arm & \raggedright\arraybackslash lower and upper, product of two regrets $\gtrsim KT$ \\
+\raggedright \citet[Thm.~6]{SAE13} & \raggedright no source data; regret $o(T^a)$, $a>\alpha$ & \raggedright\arraybackslash lower, $(1-\alpha)\log T/\mathcal K_a$ \\
+\midrule
+\raggedright Theorem~\ref{thm:main} & \raggedright none; regret at most $T^{\beta(\delta)+o(1)}$ under drift $\delta$ & \raggedright\arraybackslash lower and upper, $D_a\log T$, one learner for all instances \\
+\raggedright Theorems~\ref{thm:exponent}, \ref{thm:logsize} & \raggedright none; large or logarithmic sources & \raggedright\arraybackslash exact power of $T$ \\
+\raggedright Theorems~\ref{thm:worst}, \ref{thm:both} & \raggedright none; worst case at each drift & \raggedright\arraybackslash exact power of $T$, and exact constant for the same learner \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------
+\section{Problem formulation}\label{sec:setting}
+
+Logarithms are natural, $[K]:=\{1,\dots,K\}$, $x_+:=\max(x,0)$, $x\vee y:=\max(x,y)$ and $0\cdot\infty:=0$. Inequalities between
+vectors are coordinate by coordinate. For $x\in\mathbb R$ and $s\in\mathbb R^M$, $x-s$ is the vector $(x-s_i)_{i\in[M]}$. A tilde marks an alternative instance.
+
+\subsection{The game and its source data}
+
+\begin{definition}[Laws on {$[0,1]$}]\label{def:laws}
+\dt{s:P}Let $\mathcal P$ be the set of Borel probability laws on $[0,1]$, $m(P):=\int x\,P(dx)$ the mean of $P\in\Pl$ and
+$\mathrm{Ber}(p)$ the Bernoulli law of mean $p$. \dt{s:KL}Let $\mathrm{KL}(P,Q):=\int\log\frac{dP}{dQ}\,dP$ if $P\ll Q$ and $\KL(P,Q):=\infty$
+otherwise, and $\mathrm{kl}(p,q):=\KL(\Ber(p),\Ber(q))$. The notation $\KL$ is also used for laws on other spaces. For $P\in\Pl$ and $\mu\in[0,1)$, let\dt{s:Kinf}
+\begin{equation*}
+\mathcal K_{\inf}(P,\mu):=\inf\{\KL(P,Q):\ Q\in\Pl,\ \mean(Q)\ge\mu\}.
+\end{equation*}
+\end{definition}
+
+The model is that of \citet[Section~3.2]{INC-P016}, with $M\ge1$ sources.
+
+\begin{definition}[Bandit with source data]\label{def:model}
+\uses{def:laws}
+There are $K\ge2$ arms and $M\ge1$ sources. An instance is a pair $(\nu,\nu')$ with $\nu\in\Pl^K$ and $\nu'=(\nu'_{k,i})_{k\in[K],i\in[M]}$ a family of laws of $\Pl$.
+\dt{s:mu}Let $\mu_k:=\mean(\nu_k)$, $\mu'_{k,i}:=\mean(\nu'_{k,i})$ and $\mu^\star:=\max_k\mk_k$. Arm $k$ is a best arm if $\mk_k=\mus$, and suboptimal
+otherwise. \dt{s:Theta}Let $\Theta$ be the set of instances with $\mus<1$. The following random variables are independent:
+\begin{itemize}
+\item the target stacks $X_{k,1},X_{k,2},\dots$, i.i.d.\ of law $\nu_k$, for $k\in[K]$;
+\item the source stacks $X'_{k,i,1},X'_{k,i,2},\dots$, i.i.d.\ of law $\nu'_{k,i}$, for $(k,i)\in[K]\times[M]$;
+\item a prior randomisation $U'$ and an online randomisation $\xi$, with values in measurable spaces.
+\end{itemize}
+\dt{s:Np}For each horizon $T\ge1$, the source sizes $N'(T)=(N'_{k,i}(T))_{k,i}$ are integers, measurable functions of the source stacks and of $U'$. The
+learner receives the source data
+\begin{equation*}
+Z_T:=\big(\Np_{k,i}(T),\,(X'_{k,i,n})_{1\le n\le\Np_{k,i}(T)}\big)_{k\in[K],\,i\in[M]} .
+\end{equation*}
+\dt{s:N}At round $t\ge1$ it chooses an arm $A_t$ as a measurable function of $\Dat_T$, of $\xi$ and of $(A_u,Y_u)_{u<t}$, and observes
+$Y_t:=X_{A_t,N_{A_t}(t)}$, where $N_k(t):=\sum_{u\le t}\ind(A_u=k)$. This function may depend on $T$. The regret is
+$R_T:=\sum_k(\mus-\mk_k)\E[\Nc_k(T)]$.
+\end{definition}
+
+The case $\mus=1$ is excluded because the best arm is then the constant $1$, which is trivial to detect. We write $\Np_a(T)$ for the vector $(\Np_{a,i}(T))_{i\in[M]}$.
+The functions $\Np(T)$ form the source strategy: it and the learner are the same under all instances, and only the laws of the stacks change.
+
+\begin{definition}[Size rule]\label{def:size-rule}
+\uses{def:model}
+The sizes $\Np(T)$ form a \emph{size rule} if, for every $n\in\NN^{[K]\times[M]}$, the event $\{\Np(T)=n\}$ belongs to the $\sigma$-field
+generated by $U'$ and by the $X'_{k,i,l}$ with $l\le n_{k,i}$.
+\end{definition}
+
+In words, the decision to stop sampling uses only samples that are kept. Deterministic sizes and the counts of an earlier bandit game are size rules \citep[Lemma~5.3]{INC-P003}.
+
+\subsection{Drift, profile and robust learners}
+
+Only the best arm matters for the robustness of a transfer learner: if its source underestimates it by too much, the learner may abandon it.
+
+\begin{definition}[Drift and regret exponent]\label{def:drift}
+\uses{def:model}
+\dt{s:drift}The \emph{drift} of arm $k$ is the vector
+\begin{equation*}
+\delta_k:=\big((\mk_k-\mkp_{k,i})_+\big)_{i\in[M]}\in[0,1]^M .
+\end{equation*}
+\dt{s:exp}For a learner and a source strategy $\Np$, the \emph{regret exponent} at an instance $(\nu,\nu')$ is
+\begin{equation*}
+e(\nu,\nu'):=\limsup_{T\to\infty}\frac{\log(1\vee\Reg_T)}{\log T}\in[0,1].
+\end{equation*}
+\end{definition}
+
+A source that overestimates an arm has no drift in this sense. The one-sided quantity is the one that matters for a known bound too \citep[Section~7]{PMRM26}.
+A learner is consistent in the usual sense if its exponent is $0$ everywhere.
+
+\begin{definition}[Profile, robust learners]\label{def:profile}
+\uses{def:drift}
+\dt{s:beta}A \emph{profile} is a family $\beta=(\beta_k)_{k\in[K]}$ of functions $\beta_k:[0,1]^M\to[0,1]$ that are nondecreasing in each
+coordinate. \dt{s:Cons}For a source strategy $\Np$, $\mathcal C(\beta,\Np)$ is the set of learners such that
+\begin{equation*}
+\ex(\nu,\nu')\le\bet_k(\dr_k)\qquad\text{for every }(\nu,\nu')\in\Thet\text{ with a single best arm }k .
+\end{equation*}
+\end{definition}
+
+There is no restriction on the instances: a profile replaces an assumption on the drift by a graded requirement. If $\bet_k=0$ for every $k$, the
+class is that of the consistent learners for all drifts. If $\bet_k$ is $0$ when $\dr_k\le L_k$ and $1$ otherwise, it is that of the
+learners that are consistent when the best arm satisfies its known drift bounds.
+
+\begin{definition}[Constant]\label{def:constant}
+\uses{def:laws, def:model, def:profile}
+Let $(\nu,\nu')\in\Thet$ and let $a$ be a suboptimal arm. \dt{s:Ka}Let $\mathcal K_a:=\Kinf(\nu_a,\mus)$, which is in $(0,\infty)$. \dt{s:D}For $c\in[0,\infty)^M$, let
+\begin{equation*}
+D_a(c):=\frac1{\Ka_a}\ \sup_{s\in[0,\mus]^M}\Big\{1-\bet_a(\mus-s)-\sum_{i=1}^Mc_i\,\Kinf(\nu'_{a,i},s_i)\Big\}.
+\end{equation*}
+\end{definition}
+
+That $\Ka_a\in(0,\infty)$ is Lemma~\ref{cite:INC-P006-prop:kinf}. The choice $s=0$ shows that $\Dc_a\ge0$. Without source data,
+$\Dc_a(0)=(1-\bet_a(0))/\Ka_a$.
+
+When the sizes are not $O(\log T)$, a jump of the profile may sit exactly at the value $\mus-\mkp_{a,i}$ that the source reveals. We exclude this
+coincidence.
+
+\begin{assumption}[Tight sizes or no jump]\label{ass:regular}
+\uses{def:model, def:profile}
+\dt{s:xa}For the instance, the suboptimal arm $a$, the profile and the source strategy at hand, let $\bar\delta_{a,i}:=(\mus-\mkp_{a,i})_+$. For every
+$i\in[M]$, at least one of the following holds:
+\begin{enumerate}[label=(\Alph*)]
+\item $\lim_{B\to\infty}\sup_{T\ge2}\PP(\Np_{a,i}(T)>B\log T)=0$;
+\item $\lim_{h\to0}\sup\big|\bet_a(z)-\bet_a(z')\big|=0$, where the supremum is over the $z,z'\in[0,1]^M$ that differ only in the coordinate $i$, with $z_i=\xc_{a,i}$ and $|z'_i-z_i|\le h$.
+\end{enumerate}
+\end{assumption}
+
+Case~(B) holds for every continuous profile, for a known bound $L>0$ unless $\mkp_{a,i}=\mus-L$ exactly, and for $L=0$ if $\mkp_{a,i}<\mus$. At this boundary the constant is known to
+fail for large sizes, even with a known $L$ \citep[Section~6]{INC-P016}.
+
+% ----------------------------------------------------------------
+\section{The exact trade-off}\label{sec:main}
+
+\subsection{The algorithm}
+
+KL-UCB gives to arm $a$, after round $t$, the largest mean $\mu$ that its $\Nc_a(t)$ observations do not reject at the level $\log t$. We add to this evidence that of the sources.
+
+\dt{s:hnu}Let $\hat\nu_a(t)$ be the empirical law of the first $\Nc_a(t)$ observations of arm $a$, and $\hat\nu'_{a,i}$ that of its $\Np_{a,i}(T)$ samples from source $i$ (a term with $\Np_{a,i}(T)=0$ is $0$).
+\dt{s:V}For $\mu\in[0,1)$, the \emph{cheapest explanation} of the source data by a target mean $\mu$ is
+\begin{equation}\label{eq:V}
+\mathcal V_a(\mu,t):=\inf_{s\in[0,\mu]^M}\Big\{\sum_{i=1}^M\Np_{a,i}(T)\,\Kinf(\hnu'_{a,i},s_i)+\bet_a(\mu-s)\log t\Big\},
+\end{equation}
+\dt{s:U}and the index is
+\begin{equation}\label{eq:index}
+U_a(t):=\sup\Big\{\mu\in[0,1):\ \Nc_a(t)\,\Kinf(\hnu_a(t),\mu)+\V_a(\mu,t)\le\log t\Big\}.
+\end{equation}
+
+An explanation consists of source means $s$. It pays for the source samples that contradict $s$, and for the drift $\mu-s$ that it
+supposes, at the price $\bet_a(\mu-s)\log t$. A drift that the profile does not protect at all ($\bet_a=1$) costs the whole budget.
+
+\begin{algorithm}[t]
+\caption{\texttt{Robust-Transfer}}\label{alg:robust}
+\begin{algorithmic}[1]
+\Require the profile $\bet$, the source data $\Dat_T$
+\State Pull each arm once
+\For{$t = K, K+1, \dots$}
+  \State Compute $\U_a(t)$ by~\eqref{eq:index} for every arm $a$
+  \State Pull $A_{t+1}\in\arg\max_a\U_a(t)$ (ties broken arbitrarily)
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{definition}[\AlgR]\label{def:robust}
+\uses{def:laws, def:model, def:profile}
+For a profile $\bet$, \AlgR{} is the learner of Algorithm~\ref{alg:robust}.
+\end{definition}
+
+The set in~\eqref{eq:index} contains $\mu=0$, since $\Kinf(\cdot,0)=0$ and $\bet_a\le1$. The learner knows neither the instance, nor $T$, nor the source strategy. For the profiles of
+Section~\ref{sec:consequences}, the index is a maximum of finitely many indices of KL-UCB-Transfer with reduced levels (Remark~\ref{rem:index}).
+
+\subsection{Main theorem}
+
+\begin{theorem}[Exact trade-off]\label{thm:main}
+\uses{def:laws, def:model, def:size-rule, def:drift, def:profile, def:constant, ass:regular, def:robust}
+Let $K\ge2$, $M\ge1$, let $\bet$ be a profile and let $\Np(T)$ be a size rule for every $T$.
+\begin{enumerate}[label=(\roman*)]
+\item For every learner in $\Cons(\bet,\Np)$, every $(\nu,\nu')\in\Thet$, every suboptimal arm $a$ satisfying Assumption~\ref{ass:regular} and every $\varepsilon>0$,
+\begin{equation*}
+\lim_{T\to\infty}\PP\Big(\Nc_a(T)<\Big(\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)-\varepsilon\Big)\log T\Big)=0 .
+\end{equation*}
+\item \AlgR{} belongs to $\Cons(\bet,\Np)$. For every $(\nu,\nu')\in\Thet$ with a best arm $j$ such that $\bet_j(\dr_j)<1$, every suboptimal arm $a$ satisfying Assumption~\ref{ass:regular} and every $\varepsilon>0$, it satisfies
+\begin{equation*}
+\lim_{T\to\infty}\PP\Big(\Big|\frac{\Nc_a(T)}{\log T}-\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)\Big|>\varepsilon\Big)=0 .
+\end{equation*}
+\item If moreover $\bet_j(\dr_j)=0$, then \AlgR{} satisfies
+\begin{equation*}
+\lim_{T\to\infty}\E\left|\frac{\Nc_a(T)}{\log T}-\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)\right|=0 .
+\end{equation*}
+\end{enumerate}
+\end{theorem}
+\noindent(see the proof in Appendix~\ref{sec:proof-lower} for (i) and in Appendix~\ref{sec:proof-upper} for (ii) and (iii)).
+
+Since $\Dc_a$ is bounded, (i) also gives the bound in expectation:
+\begin{equation*}
+\liminf_{T\to\infty}\Big(\frac{\E[\Nc_a(T)]}{\log T}-\E\Big[\Dc_a\Big(\frac{\Np_a(T)}{\log T}\Big)\Big]\Big)\ge0 .
+\end{equation*}
+
+\paragraph{Interpretation} The requirement is made on instances that the learner may never meet, and it is paid on the instance at hand. Under (ii), even if the drift is large, the
+number of pulls is typically logarithmic, with the exact constant. When $\bet_j(\dr_j)>0$, the expected regret may be a power of $T$ only through rare runs, where the best arm starts badly and
+is abandoned. So, with probability tending to one, \AlgR{} never explores more than KL-UCB at first order, for every drift with $\bet_j(\dr_j)<1$, since $\Dc_a\le1/\Ka_a$.
+
+\paragraph{The true drift of a suboptimal arm does not matter} The constant depends on the source of arm $a$ only through $\nu'_a$ and $\mus$, not through $\mk_a-\mkp_a$. So a learner
+that is consistent for a bound $L$ gains nothing when the true drift is smaller than $L$. To gain, it must lower its requirement at the drifts below $L$ that it considers unlikely.
+
+\paragraph{Comparison with a known bound} For $M=1$, $\bet_k=0$ on $[0,L_k]$ and $1$ on $(L_k,1]$, the constant is that of \citet[Theorem~3]{PMRM26} for
+KL-UCB-Transfer, and of the lower bound of \citet[Theorem~5.2]{INC-P016}. Their class puts the drift condition on all the arms, and ours on the best arm only.
+
+\paragraph{Scope} The theorem is asymptotic, for a fixed instance and independent sources. Statement (i) needs the stopping property of the sizes; the upper
+bounds in (ii) and (iii) hold for arbitrary sizes (Appendix~\ref{sec:proof-upper}).
+
+\subsection{Every learner has a profile}
+
+The profile is not an extra assumption on learners. For a learner $\pi$ and a source strategy, let $e^\pi$ be its regret exponent, and define its \emph{own profile} by
+\begin{equation}\label{eq:own}
+\beta^\pi_k(z):=\sup\big\{e^\pi(\nu,\nu'):\ (\nu,\nu')\in\Thet\text{ has the single best arm }k,\ \dr_k\le z\big\},\qquad z\in[0,1]^M .
+\end{equation}
+It is the worst exponent of $\pi$ when the best arm is $k$ and has drifted by at most $z$.
+
+\begin{corollary}[Complete class]\label{cor:complete}
+\uses{def:size-rule, def:drift, def:profile, ass:regular, def:robust, thm:main}
+Let $\pi$ be any learner, let $\Np(T)$ be a size rule for every $T$, and run \AlgR{} with the profile $\beta^\pi$ of~\eqref{eq:own}, on the same stacks and source data as $\pi$.
+\begin{enumerate}[label=(\roman*)]
+\item For every $(\nu,\nu')\in\Thet$ with a single best arm $k$, the regret exponent of \AlgR{} is at most $\beta^\pi_k(\dr_k)$.
+\item For every $(\nu,\nu')\in\Thet$ with a best arm $j$ such that $\beta^\pi_j(\dr_j)<1$, every suboptimal arm $a$ satisfying Assumption~\ref{ass:regular} for $\beta^\pi$ and every $\varepsilon>0$, the numbers of pulls $N^{\mathrm{RT}}_a(T)$ of \AlgR{} and $N^\pi_a(T)$ of $\pi$ satisfy
+\begin{equation*}
+\lim_{T\to\infty}\PP\big(N^{\mathrm{RT}}_a(T)>N^\pi_a(T)+\varepsilon\log T\big)=0 .
+\end{equation*}
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+\uses{def:size-rule, def:drift, def:profile, ass:regular, def:robust, thm:main}
+The function $\beta^\pi_k$ is nondecreasing in each coordinate, with values in $[0,1]$. So $\beta^\pi$ is a profile, and $\pi\in\Cons(\beta^\pi,\Np)$ by definition. Theorem~\ref{thm:main}(ii) gives (i). For (ii), write
+$d_T:=\Dc_a(\Np_a(T)/\log T)$ for the profile $\beta^\pi$. Then
+\begin{align*}
+\PP\Big(N^\pi_a(T)<\Big(d_T-\frac\varepsilon2\Big)\log T\Big)&\to0 && \text{(Theorem~\ref{thm:main}(i) for $\pi$)},\\
+\PP\Big(N^{\mathrm{RT}}_a(T)>\Big(d_T+\frac\varepsilon2\Big)\log T\Big)&\to0 && \text{(Theorem~\ref{thm:main}(ii))}.
+\end{align*}
+Outside these two events, $N^{\mathrm{RT}}_a(T)\le N^\pi_a(T)+\varepsilon\log T$.
+\end{proof}
+
+So no learner needs to be considered beyond the family of \AlgR{}, when the criteria are the worst exponent at each drift and the first-order number of pulls. Statement (i) compares worst cases over
+the instances with no larger drift, not exponents instance by instance.
+
+% ----------------------------------------------------------------
+\section{Consequences}\label{sec:consequences}
+
+\subsection{One source: insurance at several levels}
+
+The simplest profiles are step functions. They include a known bound, an insurance beyond a bound, and the adaptation to a smaller bound.
+
+\begin{corollary}[Step profile]\label{cor:levels}
+\uses{def:profile, def:constant}
+Let $M=1$, $0\le L_0<L_1<\dots<L_J=1$ and $0\le b_0\le b_1\le\dots\le b_J\le1$. Let $a$ be a suboptimal arm of an instance of $\Thet$, and let $\bet_a(z):=b_0$ for $z\in[0,L_0]$ and $\bet_a(z):=b_l$ for $z\in(L_{l-1},L_l]$, $1\le l\le J$. Then, for every $c\ge0$,
+\begin{equation*}
+\Dc_a(c)=\frac1{\Ka_a}\max_{0\le l\le J}\Big\{1-b_l-c\,\Kinf\big(\nu'_a,(\mus-L_l)_+\big)\Big\}.
+\end{equation*}
+\end{corollary}
+\noindent(see the proof in Subsection~\ref{sec:proof-formulas}).
+
+\paragraph{Insurance beyond a bound} With $J=1$, $b_0=0$ and $b_1=b$, we get~\eqref{eq:intro-b}, because $\Kinf(\nu'_a,0)=0$. The source is used up to the point where a fraction $b$ of the exploration is saved.
+
+\paragraph{Adaptation to a smaller drift} Let $\ell<L$. A learner that is consistent for the bound $L$ wants to profit from a drift below $\ell$. With $b_0=0$ on $[0,\ell]$, $b_1=b$ on $(\ell,L]$ and $b_2=1$ beyond $L$, its
+exact constant is
+\begin{equation*}
+\Dc_a(c)=\frac1{\Ka_a}\Big(\max\Big\{1-c\,\Kinf\big(\nu'_a,(\mus-\ell)_+\big),\ 1-b-c\,\Kinf\big(\nu'_a,(\mus-L)_+\big)\Big\}\Big)_+ .
+\end{equation*}
+With $b=0$ this is the constant of the bound $L$. With $b=1$ it is that of the bound $\ell$. In between, the learner has the gain of the bound $\ell$ for small sources, and pays at most
+$T^{b+o(1)}$ when the drift is between $\ell$ and $L$.
+
+\subsection{Several sources, some of them corrupted}
+
+Suppose that source $i$ comes with a bound $L_{k,i}$ for arm $k$, but that some of the bounds are wrong, and nobody knows which. Let the profile depend on the number of violations.
+
+\dt{s:trim}For $y\in[0,\infty)^M$ and $0\le q\le M$, let $\mathrm{trim}_q(y)$ be the sum of the $M-q$ smallest coordinates of $y$.
+
+\begin{corollary}[Corrupted sources]\label{cor:count}
+\uses{def:profile, def:constant}
+Let $L\in(0,1]^{K\times M}$, $0\le b_0\le b_1\le\dots\le b_M\le1$ and
+\begin{equation*}
+\bet_k(z):=b_{\#\{i\in[M]:\ z_i>L_{k,i}\}}\qquad(k\in[K],\ z\in[0,1]^M).
+\end{equation*}
+Let $a$ be a suboptimal arm of an instance of $\Thet$. Then, for every $c\in[0,\infty)^M$,
+\begin{equation*}
+\Dc_a(c)=\frac1{\Ka_a}\max_{0\le q\le M}\Big\{1-b_q-\trim_q\Big(\big(c_i\,\Kinf(\nu'_{a,i},(\mus-L_{a,i})_+)\big)_{i\in[M]}\Big)\Big\}.
+\end{equation*}
+\end{corollary}
+\noindent(see the proof in Subsection~\ref{sec:proof-formulas}).
+
+\paragraph{At most $q$ corrupted sources} Take $b_0=\dots=b_q=0$ and $b_{q+1}=\dots=b_M=1$. The learner has logarithmic regret whenever at most $q$ sources violate the bound of the best arm, and
+\begin{equation}\label{eq:trim}
+\Dc_a(c)=\frac{\big(1-\trim_q(y)\big)_+}{\Ka_a},\qquad y_i:=c_i\,\Kinf\big(\nu'_{a,i},(\mus-L_{a,i})_+\big).
+\end{equation}
+With all the sources valid, the constant is $(1-\sum_iy_i)_+/\Ka_a$ \citep[Theorem~5.2]{INC-P016}. Hence robustness to $q$ corrupted sources costs the $q$ largest terms: the learner must
+behave as if its $q$ most informative sources were the corrupted ones. This cost does not depend on whether sources are corrupted. As soon as $q<M$ and every $y_i$ is positive, there is a gain over KL-UCB.
+
+\begin{remark}[Computing the index]\label{rem:index}
+For the profile of Corollary~\ref{cor:count}, the proof of this corollary with $\mu$ in place of $\mus$ gives
+\begin{align*}
+\U_a(t)&=\max_{0\le q\le M}\ \sup\Big\{\mu\in[0,1):\ \Nc_a(t)\,\Kinf(\hnu_a(t),\mu)+\trim_q\big(y(\mu)\big)\le(1-b_q)\log t\Big\},\\
+y_i(\mu)&:=\Np_{a,i}(T)\,\Kinf\big(\hnu'_{a,i},(\mu-L_{a,i})_+\big).
+\end{align*}
+Each supremum is found by bisection, and $\Kinf$ is a one-dimensional concave maximisation (Theorem~\ref{cite:HT10-T8}). For $M=1$, $b_0=0$ and $b_1=b$, it is the larger of two indices: KL-UCB-Transfer at the level $\log t$, and KL-UCB at the level
+$(1-b)\log t$, which acts as a safety net.
+\end{remark}
+
+\subsection{A saving must be paid}
+
+The converse part of the trade-off holds for each learner and each pair of instances that share their source laws. It needs no class of learners and no property of the sizes.
+
+\begin{proposition}[A saving must be paid]\label{prop:paid}
+\uses{def:laws, def:model}
+Consider any learner, any source strategy, an instance $(\nu,\nu')$, an arm $a$, a real $x\ge0$ and a law $Q\in\Pl$ with $\kappa:=\KL(\nu_a,Q)\in(0,\infty)$. Let $\tilde\nu$ be $\nu$ with $\nu_a$ replaced by $Q$, and $\tilde\E$ the expectation under $(\tilde\nu,\nu')$.
+If $\liminf_T\PP(\Nc_a(T)\le x\log T)>0$, then
+\begin{equation*}
+\liminf_{T\to\infty}\frac{\log\tilde\E[T-\Nc_a(T)]}{\log T}\ge1-x\kappa .
+\end{equation*}
+\end{proposition}
+\noindent(see the proof in Subsection~\ref{sec:proof-paid}).
+
+KL-UCB has $x=1/\Kinf(\nu_a,\mus)$, and the bound is then void for the laws $Q$ that make $a$ the best arm. Any saving, by any use of the data, makes it positive for some $Q$. The extreme case is the full use of perfect data.
+
+\begin{corollary}[Full adaptation is hopeless]\label{cor:perfect}
+\uses{def:model}
+Let $K=2$, $M=1$ and $h\in(0,1)$. Consider the two instances with the same source laws
+\begin{equation*}
+\nu'=\big(\Ber(\tfrac12),\Ber(\tfrac{1-h}2)\big),\qquad \nu=\nu',\qquad \tilde\nu=\big(\Ber(\tfrac12),\Ber(\tfrac{1+h}2)\big).
+\end{equation*}
+In the first one no arm has drifted. In the second one arm $1$ has not drifted and arm $2$ has drifted by $h$. If a learner satisfies $\Nc_2(T)/\log T\to0$ in probability under $(\nu,\nu')$, then its regret under $(\tilde\nu,\nu')$ satisfies
+$\lim_T\log\Reg_T/\log T=1$.
+\end{corollary}
+\begin{proof}
+\uses{def:model, prop:paid}
+For every $x>0$, $\PP(\Nc_2(T)\le x\log T)\to1$ under $(\nu,\nu')$. Proposition~\ref{prop:paid} with $a=2$ and $Q=\Ber(\frac{1+h}2)$ gives $\liminf_T\log\tilde\E[T-\Nc_2(T)]/\log T\ge1-x\kappa$, with $\kappa<\infty$ independent of $x$. Let $x\to0$. Under $(\tilde\nu,\nu')$ the
+regret is $\frac h2\tilde\E[T-\Nc_2(T)]\le T$.
+\end{proof}
+
+A learner that is only required to be consistent without drift can have $\Nc_2(T)=o(\log T)$ on the first instance when $\Np_2(T)/\log T$ is large enough, by~\eqref{eq:intro-b} with $L=0$ and $b=1$. So a learner that matches it there has a regret $T^{1-o(1)}$ for a drift $h$, however small $h$ is.
+
+% ----------------------------------------------------------------
+\section{The exact power of the horizon}\label{sec:exponent}
+
+\subsection{Large sources}
+
+The class $\Cons(\bet,\Np)$ bounds the regret exponent by $\bet_k(\dr_k)$. We now compute the exponent itself, first when the sources are large. Let arm $1$ be the single best arm, and let
+\begin{equation*}
+\mk_{(2)}:=\max_{k\ne1}\mk_k
+\end{equation*}
+be the second best mean. \dt{s:r}If $\nu_1([0,\mk_{(2)}))>0$, let
+\begin{equation}\label{eq:r}
+r:=\inf\Big\{\frac{\KL(P,\nu_1)}{\Kinf(P,\mk_{(2)})}:\ P\in\Pl,\ \mean(P)<\mk_{(2)}\Big\}\in[1,\infty).
+\end{equation}
+It compares two costs: for arm $1$ to look like $P$, and for the learner to be convinced by $P$ that arm $1$ is worse than $\mk_{(2)}$. The infimum is finite, as the law $\nu_1$ conditioned on $[0,\mk_{(2)})$ shows, and it is at least $1$ since $\mean(\nu_1)\ge\mk_{(2)}$.
+
+\begin{theorem}[Exact exponent]\label{thm:exponent}
+\uses{def:laws, def:model, def:drift, def:profile, def:robust, ass:regular}
+Let $(\nu,\nu')\in\Thet$ have the single best arm $1$, with $\nu_1([0,\mk_{(2)}))>0$. Let $\bet$ be a profile and let
+\begin{equation*}
+b:=\bet_1(z),\qquad z_i:=(\mk_{(2)}-\mkp_{1,i})_+\quad(i\in[M]).
+\end{equation*}
+Assume that $\bet_1$ satisfies condition~(B) of Assumption~\ref{ass:regular} at $z_i$ in place of $\xc_{a,i}$, for every $i$, and that $\Np_{1,i}(T)\ge g(T)\log T$ almost surely for every $i$ and $T$, for some function $g$ with $g(T)\to\infty$. \dt{s:Gamma}Let
+\begin{equation*}
+\Gamma:=1-(1-b)\,\rr .
+\end{equation*}
+\begin{enumerate}[label=(\roman*)]
+\item Consider a learner such that, for every $P\in\Pl$ with $\mean(P)<\mk_{(2)}$ and $\KL(P,\nu_1)<\infty$ and every $\varepsilon>0$, under the instance obtained from $(\nu,\nu')$ by replacing $\nu_1$ by $P$,
+\begin{equation*}
+\lim_{T\to\infty}\PP\Big(\Nc_1(T)\le\Big(\frac{1-b}{\Kinf(P,\mk_{(2)})}+\varepsilon\Big)\log T\Big)=1 .
+\end{equation*}
+Then, under $(\nu,\nu')$, $\displaystyle\liminf_{T\to\infty}\frac{\log(1\vee\Reg_T)}{\log T}\ge\Ga_+$.
+\item If some arm $k\ne1$ has $\mk_k=\mk_{(2)}$ and $\bet_k(\dr_k)<1$, then \AlgR{} with the profile $\bet$ satisfies the hypothesis of (i), and $\displaystyle\lim_{T\to\infty}\frac{\log(1\vee\Reg_T)}{\log T}=\Ga_+$ under $(\nu,\nu')$.
+\end{enumerate}
+\end{theorem}
+\noindent(see the proof in Appendix~\ref{sec:proof-exponent}).
+
+The hypothesis of (i) says that the learner is as good as \AlgR{} when arm $1$ is a suboptimal arm with law $P$: the constant $(1-b)/\Kinf(P,\mk_{(2)})$ is the limit of $\Dc_1(c)$ for large sources (Lemma~\ref{lem:constant}(c)).
+
+\paragraph{Interpretation} The exponent involves the profile at $\mk_{(2)}-\mkp_{1}$, not at the larger drift $\mk_1-\mkp_1$: to abandon arm $1$, the learner needs only believe that it is below the second best mean. Since $\rr\ge1$, $\Ga\le b$. The regret is logarithmic up to $T^{o(1)}$ when $(1-b)\,\rr\ge1$, that is, when a moderate
+saving is made on an instance with a large gap. When the gap is small, $\rr$ is close to $1$ and the price is $T^{b}$, as the next result shows for Bernoulli laws.
+
+\begin{corollary}[No part of a profile is superfluous]\label{cor:sharp}
+\uses{def:laws, def:model, def:drift, def:profile, thm:exponent}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+\item If $\nu_1=\Ber(\mk_1)$ and $0<\mk_{(2)}<\mk_1<1$, then $\displaystyle\rr=\frac{\log(1-\mk_1)}{\log(1-\mk_{(2)})}$.
+\item Let $M=1$, $K=2$, let $\bet$ be a profile, and let $x\in(0,1)$ be a point of continuity of $\bet_1$. For every $\eta>0$ there is an instance of $\Thet$ with the single best arm $1$ and $\dr_1=x$ on which, when $\Np_1(T)\ge(\log T)^2$, every learner satisfying the hypothesis of Theorem~\ref{thm:exponent}(i) has a regret exponent at least $\bet_1(x)-\eta$.
+\end{enumerate}
+\end{corollary}
+\noindent(see the proof in Subsection~\ref{sec:proof-sharp}).
+
+So a learner cannot keep the constants of a profile $\bet$ and satisfy the requirement of a profile smaller than $\bet$ at a point of continuity: the trade-off of Theorem~\ref{thm:main} cannot be improved in either direction.
+
+\subsection{Sources of logarithmic size}
+
+When the sizes $\Np_{1,i}(T)$ are of order $\log T$, the source samples of arm $1$ may themselves be atypical, at a cost of the same order. The exponent then results from rare events online and in the sources, and from the round at which the learner is misled. Let
+\begin{equation*}
+\Np_{1,i}(T)=\lfloor c_i\log T\rfloor\quad(i\in[M]),\qquad c\in(0,\infty)^M .
+\end{equation*}
+
+\dt{s:Eu}For $u\in[0,1]$ and $P'=(P'_i)_{i\in[M]}\in\Pl^M$, let
+\begin{equation}\label{eq:Eu}
+\mathcal E_u(P'):=\sup_{s\in[0,\mk_{(2)}]^M}\Big\{u\,\big(1-\bet_1(\mk_{(2)}-s)\big)-\sum_{i=1}^Mc_i\,\Kinf(P'_i,s_i)\Big\}\in[0,1].
+\end{equation}
+When the sources of arm $1$ look like $P'$, $\Eu_u(P')\log T$ is the evidence that \AlgR{} still wants against arm $1$ at the round $T^u$, before it prefers an arm of mean $\mk_{(2)}$. \dt{s:Gammac}Let
+\begin{equation}\label{eq:Gammau}
+\Gamma_u:=\sup_{P'\in\Pl^M}\Big\{u-\rr\,\Eu_u(P')-\sum_{i=1}^Mc_i\,\KL(P'_i,\nu'_{1,i})\Big\},\qquad\Gamma^{\mathrm{log}}:=\sup_{u\in[0,1]}\Gamma_u .
+\end{equation}
+The three terms of $\Gu_u$ are the length $T^u$ of a period of errors, the cost for arm $1$ to look bad enough online, and the cost for its sources to look like $P'$. We have $\Gu_0=0$, so $\Gac\ge0$.
+
+The level $\log t$ of \AlgR{} is low in the first rounds. A learner that knows $T$ can avoid this.
+
+\begin{definition}[\AlgT]\label{def:robust-T}
+\uses{def:robust}
+\AlgT{} is Algorithm~\ref{alg:robust} with $\log t$ replaced by $\log T$ in~\eqref{eq:V} and~\eqref{eq:index}.
+\end{definition}
+
+\begin{theorem}[Exact exponents, logarithmic sources]\label{thm:logsize}
+\uses{def:laws, def:model, def:size-rule, def:drift, def:profile, def:constant, def:robust, def:robust-T}
+Let $(\nu,\nu')\in\Thet$ have the single best arm $1$, with $\nu_1([0,\mk_{(2)}))>0$, and let $\bet$ be a profile. Assume that some arm $k\ne1$ has $\mk_k=\mk_{(2)}$ and $\bet_k(\dr_k)<1$, and that $\Np(T)$ is a size rule for every $T$, with $\Np_{1,i}(T)=\lfloor c_i\log T\rfloor$ and $c\in(0,\infty)^M$.
+\begin{enumerate}[label=(\roman*)]
+\item The regret of \AlgR{} satisfies $\displaystyle\lim_{T\to\infty}\frac{\log(1\vee\Reg_T)}{\log T}=\Gac$.
+\item \AlgT{} satisfies all the conclusions of Theorem~\ref{thm:main}(ii) and~(iii), and its regret satisfies $\displaystyle\lim_{T\to\infty}\frac{\log(1\vee\Reg_T)}{\log T}=\max(0,\Gu_1)$.
+\end{enumerate}
+Conversely, consider the property
+\begin{equation}\label{eq:has}
+\lim_{T\to\infty}\PP\big(\Nc_1(T)\le(\Dc_1(\bar c)+\varepsilon)\log T\big)=1\qquad\text{for every }\varepsilon>0,
+\end{equation}
+under the instance obtained from $(\nu,\nu')$ by replacing $(\nu_1,\nu'_1)$ by $(P,P')$, for every $P\in\Pl$ with $\mean(P)<\mk_{(2)}$ and $\KL(P,\nu_1)<\infty$, and every $P'\in\Pl^M$ with $\KL(P'_i,\nu'_{1,i})<\infty$ for all $i$.
+\begin{enumerate}[label=(\roman*),resume]
+\item If a learner satisfies~\eqref{eq:has} with $\bar c=c$, then $\displaystyle\liminf_{T\to\infty}\frac{\log(1\vee\Reg_T)}{\log T}\ge\max(0,\Gu_1)$ under $(\nu,\nu')$.
+\item Consider a learner whose choices do not depend on $T$, except through the source data. If it satisfies~\eqref{eq:has} for every $\bar c\in(0,\infty)^M$ and all size rules with deterministic sizes $\Np_{1,i}(T)\sim\bar c_i\log T$ for arm $1$, then $\displaystyle\liminf_{T\to\infty}\frac{\log(1\vee\Reg_T)}{\log T}\ge\Gac$ under $(\nu,\nu')$.
+\end{enumerate}
+\end{theorem}
+\noindent(see the proof in Subsection~\ref{sec:proof-logsize}).
+
+Property~\eqref{eq:has} says that the learner is as good as \AlgR{} when arm $1$ is a suboptimal arm. So $\max(0,\Gu_1)$ is the least exponent for a learner with these constants, and $\Gac$ is the least one when $T$ is not known. No continuity of the profile is needed. The sizes of the other arms only have to form a size rule: otherwise they could reveal samples of arm $1$ that the learner did not receive. For a bound that is trusted, the formulas become simple.
+
+\begin{corollary}[A trusted bound]\label{cor:logsize}
+\uses{def:laws, def:profile, thm:logsize}
+In the setting of Theorem~\ref{thm:logsize} with $M=1$, let $\bet_1=0$ on $[0,L]$ and $\bet_1=1$ on $(L,1]$, with $L\in[0,1)$, and let $y:=(\mk_{(2)}-L)_+$.
+\begin{enumerate}[label=(\roman*)]
+\item We have
+\begin{equation*}
+\Gac=\sup_{P'\in\Pl}\Big\{\min\big(1,\ c\,\Kinf(P',y)\big)-c\,\KL(P',\nu'_1)\Big\}.
+\end{equation*}
+It is $0$ if and only if $\mkp_1\ge y$, and $1$ if and only if $c\,\Kinf(\nu'_1,y)\ge1$.
+\item If $\nu'_1=\Ber(\mkp_1)$ with $0<\mkp_1<y$, then
+\begin{equation*}
+\Gac=\begin{cases}
+c\,\log\dfrac{1-\mkp_1}{1-y} & \text{if }c\le1/\log\frac1{1-y},\\[2mm]
+1-c\,\kl(p_c,\mkp_1) & \text{if }1/\log\frac1{1-y}\le c\le1/\kl(\mkp_1,y),\\[1mm]
+1 & \text{if }c\ge1/\kl(\mkp_1,y),
+\end{cases}
+\end{equation*}
+where $p_c\in[0,\mkp_1]$ is the solution of $\kl(p_c,y)=1/c$.
+\item Let $\chi:=c\log\frac1{1-y}$. If $\chi\le1$, then $\Gu_1\le\Gac-(\rr-1)(1-\chi)$, and if $\chi\le1-\frac1\rr$, then $\Gu_1\le0$. In the setting of (ii), if $\chi\ge1$, then $\Gu_1=\Gac$.
+\end{enumerate}
+\end{corollary}
+\noindent(see the proof in Subsection~\ref{sec:proof-corlogsize}).
+
+\paragraph{Interpretation} With this profile, the index of \AlgR{} is the larger of two quantities: the empirical mean and the index of KL-UCB-Transfer with the level $\log t$. So Corollary~\ref{cor:logsize} shows what is lost by trusting a wrong bound, in the severely misspecified regime of \citet[Section~7]{PMRM26}, where no guarantee was known. The exponent is positive as soon as the source of the best arm has a mean below $\mk_{(2)}-L$, however small $c$ is. The regret is linear, up to $T^{o(1)}$, from an explicit size on, $c=1/\Kinf(\nu'_1,y)$. The law of the best arm itself does not matter.
+
+\paragraph{The price of an unknown horizon} By (iii), when the source is small, $\chi\le1-1/\rr$, a wrong bound costs nothing at the scale of powers of $T$ if $T$ is known, and a power of $T$ if $T$ is unknown. The reason is the first rounds: the level $\log t$ is then so low that the source alone excludes the best arm. In the Bernoulli case, knowing $T$ does not help as soon as $\chi\ge1$. It does not help either for the large sources of Theorem~\ref{thm:exponent}, whose lower bound holds for learners that know $T$.
+
+% ----------------------------------------------------------------
+\section{The worst case over the instances}\label{sec:worst}
+
+So far the instance was fixed when $T\to\infty$. We now let it depend on $T$. The gaps may then be of the order of the statistical errors, and the relevant regrets are powers of $T$ even without drift. There is one source, $M=1$.
+
+\begin{definition}[Worst regret at a drift level]\label{def:worst}
+\uses{def:model}
+\dt{s:Rw}Let $M=1$. For a learner, a source strategy, $T\ge1$ and $V\in[0,1]$, let
+\begin{equation*}
+\mathcal R_T(V):=\sup\big\{\Reg_T:\ (\nu,\nu')\in\Thet,\ |\mk_k-\mkp_k|\le V\text{ for every }k\in[K]\big\}.
+\end{equation*}
+\end{definition}
+
+So $\Rw_T(0)$ is the worst regret when the data are faithful. The learner does not know $V$, and the question is which functions $V\mapsto\Rw_T(V)$ are possible. The drift is two-sided here: a suboptimal arm that looks good in the source is misleading too.
+
+\paragraph{The learner} \dt{s:B}For $z>0$, let $B_k(t,z)$ be the index of KL-UCB at the level $z$ as long as arm $k$ has few observations, and the index of UCB afterwards:
+\begin{equation}\label{eq:B}
+B_k(t,z):=\begin{cases}
+\sup\big\{\mu\in[0,1):\ \Nc_k(t)\,\Kinf(\hnu_k(t),\mu)\le z\big\} & \text{if }\Nc_k(t)\le(\log T)^2,\\[1mm]
+\mean(\hnu_k(t))+\sqrt{z/(2\Nc_k(t))} & \text{otherwise.}
+\end{cases}
+\end{equation}
+\dt{s:I}Let $b\in[\frac12,1)$. The index of arm $k$ is
+\begin{equation}\label{eq:I}
+I_k(t):=\max\Big\{\min\Big(\Bo_k(t,\log T),\ \mean(\hnu'_k)+\sqrt{\tfrac{\log T}{\Np_k(T)}}\Big),\ \ \Bo_k\big(t,(1-b)\log T\big)-T^{b-1}\Big\}.
+\end{equation}
+
+\begin{definition}[\AlgH]\label{def:handicap}
+\uses{def:laws, def:model}
+For $M=1$ and $b\in[\frac12,1)$, \texttt{Handicap-Transfer} pulls each arm once, and then, at each round $t+1$ with $K\le t<T$, an arm $k$ with the largest $\In_k(t)$.
+\end{definition}
+
+The first term of~\eqref{eq:I} trusts the source without any drift. The second one is the safety net of Remark~\ref{rem:index}, with a handicap $T^{b-1}$: the learner does not explore an arm that the source condemns for a gain smaller than the handicap. The switch in~\eqref{eq:B} is that of KL-UCB-Switch \citep[Section~2.1]{GHMS22}; it makes the confidence bounds uniform over the instances.
+
+\begin{theorem}[Worst-case trade-off]\label{thm:worst}
+\uses{def:model, def:worst, def:handicap}
+Let $K\ge2$, $M=1$ and $T\ge1$.
+\begin{enumerate}[label=(\roman*)]
+\item For every learner, every source strategy and every $V\in[0,\frac12]$, with $1/0:=\infty$,
+\begin{equation*}
+\Rw_T(V)\ \ge\ \frac T{352}\,\min\Big\{V,\ \frac1{\Rw_T(0)}\Big\}.
+\end{equation*}
+\item If $\Np_k(T)=n$ for every $k$, with $n\ge0$ deterministic, then $\Rw_T(0)\ge\dfrac T{88\sqrt{n+T}}$ for every learner.
+\item If $T\ge\max(K,3)$ and the sizes $\Np_k(T)\ge n\ge1$ are deterministic, then, for every $V\in[0,1]$ at once, the learner \AlgH{} satisfies
+\begin{equation*}
+\Rw_T(V)\ \le\ 7K(1+\log T)^2\,\bigg(T^{1-b}+T\,\min\Big\{T^{b-1},\ V+\sqrt{\frac{\log T}n}\Big\}\bigg).
+\end{equation*}
+\end{enumerate}
+\end{theorem}
+\noindent(see the proof in Appendix~\ref{sec:proof-worst}).
+
+\paragraph{Interpretation} By (i) with $V=\frac12$, $\Rw_T(0)\,\Rw_T(\frac12)\ge T/352$ whenever $\Rw_T(0)\ge2$: a worst-case regret below $\sqrt T$ for faithful data is paid by one above $\sqrt T$ for misleading data. Moreover, a tiny drift suffices: the price is already due at $V=1/\Rw_T(0)$. By (iii),
+\AlgH{} pays no more than this, up to logarithms and the dependence on $K$, when $n\ge T^{2b}$, and its regret increases gracefully with $V$.
+
+\begin{corollary}[The powers of $T$]\label{cor:worst}
+\uses{def:worst, def:handicap, thm:worst}
+Let $\sigma\ge\frac12$, $\Np_k(T)=\lceil T^{2\sigma}\rceil$ for every $k$, and $\alpha\in[(1-\sigma)_+,\frac12]$.
+\begin{enumerate}[label=(\roman*)]
+\item If a learner satisfies $\Rw_T(0)\le T^{\alpha+o(1)}$, then, for every $v>0$,
+\begin{equation*}
+\liminf_{T\to\infty}\frac{\log\Rw_T(T^{-v})}{\log T}\ge\min(1-\alpha,1-v).
+\end{equation*}
+\item If $\alpha>0$, \AlgH{} with $b=1-\alpha$ satisfies, for every $v>0$,
+\begin{equation*}
+\limsup_{T\to\infty}\frac{\log\Rw_T(T^{-v})}{\log T}\le\max\big\{\alpha,\ \min(1-\alpha,1-v)\big\}
+\quad\text{and}\quad
+\limsup_{T\to\infty}\frac{\log\Rw_T(0)}{\log T}\le\alpha .
+\end{equation*}
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+\uses{def:worst, def:handicap, thm:worst}
+(i) is Theorem~\ref{thm:worst}(i) with $V=T^{-v}$. For (ii), Theorem~\ref{thm:worst}(iii) gives, up to a power of $\log T$ and constants, the bound $T^{\alpha}+T\min\{T^{-\alpha},\,T^{-v}+T^{-\sigma}\}$. Since
+$1-\sigma\le\alpha$, the part $T^{1-\sigma}$ is at most $T^\alpha$.
+\end{proof}
+
+When $\Rw_T(0)=T^{\alpha+o(1)}$, the lower bound in (i) and $\Rw_T(V)\ge\Rw_T(0)$ give exactly the upper bound of (ii). So the possible worst-case powers form a family with one parameter, $\alpha$; by Theorem~\ref{thm:worst}(ii), $\alpha\ge1-\sigma$ for every learner.
+If $\Np_k(T)\le T$, then $\Rw_T(0)$ is at least of order $\sqrt T$: such a source does not improve the worst-case power of $T$, even if it is known to be faithful.
+
+\paragraph{Both criteria at once} The same learner has the exact constants on every fixed instance.
+
+\begin{theorem}[Exact constants and worst-case powers]\label{thm:both}
+\uses{def:laws, def:model, def:profile, def:constant, def:handicap}
+Let $M=1$, $b\in[\frac12,1)$, and let $\bet_k(0):=0$ and $\bet_k(z):=b$ for $z\in(0,1]$ and every $k$. Let the sizes $\Np_k(T)$ be deterministic with $\Np_k(T)/\log T\to\infty$. Then \AlgH{} belongs to $\Cons(\bet,\Np)$ and, for every $(\nu,\nu')\in\Thet$ and every suboptimal arm $a$ with $\mkp_a<\mus$,
+\begin{equation*}
+\frac{\Nc_a(T)}{\log T}\ \longrightarrow\ \frac{1-b}{\Ka_a}\qquad\text{in probability.}
+\end{equation*}
+\end{theorem}
+\noindent(see the proof in Subsection~\ref{sec:proof-both}).
+
+The limit is the least possible in $\Cons(\bet,\Np)$, by Theorem~\ref{thm:main}(i): it is the limit of $\Dc_a$ for large sources. So, for sources of size at least $T^{2b}$, \AlgH{} is optimal for the two criteria, with $\alpha=1-b$.
+They ask for the same price: by Corollary~\ref{cor:sharp}(ii), the constants $(1-b)/\Ka_a$ alone already force a regret of order $T^{b-\eta}$, for every $\eta>0$, on fixed instances with arbitrarily small drifts.
+
+% ----------------------------------------------------------------
+\section{How the proofs work}\label{sec:overview}
+
+\paragraph{Lower bound} Let $a$ be a suboptimal arm. We compare the instance with alternatives where $\nu_a$ becomes a law $Q$ of mean slightly above $\mus$, and the source law $\nu'_{a,i}$ becomes a law $Q'_i$ of mean slightly above a chosen $s_i$. The argument has three steps.
+\begin{enumerate}[label=\arabic*.]
+\item In the alternative, arm $a$ is the best one and its drift is at most $\mus-s$. So the learner must pull the other arms at most $T^{\beta_a(\mus-s)+o(1)}$ times.
+\item The likelihood-ratio argument of \citet{LR85}, in the form of \citet[Lemma~B.1]{INC-P016} that includes the source data, shows that the total information is at least $(1-\beta_a(\mus-s))\log T$ with probability tending to one:
+\begin{equation*}
+\KL(\nu_a,Q)\,\Nc_a(T)+\sum_i\KL(\nu'_{a,i},Q'_i)\,\Np_{a,i}(T)\ \ge\ (1-\beta_a(\mus-s)-o(1))\log T .
+\end{equation*}
+\item The best $s$ depends on the random sizes. Finitely many alternatives suffice, uniformly over the sizes (Lemma~\ref{lem:finite}). This is where Assumption~\ref{ass:regular} enters.
+\end{enumerate}
+
+\paragraph{Upper bound} If \AlgR{} pulls $a$ at round $t+1$, then either the index of the best arm $j$ is below $\mus-\varepsilon$, or that of $a$ is above. This gives
+\begin{equation*}
+\Nc_a(T)\ \le\ \underbrace{\frac{\log T}{\Ka_a}\big(\Ka_a\Dc_a(\Np_a(T)/\log T)+o(1)\big)}_{\text{the index of $a$ is above}}
++\underbrace{\sum_{t}\ind\big(\U_j(t)<\mus-\varepsilon\big)}_{\text{the best arm is underestimated}} .
+\end{equation*}
+\begin{enumerate}[label=\arabic*.]
+\item \emph{First term.} The index of $a$ is computed with empirical laws, whose divergences are at least those of the true laws minus $\eta$ after a random number of samples of finite mean (Lemma~\ref{lem:typical}). The rest is deterministic (Lemma~\ref{lem:sub}).
+\item \emph{Second term.} The true source means give one explanation of the data, whose cost is $\beta_j(\dr_j)\log t$ plus random fluctuations. If the index is too low, these fluctuations exceed $(1-\beta_j(\dr_j))\log t$.
+\item The fluctuations are maxima over all the sample sizes, so the rule that chose the sizes plays no role. Shifting the means by $\varepsilon$ gives them an exponential moment of order \emph{larger} than one (Lemma~\ref{lem:moment}). So the underestimation has probability at most $C t^{-(1+\rho/2)(1-\beta_j(\dr_j))}$, and its sum over $t\le T$ is $O(T^{\beta_j(\dr_j)})$, and $O(1)$ when $\beta_j(\dr_j)=0$.
+\end{enumerate}
+
+\paragraph{Exact powers} For a fixed instance, Proposition~\ref{prop:paid} turns a small number of pulls of an arm into a regret on another instance. The matching upper bound is an exponential moment for the event that the best arm starts badly (Lemma~\ref{lem:low}), combined with the law of atypical source samples (Lemma~\ref{lem:sanov}).
+
+\paragraph{Worst case} The handicap bounds the number of pulls of an arm that the source condemns, whatever its gap. The loss is the smaller of the handicap and of the drift.
+
+\paragraph{Where the difficulty lies} The profile is an arbitrary monotone function of several variables, with jumps, and the source sizes are random and unbounded. The two bounds use the profile on the two sides of a jump. They agree because a small shift of all the means by the same amount moves $s$ but not the drift $\mus-s$. For Theorem~\ref{thm:both}, such shifts are not allowed, since the gaps may tend to $0$: the switch in~\eqref{eq:B} replaces them.
+
+\paragraph{Map of the appendices} Appendix~\ref{sec:cited} states the results of other papers. Appendix~\ref{sec:proof-constant} studies the constant, Appendix~\ref{sec:proof-lower} proves the lower bound, Appendix~\ref{sec:proof-deviations} the deviation lemmas,
+Appendix~\ref{sec:proof-upper} the upper bound, Appendix~\ref{sec:proof-exponent} the exact exponent and Appendix~\ref{sec:proof-worst} the worst case. Appendix~\ref{sec:more} gives further experiments.
+
+% ----------------------------------------------------------------
+\section{Numerical experiments}\label{sec:examples}
+
+\paragraph{Setup} There are $K=2$ Bernoulli arms of means $0.7$ and $0.5$, and the drift bound is $L=0.1$ for every arm. The source has $1000$ samples per arm. The \emph{good source} has means $(0.65,0.45)$. The \emph{bad source} has means $(0.35,0.45)$, so the best arm has drifted by $0.35>L$.
+
+We compare \AlgR{}, run exactly as in Theorem~\ref{thm:main}, with KL-UCB \citep{CGMMS13} and KL-UCB-Transfer \citep[Sections~5.2 and~8]{PMRM26}, both with the level $\log t+\log\log t$ of the latter paper, and with MIN-UCB \citep[Algorithm~1]{CL24}. MIN-UCB is used with the bias bound $L$ and the confidence parameter $1/(2Kt^2)$; its radii are
+halved because rewards in $[0,1]$ are $\frac12$-sub-Gaussian. The profile is $0$ up to $L$ and $b\in\{\frac12,\frac34\}$ beyond.
+
+The horizon is $50\,000$, with $400$ runs. The script \texttt{notebook/simulate.py} contains the seed and produces the figures and the numbers, in \texttt{simulate.txt}.
+
+\begin{example}[Constants]\label{ex:constants}
+For the good source, $(\nu,\nu')\in\Thet$, $\dr_1=0.05\le L$, and $\xc_2=0.25\ne L$, so Assumption~\ref{ass:regular}(B) holds and all the hypotheses of Theorem~\ref{thm:main} are satisfied with $\bet_1(\dr_1)=0$. The divergences are
+\begin{equation*}
+\Ka_2=\kl(0.5,0.7)\approx0.0872,\qquad\Kinf(\nu'_2,\mus-L)=\kl(0.45,0.6)\approx0.0457 .
+\end{equation*}
+The constant is $1/\Ka_2\approx11.5$ without source data. It decreases with $c$ until the fraction $b$ is saved, at $c=b/0.0457$, about $10.9$ for $b=\frac12$ (Figure~\ref{fig:theory}, left).
+
+\end{example}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.95\linewidth]{notebook/fig_single.pdf}
+\caption{One source. Mean regret over $400$ runs and bands of two standard errors. Left: good source. Right: bad source, logarithmic scale.}\label{fig:single}
+\end{figure}
+
+\paragraph{Interpretation of Figure~\ref{fig:single}} With a good source, the algorithms that trust the bound have almost no regret. \AlgR{} keeps a part of the exploration of KL-UCB, smaller when $b$ is larger: at the horizon the regrets are $27.0$ for KL-UCB, $10.9$ for $b=\frac12$ and $5.0$ for $b=\frac34$.
+
+With a bad source, KL-UCB-Transfer reaches $3360$ and MIN-UCB $671$. MIN-UCB recovers once its online samples outweigh the source. \AlgR{} has $13$ for $b=\frac12$ and $97$ for $b=\frac34$. The large band in the last case shows the mechanism: the median is $5.4$, below that of KL-UCB, and the mean is carried by a few runs where the best arm is abandoned.
+
+Appendix~\ref{sec:more} gives two other experiments: three sources, one of which may be corrupted, and the worst case of Section~\ref{sec:worst}. All of them show the behaviour at a moderate horizon, which does not identify a power of $T$.
+
+\paragraph{Degenerate cases} If $\Np_a(T)=0$, or if $\mkp_{a,i}\ge\mus$ for every $i$, then $\Dc_a=(1-\bet_a(0))/\Ka_a$: the source says nothing against $a$. If $\bet_a=1$ everywhere, then $\Dc_a=0$; if this holds for every arm $a$, the class contains all learners. If $\bet_j(\dr_j)=1$ for the best arm, the requirement is void and no upper bound is given.
+
+
+% ----------------------------------------------------------------
+\section{Conclusion and open questions}\label{sec:open}
+
+Not knowing the drift has an exact price. A learner may choose how much regret it accepts at each drift. This choice fixes the constant on every instance, and one index attains it. In the worst case over the instances, the same trade-off holds between powers of the horizon, and one learner is optimal for both criteria. The constants are of first order, for a fixed instance and independent sources.
+
+\begin{openquestion}[The same trade-off in other problems with side information]\label{oq:structured}
+\extends{D5, D6}
+Consider a $K$-armed bandit with laws $\nu_{\theta,k}$, for an unknown $\theta$ in a finite set $\Theta_0$, all the divergences $\KL(\nu_{\theta,k},\nu_{\vartheta,k})$ being finite. Before the game, the learner receives data $Z_T$ of law $P_{\theta,T}$. Let $\beta:\Theta_0\to[0,1]$, and consider the learners with regret at most $T^{\beta(\theta)+o(1)}$ under every $\theta$.
+Let $\theta$ have a single best arm $k^\star$, of mean $\mu_{\theta,k^\star}$, and let $\mathcal A_\theta$ be the set of $\vartheta$ with $\nu_{\vartheta,k^\star}=\nu_{\theta,k^\star}$ and another best arm. Let $v_T(Z_T)$ be the least value of $\sum_k(\mu_{\theta,k^\star}-\mu_{\theta,k})x_k$ over the $x\in[0,\infty)^K$ with
+\begin{equation*}
+\sum_kx_k\,\KL(\nu_{\theta,k},\nu_{\vartheta,k})\ \ge\ \Big((1-\beta(\vartheta))\log T-\log\frac{dP_{\theta,T}}{dP_{\vartheta,T}}(Z_T)\Big)_+\qquad\text{for every }\vartheta\in\mathcal A_\theta .
+\end{equation*}
+Is $v_T(Z_T)+o(\log T)$ the least pseudo-regret, in probability, at every $\theta$ with $\beta(\theta)<1$, and does one learner attain it at all of them? Our method stops there because the arms are not explored separately: the optimal $x$ is a joint solution for all $\vartheta$.
+\end{openquestion}
+
+\begin{openquestion}[A source collected by a bandit algorithm]\label{oq:bandit-source}
+\extends{D3}
+Let $K=2$ and $M=1$. Let the source data be the first $T$ rounds of KL-UCB, with the level $\log t$, in the bandit with laws $\nu'$, where $\mkp_1<\mkp_2<1$. Let arm $1$ be the best one in the target, with $\nu_1([0,\mk_2))>0$, and let $\bet_2(\dr_2)<1$. The size $\Np_1(T)$ is then random, of order $\log T$, and it depends on the samples. For $P'\in\Pl$ with $\mean(P')<\mkp_2$, let $c(P'):=1/\Kinf(P',\mkp_2)$. Is the regret exponent of \AlgR{} equal to
+\begin{equation*}
+\sup_{u,\,P'}\Big\{u-\rr\,\sup_{s\in[0,\mk_2]}\big\{u\big(1-\bet_1(\mk_2-s)\big)-c(P')\,\Kinf(P',s)\big\}-c(P')\,\KL(P',\nu'_1)\Big\},
+\end{equation*}
+with $u\in[0,1]$ and $\mean(P')<\mkp_2$? This is Theorem~\ref{thm:logsize}(i) with the size that the source algorithm takes when the samples look like $P'$. Our method stops there because Lemma~\ref{lem:sanov} needs deterministic sizes, and here a low source sample is also a short one.
+\end{openquestion}
+
+% ================================================================ appendices
+\appendix
+
+\section{Useful lemmas}\label{sec:cited}
+
+In this section we present the results of other papers that we use in our proofs.
+
+\paragraph{The divergence} \citet{INC-P006} and \citet{GHMS22} define $\Kinf(P,\mu)$ with the strict inequality $\mean(Q)>\mu$. For $\mu\in[0,1)$ the two definitions agree: if $\mean(Q)\ge\mu$, then $(1-u)Q+u\delta_1$ has a mean above $\mu$ for $u\in(0,1)$, and its divergence from $P$ exceeds $\KL(P,Q)$ by at most
+$\log\frac1{1-u}$, which tends to $0$ with $u$. The next lemma gives the elementary bounds.
+
+% Equivalent to P006, version 1, prop:kinf, items (ii), (iii), for levels in [0,1); monotonicity is by definition.
+\begin{lemma}[{From \citet[Proposition~4.2]{INC-P006}}]\label{cite:INC-P006-prop:kinf}
+\uses{def:laws}
+Let $P\in\Pl$ and $\mu\in[0,1)$. If $\mu\le\mean(P)$, then $\Kinf(P,\mu)=0$. If $\mu\ge\mean(P)$, then
+\begin{equation*}
+2(\mu-\mean(P))^2\le\Kinf(P,\mu)\le\log\frac{1-\mean(P)}{1-\mu}\le\log\frac1{1-\mu}.
+\end{equation*}
+\end{lemma}
+
+By definition, $\Kinf(P,\cdot)$ is also nondecreasing. The next lemma bounds its increments; the source writes $\mathrm E(\nu)$ for $\mean(P)$.
+
+% Verbatim: literature/notes/GHMS22.md, Lemma 11.
+\begin{lemma}[{From \citet[Lemma~11]{GHMS22}}]\label{cite:GHMS22-L11}
+\uses{def:laws}
+Let $P\in\Pl$, $\mu\in(0,1)$ and $h\ge0$.
+\begin{enumerate}[label=(\alph*)]
+\item If $h\le\mu$, then $\Kinf(P,\mu)\le\Kinf(P,\mu-h)+\frac h{1-\mu}$.
+\item If $h\le\mu-\mean(P)$, then $\Kinf(P,\mu)\ge\Kinf(P,\mu-h)+2h^2$.
+\end{enumerate}
+\end{lemma}
+
+The third result is the dual formula. \citet{HT10} write $D_{\min}(F,\mu)$ for $\Kinf(P,\mu)$ and use the multiplier $\lambda/(1-\mu)$.
+
+% Verbatim: literature/notes/HT10.md, (5) and Theorem 8.
+\begin{theorem}[{From \citet[Theorem~8]{HT10}}]\label{cite:HT10-T8}
+\uses{def:laws}
+For every $P\in\Pl$ and $\mu\in[0,1)$, with $\log0:=-\infty$ and $X$ of law $P$,
+\begin{equation*}
+\Kinf(P,\mu)=\max_{\lambda\in[0,1]}\E\Big[\log\Big(1-\lambda\frac{X-\mu}{1-\mu}\Big)\Big].
+\end{equation*}
+\end{theorem}
+
+\paragraph{Alternatives} The next lemma provides near-optimal laws with a mean just above a level. \citet{INC-P008} writes $\Kinf$ with a strict inequality, as above.
+
+% Equivalent to P008, version 1, lem:window.
+\begin{lemma}[{From \citet[Lemma~C.1]{INC-P008}}]\label{cite:INC-P008-lem:window}
+\uses{def:laws}
+Let $P\in\Pl$, $\mu\in[0,1)$ with $\mean(P)\le\mu$, and $\eta,\zeta>0$. There is $Q\in\Pl$ with $\mu<\mean(Q)<\mu+\eta$ and $\KL(P,Q)\le\Kinf(P,\mu)+\zeta$.
+\end{lemma}
+
+\paragraph{Change of measure} The last three lemmas are about likelihood ratios. \citet{INC-P016} index the source stacks by a finite set, which is $[K]\times[M]$ here, and write the online randomisation differently.
+
+% Equivalent to P016, version 1, lem:change (with the setting of prop:general).
+\begin{lemma}[{From \citet[Lemma~B.1]{INC-P016}}]\label{cite:INC-P016-lem:change}
+\uses{def:laws, def:model}
+Consider two instances with the same target laws except that of arm $a$, which is $\nu_a$ under $\PP$ and $\tilde\nu_a$ under $\tilde\PP$, with $\KL(\nu_a,\tilde\nu_a)\in(0,\infty)$. Let $P$ and $\tilde P$ be the laws of $\Dat_T$ under $\PP$ and $\tilde\PP$, and let $\lambda:=\log\frac{dP}{d\tilde P}(\Dat_T)$, with $\lambda:=\infty$ where $P$ is singular to $\tilde P$.
+Let $S_n:=\sum_{l=1}^n\log\frac{d\nu_a}{d\tilde\nu_a}(X_{a,l})$. For every event $E$ determined by $(\Dat_T,\xi,A_1,Y_1,\dots,A_T,Y_T)$ and every $v\in\mathbb R$,
+\begin{equation*}
+\PP\big(E\cap\{\lambda+S_{\Nc_a(T)}\le v\}\big)\le e^v\,\tilde\PP(E).
+\end{equation*}
+\end{lemma}
+
+% Equivalent to P016, version 1, lem:source-lr.
+\begin{lemma}[{From \citet[Lemma~B.2]{INC-P016}}]\label{cite:INC-P016-lem:source-lr}
+\uses{def:laws, def:model, def:size-rule}
+Let $\Np(T)$ be a size rule and let $\nu',\tilde\nu'$ be source laws with $\nu'_{k,i}\ll\tilde\nu'_{k,i}$ for all $k,i$. Then the law of $\Dat_T$ under $\nu'$ is absolutely continuous with respect to its law under $\tilde\nu'$, with log-likelihood ratio
+\begin{equation*}
+\lambda=\sum_{k,i}\ \sum_{l=1}^{\Np_{k,i}(T)}\log\frac{d\nu'_{k,i}}{d\tilde\nu'_{k,i}}(X'_{k,i,l}).
+\end{equation*}
+\end{lemma}
+
+% Equivalent to P016, version 1, lem:lln.
+\begin{lemma}[{From \citet[Lemma~B.3]{INC-P016}}]\label{cite:INC-P016-lem:lln}
+\uses{def:laws}
+Let $P,Q\in\Pl$ with $\kappa:=\KL(P,Q)<\infty$, let $\xi_1,\xi_2,\dots$ be i.i.d.\ of law $P$, and let $B,\eta>0$. Then
+\begin{equation*}
+\lim_{T\to\infty}\PP\Big(\sum_{l=1}^n\log\frac{dP}{dQ}(\xi_l)\le\kappa n+\eta\log T\ \text{ for every }1\le n\le B\log T\Big)=1 .
+\end{equation*}
+\end{lemma}
+
+We also use Pinsker's inequality for the means, $\KL(P,Q)\ge2(\mean(P)-\mean(Q))^2$ for $P,Q\in\Pl$, Hoeffding's inequality and Doob's maximal inequality.
+
+% ================================================================
+\section{Properties of the constant}\label{sec:proof-constant}
+
+In this section we study $\Dc_a$ and its perturbations. Throughout, $(\nu,\nu')\in\Thet$, $a$ is a suboptimal arm, $\bet$ is a profile, and $J\subset[M]$ is a set of indices $i$ that satisfy condition~(B) of Assumption~\ref{ass:regular}. For $c\in[0,\infty)^M$ and $B>0$, let $c^{B}$ be the vector with coordinates $\min(c_i,B)$ for $i\in J$ and $c_i$ for $i\notin J$.
+
+\dt{s:Phi}The index of arm $a$ involves a level slightly below $\mus$ and empirical divergences. For $\varepsilon\in(0,\mus/2)$ and $\eta>0$, the corresponding perturbation of $\Ka_a\Dc_a$ is
+\begin{equation}\label{eq:Phi}
+\Phi_{\varepsilon,\eta}(c):=\sup_{s\in[0,\mus-2\varepsilon]^M}\Big\{1-\bet_a(\mus-2\varepsilon-s)-\sum_{i=1}^Mc_i\big(\Kinf(\nu'_{a,i},s_i)-\eta\big)_+\Big\}\in[0,1].
+\end{equation}
+
+\begin{lemma}[Properties of the constant]\label{lem:constant}
+\uses{def:laws, def:model, def:profile, def:constant, ass:regular}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item $0\le\Ka_a\Dc_a\le1$; $\Dc_a$ is nonincreasing in each coordinate; and, for all $c,c'\in[0,\infty)^M$,
+\begin{equation*}
+\Ka_a\,|\Dc_a(c)-\Dc_a(c')|\le\log\frac1{1-\mus}\ \sum_{i=1}^M|c_i-c'_i| .
+\end{equation*}
+\item For every $\zeta>0$ there is $B_0$ such that, for every $B\ge B_0$ and every $c\in[0,\infty)^M$, $\Dc_a(c)\le\Dc_a(c^B)\le\Dc_a(c)+\zeta$.
+\item If $J=[M]$, then $\Dc_a(c)\to(1-\bet_a(\xc_a))/\Ka_a$ when $\min_ic_i\to\infty$.
+\item For all $\zeta,B>0$ there are $\varepsilon_0,\eta_0>0$ such that, for all $\varepsilon\in(0,\varepsilon_0]$, $\eta\in(0,\eta_0]$ and $c\in[0,\infty)^M$ with $c_i\le B$ for $i\notin J$, $\Phi_{\varepsilon,\eta}(c)\le\Ka_a\Dc_a(c)+\zeta$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\uses{def:laws, def:model, def:profile, def:constant, ass:regular, cite:INC-P006-prop:kinf, cite:GHMS22-L11}
+\emph{Idea.} A source with many samples forces $s_i$ to be at most slightly above $\mkp_{a,i}$. Moving $s_i$ back to $\mkp_{a,i}$ makes this source free, and condition~(B) says that the profile hardly changes.
+
+\emph{Setting.} For $h>0$, let $\omega(h)$ be the largest, over $i\in J$, of the suprema in condition~(B) with the radius $h$; so $\omega(h)\to0$ as $h\to0$. Let
+\begin{equation*}
+f_c(s):=1-\bet_a(\mus-s)-\sum_ic_i\,\Kinf(\nu'_{a,i},s_i),\qquad s\in[0,\mus]^M .
+\end{equation*}
+
+\emph{Step 1: (a).} We have $f_c(0)=1-\bet_a(\mus,\dots,\mus)\ge0$ and $f_c\le1$. Each $f_c(s)$ is affine in $c$, with slopes in $[-\log\frac1{1-\mus},0]$ by Lemma~\ref{cite:INC-P006-prop:kinf}. A supremum of such functions is nonincreasing, with the stated Lipschitz bound.
+
+\emph{Step 2 (large sources).} Let $B>0$, $h:=(2B)^{-1/2}$, $c\in[0,\infty)^M$, and let $s\in[0,\mus]^M$ with $f_c(s)\ge0$. Let $I:=\{i\in J:c_i\ge B\}$, and let $s'$ be $s$ with $s_i$ replaced by $\min(s_i,\mkp_{a,i})$ for $i\in I$. We show that
+\begin{equation}\label{eq:move}
+\bet_a(\mus-s')\le\bet_a(\mus-s)+M\omega(h)\qquad\text{and}\qquad\Kinf(\nu'_{a,i},s'_i)=0\quad(i\in I).
+\end{equation}
+The second claim is Lemma~\ref{cite:INC-P006-prop:kinf}. For the first one, let $i\in I$ with $s_i>\mkp_{a,i}$. Since $f_c(s)\ge0$,
+\begin{align*}
+2(s_i-\mkp_{a,i})^2&\le\Kinf(\nu'_{a,i},s_i) && \text{(Lemma~\ref{cite:INC-P006-prop:kinf})}\\
+&\le\frac1{c_i}\le\frac1B && \text{(since $f_c(s)\ge0$ and $c_i\ge B$)}.
+\end{align*}
+So $0<s_i-\mkp_{a,i}\le h$. Replacing $s_i$ by $\mkp_{a,i}$ moves the $i$-th drift from a point of $[\xc_{a,i}-h,\xc_{a,i}]$ to $\mus-\mkp_{a,i}=\xc_{a,i}$. By condition~(B), $\bet_a$ increases by at most $\omega(h)$. We do this for each such $i$, one after the other.
+
+\emph{Step 3: (b).} The first inequality is (a). For the second one, let $s$ with $f_{c^B}(s)\ge(\sup f_{c^B}-\frac12\zeta\Ka_a)_+$, which is possible as $\sup f_{c^B}\ge0$ (if it is $0$, take $s=0$). Apply Step~2 to $c^B$, for which $I$ contains every $i$ with $c_i>B$. At the point $s'$, the sources $i\in I$ are free, and $c$ and $c^B$ agree on the others. Hence
+\begin{align*}
+\Ka_a\Dc_a(c)\ge f_c(s')&=f_{c^B}(s') && \text{(sources of $I$ free)}\\
+&\ge f_{c^B}(s)-M\omega(h) && \text{(by \eqref{eq:move}; the other terms do not change)}\\
+&\ge\Ka_a\Dc_a(c^B)-\tfrac12\zeta\Ka_a-M\omega(h) && \text{(choice of $s$)}.
+\end{align*}
+Take $B_0$ such that $M\omega((2B_0)^{-1/2})\le\frac12\zeta\Ka_a$.
+
+\emph{Step 4: (c).} The point $s_i:=\min(\mkp_{a,i},\mus)$ has $\mus-s=\xc_a$ and costs nothing, so $\Ka_a\Dc_a(c)\ge1-\bet_a(\xc_a)$ for every $c$. Conversely, let $\min_ic_i\ge B$ and $f_c(s)\ge0$. By Step~2 with $I=[M]$, $s'_i\le\min(\mkp_{a,i},\mus)$, so $\mus-s'\ge\xc_a$ and
+\begin{equation*}
+f_c(s)\le1-\bet_a(\mus-s)\le1-\bet_a(\mus-s')+M\omega(h)\le1-\bet_a(\xc_a)+M\omega(h).
+\end{equation*}
+Let $B\to\infty$.
+
+\emph{Step 5: (d).} Let $B_1\ge B$ be such that (b) holds at $B_1$ with $\zeta/(2\Ka_a)$ in place of $\zeta$. First let $c\in[0,B_1]^M$. For $s\in[0,\mus-2\varepsilon]^M$, let $s':=s+2\varepsilon\in[0,\mus]^M$, adding $2\varepsilon$ to each coordinate. Then $\mus-s'=\mus-2\varepsilon-s$: the drift is the same. Moreover,
+\begin{align*}
+\Kinf(\nu'_{a,i},s'_i)&\le\Kinf(\nu'_{a,i},s_i)+\frac{2\varepsilon}{1-\mus} && \text{(Lemma~\ref{cite:GHMS22-L11}(a), since $s'_i\le\mus$)}\\
+&\le\big(\Kinf(\nu'_{a,i},s_i)-\eta\big)_++\eta+\frac{2\varepsilon}{1-\mus} .
+\end{align*}
+Hence $\Phi_{\varepsilon,\eta}(c)\le\Ka_a\Dc_a(c)+MB_1(\eta+\frac{2\varepsilon}{1-\mus})$, and the last term is at most $\zeta/2$ for small $\varepsilon$ and $\eta$. Now let $c$ be as in (d). Then $c^{B_1}\in[0,B_1]^M$ and
+\begin{align*}
+\Phi_{\varepsilon,\eta}(c)&\le\Phi_{\varepsilon,\eta}(c^{B_1}) && \text{($\Phi_{\varepsilon,\eta}$ is nonincreasing)}\\
+&\le\Ka_a\Dc_a(c^{B_1})+\tfrac\zeta2 && \text{(first case)}\\
+&\le\Ka_a\Dc_a(c)+\zeta && \text{(by (b))}.
+\end{align*}
+\end{proof}
+
+\subsection{Proofs of Corollaries~\ref{cor:levels} and~\ref{cor:count}}\label{sec:proof-formulas}
+
+\begin{proof}
+\proves{cor:levels}
+\uses{def:profile, def:constant, cite:INC-P006-prop:kinf}
+Let $s\in[0,\mus]$, and let $l$ be the index with $\bet_a(\mus-s)=b_l$ given by the definition. Then $\mus-s\le L_l$, so $s\ge(\mus-L_l)_+$. Since $\Kinf(\nu'_a,\cdot)$ is nondecreasing,
+\begin{equation*}
+1-\bet_a(\mus-s)-c\,\Kinf(\nu'_a,s)\le1-b_l-c\,\Kinf\big(\nu'_a,(\mus-L_l)_+\big).
+\end{equation*}
+Conversely, for each $l$, the point $s:=(\mus-L_l)_+$ has $\mus-s\le L_l$, so $\bet_a(\mus-s)\le b_l$, and its value is at least the right-hand side.
+\end{proof}
+
+\begin{proof}
+\proves{cor:count}
+\uses{def:profile, def:constant, cite:INC-P006-prop:kinf}
+Let $y_i:=c_i\Kinf(\nu'_{a,i},(\mus-L_{a,i})_+)$. Let $s\in[0,\mus]^M$, $S:=\{i:\mus-s_i>L_{a,i}\}$ and $q:=\#S$. For $i\notin S$, $s_i\ge(\mus-L_{a,i})_+$. Since $\Kinf$ is nondecreasing in its second argument,
+\begin{equation*}
+1-\bet_a(\mus-s)-\sum_ic_i\,\Kinf(\nu'_{a,i},s_i)\le1-b_q-\sum_{i\notin S}y_i\le1-b_q-\trim_q(y).
+\end{equation*}
+Conversely, fix $q$ and let $S$ be a set of $q$ indices with the largest $y_i$. Let $s_i:=0$ for $i\in S$ and $s_i:=(\mus-L_{a,i})_+$ otherwise. At most $q$ coordinates satisfy $\mus-s_i>L_{a,i}$, so $\bet_a(\mus-s)\le b_q$. As $\Kinf(\cdot,0)=0$, the value at $s$ is at least
+$1-b_q-\trim_q(y)$.
+\end{proof}
+
+% ================================================================
+\section{Proof of the lower bounds}\label{sec:proof-lower}
+
+In this section we prove Proposition~\ref{prop:paid} and Theorem~\ref{thm:main}(i). The theorem follows from two results: an information bound against one alternative (Proposition~\ref{prop:exchange}), and the choice of finitely many alternatives (Lemma~\ref{lem:finite}).
+
+\subsection{Proof of Proposition~\ref{prop:paid}}\label{sec:proof-paid}
+
+\begin{proof}
+\proves{prop:paid}
+\uses{def:laws, def:model, cite:INC-P016-lem:change, cite:INC-P016-lem:lln}
+\emph{Idea.} The source data have the same law under both instances, so only the online samples of arm $a$ tell them apart, and there are few of them.
+
+Let $\eta>0$, let $S_n$ be as in Lemma~\ref{cite:INC-P016-lem:change} with $\tilde\nu_a=Q$, and let $E:=\{\Nc_a(T)\le x\log T\}$. The source laws are the same, so $\lambda=0$. Let $G_T$ be the event that $S_n\le\kappa n+\eta\log T$ for every $1\le n\le x\log T$. By Lemma~\ref{cite:INC-P016-lem:lln}, $\PP(G_T)\to1$. On $E\cap G_T$,
+$S_{\Nc_a(T)}\le(x\kappa+\eta)\log T$. So, for $T$ with $x\log T\le T/2$,
+\begin{align*}
+\PP(E)-\PP(G_T^c)&\le\PP\big(E\cap\{S_{\Nc_a(T)}\le(x\kappa+\eta)\log T\}\big)\\
+&\le T^{x\kappa+\eta}\,\tilde\PP(E) && \text{(Lemma~\ref{cite:INC-P016-lem:change}, $\lambda=0$)}\\
+&\le T^{x\kappa+\eta}\,\tilde\PP\big(T-\Nc_a(T)\ge T/2\big) && \text{(since $x\log T\le T/2$)}\\
+&\le 2\,T^{x\kappa+\eta-1}\,\tilde\E[T-\Nc_a(T)] && \text{(Markov's inequality)}.
+\end{align*}
+The left-hand side is bounded below by a positive constant for $T$ large. So $\liminf_T\log\tilde\E[T-\Nc_a(T)]/\log T\ge1-x\kappa-\eta$, and we let $\eta\to0$.
+\end{proof}
+
+\subsection{One alternative}
+
+\begin{proposition}[Information against one alternative]\label{prop:exchange}
+\uses{def:laws, def:model, def:size-rule, def:drift, def:profile}
+Let $\bet$ be a profile, let $\Np(T)$ be a size rule for every $T$, and consider a learner in $\Cons(\bet,\Np)$. Let $(\nu,\nu'),(\tilde\nu,\tilde\nu')\in\Thet$ and let $a$ be a suboptimal arm of $\nu$ such that
+\begin{itemize}
+\item $\tilde\nu_k=\nu_k$ and $\tilde\nu'_{k,i}=\nu'_{k,i}$ for every $k\ne a$ and $i\in[M]$, and $\mean(\tilde\nu_a)>\mus$;
+\item $\kappa:=\KL(\nu_a,\tilde\nu_a)$ and $\kappa'_i:=\KL(\nu'_{a,i},\tilde\nu'_{a,i})$, $i\in[M]$, are finite.
+\end{itemize}
+Let $\tilde\delta_a$ be the drift of arm $a$ in $(\tilde\nu,\tilde\nu')$. Then, for every $\gamma>0$,
+\begin{equation*}
+\lim_{T\to\infty}\PP\Big(\kappa\,\Nc_a(T)+\sum_{i=1}^M\kappa'_i\,\Np_{a,i}(T)\le\big(1-\bet_a(\tilde\delta_a)-\gamma\big)\log T\Big)=0 .
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+\uses{def:laws, def:model, def:size-rule, def:drift, def:profile, cite:INC-P016-lem:change, cite:INC-P016-lem:source-lr, cite:INC-P016-lem:lln}
+\emph{Idea.} This is the argument of \citet{LR85}. On the event, the likelihood ratio is at most $T^{1-\bet_a(\tilde\delta_a)-\gamma/2}$. Under the alternative, arm $a$ is the best one, and pulling it rarely has probability at most $T^{\bet_a(\tilde\delta_a)-1+o(1)}$.
+
+\emph{Setting.} Let $\tilde b:=\bet_a(\tilde\delta_a)$, and let $E$ be the event of the statement. If $1-\tilde b-\gamma<0$, $E$ is empty; assume $1-\tilde b-\gamma\ge0$. The means of $\nu_a$ and $\tilde\nu_a$ differ, so $\kappa>0$.
+
+\emph{Step 1 (typical likelihood ratios).} Let $S_n$ be as in Lemma~\ref{cite:INC-P016-lem:change}, and let $G_T$ be the event that
+\begin{align*}
+S_n&\le\kappa n+\frac\gamma4\log T && \text{for every }1\le n\le\frac{\log T}\kappa,\\
+\sum_{l=1}^n\log\frac{d\nu'_{a,i}}{d\tilde\nu'_{a,i}}(X'_{a,i,l})&\le\kappa'_in+\frac\gamma{4M}\log T && \text{for every $i$ with $\kappa'_i>0$ and every }1\le n\le\frac{\log T}{\kappa'_i}.
+\end{align*}
+By Lemma~\ref{cite:INC-P016-lem:lln}, $\PP(G_T)\to1$. If $\kappa'_i=0$, the two laws are equal and the log-likelihood ratios vanish.
+
+\emph{Step 2 (the likelihood ratio on the event).} On $E$, $\Nc_a(T)\le\log T/\kappa$, and $\Np_{a,i}(T)\le\log T/\kappa'_i$ when $\kappa'_i>0$. Since $\Np(T)$ is a size rule, Lemma~\ref{cite:INC-P016-lem:source-lr} gives $\lambda$ as a sum over the samples received. So, on $E\cap G_T$,
+\begin{align*}
+\lambda+S_{\Nc_a(T)}&\le\sum_i\kappa'_i\,\Np_{a,i}(T)+\kappa\,\Nc_a(T)+\frac\gamma2\log T && \text{(definition of $G_T$)}\\
+&\le\Big(1-\tilde b-\frac\gamma2\Big)\log T && \text{(definition of $E$)}.
+\end{align*}
+
+\emph{Step 3 (the alternative).} The event $E$ is determined by $\Dat_T$ and the game. For $T$ with $\log T\le\kappa T/2$,
+\begin{align*}
+\PP(E\cap G_T)&\le T^{1-\tilde b-\gamma/2}\,\tilde\PP(E) && \text{(Step~2 and Lemma~\ref{cite:INC-P016-lem:change})}\\
+&\le T^{1-\tilde b-\gamma/2}\,\tilde\PP\Big(T-\Nc_a(T)\ge\frac T2\Big) && \text{($\Nc_a(T)\le\log T/\kappa\le T/2$ on $E$)}\\
+&\le2\,T^{-\tilde b-\gamma/2}\,\tilde\E[T-\Nc_a(T)] && \text{(Markov's inequality)}.
+\end{align*}
+
+\emph{Step 4 (robustness).} In $(\tilde\nu,\tilde\nu')$, arm $a$ is the single best arm, and every other arm has a positive gap. The regret exponent there is at most $\tilde b$, because the learner is in $\Cons(\bet,\Np)$. So $\tilde\E[T-\Nc_a(T)]=O(T^{\tilde b+\gamma/4})$, and $\PP(E\cap G_T)=O(T^{-\gamma/4})$. Since $\PP(G_T)\to1$, $\PP(E)\to0$.
+\end{proof}
+
+\subsection{Finitely many alternatives suffice}
+
+\begin{lemma}[A finite family of alternatives]\label{lem:finite}
+\uses{def:laws, def:model, def:drift, def:profile, def:constant, ass:regular}
+Let $(\nu,\nu')\in\Thet$, let $a$ be a suboptimal arm, and let $J$ be a set of indices satisfying condition~(B). For all $\zeta,B>0$ there is a finite set $\mathcal A$ of instances $(\tilde\nu,\tilde\nu')$ satisfying the two conditions of Proposition~\ref{prop:exchange}, with the following property. For every $c\in[0,\infty)^M$ with $c_i\le B$ for $i\notin J$, there is $(\tilde\nu,\tilde\nu')\in\mathcal A$ such that, with the notation of Proposition~\ref{prop:exchange},
+\begin{equation*}
+\frac1\kappa\Big(1-\bet_a(\tilde\delta_a)-\sum_{i=1}^Mc_i\,\kappa'_i\Big)\ge\Dc_a(c)-\zeta .
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+\uses{def:laws, def:model, def:drift, def:profile, def:constant, ass:regular, lem:constant, cite:INC-P006-prop:kinf, cite:GHMS22-L11, cite:INC-P008-lem:window}
+\emph{Idea.} For a given $c$, we perturb a near-optimal $s$ into an alternative. The sources with many samples keep their laws, so that the alternative does not depend on their sizes. The other sizes stay in a compact set, where finitely many alternatives suffice.
+
+\emph{Setting.} Let $\omega$ be as in the proof of Lemma~\ref{lem:constant}, and let $B_1\ge B$, to be chosen large. Let $h:=(2B_1)^{-1/2}$, and let $\theta\in(0,h)$ with $3\theta<1-\mus$, to be chosen small. For $c$ as in the statement, let $I:=\{i\in J:c_i>B_1\}$.
+
+\emph{Step 1 (an alternative for one vector).} Fix $I\subset J$ and $c^\circ\in[0,B_1]^M$ with $c^\circ_i=B_1$ for $i\in I$. Let $s\in[0,\mus]^M$ be such that the function of Definition~\ref{def:constant} at $c^\circ$ satisfies
+\begin{equation*}
+1-\bet_a(\mus-s)-\sum_ic^\circ_i\,\Kinf(\nu'_{a,i},s_i)\ \ge\ (\Ka_a\Dc_a(c^\circ)-\theta)_+ .
+\end{equation*}
+We define the alternative as follows.
+\begin{itemize}
+\item $\mus<\mean(\tilde\nu_a)<\mus+\theta$ and $\KL(\nu_a,\tilde\nu_a)\le\Ka_a+\theta$ (Lemma~\ref{cite:INC-P008-lem:window}).
+\item For $i\in I$, $\tilde\nu'_{a,i}:=\nu'_{a,i}$.
+\item For $i\notin I$ with $\mkp_{a,i}>s_i+\theta$, $\tilde\nu'_{a,i}:=\nu'_{a,i}$.
+\item For $i\notin I$ with $\mkp_{a,i}\le s_i+\theta$, $\mean(\tilde\nu'_{a,i})>s_i+\theta$ and $\KL(\nu'_{a,i},\tilde\nu'_{a,i})\le\Kinf(\nu'_{a,i},s_i+\theta)+\theta$ (Lemma~\ref{cite:INC-P008-lem:window}).
+\end{itemize}
+The other laws are unchanged. The best mean is $\mean(\tilde\nu_a)<1$, so the alternative is in $\Thet$.
+
+\emph{Step 2 (its divergences).} We have $\Ka_a\le\kappa\le\Ka_a+\theta$ and $\kappa'_i=0$ for $i\in I$. For $i\notin I$,
+\begin{align*}
+\kappa'_i&\le\Kinf(\nu'_{a,i},s_i+\theta)+\theta && \text{(Step~1)}\\
+&\le\Kinf(\nu'_{a,i},s_i)+\theta_1,\quad\theta_1:=\frac\theta{1-\mus-\theta}+\theta && \text{(Lemma~\ref{cite:GHMS22-L11}(a), $s_i+\theta\le\mus+\theta$)}.
+\end{align*}
+
+\emph{Step 3 (its drift).} For $i\notin I$, $\mean(\tilde\nu'_{a,i})>s_i+\theta$, so the $i$-th drift is less than $\mus+\theta-(s_i+\theta)=\mus-s_i$ when it is positive. For $i\in I$, it is at most $\xc_{a,i}+\theta$. On the other hand, by Step~2 of the proof of Lemma~\ref{lem:constant}, applied to $c^\circ$ at $B_1$, $s_i\le\mkp_{a,i}+h$, so $\mus-s_i\ge(\xc_{a,i}-h)_+$.
+So, changing the coordinates of $I$ one by one, from $(\xc_{a,i}-h)_+$ to $\min(\xc_{a,i}+\theta,1)$, and by monotonicity,
+\begin{equation*}
+\bet_a(\tilde\delta_a)\le\bet_a(\mus-s)+2M\omega(h).
+\end{equation*}
+
+\emph{Step 4 (its value at $c^\circ$).} Steps~1 to~3 give
+\begin{equation*}
+1-\bet_a(\tilde\delta_a)-\sum_ic^\circ_i\kappa'_i\ \ge\ \Ka_a\Dc_a(c^\circ)-\theta_2,\qquad\theta_2:=\theta+MB_1\theta_1+2M\omega(h).
+\end{equation*}
+We divide by $\kappa\in[\Ka_a,\Ka_a+\theta]$. Since $\Ka_a\Dc_a\le1$,
+\begin{equation*}
+\frac1\kappa\Big(1-\bet_a(\tilde\delta_a)-\sum_ic^\circ_i\kappa'_i\Big)\ge\frac{\Ka_a\Dc_a(c^\circ)}{\Ka_a+\theta}-\frac{\theta_2}{\Ka_a}\ge\Dc_a(c^\circ)-\frac{\theta+\Ka_a\theta_2}{\Ka_a^2} .
+\end{equation*}
+We choose $B_1$, then $\theta$, so that the last term is at most $\zeta/3$.
+
+\emph{Step 5 (a finite net).} For each $I\subset J$, let $\mathcal N_I$ be a finite set of vectors $c^\circ$ as in Step~1 such that every such vector is within $\theta_3>0$ of a point of $\mathcal N_I$, for the distance $\sum_i|c_i-c^\circ_i|$. Let $\mathcal A$ contain the alternatives of Step~1 for all $I$ and all $c^\circ\in\mathcal N_I$.
+Let $c$ be as in the statement, $I:=\{i\in J:c_i>B_1\}$, let $c'$ be $c$ with the coordinates of $I$ replaced by $B_1$, and let $c^\circ\in\mathcal N_I$ be within $\theta_3$ of $c'$. The alternative of $c^\circ$ has $\kappa'_i=0$ for $i\in I$ and $\kappa'_i\le\Lambda:=\log\frac1{1-\mus}+\theta_1$ otherwise. Hence
+\begin{align*}
+\frac1\kappa\Big(1-\bet_a(\tilde\delta_a)-\sum_ic_i\kappa'_i\Big)
+&\ge\frac1\kappa\Big(1-\bet_a(\tilde\delta_a)-\sum_ic^\circ_i\kappa'_i\Big)-\frac{\Lambda\theta_3}{\Ka_a} && \text{(since $\kappa'_i=0$ on $I$)}\\
+&\ge\Dc_a(c^\circ)-\frac\zeta3-\frac{\Lambda\theta_3}{\Ka_a} && \text{(Step~4)}\\
+&\ge\Dc_a(c')-\frac\zeta3-\frac{2\Lambda\theta_3}{\Ka_a} && \text{(Lemma~\ref{lem:constant}(a))}\\
+&\ge\Dc_a(c)-\frac\zeta3-\frac{2\Lambda\theta_3}{\Ka_a} && \text{($\Dc_a$ is nonincreasing)}.
+\end{align*}
+We choose $\theta_3$ with $2\Lambda\theta_3\le\zeta\Ka_a/3$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main}(i)}
+
+\begin{proof}
+\proves{thm:main}
+\uses{def:laws, def:model, def:size-rule, def:profile, def:constant, ass:regular, prop:exchange, lem:finite}
+\emph{Idea.} The event implies that one of finitely many alternatives is not rejected, which is unlikely by Proposition~\ref{prop:exchange}.
+
+\emph{Setting.} Let $\varepsilon,\zeta>0$, let $J$ be the set of the $i$ that satisfy condition~(B), and let $c_T:=\Np_a(T)/\log T$. By condition~(A) for $i\notin J$, there is $B$ such that the event $H_T:=\{c_{T,i}\le B\text{ for every }i\notin J\}$ has probability at least $1-\zeta$ for every $T\ge2$. Let $\mathcal A$ be the finite set of Lemma~\ref{lem:finite} for $\varepsilon/2$ and $B$.
+
+\emph{The event.} On $H_T$, let $(\tilde\nu,\tilde\nu')\in\mathcal A$ be an alternative given by Lemma~\ref{lem:finite} for $c_T$. If moreover $\Nc_a(T)<(\Dc_a(c_T)-\varepsilon)\log T$, then
+\begin{align*}
+\kappa\,\Nc_a(T)&<\kappa\Big(\Dc_a(c_T)-\frac\varepsilon2\Big)\log T-\frac{\kappa\varepsilon}2\log T\\
+&\le\Big(1-\bet_a(\tilde\delta_a)-\frac{\Ka_a\varepsilon}2\Big)\log T-\sum_i\kappa'_i\,\Np_{a,i}(T) && \text{(Lemma~\ref{lem:finite}, and $\kappa\ge\Ka_a$)}.
+\end{align*}
+This is the event of Proposition~\ref{prop:exchange} for this alternative, with $\gamma:=\Ka_a\varepsilon/2$.
+
+\emph{Conclusion.} By a union bound over $\mathcal A$, the probability of $\{\Nc_a(T)<(\Dc_a(c_T)-\varepsilon)\log T\}$ is at most $\zeta$ plus a finite sum of probabilities that tend to $0$ by Proposition~\ref{prop:exchange}. Let $T\to\infty$, then $\zeta\to0$.
+\end{proof}
+
+% ================================================================
+\section{Deviations of the empirical divergence}\label{sec:proof-deviations}
+
+In this section $P\in\Pl$, and $\hat P_n$ is the empirical law of the first $n$ terms of an i.i.d.\ sequence $X_1,X_2,\dots$ of law $P$. Lemmas~\ref{lem:uniform} and~\ref{lem:moment} say that the evidence against a true mean is small, uniformly over all the sample sizes. Lemma~\ref{lem:typical} says that the evidence against a false mean grows at the right speed.
+
+\begin{lemma}[Evidence against the true mean]\label{lem:uniform}
+\uses{def:laws}
+Let $\mean(P)\in(0,1)$. For every $u\ge0$,
+\begin{equation*}
+\PP\big(\exists n\ge1:\ n\,\Kinf(\hat P_n,\mean(P))>u+\log(n+1)\big)\le e^{-u}.
+\end{equation*}
+\end{lemma}
+This is known: the proof is the universal-portfolio argument of \citet[Theorem~1]{BK99}, used for $\Kinf$ by \citet[Proposition~5]{AJK21}. \citet[Lemma~B.6(a)]{INC-P004} proves it for the larger class of laws on $(-\infty,1]$. We give the short proof for completeness.
+
+\begin{proof}
+\uses{def:laws, cite:HT10-T8}
+Let $\mu:=\mean(P)$ and $Y_l:=(1-X_l)/(1-\mu)\ge0$, so that $\E Y_l=1$. For $\lambda\in[0,1]$ let
+\begin{equation*}
+W_n(\lambda):=\prod_{l=1}^n\Big(1-\lambda\frac{X_l-\mu}{1-\mu}\Big)=\prod_{l=1}^n\big((1-\lambda)+\lambda Y_l\big).
+\end{equation*}
+Each $W_n(\lambda)$ is a nonnegative martingale of mean $1$, and so is $\bar W_n:=\int_0^1W_n(\lambda)\,d\lambda$.
+
+Let $\lambda^\star$ maximise $W_n$. For $v,w\in[0,1]$, each factor at $(1-v)\lambda^\star+vw$ is at least $1-v$ times the factor at $\lambda^\star$, since the factors are affine in $\lambda$ and nonnegative. So $W_n\ge(1-v)^nW_n(\lambda^\star)$ on an interval $I_v$ of length $v$, increasing with $v$. Integrating the level sets,
+\begin{equation*}
+\bar W_n\ge W_n(\lambda^\star)\int_0^1v\,n(1-v)^{n-1}dv=\frac{W_n(\lambda^\star)}{n+1}.
+\end{equation*}
+By Theorem~\ref{cite:HT10-T8}, $W_n(\lambda^\star)=\exp(n\Kinf(\hat P_n,\mu))$. So the event of the statement implies $\sup_n\bar W_n\ge e^u$, which has probability at most $e^{-u}$ by Doob's maximal inequality.
+\end{proof}
+
+\begin{lemma}[An exponential moment of order larger than one]\label{lem:moment}
+\uses{def:laws}
+Let $\varepsilon\in(0,\frac12]$. \dt{s:Ce}Let $\rho_\varepsilon:=\varepsilon^2/\log\frac1\varepsilon$ and $C_\varepsilon:=1+\varepsilon^{-2}(1+2/\rho_\varepsilon)$. Then
+\begin{equation*}
+\E\Big[\exp\Big(\Big(1+\frac{\rho_\varepsilon}2\Big)\sup_{n\ge1}n\,\Kinf\big(\hat P_n,(\mean(P)-\varepsilon)_+\big)\Big)\Big]\le \Ce_\varepsilon .
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+\uses{def:laws, lem:uniform, cite:INC-P006-prop:kinf, cite:GHMS22-L11}
+\emph{Idea.} The shift by $\varepsilon$ saves $2\varepsilon^2n$ in the exponent. We use one half to raise the order of the moment, and the other half to absorb the $\log(n+1)$ of Lemma~\ref{lem:uniform}.
+
+\emph{Setting.} Let $\mu:=\mean(P)$, $\rho:=\rho_\varepsilon$ and $Y:=\sup_nn\Kinf(\hat P_n,(\mu-\varepsilon)_+)$. If $\mu\le\varepsilon$, then $Y=0$ as $\Kinf(\cdot,0)=0$. If $\mu=1$, all the samples are $1$ and $Y=0$. Let $\mu\in(\varepsilon,1)$.
+
+\emph{Step 1 (one sample size).} Let $u>0$, and let $n$ with $(1+\rho)\,n\,\Kinf(\hat P_n,\mu-\varepsilon)>u$. Then $\mean(\hat P_n)<\mu-\varepsilon$ by Lemma~\ref{cite:INC-P006-prop:kinf}, and
+\begin{align*}
+u&<n\,\Kinf(\hat P_n,\mu-\varepsilon)+\rho\,n\log\frac1\varepsilon && \text{(Lemma~\ref{cite:INC-P006-prop:kinf}, $1-\mu+\varepsilon\ge\varepsilon$)}\\
+&\le n\,\Kinf(\hat P_n,\mu)-2\varepsilon^2n+\varepsilon^2n && \text{(Lemma~\ref{cite:GHMS22-L11}(b) with $h=\varepsilon$; definition of $\rho$)}.
+\end{align*}
+Moreover, $\log(n+1)-\varepsilon^2n\le\log(\varepsilon^{-2})$, since $\log y-\varepsilon^2(y-1)$ is at most $\log(\varepsilon^{-2})-1+\varepsilon^2$ for $y>0$. So
+\begin{equation*}
+n\,\Kinf(\hat P_n,\mu)>u+\varepsilon^2n\ge u-\log(\varepsilon^{-2})+\log(n+1).
+\end{equation*}
+
+\emph{Step 2 (tail).} By Step~1 and Lemma~\ref{lem:uniform}, $\PP((1+\rho)Y>u)\le\varepsilon^{-2}e^{-u}$ for every $u>0$ (if $u<\log(\varepsilon^{-2})$ the bound exceeds $1$).
+
+\emph{Step 3 (moment).} Let $\theta:=(1+\rho/2)/(1+\rho)<1$. Then
+\begin{align*}
+\E\big[e^{(1+\rho/2)Y}\big]&=1+\int_0^\infty\theta e^{\theta u}\,\PP\big((1+\rho)Y>u\big)\,du\\
+&\le1+\varepsilon^{-2}\frac\theta{1-\theta} && \text{(Step~2)}\\
+&=1+\varepsilon^{-2}\Big(1+\frac2\rho\Big) && \text{(since }\theta/(1-\theta)=(1+\rho/2)/(\rho/2)\text{)}.
+\end{align*}
+\end{proof}
+
+\begin{lemma}[Evidence against false means]\label{lem:typical}
+\uses{def:laws}
+Let $x\in[0,1)$ and $\eta>0$, and let $\tau$ be the supremum of the $n\ge1$ for which there is $s\in[0,x]$ with $\Kinf(\hat P_n,s)<\Kinf(P,s)-\eta$ ($\tau:=0$ if there is none). Then $\E[\tau]<\infty$.
+\end{lemma}
+
+\begin{proof}
+\uses{def:laws, cite:GHMS22-L11, cite:HT10-T8}
+\emph{Idea.} By the dual formula, the empirical divergence is at least an empirical mean of bounded variables, to which Hoeffding's inequality applies. Finitely many levels suffice.
+
+\emph{Step 1 (finitely many levels).} Let $0=s_0<\dots<s_m=x$ with steps at most $\eta(1-x)/2$. For $s\in[s_l,s_{l+1}]$, Lemma~\ref{cite:GHMS22-L11}(a) and monotonicity give
+\begin{equation*}
+\Kinf(P,s)\le\Kinf(P,s_l)+\frac\eta2\qquad\text{and}\qquad\Kinf(\hat P_n,s)\ge\Kinf(\hat P_n,s_l).
+\end{equation*}
+So, if $\Kinf(\hat P_n,s)<\Kinf(P,s)-\eta$ for some $s$, then $\Kinf(\hat P_n,s_l)<\Kinf(P,s_l)-\frac\eta2$ for some $l$.
+
+\emph{Step 2 (one level).} Fix $l$, let $\lambda^\star$ attain the maximum of Theorem~\ref{cite:HT10-T8} for $P$ at $s_l$, let $\lambda:=(1-v)\lambda^\star$ with $v:=1-e^{-\eta/4}$, and let
+\begin{equation*}
+H(X):=\log\Big(1-\lambda\frac{X-s_l}{1-s_l}\Big).
+\end{equation*}
+This variable is bounded, because $\lambda<1$ and $s_l<1$. Since $1-\lambda y\ge(1-v)(1-\lambda^\star y)$ for $y\le1$, we have $\E[H(X)]\ge\Kinf(P,s_l)-\frac\eta4$. By Theorem~\ref{cite:HT10-T8} for $\hat P_n$, $\Kinf(\hat P_n,s_l)\ge\frac1n\sum_{j\le n}H(X_j)$. Hence
+\begin{align*}
+\PP\Big(\Kinf(\hat P_n,s_l)<\Kinf(P,s_l)-\frac\eta2\Big)&\le\PP\Big(\frac1n\sum_{j=1}^nH(X_j)<\E[H(X)]-\frac\eta4\Big)\\
+&\le e^{-g_ln},
+\end{align*}
+by Hoeffding's inequality, for some $g_l>0$.
+
+\emph{Step 3 (conclusion).} With $g:=\min_lg_l$, $\PP(\tau\ge n)\le\sum_{n'\ge n}(m+1)e^{-gn'}$, which is summable in $n$.
+\end{proof}
+
+% ================================================================
+\section{Proof of the upper bounds}\label{sec:proof-upper}
+
+In this section we prove Theorem~\ref{thm:main}(ii) and (iii). The sizes $\Np(T)$ are arbitrary measurable functions of the source stacks and of $U'$; the stopping property is used only to quote the lower bound (i). We write $\hat\nu_{k,n}$ and $\hat\nu'_{k,i,n}$ for the empirical laws of the first $n$ terms of the stacks.
+
+Lemmas~\ref{lem:best} and~\ref{lem:sub} hold for each $T$ and for arbitrary sizes, with random variables $W$, $\tau$, $\tau'_i$ that depend neither on $T$ nor on the sizes. So the upper bounds in Theorem~\ref{thm:main}(ii) and (iii) hold for arbitrary sizes.
+
+\subsection{The best arm is rarely underestimated}
+
+\begin{lemma}[The best arm]\label{lem:best}
+\uses{def:laws, def:model, def:drift, def:profile, def:robust}
+Let $(\nu,\nu')\in\Thet$, let $j$ be a best arm with $b:=\bet_j(\dr_j)<1$, and let $\varepsilon\in(0,\frac12]$ with $\varepsilon<\mus$. There is a random variable $W\ge0$, a function of the stacks of arm $j$ only, with $\E[e^{(1+\rho_\varepsilon/2)W}]\le\Ce_\varepsilon^{M+1}$, such that, for every $T$ and every $K\le t<T$, \AlgR{} satisfies
+\begin{equation*}
+\{\U_j(t)<\mus-\varepsilon\}\subset\{W>(1-b)\log t\}.
+\end{equation*}
+Consequently,
+\begin{equation*}
+\sum_{t=K}^{T-1}\ind\big(\U_j(t)<\mus-\varepsilon\big)\le e^{W/(1-b)}\qquad\text{and}\qquad
+\E\Big[\sum_{t=K}^{T-1}\ind\big(\U_j(t)<\mus-\varepsilon\big)\Big]\le\frac{2\,\Ce_\varepsilon^{M+1}}{\rho_\varepsilon(1-b)}\,T^{b}.
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+\uses{def:laws, def:model, def:drift, def:profile, def:robust, lem:moment}
+\emph{Idea.} The true source means, shifted by $\varepsilon$, explain the source data with the true drift. If the index is below $\mus-\varepsilon$, this explanation is too expensive, so some empirical law is atypical.
+
+\emph{Step 1 (one explanation).} Let $\mu:=\mus-\varepsilon$ and $s_i:=\min((\mkp_{j,i}-\varepsilon)_+,\mu)$. We show that $\mu-s_i\le(\mus-\mkp_{j,i})_+$.
+\begin{itemize}
+\item If $s_i=\mu$, the left-hand side is $0$.
+\item If $s_i=\mkp_{j,i}-\varepsilon\ge0$, it is $\mus-\mkp_{j,i}$.
+\item If $s_i=0$ and $\mkp_{j,i}<\varepsilon$, it is $\mus-\varepsilon<\mus-\mkp_{j,i}$.
+\end{itemize}
+So $\mu-s\le\dr_j$, and $\bet_j(\mu-s)\le b$.
+
+\emph{Step 2 (the inclusion).} Let
+\begin{equation*}
+W:=\sup_{n\ge1}n\,\Kinf(\hat\nu_{j,n},\mus-\varepsilon)+\sum_{i=1}^M\sup_{n\ge1}n\,\Kinf\big(\hat\nu'_{j,i,n},(\mkp_{j,i}-\varepsilon)_+\big).
+\end{equation*}
+Let $t\ge K$ with $\U_j(t)<\mu$. By the definition~\eqref{eq:index} of the index, $\mu$ is not in the set, so
+\begin{align*}
+\log t&<\Nc_j(t)\,\Kinf(\hnu_j(t),\mu)+\V_j(\mu,t)\\
+&\le\Nc_j(t)\,\Kinf(\hnu_j(t),\mu)+\sum_i\Np_{j,i}(T)\,\Kinf(\hnu'_{j,i},s_i)+b\log t && \text{(\eqref{eq:V}, Step~1)}\\
+&\le W+b\log t ,
+\end{align*}
+because $\Nc_j(t)\ge1$ and $\Kinf$ is nondecreasing in its level.
+
+\emph{Step 3 (moment).} The $M+1$ suprema are functions of independent stacks. By Lemma~\ref{lem:moment}, each has an exponential moment of order $1+\rho_\varepsilon/2$ at most $\Ce_\varepsilon$. The moment of the sum is the product.
+
+\emph{Step 4 (consequences).} The number of integers $t\ge2$ with $\log t<W/(1-b)$ is at most $e^{W/(1-b)}$. For the expectation, let $\theta:=\rho_\varepsilon(1-b)/2$. Then $(1+\rho_\varepsilon/2)(1-b)=1-b+\theta$, and
+\begin{align*}
+\sum_{t=K}^{T-1}\PP\big(W>(1-b)\log t\big)&\le\Ce_\varepsilon^{M+1}\sum_{t=2}^{T}t^{-(1-b+\theta)} && \text{(Markov's inequality, Step~3)}\\
+&\le\Ce_\varepsilon^{M+1}\,T^b\sum_{t\ge2}t^{-1-\theta} && \text{(since $t^b\le T^b$)}\\
+&\le\frac{\Ce_\varepsilon^{M+1}\,T^b}\theta && \text{(comparison with an integral)}.
+\end{align*}
+\end{proof}
+
+\subsection{What a pull of a suboptimal arm costs}
+
+\begin{lemma}[The suboptimal arm]\label{lem:sub}
+\uses{def:laws, def:model, def:profile, def:robust}
+Let $(\nu,\nu')\in\Thet$, let $j$ be a best arm and $a$ a suboptimal arm. Let $\varepsilon>0$ with $\mk_a<\mus-2\varepsilon$, and $0<\eta<\Kinf(\nu_a,\mus-2\varepsilon)$. Let $\tau$ be the variable of Lemma~\ref{lem:typical} for the target stack of $a$, with $x:=\mus-2\varepsilon$ and $\eta$, and $\tau'_i$ that for its $i$-th source stack. Then, for every $T>K$, \AlgR{} satisfies
+\begin{equation*}
+\begin{aligned}
+\Nc_a(T)\le{}&\frac{\Ph_{\varepsilon,\eta}(\Np_a(T)/\log T)\,\log T+\log\frac1{1-\mus}\,\sum_{i}\tau'_i}{\Kinf(\nu_a,\mus-2\varepsilon)-\eta}\\
+&+\tau+2+\sum_{t=K}^{T-1}\ind\big(\U_j(t)<\mus-\varepsilon\big).
+\end{aligned}
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+\uses{def:laws, def:model, def:profile, def:robust, cite:INC-P006-prop:kinf}
+\emph{Idea.} At the last round where $a$ is pulled while the best arm is well estimated, the index of $a$ is large. This bounds its number of observations by what the source data leave of $\log T$.
+
+\emph{Setting.} If $a$ is never pulled at a round $t+1\in(K,T]$ with $\U_j(t)\ge\mus-\varepsilon$, the bound is clear. Otherwise let $t+1$ be the last such round, and let $x:=\mus-2\varepsilon$. After it, each pull of $a$ is at a round where $\U_j<\mus-\varepsilon$, so
+\begin{equation*}
+\Nc_a(T)\le\Nc_a(t)+1+\sum_{u=K}^{T-1}\ind\big(\U_j(u)<\mus-\varepsilon\big).
+\end{equation*}
+If $\Nc_a(t)\le\tau$, we are done. Let $\Nc_a(t)>\tau$.
+
+\emph{Step 1 (the index of $a$).} Since $a$ is pulled, $\U_a(t)\ge\U_j(t)\ge\mus-\varepsilon>x$. The left-hand side of the condition in~\eqref{eq:index} is nondecreasing in $\mu$. Indeed, $\Kinf$ is, and so is $\V_a$: if $\mu\le\mu'$ and $s\in[0,\mu']^M$, then $\min(s,\mu)\in[0,\mu]^M$ has smaller divergences and a smaller drift, $\mu-\min(s_i,\mu)\le\mu'-s_i$. So the condition holds at $x$:
+\begin{align*}
+\Nc_a(t)\,\Kinf(\hnu_a(t),x)&\le\log t-\V_a(x,t)\\
+&=\sup_{s\in[0,x]^M}\Big\{\big(1-\bet_a(x-s)\big)\log t-\sum_i\Np_{a,i}(T)\,\Kinf(\hnu'_{a,i},s_i)\Big\}.
+\end{align*}
+
+\emph{Step 2 (from empirical to true laws).} As $\Nc_a(t)>\tau$, $\Kinf(\hnu_a(t),x)\ge\Kinf(\nu_a,x)-\eta$. For the sources and $s_i\in[0,x]$,
+\begin{equation*}
+\Np_{a,i}(T)\,\Kinf(\hnu'_{a,i},s_i)\ge\Np_{a,i}(T)\,\big(\Kinf(\nu'_{a,i},s_i)-\eta\big)_+-\tau'_i\log\frac1{1-\mus}.
+\end{equation*}
+If $\Np_{a,i}(T)>\tau'_i$, this is the definition of $\tau'_i$. Otherwise the right-hand side is at most $0$, since $\Kinf(\nu'_{a,i},s_i)\le\log\frac1{1-\mus}$ by Lemma~\ref{cite:INC-P006-prop:kinf}.
+
+\emph{Step 3 (conclusion).} As $1-\bet_a\ge0$, we may replace $\log t$ by $\log T$ in Step~1. With Step~2 and the definition~\eqref{eq:Phi} of $\Ph_{\varepsilon,\eta}$,
+\begin{equation*}
+\Nc_a(t)\,\big(\Kinf(\nu_a,x)-\eta\big)\le\Ph_{\varepsilon,\eta}\Big(\frac{\Np_a(T)}{\log T}\Big)\log T+\log\frac1{1-\mus}\sum_i\tau'_i .
+\end{equation*}
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main}(ii) and (iii)}
+
+\begin{proof}
+\proves{thm:main}
+\uses{def:laws, def:model, def:size-rule, def:drift, def:profile, def:constant, ass:regular, def:robust, lem:constant, lem:typical, lem:best, lem:sub, cite:INC-P006-prop:kinf, cite:GHMS22-L11}
+\emph{Idea.} We add the bounds of Lemmas~\ref{lem:best} and~\ref{lem:sub}, and replace the perturbed constant by $\Dc_a$ with Lemma~\ref{lem:constant}(d).
+
+\emph{Setting.} Let $j$ be a best arm with $b:=\bet_j(\dr_j)<1$, $a$ a suboptimal arm, and $c_T:=\Np_a(T)/\log T$. Let $\varepsilon,\eta$ be as in Lemmas~\ref{lem:best} and~\ref{lem:sub}. The variables $\tau$, $\tau'_i$ and $W$ of these lemmas do not depend on $T$, and $\tau$ and $\tau'_i$ are integrable by Lemma~\ref{lem:typical}.
+
+\emph{Step 1 (the robustness class).} Since $\Ph_{\varepsilon,\eta}\le1$, Lemmas~\ref{lem:sub} and~\ref{lem:best} give, for fixed $\varepsilon$ and $\eta$,
+\begin{equation*}
+\E[\Nc_a(T)]\le\frac{\log T}{\Kinf(\nu_a,\mus-2\varepsilon)-\eta}+O(1)+O(T^b)=O(T^b+\log T).
+\end{equation*}
+If $j$ is the single best arm, the regret exponent is at most $b$. If $b=1$, this holds because $\Reg_T\le T$. So \AlgR{} is in $\Cons(\bet,\Np)$. This step does not use Assumption~\ref{ass:regular}.
+
+\emph{Step 2 (the sizes).} Let $\zeta\in(0,1)$, let $J$ be the set of the $i$ satisfying condition~(B), and let $B$ be such that $H_T:=\{c_{T,i}\le B\text{ for }i\notin J\}$ has probability at least $1-\zeta$ for every $T\ge2$. By Lemma~\ref{lem:constant}(d) and Lemma~\ref{cite:GHMS22-L11}(a), we can take $\varepsilon,\eta$ so small that
+\begin{align*}
+\Ph_{\varepsilon,\eta}(c_T)&\le\Ka_a\Dc_a(c_T)+\zeta\quad\text{on }H_T,\\
+\Kinf(\nu_a,\mus-2\varepsilon)-\eta&\ge\Ka_a-\frac{2\varepsilon}{1-\mus}-\eta\ge\frac{\Ka_a}{1+\zeta}.
+\end{align*}
+
+\emph{Step 3 (one inequality).} Let $F_T:=\sum_{t=K}^{T-1}\ind(\U_j(t)<\mus-\varepsilon)$ and $\Xi:=\tau+2+\frac{1+\zeta}{\Ka_a}\log\frac1{1-\mus}\sum_i\tau'_i$. By Lemma~\ref{lem:sub}, Step~2 and $\Ka_a\Dc_a\le1$, on $H_T$,
+\begin{align}
+\frac{\Nc_a(T)}{\log T}&\le(1+\zeta)\Big(\Dc_a(c_T)+\frac\zeta{\Ka_a}\Big)+\frac{\Xi+F_T}{\log T}\notag\\
+&\le\Dc_a(c_T)+\frac{3\zeta}{\Ka_a}+\frac{\Xi+F_T}{\log T}.\label{eq:one}
+\end{align}
+
+\emph{Step 4: (ii).} By Lemma~\ref{lem:best}, $F_T\le e^{W/(1-b)}$, which is finite and does not depend on $T$. So $(\Xi+F_T)/\log T\to0$ almost surely. By~\eqref{eq:one}, for $\zeta$ with $3\zeta/\Ka_a<\varepsilon'$, the probability that $\Nc_a(T)/\log T>\Dc_a(c_T)+\varepsilon'$ has an upper limit at most $\zeta$. Let $\zeta\to0$. The lower side is Theorem~\ref{thm:main}(i), since \AlgR{} is in $\Cons(\bet,\Np)$ by Step~1.
+
+\emph{Step 5: (iii).} Let $b=0$. Then $\E[F_T]$ is bounded in $T$ by Lemma~\ref{lem:best}. On the complement of $H_T$, Lemma~\ref{lem:sub} with $\Ph_{\varepsilon,\eta}\le1$ gives $\Nc_a(T)/\log T\le(1+\zeta)/\Ka_a+(\Xi+F_T)/\log T$. Together with~\eqref{eq:one},
+\begin{equation*}
+\E\Big[\Big(\frac{\Nc_a(T)}{\log T}-\Dc_a(c_T)\Big)_+\Big]\le\frac{3\zeta}{\Ka_a}+\zeta\,\frac{1+\zeta}{\Ka_a}+\frac{\E[\Xi+F_T]}{\log T}.
+\end{equation*}
+Let $T\to\infty$, then $\zeta\to0$: the positive part tends to $0$ in $L^1$. The negative part is at most $\Dc_a\le1/\Ka_a$ and tends to $0$ in probability by (i), so it tends to $0$ in $L^1$ too.
+\end{proof}
+
+% ================================================================
+\section{Proof of the exact exponent}\label{sec:proof-exponent}
+
+In this section we prove the results of Section~\ref{sec:exponent}. For the lower bound, we start from an instance where arm $1$ has the law $P$ and is suboptimal. A learner with the right constant pulls it $(1-b)\log T/\Kinf(P,\mk_{(2)})$ times, and Proposition~\ref{prop:paid} turns this into a regret on the instance where its law is $\nu_1$. Optimising over $P$ gives $\rr$. For the upper bound, the same infimum
+is the order of the exponential moment of $\sup_nn\Kinf(\hat\nu_{1,n},\mk_{(2)})$ (Lemma~\ref{lem:low}), which we prove by exponential tilting, without a large deviation principle. For sources of size proportional to $\log T$, the same two arguments are applied at each round $T^u$, or only at $u=1$ when $T$ is known, and the sources contribute a factor bounded by a compactness argument (Lemma~\ref{lem:sanov}).
+
+The next lemma gives the largest order of an exponential moment of the evidence that arm $1$ is below a level $x$.
+
+\begin{lemma}[A low start]\label{lem:low}
+\uses{def:laws}
+Let $P_1\in\Pl$, $x\in(0,\mean(P_1))$ with $P_1([0,x))>0$, and let $\rho>0$ and $\theta\in(0,1)$ be such that
+\begin{equation*}
+\rho\,\Kinf(P,x)\le(1-\theta)\,\KL(P,P_1)\qquad\text{for every }P\in\Pl\text{ with }\mean(P)<x .
+\end{equation*}
+Let $\hat P_n$ be the empirical law of $n$ i.i.d.\ variables $X_1,\dots,X_n$ of law $P_1$, from one sequence. Then $\E[\exp(\rho\sup_{n\ge1}n\Kinf(\hat P_n,x))]<\infty$.
+\end{lemma}
+
+\begin{proof}
+\uses{def:laws, cite:INC-P006-prop:kinf, cite:HT10-T8}
+\emph{Idea.} By duality, the exponential is a maximum of products over $\lambda$. A grid for $\lambda$ reduces it to finitely many products. Each of them is bounded by exponential tilting, and the tilted law is a competitor $P$ in the hypothesis.
+
+\emph{Setting.} For $\lambda\in[0,1]$, let $H_\lambda(X):=\log(1-\lambda\frac{X-x}{1-x})$, so that $\Kinf(P,x)=\max_\lambda\E_P[H_\lambda]$ by Theorem~\ref{cite:HT10-T8}. Let $d:=2(\mean(P_1)-x)^2>0$.
+
+\emph{Step 1 (a grid).} Let $\zeta:=\theta d/(2\rho)$. There is a finite set $\mathcal L\subset[0,1)$ such that every $\lambda\in[0,1]$ has a $\lambda'\in\mathcal L$ with $H_{\lambda'}\ge H_\lambda-\zeta$ on $[0,1]$. Indeed, let $v\in(0,1)$ and let $\lambda'\le\lambda$ be a multiple of $v$ in $[0,1)$ with $\lambda-\lambda'\le v$. Put $y:=(X-x)/(1-x)\in[-\frac x{1-x},1]$.
+\begin{itemize}
+\item If $y\ge0$, then $1-\lambda'y\ge1-\lambda y$.
+\item If $y<0$, then $1-\lambda'y\ge(1-\lambda y)-v|y|\ge(1-\lambda y)(1-v\frac x{1-x})$, because $1-\lambda y\ge1$.
+\end{itemize}
+Take $v$ with $\log(1-v\frac x{1-x})\ge-\zeta$.
+
+\emph{Step 2 (one product).} Fix $\lambda\in\mathcal L$; $H_\lambda$ is bounded since $\lambda<1$. For $q\ge0$ let
+\begin{equation*}
+\varphi(q):=\log\E\big[\exp\big(\rho H_\lambda(X)+q(x-X)\big)\big],\qquad X\sim P_1 .
+\end{equation*}
+We show that $\min_{q\ge0}\varphi(q)\le-\theta d$. The function $\varphi$ is smooth and convex, and tends to $\infty$ as $q\to\infty$ because $P_1([0,x))>0$. So it has a minimum point $q^\star$ on $[0,\infty)$. Let $P^\star$ be the law with density proportional to $\exp(\rho H_\lambda(X)+q^\star(x-X))$ with respect to $P_1$. Then $\varphi'(q^\star)=x-\mean(P^\star)$, so the optimality of $q^\star$ gives
+\begin{equation*}
+\mean(P^\star)\le x\qquad\text{and}\qquad q^\star\,(x-\mean(P^\star))=0 .
+\end{equation*}
+The definition of $P^\star$ gives $\KL(P^\star,P_1)=\rho\E_{P^\star}[H_\lambda]+q^\star(x-\mean(P^\star))-\varphi(q^\star)$. Hence
+\begin{align*}
+\varphi(q^\star)&=\rho\,\E_{P^\star}[H_\lambda]-\KL(P^\star,P_1)\\
+&\le\rho\,\Kinf(P^\star,x)-\KL(P^\star,P_1) && \text{(Theorem~\ref{cite:HT10-T8})}\\
+&\le-\theta\,\KL(P^\star,P_1) && \text{(hypothesis if $\mean(P^\star)<x$; $\Kinf(P^\star,x)=0$ if $\mean(P^\star)=x$)}\\
+&\le-\theta d && \text{(Pinsker's inequality, $\mean(P^\star)\le x$)}.
+\end{align*}
+
+\emph{Step 3 (all the sample sizes).} If $\Kinf(\hat P_n,x)>0$, then $\mean(\hat P_n)<x$ by Lemma~\ref{cite:INC-P006-prop:kinf}, so $q^\star_\lambda\sum_{l\le n}(x-X_l)\ge0$ for the minimum point $q^\star_\lambda$ of each $\lambda$. By Step~1, $n\Kinf(\hat P_n,x)\le\zeta n+\max_{\lambda\in\mathcal L}\sum_{l\le n}H_\lambda(X_l)$. Hence
+\begin{align*}
+&\E\big[e^{\rho n\Kinf(\hat P_n,x)}\ind(\Kinf(\hat P_n,x)>0)\big]\\
+&\qquad\le e^{\rho\zeta n}\sum_{\lambda\in\mathcal L}\E\Big[\exp\Big(\sum_{l=1}^n\big(\rho H_\lambda(X_l)+q^\star_\lambda(x-X_l)\big)\Big)\Big]\\
+&\qquad\le\#\mathcal L\;e^{\rho\zeta n-\theta dn} && \text{(independence, Step~2)}\\
+&\qquad=\#\mathcal L\;e^{-\theta dn/2} && \text{(definition of $\zeta$)}.
+\end{align*}
+The exponential of the supremum is at most $1$ plus the sum over $n$ of the variables on the left. This sum has a finite mean.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:exponent}(i)}
+
+\begin{proof}
+\proves{thm:exponent}
+\uses{def:laws, def:model, prop:paid}
+Let $P\in\Pl$ with $\mean(P)<\mk_{(2)}$ and $\KL(P,\nu_1)<\infty$, and let $\varepsilon>0$. We apply Proposition~\ref{prop:paid} from the instance where $\nu_1$ is replaced by $P$, with $a=1$, $Q=\nu_1$ and $x:=\frac{1-b}{\Kinf(P,\mk_{(2)})}+\varepsilon$. The means of $P$ and $\nu_1$ differ, so $\KL(P,\nu_1)>0$. The hypothesis says that $\PP(\Nc_1(T)\le x\log T)\to1$ there. Hence, under $(\nu,\nu')$,
+\begin{equation*}
+\liminf_{T\to\infty}\frac{\log\E[T-\Nc_1(T)]}{\log T}\ge1-(1-b)\frac{\KL(P,\nu_1)}{\Kinf(P,\mk_{(2)})}-\varepsilon\,\KL(P,\nu_1).
+\end{equation*}
+The regret is at least $(\mk_1-\mk_{(2)})\,\E[T-\Nc_1(T)]$. Let $\varepsilon\to0$, then take the supremum over $P$: the lower limit of $\log\Reg_T/\log T$ is at least $\Ga$. It is also at least $0$ for $\log(1\vee\Reg_T)$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:exponent}(ii)}
+
+\begin{proof}
+\proves{thm:exponent}
+\uses{def:laws, def:model, def:drift, def:profile, ass:regular, def:robust, thm:main, lem:constant, lem:typical, lem:sub, lem:low, cite:INC-P006-prop:kinf, cite:GHMS22-L11}
+\emph{Idea.} The regret comes from the rounds where arm $1$ is believed to be below the second best mean. With large sources, this needs online evidence of at least $(1-b)\log t$, whose probability is given by Lemma~\ref{lem:low}.
+
+\emph{Step 1 (the hypothesis of (i)).} Let $P$ be as in (i), and consider the instance with $P$ in place of $\nu_1$. Its best mean is $\mk_{(2)}$, arm $1$ is suboptimal with $\xc_1=z$, and an arm $k$ with $\mk_k=\mk_{(2)}$ is a best arm with the same drift $\dr_k$ as in $(\nu,\nu')$, so $\bet_k(\dr_k)<1$. Condition~(B) holds for every $i$. The upper side of Theorem~\ref{thm:main}(ii), which holds for
+arbitrary sizes, and Lemma~\ref{lem:constant}(c) with $\Np_{1,i}(T)/\log T\ge g(T)\to\infty$ give
+\begin{equation*}
+\PP\Big(\Nc_1(T)\le\Big(\frac{1-b}{\Kinf(P,\mk_{(2)})}+\varepsilon\Big)\log T\Big)\to1\qquad\text{for every }\varepsilon>0 .
+\end{equation*}
+By (i), the lower limit is at least $\Ga_+$. If $b=1$, then $\Ga=1$ and the proof is complete. Let $b<1$.
+
+\emph{Step 2 (decomposition).} Let $\varepsilon\in(0,(\mk_1-\mk_{(2)})/2)$ and $x:=\mk_{(2)}+\varepsilon$. Let $k\ne1$ be pulled at round $t+1>K$. Either $\U_1(t)<x$, or $\U_k(t)\ge x$. In the second case, since $\V_k\ge0$ and the left-hand side of~\eqref{eq:index} is nondecreasing in $\mu$ (Step~1 of the proof of Lemma~\ref{lem:sub}),
+\begin{equation*}
+\Nc_k(t)\,\Kinf\big(\hnu_k(t),\mk_{(2)}+\tfrac\varepsilon2\big)\le\log T .
+\end{equation*}
+Here $\Kinf(\nu_k,\mk_{(2)}+\frac\varepsilon2)>0$. By Lemma~\ref{lem:typical} with half this value as $\eta$, these pulls are at most $O(\log T)$ in expectation. Hence
+\begin{equation}\label{eq:split}
+\E[\Nc_k(T)]\le O(\log T)+\sum_{t=K}^{T-1}\PP(\U_1(t)<x).
+\end{equation}
+
+\emph{Step 3 (the sources of arm $1$ are typical).} Let $E_T$ be the event that $\mean(\hat\nu'_{1,i,n})\ge\mkp_{1,i}-\varepsilon$ for every $i$ and every $n\ge g(T)\log T$. By Hoeffding's inequality,
+\begin{equation*}
+\PP(E_T^c)\le M\sum_{n\ge g(T)\log T}e^{-2\varepsilon^2n}=O(T^{-1}),\qquad\text{since }g(T)\to\infty .
+\end{equation*}
+On $E_T$, let $s_i:=\min((\mkp_{1,i}-\varepsilon)_+,x)$. Then $\Kinf(\hnu'_{1,i},s_i)=0$ by Lemma~\ref{cite:INC-P006-prop:kinf}. As in Step~1 of the proof of Lemma~\ref{lem:best}, $x-s_i\le(\mk_{(2)}+2\varepsilon-\mkp_{1,i})_+\le z_i+2\varepsilon$. By condition~(B) applied to the coordinates one by one,
+\begin{equation*}
+\V_1(x,t)\le\bet_1(x-s)\log t\le(b+\omega_\varepsilon)\log t,\qquad\text{with }\omega_\varepsilon\to0\text{ as }\varepsilon\to0 .
+\end{equation*}
+
+\emph{Step 4 (the online samples of arm $1$).} Let $Y:=\sup_nn\Kinf(\hat\nu_{1,n},x)$. By Step~3, if $\U_1(t)<x$ on $E_T$, then $Y>(1-b-\omega_\varepsilon)\log t$. We look for the order of the exponential moments of $Y$. Let $P$ with $\mean(P)<x$, $h:=\varepsilon/(1-x)$ and $d:=2(\mk_1-x)^2$. Then
+\begin{align*}
+\Kinf(P,x)&\le\Kinf(P,\mk_{(2)})+h && \text{(Lemma~\ref{cite:GHMS22-L11}(a))}\\
+&\le\frac{\KL(P,\nu_1)}\rr+h && \text{(definition of $\rr$ if $\mean(P)<\mk_{(2)}$; $\Kinf(P,\mk_{(2)})=0$ otherwise)}\\
+&\le\Big(\frac1\rr+\frac hd\Big)\KL(P,\nu_1) && \text{(Pinsker's inequality: $\KL(P,\nu_1)\ge d$)}.
+\end{align*}
+Let $\theta\in(0,1)$ and $\rho:=(1-\theta)/(\frac1\rr+\frac hd)$. By Lemma~\ref{lem:low} at the level $x$, $C:=\E[e^{\rho Y}]<\infty$.
+
+\emph{Step 5 (conclusion).} For $\varepsilon$ with $b+\omega_\varepsilon<1$, by~\eqref{eq:split} and Steps~3 and~4,
+\begin{align*}
+\E[\Nc_k(T)]&\le O(\log T)+T\,\PP(E_T^c)+\sum_{t=K}^{T-1}\PP\big(Y>(1-b-\omega_\varepsilon)\log t\big)\\
+&\le O(\log T)+C\sum_{t=2}^Tt^{-\rho(1-b-\omega_\varepsilon)} && \text{(Markov's inequality)}\\
+&=O\big(T^{(1-\rho(1-b-\omega_\varepsilon))_+}\log T\big).
+\end{align*}
+So the upper limit of $\log(1\vee\Reg_T)/\log T$ is at most $(1-\rho(1-b-\omega_\varepsilon))_+$. When $\varepsilon\to0$, then $\theta\to0$, we have $h/d\to0$, $\rho\to\rr$ and $\omega_\varepsilon\to0$, and the bound tends to $\Ga_+$.
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{cor:sharp}}\label{sec:proof-sharp}
+
+\begin{proof}
+\proves{cor:sharp}
+\uses{def:laws, def:model, def:drift, def:profile, ass:regular, thm:exponent}
+\emph{Step 1: (i).} A law $P$ with $\KL(P,\nu_1)<\infty$ is $\Ber(p)$ for some $p$. If $p<\mu:=\mk_{(2)}$, then $\Kinf(\Ber(p),\mu)=\kl(p,\mu)$: the lower bound is the data-processing inequality with monotonicity of $\kl$, and $\Ber(\mu)$ attains it. Let
+\begin{equation*}
+r_0:=\frac{\log(1-\mk_1)}{\log(1-\mu)}\ge1,\qquad f(p):=\kl(p,\mk_1)-r_0\,\kl(p,\mu)\quad(p\in[0,\mu]).
+\end{equation*}
+Then $f(0)=0$, $f(\mu)=\kl(\mu,\mk_1)>0$, and $f''(p)=(1-r_0)/(p(1-p))\le0$. A concave function that is nonnegative at both ends is nonnegative, so the ratio in~\eqref{eq:r} is at least $r_0$. At $p=0$ it equals $r_0$.
+
+\emph{Step 2: (ii).} Let $\mk_1:=\frac{1+x}2$, $\mkp_1:=\frac{1-x}2$ and $\mk_2:=\mk_1-h$ with $h\in(0,x)$, all the laws being Bernoulli, with any source law for arm $2$. Then $\mk_1<1$, $\dr_1=x$, and $z=\mk_2-\mkp_1=x-h$. A monotone function has at most countably many discontinuities, so we can let $h\to0$ along values such that $\bet_1$ is continuous at $x-h$; then condition~(B) holds. By Theorem~\ref{thm:exponent}(i), the exponent is at least
+\begin{equation*}
+1-\big(1-\bet_1(x-h)\big)\frac{\log(1-\mk_1)}{\log(1-\mk_1+h)}\ \xrightarrow[h\to0]{}\ \bet_1(x),
+\end{equation*}
+by continuity of $\bet_1$ at $x$. Take $h$ small enough.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:logsize}}\label{sec:proof-logsize}
+
+The upper bounds need a bound for exponential functionals of the empirical laws of the sources. It is the upper half of Varadhan's lemma, which we prove in the form that we need. The topology on $\Pl$ is that of weak convergence, for which $\Pl$ is compact.
+
+\begin{lemma}[Exponential functionals of empirical laws]\label{lem:sanov}
+\uses{def:laws}
+Let $c\in(0,\infty)^M$ and $Q\in\Pl^M$. For $T$ large, let $\hat Q_T=(\hat Q_{T,i})_{i\in[M]}$, where $\hat Q_{T,i}$ is the empirical law of $\lfloor c_i\log T\rfloor$ i.i.d.\ variables of law $Q_i$, independent for different $i$. Let $F:\Pl^M\to[0,\infty)$ be lower semicontinuous. Then
+\begin{equation*}
+\limsup_{T\to\infty}\frac1{\log T}\log\E\big[e^{-F(\hat Q_T)\log T}\big]\le-\inf_{P\in\Pl^M}\Big\{F(P)+\sum_{i=1}^Mc_i\,\KL(P_i,Q_i)\Big\}.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+\uses{def:laws}
+\emph{Idea.} Near a family $P$, a lower bound of $F$ and Markov's inequality for well-chosen linear functionals give the bound. Compactness reduces the problem to finitely many $P$.
+
+\emph{Setting.} Let $I\ge0$ be the infimum, which is finite (take $P=Q$), let $\eta>0$ and $n_i:=\lfloor c_i\log T\rfloor$. Let $P\in\Pl^M$. By the variational formula of Donsker and Varadhan, there are continuous functions $f_i$ on $[0,1]$ with
+\begin{equation*}
+\int f_i\,dP_i-\log\int e^{f_i}\,dQ_i\ \ge\ \min\Big(\KL(P_i,Q_i),\,\frac I{c_i}\Big)-\eta .
+\end{equation*}
+The set $O_P$ of the $P''\in\Pl^M$ with $F(P'')>F(P)-\eta$ and $\int f_i\,dP''_i>\int f_i\,dP_i-\eta$ for every $i$ is open and contains $P$.
+
+\emph{One set.} By independence and Markov's inequality for $\exp(n_i\int f_i\,d\hat Q_{T,i})$,
+\begin{align*}
+\E\big[e^{-F(\hat Q_T)\log T}\ind(\hat Q_T\in O_P)\big]&\le e^{-(F(P)-\eta)\log T}\prod_{i}\PP\Big(\int f_i\,d\hat Q_{T,i}>\int f_i\,dP_i-\eta\Big)\\
+&\le\exp\Big(-(F(P)-\eta)\log T-\sum_in_i\Big(\min\Big(\KL(P_i,Q_i),\frac I{c_i}\Big)-2\eta\Big)\Big).
+\end{align*}
+Here $c_i\log T-1\le n_i\le c_i\log T$, and $F(P)+\sum_i\min(c_i\KL(P_i,Q_i),I)\ge I$ by the definition of $I$. So the bound is at most
+\begin{equation*}
+\exp\Big(-\Big(I-\eta-2\eta\sum_ic_i\Big)\log T+\sum_i\frac I{c_i}\Big).
+\end{equation*}
+
+\emph{Conclusion.} Finitely many sets $O_P$ cover the compact space $\Pl^M$. We sum over them, then let $T\to\infty$ and $\eta\to0$.
+\end{proof}
+
+\begin{proof}[Proof of (iii) and (iv)]
+\proves{thm:logsize}
+\uses{def:laws, def:model, def:size-rule, def:profile, def:constant, cite:INC-P016-lem:change, cite:INC-P016-lem:source-lr, cite:INC-P016-lem:lln}
+\emph{Idea.} We start from an instance where arm $1$ and its sources have laws $P$ and $P'$, for which the learner leaves arm $1$ quickly. Then we change the measure for the first $T^u$ rounds.
+
+\emph{Setting.} Let $P$ and $P'$ be as in~\eqref{eq:has}, and $\eta>0$. Let $\PP^\circ$ be the probability under the instance where $(\nu_1,\nu'_1)$ is replaced by $(P,P')$; its best mean is $\mk_{(2)}$, and we write $\Dc_1$ for the constant of arm $1$ in it. Let $u:=1$ for (iii) and $u\in(0,1]$ for (iv). Let $t:=\lceil T^u\rceil$ and
+\begin{equation*}
+x:=\frac{\Eu_u(P')}{\Kinf(P,\mk_{(2)})}+\eta .
+\end{equation*}
+By Definition~\ref{def:constant} and~\eqref{eq:Eu}, $u\,\Dc_1(c/u)=\Eu_u(P')/\Kinf(P,\mk_{(2)})$.
+
+\emph{Step 1 (arm $1$ is left quickly): $\PP^\circ(\Nc_1(t)\le x\log T)\to1$.} For (iii), $t=T$, and this is~\eqref{eq:has} with $\bar c=c$. Consider (iv). The learner does not know $T$, so its first $t$ rounds are those of a game of horizon $t$ with the source sizes $\Np(T)$. For each $t$, the set of the $T$ with $\lceil T^u\rceil=t$ is finite, and it is not empty, because $T^u$ increases by at most $1$ when $T$ increases by $1$. Let $T_t$ be an element of this set for which
+\begin{equation*}
+\PP^\circ\Big(\Nc_1(t)>\big(\Dc_1(c/u)+\tfrac\eta2\big)\log t\Big)
+\end{equation*}
+is largest. The sizes $\Np(T_t)$ form a size rule for every $t$, with sizes $\lfloor c_i\log T_t\rfloor\sim\frac{c_i}u\log t$ for arm $1$. By~\eqref{eq:has} for these sizes and $\bar c=c/u$, the largest probability tends to $0$ when $t\to\infty$. So
+\begin{equation*}
+\PP^\circ\Big(\Nc_1(t)\le\big(\Dc_1(c/u)+\tfrac\eta2\big)\log t\Big)\to1\qquad\text{when }T\to\infty .
+\end{equation*}
+As $\log t/\log T\to u\le1$, the claim follows.
+
+\emph{Step 2 (change of measure).} We apply Lemma~\ref{cite:INC-P016-lem:change} to the game stopped after $t$ rounds, from $(P,P')$ to $(\nu_1,\nu'_1)$, and to the event $E:=\{\Nc_1(t)\le x\log T\}$. The sizes form a size rule and the other source laws are unchanged. So $\lambda$ is the log-likelihood ratio of the source samples of arm $1$, whose number is deterministic, by Lemma~\ref{cite:INC-P016-lem:source-lr}. By Lemma~\ref{cite:INC-P016-lem:lln}, applied to the $M+1$ sums, the event
+\begin{equation*}
+\lambda+S_{\Nc_1(t)}\le v_T:=\Big(\sum_ic_i\,\KL(P'_i,\nu'_{1,i})+x\,\KL(P,\nu_1)+(M+1)\eta\Big)\log T
+\end{equation*}
+has, together with $E$, a probability that tends to $1$ under $\PP^\circ$. Hence $\PP(E)\ge\frac12e^{-v_T}$ for $T$ large.
+
+\emph{Step 3 (regret).} For $T$ large, $x\log T\le t/2$, so $t-\Nc_1(t)\ge t/2$ on $E$. Therefore
+\begin{equation*}
+\Reg_T\ge(\mk_1-\mk_{(2)})\,\E[t-\Nc_1(t)]\ge(\mk_1-\mk_{(2)})\,\frac{T^u}4\,e^{-v_T}.
+\end{equation*}
+Let $T\to\infty$, then $\eta\to0$: the lower limit of $\log\Reg_T/\log T$ is at least
+\begin{equation*}
+u-\Eu_u(P')\,\frac{\KL(P,\nu_1)}{\Kinf(P,\mk_{(2)})}-\sum_ic_i\,\KL(P'_i,\nu'_{1,i}).
+\end{equation*}
+We take the supremum over $P$, which gives $\rr$, then over $P'$: the lower limit is at least $\Gu_u$. It is at least $0=\Gu_0$ for $\log(1\vee\Reg_T)$. This is (iii) for $u=1$, and (iv) after the supremum over $u$.
+\end{proof}
+
+\begin{proof}[Proof that \AlgT{} satisfies Theorem~\ref{thm:main}(ii) and (iii)]
+\proves{thm:logsize}
+\uses{def:robust, def:robust-T, thm:main, lem:moment, lem:best, lem:sub}
+We repeat the proofs of Appendix~\ref{sec:proof-upper}. Three points change.
+\begin{itemize}
+\item \emph{Lemma~\ref{lem:best}.} Step~2 of its proof with $\log T$ in place of $\log t$ gives, with the same $W$,
+\begin{equation*}
+\{\U_j(t)<\mus-\varepsilon\}\subset\{W>(1-b)\log T\}\qquad\text{for every }K\le t<T .
+\end{equation*}
+\item \emph{Consequences.} Let $F_T:=\sum_{t=K}^{T-1}\ind(\U_j(t)<\mus-\varepsilon)$. Then $F_T=0$ as soon as $(1-b)\log T\ge W$, and by Markov's inequality
+\begin{equation*}
+\E[F_T]\le T\,\PP\big(W>(1-b)\log T\big)\le\Ce_\varepsilon^{M+1}\,T^{1-(1+\rho_\varepsilon/2)(1-b)}\le\Ce_\varepsilon^{M+1}\,T^b .
+\end{equation*}
+\item \emph{Lemma~\ref{lem:sub}.} It holds as it is: Step~1 of its proof is true with $\log T$ in place of $\log t$, and Step~3 only replaces $\log t$ by $\log T$.
+\end{itemize}
+The proof of Theorem~\ref{thm:main}(ii) and (iii) uses only that $F_T/\log T\to0$ almost surely, that $\E[F_T]=O(T^b)$, and Lemma~\ref{lem:sub}.
+\end{proof}
+
+\begin{proof}[Proof of (i) and (ii): the exponents]
+\proves{thm:logsize}
+\uses{def:laws, def:model, def:size-rule, def:drift, def:profile, ass:regular, def:robust, def:robust-T, thm:main, lem:constant, lem:sanov, lem:low, lem:sub, lem:typical, thm:exponent, cite:INC-P006-prop:kinf, cite:GHMS22-L11, cite:HT10-T8}
+\emph{Idea.} If arm $1$ is underestimated at the round $t=T^u$, its online evidence exceeds what its sources leave, $\Eu_u\log T$. Given the sources, this has probability at most $T^{-\rho\,\Eu_u}$ with $\rho$ close to $\rr$. Lemma~\ref{lem:sanov} gives the expectation. With the level $\log T$, only $u=1$ occurs.
+
+\emph{Step 1 (lower bounds).} Under the instances of~\eqref{eq:has}, arm $1$ is suboptimal, and the arm $k$ of the statement is a best arm with the same drift as in $(\nu,\nu')$. When the sizes of arm $1$ are deterministic and equivalent to $\bar c_i\log T$, condition~(A) of Assumption~\ref{ass:regular} holds, and $\Dc_1(\Np_1(T)/\log T)\to\Dc_1(\bar c)$ by Lemma~\ref{lem:constant}(a).
+So Theorem~\ref{thm:main}(ii) gives~\eqref{eq:has} for both algorithms. \AlgR{} does not use $T$. The lower bounds are (iv) for \AlgR{} and (iii) for \AlgT{}.
+
+\emph{Setting for the upper bounds.} Let $f(t):=\log t$ for \AlgR{} and $f(t):=\log T$ for \AlgT{}. Let $\varepsilon$, $x:=\mk_{(2)}+\varepsilon$, $\theta$, $\rho$, $Y$ and $C:=\E[e^{\rho Y}]<\infty$ be as in Steps~2 and~4 of the proof of Theorem~\ref{thm:exponent}(ii). These steps do not use the sizes, and $\rho\to\rr$ when $\varepsilon\to0$, then $\theta\to0$. Let $\hat P'$ be the family of the empirical laws of the source samples of arm $1$. As $f(t)\le\log T$, \eqref{eq:split} holds for both algorithms: for $k\ne1$,
+\begin{equation*}
+\E[\Nc_k(T)]\le O(\log T)+\sum_{t=K}^{T-1}\PP(\U_1(t)<x).
+\end{equation*}
+
+\emph{Step 2 (what the sources leave).} Let $t<T$, $u:=f(t)/\log T$ and $\varepsilon':=\frac\varepsilon{1-x}\sum_ic_i$. We show that
+\begin{equation}\label{eq:left}
+f(t)-\V_1(x,t)\ \ge\ \big(\Eu_u(\hat P')-\varepsilon'\big)\log T .
+\end{equation}
+By~\eqref{eq:V}, the left-hand side is at least $(1-\bet_1(x-s'))f(t)-\sum_i\Np_{1,i}(T)\,\Kinf(\hat P'_i,s'_i)$ for every $s'\in[0,x]^M$. Let $s\in[0,\mk_{(2)}]^M$ and $s'_i:=s_i+\varepsilon$. Then $x-s'=\mk_{(2)}-s$, and $\Kinf(\hat P'_i,s'_i)\le\Kinf(\hat P'_i,s_i)+\varepsilon/(1-x)$ by Lemma~\ref{cite:GHMS22-L11}(a). Since $\Np_{1,i}(T)\le c_i\log T$, \eqref{eq:left} follows by taking the supremum over $s$.
+
+\emph{Step 3 (one round).} If $\U_1(t)<x$, then $Y>f(t)-\V_1(x,t)$, as $x$ is not in the set of~\eqref{eq:index}. The variable $Y$ is independent of the sources. By Markov's inequality given the sources, and~\eqref{eq:left},
+\begin{equation*}
+\PP(\U_1(t)<x)\le C\,T^{\rho\varepsilon'}\,\E\big[\exp\big(-\rho\,\Eu_u(\hat P')\log T\big)\big].
+\end{equation*}
+
+\emph{Step 4 (the sources).} For fixed $u$, $\Eu_u$ is lower semicontinuous on $\Pl^M$. Indeed, for $v\in(0,1)$ and $\zeta>0$, Step~1 of the proof of Lemma~\ref{lem:low} at the level $v$ gives a finite set $\mathcal L\subset[0,1)$ with
+\begin{equation*}
+\max_{\lambda\in\mathcal L}\E_{P}[H_\lambda]\le\Kinf(P,v)\le\max_{\lambda\in\mathcal L}\E_{P}[H_\lambda]+\zeta\qquad\text{for every }P\in\Pl,
+\end{equation*}
+where the functions $H_\lambda$, for the level $v$, are continuous on $[0,1]$. So $\Kinf(\cdot,v)$ is a uniform limit of continuous functions, hence continuous, and $\Kinf(\cdot,0)=0$. By~\eqref{eq:Eu}, $\Eu_u$ is a supremum of continuous functions, hence lower semicontinuous. Lemma~\ref{lem:sanov} with $F:=\rho\,\Eu_u$ gives
+\begin{equation*}
+\E\big[\exp\big(-\rho\,\Eu_u(\hat P')\log T\big)\big]\le T^{-I(u)+o(1)},\qquad I(u):=\inf_{P'\in\Pl^M}\Big\{\rho\,\Eu_u(P')+\sum_ic_i\,\KL(P'_i,\nu'_{1,i})\Big\}.
+\end{equation*}
+Since $0\le\Eu_u\le1$, we have $u-I(u)\le\Gu_u+|\rho-\rr|$.
+
+\emph{Step 5 (all the rounds, \AlgT{}).} Here $u=1$ at every round, and the sum over $t$ is at most
+\begin{equation*}
+T\cdot C\,T^{\rho\varepsilon'-I(1)+o(1)}\le T^{\Gu_1+|\rho-\rr|+\rho\varepsilon'+o(1)} .
+\end{equation*}
+Let $\varepsilon\to0$ and $\theta\to0$: the upper limit of $\log(1\vee\Reg_T)/\log T$ is at most $\max(0,\Gu_1)$.
+
+\emph{Step 6 (all the rounds, \AlgR{}).} Let $m\ge1$ and $u_l:=l/m$. The function $u\mapsto\Eu_u(P')$ is nondecreasing. So the bound at $u_l$ holds for every $t\in[T^{u_l},T^{u_{l+1}}]$, and
+\begin{align*}
+\sum_{t=K}^{T-1}\PP(\U_1(t)<x)&\le\sum_{l=0}^{m-1}(T^{u_{l+1}}+1)\,C\,T^{\rho\varepsilon'-I(u_l)+o(1)}\\
+&\le T^{\frac1m+\rho\varepsilon'+|\rho-\rr|+\Gac+o(1)} && \text{(Step~4)}.
+\end{align*}
+As $\Gac\ge0$, the upper limit of $\log(1\vee\Reg_T)/\log T$ is at most $\frac1m+\rho\varepsilon'+|\rho-\rr|+\Gac$. Let $m\to\infty$, $\varepsilon\to0$ and $\theta\to0$.
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{cor:logsize}}\label{sec:proof-corlogsize}
+
+\begin{proof}
+\proves{cor:logsize}
+\uses{def:laws, def:profile, thm:logsize, lem:low, cor:sharp, cite:INC-P006-prop:kinf, cite:HT10-T8}
+\emph{Idea.} For this profile $\Eu_u$ is explicit, and the supremum over $u$ is attained at the round where the source alone stops being sufficient. For Bernoulli laws one real parameter remains.
+
+\emph{Step 1: the formula in (i).} In~\eqref{eq:Eu}, $\bet_1(\mk_{(2)}-s)=0$ if and only if $s\ge y$. So the supremum is attained at $s=y$ or at $s=0$, and $\Eu_u(P')=(u-c\Kinf(P',y))_+$. Since $\rr\ge1$, the function $u\mapsto u-\rr(u-c\Kinf(P',y))_+$ is largest on $[0,1]$ at $u=\min(1,c\Kinf(P',y))$, where it equals $u$.
+
+\emph{Step 2: the two equivalences.} If $\mkp_1\ge y$, then $\nu'_1$ is a competitor in the definition of $\Kinf(P',y)$, so $\Kinf(P',y)\le\KL(P',\nu'_1)$ and $\Gac=0$. If $\mkp_1<y$, then $P'=\nu'_1$ gives $\Gac\ge\min(1,c\Kinf(\nu'_1,y))>0$.
+This is $1$ if $c\Kinf(\nu'_1,y)\ge1$. Conversely, let $\Gac=1$. There are $P'_l$ with $\KL(P'_l,\nu'_1)\to0$ and $\liminf_lc\Kinf(P'_l,y)\ge1$. Then $P'_l\to\nu'_1$ weakly, by Pinsker's inequality. As $\Kinf(\cdot,y)$ is continuous (Step~4 of the proof of Theorem~\ref{thm:logsize}(i) and (ii)), $c\Kinf(\nu'_1,y)\ge1$.
+
+\emph{Step 3: (ii).} A law $P'$ with $\KL(P',\nu'_1)<\infty$ is $\Ber(p)$ for some $p\in[0,1]$. Let $f(p)$ be the value of the bracket in (i). If $p\ge y$, then $f(p)\le0$. If $p<y$, $\Kinf(\Ber(p),y)=\kl(p,y)$ (Step~1 of the proof of Corollary~\ref{cor:sharp}), and
+\begin{equation*}
+\kl(p,y)-\kl(p,\mkp_1)=p\log\frac{\mkp_1}y+(1-p)\log\frac{1-\mkp_1}{1-y}
+\end{equation*}
+is decreasing in $p$, because $\mkp_1<y$.
+\begin{itemize}
+\item If $c\log\frac1{1-y}\le1$, then $f(p)\le c(\kl(p,y)-\kl(p,\mkp_1))\le c\log\frac{1-\mkp_1}{1-y}$, with equality at $p=0$.
+\item In the second case, $p_c$ exists, as $\kl(\cdot,y)$ decreases continuously from $\log\frac1{1-y}$ to $\kl(\mkp_1,y)$ on $[0,\mkp_1]$. If $p\ge p_c$, then $f(p)=c(\kl(p,y)-\kl(p,\mkp_1))\le f(p_c)$. If $p<p_c$, then $f(p)=1-c\,\kl(p,\mkp_1)\le f(p_c)$, because $\kl(\cdot,\mkp_1)$ decreases on $[0,\mkp_1]$. And $f(p_c)=1-c\,\kl(p_c,\mkp_1)$.
+\item The third case is (i).
+\end{itemize}
+
+\emph{Step 4: (iii).} Let $P'\in\Pl$ and $w:=c\,\Kinf(P',y)$. By Lemma~\ref{cite:INC-P006-prop:kinf}, $w\le\chi$. Let $\chi\le1$. By the formula for $\Eu_1$ in Step~1, the term of $P'$ in $\Gu_1$ is
+\begin{align*}
+1-\rr(1-w)-c\,\KL(P',\nu'_1)&=w-c\,\KL(P',\nu'_1)-(\rr-1)(1-w)\\
+&\le w-c\,\KL(P',\nu'_1)-(\rr-1)(1-\chi) && \text{(since $\rr\ge1$ and $w\le\chi$)}.
+\end{align*}
+The supremum over $P'$ and (i) give the first claim. Moreover, the left-hand side is at most $1-\rr(1-\chi)$, which is at most $0$ if $\chi\le1-\frac1\rr$.
+
+Now let $\nu'_1=\Ber(\mkp_1)$ and $\chi\ge1$. In the second case of (ii), $P'=\Ber(p_c)$ has $w=1$, and its term in $\Gu_1$ is $1-c\,\kl(p_c,\mkp_1)=\Gac$. In the third case, $P'=\nu'_1$ has $w\ge1$, and its term is $1$. As $\Gu_1\le\Gac$, they are equal.
+\end{proof}
+
+% ================================================================
+\section{Proof of the worst-case trade-off}\label{sec:proof-worst}
+
+In this section we prove Theorems~\ref{thm:worst} and~\ref{thm:both}. The lower bounds compare two instances with the same source laws (for (i)) whose gap is of order $1/\Rw_T(0)$: a learner with regret $\Rw_T(0)$ on the first one cannot tell them apart. For the upper bound, the first term of the index of the best arm is at least $\mus-V$, and the second one is at least $\mus-T^{b-1}$ with probability $1-T^{b-1}$, up to logarithms. An arm that the source condemns can only be pulled through its second term, and the handicap bounds its number of pulls by $2\log T/(T^{b-1}\times\text{its gap})$.
+
+\subsection{Proof of Theorem~\ref{thm:worst}(i) and (ii)}
+
+For these lower bounds, we use two standard facts about the laws $\PP$ and $\tilde\PP$ of the source data and of the game under two instances. The first is the inequality of Bretagnolle and Huber \citep[Theorem~10]{CL24}:
+\begin{equation}\label{eq:BH}
+\PP(E)+\tilde\PP(E^c)\ge\tfrac12\exp(-\KL(\PP,\tilde\PP))\qquad\text{for every event }E .
+\end{equation}
+The second is the chain rule \citep[Lemma~15.1]{LS}. If only the target law of arm $2$ differs, then $\KL(\PP,\tilde\PP)=\E[\Nc_2(T)]\,\KL(\nu_2,\tilde\nu_2)$. If its source law differs as well and $\Np_2(T)=n$ is deterministic, the term $n\KL(\nu'_2,\tilde\nu'_2)$ is added.
+
+\begin{proof}
+\proves{thm:worst}
+\uses{def:model, def:worst}
+\emph{Idea.} A learner with a small regret on the first instance rarely pulls arm $2$, so it cannot see that arm $2$ is the best one in the second instance.
+
+\emph{Setting.} For $u\in(0,\frac14]$, consider the target laws
+\begin{equation*}
+\nu:=\big(\Ber(\tfrac12),\Ber(\tfrac12-u),\Ber(0),\dots\big),\qquad\tilde\nu:=\big(\Ber(\tfrac12),\Ber(\tfrac12+u),\Ber(0),\dots\big).
+\end{equation*}
+Arm $1$ is the best one in $\nu$ and arm $2$ in $\tilde\nu$; every other arm has a gap at least $u$. Moreover,
+\begin{equation*}
+\kl(\tfrac12-u,\tfrac12+u)=2u\log\Big(1+\frac{2u}{\frac12-u}\Big)\le\frac{4u^2}{\frac12-u}\le16u^2 .
+\end{equation*}
+
+\emph{Step 1 (two instances).} Let $\nu'$ and $\tilde\nu'$ be source laws for the two instances, $\Reg_T$ and $\tilde\Reg_T$ the two regrets, and $E:=\{\Nc_2(T)>T/2\}$. Then
+\begin{align*}
+\Reg_T+\tilde\Reg_T&\ge u\,\E[\Nc_2(T)]+u\,\tilde\E[T-\Nc_2(T)] && \text{(gaps at least $u$)}\\
+&\ge\frac{uT}2\big(\PP(E)+\tilde\PP(E^c)\big) && \text{(Markov's inequality)}\\
+&\ge\frac{uT}4\exp(-\KL(\PP,\tilde\PP)) && \text{(by \eqref{eq:BH})}.
+\end{align*}
+
+\emph{Step 2: (i).} If $V=0$ there is nothing to prove. Let $V\in(0,\frac12]$ and $\nu'=\tilde\nu'=\nu$. The first instance has no drift, and the second one a drift $2u$ for arm $2$ only. Let $u:=\min\{V/2,\,1/(16\,\Rw_T(0))\}\le\frac14$. Since $u\E[\Nc_2(T)]\le\Reg_T\le\Rw_T(0)$,
+\begin{equation*}
+\KL(\PP,\tilde\PP)=\E[\Nc_2(T)]\,\kl(\tfrac12-u,\tfrac12+u)\le\frac{\Rw_T(0)}u\,16u^2\le1 .
+\end{equation*}
+Both regrets are at most $\Rw_T(V)$, as $2u\le V$. So Step~1 and $8e\le22$ give
+\begin{equation*}
+\Rw_T(V)\ge\frac{uT}{8e}\ge\frac{uT}{22}\ge\frac T{352}\min\Big\{V,\frac1{\Rw_T(0)}\Big\}.
+\end{equation*}
+
+\emph{Step 3: (ii).} Let $\nu'=\nu$ and $\tilde\nu'=\tilde\nu$: there is no drift. With $u:=\frac14(n+T)^{-1/2}$,
+\begin{equation*}
+\KL(\PP,\tilde\PP)=\big(n+\E[\Nc_2(T)]\big)\,\kl(\tfrac12-u,\tfrac12+u)\le(n+T)\,16u^2=1 .
+\end{equation*}
+Both regrets are at most $\Rw_T(0)$. By Step~1, $\Rw_T(0)\ge uT/22=T/(88\sqrt{n+T})$.
+\end{proof}
+
+\subsection{Confidence bounds that are uniform over the instances}
+
+\begin{lemma}[Uniform confidence bounds]\label{lem:conf}
+\uses{def:laws}
+Let $T\ge3$, $P\in\Pl$, and let $\hat P_n$ be the empirical law of the first $n$ terms of an i.i.d.\ sequence $X_1,X_2,\dots$ of law $P$. For $1\le n\le T$ and $z\in(0,\log T]$, let $B_n(z)$ be the right-hand side of~\eqref{eq:B} with $n$ and $\hat P_n$ in place of $\Nc_k(t)$ and $\hnu_k(t)$.
+\begin{enumerate}[label=(\alph*)]
+\item $B_n(z)\le\mean(\hat P_n)+\sqrt{z/(2n)}$.
+\item $\PP\big(\exists n\le T:\ B_n(z)<\mean(P)\big)\le4(1+\log T)^2\,e^{-z}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{def:laws, lem:uniform, cite:INC-P006-prop:kinf}
+\emph{Idea.} For the small $n$, Lemma~\ref{lem:uniform} loses a factor $n+1\le(\log T)^2+1$. For the large $n$, we cut $[1,T]$ into slices on which $n$ is almost constant.
+
+\emph{Step 1: (a).} If $n\,\Kinf(\hat P_n,\mu)\le z$ with $\mu>\mean(\hat P_n)$, then $2(\mu-\mean(\hat P_n))^2\le z/n$ by Lemma~\ref{cite:INC-P006-prop:kinf}.
+
+\emph{Step 2 ($n\le(\log T)^2$).} Let $\mu:=\mean(P)$. If $\mu=0$, there is nothing to prove, and if $\mu=1$, all the samples are $1$ and $B_n(z)=1$. Let $\mu\in(0,1)$. If $B_n(z)<\mu$, then $n\,\Kinf(\hat P_n,\mu)>z$. By Lemma~\ref{lem:uniform} with $u:=z-\log((\log T)^2+1)$ (if $u<0$ the bound is trivial), the probability that this happens for some $n\le(\log T)^2$ is at most $((\log T)^2+1)e^{-z}$.
+
+\emph{Step 3 ($n>(\log T)^2$).} Let $q:=1+1/\log T$. The intervals $[q^i,q^{i+1}]$ with $0\le i<\log T/\log q$ cover $[1,T]$. As $\log q\ge1/(1+\log T)$, there are at most $(1+\log T)^2$ of them. If $B_n(z)<\mu$ for some $n\in[q^i,q^{i+1}]$, then
+\begin{equation*}
+\sum_{l=1}^n(\mu-X_l)>\sqrt{\tfrac{nz}2}\ge\sqrt{\tfrac{q^iz}2}.
+\end{equation*}
+By the maximal form of Hoeffding's inequality, this has probability at most
+\begin{align*}
+\exp\Big(-\frac{2\,q^iz/2}{q^{i+1}}\Big)&=e^{-z/q} && \text{(at most $q^{i+1}$ terms)}\\
+&\le e^{1-z} && \text{(since $z/q=z-z/(1+\log T)\ge z-1$)}.
+\end{align*}
+
+\emph{Step 4 (sum).} The total is at most $((\log T)^2+1)e^{-z}+e(1+\log T)^2e^{-z}\le4(1+\log T)^2e^{-z}$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:worst}(iii)}
+
+\begin{proof}
+\proves{thm:worst}
+\uses{def:model, def:worst, def:handicap, lem:conf}
+\emph{Idea.} The safety net is right except with probability $T^{b-1}$, and costs the handicap: this gives $T^b$ for every $V$. The source is right up to $V$: this gives $VT$, and the other arms pay the handicap.
+
+\emph{Setting.} Fix an instance with $|\mk_k-\mkp_k|\le V$ for every $k$. Let $j$ be a best arm, $\Delta_k:=\mus-\mk_k$, $w:=\sqrt{\log T/n}$ and $\kappa:=4(1+\log T)^2$. Let $G$ be the event that
+\begin{itemize}
+\item for every $k$ and $1\le m\le T$, the mean of the first $m$ target samples of arm $k$ is at most $\mk_k+\sqrt{\log T/m}$;
+\item for every $k$, $|\mean(\hnu'_k)-\mkp_k|\le\sqrt{\log T/\Np_k(T)}$;
+\item $\Bo_j(t,\log T)\ge\mus$ for every $K\le t<T$.
+\end{itemize}
+Let $G'$ be the event that $\Bo_j(t,(1-b)\log T)\ge\mus$ for every $K\le t<T$. By Hoeffding's inequality and Lemma~\ref{lem:conf}(b),
+\begin{equation}\label{eq:events}
+\PP(G^c)\le\frac{KT}{T^2}+\frac{2K}{T^2}+\frac\kappa T\le\frac{2K+\kappa}T\qquad\text{and}\qquad\PP(G'^c)\le\kappa\,T^{b-1}.
+\end{equation}
+On $G$, by Lemma~\ref{lem:conf}(a), for every $k$, $t$ and $z\le\log T$,
+\begin{equation}\label{eq:Bup}
+\Bo_k(t,z)\le\mk_k+2\sqrt{\log T/\Nc_k(t)} .
+\end{equation}
+
+\emph{Step 1 (the safety net, on $G\cap G'$).} Here $\In_j(t)\ge\mus-T^{b-1}$. Let $k$ with $\Delta_k\ge2\,T^{b-1}$ be pulled at a round $t+1>K$. By~\eqref{eq:Bup},
+\begin{equation*}
+\mus-T^{b-1}\le\In_k(t)\le\mk_k+2\sqrt{\log T/\Nc_k(t)},\qquad\text{so}\qquad2\sqrt{\log T/\Nc_k(t)}\ge\Delta_k/2 .
+\end{equation*}
+Hence $\Delta_k\Nc_k(T)\le1+16\log T/\Delta_k\le1+8\,T^{1-b}\log T$. The arms with $\Delta_k<2\,T^{b-1}$ cost at most $2T^b$ together. So
+\begin{equation*}
+\sum_k\Delta_k\Nc_k(T)\le2T^b+K\big(1+8\,T^{1-b}\log T\big)\qquad\text{on }G\cap G' .
+\end{equation*}
+
+\emph{Step 2 (the source, on $G$).} The first term of $\In_j(t)$ is at least $\min(\mus,\mkp_j)\ge\mus-V$. Let $k$ with $\Delta_k\ge4(V+w)$ be pulled at a round $t+1>K$. The first term of $\In_k(t)$ is at most
+\begin{equation*}
+\mkp_k+2w\le\mk_k+V+2w<\mus-V\le\In_j(t).
+\end{equation*}
+So the second term is the larger one, and by~\eqref{eq:Bup}
+\begin{equation*}
+2\sqrt{\log T/\Nc_k(t)}\ \ge\ T^{b-1}+\Delta_k-V\ \ge\ T^{b-1}+\tfrac34\Delta_k\ \ge\ \sqrt{3\,T^{b-1}\Delta_k}.
+\end{equation*}
+Hence $\Delta_k\Nc_k(T)\le1+\frac43T^{1-b}\log T$. The arms with $\Delta_k<4(V+w)$ cost at most $4(V+w)T$ together. So
+\begin{equation*}
+\sum_k\Delta_k\Nc_k(T)\le4(V+w)T+K\big(1+\tfrac43T^{1-b}\log T\big)\qquad\text{on }G .
+\end{equation*}
+
+\emph{Step 3 (expectations).} The sum is always at most $T$. We use $T^b\ge T^{1-b}$, $4\le(1+\log T)^2$, $4\log T\le(1+\log T)^2$ and $2\le K$. By Step~1 and~\eqref{eq:events},
+\begin{align*}
+\Reg_T&\le2T^b+K+8K\,T^{1-b}\log T+2K+\kappa+\kappa T^b\\
+&\le(2+3K+8K\log T+2\kappa)\,T^b\le7K(1+\log T)^2\,T^b .
+\end{align*}
+By Step~2 and~\eqref{eq:events},
+\begin{align*}
+\Reg_T&\le4(V+w)T+K+\tfrac43K\,T^{1-b}\log T+2K+\kappa\\
+&\le7K(1+\log T)^2\big((V+w)T+T^{1-b}\big).
+\end{align*}
+The smaller of the two bounds is at most the bound of the theorem. It does not depend on the instance.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:both}}\label{sec:proof-both}
+
+\begin{proof}
+\proves{thm:both}
+\uses{def:laws, def:model, def:size-rule, def:drift, def:profile, def:constant, ass:regular, def:handicap, thm:main, thm:worst, lem:constant, lem:typical, lem:conf, cite:INC-P006-prop:kinf, cite:GHMS22-L11}
+\emph{Idea.} On a fixed instance with $\mkp_a<\mus$, the source excludes arm $a$ for $T$ large, so only its safety net matters. Its level is $(1-b)\log T$, the handicap tends to $0$, and arm $a$ has too few observations for the switch.
+
+\emph{Setting.} Fix $(\nu,\nu')\in\Thet$ and a best arm $j$. We use the events $G$ and $G'$ of the previous proof. By~\eqref{eq:events}, $\PP(G\cap G')\to1$, as $b<1$.
+
+\emph{Step 1 (the robustness class).} Let $j$ be the single best arm. Theorem~\ref{thm:worst}(iii) with $V=1$ shows that the regret exponent is at most $b$. This suffices if $\dr_j>0$. Let $\dr_j=0$, that is, $\mkp_j\ge\mus$. On $G$, the first term of $\In_j(t)$ is at least $\min(\mus,\mkp_j)=\mus$. If $k\ne j$ is pulled at a round $t+1>K$, \eqref{eq:Bup} gives $2\sqrt{\log T/\Nc_k(t)}\ge\mus-\mk_k$. So
+\begin{equation*}
+\E[\Nc_k(T)]\le1+\frac{4\log T}{(\mus-\mk_k)^2}+T\,\PP(G^c)=O((\log T)^2),
+\end{equation*}
+and the exponent is $0$.
+
+\emph{Step 2 (lower side).} Let $a$ be a suboptimal arm with $\mkp_a<\mus$. Then $\xc_a=\mus-\mkp_a>0$ and $\bet_a$ is constant on $(0,1]$, so condition~(B) of Assumption~\ref{ass:regular} holds. The sizes are deterministic, hence they form a size rule, and $\Dc_a(\Np_a(T)/\log T)\to(1-b)/\Ka_a$ by Lemma~\ref{lem:constant}(c). By Step~1 and Theorem~\ref{thm:main}(i), for every $\varepsilon>0$,
+\begin{equation*}
+\PP\Big(\Nc_a(T)<\Big(\frac{1-b}{\Ka_a}-\varepsilon\Big)\log T\Big)\to0 .
+\end{equation*}
+
+\emph{Step 3 (the last pull of $a$).} Let $x\in(\mk_a,\mus)$ and $0<\eta<\Kinf(\nu_a,x)$, and let $\tau$ be the variable of Lemma~\ref{lem:typical} for the target stack of $a$, $x$ and $\eta$. On $G\cap G'$, let $t+1>K$ be the last round where $a$ is pulled (if there is none, $\Nc_a(T)=1$), and $N:=\Nc_a(t)$. Then $\In_a(t)\ge\In_j(t)\ge\mus-T^{b-1}$. On $G$, the first term of $\In_a(t)$ is at most $\mkp_a+2\sqrt{\log T/\Np_a(T)}$, which is less than $\mus-T^{b-1}$ for $T$ large. So the second term is at least $\mus-T^{b-1}$, that is,
+\begin{equation*}
+\Bo_a\big(t,(1-b)\log T\big)\ge\mus .
+\end{equation*}
+The handicap has disappeared. Suppose that $N>\tau$, so $\Kinf(\hnu_a(t),x)\ge\Kinf(\nu_a,x)-\eta>0$.
+\begin{itemize}
+\item If $N\le(\log T)^2$, then $x<\mus$ satisfies the condition in~\eqref{eq:B}, as $\Kinf$ is nondecreasing in its level. So
+\begin{equation*}
+N\,\big(\Kinf(\nu_a,x)-\eta\big)\le N\,\Kinf(\hnu_a(t),x)\le(1-b)\log T .
+\end{equation*}
+\item If $N>(\log T)^2$, then $\mean(\hnu_a(t))\ge\mus-(2\log T)^{-1/2}>x$ for $T$ large. So $\Kinf(\hnu_a(t),x)=0$ by Lemma~\ref{cite:INC-P006-prop:kinf}, a contradiction.
+\end{itemize}
+
+\emph{Step 4 (conclusion).} With probability tending to $1$,
+\begin{equation*}
+\Nc_a(T)\le1+\tau+\frac{(1-b)\log T}{\Kinf(\nu_a,x)-\eta}.
+\end{equation*}
+Here $\tau$ is finite and does not depend on $T$. When $\eta\to0$ and $x\to\mus$, $\Kinf(\nu_a,x)-\eta\to\Ka_a$ by Lemma~\ref{cite:GHMS22-L11}(a). With Step~2, this is the convergence in probability.
+\end{proof}
+
+% ================================================================
+\section{Further experiments}\label{sec:more}
+
+In this section we give the values of the exponents in the example, and the experiments for several sources and for the worst case.
+
+\paragraph{The exponents in Example~\ref{ex:constants}} For the bad source with large sizes, $z=0.5-0.35=0.15>L$, and Corollary~\ref{cor:sharp}(i) gives $\rr=\log0.3/\log0.5\approx1.74$. So $\Ga\approx0.13$ for $b=\frac12$ and $\Ga\approx0.57$ for $b=\frac34$.
+
+For the trusted bound, $y=0.4$ and Corollary~\ref{cor:logsize}(ii) applies with $\mkp_1=0.35$. The regret is linear, up to $T^{o(1)}$, for $c\ge1/\kl(0.35,0.4)\approx189$. At the size of the experiment, $c=1000/\log50\,000\approx92$, the exponent is $\Gac\approx0.91$ (Figure~\ref{fig:theory}, right). Here $\chi\approx0.51\,c$, so a learner that knows $T$ does better only for $c<1.96$, and its exponent is $0$ for $c\le0.83$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.95\linewidth]{notebook/fig_theory.pdf}
+\caption{The theory for Bernoulli arms with best mean $0.7$. Left: the constant $\Dc_2(c)$ of~\eqref{eq:intro-b} for the good source, $\mk_2=0.5$, against the size $c$. Centre: the exponent $\Ga_+$ of Theorem~\ref{thm:exponent} for large sources with $z>L$, against $b$, for several second best means. Right: the exponent $\Gac$ of Theorem~\ref{thm:logsize} for the bad source, $\mk_2=0.5$, against $c$.}\label{fig:theory}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.95\linewidth]{notebook/fig_several.pdf}
+\caption{Three sources. Mean regret over $400$ runs and bands of two standard errors. Left: three good sources. Right: the third source, which is the largest one, is bad; logarithmic scale.}\label{fig:several}
+\end{figure}
+
+\paragraph{Three sources} The setup is that of Section~\ref{sec:examples}, with three sources. In the first instance they are all good: means $(0.65,0.45)$ and $100$ samples per arm. In the second one, the third source has means $(0.35,0.45)$ and $1000$ samples per arm. The profile of \AlgR{} tolerates $q\in\{1,2\}$ violations of the bound $L$.
+
+The results are in Figure~\ref{fig:several}. With three good sources, tolerating one or two corrupted sources costs regret: $6.0$ and $15.6$ against $1.5$ for KL-UCB-Transfer, and $26.8$ for KL-UCB. With a corrupted source, KL-UCB-Transfer reaches $3571$, while \AlgR{} has $3.2$ and $13.8$, still better than KL-UCB. It does not know which source is corrupted.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.95\linewidth]{notebook/fig_worst.pdf}
+\caption{\AlgH{} with the parameter $b$. Left: largest mean regret over the gaps, against the largest drift $V$, for two Bernoulli arms and a source that gives its means exactly. Right: the exponents of Corollary~\ref{cor:worst} with $\alpha=1-b$, for large sources.}\label{fig:worst}
+\end{figure}
+
+\paragraph{The worst case} Figure~\ref{fig:worst} shows \AlgH{} at $T=50\,000$ for two Bernoulli arms of means $\frac12$ and $\frac12-g$. The source gives the most misleading means for a drift $V$: $\frac12-V$ for the best arm and $\frac12-g+V$ for the other one. The regret is maximised over $14$ gaps $g\in[0.002,0.49]$ and over the drifts up to $V$ ($200$ runs, script \texttt{notebook/worst\_case.py}).
+
+With $b=\frac34$, the worst regret is $4$ without drift and $2792$ for large drifts. With $b=\frac12$, it is $85$ and $257$. In between, the regret first grows with $V$, as in Theorem~\ref{thm:worst}(iii), and then saturates.
+
+% ================================================================
+\section{Sources of the techniques}\label{sec:attribution}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.47\textwidth}p{0.47\textwidth}@{}}
+\toprule
+Technique (where) & Earliest source found \\
+\midrule
+\raggedright Likelihood ratio on an event, lower bound in probability (Propositions~\ref{prop:paid} and~\ref{prop:exchange}) & \raggedright\arraybackslash \citet{LR85}; with source data, \citet[Lemma~B.1]{INC-P016} \\
+\raggedright Polynomial regret on one class, factor $1-\alpha$ in the constant (Proposition~\ref{prop:exchange}) & \raggedright\arraybackslash \citet[Theorem~6]{SAE13} \\
+\raggedright Index that adds the evidence of the source at a shifted mean (equation~\eqref{eq:index}) & \raggedright\arraybackslash \citet[index of KL-UCB-Transfer]{PMM25,PMRM26} \\
+\raggedright Infimum over explanations with a price $\bet\log t$ for the drift (equation~\eqref{eq:V}) & \raggedright\arraybackslash source not known \\
+\raggedright Maximum against mixture for the dual products (Lemma~\ref{lem:uniform}) & \raggedright\arraybackslash \citet[Theorem~1]{BK99}; for $\Kinf$, \citet[Proposition~5]{AJK21} \\
+\raggedright Gain $2\varepsilon^2n$ by a shift of the mean (Lemma~\ref{lem:moment}) & \raggedright\arraybackslash \citet[Lemma~11, (20)]{GHMS22}; for a source term, \citet[Lemma~17]{PMRM26} \\
+\raggedright Dual formula for lower deviations (Lemma~\ref{lem:typical}) & \raggedright\arraybackslash \citet[Theorem~8]{HT10} \\
+\raggedright Regret exponent as an infimum of ratios of divergences (Theorem~\ref{thm:exponent}) & \raggedright\arraybackslash \citet[Theorem~1]{FG24}, for exponential families without source data \\
+\raggedright Upper bound for exponential functionals by a finite covering (Lemma~\ref{lem:sanov}) & \raggedright\arraybackslash classical (Sanov, Varadhan) \\
+\raggedright Two instances with a gap of order $1/\Rw_T(0)$ (Theorem~\ref{thm:worst}(i)) & \raggedright\arraybackslash \citet[Theorem~1]{CL24}, \citet[Theorem~1]{L15} \\
+\raggedright A shift of the indices that favours an arm (equation~\eqref{eq:I}) & \raggedright\arraybackslash \citet[Algorithm~1]{L15} \\
+\raggedright Switch to an index of UCB type when an arm has many observations (equation~\eqref{eq:B}) & \raggedright\arraybackslash \citet[Section~2.1]{GHMS22} \\
+\raggedright Slices of sample sizes for a maximal inequality (Lemma~\ref{lem:conf}) & \raggedright\arraybackslash classical (peeling) \\
+\raggedright Exponential tilting under a constraint on the mean (Lemma~\ref{lem:low}) & \raggedright\arraybackslash classical (Cram\'er's theorem); source of this use not known \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Notation}\label{sec:notation}
+
+Every symbol is a link to its definition.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Meaning & Defined in \\
+\midrule
+$\Pl$, $\mean(P)$, $\Ber(p)$ & laws on $[0,1]$, mean, Bernoulli law & Definition~\ref{def:laws} \\
+$\KL$, $\kl$, $\Kinf$ & divergences & Definition~\ref{def:laws} \\
+$\mk_k$, $\mkp_{k,i}$, $\mus$ & target, source and best means & Definition~\ref{def:model} \\
+$\Thet$ & instances with best mean below $1$ & Definition~\ref{def:model} \\
+$\Np_{k,i}(T)$, $\Dat_T$ & source sizes, source data & Definition~\ref{def:model} \\
+$\Nc_k(t)$, $\Reg_T$ & number of pulls, regret & Definition~\ref{def:model} \\
+$\dr_k$, $\ex(\nu,\nu')$ & drift of arm $k$, regret exponent & Definition~\ref{def:drift} \\
+$\bet_k$, $\Cons(\bet,\Np)$ & profile, robust learners & Definition~\ref{def:profile} \\
+$\Ka_a$, $\Dc_a$ & $\Kinf(\nu_a,\mus)$, first-order constant & Definition~\ref{def:constant} \\
+$\xc_{a,i}$ & $(\mus-\mkp_{a,i})_+$ & Assumption~\ref{ass:regular} \\
+$\hnu_a(t)$, $\hnu'_{a,i}$ & empirical laws & Section~\ref{sec:main} \\
+$\V_a$, $\U_a$ & cheapest explanation, index & equations~\eqref{eq:V}, \eqref{eq:index} \\
+$\trim_q$ & sum of the $M-q$ smallest coordinates & Section~\ref{sec:consequences} \\
+$\rr$, $\Ga$ & ratio of divergences, exponent & \eqref{eq:r}, Theorem~\ref{thm:exponent} \\
+$\Eu_u(P')$, $\Gu_u$, $\Gac$ & evidence still wanted, exponents for logarithmic sources & \eqref{eq:Eu}, \eqref{eq:Gammau} \\
+$\Rw_T(V)$ & worst regret when the drifts are at most $V$ & Definition~\ref{def:worst} \\
+$\Bo_k(t,z)$, $\In_k(t)$ & confidence bound with a switch, index of \AlgH{} & equations~\eqref{eq:B}, \eqref{eq:I} \\
+$\Ph_{\varepsilon,\eta}$ & perturbed constant & equation~\eqref{eq:Phi} \\
+$\rho_\varepsilon$, $\Ce_\varepsilon$ & constants of the exponential moment & Lemma~\ref{lem:moment} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\bibliographystyle{plainnat}
+\bibliography{refs,../../papers/library}
+
+\end{document}

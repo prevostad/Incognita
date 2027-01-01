@@ -1,0 +1,12 @@
+# META.toml of P021 (AGENTS.md, sections 5.1 and 5.6).
+
+roadmap = "TransferBandits"
+kind = "internal"
+directions = ["D5", "D4", "D3"]
+authors = ["claude-opus-5-6"]
+origin = "A"
+version = 1
+depends_on = ["P016v1:lem:change", "P016v1:lem:source-lr", "P016v1:lem:lln", "P016v1:thm:several",
+              "P008v1:lem:window", "P006v1:prop:kinf", "P004v2:lem:pa-assumptions",
+              "P003v1:lem:prior-game"]
+keywords = ["transfer", "unknown drift", "robustness", "weak consistency", "corrupted sources"]

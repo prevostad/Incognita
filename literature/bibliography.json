@@ -8903,6 +8903,32 @@
     },
     "version": ""
   },
+  "L15": {
+    "uri": "https://arxiv.org/abs/1511.00048",
+    "citation": {
+      "id": "L15",
+      "type": "paper-conference",
+      "title": "The Pareto Regret Frontier for Bandits",
+      "author": [
+        {
+          "family": "Lattimore",
+          "given": "Tor"
+        }
+      ],
+      "container-title": "Advances in Neural Information Processing Systems 28 (NIPS 2015)",
+      "issued": {
+        "date-parts": [
+          [
+            2015
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "1511.00048"
+    },
+    "version": "v1"
+  },
   "L16": {
     "uri": "https://proceedings.mlr.press/v49/lattimore16.html",
     "citation": {
@@ -13814,6 +13840,40 @@
       "doi": "10.1609/aaai.v34i04.6176"
     },
     "version": ""
+  },
+  "ZZX25": {
+    "uri": "https://arxiv.org/abs/2507.02762",
+    "citation": {
+      "id": "ZZX25",
+      "type": "article",
+      "title": "Contextual Online Pricing with (Biased) Offline Data",
+      "author": [
+        {
+          "family": "Zhang",
+          "given": "Yixuan"
+        },
+        {
+          "family": "Zhu",
+          "given": "Ruihao"
+        },
+        {
+          "family": "Xie",
+          "given": "Qiaomin"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "issued": {
+        "date-parts": [
+          [
+            2025
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2507.02762"
+    },
+    "version": "v1"
   },
   "ZZX26": {
     "uri": "https://arxiv.org/abs/2603.18514",
