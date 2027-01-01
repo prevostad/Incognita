@@ -11,6 +11,9 @@
 
 Not read.
 
+As reported by [KK23, §1, the text after Corollary 3.10, and §4] (v5, text layer; Claude Opus 5.6 (bibliographer), 2027-01-01): for two Bernoulli arms with means of sum $1$ and the
+uniform prior on which arm is better, the myopic player is Bayes optimal, and the leading term of the Bayesian pseudoregret is $.265\sqrt T$ ($.530\sqrt T$ for rewards $\pm1$).
+
 ## Techniques
 
 Not read.
@@ -18,3 +21,5 @@ Not read.
 ## Where Incognita uses it
 
 `papers/P001-minimax-constant/`: thm:bounds, Main result, Closest known, Attribution.
+
+`catalogue/attribution/P017.md`: earlier source, through [KK23], of the value 0.265 (0.530) after `prop:known-average`.
