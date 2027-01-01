@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.robustConstant"
+module = "Incognita.TransferBandits.RobustProfile"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:constant"
+meaning = "The constant D_a(c) = (1/K_a) sup over s in [0,mu*]^M of 1 - beta_a(mu* - s) - sum_i c_i K_inf(nu'_(a,i), s_i), with K_a = K_inf(nu_a, mu*)."
+conventions = "A real number. K_inf is dInf unitLaws (laws of mean > mu), equal to the paper's infimum (mean >= mu) for levels below 1, and finite there; K_a > 0 for a suboptimal arm (toReal_dInf_bestMean_pos); the supremum is over a nonempty set bounded by 1 (le_one_of_mem_robustConstant)."
+source = "[INC-P021, def:constant]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.robustConstant_zero", "Incognita.TransferBandits.robustConstant_le"]
+exclusion = []
+non_vacuity = []

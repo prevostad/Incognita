@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.sourceRegret"
+module = "Incognita.TransferBandits.RobustProfile"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:model"
+meaning = "The regret R_T = sum_k (mu* - mu_k) E[N_k(T)] of a learner with a source strategy at an instance."
+conventions = "The expectation of onlineRegret under sourceGame; equal to the sum of the gaps times the expected counts (sourceRegret_eq_sum), and at most T (sourceRegret_le)."
+source = "[INC-P021, def:model]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.sourceRegret_eq_sum"]
+exclusion = []
+non_vacuity = []

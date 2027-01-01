@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsRobustUnder"
+module = "Incognita.TransferBandits.RobustProfile"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:profile"
+meaning = "The class C(beta, N') of robust learners: at every instance of Theta with a single best arm k, the regret exponent is at most beta_k(delta_k)."
+conventions = "The learner is a sequence that may depend on the horizon; the source strategy is any sequence of size maps (their measurability, or the size rule, is a hypothesis of the statements)."
+source = "[INC-P021, def:profile]"
+
+[checks]
+witness = ["Incognita.P021.klucbLearner_isRobustUnder"]
+known_cases = ["Incognita.TransferBandits.isRobustUnder_zero_iff", "Incognita.TransferBandits.isRobustUnder_one"]
+exclusion = ["Incognita.TransferBandits.not_isRobustUnder_of_lt"]
+non_vacuity = []

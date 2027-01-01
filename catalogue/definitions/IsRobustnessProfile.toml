@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsRobustnessProfile"
+module = "Incognita.TransferBandits.RobustProfile"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:profile"
+meaning = "A profile: for each arm k, a function beta_k from [0,1]^M to [0,1], nondecreasing in each coordinate."
+conventions = "beta : alpha -> (sigma -> R) -> R; only its values on the box matter. Nondecreasing in each coordinate is monotone for the product order. Not the IsProfile of BatchedBandits, which is another object."
+source = "[INC-P021, def:profile]"
+
+[checks]
+witness = ["Incognita.TransferBandits.isRobustnessProfile_const"]
+known_cases = []
+exclusion = ["Incognita.TransferBandits.not_isRobustnessProfile_one_sub"]
+non_vacuity = []

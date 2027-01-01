@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.regretExponent"
+module = "Incognita.TransferBandits.RobustProfile"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:drift"
+meaning = "The regret exponent limsup_T log(1 v R_T) / log T of a learner with a source strategy at an instance."
+conventions = "A real limsup along the natural numbers; the sequence is in [0,1] for laws on [0,1] (log_sourceRegret_div_mem_Icc), so it is not a junk value. Equivalent form: regretExponent_le_iff."
+source = "[INC-P021, def:drift]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.regretExponent_nonpos_iff", "Incognita.TransferBandits.regretExponent_mem_Icc"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.NoJumpAt"
+module = "Incognita.TransferBandits.RobustProfile"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "ass:regular"
+meaning = "Case (B) of the assumption: the function f on the box has no jump at the value x of the coordinate i, uniformly in the other coordinates."
+conventions = "Written with epsilon and h: for every eps > 0 there is h > 0 such that |f z - f z'| <= eps for all z, z' of the box equal off i, with z_i = x and |z'_i - z_i| <= h."
+source = "[INC-P021, ass:regular]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.noJumpAt_of_continuousOn"]
+exclusion = ["Incognita.TransferBandits.not_noJumpAt_step"]
+non_vacuity = []

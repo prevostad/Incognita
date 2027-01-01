@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.robustLevelIndex"
+module = "Incognita.TransferBandits.RobustTransfer"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:robust"
+meaning = "The index for given sizes, empirical laws and level l = log t: the supremum of the mu in [0,1) with n K_inf(P, mu) + V(mu) <= l."
+conventions = "A real number in [0,1]; the set contains 0 when the observations are in [0,1] (zero_mem_robustLevelIndex), so the supremum is not that of the empty set."
+source = "[INC-P021, def:robust]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.robustLevelIndex_zero", "Incognita.TransferBandits.robustLevelIndex_mem_Icc"]
+exclusion = []
+non_vacuity = []
