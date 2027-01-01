@@ -23,11 +23,7 @@ programme in the purchases.
 * `exists_finset_mem_purchaseSet_iff`: the constraints (Step 3 of the paper).
 * `exists_klBer_half_eq`: the Bernoulli laws at a prescribed divergence of `Ber(1/2)`.
 * `exists_bernoulliSourceModel`: the model (Step 4 of the paper).
-* `value_none_le`, `le_value_none`: the value as a linear programme.
-
-Draft (not reviewed, namespace `Incognita.Exploration.P018`), complete and without `sorry`. It waits
-for the pull request of `price_lower`, which moves it to `Incognita/P018/`.
--/
+* `value_none_le`, `le_value_none`: the value as a linear programme. -/
 
 @[expose] public section
 
@@ -35,9 +31,7 @@ open MeasureTheory Bandits Incognita.TransferBandits
 
 open scoped ENNReal NNReal unitInterval
 
-namespace Incognita.Exploration.P018
-
-open Incognita.P018
+namespace Incognita.P018
 
 section Constraints
 
@@ -315,7 +309,7 @@ lemma value_none_le {c : ℝ} (hc : 0 ≤ c) {x : Fin d → ℝ} (hx0 : 0 ≤ x)
     M.value none (fun _ ↦ ENNReal.ofReal c) ≤ ENNReal.ofReal ((∑ l, x l) / 4) := by
   classical
   let y : α → ℝ≥0 := fun k ↦ if h : k ≠ b then (x (e.symm ⟨k, h⟩)).toNNReal else 0
-  have hy (l) : (y (e l) : ℝ) = x l := by 
+  have hy (l) : (y (e l) : ℝ) = x l := by
     simpa [y, (e l).property] using hx0 l
   refine (iInf₂_le y fun ϑ hϑ ↦ ?_).trans_eq ?_
   · obtain ⟨j, rfl⟩ := halt ▸ hϑ
@@ -339,4 +333,4 @@ lemma le_value_none {c : ℝ} (hc : 0 ≤ c) {B : ℝ}
 
 end Model
 
-end Incognita.Exploration.P018
+end Incognita.P018

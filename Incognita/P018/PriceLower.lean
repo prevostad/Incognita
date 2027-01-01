@@ -5,8 +5,9 @@ Authors: Incognita contributors
 -/
 module
 
-public import Exploration.P018.PriceModel
 public import Incognita.P018.Exchange
+public import Incognita.P018.PriceModel
+import Incognita.P016.LearnerRate
 import Incognita.P018.ExplorationRun
 import Incognita.P018.ValuesAgree
 
@@ -23,11 +24,7 @@ purchases that suffice, and its regret is at least the price of the path.
 * `eventually_le_integral_evidence`: the mean numbers of pulls of a consistent learner provide the
   evidence `log T` against every alternative (Step 8 of the paper).
 * `purchasePrice_le_of_monotone`: mean numbers of pulls that nearly suffice bound the price.
-* `price_lower` [INC-P018, thm:price(ii)].
-
-Draft (not reviewed, namespace `Incognita.Exploration.P018`), complete and without `sorry`. It waits
-for the pull request of `price_lower`, which moves it to `Incognita/P018/`.
--/
+* `price_lower` [INC-P018, thm:price(ii)]. -/
 
 @[expose] public section
 
@@ -35,9 +32,7 @@ open MeasureTheory Bandits Filter Incognita.TransferBandits
 
 open scoped ENNReal NNReal Topology unitInterval
 
-namespace Incognita.Exploration.P018
-
-open Incognita.P018
+namespace Incognita.P018
 
 section Game
 
@@ -71,15 +66,15 @@ lemma ae_sourceCount_eq [Finite ι] (n : ℕ → ι → ℕ) (π : PriorDataAlgo
     (T : ℕ) (θ : Θ) :
     ∀ᵐ x ∂(priorGame (M.sourcePrior (fun T ↦ constSize (n T)) T θ) (M.target θ) π T),
       ∀ j, sourceCount j x.1 = n T j := by
-  have hA : MeasurableSet {s : Source ι | s.1 = n T}ᶜ :=
-    (measurable_fst (measurableSet_singleton (n T))).compl
-  have h0 : M.sourcePrior (fun T ↦ constSize (n T)) T θ {s : Source ι | s.1 = n T}ᶜ = 0 := by
-    rw [StructuredModel.sourcePrior, sourceLaw, Measure.map_apply
-      (measurable_sourceData (isSizeRule_constSize (n T)).measurable) hA]
-    exact measure_mono_null (fun ω hω ↦ hω rfl) measure_empty
-  rw [← priorGame_preimage_fst _ (M.target θ) π T hA] at h0
-  filter_upwards [measure_eq_zero_iff_ae_notMem.1 h0] with x hx j
-  exact congrFun (Set.notMem_compl_iff.1 hx) j
+  refine ae_all_iff.2 fun j ↦ ?_
+  let f : ℕ → ℝ≥0∞ := fun i ↦ if i = n T j then 0 else 1
+  have hf : Measurable fun s : Source ι ↦ f (sourceCount j s) :=
+    (measurable_of_countable f).comp ((measurable_pi_apply j).comp measurable_fst)
+  have h := (P016.lintegral_comp_sourceCount_constSize (M.target θ) (M.source θ) n (fun _ ↦ π) T j
+    f).trans (ite_eq_left rfl)
+  filter_upwards [(lintegral_eq_zero_iff (hf.comp measurable_fst)).1 h] with x hx
+  by_contra hne
+  simp [f, hne] at hx
 
 open Classical in
 /-- [INC-P018, proof of Theorem `thm:price`(ii), Step 8] For deterministic sizes, along horizons at
@@ -607,4 +602,4 @@ theorem price_lower {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
   · rw [← Finset.sum_div, div_le_iff₀ hAr0]
     exact hr1 i hi
 
-end Incognita.Exploration.P018
+end Incognita.P018

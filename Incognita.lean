@@ -859,6 +859,8 @@ public import Incognita.P018.NoPriorData
 public import Incognita.P018.NoUniformLearner
 public import Incognita.P018.OnePlan
 public import Incognita.P018.OneTolerance
+public import Incognita.P018.PriceLower
+public import Incognita.P018.PriceModel
 public import Incognita.P018.PriceUpper
 public import Incognita.P018.ProductValue
 public import Incognita.P018.PurchaseSet
