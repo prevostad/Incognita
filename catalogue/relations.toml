@@ -899,3 +899,30 @@ lean = "Incognita.StochasticBandits.Relations.kurtosisLaws_exclusions_of_largest
 justification = "P005 prop:kinfty (i), every atom of a law of H_kappa has a mass at most q_kappa, implies P007 lem:kurt (iv): a Dirac mass has an atom of mass 1 > q_kappa, and a Bernoulli law of parameter p in H_kappa has p <= q_kappa and 1 - p <= q_kappa, so p (1 - p) >= q_kappa (1 - q_kappa) = 1 / (kappa + 3). Same hypothesis kappa > 1 and same constant 1 / (kappa + 3); P005 is about all the laws of the class"
 date = "2027-01-01"
 by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P012.regret_lower_of_finite_confusing"
+to = "Incognita.P012.single_confusing_bound"
+lean = "Incognita.BatchedBandits.Relations.single_confusing_bound_of_finite_confusing"
+justification = "P012 prop:lower (ii), the bound x C on the liminf when the confusing instances are finitely many, applied to the class {theta, lambda}, on which the learner is still consistent, gives the bound x Delta_b / KL(theta_b, lambda_b) for lambda alone, in any class; the value of C(theta) with one confusing instance is a linear program with one constraint. Same constant, same x >= 1. The frozen proof already goes this way"
+date = "2027-01-01"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P012.single_confusing_bound"
+to = "Incognita.P012.twoInstance_regret_lower"
+lean = "Incognita.BatchedBandits.Relations.twoInstance_regret_lower_of_single_confusing_bound"
+justification = "P012 cor:two (i) is the case of the class Theta_p, where theta^p is the only confusing instance of theta^0 and changes one arm (twoInstance_bhattacharyya), with C(theta^0) = 1 / (2 k_p) (twoInstance_constants): same constant x / (2 k_p), same x >= 1"
+date = "2027-01-01"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P012.regret_limsup_bhattacharyya"
+to = "Incognita.P012.twoFull_regret_lower"
+lean = "Incognita.BatchedBandits.Relations.twoFull_regret_lower_of_bhattacharyya"
+justification = "P012 thm:fluct implies cor:twofull (i): the case of the class Theta_(q,r), b the second arm, with KL = kl(q, r), gap 1/2 - q and the same constant x^2 (1/2 - q) / (kl(q, r) + 2 (x - 1) Bh); the strict inequality with x C(theta^q) is the last claim of the theorem (two_mul_chernoffCoeff_half_le_klDiv)"
+date = "2027-01-01"
+by = "claude-opus-5-6"
