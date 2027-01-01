@@ -175,6 +175,20 @@ lemma isBelowTarget_hist_iff {g : Grid K} (hD : D.IsSchedule g)
     pullCount_eq_pullCount' (O := IT.obs) (R' := IT.feedback)]
   rfl
 
+/-- **The leaders of a run** are those of the true stacks and of the counts at `s_k`. -/
+lemma currentLeader_hist {g : Grid K} (hD : D.IsSchedule g)
+    (hrew : ∀ n, IT.feedback n ω = X (IT.action n ω) (pullCount IT.action (IT.action n ω) n ω))
+    {k n : ℕ} (hk : 1 ≤ k) (h1 : D.stop k ≤ n) (h2 : n < D.stop (k + 1)) :
+    currentLeader e box β₀ D u (IT.hist n ω) =
+      leader e box β₀ u X (fun c ↦ pullCount IT.action c (D.stop k) ω) (D.testLevel k) := by
+  have hp : D.period n = k := (hD.period_eq_iff hk).2 ⟨h1, h2⟩
+  have hc : HY.count (IT.hist n ω) (D.stop k) = fun c ↦ pullCount IT.action c (D.stop k) ω :=
+    funext fun c ↦ HY.count_history (O := IT.obs) (A := IT.action) (Y := IT.feedback) (ω := ω) h1 c
+  rw [currentLeader, hp, hc]
+  exact leader_congr e box β₀ u (fun c i hi ↦
+    (histStack_history_eq (A := fun t _ ↦ IT.action t ω) (Y := fun t _ ↦ IT.feedback t ω)
+      (ω := (fun _ ↦ 0, fun i c ↦ X c i)) hrew h1 hi).symm) _
+
 omit [DecidableEq α] in
 /-- [INC-P019, proof of Lemma `lem:service`] A target is at least `2 m_i`. -/
 lemma two_mul_numDuels_le_target (hβ : 1 ≤ β₀) (X : α → ℕ → ℝ) (N : α → ℕ) (j : ℕ) (φ : ℝ) (i : ℕ)

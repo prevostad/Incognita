@@ -263,7 +263,7 @@ lemma measureReal_sum_duelPulls_le {c d : α} (hne : c ≠ d) (j : ℕ) {n : ℕ
 
 /-- [INC-P019, proof of Lemma `lem:errors`, Step 2] The exponents of the bounds on `ℬ³_j`, for `j`
 large: `J_j / T_j²`, `m_j / T_j²` and `m_j / β_j` are at least of the order of `j^{3/8}`. -/
-private lemma exists_exponents_atypical (hβ : 1 ≤ β₀) : ∃ a : ℝ, 0 < a ∧ ∀ᶠ j : ℕ in atTop,
+lemma exists_exponents_atypical (hβ : 1 ≤ β₀) : ∃ a : ℝ, 0 < a ∧ ∀ᶠ j : ℕ in atTop,
     0 < numMeanDuels j ∧ 0 < numDuels β₀ j ∧
     Real.exp (-2 * numMeanDuels j / (duelLength β₀ j : ℝ) ^ 2) ≤
       Real.exp (-a * (j : ℝ) ^ (3 / 8 : ℝ)) ∧
@@ -381,7 +381,7 @@ end Law
 /-! ### The failures -/
 
 /-- [INC-P019, proof of Lemma `lem:errors`] The union bound over the pairs of arms. -/
-private lemma measureReal_le_card_sq_mul {Ω α : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+lemma measureReal_le_card_sq_mul {Ω α : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] [Fintype α] [Nonempty α] {B : Set Ω} {E : α → α → Set Ω}
     (hB : ∀ ω ∈ B, ∃ c d, ω ∈ E c d) {ε : ℝ} (hε : 0 ≤ ε) (hE : ∀ c d, P.real (E c d) ≤ ε) :
     P.real B ≤ (Fintype.card α : ℝ) ^ 2 * ε := by

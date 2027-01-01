@@ -918,6 +918,7 @@ public import Incognita.P019.ExactFragile
 public import Incognita.P019.FiniteMeans
 public import Incognita.P019.FragileGrid
 public import Incognita.P019.FragileStage
+public import Incognita.P019.GuardGain
 public import Incognita.P019.GuardSize
 public import Incognita.P019.LiftRuns
 public import Incognita.P019.LowerBound
@@ -925,6 +926,7 @@ public import Incognita.P019.OneSidedLearner
 public import Incognita.P019.Planning
 public import Incognita.P019.PriceLower
 public import Incognita.P019.RegularPairs
+public import Incognita.P019.ScheduleTransfer
 public import Incognita.P019.ThreeLaws
 public import Incognita.P019.Votes
 public import Incognita.P019.Witnesses
