@@ -974,6 +974,11 @@ public import Statements.P019.exact_fragile_growth
 public import Statements.P019.exact_guard
 public import Statements.P019.exact_strong_guard
 public import Statements.P019.exists_box_iff
+public import Statements.P019.families_bounded
+public import Statements.P019.families_exp_family
+public import Statements.P019.families_gaussian
+public import Statements.P019.families_heavy_tails
+public import Statements.P019.families_transfer
 public import Statements.P019.finite_means
 public import Statements.P019.gain_rejection
 public import Statements.P019.gain_size

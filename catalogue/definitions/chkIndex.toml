@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.chkIndex"
+module = "Incognita.StochasticBandits.FirstOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P019-sequential-to-batched"
+label = "cor:families"
+meaning = "The index of Cowan, Honda and Katehakis for Gaussian laws with unknown means and variances, at Lean round n after the history h: top for an arm pulled at most twice, and otherwise the empirical mean plus S_a sqrt(n^(2 / (N_a - 2)) - 1), with S_a^2 the empirical variance (normalised by N_a)."
+conventions = "n is the number of rounds played; N_a = pullCount' n h a; S_a^2 is the variance of LMLExplore's empiricalLaw of the rewards of a in h. The value top makes the policy pull every arm three times first, in an order given by the tie rule."
+source = "[CHK18, (13)]; [INC-P019, Corollary cor:families(c)]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.measurable_chkIndex"]
+known_cases = ["Incognita.StochasticBandits.chkIndex_eq_top_iff", "Incognita.StochasticBandits.variance_empiricalLaw_hist"]
+exclusion = []
+non_vacuity = ["Incognita.P019.families_gaussian_satisfiable"]

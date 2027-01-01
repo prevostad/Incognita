@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.kinfIndex"
+module = "Incognita.StochasticBandits.FirstOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P019-sequential-to-batched"
+label = "cor:families"
+meaning = "The index of KL_inf-UCB for a class of laws F and a level g, at Lean round n after the history h: top for an arm not yet pulled, and otherwise sup {mu real : N_a dInf F (P_a) mu <= g(n, N_a)} in EReal (the supremum of the empty set is bot), with P_a the empirical law of the rewards of a in h."
+conventions = "P005's klucbKurtIndex for a general class. n is the number of rounds played; N_a = pullCount' n h a; P_a is LMLExplore's empiricalLaw; the product is computed in ENNReal and compared with ofReal g. dInf uses the laws of mean larger than mu, [AJK21] those of mean at least mu: the supremum is the same when the infimum of [AJK21] is attained."
+source = "[AJK21, Algorithm 1]; [INC-P019, Corollary cor:families(d)]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.StochasticBandits.klucbKurtIndex_eq_kinfIndex", "Incognita.StochasticBandits.kinfIndex_eq_top_iff"]
+exclusion = []
+non_vacuity = ["Incognita.P019.families_heavy_tails_satisfiable"]

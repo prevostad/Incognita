@@ -929,9 +929,11 @@ public import Incognita.P019.ThreeLaws
 public import Incognita.P019.Votes
 public import Incognita.P019.Witnesses
 public import Incognita.P019.WitnessesBoxes
+public import Incognita.P019.WitnessesFamilies
 public import Incognita.StochasticBandits.AnytimeGame
 public import Incognita.StochasticBandits.AnytimeGameChecks
 public import Incognita.StochasticBandits.ExpFamilyClasses
+public import Incognita.StochasticBandits.FirstOrderIndices
 public import Incognita.StochasticBandits.FollowTheGame
 public import Incognita.StochasticBandits.FollowTheGameChecks
 public import Incognita.StochasticBandits.GravesLai
