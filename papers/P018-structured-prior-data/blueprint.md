@@ -133,6 +133,7 @@ and its witness is `Incognita.P018.<name>_satisfiable`, in `Incognita/P018/Witne
 | lem:epochs | proved | `Incognita.P018.late_explorations` | in `Incognita/P018/LateExplorations.lean` and `Incognita/P018/EpochRun.lean`, as in the paper. The paper uses without comment that an epoch is its exploration followed by one phase, a commitment or UCB1, until its end: this is `Incognita.P018.exists_epoch_end`. Steps 1 and 2 are `Incognita.P018.lintegral_epochRegret_le`, for fixed source data, with the facts on a stopped exploration that `lem:risk` uses too (`Incognita.P018.onlineRegret_restart_ucb`, `Incognita.P018.setLIntegral_exp_laplaceEvidence_le`, `Incognita.P018.setLIntegral_shift_eq`). The number of epochs is `Incognita.P018.cast_le_two_mul_log_logEpoch_sq`: `u ≤ 2 (log L_u)²`, from `w_u ≤ log L_u`, in place of `C L^{1/8} log L` (for convenience). Claim (a) is `Incognita.P018.anytimePlanTestCommit_consistent`, and Step 3 is `Incognita.P018.measure_exists_not_good_le`. That the divergences are continuous and that `θ ∈ Θ_1` are not used |
 | thm:price | proved | `Incognita.P018.price_upper` | (i), in `Incognita/P018/PriceUpper.lean`, as in the paper, for `Anytime Plan-Test-Commit` with a slow schedule. Step 1 is `Incognita.P018.onlineCount_lt_of_mem_aptExploration` (an arm is pulled in an exploration below its goals only), `Incognita.P018.exists_runTarget_le_add` (the targets hardly decrease) and `Incognita.P018.aptLateRegret_le_sum`; Step 2 is `Incognita.P018.eventually_aptLateRegret_le`. The value at the sizes `N'(T)/L` is compared with that at `c_T` by the convexity of the closed value (`Incognita.P018.closedValue_mul_le`), in place of its uniform continuity (for convenience) |
 | thm:price | proved | `Incognita.P018.price_lower` | (ii), in `Incognita/P018/PriceModel.lean` (the constraints, the model and its values) and `Incognita/P018/PriceLower.lean` (the rest), with the decomposition of the paper. Step 3 is `Incognita.P018.exists_lt_purchasePrice` and `Incognita.P018.exists_finset_mem_purchaseSet_iff` (the constraints of `P_i`, from the Minkowski-Weyl theorem of Tau Ceti), Step 4 is `Incognita.P018.exists_bernoulliSourceModel`, Step 5 is `Incognita.P018.log_floor_exp_mem`, Step 6 is `Incognita.P018.one_le_information_mul` and `Incognita.P018.le_sum_of_one_le_information`, and Steps 7 and 8 are `Incognita.P018.integral_onlineCount_mono`, `Incognita.P018.eventually_le_integral_evidence` and `Incognita.P018.purchasePrice_le_of_monotone`. Differences, for convenience: the horizons are `⌊exp(s_{i+1} A^r)⌋` and the sizes powers of an integer `A`, so that the upper bound of the values is exact; one large `r` replaces the limits along a subsequence, with purchases that suffice up to a factor `1 - ε` |
+| prop:three | proved | `Incognita.P018.three_scenarios` | in `Incognita/P018/ThreeScenarios.lean`. (eq:numbers) is `Incognita.P018.threeScenario_divergences`, Step 1 is `Incognita.P018.value_threeScenario_le`, Step 2 is `Incognita.P018.eventually_le_integral_evidence_of_le_mul` (the lemma of `thm:price`(ii), now for sizes at most `A log T`), and Steps 3 to 5 are `Incognita.P018.three_scenarios_arith`. Differences, for convenience: the constraints are linear, so the proof is on the mean numbers of pulls and the truncated variable `z` is not needed; the values at `T_i` and `T_i²` are only bounded from above, by `ϱ_2` and `Δ_3/(2 κ_{3,2})`, so their continuity is not used. That the sizes are `0` before `T_1` is not used |
 | thm:finite | theorem | `lower_finite` (i), `finite_upper` (ii) | frozen; decisions 28, 32 |
 | prop:literal | proposition | `literal_failure` | frozen; decisions 5, 33 |
 | prop:fixed | proposition | `fixed_parameters` | frozen; decision 34 |
@@ -594,14 +595,8 @@ never a hypothesis: it follows from `θ ∈ Θ`, and `mean_tv_kl`, `model_contin
 
 ## Plan of the next pull requests
 
-Every result of the paper has its frozen statements. Three of them remain to prove:
-`three_scenarios`, `literal_failure` and `fixed_parameters`.
-
-1. `three_scenarios` can use two lemmas of `Incognita/P018/PriceLower.lean`: `integral_onlineCount_mono` (the mean
-   numbers of pulls of an anytime learner grow with the horizon) and `eventually_le_integral_evidence` (they provide
-   the evidence `log T`). The second one asks for sizes at most `log T`: at the horizons `T_i` the size is
-   `⌈log T_i/κ'_1(θ, ϑ_2)⌉`, and the alternative `ϑ_1` has no divergence at the source. It also needs numerical
-   bounds of logarithms.
+Every result of the paper has its frozen statements. Two of them remain to prove:
+`literal_failure` and `fixed_parameters`.
 
 ## Open problems
 
