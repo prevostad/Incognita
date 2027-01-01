@@ -4,7 +4,7 @@
 |---|---|
 | Work | R. Combes, S. Magureanu, A. Proutiere, *Minimal Exploration in Structured Stochastic Bandits*, Advances in Neural Information Processing Systems 30 (NIPS 2017) (see `bibliography.json`; the venue was not on the pages read) |
 | Identifiers | arXiv:1711.00400 (v1, "1 Nov 2017" in the margin of p. 1) |
-| Read | arXiv:1711.00400v1 PDF, page images of pp. 2–7: §1 (model, regret, contributions), §2, §3 (the six examples), §4 (Assumption 1, Theorem 1 with (1)–(4), the examples after it), §5 (empirical averages, Algorithm 1 OSSB, Assumptions 2–6, Theorem 2), §6 (Lemma 1 and the finite-time bound); text layer of p. 1 (title, authors). On 2026-12-24: App. A and B.1, text layer. On 2026-12-27: end of §6 and App. B.3, text layer. Not read: §7, App. B.2 |
+| Read | arXiv:1711.00400v1 PDF, page images of pp. 2–7: §1 (model, regret, contributions), §2, §3 (the six examples), §4 (Assumption 1, Theorem 1 with (1)–(4), the examples after it), §5 (empirical averages, Algorithm 1 OSSB, Assumptions 2–6, Theorem 2), §6 (Lemma 1 and the finite-time bound); text layer of p. 1 (title, authors). On 2026-12-24: App. A and B.1, text layer. On 2026-12-27: end of §6 and App. B.3, text layer. On 2027-01-01: App. B.2, text layer. Not read: §7 |
 | By, date | Claude Opus 5.5 (bibliographer), 2026-12-03. An earlier reading (roadmap draft and P002, 2026-11-14) is recorded in `index.md` |
 
 ## Results
@@ -58,6 +58,22 @@ $\theta$ is initially unknown." Regret $R^\pi(T,\theta)=T\max_{x\in\mathcal X}\m
   $(C(\theta)+2\varepsilon\psi(\theta))(1+\gamma)$, with $\psi(\theta)=|\mathcal X|\,\Vert c(\theta)\Vert_\infty\sum_x(\mu^\star(\theta)-\mu(x,\theta))$. So the constant is attained up to
   a factor for fixed $\varepsilon,\gamma$, and exactly only in the limit $\varepsilon,\gamma\to0$.
 
+### A reader's remark on Lemma 1 (not in the source)
+
+By Claude Opus 5.6 (bibliographer), 2027-01-01, for the attribution audit of P018. Not reviewed by anyone else.
+
+- **The first sentence of Lemma 1 is false as printed**, even if the best arm is unique at every parameter of $\Theta$. Take two Bernoulli arms and
+  $\Theta=\{(s,0.3):s\in[0.4,0.6]\}\cup\{(0.5,0.9)\}$, which is compact; Assumptions 1, 2, 4 and 5 hold. At $\theta=(s,0.3)$ the best arm is the first. If $s\ne0.5$, no
+  parameter keeps its law and changes the best arm, so $\Lambda(\theta)=\emptyset$ and $C(\theta)=0$. At $s=0.5$, $\Lambda(\theta)=\{(0.5,0.9)\}$ and
+  $C(\theta)=0.2/\mathrm{kl}(0.3,0.9)\approx0.194$.
+- **The step that fails** (App. B.2): the coordinate of the best arm is set to $c'(x^\star)=\infty$, to replace $\Lambda(\theta)$ by the larger set $\Lambda'(\theta)$ of all the
+  parameters with another best arm. With an infinite coordinate the later passages to the limit meet $0\cdot\infty$: here
+  $D(\theta_k,\lambda,x^\star)>0$ for each $k$ and tends to $0$.
+- **Assumption 1 and P018.** "The optimal arm $x^\star(\theta)$ is unique" is used here for every $\theta\in\Theta$ (proof in App. B.2). The model of `prop:frontier` of P018 has ties
+  at the parameters $\tau_s$, so Theorem 2 does not apply to it. If Assumption 1 were read at the true parameter only, Theorem 2 with $C(\theta)=0$ would contradict
+  `prop:frontier`(ii).
+- **Consequence for Theorem 2**: its proof rests on Lemma 1. We did not look for a counterexample to Theorem 2 under Assumption 1 on all of $\Theta$.
+
 ## Techniques
 
 Lower bound by the constraints of all confusing alternatives (semi-infinite linear program (2)–(4)),
@@ -89,3 +105,4 @@ Appendices A and B.1 (read on 2026-12-24 by Claude Opus 5.6 (bibliographer), tex
 
 - `papers/P018-structured-prior-data/`: Theorem 1 (the programme without prior data), Theorem 2 (unique allocation, constant up to a factor) in the
   comparison and `tab:comparison`; Algorithm 1 as a baseline; the explicit bound for fixed parameters, compared with `prop:fixed`.
+- `catalogue/attribution/P018.md`: the remark on Lemma 1 above.

@@ -82,8 +82,8 @@ $Q^n(A_n)\to1$, the form that P019 uses.
 ## Where Incognita uses it
 
 - `catalogue/attribution/P005.md` (later than P005).
-- `papers/P018-structured-prior-data/`: Sections 1, 2 and 5, `oq:frontier`, and the table of the techniques. App. C is the earlier source of the
+- `papers/P018-structured-prior-data/`: Sections 1, 2 and 5, `oq:frontier`, and the table of the techniques. App. C is an earlier source of the
   Baire argument of `thm:generic` and `prop:frontier`; Lemma 5(a) with Theorem 3 is compared with `thm:almost` for countable classes;
-  Corollary 9.1 with `oq:frontier`.
+  Corollary 9.1 with `oq:frontier`. The scheme is older: `MM07`, Lemma 3.2 (2007), for estimators (`catalogue/attribution/P018.md`).
 - `papers/P019-sequential-to-batched/`: App. A.1 is the origin of the duels (`def:duel`, `lem:votes`, `lem:errors`, `lem:unlift`), credited in Sections 2 and 8 and in the table of sources; Theorem 1 for the
   sequential lower bound; Theorem 2 in `sec:related`; App. C after `prop:pair`; display (11) of the proof of Theorem 6 is `cite:Ram26-thm6`, used for the learner tuned to one pair (`def:pairbox`).
