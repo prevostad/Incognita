@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:price]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.classPriceFactor_unitLaws_le"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.price_lower_satisfiable", "Incognita.P019.price_upper_satisfiable"]

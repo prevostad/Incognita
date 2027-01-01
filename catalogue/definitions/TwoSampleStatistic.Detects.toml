@@ -8,7 +8,7 @@ conventions = "The samples have the product law; C is positive (a constant C <= 
 source = "[INC-P019, Definition def:guard, (G1)]"
 
 [checks]
-witness = []
+witness = ["Incognita.P019.detects_meanGuard"]
 known_cases = []
 exclusion = ["Incognita.BatchedBandits.not_isGuard_zero"]
 non_vacuity = []

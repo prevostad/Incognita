@@ -6,6 +6,8 @@ Authors: Incognita contributors
 module
 
 public import Incognita.BatchedBandits.LiftLevels
+public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Dirac
+public import Incognita.P006.KnownCases
 public import Incognita.P014.Witnesses
 
 /-! # Joint satisfiability of the hypotheses of the frozen statements of P019
@@ -13,13 +15,20 @@ public import Incognita.P014.Witnesses
 For each frozen statement `Incognita.Statements.P019.<name>`, the lemma `<name>_satisfiable` gives
 an explicit instance satisfying all its hypotheses at once (AGENTS.md §6.4).
 
-The class is `bernLaws`, the Bernoulli laws `Ber(q)` with `q ∈ [0, 1)`. LMLExplore's KL-UCB, for two
-arms, is an optimal box on it (`isOptimalBox_klucb`), and all its pairs `(Ber(p), u)` with
+The common class is `bernLaws`, the Bernoulli laws `Ber(q)` with `q ∈ [0, 1)`. LMLExplore's KL-UCB,
+for two arms, is an optimal box on it (`isOptimalBox_klucb`), and all its pairs `(Ber(p), u)` with
 `p < u < 1` are regular (`isRegularPair_bernLaws`). The instance is
 `Incognita.P000.exampleBandit = (Ber(0.7), Ber(0.5))` on `Bool`, whose arm `false` is sub-optimal.
 The grids are the doubly exponential grid `t_ℓ = 2^{2^{ℓ-1}}` (`Incognita.P011.dexpTwo`), with limit
 `2` and long batches, and, for the lower bounds, the sequential grid. The batched learners are HY
-and KL-UCB. -/
+and KL-UCB.
+
+Theorems `thm:schedule` and `thm:exact` need more:
+* `meanGuard` is a strong guard for `bernLaws` (`isStrongGuard_meanGuard`);
+* the schedule of `Lift_3` on `dexpTwo` is admissible (`isAdmissible_threeEnds_dexpTwo`);
+* `fragileLaws` is a fragile class of laws on `[0, 1]` (`isFragile_fragileLaws`), and on its
+  instances `(P_i, Q)` the learner `firstRewardAlg true false` of `𝓜_0` has bounded costs
+  (`integral_pullCount_firstRewardAlg_le`). -/
 
 @[expose] public section
 
@@ -163,17 +172,23 @@ lemma iSup_pairBandit (P Q : Measure ℝ) :
   have hb : BddAbove (Set.range fun b ↦ (pairBandit P Q b)[id]) := Set.finite_range _ |>.bddAbove
   exact max_le (le_ciSup hb 0) (le_ciSup hb 1)
 
+/-- **Witness** of `IsLogarithmicBox`: KL-UCB for two arms is a logarithmic box on every class of
+laws on `[0, 1]`. -/
+lemma isLogarithmicBox_klucb {F : Set (Measure ℝ)} (hF : F ⊆ unitLaws) :
+    IsLogarithmicBox F (klucb : Algorithm Unit (Fin 2) ℝ) := by
+  intro P hP Q hQ _ _ hPQ
+  have hP' := (hF hP).2
+  have hQ' := (hF hQ).2
+  refine ⟨exists_klucb_le_log _ (Fin.forall_fin_two.2 ⟨hP', hQ'⟩) ?_,
+    exists_klucb_le_log _ (Fin.forall_fin_two.2 ⟨hQ', hP'⟩) ?_⟩
+  · rw [gap, iSup_pairBandit, max_eq_right hPQ.le]
+    exact sub_pos.2 hPQ
+  · rw [gap, iSup_pairBandit, max_eq_left hPQ.le]
+    exact sub_pos.2 hPQ
+
 /-- **Witness** of `IsOptimalBox`: KL-UCB for two arms is an optimal box on `bernLaws`. -/
 lemma isOptimalBox_klucb : IsOptimalBox bernLaws (klucb : Algorithm Unit (Fin 2) ℝ) where
-  isLogarithmicBox P hP Q hQ _ _ hPQ := by
-    have hP' := (bernLaws_subset_unitLaws hP).2
-    have hQ' := (bernLaws_subset_unitLaws hQ).2
-    refine ⟨exists_klucb_le_log _ (Fin.forall_fin_two.2 ⟨hP', hQ'⟩) ?_,
-      exists_klucb_le_log _ (Fin.forall_fin_two.2 ⟨hQ', hP'⟩) ?_⟩
-    · rw [gap, iSup_pairBandit, max_eq_right hPQ.le]
-      exact sub_pos.2 hPQ
-    · rw [gap, iSup_pairBandit, max_eq_left hPQ.le]
-      exact sub_pos.2 hPQ
+  isLogarithmicBox := isLogarithmicBox_klucb bernLaws_subset_unitLaws
   boxRate_le P hP Q hQ _ _ hPQ := by
     have hP' := (bernLaws_subset_unitLaws hP).2
     have hQ' := (bernLaws_subset_unitLaws hQ).2
@@ -399,5 +414,718 @@ lemma finite_means_satisfiable :
   ⟨id, dexpTwo, exampleBandit, false, two_le_card_bool, fun _ ht ↦ one_pos.trans_le ht, tendsto_id,
     dexpTwo_ratio_le, fun b ↦ ⟨isLawClass_bernLaws.isProbabilityMeasure _ (exampleBandit_mem b),
       isLawClass_bernLaws.integrable _ (exampleBandit_mem b)⟩, exampleBandit_gap⟩
+
+/-! ### A strong guard -/
+
+/-- The guard of the proof of Proposition `prop:guards`(a) for laws on `[0, 1]`: with the means
+`ȳ` and `z̄` of the two samples, `Ψ(y; z) = n (1 + log (1 / (1 - z̄)))` if `ȳ < z̄ < 1`, and `0`
+otherwise. The paper's guard is also `0` if an element of the samples is not in `[0, 1]`, which has
+probability `0` here. -/
+noncomputable def meanGuard : TwoSampleStatistic where
+  toFun n n' y z := if (∑ i, y i) / n < (∑ i, z i) / n' ∧ (∑ i, z i) / n' < 1 then
+    (n * (1 - Real.log (1 - (∑ i, z i) / n'))).toNNReal else 0
+  measurable n n' := by
+    have hy : Measurable fun x : (Fin n → ℝ) × (Fin n' → ℝ) ↦ (∑ i, x.1 i) / n := by fun_prop
+    have hz : Measurable fun x : (Fin n → ℝ) × (Fin n' → ℝ) ↦ (∑ i, x.2 i) / n' := by fun_prop
+    exact Measurable.ite ((measurableSet_lt hy hz).inter (measurableSet_lt hz measurable_const))
+      (by fun_prop) measurable_const
+
+lemma meanGuard_apply (n n' : ℕ) (y : Fin n → ℝ) (z : Fin n' → ℝ) :
+    meanGuard n n' y z = if (∑ i, y i) / n < (∑ i, z i) / n' ∧ (∑ i, z i) / n' < 1 then
+      (n * (1 - Real.log (1 - (∑ i, z i) / n'))).toNNReal else 0 := rfl
+
+/-- Hoeffding's inequality for the mean of `n` independent variables of law `Ber(q)`, on each side
+(`s = 1` and `s = -1`). -/
+lemma measureReal_pi_bernoulli_le (q : I) {n : ℕ} (hn : 1 ≤ n) {δ : ℝ} (hδ : 0 ≤ δ) {s : ℝ}
+    (hs : s ^ 2 = 1) :
+    (Measure.pi fun _ : Fin n ↦ Ber((1 : ℝ), 0, q)).real {z | δ ≤ s * ((∑ i, z i) / n - q)} ≤
+      Real.exp (-(2 * δ ^ 2 * n)) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have h0 : HasSubgaussianMGF (fun x : ℝ ↦ s * (x - q)) (1 / 4) Ber((1 : ℝ), 0, q) := by
+    have h := (hasSubgaussianMGF_of_mem_Icc_zero_one (μ := Ber((1 : ℝ), 0, q)) aemeasurable_id
+      (bernoulliMeasure_mem_unitLaws q).2).const_mul s
+    rw [integral_bernoulli] at h
+    have hc : (⟨s ^ 2, sq_nonneg s⟩ * (1 / 4) : ℝ≥0) = 1 / 4 := NNReal.eq (by
+      change s ^ 2 * ((1 / 4 : ℝ≥0) : ℝ) = _
+      rw [hs, one_mul])
+    rwa [hc] at h
+  have hX (i : Fin n) : HasSubgaussianMGF (fun z : Fin n → ℝ ↦ s * (z i - q)) (1 / 4)
+      (Measure.pi fun _ : Fin n ↦ Ber((1 : ℝ), 0, q)) := by
+    refine HasSubgaussianMGF.of_map (X := fun x : ℝ ↦ s * (x - q)) (Y := fun z : Fin n → ℝ ↦ z i)
+      (measurable_pi_apply i).aemeasurable ?_
+    rwa [(measurePreserving_eval (fun _ : Fin n ↦ Ber((1 : ℝ), 0, q)) i).map_eq]
+  have h := HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun (s := Finset.univ)
+    (iIndepFun_pi (μ := fun _ : Fin n ↦ Ber((1 : ℝ), 0, q)) (X := fun _ x ↦ s * (x - q))
+      fun _ ↦ by fun_prop) (c := fun _ ↦ 1 / 4) (fun i _ ↦ hX i) (ε := n * δ) (by positivity)
+  convert h using 2
+  · ext z
+    have : ∑ i, s * (z i - q) = n * (s * ((∑ i, z i) / n - q)) := by
+      rw [← Finset.mul_sum, Finset.sum_sub_distrib]
+      simp
+      field_simp
+    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, this, mul_le_mul_iff_right₀ hn0]
+  · simp
+    field_simp
+    ring
+
+/-- **(G1)** for `meanGuard`, with a constant larger than `log (1 / (1 - q)) ≥ 𝒦(Ber(p), q)`. -/
+lemma detects_meanGuard {p q : I} (hpq : (p : ℝ) < q) (hq : (q : ℝ) < 1) :
+    meanGuard.Detects Ber((1 : ℝ), 0, p) Ber((1 : ℝ), 0, q) (1 / 2 - Real.log (1 - q)) := by
+  have hq0 : 0 < 1 - (q : ℝ) := sub_pos.2 hq
+  have hlog : Real.log (1 - q) ≤ 0 := Real.log_nonpos hq0.le (by linarith [q.property.1])
+  refine ⟨by linarith, ?_⟩
+  set δ := min (((q : ℝ) - p) / 2) ((1 - q) / 2) with hδ
+  have hδ0 : 0 < δ := lt_min (by linarith) (by linarith)
+  have hδ1 : δ ≤ ((q : ℝ) - p) / 2 := min_le_left _ _
+  have hδ2 : δ ≤ (1 - (q : ℝ)) / 2 := min_le_right _ _
+  set C := max (1 / (2 * δ ^ 2)) 9 with hC
+  have hC9 : 9 ≤ C := le_max_right _ _
+  have hC0 : 0 < C := by linarith
+  refine ⟨C, hC0, fun n n' hn hnn' ↦ ?_⟩
+  have hn0 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hnn : (n : ℝ) ≤ n' := by exact_mod_cast hnn'
+  set μ := Measure.pi fun _ : Fin n ↦ Ber((1 : ℝ), 0, p)
+  set ν := Measure.pi fun _ : Fin n' ↦ Ber((1 : ℝ), 0, q)
+  -- if the two means are close to `p` and `q`, the guard is passed
+  have hsub : {x : (Fin n → ℝ) × (Fin n' → ℝ) |
+      (meanGuard n n' x.1 x.2 : ℝ) < (1 / 2 - Real.log (1 - q)) * n} ⊆
+      ({y | δ ≤ 1 * ((∑ i, y i) / n - p)} ×ˢ Set.univ ∪
+        Set.univ ×ˢ {z | δ ≤ 1 * ((∑ i, z i) / n' - q)}) ∪
+        Set.univ ×ˢ {z | δ ≤ -1 * ((∑ i, z i) / n' - q)} := by
+    rintro ⟨y, z⟩ h
+    by_contra hout
+    simp only [Set.mem_union, Set.mem_prod, Set.mem_ofPred_eq, Set.mem_univ, and_true, true_and,
+      not_or, not_le] at hout
+    obtain ⟨⟨h1, h2⟩, h3⟩ := hout
+    have h : (meanGuard n n' y z : ℝ) < (1 / 2 - Real.log (1 - q)) * n := h
+    refine absurd h (not_lt.2 ?_)
+    have hz : 0 < 1 - (∑ i, z i) / n' := by linarith
+    have hl : Real.log (1 - (∑ i, z i) / n') ≤ Real.log (1 - q) + 1 / 2 := by
+      have h4 : Real.log ((1 - (∑ i, z i) / n') / (1 - q)) ≤ (1 - (∑ i, z i) / n') / (1 - q) - 1 :=
+        Real.log_le_sub_one_of_pos (div_pos hz hq0)
+      have h5 : (1 - (∑ i, z i) / n') / (1 - q) - 1 ≤ 1 / 2 := by
+        rw [sub_le_iff_le_add, div_le_iff₀ hq0]
+        linarith
+      rw [Real.log_div hz.ne' hq0.ne'] at h4
+      linarith
+    have hc : (∑ i, y i) / n < (∑ i, z i) / n' ∧ (∑ i, z i) / n' < 1 :=
+      ⟨by linarith, by linarith⟩
+    rw [meanGuard_apply, ite_eq_left hc]
+    refine le_trans ?_ (Real.le_coe_toNNReal _)
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_left (by linarith) (by linarith)
+  have hexp {m : ℕ} (hm : (n : ℝ) ≤ m) :
+      Real.exp (-(2 * δ ^ 2 * m)) ≤ Real.exp (-(2 * δ ^ 2 * n)) :=
+    Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left hm (by positivity)))
+  have hpow : (n : ℝ) ^ (1 / C) ≤ 1 + 2 * δ ^ 2 * n := by
+    have h1 := rpow_one_add_le_one_add_mul_self (s := (n : ℝ) - 1) (by linarith)
+      (p := 1 / C) (by positivity) (by rw [div_le_one hC0]; linarith)
+    have h2 : 1 / C ≤ 2 * δ ^ 2 := by
+      rw [one_div_le hC0 (by positivity)]
+      exact le_max_left _ _
+    have h3 : 1 / C * ((n : ℝ) - 1) ≤ 2 * δ ^ 2 * n :=
+      mul_le_mul h2 (by linarith) (by linarith) (by positivity)
+    rw [add_sub_cancel] at h1
+    linarith
+  calc _ ≤ _ := measureReal_mono hsub
+    _ ≤ Real.exp (-(2 * δ ^ 2 * n)) + Real.exp (-(2 * δ ^ 2 * n)) +
+        Real.exp (-(2 * δ ^ 2 * n)) := by
+      refine (measureReal_union_le _ _).trans (add_le_add ((measureReal_union_le _ _).trans
+        (add_le_add ?_ ?_)) ?_)
+      · rw [measureReal_prod_prod, probReal_univ, mul_one]
+        exact measureReal_pi_bernoulli_le p hn hδ0.le (by norm_num)
+      · rw [measureReal_prod_prod, probReal_univ, one_mul]
+        exact (measureReal_pi_bernoulli_le q (hn.trans hnn') hδ0.le (by norm_num)).trans (hexp hnn)
+      · rw [measureReal_prod_prod, probReal_univ, one_mul]
+        exact (measureReal_pi_bernoulli_le q (hn.trans hnn') hδ0.le (by norm_num)).trans (hexp hnn)
+    _ = 3 * Real.exp 1 * Real.exp (-(1 + 2 * δ ^ 2 * n)) := by
+      have : Real.exp 1 * Real.exp (-(1 + 2 * δ ^ 2 * n)) = Real.exp (-(2 * δ ^ 2 * n)) := by
+        rw [← Real.exp_add]
+        congr 1
+        ring
+      linear_combination (-3) * this
+    _ ≤ C * Real.exp (-(n : ℝ) ^ (1 / C)) := by
+      have := Real.exp_one_lt_d9
+      gcongr
+      linarith
+
+/-- **(G2)** for `meanGuard`: `R = Ber(r)` and `R' = Ber(r')` with `q < r' < r`. -/
+lemma reserve_meanGuard {q r : I} (hqr : (q : ℝ) < r) (hr : (r : ℝ) < 1) :
+    ∃ R' ∈ bernLaws, (q : ℝ) < R'[id] ∧ ∃ f : ℝ → ℝ, Measurable f ∧ (∀ y, 0 < f y) ∧
+      R' = Ber((1 : ℝ), 0, r).withDensity (fun y ↦ ENNReal.ofReal (f y)) ∧
+      ∃ η : ℝ, 0 < η ∧ η ≤ 1 / 4 ∧ ∀ n' : ℕ, 1 ≤ n' → ∃ A : Set (Fin n' → ℝ), MeasurableSet A ∧
+        1 - η⁻¹ * Real.exp (-(η * n')) ≤ (Measure.pi fun _ : Fin n' ↦ Ber((1 : ℝ), 0, q)).real A ∧
+        ∀ z ∈ A, ∀ n : ℕ, 1 ≤ n → ∀ y : Fin n → ℝ,
+          η * Real.exp (η * meanGuard n n' y z) ≤ ∏ i, f (y i) ∨ meanGuard n n' y z = 0 := by
+  have hq0 : 0 ≤ (q : ℝ) := q.property.1
+  have hr0 : 0 < (r : ℝ) := hq0.trans_lt hqr
+  set t : ℝ := ((q : ℝ) + r) / 2 with ht
+  have htI : t ∈ Set.Icc (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
+  have ht0 : 0 < t := by linarith
+  have ht1 : 0 < 1 - t := by linarith
+  have hr1 : 0 < 1 - (r : ℝ) := by linarith
+  -- `m` is the level under which the mean of `z` stays
+  set m : ℝ := (q + t) / 2 with hm
+  have hm1 : 0 < 1 - m := by linarith
+  set a := Real.log (t / r) with ha
+  set b := Real.log ((1 - t) / (1 - r)) with hb
+  have ha1 : 1 - r / t ≤ a := by
+    have := Real.one_sub_inv_le_log_of_pos (div_pos ht0 hr0)
+    rwa [inv_div] at this
+  have hb1 : 1 - (1 - r) / (1 - t) ≤ b := by
+    have := Real.one_sub_inv_le_log_of_pos (div_pos ht1 hr1)
+    rwa [inv_div] at this
+  have hab : a ≤ b := (Real.log_nonpos (by positivity) ((div_le_one hr0).2 (by linarith))).trans
+    (Real.log_nonneg ((one_le_div hr1).2 (by linarith)))
+  set κ := m * a + (1 - m) * b with hκ
+  have hκ0 : 0 < κ := by
+    have h1 : 0 < (r - t) * (t - m) / (t * (1 - t)) :=
+      div_pos (mul_pos (by linarith) (by linarith)) (mul_pos ht0 ht1)
+    have h2 : m * (1 - r / t) + (1 - m) * (1 - (1 - r) / (1 - t)) =
+        (r - t) * (t - m) / (t * (1 - t)) := by
+      field_simp
+      ring
+    have h3 := mul_le_mul_of_nonneg_left ha1 (show 0 ≤ m by linarith)
+    have h4 := mul_le_mul_of_nonneg_left hb1 hm1.le
+    linarith
+  set Λ := 1 - Real.log (1 - m) with hΛ
+  have hΛ1 : 1 ≤ Λ := by
+    have := Real.log_nonpos hm1.le (by linarith)
+    linarith
+  set η := min (1 / 4) (min (2 * (m - q) ^ 2) (κ / Λ)) with hη
+  have hmq : 0 < m - q := by linarith
+  have hη0 : 0 < η := lt_min (by norm_num) (lt_min (by positivity) (by positivity))
+  have hη1 : η ≤ 1 / 4 := min_le_left _ _
+  have hη2 : η ≤ 2 * (m - q) ^ 2 := (min_le_right _ _).trans (min_le_left _ _)
+  have hη3 : η * Λ ≤ κ :=
+    (le_div_iff₀ (by linarith)).1 ((min_le_right _ _).trans (min_le_right _ _))
+  refine ⟨Ber((1 : ℝ), 0, ⟨t, htI⟩), ⟨_, by linarith, rfl⟩, by rw [integral_bernoulli]; linarith,
+    fun y ↦ Real.exp (y * a + (1 - y) * b), by fun_prop, fun _ ↦ Real.exp_pos _, ?_, η, hη0, hη1,
+    fun n' hn' ↦ ⟨{z | (∑ i, z i) / n' < m}, measurableSet_lt (by fun_prop) measurable_const, ?_,
+      fun z hz n hn y ↦ ?_⟩⟩
+  · -- the density at `1` is `t / r`, and at `0` it is `(1 - t) / (1 - r)`
+    have h1 : Real.exp (1 * a + (1 - 1) * b) * r = t := by
+      rw [one_mul, sub_self, zero_mul, add_zero, ha, Real.exp_log (by positivity)]
+      field_simp
+    have h0 : Real.exp (0 * a + (1 - 0) * b) * (1 - r) = 1 - t := by
+      rw [zero_mul, sub_zero, one_mul, zero_add, hb, Real.exp_log (by positivity)]
+      field_simp
+    refine Measure.ext_of_lintegral _ fun φ hφ ↦ ?_
+    rw [lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) hφ, bernoulliMeasure_def,
+      bernoulliMeasure_def, lintegral_add_measure, lintegral_add_measure]
+    simp only [lintegral_smul_measure, lintegral_dirac, Pi.mul_apply, ENNReal.smul_def, smul_eq_mul]
+    have e (x : unitInterval) : ((unitInterval.toNNReal x : ℝ≥0) : ℝ≥0∞) = ENNReal.ofReal x :=
+      (ENNReal.ofReal_coe_nnreal (p := unitInterval.toNNReal x)).symm
+    have e1 : (unitInterval.toNNReal r : ℝ≥0∞) * ENNReal.ofReal (Real.exp (1 * a + (1 - 1) * b))
+        = unitInterval.toNNReal ⟨t, htI⟩ := by
+      rw [e, e, ← ENNReal.ofReal_mul hr0.le, mul_comm, h1]
+    have e0 : (unitInterval.toNNReal (unitInterval.symm r) : ℝ≥0∞)
+        * ENNReal.ofReal (Real.exp (0 * a + (1 - 0) * b))
+        = unitInterval.toNNReal (unitInterval.symm ⟨t, htI⟩) := by
+      rw [e, e, unitInterval.coe_symm_eq, unitInterval.coe_symm_eq, ← ENNReal.ofReal_mul hr1.le,
+        mul_comm, h0]
+    rw [← mul_assoc, ← mul_assoc, e1, e0]
+  · have h1 := measureReal_pi_bernoulli_le q hn' hmq.le (s := 1) (by norm_num)
+    have h2 : {z : Fin n' → ℝ | (∑ i, z i) / n' < m} =
+        {z | m - q ≤ 1 * ((∑ i, z i) / n' - q)}ᶜ := by
+      ext z
+      simp
+    rw [h2, probReal_compl_eq_one_sub (measurableSet_le measurable_const (by fun_prop))]
+    have h3 : Real.exp (-(2 * (m - q) ^ 2 * n')) ≤ η⁻¹ * Real.exp (-(η * n')) := by
+      have h4 : Real.exp (-(2 * (m - q) ^ 2 * n')) ≤ Real.exp (-(η * n')) := by gcongr
+      exact h4.trans (le_mul_of_one_le_left (Real.exp_pos _).le
+        ((one_le_inv₀ hη0).2 (by linarith)))
+    linarith
+  · by_cases hc : (∑ i, y i) / n < (∑ i, z i) / n' ∧ (∑ i, z i) / n' < 1
+    · left
+      have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+      have hz : (∑ i, z i) / n' < m := hz
+      have h1 : (meanGuard n n' y z : ℝ) ≤ n * Λ := by
+        rw [meanGuard_apply, ite_eq_left hc, Real.coe_toNNReal']
+        refine max_le (mul_le_mul_of_nonneg_left ?_ hn0.le) (by positivity)
+        have := Real.log_le_log hm1 (show 1 - m ≤ 1 - (∑ i, z i) / n' by linarith)
+        linarith
+      have h2 : ∑ i, (y i * a + (1 - y i) * b) =
+          n * ((∑ i, y i) / n * a + (1 - (∑ i, y i) / n) * b) := by
+        rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul, Finset.sum_sub_distrib]
+        simp
+        field_simp
+      have h3 : κ ≤ (∑ i, y i) / n * a + (1 - (∑ i, y i) / n) * b := by
+        nlinarith [hc.1.trans hz]
+      rw [← Real.exp_sum, h2]
+      refine (mul_le_of_le_one_left (Real.exp_pos _).le (by linarith)).trans
+        (Real.exp_le_exp.2 ?_)
+      calc η * (meanGuard n n' y z : ℝ) ≤ η * (n * Λ) := by gcongr
+        _ = n * (η * Λ) := by ring
+        _ ≤ _ := by gcongr; exact hη3.trans h3
+    · right
+      exact ite_eq_right hc
+
+/-- **Witness** of `IsGuard` and `IsStrongGuard`: `meanGuard` is a strong guard for `bernLaws`. -/
+lemma isStrongGuard_meanGuard : IsStrongGuard bernLaws meanGuard := by
+  have h : ∀ P ∈ bernLaws, ∀ Q ∈ bernLaws, P[id] < Q[id] →
+      ∃ c, dInf bernLaws P Q[id] < ENNReal.ofReal c ∧ meanGuard.Detects P Q c := by
+    rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hpq
+    rw [integral_bernoulli, integral_bernoulli] at hpq
+    refine ⟨_, ?_, detects_meanGuard hpq hq⟩
+    have hq0 : 0 < 1 - (q : ℝ) := sub_pos.2 hq
+    have hlog : Real.log (1 - q) ≤ 0 := Real.log_nonpos hq0.le (by linarith [q.property.1])
+    rw [integral_bernoulli, dInf_bernLaws hpq.le hq]
+    refine (Incognita.P006.KnownCases.klBer_le_ofReal_log hpq.le hq).trans_lt
+      ((ENNReal.ofReal_lt_ofReal_iff (by linarith)).2 ?_)
+    rw [Real.log_div (by linarith) hq0.ne']
+    have : Real.log (1 - p) ≤ 0 := Real.log_nonpos (by linarith) (by linarith [p.property.1])
+    linarith
+  refine ⟨⟨fun P hP Q hQ hPQ ↦ ?_, fun P hP Q hQ hPQ ↦ ?_, ?_⟩, h⟩
+  · obtain ⟨c, hc, -⟩ := h P hP Q hQ hPQ
+    exact (hc.trans ENNReal.ofReal_lt_top).ne
+  · obtain ⟨c, -, hc⟩ := h P hP Q hQ hPQ
+    exact ⟨c, hc⟩
+  · rintro _ ⟨r, hr, rfl⟩ _ ⟨q, hq, rfl⟩ hqr
+    rw [integral_bernoulli, integral_bernoulli] at hqr
+    rw [integral_bernoulli]
+    exact reserve_meanGuard hqr hr
+
+/-! ### An admissible schedule -/
+
+/-- A crude bound of the number of samples of a test, for `β₀ = 1`. -/
+lemma maxSamples_one_le {j : ℕ} (hj : 1 ≤ j) : Lift.maxSamples 1 j ≤ 48 * j ^ 2 := by
+  have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast hj
+  have hlog : 0 ≤ Real.log j := Real.log_nonneg hj1
+  have hβ : 1 ≤ Lift.beta 1 j := by unfold Lift.beta; linarith
+  have hη : Lift.eta 1 j ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hβ (by norm_num)
+  have hm : Lift.numDuels 1 j ≤ 3 * j := by
+    refine Nat.ceil_le.2 ?_
+    push_cast
+    exact mul_le_mul (by linarith) (div_le_self (by linarith) hβ) (by positivity) (by norm_num)
+  have hT : Lift.duelLength 1 j ≤ 4 * j := by
+    have h1 : Real.exp (Lift.beta 1 j) ≤ Real.exp 1 * j := by
+      have h2 : Lift.beta 1 j ≤ 1 + Real.log j := by unfold Lift.beta; linarith
+      refine (Real.exp_le_exp.2 h2).trans_eq ?_
+      rw [Real.exp_add, Real.exp_log (by linarith)]
+    refine Nat.ceil_le.2 (h1.trans ?_)
+    push_cast
+    have := Real.exp_one_lt_d9
+    gcongr
+    linarith
+  calc Lift.maxSamples 1 j ≤ 4 * (3 * j) * (4 * j) := by unfold Lift.maxSamples; gcongr
+    _ = 48 * j ^ 2 := by ring
+
+/-- **Witness** of `LiftSchedule.IsAdmissible`: the schedule of `Lift_3` on the grid
+`t_ℓ = 2^{2^{ℓ-1}}`, for `β₀ = 1`; here `A = 2` and `k₀ = 6`. -/
+lemma isAdmissible_threeEnds_dexpTwo :
+    (LiftSchedule.threeEnds dexpTwo).IsAdmissible (Fintype.card Bool) 1 := by
+  have ht {k : ℕ} (hk : 1 ≤ k) : dexpTwo.t k = 2 ^ 2 ^ (k - 1) := Grid.doublyExp_t hk
+  have hl {k : ℕ} (hk : 1 ≤ k) : Real.log (dexpTwo.t k) = 2 ^ (k - 1) * Real.log 2 := by
+    rw [ht hk]
+    push_cast
+    rw [Real.log_pow]
+    push_cast
+    ring
+  have hlev {k : ℕ} (hk : 1 ≤ k) : (LiftSchedule.threeEnds dexpTwo).level
+      ((LiftSchedule.threeEnds dexpTwo).stop k) =
+        (LiftSchedule.threeEnds dexpTwo).testLevel k := rfl
+  refine ⟨⟨2, 6, by norm_num, by norm_num, fun k hk ↦ ⟨?_, ?_⟩⟩, fun δ _ ↦ ?_⟩
+  · rw [hlev (by omega), LiftSchedule.threeEnds_testLevel _ (by omega),
+      LiftSchedule.threeEnds_testLevel _ (by omega)]
+    refine Nat.ceil_le.2 ?_
+    push_cast
+    have h1 := Nat.le_ceil (Real.log (dexpTwo.t (k + 2)))
+    have h2 : Real.log (dexpTwo.t (k + 1 + 2)) = 2 * Real.log (dexpTwo.t (k + 2)) := by
+      rw [hl (by omega), hl (by omega), show k + 1 + 2 - 1 = (k + 2 - 1) + 1 by omega, pow_succ]
+      ring
+    linarith
+  · -- all the rounds of the batch `k + 1` have the level `i_{k+1}`
+    have hall : {t ∈ Finset.Ioc ((LiftSchedule.threeEnds dexpTwo).stop k)
+        ((LiftSchedule.threeEnds dexpTwo).stop (k + 1)) |
+          (LiftSchedule.threeEnds dexpTwo).testLevel (k + 1) ≤
+            (LiftSchedule.threeEnds dexpTwo).level t} =
+        Finset.Ioc (dexpTwo.t k) (dexpTwo.t (k + 1)) := by
+      refine Finset.filter_true_of_mem fun t h ↦ ?_
+      have h' : dexpTwo.t k < t ∧ t ≤ dexpTwo.t (k + 1) := Finset.mem_Ioc.1 h
+      have hb : dexpTwo.batchOf (t - 1) = k + 1 :=
+        dexpTwo.batchOf_eq_iff.2 ⟨by omega, by omega⟩
+      rw [LiftSchedule.threeEnds_testLevel _ (by omega)]
+      simp only [LiftSchedule.threeEnds, Grid.levelThree, hb, le_refl]
+    rw [hall, Nat.card_Ioc, hlev (by omega), LiftSchedule.threeEnds_testLevel _ (by omega)]
+    set j := ⌈Real.log (dexpTwo.t (k + 1 + 2))⌉₊
+    set N := 2 ^ (k - 1) with hN
+    have hN32 : 32 ≤ N := Nat.pow_le_pow_right (n := 2) two_pos (show 5 ≤ k - 1 by omega)
+    have hj1 : 1 ≤ j := Nat.one_le_ceil_iff.2 (dexpTwo.logEnd_pos (by omega))
+    have hj : j ≤ 8 * N := by
+      refine Nat.ceil_le.2 ?_
+      rw [hl (by omega), show k + 1 + 2 - 1 = (k - 1) + 3 by omega, pow_add, hN]
+      push_cast
+      have h1 := Real.log_two_lt_d9
+      have h2 : (0 : ℝ) < 2 ^ (k - 1) := by positivity
+      nlinarith
+    have hpow : ∀ n : ℕ, 32 ≤ n → 6144 * n ^ 2 < 2 ^ n := by
+      intro n hn
+      induction n, hn using Nat.le_induction with
+      | base => norm_num
+      | succ n hn ih =>
+        rw [pow_succ 2 n]
+        nlinarith
+    have h1 : dexpTwo.t k = 2 ^ N := ht (by omega)
+    have h2 : dexpTwo.t (k + 1) = 2 ^ N * 2 ^ N := by
+      rw [ht (by omega), ← pow_add, hN, show k + 1 - 1 = (k - 1) + 1 by omega, pow_succ]
+      congr 1
+      ring
+    have h3 : Fintype.card Bool * Lift.maxSamples 1 j ≤ 6144 * N ^ 2 := by
+      have := (maxSamples_one_le hj1).trans
+        (Nat.mul_le_mul_left 48 (Nat.pow_le_pow_left hj 2))
+      rw [Fintype.card_bool]
+      nlinarith
+    have h4 : 2 ^ N + 2 ^ N ≤ 2 ^ N * 2 ^ N := by
+      have : 2 ≤ 2 ^ N := by
+        calc 2 = 2 ^ 1 := rfl
+          _ ≤ 2 ^ N := Nat.pow_le_pow_right two_pos (by omega)
+      nlinarith
+    have h5 := hpow N hN32
+    rw [h1, h2]
+    omega
+  · filter_upwards [eventually_ge_atTop 1] with k hk
+    rw [LiftSchedule.threeEnds_testLevel _ hk]
+    simp only [LiftSchedule.threeEnds, mul_zero, add_zero, one_mul]
+    exact Nat.le_ceil _
+
+/-! ### A fragile class -/
+
+/-- The points `1 / (i + 3)`, smaller than `1 / 2`. -/
+noncomputable def fragilePoint (i : ℕ) : ℝ := 1 / (i + 3)
+
+lemma fragilePoint_mem (i : ℕ) : fragilePoint i ∈ Set.Icc (0 : ℝ) 1 := by
+  unfold fragilePoint
+  exact ⟨by positivity, (div_le_one (by positivity)).2 (by linarith [Nat.cast_nonneg (α := ℝ) i])⟩
+
+lemma fragilePoint_lt (i : ℕ) : fragilePoint i < 1 / 2 := by
+  unfold fragilePoint
+  exact one_div_lt_one_div_of_lt two_pos (by linarith [Nat.cast_nonneg (α := ℝ) i])
+
+lemma fragilePoint_pos (i : ℕ) : 0 < fragilePoint i := by
+  unfold fragilePoint
+  positivity
+
+/-- The law that charges the point `1 / (i + 3)` with the mass `2^{-(i+1)}`. -/
+noncomputable def fragileMix : Measure ℝ :=
+  Measure.sum fun i : ℕ ↦ (2⁻¹ : ℝ≥0∞) ^ (i + 1) • Measure.dirac (fragilePoint i)
+
+lemma fragileMix_mem : fragileMix ∈ unitLaws := by
+  refine ⟨⟨?_⟩, ?_⟩
+  · simp [fragileMix, Measure.sum_apply _ MeasurableSet.univ, ENNReal.tsum_geometric_add_one,
+      ENNReal.one_sub_inv_two, ENNReal.inv_mul_cancel]
+  · rw [fragileMix, Measure.ae_sum_iff]
+    exact fun i ↦
+      Measure.ae_smul_measure ((ae_dirac_iff measurableSet_Icc).2 (fragilePoint_mem i)) _
+
+lemma fragileMix_singleton (i : ℕ) : fragileMix {fragilePoint i} = (2⁻¹ : ℝ≥0∞) ^ (i + 1) := by
+  rw [fragileMix, Measure.sum_apply _ (measurableSet_singleton _), tsum_eq_single i]
+  · simp
+  · intro j hj
+    have : fragilePoint j ≠ fragilePoint i := fun h ↦ hj (by
+      unfold fragilePoint at h
+      rw [one_div, one_div] at h
+      exact_mod_cast add_right_cancel (inv_injective h))
+    simp [this]
+
+/-- The laws `P^±` of the fragile class: a quarter of `fragileMix`, and the mass `3/4` at `z`. -/
+noncomputable def fragileEnd (z : ℝ) : Measure ℝ :=
+  (1 / 4 : ℝ≥0∞) • fragileMix + (3 / 4 : ℝ≥0∞) • Measure.dirac z
+
+lemma fragileEnd_mem {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) : fragileEnd z ∈ unitLaws :=
+  smul_add_smul_mem_unitLaws fragileMix_mem (dirac_mem_unitLaws hz) (by
+    rw [ENNReal.div_add_div_same, show (1 + 3 : ℝ≥0∞) = 4 by norm_num]
+    exact ENNReal.div_self (by norm_num) (by norm_num))
+
+/-- The mean of `fragileEnd z` is between `3z/4` and `1/4 + 3z/4`. -/
+lemma integral_fragileEnd (z : ℝ) :
+    (fragileEnd z)[id] ∈ Set.Icc (3 / 4 * z) (1 / 4 + 3 / 4 * z) := by
+  have := fragileMix_mem.1
+  have hint : Integrable id fragileMix := Integrable.of_mem_Icc 0 1 aemeasurable_id fragileMix_mem.2
+  have h0 : 0 ≤ ∫ x, id x ∂fragileMix :=
+    integral_nonneg_of_ae (fragileMix_mem.2.mono fun x hx ↦ hx.1)
+  have h1 : ∫ x, id x ∂fragileMix ≤ 1 :=
+    (integral_mono_ae hint (integrable_const 1) (fragileMix_mem.2.mono fun x hx ↦ hx.2)).trans_eq
+      (by simp)
+  have h : (fragileEnd z)[id] = 1 / 4 * ∫ x, id x ∂fragileMix + 3 / 4 * z := by
+    rw [fragileEnd, integral_add_measure (hint.smul_measure (by norm_num))
+      ((integrable_dirac (by simp)).smul_measure (by
+        exact ENNReal.div_ne_top (by norm_num) (by norm_num))),
+      integral_smul_measure, integral_smul_measure, integral_dirac]
+    simp
+  rw [h]
+  constructor <;> linarith
+
+/-- `KL(δ_{1/(i+3)}, P^±) = log 4 + (i + 1) log 2`. -/
+lemma klDiv_fragileEnd {z : ℝ} (hz : z = 0 ∨ z = 1) (i : ℕ) :
+    klDiv (Measure.dirac (fragilePoint i)) (fragileEnd z) =
+      ENNReal.ofReal (Real.log 4 + (i + 1) * Real.log 2) := by
+  have hzI : z ∈ Set.Icc (0 : ℝ) 1 := by rcases hz with rfl | rfl <;> simp
+  have hne : z ≠ fragilePoint i := by
+    have h1 := fragilePoint_pos i
+    have h2 := fragilePoint_lt i
+    rcases hz with rfl | rfl
+    · exact h1.ne
+    · exact fun h ↦ by linarith
+  have := (fragileEnd_mem hzI).1
+  have hval : fragileEnd z {fragilePoint i} = 1 / 4 * (2⁻¹ : ℝ≥0∞) ^ (i + 1) := by
+    simp [fragileEnd, fragileMix_singleton, hne]
+  rw [klDiv_dirac_left (by rw [hval]; simp), measureReal_def, hval]
+  congr 1
+  rw [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_inv,
+    Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
+  simp [Real.log_inv]
+  ring
+
+/-- The fragile class: `P⁻`, `P⁺`, `Q = δ_{1/2}` and the laws `P_i = δ_{1/(i+3)}`. -/
+noncomputable def fragileLaws : Set (Measure ℝ) :=
+  {fragileEnd 0, fragileEnd 1, Measure.dirac (1 / 2)} ∪
+    Set.range fun i ↦ Measure.dirac (fragilePoint i)
+
+lemma fragileLaws_subset_unitLaws : fragileLaws ⊆ unitLaws := by
+  rintro _ ((rfl | rfl | rfl) | ⟨i, rfl⟩)
+  exacts [fragileEnd_mem (by simp), fragileEnd_mem (by simp), dirac_mem_unitLaws (by norm_num),
+    dirac_mem_unitLaws (fragilePoint_mem i)]
+
+lemma isLawClass_fragileLaws : IsLawClass fragileLaws where
+  nonempty := ⟨_, Or.inr ⟨0, rfl⟩⟩
+  isProbabilityMeasure P hP := (fragileLaws_subset_unitLaws hP).1
+  integrable P hP := by
+    have := (fragileLaws_subset_unitLaws hP).1
+    exact Integrable.of_mem_Icc 0 1 aemeasurable_id (fragileLaws_subset_unitLaws hP).2
+
+/-- `P⁺` is the only law of the class with a mean larger than `1/2`. -/
+lemma dInf_fragileLaws (i : ℕ) :
+    dInf fragileLaws (Measure.dirac (fragilePoint i)) (Measure.dirac (1 / 2 : ℝ))[id] =
+      ENNReal.ofReal (Real.log 4 + (i + 1) * Real.log 2) := by
+  have h1 := (integral_fragileEnd 1).1
+  rw [integral_dirac, ← klDiv_fragileEnd (Or.inr rfl) i]
+  refine le_antisymm (dInf_le (Or.inl (Or.inr (Or.inl rfl))) (by simp only [id] at h1 ⊢; linarith))
+    (le_dInf_iff.2 ?_)
+  rintro _ ((rfl | rfl | rfl) | ⟨j, rfl⟩) h
+  · have h0 := (integral_fragileEnd 0).2
+    simp only [id] at h h0
+    linarith
+  · exact le_rfl
+  · rw [integral_dirac] at h
+    exact absurd h (lt_irrefl _)
+  · rw [integral_dirac] at h
+    exact absurd h (fragilePoint_lt j).not_gt
+
+/-- **Witness** of `IsFragile`, with its data. -/
+lemma fragileLaws_data : Measure.dirac (1 / 2 : ℝ) ∈ fragileLaws ∧ fragileEnd 0 ∈ fragileLaws ∧
+    fragileEnd 1 ∈ fragileLaws ∧ (fragileEnd 0)[id] < (Measure.dirac (1 / 2 : ℝ))[id] ∧
+    (Measure.dirac (1 / 2 : ℝ))[id] < (fragileEnd 1)[id] ∧
+    klDiv (Measure.dirac (fragilePoint 0)) (fragileEnd 0) ≠ ⊤ ∧
+    klDiv (Measure.dirac (fragilePoint 0)) (fragileEnd 1) ≠ ⊤ ∧
+    (∀ i, Measure.dirac (fragilePoint i) ∈ fragileLaws ∧
+      (Measure.dirac (fragilePoint i))[id] < (Measure.dirac (1 / 2 : ℝ))[id] ∧
+      dInf fragileLaws (Measure.dirac (fragilePoint i)) (Measure.dirac (1 / 2 : ℝ))[id] ≠ ⊤) ∧
+    Tendsto (fun i ↦ dInf fragileLaws (Measure.dirac (fragilePoint i))
+      (Measure.dirac (1 / 2 : ℝ))[id]) atTop (𝓝 ⊤) ∧
+    limsup (fun i ↦ klDiv (Measure.dirac (fragilePoint i)) (fragileEnd 0) /
+      dInf fragileLaws (Measure.dirac (fragilePoint i)) (Measure.dirac (1 / 2 : ℝ))[id]) atTop ≤ 1 ∧
+    limsup (fun i ↦ klDiv (Measure.dirac (fragilePoint i)) (fragileEnd 1) /
+      dInf fragileLaws (Measure.dirac (fragilePoint i)) (Measure.dirac (1 / 2 : ℝ))[id]) atTop ≤
+        1 := by
+  have h0 := (integral_fragileEnd 0).2
+  have h1 := (integral_fragileEnd 1).1
+  have hQ : (Measure.dirac (1 / 2 : ℝ))[id] = 1 / 2 := integral_dirac _ _
+  simp only [dInf_fragileLaws, klDiv_fragileEnd (Or.inl rfl), klDiv_fragileEnd (Or.inr rfl)]
+  refine ⟨Or.inl (Or.inr (Or.inr rfl)), Or.inl (Or.inl rfl), Or.inl (Or.inr (Or.inl rfl)),
+    by linarith, by linarith, ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top,
+    fun i ↦ ⟨Or.inr ⟨i, rfl⟩, ?_, ENNReal.ofReal_ne_top⟩,
+    ENNReal.tendsto_ofReal_atTop.comp (tendsto_atTop_add_const_left _ _
+      ((tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop).atTop_mul_const
+        (Real.log_pos one_lt_two))),
+    limsup_le_of_le (by isBoundedDefault) (.of_forall fun _ ↦ ENNReal.div_self_le_one),
+    limsup_le_of_le (by isBoundedDefault) (.of_forall fun _ ↦ ENNReal.div_self_le_one)⟩
+  rw [integral_dirac, hQ]
+  exact fragilePoint_lt i
+
+lemma isFragile_fragileLaws : IsFragile fragileLaws := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := fragileLaws_data
+  exact ⟨_, h1, _, h2, _, h3, h4, h5, ⟨_, inferInstance, h6, h7⟩, _, h8⟩
+
+/-! ### A learner of `𝓜_0` with bounded costs on the instances `(P_i, Q)` -/
+
+/-- On an instance of two Dirac laws with one arm `a` of law `δ_y`, `y < 1/2`, and the other of law
+`δ_{1/2}`, the learner `firstRewardAlg true false g` pulls `a` at most `t_1` times. -/
+lemma integral_pullCount_firstRewardAlg_le (g : Grid (Fintype.card Bool)) (ν : Kernel Bool ℝ)
+    [IsMarkovKernel ν] {a : Bool} {y : ℝ} (hy : y < 1 / 2) (ha : ν a = Measure.dirac y)
+    (hb : ∀ b ≠ a, ν b = Measure.dirac (1 / 2)) (t : ℕ) :
+    ∫ ω, (pullCount IT.action a t ω : ℝ)
+      ∂(trajMeasure (firstRewardAlg true false g) (Environment.bandit ν)) ≤ g.t 1 := by
+  set μ := trajMeasure (firstRewardAlg true false g) (Environment.bandit ν)
+  have h := IT.isAlgEnvSeq_trajMeasure (firstRewardAlg true false g) (Environment.bandit ν)
+  have hact : ∀ᵐ ω ∂μ, ∀ n, IT.action n ω =
+      firstRewardNext true false g n (history IT.obs IT.action IT.feedback n ω, IT.obs n ω) := by
+    rw [ae_all_iff]
+    exact fun n ↦ h.action_ae_eq_deterministic n
+  have h1 : 0 < g.t 1 := two_pos.trans_le g.two_le_t_one
+  -- the first reward is the value of the arm `true`
+  have hfb : ∀ᵐ ω ∂μ, (IT.feedback 0 ω < 1 / 2 ↔ a = true) := by
+    have hA : IT.action 0 =ᵐ[μ] fun _ ↦ true := by
+      filter_upwards [hact] with ω hω
+      rw [hω 0, firstRewardNext, dite_eq_right (by omega)]
+    have hmap : μ.map (IT.action 0) = Measure.dirac true := by
+      rw [Measure.map_congr hA, Measure.map_const, measure_univ, one_smul]
+    have hlaw := (Learning.IsAlgEnvSeq.hasCondDistrib_feedback_bandit h 0).hasLaw_comp
+    rw [hmap, Measure.dirac_bind ν.measurable] at hlaw
+    refine (hlaw.ae_iff (p := fun x : ℝ ↦ (x < 1 / 2 ↔ a = true)) ?_).2 ?_
+    · have hms : MeasurableSet {x : ℝ | x < 1 / 2} := measurableSet_Iio
+      exact (measurableSet_setOfPred.1 hms).iff measurable_const
+    · by_cases hat : a = true
+      · rw [← hat, ha, ae_dirac_eq]
+        simpa [hat] using hy
+      · rw [hb true (Ne.symm hat), ae_dirac_eq]
+        simp [hat]
+  have hle : ∀ᵐ ω ∂μ, pullCount IT.action a t ω ≤ g.t 1 := by
+    filter_upwards [hact, hfb] with ω hω h0
+    rw [pullCount_eq_sum, ← Finset.card_filter]
+    refine (Finset.card_le_card (t := Finset.range (g.t 1)) fun n hn ↦ ?_).trans_eq
+      (Finset.card_range _)
+    rw [Finset.mem_range]
+    by_contra hlt
+    have h2 := (Finset.mem_filter.1 hn).2
+    rw [hω n, firstRewardNext, dite_eq_left (not_lt.1 hlt)] at h2
+    split_ifs at h2 with h3
+    · exact absurd (h2.trans (h0.1 h3)) (by simp)
+    · exact h3 (h0.2 h2.symm)
+  refine (integral_mono_of_nonneg (.of_forall fun _ ↦ Nat.cast_nonneg _)
+    (integrable_const (g.t 1 : ℝ)) ?_).trans_eq (by simp)
+  filter_upwards [hle] with ω hω using Nat.cast_le.2 hω
+
+/-- So the costs of this learner on these instances are `o(log t_ℓ)`. -/
+lemma limsup_firstRewardAlg_le (g : Grid (Fintype.card Bool)) (ν : Kernel Bool ℝ)
+    [IsMarkovKernel ν] {a : Bool} {y : ℝ} (hy : y < 1 / 2) (ha : ν a = Measure.dirac y)
+    (hb : ∀ b ≠ a, ν b = Measure.dirac (1 / 2)) (c : ℝ≥0∞) :
+    limsup (fun ℓ ↦ ENNReal.ofReal ((∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
+      ∂(trajMeasure (firstRewardAlg true false g) (Environment.bandit ν))) /
+        Real.log (g.t ℓ))) atTop ≤ c := by
+  have h0 : Tendsto (fun ℓ ↦ ENNReal.ofReal ((g.t 1 : ℝ) / Real.log (g.t ℓ))) atTop (𝓝 0) := by
+    have := ENNReal.tendsto_ofReal (g.tendsto_logEnd_atTop.const_div_atTop (g.t 1 : ℝ))
+    rwa [ENNReal.ofReal_zero] at this
+  refine ((limsup_le_limsup (.of_forall fun ℓ ↦ ENNReal.ofReal_le_ofReal
+    (div_le_div_of_nonneg_right (integral_pullCount_firstRewardAlg_le g ν hy ha hb _)
+      (g.logEnd_nonneg ℓ))) (by isBoundedDefault) (by isBoundedDefault)).trans_eq
+        h0.limsup_eq).trans zero_le
+
+/-! ### Theorems `thm:schedule`, `thm:exact` and `thm:price`, Lemma `lem:params` -/
+
+/-- `Incognita.Statements.P019.schedule_transfer`: `bernLaws`, KL-UCB, `β₀ = 1`, the schedule of
+`Lift_3` on the grid `dexpTwo`, whose confidences are `0`, and the example instance. The three
+alternatives for the guard hold: (a) with `Ψ = 0`, (b) and (c) with `Ψ = meanGuard`. -/
+lemma schedule_transfer_satisfiable :
+    ∃ (F : Set (Measure ℝ)) (_ : Fin (Fintype.card Bool) ≃ Bool) (box : Algorithm Unit (Fin 2) ℝ)
+      (β₀ : ℝ) (g : Grid (Fintype.card Bool)) (D : LiftSchedule) (Ψ : TwoSampleStatistic)
+      (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν) (a : Bool), IsLawClass F ∧ 2 ≤ Fintype.card Bool ∧
+      IsLogarithmicBox F box ∧ 1 ≤ β₀ ∧ D.IsSchedule g ∧ D.IsAdmissible (Fintype.card Bool) β₀ ∧
+      (∀ k, 1 ≤ k → D.conf k = 0) ∧ (IsGuard F Ψ ∧ Tendsto D.conf atTop (𝓝 0)) ∧
+      IsStrongGuard F Ψ ∧ ν ∈ productClass (fun _ ↦ F) ∧ 0 < gap ν a :=
+  ⟨bernLaws, (Fintype.equivFin Bool).symm, klucb, 1, dexpTwo, LiftSchedule.threeEnds dexpTwo,
+    meanGuard, exampleBandit, inferInstance, false, isLawClass_bernLaws, two_le_card_bool,
+    isOptimalBox_klucb.isLogarithmicBox, le_rfl, LiftSchedule.isSchedule_threeEnds _,
+    isAdmissible_threeEnds_dexpTwo, fun _ _ ↦ rfl,
+    ⟨isStrongGuard_meanGuard.toIsGuard, tendsto_const_nhds⟩, isStrongGuard_meanGuard,
+    exampleBandit_mem, exampleBandit_gap⟩
+
+/-- `Incognita.Statements.P019.exact_strong_guard`: `bernLaws`, KL-UCB, `β₀ = 1`, `meanGuard` and,
+for the quantifiers of the conclusion, `x = 2`, the grid `dexpTwo` and the example instance. The
+hypotheses of `exact_guard` hold too. -/
+lemma exact_strong_guard_satisfiable :
+    ∃ (F : Set (Measure ℝ)) (_ : Fin (Fintype.card Bool) ≃ Bool) (box : Algorithm Unit (Fin 2) ℝ)
+      (β₀ : ℝ) (Ψ : TwoSampleStatistic) (x : ℝ) (g : Grid (Fintype.card Bool)) (ν : Kernel Bool ℝ)
+      (_ : IsMarkovKernel ν) (a : Bool), IsLawClass F ∧ 2 ≤ Fintype.card Bool ∧
+      IsLogarithmicBox F box ∧ 1 ≤ β₀ ∧ IsStrongGuard F Ψ ∧ IsGuard F Ψ ∧ 1 ≤ x ∧
+      Tendsto g.ratio atTop (𝓝 x) ∧ g.HasLongBatches ∧ ν ∈ productClass (fun _ ↦ F) ∧
+      0 < gap ν a :=
+  ⟨bernLaws, (Fintype.equivFin Bool).symm, klucb, 1, meanGuard, 2, dexpTwo, exampleBandit,
+    inferInstance, false, isLawClass_bernLaws, two_le_card_bool,
+    isOptimalBox_klucb.isLogarithmicBox, le_rfl, isStrongGuard_meanGuard,
+    isStrongGuard_meanGuard.toIsGuard, one_le_two, tendsto_ratio_doublyExp _,
+    hasLongBatches_doublyExp _, exampleBandit_mem, exampleBandit_gap⟩
+
+/-- `Incognita.Statements.P019.exact_guard`: see `exact_strong_guard_satisfiable`. -/
+alias exact_guard_satisfiable := exact_strong_guard_satisfiable
+
+/-- `Incognita.Statements.P019.exact_fragile`: `fragileLaws`, KL-UCB and `x = 2`. -/
+lemma exact_fragile_satisfiable :
+    ∃ (F : Set (Measure ℝ)) (box : Algorithm Unit (Fin 2) ℝ) (x : ℝ), IsLawClass F ∧
+      2 ≤ Fintype.card Bool ∧ IsLogarithmicBox F box ∧ IsFragile F ∧ 1 ≤ x :=
+  ⟨fragileLaws, klucb, 2, isLawClass_fragileLaws, two_le_card_bool,
+    isLogarithmicBox_klucb fragileLaws_subset_unitLaws, isFragile_fragileLaws, one_le_two⟩
+
+/-- `Incognita.Statements.P019.exact_fragile_growth`: `fragileLaws` with its laws, KL-UCB, `x = 2`,
+the learner `firstRewardAlg true false`, whose costs on the instances `(P_i, Q)` are bounded, and
+`f = 1`. -/
+lemma exact_fragile_growth_satisfiable :
+    ∃ (F : Set (Measure ℝ)) (box : Algorithm Unit (Fin 2) ℝ) (x : ℝ) (Q Pm Pp G : Measure ℝ)
+      (P : ℕ → Measure ℝ) (π : Grid (Fintype.card Bool) → Algorithm Unit Bool ℝ) (f : ℕ → ℝ),
+      IsLawClass F ∧ 2 ≤ Fintype.card Bool ∧ IsLogarithmicBox F box ∧ 1 ≤ x ∧
+      (Q ∈ F ∧ Pm ∈ F ∧ Pp ∈ F ∧ Pm[id] < Q[id] ∧ Q[id] < Pp[id] ∧ klDiv G Pm ≠ ⊤ ∧
+        klDiv G Pp ≠ ⊤ ∧ (∀ i, P i ∈ F ∧ (P i)[id] < Q[id] ∧ dInf F (P i) Q[id] ≠ ⊤) ∧
+        Tendsto (fun i ↦ dInf F (P i) Q[id]) atTop (𝓝 ⊤) ∧
+        limsup (fun i ↦ klDiv (P i) Pm / dInf F (P i) Q[id]) atTop ≤ 1 ∧
+        limsup (fun i ↦ klDiv (P i) Pp / dInf F (P i) Q[id]) atTop ≤ 1) ∧
+      IsProbabilityMeasure G ∧ InfoModel (1 : ℕ∞) π ∧
+      (∀ g : Grid (Fintype.card Bool), Tendsto g.ratio atTop (𝓝 x) → g.HasLongBatches →
+        ∀ (i : ℕ) (ν : Kernel Bool ℝ) [IsMarkovKernel ν] (a : Bool), ν a = P i →
+          (∀ b ≠ a, ν b = Q) →
+            limsup (fun ℓ ↦ ENNReal.ofReal ((∫ ω, (pullCount IT.action a (g.t ℓ) ω : ℝ)
+              ∂(trajMeasure (π g) (Environment.bandit ν))) / Real.log (g.t ℓ))) atTop ≤
+                ENNReal.ofReal (x ^ 2) * (dInf F (P i) Q[id])⁻¹) ∧
+      (∀ t, 1 ≤ t → 0 < f t) ∧
+      (fun t : ℕ ↦ Real.log (f t)) =o[atTop] fun t : ℕ ↦ Real.log t :=
+  ⟨fragileLaws, klucb, 2, _, _, _, _, _, firstRewardAlg true false, fun _ ↦ 1,
+    isLawClass_fragileLaws, two_le_card_bool, isLogarithmicBox_klucb fragileLaws_subset_unitLaws,
+    one_le_two, fragileLaws_data, inferInstance, (infoModel_firstRewardAlg true false).mono zero_le,
+    fun g _ _ i ν _ _ ha hb ↦ limsup_firstRewardAlg_le g ν (fragilePoint_lt i) ha hb _,
+    fun _ _ ↦ one_pos, by simpa only [Real.log_one] using Asymptotics.isLittleO_zero _ _⟩
+
+/-- In the example instance, `𝒦_a > 0` for the sub-optimal arm. -/
+lemma exampleBandit_dInf_pos :
+    0 < dInf bernLaws (exampleBandit false) (⨆ b, (exampleBandit b)[id]) := by
+  rw [Incognita.P006.iSup_bernoulliBandit_bool Incognita.P006.example_means.1,
+    bernoulliBandit_apply]
+  have h1 : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by norm_num
+  have h2 : (7 / 10 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by norm_num
+  refine (pos_iff_ne_zero.2 fun h ↦ ?_).trans_eq
+    (dInf_bernLaws (p := ⟨1 / 2, h1⟩) (u := 7 / 10) (by norm_num) (by norm_num)).symm
+  have := (klBer_eq_zero_iff h1 h2).1 h
+  norm_num at this
+
+/-- `Incognita.Statements.P019.price_lower`: `bernLaws`, `X = 1`, every `k`, HY and the example
+instance. -/
+lemma price_lower_satisfiable :
+    ∃ (F : Set (Measure ℝ)) (X : ℝ) (π : Grid (Fintype.card Bool) → Algorithm Unit Bool ℝ)
+      (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν) (a : Bool), IsLawClass F ∧
+      2 ≤ Fintype.card Bool ∧ 1 ≤ X ∧ (∀ k : ℕ, InfoModel (k : ℕ∞) π) ∧
+      (∀ g ∈ longGridClass (Fintype.card Bool) X,
+        IsConsistentAtBatchEnds (π g) g (productClass (fun _ ↦ F))) ∧
+      ν ∈ productClass (fun _ ↦ F) ∧ 0 < gap ν a ∧ IsRegularPair F (ν a) (⨆ b, (ν b)[id]) ∧
+      0 < dInf F (ν a) (⨆ b, (ν b)[id]) :=
+  ⟨bernLaws, 1, hyFamily, exampleBandit, inferInstance, false, isLawClass_bernLaws,
+    two_le_card_bool, le_rfl, Incognita.P014.hyFamily_price.1,
+    fun g hg ↦ (Incognita.P014.hyFamily_price.2.1 g (longGridClass_subset_gridClass _ _ hg)).mono
+      productClass_bernLaws_subset, exampleBandit_mem, exampleBandit_gap,
+    isRegularPair_exampleBandit, exampleBandit_dInf_pos⟩
+
+/-- `Incognita.Statements.P019.price_upper`: `bernLaws`, KL-UCB, `X = 2`, `β₀ = ε = 1` and, for the
+quantifiers of the conclusion, the grid `dexpTwo` of `𝒢_2` and the example instance. -/
+lemma price_upper_satisfiable :
+    ∃ (F : Set (Measure ℝ)) (_ : Fin (Fintype.card Bool) ≃ Bool) (X : ℝ)
+      (box : Algorithm Unit (Fin 2) ℝ) (β₀ ε : ℝ) (g : Grid (Fintype.card Bool))
+      (ν : Kernel Bool ℝ) (_ : IsMarkovKernel ν) (a : Bool), IsLawClass F ∧
+      2 ≤ Fintype.card Bool ∧ 1 ≤ X ∧ IsOptimalBox F box ∧ 1 ≤ β₀ ∧ 0 < ε ∧
+      g ∈ longGridClass (Fintype.card Bool) X ∧ ν ∈ productClass (fun _ ↦ F) ∧ 0 < gap ν a ∧
+      IsRegularPair F (ν a) (⨆ b, (ν b)[id]) ∧ 0 < dInf F (ν a) (⨆ b, (ν b)[id]) :=
+  ⟨bernLaws, (Fintype.equivFin Bool).symm, 2, klucb, 1, 1, dexpTwo, exampleBandit, inferInstance,
+    false, isLawClass_bernLaws, two_le_card_bool, one_le_two, isOptimalBox_klucb, le_rfl, one_pos,
+    doublyExp_mem_longGridClass _, exampleBandit_mem, exampleBandit_gap,
+    isRegularPair_exampleBandit, exampleBandit_dInf_pos⟩
+
+/-- `Incognita.Statements.P019.params_bounds`: `β₀ = 1` and `j = 1`. -/
+lemma params_bounds_satisfiable : ∃ (β₀ : ℝ) (j : ℕ), 1 ≤ β₀ ∧ 1 ≤ j := ⟨1, 1, le_rfl, le_rfl⟩
 
 end Incognita.P019

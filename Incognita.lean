@@ -103,6 +103,7 @@ public import Incognita.ForMathlib.Analysis.PSeries
 public import Incognita.ForMathlib.Analysis.ParametricExpIntegral
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.CommonMinorant
+public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Dirac
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.StrictConvex
 public import Incognita.ForMathlib.MeasureTheory.Integral.ExpTail
 public import Incognita.ForMathlib.MeasureTheory.Integral.LintegralSq

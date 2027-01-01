@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:levels]"
 witness = ["Incognita.BatchedBandits.isBatched_liftThree"]
 known_cases = []
 exclusion = []
-non_vacuity = ["Incognita.P019.main_three_ends_satisfiable", "Incognita.P019.main_optimal_box_satisfiable"]
+non_vacuity = ["Incognita.P019.main_three_ends_satisfiable", "Incognita.P019.main_optimal_box_satisfiable", "Incognita.P019.price_upper_satisfiable"]

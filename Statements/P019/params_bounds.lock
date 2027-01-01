@@ -1,0 +1,13 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P019.params_bounds
+sha256 7a483a6d270e6c9de26146651d70a464c6764367a23a1cfc4fbcea41f7365ee2
+constant def Incognita.BatchedBandits.Lift.beta
+constant def Incognita.BatchedBandits.Lift.duelLength
+constant def Incognita.BatchedBandits.Lift.eta
+constant def Incognita.BatchedBandits.Lift.maxSamples
+constant def Incognita.BatchedBandits.Lift.numDuels
+constant def Incognita.BatchedBandits.Lift.numMeanDuels
+constant theorem Incognita.Statements.P019.params_bounds
+constant theorem Incognita.BatchedBandits.Lift.beta._proof_1
+constant theorem Incognita.BatchedBandits.Lift.eta._proof_1

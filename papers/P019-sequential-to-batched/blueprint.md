@@ -11,6 +11,8 @@ algorithm: the schedules, the learner `Lift` and its six versions, the mean cost
 the tests, and the worst-case factor. Neither freezes a statement. The third one freezes the results that
 need no other definition: the transfer theorem, its corollary, the lower bounds, the regular pairs, the
 results of Subsection `sec:between` and Proposition `prop:free` (14 statements), with their witnesses.
+The fourth one freezes the theorems on `Lift` (`thm:schedule`, `thm:exact`, `thm:price`) and `lem:params`
+(8 statements), with the witnesses of a strong guard, of an admissible schedule and of a fragile class.
 What the next ones add is in "Plan of the next pull requests" below.
 
 | Label | Kind | Lean name | Notes |
@@ -48,6 +50,14 @@ What the next ones add is in "Plan of the next pull requests" below.
 | thm:between | frozen | Incognita.Statements.P019.between_regular | (ii); proof: Incognita.P019.between_regular |
 | thm:between | frozen | Incognita.Statements.P019.between_three_laws | (iii); proof: Incognita.P019.between_three_laws |
 | prop:free | frozen | Incognita.Statements.P019.finite_means | proof: Incognita.P019.finite_means |
+| thm:exact | frozen | Incognita.Statements.P019.exact_strong_guard | (i); proof: Incognita.P019.exact_strong_guard |
+| thm:exact | frozen | Incognita.Statements.P019.exact_guard | (ii); proof: Incognita.P019.exact_guard |
+| thm:exact | frozen | Incognita.Statements.P019.exact_fragile | (iii), first claim; proof: Incognita.P019.exact_fragile |
+| thm:exact | frozen | Incognita.Statements.P019.exact_fragile_growth | (iii), second claim ("More precisely"); proof: Incognita.P019.exact_fragile_growth |
+| thm:schedule | frozen | Incognita.Statements.P019.schedule_transfer | proof: Incognita.P019.schedule_transfer |
+| lem:params | frozen | Incognita.Statements.P019.params_bounds | proof: Incognita.P019.params_bounds |
+| thm:price | frozen | Incognita.Statements.P019.price_lower | (i); proof: Incognita.P019.price_lower |
+| thm:price | frozen | Incognita.Statements.P019.price_upper | (ii); proof: Incognita.P019.price_upper |
 | lem:lln | lemma | Incognita.tendsto_measure_exists_mul_add_lt_sum_range | reused (`Incognita/ForMathlib/Probability/StrongLawDeviation.lean`), in a form that implies the paper's: $\mathbb P(\exists n,\ S_n>n(v+\delta)+\beta)\to0$ as $\beta\to\infty$, applied with $\delta=\zeta/(2c)$ and $\beta=\zeta L/2$. The proof of `thm:lower` uses its case of log-likelihood ratios, `Incognita.tendsto_infinitePi_exists_lt_sum_llr` |
 | lem:params | draft | Incognita.Exploration.P019.beta_mono, Incognita.Exploration.P019.duelLength_mono, Incognita.Exploration.P019.duelLength_le, Incognita.Exploration.P019.numDuels_mono, Incognita.Exploration.P019.le_numDuels_mul_beta, Incognita.Exploration.P019.numDuels_le, Incognita.Exploration.P019.maxSamples_mono, Incognita.Exploration.P019.maxSamples_le | draft, without `sorry`, in `Exploration/P019/DuelParams.lean`; $T_j\ge3$ is `Lift.three_le_duelLength`. The monotonicity of $J_j=\lceil\sqrt j\rceil$ is not stated |
 | lem:chain | draft | Incognita.Exploration.P019.iIndepFun_duelPulls (i), Incognita.Exploration.P019.chainCost_congr (ii), Incognita.Exploration.P019.expectedCost_mono (iii) | draft, without `sorry`, in `Exploration/P019/DuelLaw.lean`. (i): independence of the $\Xi_{j,\kappa}$ and their mean (the $Z_{j,\kappa}$ are functions of them). (ii): the costs depend only on the samples read; the numbers of samples are `chainRead_fst` and `chainRead_fst_add_snd` |
@@ -62,16 +72,17 @@ What the next ones add is in "Plan of the next pull requests" below.
 | `IsLawClass` | witnesses `isLawClass_gaussianLaws`, `Incognita.P019.isLawClass_bernLaws`; exclusion `not_isLawClass_of_zero_mem` |
 | `Algorithm.mixture` | `lintegral_hist_mixture` (Kuhn's theorem: it gives the histories the law of the randomised learner, in every environment), `isBatched_mixture`, `infoModel_mixture` |
 | `pairBandit` | `pairBandit_zero`, `pairBandit_one`, `pairBandit_mem_productClass` |
-| `IsLogarithmicBox` | witness `isLogarithmicBox_of_forall_integral_eq` (all the laws of the class have the same mean, a degenerate case) and `Incognita.P019.isOptimalBox_klucb`; exclusion `not_isLogarithmicBox_const` (the box that always pulls the first arm) |
+| `IsLogarithmicBox` | witness `isLogarithmicBox_of_forall_integral_eq` (all the laws of the class have the same mean, a degenerate case) and `Incognita.P019.isLogarithmicBox_klucb` (KL-UCB, on every class of laws on $[0,1]$); exclusion `not_isLogarithmicBox_const` (the box that always pulls the first arm) |
 | `boxRate`, `IsOptimalBox`, `boxConstant` | witness `Incognita.P019.isOptimalBox_klucb` (KL-UCB, on the Bernoulli laws of mean smaller than 1); `boxConstant_le_of_isOptimalBox` (the remark after Definition `def:box`: $C_a\le1/\mathcal K_a$ for an optimal box) |
 | `Grid.HasLongBatches` | `HasLongBatches.tendsto_length_div_log` (it implies the condition of P014's `gridClass`); witness `hasLongBatches_doublyExp`; exclusion `not_hasLongBatches_sequential` |
 | `IsRegularPair` | witness `Incognita.P019.isRegularPair_bernLaws`; exclusion `not_isRegularPair_singleton` (a simple case of "In a finite class, no pair is regular") |
 | `sequentialConstant`, `gridConstant` | `sequentialConstant_eq_top`, `gridConstant_eq_top` (the convention $\inf\emptyset=\infty$) |
-| `IsGuard` | exclusion `not_isGuard_zero` (the zero statistic is not a guard) |
-| `IsFragile` | exclusion `not_isFragile_singleton` |
+| `IsGuard`, `IsStrongGuard` | witness `Incognita.P019.isStrongGuard_meanGuard` (on the Bernoulli laws of mean smaller than 1); exclusion `not_isGuard_zero` (the zero statistic is not a guard) |
+| `IsFragile` | witness `Incognita.P019.isFragile_fragileLaws`; exclusion `not_isFragile_singleton` |
 | `Lift.beta` to `Lift.maxSamples` | `Lift.three_le_duelLength` ($T_j\ge3$, in Lemma `lem:params`), `Lift.parameters_one` (the level 1) |
 | `chainRead`, `chainCost` | `chainRead_fst`, `chainRead_fst_add_snd` (Lemma `lem:chain`(ii)), `duelCost_le`; the measurability lemmas `measurable_duelCost` to `measurable_chainVerdict` |
 | `LiftSchedule.IsSchedule` | witnesses `isSchedule_threeEnds`, `isSchedule_twoEnds`, `isSchedule_forecast`, `isSchedule_uninformed`: the schedules of the six learners are schedules on every grid |
+| `LiftSchedule.IsAdmissible` | witness `Incognita.P019.isAdmissible_threeEnds_dexpTwo` (the schedule of `Lift_3` on the grid $2^{2^{\ell-1}}$) |
 | `LiftSchedule.period` | `IsSchedule.period_eq_iff` |
 | `Lift.Beats`, `Lift.leader` | `Lift.beats_iff_not_beats`, `Lift.leader_mem_wellSampled` |
 | `Lift.testSize`, `Lift.IsRejected`, `Lift.target` | `Lift.testSize_le_iff` (the minimum is attained), exclusion `Lift.not_isRejected_leader`, `Lift.target_le_maxSamples` |
@@ -83,12 +94,21 @@ What the next ones add is in "Plan of the next pull requests" below.
 | `Lift.wrongRejection` | `Lift.wrongRejection_subset` ($\mathcal R_k\subset\mathcal B^2_{i_k}$), `Lift.wrongRejection_zero` |
 | `longGridClass`, `classPriceFactor` | witness `doublyExp_mem_longGridClass`, exclusion `sequential_notMem_longGridClass`; `longGridClass_subset_gridClass`, `classPriceFactor_unitLaws_le` (relations to P014) |
 
-The witnesses of the hypotheses of the frozen statements are in `Incognita/P019/Witnesses.lean`. They use
-one class, `bernLaws` (the laws $\mathrm{Ber}(q)$, $q\in[0,1)$), KL-UCB as the box, and the instance
-$(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. There is no witness yet, in Lean, of an admissible schedule, of a
-guard or of a fragile class. The pull requests that freeze statements with these hypotheses must add them,
-in the same file. `non_vacuity` is empty in the catalogue entries of the definitions that no frozen
-statement uses yet.
+The witnesses of the hypotheses of the frozen statements are in `Incognita/P019/Witnesses.lean`. Most of them
+use one class, `bernLaws` (the laws $\mathrm{Ber}(q)$, $q\in[0,1)$), KL-UCB as the box, and the instance
+$(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. The other ones:
+
+- the strong guard `meanGuard` of `bernLaws`: $\Psi(y;z)=n\,(1+\log\frac1{1-\bar z})$ if
+  $\bar y<\bar z<1$, and $0$ otherwise (the paper's guard of `prop:guards`(a), without its condition that the
+  samples are in $[0,1]$, which always holds here);
+- the fragile class `fragileLaws`, of laws on $[0,1]$: with $y_i=1/(i+3)$ and
+  $M=\sum_{i\ge0}2^{-i-1}\delta_{y_i}$, the laws $P_i=\delta_{y_i}$, $Q=\delta_{1/2}$,
+  $P^-=\frac14M+\frac34\delta_0$ and $P^+=\frac14M+\frac34\delta_1$. Here
+  $\mathcal K(P_i,m(Q))=\mathrm{KL}(P_i,P^\pm)=\log4+(i+1)\log2$. The hypothesis of
+  `exact_fragile_growth` on the learner holds for `firstRewardAlg`, which pulls the arm of law $P_i$ at most
+  $t_1$ times.
+
+`non_vacuity` is empty in the catalogue entries of the definitions that no frozen statement names.
 
 ## Modelling decisions
 
@@ -170,6 +190,11 @@ statement uses yet.
     `ℝ≥0∞`. "$O(\log t)$" is Mathlib's `=O[atTop]`.
 16. **Convexity** of a class is `Convex ℝ≥0∞ F`: `ℝ≥0∞` acts on measures, and two weights of sum 1 are at
     most 1.
+17. **No guard.** `lift` has an argument `Ψ`. In `schedule_transfer`, "there is no guard, and $\varphi_k=0$"
+    is `Ψ = 0` and `D.conf k = 0` for `k ≥ 1`, as in the definitions of the learners without a guard.
+18. **The data of a fragile class.** The second claim of `thm:exact`(iii) is about the laws $P_i$ and $Q$ of
+    Definition `def:fragile`. `IsFragile F` hides them behind existential quantifiers, so
+    `exact_fragile_growth` has them as variables, with the conditions of `IsFragile`.
 
 ## Back-translations
 
@@ -227,6 +252,44 @@ its laws in `F`, `a` an arm with a positive gap, $m^\star$ the largest mean of `
   of learners in $\mathcal M_0$ such that, for every grid with eventually bounded ratios, every kernel `ν` of
   probability measures with a finite mean and every arm `a` of positive gap, $E[N_a(t)]\le w(t)\log t$ for `t`
   large. Differences with `prop:free`: `w` is defined on all the reals, and its values below 1 play no role.
+- `schedule_transfer`: let `box` be logarithmic on `F`, `β₀ ≥ 1`, `e` a numbering of the arms, `g` a grid and `D`
+  four sequences that form a schedule on `g`, admissible for `K` and `β₀`. Let `Ψ` be a two-sample statistic such
+  that `Ψ = 0` and all the confidences of index `k ≥ 1` are `0`, or `Ψ` is a guard for `F` and the confidences tend
+  to `0`, or `Ψ` is a strong guard for `F`. Then the limsup over all the rounds `t` of $E[N_a(t)]/$`D.level t`,
+  for the learner `lift e box β₀ Ψ D`, is at most `boxConstant box ν a`. Differences with `thm:schedule`: none but
+  the form (decision 17).
+- `exact_strong_guard`: with `box`, `β₀` and `e` as above and `Ψ` a strong guard for `F`, the family
+  `liftZeroGuard e box β₀ Ψ` is in $\mathcal M_0$ and, for every `x ≥ 1`, every grid whose ratios tend to `x`, every
+  `ν` and `a`, the limsup over all the rounds `t` of $E[N_a(t)]/\log t$ is at most $x^2$ times
+  `boxConstant box ν a`. This is `thm:exact`(i).
+- `exact_guard`: the same for a guard `Ψ` and the family `liftTwoGuard e box β₀ Ψ`, in $\mathcal M_2$, on the grids
+  whose ratios tend to `x` and that have long batches, for the limsup over $\ell$ of
+  $E[N_a(t_\ell)]/\log t_\ell$. This is `thm:exact`(ii).
+- `exact_fragile`: let `F` have a logarithmic box and be fragile, and `x ≥ 1`. There is no family `π` in
+  $\mathcal M_1$ such that, for every grid whose ratios tend to `x` and that has long batches, every `ν` and `a`, the
+  limsup of $E[N_a(t_\ell)]/\log t_\ell$ is at most $x^2/\mathcal K_a$. This is the first claim of
+  `thm:exact`(iii).
+- `exact_fragile_growth`: let `F` have a logarithmic box, `x ≥ 1`, and let `Q`, `Pm`, `Pp`, `G` and `P i`, `i ≥ 0`,
+  satisfy the conditions of a fragile class. Let `π` be a family in $\mathcal M_1$ such that, for these grids, for
+  every `i` and every instance whose arm `a` has the law `P i` and whose other arms have the law `Q`, the limsup of
+  $E[N_a(t_\ell)]/\log t_\ell$ is at most $x^2/$`dInf F (P i) m(Q)`. Then, for every `f : ℕ → ℝ`, positive from 1
+  on, with $\log f(t)=o(\log t)$, there are such a grid, an instance of laws of `F` and an arm `c` of positive gap
+  with $E[N_c(t_\ell)]\ge f(t_\ell)$ for infinitely many $\ell$. Differences with the second claim of
+  `thm:exact`(iii): the data of the fragile class are variables (decision 18), $\mathcal K_a$ is written with
+  $m^\star=m(Q)$, and the positivity of `f`, which the paper's $\log f$ needs, is a hypothesis.
+- `params_bounds`: for `β₀ ≥ 1`, the five sequences `Lift.beta β₀`, `Lift.duelLength β₀`, `Lift.numDuels β₀`,
+  `Lift.numMeanDuels` and `Lift.maxSamples β₀` are non-decreasing on the integers `j ≥ 1`, and for these `j`:
+  $T_j\ge3$, $T_j\le2e^{\beta_0}j^{1/16}$, $j/\beta_j\le m_j\le4j$ and $V_j\le32e^{\beta_0}j^{17/16}$.
+  Differences with `lem:params`: none.
+- `price_lower`: let `X ≥ 1`, `k` a natural number and `π` a family in $\mathcal M_k$ that is consistent at the batch
+  ends, on the instances of `F`, for every grid of `longGridClass K X`. If `(ν a, m⋆)` is a regular pair and
+  $\mathcal K_a>0$, then `classPriceFactor F π ν a X` is at least $X^2$ if `k ≤ 1`, $X$ if `k = 2` and `1` if
+  `k ≥ 3`. Differences with `thm:price`(i): none but the form.
+- `price_upper`: let `X ≥ 1`, `box` optimal on `F`, `β₀ ≥ 1` and `ε > 0`. The families `liftZeroFactor e box β₀ X ε`
+  (in $\mathcal M_0$ and in $\mathcal M_1$), `liftTwoFactor e box β₀ X ε` (in $\mathcal M_2$) and
+  `liftThree e box β₀` (in $\mathcal M_3$) are consistent at the batch ends for every grid of `longGridClass K X`
+  and, for the same `ν` and `a` as in `price_lower`, their `classPriceFactor` is at most $(1+\varepsilon)X^2$,
+  $(1+\varepsilon)X$ and `1`. Differences with `thm:price`(ii): none but the form.
 
 ### Definitions
 
@@ -297,18 +360,18 @@ The definitions of this paper, read back from Lean alone:
 
 ## Plan of the next pull requests
 
-Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:between`, `prop:free`.
+Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:between`, `prop:free`,
+`thm:schedule`, `thm:exact`, `thm:price`, `lem:params`.
 
-1. `thm:schedule`, `thm:exact`, `prop:guards`, `cor:ends` and `thm:price`, with the witnesses of an
-   admissible schedule, of a guard, of a strong guard and of a fragile class (the Gaussian laws, by the
-   formula of `prop:regular`(iii));
+1. `lem:lln` in the paper's form (for real `L → ∞`, the probability that some `n ≤ c L` has
+   `S_n > (c v + ζ) L` tends to `0`), which follows from the library lemma of the table; `lem:levels` (for the six
+   schedules); `prop:guards` and `cor:ends`;
 2. `cor:families`, with its classes (heavy tails, exponential families by LMLExplore's
    `Measure.expFamily`);
-3. the lemmas on the tests and on `Lift`: `lem:params`, `lem:chain`, `lem:votes`, `lem:oneduel`,
-   `lem:errors`, `lem:gain`, `lem:service`, `lem:leader`, `lem:plan`, `lem:levels`;
+3. the lemmas on the tests and on `Lift`: `lem:chain`, `lem:votes`, `lem:oneduel`, `lem:errors`, `lem:gain`,
+   `lem:service`, `lem:leader`, `lem:plan`;
 4. the remaining definitions `def:pairbox`, `def:unlift`, `def:medians`, and the lemmas of the lower bounds
-   and of the reductions: `lem:boxlower`, `lem:pairbox`, `lem:unlift` (`lem:lln` was already in the
-   library).
+   and of the reductions: `lem:boxlower`, `lem:pairbox`, `lem:unlift`.
 
 ## Notes on the proofs
 
@@ -356,7 +419,6 @@ Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:be
 
 ## Open problems
 
-- The witnesses of an admissible schedule, of a guard and of a fragile class are missing.
 - The optimal boxes of Corollary `cor:families` are IMED, KL-UCB and the policies of two papers, whose
   bounds are cited results. In Lean, KL-UCB is an optimal box on the Bernoulli laws of mean smaller than 1
   (`Incognita.P019.isOptimalBox_klucb`).

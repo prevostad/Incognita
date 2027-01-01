@@ -8,7 +8,7 @@ conventions = "The positive version of dR'/dR is a measurable function f > 0 wit
 source = "[INC-P019, Definition def:guard]"
 
 [checks]
-witness = []
+witness = ["Incognita.P019.isStrongGuard_meanGuard"]
 known_cases = []
 exclusion = ["Incognita.BatchedBandits.not_isGuard_zero"]
-non_vacuity = []
+non_vacuity = ["Incognita.P019.schedule_transfer_satisfiable", "Incognita.P019.exact_guard_satisfiable"]

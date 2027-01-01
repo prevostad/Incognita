@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:schedule]"
 witness = ["Incognita.BatchedBandits.LiftSchedule.isSchedule_threeEnds"]
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.schedule_transfer_satisfiable"]

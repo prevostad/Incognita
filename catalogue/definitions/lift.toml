@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:lift]"
 witness = ["Incognita.BatchedBandits.isBatched_lift"]
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.schedule_transfer_satisfiable"]
