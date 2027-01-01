@@ -123,6 +123,10 @@ the paper is then frozen.
 | lem:levels | lemma | Incognita.P019.eventually_mul_maxSamples_lt, Incognita.P019.isAdmissible_of_batch (Step 2), Incognita.P019.tendsto_forecastLevel_div (Step 7) | (i), (ii) and (vi) (`Incognita/P019/Levels.lean`) |
 | lem:levels | lemma | Incognita.P019.eventually_ratio_doubling, Incognita.P019.tendsto_ratio_doubling (Step 3), Incognita.P019.tendsto_uninformedLevel_div, Incognita.P019.isAdmissible_uninformed (Steps 4 to 6) | (iii), (iv) and (v) (`Incognita/P019/LevelsDoubling.lean`) |
 | thm:main, thm:exact | lemma | Incognita.limsup_ofReal_div_le | the change of normalisation (`Incognita/ForMathlib/Topology/ENNRealLimsup.lean`), used by the four upper bounds of `Incognita/P019/MainUpper.lean` |
+| thm:main, thm:price | lemma | Incognita.P019.isConsistentAtBatchEnds_of_limsup_lt_top, Incognita.P019.lower_liminf_of_isBigO, Incognita.P019.le_liminf_div_log_t, Incognita.P019.consistent_and_classPriceFactor_le, Incognita.P019.limsup_lift_div_log_t_add_two_le | the consistency from the upper bounds on all the instances, the lower bounds that it gives, and the factor of one learner (`Incognita/P019/OptimalBox.lean`), used by `main_optimal_box` and `price_upper` |
+| cor:equiv | lemma | Incognita.P019.exists_learner_of_box ((a) to (b)), Incognita.P019.isLogarithmicBox_of_isBigO ((b) to (a)) | the two directions (`Incognita/P019/Equivalence.lean`), used by `exists_box_iff` |
+| cor:families | lemma | Incognita.P019.isLawClass_mean_lt_and_isRegularPair ((a) and (d)), Incognita.P019.isLawClass_expFamily, Incognita.P019.isRegularPair_expFamily ((b)) | the four sets are classes and their pairs are regular (`Incognita/P019/FamiliesTransfer.lean`), used by `families_transfer`; (c) is `regular_gaussian` |
+| prop:guards | lemma | Incognita.P019.detects_gaussian (G1), Incognita.P019.reserve_gaussian (G2), Incognita.P019.isFragile_gaussianLaws | (b) (`Incognita/P019/GuardGaussian.lean`), used by `guard_gaussian`; the deviations of the means are `Incognita.measureReal_pi_sum_ge_le` (`Incognita/ForMathlib/Probability/Moments/SubGaussianPi.lean`) |
 
 ### Checks of the definitions
 
@@ -738,8 +742,8 @@ Every result of the paper is frozen: no other statement is planned.
   wrong verdicts among $m_j$ for $(d,c)$ (for $\mathcal B^2_j$), and more than $\eta_jm_j$ for $(c,d)$ (for
   $\mathcal B^3_j$). The three exponents of $\mathcal B^3_j$ are compared with $j^{3/8}$
   (`exists_exponents_atypical`), then with $j^{1/3}$.
-- `maximal_lln` follows from `Incognita.tendsto_measure_exists_mul_add_lt_sum_range` (see the table); it is not
-  written yet.
+- `lem:lln` (`Incognita/P019/MaximalLln.lean`): from `Incognita.tendsto_measure_exists_mul_add_lt_sum_range` (see the
+  table).
 - `lem:boxlower` and `lem:gain`(i) (`Incognita/P019/GuardSize.lean`): the paper's proofs. The $o(1)$ of Step 2 is a
   margin $\delta>0$: for some $L<1/\mathcal K(\nu_c,m^\star)$, $\varphi_k+\delta\le c_{c,o}L$ for $k$ large
   (`exists_guard_margin`).
@@ -767,11 +771,16 @@ Every result of the paper is frozen: no other statement is planned.
   (`tendsto_uninformedLevel_div`), a little more than the upper limits of (iv) and (v).
 - `thm:main`(i), (ii) and `thm:exact`(i), (ii) (`Incognita/P019/MainUpper.lean`): the paper's proofs. The constant
   $C_a$ can be $\infty$ in `limsup_ofReal_div_le`, so its finiteness is not needed.
-- What remains for `price_upper` and `main_optimal_box`: the consistency of the learners at the batch ends, from the
-  bounds on all the instances (`schedule_transfer` with `levels_zero_factor`, `levels_two_factor` and
-  `levels_three`; `main_three_ends` and `main_no_end`), then `lower_liminf` and `lower_limsup` for the second one.
-  `exists_box_iff` needs `main_no_end` with $\varepsilon=1$, the finiteness of $C_a$ for a logarithmic box, and the
-  sequential grid for the converse.
+- `thm:main`(iii) and `thm:price`(ii) (`Incognita/P019/OptimalBox.lean`): the paper's proofs. The upper bounds on all
+  the instances of the class and $C_a<\infty$ (`boxConstant_lt_top`) give counts $O(\log t_\ell)$, so consistency at
+  the batch ends, and then `lower_liminf` and `lower_limsup` apply.
+- `cor:equiv` (`Incognita/P019/Equivalence.lean`): (b) is `main_no_end` with $\varepsilon=1$. For the converse, the
+  learner of (b) for $K=2$ is run on the sequential grid, whose ratios tend to 1.
+- `families_transfer` (`Incognita/P019/FamiliesTransfer.lean`): the pairs are regular by `regular_convex`,
+  `regular_family` and `regular_gaussian`. For (a) and (d), one lemma treats the laws of mean smaller than $M$ of a
+  convex class that contains $\delta_M$. Its parts on the classes and the pairs are also parts of the four other
+  statements of `cor:families`.
+- `prop:guards`(b) (`Incognita/P019/GuardGaussian.lean`): the paper's proof, with the constant 1 in (G1).
 
 ## Open problems
 

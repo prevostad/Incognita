@@ -130,6 +130,7 @@ public import Incognita.ForMathlib.Probability.Kernel.Pi
 public import Incognita.ForMathlib.Probability.Martingale.Basic
 public import Incognita.ForMathlib.Probability.Martingale.Prod
 public import Incognita.ForMathlib.Probability.Moments.Hoeffding
+public import Incognita.ForMathlib.Probability.Moments.SubGaussianPi
 public import Incognita.ForMathlib.Probability.Process.Lorden
 public import Incognita.ForMathlib.Probability.Process.Stopping
 public import Incognita.ForMathlib.Probability.ProductMeasure
@@ -915,11 +916,14 @@ public import Incognita.P019.BlockLeader
 public import Incognita.P019.DuelErrors
 public import Incognita.P019.DuelLaw
 public import Incognita.P019.DuelParams
+public import Incognita.P019.Equivalence
 public import Incognita.P019.ExactFragile
+public import Incognita.P019.FamiliesTransfer
 public import Incognita.P019.FiniteMeans
 public import Incognita.P019.FragileGrid
 public import Incognita.P019.FragileStage
 public import Incognita.P019.GuardGain
+public import Incognita.P019.GuardGaussian
 public import Incognita.P019.GuardSize
 public import Incognita.P019.Levels
 public import Incognita.P019.LevelsDoubling
@@ -927,7 +931,9 @@ public import Incognita.P019.LiftInfo
 public import Incognita.P019.LiftRuns
 public import Incognita.P019.LowerBound
 public import Incognita.P019.MainUpper
+public import Incognita.P019.MaximalLln
 public import Incognita.P019.OneSidedLearner
+public import Incognita.P019.OptimalBox
 public import Incognita.P019.Planning
 public import Incognita.P019.PriceLower
 public import Incognita.P019.RegularPairs
