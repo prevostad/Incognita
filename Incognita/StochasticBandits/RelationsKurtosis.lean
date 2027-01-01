@@ -7,12 +7,13 @@ module
 
 public import Incognita.P005.Exact
 public import Incognita.P005.ExactUpper
+public import Incognita.P005.LargestAtom
 public import Incognita.P007.Gaussian
 public import Incognita.P007.Kurtosis
 public import Incognita.StochasticBandits.ExpFamilyClasses
 public import TauCeti.Probability.Distributions.Gaussian.Continuity
 
-/-! # P005 and P009 on Gaussian arms
+/-! # P005 and P009 on Gaussian arms, P005 and P007 on the largest atom
 
 P005 (KL-UCB for the laws of kurtosis at most `κ`) and P009 (index policies in one-parameter
 exponential families) have in common, for `κ ≥ 3`, the Gaussian instances with unit variance. P005
@@ -34,6 +35,12 @@ learners.
   bound of P009 at one sub-optimal arm of one Gaussian instance is not consistent over `𝓗_κ^K`. So
   the upper bounds of P009 do not contradict the lower bound of P005: they hold for other learners
   (`Relations.not_isConsistent_of_mem_uniformClassAnytime`, for the whole class `𝒰_c^any`).
+
+One section compares P005 with the setting paper P007.
+
+* `Relations.kurtosisLaws_exclusions_of_largest_atom`: the bound on the largest atom of a law of
+  `𝓗_κ` [INC-P005, Proposition `prop:kinfty`(i)] implies that the Dirac masses and the Bernoulli
+  laws with `p (1 - p) < 1 / (κ + 3)` are not in `𝓗_κ` [INC-P007, Lemma `lem:kurt`(iv)].
 
 Two sections are about P005 alone. The first one shows, with Gaussian laws, that the lower
 semicontinuity of `𝒦` fails at the Dirac masses.
@@ -73,6 +80,34 @@ lemma dInf_kurtosisLaws_gaussianReal_le {κ : ℝ} (hκ : 3 ≤ κ) {m μ : ℝ}
     dInf (kurtosisLaws κ) (gaussianReal m v) μ ≤
       ENNReal.ofReal (1 / 2 * Real.log (1 + (μ - m) ^ 2 / v)) :=
   (dInf_anti (gaussianLaws_subset_kurtosisLaws hκ)).trans_eq (P007.kinf_gaussian hv hμ)
+
+/-! ### The largest atom and the laws excluded from `𝓗_κ` -/
+
+/-- **P005 implies P007**: the bound `Q({y}) ≤ q_κ` on the atoms of the laws of `𝓗_κ` [INC-P005,
+Proposition `prop:kinfty`(i), first claim of the frozen statement `largest_atom`], taken as a
+hypothesis, implies the exclusions of [INC-P007, Lemma `lem:kurt`(iv)] (`kurtosisLaws_exclusions`),
+with the same constant: `δ_x` has an atom of mass `1 > q_κ`, and if `Ber(p) ∈ 𝓗_κ`, its two atoms
+give `p ≤ q_κ` and `1 - p ≤ q_κ`, so `p (1 - p) ≥ q_κ (1 - q_κ) = 1 / (κ + 3)`. -/
+lemma kurtosisLaws_exclusions_of_largest_atom {κ : ℝ} (hκ : 1 < κ)
+    (hatom : ∀ Q ∈ kurtosisLaws κ, ∀ y : ℝ, Q {y} ≤ ENNReal.ofReal (kurtLargestAtom κ)) :
+    (∀ x : ℝ, Measure.dirac x ∉ kurtosisLaws κ) ∧
+      ∀ p : unitInterval, 0 < (p : ℝ) → (p : ℝ) < 1 → (p : ℝ) * (1 - (p : ℝ)) < 1 / (κ + 3) →
+        bernoulliMeasure (1 : ℝ) 0 p ∉ kurtosisLaws κ := by
+  obtain ⟨hq, hq1⟩ := kurtLargestAtom_mem_Ioo hκ
+  have hq0 : 0 ≤ kurtLargestAtom κ := by linarith
+  refine ⟨fun x h ↦ ?_, fun p hp0 hp1 hp h ↦ ?_⟩
+  · have h1 := hatom _ h x
+    rw [Measure.dirac_apply_of_mem (Set.mem_singleton x), ENNReal.one_le_ofReal] at h1
+    exact hq1.not_ge h1
+  · rw [← P005.twoPoint_eq_bernoulliMeasure (q := (p : ℝ)) hp0.le hp1.le] at h
+    have h1 := hatom _ h 1
+    have h2 := hatom _ h 0
+    simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+      Measure.dirac_apply, Set.indicator, Set.mem_singleton_iff, zero_ne_one, one_ne_zero,
+      ite_true, ite_false, Pi.one_apply, mul_one, mul_zero, add_zero, zero_add,
+      ENNReal.ofReal_le_ofReal_iff hq0] at h1 h2
+    rw [← kurtLargestAtom_mul_one_sub hκ] at hp
+    nlinarith
 
 /-! ### No lower semicontinuity at a Dirac mass -/
 
