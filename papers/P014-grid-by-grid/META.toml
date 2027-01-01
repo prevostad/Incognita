@@ -12,6 +12,6 @@ depends_on = ["P000v6:thm:lower", "P000v6:thm:upper", "P000v6:prop:dyA", "P000v6
               "P006v1:def:instance", "P006v1:def:kinf", "P006v1:def:learner", "P006v1:def:counts",
               "P006v1:def:grid", "P006v1:def:logratio", "P006v1:def:batched", "P006v1:def:infomodel",
               "P006v1:def:consistent", "P006v1:prop:kinf", "P011v2:lem:diagonal",
-              "P011v2:def:postponed", "P012v2:thm:main", "P012v2:thm:boundary", "P012v2:thm:struct-upper",
-              "P012v2:def:unimodal", "P012v2:cor:unimodal", "P012v2:cor:lipschitz"]
+              "P011v2:def:postponed", "P012v3:thm:main", "P012v3:thm:boundary", "P012v3:thm:struct-upper",
+              "P012v3:def:unimodal", "P012v3:cor:unimodal", "P012v3:cor:lipschitz"]
 keywords = ["batched bandits", "imposed grid", "explore two batches ahead", "price of information", "non-asymptotic"]

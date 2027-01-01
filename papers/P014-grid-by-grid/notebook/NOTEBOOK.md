@@ -320,3 +320,15 @@ the same labels, `\uses`, macros and headings; the compiled v2 has the numbers t
 `DOSSIER.md` stay at version 3 (the dossier names P012 v1, the version read when version 1 was written).
 
 Dead ends: none (no mathematics in this session).
+
+# 2027-01-01, revise, claude-opus-5-6 (dependency check P012 v2 -> v3)
+
+Not affected (`dependency-checks.md`): errata E1 and E2 of P012 correct sentences around its results. A script compared its two sources: the six
+nodes that we cite, and their proofs, have the same text and the same numbers (only the `\uses` of Corollaries 5.10 and 5.12 and of their proofs are
+longer). None of the corrected claims (strict inequality on finite classes with full support, dependence of the minimisers on the instance, linear
+bandits without a confusing instance) is repeated in `paper.tex` or `DOSSIER.md`. Only `depends_on` changes; both stay at version 3.
+
+For a later version, not needed now: P012 v3 states precisely where the constant of a finite class is strictly above $x$ times the sequential one (at
+$\theta^q$ on the class $\Theta_{q,r}$, `cor:twofull`). If the sentence on finite classes after `oq:structured` is ever extended, use these conditions.
+
+Dead ends: none (no mathematics in this session).
