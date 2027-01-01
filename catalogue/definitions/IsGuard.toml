@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:guard]"
 witness = ["Incognita.P019.isStrongGuard_meanGuard"]
 known_cases = []
 exclusion = ["Incognita.BatchedBandits.not_isGuard_zero"]
-non_vacuity = ["Incognita.P019.schedule_transfer_satisfiable", "Incognita.P019.exact_guard_satisfiable", "Incognita.P019.gain_size_satisfiable", "Incognita.P019.gain_summable_satisfiable", "Incognita.P019.gain_rejection_satisfiable", "Incognita.P019.planning_satisfiable"]
+non_vacuity = ["Incognita.P019.schedule_transfer_satisfiable", "Incognita.P019.exact_guard_satisfiable", "Incognita.P019.gain_size_satisfiable", "Incognita.P019.gain_summable_satisfiable", "Incognita.P019.gain_rejection_satisfiable", "Incognita.P019.planning_satisfiable", "Incognita.P019.levels_zero_guard_satisfiable", "Incognita.P019.levels_two_guard_satisfiable"]

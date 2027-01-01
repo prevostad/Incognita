@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:price]"
 witness = ["Incognita.BatchedBandits.doublyExp_mem_longGridClass"]
 known_cases = ["Incognita.BatchedBandits.longGridClass_subset_gridClass"]
 exclusion = ["Incognita.BatchedBandits.sequential_notMem_longGridClass"]
-non_vacuity = ["Incognita.P019.price_lower_satisfiable", "Incognita.P019.price_upper_satisfiable"]
+non_vacuity = ["Incognita.P019.price_lower_satisfiable", "Incognita.P019.price_upper_satisfiable", "Incognita.P019.levels_two_factor_satisfiable"]

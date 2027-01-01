@@ -1,0 +1,14 @@
+lean = "Incognita.BatchedBandits.exactFutureEnds"
+module = "Incognita.BatchedBandits.FutureEnds"
+roadmap = "BatchedBandits"
+paper = "P019-sequential-to-batched"
+label = "cor:ends"
+meaning = "The numbers k of future ends that suffice for the exact constant of the class F: some learner of M_k for the arms satisfies E[N_a(t_l)] / log t_l -> x^2 / K_a for every x >= 1, every grid with limit x and long batches, every instance of elements of F and every sub-optimal arm a."
+conventions = "The learner does not depend on x. The limit is in the extended nonnegative reals, with 1 / infinity = 0. The paper's k*(F) is the least element of this set; the set depends on the finite type of the arms."
+source = "[INC-P019, Corollary cor:ends]"
+
+[checks]
+witness = ["Incognita.P019.zero_mem_exactFutureEnds"]
+known_cases = ["Incognita.BatchedBandits.exactFutureEnds_mono"]
+exclusion = []
+non_vacuity = ["Incognita.P019.zero_mem_exactFutureEnds", "Incognita.P019.ends_exp_family_satisfiable"]

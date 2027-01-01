@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:schedule]"
 witness = ["Incognita.BatchedBandits.LiftSchedule.isSchedule_threeEnds", "Incognita.BatchedBandits.LiftSchedule.isSchedule_twoEnds", "Incognita.BatchedBandits.LiftSchedule.isSchedule_forecast", "Incognita.BatchedBandits.LiftSchedule.isSchedule_uninformed"]
 known_cases = []
 exclusion = []
-non_vacuity = ["Incognita.P019.schedule_transfer_satisfiable", "Incognita.P019.gain_size_satisfiable", "Incognita.P019.gain_rejection_satisfiable", "Incognita.P019.service_satisfiable", "Incognita.P019.wrong_leader_satisfiable", "Incognita.P019.planning_satisfiable"]
+non_vacuity = ["Incognita.P019.schedule_transfer_satisfiable", "Incognita.P019.gain_size_satisfiable", "Incognita.P019.gain_rejection_satisfiable", "Incognita.P019.service_satisfiable", "Incognita.P019.wrong_leader_satisfiable", "Incognita.P019.planning_satisfiable", "Incognita.P019.levels_three_satisfiable", "Incognita.P019.levels_two_factor_satisfiable", "Incognita.P019.levels_zero_factor_satisfiable", "Incognita.P019.levels_zero_satisfiable", "Incognita.P019.levels_zero_guard_satisfiable", "Incognita.P019.levels_two_guard_satisfiable"]
