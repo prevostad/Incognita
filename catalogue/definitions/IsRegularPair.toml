@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:regular]"
 witness = ["Incognita.P019.isRegularPair_bernLaws"]
 known_cases = []
 exclusion = ["Incognita.BatchedBandits.not_isRegularPair_singleton"]
-non_vacuity = ["Incognita.P019.main_optimal_box_satisfiable", "Incognita.P019.lower_liminf_satisfiable", "Incognita.P019.lower_limsup_satisfiable", "Incognita.P019.between_regular_satisfiable"]
+non_vacuity = ["Incognita.P019.main_optimal_box_satisfiable", "Incognita.P019.lower_liminf_satisfiable", "Incognita.P019.lower_limsup_satisfiable", "Incognita.P019.between_regular_satisfiable", "Incognita.P019.price_lower_satisfiable", "Incognita.P019.price_upper_satisfiable"]

@@ -961,6 +961,10 @@ public import Statements.P018.values_agree
 public import Statements.P019.between_bounds
 public import Statements.P019.between_regular
 public import Statements.P019.between_three_laws
+public import Statements.P019.exact_fragile
+public import Statements.P019.exact_fragile_growth
+public import Statements.P019.exact_guard
+public import Statements.P019.exact_strong_guard
 public import Statements.P019.exists_box_iff
 public import Statements.P019.finite_means
 public import Statements.P019.lower_liminf
@@ -968,7 +972,11 @@ public import Statements.P019.lower_limsup
 public import Statements.P019.main_no_end
 public import Statements.P019.main_optimal_box
 public import Statements.P019.main_three_ends
+public import Statements.P019.params_bounds
+public import Statements.P019.price_lower
+public import Statements.P019.price_upper
 public import Statements.P019.regular_convex
 public import Statements.P019.regular_family
 public import Statements.P019.regular_gaussian
+public import Statements.P019.schedule_transfer
 public import Statements.P019.sequential_constant

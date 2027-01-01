@@ -8,7 +8,7 @@ conventions = "A is the paper's alpha. K and beta_0 are arguments, since (S2) us
 source = "[INC-P019, Definition def:schedule]"
 
 [checks]
-witness = []
+witness = ["Incognita.P019.isAdmissible_threeEnds_dexpTwo"]
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.schedule_transfer_satisfiable"]

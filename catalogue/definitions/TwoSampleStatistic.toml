@@ -8,7 +8,7 @@ conventions = "One function for each pair of sample sizes n, n'; the zero statis
 source = "[INC-P019, Definition def:guard]"
 
 [checks]
-witness = ["Incognita.BatchedBandits.TwoSampleStatistic.zero_apply"]
+witness = ["Incognita.BatchedBandits.TwoSampleStatistic.zero_apply", "Incognita.P019.isStrongGuard_meanGuard"]
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.schedule_transfer_satisfiable", "Incognita.P019.exact_strong_guard_satisfiable", "Incognita.P019.exact_guard_satisfiable"]

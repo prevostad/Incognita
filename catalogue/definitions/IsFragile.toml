@@ -8,7 +8,7 @@ conventions = "The laws P_i are indexed from 0. The quotients KL(P_i, P+-) / K_F
 source = "[INC-P019, Definition def:fragile]"
 
 [checks]
-witness = []
+witness = ["Incognita.P019.isFragile_fragileLaws"]
 known_cases = []
 exclusion = ["Incognita.BatchedBandits.not_isFragile_singleton"]
-non_vacuity = []
+non_vacuity = ["Incognita.P019.exact_fragile_satisfiable"]
