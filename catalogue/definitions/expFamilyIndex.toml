@@ -1,0 +1,14 @@
+lean = "Incognita.StochasticBandits.expFamilyIndex"
+module = "Incognita.StochasticBandits.FirstOrderIndices"
+roadmap = "StochasticBandits"
+paper = "P019-sequential-to-batched"
+label = "cor:families"
+meaning = "The index of KL-UCB for the one-parameter exponential family of rho with the level l, at Lean round n after the history h: top for an arm not yet pulled, and otherwise the upper confidence level of the family at the empirical mean for the budget l(n) / N_a, that is the supremum of the empirical mean and of the means q above it with d(empirical mean, q) <= l(n) / N_a."
+conventions = "n is the number of rounds played; N_a = pullCount' n h a; the upper level is LMLExplore's expFamilyUpper, whose divergence is extended to the empirical means that are not means of the family. LMLExplore's klucbFamIndex is the case l(n) = log(1 + (n+1) log^2(n+1)); [CGMMS13] uses log t + 3 log log t, P009's anytimeLevel (-3) 0 0."
+source = "[CGMMS13, Algorithm 2 and Theorem 1]; [INC-P019, Corollary cor:families(b)]"
+
+[checks]
+witness = ["Incognita.StochasticBandits.measurable_expFamilyIndex"]
+known_cases = ["Incognita.StochasticBandits.klucbFamIndex_eq_expFamilyIndex", "Incognita.StochasticBandits.expFamilyIndex_gaussianReal", "Incognita.StochasticBandits.anytimeLevel_neg_three"]
+exclusion = []
+non_vacuity = ["Incognita.P019.families_exp_family_satisfiable"]

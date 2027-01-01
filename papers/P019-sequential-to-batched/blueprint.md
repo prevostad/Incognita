@@ -19,7 +19,8 @@ The sixth one freezes `lem:levels`, `prop:guards` and `cor:ends` (13 statements)
 numbers of future ends that suffice for the exact constant.
 The seventh one freezes the two reductions of the appendix, `lem:pairbox` and `lem:unlift` (2 statements), with
 the definitions of the two boxes `def:pairbox` and `def:unlift`.
-What the next ones add is in "Plan of the next pull requests" below.
+The eighth one freezes `cor:families` (5 statements), with the indices of three published policies. Every result of
+the paper is then frozen.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -46,6 +47,8 @@ What the next ones add is in "Plan of the next pull requests" below.
 | cite:Ram26-thm6 | definition | Incognita.BatchedBandits.SampleSets, Incognita.BatchedBandits.SampleSets.IsTypical | new (`PairBox.lean`): the sets $\mathcal T_n(P)$ and their properties, a hypothesis of `pair_box`; modelling decision 26 |
 | def:unlift | definition | Incognita.BatchedBandits.unliftBox, Incognita.BatchedBandits.UnliftBox.next, Incognita.BatchedBandits.UnliftBox.play, Incognita.BatchedBandits.UnliftBox.verdict, Incognita.BatchedBandits.UnliftBox.rank | new (`Incognita/BatchedBandits/UnliftBox.lean`); modelling decisions 25 and 27 |
 | cor:ends | definition | Incognita.BatchedBandits.exactFutureEnds | new (`Incognita/BatchedBandits/FutureEnds.lean`): $k^\star(\mathcal F)$ is the least element of this set; modelling decision 23 |
+| cor:families | definition | Incognita.StochasticBandits.expFamilyIndex, Incognita.StochasticBandits.chkIndex, Incognita.StochasticBandits.kinfIndex | new (`Incognita/StochasticBandits/FirstOrderIndices.lean`): the indices of KL-UCB [CGMMS13], of the policy of [CHK18] and of KL_inf-UCB [AJK21]; modelling decision 28 |
+| cor:families | definition | Incognita.StochasticBandits.IsIMED, Incognita.StochasticBandits.IsIndexPolicy, Incognita.StochasticBandits.anytimeLevel, Incognita.StochasticBandits.klucbKurtThreshold | reused from P004, P009 and P005; modelling decision 28 |
 | thm:main | frozen | Incognita.Statements.P019.main_three_ends | (i); proof: Incognita.P019.main_three_ends |
 | thm:main | frozen | Incognita.Statements.P019.main_no_end | (ii); proof: Incognita.P019.main_no_end |
 | thm:main | frozen | Incognita.Statements.P019.main_optimal_box | (iii), its three claims; proof: Incognita.P019.main_optimal_box |
@@ -97,6 +100,11 @@ What the next ones add is in "Plan of the next pull requests" below.
 | cor:ends | frozen | Incognita.Statements.P019.ends_exp_family | (iii); modelling decision 22; proof: Incognita.P019.ends_exp_family |
 | lem:pairbox | frozen | Incognita.Statements.P019.pair_box | its two claims; modelling decision 26; proof: Incognita.P019.pair_box |
 | lem:unlift | frozen | Incognita.Statements.P019.unlift | its two claims; modelling decision 27; proof: Incognita.P019.unlift |
+| cor:families | frozen | Incognita.Statements.P019.families_bounded | (a), with the sentence "In each case"; modelling decisions 28 and 29; proof: Incognita.P019.families_bounded |
+| cor:families | frozen | Incognita.Statements.P019.families_exp_family | (b), with the same sentence; modelling decisions 22, 28 and 29; proof: Incognita.P019.families_exp_family |
+| cor:families | frozen | Incognita.Statements.P019.families_gaussian | (c), with the same sentence; modelling decisions 28 and 29; proof: Incognita.P019.families_gaussian |
+| cor:families | frozen | Incognita.Statements.P019.families_heavy_tails | (d), with the same sentence; modelling decisions 28 and 29; proof: Incognita.P019.families_heavy_tails |
+| cor:families | frozen | Incognita.Statements.P019.families_transfer | the sentence "So Theorem `thm:main`(iii) holds for every instance and every sub-optimal arm"; modelling decision 30; proof: Incognita.P019.families_transfer |
 | lem:lln | lemma | Incognita.tendsto_measure_exists_mul_add_lt_sum_range | reused (`Incognita/ForMathlib/Probability/StrongLawDeviation.lean`), in a form that implies the paper's: $\mathbb P(\exists n,\ S_n>n(v+\delta)+\beta)\to0$ as $\beta\to\infty$, applied with $\delta=\zeta/(2c)$ and $\beta=\zeta L/2$. The proof of `thm:lower` uses its case of log-likelihood ratios, `Incognita.tendsto_infinitePi_exists_lt_sum_llr` |
 | lem:params | lemma | Incognita.P019.beta_mono, Incognita.P019.duelLength_mono, Incognita.P019.duelLength_le, Incognita.P019.numDuels_mono, Incognita.P019.le_numDuels_mul_beta, Incognita.P019.numDuels_le, Incognita.P019.maxSamples_mono, Incognita.P019.maxSamples_le | the parts of the lemma (`Incognita/P019/DuelParams.lean`), used by `Incognita.P019.params_bounds`; $T_j\ge3$ is `Lift.three_le_duelLength` |
 | lem:chain | lemma | Incognita.P019.exists_duelShape, Incognita.P019.iIndepFun_chainCost, Incognita.P019.iIndepFun_duelPulls (i), Incognita.P019.chainCost_congr (ii) | the steps of the lemma (`Incognita/P019/DuelLaw.lean`), used by `chain_law`, `chain_samples` and `chain_cost_mono`; the independence is `ProbabilityTheory.iIndepFun_comp_restartPoint` (`Incognita/ForLML/Probability/RestartIndep.lean`) |
@@ -143,9 +151,13 @@ What the next ones add is in "Plan of the next pull requests" below.
 | `SampleSets.IsTypical` | witness `SampleSets.isTypical_dirac`: for $\delta_y$, the sets of the one sample $(y,\dots,y)$ |
 | `UnliftBox.rank` | `UnliftBox.rank_eq`, `UnliftBox.rank_eq_of_forall` (the two cases of the definition of $\ell(j)$) |
 | `pairBox`, `unliftBox` | no check beyond their measurability and the witnesses of the hypotheses: that they are logarithmic boxes is the content of the frozen `pair_box` and `unlift` |
+| `kinfIndex` | `klucbKurtIndex_eq_kinfIndex` (P005's index is the case of the class $\mathcal H_\kappa$); `kinfIndex_eq_top_iff` (for a class of bounded means, only an arm not pulled yet has the index $\infty$) |
+| `expFamilyIndex` | `klucbFamIndex_eq_expFamilyIndex` (LMLExplore's index is the case of its level), `expFamilyIndex_gaussianReal` (the Gaussian index for the variance 1), `anytimeLevel_neg_three` (the level of [CGMMS13]); `measurable_expFamilyIndex`, so a learner follows it |
+| `chkIndex` | `variance_empiricalLaw_hist` ($S_a^2$ is the mean of the squared deviations), `chkIndex_eq_top_iff` (the first three pulls); `measurable_chkIndex`, so a learner follows it |
 
-The witnesses of the hypotheses of the frozen statements are in `Incognita/P019/Witnesses.lean`, and those of
-`pair_box` and `unlift` in `Incognita/P019/WitnessesBoxes.lean`. Most of them
+The witnesses of the hypotheses of the frozen statements are in `Incognita/P019/Witnesses.lean`, those of
+`pair_box` and `unlift` in `Incognita/P019/WitnessesBoxes.lean`, and those of `cor:families` in
+`Incognita/P019/WitnessesFamilies.lean`. Most of them
 use one class, `bernLaws` (the laws $\mathrm{Ber}(q)$, $q\in[0,1)$), KL-UCB as the box, and the instance
 $(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. The other ones:
 
@@ -170,7 +182,13 @@ $(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. The other ones:
   `pair_box`: KL-UCB, the pair $(\delta_0,\delta_{1/2})$, whose constant is $\log4>\zeta=1$, and $\delta=1/2$. For
   `unlift`: the grid $2^{2^{\ell-1}}$, of limit $2$, and the learner of `thm:between`(iii)
   (`exists_isLogarithmicOnGrid_of_oneSided`). Both witnesses prove that the phases are long enough from some rank
-  on (`exists_pairBox_phase_long`, `exists_unliftBox_phase_long`, the latter on every grid).
+  on (`exists_pairBox_phase_long`, `exists_unliftBox_phase_long`, the latter on every grid);
+- `families_transfer` uses the laws $\mathcal N(\mu,1)$, which are the exponential family of $\mathcal N(0,1)$,
+  the instance $(\mathcal N(0,1),\mathcal N(1,1))$, and LMLExplore's asymptotically optimal UCB, which is an optimal
+  box on this class (`isOptimalBox_ucbF`). `families_bounded` and `families_gaussian` have no hypothesis, and those of
+  `families_exp_family` and `families_heavy_tails` are on $\rho$, $\gamma$ and $D$ only. Their witnesses also give
+  a box that follows the policy, except for `families_heavy_tails`: that `kinfIndex` is measurable is not proved yet,
+  and the existence of such a box is a part of the frozen conclusion.
 
 `non_vacuity` is empty in the catalogue entries of the definitions that no frozen statement names.
 
@@ -312,6 +330,25 @@ $(\mathrm{Ber}(0.7),\mathrm{Ber}(0.5))$. The other ones:
     trial did not read are `0` (Mathlib's `Set.indicator`, for `Set.Iio a`). `IsBatched` says that the policy
     does not depend on these rewards, but the array model chooses a function of the seeds for each history: this
     function could depend on them, so the definition fixes their values. The box then uses observed rewards only.
+
+28. **The policies of `cor:families`.** The boxes are cited algorithms, and the corollary only names them. Each one is a
+    property of a learner for two arms: after every history, it pulls an arm of best index. For (a) it is P004's
+    `IsIMED`, whose divergence term is $0$ for the arms of largest empirical mean: this is the paper's convention on
+    ties. For (b) it is the index policy for `expFamilyIndex ρ` with the level $f(t)=\log t+3\log\log t$ of [CGMMS13]
+    ($f(t)=f(3)$ for $t<3$), $t$ being the number of rounds played; LMLExplore's `klucbFam` has another level,
+    so it is not used. For (c) it is the index policy for `chkIndex`, [CHK18, (13)]. For (d) it is Algorithm 1 of
+    [AJK21] with batches of one sample: the index policy for `kinfIndex` on the class `momentLaws γ D`, with the
+    threshold $\log t+2\log\log t+2\log(1+N_a)+1$, $t$ being the number of the round to play, from $1$. This
+    threshold is P005's `klucbKurtThreshold`, which replaces $t$ by $\max(t,3)$. For two arms this changes nothing,
+    since the index is used from the third round on. [AJK21] takes the laws of mean at least $\mu$ in
+    $\mathcal K_{\inf}$, and `dInf` those of mean larger than $\mu$. The index is the same, since the infimum of
+    [AJK21] is attained.
+29. **"There is an optimal box. The box is ..."** is written: some learner follows the policy, and every learner that
+    follows it is an optimal box. So the claim is for every rule on the ties (and, in (c), for every order of the first
+    pulls), and it is not empty. The existence is the measurability of the index.
+30. **The sentence on `thm:main`(iii)** is one statement, `families_transfer`, for a class that is one of the four
+    (a disjunction) and for any optimal box on it. Its conclusion is that of `main_optimal_box`, without the hypothesis
+    that the pair is regular. It follows from `main_optimal_box` and the first claims of the four other statements.
 
 ## Back-translations
 
@@ -510,11 +547,41 @@ uniform in everything that is quantified after it.
   logarithmic on `F` and, for all `P, Q ∈ F` with $m(P)<m(Q)$, its rate at `(P, Q)` is at most $1/x$ times the limsup
   over $\ell$ of $E[N_1(t_\ell)]/\log t_\ell$ for `π` on `(P, Q)`. Differences with `lem:unlift`: none but the form
   (decision 27).
+- `families_bounded`: let `F` be the set of the probability measures on $[0,1]$ with mean smaller than 1. For all
+  `P, Q ∈ F` with $m(P)<m(Q)$, `(P, m(Q))` is a regular pair of `F`. Some learner for two arms satisfies `IsIMED`, and
+  every learner for two arms that satisfies it is an optimal box on `F`. Differences with `cor:families`(a): none
+  but the form (decisions 28 and 29).
+- `families_exp_family`: let `ρ` be a non-zero measure on the reals, for which the set of the $\theta$ such that
+  $e^{\theta y}$ is integrable is open and not empty, and `F` the set of the normalised laws $e^{\theta y}\rho(dy)$
+  for these $\theta$. The same claim on the pairs holds. For every kernel `ν` of laws of `F` on a finite type, every
+  arm `a` of positive gap and every arm `o` of gap 0, `dInf F (ν a) m⋆` $=\mathrm{KL}(\nu_a,\nu_o)$. Some learner for
+  two arms always pulls an arm of largest `expFamilyIndex ρ` with the level $\log t+3\log\log t$ at
+  $t=\max(n,3)$, and every such learner is an optimal box on `F`. Differences with `cor:families`(b): none but the form
+  (decisions 22, 28 and 29).
+- `families_gaussian`: the same for the set `F` of the Gaussian laws of positive variance, with
+  `dInf F (ν a) m⋆` $=\frac12\log(1+\Delta_a^2/\mathrm{Var}(\nu_a))$ and the index `chkIndex`. Differences with
+  `cor:families`(c): none but the form (decisions 28 and 29).
+- `families_heavy_tails`: for `γ, D > 0`, the claim on the pairs for the set `F` of the probability measures with
+  $\int|y|^{1+\gamma}dP\le D$ and mean smaller than $D^{1/(1+\gamma)}$. Some learner for two arms always pulls an arm of
+  largest `kinfIndex` for the class without the condition on the mean and the threshold
+  $\log t+2\log\log t+2\log(1+N_a)+1$ at $t=\max(n+1,3)$, and every such learner is an optimal box on `F`.
+  Differences with `cor:families`(d): none but the form (decisions 28 and 29).
+- `families_transfer`: let `F` be one of these four sets, for some `ρ` as above in the second case and some `γ, D > 0`
+  in the fourth one, `box` optimal on `F`, `β₀ ≥ 1`, `K ≥ 2` arms, `ν` an instance of laws of `F` and `a` an arm of
+  positive gap. Then the three claims of `main_optimal_box` hold. Differences with the sentence of `cor:families`: none
+  but the form (decision 30).
 
 ### Definitions
 
 The definitions of this paper, read back from Lean alone:
 
+- `kinfIndex F g n h a`: `∞` if the arm `a` is not in the history `h` of `n` rounds. Otherwise, with `N` its number of
+  pulls and `P` the uniform law on its `N` rewards, the supremum in `[-∞, ∞]` of the reals `μ` such that
+  `N · dInf F P μ ≤ max(g n N, 0)`.
+- `expFamilyIndex ρ ℓ n h a`: `∞` if `a` is not in `h`. Otherwise, LMLExplore's upper confidence level of the
+  exponential family of `ρ`, at the empirical mean of `a` and for the budget `max(ℓ n / N, 0)`.
+- `chkIndex n h a`: `∞` if `a` has less than 3 pulls in `h`. Otherwise, with `m` and `v` the mean and the variance of the
+  uniform law on its `N` rewards, `m + √v · √(n^{2/(N-2)} - 1)`.
 - `IsLogarithmicBox F box`: for all probability measures `P, Q` in `F` with mean of `P` smaller than
   the mean of `Q`, there is a real `C` such that, for every `T ≥ 2`, the expected number of pulls of
   the arm `0` in `T` rounds on the instance `(P, Q)` is at most `C log T`; and the same holds, with
@@ -604,14 +671,9 @@ The definitions of this paper, read back from Lean alone:
 Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:between`, `prop:free`,
 `thm:schedule`, `thm:exact`, `thm:price`, `lem:params`, `lem:chain`, `lem:votes`, `lem:oneduel`, `lem:errors`,
 `lem:gain`, `lem:service`, `lem:leader`, `lem:plan`, `lem:lln`, `lem:boxlower`, `lem:levels`, `prop:guards`,
-`cor:ends`, `lem:pairbox`, `lem:unlift`.
+`cor:ends`, `lem:pairbox`, `lem:unlift`, `cor:families`.
 
-1. `cor:families`: for each of its four classes, all pairs are regular, and there is an optimal box which is the
-   policy that the corollary names; the values of $\mathcal K_a$ in (b) and (c); and the sentence on `thm:main`(iii).
-   The policies are index policies (`Incognita.StochasticBandits.IsIndexPolicy`), which says nothing of the ties,
-   and IMED (`IsIMED`) for (a). New definitions: the indices of KL-UCB for the exploration function of [CGMMS13]
-   (with LMLExplore's `Measure.expFamilyUpper`), of the policy of [CHK18] and of that of [AJK21]. The classes are
-   those of decision 22.
+Every result of the paper is frozen: no other statement is planned.
 
 `def:medians` has no Lean definition: it is the learner of the proof of `prop:free`, which no statement names.
 
@@ -689,6 +751,11 @@ Done: `thm:main`, `cor:equiv`, `thm:lower`, `prop:regular`, `prop:pair`, `thm:be
 ## Open problems
 
 - The optimal boxes of Corollary `cor:families` are IMED, KL-UCB and the policies of two papers, whose
-  bounds are cited results. In Lean, KL-UCB is an optimal box on the Bernoulli laws of mean smaller than 1
-  (`Incognita.P019.isOptimalBox_klucb`).
+  bounds are cited results: the proofs of `families_bounded` to `families_heavy_tails` need them in Lean. In Lean,
+  KL-UCB is an optimal box on the Bernoulli laws of mean smaller than 1 (`Incognita.P019.isOptimalBox_klucb`), and
+  LMLExplore's UCB on the Gaussian laws of variance 1 (`Incognita.P019.isOptimalBox_ucbF`). For KL-UCB on an
+  exponential family, LMLExplore proves the bound for its own level (`KLUCBFam.integral_pullCount_eventually_le`),
+  not for that of [CGMMS13].
+- `families_heavy_tails` also needs that `kinfIndex (momentLaws γ D)` is measurable. P005 proves it for its class
+  (`Incognita/P005/WellDefined.lean`).
 - No node read so far was found ambiguous or false.
