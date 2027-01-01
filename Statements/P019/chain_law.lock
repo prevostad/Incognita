@@ -1,0 +1,26 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P019.chain_law
+sha256 cbfa8ea34b134696b2ceb752fe562b583752c42ac51e8627e2885ee43a67ebc4
+constant def Incognita.BatchedBandits.chainCost
+constant def Incognita.BatchedBandits.chainRead
+constant def Incognita.BatchedBandits.chainVerdict
+constant def Incognita.BatchedBandits.duelArray
+constant def Incognita.BatchedBandits.duelCost
+constant theorem Incognita.BatchedBandits.instIsMarkovKernelFinOfNatNatRealPairBanditOfIsProbabilityMeasure
+constant def Incognita.BatchedBandits.pairBandit
+constant def Incognita.BatchedBandits.Lift.Seed
+constant def Incognita.BatchedBandits.Lift.beta
+constant def Incognita.BatchedBandits.Lift.duelLength
+constant def Incognita.BatchedBandits.Lift.duelPulls
+constant def Incognita.BatchedBandits.Lift.seedLaw
+constant def Incognita.BatchedBandits.chainRead._f
+constant def Incognita.BatchedBandits.chainRead.match_1
+constant theorem Incognita.BatchedBandits.duelCost._proof_1
+constant theorem Incognita.BatchedBandits.duelCost._proof_2
+constant theorem Incognita.BatchedBandits.duelCost._proof_3
+constant theorem Incognita.BatchedBandits.pairBandit._proof_1
+constant theorem Incognita.BatchedBandits.pairBandit._proof_2
+constant theorem Incognita.Statements.P019.chain_law
+constant theorem Incognita.BatchedBandits.Lift.beta._proof_1
+constant theorem Incognita.BatchedBandits.Lift.eta._proof_1

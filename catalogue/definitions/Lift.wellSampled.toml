@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:lift]"
 witness = []
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.service_satisfiable"]

@@ -1,0 +1,14 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P019.chain_cost_mono
+sha256 42e80722e8b7833515de49dd203f8ed2990d3ddd10c8a9a17850b26e1f3f9652
+constant def Incognita.BatchedBandits.pairBandit
+constant def Incognita.BatchedBandits.Lift.beta
+constant def Incognita.BatchedBandits.Lift.duelLength
+constant def Incognita.BatchedBandits.Lift.expectedCost
+constant theorem Incognita.BatchedBandits.pairBandit._proof_1
+constant theorem Incognita.BatchedBandits.pairBandit._proof_2
+constant theorem Incognita.Statements.P019.chain_cost_mono
+constant theorem Incognita.BatchedBandits.Lift.beta._proof_1
+constant theorem Incognita.BatchedBandits.Lift.expectedCost._proof_1
+constant theorem Incognita.BatchedBandits.Lift.expectedCost._proof_2

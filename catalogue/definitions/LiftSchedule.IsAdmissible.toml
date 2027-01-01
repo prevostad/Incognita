@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:schedule]"
 witness = ["Incognita.P019.isAdmissible_threeEnds_dexpTwo"]
 known_cases = []
 exclusion = []
-non_vacuity = ["Incognita.P019.schedule_transfer_satisfiable"]
+non_vacuity = ["Incognita.P019.schedule_transfer_satisfiable", "Incognita.P019.gain_size_satisfiable", "Incognita.P019.gain_rejection_satisfiable", "Incognita.P019.planning_satisfiable"]

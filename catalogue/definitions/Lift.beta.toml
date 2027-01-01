@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:params]"
 witness = []
 known_cases = ["Incognita.BatchedBandits.Lift.parameters_one"]
 exclusion = []
-non_vacuity = ["Incognita.P019.params_bounds_satisfiable"]
+non_vacuity = ["Incognita.P019.params_bounds_satisfiable", "Incognita.P019.one_duel_satisfiable"]

@@ -11,4 +11,4 @@ source = "[INC-P019, Definition def:bad]"
 witness = []
 known_cases = []
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P019.gain_size_satisfiable", "Incognita.P019.gain_summable_satisfiable", "Incognita.P019.planning_satisfiable"]
