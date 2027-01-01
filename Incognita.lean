@@ -105,6 +105,7 @@ public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Basic
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.CommonMinorant
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.Dirac
 public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.StrictConvex
+public import Incognita.ForMathlib.InformationTheory.KullbackLeibler.TiltedContinuity
 public import Incognita.ForMathlib.MeasureTheory.Integral.ExpTail
 public import Incognita.ForMathlib.MeasureTheory.Integral.LintegralSq
 public import Incognita.ForMathlib.MeasureTheory.Measure.NullSections
@@ -857,6 +858,7 @@ public import Incognita.P018.Goods
 public import Incognita.P018.LaplaceExp
 public import Incognita.P018.LaplaceLower
 public import Incognita.P018.LateExplorations
+public import Incognita.P018.LiteralFailure
 public import Incognita.P018.LowerFinite
 public import Incognita.P018.LowerSource
 public import Incognita.P018.MeanRegret
@@ -866,6 +868,7 @@ public import Incognita.P018.NoPriorData
 public import Incognita.P018.NoUniformLearner
 public import Incognita.P018.OnePlan
 public import Incognita.P018.OneTolerance
+public import Incognita.P018.PoleLaws
 public import Incognita.P018.PriceLower
 public import Incognita.P018.PriceModel
 public import Incognita.P018.PriceUpper
