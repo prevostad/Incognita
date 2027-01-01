@@ -319,6 +319,7 @@ public import Statements.P005.kinf_le_far_atom
 public import Statements.P005.kinf_le_kinfInfty
 public import Statements.P005.kinf_lowerSemicontinuous
 public import Statements.P005.kinf_lower_deviation
+public import Statements.P005.kinf_lsc_fails_dirac
 public import Statements.P005.kinf_mono_rightContinuous
 public import Statements.P005.kinf_pos
 public import Statements.P005.kinf_repr
@@ -346,6 +347,7 @@ public import Statements.P005.normalisedKinf_tail
 public import Statements.P005.normalised_class
 public import Statements.P005.normalised_convex_compact
 public import Statements.P005.normalised_moments
+public import Statements.P005.optimal_law_weights
 public import Statements.P005.strict_class_lower_bound
 public import Statements.P005.unknown_kurtosis_regret
 public import Statements.P005.weak_duality
