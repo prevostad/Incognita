@@ -795,6 +795,7 @@ public import Incognita.P017.Ends
 public import Incognita.P017.Escape
 public import Incognita.P017.Excursions
 public import Incognita.P017.ExtendedArmsPath
+public import Incognita.P017.FixedRatio
 public import Incognita.P017.Flat
 public import Incognita.P017.Follow
 public import Incognita.P017.FollowClock
@@ -806,6 +807,7 @@ public import Incognita.P017.Invariant
 public import Incognita.P017.InvariantSwitch
 public import Incognita.P017.JumpDynkin
 public import Incognita.P017.KnownAverage
+public import Incognita.P017.KnownHorizon
 public import Incognita.P017.LeaderPolicy
 public import Incognita.P017.LikelihoodClock
 public import Incognita.P017.LinearReward
