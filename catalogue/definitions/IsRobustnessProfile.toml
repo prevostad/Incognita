@@ -11,4 +11,4 @@ source = "[INC-P021, def:profile]"
 witness = ["Incognita.TransferBandits.isRobustnessProfile_const"]
 known_cases = []
 exclusion = ["Incognita.TransferBandits.not_isRobustnessProfile_one_sub"]
-non_vacuity = []
+non_vacuity = ["Incognita.P021.lower_bound_satisfiable", "Incognita.P021.lower_bound_mean_satisfiable", "Incognita.P021.transfer_robust_satisfiable", "Incognita.P021.upper_bound_satisfiable", "Incognita.P021.upper_bound_mean_satisfiable", "Incognita.P021.exact_pulls_satisfiable", "Incognita.P021.constant_lipschitz_satisfiable", "Incognita.P021.constant_truncated_satisfiable", "Incognita.P021.constant_large_sources_satisfiable", "Incognita.P021.constant_perturbed_satisfiable"]

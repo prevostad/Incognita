@@ -1,0 +1,12 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P021.corrupted_sources
+sha256 f36342f23587e15ea0ab7453b1397a1006d13723ba2e03c8554a2b04320bbf8d
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.TransferBandits.bestMean
+constant def Incognita.TransferBandits.robustConstant
+constant def Incognita.TransferBandits.trimmedSum
+constant def Incognita.TransferBandits.unitBandits
+constant def Incognita.TransferBandits.unitSourceInstances
+constant theorem Incognita.Statements.P021.corrupted_sources
+constant theorem Incognita.TransferBandits.trimmedSum._proof_1

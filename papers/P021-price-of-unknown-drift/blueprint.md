@@ -3,14 +3,14 @@
 Lean names of the paper's nodes. Statuses are computed by the audit, not stored here.
 
 The paper has 58 results to freeze (the cited results excepted) and 30 definitions, the assumption
-included. They do not fit in one statements pull request (AGENTS.md §6.1). The first one, this version of
-the table, adds the definitions of the core (Sections 3 to 5): the instances, the drift, the regret
-exponent, the profiles, the class of robust learners, the constant, the assumption on the sizes and the
-learner Robust-Transfer, with their checks. It freezes no statement. The next ones are in "Plan of the next
-pull requests" below.
+included. They do not fit in one statements pull request (AGENTS.md §6.1). The first one added the definitions
+of the core (Sections 3 to 5): the instances, the drift, the regret exponent, the profiles, the class of
+robust learners, the constant, the assumption on the sizes and the learner Robust-Transfer, with their
+checks. The second one freezes thm:main, cor:levels, lem:constant and cor:count. The next ones are in "Plan of
+the next pull requests" below.
 
-The names of definitions without a namespace are in `Incognita.TransferBandits`. The frozen statements will
-be in `Incognita.Statements.P021`, one file each, with their witnesses in `Incognita/P021/Witnesses.lean`.
+The names of definitions without a namespace are in `Incognita.TransferBandits`. The frozen statements are in
+`Incognita.Statements.P021`, one file each, with their witnesses in `Incognita/P021/Witnesses.lean`.
 
 | Label | Kind | Lean name | Notes |
 |---|---|---|---|
@@ -22,8 +22,13 @@ be in `Incognita.Statements.P021`, one file each, with their witnesses in `Incog
 | def:constant | definition | `Incognita.TransferBandits.robustConstant` (`D_a(c)`) | decision 6; `RobustProfile.lean` |
 | ass:regular | definition | `Incognita.TransferBandits.IsTightOrNoJump`, `NoJumpAt` (case (B)); reused from P016: `HasTightRatio` (case (A)) | decision 7; `RobustProfile.lean` |
 | def:robust | definition | `Incognita.TransferBandits.IsRobustTransfer`, `robustIndex` (`U_a(t)`), `robustLevelIndex`, `cheapestExplanation` (`𝒱_a(μ, t)`); reused: `LMLExplore.empiricalLaw` | decision 8; `Incognita/TransferBandits/RobustTransfer.lean` |
-| thm:main | theorem | not yet | planned: main theorem and formulas |
-| cor:levels | corollary | not yet | planned: main theorem and formulas |
+| thm:main | frozen | Incognita.Statements.P021.lower_bound | (i); proof: Incognita.P021.lower_bound |
+| thm:main | frozen | Incognita.Statements.P021.lower_bound_mean | (i) in expectation, the sentence after the theorem; proof: Incognita.P021.lower_bound_mean |
+| thm:main | frozen | Incognita.Statements.P021.transfer_robust | (ii), Robust-Transfer is in the class; proof: Incognita.P021.transfer_robust |
+| thm:main | frozen | Incognita.Statements.P021.upper_bound | (ii), the bound; proof: Incognita.P021.upper_bound |
+| thm:main | frozen | Incognita.Statements.P021.upper_bound_mean | (iii); proof: Incognita.P021.upper_bound_mean |
+| thm:main | frozen | Incognita.Statements.P021.exact_pulls | last sentence; proof: Incognita.P021.exact_pulls |
+| cor:levels | frozen | Incognita.Statements.P021.step_profile | proof: Incognita.P021.step_profile |
 | def:compact | definition | not yet | planned: scenarios and compact classes |
 | thm:compact | theorem | not yet | planned: scenarios and compact classes |
 | cor:structure | corollary | not yet | planned: scenarios and compact classes |
@@ -38,8 +43,13 @@ be in `Incognita.Statements.P021`, one file each, with their witnesses in `Incog
 | cor:known-value | corollary | not yet | planned: insurance of a decision |
 | thm:context-insurance | theorem | not yet | planned: insurance of a decision |
 | def:episodic | definition | not yet | planned: insurance of a decision |
-| lem:constant | lemma | not yet | planned: main theorem and formulas |
-| cor:count | corollary | not yet | planned: main theorem and formulas |
+| eq:Phi | definition | `Incognita.TransferBandits.perturbedRobustConstant` (`Φ_{ε,η}`) | decision 9; `Incognita/TransferBandits/RobustConstant.lean` |
+| lem:constant | frozen | Incognita.Statements.P021.constant_lipschitz | (a); proof: Incognita.P021.constant_lipschitz |
+| lem:constant | frozen | Incognita.Statements.P021.constant_truncated | (b); proof: Incognita.P021.constant_truncated |
+| lem:constant | frozen | Incognita.Statements.P021.constant_large_sources | (c); proof: Incognita.P021.constant_large_sources |
+| lem:constant | frozen | Incognita.Statements.P021.constant_perturbed | (d); proof: Incognita.P021.constant_perturbed |
+| cor:count | frozen | Incognita.Statements.P021.corrupted_sources | `trim_q` is `Incognita.TransferBandits.trimmedSum`, decision 9; proof: Incognita.P021.corrupted_sources |
+| cor:count | frozen | Incognita.Statements.P021.corrupted_sources_trim | the case eq:trim; proof: Incognita.P021.corrupted_sources_trim |
 | prop:paid | proposition | not yet | planned: lemmas of Appendices B to F |
 | cor:perfect | corollary | not yet | planned: lemmas of Appendices B to F |
 | prop:exchange | proposition | not yet | planned: lemmas of Appendices B to F |
@@ -117,9 +127,11 @@ be in `Incognita.Statements.P021`, one file each, with their witnesses in `Incog
 | `NoJumpAt`, `IsTightOrNoJump` | known case `noJumpAt_of_continuousOn`; exclusion `not_noJumpAt_step` (a step function at its step) |
 | `cheapestExplanation`, `robustLevelIndex`, `robustIndex` | known cases `cheapestExplanation_zero`, `robustLevelIndex_zero` (without source samples, KL-UCB at the level `(1 - β_a(0)) log t`); no junk value: `zero_mem_robustLevelIndex`, `robustLevelIndex_mem_Icc`; `measurable_robustIndex` |
 | `IsRobustTransfer` | witness `exists_isRobustTransfer` (it exists for every profile); exclusion `IsRobustTransfer.policy_eq_zero` (no arm is pulled twice in the first `K` rounds) |
+| `trimmedSum` | known case `trimmedSum_eq_sum` (the sum over any set of `M - q` indices that carries the smallest values); limit cases `trimmedSum_zero`, `trimmedSum_card` |
+| `perturbedRobustConstant` | `perturbedRobustConstant_mem_Icc` (it is in `[0, 1]`, eq:Phi); known case `perturbedRobustConstant_zero` (`Φ_{0,0} = 𝒦_a D_a`) |
 
-`Incognita.P021.main_hypotheses` shows that the hypotheses of the three parts of thm:main hold together.
-`non_vacuity` is empty in the catalogue entries: no frozen statement uses these definitions yet.
+`Incognita.P021.main_hypotheses` shows that the hypotheses of the three parts of thm:main hold together. Each
+frozen statement has its witness `Incognita.P021.<name>_satisfiable`.
 
 ## Modelling decisions
 
@@ -169,21 +181,75 @@ be in `Incognita.Statements.P021`, one file each, with their witnesses in `Incog
    infimum over `s` is first reduced to countably many points (raising `s_i` slightly does not raise the
    price of the drift, and raises `𝒦_inf` by little), and the supremum over `μ` to the rationals, by
    monotonicity.
+9. **Trimmed sums and `Φ_{ε,η}`.** `trim_q(y)` is defined as the least sum of `M - q` of the values, which
+   is the right-hand side of eq:trim; `trimmedSum_eq_sum` says that it is the sum of the `M - q` smallest ones,
+   the paper's words. We found no such sum in the library nor in its dependencies. `Φ_{ε,η}` is a definition of its
+   own, since lem:constant (d) and lem:sub both use it.
+10. **Limits of thm:main.** The law of the game changes with `T`, so the convergences in probability are limits
+    of probabilities, and the expectations of (iii) and of the last sentence are lower integrals, which have no
+    junk value. In `lower_bound_mean` the integrals are those of bounded measurable functions. `D_a` is read at
+    the vector `N'_a(T)/log T`, whose values at `T ≤ 1` do not matter.
+11. **Hypotheses on the sizes.** (i) and the last sentence ask for size rules (`IsSourceStrategy ρ`); (ii) and
+    (iii) only for measurable sizes, as the paper does.
 
 ## Plan of the next pull requests
 
-1. **Main theorem and formulas**: thm:main, cor:levels, lem:constant, cor:count. New objects: `trim_q`, the
-   sum of the `M - q` smallest coordinates, and `Φ_{ε,η}` (eq:Phi). eq:trim is a case of cor:count. The last
-   sentence of thm:main (the difference tends to `0` in probability and in `L¹`) is part of the theorem.
-2. **Lemmas of Appendices B to F**: prop:paid, cor:perfect, prop:exchange, lem:finite, lem:uniform,
+1. **Lemmas of Appendices B to F**: prop:paid, cor:perfect, prop:exchange, lem:finite, lem:uniform,
    lem:moment, lem:typical, lem:best, lem:sub, cor:complete. New object: the own profile `β^π` (eq:own).
-3. **Exact exponents**, then **the worst case**, then **scenarios and compact classes**, then **insurance
+2. **Exact exponents**, then **the worst case**, then **scenarios and compact classes**, then **insurance
    of a decision** (def:decision, thm:general-insurance, def:contextual, def:test, thm:testing, cor:test-programme, thm:simulator, thm:value, cor:known-value, thm:context-insurance, def:episodic, def:compare, lem:forecast, lem:squarecb, cor:insured-classes, thm:episodic, def:switch, prop:two-safe, def:audit, prop:experts, thm:smooth-insurance, def:inspect, prop:cells, def:covariates, thm:covariates, def:estimate, def:challenge, thm:insurance, def:worst-structure, thm:structure-worst, lem:raise, thm:uniform, cor:structure-uniform, def:verify, lem:already, thm:contextual-lower). Their definitions are not modelled yet.
 
 ## Back-translations
 
-None yet: no statement is frozen.
+Read from the Lean alone. In all of them, the arms are a finite type with at least two elements and the sources
+are `Fin M` with `M ≥ 1` (`Fin 1` in `step_profile`); `(ν, ν')` is a pair of families of laws on `[0, 1]` with a
+best mean `μ⋆ < 1`; `a` is an arm of mean below `μ⋆`; `𝒦(P, μ)` is the infimum of `KL(P, Q)` over the laws `Q`
+on `[0, 1]` of mean `> μ`; `D(c)` is `robustConstant β ν ν' a c`, and `c_T` is the vector `N'_{a,i}/log T`.
+
+- **lower_bound** (thm:main (i)). Let `β` be a profile, let every size map be a size rule, and let the sequence
+  of learners `π_T` have, at each instance with a single best arm `k`, a regret exponent at most `β_k(δ_k)`. If,
+  for each source, the ratios `N'_{a,i}(T)/log T` are tight or `β_a` has no jump at `(μ⋆ - μ'_{a,i})_+` in the
+  coordinate `i`, then for every `ε > 0` the probability of `N_a(T) < (D(c_T) - ε) log T` tends to `0`.
+  *Differences*: none but the conventions of decisions 1 to 7.
+- **lower_bound_mean** (the sentence after thm:main). Same hypotheses. For every `ε > 0` and all large `T`,
+  `E[D(c_T)] ≤ E[N_a(T)]/log T + ε`. *Differences*: the lower limit is written with `ε`.
+- **transfer_robust** (thm:main (ii)). For a profile `β` and measurable size maps, each learner that pulls every
+  arm once and then an arm of largest index `U_a(t)` has, at each instance with a single best arm `k`, a regret
+  exponent at most `β_k(δ_k)`. *Differences*: the statement is for every rule for the ties.
+- **upper_bound** (thm:main (ii)). For such a learner, if some arm `j` of mean `μ⋆` has `β_j(δ_j) < 1`, and under
+  the same alternative on the sizes and the jumps, the probability of `N_a(T) > (D(c_T) + ε) log T` tends to `0`
+  for every `ε > 0`. *Differences*: none.
+- **upper_bound_mean** (thm:main (iii)). If moreover `β_j(δ_j) = 0`, the expectation of
+  `(N_a(T)/log T - D(c_T))_+` tends to `0`. *Differences*: none.
+- **exact_pulls** (thm:main, last sentence). For size rules and such a learner: if `β_j(δ_j) < 1`, then for every
+  `ε > 0` the probability of `|N_a(T)/log T - D(c_T)| > ε` tends to `0`; if `β_j(δ_j) = 0`, the expectation of
+  `|N_a(T)/log T - D(c_T)|` tends to `0`. *Differences*: none.
+- **step_profile** (cor:levels). Let `0 ≤ L_0 < … < L_J = 1` and `0 ≤ b_0 ≤ … ≤ b_J ≤ 1`. If, on `[0, 1]`, `β_a` is
+  `b_0` up to `L_0` and `b_{l+1}` on `(L_l, L_{l+1}]` for `l < J`, then, for every real `c ≥ 0`, `D(c)` is
+  `1/𝒦(ν_a, μ⋆)` times the maximum over `l ≤ J` of `1 - b_l - c 𝒦(ν'_a, (μ⋆ - L_l)_+)`. *Differences*: `J = 0` is
+  allowed, where `β_a` is the constant `b_0`. eq:intro-b and the constants of the paragraphs after the corollary
+  are cases of it.
+- **constant_lipschitz** (lem:constant (a)). For a profile `β`: `𝒦(ν_a, μ⋆) D(c)` is in `[0, 1]` for `c ≥ 0`; `D`
+  is nonincreasing on `[0, ∞)^M` for the order of the product; and `𝒦(ν_a, μ⋆) |D(c) - D(c')|` is at most
+  `log(1/(1 - μ⋆)) ∑_i |c_i - c'_i|` for `c, c' ≥ 0`. *Differences*: none.
+- **constant_truncated** (lem:constant (b)). Let `J` be a set of sources at which `β_a` has no jump at
+  `(μ⋆ - μ'_{a,i})_+`. For every `ζ > 0` there is `B_0 > 0` such that, for `B ≥ B_0` and `c ≥ 0`, `D(c) ≤ D(c^B) ≤
+  D(c) + ζ`, where `c^B` replaces `c_i` by `min(c_i, B)` for `i ∈ J`. *Differences*: `B_0 > 0` is explicit.
+- **constant_large_sources** (lem:constant (c)). If `β_a` has no jump at any source, `D(c)` tends to
+  `(1 - β_a(δ̄))/𝒦(ν_a, μ⋆)`, `δ̄_i = (μ⋆ - μ'_{a,i})_+`, when `c` tends to infinity in every coordinate.
+  *Differences*: none.
+- **constant_perturbed** (lem:constant (d)). With `J` as in (b), for all `ζ, B > 0` there are `ε_0 ∈ (0, μ⋆/2)` and
+  `η_0 > 0` such that `Φ_{ε,η}(c) ≤ 𝒦(ν_a, μ⋆) D(c) + ζ` for all `ε ∈ (0, ε_0]`, `η ∈ (0, η_0]` and `c ≥ 0` with
+  `c_i ≤ B` for `i ∉ J`. *Differences*: `ε_0 < μ⋆/2` is explicit, since the paper defines `Φ_{ε,η}` there.
+- **corrupted_sources** (cor:count). Let `L_{k,i} ∈ [0, 1]`, `0 ≤ b_0 ≤ … ≤ b_M ≤ 1`, and let `β_k(z)` be `b_q` on
+  the box when exactly `q` of the `z_i` exceed `L_{k,i}`. For `c ≥ 0`, `D(c)` is `1/𝒦(ν_a, μ⋆)` times the maximum
+  over `q ≤ M` of `1 - b_q - trim_q(y)`, where `y_i = c_i 𝒦(ν'_{a,i}, (μ⋆ - L_{a,i})_+)` and `trim_q(y)` is the
+  least sum of `M - q` of the `y_i`. *Differences*: none.
+- **corrupted_sources_trim** (eq:trim). If `β_k(z)` is `0` when at most `q ≤ M` of the `z_i` exceed `L_{k,i}`, and
+  `1` otherwise, then `D(c)` is `(1 - trim_q(y))_+ / 𝒦(ν_a, μ⋆)`. *Differences*: none.
 
 ## Open problems
 
-None for the core.
+None for the core. The remark rem:index (the index of Robust-Transfer for the profile of cor:count is the
+largest of `M + 1` indices) is not a result of the paper, and is not frozen. It will be considered with
+def:handicap, which uses these indices.

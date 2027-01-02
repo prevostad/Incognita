@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.trimmedSum"
+module = "Incognita.TransferBandits.RobustConstant"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "cor:count"
+meaning = "The trimmed sum trim_q(y): the sum of the M - q smallest of the M values of y."
+conventions = "Written as the least sum of M - q values, over the sets of M - q indices. The values are in any linearly ordered commutative monoid (the statements use real numbers). Used for q <= M; for q >= M it is the empty sum, 0."
+source = "[INC-P021, cor:count]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.trimmedSum_eq_sum", "Incognita.TransferBandits.trimmedSum_zero", "Incognita.TransferBandits.trimmedSum_card"]
+exclusion = []
+non_vacuity = ["Incognita.P021.corrupted_sources_satisfiable", "Incognita.P021.corrupted_sources_trim_satisfiable"]
