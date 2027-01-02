@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.lastUnderestimate"
+module = "Incognita.TransferBandits.RobustRuns"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "lem:typical"
+meaning = "The variable tau: the last sample size n >= 1 at which the empirical K_inf is below the true one by more than eta, at some level s of [0, x]."
+conventions = "A function of the sequence of the samples, in the extended natural numbers: 0 if there is no such n, infinity if there are infinitely many. The empirical law of the first n terms is n⁻¹ times the sum of the Dirac masses. The inequality K_inf(P̂_n, s) < K_inf(P, s) - eta is written K_inf(P̂_n, s) + eta < K_inf(P, s) in the extended nonnegative reals. K_inf is dInf unitLaws, used at levels below 1."
+source = "[INC-P021, lem:typical]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.dInf_le_add_of_lastUnderestimate_lt", "Incognita.TransferBandits.lastUnderestimate_zero"]
+exclusion = []
+non_vacuity = ["Incognita.P021.false_mean_evidence_satisfiable", "Incognita.P021.suboptimal_arm_pulls_satisfiable"]

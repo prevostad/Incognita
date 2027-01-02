@@ -1,0 +1,29 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P021.suboptimal_arm_pulls
+sha256 0c368756f5e2d22244f7847278199be4ced0e07f52cbf225fdb11a67c260e9fc
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.TransferBandits.IsRobustTransferRule
+constant inductive Incognita.TransferBandits.IsRobustnessProfile
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceSpace
+constant def Incognita.TransferBandits.bestMean
+constant def Incognita.TransferBandits.cheapestExplanation
+constant def Incognita.TransferBandits.lastUnderestimate
+constant def Incognita.TransferBandits.onlineCount
+constant def Incognita.TransferBandits.perturbedRobustConstant
+constant def Incognita.TransferBandits.priorStackHist
+constant def Incognita.TransferBandits.robustIndex
+constant def Incognita.TransferBandits.robustLevelIndex
+constant def Incognita.TransferBandits.sourceCount
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.stackHist
+constant def Incognita.TransferBandits.unitBandits
+constant def Incognita.TransferBandits.unitSourceInstances
+constant def Incognita.TransferBandits.unitSourceSpace
+constant theorem Incognita.Statements.P021.suboptimal_arm_pulls
+constant constructor Incognita.TransferBandits.IsRobustnessProfile.mk
+constant theorem Incognita.TransferBandits.lastUnderestimate._proof_1
+constant theorem Incognita.TransferBandits.perturbedRobustConstant._proof_1
+constant def Incognita.TransferBandits.stackHist._f
+constant def Incognita.TransferBandits.stackHist.match_1

@@ -1,0 +1,6 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P021.divergence_moment
+sha256 6dc37f6c3ee723bfdcd1977d1479e41be14f3d71dc1389cf4175991479d9a60a
+constant def Incognita.BatchedBandits.unitLaws
+constant theorem Incognita.Statements.P021.divergence_moment
