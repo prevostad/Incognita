@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Work | A. Ghosh, S. R. Chowdhury, A. Gopalan, *Misspecified Linear Bandits*, AAAI 2017 |
-| Identifiers | arXiv 1704.06880 (v1, 23 Apr 2017) |
+| Work | A. Ghosh, S. Ray Chowdhury, A. Gopalan, *Misspecified Linear Bandits*, Proceedings of the AAAI Conference on Artificial Intelligence 31(1), 2017 |
+| Identifiers | DOI 10.1609/aaai.v31i1.11052; arXiv 1704.06880 (v1, 23 Apr 2017) |
 | Read | arXiv v1 PDF, text layer: abstract; list of contributions; Theorem 1 and its proof sketch; Theorem 2; §5 opening, Theorem 3 (statement, in part). Not read: the appendix, the rest |
 | By, date | claude-opus-5-6 (revise, P021), 2027-01-01 |
 

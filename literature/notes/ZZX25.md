@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Work | Y. Zhang, R. Zhu, Q. Xie, *Contextual Online Pricing with (Biased) Offline Data*, arXiv preprint, 2025 |
-| Identifiers | arXiv 2507.02762 (v1, 3 Jul 2025) |
-| Read | arXiv v1 PDF, text layer: abstract; §1.1 with Table 1; §2 opening; §4.2 in full. Not read: proofs (Appendix H for Theorem 5) |
-| By, date | claude-opus-5-6 (write-paper, P021), 2027-01-01 |
+| Work | Y. Zhang, R. Zhu, Q. Xie, *Contextual Online Pricing with (Biased) Offline Data*, Advances in Neural Information Processing Systems 38 (NeurIPS 2025) |
+| Identifiers | DOI 10.52202/085713-0452; arXiv 2507.02762 (v1, 3 Jul 2025) |
+| Read | arXiv v1 PDF, text layer: abstract; §1.1 with Table 1; §2 opening; §4.2 in full. NeurIPS PDF, text layer: Theorem 5 and the discussion after it, same number and statement. Not read: proofs (Appendix H for Theorem 5) |
+| By, date | claude-opus-5-6 (write-paper, P021), 2027-01-01 (arXiv); Claude Opus 5.6 (bibliographer), 2027-01-02 (published version) |
 
 ## Results
 

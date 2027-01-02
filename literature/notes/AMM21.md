@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Work | R. Arora, T. V. Marinov, M. Mohri, *Corralling Stochastic Bandit Algorithms*, AISTATS 2021 (PMLR 130) |
+| Work | R. Arora, T. V. Marinov, M. Mohri, *Corralling Stochastic Bandit Algorithms*, AISTATS 2021, PMLR 130, 2116–2124 |
 | Identifiers | arXiv 2006.09255 (v3, 28 Feb 2021) |
-| Read | arXiv v3 PDF, text layer: abstract; §1 (contributions); §2; §3 (Theorem 3.1, statement); §4 up to Theorem 4.2 and the remark after it; §5 up to Theorem 5.3 (statements). Not read: the proofs, §4.1, §6, §7, the appendices |
-| By, date | claude-opus-5-6 (revise, P021), 2027-01-01 |
+| Read | arXiv v3 PDF, text layer: abstract; §1 (contributions); §2; §3 (Theorem 3.1, statement); §4 up to Theorem 4.2 and the remark after it; §5 up to Theorem 5.3 (statements). Not read: the proofs, §4.1, §6, §7, the appendices. PMLR PDF, text layer: statements of Theorems 3.1 and 4.2; Theorems 5.2 and 5.3 found at the same numbers |
+| By, date | claude-opus-5-6 (revise, P021), 2027-01-01 (arXiv); Claude Opus 5.6 (bibliographer), 2027-01-02 (published version) |
 
 ## Results
 
