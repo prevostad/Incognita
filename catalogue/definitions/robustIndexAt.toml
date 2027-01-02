@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.robustIndexAt"
+module = "Incognita.TransferBandits.RobustTransfer"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:robust-T"
+meaning = "The index of Robust-Transfer at a level l: the index U_a(t) with l in place of log t, in the price of the drift and in the constraint."
+conventions = "Same conventions as robustIndex. Robust-Transfer-T uses it at l = log T. Measurable for l >= 0 (measurable_robustIndexAt)."
+source = "[INC-P021, def:robust-T]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.robustIndexAt_log"]
+exclusion = []
+non_vacuity = ["Incognita.P021.horizon_conclusions_satisfiable", "Incognita.P021.horizon_exponent_satisfiable"]

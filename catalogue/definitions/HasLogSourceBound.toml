@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.HasLogSourceBound"
+module = "Incognita.TransferBandits.RobustExponent"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "thm:logsize"
+meaning = "The property eq:has of a learner, for sources of size c log T: when the law of the arm k and its source laws are replaced by laws on [0, 1] at a finite divergence, the mean of k being below m, k is pulled at most (D_k(c) + eps) log T times with probability tending to 1, for every eps > 0."
+conventions = "D_k is robustConstant at the modified instance. The sizes are those of the source strategy given; the statements link them to c."
+source = "[INC-P021, eq:has]"
+
+[checks]
+witness = ["Incognita.P021.constLearner_hasLogSourceBound"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P021.log_sources_lower_satisfiable", "Incognita.P021.log_sources_lower_anytime_satisfiable"]

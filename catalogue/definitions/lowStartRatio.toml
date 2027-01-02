@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.lowStartRatio"
+module = "Incognita.TransferBandits.RobustExponent"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "thm:exponent"
+meaning = "The ratio r: the infimum of KL(P, P_1) / K_inf(P, m) over the laws P on [0, 1] of mean below m, where P_1 is the law of the best arm and m the second best mean."
+conventions = "In [0, infinity]. For m < mean(P_1) it is at least 1, and it is finite when P_1([0, m)) > 0. K_inf is dInf unitLaws, positive and finite here."
+source = "[INC-P021, eq:r]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.one_le_lowStartRatio", "Incognita.TransferBandits.lowStartRatio_ne_top"]
+exclusion = []
+non_vacuity = ["Incognita.P021.exponent_lower_satisfiable", "Incognita.P021.exponent_exact_satisfiable", "Incognita.P021.bernoulli_ratio_satisfiable", "Incognita.P021.log_sources_exponent_satisfiable", "Incognita.P021.horizon_exponent_satisfiable", "Incognita.P021.log_sources_lower_satisfiable", "Incognita.P021.log_sources_lower_anytime_satisfiable"]

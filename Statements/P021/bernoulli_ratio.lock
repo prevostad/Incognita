@@ -1,0 +1,7 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P021.bernoulli_ratio
+sha256 c5da65697c5eb061fea3e1a03723b9c7ceec29e83827ef336110147b186e08f0
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.TransferBandits.lowStartRatio
+constant theorem Incognita.Statements.P021.bernoulli_ratio

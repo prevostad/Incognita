@@ -7,6 +7,7 @@ module
 
 public import Incognita.P000.Witnesses
 public import Incognita.P016.Witnesses
+public import Incognita.TransferBandits.RobustExponent
 public import Incognita.TransferBandits.RobustRuns
 public import Incognita.TransferBandits.UnitStacksChecks
 
@@ -23,7 +24,9 @@ an explicit instance that satisfies all its hypotheses at once (AGENTS.md §6.4)
 `main_hypotheses` for the parts of thm:main, the profile `β_k(z) = z`, which is continuous, for
 lem:constant, a step at the drift `0` for cor:levels, and two sources for cor:count. The lemmas on
 one law use the i.i.d. sequence of law `Ber(1/2)`, and prop:paid and cor:perfect a learner that
-pulls one arm only (`constLearner`).
+pulls one arm only (`constLearner`). The results on the exact exponents use the instance of
+`nuAlt_hypotheses`, whose best arm has the law `Ber(3/4)`; a learner that never pulls it satisfies
+the hypotheses of thm:exponent (i) and thm:logsize (iii), (iv).
 -/
 
 @[expose] public section
@@ -477,5 +480,276 @@ lemma complete_class_pulls_satisfiable : ∃ (M : ℕ)
     (ownProfile_le hβ (klucbLearner_isRobustUnder hβ ρ) true
       (meanDrift_mem_Icc hI.1 hI.2.1 true)).trans_lt one_pos, false_suboptimal,
     fun i ↦ .inl (hasTightRatio_constSize_zero nuHalfSource (false, i)), hQ, hQ', one_pos⟩
+
+/-! ### Theorem `thm:exponent`, Lemma `lem:low` and Corollary `cor:sharp` -/
+
+/-- A Bernoulli law of mean below `1` gives the value `0` with positive probability. -/
+lemma bernoulli_Ico_pos {p : unitInterval} (hp : (p : ℝ) < 1) {m : ℝ} (hm : 0 < m) :
+    0 < Ber((1 : ℝ), 0, p) (Set.Ico 0 m) := by
+  have h0 : 0 < Ber((1 : ℝ), 0, p) {0} := by
+    have h : 0 < unitInterval.toNNReal (unitInterval.symm p) := by
+      rw [← NNReal.coe_pos, unitInterval.coe_toNNReal, unitInterval.coe_symm_eq]
+      exact sub_pos.2 hp
+    simpa [bernoulliMeasure_def] using h
+  exact h0.trans_le (measure_mono (Set.singleton_subset_iff.2 ⟨le_rfl, hm⟩))
+
+/-- The instance of the exact exponents: the single best arm `false` has the law `Ber(3/4)`, the
+second best mean is `1/2`, and the arm `false` gives the value `0` with positive probability. -/
+lemma nuAlt_hypotheses : (nuAlt, nuHalfSource) ∈ unitSourceInstances Bool (Fin 1) ∧
+    (∀ j, j ≠ false → (nuAlt j)[id] < (nuAlt false)[id]) ∧
+    IsGreatest ((fun j ↦ (nuAlt j)[id]) '' {false}ᶜ) (1 / 2) ∧ 0 < nuAlt false (Set.Ico 0 (1 / 2)) ∧
+    (nuAlt true)[id] = 1 / 2 := by
+  have h1 : (nuAlt true)[id] = 1 / 2 := P013.mean_lawHalf
+  have hc : ({false}ᶜ : Set Bool) = {true} := by ext b; cases b <;> simp
+  have hlt : bestMean nuAlt < 1 := (ciSup_le (Bool.forall_bool.2
+    ⟨mean_lawAlt.le, h1.trans_le (by norm_num)⟩)).trans_lt (by norm_num : (3 / 4 : ℝ) < 1)
+  refine ⟨⟨nuAlt_mem, nuHalf_mem_unitSourceInstances.2.1, hlt⟩, fun j hj ↦ ?_, ?_, ?_, h1⟩
+  · rw [Bool.eq_true_of_not_eq_false hj, h1]
+    exact lt_of_lt_of_eq (by norm_num) mean_lawAlt.symm
+  · rw [hc, Set.image_singleton, h1]
+    exact isGreatest_singleton
+  · exact bernoulli_Ico_pos (by norm_num) (by norm_num)
+
+/-- The learner `constLearner true` never pulls `false`: a nonnegative bound on the number of pulls
+of `false` holds with probability `1`. -/
+lemma constLearner_tendsto_one {ν' : ℕ → Kernel (Bool × Fin 1) ℝ} [∀ T, IsMarkovKernel (ν' T)]
+    {ν : Kernel Bool ℝ} [IsMarkovKernel ν]
+    (ρ : ℕ → SourceSpace (Bool × Fin 1) → Bool × Fin 1 → ℕ) {C : ℝ} (hC : 0 ≤ C) :
+    Tendsto (fun T : ℕ ↦ sourceGame (ν' T) ρ ν (constLearner true) T
+      {x | (onlineCount false x.2 : ℝ) ≤ C * Real.log T}) atTop (𝓝 1) := by
+  refine tendsto_const_nhds.congr fun T ↦ ?_
+  have : IsProbabilityMeasure (sourceGame (ν' T) ρ ν (constLearner true) T) :=
+    isProbabilityMeasure_priorGame _ _ _ _
+  refine ((measure_congr (eventuallyEqSet_univ.2 ?_)).trans measure_univ).symm
+  filter_upwards [ae_onlineCount_constLearner Bool.false_ne_true (ν' T) ν ρ T] with y hy
+  simpa [hy] using mul_nonneg hC (Real.log_natCast_nonneg T)
+
+/-- Witness of `HasLargeSourceBound`: a learner that never pulls the arm. -/
+lemma constLearner_hasLargeSourceBound {ν' : Kernel (Bool × Fin 1) ℝ} [IsMarkovKernel ν']
+    (ν : Kernel Bool ℝ) (ρ : ℕ → SourceSpace (Bool × Fin 1) → Bool × Fin 1 → ℕ) (m : ℝ) {b : ℝ}
+    (hb : b ≤ 1) : HasLargeSourceBound ν' ρ ν (constLearner true) false m b := by
+  intro νt hνt _ _ _ ε hε
+  have := hνt.1
+  exact constLearner_tendsto_one (ν' := fun _ ↦ ν') ρ
+    (add_nonneg (div_nonneg (sub_nonneg.2 hb) ENNReal.toReal_nonneg) hε.le)
+
+/-- Witness of `HasLogSourceBound`: a learner that never pulls the arm. -/
+lemma constLearner_hasLogSourceBound (ν' : Kernel (Bool × Fin 1) ℝ) (ν : Kernel Bool ℝ)
+    (ρ : ℕ → SourceSpace (Bool × Fin 1) → Bool × Fin 1 → ℕ) (m : ℝ) {c : Fin 1 → ℝ} (hc : 0 ≤ c) :
+    HasLogSourceBound (fun _ _ ↦ 0) ν' ρ ν (constLearner true) false m c := by
+  intro νt hνt νt' hνt' _ _ _ _ _ ε hε
+  have := hνt.1
+  have := hνt'.1
+  refine constLearner_tendsto_one (ν' := fun _ ↦ νt') ρ (add_nonneg ?_ hε.le)
+  have h0 : 0 ≤ bestMean νt := (BatchedBandits.integral_id_mem_Icc_of_mem_unitLaws
+    ⟨inferInstance, hνt.2 false⟩).1.trans (le_ciSup (f := fun k ↦ (νt k)[id])
+      (Set.finite_range _).bddAbove false)
+  refine le_trans ?_ (le_robustConstant (isRobustnessProfile_const ⟨le_rfl, zero_le_one⟩)
+    (P008.bestMean_le_one hνt) false hc (s := 0) ⟨le_rfl, fun _ ↦ h0⟩)
+  have h1 : ∀ i, dInf unitLaws (νt' (false, i)) 0 = 0 := fun i ↦
+    dInf_unitLaws_zero ⟨inferInstance, hνt'.2 (false, i)⟩
+  simp [h1]
+
+/-- The hypotheses common to `exponent_lower` and `exponent_exact`: all those of thm:exponent before
+its items. -/
+abbrev LargeHypotheses {M : ℕ} (β : Bool → (Fin M → ℝ) → ℝ) (ν : Kernel Bool ℝ)
+    (ν' : Kernel (Bool × Fin M) ℝ) (k : Bool) (m b : ℝ)
+    (ρ : ℕ → SourceSpace (Bool × Fin M) → Bool × Fin M → ℕ) (g : ℕ → ℝ) : Prop :=
+  2 ≤ Fintype.card Bool ∧ 1 ≤ M ∧ IsRobustnessProfile β ∧
+    (ν, ν') ∈ unitSourceInstances Bool (Fin M) ∧ (∀ j, j ≠ k → (ν j)[id] < (ν k)[id]) ∧
+    IsGreatest ((fun j ↦ (ν j)[id]) '' {k}ᶜ) m ∧ 0 < ν k (Set.Ico 0 m) ∧
+    (b = β k fun i ↦ max (m - (ν' (k, i))[id]) 0) ∧
+    (∀ i, NoJumpAt (β k) i (max (m - (ν' (k, i))[id]) 0)) ∧ (∀ T, Measurable (ρ T)) ∧
+    Tendsto g atTop atTop ∧ ∀ i T, ∀ᵐ ω ∂(sourceMeasure ν'), g T * Real.log T ≤ ρ T ω (k, i)
+
+/-- The sizes `⌈(log T)²⌉`, at least `g(T) log T` with `g = log`. -/
+noncomputable abbrev squareSizes : ℕ → SourceSpace (Bool × Fin 1) → Bool × Fin 1 → ℕ :=
+  fun T ↦ constSize fun _ ↦ ⌈Real.log T ^ 2⌉₊
+
+/-- The profile `0` and the sizes `⌈(log T)²⌉` satisfy `LargeHypotheses` at the instance
+`(nuAlt, nuHalfSource)`. -/
+lemma largeHypotheses_nuAlt : LargeHypotheses (fun _ (_ : Fin 1 → ℝ) ↦ 0) nuAlt nuHalfSource false
+    (1 / 2) 0 squareSizes fun T ↦ Real.log T := by
+  obtain ⟨hI, hk, hm, hlow, _⟩ := nuAlt_hypotheses
+  exact ⟨P002.card_bool, le_rfl, isRobustnessProfile_const ⟨le_rfl, zero_le_one⟩, hI, hk, hm, hlow,
+    rfl, fun i ↦ noJumpAt_of_continuousOn continuousOn_const i _,
+    fun _ ↦ (isSizeRule_constSize _).measurable,
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop,
+    fun _ T ↦ ae_of_all _ fun _ ↦ (sq (Real.log T)).symm.trans_le (Nat.le_ceil _)⟩
+
+/-- Hypotheses of `exponent_lower` (thm:exponent (i)): the profile `0`, sizes `⌈(log T)²⌉`, and a
+learner that never pulls the best arm. -/
+lemma exponent_lower_satisfiable : ∃ (M : ℕ) (β : Bool → (Fin M → ℝ) → ℝ) (ν : Kernel Bool ℝ)
+    (ν' : Kernel (Bool × Fin M) ℝ) (k : Bool) (m b : ℝ)
+    (ρ : ℕ → SourceSpace (Bool × Fin M) → Bool × Fin M → ℕ) (g : ℕ → ℝ)
+    (π : ℕ → PriorDataAlgorithm (Source (Bool × Fin M)) Bool), LargeHypotheses β ν ν' k m b ρ g ∧
+      HasLargeSourceBound ν' ρ ν π k m b :=
+  have := nuHalf_mem_unitSourceInstances.2.1.1
+  ⟨1, _, nuAlt, nuHalfSource, false, _, 0, _, _, _, largeHypotheses_nuAlt,
+    constLearner_hasLargeSourceBound _ _ _ zero_le_one⟩
+
+/-- Hypotheses of `exponent_exact` (thm:exponent (ii)): those of `exponent_lower`, with
+Robust-Transfer. -/
+lemma exponent_exact_satisfiable : ∃ (M : ℕ) (β : Bool → (Fin M → ℝ) → ℝ) (ν : Kernel Bool ℝ)
+    (ν' : Kernel (Bool × Fin M) ℝ) (k : Bool) (m b : ℝ)
+    (ρ : ℕ → SourceSpace (Bool × Fin M) → Bool × Fin M → ℕ) (g : ℕ → ℝ) (j : Bool)
+    (π : PriorDataAlgorithm (Source (Bool × Fin M)) Bool), LargeHypotheses β ν ν' k m b ρ g ∧
+      j ≠ k ∧ (ν j)[id] = m ∧ β j (meanDrift ν ν' j) < 1 ∧ IsRobustTransfer β π :=
+  let ⟨π, hπ⟩ := exists_isRobustTransfer largeHypotheses_nuAlt.2.2.1
+  ⟨1, _, nuAlt, nuHalfSource, false, _, 0, _, _, true, π, largeHypotheses_nuAlt,
+    Bool.false_ne_true.symm, nuAlt_hypotheses.2.2.2.2, one_pos, hπ⟩
+
+/-- Hypotheses of `low_start` (lem:low): the law `Ber(1/2)`, `x = 1/4` and `ρ = θ = 1/2`. -/
+lemma low_start_satisfiable : ∃ (P₁ : Measure ℝ) (x ρ θ : ℝ) (μ : Measure (ℕ → ℝ))
+    (X : ℕ → (ℕ → ℝ) → ℝ), P₁ ∈ unitLaws ∧ x ∈ Set.Ioo 0 P₁[id] ∧ 0 < P₁ (Set.Ico 0 x) ∧ 0 < ρ ∧
+      θ ∈ Set.Ioo (0 : ℝ) 1 ∧ (∀ P ∈ unitLaws, P[id] < x →
+        ENNReal.ofReal ρ * dInf unitLaws P x ≤ ENNReal.ofReal (1 - θ) * klDiv P P₁) ∧
+      IsProbabilityMeasure μ ∧ (∀ n, HasLaw (X n) P₁ μ) ∧ iIndepFun X μ := by
+  have hP : (P013.lawHalf : Measure ℝ) ∈ unitLaws := BatchedBandits.bernoulliMeasure_mem_unitLaws _
+  have hx : (1 / 4 : ℝ) < (P013.lawHalf : Measure ℝ)[id] :=
+    lt_of_lt_of_eq (by norm_num) P013.mean_lawHalf.symm
+  refine ⟨P013.lawHalf, 1 / 4, 1 / 2, 1 / 2, _, _, hP, ⟨by norm_num, hx⟩,
+    bernoulli_Ico_pos (by norm_num) (by norm_num), by norm_num, by norm_num,
+    fun P _ _ ↦ ?_, inferInstance, (P000.iid_coord _).2, (P000.iid_coord _).1⟩
+  rw [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num]
+  gcongr
+  exact dInf_le hP hx
+
+/-- Hypotheses of `bernoulli_ratio` (cor:sharp (i)): `p = 1/2` and `m = 1/4`. -/
+lemma bernoulli_ratio_satisfiable : ∃ (p : unitInterval) (m : ℝ), 0 < m ∧ m < p ∧ (p : ℝ) < 1 :=
+  ⟨⟨1 / 2, by norm_num, by norm_num⟩, 1 / 4, by norm_num, by norm_num, by norm_num⟩
+
+/-- Hypotheses of `profile_sharp` (cor:sharp (ii)): the profile `0`. Those on the sizes and the
+learner, in its conclusion, hold together at every instance. -/
+lemma profile_sharp_satisfiable : ∃ (k j : Bool) (β : Bool → (Fin 1 → ℝ) → ℝ) (x η : ℝ),
+    Fintype.card Bool = 2 ∧ j ≠ k ∧ IsRobustnessProfile β ∧ x ∈ Set.Ioo (0 : ℝ) 1 ∧
+      (ContinuousWithinAt (β k) (Set.Icc 0 1) fun _ ↦ x) ∧ 0 < η ∧
+      ∀ (ν : Kernel Bool ℝ) (ν' : Kernel (Bool × Fin 1) ℝ),
+        (ν, ν') ∈ unitSourceInstances Bool (Fin 1) →
+        ∃ (ρ : ℕ → SourceSpace (Bool × Fin 1) → Bool × Fin 1 → ℕ)
+          (π : ℕ → PriorDataAlgorithm (Source (Bool × Fin 1)) Bool), (∀ T, Measurable (ρ T)) ∧
+          (∀ T : ℕ, ∀ᵐ ω ∂(sourceMeasure ν'), Real.log T ^ 2 ≤ ρ T ω (k, 0)) ∧
+          HasLargeSourceBound ν' ρ ν π k (ν j)[id]
+            (β k fun i ↦ max ((ν j)[id] - (ν' (k, i))[id]) 0) := by
+  refine ⟨false, true, fun _ _ ↦ 0, 1 / 2, 1, Fintype.card_bool, Bool.false_ne_true.symm,
+    isRobustnessProfile_const ⟨le_rfl, zero_le_one⟩, by norm_num, continuousWithinAt_const,
+    one_pos, fun ν ν' hI ↦ ?_⟩
+  have := hI.2.1.1
+  exact ⟨squareSizes, constLearner true, fun _ ↦ (isSizeRule_constSize _).measurable,
+    fun T ↦ ae_of_all _ fun _ ↦ Nat.le_ceil _, constLearner_hasLargeSourceBound _ _ _ zero_le_one⟩
+
+/-! ### Theorem `thm:logsize` and Lemma `lem:sanov` -/
+
+/-- The sizes `⌊c log T⌋` with `c = 1`. -/
+noncomputable abbrev logSizes : ℕ → SourceSpace (Bool × Fin 1) → Bool × Fin 1 → ℕ :=
+  fun T ↦ constSize fun _ ↦ ⌊1 * Real.log T⌋₊
+
+/-- The hypotheses common to the four items of thm:logsize. -/
+abbrev LogHypotheses {M : ℕ} (β : Bool → (Fin M → ℝ) → ℝ) (ν : Kernel Bool ℝ)
+    (ν' : Kernel (Bool × Fin M) ℝ) (k : Bool) (m : ℝ) (j : Bool) (c : Fin M → ℝ)
+    (ρ : ℕ → SourceSpace (Bool × Fin M) → Bool × Fin M → ℕ) : Prop :=
+  2 ≤ Fintype.card Bool ∧ 1 ≤ M ∧ IsRobustnessProfile β ∧
+    (ν, ν') ∈ unitSourceInstances Bool (Fin M) ∧ (∀ j, j ≠ k → (ν j)[id] < (ν k)[id]) ∧
+    IsGreatest ((fun j ↦ (ν j)[id]) '' {k}ᶜ) m ∧ 0 < ν k (Set.Ico 0 m) ∧ j ≠ k ∧ (ν j)[id] = m ∧
+    β j (meanDrift ν ν' j) < 1 ∧ (∀ i, 0 < c i) ∧ IsSourceStrategy ρ ∧
+    ∀ T ω i, ρ T ω (k, i) = ⌊c i * Real.log T⌋₊
+
+/-- The profile `0` and the sizes `⌊log T⌋` satisfy `LogHypotheses` at `(nuAlt, nuHalfSource)`. -/
+lemma logHypotheses_nuAlt : LogHypotheses (fun _ (_ : Fin 1 → ℝ) ↦ 0) nuAlt nuHalfSource false
+    (1 / 2) true (fun _ ↦ 1) logSizes :=
+  let ⟨hI, hk, hm, hlow, h1⟩ := nuAlt_hypotheses
+  ⟨P002.card_bool, le_rfl, isRobustnessProfile_const ⟨le_rfl, zero_le_one⟩, hI, hk, hm, hlow,
+    Bool.false_ne_true.symm, h1, one_pos, fun _ ↦ one_pos, fun _ ↦ isSizeRule_constSize _,
+    fun _ _ _ ↦ rfl⟩
+
+/-- Hypotheses of `log_sources_exponent` (thm:logsize (i)). -/
+lemma log_sources_exponent_satisfiable : ∃ (M : ℕ) (β : Bool → (Fin M → ℝ) → ℝ)
+    (ν : Kernel Bool ℝ) (ν' : Kernel (Bool × Fin M) ℝ) (k : Bool) (m : ℝ) (j : Bool)
+    (c : Fin M → ℝ) (ρ : ℕ → SourceSpace (Bool × Fin M) → Bool × Fin M → ℕ)
+    (π : PriorDataAlgorithm (Source (Bool × Fin M)) Bool), LogHypotheses β ν ν' k m j c ρ ∧
+      IsRobustTransfer β π :=
+  let ⟨π, hπ⟩ := exists_isRobustTransfer logHypotheses_nuAlt.2.2.1
+  ⟨1, _, nuAlt, nuHalfSource, false, _, true, _, _, π, logHypotheses_nuAlt, hπ⟩
+
+/-- Hypotheses of `horizon_exponent` (thm:logsize (ii), the exponent). -/
+lemma horizon_exponent_satisfiable : ∃ (M : ℕ) (β : Bool → (Fin M → ℝ) → ℝ)
+    (ν : Kernel Bool ℝ) (ν' : Kernel (Bool × Fin M) ℝ) (k : Bool) (m : ℝ) (j : Bool)
+    (c : Fin M → ℝ) (ρ : ℕ → SourceSpace (Bool × Fin M) → Bool × Fin M → ℕ)
+    (π : ℕ → PriorDataAlgorithm (Source (Bool × Fin M)) Bool),
+      LogHypotheses β ν ν' k m j c ρ ∧ IsRobustTransferT β π :=
+  let ⟨π, hπ⟩ := exists_isRobustTransferT logHypotheses_nuAlt.2.2.1
+  ⟨1, _, nuAlt, nuHalfSource, false, _, true, _, _, π, logHypotheses_nuAlt, hπ⟩
+
+/-- Hypotheses of `log_sources_lower` (thm:logsize (iii)): a learner that never pulls `false`. -/
+lemma log_sources_lower_satisfiable : ∃ (M : ℕ) (β : Bool → (Fin M → ℝ) → ℝ)
+    (ν : Kernel Bool ℝ) (ν' : Kernel (Bool × Fin M) ℝ) (k : Bool) (m : ℝ) (j : Bool)
+    (c : Fin M → ℝ) (ρ : ℕ → SourceSpace (Bool × Fin M) → Bool × Fin M → ℕ)
+    (π : ℕ → PriorDataAlgorithm (Source (Bool × Fin M)) Bool),
+      LogHypotheses β ν ν' k m j c ρ ∧ HasLogSourceBound β ν' ρ ν π k m c :=
+  ⟨1, _, nuAlt, nuHalfSource, false, _, true, _, _, _, logHypotheses_nuAlt,
+    constLearner_hasLogSourceBound _ _ _ _ zero_le_one⟩
+
+/-- Hypotheses of `log_sources_lower_anytime` (thm:logsize (iv)): the learner of
+`log_sources_lower_satisfiable`, which is the same for all the horizons. -/
+lemma log_sources_lower_anytime_satisfiable : ∃ (M : ℕ) (β : Bool → (Fin M → ℝ) → ℝ)
+    (ν : Kernel Bool ℝ) (ν' : Kernel (Bool × Fin M) ℝ) (k : Bool) (m : ℝ) (j : Bool)
+    (c : Fin M → ℝ) (ρ : ℕ → SourceSpace (Bool × Fin M) → Bool × Fin M → ℕ)
+    (π : PriorDataAlgorithm (Source (Bool × Fin M)) Bool), LogHypotheses β ν ν' k m j c ρ ∧
+      ∀ cb : Fin M → ℝ, (∀ i, 0 < cb i) →
+        ∀ ρ' : ℕ → SourceSpace (Bool × Fin M) → Bool × Fin M → ℕ, IsSourceStrategy ρ' →
+        ∀ n : ℕ → Fin M → ℕ, (∀ T ω i, ρ' T ω (k, i) = n T i) →
+          (∀ i, Tendsto (fun T : ℕ ↦ (n T i : ℝ) / Real.log T) atTop (𝓝 (cb i))) →
+          HasLogSourceBound β ν' ρ' ν (fun _ ↦ π) k m cb :=
+  ⟨1, _, nuAlt, nuHalfSource, false, _, true, _, _, constLearner true 0, logHypotheses_nuAlt,
+    fun _ hcb ρ' _ _ _ _ ↦ constLearner_hasLogSourceBound _ _ ρ' _ fun i ↦ (hcb i).le⟩
+
+/-- Hypotheses of `horizon_conclusions` (thm:logsize (ii), the conclusions of thm:main), those of
+its claims included. -/
+lemma horizon_conclusions_satisfiable : ∃ (M : ℕ) (β : Bool → (Fin M → ℝ) → ℝ)
+    (ρ : ℕ → SourceSpace (Bool × Fin M) → Bool × Fin M → ℕ)
+    (π : ℕ → PriorDataAlgorithm (Source (Bool × Fin M)) Bool) (ν : Kernel Bool ℝ)
+    (ν' : Kernel (Bool × Fin M) ℝ) (j a : Bool), 2 ≤ Fintype.card Bool ∧ 1 ≤ M ∧
+      IsRobustnessProfile β ∧ (∀ T, Measurable (ρ T)) ∧ IsRobustTransferT β π ∧
+      (ν, ν') ∈ unitSourceInstances Bool (Fin M) ∧ (ν j)[id] = bestMean ν ∧
+      β j (meanDrift ν ν' j) < 1 ∧ (ν a)[id] < bestMean ν ∧ IsTightOrNoJump β ν ν' ρ a ∧
+      β j (meanDrift ν ν' j) = 0 ∧ IsSourceStrategy ρ :=
+  let ⟨β, ρ, _, _, ν, ν', a, j, hK, hβ, hρ, _, _, hI, ha, hr, hj, h0⟩ := main_hypotheses
+  let ⟨π, hπ⟩ := exists_isRobustTransferT hβ
+  ⟨1, β, ρ, π, ν, ν', j, a, hK, le_rfl, hβ, fun T ↦ (hρ T).measurable, hπ, hI, hj,
+    h0.trans_lt one_pos, ha, hr, h0, hρ⟩
+
+/-- Hypotheses of `empirical_functional` (lem:sanov): one source of law `Ber(1/2)`, `c = 1`, the
+functional `F = 1` and `A = 1/2`. -/
+lemma empirical_functional_satisfiable : ∃ (M : ℕ) (c : Fin M → ℝ) (Q : Fin M → Measure ℝ)
+    (μ : Measure (ℕ → ℝ)) (X : Fin M → ℕ → (ℕ → ℝ) → ℝ)
+    (Qhat : ℕ → (ℕ → ℝ) → Fin M → ProbabilityMeasure ℝ)
+    (F : (Fin M → ProbabilityMeasure ℝ) → ℝ) (A : ℝ), 1 ≤ M ∧ (∀ i, 0 < c i) ∧
+      (∀ i, Q i ∈ unitLaws) ∧ IsProbabilityMeasure μ ∧ (∀ i l, HasLaw (X i l) (Q i) μ) ∧
+      iIndepFun (fun p : Fin M × ℕ ↦ X p.1 p.2) μ ∧
+      (∀ᶠ T : ℕ in atTop, ∀ ω i, (Qhat T ω i : Measure ℝ) =
+        (⌊c i * Real.log T⌋₊ : ℝ≥0∞)⁻¹ •
+          ∑ l ∈ Finset.range ⌊c i * Real.log T⌋₊, Measure.dirac (X i l ω)) ∧
+      (∀ P ∈ Set.univ.pi fun _ ↦ LMLExplore.Identification.unitIntervalLaws, 0 ≤ F P) ∧
+      LowerSemicontinuousOn F (Set.univ.pi fun _ ↦ LMLExplore.Identification.unitIntervalLaws) ∧
+      ENNReal.ofReal A <
+        ⨅ P ∈ Set.univ.pi fun _ : Fin M ↦ LMLExplore.Identification.unitIntervalLaws,
+          ENNReal.ofReal (F P) + ∑ i, ENNReal.ofReal (c i) * klDiv (P i : Measure ℝ) (Q i) := by
+  classical
+  let E : ℕ → (ℕ → ℝ) → Measure ℝ := fun T ω ↦ (⌊1 * Real.log T⌋₊ : ℝ≥0∞)⁻¹ •
+    ∑ l ∈ Finset.range ⌊1 * Real.log T⌋₊, Measure.dirac (ω l)
+  refine ⟨1, fun _ ↦ 1, fun _ ↦ P013.lawHalf, _, fun _ l ω ↦ ω l,
+    fun T ω _ ↦ if h : IsProbabilityMeasure (E T ω) then ⟨E T ω, h⟩ else P013.lawHalf, fun _ ↦ 1,
+    1 / 2, le_rfl, fun _ ↦ one_pos, fun _ ↦ BatchedBandits.bernoulliMeasure_mem_unitLaws _,
+    inferInstance, fun _ ↦ (P000.iid_coord _).2,
+    (P000.iid_coord _).1.precomp (g := Prod.snd) fun p q h ↦ Prod.ext (Subsingleton.elim _ _) h,
+    ?_, fun _ _ ↦ zero_le_one, lowerSemicontinuousOn_const, ?_⟩
+  · filter_upwards [(Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop
+      (1 : ℝ)] with T hT ω i
+    have hn : ⌊1 * Real.log T⌋₊ ≠ 0 := (Nat.floor_pos.2 (by simpa using hT)).ne'
+    have h : IsProbabilityMeasure (E T ω) := ⟨by
+      simpa [E] using ENNReal.inv_mul_cancel (Nat.cast_ne_zero.2 hn) (ENNReal.natCast_ne_top _)⟩
+    exact congrArg (fun P : ProbabilityMeasure ℝ ↦ (P : Measure ℝ)) (dite_eq_left h)
+  · exact ((ENNReal.ofReal_lt_ofReal_iff one_pos).2 (by norm_num)).trans_le
+      (le_iInf₂ fun _ _ ↦ le_self_add)
 
 end Incognita.P021
