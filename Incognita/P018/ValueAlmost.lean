@@ -21,7 +21,8 @@ tolerance decreases after this horizon, and the Borel–Cantelli lemma concludes
   parameter is a measurable function of the parameter.
 * `measurableSet_goodRun`: Step 2, the event that the run is good for all the sizes.
 * `exists_forall_measure_badRun_le`: Step 1.
-* `value_almost` [INC-P018, thm:almost]. -/
+* `value_almost` [INC-P018, thm:almost].
+* `value_countable` [INC-P018, the sentence on a countable `Θ_1` after thm:almost]. -/
 
 @[expose] public section
 
@@ -239,5 +240,44 @@ theorem value_almost {Θ α ι : Type*} [MetricSpace Θ] [CompactSpace Θ] [None
   refine ⟨h1.trans ?_, h2⟩
   gcongr
   exact StructuredModel.toleranceValue_le_value _ (hpos (q T)) _
+
+/-- [INC-P018, Theorem `thm:almost`, the sentence "In particular, if `Θ_1` is countable…" after it]
+Let `Θ_1` be countable. One learner attains `V_θ` at every `θ ∈ Θ_1`: there are tolerances
+`g_T → 0`, which depend only on the model, such that `Plan-Test-Commit` with these tolerances is
+consistent for every size rule and, for every `θ ∈ Θ_1` and every size rule,
+`E_θ[(R_T / log T - V_θ(c_T))_+] → 0`.
+
+Form: that of `value_almost`, and "attains" has the sense of `thm:almost`. The tolerances are chosen
+before the size rule, `θ` and the order `e` of the arms; they may depend on the slow schedule `S`,
+which `lem:schedule` chooses from the model. -/
+theorem value_countable {Θ α ι : Type*} [MetricSpace Θ] [CompactSpace Θ] [Nonempty Θ] [Fintype α]
+    [Nonempty α] [MeasurableSpace α] [MeasurableSingletonClass α] [Fintype ι] [MeasurableSpace ι]
+    [MeasurableSingletonClass ι] (hK : 2 ≤ Fintype.card α) {M : StructuredModel Θ α ι}
+    (hM : M.HasContinuousDivergences) (hc : M.uniqueOptimal.Countable) {S : Schedule α}
+    (hS : M.IsSlowSchedule S) :
+    ∃ g : ℕ → ℝ, (∀ T, g T ∈ Set.Icc (0 : ℝ) 1) ∧ Tendsto g atTop (𝓝 0) ∧
+      ∀ e : Fin (Fintype.card α) ≃ α, ∀ ρ : ℕ → SourceSpace ι → ι → ℕ, IsSourceStrategy ρ →
+        M.IsConsistentLearner (M.sourcePrior ρ) (M.sourcePlanTestCommit e S g) ∧
+        ∀ θ ∈ M.uniqueOptimal, Tendsto (fun T : ℕ ↦
+          ∫⁻ x, ENNReal.ofReal (onlineRegret (M.target θ) x.2 / Real.log T -
+              (M.value θ (sizeRatio T x.1)).toReal)
+            ∂(priorGame (M.sourcePrior ρ T θ) (M.target θ) (M.sourcePlanTestCommit e S g T) T))
+          atTop (𝓝 0) := by
+  let _ : MeasurableSpace Θ := borel Θ
+  have : BorelSpace Θ := ⟨rfl⟩
+  have : Countable M.uniqueOptimal := hc.to_subtype
+  -- a finite measure with a positive mass at each point
+  obtain ⟨w, hw, hsum⟩ := ENNReal.exists_pos_sum_of_countable' one_ne_zero M.uniqueOptimal
+  set μ : Measure M.uniqueOptimal := Measure.sum fun θ ↦ w θ • Measure.dirac θ with hμ
+  have : IsFiniteMeasure μ := ⟨by
+    rw [hμ, Measure.sum_apply _ .univ]
+    simpa using hsum.trans ENNReal.one_lt_top⟩
+  obtain ⟨g, hg, hg0, h⟩ := value_almost hK hM hS μ
+  refine ⟨g, hg, hg0, fun e ρ hρ ↦ ⟨(h e).1 ρ hρ, fun θ hθ ↦ ?_⟩⟩
+  have hae := (h e).2
+  rw [hμ, Measure.ae_sum_iff] at hae
+  have h1 := (Measure.ae_ennreal_smul_measure_iff (hw ⟨θ, hθ⟩).ne').1 (hae ⟨θ, hθ⟩)
+  rw [ae_dirac_eq, eventually_pure] at h1
+  exact h1 ρ hρ
 
 end Incognita.P018

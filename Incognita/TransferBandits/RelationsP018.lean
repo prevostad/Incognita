@@ -10,16 +10,15 @@ public import Incognita.P018.ValueAlmost
 
 /-! # Consequences of the results of P018
 
-Two claims of [INC-P018] (`papers/P018-structured-prior-data`) outside its labelled results, and an
-implication between two of its theorems.
+The claim in expectation of [INC-P018] (`papers/P018-structured-prior-data`) after `thm:main`, and
+an implication between two of its theorems.
 
 ## Main statements
 
 * `Relations.zero_le_liminf_integral_regret_sub_value`: the lower bound in expectation at a regular
   parameter, for every consistent learner and every size rule.
 * `Relations.tendsto_integral_regret_sub_value`: `Plan-Test-Commit` attains it.
-* `Relations.exists_tolerance_forall_value`: if `Θ_1` is countable, one learner attains the value at
-  every parameter.
+* `Relations.exists_tolerance_forall_value`: a deprecated alias of `Incognita.P018.value_countable`.
 * `Relations.value_pointwise_of_value_almost`: [INC-P018, Theorem `thm:almost`] implies [INC-P018,
   Theorem `thm:pointwise`].
 -/
@@ -152,36 +151,8 @@ lemma tendsto_integral_regret_sub_value [Nonempty Θ] (hK : 2 ≤ Fintype.card �
     (fun T ↦ integrable_onlineRegret_div θ _ _) (fun T ↦ integrable_value_sizeRatio hK hM hθ _)
     ((exact_upper hK hM hS e hρ).2.2 θ hθ)
 
-/-- [INC-P018, remark after `thm:almost`] If `Θ_1` is countable, there are tolerances `g_T → 0` such
-that `Plan-Test-Commit` with these tolerances is consistent for every size rule and attains the
-value `V_θ` at **every** `θ ∈ Θ_1`: `E_θ[(R_T / log T - V_θ(c_T))_+] → 0` for every size rule. -/
-lemma exists_tolerance_forall_value [Nonempty Θ] (hK : 2 ≤ Fintype.card α)
-    (hM : M.HasContinuousDivergences) (hc : M.uniqueOptimal.Countable) {S : Schedule α}
-    (hS : M.IsSlowSchedule S) :
-    ∃ g : ℕ → ℝ, (∀ T, g T ∈ Set.Icc (0 : ℝ) 1) ∧ Tendsto g atTop (𝓝 0) ∧
-      ∀ e : Fin (Fintype.card α) ≃ α, ∀ ρ : ℕ → SourceSpace ι → ι → ℕ, IsSourceStrategy ρ →
-        M.IsConsistentLearner (M.sourcePrior ρ) (M.sourcePlanTestCommit e S g) ∧
-        ∀ θ ∈ M.uniqueOptimal, Tendsto (fun T : ℕ ↦
-          ∫⁻ x, ENNReal.ofReal (onlineRegret (M.target θ) x.2 / Real.log T -
-              (M.value θ (sizeRatio T x.1)).toReal)
-            ∂(priorGame (M.sourcePrior ρ T θ) (M.target θ) (M.sourcePlanTestCommit e S g T) T))
-          atTop (𝓝 0) := by
-  let _ : MeasurableSpace Θ := borel Θ
-  have : BorelSpace Θ := ⟨rfl⟩
-  have : Countable M.uniqueOptimal := hc.to_subtype
-  -- a finite measure with a positive mass at each point
-  obtain ⟨w, hw, hsum⟩ := ENNReal.exists_pos_sum_of_countable' one_ne_zero M.uniqueOptimal
-  set μ : Measure M.uniqueOptimal := Measure.sum fun θ ↦ w θ • Measure.dirac θ with hμ
-  have : IsFiniteMeasure μ := ⟨by
-    rw [hμ, Measure.sum_apply _ .univ]
-    simpa using hsum.trans ENNReal.one_lt_top⟩
-  obtain ⟨g, hg, hg0, h⟩ := value_almost hK hM hS μ
-  refine ⟨g, hg, hg0, fun e ρ hρ ↦ ⟨(h e).1 ρ hρ, fun θ hθ ↦ ?_⟩⟩
-  have hae := (h e).2
-  rw [hμ, Measure.ae_sum_iff] at hae
-  have h1 := (Measure.ae_ennreal_smul_measure_iff (hw ⟨θ, hθ⟩).ne').1 (hae ⟨θ, hθ⟩)
-  rw [ae_dirac_eq, eventually_pure] at h1
-  exact h1 ρ hρ
+@[deprecated (since := "2027-01-02")]
+alias exists_tolerance_forall_value := value_countable
 
 omit [MeasurableSingletonClass α] [MeasurableSingletonClass ι] in
 /-- **Implication** [INC-P018, `thm:almost` ⇒ `thm:pointwise`]: the theorem for a finite measure on

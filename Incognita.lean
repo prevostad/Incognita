@@ -867,6 +867,7 @@ public import Incognita.P018.EpochRun
 public import Incognita.P018.Evidence
 public import Incognita.P018.ExactUpper
 public import Incognita.P018.Exchange
+public import Incognita.P018.ExpectedRegret
 public import Incognita.P018.ExplorationEnd
 public import Incognita.P018.ExplorationLaw
 public import Incognita.P018.ExplorationRun

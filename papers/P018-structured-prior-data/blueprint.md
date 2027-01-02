@@ -150,6 +150,9 @@ and its witness is `Incognita.P018.<name>_satisfiable`, in `Incognita/P018/Witne
 | thm:main | theorem | `expected_regret` | frozen: the paragraph "In expectation" after the theorem (SC1); decision 44 |
 | thm:almost | theorem | `value_countable` | frozen: the sentence on a countable `Θ_1` after the theorem (SC2); decision 45 |
 | lem:goods | lemma | `pair_price` | frozen: Step 4 of the proof, for two points, and the sentence on pairs of `oq:arms` (SC3); decision 46 |
+| thm:main | proved | `Incognita.P018.expected_regret` | the paragraph "In expectation", in `Incognita/P018/ExpectedRegret.lean`. The first two claims are `Incognita.TransferBandits.Relations.zero_le_liminf_integral_regret_sub_value` and `Incognita.TransferBandits.Relations.tendsto_integral_regret_sub_value`, as in the paper. The third is Jensen's inequality for mean sizes that may be infinite, `Incognita.P018.closedValue_lintegral_le`, in `Incognita/P018/ValueJensen.lean`: the sizes are truncated at `n`, and `n → ∞` |
+| thm:almost | proved | `Incognita.P018.value_countable` | the sentence on a countable `Θ_1`, in `Incognita/P018/ValueAlmost.lean`, as in the paper: `value_almost` for a finite measure with a positive mass at each point |
+| lem:goods | proved | `Incognita.P018.pair_price` | Step 4 for two points, in `Incognita/P018/Goods.lean`, from `Incognita.P018.exists_pair_purchase` |
 
 ### Checks of the definitions
 
@@ -632,13 +635,8 @@ The next ones are claims of the text that follows the results (SC1 to SC3 of `st
 
 ## Plan of the next pull requests
 
-None: every result of the paper has its frozen statements. Those of the labelled results are proved. For the three
-on the text: `Relations.zero_le_liminf_integral_regret_sub_value` and `Relations.tendsto_integral_regret_sub_value` are the
-first two claims of `expected_regret`, `Relations.exists_tolerance_forall_value` is `value_countable` (namespace
-`Incognita.TransferBandits`, file `Incognita/TransferBandits/RelationsP018.lean`), and `pair_price` follows from
-`Incognita.P018.exists_pair_purchase`. Only the third claim of `expected_regret` needs a new step:
-`Incognita.P018.closedValue_le_lintegral` is Jensen's inequality for finite mean sizes; apply it to the sizes `min(N_j, n)`
-and let `n → ∞`, with monotone convergence for the means and dominated convergence for the value.
+None: every result of the paper has its frozen statements, and so do the three claims of the text (SC1 to SC3). All of
+them are proved.
 
 ## Open problems
 

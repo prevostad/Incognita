@@ -15,7 +15,8 @@ nonincreasing in the sizes, so random sizes are not better than their means.
 ## Main statements
 
 * `continuous_closedValue`, `convexOn_toReal_closedValue`: `lem:value`(c) and (d) in `ℝ`.
-* `closedValue_le_lintegral`: Jensen's inequality for the closed value at the ratios `N / l`. -/
+* `closedValue_le_lintegral`: Jensen's inequality for the closed value at the ratios `N / l`.
+* `closedValue_lintegral_le`: the same at the means of the ratios, which may be infinite. -/
 
 @[expose] public section
 
@@ -111,6 +112,55 @@ lemma closedValue_le_lintegral (hK : 2 ≤ Fintype.card α) (hM : M.HasContinuou
   refine (ENNReal.ofReal_toReal (hfin _)).symm.trans_le ((ENNReal.ofReal_le_ofReal hJ).trans ?_)
   rw [ofReal_integral_eq_lintegral_ofReal hgi (.of_forall fun _ ↦ ENNReal.toReal_nonneg)]
   exact lintegral_mono fun ω ↦ ENNReal.ofReal_toReal_le
+
+/-- **Jensen's inequality** for the closed value, at the means of the ratios `N / l` of integer
+variables. The means may be infinite: the variables are truncated at `n`, and `n → ∞`. -/
+lemma closedValue_lintegral_le (hK : 2 ≤ Fintype.card α) (hM : M.HasContinuousDivergences)
+    (hθ : θ ∈ M.uniqueOptimal) {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {N : Ω → ι → ℕ} (hN : Measurable N) {l : ℝ} (hl : 0 < l) :
+    (M.closedValue θ fun j ↦ ∫⁻ ω, ENNReal.ofReal (N ω j / l) ∂μ) ≤
+      ∫⁻ ω, M.closedValue θ (fun j ↦ ENNReal.ofReal (N ω j / l)) ∂μ := by
+  have hcont := continuous_closedValue hK hM hθ
+  have hNm : ∀ n : ℕ, Measurable fun ω j ↦ min (N ω j) n := fun n ↦
+    .of_eval fun j ↦ ((measurable_pi_apply j).comp hN).min measurable_const
+  have hXm : ∀ (n : ℕ) (j : ι), Measurable fun ω ↦ ENNReal.ofReal ((min (N ω j) n : ℕ) / l) :=
+    fun n j ↦ (measurable_from_top (f := fun m : ℕ ↦ ENNReal.ofReal (m / l))).comp
+      ((measurable_pi_apply j).comp (hNm n))
+  -- each variable is equal to its truncations at the large levels
+  have hev : ∀ ω j, ∀ᶠ n : ℕ in atTop, min (N ω j) n = N ω j := fun ω j ↦
+    (eventually_ge_atTop (N ω j)).mono fun n hn ↦ min_eq_left hn
+  have hmean : Tendsto (fun n : ℕ ↦ M.closedValue θ fun j ↦
+      ∫⁻ ω, ENNReal.ofReal ((min (N ω j) n : ℕ) / l) ∂μ) atTop
+      (𝓝 (M.closedValue θ fun j ↦ ∫⁻ ω, ENNReal.ofReal (N ω j / l) ∂μ)) :=
+    (hcont.tendsto _).comp <| tendsto_pi_nhds.2 fun j ↦
+      lintegral_tendsto_of_tendsto_of_monotone (fun n ↦ (hXm n j).aemeasurable)
+        (.of_forall fun ω n m hnm ↦ by dsimp only; gcongr)
+        (.of_forall fun ω ↦ tendsto_const_nhds.congr' <|
+          (hev ω j).mono fun n hn ↦ by simp only [hn])
+  have hvalue : Tendsto (fun n : ℕ ↦
+      ∫⁻ ω, M.closedValue θ (fun j ↦ ENNReal.ofReal ((min (N ω j) n : ℕ) / l)) ∂μ) atTop
+      (𝓝 (∫⁻ ω, M.closedValue θ (fun j ↦ ENNReal.ofReal (N ω j / l)) ∂μ)) := by
+    refine tendsto_lintegral_of_dominated_convergence (fun _ ↦ ENNReal.ofReal (M.valueBound θ))
+      (fun n ↦ hcont.measurable.comp (.of_eval (hXm n)))
+      (fun n ↦ .of_forall fun ω ↦ closedValue_le_valueBound hK hM hθ _) (by simp)
+      (.of_forall fun ω ↦ tendsto_const_nhds.congr' ?_)
+    filter_upwards [eventually_all.2 (hev ω)] with n hn
+    simp only [hn]
+  refine le_of_tendsto_of_tendsto' hmean hvalue fun n ↦ ?_
+  -- the truncated variables have finite means
+  have hfin : ∀ j, ∫⁻ ω, ENNReal.ofReal ((min (N ω j) n : ℕ) / l) ∂μ ≠ ∞ := fun j ↦ by
+    refine ne_top_of_le_ne_top (b := ENNReal.ofReal (n / l)) ENNReal.ofReal_ne_top ?_
+    refine (lintegral_mono (g := fun _ ↦ ENNReal.ofReal (n / l)) fun ω ↦ ?_).trans (by simp)
+    dsimp only
+    gcongr
+    exact min_le_right _ _
+  have h := closedValue_le_lintegral hK hM hθ (μ := μ) (hNm n) hl
+    (b := fun j ↦ (∫⁻ ω, ENNReal.ofReal ((min (N ω j) n : ℕ) / l) ∂μ).toNNReal) fun j ↦ by
+      rw [ENNReal.ofReal_mul NNReal.zero_le_coe, ENNReal.ofReal_coe_nnreal,
+        ENNReal.coe_toNNReal (hfin j), ← lintegral_mul_const _ (hXm n j)]
+      refine lintegral_mono fun ω ↦ le_of_eq ?_
+      rw [← ENNReal.ofReal_mul (by positivity), div_mul_cancel₀ _ hl.ne', ENNReal.ofReal_natCast]
+  simpa only [ENNReal.coe_toNNReal (hfin _)] using h
 
 end Value
 
