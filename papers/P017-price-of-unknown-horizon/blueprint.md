@@ -14,7 +14,9 @@ definitions of the local game. The fifth one freezes 10 results (12 statements):
 `lem:affine` and the seven lemmas on a policy that is good at all times, with the definitions of the vectors at a
 state and of the windows near a tie. The sixth one freezes the 4 last results (5 statements), `thm:upper`,
 `lem:fresh`, `lem:virtual` and `lem:run`, with the definitions of the policies that follow the game. Every result
-of the paper has then its frozen statements.
+of the paper has then its frozen statements. The seventh one freezes two claims of the text that follows a theorem
+(2 statements), the entries SC1 and SC2 of `statement-corrections.md`: the paragraph "Known horizon" after `thm:upper`
+and the paragraph "A fixed ratio of times is enough" after `thm:lower`.
 
 All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`.
 
@@ -51,8 +53,8 @@ All the names without a namespace are in `Incognita.StochasticBandits.LimitGame`
 | def:blockpolicy | definition | Incognita.StochasticBandits.LimitGame.blockLevel, Incognita.StochasticBandits.LimitGame.blockSize, Incognita.StochasticBandits.LimitGame.blockRank, Incognita.StochasticBandits.LimitGame.runSize, Incognita.StochasticBandits.LimitGame.runVirtual, Incognita.StochasticBandits.LimitGame.blockKernel, Incognita.StochasticBandits.LimitGame.blockFollowTheGame | new (`FollowTheGame.lean`): one run, without test rounds and without tests, the only part that a statement uses; modelling decision 25 |
 | lem:run | definition | Incognita.StochasticBandits.LimitGame.runStart, Incognita.StochasticBandits.LimitGame.earlyPulls | new (`FollowTheGame.lean`): the number $N'_k(T)$; modelling decision 25 |
 | thm:main | frozen | Incognita.Statements.P017.main_lower, Incognita.Statements.P017.main_upper, Incognita.Statements.P017.main_price, Incognita.Statements.P017.strict | (i), (ii), the display and the ratio of (iii), the first claim of (iii) |
-| thm:lower | frozen | Incognita.Statements.P017.lower_window |  |
-| thm:upper | frozen | Incognita.Statements.P017.upper_gaussian | modelling decision 23 |
+| thm:lower | frozen | Incognita.Statements.P017.lower_window, Incognita.Statements.P017.fixed_ratio | the theorem; the paragraph "A fixed ratio of times is enough" after it (SC2), modelling decision 26 |
+| thm:upper | frozen | Incognita.Statements.P017.upper_gaussian, Incognita.Statements.P017.known_horizon | the theorem, modelling decision 23; the paragraph "Known horizon" after it (SC1), modelling decision 27 |
 | lem:fresh | frozen | Incognita.Statements.P017.fresh_arms | modelling decision 22 |
 | lem:virtual | frozen | Incognita.Statements.P017.virtual_domination, Incognita.Statements.P017.virtual_tail | (i), (ii); modelling decision 24 |
 | lem:run | frozen | Incognita.Statements.P017.one_run | modelling decision 25 |
@@ -321,6 +323,18 @@ The witnesses of the frozen statements, `Incognita.P017.<name>_satisfiable`, are
     counts for its rounds before $T$. The rest of `def:blockpolicy` (test rounds, tests, restarts) is in no frozen
     statement: `attain_upper` says that some policy exists, and the policy is built in its proof. So it has no Lean
     definition.
+26. **A fixed ratio of times.** The paper says "for every $K$ there are $\eta\in(0,1)$, $c>V_K$ and $T_0$", about the class
+    of `thm:lower`, which is fixed before. In `fixed_ratio`, $\eta$ and $c$ depend on $K$ only, as printed, and $T_0$ may
+    depend on the class. No $T_0$ serves all the classes: for the laws $\mathcal N(m,\bar\sigma^2)$ with $|m|\le r$ the
+    regret in $n$ rounds is at most $2rn$, which is less than $c\bar\sigma\sqrt n$ for all $1\le n\le T_0$ if $r$ is small.
+    The entry SC2 writes a weaker form, with $\eta$ chosen after the class; it follows from this one, and the lemma
+    `Incognita.StochasticBandits.Relations.exists_fixed_ratio_lower` proves only that weaker form. The proof to follow is the
+    one of `thm:lower`: take $c\in(V_K,W_K)$ (`strict`) and $x\in(0,1)$ with $W_K^x>c$ (`value_window`), so that
+    $\eta=x/2$ depends on $K$ only; for a class, take $\varepsilon'$ with $(\bar\sigma-\varepsilon')W_K^x>c\,\bar\sigma$ in
+    `local_family`; then `Incognita.P017.mul_windowValue_add_le` with $e=0$ and $B=c\,\bar\sigma$ gives the contradiction.
+27. **Known horizon.** `known_horizon` says that the policy exists, with $\sqrt T$ as printed. It follows from
+    `Incognita.StochasticBandits.Relations.exists_forall_ofReal_integral_regret_le_value`, which has $\sqrt{T-1}$ and a
+    linear order on the arms (any order, as in the proof of `attain_upper`).
 
 ## Back-translations
 
@@ -344,6 +358,14 @@ form, listed in the docstrings.
 - `lower_window`: if $\mathcal C$ satisfies (R2) with $\bar\sigma$ and $\varepsilon>0$, there are $\eta\in(0,1)$ and
   $T_0$ such that, for every $T\ge T_0$ and every learner $\pi$, some integer $n\in[\eta T,T]$ has
   $\bar\sigma^+W\le S_n(\pi)/\sqrt n+\varepsilon$. Differences with `thm:lower`: $\bar\sigma>0$ is not assumed.
+- `fixed_ratio`: there are $\eta\in(0,1)$ and $c\in[0,\infty]$ with $c>V$ such that, for every $\mathcal C$ and
+  $\bar\sigma>0$ for which $\mathcal C$ satisfies (R2), there is $T_0$ such that, for every $T\ge T_0$ and every learner
+  $\pi$, some integer $n\in[\eta T,T]$ has $c\,\bar\sigma\sqrt n\le S_n(\pi)$. This is the paragraph "A fixed ratio of times
+  is enough" after `thm:lower`. Differences: the order of the quantifiers is written out (modelling decision 26).
+- `known_horizon`: for $\sigma>0$ and $T\ge1$ there is a learner whose expected regret in $T$ rounds is at most
+  $\sigma V\sqrt T+\sum_k\Delta_k$ for every $\mu\in\mathbb R^K$, when the arm $k$ has the law $\mathcal N(\mu_k,\sigma^2)$.
+  This is the paragraph "Known horizon" after `thm:upper`. Differences: the way the policy is obtained is not in the
+  statement.
 - `attain_upper`: let $\bar\sigma>0$ and let $\mathcal C$ be a set of probabilities with means in $[a,b]$,
   variances at most $\bar\sigma^2$ and centred moment generating functions at most
   $e^{\lambda^2\sigma_{\mathrm p}^2/2}$. For every $\varepsilon>0$ there are $\pi$ and $B$ as in `main_upper`. This is the

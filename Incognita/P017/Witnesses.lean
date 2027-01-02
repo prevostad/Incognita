@@ -31,7 +31,9 @@ the mass `1/2` to `(1, -1)` and to `(-1, 1)` (`pairPrior_satisfiable`). The spid
 `lem:spider` and `lem:optspider` is the policy that follows the leader (`exists_isSpider_optimal`).
 The policy of `lem:pulled` and `lem:invariant`(i) is the restriction to `[0, 1]` of a policy that
 attains the anytime value `W_2`, which is finite (`exists_forall_riskAt_le`). The rewards of
-`thm:upper`, `lem:virtual` and `lem:run` are Gaussian, of variance `1` and means in `[-1, 1]`.
+`thm:upper`, `lem:virtual` and `lem:run` are Gaussian, of variance `1` and means in `[-1, 1]`. Two
+statements are claims of the text after a theorem: `known_horizon` (after `thm:upper`) and
+`fixed_ratio` (after `thm:lower`).
 
 **Statements without a witness.** The seven statements `window`, `follow`, `blowup`, `one_leader`,
 `excursions`, `ends` and `minimal` (Lemmas `lem:window`, `lem:follow`, `lem:blowup`,
@@ -87,6 +89,11 @@ lemma strict_satisfiable : Nontrivial Bool ∧ Fintype.card Bool = 2 := two_arms
 lemma lower_window_satisfiable :
     Nontrivial Bool ∧ ∃ (C : Set (Measure ℝ)) (σbar ε : ℝ), 0 < σbar ∧ RegularR2 C σbar ∧ 0 < ε :=
   ⟨inferInstance, _, _, 1, by norm_num, isRegular_unitLaws.2, one_pos⟩
+
+/-- `fixed_ratio`: two arms, and the laws on `[0, 1]`, which are rich with `σ̄ = 1/2 > 0`. -/
+lemma fixed_ratio_satisfiable :
+    Nontrivial Bool ∧ ∃ (C : Set (Measure ℝ)) (σbar : ℝ), 0 < σbar ∧ RegularR2 C σbar :=
+  ⟨inferInstance, _, _, by norm_num, isRegular_unitLaws.2⟩
 
 /-- `attain_upper`: two arms, the laws on `[0, 1]`, `[a, b] = [0, 1]`, `σ̄ = σ_p = 1/2` and
 `ε = 1`. -/
@@ -429,6 +436,13 @@ lemma upper_gaussian_satisfiable :
   let ⟨Q, hQ, hW⟩ := (value_attained (α := Bool)).1
   let ⟨μ, ν, hν, _, hg, _⟩ := exists_gaussian_arms
   ⟨inferInstance, ⟨Q, hQ.isProbabilityMeasure, hQ, hW⟩, 1, μ, ν, 2, one_pos, hν, hg, by norm_num⟩
+
+/-- `known_horizon`: two arms, `σ = 1`, `T = 1` and the arms of `exists_gaussian_arms`. -/
+lemma known_horizon_satisfiable :
+    Nontrivial Bool ∧ ∃ (s : ℝ) (T : ℕ) (μ : Bool → ℝ) (ν : Kernel Bool ℝ), 0 < s ∧ 1 ≤ T ∧
+      IsMarkovKernel ν ∧ ∀ k, ν k = gaussianReal (μ k) (s ^ 2).toNNReal :=
+  let ⟨μ, ν, hν, _, hg, _⟩ := exists_gaussian_arms
+  ⟨inferInstance, 1, 1, μ, ν, one_pos, le_rfl, hν, hg⟩
 
 /-- `virtual_domination`: the law `𝒩(0, 1)`, `[a, b] = [-1, 1]`, `σ̄ = σ_p = 1`, `δ = 1/2`, `B = 1`,
 and the set `A = {0}`. -/
