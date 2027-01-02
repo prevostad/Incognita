@@ -255,31 +255,15 @@ lemma ofReal_integral_regret_followTheGame (hQ : IsHalfLinePolicy α Q) {σ : �
     rw [← h, ← Fin.sum_univ_eq_sum_range]
     exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ congrArg _ (hp i).1)
 
-end Game
-
-/-- [INC-P017, Theorem `thm:upper`] Let `K ≥ 2` and `σ > 0`, and let `Q ∈ 𝒲_∞` attain the minimum
-that defines `W_K`. For all `μ ∈ ℝ^K` and every `n ≥ 1`, the anytime policy `Follow-the-game` for
-`(Q, σ)` satisfies `R_n(π, ν) ≤ σ W_K √(n - 1) + ∑_k Δ_k` on the instance `ν = (𝒩(μ_k, σ²))_k`. -/
-theorem upper_gaussian
-    {α : Type*} [Fintype α] [Nontrivial α] [LinearOrder α] [MeasurableSpace α]
-    [MeasurableSingletonClass α]
-    {Q : MeasureTheory.Measure (Incognita.StochasticBandits.LimitGame.OmegaHalfLine α)}
-    [MeasureTheory.IsProbabilityMeasure Q]
-    (hQ : Incognita.StochasticBandits.LimitGame.IsHalfLinePolicy α Q)
-    (hmin : ⨆ (t : NNReal) (_ : 0 < t), ⨆ h : α → ℝ,
-        Incognita.StochasticBandits.LimitGame.riskAt Q h t / ENNReal.ofReal (Real.sqrt t) =
-      Incognita.StochasticBandits.LimitGame.anytimeValue α)
-    {σ : ℝ} (hσ : 0 < σ) (μ : α → ℝ) (ν : ProbabilityTheory.Kernel α ℝ)
-    [ProbabilityTheory.IsMarkovKernel ν]
-    (hν : ∀ k, ν k = ProbabilityTheory.gaussianReal (μ k) (σ ^ 2).toNNReal)
-    {n : ℕ} (hn : 1 ≤ n) :
-    ENNReal.ofReal (∫ ω, Bandits.regret ν Learning.IT.action n ω
-        ∂(Learning.trajMeasure (Incognita.StochasticBandits.LimitGame.followTheGame Q σ)
-          (Learning.Environment.bandit ν))) ≤
-      ENNReal.ofReal σ * Incognita.StochasticBandits.LimitGame.anytimeValue α *
-          ENNReal.ofReal (Real.sqrt ((n : ℝ) - 1)) +
-        ENNReal.ofReal (∑ k, Bandits.gap ν k) := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+/-- **The regret of `Follow-the-game` for every policy of the game** [INC-P017, proof of Theorem
+`thm:upper`, Step 4]: for every `Q ∈ 𝒲_∞`, minimiser or not, the regret of `Follow-the-game` for
+`(Q, σ)` after `m + 1` rounds, on the arms `𝒩(μ_k, σ²)`, is at most `σ r_m(Q, μ / σ) + ∑_k Δ_k`. -/
+lemma ofReal_integral_regret_followTheGame_le (hQ : IsHalfLinePolicy α Q) {σ : ℝ} (hσ : 0 < σ)
+    (μ : α → ℝ) (ν : Kernel α ℝ) [IsMarkovKernel ν]
+    (hν : ∀ k, ν k = gaussianReal (μ k) (σ ^ 2).toNNReal) (m : ℕ) :
+    ENNReal.ofReal (∫ ω, regret ν IT.action (m + 1) ω
+        ∂(trajMeasure (followTheGame Q σ) (Environment.bandit ν))) ≤
+      ENNReal.ofReal σ * riskAt Q (fun k ↦ μ k / σ) (m : ℝ≥0) + ENNReal.ofReal (∑ k, gap ν k) := by
   have hclk : ∀ᵐ ω ∂Q, ω.2 ∈ halfLineAllocations α := hQ.ae_mem.mono fun _ h ↦ h.2
   have hθ := isStoppingTime_requestTime hclk (M := fun i ↦ i) monotone_id m
   have hθm : ∀ᵐ ω ∂Q,
@@ -325,21 +309,48 @@ theorem upper_gaussian
   refine (lintegral_mono_ae hle).trans ?_
   rw [lintegral_add_right _ ((measurable_ofReal_likelihoodAt' h _).const_mul _),
     lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-    lintegral_likelihoodAt_halfLine hQ, mul_one, mul_assoc]
+    lintegral_likelihoodAt_halfLine hQ, mul_one]
+  rfl
+
+end Game
+
+/-- [INC-P017, Theorem `thm:upper`] Let `K ≥ 2` and `σ > 0`, and let `Q ∈ 𝒲_∞` attain the minimum
+that defines `W_K`. For all `μ ∈ ℝ^K` and every `n ≥ 1`, the anytime policy `Follow-the-game` for
+`(Q, σ)` satisfies `R_n(π, ν) ≤ σ W_K √(n - 1) + ∑_k Δ_k` on the instance `ν = (𝒩(μ_k, σ²))_k`. -/
+theorem upper_gaussian
+    {α : Type*} [Fintype α] [Nontrivial α] [LinearOrder α] [MeasurableSpace α]
+    [MeasurableSingletonClass α]
+    {Q : MeasureTheory.Measure (Incognita.StochasticBandits.LimitGame.OmegaHalfLine α)}
+    [MeasureTheory.IsProbabilityMeasure Q]
+    (hQ : Incognita.StochasticBandits.LimitGame.IsHalfLinePolicy α Q)
+    (hmin : ⨆ (t : NNReal) (_ : 0 < t), ⨆ h : α → ℝ,
+        Incognita.StochasticBandits.LimitGame.riskAt Q h t / ENNReal.ofReal (Real.sqrt t) =
+      Incognita.StochasticBandits.LimitGame.anytimeValue α)
+    {σ : ℝ} (hσ : 0 < σ) (μ : α → ℝ) (ν : ProbabilityTheory.Kernel α ℝ)
+    [ProbabilityTheory.IsMarkovKernel ν]
+    (hν : ∀ k, ν k = ProbabilityTheory.gaussianReal (μ k) (σ ^ 2).toNNReal)
+    {n : ℕ} (hn : 1 ≤ n) :
+    ENNReal.ofReal (∫ ω, Bandits.regret ν Learning.IT.action n ω
+        ∂(Learning.trajMeasure (Incognita.StochasticBandits.LimitGame.followTheGame Q σ)
+          (Learning.Environment.bandit ν))) ≤
+      ENNReal.ofReal σ * Incognita.StochasticBandits.LimitGame.anytimeValue α *
+          ENNReal.ofReal (Real.sqrt ((n : ℝ) - 1)) +
+        ENNReal.ofReal (∑ k, Bandits.gap ν k) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  refine (ofReal_integral_regret_followTheGame_le hQ hσ μ ν hν m).trans ?_
+  rw [mul_assoc]
   gcongr
-  -- the risk at the time `m`
-  change riskAt Q h (m : ℝ≥0) ≤ _
   have hsq : √(((m + 1 : ℕ) : ℝ) - 1) = √((m : ℝ≥0) : ℝ) := by simp
   rw [hsq]
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · refine (le_of_eq ?_).trans zero_le
-    refine lintegral_eq_zero_of_ae_eq_zero (hclk.mono fun ω hω ↦ ?_)
-    simp [lossAt, hω.2.1]
+    refine lintegral_eq_zero_of_ae_eq_zero (hQ.ae_mem.mono fun ω hω ↦ ?_)
+    simp [lossAt, hω.2.2.1]
   · have hm' : (0 : ℝ≥0) < m := by exact_mod_cast hm
     have hs : ENNReal.ofReal √((m : ℝ≥0) : ℝ) ≠ 0 :=
       (ENNReal.ofReal_pos.2 (Real.sqrt_pos.2 (NNReal.coe_pos.2 hm'))).ne'
     rw [← ENNReal.div_le_iff hs ENNReal.ofReal_ne_top, ← hmin]
     exact le_iSup₂_of_le (m : ℝ≥0) hm' (le_iSup (fun h : α → ℝ ↦
-      riskAt Q h (m : ℝ≥0) / ENNReal.ofReal √((m : ℝ≥0) : ℝ)) h)
+      riskAt Q h (m : ℝ≥0) / ENNReal.ofReal √((m : ℝ≥0) : ℝ)) _)
 
 end Incognita.P017
