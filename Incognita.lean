@@ -922,11 +922,14 @@ public import Incognita.P019.FamiliesTransfer
 public import Incognita.P019.FiniteMeans
 public import Incognita.P019.FragileGrid
 public import Incognita.P019.FragileStage
+public import Incognita.P019.FutureEnds
 public import Incognita.P019.GuardExpFamily
 public import Incognita.P019.GuardGain
 public import Incognita.P019.GuardGaussian
 public import Incognita.P019.GuardSize
 public import Incognita.P019.GuardTilt
+public import Incognita.P019.ImedBounded
+public import Incognita.P019.KlucbExpFamily
 public import Incognita.P019.Levels
 public import Incognita.P019.LevelsDoubling
 public import Incognita.P019.LiftInfo
