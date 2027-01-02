@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Work | N. El Karoui, I. Karatzas, *Synchronization and optimality for multi-armed bandit problems in continuous time*, Computational and Applied Mathematics 16(2), 1997, pp. 117–151 |
-| Identifiers | no DOI found; Zbl 0893.90171, MR1674292 (from the reference list of eudml.org/doc/77845). Other citing works give pp. 117–152 |
+| Identifiers | no DOI found; Zbl 0893.90171, MR1674292 (from the reference list of eudml.org/doc/77845). The zbMATH record gives pp. 117–151 (2027-01-02); some citing works give 117–152 |
 | Read | authors' preprint (September 1996), https://www.math.columbia.edu/~ik/bandit.pdf, text layer and page images (pp. 39–43): §8, acknowledgements. Not read: the other sections; the journal version was not compared |
 | By, date | Claude Opus 5.6 (bibliographer), 2027-01-01 (from (8.7), text layer); Claude Opus 5.6 (fix-pr), 2027-01-01 (the whole of §8, page images) |
 

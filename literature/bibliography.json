@@ -833,7 +833,7 @@
     "version": ""
   },
   "AMM21": {
-    "uri": "https://arxiv.org/abs/2006.09255",
+    "uri": "https://proceedings.mlr.press/v130/arora21a.html",
     "citation": {
       "id": "AMM21",
       "type": "paper-conference",
@@ -859,8 +859,21 @@
           ]
         ]
       },
-      "container-title": "Proceedings of the 24th International Conference on Artificial Intelligence and Statistics",
-      "volume": "130"
+      "container-title": "Proceedings of The 24th International Conference on Artificial Intelligence and Statistics",
+      "volume": "130",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "page": "2116-2124",
+      "publisher": "PMLR",
+      "editor": [
+        {
+          "family": "Banerjee",
+          "given": "Arindam"
+        },
+        {
+          "family": "Fukumizu",
+          "given": "Kenji"
+        }
+      ]
     },
     "identifiers": {
       "arxiv": "2006.09255"
@@ -2700,7 +2713,7 @@
       "author": [
         {
           "family": "Baraud",
-          "given": "Y."
+          "given": "Yannick"
         }
       ],
       "container-title": "Bernoulli",
@@ -2715,7 +2728,9 @@
         ]
       }
     },
-    "identifiers": {},
+    "identifiers": {
+      "zbmath": "1007.62042"
+    },
     "version": ""
   },
   "Bat83": {
@@ -4752,7 +4767,9 @@
         ]
       }
     },
-    "identifiers": {},
+    "identifiers": {
+      "zbmath": "0893.90171"
+    },
     "version": ""
   },
   "EKMM21": {
@@ -5397,7 +5414,7 @@
     }
   },
   "GCG17": {
-    "uri": "https://arxiv.org/abs/1704.06880",
+    "uri": "https://doi.org/10.1609/aaai.v31i1.11052",
     "citation": {
       "id": "GCG17",
       "type": "paper-conference",
@@ -5408,8 +5425,8 @@
           "given": "Avishek"
         },
         {
-          "family": "Chowdhury",
-          "given": "Sayak Ray"
+          "family": "Ray Chowdhury",
+          "given": "Sayak"
         },
         {
           "family": "Gopalan",
@@ -5423,10 +5440,14 @@
           ]
         ]
       },
-      "container-title": "Proceedings of the AAAI Conference on Artificial Intelligence"
+      "container-title": "Proceedings of the AAAI Conference on Artificial Intelligence",
+      "volume": "31",
+      "issue": "1",
+      "publisher": "Association for the Advancement of Artificial Intelligence (AAAI)"
     },
     "identifiers": {
-      "arxiv": "1704.06880"
+      "arxiv": "1704.06880",
+      "doi": "10.1609/aaai.v31i1.11052"
     },
     "version": "arXiv v1 (23 Apr 2017)"
   },
@@ -7201,7 +7222,7 @@
     "version": "v1"
   },
   "Ing97": {
-    "uri": "MR1456646",
+    "uri": "https://zbmath.org/?q=an:0878.62005",
     "citation": {
       "id": "Ing97",
       "type": "article-journal",
@@ -7222,9 +7243,12 @@
             1997
           ]
         ]
-      }
+      },
+      "note": "Correction: 6 (1997), no. 2, p. 266"
     },
-    "identifiers": {},
+    "identifiers": {
+      "zbmath": "0878.62005"
+    },
     "version": ""
   },
   "Ito21": {
@@ -8486,7 +8510,7 @@
     "version": ""
   },
   "KSN95": {
-    "uri": "",
+    "uri": "https://zbmath.org/?q=an:0835.62008",
     "citation": {
       "id": "KSN95",
       "type": "article-journal",
@@ -8494,15 +8518,15 @@
       "author": [
         {
           "family": "Koplowitz",
-          "given": "J."
+          "given": "Jack"
         },
         {
           "family": "Steif",
-          "given": "J. E."
+          "given": "Jeffrey E."
         },
         {
           "family": "Nerman",
-          "given": "O."
+          "given": "Olle"
         }
       ],
       "container-title": "Scandinavian Journal of Statistics",
@@ -8514,9 +8538,12 @@
         ]
       },
       "volume": "22",
-      "page": "395-397"
+      "page": "395-397",
+      "issue": "3"
     },
-    "identifiers": {},
+    "identifiers": {
+      "zbmath": "0835.62008"
+    },
     "version": ""
   },
   "KSU19": {
@@ -9257,7 +9284,7 @@
     "version": ""
   },
   "L15": {
-    "uri": "https://arxiv.org/abs/1511.00048",
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2015/hash/6974ce5ac660610b44d9b9fed0ff9548-Abstract.html",
     "citation": {
       "id": "L15",
       "type": "paper-conference",
@@ -9268,14 +9295,38 @@
           "given": "Tor"
         }
       ],
-      "container-title": "Advances in Neural Information Processing Systems 28 (NIPS 2015)",
+      "container-title": "Advances in Neural Information Processing Systems",
       "issued": {
         "date-parts": [
           [
             2015
           ]
         ]
-      }
+      },
+      "volume": "28",
+      "publisher": "Curran Associates, Inc.",
+      "editor": [
+        {
+          "family": "Cortes",
+          "given": "C."
+        },
+        {
+          "family": "Lawrence",
+          "given": "N."
+        },
+        {
+          "family": "Lee",
+          "given": "D."
+        },
+        {
+          "family": "Sugiyama",
+          "given": "M."
+        },
+        {
+          "family": "Garnett",
+          "given": "R."
+        }
+      ]
     },
     "identifiers": {
       "arxiv": "1511.00048"
@@ -9447,10 +9498,10 @@
     "version": ""
   },
   "LAR24": {
-    "uri": "https://arxiv.org/abs/2407.00950",
+    "uri": "https://proceedings.mlr.press/v235/liu24b.html",
     "citation": {
       "id": "LAR24",
-      "type": "article",
+      "type": "paper-conference",
       "title": "Causal Bandits: The Pareto Optimal Frontier of Adaptivity, a Reduction to Linear Bandits, and Limitations around Unknown Marginals",
       "author": [
         {
@@ -9473,7 +9524,41 @@
           ]
         ]
       },
-      "note": "arXiv preprint"
+      "container-title": "Proceedings of the 41st International Conference on Machine Learning",
+      "collection-title": "Proceedings of Machine Learning Research",
+      "volume": "235",
+      "page": "30647-30668",
+      "publisher": "PMLR",
+      "editor": [
+        {
+          "family": "Salakhutdinov",
+          "given": "Ruslan"
+        },
+        {
+          "family": "Kolter",
+          "given": "Zico"
+        },
+        {
+          "family": "Heller",
+          "given": "Katherine"
+        },
+        {
+          "family": "Weller",
+          "given": "Adrian"
+        },
+        {
+          "family": "Oliver",
+          "given": "Nuria"
+        },
+        {
+          "family": "Scarlett",
+          "given": "Jonathan"
+        },
+        {
+          "family": "Berkenkamp",
+          "given": "Felix"
+        }
+      ]
     },
     "identifiers": {
       "arxiv": "2407.00950"
@@ -11032,10 +11117,10 @@
     "version": "v1"
   },
   "PDG22": {
-    "uri": "https://arxiv.org/abs/2206.14912",
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2022/hash/0c8d3770cbb759430f4f4679abe3ab80-Abstract-Conference.html",
     "citation": {
       "id": "PDG22",
-      "type": "article",
+      "type": "paper-conference",
       "title": "Best of Both Worlds Model Selection",
       "author": [
         {
@@ -11058,10 +11143,40 @@
           ]
         ]
       },
-      "note": "arXiv preprint"
+      "container-title": "Advances in Neural Information Processing Systems",
+      "volume": "35",
+      "page": "1883-1895",
+      "publisher": "Curran Associates, Inc.",
+      "editor": [
+        {
+          "family": "Koyejo",
+          "given": "S."
+        },
+        {
+          "family": "Mohamed",
+          "given": "S."
+        },
+        {
+          "family": "Agarwal",
+          "given": "A."
+        },
+        {
+          "family": "Belgrave",
+          "given": "D."
+        },
+        {
+          "family": "Cho",
+          "given": "K."
+        },
+        {
+          "family": "Oh",
+          "given": "A."
+        }
+      ]
     },
     "identifiers": {
-      "arxiv": "2206.14912"
+      "arxiv": "2206.14912",
+      "doi": "10.52202/068431-0137"
     },
     "version": "arXiv v1 (29 Jun 2022)"
   },
@@ -11299,10 +11414,10 @@
     "version": "v2"
   },
   "PPARZLS20": {
-    "uri": "https://arxiv.org/abs/2003.01704",
+    "uri": "https://proceedings.neurips.cc/paper/2020/hash/751d51528afe5e6f7fe95dece4ed32ba-Abstract.html",
     "citation": {
       "id": "PPARZLS20",
-      "type": "article",
+      "type": "paper-conference",
       "title": "Model Selection in Contextual Stochastic Bandit Problems",
       "author": [
         {
@@ -11341,7 +11456,32 @@
           ]
         ]
       },
-      "note": "arXiv preprint"
+      "container-title": "Advances in Neural Information Processing Systems",
+      "volume": "33",
+      "page": "10328-10337",
+      "publisher": "Curran Associates, Inc.",
+      "editor": [
+        {
+          "family": "Larochelle",
+          "given": "H."
+        },
+        {
+          "family": "Ranzato",
+          "given": "M."
+        },
+        {
+          "family": "Hadsell",
+          "given": "R."
+        },
+        {
+          "family": "Balcan",
+          "given": "M. F."
+        },
+        {
+          "family": "Lin",
+          "given": "H."
+        }
+      ]
     },
     "identifiers": {
       "arxiv": "2003.01704"
@@ -14411,7 +14551,7 @@
     "version": "v1"
   },
   "ZN22": {
-    "uri": "https://arxiv.org/abs/2102.06593",
+    "uri": "https://proceedings.mlr.press/v151/zhu22g.html",
     "citation": {
       "id": "ZN22",
       "type": "paper-conference",
@@ -14433,11 +14573,25 @@
           ]
         ]
       },
-      "container-title": "Proceedings of the International Conference on Artificial Intelligence and Statistics",
+      "container-title": "Proceedings of The 25th International Conference on Artificial Intelligence and Statistics",
       "collection-title": "Proceedings of Machine Learning Research",
       "volume": "151",
       "page": "6793-6813",
-      "publisher": "PMLR"
+      "publisher": "PMLR",
+      "editor": [
+        {
+          "family": "Camps-Valls",
+          "given": "Gustau"
+        },
+        {
+          "family": "Ruiz",
+          "given": "Francisco J. R."
+        },
+        {
+          "family": "Valera",
+          "given": "Isabel"
+        }
+      ]
     },
     "identifiers": {
       "arxiv": "2102.06593"
@@ -14522,10 +14676,10 @@
     "version": ""
   },
   "ZZX25": {
-    "uri": "https://arxiv.org/abs/2507.02762",
+    "uri": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/14128f3c4724b96955799d684c495813-Abstract-Conference.html",
     "citation": {
       "id": "ZZX25",
-      "type": "article",
+      "type": "paper-conference",
       "title": "Contextual Online Pricing with (Biased) Offline Data",
       "author": [
         {
@@ -14541,17 +14695,50 @@
           "given": "Qiaomin"
         }
       ],
-      "container-title": "arXiv preprint",
+      "container-title": "Advances in Neural Information Processing Systems",
       "issued": {
         "date-parts": [
           [
             2025
           ]
         ]
-      }
+      },
+      "volume": "38",
+      "publisher": "Curran Associates, Inc.",
+      "editor": [
+        {
+          "family": "Belgrave",
+          "given": "D."
+        },
+        {
+          "family": "Zhang",
+          "given": "C."
+        },
+        {
+          "family": "Lin",
+          "given": "H."
+        },
+        {
+          "family": "Pascanu",
+          "given": "R."
+        },
+        {
+          "family": "Koniusz",
+          "given": "P."
+        },
+        {
+          "family": "Ghassemi",
+          "given": "M."
+        },
+        {
+          "family": "Chen",
+          "given": "N."
+        }
+      ]
     },
     "identifiers": {
-      "arxiv": "2507.02762"
+      "arxiv": "2507.02762",
+      "doi": "10.52202/085713-0452"
     },
     "version": "v1"
   },
