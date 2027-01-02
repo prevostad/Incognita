@@ -136,6 +136,10 @@ the paper is then frozen.
 | lem:pairbox | lemma | Incognita.P019.integral_pullCount_stackLearner_le, Incognita.P019.integral_pullCount_le_of_phases (Step 1), Incognita.P019.nextRequest_chainArm | for every learner that decides on the stacks (`Incognita/P019/StackRuns.lean`): its counts are bounded on the true stacks, phase by phase; the first request of a chain that is not known is among the samples that the chain reads |
 | lem:pairbox | lemma | Incognita.P019.play_cases (Step 1), Incognita.P019.exists_measureReal_passes_le, Incognita.P019.eventually_measureReal_confirmed_le (Step 2), Incognita.P019.numDuels_mul_log_le, Incognita.P019.integral_sum_duelPulls (Step 3), Incognita.P019.tendsto_measureReal_not_confirmed (Step 4) | the pulls of a phase, and the costs and probabilities of its points 1 to 3 (`Incognita/P019/PairBoxCosts.lean`) |
 | lem:pairbox | lemma | Incognita.P019.integral_pullCount_pairBox_le, Incognita.P019.exists_phaseCost_zero, Incognita.P019.exists_phaseCost_one | the sum over the phases, and the cost of a phase when the first or the second arm is the worse one (`Incognita/P019/PairBoxRate.lean`), used by `pair_box` |
+| cite:Ram26-thm6, prop:pair | lemma | Incognita.P019.exists_tendsto_step, Incognita.P019.exists_family_lt_integral_sub_log, Incognita.P019.measureReal_pi_le_exp, Incognita.P019.exists_isTypical | typical sets for every law on $\mathbb R$ (`Incognita/P019/TypicalSets.lean`), from TauCeti's Donsker–Varadhan formula `TauCeti.klDiv_eq_iSup_boundedContinuousFunction_integral_sub_log_integral_exp` |
+| prop:pair | lemma | Incognita.P019.exists_forall_pairBox_phase_long, Incognita.P019.sequentialConstant_le_inv | the phases of `def:pairbox` are long enough from some rank on, then the upper bound for each $\zeta<\mathcal K(P,m(Q))$ (`Incognita/P019/SequentialConstant.lean`), used by `sequential_constant` |
+| lem:unlift | lemma | Incognita.BatchedBandits.identDistrib_action_truncate, Incognita.P019.iIndepFun_verdict, Incognita.P019.measureReal_verdict_eq_le (Step 1), Incognita.P019.verdict_congr, Incognita.P019.unlift_play_cases (Steps 2 and 3), Incognita.P019.measureReal_chainRead_ge_le (Step 3) | the trials and the pulls of a phase (`Incognita/P019/Unlift.lean`); the first lemma is general (`Incognita/BatchedBandits/TruncatedArray.lean`): the actions of a batched learner keep their law when the rewards that it does not read are replaced by a constant |
+| lem:unlift | lemma | Incognita.P019.tendsto_rank, Incognita.P019.eventually_unlift_price (Step 4), Incognita.P019.eventually_unlift_exponents, Incognita.P019.exists_unlift_events, Incognita.P019.exists_unlift_count_le | the cost of a phase and the sum over the phases (`Unlift.lean`), used by `unlift` |
 
 ### Checks of the definitions
 
@@ -819,17 +823,22 @@ Every result of the paper is frozen: no other statement is planned.
   long enough for the points 1 to 3, so the proof does not use the condition on $k_0$. (3) In Step 4 the variance of
   $D'_j$ is replaced by `measureReal_sum_duelPulls_le` (Hoeffding's inequality):
   $\mathbb E[D'_j\mathbf 1(\Gamma_j)]\le v\,\mathbb P(\Gamma_j)+V_j\,\mathbb P(D'_j\ge v)$ with $v=4m_j(\xi_j+1)$.
+- `cite:Ram26-thm6` and `prop:pair` (`Incognita/P019/TypicalSets.lean`, `SequentialConstant.lean`): the typical sets
+  compare the empirical means of the first $r_n$ functions of a countable family of bounded step functions with their
+  expectations, instead of the frequencies of the sets of a countable algebra. By the Donsker–Varadhan formula, for all
+  laws $P$, $R$ and every $c<\mathrm{KL}(P,R)$, one function $\varphi$ of the family satisfies
+  $c<\int\varphi\,dP-\log\int e^\varphi dR$, and Markov's inequality for $e^{\sum_i\varphi(y_i)}$ gives the bound
+  under $R$. Then $\delta\to0$ and $\zeta\to\mathcal K(P,m(Q))$ in `pair_box`.
+- `lem:unlift` (`Incognita/P019/Unlift.lean`): the paper's steps, with three differences. (1) The verdict is a function
+  of the samples read, with the other rewards set to $0$; `identDistrib_action_truncate` gives its law. (2) The count
+  in a phase of level $j$ is at most $c_1j$ outside two events whose total cost is at most $\varepsilon$, for every
+  $\varepsilon>0$ and $j$ large, so the sum over the phases is at most $\varepsilon\log t+O(1)$. (3) In a phase too
+  short for the trials, a count is at most the end of the phase, so the proof does not use the condition on $n_0$. It
+  does not use $\ell_0\ge1$, $n_0\ge1$ or that $F$ is a class either.
 
 ## Open problems
 
-- `sequential_constant` follows from `box_lower` and `pair_box`, with $\delta\to0$ and $\zeta\to\mathcal K(P,m(Q))$, once
-  two facts are proved. (1) Every probability measure $P$ has typical sets (`SampleSets.IsTypical`, Lemma
-  `cite:Ram26-thm6`); in Lean there are only those of a Dirac mass. A route: the samples whose means of the first $r_n$
-  functions of a countable family of bounded functions are close to those of $P$, with the variational formula of
-  $\mathrm{KL}(P,R)$. (2) An integer $k_0$ satisfies `hlong` for every $\delta$, $\zeta$ and $\beta_0$, as in
-  `exists_pairBox_phase_long`.
-- `unlift` can use `integral_pullCount_le_of_phases`, which holds for every learner that decides on the stacks. Then
-  `between_bounds` and `between_regular` need `unlift` and `sequential_constant`.
+- `between_bounds` and `between_regular` can now use `unlift` and `sequential_constant`, which are proved.
 - The optimal boxes of Corollary `cor:families` are IMED, KL-UCB and the policies of two papers, whose
   bounds are cited results. Those of IMED and KL-UCB are in Lean (`families_bounded`, `families_exp_family`); the proofs
   of `families_gaussian` and `families_heavy_tails` need the two others. By `isOptimalBox_of_eventually_le`, it is enough

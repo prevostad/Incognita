@@ -84,6 +84,7 @@ public import Incognita.BatchedBandits.Sums
 public import Incognita.BatchedBandits.Thinned
 public import Incognita.BatchedBandits.Tilt
 public import Incognita.BatchedBandits.TiltedMeasure
+public import Incognita.BatchedBandits.TruncatedArray
 public import Incognita.BatchedBandits.TwoAhead
 public import Incognita.BatchedBandits.TwoAheadBound
 public import Incognita.BatchedBandits.TwoAheadLearners
@@ -945,8 +946,11 @@ public import Incognita.P019.Planning
 public import Incognita.P019.PriceLower
 public import Incognita.P019.RegularPairs
 public import Incognita.P019.ScheduleTransfer
+public import Incognita.P019.SequentialConstant
 public import Incognita.P019.StackRuns
 public import Incognita.P019.ThreeLaws
+public import Incognita.P019.TypicalSets
+public import Incognita.P019.Unlift
 public import Incognita.P019.Votes
 public import Incognita.P019.Witnesses
 public import Incognita.P019.WitnessesBoxes
