@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.perturbedRobustConstant"
+module = "Incognita.TransferBandits.RobustConstant"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "lem:constant"
+meaning = "The perturbation Phi_(eps,eta)(c) of K_a D_a(c): the supremum over s in [0, mu* - 2 eps]^M of 1 - beta_a(mu* - 2 eps - s) - sum_i c_i (K_inf(nu'_(a,i), s_i) - eta)_+."
+conventions = "A real number, for eps in (0, mu*/2), eta > 0 and c >= 0, where it is in [0, 1] (perturbedRobustConstant_mem_Icc). K_inf is dInf unitLaws, read in the reals, as in robustConstant. It contains the factor K_a, as in the paper."
+source = "[INC-P021, eq:Phi]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.perturbedRobustConstant_zero", "Incognita.TransferBandits.perturbedRobustConstant_mem_Icc"]
+exclusion = []
+non_vacuity = ["Incognita.P021.constant_perturbed_satisfiable"]

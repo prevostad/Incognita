@@ -11,4 +11,4 @@ source = "[INC-P021, ass:regular]"
 witness = ["Incognita.P021.main_hypotheses"]
 known_cases = ["Incognita.TransferBandits.noJumpAt_of_continuousOn"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P021.lower_bound_satisfiable", "Incognita.P021.lower_bound_mean_satisfiable", "Incognita.P021.upper_bound_satisfiable", "Incognita.P021.upper_bound_mean_satisfiable", "Incognita.P021.exact_pulls_satisfiable"]

@@ -11,4 +11,4 @@ source = "[INC-P021, def:drift]"
 witness = []
 known_cases = ["Incognita.TransferBandits.regretExponent_nonpos_iff", "Incognita.TransferBandits.regretExponent_mem_Icc"]
 exclusion = []
-non_vacuity = []
+non_vacuity = ["Incognita.P021.lower_bound_satisfiable", "Incognita.P021.lower_bound_mean_satisfiable", "Incognita.P021.transfer_robust_satisfiable"]
