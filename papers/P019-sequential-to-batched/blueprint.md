@@ -133,6 +133,9 @@ the paper is then frozen.
 | prop:guards | lemma | Incognita.P019.detects_gaussian (G1), Incognita.P019.reserve_gaussian (G2), Incognita.P019.isFragile_gaussianLaws | (b) (`Incognita/P019/GuardGaussian.lean`), used by `guard_gaussian`; the deviations of the means are `Incognita.measureReal_pi_sum_ge_le` (`Incognita/ForMathlib/Probability/Moments/SubGaussianPi.lean`) |
 | prop:guards | lemma | Incognita.P019.exists_weightedStatistic, Incognita.P019.detects_weighted (G1), Incognita.P019.isGuard_weighted (G2), Incognita.P019.isStrongGuard_weighted, Incognita.P019.exists_measureReal_abs_mean_sub_ge_le, Incognita.P019.exists_reserve | (a) for the laws on $[0,1]$, and (c) (`Incognita/P019/GuardTilt.lean`), used by `guard_bounded` and `guard_exp_family`; the bound of $\mathcal K$ for (a) is `Incognita.P019.dInf_mean_lt_lt` (`Incognita/P019/FamiliesTransfer.lean`) |
 | prop:guards | lemma | Incognita.P019.exists_guard_expFamily (the guards), Incognita.P019.exists_forall_mul_le_klDiv, Incognita.P019.isFragile_expFamily (the fragility) | (c) (`Incognita/P019/GuardExpFamily.lean`), used by `guard_exp_family` |
+| lem:pairbox | lemma | Incognita.P019.integral_pullCount_stackLearner_le, Incognita.P019.integral_pullCount_le_of_phases (Step 1), Incognita.P019.nextRequest_chainArm | for every learner that decides on the stacks (`Incognita/P019/StackRuns.lean`): its counts are bounded on the true stacks, phase by phase; the first request of a chain that is not known is among the samples that the chain reads |
+| lem:pairbox | lemma | Incognita.P019.play_cases (Step 1), Incognita.P019.exists_measureReal_passes_le, Incognita.P019.eventually_measureReal_confirmed_le (Step 2), Incognita.P019.numDuels_mul_log_le, Incognita.P019.integral_sum_duelPulls (Step 3), Incognita.P019.tendsto_measureReal_not_confirmed (Step 4) | the pulls of a phase, and the costs and probabilities of its points 1 to 3 (`Incognita/P019/PairBoxCosts.lean`) |
+| lem:pairbox | lemma | Incognita.P019.integral_pullCount_pairBox_le, Incognita.P019.exists_phaseCost_zero, Incognita.P019.exists_phaseCost_one | the sum over the phases, and the cost of a phase when the first or the second arm is the worse one (`Incognita/P019/PairBoxRate.lean`), used by `pair_box` |
 
 ### Checks of the definitions
 
@@ -810,9 +813,23 @@ Every result of the paper is frozen: no other statement is planned.
   $A(1+m(P_{\theta_1})-m(P_\theta))\le\mathrm{KL}(P_\theta,P_{\theta_1})$ for $\theta$ small, for every $A$
   (`exists_forall_mul_le_klDiv`). If the means are bounded below, a bounded divergence would make their infimum $L$ an
   atom and the least element of the support, by dominated convergence in $\int e^{\theta(y-L)}d\rho$.
+- `lem:pairbox` (`Incognita/P019/StackRuns.lean`, `PairBoxCosts.lean`, `PairBoxRate.lean`): the paper's steps, with
+  three differences. (1) Step 1 has one sum instead of two: in a phase with a wrong leader, the count of the worse arm
+  is at most the end of the phase, and this case is one term of the cost of the phase. (2) The phases do not have to be
+  long enough for the points 1 to 3, so the proof does not use the condition on $k_0$. (3) In Step 4 the variance of
+  $D'_j$ is replaced by `measureReal_sum_duelPulls_le` (Hoeffding's inequality):
+  $\mathbb E[D'_j\mathbf 1(\Gamma_j)]\le v\,\mathbb P(\Gamma_j)+V_j\,\mathbb P(D'_j\ge v)$ with $v=4m_j(\xi_j+1)$.
 
 ## Open problems
 
+- `sequential_constant` follows from `box_lower` and `pair_box`, with $\delta\to0$ and $\zeta\to\mathcal K(P,m(Q))$, once
+  two facts are proved. (1) Every probability measure $P$ has typical sets (`SampleSets.IsTypical`, Lemma
+  `cite:Ram26-thm6`); in Lean there are only those of a Dirac mass. A route: the samples whose means of the first $r_n$
+  functions of a countable family of bounded functions are close to those of $P$, with the variational formula of
+  $\mathrm{KL}(P,R)$. (2) An integer $k_0$ satisfies `hlong` for every $\delta$, $\zeta$ and $\beta_0$, as in
+  `exists_pairBox_phase_long`.
+- `unlift` can use `integral_pullCount_le_of_phases`, which holds for every learner that decides on the stacks. Then
+  `between_bounds` and `between_regular` need `unlift` and `sequential_constant`.
 - The optimal boxes of Corollary `cor:families` are IMED, KL-UCB and the policies of two papers, whose
   bounds are cited results. Those of IMED and KL-UCB are in Lean (`families_bounded`, `families_exp_family`); the proofs
   of `families_gaussian` and `families_heavy_tails` need the two others. By `isOptimalBox_of_eventually_le`, it is enough

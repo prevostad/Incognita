@@ -939,10 +939,13 @@ public import Incognita.P019.MainUpper
 public import Incognita.P019.MaximalLln
 public import Incognita.P019.OneSidedLearner
 public import Incognita.P019.OptimalBox
+public import Incognita.P019.PairBoxCosts
+public import Incognita.P019.PairBoxRate
 public import Incognita.P019.Planning
 public import Incognita.P019.PriceLower
 public import Incognita.P019.RegularPairs
 public import Incognita.P019.ScheduleTransfer
+public import Incognita.P019.StackRuns
 public import Incognita.P019.ThreeLaws
 public import Incognita.P019.Votes
 public import Incognita.P019.Witnesses
