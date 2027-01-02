@@ -48,6 +48,46 @@ lemma integral_id_smul_add_smul (hC : IsLawClass C) {P Q : Measure ℝ} (hP : P 
     ((hC.integrable Q hQ).smul_measure hb), integral_smul_measure, integral_smul_measure]
   rfl
 
+/-- A bound on the information constant [INC-P019, proof of Proposition `prop:guards`(a)]: in a
+convex class `C` that contains `δ_M`, for the laws of mean smaller than `M` and `m(P) < u < M`, the
+constant `𝒦(P, u)` is smaller than every `c > log ((M - m(P)) / (M - u))`, by the mixtures
+`(1 - s) P + s δ_M` with a mean in `(u, M)`. -/
+lemma dInf_mean_lt_lt (hC : IsLawClass C) (hconv : Convex ℝ≥0∞ C) (hM : Measure.dirac M ∈ C)
+    {P : Measure ℝ} (hP : P ∈ C) {u : ℝ} (hu : P[id] < u) (huM : u < M) {c : ℝ}
+    (hc : Real.log ((M - P[id]) / (M - u)) < c) :
+    LMLExplore.Bandits.dInf {P ∈ C | P[id] < M} P u < ENNReal.ofReal c := by
+  have hd : 0 < M - P[id] := sub_pos.2 (hu.trans huM)
+  have hd' : 0 < M - u := sub_pos.2 huM
+  have hc0 : 0 < c := (Real.log_pos ((one_lt_div hd').2 (by linarith))).trans hc
+  have hexp : Real.exp (-c) < (M - u) / (M - P[id]) := by
+    rw [Real.exp_neg, ← inv_div (M - P[id])]
+    exact inv_strictAnti₀ (div_pos hd hd') ((Real.log_lt_iff_lt_exp (div_pos hd hd')).1 hc)
+  -- the weight `v = 1 - s` of `P`
+  obtain ⟨v, hv1, hv2⟩ := exists_between hexp
+  have hv0 : 0 < v := (Real.exp_pos _).trans hv1
+  have hv3 : v < 1 := hv2.trans ((div_lt_one hd).2 (by linarith))
+  obtain ⟨s, hs⟩ : ∃ s : ℝ≥0, (s : ℝ) = 1 - v := ⟨⟨1 - v, by linarith⟩, rfl⟩
+  have hs1 : s < 1 := by
+    rw [← NNReal.coe_lt_coe, hs, NNReal.coe_one]
+    linarith
+  have := hC.isProbabilityMeasure P hP
+  have hsum : ((1 - s : ℝ≥0) : ℝ≥0∞) + (s : ℝ≥0∞) = 1 := by
+    rw [← ENNReal.coe_add, tsub_add_cancel_of_le hs1.le, ENNReal.coe_one]
+  have hmem := hconv hP hM zero_le zero_le hsum
+  have hmean := integral_id_smul_add_smul hC hP hM hsum
+  rw [ENNReal.coe_toReal, ENNReal.coe_toReal, NNReal.coe_sub hs1.le, NNReal.coe_one,
+    integral_dirac, id, hs, sub_sub_cancel] at hmean
+  have h1 := (lt_div_iff₀ hd).1 hv2
+  have hle : LMLExplore.Bandits.dInf {P ∈ C | P[id] < M} P u ≤
+      klDiv P ((1 - s) • P + s • Measure.dirac M) := by
+    refine LMLExplore.Bandits.dInf_le ⟨hmem, hmean.trans_lt ?_⟩ (lt_of_lt_of_eq ?_ hmean.symm)
+    · nlinarith
+    · nlinarith
+  refine hle.trans_lt ((klDiv_le_ofReal_neg_log_smul_add_smul (Measure.dirac M) hs1).trans_lt ?_)
+  rw [NNReal.coe_sub hs1.le, NNReal.coe_one, hs, sub_sub_cancel]
+  refine (ENNReal.ofReal_lt_ofReal_iff hc0).2 ?_
+  linarith [(Real.lt_log_iff_exp_lt hv0).2 hv1]
+
 /-- [INC-P019, proof of Corollary `cor:families`, (a) and (d)] Let `C` be a convex class that
 contains `δ_M`, and let `F` be the set of its laws of mean smaller than `M`. If `F` has an element
 `P`, it is a class, and `(P, u)` is regular in `F` for `m(P) < u < M`. -/
@@ -71,27 +111,7 @@ lemma isLawClass_mean_lt_and_isRegularPair (hC : IsLawClass C) (hconv : Convex �
           · exact le_max_right _ _
       _ = max Q[id] R[id] := by rw [← add_mul, hab', one_mul]
       _ < M := h1
-  · -- a mixture `(1 - s) P + s δ_M` with a mean in `(u, M)`
-    have hd : 0 < M - P[id] := sub_pos.2 (hu.trans huM)
-    obtain ⟨s, hs1, hs2⟩ := exists_between ((div_lt_one hd).2 (sub_lt_sub_right huM P[id]))
-    have hs0 : 0 < s := (div_pos (sub_pos.2 hu) hd).trans hs1
-    lift s to ℝ≥0 using hs0.le
-    have hs2' : s < 1 := by exact_mod_cast hs2
-    have := hC.isProbabilityMeasure P hP.1
-    have hsum : ((1 - s : ℝ≥0) : ℝ≥0∞) + (s : ℝ≥0∞) = 1 := by
-      rw [← ENNReal.coe_add, tsub_add_cancel_of_le hs2'.le, ENNReal.coe_one]
-    have hmem := hconv hP.1 hM zero_le zero_le hsum
-    have hmean := integral_id_smul_add_smul hC hP.1 hM hsum
-    rw [ENNReal.coe_toReal, ENNReal.coe_toReal, NNReal.coe_sub hs2'.le, NNReal.coe_one,
-      integral_dirac, id] at hmean
-    have h1 := (div_lt_iff₀ hd).1 hs1
-    refine ne_top_of_le_ne_top (ne_top_of_le_ne_top ENNReal.ofReal_ne_top
-      (klDiv_le_ofReal_neg_log_smul_add_smul (Measure.dirac M) hs2')) (LMLExplore.Bandits.dInf_le
-        (Q := (1 - s) • P + s • Measure.dirac M) ⟨hmem, ?_⟩ ?_)
-    · refine hmean.trans_lt ?_
-      nlinarith
-    · refine lt_of_lt_of_eq ?_ hmean.symm
-      nlinarith
+  · exact (dInf_mean_lt_lt hC hconv hM hP.1 hu huM (lt_add_one _)).ne_top
 
 end MeanLt
 
