@@ -17,7 +17,8 @@ The bounds `Γ_d ≤ Γ_{d+1} ≤ e` are in `Incognita.P018.PurchaseSet`.
 * `le_priceOfGoods_of_bidding`: the lower bound of online bidding (Step 3 of the paper).
 * `exists_pair_purchase`: two horizons cost at most `4/3`, in any dimension (Step 4).
 * `priceOfGoods_two_le`: `Γ_2 ≤ 4/3` (Step 5).
-* `goods_values` [INC-P018, lem:goods]. -/
+* `goods_values` [INC-P018, lem:goods].
+* `pair_price` [INC-P018, lem:goods, Step 4]: the price of two horizons. -/
 
 @[expose] public section
 
@@ -298,5 +299,27 @@ theorem goods_values : priceOfGoods 1 = 1 ∧ priceOfGoods 2 = 4 / 3 ∧
   rw [show 2 * ((2 : ℕ) : ℝ) / ((2 : ℕ) + 1) = 4 / 3 by norm_num,
     ENNReal.ofReal_div_of_pos (by norm_num)]
   simp
+
+/-- [INC-P018, Lemma `lem:goods`, Step 4 of its proof, and the sentence "A pair never costs more
+than `4/3`, in any dimension" of the open question on the price for four arms] Let `d ≥ 1` and
+`p_1, p_2 ∈ [0, ∞)^d` with `|p_1|_1 ≤ |p_2|_1`. Then `Γ(p_1, p_2) ≤ 4/3`: there are `z_1 ≤ z_2`,
+coordinatewise, with `z_i ∈ P_i` and `|z_i|_1 ≤ (4/3) |p_i|_1`.
+
+Form: the horizons are numbered from 0, so `p_1` and `p_2` are `p 0` and `p 1`. The price is an
+infimum in `[0, ∞]`, so the path is a claim of its own. Step 4 is about two points `p_i`, `p_j` of a
+longer family: this is the pair `(p_i, p_j)`, whose sets are contained in those of the family. -/
+theorem pair_price {d : ℕ} (hd : 1 ≤ d) {p : Fin 2 → Fin d → ℝ} (h0 : 0 ≤ p)
+    (hp : ∑ k, p 0 k ≤ ∑ k, p 1 k) :
+    purchasePrice p ≤ 4 / 3 ∧ ∃ z, IsPurchasePath p (4 / 3) z := by
+  have hm : Monotone fun i ↦ ∑ k, p i k := Fin.monotone_iff_le_succ.2 fun i ↦ by
+    simpa [Subsingleton.elim i 0] using hp
+  obtain ⟨z, hz, z', hz', hzz, h1, h2⟩ := exists_pair_purchase hd h0 hm (Fin.zero_le 1)
+  have hpath : IsPurchasePath p (4 / 3) ![z, z'] := by
+    refine ⟨Fin.monotone_iff_le_succ.2 fun i ↦ ?_, Fin.forall_fin_two.2 ⟨hz, hz'⟩,
+      Fin.forall_fin_two.2 ⟨h1.le, h2.le⟩⟩
+    simpa [Subsingleton.elim i 0] using hzz
+  refine ⟨(iInf₂_le (4 / 3 : ℝ≥0) ⟨by rw [le_div_iff₀] <;> norm_num, ![z, z'], ?_⟩).trans_eq
+    (by simp [ENNReal.coe_div]), _, hpath⟩
+  simpa using hpath
 
 end Incognita.P018
