@@ -915,6 +915,7 @@ public import Incognita.P018.ValueJensen
 public import Incognita.P018.ValuePointwise
 public import Incognita.P018.ValuesAgree
 public import Incognita.P018.Witnesses
+public import Incognita.P019.Between
 public import Incognita.P019.BlockLeader
 public import Incognita.P019.DuelErrors
 public import Incognita.P019.DuelLaw
@@ -929,8 +930,10 @@ public import Incognita.P019.FutureEnds
 public import Incognita.P019.GuardExpFamily
 public import Incognita.P019.GuardGain
 public import Incognita.P019.GuardGaussian
+public import Incognita.P019.GuardHeavyTails
 public import Incognita.P019.GuardSize
 public import Incognita.P019.GuardTilt
+public import Incognita.P019.HeavyTailsEstimator
 public import Incognita.P019.ImedBounded
 public import Incognita.P019.KlucbExpFamily
 public import Incognita.P019.Levels

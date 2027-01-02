@@ -133,6 +133,7 @@ the paper is then frozen.
 | prop:guards | lemma | Incognita.P019.detects_gaussian (G1), Incognita.P019.reserve_gaussian (G2), Incognita.P019.isFragile_gaussianLaws | (b) (`Incognita/P019/GuardGaussian.lean`), used by `guard_gaussian`; the deviations of the means are `Incognita.measureReal_pi_sum_ge_le` (`Incognita/ForMathlib/Probability/Moments/SubGaussianPi.lean`) |
 | prop:guards | lemma | Incognita.P019.exists_weightedStatistic, Incognita.P019.detects_weighted (G1), Incognita.P019.isGuard_weighted (G2), Incognita.P019.isStrongGuard_weighted, Incognita.P019.exists_measureReal_abs_mean_sub_ge_le, Incognita.P019.exists_reserve | (a) for the laws on $[0,1]$, and (c) (`Incognita/P019/GuardTilt.lean`), used by `guard_bounded` and `guard_exp_family`; the bound of $\mathcal K$ for (a) is `Incognita.P019.dInf_mean_lt_lt` (`Incognita/P019/FamiliesTransfer.lean`) |
 | prop:guards | lemma | Incognita.P019.exists_guard_expFamily (the guards), Incognita.P019.exists_forall_mul_le_klDiv, Incognita.P019.isFragile_expFamily (the fragility) | (c) (`Incognita/P019/GuardExpFamily.lean`), used by `guard_exp_family` |
+| prop:guards | lemma | Incognita.P019.abs_mean_clamp_sub_le, Incognita.P019.measureReal_atypical_le, Incognita.P019.exists_upperEstimator (the estimator), Incognita.P019.exists_tilt_slope, Incognita.P019.eventually_tilt_mem, Incognita.P019.exists_tilt_reserve (G2) | (a) for heavy tails (`Incognita/P019/HeavyTailsEstimator.lean`, `GuardHeavyTails.lean`), used by `guard_heavy_tails` |
 | lem:pairbox | lemma | Incognita.P019.integral_pullCount_stackLearner_le, Incognita.P019.integral_pullCount_le_of_phases (Step 1), Incognita.P019.nextRequest_chainArm | for every learner that decides on the stacks (`Incognita/P019/StackRuns.lean`): its counts are bounded on the true stacks, phase by phase; the first request of a chain that is not known is among the samples that the chain reads |
 | lem:pairbox | lemma | Incognita.P019.play_cases (Step 1), Incognita.P019.exists_measureReal_passes_le, Incognita.P019.eventually_measureReal_confirmed_le (Step 2), Incognita.P019.numDuels_mul_log_le, Incognita.P019.integral_sum_duelPulls (Step 3), Incognita.P019.tendsto_measureReal_not_confirmed (Step 4) | the pulls of a phase, and the costs and probabilities of its points 1 to 3 (`Incognita/P019/PairBoxCosts.lean`) |
 | lem:pairbox | lemma | Incognita.P019.integral_pullCount_pairBox_le, Incognita.P019.exists_phaseCost_zero, Incognita.P019.exists_phaseCost_one | the sum over the phases, and the cost of a phase when the first or the second arm is the worse one (`Incognita/P019/PairBoxRate.lean`), used by `pair_box` |
@@ -140,6 +141,7 @@ the paper is then frozen.
 | prop:pair | lemma | Incognita.P019.exists_forall_pairBox_phase_long, Incognita.P019.sequentialConstant_le_inv | the phases of `def:pairbox` are long enough from some rank on, then the upper bound for each $\zeta<\mathcal K(P,m(Q))$ (`Incognita/P019/SequentialConstant.lean`), used by `sequential_constant` |
 | lem:unlift | lemma | Incognita.BatchedBandits.identDistrib_action_truncate, Incognita.P019.iIndepFun_verdict, Incognita.P019.measureReal_verdict_eq_le (Step 1), Incognita.P019.verdict_congr, Incognita.P019.unlift_play_cases (Steps 2 and 3), Incognita.P019.measureReal_chainRead_ge_le (Step 3) | the trials and the pulls of a phase (`Incognita/P019/Unlift.lean`); the first lemma is general (`Incognita/BatchedBandits/TruncatedArray.lean`): the actions of a batched learner keep their law when the rewards that it does not read are replaced by a constant |
 | lem:unlift | lemma | Incognita.P019.tendsto_rank, Incognita.P019.eventually_unlift_price (Step 4), Incognita.P019.eventually_unlift_exponents, Incognita.P019.exists_unlift_events, Incognita.P019.exists_unlift_count_le | the cost of a phase and the sum over the phases (`Unlift.lean`), used by `unlift` |
+| thm:between | lemma | Incognita.P019.limsup_div_log_le_of_ends, Incognita.P019.boxConstant_pairBandit_le, Incognita.P019.gridConstant_le, Incognita.P019.mul_sequentialConstant_le | (i), its right and left inequalities (`Incognita/P019/Between.lean`), used by `between_bounds` and `between_regular` |
 
 ### Checks of the definitions
 
@@ -728,6 +730,8 @@ Every result of the paper is frozen: no other statement is planned.
   and the sequential grid gives the box. Both lower bounds use the one alternative $(Q_h,\delta_{1/2})$:
   LMLExplore's Lai–Robbins bound for a box (`inv_klDiv_le_sequentialConstant`, a case of `lem:boxlower`),
   and P012's `single_confusing_bound` on the grid (`div_klDiv_le_gridConstant`).
+- `thm:between`(i) and (ii) (`Incognita/P019/Between.lean`): the paper's proofs. For $x=1$, the passage from the batch
+  ends to all the rounds is proved for every limit $x$ (`limsup_div_log_le_of_ends`), with the factor $x$.
 - `lem:params` (`Incognita/P019/DuelParams.lean`): the monotonicity of $m_j$ compares $\beta_i$ and $\beta_j$,
   $i\le j$, by the factor $\theta=(j/i)^{1/16}$, with $\theta^2\le j/i$, instead of a logarithmic derivative.
 - `thm:price`(i) (`Incognita/P019/PriceLower.lean`): the learner is run on one grid, the limit grid of P014
@@ -813,6 +817,13 @@ Every result of the paper is frozen: no other statement is planned.
   bound of LMLExplore. For (c) the weights are $1$ (a guard), $1+\theta-\inf\Theta$, and
   $1+\psi(\theta)-\theta y_0-\log\rho\{y_0\}$ for an atom at the least element $y_0$ of the support, as functions of the
   mean (`exists_weight`).
+- `prop:guards`(a), heavy tails (`Incognita/P019/HeavyTailsEstimator.lean`, `GuardHeavyTails.lean`): the paper's proof,
+  with three differences. (1) The guard looks at one level $\tau_n=n^{1/(8(1+\gamma))}$ of the clamp $\chi_\tau$: for
+  $t\le\tau$ and every sample, the means of $\chi_t$ and $\chi_\tau$ differ by at most the mean of
+  $|\chi_\tau|^{1+\gamma}$ divided by $t^\gamma$, so there is no union bound over the levels. (2) The truncated moment is
+  $\Phi_\kappa=|\chi_\kappa|^{1+\gamma}$. (3) In $R'=(1+s(v_0+l(\int\Phi_\kappa dR-\Phi_\kappa)))R$, the coefficient $l$
+  comes from the covariance of $\Phi_{\kappa_1}$ and $\Phi$ at one fixed $\kappa_1$, which is at most that of
+  $\Phi_\kappa$ and $\Phi$ for $\kappa\ge\kappa_1$: the moment of $R'$ is at most $D$, and not equal to it.
 - `prop:guards`(c), fragility: with $Q=G=P_{\theta_1}$ and $P_i=P_{\theta_1-1-i}$, both limits follow from
   $A(1+m(P_{\theta_1})-m(P_\theta))\le\mathrm{KL}(P_\theta,P_{\theta_1})$ for $\theta$ small, for every $A$
   (`exists_forall_mul_le_klDiv`). If the means are bounded below, a bounded divergence would make their infimum $L$ an
@@ -838,7 +849,6 @@ Every result of the paper is frozen: no other statement is planned.
 
 ## Open problems
 
-- `between_bounds` and `between_regular` can now use `unlift` and `sequential_constant`, which are proved.
 - The optimal boxes of Corollary `cor:families` are IMED, KL-UCB and the policies of two papers, whose
   bounds are cited results. Those of IMED and KL-UCB are in Lean (`families_bounded`, `families_exp_family`); the proofs
   of `families_gaussian` and `families_heavy_tails` need the two others. By `isOptimalBox_of_eventually_le`, it is enough
@@ -849,18 +859,7 @@ Every result of the paper is frozen: no other statement is planned.
   of $s$. No lemma on the independence of $\bar X_s$ and $S$ was found in the library. Then `ends_gaussian` follows from
   `isLeast_exactFutureEnds_two`, `guard_gaussian` and `regular_gaussian`.
 - `ends_no_end` follows from `isLeast_exactFutureEnds_zero`: for the laws on $[0,1]$ with `families_bounded` and
-  `guard_bounded`, and for the heavy tails once `families_heavy_tails` and `guard_heavy_tails` are proved.
+  `guard_bounded`, and for the heavy tails with `guard_heavy_tails`, once `families_heavy_tails` is proved.
 - `families_heavy_tails` also needs that `kinfIndex (momentLaws γ D)` is measurable. P005 proves it for its class
   (`Incognita/P005/WellDefined.lean`).
-- `guard_heavy_tails` is the last open part of `prop:guards`. A route that fits Lean, in about 700 lines (a pull request
-  of its own). (1) Write $w=n^{1/8}$ and $\tau=w^{1/(1+\gamma)}$; let $X$ and $Y$ be the means over the sample of
-  $\chi_\tau$ (the truncation at the level $\tau$) and of $\min(|y|^{1+\gamma},w)$. Ask the two conditions of the guard at
-  this level only: for $t\le\tau$, $|\overline{\chi_t}-X|\le Y/t^\gamma$ for every sample, so there is no union bound
-  over the levels. (2) The estimator is $U=\inf_j(\overline{\chi_{t_j}}+(D+1)/t_j^\gamma)$, $t_j=\min(j+1,\tau)$; the
-  guard is $n\,(1+\log\frac{2M}{M-U(z)})$, $M=D^{1/(1+\gamma)}$, if $X(y)\le U(z)$ and $Y(y)\le D+o(1)$. Hoeffding's
-  inequality gives the errors $O(e^{-\sqrt n/2})$ of (G1), and at a fixed level the exponential one of (G2). (3) For
-  $R'$, the paper's density $1+s(v_0+\lambda(\int\Phi_k\,dR-\Phi_k))$; if $\int\Phi\,dR=D$ and $\int v_0\Phi\,dR>0$, take
-  $\lambda=\int v_0\Phi\,dR/c$ with $c=\int(\Phi-D)(\Phi_{k_1}-D)\,dR>0$ for one $k_1>D$, which bounds the covariance from
-  below for every $k\ge k_1$. (4) `dInf_mean_lt_lt` bounds $\mathcal K$, and `exists_reserve` takes the small $n$ and
-  $n'$ in its constants $C$ and $L$.
 - No node read so far was found ambiguous or false.
