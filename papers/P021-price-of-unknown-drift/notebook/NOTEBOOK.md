@@ -272,3 +272,8 @@ Both reports: `major`, no mathematical error found in the proofs. All the defect
 
 - Smaller constants in the covers: a stopping rule that uses the variance of the rewards, or the confidence bounds of $\mathfrak U$.
 - `oq:least-product`: a decision-estimation coefficient (FGH23) where the reference models are the safe environments.
+
+# 2027-01-02, revise (dependency check P018v2 -> v3), claude-opus-5-6
+
+Not affected: `paper.tex` and `DOSSIER.md` unchanged, `depends_on` updated, reasons in `dependency-checks.md`. P018 v3 changes two numbers on a simulation; this paper cites P018 for
+comparison and attribution only, in no proof. `DOSSIER.md` (Closest known) still says "version 2" of P018: to update with the next version of this paper.

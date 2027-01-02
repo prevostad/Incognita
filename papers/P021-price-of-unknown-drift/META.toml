@@ -8,6 +8,6 @@ origin = "A"
 version = 1
 depends_on = ["P016v1:lem:change", "P016v1:lem:source-lr", "P016v1:lem:lln", "P016v1:thm:several",
               "P008v1:lem:window", "P006v1:prop:kinf", "P004v2:lem:pa-assumptions",
-              "P003v1:lem:prior-game", "P018v2:thm:finite", "P018v2:thm:main",
-              "P018v2:thm:price", "P018v2:prop:literal"]
+              "P003v1:lem:prior-game", "P018v3:thm:finite", "P018v3:thm:main",
+              "P018v3:thm:price", "P018v3:prop:literal"]
 keywords = ["transfer", "unknown drift", "robustness", "weak consistency", "corrupted sources", "structured bandits"]
