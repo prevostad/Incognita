@@ -83,7 +83,7 @@ cli_default_model() { case "$1" in agy) echo gemini-4-neon ;; *) echo opus ;; es
 : "${INCOGNITA_BLOCK_LIMIT:=2}"             # heads of a Lean PR blocked by a rubric, then needs-human (1: the first block)
 : "${INCOGNITA_PARK_AFTER:=4}"              # failed attempts on a target (all nights), then parked
 : "${INCOGNITA_SET_ASIDE_AFTER:=3}"         # continuation rounds in a row without progress of a paper draft, then set aside (owner, 2026-11-23)
-: "${INCOGNITA_DRAFT_ROUNDS_NIGHT:=2}"      # continuation rounds of one paper draft per night (one draft never takes the whole night)
+: "${INCOGNITA_DRAFT_ROUNDS_NIGHT:=4}"      # continuation rounds of one paper draft per night (one draft never takes the whole night)
 : "${INCOGNITA_PAPER_BUILD_REPAIRS:=3}"     # repairs of a paper PR's failed build in a row (no green build between), then needs-human (never closed)
 : "${INCOGNITA_NOCOMMIT_AFTER:=2}"          # sessions in a row without a commit on the same state of a target, then it waits...
 : "${INCOGNITA_NOCOMMIT_NIGHTS:=3}"         # ...for a new head (a PR), a new main (other targets), or this many nights

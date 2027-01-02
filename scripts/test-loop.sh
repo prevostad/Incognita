@@ -792,9 +792,9 @@ nopass "after 3 repair rounds in a row: never closed" "would close #72"
 world "Reviewed by owner: 2026-11-14"
 h=$(pr 73 write-paper BB true)
 mkdir -p "$t/home/state/nights/$(date +%F)/attempts"
-printf '1 ok pushed #73\n2 skip no-commit (success)\n' > "$t/home/state/nights/$(date +%F)/attempts/revise_73"
-nopass "two rounds of a draft tonight: no third" "== task: revise 73"
-printf '1 ok pushed #73\n2 skip quota-cut no-commit\n' > "$t/home/state/nights/$(date +%F)/attempts/revise_73"
+printf '1 ok pushed #73\n2 ok pushed #73\n3 ok pushed #73\n4 skip no-commit (success)\n' > "$t/home/state/nights/$(date +%F)/attempts/revise_73"
+nopass "four rounds of a draft tonight: no fifth" "== task: revise 73"
+printf '1 ok pushed #73\n2 ok pushed #73\n3 ok pushed #73\n4 skip quota-cut no-commit\n' > "$t/home/state/nights/$(date +%F)/attempts/revise_73"
 pass "a cut round is not a round" "== task: revise 73"
 # Sessions without a commit on the same state: the target waits for a change.
 world "Reviewed by owner: 2026-11-14"
