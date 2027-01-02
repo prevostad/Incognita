@@ -11,6 +11,7 @@ results of Appendices B to F, from prop:paid to cor:complete. The next ones are 
 requests" below.
 
 Proofs of lem:constant: `Incognita/P021/Constant.lean`. Proofs of cor:levels and cor:count: `Incognita/P021/ConstantFormulas.lean`.
+Proof of thm:main (i), with its form in expectation: `Incognita/P021/Exchange.lean` (prop:exchange), `Incognita/P021/FiniteAlternatives.lean` (lem:finite) and `Incognita/P021/LowerBound.lean`.
 
 The names of definitions without a namespace are in `Incognita.TransferBandits`. The frozen statements are in
 `Incognita.Statements.P021`, one file each, with their witnesses in `Incognita/P021/Witnesses.lean`.
@@ -56,8 +57,8 @@ The names of definitions without a namespace are in `Incognita.TransferBandits`.
 | cor:count | frozen | Incognita.Statements.P021.corrupted_sources_trim | the case eq:trim; proof: Incognita.P021.corrupted_sources_trim |
 | prop:paid | frozen | Incognita.Statements.P021.saving_paid | decision 12; proof: Incognita.P021.saving_paid |
 | cor:perfect | frozen | Incognita.Statements.P021.full_adaptation | decision 12; proof: Incognita.P021.full_adaptation |
-| prop:exchange | frozen | Incognita.Statements.P021.one_alternative | proof: Incognita.P021.one_alternative |
-| lem:finite | frozen | Incognita.Statements.P021.finite_alternatives | decision 13; proof: Incognita.P021.finite_alternatives |
+| prop:exchange | frozen | Incognita.Statements.P021.one_alternative | proof: Incognita.P021.one_alternative; the form used for thm:main (i) is `Incognita.P021.tendsto_exchange`, where the sum is over all the source stacks; Step 3: `Incognita.P021.exists_measure_le_integral_onlineRegret` |
+| lem:finite | frozen | Incognita.Statements.P021.finite_alternatives | decision 13; proof: Incognita.P021.finite_alternatives; the form used for thm:main (i) is `Incognita.P021.exists_finite_alternatives`, written without the division by `κ`, with the compactness of `[0, B₁]^M` instead of the finite net of Step 5; Steps 1 to 4: `Incognita.P021.exists_alternative_at` |
 | lem:uniform | frozen | Incognita.Statements.P021.true_mean_evidence | decision 14; proof: Incognita.P021.true_mean_evidence |
 | lem:moment | frozen | Incognita.Statements.P021.divergence_moment | decision 14; proof: Incognita.P021.divergence_moment |
 | lem:typical | frozen | Incognita.Statements.P021.false_mean_evidence | `τ` is `Incognita.TransferBandits.lastUnderestimate`, decision 14; proof: Incognita.P021.false_mean_evidence |

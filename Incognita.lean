@@ -953,6 +953,9 @@ public import Incognita.P019.WitnessesBoxes
 public import Incognita.P019.WitnessesFamilies
 public import Incognita.P021.Constant
 public import Incognita.P021.ConstantFormulas
+public import Incognita.P021.Exchange
+public import Incognita.P021.FiniteAlternatives
+public import Incognita.P021.LowerBound
 public import Incognita.P021.Witnesses
 public import Incognita.StochasticBandits.AnytimeGame
 public import Incognita.StochasticBandits.AnytimeGameChecks
