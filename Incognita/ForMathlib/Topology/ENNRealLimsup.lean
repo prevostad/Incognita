@@ -5,12 +5,14 @@ Authors: Incognita contributors
 -/
 module
 
+public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Topology.Instances.ENNReal.Lemmas
 
-/-! # Change of normalisation in an upper limit
+/-! # Upper limits of quotients of real functions, in `[0, ∞]`
 
-`limsup_ofReal_div_le`: from `limsup u / l ≤ C` and `limsup l / w ≤ κ` to `limsup u / w ≤ κ C`, for
-real functions, along a map `φ`. -/
+* `limsup_ofReal_div_le`, a change of normalisation: from `limsup u / l ≤ C` and `limsup l / w ≤ κ`
+  to `limsup u / w ≤ κ C`, for real functions, along a map `φ`.
+* `isBigO_of_limsup_ofReal_div_lt_top`: if `limsup u / w < ∞`, then `u = O(w)`. -/
 
 @[expose] public section
 
@@ -42,5 +44,16 @@ lemma limsup_ofReal_div_le {ι ι' : Type*} {F : Filter ι} {F' : Filter ι'} {u
   rw [limsup_congr h2]
   exact (ENNReal.limsup_mul_le' (Or.inr (h1.trans_lt hC.lt_top).ne)
     (Or.inl (hlw.trans_lt ENNReal.ofReal_lt_top).ne)).trans (mul_le_mul' hlw h1)
+
+/-- If `limsup u / w < ∞`, where `u ≥ 0` and `w > 0` eventually, then `u = O(w)`. -/
+lemma isBigO_of_limsup_ofReal_div_lt_top {ι : Type*} {F : Filter ι} {u w : ι → ℝ}
+    (hu : ∀ᶠ t in F, 0 ≤ u t) (hw : ∀ᶠ t in F, 0 < w t)
+    (h : limsup (fun t ↦ ENNReal.ofReal (u t / w t)) F < ∞) : Asymptotics.IsBigO F u w := by
+  obtain ⟨C, hC, hC'⟩ := exists_between h
+  refine .of_bound C.toReal ?_
+  filter_upwards [eventually_lt_of_limsup_lt hC, hu, hw] with t h1 h2 h3
+  rw [Real.norm_of_nonneg h2, Real.norm_of_nonneg h3.le]
+  exact ((div_lt_iff₀ h3).1 ((ENNReal.ofReal_lt_iff_lt_toReal (div_nonneg h2 h3.le)
+    hC'.ne).1 h1)).le
 
 end Incognita
