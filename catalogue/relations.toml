@@ -971,3 +971,39 @@ lean = "Incognita.TransferBandits.StructuredModel.isConsistentLearner_sourcePrio
 justification = "for source data, P018 def:cons (the regret is o(T^c) at every parameter) is P016 def:class (the pulls of every suboptimal arm are o(T^c)) on the class of the pairs (target, source) of the model, K finite"
 date = "2027-01-02"
 by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P018.expected_regret"
+to = "Incognita.P018.source_budget"
+lean = "Incognita.TransferBandits.Relations.source_budget_of_expected_regret"
+justification = "P018 expected_regret (the paragraph 'In expectation' after thm:main: lower bound liminf_T (E[R_T]/log T - E[V_theta(c_T)]) >= 0, attainment by Plan-Test-Commit, and Jensen's inequality V_theta(E[c_T]) <= E[V_theta(c_T)]), taken as a hypothesis in the form of its frozen statement for every source strategy, implies cor:budget (source_budget): antitonicity of V_theta gives the lower bound for any strategy with E[N'_j(T)] <= b_j log T, and continuity of V_theta = closedValue at the deterministic sizes floor(b_j log T) gives convergence to V_theta(b). Same hypotheses and exact constant V_theta(b); expected_regret covers arbitrary size rules without a budget"
+date = "2027-01-02"
+by = "gemini-4-neon"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P018.value_almost"
+to = "Incognita.P018.value_countable"
+lean = "Incognita.TransferBandits.Relations.value_countable_of_value_almost"
+justification = "P018 thm:almost (for every finite Borel measure on Theta_1), taken as a hypothesis in the form of its frozen statement, implies value_countable (the sentence on countable Theta_1 after thm:almost) by endowing Theta with its Borel sigma-algebra and putting positive mass on every point of Theta_1. Same hypotheses and tolerances; the frozen proof of value_countable already goes this way"
+date = "2027-01-02"
+by = "gemini-4-neon"
+
+[[relation]]
+kind = "duplicate"
+from = "MeasureTheory.measurable_apply_of_countable"
+to = "Incognita.TransferBandits.measurable_apply_of_countable"
+lean = "Incognita.TransferBandits.measurable_apply_of_countable"
+justification = "wrapper in Incognita/TransferBandits/PlanTestCommitMeasurable.lean repeating the proof of MeasureTheory.measurable_apply_of_countable in pinned LMLExplore (LMLExplore/Probability/Process/StoppedValue.lean:368); re-proved in one line from it (not a deprecated alias: its signature omits MeasurableSpace V and takes preimages of singletons instead of Measurable t)"
+date = "2027-01-02"
+by = "gemini-4-neon"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel"
+to = "Incognita.TransferBandits.onlineKernel"
+lean = "Incognita.TransferBandits.onlineKernel_toPriorData"
+justification = "the online history kernel PriorDataAlgorithm.onlineKernel of P016/P018 on a TransferAlgorithm (via toPriorData) is TransferBandits.onlineKernel of P003 def:game (proved in Incognita/TransferBandits/PriorData.lean, together with priorGame_toPriorData identifying priorGame and gameMeasure, recorded now)"
+date = "2027-01-02"
+by = "gemini-4-neon"

@@ -7,6 +7,7 @@ module
 
 public import Incognita.TransferBandits.PlanTestCommit
 import Incognita.TransferBandits.LMLHistory
+import LMLExplore.Probability.Process.StoppedValue
 
 /-! # The learner `Plan-Test-Commit` is measurable
 
@@ -68,8 +69,7 @@ lemma measurable_apply_of_countable {Ω V β : Type*} [MeasurableSpace Ω] [Coun
     (hF : ∀ v, Measurable (F v)) : Measurable fun ω ↦ F (t ω) ω := by
   let _ : MeasurableSpace V := ⊤
   have _ : DiscreteMeasurableSpace V := ⟨fun _ ↦ trivial⟩
-  exact (measurable_from_prod_countable_left (f := fun q : Ω × V ↦ F q.2 q.1) hF).comp
-    (measurable_id.prodMk (measurable_to_countable' ht))
+  exact MeasureTheory.measurable_apply_of_countable hF (measurable_to_countable' ht)
 
 /-- The function `f i` at the first index `i` with a measurable property `Q i`. -/
 lemma measurable_dite_find {Ω β : Type*} [MeasurableSpace Ω] [MeasurableSpace β] {f : ℕ → Ω → β}
