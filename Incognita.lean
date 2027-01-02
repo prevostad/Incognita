@@ -983,6 +983,7 @@ public import Incognita.StochasticBandits.Relations
 public import Incognita.StochasticBandits.RelationsBernoulli
 public import Incognita.StochasticBandits.RelationsKurtosis
 public import Incognita.StochasticBandits.RelationsP009
+public import Incognita.StochasticBandits.RelationsP017
 public import Incognita.StochasticBandits.ScreenCore
 public import Incognita.StochasticBandits.ScreenCoreDiscretization
 public import Incognita.StochasticBandits.ScreenCorePolicy
@@ -1051,6 +1052,7 @@ public import Incognita.TransferBandits.Relations
 public import Incognita.TransferBandits.RelationsP010
 public import Incognita.TransferBandits.RelationsP013
 public import Incognita.TransferBandits.RelationsP016
+public import Incognita.TransferBandits.RelationsP018
 public import Incognita.TransferBandits.RobustConstant
 public import Incognita.TransferBandits.RobustProfile
 public import Incognita.TransferBandits.RobustTransfer

@@ -926,3 +926,48 @@ lean = "Incognita.BatchedBandits.Relations.twoFull_regret_lower_of_bhattacharyya
 justification = "P012 thm:fluct implies cor:twofull (i): the case of the class Theta_(q,r), b the second arm, with KL = kl(q, r), gap 1/2 - q and the same constant x^2 (1/2 - q) / (kl(q, r) + 2 (x - 1) Bh); the strict inequality with x C(theta^q) is the last claim of the theorem (two_mul_chernoffCoeff_half_le_klDiv)"
 date = "2027-01-01"
 by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P017.lower_window"
+to = "Incognita.P017.main_lower"
+lean = "Incognita.StochasticBandits.Relations.main_lower_of_lower_window"
+justification = "P017 thm:lower, a worst-case regret at least (sigma W_K - eps) sqrt(n) at a time n of every window [eta T, T], T large, for policies that may depend on T, implies thm:main (i), the limsup for one anytime policy, because the times n tend to infinity. Same constant sigma W_K and same hypothesis (R2). The frozen proof already goes this way"
+date = "2027-01-02"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P017.attain_upper"
+to = "Incognita.P017.main_upper"
+lean = "Incognita.StochasticBandits.Relations.main_upper_of_attain_upper"
+justification = "P017 thm:attain, first claim, for the subsets of a class C(a, b, sigma, sigma_p), implies thm:main (ii) for the regular classes, which are such subsets by (R1); (R2) is not used. Same bound (sigma W_K + eps) sqrt(T) + B. The frozen proof already goes this way"
+date = "2027-01-02"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "subsumes"
+from = "Incognita.P018.value_almost"
+to = "Incognita.P018.value_pointwise"
+lean = "Incognita.TransferBandits.Relations.value_pointwise_of_value_almost"
+justification = "P018 thm:almost for the Dirac mass at theta implies thm:pointwise at theta, with the same learner and the same exact value V_theta(c_T); the tolerances then serve every size rule and every order of the arms at once, whereas thm:pointwise lets them depend on both. The two frozen proofs are separate"
+date = "2027-01-02"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.TransferBandits.StructuredModel.value"
+to = "Incognita.StochasticBandits.gravesLai"
+lean = "Incognita.TransferBandits.StructuredModel.value_eq_gravesLai"
+justification = "P018 def:value without sources (empty index type) at a parameter with one optimal arm is the Graves-Lai constant of P007 def:gl for the target instance in the class of the targets of the model: P018 fixes the law of the best arm and has finite weights, P007 allows an infinite weight on the best arm, which costs 0"
+date = "2027-01-02"
+by = "claude-opus-5-6"
+
+[[relation]]
+kind = "same-object"
+from = "Incognita.TransferBandits.StructuredModel.IsConsistentLearner"
+to = "Incognita.TransferBandits.IsConsistentUnder"
+lean = "Incognita.TransferBandits.StructuredModel.isConsistentLearner_sourcePrior_iff"
+justification = "for source data, P018 def:cons (the regret is o(T^c) at every parameter) is P016 def:class (the pulls of every suboptimal arm are o(T^c)) on the class of the pairs (target, source) of the model, K finite"
+date = "2027-01-02"
+by = "claude-opus-5-6"
