@@ -126,6 +126,10 @@ the paper is then frozen.
 | thm:main, thm:price | lemma | Incognita.P019.isConsistentAtBatchEnds_of_limsup_lt_top, Incognita.P019.lower_liminf_of_isBigO, Incognita.P019.le_liminf_div_log_t, Incognita.P019.consistent_and_classPriceFactor_le, Incognita.P019.limsup_lift_div_log_t_add_two_le | the consistency from the upper bounds on all the instances, the lower bounds that it gives, and the factor of one learner (`Incognita/P019/OptimalBox.lean`), used by `main_optimal_box` and `price_upper` |
 | cor:equiv | lemma | Incognita.P019.exists_learner_of_box ((a) to (b)), Incognita.P019.isLogarithmicBox_of_isBigO ((b) to (a)) | the two directions (`Incognita/P019/Equivalence.lean`), used by `exists_box_iff` |
 | cor:families | lemma | Incognita.P019.isLawClass_mean_lt_and_isRegularPair ((a) and (d)), Incognita.P019.isLawClass_expFamily, Incognita.P019.isRegularPair_expFamily ((b)) | the four sets are classes and their pairs are regular (`Incognita/P019/FamiliesTransfer.lean`), used by `families_transfer`; (c) is `regular_gaussian` |
+| cor:families | lemma | Incognita.P019.dInf_unitLaws_mean_lt_one, Incognita.P019.isOptimalBox_of_isIMED | (a) (`Incognita/P019/ImedBounded.lean`), used by `families_bounded`; the bound on IMED is P004's `imed_limsup` |
+| cor:families | lemma | Incognita.P019.integral_pullCount_le_of_isIndexPolicy, Incognita.P019.expFamilyIndex_eventually_le, Incognita.P019.isOptimalBox_expFamilyIndex | (b), also for an open interval of parameters (`Incognita/P019/KlucbExpFamily.lean`), used by `families_exp_family` and `ends_exp_family` |
+| cor:families | lemma | Incognita.P019.isOptimalBox_of_eventually_le | an optimal box from the bounds on the instances $(P,Q)$ and $(Q,P)$, for any class (`KlucbExpFamily.lean`), used for (a) and (b) |
+| cor:ends | lemma | Incognita.P019.isLeast_exactFutureEnds_zero, Incognita.P019.isLeast_exactFutureEnds_two | for a class with regular pairs and an optimal box: $k^\star=0$ with a strong guard, $k^\star=2$ with a guard if the class is fragile (`Incognita/P019/FutureEnds.lean`), used by `ends_exp_family` |
 | prop:guards | lemma | Incognita.P019.detects_gaussian (G1), Incognita.P019.reserve_gaussian (G2), Incognita.P019.isFragile_gaussianLaws | (b) (`Incognita/P019/GuardGaussian.lean`), used by `guard_gaussian`; the deviations of the means are `Incognita.measureReal_pi_sum_ge_le` (`Incognita/ForMathlib/Probability/Moments/SubGaussianPi.lean`) |
 | prop:guards | lemma | Incognita.P019.exists_weightedStatistic, Incognita.P019.detects_weighted (G1), Incognita.P019.isGuard_weighted (G2), Incognita.P019.isStrongGuard_weighted, Incognita.P019.exists_measureReal_abs_mean_sub_ge_le, Incognita.P019.exists_reserve | (a) for the laws on $[0,1]$, and (c) (`Incognita/P019/GuardTilt.lean`), used by `guard_bounded` and `guard_exp_family`; the bound of $\mathcal K$ for (a) is `Incognita.P019.dInf_mean_lt_lt` (`Incognita/P019/FamiliesTransfer.lean`) |
 | prop:guards | lemma | Incognita.P019.exists_guard_expFamily (the guards), Incognita.P019.exists_forall_mul_le_klDiv, Incognita.P019.isFragile_expFamily (the fragility) | (c) (`Incognita/P019/GuardExpFamily.lean`), used by `guard_exp_family` |
@@ -782,6 +786,18 @@ Every result of the paper is frozen: no other statement is planned.
   `regular_family` and `regular_gaussian`. For (a) and (d), one lemma treats the laws of mean smaller than $M$ of a
   convex class that contains $\delta_M$. Its parts on the classes and the pairs are also parts of the four other
   statements of `cor:families`.
+- `families_bounded` (`Incognita/P019/ImedBounded.lean`): the bound of [HT15] is P004's `imed_limsup`, with the
+  information constant over the laws on $(-\infty,1]$. It is equal to the one over the laws on $[0,1]$ of mean smaller
+  than 1 (`dInf_unitLaws_mean_lt_one`): the map $x\mapsto\max(x,0)$ sends a competitor to a competitor with a larger mean
+  and a smaller divergence (data processing), and the image $\delta_1$ has an infinite divergence.
+- `families_exp_family` (`Incognita/P019/KlucbExpFamily.lean`): the bound of [CGMMS13] is proved at the first order only,
+  by LMLExplore's argument for its own level (`KLUCBFam.integral_pullCount_eventually_le`), for a level $\ell$ and a rule
+  on the ties that are general. The level has to be non-decreasing, with $\sum_te^{-\ell(t)}<\infty$ and
+  $\ell(t)/\log t\to1$: the underestimation of the better arm costs at most
+  $e^{-\ell(t)}/d(\mu_b-\varepsilon,\mu_b)$ at the round $t$.
+- `ends_exp_family` (`Incognita/P019/FutureEnds.lean`): the upper bounds are `exact_strong_guard` and `exact_guard` for the
+  box KL-UCB, with the lower bound of `thm:lower`; `exact_fragile` excludes $k=0$ and $k=1$. If $\rho$ is a point mass
+  (which `guard_exp_family` excludes), the class has one law and $k^\star=0$.
 - `prop:guards`(b) (`Incognita/P019/GuardGaussian.lean`): the paper's proof, with the constant 1 in (G1).
 - `prop:guards`(a), laws on $[0,1]$, and (c) (`Incognita/P019/GuardTilt.lean`, `GuardExpFamily.lean`): one guard for
   both, $\Psi(y;z)=q(\bar z)\,n\,(1+\bar z-\bar y)$ if $\bar y<\bar z$ and $0$ otherwise. For $[0,1]$ the weight is
@@ -798,11 +814,16 @@ Every result of the paper is frozen: no other statement is planned.
 ## Open problems
 
 - The optimal boxes of Corollary `cor:families` are IMED, KL-UCB and the policies of two papers, whose
-  bounds are cited results: the proofs of `families_bounded` to `families_heavy_tails` need them in Lean. In Lean,
-  KL-UCB is an optimal box on the Bernoulli laws of mean smaller than 1 (`Incognita.P019.isOptimalBox_klucb`), and
-  LMLExplore's UCB on the Gaussian laws of variance 1 (`Incognita.P019.isOptimalBox_ucbF`). For KL-UCB on an
-  exponential family, LMLExplore proves the bound for its own level (`KLUCBFam.integral_pullCount_eventually_le`),
-  not for that of [CGMMS13].
+  bounds are cited results. Those of IMED and KL-UCB are in Lean (`families_bounded`, `families_exp_family`); the proofs
+  of `families_gaussian` and `families_heavy_tails` need the two others. By `isOptimalBox_of_eventually_le`, it is enough
+  to bound $\mathbb E N_a(T)$ on the two-armed instances.
+- `families_gaussian` needs the bound of [CHK18] for `chkIndex`. Its step that is not in Lean is the underestimation of
+  the better arm: for $s\ge3$ samples of $\mathcal N(\mu,\sigma^2)$, of mean $\bar X_s$ and standard deviation $S$,
+  $\mathbb P(\mu-\bar X_s\ge\varepsilon+S\sqrt{t^{2/(s-2)}-1})$ is at most about $t^{-(s-1)/(s-2)}e^{-cs}$, up to a power
+  of $s$. No lemma on the independence of $\bar X_s$ and $S$ was found in the library. Then `ends_gaussian` follows from
+  `isLeast_exactFutureEnds_two`, `guard_gaussian` and `regular_gaussian`.
+- `ends_no_end` follows from `isLeast_exactFutureEnds_zero`: for the laws on $[0,1]$ with `families_bounded` and
+  `guard_bounded`, and for the heavy tails once `families_heavy_tails` and `guard_heavy_tails` are proved.
 - `families_heavy_tails` also needs that `kinfIndex (momentLaws γ D)` is measurable. P005 proves it for its class
   (`Incognita/P005/WellDefined.lean`).
 - `guard_heavy_tails` is the last open part of `prop:guards`. A route that fits Lean, in about 700 lines (a pull request
