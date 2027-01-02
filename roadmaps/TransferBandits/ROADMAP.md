@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **approved** by its owner, 2026-11-14 |
+| Status | **paused** by its owner, 2027-01-02 (no new papers; Lean formalisation and revisions of existing papers continue) |
 | Owner | Adrien Prevost (GitHub: prevostad) |
 | Written | 2026-11-13, with AI assistance (Claude); migrated from `programmes/TransferBandits/PROGRAMME.md` by Claude on 2026-11-14; direction D8 added on 2026-11-14 at the owner's request |
 | KNOWN.md | [KNOWN.md](KNOWN.md): reviewed by the owner on 2026-11-14 (published results only) |
