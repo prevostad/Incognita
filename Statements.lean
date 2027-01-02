@@ -866,6 +866,7 @@ public import Statements.P017.blowup
 public import Statements.P017.ends
 public import Statements.P017.escape
 public import Statements.P017.excursions
+public import Statements.P017.fixed_ratio
 public import Statements.P017.flat_likelihood
 public import Statements.P017.flat_martingale
 public import Statements.P017.flat_mean
@@ -878,6 +879,7 @@ public import Statements.P017.invariant_minimax
 public import Statements.P017.invariant_policy
 public import Statements.P017.invariant_scaled
 public import Statements.P017.known_average
+public import Statements.P017.known_horizon
 public import Statements.P017.local_family
 public import Statements.P017.lower_window
 public import Statements.P017.main_lower
