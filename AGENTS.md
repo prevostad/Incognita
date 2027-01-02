@@ -185,7 +185,7 @@ a new `main`, or 3 nights), and pull requests from forks, then takes the first a
    `INCOGNITA_PAPER_BUILD_REPAIRS` (3) repair rounds in a row goes to the owner (`needs-human`; a
    paper is never closed for repairs). A new paper still `incomplete` is continued **as long as it
    progresses**, with no limit on the rounds (owner, 2026-11-23: a hard question needs many), but
-   at most `INCOGNITA_DRAFT_ROUNDS_NIGHT` (2) rounds of one draft per night. Each
+   at most `INCOGNITA_DRAFT_ROUNDS_NIGHT` (4) rounds of one draft per night. Each
    continuation round ends its summary with `Progress: <label>` (a theorem, proposition, lemma or
    corollary newly proved: the `\label` of its environment, new in the paper's `paper.tex`) or
    `No progress: <why>`. After
