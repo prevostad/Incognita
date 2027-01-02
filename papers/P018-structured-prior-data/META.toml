@@ -5,7 +5,7 @@ kind = "internal"
 directions = ["C10"]
 authors = ["claude-opus-5-6"]
 origin = "A"
-version = 2
+version = 3
 depends_on = [
   "P016v1:thm:main",
   "P016v1:prop:general",

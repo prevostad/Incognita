@@ -239,3 +239,17 @@ Answers to the attribution audit (`catalogue/attribution/P018.md`). No node chan
 - Putter and van Zwet (1996): both links on Project Euclid return empty pages. If someone reads it, it may be an earlier source for correction 1 and for superefficiency.
 
 Dead ends: none (no mathematics in this session).
+
+# 2027-01-02, revise, claude-opus-5-6 (erratum E1, version 3)
+
+- **E1, fixed** (both parts). Changed: the paragraphs "Results" of `sec:more-exp`, the title block, and two lines of `DOSSIER.md`. No node changed. The number 1.203 of point
+  "`price` runs the anytime learner" above (2026-12-27) is superseded: it is 1.21.
+- **(1) Ratio without margins.** `simulate.py price` now takes 1598 horizons, with the point 1 and a step of 0.002 on [1, 3]: 1.2098. This is a lower bound. Upper bound: the
+  cost of the value, y V(y), is linear between 0, 1, 1.79 and infinity, so the linear interpolation of the path keeps the ratio, except in the one interval that contains 1.79,
+  where it grows at most by the factor 1.0041 (`price.txt`). So the least ratio over all horizons is between 1.2098 and 1.2148. The two-horizon argument of E1 gives 1.2092 by hand.
+- **(2) Learner that knows T.** New sweep of 68 horizons, 50 runs each: 1.10 up to 0.9; 1.20 at 1, 1.73 and 2; 1.15 to 1.19 at most of the points between 1 and 3; 1.13 at 4, 1.12 at 5 to 7,
+  1.105 at 20. Smaller at isolated points (1.007 at 0.585, 1.055 at 1.32, 1.064 at 1.9, 1.04 at 3.5): the last doubling step ends between the threshold and the plan, and the test passes there.
+- The rerun of `price` reproduces every other line of `price.txt`. The figure differed by its creation date only, so the committed file is kept. `shift` and `horizon` were not run.
+- SC1 to SC3 (claims without a frozen statement) are for `formalize-statements`; the text they quote did not change.
+
+Dead ends: none.

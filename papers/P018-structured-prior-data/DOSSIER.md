@@ -1,4 +1,4 @@
-# Dossier of P018-structured-prior-data, version 2
+# Dossier of P018-structured-prior-data, version 3
 
 Refereed and versioned with `paper.tex`, never compiled into the PDF.
 
@@ -158,7 +158,7 @@ Added in version 2, from the attribution audit (`catalogue/attribution/P018.md`)
   expected, and (i) gives $\Gamma_{K-1}$ only (`oq:horizon`). When $V_\theta(c_T)=0$: (i) says that the anytime learner has a regret $o(\log T)$: the paths then cost
   $o(L_u)$ by `lem:cost`(c).
 - `thm:price` against `prop:three`: with three arms and three parameters the loss is at least $14\%$, below the $33\%$ of `thm:price`; the
-  best path for this source size loses $20\%$ (linear programme).
+  best path for this source size loses $21\%$ (linear programme; at least $20.9\%$ by hand, from two horizons: erratum E1).
 - `thm:price`(iii): the bounds were compared with the linear programme for $d\le12$ and three bases, and $\Gamma_2\le4/3$ with a random search over
   up to six points.
 - `thm:price`(i) for $K=2$: one suboptimal arm, the needed number of pulls is nondecreasing in $T$ for fixed source data, price $1$.
@@ -173,7 +173,8 @@ Added in version 2, from the attribution audit (`catalogue/attribution/P018.md`)
   with the values $1.68$, $0.90$ and $0$ computed by linear programming.
 - Numerical checks (`notebook/`): the learner of `prop:fixed` at $\log T$ up to $2560$ settles at $1.2$ times the value, as its margin
   predicts; the anytime learner has a ratio of at most $1.27$ to the value with the best path and between $2.74$ and $2.87$ with the
-  explicit path, restarts of Plan-Test-Commit between $1.8$ and $5.8$, and the learner that knows the horizon $1.1$; the linear programme
+  explicit path, restarts of Plan-Test-Commit between $1.8$ and $5.8$, and the learner that knows the horizon about $1.1$,
+  up to $1.2$ near the point where the source becomes insufficient; the linear programme
   of `lem:bidding` has the values $1.72$ to $2.43$ for growing $d$.
 - A result against the paper's learner, stated in the text: at $T=10^5$ with sources on arms 2 and 3, OSSB without the source ($28\pm3$) is better than
   Plan-Test-Commit with it ($45\pm4$). The first-order values predict the reverse, so the horizon is far from the asymptotic regime.
@@ -273,6 +274,16 @@ For version 2 (2027-01-01) the sources come from the 41 queries of the attributi
   (arXiv v1); [Les26] the history in Section 1, and Appendix B. Not read: [KSN95] (no free text found), cited as "see also".
 
 ## Changes
+
+**Version 3 (2027-01-02, erratum E1) against version 2.** Two numerical sentences on `fig:price` are corrected. No definition, assumption, statement, proof, algorithm, figure,
+citation, open question, label, macro or `\uses` changes.
+
+- `sec:more-exp`, "Results": the best path without margins has the ratio $1.21$ (it was $1.20$, computed on too coarse a grid of horizons).
+- `sec:more-exp`, "Results": the learner that knows $T$ pays about $1.1$ times the value far from the point where the source becomes insufficient, up to about $1.2$ times near
+  it, and less at isolated horizons, with the reasons (it was "about $1.1$ times" everywhere).
+- Title block: the date and the sentence on the versions.
+- Here: the same two numbers in "Sanity checks". In `notebook/`: `simulate.py price` uses a finer grid that contains the point $1$, and a finer sweep for the learner that
+  knows $T$; the other lines of `price.txt` are unchanged.
 
 **Version 2 (2027-01-01, source correction) against version 1.** It answers the attribution audit `catalogue/attribution/P018.md`. No definition, assumption, statement,
 proof, algorithm, figure, open question, label, macro or `\uses` changes. The changes are:
