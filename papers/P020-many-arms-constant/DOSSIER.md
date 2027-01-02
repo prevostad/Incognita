@@ -142,8 +142,9 @@ All on 2027-01-01, excerpts of a web search unless stated.
 
 ## Reading notes
 
-- INC-P001: main text, Appendix B (`lem:embed`, `lem:g-bridge`), Appendix C (`lem:skor`), Appendix D (`prop:u-local`, `cor:four-c`, `cor:u-gauss`), proof of `thm:bounds`.
-- AB09, GMS19, LS19, LWKW26, GKL16, MG17: through their notes in `literature/notes/` (parts recorded there).
+- INC-P001 (v8): main text (`prop:four`(b), `thm:main`, `thm:bounds`), Appendix B (`lem:embed`, `lem:g-bridge`), Appendix C (`lem:skor`), Appendix D (`prop:u-local`, `cor:four-c`, `cor:u-gauss`), Appendix E (proof of `thm:bounds`).
+- AB09, AG12 (Section 1.2, Algorithm 2), GMS19 (including (6) and Appendix B.1), GMS20 (Section 3, (4)--(5) and Corollary 3), LS19, LWKW26 (including Section 5.2 and Remark 2), GKL16, MG17: through their notes in `literature/notes/` (parts recorded there).
+- ACFS02, CBL06, BCZ97: cited only through read secondary sources (`GMS19` Appendix B.1, `LWKW26` Section 5.2, and `BP13`, as recorded in `literature/notes/`).
 - BHJK20: arXiv v4, parts listed in `literature/notes/BHJK20.md` (statements; not the proofs).
 - BP13: PDF of the proceedings, pp. 1-5; see `literature/notes/BP13.md`.
 - DET26: see `literature/notes/DET26.md` (abstract, problem, statement of Theorem 6.4).

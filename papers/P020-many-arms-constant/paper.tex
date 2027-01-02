@@ -20,7 +20,7 @@
 \newcommand{\1}{\mathbf{1}}
 \newcommand{\Nc}{\mathcal{N}}
 \newcommand{\dt}[1]{\hypertarget{#1}{}}
-\newcommand{\sy}[2]{\hyperlink{#1}{#2}}
+\newcommand{\sy}[2]{\protect\hyperlink{#1}{#2}}
 % the value and its normalisation
 \newcommand{\VK}{\sy{s:VK}{V}}
 \newcommand{\vk}{\sy{s:vk}{v}}
@@ -32,12 +32,11 @@
 \newcommand{\rk}{\sy{s:rho}{\rho}}
 \newcommand{\rkh}{\sy{s:rhoF}{\bar\rho}}
 \newcommand{\wh}{\sy{s:w}{w}}
-\newcommand{\Lm}{\sy{s:Lam}{\Lambda}}
 \newcommand{\Fh}{\sy{s:Fh}{\widehat F}}
 \newcommand{\Bh}{\sy{s:Fh}{\widehat B}}
 \newcommand{\Ih}{\sy{s:Fh}{\widehat I}}
 \newcommand{\Good}{\sy{s:good}{\mathcal G}}
-\newcommand{\STC}{\hyperlink{alg:stc}{\texttt{STC}}}
+\newcommand{\STC}{\protect\hyperlink{alg:stc}{\texttt{STC}}}
 \newcommand{\Phis}{\sy{s:Phi}{\Phi}}
 \newcommand{\Smain}{\sy{s:sched}{\mathcal S}}
 \newcommand{\Sfull}{\sy{s:full}{\mathcal S^{+}}}
@@ -101,13 +100,19 @@ Our third result describes the worst instances for long horizons. Up to an arbit
 
 \section{Related work and context}\label{sec:related}
 
-\paragraph{Minimax regret of stochastic bandits} MOSS \citep{AB09} has a regret of order $\sqrt{KT}$, with the constant $49$ for rewards in $[0,1]$. KL-UCB++ \citep{MG17} is minimax up to a constant and asymptotically optimal for a fixed problem. The constant was improved to $\sqrt2$ by \citet[Theorem~6]{LS19}, for the harder adversarial problem, by an information-theoretic argument. \citet{LWKW26} build an index from the exact solution of a stopping problem with one arm, and obtain $4.45$, then $1.51$, as the coefficient of $\sqrt{KT}$ in a bound valid for every $T\ge2K$. On the other side, the classical lower bound has the constant $1/20$ \citep[as recalled in][Appendix~B.1]{GMS19}. None of these works gives a sharp constant.
+\paragraph{Minimax regret of stochastic bandits} MOSS \citep{AB09} has a regret of order $\sqrt{KT}$, with the constant $49$ for rewards in $[0,1]$. KL-UCB++ \citep{MG17} is minimax up to a constant and asymptotically optimal for a fixed problem. The constant was improved to $\sqrt2$ by \citet[Theorem~6]{LS19}, for the harder adversarial problem, by an information-theoretic argument. \citet{LWKW26} build an index from the exact solution of a stopping problem with one arm, and obtain $4.45$, then $1.51$, as the coefficient of $\sqrt{KT}$ in a bound valid for every $T\ge2K$.
+
+On the lower-bound side, the classical non-asymptotic constant is $1/20$ \citep[re-derived in][Appendix~B.1, following \citealp{ACFS02}]{GMS19}. This constant is improved to $1/8$ in \citet[Theorem~6.11]{CBL06} \citep[as recalled in][Appendix~B.1]{GMS19}, and \citet[Section~5.2]{LWKW26} report the constant $0.1365$ from the Bernoulli instances of \citet[Theorem~6.11]{CBL06}. None of these works gives a sharp constant.
 
 \paragraph{The exact constant for a fixed number of arms} \citet{INC-P001} proves that the constant exists for every fixed $K$ and gives the bounds recalled above. Its lower bound is a Bayes risk with one good arm at a random position. Its upper bound for rewards in $[0,1]$ holds for $T$ larger than a number that depends on $K$.
 
 \paragraph{Explore-then-commit} For two Gaussian arms and a fixed gap, \citet[Theorem~4]{GKL16} prove that policies that explore and then commit have an asymptotic regret at least twice the optimal one when the gap is unknown. Our setting differs in two ways: the criterion is the worst case over the gaps, and the number of arms is large. Theorem~\ref{thm:commit} shows that the loss vanishes there. We do not know the cost of commitment in the worst case for a fixed number of arms.
 
-\paragraph{Many arms with a prior} \citet{BP13} study an infinite number of Bernoulli arms whose means are independent and uniform on $[0,1]$. Their policy tests new arms against two targets, then exploits one arm until the horizon $n$. Its regret is arbitrarily close to $\sqrt{2n}$ \citep[Proposition~1]{BP13}, and no policy does better at first order \citep[Theorem~1]{BP13}. So commitment costs nothing in that model either. \citet{BHJK20} study the Bayesian regret when $K$ and $T$ are comparable, for a prior on $[0,1]$ that gives a mass of order $\epsilon$ to the means larger than $1-\epsilon$. The optimal rate is $\min(\sqrt T,K)$ up to logarithms \citep[Theorems~3.1 to~3.3]{BHJK20}. For $K>\sqrt T$ it is reached by sampling about $\sqrt T$ arms and ignoring the others; for Bernoulli rewards, a greedy policy on such a subsample also reaches it \citep[Theorem~4.1]{BHJK20}. In these works the prior is fixed and good arms are abundant: any quality is found by drawing enough arms. Here the means are arbitrary, the criterion is the worst case over $K$ arms, and the number of good arms is unknown. So no arm can be ignored, and the regret is of order $\sqrt{KT}$. None of these results implies the others.
+\paragraph{Many arms with a prior} \citet{BP13} study an infinite number of Bernoulli arms whose means are independent and uniform on $[0,1]$, building on \citet{BCZ97}. Their policy tests new arms against two targets, then exploits one arm until the horizon $n$. Its regret is arbitrarily close to $\sqrt{2n}$ \citep[Proposition~1]{BP13}, and no policy does better at first order \citep[Theorem~1]{BP13}, so commitment costs nothing in that model either.
+
+\citet{BHJK20} study the Bayesian regret when $K$ and $T$ are comparable, for a prior on $[0,1]$ giving mass of order $\epsilon$ to means above $1-\epsilon$. The optimal rate is $\min(\sqrt T,K)$ up to logarithms \citep[Theorems~3.1 to~3.3]{BHJK20}. For $K>\sqrt T$ it is reached by subsampling about $\sqrt T$ arms and ignoring the rest, and for Bernoulli rewards a greedy policy on that subsample also reaches it \citep[Theorem~4.1]{BHJK20}.
+
+In both works the prior is fixed and good arms are abundant, so any quality is found by drawing enough arms. Here the means are arbitrary, the criterion is the worst case over $K$ arms, and the number of good arms is unknown: no arm can be ignored, the regret is of order $\sqrt{KT}$, and none of these results implies the others.
 
 \paragraph{Search among many processes} Finding the one Brownian motion with a drift among several is a classical problem of sequential analysis. Recently, \citet{DET26} solved it for three coordinates and a fixed total observation time, for the probability of a correct decision. There, the drift is known and only one coordinate has it. Here the heights and the number of good arms are unknown, and the time spent on good arms is not lost.
 
@@ -116,14 +121,15 @@ Our third result describes the worst instances for long horizons. Up to an arbit
 \begin{table}[t]
 \centering
 \caption{Constants $c$ in minimax bounds $c\sqrt{KT}$ for rewards in $[0,1]$. The column ``Validity'' says when the bound holds; some bounds have a lower-order term.}\label{tab:comparison}
-\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lllll@{}}
+\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}llllp{5.2cm}@{}}
 \toprule
 Setting & Upper & Lower & Validity & Reference \\
 \midrule
 Stochastic, MOSS & $49$ & --- & $T\ge K$ & \citet[Theorem~5]{AB09} \\
 Stochastic, Bernoulli index & $1.51$ & --- & $T\ge2K$ & \citet[Remark~2]{LWKW26} \\
 Adversarial & $\sqrt2\approx1.414$ & --- & all $K$, $T$ & \citet[Theorem~6]{LS19} \\
-Stochastic & --- & $0.05$ & $T\ge K$ & \citet[Appendix~B.1]{GMS19} \\
+Stochastic & --- & $0.05$ & $T\ge K$ & \citet[App.~B.1, after \citealp{ACFS02}]{GMS19} \\
+Stochastic & --- & $0.125$ / $0.1365$ & Bernoulli & \citet[Thm.~6.11]{CBL06}, via \citet{GMS19} and \citet{LWKW26} \\
 Stochastic & $\sqrt2$ & $0.4512$ & $T\to\infty$, then $K$ & \citet[Theorem~4.3]{INC-P001} \\
 Stochastic, limit exists & $0.529$ & $0.454$ & $K$, $T/K\to\infty$ & Theorem~\ref{thm:main} \\
 \bottomrule
@@ -136,7 +142,7 @@ Stochastic, limit exists & $0.529$ & $0.454$ & $K$, $T/K\to\infty$ & Theorem~\re
 
 \subsection{The minimax regret, and the constant for a fixed number of arms}
 
-A policy $\pi$ pulls one arm $A_t\in[K]:=\{1,\dots,K\}$ per round $t\le T$; its choice depends on the past arms and rewards and on an independent randomization. When the arms have laws $\nu=(\nu_1,\dots,\nu_K)$ with means $\mu_1,\dots,\mu_K$, its regret is
+A policy $\pi$ pulls one arm in $[K]:=\{1,\dots,K\}$ per round $t\le T$; its choice depends on the past arms and rewards and on an independent randomization. When the arms have laws $\nu=(\nu_1,\dots,\nu_K)$ with means $\mu_1,\dots,\mu_K$, its regret is
 \begin{equation*}
 R_T(\pi,\nu):=\sum_{k=1}^K\big(\max_i\mu_i-\mu_k\big)\,\E\big[N_k(T)\big],
 \end{equation*}
@@ -159,7 +165,11 @@ The limit exists (Proposition~\ref{cite:INC-P001-prop:u-local}).
 
 \begin{definition}[Normalised value]\label{def:vk}
 \uses{def:value}
-\dt{s:vk}For $K\ge2$ let $\vk_K:=\VK_K/\sqrt K$, and for $G>0$ let $\vk_K(G):=\VK_K(G\sqrt K)/\sqrt K$. So $\vk_K=\sup_G\vk_K(G)$.
+\dt{s:vk}For $K\ge2$ and $G>0$, let
+\begin{equation*}
+\vk_K:=\frac{\VK_K}{\sqrt K},\qquad \vk_K(G):=\frac{\VK_K(G\sqrt K)}{\sqrt K},
+\end{equation*}
+so that $\vk_K=\sup_{G>0}\vk_K(G)$.
 \end{definition}
 
 The value $\VK_K$ is the one of \citet{INC-P001}, where it is defined by a game in continuous time. There, $\Rs_K(T)/\sqrt T\to\frac12\VK_K$ as $T\to\infty$ with $K$ fixed.
@@ -169,7 +179,7 @@ The value $\VK_K$ is the one of \citet{INC-P001}, where it is defined by a game 
 The worst gaps are of order $\sqrt{K/T}$. We therefore use a scale in which the gaps have order $1$ and each arm can be observed for a time of order $1$ on average.
 
 \begin{definition}[$(K,n)$-policy and its risk]\label{def:risk}
-Let $K\ge2$, $n\ge1$ and $g\in\R^K$. In the \emph{$(K,n)$-problem} with \emph{drifts} $g$, the learner makes $Kn$ pulls. A pull of arm $k$ lasts a time $1/n$ and gives an independent reward of law $\Nc(g_k/n,1/n)$. A \emph{$(K,n)$-policy} is a policy for this problem. Let $S_k$ be the \emph{own time} of arm $k$, that is its number of pulls divided by $n$, so that $\sum_kS_k=K$. The risk is\dt{s:rho}
+Let $K\ge2$, let $n\ge1$ be an integer, and let $g\in\R^K$. In the \emph{$(K,n)$-problem} with \emph{drifts} $g$, the learner makes $Kn$ pulls. A pull of arm $k$ lasts a time $1/n$ and gives an independent reward of law $\Nc(g_k/n,1/n)$. A \emph{$(K,n)$-policy} is a policy for this problem. Let $S_k$ be the \emph{own time} of arm $k$, that is its number of pulls divided by $n$, so that $\sum_kS_k=K$. The risk is\dt{s:rho}
 \begin{equation*}
 \rk(\pi,g):=\frac1K\,\E_g\Big[\sum_{k=1}^K\big(\max_ig_i-g_k\big)S_k\Big].
 \end{equation*}
@@ -192,7 +202,7 @@ Let $K\ge2$ and $G>0$.
 
 \section{Main result}\label{sec:main}
 
-\dt{s:kap}Let $\kap:=\max_{a>0}\frac2a(1-e^{-a^2/2})\approx0.902512$. This is the limit, as $K\to\infty$, of the largest Bayes risk, divided by $\sqrt{KT}$, for one good arm hidden among $K-1$ equal arms with Gaussian rewards of variance $1$ \citep[Theorem~4.3 and Remark~4.4]{INC-P001}. The maximum is attained at $a^\star\approx1.5852$.
+\dt{s:kap}Let $\kap:=\max_{a>0}\frac2a(1-e^{-a^2/2})\approx0.902512$. This is the limit, as $K\to\infty$, of the largest Bayes risk, divided by $\sqrt{KT}$, for one good arm hidden among $K-1$ equal arms with Gaussian rewards of variance $1$ \citep[Theorem~4.3 and Remark~4.4]{INC-P001}. The maximum is attained near $1.5852$.
 
 \begin{theorem}[The minimax regret with many arms]\label{thm:main}
 \uses{def:value, def:vk, def:regret}
@@ -216,8 +226,11 @@ We call $\prof$ the \emph{profile} of the minimax regret. The next proposition g
 \begin{proposition}[The profile]\label{prop:profile}
 \uses{thm:main, def:regret}
 \begin{enumerate}[label=(\roman*)]
-\item For every $r\in(0,\infty)$, $\Rs_K(T)/\sqrt{KT}\to\prof(r)$ when $K\to\infty$ and $T/K\to r$. The function $r\mapsto\sqrt r\,\prof(r)$ is nondecreasing and $\sqrt{r'}\prof(r')\le\sqrt r\,\prof(r)+49\sqrt{r'-r}$ for $r\le r'$.
-\item We have $\prof(r)\le\sqrt r$ for every $r$, and $\prof(r)\ge\sqrt r\,(1-\frac r2)$ for $r\le1$. Moreover, for all $0<p_0<p_1<1$, with $\mathrm{kl}$ the relative entropy of Bernoulli laws,
+\item For every $r\in(0,\infty)$, $\Rs_K(T)/\sqrt{KT}\to\prof(r)$ when $K\to\infty$ and $T/K\to r$. The function $r\mapsto\sqrt r\,\prof(r)$ is nondecreasing, and for all $0<r\le r'$,
+\begin{equation*}
+\sqrt{r'}\,\prof(r')\le\sqrt r\,\prof(r)+49\sqrt{r'-r} .
+\end{equation*}
+\item For every $r>0$, we have $\prof(r)\le\sqrt r$; for $r\le1$, we also have $\prof(r)\ge\sqrt r\,(1-\frac r2)$. Moreover, for all $0<p_0<p_1<1$, with $\mathrm{kl}$ the relative entropy of Bernoulli laws,
 \begin{equation*}
 \prof(r)\ge\frac{(p_1-p_0)\big(1-e^{-r\,\mathrm{kl}(p_0,p_1)}\big)}{\sqrt r\,\,\mathrm{kl}(p_0,p_1)} .
 \end{equation*}
@@ -226,7 +239,11 @@ We call $\prof$ the \emph{profile} of the minimax regret. The next proposition g
 \begin{equation*}
 \Rs_K(T)\le\Big(\prof\Big(\frac TK\Big)+C\,K^{-c}\Big)\sqrt{KT} .
 \end{equation*}
-\item The profile is not monotone: $\prof\big(\frac23\big)\ge\big(\frac23\big)^{3/2}>0.544>0.5285\ge\prof(\infty)$. So its maximum is attained at a finite ratio.
+\item The profile is not monotone:
+\begin{equation*}
+\prof\Big(\frac23\Big)\ge\Big(\frac23\Big)^{3/2}>0.544>0.5285\ge\prof(\infty).
+\end{equation*}
+So its maximum is attained at a finite ratio.
 \end{enumerate}
 \end{proposition}
 (see the proof in Subsection~\ref{sec:proof-three}).
@@ -266,7 +283,9 @@ The lower bound is that of \citet[Corollary~4.1]{INC-P001}. The term $K-1$ is th
 
 \paragraph{Comparison with one hidden arm} The lower bound of \citet{INC-P001} gives $\liminf_K\vk_K\ge\kap$. The inequality $\vinf>\kap$ shows that its prior, one good arm among equal ones, is not least favourable, even for infinitely many arms.
 
-\paragraph{Constants and scope} The bounds $0.9097$ and $1.057$ are the values of two explicit optimisation problems, bounded by finite computations in exact decimal arithmetic (Appendix~\ref{sec:app-cert}). They are not equal, and we do not identify $\vinf$, nor $\prof(r)$ for $\frac12<r<\infty$. The constants $C$ and $c$ are universal. We do not compute $C$, and the exponent $c$ that the proof gives is tiny: about $5\cdot10^{-7}$ in item (iv). So these rates are qualitative: they say that the errors are polynomial, not that they are small for a realistic number of arms. The rate in $K$ is one-sided: for $T>\frac K2-1$ we do not bound $\prof(T/K)\sqrt{KT}-\Rs_K(T)$ from above. The policies know the horizon.
+\paragraph{Constants and scope} The bounds $0.9097$ and $1.057$ are the values of two explicit optimisation problems, bounded by finite computations in exact decimal arithmetic (Appendix~\ref{sec:app-cert}). They are not equal, and we do not identify $\vinf$, nor $\prof(r)$ for $\frac12<r<\infty$.
+
+The constants $C$ and $c$ are universal; we do not compute $C$, and the exponent $c$ given by the proof is tiny (about $5\cdot10^{-7}$ in item (iv)). Thus these rates are qualitative: they show that the errors are polynomial, not small for a realistic number of arms. Moreover, the rate in $K$ is one-sided: for $T>\frac K2-1$ we do not bound $\prof(T/K)\sqrt{KT}-\Rs_K(T)$ from above, and all policies know the horizon.
 
 \paragraph{Interpretation} For many arms, the minimax regret behaves as the cost of a search. For long horizons, in the scale of Definition~\ref{def:risk}, each arm is observed on average for a time of order $1$, which is too short to estimate all the drifts of order $1$. What can be learned is the distribution of the drifts of the bulk of the arms. What remains hard is to find the few best arms and to know when to stop.
 
@@ -347,13 +366,13 @@ where the supremum is over the laws $F$ with finite support in $[-\varepsilon^{-
 With one hidden arm of height $a$, the learner stops searching as soon as it has found it. Assume now that, with a small probability $p$, there are $d$ arms of height $a$ and one arm of height $a'>a$. A learner that commits to the first arm of height $a$ that it finds loses $a'-a$ in this second case. A learner that goes on searching loses in the first case.
 
 \begin{definition}[Decoy bound]\label{def:decoy}
-Let $0<a<a'$, $p\in(0,1)$ and let $d\ge1$ be an integer. Let
+Let $0<a<a'$, $p\in(0,1)$ and let $d\ge1$ be an integer. Set
 \begin{equation*}
-\lambda:=\frac{a^2}2,\qquad c:=(d-1)\lambda+\frac{a'^2}2,\qquad \psi(y):=(1-p)\,a\,y+p\,d\,(a'-a)(1-y)e^{-cy},\quad y\in[0,1],
+c:=(d-1)\frac{a^2}2+\frac{a'^2}2,\qquad \psi(y):=(1-p)\,a\,y+p\,d\,(a'-a)(1-y)e^{-cy}\quad (y\in[0,1]),
 \end{equation*}
-and let $Y$ be the minimum of $1$ and of an exponential variable of parameter $\lambda$. The \emph{decoy bound} is
+and let $Y$ be the minimum of $1$ and of an exponential variable of parameter $a^2/2$. The \emph{decoy bound} is
 \begin{equation*}
-L(a,a',d,p):=\E\Big[\min_{Y\le y\le1}\psi(y)\Big]+p\,a'\,\frac{1-e^{-(c+\lambda)}}{c+\lambda}.
+L(a,a',d,p):=\E\Big[\min_{Y\le y\le1}\psi(y)\Big]+p\,a'\,\frac{1-e^{-(c+a^2/2)}}{c+a^2/2}.
 \end{equation*}
 \end{definition}
 
@@ -382,10 +401,13 @@ X(s)\le\alpha s-\alpha u .
 By Wald's identity, an arm of drift $0$ is abandoned after a mean time $u$. An arm of drift $M>\alpha$ is never abandoned with probability at least $1-e^{-2\alpha(M-\alpha)u}$. Large slopes find very good arms at a low cost, and small slopes are needed for arms of moderate height. The policy uses slopes that decrease, and stops when the best arm found is good enough for the time already spent.
 
 \begin{definition}[Schedule]\label{def:schedule}
-\dt{s:sched}A \emph{schedule} is a finite sequence $(\alpha_i,u_i,b_i)_{1\le i\le m}$ of slopes $\alpha_i>0$, durations $u_i>0$ and thresholds $b_i$, with $b_1\ge\dots\ge b_m=0$, $\min_i\alpha_i=\alpha_m$ and $c_m\le1$, where $c_i:=\sum_{i'\le i}u_{i'}$. The \emph{main schedule} $\Smain$ has $J=400$ phases and, for $1\le j\le J$,
-\begin{equation*}
-\alpha_j=\max\Big(0.84,\,0.56\,\frac Jj\Big),\;\; c_j=0.69\Big(\frac jJ\Big)^3,\;\; b_j=\min\Big\{10^6,\,0.65\Big(\frac Jj\Big)^3-0.27\Big\}\ (j<J),\quad b_J=0 .
-\end{equation*}
+\dt{s:sched}A \emph{schedule} is a finite sequence $(\alpha_i,u_i,b_i)_{1\le i\le m}$ of slopes $\alpha_i>0$, durations $u_i>0$ and thresholds $b_i$, with $b_1\ge\dots\ge b_m=0$, $\min_i\alpha_i=\alpha_m$ and $c_m\le1$, where $c_i:=\sum_{i'\le i}u_{i'}$.
+
+The \emph{main schedule} $\Smain$ has $J:=400$ phases defined, for $1\le j\le J$, by
+\begin{align*}
+\alpha_j&:=\max\Big(0.84,\,0.56\,\frac Jj\Big), & c_j&:=0.69\Big(\frac jJ\Big)^3,\\
+b_j&:=\min\Big\{10^6,\,0.65\Big(\frac Jj\Big)^3-0.27\Big\}\quad(j<J), & b_J&:=0 .
+\end{align*}
 \end{definition}
 
 So the policy never explores for more than $69\%$ of its time, up to a negligible part.
@@ -400,11 +422,26 @@ The \emph{background level} is $z(F):=A^\star-\alpha$.
 
 If all the arms have drift $x$, the level is $x$ (when $\delta\le\alpha$). In general it is the level for which a phase of slope $\alpha$ and duration $u$ takes a time at most $u$ per arm, whatever the drifts of the other arms.
 
-\begin{algorithm}[t]
-\caption{\texttt{STC}, search-then-commit, for drifts in $[-\Lambda,\Lambda]$}\label{alg:stc}
+\begin{definition}[\texttt{STC}]\label{def:stc}
+\uses{def:risk, def:schedule, def:level}
+Let $K\ge2$, and let $I$ be the smallest nonnegative integer such that $10^6\cdot 2^I\ge4\lceil\log K\rceil$. \dt{s:full}The schedule $\Sfull$ starts with the preliminary phases $l=I,I-1,\dots,0$ defined by
+\begin{equation*}
+y_l:=10^6\cdot2^l,\qquad C_l:=30+2l,
+\end{equation*}
+with slope $\frac12y_l$, duration $\frac{2C_l}{y_l^2}$, and threshold $y_l$, and then continues with the $J$ phases of $\Smain$.
+
+The policy \STC\ is Algorithm~\ref{alg:stc} run with the schedule $\Sfull$ and the parameters
+\begin{equation*}
+m_0:=\big\lceil K\lceil\log K\rceil^{-32}\big\rceil,\qquad \tau:=\lceil\log K\rceil^{30},\qquad \delta:=\min\big(\lceil\log K\rceil^{-1/4},\,\alpha_m/2\big).
+\end{equation*}
+\end{definition}
+
+\begin{algorithm}[htbp]
+\dt{alg:stc}
+\caption{\texttt{STC}, search-then-commit, for drifts in $[-\lceil\log K\rceil,\lceil\log K\rceil]$}\label{alg:stc}
 \begin{algorithmic}[1]
-\Require the schedule $\Sfull=(\alpha_i,u_i,b_i)_{i\le m}$ of Definition~\ref{def:stc}; integers $m_0$ and $\tau$; $\delta>0$.
-\State \textbf{Learn.} Draw $m_0$ arms uniformly with replacement and sample each for a time $\tau$. Round the means to the nearest multiple of $\Lm^{-14}$. Let $\Fh$ be their empirical law, $\Bh$ the largest one, $\Ih$ the arm that has it.
+\Require the schedule $\Sfull=(\alpha_i,u_i,b_i)_{i\le m}$ of Definition~\ref{def:stc}; integers $m_0$ and $\tau$; $\delta\in(0,\alpha_m)$.
+\State \textbf{Learn.} Draw $m_0$ arms uniformly with replacement and sample each for a time $\tau$. Round the means to the nearest multiple of $\lceil\log K\rceil^{-14}$. \dt{s:Fh}Let $\widehat F$ be their empirical law, $\widehat B$ the largest one, and $\widehat I$ the arm that has it.
 \State Let $z:=z(\Fh)$ for $\alpha=\alpha_m$ and $\delta$. Let $\widehat k:=\Ih$ and $B:=\Bh-z$.
 \For{$i=1,\dots,m$}\Comment{\textbf{Search}}
   \For{every arm $k$}
@@ -417,28 +454,19 @@ If all the arms have drift $x$, the level is $x$ (when $\delta\le\alpha$). In ge
 \end{algorithmic}
 \end{algorithm}
 
-\begin{definition}[\texttt{STC}]\label{def:stc}
-\uses{def:risk, def:schedule, def:level}
-\dt{alg:stc}\dt{s:Lam}Let $\Lm:=\lceil\log K\rceil$. \dt{s:full}The schedule $\Sfull$ starts with the phases $l=I,I-1,\dots,0$ with
-\begin{equation*}
-y_l:=10^6\cdot2^l,\qquad \text{slope }\tfrac{y_l}2,\qquad\text{duration }\tfrac{2C_l}{y_l^2},\qquad\text{threshold }y_l,\qquad C_l:=30+2l,
-\end{equation*}
-where $I$ is the smallest integer with $y_I\ge4\Lm$, and continues with the $J$ phases of $\Smain$. The policy \STC\ is Algorithm~\ref{alg:stc} with $\Sfull$, $m_0:=\lceil K\Lm^{-32}\rceil$, $\tau:=\Lm^{30}$ and $\delta:=\Lm^{-1/4}$.
-\end{definition}
-
 \begin{theorem}[Search-then-commit]\label{thm:upper}
 \uses{def:risk, def:stc, def:vk}
 For every $\varepsilon>0$ there is $K_0$ such that, for every $K\ge K_0$ and every $n$ large enough,
 \begin{equation*}
-\sup_{g\in[-\Lm,\Lm]^K}\rk(\STC,g)\le1.0565+\varepsilon .
+\sup_{g\in[-\lceil\log K\rceil,\lceil\log K\rceil]^K}\rk(\STC,g)\le1.0565+\varepsilon .
 \end{equation*}
 Consequently $\vinf\le1.0565$.
 \end{theorem}
 (see the proof in Appendix~\ref{sec:app-upper}).
 
-\paragraph{All the drifts} The restriction to $[-\Lm,\Lm]^K$ costs nothing for the constant: by Lemma~\ref{lem:boxes}, $\vinf$ is the supremum over $G$ of the limits obtained with drifts in $[-G,G]^K$. The second assertion follows from it.
+\paragraph{All the drifts} The restriction to $[-\lceil\log K\rceil,\lceil\log K\rceil]^K$ costs nothing for the constant: by Lemma~\ref{lem:boxes}, $\vinf$ is the supremum over $G$ of the limits obtained with drifts in $[-G,G]^K$. The second assertion follows from it.
 
-\paragraph{Constants and scope} The constant $1.0565$ bounds the maximum over the height $M$ of an explicit function (Definition~\ref{def:Phi}), which is reached near $M=1.6$. A finer choice of the schedule gives about $1.04$ in double precision. The learning phase has parameters such as $\Lm^{30}$, chosen for a short proof: they are only meaningful for an astronomical number of arms, and Section~\ref{sec:examples} uses a practical version.
+\paragraph{Constants and scope} The constant $1.0565$ bounds the maximum over the height $M$ of an explicit function (Definition~\ref{def:Phi}), which is reached near $M=1.6$. A finer choice of the schedule gives about $1.04$ in double precision. The learning phase has parameters such as $\lceil\log K\rceil^{30}$, chosen for a short proof: they are only meaningful for an astronomical number of arms, and Section~\ref{sec:examples} uses a practical version.
 
 \paragraph{Interpretation} For $K$ large, \STC\ is an $\varepsilon$-committing policy for every fixed $\varepsilon$. By Theorem~\ref{thm:commit}, this separation of exploration and exploitation is not what it loses. Its loss is at most $14.0\%$, since $1-0.9097/1.0565\le0.140$. We do not know how this gap is shared between the lower bound, the tests of \STC\ and the price of an unknown background.
 
@@ -472,7 +500,7 @@ An ordinary real arm is hidden among $q$ simulated arms. Since $K$ and $L$ are f
 
 \paragraph{Errors that do not grow with the number of arms} With $K$ arms, some arm always has a very unusual path. A proof by union bounds needs samples of length $\log K$ for every arm, and it loses when $T/K$ is small. We avoid union bounds over the ordinary arms. The comparison of the worlds only needs that the real arms look like $\mathsf F$ on average (Assumption~\ref{ass:play}), and this is why the errors are polynomial in $\min(K,T/K)$.
 
-\paragraph{Before the play} The learner first needs a level $\lev$ such that a known arm is at this level and only a bounded number of arms are better. Running MOSS on a small random set of arms, and taking the arm of a random round, gives it (Lemma~\ref{lem:reference}). Then each arm is tested against the level with a line, which eliminates the very bad arms at a cost that does not depend on their gap (Lemma~\ref{lem:screen}). Finally, a small sample of arms gives the law $\mathsf F$ (Lemma~\ref{lem:background}).
+\paragraph{Before the play} The learner first needs a level such that a known arm is at this level and only a bounded number of arms are better. Running MOSS on a small random set of arms, and taking the arm of a random round, gives it (Lemma~\ref{lem:reference}). Then each arm is tested against the level with a line, which eliminates the very bad arms at a cost that does not depend on their gap (Lemma~\ref{lem:screen}). Finally, a small sample of arms gives the law $\mathsf F$ (Lemma~\ref{lem:background}).
 
 \paragraph{From rewards in $[0,1]$ to Brownian motions} For long horizons the simulated arms are Brownian motions. In the lower bound, a Brownian motion that leaves an interval gives an exact two-point reward (Lemma~\ref{lem:unitlower}). This holds for all $K$ and $T$. In the upper bound, sums of rewards are only approximately Gaussian, but an average error over the arms is enough, as explained above. For $T/K$ bounded, the simulated arms have two-point rewards, and no approximation is needed. The same proof gives the profile.
 
@@ -489,19 +517,21 @@ by convexity, since the sum of the rewards of all null arms is of order $\sqrt K
 \section{Numerical experiments}\label{sec:examples}
 
 \begin{example}[One instance]\label{ex:instance}
-Let $K=3000$, six arms of drift $6.5$, one arm of drift $8.8$ and the other arms of drift $0$. All the drifts are in $[-\Lm,\Lm]$ with $\Lm=9$. For rewards of variance $1$ and $T=400K$, the means are $0.325$, $0.44$ and $0$. This is an instance where the policy may commit to an arm that is not the best: if it has found one of the six arms and not the best one, it stops the search after the first phase with $b_j\le6.5$. In the main schedule this is the phase $j=184$, which ends at the time $c_j\approx0.067$.
+Let $K=3000$, six arms of drift $6.5$, one arm of drift $8.8$ and the other arms of drift $0$. All the drifts are in $[-\lceil\log K\rceil,\lceil\log K\rceil]$ with $\lceil\log K\rceil=9$. For rewards of variance $1$ and $T=400K$, the means are $0.325$, $0.44$ and $0$. This is an instance where the policy may commit to an arm that is not the best: if it has found one of the six arms and not the best one, it stops the search after the first phase with $b_j\le6.5$. In the main schedule this is the phase $j=184$, which ends at the time $c_j\approx0.067$.
 \end{example}
 
-\paragraph{Setup} We take $K=300$ arms, Gaussian rewards of variance $1$ and $T=400K=120{,}000$ rounds. There are two families of instances: one arm of drift $M$ and the others at $0$; and six arms of drift $M$, one of drift $M+2.3$, and the others at $0$. A drift $g$ is a mean $g/\sqrt{400}$. We plot the regret divided by $\sqrt{KT}$ against $M$, averaged over $600$ runs for \texttt{STC}, $100$ for MOSS and KL-UCB++ and $16$ for Thompson sampling, which is slower, with $95\%$ confidence bands. MOSS uses the index $\widehat\mu+\sqrt{4\log_+(T/(KN))/N}$, which is the one of \citet{AB09} for variance $1$; KL-UCB++ is the Gaussian version of the index of \citet{MG17}; Thompson sampling uses a flat prior.
+\paragraph{Setup} We take $K=300$ arms, Gaussian rewards of variance $1$ and $T=400K=120{,}000$ rounds. There are two families of instances: one arm of drift $M$ and the others at $0$; and six arms of drift $M$, one of drift $M+2.3$, and the others at $0$, where a drift $g$ means a mean reward $g/\sqrt{400}$.
 
-\paragraph{The policy that we run} Algorithm~\ref{alg:stc} cannot be run as it is: its learning phase needs $\log(K)^{30}$ units of time per arm, and its first phases are shorter than one pull. We run a finite version with the same slopes, clock and thresholds, and $J=60$ phases. It differs in four points, and Theorem~\ref{thm:upper} does not cover it.
+We plot the regret divided by $\sqrt{KT}$ against $M$, with $95\%$ confidence bands, averaged over $600$ runs for \STC, $100$ for MOSS and KL-UCB++, and $16$ for Thompson sampling (which is slower). MOSS uses the index $\widehat\mu+\sqrt{4\log_+(T/(KN))/N}$ \citep[scaled to variance~$1$ from][]{AB09}; KL-UCB++ uses the Gaussian index of \citet{MG17}; Thompson sampling uses a flat prior.
+
+\paragraph{The policy that we run} Algorithm~\ref{alg:stc} cannot be run as it is: its learning phase needs $\lceil\log K\rceil^{30}$ units of time per arm, and its first phases are shorter than one pull. We run a finite version with the same slopes, clock and thresholds, and $J=60$ phases. It differs in four points, and Theorem~\ref{thm:upper} does not cover it.
 \begin{itemize}
 \item The level $z$ is the mean of all the rewards of the arms not found so far, and the initial level $B$ is $0$.
 \item When a test ends below its line, the excess is deduced from the next phases, in units of time.
 \item A test of slope $\alpha$ ends with success after a time $\min(8,16/\alpha^2)$.
 \item At the end, the policy commits to the set of the arms found and runs MOSS on them.
 \end{itemize}
-We also plot the limit of the risk of \texttt{STC} when $K,n\to\infty$ on the same instances, for the main schedule ($J=400$). In this limit, the phase $i$ finds an arm of drift $M$ with probability $1-e^{-2\alpha_i(M-\alpha_i)_+u_i}$.
+We also plot the limit of the risk of \STC\ when $K,n\to\infty$ on the same instances, for the main schedule ($J=400$). In this limit, the phase $i$ finds an arm of drift $M$ with probability $1-e^{-2\alpha_i(M-\alpha_i)_+u_i}$.
 
 \begin{figure}[t]
 \centering
@@ -509,24 +539,32 @@ We also plot the limit of the risk of \texttt{STC} when $K,n\to\infty$ on the sa
 \caption{Regret divided by $\sqrt{KT}$ against the height $M$ of the good arms, $K=300$, $T=120{,}000$. Bands: $95\%$ confidence. The horizontal line is the bound of Theorem~\ref{thm:main}, which holds in the limit only.}\label{fig:regret}
 \end{figure}
 
-\paragraph{One good arm} The largest mean is $1.08\pm0.06$ for \texttt{STC}, $1.54\pm0.07$ for MOSS, $1.45\pm0.08$ for KL-UCB++ and $2.60\pm0.08$ for Thompson sampling. For small $M$ no policy finds the arm and all the curves are close to $M$. The curve of \texttt{STC} is close to its limit, whose maximum over these heights is $1.04$.
+\paragraph{One good arm} The largest mean is $1.08\pm0.06$ for \STC, $1.54\pm0.07$ for MOSS, $1.45\pm0.08$ for KL-UCB++ and $2.60\pm0.08$ for Thompson sampling. For small $M$ no policy finds the arm and all the curves are close to $M$. The curve of \STC\ is close to its limit, whose maximum over these heights is $1.04$.
 
-\paragraph{Several good arms} The largest mean is $1.21\pm0.05$ for \texttt{STC}, $1.65\pm0.10$ for MOSS, $1.39\pm0.06$ for KL-UCB++ and $2.68\pm0.13$ for Thompson sampling. \texttt{STC} is above its limit here, because confirming and comparing seven arms has a cost that is not negligible when $K=300$. At the largest heights, MOSS and KL-UCB++ do better. On the instance of Example~\ref{ex:instance}, where $K=3000$, the regret of the finite version is $1.03\pm0.16$ over $100$ runs, and the limit is $0.91$.
+\paragraph{Several good arms} The largest mean is $1.21\pm0.05$ for \STC, $1.65\pm0.10$ for MOSS, $1.39\pm0.06$ for KL-UCB++ and $2.68\pm0.13$ for Thompson sampling. \STC\ is above its limit here, because confirming and comparing seven arms has a cost that is not negligible when $K=300$. At the largest heights, MOSS and KL-UCB++ do better. On the instance of Example~\ref{ex:instance}, where $K=3000$, the regret of the finite version is $1.03\pm0.16$ over $100$ runs, and the limit is $0.91$.
 
-\paragraph{The profile} Figure~\ref{fig:profile} shows what is proved on $\prof$. It is known up to the ratio $\frac12$ (Proposition~\ref{prop:short}). After that, the upper bound is the smallest of $(r-\frac18)/\sqrt r$ and $\sqrt2$: the first one holds because each round adds at most $1$ to the minimax regret, and the second one is that of \citet[Theorem~6]{LS19}. The lower bound is the largest one given by Proposition~\ref{prop:profile}(i)--(ii), with $p_0$ and $p_1$ on a grid. We add two policies, with $K=300$ Bernoulli arms, one of mean $p_1$ at a random position and the others of mean $p_0$: for each ratio, the largest mean regret over a grid of at most $15$ pairs $(p_0,p_1)$, with $60$ runs per pair. This only bounds their worst case from below, up to the noise of the simulation and the selection of the largest mean. For $T\le K$ both policies pull every arm once, and their regret is close to $T$. For $T=256K$ it is $0.78\pm0.06$ for MOSS and $0.72\pm0.06$ for KL-UCB++, where the limit $\prof(\infty)$ is at most $0.529$.
+\paragraph{The profile} Figure~\ref{fig:profile} shows what is proved on $\prof$. It is known up to the ratio $\frac12$ (Proposition~\ref{prop:short}). After that, the upper bound is the minimum of $(r-\frac18)/\sqrt r$ (since each round adds at most $1$ to the minimax regret) and $\sqrt2$ \citep[Theorem~6]{LS19}. The lower bound is the largest value given by Proposition~\ref{prop:profile}(i)--(ii) over a grid of $(p_0,p_1)$.
+
+We add MOSS and KL-UCB++ on $K=300$ Bernoulli arms, with one arm of mean $p_1$ at a random position and the others of mean $p_0$. For each ratio we plot the largest mean regret over a grid of at most $15$ pairs $(p_0,p_1)$, with $60$ runs per pair; this estimates their worst case from below, up to simulation noise and selection bias. For $T\le K$ both policies pull every arm once, and their regret is close to $T$. For $T=256K$ it is $0.78\pm0.06$ for MOSS and $0.72\pm0.06$ for KL-UCB++, where $\prof(\infty)\le0.529$.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.86\linewidth]{notebook/fig_profile.pdf}
-\caption{Regret divided by $\sqrt{KT}$ against $T/K$, for rewards in $[0,1]$. The gray zone is between the proved bounds on the profile $\mathfrak c$. The two horizontal segments are the bounds of Theorem~\ref{thm:main} on its limit. Bars: $95\%$ confidence, $K=300$.}\label{fig:profile}
+\caption{Regret divided by $\sqrt{KT}$ against $T/K$, for rewards in $[0,1]$. The gray zone is between the proved bounds on the profile $\prof$. The two horizontal segments are the bounds of Theorem~\ref{thm:main} on its limit. Bars: $95\%$ confidence, $K=300$.}\label{fig:profile}
 \end{figure}
 
-\paragraph{Degenerate cases} If all the drifts are equal, the regret of every policy is $0$. If all the drifts are translated by the same number, the level $z$ is translated too, and the risk of \texttt{STC} does not change. If half of the arms have a very negative drift, they are abandoned after a time close to $0$; equation~\eqref{eq:level} then gives a level $z$ below the drift of the other arms, such that the phases keep the durations $u_i$ for the slope $\alpha_m$.
+\paragraph{Reproduction} All figures are reproduced by the scripts in \texttt{notebook/}. Figure~\ref{fig:regret} is generated by \texttt{python3 experiments.py run POLICY SEED} (seeds $1,2,3,4$ for \texttt{stc}, $1$ for \texttt{moss}, $1$ for \texttt{klucbpp}, and $1,2$ for \texttt{ts}) followed by \texttt{python3 experiments.py plot}.
+
+The $K=3000$ check on Example~\ref{ex:instance} is reproduced by \texttt{python3 more\_arms.py 3000 6.5 100 16} (seed $3000$). Figure~\ref{fig:profile} is generated by \texttt{python3 profile\_bounds.py run} (seed $20$) followed by \texttt{python3 profile\_bounds.py plot}.
+
+\paragraph{Degenerate cases} If all the drifts are equal, the regret of every policy is $0$. If all the drifts are translated by the same number, the level $z$ is translated too, and the risk of \STC\ does not change. If half of the arms have a very negative drift, they are abandoned after a time close to $0$; equation~\eqref{eq:level} then gives a level $z$ below the drift of the other arms, such that the phases keep the durations $u_i$ for the slope $\alpha_m$.
 
 
 \section{Conclusion and open questions}\label{sec:open}
 
-With many arms, the minimax regret divided by $\sqrt{KT}$ is a function of $T/K$, at first order and for all horizons. For long horizons this function tends to a constant between $0.454$ and $0.529$, which is not the constant of one hidden arm; its maximum is larger and is attained at a finite ratio. Policies that search and then commit reach it at every horizon, and an explicit one is within $17\%$ of it for long horizons. The worst case is then approached by instances with finitely many good arms in a known background. The function is explicit for $T\le K/2$. Three limitations remain: its other values and its limit are not computed, the policy that reaches the profile is not explicit, and the policies know the horizon.
+With many arms, the minimax regret divided by $\sqrt{KT}$ is a function of $T/K$, at first order and for all horizons. For long horizons this function tends to a constant between $0.454$ and $0.529$, which is not the constant of one hidden arm; its maximum is larger and is attained at a finite ratio.
+
+Policies that search and then commit reach this profile at every horizon, and an explicit one is within $17\%$ of it for long horizons. The worst case is then approached by instances with finitely many good arms in a known background, and the profile is explicit for $T\le K/2$. Three limitations remain: its other values and its limit are not computed, the policy that reaches the profile is not explicit, and the policies know the horizon.
 
 \begin{openquestion}[The value of the limit]\label{oq:value}
 \extends{C3}
@@ -557,7 +595,7 @@ Consider a sequence of bandit problems with a structure, for example linear band
 
 \section{Useful lemmas}\label{sec:cited}
 
-In this section we state the results from other papers that we use in our proofs. The first one comes from \citet{INC-P001}. There the value $\mathfrak V_K(H)$ of a compact set $H$ is defined by a game in continuous time; for $H=[-M,M]^K$ the next proposition shows that it is the number $\VK_K(M)$ of Definition~\ref{def:value}, and its supremum over $M$ is the value of the whole game.
+In this section we state the results from other papers that we use in our proofs. The first one comes from \citet{INC-P001}. There the value $\mathfrak V_K(H)$ of a compact set $H$ is defined by a game in continuous time; for $H=[-M,M]^K$ the next proposition shows that it equals the limit $\VK_K(M)$ of Definition~\ref{def:value}, and \citet[Proposition~4.2(b)]{INC-P001} shows that its supremum over $M$ is the value $\VK_K$ of the whole game.
 
 \begin{proposition}[{From \citet[Proposition~D.4]{INC-P001}}]\label{cite:INC-P001-prop:u-local}
 \uses{def:value}
@@ -566,6 +604,8 @@ Let $K\ge2$ and $M>0$. The limit that defines $\VK_K(M)$ exists, and for every $
 \inf_\pi\sup_{h\in[-M,M]^K}R_T\Big(\pi,\big(\Nc(h_k/\sqrt T,1)\big)_k\Big)\ge\sqrt T\,\VK_K(M).
 \end{equation*}
 \end{proposition}
+
+The second result bounds the worst-case regret of MOSS and is used in Lemma~\ref{lem:unit}(iii) and Lemma~\ref{lem:reference}. In \citet[Theorem~5]{AB09}, the horizon is written $n$ instead of $T$ and the regret $R_n$ instead of $R_T$.
 
 \begin{theorem}[{From \citet[Theorem~5]{AB09}}]\label{cite:AB09-thm5}
 \uses{def:regret}
@@ -579,18 +619,19 @@ This appendix proves Lemma~\ref{lem:scale}, treats Gaussian rewards, translates 
 \subsection{Proof of Lemma~\ref{lem:scale}}\label{sec:proof-scale}
 
 \begin{proof}
-\uses{def:vk, def:risk, cite:INC-P001-prop:u-local}
+\proves{lem:scale}
+\uses{def:value, def:vk, def:risk, cite:INC-P001-prop:u-local}
 \emph{Items (i) and (ii).} Let $T:=Kn$ and $h:=\sqrt K\,g$. Multiplying the rewards of the $(K,n)$-problem by $\sqrt n$ gives rewards of variance $1$ and mean $g_k/\sqrt n=h_k/\sqrt T$. So $(K,n)$-policies are the policies with horizon $T$ of Definition~\ref{def:value}, and
 \begin{align*}
 \frac{R_T(\pi)}{\sqrt T}&=\frac1{\sqrt T}\,\E\sum_k\frac{\max_ih_i-h_k}{\sqrt T}\,nS_k && \text{(since $N_k(T)=nS_k$)}\\
-&=\frac{\sqrt K\,n}{Kn}\,\E\sum_k\big(\max_ig_i-g_k\big)S_k=\sqrt K\,\rk(\pi,g) .
+&=\frac{\sqrt K\,n}{Kn}\,\E\sum_k\big(\max_ig_i-g_k\big)S_k=\sqrt K\,\rk(\pi,g) && \text{(since $h=\sqrt K\,g$ and $T=Kn$).}
 \end{align*}
 When $g$ runs through $[-G,G]^K$, $h$ runs through $[-G\sqrt K,G\sqrt K]^K$. Then (i) is the inequality of Proposition~\ref{cite:INC-P001-prop:u-local} and (ii) is the definition of $\VK_K(G\sqrt K)$ as a limit, along $T=Kn$.
 
 \emph{Item (iii).} Let $K\le K'$ and $M>0$. We first show that $\VK_K(M)\le\VK_{K'}(M)$. With $K$ arms, a learner can run a policy for $K'$ arms, whose last $K'-K$ arms are simulated with the lowest local parameter $-M$. When the policy pulls a simulated arm, the learner pulls its first arm and ignores the reward. The gap of this arm is at most that of the simulated arm, so the regret does not increase. Then
 \begin{align*}
-\vk_K(G)=\frac{\VK_K(G\sqrt K)}{\sqrt K}&\le\frac{\VK_{K'}(G\sqrt{K'})}{\sqrt K} && \text{($\VK_{K'}(M)$ is nondecreasing in $M$)}\\
-&=\sqrt{K'/K}\;\vk_{K'}(G).
+\vk_K(G)=\frac{\VK_K(G\sqrt K)}{\sqrt K}&\le\frac{\VK_{K'}(G\sqrt{K'})}{\sqrt K} && \text{($\VK_K\le\VK_{K'}$ and $\VK_{K'}$ nondecreasing)}\\
+&=\sqrt{K'/K}\;\vk_{K'}(G) && \text{(Definition~\ref{def:vk}).}
 \end{align*}
 \end{proof}
 
@@ -606,7 +647,8 @@ The new policy replaces each pull of $\pi$ by $a$ successive pulls of the same a
 \subsection{Proof of Proposition~\ref{prop:gauss}}\label{sec:proof-gauss}
 
 \begin{proof}
-\uses{def:value, def:regret, thm:main, lem:boxes, lem:scale, cite:INC-P001-prop:u-local}
+\proves{prop:gauss}
+\uses{def:value, def:vk, def:regret, thm:main, lem:boxes, lem:scale, cite:INC-P001-prop:u-local}
 \emph{Idea.} For the upper bound, we run a policy made for a much longer horizon, in which one real reward is cut into many small ones. Given their sum, the small rewards have a law that does not depend on the mean, so they can be simulated. The price is one pull per arm.
 
 By scaling we may assume $\sigma=1$, with means in an interval of length $1/\sigma$. Regret is invariant by translation, so we centre this interval at $0$. Let $M:=\sqrt T/(2\sigma)$ and let $h\in[-M,M]^K$ be such that the means are $h_k/\sqrt T$.
@@ -621,7 +663,7 @@ The learner runs $\pi'$. When $\pi'$ needs a reward of arm $k$ and no simulated 
 
 Let $N'_k$ be the number of pulls of arm $k$ by $\pi'$ and let $\Delta_k$ be the gap of arm $k$ in the real problem; its gap for $\pi'$ is $\Delta_k/\sqrt a$. The learner needs $\lceil N'_k/a\rceil$ pulls of arm $k$. Their sum is at least $T$, and the learner stops after $T$ pulls. So its regret is at most
 \begin{align*}
-\sum_k\Delta_k\,\E\big\lceil N'_k/a\big\rceil&\le\frac1{\sqrt a}\sum_k\frac{\Delta_k}{\sqrt a}\,\E N'_k+\sum_k\Delta_k\\
+\sum_k\Delta_k\,\E\big\lceil N'_k/a\big\rceil&\le\frac1{\sqrt a}\sum_k\frac{\Delta_k}{\sqrt a}\,\E N'_k+\sum_k\Delta_k && \text{(since $\lceil x\rceil\le x+1$)}\\
 &\le\sqrt T\,(\VK_K(M)+\eta)+\sum_k\Delta_k && \text{(choice of $\pi'$)}.
 \end{align*}
 The best arm has the gap $0$, so the last sum is at most $(K-1)/\sigma$ in this scale, that is $K-1$ in the original one. We let $\eta\to0$ and use $\VK_K(M)\le\VK_K$.
@@ -632,6 +674,7 @@ The best arm has the gap $0$, so the last sum is at most $(K-1)/\sigma$ in this 
 \subsection{Rewards in \texorpdfstring{$[0,1]$}{[0,1]}}
 
 \begin{definition}[Two-point problem]\label{def:twopoint}
+\uses{def:risk}
 Let $K\ge2$, $T\ge1$ and $n:=T/K$. In the \emph{two-point problem} with drifts $g\in[-\sqrt n,\sqrt n]^K$, the learner makes $T$ pulls. A pull lasts a time $1/n$. A pull of arm $k$ gives an independent reward in $\{-1/\sqrt n,1/\sqrt n\}$ of mean $g_k/n$. The own times $S_k$ and the risk $\rk(\pi,g)$ are as in Definition~\ref{def:risk}.
 \end{definition}
 
@@ -686,8 +729,8 @@ When $n'\to\infty$ with $K$, $T$ and $G$ fixed, the law of the sign and the firs
 \emph{Step 3: its risk.} Let $S_k$ be the own times of $\pi$ and $S'_k$ the time spent on arm $k$ for its simulation. Let $\mathcal T:=\sum_kS'_k$. By Wald's identity and \eqref{eq:exit}, $\E S'_k\le\E S_k$. So the risk in the $(K,n')$-problem is at most
 \begin{align*}
 &\frac1K\sum_k\big(\max_i\theta_i-\theta_k\big)\E S'_k+\frac{2G}K\,\E(K-\mathcal T)_+ +o(1)\\
-&\quad\le\frac1K\sum_k\Big(\max_ig'_i-g'_k+\frac{2G^3}{3n}\Big)\E S_k+\frac{2G}K\,\E(K-\mathcal T)_++o(1) && \text{(by \eqref{eq:exit})}\\
-&\quad=\rk(\pi,g')+\frac{2G^3}{3n}+\frac{2G}K\,\E(K-\mathcal T)_++o(1).
+&\quad\le\frac1K\sum_k\Big(\max_ig'_i-g'_k+\frac{2G^3}{3n}\Big)\E S_k+\frac{2G}K\,\E(K-\mathcal T)_++o(1) && \text{($\E S'_k\le\E S_k$ and \eqref{eq:exit})}\\
+&\quad=\rk(\pi,g')+\frac{2G^3}{3n}+\frac{2G}K\,\E(K-\mathcal T)_++o(1) && \text{(since $\textstyle\sum_k\E S_k=K$).}
 \end{align*}
 The sum of the conditional means of the $T=Kn$ durations is at least $K(1-\frac{G^2}{3n})$. The centred durations are the increments of a martingale, whose variance is at most $Kn\cdot\frac5{3n^2}$. So
 \begin{equation*}
@@ -709,6 +752,8 @@ Let $X$ be the cumulative reward of an arm of drift $g$, observed at the times $
 \end{lemma}
 \begin{proof}
 \uses{def:risk, def:twopoint}
+\emph{Idea.} Shifting the cumulative reward by $As$ gives a random walk with negative drift $-\eta/n$ (or positive drift $g-A$) and $1/n$-sub-Gaussian increments. Wald's exponential supermartingale yields the survival probability (i), optional stopping with an overshoot bound yields the mean time (ii), and sub-Gaussian concentration at time $D$ gives (iii).
+
 Let $Y(s):=X(s)-As$. Its increments are independent with mean $-\eta/n$. An increment $\zeta$ satisfies
 \begin{equation}\label{eq:subg}
 \E e^{\lambda(\zeta-\E\zeta)}\le e^{\lambda^2/(2n)}\qquad(\lambda\in\R):
@@ -724,8 +769,8 @@ this is an equality for Gaussian rewards, and Hoeffding's lemma for two-point re
 
 (iii) If $\sigma>D$ then $Y(D)>-\beta\ge-\eta D/2$, where $Y(D)$ has the mean $-\eta D$. By \eqref{eq:subg} this has probability at most $e^{-\eta^2D/8}$. For Gaussian rewards,
 \begin{align*}
-\eta\,\E S=-\E Y(S)&\ge\beta\,\Pb(\sigma\le D)-\E[Y(D)^+]\\
-&\ge\beta\big(1-e^{-\eta^2D/8}\big)-\sqrt D\,e^{-\eta^2D/2},
+\eta\,\E S=-\E Y(S)&\ge\beta\,\Pb(\sigma\le D)-\E[Y(D)^+] && \text{($-Y(\sigma)\ge\beta$, $-Y(D)\ge -Y(D)^+$)}\\
+&\ge\beta\big(1-e^{-\eta^2D/8}\big)-\sqrt D\,e^{-\eta^2D/2} && \text{(tail of $\sigma$; Gaussian tail on $Y(D)$)},
 \end{align*}
 since $\E[(\sqrt D\,\xi-\eta D)^+]\le\sqrt D\,e^{-\eta^2D/2}$ for $\xi\sim\Nc(0,1)$.
 \end{proof}
@@ -812,6 +857,8 @@ There are universal constants $C,c>0$ such that $|\prof(r)-\frac12\vinf|\le C\,r
 \end{lemma}
 \begin{proof}
 \uses{def:regret, prop:hiding, lem:hidden, lem:boxes, lem:unit, lem:unitlower}
+\emph{Idea.} Proposition~\ref{prop:hiding}(ii) bounds the normalised regret at a pair $(K,T)$ near the limit superior by its values at large multiples $(Kq,qT)$. Comparing $(Kq,qT)$ to a sequence attaining the limit inferior via arm monotonicity and horizon subadditivity (Lemma~\ref{lem:unit}) forces both limits to agree; large ratios then match $\frac12\vinf$ via Lemmas~\ref{lem:boxes} and~\ref{lem:unitlower}.
+
 \emph{Existence.} Let $r\in(0,\infty)$. Let $\bar s$ and $\underline s$ be the largest and the smallest limits of $\Rs_K(T)/K$ along sequences with $K\to\infty$ and $T/K\to r$. They are finite by Lemma~\ref{lem:unit}(iii). We show that $\bar s=\underline s$, and set $\prof(r):=\bar s/\sqrt r$.
 
 Let $\varepsilon\in(0,\varepsilon_0]$ with $1/\varepsilon$ an integer and $2\varepsilon<r<\frac12\varepsilon^{-5000}$, and let $\zeta\in(0,\varepsilon)$. We choose $K\ge\varepsilon^{-10^6}$ and $T$ with $|T/K-r|\le\zeta$ and $\Rs_K(T)/K\ge\bar s-\zeta$. By Proposition~\ref{prop:hiding}(ii) and Lemma~\ref{lem:hidden}(ii), with $n:=T/K$,
@@ -902,7 +949,7 @@ We fix an own time $L\ge1$, a multiple of $1/n$ in the two-point model. We write
 \uses{def:hidden, def:hiddentwo}
 Let $D\ge1$, $L\ge1$, $r_0\ge1$ an integer and $\kappa_0\in(0,1)$. We are given:
 \begin{itemize}
-\item a level $\lev$ with $|\lev|\le H$, where $H$ is finite, and a law $\mathsf F$ with finite support in $[\lev-D,\lev]$, such that $\mathsf F(\{\lev\})>0$. Let $\mathsf Q:=\int\mathsf M_x\,\mathsf F(dx)$ and let $\mathsf Q^L$ be its restriction to the own times up to $L$;
+\item \dt{s:lev}a level $\bar g$ with $|\lev|\le H$, where $H$ is finite, and a law $\mathsf F$ with finite support in $[\lev-D,\lev]$, such that $\mathsf F(\{\lev\})>0$. Let $\mathsf Q:=\int\mathsf M_x\,\mathsf F(dx)$ and let $\mathsf Q^L$ be its restriction to the own times up to $L$;
 \item for each $k\in[K]$, a number $h_k\in[-H,\lev+D]$, and a law $P_k$ of a process up to the own time $L$;
 \item a set $E\subset[K]$ with $|E|\le r_0$ and numbers $a_k\in[\lev,\lev+2D]$ for $k\in E$, with $a_k\le\sqrt n$ in the two-point model.
 \end{itemize}
@@ -945,6 +992,7 @@ Under Assumption~\ref{ass:play}, let $E_r:=\frac1K\sum_{k=1}^K\sigma_k$. Then
 \end{equation*}
 where $C$ is universal and $\mathsf c_q\to0$ as $q\to\infty$. The numbers $\mathsf c_q$ depend only on $q$, $K$, $L$, $D$, $H$ and $\Gamma$.
 \end{proposition}
+(see the proof at the end of Subsection~\ref{sec:play}).
 
 We prove it with four lemmas. In each of them $\mathsf c_q$ denotes numbers with the property of the proposition, which may change from line to line, and the inequalities with $C$ hold for a universal constant.
 
@@ -991,7 +1039,7 @@ Let $x_s$ be the drifts in world A, with $x_s=a_k$ for the slot of $k\in E$. Sin
 
 If $S_s>S_s^L$ then the slot $s$ has reached the own time $L$, so $x_s\le B^\star$. Hence
 \begin{align*}
-\frac1N\sum_s(M^\star-x_s)S_s&\ge\frac1N\sum_s(M^\star-x_s)S_s^L+\frac1N\sum_s(M^\star-B^\star)(S_s-S_s^L)\\
+\frac1N\sum_s(M^\star-x_s)S_s&\ge\frac1N\sum_s(M^\star-x_s)S_s^L+\frac1N\sum_s(M^\star-B^\star)(S_s-S_s^L) && \text{($x_s\le B^\star$ if $S_s>S_s^L$)}\\
 &=M^\star-B^\star+\frac1N\sum_s(B^\star-x_s)S_s^L && \text{(since $\textstyle\sum_sS_s=N$).}
 \end{align*}
 We remove the blocks outside $\mathcal B$. Their terms are nonnegative, except those of the at most $r_0$ slots of the arms of $E$, which are at least $-2DL/N$ each. What remains is between $0$ and $5D$, because $x_s\le\lev\le B^\star$ and $\sum_sS^L_s\le N$. Worlds A and A$'$ differ by the law of the slots of $E$ up to $L$. By Assumption~\ref{ass:play}(a), passing to A$'$ costs at most $5D\kappa_0$.
@@ -1021,7 +1069,7 @@ where $f^{(2)}(s,s'):=\frac1{K'(K'-1)}\sum_{k\ne l}f_k(s)f_l(s')$. With $f^{(2)}
 \begin{equation*}
 \frac{K'(K'-1)}{K^2}\,f^{(2)}(s,s')=\bar f(s)\bar f(s')-\frac1{K^2}\sum_{k\notin E}f_k(s)f_k(s') .
 \end{equation*}
-The last sum has $L^1$ norm at most $1/K$. As $K'\ge K-r_0$ and $r_0\le K/2$, the factor on the left differs from $1$ by at most $C r_0/K$. By \eqref{eq:average} and $\E_{\mathsf Q}\bar f\le1$, $\E|\bar f(s)\bar f(s')-1|\le2\kappa_0$. So $\E_{\mathsf Q\otimes\mathsf Q}|f^{(2)}-1|\le C(\kappa_0+r_0/K)\le C\kappa_0$.
+The last sum has $L^1$ norm at most $1/K$. Because $K'\ge K-r_0$ and $r_0\le K/2$, the factor on the left differs from $1$ by at most $C r_0/K$. By \eqref{eq:average} and $\E_{\mathsf Q}\bar f\le1$, we obtain $\E_{\mathsf Q\otimes\mathsf Q}|\bar f(s)\bar f(s')-1|\le2\kappa_0$. Combining these bounds gives $\E_{\mathsf Q\otimes\mathsf Q}|f^{(2)}-1|\le C(\kappa_0+r_0/K)\le C\kappa_0$.
 
 \emph{Conclusion.} The three steps give
 \begin{equation*}
@@ -1073,7 +1121,7 @@ By Lemma~\ref{lem:unit}(i) we work in the two-point problem, with drifts $g\in[-
 \end{itemize}
 In both cases $D\le\varepsilon^{-p}$. The precision of the play is $\kappa_0:=\varepsilon^{3p}$. We also use
 \begin{gather*}
-\delta:=\varepsilon,\qquad e_0:=\varepsilon^{5p},\qquad r_0:=\lceil\varepsilon^{-16p}\rceil,\\
+e_0:=\varepsilon^{5p},\qquad r_0:=\lceil\varepsilon^{-16p}\rceil,\\
 T_1:=\lceil\varepsilon T\rceil,\qquad T_2:=\lceil\varepsilon^{2p}T\rceil,\qquad m_1:=\lceil\varepsilon^{15p}K\rceil,\qquad m_2:=\lceil\varepsilon^{18p}K\rceil .
 \end{gather*}
 Since $p\le5000$, we have $K^{-1/8}\le\varepsilon^{25p}$, and $r_0\le r_\varepsilon$ in both cases of Proposition~\ref{prop:hiding}. We take $\varepsilon_0$ small enough for a finite number of inequalities between powers of $\varepsilon$ and $e^{-1/\varepsilon}$, and $C$ denotes universal constants.
@@ -1082,12 +1130,12 @@ Since $p\le5000$, we have $K^{-1/8}\le\varepsilon^{25p}$, and $r_0\le r_\varepsi
 \uses{def:twopoint, def:worlds}
 \begin{enumerate}[label=(\arabic*)]
 \item \emph{References} (case L only). Run MOSS twice on all the arms, for $T_1$ rounds. Let $I_1$, $I_2$ be the arms of a uniformly random round of each run.
-\item \emph{Level.} Draw $m_1$ arms uniformly with replacement. Let $\mathcal J$ be the set of these arms, with $I_1$ and $I_2$ in case L. Run MOSS on $\mathcal J$ for $T_2$ rounds, and let $I_3$ be the arm of a uniformly random round. Sample $I_3$, and $I_1$, $I_2$ in case L, afresh for a time $\sqrt K$. Let $I$ be the one with the largest mean reward per unit of time.\dt{s:lev} The level $\lev$ is this mean. In case S it is replaced by the closest point of $[-\sqrt n+e_0,\sqrt n-e_0]$.
+\item \emph{Level.} Draw $m_1$ arms uniformly with replacement. Let $\mathcal J$ be the set of these arms, with $I_1$ and $I_2$ in case L. Run MOSS on $\mathcal J$ for $T_2$ rounds (pulling the sole arm if $|\mathcal J|=1$), and let $I_3$ be the arm of a uniformly random round. Sample $I_3$, and $I_1$, $I_2$ in case L, afresh for a time $\sqrt K$. Let $I$ be the one with the largest mean reward per unit of time. The level $\lev$ is this mean. In case S it is replaced by the closest point of $[-\sqrt n+e_0,\sqrt n-e_0]$.
 \item \emph{Screening} (case L only). Pull each arm $k$ until its cumulative reward is at most $(\lev-\varepsilon^{-2})s-\varepsilon$ at some own time $s$, and at most $\lfloor\varepsilon^3n\rfloor$ times. The arm \emph{fails} in the first case, and \emph{survives} if this does not happen. In case S all the arms survive. Let $h_k:=g_k$ if $k$ survives, and $h_k:=\lev$ if $k$ fails.
 \item \emph{Learning.} Draw $m_2$ arms uniformly with replacement. For each draw $i$, if the arm survives, sample it afresh for a time $\varepsilon^{-16p}$ and let $\widehat x_i$ be the point of $[\lev-D,\lev]$ closest to its mean reward per unit of time. If it fails, $\widehat x_i:=\lev$. Let $\mathsf F:=\frac1{m_2+1}\big(\delta_{\lev}+\sum_i\delta_{\widehat x_i}\big)$.
 \item \emph{Play.} Choose $q$ and $\pi$ as in \eqref{eq:pi}, for $\mathsf F$. Draw $\varsigma$ and $(J_k)$, and run $\pi$ on the $N=Kq$ slots. The slots without an arm are simulated with drifts drawn from $\mathsf F$. The slot of an arm that fails is simulated with the drift $\lev$ up to the own time $L$, and from then on with a drift drawn from the law of $x$ given $X(L)$ under $\mathsf Q$. The slot of an arm $k$ that survives uses fresh rewards of this arm, as described below, up to the own time $L$. When it reaches $L$:
 \begin{itemize}
-\item if $X(L)\ge(\lev+\delta)L$, test the arm: pull it afresh until its cumulative reward is at most $(\lev+\delta)s-\varepsilon^{-2}$ at some own time $s$, and at most for the time $\tau_3$, the smallest multiple of $1/n$ that is at least $100\,\varepsilon^{-3}\lceil\log K\rceil$. If it \emph{passes}, that is, if it is not stopped before $\tau_3$, sample it afresh for a time $\sqrt K$, and let $a_k$ be its mean reward per unit of time. If $a_k\ge\lev+2\delta$, the arm is \emph{found}, and its slot is simulated from then on with drift $a_k$;
+\item if $X(L)\ge(\lev+\varepsilon)L$, test the arm: pull it afresh until its cumulative reward is at most $(\lev+\varepsilon)s-\varepsilon^{-2}$ at some own time $s$, and at most for the time $\tau_3$, the smallest multiple of $1/n$ that is at least $100\,\varepsilon^{-3}\lceil\log K\rceil$. If it \emph{passes}, that is, if it is not stopped before $\tau_3$, sample it afresh for a time $\sqrt K$, and let $a_k$ be its mean reward per unit of time. If $a_k\ge\lev+2\varepsilon$, the arm is \emph{found}, and its slot is simulated from then on with drift $a_k$;
 \item in the other cases, the slot is simulated from then on with a drift drawn from the law of $x$ given $X(L)$ under $\mathsf Q$.
 \end{itemize}
 \item \emph{Commit.} When $\pi$ has finished, pull until the end the found arm with the largest $a_k$, or $I$ if no arm is found.
@@ -1133,7 +1181,7 @@ because a centred reward is at most $2/\sqrt n$. After the $\mathsf m$ replaceme
 \end{equation*}
 The law $\Nc(g_k\mathsf h,\mathsf h)$, multiplied by $1+\theta$, has the same mean and the variance $\frac{\mathsf m}n(1+\theta)$. As $|\lev|,|g_k|\le\sqrt n$, $|\lev^2-g_k^2|/n\le2D/\sqrt n$. Two Gaussian laws with the same mean and a ratio of variances $1+\upsilon$, $|\upsilon|\le\frac12$, are at a distance at most $C|\upsilon|$. So
 \begin{align*}
-\big\|\mathrm{law}(\zeta)-\Nc(g_k\mathsf h,\mathsf h)\big\|&\le C\Big(\mathsf m\,\mathsf s^{-3}n^{-3/2}+\frac D{\sqrt n}\Big)\\
+\big\|\mathrm{law}(\zeta)-\Nc(g_k\mathsf h,\mathsf h)\big\|&\le C\Big(\mathsf m\,\mathsf s^{-3}n^{-3/2}+\frac D{\sqrt n}\Big) && \text{($\mathsf m$ replacements and variance ratio)}\\
 &\le C\Big(\theta^{-3/2}\mathsf m^{-1/2}+\frac D{\sqrt n}\Big) && \text{(since $\mathsf s^2\ge\theta\mathsf m/n$)}\\
 &\le C\big(\varepsilon^{-21}+\varepsilon^{-4}\big)\,\varepsilon^{2500} && \text{(since $n\ge\varepsilon^{-5000}$).}
 \end{align*}
@@ -1151,7 +1199,9 @@ Let $\xi_0$ be the largest error of the means of Step~2, and $G^+:=(M-\lev)_+$.
 \end{lemma}
 \begin{proof}
 \uses{def:twopoint, def:hide, lem:unit, lem:line, cite:AB09-thm5}
-\emph{Step 1: a random round of MOSS.} Consider a run of MOSS for $T'$ rounds on a set $\mathcal K$ of arms with $|\mathcal K|\le T'$. Let $M'$ be the largest drift in $\mathcal K$ and $I'$ the arm of a random round. The scaled gaps are $2\sqrt n$ times the gaps of the means. By Theorem~\ref{cite:AB09-thm5},
+\emph{Idea.} Picking a uniformly random round of MOSS converts its $\sqrt{KT}$ regret bound (Theorem~\ref{cite:AB09-thm5}) into a simple-regret bound. Running MOSS twice in case L gives a quadratic tail for $M-\lev$ by independence, while running MOSS on a small random sample $\mathcal J$ places $\lev$ among the top $r_0$ drifts.
+
+\emph{Step 1: a random round of MOSS.} Consider a run of MOSS for $T'$ rounds on a nonempty set $\mathcal K$ of arms with $|\mathcal K|\le T'$. Let $M'$ be the largest drift in $\mathcal K$ and $I'$ the arm of a random round. If $|\mathcal K|=1$, then $M'-g_{I'}=0$ and \eqref{eq:random-pull} below holds trivially. If $|\mathcal K|\ge2$, the scaled gaps are $2\sqrt n$ times the gaps of the means, so Theorem~\ref{cite:AB09-thm5} gives
 \begin{equation}\label{eq:random-pull}
 \E[M'-g_{I'}]=\frac{2\sqrt n\,R_{T'}}{T'}\le98\sqrt{\frac{n|\mathcal K|}{T'}} .
 \end{equation}
@@ -1218,6 +1268,8 @@ The cost of Step~4 is at most $\varepsilon$. Given Steps~1 to~3, if $\mathcal G_
 \end{lemma}
 \begin{proof}
 \uses{def:twopoint, def:hide, ass:play, lem:line, lem:reference, lem:screen, lem:block}
+\emph{Idea.} We interpolate between the empirical law of the real arms and the learned mixture $\mathsf F$ through four intermediate signed measures. The Gaussian approximation, clipping, and atom errors are deterministic on $\mathcal G_1$, while the sampling and estimation errors are bounded in expectation via sufficiency of $X(L)$ and Lipschitz continuity of $x\mapsto\mathsf M_x^L$.
+
 \emph{Cost.} A draw takes a time at most $2\varepsilon^{-16p}$, and the mean gap of a random arm that survives is at most $G^++D+U$. So the cost is at most $4\varepsilon^{2p}\,\E[G^++D+U]\le\varepsilon$, by Lemmas~\ref{lem:reference}(ii) and~\ref{lem:screen}(iii).
 
 \emph{The map $x\mapsto\mathsf M_x^L$.} For both models and $x,y$ in the domain,
@@ -1248,34 +1300,36 @@ With $K\ge\varepsilon^{-10^6}$ and $U\le\varepsilon^{5p}$, the contributions (1)
 
 \begin{lemma}[Tests]\label{lem:confirm}
 \uses{def:twopoint, def:hide, ass:play}
-For every arm $k$ that survives, we draw in advance the process that it gives to its slot up to $L$, the result of its test, and the mean $a_k$. Let $E$ be the set of the arms that survive, pass their test and have $a_k\ge\lev+2\delta$. Given Steps~1 to~4, if $\mathcal G_1$ holds, then with probability at least $1-C\varepsilon^{3p}$ the following event $\mathcal G_2$ holds:
+For every arm $k$ that survives, we draw in advance the process that it gives to its slot up to $L$, the result of its test, and the mean $a_k$. Let $E$ be the set of the arms that survive, pass their test and have $a_k\ge\lev+2\varepsilon$. Given Steps~1 to~4, if $\mathcal G_1$ holds, then with probability at least $1-C\varepsilon^{3p}$ the following event $\mathcal G_2$ holds:
 \begin{enumerate}[label=(\alph*)]
 \item $|a_k-g_k|\le K^{-1/8}$ for every $k$ that survives;
-\item no arm with $g_k\le\lev+e_0$ passes, and every arm that survives with $g_k\ge\lev+\frac32\delta$ passes.
+\item no arm with $g_k\le\lev+e_0$ passes, and every arm that survives with $g_k\ge\lev+\frac32\varepsilon$ passes.
 \end{enumerate}
-On $\mathcal G_1\cap\mathcal G_2$, $|E|\le r_0$, and $E$ contains every arm that survives with $g_k\ge\lev+2\delta+K^{-1/8}$. Assumption~\ref{ass:play}(a) holds. With probability at least $1-e^{-1/\varepsilon}$ given $E$ and the results of the tests, $X(L)\ge(\lev+\delta)L$ for all the arms of $E$.
+On $\mathcal G_1\cap\mathcal G_2$, $|E|\le r_0$, and $E$ contains every arm that survives with $g_k\ge\lev+2\varepsilon+K^{-1/8}$. Assumption~\ref{ass:play}(a) holds. With probability at least $1-e^{-1/\varepsilon}$ given $E$ and the results of the tests, $X(L)\ge(\lev+\varepsilon)L$ for all the arms of $E$.
 
 On $\mathcal G_1\cap\mathcal G_2$ the mean cost of the tests of the play is at most $C\varepsilon$.
 \end{lemma}
 \begin{proof}
-\uses{def:twopoint, def:hide, ass:play, lem:line, lem:reference, lem:screen, lem:block}
-\emph{Step 1: the event $\mathcal G_2$.} By \eqref{eq:subg} and a union bound, (a) fails with probability at most $2Ke^{-K^{1/4}/2}$. For (b) we use Lemma~\ref{lem:line} with $A:=\lev+\delta$ and $\beta:=\varepsilon^{-2}$. If $g_k\le\lev+e_0$, then $\eta=A-g_k\ge\delta/2$ and $\eta\tau_3\ge2\beta$. So the arm passes with probability at most
+\uses{def:twopoint, def:hide, ass:play, lem:line, lem:reference, lem:screen, lem:block, lem:background}
+\emph{Idea.} By the line-test bounds (Lemma~\ref{lem:line}), arms below $\lev+e_0$ almost never pass the confirmation test while the at most $r_0$ arms above $\lev+\frac32\varepsilon$ pass with high probability. The long sample of length $\sqrt K$ makes every $a_k$ accurate within $K^{-1/8}$, which yields Assumption~\ref{ass:play}(a) and ensures that all arms of $E$ trigger the test at own time $L$.
+
+\emph{Step 1: the event $\mathcal G_2$.} By \eqref{eq:subg} and a union bound, (a) fails with probability at most $2Ke^{-K^{1/4}/2}$. For (b) we use Lemma~\ref{lem:line} with $A:=\lev+\varepsilon$ and $\beta:=\varepsilon^{-2}$. If $g_k\le\lev+e_0$, then $\eta=A-g_k\ge\varepsilon/2$ and $\eta\tau_3\ge2\beta$. So the arm passes with probability at most
 \begin{equation}\label{eq:pass}
 e^{-\eta^2\tau_3/8}\le e^{-\varepsilon^2\tau_3/32}\le K^{-3} .
 \end{equation}
-Fewer than $r_0$ arms have $g_k\ge\lev+\frac32\delta>\lev+e_0$. Each of them is stopped with probability at most $e^{-2(\delta/2)\varepsilon^{-2}}=e^{-1/\varepsilon}$. The sum of these probabilities is at most $C\varepsilon^{3p}$.
+Fewer than $r_0$ arms have $g_k\ge\lev+\frac32\varepsilon>\lev+e_0$. Each of them is stopped with probability at most $e^{-2(\varepsilon/2)\varepsilon^{-2}}=e^{-1/\varepsilon}$. The sum of these probabilities is at most $C\varepsilon^{3p}$.
 
-\emph{Step 2: the set $E$.} By (b), the arms of $E$ have $g_k>\lev+e_0$, so $|E|\le r_0$. By (a), they have $g_k\ge\lev+2\delta-K^{-1/8}\ge\lev+\frac32\delta$. By (a) and (b), the arms that survive with $g_k\ge\lev+2\delta+K^{-1/8}$ are in $E$. As $G^+\le D$, $a_k\le\lev+2D$. By Lemma~\ref{lem:block} and \eqref{eq:lipschitz},
+\emph{Step 2: the set $E$.} By (b), the arms of $E$ have $g_k>\lev+e_0$, so $|E|\le r_0$. By (a), they have $g_k\ge\lev+2\varepsilon-K^{-1/8}\ge\lev+\frac32\varepsilon$. By (a) and (b), the arms that survive with $g_k\ge\lev+2\varepsilon+K^{-1/8}$ are in $E$. As $G^+\le D$, $a_k\le\lev+2D$. By Lemma~\ref{lem:block} and \eqref{eq:lipschitz},
 \begin{equation*}
 \sum_{k\in E}\|P_k-\mathsf M^L_{a_k}\|\le r_0\big(\varepsilon^{2400}+\lambda K^{-1/8}\big)\le\kappa_0 ,
 \end{equation*}
-where the first term is present in case L only. The other conditions of (a) follow from $K\ge\varepsilon^{-10^6}$.
+where the first term is present in case L only. The other conditions of Assumption~\ref{ass:play}(a) follow from $K\ge\varepsilon^{-10^6}$.
 
-\emph{Step 3: the values $X(L)$.} For an arm that survives, $X(L)-g_kL$ satisfies \eqref{eq:subg} with $1/n$ replaced by $2L$: in case L the sum of the rewards, divided by $1+\theta$, contributes at most $L$, and the noise also. So an arm of $E$ has $X(L)<(\lev+\delta)L$ with probability at most $e^{-(\delta/2)^2L/4}\le e^{-\varepsilon^{-2}/16}$. This is independent of the tests. We multiply by $r_0$.
+\emph{Step 3: the values $X(L)$.} For an arm that survives, $X(L)-g_kL$ satisfies \eqref{eq:subg} with $1/n$ replaced by $2L$: in case L the sum of the rewards, divided by $1+\theta$, contributes at most $L$, and the noise also. So an arm of $E$ has $X(L)<(\lev+\varepsilon)L$ with probability at most $e^{-(\varepsilon/2)^2L/4}\le e^{-\varepsilon^{-2}/16}$. This is independent of the tests. We multiply by $r_0$.
 
-\emph{Step 4: cost of the tests.} An arm with $g_k\le\lev+e_0$ is tested with probability at most $e^{-\varepsilon^{-2}/16}$, by the same argument. By Lemma~\ref{lem:line}(ii), its test takes a time $S$ with
+\emph{Step 4: cost of the tests.} An arm with $g_k\le\lev+e_0$ is tested with probability at most $e^{-\varepsilon^{-2}/16}$, by the argument of Step~3. By Lemma~\ref{lem:line}(ii), its test takes a time $S$ with
 \begin{equation*}
-\eta\,\E S\le\varepsilon^{-2}+\omega_n\le2\varepsilon^{-2},\qquad\eta\ge\frac\delta2,\qquad\lev-g_k\le\eta .
+\eta\,\E S\le\varepsilon^{-2}+\omega_n\le2\varepsilon^{-2},\qquad\eta\ge\frac\varepsilon2,\qquad\lev-g_k\le\eta .
 \end{equation*}
 Here $\omega_n\le(\sqrt n+1)/n+1/\sqrt n\le3/\varepsilon$. So its mean cost, times $K$, is at most $e^{-\varepsilon^{-2}/16}(4\varepsilon^{-3}G^++2\varepsilon^{-2})\le\varepsilon$. On $\mathcal G_2$ it does not pass, so it is not sampled further. The fewer than $r_0$ other arms cost at most $r_0(\tau_3+2\sqrt K)\,2D/K\le\varepsilon$.
 \end{proof}
@@ -1286,6 +1340,9 @@ Here $\omega_n\le(\sqrt n+1)/n+1/\sqrt n\le3/\varepsilon$. So its mean cost, tim
 \proves{prop:hiding}
 \uses{def:commit, def:hidden, def:hiddentwo, def:hide, def:worlds, ass:play, prop:play, lem:unit, lem:refine, lem:block, lem:reference, lem:screen, lem:background, lem:confirm, lem:line}
 \emph{Idea.} We bound the cost of the play and of the commitment by the quantity of Proposition~\ref{prop:play}, on an event of large probability. Outside this event we use rough bounds.
+
+\emph{Setting.} Fix $\varepsilon\in(0,\varepsilon_0]$ with $1/\varepsilon$ an integer, $K\ge\varepsilon^{-10^6}$, $T\ge1$, and $n:=T/K$, and work in the two-point problem (Lemma~\ref{lem:unit}(i)) with drifts $g\in[-\sqrt n,\sqrt n]^K$.
+\emph{Goal.} Show that the hiding policy of Definition~\ref{def:hide} (or a constant policy when $n<\varepsilon$) is $5\varepsilon$-committing and has risk at most the bound of Proposition~\ref{prop:hiding}(i)--(iii).
 
 \emph{Short horizons.} If $n<\varepsilon$, the policy pulls one arm for all the rounds. Its regret is at most $T$, so $2R_T/\sqrt{KT}\le2\sqrt n\le2\sqrt\varepsilon$. From now on $n\ge\varepsilon$.
 
@@ -1304,24 +1361,23 @@ Given $K$, $T$ and $\varepsilon$, the law $\mathsf F$ takes finitely many values
 \end{equation}
 Indeed this holds for $\mathcal G_1$, and on $\mathcal G_1$ the bracket is at most $2D+2$, while the other events fail with probability at most $C\varepsilon^{3p}$.
 
-\emph{Step 4: cost of the play and of the commitment on $\mathcal G$.} We fix the results of Steps~1 to~4, the set $E$ and the tests. On the event of Lemma~\ref{lem:confirm} that $X(L)\ge(\lev+\delta)L$ for all the arms of $E$, an arm is found if and only if it is in $E$ and its slot reaches the own time $L$. In all the other cases, also for an arm that fails, the drift after the own time $L$ is drawn from the law of $x$ given $X(L)$ under $\mathsf Q$. So the play coincides with world B. Let $g_c$ be the drift of the arm of the commitment. On $\mathcal G$,
+\emph{Step 4: cost of the play and of the commitment on $\mathcal G$.} We fix the results of Steps~1 to~4, the set $E$ and the tests. On the event of Lemma~\ref{lem:confirm} that $X(L)\ge(\lev+\varepsilon)L$ for all the arms of $E$, an arm is found if and only if it is in $E$ and its slot reaches the own time $L$. In all the other cases, also for an arm that fails, the drift after the own time $L$ is drawn from the law of $x$ given $X(L)$ under $\mathsf Q$. So the play coincides with world B. Let $g_c$ be the drift of the arm of the commitment. On $\mathcal G$,
 \begin{equation}\label{eq:two-errors}
-M\le M^\star+3\delta,\qquad B^\star-\delta\le g_c\le M .
+M\le M^\star+3\varepsilon,\qquad B^\star-\varepsilon\le g_c\le M .
 \end{equation}
-The first inequality holds because an arm of drift $M$ survives: it is in $E$, or $M<\lev+2\delta+K^{-1/8}$. The second one follows from $|a_k-g_k|\le K^{-1/8}$ and from Lemma~\ref{lem:reference}(ii).
+The first inequality holds because an arm of drift $M$ survives: it is in $E$, or $M<\lev+2\varepsilon+K^{-1/8}$. The second one follows from $|a_k-g_k|\le K^{-1/8}$ and from Lemma~\ref{lem:reference}(ii).
 
 Let $\sigma_k$ be as in Definition~\ref{def:worlds}. An arm that survives is pulled in the play for a time between $\sigma_k$ and $\sigma_k+3\varepsilon^6$ by \eqref{eq:overhead}. An arm that fails is not pulled. So the commitment lasts at most $K(1-E_r)_++\sum_{k\text{ fails}}\sigma_k$. The cost of the play, without the tests, and of the commitment is at most
 \begin{align*}
 &\frac1K\sum_{k\text{ survives}}(M-g_k)(\sigma_k+3\varepsilon^6)+(M-g_c)\Big((1-E_r)_++\frac1K\sum_{k\text{ fails}}\sigma_k\Big)\\
-&\quad\le\frac1K\sum_{k=1}^K(M-h_k+\delta)\sigma_k+(M-B^\star+\delta)(1-E_r)_++C\varepsilon .
+&\quad\le\frac1K\sum_{k=1}^K(M-h_k+\varepsilon)\sigma_k+(M-B^\star+\varepsilon)(1-E_r)_++C\varepsilon && \text{(\eqref{eq:two-errors}, $h_k\le B^\star$, \eqref{eq:overhead}).}
 \end{align*}
-We used $h_k=\lev\le B^\star$ for the arms that fail. In case L we used $\varepsilon^6(G^++D+U)\le C\varepsilon^2$, and in case S the term $3\varepsilon^6$ is absent. We write $M-h_k+\delta=(M-B^\star+\delta)+(B^\star-h_k)$, and $E_r+(1-E_r)_+=1+(E_r-1)_+$. With \eqref{eq:two-errors}, the last bound is at most
+Here in case L we used $\varepsilon^6(G^++D+U)\le C\varepsilon^2$, while in case S the term $3\varepsilon^6$ is absent. We write $M-h_k+\varepsilon=(M-B^\star+\varepsilon)+(B^\star-h_k)$, and $E_r+(1-E_r)_+=1+(E_r-1)_+$. With \eqref{eq:two-errors}, the last bound is at most
 \begin{align*}
-&(M^\star-B^\star+4\delta)\big(1+(E_r-1)_+\big)+\frac1K\sum_{k=1}^K(B^\star-h_k)\sigma_k+C\varepsilon\\
-&\quad\le M^\star-B^\star+3D(E_r-1)_++\frac1K\sum_{k\notin E}(B^\star-h_k)\sigma_k+C\varepsilon .
+&(M^\star-B^\star+4\varepsilon)\big(1+(E_r-1)_+\big)+\frac1K\sum_{k=1}^K(B^\star-h_k)\sigma_k+C\varepsilon\\
+&\quad\le M^\star-B^\star+3D(E_r-1)_++\frac1K\sum_{k\notin E}(B^\star-h_k)\sigma_k+C\varepsilon && \text{($M^\star-B^\star+4\varepsilon\le3D$, $E$ bound).}
 \end{align*}
-For the last line, $M^\star-B^\star+4\delta\le3D$, and the arms of $E$ contribute at most $2r_0DL/K\le2\kappa_0$.
-
+In the last line we used $2r_0DL/K\le2\kappa_0$ to drop the arms of $E$.
 This bound is at least $-DL-C\varepsilon$. The event of Lemma~\ref{lem:confirm} on the $X(L)$ fails with probability at most $e^{-1/\varepsilon}$. So we may take the expectation of the bound in world B without the restriction to this event, at a cost at most $\varepsilon$. When the event fails we use Step~5 below. By Proposition~\ref{prop:play} the mean cost on $\mathcal G$ is at most
 \begin{equation*}
 \wh_{Kq}+2\varepsilon+C\,D\,L\sqrt{\kappa_0}+C\varepsilon\le\liminf_{q'\to\infty}\wh_{Kq'}+C\varepsilon ,
@@ -1337,21 +1393,25 @@ where $\mathcal T_k$ is the total own time of arm $k$ in these steps. The first 
 2L\,\E U+2\varepsilon^{-2}\,\E U+K\sup_{x\ge D}x\,e^{-x^2\tau_3/8}\le\varepsilon .
 \end{equation*}
 
-\emph{Conclusion.} We add the costs of Steps~1 and~2 (at most $C\sqrt\varepsilon$), of Step~3 (in case L, at most $\varepsilon^3\E G^++4\varepsilon\le C\varepsilon$), of Step~4 (at most $\varepsilon$), and of the tests. The risk is at most $\sup_{\mathsf F}\liminf_q\wh_{Kq}+C\sqrt\varepsilon$. In case L, a translation of all the drifts by $-\lev$ does not change the value of the Gaussian hidden problem, and puts the support of $\mathsf F$ in $[-\varepsilon^{-4},0]$. The values increase with the number $r_0$ of good arms allowed, and $r_0\le r_\varepsilon$. In case S, $2D$ can be replaced by $2\sqrt n$, because the good arms have drifts at most $\sqrt n$. Lemma~\ref{lem:unit}(i) gives the bound on the regret.
+\emph{Conclusion.} Adding the costs of Steps~1 and~2 (at most $C\sqrt\varepsilon$), of Step~3 (in case L, at most $\varepsilon^3\E G^++4\varepsilon\le C\varepsilon$), of Step~4 (at most $\varepsilon$), and of the tests yields a total risk at most $\sup_{\mathsf F}\liminf_q\wh_{Kq}+C\sqrt\varepsilon$.
+
+In case L, translating all drifts by $-\lev$ preserves the Gaussian hidden value and places the support of $\mathsf F$ in $[-\varepsilon^{-4},0]$; moreover the values increase with the allowed number of good arms, and $r_0\le r_\varepsilon$. In case S, $2D$ can be replaced by $2\sqrt n$, because the good arms have drifts at most $\sqrt n$. Lemma~\ref{lem:unit}(i) gives the bound on the regret.
 \end{proof}
 
 \section{Proofs of the lower bounds}\label{sec:app-lower}
 
-\subsection{Hidden arms}
+This appendix establishes the two lower bounds of the paper: Theorem~\ref{thm:lower} for long horizons and Lemma~\ref{lem:needletwo} for the profile at finite ratios $T/K$. Subsection~\ref{sec:app-lower-hidden} proves a general hidden-arms inequality for Gaussian rewards, Subsection~\ref{sec:app-lower-thm} deduces Theorem~\ref{thm:lower} from a two-configuration decoy prior, and Subsection~\ref{sec:app-lower-profile} adapts the hidden-arm bound to Bernoulli rewards.
 
-Let $b\ge0$ and $a_1,\dots,a_r>0$ be fixed. In the \emph{base world}, an arm $J_0$, uniform in $[K]$, has drift $b$ and the other arms have drift $0$; if $b=0$, $J_0$ is a uniform label independent of the rewards. In the \emph{world with hidden arms}, $J_0,J_1,\dots,J_r$ are distinct, uniform, $J_0$ has drift $b$, $J_i$ has drift $a_i$ and the other arms have drift $0$. We write $\E_b$ and $\E_{b;a}$ for the expectations. For a $(K,n)$-policy and $\theta\in(0,K]$, a multiple of $1/n$, let $S_j(\theta)$ be the own time of arm $j$ when the total time is $\theta$, and
+\subsection{Hidden arms}\label{sec:app-lower-hidden}
+
+Let $b\ge0$ and $a_1,\dots,a_r>0$ be fixed, and let $K>r$. In the \emph{base world}, an arm $J_0$, uniform in $[K]$, has drift $b$ and the other arms have drift $0$; if $b=0$, $J_0$ is a uniform label independent of the rewards. In the \emph{world with hidden arms}, $J_0,J_1,\dots,J_r$ are distinct, uniform, $J_0$ has drift $b$, $J_i$ has drift $a_i$ and the other arms have drift $0$. We write $\E_b$ and $\E_{b;a}$ for the expectations. For a $(K,n)$-policy and $\theta\in(0,K]$, a multiple of $1/n$, let $S_j(\theta)$ be the own time of arm $j$ when the total time is $\theta$, and
 \begin{equation*}
 y(\theta):=\frac1K\sum_{j\ne J_0}S_j(\theta).
 \end{equation*}
 
 \begin{lemma}[Hidden arms]\label{lem:needle}
 \uses{def:risk}
-Let $\eta\in(0,1]$. There are numbers $\epsilon_K\to0$, depending on $K$, $\eta$, $b$ and the $a_i$ only, such that for every $n$, every $(K,n)$-policy, every $\theta$ and every function $F\in[0,1]$ of $J_0$, of the randomization and of the history up to the total time $\theta$,
+Let $K>r$ and $\eta\in(0,1]$. There are numbers $\epsilon_K\to0$, depending on $K$, $\eta$, $b$ and the $a_i$ only, such that for every $n$, every $(K,n)$-policy, every $\theta$ and every function $F\in[0,1]$ of $J_0$, of the randomization and of the history up to the total time $\theta$,
 \begin{equation*}
 \E_{b;a}\Big[F\prod_{i=1}^r\1\big(S_{J_i}(\theta)\le\eta K\big)\Big]\ge\E_b\Big[F\exp\Big(-\frac{y(\theta)}2\sum_{i=1}^ra_i^2\Big)\Big]-\epsilon_K .
 \end{equation*}
@@ -1378,14 +1438,17 @@ We bound the first and the third sum, in the base world.
 Hence $A_i\ge e^{-a_i^2y(\theta)/2}-\xi_i$ with $\xi_i\ge0$ and $\E_b\min(\xi_i,1)\le\epsilon'_K\to0$, uniformly in the policy, $n$ and $\theta$. For numbers $x_i\in[0,1]$, $\prod_i\min(A_i,1)\ge\prod_ix_i-\sum_i\min(\xi_i,1)$ when $A_i\ge x_i-\xi_i$ and $A_i\ge0$. This gives the lemma with $\epsilon_K:=r^2K^{-1/2}+r\epsilon'_K$.
 \end{proof}
 
-\subsection{Proof of Theorem~\ref{thm:lower}}
+\subsection{Proof of Theorem~\ref{thm:lower}}\label{sec:app-lower-thm}
 
 \begin{proof}[Proof of Theorem~\ref{thm:lower}]
 \proves{thm:lower}
 \uses{def:vk, def:decoy, def:risk, lem:scale, lem:needle, lem:certlow}
 \emph{Idea.} We bound the Bayes risk of a prior with two configurations. In the first one, the law of the time $y_1$ spent on null arms is bounded by Lemma~\ref{lem:needle}. In the second one, the risk is bounded by an expectation in the first one.
 
-Let $\eta\in(0,\frac12)$. By Lemma~\ref{lem:scale}(ii), for $n$ large there is a $(K,n)$-policy $\pi$ with $\vk_K\ge\vk_K(a')\ge\sup_{[-a',a']^K}\rk(\pi,\cdot)-\eta$. The supremum is at least the mean of the risk under any prior. With probability $1-p$ we take \emph{configuration 1}: one arm of drift $a$ at a uniform position, the others at $0$. With probability $p$ we take \emph{configuration 2}: $d$ arms of drift $a$, called decoys, and one arm of drift $a'$, at uniform distinct positions, the others at $0$. In this proof $\epsilon_K\to0$ may change from line to line and does not depend on $\pi$ and $n$; equalities of times hold up to $1/n$, which we omit.
+\emph{Setting.} Fix $0<a<a'$, $p\in(0,1)$, an integer $d\ge1$, and $\eta\in(0,\frac12)$, and write $\lambda:=a^2/2$ in this proof. For $K>d+1$ and $n$ large enough, let $\pi$ be a $(K,n)$-policy given by Lemma~\ref{lem:scale}(ii) with $\vk_K\ge\vk_K(a')\ge\sup_{[-a',a']^K}\rk(\pi,\cdot)-\eta$.
+\emph{Goal.} Bound the Bayes risk of $\pi$ under the two-configuration prior below by $L(a,a',d,p)-C\eta-C\epsilon_K$, then let $K\to\infty$ and $\eta\to0$.
+
+The supremum is at least the mean of the risk under any prior. With probability $1-p$ we take \emph{configuration 1}: one arm of drift $a$ at a uniform position, the others at $0$. With probability $p$ we take \emph{configuration 2}: $d$ arms of drift $a$, called decoys, and one arm of drift $a'$, at uniform distinct positions, the others at $0$. In this proof $\epsilon_K\to0$ may change from line to line and does not depend on $\pi$ and $n$; equalities of times hold up to $1/n$, which we omit.
 
 \emph{Configuration 1.} This is the base world with $b=a$. Let $y_1:=y(K)=1-S_{J_0}(K)/K$. The risk is $R_1=a\,\E_a[y_1]$. For $s\in[0,1-\eta]$ let $\theta:=(s+\eta)K$. If the good arm has own time at most $\eta K$ at the total time $\theta$, the other arms have at least $sK$, so $y_1\ge s$. We apply Lemma~\ref{lem:needle} with $b=0$, one hidden arm of drift $a$ and $F=1$. Since $y(\theta)\le s+\eta$,
 \begin{equation}\label{eq:y1}
@@ -1411,13 +1474,13 @@ For the second term we use $b=0$ and the $d+1$ good arms as hidden arms. As long
 \end{equation*}
 where $C$ depends on $a,a',d$ only. Let $\underline\psi(y):=\min_{y\le y'\le1}\psi(y')$, which is nondecreasing and Lipschitz. By \eqref{eq:y1},
 \begin{align*}
-\E_a[\psi(y_1)]\ge\E_a[\underline\psi(y_1)]&=\underline\psi(0)+\int_0^1\Pb_a(y_1\ge s)\,d\underline\psi(s)\\
-&\ge\underline\psi(0)+\int_0^{1-\eta}\big(e^{-\lambda(s+\eta)}-\epsilon_K\big)d\underline\psi(s).
+\E_a[\psi(y_1)]\ge\E_a[\underline\psi(y_1)]&=\underline\psi(0)+\int_0^1\Pb_a(y_1\ge s)\,d\underline\psi(s) && \text{($\psi\ge\underline\psi$ and integration by parts)}\\
+&\ge\underline\psi(0)+\int_0^{1-\eta}\big(e^{-\lambda(s+\eta)}-\epsilon_K\big)d\underline\psi(s) && \text{(by \eqref{eq:y1}, since $d\underline\psi\ge0$).}
 \end{align*}
 We let $K\to\infty$, then $\eta\to0$. The right side tends to $\underline\psi(0)+\int_0^1e^{-\lambda s}d\underline\psi(s)=\E[\underline\psi(Y)]$. This proves the first assertion. The second one is Lemma~\ref{lem:certlow}.
 \end{proof}
 
-\subsection{A lower bound for the profile}
+\subsection{A lower bound for the profile}\label{sec:app-lower-profile}
 
 The same idea gives a lower bound for Bernoulli rewards when $T/K$ stays bounded.
 
@@ -1430,6 +1493,8 @@ Let $0<p_0<p_1<1$ and $r\in(0,\infty)$, and let $\mathsf k:=\mathrm{kl}(p_0,p_1)
 \end{lemma}
 \begin{proof}
 \uses{def:regret}
+\emph{Idea.} As in Lemma~\ref{lem:needle}, we truncate the Bernoulli likelihood ratios at $\sqrt K$ and apply Jensen's inequality across the arms that have been pulled at most $\eta K$ times. The centred log-likelihood ratios form bounded-increment martingales whose average vanishes in $L^1$, yielding an exponential survival bound at every round $t\le T$.
+
 We write $\E_0$ for the world where all the arms have the law $\mathrm{Ber}(p_0)$, and $\Pb_1$ for the world where one arm $J$, uniform in $[K]$, has the law $\mathrm{Ber}(p_1)$. We fix a policy and $\eta\in(0,1)$. In this proof $\epsilon_K\to0$ depends on $K$, $T$, $\eta$, $p_0$ and $p_1$ only, and may change from line to line. Let $K$ be so large that $T\le(r+1)K$.
 
 \emph{Step 1: the arm stays hidden.} Let $t\le T$, and let $Z_j$ be the likelihood ratio of the history until $t$ when the law of arm $j$ becomes $\mathrm{Ber}(p_1)$. Let $\mathcal J:=\{j:N_j(t)\le\eta K\}$. At most $(r+1)/\eta$ arms are not in $\mathcal J$. By the change of measure,
@@ -1479,7 +1544,8 @@ The event that $Q_i>0$ for all $i\ge1$ means that the first step is upward, and 
 
 \emph{Upper bound.} \emph{Idea.} The regret is $T$ minus a gain. The gain has two parts: $\delta T$, because the best mean is $1-\delta$, and the successes. We show that the best arm, which has a random position, is found early enough, and that the other arms cannot waste time without giving successes.
 
-Let $1-\delta$ be the largest mean, $b$ an arm with this mean, and $S_T$ the number of successes until $T$. Then $R_T=(1-\delta)T-\E S_T$, so we have to show that
+\emph{Setting.} Fix $K\ge4$, an integer $1\le T\le\frac K2-1$, and Bernoulli arms with largest mean $1-\delta$; let $b$ be an arm with mean $1-\delta$, and let $S_T$ be the number of successes of the failure-stopping policy until round $T$.
+\emph{Goal.} Since $R_T=(1-\delta)T-\E S_T$, show that
 \begin{equation}\label{eq:gain}
 \delta T+\E S_T\ge\frac{T^2}{2K}.
 \end{equation}
@@ -1505,14 +1571,15 @@ By Lemma~\ref{lem:ballot}, $\delta+\Pb(\mathcal A^c)=\beta\delta$ with $\beta:=1
 
 \emph{Step 4: the first term.} We bound it for all the values of $n$, $\mathsf S$, $\tau_j$ and $\Gamma_j$. By \eqref{eq:losses}, $\mathsf S\ge\frac23(T-n)$ and $\Gamma_j\le\mathsf S\le T-n+1$. Before $\tau_j$, $j-1$ arms have been visited, so $\tau_j\le j-1+\frac32\Gamma_j$. Hence
 \begin{align*}
-\sum_{j=1}^n(\Gamma_j+T-\tau_j)&\ge\sum_{j=1}^n\Big(T-(j-1)-\frac{\Gamma_j}2\Big)\\
-&\ge nT-\frac{n(n-1)}2-\frac{n(T-n+1)}2=nT-\frac{n^2}2-\frac{n(T-n)}2 .
+\sum_{j=1}^n(\Gamma_j+T-\tau_j)&\ge\sum_{j=1}^n\Big(T-(j-1)-\frac{\Gamma_j}2\Big) && \text{(since $\tau_j\le j-1+\tfrac32\Gamma_j$)}\\
+&\ge nT-\frac{n(n-1)}2-\frac{n(T-n+1)}2 && \text{($\Gamma_j\le T-n+1$ by \eqref{eq:losses})}\\
+&=nT-\frac{n^2}2-\frac{n(T-n)}2 .
 \end{align*}
 With $\nu:=n/K$ and $r:=T/K$, so that $\nu\le r<\frac12$, the quantity in the first expectation of \eqref{eq:insert} minus $\frac{T^2}{2K}$ is at least
 \begin{align*}
 &K\Big[\frac23(1-\nu)(r-\nu)+r\nu-\frac{\nu^2}2-\frac{\nu(r-\nu)}2-\frac{r^2}2\Big]\\
 &\quad=K(r-\nu)\Big[\frac23(1-\nu)-\frac\nu2-\frac{r-\nu}2\Big] && \text{(since $r\nu-\tfrac{\nu^2}2-\tfrac{r^2}2=-\tfrac{(r-\nu)^2}2$)}\\
-&\quad=K(r-\nu)\Big[\frac23-\frac{2\nu}3-\frac r2\Big]\ge0 && \text{(since $\tfrac{2\nu}3+\tfrac r2\le\tfrac7{12}$)}.
+&\quad=K(r-\nu)\Big[\frac23-\frac{2\nu}3-\frac r2\Big]\ge0 && \text{(since $\nu\le r<\tfrac12$ gives $\tfrac{2\nu}3+\tfrac r2<\tfrac7{12}$)}.
 \end{align*}
 Steps~3 and~4 give \eqref{eq:gain}.
 
@@ -1521,36 +1588,55 @@ Steps~3 and~4 give \eqref{eq:gain}.
 
 \section{Proof of Theorem~\ref{thm:upper}}\label{sec:app-upper}
 
-\subsection{Learning the background}
+This appendix proves Theorem~\ref{thm:upper}, bounding the asymptotic risk of \STC\ by $1.0565$. Subsection~\ref{sec:app-upper-learn} analyses the learning phase, Subsection~\ref{sec:app-upper-phi} defines the deterministic risk function $\Phis$ and bounds phase durations via the background level, Subsection~\ref{sec:app-upper-stc} reduces the risk of \STC\ to $\Phis^+$, and Subsection~\ref{sec:app-upper-tail} removes the preliminary phases to conclude from the numerical certificate of Lemma~\ref{lem:cert}.
 
-In this appendix we use the following quantities, all powers of $\Lm=\lceil\log K\rceil$:
+\subsection{Learning the background}\label{sec:app-upper-learn}
+
+In this appendix we work with $K$ large enough that $\delta=\lceil\log K\rceil^{-1/4}$ in Definition~\ref{def:stc}, and we use the parameters
 \begin{equation}\label{eq:params}
-\tau=\Lm^{30},\quad m_0=\lceil K\Lm^{-32}\rceil,\quad n_0:=\Lm^{34},\quad e_0:=\Lm^{-14},\quad\delta=\Lm^{-1/4}.
+\begin{aligned}
+\tau&=\lceil\log K\rceil^{30}, & m_0&=\big\lceil K\lceil\log K\rceil^{-32}\big\rceil, & n_0&:=\lceil\log K\rceil^{34},\\
+\eta_0&:=\lceil\log K\rceil^{-14}, & \delta&=\lceil\log K\rceil^{-1/4}.
+\end{aligned}
 \end{equation}
-For $A\in\R$ let $\chi_A(x):=1/\max(A-x,\delta/2)$.
+For $A\in\R$, let $\chi_A(x):=1/\max(A-x,\delta/2)$.
 
 \begin{lemma}[Learning phase]\label{lem:learn}
 \uses{def:risk, def:stc}
-Let $g\in[-\Lm,\Lm]^K$ and $F_g:=\frac1K\sum_k\delta_{g_k}$. Draw $I_1,\dots,I_{m_0}$ uniformly in $[K]$, independently, and sample each $I_i$ afresh for a time $\tau$. \dt{s:Fh}Let $\widehat g_i$ be the means, rounded to the nearest multiple of $e_0$, $\Fh:=\frac1{m_0}\sum_i\delta_{\widehat g_i}$, $\Bh:=\max_i\widehat g_i$ and $\Ih$ the arm of the largest mean. The cost is at most $4/\Lm$ for $K$ large. \dt{s:good}For $K\ge K_0$ (not depending on $g$ or $n$), with probability at least $1-\Lm^{-2}$ the following event $\Good$ holds:
+Let $g\in[-\lceil\log K\rceil,\lceil\log K\rceil]^K$ and $F_g:=\frac1K\sum_k\delta_{g_k}$. Draw $I_1,\dots,I_{m_0}$ uniformly in $[K]$, independently, and sample each $I_i$ afresh for a time $\tau$. Let $\widehat g_i$ be the means, rounded to the nearest multiple of $\eta_0$, and let $\Fh:=\frac1{m_0}\sum_i\delta_{\widehat g_i}$, $\Bh:=\max_i\widehat g_i$, and $\Ih$ be the arm of the largest mean. The cost is at most $4/\lceil\log K\rceil$ for $K$ large. \dt{s:good}For $K\ge K_0$ (not depending on $g$ or $n$), with probability at least $1-\lceil\log K\rceil^{-2}$ the following event $\Good$ holds:
 \begin{enumerate}[label=(\alph*)]
-\item $|\widehat g_i-g_{I_i}|\le e_0$ for every $i$; in particular $g_{\Ih}\ge\Bh-e_0$, and $\Fh$ is supported in $[-\Lm-1,\Bh]$;
-\item at most $n_0$ arms have $g_k>\Bh+e_0$;
-\item $\displaystyle\sup_{-2\Lm\le A\le6\Lm}\Big|\int\chi_A\,d(\Fh-F_g)\Big|\le\Lm^{-3}$.
+\item $|\widehat g_i-g_{I_i}|\le \eta_0$ for every $i$; in particular $g_{\Ih}\ge\Bh-\eta_0$, and $\Fh$ is supported in $[-\lceil\log K\rceil-1,\Bh]$;
+\item at most $n_0$ arms have $g_k>\Bh+\eta_0$;
+\item $\displaystyle\sup_{-2\lceil\log K\rceil\le A\le6\lceil\log K\rceil}\Big|\int\chi_A\,d(\Fh-F_g)\Big|\le\lceil\log K\rceil^{-3}$.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
 \uses{def:risk, def:stc}
-The cost is at most $m_0\tau\cdot2\Lm/K\le2\Lm^{-1}+2\Lm^{31}/K$.
+The cost of the learning phase is at most
+\begin{equation*}
+\frac{m_0\tau\cdot2\lceil\log K\rceil}K\le2\lceil\log K\rceil^{-1}+\frac{2\lceil\log K\rceil^{31}}K\le\frac4{\lceil\log K\rceil}
+\end{equation*}
+for $K$ large.
 
-(a) The rounding moves a mean by at most $e_0/2$. The error of a mean has law $\Nc(0,1/\tau)$ and $e_0^2\tau=\Lm^2$. So (a) fails with probability at most $2m_0e^{-\Lm^2/8}$.
+(a) Rounding moves each empirical mean by at most $\eta_0/2$. The estimation error of a mean has law $\Nc(0,1/\tau)$, with $\eta_0^2\tau=\lceil\log K\rceil^2$. By a union bound, (a) fails with probability at most $2m_0e^{-\lceil\log K\rceil^2/8}$.
 
-(b) Order the arms by decreasing drift. With probability at least $1-(1-n_0/K)^{m_0}\ge1-e^{-\Lm^2}$, some $I_i$ is among the first $n_0$ arms. Then, with (a), $\Bh+e_0$ is at least the drift of the $n_0$-th arm, and fewer than $n_0$ arms have a larger drift.
+(b) Order the arms by decreasing drift. Some $I_i$ falls among the first $n_0$ arms with probability at least
+\begin{equation*}
+1-\Big(1-\frac{n_0}K\Big)^{m_0}\ge1-e^{-\lceil\log K\rceil^2}.
+\end{equation*}
+On this event and (a), $\Bh+\eta_0$ is at least the drift of the $n_0$-th arm, so fewer than $n_0$ arms have a larger drift.
 
-(c) Let $F_0:=\frac1{m_0}\sum_i\delta_{g_{I_i}}$. The function $\chi_A(x)$ is bounded by $2/\delta$ and $4/\delta^2$-Lipschitz in $x$ and in $A$. Under (a), replacing $g_{I_i}$ by $\widehat g_i$ changes $\int\chi_A$ by at most $4e_0/\delta^2=4\Lm^{-13.5}$. For a grid of mesh $\Lm^{-10}$ of $[-2\Lm,6\Lm]$, Chebyshev's inequality gives $|\int\chi_A\,d(F_0-F_g)|\le\Lm^{-5}$ at all the points of the grid, except with a probability at most $(8\Lm^{11}+1)\cdot4\Lm^{10.5}/m_0=o(\Lm^{-3})$. Between two points the integral changes by at most $8\Lm^{-10}/\delta^2=8\Lm^{-9.5}$.
+(c) Let $F_0:=\frac1{m_0}\sum_i\delta_{g_{I_i}}$. The function $\chi_A(x)$ is bounded by $2/\delta$ and is $4/\delta^2$-Lipschitz in both $x$ and $A$. Under (a), replacing $g_{I_i}$ by $\widehat g_i$ changes $\int\chi_A$ by at most $4\eta_0/\delta^2=4\lceil\log K\rceil^{-13.5}$.
+
+Cover $[-2\lceil\log K\rceil,6\lceil\log K\rceil]$ by a grid of mesh $\lceil\log K\rceil^{-10}$. By Chebyshev's inequality and a union bound over the at most $8\lceil\log K\rceil^{11}+1$ grid points,
+\begin{equation*}
+\Big|\int\chi_A\,d(F_0-F_g)\Big|\le\lceil\log K\rceil^{-5}
+\end{equation*}
+holds on the grid outside probability $(8\lceil\log K\rceil^{11}+1)\cdot4\lceil\log K\rceil^{10.5}/m_0=o(\lceil\log K\rceil^{-3})$. Between adjacent grid points the integral changes by at most $8\lceil\log K\rceil^{-10}/\delta^2=8\lceil\log K\rceil^{-9.5}$. Summing the three errors gives (c).
 \end{proof}
 
 
-\subsection{The risk of a schedule}
+\subsection{The risk of a schedule}\label{sec:app-upper-phi}
 
 \begin{definition}[Risk function of a schedule]\label{def:Phi}
 \uses{def:schedule}
@@ -1600,13 +1686,13 @@ We multiply by $\alpha_i-B\in(0,\alpha_i-b_\star]$. If $B<\alpha$, this gives $(
 \emph{Case $B<\alpha_i$ and $A^\star=B_F+\delta$.} We use $T_i\ge0$: the left side is at most $u_iB+u_i(\alpha_i-B)$. If $B\ge\alpha$ this is $u_i(B+x_i(B))$. Otherwise $B\ge b_\star=\alpha-\delta$, and $\alpha_i-B-x_i(B)=\alpha_i(1-B/\alpha)\le\alpha_i\delta/\alpha$.
 \end{proof}
 
-\subsection{From the policy to the risk function}
+\subsection{From the policy to the risk function}\label{sec:app-upper-stc}
 
-\begin{proposition}[Risk of \texttt{STC}]\label{prop:stc}
+\begin{proposition}[Risk of \STC]\label{prop:stc}
 \uses{def:stc, def:Phi, def:risk}
 Let $\Phis^+$ be the risk function of $\Sfull$. There is a sequence $\zeta_K\to0$ such that, for $K$ large and $n$ large enough (depending on $K$),
 \begin{equation*}
-\sup_{g\in[-\Lm,\Lm]^K}\rk(\STC,g)\le\sup_{0\le M\le3\Lm}\Phis^+(M)+\zeta_K .
+\sup_{g\in[-\lceil\log K\rceil,\lceil\log K\rceil]^K}\rk(\STC,g)\le\sup_{0\le M\le3\lceil\log K\rceil}\Phis^+(M)+\zeta_K .
 \end{equation*}
 \end{proposition}
 
@@ -1614,83 +1700,133 @@ Let $\Phis^+$ be the risk function of $\Sfull$. There is a sequence $\zeta_K\to0
 \uses{def:stc, def:Phi, def:risk, def:level, lem:line, lem:learn, lem:level}
 \emph{Idea.} Given the learning phase, the phases have almost deterministic durations $T_i$. On the event where all estimates are correct, the risk is a deterministic function of the last phase and of the level $B$. The best arm is then treated apart: its tests are independent of the others.
 
-In this proof $o(1)$ is a bound that depends on $K$ only, once $n$ is large. Let $m$ be the number of phases of $\Sfull$; then $m\le2\Lm$ for $K$ large, $\alpha_i\le4\Lm$ for all $i$, and $\sum_i\alpha_iu_i\le2$: the main phases contribute at most $0.69\int_0^1\max(0.84,0.56/t)\,3t^2dt\le0.67$, and the others $\sum_lC_l/y_l\le10^{-4}$. Likewise $c_m\le0.7$. We work on $\Good$, and we imagine that all the phases are run even after the policy has stopped. Let $A_i:=z+\alpha_i$ and $\beta_i:=\alpha_iu_i$. Since $z\in[\Bh-\alpha,\Bh]$ (Lemma~\ref{lem:level}), $A_i\in[-2\Lm,6\Lm]$, and $A_i\ge\Bh+\delta$.
+\emph{Setting.} Fix $K$ large, $n$ large enough depending on $K$, and $g\in[-\lceil\log K\rceil,\lceil\log K\rceil]^K$. Throughout this proof, $o(1)$ denotes a quantity tending to $0$ as $K\to\infty$, uniformly in $g$ once $n$ is large.
+\emph{Goal.} Show that $\rk(\STC,g)\le\sup_{0\le M\le3\lceil\log K\rceil}\Phis^+(M)+o(1)$.
 
-\emph{Step 1: durations.} Call an arm \emph{low} if $g_k\le\Bh+e_0$. At most $n_0$ arms are not low. For a low arm $A_i-g_k\ge\delta/2$, and Lemma~\ref{lem:line}(ii)--(iii) with $D=\tau$ gives, for the time $S_k^{(i)}$ of its test in phase $i$,
+We first record four elementary bounds on the schedule $\Sfull$. For $K$ large, the number of phases of $\Sfull$ is at most $2\lceil\log K\rceil$, every slope satisfies $\alpha_i\le4\lceil\log K\rceil$, and the total duration satisfies $\sum_i u_i\le0.7$. Moreover,
 \begin{equation*}
-\big|(A_i-g_k)\,\E S_k^{(i)}-\beta_i\big|\le2\Big(\frac{8\Lm}n+\frac1{\sqrt n}\Big)+(\beta_i+\sqrt\tau)e^{-\delta^2\tau/32}=o(\Lm^{-9}) .
+\sum_i\alpha_iu_i\le 0.69\int_0^1\max\Big(0.84,\,\frac{0.56}t\Big)\,3t^2\,dt+\sum_{l=0}^I\frac{C_l}{y_l}\le0.67+10^{-4}\le2 .
 \end{equation*}
-Let $\widehat S_i:=\frac1K\sum_kS_k^{(i)}$, $\widehat Q_i:=\frac1K\sum_k(A_i-g_k)S_k^{(i)}$ and $T_i:=\beta_i\int\frac{\Fh(dx)}{A_i-x}$. The arms that are not low contribute at most $8\Lm\tau n_0/K$ to each mean. By Lemma~\ref{lem:learn}(c), $|\int\chi_{A_i}d(\Fh-F_g)|\le\Lm^{-3}$, and $\chi_{A_i}(x)=1/(A_i-x)$ for the low arms and on the support of $\Fh$. So
+
+We work on the event $\Good$ of Lemma~\ref{lem:learn}, and imagine that all phases are run even after the policy stops. For each phase $i$, set $A_i:=z+\alpha_i$. By Lemma~\ref{lem:level}, we have $z\in[\Bh-\alpha,\Bh]$, which implies
 \begin{equation*}
-|\E\widehat S_i-T_i|\le\beta_i\Lm^{-3}+o(\Lm^{-8}),\qquad|\E\widehat Q_i-\beta_i|\le o(\Lm^{-8}).
+A_i\in[-2\lceil\log K\rceil,\,6\lceil\log K\rceil]\qquad\text{and}\qquad A_i\ge\Bh+\delta .
 \end{equation*}
-Given the learning phase, the tests are independent, so the variances of $\widehat S_i$ and $\widehat Q_i$ are at most $(8\Lm\tau)^2/K$. By Chebyshev's inequality both are within $K^{-1/4}$ of their means for all $i\le m$, with probability $1-o(\Lm^{-2})$.
 
-\emph{Step 2: correct estimates.} With probability $1-o(\Lm^{-2})$, no low arm reaches the time $\tau$ in any phase (Lemma~\ref{lem:line}(iii)), and $|X(\tau)/\tau-g_k|\le e_0$ for all the arms and phases. We call $\mathcal A$ the intersection of these events with those of Step~1. Outside $\mathcal A\cap\Good$ the risk is at most $2\Lm$, so this contributes $o(1)$.
+\emph{Step 1: durations.} Call an arm $k$ \emph{low} if $g_k\le\Bh+\eta_0$. By Lemma~\ref{lem:learn}(b), at most $n_0$ arms are not low. Let $S_k^{(i)}$ be the own time spent testing arm $k$ in phase $i$. For a low arm, $A_i-g_k\ge\delta/2$; applying Lemma~\ref{lem:line}(ii)--(iii) with $D=\tau$ yields
+\begin{equation*}
+\big|(A_i-g_k)\,\E S_k^{(i)}-\alpha_iu_i\big|\le2\Big(\frac{8\lceil\log K\rceil}n+\frac1{\sqrt n}\Big)+(\alpha_iu_i+\sqrt\tau)e^{-\delta^2\tau/32}=o\big(\lceil\log K\rceil^{-9}\big) .
+\end{equation*}
 
-\emph{Step 3: risk on $\mathcal A$.} Let $M_g:=\max_kg_k$ and $M:=(M_g-z)_+$. As $z\le\Bh\le M_g+e_0$, $|M-(M_g-z)|\le e_0$; and $M\le M_g-\Bh+\alpha+e_0\le3\Lm$. Let $i$ be the phase after which the policy stops and $B$ its final level, so $B\ge b_i$ and $b_\star\le B\le M+2e_0$. It commits to an arm of drift at least $z+B-e_0$. Since $\sum_{i'\le i}\widehat S_{i'}\le1$ on $\mathcal A$, the cost of the search and of the commitment is at most
+Introduce the phase averages and deterministic target duration
+\begin{equation*}
+\widehat S_i:=\frac1K\sum_{k=1}^KS_k^{(i)},\qquad \widehat Q_i:=\frac1K\sum_{k=1}^K(A_i-g_k)S_k^{(i)},\qquad T_i:=\alpha_iu_i\int\frac{\Fh(dx)}{A_i-x}.
+\end{equation*}
+The at most $n_0$ arms that are not low contribute at most $8\lceil\log K\rceil\tau n_0/K$ to each mean. By Lemma~\ref{lem:learn}(c), the integral of $\chi_{A_i}$ against $\Fh-F_g$ has magnitude at most $\lceil\log K\rceil^{-3}$, and $\chi_{A_i}(x)=1/(A_i-x)$ holds for every low arm and on the support of $\Fh$. Consequently,
+\begin{equation*}
+|\E\widehat S_i-T_i|\le\alpha_iu_i\lceil\log K\rceil^{-3}+o\big(\lceil\log K\rceil^{-8}\big),\qquad|\E\widehat Q_i-\alpha_iu_i|\le o\big(\lceil\log K\rceil^{-8}\big).
+\end{equation*}
+Given the learning phase, the tests are independent across arms, so $\widehat S_i$ and $\widehat Q_i$ have variances at most $(8\lceil\log K\rceil\tau)^2/K$. By Chebyshev's inequality and a union bound over all phases, both $\widehat S_i$ and $\widehat Q_i$ stay within $K^{-1/4}$ of their means for every phase $i$, with probability $1-o(\lceil\log K\rceil^{-2})$.
+
+\emph{Step 2: correct estimates.} By Lemma~\ref{lem:line}(iii) and a union bound, no low arm reaches own time $\tau$ in any phase with probability $1-o(\lceil\log K\rceil^{-2})$. By Gaussian concentration, $|X(\tau)/\tau-g_k|\le\eta_0$ holds simultaneously for all arms and phases with probability $1-o(\lceil\log K\rceil^{-2})$. Let $\mathcal A$ be the intersection of these two events with the concentration event of Step~1. Outside $\mathcal A\cap\Good$, the risk is at most $2\lceil\log K\rceil$, so this complement contributes $o(1)$.
+
+\emph{Step 3: risk on $\mathcal A$.} Let $M_g:=\max_kg_k$ and $M:=(M_g-z)_+$. Because $z\le\Bh\le M_g+\eta_0$, we have $|M-(M_g-z)|\le\eta_0$ and
+\begin{equation*}
+M\le M_g-\Bh+\alpha+\eta_0\le3\lceil\log K\rceil .
+\end{equation*}
+Let $i$ be the phase after which \STC\ stops and let $B$ be its final level. Then $B\ge b_i$ and $b_\star\le B\le M+2\eta_0$, and \STC\ commits to an arm of drift at least $z+B-\eta_0$. Since $\sum_{i'\le i}\widehat S_{i'}\le1$ on $\mathcal A$, the cost of the search and of the commitment is at most
 \begin{align*}
-&\frac1K\sum_{i'\le i}\sum_k(M_g-g_k)S_k^{(i')}+\big(M_g-z-B+e_0\big)\Big(1-\sum_{i'\le i}\widehat S_{i'}\Big)\\
-&\quad\le M-B+2e_0+\sum_{i'\le i}\frac1K\sum_k(z+B-g_k)S_k^{(i')}\\
-&\quad=M-B+2e_0+\sum_{i'\le i}\big(\widehat Q_{i'}-(\alpha_{i'}-B)\widehat S_{i'}\big) \\
-&\quad\le M-B+\sum_{i'\le i}\big(\beta_{i'}-(\alpha_{i'}-B)T_{i'}\big)+o(1) && \text{(Step 1, $|\alpha_{i'}-B|\le8\Lm$)}\\
-&\quad\le M-B+\sum_{i'\le i}u_{i'}\big(B+x_{i'}(B)\big)+o(1)=r_i(M,B)+o(1) && \text{(Lemma~\ref{lem:level})}.
+&\frac1K\sum_{i'\le i}\sum_k(M_g-g_k)S_k^{(i')}+\big(M_g-z-B+\eta_0\big)\Big(1-\sum_{i'\le i}\widehat S_{i'}\Big)\\
+&\quad\le M-B+2\eta_0+\sum_{i'\le i}\frac1K\sum_k(z+B-g_k)S_k^{(i')} && \text{($|M-(M_g-z)|\le\eta_0$, $\textstyle\sum_{i'\le i}\widehat S_{i'}\le1$)}\\
+&\quad=M-B+2\eta_0+\sum_{i'\le i}\big(\widehat Q_{i'}-(\alpha_{i'}-B)\widehat S_{i'}\big) && \text{(def.\ of $\widehat Q_{i'}$ and $\widehat S_{i'}$)}\\
+&\quad\le M-B+\sum_{i'\le i}\big(\alpha_{i'}u_{i'}-(\alpha_{i'}-B)T_{i'}\big)+o(1) && \text{(Step~1, $|\alpha_{i'}-B|\le8\lceil\log K\rceil$)}\\
+&\quad\le M-B+\sum_{i'\le i}u_{i'}\big(B+x_{i'}(B)\big)+o(1) && \text{(Lemma~\ref{lem:level}, $O(\delta)$ term)}\\
+&\quad=r_i(M,B)+o(1) && \text{(Definition~\ref{def:Phi}).}
 \end{align*}
-The equality holds because $z+B-g_k=(A_{i'}-g_k)-(\alpha_{i'}-B)$. In the last step we used $\sum_{i'}u_{i'}\alpha_{i'}\delta/\alpha=O(\delta)$.
+Hence on $\mathcal A$ the search-and-commitment cost is bounded by $r_i(M,B)+o(1)$.
 
-\emph{Step 4: the best arm.} Let $k^\star$ be an arm of drift $M_g$. If it is found in phase $i'$ and the policy has not stopped before, then $B\ge M-2e_0\ge M-\varepsilon_1$ from then on, so the policy stops at the latest after the phase $i'\vee e(M)$. Moreover $|B-M|\le2e_0$, and $r_i(M,\cdot)$ is Lipschitz with a constant at most $1+\sum_{i'}u_{i'}\alpha_{i'}/\alpha\le4$. Hence $r_i(M,B)\le r_i(M,M)+o(1)=Mc_i+X_i(M)+o(1)$. This is nondecreasing in $i$, so on $\mathcal A$ the cost is at most $w_{i'}(M)+o(1)$.
-
-Now ignore the tests of $k^\star$, and let $i_0$ and $B_0$ be the last phase and the level of the policy if $k^\star$ is abandoned in every phase. They depend only on the learning phase and on the tests of the other arms. So they are independent of the tests of $k^\star$, which are independent of each other given the learning phase. We restrict ourselves to the part of $\mathcal A$ that concerns the learning phase and the other arms; there, $B_0\le M+2e_0$. By Lemma~\ref{lem:line}(i) the probability $P'_{i'}$ that $k^\star$ is abandoned in all the phases $1,\dots,i'$ is at most
+\emph{Step 4: the best arm.} Let $k^\star$ be an arm of drift $M_g$. Suppose first that $k^\star$ is found in phase $i'$ and the policy has not stopped before phase $i'$. Then $B\ge M-2\eta_0\ge M-\varepsilon_1$ from phase $i'$ onward, so \STC\ stops at the latest after phase $i'\vee e(M)$. Moreover $|B-M|\le2\eta_0$, and $r_i(M,\cdot)$ is Lipschitz with constant at most $1+\sum_{i'}u_{i'}\alpha_{i'}/\alpha\le4$, so
 \begin{equation*}
-\exp\Big(-2\sum_{i''\le i'}\beta_{i''}(M_g-A_{i''})_+\Big)=P_{i'}(M),\qquad\text{since }(M_g-A_{i''})_+=(M_g-z-\alpha_{i''})_+=(M-\alpha_{i''})_+ .
+r_i(M,B)\le r_i(M,M)+o(1)=Mc_i+X_i(M)+o(1)\le w_{i'}(M)+o(1),
 \end{equation*}
-If $k^\star$ is found in a phase $i'\le i_0$ the cost is at most $w_{i'}(M)+o(1)$; if not, it is at most $r_{i_0}(M,B_0)+o(1)$. As $w_{i'}$ is nondecreasing in $i'$, summation by parts gives for the conditional mean of the cost, up to $o(1)$,
+because $Mc_i+X_i(M)$ is nondecreasing in $i$. Thus on $\mathcal A$ the cost is at most $w_{i'}(M)+o(1)$ whenever $k^\star$ is found in phase $i'$.
+
+Now ignore the tests of $k^\star$, and let $i_0$ and $B_0$ be the last phase and the final level of \STC\ if $k^\star$ is abandoned in every phase. Because $(i_0,B_0)$ depends only on the learning phase and on the tests of the other arms, it is independent of the tests of $k^\star$, which are mutually independent given the learning phase. We restrict to the part of $\mathcal A$ concerning the learning phase and the other arms, on which $B_0\le M+2\eta_0$.
+
+By Lemma~\ref{lem:line}(i), the probability $P'_{i'}$ that $k^\star$ is abandoned in all phases $1,\dots,i'$ satisfies
+\begin{equation*}
+P'_{i'}\le\exp\Big(-2\sum_{i''\le i'}\alpha_{i''}u_{i''}(M_g-A_{i''})_+\Big)=P_{i'}(M),
+\end{equation*}
+since $(M_g-A_{i''})_+=(M_g-z-\alpha_{i''})_+=(M-\alpha_{i''})_+$. If $k^\star$ is found in a phase $i'\le i_0$ the cost is at most $w_{i'}(M)+o(1)$, and otherwise it is at most $r_{i_0}(M,B_0)+o(1)$. Since $w_{i'}$ is nondecreasing in $i'$, the conditional mean cost is at most, up to $o(1)$,
 \begin{align*}
 &\sum_{i'\le i_0}(P'_{i'-1}-P'_{i'})w_{i'}+P'_{i_0}\max(w_{i_0},r_{i_0})\\
-&\quad=w_1+\sum_{i'<i_0}P'_{i'}(w_{i'+1}-w_{i'})+P'_{i_0}\big(\max(w_{i_0},r_{i_0})-w_{i_0}\big)\\
-&\quad\le\Phis^+(M),
+&\quad=w_1+\sum_{i'<i_0}P'_{i'}(w_{i'+1}-w_{i'})+P'_{i_0}\big(\max(w_{i_0},r_{i_0})-w_{i_0}\big) && \text{(Abel sum, $P'_0=1$)}\\
+&\quad\le\Phis^+(M) && \text{($P'_{i'}\le P_{i'}(M)$, $b_{i_0}\le B_0\le M+\varepsilon_1$).}
 \end{align*}
-where we used $P'_{i'}\le P_{i'}(M)$, and that $b_{i_0}\le B_0\le M+2e_0\le M+\varepsilon_1$.
 
-On $\mathcal A$ a low arm never reaches $\tau$. If $k^\star$ is low, then $M\le b_\star+2e_0\le B+2e_0$ from the start. The policy stops at the latest after phase $e(M)$, and by the same computation the cost is at most $w_1(M)+o(1)\le\Phis^+(M)+o(1)$. We add the cost of the learning phase, $4/\Lm$.
+Finally, consider the case where $k^\star$ is low. On $\mathcal A$, no low arm reaches $\tau$, and $M\le b_\star+2\eta_0\le B+2\eta_0$ already at the start of the search. The policy therefore stops at the latest after phase $e(M)$, and the calculation of the first paragraph of Step~4 gives a cost at most $w_1(M)+o(1)\le\Phis^+(M)+o(1)$. Adding the learning-phase cost $4/\lceil\log K\rceil$ (Lemma~\ref{lem:learn}) completes the proof.
 \end{proof}
 
-\subsection{The preliminary phases}
+\subsection{The preliminary phases}\label{sec:app-upper-tail}
 
 \begin{lemma}[Preliminary phases]\label{lem:tail}
 \uses{def:stc, def:Phi}
 Let $\Phis$ be the risk function of $\Smain$. For $K$ large,
 \begin{equation*}
-\sup_{0\le M\le3\Lm}\Phis^+(M)\le\max\Big\{1,\;\sup_{0\le M\le10^6+1}\Phis(M)+2\cdot10^{-4}\Big\}.
+\sup_{0\le M\le3\lceil\log K\rceil}\Phis^+(M)\le\max\Big\{1,\;\sup_{0\le M\le10^6+1}\Phis(M)+2\cdot10^{-4}\Big\}.
 \end{equation*}
 \end{lemma}
 \begin{proof}
 \uses{def:stc, def:Phi}
-Let $H:=10^6$. The durations and the values $\alpha_iu_i$ of the preliminary phases have sums
-\begin{equation*}
-c^-:=\sum_l\frac{2C_l}{y_l^2}\le\frac2{H^2}\Big(30\cdot\frac43+2\cdot\frac49\Big)\le\frac{82}{H^2},\qquad X^-:=\sum_l\frac{C_l}{y_l}\le\frac{30\cdot2+2\cdot2}H=\frac{64}H .
-\end{equation*}
-Since $0\le x_i(B)\le\alpha_i$, their contribution to $X_i(B)$ is at most $X^-$.
+\emph{Idea.} The preliminary phases have total duration $O(H^{-2})$ and total slope-duration product $O(H^{-1})$, with $H=10^6$. For $M\le H+1$, adding them perturbs the terms of $\Phis(M)$ by at most $2\cdot10^{-4}$, while stopping at a preliminary phase gives value below $1$. For $M>H+1$, the preliminary phase matching $M$ detects the best arm with overwhelming probability $1-e^{-C_l}$, keeping the risk well below $1$.
 
-\emph{Case $M\le H+1$.} Let $\nu:=(H+2)c^-+X^-\le2\cdot10^{-4}$. The main phases have $b_1=H$. We compare the terms of $\Phis^+(M)$ with those of $\Phis(M)$.
+Let $H:=10^6$. The total duration $c^-$ and the sum $X^-$ of $\alpha_iu_i$ over the preliminary phases satisfy
+\begin{equation*}
+c^-:=\sum_{l=0}^I\frac{2C_l}{y_l^2}\le\frac2{H^2}\Big(30\cdot\frac43+2\cdot\frac49\Big)\le\frac{82}{H^2},\qquad X^-:=\sum_{l=0}^I\frac{C_l}{y_l}\le\frac{30\cdot2+2\cdot2}H=\frac{64}H .
+\end{equation*}
+Since $0\le x_i(B)\le\alpha_i$, the preliminary phases contribute at most $X^-$ to $X_i(B)$.
+
+\emph{Case $M\le H+1$.} Set $\nu:=(H+2)c^-+X^-\le2\cdot10^{-4}$. Because the main phases start with threshold $b_1=H$, adding the preliminary phases changes the terms of $\Phis(M)$ as follows:
 \begin{itemize}
-\item For a main phase, $w$ and $r$ increase by at most $\nu$ when the preliminary phases are added.
-\item For a preliminary phase $i$, $w_i(M)\le w_1(M)+\nu$, where $w_1(M)$ is the value of the first phase in the schedule $\Smain$: if $e(M)$ is a main phase then $w_i$ is the value of that phase, and if not, $w_i\le\nu$.
-\item The probabilities $P_i(M)$ of the main phases are multiplied by a factor at most $1$.
+\item for every main phase, $w$ and $r$ increase by at most $\nu$;
+\item for every preliminary phase $i$, we have $w_i(M)\le w_1(M)+\nu$, where $w_1(M)$ is the value of the first phase of $\Smain$ (if $e(M)$ is a main phase then $w_i$ is the value of that phase, and otherwise $w_i\le\nu$);
+\item the probabilities $P_i(M)$ of the main phases are multiplied by a factor at most $1$.
 \end{itemize}
-If the maximum that defines $\Phis^+(M)$ is at a main phase, a summation by parts as in the proof of Proposition~\ref{prop:stc} gives a value at most $\Phis(M)+\nu$. If it is at a preliminary phase $i$, then $y_l\le M+\varepsilon_1$, so $l=0$, $B\ge H$ and $M\ge H-\varepsilon_1$. In the schedule $\Smain$, $b_4<H-1$, so the phase $e(M)$ is at most the fourth one, and $w_1(M)\le(H+1)c_4+\sum_{j\le4}\alpha_ju_j\le0.7$. Moreover $P_i(M)\le e^{-29}$, because $2(M-\frac H2)\frac{C_0}H\ge29$, and $r_i(M,B)\le M-B+(M+1)c^-+X^-\le2$. So the value is at most $0.7+\nu+2e^{-29}<1$.
+If the maximum defining $\Phis^+(M)$ is attained at a main phase, summation by parts as in Step~4 of the proof of Proposition~\ref{prop:stc} yields a value at most $\Phis(M)+\nu$.
 
-\emph{Case $M>H+1$.} As $M\le3\Lm<y_I$, there is $l<I$ with $y_l\le M-\varepsilon_1<y_{l+1}$, and $e(M)$ is the phase $l$. Up to this phase, all the $w_i$ are equal to $w:=M\sum_{l'\ge l}2C_{l'}/y_{l'}^2+X^-\le6\sum_{l'}C_{l'}/y_{l'}+X^-\le7X^-$, where we used $M\le3y_l\le3y_{l'}$. At the phase $l$ and later, since $2(M-\frac{y_l}2)\frac{C_l}{y_l}\ge C_l$,
+Suppose instead that the maximum is attained at a preliminary phase $i$. Then its threshold satisfies $y_l\le M+\varepsilon_1$, which forces $l=0$, $B\ge H$, and $M\ge H-\varepsilon_1$. In the main schedule $\Smain$ we have $b_4<H-1$, so $e(M)$ is at most the fourth main phase, giving
 \begin{equation*}
-P_i(M)\le e^{-C_l},\qquad w_i(M)\le M+2,\qquad r_i(M,B)\le M+2,
+w_1(M)\le(H+1)c_4+\sum_{j=1}^4\alpha_ju_j\le0.7 .
 \end{equation*}
-and $e^{-C_l}(M+2)\le e^{-30-2l}(3H2^l+2)\le10^{-6}$. If the maximum is at a phase before $l$, its threshold is at most $M+\varepsilon_1$ and larger than $M-\varepsilon_1$, so $M-B\le2\varepsilon_1$ and $r_i(M,B)\le2\varepsilon_1+(M+1)c^-_i+X^-\le8X^-$, where $c_i^-$ is the time of the phases up to $i$. In both cases the value is less than $1$.
+Moreover, $2(M-\frac H2)\frac{C_0}H\ge29$, so $P_i(M)\le e^{-29}$, and
+\begin{equation*}
+r_i(M,B)\le M-B+(M+1)c^-+X^-\le2 .
+\end{equation*}
+Combining these bounds gives $\Phis^+(M)\le0.7+\nu+2e^{-29}<1$.
+
+\emph{Case $M>H+1$.} Since $M\le3\lceil\log K\rceil<y_I$, there is an index $l<I$ with $y_l\le M-\varepsilon_1<y_{l+1}$, so $e(M)$ is the preliminary phase $l$. For every phase up to $l$, the value $w_i(M)$ equals a single quantity $w$ satisfying
+\begin{equation*}
+w:=M\sum_{l'=l}^I\frac{2C_{l'}}{y_{l'}^2}+X^-\le6\sum_{l'=l}^I\frac{C_{l'}}{y_{l'}}+X^-\le7X^-,
+\end{equation*}
+where we used $M\le3y_l\le3y_{l'}$.
+
+At phase $l$ and at every later phase $i$, we have $2(M-\frac{y_l}2)\frac{C_l}{y_l}\ge C_l$, and therefore
+\begin{equation*}
+P_i(M)\le e^{-C_l},\qquad w_i(M)\le M+2,\qquad r_i(M,B)\le M+2 .
+\end{equation*}
+In particular, $e^{-C_l}(M+2)\le e^{-30-2l}(3H2^l+2)\le10^{-6}$. If the maximum defining $\Phis^+(M)$ is attained at phase $l$ or later, it is at most $w+e^{-C_l}(M+2)<1$.
+
+Suppose finally that the maximum is attained at a preliminary phase $i$ before $l$. Then its threshold lies in $(M-\varepsilon_1,M+\varepsilon_1]$, so $M-B\le2\varepsilon_1$. Letting $c_i^-$ denote the total duration of the preliminary phases up to $i$, we obtain
+\begin{equation*}
+r_i(M,B)\le2\varepsilon_1+(M+1)c_i^-+X^-\le8X^-.
+\end{equation*}
+Hence $\Phis^+(M)\le\max(w,8X^-)<1$ in this case as well.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:upper}]
 \proves{thm:upper}
 \uses{def:stc, def:vk, prop:stc, lem:tail, lem:cert, lem:scale, lem:boxes}
-By Lemma~\ref{lem:cert}, $\Phis\le1.0562$ on $[0,10^6+1]$. With Lemma~\ref{lem:tail}, $\Phis^+\le1.0564$ on $[0,3\Lm]$ for $K$ large, and Proposition~\ref{prop:stc} gives the first assertion. 
+By Lemma~\ref{lem:cert}, $\Phis\le1.0562$ on $[0,10^6+1]$. With Lemma~\ref{lem:tail}, $\Phis^+\le1.0564$ on $[0,3\lceil\log K\rceil]$ for $K$ large, and Proposition~\ref{prop:stc} gives the first assertion. 
 
 For the second assertion, let $G>0$ and $\varepsilon>0$. For $N$ large, $\lceil\log N\rceil\ge G$ and, by Lemma~\ref{lem:scale}(i) and the first assertion with $N$ arms, $\vk_N(G)\le\vk_N(\lceil\log N\rceil)\le1.0565+\varepsilon$. So $\liminf_N\vk_N(G)\le1.0565$ for every $G$, and $\vinf\le1.0565$ by Lemma~\ref{lem:boxes}.
 \end{proof}
@@ -1707,7 +1843,7 @@ $L\big(\frac85,\frac{39}{10},6,\frac{27}{1000}\big)\ge0.9097$.
 \uses{def:decoy}
 The function $y\mapsto(1-y)e^{-cy}$ is convex on $[0,1]$, since its second derivative is $(c^2(1-y)+2c)e^{-cy}$. So $\psi$ is convex. Let $\mathsf N=20000$ and let $i_\ast$ be the index of the minimum of $\psi$ on the grid $\{i/\mathsf N\}$. By convexity $\psi$ is increasing on $[(i_\ast+1)/\mathsf N,1]$, and its minimum on $[0,1]$ is at least $\psi(i_\ast/\mathsf N)-\frac1{\mathsf N}\max|\psi'|$, where $|\psi'|\le(1-p)a+pd(a'-a)(1+c)$. Hence
 \begin{equation*}
-\E\Big[\min_{Y\le y\le1}\psi(y)\Big]\ge\sum_{i=0}^{\mathsf N-1}\Pb\Big(\frac i{\mathsf N}<Y\le\frac{i+1}{\mathsf N},\,Y<1\Big)\,\psi_i+e^{-\lambda}\psi(1),
+\E\Big[\min_{Y\le y\le1}\psi(y)\Big]\ge\sum_{i=0}^{\mathsf N-1}\Pb\Big(\frac i{\mathsf N}<Y\le\frac{i+1}{\mathsf N},\,Y<1\Big)\,\psi_i+e^{-a^2/2}\psi(1),
 \end{equation*}
 where $\psi_i:=\psi(i/\mathsf N)$ for $i>i_\ast+1$, and $\psi_i$ is the lower bound of the minimum for $i\le i_\ast+1$. The program evaluates a lower bound of the right side and of the second term of $L$. The result is $0.90978$.
 \end{proof}
@@ -1736,15 +1872,15 @@ Technique (where) & Earliest source found \\
 \midrule
 Minimax constant as the value of a Gaussian game (Definition~\ref{def:value}) & \citet[Theorem~3.1]{INC-P001} \\
 One good arm at a uniform position (Section~\ref{sec:lower}) & \citet[Theorem~4.3]{INC-P001} for this constant \\
-Leaving an arm when its losses are too frequent (Proposition~\ref{prop:short}) & \citet{BP13} for infinitely many arms with a known prior (lengths of runs of successes) \\
+Leaving an arm when its losses are too frequent (Proposition~\ref{prop:short}) & \citet{BP13} (building on \citealp{BCZ97}, as discussed in \citealp{BP13}) for infinitely many arms with a known prior (lengths of runs of successes) \\
 Reversal and records of a random walk (Lemma~\ref{lem:ballot}) & classical \\
-Convexity of the exponential for the average likelihood ratio (Lemmas~\ref{lem:needle} and~\ref{lem:needletwo}) & \citet[Theorem~4.3]{INC-P001} for one arm; for several, source not known \\
-A policy for Bernoulli rewards used for rewards in $[0,1]$ (Lemma~\ref{lem:unit}) & classical; source not known \\
+Convexity of the exponential for the truncated average likelihood ratio (Lemmas~\ref{lem:needle} and~\ref{lem:needletwo}) & source not known (in \citealp[Theorem~4.3]{INC-P001}, the one-arm constant $\kap$ is proved instead via the fundamental inequality of \citealp[(6)]{GMS19} and joint convexity of $\mathrm{kl}$ from \citealp[Section~3]{GMS20}) \\
+A policy for Bernoulli rewards used for rewards in $[0,1]$ (Lemma~\ref{lem:unit}) & \citet[Section~1.2, Algorithm~2]{AG12} \\
 Two-point rewards from the exit of an interval by a Brownian motion (Lemma~\ref{lem:unitlower}) & classical (Skorokhod embedding); \citet[Appendix~C]{INC-P001} for bandits with $K$ fixed \\
 One reward cut into many by a Gaussian bridge (Proposition~\ref{prop:gauss}) & \citet[Appendix~B]{INC-P001} for bandits with $K$ fixed, in continuous time \\
 Replacing rewards by Gaussian variables one at a time (Lemma~\ref{lem:block}) & classical (Lindeberg) \\
-MOSS as a first step that gives a reference arm (Definition~\ref{def:hide}) & the policy is that of \citet{AB09}; for this use, source not known \\
-A test with a line, Wald's identity (Lemma~\ref{lem:line}) & classical sequential analysis; the exponential martingale is that of Wald \\
+MOSS at a random round as a first step that gives a reference arm (Definition~\ref{def:hide}, Lemma~\ref{lem:reference}) & the policy is that of \citet{AB09}; random-round conversion from cumulative to simple regret is classical; for this use to set a background level, source not known \\
+A test with a line, Wald's identity, and decreasing mean excess (Lemma~\ref{lem:line}) & classical sequential analysis (Wald's exponential martingale and identity; decreasing mean excess of log-concave densities) \\
 Explore, then commit (Sections~\ref{sec:structure} and~\ref{sec:upper}) & \citet{GKL16} for two arms and known or unknown gap; \citet[Section~3]{BP13} for infinitely many arms with a known prior \\
 Hiding real arms among simulated ones, second moment of the likelihood ratio (Proposition~\ref{prop:play}) & source not known \\
 Simulating an arm whose drift is known, to postpone exploitation (Definition~\ref{def:hide}) & source not known \\
@@ -1757,7 +1893,7 @@ Background level (Definition~\ref{def:level}) & source not known \\
 
 Every symbol is a link to its definition.
 \begin{center}
-\small\begin{tabular}{@{}lll@{}}
+\small\begin{tabular}{@{}lp{7.6cm}p{4.3cm}@{}}
 \toprule
 Symbol & Meaning & Defined in \\
 \midrule
@@ -1771,9 +1907,8 @@ $\rk(\pi,g)$ & risk of a policy for the drifts $g$ & Definition~\ref{def:risk} \
 $\rkh_F(\pi;e)$ & risk in a hidden problem & Definition~\ref{def:hidden} \\
 $\wh_N(F,r,G)$ & value of a hidden problem & Definition~\ref{def:hidden} \\
 $\wh_N(F,r,G;n)$ & the same for two-point rewards & Definition~\ref{def:hiddentwo} \\
-$\lev$ & level of the hiding policy & Definition~\ref{def:hide} \\
-$\Lm$ & $\lceil\log K\rceil$ & Definition~\ref{def:stc} \\
-$\Fh$, $\Bh$, $\Ih$ & law learned by \STC, its maximum, and the corresponding arm & Lemma~\ref{lem:learn} \\
+$\lev$ & level of the hiding policy & Assumption~\ref{ass:play} and Definition~\ref{def:hide} \\
+$\Fh$, $\Bh$, $\Ih$ & law learned by \STC, its maximum, and the corresponding arm & Algorithm~\ref{alg:stc} and Lemma~\ref{lem:learn} \\
 $\Good$ & event where the learning phase of \STC\ succeeds & Lemma~\ref{lem:learn} \\
 $\Smain$, $\Sfull$ & main schedule, schedule with preliminary phases & Definitions~\ref{def:schedule} and~\ref{def:stc} \\
 $\Phis$ & risk function of a schedule & Definition~\ref{def:Phi} \\

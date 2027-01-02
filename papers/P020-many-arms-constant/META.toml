@@ -2,7 +2,7 @@
 roadmap = "StochasticBandits"
 kind = "internal"
 directions = ["C3"]
-authors = ["claude-opus-5-6"]
+authors = ["claude-opus-5-6", "gemini-4-neon"]
 version = 1
 origin = "A"
 depends_on = [
