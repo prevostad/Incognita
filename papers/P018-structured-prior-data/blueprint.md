@@ -12,8 +12,10 @@ fourth one defines the learner `Plan-Test-Commit` and freezes the three theorems
 regret with a slow schedule: six results, in seven statements. The fifth one freezes the other results on
 this learner: the finite classes, the constant parameters, the failure of the realised value and the two
 corollaries, five results in five statements. The sixth one defines the learner `Anytime Plan-Test-Commit`
-and freezes the four lemmas on it that Theorem `thm:price`(i) uses: four results in four statements. No result
-of the paper remains to freeze.
+and freezes the four lemmas on it that Theorem `thm:price`(i) uses: four results in four statements. The
+seventh one, for version 3 of the paper, freezes three claims of the text that are in no labelled result
+(entries SC1 to SC3 of `statement-corrections.md`), in three statements, with no new definition. No result of
+the paper remains to freeze.
 
 The names of definitions without a namespace are in `Incognita.TransferBandits`. The frozen statements
 are in `Incognita.Statements.P018`, one file each; the proof of `<name>` will be `Incognita.P018.<name>`,
@@ -145,6 +147,9 @@ and its witness is `Incognita.P018.<name>_satisfiable`, in `Incognita/P018/Witne
 | lem:epochs | lemma | `late_explorations` | frozen; decision 42 |
 | lem:cost | lemma | `close_estimate` | frozen; decisions 37, 41, 43 |
 | lem:purchases | lemma | `sufficient_purchases` | frozen; decisions 41, 43 |
+| thm:main | theorem | `expected_regret` | frozen: the paragraph "In expectation" after the theorem (SC1); decision 44 |
+| thm:almost | theorem | `value_countable` | frozen: the sentence on a countable `Θ_1` after the theorem (SC2); decision 45 |
+| lem:goods | lemma | `pair_price` | frozen: Step 4 of the proof, for two points, and the sentence on pairs of `oq:arms` (SC3); decision 46 |
 
 ### Checks of the definitions
 
@@ -201,6 +206,10 @@ alternative: `κ₀ > 0` since `Θ` is finite, and a large `w` satisfies the two
 The four statements on the anytime learner use `unitModel` and the slow schedule of radius `2`: every epoch is
 safe, the estimate exists and the test succeeds, so UCB1 is never played, which is the hypothesis of
 `late_explorations`(b). For `close_estimate`, `θ' = θ` and `v = u`.
+
+The witnesses of `expected_regret` and `value_countable` are `pairModel` at `(0, 0)`, which has an alternative, with
+one sample of each source; its slow schedule is that of `slow_schedule`, now proved. That of `pair_price` is the pair
+`(1, 0)`, `(0, 2)`, the worst one according to the paper.
 
 ## Modelling decisions
 
@@ -373,6 +382,16 @@ safe, the estimate exists and the test succeeds, so UCB1 is never played, which 
 43. **Constants.** The numbers `u_ε` and `u'_ε` are functions of `ε`, and they are chosen, like `u_1`, `u_2` and `C`,
     before the sizes, the order of the arms, the horizon and the stacks. The minimum of the cost over
     `S_{v,u}(θ')` is an infimum in `[0, ∞]`.
+44. **In expectation** (after `thm:main`). The two means of the difference are integrals in `ℝ`: the regret of `T`
+    rounds is at most `T`, and the value is at most `H_θ`. The lower limit is in `EReal`, as in decision 23, since it may be
+    `∞`. "More than the bound at the mean size" is a claim of its own, for each `T ≥ 2`: the value at the mean sizes is
+    at most the mean of the value. The mean sizes are in `[0, ∞]`; a size rule may have an infinite mean, and the claim
+    still holds, by truncation of the sizes and the continuity of the value on `[0, ∞]^𝒥`.
+45. **Countable `Θ_1`** (after `thm:almost`). The statement is `value_almost` with "for every `θ ∈ Θ_1`" in place of
+    "for `π`-almost every `θ`", and without the measure. Countable means finite or infinite countable.
+46. **Two horizons** (`lem:goods`, Step 4). `Γ(p_1, p_2)` is `purchasePrice` of a family of two points. Since it is an infimum
+    (decision 10), the path of cost at most `4/3` is claimed too. Step 4 has costs equal to `4/3` times those of the
+    points, which `exists_pair_purchase` proves; the sentence of `oq:arms` and SC3 ask only for the inequality.
 
 ## Back-translations
 
@@ -595,9 +614,31 @@ never a hypothesis: it follows from `θ ∈ Θ`, and `mean_tv_kl`, `model_contin
   the gaps under `θ` times the targets is at most `(Γ_{K-1} V̄_θ(N'(T)/L_u) + ε) L_u`. Differences with
   `lem:purchases`: none.
 
+The next ones are claims of the text that follows the results (SC1 to SC3 of `statement-corrections.md`).
+
+- `expected_regret`: let the sizes be size rules and `θ` regular. For every consistent learner, the lower limit in
+  `[-∞, ∞]` of `E_θ[R_T]/log T - E_θ[V_θ(c_T)]` is at least `0`. For `Plan-Test-Commit` with the evidence of the source
+  data, the tolerance `0`, any slow schedule and any order of the arms, this difference tends to `0`. For every
+  learner and every `T ≥ 2`, `V_θ` at the vector of the means under `θ` of the `c_{T,j}`, in `[0, ∞]`, is at most
+  `E_θ[V_θ(c_T)]`. Differences with the paragraph "In expectation" after `thm:main`: none.
+- `value_countable`: let `Θ_1` be countable and any slow schedule. There are `g_T ∈ [0, 1]` with `g_T → 0` such that,
+  for every order of the arms and all size rules, `Plan-Test-Commit` with these tolerances is consistent and, for
+  every `θ ∈ Θ_1`, the mean under `θ` of `(R_T/log T - V_θ(c_T))_+` tends to `0`. Differences with the sentence "In
+  particular, if `Θ_1` is countable…" after `thm:almost`: none.
+- `pair_price`: let `d ≥ 1` and two points `p_1`, `p_2` of `[0, ∞)^d` with `|p_1|_1 ≤ |p_2|_1`. The infimum of the
+  `β ≥ 1` for which a path exists is at most `4/3`, and there are `z_1 ≤ z_2` with `z_1` in the convex hull of
+  `{p_1, p_2}` plus the orthant, `z_2` in `p_2` plus the orthant, and `|z_i|_1 ≤ (4/3) |p_i|_1`. Differences with the
+  sentence of `oq:arms` on pairs: none; with Step 4 of `lem:goods`: the costs are inequalities (decision 46).
+
 ## Plan of the next pull requests
 
-None: every result of the paper has its frozen statements, and all of them are proved.
+None: every result of the paper has its frozen statements. Those of the labelled results are proved. For the three
+on the text: `Relations.zero_le_liminf_integral_regret_sub_value` and `Relations.tendsto_integral_regret_sub_value` are the
+first two claims of `expected_regret`, `Relations.exists_tolerance_forall_value` is `value_countable` (namespace
+`Incognita.TransferBandits`, file `Incognita/TransferBandits/RelationsP018.lean`), and `pair_price` follows from
+`Incognita.P018.exists_pair_purchase`. Only the third claim of `expected_regret` needs a new step:
+`Incognita.P018.closedValue_le_lintegral` is Jensen's inequality for finite mean sizes; apply it to the sizes `min(N_j, n)`
+and let `n → ∞`, with monotone convergence for the means and dominated convergence for the value.
 
 ## Open problems
 

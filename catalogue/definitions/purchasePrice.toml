@@ -11,4 +11,4 @@ source = "[INC-P018, def:goods]"
 witness = []
 known_cases = ["Incognita.TransferBandits.purchasePrice_of_monotone", "Incognita.TransferBandits.one_le_purchasePrice"]
 exclusion = []
-non_vacuity = ["Incognita.P018.goods_values_satisfiable", "Incognita.P018.late_explorations_satisfiable", "Incognita.P018.monotone_purchases_satisfiable", "Incognita.P018.price_lower_satisfiable", "Incognita.P018.price_upper_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]
+non_vacuity = ["Incognita.P018.goods_values_satisfiable", "Incognita.P018.late_explorations_satisfiable", "Incognita.P018.monotone_purchases_satisfiable", "Incognita.P018.pair_price_satisfiable", "Incognita.P018.price_lower_satisfiable", "Incognita.P018.price_upper_satisfiable", "Incognita.P018.short_explorations_satisfiable", "Incognita.P018.sufficient_purchases_satisfiable"]
