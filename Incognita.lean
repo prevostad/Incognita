@@ -122,6 +122,7 @@ public import Incognita.ForMathlib.MeasureTheory.Measure.WeakConvergence
 public import Incognita.ForMathlib.MeasureTheory.Measure.WithDensity
 public import Incognita.ForMathlib.Probability.Distributions.Bernoulli
 public import Incognita.ForMathlib.Probability.Distributions.Gaussian.IsGaussianProcess
+public import Incognita.ForMathlib.Probability.Distributions.Gaussian.SampleVariance
 public import Incognita.ForMathlib.Probability.Independence.Basic
 public import Incognita.ForMathlib.Probability.Independence.CountEvents
 public import Incognita.ForMathlib.Probability.Independence.Freezing
@@ -918,6 +919,7 @@ public import Incognita.P018.ValuesAgree
 public import Incognita.P018.Witnesses
 public import Incognita.P019.Between
 public import Incognita.P019.BlockLeader
+public import Incognita.P019.ChkGaussian
 public import Incognita.P019.DuelErrors
 public import Incognita.P019.DuelLaw
 public import Incognita.P019.DuelParams
@@ -951,6 +953,7 @@ public import Incognita.P019.PairBoxRate
 public import Incognita.P019.Planning
 public import Incognita.P019.PriceLower
 public import Incognita.P019.RegularPairs
+public import Incognita.P019.SampleVariance
 public import Incognita.P019.ScheduleTransfer
 public import Incognita.P019.SequentialConstant
 public import Incognita.P019.StackRuns

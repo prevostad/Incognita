@@ -128,6 +128,8 @@ the paper is then frozen.
 | cor:families | lemma | Incognita.P019.isLawClass_mean_lt_and_isRegularPair ((a) and (d)), Incognita.P019.isLawClass_expFamily, Incognita.P019.isRegularPair_expFamily ((b)) | the four sets are classes and their pairs are regular (`Incognita/P019/FamiliesTransfer.lean`), used by `families_transfer`; (c) is `regular_gaussian` |
 | cor:families | lemma | Incognita.P019.dInf_unitLaws_mean_lt_one, Incognita.P019.isOptimalBox_of_isIMED | (a) (`Incognita/P019/ImedBounded.lean`), used by `families_bounded`; the bound on IMED is P004's `imed_limsup` |
 | cor:families | lemma | Incognita.P019.integral_pullCount_le_of_isIndexPolicy, Incognita.P019.expFamilyIndex_eventually_le, Incognita.P019.isOptimalBox_expFamilyIndex | (b), also for an open interval of parameters (`Incognita/P019/KlucbExpFamily.lean`), used by `families_exp_family` and `ends_exp_family` |
+| cor:families | lemma | ProbabilityTheory.iIndepFun.indepFun_sum_sum_sub_sq_gaussianReal (copy of a theorem of LMLExplore's `main`, `Incognita/ForMathlib/Probability/Distributions/Gaussian/SampleVariance.lean`), Incognita.P019.indepFun_mean_sum_sq_sub_mean, Incognita.P019.integral_exp_neg_mul_sum_sq_sub_mean, Incognita.P019.measureReal_student_le | (c), the mean and the variance of a Gaussian sample (`Incognita/P019/SampleVariance.lean`), used by `families_gaussian` |
+| cite:CHK18-thm5, cor:families | lemma | Incognita.P019.exists_sum_measureReal_chkIndex_le_le, Incognita.P019.exists_sum_measureReal_lt_chkIndex_le, Incognita.P019.chkIndex_eventually_le, Incognita.P019.isOptimalBox_chkIndex | (c), the upper bound of [CHK18, Theorem 5] for every rule on the ties (`Incognita/P019/ChkGaussian.lean`), used by `families_gaussian` and `ends_gaussian` |
 | cor:families | lemma | Incognita.P019.isOptimalBox_of_eventually_le | an optimal box from the bounds on the instances $(P,Q)$ and $(Q,P)$, for any class (`KlucbExpFamily.lean`), used for (a) and (b) |
 | cor:ends | lemma | Incognita.P019.isLeast_exactFutureEnds_zero, Incognita.P019.isLeast_exactFutureEnds_two | for a class with regular pairs and an optimal box: $k^\star=0$ with a strong guard, $k^\star=2$ with a guard if the class is fragile (`Incognita/P019/FutureEnds.lean`), used by `ends_exp_family` |
 | prop:guards | lemma | Incognita.P019.detects_gaussian (G1), Incognita.P019.reserve_gaussian (G2), Incognita.P019.isFragile_gaussianLaws | (b) (`Incognita/P019/GuardGaussian.lean`), used by `guard_gaussian`; the deviations of the means are `Incognita.measureReal_pi_sum_ge_le` (`Incognita/ForMathlib/Probability/Moments/SubGaussianPi.lean`) |
@@ -809,6 +811,14 @@ Every result of the paper is frozen: no other statement is planned.
 - `ends_exp_family` (`Incognita/P019/FutureEnds.lean`): the upper bounds are `exact_strong_guard` and `exact_guard` for the
   box KL-UCB, with the lower bound of `thm:lower`; `exact_fragile` excludes $k=0$ and $k=1$. If $\rho$ is a point mass
   (which `guard_exp_family` excludes), the class has one law and $k^\star=0$.
+- `families_gaussian` (`Incognita/P019/SampleVariance.lean`, `ChkGaussian.lean`): the bound of [CHK18] is proved at the
+  first order only, for any rule on the ties. For $s$ samples of $\mathcal N(\mu,\sigma^2)$ of mean $\bar X$ and standard
+  deviation $S$, $\bar X$ is independent of $S$ (Fisher). Given $S$, the Gaussian tail of $\bar X$ and
+  then $\mathbb E e^{-\lambda sS^2}=(1+2\lambda\sigma^2)^{-(s-1)/2}$ give
+  $\mathbb P(\mu-\bar X\ge\varepsilon+xS)\le e^{-s\varepsilon^2/(2\sigma^2)}(1+x^2)^{-(s-1)/2}$, without a power of $s$. For
+  the width $x=\sqrt{t^{2/(s-2)}-1}$ the last factor is $t^{-1-1/(s-2)}$, whose sum over $t$ is at most $s-1$: the better
+  arm is underestimated in a bounded expected number of rounds.
+- `ends_gaussian` (`ChkGaussian.lean`): the paper's proof, by `isLeast_exactFutureEnds_two`, with `guard_gaussian`.
 - `prop:guards`(b) (`Incognita/P019/GuardGaussian.lean`): the paper's proof, with the constant 1 in (G1).
 - `prop:guards`(a), laws on $[0,1]$, and (c) (`Incognita/P019/GuardTilt.lean`, `GuardExpFamily.lean`): one guard for
   both, $\Psi(y;z)=q(\bar z)\,n\,(1+\bar z-\bar y)$ if $\bar y<\bar z$ and $0$ otherwise. For $[0,1]$ the weight is
@@ -850,14 +860,9 @@ Every result of the paper is frozen: no other statement is planned.
 ## Open problems
 
 - The optimal boxes of Corollary `cor:families` are IMED, KL-UCB and the policies of two papers, whose
-  bounds are cited results. Those of IMED and KL-UCB are in Lean (`families_bounded`, `families_exp_family`); the proofs
-  of `families_gaussian` and `families_heavy_tails` need the two others. By `isOptimalBox_of_eventually_le`, it is enough
-  to bound $\mathbb E N_a(T)$ on the two-armed instances.
-- `families_gaussian` needs the bound of [CHK18] for `chkIndex`. Its step that is not in Lean is the underestimation of
-  the better arm: for $s\ge3$ samples of $\mathcal N(\mu,\sigma^2)$, of mean $\bar X_s$ and standard deviation $S$,
-  $\mathbb P(\mu-\bar X_s\ge\varepsilon+S\sqrt{t^{2/(s-2)}-1})$ is at most about $t^{-(s-1)/(s-2)}e^{-cs}$, up to a power
-  of $s$. No lemma on the independence of $\bar X_s$ and $S$ was found in the library. Then `ends_gaussian` follows from
-  `isLeast_exactFutureEnds_two`, `guard_gaussian` and `regular_gaussian`.
+  bounds are cited results. Those of IMED, KL-UCB and the policy of [CHK18] are in Lean (`families_bounded`,
+  `families_exp_family`, `families_gaussian`); the proof of `families_heavy_tails` needs that of [AJK21]. By
+  `isOptimalBox_of_eventually_le`, it is enough to bound $\mathbb E N_a(T)$ on the two-armed instances.
 - `ends_no_end` follows from `isLeast_exactFutureEnds_zero`: for the laws on $[0,1]$ with `families_bounded` and
   `guard_bounded`, and for the heavy tails with `guard_heavy_tails`, once `families_heavy_tails` is proved.
 - `families_heavy_tails` also needs that `kinfIndex (momentLaws γ D)` is measurable. P005 proves it for its class
