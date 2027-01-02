@@ -12,6 +12,8 @@ requests" below.
 
 Proofs of lem:constant: `Incognita/P021/Constant.lean`. Proofs of cor:levels and cor:count: `Incognita/P021/ConstantFormulas.lean`.
 Proof of thm:main (i), with its form in expectation: `Incognita/P021/Exchange.lean` (prop:exchange), `Incognita/P021/FiniteAlternatives.lean` (lem:finite) and `Incognita/P021/LowerBound.lean`.
+Proofs of lem:uniform and lem:typical: `Incognita/P021/Deviations.lean`. Proof of lem:moment: `Incognita/P021/DivergenceMoment.lean`.
+Proof of lem:best: `Incognita/P021/BestArm.lean`. In its Step 4 the expectation is bounded without the series: the number of rounds is at most `T` and at most `e^{W/(1-b)}`, so at most `T^b e^W`.
 
 The names of definitions without a namespace are in `Incognita.TransferBandits`. The frozen statements are in
 `Incognita.Statements.P021`, one file each, with their witnesses in `Incognita/P021/Witnesses.lean`.

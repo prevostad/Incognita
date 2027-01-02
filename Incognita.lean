@@ -957,8 +957,11 @@ public import Incognita.P019.Votes
 public import Incognita.P019.Witnesses
 public import Incognita.P019.WitnessesBoxes
 public import Incognita.P019.WitnessesFamilies
+public import Incognita.P021.BestArm
 public import Incognita.P021.Constant
 public import Incognita.P021.ConstantFormulas
+public import Incognita.P021.Deviations
+public import Incognita.P021.DivergenceMoment
 public import Incognita.P021.Exchange
 public import Incognita.P021.FiniteAlternatives
 public import Incognita.P021.LowerBound
