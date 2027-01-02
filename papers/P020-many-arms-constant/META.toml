@@ -1,0 +1,11 @@
+# META.toml of a paper (AGENTS.md, sections 5.1 and 5.6).
+roadmap = "StochasticBandits"
+kind = "internal"
+directions = ["C3"]
+authors = ["claude-opus-5-6"]
+version = 1
+origin = "A"
+depends_on = [
+  "P001v8:prop:u-local",
+]
+keywords = ["minimax constant", "many arms", "joint limit", "limit game", "search", "explore then commit", "least favourable instances"]

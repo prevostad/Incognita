@@ -1836,6 +1836,43 @@
     },
     "version": ""
   },
+  "BHJK20": {
+    "uri": "https://arxiv.org/abs/2002.10121",
+    "citation": {
+      "id": "BHJK20",
+      "type": "article",
+      "title": "The Unreasonable Effectiveness of Greedy Algorithms in Multi-Armed Bandit with Many Arms",
+      "author": [
+        {
+          "family": "Bayati",
+          "given": "Mohsen"
+        },
+        {
+          "family": "Hamidi",
+          "given": "Nima"
+        },
+        {
+          "family": "Johari",
+          "given": "Ramesh"
+        },
+        {
+          "family": "Khosravi",
+          "given": "Khashayar"
+        }
+      ],
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2002.10121"
+    },
+    "version": "v4"
+  },
   "BJK56": {
     "uri": "https://doi.org/10.1214/aoms/1177728073",
     "citation": {
@@ -4087,6 +4124,44 @@
       "doi": "10.1214/aos/1176347765"
     },
     "version": ""
+  },
+  "DET26": {
+    "uri": "https://arxiv.org/abs/2612.07553",
+    "citation": {
+      "id": "DET26",
+      "type": "article",
+      "title": "The Brownian scanning problem over a fixed horizon",
+      "author": [
+        {
+          "family": "Doerks",
+          "given": "Henri"
+        },
+        {
+          "family": "Ekström",
+          "given": "Erik"
+        },
+        {
+          "family": "Tolonen-Weckström",
+          "given": "Topias"
+        }
+      ],
+      "container-title": "arXiv preprint",
+      "number": "2612.07553",
+      "DOI": "10.48550/arXiv.2612.07553",
+      "issued": {
+        "date-parts": [
+          [
+            2026,
+            12,
+            4
+          ]
+        ]
+      }
+    },
+    "identifiers": {
+      "arxiv": "2612.07553"
+    },
+    "version": "v1"
   },
   "DGP18": {
     "uri": "https://proceedings.mlr.press/r16/degenne18a.html",
